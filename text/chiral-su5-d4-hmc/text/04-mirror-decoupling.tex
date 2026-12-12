@@ -66,54 +66,54 @@ Table~\ref{tab:mirror-decoupling} and Figure~\ref{fig:mirror} confirm both predi
 \begin{figure}[tb]
 \centering
 \begin{tikzpicture}[x=1cm, y=1cm]
-  % Plot box: x from 0 to 10.5 (tau = 0..10 -> x = 1.05 * tau), y from 0 to 4.4 (log10 from -8 to 0 -> y = (log10(w)+8)*0.55)
-  \draw[twZincRule, line width=0.5pt] (0,0) grid[xstep=2.1, ystep=1.1] (10.5,4.4);
-  \draw[twZincInk, line width=0.8pt] (0,0) rectangle (10.5,4.4);
-  \node[font=\scriptsize\bfseries, twZincInk] at (5.25,4.68) {Worst-case dynamical mirror leakage $w_{\max}(\tau)$ for $\mathrm{SU}(5)$ ($\mathbf{10}\oplus\overline{\mathbf{5}}$) on $2^4$};
+  % Plot box: x from 0 to 10.5 (tau = 0..10 -> x = 1.05 * tau), y from 0 to 3.6 (log10 from -8 to 0 -> y = (log10(w)+8)*0.45)
+  \draw[twZincRule, line width=0.5pt] (0,0) grid[xstep=2.1, ystep=0.9] (10.5,3.6);
+  \draw[twZincInk, line width=0.8pt] (0,0) rectangle (10.5,3.6);
+  \node[font=\scriptsize\bfseries, twZincInk] at (5.25,3.86) {Worst-case dynamical mirror leakage $w_{\max}(\tau)$ for $\mathrm{SU}(5)$ ($\mathbf{10}\oplus\overline{\mathbf{5}}$) on $2^4$};
   \foreach \tv/\x in {0/0, 2/2.1, 4/4.2, 6/6.3, 8/8.4, 10/10.5} {
     \draw[twZincInk, line width=0.6pt] (\x,0) -- (\x,-0.08);
     \node[font=\scriptsize, twZincInk, below=2pt] at (\x,0) {$\tv$};
   }
-  \node[font=\scriptsize, twZincInk] at (5.25,-0.55) {Heat-kernel smoothing scale $\tau$};
-  \foreach \ev/\y in {-8/0, -6/1.1, -4/2.2, -2/3.3, 0/4.4} {
+  \node[font=\scriptsize, twZincInk] at (5.25,-0.62) {Heat-kernel smoothing scale $\tau$};
+  \foreach \ev/\y in {-8/0, -6/0.9, -4/1.8, -2/2.7, 0/3.6} {
     \draw[twZincInk, line width=0.6pt] (0,\y) -- (-0.08,\y);
     \node[font=\scriptsize, twZincInk, left=2pt] at (0,\y) {$10^{\ev}$};
   }
-  % D4 unquenched barrier: tau=0.5: 0.2886 (-0.540 -> 4.103), tau=1: 0.1413 (-0.850 -> 3.933), tau=2: 0.02638 (-1.579 -> 3.532), tau=5: 1.208e-4 (-3.918 -> 2.245), tau=10: 1.461e-8 (-7.835 -> 0.091)
-  \draw[twBlue, line width=1.5pt] (0.525,4.103) -- (1.05,3.933) -- (2.10,3.532) -- (5.25,2.245) -- (10.5,0.091);
-  \foreach \x/\y in {0.525/4.103, 1.05/3.933, 2.10/3.532, 5.25/2.245, 10.5/0.091} {
-    \fill[twBlue] (\x,\y) circle (2.2pt);
+  % D4 unquenched barrier: -0.540->3.357, -0.850->3.218, -1.579->2.890, -3.918->1.837, -7.835->0.074
+  \draw[twBlue, line width=1.5pt] (0.525,3.357) -- (1.05,3.218) -- (2.10,2.890) -- (5.25,1.837) -- (10.5,0.074);
+  \foreach \x/\y in {0.525/3.357, 1.05/3.218, 2.10/2.890, 5.25/1.837, 10.5/0.074} {
+    \fill[twBlue] (\x,\y) circle (2.1pt);
   }
-  % Z4 unquenched barrier: tau=0.5: 0.3957 (-0.403 -> 4.178), tau=1: 0.3001 (-0.523 -> 4.112), tau=2: 0.1552 (-0.809 -> 3.955), tau=5: 1.427e-2 (-1.846 -> 3.385), tau=10: 2.095e-4 (-3.679 -> 2.377)
-  \draw[twViolet, line width=1.5pt, dashed] (0.525,4.178) -- (1.05,4.112) -- (2.10,3.955) -- (5.25,3.385) -- (10.5,2.377);
-  \foreach \x/\y in {0.525/4.178, 1.05/4.112, 2.10/3.955, 5.25/3.385, 10.5/2.377} {
+  % Z4 unquenched barrier: -0.403->3.419, -0.523->3.365, -0.809->3.236, -1.846->2.769, -3.679->1.945
+  \draw[twViolet, line width=1.5pt, dashed] (0.525,3.419) -- (1.05,3.365) -- (2.10,3.236) -- (5.25,2.769) -- (10.5,1.945);
+  \foreach \x/\y in {0.525/3.419, 1.05/3.365, 2.10/3.236, 5.25/2.769, 10.5/1.945} {
     \fill[twViolet] (\x-0.06,\y-0.06) rectangle (\x+0.06,\y+0.06);
   }
-  % D4 rough Wilson: tau=0.5: 0.4276 (-0.369 -> 4.197), tau=1: 0.3583 (-0.446 -> 4.155), tau=2: 0.2376 (-0.624 -> 4.057), tau=5: 5.143e-2 (-1.289 -> 3.691), tau=10: 2.931e-3 (-2.533 -> 3.007)
-  \draw[twPink, line width=1.5pt, dotted] (0.525,4.197) -- (1.05,4.155) -- (2.10,4.057) -- (5.25,3.691) -- (10.5,3.007);
-  \foreach \x/\y in {0.525/4.197, 1.05/4.155, 2.10/4.057, 5.25/3.691, 10.5/3.007} {
-    \draw[twPink, line width=1.1pt] (\x,\y) circle (2.2pt);
+  % D4 rough Wilson: -0.369->3.434, -0.446->3.399, -0.624->3.319, -1.289->3.020, -2.533->2.460
+  \draw[twPink, line width=1.5pt, dotted] (0.525,3.434) -- (1.05,3.399) -- (2.10,3.319) -- (5.25,3.020) -- (10.5,2.460);
+  \foreach \x/\y in {0.525/3.434, 1.05/3.399, 2.10/3.319, 5.25/3.020, 10.5/2.460} {
+    \draw[twPink, line width=1.1pt] (\x,\y) circle (2.1pt);
   }
-  % Z4 rough Wilson: tau=0.5: 0.4132 (-0.384 -> 4.189), tau=1: 0.3315 (-0.480 -> 4.136), tau=2: 0.1974 (-0.705 -> 4.012), tau=5: 2.914e-2 (-1.535 -> 3.556), tau=10: 9.002e-4 (-3.046 -> 2.725)
-  \draw[twEmerald, line width=1.3pt, dash dot] (0.525,4.189) -- (1.05,4.136) -- (2.10,4.012) -- (5.25,3.556) -- (10.5,2.725);
-  \foreach \x/\y in {0.525/4.189, 1.05/4.136, 2.10/4.012, 5.25/3.556, 10.5/2.725} {
+  % Z4 rough Wilson: -0.384->3.427, -0.480->3.384, -0.705->3.283, -1.535->2.909, -3.046->2.229
+  \draw[twEmerald, line width=1.3pt, dash dot] (0.525,3.427) -- (1.05,3.384) -- (2.10,3.283) -- (5.25,2.909) -- (10.5,2.229);
+  \foreach \x/\y in {0.525/3.427, 1.05/3.384, 2.10/3.283, 5.25/2.909, 10.5/2.229} {
     \fill[twEmerald] (\x,\y+0.07) -- (\x-0.07,\y-0.06) -- (\x+0.07,\y-0.06) -- cycle;
   }
   % Legend box in lower-left
-  \fill[white] (0.25,0.20) rectangle (5.65,1.72);
-  \draw[twZincRule, line width=0.5pt] (0.25,0.20) rectangle (5.65,1.72);
-  \draw[twBlue, line width=1.5pt] (0.45,1.48) -- (1.05,1.48);
-  \fill[twBlue] (0.75,1.48) circle (2.0pt);
-  \node[font=\scriptsize, twZincInk, anchor=west] at (1.18,1.48) {$D_4$ unquenched barrier ($\Delta_{\min}=0.902$)};
-  \draw[twViolet, line width=1.5pt, dashed] (0.45,1.12) -- (1.05,1.12);
-  \fill[twViolet] (0.69,1.06) rectangle (0.81,1.18);
-  \node[font=\scriptsize, twZincInk, anchor=west] at (1.18,1.12) {$\mathbb{Z}^4$ unquenched barrier ($\Delta_{\min}=0.423$)};
-  \draw[twEmerald, line width=1.3pt, dash dot] (0.45,0.76) -- (1.05,0.76);
-  \fill[twEmerald] (0.75,0.82) -- (0.68,0.70) -- (0.82,0.70) -- cycle;
-  \node[font=\scriptsize, twZincInk, anchor=west] at (1.18,0.76) {$\mathbb{Z}^4$ rough Wilson control ($\Delta_{\min}=0.307$)};
-  \draw[twPink, line width=1.5pt, dotted] (0.45,0.40) -- (1.05,0.40);
-  \draw[twPink, line width=1.1pt] (0.75,0.40) circle (2.0pt);
-  \node[font=\scriptsize, twZincInk, anchor=west] at (1.18,0.40) {$D_4$ rough Wilson control ($\Delta_{\min}=0.291$)};
+  \fill[white] (0.22,0.16) rectangle (5.65,1.52);
+  \draw[twZincRule, line width=0.5pt] (0.22,0.16) rectangle (5.65,1.52);
+  \draw[twBlue, line width=1.5pt] (0.42,1.31) -- (1.00,1.31);
+  \fill[twBlue] (0.71,1.31) circle (1.9pt);
+  \node[font=\scriptsize, twZincInk, anchor=west] at (1.12,1.31) {$D_4$ unquenched barrier ($\Delta_{\min}=0.902$)};
+  \draw[twViolet, line width=1.5pt, dashed] (0.42,0.99) -- (1.00,0.99);
+  \fill[twViolet] (0.65,0.93) rectangle (0.77,1.05);
+  \node[font=\scriptsize, twZincInk, anchor=west] at (1.12,0.99) {$\mathbb{Z}^4$ unquenched barrier ($\Delta_{\min}=0.423$)};
+  \draw[twEmerald, line width=1.3pt, dash dot] (0.42,0.67) -- (1.00,0.67);
+  \fill[twEmerald] (0.71,0.73) -- (0.64,0.61) -- (0.78,0.61) -- cycle;
+  \node[font=\scriptsize, twZincInk, anchor=west] at (1.12,0.67) {$\mathbb{Z}^4$ rough Wilson control ($\Delta_{\min}=0.307$)};
+  \draw[twPink, line width=1.5pt, dotted] (0.42,0.35) -- (1.00,0.35);
+  \draw[twPink, line width=1.1pt] (0.71,0.35) circle (1.9pt);
+  \node[font=\scriptsize, twZincInk, anchor=west] at (1.12,0.35) {$D_4$ rough Wilson control ($\Delta_{\min}=0.291$)};
 \end{tikzpicture}
 \caption{Worst-case mirror-fermion leakage $w_{\max}(\tau) = (1 + e^{2\tau\Delta_{\min}})^{-1}$ on live $\mathrm{SU}(5)$ ($\mathbf{10}\oplus\overline{\mathbf{5}}$) HMC ensembles. Admissible barrier sampling on $D_4$ cuts leakage four orders of magnitude below $\mathbb{Z}^4$ at $\tau = 10$, while unbarriered rough controls surge above $10^{-3}$ on both geometries.}
 \label{fig:mirror}

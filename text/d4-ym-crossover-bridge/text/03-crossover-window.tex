@@ -1,0 +1,105 @@
+\section{Analytic Window}
+\label{sec:window}
+
+A blocking map only clarifies the four-dimensional Yang-Mills crossover if we first compare the exact analytic strong-coupling and weak-coupling boundaries of the underlying lattice actions at matched continuum bare coupling. On $D_4$, elementary plaquettes are equilateral triangles of $3$ links rather than $4$-link squares on $\mathbb{Z}^4$. That change alters both the continuum coupling normalization and the combinatorics of polymer cluster expansions.
+
+\subsection{Continuum Matching and Bivector Isotropy}
+
+Consider the Wilson pure-gauge action for $G = \mathrm{SU}(N)$ ($N \in \{2, 3\}$) on $D_4$ and $\mathbb{Z}^4$,
+\begin{equation}
+\label{eq:wilson-action}
+S[U] \;=\; \beta \sum_{P} \left(1 - \frac{1}{N} \RePart \Tr U_P\right),
+\end{equation}
+where the sum runs over all unoriented equilateral triangles $P = \triangle$ on $D_4$ ($32$ triangles per site, $8$ incident to each edge) or all unoriented unit squares $P = \square$ on $\mathbb{Z}^4$ ($6$ squares per site, $6$ incident to each edge). Each triangle at the origin spanned by two roots $r_1, r_2 \in D_4$ with $r_1 \cdot r_2 = 1$ carries an area bivector $B_{\mu\nu} = \frac{1}{2}(r_{1,\mu} r_{2,\nu} - r_{1,\nu} r_{2,\mu})$. Summing $B_{\mu\nu} B_{\rho\sigma}$ over the $32$ triangles per site yields an exact $\mathrm{O}(4)$-isotropic fourth-rank tensor,
+\begin{equation}
+\label{eq:bivector-iso}
+\sum_{\triangle \text{ per site}} B_{\mu\nu} B_{\rho\sigma} \;=\; 4 \bigl(\delta_{\mu\rho}\delta_{\nu\sigma} - \delta_{\mu\sigma}\delta_{\nu\rho}\bigr),
+\end{equation}
+verified numerically across all $256$ tensor components to $2.66 \times 10^{-15}$~\cite{pollard2026work}. Because integer-checkerboard $D_4$ has primitive cell volume $V_{\mathrm{cell}} = 2$ (half the sites of $\mathbb{Z}^4$), dividing~\eqref{eq:bivector-iso} by $V_{\mathrm{cell}} = 2$ yields twice the continuum field-strength coefficient of $\mathbb{Z}^4$ (where $\sum_{\square \text{ per site}} B_{\mu\nu} B_{\rho\sigma} = \delta_{\mu\rho}\delta_{\nu\sigma} - \delta_{\mu\sigma}\delta_{\nu\rho}$ and $V_{\mathrm{cell}} = 1$). Matching the classical continuum Yang-Mills action $\frac{1}{2 g_0^2} \int \Tr(F_{\mu\nu}^2)\, d^4 x$ therefore requires
+\begin{equation}
+\label{eq:cont-match}
+\frac{2N}{g_0^2} \;=\; 2 \beta_{D_4} \;=\; \beta_{\mathbb{Z}^4}
+\qquad
+\left(\text{so } \frac{4}{g_0^2} = 2\beta_{D_4} = \beta_{\mathbb{Z}^4} \text{ for } \mathrm{SU}(2),\;
+\frac{6}{g_0^2} = 2\beta_{D_4} = \beta_{\mathbb{Z}^4} \text{ for } \mathrm{SU}(3)\right).
+\end{equation}
+This exact factor of two has an immediate analytic consequence: every unit of lattice coupling $\beta_{D_4}$ reaches twice as far in the physical bare coupling $2N / g_0^2$ as the same numerical $\beta_{\mathbb{Z}^4}$.
+
+\subsection{Strong-Coupling versus Weak-Coupling Bounds}
+
+At strong coupling, the Kotecký-Preiss and Dobrushin cluster expansion~\cite{dobrushin1968,kotecky1986,osterwalder1978} converges uniformly in the lattice volume whenever the non-trivial character sum weight per plaquette satisfies $\Phi(\beta) < [e(1 + \Delta_p)]^{-1}$, where $\Delta_p$ is the number of distinct edge-adjacent plaquettes sharing an edge with a given plaquette. For $\mathrm{SU}(2)$, the exact character expansion yields the closed-form Bessel identity
+\begin{equation}
+\label{eq:su2-char}
+u_1(\beta) \;=\; \frac{I_2(\beta)}{I_1(\beta)},
+\qquad
+\Phi(\beta) \;=\; \sum_{j \ge 1/2} (2j + 1)^2 \frac{I_{2j+1}(\beta)}{I_1(\beta)} \;=\; \frac{\beta e^{\beta}}{2 I_1(\beta)} - 1.
+\end{equation}
+On $D_4$, each triangle has $3$ edges and each edge belongs to $8$ triangles, giving $\Delta_p(D_4) = 3(8 - 1) = 21$. On $\mathbb{Z}^4$, each square has $4$ edges and each edge belongs to $6$ squares, giving $\Delta_p(\mathbb{Z}^4) = 4(6 - 1) = 20$. At weak coupling, the small-field Peierls threshold controlling large-field fluctuations with geodesic cutoff $\epsilon_{\mathrm{SF}} = 1/4$ scales as $\beta_{\mathrm{weak}} = 4 \ln(1 + \Delta_p)$~\cite{balaban1989}. Table~\ref{tab:analytic-window} compares all exact combinatorial and analytic parameters of both lattices.
+
+\begin{table}[tb]
+\centering
+\caption{Exact combinatorial and analytic $\mathrm{SU}(2)$ crossover-window parameters comparing three-edge $D_4$ triangle plaquettes against four-edge $\mathbb{Z}^4$ square plaquettes~\cite{pollard2026work}.}
+\label{tab:analytic-window}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Quantity & $D_4$ (triangles) & $\mathbb{Z}^4$ (squares) \\
+\midrule
+Edges per plaquette / Plaquettes per edge & $3 \;/\; 8$ & $4 \;/\; 6$ \\
+Edge-adjacent plaquettes $\Delta_p$ & $21$ & $20$ \\
+Minimal closed $3$-cell faces (polymer order) & $4$ (tetrahedron) & $6$ (cube) \\
+Continuum bare-coupling factor $(4/g_0^2)/\beta$ & $2$ & $1$ \\
+Rational strong-coupling lower bound $\beta_{\mathrm{strong}}^{\mathbb{Q}}$ & $1/66 \approx 0.01515$ & $1/63 \approx 0.01587$ \\
+Exact Kotecký-Preiss $\beta_{\mathrm{strong}}$ & $0.01662$ & $0.01740$ \\
+Matched continuum strong-coupling reach $4/g_0^2$ & $0.03324$ & $0.01740$ \\
+Small-field Peierls threshold $\beta_{\mathrm{weak}} = 4 \ln(1 + \Delta_p)$ & $12.364$ & $12.178$ \\
+Raw lattice window ratio $\beta_{\mathrm{weak}} / \beta_{\mathrm{strong}}$ & $744.0$ & $699.7$ \\
+Fixed-continuum window ratio ($12 / (4/g_0^2)_{\mathrm{strong}}$) & $361.1$ & $689.5$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two opposing structural effects appear in Table~\ref{tab:analytic-window}, and stating both plainly avoids one-sided claims. On the positive side, because $\Delta_p$ increases only slightly from $20$ to $21$ while the continuum coupling factor doubles from $1$ to $2$, the matched-continuum strong-coupling convergence radius $4/g_0^2$ extends by a factor of $1.910\times$ on $D_4$ ($0.03324$ versus $0.01740$), narrowing the fixed-continuum analytic window ratio by the same factor ($361.1$ versus $689.5$). On the negative side, the minimal closed $3$-cell polymer carrying a non-trivial strong-coupling bubble on $D_4$ is a $4$-face tetrahedron with weight $w^4$, whereas on $\mathbb{Z}^4$ it is a $6$-face cube with strictly smaller weight $w^6 < w^4$ for $0 < w < 1$. Higher-order polymer expansions on $D_4$ therefore encounter lower-order minimal bubbles alongside their larger continuum reach.
+
+\needspace{4\baselineskip}
+\begin{theorem}[Rational Strong-versus-Weak Window and Polymer Trade-Off]
+\label{thm:dobrushin-window}
+Set $\beta_{\mathrm{strong}}^{\mathbb{Q}}(D_4) = 1/66$, $\beta_{\mathrm{strong}}^{\mathbb{Q}}(\mathbb{Z}^4) = 1/63$, and $\beta_{\mathrm{weak}}^{\mathbb{Q}} = 12$. With matched continuum couplings $c_{\mathrm{strong}}(D_4) = 2 \beta_{\mathrm{strong}}^{\mathbb{Q}}(D_4)$ and $c_{\mathrm{strong}}(\mathbb{Z}^4) = \beta_{\mathrm{strong}}^{\mathbb{Q}}(\mathbb{Z}^4)$:
+\begin{enumerate}
+\item Exact edge-adjacency coordination satisfies $3(8 - 1) = 21$ on $D_4$ and $4(6 - 1) = 20$ on $\mathbb{Z}^4$.
+\item Matched-continuum strong-coupling reach expands strictly on $D_4$:
+\begin{equation}
+\label{eq:strong-ratio}
+\frac{c_{\mathrm{strong}}(D_4)}{c_{\mathrm{strong}}(\mathbb{Z}^4)} \;=\; \frac{21}{11} \;>\; 1,
+\qquad
+\frac{\beta_{\mathrm{weak}}^{\mathbb{Q}}}{c_{\mathrm{strong}}(D_4)} \;=\; 396 \;<\; 756 \;=\; \frac{\beta_{\mathrm{weak}}^{\mathbb{Q}}}{c_{\mathrm{strong}}(\mathbb{Z}^4)}.
+\end{equation}
+\item Both lattices retain wide unbridged rational gaps: $\beta_{\mathrm{strong}}^{\mathbb{Q}}(D_4) < \beta_{\mathrm{weak}}^{\mathbb{Q}}$ (ratio $792$) and $\beta_{\mathrm{strong}}^{\mathbb{Q}}(\mathbb{Z}^4) < \beta_{\mathrm{weak}}^{\mathbb{Q}}$ (ratio $756$).
+\item For every single-plaquette polymer weight $0 < w < 1$, the minimal $\mathbb{Z}^4$ cube weight satisfies $w^6 < w^4$ relative to the minimal $D_4$ tetrahedron weight.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Parts~(1)--(3) follow by exact rational arithmetic from $1/66 = [3(1+21)]^{-1}$ and $1/63 = [3(1+20)]^{-1}$. For Part~(4), $0 < w < 1$ implies $w^2 < 1$ and $w^4 > 0$, whence $w^6 = w^4 w^2 < w^4$~\cite{pollard2026work}.
+\end{proof}
+
+\subsection{Formal Crossover-Window Scope Boundary}
+
+Improving strong-coupling reach by a factor of $1.91\times$ and eliminating $O(a^2)$ rotational breaking still leaves more than two orders of magnitude between $\beta_{\mathrm{strong}}(D_4) \approx 0.0166$ and $\beta_{\mathrm{weak}}(D_4) \approx 12.364$. To prevent any rhetorical blur between improved lattice geometry and a rigorous mass-gap proof, we formalize the exact logical obstruction.
+
+\needspace{4\baselineskip}
+\begin{theorem}[Open Intermediate Crossover Window]
+\label{thm:open-gap}
+For any real thresholds $\beta_{\mathrm{strong}} < \beta_{\mathrm{weak}}$, let $\beta_{\mathrm{mid}} = (\beta_{\mathrm{strong}} + \beta_{\mathrm{weak}}) / 2$. Then:
+\begin{enumerate}
+\item $\beta_{\mathrm{strong}} < \beta_{\mathrm{mid}} < \beta_{\mathrm{weak}}$, and there exist predicates $P_{\mathrm{gap}}, P_{\mathrm{rg}} : \mathbb{R} \to \mathrm{Prop}$ certifying $P_{\mathrm{gap}}(\beta)$ for all $\beta \le \beta_{\mathrm{strong}}$ and $P_{\mathrm{rg}}(\beta)$ for all $\beta \ge \beta_{\mathrm{weak}}$ while both fail at $\beta_{\mathrm{mid}}$.
+\item This obstruction applies directly to the $D_4$ thresholds $1/66 < 12$.
+\item Conversely, adjoining an explicit uniform intermediate bridge $P_{\mathrm{bridge}}(\beta)$ on $(\beta_{\mathrm{strong}}, \beta_{\mathrm{weak}})$ yields total coverage across all couplings $\beta$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Take $P_{\mathrm{gap}}(\beta) \equiv (\beta \le \beta_{\mathrm{strong}})$ and $P_{\mathrm{rg}}(\beta) \equiv (\beta_{\mathrm{weak}} \le \beta)$; strict inequality $\beta_{\mathrm{strong}} < \beta_{\mathrm{mid}} < \beta_{\mathrm{weak}}$ falsifies both at $\beta_{\mathrm{mid}}$. Part~(3) follows by trichotomy on $\beta \le \beta_{\mathrm{strong}}$, $\beta_{\mathrm{strong}} < \beta < \beta_{\mathrm{weak}}$, and $\beta_{\mathrm{weak}} \le \beta$~\cite{pollard2026work}.
+\end{proof}
+
+Theorem~\ref{thm:open-gap} fixes the exact role of the numerical study that follows: deterministic Monte Carlo across the crossover band tests whether Hurwitz blocking on $D_4$ behaves smoothly, isotropically, and without bulk phase transitions in the uncertified interval, while keeping clear that finite-volume simulation does not replace an analytic intermediate bridge.

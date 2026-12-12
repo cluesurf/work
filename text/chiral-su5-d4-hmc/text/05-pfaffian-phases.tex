@@ -40,15 +40,15 @@ On live unquenched $\mathrm{SU}(5)$ $D_4$ configurations, a random local Haar ga
 
 \subsection{Roughness Sweep}
 
-On the ultra-smooth unquenched $\beta = 40, \varepsilon_b = 0.95$ ensembles of Section~\ref{sec:algorithm}, the Kato Pfaffian phase barely fluctuates around the vacuum: $\sigma(\theta_{\mathrm{Kato}}) = 2.92 \times 10^{-8}$ on $D_4$ ($1 - |\langle e^{i\theta}\rangle_{\mathrm{pq}}| = 6.66 \times 10^{-16}$, $\min\sigma_{\min}(\stage) = 0.985$) and $\sigma(\theta_{\mathrm{Kato}}) = 7.64 \times 10^{-6}$ on $\mathbb{Z}^4$ ($1 - |\langle e^{i\theta}\rangle_{\mathrm{pq}}| = 2.92 \times 10^{-11}$, $\min\sigma_{\min}(\stage) = 0.975$). Reporting only such near-classical couplings would severely understate the sign problem. We therefore sweep four coupling-roughness regimes on full $\mathrm{SU}(5)$ ($\mathbf{10} \oplus \overline{\mathbf{5}}$) $2^4$ tori from smooth barrier ($\beta = 40, \varepsilon_b = 0.95$) through moderate ($\beta = 16, \varepsilon_b = 1.60$) and intermediate ($\beta = 8, \varepsilon_b = 2.40$) barriers to unbarriered strong coupling ($\beta = 3, \varepsilon_b = \infty$). Table~\ref{tab:sign-roughness} and Figure~\ref{fig:sign-roughness} report the measured onset.
+On the ultra-smooth unquenched ensembles of Section~\ref{sec:algorithm} ($\beta = 40, \varepsilon_b = 0.95$), the Kato Pfaffian phase remains tightly locked to the vacuum ($\sigma(\theta_{\mathrm{Kato}}) = 2.92 \times 10^{-8}$ on $D_4$ and $7.64 \times 10^{-6}$ on $\mathbb{Z}^4$, with $\min\sigma_{\min}(\stage) \ge 0.975$ on both). Reporting only such near-classical couplings would understate the chiral sign problem. We therefore sweep four coupling-roughness regimes on full $\mathrm{SU}(5)$ ($\mathbf{10} \oplus \overline{\mathbf{5}}$) $2^4$ tori from smooth barrier through moderate and intermediate barriers to unbarriered strong coupling ($\beta = 3$). Table~\ref{tab:sign-roughness} and Figure~\ref{fig:sign-roughness} report the measured onset.
 
 \begin{table}[tb]
 \centering
 \caption{Pfaffian phase broadening and staging stability across four coupling-roughness regimes for full $\mathrm{SU}(5)$ ($\mathbf{10} \oplus \overline{\mathbf{5}}$) on $2^4$ $D_4$ ($8$ configs) and $\mathbb{Z}^4$ ($6$ configs).}
 \label{tab:sign-roughness}
 \scriptsize
-\renewcommand{\arraystretch}{1.04}
-\setlength{\tabcolsep}{3.4pt}
+\renewcommand{\arraystretch}{1.03}
+\setlength{\tabcolsep}{3.3pt}
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
 Regime ($\beta, \varepsilon_b$) & $\langle P\rangle$ & $\langle\Delta\rangle$ & $|\langle e^{i\theta}\rangle_{\mathrm{pq}}|$ & $1 - |\langle e^{i\theta}\rangle_{\mathrm{pq}}|$ & $\sigma(\theta_{\mathrm{Kato}})$ & $\max|\theta_{\mathrm{Kato}}|$ & $\min\sigma_{\min}(\stage)$ \\
@@ -69,48 +69,42 @@ $\mathbb{Z}^4$ rough ($3, \infty$) & $0.051$ & $0.334$ & $0.2447$ & $0.7553$ & $
 \begin{figure}[tb]
 \centering
 \begin{tikzpicture}[x=1cm, y=1cm]
-  % x-positions for 4 discrete regimes: x = 1.2, 4.1, 7.0, 9.9 inside [0, 11.1]
-  % y-axis: log10(circular_variance_kato) from -14 to 0 -> y = (log10(v) + 14) * 0.30 (height 4.2)
-  \draw[twZincRule, line width=0.5pt] (0,0) grid[xstep=2.9, ystep=0.6] (11.1,4.2);
-  \draw[twZincInk, line width=0.8pt] (0,0) rectangle (11.1,4.2);
-  \node[font=\scriptsize\bfseries, twZincInk] at (5.55,4.48) {Kato Pfaffian circular variance $1 - |\langle e^{i\theta}\rangle_{\mathrm{pq}}|$ across coupling roughness ($\mathrm{SU}(5)$ $2^4$)};
+  % x-positions: 1.2, 4.1, 7.0, 9.9 inside [0, 11.1]; height 3.5 (log10 from -14 to 0 -> y = (log10(v)+14)*0.25)
+  \draw[twZincRule, line width=0.5pt] (0,0) grid[xstep=2.9, ystep=0.5] (11.1,3.5);
+  \draw[twZincInk, line width=0.8pt] (0,0) rectangle (11.1,3.5);
+  \node[font=\scriptsize\bfseries, twZincInk] at (5.55,3.76) {Kato Pfaffian circular variance $1 - |\langle e^{i\theta}\rangle_{\mathrm{pq}}|$ across coupling roughness ($\mathrm{SU}(5)$ $2^4$)};
   \foreach \lbl/\x in {{Smooth ($\beta{=}40$)}/1.2, {Moderate ($\beta{=}16$)}/4.1, {Interm. ($\beta{=}8$)}/7.0, {Rough ($\beta{=}3$)}/9.9} {
     \draw[twZincInk, line width=0.6pt] (\x,0) -- (\x,-0.08);
     \node[font=\scriptsize, twZincInk, below=2pt] at (\x,0) {\lbl};
   }
-  \foreach \ev/\y in {-14/0, -12/0.6, -10/1.2, -8/1.8, -6/2.4, -4/3.0, -2/3.6, 0/4.2} {
+  \foreach \ev/\y in {-14/0, -12/0.5, -10/1.0, -8/1.5, -6/2.0, -4/2.5, -2/3.0, 0/3.5} {
     \draw[twZincInk, line width=0.6pt] (0,\y) -- (-0.08,\y);
     \node[font=\scriptsize, twZincInk, left=2pt] at (0,\y) {$10^{\ev}$};
   }
-  % D4 circular_variance_kato:
-  % beta=40: 1.278e-13 (-12.893 -> 0.332)
-  % beta=16: 4.816e-12 (-11.317 -> 0.805)
-  % beta=8:  2.901e-9  (-8.537  -> 1.639)
-  % beta=3:  0.7216    (-0.142  -> 4.157)
-  \draw[twBlue, line width=1.6pt] (1.2,0.332) -- (4.1,0.805) -- (7.0,1.639) -- (9.9,4.157);
-  \foreach \x/\y in {1.2/0.332, 4.1/0.805, 7.0/1.639, 9.9/4.157} {
-    \fill[twBlue] (\x,\y) circle (2.4pt);
+  % D4: -12.893->0.277, -11.317->0.671, -8.537->1.366, -0.142->3.465
+  \draw[twBlue, line width=1.6pt] (1.2,0.277) -- (4.1,0.671) -- (7.0,1.366) -- (9.9,3.465);
+  \foreach \x/\y in {1.2/0.277, 4.1/0.671, 7.0/1.366, 9.9/3.465} {
+    \fill[twBlue] (\x,\y) circle (2.3pt);
   }
-  % Z4 circular_variance_kato:
-  % beta=40: 5.557e-8 (-7.255 -> 2.023)
-  % beta=16: 5.043e-6 (-5.297 -> 2.611)
-  % beta=8:  9.463e-6 (-5.024 -> 2.693)
-  % beta=3:  0.7553   (-0.122 -> 4.163)
-  \draw[twPink, line width=1.6pt, dashed] (1.2,2.023) -- (4.1,2.611) -- (7.0,2.693) -- (9.9,4.163);
-  \foreach \x/\y in {1.2/2.023, 4.1/2.611, 7.0/2.693, 9.9/4.163} {
+  % Z4: -7.255->1.686, -5.297->2.176, -5.024->2.244, -0.122->3.470
+  \draw[twPink, line width=1.6pt, dashed] (1.2,1.686) -- (4.1,2.176) -- (7.0,2.244) -- (9.9,3.470);
+  \foreach \x/\y in {1.2/1.686, 4.1/2.176, 7.0/2.244, 9.9/3.470} {
     \fill[twPink] (\x-0.07,\y-0.07) rectangle (\x+0.07,\y+0.07);
   }
-  % Callout at rough collapse
-  \node[font=\tiny\bfseries, twZincInk, anchor=east] at (9.65,3.88) {$|\langle e^{i\theta}\rangle_{\mathrm{pq}}| \approx 0.28$ ($D_4$), $0.24$ ($\mathbb{Z}^4$)};
+  % Clean non-overlapping callout box left of rough collapse
+  \fill[white] (4.85,2.88) rectangle (8.75,3.34);
+  \draw[twZincRule, line width=0.5pt] (4.85,2.88) rectangle (8.75,3.34);
+  \node[font=\tiny\bfseries, twZincInk] at (6.80,3.11) {Rough collapse: $|\langle e^{i\theta}\rangle_{\mathrm{pq}}| \approx 0.28$ ($D_4$), $0.24$ ($\mathbb{Z}^4$)};
+  \draw[twZinc, line width=0.6pt, -{Stealth[length=3.5pt]}] (8.75,3.18) -- (9.76,3.44);
   % Legend box top-left
-  \fill[white] (0.25,3.22) rectangle (4.55,4.02);
-  \draw[twZincRule, line width=0.5pt] (0.25,3.22) rectangle (4.55,4.02);
-  \draw[twBlue, line width=1.5pt] (0.45,3.80) -- (1.05,3.80);
-  \fill[twBlue] (0.75,3.80) circle (2.0pt);
-  \node[font=\scriptsize, twZincInk, anchor=west] at (1.18,3.80) {$D_4$ $2^4$ ($\mathrm{SU}(5)$ $\mathbf{10}\oplus\overline{\mathbf{5}}$)};
-  \draw[twPink, line width=1.5pt, dashed] (0.45,3.44) -- (1.05,3.44);
-  \fill[twPink] (0.69,3.38) rectangle (0.81,3.50);
-  \node[font=\scriptsize, twZincInk, anchor=west] at (1.18,3.44) {$\mathbb{Z}^4$ $2^4$ ($\mathrm{SU}(5)$ $\mathbf{10}\oplus\overline{\mathbf{5}}$)};
+  \fill[white] (0.22,2.64) rectangle (4.45,3.36);
+  \draw[twZincRule, line width=0.5pt] (0.22,2.64) rectangle (4.45,3.36);
+  \draw[twBlue, line width=1.5pt] (0.40,3.16) -- (0.98,3.16);
+  \fill[twBlue] (0.69,3.16) circle (1.9pt);
+  \node[font=\scriptsize, twZincInk, anchor=west] at (1.10,3.16) {$D_4$ $2^4$ ($\mathrm{SU}(5)$ $\mathbf{10}\oplus\overline{\mathbf{5}}$)};
+  \draw[twPink, line width=1.5pt, dashed] (0.40,2.84) -- (0.98,2.84);
+  \fill[twPink] (0.63,2.78) rectangle (0.75,2.90);
+  \node[font=\scriptsize, twZincInk, anchor=west] at (1.10,2.84) {$\mathbb{Z}^4$ $2^4$ ($\mathrm{SU}(5)$ $\mathbf{10}\oplus\overline{\mathbf{5}}$)};
 \end{tikzpicture}
 \caption{Onset of the chiral $\mathrm{SU}(5)$ Pfaffian sign problem across coupling roughness. Within the smooth and intermediate barrier regimes, $D_4$ suppresses circular variance by three to six orders of magnitude compared with $\mathbb{Z}^4$, while unbarriered strong coupling ($\beta = 3$) drives severe phase collapse on both lattices.}
 \label{fig:sign-roughness}
