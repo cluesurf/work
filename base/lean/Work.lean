@@ -11,4 +11,5 @@ public import Work.Base.Spectral
 public import Work.Base.Spin10
 public import Work.D4ChiralSU5PfaffianAndGrassmannBlocking
 public import Work.ChiralSU5D4AuditAndObstructions
+public import Work.ChiralSU5D4DynamicalAudit
 public import Work.HurwitzPrimeOrbitDecomposition

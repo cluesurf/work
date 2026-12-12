@@ -322,6 +322,35 @@ dependencies = [
 ]
 
 [[package]]
+name = "d4-curved-overlap-gravity"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "faer",
+ "nalgebra",
+ "num-complex",
+ "rayon",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "d4-dynamical-lorentz"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-complex",
+ "rayon",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "d4-hurwitz-o4-wave"
 version = "0.1.0"
 dependencies = [
@@ -407,6 +436,22 @@ dependencies = [
  "rayon",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "d4-ym-crossover-bridge"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-complex",
+ "rand",
+ "rand_chacha",
+ "rayon",
+ "serde",
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]

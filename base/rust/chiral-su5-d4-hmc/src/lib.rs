@@ -1241,10 +1241,10 @@ fn eval_overlap_action_and_force(
     });
 
     let lu = d_ov_faer.partial_piv_lu();
-    let factors = lu.factors();
+    let u_mat = lu.compute_u();
     let mut log_abs_det = 0.0f64;
     for i in 0..dim {
-        let uii = factors[(i, i)];
+        let uii = u_mat[(i, i)];
         let norm = (uii.re * uii.re + uii.im * uii.im).sqrt();
         log_abs_det += norm.ln();
     }
@@ -1398,6 +1398,7 @@ struct HmcRunOutput {
     report: HmcEnsembleReportJson,
     saved_links: Vec<GaugeLinks>,
     saved_eigvals: Vec<Vec<f64>>,
+    saved_eigvecs: Vec<DMatrix<Complex64>>,
     plaq_series: Vec<f64>,
     fermion_action_series: Vec<f64>,
 }
@@ -1521,10 +1522,10 @@ fn run_hmc_ensemble(
         }
     }
 
-    let mut g_cur = gauge_action_and_stats(lat, &links, nc, params.beta, params.eps_b, false);
+    let g_init = gauge_action_and_stats(lat, &links, nc, params.beta, params.eps_b, false);
     let (mut f_cur, mut ov_cur) = total_force_exact(lat, &links, rep, params)
         .expect("initial smooth configuration must be strictly inside barrier");
-    let mut s_cur = g_cur.action + ov_cur.as_ref().map(|o| o.fermion_action).unwrap_or(0.0);
+    let mut s_cur = g_init.action + ov_cur.as_ref().map(|o| o.fermion_action).unwrap_or(0.0);
 
     let total_traj = params.n_warmup + params.n_meas;
     let mut accepted_meas = 0usize;
@@ -1539,6 +1540,7 @@ fn run_hmc_ensemble(
     let mut all_admissible = true;
     let mut saved_links = Vec::new();
     let mut saved_eigvals = Vec::new();
+    let mut saved_eigvecs = Vec::new();
 
     for traj in 0..total_traj {
         let mom0: GaugeLinks = (0..lat.sites.len())
@@ -1564,7 +1566,6 @@ fn run_hmc_ensemble(
                     let ok = dh <= 0.0 || u_rand < (-dh).exp();
                     if ok {
                         links = l_new;
-                        g_cur = g_new;
                         f_cur = f_new;
                         ov_cur = ov_new;
                         s_cur = s_new;
@@ -1608,6 +1609,9 @@ fn run_hmc_ensemble(
                 cond_vals.push(max_sq / min_sq.max(1e-30));
                 sf_series.push(ov.fermion_action);
                 saved_eigvals.push(ov.eigvals.clone());
+                if params.save_configs {
+                    saved_eigvecs.push(ov.eigvecs.clone());
+                }
             } else if eval_hw_on_quenched {
                 let ov = eval_overlap_action_and_force(
                     lat,
@@ -1628,6 +1632,9 @@ fn run_hmc_ensemble(
                 cond_vals.push(max_sq / min_sq.max(1e-30));
                 sf_series.push(ov.fermion_action);
                 saved_eigvals.push(ov.eigvals);
+                if params.save_configs {
+                    saved_eigvecs.push(ov.eigvecs);
+                }
             } else {
                 sf_series.push(0.0);
             }
@@ -1689,6 +1696,7 @@ fn run_hmc_ensemble(
         report,
         saved_links,
         saved_eigvals,
+        saved_eigvecs,
         plaq_series,
         fermion_action_series: sf_series,
     }
@@ -2523,99 +2531,218 @@ fn exact_loewner_dov_link_derivative(
     out
 }
 
-/// Computes gauge-invariant `Im(spark)` on the `2 (+) 2bar subset 10 (+) 5bar` chiral sub-block
-/// for an `SU(2)` 4D background `P_2`, where `S_12(W) = P_2 (J (x) W) P_2bar^* + (I - P_2)(J (x) W)(I - P_2bar^*)`
-/// with `W_a = I_2` everywhere and localized non-Abelian perturbation `W_b(site0)` at `site0`.
-fn compute_su2_subblock_spark_im(
+/// Applies site-local `J_spin (x) W(x)` to an `N x m` matrix `mat` in O(N * m) time without
+/// materializing an `N x N` dense pairing matrix.
+fn apply_su2_c12_to_cols(
     n_sites: usize,
-    p2: &DMatrix<Complex64>,
+    mat: &DMatrix<Complex64>,
     site0: usize,
-    w_b0: &DMatrix<Complex64>,
-) -> f64 {
-    let dim = n_sites * 8;
+    w_b0: Option<&DMatrix<Complex64>>,
+) -> DMatrix<Complex64> {
+    let m = mat.ncols();
     let (_, _, j_spin) = chiral_dirac_gammas();
-    let eye = DMatrix::<Complex64>::identity(dim, dim);
-
-    // For SU(2): bar(g) = eps g eps^T with eps = [[0, 1], [-1, 0]], so P_2bar = E P_2 E^T,
-    // and P_2bar^* = E P_2^* E^T where E = I_space (x) I_4 (x) eps.
-    let mut p2bar_conj = DMatrix::<Complex64>::zeros(dim, dim);
-    for r_blk in 0..(n_sites * 4) {
-        let rb = 2 * r_blk;
-        for c_blk in 0..(n_sites * 4) {
-            let cb = 2 * c_blk;
-            let a00 = p2[(rb, cb)].conj();
-            let a01 = p2[(rb, cb + 1)].conj();
-            let a10 = p2[(rb + 1, cb)].conj();
-            let a11 = p2[(rb + 1, cb + 1)].conj();
-            // eps A eps^T = [[a11, -a10], [-a01, a00]]
-            p2bar_conj[(rb, cb)] = a11;
-            p2bar_conj[(rb, cb + 1)] = -a10;
-            p2bar_conj[(rb + 1, cb)] = -a01;
-            p2bar_conj[(rb + 1, cb + 1)] = a00;
-        }
-    }
-
-    let build_c12 = |pert_at_0: bool| -> DMatrix<Complex64> {
-        let mut c12 = DMatrix::<Complex64>::zeros(dim, dim);
-        let eye2 = DMatrix::<Complex64>::identity(2, 2);
-        for x in 0..n_sites {
-            let ox = x * 8;
-            let w = if pert_at_0 && x == site0 { w_b0 } else { &eye2 };
-            for sr in 0..4 {
-                for sc in 0..4 {
-                    let js = j_spin[(sr, sc)];
-                    if js.norm_sqr() == 0.0 {
-                        continue;
-                    }
-                    for cr in 0..2 {
-                        for cc in 0..2 {
-                            c12[(ox + sr * 2 + cr, ox + sc * 2 + cc)] = js * w[(cr, cc)];
+    let eye2 = DMatrix::<Complex64>::identity(2, 2);
+    let mut out = DMatrix::<Complex64>::zeros(n_sites * 8, m);
+    for x in 0..n_sites {
+        let ox = x * 8;
+        let w = match w_b0 {
+            Some(wb) if x == site0 => wb,
+            _ => &eye2,
+        };
+        for sr in 0..4 {
+            for sc in 0..4 {
+                let js = j_spin[(sr, sc)];
+                if js.norm_sqr() == 0.0 {
+                    continue;
+                }
+                for cr in 0..2 {
+                    for cc in 0..2 {
+                        let coeff = js * w[(cr, cc)];
+                        if coeff.norm_sqr() == 0.0 {
+                            continue;
+                        }
+                        let r_idx = ox + sr * 2 + cr;
+                        let c_idx = ox + sc * 2 + cc;
+                        for col in 0..m {
+                            out[(r_idx, col)] += coeff * mat[(c_idx, col)];
                         }
                     }
                 }
             }
         }
-        c12
-    };
-
-    let c_a = build_c12(false);
-    let c_b = build_c12(true);
-    let q2 = &eye - p2;
-    let q2bc = &eye - &p2bar_conj;
-
-    let s_a = mul_faer(&mul_faer(p2, &c_a), &p2bar_conj) + mul_faer(&mul_faer(&q2, &c_a), &q2bc);
-    let s_b = mul_faer(&mul_faer(p2, &c_b), &p2bar_conj) + mul_faer(&mul_faer(&q2, &c_b), &q2bc);
-    let relay = solve_matrix_faer(&s_b, &s_a);
-    let diff = &relay - &eye;
-
-    const NODES: [f64; 4] = [
-        0.06943184420297371,
-        0.33000947820757187,
-        0.6699905217924281,
-        0.9305681557970262,
-    ];
-    const WEIGHTS: [f64; 4] = [
-        0.17392742256872693,
-        0.3260725774312731,
-        0.3260725774312731,
-        0.17392742256872693,
-    ];
-
-    let mut integral = Complex64::ZERO;
-    for (&t, &w) in NODES.iter().zip(WEIGHTS.iter()) {
-        let mat = &eye + &diff * Complex64::new(t, 0.0);
-        let sol = solve_matrix_faer(&mat, &diff);
-        let mut tr_p = Complex64::ZERO;
-        for r in 0..dim {
-            for c in 0..dim {
-                tr_p += p2bar_conj[(r, c)] * sol[(c, r)];
-            }
-        }
-        integral += tr_p * Complex64::new(w, 0.0);
     }
-    integral.im
+    out
 }
 
+/// Applies `SU(2)` charge conjugation `E = I_space (x) I_4 (x) eps` (`eps = [[0,1],[-1,0]]`)
+/// to complex conjugate of `mat` (`E * conj(mat)`).
+fn apply_eps_conj(mat: &DMatrix<Complex64>) -> DMatrix<Complex64> {
+    let rows = mat.nrows();
+    let cols = mat.ncols();
+    let mut out = DMatrix::<Complex64>::zeros(rows, cols);
+    let mut r = 0usize;
+    while r < rows {
+        for c in 0..cols {
+            out[(r, c)] = mat[(r + 1, c)].conj();
+            out[(r + 1, c)] = -mat[(r, c)].conj();
+        }
+        r += 2;
+    }
+    out
+}
+
+/// Exact analytical first-order derivative `|d_l Im(spark)|` on the `2 (+) 2bar subset 10 (+) 5bar`
+/// chiral sub-block for an `SU(2)` 4D background using the exact Loewner / Rayleigh-Schrodinger
+/// occupied-subspace perturbation `dV_+ = V_- ((V_-^dag dH_W V_+) / (lam_+ - lam_-))`.
+/// Requires ZERO extra eigendecompositions across all probe links!
+struct Su2SparkDerivPrep {
+    v_pos: DMatrix<Complex64>,
+    v_neg: DMatrix<Complex64>,
+    lam_pos: Vec<f64>,
+    lam_neg: Vec<f64>,
+    ca_v2bc: DMatrix<Complex64>,
+    cb_v2bc: DMatrix<Complex64>,
+    a_inv: DMatrix<Complex64>,
+    b_inv: DMatrix<Complex64>,
+    site0: usize,
+    w_b0: DMatrix<Complex64>,
+    n_sites: usize,
+}
+
+impl Su2SparkDerivPrep {
+    fn new(
+        n_sites: usize,
+        vals: &[f64],
+        vecs: &DMatrix<Complex64>,
+        site0: usize,
+        w_b0: &DMatrix<Complex64>,
+    ) -> Self {
+        let dim = vals.len();
+        let pos_cols: Vec<usize> = (0..dim).filter(|&k| vals[k] > 0.0).collect();
+        let neg_cols: Vec<usize> = (0..dim).filter(|&k| vals[k] <= 0.0).collect();
+        let mp = pos_cols.len();
+        let mn = neg_cols.len();
+        let mut v_pos = DMatrix::<Complex64>::zeros(dim, mp);
+        let mut lam_pos = Vec::with_capacity(mp);
+        for (j, &c) in pos_cols.iter().enumerate() {
+            lam_pos.push(vals[c]);
+            for r in 0..dim {
+                v_pos[(r, j)] = vecs[(r, c)];
+            }
+        }
+        let mut v_neg = DMatrix::<Complex64>::zeros(dim, mn);
+        let mut lam_neg = Vec::with_capacity(mn);
+        for (j, &c) in neg_cols.iter().enumerate() {
+            lam_neg.push(vals[c]);
+            for r in 0..dim {
+                v_neg[(r, j)] = vecs[(r, c)];
+            }
+        }
+
+        let v2bc = apply_eps_conj(&v_pos);
+        let ca_v2bc = apply_su2_c12_to_cols(n_sites, &v2bc, site0, None);
+        let cb_v2bc = apply_su2_c12_to_cols(n_sites, &v2bc, site0, Some(w_b0));
+        let vp_adj = v_pos.adjoint();
+        let a_mat = mul_faer(&vp_adj, &ca_v2bc);
+        let b_mat = mul_faer(&vp_adj, &cb_v2bc);
+        let a_inv = invert_matrix_faer(&a_mat);
+        let b_inv = invert_matrix_faer(&b_mat);
+
+        Self {
+            v_pos,
+            v_neg,
+            lam_pos,
+            lam_neg,
+            ca_v2bc,
+            cb_v2bc,
+            a_inv,
+            b_inv,
+            site0,
+            w_b0: w_b0.clone(),
+            n_sites,
+        }
+    }
+
+    fn deriv_abs_at_link(
+        &self,
+        lat: &Lattice4D,
+        links: &GaugeLinks,
+        x_l: usize,
+        dir_l: usize,
+        h_gen: &DMatrix<Complex64>,
+    ) -> f64 {
+        let stride = 8usize;
+        let y_l = lat.shift_fwd[x_l][dir_l];
+        let ox = x_l * stride;
+        let oy = y_l * stride;
+
+        let du = h_gen * &links[x_l][dir_l] * Complex64::i();
+        let du_adj = du.adjoint();
+        let pf = &lat.hop_fwd[dir_l];
+        let pb = &lat.hop_bwd[dir_l];
+
+        let mut b_xy = DMatrix::<Complex64>::zeros(stride, stride);
+        let mut b_yx = DMatrix::<Complex64>::zeros(stride, stride);
+        for sr in 0..4 {
+            for sc in 0..4 {
+                let sf = pf[(sr, sc)];
+                let sb = pb[(sr, sc)];
+                for cr in 0..2 {
+                    for cc in 0..2 {
+                        b_xy[(sr * 2 + cr, sc * 2 + cc)] = sf * du[(cr, cc)];
+                        b_yx[(sr * 2 + cr, sc * 2 + cc)] = sb * du_adj[(cr, cc)];
+                    }
+                }
+            }
+        }
+
+        let mp = self.v_pos.ncols();
+        let mn = self.v_neg.ncols();
+        let vp_x = self.v_pos.view((ox, 0), (stride, mp)).into_owned();
+        let vp_y = self.v_pos.view((oy, 0), (stride, mp)).into_owned();
+        let vn_x = self.v_neg.view((ox, 0), (stride, mn)).into_owned();
+        let vn_y = self.v_neg.view((oy, 0), (stride, mn)).into_owned();
+
+        // M_{-+} = V_-^dag dH_W V_+ (mn x mp)
+        let m_np = mul_faer(&vn_x.adjoint(), &mul_faer(&b_xy, &vp_y))
+            + mul_faer(&vn_y.adjoint(), &mul_faer(&b_yx, &vp_x));
+
+        let mut x_mat = DMatrix::<Complex64>::zeros(mn, mp);
+        for j in 0..mn {
+            for k in 0..mp {
+                x_mat[(j, k)] = m_np[(j, k)] / (self.lam_pos[k] - self.lam_neg[j]);
+            }
+        }
+
+        // dV_+ = V_- X (dim x mp)
+        let dv_pos = mul_faer(&self.v_neg, &x_mat);
+        let dv_pos_adj = dv_pos.adjoint();
+        let dv2bc = apply_eps_conj(&dv_pos);
+        let vp_adj = self.v_pos.adjoint();
+
+        let da = mul_faer(&dv_pos_adj, &self.ca_v2bc)
+            + mul_faer(
+                &vp_adj,
+                &apply_su2_c12_to_cols(self.n_sites, &dv2bc, self.site0, None),
+            );
+        let db = mul_faer(&dv_pos_adj, &self.cb_v2bc)
+            + mul_faer(
+                &vp_adj,
+                &apply_su2_c12_to_cols(self.n_sites, &dv2bc, self.site0, Some(&self.w_b0)),
+            );
+
+        // Tr(A^{-1} dA) - Tr(B^{-1} dB)
+        let mut tr_diff = Complex64::ZERO;
+        for r in 0..mp {
+            for c in 0..mp {
+                tr_diff += self.a_inv[(r, c)] * da[(c, r)] - self.b_inv[(r, c)] * db[(c, r)];
+            }
+        }
+        tr_diff.im.abs()
+    }
+}
+
+#[cfg(test)]
 fn projector_from_eigen(vals: &[f64], vecs: &DMatrix<Complex64>) -> DMatrix<Complex64> {
     let n = vals.len();
     let pos_cols: Vec<usize> = (0..n).filter(|&k| vals[k] > 0.0).collect();
@@ -2632,7 +2759,6 @@ fn run_test3_dynamical_locality(is_smoke: bool, base_seed: u64) -> Test3Dynamica
     let n_cfg = if is_smoke { 3 } else { 8 };
     let mu = 0.15f64;
     let tau = 2.5f64;
-    let eps_fd = 1e-3f64;
 
     // Non-real SU(2) localized frame perturbation at site0 (x = [0,0,0,0])
     let mut h_frame = DMatrix::<Complex64>::zeros(2, 2);
@@ -2642,7 +2768,7 @@ fn run_test3_dynamical_locality(is_smoke: bool, base_seed: u64) -> Test3Dynamica
     h_frame[(1, 0)] = Complex64::new(0.30, 0.35);
     let w_b0 = exp_i_hermitian(&h_frame, 0.70);
 
-    // Run D_4 [8,2,2,2] and Z^4 [8,2,2,2] dynamical ensembles + locality probes in parallel
+    // Run D_4 [8,2,2,2] and Z^4 [8,2,2,2] dynamical ensembles + exact analytical locality probes
     let results: Vec<(bool, usize, f64, Vec<Vec<f64>>, Vec<Vec<f64>>)> = [true, false]
         .par_iter()
         .map(|&is_d4| {
@@ -2650,7 +2776,6 @@ fn run_test3_dynamical_locality(is_smoke: bool, base_seed: u64) -> Test3Dynamica
             let tag = format!("t3_loc_{}", if is_d4 { "d4" } else { "z4" });
             let mut rng = seeded_rng(base_seed, &tag);
 
-            // Thermalize genuine 4D dynamical unquenched + Luscher-barrier HMC ensemble
             let hmc_params = HmcParams {
                 label: tag.clone(),
                 beta: 6.5,
@@ -2678,7 +2803,6 @@ fn run_test3_dynamical_locality(is_smoke: bool, base_seed: u64) -> Test3Dynamica
                 .map(|z| dist_x0[z].min(dist_y0[z]))
                 .collect();
 
-            // Select one representative link at each graph distance r = 0..=4 from site0
             let mut probe_site_by_r = [0usize; 5];
             for r in 0..=4 {
                 let target_site = lat
@@ -2697,22 +2821,20 @@ fn run_test3_dynamical_locality(is_smoke: bool, base_seed: u64) -> Test3Dynamica
 
             let h_pert = sample_momentum_su_n(2, &mut rng);
             let h_pert_norm = &h_pert / Complex64::new(frob_norm(&h_pert), 0.0);
-            let u_pert_pos = exp_i_hermitian(&h_pert_norm, eps_fd);
-            let u_pert_neg = exp_i_hermitian(&h_pert_norm, -eps_fd);
 
             let mut fd_samples = vec![Vec::with_capacity(n_cfg); 5];
             let mut spark_samples = vec![Vec::with_capacity(n_cfg); 5];
 
-            for cfg in &out.saved_links {
-                let hw = build_hw(&lat, cfg, GaugeRep::Su2Fund, 1.0);
-                let (vals, vecs) = hermitian_eigen_faer(hw.nrows(), &hw);
+            for (idx_cfg, cfg) in out.saved_links.iter().enumerate() {
+                let vals = &out.saved_eigvals[idx_cfg];
+                let vecs = &out.saved_eigvecs[idx_cfg];
 
                 // 1. Exact Loewner Frechet derivative dD_ov / dU_{l_0}
                 let d_dov = exact_loewner_dov_link_derivative(
                     &lat,
                     cfg,
-                    &vals,
-                    &vecs,
+                    vals,
+                    vecs,
                     site0,
                     dir_ref,
                     &h_pert_norm,
@@ -2740,26 +2862,13 @@ fn run_test3_dynamical_locality(is_smoke: bool, base_seed: u64) -> Test3Dynamica
                     fd_samples[r].push(max_by_r[r]);
                 }
 
-                // 2. Central-difference |d_l Im(spark)| on the exact live 4D config
-                let mut cfg_mut = cfg.clone();
+                // 2. Exact analytical |d_l Im(spark)| across r = 0..=4 from the same eigenbasis
+                let spark_prep =
+                    Su2SparkDerivPrep::new(lat.sites.len(), vals, vecs, site0, &w_b0);
                 for r in 0..=4 {
                     let sr = probe_site_by_r[r];
-                    let saved = cfg_mut[sr][dir_ref].clone();
-
-                    cfg_mut[sr][dir_ref] = &u_pert_pos * &saved;
-                    let hw_p = build_hw(&lat, &cfg_mut, GaugeRep::Su2Fund, 1.0);
-                    let (vp, up) = hermitian_eigen_faer(hw_p.nrows(), &hw_p);
-                    let p_p = projector_from_eigen(&vp, &up);
-                    let sp_p = compute_su2_subblock_spark_im(lat.sites.len(), &p_p, site0, &w_b0);
-
-                    cfg_mut[sr][dir_ref] = &u_pert_neg * &saved;
-                    let hw_m = build_hw(&lat, &cfg_mut, GaugeRep::Su2Fund, 1.0);
-                    let (vm, um) = hermitian_eigen_faer(hw_m.nrows(), &hw_m);
-                    let p_m = projector_from_eigen(&vm, &um);
-                    let sp_m = compute_su2_subblock_spark_im(lat.sites.len(), &p_m, site0, &w_b0);
-
-                    cfg_mut[sr][dir_ref] = saved;
-                    let deriv = (sp_p - sp_m).abs() / (2.0 * eps_fd);
+                    let deriv =
+                        spark_prep.deriv_abs_at_link(&lat, cfg, sr, dir_ref, &h_pert_norm);
                     spark_samples[r].push(deriv);
                 }
             }
@@ -2886,6 +2995,7 @@ fn build_slow_frame_4d(
     frame
 }
 
+#[cfg(test)]
 fn build_pairing_c_frame(frame: &[[Complex64; 5]]) -> DMatrix<Complex64> {
     let n_sites = frame.len();
     let stride = 60usize;
@@ -2911,6 +3021,7 @@ fn build_pairing_c_frame(frame: &[[Complex64; 5]]) -> DMatrix<Complex64> {
     ca
 }
 
+#[cfg(test)]
 fn compute_stage_op(p: &DMatrix<Complex64>, c_mat: &DMatrix<Complex64>) -> DMatrix<Complex64> {
     let n = p.nrows();
     let eye = DMatrix::<Complex64>::identity(n, n);
@@ -2920,6 +3031,7 @@ fn compute_stage_op(p: &DMatrix<Complex64>, c_mat: &DMatrix<Complex64>) -> DMatr
     mul_faer(&mul_faer(p, c_mat), &p_conj) + mul_faer(&mul_faer(&q_p, c_mat), &q_pc)
 }
 
+#[cfg(test)]
 fn compute_spark_log_su5(
     p: &DMatrix<Complex64>,
     c_a: &DMatrix<Complex64>,
@@ -2963,6 +3075,7 @@ fn compute_spark_log_su5(
 
 /// Computes the canonical polar-aligned occupied basis `V_tilde = V_P W^dag` relative to free vacuum
 /// `V_0`, and returns the exact skew-symmetric compressed Pfaffian phase `arg(Pf(V_tilde^T C^dag V_tilde))`.
+#[cfg(test)]
 fn compute_kato_pfaffian_phase(
     v_ref: &DMatrix<Complex64>,
     vals: &[f64],
@@ -3065,10 +3178,143 @@ fn build_lie_rep_5bar(h: &DMatrix<Complex64>) -> DMatrix<Complex64> {
     rep
 }
 
+/// Applies site-block-diagonal `C(frame) = J_spin (x) M(u_x)` to an `N x m` matrix `mat`
+/// in O(60 * N * m) without materializing an `N x N` dense matrix.
+fn apply_su5_c_frame_to_cols(
+    frame: &[[Complex64; 5]],
+    mat: &DMatrix<Complex64>,
+) -> DMatrix<Complex64> {
+    let n_sites = frame.len();
+    let m = mat.ncols();
+    let (_, _, j_spin) = chiral_dirac_gammas();
+    let mut out = DMatrix::<Complex64>::zeros(n_sites * 60, m);
+    for (x, ux) in frame.iter().enumerate() {
+        let ox = x * 60;
+        let m15 = build_pairing_matrix_m(ux);
+        let mut blk = DMatrix::<Complex64>::zeros(60, 60);
+        for sr in 0..4 {
+            for sc in 0..4 {
+                let js = j_spin[(sr, sc)];
+                if js.norm_sqr() == 0.0 {
+                    continue;
+                }
+                for cr in 0..15 {
+                    for cc in 0..15 {
+                        blk[(sr * 15 + cr, sc * 15 + cc)] = js * m15[(cr, cc)];
+                    }
+                }
+            }
+        }
+        let sub = mat.view((ox, 0), (60, m)).into_owned();
+        let prod = mul_faer(&blk, &sub);
+        for r in 0..60 {
+            for c in 0..m {
+                out[(ox + r, c)] = prod[(r, c)];
+            }
+        }
+    }
+    out
+}
+
+/// Exact `m x m` occupied-subspace evaluation of:
+/// - `sigma_min(stage(P, C_a))` = `sigma_min(A)` where `A = V_+^dag C_a conj(V_+)`
+/// - `||P C_a - C_a P^*||_op` = `sqrt(1 - sigma_min(A)^2)` (exact by `A A^dag + E E^dag = I_m`)
+/// - `Im(spark(P, C_a, C_b))` when `frame_b` differs from `frame_a` ONLY at site 0 via the
+///   exact `60 x 60` Sylvester Matrix Determinant Lemma `det(I_60 + dC_0 (U_0^T A^{-1} U_0))`
+/// - Exact polar-aligned Kato compressed Pfaffian phase `arg(det(W^*) Pf(-conj(A)))`.
+fn eval_su5_occupied_stage_spark_pfaffian(
+    v_ref: &DMatrix<Complex64>,
+    vals: &[f64],
+    vecs: &DMatrix<Complex64>,
+    frame_a: &[[Complex64; 5]],
+    u_b0: &[Complex64; 5],
+) -> (f64, f64, f64, f64) {
+    let n = vals.len();
+    let pos_cols: Vec<usize> = (0..n).filter(|&k| vals[k] > 0.0).collect();
+    let m = pos_cols.len();
+    let mut v_pos = DMatrix::<Complex64>::zeros(n, m);
+    for (j, &col) in pos_cols.iter().enumerate() {
+        for r in 0..n {
+            v_pos[(r, j)] = vecs[(r, col)];
+        }
+    }
+
+    let vp_conj = complex_conj(&v_pos);
+    let ca_vpc = apply_su5_c_frame_to_cols(frame_a, &vp_conj);
+    let a_mat = mul_faer(&v_pos.adjoint(), &ca_vpc);
+
+    // 1. Exact stage sigma_min and commutator norm
+    let (smin, _) = singular_values_min_max_faer(&a_mat);
+    let comm_norm = (1.0 - smin * smin).max(0.0).sqrt();
+
+    // 2. Exact Im(spark(P, C_a, C_b)) via 60x60 Sylvester identity
+    let (_, _, j_spin) = chiral_dirac_gammas();
+    let dm15 = build_pairing_matrix_m(u_b0) - build_pairing_matrix_m(&frame_a[0]);
+    let mut dc0 = DMatrix::<Complex64>::zeros(60, 60);
+    for sr in 0..4 {
+        for sc in 0..4 {
+            let js = j_spin[(sr, sc)];
+            if js.norm_sqr() == 0.0 {
+                continue;
+            }
+            for cr in 0..15 {
+                for cc in 0..15 {
+                    dc0[(sr * 15 + cr, sc * 15 + cc)] = js * dm15[(cr, cc)];
+                }
+            }
+        }
+    }
+    // U_0 = V_+^dag|_{cols 0..60} (m x 60)
+    let mut u0 = DMatrix::<Complex64>::zeros(m, 60);
+    for k in 0..m {
+        for r in 0..60 {
+            u0[(k, r)] = v_pos[(r, k)].conj();
+        }
+    }
+    let y_sol = solve_matrix_faer(&a_mat, &u0);
+    let u0_t_y = mul_faer(&u0.transpose(), &y_sol);
+    let d60 = mul_faer(&dc0, &u0_t_y);
+    let eye60 = DMatrix::<Complex64>::identity(60, 60);
+
+    // 4-point Gauss-Legendre log det(I_60 + D_60) for smooth branch-locked spark = -(1/2) log det(A^{-1} B)
+    const NODES: [f64; 4] = [
+        0.06943184420297371,
+        0.33000947820757187,
+        0.6699905217924281,
+        0.9305681557970262,
+    ];
+    const WEIGHTS: [f64; 4] = [
+        0.17392742256872693,
+        0.3260725774312731,
+        0.3260725774312731,
+        0.17392742256872693,
+    ];
+    let mut log_ab = Complex64::ZERO;
+    for (&t, &w) in NODES.iter().zip(WEIGHTS.iter()) {
+        let mat = &eye60 + &d60 * Complex64::new(t, 0.0);
+        let sol = solve_matrix_faer(&mat, &d60);
+        log_ab += sol.trace() * Complex64::new(w, 0.0);
+    }
+    let spark_im = -0.5 * log_ab.im;
+
+    // 3. Exact Kato polar-aligned compressed Pfaffian phase:
+    //    V_tilde = V_+ W^dag => Pf(V_tilde^T C_a^dag V_tilde) = det(W^*) * Pf(-conj(A)).
+    //    For unitary polar factor W = O (O^dag O)^{-1/2}, det(W^*) = conj(det(O) / |det(O)|)!
+    let ov = mul_faer(&v_ref.adjoint(), &v_pos);
+    let (_, det_ov_phase) = complex_det_log(&ov);
+    let neg_a_conj = complex_conj(&a_mat) * Complex64::new(-1.0, 0.0);
+    let (_, pf_phase) = skew_pfaffian_log(&neg_a_conj);
+    let kato_phase = (det_ov_phase.conj() * pf_phase).arg();
+
+    (comm_norm, smin, spark_im, kato_phase)
+}
+
 fn analyze_pfaffian_ensemble(
     label: &str,
     lat: &Lattice4D,
     configs: &[GaugeLinks],
+    eigvals_list: &[Vec<f64>],
+    eigvecs_list: &[DMatrix<Complex64>],
 ) -> PfaffianEnsembleStatsJson {
     let mut u_a0 = [Complex64::ZERO; 5];
     u_a0[4] = Complex64::new(1.0, 0.0);
@@ -3095,8 +3341,13 @@ fn analyze_pfaffian_ensemble(
         }
     }
     let free_frame_a = vec![u_a0; lat.sites.len()];
-    let c_free = build_pairing_c_frame(&free_frame_a);
-    let theta_ref = compute_kato_pfaffian_phase(&v_ref, &v_free_vals, &v_free_vecs, &c_free);
+    let (_, _, _, theta_ref) = eval_su5_occupied_stage_spark_pfaffian(
+        &v_ref,
+        &v_free_vals,
+        &v_free_vecs,
+        &free_frame_a,
+        &u_b0,
+    );
 
     let mut sum_exp_kato = Complex64::ZERO;
     let mut sum_exp_spark = Complex64::ZERO;
@@ -3104,27 +3355,18 @@ fn analyze_pfaffian_ensemble(
     let mut comm_norms = Vec::with_capacity(configs.len());
     let mut min_smin = f64::INFINITY;
 
-    for cfg in configs {
-        let hw = build_hw(lat, cfg, GaugeRep::Su5Chiral15, 1.0);
-        let (vals, vecs) = hermitian_eigen_faer(hw.nrows(), &hw);
-        let p_mat = projector_from_eigen(&vals, &vecs);
+    for idx in 0..configs.len() {
+        let cfg = &configs[idx];
+        let vals = &eigvals_list[idx];
+        let vecs = &eigvecs_list[idx];
         let frame_a = build_slow_frame_4d(lat, cfg, u_a0);
-        let mut frame_b = frame_a.clone();
-        frame_b[0] = u_b0;
-        let c_a = build_pairing_c_frame(&frame_a);
-        let c_b = build_pairing_c_frame(&frame_b);
-
-        let p_conj = complex_conj(&p_mat);
-        let comm = mul_faer(&p_mat, &c_a) - mul_faer(&c_a, &p_conj);
-        let cn = operator_norm_faer(&comm);
-        let st = compute_stage_op(&p_mat, &c_a);
-        let (smin, _) = singular_values_min_max_faer(&st);
+        let (cn, smin, theta_sp, theta_kato_raw) =
+            eval_su5_occupied_stage_spark_pfaffian(&v_ref, vals, vecs, &frame_a, &u_b0);
         comm_norms.push(cn);
         if smin < min_smin {
             min_smin = smin;
         }
-
-        let mut dtheta = compute_kato_pfaffian_phase(&v_ref, &vals, &vecs, &c_a) - theta_ref;
+        let mut dtheta = theta_kato_raw - theta_ref;
         while dtheta > PI {
             dtheta -= 2.0 * PI;
         }
@@ -3133,8 +3375,6 @@ fn analyze_pfaffian_ensemble(
         }
         thetas_kato.push(dtheta);
         sum_exp_kato += Complex64::from_polar(1.0, dtheta);
-
-        let theta_sp = compute_spark_log_su5(&p_mat, &c_a, &c_b).im;
         sum_exp_spark += Complex64::from_polar(1.0, theta_sp);
     }
 
@@ -3207,8 +3447,24 @@ fn run_test4a_pfaffian_and_stage(t1: &Test1FullState, base_seed: u64) -> Test4AP
     let z4_lat = Lattice4D::new(false, [2, 2, 2, 2]);
 
     let (d4_stats, z4_stats) = rayon::join(
-        || analyze_pfaffian_ensemble("SU5_D4_unquenched_barrier", &d4_lat, &t1.su5_d4_u.saved_links),
-        || analyze_pfaffian_ensemble("SU5_Z4_unquenched_barrier", &z4_lat, &t1.su5_z4_u.saved_links),
+        || {
+            analyze_pfaffian_ensemble(
+                "SU5_D4_unquenched_barrier",
+                &d4_lat,
+                &t1.su5_d4_u.saved_links,
+                &t1.su5_d4_u.saved_eigvals,
+                &t1.su5_d4_u.saved_eigvecs,
+            )
+        },
+        || {
+            analyze_pfaffian_ensemble(
+                "SU5_Z4_unquenched_barrier",
+                &z4_lat,
+                &t1.su5_z4_u.saved_links,
+                &t1.su5_z4_u.saved_eigvals,
+                &t1.su5_z4_u.saved_eigvecs,
+            )
+        },
     );
 
     // Exact local SU(5) gauge invariance verification on live unquenched D_4 config
@@ -3237,24 +3493,29 @@ fn run_test4a_pfaffian_and_stage(t1: &Test1FullState, base_seed: u64) -> Test4AP
     }
 
     let fr_a = build_slow_frame_4d(&d4_lat, cfg, u_a0);
-    let mut fr_b = fr_a.clone();
-    fr_b[0] = u_b0;
     let fr_a_g = gauge_transform_frame(&fr_a, &g_sites);
-    let fr_b_g = gauge_transform_frame(&fr_b, &g_sites);
-
-    let p1 = projector_from_eigen(&ov1.eigvals, &ov1.eigvecs);
-    let p2 = projector_from_eigen(&ov2.eigvals, &ov2.eigvecs);
-    let c_a1 = build_pairing_c_frame(&fr_a);
-    let c_b1 = build_pairing_c_frame(&fr_b);
-    let c_a2 = build_pairing_c_frame(&fr_a_g);
-    let c_b2 = build_pairing_c_frame(&fr_b_g);
-
-    let sp1 = compute_spark_log_su5(&p1, &c_a1, &c_b1).im;
-    let sp2 = compute_spark_log_su5(&p2, &c_a2, &c_b2).im;
+    let mut u_b0_g = [Complex64::ZERO; 5];
+    for r in 0..5 {
+        for c in 0..5 {
+            u_b0_g[r] += g_sites[0][(r, c)] * u_b0[c];
+        }
+    }
+    let dummy_ref = DMatrix::<Complex64>::identity(ov1.eigvals.len(), ov1.eigvals.len() / 2);
+    let (_, sm1, sp1, _) = eval_su5_occupied_stage_spark_pfaffian(
+        &dummy_ref,
+        &ov1.eigvals,
+        &ov1.eigvecs,
+        &fr_a,
+        &u_b0,
+    );
+    let (_, sm2, sp2, _) = eval_su5_occupied_stage_spark_pfaffian(
+        &dummy_ref,
+        &ov2.eigvals,
+        &ov2.eigvecs,
+        &fr_a_g,
+        &u_b0_g,
+    );
     let spark_err = (sp1 - sp2).abs();
-
-    let (sm1, _) = singular_values_min_max_faer(&compute_stage_op(&p1, &c_a1));
-    let (sm2, _) = singular_values_min_max_faer(&compute_stage_op(&p2, &c_a2));
     let smin_err = (sm1 - sm2).abs();
 
     // Anomalous 10-only negative control:
@@ -4011,9 +4272,9 @@ fn run_test4b_gauge_averaged_rp(is_smoke: bool, base_seed: u64) -> Test4BGaugeAv
     let mut dyn_rows = eval_rp_table_for_configs("D4_2x2x2xLt", "dynamical_hmc", &dyn_d4, &buffers, l5);
     dyn_rows.extend(eval_rp_table_for_configs("Z4_2x2x2xLt", "dynamical_hmc", &dyn_z4, &buffers, l5));
 
-    let find_row = |rows: &[DynamicalRpRowJson], lat: &str, d: usize| -> &DynamicalRpRowJson {
+    fn find_row<'a>(rows: &'a [DynamicalRpRowJson], lat: &str, d: usize) -> &'a DynamicalRpRowJson {
         rows.iter().find(|r| r.lattice == lat && r.buffer_d == d).unwrap()
-    };
+    }
 
     let free_both_viol = find_row(&free_rows, "D4_2x2x2xLt", 0).overlap_x_has_negative_ev
         && find_row(&free_rows, "Z4_2x2x2xLt", 0).overlap_x_has_negative_ev;
@@ -4381,6 +4642,24 @@ mod tests {
         )
         .im;
         assert!((sp1 - sp2).abs() < 1e-10);
+
+        // Verify exact equivalence of fast occupied-subspace stage/spark/Kato-Pfaffian vs full N x N
+        let pos_cols: Vec<usize> = (0..ov1.eigvals.len()).filter(|&k| ov1.eigvals[k] > 0.0).collect();
+        let mut v_ref = DMatrix::<Complex64>::zeros(ov1.eigvals.len(), pos_cols.len());
+        for (j, &c) in pos_cols.iter().enumerate() {
+            for r in 0..ov1.eigvals.len() {
+                v_ref[(r, j)] = ov1.eigvecs[(r, c)];
+            }
+        }
+        let c_a1 = build_pairing_c_frame(&fr_a);
+        let (smin_full, _) = singular_values_min_max_faer(&compute_stage_op(&p1, &c_a1));
+        let kato_full = compute_kato_pfaffian_phase(&v_ref, &ov1.eigvals, &ov1.eigvecs, &c_a1);
+        let (_, smin_fast, sp_fast, kato_fast) =
+            eval_su5_occupied_stage_spark_pfaffian(&v_ref, &ov1.eigvals, &ov1.eigvecs, &fr_a, &u_b);
+        assert!((smin_full - smin_fast).abs() < 1e-11, "smin mismatch: {smin_full} vs {smin_fast}");
+        assert!((sp1 - sp_fast).abs() < 1e-10, "spark mismatch: {sp1} vs {sp_fast}");
+        let ph_diff = (Complex64::from_polar(1.0, kato_full) - Complex64::from_polar(1.0, kato_fast)).norm();
+        assert!(ph_diff < 1e-10, "Kato Pfaffian phase mismatch: {kato_full} vs {kato_fast}");
     }
 
     /// Verifies exact algebraic equivalence between the fast O(L_5 * dim_4^3) block-Schur 5D
@@ -4465,6 +4744,7 @@ mod tests {
     #[test]
     fn test_smoke_engine_end_to_end() {
         let payload = run_engine(true);
+        println!("smoke wall_ms = {:.1} ms | all_checks_passed = {}", payload.wall_ms, payload.all_checks_passed);
         assert!(
             payload.all_checks_passed,
             "All dynamical checks must pass: {:?}",

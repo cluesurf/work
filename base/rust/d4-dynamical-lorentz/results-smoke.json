@@ -1,0 +1,355 @@
+{
+  "directional_propagation": {
+    "d4_dynamical_axes": [
+      {
+        "axis": "axis_1000",
+        "measured_speed": 0.33140041416955024,
+        "peak_retention": 1.8046438085103953,
+        "rel_energy_drift": 0.00017947962593638418,
+        "transverse_drift": 0.0,
+        "wavepacket_distortion": 0.12732943567990507
+      },
+      {
+        "axis": "axis_1100",
+        "measured_speed": 0.33637407879339537,
+        "peak_retention": 1.8037350457745858,
+        "rel_energy_drift": 0.00015946989786320105,
+        "transverse_drift": 3.3766115072321297e-16,
+        "wavepacket_distortion": 0.1001779981512696
+      },
+      {
+        "axis": "axis_1111",
+        "measured_speed": 0.3397560041715851,
+        "peak_retention": 1.802373849133805,
+        "rel_energy_drift": 0.00018152743960370146,
+        "transverse_drift": 8.214900197283516e-16,
+        "wavepacket_distortion": 0.02797442648855708
+      }
+    ],
+    "d4_dynamical_delta_v_over_v": 0.02487941563793426,
+    "dynamical_isotropy_advantage_ratio": 4.984023530537046,
+    "dynamical_k_mag": 0.55,
+    "moment_audit": {
+      "d4_isotropy_ratio_3_to_1": 3.0,
+      "d4_sum_r_mu2_nu2": 4,
+      "d4_sum_r_mu4": 12,
+      "z4_sum_e_mu2_nu2": 0,
+      "z4_sum_e_mu4": 2,
+      "z4_violates_isotropy_ratio": true
+    },
+    "spectral_ladder": [
+      {
+        "d4_delta_c_over_c": 5.576925153976954e-6,
+        "d4_v_group_by_axis": {
+          "axis_1000": 0.9950041652780254,
+          "axis_1100": 0.9950097143520986,
+          "axis_1111": 0.9950041652780255
+        },
+        "isotropy_advantage_ratio": 673.6770206142155,
+        "k_mag": 0.2,
+        "z4_delta_c_over_c": 0.0037570463219196693,
+        "z4_v_group_by_axis": {
+          "axis_1000": 0.9950041652780256,
+          "axis_1100": 0.9975010414930697,
+          "axis_1111": 0.9987502603949717
+        }
+      },
+      {
+        "d4_delta_c_over_c": 0.00009027081762974917,
+        "d4_v_group_by_axis": {
+          "axis_1000": 0.9800665778412417,
+          "axis_1100": 0.980155051914764,
+          "axis_1111": 0.9800665778412418
+        },
+        "isotropy_advantage_ratio": 167.42366317731683,
+        "k_mag": 0.4,
+        "z4_delta_c_over_c": 0.015113470965584118,
+        "z4_v_group_by_axis": {
+          "axis_1000": 0.9800665778412418,
+          "axis_1100": 0.9900166555595236,
+          "axis_1111": 0.9950041652780256
+        }
+      },
+      {
+        "d4_delta_c_over_c": 0.0004660198842224802,
+        "d4_v_group_by_axis": {
+          "axis_1000": 0.9553364891256061,
+          "axis_1100": 0.9557817640946583,
+          "axis_1111": 0.955336489125606
+        },
+        "isotropy_advantage_ratio": 73.66791690589179,
+        "k_mag": 0.6,
+        "z4_delta_c_over_c": 0.03433071410739498,
+        "z4_v_group_by_axis": {
+          "axis_1000": 0.9553364891256061,
+          "axis_1100": 0.977584248539151,
+          "axis_1111": 0.9887710779360417
+        }
+      },
+      {
+        "d4_delta_c_over_c": 0.0015145239699608007,
+        "d4_v_group_by_axis": {
+          "axis_1000": 0.9210609940028851,
+          "axis_1100": 0.9224566675497787,
+          "axis_1111": 0.9210609940028851
+        },
+        "isotropy_advantage_ratio": 40.84704321716034,
+        "k_mag": 0.8,
+        "z4_delta_c_over_c": 0.061863826054414074,
+        "z4_v_group_by_axis": {
+          "axis_1000": 0.9210609940028851,
+          "axis_1100": 0.9602659565705262,
+          "axis_1111": 0.9800665778412418
+        }
+      }
+    ],
+    "z4_dynamical_axes": [
+      {
+        "axis": "axis_1000",
+        "measured_speed": 0.37399359777111824,
+        "peak_retention": 1.4178618411820594,
+        "rel_energy_drift": 0.0001792605296371837,
+        "transverse_drift": 0.0,
+        "wavepacket_distortion": 0.19232682587324246
+      },
+      {
+        "axis": "axis_1100",
+        "measured_speed": 0.4052308687350021,
+        "peak_retention": 1.3977464855322848,
+        "rel_energy_drift": 0.00015087646505986923,
+        "transverse_drift": 5.715222817774257e-16,
+        "wavepacket_distortion": 0.1649166417189052
+      },
+      {
+        "axis": "axis_1111",
+        "measured_speed": 0.42371492959744395,
+        "peak_retention": 1.3514286422670463,
+        "rel_energy_drift": 0.00010401355672628989,
+        "transverse_drift": 5.057306561942087e-16,
+        "wavepacket_distortion": 0.03121430411159065
+      }
+    ],
+    "z4_dynamical_delta_v_over_v": 0.1239995929654757
+  },
+  "frame_locking_boost_audit": {
+    "boost_sweep": [
+      {
+        "angular_splitting_d4": 8.595043308602981e-7,
+        "angular_splitting_z4": 0.0017836061256798694,
+        "boost_velocity": 0.0,
+        "fixed_clock_boost_residual_d4": 0.006134749913923166,
+        "fixed_clock_boost_residual_z4": 0.006134749913923166,
+        "fixed_clock_speed_splitting_d4": 0.009614293795568371,
+        "fixed_clock_speed_splitting_z4": 0.01139737770895035,
+        "lorentz_gamma": 1.0,
+        "recoil_coupled_boost_residual_d4": 0.006134749913923166,
+        "recoil_coupled_speed_splitting_d4": 0.009614293795568371,
+        "recoil_coupled_speed_splitting_z4": 0.01139737770895035,
+        "recoil_reduction_factor_d4": 1.0
+      },
+      {
+        "angular_splitting_d4": 0.000014137921943333795,
+        "angular_splitting_z4": 0.007107063028127437,
+        "boost_velocity": 0.2,
+        "fixed_clock_boost_residual_d4": 0.0066066513819518224,
+        "fixed_clock_boost_residual_z4": 0.006646177986875514,
+        "fixed_clock_speed_splitting_d4": 0.010778947768960554,
+        "fixed_clock_speed_splitting_z4": 0.0178774989056992,
+        "lorentz_gamma": 1.0206207261596576,
+        "recoil_coupled_boost_residual_d4": 0.006337678515921005,
+        "recoil_coupled_speed_splitting_d4": 0.010341661496382668,
+        "recoil_coupled_speed_splitting_z4": 0.01743998058321691,
+        "recoil_reduction_factor_d4": 1.0422839475775572
+      },
+      {
+        "angular_splitting_d4": 0.00008545266152250959,
+        "angular_splitting_z4": 0.017014148362340782,
+        "boost_velocity": 0.4,
+        "fixed_clock_boost_residual_d4": 0.007610060061245199,
+        "fixed_clock_boost_residual_z4": 0.008434775575430025,
+        "fixed_clock_speed_splitting_d4": 0.013093948619826622,
+        "fixed_clock_speed_splitting_z4": 0.03005729048769707,
+        "lorentz_gamma": 1.0910894511799618,
+        "recoil_coupled_boost_residual_d4": 0.0062051934747863685,
+        "recoil_coupled_speed_splitting_d4": 0.01097844545534845,
+        "recoil_coupled_speed_splitting_z4": 0.027936061745156567,
+        "recoil_reduction_factor_d4": 1.192696058206269
+      },
+      {
+        "angular_splitting_d4": 0.0004175624270399012,
+        "angular_splitting_z4": 0.03630819450217592,
+        "boost_velocity": 0.6,
+        "fixed_clock_boost_residual_d4": 0.005482297756611669,
+        "fixed_clock_boost_residual_z4": 0.012645970586449656,
+        "fixed_clock_speed_splitting_d4": 0.01798744377338131,
+        "fixed_clock_speed_splitting_z4": 0.05405046450545225,
+        "lorentz_gamma": 1.25,
+        "recoil_coupled_boost_residual_d4": 0.00007332571829274074,
+        "recoil_coupled_speed_splitting_d4": 0.011556101680078883,
+        "recoil_coupled_speed_splitting_z4": 0.047554973634430724,
+        "recoil_reduction_factor_d4": 1.5565321482407142
+      }
+    ],
+    "fixed_clock_dt": 0.45,
+    "max_fixed_clock_boost_residual_d4": 0.007610060061245199,
+    "max_recoil_speed_splitting_d4": 0.011556101680078883,
+    "rest_mass": 0.6,
+    "tier_c_honesty": {
+      "caveat": "Finite-volume D_4 dynamical-link solitons establish O(a^4) spatial rotational isotropy over Z^4 O(a^2) without external waveguides, but fixed-clock discrete stepping strictly breaks continuous SO(3,1) boost invariance at finite momentum; recoil-coupled proper-time dilation lowers boost speed splitting without proving foliation-free continuum Lorentz invariance or infinite-volume soliton stability.",
+      "continuum_foliation_free_lorentz_proved": false,
+      "d4_spatial_isotropy_order": "O(a^4)",
+      "fixed_clock_breaks_continuous_boost_symmetry": true,
+      "infinite_volume_soliton_stability_proved": false,
+      "z4_spatial_isotropy_order": "O(a^2)"
+    }
+  },
+  "mode": "smoke",
+  "module": "d4-dynamical-lorentz",
+  "report_sha256": "fab67c02b1be59a844b0af65f066ce51ce149b812da55f570119e4b060b53f90",
+  "survival_d4": {
+    "dt": 0.04,
+    "final_energy": {
+      "electric": 0.00035033200096849104,
+      "kinetic": 11.92395914456796,
+      "magnetic": 6.649309540306007e-7,
+      "nonlinear": -8.464595247688083,
+      "total": 3.459714893811799
+    },
+    "final_metrics": {
+      "center_of_mass": [
+        6.363716471001084e-17,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "ipr": 0.04218189478443547,
+      "ipr_times_volume": 27.333867820314186,
+      "localization_radius": 1.9137845507024847,
+      "norm_phys": 18.08627964378173,
+      "peak_density": 1.560236614070892,
+      "wavepacket_distortion": 0.05365622103027201
+    },
+    "initial_energy": {
+      "electric": 0.0,
+      "kinetic": 11.366496729034438,
+      "magnetic": 0.0,
+      "nonlinear": -7.906027342293857,
+      "total": 3.4604693867405807
+    },
+    "initial_metrics": {
+      "center_of_mass": [
+        2.953991563357567e-16,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "ipr": 0.03011365905115484,
+      "ipr_times_volume": 19.513651065148338,
+      "localization_radius": 1.6203798441501625,
+      "norm_phys": 18.08627964378161,
+      "peak_density": 1.0500000000000003,
+      "wavepacket_distortion": 8.15800279729828e-6
+    },
+    "ipr_retention": 1.4007562054408602,
+    "lattice": "d4",
+    "linear_control_final_ipr_retention": 0.2352184333654143,
+    "linear_control_final_peak_retention": 0.32204809636571624,
+    "max_su2_unitarity_err": 2.220446049250313e-16,
+    "n_sites": 648,
+    "peak_density_retention": 1.4859396324484684,
+    "rel_energy_drift": 0.00021803196169643021,
+    "rel_norm_drift": 6.678668441397654e-15,
+    "side": 6,
+    "soliton_over_linear_ipr_ratio": 5.955129389305858,
+    "steps": 50
+  },
+  "survival_z4": {
+    "dt": 0.04,
+    "final_energy": {
+      "electric": 0.006528620808674266,
+      "kinetic": 17.10873309012941,
+      "magnetic": 0.00003584164177916768,
+      "nonlinear": -12.671555066873271,
+      "total": 4.443742485706591
+    },
+    "final_metrics": {
+      "center_of_mass": [
+        6.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "ipr": 0.03100467938968742,
+      "ipr_times_volume": 40.1820644890349,
+      "localization_radius": 1.8720754289196748,
+      "norm_phys": 18.085640027725283,
+      "peak_density": 1.7859068651047902,
+      "wavepacket_distortion": 0.10062402997970277
+    },
+    "initial_energy": {
+      "electric": 0.0,
+      "kinetic": 12.433728178451506,
+      "magnetic": 0.0,
+      "nonlinear": -7.988681178716324,
+      "total": 4.445046999735182
+    },
+    "initial_metrics": {
+      "center_of_mass": [
+        5.999999999999999,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "ipr": 0.014717059827762467,
+      "ipr_times_volume": 19.073309536780158,
+      "localization_radius": 1.6205641654408862,
+      "norm_phys": 18.085640027725283,
+      "peak_density": 1.0500000000000003,
+      "wavepacket_distortion": 8.108216600133389e-6
+    },
+    "ipr_retention": 2.1067169497537654,
+    "lattice": "z4",
+    "linear_control_final_ipr_retention": 0.1338913802595942,
+    "linear_control_final_peak_retention": 0.1600471091414277,
+    "max_su2_unitarity_err": 2.220446049250313e-16,
+    "n_sites": 1296,
+    "peak_density_retention": 1.7008636810521807,
+    "rel_energy_drift": 0.00029347586845969437,
+    "rel_norm_drift": 0.0,
+    "side": 6,
+    "soliton_over_linear_ipr_ratio": 15.734522608320075,
+    "steps": 50
+  },
+  "two_soliton_collision_d4": {
+    "dt": 0.04,
+    "final_energy": {
+      "electric": 0.010757764814850444,
+      "kinetic": 26.515454274485567,
+      "magnetic": 0.00009858258623722548,
+      "nonlinear": -16.31301764144625,
+      "total": 10.213292980440402
+    },
+    "final_gauge_field_energy": 0.010856347401087669,
+    "final_ipr": 0.06214085936406339,
+    "final_peak_density": 1.737655994822285,
+    "initial_energy": {
+      "electric": 0.0,
+      "kinetic": 19.657775897936688,
+      "magnetic": 0.0,
+      "nonlinear": -9.445254359798572,
+      "total": 10.212521538138116
+    },
+    "initial_ipr": 0.023048469478510806,
+    "initial_peak_density": 0.9500000771261141,
+    "k_collision": 0.65,
+    "lattice": "d4",
+    "max_collision_overlap_density": 1.9335058536879024,
+    "max_gauge_field_energy": 0.010856347401087669,
+    "post_collision_ipr_retention": 2.696094828422351,
+    "rel_energy_drift": 0.00007553886661632516,
+    "rel_norm_drift": 2.3383587723994528e-15,
+    "scattering_phase_shift_rad": 0.028855753626052583,
+    "side": 6,
+    "steps": 56
+  }
+}
