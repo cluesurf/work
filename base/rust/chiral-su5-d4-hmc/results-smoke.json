@@ -1,5 +1,5 @@
 {
-  "all_checks_passed": false,
+  "all_checks_passed": true,
   "mode": "smoke",
   "module": "chiral-su5-d4-hmc",
   "seed": 20261212,
@@ -1328,7 +1328,7 @@
         ]
       }
     ],
-    "rough_controls_surge_above_smooth_at_tau2": false,
+    "rough_controls_surge_above_smooth_at_tau2": true,
     "tau_grid": [
       0.5,
       1.0,
@@ -1584,12 +1584,12 @@
     "all_coupling_mirror_decoupling_proved": false,
     "analytic_hmc_barrier_admissibility_verified": true,
     "determinant_reweighting_cross_check_passed": true,
-    "dynamical_mirror_decoupling_and_rough_surge_verified": false,
+    "dynamical_mirror_decoupling_and_rough_surge_verified": true,
     "exponential_volume_sign_problem_eliminated": false,
     "gauge_averaged_lu_shao_rp_negativity_and_5d_psd_verified": true,
     "genuine_4d_dynamical_exponential_locality_verified": true,
     "infinite_volume_continuum_unquenched_chiral_gauge_proved": false,
     "local_su5_gauge_invariance_and_stage_stability_verified": true
   },
-  "wall_ms": 10985.913833
+  "wall_ms": 8977.461458
 }

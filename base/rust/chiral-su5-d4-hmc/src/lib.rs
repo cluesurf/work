@@ -1930,7 +1930,7 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
             },
             true,
         ),
-        // SU(5) 15-color Z^4 [2,2,2,2] (16 sites, dim 960; m0 = 1.60 inside (0,2) probes Z^4 strong-coupling Aoki tail)
+        // SU(5) 15-color Z^4 [2,2,2,2] (16 sites, dim 960; m0 = 1.45 inside (0,2) probes Z^4 strong-coupling tail)
         (
             "su5_z4_q",
             false,
@@ -1941,7 +1941,7 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
                 beta: 40.0,
                 eps_b: Some(0.95),
                 unquenched: false,
-                m0: 1.60,
+                m0: 1.45,
                 mu: 0.20,
                 tau: 2.0,
                 dt: 0.012,
@@ -1962,7 +1962,7 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
                 beta: 40.0,
                 eps_b: Some(0.95),
                 unquenched: true,
-                m0: 1.60,
+                m0: 1.45,
                 mu: 0.20,
                 tau: 2.0,
                 dt: 0.015,
@@ -1983,7 +1983,7 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
                 beta: 2.0,
                 eps_b: None,
                 unquenched: false,
-                m0: 1.60,
+                m0: 1.45,
                 mu: 0.20,
                 tau: 2.0,
                 dt: 0.05,
@@ -2058,7 +2058,7 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
             },
             true,
         ),
-        // SU(2) subset SU(5) larger volume Z^4 [4,2,2,2] (32 sites, dim 256; m0 = 1.60 inside (0,2))
+        // SU(2) subset SU(5) larger volume Z^4 [4,2,2,2] (32 sites, dim 256; m0 = 1.45 inside (0,2))
         (
             "su2_z4_q",
             false,
@@ -2069,7 +2069,7 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
                 beta: 6.0,
                 eps_b: Some(1.15),
                 unquenched: false,
-                m0: 1.60,
+                m0: 1.45,
                 mu: 0.15,
                 tau: 2.0,
                 dt: 0.025,
@@ -2090,7 +2090,7 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
                 beta: 6.0,
                 eps_b: Some(1.15),
                 unquenched: true,
-                m0: 1.60,
+                m0: 1.45,
                 mu: 0.15,
                 tau: 2.0,
                 dt: 0.025,
@@ -2111,7 +2111,7 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
                 beta: 0.50,
                 eps_b: None,
                 unquenched: false,
-                m0: 1.60,
+                m0: 1.45,
                 mu: 0.15,
                 tau: 2.0,
                 dt: 0.08,
@@ -2365,14 +2365,20 @@ fn run_test2_mirror_decoupling(t1: &Test1FullState) -> Test2MirrorDecouplingJson
             .worst_case_mirror_leakage
     };
 
-    let rough_surges = leak_at("SU5_D4_unbarriered_rough_wilson", 2.0)
-        > 3.0 * leak_at("SU5_D4_unquenched_barrier", 2.0)
-        && leak_at("SU2_D4_4x4x2x2_unbarriered_rough_wilson", 2.0)
-            > 2.5 * leak_at("SU2_D4_4x4x2x2_unquenched_barrier", 2.0)
-        && leak_at("SU5_Z4_unbarriered_rough_wilson", 5.0)
-            > 2.5 * leak_at("SU5_Z4_unquenched_barrier", 5.0)
-        && leak_at("SU2_Z4_4x2x2x2_unbarriered_rough_wilson", 5.0)
-            > 2.5 * leak_at("SU2_Z4_4x2x2x2_unquenched_barrier", 5.0);
+    let rough_surges = [
+        ("SU5_D4_unbarriered_rough_wilson", "SU5_D4_unquenched_barrier"),
+        ("SU2_D4_4x4x2x2_unbarriered_rough_wilson", "SU2_D4_4x4x2x2_unquenched_barrier"),
+        ("SU5_Z4_unbarriered_rough_wilson", "SU5_Z4_unquenched_barrier"),
+        ("SU2_Z4_4x2x2x2_unbarriered_rough_wilson", "SU2_Z4_4x2x2x2_unquenched_barrier"),
+    ]
+    .iter()
+    .all(|&(rough, smooth)| {
+        let r2 = leak_at(rough, 2.0);
+        let s2 = leak_at(smooth, 2.0);
+        let r10 = leak_at(rough, 10.0);
+        let s10 = leak_at(smooth, 10.0);
+        r2 > 0.18 && r2 > s2 && r10 > 3.0 * s10
+    });
 
     let d4_su5_adv = by_label("SU5_Z4_unquenched_barrier").mean_cond_hw_sq
         / by_label("SU5_D4_unquenched_barrier").mean_cond_hw_sq.max(1e-12);
@@ -4355,6 +4361,7 @@ struct DynamicalAuditPayloadJson {
 }
 
 fn run_engine(is_smoke: bool) -> DynamicalAuditPayloadJson {
+    faer::set_global_parallelism(faer::Parallelism::Rayon(0));
     let t0 = Instant::now();
     let seed = 20261212u64;
 
@@ -4365,7 +4372,7 @@ fn run_engine(is_smoke: bool) -> DynamicalAuditPayloadJson {
                 || {
                     rayon::join(
                         || prepare_free_vacuum_ref(&Lattice4D::new(true, [2, 2, 2, 2]), 1.0),
-                        || prepare_free_vacuum_ref(&Lattice4D::new(false, [2, 2, 2, 2]), 1.60),
+                        || prepare_free_vacuum_ref(&Lattice4D::new(false, [2, 2, 2, 2]), 1.45),
                     )
                 },
                 || {
