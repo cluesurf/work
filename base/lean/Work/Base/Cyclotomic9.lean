@@ -231,9 +231,8 @@ theorem eisRatIOverSqrt12_sq :
 theorem eisRatIOverSqrt3_conj :
     eisRatConj eisRatIOverSqrt3 = eisRatNeg eisRatIOverSqrt3 := by
   apply Prod.ext <;>
-    dsimp only [eisRatConj, eisRatNeg, eisRatIOverSqrt3, eisRatScale, eisRatSub,
-      eisRatOmega, eisRatOmegaSq] <;>
-    norm_num
+    (dsimp only [eisRatConj, eisRatNeg, eisRatIOverSqrt3, eisRatScale, eisRatSub,
+      eisRatOmega, eisRatOmegaSq]; norm_num)
 
 /-- Exact bare direction coin amplitude `a = (1 + ω) / 2 ∈ ℚ(ω)`. -/
 def coinA : EisRat :=
@@ -375,35 +374,35 @@ private theorem cyc9_ext {f g : Cyc9Int}
 /-- Left identity law `1 * x = x` in `ℤ[ζ₉]`. -/
 -- [helper]
 theorem cyc9Mul_one_left (x : Cyc9Int) : cyc9Mul cyc9One x = x := by
-  apply cyc9_ext <;> dsimp only [cyc9Mul, cyc9One] <;> ring
+  apply cyc9_ext <;> (simp [cyc9Mul, cyc9One]; try ring)
 
 /-- Commutativity of multiplication in `ℤ[ζ₉]`. -/
 -- [helper]
 theorem cyc9Mul_comm (x y : Cyc9Int) : cyc9Mul x y = cyc9Mul y x := by
-  apply cyc9_ext <;> dsimp only [cyc9Mul] <;> ring
+  apply cyc9_ext <;> (simp [cyc9Mul]; try ring)
 
 /-- Associativity of multiplication in `ℤ[ζ₉]`. -/
 -- [helper]
 theorem cyc9Mul_assoc (x y z : Cyc9Int) :
     cyc9Mul (cyc9Mul x y) z = cyc9Mul x (cyc9Mul y z) := by
-  apply cyc9_ext <;> dsimp only [cyc9Mul] <;> ring
+  apply cyc9_ext <;> (simp [cyc9Mul]; try ring)
 
 /-- Complex conjugation on `ℤ[ζ₉]` is an involution. -/
 -- [helper]
 theorem cyc9Conj_invol (x : Cyc9Int) : cyc9Conj (cyc9Conj x) = x := by
-  apply cyc9_ext <;> dsimp only [cyc9Conj] <;> ring
+  apply cyc9_ext <;> (simp [cyc9Conj]; try ring)
 
 /-- Complex conjugation on `ℤ[ζ₉]` is a multiplicative homomorphism. -/
 -- [helper]
 theorem cyc9Conj_mul (x y : Cyc9Int) :
     cyc9Conj (cyc9Mul x y) = cyc9Mul (cyc9Conj x) (cyc9Conj y) := by
-  apply cyc9_ext <;> dsimp only [cyc9Conj, cyc9Mul] <;> ring
+  apply cyc9_ext <;> (simp [cyc9Conj, cyc9Mul]; try ring)
 
 /-- The embedding `ℤ[ω] ↪ ℤ[ζ₉]` (`ω ↦ ζ₉³`) preserves multiplication. -/
 -- [helper]
 theorem cyc9FromEis_mul (x y : EisInt) :
     cyc9FromEis (eisIntMul x y) = cyc9Mul (cyc9FromEis x) (cyc9FromEis y) := by
-  apply cyc9_ext <;> dsimp only [cyc9FromEis, eisIntMul, cyc9Mul] <;> ring
+  apply cyc9_ext <;> (simp [cyc9FromEis, eisIntMul, cyc9Mul]; try ring)
 
 /-- Additive law for powers `x^(m + n) = x^m * x^n` in `ℤ[ζ₉]`. -/
 -- [helper]

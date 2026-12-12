@@ -197,10 +197,10 @@ theorem shellFloor_gt_pow4 (D : ℕ) (hD : 1 ≤ D) : D ^ 4 < shellFloor D := by
     | succ m =>
       have hih : (m + 1) ^ 4 < shellFloor (m + 1) := ih (by omega)
       have hpoly :
-          (m + 2) ^ 4 + (15 * m ^ 4 + 56 * m ^ 3 + 72 * m ^ 2 + 32 * m) =
+          (m + 1 + 1) ^ 4 + (15 * m ^ 4 + 56 * m ^ 3 + 72 * m ^ 2 + 32 * m) =
             16 * (m + 1) ^ 4 := by
         ring
-      have hstep : shellFloor (m + 2) = 18 * shellFloor (m + 1) :=
+      have hstep : shellFloor (m + 1 + 1) = 18 * shellFloor (m + 1) :=
         shellFloor_succ (m + 1)
       omega
 
@@ -224,7 +224,6 @@ theorem unitSpeed_dist_le {α : Type} (M : DiscreteMetric α) (path : ℕ → α
   induction t with
   | zero =>
     rw [M.dist_self]
-    exact Nat.le_refl 0
   | succ k ih =>
     have htri := M.dist_triangle (path 0) (path k) (path (k + 1))
     have hstep := hSpeed k
