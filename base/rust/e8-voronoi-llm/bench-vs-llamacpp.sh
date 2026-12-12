@@ -104,19 +104,19 @@ find_gguf_for_quant() {
     base="$(basename "$f" | tr '[:upper:]' '[:lower:]')"
     if [ "$q_lower" = "iq2_xxs_imatrix" ]; then
       case "$base" in
-        *iq2_xxs*imatrix*.gguf|*imatrix*iq2_xxs*.gguf)
+        *iq2_xxs*imatrix*.gguf|*imatrix*iq2_xxs*.gguf|*.i1-*iq2_xxs*.gguf|*-i1-*iq2_xxs*.gguf|*_i1_*iq2_xxs*.gguf)
           match="$f"
           break
           ;;
       esac
     else
       case "$base" in
-        *imatrix*)
+        *imatrix*|*.i1-*|*-i1-*|*_i1_*)
           continue
           ;;
       esac
       case "$base" in
-        *"-${q_lower}.gguf"|*"_${q_lower}.gguf"|*"-${q_lower}-"*|*"_${q_lower}_"*|*"-${q_lower}_"*|*"_${q_lower}-"*|"${q_lower}.gguf")
+        *"-${q_lower}.gguf"|*"_${q_lower}.gguf"|*".${q_lower}.gguf"|*"-${q_lower}-"*|*"_${q_lower}_"*|*"-${q_lower}_"*|*"_${q_lower}-"*|"${q_lower}.gguf")
           match="$f"
           break
           ;;
@@ -336,14 +336,15 @@ def match_gguf(gguf_dir_path, quant):
     ql = quant.lower()
     for f in sorted(gguf_dir_path.glob("*.gguf")):
         bn = f.name.lower()
+        is_imatrix = ("imatrix" in bn) or any(tag in bn for tag in (".i1-", "-i1-", "_i1_"))
         if ql == "iq2_xxs_imatrix":
-            if "iq2_xxs" in bn and "imatrix" in bn:
+            if "iq2_xxs" in bn and is_imatrix:
                 return f
         else:
-            if "imatrix" in bn:
+            if is_imatrix:
                 continue
             if (
-                any(pat in bn for pat in (f"-{ql}.gguf", f"_{ql}.gguf", f"-{ql}-", f"_{ql}_", f"-{ql}_", f"_{ql}-"))
+                any(pat in bn for pat in (f"-{ql}.gguf", f"_{ql}.gguf", f".{ql}.gguf", f"-{ql}-", f"_{ql}_", f"-{ql}_", f"_{ql}-"))
                 or bn == f"{ql}.gguf"
             ):
                 return f
@@ -358,22 +359,26 @@ if (
     quants.append("IQ2_XXS_IMATRIX")
 
 llama_rows = []
+llamacpp_commit = None
 for q in quants:
     gguf_file = match_gguf(gguf_dir, q)
     size_gb = (gguf_file.stat().st_size / 1e9) if gguf_file else None
     bpw_est = (gguf_file.stat().st_size * 8.0 / total_params) if gguf_file else None
 
     ppl_val = None
+    ppl_se = None
     ppl_log = out_dir / "llamacpp" / f"ppl-{q}.log"
     if ppl_log.exists():
         txt = ppl_log.read_text(encoding="utf-8", errors="ignore")
-        m = re.search(r"Final estimate:\s*PPL\s*=\s*([0-9.]+)", txt)
+        m = re.search(r"Final estimate:\s*PPL\s*=\s*([0-9.]+)(?:\s*\+/-\s*([0-9.]+))?", txt)
         if not m:
             matches = re.findall(r"\[(\d+)\]([0-9.]+)", txt)
             if matches:
                 ppl_val = float(matches[-1][1])
         else:
             ppl_val = float(m.group(1))
+            if m.group(2):
+                ppl_se = float(m.group(2))
 
     pp512_ts = None
     tg128_ts = None
@@ -381,6 +386,8 @@ for q in quants:
     if bench_file.exists():
         try:
             bdata = json.loads(bench_file.read_text(encoding="utf-8"))
+            if bdata and not llamacpp_commit:
+                llamacpp_commit = bdata[0].get("build_commit")
             for row in bdata:
                 if row.get("n_prompt", 0) == 512 and row.get("n_gen", 0) == 0:
                     pp512_ts = row.get("avg_ts")
@@ -392,10 +399,12 @@ for q in quants:
     llama_rows.append({
         "engine": "llama.cpp",
         "method": q,
+        "uses_imatrix": q.endswith("_IMATRIX"),
         "gguf_file": gguf_file.name if gguf_file else None,
         "model_size_gb": round(size_gb, 4) if size_gb is not None else None,
         "effective_bpw_est": round(bpw_est, 4) if bpw_est is not None else None,
         "perplexity": ppl_val,
+        "perplexity_se": ppl_se,
         "pp512_tok_s": pp512_ts,
         "tg128_tok_s": tg128_ts,
     })
@@ -426,6 +435,7 @@ comparison = {
     "total_tokens": ppl_report.get("total_tokens"),
     "eval_start_offset": ppl_report.get("eval_start_offset"),
     "total_predictions": ppl_report.get("total_predictions"),
+    "llamacpp_commit": llamacpp_commit,
     "llamacpp": llama_rows,
     "e8_voronoi_llm": e8_rows,
     "metal_gpu_kernels": metal_data.get("kernels", []) if metal_data else [],

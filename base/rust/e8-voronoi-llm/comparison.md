@@ -1,22 +1,70 @@
-# E8 Voronoi and Spherical-Shell LUT vs Scalar Baselines
+# E8 Voronoi and Spherical-Shell LUT vs `llama.cpp` and Scalar Baselines
 
-Live Apple Silicon Metal 3 kernel benchmarks (`Apple M5 Pro`) and real-weight `SmolLM3-3B` safetensors quantization measurements for `e8-voronoi-llm`.
+Full-depth `Qwen/Qwen2.5-7B` (`28/28` layers, `6.53B` linear weights, WikiText-2 `wiki.test.raw`) head-to-head perplexity and throughput benchmarks against `llama.cpp` (`F16`, `Q4_K_M`, `Q3_K_M`, `Q2_K`, `IQ2_XXS` with `imatrix`), live Apple Silicon Metal 3 compute benchmarks (`Apple M5 Pro`), and `SmolLM3-3B` real-weight quantization measurements for `e8-voronoi-llm`.
 
-## Measurement Scope and Boundaries
+## Measurement Scope and Explicit Boundaries
 
 Measured live and committed as deterministic JSON artifacts in this crate:
 
-- **Apple Silicon Metal 3 compute benchmarks** (`metal-bench-7b.json`): live GPU execution on `Apple M5 Pro` (unified memory, 68 MB SLC-flushing ring buffer pool, median of 7 timed batches, `0` parity failures, WHT64 GPU-vs-CPU max abs error `0.00e+00`, every kernel GPU-vs-CPU max abs error `<= 1.62e-05`). Covers all 5 `Qwen-2.5-7B` and `Llama-3-8B` projection shapes across `M = 1` matvec and `M = 4` / `M = 16` batched GEMM.
-- **Real-weight `SmolLM3-3B` evaluation** (`results-smollm3-3b.json`): live BF16 safetensors evaluation of `HuggingFaceTB/SmolLM3-3B` (`SmolLM3ForCausalLM`, `config.json` SHA-256 `c72b1031...`, `model.safetensors.index.json` SHA-256 `e3a7254c...`). Evaluates all 9 quantization methods across 100% of all 7 projections in layers 0 and 1 (`2/36` layers, `156,237,824` real weights per method) on 4 encyclopedic passages (`460` tokens, `456` next-token predictions from `eval-tokens-smollm3.json`, exact `SmolLM3-3B` ByteLevel BPE round-trip verified), plus a streamed first-and-last layer audit across layers 0 and 35 (`14` tensors, `256` rows per tensor, `11,927,552` real weights). Peak RSS `891.2 MB`, wall time `129.1 s`.
-- **Algebraic audit and VRAM models** (`results-smoke.json`): exact `E₈` Conway-Sloane Voronoi verification (`240` roots, `D₄ ⊕ D₄` orthogonal embedding `0` defects, `2/3/4`-bit Voronoi round-trip `0` defects, analytical shaping gain `G(ℤ⁸) / G(E₈) = 1080 / 929 = 1.16254`, `+0.6541 dB` analytical and `+0.6566 dB` empirical) plus exact parameter-level VRAM budgets for `SmolLM3-3B`, `Qwen-2.5-7B`, and `Llama-3-8B`.
+- **Full-depth `Qwen/Qwen2.5-7B` WikiText-2 benchmark (`results-qwen25-7b.json`, `comparison-qwen25-7b.json`)**: evaluates all `28/28` transformer layers (`6,525,288,448` real linear weights across all 7 projections per layer, `7,615,616,512` total parameters, `Qwen2ForCausalLM` with QKV biases, GQA `28/4`, NeoX RoPE `theta = 1e6`, untied `lm_head`, `config.json` SHA-256 `267ce685...`, `model.safetensors.index.json` SHA-256 `624bf7c4...`) on the first `8` chunks (`4,096` tokens, `ctx = 512`) of `wikitext-2-raw-v1` (`wiki.test.raw`) tokenized with `llama-tokenize` from `Qwen2.5-7B`. Both `e8-voronoi-llm` (`--eval-start-offset 256`) and `llama-perplexity` (`-c 512 --chunks 8`) score the exact same `2,048` second-half next-token predictions (`BF16` PPL `5.5977` vs `llama.cpp F16` PPL `5.5750 +/- 0.2922`, a `0.0227` / `0.4%` FP16-vs-BF16 baseline gap). Executed on `Apple M5 Pro` (`64 GB` unified memory, evaluator wall time `832.8 s`, total binary wall time `834.1 s`, post-layer-drop sampled RSS `5,548.4 MB`, OS high-water `ru_maxrss` `7.44 GB` / `7,435.3 MB` while live `f32` layer and `f64` WHT cache buffers are resident).
+- **Live `llama.cpp` GGUF reference (`comparison-qwen25-7b.json`)**: `llama-perplexity -c 512 --chunks 8` and `llama-bench -p 512 -n 128` on `Apple M5 Pro` (Metal + Accelerate, commit `b7eeced`) across `Qwen2.5-7B` `F16`, `Q4_K_M`, `Q3_K_M`, `Q2_K` (all quantized locally via `llama-quantize` from `Qwen2.5-7B.f16.gguf`), and `IQ2_XXS` with importance matrix (`Qwen2.5-7B.i1-IQ2_XXS.gguf`). Data-free `IQ2_XXS` is omitted because `llama-quantize` refuses to quantize `IQ2_XXS` without an importance matrix.
+- **Apple Silicon Metal 3 compute benchmarks (`metal-bench-7b.json`)**: live GPU execution on `Apple M5 Pro` (`68 MB` SLC-flushing ring buffer pool, median of 7 timed batches, `0` parity failures, WHT64 GPU-vs-CPU max abs error `0.00e+00`, every kernel GPU-vs-CPU max abs error `<= 1.62e-05`) across all 5 `Qwen-2.5-7B` and `Llama-3-8B` projection shapes for `M = 1`, `M = 4`, and `M = 16`.
+- **Real-weight `SmolLM3-3B` evaluation (`results-smollm3-3b.json`)**: live BF16 safetensors evaluation of `HuggingFaceTB/SmolLM3-3B` (`2/36` full layers = `156,237,824` weights plus streamed layers `0` and `35`).
+- **Algebraic audit and VRAM models (`results-smoke.json`)**: exact `E₈` Conway-Sloane Voronoi verification (`240` roots, `D₄ ⊕ D₄` orthogonal embedding `0` defects, analytical shaping gain `G(ℤ⁸) / G(E₈) = 1080 / 929 = 1.16254`, `+0.6541 dB` analytical and `+0.6566 dB` empirical).
 
-Not measured in this snapshot (explicit boundaries):
+Important scope boundaries to keep front and center:
 
-- **Full-depth 36-layer perplexity on `SmolLM3-3B`**: the real-weight forward pass in `results-smollm3-3b.json` is truncated at `--max-layers 2` to keep laptop runtime near 2 minutes. Passing layer-2 hidden states directly into the final layer-36 `RMSNorm` and tied `lm_head` produces uncalibrated logit magnitudes (`55.15 nats` cross-entropy even for exact `BF16`). Accordingly, the 2-layer run reports exact full-layer weight SQNR/MSE/cosine and truncated-depth logit fidelity (`KL vs BF16`, `Top-1`, `Top-5`), not full-depth language-modeling perplexity.
-- **End-to-end `llama.cpp` GGUF comparison**: no `Qwen-2.5-7B` or `Llama-3-8B` GGUF files (`F16`, `Q4_K_M`, `Q3_K_M`, `Q2_K`, `IQ2_XXS`) or `wiki.test.raw` are bundled in the repository. Run `bench-vs-llamacpp.sh` against local checkpoints and GGUFs to measure full-depth `llama-perplexity` and `llama-bench -p 512 -n 128` side by side.
-- **Linear-only GPU projections**: standalone Metal kernel timings measure matrix-vector and batched matrix-matrix linear layers on matching 7B/8B shapes and exclude attention KV-cache reads, softmax, RMSNorm, and RoPE.
+- **Uniform data-free RTN vs mixed-precision `llama.cpp` recipes**: `e8-voronoi-llm` quantizes every linear projection uniformly with pure data-free Round-To-Nearest (`RTN`, zero calibration data, zero `imatrix`, zero GPTQ/Hessian weighting) while keeping `token_embd` and untied `lm_head` (`1.09B` parameters on `Qwen2.5-7B`'s `152,064`-token vocabulary = `2.18 GB` in `BF16`) unquantized during the forward pass. Real `llama.cpp` GGUFs apply mixed-precision recipes that upcast sensitive tensors (`attn_v`, `ffn_down`, `token_embd`, `output`) to higher bitwidths, raising true file bitrate above the nominal tag (`Q2_K` is `3.162 bpw` / `3.010 GB`, `Q3_K_M` is `3.994 bpw` / `3.802 GB`, `Q4_K_M` is `4.913 bpw` / `4.677 GB`, and `IQ2_XXS_IMATRIX` is `2.382 bpw` / `2.267 GB`). Both uniform-linear and full-file footprints are reported explicitly below.
+- **8-chunk vs full-corpus WikiText-2**: both engines evaluate the exact same first `8` chunks (`4,096` tokens, `2,048` scored predictions, `ctx = 512`) so direct PPL deltas are strictly apples-to-apples, with `llama-perplexity` chunk standard error (`+/- 0.29` to `+/- 0.64`) reported verbatim.
+- **Standalone Metal linear kernels vs end-to-end `llama-bench`**: `metal-bench-7b.json` measures standalone linear projection kernels (`M = 1`, `M = 4`, `M = 16`) without attention KV-cache, softmax, RMSNorm, or RoPE, whereas `llama-bench` measures end-to-end transformer prefill (`pp512`) and decode (`tg128`).
 
-## 1. Exact Model VRAM Footprints
+## 1. Full-Depth `Qwen/Qwen2.5-7B` WikiText-2 Head-to-Head (`28/28` Layers)
+
+Evaluated on `wikitext-2-raw-v1` (`wiki.test.raw`, `ctx = 512`, `8` chunks, `4,096` tokens, `2,048` scored second-half predictions, `Apple M5 Pro`).
+
+### A. Uniform All-Linear Data-Free RTN (`e8-voronoi-llm`, Zero Calibration)
+
+Every method below applies uniform data-free quantization to all `6.53B` linear weights across all `28` layers (`token_embd` and untied `lm_head` stay in `BF16`, `2.18 GB` total). Table 1A reports both the evaluated `Linear + BF16 Emb/Head` resident footprint (and its full-model resident bitrate) and an unmeasured `Projected Fully Quant. GB` figure assuming embeddings and `lm_head` are quantized at `min(bpw, 4.5)`.
+
+Methodological note on internal Table 1A scalar baselines: `q2_k`, `q2_k_wht`, `q4_k` (internal `q4_k_proxy`, per-64 asymmetric), and `iq2_xxs_proxy` (per-256 single-scale 4-level scalar Lloyd-Max) in Table 1A are pure unclipped min/max or scalar RTN proxies without `llama.cpp`'s iterative MSE `make_qkx2_quants` search or `IQ2_XXS` 8D vector codebook, and Table 1A does not include a `q4_k_wht` variant. All `e8_*_wht` methods use WHT64 + 2-to-3-point MSE scale grid search + L2-optimal FP16 scale refit (still 100% data-free with zero calibration samples). For full iterative MSE + mixed-precision `llama.cpp` codecs, see Table 1B immediately below.
+
+| Method | Family | Linear bpw | Resident Full bpw | Linear + BF16 Emb/Head GB | Projected Fully Quant. GB | Weight SQNR (dB) | Weight Cosine | WikiText-2 PPL | Delta PPL vs BF16 | KL vs BF16 | Top-1 vs BF16 | Top-5 vs BF16 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `bf16` | `bf16_reference` | 16.0000 | 16.0000 | 15.231 | 15.231 | ref | 1.0000 | **5.5977** | +0.0000 | 0.0000 | 1.0000 | 1.0000 |
+| `iq2_xxs_proxy` | `2bit_scalar` | 2.0625 | 4.0579 | 3.863 | 1.964 | 8.97 | 0.9345 | 852271.7 | +852266.1 | 12.0412 | 0.0015 | 0.0044 |
+| `e8_2bit_voronoi_wht` | `2bit_e8_voronoi` | 2.2500 | 4.2186 | 4.016 | 2.142 | 10.01 | 0.9488 | 15.0699 | +9.4722 | 0.9874 | 0.5884 | 0.8677 |
+| **`e8_2bit_lut_wht`** | **`2bit_e8_lut`** | **2.2506** | **4.2191** | **4.016** | **2.143** | **10.31** | **0.9523** | **12.6547** | **+7.0570** | **0.8693** | **0.6284** | **0.8911** |
+| `q2_k` | `2bit_scalar` | 2.6250 | 4.5399 | 4.322 | 2.499 | 9.56 | 0.9502 | 14.1094 | +8.5117 | 0.9775 | 0.5806 | 0.8467 |
+| `q2_k_wht` | `2bit_scalar_wht` | 2.6250 | 4.5399 | 4.322 | 2.499 | 9.68 | 0.9516 | 13.6210 | +8.0233 | 0.9460 | 0.5820 | 0.8540 |
+| **`e8_3bit_voronoi_wht`** | **`3bit_e8_voronoi`** | **3.2500** | **5.0754** | **4.832** | **3.094** | **15.81** | **0.9868** | **7.0394** | **+1.4417** | **0.2581** | **0.7837** | **0.9692** |
+| **`e8_4bit_voronoi_wht`** | **`4bit_e8_voronoi`** | **4.2500** | **5.9322** | **5.647** | **4.046** | **21.27** | **0.9963** | **6.0019** | **+0.4042** | **0.0851** | **0.8726** | **0.9932** |
+| `q4_k` | `4bit_scalar` | 4.5000 | 6.1465 | 5.851 | 4.284 | 20.66 | 0.9957 | 6.2046 | +0.6069 | 0.1042 | 0.8628 | 0.9912 |
+
+### B. `llama.cpp` Mixed-Precision GGUF Reference (`Apple M5 Pro` Metal)
+
+Measured on the exact same `Qwen2.5-7B` checkpoint and `8` WikiText-2 chunks (`2,048` scored predictions, `llama.cpp` `b7eeced`):
+
+| GGUF Quant | Calibration | GGUF Size (GB) | True File bpw | WikiText-2 PPL (+/- SE) | Delta PPL vs F16 | Prefill `pp512` (tok/s) | Decode `tg128` (tok/s) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `F16` | none | 15.232 | 16.001 | **5.5750 +/- 0.2922** | +0.0000 | 1061.67 | 19.59 |
+| `Q4_K_M` | data-free (mixed) | 4.677 | 4.913 | 5.8159 +/- 0.3056 | +0.2409 | 1073.83 | 55.63 |
+| `Q3_K_M` | data-free (mixed) | 3.802 | 3.994 | 6.5211 +/- 0.3490 | +0.9461 | 1013.71 | 52.95 |
+| `Q2_K` | data-free (mixed) | 3.010 | 3.162 | 9.0276 +/- 0.4994 | +3.4526 | 1114.57 | 66.77 |
+| `IQ2_XXS` | **imatrix required** | 2.267 | 2.382 | 10.8711 +/- 0.6448 | +5.2961 | 1189.55 | 65.82 |
+
+### C. Key Findings on Full-Depth `Qwen/Qwen2.5-7B`
+
+1. **Exact baseline parity**: `e8-voronoi-llm BF16` (`5.5977` PPL) matches `llama.cpp F16` (`5.5750 +/- 0.2922` PPL) within `0.0227` (`0.4%`), verifying end-to-end forward-pass, QKV-bias, RoPE, tokenization, and scoring-window parity across all 28 layers.
+2. **Data-free uniform quantization (`E₈` vs internal RTN scalar proxies in Table 1A)**:
+   - At 2 bits, `e8_2bit_lut_wht` (`2.2506 bpw` linear, `K = 5` spherical-shell LUT + WHT64 + 3-point scale search) achieves **`12.6547` PPL** (`10.31 dB` SQNR, `62.84%` Top-1), beating uniform unclipped-RTN `q2_k` (`2.625 bpw` linear, `14.1094` PPL, `58.06%` Top-1) by `-1.45` PPL and `q2_k_wht` (`13.6210` PPL) by `-0.97` PPL while using `14.3%` fewer linear bits. Scalar 2-bit `iq2_xxs_proxy` (`2.0625 bpw` linear) completely collapses (`852,271` PPL) at full 28-layer depth.
+   - At 4 bits, `e8_4bit_voronoi_wht` (`4.2500 bpw` linear) achieves **`6.0019` PPL** (`21.27 dB` SQNR, `87.26%` Top-1), cutting perplexity degradation vs `BF16` by `33.4%` relative to the internal per-64 unclipped-RTN `q4_k` proxy (`4.5000 bpw` linear, no WHT, `6.2046` PPL) while saving `5.6%` linear memory.
+3. **Comparison against mixed-precision and calibrated `llama.cpp` GGUFs (Table 1B)**:
+   - Direct file-size comparisons must account for `Qwen2.5-7B`'s `1.09B` untied `token_embd` + `lm_head` parameters: in `e8-voronoi-llm` those tensors stay in `BF16` (`2.18 GB`), making evaluated resident footprints larger (`4.016 GB` / `4.219 bpw` at 2-bit E8, `4.832 GB` / `5.075 bpw` at 3-bit E8, `5.647 GB` / `5.932 bpw` at 4-bit E8) than full-file `llama.cpp` GGUFs where embeddings and `lm_head` are quantized.
+   - `llama.cpp` `Q2_K` occupies `3.010 GB` (`3.162 bpw` full file, with `attn_v`, `ffn_down`, `token_embd`, and `output` upcast above 2 bits) and reaches `PPL = 9.0276`. Uniform data-free `e8_3bit_voronoi_wht` (`3.250 bpw` linear, `4.832 GB` / `5.075 bpw` evaluated with `BF16` emb/head, projected `3.546 GB` / `3.725 bpw` if emb/head used `Q6_K` at `6.5625 bpw`, or `3.094 GB` if uniformly 3.25-bit) reaches **`7.0394` PPL** (`-1.99` PPL better than `llama.cpp Q2_K`, cutting ΔPPL from `+3.45` to `+1.44`).
+   - Uniform data-free `e8_4bit_voronoi_wht` (`4.250 bpw` linear, `5.647 GB` / `5.932 bpw` evaluated with `BF16` emb/head, projected `4.361 GB` / `4.582 bpw` with `Q6_K` emb/head) reaches **`6.0019` PPL**, beating `llama.cpp Q3_K_M` (`3.802 GB` / `3.994 bpw` full file, `PPL = 6.5211`) and trailing `llama.cpp Q4_K_M` (`4.677 GB` / `4.913 bpw` full file, `PPL = 5.8159`) by `+0.186` PPL.
+   - In the ~2.25 to 2.38 bpw range, `llama.cpp` refuses to build `IQ2_XXS` without an importance matrix (`imatrix`). With `imatrix` calibration and mixed-precision linear upcasting (`attn_v`/`ffn_down`), `IQ2_XXS_IMATRIX` reaches **`10.8711` PPL** at **`2.267 GB` (`2.382 bpw` full file)** *even while quantizing embeddings and output*, ahead of pure zero-calibration `e8_2bit_lut_wht` (`2.2506 bpw` linear, `4.016 GB` / `4.219 bpw` evaluated with `BF16` emb/head, **`12.6547` PPL**) by `1.78` PPL. Closing that remaining 2-bit gap and shrinking total file footprint requires adding `imatrix`/Hessian weighting (GPTQ/LDLQ), mixed-precision `attn_v`/`ffn_down` upcasting, and quantized `token_embd`/`lm_head` to `E₈`.
+
+## 2. Exact Model VRAM Footprints
 
 Full-model weight footprints (`results-smoke.json`, `frontier_vram_models`) assuming all linear projections and embeddings quantized at the stated effective bits per weight (with norms in FP16/BF16):
 
@@ -26,11 +74,9 @@ Full-model weight footprints (`results-smoke.json`, `frontier_vram_models`) assu
 | `Qwen-2.5-7B` | 7.62B / 6.53B | 15.23 | 4.28 | 4.05 | 3.09 | 2.50 | 2.14 | 1.96 |
 | `Llama-3-8B` | 8.03B / 6.98B | 16.06 | 4.52 | 4.27 | 3.26 | 2.64 | 2.26 | 2.07 |
 
-At `2.25 bpw`, `E₈` Voronoi and `K = 5` spherical-shell LUT (`2.2505 bpw` including the amortized 455 KB codebook) compress `Qwen-2.5-7B` to `2.14 GB` and `Llama-3-8B` to `2.26 GB`, saving `14.3%` weight memory relative to `Q2_K` (`2.625 bpw`) and `50.0%` relative to `Q4_K` (`4.50 bpw`).
+## 3. Live Apple Silicon Metal 3 Linear-Layer Benchmarks
 
-## 2. Live Apple Silicon Metal 3 Linear-Layer Benchmarks
-
-Measured on `Apple M5 Pro` (`metal-bench-7b.json`, `68 MB` SLC-flushing ring buffer pool, median of 7 batches, `0` parity failures, WHT64 GPU-vs-CPU error `0.00e+00`):
+Measured on `Apple M5 Pro` (`metal-bench-7b.json`, `68 MB` SLC-flushing ring buffer pool, median of 7 batches, `0` parity failures, WHT64 GPU-vs-CPU error `0.00e+00`, standalone linear layers without KV-cache attention):
 
 ### Qwen-2.5-7B `gate_proj` (`18944 x 3584`)
 
@@ -114,56 +160,32 @@ Measured on `Apple M5 Pro` (`metal-bench-7b.json`, `68 MB` SLC-flushing ring buf
 ### Hardware Regime Takeaways
 
 - **Single-token decode (`M = 1`)**: online zero-LUT Conway-Sloane Voronoi decoding (`e8_2bit_voronoi_wht_matvec`) is ALU-bound (`552.0 us` on `qwen25_7b_gate_proj`, `1.11x` faster than `bf16_matvec` at `612.3 us` and `5.53x` slower than `int2_q2k_matvec` at `99.9 us`). Switching to the 455 KB `K = 5` spherical-shell LUT (`e8_2bit_lut_matvec`) speeds up `M = 1` by `2.07x` (`267.2 us`, `2.29x` faster than `bf16_matvec`), though scattered `u16` LUT gathers remain `2.68x` slower than `int2_q2k_matvec` on `M = 1`.
-- **Batched speculative decode and prefill (`M = 16`)**: amortizing E8 decode or LUT lookup across 16 tokens eliminates the `M = 1` ALU bottleneck. On `qwen25_7b_gate_proj` at `M = 16`, `e8_2bit_lut_gemm_m16` (`81.95 us/tok`, `1657.0 GFLOP/s`, `126.97 tok/s`) and zero-LUT `e8_2bit_voronoi_wht_gemm_m16` (`84.62 us/tok`, `1604.8 GFLOP/s`, `122.97 tok/s`) both outperform `int2_q2k_gemm_m16` (`86.07 us/tok`, `1577.8 GFLOP/s`, `120.90 tok/s`). On `qwen25_7b_q_proj` at `M = 16`, zero-LUT `e8_2bit_voronoi_wht_gemm_m16` reaches `1879.5 GFLOP/s` (`144.02 tok/s`) vs `int2_q2k_gemm_m16` (`138.47 tok/s`). On `llama3_8b_gate_proj` at `M = 16`, both E8 kernels match `int2_q2k_gemm_m16` within `1.9%` (`112.20` and `111.73 tok/s` vs `113.89 tok/s`).
+- **Batched speculative decode and prefill (`M = 16`)**: amortizing `E₈` decode or LUT lookup across 16 tokens eliminates the `M = 1` ALU bottleneck. On `qwen25_7b_gate_proj` at `M = 16`, `e8_2bit_lut_gemm_m16` (`81.95 us/tok`, `1657.0 GFLOP/s`, `126.97 tok/s`) and zero-LUT `e8_2bit_voronoi_wht_gemm_m16` (`84.62 us/tok`, `1604.8 GFLOP/s`, `122.97 tok/s`) both outperform `int2_q2k_gemm_m16` (`86.07 us/tok`, `1577.8 GFLOP/s`, `120.90 tok/s`). On `qwen25_7b_q_proj` at `M = 16`, zero-LUT `e8_2bit_voronoi_wht_gemm_m16` reaches `1879.5 GFLOP/s` (`144.02 tok/s`) vs `int2_q2k_gemm_m16` (`138.47 tok/s`). On `llama3_8b_gate_proj` at `M = 16`, both `E₈` kernels match `int2_q2k_gemm_m16` within `1.9%` (`112.20` and `111.73 tok/s` vs `113.89 tok/s`).
 
-## 3. Live Real-Weight `SmolLM3-3B` Quantization Results
+## 4. Secondary Real-Weight Checkpoint (`SmolLM3-3B`, Truncated 2-Layer Audit)
 
-Evaluated directly on `HuggingFaceTB/SmolLM3-3B` BF16 safetensors (`results-smollm3-3b.json`, `eval-tokens-smollm3.json`, `4` passages, `460` tokens, `456` next-token predictions).
+Evaluated on `HuggingFaceTB/SmolLM3-3B` BF16 safetensors (`results-smollm3-3b.json`, `eval-tokens-smollm3.json`, `4` passages, `460` tokens, `456` next-token predictions, layers 0 and 1 = `156,237,824` weights per method, plus streamed layers 0 and 35 = `11,927,552` weights where WHT64 lowers mean excess kurtosis from `1.518` to `0.715`):
 
-### A. Full-Layer Real-Weight Distortion and Truncated-Depth Logit Fidelity (Layers 0 and 1, `156,237,824` weights per method)
+| Method | Family | Eff. bpw | Weight SQNR (dB) | Weight Cosine | Weight Rel-L2 | Truncated-Depth KL vs BF16 | Top-1 vs BF16 | Top-5 vs BF16 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `bf16` | `bf16_reference` | 16.0000 | ref | 1.0000 | 0.0000 | 0.0000 | 1.0000 | 1.0000 |
+| `iq2_xxs_proxy` | `2bit_scalar` | 2.0625 | 9.02 | 0.9353 | 0.3538 | 37.9961 | 0.6513 | 0.6776 |
+| `e8_2bit_voronoi_wht` | `2bit_e8_voronoi` | 2.2500 | 9.99 | 0.9485 | 0.3167 | 10.9081 | 0.7741 | 0.8136 |
+| `e8_2bit_lut_wht` | `2bit_e8_lut` | 2.2513 | 10.17 | 0.9507 | 0.3100 | 8.7654 | 0.7895 | 0.8333 |
+| `q2_k` | `2bit_scalar` | 2.6250 | 9.58 | 0.9504 | 0.3319 | 0.5716 | 0.8618 | 0.9561 |
+| `q2_k_wht` | `2bit_scalar_wht` | 2.6250 | 9.68 | 0.9515 | 0.3281 | 0.4067 | 0.8838 | 0.9693 |
+| `e8_3bit_voronoi_wht` | `3bit_e8_voronoi` | 3.2500 | 15.79 | 0.9867 | 0.1624 | 0.6452 | 0.8816 | 0.9539 |
+| `e8_4bit_voronoi_wht` | `4bit_e8_voronoi` | 4.2500 | 21.26 | 0.9963 | 0.0865 | 0.0923 | 0.9539 | 0.9934 |
+| `q4_k` | `4bit_scalar` | 4.5000 | 20.68 | 0.9958 | 0.0924 | 0.0466 | 0.9561 | 1.0000 |
 
-| Method | Family | Eff. bpw | Weight GB (BF16 Emb) | Quantized Model GB | Weight SQNR (dB) | Weight Cosine | Weight Rel-L2 | Truncated-Depth KL vs BF16 | Top-1 vs BF16 | Top-5 vs BF16 |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `bf16` | `bf16_reference` | 16.0000 | 6.150 | 6.150 | ref | 1.0000 | 0.0000 | 0.0000 | 1.0000 | 1.0000 |
-| `iq2_xxs_proxy` | `2bit_scalar` | 2.0625 | 1.251 | 0.793 | 9.02 | 0.9353 | 0.3538 | 37.9961 | 0.6513 | 0.6776 |
-| `e8_2bit_voronoi_wht` | `2bit_e8_voronoi` | 2.2500 | 1.317 | 0.865 | 9.99 | 0.9485 | 0.3167 | 10.9081 | 0.7741 | 0.8136 |
-| `e8_2bit_lut_wht` | `2bit_e8_lut` | 2.2513 | 1.317 | 0.866 | 10.17 | 0.9507 | 0.3100 | 8.7654 | 0.7895 | 0.8333 |
-| `q2_k` | `2bit_scalar` | 2.6250 | 1.448 | 1.009 | 9.58 | 0.9504 | 0.3319 | 0.5716 | 0.8618 | 0.9561 |
-| `q2_k_wht` | `2bit_scalar_wht` | 2.6250 | 1.448 | 1.009 | 9.68 | 0.9515 | 0.3281 | 0.4067 | 0.8838 | 0.9693 |
-| `e8_3bit_voronoi_wht` | `3bit_e8_voronoi` | 3.2500 | 1.668 | 1.249 | 15.79 | 0.9867 | 0.1624 | 0.6452 | 0.8816 | 0.9539 |
-| `e8_4bit_voronoi_wht` | `4bit_e8_voronoi` | 4.2500 | 2.020 | 1.634 | 21.26 | 0.9963 | 0.0865 | 0.0923 | 0.9539 | 0.9934 |
-| `q4_k` | `4bit_scalar` | 4.5000 | 2.108 | 1.730 | 20.68 | 0.9958 | 0.0924 | 0.0466 | 0.9561 | 1.0000 |
-
-### B. Streamed First-and-Final Layer Audit (Layers 0 and 35, `14` tensors, `256` rows/tensor, `11,927,552` real weights)
-
-WHT64 reduces mean excess weight kurtosis across the 14 real tensors from `1.518` to `0.715` (`peak RSS 102.8 MB`):
-
-| Method | Eff. bpw | Weight SQNR (dB) | Weight Cosine | Weight Rel-L2 | Weight MSE |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| `iq2_xxs_proxy` | 2.0625 | 8.86 | 0.9327 | 0.3607 | `5.63e-05` |
-| `q2_k_proxy` | 2.6250 | 9.52 | 0.9498 | 0.3341 | `4.83e-05` |
-| `q2_k_wht_proxy` | 2.6250 | 9.68 | 0.9515 | 0.3282 | `4.66e-05` |
-| `e8_2bit_voronoi_wht` | 2.2500 | 9.99 | 0.9485 | 0.3166 | `4.34e-05` |
-| `e8_2bit_lut_wht` | 2.2505 | 10.17 | 0.9507 | 0.3101 | `4.16e-05` |
-| `e8_3bit_voronoi_wht` | 3.2500 | 15.79 | 0.9867 | 0.1624 | `1.14e-05` |
-| `nf4_wht_clip_g64` | 4.2500 | 20.32 | 0.9953 | 0.0964 | `4.02e-06` |
-| `nf4_g64` | 4.2500 | 20.50 | 0.9955 | 0.0944 | `3.86e-06` |
-| `q4_k_proxy` | 4.5000 | 20.51 | 0.9956 | 0.0942 | `3.84e-06` |
-| `e8_4bit_voronoi_wht` | 4.2500 | 21.26 | 0.9963 | 0.0865 | `3.24e-06` |
-
-### Honest Quantization Takeaways
-
-- **Weight-space distortion (`SQNR`)**: data-free RTN `E₈` beats every matched scalar baseline on real `SmolLM3-3B` weights. At 2 bits, `e8_2bit_lut_wht` (`10.17 dB`) beats `q2_k` (`9.58 dB`) by `+0.59 dB` at `14.3%` fewer bits and beats `iq2_xxs_proxy` (`9.02 dB`) by `+1.15 dB`. At 4 bits, `e8_4bit_voronoi_wht` (`21.26 dB`, `4.25 bpw`) beats `nf4_g64` (`20.50 dB`, `4.25 bpw`) by `+0.76 dB` and `q4_k` (`20.68 dB`, `4.50 bpw`) by `+0.58 dB`.
-- **Logit fidelity in data-free RTN vs asymmetric sub-blocks**: in the 2-layer truncated forward pass, `e8_2bit_lut_wht` cuts logit KL by `4.33x` relative to `iq2_xxs_proxy` (`8.77` vs `38.00`) and raises Top-1 agreement from `65.1%` to `78.9%`. However, `q2_k` (`2.625 bpw`, `+0.375 bpw` higher bitrate) achieves lower truncated-depth KL (`0.57` vs `8.77`) despite lower weight SQNR (`9.58 dB` vs `10.17 dB`) because `Q2_K` stores per-16-weight asymmetric scale+min offsets that preserve DC row bias and local activation-coupled outlier channels in data-free RTN. Closing that 2-bit activation-KL gap at `2.25 bpw` requires calibration-aware Hessian weighting (GPTQ/LDLQ) or per-group asymmetric offset calibration rather than pure data-free RTN. At 4 bits, `e8_4bit_voronoi_wht` (`4.25 bpw`) already matches `q4_k` (`4.50 bpw`) on Top-1 (`95.4%` vs `95.6%`) and Top-5 (`99.3%` vs `100.0%`) while saving `5.6%` memory.
-
-## 4. Reproducing Full Head-to-Head vs `llama.cpp`
-
-To run full-depth `Qwen-2.5-7B` or `Llama-3-8B` WikiText-2 perplexity and `llama-bench -p 512 -n 128` comparisons once HuggingFace BF16 safetensors, GGUF quants (`F16`, `Q4_K_M`, `Q3_K_M`, `Q2_K`, `IQ2_XXS`), and `wiki.test.raw` are present locally:
+## 5. Reproducing Head-to-Head vs `llama.cpp`
 
 ```sh
 sh bench-vs-llamacpp.sh \
-  --model-dir /path/to/hf-checkpoint \
-  --gguf-dir /path/to/ggufs \
+  --model-dir /path/to/Qwen2.5-7B \
+  --gguf-dir /path/to/Qwen2.5-7B-ggufs \
   --wikitext /path/to/wiki.test.raw \
+  --ctx-size 512 \
+  --chunks 8 \
   --out-dir ./bench-out
 ```

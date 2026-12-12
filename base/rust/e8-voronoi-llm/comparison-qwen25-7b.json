@@ -14,13 +14,19 @@
   "eval_start_offset": 256,
   "total_tokens": 4096,
   "total_predictions": 2048,
-  "e8_wall_seconds": 832.8,
-  "e8_peak_rss_mb": 5548.39,
+  "e8_evaluator_wall_seconds": 832.8,
+  "e8_total_wall_seconds": 834.13,
+  "e8_post_drop_sampled_rss_mb": 5548.39,
+  "e8_os_max_rss_bytes": 7435321344,
+  "e8_os_max_rss_gb": 7.4353,
+  "llamacpp_commit": "b7eeced",
   "hardware": "Apple M5 Pro (64 GB unified memory, Metal / Accelerate)",
   "llamacpp": [
     {
       "engine": "llama.cpp",
       "method": "F16",
+      "gguf_file": "Qwen2.5-7B-F16.gguf",
+      "source": "mradermacher/Qwen2.5-7B-GGUF (Qwen2.5-7B.f16.gguf)",
       "model_type": "qwen2 7B F16",
       "uses_imatrix": false,
       "model_size_bytes": 15231899648,
@@ -34,6 +40,8 @@
     {
       "engine": "llama.cpp",
       "method": "Q4_K_M",
+      "gguf_file": "Qwen2.5-7B-Q4_K_M.gguf",
+      "source": "locally quantized from Qwen2.5-7B.f16.gguf via llama-quantize (b7eeced)",
       "model_type": "qwen2 7B Q4_K - Medium",
       "uses_imatrix": false,
       "model_size_bytes": 4677120000,
@@ -47,6 +55,8 @@
     {
       "engine": "llama.cpp",
       "method": "Q3_K_M",
+      "gguf_file": "Qwen2.5-7B-Q3_K_M.gguf",
+      "source": "locally quantized from Qwen2.5-7B.f16.gguf via llama-quantize (b7eeced)",
       "model_type": "qwen2 7B Q3_K - Medium",
       "uses_imatrix": false,
       "model_size_bytes": 3802437632,
@@ -60,6 +70,8 @@
     {
       "engine": "llama.cpp",
       "method": "Q2_K",
+      "gguf_file": "Qwen2.5-7B-Q2_K.gguf",
+      "source": "locally quantized from Qwen2.5-7B.f16.gguf via llama-quantize (b7eeced)",
       "model_type": "qwen2 7B Q2_K - Medium",
       "uses_imatrix": false,
       "model_size_bytes": 3009986560,
@@ -73,6 +85,8 @@
     {
       "engine": "llama.cpp",
       "method": "IQ2_XXS_IMATRIX",
+      "gguf_file": "Qwen2.5-7B-IQ2_XXS_IMATRIX.gguf",
+      "source": "mradermacher/Qwen2.5-7B-i1-GGUF (Qwen2.5-7B.i1-IQ2_XXS.gguf)",
       "model_type": "qwen2 7B IQ2_XXS - 2.0625 bpw",
       "uses_imatrix": true,
       "model_size_bytes": 2267123712,
@@ -102,7 +116,8 @@
       "weight_mse": 0.0,
       "weight_rel_l2_err": 0.0,
       "weight_sqnr_db": 999.0,
-      "zero_lut": true
+      "zero_lut": true,
+      "resident_full_model_bpw": 16.0
     },
     {
       "bpw_effective": 2.625,
@@ -121,7 +136,8 @@
       "weight_mse": 3.0215160305795817e-05,
       "weight_rel_l2_err": 0.332849232003485,
       "weight_sqnr_db": 9.555048815528071,
-      "zero_lut": true
+      "zero_lut": true,
+      "resident_full_model_bpw": 4.5399
     },
     {
       "bpw_effective": 2.625,
@@ -140,7 +156,8 @@
       "weight_mse": 2.9326657339684638e-05,
       "weight_rel_l2_err": 0.32791885604278165,
       "weight_sqnr_db": 9.684672194829755,
-      "zero_lut": true
+      "zero_lut": true,
+      "resident_full_model_bpw": 4.5399
     },
     {
       "bpw_effective": 2.0625,
@@ -159,7 +176,8 @@
       "weight_mse": 3.4579384286211436e-05,
       "weight_rel_l2_err": 0.35607684715835924,
       "weight_sqnr_db": 8.969125282384686,
-      "zero_lut": true
+      "zero_lut": true,
+      "resident_full_model_bpw": 4.0579
     },
     {
       "bpw_effective": 2.25,
@@ -178,7 +196,8 @@
       "weight_mse": 2.7195055976208365e-05,
       "weight_rel_l2_err": 0.3157767032940723,
       "weight_sqnr_db": 10.012398272117526,
-      "zero_lut": true
+      "zero_lut": true,
+      "resident_full_model_bpw": 4.2186
     },
     {
       "bpw_effective": 2.2505578885943525,
@@ -197,7 +216,8 @@
       "weight_mse": 2.541083602257204e-05,
       "weight_rel_l2_err": 0.30524220679912234,
       "weight_sqnr_db": 10.307108306046064,
-      "zero_lut": false
+      "zero_lut": false,
+      "resident_full_model_bpw": 4.2191
     },
     {
       "bpw_effective": 3.25,
@@ -216,7 +236,8 @@
       "weight_mse": 7.160728940844244e-06,
       "weight_rel_l2_err": 0.16203682506929992,
       "weight_sqnr_db": 15.807725498412772,
-      "zero_lut": true
+      "zero_lut": true,
+      "resident_full_model_bpw": 5.0754
     },
     {
       "bpw_effective": 4.5,
@@ -235,7 +256,8 @@
       "weight_mse": 2.343957906699743e-06,
       "weight_rel_l2_err": 0.0927064630204755,
       "weight_sqnr_db": 20.657799760198102,
-      "zero_lut": true
+      "zero_lut": true,
+      "resident_full_model_bpw": 6.1465
     },
     {
       "bpw_effective": 4.25,
@@ -254,7 +276,8 @@
       "weight_mse": 2.0343828148495415e-06,
       "weight_rel_l2_err": 0.08636771845163853,
       "weight_sqnr_db": 21.272971057379632,
-      "zero_lut": true
+      "zero_lut": true,
+      "resident_full_model_bpw": 5.9322
     }
   ]
 }

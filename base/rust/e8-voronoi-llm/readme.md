@@ -12,14 +12,16 @@
 
 ## Live Measured Summary
 
-Full tables, hardware regimes, and scope boundaries are documented in [comparison.md](comparison.md) and backed by committed JSON artifacts (`metal-bench-7b.json`, `results-smollm3-3b.json`, `results-smoke.json`, `eval-tokens-smollm3.json`):
+Full tables, hardware regimes, and explicit scope boundaries are documented in [comparison.md](comparison.md) and backed by committed JSON artifacts (`comparison-qwen25-7b.json`, `results-qwen25-7b.json`, `metal-bench-7b.json`, `results-smollm3-3b.json`, `results-smoke.json`):
 
-- **Apple Silicon Metal 3 (`Apple M5 Pro`, `0` parity failures, max GPU-vs-CPU error `<= 1.62e-05`, WHT64 error `0.00e+00`)**:
+- **Full-depth `Qwen/Qwen2.5-7B` WikiText-2 head-to-head (`28/28` layers, `6.53B` linear weights, `8` chunks = `4,096` tokens, `2,048` exact matched predictions at `--eval-start-offset 256`, `Apple M5 Pro`)**:
+  - Baseline parity: `e8-voronoi-llm BF16` (`5.5977` PPL) matches `llama.cpp F16` (`5.5750 +/- 0.2922` PPL, `15.232 GB`, `pp512 = 1,061.67 tok/s`, `tg128 = 19.59 tok/s`) within `0.0227` (`0.4%`).
+  - Data-free uniform linear RTN (evaluated with `BF16` embeddings and `lm_head`): `e8_2bit_lut_wht` (`2.2506 bpw` linear, `4.016 GB` resident / `2.143 GB` projected fully quantized) hits **`12.6547` PPL** (`10.31 dB` SQNR, `62.84%` Top-1), beating internal unclipped-RTN `q2_k` (`2.625 bpw` linear, `14.1094` PPL) and `q2_k_wht` (`13.6210` PPL) at `14.3%` fewer linear bits. `e8_3bit_voronoi_wht` (`3.250 bpw` linear, `4.832 GB` resident / `3.094 GB` projected) hits **`7.0394` PPL** (`78.37%` Top-1), and `e8_4bit_voronoi_wht` (`4.250 bpw` linear, `5.647 GB` resident / `4.046 GB` projected) hits **`6.0019` PPL** (`87.26%` Top-1) vs internal `q4_k` proxy (`4.500 bpw` linear, `6.2046` PPL).
+  - Live `llama.cpp` mixed-precision GGUF baselines (`b7eeced`): `Q4_K_M` (`4.677 GB`, `4.913 bpw`, `5.8159` PPL, `tg128 = 55.63 tok/s`), `Q3_K_M` (`3.802 GB`, `3.994 bpw`, `6.5211` PPL, `tg128 = 52.95 tok/s`), `Q2_K` (`3.010 GB`, `3.162 bpw`, `9.0276` PPL, `tg128 = 66.77 tok/s`), and `IQ2_XXS` (`imatrix` required by `llama-quantize`, `2.267 GB`, `2.382 bpw`, `10.8711` PPL, `tg128 = 65.82 tok/s`).
+- **Apple Silicon Metal 3 linear kernels (`Apple M5 Pro`, `0` parity failures, max GPU-vs-CPU error `<= 1.62e-05`, WHT64 error `0.00e+00`)**:
   - Single-token decode (`M = 1`, `qwen25_7b_gate_proj` `18944 x 3584`): `bf16_matvec` `612.26 us` (`16.99 tok/s`), `int2_q2k_matvec` `99.90 us` (`104.16 tok/s`), `e8_2bit_lut_matvec` `267.24 us` (`38.93 tok/s`, `2.29x` faster than BF16, `2.07x` faster than zero-LUT `e8_2bit_voronoi_wht_matvec` at `551.95 us`, still ALU-bound vs `Q2_K`).
   - Batched speculative decode / prefill (`M = 16`, `qwen25_7b_gate_proj`): `e8_2bit_lut_gemm_m16` hits `81.95 us/tok` (`1657.0 GFLOP/s`, `126.97 tok/s`) and zero-LUT `e8_2bit_voronoi_wht_gemm_m16` hits `84.62 us/tok` (`1604.8 GFLOP/s`, `122.97 tok/s`), both beating `int2_q2k_gemm_m16` (`86.07 us/tok`, `1577.8 GFLOP/s`, `120.90 tok/s`) at `14.3%` lower weight memory.
-- **Real-weight `SmolLM3-3B` BF16 safetensors (`2/36` full layers = `156.2M` weights/method, `460` tokens / `456` predictions)**:
-  - Weight SQNR: `e8_2bit_lut_wht` (`10.17 dB`, `2.251 bpw`) beats `q2_k` (`9.58 dB`, `2.625 bpw`) by `+0.59 dB` and `iq2_xxs_proxy` (`9.02 dB`, `2.0625 bpw`) by `+1.15 dB`; `e8_4bit_voronoi_wht` (`21.26 dB`, `4.25 bpw`) beats `q4_k` (`20.68 dB`, `4.50 bpw`) by `+0.58 dB`.
-  - Truncated-depth logit fidelity (data-free RTN, 2/36 layers): `e8_2bit_lut_wht` lowers KL vs BF16 by `4.33x` vs `iq2_xxs_proxy` (`8.77` vs `38.00`), while `q2_k` (`+0.375 bpw` higher bitrate with per-16 asymmetric sub-mins) retains lower data-free RTN KL (`0.57`). Full-depth 36-layer perplexity and `llama.cpp` GGUF sweeps on 7B/8B checkpoints require running `bench-vs-llamacpp.sh` with local GGUFs and `wiki.test.raw`.
+- **Secondary real-weight checkpoint (`SmolLM3-3B`, `2/36` layers = `156.2M` weights/method)**: weight SQNR `10.17 dB` for `e8_2bit_lut_wht` vs `9.58 dB` for `q2_k` and `9.02 dB` for `iq2_xxs_proxy`, and `21.26 dB` for `e8_4bit_voronoi_wht` vs `20.68 dB` for `q4_k`.
 
 ## Verify
 
