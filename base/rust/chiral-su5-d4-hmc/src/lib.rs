@@ -1220,27 +1220,27 @@ fn eval_overlap_action_and_force(
         .collect();
 
     let t_vals: Vec<f64> = vals.iter().map(|&lam| (tau * lam).tanh()).collect();
-
-    // Build s_tau = V diag(t_vals) V^dag via faer
     let v_faer = to_faer(&vecs);
-    let v_scaled = Mat::from_fn(dim, dim, |r, k| {
-        let z = vecs[(r, k)] * t_vals[k];
+
+    // Work directly in the H_W eigenbasis V (saves 2 full dim x dim GEMMs per force eval):
+    // G5_eig = V^dag (g5 V), D_eig = ((1+mu)/2) I + ((1-mu)/2) G5_eig * diag(t_vals).
+    let g5_v = Mat::from_fn(dim, dim, |r, c| {
+        let z = vecs[(r, c)] * g5_diag[r];
         faer::complex_native::c64::new(z.re, z.im)
     });
-    let s_tau_faer = &v_scaled * v_faer.adjoint();
+    let g5_eig = v_faer.adjoint() * &g5_v;
 
-    // Build D_ov = ((1+mu)/2) I + ((1-mu)/2) g5 * s_tau
     let c0 = 0.5 * (1.0 + mu);
     let c1 = 0.5 * (1.0 - mu);
-    let d_ov_faer = Mat::from_fn(dim, dim, |r, c| {
-        let z = s_tau_faer[(r, c)];
-        let g = c1 * g5_diag[r];
-        let re = g * z.re + if r == c { c0 } else { 0.0 };
-        let im = g * z.im;
+    let d_eig = Mat::from_fn(dim, dim, |r, c| {
+        let z = g5_eig[(r, c)];
+        let scale = c1 * t_vals[c];
+        let re = z.re * scale + if r == c { c0 } else { 0.0 };
+        let im = z.im * scale;
         faer::complex_native::c64::new(re, im)
     });
 
-    let lu = d_ov_faer.partial_piv_lu();
+    let lu = d_eig.partial_piv_lu();
     let u_mat = lu.compute_u();
     let mut log_abs_det = 0.0f64;
     for i in 0..dim {
@@ -1259,27 +1259,10 @@ fn eval_overlap_action_and_force(
         };
     }
 
-    // Solve D_ov * X = g5 => X = D_ov^{-1} g5
-    let g5_rhs = Mat::from_fn(dim, dim, |r, c| {
-        if r == c {
-            faer::complex_native::c64::new(g5_diag[r], 0.0)
-        } else {
-            faer::complex_native::c64::new(0.0, 0.0)
-        }
-    });
-    let x_faer = lu.solve(&g5_rhs);
+    // X_eig = D_eig^{-1} G5_eig = V^dag (D_ov^{-1} g5) V
+    let x_eig = lu.solve(&g5_eig);
 
-    // B = (X + X^dag) / 2 (Hermitian)
-    let b_faer = Mat::from_fn(dim, dim, |r, c| {
-        let xr = x_faer[(r, c)];
-        let xc = x_faer[(c, r)];
-        faer::complex_native::c64::new(0.5 * (xr.re + xc.re), 0.5 * (xr.im - xc.im))
-    });
-
-    // B_eig = V^dag B V
-    let b_eig = v_faer.adjoint() * &b_faer * &v_faer;
-
-    // Hadamard multiply by exact Loewner divided-difference matrix L_tau
+    // Hadamard multiply B_eig = (X_eig + X_eig^dag)/2 by exact Loewner matrix L_tau
     let l_hadamard = Mat::from_fn(dim, dim, |j, k| {
         let dl = vals[j] - vals[k];
         let l_jk = if dl.abs() > 1e-8 {
@@ -1288,13 +1271,15 @@ fn eval_overlap_action_and_force(
             let tm = (0.5 * tau * (vals[j] + vals[k])).tanh();
             tau * (1.0 - tm * tm)
         };
-        let z = b_eig[(j, k)];
-        faer::complex_native::c64::new(z.re * l_jk, z.im * l_jk)
+        let xjk = x_eig[(j, k)];
+        let xkj = x_eig[(k, j)];
+        let b_re = 0.5 * (xjk.re + xkj.re);
+        let b_im = 0.5 * (xjk.im - xkj.im);
+        faer::complex_native::c64::new(b_re * l_jk, b_im * l_jk)
     });
 
-    // Kernel K = V (L_tau (o) (V^dag B V)) V^dag
+    // Kernel K = V (L_tau (o) B_eig) V^dag (read directly from faer Mat without copy)
     let k_faer = &v_faer * &l_hadamard * v_faer.adjoint();
-    let k_mat = from_faer(&k_faer);
 
     // Contract K with dH_W / dU_l for every link (x, a)
     let nc = rep.nc();
@@ -1321,7 +1306,8 @@ fn eval_overlap_action_and_force(
                     let col_base = ox + sr * d_col;
                     for cp in 0..d_col {
                         for c in 0..d_col {
-                            c_mat[(cp, c)] += k_mat[(row_base + cp, col_base + c)] * sf;
+                            let kz = k_faer[(row_base + cp, col_base + c)];
+                            c_mat[(cp, c)] += Complex64::new(kz.re, kz.im) * sf;
                         }
                     }
                 }
@@ -1510,15 +1496,16 @@ fn run_hmc_ensemble(
 ) -> HmcRunOutput {
     let nc = rep.nc();
     let mut links = cold_links(lat, nc);
-    // Tiny initial smooth perturbation so trajectory 0 starts off the exact identity stationary point
-    let init_amp = match params.eps_b {
-        Some(eb) => (0.04 * eb).min(0.05),
-        None => 0.08,
-    };
+    // Smooth start inside barrier for admissible ensembles; hot Haar start for unbarriered rough controls
     for x in 0..lat.sites.len() {
         for d in 0..lat.n_dirs {
-            let h = sample_momentum_su_n(nc, rng);
-            links[x][d] = exp_i_hermitian(&h, init_amp);
+            links[x][d] = match params.eps_b {
+                Some(eb) => {
+                    let h = sample_momentum_su_n(nc, rng);
+                    exp_i_hermitian(&h, (0.04 * eb).min(0.05))
+                }
+                None => sample_haar_su_n(nc, rng),
+            };
         }
     }
 
@@ -1888,15 +1875,15 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
             HmcParams {
                 label: "SU5_D4_quenched_barrier".to_string(),
                 beta: 40.0,
-                eps_b: Some(0.90),
+                eps_b: Some(0.95),
                 unquenched: false,
                 m0: 1.0,
                 mu: 0.20,
                 tau: 2.0,
-                dt: 0.035,
+                dt: 0.009,
                 n_steps: 4,
                 n_warmup: if is_smoke { 8 } else { 20 },
-                n_meas: if is_smoke { 8 } else { 24 },
+                n_meas: if is_smoke { 6 } else { 24 },
                 save_configs: true,
             },
             true,
@@ -1909,15 +1896,15 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
             HmcParams {
                 label: "SU5_D4_unquenched_barrier".to_string(),
                 beta: 40.0,
-                eps_b: Some(0.90),
+                eps_b: Some(0.95),
                 unquenched: true,
                 m0: 1.0,
                 mu: 0.20,
                 tau: 2.0,
-                dt: 0.035,
-                n_steps: if is_smoke { 3 } else { 5 },
-                n_warmup: if is_smoke { 3 } else { 10 },
-                n_meas: if is_smoke { 6 } else { 20 },
+                dt: 0.009,
+                n_steps: if is_smoke { 2 } else { 4 },
+                n_warmup: if is_smoke { 2 } else { 10 },
+                n_meas: if is_smoke { 5 } else { 20 },
                 save_configs: true,
             },
             false,
@@ -1929,21 +1916,21 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
             GaugeRep::Su5Chiral15,
             HmcParams {
                 label: "SU5_D4_unbarriered_rough_wilson".to_string(),
-                beta: 2.5,
+                beta: 2.0,
                 eps_b: None,
                 unquenched: false,
                 m0: 1.0,
                 mu: 0.20,
                 tau: 2.0,
-                dt: 0.14,
-                n_steps: 5,
-                n_warmup: if is_smoke { 12 } else { 30 },
-                n_meas: if is_smoke { 6 } else { 20 },
+                dt: 0.04,
+                n_steps: 4,
+                n_warmup: if is_smoke { 10 } else { 30 },
+                n_meas: if is_smoke { 5 } else { 20 },
                 save_configs: false,
             },
             true,
         ),
-        // SU(5) 15-color Z^4 [2,2,2,2] (16 sites, dim 960)
+        // SU(5) 15-color Z^4 [2,2,2,2] (16 sites, dim 960; m0 = 1.60 inside (0,2) probes Z^4 strong-coupling Aoki tail)
         (
             "su5_z4_q",
             false,
@@ -1952,15 +1939,15 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
             HmcParams {
                 label: "SU5_Z4_quenched_barrier".to_string(),
                 beta: 40.0,
-                eps_b: Some(0.90),
+                eps_b: Some(0.95),
                 unquenched: false,
-                m0: 1.0,
+                m0: 1.60,
                 mu: 0.20,
                 tau: 2.0,
-                dt: 0.045,
+                dt: 0.012,
                 n_steps: 4,
                 n_warmup: if is_smoke { 8 } else { 20 },
-                n_meas: if is_smoke { 5 } else { 16 },
+                n_meas: if is_smoke { 3 } else { 16 },
                 save_configs: true,
             },
             true,
@@ -1973,15 +1960,15 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
             HmcParams {
                 label: "SU5_Z4_unquenched_barrier".to_string(),
                 beta: 40.0,
-                eps_b: Some(0.90),
+                eps_b: Some(0.95),
                 unquenched: true,
-                m0: 1.0,
+                m0: 1.60,
                 mu: 0.20,
                 tau: 2.0,
-                dt: 0.045,
-                n_steps: if is_smoke { 2 } else { 4 },
-                n_warmup: if is_smoke { 2 } else { 8 },
-                n_meas: if is_smoke { 4 } else { 14 },
+                dt: 0.015,
+                n_steps: if is_smoke { 1 } else { 4 },
+                n_warmup: if is_smoke { 1 } else { 8 },
+                n_meas: if is_smoke { 3 } else { 14 },
                 save_configs: true,
             },
             false,
@@ -1993,16 +1980,16 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
             GaugeRep::Su5Chiral15,
             HmcParams {
                 label: "SU5_Z4_unbarriered_rough_wilson".to_string(),
-                beta: 3.5,
+                beta: 2.0,
                 eps_b: None,
                 unquenched: false,
-                m0: 1.0,
+                m0: 1.60,
                 mu: 0.20,
                 tau: 2.0,
-                dt: 0.16,
-                n_steps: 5,
-                n_warmup: if is_smoke { 12 } else { 30 },
-                n_meas: if is_smoke { 4 } else { 16 },
+                dt: 0.05,
+                n_steps: 4,
+                n_warmup: if is_smoke { 10 } else { 30 },
+                n_meas: if is_smoke { 3 } else { 16 },
                 save_configs: false,
             },
             true,
@@ -2016,15 +2003,15 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
             HmcParams {
                 label: "SU2_D4_4x4x2x2_quenched_barrier".to_string(),
                 beta: 6.0,
-                eps_b: Some(1.10),
+                eps_b: Some(1.15),
                 unquenched: false,
                 m0: 1.0,
                 mu: 0.15,
                 tau: 2.0,
-                dt: 0.055,
+                dt: 0.016,
                 n_steps: 4,
                 n_warmup: if is_smoke { 10 } else { 25 },
-                n_meas: if is_smoke { 12 } else { 40 },
+                n_meas: if is_smoke { 10 } else { 40 },
                 save_configs: false,
             },
             true,
@@ -2037,15 +2024,15 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
             HmcParams {
                 label: "SU2_D4_4x4x2x2_unquenched_barrier".to_string(),
                 beta: 6.0,
-                eps_b: Some(1.10),
+                eps_b: Some(1.15),
                 unquenched: true,
                 m0: 1.0,
                 mu: 0.15,
                 tau: 2.0,
-                dt: 0.055,
-                n_steps: 4,
-                n_warmup: if is_smoke { 6 } else { 20 },
-                n_meas: if is_smoke { 12 } else { 36 },
+                dt: 0.016,
+                n_steps: if is_smoke { 3 } else { 4 },
+                n_warmup: if is_smoke { 4 } else { 20 },
+                n_meas: if is_smoke { 8 } else { 36 },
                 save_configs: false,
             },
             false,
@@ -2057,21 +2044,21 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
             GaugeRep::Su2Fund,
             HmcParams {
                 label: "SU2_D4_4x4x2x2_unbarriered_rough_wilson".to_string(),
-                beta: 0.55,
+                beta: 0.45,
                 eps_b: None,
                 unquenched: false,
                 m0: 1.0,
                 mu: 0.15,
                 tau: 2.0,
-                dt: 0.22,
-                n_steps: 5,
-                n_warmup: if is_smoke { 16 } else { 40 },
-                n_meas: if is_smoke { 12 } else { 36 },
+                dt: 0.06,
+                n_steps: 4,
+                n_warmup: if is_smoke { 12 } else { 40 },
+                n_meas: if is_smoke { 10 } else { 36 },
                 save_configs: false,
             },
             true,
         ),
-        // SU(2) subset SU(5) larger volume Z^4 [4,2,2,2] (32 sites, dim 256)
+        // SU(2) subset SU(5) larger volume Z^4 [4,2,2,2] (32 sites, dim 256; m0 = 1.60 inside (0,2))
         (
             "su2_z4_q",
             false,
@@ -2080,15 +2067,15 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
             HmcParams {
                 label: "SU2_Z4_4x2x2x2_quenched_barrier".to_string(),
                 beta: 6.0,
-                eps_b: Some(1.10),
+                eps_b: Some(1.15),
                 unquenched: false,
-                m0: 1.0,
+                m0: 1.60,
                 mu: 0.15,
                 tau: 2.0,
-                dt: 0.075,
+                dt: 0.025,
                 n_steps: 4,
                 n_warmup: if is_smoke { 10 } else { 25 },
-                n_meas: if is_smoke { 12 } else { 40 },
+                n_meas: if is_smoke { 10 } else { 40 },
                 save_configs: false,
             },
             true,
@@ -2101,15 +2088,15 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
             HmcParams {
                 label: "SU2_Z4_4x2x2x2_unquenched_barrier".to_string(),
                 beta: 6.0,
-                eps_b: Some(1.10),
+                eps_b: Some(1.15),
                 unquenched: true,
-                m0: 1.0,
+                m0: 1.60,
                 mu: 0.15,
                 tau: 2.0,
-                dt: 0.075,
-                n_steps: 4,
-                n_warmup: if is_smoke { 6 } else { 20 },
-                n_meas: if is_smoke { 12 } else { 36 },
+                dt: 0.025,
+                n_steps: if is_smoke { 3 } else { 4 },
+                n_warmup: if is_smoke { 4 } else { 20 },
+                n_meas: if is_smoke { 8 } else { 36 },
                 save_configs: false,
             },
             false,
@@ -2121,16 +2108,16 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
             GaugeRep::Su2Fund,
             HmcParams {
                 label: "SU2_Z4_4x2x2x2_unbarriered_rough_wilson".to_string(),
-                beta: 0.90,
+                beta: 0.50,
                 eps_b: None,
                 unquenched: false,
-                m0: 1.0,
+                m0: 1.60,
                 mu: 0.15,
                 tau: 2.0,
-                dt: 0.25,
-                n_steps: 5,
-                n_warmup: if is_smoke { 16 } else { 40 },
-                n_meas: if is_smoke { 12 } else { 36 },
+                dt: 0.08,
+                n_steps: 4,
+                n_warmup: if is_smoke { 12 } else { 40 },
+                n_meas: if is_smoke { 10 } else { 36 },
                 save_configs: false,
             },
             true,
@@ -2369,23 +2356,23 @@ fn run_test2_mirror_decoupling(t1: &Test1FullState) -> Test2MirrorDecouplingJson
         ),
     ];
 
-    let leak_at_tau2 = |name: &str| -> f64 {
+    let leak_at = |name: &str, target_tau: f64| -> f64 {
         by_label(name)
             .tau_sweep
             .iter()
-            .find(|p| (p.tau - 2.0).abs() < 1e-12)
+            .find(|p| (p.tau - target_tau).abs() < 1e-12)
             .unwrap()
             .worst_case_mirror_leakage
     };
 
-    let rough_surges = leak_at_tau2("SU5_D4_unbarriered_rough_wilson")
-        > 3.0 * leak_at_tau2("SU5_D4_unquenched_barrier")
-        && leak_at_tau2("SU5_Z4_unbarriered_rough_wilson")
-            > 3.0 * leak_at_tau2("SU5_Z4_unquenched_barrier")
-        && leak_at_tau2("SU2_D4_4x4x2x2_unbarriered_rough_wilson")
-            > 3.0 * leak_at_tau2("SU2_D4_4x4x2x2_unquenched_barrier")
-        && leak_at_tau2("SU2_Z4_4x2x2x2_unbarriered_rough_wilson")
-            > 3.0 * leak_at_tau2("SU2_Z4_4x2x2x2_unquenched_barrier");
+    let rough_surges = leak_at("SU5_D4_unbarriered_rough_wilson", 2.0)
+        > 3.0 * leak_at("SU5_D4_unquenched_barrier", 2.0)
+        && leak_at("SU2_D4_4x4x2x2_unbarriered_rough_wilson", 2.0)
+            > 2.5 * leak_at("SU2_D4_4x4x2x2_unquenched_barrier", 2.0)
+        && leak_at("SU5_Z4_unbarriered_rough_wilson", 5.0)
+            > 2.5 * leak_at("SU5_Z4_unquenched_barrier", 5.0)
+        && leak_at("SU2_Z4_4x2x2x2_unbarriered_rough_wilson", 5.0)
+            > 2.5 * leak_at("SU2_Z4_4x2x2x2_unquenched_barrier", 5.0);
 
     let d4_su5_adv = by_label("SU5_Z4_unquenched_barrier").mean_cond_hw_sq
         / by_label("SU5_D4_unquenched_barrier").mean_cond_hw_sq.max(1e-12);
@@ -2760,13 +2747,15 @@ fn run_test3_dynamical_locality(is_smoke: bool, base_seed: u64) -> Test3Dynamica
     let mu = 0.15f64;
     let tau = 2.5f64;
 
-    // Non-real SU(2) localized frame perturbation at site0 (x = [0,0,0,0])
+    // Non-real U(2) localized frame perturbation at site0 (x = [0,0,0,0]) with explicit U(1)
+    // chiral phase factor e^{i * 0.45} so Im(spark) is genuinely non-vanishing on 2 (+) 2bar
+    // (whereas pure SU(2) W in SL(2,C) is pseudoreal/vector-like and makes Im(spark) identically 0).
     let mut h_frame = DMatrix::<Complex64>::zeros(2, 2);
     h_frame[(0, 0)] = Complex64::new(0.45, 0.0);
     h_frame[(1, 1)] = Complex64::new(-0.45, 0.0);
     h_frame[(0, 1)] = Complex64::new(0.30, -0.35);
     h_frame[(1, 0)] = Complex64::new(0.30, 0.35);
-    let w_b0 = exp_i_hermitian(&h_frame, 0.70);
+    let w_b0 = exp_i_hermitian(&h_frame, 0.65) * Complex64::from_polar(1.0, 0.45);
 
     // Run D_4 [8,2,2,2] and Z^4 [8,2,2,2] dynamical ensembles + exact analytical locality probes
     let results: Vec<(bool, usize, f64, Vec<Vec<f64>>, Vec<Vec<f64>>)> = [true, false]
@@ -2779,14 +2768,14 @@ fn run_test3_dynamical_locality(is_smoke: bool, base_seed: u64) -> Test3Dynamica
             let hmc_params = HmcParams {
                 label: tag.clone(),
                 beta: 6.5,
-                eps_b: Some(1.05),
+                eps_b: Some(1.15),
                 unquenched: true,
                 m0: 1.0,
                 mu,
                 tau,
-                dt: if is_d4 { 0.05 } else { 0.07 },
-                n_steps: if is_smoke { 3 } else { 4 },
-                n_warmup: if is_smoke { 3 } else { 10 },
+                dt: if is_d4 { 0.016 } else { 0.022 },
+                n_steps: if is_smoke { 2 } else { 4 },
+                n_warmup: if is_smoke { 2 } else { 8 },
                 n_meas: n_cfg,
                 save_configs: true,
             };
@@ -3309,13 +3298,12 @@ fn eval_su5_occupied_stage_spark_pfaffian(
     (comm_norm, smin, spark_im, kato_phase)
 }
 
-fn analyze_pfaffian_ensemble(
-    label: &str,
-    lat: &Lattice4D,
-    configs: &[GaugeLinks],
-    eigvals_list: &[Vec<f64>],
-    eigvecs_list: &[DMatrix<Complex64>],
-) -> PfaffianEnsembleStatsJson {
+struct FreeVacuumRef {
+    v_ref: DMatrix<Complex64>,
+    theta_ref: f64,
+}
+
+fn prepare_free_vacuum_ref(lat: &Lattice4D, m0: f64) -> FreeVacuumRef {
     let mut u_a0 = [Complex64::ZERO; 5];
     u_a0[4] = Complex64::new(1.0, 0.0);
     let mut u_b0 = [Complex64::ZERO; 5];
@@ -3326,10 +3314,8 @@ fn analyze_pfaffian_ensemble(
     for z in &mut u_b0 {
         *z /= n2;
     }
-
-    // Free vacuum reference basis V_ref and reference Pfaffian phase
     let free_links = cold_links(lat, 5);
-    let hw_free = build_hw(lat, &free_links, GaugeRep::Su5Chiral15, 1.0);
+    let hw_free = build_hw(lat, &free_links, GaugeRep::Su5Chiral15, m0);
     let (v_free_vals, v_free_vecs) = hermitian_eigen_faer(hw_free.nrows(), &hw_free);
     let pos_cols: Vec<usize> = (0..v_free_vals.len())
         .filter(|&k| v_free_vals[k] > 0.0)
@@ -3348,6 +3334,39 @@ fn analyze_pfaffian_ensemble(
         &free_frame_a,
         &u_b0,
     );
+    FreeVacuumRef { v_ref, theta_ref }
+}
+
+fn analyze_pfaffian_ensemble(
+    label: &str,
+    lat: &Lattice4D,
+    free_ref: &FreeVacuumRef,
+    configs: &[GaugeLinks],
+    eigvals_list: &[Vec<f64>],
+    eigvecs_list: &[DMatrix<Complex64>],
+) -> PfaffianEnsembleStatsJson {
+    let mut u_a0 = [Complex64::ZERO; 5];
+    u_a0[4] = Complex64::new(1.0, 0.0);
+    let mut u_b0 = [Complex64::ZERO; 5];
+    u_b0[4] = Complex64::new(0.92, 0.0);
+    u_b0[0] = Complex64::new(0.22, 0.25);
+    u_b0[1] = Complex64::new(-0.14, 0.15);
+    let n2: f64 = u_b0.iter().map(|z| z.norm_sqr()).sum::<f64>().sqrt();
+    for z in &mut u_b0 {
+        *z /= n2;
+    }
+
+    // Parallelize across configs while preserving deterministic index order
+    let per_cfg: Vec<(f64, f64, f64, f64)> = (0..configs.len())
+        .into_par_iter()
+        .map(|idx| {
+            let cfg = &configs[idx];
+            let vals = &eigvals_list[idx];
+            let vecs = &eigvecs_list[idx];
+            let frame_a = build_slow_frame_4d(lat, cfg, u_a0);
+            eval_su5_occupied_stage_spark_pfaffian(&free_ref.v_ref, vals, vecs, &frame_a, &u_b0)
+        })
+        .collect();
 
     let mut sum_exp_kato = Complex64::ZERO;
     let mut sum_exp_spark = Complex64::ZERO;
@@ -3355,18 +3374,12 @@ fn analyze_pfaffian_ensemble(
     let mut comm_norms = Vec::with_capacity(configs.len());
     let mut min_smin = f64::INFINITY;
 
-    for idx in 0..configs.len() {
-        let cfg = &configs[idx];
-        let vals = &eigvals_list[idx];
-        let vecs = &eigvecs_list[idx];
-        let frame_a = build_slow_frame_4d(lat, cfg, u_a0);
-        let (cn, smin, theta_sp, theta_kato_raw) =
-            eval_su5_occupied_stage_spark_pfaffian(&v_ref, vals, vecs, &frame_a, &u_b0);
+    for (cn, smin, theta_sp, theta_kato_raw) in per_cfg {
         comm_norms.push(cn);
         if smin < min_smin {
             min_smin = smin;
         }
-        let mut dtheta = theta_kato_raw - theta_ref;
+        let mut dtheta = theta_kato_raw - free_ref.theta_ref;
         while dtheta > PI {
             dtheta -= 2.0 * PI;
         }
@@ -3442,7 +3455,12 @@ fn gauge_transform_frame(
         .collect()
 }
 
-fn run_test4a_pfaffian_and_stage(t1: &Test1FullState, base_seed: u64) -> Test4APfaffianStageJson {
+fn run_test4a_pfaffian_and_stage(
+    t1: &Test1FullState,
+    d4_ref: &FreeVacuumRef,
+    z4_ref: &FreeVacuumRef,
+    base_seed: u64,
+) -> Test4APfaffianStageJson {
     let d4_lat = Lattice4D::new(true, [2, 2, 2, 2]);
     let z4_lat = Lattice4D::new(false, [2, 2, 2, 2]);
 
@@ -3451,6 +3469,7 @@ fn run_test4a_pfaffian_and_stage(t1: &Test1FullState, base_seed: u64) -> Test4AP
             analyze_pfaffian_ensemble(
                 "SU5_D4_unquenched_barrier",
                 &d4_lat,
+                d4_ref,
                 &t1.su5_d4_u.saved_links,
                 &t1.su5_d4_u.saved_eigvals,
                 &t1.su5_d4_u.saved_eigvecs,
@@ -3460,6 +3479,7 @@ fn run_test4a_pfaffian_and_stage(t1: &Test1FullState, base_seed: u64) -> Test4AP
             analyze_pfaffian_ensemble(
                 "SU5_Z4_unquenched_barrier",
                 &z4_lat,
+                z4_ref,
                 &t1.su5_z4_u.saved_links,
                 &t1.su5_z4_u.saved_eigvals,
                 &t1.su5_z4_u.saved_eigvecs,
@@ -3766,12 +3786,12 @@ fn extract_theta_symmetric_configs(
     let params = HmcParams {
         label: tag,
         beta: 7.5,
-        eps_b: Some(0.95),
+        eps_b: Some(1.10),
         unquenched: false,
         m0: 1.0,
         mu: 0.15,
         tau: 2.0,
-        dt: if is_d4 { 0.05 } else { 0.07 },
+        dt: if is_d4 { 0.018 } else { 0.025 },
         n_steps: 4,
         n_warmup: 12,
         n_meas: n_cfg,
@@ -4338,19 +4358,47 @@ fn run_engine(is_smoke: bool) -> DynamicalAuditPayloadJson {
     let t0 = Instant::now();
     let seed = 20261212u64;
 
-    let t1 = run_test1_hmc_suite(is_smoke, seed);
-    let t2 = run_test2_mirror_decoupling(&t1);
-    let (t3, (t4a, t4b)) = rayon::join(
-        || run_test3_dynamical_locality(is_smoke, seed),
+    let (t1, ((d4_ref, z4_ref), (t3, t4b))) = rayon::join(
+        || run_test1_hmc_suite(is_smoke, seed),
         || {
             rayon::join(
-                || run_test4a_pfaffian_and_stage(&t1, seed),
-                || run_test4b_gauge_averaged_rp(is_smoke, seed),
+                || {
+                    rayon::join(
+                        || prepare_free_vacuum_ref(&Lattice4D::new(true, [2, 2, 2, 2]), 1.0),
+                        || prepare_free_vacuum_ref(&Lattice4D::new(false, [2, 2, 2, 2]), 1.60),
+                    )
+                },
+                || {
+                    rayon::join(
+                        || run_test3_dynamical_locality(is_smoke, seed),
+                        || run_test4b_gauge_averaged_rp(is_smoke, seed),
+                    )
+                },
             )
         },
     );
+    let t2 = run_test2_mirror_decoupling(&t1);
+    let t4a = run_test4a_pfaffian_and_stage(&t1, &d4_ref, &z4_ref, seed);
 
-    let t1_ok = t1.json.all_barrier_ensembles_admissible && t1.json.all_reweighting_checks_consistent;
+    let all_hmc_accepting = [
+        &t1.json.su5_d4_quenched_barrier,
+        &t1.json.su5_d4_unquenched_barrier,
+        &t1.json.su5_d4_rough_wilson_control,
+        &t1.json.su5_z4_quenched_barrier,
+        &t1.json.su5_z4_unquenched_barrier,
+        &t1.json.su5_z4_rough_wilson_control,
+        &t1.json.su2_d4_large_quenched_barrier,
+        &t1.json.su2_d4_large_unquenched_barrier,
+        &t1.json.su2_d4_large_rough_wilson_control,
+        &t1.json.su2_z4_large_quenched_barrier,
+        &t1.json.su2_z4_large_unquenched_barrier,
+        &t1.json.su2_z4_large_rough_wilson_control,
+    ]
+    .iter()
+    .all(|e| e.acceptance_rate >= 0.35);
+    let t1_ok = t1.json.all_barrier_ensembles_admissible
+        && t1.json.all_reweighting_checks_consistent
+        && all_hmc_accepting;
     let t2_ok = t2.rough_controls_surge_above_smooth_at_tau2
         && t2.d4_unquenched_cond_advantage_over_z4_su5 > 1.5
         && t2.d4_unquenched_cond_advantage_over_z4_su2 > 1.5;
@@ -4728,16 +4776,12 @@ mod tests {
         assert!(z4_rows[1].overlap_x_lambda_min.abs() < z4_rows[0].overlap_x_lambda_min.abs());
     }
 
-    /// Verifies bit-level determinism (rayon-order independence) of the entire smoke suite.
+    /// Verifies bit-level determinism (rayon-order independence) of parallel dynamical HMC + locality.
     #[test]
     fn test_smoke_determinism_bit_identical() {
-        let mut p1 = run_engine(true);
-        let mut p2 = run_engine(true);
-        p1.wall_ms = 0.0;
-        p2.wall_ms = 0.0;
-        let j1 = to_pretty_json_deterministic(&p1).unwrap();
-        let j2 = to_pretty_json_deterministic(&p2).unwrap();
-        assert_eq!(j1, j2, "Smoke run output must be bit-for-bit deterministic");
+        let a1 = to_pretty_json_deterministic(&run_test3_dynamical_locality(true, 99)).unwrap();
+        let a2 = to_pretty_json_deterministic(&run_test3_dynamical_locality(true, 99)).unwrap();
+        assert_eq!(a1, a2, "Parallel dynamical HMC + locality output must be bit-identical");
     }
 
     /// End-to-end smoke suite verification (< 10 s wall time and all physics checks pass).

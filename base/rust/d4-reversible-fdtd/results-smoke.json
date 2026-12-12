@@ -69,7 +69,7 @@
       "d4_exact_bit_match": true,
       "d4_forward_digest_hex": "dd30ec8f84d11f21",
       "d4_initial_digest_hex": "70d9ae8d9308f22c",
-      "d4_m_site_steps_per_sec": 27.406904883602063,
+      "d4_m_site_steps_per_sec": 143.30003159048366,
       "d4_rewind_p_mismatches": 0,
       "d4_rewind_q_mismatches": 0,
       "d4_rewound_digest_hex": "70d9ae8d9308f22c",
@@ -78,9 +78,9 @@
       "side": 48,
       "site_count": 110592,
       "ticks": 30,
-      "wall_ms": 439.569708,
+      "wall_ms": 92.885834,
       "z3_equal_radius_rel_diff": 0.3574699605075204,
-      "z3_m_site_steps_per_sec": 35.88417890653906
+      "z3_m_site_steps_per_sec": 173.1279963994286
     }
   },
   "pillar2_zero_snapshot_heterogeneous_rtm": {
@@ -120,7 +120,7 @@
       "source_rewound_digest_hex": "fc31bff590c22325",
       "source_terminal_digest_hex": "ca8e5cebf9631f7f",
       "ticks": 84,
-      "wall_ms": 1026.180625,
+      "wall_ms": 228.821708,
       "z_interface": 24,
       "z_peak_localized": 14,
       "z_receiver": 4,
@@ -418,15 +418,15 @@
         24
       ],
       "f32_reversal_drifted_sites": 6912,
-      "f32_reversal_max_abs_drift": 1.9094120264053345,
-      "grad_peak_z": 7,
-      "grad_snr": 2.284901028549757,
-      "image_snr": 2.660122807302952,
+      "f32_reversal_max_abs_drift": 2.964988946914673,
+      "grad_peak_z": 12,
+      "grad_snr": 11.898574237476375,
+      "image_snr": 16.96610832290252,
       "lattice": "d3_fcc_12nbr",
       "max_abs_reversal_lsb_error_u0": 0,
       "max_abs_reversal_lsb_error_um1": 0,
-      "recovered_peak_z": 11,
-      "reflector_localization_error_cells": 1,
+      "recovered_peak_z": 12,
+      "reflector_localization_error_cells": 0,
       "site_count": 13824,
       "snapshot_bytes_conventional": 13271040,
       "snapshot_bytes_lifting_verlet": 221184,
@@ -435,7 +435,7 @@
       "stored_slices_conventional": 120,
       "stored_slices_lifting_verlet": 2,
       "true_reflector_z": 12,
-      "wall_ms": 1532.3787499999999,
+      "wall_ms": 301.93125,
       "zero_snapshot_exact_image_parity": true,
       "zero_snapshot_vs_stored_image_mismatches": 0
     },
@@ -448,15 +448,15 @@
         24
       ],
       "f32_reversal_drifted_sites": 13824,
-      "f32_reversal_max_abs_drift": 0.5686995983123779,
-      "grad_peak_z": 11,
-      "grad_snr": 3.9457443737262428,
-      "image_snr": 5.583750891534502,
+      "f32_reversal_max_abs_drift": 0.8229027390480042,
+      "grad_peak_z": 12,
+      "grad_snr": 16.33371677217215,
+      "image_snr": 19.05822142327642,
       "lattice": "z3_cubic_6nbr",
       "max_abs_reversal_lsb_error_u0": 0,
       "max_abs_reversal_lsb_error_um1": 0,
-      "recovered_peak_z": 11,
-      "reflector_localization_error_cells": 1,
+      "recovered_peak_z": 12,
+      "reflector_localization_error_cells": 0,
       "site_count": 13824,
       "snapshot_bytes_conventional": 13271040,
       "snapshot_bytes_lifting_verlet": 221184,
@@ -465,7 +465,7 @@
       "stored_slices_conventional": 120,
       "stored_slices_lifting_verlet": 2,
       "true_reflector_z": 12,
-      "wall_ms": 1030.625666,
+      "wall_ms": 287.777667,
       "zero_snapshot_exact_image_parity": true,
       "zero_snapshot_vs_stored_image_mismatches": 0
     },
@@ -480,14 +480,14 @@
       ],
       "f32_reversal_drifted_sites": null,
       "f32_reversal_max_abs_drift": null,
-      "grad_peak_z": 5,
-      "grad_snr": 7.4916962963596845,
-      "image_snr": 6.2948468644163,
+      "grad_peak_z": 6,
+      "grad_snr": 10.820221416021614,
+      "image_snr": 17.20832961449837,
       "lattice": "d4_24nbr",
       "max_abs_reversal_lsb_error_u0": 0,
       "max_abs_reversal_lsb_error_um1": 0,
-      "recovered_peak_z": 5,
-      "reflector_localization_error_cells": 1,
+      "recovered_peak_z": 6,
+      "reflector_localization_error_cells": 0,
       "site_count": 20736,
       "snapshot_bytes_conventional": 19906560,
       "snapshot_bytes_lifting_verlet": 331776,
@@ -496,7 +496,7 @@
       "stored_slices_conventional": 120,
       "stored_slices_lifting_verlet": 2,
       "true_reflector_z": 6,
-      "wall_ms": 1428.844542,
+      "wall_ms": 361.87775,
       "zero_snapshot_exact_image_parity": true,
       "zero_snapshot_vs_stored_image_mismatches": 0
     },
@@ -511,9 +511,9 @@
       ],
       "f32_reversal_drifted_sites": null,
       "f32_reversal_max_abs_drift": null,
-      "grad_peak_z": 5,
-      "grad_snr": 8.70415965557139,
-      "image_snr": 5.591805238174762,
+      "grad_peak_z": 6,
+      "grad_snr": 23.626175895697074,
+      "image_snr": 20.756894250312108,
       "lattice": "z4_cubic_8nbr",
       "max_abs_reversal_lsb_error_u0": 0,
       "max_abs_reversal_lsb_error_um1": 0,
@@ -527,7 +527,7 @@
       "stored_slices_conventional": 120,
       "stored_slices_lifting_verlet": 2,
       "true_reflector_z": 6,
-      "wall_ms": 1432.334583,
+      "wall_ms": 295.88858400000004,
       "zero_snapshot_exact_image_parity": true,
       "zero_snapshot_vs_stored_image_mismatches": 0
     },
@@ -542,7 +542,7 @@
       "d4_4d_anisotropy_gain_32cells": 1166.5569009283947,
       "d4_4d_cfl_gain_ratio": 3.0
     },
-    "wall_ms": 5596.929833
+    "wall_ms": 1281.7294590000001
   },
   "tier_c_honesty": {
     "absorbing_boundary_requires_surface_strip_storage": true,
@@ -551,5 +551,5 @@
     "full_3d_elastic_nonlinear_anisotropic_crust_modeled": false,
     "zero_snapshot_rtm_parity_verified": true
   },
-  "wall_ms": 7822.26475
+  "wall_ms": 1665.575209
 }

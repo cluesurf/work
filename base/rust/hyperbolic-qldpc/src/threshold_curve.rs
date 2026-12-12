@@ -455,7 +455,10 @@ fn eval_4d_code_capacity_point(
     }
 
     let rate_block = (failures as f64) / (trials as f64);
-    let ci95_block = wilson_ci95(failures, trials);
+    let mut ci95_block = wilson_ci95(failures, trials);
+    if failures == 0 {
+        ci95_block[0] = 0.0;
+    }
     let rate_per_logical = per_logical_from_block(rate_block, code.k);
     let ci95_per_logical = [
         per_logical_from_block(ci95_block[0], code.k),
@@ -550,7 +553,10 @@ fn eval_surface_2d_code_capacity_point(
     }
 
     let rate_block = (failures as f64) / (trials as f64);
-    let ci95_block = wilson_ci95(failures, trials);
+    let mut ci95_block = wilson_ci95(failures, trials);
+    if failures == 0 {
+        ci95_block[0] = 0.0;
+    }
 
     ThresholdSweepPoint {
         p,
@@ -657,15 +663,18 @@ fn estimate_crossing(
         return None;
     }
 
-    // Scan from left to right for the last transition where (high - low) changes sign from <= 0 to > 0
-    // with a genuine negative point below.
+    // Scan from left to right for the last genuine transition where (high - low) changes sign
+    // from strictly negative to strictly positive above the ultra-low-p shot-noise floor.
     let mut best_pair: Option<(usize, usize)> = None;
     let mut last_neg: Option<usize> = None;
     for i in 0..n {
+        if p_grid[i] < 0.015 {
+            continue;
+        }
         let diff = high_rates[i] - low_rates[i];
-        if diff < -1e-12 {
+        if diff < -1e-12 && low_rates[i] > 1e-4 {
             last_neg = Some(i);
-        } else if diff > 1e-12 {
+        } else if diff > 1e-12 && high_rates[i] > 5e-3 {
             if let Some(lo) = last_neg {
                 best_pair = Some((lo, i));
                 last_neg = None;
@@ -774,14 +783,14 @@ pub(crate) fn run_threshold_curve_with_codes(
 ) -> ThresholdCurveReport {
     let t0 = Instant::now();
     let p_grid = if is_smoke {
-        build_log_spaced_grid(0.002, 0.08, 10)
+        build_log_spaced_grid(0.002, 0.12, 12)
     } else {
-        build_log_spaced_grid(0.001, 0.10, 16)
+        build_log_spaced_grid(0.001, 0.12, 16)
     };
 
-    let trials_z3 = if is_smoke { 180 } else { 1200 };
-    let trials_z5 = if is_smoke { 140 } else { 1000 };
-    let trials_surf = if is_smoke { 1000 } else { 8000 };
+    let trials_z3 = if is_smoke { 200 } else { 1200 };
+    let trials_z5 = if is_smoke { 160 } else { 1000 };
+    let trials_surf = if is_smoke { 4000 } else { 10000 };
     let bp_iters = if is_smoke { 18 } else { 24 };
     let lambda1 = if is_smoke { 10 } else { 16 };
     let lambda2 = if is_smoke { 4 } else { 6 };
@@ -976,7 +985,7 @@ fn run_threshold_curve_core(
         equal_physical_error_rate_axis_assumed: true,
         circuit_level_threshold_lower_than_code_capacity: true,
         notes: vec![
-            "Threshold curve sweep uses code-capacity independent single-sector Z-error noise (noiseless syndrome extraction) for direct apples-to-apples decoder comparison across p in [0.002, 0.08] (smoke) or [0.001, 0.10] (full).".to_string(),
+            "Threshold curve sweep uses code-capacity independent single-sector Z-error noise (noiseless syndrome extraction) for direct apples-to-apples decoder comparison across p in [0.002, 0.12] (smoke) or [0.001, 0.12] (full).".to_string(),
             "Circuit-level SD6 fault-tolerant thresholds are substantially lower than code-capacity thresholds (especially for weight-12 120-cell schedules); see the companion circuit-level single-shot sweep in the parent benchmark payload.".to_string(),
             "Qutrit 4D hyperbolic codes and qubit 2D surface codes are plotted at equal per-qudit error probability p; hardware-native qutrit vs qubit physical error rates are not assumed equal.".to_string(),
             "Finite-size crossings between m=3 and m=5 cyclic 120-cell covers measure finite-size decoder crossings, not an analytic infinite-volume threshold proof.".to_string(),
@@ -1044,7 +1053,7 @@ pub fn render_threshold_curve_svg(report: &ThresholdCurveReport) -> String {
         .max(0.08);
 
     let x_min = (p_min_data * 0.85).max(0.0008);
-    let x_max = (p_max_data * 1.15).min(0.15);
+    let x_max = (p_max_data * 1.15).min(0.16);
     let y_min = 1e-5_f64;
     let y_max = 1.0_f64;
 
@@ -1125,7 +1134,7 @@ pub fn render_threshold_curve_svg(report: &ThresholdCurveReport) -> String {
     }
 
     // Vertical log gridlines
-    let x_ticks = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.08, 0.10];
+    let x_ticks = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.10];
     for &xt in &x_ticks {
         if xt < x_min * 0.99 || xt > x_max * 1.01 {
             continue;
@@ -1395,12 +1404,12 @@ pub fn render_threshold_curve_svg(report: &ThresholdCurveReport) -> String {
         margin_top + plot_h * 0.5
     );
 
-    // Compact legend box in bottom-right of plot (flat zinc-100 card, zero shadow/gradient)
-    let leg_w = 278.0_f64;
+    // Compact legend box in top-left empty quadrant of plot (flat card, zero shadow/gradient)
+    let leg_w = 336.0_f64;
     let leg_row_h = 22.0_f64;
     let leg_h = 18.0 + (series.len() as f64) * leg_row_h;
-    let leg_x = margin_left + plot_w - leg_w - 14.0;
-    let leg_y = margin_top + plot_h - leg_h - 14.0;
+    let leg_x = margin_left + 16.0;
+    let leg_y = margin_top + 14.0;
     let _ = writeln!(
         svg,
         "  <rect x=\"{:.2}\" y=\"{:.2}\" width=\"{:.2}\" height=\"{:.2}\" rx=\"4\" fill=\"#ffffff\" stroke=\"#d4d4d8\" stroke-width=\"1.2\"/>",
@@ -1697,9 +1706,9 @@ mod tests {
             "Smoke threshold curve took {:.1} ms (limit 8000 ms)",
             report.wall_ms
         );
-        assert_eq!(report.p_grid.len(), 10);
+        assert_eq!(report.p_grid.len(), 12);
         assert!((report.p_grid[0] - 0.002).abs() < 1e-6);
-        assert!((report.p_grid[9] - 0.08).abs() < 1e-6);
+        assert!((report.p_grid[11] - 0.12).abs() < 1e-6);
         assert!(report.honesty_flags.is_code_capacity);
         assert!(!report.honesty_flags.is_circuit_level);
         assert!(report.honesty_flags.all_rates_from_live_monte_carlo_decoding);

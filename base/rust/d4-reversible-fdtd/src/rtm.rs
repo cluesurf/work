@@ -783,8 +783,9 @@ impl ReversibleWave4D {
 }
 
 /// Build deterministic 3D heterogeneous squared-velocity model `c2_num` (units of `1 / C2_SCALE_DEN`):
-/// upper layer `c2_upper` for `z < z_reflector`, sharp reflector interface `c2_lower` for `z >= z_reflector`,
-/// plus a localized scatterer anomaly `c2_scatter` embedded on the horizon at `(nx/2, ny/2, z_reflector)` (`z >= z_reflector`).
+/// upper overburden `c2_upper`, sharp subsurface reflector interface centered at `z == z_reflector`
+/// (`c2_lower`) with a localized scatterer anomaly `c2_scatter` at `(nx/2, ny/2, z_reflector)`,
+/// and a deeper basement interface (`c2_lower`) for `z >= 3 * nz / 4`.
 pub fn build_heterogeneous_model_3d(
     dims: [usize; 3],
     z_reflector: usize,
@@ -795,16 +796,18 @@ pub fn build_heterogeneous_model_3d(
     let [nx, ny, nz] = dims;
     let cx = nx / 2;
     let cy = ny / 2;
+    let z_basement = (nz * 3) / 4;
     let mut c2 = vec![c2_upper; nx * ny * nz];
     for x in 0..nx {
         let dx = x as i64 - cx as i64;
         for y in 0..ny {
             let dy = y as i64 - cy as i64;
-            for z in z_reflector..nz {
+            for z in 0..nz {
                 let idx = idx3(nx, ny, nz, x, y, z);
-                c2[idx] = c2_lower;
-                let dz = z as i64 - z_reflector as i64;
-                if dx * dx + dy * dy + dz * dz <= 2 {
+                if z == z_reflector || z >= z_basement {
+                    c2[idx] = c2_lower;
+                }
+                if z == z_reflector && dx * dx + dy * dy <= 2 {
                     c2[idx] = c2_scatter;
                 }
             }
@@ -814,8 +817,9 @@ pub fn build_heterogeneous_model_3d(
 }
 
 /// Build deterministic 4D heterogeneous squared-velocity model `c2_num` (units of `1 / C2_SCALE_DEN`):
-/// upper layer `c2_upper` for `z < z_reflector`, sharp reflector interface `c2_lower` for `z >= z_reflector`,
-/// plus a localized scatterer anomaly `c2_scatter` embedded on the horizon at `(nx/2, ny/2, z_reflector, nw/2)` (`z >= z_reflector`).
+/// upper overburden `c2_upper`, sharp subsurface reflector interface centered at `z == z_reflector`
+/// (`c2_lower`) with a localized scatterer anomaly `c2_scatter` at `(nx/2, ny/2, z_reflector, nw/2)`,
+/// and a deeper basement interface (`c2_lower`) for `z >= 3 * nz / 4`.
 pub fn build_heterogeneous_model_4d(
     dims: [usize; 4],
     z_reflector: usize,
@@ -827,18 +831,20 @@ pub fn build_heterogeneous_model_4d(
     let cx = nx / 2;
     let cy = ny / 2;
     let cw = nw / 2;
+    let z_basement = (nz * 3) / 4;
     let mut c2 = vec![c2_upper; nx * ny * nz * nw];
     for x in 0..nx {
         let dx = x as i64 - cx as i64;
         for y in 0..ny {
             let dy = y as i64 - cy as i64;
-            for z in z_reflector..nz {
-                let dz = z as i64 - z_reflector as i64;
+            for z in 0..nz {
                 for w in 0..nw {
                     let dw = w as i64 - cw as i64;
                     let idx = idx4(nx, ny, nz, nw, x, y, z, w);
-                    c2[idx] = c2_lower;
-                    if dx * dx + dy * dy + dz * dz + dw * dw <= 2 {
+                    if z == z_reflector || z >= z_basement {
+                        c2[idx] = c2_lower;
+                    }
+                    if z == z_reflector && dx * dx + dy * dy + dw * dw <= 2 {
                         c2[idx] = c2_scatter;
                     }
                 }
