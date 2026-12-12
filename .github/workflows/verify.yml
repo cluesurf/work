@@ -31,3 +31,46 @@ jobs:
 
       - name: Run all workspace unit tests
         run: cargo test --workspace
+
+  verify-lean:
+    name: Lean 4.35.0 Kernel Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Read Lean 4 toolchain version
+        id: toolchain
+        shell: bash
+        run: |
+          TOOLCHAIN=$(tr -d '\r\n' < lean-toolchain)
+          echo "spec=${TOOLCHAIN}" >> "$GITHUB_OUTPUT"
+
+      - name: Cache elan toolchains and Lake build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan
+            .lake
+          key: work-lean-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json') }}
+          restore-keys: |
+            work-lean-${{ runner.os }}-
+
+      - name: Install elan and Lean 4 toolchain
+        shell: bash
+        run: |
+          export ELAN_HOME="${HOME}/.elan"
+          if [ ! -x "${ELAN_HOME}/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "${ELAN_HOME}/bin" >> "$GITHUB_PATH"
+          "${ELAN_HOME}/bin/elan" toolchain install "${{ steps.toolchain.outputs.spec }}"
+
+      - name: Build Work Lean library
+        shell: bash
+        run: |
+          lean --version
+          lake exe cache get
+          lake build
