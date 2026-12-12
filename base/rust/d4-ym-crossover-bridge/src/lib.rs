@@ -2021,6 +2021,95 @@ pub struct LatticeCrossoverScan {
 }
 
 #[derive(Serialize, Clone, Debug)]
+pub struct TwoStepHurwitzRgPoint {
+    pub continuum_4_over_g0sq: f64,
+    pub beta_step0: f64,
+    pub plaquette_step0: f64,
+    pub plaquette_step1: f64,
+    pub plaquette_step2: f64,
+    pub beta_eff_step0: f64,
+    pub beta_eff_step1: f64,
+    pub beta_eff_step2: f64,
+    pub iso_rel_diff_step0: f64,
+    pub iso_rel_diff_step1: f64,
+    pub iso_rel_diff_step2: f64,
+}
+
+#[derive(Serialize, Clone, Debug)]
+pub struct TwoStepHurwitzRgReport {
+    pub torus_hierarchy: String,
+    pub sites_per_step: [usize; 3],
+    pub scale_per_step: [f64; 3],
+    pub cumulative_rotation_deg: [f64; 3],
+    pub two_step_su2_gauge_cov_max_err: f64,
+    pub therm_sweeps: usize,
+    pub meas_sweeps: usize,
+    pub mean_iso_rel_diff_step0: f64,
+    pub mean_iso_rel_diff_step1: f64,
+    pub mean_iso_rel_diff_step2: f64,
+    pub points: Vec<TwoStepHurwitzRgPoint>,
+}
+
+#[derive(Serialize, Clone, Debug)]
+pub struct Su3ScanPoint {
+    pub continuum_6_over_g0sq: f64,
+    pub beta_lattice: f64,
+    pub fine_plaquette_mean: f64,
+    pub blocked_plaquette_mean: f64,
+    pub beta_eff_blocked: f64,
+    pub isotropy_loop_axial: f64,
+    pub isotropy_loop_off_axis: f64,
+    pub isotropy_area_norm_rel_diff: f64,
+}
+
+#[derive(Serialize, Clone, Debug)]
+pub struct Su3LatticeScan {
+    pub gauge_group: String,
+    pub lattice: String,
+    pub blocking_scheme: String,
+    pub fine_sites: usize,
+    pub coarse_sites: usize,
+    pub therm_sweeps: usize,
+    pub meas_sweeps: usize,
+    pub plaquette_monotone_increasing: bool,
+    pub mean_isotropy_rel_diff: f64,
+    pub points: Vec<Su3ScanPoint>,
+}
+
+#[derive(Serialize, Clone, Debug)]
+pub struct FiniteSizePoint {
+    pub continuum_4_over_g0sq: f64,
+    pub beta_lattice: f64,
+    pub plaquette_mean: f64,
+    pub cv_per_plaquette: f64,
+    pub cv_per_site: f64,
+}
+
+#[derive(Serialize, Clone, Debug)]
+pub struct FiniteSizeVolumeScan {
+    pub label: String,
+    pub n_sites: usize,
+    pub n_plaquettes: usize,
+    pub peak_cv_per_plaquette: f64,
+    pub peak_cv_per_site: f64,
+    pub peak_beta: f64,
+    pub points: Vec<FiniteSizePoint>,
+}
+
+#[derive(Serialize, Clone, Debug)]
+pub struct FiniteSizeSpecificHeatReport {
+    pub d4_small: FiniteSizeVolumeScan,
+    pub d4_large: FiniteSizeVolumeScan,
+    pub d4_volume_ratio: f64,
+    pub d4_peak_cv_ratio_large_over_small: f64,
+    pub z4_small: FiniteSizeVolumeScan,
+    pub z4_large: FiniteSizeVolumeScan,
+    pub z4_volume_ratio: f64,
+    pub z4_peak_cv_ratio_large_over_small: f64,
+    pub smooth_crossover_no_first_order_divergence: bool,
+}
+
+#[derive(Serialize, Clone, Debug)]
 pub struct TierCHonesty {
     pub continuum_4d_ym_mass_gap_proved: bool,
     pub rigorous_crossover_window_closed_analytically: bool,
@@ -2041,6 +2130,10 @@ pub struct CrossoverBridgeReport {
     pub crossover_window: CrossoverWindowAnalytics,
     pub d4_scan: LatticeCrossoverScan,
     pub z4_scan: LatticeCrossoverScan,
+    pub two_step_hurwitz_rg: TwoStepHurwitzRgReport,
+    pub su3_d4_scan: Su3LatticeScan,
+    pub su3_z4_scan: Su3LatticeScan,
+    pub finite_size_cv: FiniteSizeSpecificHeatReport,
     pub comparison_summary: BTreeMap<String, f64>,
     pub tier_c_honesty: TierCHonesty,
     pub report_sha256: String,
@@ -2356,7 +2449,8 @@ fn run_d4_scan(
             let n = meas as f64;
             let p_mean = p_sum / n;
             let p_var = (p2_sum / n - p_mean * p_mean).max(0.0);
-            let cv_per_site = beta * beta * (torus.triangles.len() as f64) * p_var / 625.0;
+            let n_plaq = torus.triangles.len() as f64;
+            let cv_per_site = beta * beta * n_plaq * n_plaq * p_var / 625.0;
             let bp_mean = bp_sum / n;
             let beta_eff = invert_su2_u1(bp_mean.max(0.0));
 
@@ -2521,7 +2615,7 @@ fn run_z4_scan(
             let p_mean = p_sum / n;
             let p_var = (p2_sum / n - p_mean * p_mean).max(0.0);
             let n_plaq = (torus.n_sites * 6) as f64;
-            let cv_per_site = beta * beta * n_plaq * p_var / (torus.n_sites as f64);
+            let cv_per_site = beta * beta * n_plaq * n_plaq * p_var / (torus.n_sites as f64);
             let bp_mean = bp_sum / n;
             let beta_eff = invert_su2_u1(bp_mean.max(0.0));
 
@@ -2628,10 +2722,537 @@ fn run_z4_scan(
     }
 }
 
+fn verify_two_step_gauge_covariance(t15625: &D4Torus15625, seed: u64) -> f64 {
+    let mut rng = DetRng::from_seed_u64(seed);
+    let fine: Vec<Quat> = (0..15625 * 12).map(|_| random_haar_su2(&mut rng)).collect();
+    let omega: Vec<Quat> = (0..15625).map(|_| random_haar_su2(&mut rng)).collect();
+    let mut fine_g = vec![Quat::identity(); 15625 * 12];
+    for x in 0..15625 {
+        for k in 0..12 {
+            let y = t15625.step_level(x, k, 125, &t15625.shift_l0);
+            fine_g[x * 12 + k] = omega[x]
+                .mul(fine[x * 12 + k])
+                .mul(omega[y].conj())
+                .normalized();
+        }
+    }
+    let l1 = t15625.block_l0_to_l1(&fine);
+    let l2 = t15625.block_l1_to_l2(&l1);
+    let l1_g = t15625.block_l0_to_l1(&fine_g);
+    let l2_g = t15625.block_l1_to_l2(&l1_g);
+
+    let mut max_err = 0.0f64;
+    for cu in 0..5 {
+        for cv in 0..5 {
+            let c = cu * 5 + cv;
+            let x_src = (cu * 25) * 125 + (cv * 25);
+            for k in 0..12 {
+                let c_dst = t15625.step_level(c, k, 5, &t15625.shift_l2);
+                let du = c_dst / 5;
+                let dv = c_dst % 5;
+                let x_dst = (du * 25) * 125 + (dv * 25);
+                let expected = omega[x_src].mul(l2[c * 12 + k]).mul(omega[x_dst].conj());
+                max_err = max_err.max(q_frob_dist(l2_g[c * 12 + k], expected));
+            }
+        }
+    }
+    max_err
+}
+
+fn iso_rel_diff_d4(iax: f64, idg: f64) -> f64 {
+    let area_iso = 2.0 * 2.0f64.sqrt();
+    let v_ax = -iax.max(1e-9).ln() / area_iso;
+    let v_dg = -idg.max(1e-9).ln() / area_iso;
+    if v_ax.abs() > 1e-9 {
+        (v_ax - v_dg).abs() / v_ax.abs()
+    } else {
+        0.0
+    }
+}
+
+fn run_two_step_hurwitz_rg(
+    t15625: &D4Torus15625,
+    cont_grid: &[f64],
+    therm: usize,
+    meas: usize,
+    seed: u64,
+) -> TwoStepHurwitzRgReport {
+    let cov_err = verify_two_step_gauge_covariance(t15625, seed ^ 0x2222_5555);
+    let indexed: BTreeMap<usize, TwoStepHurwitzRgPoint> = cont_grid
+        .par_iter()
+        .enumerate()
+        .map(|(idx, &g_inv)| {
+            let beta = 0.5 * g_inv;
+            let mut rng = DetRng::from_seed_u64(seed.wrapping_add((idx as u64 + 1) * 0x517C_C1B7));
+            let mut l0 = vec![Quat::identity(); 15625 * 12];
+            for _ in 0..therm {
+                t15625.sweep_l0_heatbath_and_or(&mut l0, beta, &mut rng);
+            }
+
+            let mut p0_sum = 0.0;
+            let mut p1_sum = 0.0;
+            let mut p2_sum = 0.0;
+            let mut ax0_sum = 0.0;
+            let mut dg0_sum = 0.0;
+            let mut ax1_sum = 0.0;
+            let mut dg1_sum = 0.0;
+            let mut ax2_sum = 0.0;
+            let mut dg2_sum = 0.0;
+
+            for _ in 0..meas {
+                t15625.sweep_l0_heatbath_and_or(&mut l0, beta, &mut rng);
+                p0_sum += t15625.measure_plaquettes_level(&l0, 125, &t15625.shift_l0);
+                let (ax0, dg0) = t15625.measure_isotropy_level(&l0, 125, &t15625.shift_l0);
+                ax0_sum += ax0;
+                dg0_sum += dg0;
+
+                let l1 = t15625.block_l0_to_l1(&l0);
+                p1_sum += t15625.measure_plaquettes_level(&l1, 25, &t15625.shift_l1);
+                let (ax1, dg1) = t15625.measure_isotropy_level(&l1, 25, &t15625.shift_l1);
+                ax1_sum += ax1;
+                dg1_sum += dg1;
+
+                let l2 = t15625.block_l1_to_l2(&l1);
+                p2_sum += t15625.measure_plaquettes_level(&l2, 5, &t15625.shift_l2);
+                let (ax2, dg2) = t15625.measure_isotropy_level(&l2, 5, &t15625.shift_l2);
+                ax2_sum += ax2;
+                dg2_sum += dg2;
+            }
+
+            let n = meas as f64;
+            let p0 = p0_sum / n;
+            let p1 = p1_sum / n;
+            let p2 = p2_sum / n;
+            (
+                idx,
+                TwoStepHurwitzRgPoint {
+                    continuum_4_over_g0sq: g_inv,
+                    beta_step0: beta,
+                    plaquette_step0: p0,
+                    plaquette_step1: p1,
+                    plaquette_step2: p2,
+                    beta_eff_step0: invert_su2_u1(p0.max(0.0)),
+                    beta_eff_step1: invert_su2_u1(p1.max(0.0)),
+                    beta_eff_step2: invert_su2_u1(p2.max(0.0)),
+                    iso_rel_diff_step0: iso_rel_diff_d4(ax0_sum / n, dg0_sum / n),
+                    iso_rel_diff_step1: iso_rel_diff_d4(ax1_sum / n, dg1_sum / n),
+                    iso_rel_diff_step2: iso_rel_diff_d4(ax2_sum / n, dg2_sum / n),
+                },
+            )
+        })
+        .collect();
+
+    let points: Vec<TwoStepHurwitzRgPoint> = indexed.into_values().collect();
+    let avg_resolved = |f: fn(&TwoStepHurwitzRgPoint) -> (f64, f64)| -> f64 {
+        let vals: Vec<f64> = points
+            .iter()
+            .filter_map(|p| {
+                let (plaq, iso) = f(p);
+                if plaq > 0.35 {
+                    Some(iso)
+                } else {
+                    None
+                }
+            })
+            .collect();
+        if vals.is_empty() {
+            0.0
+        } else {
+            vals.iter().sum::<f64>() / (vals.len() as f64)
+        }
+    };
+    let mean0 = avg_resolved(|p| (p.plaquette_step0, p.iso_rel_diff_step0));
+    let mean1 = avg_resolved(|p| (p.plaquette_step1, p.iso_rel_diff_step1));
+    let mean2 = avg_resolved(|p| (p.plaquette_step2, p.iso_rel_diff_step2));
+    let deg1 = 2.0f64.atan() * 180.0 / PI;
+
+    TwoStepHurwitzRgReport {
+        torus_hierarchy: "D4_T15625 -> D4_T625 -> D4_T25".to_string(),
+        sites_per_step: [15625, 625, 25],
+        scale_per_step: [1.0, 5.0f64.sqrt(), 5.0],
+        cumulative_rotation_deg: [0.0, deg1, 2.0 * deg1],
+        two_step_su2_gauge_cov_max_err: cov_err,
+        therm_sweeps: therm,
+        meas_sweeps: meas,
+        mean_iso_rel_diff_step0: mean0,
+        mean_iso_rel_diff_step1: mean1,
+        mean_iso_rel_diff_step2: mean2,
+        points,
+    }
+}
+
+fn run_su3_d4_scan(
+    torus: &D4Torus625,
+    cont_grid: &[f64],
+    therm: usize,
+    meas: usize,
+    seed: u64,
+) -> Su3LatticeScan {
+    let indexed: BTreeMap<usize, Su3ScanPoint> = cont_grid
+        .par_iter()
+        .enumerate()
+        .map(|(idx, &g_inv)| {
+            let beta = 0.5 * g_inv;
+            let mut rng = DetRng::from_seed_u64(seed.wrapping_add((idx as u64 + 1) * 0x9E37_79B9));
+            let mut links = vec![Matrix3::<Complex64>::identity(); 625 * 12];
+            for _ in 0..therm {
+                torus.sweep_su3_heatbath_and_or(&mut links, beta, &mut rng);
+            }
+            let mut p_sum = 0.0;
+            let mut bp_sum = 0.0;
+            let mut ax_sum = 0.0;
+            let mut dg_sum = 0.0;
+            for _ in 0..meas {
+                torus.sweep_su3_heatbath_and_or(&mut links, beta, &mut rng);
+                p_sum += torus.measure_fine_plaquettes_su3(&links);
+                let coarse = torus.block_hurwitz_su3(&links);
+                bp_sum += torus.measure_coarse_plaquettes_su3(&coarse);
+                let (ax, dg) = torus.measure_isotropy_loops_su3(&links);
+                ax_sum += ax;
+                dg_sum += dg;
+            }
+            let n = meas as f64;
+            let p_mean = p_sum / n;
+            let bp_mean = bp_sum / n;
+            let ax = ax_sum / n;
+            let dg = dg_sum / n;
+            (
+                idx,
+                Su3ScanPoint {
+                    continuum_6_over_g0sq: g_inv,
+                    beta_lattice: beta,
+                    fine_plaquette_mean: p_mean,
+                    blocked_plaquette_mean: bp_mean,
+                    beta_eff_blocked: invert_su3_u1(bp_mean.max(0.0)),
+                    isotropy_loop_axial: ax,
+                    isotropy_loop_off_axis: dg,
+                    isotropy_area_norm_rel_diff: iso_rel_diff_d4(ax, dg),
+                },
+            )
+        })
+        .collect();
+
+    let points: Vec<Su3ScanPoint> = indexed.into_values().collect();
+    let monotone = points
+        .windows(2)
+        .all(|w| w[1].fine_plaquette_mean >= w[0].fine_plaquette_mean - 2e-3);
+    let valid_iso: Vec<f64> = points
+        .iter()
+        .filter(|pt| pt.isotropy_loop_axial > 0.02 && pt.isotropy_loop_off_axis > 0.02)
+        .map(|pt| pt.isotropy_area_norm_rel_diff)
+        .collect();
+    let mean_iso = if valid_iso.is_empty() {
+        0.0
+    } else {
+        valid_iso.iter().sum::<f64>() / (valid_iso.len() as f64)
+    };
+
+    Su3LatticeScan {
+        gauge_group: "SU(3)".to_string(),
+        lattice: "D4_T625".to_string(),
+        blocking_scheme: "hurwitz_norm5_15paths_polar_su3".to_string(),
+        fine_sites: 625,
+        coarse_sites: 25,
+        therm_sweeps: therm,
+        meas_sweeps: meas,
+        plaquette_monotone_increasing: monotone,
+        mean_isotropy_rel_diff: mean_iso,
+        points,
+    }
+}
+
+fn run_su3_z4_scan(
+    torus: &Z4Torus,
+    cont_grid: &[f64],
+    therm: usize,
+    meas: usize,
+    seed: u64,
+) -> Su3LatticeScan {
+    let indexed: BTreeMap<usize, Su3ScanPoint> = cont_grid
+        .par_iter()
+        .enumerate()
+        .map(|(idx, &g_inv)| {
+            let beta = g_inv;
+            let mut rng = DetRng::from_seed_u64(seed.wrapping_add((idx as u64 + 1) * 0x7F4A_7C15));
+            let mut links = vec![Matrix3::<Complex64>::identity(); torus.n_sites * 4];
+            for _ in 0..therm {
+                torus.sweep_su3_heatbath_and_or(&mut links, beta, &mut rng);
+            }
+            let mut p_sum = 0.0;
+            let mut bp_sum = 0.0;
+            let mut ax_sum = 0.0;
+            let mut face_sum = 0.0;
+            for _ in 0..meas {
+                torus.sweep_su3_heatbath_and_or(&mut links, beta, &mut rng);
+                p_sum += torus.measure_fine_plaquettes_su3(&links);
+                let coarse = torus.block_factor2_su3(&links);
+                bp_sum += torus.measure_coarse_plaquettes_su3(&coarse);
+                let (ax, face) = torus.measure_isotropy_loops_su3(&links);
+                ax_sum += ax;
+                face_sum += face;
+            }
+            let n = meas as f64;
+            let p_mean = p_sum / n;
+            let bp_mean = bp_sum / n;
+            let ax = ax_sum / n;
+            let face = face_sum / n;
+            let v_ax = -ax.max(1e-9).ln() / 2.0;
+            let v_face = -face.max(1e-9).ln() / 2.0f64.sqrt();
+            let iso_rel = if v_ax.abs() > 1e-9 {
+                (v_ax - v_face).abs() / v_ax.abs()
+            } else {
+                0.0
+            };
+            (
+                idx,
+                Su3ScanPoint {
+                    continuum_6_over_g0sq: g_inv,
+                    beta_lattice: beta,
+                    fine_plaquette_mean: p_mean,
+                    blocked_plaquette_mean: bp_mean,
+                    beta_eff_blocked: invert_su3_u1(bp_mean.max(0.0)),
+                    isotropy_loop_axial: ax,
+                    isotropy_loop_off_axis: face,
+                    isotropy_area_norm_rel_diff: iso_rel,
+                },
+            )
+        })
+        .collect();
+
+    let points: Vec<Su3ScanPoint> = indexed.into_values().collect();
+    let monotone = points
+        .windows(2)
+        .all(|w| w[1].fine_plaquette_mean >= w[0].fine_plaquette_mean - 2e-3);
+    let valid_iso: Vec<f64> = points
+        .iter()
+        .filter(|pt| pt.isotropy_loop_axial > 0.02 && pt.isotropy_loop_off_axis > 0.02)
+        .map(|pt| pt.isotropy_area_norm_rel_diff)
+        .collect();
+    let mean_iso = if valid_iso.is_empty() {
+        0.0
+    } else {
+        valid_iso.iter().sum::<f64>() / (valid_iso.len() as f64)
+    };
+
+    Su3LatticeScan {
+        gauge_group: "SU(3)".to_string(),
+        lattice: format!("Z4_L{}", torus.l),
+        blocking_scheme: "factor2_swendsen_polar_su3".to_string(),
+        fine_sites: torus.n_sites,
+        coarse_sites: torus.nc_sites,
+        therm_sweeps: therm,
+        meas_sweeps: meas,
+        plaquette_monotone_increasing: monotone,
+        mean_isotropy_rel_diff: mean_iso,
+        points,
+    }
+}
+
+fn run_finite_size_cv(
+    d4_small: &D4Torus625,
+    d4_large: &D4Torus15625,
+    smoke: bool,
+    seed: u64,
+) -> FiniteSizeSpecificHeatReport {
+    let d4_grid = [2.30, 2.50, 2.65, 2.80, 3.00];
+    let z4_grid = [1.95, 2.10, 2.22, 2.35, 2.50];
+    let (therm_s, meas_s, therm_l, meas_l) = if smoke {
+        (24usize, 40usize, 14usize, 24usize)
+    } else {
+        (50usize, 80usize, 24usize, 40usize)
+    };
+
+    // D4 small: T_625 (625 sites, 20,000 triangles)
+    let d4_s_pts: Vec<FiniteSizePoint> = d4_grid
+        .par_iter()
+        .enumerate()
+        .map(|(idx, &g_inv)| {
+            let beta = 0.5 * g_inv;
+            let mut rng = DetRng::from_seed_u64(seed.wrapping_add((idx as u64 + 1) * 0x1010_2021));
+            let mut links = vec![Quat::identity(); 625 * 12];
+            for _ in 0..therm_s {
+                d4_small.sweep_heatbath_and_or(&mut links, beta, &mut rng);
+            }
+            let mut p_sum = 0.0;
+            let mut p2_sum = 0.0;
+            for _ in 0..meas_s {
+                d4_small.sweep_heatbath_and_or(&mut links, beta, &mut rng);
+                let (p, _) = d4_small.measure_fine_plaquettes(&links);
+                p_sum += p;
+                p2_sum += p * p;
+            }
+            let n = meas_s as f64;
+            let pm = p_sum / n;
+            let pv = (p2_sum / n - pm * pm).max(0.0);
+            let n_plaq = 20000.0;
+            let cv_plaq = beta * beta * n_plaq * pv;
+            FiniteSizePoint {
+                continuum_4_over_g0sq: g_inv,
+                beta_lattice: beta,
+                plaquette_mean: pm,
+                cv_per_plaquette: cv_plaq,
+                cv_per_site: cv_plaq * 32.0,
+            }
+        })
+        .collect();
+
+    // D4 large: T_15625 (15,625 sites, 500,000 triangles, 25x volume)
+    let d4_l_pts: Vec<FiniteSizePoint> = d4_grid
+        .par_iter()
+        .enumerate()
+        .map(|(idx, &g_inv)| {
+            let beta = 0.5 * g_inv;
+            let mut rng = DetRng::from_seed_u64(seed.wrapping_add((idx as u64 + 1) * 0x2020_3031));
+            let mut links = vec![Quat::identity(); 15625 * 12];
+            for _ in 0..therm_l {
+                d4_large.sweep_l0_heatbath_and_or(&mut links, beta, &mut rng);
+            }
+            let mut p_sum = 0.0;
+            let mut p2_sum = 0.0;
+            for _ in 0..meas_l {
+                d4_large.sweep_l0_heatbath_and_or(&mut links, beta, &mut rng);
+                let p = d4_large.measure_plaquettes_level(&links, 125, &d4_large.shift_l0);
+                p_sum += p;
+                p2_sum += p * p;
+            }
+            let n = meas_l as f64;
+            let pm = p_sum / n;
+            let pv = (p2_sum / n - pm * pm).max(0.0);
+            let n_plaq = 500000.0;
+            let cv_plaq = beta * beta * n_plaq * pv;
+            FiniteSizePoint {
+                continuum_4_over_g0sq: g_inv,
+                beta_lattice: beta,
+                plaquette_mean: pm,
+                cv_per_plaquette: cv_plaq,
+                cv_per_site: cv_plaq * 32.0,
+            }
+        })
+        .collect();
+
+    let z4_4 = Z4Torus::new(4);
+    let z4_8 = Z4Torus::new(8);
+
+    // Z4 small: L = 4 (256 sites, 1,536 squares)
+    let z4_s_pts: Vec<FiniteSizePoint> = z4_grid
+        .par_iter()
+        .enumerate()
+        .map(|(idx, &g_inv)| {
+            let beta = g_inv;
+            let mut rng = DetRng::from_seed_u64(seed.wrapping_add((idx as u64 + 1) * 0x3030_4041));
+            let mut links = vec![Quat::identity(); z4_4.n_sites * 4];
+            for _ in 0..therm_s {
+                z4_4.sweep_heatbath_and_or(&mut links, beta, &mut rng);
+            }
+            let mut p_sum = 0.0;
+            let mut p2_sum = 0.0;
+            for _ in 0..meas_s {
+                z4_4.sweep_heatbath_and_or(&mut links, beta, &mut rng);
+                let (p, _) = z4_4.measure_fine_plaquettes(&links);
+                p_sum += p;
+                p2_sum += p * p;
+            }
+            let n = meas_s as f64;
+            let pm = p_sum / n;
+            let pv = (p2_sum / n - pm * pm).max(0.0);
+            let n_plaq = (z4_4.n_sites * 6) as f64;
+            let cv_plaq = beta * beta * n_plaq * pv;
+            FiniteSizePoint {
+                continuum_4_over_g0sq: g_inv,
+                beta_lattice: beta,
+                plaquette_mean: pm,
+                cv_per_plaquette: cv_plaq,
+                cv_per_site: cv_plaq * 6.0,
+            }
+        })
+        .collect();
+
+    // Z4 large: L = 8 (4,096 sites, 24,576 squares, 16x volume)
+    let z4_l_pts: Vec<FiniteSizePoint> = z4_grid
+        .par_iter()
+        .enumerate()
+        .map(|(idx, &g_inv)| {
+            let beta = g_inv;
+            let mut rng = DetRng::from_seed_u64(seed.wrapping_add((idx as u64 + 1) * 0x4040_5051));
+            let mut links = vec![Quat::identity(); z4_8.n_sites * 4];
+            for _ in 0..therm_s {
+                z4_8.sweep_heatbath_and_or(&mut links, beta, &mut rng);
+            }
+            let mut p_sum = 0.0;
+            let mut p2_sum = 0.0;
+            for _ in 0..meas_s {
+                z4_8.sweep_heatbath_and_or(&mut links, beta, &mut rng);
+                let (p, _) = z4_8.measure_fine_plaquettes(&links);
+                p_sum += p;
+                p2_sum += p * p;
+            }
+            let n = meas_s as f64;
+            let pm = p_sum / n;
+            let pv = (p2_sum / n - pm * pm).max(0.0);
+            let n_plaq = (z4_8.n_sites * 6) as f64;
+            let cv_plaq = beta * beta * n_plaq * pv;
+            FiniteSizePoint {
+                continuum_4_over_g0sq: g_inv,
+                beta_lattice: beta,
+                plaquette_mean: pm,
+                cv_per_plaquette: cv_plaq,
+                cv_per_site: cv_plaq * 6.0,
+            }
+        })
+        .collect();
+
+    let summarize = |label: &str, n_sites: usize, n_plaquettes: usize, pts: Vec<FiniteSizePoint>| {
+        let mut peak_p = -1.0;
+        let mut peak_s = -1.0;
+        let mut peak_b = 0.0;
+        for pt in &pts {
+            if pt.cv_per_plaquette > peak_p {
+                peak_p = pt.cv_per_plaquette;
+                peak_s = pt.cv_per_site;
+                peak_b = pt.beta_lattice;
+            }
+        }
+        FiniteSizeVolumeScan {
+            label: label.to_string(),
+            n_sites,
+            n_plaquettes,
+            peak_cv_per_plaquette: peak_p,
+            peak_cv_per_site: peak_s,
+            peak_beta: peak_b,
+            points: pts,
+        }
+    };
+
+    let d4_s = summarize("D4_T625", 625, 20000, d4_s_pts);
+    let d4_l = summarize("D4_T15625", 15625, 500000, d4_l_pts);
+    let z4_s = summarize("Z4_L4", 256, 1536, z4_s_pts);
+    let z4_l = summarize("Z4_L8", 4096, 24576, z4_l_pts);
+
+    let d4_vol_ratio = (d4_l.n_sites as f64) / (d4_s.n_sites as f64);
+    let z4_vol_ratio = (z4_l.n_sites as f64) / (z4_s.n_sites as f64);
+    let d4_cv_ratio = d4_l.peak_cv_per_plaquette / d4_s.peak_cv_per_plaquette.max(1e-12);
+    let z4_cv_ratio = z4_l.peak_cv_per_plaquette / z4_s.peak_cv_per_plaquette.max(1e-12);
+    // First-order transition would diverge proportionally to V2/V1 (25x on D4, 16x on Z4).
+    let smooth = d4_cv_ratio < 0.25 * d4_vol_ratio && z4_cv_ratio < 0.25 * z4_vol_ratio;
+
+    FiniteSizeSpecificHeatReport {
+        d4_small: d4_s,
+        d4_large: d4_l,
+        d4_volume_ratio: d4_vol_ratio,
+        d4_peak_cv_ratio_large_over_small: d4_cv_ratio,
+        z4_small: z4_s,
+        z4_large: z4_l,
+        z4_volume_ratio: z4_vol_ratio,
+        z4_peak_cv_ratio_large_over_small: z4_cv_ratio,
+        smooth_crossover_no_first_order_divergence: smooth,
+    }
+}
+
 pub fn run_study(smoke: bool) -> CrossoverBridgeReport {
     let t0 = Instant::now();
     let seed: u64 = 0xD4_55_42_00_00_00_00_04;
     let d4_torus = D4Torus625::build();
+    let d4_torus_15625 = D4Torus15625::build(&d4_torus);
     let z4_torus = Z4Torus::new(6);
 
     let hurwitz = verify_hurwitz_blocking(&d4_torus, seed);
@@ -2656,6 +3277,44 @@ pub fn run_study(smoke: bool) -> CrossoverBridgeReport {
     let d4_scan = run_d4_scan(&d4_torus, &cont_grid, therm, meas, seed ^ 0x1111_2222);
     let z4_scan = run_z4_scan(&z4_torus, &cont_grid, therm, meas, seed ^ 0x3333_4444);
 
+    // 2-step iterated Hurwitz norm-5 RG blocking on T_15625 -> T_625 -> T_25.
+    let (rg2_grid, rg2_therm, rg2_meas) = if smoke {
+        (vec![2.6, 3.0, 3.6, 4.4, 5.2], 12usize, 14usize)
+    } else {
+        (vec![2.3, 2.6, 3.0, 3.6, 4.4, 5.2], 24usize, 24usize)
+    };
+    let two_step_hurwitz_rg = run_two_step_hurwitz_rg(
+        &d4_torus_15625,
+        &rg2_grid,
+        rg2_therm,
+        rg2_meas,
+        seed ^ 0x5555_6666,
+    );
+
+    // SU(3) matched-continuum blocking scan on D4 (625 -> 25) vs Z4 (1296 -> 81).
+    let (su3_grid, su3_therm, su3_meas) = if smoke {
+        (vec![3.6, 5.4, 6.4, 7.2, 8.0, 9.0], 14usize, 14usize)
+    } else {
+        (vec![3.0, 4.8, 5.6, 6.4, 7.2, 8.0, 9.0], 32usize, 32usize)
+    };
+    let su3_d4_scan = run_su3_d4_scan(
+        &d4_torus,
+        &su3_grid,
+        su3_therm,
+        su3_meas,
+        seed ^ 0x7777_8888,
+    );
+    let su3_z4_scan = run_su3_z4_scan(
+        &z4_torus,
+        &su3_grid,
+        su3_therm,
+        su3_meas,
+        seed ^ 0x9999_AAAA,
+    );
+
+    // Finite-size specific-heat peak comparison across two volumes on D4 (625 vs 15,625) and Z4 (256 vs 4,096).
+    let finite_size_cv = run_finite_size_cv(&d4_torus, &d4_torus_15625, smoke, seed ^ 0xBBBB_CCCC);
+
     let mut comparison_summary = BTreeMap::new();
     comparison_summary.insert(
         "d4_mean_isotropy_rel_diff".to_string(),
@@ -2676,6 +3335,23 @@ pub fn run_study(smoke: bool) -> CrossoverBridgeReport {
         iso_improvement,
     );
     comparison_summary.insert(
+        "su3_d4_mean_isotropy_rel_diff".to_string(),
+        su3_d4_scan.mean_isotropy_rel_diff,
+    );
+    comparison_summary.insert(
+        "su3_z4_mean_isotropy_rel_diff".to_string(),
+        su3_z4_scan.mean_isotropy_rel_diff,
+    );
+    let su3_iso_improvement = if su3_d4_scan.mean_isotropy_rel_diff > 1e-12 {
+        su3_z4_scan.mean_isotropy_rel_diff / su3_d4_scan.mean_isotropy_rel_diff
+    } else {
+        0.0
+    };
+    comparison_summary.insert(
+        "su3_wilson_loop_isotropy_improvement_z4_over_d4".to_string(),
+        su3_iso_improvement,
+    );
+    comparison_summary.insert(
         "strong_continuum_extension_ratio_d4_over_z4".to_string(),
         window.strong_continuum_extension_ratio_d4_over_z4,
     );
@@ -2687,17 +3363,41 @@ pub fn run_study(smoke: bool) -> CrossoverBridgeReport {
         "z4_peak_specific_heat_per_site".to_string(),
         z4_scan.peak_specific_heat_per_site,
     );
+    comparison_summary.insert(
+        "d4_fss_peak_cv_ratio_15625_over_625".to_string(),
+        finite_size_cv.d4_peak_cv_ratio_large_over_small,
+    );
+    comparison_summary.insert(
+        "z4_fss_peak_cv_ratio_4096_over_256".to_string(),
+        finite_size_cv.z4_peak_cv_ratio_large_over_small,
+    );
+    comparison_summary.insert(
+        "two_step_rg_iso_step0".to_string(),
+        two_step_hurwitz_rg.mean_iso_rel_diff_step0,
+    );
+    comparison_summary.insert(
+        "two_step_rg_iso_step1".to_string(),
+        two_step_hurwitz_rg.mean_iso_rel_diff_step1,
+    );
+    comparison_summary.insert(
+        "two_step_rg_iso_step2".to_string(),
+        two_step_hurwitz_rg.mean_iso_rel_diff_step2,
+    );
 
     let smooth_ok = d4_scan.plaquette_monotone_increasing
         && z4_scan.plaquette_monotone_increasing
+        && su3_d4_scan.plaquette_monotone_increasing
+        && su3_z4_scan.plaquette_monotone_increasing
         && d4_scan.hot_vs_cold_peak_plaq_diff < 0.05
-        && z4_scan.hot_vs_cold_peak_plaq_diff < 0.05;
+        && z4_scan.hot_vs_cold_peak_plaq_diff < 0.05
+        && finite_size_cv.smooth_crossover_no_first_order_divergence;
 
     let honesty = TierCHonesty {
         continuum_4d_ym_mass_gap_proved: false,
         rigorous_crossover_window_closed_analytically: false,
         hurwitz_norm5_gauge_covariance_exact: hurwitz.su2_gauge_covariance_max_err < 1e-12
-            && hurwitz.su3_gauge_covariance_max_err < 1e-12,
+            && hurwitz.su3_gauge_covariance_max_err < 1e-12
+            && two_step_hurwitz_rg.two_step_su2_gauge_cov_max_err < 1e-12,
         finite_volume_mc_smooth_crossover_observed: smooth_ok,
         unbridged_analytic_gap_d4_beta: [window.d4_beta_strong_kp, window.d4_beta_weak_peierls],
         unbridged_analytic_gap_z4_beta: [window.z4_beta_strong_kp, window.z4_beta_weak_peierls],
@@ -2720,6 +3420,10 @@ pub fn run_study(smoke: bool) -> CrossoverBridgeReport {
         crossover_window: window,
         d4_scan,
         z4_scan,
+        two_step_hurwitz_rg,
+        su3_d4_scan,
+        su3_z4_scan,
+        finite_size_cv,
         comparison_summary,
         tier_c_honesty: honesty,
         report_sha256: String::new(),
@@ -2903,6 +3607,93 @@ mod tests {
     }
 
     #[test]
+    fn two_step_hurwitz_15625_to_625_to_25_gauge_covariance_exact() {
+        let t625 = D4Torus625::build();
+        let t15625 = D4Torus15625::build(&t625);
+        let err = verify_two_step_gauge_covariance(&t15625, 0xFACE_B00C_0002);
+        assert!(err < 1e-12, "2-step Hurwitz SU(2) cov err = {:e}", err);
+    }
+
+    #[test]
+    fn su3_weyl_u1_asymptotics_and_inversion() {
+        let grid = [0.2, 1.0, 2.5, 5.0, 8.0, 12.0];
+        let mut prev = 0.0;
+        for &b in &grid {
+            let u = su3_u1(b);
+            assert!(u > 0.0 && u < 1.0, "su3_u1({b}) = {u}");
+            assert!(u > prev, "su3_u1 not strictly monotone at {b}");
+            let b_inv = invert_su3_u1(u);
+            assert!((b_inv - b).abs() < 1e-7, "su3 invert mismatch at {b}: {b_inv}");
+            prev = u;
+        }
+        // Small-beta asymptotic u_1^{SU(3)}(beta) = beta / 18 + beta^2 / 216 + O(beta^3).
+        let b_small = 1e-2;
+        let expected_small = b_small / 18.0 + b_small * b_small / 216.0;
+        assert!(
+            (su3_u1(b_small) - expected_small).abs() < 1e-8,
+            "small-beta SU(3) mismatch: got {}, expected {}",
+            su3_u1(b_small),
+            expected_small
+        );
+    }
+
+    #[test]
+    fn su3_cabibbo_marinari_overrelaxation_preserves_action_and_unitarity() {
+        let mut rng = DetRng::from_seed_u64(0x5030_1111_2222);
+        let u = random_haar_su3(&mut rng);
+        let staple = random_haar_su3(&mut rng) * Complex64::new(1.3, 0.0)
+            + random_haar_su3(&mut rng) * Complex64::new(0.7, 0.0);
+        let act_before = su3_re_tr_div3(&(u * staple.adjoint()));
+        let u_or = cabibbo_marinari_or_su3(u, &staple);
+        let act_after = su3_re_tr_div3(&(u_or * staple.adjoint()));
+        assert!(
+            (act_before - act_after).abs() < 1e-12,
+            "SU(3) OR action drift: before={act_before}, after={act_after}"
+        );
+        let unit_err = (u_or.adjoint() * u_or - Matrix3::<Complex64>::identity()).norm();
+        let det_err = (mat3_det(&u_or) - Complex64::new(1.0, 0.0)).norm();
+        assert!(unit_err < 1e-12, "unitarity err = {:e}", unit_err);
+        assert!(det_err < 1e-12, "det err = {:e}", det_err);
+    }
+
+    #[test]
+    fn z4_factor2_su3_gauge_covariance_exact() {
+        let z4 = Z4Torus::new(4);
+        let mut rng = DetRng::from_seed_u64(0x9090_8080);
+        let fine: Vec<Matrix3<Complex64>> = (0..z4.n_sites * 4)
+            .map(|_| {
+                let m = Matrix3::<Complex64>::identity() * Complex64::new(1.5, 0.0)
+                    + random_haar_su3(&mut rng);
+                project_su3_covariant(&m)
+            })
+            .collect();
+        let omega: Vec<Matrix3<Complex64>> =
+            (0..z4.n_sites).map(|_| random_haar_su3(&mut rng)).collect();
+        let mut fine_g = vec![Matrix3::<Complex64>::identity(); z4.n_sites * 4];
+        for x in 0..z4.n_sites {
+            for mu in 0..4 {
+                let y = z4.step_pos(x, mu);
+                fine_g[x * 4 + mu] = omega[x] * fine[x * 4 + mu] * omega[y].adjoint();
+            }
+        }
+        let b1 = z4.block_factor2_su3(&fine);
+        let b2 = z4.block_factor2_su3(&fine_g);
+        let mut max_err = 0.0f64;
+        for c in 0..z4.nc_sites {
+            let cc = z4.c_coords(c);
+            let x_src = z4.idx([cc[0] * 2, cc[1] * 2, cc[2] * 2, cc[3] * 2]);
+            for mu in 0..4 {
+                let c_dst = z4.c_step_pos(c, mu);
+                let cd = z4.c_coords(c_dst);
+                let x_dst = z4.idx([cd[0] * 2, cd[1] * 2, cd[2] * 2, cd[3] * 2]);
+                let expected = omega[x_src] * b1[c * 4 + mu] * omega[x_dst].adjoint();
+                max_err = max_err.max((b2[c * 4 + mu] - expected).norm());
+            }
+        }
+        assert!(max_err < 1e-12, "Z4 SU(3) cov err = {:e}", max_err);
+    }
+
+    #[test]
     fn smoke_run_is_bit_deterministic_and_honest() {
         let r1 = run_study(true);
         let r2 = run_study(true);
@@ -2912,5 +3703,9 @@ mod tests {
         assert!(r1.tier_c_honesty.hurwitz_norm5_gauge_covariance_exact);
         assert!(r1.d4_scan.plaquette_monotone_increasing);
         assert!(r1.z4_scan.plaquette_monotone_increasing);
+        assert!(r1.su3_d4_scan.plaquette_monotone_increasing);
+        assert!(r1.su3_z4_scan.plaquette_monotone_increasing);
+        assert!(r1.two_step_hurwitz_rg.two_step_su2_gauge_cov_max_err < 1e-12);
+        assert!(r1.finite_size_cv.smooth_crossover_no_first_order_divergence);
     }
 }

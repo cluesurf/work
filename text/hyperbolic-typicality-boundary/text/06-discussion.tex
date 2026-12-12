@@ -1,39 +1,38 @@
 \section{Discussion}
 \label{sec:discussion}
 
-The five theorems and deterministic audits establish an unambiguous separation between what reversible unitary evolution on a rapidly expanding hyperbolic substrate can derive and what remains logically independent. Table~\ref{tab:boundary-summary} collects both sides of that boundary in one view.
+The five theorems and deterministic sweeps isolate what reversible unitary evolution on a hyperbolic substrate derives against what remains logically independent (Table~\ref{tab:boundary-summary}).
 
 \begin{table}[tb]
 \centering
 \caption{Sharp theorem boundary separating results proved from unitary dynamics, hyperbolic shell geometry, and envariance against postulates that remain logically independent~\cite{pollard2026work}.}
 \label{tab:boundary-summary}
 \scriptsize
-\renewcommand{\arraystretch}{1.02}
-\setlength{\tabcolsep}{4.8pt}
-\begin{tabular}{@{}p{0.25\textwidth}p{0.34\textwidth}p{0.34\textwidth}@{}}
+\renewcommand{\arraystretch}{1.01}
+\setlength{\tabcolsep}{4.6pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.35\textwidth}>{\raggedright\arraybackslash}p{0.35\textwidth}@{}}
 \toprule
-Foundational question & Established by unitarity and geometry & Logically blocked or independent \\
+Foundational question & Proved by unitarity and geometry & Blocked or logically independent \\
 \midrule
-Local interference suppression & Double-exponential off-diagonal decay ($\gamma^{18^D}$) on $\{3,4,3,4\}$ with exact $\Tr(\rho_S) = 1$ (Thm.~\ref{thm:shell-nocloning}, Table~\ref{tab:hyperbolic-shells}) & Global state remains pure, and decoherence diagonalizes $\rho_S$ locally without collapsing global branches \\
-Pointer-basis redundancy & Faithful injective broadcast across $R \cdot 18^D$ outward registers (Thm.~\ref{thm:shell-nocloning}) & Arbitrary unknown-state cloning remains impossible over linear spaces (Eq.~\eqref{eq:no-cloning}) \\
-Unique outcome weights & Bipartite transposition envariance and fine-graining uniquely fix $p/(p+q)$ and $q/(p+q)$ (Thms.~\ref{thm:equal-envariance}--\ref{thm:rational-born}) & Measure uniqueness fixes branch weights without selecting which branch occurs in one run \\
-Ensemble frequencies & Finite-$N$ Born tail decays as $O(e^{-N \DKL})$ inside Chernoff--KL and Hoeffding bounds (Tables~\ref{tab:large-n-binomial}--\ref{tab:trinomial-and-exact}) & Naive unweighted branch counting collapses to zero for every asymmetric weight ($p \ne 1/2$) \\
-Single-shot randomness & Deterministic trajectories and finite-state periodicity verified exhaustively (Thm.~\ref{thm:bijection-nogo}, Table~\ref{tab:bijections}) & Finite bijections force period $T \le N$, blocking single-shot branching and Martin-L\"of randomness \\
-Single-outcome actualization & Both single-shot ($\mathcal{M}_1$) and unitary-branching ($\mathcal{M}_2$) models realize identical $U$ and Born weights (Thm.~\ref{thm:two-model}) & Unique single-shot selection requires an independent sampling, collapse, or indexical axiom \\
+Decoherence and pointer redundancy & Double-exponential suppression ($\gamma^{18^D}$) at $\Tr(\rho_S) = 1$ with injective $R \cdot 18^D$ broadcast (Thm.~\ref{thm:shell-nocloning}, Table~\ref{tab:hyperbolic-shells}) & Global state stays pure without branch collapse, and linear no-cloning forbids copying unknown superpositions \\
+Unique outcome weights & Bipartite transposition envariance and fine-graining uniquely fix $p/(p+q)$ and $q/(p+q)$ (Thms.~\ref{thm:equal-envariance}--\ref{thm:rational-born}) & Measure uniqueness fixes additive branch weights without selecting which branch occurs in one run \\
+Ensemble frequencies & Finite-$N$ Born tail decays as $O(e^{-N \DKL})$ inside Chernoff--KL and Hoeffding bounds (Tables~\ref{tab:large-n-binomial}--\ref{tab:trinomial-and-exact}) & Unweighted branch counting collapses toward zero for every asymmetric distribution ($p \ne 1/2$) \\
+Single-shot randomness & Exhaustive cycle audits confirm trajectory uniqueness and $\sum L_c = \lvert S \rvert$ (Thm.~\ref{thm:bijection-nogo}, Table~\ref{tab:bijections}) & Finite bijections force period $T \le N$, blocking single-shot branching and Martin-L\"of randomness \\
+Single-outcome actualization & Models $\mathcal{M}_1$ and $\mathcal{M}_2$ realize identical $U$ and exact rational Born weights (Thm.~\ref{thm:two-model}) & Unique single-shot selection requires an independent sampling, collapse, or indexical axiom \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Related work.}
-Decoherence and Quantum Darwinism explain how pointer bases stabilize and proliferate redundant environmental records without invoking nonlinear collapse~\cite{zurek2003,zurek2009}, while Wootters and Zurek showed that linear evolution forbids universal state cloning~\cite{wootters1982}. Gleason's theorem~\cite{gleason1957} characterizes measures on Hilbert-space subspaces of dimension at least three, and Zurek's envariance program~\cite{zurek2005} derives equal and rational Born weights directly from bipartite entanglement symmetries. Frequency-operator constructions by Everett~\cite{everett1957}, Hartle~\cite{hartle1968}, and Farhi, Goldstone, and Gutmann~\cite{farhi1989} establish that the squared-amplitude norm concentrates on Born-typical sequences as $N \to \infty$, while Caves and Schack~\cite{caves2005} emphasize that infinite-trial norm limits already presuppose the Hilbert-space norm and cannot alone bridge to single-shot probability. Decision-theoretic accounts~\cite{wallace2012} bridge the final gap by adding rationality axioms for branching agents. Our contribution makes every link of this chain constructive and finite: we replace flat polynomial environments with the hyperbolic $\{3, 4, 3, 4\}$ shell floor $18^D$, formalize rational envariance and finite-state periodicity in Lean~4, verify deep finite-$N$ Chernoff--KL typicality concentration deterministically up to $N = 512$, and exhibit an explicit two-model independence proof locating the exact logical cut.
+Decoherence and Quantum Darwinism explain pointer-basis stability and redundant environmental records without nonlinear collapse~\cite{zurek2003,zurek2009}, while Wootters and Zurek established linear no-cloning~\cite{wootters1982}. Gleason's theorem~\cite{gleason1957} and Zurek's envariance program~\cite{zurek2005} isolate the Born measure from Hilbert-space and bipartite symmetry. Frequency-operator constructions~\cite{everett1957,hartle1968,farhi1989} show norm concentration as $N \to \infty$, while Caves and Schack~\cite{caves2005} stress that infinite-trial norm limits already presuppose the Hilbert-space norm and cannot alone yield single-shot probability, and decision-theoretic approaches~\cite{wallace2012} bridge the gap by adding rationality postulates. Our contribution makes every link finite and machine-checked: hyperbolic $\{3, 4, 3, 4\}$ shell growth $18^D$ accelerates decoherence without modifying unitarity, Lean~4 formalizes rational envariance and finite-state periodicity, deterministic Rust arithmetic certifies deep finite-$N$ Chernoff--KL concentration up to $N = 512$, and a constructive two-model proof locates the exact logical cut.
 
 \paragraph{Open problems.}
-Four mathematical and physical questions remain open beyond the discrete finite-shell boundary proved here:
+Four questions remain open beyond the discrete finite-shell boundary established here:
 \begin{enumerate}
-\item (\emph{Dynamical hyperbolic dispersion}) Replacing the idealized product-state channel~\eqref{eq:bipartite-state} with a local interacting quantum cellular automaton on $\{3, 4, 3, 4\}$ requires bounding back-scattering and finite-speed entanglement spreading across curved $24$-cell facets.
-\item (\emph{Irrational continuity in Lean~4}) Extending Theorem~\ref{thm:rational-born} from dense rational fine-grainings $p/(p+q)$ to irrational squared amplitudes requires formalizing a monotone continuity or density-completion axiom over $\mathbb{R}$.
-\item (\emph{Infinite-horizon non-periodic dynamics}) Theorem~\ref{thm:bijection-nogo} traps every finite state space in period $T \le N$. Characterizing when an unbounded expanding hyperbolic universe avoids effective recurrence while preserving strict deterministic reversibility remains open.
-\item (\emph{Operational characterization of the sampling axiom}) Identifying minimal operational or symmetry principles that separate stochastic Born sampling from deterministic hidden-variable selection ($\mathcal{M}_1$) and unitary branch coexistence ($\mathcal{M}_2$) remains a central question in quantum foundations.
+\item (\emph{Dynamical hyperbolic dispersion}) Replacing the idealized product channel~\eqref{eq:bipartite-state} with an interacting local quantum cellular automaton on $\{3, 4, 3, 4\}$ requires bounding back-scattering across $24$-cell facets.
+\item (\emph{Irrational continuity}) Extending Theorem~\ref{thm:rational-born} from dense rational fine-grainings $p/(p+q)$ to irrational amplitudes requires formalizing a monotone continuity completion over $\mathbb{R}$.
+\item (\emph{Unbounded expanding dynamics}) Characterizing when an unbounded expanding hyperbolic system avoids effective recurrence while preserving strict deterministic reversibility remains open beyond Theorem~\ref{thm:bijection-nogo}.
+\item (\emph{Minimal sampling postulates}) Identifying operational principles separating stochastic Born sampling from deterministic hidden-variable selection ($\mathcal{M}_1$) and unitary coexistence ($\mathcal{M}_2$) remains open.
 \end{enumerate}
 
 \paragraph{Acknowledgments.}

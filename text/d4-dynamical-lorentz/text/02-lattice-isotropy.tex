@@ -1,0 +1,182 @@
+\section{Isotropy}
+\label{sec:isotropy}
+
+Before varying the update clock, we establish the exact spatial baseline separating $D_4$ from $\mathbb{Z}^4$. Why does one four-dimensional nearest-neighbor stencil suppress directional speed splitting by hundreds of times at low momentum while the other leaks quadratic errors immediately? The geometry comes down to fourth-order angular moments of the neighbor shell.
+
+\subsection{Moment Tensors}
+
+On $\mathbb{Z}^4$, each site connects to $8$ nearest neighbors $\pm e_\mu$ ($\mu \in \{0,1,2,3\}$) of unit length. On $D_4$, each even-parity site connects to $24$ root neighbors $r \in \Phi_{D_4}$ of the form $(\pm 1, \pm 1, 0, 0)$ and coordinate permutations, all of squared length $|r|^2 = 2$. Rescaling the discrete Laplacians so both match $|\mathbf{k}|^2$ as $|\mathbf{k}| \to 0$ gives
+\begin{equation}
+\label{eq:laplacian-symbols}
+\Lambda_{D_4}(\mathbf{k}) \;=\; \frac{1}{6} \sum_{a=1}^{12} \bigl(2 - 2\cos(r_a \cdot \mathbf{k})\bigr),
+\qquad
+\Lambda_{\mathbb{Z}^4}(\mathbf{k}) \;=\; \sum_{\mu=0}^{3} \bigl(2 - 2\cos k_\mu\bigr),
+\end{equation}
+where $r_1, \dots, r_{12}$ are the $12$ positive roots of $D_4$ (one from each antipodal pair $\pm r$). Expanding $2 - 2\cos(r \cdot \mathbf{k}) = (r \cdot \mathbf{k})^2 - \tfrac{1}{12}(r \cdot \mathbf{k})^4 + \tfrac{1}{360}(r \cdot \mathbf{k})^6 - \cdots$ reveals that the leading $O(a^2)$ directional anisotropy is controlled entirely by the fourth-moment contraction $\sum (r \cdot \mathbf{k})^4$.
+
+\needspace{4\baselineskip}
+\begin{theorem}[Fourth-Order Spherical Design]
+\label{thm:moment4}
+Let $\Phi_{D_4} \subset \mathbb{Z}^4$ be the $24$ roots of $D_4$ and $\Phi_{\mathbb{Z}^4} = \{\pm e_\mu\}_{\mu=0}^3$ be the $8$ axial neighbors of $\mathbb{Z}^4$. Then:
+\begin{enumerate}
+\item On $D_4$, every axis $\mu$ and distinct pair $\mu \ne \nu$ obey exact rational fourth moments
+\begin{equation}
+\label{eq:d4-m4}
+\sum_{r \in \Phi_{D_4}} r_\mu^4 \;=\; 12,
+\qquad
+\sum_{r \in \Phi_{D_4}} r_\mu^2 r_\nu^2 \;=\; 4,
+\qquad
+\frac{\sum r_\mu^4}{\sum r_\mu^2 r_\nu^2} \;=\; 3,
+\end{equation}
+forcing the quartic contraction to be strictly $\mathrm{O}(4)$-isotropic for every $\mathbf{k} \in \mathbb{Q}^4$:
+\begin{equation}
+\label{eq:d4-quartic-iso}
+\sum_{r \in \Phi_{D_4}} (r \cdot \mathbf{k})^4 \;=\; 12 \left(\sum_{\mu=0}^{3} k_\mu^2\right)^2.
+\end{equation}
+\item On $\mathbb{Z}^4$, the axial moments give $\sum e_\mu^4 = 2$ and $\sum e_\mu^2 e_\nu^2 = 0$ for $\mu \ne \nu$, violating the isotropic $3{:}1$ ratio. For the equal-norm vectors $\mathbf{k}_{\mathrm{ax}} = (2, 0, 0, 0)$ and $\mathbf{k}_{\mathrm{diag}} = (1, 1, 1, 1)$ ($|\mathbf{k}|^2 = 4$), the $D_4$ quartic sums agree identically at $192$, whereas $\mathbb{Z}^4$ splits them $4{:}1$ ($32$ versus $8$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Each coordinate $\mu$ appears with $|r_\mu| = 1$ in $12$ of the $24$ roots of $\Phi_{D_4}$, giving $\sum r_\mu^4 = 12$. Each unordered pair $\{\mu, \nu\}$ ($\mu \ne \nu$) carries $(|r_\mu|, |r_\nu|) = (1, 1)$ in the $4$ roots $\pm e_\mu \pm e_\nu$, giving $\sum r_\mu^2 r_\nu^2 = 4$. Odd coordinate powers vanish by reflection symmetry, so expanding $(r \cdot \mathbf{k})^4$ yields the rank-$4$ tensor identity $4(\delta_{\mu\nu}\delta_{\rho\sigma} + \delta_{\mu\rho}\delta_{\nu\sigma} + \delta_{\mu\sigma}\delta_{\nu\rho})$, whose contraction with $k_\mu k_\nu k_\rho k_\sigma$ equals $12 |\mathbf{k}|^4$. On $\mathbb{Z}^4$, each neighbor has one nonzero component, so $\sum_{e} (e \cdot \mathbf{k})^4 = 2 \sum_\mu k_\mu^4$, yielding $32$ on $(2,0,0,0)$ and $8$ on $(1,1,1,1)$~\cite{pollard2026repo}.
+\end{proof}
+
+Substituting~\eqref{eq:d4-quartic-iso} into the Taylor series of~\eqref{eq:laplacian-symbols} produces an exact $\mathrm{O}(4)$-invariant quadratic-plus-quartic symbol on $D_4$:
+\begin{equation}
+\label{eq:d4-symbol-expansion}
+\Lambda_{D_4}(\mathbf{k}) \;=\; |\mathbf{k}|^2 - \frac{1}{12} |\mathbf{k}|^4 + O(|\mathbf{k}|^6),
+\qquad
+\Lambda_{\mathbb{Z}^4}(\mathbf{k}) \;=\; |\mathbf{k}|^2 - \frac{1}{12} \sum_{\mu=0}^{3} k_\mu^4 + O(|\mathbf{k}|^6).
+\end{equation}
+Consequently, for massless waves $\omega(\mathbf{k}) = \sqrt{\Lambda_L(\mathbf{k})}$, the group velocity $v_g(\mathbf{k}) = |\nabla \Lambda_L(\mathbf{k})| / (2\sqrt{\Lambda_L(\mathbf{k})})$ exhibits directional spread $|\Delta c(\hat{k})/c| = O(|\mathbf{k}|^4 a^4)$ on $D_4$ versus $O(|\mathbf{k}|^2 a^2)$ on $\mathbb{Z}^4$. Table~\ref{tab:spectral-ladder} reports exact group-velocity spreads across the canonical symmetry axes $(1,0,0,0)$, $(1,1,0,0)/\sqrt{2}$, and $(1,1,1,1)/2$.
+
+\begin{table}[tb]
+\centering
+\caption{Exact massless group-velocity directional spread $|\Delta c(\hat{k})/c|$ across the three canonical four-dimensional symmetry axes on $D_4$ versus $\mathbb{Z}^4$~\cite{pollard2026repo}.}
+\label{tab:spectral-ladder}
+\small
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$|\mathbf{k}|$ & $D_4$ $|\Delta c/c|$ & $\mathbb{Z}^4$ $|\Delta c/c|$ & Advantage $\mathbb{Z}^4 / D_4$ & $D_4$ $v_g(1000)$ & $\mathbb{Z}^4$ $v_g(1111)$ \\
+\midrule
+$0.20$ & $5.577 \times 10^{-6}$ & $3.757 \times 10^{-3}$ & $673.7\times$ & $0.995004$ & $0.998750$ \\
+$0.40$ & $9.027 \times 10^{-5}$ & $1.511 \times 10^{-2}$ & $167.4\times$ & $0.980067$ & $0.995004$ \\
+$0.60$ & $4.660 \times 10^{-4}$ & $3.433 \times 10^{-2}$ & $73.7\times$  & $0.955336$ & $0.988771$ \\
+$0.80$ & $1.515 \times 10^{-3}$ & $6.186 \times 10^{-2}$ & $40.8\times$  & $0.921061$ & $0.980067$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Doubling $|\mathbf{k}|$ from $0.20$ to $0.40$ raises $D_4$ anisotropy by $16.19\times$ ($2^4 = 16$) while raising $\mathbb{Z}^4$ anisotropy by $4.02\times$ ($2^2 = 4$), confirming clean $O(a^4)$ versus $O(a^2)$ scaling. On $D_4$, the $(1,0,0,0)$ and $(1,1,1,1)/2$ axes coincide at all four momenta because the regular $24$-cell is self-dual, leaving only a tiny sixth-order split against $(1,1,0,0)/\sqrt{2}$.
+
+\subsection{Dynamical Solitons}
+
+Linear dispersion alone does not guarantee that nonlinear, gauge-coupled excitations preserve this isotropy without external waveguides. To test full interacting propagation on both lattices, we evolve a complex $\mathrm{SU}(2)$ matter doublet $\psi_x \in \mathbb{C}^2$ coupled to dynamical unit-quaternion links $U_{x,a} \in \mathrm{SU}(2)$ and canonical electric momenta $E_{x,a} \in \mathbb{R}^3$ on periodic $L=6$ four-tori ($648$ sites on $D_4$, $1296$ sites on $\mathbb{Z}^4$) under the translation-invariant Hamiltonian
+\begin{equation}
+\label{eq:gauge-matter-ham}
+H \;=\; V_{\mathrm{cell}} \left(
+  \frac{w_L}{2} \sum_{\ell=(x,y)} \bigl| U_\ell \psi_y - \psi_x \bigr|^2
+  + \sum_x \Bigl( -\frac{g_{\mathrm{nl}}}{2} \rho_x^2 + \frac{g_{\mathrm{sat}}}{3} \rho_x^3 \Bigr)
+  + \frac{g_{\mathrm{g}}^2}{2} \sum_\ell |E_\ell|^2
+  + \beta_{\mathrm{m}} \sum_p \Bigl(1 - \frac{1}{2}\RePart\Tr U_p\Bigr)
+\right),
+\end{equation}
+where $\rho_x = |\psi_x|^2$, $V_{\mathrm{cell}} = 2$ and $w_L = 1/6$ on $D_4$ ($32$ triangular plaquettes per site), and $V_{\mathrm{cell}} = 1$, $w_L = 1$ on $\mathbb{Z}^4$ ($6$ square plaquettes per site). We set $(g_{\mathrm{nl}}, g_{\mathrm{sat}}, g_{\mathrm{g}}, \beta_{\mathrm{m}}) = (4.0, 2.0, 0.32, 0.20)$ and integrate with exact $\mathrm{SU}(2)$-covariant symplectic Strang splitting~\cite{strang1968} using implicit midpoint (Crank-Nicolson) kinetic steps at $\Delta t = 0.04$. Exact analytical forces match finite differences to $10^{-8}$, local $\mathrm{SU}(2)$ gauge equivariance holds below $10^{-11}$, $\mathrm{SU}(2)$ link unitarity holds to $2.22 \times 10^{-16}$, and time-reversal roundtrips close to $10^{-11}$.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.67, transform shape]
+  % Outer frame
+  \draw[twZincRule, rounded corners=3pt, line width=0.6pt] (-0.25, -0.52) rectangle (16.45, 4.72);
+
+  % Panel (a): Spectral Dispersion Anisotropy vs |k|
+  \node[anchor=west, font=\small\bfseries, text=twZincInk] at (0.08, 4.36) {(a) Spectral Group-Velocity Anisotropy};
+
+  \draw[twZincInk, ->, line width=0.8pt] (1.35, 0.58) -- (7.22, 0.58);
+  \draw[twZincInk, ->, line width=0.8pt] (1.35, 0.58) -- (1.35, 4.02);
+
+  % y-axis log10 from -6 (0.58) to -1 (3.78), step 0.64 per decade
+  \foreach \exp/\y in {-6/0.58, -5/1.22, -4/1.86, -3/2.50, -2/3.14, -1/3.78} {
+    \draw[twZincInk, line width=0.6pt] (1.25, \y) -- (1.35, \y);
+    \draw[twZincRule!60, line width=0.4pt] (1.36, \y) -- (7.05, \y);
+    \node[anchor=east, font=\scriptsize, text=twZinc] at (1.20, \y) {$10^{\exp}$};
+  }
+  \node[font=\scriptsize\bfseries, text=twZincInk, rotate=90] at (0.34, 2.25) {$|\Delta c(\hat{k})/c|$};
+
+  % x positions for k = 0.2, 0.4, 0.6, 0.8
+  \foreach \lbl/\x in {0.2/2.05, 0.4/3.60, 0.6/5.15, 0.8/6.70} {
+    \draw[twZincInk, line width=0.6pt] (\x, 0.50) -- (\x, 0.58);
+    \node[anchor=north, font=\scriptsize, text=twZinc] at (\x, 0.46) {$\lbl$};
+  }
+  \node[font=\scriptsize\bfseries, text=twZincInk] at (4.35, -0.16) {Wavevector magnitude $|\mathbf{k}|$};
+
+  % Z^4 curve: log10(3.757e-3)=-2.425 -> 2.868; -1.821 -> 3.255; -1.464 -> 3.483; -1.209 -> 3.646
+  \draw[twPink, line width=1.3pt] (2.05, 2.87) -- (3.60, 3.26) -- (5.15, 3.48) -- (6.70, 3.65);
+  \foreach \pt in {(2.05,2.87),(3.60,3.26),(5.15,3.48),(6.70,3.65)} {
+    \fill[twPink] \pt circle (2.2pt);
+  }
+  \node[anchor=west, font=\scriptsize\bfseries, text=twPink] at (2.15, 3.62) {$\mathbb{Z}^4$ ($O(a^2)$)};
+
+  % D_4 curve: log10(5.577e-6)=-5.254 -> 1.057; -4.044 -> 1.832; -3.332 -> 2.288; -2.820 -> 2.615
+  \draw[twBlue, line width=1.3pt] (2.05, 1.06) -- (3.60, 1.83) -- (5.15, 2.29) -- (6.70, 2.62);
+  \foreach \pt in {(2.05,1.06),(3.60,1.83),(5.15,2.29),(6.70,2.62)} {
+    \fill[twBlue] \pt circle (2.2pt);
+  }
+  \node[anchor=west, font=\scriptsize\bfseries, text=twBlue] at (3.75, 1.02) {$D_4$ ($O(a^4)$)};
+
+  % Suppression callouts
+  \draw[twEmerald, <->, line width=0.85pt] (2.05, 1.16) -- (2.05, 2.77);
+  \node[anchor=west, font=\scriptsize\bfseries, text=twEmerald, fill=white, inner sep=1pt] at (2.14, 1.96) {$674\times$};
+
+  \draw[twEmerald, <->, line width=0.85pt] (3.60, 1.93) -- (3.60, 3.16);
+  \node[anchor=west, font=\scriptsize\bfseries, text=twEmerald, fill=white, inner sep=1pt] at (3.69, 2.55) {$167\times$};
+
+  \draw[twEmerald, <->, line width=0.85pt] (6.70, 2.72) -- (6.70, 3.55);
+  \node[anchor=east, font=\scriptsize\bfseries, text=twEmerald, fill=white, inner sep=1pt] at (6.60, 3.14) {$41\times$};
+
+  % Divider
+  \draw[twZincRule, line width=0.6pt] (7.52, -0.34) -- (7.52, 4.54);
+
+  % Panel (b): Live Dynamical 4D Soliton Directional Speeds (k = 0.55)
+  \node[anchor=west, font=\small\bfseries, text=twZincInk] at (7.82, 4.36) {(b) Live Dynamical Soliton Speed ($|\mathbf{k}| = 0.55$)};
+
+  \draw[twZincInk, ->, line width=0.8pt] (8.95, 0.68) -- (16.05, 0.68);
+  \draw[twZincInk, ->, line width=0.8pt] (8.95, 0.68) -- (8.95, 3.96);
+
+  % y from 0.30 (0.68) to 0.45 (3.68): 20 units per 1.0 -> 0.68 + 20*(v - 0.30)
+  \foreach \val/\lbl in {0.30/0.30, 0.35/0.35, 0.40/0.40, 0.45/0.45} {
+    \pgfmathsetmacro{\yy}{0.68 + 20.0*(\val - 0.30)}
+    \draw[twZincInk, line width=0.6pt] (8.85, \yy) -- (8.95, \yy);
+    \draw[twZincRule!60, line width=0.4pt] (8.96, \yy) -- (15.90, \yy);
+    \node[anchor=east, font=\scriptsize, text=twZinc] at (8.80, \yy) {$\lbl$};
+  }
+  \node[font=\scriptsize\bfseries, text=twZincInk, rotate=90] at (8.02, 2.28) {Measured speed $v$};
+
+  % D4 bars: 0.3314, 0.3364, 0.3398
+  \foreach \x/\v/\lbl in {9.32/0.3314/(1000), 10.28/0.3364/(1100), 11.24/0.3398/(1111)} {
+    \pgfmathsetmacro{\topy}{0.68 + 20.0*(\v - 0.30)}
+    \fill[twBlue!24] (\x, 0.68) rectangle ({\x + 0.70}, \topy);
+    \draw[twBlue, line width=0.85pt] (\x, 0.68) rectangle ({\x + 0.70}, \topy);
+    \node[font=\tiny, text=twZincInk] at ({\x + 0.35}, 0.42) {\lbl};
+  }
+  \node[font=\scriptsize\bfseries, text=twBlue] at (10.63, 2.22) {$D_4$: $\Delta v/v = 2.49\%$};
+
+  % Z4 bars: 0.3740, 0.4052, 0.4237
+  \foreach \x/\v/\lbl in {12.82/0.3740/(1000), 13.78/0.4052/(1100), 14.74/0.4237/(1111)} {
+    \pgfmathsetmacro{\topy}{0.68 + 20.0*(\v - 0.30)}
+    \fill[twPink!22] (\x, 0.68) rectangle ({\x + 0.70}, \topy);
+    \draw[twPink, line width=0.85pt] (\x, 0.68) rectangle ({\x + 0.70}, \topy);
+    \node[font=\tiny, text=twZincInk] at ({\x + 0.35}, 0.42) {\lbl};
+  }
+  \node[font=\scriptsize\bfseries, text=twPink] at (14.12, 3.68) {$\mathbb{Z}^4$: $\Delta v/v = 12.40\%$};
+
+  \node[font=\scriptsize, text=twZinc] at (12.45, -0.16) {Zero-waveguide $SU(2)$ soliton propagation: $4.98\times$ smaller spread on $D_4$};
+\end{tikzpicture}
+\caption{Spatial isotropy on $D_4$ versus $\mathbb{Z}^4$~\cite{pollard2026repo}. (a) Exact massless group-velocity spread scales as $O(a^4)$ on $D_4$ versus $O(a^2)$ on $\mathbb{Z}^4$, yielding a $674\times$ advantage at $|\mathbf{k}| = 0.20$. (b) Live dynamical $\mathrm{SU}(2)$ gauge-matter solitons launched at $|\mathbf{k}| = 0.55$ on $L=6$ four-tori retain a $4.98\times$ tighter directional speed spread on $D_4$ ($2.49\%$) than on $\mathbb{Z}^4$ ($12.40\%$).}
+\label{fig:isotropy-soliton}
+\end{figure}
+
+Without any confining potential, the cubic-quintic self-interaction binds a localized packet whose inverse participation ratio ($\mathrm{IPR} = \sum \rho_x^2 / (\sum \rho_x)^2$) grows to $1.401\times$ its initial value on $D_4$ over $50$ steps, outperforming the dispersive linear control ($g_{\mathrm{nl}} = g_{\mathrm{sat}} = g_{\mathrm{g}} = 0$, $\mathrm{IPR}$ retention $0.235$) by a factor of $5.96\times$ while conserving norm to $6.68 \times 10^{-15}$ and total energy to $2.18 \times 10^{-4}$. Launching two counter-propagating solitons along $(1,1,0,0)/\sqrt{2}$ at $|\mathbf{k}| = 0.65$ drives peak overlap density to $1.934$, excites dynamical $\mathrm{SU}(2)$ gauge energy ($1.086 \times 10^{-2}$), imparts a $0.0289\text{ rad}$ relative scattering phase shift, and leaves post-collision soliton cores intact ($\mathrm{IPR}$ retention $2.696$, energy drift $7.55 \times 10^{-5}$).
+
+When launched along the three symmetry axes at $|\mathbf{k}| = 0.55$ over $40$ steps (Figure~\ref{fig:isotropy-soliton}b), $D_4$ holds the dynamical soliton speed spread to $2.49\%$ ($0.3314$, $0.3364$, $0.3398$) with peak wavepacket distortion at most $0.127$ and transverse drift below $10^{-15}$, whereas $\mathbb{Z}^4$ spreads speeds by $12.40\%$ ($0.3740$, $0.4052$, $0.4237$) with distortion up to $0.192$, a live dynamical advantage of $4.98\times$. Yet both lattices still step on a single synchronous global clock. Whether removing that global clock barrier improves or degrades Lorentz symmetry is the question we test next.

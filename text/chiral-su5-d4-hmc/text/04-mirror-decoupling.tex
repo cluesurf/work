@@ -1,0 +1,122 @@
+\section{Mirror Decoupling}
+\label{sec:mirror}
+
+Every practical finite-time or finite-fifth-dimension realization of overlap chirality replaces the exact sign function $\sgn(H_W)$ with a smooth filter such as $\tanh(\tau H_W)$, equivalently replacing the chiral projector $\tfrac{1}{2}(I + \sgn H_W)$ with the heat-kernel weight
+\begin{equation}
+\label{eq:heat-weight}
+w(\tau, \lambda) = \frac{1}{1 + e^{-2\tau\lambda}}, \qquad \tanh(\tau\lambda) = 2 w(\tau, \lambda) - 1.
+\end{equation}
+On negative $H_W$ eigenvalues $-\lambda$ ($\lambda > 0$), the residual weight $w(\tau, -\lambda) = (1 + e^{2\tau\lambda})^{-1}$ quantifies mirror-fermion leakage into the physical chiral sector~\cite{ymgroup2026chiral,pollard2026repo}. Because the suppression factor decays exponentially in $2\tau \Delta$, even a small fraction of rough gauge configurations with tiny spectral gaps can dominate the ensemble average. Theorem~\ref{thm:mirror-tail} formalizes this tail-dominance mechanism in Lean~4~\cite{pollard2026repo}.
+
+\needspace{4\baselineskip}
+\begin{theorem}[Ensemble Tail Dominance]
+\label{thm:mirror-tail}
+Let $N \ge 1$ and let $L : \{1, \dots, N\} \to \mathbb{R}_{\ge 0}$ be any nonnegative per-configuration leakage observable.
+\begin{enumerate}
+\item If a subset $S \subseteq \{1, \dots, N\}$ satisfies $L_i \ge c$ for all $i \in S$, then the ensemble mean obeys
+\begin{equation}
+\label{eq:tail-general}
+\frac{1}{N} \sum_{i=1}^N L_i \ge \frac{|S|}{N}\, c.
+\end{equation}
+\item In particular, for any $\tau \ge 0$ and per-configuration positive gap $\lambda_i > 0$, if a nonempty rough subset $S$ satisfies $0 \le \tau \lambda_i \le 1/2$ for every $i \in S$, then the ensemble-averaged mirror leakage satisfies the strict lower bound
+\begin{equation}
+\label{eq:tail-heat}
+\frac{1}{N} \sum_{i=1}^N w(\tau, -\lambda_i) > \frac{|S|}{4 N},
+\end{equation}
+regardless of how small the leakage is on the complementary smooth configurations.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $L_i \ge 0$ everywhere, dropping indices outside $S$ gives $\sum_{i=1}^N L_i \ge \sum_{i \in S} L_i \ge |S| c$, and dividing by $N > 0$ proves~\eqref{eq:tail-general}. On $0 \le u \le 1/2$, $e^{2u} \le e < 3$, so $w(\tau, -\lambda_i) = (1 + e^{2\tau\lambda_i})^{-1} > 1/4$ strictly for each $i \in S$. Summing over the nonempty subset $S$ and bounding the remaining nonnegative terms below by zero yields~\eqref{eq:tail-heat}~\cite{pollard2026repo}.
+\end{proof}
+
+\subsection{Determinant Repulsion}
+
+Evaluating live HMC eigenspectra across $\tau \in \{0.5, 1, 2, 5, 10\}$ tests two coupled effects: whether the dynamical overlap determinant repels the lowest $H_W$ eigenvalue away from zero relative to quenched ensembles at the same $(\beta, \varepsilon_b)$, and how fast worst-case mirror leakage decays on $D_4$ versus $\mathbb{Z}^4$ and unbarriered rough controls.
+
+\begin{table}[tb]
+\centering
+\caption{Dynamical determinant gap repulsion (quenched versus unquenched at matched $\beta, \varepsilon_b$) and worst-case mirror-fermion leakage $w_{\max}(\tau)$ across $\tau \in \{1, 2, 5, 10\}$ on live HMC ensembles.}
+\label{tab:mirror-decoupling}
+\scriptsize
+\renewcommand{\arraystretch}{1.04}
+\setlength{\tabcolsep}{3.7pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Ensemble & $\langle\Delta\rangle$ & $\Delta_{\min}$ & $w_{\max}(\tau{=}1)$ & $w_{\max}(\tau{=}2)$ & $w_{\max}(\tau{=}5)$ & $w_{\max}(\tau{=}10)$ \\
+\midrule
+$\mathrm{SU}(5)$ $D_4$ quenched barrier & $0.855$ & $0.850$ & $0.1542$ & $0.0322$ & $2.01{\times}10^{-4}$ & $4.06{\times}10^{-8}$ \\
+$\mathrm{SU}(5)$ $D_4$ unquenched barrier & $0.912$ & $0.902$ & $0.1413$ & $0.0264$ & $1.21{\times}10^{-4}$ & $1.46{\times}10^{-8}$ \\
+$\mathrm{SU}(5)$ $D_4$ rough Wilson ($\beta{=}2$) & $0.308$ & $0.291$ & $0.3583$ & $0.2376$ & $5.14{\times}10^{-2}$ & $2.93{\times}10^{-3}$ \\
+\addlinespace[2pt]
+$\mathrm{SU}(5)$ $\mathbb{Z}^4$ quenched barrier & $0.382$ & $0.375$ & $0.3207$ & $0.1823$ & $2.29{\times}10^{-2}$ & $5.50{\times}10^{-4}$ \\
+$\mathrm{SU}(5)$ $\mathbb{Z}^4$ unquenched barrier & $0.425$ & $0.423$ & $0.3001$ & $0.1552$ & $1.43{\times}10^{-2}$ & $2.10{\times}10^{-4}$ \\
+$\mathrm{SU}(5)$ $\mathbb{Z}^4$ rough Wilson ($\beta{=}2$) & $0.324$ & $0.307$ & $0.3315$ & $0.1974$ & $2.91{\times}10^{-2}$ & $9.00{\times}10^{-4}$ \\
+\addlinespace[2pt]
+$\mathrm{SU}(2)$ $D_4$ $4^2{\times}2^2$ quenched barrier & $0.638$ & $0.629$ & $0.2212$ & $0.0746$ & $1.84{\times}10^{-3}$ & $3.41{\times}10^{-6}$ \\
+$\mathrm{SU}(2)$ $D_4$ $4^2{\times}2^2$ unquenched barrier & $0.656$ & $0.652$ & $0.2135$ & $0.0686$ & $1.47{\times}10^{-3}$ & $2.17{\times}10^{-6}$ \\
+$\mathrm{SU}(2)$ $\mathbb{Z}^4$ $4{\times}2^3$ unquenched barrier & $0.468$ & $0.429$ & $0.2959$ & $0.1501$ & $1.29{\times}10^{-2}$ & $1.72{\times}10^{-4}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:mirror-decoupling} and Figure~\ref{fig:mirror} confirm both predictions quantitatively. First, turning on the overlap determinant consistently pushes the physical spectral gap upward in all four quenched-versus-unquenched pairs: $+0.057$ on $\mathrm{SU}(5)$ $D_4$, $+0.043$ on $\mathrm{SU}(5)$ $\mathbb{Z}^4$, $+0.018$ on $32$-site $\mathrm{SU}(2)$ $D_4$, and $+0.019$ on $32$-site $\mathrm{SU}(2)$ $\mathbb{Z}^4$. Second, on unquenched $\mathrm{SU}(5)$ with the smooth L{\"u}scher barrier, $D_4$ drives worst-case mirror leakage down to $1.46 \times 10^{-8}$ at $\tau = 10$, four orders of magnitude below the matched $\mathbb{Z}^4$ unquenched barrier ($2.10 \times 10^{-4}$). Third, removing the barrier at $\beta = 2.0$ collapses the $D_4$ spectral gap to $\Delta_{\min} = 0.291$ and causes mirror leakage to surge to $0.238$ at $\tau = 2$ and $2.93 \times 10^{-3}$ at $\tau = 10$, exceeding the smooth $D_4$ barrier ensemble by five orders of magnitude.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm]
+  % Plot box: x from 0 to 10.5 (tau = 0..10 -> x = 1.05 * tau), y from 0 to 4.4 (log10 from -8 to 0 -> y = (log10(w)+8)*0.55)
+  \draw[twZincRule, line width=0.5pt] (0,0) grid[xstep=2.1, ystep=1.1] (10.5,4.4);
+  \draw[twZincInk, line width=0.8pt] (0,0) rectangle (10.5,4.4);
+  \node[font=\scriptsize\bfseries, twZincInk] at (5.25,4.68) {Worst-case dynamical mirror leakage $w_{\max}(\tau)$ for $\mathrm{SU}(5)$ ($\mathbf{10}\oplus\overline{\mathbf{5}}$) on $2^4$};
+  \foreach \tv/\x in {0/0, 2/2.1, 4/4.2, 6/6.3, 8/8.4, 10/10.5} {
+    \draw[twZincInk, line width=0.6pt] (\x,0) -- (\x,-0.08);
+    \node[font=\scriptsize, twZincInk, below=2pt] at (\x,0) {$\tv$};
+  }
+  \node[font=\scriptsize, twZincInk] at (5.25,-0.55) {Heat-kernel smoothing scale $\tau$};
+  \foreach \ev/\y in {-8/0, -6/1.1, -4/2.2, -2/3.3, 0/4.4} {
+    \draw[twZincInk, line width=0.6pt] (0,\y) -- (-0.08,\y);
+    \node[font=\scriptsize, twZincInk, left=2pt] at (0,\y) {$10^{\ev}$};
+  }
+  % D4 unquenched barrier: tau=0.5: 0.2886 (-0.540 -> 4.103), tau=1: 0.1413 (-0.850 -> 3.933), tau=2: 0.02638 (-1.579 -> 3.532), tau=5: 1.208e-4 (-3.918 -> 2.245), tau=10: 1.461e-8 (-7.835 -> 0.091)
+  \draw[twBlue, line width=1.5pt] (0.525,4.103) -- (1.05,3.933) -- (2.10,3.532) -- (5.25,2.245) -- (10.5,0.091);
+  \foreach \x/\y in {0.525/4.103, 1.05/3.933, 2.10/3.532, 5.25/2.245, 10.5/0.091} {
+    \fill[twBlue] (\x,\y) circle (2.2pt);
+  }
+  % Z4 unquenched barrier: tau=0.5: 0.3957 (-0.403 -> 4.178), tau=1: 0.3001 (-0.523 -> 4.112), tau=2: 0.1552 (-0.809 -> 3.955), tau=5: 1.427e-2 (-1.846 -> 3.385), tau=10: 2.095e-4 (-3.679 -> 2.377)
+  \draw[twViolet, line width=1.5pt, dashed] (0.525,4.178) -- (1.05,4.112) -- (2.10,3.955) -- (5.25,3.385) -- (10.5,2.377);
+  \foreach \x/\y in {0.525/4.178, 1.05/4.112, 2.10/3.955, 5.25/3.385, 10.5/2.377} {
+    \fill[twViolet] (\x-0.06,\y-0.06) rectangle (\x+0.06,\y+0.06);
+  }
+  % D4 rough Wilson: tau=0.5: 0.4276 (-0.369 -> 4.197), tau=1: 0.3583 (-0.446 -> 4.155), tau=2: 0.2376 (-0.624 -> 4.057), tau=5: 5.143e-2 (-1.289 -> 3.691), tau=10: 2.931e-3 (-2.533 -> 3.007)
+  \draw[twPink, line width=1.5pt, dotted] (0.525,4.197) -- (1.05,4.155) -- (2.10,4.057) -- (5.25,3.691) -- (10.5,3.007);
+  \foreach \x/\y in {0.525/4.197, 1.05/4.155, 2.10/4.057, 5.25/3.691, 10.5/3.007} {
+    \draw[twPink, line width=1.1pt] (\x,\y) circle (2.2pt);
+  }
+  % Z4 rough Wilson: tau=0.5: 0.4132 (-0.384 -> 4.189), tau=1: 0.3315 (-0.480 -> 4.136), tau=2: 0.1974 (-0.705 -> 4.012), tau=5: 2.914e-2 (-1.535 -> 3.556), tau=10: 9.002e-4 (-3.046 -> 2.725)
+  \draw[twEmerald, line width=1.3pt, dash dot] (0.525,4.189) -- (1.05,4.136) -- (2.10,4.012) -- (5.25,3.556) -- (10.5,2.725);
+  \foreach \x/\y in {0.525/4.189, 1.05/4.136, 2.10/4.012, 5.25/3.556, 10.5/2.725} {
+    \fill[twEmerald] (\x,\y+0.07) -- (\x-0.07,\y-0.06) -- (\x+0.07,\y-0.06) -- cycle;
+  }
+  % Legend box in lower-left
+  \fill[white] (0.25,0.20) rectangle (5.65,1.72);
+  \draw[twZincRule, line width=0.5pt] (0.25,0.20) rectangle (5.65,1.72);
+  \draw[twBlue, line width=1.5pt] (0.45,1.48) -- (1.05,1.48);
+  \fill[twBlue] (0.75,1.48) circle (2.0pt);
+  \node[font=\scriptsize, twZincInk, anchor=west] at (1.18,1.48) {$D_4$ unquenched barrier ($\Delta_{\min}=0.902$)};
+  \draw[twViolet, line width=1.5pt, dashed] (0.45,1.12) -- (1.05,1.12);
+  \fill[twViolet] (0.69,1.06) rectangle (0.81,1.18);
+  \node[font=\scriptsize, twZincInk, anchor=west] at (1.18,1.12) {$\mathbb{Z}^4$ unquenched barrier ($\Delta_{\min}=0.423$)};
+  \draw[twEmerald, line width=1.3pt, dash dot] (0.45,0.76) -- (1.05,0.76);
+  \fill[twEmerald] (0.75,0.82) -- (0.68,0.70) -- (0.82,0.70) -- cycle;
+  \node[font=\scriptsize, twZincInk, anchor=west] at (1.18,0.76) {$\mathbb{Z}^4$ rough Wilson control ($\Delta_{\min}=0.307$)};
+  \draw[twPink, line width=1.5pt, dotted] (0.45,0.40) -- (1.05,0.40);
+  \draw[twPink, line width=1.1pt] (0.75,0.40) circle (2.0pt);
+  \node[font=\scriptsize, twZincInk, anchor=west] at (1.18,0.40) {$D_4$ rough Wilson control ($\Delta_{\min}=0.291$)};
+\end{tikzpicture}
+\caption{Worst-case mirror-fermion leakage $w_{\max}(\tau) = (1 + e^{2\tau\Delta_{\min}})^{-1}$ on live $\mathrm{SU}(5)$ ($\mathbf{10}\oplus\overline{\mathbf{5}}$) HMC ensembles. Admissible barrier sampling on $D_4$ cuts leakage four orders of magnitude below $\mathbb{Z}^4$ at $\tau = 10$, while unbarriered rough controls surge above $10^{-3}$ on both geometries.}
+\label{fig:mirror}
+\end{figure}
+
+Mirror-mode decoupling inside the smooth admissible region still leaves the hardest ingredient of chiral gauge dynamics untouched: the complex phase of the chiral fermion Pfaffian that phase-quenched HMC drops from the sampling weight.

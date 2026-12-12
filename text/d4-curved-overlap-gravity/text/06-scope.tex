@@ -1,0 +1,33 @@
+\section{Scope}
+\label{sec:scope}
+
+The calculations and proofs in Sections~\ref{sec:scalar}--\ref{sec:modular} settle a sharp set of one-loop spectral sign questions on curved four-dimensional $D_4$ complexes, while exposing exactly where discrete induced-gravity audits stop short of dynamical quantum gravity.
+
+\subsection{Established Boundaries}
+
+Taken together, the scalar, overlap, gauge, and modular audits resolve four concrete technical pitfalls. First, discrete curved-space heat traces on $D_4$ must subtract the local-metric flat heat trace $K_{\mathrm{loc}}(t)$ before reading off any curvature coefficient; without that subtraction, $R = 0$ lattice dispersion shifts mask the conformal zero crossing at $\xi = 1/6$ entirely. Second, the bare Neuberger overlap kernel on curved $D_4$ cannot be assumed to inherit the continuum Lichnerowicz sign automatically: at unit Wilson mass $m_0 = 1.0$ and $\alpha_R = 0$, the matrix sign projection yields a strictly repulsive coefficient across all three proper times $t_{\mathrm{ov}} \in \{0.85, 1.25, 1.80\}$, requiring either a modest positive curvature coupling ($\alpha_R \gtrsim 0.15$), a lower Wilson mass ($m_0 < 0.87$), or compensating minimal scalar content.
+
+Third, omitting the Kabat gauge contact term $-6 N_g$ shifts every critical Higgs nonminimal coupling upward by $N_g / N_s$ and hides genuine sign inversions in both Standard Model and grand-unified spectra. With the contact term retained, the minimal Standard Model sits only marginally on the attractive side at minimal coupling ($\xi_H^{\mathrm{crit}} = 1/24$), adding three right-handed neutrinos places conformal coupling on the exact zero boundary ($\xi_H^{\mathrm{crit}} = 1/6$), and minimal $\mathrm{SU}(5)$ and $\mathrm{SO}(10)$ turn repulsive at $\xi_H = 0$ unless scalar content or curvature couplings compensate. Fourth, exact Pauli decompositions on both one-dimensional rings and genuine $D_4$ clusters ($K_4$, $O_6$, $O_8$) demonstrate that higher four-dimensional lattice connectivity enhances rather than suppresses multi-body modular nonlocality, reaching $6.3\%$ in global thermal equilibrium on the octahedral facet $O_6$ and $21\%$--$45\%$ under unitary quenches.
+
+\subsection{Related Work}
+
+Sakharov's induced-gravity proposal~\cite{sakharov1967} and its modern spectral-action and effective-action formulations~\cite{adler1982,chamseddine1997,visser2002} established that one-loop matter fluctuations determine both the magnitude and sign of the induced Newton constant through the heat-kernel coefficient $a_1$~\cite{vassilevich2003}. Kabat identified the negative gauge contact contribution in spin-$1$ entanglement entropy and heat kernels~\cite{kabat1995}, later clarified in terms of conical deficits~\cite{fursaev1997} and electromagnetic edge modes~\cite{donnelly2015}. On the lattice side, Celmaster introduced the $D_4$ body-centered hypercubic geometry for reduced rotational breaking~\cite{celmaster1982}, while Ginsparg, Wilson, and Neuberger formulated exact lattice chiral symmetry via the matrix sign projection~\cite{ginsparg1982,neuberger1998}. Regge calculus provides a coordinate-free discretization of scalar curvature via deficit angles~\cite{regge1961}, and Jacobson connected local modular Hamiltonians to the Einstein equation of state~\cite{jacobson1995,jacobson2016}. Our contribution combines these ingredients into one unified curved-$D_4$ spectral phase map and explicit multi-body modular decomposition backed by deterministic numerical audits and Lean~4 rational proofs~\cite{pollard2026work}.
+
+\subsection{Open Problems}
+
+Four foundational problems remain open beyond the finite-complex one-loop signs audited here.
+
+\paragraph{Nonlinear Einstein dynamics.}
+A positive one-loop $a_1$ coefficient fixes only the sign of the induced Einstein--Hilbert term on a fixed background metric. Deriving nonlinear four-dimensional Einstein field equations dynamically from backreacting discrete matter and metric variables on $D_4$ remains open.
+
+\paragraph{Discrete diffeomorphism invariance.}
+Fixed lattice complexes break continuous diffeomorphism invariance $\mathrm{Diff}(M)$ explicitly. Whether a dynamical triangulation, Regge ensemble, or coarse-grained $D_4$ continuum limit restores full four-dimensional diffeomorphism invariance without inducing unwanted graviton mass or Lorentz-violating terms remains open.
+
+\paragraph{Continuum unquenched convergence.}
+Our curved overlap phase diagram evaluates exact free overlap operators on finite conformal backgrounds ($L_0 = L_\perp = 8, 10$) at fixed proper times $t_{\mathrm{ov}}$. Extending this sign map to larger volumes, genuinely non-conformally-flat curved Regge complexes with nonzero Weyl tensor, and interacting unquenched gauge-fermion ensembles remains open.
+
+\paragraph{Modular locality in dynamics.}
+Our exact Pauli decompositions show that generic interacting quenches and even equilibrium reduced states on $D_4$ clusters acquire substantial three- and four-body modular weight. Identifying whether specific vacuum or large-$N$ renormalization-group fixed points on $D_4$ suppress $w_3$ and $w_4$ asymptotically in the continuum limit remains open.
+
+\paragraph{Acknowledgments.}
+Claude Opus~5.5 assisted during earlier exploratory modeling, experiments, and initial proofs, and Gemini~4 Neon assisted with Lean~4 proof expansion, constructive analyses, adversarial audits, remediation, and manuscript revision. The author takes full responsibility for all mathematical statements, proofs, numerical results, and any remaining errors.

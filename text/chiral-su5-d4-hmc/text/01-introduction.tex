@@ -1,0 +1,32 @@
+\section{Introduction}
+\label{sec:intro}
+
+Regularizing a four-dimensional non-Abelian chiral gauge theory on a Euclidean lattice requires controlling dynamical gauge fluctuations rather than only static or free-field backgrounds~\cite{nielsen1981,kaplan1992,luscher2000}. Although Neuberger overlap fermions~\cite{neuberger1998,neuberger1998b} and five-dimensional domain-wall constructions~\cite{kaplan1992,shamir1993,furman1995} bypass fermion doubling through the Ginsparg--Wilson relation~\cite{ginsparg1982,luscher1998}, moving from Abelian models~\cite{luscher1999} to anomaly-free Georgi--Glashow $\mathrm{SU}(5)$ ($\mathbf{10} \oplus \overline{\mathbf{5}}$)~\cite{georgi1974} exposes sharp dynamical tensions. Unmodified Wilson gauge ensembles~\cite{wilson1974} routinely generate rough plaquettes that violate L{\"u}scher admissibility and close the Hermitian Wilson--Dirac gap $H_W = \gamma_5 D_W(m_0)$. Near-zero modes of $H_W$ simultaneously degrade overlap locality~\cite{hernandez1999}, amplify mirror-fermion leakage in finite-time sign approximations, destabilize chiral staging operators~\cite{ymgroup2026chiral}, and drive severe fluctuations in the complex chiral Pfaffian phase~\cite{troyer2005}. In addition, unbuffered overlap Weyl fermions violate Euclidean reflection positivity at finite lattice spacing~\cite{osterwalder1978,lushao2026}, raising the question of whether gauge averaging or alternative lattice geometry softens or preserves that negativity.
+
+Comparing dynamical ensembles on the four-dimensional root lattice $D_4$ against the standard hypercubic lattice $\mathbb{Z}^4$ separates geometric conditioning improvements from universal lattice obstructions. The $24$-neighbor $D_4$ lattice forms a spherical $5$-design~\cite{celmaster1982,conway1999} whose elementary plaquettes are triangles rather than squares and whose free Wilson doubler band sits nine times narrower than on $\mathbb{Z}^4$. In this work we pair five machine-checked Lean~4 theorems with a deterministic pure-Rust Hybrid Monte Carlo (HMC) engine~\cite{duane1987,fodor2004,pollard2026repo} that integrates both a smooth L{\"u}scher-barrier gauge action and exact analytic overlap determinant forces via Daleckii--Krein divided differences~\cite{daleckii1956}. Every formal claim proved here applies to finite-volume admissible ensembles, Loewner operator bounds, ensemble tail inequalities, and two-functional reflection-positivity transfer, whereas every numerical measurement tests finite tori with exact dense linear algebra rather than infinite-volume continuum extrapolation.
+
+\begin{table}[tb]
+\centering
+\caption{Principal symbols used across the dynamical HMC audit on $D_4$ and $\mathbb{Z}^4$.}
+\label{tab:notation}
+\scriptsize
+\renewcommand{\arraystretch}{1.02}
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Definition \\
+\midrule
+$D_4$, $\mathbb{Z}^4$ & Even-sum $24$-neighbor root lattice $\{x \in \mathbb{Z}^4 : \sum_\mu x_\mu \equiv 0 \pmod 2\}$ and $8$-neighbor hypercubic lattice \\
+$S_b(U)$, $\varepsilon_b$ & Smooth L{\"u}scher-barrier gauge action with Frobenius plaquette wall $\|I - P\|_F < \varepsilon_b$ \\
+$H_W$, $\Delta$, $\kappa(H_W^2)$ & Hermitian Wilson--Dirac kernel $\gamma_5 D_W(m_0)$, spectral gap $\min |\lambda(H_W)|$, and squared condition number \\
+$D_{\mathrm{ov}}(\mu, \tau)$ & Smooth overlap operator $\tfrac{1+\mu}{2} I + \tfrac{1-\mu}{2} \gamma_5 \tanh(\tau H_W)$ with phase-quenched weight $|\det D_{\mathrm{ov}}|$ \\
+$L_f(\lambda, \nu)$ & Loewner divided difference $(f(\lambda) - f(\nu))/(\lambda - \nu)$ governing exact overlap HMC forces \\
+$w(\tau, -\lambda)$ & Heat-kernel mirror-mode leakage weight $(1 + e^{2\tau\lambda})^{-1}$ for negative $H_W$ eigenvalues \\
+$\stage(P, C)$, $\spark$ & Chiral pairing operator $P C P^* + (I-P) C (I-P^*)$ and relative frame-pair phase functional \\
+$\langle e^{i\theta}\rangle_{\mathrm{pq}}$ & Phase-quenched average chiral Pfaffian phase measuring sign-problem severity \\
+$M_X(d)$, $M_Z(d)$ & Gauge-averaged Euclidean time-reflection Gram matrices at buffer $d$ for overlap and $5\mathrm{D}$ Shamir donor \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:notation} collects our notation. Section~\ref{sec:algorithm} constructs the smooth L{\"u}scher-barrier gauge action and exact Daleckii--Krein overlap HMC integrator, proves admissibility and Loewner force bounds, and validates unbiased sampling through time-reversibility and exact determinant reweighting. Section~\ref{sec:volume} tracks multi-volume scaling across four torus geometries on both lattices together with genuine four-dimensional dynamical link-derivative locality. Section~\ref{sec:mirror} analyzes dynamical mirror-fermion decoupling across smoothing scales, determinant gap repulsion, and rough-coupling tail dominance. Section~\ref{sec:pfaffian} evaluates exact local $\mathrm{SU}(5)$ gauge invariance, staging invertibility, and Pfaffian phase broadening across four coupling-roughness regimes. Section~\ref{sec:rp} tests gauge-averaged reflection positivity across four-dimensional overlap, strictly time-local five-dimensional Shamir donors, and naive isotropic five-dimensional $D_4$ donors. Section~\ref{sec:open} proves a formal two-model scope-boundary separation and states the continuum problems that remain open.

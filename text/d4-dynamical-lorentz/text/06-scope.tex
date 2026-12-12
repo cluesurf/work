@@ -1,0 +1,25 @@
+\section{Open Problems}
+\label{sec:scope}
+
+Placing four update schedules side by side on $D_4$ and $\mathbb{Z}^4$ narrows the discrete Lorentz-invariance problem to a single structural bottleneck. On the spatial side, the story is essentially solved at weak coupling: replacing hypercubic $\mathbb{Z}^4$ with $D_4$'s spherical $5$-design cuts fixed-clock directional anisotropy by $167\times$ at $|\mathbf{k}| = 0.40$ ($674\times$ at $|\mathbf{k}| = 0.20$), and deterministic norm-$5$ Hurwitz LPS shells cut the remaining spatial splitting by another $104\times$ with $750$ zero-randomness frames, driving the spatial one-loop electromagnetic speed splitting down to $2.01 \times 10^{-9}$. On the boost side, however, Theorem~\ref{thm:spatial-vs-boost} proves that no purely spatial schedule can erase the $O(\Delta t^2)$ foliation residual of a global clock tick. Reaching astrophysical radiative bounds below $10^{-15}$ without fine-tuning therefore depends on four open problems.
+
+\paragraph{Boost-covariant four-dimensional causal links.}
+Our Poisson and Hurwitz clocks averaged frames inside $\mathrm{SO}(4)$ while leaving the timelike foliation normal $u^\mu = (1, \mathbf{0})$ fixed. Extending deterministic or sprinkled local frames into Lorentzian causal graphs where link orientations sample hyperbolic shells in $\mathrm{SO}^+(3,1)$ without triggering non-unitary ghost modes or infinite-degree divergence remains open~\cite{dowker2004,bombelli2009}.
+
+\paragraph{Dynamical recoil clock closure.}
+Section~\ref{sec:boost} showed that coupling the local clock tick to the excitation Lorentz factor ($\Delta t_{\mathrm{eff}} = \Delta t / \gamma$) suppresses boost speed splitting by $1.56\times$ at $v = 0.6$ and removes the leading $\gamma$-dependent drift. Deriving such local proper-time dilation dynamically from a microscopic gauge-matter-metric coupling rather than prescribing $\gamma$ externally is still an open step.
+
+\paragraph{Radiative loop hierarchy and renormalization.}
+The one-loop speed-splitting proxy $(\alpha / \pi)(\delta_{\mathrm{spatial}} + \delta_{\mathrm{foliation}})$ isolates the leading Collins-Perez-Sudarsky-Urrutia-Vucetich scaling~\cite{collins2004} but does not compute full nonperturbative two-point self-energies for interacting fermions and non-Abelian gauge bosons on $D_4$. Determining whether custodial symmetries or emergent infrared attractors can drive the effective spatial-versus-temporal renormalization mismatch $|Z_x - Z_t|$ below $10^{-15}$ at finite lattice cutoff remains open.
+
+\paragraph{Infinite-volume dynamical soliton stability.}
+Our coupled $\mathrm{SU}(2)$ gauge-matter solitons survive free propagation and head-on collisions cleanly on periodic $L=6$ four-tori with zero external waveguides, conserving norm to $10^{-14}$ and total energy to $2 \times 10^{-4}$. Extending finite-volume survival and directional isotropy to thermodynamic volume $L \to \infty$ with full radiative emission channels remains an open analytical and numerical target.
+
+\subsection{Related Work}
+
+Celmaster~\cite{celmaster1982} first demonstrated that replacing $\mathbb{Z}^4$ by the body-centered hypercubic ($D_4$) lattice eliminates quadratic rotational artifacts in four-dimensional gauge theory, building on the classical sphere-packing and spherical-design geometry of $D_4$ and Hurwitz quaternions~\cite{conway1999,conway2003}. Lubotzky, Phillips, and Sarnak~\cite{lubotzky1986} and Gamburd, Jakobson, and Sarnak~\cite{gamburd1999} established the optimal spectral gap of norm-$5$ Hurwitz prime generators on $\mathrm{SU}(2) \cong S^3$, which we repurpose here as a deterministic zero-randomness frame odometer.
+
+On the relativistic side, Collins et al.~\cite{collins2004} identified the one-loop radiative fine-tuning obstacle for preferred-foliation cutoffs, while Kosteleck{\'y}~\cite{kostelecky2004} and Mattingly~\cite{mattingly2005} cataloged the Standard-Model Extension operators and precision astrophysical constraints on $|\Delta c / c|$. Causal-set theory~\cite{sorkin2003,dowker2004,bombelli2009} addressed preferred foliations by replacing regular grids with Lorentz-invariant Poisson sprinklings. Our contribution bridges these two literatures by testing synchronous grids, local unitary causal queues, Poisson sprinklings, and deterministic Hurwitz odometers inside one common $D_4$ versus $\mathbb{Z}^4$ benchmark and proving formally where spatial frame averaging succeeds and where boost foliation breaking persists.
+
+\paragraph{Acknowledgments.}
+Claude Opus~5.5 assisted during earlier exploratory modeling, experiments, and initial proofs, and Gemini~4 Neon assisted with Lean~4 proof expansion, constructive analyses, adversarial audits, remediation, and manuscript revision. The author takes full responsibility for all mathematical statements, proofs, numerical results, and any remaining errors.

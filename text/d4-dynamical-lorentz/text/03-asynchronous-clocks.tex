@@ -1,0 +1,76 @@
+\section{Asynchronous Clocks}
+\label{sec:async}
+
+A natural reaction to preferred-foliation breaking is to abolish the global synchronization barrier altogether and let every lattice site tick on its own local clock. Does replacing synchronous steps with an asynchronous event-driven causal queue restore Lorentz symmetry, or does it merely trade global foliation artifacts for local update-order errors? Answering this cleanly requires an asynchronous integrator that remains strictly unitary without any global linear solve.
+
+\subsection{Local Link Unitaries}
+
+Decompose the gauge-free kinetic Hamiltonian $H_{\mathrm{kin}} = \sum_e H_e$ into a sum over individual undirected lattice links $e = (x, y)$, where each two-site bond operator acts strictly on the pair $(\psi_x, \psi_y)$ as
+\begin{equation}
+\label{eq:edge-ham}
+H_e \begin{pmatrix} \psi_x \\ \psi_y \end{pmatrix}
+\;=\;
+\frac{w_L}{2} \begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}
+\begin{pmatrix} \psi_x \\ \psi_y \end{pmatrix}.
+\end{equation}
+Because this $2 \times 2$ Hermitian matrix has eigenvalues $0$ and $w_L$, its exact exponential for any local substep $\tau$ takes the closed unitary form
+\begin{equation}
+\label{eq:edge-unitary}
+U_e(\tau) \;=\; \exp(-i \tau H_e) \;=\;
+\frac{1}{2}
+\begin{pmatrix}
+1 + e^{-i w_L \tau} & 1 - e^{-i w_L \tau} \\
+1 - e^{-i w_L \tau} & 1 + e^{-i w_L \tau}
+\end{pmatrix}.
+\end{equation}
+Every application of $U_e(\tau)$ preserves $|\psi_x|^2 + |\psi_y|^2$ identically and touches no sites outside $\{x, y\}$. Coupled with local nonlinear phase rotations $\psi_x \mapsto e^{i \theta_x} \psi_x$, any finite sequence of local link and site updates preserves the global discrete $\ell^2$ norm and cleanly separates localized cores from free-lattice dispersion.
+
+\needspace{4\baselineskip}
+\begin{theorem}[Unitary Norm Conservation and Localization]
+\label{thm:unitary-ipr}
+On any finite $V$-site lattice ($V > 0$) with local density $\rho_x = |\psi_x|^2$:
+\begin{enumerate}
+\item Every local phase rotation and every iterated composition of norm-preserving updates leaves $\sum_{x=1}^V |\psi_x|^2$ invariant for all $n \in \mathbb{N}$.
+\item Every nonnegative density profile with positive total mass obeys $\mathrm{IPR}(\rho) \ge 1/V$, with equality attained by the uniform dispersed profile $\rho_x = N / V$.
+\item If a localized core concentrates fraction $c_0 > 0$ of total mass at a site $x_0$ ($\rho_{x_0} \ge c_0 \sum_x \rho_x$) on a volume satisfying $c_0^2 V > 1$, then
+\begin{equation}
+\label{eq:ipr-sep}
+\mathrm{IPR}(\rho_{\mathrm{unif}}) \;=\; \frac{1}{V} \;<\; c_0^2 \;\le\; \mathrm{IPR}(\rho),
+\qquad
+\frac{\mathrm{IPR}(\rho)}{\mathrm{IPR}(\rho_{\mathrm{unif}})} \;\ge\; c_0^2 V.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows from $\cos^2 \theta_x + \sin^2 \theta_x = 1$ at each site and induction over update compositions. Part~(2) applies Cauchy-Schwarz to $\sum_x \rho_x$, giving $(\sum_x \rho_x)^2 \le V \sum_x \rho_x^2$. For Part~(3), retaining only the $x_0$ term yields $\sum_x \rho_x^2 \ge \rho_{x_0}^2 \ge c_0^2 (\sum_x \rho_x)^2$, and dividing by $\mathrm{IPR}(\rho_{\mathrm{unif}}) = 1/V$ yields~\eqref{eq:ipr-sep}~\cite{pollard2026repo}.
+\end{proof}
+
+\subsection{Causal Queue Dynamics}
+
+To drive asynchronous evolution without violating locality, we assign each site $x$ a deterministic local clock $t_x$ and heterogeneous local tick increment $\Delta t_x \in [0.85 \Delta t, 1.15 \Delta t]$ around mean tick $\Delta t = 0.04$, stored in integer microticks inside a binary min-heap. Popping the site $x$ with minimal $(t_x, \pi_x)$ automatically enforces strict causal neighbor ordering: because $t_x \le t_y$ for every neighbor $y \sim x$ before $x$ fires, advancing $t_x \mapsto t_x + \Delta t_x$ guarantees that the causal clock skew across every edge stays bounded by $|t_x - t_y| \le 1.15 \Delta t$.
+
+When site $x$ fires, it applies $U_e(\Delta t_x / 2)$ sequentially across all incident edges so each undirected link integrates half its step from each endpoint. Because adjacent link operators share a vertex, their commutator $[H_{e_1}, H_{e_2}] \ne 0$ generates a Baker-Campbell-Hausdorff (BCH) update-order residual whenever edges fire sequentially rather than simultaneously. We compare two deterministic tie-breaking policies on $L=6$ four-tori up to physical time $T = 1.12$ at $|\mathbf{k}| = 0.55$: a \emph{lexicographic ordered} queue ($\pi_x = x$, zero initial clock offset) and a \emph{hash-balanced symmetric} queue (SplitMix64 priority keys, initial clock offsets in $[0, 0.5 \Delta t)$, and alternating forward/reverse incident-link sweeps to cancel $O(\Delta t)$ directional sweep bias). Table~\ref{tab:async-live} records the live measurements.
+
+\begin{table}[tb]
+\centering
+\caption{Live asynchronous event-driven causal-queue propagation ($L=6$, $T=1.12$, mean $\Delta t = 0.04$, $15\%$ clock jitter, $|\mathbf{k}| = 0.55$) against synchronous Strang baselines~\cite{pollard2026repo}.}
+\label{tab:async-live}
+\small
+\renewcommand{\arraystretch}{1.02}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Lattice & Queue policy & Events & Max skew/$\Delta t$ & Norm drift & Async $\Delta v/v$ & Sync $\Delta v/v$ & BCH resid. \\
+\midrule
+$D_4$ & Lexicographic ordered & $55{,}695$ & $1.150$ & $3.30 \times 10^{-15}$ & $3.113 \times 10^{-2}$ & $3.070 \times 10^{-2}$ & $1.029 \times 10^{-3}$ \\
+$D_4$ & Hash-balanced sym.    & $55{,}194$ & $1.149$ & $2.21 \times 10^{-14}$ & $3.001 \times 10^{-2}$ & $3.070 \times 10^{-2}$ & $8.646 \times 10^{-3}$ \\
+$\mathbb{Z}^4$ & Lexicographic ordered & $111{,}774$ & $1.150$ & $8.04 \times 10^{-15}$ & $8.654 \times 10^{-2}$ & $8.814 \times 10^{-2}$ & $7.431 \times 10^{-3}$ \\
+$\mathbb{Z}^4$ & Hash-balanced sym.    & $110{,}319$ & $1.149$ & $7.63 \times 10^{-15}$ & $8.706 \times 10^{-2}$ & $8.814 \times 10^{-2}$ & $9.985 \times 10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two clear lessons emerge from Table~\ref{tab:async-live}. First, local causal queues work cleanly as a strictly unitary, barrier-free propagator: over more than $55{,}000$ site events on $D_4$ and $110{,}000$ on $\mathbb{Z}^4$, global norm conservation holds below $2.3 \times 10^{-14}$, neighbor skew stays strictly below $1.15 \Delta t$, and $D_4$ preserves its nearly threefold live directional isotropy lead over $\mathbb{Z}^4$ ($3.00\%$ versus $8.71\%$).
+
+Second, asynchrony by itself does not restore rotational or boost symmetry. Every local update still hops along the fixed crystal axes of $D_4$ or $\mathbb{Z}^4$, so the static spatial anisotropy survives unchanged while non-commuting link unitaries inject an additional finite-$\Delta t$ BCH residual ($1.03 \times 10^{-3}$ in ordered mode and $8.65 \times 10^{-3}$ under initial clock-phase desynchronization on $D_4$). Eliminating directional crystal bias requires rotating the local frame itself across events, which leads directly to random Poisson sprinkling and deterministic Hurwitz odometers.

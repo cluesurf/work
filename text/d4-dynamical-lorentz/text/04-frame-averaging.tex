@@ -1,0 +1,213 @@
+\section{Frame Averaging}
+\label{sec:averaging}
+
+If fixed-orientation updates retain crystal anisotropy even under asynchronous causal queues, what happens when successive ticks rotate the local spatial frame? Two distinct paradigms compete here: random Poisson sprinkling inspired by causal-set theory~\cite{sorkin2003,bombelli2009}, and zero-randomness deterministic Hurwitz-quaternion rotations on $D_4$~\cite{conway2003,lubotzky1986}. Measuring both head to head on an extended eight-direction probe set (the three canonical symmetry axes plus five generic off-axis directions $(1,1,1,0)/\sqrt{3}$, $(2,1,0,0)/\sqrt{5}$, $(2,1,1,0)/\sqrt{6}$, $(3,1,1,1)/\sqrt{12}$, and $(2,2,1,0)/3$) exposes a sharp contrast between shot noise, single-torus obstructions, and full-$S^3$ deterministic equidistribution.
+
+\subsection{Poisson Sprinkling}
+
+In a Poisson-sprinkled causal-set clock, each of $N$ local update frames carries an independent Haar-uniform rotation $R_j \in \mathrm{SO}(4)$ (constructed deterministically via seeded Box-Muller unit-quaternion pairs $x \mapsto q_{L,j} x q_{R,j}^*$) together with an exponential inter-arrival increment $\Delta t_j \sim \mathrm{Exp}(\Delta t)$. Averaging the spatial Laplacian symbol over the $N$ frames yields
+\begin{equation}
+\label{eq:frame-avg-symbol}
+\bar{\Lambda}_{L, N}(\mathbf{k}) \;=\; \frac{1}{N} \sum_{j=1}^{N} \Lambda_L(R_j \mathbf{k}),
+\qquad
+\nabla_{\mathbf{k}} \bar{\Lambda}_{L, N}(\mathbf{k}) \;=\; \frac{1}{N} \sum_{j=1}^{N} R_j^\top \nabla \Lambda_L(R_j \mathbf{k}),
+\end{equation}
+from which the exact effective massless group velocity $v_g(\mathbf{k}) = |\nabla_{\mathbf{k}} \bar{\Lambda}_{L,N}| / (2 \sqrt{\bar{\Lambda}_{L,N}})$ follows by the chain rule.
+
+Because the Haar average of $\Lambda_L(R \mathbf{k})$ over $\mathrm{SO}(4)$ is strictly isotropic, the ensemble mean cancels directional splitting completely. For any finite patch of $N$ events, however, central-limit fluctuations leave a finite-sample shot-noise residual scaling as $O(N^{-1/2})$. Critically, the amplitude multiplying $N^{-1/2}$ is set by the single-frame anisotropy of the underlying stencil: $O(a^4)$ on $D_4$ versus $O(a^2)$ on $\mathbb{Z}^4$. Averaging over six deterministic seed ensembles at $|\mathbf{k}| = 0.40$ confirms both effects cleanly (Table~\ref{tab:pois-hurw}): the fitted log-log decay exponents are $\beta_{D_4} = 0.574$ and $\beta_{\mathbb{Z}^4} = 0.480$, while $D_4$ suppresses finite-sample shot noise below $\mathbb{Z}^4$ by $126.9\times$ at $N = 64$ up to $172.0\times$ at $N = 2048$. Meanwhile, the exponential clock-interval phase factor $\bigl|\frac{1}{N}\sum_j e^{i \omega \Delta t_j}\bigr|$ damps coherent Floquet phase resonances to approximately $0.950$ at $\omega = \sqrt{m^2 + k^2}$, $\Delta t = 0.45$, without eliminating the mean temporal-vs-spatial dispersion shift analyzed in Section~\ref{sec:boost}.
+
+\subsection{Hurwitz Odometers}
+
+A discrete automaton without random number generators needs a deterministic sequence of rotations in $\mathrm{SO}(4)$ that never cycles back onto its starting crystal axes. On $D_4$, norm-$5$ Hurwitz quaternions provide exact arithmetic generators. Left multiplication by $q_5 = 1 + 2i$ scales Euclidean norm by $\sqrt{5}$ and defines the normalized rotation
+\begin{equation}
+\label{eq:rq5-matrix}
+R_{q_5} \;=\; \frac{1}{\sqrt{5}}
+\begin{pmatrix}
+1 & -2 & 0 & 0 \\
+2 &  1 & 0 & 0 \\
+0 &  0 & 1 & -2 \\
+0 &  0 & 2 &  1
+\end{pmatrix} \in \mathrm{SO}(4),
+\qquad
+R_{q_5}^2 \;=\; \frac{1}{5}
+\begin{pmatrix}
+-3 & -4 &  0 &  0 \\
+ 4 & -3 &  0 &  0 \\
+ 0 &  0 & -3 & -4 \\
+ 0 &  0 &  4 & -3
+\end{pmatrix} \in \mathrm{SO}(4, \mathbb{Q}).
+\end{equation}
+Because its double-angle cosine $\cos(2\theta_5) = -3/5$ lies strictly outside Niven's rational-angle set $\{-1, -1/2, 0, 1/2, 1\}$~\cite{niven1956}, $R_{q_5}$ has infinite order in $\mathrm{SO}(4)$: the powers $R_{q_5}^t$ ($t = 0, 1, 2, \dots$) never repeat an axis orientation.
+
+Testing a single-generator odometer $R_{q_5}^t$ reveals an instructive geometric subtlety. Because $R_{q_5}$ acts as simultaneous block rotations in the $(0,1)$ and $(2,3)$ planes, it preserves $k_0^2 + k_1^2$ and $k_2^2 + k_3^2$ separately. On $\mathbb{Z}^4$, iterating $R_{q_5}^t$ up to $N = 750$ frames drives the intra-orbit splitting between $(1,0,0,0)$ and $(1,1,0,0)/\sqrt{2}$ down a thousandfold to $1.507 \times 10^{-5}$, yet the all-axes spread stalls on a hard $S^1$-invariant plateau at $7.564 \times 10^{-3}$ (Table~\ref{tab:pois-hurw}) because $k_0^4 + k_1^4 + k_2^4 + k_3^4$ still separates $(1,0,0,0)$ from $(1,1,1,1)/2$. On $D_4$, where the quartic invariant is already isotropic by Theorem~\ref{thm:moment4}, even the single-generator odometer plunges all-axes anisotropy to $1.621 \times 10^{-7}$ at $N = 750$, over $46{,}000\times$ below $\mathbb{Z}^4$'s single-generator plateau.
+
+\begin{table}[tb]
+\centering
+\caption{Spatial dispersion anisotropy $|\Delta c(\hat{k})/c|$ at $|\mathbf{k}| = 0.40$ across eight probe directions for Poisson-sprinkled frames versus zero-PRNG norm-$5$ Hurwitz odometers~\cite{pollard2026repo}.}
+\label{tab:pois-hurw}
+\scriptsize
+\renewcommand{\arraystretch}{1.04}
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Schedule / Sample size $N$ & $D_4$ full/mean & $\mathbb{Z}^4$ full/mean & Ratio $\mathbb{Z}^4/D_4$ & $D_4$ $1$-gen $R_{q_5}^t$ & $\mathbb{Z}^4$ $1$-gen $R_{q_5}^t$ & $\mathbb{Z}^4$ $1$-gen intra \\
+\midrule
+Poisson $N = 64$   & $6.238 \times 10^{-6}$ & $7.916 \times 10^{-4}$ & $126.9\times$ & -- & -- & -- \\
+Poisson $N = 256$  & $3.145 \times 10^{-6}$ & $4.781 \times 10^{-4}$ & $152.0\times$ & -- & -- & -- \\
+Poisson $N = 1024$ & $1.428 \times 10^{-6}$ & $2.526 \times 10^{-4}$ & $177.0\times$ & -- & -- & -- \\
+Poisson $N = 2048$ & $8.297 \times 10^{-7}$ & $1.427 \times 10^{-4}$ & $172.0\times$ & -- & -- & -- \\
+\midrule
+Hurwitz LPS $d = 1$ ($N = 6$)   & $2.528 \times 10^{-5}$ & $5.428 \times 10^{-3}$ & $214.8\times$ & $6.258 \times 10^{-6}$ & $8.227 \times 10^{-3}$ & $1.052 \times 10^{-4}$ \\
+Hurwitz LPS $d = 2$ ($N = 30$)  & $9.561 \times 10^{-6}$ & $6.701 \times 10^{-4}$ & $70.1\times$  & $9.761 \times 10^{-7}$ & $7.636 \times 10^{-3}$ & $3.461 \times 10^{-5}$ \\
+Hurwitz LPS $d = 3$ ($N = 150$) & $8.268 \times 10^{-6}$ & $1.374 \times 10^{-3}$ & $166.2\times$ & $5.710 \times 10^{-7}$ & $7.600 \times 10^{-3}$ & $6.389 \times 10^{-5}$ \\
+Hurwitz LPS $d = 4$ ($N = 750$) & $8.657 \times 10^{-7}$ & $4.597 \times 10^{-4}$ & $531.0\times$ & $1.621 \times 10^{-7}$ & $7.564 \times 10^{-3}$ & $1.507 \times 10^{-5}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To obtain full deterministic equidistribution over the entire $3$-sphere $S^3 \cong \mathrm{SU}(2)$ without any invariant torus, we replace the single generator $q_5$ by all six non-antipodal norm-$5$ Hurwitz primes
+\begin{equation}
+\label{eq:lps-gens}
+\mathcal{G}_5 \;=\; \frac{1}{\sqrt{5}} \bigl\{\, 1 \pm 2i,\; 1 \pm 2j,\; 1 \pm 2k \,\bigr\} \;\subset\; \mathrm{SU}(2).
+\end{equation}
+These six elements generate the Lubotzky-Phillips-Sarnak (LPS) Ramanujan dense free subgroup of $\mathrm{SU}(2)$~\cite{lubotzky1986,gamburd1999}. Enumerating all reduced words of exact length $d$ yields deterministic shells $\mathcal{S}_d$ of size $|\mathcal{S}_d| = 6 \cdot 5^{d-1}$ ($6, 30, 150, 750$ for $d = 1, 2, 3, 4$), acting by left multiplication on $\mathbb{R}^4$. At depth $d = 4$ ($N = 750$ purely deterministic frames), the LPS Hurwitz odometer drives $D_4$ spatial anisotropy down to $8.657 \times 10^{-7}$, suppressing fixed-clock $D_4$ anisotropy by $104.3\times$, outperforming $\mathbb{Z}^4$ by $531.0\times$, and matching $2048$-sample Poisson sprinkling with $2.73\times$ fewer frames and zero random numbers (Figure~\ref{fig:averaging-scaling}).
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.67, transform shape]
+  % Outer frame
+  \draw[twZincRule, rounded corners=3pt, line width=0.6pt] (-0.25, -0.52) rectangle (16.45, 4.76);
+
+  % Panel (a): D_4 spatial anisotropy vs frame count N (log-log)
+  \node[anchor=west, font=\small\bfseries, text=twZincInk] at (0.08, 4.38) {(a) $D_4$ Frame-Averaging Decay ($|\mathbf{k}| = 0.40$)};
+
+  \draw[twZincInk, ->, line width=0.8pt] (1.35, 0.58) -- (7.22, 0.58);
+  \draw[twZincInk, ->, line width=0.8pt] (1.35, 0.58) -- (1.35, 4.04);
+
+  % y: log10 from -7 (0.58) to -4 (3.88), step 1.10 per decade
+  \foreach \exp/\y in {-7/0.58, -6/1.68, -5/2.78, -4/3.88} {
+    \draw[twZincInk, line width=0.6pt] (1.25, \y) -- (1.35, \y);
+    \draw[twZincRule!60, line width=0.4pt] (1.36, \y) -- (7.05, \y);
+    \node[anchor=east, font=\scriptsize, text=twZinc] at (1.20, \y) {$10^{\exp}$};
+  }
+  \node[font=\scriptsize\bfseries, text=twZincInk, rotate=90] at (0.34, 2.28) {$D_4$ $|\Delta c/c|$};
+
+  % x: log10(N) from 0.5 (1.55) to 3.5 (6.95), scale 1.80 per decade: x = 1.55 + 1.80*(log10(N) - 0.5)
+  \foreach \lbl/\logn in {10/1.0, 100/2.0, 1000/3.0} {
+    \pgfmathsetmacro{\xx}{1.55 + 1.80*(\logn - 0.5)}
+    \draw[twZincInk, line width=0.6pt] (\xx, 0.50) -- (\xx, 0.58);
+    \node[anchor=north, font=\scriptsize, text=twZinc] at (\xx, 0.46) {$\lbl$};
+  }
+  \node[font=\scriptsize\bfseries, text=twZincInk] at (4.35, -0.16) {Frame sample count $N$};
+
+  % Fixed D4 reference line: 9.027e-5 -> log10 = -4.044 -> y = 3.83
+  \draw[twZinc, dashed, line width=0.85pt] (1.40, 3.83) -- (7.00, 3.83);
+  \node[anchor=west, font=\tiny\bfseries, text=twZinc] at (1.55, 3.97) {Fixed synchronous $D_4$ ($9.03 \times 10^{-5}$)};
+
+  % Poisson D4: N=64 (1.806->3.90), 6.238e-6 (-5.205->2.55); N=256 (2.408->4.98), 3.145e-6 (-5.502->2.23);
+  % N=1024 (3.010->6.07), 1.428e-6 (-5.845->1.85); N=2048 (3.311->6.61), 8.297e-7 (-6.081->1.59)
+  \draw[twViolet, line width=1.25pt] (3.90, 2.55) -- (4.98, 2.23) -- (6.07, 1.85) -- (6.61, 1.59);
+  \foreach \pt in {(3.90,2.55),(4.98,2.23),(6.07,1.85),(6.61,1.59)} {
+    \fill[twViolet] \pt circle (2.2pt);
+  }
+  \node[anchor=west, font=\scriptsize\bfseries, text=twViolet] at (4.45, 2.68) {Poisson ($N^{-0.57}$)};
+
+  % Hurwitz LPS D4: N=6 (0.778->2.05), 2.528e-5 (-4.597->3.22); N=30 (1.477->3.31), 9.561e-6 (-5.019->2.76);
+  % N=150 (2.176->4.57), 8.268e-6 (-5.083->2.69); N=750 (2.875->5.83), 8.657e-7 (-6.063->1.61)
+  \draw[twBlue, line width=1.3pt] (2.05, 3.22) -- (3.31, 2.76) -- (4.57, 2.69) -- (5.83, 1.61);
+  \foreach \pt in {(2.05,3.22),(3.31,2.76),(4.57,2.69),(5.83,1.61)} {
+    \fill[twBlue] \pt circle (2.3pt);
+  }
+  \node[anchor=west, font=\scriptsize\bfseries, text=twBlue] at (2.15, 3.40) {Hurwitz LPS ($S^3$)};
+
+  % Single-gen q5 D4: N=6 (2.05), 6.258e-6 (-5.204->2.56); N=30 (3.31), 9.761e-7 (-6.010->1.67);
+  % N=150 (4.57), 5.710e-7 (-6.243->1.41); N=750 (5.83), 1.621e-7 (-6.790->0.81)
+  \draw[twEmerald, line width=1.25pt] (2.05, 2.56) -- (3.31, 1.67) -- (4.57, 1.41) -- (5.83, 0.81);
+  \foreach \pt in {(2.05,2.56),(3.31,1.67),(4.57,1.41),(5.83,0.81)} {
+    \fill[twEmerald] \pt circle (2.1pt);
+  }
+  \node[anchor=west, font=\scriptsize\bfseries, text=twEmerald] at (2.20, 1.05) {Single $R_{q_5}^t$ (on $D_4$)};
+
+  % Divider
+  \draw[twZincRule, line width=0.6pt] (7.52, -0.34) -- (7.52, 4.56);
+
+  % Panel (b): Z^4 spatial anisotropy vs frame count N (log-log)
+  \node[anchor=west, font=\small\bfseries, text=twZincInk] at (7.84, 4.38) {(b) $\mathbb{Z}^4$ Decay and $S^1$ Plateau ($|\mathbf{k}| = 0.40$)};
+
+  \draw[twZincInk, ->, line width=0.8pt] (9.02, 0.58) -- (16.05, 0.58);
+  \draw[twZincInk, ->, line width=0.8pt] (9.02, 0.58) -- (9.02, 4.04);
+
+  % y: log10 from -5 (0.58) to -1 (3.86), step 0.82 per decade
+  \foreach \exp/\y in {-5/0.58, -4/1.40, -3/2.22, -2/3.04, -1/3.86} {
+    \draw[twZincInk, line width=0.6pt] (8.92, \y) -- (9.02, \y);
+    \draw[twZincRule!60, line width=0.4pt] (9.03, \y) -- (15.90, \y);
+    \node[anchor=east, font=\scriptsize, text=twZinc] at (8.86, \y) {$10^{\exp}$};
+  }
+  \node[font=\scriptsize\bfseries, text=twZincInk, rotate=90] at (8.02, 2.28) {$\mathbb{Z}^4$ $|\Delta c/c|$};
+
+  % x: log10(N) from 0.5 (9.22) to 3.5 (15.52), scale 2.10 per decade? Keep 1.80: 9.22 + 1.80*(logn - 0.5)
+  \foreach \lbl/\logn in {10/1.0, 100/2.0, 1000/3.0} {
+    \pgfmathsetmacro{\xx}{9.22 + 1.80*(\logn - 0.5)}
+    \draw[twZincInk, line width=0.6pt] (\xx, 0.50) -- (\xx, 0.58);
+    \node[anchor=north, font=\scriptsize, text=twZinc] at (\xx, 0.46) {$\lbl$};
+  }
+  \node[font=\scriptsize\bfseries, text=twZincInk] at (12.45, -0.16) {Frame sample count $N$};
+
+  % Fixed Z4 reference: 1.510e-2 -> log10 = -1.821 -> y = 0.58 + 0.82*3.179 = 3.19
+  \draw[twZinc, dashed, line width=0.85pt] (9.08, 3.19) -- (15.70, 3.19);
+  \node[anchor=west, font=\tiny\bfseries, text=twZinc] at (9.20, 3.35) {Fixed synchronous $\mathbb{Z}^4$ ($1.51 \times 10^{-2}$)};
+
+  % Single-gen q5 Z4 all-axes plateau: ~7.6e-3 -> log10 = -2.12 -> y = 2.94
+  % N=6 (9.72), 8.227e-3 (-2.085->2.97); N=30 (10.98), 7.636e-3 (-2.117->2.94);
+  % N=150 (12.24), 7.600e-3 (-2.119->2.94); N=750 (13.50), 7.564e-3 (-2.121->2.94)
+  \draw[twPink, line width=1.25pt] (9.72, 2.97) -- (10.98, 2.94) -- (12.24, 2.94) -- (13.50, 2.94);
+  \foreach \pt in {(9.72,2.97),(10.98,2.94),(12.24,2.94),(13.50,2.94)} {
+    \fill[twPink] \pt circle (2.1pt);
+  }
+  \node[anchor=west, font=\scriptsize\bfseries, text=twPink] at (11.10, 2.74) {Single $R_{q_5}^t$ $S^1$ plateau};
+
+  % Hurwitz LPS Z4: N=6 (9.72), 5.428e-3 (-2.265->2.82); N=30 (10.98), 6.701e-4 (-3.174->2.08);
+  % N=150 (12.24), 1.374e-3 (-2.862->2.33); N=750 (13.50), 4.597e-4 (-3.338->1.94)
+  \draw[twBlue, line width=1.3pt] (9.72, 2.82) -- (10.98, 2.08) -- (12.24, 2.33) -- (13.50, 1.94);
+  \foreach \pt in {(9.72,2.82),(10.98,2.08),(12.24,2.33),(13.50,1.94)} {
+    \fill[twBlue] \pt circle (2.2pt);
+  }
+  \node[anchor=west, font=\scriptsize\bfseries, text=twBlue] at (12.35, 2.42) {Hurwitz LPS ($S^3$)};
+
+  % Poisson Z4: N=64 (11.57), 7.916e-4 (-3.101->2.14); N=256 (12.65), 4.781e-4 (-3.320->1.96);
+  % N=1024 (13.74), 2.526e-4 (-3.598->1.73); N=2048 (14.28), 1.427e-4 (-3.846->1.53)
+  \draw[twViolet, line width=1.25pt] (11.57, 2.14) -- (12.65, 1.96) -- (13.74, 1.73) -- (14.28, 1.53);
+  \foreach \pt in {(11.57,2.14),(12.65,1.96),(13.74,1.73),(14.28,1.53)} {
+    \fill[twViolet] \pt circle (2.2pt);
+  }
+  \node[anchor=west, font=\scriptsize\bfseries, text=twViolet] at (11.65, 1.24) {Poisson ($N^{-0.48}$)};
+
+  % Single-gen intra-orbit Z4: N=6 (9.72), 1.052e-4 (-3.978->1.42); N=30 (10.98), 3.461e-5 (-4.461->1.02);
+  % N=150 (12.24), 6.389e-5 (-4.195->1.24); N=750 (13.50), 1.507e-5 (-4.822->0.73)
+  \draw[twEmerald, densely dotted, line width=1.2pt] (9.72, 1.42) -- (10.98, 1.02) -- (12.24, 1.24) -- (13.50, 0.73);
+  \node[anchor=west, font=\tiny\bfseries, text=twEmerald] at (9.45, 0.76) {Intra-orbit $(1000){\leftrightarrow}(1100)$};
+\end{tikzpicture}
+\caption{Frame-averaged spatial dispersion anisotropy at $|\mathbf{k}| = 0.40$~\cite{pollard2026repo}. (a) On $D_4$, both Poisson sprinkling ($N^{-0.57}$) and zero-PRNG norm-$5$ Hurwitz LPS shells suppress anisotropy past $10^{-6}$, while $D_4$'s quartic isotropy lets even single-generator $R_{q_5}^t$ reach $1.62 \times 10^{-7}$ at $N=750$. (b) On $\mathbb{Z}^4$, single-generator $R_{q_5}^t$ cancels intra-orbit splitting yet stalls at an $S^1$-invariant plateau ($7.56 \times 10^{-3}$), requiring full-$S^3$ LPS or Poisson averaging.}
+\label{fig:averaging-scaling}
+\end{figure}
+
+Even more strikingly, the quartic $O(a^2)$ anisotropy of $\mathbb{Z}^4$ can be cancelled identically by a tiny exact three-frame rational average rooted in the $24$-cell's partition into three disjoint hyperoctahedra. Defining the even- and odd-parity Hadamard orthogonal frames $H_4^+, H_4^- \in \mathrm{O}(4, \mathbb{Q})$ via
+\begin{equation}
+\label{eq:hadamard-frames}
+H_4^+ \;=\; \frac{1}{2}
+\begin{pmatrix}
+1 &  1 &  1 &  1 \\
+1 & -1 &  1 & -1 \\
+1 &  1 & -1 & -1 \\
+1 & -1 & -1 &  1
+\end{pmatrix},
+\qquad
+H_4^- \;=\; \frac{1}{2}
+\begin{pmatrix}
+-1 &  1 &  1 &  1 \\
+ 1 & -1 &  1 &  1 \\
+ 1 &  1 & -1 &  1 \\
+ 1 &  1 &  1 & -1
+\end{pmatrix},
+\end{equation}
+we prove in Theorem~\ref{thm:spatial-vs-boost} that averaging $Q_{\mathbb{Z}^4}(\mathbf{k}) = \sum_\mu k_\mu^4$ over $\{I_4, H_4^+, H_4^-\}$ yields $\tfrac{1}{2}|\mathbf{k}|^4$ identically for all $\mathbf{k} \in \mathbb{R}^4$. Spatial directional anisotropy can therefore be removed both deterministically and completely. Yet does eliminating spatial anisotropy restore full $3+1$-dimensional Lorentz invariance? The answer is no, for an exact algebraic reason that affects every schedule sharing a global clock.

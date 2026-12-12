@@ -1,37 +1,36 @@
 \section{Typicality Concentration}
 \label{sec:typicality}
 
-Envariance fixes the weight $p$ of each outcome in a single trial, yet experimental probability is read from empirical frequencies across $N$ repeated runs. A central pitfall in quantum foundations is to conflate Hilbert-space Born weight with naive unweighted branch counting~\cite{everett1957,caves2005}. When a binary source with Born weights $(p, 1 - p)$ is measured $N$ times, the branching tree contains $2^N$ orthogonal histories regardless of $p$. Counting histories with equal weight always concentrates near frequency $1/2$, driving the unweighted fraction of Born-typical histories toward zero whenever $p \ne 1/2$.
+Envariance fixes the single-trial weight $p$, yet laboratory probabilities appear as empirical frequencies across $N$ repeated runs. A classic confusion in quantum foundations is to identify Born weight with unweighted branch counting~\cite{everett1957,caves2005}. Across $N$ binary measurements, the branching tree contains $2^N$ histories regardless of $p$: weighting every history equally always concentrates near frequency $1/2$, sending the unweighted fraction of Born-typical histories to zero whenever $p \ne 1/2$.
 
-Evaluating finite-$N$ typicality directly separates the two measures without invoking infinite-tensor-product limits. For a binary trial with rational weight $p = p_{\mathrm{num}} / p_{\mathrm{den}} \in (0, 1)$ and rational tolerance $\varepsilon = \varepsilon_{\mathrm{num}} / \varepsilon_{\mathrm{den}} > 0$, define the $\varepsilon$-typical count set $A_{N, p, \varepsilon} = \{k \in \{0, \dots, N\} : \lvert k/N - p \rvert \le \varepsilon\}$. The Born typicality weight, its tail weight, and the unweighted typical branch fraction are
-\begin{equation}
+Evaluating finite-$N$ typicality avoids infinite-tensor-product limits altogether. For rational $p \in (0, 1)$ and tolerance $\varepsilon > 0$, let $A_{N, p, \varepsilon} = \{k \in \{0, \dots, N\} : \lvert k/N - p \rvert \le \varepsilon\}$. The Born typicality weight, Born tail weight, and unweighted typical branch fraction are
+\begin{align}
 \label{eq:typicality-defs}
-W_{\mathrm{typ}}(N, \varepsilon) \;=\; \sum_{k \in A_{N, p, \varepsilon}} \binom{N}{k} p^k (1 - p)^{N - k},
+W_{\mathrm{typ}}(N, \varepsilon) &\;=\; \sum_{k \in A_{N, p, \varepsilon}} \binom{N}{k} p^k (1 - p)^{N - k},
 \qquad
-W_{\mathrm{tail}}(N, \varepsilon) \;=\; 1 - W_{\mathrm{typ}}(N, \varepsilon),
-\qquad
-C_{\mathrm{typ}}(N, \varepsilon) \;=\; 2^{-N} \sum_{k \in A_{N, p, \varepsilon}} \binom{N}{k}.
-\end{equation}
-Under the Born measure, standard large-deviation bounds control the tail at every finite $N$~\cite{chernoff1952,hoeffding1963}. Let $\DKL(a \,\|\, p) = a \ln(a/p) + (1 - a)\ln((1 - a)/(1 - p))$ denote the binary Kullback--Leibler divergence. Then every binomial ensemble satisfies both the Hoeffding bound and the sharper two-sided Chernoff--Kullback--Leibler bound:
+W_{\mathrm{tail}}(N, \varepsilon) \;=\; 1 - W_{\mathrm{typ}}(N, \varepsilon), \\
+C_{\mathrm{typ}}(N, \varepsilon) &\;=\; 2^{-N} \sum_{k \in A_{N, p, \varepsilon}} \binom{N}{k}.
+\end{align}
+Letting $\DKL(a \,\|\, p) = a \ln(a/p) + (1 - a)\ln((1 - a)/(1 - p))$, every finite binomial ensemble obeys both the two-sided Chernoff--Kullback--Leibler bound and the Hoeffding bound~\cite{chernoff1952,hoeffding1963}:
 \begin{equation}
 \label{eq:hoeffding-chernoff}
 W_{\mathrm{tail}}(N, \varepsilon)
-\;\le\; B_{\mathrm{KL}}(N, p, \varepsilon)
-\;=\; e^{-N \DKL(p - \varepsilon \,\|\, p)} + e^{-N \DKL(p + \varepsilon \,\|\, p)}
-\;\le\; 2 e^{-N d_{\min}(p, \varepsilon)}
-\;\le\; 2 e^{-2 N \varepsilon^2},
+\le B_{\mathrm{KL}}(N, p, \varepsilon)
+= e^{-N \DKL(p - \varepsilon \,\|\, p)} + e^{-N \DKL(p + \varepsilon \,\|\, p)}
+\le 2 e^{-N d_{\min}(p, \varepsilon)}
+\le 2 e^{-2 N \varepsilon^2},
 \end{equation}
-where $d_{\min}(p, \varepsilon) = \min\{\DKL(p - \varepsilon \,\|\, p),\, \DKL(p + \varepsilon \,\|\, p)\}$ (with one-sided truncation if $p \pm \varepsilon \notin (0, 1)$). For a ternary outcome with weights $(p_0, p_1, p_2)$, defining joint typicality by $\max_{i} \lvert n_i / N - p_i \rvert \le \varepsilon$ yields exact multinomial Born weights against $3^{-N}$ unweighted counting, bounded above by the marginal union envelopes $\sum_{i=0}^{2} B_{\mathrm{KL}}(N, p_i, \varepsilon)$ and $6 e^{-2 N \varepsilon^2}$.
+with $d_{\min}(p, \varepsilon) = \min\{\DKL(p - \varepsilon \,\|\, p),\, \DKL(p + \varepsilon \,\|\, p)\}$. For ternary weights $(p_0, p_1, p_2)$ under joint typicality $\max_i \lvert n_i/N - p_i \rvert \le \varepsilon$, marginal union bounds $\sum_{i=0}^{2} B_{\mathrm{KL}}(N, p_i, \varepsilon)$ and $6 e^{-2 N \varepsilon^2}$ govern the exact multinomial Born tail against $3^{-N}$ unweighted counting.
 
-To audit both exact arithmetic and deep exponential decay, we combine two deterministic computations~\cite{pollard2026work}. At small $N \le 20$, checked $128$-bit integer arithmetic computes exact rational numerators and denominators with zero rounding (checking $\sum_k \binom{N}{k} p_{\mathrm{num}}^k q_{\mathrm{num}}^{N-k} = p_{\mathrm{den}}^N$ identically). At larger $N \in \{32, 64, 128, 256, 512\}$ with $\varepsilon \in \{1/8, 1/16\}$, deterministic prefix log-factorial tables and separate log-sum-exp accumulators for typical and tail indices evaluate both $W_{\mathrm{typ}}$ and $W_{\mathrm{tail}}$ down to $10^{-18}$ without overflow or catastrophic cancellation. Cross-checking the log-space evaluator against exact integer arithmetic at $N \in \{8, 16, 20\}$ matches to better than $10^{-12}$, and normalization errors $\lvert W_{\mathrm{typ}} + W_{\mathrm{tail}} - 1 \rvert$ remain below $4 \times 10^{-12}$ through $N = 512$.
+We combine checked $128$-bit integer arithmetic at $N \le 20$ (exact rational sums equal to $1$) with deterministic prefix log-factorial and separate typical/tail log-sum-exp sweeps across $N \in \{32, 64, 128, 256, 512\}$ at $\varepsilon \in \{1/8, 1/16\}$~\cite{pollard2026work}. At $N \in \{8, 16, 20\}$ the log-space evaluator matches exact integer arithmetic to better than $10^{-12}$, and normalization errors remain below $4 \times 10^{-12}$ through $N = 512$.
 
 \begin{table}[tb]
 \centering
 \caption{Large-$N$ log-space binomial typicality sweep comparing exact Born tail weight $W_{\mathrm{tail}}$ against Chernoff--KL ($B_{\mathrm{KL}}$), Hoeffding ($2 e^{-2N\varepsilon^2}$), and unweighted branch fraction $C_{\mathrm{typ}}$~\cite{pollard2026work}.}
 \label{tab:large-n-binomial}
 \scriptsize
-\renewcommand{\arraystretch}{0.99}
-\setlength{\tabcolsep}{4.6pt}
+\renewcommand{\arraystretch}{0.98}
+\setlength{\tabcolsep}{4.2pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
 Ensemble $(p, \varepsilon)$ & Trials $N$ & Born $W_{\mathrm{typ}}$ & Born tail $W_{\mathrm{tail}}$ & Chernoff $B_{\mathrm{KL}}$ & Hoeffding & Unweighted $C_{\mathrm{typ}}$ \\
@@ -56,40 +55,38 @@ $(1/2,\, 1/8)$ & $512$ & $1 - 9.99{\times}10^{-9}$ & $9.986 \times 10^{-9}$ & $1
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:large-n-binomial} and Table~\ref{tab:trinomial-and-exact} exhibit the separation cleanly. For $(p, \varepsilon) = (1/3, 1/8)$, the Born tail falls below $10^{-2}$ by $N = 128$ ($2.658 \times 10^{-3}$) and reaches $2.727 \times 10^{-9}$ at $N = 512$, well inside the Chernoff--KL envelope ($3.913 \times 10^{-8}$) and Hoeffding envelope ($2.251 \times 10^{-7}$), while unweighted branch counting declines from $0.298$ to $0.0286$. Tightening the window to $\varepsilon = 1/16$ or increasing asymmetry to $p = 1/4$ sharpens the contrast: at $(p, \varepsilon) = (1/4, 1/16)$ and $N = 512$, Born typicality reaches $0.99909$ whereas unweighted typical branches shrink to $6.549 \times 10^{-18}$. In the symmetric control $(p, \varepsilon) = (1/2, 1/8)$, the Born and unweighted distributions coincide identically ($W_{\mathrm{typ}} = C_{\mathrm{typ}} = 1 - 9.986 \times 10^{-9}$), confirming that branch counting agrees with quantum probabilities only when every outcome carries equal weight. The trinomial ensemble $(3/6, 2/6, 1/6)$ in Table~\ref{tab:trinomial-and-exact} displays the same exponential split: at $N = 512$ and $\varepsilon = 1/8$, the Born tail falls to $1.265 \times 10^{-8}$, while at $\varepsilon = 1/16$ unweighted typical branches drop to $7.670 \times 10^{-10}$.
-
 \begin{table}[tb]
 \centering
-\caption{Exact integer small-$N$ binomial audit ($p = 1/3$, $\varepsilon = 1/8$) and large-$N$ log-space trinomial sweep for $(p_0, p_1, p_2) = (1/2, 1/3, 1/6)$ with marginal union Chernoff--KL and Hoeffding envelopes~\cite{pollard2026work}.}
+\caption{Exact integer small-$N$ binomial audit ($p = 1/3$, $\varepsilon = 1/8$) and large-$N$ log-space trinomial sweep for $(1/2, 1/3, 1/6)$ with marginal union Chernoff--KL and Hoeffding bounds~\cite{pollard2026work}.}
 \label{tab:trinomial-and-exact}
 \scriptsize
-\renewcommand{\arraystretch}{0.99}
-\setlength{\tabcolsep}{4.6pt}
+\renewcommand{\arraystretch}{0.98}
+\setlength{\tabcolsep}{4.0pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
-Ensemble / Mode & Trials $N$ & Born $W_{\mathrm{typ}}$ & Born tail $W_{\mathrm{tail}}$ & Chernoff union & Hoeffding union & Unweighted $C_{\mathrm{typ}}$ \\
+Ensemble & $N$ & Born $W_{\mathrm{typ}}$ & Born tail $W_{\mathrm{tail}}$ & Chernoff & Hoeffding & Unweighted $C_{\mathrm{typ}}$ \\
 \midrule
-Binomial $(1/3, 1/8)$, exact & $4$ & $32/81 = 0.3951$ & $49/81 = 0.6049$ & $1.000$ & $1.000$ & $4/16 = 0.2500$ \\
-Binomial $(1/3, 1/8)$, exact & $12$ & $340{,}736 / 3^{12} = 0.6412$ & $0.3588$ & $1.000$ & $1.000$ & $1{,}507/4{,}096 = 0.3679$ \\
-Binomial $(1/3, 1/8)$, exact & $20$ & $2{,}638{,}077{,}952 / 3^{20} = 0.7566$ & $0.2434$ & $0.9783$ & $1.000$ & $425{,}714/2^{20} = 0.4060$ \\
+Binomial $(1/3, 1/8)$, exact & $4$ & $0.3951$ ($32/81$) & $0.6049$ & $1.000$ & $1.000$ & $0.2500$ ($4/16$) \\
+Binomial $(1/3, 1/8)$, exact & $12$ & $0.6412$ & $0.3588$ & $1.000$ & $1.000$ & $0.3679$ ($1{,}507/2^{12}$) \\
+Binomial $(1/3, 1/8)$, exact & $20$ & $0.7566$ & $0.2434$ & $0.9783$ & $1.000$ & $0.4060$ ($425{,}714/2^{20}$) \\
 \midrule
 Trinomial $(3,2,1)/6$, $\varepsilon{=}1/8$ & $64$ & $0.938903$ & $6.110 \times 10^{-2}$ & $5.230 \times 10^{-1}$ & $8.120 \times 10^{-1}$ & $1.211 \times 10^{-1}$ \\
 Trinomial $(3,2,1)/6$, $\varepsilon{=}1/8$ & $128$ & $0.994325$ & $5.675 \times 10^{-3}$ & $5.862 \times 10^{-2}$ & $1.099 \times 10^{-1}$ & $7.133 \times 10^{-2}$ \\
 Trinomial $(3,2,1)/6$, $\varepsilon{=}1/8$ & $256$ & $0.999936$ & $6.385 \times 10^{-5}$ & $8.673 \times 10^{-4}$ & $2.013 \times 10^{-3}$ & $2.422 \times 10^{-2}$ \\
 Trinomial $(3,2,1)/6$, $\varepsilon{=}1/8$ & $512$ & $1 - 1.27{\times}10^{-8}$ & $1.265 \times 10^{-8}$ & $2.288 \times 10^{-7}$ & $6.752 \times 10^{-7}$ & $4.454 \times 10^{-3}$ \\
-\midrule
 Trinomial $(3,2,1)/6$, $\varepsilon{=}1/16$ & $256$ & $0.933679$ & $6.632 \times 10^{-2}$ & $5.328 \times 10^{-1}$ & $8.120 \times 10^{-1}$ & $5.799 \times 10^{-6}$ \\
 Trinomial $(3,2,1)/6$, $\varepsilon{=}1/16$ & $512$ & $0.993746$ & $6.254 \times 10^{-3}$ & $5.992 \times 10^{-2}$ & $1.099 \times 10^{-1}$ & $7.670 \times 10^{-10}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+Tables~\ref{tab:large-n-binomial}--\ref{tab:trinomial-and-exact} and Figure~\ref{fig:typicality-and-cycles}(a) exhibit the resulting exponential divergence. Across every asymmetric ensemble, the exact Born tail drops below $10^{-2}$ by moderate trial counts and past $10^{-8}$ at $N = 512$ (for example $2.73 \times 10^{-9}$ at $p = 1/3$, $\varepsilon = 1/8$), remaining strictly below both the Chernoff--KL and Hoeffding envelopes, while unweighted branch counting declines toward zero (shrinking below $10^{-17}$ at $p = 1/4$, $\varepsilon = 1/16$). Only in the symmetric control $p = 1/2$ do the two weights coincide identically. The trinomial ensemble $(1/2, 1/3, 1/6)$ confirms the same separation under joint typicality, with Born tail weights falling below $10^{-7}$ at $\varepsilon = 1/8$ while unweighted typicality collapses past $10^{-9}$ at $\varepsilon = 1/16$.
+
 \begin{figure}[tb]
 \centering
-\begin{tikzpicture}[>=Stealth, scale=0.67, transform shape]
+\begin{tikzpicture}[>=Stealth, scale=0.66, transform shape]
   \draw[twZincRule, rounded corners=3pt, line width=0.6pt] (-0.25, -0.50) rectangle (16.45, 4.70);
 
-  % Panel (a): Born Typicality Concentration vs Unweighted Branch Collapse (eps = 1/8)
   \node[anchor=west, font=\small\bfseries, text=twZincInk] at (0.08, 4.34) {(a) Typicality Concentration ($\varepsilon = 1/8$)};
 
   \draw[twZincInk, ->, line width=0.8pt] (1.30, 0.62) -- (7.18, 0.62);
@@ -108,44 +105,36 @@ Trinomial $(3,2,1)/6$, $\varepsilon{=}1/16$ & $512$ & $0.993746$ & $6.254 \times
   }
   \node[font=\scriptsize\bfseries, text=twZincInk] at (4.24, -0.16) {Repeated trials $N$};
 
-  % Born typicality p = 1/4 (emerald)
   \draw[twEmerald, line width=1.15pt] (1.75, 1.89) -- (2.58, 3.19) -- (3.41, 3.43) -- (4.24, 3.58) -- (5.07, 3.62) -- (5.90, 3.62) -- (6.73, 3.62);
   \foreach \pt in {(1.75,1.89),(2.58,3.19),(3.41,3.43),(4.24,3.58),(5.07,3.62),(5.90,3.62),(6.73,3.62)} {
     \fill[twEmerald] \pt circle (1.9pt);
   }
 
-  % Born typicality p = 1/3 (blue)
   \draw[twBlue, line width=1.25pt] (1.75, 1.81) -- (2.58, 2.74) -- (3.41, 3.22) -- (4.24, 3.52) -- (5.07, 3.61) -- (5.90, 3.62) -- (6.73, 3.62);
   \foreach \pt in {(1.75,1.81),(2.58,2.74),(3.41,3.22),(4.24,3.52),(5.07,3.61),(5.90,3.62),(6.73,3.62)} {
     \fill[twBlue] \pt circle (2.1pt);
   }
-  \node[anchor=west, font=\scriptsize\bfseries, text=twBlue] at (3.65, 3.86) {Born $1 - O(e^{-N \DKL})$ ($p{=}1/3, 1/4$)};
+  \node[anchor=east, font=\scriptsize\bfseries, text=twBlue] at (7.05, 3.90) {Born $1 - O(e^{-N \DKL})$ ($p{=}1/3, 1/4$)};
 
-  % Chernoff-KL lower bound 1 - B_KL for p = 1/3 (violet dashed)
   \draw[twViolet, dashed, line width=1.05pt] (3.41, 1.71) -- (4.24, 3.01) -- (5.07, 3.56) -- (5.90, 3.62) -- (6.73, 3.62);
-  \node[anchor=west, font=\scriptsize\bfseries, text=twViolet] at (3.72, 2.52) {$1 - B_{\mathrm{KL}}$ ($p{=}1/3$)};
+  \node[anchor=west, font=\scriptsize\bfseries, text=twViolet, fill=white, inner sep=1pt] at (4.42, 2.66) {$1 - B_{\mathrm{KL}}$ ($p{=}1/3$)};
 
-  % Unweighted branch fraction p = 1/3 (pink)
   \draw[twPink, line width=1.25pt] (1.75, 1.37) -- (2.58, 1.79) -- (3.41, 1.51) -- (4.24, 1.42) -- (5.07, 1.12) -- (5.90, 0.90) -- (6.73, 0.71);
   \foreach \pt in {(1.75,1.37),(2.58,1.79),(3.41,1.51),(4.24,1.42),(5.07,1.12),(5.90,0.90),(6.73,0.71)} {
     \fill[twPink] \pt circle (2.0pt);
   }
-  \node[anchor=west, font=\scriptsize\bfseries, text=twPink] at (4.40, 1.70) {Unweighted ($p{=}1/3$)};
+  \node[anchor=east, font=\scriptsize\bfseries, text=twPink, fill=white, inner sep=1pt] at (7.05, 1.66) {Unweighted ($p{=}1/3$)};
 
-  % Unweighted branch fraction p = 1/4 (zinc)
   \draw[twZinc, line width=1.10pt] (1.75, 1.37) -- (2.58, 1.30) -- (3.41, 0.94) -- (4.24, 0.71) -- (5.07, 0.63) -- (5.90, 0.62) -- (6.73, 0.62);
   \foreach \pt in {(1.75,1.37),(2.58,1.30),(3.41,0.94),(4.24,0.71),(5.07,0.63),(5.90,0.62),(6.73,0.62)} {
     \fill[twZinc] \pt circle (1.8pt);
   }
-  \node[anchor=west, font=\scriptsize\bfseries, text=twZinc] at (4.60, 0.92) {Unweighted ($p{=}1/4$)};
+  \node[anchor=west, font=\scriptsize\bfseries, text=twZinc, fill=white, inner sep=1pt] at (1.50, 0.86) {Unweighted ($p{=}1/4$)};
 
-  % Divider
   \draw[twZincRule, line width=0.6pt] (7.52, -0.32) -- (7.52, 4.54);
 
-  % Panel (b): Finite-State Bijection Periodicity Obstruction (3-qutrit Feistel, 27 states = 4 + 7 + 16)
   \node[anchor=west, font=\small\bfseries, text=twZincInk] at (7.84, 4.34) {(b) Finite Reversible Cycle Partition ($N = 27$)};
 
-  % Cycle 1: T = 4 (emerald)
   \draw[twEmerald!35, line width=0.9pt] (9.10, 2.38) circle (0.76);
   \foreach \k in {0,1,2,3} {
     \pgfmathsetmacro{\ang}{90 - 90*\k}
@@ -156,7 +145,6 @@ Trinomial $(3,2,1)/6$, $\varepsilon{=}1/16$ & $512$ & $0.993746$ & $6.254 \times
   \node[font=\scriptsize\bfseries, text=twEmerald] at (9.10, 2.38) {$T{=}4$};
   \node[font=\scriptsize, text=twZinc] at (9.10, 1.24) {$4$ states};
 
-  % Cycle 2: T = 7 (blue)
   \draw[twBlue!30, line width=0.9pt] (11.45, 2.38) circle (0.94);
   \foreach \k in {0,...,6} {
     \pgfmathsetmacro{\ang}{90 - (360/7)*\k}
@@ -167,7 +155,6 @@ Trinomial $(3,2,1)/6$, $\varepsilon{=}1/16$ & $512$ & $0.993746$ & $6.254 \times
   \node[font=\scriptsize\bfseries, text=twBlue] at (11.45, 2.38) {$T{=}7$};
   \node[font=\scriptsize, text=twZinc] at (11.45, 1.06) {$7$ states};
 
-  % Cycle 3: T = 16 (violet)
   \draw[twViolet!28, line width=0.9pt] (14.42, 2.38) circle (1.22);
   \foreach \k in {0,...,15} {
     \pgfmathsetmacro{\ang}{90 - 22.5*\k}
@@ -175,16 +162,15 @@ Trinomial $(3,2,1)/6$, $\varepsilon{=}1/16$ & $512$ & $0.993746$ & $6.254 \times
     \draw[twViolet, ->, line width=0.80pt] ({14.42 + 1.22*cos(\ang - 4)}, {2.38 + 1.22*sin(\ang - 4)}) arc ({\ang - 4}:{\angnext + 4}:1.22);
     \fill[twViolet] ({14.42 + 1.22*cos(\ang)}, {2.38 + 1.22*sin(\ang)}) circle (1.9pt);
   }
-  \node[font=\scriptsize\bfseries, text=twViolet] at (14.42, 2.52) {$T{=}16$};
-  \node[font=\scriptsize, text=twZinc] at (14.42, 2.16) {$U^{t+T}(s_0){=}U^t(s_0)$};
+  \node[font=\scriptsize\bfseries, text=twViolet] at (14.42, 2.54) {$T{=}16$};
+  \node[font=\scriptsize, text=twZinc] at (14.42, 2.18) {$U^{t+T} = U^t$};
   \node[font=\scriptsize, text=twZinc] at (14.42, 0.78) {$16$ states};
 
-  % Bottom summary caption inside panel (b)
-  \node[font=\scriptsize\bfseries, text=twZincInk] at (11.95, 0.24) {Disjoint pure cycles: $4 + 7 + 16 = 27$, $\lcm = 112$, zero branching};
-  \node[font=\scriptsize, text=twZinc] at (11.95, -0.16) {Every finite reversible bijection traps every readout in period $T \le N$};
+  \node[font=\scriptsize\bfseries, text=twZincInk] at (11.95, 0.24) {Disjoint pure cycles: $4 + 7 + 16 = 27$, $\lcm = 112$};
+  \node[font=\scriptsize, text=twZinc] at (11.95, -0.16) {Zero branching: every finite orbit repeats with period $T \le N$};
 \end{tikzpicture}
-\caption{Finite-$N$ typicality concentration against reversible periodicity~\cite{pollard2026work}. (a) Under Born weighting, typicality concentrates toward $1$ at rate $1 - O(e^{-N \DKL})$ inside the Chernoff--KL lower bound $1 - B_{\mathrm{KL}}$ ($W_{\mathrm{tail}} = 2.73 \times 10^{-9}$ at $p = 1/3$, $N = 512$), while unweighted branch counting collapses toward zero for asymmetric weights. (b) Conversely, any deterministic bijection on a finite state space (illustrated by the $27$-state three-qutrit Feistel bijection) decomposes into disjoint pure cycles of length $T \le N$, blocking single-shot branching and algorithmic randomness.}
+\caption{Finite-$N$ typicality concentration against reversible periodicity~\cite{pollard2026work}. (a) Born typicality concentrates as $1 - O(e^{-N \DKL})$ inside the Chernoff--KL envelope $1 - B_{\mathrm{KL}}$ ($W_{\mathrm{tail}} = 2.73 \times 10^{-9}$ at $p = 1/3$, $N = 512$), whereas unweighted branch counting collapses toward zero for asymmetric weights. (b) Any finite reversible bijection (illustrated by the $27$-state three-qutrit Feistel map) decomposes into disjoint pure cycles of length $T \le N$, blocking single-shot branching.}
 \label{fig:typicality-and-cycles}
 \end{figure}
 
-Figure~\ref{fig:typicality-and-cycles}(a) summarizes the positive side of the ledger. Hyperbolic shell expansion suppresses off-diagonal interference double-exponentially, fine-grained envariance singles out the rational Born measure uniquely, and finite-$N$ typicality concentrates exponentially fast under that measure without any appeal to infinite-trial limits. Yet a sharp structural barrier appears the moment one asks how a single closed deterministic run produces one stochastic outcome stream rather than a coherent superposition of all branches.
+Finite-$N$ typicality therefore completes the positive half of the analysis without infinite-trial limits. Yet a sharp barrier emerges once one asks how a single closed deterministic run produces one stochastic outcome sequence rather than a coherent superposition of all branches.

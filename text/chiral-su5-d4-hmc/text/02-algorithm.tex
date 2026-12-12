@@ -1,0 +1,110 @@
+\section{Dynamical Algorithm}
+\label{sec:algorithm}
+
+Standard Wilson gauge Monte Carlo allows rare local plaquette dislocations to cross the admissibility boundary where $H_W$ develops zero modes, breaking overlap locality and creating force singularities in molecular dynamics. Enforcing strict admissibility dynamically requires a smooth barrier potential that repels trajectories continuously from the singular wall while remaining differentiable everywhere inside the admissible domain.
+
+\subsection{Barrier Action}
+
+On a periodic four-dimensional torus with link variables $U_\ell \in \mathrm{SU}(N_c)$, every elementary plaquette $P$ is a triangular three-link holonomy on $D_4$ ($32$ triangles per site) or a square four-link holonomy on $\mathbb{Z}^4$ ($6$ squares per site). Writing $s_P = 1 - \RePart\Tr(P)/N_c$ and using the exact unitary identity $x_P = \|I - P\|_F^2 = 2 N_c s_P$, we define the smooth L{\"u}scher-barrier plaquette action for barrier radius $\varepsilon_b > 0$ by
+\begin{equation}
+\label{eq:barrier-action}
+S_b(U) = \beta \sum_{P} \frac{s_P}{1 - x_P / \varepsilon_b^2}, \qquad x_P = \|I - P\|_F^2 < \varepsilon_b^2,
+\end{equation}
+with $S_b(U) = +\infty$ if any plaquette reaches $x_P \ge \varepsilon_b^2$, and the unmodified Wilson action $S_W(U) = \beta \sum_P s_P$ recovered as $\varepsilon_b \to \infty$. Differentiating~\eqref{eq:barrier-action} with respect to a left Lie-algebra variation $U_\ell \mapsto e^{i\theta H} U_\ell$ yields an exact closed-form staple force weighted by $(1 - x_P / \varepsilon_b^2)^{-2}$ on each incident plaquette. The elementary properties of the barrier potential and its spectral-gap floor are formalized in Lean~4~\cite{pollard2026repo}.
+
+\needspace{4\baselineskip}
+\begin{theorem}[Barrier Admissibility and Gap Floor]
+\label{thm:barrier}
+For every $\beta > 0$, $N_c > 0$, and $\varepsilon_b > 0$, let $S_W(x) = \beta x / (2 N_c)$ and $S_b(x) = S_W(x) / (1 - x / \varepsilon_b^2)$ on $x \in [0, \varepsilon_b^2)$. Then:
+\begin{enumerate}
+\item $S_W(x) \le S_b(x)$ for all $x \in [0, \varepsilon_b^2)$, and $S_b$ is strictly increasing on $[0, \varepsilon_b^2)$.
+\item Any finite action ceiling $S_b(x) \le M$ ($M > 0$) forces a strict interior margin below the barrier wall:
+\begin{equation}
+\label{eq:barrier-margin}
+x \le \frac{\varepsilon_b^2 M}{M + \beta \varepsilon_b^2 / (2 N_c)} < \varepsilon_b^2.
+\end{equation}
+\item If $\varepsilon_b \le 1/60$ and every plaquette deviation satisfies $\mathrm{dev}_P \le \sqrt{x_P}$, then $\mathrm{dev}_P < 1/60$ and the Hermitian Wilson spectral-gap bound obeys $1 - 30\,\mathrm{dev}_P > 1/2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $0 < 1 - x/\varepsilon_b^2 \le 1$ on $[0, \varepsilon_b^2)$, dividing $S_W(x) \ge 0$ by $1 - x/\varepsilon_b^2$ gives $S_W(x) \le S_b(x)$. For $0 \le x_1 < x_2 < \varepsilon_b^2$, cross-multiplying the denominators leaves $\beta(x_2 - x_1)/(2N_c) > 0$, proving strict monotonicity. Rearranging $\beta x / (2N_c) \le M(1 - x/\varepsilon_b^2)$ isolates $x(M + \beta\varepsilon_b^2/(2N_c)) \le \varepsilon_b^2 M$, and positivity of $\beta\varepsilon_b^2/(2N_c)$ makes the quotient strictly smaller than $\varepsilon_b^2$. Finally, $x < \varepsilon_b^2$ yields $\mathrm{dev}_P \le \sqrt{x} < \varepsilon_b \le 1/60$, so $1 - 30\,\mathrm{dev}_P > 1/2$~\cite{pollard2026repo}.
+\end{proof}
+
+\subsection{Overlap Force}
+
+On $D_4$, the Hermitian Wilson--Dirac kernel $H_W = \gamma_5 D_W(m_0)$ sums over the $12$ positive root directions $r \in \Phi_+(D_4)$ with unit vectors $\hat{r} = r / \sqrt{2}$ and weight $-1/12$ per directed hop, giving diagonal shift $2 - m_0$ and free doubler mass $5/3$ at $m_0 = 1$, whereas on $\mathbb{Z}^4$ the four coordinate hops carry weight $-1/2$ with diagonal $4 - m_0$ and maximum doubler mass $7$~\cite{celmaster1982,pollard2026repo}. For gauge links $U_\ell$ in either the fundamental $\mathrm{SU}(2) \subset \mathrm{SU}(5)$ subgroup or the $15$-dimensional chiral $\mathrm{SU}(5)$ representation $\rho_1(g) = \Lambda^2(g) \oplus \bar{g}$ ($\mathbf{10} \oplus \overline{\mathbf{5}}$), we evaluate the smooth overlap operator
+\begin{equation}
+\label{eq:dov-smooth}
+D_{\mathrm{ov}}(\mu, \tau) = \frac{1 + \mu}{2} I + \frac{1 - \mu}{2} \gamma_5 \tanh(\tau H_W),
+\end{equation}
+with regulator mass $\mu \in (0, 1)$ and smoothing scale $\tau > 0$, and phase-quenched unquenched fermion action
+\begin{equation}
+\label{eq:fermion-action}
+S_f(U) = -\frac{1}{2} \log \det\!\bigl(D_{\mathrm{ov}}^\dagger D_{\mathrm{ov}}\bigr) = -\log |\det D_{\mathrm{ov}}|.
+\end{equation}
+Because $H_W = V \diag(\lambda_1, \dots, \lambda_N) V^\dagger$ is diagonalized exactly, the Fr{\'e}chet derivative of $\tanh(\tau H_W)$ with respect to any link variation is given without stochastic noise by the Daleckii--Krein formula~\cite{daleckii1956}:
+\begin{equation}
+\label{eq:loewner-force}
+\delta S_f = -\frac{1 - \mu}{2} \Tr\!\Bigl(\bigl[V \bigl(L_\tau \circ B_{\mathrm{eig}}\bigr) V^\dagger\bigr] \, \delta H_W\Bigr),
+\end{equation}
+where $B_{\mathrm{eig}} = \tfrac{1}{2}(X_{\mathrm{eig}} + X_{\mathrm{eig}}^\dagger)$ with $X_{\mathrm{eig}} = V^\dagger D_{\mathrm{ov}}^{-1} \gamma_5 V$, $\circ$ denotes the Hadamard product, and $L_\tau$ is the Loewner divided-difference matrix
+\begin{equation}
+\label{eq:loewner-matrix}
+(L_\tau)_{jk} =
+\begin{cases}
+\dfrac{\tanh(\tau \lambda_j) - \tanh(\tau \lambda_k)}{\lambda_j - \lambda_k}, & \lambda_j \ne \lambda_k, \\[8pt]
+\tau\,\mathrm{sech}^2(\tau \lambda_j), & \lambda_j = \lambda_k.
+\end{cases}
+\end{equation}
+For $\mathrm{SU}(5)$, the $15 \times 15$ representation derivative is pulled back analytically to traceless Hermitian generators in $i\,\mathfrak{su}(5)$ via the adjoint differential of $\Lambda^2 \oplus \overline{\mathbf{5}}$. Theorem~\ref{thm:loewner} establishes why a wider spectral gap $\Delta = \min |\lambda(H_W)|$ directly bounds the molecular-dynamics force and link-variation envelope.
+
+\needspace{4\baselineskip}
+\begin{theorem}[Loewner Divided-Difference Ceiling]
+\label{thm:loewner}
+For any scalar function $f : \mathbb{R} \to \mathbb{R}$, let $L_f(a, b) = (f(a) - f(b))/(a - b)$ for $a \ne b$. Let $\sgn(x) \in \{-1, 0, 1\}$ be the exact sign function and $s_\tau(x) = \tanh(\tau x) = 2 w(\tau, x) - 1$ for $\tau > 0$, where $w(\tau, x) = (1 + e^{-2\tau x})^{-1}$. Then:
+\begin{enumerate}
+\item $L_f(a, b) = L_f(b, a)$ for all $a \ne b$, and $L_{\sgn}(a, b) = 0$ whenever $a, b$ share the same strict sign.
+\item For every gap $\Delta > 0$ and opposite-sign eigenvalues $a \ge \Delta$, $b \le -\Delta$,
+\begin{equation}
+\label{eq:loewner-ceiling}
+0 < L_{\sgn}(a, b) = \frac{2}{a - b} \le \frac{1}{\Delta}, \qquad L_{\sgn}(\Delta, -\Delta) = \frac{1}{\Delta}.
+\end{equation}
+\item For every $\tau > 0$, $\Delta > 0$, $a \ge \Delta$, and $b \le -\Delta$, $|s_\tau(a)| < 1$ and $0 < L_{s_\tau}(a, b) < 1/\Delta$. Moreover, $0 < \Delta_1 < \Delta_2$ implies $1/\Delta_2 < 1/\Delta_1$, strictly tightening the ceiling.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Symmetry follows by negating numerator and denominator, and same-sign vanishing is immediate from $\sgn(a) = \sgn(b)$. When $a \ge \Delta$ and $b \le -\Delta$, we have $a - b \ge 2\Delta > 0$, giving $2/(a - b) \le 1/\Delta$ with equality at $(a, b) = (\Delta, -\Delta)$. Since $w(\tau, a) \in (1/2, 1)$ and $w(\tau, b) \in (0, 1/2)$, it follows that $s_\tau(a) \in (0, 1)$ and $s_\tau(b) \in (-1, 0)$, so $0 < s_\tau(a) - s_\tau(b) < 2$ and hence $0 < L_{s_\tau}(a, b) < 2/(2\Delta) = 1/\Delta$~\cite{pollard2026repo}.
+\end{proof}
+
+\subsection{Symplectic Validation}
+
+We integrate the total Hamiltonian $H(U, \Pi) = \tfrac{1}{2}\sum_\ell \Tr(\Pi_\ell^2) + S_b(U) + S_f(U)$ with geodesic leapfrog steps $U_\ell \mapsto e^{i \delta t \Pi_\ell} U_\ell$, rejecting any trajectory that hits the barrier wall and applying a standard Metropolis acceptance step~\cite{duane1987}. Before collecting ensemble observables, three exact algorithmic invariants are verified on both $D_4$ and $\mathbb{Z}^4$~\cite{pollard2026repo}. First, central finite-difference directional derivatives match both the analytic L{\"u}scher-barrier gauge force and the Daleckii--Krein overlap force to relative error below $10^{-7}$ for both $\mathrm{SU}(2)$ and $\mathrm{SU}(5)$ ($\mathbf{10} \oplus \overline{\mathbf{5}}$). Second, integrating five unquenched leapfrog steps forward, flipping $\Pi \mapsto -\Pi$, and integrating backward recovers both the Hamiltonian ($|\Delta H_{\mathrm{rev}}| < 10^{-10}$) and every gauge link ($\|U_{\mathrm{rev}} - U_0\|_F < 10^{-10}$). Third, exact determinant reweighting of quenched barrier ensembles against live unquenched HMC runs on $2^4$ $\mathrm{SU}(2)$ tori ($48$ trajectories each) agrees within one standard error on both lattices: on $D_4$ ($\beta = 4.5, \varepsilon_b = 1.6$), the reweighted plaquette $0.92750 \pm 0.00085$ (effective sample fraction $97.3\%$) matches unquenched HMC $0.93320 \pm 0.00771$ ($z = 0.73$); on $\mathbb{Z}^4$ ($\beta = 6.0, \varepsilon_b = 1.6$), reweighting yields $0.92484 \pm 0.00146$ ($83.0\%$ effective fraction) against unquenched HMC $0.92263 \pm 0.00184$ ($z = 0.94$).
+
+\begin{table}[tb]
+\centering
+\caption{Live HMC ensemble diagnostics for full $\mathrm{SU}(5)$ ($\mathbf{10} \oplus \overline{\mathbf{5}}$) on $2^4$ and matched $32$-site $\mathrm{SU}(2) \subset \mathrm{SU}(5)$ tori, reporting Madras--Sokal autocorrelation $\tau_{\mathrm{int}}$~\cite{madras1988}, Creutz check $\langle e^{-\Delta H}\rangle$~\cite{creutz1988}, mean plaquette, worst Frobenius deviation, spectral gap $\Delta$, and condition number $\kappa(H_W^2)$.}
+\label{tab:hmc-core}
+\scriptsize
+\renewcommand{\arraystretch}{1.04}
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Ensemble & Acc. & $\langle e^{-\Delta H}\rangle$ & $\langle P\rangle$ & $\tau_{\mathrm{int}}(P)$ & $\max \|I-P\|_F$ & $\langle \Delta\rangle$ & $\langle \kappa(H_W^2)\rangle$ \\
+\midrule
+$\mathrm{SU}(5)$ $D_4$ $2^4$ quenched ($\beta=40, \varepsilon_b=0.95$) & $1.00$ & $1.016(62)$ & $0.9663(3)$ & $0.59$ & $0.799$ & $0.855(3)$ & $4.06(2)$ \\
+$\mathrm{SU}(5)$ $D_4$ $2^4$ unquenched ($\beta=40, \varepsilon_b=0.95$) & $1.00$ & $1.097(9)$ & $0.9807(15)$ & $1.00$ & $0.631$ & $0.912(5)$ & $3.59(5)$ \\
+$\mathrm{SU}(5)$ $D_4$ $2^4$ rough Wilson ($\beta=2, \infty$) & $1.00$ & $0.999(10)$ & $0.0204(17)$ & $0.50$ & $3.773$ & $0.308(5)$ & $35.9(1.3)$ \\
+\addlinespace[2pt]
+$\mathrm{SU}(5)$ $\mathbb{Z}^4$ $2^4$ quenched ($\beta=40, \varepsilon_b=0.95$) & $1.00$ & $1.168(183)$ & $0.9608(2)$ & $0.50$ & $0.804$ & $0.382(4)$ & $291.8(6.2)$ \\
+$\mathrm{SU}(5)$ $\mathbb{Z}^4$ $2^4$ unquenched ($\beta=40, \varepsilon_b=0.95$) & $1.00$ & $1.256(15)$ & $0.9802(9)$ & $0.50$ & $0.667$ & $0.425(1)$ & $236.8(1.0)$ \\
+$\mathrm{SU}(5)$ $\mathbb{Z}^4$ $2^4$ rough Wilson ($\beta=2, \infty$) & $1.00$ & $1.004(7)$ & $0.0423(30)$ & $0.50$ & $3.638$ & $0.324(9)$ & $274.8(15.9)$ \\
+\addlinespace[2pt]
+$\mathrm{SU}(2)$ $D_4$ $4^2\times 2^2$ unquenched ($\beta=6, \varepsilon_b=1.15$) & $1.00$ & $0.982(15)$ & $0.9658(38)$ & $1.50$ & $0.911$ & $0.656(2)$ & $6.57(3)$ \\
+$\mathrm{SU}(2)$ $\mathbb{Z}^4$ $4\times 2^3$ unquenched ($\beta=6, \varepsilon_b=1.15$) & $1.00$ & $1.041(59)$ & $0.9448(12)$ & $0.62$ & $0.991$ & $0.468(8)$ & $194.1(5.7)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:hmc-core} summarizes the primary HMC ensembles across both gauge groups. Every barrier trajectory stays strictly inside $\max\|I - P\|_F < \varepsilon_b$, whereas unmodified rough Wilson controls wander to $\|I - P\|_F \approx 3.77$. Turning on the dynamical overlap determinant shifts the mean plaquette upward and pushes the smallest $H_W$ eigenvalue away from zero on both lattices, while the $D_4$ root geometry maintains a $65.9\times$ lower squared condition number on unquenched $\mathrm{SU}(5)$ ($3.59$ versus $236.8$) and a $29.5\times$ advantage on the matched $32$-site $\mathrm{SU}(2)$ torus ($6.57$ versus $194.1$). To test whether these dynamical gains survive as lattice volume increases, we next trace four geometries from $2^4$ to $8 \times 2^3$.

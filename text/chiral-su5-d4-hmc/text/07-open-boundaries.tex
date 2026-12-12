@@ -1,0 +1,58 @@
+\section{Open Boundaries}
+\label{sec:open}
+
+Distinguishing what finite-volume formal and numerical audits genuinely establish from what remains open in continuum quantum field theory prevents conflating lattice conditioning gains with a full nonperturbative construction. Theorem~\ref{thm:scope} formalizes this separation directly in Lean~4 by pairing the upstream $\mathrm{SU}(5)$ anomaly-cancellation and barrier certificates with an explicit two-model counterexample proving that finite-volume positive-weight admissibility never implies a nonvanishing average chiral phase~\cite{pollard2026repo}.
+
+\needspace{4\baselineskip}
+\begin{theorem}[Verified Certificates and Scope Boundary]
+\label{thm:scope}
+The following structural certificates and separation boundary hold simultaneously:
+\begin{enumerate}
+\item (\emph{Upstream lattice and anomaly invariants}) In the anomaly-free $\mathrm{SU}(5)$ representation $\mathbf{10} \oplus \overline{\mathbf{5}}$, the cubic gauge anomaly cancels identically ($A(\mathbf{10}) + A(\overline{\mathbf{5}}) = 0$), while the free Wilson doubler mass reaches $5/3$ on $D_4$ versus $7$ on $\mathbb{Z}^4$ at $m_0 = 1$.
+\item (\emph{Concrete barrier and Loewner certificates}) At $\beta = 40$, $N_c = 5$, $\varepsilon_b = 1/60$, and $x = (1/120)^2$, the barrier action equals $S_b = (40 \cdot (1/120)^2 / 10)/(3/4)$ with spectral-gap floor $1 - 30\sqrt{x} > 1/2$, and at gap $\Delta = 1/2$ the exact sign Loewner matrix attains $L_{\sgn}(1/2, -1/2) = 2$.
+\item (\emph{Two-model sign-problem boundary}) Define the admissible finite ensemble predicate $\mathcal{A}(n, w, \theta) \equiv (Z_{\mathrm{pq}}(w) > 0 \land \forall i,\, w_i \ge 0)$. Both the coherent vacuum model $E_A = (2, (1,1), (0,0))$ and the phase-cancelled model $E_B = (2, (1,1), (0, \pi))$ satisfy $\mathcal{A}$, yet $\langle e^{i\theta}\rangle_{\mathrm{pq}}(E_A) = 1$ while $\langle e^{i\theta}\rangle_{\mathrm{pq}}(E_B) = 0$. Consequently,
+\begin{equation}
+\label{eq:scope-boundary}
+\neg \Bigl(\forall E,\; \mathcal{A}(E) \implies \langle e^{i\theta}\rangle_{\mathrm{pq}}(E) \ne 0\Bigr).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Parts~(1) and~(2) follow by direct rational evaluation from Theorems~\ref{thm:barrier} and~\ref{thm:loewner} and the upstream anomaly identity. For Part~(3), both $E_A$ and $E_B$ have $Z_{\mathrm{pq}} = 2 > 0$ and nonnegative weights $(1, 1)$, while $E_A$ yields $(1 + 1)/2 = 1$ and $E_B$ yields $(1 + e^{i\pi})/2 = 0$, refuting the universal implication~\eqref{eq:scope-boundary}~\cite{pollard2026repo}.
+\end{proof}
+
+\begin{table}[tb]
+\centering
+\caption{Boundary between finite-volume properties verified in this study and continuum problems that remain open.}
+\label{tab:scope-summary}
+\scriptsize
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}p{0.44\textwidth}p{0.49\textwidth}@{}}
+\toprule
+Verified at Finite Volume & Open Beyond Current Scope \\
+\midrule
+Exact analytic L{\"u}scher-barrier + Loewner overlap HMC forces ($< 10^{-7}$ FD error), leapfrog reversibility ($< 10^{-10}$), and unbiased reweighting ($z < 1$) on $D_4$ and $\mathbb{Z}^4$. & Scalable Krylov/Chebyshev unquenched HMC at large $L^4$ volumes ($L \ge 16$) where exact dense eigendecompositions are infeasible. \\[3pt]
+$27\times$--$66\times$ lower dynamical $\kappa(H_W^2)$, wider spectral gap, steeper exponential link locality, and $10^2\times$--$10^4\times$ lower smooth-regime mirror leakage on $D_4$ across four volumes. & Continuum limit ($a \to 0$, $V \to \infty$) proving nonperturbative mirror-fermion decoupling across all couplings without tuning into a broken or rough phase. \\[3pt]
+Exact local $\mathrm{SU}(5)$ gauge invariance ($< 10^{-12}$), invertible staging, and $3$--$6$ orders tighter Kato Pfaffian coherence on $D_4$ inside smooth and intermediate barriers. & Elimination or algorithmic control of the exponential-volume chiral Pfaffian sign problem ($\sigma(\theta) \sim O(1)$ observed at $\beta = 3$ on both lattices). \\[3pt]
+Gauge-averaged overlap UV-RP negativity on both lattices, strictly PSD $r_{\mathrm{time}} = 1$ $5\mathrm{D}$ Shamir donors, and dynamical RP breaking of naive isotropic $D_4$ $5\mathrm{D}$ donors. & Full dynamical continuum recovery of Osterwalder--Seiler reflection positivity from buffered overlap or $r_{\mathrm{time}} = 1$ $5\mathrm{D}$ donor ensembles in nontrivial topology. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:scope-summary} summarizes the operational picture that emerges from combining exact Lean~4 inequalities with live unquenched HMC dynamics. Moving from hypercubic $\mathbb{Z}^4$ to the $D_4$ root lattice delivers substantial, persistent spectral and dynamical advantages inside the L{\"u}scher-admissible domain: far tighter $H_W$ conditioning, wider spectral gaps, steeper exponential overlap locality, strongly suppressed finite-time mirror leakage, and dramatically smoother Pfaffian phases throughout the weak-to-intermediate coupling window. At the same time, $D_4$ does not bypass any of the deep structural walls of four-dimensional non-Abelian chiral gauge theory. Removing the admissibility barrier collapses the spectral gap and triggers severe mirror-mode tail leakage and Pfaffian phase cancellation on both lattices, while finite-cutoff overlap Weyl Gram matrices remain non-positive under gauge averaging unless paired with a strictly time-local five-dimensional transfer operator.
+
+\paragraph{Open problems.}
+Four concrete research directions follow directly from these measurements:
+
+\textbf{Large-volume polynomial solvers.} Replacing exact dense eigendecompositions with Zolotarev rational or Chebyshev approximations plus low-mode deflation is needed to test whether the $27\times$--$66\times$ $D_4$ conditioning advantage translates into net wall-clock HMC speedups at $L \ge 16$ despite $D_4$'s $3\times$ higher stencil coordination.
+
+\textbf{Topological sector tunneling.} Smooth L{\"u}scher barriers trap Markov chains inside fixed topological sectors by construction. Designing barrier-compatible tempering or open-boundary updates that sample nonzero instanton charge $Q \ne 0$ cleanly while tracking staging singularities remains open.
+
+\textbf{Sign-problem scaling in physical volume.} Measuring how the Kato Pfaffian phase variance scales with four-volume $V$ along lines of constant physical correlation length will determine whether $D_4$'s intermediate-coupling phase suppression lowers the effective free-energy splitting $\Delta f$ or only shifts the crossover scale.
+
+\textbf{Time-local anisotropic $D_4$ donors.} Constructing a continuum-matched five-dimensional Shamir donor with spatial $D_4$ slices and strictly time-local ($r_{\mathrm{time}} = 1$) temporal hops, and verifying restoration of full $O(4)$ rotational invariance as $a \to 0$, offers a concrete route to unite $D_4$ spatial conditioning with exact finite-cutoff reflection positivity.
+
+\paragraph{Acknowledgments.}
+Claude Opus~5.5 assisted during earlier exploratory modeling, experiments, and initial proofs, and Gemini~4 Neon assisted with Lean~4 proof expansion, constructive analyses, adversarial audits, remediation, and manuscript revision. The author takes full responsibility for all mathematical statements, proofs, numerical results, and any remaining errors.

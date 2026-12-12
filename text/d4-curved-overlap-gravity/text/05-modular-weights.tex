@@ -1,0 +1,189 @@
+\section{Modular Weights}
+\label{sec:modular}
+
+A positive one-loop $a_1$ sign does not by itself produce nonlinear Einstein dynamics. Thermodynamic and entanglement-equilibrium derivations of Einstein's equation rely on an additional structural assumption: that the modular Hamiltonian $K_A = -\log \rho_A$ of a small ball or causal diamond remains approximately local (controlled by a stress-energy density integrated against a geometric weight)~\cite{jacobson1995,jacobson2016}. On a discrete lattice of interacting spins or qubits, this locality assumption can be tested directly without approximation by expanding $K_A$ in the orthogonal Pauli-string basis.
+
+\subsection{Orthogonal Partition}
+
+For any strictly positive-definite reduced density matrix $\rho_A$ on $n_A$ qubits (dimension $d_A = 2^{n_A}$), the Hermitian modular Hamiltonian $K_A = -\log \rho_A$ expands uniquely over all $4^{n_A}$ tensor-product Pauli strings $P_\alpha \in \{I, X, Y, Z\}^{\otimes n_A}$ as
+\begin{equation}
+\label{eq:pauli-decomp}
+K_A \;=\; \sum_{\alpha} c_\alpha P_\alpha,
+\qquad
+c_\alpha \;=\; \frac{1}{d_A} \Tr(K_A P_\alpha) \in \mathbb{R}.
+\end{equation}
+Grouping terms by Pauli body weight $|\alpha|$ (the number of non-identity tensor factors) separates the Frobenius norm squared into five exact orthogonal components:
+\begin{equation}
+\label{eq:five-weight}
+\|K_A\|_F^2 \;=\; w_0 + w_1 + w_2 + w_3 + w_4,
+\qquad
+w_k \;=\; d_A \sum_{|\alpha| = k} c_\alpha^2 \;\; (k \le 3),
+\qquad
+w_4 \;=\; d_A \sum_{|\alpha| \ge 4} c_\alpha^2.
+\end{equation}
+Here $w_0$ is the pure identity offset (normalization shift), $w_1$ and $w_2$ measure strictly local one- and two-body operators, $w_3$ isolates exact three-body couplings, and $w_4$ captures all four-body and higher nonlocal strings. Removing the identity offset defines the traceless weight $w_{\mathrm{tr}} = w_1 + w_2 + w_3 + w_4$ and the nonlocal fractions $f_3 = w_3 / w_{\mathrm{tr}}$, $f_4 = w_4 / w_{\mathrm{tr}}$, and $f_{\ge 3} = (w_3 + w_4) / w_{\mathrm{tr}}$.
+
+Before examining interacting dynamics, we establish formally that Parseval normalization alone does not force two-locality of $K_A$, exhibiting two explicit normalized profiles separating the local Gibbs and dynamical quench regimes~\cite{pollard2026work}.
+
+\needspace{4\baselineskip}
+\begin{theorem}[Five-Weight Partition and Model Separation]
+\label{thm:modular-sep}
+Let $p = (w_0, w_1, w_2, w_3, w_4) \in \mathbb{Q}^5$ be a modular-weight profile with $w_{\mathrm{full}}(p) = w_0 + w_1 + w_2 + w_3 + w_4$, $w_{\mathrm{tr}}(p) = w_1 + w_2 + w_3 + w_4$, and $f_{\ge 3}(p) = (w_3 + w_4) / w_{\mathrm{tr}}(p)$. Call $p$ normalized if every $w_k \ge 0$ and $w_{\mathrm{full}}(p) = 1$, and two-local if $w_3 = w_4 = 0$. Then:
+\begin{enumerate}
+\item Whenever $w_1, w_2, w_3, w_4 \ge 0$ and $w_{\mathrm{tr}}(p) > 0$, the nonlocal fraction satisfies $0 \le f_{\ge 3}(p) \le 1$, vanishes if and only if $p$ is two-local, and is strictly positive whenever $w_3 > 0$.
+\item Two explicit normalized profiles realize opposite locality classes:
+\begin{equation}
+\label{eq:two-models}
+p_{\mathrm{local}} \;=\; \left(\frac{3}{5},\; \frac{1}{10},\; \frac{3}{10},\; 0,\; 0\right),
+\qquad
+p_{\mathrm{quench}} \;=\; \left(\frac{1}{2},\; \frac{1}{10},\; \frac{1}{5},\; \frac{3}{20},\; \frac{1}{20}\right),
+\end{equation}
+where $p_{\mathrm{local}}$ is two-local ($w_3 = 0$, $f_{\ge 3} = 0$) whereas $p_{\mathrm{quench}}$ carries strictly positive three- and four-body weight ($w_3 = 3/20 > 0$, $w_4 = 1/20 > 0$, $f_{\ge 3} = 2/5 > 0$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For part~(1), nonnegativity of each weight gives $0 \le w_3 + w_4 \le w_{\mathrm{tr}}(p)$, so dividing by $w_{\mathrm{tr}}(p) > 0$ yields $0 \le f_{\ge 3}(p) \le 1$; vanishing is equivalent to $w_3 + w_4 = 0$, which by nonnegativity holds if and only if $w_3 = w_4 = 0$. Part~(2) checks $w_{\mathrm{full}}(p_{\mathrm{local}}) = w_{\mathrm{full}}(p_{\mathrm{quench}}) = 1$ and $f_{\ge 3}(p_{\mathrm{quench}}) = (4/20)/(10/20) = 2/5$ by exact rational evaluation in Lean~4~\cite{pollard2026work}.
+\end{proof}
+
+\subsection{Geometry Comparison}
+
+To measure how much genuine three- and four-body modular weight arises in interacting systems, we evolve and thermalize the non-integrable tilted Heisenberg Hamiltonian
+\begin{equation}
+\label{eq:heisenberg-graph}
+H_G
+\;=\;
+\sum_{(i, j) \in E(G)} \bigl(J_x X_i X_j + J_y Y_i Y_j + J_z Z_i Z_j\bigr)
++ \sum_{i \in V(G)} \bigl(h_z Z_i + h_x X_i\bigr),
+\end{equation}
+with $(J_x, J_y, J_z, h_z, h_x) = (1.0, 0.85, 0.70, 0.60, 0.35)$, across two contrasting families of interaction graphs $G$:
+\begin{itemize}
+\item One-dimensional periodic rings of $N \in \{4, 6, 8\}$ qubits with contiguous subsystems of size $n_A \in \{3, 4\}$.
+\item Exact four-dimensional $D_4$ nearest-neighbor clusters where every bond satisfies $|v_i - v_j|^2 = 2$: the $4$-site regular tetrahedron $K_4$ ($6$ bonds, $n_A = 3$ triangular face $K_3$), the $6$-site $24$-cell octahedral facet $O_6 = K_{2,2,2}$ ($12$ bonds, $n_A = 3$ face and $n_A = 4$ double-triangle cap), and the $8$-site octahedral bipyramid $O_8$ ($24$ bonds, $n_A = 4$).
+\end{itemize}
+
+For every cluster we test three states: a strictly local two-body Gibbs control $\rho_A^{\mathrm{loc}} \propto \exp(-\beta H_{G[A]})$ on the induced subgraph $G[A]$ ($\beta = 1.20$), a reduced global thermal state $\rho_A(\beta) = \Tr_B(e^{-\beta H_G}/Z)$ ($\beta \in \{0.50, 1.50\}$), and a dynamical unitary quench $\rho_A(t) = \Tr_B(e^{-i H_G t} \rho_0 e^{i H_G t})$ starting from a strictly one-local product thermal state $\rho_0$ ($t \in \{0, 1, 2\}$). Across all clusters and regimes, exact reconstruction satisfies $\|e^{-K_A} - \rho_A\|_F \le 1.39 \times 10^{-15}$ and Parseval's identity holds to $1.36 \times 10^{-12}$. Table~\ref{tab:modular-weights} and Figure~\ref{fig:modular-bars} report the live decomposition~\cite{pollard2026work}.
+
+\begin{table}[tb]
+\centering
+\caption{Exact traceless modular-weight fractions $f_1, f_2, f_3, f_4$ (summing to $1$) comparing one-dimensional rings against four-dimensional $D_4$ nearest-neighbor clusters ($K_4$, $O_6$, $O_8$) across local Gibbs controls, global thermal reduced states ($\beta = 1.50$), and unitary quenches ($t = 1, 2$)~\cite{pollard2026work}.}
+\label{tab:modular-weights}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lllrrrrrr@{}}
+\toprule
+Cluster ($N, n_A$) & Graph ($|E| / |E_A|$) & Regime & $f_1$ & $f_2$ & $f_3$ & $f_4$ & $f_{\ge 3}$ \\
+\midrule
+Ring ($4, 3$) & 1D ring ($4/2$) & Local Gibbs ($\beta{=}1.20$) & $0.2465$ & $0.7535$ & $0.0000$ & $0.0000$ & $0.0000$ \\
+$D_4$ $K_4$ ($4, 3$) & Tetrahedron ($6/3$) & Local Gibbs ($\beta{=}1.20$) & $0.1790$ & $0.8210$ & $0.0000$ & $0.0000$ & $0.0000$ \\
+Ring ($6, 4$) & 1D ring ($6/3$) & Local Gibbs ($\beta{=}1.20$) & $0.2253$ & $0.7747$ & $0.0000$ & $0.0000$ & $0.0000$ \\
+$D_4$ $O_6$ ($6, 4$) & Octahedron ($12/5$) & Local Gibbs ($\beta{=}1.20$) & $0.1485$ & $0.8515$ & $0.0000$ & $0.0000$ & $0.0000$ \\
+\midrule
+Ring ($4, 3$) & 1D ring ($4/2$) & Global Gibbs ($\beta{=}1.50$) & $0.1337$ & $0.8547$ & $0.0115$ & $0.0000$ & $0.0115$ \\
+$D_4$ $K_4$ ($4, 3$) & Tetrahedron ($6/3$) & Global Gibbs ($\beta{=}1.50$) & $0.1709$ & $0.7968$ & $0.0323$ & $0.0000$ & $0.0323$ \\
+Ring ($6, 4$) & 1D ring ($6/3$) & Global Gibbs ($\beta{=}1.50$) & $0.1913$ & $0.7972$ & $0.0053$ & $0.0062$ & $0.0114$ \\
+$D_4$ $O_6$ ($6, 4$) & Octahedron ($12/5$) & Global Gibbs ($\beta{=}1.50$) & $0.1039$ & $0.8330$ & $0.0244$ & $0.0387$ & $0.0631$ \\
+$D_4$ $O_8$ ($8, 4$) & Bipyramid ($24/5$) & Global Gibbs ($\beta{=}1.50$) & $0.0030$ & $0.9942$ & $0.0002$ & $0.0026$ & $0.0028$ \\
+\midrule
+Ring ($4, 3$) & 1D ring ($4/2$) & Quench ($t{=}1.00$) & $0.1938$ & $0.3481$ & $0.4581$ & $0.0000$ & $0.4581$ \\
+$D_4$ $K_4$ ($4, 3$) & Tetrahedron ($6/3$) & Quench ($t{=}1.00$) & $0.0787$ & $0.4745$ & $0.4468$ & $0.0000$ & $0.4468$ \\
+Ring ($6, 4$) & 1D ring ($6/3$) & Quench ($t{=}2.00$) & $0.1904$ & $0.2310$ & $0.2268$ & $0.3517$ & $0.5785$ \\
+$D_4$ $O_6$ ($6, 4$) & Octahedron ($12/5$) & Quench ($t{=}1.00$) & $0.1724$ & $0.4910$ & $0.2510$ & $0.0856$ & $0.3366$ \\
+$D_4$ $O_8$ ($8, 4$) & Bipyramid ($24/5$) & Quench ($t{=}2.00$) & $0.3460$ & $0.4374$ & $0.1914$ & $0.0252$ & $0.2166$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two quantitative results stand out in Table~\ref{tab:modular-weights}. First, every local two-body Gibbs control reproduces exact two-locality ($f_{\ge 3} \le 1.58 \times 10^{-23}$) on both one-dimensional rings and $D_4$ clusters, confirming that nonzero three- and four-body weights are never numerical artifacts. Second, higher $D_4$ connectivity does not suppress modular nonlocality. In global thermal equilibrium ($\beta = 1.50$), tracing out the complement of the octahedral cap $O_6$ ($6$ boundary bonds versus $2$ on the ring) raises the equilibrium nonlocal fraction from $1.14\%$ on the $6$-site ring to $6.31\%$ on $O_6$ (more than five times larger, with $f_4 = 3.87\%$ exceeding $f_3 = 2.44\%$). Under unitary quench, both topologies generate order-one multi-body weight: up to $57.85\%$ ($f_3 = 22.68\%$, $f_4 = 35.17\%$) on the $6$-site ring and up to $44.68\%$ ($f_3$) on $K_4$ and $33.66\%$ ($f_3 = 25.10\%$, $f_4 = 8.56\%$) on $O_6$. Any discrete entanglement-equilibrium argument on $D_4$ therefore cannot take local modular Hamiltonians for granted outside special equilibrium or vacuum regimes.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.72, transform shape]
+  \draw[twZincRule, rounded corners=3pt, line width=0.6pt] (-0.30, -0.45) rectangle (15.60, 4.95);
+  \node[anchor=west, font=\bfseries\small, text=twZincInk] at (0.15, 4.62) {Exact traceless modular-weight breakdown ($f_1 + f_2 + f_3 + f_4 = 1$): 1D rings versus $D_4$ clusters};
+
+  % Legend at top right
+  \fill[twZincRule] (9.20, 4.50) rectangle (9.55, 4.74);
+  \node[anchor=west, font=\scriptsize, text=twZincInk] at (9.62, 4.62) {$w_1$};
+  \fill[twBlue] (10.35, 4.50) rectangle (10.70, 4.74);
+  \node[anchor=west, font=\scriptsize, text=twZincInk] at (10.77, 4.62) {$w_2$};
+  \fill[twViolet] (11.50, 4.50) rectangle (11.85, 4.74);
+  \node[anchor=west, font=\scriptsize, text=twZincInk] at (11.92, 4.62) {$w_3$ (3-body)};
+  \fill[twPink] (13.45, 4.50) rectangle (13.80, 4.74);
+  \node[anchor=west, font=\scriptsize, text=twZincInk] at (13.87, 4.62) {$w_4$ ($\ge 4$-body)};
+
+  % Bar chart geometry: x in [4.20, 14.20] (width = 10.00 -> 1.00 = 10cm)
+  \foreach \p/\x in {0\%/4.20, 25\%/6.70, 50\%/9.20, 75\%/11.70, 100\%/14.20} {
+    \draw[twZincRule, densely dotted, line width=0.45pt] (\x, 0.35) -- (\x, 4.28);
+    \node[anchor=north, font=\scriptsize, text=twZinc] at (\x, 0.30) {\p};
+  }
+  \node[anchor=north, font=\scriptsize, text=twZincInk] at (9.20, -0.05) {Fraction of traceless modular Frobenius weight $\|K_A - c_0 I\|_F^2$};
+
+  % Helper macro-like explicit bars (8 rows from top y=3.92 down to y=0.62, step 0.47, bar height 0.28)
+  % Row 1: D4 O6 (6,4) Local Gibbs: f1=0.1485, f2=0.8515, f3=0, f4=0
+  \node[anchor=east, font=\scriptsize, text=twZincInk] at (4.05, 4.02) {$D_4\;O_6$ $(6,4)$ Local Gibbs};
+  \fill[twZincRule] (4.200, 3.88) rectangle (5.685, 4.16);
+  \fill[twBlue]     (5.685, 3.88) rectangle (14.200, 4.16);
+  \node[anchor=west, font=\scriptsize, text=twZinc] at (14.32, 4.02) {$0.0\%$};
+
+  % Row 2: Ring (6,4) Global Gibbs: f1=0.1913, f2=0.7972, f3=0.0053, f4=0.0062
+  \node[anchor=east, font=\scriptsize, text=twZincInk] at (4.05, 3.55) {Ring $(6,4)$ Global Gibbs};
+  \fill[twZincRule] (4.200, 3.41) rectangle (6.113, 3.69);
+  \fill[twBlue]     (6.113, 3.41) rectangle (14.085, 3.69);
+  \fill[twViolet]   (14.085, 3.41) rectangle (14.138, 3.69);
+  \fill[twPink]     (14.138, 3.41) rectangle (14.200, 3.69);
+  \node[anchor=west, font=\scriptsize, text=twZinc] at (14.32, 3.55) {$1.1\%$};
+
+  % Row 3: D4 O6 (6,4) Global Gibbs: f1=0.1039, f2=0.8330, f3=0.0244, f4=0.0387
+  \node[anchor=east, font=\scriptsize, text=twZincInk] at (4.05, 3.08) {$D_4\;O_6$ $(6,4)$ Global Gibbs};
+  \fill[twZincRule] (4.200, 2.94) rectangle (5.239, 3.22);
+  \fill[twBlue]     (5.239, 2.94) rectangle (13.569, 3.22);
+  \fill[twViolet]   (13.569, 2.94) rectangle (13.813, 3.22);
+  \fill[twPink]     (13.813, 2.94) rectangle (14.200, 3.22);
+  \node[anchor=west, font=\scriptsize\bfseries, text=twViolet] at (14.32, 3.08) {$6.3\%$};
+
+  % Row 4: Ring (4,3) Quench t=1: f1=0.1938, f2=0.3481, f3=0.4581
+  \node[anchor=east, font=\scriptsize, text=twZincInk] at (4.05, 2.55) {Ring $(4,3)$ Quench $t{=}1$};
+  \fill[twZincRule] (4.200, 2.41) rectangle (6.138, 2.69);
+  \fill[twBlue]     (6.138, 2.41) rectangle (9.619, 2.69);
+  \fill[twViolet]   (9.619, 2.41) rectangle (14.200, 2.69);
+  \node[anchor=west, font=\scriptsize\bfseries, text=twViolet] at (14.32, 2.55) {$45.8\%$};
+
+  % Row 5: D4 K4 (4,3) Quench t=1: f1=0.0787, f2=0.4745, f3=0.4468
+  \node[anchor=east, font=\scriptsize, text=twZincInk] at (4.05, 2.08) {$D_4\;K_4$ $(4,3)$ Quench $t{=}1$};
+  \fill[twZincRule] (4.200, 1.94) rectangle (4.987, 2.22);
+  \fill[twBlue]     (4.987, 1.94) rectangle (9.732, 2.22);
+  \fill[twViolet]   (9.732, 1.94) rectangle (14.200, 2.22);
+  \node[anchor=west, font=\scriptsize\bfseries, text=twViolet] at (14.32, 2.08) {$44.7\%$};
+
+  % Row 6: Ring (6,4) Quench t=2: f1=0.1904, f2=0.2310, f3=0.2268, f4=0.3517
+  \node[anchor=east, font=\scriptsize, text=twZincInk] at (4.05, 1.61) {Ring $(6,4)$ Quench $t{=}2$};
+  \fill[twZincRule] (4.200, 1.47) rectangle (6.104, 1.75);
+  \fill[twBlue]     (6.104, 1.47) rectangle (8.414, 1.75);
+  \fill[twViolet]   (8.414, 1.47) rectangle (10.682, 1.75);
+  \fill[twPink]     (10.682, 1.47) rectangle (14.200, 1.75);
+  \node[anchor=west, font=\scriptsize\bfseries, text=twPink] at (14.32, 1.61) {$57.9\%$};
+
+  % Row 7: D4 O6 (6,4) Quench t=1: f1=0.1724, f2=0.4910, f3=0.2510, f4=0.0856
+  \node[anchor=east, font=\scriptsize, text=twZincInk] at (4.05, 1.14) {$D_4\;O_6$ $(6,4)$ Quench $t{=}1$};
+  \fill[twZincRule] (4.200, 1.00) rectangle (5.924, 1.28);
+  \fill[twBlue]     (5.924, 1.00) rectangle (10.834, 1.28);
+  \fill[twViolet]   (10.834, 1.00) rectangle (13.344, 1.28);
+  \fill[twPink]     (13.344, 1.00) rectangle (14.200, 1.28);
+  \node[anchor=west, font=\scriptsize\bfseries, text=twPink] at (14.32, 1.14) {$33.7\%$};
+
+  % Row 8: D4 O8 (8,4) Quench t=2: f1=0.3460, f2=0.4374, f3=0.1914, f4=0.0252
+  \node[anchor=east, font=\scriptsize, text=twZincInk] at (4.05, 0.67) {$D_4\;O_8$ $(8,4)$ Quench $t{=}2$};
+  \fill[twZincRule] (4.200, 0.53) rectangle (7.660, 0.81);
+  \fill[twBlue]     (7.660, 0.53) rectangle (12.034, 0.81);
+  \fill[twViolet]   (12.034, 0.53) rectangle (13.948, 0.81);
+  \fill[twPink]     (13.948, 0.53) rectangle (14.200, 0.81);
+  \node[anchor=west, font=\scriptsize\bfseries, text=twPink] at (14.32, 0.67) {$21.7\%$};
+
+  % Subtle horizontal separator between Gibbs and Quench groups
+  \draw[twZincRule, line width=0.5pt] (0.25, 2.82) -- (15.35, 2.82);
+  \node[anchor=west, font=\tiny\bfseries, text=twZinc] at (14.32, 4.30) {$f_{\ge 3}$};
+\end{tikzpicture}
+\caption{Exact traceless modular-weight fractions $f_1, f_2, f_3, f_4$ from Table~\ref{tab:modular-weights}~\cite{pollard2026work}. Right-hand percentages report total nonlocal weight $f_{\ge 3} = f_3 + f_4$. Local Gibbs controls sit at exact $0.0\%$; $D_4$ octahedral connectivity amplifies global thermal nonlocality by more than fivefold ($6.3\%$ versus $1.1\%$), and unitary quenches generate order-one three- and four-body weights on both rings and $D_4$ clusters.}
+\label{fig:modular-bars}
+\end{figure}

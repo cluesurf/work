@@ -1,0 +1,61 @@
+\section{Reflection Positivity}
+\label{sec:rp}
+
+Even when an ensemble is strictly admissible, exponentially local, and anomaly-free, reconstructing a physical Hilbert space from Euclidean correlation functions requires Osterwalder--Seiler reflection positivity~\cite{osterwalder1978}. Lu and Shao~\cite{lushao2026} showed that four-dimensional overlap Weyl fermions violate reflection positivity at finite lattice spacing because the non-ultralocal sign function couples time slices across the reflection hyperplane. A natural dynamical question is whether averaging over fluctuating gauge configurations cancels this ultraviolet negativity, or whether a strictly time-local five-dimensional Shamir donor~\cite{shamir1993} is required to guarantee positive semidefiniteness. Theorem~\ref{thm:rp-transfer} proves both the ensemble-averaged two-functional lower bound and an explicit witness showing that gauge averaging cannot automatically remove coherent finite-cutoff negativity~\cite{pollard2026repo}.
+
+\needspace{4\baselineskip}
+\begin{theorem}[Ensemble Reflection-Positivity Transfer]
+\label{thm:rp-transfer}
+Let $N \ge 1$ and let $G_X, G_Z, \delta : \{1, \dots, N\} \to \mathbb{R}$ denote per-configuration reflection inner products for an overlap functional $X$, a reflection-positive donor $Z$, and their discrepancy.
+\begin{enumerate}
+\item If $G_Z(i) \ge 0$ and $|G_X(i) - G_Z(i)| \le \delta(i)$ for every $i \in \{1, \dots, N\}$, then the gauge-averaged overlap inner product obeys
+\begin{equation}
+\label{eq:rp-transfer}
+\frac{1}{N} \sum_{i=1}^N G_X(i) \ge -\frac{1}{N} \sum_{i=1}^N \delta(i).
+\end{equation}
+\item Conversely, for every $N \ge 1$ and $\delta > 0$, taking $G_Z(i) = 0$ and $G_X(i) = -\delta$ satisfies $G_Z(i) \ge 0$ and $|G_X(i) - G_Z(i)| \le \delta$ for all $i$, yet the ensemble average remains strictly negative:
+\begin{equation}
+\label{eq:rp-witness}
+\frac{1}{N} \sum_{i=1}^N G_X(i) = -\delta < 0.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For each configuration $i$, $|G_X(i) - G_Z(i)| \le \delta(i)$ and $G_Z(i) \ge 0$ imply $G_X(i) \ge G_Z(i) - \delta(i) \ge -\delta(i)$. Summing over $i$ and dividing by $N > 0$ gives~\eqref{eq:rp-transfer}. For the constant witness $G_X(i) = -\delta$, $G_Z(i) = 0$, the average equals $-\delta < 0$ directly~\cite{pollard2026repo}.
+\end{proof}
+
+\subsection{Gauge-Averaged Gram Audit}
+
+To test Theorem~\ref{thm:rp-transfer} on live non-Abelian gauge fields, we generate $\Theta$-reflection-symmetric ($\Theta(t) = L_t - 1 - t$) dynamical $\mathrm{SU}(2)$ L{\"u}scher-barrier HMC configurations ($\beta = 7.5$, $\varepsilon_b = 1.10$) on $2^3 \times L_t$ with $L_t = 6$ and antiperiodic temporal boundary conditions, alongside the free-field control. On each configuration we compute three Euclidean time-reflection Gram matrices restricted to buffered half-lattice time slices $t \in [d, L_t/2 - d - 1]$ ($d \in \{0, 1\}$) and average them over the ensemble:
+\begin{itemize}
+\item the exact four-dimensional Weyl overlap Gram matrix $\langle M_X(d)\rangle_U$ ($m_0 = 1.0$, $\mu_0 = 0.08$),
+\item the strictly time-local five-dimensional Shamir boundary donor $\langle M_Z(d)\rangle_U$ ($L_5 = 6$, $m_0 = 0.8$, $r_{\mathrm{time}} = 1$, solved via exact $O(L_5 \dim_4^3)$ block-Schur elimination verified against full dense LU to Frobenius error $< 10^{-11}$),
+\item and on $D_4$, the naive isotropic five-dimensional donor keeping diagonal temporal roots ($r_{\mathrm{time}} = \sqrt{2}$).
+\end{itemize}
+
+\begin{table}[tb]
+\centering
+\caption{Gauge-averaged Euclidean time-reflection Gram matrix minimum eigenvalues on $2^3 \times 6$ ($L_5 = 6$, four live $\Theta$-symmetric HMC configurations at $\beta = 7.5, \varepsilon_b = 1.10$, plus free control).}
+\label{tab:rp-audit}
+\scriptsize
+\renewcommand{\arraystretch}{1.04}
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Lattice & Ensemble & Buffer $d$ & $\lambda_{\min}(\langle M_X\rangle)$ & $\lambda_{\min}(\langle M_Z\rangle_{r_t=1})$ & $\lambda_{\min}(\langle M_{\mathrm{iso},5\mathrm{D}}\rangle)$ & $\|\langle M_X - M_Z\rangle\|_{\mathrm{op}}$ \\
+\midrule
+$D_4$ & Dynamical HMC & $0$ & $-0.9209$ & $-5.14{\times}10^{-17}$ & $-0.0207$ & $3.648$ \\
+$D_4$ & Dynamical HMC & $1$ & $-0.00325$ & $-6.80{\times}10^{-18}$ & $-0.000564$ & $1.480$ \\
+$\mathbb{Z}^4$ & Dynamical HMC & $0$ & $-0.7155$ & $-1.89{\times}10^{-17}$ & $-1.89{\times}10^{-17}$ & $2.723$ \\
+$\mathbb{Z}^4$ & Dynamical HMC & $1$ & $-0.01755$ & $-4.29{\times}10^{-18}$ & $-4.29{\times}10^{-18}$ & $1.073$ \\
+\addlinespace[2pt]
+$D_4$ & Free control & $0$ & $-0.8715$ & $-5.50{\times}10^{-17}$ & $-0.0197$ & $3.525$ \\
+$D_4$ & Free control & $1$ & $-0.00207$ & $-5.17{\times}10^{-18}$ & $-0.000573$ & $1.445$ \\
+$\mathbb{Z}^4$ & Free control & $0$ & $-0.7042$ & $-2.75{\times}10^{-17}$ & $-2.75{\times}10^{-17}$ & $2.455$ \\
+$\mathbb{Z}^4$ & Free control & $1$ & $+0.000131$ & $-1.17{\times}10^{-17}$ & $-1.17{\times}10^{-17}$ & $1.009$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:rp-audit} reveals three sharp dynamical results. First, gauge averaging does not erase finite-cutoff overlap reflection-positivity violations: at $d = 0$, $\lambda_{\min}(\langle M_X\rangle)$ drops to $-0.9209$ on $D_4$ and $-0.7155$ on $\mathbb{Z}^4$, actually slightly more negative than the free-field controls ($-0.8715$ and $-0.7042$). At buffer $d = 1$, dynamical fluctuations even turn $\mathbb{Z}^4$ negative ($\lambda_{\min} = -0.01755$) where the free control had already crossed slightly above zero ($+0.000131$), while on $D_4$ the $d = 1$ negativity shrinks by $283\times$ to $-0.00325$. Second, every strictly time-local five-dimensional Shamir donor ($r_{\mathrm{time}} = 1$, pairing spatial $D_4$ or $\mathbb{Z}^3$ slices with nearest-neighbor rank-$2$ temporal projectors) remains positive semidefinite to machine precision ($|\lambda_{\min}| \le 5.5 \times 10^{-17}$) across both lattices and both buffers. Third, preserving naive isotropic $D_4$ diagonal temporal hops ($r_{\mathrm{time}} = \sqrt{2}$) inside the five-dimensional donor breaks reflection positivity dynamically ($\lambda_{\min} = -0.0207$ at $d = 0$, $-0.000564$ at $d = 1$), confirming that ultraviolet reflection positivity on $D_4$ requires a strictly time-local ($r_{\mathrm{time}} = 1$) temporal transfer operator.

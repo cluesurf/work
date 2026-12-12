@@ -1,0 +1,227 @@
+\section{Phase Diagram}
+\label{sec:phase}
+
+In any realistic four-dimensional gauge-matter theory, fermions do not induce gravity in isolation. Real scalars, chiral or Dirac fermions, and gauge bosons all enter the one-loop curvature coefficient simultaneously, and vector fields carry a decisive boundary subtlety. Naive bulk quantization of a massless Abelian or non-Abelian vector field yields $+2$ per gauge generator in scalar-equivalent units, whereas including the Kabat contact (entanglement edge-mode) contribution $-6$ per generator reverses each vector field to $2 - 6 = -4$~\cite{kabat1995,fursaev1997,donnelly2015}. Combining $N_s$ real scalars of nonminimal coupling $\xi_H$, $N_f$ Dirac-equivalent fermions each carrying curved-overlap coefficient $n_{\mathrm{ov}}(m_0, \alpha_R; t_{\mathrm{ov}})$, and $N_g$ gauge vectors gives the unified induced-gravity coefficient
+\begin{equation}
+\label{eq:unified-neff}
+N_{\mathrm{eff}}^{\mathrm{total}}(m_0, \alpha_R, \xi_H, N_f, N_g, N_s; t_{\mathrm{ov}})
+\;=\;
+N_s (1 - 6 \xi_H) + N_f \, n_{\mathrm{ov}}(m_0, \alpha_R; t_{\mathrm{ov}}) + c_g N_g,
+\end{equation}
+where $c_g = -4$ when the Kabat contact term $-6 N_g$ is included and $c_g = +2$ in the bulk-only convention. Setting $n_{\mathrm{ov}} = +2$ recovers the continuum Sakharov--Kabat spin sum $W_{\mathrm{spin}} = N_s(1 - 6\xi_H) + 2 N_f - 4 N_g$ and its bulk-only counterpart $W_{\mathrm{spin}}^{\mathrm{bulk}} = N_s(1 - 6\xi_H) + 2 N_f + 2 N_g$.
+
+\subsection{Exact Thresholds}
+
+Three machine-checked rational theorems over $\mathbb{Q}$ fix the exact algebraic structure of~\eqref{eq:unified-neff} before any numerical overlap kernel is inserted~\cite{pollard2026work}.
+
+\needspace{4\baselineskip}
+\begin{theorem}[Standard Model Spin Sums]
+\label{thm:sm-spin-sum}
+For $N_s, N_f, N_g, \xi_H \in \mathbb{Q}$, let $W_{\mathrm{spin}} = N_s(1 - 6\xi_H) + 2N_f - 4N_g$, $W_{\mathrm{spin}}^{\mathrm{bulk}} = N_s(1 - 6\xi_H) + 2N_f + 2N_g$, and $T_{\mathrm{CC}}(N_D) = 2 N_D$ (the Chamseddine--Connes fermionic spectral-action trace~\cite{chamseddine1997}). Then:
+\begin{enumerate}
+\item $W_{\mathrm{spin}} = W_{\mathrm{spin}}^{\mathrm{bulk}} - 6 N_g$ identically.
+\item For the minimal Standard Model ($N_s = 4$, $N_g = 12$, $N_f = 45/2$), conformal coupling yields $W_{\mathrm{spin}}(1/6) = -3 < 0$, minimal coupling yields $W_{\mathrm{spin}}(0) = +1 > 0$, and $W_{\mathrm{spin}} > 0 \iff \xi_H < 1/24$, whereas omitting the Kabat term gives $W_{\mathrm{spin}}^{\mathrm{bulk}}(1/6) = +69$.
+\item With three right-handed neutrinos ($N_f = 24$), conformal coupling sits on the exact boundary $W_{\mathrm{spin}}(1/6) = 0$, minimal coupling yields $W_{\mathrm{spin}}(0) = +4 > 0$, and $W_{\mathrm{spin}} > 0 \iff \xi_H < 1/6$, while $W_{\mathrm{spin}}^{\mathrm{bulk}}(1/6) = +72$.
+\item For every $N_D \ge 1$, the purely fermionic spectral trace $T_{\mathrm{CC}}(N_D) = 2 N_D > 0$ is strictly attractive ($T_{\mathrm{CC}}(45/2) = 45$ and $T_{\mathrm{CC}}(24) = 48$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+All identities follow from rational polynomial arithmetic and linear order reduction over $\mathbb{Q}$, formally verified in Lean~4~\cite{pollard2026work}.
+\end{proof}
+
+\needspace{4\baselineskip}
+\begin{theorem}[Scalar Sign Cancellation]
+\label{thm:scalar-cancel}
+Combine a bare repulsive overlap kernel $N_{\mathrm{bare}} < 0$ with $N_s$ real scalars of nonminimal coupling $\xi_H$, defining $N_{\mathrm{eff}} = N_{\mathrm{bare}} + N_s(1 - 6\xi_H)$. Then conformal scalars ($\xi_H = 1/6$) leave $N_{\mathrm{eff}} = N_{\mathrm{bare}}$ unchanged, minimal scalars ($\xi_H = 0$) restore strict attraction ($N_{\mathrm{eff}} > 0$) if and only if $N_s > -N_{\mathrm{bare}}$, and for any sub-conformal coupling $\xi_H < 1/6$,
+\begin{equation}
+\label{eq:cancel-threshold}
+N_{\mathrm{eff}} > 0 \iff N_s > \frac{-N_{\mathrm{bare}}}{1 - 6\xi_H}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For $\xi_H < 1/6$, the factor $1 - 6\xi_H$ is strictly positive, so multiplying both sides of~\eqref{eq:cancel-threshold} by $1 - 6\xi_H$ preserves strict inequality; at $\xi_H = 1/6$ the scalar factor vanishes identically~\cite{pollard2026work}.
+\end{proof}
+
+\needspace{4\baselineskip}
+\begin{theorem}[Unified Overlap Phase Boundary]
+\label{thm:unified-boundary}
+For any $N_f, N_g, N_s, \xi_H, n_{\mathrm{ov}} \in \mathbb{Q}$ with $N_s > 0$ and either gauge convention $c_g \in \{-4, +2\}$, define the critical Higgs nonminimal coupling
+\begin{equation}
+\label{eq:xi-crit}
+\xi_H^{\mathrm{crit}}(N_f, N_g, N_s, n_{\mathrm{ov}}; c_g)
+\;=\;
+\frac{1}{6} + \frac{N_f \, n_{\mathrm{ov}} + c_g N_g}{6 N_s}.
+\end{equation}
+Then:
+\begin{enumerate}
+\item $N_{\mathrm{eff}}^{\mathrm{total}}(N_f, N_g, N_s, \xi_H, n_{\mathrm{ov}}; c_g) > 0 \iff \xi_H < \xi_H^{\mathrm{crit}}$, with exact vanishing at $\xi_H = \xi_H^{\mathrm{crit}}$.
+\item Including the Kabat gauge contact term ($c_g = -4$ versus $c_g = +2$) lowers $N_{\mathrm{eff}}^{\mathrm{total}}$ by $6 N_g$ and shifts the critical phase boundary downward by the exact ratio
+\begin{equation}
+\label{eq:kabat-shift}
+\xi_H^{\mathrm{crit}}(c_g = -4)
+\;=\;
+\xi_H^{\mathrm{crit}}(c_g = +2) - \frac{N_g}{N_s}.
+\end{equation}
+\item At the continuum Dirac value $n_{\mathrm{ov}} = 2$ with Kabat contact ($c_g = -4$), the five benchmark matter spectra listed in Table~\ref{tab:phase-spectra} have exact rational thresholds $\xi_H^{\mathrm{crit}} = \tfrac{1}{24}$ (minimal SM), $\tfrac{1}{6}$ (SM + $3\nu_R$), $-\tfrac{1}{12}$ (minimal $\mathrm{SU}(5)$), $-\tfrac{5}{58}$ (minimal $\mathrm{SO}(10)$), and $\tfrac{13}{96}$ (scalar-augmented SM).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Expanding the product $(6 N_s)(\xi_H^{\mathrm{crit}} - \xi_H)$ yields $N_s + N_f n_{\mathrm{ov}} + c_g N_g - 6 N_s \xi_H = N_{\mathrm{eff}}^{\mathrm{total}}$. Because $6 N_s > 0$, positivity is equivalent to $\xi_H < \xi_H^{\mathrm{crit}}$ and vanishing occurs at $\xi_H = \xi_H^{\mathrm{crit}}$. Subtracting~\eqref{eq:xi-crit} at $c_g = +2$ from $c_g = -4$ yields $(-6 N_g)/(6 N_s) = -N_g / N_s$. Substituting the five rational spectra into~\eqref{eq:xi-crit} at $n_{\mathrm{ov}} = 2$ completes the proof, formally verified in Lean~4~\cite{pollard2026work}.
+\end{proof}
+
+\subsection{Matter Spectra}
+
+Evaluating~\eqref{eq:unified-neff}--\eqref{eq:xi-crit} on the live curved-$D_4$ overlap spectrum $n_{\mathrm{ov}}(m_0, \alpha_R; t_{\mathrm{ov}} = 1.25)$ maps the full attractive/repulsive phase boundary across five benchmark matter theories: the minimal Standard Model ($N_s = 4$, $N_f = 45/2$, $N_g = 12$), the Standard Model augmented by three right-handed neutrinos ($N_f = 24$), minimal Georgi--Glashow $\mathrm{SU}(5)$ ($N_s = 34$ from $24_{\mathbb{R}} \oplus 5_{\mathbb{C}}$, $N_f = 45/2$, $N_g = 24$), minimal non-supersymmetric $\mathrm{SO}(10)$ ($N_s = 87$ from $10_{\mathbb{R}} \oplus 45_{\mathbb{R}} \oplus 16_{\mathbb{C}}$, $N_f = 24$, $N_g = 45$), and a scalar-augmented Standard Model ($N_s = 16$, $N_f = 45/2$, $N_g = 12$). Table~\ref{tab:phase-spectra} and Figure~\ref{fig:phase-diagram} display the live results~\cite{pollard2026work}.
+
+\begin{table}[tb]
+\centering
+\caption{Exact continuum ($n_{\mathrm{ov}} = 2$) and live curved-$D_4$ overlap ($t_{\mathrm{ov}} = 1.25$) critical couplings $\xi_H^{\mathrm{crit}}$ with Kabat contact ($c_g = -4$) and bulk-only shift $+N_g/N_s$ across five benchmark matter spectra~\cite{pollard2026work}.}
+\label{tab:phase-spectra}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+& & & & \multicolumn{2}{c}{Continuum ($n_{\mathrm{ov}} = 2$)} & \multicolumn{3}{c}{Live $D_4$ $\xi_H^{\mathrm{crit}}$ (Kabat)} & Shift \\
+\cmidrule(lr){5-6} \cmidrule(lr){7-9}
+Matter spectrum & $N_s$ & $N_f$ & $N_g$ & $\xi_H^{\mathrm{crit}}$ (Kabat) & $n_{\mathrm{ov}}^{\mathrm{req}}(\xi_H{=}0)$ & $(0.7, 0)$ & $(1.0, 0)$ & $(1.0, 0.15)$ & $N_g / N_s$ \\
+\midrule
+Minimal SM & $4$ & $45/2$ & $12$ & $+0.0417$ & $1.9556$ & $+13.532$ & $-12.520$ & $+1.528$ & $3.000$ \\
+SM + $3\nu_R$ & $4$ & $24$ & $12$ & $+0.1667$ & $1.8333$ & $+14.556$ & $-13.233$ & $+1.752$ & $3.000$ \\
+Minimal $\mathrm{SU}(5)$ & $34$ & $45/2$ & $24$ & $-0.0833$ & $2.7556$ & $+1.504$ & $-1.561$ & $+0.091$ & $0.706$ \\
+Minimal $\mathrm{SO}(10)$ & $87$ & $24$ & $45$ & $-0.0862$ & $3.8750$ & $+0.575$ & $-0.702$ & $-0.013$ & $0.517$ \\
+Scalar-aug.\ SM & $16$ & $45/2$ & $12$ & $+0.1354$ & $1.4222$ & $+3.508$ & $-3.005$ & $+0.507$ & $0.750$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two physical mechanisms emerge immediately from Table~\ref{tab:phase-spectra}. In the continuum ($n_{\mathrm{ov}} = 2$), the Kabat gauge contact term $-4 N_g$ pushes both minimal $\mathrm{SU}(5)$ ($W_{\mathrm{spin}}(0) = -17$, $\xi_H^{\mathrm{crit}} = -1/12$) and minimal $\mathrm{SO}(10)$ ($W_{\mathrm{spin}}(0) = -45$, $\xi_H^{\mathrm{crit}} = -5/58$) into the repulsive regime at minimal coupling $\xi_H = 0$, because adjoint gauge multiplicity grows faster than minimal chiral matter. Omitting the Kabat contact term shifts $\xi_H^{\mathrm{crit}}$ upward by $N_g / N_s$ ($+3.000$ for the minimal Standard Model, $+0.706$ for $\mathrm{SU}(5)$, $+0.517$ for $\mathrm{SO}(10)$), artificially flipping every benchmark spectrum attractive at both $\xi_H = 0$ and $\xi_H = 1/6$.
+
+On the discrete curved $D_4$ lattice, the bare overlap kernel at $(m_0 = 1.0, \alpha_R = 0)$ carries $n_{\mathrm{ov}} = -11.40$, driving all five matter spectra deeply repulsive at $\xi_H = 0$ (requiring $305$ to $454$ minimal real scalars to restore attraction). Switching on the modest Lichnerowicz curvature coupling $\alpha_R = +0.15$ at $m_0 = 1.0$ lifts $n_{\mathrm{ov}}$ to $+3.59$: minimal SM ($\xi_H^{\mathrm{crit}} = +1.528$), SM + $3\nu_R$ ($+1.752$), scalar-augmented SM ($+0.507$), and minimal $\mathrm{SU}(5)$ ($+0.091$) all cross into the attractive phase at $\xi_H = 0$, whereas minimal $\mathrm{SO}(10)$ ($n_{\mathrm{ov}}^{\mathrm{req}} = 3.875 > 3.59$) remains slightly repulsive ($\xi_H^{\mathrm{crit}} = -0.013$, $N_{\mathrm{eff}}^{\mathrm{total}} = -6.96$) until either $\alpha_R$ increases further or seven additional minimal real scalars are added.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.68, transform shape]
+  \draw[twZincRule, rounded corners=3pt, line width=0.6pt] (-0.30, -0.35) rectangle (16.40, 4.95);
+
+  % ==================== PANEL (a): Live (m0, xi_H) phase diagram at alpha_R = 0 ====================
+  \node[anchor=west, font=\bfseries\small, text=twZincInk] at (0.15, 4.62) {(a) Live $(m_0, \xi_H)$ phase boundaries at $\alpha_R = 0$ (Kabat)};
+
+  \fill[twZincFill] (1.00, 0.70) rectangle (7.20, 4.20);
+  \draw[twZincRule, line width=0.5pt] (1.00, 0.70) rectangle (7.20, 4.20);
+
+  % Horizontal reference lines xi_H = 0 and xi_H = 1/6
+  \draw[twZinc, dashed, line width=0.65pt] (1.00, 2.450) -- (7.20, 2.450);
+  \draw[twZincRule, densely dotted, line width=0.6pt] (1.00, 2.515) -- (7.20, 2.515);
+
+  % Ticks panel (a): m0 in [0.4, 1.6]
+  \foreach \m/\x in {0.4/1.000, 0.7/2.550, 1.0/4.100, 1.3/5.650, 1.6/7.200} {
+    \draw[twZinc] (\x, 0.70) -- (\x, 0.60);
+    \node[anchor=north, font=\scriptsize, text=twZinc] at (\x, 0.56) {$\m$};
+  }
+  \node[anchor=north, font=\scriptsize, text=twZincInk] at (4.10, 0.16) {Wilson mass $m_0$};
+
+  % y in [0.7, 4.2] maps xi_H in [-4.5, +4.5]
+  \foreach \v/\y in {-4/0.894, -2/1.672, 0/2.450, +2/3.228, +4/4.006} {
+    \draw[twZinc] (1.00, \y) -- (0.90, \y);
+    \node[anchor=east, font=\scriptsize, text=twZinc] at (0.86, \y) {$\v$};
+  }
+  \node[rotate=90, anchor=south, font=\scriptsize, text=twZincInk] at (0.14, 2.45) {Critical $\xi_H^{\mathrm{crit}}$};
+
+  % Curves clipped inside box
+  \begin{scope}
+    \clip (1.00, 0.70) rectangle (7.20, 4.20);
+    % SO(10) minimal (emerald)
+    \draw[twEmerald, line width=1.25pt]
+      (1.000, 2.839) -- (1.775, 2.858) -- (2.550, 2.674) -- (3.325, 2.407) --
+      (4.100, 2.177) -- (5.133, 1.952) -- (6.167, 1.754) -- (7.200, 1.478);
+    % SU(5) minimal (blue)
+    \draw[twBlue, line width=1.25pt]
+      (1.000, 3.434) -- (1.775, 3.481) -- (2.550, 3.035) -- (3.325, 2.399) --
+      (4.100, 1.843) -- (5.133, 1.307) -- (6.167, 0.829) -- (7.200, 0.167);
+    % Scalar-augmented SM (violet)
+    \draw[twViolet, line width=1.30pt]
+      (2.40, 4.20) -- (2.550, 3.814) -- (3.325, 2.466) -- (4.100, 1.281) -- (4.50, 0.70);
+    % Minimal SM (pink dashed, very steep)
+    \draw[twPink, line width=1.20pt, dashed]
+      (3.11, 4.20) -- (3.325, 2.314) -- (3.55, 0.70);
+  \end{scope}
+
+  \node[anchor=south west, font=\scriptsize\bfseries, text=twEmerald] at (1.10, 0.80) {Attractive ($\xi_H < \xi_H^{\mathrm{crit}}$)};
+  \node[anchor=north east, font=\scriptsize\bfseries, text=twPink] at (7.10, 4.10) {Repulsive ($\xi_H > \xi_H^{\mathrm{crit}}$)};
+
+  % Compact legend panel (a) bottom-right
+  \fill[white] (4.92, 2.66) rectangle (7.12, 3.68);
+  \draw[twZincRule, line width=0.4pt] (4.92, 2.66) rectangle (7.12, 3.68);
+  \draw[twPink, line width=1.15pt, dashed] (5.04, 3.53) -- (5.40, 3.53);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (5.46, 3.53) {Min.\ SM ($N_s{=}4$)};
+  \draw[twViolet, line width=1.25pt] (5.04, 3.28) -- (5.40, 3.28);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (5.46, 3.28) {Aug.\ SM ($16$)};
+  \draw[twBlue, line width=1.25pt] (5.04, 3.03) -- (5.40, 3.03);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (5.46, 3.03) {$\mathrm{SU}(5)$ ($34$)};
+  \draw[twEmerald, line width=1.25pt] (5.04, 2.78) -- (5.40, 2.78);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (5.46, 2.78) {$\mathrm{SO}(10)$ ($87$)};
+
+  % ==================== PANEL (b): Continuum Kabat shift -N_g / N_s ====================
+  \node[anchor=west, font=\bfseries\small, text=twZincInk] at (8.55, 4.62) {(b) Continuum Kabat contact shift ($-N_g / N_s$)};
+
+  % x in [10.4, 15.8] maps xi_H in [-0.4, +3.4] (range 3.8, scale 5.4/3.8 = 1.4211)
+  % x(0) = 10.4 + 0.4 * 1.4211 = 10.968
+  % x(1/6) = 10.968 + 0.1667 * 1.4211 = 11.205
+  \fill[twPinkFill] (10.40, 0.70) rectangle (10.968, 4.20);
+  \fill[twEmeraldFill] (10.968, 0.70) rectangle (15.80, 4.20);
+  \draw[twZincRule, line width=0.5pt] (10.40, 0.70) rectangle (15.80, 4.20);
+
+  \draw[twZinc, dashed, line width=0.65pt] (10.968, 0.70) -- (10.968, 4.20);
+  \draw[twViolet, densely dotted, line width=0.7pt] (11.205, 0.70) -- (11.205, 4.20);
+
+  \foreach \v/\x in {0/10.968, 1/12.389, 2/13.811, 3/15.232} {
+    \draw[twZinc] (\x, 0.70) -- (\x, 0.60);
+    \node[anchor=north, font=\scriptsize, text=twZinc] at (\x, 0.56) {$\v$};
+  }
+  \node[anchor=north, font=\scriptsize, text=twZincInk] at (13.10, 0.16) {Continuum critical $\xi_H^{\mathrm{crit}}$ ($n_{\mathrm{ov}} = 2$)};
+
+  % 5 spectra rows (y = 3.75, 3.08, 2.41, 1.74, 1.07)
+  % Minimal SM: bulk 3.0417 -> x=15.291, Kabat 0.0417 -> x=11.028
+  \node[anchor=east, font=\scriptsize, text=twZincInk] at (10.30, 3.75) {Min.\ SM};
+  \draw[twPink, line width=1.4pt, ->] (15.291, 3.75) -- (11.08, 3.75);
+  \draw[twBlue, fill=white, line width=0.9pt] (15.291, 3.75) circle (2.3pt);
+  \fill[twPink] (11.028, 3.75) circle (2.4pt);
+
+  % SM + 3 nu_R: bulk 3.1667 -> x=15.468, Kabat 0.1667 -> x=11.205
+  \node[anchor=east, font=\scriptsize, text=twZincInk] at (10.30, 3.08) {SM+$3\nu_R$};
+  \draw[twViolet, line width=1.4pt, ->] (15.468, 3.08) -- (11.26, 3.08);
+  \draw[twBlue, fill=white, line width=0.9pt] (15.468, 3.08) circle (2.3pt);
+  \fill[twViolet] (11.205, 3.08) circle (2.4pt);
+
+  % Scalar-aug SM: bulk 0.8854 -> x=12.227, Kabat 0.1354 -> x=11.161
+  \node[anchor=east, font=\scriptsize, text=twZincInk] at (10.30, 2.41) {Aug.\ SM};
+  \draw[twEmerald, line width=1.4pt, ->] (12.227, 2.41) -- (11.21, 2.41);
+  \draw[twBlue, fill=white, line width=0.9pt] (12.227, 2.41) circle (2.3pt);
+  \fill[twEmerald] (11.161, 2.41) circle (2.4pt);
+
+  % SU(5): bulk 0.6225 -> x=11.853, Kabat -0.0833 -> x=10.850
+  \node[anchor=east, font=\scriptsize, text=twZincInk] at (10.30, 1.74) {$\mathrm{SU}(5)$};
+  \draw[twBlue, line width=1.4pt, ->] (11.853, 1.74) -- (10.90, 1.74);
+  \draw[twBlue, fill=white, line width=0.9pt] (11.853, 1.74) circle (2.3pt);
+  \fill[twPink] (10.850, 1.74) circle (2.4pt);
+
+  % SO(10): bulk 0.4310 -> x=11.581, Kabat -0.0862 -> x=10.846
+  \node[anchor=east, font=\scriptsize, text=twZincInk] at (10.30, 1.07) {$\mathrm{SO}(10)$};
+  \draw[twBlue, line width=1.4pt, ->] (11.581, 1.07) -- (10.90, 1.07);
+  \draw[twBlue, fill=white, line width=0.9pt] (11.581, 1.07) circle (2.3pt);
+  \fill[twPink] (10.846, 1.07) circle (2.4pt);
+
+  % Legend panel (b) bottom-right
+  \fill[white] (12.70, 0.80) rectangle (15.70, 1.62);
+  \draw[twZincRule, line width=0.4pt] (12.70, 0.80) rectangle (15.70, 1.62);
+  \draw[twBlue, fill=white, line width=0.9pt] (12.92, 1.40) circle (2.2pt);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (13.12, 1.40) {Bulk-only ($c_g = +2$)};
+  \fill[twPink] (12.92, 1.02) circle (2.3pt);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (13.12, 1.02) {With Kabat ($c_g = -4$)};
+\end{tikzpicture}
+\caption{Unified attractive/repulsive phase boundaries from~\eqref{eq:xi-crit}~\cite{pollard2026work}. Panel~(a) shows live curved-$D_4$ critical curves $\xi_H^{\mathrm{crit}}(m_0)$ at $\alpha_R = 0$ with Kabat contact; states below each curve are attractive. Panel~(b) shows the exact continuum downward shift $-N_g / N_s$ from bulk-only (open circles) to Kabat-contact values (solid dots), crossing $\xi_H = 0$ (dashed) into repulsion for $\mathrm{SU}(5)$ and $\mathrm{SO}(10)$; dotted line marks $\xi_H = 1/6$.}
+\label{fig:phase-diagram}
+\end{figure}

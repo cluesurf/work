@@ -1,0 +1,119 @@
+\section{Pfaffian Phases}
+\label{sec:pfaffian}
+
+In a chiral gauge theory such as $\mathrm{SU}(5)$ ($\mathbf{10} \oplus \overline{\mathbf{5}}$), integrating out the left-handed Weyl fermions yields a complex chiral Pfaffian rather than a positive real determinant~\cite{luscher2000,ymgroup2026chiral}. Unquenched HMC samples the positive phase-quenched weight $w_i \propto e^{-S_b(U_i)} |\det D_{\mathrm{ov}}(U_i)|^{1/2}$ and restores the complex phase $e^{i\theta_i}$ by reweighting. Theorem~\ref{thm:sign} records the exact finite-sum reweighting identity, the unit-disk phase contraction, and the exponential-volume variance amplification law proved in Lean~4~\cite{pollard2026repo}.
+
+\needspace{4\baselineskip}
+\begin{theorem}[Phase-Quenched Reweighting and Sign Amplification]
+\label{thm:sign}
+For a finite ensemble with nonnegative phase-quenched weights $w_1, \dots, w_n \ge 0$, phases $\theta_1, \dots, \theta_n \in \mathbb{R}$, and real observable $O_1, \dots, O_n$, define $Z_{\mathrm{pq}} = \sum_{i=1}^n w_i$, $Z_{\mathrm{full}} = \sum_{i=1}^n w_i e^{i\theta_i}$, and the average phase $\langle e^{i\theta}\rangle_{\mathrm{pq}} = Z_{\mathrm{full}} / Z_{\mathrm{pq}}$. Then:
+\begin{enumerate}
+\item Whenever $Z_{\mathrm{pq}} \ne 0$ and $\langle e^{i\theta}\rangle_{\mathrm{pq}} \ne 0$, the exact expectation ratio obeys
+\begin{equation}
+\label{eq:reweight-id}
+\langle O \rangle_{\mathrm{full}} = \frac{\sum_i w_i e^{i\theta_i} O_i}{Z_{\mathrm{full}}} = \frac{\langle O e^{i\theta}\rangle_{\mathrm{pq}}}{\langle e^{i\theta}\rangle_{\mathrm{pq}}}.
+\end{equation}
+\item Whenever $Z_{\mathrm{pq}} > 0$, $|\langle e^{i\theta}\rangle_{\mathrm{pq}}| \le 1$ and the circular phase-variance deficit satisfies $1 - |\langle e^{i\theta}\rangle_{\mathrm{pq}}|^2 \ge 0$.
+\item If free-energy density splitting $\Delta f$ bounds $|\langle e^{i\theta}\rangle_{\mathrm{pq}}| \le e^{-\Delta f V}$ with $|\langle e^{i\theta}\rangle_{\mathrm{pq}}| > 0$, then the inverse-phase amplification satisfies
+\begin{equation}
+\label{eq:sign-amp}
+\frac{1}{|\langle e^{i\theta}\rangle_{\mathrm{pq}}|} \ge e^{\Delta f V}.
+\end{equation}
+\item Positive weights do not prevent exact cancellation: $(w_1, w_2) = (1, 1)$ with $(\theta_1, \theta_2) = (0, \pi)$ gives $Z_{\mathrm{pq}} = 2 > 0$ and $\langle e^{i\theta}\rangle_{\mathrm{pq}} = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Multiplying numerator and denominator of $\langle O\rangle_{\mathrm{full}}$ by $Z_{\mathrm{pq}}^{-1}$ gives~\eqref{eq:reweight-id}. The triangle inequality yields $|Z_{\mathrm{full}}| \le \sum_i w_i |e^{i\theta_i}| = Z_{\mathrm{pq}}$, establishing $|\langle e^{i\theta}\rangle_{\mathrm{pq}}| \le 1$ and $1 - |\langle e^{i\theta}\rangle_{\mathrm{pq}}|^2 \ge 0$. Taking reciprocals of $0 < |\langle e^{i\theta}\rangle_{\mathrm{pq}}| \le e^{-\Delta f V}$ produces~\eqref{eq:sign-amp}. For $(1, 1)$ and $(0, \pi)$, $Z_{\mathrm{full}} = 1 + e^{i\pi} = 0$~\cite{pollard2026repo}.
+\end{proof}
+
+\subsection{Gauge Invariance}
+
+To measure the chiral phase directly on live $\mathrm{SU}(5)$ backgrounds without gauge-fixing ambiguity, we build the site-local $15 \times 15$ symmetric unitary pairing matrix $M(u_x)$ on $\mathbf{10} \oplus \overline{\mathbf{5}}$ from a parallel-transported unit vector frame $u_x \in S^9 \subset \mathbb{C}^5$~\cite{ymgroup2026chiral}, assemble $C(u) = J_{\mathrm{spin}} \otimes M(u_x)$, and evaluate the occupied-subspace compression $A = V_+^\dagger C(u) V_+^*$ where $V_+$ spans the positive eigenspace of $H_W$. From $A$ we obtain the exact staging singular value $\sigma_{\min}(\stage(P, C)) = \sigma_{\min}(A)$, the exact commutator norm $\|P C - C P^*\|_{\mathrm{op}} = \sqrt{1 - \sigma_{\min}(A)^2}$, the branch-locked relative frame logarithm $\ImPart\spark(P; C_a, C_b)$ via the $60 \times 60$ Sylvester determinant identity, and the polar-aligned Kato compressed Pfaffian phase
+\begin{equation}
+\label{eq:kato-pfaffian}
+\theta_{\mathrm{Kato}}(U) = \arg\!\Bigl(\det(W^*)\,\Pf\!\bigl(-A^*\bigr)\Bigr) - \theta_{\mathrm{ref}},
+\end{equation}
+computed via Parlett--Reid skew-symmetric elimination~\cite{parlett1970} with unitary polar alignment $W = O(O^\dagger O)^{-1/2}$ of $O = V_{\mathrm{ref}}^\dagger V_+$ relative to the free vacuum $V_{\mathrm{ref}}$.
+
+On live unquenched $\mathrm{SU}(5)$ $D_4$ configurations, a random local Haar gauge transformation $g_x \in \mathrm{SU}(5)$ leaves the total action invariant to $3.41 \times 10^{-13}$, $\ImPart\spark$ invariant to $4.77 \times 10^{-16}$, and $\sigma_{\min}(\stage)$ invariant to $4.44 \times 10^{-16}$. The anomaly-free cubic coefficient $\max |d^{abc}|$ vanishes to $4.58 \times 10^{-16}$ on $\mathbf{10} \oplus \overline{\mathbf{5}}$. By contrast, dropping $\overline{\mathbf{5}}$ in an anomalous $\mathbf{10}$-only negative control produces $\max |d^{abc}| = 0.2338$ and collapses the $10 \times 10$ pairing restriction $M_{10}(u)$ to rank $8$ with two zero modes ($\|M_{10} M_{10}^\dagger - I_{10}\|_{\mathrm{op}} = 1.000$).
+
+\subsection{Roughness Sweep}
+
+On the ultra-smooth unquenched $\beta = 40, \varepsilon_b = 0.95$ ensembles of Section~\ref{sec:algorithm}, the Kato Pfaffian phase barely fluctuates around the vacuum: $\sigma(\theta_{\mathrm{Kato}}) = 2.92 \times 10^{-8}$ on $D_4$ ($1 - |\langle e^{i\theta}\rangle_{\mathrm{pq}}| = 6.66 \times 10^{-16}$, $\min\sigma_{\min}(\stage) = 0.985$) and $\sigma(\theta_{\mathrm{Kato}}) = 7.64 \times 10^{-6}$ on $\mathbb{Z}^4$ ($1 - |\langle e^{i\theta}\rangle_{\mathrm{pq}}| = 2.92 \times 10^{-11}$, $\min\sigma_{\min}(\stage) = 0.975$). Reporting only such near-classical couplings would severely understate the sign problem. We therefore sweep four coupling-roughness regimes on full $\mathrm{SU}(5)$ ($\mathbf{10} \oplus \overline{\mathbf{5}}$) $2^4$ tori from smooth barrier ($\beta = 40, \varepsilon_b = 0.95$) through moderate ($\beta = 16, \varepsilon_b = 1.60$) and intermediate ($\beta = 8, \varepsilon_b = 2.40$) barriers to unbarriered strong coupling ($\beta = 3, \varepsilon_b = \infty$). Table~\ref{tab:sign-roughness} and Figure~\ref{fig:sign-roughness} report the measured onset.
+
+\begin{table}[tb]
+\centering
+\caption{Pfaffian phase broadening and staging stability across four coupling-roughness regimes for full $\mathrm{SU}(5)$ ($\mathbf{10} \oplus \overline{\mathbf{5}}$) on $2^4$ $D_4$ ($8$ configs) and $\mathbb{Z}^4$ ($6$ configs).}
+\label{tab:sign-roughness}
+\scriptsize
+\renewcommand{\arraystretch}{1.04}
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Regime ($\beta, \varepsilon_b$) & $\langle P\rangle$ & $\langle\Delta\rangle$ & $|\langle e^{i\theta}\rangle_{\mathrm{pq}}|$ & $1 - |\langle e^{i\theta}\rangle_{\mathrm{pq}}|$ & $\sigma(\theta_{\mathrm{Kato}})$ & $\max|\theta_{\mathrm{Kato}}|$ & $\min\sigma_{\min}(\stage)$ \\
+\midrule
+$D_4$ smooth ($40, 0.95$) & $0.966$ & $0.850$ & $1 - 1.3{\times}10^{-13}$ & $1.28{\times}10^{-13}$ & $5.06{\times}10^{-7}$ & $1.11{\times}10^{-6}$ & $0.971$ \\
+$D_4$ moderate ($16, 1.60$) & $0.911$ & $0.761$ & $1 - 4.8{\times}10^{-12}$ & $4.82{\times}10^{-12}$ & $3.10{\times}10^{-6}$ & $1.04{\times}10^{-5}$ & $0.886$ \\
+$D_4$ intermediate ($8, 2.40$) & $0.797$ & $0.559$ & $1 - 2.9{\times}10^{-9}$ & $2.90{\times}10^{-9}$ & $7.62{\times}10^{-5}$ & $1.35{\times}10^{-4}$ & $0.772$ \\
+$D_4$ rough ($3, \infty$) & $0.061$ & $0.312$ & $0.2784$ & $0.7216$ & $1.879$ & $3.093$ & $0.831$ \\
+\addlinespace[2pt]
+$\mathbb{Z}^4$ smooth ($40, 0.95$) & $0.961$ & $0.411$ & $1 - 5.6{\times}10^{-8}$ & $5.56{\times}10^{-8}$ & $3.33{\times}10^{-4}$ & $7.21{\times}10^{-4}$ & $0.873$ \\
+$\mathbb{Z}^4$ moderate ($16, 1.60$) & $0.894$ & $0.358$ & $1 - 5.0{\times}10^{-6}$ & $5.04{\times}10^{-6}$ & $3.18{\times}10^{-3}$ & $8.76{\times}10^{-3}$ & $0.750$ \\
+$\mathbb{Z}^4$ intermediate ($8, 2.40$) & $0.768$ & $0.236$ & $1 - 9.5{\times}10^{-6}$ & $9.46{\times}10^{-6}$ & $4.35{\times}10^{-3}$ & $8.64{\times}10^{-3}$ & $0.494$ \\
+$\mathbb{Z}^4$ rough ($3, \infty$) & $0.051$ & $0.334$ & $0.2447$ & $0.7553$ & $1.521$ & $2.143$ & $0.688$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm]
+  % x-positions for 4 discrete regimes: x = 1.2, 4.1, 7.0, 9.9 inside [0, 11.1]
+  % y-axis: log10(circular_variance_kato) from -14 to 0 -> y = (log10(v) + 14) * 0.30 (height 4.2)
+  \draw[twZincRule, line width=0.5pt] (0,0) grid[xstep=2.9, ystep=0.6] (11.1,4.2);
+  \draw[twZincInk, line width=0.8pt] (0,0) rectangle (11.1,4.2);
+  \node[font=\scriptsize\bfseries, twZincInk] at (5.55,4.48) {Kato Pfaffian circular variance $1 - |\langle e^{i\theta}\rangle_{\mathrm{pq}}|$ across coupling roughness ($\mathrm{SU}(5)$ $2^4$)};
+  \foreach \lbl/\x in {{Smooth ($\beta{=}40$)}/1.2, {Moderate ($\beta{=}16$)}/4.1, {Interm. ($\beta{=}8$)}/7.0, {Rough ($\beta{=}3$)}/9.9} {
+    \draw[twZincInk, line width=0.6pt] (\x,0) -- (\x,-0.08);
+    \node[font=\scriptsize, twZincInk, below=2pt] at (\x,0) {\lbl};
+  }
+  \foreach \ev/\y in {-14/0, -12/0.6, -10/1.2, -8/1.8, -6/2.4, -4/3.0, -2/3.6, 0/4.2} {
+    \draw[twZincInk, line width=0.6pt] (0,\y) -- (-0.08,\y);
+    \node[font=\scriptsize, twZincInk, left=2pt] at (0,\y) {$10^{\ev}$};
+  }
+  % D4 circular_variance_kato:
+  % beta=40: 1.278e-13 (-12.893 -> 0.332)
+  % beta=16: 4.816e-12 (-11.317 -> 0.805)
+  % beta=8:  2.901e-9  (-8.537  -> 1.639)
+  % beta=3:  0.7216    (-0.142  -> 4.157)
+  \draw[twBlue, line width=1.6pt] (1.2,0.332) -- (4.1,0.805) -- (7.0,1.639) -- (9.9,4.157);
+  \foreach \x/\y in {1.2/0.332, 4.1/0.805, 7.0/1.639, 9.9/4.157} {
+    \fill[twBlue] (\x,\y) circle (2.4pt);
+  }
+  % Z4 circular_variance_kato:
+  % beta=40: 5.557e-8 (-7.255 -> 2.023)
+  % beta=16: 5.043e-6 (-5.297 -> 2.611)
+  % beta=8:  9.463e-6 (-5.024 -> 2.693)
+  % beta=3:  0.7553   (-0.122 -> 4.163)
+  \draw[twPink, line width=1.6pt, dashed] (1.2,2.023) -- (4.1,2.611) -- (7.0,2.693) -- (9.9,4.163);
+  \foreach \x/\y in {1.2/2.023, 4.1/2.611, 7.0/2.693, 9.9/4.163} {
+    \fill[twPink] (\x-0.07,\y-0.07) rectangle (\x+0.07,\y+0.07);
+  }
+  % Callout at rough collapse
+  \node[font=\tiny\bfseries, twZincInk, anchor=east] at (9.65,3.88) {$|\langle e^{i\theta}\rangle_{\mathrm{pq}}| \approx 0.28$ ($D_4$), $0.24$ ($\mathbb{Z}^4$)};
+  % Legend box top-left
+  \fill[white] (0.25,3.22) rectangle (4.55,4.02);
+  \draw[twZincRule, line width=0.5pt] (0.25,3.22) rectangle (4.55,4.02);
+  \draw[twBlue, line width=1.5pt] (0.45,3.80) -- (1.05,3.80);
+  \fill[twBlue] (0.75,3.80) circle (2.0pt);
+  \node[font=\scriptsize, twZincInk, anchor=west] at (1.18,3.80) {$D_4$ $2^4$ ($\mathrm{SU}(5)$ $\mathbf{10}\oplus\overline{\mathbf{5}}$)};
+  \draw[twPink, line width=1.5pt, dashed] (0.45,3.44) -- (1.05,3.44);
+  \fill[twPink] (0.69,3.38) rectangle (0.81,3.50);
+  \node[font=\scriptsize, twZincInk, anchor=west] at (1.18,3.44) {$\mathbb{Z}^4$ $2^4$ ($\mathrm{SU}(5)$ $\mathbf{10}\oplus\overline{\mathbf{5}}$)};
+\end{tikzpicture}
+\caption{Onset of the chiral $\mathrm{SU}(5)$ Pfaffian sign problem across coupling roughness. Within the smooth and intermediate barrier regimes, $D_4$ suppresses circular variance by three to six orders of magnitude compared with $\mathbb{Z}^4$, while unbarriered strong coupling ($\beta = 3$) drives severe phase collapse on both lattices.}
+\label{fig:sign-roughness}
+\end{figure}
+
+The roughness sweep separates geometric benefit from fundamental obstruction cleanly. Inside the smooth, moderate, and intermediate barrier regimes ($\beta \in \{40, 16, 8\}$), $D_4$ keeps the circular phase variance three to six orders of magnitude smaller than $\mathbb{Z}^4$ ($2.90 \times 10^{-9}$ versus $9.46 \times 10^{-6}$ at $\beta = 8$) and holds $\min \sigma_{\min}(\stage) \ge 0.772$ versus $0.494$ on $\mathbb{Z}^4$. Removing the barrier at $\beta = 3.0$, however, triggers an immediate sign-problem collapse on both lattices: $|\langle e^{i\theta}\rangle_{\mathrm{pq}}|$ drops to $0.2784$ on $D_4$ ($\sigma(\theta_{\mathrm{Kato}}) = 1.88\,\mathrm{rad}$) and $0.2447$ on $\mathbb{Z}^4$ ($\sigma(\theta_{\mathrm{Kato}}) = 1.52\,\mathrm{rad}$). Thus $D_4$ substantially extends the coherent intermediate-coupling window on finite volumes without removing the strong-coupling chiral sign problem.

@@ -1,11 +1,19 @@
 {
   "comparison_summary": {
+    "d4_fss_peak_cv_ratio_15625_over_625": 0.9611264204174575,
     "d4_mean_isotropy_rel_diff": 0.01717434127348926,
-    "d4_peak_specific_heat_per_site": 0.0031561277548522336,
+    "d4_peak_specific_heat_per_site": 63.12255509704468,
     "strong_continuum_extension_ratio_d4_over_z4": 1.909652377535361,
+    "su3_d4_mean_isotropy_rel_diff": 0.0015240992161089408,
+    "su3_wilson_loop_isotropy_improvement_z4_over_d4": 216.00656917205717,
+    "su3_z4_mean_isotropy_rel_diff": 0.32921544274951403,
+    "two_step_rg_iso_step0": 0.0023646454743457565,
+    "two_step_rg_iso_step1": 0.19975984550840142,
+    "two_step_rg_iso_step2": 0.18514748874840767,
     "wilson_loop_isotropy_improvement_z4_over_d4": 17.924820120583906,
+    "z4_fss_peak_cv_ratio_4096_over_256": 1.8218678206453298,
     "z4_mean_isotropy_rel_diff": 0.30784697801681493,
-    "z4_peak_specific_heat_per_site": 0.0011768008346041516
+    "z4_peak_specific_heat_per_site": 9.150803289881882
   },
   "crossover_window": {
     "d4_beta_strong_kp": 0.01661804260720793,
@@ -43,7 +51,7 @@
     "mean_isotropy_rel_diff_across_crossover": 0.01717434127348926,
     "meas_sweeps": 24,
     "peak_specific_heat_beta": 1.3,
-    "peak_specific_heat_per_site": 0.0031561277548522336,
+    "peak_specific_heat_per_site": 63.12255509704468,
     "plaquette_monotone_increasing": true,
     "points": [
       {
@@ -60,7 +68,7 @@
         "isotropy_loop_axial": 0.008313724342264567,
         "isotropy_loop_off_axis": 0.0019182534622943393,
         "plaquette_area_law_proxy": 2.9698884150406517,
-        "specific_heat_per_site": 0.00004286370663711125,
+        "specific_heat_per_site": 0.8572741327422251,
         "wilson_1x1": 0.004937163746874743,
         "wilson_1x2": 0.0002814097616089056,
         "wilson_2x2": 0.00005715075063391062
@@ -79,7 +87,7 @@
         "isotropy_loop_axial": 0.0027164218842246363,
         "isotropy_loop_off_axis": 0.0006297735285351385,
         "plaquette_area_law_proxy": 2.364431295715659,
-        "specific_heat_per_site": 0.0001280886963131722,
+        "specific_heat_per_site": 2.5617739262634442,
         "wilson_1x1": 0.016822103179855108,
         "wilson_1x2": 0.001104959651716025,
         "wilson_2x2": -0.0004307990172100012
@@ -98,7 +106,7 @@
         "isotropy_loop_axial": -0.004055467192788394,
         "isotropy_loop_off_axis": -0.0014047613346365847,
         "plaquette_area_law_proxy": 1.923599534425403,
-        "specific_heat_per_site": 0.00028484749521459293,
+        "specific_heat_per_site": 5.696949904291858,
         "wilson_1x1": 0.03593571432603481,
         "wilson_1x2": 0.0014088846287512254,
         "wilson_2x2": 0.0007390733074990677
@@ -117,7 +125,7 @@
         "isotropy_loop_axial": 0.0025385294021476883,
         "isotropy_loop_off_axis": 0.005821639535074031,
         "plaquette_area_law_proxy": 1.5643541268509387,
-        "specific_heat_per_site": 0.0004265726192127595,
+        "specific_heat_per_site": 8.531452384255191,
         "wilson_1x1": 0.06834756531751456,
         "wilson_1x2": 0.004780858292325986,
         "wilson_2x2": 0.0006190917657785013
@@ -136,7 +144,7 @@
         "isotropy_loop_axial": -0.0025863050490421316,
         "isotropy_loop_off_axis": 0.0015136547829837563,
         "plaquette_area_law_proxy": 1.3167065522497352,
-        "specific_heat_per_site": 0.0005282569024129646,
+        "specific_heat_per_site": 10.565138048259293,
         "wilson_1x1": 0.10662149271471744,
         "wilson_1x2": 0.012041601764656703,
         "wilson_2x2": 0.0013597404789777803
@@ -155,7 +163,7 @@
         "isotropy_loop_axial": 0.017109081232151418,
         "isotropy_loop_off_axis": 0.01214526251836897,
         "plaquette_area_law_proxy": 1.1448707132642453,
-        "specific_heat_per_site": 0.0012050446006287394,
+        "specific_heat_per_site": 24.100892012574793,
         "wilson_1x1": 0.14669305920569978,
         "wilson_1x2": 0.0229165053786882,
         "wilson_2x2": 0.0015845948255724957
@@ -174,7 +182,7 @@
         "isotropy_loop_axial": 0.06793187391784793,
         "isotropy_loop_off_axis": 0.06760464082154655,
         "plaquette_area_law_proxy": 0.8655108519730913,
-        "specific_heat_per_site": 0.0031561277548522336,
+        "specific_heat_per_site": 63.12255509704468,
         "wilson_1x1": 0.25075137657729935,
         "wilson_1x2": 0.07440481565758397,
         "wilson_2x2": 0.010524184140813984
@@ -193,7 +201,7 @@
         "isotropy_loop_axial": 0.19723936442326692,
         "isotropy_loop_off_axis": 0.20949696831916617,
         "plaquette_area_law_proxy": 0.5982347626959568,
-        "specific_heat_per_site": 0.0012864280632021163,
+        "specific_heat_per_site": 25.728561264042327,
         "wilson_1x1": 0.4107362421429635,
         "wilson_1x2": 0.21413443388139256,
         "wilson_2x2": 0.08944151448467892
@@ -212,7 +220,7 @@
         "isotropy_loop_axial": 0.3263420178810749,
         "isotropy_loop_off_axis": 0.32208599082681,
         "plaquette_area_law_proxy": 0.4460676524765331,
-        "specific_heat_per_site": 0.0006983983413253015,
+        "specific_heat_per_site": 13.967966826506032,
         "wilson_1x1": 0.5233223540612094,
         "wilson_1x2": 0.33180244849994006,
         "wilson_2x2": 0.1835786968624258
@@ -231,7 +239,7 @@
         "isotropy_loop_axial": 0.4357360893838198,
         "isotropy_loop_off_axis": 0.42925525909515033,
         "plaquette_area_law_proxy": 0.338676073777223,
-        "specific_heat_per_site": 0.0007195680264511851,
+        "specific_heat_per_site": 14.391360529023704,
         "wilson_1x1": 0.6154634595545061,
         "wilson_1x2": 0.44142553354245745,
         "wilson_2x2": 0.28957081158186226
@@ -239,7 +247,194 @@
     ],
     "therm_sweeps": 22
   },
-  "elapsed_ms": 1199,
+  "elapsed_ms": 5756,
+  "finite_size_cv": {
+    "d4_large": {
+      "label": "D4_T15625",
+      "n_plaquettes": 500000,
+      "n_sites": 15625,
+      "peak_beta": 1.5,
+      "peak_cv_per_plaquette": 1.110979269455803,
+      "peak_cv_per_site": 35.551336622585694,
+      "points": [
+        {
+          "beta_lattice": 1.15,
+          "continuum_4_over_g0sq": 2.3,
+          "cv_per_plaquette": 0.34412473649051556,
+          "cv_per_site": 11.011991567696498,
+          "plaquette_mean": 0.3716886840795001
+        },
+        {
+          "beta_lattice": 1.25,
+          "continuum_4_over_g0sq": 2.5,
+          "cv_per_plaquette": 0.7520965111112998,
+          "cv_per_site": 24.067088355561594,
+          "plaquette_mean": 0.4377826352864906
+        },
+        {
+          "beta_lattice": 1.325,
+          "continuum_4_over_g0sq": 2.65,
+          "cv_per_plaquette": 0.8622593641733743,
+          "cv_per_site": 27.59229965354798,
+          "plaquette_mean": 0.49503882941591115
+        },
+        {
+          "beta_lattice": 1.4,
+          "continuum_4_over_g0sq": 2.8,
+          "cv_per_plaquette": 0.9814444645173114,
+          "cv_per_site": 31.406222864553964,
+          "plaquette_mean": 0.5499499957537183
+        },
+        {
+          "beta_lattice": 1.5,
+          "continuum_4_over_g0sq": 3.0,
+          "cv_per_plaquette": 1.110979269455803,
+          "cv_per_site": 35.551336622585694,
+          "plaquette_mean": 0.5957480339357967
+        }
+      ]
+    },
+    "d4_peak_cv_ratio_large_over_small": 0.9611264204174575,
+    "d4_small": {
+      "label": "D4_T625",
+      "n_plaquettes": 20000,
+      "n_sites": 625,
+      "peak_beta": 1.325,
+      "peak_cv_per_plaquette": 1.1559137756022335,
+      "peak_cv_per_site": 36.98924081927147,
+      "points": [
+        {
+          "beta_lattice": 1.15,
+          "continuum_4_over_g0sq": 2.3,
+          "cv_per_plaquette": 0.7672759299879441,
+          "cv_per_site": 24.552829759614212,
+          "plaquette_mean": 0.3714701527446624
+        },
+        {
+          "beta_lattice": 1.25,
+          "continuum_4_over_g0sq": 2.5,
+          "cv_per_plaquette": 0.8235169026314313,
+          "cv_per_site": 26.3525408842058,
+          "plaquette_mean": 0.4388960742742614
+        },
+        {
+          "beta_lattice": 1.325,
+          "continuum_4_over_g0sq": 2.65,
+          "cv_per_plaquette": 1.1559137756022335,
+          "cv_per_site": 36.98924081927147,
+          "plaquette_mean": 0.4990089858901106
+        },
+        {
+          "beta_lattice": 1.4,
+          "continuum_4_over_g0sq": 2.8,
+          "cv_per_plaquette": 1.0627013683242035,
+          "cv_per_site": 34.00644378637451,
+          "plaquette_mean": 0.5532058668564555
+        },
+        {
+          "beta_lattice": 1.5,
+          "continuum_4_over_g0sq": 3.0,
+          "cv_per_plaquette": 0.7527728525549837,
+          "cv_per_site": 24.08873128175948,
+          "plaquette_mean": 0.5988031940234525
+        }
+      ]
+    },
+    "d4_volume_ratio": 25.0,
+    "smooth_crossover_no_first_order_divergence": true,
+    "z4_large": {
+      "label": "Z4_L8",
+      "n_plaquettes": 24576,
+      "n_sites": 4096,
+      "peak_beta": 2.22,
+      "peak_cv_per_plaquette": 2.3934877006680084,
+      "peak_cv_per_site": 14.36092620400805,
+      "points": [
+        {
+          "beta_lattice": 1.95,
+          "continuum_4_over_g0sq": 1.95,
+          "cv_per_plaquette": 1.452249665913481,
+          "cv_per_site": 8.713497995480886,
+          "plaquette_mean": 0.48487158902590294
+        },
+        {
+          "beta_lattice": 2.1,
+          "continuum_4_over_g0sq": 2.1,
+          "cv_per_plaquette": 0.6843710823107222,
+          "cv_per_site": 4.106226493864333,
+          "plaquette_mean": 0.534340224331976
+        },
+        {
+          "beta_lattice": 2.22,
+          "continuum_4_over_g0sq": 2.22,
+          "cv_per_plaquette": 2.3934877006680084,
+          "cv_per_site": 14.36092620400805,
+          "plaquette_mean": 0.5782782081754931
+        },
+        {
+          "beta_lattice": 2.35,
+          "continuum_4_over_g0sq": 2.35,
+          "cv_per_plaquette": 1.1002661949772041,
+          "cv_per_site": 6.601597169863225,
+          "plaquette_mean": 0.6147207920829045
+        },
+        {
+          "beta_lattice": 2.5,
+          "continuum_4_over_g0sq": 2.5,
+          "cv_per_plaquette": 1.2029978716441292,
+          "cv_per_site": 7.217987229864775,
+          "plaquette_mean": 0.6530005307549037
+        }
+      ]
+    },
+    "z4_peak_cv_ratio_large_over_small": 1.8218678206453298,
+    "z4_small": {
+      "label": "Z4_L4",
+      "n_plaquettes": 1536,
+      "n_sites": 256,
+      "peak_beta": 2.1,
+      "peak_cv_per_plaquette": 1.3137548583629977,
+      "peak_cv_per_site": 7.8825291501779855,
+      "points": [
+        {
+          "beta_lattice": 1.95,
+          "continuum_4_over_g0sq": 1.95,
+          "cv_per_plaquette": 0.7584199926742149,
+          "cv_per_site": 4.55051995604529,
+          "plaquette_mean": 0.4876958774857393
+        },
+        {
+          "beta_lattice": 2.1,
+          "continuum_4_over_g0sq": 2.1,
+          "cv_per_plaquette": 1.3137548583629977,
+          "cv_per_site": 7.8825291501779855,
+          "plaquette_mean": 0.5360628059388824
+        },
+        {
+          "beta_lattice": 2.22,
+          "continuum_4_over_g0sq": 2.22,
+          "cv_per_plaquette": 1.1027010010529135,
+          "cv_per_site": 6.616206006317481,
+          "plaquette_mean": 0.5769007876104923
+        },
+        {
+          "beta_lattice": 2.35,
+          "continuum_4_over_g0sq": 2.35,
+          "cv_per_plaquette": 1.3026240089845786,
+          "cv_per_site": 7.815744053907472,
+          "plaquette_mean": 0.6246157247054921
+        },
+        {
+          "beta_lattice": 2.5,
+          "continuum_4_over_g0sq": 2.5,
+          "cv_per_plaquette": 1.1882847061746915,
+          "cv_per_site": 7.129708237048149,
+          "plaquette_mean": 0.661868400119514
+        }
+      ]
+    },
+    "z4_volume_ratio": 16.0
+  },
   "hurwitz_blocking": {
     "all_paths_single_voronoi_crossing": true,
     "block_volume": 25,
@@ -263,8 +458,154 @@
     "voronoi_unique_sites_covered": 625
   },
   "mode": "smoke",
-  "report_sha256": "1f070f7f754afe99654191460ae52b5f7a76f080b62ef4b7bcf261ac3915ff1f",
+  "report_sha256": "f5f8f21ac0724cb380f7e7952be832b00a9afd141fade4d96d5f25a84486085d",
   "seed": 15300207876828561412,
+  "su3_d4_scan": {
+    "blocking_scheme": "hurwitz_norm5_15paths_polar_su3",
+    "coarse_sites": 25,
+    "fine_sites": 625,
+    "gauge_group": "SU(3)",
+    "lattice": "D4_T625",
+    "mean_isotropy_rel_diff": 0.0015240992161089408,
+    "meas_sweeps": 14,
+    "plaquette_monotone_increasing": true,
+    "points": [
+      {
+        "beta_eff_blocked": 0.056747365335944766,
+        "beta_lattice": 1.2,
+        "blocked_plaquette_mean": 0.003167539475926307,
+        "continuum_6_over_g0sq": 2.4,
+        "fine_plaquette_mean": 0.07552354834408848,
+        "isotropy_area_norm_rel_diff": 0.0,
+        "isotropy_loop_axial": -0.0010384253596517586,
+        "isotropy_loop_off_axis": -0.004578173670317667
+      },
+      {
+        "beta_eff_blocked": 0.2574401749098473,
+        "beta_lattice": 2.2,
+        "blocked_plaquette_mean": 0.01460882134324126,
+        "continuum_6_over_g0sq": 4.4,
+        "fine_plaquette_mean": 0.15709964456585562,
+        "isotropy_area_norm_rel_diff": 0.7128325147378232,
+        "isotropy_loop_axial": -0.0011380147457314136,
+        "isotropy_loop_off_axis": 0.0026031106719021126
+      },
+      {
+        "beta_eff_blocked": 0.338121408651878,
+        "beta_lattice": 2.7,
+        "blocked_plaquette_mean": 0.019313086460664708,
+        "continuum_6_over_g0sq": 5.4,
+        "fine_plaquette_mean": 0.2148322561657726,
+        "isotropy_area_norm_rel_diff": 2.749701175692311,
+        "isotropy_loop_axial": 0.003979318832074594,
+        "isotropy_loop_off_axis": -0.002156777652366537
+      },
+      {
+        "beta_eff_blocked": 0.42466698714788886,
+        "beta_lattice": 2.9,
+        "blocked_plaquette_mean": 0.024425712044136506,
+        "continuum_6_over_g0sq": 5.8,
+        "fine_plaquette_mean": 0.24514904458942816,
+        "isotropy_area_norm_rel_diff": 0.01082426845964766,
+        "isotropy_loop_axial": 0.001728343827077638,
+        "isotropy_loop_off_axis": 0.001613353404781186
+      },
+      {
+        "beta_eff_blocked": 0.8018861737025642,
+        "beta_lattice": 3.2,
+        "blocked_plaquette_mean": 0.04750232796593674,
+        "continuum_6_over_g0sq": 6.4,
+        "fine_plaquette_mean": 0.30989354051675705,
+        "isotropy_area_norm_rel_diff": 0.11299928486835382,
+        "isotropy_loop_axial": 0.009450780866704108,
+        "isotropy_loop_off_axis": 0.00558080683159005
+      },
+      {
+        "beta_eff_blocked": 6.034623040173823,
+        "beta_lattice": 3.6,
+        "blocked_plaquette_mean": 0.42477333674709633,
+        "continuum_6_over_g0sq": 7.2,
+        "fine_plaquette_mean": 0.5194342190928717,
+        "isotropy_area_norm_rel_diff": 0.0015240992161089408,
+        "isotropy_loop_axial": 0.13240781481132277,
+        "isotropy_loop_off_axis": 0.1320004243887713
+      }
+    ],
+    "therm_sweeps": 14
+  },
+  "su3_z4_scan": {
+    "blocking_scheme": "factor2_swendsen_polar_su3",
+    "coarse_sites": 81,
+    "fine_sites": 1296,
+    "gauge_group": "SU(3)",
+    "lattice": "Z4_L6",
+    "mean_isotropy_rel_diff": 0.32921544274951403,
+    "meas_sweeps": 14,
+    "plaquette_monotone_increasing": true,
+    "points": [
+      {
+        "beta_eff_blocked": 0.6071041747167296,
+        "beta_lattice": 2.4,
+        "blocked_plaquette_mean": 0.03542667002384627,
+        "continuum_6_over_g0sq": 2.4,
+        "fine_plaquette_mean": 0.15698191225999983,
+        "isotropy_area_norm_rel_diff": 0.44075260570258123,
+        "isotropy_loop_axial": 0.026438130366604858,
+        "isotropy_loop_off_axis": 0.024695761394553893
+      },
+      {
+        "beta_eff_blocked": 1.2781952885702328,
+        "beta_lattice": 4.4,
+        "blocked_plaquette_mean": 0.07841484175810898,
+        "continuum_6_over_g0sq": 4.4,
+        "fine_plaquette_mean": 0.33096624036029926,
+        "isotropy_area_norm_rel_diff": 0.3756979846310843,
+        "isotropy_loop_axial": 0.11217967151328552,
+        "isotropy_loop_off_axis": 0.11906644763234593
+      },
+      {
+        "beta_eff_blocked": 3.1468530745033814,
+        "beta_lattice": 5.4,
+        "blocked_plaquette_mean": 0.2142884735634265,
+        "continuum_6_over_g0sq": 5.4,
+        "fine_plaquette_mean": 0.47839406473516893,
+        "isotropy_area_norm_rel_diff": 0.2992150596925816,
+        "isotropy_loop_axial": 0.23923903416084671,
+        "isotropy_loop_off_axis": 0.2687466575518015
+      },
+      {
+        "beta_eff_blocked": 6.346379670564403,
+        "beta_lattice": 5.8,
+        "blocked_plaquette_mean": 0.4445217988716733,
+        "continuum_6_over_g0sq": 5.8,
+        "fine_plaquette_mean": 0.5701817002425139,
+        "isotropy_area_norm_rel_diff": 0.28613157118438015,
+        "isotropy_loop_axial": 0.3539542965963914,
+        "isotropy_loop_off_axis": 0.3888642149331572
+      },
+      {
+        "beta_eff_blocked": 8.80089154890402,
+        "beta_lattice": 6.4,
+        "blocked_plaquette_mean": 0.5720702740098674,
+        "continuum_6_over_g0sq": 6.4,
+        "fine_plaquette_mean": 0.6302607382480737,
+        "isotropy_area_norm_rel_diff": 0.2827191509030551,
+        "isotropy_loop_axial": 0.4329312963231517,
+        "isotropy_loop_off_axis": 0.4679774853266879
+      },
+      {
+        "beta_eff_blocked": 11.712937854657284,
+        "beta_lattice": 7.2,
+        "blocked_plaquette_mean": 0.6702308957837155,
+        "continuum_6_over_g0sq": 7.2,
+        "fine_plaquette_mean": 0.6845147174084308,
+        "isotropy_area_norm_rel_diff": 0.29077628438340186,
+        "isotropy_loop_axial": 0.5084333302309461,
+        "isotropy_loop_off_axis": 0.5393552225516325
+      }
+    ],
+    "therm_sweeps": 14
+  },
   "tier_c_honesty": {
     "continuum_4d_ym_mass_gap_proved": false,
     "finite_volume_mc_smooth_crossover_observed": true,
@@ -281,6 +622,84 @@
     ]
   },
   "title": "D4 Yang-Mills Crossover Bridge via Hurwitz Prime Blocking",
+  "two_step_hurwitz_rg": {
+    "cumulative_rotation_deg": [
+      0.0,
+      63.43494882292202,
+      126.86989764584403
+    ],
+    "mean_iso_rel_diff_step0": 0.0023646454743457565,
+    "mean_iso_rel_diff_step1": 0.19975984550840142,
+    "mean_iso_rel_diff_step2": 0.18514748874840767,
+    "meas_sweeps": 12,
+    "points": [
+      {
+        "beta_eff_step0": 2.2848195602903294,
+        "beta_eff_step1": 0.9670617052435,
+        "beta_eff_step2": 0.15402541765892092,
+        "beta_step0": 1.3,
+        "continuum_4_over_g0sq": 2.6,
+        "iso_rel_diff_step0": 0.0010914161018035604,
+        "iso_rel_diff_step1": 0.7172417266486618,
+        "iso_rel_diff_step2": 0.0,
+        "plaquette_step0": 0.47706917898356993,
+        "plaquette_step1": 0.23286291681667057,
+        "plaquette_step2": 0.03846834750606225
+      },
+      {
+        "beta_eff_step0": 3.2669343828465207,
+        "beta_eff_step1": 2.62674852151477,
+        "beta_eff_step2": 1.4869958696471066,
+        "beta_step0": 1.5,
+        "continuum_4_over_g0sq": 3.0,
+        "iso_rel_diff_step0": 0.002235577982855226,
+        "iso_rel_diff_step1": 0.03307933134365743,
+        "iso_rel_diff_step2": 0.5796433528040947,
+        "plaquette_step0": 0.5956299426301793,
+        "plaquette_step1": 0.5237701440062699,
+        "plaquette_step2": 0.3416254776080367
+      },
+      {
+        "beta_eff_step0": 4.309216288770651,
+        "beta_eff_step1": 4.108693339227369,
+        "beta_eff_step2": 3.090740684662004,
+        "beta_step0": 1.8,
+        "continuum_4_over_g0sq": 3.6,
+        "iso_rel_diff_step0": 0.004579411959016508,
+        "iso_rel_diff_step1": 0.02909699064347791,
+        "iso_rel_diff_step2": 0.06210399048692693,
+        "plaquette_step0": 0.6794652967195246,
+        "plaquette_step1": 0.6658649606013719,
+        "plaquette_step2": 0.5776817373796327
+      },
+      {
+        "beta_eff_step0": 5.566517821416047,
+        "beta_eff_step1": 5.834123896512223,
+        "beta_eff_step2": 4.765727957892464,
+        "beta_step0": 2.2,
+        "continuum_4_over_g0sq": 4.4,
+        "iso_rel_diff_step0": 0.0015521758537077328,
+        "iso_rel_diff_step1": 0.01962133339780847,
+        "iso_rel_diff_step2": 0.09884261170260897,
+        "plaquette_step0": 0.745619642826727,
+        "plaquette_step1": 0.7564504382173092,
+        "plaquette_step2": 0.7069060579839727
+      }
+    ],
+    "scale_per_step": [
+      1.0,
+      2.23606797749979,
+      5.0
+    ],
+    "sites_per_step": [
+      15625,
+      625,
+      25
+    ],
+    "therm_sweeps": 12,
+    "torus_hierarchy": "D4_T15625 -> D4_T625 -> D4_T25",
+    "two_step_su2_gauge_cov_max_err": 6.6227752964749766e-15
+  },
   "z4_scan": {
     "blocking_scheme": "factor2_swendsen_staple",
     "coarse_sites": 81,
@@ -290,7 +709,7 @@
     "mean_isotropy_rel_diff_across_crossover": 0.30784697801681493,
     "meas_sweeps": 24,
     "peak_specific_heat_beta": 2.1,
-    "peak_specific_heat_per_site": 0.0011768008346041516,
+    "peak_specific_heat_per_site": 9.150803289881882,
     "plaquette_monotone_increasing": true,
     "points": [
       {
@@ -307,7 +726,7 @@
         "isotropy_loop_axial": 0.023473076072553504,
         "isotropy_loop_off_axis": 0.01918645474253307,
         "plaquette_area_law_proxy": 1.925307223272173,
-        "specific_heat_per_site": 0.000042348537709284144,
+        "specific_heat_per_site": 0.3293022292273935,
         "wilson_1x1": 0.14583094731249507,
         "wilson_1x2": 0.02245401524170991,
         "wilson_2x2": 0.00048420236397913344
@@ -326,7 +745,7 @@
         "isotropy_loop_axial": 0.055501200880449984,
         "isotropy_loop_off_axis": 0.060916469808483455,
         "plaquette_area_law_proxy": 1.412846455192893,
-        "specific_heat_per_site": 0.0001627423856314647,
+        "specific_heat_per_site": 1.2654847906702695,
         "wilson_1x1": 0.24344932836145852,
         "wilson_1x2": 0.057385853021613975,
         "wilson_2x2": 0.002953555779122753
@@ -345,7 +764,7 @@
         "isotropy_loop_axial": 0.11580750669935608,
         "isotropy_loop_off_axis": 0.12286185880064678,
         "plaquette_area_law_proxy": 1.0851536721758757,
-        "specific_heat_per_site": 0.00043459423603737883,
+        "specific_heat_per_site": 3.379404779426658,
         "wilson_1x1": 0.33784986378163656,
         "wilson_1x2": 0.11588286418449047,
         "wilson_2x2": 0.011956602412884118
@@ -364,7 +783,7 @@
         "isotropy_loop_axial": 0.19500767173161906,
         "isotropy_loop_off_axis": 0.22201886793087502,
         "plaquette_area_law_proxy": 0.8174562034824291,
-        "specific_heat_per_site": 0.0006401539476964268,
+        "specific_heat_per_site": 4.9778370972874155,
         "wilson_1x1": 0.4415534492187831,
         "wilson_1x2": 0.19907999026152157,
         "wilson_2x2": 0.0446327547019394
@@ -383,7 +802,7 @@
         "isotropy_loop_axial": 0.30635066563711894,
         "isotropy_loop_off_axis": 0.33207674717096886,
         "plaquette_area_law_proxy": 0.6210302985133723,
-        "specific_heat_per_site": 0.0011768008346041516,
+        "specific_heat_per_site": 9.150803289881882,
         "wilson_1x1": 0.5373904796603648,
         "wilson_1x2": 0.3017699972216763,
         "wilson_2x2": 0.10434331945062476
@@ -402,7 +821,7 @@
         "isotropy_loop_axial": 0.38845167992866214,
         "isotropy_loop_off_axis": 0.4269766958515629,
         "plaquette_area_law_proxy": 0.5033193637562585,
-        "specific_heat_per_site": 0.000825784522199836,
+        "specific_heat_per_site": 6.421300444625924,
         "wilson_1x1": 0.6045207015603505,
         "wilson_1x2": 0.3888572142339753,
         "wilson_2x2": 0.18536852647890575
@@ -421,7 +840,7 @@
         "isotropy_loop_axial": 0.4844770993909407,
         "isotropy_loop_off_axis": 0.5175162731541573,
         "plaquette_area_law_proxy": 0.39885479954819214,
-        "specific_heat_per_site": 0.0006183222268057831,
+        "specific_heat_per_site": 4.808073635641769,
         "wilson_1x1": 0.6710881365800896,
         "wilson_1x2": 0.48607104850068117,
         "wilson_2x2": 0.2939385134612004
@@ -440,7 +859,7 @@
         "isotropy_loop_axial": 0.5561646856501846,
         "isotropy_loop_off_axis": 0.5882641334795632,
         "plaquette_area_law_proxy": 0.32378931591269927,
-        "specific_heat_per_site": 0.000890908140362745,
+        "specific_heat_per_site": 6.927701699460705,
         "wilson_1x1": 0.7234026357499136,
         "wilson_1x2": 0.5591894470890443,
         "wilson_2x2": 0.37699072592384564
@@ -459,7 +878,7 @@
         "isotropy_loop_axial": 0.6356145392832705,
         "isotropy_loop_off_axis": 0.6657447914633922,
         "plaquette_area_law_proxy": 0.2537185831615015,
-        "specific_heat_per_site": 0.000469955574812353,
+        "specific_heat_per_site": 3.6543745497408566,
         "wilson_1x1": 0.7759101254995643,
         "wilson_1x2": 0.6369080129343148,
         "wilson_2x2": 0.4765202634084907
@@ -478,7 +897,7 @@
         "isotropy_loop_axial": 0.704010807577453,
         "isotropy_loop_off_axis": 0.7242837252150225,
         "plaquette_area_law_proxy": 0.1991915549162227,
-        "specific_heat_per_site": 0.0003920050936959286,
+        "specific_heat_per_site": 3.0482316085795405,
         "wilson_1x1": 0.8193929195567972,
         "wilson_1x2": 0.7039502695575081,
         "wilson_2x2": 0.5653941590142598

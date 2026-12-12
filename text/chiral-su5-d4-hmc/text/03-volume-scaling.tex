@@ -1,0 +1,132 @@
+\section{Volume Scaling}
+\label{sec:volume}
+
+Small periodic tori can mask finite-volume conditioning drift, slow HMC autocorrelation growth, or loss of exponential overlap localization as the lattice expands. We therefore run unquenched L{\"u}scher-barrier HMC for $\mathrm{SU}(2) \subset \mathrm{SU}(5)$ ($\beta = 6.0$, $\varepsilon_b = 1.15$, $\mu = 0.15$, $\tau = 2.0$, with $m_0 = 1.0$ on $D_4$ and $m_0 = 1.45$ on $\mathbb{Z}^4$) across four lattice boxes: $2^4$, $4 \times 2^3$, $4^2 \times 2^2$, and $8 \times 2^3$. Because $D_4$ retains only even-sum sites, this sequence simultaneously compares equal box dimensions and matched site counts ($16$ sites on $D_4\,[4,2,2,2]$ versus $\mathbb{Z}^4\,[2,2,2,2]$, and $32$ sites on $D_4\,[4,4,2,2]$ or $[8,2,2,2]$ versus $\mathbb{Z}^4\,[4,2,2,2]$).
+
+\subsection{Multi-Volume Diagnostics}
+
+On every ensemble we record HMC acceptance, Madras--Sokal integrated autocorrelation $\tau_{\mathrm{int}}$~\cite{madras1988}, the Creutz identity $\langle e^{-\Delta H}\rangle$~\cite{creutz1988}, the dynamical $H_W$ gap and condition number, worst-case mirror leakage at $\tau = 10$, and the Hern{\'a}ndez--Jansen--L{\"u}scher overlap kernel localization profile~\cite{hernandez1999}
+\begin{equation}
+\label{eq:kernel-loc}
+f_{\mathrm{ov}}(r) = \max_{\mathrm{dist}(x, 0) = r} \bigl\| D_{\mathrm{ov}}(x, 0) \bigr\|_F,
+\end{equation}
+where $\mathrm{dist}(x, 0)$ is the graph geodesic distance on the torus and $\mu_{\mathrm{loc}}$ is fitted by log-linear regression over $r \in \{1, \dots, r_{\max}\}$, defining the decay length $\xi_{\mathrm{loc}} = 1 / \mu_{\mathrm{loc}}$. Table~\ref{tab:volume-scaling} displays all eight unquenched ensembles.
+
+\begin{table}[tb]
+\centering
+\caption{Multi-volume scaling of unquenched $\mathrm{SU}(2) \subset \mathrm{SU}(5)$ L{\"u}scher-barrier HMC ($\beta = 6.0, \varepsilon_b = 1.15$) across four torus geometries on $D_4$ and $\mathbb{Z}^4$.}
+\label{tab:volume-scaling}
+\scriptsize
+\renewcommand{\arraystretch}{1.04}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Torus & Sites & Acc. & $\tau_{\mathrm{int}}(P)$ & $\langle e^{-\Delta H}\rangle$ & $\langle \Delta\rangle$ & $\langle\kappa(H_W^2)\rangle$ & $w_{\max}(\tau{=}10)$ & $\mu_{\mathrm{loc}}$ & $\xi_{\mathrm{loc}}$ \\
+\midrule
+$D_4\,[2,2,2,2]$ & $8$ & $1.00$ & $0.81$ & $1.002(7)$ & $0.912$ & $3.47$ & $1.34{\times}10^{-8}$ & $0.077^*$ & $13.0^*$ \\
+$D_4\,[4,2,2,2]$ & $16$ & $1.00$ & $1.55$ & $1.005(6)$ & $0.662$ & $6.65$ & $2.01{\times}10^{-6}$ & $0.682$ & $1.47$ \\
+$D_4\,[4,4,2,2]$ & $32$ & $0.83$ & $1.13$ & $0.981(5)$ & $0.661$ & $6.51$ & $2.19{\times}10^{-6}$ & $1.188$ & $0.84$ \\
+$D_4\,[8,2,2,2]$ & $32$ & $1.00$ & $1.11$ & $0.991(7)$ & $0.676$ & $6.23$ & $1.55{\times}10^{-6}$ & $2.183$ & $0.46$ \\
+\addlinespace[2pt]
+$\mathbb{Z}^4\,[2,2,2,2]$ & $16$ & $1.00$ & $1.64$ & $0.994(15)$ & $0.456$ & $204.5$ & $1.45{\times}10^{-4}$ & $0.254^*$ & $3.93^*$ \\
+$\mathbb{Z}^4\,[4,2,2,2]$ & $32$ & $1.00$ & $1.37$ & $1.025(28)$ & $0.473$ & $190.3$ & $9.16{\times}10^{-5}$ & $0.693$ & $1.44$ \\
+$\mathbb{Z}^4\,[4,4,2,2]$ & $64$ & $1.00$ & $0.82$ & $1.017(12)$ & $0.487$ & $180.0$ & $7.00{\times}10^{-5}$ & $0.551$ & $1.81$ \\
+$\mathbb{Z}^4\,[8,2,2,2]$ & $64$ & $1.00$ & $0.85$ & $1.018(8)$ & $0.501$ & $170.4$ & $4.80{\times}10^{-5}$ & $0.743$ & $1.35$ \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\raggedright\scriptsize
+${}^*$On $2^4$, every axis wraps at half-period $L/2 = 1$, so antipodal sites at $r \ge 2$ receive constructive periodic-image sums that flatten the $r \ge 1$ slope.
+\end{table}
+
+Three structural trends stand out across Table~\ref{tab:volume-scaling}. First, strict admissibility ($\max \|I - P\|_F \le 0.930 < 1.15$), high HMC acceptance ($83\%$ to $100\%$), Creutz consistency within statistical errors around unity, and short autocorrelation times ($\tau_{\mathrm{int}}(P) \le 1.64$) persist across every volume without barrier trapping. Second, after the initial finite-size shift from $L = 2$ to $L \ge 4$, the $D_4$ spectral gap stabilizes near $\langle\Delta\rangle \approx 0.66$--$0.68$ with condition number $\langle\kappa(H_W^2)\rangle \approx 6.2$--$6.7$, preserving a $27\times$ to $31\times$ conditioning reduction and a $31\times$ to $72\times$ smaller $\tau = 10$ mirror leakage relative to $\mathbb{Z}^4$ across every extended volume. Third, while $2^4$ exhibits the expected $L/2 = 1$ periodic wrap-around floor, every torus with at least one extended axis ($L_0 \ge 4$) displays clean exponential kernel decay ($\mu_{\mathrm{loc}} > 0.55$ on $\mathbb{Z}^4$ and rising from $0.682$ to $2.183$ on $D_4$ as periodic images recede along $L_0 = 8$).
+
+\subsection{Link-Derivative Locality}
+
+Kernel decay of $D_{\mathrm{ov}}(x, 0)$ is necessary but not sufficient for chiral gauge theory: the functional derivative of both the overlap operator and the chiral measure phase with respect to a single gauge link perturbation $U_{\ell_0} \mapsto e^{i\theta H} U_{\ell_0}$ must also decay exponentially with graph distance $r$~\cite{luscher1999,hernandez1999}. On live unquenched $8 \times 2^3$ configurations ($\beta = 6.5$, $\varepsilon_b = 1.15$, $m_0 = 1.0$ on both lattices, $\mu = 0.15$, $\tau = 2.5$), we evaluate both the exact Loewner Fr{\'e}chet link derivative
+\begin{equation}
+\label{eq:link-deriv-loc}
+f_D(r) = \max_{\mathrm{dist}(z, \ell_0) = r} \bigl\| (\partial_{\ell_0} D_{\mathrm{ov}})_{z, \cdot} \bigr\|_F
+\end{equation}
+and the exact analytical Rayleigh--Schr{\"o}dinger occupied-subspace derivative $|\partial_\ell \ImPart \spark|$ for a localized chiral frame perturbation at the origin in the $\mathbf{2} \oplus \overline{\mathbf{2}} \subset \mathbf{10} \oplus \overline{\mathbf{5}}$ sub-block. Figure~\ref{fig:locality} plots both dynamical profiles across $r \in \{0, 1, 2, 3, 4\}$.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm]
+  % Left panel: f_D(r)
+  \begin{scope}[shift={(0,0)}]
+    \draw[twZincRule, line width=0.5pt] (0,0) grid[xstep=1.35, ystep=0.95] (5.4,3.8);
+    \draw[twZincInk, line width=0.8pt] (0,0) rectangle (5.4,3.8);
+    \node[font=\scriptsize\bfseries, twZincInk] at (2.7,4.08) {Overlap link derivative $f_D(r)$ on $8\times 2^3$};
+    % x-axis ticks r = 0..4 (x = 1.35 * r)
+    \foreach \r/\x in {0/0, 1/1.35, 2/2.7, 3/4.05, 4/5.4} {
+      \draw[twZincInk, line width=0.6pt] (\x,0) -- (\x,-0.08);
+      \node[font=\scriptsize, twZincInk, below=2pt] at (\x,0) {$\r$};
+    }
+    \node[font=\scriptsize, twZincInk] at (2.7,-0.55) {Graph distance $r$};
+    % y-axis ticks: log10 from -4 to 0 -> y = (log10(v) + 4) * 0.95
+    \foreach \expv/\y in {-4/0, -3/0.95, -2/1.9, -1/2.85, 0/3.8} {
+      \draw[twZincInk, line width=0.6pt] (0,\y) -- (-0.08,\y);
+      \node[font=\scriptsize, twZincInk, left=2pt] at (0,\y) {$10^{\expv}$};
+    }
+    % D4 f_D: r=0: 0.05509 (-1.259 -> 2.604), r=1: 0.01484 (-1.829 -> 2.063), r=2: 0.001036 (-2.985 -> 0.964), r=3: 0.001132 (-2.946 -> 1.001), r=4: 0.000170 (-3.770 -> 0.219)
+    \draw[twBlue, line width=1.4pt] (0,2.604) -- (1.35,2.063) -- (2.7,0.964) -- (4.05,1.001) -- (5.4,0.219);
+    \foreach \x/\y in {0/2.604, 1.35/2.063, 2.7/0.964, 4.05/1.001, 5.4/0.219} {
+      \fill[twBlue] (\x,\y) circle (2.1pt);
+    }
+    % Z4 f_D: r=0: 0.15015 (-0.823 -> 3.018), r=1: 0.03421 (-1.466 -> 2.407), r=2: 0.02860 (-1.544 -> 2.333), r=3: 0.02164 (-1.665 -> 2.218), r=4: 0.00497 (-2.303 -> 1.612)
+    \draw[twPink, line width=1.4pt, dashed] (0,3.018) -- (1.35,2.407) -- (2.7,2.333) -- (4.05,2.218) -- (5.4,1.612);
+    \foreach \x/\y in {0/3.018, 1.35/2.407, 2.7/2.333, 4.05/2.218, 5.4/1.612} {
+      \fill[twPink] (\x-0.06,\y-0.06) rectangle (\x+0.06,\y+0.06);
+    }
+    % Compact legend inside lower-left
+    \fill[white] (0.15,0.12) rectangle (3.35,0.92);
+    \draw[twZincRule, line width=0.5pt] (0.15,0.12) rectangle (3.35,0.92);
+    \draw[twBlue, line width=1.4pt] (0.3,0.70) -- (0.8,0.70);
+    \fill[twBlue] (0.55,0.70) circle (1.8pt);
+    \node[font=\tiny, twZincInk, anchor=west] at (0.88,0.70) {$D_4$ ($\mu_{\mathrm{dyn}}=1.33, \xi=0.75$)};
+    \draw[twPink, line width=1.4pt, dashed] (0.3,0.34) -- (0.8,0.34);
+    \fill[twPink] (0.50,0.29) rectangle (0.60,0.39);
+    \node[font=\tiny, twZincInk, anchor=west] at (0.88,0.34) {$\mathbb{Z}^4$ ($\mu_{\mathrm{dyn}}=0.61, \xi=1.65$)};
+  \end{scope}
+
+  % Right panel: |d_l Im(spark)|
+  \begin{scope}[shift={(7.1,0)}]
+    \draw[twZincRule, line width=0.5pt] (0,0) grid[xstep=1.35, ystep=0.95] (5.4,3.8);
+    \draw[twZincInk, line width=0.8pt] (0,0) rectangle (5.4,3.8);
+    \node[font=\scriptsize\bfseries, twZincInk] at (2.7,4.08) {Phase link derivative $|\partial_\ell \ImPart\spark|$ on $8\times 2^3$};
+    \foreach \r/\x in {0/0, 1/1.35, 2/2.7, 3/4.05, 4/5.4} {
+      \draw[twZincInk, line width=0.6pt] (\x,0) -- (\x,-0.08);
+      \node[font=\scriptsize, twZincInk, below=2pt] at (\x,0) {$\r$};
+    }
+    \node[font=\scriptsize, twZincInk] at (2.7,-0.55) {Graph distance $r$};
+    % y-axis ticks: log10 from -9 to -5 -> y = (log10(v) + 9) * 0.95
+    \foreach \expv/\y in {-9/0, -8/0.95, -7/1.9, -6/2.85, -5/3.8} {
+      \draw[twZincInk, line width=0.6pt] (0,\y) -- (-0.08,\y);
+      \node[font=\scriptsize, twZincInk, left=2pt] at (0,\y) {$10^{\expv}$};
+    }
+    % D4 spark: r=0: 1.977e-6 (-5.704 -> 3.131), r=1: 5.361e-7 (-6.271 -> 2.593), r=2: 2.513e-7 (-6.600 -> 2.280), r=3: 3.508e-8 (-7.455 -> 1.468), r=4: 1.780e-9 (-8.750 -> 0.238)
+    \draw[twEmerald, line width=1.4pt] (0,3.131) -- (1.35,2.593) -- (2.7,2.280) -- (4.05,1.468) -- (5.4,0.238);
+    \foreach \x/\y in {0/3.131, 1.35/2.593, 2.7/2.280, 4.05/1.468, 5.4/0.238} {
+      \fill[twEmerald] (\x,\y) circle (2.1pt);
+    }
+    % Z4 spark: r=0: 3.954e-6 (-5.403 -> 3.417), r=1: 8.747e-6 (-5.058 -> 3.745), r=2: 1.475e-6 (-5.831 -> 3.010), r=3: 2.311e-7 (-6.636 -> 2.246), r=4: 1.412e-7 (-6.850 -> 2.042)
+    \draw[twViolet, line width=1.4pt, dashed] (0,3.417) -- (1.35,3.745) -- (2.7,3.010) -- (4.05,2.246) -- (5.4,2.042);
+    \foreach \x/\y in {0/3.417, 1.35/3.745, 2.7/3.010, 4.05/2.246, 5.4/2.042} {
+      \fill[twViolet] (\x-0.06,\y-0.06) rectangle (\x+0.06,\y+0.06);
+    }
+    % Legend
+    \fill[white] (0.15,0.12) rectangle (3.35,0.92);
+    \draw[twZincRule, line width=0.5pt] (0.15,0.12) rectangle (3.35,0.92);
+    \draw[twEmerald, line width=1.4pt] (0.3,0.70) -- (0.8,0.70);
+    \fill[twEmerald] (0.55,0.70) circle (1.8pt);
+    \node[font=\tiny, twZincInk, anchor=west] at (0.88,0.70) {$D_4$ ($\mu_{\mathrm{dyn}}=1.91, \xi=0.52$)};
+    \draw[twViolet, line width=1.4pt, dashed] (0.3,0.34) -- (0.8,0.34);
+    \fill[twViolet] (0.50,0.29) rectangle (0.60,0.39);
+    \node[font=\tiny, twZincInk, anchor=west] at (0.88,0.34) {$\mathbb{Z}^4$ ($\mu_{\mathrm{dyn}}=1.42, \xi=0.70$)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Genuine four-dimensional dynamical link-derivative locality on live unquenched $8 \times 2^3$ ensembles ($\beta = 6.5$, $\varepsilon_b = 1.15$, $m_0 = 1.0$). Both $D_4$ and $\mathbb{Z}^4$ decay exponentially, with $D_4$ achieving a $2.20\times$ steeper overlap link-derivative decay rate and a $1.34\times$ steeper chiral phase-functional decay rate in graph units.}
+\label{fig:locality}
+\end{figure}
+
+Both lattices confirm genuine dynamical exponential locality: on $D_4$, $f_D(r)$ drops from $5.51 \times 10^{-2}$ at $r = 0$ to $1.70 \times 10^{-4}$ at $r = 4$ ($\mu_{\mathrm{dyn}} = 1.33$, $\xi_{\mathrm{dyn}} = 0.75$), while $|\partial_\ell \ImPart\spark|$ falls three orders of magnitude from $1.98 \times 10^{-6}$ to $1.78 \times 10^{-9}$ ($\mu_{\mathrm{dyn}} = 1.91$, $\xi_{\mathrm{dyn}} = 0.52$). On $\mathbb{Z}^4$ at matched $m_0 = 1.0$, $f_D(r)$ drops from $1.50 \times 10^{-1}$ to $4.97 \times 10^{-3}$ ($\mu_{\mathrm{dyn}} = 0.61$, $\xi_{\mathrm{dyn}} = 1.65$) and $|\partial_\ell \ImPart\spark|$ reaches $1.41 \times 10^{-7}$ at $r = 4$ ($\mu_{\mathrm{dyn}} = 1.42$, $\xi_{\mathrm{dyn}} = 0.70$). Because a unit graph hop on $D_4$ has Euclidean length $\sqrt{2}$ times a $\mathbb{Z}^4$ axis hop, the steeper decay in graph units corresponds to a $1.55\times$ shorter Euclidean correlation length for $f_D$ and nearly matched Euclidean decay for $|\partial_\ell \ImPart\spark|$. Maintaining that locality under finite-time sign smoothing next depends on whether mirror modes remain decoupled across the full dynamical spectrum.
