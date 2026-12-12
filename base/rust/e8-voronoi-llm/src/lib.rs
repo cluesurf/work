@@ -565,48 +565,85 @@ impl E8ShellCodec {
     }
 }
 
-/// Pack a 64-weight group into 8 `u16` `K = 5` codebook indices plus one IEEE FP16 group scale (`2.25 bpw`).
-pub fn pack_group_e8_lut_k5(src: &[f64; 64], codec: &E8ShellCodec) -> ([u16; 8], u16) {
+/// 3-point multiplier search grid for `K = 5` spherical-shell `E_8` quantization (zero extra bpw).
+pub const E8_SHELL_K5_MULTS: [f64; 3] = [0.92, 1.12, 1.35];
+
+fn quantize_group_e8_shell_k5_single(
+    src: &[f64],
+    scale_mult: f64,
+) -> ([f64; 64], [[i32; 8]; 8], f64, f64) {
     let ss: f64 = src.iter().map(|&x| x * x).sum();
     let rms = (ss / 64.0).sqrt().max(1e-12);
-    let s = rms * 1.12;
+    let s = rms * scale_mult;
     let max_norm2 = 10.0 + 1e-6;
     let r_lim = 10.0_f64.sqrt();
     let mut q_doubled = [0.0_f64; 64];
-    let mut codes = [0u16; 8];
+    let mut u_blocks = [[0i32; 8]; 8];
     for b in 0..8 {
-        let mut y = [0.0_f64; 8];
+        let mut y0 = [0.0_f64; 8];
+        let mut yn2 = 0.0_f64;
         for j in 0..8 {
-            y[j] = src[b * 8 + j] / s;
+            let v = src[b * 8 + j] / s;
+            y0[j] = v;
+            yn2 += v * v;
         }
-        let mut q = nearest_e8(&y);
+        let mut q = nearest_e8(&y0);
         let mut n2: f64 = q.iter().map(|&v| v * v).sum();
         if n2 > max_norm2 {
-            let yn = y.iter().map(|&v| v * v).sum::<f64>().sqrt().max(1e-12);
-            let mut shrink = (r_lim / yn).min(0.99);
-            while n2 > max_norm2 && shrink > 1e-4 {
+            let yn = yn2.sqrt().max(1e-12);
+            let base_shrink = (r_lim / yn).min(0.99);
+            let mut rel_shrink = 1.0_f64;
+            let mut y = [0.0_f64; 8];
+            while n2 > max_norm2 && rel_shrink > 1e-4 {
+                let fac = base_shrink * rel_shrink;
                 for j in 0..8 {
-                    y[j] = (src[b * 8 + j] / s) * shrink;
+                    y[j] = y0[j] * fac;
                 }
                 q = nearest_e8(&y);
                 n2 = q.iter().map(|&v| v * v).sum();
-                shrink *= 0.92;
+                rel_shrink *= 0.92;
             }
             if n2 > max_norm2 {
                 q = [0.0; 8];
             }
         }
-        let mut u = [0i32; 8];
         for j in 0..8 {
-            u[j] = (q[j] * 2.0).round() as i32;
-            q_doubled[b * 8 + j] = u[j] as f64;
+            let uj = (q[j] * 2.0).round() as i32;
+            u_blocks[b][j] = uj;
+            q_doubled[b * 8 + j] = uj as f64;
         }
-        let code = codec.rank(&u, 5);
+    }
+    let scale = optimal_f16_scale(src, &q_doubled);
+    let mut out = [0.0_f64; 64];
+    let mut err = 0.0_f64;
+    for i in 0..64 {
+        out[i] = q_doubled[i] * scale;
+        let d = src[i] - out[i];
+        err += d * d;
+    }
+    (out, u_blocks, scale, err)
+}
+
+/// Pack a 64-weight group into 8 `u16` `K = 5` codebook indices plus one IEEE FP16 group scale (`2.25 bpw`).
+pub fn pack_group_e8_lut_k5(src: &[f64; 64], codec: &E8ShellCodec) -> ([u16; 8], u16) {
+    let mut best_u = [[0i32; 8]; 8];
+    let mut best_scale = 0.0_f64;
+    let mut best_err = f64::INFINITY;
+    for &m in &E8_SHELL_K5_MULTS {
+        let (_, u_blocks, scale, err) = quantize_group_e8_shell_k5_single(src, m);
+        if err < best_err {
+            best_err = err;
+            best_u = u_blocks;
+            best_scale = scale;
+        }
+    }
+    let mut codes = [0u16; 8];
+    for b in 0..8 {
+        let code = codec.rank(&best_u[b], 5);
         debug_assert!((code as usize) < E8_K5_LUT_ENTRIES);
         codes[b] = code as u16;
     }
-    let scale = optimal_f16_scale(src, &q_doubled);
-    (codes, f32_to_f16_bits(scale as f32))
+    (codes, f32_to_f16_bits(best_scale as f32))
 }
 
 /// Unpack a 64-weight group from 8 `u16` `K = 5` codebook indices + FP16 scale using the padded LUT.
@@ -1101,81 +1138,71 @@ pub(crate) fn quantize_group_q4_k(src: &[f64], clip_mult: Option<f64>, dst: &mut
 }
 
 pub(crate) fn quantize_group_e8_shell_k5(src: &[f64], dst: &mut [f64]) {
-    let ss: f64 = src.iter().map(|&x| x * x).sum();
-    let rms = (ss / 64.0).sqrt().max(1e-12);
-    let s = rms * 1.12;
-    let max_norm2 = 10.0 + 1e-6;
-    let r_lim = 10.0_f64.sqrt();
-    let mut q_raw = [0.0_f64; 64];
-    for b in 0..8 {
-        let mut y = [0.0_f64; 8];
-        for j in 0..8 {
-            y[j] = src[b * 8 + j] / s;
-        }
-        let mut q = nearest_e8(&y);
-        let mut n2: f64 = q.iter().map(|&v| v * v).sum();
-        if n2 > max_norm2 {
-            let yn = y.iter().map(|&v| v * v).sum::<f64>().sqrt().max(1e-12);
-            let mut shrink = (r_lim / yn).min(0.99);
-            while n2 > max_norm2 && shrink > 1e-4 {
-                for j in 0..8 {
-                    y[j] = (src[b * 8 + j] / s) * shrink;
-                }
-                q = nearest_e8(&y);
-                n2 = q.iter().map(|&v| v * v).sum();
-                shrink *= 0.92;
-            }
-            if n2 > max_norm2 {
-                q = [0.0; 8];
-            }
-        }
-        for j in 0..8 {
-            q_raw[b * 8 + j] = q[j];
+    let mut best_out = [0.0_f64; 64];
+    let mut best_err = f64::INFINITY;
+    for &m in &E8_SHELL_K5_MULTS {
+        let (cand, _, _, err) = quantize_group_e8_shell_k5_single(src, m);
+        if err < best_err {
+            best_err = err;
+            best_out = cand;
         }
     }
-    let sc = optimal_f16_scale(src, &q_raw);
-    for i in 0..64 {
-        dst[i] = q_raw[i] * sc;
+    dst.copy_from_slice(&best_out);
+}
+
+#[inline(always)]
+fn is_in_voronoi_cell(q: &[f64; 8], inv_m: f64) -> bool {
+    let mut sc = [0.0_f64; 8];
+    for j in 0..8 {
+        sc[j] = (q[j] - VORONOI_DITHER[j]) * inv_m;
     }
+    let wrap = nearest_e8(&sc);
+    let wn2: f64 = wrap.iter().map(|&v| v * v).sum();
+    wn2 < 1e-9
 }
 
 fn quantize_group_e8_voronoi_single(src: &[f64], bits: u32, scale_mult: f64) -> ([f64; 64], f64) {
     let ss: f64 = src.iter().map(|&x| x * x).sum();
     let rms = (ss / 64.0).sqrt().max(1e-12);
     let s = rms * scale_mult;
-    let inv_m = 1.0 / ((1u32 << bits) as f64);
+    let m = (1u32 << bits) as f64;
+    let inv_m = 1.0 / m;
+    // Circumradius of V(2^b E_8) is m = 2^b; inradius is m / sqrt(2).
+    // Capping out-of-cell blocks to radius <= m first guarantees convergence inside the
+    // fundamental Voronoi cell without ever wrapping modulo 2^b E_8, even on extreme outliers.
     let mut q_raw = [0.0_f64; 64];
     for b in 0..8 {
-        let mut y = [0.0_f64; 8];
+        let mut y0 = [0.0_f64; 8];
+        let mut yn2 = 0.0_f64;
         for j in 0..8 {
-            y[j] = src[b * 8 + j] / s;
+            let v = src[b * 8 + j] / s;
+            y0[j] = v;
+            yn2 += v * v;
         }
-        let mut q = nearest_e8(&y);
-        let mut shrink = 0.96_f64;
-        for _ in 0..16 {
-            let mut sc = [0.0_f64; 8];
-            for j in 0..8 {
-                sc[j] = (q[j] - VORONOI_DITHER[j]) * inv_m;
+        let mut q = nearest_e8(&y0);
+        let mut inside = is_in_voronoi_cell(&q, inv_m);
+        if !inside {
+            let yn = yn2.sqrt().max(1e-12);
+            let base_shrink = (m / yn).min(0.98);
+            let mut rel_shrink = 1.0_f64;
+            let mut y = [0.0_f64; 8];
+            while !inside && rel_shrink > 1e-4 {
+                let fac = base_shrink * rel_shrink;
+                for j in 0..8 {
+                    y[j] = y0[j] * fac;
+                }
+                q = nearest_e8(&y);
+                inside = is_in_voronoi_cell(&q, inv_m);
+                rel_shrink *= 0.92;
             }
-            let wrap = nearest_e8(&sc);
-            let wn2: f64 = wrap.iter().map(|&v| v * v).sum();
-            if wn2 < 1e-9 {
-                break;
+            if !inside {
+                q = [0.0; 8];
             }
-            for j in 0..8 {
-                y[j] = (src[b * 8 + j] / s) * shrink;
-            }
-            q = nearest_e8(&y);
-            shrink *= 0.90;
         }
-        let mut u = [0i32; 8];
+        // Membership in the fundamental Voronoi cell (wn2 < 1e-9) guarantees exact
+        // encode -> decode identity, so skip redundant e8_voronoi_decode_f64.
         for j in 0..8 {
-            u[j] = (q[j] * 2.0).round() as i32;
-        }
-        let code = e8_voronoi_encode(&u, bits);
-        let dec = e8_voronoi_decode_f64(code, bits);
-        for j in 0..8 {
-            q_raw[b * 8 + j] = dec[j];
+            q_raw[b * 8 + j] = q[j];
         }
     }
     let sc = optimal_f16_scale(src, &q_raw);
@@ -1978,6 +2005,106 @@ mod tests {
         assert_eq!(parity.len(), 3);
         for row in parity {
             assert!(row.rel_l2_err_f32_vs_f64 < 1e-5);
+        }
+    }
+
+    #[test]
+    fn voronoi_extreme_outlier_block_never_wraps_or_sign_flips() {
+        // Deterministic 64-weight group with one 8D block scaled 100x above background RMS,
+        // tested across b = 2, 3, 4 and both standard and aggressive (0.05x) scale multipliers
+        // where a fixed 16-step shrink cap previously wrapped modulo 2^b E_8 and flipped signs.
+        let bg = deterministic_gaussian(64, 919);
+        let mut src = [0.0_f64; 64];
+        for i in 0..64 {
+            src[i] = bg[i] * 0.01;
+        }
+        // Inject extreme 100x outlier block at block 0 with mixed signs
+        let outlier_pat = [1.8, -1.4, 2.2, -0.9, 1.5, -2.0, 1.1, -1.7];
+        for j in 0..8 {
+            src[j] = outlier_pat[j];
+        }
+
+        let block0_norm = outlier_pat.iter().map(|&v| v * v).sum::<f64>().sqrt();
+        for (bits, mults) in [
+            (2u32, &[0.88_f64, 0.05_f64][..]),
+            (3u32, &[0.58_f64, 0.05_f64][..]),
+            (4u32, &[0.32_f64, 0.05_f64][..]),
+        ] {
+            for &mult in mults {
+                let (out, _err) = quantize_group_e8_voronoi_single(&src, bits, mult);
+                let dot: f64 = (0..8).map(|j| src[j] * out[j]).sum();
+                let out_norm = (0..8).map(|j| out[j] * out[j]).sum::<f64>().sqrt();
+                let cos = dot / (block0_norm * out_norm).max(1e-30);
+                assert!(
+                    cos > 0.90,
+                    "Voronoi wrapped on extreme outlier (bits={bits}, mult={mult}): cosine={cos}"
+                );
+                // Zero coordinates may flip sign (no Voronoi wrap-around), and peak outlier
+                // coordinates must strictly match sign.
+                for j in 0..8 {
+                    assert!(
+                        src[j] * out[j] >= 0.0,
+                        "Sign flip on outlier coord {j} (bits={bits}, mult={mult}): src={} out={}",
+                        src[j],
+                        out[j]
+                    );
+                }
+                assert!(
+                    src[2] * out[2] > 0.0 && src[5] * out[5] > 0.0,
+                    "Peak outlier coordinates must preserve strict sign (bits={bits}, mult={mult})"
+                );
+            }
+        }
+
+        // Single-axis 100x channel spike (classic LLM outlier): must stay positive with cosine > 0.95
+        let mut spike_src = [0.0_f64; 64];
+        for i in 0..64 {
+            spike_src[i] = bg[i] * 0.01;
+        }
+        spike_src[0] = 10.0;
+        for bits in [2u32, 3u32, 4u32] {
+            for &mult in &[0.88_f64, 0.05_f64] {
+                let (out, _err) = quantize_group_e8_voronoi_single(&spike_src, bits, mult);
+                let s_norm = (0..8).map(|j| spike_src[j] * spike_src[j]).sum::<f64>().sqrt();
+                let o_norm = (0..8).map(|j| out[j] * out[j]).sum::<f64>().sqrt();
+                let dot: f64 = (0..8).map(|j| spike_src[j] * out[j]).sum();
+                let cos = dot / (s_norm * o_norm).max(1e-30);
+                assert!(
+                    cos > 0.95 && out[0] > 0.0,
+                    "Single-axis spike wrapped (bits={bits}, mult={mult}): out[0]={} cos={cos}",
+                    out[0]
+                );
+            }
+        }
+
+        // Also verify skipping e8_voronoi_decode_f64 when is_in_voronoi_cell is true is exact
+        let gauss = deterministic_gaussian(8 * 256, 313);
+        for bits in [2u32, 3u32, 4u32] {
+            let m = (1u32 << bits) as f64;
+            let inv_m = 1.0 / m;
+            for blk in 0..256 {
+                let mut y = [0.0_f64; 8];
+                for j in 0..8 {
+                    y[j] = gauss[blk * 8 + j] * (m * 0.4);
+                }
+                let q = nearest_e8(&y);
+                if is_in_voronoi_cell(&q, inv_m) {
+                    let mut u = [0i32; 8];
+                    for j in 0..8 {
+                        u[j] = (q[j] * 2.0).round() as i32;
+                    }
+                    let code = e8_voronoi_encode(&u, bits);
+                    let dec = e8_voronoi_decode_f64(code, bits);
+                    for j in 0..8 {
+                        assert!(
+                            (dec[j] - q[j]).abs() < 1e-12,
+                            "Voronoi decode mismatch for bits={bits} blk={blk} j={j}: {} vs {}",
+                            dec[j],
+                            q[j]
+                        );
+                    }
+                }
+            }
         }
     }
 }

@@ -13,6 +13,8 @@ use crate::{
     quantize_group_e8_shell_k5, quantize_group_e8_voronoi, quantize_group_iq2_xxs,
     quantize_group_q4_k, quantize_superblock_q2_k, sha256_hex, ErrorAccumulator, E8_K5_LUT_BITS,
 };
+use faer::linalg::matmul::matmul as faer_matmul;
+use faer::Parallelism;
 use half::{bf16, f16};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -485,7 +487,102 @@ impl CompactWeightMatrix {
         }
     }
 
-    /// Batched matvec over `xs`, decoding each BF16/F16 weight row ONCE across all vectors.
+    /// Batched matvec over `n_vec` contiguous input vectors (`x_flat` of length `n_vec * cols`),
+    /// decoding BF16/F16 vocab strips (`2048` rows) into a single reusable `f32` buffer and
+    /// multiplying via tiled `faer` GEMM directly into flat `[n_vec, rows]` output.
+    pub fn matvec_batch_flat_f32(&self, x_flat: &[f32], n_vec: usize) -> Vec<f32> {
+        let rows = self.rows();
+        let cols = self.cols();
+        assert_eq!(x_flat.len(), n_vec * cols);
+        if n_vec == 0 || rows == 0 {
+            return vec![0.0_f32; n_vec * rows];
+        }
+        let mut out_flat = vec![0.0_f32; n_vec * rows];
+        let x_mat = faer::mat::from_column_major_slice(x_flat, cols, n_vec);
+        let mut y_full = faer::mat::from_column_major_slice_mut(&mut out_flat, rows, n_vec);
+        let par = if rows.saturating_mul(cols).saturating_mul(n_vec) >= 65_536 {
+            Parallelism::Rayon(0)
+        } else {
+            Parallelism::None
+        };
+
+        const STRIP_ROWS: usize = 2048;
+        match self {
+            Self::Bf16 { data, .. } => {
+                let mut strip_w = vec![0.0_f32; STRIP_ROWS.min(rows) * cols];
+                let mut r0 = 0usize;
+                while r0 < rows {
+                    let sr = (rows - r0).min(STRIP_ROWS);
+                    let src_slice = &data[r0 * cols..(r0 + sr) * cols];
+                    let dst_slice = &mut strip_w[..sr * cols];
+                    if sr * cols >= 65_536 {
+                        dst_slice
+                            .par_chunks_exact_mut(cols)
+                            .zip(src_slice.par_chunks_exact(cols))
+                            .for_each(|(dst_row, src_row)| {
+                                for c in 0..cols {
+                                    dst_row[c] = f32::from_bits((src_row[c] as u32) << 16);
+                                }
+                            });
+                    } else {
+                        for i in 0..(sr * cols) {
+                            dst_slice[i] = f32::from_bits((src_slice[i] as u32) << 16);
+                        }
+                    }
+                    let w_strip = faer::mat::from_row_major_slice(dst_slice, sr, cols);
+                    faer_matmul(
+                        y_full.as_mut().subrows_mut(r0, sr),
+                        w_strip,
+                        x_mat,
+                        None,
+                        1.0_f32,
+                        par,
+                    );
+                    r0 += sr;
+                }
+            }
+            Self::F16 { data, .. } => {
+                let mut strip_w = vec![0.0_f32; STRIP_ROWS.min(rows) * cols];
+                let mut r0 = 0usize;
+                while r0 < rows {
+                    let sr = (rows - r0).min(STRIP_ROWS);
+                    let src_slice = &data[r0 * cols..(r0 + sr) * cols];
+                    let dst_slice = &mut strip_w[..sr * cols];
+                    if sr * cols >= 65_536 {
+                        dst_slice
+                            .par_chunks_exact_mut(cols)
+                            .zip(src_slice.par_chunks_exact(cols))
+                            .for_each(|(dst_row, src_row)| {
+                                for c in 0..cols {
+                                    dst_row[c] = f16::from_bits(src_row[c]).to_f32();
+                                }
+                            });
+                    } else {
+                        for i in 0..(sr * cols) {
+                            dst_slice[i] = f16::from_bits(src_slice[i]).to_f32();
+                        }
+                    }
+                    let w_strip = faer::mat::from_row_major_slice(dst_slice, sr, cols);
+                    faer_matmul(
+                        y_full.as_mut().subrows_mut(r0, sr),
+                        w_strip,
+                        x_mat,
+                        None,
+                        1.0_f32,
+                        par,
+                    );
+                    r0 += sr;
+                }
+            }
+            Self::F32 { data, .. } => {
+                let w_mat = faer::mat::from_row_major_slice(data, rows, cols);
+                faer_matmul(y_full.as_mut(), w_mat, x_mat, None, 1.0_f32, par);
+            }
+        }
+        out_flat
+    }
+
+    /// Batched matvec over `xs`, using tiled `faer` GEMM strips with a reusable decode buffer.
     pub fn matvec_batch_f32(&self, xs: &[Vec<f32>]) -> Vec<Vec<f32>> {
         let rows = self.rows();
         let cols = self.cols();
@@ -493,57 +590,13 @@ impl CompactWeightMatrix {
         if n_vec == 0 {
             return Vec::new();
         }
-        let by_row: Vec<Vec<f32>> = match self {
-            Self::Bf16 { data, .. } => {
-                let compute_row = |r: usize| -> Vec<f32> {
-                    let row = &data[r * cols..(r + 1) * cols];
-                    let row_f32: Vec<f32> = row
-                        .iter()
-                        .map(|&bits| f32::from_bits((bits as u32) << 16))
-                        .collect();
-                    xs.iter().map(|x| dot_f32(&row_f32, x)).collect()
-                };
-                if rows * cols >= 65_536 {
-                    (0..rows).into_par_iter().map(compute_row).collect()
-                } else {
-                    (0..rows).map(compute_row).collect()
-                }
-            }
-            Self::F16 { data, .. } => {
-                let compute_row = |r: usize| -> Vec<f32> {
-                    let row = &data[r * cols..(r + 1) * cols];
-                    let row_f32: Vec<f32> = row
-                        .iter()
-                        .map(|&bits| f16::from_bits(bits).to_f32())
-                        .collect();
-                    xs.iter().map(|x| dot_f32(&row_f32, x)).collect()
-                };
-                if rows * cols >= 65_536 {
-                    (0..rows).into_par_iter().map(compute_row).collect()
-                } else {
-                    (0..rows).map(compute_row).collect()
-                }
-            }
-            Self::F32 { data, .. } => {
-                let compute_row = |r: usize| -> Vec<f32> {
-                    let row = &data[r * cols..(r + 1) * cols];
-                    xs.iter().map(|x| dot_f32(row, x)).collect()
-                };
-                if rows * cols >= 65_536 {
-                    (0..rows).into_par_iter().map(compute_row).collect()
-                } else {
-                    (0..rows).map(compute_row).collect()
-                }
-            }
-        };
-
-        let mut outs = vec![vec![0.0_f32; rows]; n_vec];
-        for (r, vals) in by_row.iter().enumerate() {
-            for b in 0..n_vec {
-                outs[b][r] = vals[b];
-            }
+        let mut x_flat = Vec::with_capacity(n_vec * cols);
+        for x in xs {
+            assert_eq!(x.len(), cols);
+            x_flat.extend_from_slice(x);
         }
-        outs
+        let out_flat = self.matvec_batch_flat_f32(&x_flat, n_vec);
+        out_flat.chunks_exact(rows).map(|ch| ch.to_vec()).collect()
     }
 }
 
@@ -1227,19 +1280,62 @@ fn dot_f32(a: &[f32], b: &[f32]) -> f32 {
     sum
 }
 
-fn rms_norm_vec(x: &[f32], w: &[f32], eps: f32) -> Vec<f32> {
+#[inline]
+fn rms_norm_into(x: &[f32], w: &[f32], eps: f32, dst: &mut [f32]) {
     let n = x.len();
     let ms = dot_f32(x, x) / (n as f32);
     let inv = 1.0_f32 / (ms + eps).sqrt();
-    let mut out = vec![0.0_f32; n];
     for i in 0..n {
-        out[i] = x[i] * inv * w[i];
+        dst[i] = x[i] * inv * w[i];
     }
-    out
 }
 
-/// Batched linear projection across a sequence of token vectors, loading each weight row ONCE.
-fn linear_batch_f32(
+/// Contiguous batched linear projection (`Y = X W^T + bias`, stored as flat `[n_tokens, out_dim]`)
+/// powered by multi-threaded `faer` SIMD GEMM (`Y_col = W * X_col`).
+pub fn linear_batch_flat_f32(
+    w: &[f32],
+    bias: Option<&[f32]>,
+    out_dim: usize,
+    in_dim: usize,
+    x_flat: &[f32],
+    n_tokens: usize,
+) -> Vec<f32> {
+    assert_eq!(w.len(), out_dim * in_dim);
+    assert_eq!(x_flat.len(), n_tokens * in_dim);
+    if n_tokens == 0 || out_dim == 0 {
+        return vec![0.0_f32; n_tokens * out_dim];
+    }
+    let mut y_flat = vec![0.0_f32; n_tokens * out_dim];
+    let w_mat = faer::mat::from_row_major_slice(w, out_dim, in_dim);
+    let x_mat = faer::mat::from_column_major_slice(x_flat, in_dim, n_tokens);
+    let y_mat = faer::mat::from_column_major_slice_mut(&mut y_flat, out_dim, n_tokens);
+    let par = if out_dim.saturating_mul(in_dim).saturating_mul(n_tokens) >= 65_536 {
+        Parallelism::Rayon(0)
+    } else {
+        Parallelism::None
+    };
+    faer_matmul(y_mat, w_mat, x_mat, None, 1.0_f32, par);
+    if let Some(b) = bias {
+        assert_eq!(b.len(), out_dim);
+        if n_tokens * out_dim >= 32_768 {
+            y_flat.par_chunks_exact_mut(out_dim).for_each(|row| {
+                for o in 0..out_dim {
+                    row[o] += b[o];
+                }
+            });
+        } else {
+            for row in y_flat.chunks_exact_mut(out_dim) {
+                for o in 0..out_dim {
+                    row[o] += b[o];
+                }
+            }
+        }
+    }
+    y_flat
+}
+
+/// Batched linear projection across a sequence of token vectors using `faer` GEMM.
+pub fn linear_batch_f32(
     w: &[f32],
     bias: Option<&[f32]>,
     out_dim: usize,
@@ -1247,46 +1343,378 @@ fn linear_batch_f32(
     xs: &[Vec<f32>],
 ) -> Vec<Vec<f32>> {
     let seq_len = xs.len();
-    let compute_out_row = |o: usize| -> Vec<f32> {
-        let w_row = &w[o * in_dim..(o + 1) * in_dim];
-        let b_val = bias.map_or(0.0_f32, |bs| bs[o]);
-        let mut col = Vec::with_capacity(seq_len);
-        for x in xs {
-            col.push(dot_f32(w_row, x) + b_val);
-        }
-        col
-    };
-    let by_out: Vec<Vec<f32>> = if out_dim * in_dim >= 32_768 {
-        (0..out_dim).into_par_iter().map(compute_out_row).collect()
-    } else {
-        (0..out_dim).map(compute_out_row).collect()
-    };
-
-    let mut ys = vec![vec![0.0_f32; out_dim]; seq_len];
-    for (o, col) in by_out.iter().enumerate() {
-        for t in 0..seq_len {
-            ys[t][o] = col[t];
-        }
+    if seq_len == 0 {
+        return Vec::new();
     }
-    ys
+    let mut x_flat = Vec::with_capacity(seq_len * in_dim);
+    for x in xs {
+        assert_eq!(x.len(), in_dim);
+        x_flat.extend_from_slice(x);
+    }
+    let y_flat = linear_batch_flat_f32(w, bias, out_dim, in_dim, &x_flat, seq_len);
+    y_flat.chunks_exact(out_dim).map(|ch| ch.to_vec()).collect()
 }
 
-fn apply_rope_halfsplit(v: &mut [f32], n_heads: usize, head_dim: usize, pos: usize, theta: f64) {
+/// Precomputed RoPE cos/sin table shared across all sequences, layers, heads, and methods.
+struct RopeCache {
+    half: usize,
+    cos: Vec<f32>,
+    sin: Vec<f32>,
+}
+
+impl RopeCache {
+    fn new(max_seq_len: usize, head_dim: usize, theta: f64) -> Self {
+        let half = head_dim / 2;
+        let inv_freqs: Vec<f64> = (0..half)
+            .map(|j| theta.powf(-(2.0 * (j as f64)) / (head_dim as f64)))
+            .collect();
+        let mut cos = vec![0.0_f32; max_seq_len * half];
+        let mut sin = vec![0.0_f32; max_seq_len * half];
+        for pos in 0..max_seq_len {
+            let p = pos as f64;
+            let off = pos * half;
+            for j in 0..half {
+                let (s, c) = (p * inv_freqs[j]).sin_cos();
+                sin[off + j] = s as f32;
+                cos[off + j] = c as f32;
+            }
+        }
+        Self { half, cos, sin }
+    }
+
+    #[inline]
+    fn apply(&self, v: &mut [f32], n_heads: usize, head_dim: usize, pos: usize) {
+        let half = self.half;
+        let off = pos * half;
+        let cos_row = &self.cos[off..off + half];
+        let sin_row = &self.sin[off..off + half];
+        for h in 0..n_heads {
+            let base = h * head_dim;
+            for j in 0..half {
+                let c = cos_row[j];
+                let s = sin_row[j];
+                let x0 = v[base + j];
+                let x1 = v[base + j + half];
+                v[base + j] = x0 * c - x1 * s;
+                v[base + j + half] = x1 * c + x0 * s;
+            }
+        }
+    }
+}
+
+/// Apply half-split RoPE with `theta.powf` and `sin_cos` hoisted outside the head loop.
+pub fn apply_rope_halfsplit(v: &mut [f32], n_heads: usize, head_dim: usize, pos: usize, theta: f64) {
     let half = head_dim / 2;
+    let p = pos as f64;
+    let mut cos_buf = vec![0.0_f32; half];
+    let mut sin_buf = vec![0.0_f32; half];
+    for j in 0..half {
+        let inv_freq = theta.powf(-(2.0 * (j as f64)) / (head_dim as f64));
+        let (s, c) = (p * inv_freq).sin_cos();
+        sin_buf[j] = s as f32;
+        cos_buf[j] = c as f32;
+    }
     for h in 0..n_heads {
         let base = h * head_dim;
         for j in 0..half {
-            let inv_freq = theta.powf(-(2.0 * (j as f64)) / (head_dim as f64));
-            let ang = (pos as f64) * inv_freq;
-            let (s, c) = ang.sin_cos();
-            let s = s as f32;
-            let c = c as f32;
+            let c = cos_buf[j];
+            let s = sin_buf[j];
             let x0 = v[base + j];
             let x1 = v[base + j + half];
             v[base + j] = x0 * c - x1 * s;
             v[base + j + half] = x1 * c + x0 * s;
         }
     }
+}
+
+fn precompute_wht64_matrix_f64(w: &[f32], rows: usize, cols: usize, signs: &[f64]) -> Vec<f64> {
+    assert_eq!(w.len(), rows * cols);
+    assert_eq!(signs.len(), cols);
+    let mut w_rot = vec![0.0_f64; rows * cols];
+    let transform_row = |(r, dst_row): (usize, &mut [f64])| {
+        let src_row = &w[r * cols..(r + 1) * cols];
+        for c in 0..cols {
+            dst_row[c] = (src_row[c] as f64) * signs[c];
+        }
+        for b in 0..(cols / 64) {
+            fwht_in_place_f64(&mut dst_row[b * 64..(b + 1) * 64]);
+        }
+    };
+    if rows * cols >= 16_384 {
+        w_rot
+            .par_chunks_exact_mut(cols)
+            .enumerate()
+            .for_each(transform_row);
+    } else {
+        w_rot
+            .chunks_exact_mut(cols)
+            .enumerate()
+            .for_each(transform_row);
+    }
+    w_rot
+}
+
+struct WhtLayerCache {
+    q_proj: Vec<f64>,
+    k_proj: Vec<f64>,
+    v_proj: Vec<f64>,
+    o_proj: Vec<f64>,
+    gate_proj: Vec<f64>,
+    up_proj: Vec<f64>,
+    down_proj: Vec<f64>,
+}
+
+impl WhtLayerCache {
+    fn from_layer(src: &TransformerLayerWeights, cfg: &TransformerConfig) -> Self {
+        let d = cfg.hidden_size;
+        let q_dim = cfg.q_dim();
+        let kv_dim = cfg.kv_dim();
+        let i_dim = cfg.intermediate_size;
+        let signs_d = deterministic_rademacher(d, 4242);
+        let signs_q = if q_dim == d {
+            signs_d.clone()
+        } else {
+            deterministic_rademacher(q_dim, 4242)
+        };
+        let signs_i = if i_dim == d {
+            signs_d.clone()
+        } else {
+            deterministic_rademacher(i_dim, 4242)
+        };
+        Self {
+            q_proj: precompute_wht64_matrix_f64(&src.q_proj, q_dim, d, &signs_d),
+            k_proj: precompute_wht64_matrix_f64(&src.k_proj, kv_dim, d, &signs_d),
+            v_proj: precompute_wht64_matrix_f64(&src.v_proj, kv_dim, d, &signs_d),
+            o_proj: precompute_wht64_matrix_f64(&src.o_proj, d, q_dim, &signs_q),
+            gate_proj: precompute_wht64_matrix_f64(&src.gate_proj, i_dim, d, &signs_d),
+            up_proj: precompute_wht64_matrix_f64(&src.up_proj, i_dim, d, &signs_d),
+            down_proj: precompute_wht64_matrix_f64(&src.down_proj, d, i_dim, &signs_i),
+        }
+    }
+}
+
+fn quantize_row_f64(work: &[f64], q_work: &mut [f64], method: EvalQuantMethod) {
+    let cols = work.len();
+    match method {
+        EvalQuantMethod::Bf16 => unreachable!(),
+        EvalQuantMethod::Iq2XxsProxy => {
+            if cols >= 256 && cols % 256 == 0 {
+                for sb in 0..(cols / 256) {
+                    let off = sb * 256;
+                    quantize_group_iq2_xxs(&work[off..off + 256], &mut q_work[off..off + 256]);
+                }
+            } else {
+                quantize_group_iq2_xxs(work, q_work);
+            }
+        }
+        EvalQuantMethod::Q2K | EvalQuantMethod::Q2KWht => {
+            if cols >= 256 && cols % 256 == 0 {
+                for sb in 0..(cols / 256) {
+                    let off = sb * 256;
+                    quantize_superblock_q2_k(&work[off..off + 256], &mut q_work[off..off + 256]);
+                }
+            } else {
+                // Pad trailing/small test row to 256-weight superblock boundary
+                let n_sb = (cols + 255) / 256;
+                for sb in 0..n_sb {
+                    let off = sb * 256;
+                    let take = (cols - off).min(256);
+                    let mut tmp_in = [0.0_f64; 256];
+                    let mut tmp_out = [0.0_f64; 256];
+                    tmp_in[..take].copy_from_slice(&work[off..off + take]);
+                    quantize_superblock_q2_k(&tmp_in, &mut tmp_out);
+                    q_work[off..off + take].copy_from_slice(&tmp_out[..take]);
+                }
+            }
+        }
+        EvalQuantMethod::E8_2BitVoronoiWht => {
+            for g in 0..(cols / 64) {
+                let off = g * 64;
+                quantize_group_e8_voronoi(&work[off..off + 64], 2, &mut q_work[off..off + 64]);
+            }
+            let rem = (cols / 64) * 64;
+            if rem < cols {
+                q_work[rem..cols].copy_from_slice(&work[rem..cols]);
+            }
+        }
+        EvalQuantMethod::E8_2BitLutWht => {
+            for g in 0..(cols / 64) {
+                let off = g * 64;
+                quantize_group_e8_shell_k5(&work[off..off + 64], &mut q_work[off..off + 64]);
+            }
+            let rem = (cols / 64) * 64;
+            if rem < cols {
+                q_work[rem..cols].copy_from_slice(&work[rem..cols]);
+            }
+        }
+        EvalQuantMethod::E8_3BitVoronoiWht => {
+            for g in 0..(cols / 64) {
+                let off = g * 64;
+                quantize_group_e8_voronoi(&work[off..off + 64], 3, &mut q_work[off..off + 64]);
+            }
+            let rem = (cols / 64) * 64;
+            if rem < cols {
+                q_work[rem..cols].copy_from_slice(&work[rem..cols]);
+            }
+        }
+        EvalQuantMethod::Q4K => {
+            for g in 0..(cols / 64) {
+                let off = g * 64;
+                quantize_group_q4_k(&work[off..off + 64], None, &mut q_work[off..off + 64]);
+            }
+            let rem = (cols / 64) * 64;
+            if rem < cols {
+                q_work[rem..cols].copy_from_slice(&work[rem..cols]);
+            }
+        }
+        EvalQuantMethod::E8_4BitVoronoiWht => {
+            for g in 0..(cols / 64) {
+                let off = g * 64;
+                quantize_group_e8_voronoi(&work[off..off + 64], 4, &mut q_work[off..off + 64]);
+            }
+            let rem = (cols / 64) * 64;
+            if rem < cols {
+                q_work[rem..cols].copy_from_slice(&work[rem..cols]);
+            }
+        }
+    }
+}
+
+fn accumulate_slice_energy(w: &[f32]) -> ErrorAccumulator {
+    let mut acc = ErrorAccumulator::default();
+    acc.count = w.len();
+    for &v in w {
+        let vf = v as f64;
+        let v2 = vf * vf;
+        acc.sig_sq += v2;
+        acc.hat_sq += v2;
+        acc.dot += v2;
+    }
+    acc
+}
+
+fn accumulate_bf16_layer_stats(src: &TransformerLayerWeights) -> ErrorAccumulator {
+    let slices: [&[f32]; 7] = [
+        &src.q_proj,
+        &src.k_proj,
+        &src.v_proj,
+        &src.o_proj,
+        &src.gate_proj,
+        &src.up_proj,
+        &src.down_proj,
+    ];
+    let per_mat: Vec<ErrorAccumulator> = slices
+        .par_iter()
+        .map(|s| accumulate_slice_energy(s))
+        .collect();
+    let mut total = ErrorAccumulator::default();
+    for a in &per_mat {
+        total.merge(a);
+    }
+    total
+}
+
+fn quantize_linear_matrix_with_wht_f32(
+    w: &[f32],
+    precomputed_wht: Option<&[f64]>,
+    rows: usize,
+    cols: usize,
+    method: EvalQuantMethod,
+) -> (Vec<f32>, ErrorAccumulator) {
+    assert_eq!(w.len(), rows * cols);
+    if method == EvalQuantMethod::Bf16 {
+        return (w.to_vec(), accumulate_slice_energy(w));
+    }
+
+    let uses_wht = method.uses_wht();
+    let signs = if uses_wht {
+        deterministic_rademacher(cols, 4242)
+    } else {
+        Vec::new()
+    };
+
+    let mut out = vec![0.0_f32; rows * cols];
+    let row_accs: Vec<ErrorAccumulator> = if let (true, Some(w_rot)) = (uses_wht, precomputed_wht) {
+        assert_eq!(w_rot.len(), rows * cols);
+        let run_row = |q_work: &mut Vec<f64>, (r, out_row): (usize, &mut [f32])| {
+            let rot_row = &w_rot[r * cols..(r + 1) * cols];
+            quantize_row_f64(rot_row, q_work, method);
+            // WHT64 + Rademacher signs is orthogonal, so MSE / SQNR / cosine in WHT domain
+            // matches original domain up to Parseval (~1e-15).
+            let mut acc = ErrorAccumulator::default();
+            acc.add(rot_row, q_work);
+            for b in 0..(cols / 64) {
+                fwht_in_place_f64(&mut q_work[b * 64..(b + 1) * 64]);
+            }
+            for c in 0..cols {
+                out_row[c] = (q_work[c] * signs[c]) as f32;
+            }
+            acc
+        };
+        if rows * cols >= 16_384 {
+            out.par_chunks_exact_mut(cols)
+                .enumerate()
+                .map_init(|| vec![0.0_f64; cols], run_row)
+                .collect()
+        } else {
+            let mut q_work = vec![0.0_f64; cols];
+            out.chunks_exact_mut(cols)
+                .enumerate()
+                .map(|pair| run_row(&mut q_work, pair))
+                .collect()
+        }
+    } else {
+        let run_row =
+            |(work, q_work): &mut (Vec<f64>, Vec<f64>), (r, out_row): (usize, &mut [f32])| {
+                let src_row = &w[r * cols..(r + 1) * cols];
+                if uses_wht {
+                    for c in 0..cols {
+                        work[c] = (src_row[c] as f64) * signs[c];
+                    }
+                    for b in 0..(cols / 64) {
+                        fwht_in_place_f64(&mut work[b * 64..(b + 1) * 64]);
+                    }
+                } else {
+                    for c in 0..cols {
+                        work[c] = src_row[c] as f64;
+                    }
+                }
+                quantize_row_f64(work, q_work, method);
+                let mut acc = ErrorAccumulator::default();
+                acc.add(work, q_work);
+                if uses_wht {
+                    for b in 0..(cols / 64) {
+                        fwht_in_place_f64(&mut q_work[b * 64..(b + 1) * 64]);
+                    }
+                    for c in 0..cols {
+                        out_row[c] = (q_work[c] * signs[c]) as f32;
+                    }
+                } else {
+                    for c in 0..cols {
+                        out_row[c] = q_work[c] as f32;
+                    }
+                }
+                acc
+            };
+        if rows * cols >= 16_384 {
+            out.par_chunks_exact_mut(cols)
+                .enumerate()
+                .map_init(|| (vec![0.0_f64; cols], vec![0.0_f64; cols]), run_row)
+                .collect()
+        } else {
+            let mut scratch = (vec![0.0_f64; cols], vec![0.0_f64; cols]);
+            out.chunks_exact_mut(cols)
+                .enumerate()
+                .map(|pair| run_row(&mut scratch, pair))
+                .collect()
+        }
+    };
+
+    let mut total_acc = ErrorAccumulator::default();
+    for acc in &row_accs {
+        total_acc.merge(acc);
+    }
+    (out, total_acc)
 }
 
 /// Quantize a `[rows, cols]` weight matrix under `method`, returning the reconstructed `f32` matrix
@@ -1297,155 +1725,12 @@ pub fn quantize_linear_matrix_f32(
     cols: usize,
     method: EvalQuantMethod,
 ) -> (Vec<f32>, ErrorAccumulator) {
-    assert_eq!(w.len(), rows * cols);
-    if method == EvalQuantMethod::Bf16 {
-        let mut acc = ErrorAccumulator::default();
-        acc.count = w.len();
-        for &v in w {
-            let vf = v as f64;
-            acc.sig_sq += vf * vf;
-            acc.hat_sq += vf * vf;
-            acc.dot += vf * vf;
-        }
-        return (w.to_vec(), acc);
-    }
-
-    let signs = deterministic_rademacher(cols, 4242);
-    let uses_wht = method.uses_wht();
-
-    let process_row = |r: usize| -> (Vec<f32>, ErrorAccumulator) {
-        let base = r * cols;
-        let orig_f64: Vec<f64> = w[base..base + cols].iter().map(|&v| v as f64).collect();
-        let mut work = orig_f64.clone();
-        if uses_wht {
-            for c in 0..cols {
-                work[c] *= signs[c];
-            }
-            for b in 0..(cols / 64) {
-                fwht_in_place_f64(&mut work[b * 64..(b + 1) * 64]);
-            }
-        }
-
-        let mut q_work = vec![0.0_f64; cols];
-        match method {
-            EvalQuantMethod::Bf16 => unreachable!(),
-            EvalQuantMethod::Iq2XxsProxy => {
-                if cols >= 256 && cols % 256 == 0 {
-                    for sb in 0..(cols / 256) {
-                        let off = sb * 256;
-                        quantize_group_iq2_xxs(&work[off..off + 256], &mut q_work[off..off + 256]);
-                    }
-                } else {
-                    quantize_group_iq2_xxs(&work, &mut q_work);
-                }
-            }
-            EvalQuantMethod::Q2K | EvalQuantMethod::Q2KWht => {
-                if cols >= 256 && cols % 256 == 0 {
-                    for sb in 0..(cols / 256) {
-                        let off = sb * 256;
-                        quantize_superblock_q2_k(
-                            &work[off..off + 256],
-                            &mut q_work[off..off + 256],
-                        );
-                    }
-                } else {
-                    // Pad trailing/small test row to 256-weight superblock boundary
-                    let n_sb = (cols + 255) / 256;
-                    for sb in 0..n_sb {
-                        let off = sb * 256;
-                        let take = (cols - off).min(256);
-                        let mut tmp_in = [0.0_f64; 256];
-                        let mut tmp_out = [0.0_f64; 256];
-                        tmp_in[..take].copy_from_slice(&work[off..off + take]);
-                        quantize_superblock_q2_k(&tmp_in, &mut tmp_out);
-                        q_work[off..off + take].copy_from_slice(&tmp_out[..take]);
-                    }
-                }
-            }
-            EvalQuantMethod::E8_2BitVoronoiWht => {
-                for g in 0..(cols / 64) {
-                    let off = g * 64;
-                    quantize_group_e8_voronoi(&work[off..off + 64], 2, &mut q_work[off..off + 64]);
-                }
-                let rem = (cols / 64) * 64;
-                if rem < cols {
-                    q_work[rem..cols].copy_from_slice(&work[rem..cols]);
-                }
-            }
-            EvalQuantMethod::E8_2BitLutWht => {
-                for g in 0..(cols / 64) {
-                    let off = g * 64;
-                    quantize_group_e8_shell_k5(&work[off..off + 64], &mut q_work[off..off + 64]);
-                }
-                let rem = (cols / 64) * 64;
-                if rem < cols {
-                    q_work[rem..cols].copy_from_slice(&work[rem..cols]);
-                }
-            }
-            EvalQuantMethod::E8_3BitVoronoiWht => {
-                for g in 0..(cols / 64) {
-                    let off = g * 64;
-                    quantize_group_e8_voronoi(&work[off..off + 64], 3, &mut q_work[off..off + 64]);
-                }
-                let rem = (cols / 64) * 64;
-                if rem < cols {
-                    q_work[rem..cols].copy_from_slice(&work[rem..cols]);
-                }
-            }
-            EvalQuantMethod::Q4K => {
-                for g in 0..(cols / 64) {
-                    let off = g * 64;
-                    quantize_group_q4_k(&work[off..off + 64], None, &mut q_work[off..off + 64]);
-                }
-                let rem = (cols / 64) * 64;
-                if rem < cols {
-                    q_work[rem..cols].copy_from_slice(&work[rem..cols]);
-                }
-            }
-            EvalQuantMethod::E8_4BitVoronoiWht => {
-                for g in 0..(cols / 64) {
-                    let off = g * 64;
-                    quantize_group_e8_voronoi(&work[off..off + 64], 4, &mut q_work[off..off + 64]);
-                }
-                let rem = (cols / 64) * 64;
-                if rem < cols {
-                    q_work[rem..cols].copy_from_slice(&work[rem..cols]);
-                }
-            }
-        }
-
-        if uses_wht {
-            for b in 0..(cols / 64) {
-                fwht_in_place_f64(&mut q_work[b * 64..(b + 1) * 64]);
-            }
-            for c in 0..cols {
-                q_work[c] *= signs[c];
-            }
-        }
-
-        let mut acc = ErrorAccumulator::default();
-        acc.add(&orig_f64, &q_work);
-        let row_f32: Vec<f32> = q_work.into_iter().map(|v| v as f32).collect();
-        (row_f32, acc)
-    };
-
-    let row_results: Vec<(Vec<f32>, ErrorAccumulator)> = if rows * cols >= 16_384 {
-        (0..rows).into_par_iter().map(process_row).collect()
-    } else {
-        (0..rows).map(process_row).collect()
-    };
-
-    let mut out = Vec::with_capacity(rows * cols);
-    let mut total_acc = ErrorAccumulator::default();
-    for (row_v, acc) in row_results {
-        out.extend_from_slice(&row_v);
-        total_acc.merge(&acc);
-    }
-    (out, total_acc)
+    quantize_linear_matrix_with_wht_f32(w, None, rows, cols, method)
 }
 
-fn quantize_layer(
+fn quantize_layer_with_wht(
     src: &TransformerLayerWeights,
+    wht_cache: Option<&WhtLayerCache>,
     cfg: &TransformerConfig,
     method: EvalQuantMethod,
 ) -> (TransformerLayerWeights, ErrorAccumulator) {
@@ -1454,13 +1739,55 @@ fn quantize_layer(
     let kv_dim = cfg.kv_dim();
     let i_dim = cfg.intermediate_size;
 
-    let (q_proj, a_q) = quantize_linear_matrix_f32(&src.q_proj, q_dim, d, method);
-    let (k_proj, a_k) = quantize_linear_matrix_f32(&src.k_proj, kv_dim, d, method);
-    let (v_proj, a_v) = quantize_linear_matrix_f32(&src.v_proj, kv_dim, d, method);
-    let (o_proj, a_o) = quantize_linear_matrix_f32(&src.o_proj, d, q_dim, method);
-    let (gate_proj, a_g) = quantize_linear_matrix_f32(&src.gate_proj, i_dim, d, method);
-    let (up_proj, a_u) = quantize_linear_matrix_f32(&src.up_proj, i_dim, d, method);
-    let (down_proj, a_d) = quantize_linear_matrix_f32(&src.down_proj, d, i_dim, method);
+    let (q_proj, a_q) = quantize_linear_matrix_with_wht_f32(
+        &src.q_proj,
+        wht_cache.map(|c| c.q_proj.as_slice()),
+        q_dim,
+        d,
+        method,
+    );
+    let (k_proj, a_k) = quantize_linear_matrix_with_wht_f32(
+        &src.k_proj,
+        wht_cache.map(|c| c.k_proj.as_slice()),
+        kv_dim,
+        d,
+        method,
+    );
+    let (v_proj, a_v) = quantize_linear_matrix_with_wht_f32(
+        &src.v_proj,
+        wht_cache.map(|c| c.v_proj.as_slice()),
+        kv_dim,
+        d,
+        method,
+    );
+    let (o_proj, a_o) = quantize_linear_matrix_with_wht_f32(
+        &src.o_proj,
+        wht_cache.map(|c| c.o_proj.as_slice()),
+        d,
+        q_dim,
+        method,
+    );
+    let (gate_proj, a_g) = quantize_linear_matrix_with_wht_f32(
+        &src.gate_proj,
+        wht_cache.map(|c| c.gate_proj.as_slice()),
+        i_dim,
+        d,
+        method,
+    );
+    let (up_proj, a_u) = quantize_linear_matrix_with_wht_f32(
+        &src.up_proj,
+        wht_cache.map(|c| c.up_proj.as_slice()),
+        i_dim,
+        d,
+        method,
+    );
+    let (down_proj, a_d) = quantize_linear_matrix_with_wht_f32(
+        &src.down_proj,
+        wht_cache.map(|c| c.down_proj.as_slice()),
+        d,
+        i_dim,
+        method,
+    );
 
     let mut acc = ErrorAccumulator::default();
     for a in [&a_q, &a_k, &a_v, &a_o, &a_g, &a_u, &a_d] {
@@ -1491,6 +1818,7 @@ fn apply_transformer_layer(
     layer: &TransformerLayerWeights,
     cfg: &TransformerConfig,
     layer_idx: usize,
+    rope_cache: &RopeCache,
 ) {
     let d = cfg.hidden_size;
     let q_dim = cfg.q_dim();
@@ -1500,40 +1828,94 @@ fn apply_transformer_layer(
     let nkv = cfg.num_key_value_heads;
     let hd = cfg.head_dim;
     let eps = cfg.rms_norm_eps as f32;
-    let theta = cfg.rope_theta;
     let use_rope = cfg.layer_uses_rope(layer_idx);
     let attn_scale = 1.0_f32 / (hd as f32).sqrt();
     let heads_per_kv = (nq / nkv).max(1);
 
-    for seq_h in hidden_seqs.iter_mut() {
-        let seq_len = seq_h.len();
-        let normed1: Vec<Vec<f32>> = seq_h
-            .iter()
-            .map(|h| rms_norm_vec(h, &layer.in_norm, eps))
-            .collect();
+    // Flatten sequences into contiguous GEMM super-batches (up to 4096 tokens each) so all
+    // chunks execute in ONE batched faer GEMM per linear projection while bounding MLP RAM.
+    // Attention and RoPE remain strictly per-sequence with exact causal masking.
+    const MAX_GEMM_TOKENS: usize = 4096;
+    let n_seqs = hidden_seqs.len();
+    let mut s_start = 0usize;
+    while s_start < n_seqs {
+        let mut s_end = s_start;
+        let mut total_tokens = 0usize;
+        while s_end < n_seqs {
+            let len = hidden_seqs[s_end].len();
+            if s_end > s_start && total_tokens + len > MAX_GEMM_TOKENS {
+                break;
+            }
+            total_tokens += len;
+            s_end += 1;
+        }
+        let batch_seqs = &mut hidden_seqs[s_start..s_end];
 
-        let mut qs = linear_batch_f32(&layer.q_proj, layer.q_bias.as_deref(), q_dim, d, &normed1);
-        let mut ks = linear_batch_f32(&layer.k_proj, layer.k_bias.as_deref(), kv_dim, d, &normed1);
-        let vs = linear_batch_f32(&layer.v_proj, layer.v_bias.as_deref(), kv_dim, d, &normed1);
-
-        if use_rope {
-            for t in 0..seq_len {
-                apply_rope_halfsplit(&mut qs[t], nq, hd, t, theta);
-                apply_rope_halfsplit(&mut ks[t], nkv, hd, t, theta);
+        let mut token_meta: Vec<(usize, usize)> = Vec::with_capacity(total_tokens);
+        let mut normed1_flat = vec![0.0_f32; total_tokens * d];
+        let mut offset = 0usize;
+        for seq_h in batch_seqs.iter() {
+            let seq_off = offset;
+            for (t, h) in seq_h.iter().enumerate() {
+                rms_norm_into(h, &layer.in_norm, eps, &mut normed1_flat[offset * d..(offset + 1) * d]);
+                token_meta.push((seq_off, t));
+                offset += 1;
             }
         }
 
-        let attn_outs: Vec<Vec<f32>> = (0..seq_len)
-            .into_par_iter()
-            .map(|t| {
-                let mut attn_out = vec![0.0_f32; q_dim];
+        let mut q_flat = linear_batch_flat_f32(
+            &layer.q_proj,
+            layer.q_bias.as_deref(),
+            q_dim,
+            d,
+            &normed1_flat,
+            total_tokens,
+        );
+        let mut k_flat = linear_batch_flat_f32(
+            &layer.k_proj,
+            layer.k_bias.as_deref(),
+            kv_dim,
+            d,
+            &normed1_flat,
+            total_tokens,
+        );
+        let v_flat = linear_batch_flat_f32(
+            &layer.v_proj,
+            layer.v_bias.as_deref(),
+            kv_dim,
+            d,
+            &normed1_flat,
+            total_tokens,
+        );
+        drop(normed1_flat);
+
+        if use_rope {
+            q_flat
+                .par_chunks_exact_mut(q_dim)
+                .zip(k_flat.par_chunks_exact_mut(kv_dim))
+                .enumerate()
+                .for_each(|(flat_idx, (q_tok, k_tok))| {
+                    let (_, t) = token_meta[flat_idx];
+                    rope_cache.apply(q_tok, nq, hd, t);
+                    rope_cache.apply(k_tok, nkv, hd, t);
+                });
+        }
+
+        let mut attn_out_flat = vec![0.0_f32; total_tokens * q_dim];
+        attn_out_flat
+            .par_chunks_exact_mut(q_dim)
+            .enumerate()
+            .for_each(|(flat_idx, attn_out)| {
+                let (seq_off, t) = token_meta[flat_idx];
+                let q_tok = &q_flat[flat_idx * q_dim..(flat_idx + 1) * q_dim];
                 let mut scores = vec![0.0_f32; t + 1];
                 for head in 0..nq {
                     let kvh = head / heads_per_kv;
-                    let qh = &qs[t][head * hd..(head + 1) * hd];
+                    let qh = &q_tok[head * hd..(head + 1) * hd];
                     let mut max_s = f32::NEG_INFINITY;
                     for s in 0..=t {
-                        let sc = dot_f32(qh, &ks[s][kvh * hd..(kvh + 1) * hd]) * attn_scale;
+                        let k_base = (seq_off + s) * kv_dim + kvh * hd;
+                        let sc = dot_f32(qh, &k_flat[k_base..k_base + hd]) * attn_scale;
                         scores[s] = sc;
                         if sc > max_s {
                             max_s = sc;
@@ -1548,51 +1930,105 @@ fn apply_transformer_layer(
                     let dst = &mut attn_out[head * hd..(head + 1) * hd];
                     for s in 0..=t {
                         let p = scores[s] * inv_e;
-                        let vh = &vs[s][kvh * hd..(kvh + 1) * hd];
+                        let v_base = (seq_off + s) * kv_dim + kvh * hd;
+                        let vh = &v_flat[v_base..v_base + hd];
                         for j in 0..hd {
                             dst[j] += p * vh[j];
                         }
                     }
                 }
-                attn_out
-            })
-            .collect();
+            });
+        drop(q_flat);
+        drop(k_flat);
+        drop(v_flat);
 
-        let os = linear_batch_f32(&layer.o_proj, layer.o_bias.as_deref(), d, q_dim, &attn_outs);
-        for t in 0..seq_len {
-            for j in 0..d {
-                seq_h[t][j] += os[t][j];
-            }
-        }
+        let o_flat = linear_batch_flat_f32(
+            &layer.o_proj,
+            layer.o_bias.as_deref(),
+            d,
+            q_dim,
+            &attn_out_flat,
+            total_tokens,
+        );
+        drop(attn_out_flat);
 
-        let normed2: Vec<Vec<f32>> = seq_h
-            .iter()
-            .map(|h| rms_norm_vec(h, &layer.post_norm, eps))
-            .collect();
-        let gates = linear_batch_f32(&layer.gate_proj, None, i_dim, d, &normed2);
-        let ups = linear_batch_f32(&layer.up_proj, None, i_dim, d, &normed2);
-
-        let acts: Vec<Vec<f32>> = (0..seq_len)
-            .map(|t| {
-                let mut act = vec![0.0_f32; i_dim];
-                for j in 0..i_dim {
-                    let g = gates[t][j];
-                    act[j] = (g / (1.0_f32 + (-g).exp())) * ups[t][j];
+        let mut normed2_flat = vec![0.0_f32; total_tokens * d];
+        let mut flat_idx = 0usize;
+        for seq_h in batch_seqs.iter_mut() {
+            for h in seq_h.iter_mut() {
+                let o_row = &o_flat[flat_idx * d..(flat_idx + 1) * d];
+                for j in 0..d {
+                    h[j] += o_row[j];
                 }
-                act
-            })
-            .collect();
-
-        let downs = linear_batch_f32(&layer.down_proj, None, d, i_dim, &acts);
-        for t in 0..seq_len {
-            for j in 0..d {
-                seq_h[t][j] += downs[t][j];
+                rms_norm_into(h, &layer.post_norm, eps, &mut normed2_flat[flat_idx * d..(flat_idx + 1) * d]);
+                flat_idx += 1;
             }
         }
+        drop(o_flat);
+
+        let mut act_flat = linear_batch_flat_f32(
+            &layer.gate_proj,
+            None,
+            i_dim,
+            d,
+            &normed2_flat,
+            total_tokens,
+        );
+        let up_flat = linear_batch_flat_f32(
+            &layer.up_proj,
+            None,
+            i_dim,
+            d,
+            &normed2_flat,
+            total_tokens,
+        );
+        drop(normed2_flat);
+
+        if total_tokens * i_dim >= 32_768 {
+            act_flat
+                .par_iter_mut()
+                .zip(up_flat.par_iter())
+                .for_each(|(g, &u)| {
+                    let gv = *g;
+                    *g = (gv / (1.0_f32 + (-gv).exp())) * u;
+                });
+        } else {
+            for i in 0..(total_tokens * i_dim) {
+                let gv = act_flat[i];
+                act_flat[i] = (gv / (1.0_f32 + (-gv).exp())) * up_flat[i];
+            }
+        }
+        drop(up_flat);
+
+        let down_flat = linear_batch_flat_f32(
+            &layer.down_proj,
+            None,
+            d,
+            i_dim,
+            &act_flat,
+            total_tokens,
+        );
+        drop(act_flat);
+
+        let mut flat_idx = 0usize;
+        for seq_h in batch_seqs.iter_mut() {
+            for h in seq_h.iter_mut() {
+                let d_row = &down_flat[flat_idx * d..(flat_idx + 1) * d];
+                for j in 0..d {
+                    h[j] += d_row[j];
+                }
+                flat_idx += 1;
+            }
+        }
+
+        s_start = s_end;
     }
 }
 
-fn log_softmax_f64_with_topk(logits: &[f32]) -> (Vec<f64>, usize, [usize; 5]) {
+/// Compute reference `(log_softmax, probs, top1_id, top5_ids)` in one `exp` pass so KL divergence
+/// across all quantized methods reuses `probs` without redundant `exp()` evaluations.
+fn log_softmax_f64_with_probs_and_topk(logits: &[f32]) -> (Vec<f64>, Vec<f64>, usize, [usize; 5]) {
+    let n = logits.len();
     let mut max_v = f64::NEG_INFINITY;
     let mut top5 = [(f32::NEG_INFINITY, 0usize); 5];
     for (v, &lv) in logits.iter().enumerate() {
@@ -1609,14 +2045,43 @@ fn log_softmax_f64_with_topk(logits: &[f32]) -> (Vec<f64>, usize, [usize; 5]) {
             }
         }
     }
+    let mut probs = Vec::with_capacity(n);
     let mut sum_e = 0.0_f64;
     for &lv in logits {
-        sum_e += ((lv as f64) - max_v).exp();
+        let e = ((lv as f64) - max_v).exp();
+        sum_e += e;
+        probs.push(e);
+    }
+    let inv_sum = 1.0_f64 / sum_e;
+    for p in &mut probs {
+        *p *= inv_sum;
     }
     let lse = max_v + sum_e.ln();
     let lsm: Vec<f64> = logits.iter().map(|&lv| (lv as f64) - lse).collect();
     let top5_ids = [top5[0].1, top5[1].1, top5[2].1, top5[3].1, top5[4].1];
-    (lsm, top5_ids[0], top5_ids)
+    (lsm, probs, top5_ids[0], top5_ids)
+}
+
+/// Allocation-free `(log_sum_exp, top1_id)` for quantized method logits.
+fn log_sum_exp_f64_with_top1(logits: &[f32]) -> (f64, usize) {
+    let mut max_v = f64::NEG_INFINITY;
+    let mut top1_val = f32::NEG_INFINITY;
+    let mut top1_id = 0usize;
+    for (v, &lv) in logits.iter().enumerate() {
+        let vf = lv as f64;
+        if vf > max_v {
+            max_v = vf;
+        }
+        if lv > top1_val {
+            top1_val = lv;
+            top1_id = v;
+        }
+    }
+    let mut sum_e = 0.0_f64;
+    for &lv in logits {
+        sum_e += ((lv as f64) - max_v).exp();
+    }
+    (max_v + sum_e.ln(), top1_id)
 }
 
 // =================================================================================================
@@ -1785,6 +2250,7 @@ pub struct RealModelPerplexityReport {
     pub corpus_name: String,
     pub num_sequences: usize,
     pub total_tokens: usize,
+    pub eval_start_offset: usize,
     pub total_predictions: usize,
     pub peak_rss_mb: f64,
     pub wall_seconds: f64,
@@ -1792,12 +2258,26 @@ pub struct RealModelPerplexityReport {
 }
 
 /// Evaluate exact layer-by-layer quantized transformer perplexity, KL divergence vs BF16,
-/// top-1/top-5 agreement, resident weight memory, and layer-by-layer weight SQNR/MSE/cosine.
+/// top-1/top-5 agreement, resident weight memory, and layer-by-layer weight SQNR/MSE/cosine
+/// scoring all next-token positions (`eval_start_offset = 0`).
 pub fn eval_perplexity_tokens<S: LayerWeightSource>(
     source: &mut S,
     corpus: &TokenCorpus,
     requested_methods: &[EvalQuantMethod],
     max_layers: Option<usize>,
+) -> Result<RealModelPerplexityReport, String> {
+    eval_perplexity_tokens_with_offset(source, corpus, requested_methods, max_layers, 0)
+}
+
+/// Evaluate exact layer-by-layer quantized transformer perplexity with an optional
+/// `eval_start_offset` (e.g. `256` for `ctx = 512`, matching `llama-perplexity -c 512`'s
+/// second-half target scoring window while still running full causal attention from position `0`).
+pub fn eval_perplexity_tokens_with_offset<S: LayerWeightSource>(
+    source: &mut S,
+    corpus: &TokenCorpus,
+    requested_methods: &[EvalQuantMethod],
+    max_layers: Option<usize>,
+    eval_start_offset: usize,
 ) -> Result<RealModelPerplexityReport, String> {
     let t0 = Instant::now();
     if corpus.sequences.is_empty() {
@@ -1818,15 +2298,22 @@ pub fn eval_perplexity_tokens<S: LayerWeightSource>(
         }
     }
 
+    let t_start = eval_start_offset.saturating_sub(1);
     let mut unique_ids = BTreeSet::new();
     let mut total_tokens = 0usize;
-    let mut total_predictions = 0usize;
-    for seq in &corpus.sequences {
+    let mut max_seq_len = 0usize;
+    let mut positions: Vec<(usize, usize, usize)> = Vec::new();
+    for (s_idx, seq) in corpus.sequences.iter().enumerate() {
         if seq.len() < 2 {
             return Err("sequence length must be >= 2".into());
         }
         total_tokens += seq.len();
-        total_predictions += seq.len() - 1;
+        max_seq_len = max_seq_len.max(seq.len());
+        if t_start < seq.len() - 1 {
+            for t in t_start..(seq.len() - 1) {
+                positions.push((s_idx, t, seq[t + 1]));
+            }
+        }
         for &tid in seq {
             if tid >= cfg.vocab_size {
                 return Err(format!(
@@ -1837,6 +2324,14 @@ pub fn eval_perplexity_tokens<S: LayerWeightSource>(
             unique_ids.insert(tid);
         }
     }
+    let total_predictions = positions.len();
+    if total_predictions == 0 {
+        return Err(format!(
+            "eval_start_offset {eval_start_offset} leaves zero scored predictions across {} sequences",
+            corpus.sequences.len()
+        ));
+    }
+
     let unique_vec: Vec<usize> = unique_ids.into_iter().collect();
     let embed_map = source.load_embedding_rows(&unique_vec)?;
 
@@ -1857,15 +2352,22 @@ pub fn eval_perplexity_tokens<S: LayerWeightSource>(
     let mut method_layer_stats: Vec<Vec<LayerQuantStats>> =
         (0..methods.len()).map(|_| Vec::with_capacity(layers_evaluated)).collect();
 
+    let rope_cache = RopeCache::new(max_seq_len, cfg.head_dim, cfg.rope_theta);
+    let wht_method_count = methods.iter().filter(|m| m.uses_wht()).count();
     let mut peak_rss = current_rss_mb();
 
     // Stream layer-by-layer so at most one BF16 layer + one quantized layer live in RAM at a time
     for layer_idx in 0..layers_evaluated {
         let bf16_layer = source.load_layer(layer_idx)?;
         let uses_rope = cfg.layer_uses_rope(layer_idx);
+        let wht_cache = if wht_method_count > 1 {
+            Some(WhtLayerCache::from_layer(&bf16_layer, &cfg))
+        } else {
+            None
+        };
         for (m_idx, &method) in methods.iter().enumerate() {
             if method == EvalQuantMethod::Bf16 {
-                let (_, acc) = quantize_layer(&bf16_layer, &cfg, EvalQuantMethod::Bf16);
+                let acc = accumulate_bf16_layer_stats(&bf16_layer);
                 method_total_accs[m_idx].merge(&acc);
                 method_layer_stats[m_idx].push(LayerQuantStats {
                     layer_index: layer_idx,
@@ -1875,9 +2377,16 @@ pub fn eval_perplexity_tokens<S: LayerWeightSource>(
                     cosine_similarity: 1.0,
                     rel_l2_err: 0.0,
                 });
-                apply_transformer_layer(&mut method_hiddens[m_idx], &bf16_layer, &cfg, layer_idx);
+                apply_transformer_layer(
+                    &mut method_hiddens[m_idx],
+                    &bf16_layer,
+                    &cfg,
+                    layer_idx,
+                    &rope_cache,
+                );
             } else {
-                let (q_layer, acc) = quantize_layer(&bf16_layer, &cfg, method);
+                let (q_layer, acc) =
+                    quantize_layer_with_wht(&bf16_layer, wht_cache.as_ref(), &cfg, method);
                 let mse = acc.err_sq / (acc.count.max(1) as f64);
                 let sqnr_db = 10.0 * (acc.sig_sq / acc.err_sq.max(1e-30)).log10();
                 let cosine = acc.dot / (acc.sig_sq.sqrt() * acc.hat_sq.sqrt()).max(1e-30);
@@ -1891,10 +2400,17 @@ pub fn eval_perplexity_tokens<S: LayerWeightSource>(
                     cosine_similarity: cosine,
                     rel_l2_err: rel_l2,
                 });
-                apply_transformer_layer(&mut method_hiddens[m_idx], &q_layer, &cfg, layer_idx);
+                apply_transformer_layer(
+                    &mut method_hiddens[m_idx],
+                    &q_layer,
+                    &cfg,
+                    layer_idx,
+                    &rope_cache,
+                );
                 drop(q_layer);
             }
         }
+        drop(wht_cache);
         drop(bf16_layer);
         peak_rss = peak_rss.max(current_rss_mb());
     }
@@ -1903,53 +2419,83 @@ pub fn eval_perplexity_tokens<S: LayerWeightSource>(
     let final_norm = source.load_final_norm()?;
     let lm_head = source.load_lm_head()?;
     let eps = cfg.rms_norm_eps as f32;
+    let d = cfg.hidden_size;
+    let vocab = lm_head.rows();
 
     let mut nll_sum = vec![0.0_f64; methods.len()];
     let mut kl_sum = vec![0.0_f64; methods.len()];
     let mut top1_matches = vec![0usize; methods.len()];
     let mut top5_matches = vec![0usize; methods.len()];
 
-    let mut positions: Vec<(usize, usize, usize)> = Vec::with_capacity(total_predictions);
-    for (s_idx, seq) in corpus.sequences.iter().enumerate() {
-        for t in 0..(seq.len() - 1) {
-            positions.push((s_idx, t, seq[t + 1]));
-        }
-    }
-
     let n_methods = methods.len();
-    let chunk_positions = (128 / n_methods.max(1)).max(1);
+    // Bound chunk logits buffer to ~256 MB while keeping GEMM batches large (~440-512 vectors)
+    let max_batch_vecs = (256 * 1024 * 1024 / (vocab.max(1) * 4)).clamp(n_methods.max(1), 512);
+    let chunk_positions = (max_batch_vecs / n_methods.max(1)).max(1);
     for pos_chunk in positions.chunks(chunk_positions) {
-        let mut batch_h: Vec<Vec<f32>> = Vec::with_capacity(pos_chunk.len() * n_methods);
+        let n_batch = pos_chunk.len() * n_methods;
+        let mut batch_h_flat = vec![0.0_f32; n_batch * d];
+        let mut vec_idx = 0usize;
         for &(s_idx, t, _) in pos_chunk {
             for m_idx in 0..n_methods {
-                batch_h.push(rms_norm_vec(&method_hiddens[m_idx][s_idx][t], &final_norm, eps));
+                rms_norm_into(
+                    &method_hiddens[m_idx][s_idx][t],
+                    &final_norm,
+                    eps,
+                    &mut batch_h_flat[vec_idx * d..(vec_idx + 1) * d],
+                );
+                vec_idx += 1;
             }
         }
-        let batch_logits = lm_head.matvec_batch_f32(&batch_h);
+        let batch_logits_flat = lm_head.matvec_batch_flat_f32(&batch_h_flat, n_batch);
+        drop(batch_h_flat);
 
-        for (c_idx, &(_, _, target)) in pos_chunk.iter().enumerate() {
-            let base = c_idx * n_methods;
-            let (ref_lsm, ref_top1, ref_top5) = log_softmax_f64_with_topk(&batch_logits[base]);
-            nll_sum[0] -= ref_lsm[target];
-            top1_matches[0] += 1;
-            top5_matches[0] += 1;
+        // Parallelize log_softmax + KL + Top-1/Top-5 over positions, then reduce deterministically.
+        let pos_stats: Vec<(Vec<f64>, Vec<f64>, Vec<usize>, Vec<usize>)> = pos_chunk
+            .par_iter()
+            .enumerate()
+            .map(|(c_idx, &(_, _, target))| {
+                let mut p_nll = vec![0.0_f64; n_methods];
+                let mut p_kl = vec![0.0_f64; n_methods];
+                let mut p_top1 = vec![0usize; n_methods];
+                let mut p_top5 = vec![0usize; n_methods];
 
-            for m_idx in 1..n_methods {
-                let (m_lsm, m_top1, _) = log_softmax_f64_with_topk(&batch_logits[base + m_idx]);
-                nll_sum[m_idx] -= m_lsm[target];
+                let ref_off = (c_idx * n_methods) * vocab;
+                let ref_logits = &batch_logits_flat[ref_off..ref_off + vocab];
+                let (ref_lsm, ref_probs, ref_top1, ref_top5) =
+                    log_softmax_f64_with_probs_and_topk(ref_logits);
+                p_nll[0] = -ref_lsm[target];
+                p_top1[0] = 1;
+                p_top5[0] = 1;
 
-                let mut kl = 0.0_f64;
-                for v in 0..ref_lsm.len() {
-                    let p = ref_lsm[v].exp();
-                    kl += p * (ref_lsm[v] - m_lsm[v]);
+                for m_idx in 1..n_methods {
+                    let m_off = (c_idx * n_methods + m_idx) * vocab;
+                    let m_logits = &batch_logits_flat[m_off..m_off + vocab];
+                    let (m_lse, m_top1) = log_sum_exp_f64_with_top1(m_logits);
+                    p_nll[m_idx] = -((m_logits[target] as f64) - m_lse);
+
+                    let mut kl = 0.0_f64;
+                    for v in 0..vocab {
+                        let m_lsm_v = (m_logits[v] as f64) - m_lse;
+                        kl += ref_probs[v] * (ref_lsm[v] - m_lsm_v);
+                    }
+                    p_kl[m_idx] = kl.max(0.0);
+                    if m_top1 == ref_top1 {
+                        p_top1[m_idx] = 1;
+                    }
+                    if ref_top5.contains(&m_top1) {
+                        p_top5[m_idx] = 1;
+                    }
                 }
-                kl_sum[m_idx] += kl.max(0.0);
-                if m_top1 == ref_top1 {
-                    top1_matches[m_idx] += 1;
-                }
-                if ref_top5.contains(&m_top1) {
-                    top5_matches[m_idx] += 1;
-                }
+                (p_nll, p_kl, p_top1, p_top5)
+            })
+            .collect();
+
+        for (p_nll, p_kl, p_top1, p_top5) in pos_stats {
+            for m_idx in 0..n_methods {
+                nll_sum[m_idx] += p_nll[m_idx];
+                kl_sum[m_idx] += p_kl[m_idx];
+                top1_matches[m_idx] += p_top1[m_idx];
+                top5_matches[m_idx] += p_top5[m_idx];
             }
         }
     }
@@ -2033,6 +2579,7 @@ pub fn eval_perplexity_tokens<S: LayerWeightSource>(
         corpus_name: corpus.corpus_name.clone(),
         num_sequences: corpus.sequences.len(),
         total_tokens,
+        eval_start_offset,
         total_predictions,
         peak_rss_mb: peak_rss,
         wall_seconds: t0.elapsed().as_secs_f64(),
@@ -2329,5 +2876,201 @@ mod tests {
 
         let c3 = parse_tokens_json("{\"token_ids\":[7,8,9,10]}", "d", 4).unwrap();
         assert_eq!(c3.sequences, vec![vec![7, 8, 9, 10]]);
+    }
+
+    #[test]
+    fn faer_gemm_matches_scalar_reference_linear_and_compact_strips() {
+        // 1. linear_batch_f32 (triggering Parallelism::Rayon(0)) vs scalar dot_f32 reference
+        let out_dim = 192usize;
+        let in_dim = 128usize;
+        let n_tokens = 12usize;
+        let w: Vec<f32> = deterministic_gaussian(out_dim * in_dim, 701)
+            .into_iter()
+            .map(|v| (v * 0.05) as f32)
+            .collect();
+        let bias: Vec<f32> = deterministic_gaussian(out_dim, 709)
+            .into_iter()
+            .map(|v| (v * 0.02) as f32)
+            .collect();
+        let xs: Vec<Vec<f32>> = (0..n_tokens)
+            .map(|t| {
+                deterministic_gaussian(in_dim, 800 + t * 17)
+                    .into_iter()
+                    .map(|v| (v * 0.3) as f32)
+                    .collect()
+            })
+            .collect();
+
+        for b_opt in [None, Some(bias.as_slice())] {
+            let ys = linear_batch_f32(&w, b_opt, out_dim, in_dim, &xs);
+            assert_eq!(ys.len(), n_tokens);
+            let mut max_err = 0.0_f32;
+            for t in 0..n_tokens {
+                for o in 0..out_dim {
+                    let ref_v = dot_f32(&w[o * in_dim..(o + 1) * in_dim], &xs[t])
+                        + b_opt.map_or(0.0_f32, |bs| bs[o]);
+                    max_err = max_err.max((ys[t][o] - ref_v).abs());
+                }
+            }
+            assert!(
+                max_err <= 1e-4,
+                "faer linear_batch_f32 drift vs scalar reference: {max_err}"
+            );
+        }
+
+        // 2. CompactWeightMatrix tiled strip GEMM crossing STRIP_ROWS = 2048 across BF16/F16/F32
+        let rows = 2500usize;
+        let cols = 64usize;
+        let raw_f32: Vec<f32> = deterministic_gaussian(rows * cols, 911)
+            .into_iter()
+            .map(|v| (v * 0.04) as f32)
+            .collect();
+        let xs_lm: Vec<Vec<f32>> = (0..6)
+            .map(|t| {
+                deterministic_gaussian(cols, 950 + t * 13)
+                    .into_iter()
+                    .map(|v| (v * 0.25) as f32)
+                    .collect()
+            })
+            .collect();
+
+        let mats = [
+            CompactWeightMatrix::Bf16 {
+                rows,
+                cols,
+                data: raw_f32
+                    .iter()
+                    .map(|&v| bf16::from_f32(v).to_bits())
+                    .collect(),
+            },
+            CompactWeightMatrix::F16 {
+                rows,
+                cols,
+                data: raw_f32
+                    .iter()
+                    .map(|&v| f16::from_f32(v).to_bits())
+                    .collect(),
+            },
+            CompactWeightMatrix::F32 {
+                rows,
+                cols,
+                data: raw_f32,
+            },
+        ];
+
+        for mat in &mats {
+            let batched = mat.matvec_batch_f32(&xs_lm);
+            assert_eq!(batched.len(), xs_lm.len());
+            let mut max_err = 0.0_f32;
+            for (t, x) in xs_lm.iter().enumerate() {
+                let ref_out = mat.matvec_f32(x);
+                assert_eq!(batched[t].len(), rows);
+                for r in 0..rows {
+                    max_err = max_err.max((batched[t][r] - ref_out[r]).abs());
+                }
+            }
+            assert!(
+                max_err <= 1e-4,
+                "CompactWeightMatrix tiled faer GEMM drift vs matvec_f32: {max_err}"
+            );
+        }
+    }
+
+    #[test]
+    fn precomputed_wht_cache_and_hoisted_rope_exact_parity() {
+        let rows = 32usize;
+        let cols = 256usize;
+        let w: Vec<f32> = deterministic_gaussian(rows * cols, 1201)
+            .into_iter()
+            .map(|v| bf16::from_f32((v * 0.05) as f32).to_f32())
+            .collect();
+        let signs = deterministic_rademacher(cols, 4242);
+        let w_rot = precompute_wht64_matrix_f64(&w, rows, cols, &signs);
+
+        for method in [
+            EvalQuantMethod::Q2KWht,
+            EvalQuantMethod::E8_2BitVoronoiWht,
+            EvalQuantMethod::E8_2BitLutWht,
+            EvalQuantMethod::E8_3BitVoronoiWht,
+            EvalQuantMethod::E8_4BitVoronoiWht,
+        ] {
+            let (q_direct, acc_direct) = quantize_linear_matrix_f32(&w, rows, cols, method);
+            let (q_cached, acc_cached) =
+                quantize_linear_matrix_with_wht_f32(&w, Some(&w_rot), rows, cols, method);
+            assert_eq!(q_direct, q_cached, "WHT cache weight mismatch for {method:?}");
+            assert!(
+                (acc_direct.err_sq - acc_cached.err_sq).abs() < 1e-12,
+                "WHT cache err_sq mismatch for {method:?}"
+            );
+        }
+
+        // Verify RopeCache matches apply_rope_halfsplit bit-for-bit
+        let head_dim = 64usize;
+        let n_heads = 4usize;
+        let theta = 1_000_000.0_f64;
+        let cache = RopeCache::new(16, head_dim, theta);
+        for pos in [0usize, 1, 7, 15] {
+            let mut v_cached: Vec<f32> = deterministic_gaussian(n_heads * head_dim, 300 + pos)
+                .into_iter()
+                .map(|x| x as f32)
+                .collect();
+            let mut v_direct = v_cached.clone();
+            cache.apply(&mut v_cached, n_heads, head_dim, pos);
+            apply_rope_halfsplit(&mut v_direct, n_heads, head_dim, pos, theta);
+            assert_eq!(v_cached, v_direct, "RoPE cache mismatch at pos {pos}");
+        }
+    }
+
+    #[test]
+    fn eval_start_offset_exact_prediction_count_and_full_causal_context() {
+        let mut model = build_synthetic_transformer(2, 64, 128, 4, 2, 128, true, false, Some(vec![1, 0]));
+        let seq_a = vec![1, 7, 13, 21, 34, 55, 89, 12, 42, 77, 101, 5];
+        let seq_b = vec![3, 19, 27, 45, 61, 88, 92, 14, 33, 64, 99, 2];
+        let corpus = TokenCorpus {
+            corpus_name: "offset_test".to_string(),
+            sequences: vec![seq_a.clone(), seq_b.clone()],
+        };
+        let methods = [EvalQuantMethod::Bf16, EvalQuantMethod::E8_2BitLutWht];
+
+        // Default offset = 0 -> seq_len - 1 per sequence (11 * 2 = 22)
+        let rep0 = eval_perplexity_tokens_with_offset(&mut model, &corpus, &methods, None, 0)
+            .expect("offset 0 ok");
+        assert_eq!(rep0.eval_start_offset, 0);
+        assert_eq!(rep0.total_predictions, (seq_a.len() - 1) + (seq_b.len() - 1));
+
+        // Offset = 1 -> identical scoring window to offset = 0 (predicting pos 1..seq_len-1)
+        let rep1 = eval_perplexity_tokens_with_offset(&mut model, &corpus, &methods, None, 1)
+            .expect("offset 1 ok");
+        assert_eq!(rep1.eval_start_offset, 1);
+        assert_eq!(rep1.total_predictions, (seq_a.len() - 1) + (seq_b.len() - 1));
+        assert!((rep0.methods[0].perplexity - rep1.methods[0].perplexity).abs() < 1e-12);
+
+        // Offset = 6 (second-half scoring window like llama-perplexity -c 512 with offset 256)
+        // -> seq_len - eval_start_offset per sequence (6 * 2 = 12)
+        let rep6 = eval_perplexity_tokens_with_offset(&mut model, &corpus, &methods, None, 6)
+            .expect("offset 6 ok");
+        assert_eq!(rep6.eval_start_offset, 6);
+        assert_eq!(rep6.total_predictions, (seq_a.len() - 6) + (seq_b.len() - 6));
+
+        // Modifying prefix token at pos 0 (< eval_start_offset) must alter scored perplexity
+        // because causal attention still attends over the full prefix from position 0.
+        let mut seq_a_mod = seq_a.clone();
+        seq_a_mod[0] = 63;
+        let corpus_mod = TokenCorpus {
+            corpus_name: "offset_test_mod_prefix".to_string(),
+            sequences: vec![seq_a_mod, seq_b],
+        };
+        let rep6_mod =
+            eval_perplexity_tokens_with_offset(&mut model, &corpus_mod, &methods, None, 6)
+                .expect("offset 6 modified prefix ok");
+        assert_eq!(rep6_mod.total_predictions, rep6.total_predictions);
+        assert!(
+            (rep6.methods[0].perplexity - rep6_mod.methods[0].perplexity).abs() > 1e-6,
+            "modifying prefix token before eval_start_offset must affect scored second-half logits"
+        );
+
+        // Out-of-range offset leaving zero predictions must return Err cleanly
+        let err = eval_perplexity_tokens_with_offset(&mut model, &corpus, &methods, None, 12);
+        assert!(err.is_err());
     }
 }

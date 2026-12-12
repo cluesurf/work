@@ -8,6 +8,7 @@ repository.workspace = true
 [dependencies]
 base.workspace = true
 clap.workspace = true
+faer.workspace = true
 half.workspace = true
 rayon.workspace = true
 serde.workspace = true

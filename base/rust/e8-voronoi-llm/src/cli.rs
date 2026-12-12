@@ -1,8 +1,8 @@
 //! CLI driver for Frontier 7B/8B `E_8` Voronoi & Spherical-Shell LUT + WHT64 LLM Benchmark Suite.
 
 use crate::model::{
-    eval_perplexity_tokens, parse_tokens_json, run_synthetic_smoke_perplexity, EvalQuantMethod,
-    RealModelPerplexityReport, SafetensorsStore,
+    eval_perplexity_tokens_with_offset, parse_tokens_json, run_synthetic_smoke_perplexity,
+    EvalQuantMethod, RealModelPerplexityReport, SafetensorsStore,
 };
 use crate::{
     compute_frontier_model_vram, current_rss_mb, run_cpu_voronoi_parity_bench,
@@ -38,6 +38,8 @@ struct Cli {
     max_rows: usize,
     #[arg(long, default_value_t = 512)]
     seq_len: usize,
+    #[arg(long, default_value_t = 0)]
+    eval_start_offset: usize,
     #[arg(long)]
     methods: Option<String>,
 }
@@ -203,8 +205,14 @@ pub fn run_cli() {
             .expect("failed parsing --tokens-json");
         let mut store =
             SafetensorsStore::open_dir(mdir).expect("failed opening safetensors --model-dir");
-        let report = eval_perplexity_tokens(&mut store, &corpus, &requested_methods, cli.max_layers)
-            .expect("real-model perplexity evaluation failed");
+        let report = eval_perplexity_tokens_with_offset(
+            &mut store,
+            &corpus,
+            &requested_methods,
+            cli.max_layers,
+            cli.eval_start_offset,
+        )
+        .expect("real-model perplexity evaluation failed");
         Some(report)
     } else if is_smoke {
         Some(run_synthetic_smoke_perplexity())

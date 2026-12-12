@@ -3,8 +3,10 @@
 # Reproducible Head-to-Head Benchmark Runner: E8 Voronoi/LUT + WHT64 vs llama.cpp
 # ==================================================================================================
 # Runs apples-to-apples perplexity and throughput comparisons across:
-#   - llama.cpp (`llama-perplexity` + `llama-bench -p 512 -n 128`) on F16, Q4_K_M, Q3_K_M, Q2_K, IQ2_XXS
-#   - e8-voronoi-llm (real sharded safetensors layer-by-layer evaluator + Metal 3 GPU benchmark)
+#   - llama.cpp (`llama-perplexity` + `llama-bench -p 512 -n 128`) on data-free
+#     F16, Q4_K_M, Q3_K_M, Q2_K, IQ2_XXS (plus optional IQ2_XXS_IMATRIX if present)
+#   - e8-voronoi-llm (real sharded safetensors layer-by-layer evaluator + Metal 3 GPU benchmark,
+#     scoring the exact second-half window `--eval-start-offset $((CTX_SIZE / 2))` matching llama-perplexity)
 #
 # Usage:
 #   sh bench-vs-llamacpp.sh \
@@ -14,7 +16,7 @@
 #     --out-dir ./bench-out \
 #     [--tokens-json /path/to/tokens.json] \
 #     [--llama-bin-dir /path/to/llama.cpp/build/bin] \
-#     [--ctx-size 512] [--chunks 8] [--max-layers N] [--smoke]
+#     [--ctx-size 512] [--chunks 8] [--eval-start-offset N] [--max-layers N] [--smoke]
 
 set -euo pipefail
 
@@ -29,23 +31,25 @@ TOKENS_JSON=""
 LLAMA_BIN_DIR=""
 CTX_SIZE=512
 CHUNKS=8
+EVAL_START_OFFSET=""
 MAX_LAYERS=""
 SMOKE=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --model-dir)     MODEL_DIR="$2"; shift 2 ;;
-    --gguf-dir)      GGUF_DIR="$2"; shift 2 ;;
-    --wikitext)      WIKITEXT="$2"; shift 2 ;;
-    --out-dir)       OUT_DIR="$2"; shift 2 ;;
-    --tokens-json)   TOKENS_JSON="$2"; shift 2 ;;
-    --llama-bin-dir) LLAMA_BIN_DIR="$2"; shift 2 ;;
-    --ctx-size)      CTX_SIZE="$2"; shift 2 ;;
-    --chunks)        CHUNKS="$2"; shift 2 ;;
-    --max-layers)    MAX_LAYERS="$2"; shift 2 ;;
-    --smoke)         SMOKE=1; shift 1 ;;
+    --model-dir)         MODEL_DIR="$2"; shift 2 ;;
+    --gguf-dir)          GGUF_DIR="$2"; shift 2 ;;
+    --wikitext)          WIKITEXT="$2"; shift 2 ;;
+    --out-dir)           OUT_DIR="$2"; shift 2 ;;
+    --tokens-json)       TOKENS_JSON="$2"; shift 2 ;;
+    --llama-bin-dir)     LLAMA_BIN_DIR="$2"; shift 2 ;;
+    --ctx-size)          CTX_SIZE="$2"; shift 2 ;;
+    --chunks)            CHUNKS="$2"; shift 2 ;;
+    --eval-start-offset) EVAL_START_OFFSET="$2"; shift 2 ;;
+    --max-layers)        MAX_LAYERS="$2"; shift 2 ;;
+    --smoke)             SMOKE=1; shift 1 ;;
     -h|--help)
-      sed -n '2,20p' "$0"
+      sed -n '2,22p' "$0"
       exit 0
       ;;
     *)
@@ -62,6 +66,10 @@ fi
 
 if [ "$SMOKE" -eq 1 ]; then
   CHUNKS=2
+fi
+
+if [ -z "$EVAL_START_OFFSET" ]; then
+  EVAL_START_OFFSET=$((CTX_SIZE / 2))
 fi
 
 mkdir -p "$OUT_DIR/llamacpp"
@@ -94,67 +102,168 @@ find_gguf_for_quant() {
     [ -e "$f" ] || continue
     local base
     base="$(basename "$f" | tr '[:upper:]' '[:lower:]')"
-    case "$base" in
-      *"-${q_lower}.gguf"|*"_${q_lower}.gguf"|*"-${q_lower}-"*|*"_${q_lower}_"*|*"${q_lower}.gguf")
-        match="$f"
-        break
-        ;;
-    esac
+    if [ "$q_lower" = "iq2_xxs_imatrix" ]; then
+      case "$base" in
+        *iq2_xxs*imatrix*.gguf|*imatrix*iq2_xxs*.gguf)
+          match="$f"
+          break
+          ;;
+      esac
+    else
+      case "$base" in
+        *imatrix*)
+          continue
+          ;;
+      esac
+      case "$base" in
+        *"-${q_lower}.gguf"|*"_${q_lower}.gguf"|*"-${q_lower}-"*|*"_${q_lower}_"*|*"-${q_lower}_"*|*"_${q_lower}-"*|"${q_lower}.gguf")
+          match="$f"
+          break
+          ;;
+      esac
+    fi
   done
   printf '%s' "$match"
+}
+
+find_any_gguf() {
+  local first=""
+  for f in "$GGUF_DIR"/*.gguf; do
+    [ -e "$f" ] || continue
+    first="$f"
+    break
+  done
+  printf '%s' "$first"
 }
 
 # 1. Prepare exact token-ID JSON matching the model tokenizer
 if [ -z "$TOKENS_JSON" ]; then
   TOKENS_JSON="$OUT_DIR/wikitext-tokens.json"
   MAX_TOKENS=$((CTX_SIZE * CHUNKS))
-  F16_GGUF="$(find_gguf_for_quant F16)"
+  TOK_GGUF="$(find_gguf_for_quant F16)"
+  if [ -z "$TOK_GGUF" ]; then
+    TOK_GGUF="$(find_any_gguf)"
+  fi
   echo "[1/4] Tokenizing $WIKITEXT (up to $MAX_TOKENS tokens, ctx=$CTX_SIZE)..."
-  if [ -n "$LLAMA_TOKENIZE" ] && [ -n "$F16_GGUF" ]; then
-    "$LLAMA_TOKENIZE" -m "$F16_GGUF" -f "$WIKITEXT" --ids > "$OUT_DIR/raw-token-ids.txt"
-    python3 - "$OUT_DIR/raw-token-ids.txt" "$TOKENS_JSON" "$CTX_SIZE" "$MAX_TOKENS" "$(basename "$WIKITEXT")" <<'PYEOF'
+  TOKENIZED=0
+  if [ -n "$LLAMA_TOKENIZE" ] && [ -n "$TOK_GGUF" ]; then
+    if "$LLAMA_TOKENIZE" -m "$TOK_GGUF" -f "$WIKITEXT" --ids > "$OUT_DIR/raw-token-ids.txt" 2> "$OUT_DIR/raw-token-ids.err"; then
+      if python3 - "$OUT_DIR/raw-token-ids.txt" "$TOKENS_JSON" "$CTX_SIZE" "$MAX_TOKENS" "$(basename "$WIKITEXT")" <<'PYEOF'
 import json, re, sys
-raw = open(sys.argv[1], "r", encoding="utf-8", errors="ignore").read()
-ids = [int(x) for x in re.findall(r"\b\d+\b", raw)][:int(sys.argv[4])]
-ctx = int(sys.argv[3])
-seqs = [ids[i:i+ctx] for i in range(0, len(ids), ctx) if len(ids[i:i+ctx]) >= 2]
-with open(sys.argv[2], "w", encoding="utf-8") as f:
-    json.dump({"corpus_name": sys.argv[5], "tokenizer_source": "llama-tokenize", "passages": seqs}, f)
-print(f"Wrote {len(seqs)} sequences ({sum(len(s) for s in seqs)} tokens) to {sys.argv[2]}")
+
+raw_path, out_path, ctx, max_toks, corpus_name = (
+    sys.argv[1],
+    sys.argv[2],
+    int(sys.argv[3]),
+    int(sys.argv[4]),
+    sys.argv[5],
+)
+raw = open(raw_path, "r", encoding="utf-8", errors="ignore").read().strip()
+
+ids = None
+# 1. Direct JSON array parse (standard `llama-tokenize --ids` output: "[1, 2, 3]")
+try:
+    parsed = json.loads(raw)
+    if isinstance(parsed, list) and all(isinstance(x, int) for x in parsed):
+        ids = parsed
+except Exception:
+    pass
+
+# 2. Clean fallback: locate the last JSON integer list "[...]" if banner text preceded stdout
+if ids is None:
+    lbr = raw.rfind("[")
+    rbr = raw.rfind("]")
+    if lbr != -1 and rbr > lbr:
+        try:
+            parsed = json.loads(raw[lbr : rbr + 1])
+            if isinstance(parsed, list) and all(isinstance(x, int) for x in parsed):
+                ids = parsed
+        except Exception:
+            pass
+
+# 3. Clean line-oriented fallback ("<id> -> ..." or plain integer-only lines)
+if ids is None:
+    parsed_lines = []
+    for line in raw.splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        m = re.match(r"^(\d+)\s*->", s)
+        if m:
+            parsed_lines.append(int(m.group(1)))
+        elif re.fullmatch(r"[\d,\s]+", s):
+            parsed_lines.extend(int(x) for x in re.findall(r"\d+", s))
+    if parsed_lines:
+        ids = parsed_lines
+
+if not ids:
+    raise SystemExit(f"ERROR: failed to parse token IDs from {raw_path}")
+
+ids = ids[:max_toks]
+seqs = [ids[i : i + ctx] for i in range(0, len(ids), ctx) if len(ids[i : i + ctx]) >= 2]
+with open(out_path, "w", encoding="utf-8") as f:
+    json.dump({"corpus_name": corpus_name, "tokenizer_source": "llama-tokenize", "passages": seqs}, f)
+print(f"Wrote {len(seqs)} sequences ({sum(len(s) for s in seqs)} tokens) via llama-tokenize to {out_path}")
 PYEOF
-  elif [ -f "$MODEL_DIR/tokenizer.json" ]; then
+      then
+        TOKENIZED=1
+      fi
+    fi
+  fi
+
+  if [ "$TOKENIZED" -eq 0 ] && [ -f "$MODEL_DIR/tokenizer.json" ]; then
     python3 - "$MODEL_DIR/tokenizer.json" "$WIKITEXT" "$TOKENS_JSON" "$CTX_SIZE" "$MAX_TOKENS" <<'PYEOF'
-import json, sys
-tok_path, wt_path, out_path, ctx, max_toks = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5])
+import json, os, sys
+
+tok_path, wt_path, out_path, ctx, max_toks = (
+    sys.argv[1],
+    sys.argv[2],
+    sys.argv[3],
+    int(sys.argv[4]),
+    int(sys.argv[5]),
+)
 text = open(wt_path, "r", encoding="utf-8", errors="ignore").read()
+ids = None
+src = None
 try:
     from tokenizers import Tokenizer
     tok = Tokenizer.from_file(tok_path)
     ids = tok.encode(text).ids[:max_toks]
     src = "hf_tokenizers"
 except Exception:
-    from transformers import AutoTokenizer
-    import os
-    tok = AutoTokenizer.from_pretrained(os.path.dirname(tok_path), use_fast=True)
-    ids = tok.encode(text, add_special_tokens=True)[:max_toks]
-    src = "hf_transformers"
-seqs = [ids[i:i+ctx] for i in range(0, len(ids), ctx) if len(ids[i:i+ctx]) >= 2]
+    try:
+        from transformers import AutoTokenizer
+        tok = AutoTokenizer.from_pretrained(os.path.dirname(tok_path), use_fast=True)
+        ids = tok.encode(text, add_special_tokens=True)[:max_toks]
+        src = "hf_transformers"
+    except Exception as exc:
+        raise SystemExit(
+            f"ERROR: tokenizer.json found at {tok_path}, but neither `tokenizers` nor `transformers` is available: {exc}"
+        )
+seqs = [ids[i : i + ctx] for i in range(0, len(ids), ctx) if len(ids[i : i + ctx]) >= 2]
 with open(out_path, "w", encoding="utf-8") as f:
-    json.dump({"corpus_name": wt_path.split("/")[-1], "tokenizer_source": src, "passages": seqs}, f)
+    json.dump({"corpus_name": os.path.basename(wt_path), "tokenizer_source": src, "passages": seqs}, f)
 print(f"Wrote {len(seqs)} sequences ({sum(len(s) for s in seqs)} tokens) via {src} to {out_path}")
 PYEOF
-  else
-    echo "ERROR: Cannot tokenize --wikitext (neither llama-tokenize+F16 GGUF nor tokenizer.json found). Pass --tokens-json." >&2
+    TOKENIZED=1
+  fi
+
+  if [ "$TOKENIZED" -eq 0 ]; then
+    echo "ERROR: Cannot tokenize --wikitext (neither llama-tokenize+GGUF nor tokenizer.json succeeded). Pass --tokens-json." >&2
     exit 1
   fi
 fi
 
-# 2. Run llama.cpp perplexity + llama-bench across F16, Q4_K_M, Q3_K_M, Q2_K, IQ2_XXS
+# 2. Run llama.cpp perplexity + llama-bench across data-free quants + optional IQ2_XXS_IMATRIX
 echo "[2/4] Running llama.cpp perplexity and llama-bench sweeps..."
-for QUANT in F16 Q4_K_M Q3_K_M Q2_K IQ2_XXS; do
+for QUANT in F16 Q4_K_M Q3_K_M Q2_K IQ2_XXS IQ2_XXS_IMATRIX; do
   GGUF_PATH="$(find_gguf_for_quant "$QUANT")"
   if [ -z "$GGUF_PATH" ]; then
-    echo "  - $QUANT: GGUF not found in $GGUF_DIR (skipping)"
+    if [ "$QUANT" = "IQ2_XXS_IMATRIX" ]; then
+      echo "  - $QUANT: optional imatrix GGUF not found in $GGUF_DIR (skipping)"
+    else
+      echo "  - $QUANT: GGUF not found in $GGUF_DIR (skipping)"
+    fi
     continue
   fi
   echo "  - $QUANT: $GGUF_PATH"
@@ -186,12 +295,13 @@ else
 fi
 
 # 4. Run e8-voronoi-llm Rust real-model perplexity & quantization evaluator
-echo "[4/4] Running e8-voronoi-llm real-model evaluator..."
+echo "[4/4] Running e8-voronoi-llm real-model evaluator (eval_start_offset=$EVAL_START_OFFSET)..."
 E8_JSON="$OUT_DIR/e8-voronoi-results.json"
 RUST_ARGS=(
   --model-dir "$MODEL_DIR"
   --tokens-json "$TOKENS_JSON"
   --seq-len "$CTX_SIZE"
+  --eval-start-offset "$EVAL_START_OFFSET"
   --out "$E8_JSON"
 )
 if [ "$SMOKE" -eq 1 ]; then
@@ -222,16 +332,34 @@ metal_data = json.loads(metal_json_path.read_text(encoding="utf-8")) if metal_js
 ppl_report = e8_data.get("real_model_perplexity") or {}
 total_params = ppl_report.get("total_params", 0) or 1
 
+def match_gguf(gguf_dir_path, quant):
+    ql = quant.lower()
+    for f in sorted(gguf_dir_path.glob("*.gguf")):
+        bn = f.name.lower()
+        if ql == "iq2_xxs_imatrix":
+            if "iq2_xxs" in bn and "imatrix" in bn:
+                return f
+        else:
+            if "imatrix" in bn:
+                continue
+            if (
+                any(pat in bn for pat in (f"-{ql}.gguf", f"_{ql}.gguf", f"-{ql}-", f"_{ql}_", f"-{ql}_", f"_{ql}-"))
+                or bn == f"{ql}.gguf"
+            ):
+                return f
+    return None
+
 quants = ["F16", "Q4_K_M", "Q3_K_M", "Q2_K", "IQ2_XXS"]
+if (
+    match_gguf(gguf_dir, "IQ2_XXS_IMATRIX") is not None
+    or (out_dir / "llamacpp" / "ppl-IQ2_XXS_IMATRIX.log").exists()
+    or (out_dir / "llamacpp" / "bench-IQ2_XXS_IMATRIX.json").exists()
+):
+    quants.append("IQ2_XXS_IMATRIX")
+
 llama_rows = []
 for q in quants:
-    ql = q.lower()
-    gguf_file = None
-    for f in sorted(gguf_dir.glob("*.gguf")):
-        bn = f.name.lower()
-        if any(pat in bn for pat in (f"-{ql}.gguf", f"_{ql}.gguf", f"-{ql}-", f"_{ql}_")) or bn.endswith(f"{ql}.gguf"):
-            gguf_file = f
-            break
+    gguf_file = match_gguf(gguf_dir, q)
     size_gb = (gguf_file.stat().st_size / 1e9) if gguf_file else None
     bpw_est = (gguf_file.stat().st_size * 8.0 / total_params) if gguf_file else None
 
@@ -296,6 +424,7 @@ comparison = {
     "layers_total": ppl_report.get("num_hidden_layers_total"),
     "corpus_name": ppl_report.get("corpus_name"),
     "total_tokens": ppl_report.get("total_tokens"),
+    "eval_start_offset": ppl_report.get("eval_start_offset"),
     "total_predictions": ppl_report.get("total_predictions"),
     "llamacpp": llama_rows,
     "e8_voronoi_llm": e8_rows,
@@ -314,7 +443,7 @@ def fmt(v, prec=4):
 lines = [
     f"# E8 Voronoi / LUT vs llama.cpp Comparison ({comparison['model_id'] or 'unknown-model'})",
     "",
-    f"- **Corpus**: `{comparison['corpus_name']}` ({comparison['total_tokens']} tokens, {comparison['total_predictions']} predictions)",
+    f"- **Corpus**: `{comparison['corpus_name']}` ({comparison['total_tokens']} tokens, eval_start_offset={comparison['eval_start_offset']}, {comparison['total_predictions']} predictions)",
     f"- **Layers Evaluated**: {comparison['layers_evaluated']} / {comparison['layers_total']}",
     "",
     "## 1. Perplexity & Weight Footprint (Real Checkpoint Weights)",
