@@ -11,7 +11,7 @@ Formalizing this over exact rational functions avoids continuum measure assumpti
 (\mathcal{U}_E \psi)(i, j) \;=\; \psi(i, \sigma(j)).
 \end{equation}
 
-\needspace{4\baselineskip}
+\needspace{2\baselineskip}
 \begin{theorem}[Equal-Amplitude Envariance Symmetry]
 \label{thm:equal-envariance}
 The equal-amplitude Schmidt state $\psi_{\mathrm{eq}}$ on $\mathrm{Fin}\, 2 \times \mathrm{Fin}\, 2$ obeys
@@ -57,16 +57,17 @@ For unequal rational weights $p/m$ and $q/m$ ($p, q \in \mathbb{N}_{>0}$, $m = p
 yielding $m$ equal-amplitude pairs on $\mathrm{Fin}\, m \times \mathrm{Fin}\, m$; and (ii) additive coarse-graining of disjoint fine-grained outcomes. Modeling the fine counters by $\psi_m(i, j) = \delta_{i, j}$, let $\tau_{a, b}$ be the transposition swapping $a, b \in \mathrm{Fin}\, m$ with local actions $\mathcal{U}_{S, a, b}$ and $\mathcal{U}_{E, a, b}$, and define the coarse branch partition and additive coarse weights by
 \begin{equation}
 \label{eq:coarse-weights-def}
-B_0 = \{k \in \mathrm{Fin}\, m : k < p\},
+B_0 = \{k < p\},
 \quad
-B_1 = \{k \in \mathrm{Fin}\, m : p \le k\},
+B_1 = \{k \ge p\},
 \quad
 W_0(w_f) = \sum_{k \in B_0} w_f(k),
 \quad
-W_1(w_f) = \sum_{k \in B_1} w_f(k).
+W_1(w_f) = \sum_{k \in B_1} w_f(k)
+\qquad (k \in \mathrm{Fin}\, m).
 \end{equation}
 
-\needspace{4\baselineskip}
+\needspace{2\baselineskip}
 \begin{theorem}[Rational Born-Weight Uniqueness]
 \label{thm:rational-born}
 For any positive integers $p, q > 0$ with $m = p + q$:
@@ -94,14 +95,14 @@ W_0(w_f) + W_1(w_f) \;=\; 1.
 
 \begin{proof}
 Each transposition $\tau_{a, b}$ is injective, so $\tau_{a, b}(i) = \tau_{a, b}(j) \iff i = j$, proving Part~(1). Applying Part~(1) with~\eqref{eq:fine-rule-axioms} and $\tau_{a, b}(b) = a$ yields
-\begin{equation}
+\begin{align}
 \label{eq:fine-envariance-chain}
 W(\psi_m)(a)
-\;=\; W\bigl(\mathcal{U}_{E, a, b}(\mathcal{U}_{S, a, b}(\psi_m))\bigr)(a)
-\;=\; W\bigl(\mathcal{U}_{S, a, b}(\psi_m)\bigr)(a)
-\;=\; W\bigl(\mathcal{U}_{S, a, b}(\psi_m)\bigr)\bigl(\tau_{a, b}(b)\bigr)
+&\;=\; W\bigl(\mathcal{U}_{E, a, b}(\mathcal{U}_{S, a, b}(\psi_m))\bigr)(a)
+\;=\; W\bigl(\mathcal{U}_{S, a, b}(\psi_m)\bigr)(a) \nonumber \\
+&\;=\; W\bigl(\mathcal{U}_{S, a, b}(\psi_m)\bigr)\bigl(\tau_{a, b}(b)\bigr)
 \;=\; W(\psi_m)(b)
-\end{equation}
+\end{align}
 for all $a, b \in \mathrm{Fin}\, m$. Normalization then forces $1 = \sum_j W(\psi_m)(j) = m \cdot W(\psi_m)(k)$, so $W(\psi_m)(k) = 1/m$. Explicit bijections $B_0 \simeq \mathrm{Fin}\, p$ and $B_1 \simeq \mathrm{Fin}\, q$ give $\lvert B_0 \rvert = p$ and $\lvert B_1 \rvert = q$, yielding~\eqref{eq:rational-born-result}~\cite{pollard2026work}.
 \end{proof}
 

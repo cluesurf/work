@@ -453,7 +453,7 @@ theorem thm_htb_rational_born_fine_graining_uniqueness (p q : Nat) (hp : 0 < p) 
     fun a b => fineRule_equal_on_schmidt (p + q) W hSys hEnv a b
   refine ⟨hEq, ?_⟩
   intro hNorm
-  have hpos : 0 < p + q := Nat.add_pos hp hq
+  have hpos : 0 < p + q := by omega
   have hne : ((p + q : Nat) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   let wf : Fin (p + q) → ℚ := W (fineSchmidtState (p + q))
   have hUnif : ∀ k : Fin (p + q), wf k = 1 / ((p + q : Nat) : ℚ) :=

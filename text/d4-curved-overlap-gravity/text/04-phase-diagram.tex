@@ -1,28 +1,38 @@
 \section{Phase Diagram}
 \label{sec:phase}
 
-In any realistic four-dimensional gauge-matter theory, fermions do not induce gravity in isolation. Real scalars, chiral or Dirac fermions, and gauge bosons all enter the one-loop curvature coefficient simultaneously, and vector fields carry a decisive boundary subtlety. Naive bulk quantization of a massless Abelian or non-Abelian vector field yields $+2$ per gauge generator in scalar-equivalent units, whereas including the Kabat contact (entanglement edge-mode) contribution $-6$ per generator reverses each vector field to $2 - 6 = -4$~\cite{kabat1995,fursaev1997,donnelly2015}. Combining $N_s$ real scalars of nonminimal coupling $\xi_H$, $N_f$ Dirac-equivalent fermions each carrying curved-overlap coefficient $n_{\mathrm{ov}}(m_0, \alpha_R; t_{\mathrm{ov}})$, and $N_g$ gauge vectors gives the unified induced-gravity coefficient
+In any realistic four-dimensional gauge-matter theory, fermions do not induce gravity in isolation. Real scalars, chiral or Dirac fermions, and gauge bosons enter the one-loop curvature coefficient simultaneously, and vector fields carry a decisive boundary subtlety. Naive bulk quantization of a massless vector field yields $+2$ per gauge generator in scalar-equivalent units, whereas including the Kabat contact (entanglement edge-mode) contribution $-6$ per generator reverses each vector field to $c_g = -4$~\cite{kabat1995,fursaev1997,donnelly2015}. Combining continuum scalar and gauge contributions with the discrete curved-$D_4$ overlap coefficient $n_{\mathrm{ov}}(m_0, \alpha_R; t_{\mathrm{ov}})$ defines the hybrid induced-gravity diagnostic
 \begin{equation}
 \label{eq:unified-neff}
 N_{\mathrm{eff}}^{\mathrm{total}}(m_0, \alpha_R, \xi_H, N_f, N_g, N_s; t_{\mathrm{ov}})
 \;=\;
 N_s (1 - 6 \xi_H) + N_f \, n_{\mathrm{ov}}(m_0, \alpha_R; t_{\mathrm{ov}}) + c_g N_g,
 \end{equation}
-where $c_g = -4$ when the Kabat contact term $-6 N_g$ is included and $c_g = +2$ in the bulk-only convention. Setting $n_{\mathrm{ov}} = +2$ recovers the continuum Sakharov--Kabat spin sum $W_{\mathrm{spin}} = N_s(1 - 6\xi_H) + 2 N_f - 4 N_g$ and its bulk-only counterpart $W_{\mathrm{spin}}^{\mathrm{bulk}} = N_s(1 - 6\xi_H) + 2 N_f + 2 N_g$.
+where $c_g = -4$ retains the Kabat contact term and $c_g = +2$ denotes the bulk-only convention. We emphasize that~\eqref{eq:unified-neff} is explicitly a hybrid diagnostic: it pairs finite-volume discrete $D_4$ overlap fermions with continuum scalar and continuum Kabat vector coefficients, since no discrete curved-$D_4$ gauge vector heat kernel is computed in this study. Setting $n_{\mathrm{ov}} = +2$ recovers the continuum Sakharov--Kabat spin sums
+\begin{equation}
+\label{eq:w-spin-def}
+W_{\mathrm{spin}}
+\;=\;
+N_s(1 - 6\xi_H) + 2 N_f - 4 N_g,
+\qquad
+W_{\mathrm{spin}}^{\mathrm{bulk}}
+\;=\;
+N_s(1 - 6\xi_H) + 2 N_f + 2 N_g.
+\end{equation}
 
 \subsection{Exact Thresholds}
 
-Three machine-checked rational theorems over $\mathbb{Q}$ fix the exact algebraic structure of~\eqref{eq:unified-neff} before any numerical overlap kernel is inserted~\cite{pollard2026work}.
+Three machine-checked rational theorems over $\mathbb{Q}$ fix the exact algebraic structure of~\eqref{eq:unified-neff}--\eqref{eq:w-spin-def} before any numerical overlap kernel is inserted~\cite{pollard2026work}.
 
 \needspace{4\baselineskip}
 \begin{theorem}[Standard Model Spin Sums]
 \label{thm:sm-spin-sum}
-For $N_s, N_f, N_g, \xi_H \in \mathbb{Q}$, let $W_{\mathrm{spin}} = N_s(1 - 6\xi_H) + 2N_f - 4N_g$, $W_{\mathrm{spin}}^{\mathrm{bulk}} = N_s(1 - 6\xi_H) + 2N_f + 2N_g$, and $T_{\mathrm{CC}}(N_D) = 2 N_D$ (the Chamseddine--Connes fermionic spectral-action trace~\cite{chamseddine1997}). Then:
+For $N_s, N_f, N_g, \xi_H \in \mathbb{Q}$, let $W_{\mathrm{spin}}$ and $W_{\mathrm{spin}}^{\mathrm{bulk}}$ be defined by~\eqref{eq:w-spin-def} and define the Chamseddine--Connes fermionic spectral-action trace $T_{\mathrm{CC}}(N_D) = 2 N_D$~\cite{chamseddine1997}. Then:
 \begin{enumerate}
 \item $W_{\mathrm{spin}} = W_{\mathrm{spin}}^{\mathrm{bulk}} - 6 N_g$ identically.
-\item For the minimal Standard Model ($N_s = 4$, $N_g = 12$, $N_f = 45/2$), conformal coupling yields $W_{\mathrm{spin}}(1/6) = -3 < 0$, minimal coupling yields $W_{\mathrm{spin}}(0) = +1 > 0$, and $W_{\mathrm{spin}} > 0 \iff \xi_H < 1/24$, whereas omitting the Kabat term gives $W_{\mathrm{spin}}^{\mathrm{bulk}}(1/6) = +69$.
-\item With three right-handed neutrinos ($N_f = 24$), conformal coupling sits on the exact boundary $W_{\mathrm{spin}}(1/6) = 0$, minimal coupling yields $W_{\mathrm{spin}}(0) = +4 > 0$, and $W_{\mathrm{spin}} > 0 \iff \xi_H < 1/6$, while $W_{\mathrm{spin}}^{\mathrm{bulk}}(1/6) = +72$.
-\item For every $N_D \ge 1$, the purely fermionic spectral trace $T_{\mathrm{CC}}(N_D) = 2 N_D > 0$ is strictly attractive ($T_{\mathrm{CC}}(45/2) = 45$ and $T_{\mathrm{CC}}(24) = 48$).
+\item For the minimal Standard Model ($N_s = 4$, $N_g = 12$, $N_f = 45/2$), conformal coupling gives $W_{\mathrm{spin}}(1/6) = -3$, minimal coupling gives $W_{\mathrm{spin}}(0) = +1$, and attraction holds if and only if $\xi_H < 1/24$, whereas omitting the Kabat term yields $W_{\mathrm{spin}}^{\mathrm{bulk}}(1/6) = +69$.
+\item With three right-handed neutrinos ($N_f = 24$), conformal coupling sits on the zero boundary $W_{\mathrm{spin}}(1/6) = 0$, minimal coupling gives $W_{\mathrm{spin}}(0) = +4$, and attraction holds if and only if $\xi_H < 1/6$, while $W_{\mathrm{spin}}^{\mathrm{bulk}}(1/6) = +72$.
+\item For every $N_D \ge 1$, the purely fermionic spectral trace $T_{\mathrm{CC}}(N_D) = 2 N_D > 0$ is strictly attractive.
 \end{enumerate}
 \end{theorem}
 

@@ -2457,7 +2457,7 @@ pub fn run_audit(is_smoke: bool) -> AuditReport {
         discrete_diffeomorphism_invariance_proved: false,
         continuum_unquenched_induced_gravity_limit_proved: false,
         local_modular_hamiltonian_in_interacting_dynamics_proved: false,
-        scope_summary: "Establishes finite-complex curved D4 heat-kernel a1 sign behavior, unified curved-overlap spectral phase diagram across (m0, alpha_R, xi_H, N_f, N_g, N_s) and proper times t_ov, exact rational Sakharov-Kabat Standard Model spin sums, and explicit w_0/w_1/w_2/w_3/w_4 modular-weight decomposition on both 1D rings and D4-connectivity clusters. Does NOT prove nonlinear 4D Einstein dynamics from a lattice or discrete diffeomorphism invariance.".to_string(),
+        scope_summary: "Establishes finite-complex curved D4 scalar heat-kernel convergence with local-metric flat subtraction K_loc(t), exact geometric S4 spherical-harmonic verification, curved-D4 overlap heat traces comparing raw versus K_loc-subtracted n_ov across (m0, alpha_R) and proper times t_ov in {0.50, 0.85, 1.25, 1.80}, exact rational Sakharov-Kabat spin sums and hybrid spectrum diagnostics, and explicit w_0/w_1/w_2/w_3/w_4 modular-weight decomposition on 1D rings and D4 clusters. Does NOT prove nonlinear 4D Einstein dynamics from a lattice, discrete diffeomorphism invariance, or discrete curved-D4 gauge vector heat kernels.".to_string(),
     };
 
     let mut report = AuditReport {
@@ -2738,24 +2738,31 @@ mod tests {
             "flat K_loc must match flat overlap trace identically: {}",
             ov.local_flat_identity_max_abs_diff
         );
+        // Raw (unsubtracted) bare m0=1.0, alpha_R=0 appears spuriously repulsive due to R=0 bias,
+        // whereas genuine local-metric subtraction K_loc(t) restores the attractive bare sign.
         assert!(
             ov.canonical_m0_1_alpha0_raw_neff < 0.0,
-            "raw canonical bare m0=1.0, alpha_R=0 overlap kernel must map repulsive: {}",
+            "raw canonical bare m0=1.0, alpha_R=0 overlap kernel must show R=0 bias sign flip: {}",
             ov.canonical_m0_1_alpha0_raw_neff
+        );
+        assert!(
+            ov.canonical_m0_1_alpha0_local_subtracted_neff > 0.0,
+            "locally-subtracted bare m0=1.0, alpha_R=0 overlap kernel must be attractive: {}",
+            ov.canonical_m0_1_alpha0_local_subtracted_neff
         );
         assert!(ov.raw_repulsive_point_count > 0);
         assert!(ov.raw_attractive_point_count > 0);
         assert!(ov.local_subtracted_repulsive_point_count > 0);
         assert!(ov.local_subtracted_attractive_point_count > 0);
-        let row_reg = ov
+        let row_neg = ov
             .scan_rows
             .iter()
-            .find(|r| (r.m0 - 1.0).abs() < 1e-12 && (r.alpha_r - 0.15).abs() < 1e-12)
+            .find(|r| (r.m0 - 1.0).abs() < 1e-12 && (r.alpha_r + 0.25).abs() < 1e-12)
             .unwrap();
         assert!(
-            row_reg.raw_overlap_neff_fermionic > 0.0,
-            "raw curvature-coupled m0=1.0, alpha_R=0.15 overlap kernel must flip attractive: {}",
-            row_reg.raw_overlap_neff_fermionic
+            row_neg.local_subtracted_overlap_neff_fermionic < 0.0,
+            "negative curvature coupling m0=1.0, alpha_R=-0.25 must flip locally-subtracted n_ov repulsive: {}",
+            row_neg.local_subtracted_overlap_neff_fermionic
         );
     }
 

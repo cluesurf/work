@@ -9,13 +9,14 @@
 //!    irrational `SO(4)` rotation angle `atan(2)`).
 //! 2. Exact strong-coupling Kotecky-Preiss / Dobrushin thresholds `beta_strong` (via the exact
 //!    `SU(2)` character ratio `u_1(beta) = I_2(beta) / I_1(beta)` and character excess
-//!    `Phi(beta)`) vs weak-coupling Balaban small-field Peierls thresholds `beta_weak` on
+//!    `Phi(beta)`) vs heuristic single-plaquette Peierls small-field thresholds `beta_weak` on
 //!    3-edge `D_4` triangle plaquettes versus 4-edge `Z^4` square plaquettes.
 //! 3. Matched-continuum-coupling `SU(2)` Kennedy-Pendleton heat-bath + over-relaxation Monte Carlo
 //!    across the crossover band on `D_4` (`625 -> 25` via Hurwitz norm-5 blocking) versus `Z^4`
 //!    (`1296 -> 81` via factor-2 Swendsen blocking), measuring plaquette expectations, specific
 //!    heat, RG-blocked effective couplings `beta_eff(beta)`, thin-vortex density, Creutz string
-//!    tension proxies, and equal-area Wilson-loop rotational isotropy.
+//!    tension proxies, and perimeter-cancelled static-potential rotational isotropy with jackknife
+//!    error bars.
 //! 4. Candid `tier_c_honesty` scope boundaries explicitly marking that neither the continuum 4D
 //!    Yang-Mills mass gap nor the analytic intermediate crossover window `[beta_strong, beta_weak]`
 //!    is closed here.
@@ -404,6 +405,67 @@ pub fn invert_su3_u1(target: f64) -> f64 {
         }
     }
     0.5 * (lo + hi)
+}
+
+/// Standard leave-one-block-out jackknife standard error for `B >= 2` block estimates.
+fn jackknife_se(jk_vals: &[f64]) -> f64 {
+    let b = jk_vals.len();
+    if b < 2 {
+        return 0.0;
+    }
+    let bf = b as f64;
+    let mean = jk_vals.iter().sum::<f64>() / bf;
+    let sq_sum: f64 = jk_vals.iter().map(|&x| (x - mean) * (x - mean)).sum();
+    (((bf - 1.0) / bf) * sq_sum).sqrt()
+}
+
+/// Unique unit normal vector `n in R^4` orthogonal to the 3D continuum Cornell subspace
+/// `span{(1,1,1,1), r, 1/r}` at the 4 matched dimensionless radii `r = [1, sqrt(2), sqrt(3), 2]`.
+/// For any `V = (V_0, V_1, V_2, V_3)`, `0.5 * |n . V|` equals the exact RMS residual from the
+/// optimal 3-parameter isotropic Cornell fit `V_iso(r) = c_0 + sigma r - alpha / r`, and vanishes
+/// identically under arbitrary constant shifts (temporal self-energy), linear terms, and Coulomb terms.
+fn cornell_isotropy_normal() -> [f64; 4] {
+    let r = [1.0, 2.0f64.sqrt(), 3.0f64.sqrt(), 2.0];
+    let mut w = [0.0f64; 4];
+    let mut norm_sq = 0.0;
+    for k in 0..4 {
+        let mut denom = 1.0;
+        for j in 0..4 {
+            if j != k {
+                denom *= r[k] - r[j];
+            }
+        }
+        w[k] = r[k] / denom;
+        norm_sq += w[k] * w[k];
+    }
+    let inv_norm = 1.0 / norm_sq.sqrt();
+    [w[0] * inv_norm, w[1] * inv_norm, w[2] * inv_norm, w[3] * inv_norm]
+}
+
+/// Computes the exact perimeter-cancelled, corner-cancelled, shift-invariant rotational breaking
+/// metric `delta_iso = (0.5 * |n . V|) / |V(2) - V(1)|` from `W(r_k, T=1)` and `W(r_k, T=2)`
+/// across the 4 matched dimensionless radii `r/a in {1, sqrt(2), sqrt(3), 2}`.
+/// Returns `None` if any loop falls below `min_loop_signal` or `|V(2) - V(1)| <= 1e-6`.
+fn compute_perimeter_cancelled_iso(
+    w_t1: [f64; 4],
+    w_t2: [f64; 4],
+    min_loop_signal: f64,
+) -> Option<(f64, [f64; 4])> {
+    let mut v = [0.0f64; 4];
+    for k in 0..4 {
+        if w_t1[k] <= min_loop_signal || w_t2[k] <= min_loop_signal {
+            return None;
+        }
+        v[k] = (w_t1[k] / w_t2[k]).ln();
+    }
+    let span = (v[3] - v[0]).abs();
+    if span <= 1e-6 {
+        return None;
+    }
+    let n = cornell_isotropy_normal();
+    let dot = n[0] * v[0] + n[1] * v[1] + n[2] * v[2] + n[3] * v[3];
+    let rms_resid = 0.5 * dot.abs();
+    Some((rms_resid / span, v))
 }
 
 // =================================================================================================
@@ -928,68 +990,91 @@ impl D4Torus625 {
         (w11 / n, w12 / n, w22 / n)
     }
 
-    /// Measures strictly orthogonal equal-Euclidean-area, equal-perimeter 6-link Wilson loops on `D_4`:
-    /// - Coordinate-axis loop: `R_ax = (2,0,0,0) = (1,1,0,0) + (1,-1,0,0)` (`||R_ax|| = 2`) with
-    ///   orthogonal `T_ax = (0,0,1,1)` (`||T_ax|| = sqrt(2)`, all pairwise dot products 0, area `2*sqrt(2)`).
-    /// - 4D body-diagonal loop: `R_diag = (1,1,1,1) = (1,1,0,0) + (0,0,1,1)` (`||R_diag|| = 2`) with
-    ///   orthogonal `T_diag = (1,-1,0,0)` (`||T_diag|| = sqrt(2)`, all pairwise dot products 0, area `2*sqrt(2)`).
-    fn measure_isotropy_loops(&self, links: &[Quat]) -> (f64, f64) {
+    /// Measures strictly orthogonal static-potential Wilson loops `W(r_k, T=1)` and `W(r_k, T=2)`
+    /// along temporal step `t = (0,0,1,1)` (`|t| = sqrt(2)`) across the 4 matched dimensionless
+    /// spatial radii `r/a in {1, sqrt(2), sqrt(3), 2}` spanned by the 3 mutually orthogonal spatial
+    /// roots `e0 = (1,1,0,0)`, `e1 = (1,-1,0,0)`, `e2 = (0,0,1,-1)` (all orthogonal to `t`).
+    /// Spatial path self-energies and corners cancel identically in `V_1(r_k) = ln(W(r_k,1)/W(r_k,2))`.
+    fn measure_static_potential_loops_su2(&self, links: &[Quat]) -> ([f64; 4], [f64; 4]) {
         let find_dir = |v: [i32; 4]| -> usize {
             self.roots24
                 .iter()
                 .position(|&r| r == v)
                 .expect("D4 root present")
         };
-        let dt_ax = find_dir([0, 0, 1, 1]);
-        let dt_axn = (dt_ax + 12) % 24;
-        let ax1 = find_dir([1, 1, 0, 0]);
-        let ax2 = find_dir([1, -1, 0, 0]);
-        let ax1n = (ax1 + 12) % 24;
-        let ax2n = (ax2 + 12) % 24;
+        let dt = find_dir([0, 0, 1, 1]);
+        let e = [
+            find_dir([1, 1, 0, 0]),
+            find_dir([1, -1, 0, 0]),
+            find_dir([0, 0, 1, -1]),
+        ];
+        let n_sites = 625usize;
 
-        let dt_dg = find_dir([1, -1, 0, 0]);
-        let dt_dgn = (dt_dg + 12) % 24;
-        let dg1 = find_dir([1, 1, 0, 0]);
-        let dg2 = find_dir([0, 0, 1, 1]);
-        let dg1n = (dg1 + 12) % 24;
-        let dg2n = (dg2 + 12) % 24;
-
-        let mut sum_ax = 0.0;
-        let mut sum_dg = 0.0;
-        for x in 0..625 {
-            // Axial loop: R_ax = (2,0,0,0) x T_ax = (0,0,1,1)
-            let x1 = self.neighbor[x * 24 + ax1];
-            let x2 = self.neighbor[x1 * 24 + ax2];
-            let x2t = self.neighbor[x2 * 24 + dt_ax];
-            let x1t = self.neighbor[x2t * 24 + ax2n];
-            let xt = self.neighbor[x1t * 24 + ax1n];
-            let w_ax = self
-                .link_su2(links, x, ax1)
-                .mul(self.link_su2(links, x1, ax2))
-                .mul(self.link_su2(links, x2, dt_ax))
-                .mul(self.link_su2(links, x2t, ax2n))
-                .mul(self.link_su2(links, x1t, ax1n))
-                .mul(self.link_su2(links, xt, dt_axn))
-                .w;
-            sum_ax += w_ax;
-
-            // Body-diagonal loop: R_diag = (1,1,1,1) x T_diag = (1,-1,0,0)
-            let y1 = self.neighbor[x * 24 + dg1];
-            let y2 = self.neighbor[y1 * 24 + dg2];
-            let y2t = self.neighbor[y2 * 24 + dt_dg];
-            let y1t = self.neighbor[y2t * 24 + dg2n];
-            let yt = self.neighbor[y1t * 24 + dg1n];
-            let w_dg = self
-                .link_su2(links, x, dg1)
-                .mul(self.link_su2(links, y1, dg2))
-                .mul(self.link_su2(links, y2, dt_dg))
-                .mul(self.link_su2(links, y2t, dg2n))
-                .mul(self.link_su2(links, y1t, dg1n))
-                .mul(self.link_su2(links, yt, dt_dgn))
-                .w;
-            sum_dg += w_dg;
+        let mut xt1 = vec![0usize; n_sites];
+        let mut xt2 = vec![0usize; n_sites];
+        let mut t1 = vec![Quat::identity(); n_sites];
+        let mut t2 = vec![Quat::identity(); n_sites];
+        for x in 0..n_sites {
+            let x1 = self.neighbor[x * 24 + dt];
+            let x2 = self.neighbor[x1 * 24 + dt];
+            xt1[x] = x1;
+            xt2[x] = x2;
+            let u0 = self.link_su2(links, x, dt);
+            let u1 = self.link_su2(links, x1, dt);
+            t1[x] = u0;
+            t2[x] = u0.mul(u1);
         }
-        (sum_ax / 625.0, sum_dg / 625.0)
+
+        let eval_path = |steps: &[usize]| -> (f64, f64) {
+            let mut s_end = vec![0usize; n_sites];
+            let mut s_prod = vec![Quat::identity(); n_sites];
+            for x in 0..n_sites {
+                let mut cur = x;
+                let mut prod = Quat::identity();
+                for &d in steps {
+                    prod = prod.mul(self.link_su2(links, cur, d));
+                    cur = self.neighbor[cur * 24 + d];
+                }
+                s_end[x] = cur;
+                s_prod[x] = prod;
+            }
+            let mut sum1 = 0.0;
+            let mut sum2 = 0.0;
+            for x in 0..n_sites {
+                let y = s_end[x];
+                let sp = s_prod[x];
+                sum1 += sp
+                    .mul(t1[y])
+                    .mul(s_prod[xt1[x]].conj())
+                    .mul(t1[x].conj())
+                    .w;
+                sum2 += sp
+                    .mul(t2[y])
+                    .mul(s_prod[xt2[x]].conj())
+                    .mul(t2[x].conj())
+                    .w;
+            }
+            let nf = n_sites as f64;
+            (sum1 / nf, sum2 / nf)
+        };
+
+        let avg_paths = |paths: &[&[usize]]| -> (f64, f64) {
+            let mut a1 = 0.0;
+            let mut a2 = 0.0;
+            for p in paths {
+                let (w1, w2) = eval_path(p);
+                a1 += w1;
+                a2 += w2;
+            }
+            let k = paths.len() as f64;
+            (a1 / k, a2 / k)
+        };
+
+        let (r0_1, r0_2) = avg_paths(&[&[e[0]], &[e[1]], &[e[2]]]);
+        let (r1_1, r1_2) = avg_paths(&[&[e[0], e[1]], &[e[0], e[2]], &[e[1], e[2]]]);
+        let (r2_1, r2_2) = avg_paths(&[&[e[0], e[1], e[2]], &[e[1], e[2], e[0]]]);
+        let (r3_1, r3_2) = avg_paths(&[&[e[0], e[0]], &[e[1], e[1]], &[e[2], e[2]]]);
+        ([r0_1, r1_1, r2_1, r3_1], [r0_2, r1_2, r2_2, r3_2])
     }
 
     #[inline]
@@ -1061,57 +1146,83 @@ impl D4Torus625 {
         sum / (self.coarse_triangles.len() as f64)
     }
 
-    fn measure_isotropy_loops_su3(&self, links: &[Matrix3<Complex64>]) -> (f64, f64) {
+    fn measure_static_potential_loops_su3(
+        &self,
+        links: &[Matrix3<Complex64>],
+    ) -> ([f64; 4], [f64; 4]) {
         let find_dir = |v: [i32; 4]| -> usize {
             self.roots24
                 .iter()
                 .position(|&r| r == v)
                 .expect("D4 root present")
         };
-        let dt_ax = find_dir([0, 0, 1, 1]);
-        let dt_axn = (dt_ax + 12) % 24;
-        let ax1 = find_dir([1, 1, 0, 0]);
-        let ax2 = find_dir([1, -1, 0, 0]);
-        let ax1n = (ax1 + 12) % 24;
-        let ax2n = (ax2 + 12) % 24;
+        let dt = find_dir([0, 0, 1, 1]);
+        let e = [
+            find_dir([1, 1, 0, 0]),
+            find_dir([1, -1, 0, 0]),
+            find_dir([0, 0, 1, -1]),
+        ];
+        let n_sites = 625usize;
 
-        let dt_dg = find_dir([1, -1, 0, 0]);
-        let dt_dgn = (dt_dg + 12) % 24;
-        let dg1 = find_dir([1, 1, 0, 0]);
-        let dg2 = find_dir([0, 0, 1, 1]);
-        let dg1n = (dg1 + 12) % 24;
-        let dg2n = (dg2 + 12) % 24;
-
-        let mut sum_ax = 0.0;
-        let mut sum_dg = 0.0;
-        for x in 0..625 {
-            let x1 = self.neighbor[x * 24 + ax1];
-            let x2 = self.neighbor[x1 * 24 + ax2];
-            let x2t = self.neighbor[x2 * 24 + dt_ax];
-            let x1t = self.neighbor[x2t * 24 + ax2n];
-            let xt = self.neighbor[x1t * 24 + ax1n];
-            let w_ax = self.link_su3(links, x, ax1)
-                * self.link_su3(links, x1, ax2)
-                * self.link_su3(links, x2, dt_ax)
-                * self.link_su3(links, x2t, ax2n)
-                * self.link_su3(links, x1t, ax1n)
-                * self.link_su3(links, xt, dt_axn);
-            sum_ax += su3_re_tr_div3(&w_ax);
-
-            let y1 = self.neighbor[x * 24 + dg1];
-            let y2 = self.neighbor[y1 * 24 + dg2];
-            let y2t = self.neighbor[y2 * 24 + dt_dg];
-            let y1t = self.neighbor[y2t * 24 + dg2n];
-            let yt = self.neighbor[y1t * 24 + dg1n];
-            let w_dg = self.link_su3(links, x, dg1)
-                * self.link_su3(links, y1, dg2)
-                * self.link_su3(links, y2, dt_dg)
-                * self.link_su3(links, y2t, dg2n)
-                * self.link_su3(links, y1t, dg1n)
-                * self.link_su3(links, yt, dt_dgn);
-            sum_dg += su3_re_tr_div3(&w_dg);
+        let mut xt1 = vec![0usize; n_sites];
+        let mut xt2 = vec![0usize; n_sites];
+        let mut t1 = vec![Matrix3::<Complex64>::identity(); n_sites];
+        let mut t2 = vec![Matrix3::<Complex64>::identity(); n_sites];
+        for x in 0..n_sites {
+            let x1 = self.neighbor[x * 24 + dt];
+            let x2 = self.neighbor[x1 * 24 + dt];
+            xt1[x] = x1;
+            xt2[x] = x2;
+            let u0 = self.link_su3(links, x, dt);
+            let u1 = self.link_su3(links, x1, dt);
+            t1[x] = u0;
+            t2[x] = u0 * u1;
         }
-        (sum_ax / 625.0, sum_dg / 625.0)
+
+        let eval_path = |steps: &[usize]| -> (f64, f64) {
+            let mut s_end = vec![0usize; n_sites];
+            let mut s_prod = vec![Matrix3::<Complex64>::identity(); n_sites];
+            for x in 0..n_sites {
+                let mut cur = x;
+                let mut prod = Matrix3::<Complex64>::identity();
+                for &d in steps {
+                    prod *= self.link_su3(links, cur, d);
+                    cur = self.neighbor[cur * 24 + d];
+                }
+                s_end[x] = cur;
+                s_prod[x] = prod;
+            }
+            let mut sum1 = 0.0;
+            let mut sum2 = 0.0;
+            for x in 0..n_sites {
+                let y = s_end[x];
+                let sp = s_prod[x];
+                let w1 = sp * t1[y] * s_prod[xt1[x]].adjoint() * t1[x].adjoint();
+                let w2 = sp * t2[y] * s_prod[xt2[x]].adjoint() * t2[x].adjoint();
+                sum1 += su3_re_tr_div3(&w1);
+                sum2 += su3_re_tr_div3(&w2);
+            }
+            let nf = n_sites as f64;
+            (sum1 / nf, sum2 / nf)
+        };
+
+        let avg_paths = |paths: &[&[usize]]| -> (f64, f64) {
+            let mut a1 = 0.0;
+            let mut a2 = 0.0;
+            for p in paths {
+                let (w1, w2) = eval_path(p);
+                a1 += w1;
+                a2 += w2;
+            }
+            let k = paths.len() as f64;
+            (a1 / k, a2 / k)
+        };
+
+        let (r0_1, r0_2) = avg_paths(&[&[e[0]], &[e[1]], &[e[2]]]);
+        let (r1_1, r1_2) = avg_paths(&[&[e[0], e[1]], &[e[0], e[2]], &[e[1], e[2]]]);
+        let (r2_1, r2_2) = avg_paths(&[&[e[0], e[1], e[2]], &[e[1], e[2], e[0]]]);
+        let (r3_1, r3_2) = avg_paths(&[&[e[0], e[0]], &[e[1], e[1]], &[e[2], e[2]]]);
+        ([r0_1, r1_1, r2_1, r3_1], [r0_2, r1_2, r2_2, r3_2])
     }
 }
 
@@ -1145,8 +1256,8 @@ struct D4Torus15625 {
     local_triangles_96: Vec<(usize, usize, usize)>,
     /// Exact 15 shortest 3-step paths per positive coarse root (identical for L0->L1 and L1->L2).
     hurwitz_paths_15: Vec<Vec<[usize; 3]>>,
-    /// Isotropy loop direction indices `(ax1, ax2, dt_ax, ax1n, ax2n, dt_axn, dg1, dg2, dt_dg, dg1n, dg2n, dt_dgn)`.
-    iso_dirs: [usize; 12],
+    /// Orthogonal spatial/temporal root indices `(e0, e1, e2, dt)` for static-potential isotropy.
+    ortho_dirs: [usize; 4],
 }
 
 impl D4Torus15625 {
@@ -1238,25 +1349,11 @@ impl D4Torus15625 {
         let find_dir = |v: [i32; 4]| -> usize {
             roots24.iter().position(|&r| r == v).expect("D4 root present")
         };
-        let dt_ax = find_dir([0, 0, 1, 1]);
-        let ax1 = find_dir([1, 1, 0, 0]);
-        let ax2 = find_dir([1, -1, 0, 0]);
-        let dt_dg = find_dir([1, -1, 0, 0]);
-        let dg1 = find_dir([1, 1, 0, 0]);
-        let dg2 = find_dir([0, 0, 1, 1]);
-        let iso_dirs = [
-            ax1,
-            ax2,
-            dt_ax,
-            (ax1 + 12) % 24,
-            (ax2 + 12) % 24,
-            (dt_ax + 12) % 24,
-            dg1,
-            dg2,
-            dt_dg,
-            (dg1 + 12) % 24,
-            (dg2 + 12) % 24,
-            (dt_dg + 12) % 24,
+        let ortho_dirs = [
+            find_dir([1, 1, 0, 0]),
+            find_dir([1, -1, 0, 0]),
+            find_dir([0, 0, 1, -1]),
+            find_dir([0, 0, 1, 1]),
         ];
 
         Self {
@@ -1266,7 +1363,7 @@ impl D4Torus15625 {
             local_staples,
             local_triangles_96,
             hurwitz_paths_15: torus625.hurwitz_paths_15.clone(),
-            iso_dirs,
+            ortho_dirs,
         }
     }
 
@@ -1406,48 +1503,79 @@ impl D4Torus15625 {
         sum / ((n_sites * self.local_triangles_96.len()) as f64)
     }
 
-    fn measure_isotropy_level(
+    fn measure_static_potential_level(
         &self,
         links: &[Quat],
         m: usize,
         shifts: &[(usize, usize); 24],
-    ) -> (f64, f64) {
+    ) -> ([f64; 4], [f64; 4]) {
         let n_sites = m * m;
-        let [ax1, ax2, dt_ax, ax1n, ax2n, dt_axn, dg1, dg2, dt_dg, dg1n, dg2n, dt_dgn] =
-            self.iso_dirs;
-        let mut sum_ax = 0.0;
-        let mut sum_dg = 0.0;
+        let [e0, e1, e2, dt] = self.ortho_dirs;
+        let mut xt1 = vec![0usize; n_sites];
+        let mut xt2 = vec![0usize; n_sites];
+        let mut t1 = vec![Quat::identity(); n_sites];
+        let mut t2 = vec![Quat::identity(); n_sites];
         for x in 0..n_sites {
-            let x1 = self.step_level(x, ax1, m, shifts);
-            let x2 = self.step_level(x1, ax2, m, shifts);
-            let x2t = self.step_level(x2, dt_ax, m, shifts);
-            let x1t = self.step_level(x2t, ax2n, m, shifts);
-            let xt = self.step_level(x1t, ax1n, m, shifts);
-            sum_ax += self
-                .link_at_level(links, x, ax1, m, shifts)
-                .mul(self.link_at_level(links, x1, ax2, m, shifts))
-                .mul(self.link_at_level(links, x2, dt_ax, m, shifts))
-                .mul(self.link_at_level(links, x2t, ax2n, m, shifts))
-                .mul(self.link_at_level(links, x1t, ax1n, m, shifts))
-                .mul(self.link_at_level(links, xt, dt_axn, m, shifts))
-                .w;
-
-            let y1 = self.step_level(x, dg1, m, shifts);
-            let y2 = self.step_level(y1, dg2, m, shifts);
-            let y2t = self.step_level(y2, dt_dg, m, shifts);
-            let y1t = self.step_level(y2t, dg2n, m, shifts);
-            let yt = self.step_level(y1t, dg1n, m, shifts);
-            sum_dg += self
-                .link_at_level(links, x, dg1, m, shifts)
-                .mul(self.link_at_level(links, y1, dg2, m, shifts))
-                .mul(self.link_at_level(links, y2, dt_dg, m, shifts))
-                .mul(self.link_at_level(links, y2t, dg2n, m, shifts))
-                .mul(self.link_at_level(links, y1t, dg1n, m, shifts))
-                .mul(self.link_at_level(links, yt, dt_dgn, m, shifts))
-                .w;
+            let x1 = self.step_level(x, dt, m, shifts);
+            let x2 = self.step_level(x1, dt, m, shifts);
+            xt1[x] = x1;
+            xt2[x] = x2;
+            let u0 = self.link_at_level(links, x, dt, m, shifts);
+            let u1 = self.link_at_level(links, x1, dt, m, shifts);
+            t1[x] = u0;
+            t2[x] = u0.mul(u1);
         }
-        let n = n_sites as f64;
-        (sum_ax / n, sum_dg / n)
+
+        let eval_path = |steps: &[usize]| -> (f64, f64) {
+            let mut s_end = vec![0usize; n_sites];
+            let mut s_prod = vec![Quat::identity(); n_sites];
+            for x in 0..n_sites {
+                let mut cur = x;
+                let mut prod = Quat::identity();
+                for &d in steps {
+                    prod = prod.mul(self.link_at_level(links, cur, d, m, shifts));
+                    cur = self.step_level(cur, d, m, shifts);
+                }
+                s_end[x] = cur;
+                s_prod[x] = prod;
+            }
+            let mut sum1 = 0.0;
+            let mut sum2 = 0.0;
+            for x in 0..n_sites {
+                let y = s_end[x];
+                let sp = s_prod[x];
+                sum1 += sp
+                    .mul(t1[y])
+                    .mul(s_prod[xt1[x]].conj())
+                    .mul(t1[x].conj())
+                    .w;
+                sum2 += sp
+                    .mul(t2[y])
+                    .mul(s_prod[xt2[x]].conj())
+                    .mul(t2[x].conj())
+                    .w;
+            }
+            let nf = n_sites as f64;
+            (sum1 / nf, sum2 / nf)
+        };
+
+        let avg_paths = |paths: &[&[usize]]| -> (f64, f64) {
+            let mut a1 = 0.0;
+            let mut a2 = 0.0;
+            for p in paths {
+                let (w1, w2) = eval_path(p);
+                a1 += w1;
+                a2 += w2;
+            }
+            let k = paths.len() as f64;
+            (a1 / k, a2 / k)
+        };
+
+        let (r0_1, r0_2) = avg_paths(&[&[e0], &[e1], &[e2]]);
+        let (r1_1, r1_2) = avg_paths(&[&[e0, e1], &[e0, e2], &[e1, e2]]);
+        let (r2_1, r2_2) = avg_paths(&[&[e0, e1, e2], &[e1, e2, e0]]);
+        let (r3_1, r3_2) = avg_paths(&[&[e0, e0], &[e1, e1], &[e2, e2]]);
+        ([r0_1, r1_1, r2_1, r3_1], [r0_2, r1_2, r2_2, r3_2])
     }
 }
 
@@ -1726,55 +1854,76 @@ impl Z4Torus {
         (w11 / n, w12 / n, w22 / n)
     }
 
-    /// Measures 6-link Wilson loops orthogonal to `T = (0,0,0,1)` on `Z^4`:
-    /// - Axial `R_ax = (2,0,0,0)` (Euclidean area `2.0`, perimeter 6),
-    /// - Face-diagonal `R_diag = (1,1,0,0)` (Euclidean area `sqrt(2) ~ 1.4142`, perimeter 6),
-    /// - Body-diagonal `R_body = (1,1,1,0)` (Euclidean length `sqrt(3) ~ 1.732 < 2.0`, perimeter 8).
-    fn measure_isotropy_loops(&self, links: &[Quat]) -> (f64, f64, f64) {
-        let mut sum_ax = 0.0;
-        let mut sum_face = 0.0;
-        let mut sum_body = 0.0;
-        for x in 0..self.n_sites {
-            // Axial (2,0,0,0) x (0,0,0,1)
-            let x1 = self.step_pos(x, 0);
-            let x2 = self.step_pos(x1, 0);
-            let xt = self.step_pos(x, 3);
-            let x1t = self.step_pos(xt, 0);
-            sum_ax += links[x * 4]
-                .mul(links[x1 * 4])
-                .mul(links[x2 * 4 + 3])
-                .mul(links[x1t * 4].conj())
-                .mul(links[xt * 4].conj())
-                .mul(links[x * 4 + 3].conj())
-                .w;
-
-            // Face-diagonal (1,1,0,0) x (0,0,0,1)
-            let f1 = self.step_pos(x, 0);
-            let f2 = self.step_pos(f1, 1);
-            let f1t = self.step_pos(xt, 0);
-            sum_face += links[x * 4]
-                .mul(links[f1 * 4 + 1])
-                .mul(links[f2 * 4 + 3])
-                .mul(links[f1t * 4 + 1].conj())
-                .mul(links[xt * 4].conj())
-                .mul(links[x * 4 + 3].conj())
-                .w;
-
-            // Body-diagonal (1,1,1,0) x (0,0,0,1)
-            let b3 = self.step_pos(f2, 2);
-            let f2t = self.step_pos(f1t, 1);
-            sum_body += links[x * 4]
-                .mul(links[f1 * 4 + 1])
-                .mul(links[f2 * 4 + 2])
-                .mul(links[b3 * 4 + 3])
-                .mul(links[f2t * 4 + 2].conj())
-                .mul(links[f1t * 4 + 1].conj())
-                .mul(links[xt * 4].conj())
-                .mul(links[x * 4 + 3].conj())
-                .w;
+    /// Measures strictly orthogonal static-potential Wilson loops `W(r_k, T=1)` and `W(r_k, T=2)`
+    /// along temporal axis `t = (0,0,0,1)` (`|t| = 1`) across the exact same 4 matched dimensionless
+    /// spatial radii `r/a in {1, sqrt(2), sqrt(3), 2}` spanned by `(1,0,0,0), (0,1,0,0), (0,0,1,0)`.
+    fn measure_static_potential_loops_su2(&self, links: &[Quat]) -> ([f64; 4], [f64; 4]) {
+        let n_sites = self.n_sites;
+        let mut xt1 = vec![0usize; n_sites];
+        let mut xt2 = vec![0usize; n_sites];
+        let mut t1 = vec![Quat::identity(); n_sites];
+        let mut t2 = vec![Quat::identity(); n_sites];
+        for x in 0..n_sites {
+            let x1 = self.step_pos(x, 3);
+            let x2 = self.step_pos(x1, 3);
+            xt1[x] = x1;
+            xt2[x] = x2;
+            let u0 = links[x * 4 + 3];
+            let u1 = links[x1 * 4 + 3];
+            t1[x] = u0;
+            t2[x] = u0.mul(u1);
         }
-        let n = self.n_sites as f64;
-        (sum_ax / n, sum_face / n, sum_body / n)
+
+        let eval_path = |steps: &[usize]| -> (f64, f64) {
+            let mut s_end = vec![0usize; n_sites];
+            let mut s_prod = vec![Quat::identity(); n_sites];
+            for x in 0..n_sites {
+                let mut cur = x;
+                let mut prod = Quat::identity();
+                for &mu in steps {
+                    prod = prod.mul(links[cur * 4 + mu]);
+                    cur = self.step_pos(cur, mu);
+                }
+                s_end[x] = cur;
+                s_prod[x] = prod;
+            }
+            let mut sum1 = 0.0;
+            let mut sum2 = 0.0;
+            for x in 0..n_sites {
+                let y = s_end[x];
+                let sp = s_prod[x];
+                sum1 += sp
+                    .mul(t1[y])
+                    .mul(s_prod[xt1[x]].conj())
+                    .mul(t1[x].conj())
+                    .w;
+                sum2 += sp
+                    .mul(t2[y])
+                    .mul(s_prod[xt2[x]].conj())
+                    .mul(t2[x].conj())
+                    .w;
+            }
+            let nf = n_sites as f64;
+            (sum1 / nf, sum2 / nf)
+        };
+
+        let avg_paths = |paths: &[&[usize]]| -> (f64, f64) {
+            let mut a1 = 0.0;
+            let mut a2 = 0.0;
+            for p in paths {
+                let (w1, w2) = eval_path(p);
+                a1 += w1;
+                a2 += w2;
+            }
+            let k = paths.len() as f64;
+            (a1 / k, a2 / k)
+        };
+
+        let (r0_1, r0_2) = avg_paths(&[&[0], &[1], &[2]]);
+        let (r1_1, r1_2) = avg_paths(&[&[0, 1], &[0, 2], &[1, 2]]);
+        let (r2_1, r2_2) = avg_paths(&[&[0, 1, 2], &[1, 2, 0]]);
+        let (r3_1, r3_2) = avg_paths(&[&[0, 0], &[1, 1], &[2, 2]]);
+        ([r0_1, r1_1, r2_1, r3_1], [r0_2, r1_2, r2_2, r3_2])
     }
 
     fn staple_sum_su3(
@@ -1897,35 +2046,70 @@ impl Z4Torus {
         sum / (cnt as f64)
     }
 
-    fn measure_isotropy_loops_su3(&self, links: &[Matrix3<Complex64>]) -> (f64, f64) {
-        let mut sum_ax = 0.0;
-        let mut sum_face = 0.0;
-        for x in 0..self.n_sites {
-            let x1 = self.step_pos(x, 0);
-            let x2 = self.step_pos(x1, 0);
-            let xt = self.step_pos(x, 3);
-            let x1t = self.step_pos(xt, 0);
-            let w_ax = links[x * 4]
-                * links[x1 * 4]
-                * links[x2 * 4 + 3]
-                * links[x1t * 4].adjoint()
-                * links[xt * 4].adjoint()
-                * links[x * 4 + 3].adjoint();
-            sum_ax += su3_re_tr_div3(&w_ax);
-
-            let f1 = self.step_pos(x, 0);
-            let f2 = self.step_pos(f1, 1);
-            let f1t = self.step_pos(xt, 0);
-            let w_face = links[x * 4]
-                * links[f1 * 4 + 1]
-                * links[f2 * 4 + 3]
-                * links[f1t * 4 + 1].adjoint()
-                * links[xt * 4].adjoint()
-                * links[x * 4 + 3].adjoint();
-            sum_face += su3_re_tr_div3(&w_face);
+    fn measure_static_potential_loops_su3(
+        &self,
+        links: &[Matrix3<Complex64>],
+    ) -> ([f64; 4], [f64; 4]) {
+        let n_sites = self.n_sites;
+        let mut xt1 = vec![0usize; n_sites];
+        let mut xt2 = vec![0usize; n_sites];
+        let mut t1 = vec![Matrix3::<Complex64>::identity(); n_sites];
+        let mut t2 = vec![Matrix3::<Complex64>::identity(); n_sites];
+        for x in 0..n_sites {
+            let x1 = self.step_pos(x, 3);
+            let x2 = self.step_pos(x1, 3);
+            xt1[x] = x1;
+            xt2[x] = x2;
+            let u0 = links[x * 4 + 3];
+            let u1 = links[x1 * 4 + 3];
+            t1[x] = u0;
+            t2[x] = u0 * u1;
         }
-        let n = self.n_sites as f64;
-        (sum_ax / n, sum_face / n)
+
+        let eval_path = |steps: &[usize]| -> (f64, f64) {
+            let mut s_end = vec![0usize; n_sites];
+            let mut s_prod = vec![Matrix3::<Complex64>::identity(); n_sites];
+            for x in 0..n_sites {
+                let mut cur = x;
+                let mut prod = Matrix3::<Complex64>::identity();
+                for &mu in steps {
+                    prod *= links[cur * 4 + mu];
+                    cur = self.step_pos(cur, mu);
+                }
+                s_end[x] = cur;
+                s_prod[x] = prod;
+            }
+            let mut sum1 = 0.0;
+            let mut sum2 = 0.0;
+            for x in 0..n_sites {
+                let y = s_end[x];
+                let sp = s_prod[x];
+                let w1 = sp * t1[y] * s_prod[xt1[x]].adjoint() * t1[x].adjoint();
+                let w2 = sp * t2[y] * s_prod[xt2[x]].adjoint() * t2[x].adjoint();
+                sum1 += su3_re_tr_div3(&w1);
+                sum2 += su3_re_tr_div3(&w2);
+            }
+            let nf = n_sites as f64;
+            (sum1 / nf, sum2 / nf)
+        };
+
+        let avg_paths = |paths: &[&[usize]]| -> (f64, f64) {
+            let mut a1 = 0.0;
+            let mut a2 = 0.0;
+            for p in paths {
+                let (w1, w2) = eval_path(p);
+                a1 += w1;
+                a2 += w2;
+            }
+            let k = paths.len() as f64;
+            (a1 / k, a2 / k)
+        };
+
+        let (r0_1, r0_2) = avg_paths(&[&[0], &[1], &[2]]);
+        let (r1_1, r1_2) = avg_paths(&[&[0, 1], &[0, 2], &[1, 2]]);
+        let (r2_1, r2_2) = avg_paths(&[&[0, 1, 2], &[1, 2, 0]]);
+        let (r3_1, r3_2) = avg_paths(&[&[0, 0], &[1, 1], &[2, 2]]);
+        ([r0_1, r1_1, r2_1, r3_1], [r0_2, r1_2, r2_2, r3_2])
     }
 }
 
@@ -1974,13 +2158,13 @@ pub struct CrossoverWindowAnalytics {
     pub d4_continuum_4_over_g0sq_strong: f64,
     pub z4_continuum_4_over_g0sq_strong: f64,
     pub strong_continuum_extension_ratio_d4_over_z4: f64,
-    pub d4_beta_weak_peierls: f64,
-    pub z4_beta_weak_peierls: f64,
-    pub d4_raw_window_ratio_weak_over_strong: f64,
-    pub z4_raw_window_ratio_weak_over_strong: f64,
-    pub d4_fixed_continuum_weak12_window_ratio: f64,
-    pub z4_fixed_continuum_weak12_window_ratio: f64,
-    pub fixed_continuum_window_narrowing_factor: f64,
+    pub d4_beta_weak_heuristic_peierls: f64,
+    pub z4_beta_weak_heuristic_peierls: f64,
+    pub d4_continuum_4_over_g0sq_weak_peierls: f64,
+    pub z4_continuum_4_over_g0sq_weak_peierls: f64,
+    pub d4_window_ratio_weak_over_strong: f64,
+    pub z4_window_ratio_weak_over_strong: f64,
+    pub window_ratio_d4_over_z4: f64,
 }
 
 #[derive(Serialize, Clone, Debug)]
@@ -1988,19 +2172,25 @@ pub struct CouplingScanPoint {
     pub continuum_4_over_g0sq: f64,
     pub beta_lattice: f64,
     pub fine_plaquette_mean: f64,
+    pub fine_plaquette_err: f64,
     pub specific_heat_per_site: f64,
+    pub specific_heat_per_site_err: f64,
     pub fine_neg_plaquette_frac: f64,
     pub blocked_plaquette_mean: f64,
+    pub blocked_plaquette_err: f64,
     pub blocked_neg_plaquette_frac: f64,
     pub beta_eff_blocked: f64,
+    pub beta_eff_blocked_err: f64,
     pub wilson_1x1: f64,
     pub wilson_1x2: f64,
     pub wilson_2x2: f64,
     pub creutz_sigma_phys_area: f64,
     pub plaquette_area_law_proxy: f64,
-    pub isotropy_loop_axial: f64,
-    pub isotropy_loop_off_axis: f64,
-    pub isotropy_area_norm_rel_diff: f64,
+    pub static_potential_t1_loops: [f64; 4],
+    pub static_potential_t2_loops: [f64; 4],
+    pub static_potential_v1: Option<[f64; 4]>,
+    pub isotropy_rel_diff: Option<f64>,
+    pub isotropy_rel_diff_err: Option<f64>,
     pub extra_directional_metric: f64,
 }
 
@@ -2012,11 +2202,13 @@ pub struct LatticeCrossoverScan {
     pub coarse_sites: usize,
     pub therm_sweeps: usize,
     pub meas_sweeps: usize,
+    pub jackknife_blocks: usize,
     pub plaquette_monotone_increasing: bool,
     pub peak_specific_heat_per_site: f64,
+    pub peak_specific_heat_per_site_err: f64,
     pub peak_specific_heat_beta: f64,
     pub hot_vs_cold_peak_plaq_diff: f64,
-    pub mean_isotropy_rel_diff_across_crossover: f64,
+    pub mean_isotropy_rel_diff_resolved: f64,
     pub points: Vec<CouplingScanPoint>,
 }
 
@@ -2025,14 +2217,23 @@ pub struct TwoStepHurwitzRgPoint {
     pub continuum_4_over_g0sq: f64,
     pub beta_step0: f64,
     pub plaquette_step0: f64,
+    pub plaquette_step0_err: f64,
     pub plaquette_step1: f64,
+    pub plaquette_step1_err: f64,
     pub plaquette_step2: f64,
+    pub plaquette_step2_err: f64,
     pub beta_eff_step0: f64,
+    pub beta_eff_step0_err: f64,
     pub beta_eff_step1: f64,
+    pub beta_eff_step1_err: f64,
     pub beta_eff_step2: f64,
-    pub iso_rel_diff_step0: f64,
-    pub iso_rel_diff_step1: f64,
-    pub iso_rel_diff_step2: f64,
+    pub beta_eff_step2_err: f64,
+    pub iso_rel_diff_step0: Option<f64>,
+    pub iso_rel_diff_step0_err: Option<f64>,
+    pub iso_rel_diff_step1: Option<f64>,
+    pub iso_rel_diff_step1_err: Option<f64>,
+    pub iso_rel_diff_step2: Option<f64>,
+    pub iso_rel_diff_step2_err: Option<f64>,
 }
 
 #[derive(Serialize, Clone, Debug)]
@@ -2044,6 +2245,7 @@ pub struct TwoStepHurwitzRgReport {
     pub two_step_su2_gauge_cov_max_err: f64,
     pub therm_sweeps: usize,
     pub meas_sweeps: usize,
+    pub jackknife_blocks: usize,
     pub mean_iso_rel_diff_step0: f64,
     pub mean_iso_rel_diff_step1: f64,
     pub mean_iso_rel_diff_step2: f64,
@@ -2055,11 +2257,16 @@ pub struct Su3ScanPoint {
     pub continuum_6_over_g0sq: f64,
     pub beta_lattice: f64,
     pub fine_plaquette_mean: f64,
+    pub fine_plaquette_err: f64,
     pub blocked_plaquette_mean: f64,
+    pub blocked_plaquette_err: f64,
     pub beta_eff_blocked: f64,
-    pub isotropy_loop_axial: f64,
-    pub isotropy_loop_off_axis: f64,
-    pub isotropy_area_norm_rel_diff: f64,
+    pub beta_eff_blocked_err: f64,
+    pub static_potential_t1_loops: [f64; 4],
+    pub static_potential_t2_loops: [f64; 4],
+    pub static_potential_v1: Option<[f64; 4]>,
+    pub isotropy_rel_diff: Option<f64>,
+    pub isotropy_rel_diff_err: Option<f64>,
 }
 
 #[derive(Serialize, Clone, Debug)]
@@ -2071,8 +2278,9 @@ pub struct Su3LatticeScan {
     pub coarse_sites: usize,
     pub therm_sweeps: usize,
     pub meas_sweeps: usize,
+    pub jackknife_blocks: usize,
     pub plaquette_monotone_increasing: bool,
-    pub mean_isotropy_rel_diff: f64,
+    pub mean_isotropy_rel_diff_resolved: f64,
     pub points: Vec<Su3ScanPoint>,
 }
 
@@ -2081,8 +2289,11 @@ pub struct FiniteSizePoint {
     pub continuum_4_over_g0sq: f64,
     pub beta_lattice: f64,
     pub plaquette_mean: f64,
+    pub plaquette_err: f64,
     pub cv_per_plaquette: f64,
+    pub cv_per_plaquette_err: f64,
     pub cv_per_site: f64,
+    pub cv_per_site_err: f64,
 }
 
 #[derive(Serialize, Clone, Debug)]
@@ -2090,9 +2301,12 @@ pub struct FiniteSizeVolumeScan {
     pub label: String,
     pub n_sites: usize,
     pub n_plaquettes: usize,
+    pub jackknife_blocks: usize,
     pub peak_cv_per_plaquette: f64,
+    pub peak_cv_per_plaquette_err: f64,
     pub peak_cv_per_site: f64,
     pub peak_beta: f64,
+    pub peak_is_strictly_interior: bool,
     pub points: Vec<FiniteSizePoint>,
 }
 
@@ -2102,10 +2316,12 @@ pub struct FiniteSizeSpecificHeatReport {
     pub d4_large: FiniteSizeVolumeScan,
     pub d4_volume_ratio: f64,
     pub d4_peak_cv_ratio_large_over_small: f64,
+    pub d4_peak_cv_ratio_err: f64,
     pub z4_small: FiniteSizeVolumeScan,
     pub z4_large: FiniteSizeVolumeScan,
     pub z4_volume_ratio: f64,
     pub z4_peak_cv_ratio_large_over_small: f64,
+    pub z4_peak_cv_ratio_err: f64,
     pub smooth_crossover_no_first_order_divergence: bool,
 }
 
@@ -2350,14 +2566,15 @@ fn compute_crossover_window_analytics(torus: &D4Torus625) -> CrossoverWindowAnal
     let d4_g_strong = 2.0 * d4_beta_strong;
     let z4_g_strong = z4_beta_strong;
 
-    // Balaban small-field Peierls threshold at geodesic hemisphere cutoff eps_SF = 1/4:
-    // beta_weak = 4 * ln(1 + Delta_p).
+    // Heuristic single-plaquette Peierls small-field threshold at cutoff eps_SF = 1/4:
+    // beta_weak = 4 * ln(1 + Delta_p). Converted consistently to continuum units 4 / g_0^2.
     let d4_beta_weak = 4.0 * ((1 + d4_delta_p) as f64).ln();
     let z4_beta_weak = 4.0 * ((1 + z4_delta_p) as f64).ln();
+    let d4_g_weak = 2.0 * d4_beta_weak;
+    let z4_g_weak = z4_beta_weak;
 
-    let fixed_cont_weak = 12.0;
-    let d4_fixed_ratio = fixed_cont_weak / d4_g_strong;
-    let z4_fixed_ratio = fixed_cont_weak / z4_g_strong;
+    let d4_ratio = d4_g_weak / d4_g_strong;
+    let z4_ratio = z4_g_weak / z4_g_strong;
 
     CrossoverWindowAnalytics {
         d4_bivector_isotropy_max_err: bivec_err,
@@ -2378,14 +2595,110 @@ fn compute_crossover_window_analytics(torus: &D4Torus625) -> CrossoverWindowAnal
         d4_continuum_4_over_g0sq_strong: d4_g_strong,
         z4_continuum_4_over_g0sq_strong: z4_g_strong,
         strong_continuum_extension_ratio_d4_over_z4: d4_g_strong / z4_g_strong,
-        d4_beta_weak_peierls: d4_beta_weak,
-        z4_beta_weak_peierls: z4_beta_weak,
-        d4_raw_window_ratio_weak_over_strong: d4_beta_weak / d4_beta_strong,
-        z4_raw_window_ratio_weak_over_strong: z4_beta_weak / z4_beta_strong,
-        d4_fixed_continuum_weak12_window_ratio: d4_fixed_ratio,
-        z4_fixed_continuum_weak12_window_ratio: z4_fixed_ratio,
-        fixed_continuum_window_narrowing_factor: z4_fixed_ratio / d4_fixed_ratio,
+        d4_beta_weak_heuristic_peierls: d4_beta_weak,
+        z4_beta_weak_heuristic_peierls: z4_beta_weak,
+        d4_continuum_4_over_g0sq_weak_peierls: d4_g_weak,
+        z4_continuum_4_over_g0sq_weak_peierls: z4_g_weak,
+        d4_window_ratio_weak_over_strong: d4_ratio,
+        z4_window_ratio_weak_over_strong: z4_ratio,
+        window_ratio_d4_over_z4: d4_ratio / z4_ratio,
     }
+}
+
+/// Computes mean plaquette, jackknife SE of mean plaquette, intensive specific heat `C_V / N_P`,
+/// and jackknife SE of `C_V / N_P` from `B` contiguous equal-weight block means `(p_b, p2_b)`.
+fn jackknife_plaq_and_cv(
+    p_blocks: &[f64],
+    p2_blocks: &[f64],
+    beta: f64,
+    n_plaq: f64,
+) -> (f64, f64, f64, f64) {
+    let b = p_blocks.len();
+    let bf = b as f64;
+    let p_sum: f64 = p_blocks.iter().sum();
+    let p2_sum: f64 = p2_blocks.iter().sum();
+    let p_mean = p_sum / bf;
+    let p_var = (p2_sum / bf - p_mean * p_mean).max(0.0);
+    let cv_plaq = beta * beta * n_plaq * p_var;
+
+    let mut jk_p = Vec::with_capacity(b);
+    let mut jk_cv = Vec::with_capacity(b);
+    let denom = (b - 1) as f64;
+    for i in 0..b {
+        let pi = (p_sum - p_blocks[i]) / denom;
+        let p2i = (p2_sum - p2_blocks[i]) / denom;
+        let vi = (p2i - pi * pi).max(0.0);
+        jk_p.push(pi);
+        jk_cv.push(beta * beta * n_plaq * vi);
+    }
+    (p_mean, jackknife_se(&jk_p), cv_plaq, jackknife_se(&jk_cv))
+}
+
+/// Computes mean blocked plaquette, jackknife SE, effective coupling `u1^{-1}(P_blk)`, and its
+/// jackknife SE from `B` contiguous equal-weight block means `bp_blocks`.
+fn jackknife_beta_eff(
+    bp_blocks: &[f64],
+    invert_fn: fn(f64) -> f64,
+) -> (f64, f64, f64, f64) {
+    let b = bp_blocks.len();
+    let bf = b as f64;
+    let sum: f64 = bp_blocks.iter().sum();
+    let mean = sum / bf;
+    let beta_eff = invert_fn(mean.max(0.0));
+    let mut jk_bp = Vec::with_capacity(b);
+    let mut jk_be = Vec::with_capacity(b);
+    let denom = (b - 1) as f64;
+    for i in 0..b {
+        let mi = (sum - bp_blocks[i]) / denom;
+        jk_bp.push(mi);
+        jk_be.push(invert_fn(mi.max(0.0)));
+    }
+    (mean, jackknife_se(&jk_bp), beta_eff, jackknife_se(&jk_be))
+}
+
+/// Computes full-sample loop means `w_t1`, `w_t2`, perimeter-cancelled potential `V_1(r_k)`,
+/// rotational breaking `delta_iso`, and its leave-one-block-out jackknife SE.
+fn jackknife_perimeter_cancelled_iso(
+    t1_blocks: &[[f64; 4]],
+    t2_blocks: &[[f64; 4]],
+    min_loop_signal: f64,
+) -> ([f64; 4], [f64; 4], Option<[f64; 4]>, Option<f64>, Option<f64>) {
+    let b = t1_blocks.len();
+    let bf = b as f64;
+    let mut s1 = [0.0; 4];
+    let mut s2 = [0.0; 4];
+    for i in 0..b {
+        for k in 0..4 {
+            s1[k] += t1_blocks[i][k];
+            s2[k] += t2_blocks[i][k];
+        }
+    }
+    let m1 = [s1[0] / bf, s1[1] / bf, s1[2] / bf, s1[3] / bf];
+    let m2 = [s2[0] / bf, s2[1] / bf, s2[2] / bf, s2[3] / bf];
+
+    let Some((iso_val, v1)) = compute_perimeter_cancelled_iso(m1, m2, min_loop_signal) else {
+        return (m1, m2, None, None, None);
+    };
+
+    let denom = (b - 1) as f64;
+    let mut jk_iso = Vec::with_capacity(b);
+    for i in 0..b {
+        let mut l1 = [0.0; 4];
+        let mut l2 = [0.0; 4];
+        for k in 0..4 {
+            l1[k] = (s1[k] - t1_blocks[i][k]) / denom;
+            l2[k] = (s2[k] - t2_blocks[i][k]) / denom;
+        }
+        if let Some((val_i, _)) = compute_perimeter_cancelled_iso(l1, l2, min_loop_signal * 0.5) {
+            jk_iso.push(val_i);
+        }
+    }
+    let err = if jk_iso.len() == b {
+        jackknife_se(&jk_iso)
+    } else {
+        0.0
+    };
+    (m1, m2, Some(v1), Some(iso_val), Some(err))
 }
 
 fn run_d4_scan(
@@ -2393,10 +2706,14 @@ fn run_d4_scan(
     cont_grid: &[f64],
     therm: usize,
     meas: usize,
+    n_blocks: usize,
     seed: u64,
 ) -> LatticeCrossoverScan {
+    assert_eq!(meas % n_blocks, 0);
+    let block_len = meas / n_blocks;
     let a_tri = 0.5 * 3.0f64.sqrt(); // Equilateral triangle area with edge sqrt(2)
     let a_rhombus = 2.0 * a_tri; // sqrt(3)
+    let min_loop_sig = 0.005;
 
     let indexed: BTreeMap<usize, CouplingScanPoint> = cont_grid
         .par_iter()
@@ -2409,50 +2726,69 @@ fn run_d4_scan(
                 torus.sweep_heatbath_and_or(&mut links, beta, &mut rng);
             }
 
-            let mut p_sum = 0.0;
-            let mut p2_sum = 0.0;
+            let mut p_blocks = vec![0.0; n_blocks];
+            let mut p2_blocks = vec![0.0; n_blocks];
+            let mut bp_blocks = vec![0.0; n_blocks];
+            let mut t1_blocks = vec![[0.0; 4]; n_blocks];
+            let mut t2_blocks = vec![[0.0; 4]; n_blocks];
             let mut neg_sum = 0.0;
-            let mut bp_sum = 0.0;
             let mut bneg_sum = 0.0;
             let mut b_ax_sum = 0.0;
             let mut b_mix_sum = 0.0;
             let mut w11_sum = 0.0;
             let mut w12_sum = 0.0;
             let mut w22_sum = 0.0;
-            let mut iso_ax_sum = 0.0;
-            let mut iso_dg_sum = 0.0;
 
-            for _ in 0..meas {
-                torus.sweep_heatbath_and_or(&mut links, beta, &mut rng);
-                let (p, neg) = torus.measure_fine_plaquettes(&links);
-                p_sum += p;
-                p2_sum += p * p;
-                neg_sum += neg;
+            for b in 0..n_blocks {
+                let mut pb = 0.0;
+                let mut p2b = 0.0;
+                let mut bpb = 0.0;
+                let mut t1b = [0.0; 4];
+                let mut t2b = [0.0; 4];
+                for _ in 0..block_len {
+                    torus.sweep_heatbath_and_or(&mut links, beta, &mut rng);
+                    let (p, neg) = torus.measure_fine_plaquettes(&links);
+                    pb += p;
+                    p2b += p * p;
+                    neg_sum += neg;
 
-                let coarse = torus.block_hurwitz_su2(&links);
-                let (bp, bneg, bax, bmix) = torus.measure_coarse_plaquettes(&coarse);
-                bp_sum += bp;
-                bneg_sum += bneg;
-                b_ax_sum += bax;
-                b_mix_sum += bmix;
+                    let coarse = torus.block_hurwitz_su2(&links);
+                    let (bp, bneg, bax, bmix) = torus.measure_coarse_plaquettes(&coarse);
+                    bpb += bp;
+                    bneg_sum += bneg;
+                    b_ax_sum += bax;
+                    b_mix_sum += bmix;
 
-                let (w11, w12, w22) = torus.measure_wilson_loops(&links);
-                w11_sum += w11;
-                w12_sum += w12;
-                w22_sum += w22;
+                    let (w11, w12, w22) = torus.measure_wilson_loops(&links);
+                    w11_sum += w11;
+                    w12_sum += w12;
+                    w22_sum += w22;
 
-                let (iax, idg) = torus.measure_isotropy_loops(&links);
-                iso_ax_sum += iax;
-                iso_dg_sum += idg;
+                    let (wt1, wt2) = torus.measure_static_potential_loops_su2(&links);
+                    for k in 0..4 {
+                        t1b[k] += wt1[k];
+                        t2b[k] += wt2[k];
+                    }
+                }
+                let blf = block_len as f64;
+                p_blocks[b] = pb / blf;
+                p2_blocks[b] = p2b / blf;
+                bp_blocks[b] = bpb / blf;
+                for k in 0..4 {
+                    t1_blocks[b][k] = t1b[k] / blf;
+                    t2_blocks[b][k] = t2b[k] / blf;
+                }
             }
 
             let n = meas as f64;
-            let p_mean = p_sum / n;
-            let p_var = (p2_sum / n - p_mean * p_mean).max(0.0);
             let n_plaq = torus.triangles.len() as f64;
-            let cv_per_site = beta * beta * n_plaq * n_plaq * p_var / 625.0;
-            let bp_mean = bp_sum / n;
-            let beta_eff = invert_su2_u1(bp_mean.max(0.0));
+            let (p_mean, p_err, cv_plaq, cv_plaq_err) =
+                jackknife_plaq_and_cv(&p_blocks, &p2_blocks, beta, n_plaq);
+            let cv_per_site = cv_plaq * (n_plaq / 625.0);
+            let cv_per_site_err = cv_plaq_err * (n_plaq / 625.0);
+
+            let (bp_mean, bp_err, beta_eff, beta_eff_err) =
+                jackknife_beta_eff(&bp_blocks, invert_su2_u1);
 
             let w11 = w11_sum / n;
             let w12 = w12_sum / n;
@@ -2468,16 +2804,8 @@ fn run_d4_scan(
                 -p_mean.max(1e-9).ln() / a_tri
             };
 
-            let iso_ax = iso_ax_sum / n;
-            let iso_dg = iso_dg_sum / n;
-            let area_iso = 2.0 * 2.0f64.sqrt();
-            let v_ax = -iso_ax.max(1e-9).ln() / area_iso;
-            let v_dg = -iso_dg.max(1e-9).ln() / area_iso;
-            let iso_rel = if v_ax.abs() > 1e-9 {
-                (v_ax - v_dg).abs() / v_ax.abs()
-            } else {
-                0.0
-            };
+            let (t1_mean, t2_mean, v1_opt, iso_opt, iso_err_opt) =
+                jackknife_perimeter_cancelled_iso(&t1_blocks, &t2_blocks, min_loop_sig);
             let coarse_orient_diff = ((b_ax_sum - b_mix_sum) / n).abs();
 
             (
@@ -2486,19 +2814,25 @@ fn run_d4_scan(
                     continuum_4_over_g0sq: g_inv,
                     beta_lattice: beta,
                     fine_plaquette_mean: p_mean,
+                    fine_plaquette_err: p_err,
                     specific_heat_per_site: cv_per_site,
+                    specific_heat_per_site_err: cv_per_site_err,
                     fine_neg_plaquette_frac: neg_sum / n,
                     blocked_plaquette_mean: bp_mean,
+                    blocked_plaquette_err: bp_err,
                     blocked_neg_plaquette_frac: bneg_sum / n,
                     beta_eff_blocked: beta_eff,
+                    beta_eff_blocked_err: beta_eff_err,
                     wilson_1x1: w11,
                     wilson_1x2: w12,
                     wilson_2x2: w22,
                     creutz_sigma_phys_area: creutz_phys,
                     plaquette_area_law_proxy: -p_mean.max(1e-9).ln() / a_tri,
-                    isotropy_loop_axial: iso_ax,
-                    isotropy_loop_off_axis: iso_dg,
-                    isotropy_area_norm_rel_diff: iso_rel,
+                    static_potential_t1_loops: t1_mean,
+                    static_potential_t2_loops: t2_mean,
+                    static_potential_v1: v1_opt,
+                    isotropy_rel_diff: iso_opt,
+                    isotropy_rel_diff_err: iso_err_opt,
                     extra_directional_metric: coarse_orient_diff,
                 },
             )
@@ -2510,10 +2844,12 @@ fn run_d4_scan(
         .windows(2)
         .all(|w| w[1].fine_plaquette_mean >= w[0].fine_plaquette_mean - 1e-3);
     let mut peak_cv = -1.0;
+    let mut peak_cv_err = 0.0;
     let mut peak_beta = 0.0;
     for pt in &points {
         if pt.specific_heat_per_site > peak_cv {
             peak_cv = pt.specific_heat_per_site;
+            peak_cv_err = pt.specific_heat_per_site_err;
             peak_beta = pt.beta_lattice;
         }
     }
@@ -2530,12 +2866,7 @@ fn run_d4_scan(
     let (p_hot, _) = torus.measure_fine_plaquettes(&links_hot);
     let (p_cold, _) = torus.measure_fine_plaquettes(&links_cold);
 
-    // Mean rotational isotropy relative diff across intermediate/weak couplings where loops > 0.02.
-    let valid_iso: Vec<f64> = points
-        .iter()
-        .filter(|pt| pt.isotropy_loop_axial > 0.02 && pt.isotropy_loop_off_axis > 0.02)
-        .map(|pt| pt.isotropy_area_norm_rel_diff)
-        .collect();
+    let valid_iso: Vec<f64> = points.iter().filter_map(|pt| pt.isotropy_rel_diff).collect();
     let mean_iso = if valid_iso.is_empty() {
         0.0
     } else {
@@ -2549,11 +2880,13 @@ fn run_d4_scan(
         coarse_sites: 25,
         therm_sweeps: therm,
         meas_sweeps: meas,
+        jackknife_blocks: n_blocks,
         plaquette_monotone_increasing: monotone,
         peak_specific_heat_per_site: peak_cv,
+        peak_specific_heat_per_site_err: peak_cv_err,
         peak_specific_heat_beta: peak_beta,
         hot_vs_cold_peak_plaq_diff: (p_hot - p_cold).abs(),
-        mean_isotropy_rel_diff_across_crossover: mean_iso,
+        mean_isotropy_rel_diff_resolved: mean_iso,
         points,
     }
 }
@@ -2563,8 +2896,13 @@ fn run_z4_scan(
     cont_grid: &[f64],
     therm: usize,
     meas: usize,
+    n_blocks: usize,
     seed: u64,
 ) -> LatticeCrossoverScan {
+    assert_eq!(meas % n_blocks, 0);
+    let block_len = meas / n_blocks;
+    let min_loop_sig = 0.005;
+
     let indexed: BTreeMap<usize, CouplingScanPoint> = cont_grid
         .par_iter()
         .enumerate()
@@ -2576,48 +2914,65 @@ fn run_z4_scan(
                 torus.sweep_heatbath_and_or(&mut links, beta, &mut rng);
             }
 
-            let mut p_sum = 0.0;
-            let mut p2_sum = 0.0;
+            let mut p_blocks = vec![0.0; n_blocks];
+            let mut p2_blocks = vec![0.0; n_blocks];
+            let mut bp_blocks = vec![0.0; n_blocks];
+            let mut t1_blocks = vec![[0.0; 4]; n_blocks];
+            let mut t2_blocks = vec![[0.0; 4]; n_blocks];
             let mut neg_sum = 0.0;
-            let mut bp_sum = 0.0;
             let mut bneg_sum = 0.0;
             let mut w11_sum = 0.0;
             let mut w12_sum = 0.0;
             let mut w22_sum = 0.0;
-            let mut iso_ax_sum = 0.0;
-            let mut iso_face_sum = 0.0;
-            let mut iso_body_sum = 0.0;
 
-            for _ in 0..meas {
-                torus.sweep_heatbath_and_or(&mut links, beta, &mut rng);
-                let (p, neg) = torus.measure_fine_plaquettes(&links);
-                p_sum += p;
-                p2_sum += p * p;
-                neg_sum += neg;
+            for b in 0..n_blocks {
+                let mut pb = 0.0;
+                let mut p2b = 0.0;
+                let mut bpb = 0.0;
+                let mut t1b = [0.0; 4];
+                let mut t2b = [0.0; 4];
+                for _ in 0..block_len {
+                    torus.sweep_heatbath_and_or(&mut links, beta, &mut rng);
+                    let (p, neg) = torus.measure_fine_plaquettes(&links);
+                    pb += p;
+                    p2b += p * p;
+                    neg_sum += neg;
 
-                let coarse = torus.block_factor2_su2(&links);
-                let (bp, bneg) = torus.measure_coarse_plaquettes(&coarse);
-                bp_sum += bp;
-                bneg_sum += bneg;
+                    let coarse = torus.block_factor2_su2(&links);
+                    let (bp, bneg) = torus.measure_coarse_plaquettes(&coarse);
+                    bpb += bp;
+                    bneg_sum += bneg;
 
-                let (w11, w12, w22) = torus.measure_wilson_loops(&links);
-                w11_sum += w11;
-                w12_sum += w12;
-                w22_sum += w22;
+                    let (w11, w12, w22) = torus.measure_wilson_loops(&links);
+                    w11_sum += w11;
+                    w12_sum += w12;
+                    w22_sum += w22;
 
-                let (iax, iface, ibody) = torus.measure_isotropy_loops(&links);
-                iso_ax_sum += iax;
-                iso_face_sum += iface;
-                iso_body_sum += ibody;
+                    let (wt1, wt2) = torus.measure_static_potential_loops_su2(&links);
+                    for k in 0..4 {
+                        t1b[k] += wt1[k];
+                        t2b[k] += wt2[k];
+                    }
+                }
+                let blf = block_len as f64;
+                p_blocks[b] = pb / blf;
+                p2_blocks[b] = p2b / blf;
+                bp_blocks[b] = bpb / blf;
+                for k in 0..4 {
+                    t1_blocks[b][k] = t1b[k] / blf;
+                    t2_blocks[b][k] = t2b[k] / blf;
+                }
             }
 
             let n = meas as f64;
-            let p_mean = p_sum / n;
-            let p_var = (p2_sum / n - p_mean * p_mean).max(0.0);
             let n_plaq = (torus.n_sites * 6) as f64;
-            let cv_per_site = beta * beta * n_plaq * n_plaq * p_var / (torus.n_sites as f64);
-            let bp_mean = bp_sum / n;
-            let beta_eff = invert_su2_u1(bp_mean.max(0.0));
+            let (p_mean, p_err, cv_plaq, cv_plaq_err) =
+                jackknife_plaq_and_cv(&p_blocks, &p2_blocks, beta, n_plaq);
+            let cv_per_site = cv_plaq * 6.0;
+            let cv_per_site_err = cv_plaq_err * 6.0;
+
+            let (bp_mean, bp_err, beta_eff, beta_eff_err) =
+                jackknife_beta_eff(&bp_blocks, invert_su2_u1);
 
             let w11 = w11_sum / n;
             let w12 = w12_sum / n;
@@ -2633,16 +2988,8 @@ fn run_z4_scan(
                 -p_mean.max(1e-9).ln()
             };
 
-            let iso_ax = iso_ax_sum / n;
-            let iso_face = iso_face_sum / n;
-            let iso_body = iso_body_sum / n;
-            let v_ax = -iso_ax.max(1e-9).ln() / 2.0;
-            let v_face = -iso_face.max(1e-9).ln() / 2.0f64.sqrt();
-            let iso_rel = if v_ax.abs() > 1e-9 {
-                (v_ax - v_face).abs() / v_ax.abs()
-            } else {
-                0.0
-            };
+            let (t1_mean, t2_mean, v1_opt, iso_opt, iso_err_opt) =
+                jackknife_perimeter_cancelled_iso(&t1_blocks, &t2_blocks, min_loop_sig);
 
             (
                 idx,
@@ -2650,20 +2997,26 @@ fn run_z4_scan(
                     continuum_4_over_g0sq: g_inv,
                     beta_lattice: beta,
                     fine_plaquette_mean: p_mean,
+                    fine_plaquette_err: p_err,
                     specific_heat_per_site: cv_per_site,
+                    specific_heat_per_site_err: cv_per_site_err,
                     fine_neg_plaquette_frac: neg_sum / n,
                     blocked_plaquette_mean: bp_mean,
+                    blocked_plaquette_err: bp_err,
                     blocked_neg_plaquette_frac: bneg_sum / n,
                     beta_eff_blocked: beta_eff,
+                    beta_eff_blocked_err: beta_eff_err,
                     wilson_1x1: w11,
                     wilson_1x2: w12,
                     wilson_2x2: w22,
                     creutz_sigma_phys_area: creutz_phys,
                     plaquette_area_law_proxy: -p_mean.max(1e-9).ln(),
-                    isotropy_loop_axial: iso_ax,
-                    isotropy_loop_off_axis: iso_face,
-                    isotropy_area_norm_rel_diff: iso_rel,
-                    extra_directional_metric: iso_body,
+                    static_potential_t1_loops: t1_mean,
+                    static_potential_t2_loops: t2_mean,
+                    static_potential_v1: v1_opt,
+                    isotropy_rel_diff: iso_opt,
+                    isotropy_rel_diff_err: iso_err_opt,
+                    extra_directional_metric: t1_mean[2],
                 },
             )
         })
@@ -2674,10 +3027,12 @@ fn run_z4_scan(
         .windows(2)
         .all(|w| w[1].fine_plaquette_mean >= w[0].fine_plaquette_mean - 1e-3);
     let mut peak_cv = -1.0;
+    let mut peak_cv_err = 0.0;
     let mut peak_beta = 0.0;
     for pt in &points {
         if pt.specific_heat_per_site > peak_cv {
             peak_cv = pt.specific_heat_per_site;
+            peak_cv_err = pt.specific_heat_per_site_err;
             peak_beta = pt.beta_lattice;
         }
     }
@@ -2695,11 +3050,7 @@ fn run_z4_scan(
     let (p_hot, _) = torus.measure_fine_plaquettes(&links_hot);
     let (p_cold, _) = torus.measure_fine_plaquettes(&links_cold);
 
-    let valid_iso: Vec<f64> = points
-        .iter()
-        .filter(|pt| pt.isotropy_loop_axial > 0.02 && pt.isotropy_loop_off_axis > 0.02)
-        .map(|pt| pt.isotropy_area_norm_rel_diff)
-        .collect();
+    let valid_iso: Vec<f64> = points.iter().filter_map(|pt| pt.isotropy_rel_diff).collect();
     let mean_iso = if valid_iso.is_empty() {
         0.0
     } else {
@@ -2713,11 +3064,13 @@ fn run_z4_scan(
         coarse_sites: torus.nc_sites,
         therm_sweeps: therm,
         meas_sweeps: meas,
+        jackknife_blocks: n_blocks,
         plaquette_monotone_increasing: monotone,
         peak_specific_heat_per_site: peak_cv,
+        peak_specific_heat_per_site_err: peak_cv_err,
         peak_specific_heat_beta: peak_beta,
         hot_vs_cold_peak_plaq_diff: (p_hot - p_cold).abs(),
-        mean_isotropy_rel_diff_across_crossover: mean_iso,
+        mean_isotropy_rel_diff_resolved: mean_iso,
         points,
     }
 }
@@ -2759,25 +3112,19 @@ fn verify_two_step_gauge_covariance(t15625: &D4Torus15625, seed: u64) -> f64 {
     max_err
 }
 
-fn iso_rel_diff_d4(iax: f64, idg: f64) -> f64 {
-    let area_iso = 2.0 * 2.0f64.sqrt();
-    let v_ax = -iax.max(1e-9).ln() / area_iso;
-    let v_dg = -idg.max(1e-9).ln() / area_iso;
-    if v_ax.abs() > 1e-9 {
-        (v_ax - v_dg).abs() / v_ax.abs()
-    } else {
-        0.0
-    }
-}
-
 fn run_two_step_hurwitz_rg(
     t15625: &D4Torus15625,
     cont_grid: &[f64],
     therm: usize,
     meas: usize,
+    n_blocks: usize,
     seed: u64,
 ) -> TwoStepHurwitzRgReport {
+    assert_eq!(meas % n_blocks, 0);
+    let block_len = meas / n_blocks;
+    let min_loop_sig = 0.005;
     let cov_err = verify_two_step_gauge_covariance(t15625, seed ^ 0x2222_5555);
+
     let indexed: BTreeMap<usize, TwoStepHurwitzRgPoint> = cont_grid
         .par_iter()
         .enumerate()
@@ -2789,81 +3136,115 @@ fn run_two_step_hurwitz_rg(
                 t15625.sweep_l0_heatbath_and_or(&mut l0, beta, &mut rng);
             }
 
-            let mut p0_sum = 0.0;
-            let mut p1_sum = 0.0;
-            let mut p2_sum = 0.0;
-            let mut ax0_sum = 0.0;
-            let mut dg0_sum = 0.0;
-            let mut ax1_sum = 0.0;
-            let mut dg1_sum = 0.0;
-            let mut ax2_sum = 0.0;
-            let mut dg2_sum = 0.0;
+            let mut p0_blk = vec![0.0; n_blocks];
+            let mut p1_blk = vec![0.0; n_blocks];
+            let mut p2_blk = vec![0.0; n_blocks];
+            let mut t1_0 = vec![[0.0; 4]; n_blocks];
+            let mut t2_0 = vec![[0.0; 4]; n_blocks];
+            let mut t1_1 = vec![[0.0; 4]; n_blocks];
+            let mut t2_1 = vec![[0.0; 4]; n_blocks];
+            let mut t1_2 = vec![[0.0; 4]; n_blocks];
+            let mut t2_2 = vec![[0.0; 4]; n_blocks];
 
-            for _ in 0..meas {
-                t15625.sweep_l0_heatbath_and_or(&mut l0, beta, &mut rng);
-                p0_sum += t15625.measure_plaquettes_level(&l0, 125, &t15625.shift_l0);
-                let (ax0, dg0) = t15625.measure_isotropy_level(&l0, 125, &t15625.shift_l0);
-                ax0_sum += ax0;
-                dg0_sum += dg0;
+            for b in 0..n_blocks {
+                let mut s_p0 = 0.0;
+                let mut s_p1 = 0.0;
+                let mut s_p2 = 0.0;
+                let mut a0 = [0.0; 4];
+                let mut b0 = [0.0; 4];
+                let mut a1 = [0.0; 4];
+                let mut b1 = [0.0; 4];
+                let mut a2 = [0.0; 4];
+                let mut b2 = [0.0; 4];
+                for _ in 0..block_len {
+                    t15625.sweep_l0_heatbath_and_or(&mut l0, beta, &mut rng);
+                    s_p0 += t15625.measure_plaquettes_level(&l0, 125, &t15625.shift_l0);
+                    let (w1, w2) = t15625.measure_static_potential_level(&l0, 125, &t15625.shift_l0);
+                    for k in 0..4 {
+                        a0[k] += w1[k];
+                        b0[k] += w2[k];
+                    }
 
-                let l1 = t15625.block_l0_to_l1(&l0);
-                p1_sum += t15625.measure_plaquettes_level(&l1, 25, &t15625.shift_l1);
-                let (ax1, dg1) = t15625.measure_isotropy_level(&l1, 25, &t15625.shift_l1);
-                ax1_sum += ax1;
-                dg1_sum += dg1;
+                    let l1 = t15625.block_l0_to_l1(&l0);
+                    s_p1 += t15625.measure_plaquettes_level(&l1, 25, &t15625.shift_l1);
+                    let (w1, w2) = t15625.measure_static_potential_level(&l1, 25, &t15625.shift_l1);
+                    for k in 0..4 {
+                        a1[k] += w1[k];
+                        b1[k] += w2[k];
+                    }
 
-                let l2 = t15625.block_l1_to_l2(&l1);
-                p2_sum += t15625.measure_plaquettes_level(&l2, 5, &t15625.shift_l2);
-                let (ax2, dg2) = t15625.measure_isotropy_level(&l2, 5, &t15625.shift_l2);
-                ax2_sum += ax2;
-                dg2_sum += dg2;
+                    let l2 = t15625.block_l1_to_l2(&l1);
+                    s_p2 += t15625.measure_plaquettes_level(&l2, 5, &t15625.shift_l2);
+                    let (w1, w2) = t15625.measure_static_potential_level(&l2, 5, &t15625.shift_l2);
+                    for k in 0..4 {
+                        a2[k] += w1[k];
+                        b2[k] += w2[k];
+                    }
+                }
+                let blf = block_len as f64;
+                p0_blk[b] = s_p0 / blf;
+                p1_blk[b] = s_p1 / blf;
+                p2_blk[b] = s_p2 / blf;
+                for k in 0..4 {
+                    t1_0[b][k] = a0[k] / blf;
+                    t2_0[b][k] = b0[k] / blf;
+                    t1_1[b][k] = a1[k] / blf;
+                    t2_1[b][k] = b1[k] / blf;
+                    t1_2[b][k] = a2[k] / blf;
+                    t2_2[b][k] = b2[k] / blf;
+                }
             }
 
-            let n = meas as f64;
-            let p0 = p0_sum / n;
-            let p1 = p1_sum / n;
-            let p2 = p2_sum / n;
+            let (p0, p0_err, be0, be0_err) = jackknife_beta_eff(&p0_blk, invert_su2_u1);
+            let (p1, p1_err, be1, be1_err) = jackknife_beta_eff(&p1_blk, invert_su2_u1);
+            let (p2, p2_err, be2, be2_err) = jackknife_beta_eff(&p2_blk, invert_su2_u1);
+            let (_, _, _, iso0, iso0_err) =
+                jackknife_perimeter_cancelled_iso(&t1_0, &t2_0, min_loop_sig);
+            let (_, _, _, iso1, iso1_err) =
+                jackknife_perimeter_cancelled_iso(&t1_1, &t2_1, min_loop_sig);
+            let (_, _, _, iso2, iso2_err) =
+                jackknife_perimeter_cancelled_iso(&t1_2, &t2_2, min_loop_sig);
+
             (
                 idx,
                 TwoStepHurwitzRgPoint {
                     continuum_4_over_g0sq: g_inv,
                     beta_step0: beta,
                     plaquette_step0: p0,
+                    plaquette_step0_err: p0_err,
                     plaquette_step1: p1,
+                    plaquette_step1_err: p1_err,
                     plaquette_step2: p2,
-                    beta_eff_step0: invert_su2_u1(p0.max(0.0)),
-                    beta_eff_step1: invert_su2_u1(p1.max(0.0)),
-                    beta_eff_step2: invert_su2_u1(p2.max(0.0)),
-                    iso_rel_diff_step0: iso_rel_diff_d4(ax0_sum / n, dg0_sum / n),
-                    iso_rel_diff_step1: iso_rel_diff_d4(ax1_sum / n, dg1_sum / n),
-                    iso_rel_diff_step2: iso_rel_diff_d4(ax2_sum / n, dg2_sum / n),
+                    plaquette_step2_err: p2_err,
+                    beta_eff_step0: be0,
+                    beta_eff_step0_err: be0_err,
+                    beta_eff_step1: be1,
+                    beta_eff_step1_err: be1_err,
+                    beta_eff_step2: be2,
+                    beta_eff_step2_err: be2_err,
+                    iso_rel_diff_step0: iso0,
+                    iso_rel_diff_step0_err: iso0_err,
+                    iso_rel_diff_step1: iso1,
+                    iso_rel_diff_step1_err: iso1_err,
+                    iso_rel_diff_step2: iso2,
+                    iso_rel_diff_step2_err: iso2_err,
                 },
             )
         })
         .collect();
 
     let points: Vec<TwoStepHurwitzRgPoint> = indexed.into_values().collect();
-    let avg_resolved = |f: fn(&TwoStepHurwitzRgPoint) -> (f64, f64)| -> f64 {
-        let vals: Vec<f64> = points
-            .iter()
-            .filter_map(|p| {
-                let (plaq, iso) = f(p);
-                if plaq > 0.35 {
-                    Some(iso)
-                } else {
-                    None
-                }
-            })
-            .collect();
+    let avg_opt = |f: fn(&TwoStepHurwitzRgPoint) -> Option<f64>| -> f64 {
+        let vals: Vec<f64> = points.iter().filter_map(f).collect();
         if vals.is_empty() {
             0.0
         } else {
             vals.iter().sum::<f64>() / (vals.len() as f64)
         }
     };
-    let mean0 = avg_resolved(|p| (p.plaquette_step0, p.iso_rel_diff_step0));
-    let mean1 = avg_resolved(|p| (p.plaquette_step1, p.iso_rel_diff_step1));
-    let mean2 = avg_resolved(|p| (p.plaquette_step2, p.iso_rel_diff_step2));
+    let mean0 = avg_opt(|p| p.iso_rel_diff_step0);
+    let mean1 = avg_opt(|p| p.iso_rel_diff_step1);
+    let mean2 = avg_opt(|p| p.iso_rel_diff_step2);
     let deg1 = 2.0f64.atan() * 180.0 / PI;
 
     TwoStepHurwitzRgReport {
@@ -2874,6 +3255,7 @@ fn run_two_step_hurwitz_rg(
         two_step_su2_gauge_cov_max_err: cov_err,
         therm_sweeps: therm,
         meas_sweeps: meas,
+        jackknife_blocks: n_blocks,
         mean_iso_rel_diff_step0: mean0,
         mean_iso_rel_diff_step1: mean1,
         mean_iso_rel_diff_step2: mean2,
@@ -2886,8 +3268,13 @@ fn run_su3_d4_scan(
     cont_grid: &[f64],
     therm: usize,
     meas: usize,
+    n_blocks: usize,
     seed: u64,
 ) -> Su3LatticeScan {
+    assert_eq!(meas % n_blocks, 0);
+    let block_len = meas / n_blocks;
+    let min_loop_sig = 0.005;
+
     let indexed: BTreeMap<usize, Su3ScanPoint> = cont_grid
         .par_iter()
         .enumerate()
@@ -2898,35 +3285,55 @@ fn run_su3_d4_scan(
             for _ in 0..therm {
                 torus.sweep_su3_heatbath_and_or(&mut links, beta, &mut rng);
             }
-            let mut p_sum = 0.0;
-            let mut bp_sum = 0.0;
-            let mut ax_sum = 0.0;
-            let mut dg_sum = 0.0;
-            for _ in 0..meas {
-                torus.sweep_su3_heatbath_and_or(&mut links, beta, &mut rng);
-                p_sum += torus.measure_fine_plaquettes_su3(&links);
-                let coarse = torus.block_hurwitz_su3(&links);
-                bp_sum += torus.measure_coarse_plaquettes_su3(&coarse);
-                let (ax, dg) = torus.measure_isotropy_loops_su3(&links);
-                ax_sum += ax;
-                dg_sum += dg;
+            let mut p_blk = vec![0.0; n_blocks];
+            let mut bp_blk = vec![0.0; n_blocks];
+            let mut t1_blk = vec![[0.0; 4]; n_blocks];
+            let mut t2_blk = vec![[0.0; 4]; n_blocks];
+            for b in 0..n_blocks {
+                let mut sp = 0.0;
+                let mut sbp = 0.0;
+                let mut a1 = [0.0; 4];
+                let mut a2 = [0.0; 4];
+                for _ in 0..block_len {
+                    torus.sweep_su3_heatbath_and_or(&mut links, beta, &mut rng);
+                    sp += torus.measure_fine_plaquettes_su3(&links);
+                    let coarse = torus.block_hurwitz_su3(&links);
+                    sbp += torus.measure_coarse_plaquettes_su3(&coarse);
+                    let (w1, w2) = torus.measure_static_potential_loops_su3(&links);
+                    for k in 0..4 {
+                        a1[k] += w1[k];
+                        a2[k] += w2[k];
+                    }
+                }
+                let blf = block_len as f64;
+                p_blk[b] = sp / blf;
+                bp_blk[b] = sbp / blf;
+                for k in 0..4 {
+                    t1_blk[b][k] = a1[k] / blf;
+                    t2_blk[b][k] = a2[k] / blf;
+                }
             }
-            let n = meas as f64;
-            let p_mean = p_sum / n;
-            let bp_mean = bp_sum / n;
-            let ax = ax_sum / n;
-            let dg = dg_sum / n;
+            let (p_mean, p_err, _, _) = jackknife_beta_eff(&p_blk, invert_su3_u1);
+            let (bp_mean, bp_err, beta_eff, beta_eff_err) =
+                jackknife_beta_eff(&bp_blk, invert_su3_u1);
+            let (t1_m, t2_m, v1_opt, iso_opt, iso_err_opt) =
+                jackknife_perimeter_cancelled_iso(&t1_blk, &t2_blk, min_loop_sig);
             (
                 idx,
                 Su3ScanPoint {
                     continuum_6_over_g0sq: g_inv,
                     beta_lattice: beta,
                     fine_plaquette_mean: p_mean,
+                    fine_plaquette_err: p_err,
                     blocked_plaquette_mean: bp_mean,
-                    beta_eff_blocked: invert_su3_u1(bp_mean.max(0.0)),
-                    isotropy_loop_axial: ax,
-                    isotropy_loop_off_axis: dg,
-                    isotropy_area_norm_rel_diff: iso_rel_diff_d4(ax, dg),
+                    blocked_plaquette_err: bp_err,
+                    beta_eff_blocked: beta_eff,
+                    beta_eff_blocked_err: beta_eff_err,
+                    static_potential_t1_loops: t1_m,
+                    static_potential_t2_loops: t2_m,
+                    static_potential_v1: v1_opt,
+                    isotropy_rel_diff: iso_opt,
+                    isotropy_rel_diff_err: iso_err_opt,
                 },
             )
         })
@@ -2936,11 +3343,7 @@ fn run_su3_d4_scan(
     let monotone = points
         .windows(2)
         .all(|w| w[1].fine_plaquette_mean >= w[0].fine_plaquette_mean - 2e-3);
-    let valid_iso: Vec<f64> = points
-        .iter()
-        .filter(|pt| pt.isotropy_loop_axial > 0.02 && pt.isotropy_loop_off_axis > 0.02)
-        .map(|pt| pt.isotropy_area_norm_rel_diff)
-        .collect();
+    let valid_iso: Vec<f64> = points.iter().filter_map(|pt| pt.isotropy_rel_diff).collect();
     let mean_iso = if valid_iso.is_empty() {
         0.0
     } else {
@@ -2955,8 +3358,9 @@ fn run_su3_d4_scan(
         coarse_sites: 25,
         therm_sweeps: therm,
         meas_sweeps: meas,
+        jackknife_blocks: n_blocks,
         plaquette_monotone_increasing: monotone,
-        mean_isotropy_rel_diff: mean_iso,
+        mean_isotropy_rel_diff_resolved: mean_iso,
         points,
     }
 }
@@ -2966,8 +3370,13 @@ fn run_su3_z4_scan(
     cont_grid: &[f64],
     therm: usize,
     meas: usize,
+    n_blocks: usize,
     seed: u64,
 ) -> Su3LatticeScan {
+    assert_eq!(meas % n_blocks, 0);
+    let block_len = meas / n_blocks;
+    let min_loop_sig = 0.005;
+
     let indexed: BTreeMap<usize, Su3ScanPoint> = cont_grid
         .par_iter()
         .enumerate()
@@ -2978,42 +3387,55 @@ fn run_su3_z4_scan(
             for _ in 0..therm {
                 torus.sweep_su3_heatbath_and_or(&mut links, beta, &mut rng);
             }
-            let mut p_sum = 0.0;
-            let mut bp_sum = 0.0;
-            let mut ax_sum = 0.0;
-            let mut face_sum = 0.0;
-            for _ in 0..meas {
-                torus.sweep_su3_heatbath_and_or(&mut links, beta, &mut rng);
-                p_sum += torus.measure_fine_plaquettes_su3(&links);
-                let coarse = torus.block_factor2_su3(&links);
-                bp_sum += torus.measure_coarse_plaquettes_su3(&coarse);
-                let (ax, face) = torus.measure_isotropy_loops_su3(&links);
-                ax_sum += ax;
-                face_sum += face;
+            let mut p_blk = vec![0.0; n_blocks];
+            let mut bp_blk = vec![0.0; n_blocks];
+            let mut t1_blk = vec![[0.0; 4]; n_blocks];
+            let mut t2_blk = vec![[0.0; 4]; n_blocks];
+            for b in 0..n_blocks {
+                let mut sp = 0.0;
+                let mut sbp = 0.0;
+                let mut a1 = [0.0; 4];
+                let mut a2 = [0.0; 4];
+                for _ in 0..block_len {
+                    torus.sweep_su3_heatbath_and_or(&mut links, beta, &mut rng);
+                    sp += torus.measure_fine_plaquettes_su3(&links);
+                    let coarse = torus.block_factor2_su3(&links);
+                    sbp += torus.measure_coarse_plaquettes_su3(&coarse);
+                    let (w1, w2) = torus.measure_static_potential_loops_su3(&links);
+                    for k in 0..4 {
+                        a1[k] += w1[k];
+                        a2[k] += w2[k];
+                    }
+                }
+                let blf = block_len as f64;
+                p_blk[b] = sp / blf;
+                bp_blk[b] = sbp / blf;
+                for k in 0..4 {
+                    t1_blk[b][k] = a1[k] / blf;
+                    t2_blk[b][k] = a2[k] / blf;
+                }
             }
-            let n = meas as f64;
-            let p_mean = p_sum / n;
-            let bp_mean = bp_sum / n;
-            let ax = ax_sum / n;
-            let face = face_sum / n;
-            let v_ax = -ax.max(1e-9).ln() / 2.0;
-            let v_face = -face.max(1e-9).ln() / 2.0f64.sqrt();
-            let iso_rel = if v_ax.abs() > 1e-9 {
-                (v_ax - v_face).abs() / v_ax.abs()
-            } else {
-                0.0
-            };
+            let (p_mean, p_err, _, _) = jackknife_beta_eff(&p_blk, invert_su3_u1);
+            let (bp_mean, bp_err, beta_eff, beta_eff_err) =
+                jackknife_beta_eff(&bp_blk, invert_su3_u1);
+            let (t1_m, t2_m, v1_opt, iso_opt, iso_err_opt) =
+                jackknife_perimeter_cancelled_iso(&t1_blk, &t2_blk, min_loop_sig);
             (
                 idx,
                 Su3ScanPoint {
                     continuum_6_over_g0sq: g_inv,
                     beta_lattice: beta,
                     fine_plaquette_mean: p_mean,
+                    fine_plaquette_err: p_err,
                     blocked_plaquette_mean: bp_mean,
-                    beta_eff_blocked: invert_su3_u1(bp_mean.max(0.0)),
-                    isotropy_loop_axial: ax,
-                    isotropy_loop_off_axis: face,
-                    isotropy_area_norm_rel_diff: iso_rel,
+                    blocked_plaquette_err: bp_err,
+                    beta_eff_blocked: beta_eff,
+                    beta_eff_blocked_err: beta_eff_err,
+                    static_potential_t1_loops: t1_m,
+                    static_potential_t2_loops: t2_m,
+                    static_potential_v1: v1_opt,
+                    isotropy_rel_diff: iso_opt,
+                    isotropy_rel_diff_err: iso_err_opt,
                 },
             )
         })
@@ -3023,11 +3445,7 @@ fn run_su3_z4_scan(
     let monotone = points
         .windows(2)
         .all(|w| w[1].fine_plaquette_mean >= w[0].fine_plaquette_mean - 2e-3);
-    let valid_iso: Vec<f64> = points
-        .iter()
-        .filter(|pt| pt.isotropy_loop_axial > 0.02 && pt.isotropy_loop_off_axis > 0.02)
-        .map(|pt| pt.isotropy_area_norm_rel_diff)
-        .collect();
+    let valid_iso: Vec<f64> = points.iter().filter_map(|pt| pt.isotropy_rel_diff).collect();
     let mean_iso = if valid_iso.is_empty() {
         0.0
     } else {
@@ -3042,8 +3460,9 @@ fn run_su3_z4_scan(
         coarse_sites: torus.nc_sites,
         therm_sweeps: therm,
         meas_sweeps: meas,
+        jackknife_blocks: n_blocks,
         plaquette_monotone_increasing: monotone,
-        mean_isotropy_rel_diff: mean_iso,
+        mean_isotropy_rel_diff_resolved: mean_iso,
         points,
     }
 }
@@ -3054,13 +3473,17 @@ fn run_finite_size_cv(
     smoke: bool,
     seed: u64,
 ) -> FiniteSizeSpecificHeatReport {
-    let d4_grid = [2.30, 2.50, 2.65, 2.80, 3.00];
+    // Extended D_4 scan range beta in [1.15, 1.85] (4/g_0^2 in [2.30, 3.70]) so the peak is
+    // strictly bracketed on both T_625 and T_15625.
+    let d4_grid = [2.30, 2.55, 2.75, 2.95, 3.20, 3.50, 3.70];
     let z4_grid = [1.95, 2.10, 2.22, 2.35, 2.50];
-    let (therm_s, meas_s, therm_l, meas_l) = if smoke {
-        (24usize, 40usize, 14usize, 24usize)
+    let (therm_s, meas_s, blk_s, therm_l, meas_l, blk_l) = if smoke {
+        (28usize, 48usize, 12usize, 16usize, 24usize, 8usize)
     } else {
-        (50usize, 80usize, 24usize, 40usize)
+        (50usize, 80usize, 16usize, 24usize, 48usize, 12usize)
     };
+    let len_s = meas_s / blk_s;
+    let len_l = meas_l / blk_l;
 
     // D4 small: T_625 (625 sites, 20,000 triangles)
     let d4_s_pts: Vec<FiniteSizePoint> = d4_grid
@@ -3073,25 +3496,30 @@ fn run_finite_size_cv(
             for _ in 0..therm_s {
                 d4_small.sweep_heatbath_and_or(&mut links, beta, &mut rng);
             }
-            let mut p_sum = 0.0;
-            let mut p2_sum = 0.0;
-            for _ in 0..meas_s {
-                d4_small.sweep_heatbath_and_or(&mut links, beta, &mut rng);
-                let (p, _) = d4_small.measure_fine_plaquettes(&links);
-                p_sum += p;
-                p2_sum += p * p;
+            let mut p_blk = vec![0.0; blk_s];
+            let mut p2_blk = vec![0.0; blk_s];
+            for b in 0..blk_s {
+                let mut sp = 0.0;
+                let mut sp2 = 0.0;
+                for _ in 0..len_s {
+                    d4_small.sweep_heatbath_and_or(&mut links, beta, &mut rng);
+                    let (p, _) = d4_small.measure_fine_plaquettes(&links);
+                    sp += p;
+                    sp2 += p * p;
+                }
+                p_blk[b] = sp / (len_s as f64);
+                p2_blk[b] = sp2 / (len_s as f64);
             }
-            let n = meas_s as f64;
-            let pm = p_sum / n;
-            let pv = (p2_sum / n - pm * pm).max(0.0);
-            let n_plaq = 20000.0;
-            let cv_plaq = beta * beta * n_plaq * pv;
+            let (pm, pe, cv_p, cv_pe) = jackknife_plaq_and_cv(&p_blk, &p2_blk, beta, 20000.0);
             FiniteSizePoint {
                 continuum_4_over_g0sq: g_inv,
                 beta_lattice: beta,
                 plaquette_mean: pm,
-                cv_per_plaquette: cv_plaq,
-                cv_per_site: cv_plaq * 32.0,
+                plaquette_err: pe,
+                cv_per_plaquette: cv_p,
+                cv_per_plaquette_err: cv_pe,
+                cv_per_site: cv_p * 32.0,
+                cv_per_site_err: cv_pe * 32.0,
             }
         })
         .collect();
@@ -3107,25 +3535,30 @@ fn run_finite_size_cv(
             for _ in 0..therm_l {
                 d4_large.sweep_l0_heatbath_and_or(&mut links, beta, &mut rng);
             }
-            let mut p_sum = 0.0;
-            let mut p2_sum = 0.0;
-            for _ in 0..meas_l {
-                d4_large.sweep_l0_heatbath_and_or(&mut links, beta, &mut rng);
-                let p = d4_large.measure_plaquettes_level(&links, 125, &d4_large.shift_l0);
-                p_sum += p;
-                p2_sum += p * p;
+            let mut p_blk = vec![0.0; blk_l];
+            let mut p2_blk = vec![0.0; blk_l];
+            for b in 0..blk_l {
+                let mut sp = 0.0;
+                let mut sp2 = 0.0;
+                for _ in 0..len_l {
+                    d4_large.sweep_l0_heatbath_and_or(&mut links, beta, &mut rng);
+                    let p = d4_large.measure_plaquettes_level(&links, 125, &d4_large.shift_l0);
+                    sp += p;
+                    sp2 += p * p;
+                }
+                p_blk[b] = sp / (len_l as f64);
+                p2_blk[b] = sp2 / (len_l as f64);
             }
-            let n = meas_l as f64;
-            let pm = p_sum / n;
-            let pv = (p2_sum / n - pm * pm).max(0.0);
-            let n_plaq = 500000.0;
-            let cv_plaq = beta * beta * n_plaq * pv;
+            let (pm, pe, cv_p, cv_pe) = jackknife_plaq_and_cv(&p_blk, &p2_blk, beta, 500000.0);
             FiniteSizePoint {
                 continuum_4_over_g0sq: g_inv,
                 beta_lattice: beta,
                 plaquette_mean: pm,
-                cv_per_plaquette: cv_plaq,
-                cv_per_site: cv_plaq * 32.0,
+                plaquette_err: pe,
+                cv_per_plaquette: cv_p,
+                cv_per_plaquette_err: cv_pe,
+                cv_per_site: cv_p * 32.0,
+                cv_per_site_err: cv_pe * 32.0,
             }
         })
         .collect();
@@ -3144,25 +3577,31 @@ fn run_finite_size_cv(
             for _ in 0..therm_s {
                 z4_4.sweep_heatbath_and_or(&mut links, beta, &mut rng);
             }
-            let mut p_sum = 0.0;
-            let mut p2_sum = 0.0;
-            for _ in 0..meas_s {
-                z4_4.sweep_heatbath_and_or(&mut links, beta, &mut rng);
-                let (p, _) = z4_4.measure_fine_plaquettes(&links);
-                p_sum += p;
-                p2_sum += p * p;
+            let mut p_blk = vec![0.0; blk_s];
+            let mut p2_blk = vec![0.0; blk_s];
+            for b in 0..blk_s {
+                let mut sp = 0.0;
+                let mut sp2 = 0.0;
+                for _ in 0..len_s {
+                    z4_4.sweep_heatbath_and_or(&mut links, beta, &mut rng);
+                    let (p, _) = z4_4.measure_fine_plaquettes(&links);
+                    sp += p;
+                    sp2 += p * p;
+                }
+                p_blk[b] = sp / (len_s as f64);
+                p2_blk[b] = sp2 / (len_s as f64);
             }
-            let n = meas_s as f64;
-            let pm = p_sum / n;
-            let pv = (p2_sum / n - pm * pm).max(0.0);
             let n_plaq = (z4_4.n_sites * 6) as f64;
-            let cv_plaq = beta * beta * n_plaq * pv;
+            let (pm, pe, cv_p, cv_pe) = jackknife_plaq_and_cv(&p_blk, &p2_blk, beta, n_plaq);
             FiniteSizePoint {
                 continuum_4_over_g0sq: g_inv,
                 beta_lattice: beta,
                 plaquette_mean: pm,
-                cv_per_plaquette: cv_plaq,
-                cv_per_site: cv_plaq * 6.0,
+                plaquette_err: pe,
+                cv_per_plaquette: cv_p,
+                cv_per_plaquette_err: cv_pe,
+                cv_per_site: cv_p * 6.0,
+                cv_per_site_err: cv_pe * 6.0,
             }
         })
         .collect();
@@ -3178,60 +3617,79 @@ fn run_finite_size_cv(
             for _ in 0..therm_s {
                 z4_8.sweep_heatbath_and_or(&mut links, beta, &mut rng);
             }
-            let mut p_sum = 0.0;
-            let mut p2_sum = 0.0;
-            for _ in 0..meas_s {
-                z4_8.sweep_heatbath_and_or(&mut links, beta, &mut rng);
-                let (p, _) = z4_8.measure_fine_plaquettes(&links);
-                p_sum += p;
-                p2_sum += p * p;
+            let mut p_blk = vec![0.0; blk_s];
+            let mut p2_blk = vec![0.0; blk_s];
+            for b in 0..blk_s {
+                let mut sp = 0.0;
+                let mut sp2 = 0.0;
+                for _ in 0..len_s {
+                    z4_8.sweep_heatbath_and_or(&mut links, beta, &mut rng);
+                    let (p, _) = z4_8.measure_fine_plaquettes(&links);
+                    sp += p;
+                    sp2 += p * p;
+                }
+                p_blk[b] = sp / (len_s as f64);
+                p2_blk[b] = sp2 / (len_s as f64);
             }
-            let n = meas_s as f64;
-            let pm = p_sum / n;
-            let pv = (p2_sum / n - pm * pm).max(0.0);
             let n_plaq = (z4_8.n_sites * 6) as f64;
-            let cv_plaq = beta * beta * n_plaq * pv;
+            let (pm, pe, cv_p, cv_pe) = jackknife_plaq_and_cv(&p_blk, &p2_blk, beta, n_plaq);
             FiniteSizePoint {
                 continuum_4_over_g0sq: g_inv,
                 beta_lattice: beta,
                 plaquette_mean: pm,
-                cv_per_plaquette: cv_plaq,
-                cv_per_site: cv_plaq * 6.0,
+                plaquette_err: pe,
+                cv_per_plaquette: cv_p,
+                cv_per_plaquette_err: cv_pe,
+                cv_per_site: cv_p * 6.0,
+                cv_per_site_err: cv_pe * 6.0,
             }
         })
         .collect();
 
-    let summarize = |label: &str, n_sites: usize, n_plaquettes: usize, pts: Vec<FiniteSizePoint>| {
-        let mut peak_p = -1.0;
-        let mut peak_s = -1.0;
-        let mut peak_b = 0.0;
-        for pt in &pts {
-            if pt.cv_per_plaquette > peak_p {
-                peak_p = pt.cv_per_plaquette;
-                peak_s = pt.cv_per_site;
-                peak_b = pt.beta_lattice;
+    let summarize = |label: &str,
+                     n_sites: usize,
+                     n_plaquettes: usize,
+                     jblocks: usize,
+                     pts: Vec<FiniteSizePoint>| {
+        let mut best_i = 0usize;
+        for (i, pt) in pts.iter().enumerate() {
+            if pt.cv_per_plaquette > pts[best_i].cv_per_plaquette {
+                best_i = i;
             }
         }
+        let peak_interior = best_i > 0 && best_i + 1 < pts.len();
+        let best = &pts[best_i];
         FiniteSizeVolumeScan {
             label: label.to_string(),
             n_sites,
             n_plaquettes,
-            peak_cv_per_plaquette: peak_p,
-            peak_cv_per_site: peak_s,
-            peak_beta: peak_b,
+            jackknife_blocks: jblocks,
+            peak_cv_per_plaquette: best.cv_per_plaquette,
+            peak_cv_per_plaquette_err: best.cv_per_plaquette_err,
+            peak_cv_per_site: best.cv_per_site,
+            peak_beta: best.beta_lattice,
+            peak_is_strictly_interior: peak_interior,
             points: pts,
         }
     };
 
-    let d4_s = summarize("D4_T625", 625, 20000, d4_s_pts);
-    let d4_l = summarize("D4_T15625", 15625, 500000, d4_l_pts);
-    let z4_s = summarize("Z4_L4", 256, 1536, z4_s_pts);
-    let z4_l = summarize("Z4_L8", 4096, 24576, z4_l_pts);
+    let d4_s = summarize("D4_T625", 625, 20000, blk_s, d4_s_pts);
+    let d4_l = summarize("D4_T15625", 15625, 500000, blk_l, d4_l_pts);
+    let z4_s = summarize("Z4_L4", 256, 1536, blk_s, z4_s_pts);
+    let z4_l = summarize("Z4_L8", 4096, 24576, blk_s, z4_l_pts);
 
     let d4_vol_ratio = (d4_l.n_sites as f64) / (d4_s.n_sites as f64);
     let z4_vol_ratio = (z4_l.n_sites as f64) / (z4_s.n_sites as f64);
     let d4_cv_ratio = d4_l.peak_cv_per_plaquette / d4_s.peak_cv_per_plaquette.max(1e-12);
     let z4_cv_ratio = z4_l.peak_cv_per_plaquette / z4_s.peak_cv_per_plaquette.max(1e-12);
+    let d4_cv_ratio_err = d4_cv_ratio
+        * ((d4_l.peak_cv_per_plaquette_err / d4_l.peak_cv_per_plaquette.max(1e-12)).powi(2)
+            + (d4_s.peak_cv_per_plaquette_err / d4_s.peak_cv_per_plaquette.max(1e-12)).powi(2))
+        .sqrt();
+    let z4_cv_ratio_err = z4_cv_ratio
+        * ((z4_l.peak_cv_per_plaquette_err / z4_l.peak_cv_per_plaquette.max(1e-12)).powi(2)
+            + (z4_s.peak_cv_per_plaquette_err / z4_s.peak_cv_per_plaquette.max(1e-12)).powi(2))
+        .sqrt();
     // First-order transition would diverge proportionally to V2/V1 (25x on D4, 16x on Z4).
     let smooth = d4_cv_ratio < 0.25 * d4_vol_ratio && z4_cv_ratio < 0.25 * z4_vol_ratio;
 
@@ -3240,10 +3698,12 @@ fn run_finite_size_cv(
         d4_large: d4_l,
         d4_volume_ratio: d4_vol_ratio,
         d4_peak_cv_ratio_large_over_small: d4_cv_ratio,
+        d4_peak_cv_ratio_err: d4_cv_ratio_err,
         z4_small: z4_s,
         z4_large: z4_l,
         z4_volume_ratio: z4_vol_ratio,
         z4_peak_cv_ratio_large_over_small: z4_cv_ratio,
+        z4_peak_cv_ratio_err: z4_cv_ratio_err,
         smooth_crossover_no_first_order_divergence: smooth,
     }
 }
@@ -3258,11 +3718,12 @@ pub fn run_study(smoke: bool) -> CrossoverBridgeReport {
     let hurwitz = verify_hurwitz_blocking(&d4_torus, seed);
     let window = compute_crossover_window_analytics(&d4_torus);
 
-    let (cont_grid, therm, meas): (Vec<f64>, usize, usize) = if smoke {
+    let (cont_grid, therm, meas, n_blk): (Vec<f64>, usize, usize, usize) = if smoke {
         (
             vec![0.6, 1.0, 1.4, 1.8, 2.1, 2.3, 2.6, 3.0, 3.6, 4.4],
-            22,
-            24,
+            28,
+            36,
+            12,
         )
     } else {
         (
@@ -3270,38 +3731,41 @@ pub fn run_study(smoke: bool) -> CrossoverBridgeReport {
                 0.4, 0.8, 1.2, 1.6, 1.9, 2.1, 2.25, 2.4, 2.6, 2.9, 3.2, 3.6, 4.0, 4.6,
             ],
             80,
-            100,
+            96,
+            16,
         )
     };
 
-    let d4_scan = run_d4_scan(&d4_torus, &cont_grid, therm, meas, seed ^ 0x1111_2222);
-    let z4_scan = run_z4_scan(&z4_torus, &cont_grid, therm, meas, seed ^ 0x3333_4444);
+    let d4_scan = run_d4_scan(&d4_torus, &cont_grid, therm, meas, n_blk, seed ^ 0x1111_2222);
+    let z4_scan = run_z4_scan(&z4_torus, &cont_grid, therm, meas, n_blk, seed ^ 0x3333_4444);
 
     // 2-step iterated Hurwitz norm-5 RG blocking on T_15625 -> T_625 -> T_25.
-    let (rg2_grid, rg2_therm, rg2_meas) = if smoke {
-        (vec![2.6, 3.0, 3.6, 4.4, 5.2], 12usize, 14usize)
+    let (rg2_grid, rg2_therm, rg2_meas, rg2_blk) = if smoke {
+        (vec![2.6, 3.0, 3.6, 4.4, 5.2], 14usize, 16usize, 8usize)
     } else {
-        (vec![2.3, 2.6, 3.0, 3.6, 4.4, 5.2], 24usize, 24usize)
+        (vec![2.3, 2.6, 3.0, 3.6, 4.4, 5.2], 24usize, 32usize, 8usize)
     };
     let two_step_hurwitz_rg = run_two_step_hurwitz_rg(
         &d4_torus_15625,
         &rg2_grid,
         rg2_therm,
         rg2_meas,
+        rg2_blk,
         seed ^ 0x5555_6666,
     );
 
     // SU(3) matched-continuum blocking scan on D4 (625 -> 25) vs Z4 (1296 -> 81).
-    let (su3_grid, su3_therm, su3_meas) = if smoke {
-        (vec![3.6, 5.4, 6.4, 7.2, 8.0, 9.0], 14usize, 14usize)
+    let (su3_grid, su3_therm, su3_meas, su3_blk) = if smoke {
+        (vec![3.6, 5.4, 6.4, 7.2, 8.0, 9.0], 16usize, 24usize, 8usize)
     } else {
-        (vec![3.0, 4.8, 5.6, 6.4, 7.2, 8.0, 9.0], 32usize, 32usize)
+        (vec![3.0, 4.8, 5.6, 6.4, 7.2, 8.0, 9.0], 32usize, 32usize, 8usize)
     };
     let su3_d4_scan = run_su3_d4_scan(
         &d4_torus,
         &su3_grid,
         su3_therm,
         su3_meas,
+        su3_blk,
         seed ^ 0x7777_8888,
     );
     let su3_z4_scan = run_su3_z4_scan(
@@ -3309,51 +3773,85 @@ pub fn run_study(smoke: bool) -> CrossoverBridgeReport {
         &su3_grid,
         su3_therm,
         su3_meas,
+        su3_blk,
         seed ^ 0x9999_AAAA,
     );
 
     // Finite-size specific-heat peak comparison across two volumes on D4 (625 vs 15,625) and Z4 (256 vs 4,096).
     let finite_size_cv = run_finite_size_cv(&d4_torus, &d4_torus_15625, smoke, seed ^ 0xBBBB_CCCC);
 
+    // Evaluate matched-coupling isotropy strictly on the EXACT SAME continuum couplings where
+    // BOTH D_4 and Z^4 resolve all 8 static-potential loops.
+    let mut su2_d4_matched = Vec::new();
+    let mut su2_z4_matched = Vec::new();
+    for (pd, pz) in d4_scan.points.iter().zip(z4_scan.points.iter()) {
+        if let (Some(id), Some(iz)) = (pd.isotropy_rel_diff, pz.isotropy_rel_diff) {
+            su2_d4_matched.push(id);
+            su2_z4_matched.push(iz);
+        }
+    }
+    let su2_d4_mean = if su2_d4_matched.is_empty() {
+        0.0
+    } else {
+        su2_d4_matched.iter().sum::<f64>() / (su2_d4_matched.len() as f64)
+    };
+    let su2_z4_mean = if su2_z4_matched.is_empty() {
+        0.0
+    } else {
+        su2_z4_matched.iter().sum::<f64>() / (su2_z4_matched.len() as f64)
+    };
+
+    let mut su3_d4_matched = Vec::new();
+    let mut su3_z4_matched = Vec::new();
+    for (pd, pz) in su3_d4_scan.points.iter().zip(su3_z4_scan.points.iter()) {
+        if let (Some(id), Some(iz)) = (pd.isotropy_rel_diff, pz.isotropy_rel_diff) {
+            su3_d4_matched.push(id);
+            su3_z4_matched.push(iz);
+        }
+    }
+    let su3_d4_mean = if su3_d4_matched.is_empty() {
+        0.0
+    } else {
+        su3_d4_matched.iter().sum::<f64>() / (su3_d4_matched.len() as f64)
+    };
+    let su3_z4_mean = if su3_z4_matched.is_empty() {
+        0.0
+    } else {
+        su3_z4_matched.iter().sum::<f64>() / (su3_z4_matched.len() as f64)
+    };
+
     let mut comparison_summary = BTreeMap::new();
-    comparison_summary.insert(
-        "d4_mean_isotropy_rel_diff".to_string(),
-        d4_scan.mean_isotropy_rel_diff_across_crossover,
-    );
-    comparison_summary.insert(
-        "z4_mean_isotropy_rel_diff".to_string(),
-        z4_scan.mean_isotropy_rel_diff_across_crossover,
-    );
-    let iso_improvement = if d4_scan.mean_isotropy_rel_diff_across_crossover > 1e-12 {
-        z4_scan.mean_isotropy_rel_diff_across_crossover
-            / d4_scan.mean_isotropy_rel_diff_across_crossover
+    comparison_summary.insert("su2_matched_isotropy_point_count".to_string(), su2_d4_matched.len() as f64);
+    comparison_summary.insert("d4_matched_mean_isotropy_rel_diff".to_string(), su2_d4_mean);
+    comparison_summary.insert("z4_matched_mean_isotropy_rel_diff".to_string(), su2_z4_mean);
+    let iso_improvement = if su2_d4_mean > 1e-12 {
+        su2_z4_mean / su2_d4_mean
     } else {
         0.0
     };
     comparison_summary.insert(
-        "wilson_loop_isotropy_improvement_z4_over_d4".to_string(),
+        "su2_matched_isotropy_ratio_z4_over_d4".to_string(),
         iso_improvement,
     );
-    comparison_summary.insert(
-        "su3_d4_mean_isotropy_rel_diff".to_string(),
-        su3_d4_scan.mean_isotropy_rel_diff,
-    );
-    comparison_summary.insert(
-        "su3_z4_mean_isotropy_rel_diff".to_string(),
-        su3_z4_scan.mean_isotropy_rel_diff,
-    );
-    let su3_iso_improvement = if su3_d4_scan.mean_isotropy_rel_diff > 1e-12 {
-        su3_z4_scan.mean_isotropy_rel_diff / su3_d4_scan.mean_isotropy_rel_diff
+    comparison_summary.insert("su3_matched_isotropy_point_count".to_string(), su3_d4_matched.len() as f64);
+    comparison_summary.insert("su3_d4_matched_mean_isotropy_rel_diff".to_string(), su3_d4_mean);
+    comparison_summary.insert("su3_z4_matched_mean_isotropy_rel_diff".to_string(), su3_z4_mean);
+    let su3_iso_improvement = if su3_d4_mean > 1e-12 {
+        su3_z4_mean / su3_d4_mean
     } else {
         0.0
     };
     comparison_summary.insert(
-        "su3_wilson_loop_isotropy_improvement_z4_over_d4".to_string(),
+        "su3_matched_isotropy_ratio_z4_over_d4".to_string(),
         su3_iso_improvement,
     );
     comparison_summary.insert(
         "strong_continuum_extension_ratio_d4_over_z4".to_string(),
         window.strong_continuum_extension_ratio_d4_over_z4,
+    );
+    comparison_summary.insert(
+        "window_ratio_d4_over_z4".to_string(),
+        window.window_ratio_d4_over_z4,
     );
     comparison_summary.insert(
         "d4_peak_specific_heat_per_site".to_string(),
@@ -3399,15 +3897,22 @@ pub fn run_study(smoke: bool) -> CrossoverBridgeReport {
             && hurwitz.su3_gauge_covariance_max_err < 1e-12
             && two_step_hurwitz_rg.two_step_su2_gauge_cov_max_err < 1e-12,
         finite_volume_mc_smooth_crossover_observed: smooth_ok,
-        unbridged_analytic_gap_d4_beta: [window.d4_beta_strong_kp, window.d4_beta_weak_peierls],
-        unbridged_analytic_gap_z4_beta: [window.z4_beta_strong_kp, window.z4_beta_weak_peierls],
+        unbridged_analytic_gap_d4_beta: [
+            window.d4_beta_strong_kp,
+            window.d4_beta_weak_heuristic_peierls,
+        ],
+        unbridged_analytic_gap_z4_beta: [
+            window.z4_beta_strong_kp,
+            window.z4_beta_weak_heuristic_peierls,
+        ],
         remaining_analytic_obstruction: format!(
-            "Analytic strong-coupling convergence stops at beta_strong(D4) = {:.5} (4/g_0^2 = {:.5}) while small-field Balaban Peierls stability starts at beta_weak(D4) = {:.3}; bridging the intermediate window [{:.5}, {:.3}] uniformly in volume without numerical Monte Carlo remains open.",
+            "Analytic strong-coupling Kotecky-Preiss convergence stops at beta_strong(D4) = {:.5} (4/g_0^2 = {:.5}) while the heuristic single-plaquette Peierls small-field threshold starts at beta_weak(D4) = {:.3} (4/g_0^2 = {:.3}, ratio {:.1} vs {:.1} on Z^4); bridging the intermediate window uniformly in volume without numerical Monte Carlo remains open.",
             window.d4_beta_strong_kp,
             window.d4_continuum_4_over_g0sq_strong,
-            window.d4_beta_weak_peierls,
-            window.d4_beta_strong_kp,
-            window.d4_beta_weak_peierls
+            window.d4_beta_weak_heuristic_peierls,
+            window.d4_continuum_4_over_g0sq_weak_peierls,
+            window.d4_window_ratio_weak_over_strong,
+            window.z4_window_ratio_weak_over_strong
         ),
     };
 
@@ -3561,12 +4066,55 @@ mod tests {
         assert_eq!(w.z4_edge_adjacent_plaquettes, 20);
         assert!(w.d4_beta_strong_kp > w.d4_beta_strong_rational_lower);
         assert!(w.z4_beta_strong_kp > w.z4_beta_strong_rational_lower);
-        assert!(w.d4_beta_strong_kp < w.d4_beta_weak_peierls);
-        assert!(w.z4_beta_strong_kp < w.z4_beta_weak_peierls);
+        assert!(w.d4_beta_strong_kp < w.d4_beta_weak_heuristic_peierls);
+        assert!(w.z4_beta_strong_kp < w.z4_beta_weak_heuristic_peierls);
         assert!(
             w.strong_continuum_extension_ratio_d4_over_z4 > 1.85
                 && w.strong_continuum_extension_ratio_d4_over_z4 < 1.96
         );
+        // Unit-consistent window ratio is ~6.3% wider on D4 (744.0 vs 699.7).
+        assert!(w.d4_window_ratio_weak_over_strong > w.z4_window_ratio_weak_over_strong);
+        assert!((w.window_ratio_d4_over_z4 - 1.0633).abs() < 0.01);
+    }
+
+    #[test]
+    fn perimeter_cancelled_cornell_isotropy_vanishes_on_exact_continuum_potential() {
+        // Test arbitrary continuum Cornell potential V(r) = V0 + sigma * r - alpha / r
+        // plus arbitrary per-link spatial perimeter self-energy mu_s * L_k and corner constant c_0:
+        // W(r_k, T) = exp(-T * V(r_k) - mu_s * L_k - c_0).
+        let radii = [1.0, 2.0f64.sqrt(), 3.0f64.sqrt(), 2.0];
+        let link_lens = [1.0, 2.0, 3.0, 2.0];
+        let v0 = 0.73;
+        let sigma = 0.28;
+        let alpha = 0.19;
+        let mu_s = 0.41;
+        let c0 = 0.12;
+        let mut w1 = [0.0; 4];
+        let mut w2 = [0.0; 4];
+        for k in 0..4 {
+            let vk = v0 + sigma * radii[k] - alpha / radii[k];
+            let perim = mu_s * link_lens[k] + c0;
+            w1[k] = (-vk - perim).exp();
+            w2[k] = (-2.0 * vk - perim).exp();
+        }
+        let (delta, v_rec) =
+            compute_perimeter_cancelled_iso(w1, w2, 1e-6).expect("resolved synthetic potential");
+        assert!(delta < 1e-13, "continuum Cornell residual should vanish, got {delta}");
+        for k in 0..4 {
+            let expected = v0 + sigma * radii[k] - alpha / radii[k];
+            assert!((v_rec[k] - expected).abs() < 1e-12);
+        }
+        // Strong-coupling Z^4 taxicab breaking V = sigma * [1, 2, 3, 2] must produce large signal.
+        let mut sw1 = [0.0; 4];
+        let mut sw2 = [0.0; 4];
+        let taxicab: [f64; 4] = [1.0, 2.0, 3.0, 2.0];
+        for k in 0..4 {
+            sw1[k] = (-0.5f64 * taxicab[k]).exp();
+            sw2[k] = (-1.0f64 * taxicab[k]).exp();
+        }
+        let (sc_delta, _) =
+            compute_perimeter_cancelled_iso(sw1, sw2, 1e-6).expect("resolved taxicab");
+        assert!(sc_delta > 0.20, "strong-coupling Z^4 anisotropy should be large, got {sc_delta}");
     }
 
     #[test]

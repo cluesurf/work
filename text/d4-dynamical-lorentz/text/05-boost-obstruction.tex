@@ -1,12 +1,12 @@
 \section{Boost Obstruction}
 \label{sec:boost}
 
-Every spatial rotation $R \in \mathrm{SO}(4)$ leaves the timelike clock normal $u^\mu = (1, \mathbf{0})$ fixed. That single geometric fact separates spatial rotational restoration from full Lorentz boost invariance. Even when a Poisson sprinkling or a deterministic Hurwitz odometer suppresses spatial dispersion anisotropy below $10^{-6}$, stepping time on a global discrete tick $\Delta t > 0$ enforces the discrete leapfrog dispersion relation
+Every spatial rotation $R \in \mathrm{SO}(4)$ leaves the $(4+1)$-dimensional timelike clock normal $u^\mu = (1, \mathbf{0}) \in \mathbb{R}^{4,1}$ fixed. That single geometric fact separates spatial rotational restoration from full Lorentz boost invariance. Even when a Poisson sprinkling or a deterministic Hurwitz odometer suppresses spatial dispersion anisotropy below $10^{-6}$, stepping time on a global discrete tick $\Delta t > 0$ enforces the discrete leapfrog dispersion relation
 \begin{equation}
 \label{eq:fixed-clock-disp}
 \frac{4}{\Delta t^2} \sin^2\!\left(\frac{\omega \Delta t}{2}\right) \;=\; m^2 + \Lambda_L(\mathbf{k}),
 \end{equation}
-which strictly breaks $\mathrm{SO}^+(3,1)$ boosts at $O(\Delta t^2)$ for every nonzero frequency $\omega > 0$.
+which strictly breaks continuous $\mathrm{SO}^+(4,1)$ boosts (and their $\mathrm{SO}^+(3,1)$ restriction on any three-dimensional spatial slice) at $O(\Delta t^2)$ for every nonzero frequency $\omega > 0$.
 
 \subsection{Exact Symmetry Separation}
 
@@ -22,7 +22,7 @@ D_{\mathrm{quart}}(m, \mathbf{k}) \;=\; m^2 + \frac{1}{12}\sum_{r \in \Phi_{D_4}
 \end{equation}
 let $Q_{\mathbb{Z}^4}(\mathbf{k}) = \sum_\mu k_\mu^4$ be the $\mathbb{Z}^4$ quartic anisotropy functional, and let $R_{q_5}^2, H_4^+, H_4^-$ be the rational orthogonal maps in~\eqref{eq:rq5-matrix} and~\eqref{eq:hadamard-frames}. Then:
 \begin{enumerate}
-\item (\emph{Exact Hurwitz and $24$-cell frame averaging}) For every $\mathbf{k} \in \mathbb{R}^4$, $|L_{q_5} \mathbf{k}|^2 = 5 |\mathbf{k}|^2$, $|R_{q_5}^2 \mathbf{k}|^2 = |\mathbf{k}|^2$ with $R_{q_5}^2(1,0,0,0) = (-3/5, 4/5, 0, 0) \ne (1,0,0,0)$, and the three-frame $24$-cell average cancels $\mathbb{Z}^4$ quartic anisotropy identically:
+\item (\emph{Exact Hurwitz and $24$-cell frame averaging}) For every $\mathbf{k} \in \mathbb{R}^4$, $|L_{q_5} \mathbf{k}|^2 = 5 |\mathbf{k}|^2$, $|R_{q_5}^2 \mathbf{k}|^2 = |\mathbf{k}|^2$ with $R_{q_5}^2(1,0,0,0) = (-3/5, 4/5, 0, 0)$ (first coordinate $-3/5 \ne 1$), and the three-frame $24$-cell average cancels $\mathbb{Z}^4$ quartic anisotropy identically:
 \begin{equation}
 \label{eq:three-frame-cancel}
 \frac{1}{3}\Bigl(Q_{\mathbb{Z}^4}(\mathbf{k}) + Q_{\mathbb{Z}^4}(H_4^+ \mathbf{k}) + Q_{\mathbb{Z}^4}(H_4^- \mathbf{k})\Bigr) \;=\; \frac{1}{2} |\mathbf{k}|^4.
@@ -38,33 +38,53 @@ the continuum Lorentz invariant is strictly violated:
 \label{eq:boost-strict-pos}
 \omega^2 - |\mathbf{k}|^2 - m^2 \;=\; \omega^2 - \frac{4}{\Delta t^2}\sin^2\!\left(\frac{\omega \Delta t}{2}\right) \;>\; 0.
 \end{equation}
-At $O(\Delta t^2)$ with $\Delta t = 1$, $D_{\mathrm{quart}}$ yields $\omega^2 - |\mathbf{k}|^2 - m^2 = \tfrac{1}{12}(\omega^4 - |\mathbf{k}|^4)$, giving the explicit boost residual $1/4$ at $m = 1$, $\mathbf{k} = (1, 0, 0, 0)$.
+At $O(\Delta t^2)$ with $\Delta t = 1$, $D_{\mathrm{quart}}$ obeys $\omega^2 - |\mathbf{k}|^2 - m^2 = \tfrac{1}{12}(\omega^4 - |\mathbf{k}|^4)$. Evaluating this identity perturbatively on the continuum mass shell $\omega_0^2 = m^2 + |\mathbf{k}|^2$ at $m = 1$, $\mathbf{k} = (1, 0, 0, 0)$ yields the leading-order boost residual $1/4$, whereas solving the quartic equation exactly gives $\omega^2 = 6 - \sqrt{13}$ and exact residual $4 - \sqrt{13} \approx 0.3944$.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-Direct expansion verifies $|L_{q_5} \mathbf{k}|^2 = 5|\mathbf{k}|^2$ and orthogonality of $R_{q_5}^2$, $H_4^+$, and $H_4^-$. Expanding the quartic sums over the four rows of $H_4^+$ and $H_4^-$ produces $\tfrac{1}{4}\sum k_\mu^4 + \tfrac{3}{2}\sum_{\mu < \nu} k_\mu^2 k_\nu^2 \pm 6 k_0 k_1 k_2 k_3$ with opposite cross-term signs, so adding $Q_{\mathbb{Z}^4}(\mathbf{k})$ and dividing by $3$ cancels the $k_0 k_1 k_2 k_3$ term and leaves $\tfrac{1}{2}(\sum k_\mu^2)^2$. Part~(2) follows from Theorem~\ref{thm:moment4}, which collapses $D_{\mathrm{quart}}(m, \mathbf{k})$ to $m^2 + |\mathbf{k}|^2 - \tfrac{1}{12}|\mathbf{k}|^4$. For Part~(3), $|R_j \mathbf{k}|^2 = |\mathbf{k}|^2$ for every $j$, reducing the right-hand side of~\eqref{eq:frame-avg-clock} to $m^2 + |\mathbf{k}|^2$. By the fourth-order cosine Taylor bound on $0 < \omega \Delta t \le 2$ and $\sin^2 \le 1$ for $\omega \Delta t > 2$, $4\sin^2(\omega \Delta t / 2) < (\omega \Delta t)^2$ holds for all $\omega \Delta t > 0$. Dividing by $\Delta t^2 > 0$ forces~\eqref{eq:boost-strict-pos}~\cite{pollard2026repo}.
+Direct expansion verifies $|L_{q_5} \mathbf{k}|^2 = 5|\mathbf{k}|^2$ and orthogonality of $R_{q_5}^2$, $H_4^+$, and $H_4^-$. Expanding the quartic sums over the four rows of $H_4^+$ and $H_4^-$ produces
+\[
+Q_{\mathbb{Z}^4}(H_4^\pm \mathbf{k}) \;=\; \frac{1}{4}\sum_{\mu=0}^{3} k_\mu^4 + \frac{3}{2}\sum_{\mu < \nu} k_\mu^2 k_\nu^2 \pm 6 k_0 k_1 k_2 k_3,
+\]
+so adding $Q_{\mathbb{Z}^4}(\mathbf{k})$ and dividing by $3$ cancels the $\pm 6 k_0 k_1 k_2 k_3$ cross term and leaves $\tfrac{1}{2}|\mathbf{k}|^4$. Part~(2) follows from Theorem~\ref{thm:moment4}, which collapses $D_{\mathrm{quart}}$ to
+\[
+D_{\mathrm{quart}}(m, \mathbf{k}) \;=\; m^2 + |\mathbf{k}|^2 - \frac{1}{12}|\mathbf{k}|^4.
+\]
+For Part~(3), $|R_j \mathbf{k}|^2 = |\mathbf{k}|^2$ for every $j$, reducing the right-hand side of~\eqref{eq:frame-avg-clock} to $m^2 + |\mathbf{k}|^2$. By the fourth-order cosine Taylor bound on $0 < \omega \Delta t \le 2$ and $\sin^2 \le 1$ for $\omega \Delta t > 2$, we have $4\sin^2(\omega \Delta t / 2) < (\omega \Delta t)^2$ for all $\omega \Delta t > 0$. Dividing by $\Delta t^2 > 0$ yields~\eqref{eq:boost-strict-pos}. At $O(\Delta t^2)$ with $\Delta t = 1$, substituting $\omega_0^2 = m^2 + |\mathbf{k}|^2 = 2$ at $m = 1$, $|\mathbf{k}|^2 = 1$ gives
+\[
+\frac{1}{12}\bigl(\omega_0^4 - |\mathbf{k}|^4\bigr) \;=\; \frac{1}{12}\bigl((1 + 1)^2 - 1^2\bigr) \;=\; \frac{1}{4},
+\]
+while solving $\omega^2 - \tfrac{1}{12}\omega^4 = \tfrac{23}{12}$ directly gives $\omega^2 = 6 - \sqrt{13}$ and $\omega^2 - |\mathbf{k}|^2 - m^2 = 4 - \sqrt{13}$~\cite{pollard2026repo}.
 \end{proof}
 
-\subsection{Head-to-Head Radiative Audit}
+\subsection{Head-to-Head Radiative Proxy Audit}
 
-Theorem~\ref{thm:spatial-vs-boost} predicts a sharp numerical split when we evaluate one-loop radiative speed-splitting proxies across all four clock schedules. Following the Collins-Perez-Sudarsky-Urrutia-Vucetich effective-field-theory estimate~\cite{collins2004,mattingly2005}, a preferred foliation $u^\mu$ with spatial dispersion spread $\delta_{\mathrm{spatial}} = |\Delta c(\hat{k})/c|$ and boost-frame temporal group-velocity shift
+Theorem~\ref{thm:spatial-vs-boost} predicts a sharp numerical split when we evaluate a low-momentum algebraic radiative sensitivity proxy across all four clock schedules. Motivated by the preferred-foliation scaling of Collins et al.~\cite{collins2004,mattingly2005}, we combine the low-momentum spatial dispersion spread $\delta_{\mathrm{spatial}}(|\mathbf{k}| = 0.40) = |\Delta c(\hat{k})/c|$ with the boost-frame temporal group-velocity shift evaluated at boosted probe momentum $\mathbf{k}(v) = (\gamma m v + 0.12)\hat{k}$ (where the fixed $0.12$ probe offset keeps the group velocity nonzero at $v = 0$):
 \begin{equation}
 \label{eq:boost-shift-def}
-\delta_{\mathrm{foliation}}(\Delta t, v) \;=\; \max_{\hat{k}} \left|\frac{1}{\cos\bigl(\omega(\mathbf{k}(v))\Delta t / 2\bigr)} - 1\right|
+\delta_{\mathrm{foliation}}(\Delta t, v) \;=\; \max_{\hat{k}} \left|\frac{1}{\cos\bigl(\omega(\mathbf{k}(v))\Delta t / 2\bigr)} - 1\right|,
+\qquad
+\Delta c^{(1)}_{\mathrm{proxy}}(\alpha) \;=\; \frac{\alpha}{\pi}\Bigl(\delta_{\mathrm{spatial}} + \delta_{\mathrm{foliation}}\Bigr).
 \end{equation}
-generates a one-loop radiative speed renormalization proxy $\Delta c^{(1)}(\alpha) = (\alpha / \pi)(\delta_{\mathrm{spatial}} + \delta_{\mathrm{foliation}})$ at coupling $\alpha$. Evaluating this proxy at reference momentum $|\mathbf{k}| = 0.40$, rest mass $m = 0.60$, clock tick $\Delta t = 0.45$, boost velocity $v = 0.40$ ($\gamma = 1.091$), and both electromagnetic coupling $\alpha_{\mathrm{em}} = 1/137.036$ and a strong-coupling proxy $\alpha = 0.10$ yields Table~\ref{tab:four-clock} and Figure~\ref{fig:four-clock-bars}.
+We emphasize an essential distinction: $\Delta c^{(1)}_{\mathrm{proxy}}(\alpha)$ is an algebraic infrared sensitivity proxy evaluated at $|\mathbf{k}| = 0.40$, not a full ultraviolet-integrated one-loop QED self-energy as in Collins et al.~\cite{collins2004}. A genuine one-loop QED diagram integrates over internal momenta across the entire Brillouin zone up to $|\mathbf{p}| \sim \pi / a$, where the low-momentum $O(a^4 |\mathbf{k}|^4)$ expansion breaks down and $O(1)$ zone-edge lattice anisotropy can still feed an $O(\alpha / \pi)$ speed splitting into the infrared regardless of low-$|\mathbf{k}|$ $O(a^4)$ suppression.
+
+For Table~\ref{tab:four-clock}, we evaluate~\eqref{eq:boost-shift-def} at $|\mathbf{k}| = 0.40$, $m = 0.60$, $\Delta t = 0.45$, and $v = 0.40$ ($\gamma = 1.091$) for both electromagnetic coupling $\alpha_{\mathrm{em}} = 1/137.036$ and a strong-coupling benchmark $\alpha = 0.10$. For the asynchronous causal-queue row, we form a composite spatial spread by adding the live $\Delta t = 0.04$ hash-balanced BCH residual measured at $|\mathbf{k}| = 0.55$ (Table~\ref{tab:async-live}), rescaled quadratically to $|\mathbf{k}| = 0.40$, onto the fixed-lattice spatial spread and pairing it with the common $\Delta t = 0.45$ boost shift:
+\begin{equation}
+\label{eq:async-composite}
+\delta_{\mathrm{spatial,async}}(0.40) \;=\; \delta_{\mathrm{spatial,fixed}}(0.40) + \delta_{\mathrm{BCH}}(0.55)\left(\frac{0.40}{0.55}\right)^2.
+\end{equation}
 
 \begin{table}[tb]
 \centering
-\caption{Four-clock head-to-head Lorentz-invariance violation audit on $D_4$ versus $\mathbb{Z}^4$ at $|\mathbf{k}| = 0.40$, $m = 0.60$, $\Delta t = 0.45$, and boost velocity $v = 0.40$~\cite{pollard2026repo}.}
+\caption{Four-clock head-to-head Lorentz-invariance violation audit on $D_4$ versus $\mathbb{Z}^4$ at $|\mathbf{k}| = 0.40$, $m = 0.60$, $\Delta t = 0.45$, and boost velocity $v = 0.40$, reporting the low-momentum algebraic sensitivity proxy~\eqref{eq:boost-shift-def}~\cite{pollard2026repo}.}
 \label{tab:four-clock}
 \scriptsize
 \renewcommand{\arraystretch}{1.04}
-\setlength{\tabcolsep}{2.8pt}
+\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{@{}llrrrrrr@{}}
 \toprule
-Clock schedule & Lat. & Spatial $|\Delta c/c|$ & Boost shift & 1L spat. ($\alpha_{\mathrm{em}}$) & 1L tot. ($\alpha_{\mathrm{em}}$) & 1L tot. ($\alpha{=}0.1$) & vs fixed \\
+Clock schedule & Lat. & Spatial $|\Delta c/c|$ & Boost shift & Proxy spat. ($\alpha_{\mathrm{em}}$) & Proxy tot. ($\alpha_{\mathrm{em}}$) & Proxy tot. ($\alpha{=}0.1$) & vs fixed \\
 \midrule
 Fixed synchronous         & $D_4$ & $9.027 \times 10^{-5}$ & $1.301 \times 10^{-2}$ & $2.097 \times 10^{-7}$ & $3.043 \times 10^{-5}$ & $4.169 \times 10^{-4}$ & $1.0\times$ \\
 Fixed synchronous         & $\mathbb{Z}^4$ & $1.510 \times 10^{-2}$ & $1.304 \times 10^{-2}$ & $3.507 \times 10^{-5}$ & $6.537 \times 10^{-5}$ & $8.957 \times 10^{-4}$ & $1.0\times$ \\
@@ -81,7 +101,7 @@ Hurwitz LPS ($N = 750$)   & $\mathbb{Z}^4$ & $4.597 \times 10^{-4}$ & $1.304 \ti
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:four-clock} makes the separation clear. Focusing strictly on the spatial radiative column at $\alpha_{\mathrm{em}}$, moving from fixed-clock $\mathbb{Z}^4$ ($3.507 \times 10^{-5}$) to fixed-clock $D_4$ ($2.097 \times 10^{-7}$) cuts directional radiative splitting by $167\times$, and adding deterministic norm-$5$ Hurwitz LPS averaging pushes it another $104\times$ lower to $2.011 \times 10^{-9}$ (a combined $17{,}440\times$ reduction, matching $2048$-sample Poisson sprinkling at $1.927 \times 10^{-9}$). Yet the total one-loop column hits an immovable floor at $3.022 \times 10^{-5}$ ($\alpha_{\mathrm{em}}$) and $4.141 \times 10^{-4}$ ($\alpha = 0.10$) across both Poisson and Hurwitz schedules, pinned entirely by the $1.301 \times 10^{-2}$ preferred-foliation boost shift.
+Table~\ref{tab:four-clock} and Figure~\ref{fig:four-clock-bars}a display the separation starkly. In the spatial proxy column at $\alpha_{\mathrm{em}}$, switching from fixed-clock $\mathbb{Z}^4$ to fixed-clock $D_4$ cuts directional anisotropy by $167\times$, and adding deterministic norm-$5$ Hurwitz LPS averaging lowers it another $104\times$ (a combined $17{,}440\times$ reduction matching $2048$-sample Poisson sprinkling). Yet the total proxy column hits an immovable floor across both Poisson and Hurwitz schedules, pinned entirely by the $1.301 \times 10^{-2}$ preferred-foliation boost shift.
 
 \begin{figure}[tb]
 \centering
@@ -89,8 +109,8 @@ Table~\ref{tab:four-clock} makes the separation clear. Focusing strictly on the 
   % Outer frame
   \draw[twZincRule, rounded corners=3pt, line width=0.6pt] (-0.36, -0.52) rectangle (16.45, 4.82);
 
-  % Panel (a): 1-loop Radiative Speed Splitting (alpha_em): Spatial vs Total Floor
-  \node[anchor=west, font=\small\bfseries, text=twZincInk] at (0.04, 4.44) {(a) One-Loop Radiative Splitting ($\alpha_{\mathrm{em}}$)};
+  % Panel (a): Low-momentum Radiative Proxy (alpha_em): Spatial vs Total Floor
+  \node[anchor=west, font=\small\bfseries, text=twZincInk] at (0.04, 4.44) {(a) Low-$|\mathbf{k}|$ Radiative Proxy ($\alpha_{\mathrm{em}}$)};
 
   \draw[twZincInk, ->, line width=0.8pt] (1.38, 0.62) -- (7.78, 0.62);
   \draw[twZincInk, ->, line width=0.8pt] (1.38, 0.62) -- (1.38, 4.08);
@@ -101,13 +121,13 @@ Table~\ref{tab:four-clock} makes the separation clear. Focusing strictly on the 
     \draw[twZincRule!60, line width=0.4pt] (1.39, \y) -- (7.60, \y);
     \node[anchor=east, font=\scriptsize, text=twZinc] at (1.22, \y) {$10^{\exp}$};
   }
-  \node[font=\scriptsize\bfseries, text=twZincInk, rotate=90] at (0.18, 2.30) {$\Delta c^{(1)}(\alpha_{\mathrm{em}})$};
+  \node[font=\scriptsize\bfseries, text=twZincInk, rotate=90] at (0.18, 2.30) {$\Delta c^{(1)}_{\mathrm{proxy}}(\alpha_{\mathrm{em}})$};
 
   % Persistent boost floor: 3.022e-5 -> log10 = -4.520 -> y = 0.62 + 0.64*4.480 = 3.49
   \draw[twViolet, dashed, line width=1.1pt] (1.42, 3.49) -- (7.58, 3.49);
   \node[anchor=west, font=\tiny\bfseries, text=twViolet, fill=white, inner sep=1pt] at (4.35, 3.74) {Boost floor ($3.02 \times 10^{-5}$)};
 
-  % Bars for spatial 1-loop alpha_em:
+  % Bars for spatial proxy alpha_em:
   \foreach \x/\yd/\yz/\lbl in {
     1.62/2.11/3.53/Fixed,
     3.12/3.20/3.61/Async,
@@ -128,7 +148,7 @@ Table~\ref{tab:four-clock} makes the separation clear. Focusing strictly on the 
   \draw[twPink, line width=0.7pt] (6.08, 2.94) rectangle (6.36, 3.12);
   \node[anchor=west, font=\tiny\bfseries, text=twPink, fill=white, inner sep=1pt] at (6.42, 3.03) {$\mathbb{Z}^4$ spat.};
 
-  \node[font=\scriptsize, text=twZinc] at (4.55, -0.16) {Spatial LIV drops $17{,}440\times$, boost floor fixed};
+  \node[font=\scriptsize, text=twZinc] at (4.55, -0.16) {Spatial proxy drops $17{,}440\times$, boost floor fixed};
 
   % Divider
   \draw[twZincRule, line width=0.6pt] (8.06, -0.34) -- (8.06, 4.62);
@@ -146,7 +166,7 @@ Table~\ref{tab:four-clock} makes the separation clear. Focusing strictly on the 
     \draw[twZincRule!60, line width=0.4pt] (9.43, \yy) -- (15.90, \yy);
     \node[anchor=east, font=\scriptsize, text=twZinc] at (9.26, \yy) {$\lbl$};
   }
-  \node[font=\scriptsize\bfseries, text=twZincInk, rotate=90] at (8.42, 2.30) {Total speed split};
+  \node[font=\scriptsize\bfseries, text=twZincInk, rotate=90] at (8.42, 2.30) {Combined split $\Delta c_{\mathrm{tot}}$};
 
   % x: v = 0.0, 0.2, 0.4, 0.6 at x = 10.0, 11.8, 13.6, 15.4
   \foreach \lbl/\x in {0.0/10.0, 0.2/11.8, 0.4/13.6, 0.6/15.4} {
@@ -180,22 +200,36 @@ Table~\ref{tab:four-clock} makes the separation clear. Focusing strictly on the 
   }
   \node[anchor=west, font=\scriptsize\bfseries, text=twEmerald, fill=white, inner sep=1pt] at (10.22, 0.86) {$D_4$ recoil ($1.56\times$ lower at $v{=}0.6$)};
 \end{tikzpicture}
-\caption{Separation of spatial and boost-foliation Lorentz violation~\cite{pollard2026repo}. (a) Spatial one-loop radiative splitting ($\alpha_{\mathrm{em}}$) plunges from $3.51 \times 10^{-5}$ (fixed $\mathbb{Z}^4$) to $2.01 \times 10^{-9}$ (Hurwitz LPS $D_4$), while total radiative splitting remains pinned at the $3.02 \times 10^{-5}$ global-clock floor. (b) Recoil-coupled proper-time dilation ($\Delta t_{\mathrm{eff}} = \Delta t / \gamma$) flattens the boost curve on $D_4$ ($1.56\times$ lower splitting at $v = 0.6$) without removing the finite-$\Delta t$ cutoff residual.}
+\caption{Separation of spatial and boost-foliation Lorentz violation~\cite{pollard2026repo}. (a) Low-momentum spatial radiative sensitivity proxy $\Delta c^{(1)}_{\mathrm{proxy}}(\alpha_{\mathrm{em}})$ drops from $3.51 \times 10^{-5}$ (fixed $\mathbb{Z}^4$) to $2.01 \times 10^{-9}$ (Hurwitz LPS $D_4$), while the total proxy remains pinned at the $3.02 \times 10^{-5}$ global-clock floor. (b) Recoil-coupled proper-time dilation ($\Delta t_{\mathrm{eff}} = \Delta t / \gamma$) reduces combined boost speed splitting on $D_4$ by a modest $1.56\times$ at $v = 0.6$, leaving $1.16 \times 10^{-2}$ and a strictly positive cutoff residual.}
 \label{fig:four-clock-bars}
 \end{figure}
 
 \subsection{Recoil Coupling}
 
-Because spatial rotations commute with $\Delta t$, reducing boost-dependent splitting requires coupling the local clock tick to the Lorentz factor $\gamma = (1 - v^2)^{-1/2}$ of a boosted excitation: $\Delta t_{\mathrm{eff}} = \Delta t / \gamma$. Doing so cancels the leading $\gamma$ growth inside the sine argument $(\gamma m)(\Delta t / \gamma) = m \Delta t$, lowering $D_4$'s total boost speed splitting from $1.309 \times 10^{-2}$ to $1.098 \times 10^{-2}$ at $v = 0.4$ ($1.193\times$ reduction) and from $1.799 \times 10^{-2}$ to $1.156 \times 10^{-2}$ at $v = 0.6$ ($1.557\times$ reduction, Figure~\ref{fig:four-clock-bars}b), while the boost residual falls from $5.482 \times 10^{-3}$ to $7.333 \times 10^{-5}$. Yet recoil dilation still leaves a nonzero finite-cutoff residual at every $\Delta t > 0$, formalized by a clean two-model separation.
+Because spatial rotations commute with $\Delta t$, mitigating boost-dependent splitting requires coupling the local clock tick to the Lorentz factor $\gamma = (1 - v^2)^{-1/2}$ of a boosted excitation via $\Delta t_{\mathrm{eff}} = \Delta t / \gamma$. Across $v \in [0, 0.6]$, we track both the combined boost speed splitting (Figure~\ref{fig:four-clock-bars}b) and the normalized invariant-mass residual at $|\mathbf{k}| = \gamma m v$:
+\begin{equation}
+\label{eq:boost-metrics}
+\Delta c_{\mathrm{tot}}(v) \;=\; \delta_{\mathrm{foliation}}(\Delta t_{\mathrm{eff}}, v) + \delta_{\mathrm{spatial}}\bigl(|\mathbf{k}(v)|\bigr),
+\qquad
+\delta_{\mathrm{mass}}(v) \;=\; \max_{\hat{k}} \frac{\bigl|\omega^2(\mathbf{k}) - |\mathbf{k}|^2 - m^2\bigr|}{m^2}.
+\end{equation}
+Canceling the leading $\gamma$ growth inside $(\gamma m)(\Delta t / \gamma) = m \Delta t$ lowers $D_4$'s combined splitting modestly from $1.31 \times 10^{-2}$ to $1.10 \times 10^{-2}$ at $v = 0.4$ ($1.19\times$) and from $1.80 \times 10^{-2}$ to $1.16 \times 10^{-2}$ at $v = 0.6$ ($1.56\times$), leaving an $O(10^{-2})$ residual intact. Likewise, $\delta_{\mathrm{mass}}(v)$ remains near $6.2 \times 10^{-3}$ across $v \in [0, 0.4]$ before dipping to $7.3 \times 10^{-5}$ at $v = 0.6$ due to an accidental opposite-sign partial cancellation between $D_4$'s negative spatial quartic term $-\tfrac{1}{12}|\mathbf{k}|^4$ and the positive temporal term $+\tfrac{1}{12}\Delta t_{\mathrm{eff}}^2 \omega^4$, rather than a general removal of discretization error. Recoil dilation leaves a strictly positive finite-cutoff residual at every $\Delta t > 0$, formalized by a clean two-model separation.
 
 \needspace{4\baselineskip}
 \begin{theorem}[Recoil Dilation and Two-Model Scope Boundary]
 \label{thm:recoil-scope}
-Let $\Delta t_{\mathrm{eff}}(\Delta t, \gamma) = \Delta t / \gamma$ and $R_{\mathrm{cut}}(m, \Delta t) = m^2 - (4 / \Delta t^2) \sin^2(m \Delta t / 2)$. Then:
+Define the recoil-dilated clock step and finite-cutoff clock residual
+\begin{equation}
+\label{eq:recoil-rcut-def}
+\Delta t_{\mathrm{eff}}(\Delta t, \gamma) \;=\; \frac{\Delta t}{\gamma},
+\qquad
+R_{\mathrm{cut}}(m, \Delta t) \;=\; m^2 - \frac{4}{\Delta t^2} \sin^2\!\left(\frac{m \Delta t}{2}\right).
+\end{equation}
+Then:
 \begin{enumerate}
 \item For every $\gamma > 0$, $m \in \mathbb{R}$, and $\Delta t \in \mathbb{R}$, $(\gamma m)\,\Delta t_{\mathrm{eff}}(\Delta t, \gamma) = m \Delta t$.
 \item For every $m > 0$ and $\Delta t > 0$, the finite-cutoff residual stays strictly positive: $R_{\mathrm{cut}}(m, \Delta t) > 0$.
-\item Both the continuum Lorentz relation $\omega^2 - |\mathbf{k}|^2 = 1$ and the fixed-clock relation $4 \sin^2(\omega / 2) = 1 + |\mathbf{k}|^2$ obey exact $W(B_4) \subset W(F_4)$ spatial symmetry, yet the latter violates $\omega^2 - |\mathbf{k}|^2 = 1$ on every positive-frequency solution (witnessed explicitly at $\omega = \pi$, $\mathbf{k} = (1, 1, 1, 0)$ with $|\mathbf{k}|^2 = 3$).
+\item Both the continuum $(4+1)$-dimensional Lorentz relation $\omega^2 - |\mathbf{k}|^2 = 1$ and the fixed-clock relation $4 \sin^2(\omega / 2) = 1 + |\mathbf{k}|^2$ obey exact $W(B_4) \subset W(F_4)$ spatial symmetry, yet the latter violates $\omega^2 - |\mathbf{k}|^2 = 1$ on every positive-frequency solution (witnessed explicitly at $\omega = \pi$, $\mathbf{k} = (1, 1, 1, 0)$ with $|\mathbf{k}|^2 = 3$).
 \end{enumerate}
 \end{theorem}
 

@@ -43,15 +43,13 @@ forcing the quartic contraction to be strictly $\mathrm{O}(4)$-isotropic for eve
 \end{theorem}
 
 \begin{proof}
-Each coordinate $\mu$ appears with $|r_\mu| = 1$ in $12$ of the $24$ roots of $\Phi_{D_4}$, giving $\sum r_\mu^4 = 12$. Each unordered pair $\{\mu, \nu\}$ ($\mu \ne \nu$) carries $(|r_\mu|, |r_\nu|) = (1, 1)$ in the $4$ roots $\pm e_\mu \pm e_\nu$, giving $\sum r_\mu^2 r_\nu^2 = 4$. Odd coordinate powers vanish by reflection symmetry, so the rank-$4$ moment tensor takes the isotropic form
+Each coordinate $\mu$ appears with $|r_\mu| = 1$ in $12$ of the $24$ roots of $\Phi_{D_4}$, giving $\sum r_\mu^4 = 12$. Each unordered pair $\{\mu, \nu\}$ ($\mu \ne \nu$) carries $(|r_\mu|, |r_\nu|) = (1, 1)$ in the $4$ roots $\pm e_\mu \pm e_\nu$, giving $\sum r_\mu^2 r_\nu^2 = 4$. Odd coordinate powers vanish by reflection symmetry, giving the rank-$4$ moment tensor on $D_4$ and the axial quartic sum on $\mathbb{Z}^4$:
 \[
 \sum_{r \in \Phi_{D_4}} r_\mu r_\nu r_\rho r_\sigma \;=\; 4\bigl(\delta_{\mu\nu}\delta_{\rho\sigma} + \delta_{\mu\rho}\delta_{\nu\sigma} + \delta_{\mu\sigma}\delta_{\nu\rho}\bigr),
+\qquad
+\sum_{e \in \Phi_{\mathbb{Z}^4}} (e \cdot \mathbf{k})^4 \;=\; 2 \sum_{\mu=0}^{3} k_\mu^4.
 \]
-whose contraction with $k_\mu k_\nu k_\rho k_\sigma$ equals $12 |\mathbf{k}|^4$. On $\mathbb{Z}^4$, each neighbor has one nonzero component, so
-\[
-\sum_{e \in \Phi_{\mathbb{Z}^4}} (e \cdot \mathbf{k})^4 \;=\; 2 \sum_{\mu=0}^{3} k_\mu^4,
-\]
-yielding $32$ on $(2,0,0,0)$ and $8$ on $(1,1,1,1)$~\cite{pollard2026repo}.
+Contracting the $D_4$ tensor with $k_\mu k_\nu k_\rho k_\sigma$ yields $12 |\mathbf{k}|^4$, while the $\mathbb{Z}^4$ sum gives $32$ on $(2,0,0,0)$ and $8$ on $(1,1,1,1)$~\cite{pollard2026repo}.
 \end{proof}
 
 Substituting~\eqref{eq:d4-quartic-iso} into the Taylor series~\eqref{eq:cos-expand} produces an exact $\mathrm{O}(4)$-invariant quadratic-plus-quartic symbol on $D_4$:

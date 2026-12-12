@@ -3,10 +3,10 @@
 
 Measure concentration over histories governs ensembles of branches, not single-shot selection. If the global state evolves under a deterministic bijection $U : S \to S$, fixing $s_0$ fixes the entire forward trajectory $t \mapsto U^t(s_0)$ uniquely. On any finite state space $S = \mathrm{Fin}\, N$, injectivity turns the pigeonhole principle into strict pure periodicity from $t = 0$.
 
-\needspace{4\baselineskip}
+\needspace{2\baselineskip}
 \begin{theorem}[Deterministic-Bijection Single-Shot No-Go and Pure Periodicity]
 \label{thm:bijection-nogo}
-Let $U : S \to S$ be a bijection on $S$, let $R : S \to O$ be any deterministic readout, and let $U_{\mathrm{fin}} : \mathrm{Fin}\, N \to \mathrm{Fin}\, N$ be any bijection on $\mathrm{Fin}\, N$. Then:
+For any bijection $U : S \to S$, deterministic readout $R : S \to O$, and finite bijection $U_{\mathrm{fin}} : \mathrm{Fin}\, N \to \mathrm{Fin}\, N$:
 \begin{enumerate}
 \item (\emph{Trajectory uniqueness}) $s_1 = s_2$ implies $U^t(s_1) = U^t(s_2)$ for all $t \in \mathbb{N}$.
 \item (\emph{Single-shot exclusion}) Distinct outcomes $o_1 \ne o_2$ cannot both satisfy $R(U^t(s_0)) = o_1$ and $R(U^t(s_0)) = o_2$.
@@ -27,14 +27,14 @@ Parts~(1) and~(2) follow from single-valuedness of $U^t$ and $R$. For Part~(3), 
 \end{proof}
 
 Pure periodicity carries a sharp algorithmic-information obstruction for finite-alphabet bijections: every infinite readout stream $t \mapsto R(U_{\mathrm{fin}}^t(s_0))$ has bounded prefix Kolmogorov complexity $O_N(1)$ independent of sequence length $t$ (tightening to $O(\log N)$ when $(U_{\mathrm{fin}}, R)$ is a fixed $O(1)$-computable rule and only $s_0$ varies), so it fails Martin-L{\"o}f randomness~\cite{martinlof1966} for every nontrivial Bernoulli measure ($0 < p < 1$). This finite-alphabet theorem must be kept distinct from continuous-amplitude finite-dimensional quantum unitaries $U \in \mathrm{U}(d)$ acting on $\mathbb{C}^d$, whose generic orbits are quasiperiodic with $\varepsilon$-recurrences rather than exact cycles of period at most $d$. Table~\ref{tab:bijections} exhaustively audits four concrete finite reversible registers~\cite{pollard2026work}: the signed cyclic Weyl bijection on the $24$ roots of $D_4$, a two-qutrit controlled-add map, the three-qutrit nonlinear Feistel map (Figure~\ref{fig:typicality-and-cycles}(b)), and a $72$-state coupled $D_4$-qutrit register:
-\begin{align}
+\begin{equation}
 \label{eq:concrete-bijections}
-v \;\mapsto\; (-v_3, v_0, v_1, v_2),
-\qquad
-(a, b) \;\mapsto\; (a + 1,\; b + a) \bmod 3,
-\qquad
-(a, b, c) \;\mapsto\; (b,\; c,\; a + b c + 1) \bmod 3.
-\end{align}
+v \mapsto (-v_3, v_0, v_1, v_2),
+\quad
+(a, b) \mapsto (a + 1, b + a) \bmod 3,
+\quad
+(a, b, c) \mapsto (b, c, a + b c + 1) \bmod 3.
+\end{equation}
 In every register $\sum L_c = \lvert S \rvert$, every orbit returns within $T \le \lvert S \rvert$, and repeated runs show zero branching.
 
 \begin{table}[tb]
@@ -65,7 +65,7 @@ It remains to test whether reversible dynamics together with the unique rational
 \exists!\, o \in \mathrm{Fin}\, 2,\; \mathrm{Act}_{\mathcal{M}}(s_0, t, o).
 \end{equation}
 
-\needspace{4\baselineskip}
+\needspace{2\baselineskip}
 \begin{theorem}[Irreducible Single-Shot Actualization Separation]
 \label{thm:two-model}
 For any $p, q > 0$ ($m = p + q$), equip two measurement models $\mathcal{M}_1, \mathcal{M}_2$ with the identical cyclic bijection and normalized rational Born marginal rule

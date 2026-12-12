@@ -1,5 +1,5 @@
 {
-  "deterministic_sha256": "d45ec7409930107585d337fd077d4f5000dc8e0e29d581363f419025ac875559",
+  "deterministic_sha256": "cc47d68660938a819d9a85e422060a5e344a1208484419fb0e0ff5318f2dcc65",
   "mode": "smoke",
   "modular_weight_audit": {
     "d4_cluster_dynamic_quench_max_nonlocal_fraction": 0.4467682671426045,
@@ -2071,7 +2071,7 @@
     "discrete_diffeomorphism_invariance_proved": false,
     "local_modular_hamiltonian_in_interacting_dynamics_proved": false,
     "nonlinear_4d_einstein_gravity_from_lattice_proved": false,
-    "scope_summary": "Establishes finite-complex curved D4 heat-kernel a1 sign behavior, unified curved-overlap spectral phase diagram across (m0, alpha_R, xi_H, N_f, N_g, N_s) and proper times t_ov, exact rational Sakharov-Kabat Standard Model spin sums, and explicit w_0/w_1/w_2/w_3/w_4 modular-weight decomposition on both 1D rings and D4-connectivity clusters. Does NOT prove nonlinear 4D Einstein dynamics from a lattice or discrete diffeomorphism invariance."
+    "scope_summary": "Establishes finite-complex curved D4 scalar heat-kernel convergence with local-metric flat subtraction K_loc(t), exact geometric S4 spherical-harmonic verification, curved-D4 overlap heat traces comparing raw versus K_loc-subtracted n_ov across (m0, alpha_R) and proper times t_ov in {0.50, 0.85, 1.25, 1.80}, exact rational Sakharov-Kabat spin sums and hybrid spectrum diagnostics, and explicit w_0/w_1/w_2/w_3/w_4 modular-weight decomposition on 1D rings and D4 clusters. Does NOT prove nonlinear 4D Einstein dynamics from a lattice, discrete diffeomorphism invariance, or discrete curved-D4 gauge vector heat kernels."
   },
   "unified_phase_diagram_audit": {
     "alpha_r_grid": [

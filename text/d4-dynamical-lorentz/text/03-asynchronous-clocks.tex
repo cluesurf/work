@@ -43,15 +43,13 @@ On any finite $V$-site lattice ($V > 0$) with local density $\rho_x = |\psi_x|^2
 \end{theorem}
 
 \begin{proof}
-Part~(1) follows from $\cos^2 \theta_x + \sin^2 \theta_x = 1$ at each site and induction over update compositions. Part~(2) applies Cauchy--Schwarz to $\sum_x \rho_x$:
+Part~(1) follows from $\cos^2 \theta_x + \sin^2 \theta_x = 1$ at each site and induction over update compositions. Applying Cauchy--Schwarz to $\sum_x \rho_x$ for Part~(2) and retaining only the $x_0$ term for Part~(3) yields
 \[
-\left(\sum_{x=1}^{V} \rho_x\right)^2 \;\le\; V \sum_{x=1}^{V} \rho_x^2.
-\]
-For Part~(3), retaining only the $x_0$ term yields
-\[
+\left(\sum_{x=1}^{V} \rho_x\right)^2 \;\le\; V \sum_{x=1}^{V} \rho_x^2,
+\qquad
 \sum_{x=1}^{V} \rho_x^2 \;\ge\; \rho_{x_0}^2 \;\ge\; c_0^2 \left(\sum_{x=1}^{V} \rho_x\right)^2,
 \]
-and dividing by $\mathrm{IPR}(\rho_{\mathrm{unif}}) = 1/V$ yields~\eqref{eq:ipr-sep}~\cite{pollard2026repo}.
+and dividing by $\mathrm{IPR}(\rho_{\mathrm{unif}}) = 1/V$ gives~\eqref{eq:ipr-sep}~\cite{pollard2026repo}.
 \end{proof}
 
 \subsection{Causal Queue Dynamics}

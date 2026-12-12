@@ -16,18 +16,15 @@ Comparing both schedules on this probe set exposes a sharp contrast between rand
 
 \subsection{Poisson Sprinkling}
 
-In a Poisson-sprinkled causal-set clock, each of $N$ local update frames carries an independent Haar-uniform rotation $R_j \in \mathrm{SO}(4)$ (constructed deterministically via seeded Box--Muller unit-quaternion pairs $x \mapsto q_{L,j} x q_{R,j}^*$) together with an exponential inter-arrival increment $\Delta t_j \sim \mathrm{Exp}(\Delta t)$. Algebraically averaging the momentum-space Laplacian symbol over the $N$ frames yields
-\begin{equation}
+In a Poisson-sprinkled causal-set clock, each of $N$ local update frames carries an independent Haar-uniform rotation $R_j \in \mathrm{SO}(4)$ (constructed deterministically via seeded Box--Muller unit-quaternion pairs $x \mapsto q_{L,j} x q_{R,j}^*$) together with an exponential inter-arrival increment $\Delta t_j \sim \mathrm{Exp}(\Delta t)$. Algebraically averaging the momentum-space Laplacian symbol over the $N$ frames gives the effective symbol, its gradient, and the massless group velocity:
+\begin{align}
 \label{eq:frame-avg-symbol}
-\bar{\Lambda}_{L, N}(\mathbf{k}) \;=\; \frac{1}{N} \sum_{j=1}^{N} \Lambda_L(R_j \mathbf{k}),
+\bar{\Lambda}_{L, N}(\mathbf{k}) &\;=\; \frac{1}{N} \sum_{j=1}^{N} \Lambda_L(R_j \mathbf{k}),
 \qquad
-\nabla_{\mathbf{k}} \bar{\Lambda}_{L, N}(\mathbf{k}) \;=\; \frac{1}{N} \sum_{j=1}^{N} R_j^\top \nabla \Lambda_L(R_j \mathbf{k}),
-\end{equation}
-from which the effective massless group velocity follows by the chain rule:
-\begin{equation}
+\nabla_{\mathbf{k}} \bar{\Lambda}_{L, N}(\mathbf{k}) \;=\; \frac{1}{N} \sum_{j=1}^{N} R_j^\top \nabla \Lambda_L(R_j \mathbf{k}), \\
 \label{eq:frame-avg-vg}
-v_g(\mathbf{k}) \;=\; \frac{\bigl|\nabla_{\mathbf{k}} \bar{\Lambda}_{L,N}(\mathbf{k})\bigr|}{2 \sqrt{\bar{\Lambda}_{L,N}(\mathbf{k})}}.
-\end{equation}
+v_g(\mathbf{k}) &\;=\; \frac{\bigl|\nabla_{\mathbf{k}} \bar{\Lambda}_{L,N}(\mathbf{k})\bigr|}{2 \sqrt{\bar{\Lambda}_{L,N}(\mathbf{k})}}.
+\end{align}
 
 Because the Haar average of $\Lambda_L(R \mathbf{k})$ over $\mathrm{SO}(4)$ is strictly isotropic, the ensemble mean cancels directional splitting completely. For any finite patch of $N$ events, however, central-limit fluctuations leave a finite-sample shot-noise residual scaling as $O(N^{-1/2})$. The amplitude multiplying $N^{-1/2}$ is set by the single-frame anisotropy of the underlying stencil: $O(a^4)$ on $D_4$ versus $O(a^2)$ on $\mathbb{Z}^4$. Averaging over six deterministic seed ensembles at $|\mathbf{k}| = 0.40$ (reporting means and standard errors of the mean in Table~\ref{tab:pois-hurw}) confirms both effects cleanly: the fitted log-log decay exponents are $\beta_{D_4} = 0.574$ and $\beta_{\mathbb{Z}^4} = 0.480$, while $D_4$ suppresses finite-sample shot noise below $\mathbb{Z}^4$ by $126.9\times$ at $N = 64$ up to $172.0\times$ at $N = 2048$. Meanwhile, the sample-averaged exponential clock-interval phase factor $\bigl|\langle e^{i \omega \Delta t_j} \rangle_N\bigr|$ damps coherent Floquet phase resonances to approximately $0.950$ at $\omega = \sqrt{m^2 + k^2}$, $\Delta t = 0.45$, without eliminating the mean temporal-versus-spatial dispersion shift analyzed in Section~\ref{sec:boost}.
 
@@ -62,20 +59,20 @@ Testing a single-generator odometer $R_{q_5}^t$ reveals an instructive geometric
 \label{tab:pois-hurw}
 \scriptsize
 \renewcommand{\arraystretch}{1.04}
-\setlength{\tabcolsep}{2.6pt}
+\setlength{\tabcolsep}{2.4pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
-Schedule / Sample size $N$ & $D_4$ full/mean & $\mathbb{Z}^4$ full/mean & Ratio $\mathbb{Z}^4/D_4$ & $D_4$ $1$-gen $R_{q_5}^t$ & $\mathbb{Z}^4$ $1$-gen $R_{q_5}^t$ & $\mathbb{Z}^4$ $1$-gen intra \\
+Schedule ($N$) & $D_4$ full/mean & $\mathbb{Z}^4$ full/mean & $\mathbb{Z}^4/D_4$ & $D_4$ $R_{q_5}^t$ & $\mathbb{Z}^4$ $R_{q_5}^t$ & $\mathbb{Z}^4$ intra \\
 \midrule
-Poisson $N = 64$   & $(6.24 \pm 0.53) \times 10^{-6}$ & $(7.92 \pm 0.94) \times 10^{-4}$ & $126.9\times$ & -- & -- & -- \\
-Poisson $N = 256$  & $(3.15 \pm 0.43) \times 10^{-6}$ & $(4.78 \pm 0.92) \times 10^{-4}$ & $152.0\times$ & -- & -- & -- \\
-Poisson $N = 1024$ & $(1.43 \pm 0.15) \times 10^{-6}$ & $(2.53 \pm 0.47) \times 10^{-4}$ & $177.0\times$ & -- & -- & -- \\
-Poisson $N = 2048$ & $(8.30 \pm 1.43) \times 10^{-7}$ & $(1.43 \pm 0.17) \times 10^{-4}$ & $172.0\times$ & -- & -- & -- \\
+Pois.\ $N = 64$   & $(6.24 \pm 0.53) \times 10^{-6}$ & $(7.92 \pm 0.94) \times 10^{-4}$ & $126.9\times$ & -- & -- & -- \\
+Pois.\ $N = 256$  & $(3.15 \pm 0.43) \times 10^{-6}$ & $(4.78 \pm 0.92) \times 10^{-4}$ & $152.0\times$ & -- & -- & -- \\
+Pois.\ $N = 1024$ & $(1.43 \pm 0.15) \times 10^{-6}$ & $(2.53 \pm 0.47) \times 10^{-4}$ & $177.0\times$ & -- & -- & -- \\
+Pois.\ $N = 2048$ & $(8.30 \pm 1.43) \times 10^{-7}$ & $(1.43 \pm 0.17) \times 10^{-4}$ & $172.0\times$ & -- & -- & -- \\
 \midrule
-Hurwitz LPS $d = 1$ ($N = 6$)   & $2.528 \times 10^{-5}$ & $5.428 \times 10^{-3}$ & $214.8\times$ & $6.258 \times 10^{-6}$ & $8.227 \times 10^{-3}$ & $1.052 \times 10^{-4}$ \\
-Hurwitz LPS $d = 2$ ($N = 30$)  & $9.561 \times 10^{-6}$ & $6.701 \times 10^{-4}$ & $70.1\times$  & $9.761 \times 10^{-7}$ & $7.636 \times 10^{-3}$ & $3.461 \times 10^{-5}$ \\
-Hurwitz LPS $d = 3$ ($N = 150$) & $8.268 \times 10^{-6}$ & $1.374 \times 10^{-3}$ & $166.2\times$ & $5.710 \times 10^{-7}$ & $7.600 \times 10^{-3}$ & $6.389 \times 10^{-5}$ \\
-Hurwitz LPS $d = 4$ ($N = 750$) & $8.657 \times 10^{-7}$ & $4.597 \times 10^{-4}$ & $531.0\times$ & $1.621 \times 10^{-7}$ & $7.564 \times 10^{-3}$ & $1.507 \times 10^{-5}$ \\
+LPS $d = 1$ ($6$)   & $2.528 \times 10^{-5}$ & $5.428 \times 10^{-3}$ & $214.8\times$ & $6.258 \times 10^{-6}$ & $8.227 \times 10^{-3}$ & $1.052 \times 10^{-4}$ \\
+LPS $d = 2$ ($30$)  & $9.561 \times 10^{-6}$ & $6.701 \times 10^{-4}$ & $70.1\times$  & $9.761 \times 10^{-7}$ & $7.636 \times 10^{-3}$ & $3.461 \times 10^{-5}$ \\
+LPS $d = 3$ ($150$) & $8.268 \times 10^{-6}$ & $1.374 \times 10^{-3}$ & $166.2\times$ & $5.710 \times 10^{-7}$ & $7.600 \times 10^{-3}$ & $6.389 \times 10^{-5}$ \\
+LPS $d = 4$ ($750$) & $8.657 \times 10^{-7}$ & $4.597 \times 10^{-4}$ & $531.0\times$ & $1.621 \times 10^{-7}$ & $7.564 \times 10^{-3}$ & $1.507 \times 10^{-5}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -161,7 +158,7 @@ These six elements generate the Lubotzky--Phillips--Sarnak (LPS) Ramanujan dense
   }
   \node[font=\scriptsize\bfseries, text=twZincInk, rotate=90] at (8.02, 2.28) {$\mathbb{Z}^4$ $|\Delta c/c|$};
 
-  % x: log10(N) from 0.5 (9.22) to 3.5 (15.52), scale 2.10 per decade? Keep 1.80: 9.22 + 1.80*(logn - 0.5)
+  % x: log10(N) from 0.5 (9.22) to 3.5 (15.52), scale 1.80 per decade: 9.22 + 1.80*(logn - 0.5)
   \foreach \lbl/\logn in {10/1.0, 100/2.0, 1000/3.0} {
     \pgfmathsetmacro{\xx}{9.22 + 1.80*(\logn - 0.5)}
     \draw[twZincInk, line width=0.6pt] (\xx, 0.50) -- (\xx, 0.58);

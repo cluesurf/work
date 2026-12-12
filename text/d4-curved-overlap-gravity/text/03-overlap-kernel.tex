@@ -46,56 +46,72 @@ m_0^2 \, D_{\mathrm{ov}}^\dagger D_{\mathrm{ov}}
 \;=\;
 m_0^2 \bigl(2 I + \gamma_5 S + S \gamma_5\bigr).
 \end{equation}
-Because $S^2 = I$ and $\gamma_5^2 = I$, the eigenvalues of $D_{\mathrm{ov}}^\dagger D_{\mathrm{ov}}$ satisfy the Ginsparg--Wilson spectral bound $[0, 4]$ identically~\cite{ginsparg1982}. Evaluating the curved-minus-flat heat trace at proper time $t_{\mathrm{ov}}$ gives the per-Dirac-fermion effective induced-gravity coefficient
+Because $S^2 = I$ and $\gamma_5^2 = I$, the eigenvalues of $D_{\mathrm{ov}}^\dagger D_{\mathrm{ov}}$ satisfy the Ginsparg--Wilson spectral bound $[0, 4]$ identically~\cite{ginsparg1982}. Crucially, the term $\alpha_R R_{\mathrm{disc}}(x)$ inside~\eqref{eq:hw-curved} shifts the local Wilson regulator mass $m_0 \to m_0 - \alpha_R R_{\mathrm{disc}}(x)$, acting as a local kinetic and cutoff renormalization rather than a pure physical Lichnerowicz mass term.
+
+Just as in Section~\ref{sec:scalar}, subtracting only the global flat ($u \equiv 1$) overlap heat trace leaves a severe $R = 0$ local-metric cutoff bias because $u(x_0)^{-1}$ and $u(x_0)^{-2}$ rescale the Dirac and Wilson hoppings relative to fixed $m_0$. We therefore construct the exact local-metric flat overlap heat trace
+\begin{equation}
+\label{eq:local-flat-ov}
+K_{\mathrm{loc}}^{\mathrm{ov}}(t_{\mathrm{ov}})
+\;=\;
+\frac{1}{L_0} \sum_{x_0 = 0}^{L_0 - 1}
+\Tr\!\Bigl(\exp\!\bigl(-t_{\mathrm{ov}} K_{\mathrm{ov}}^{\mathrm{flat}}(u(x_0))\bigr)\Bigr),
+\end{equation}
+where $K_{\mathrm{ov}}^{\mathrm{flat}}(u_0)$ evaluates~\eqref{eq:hw-curved}--\eqref{eq:kov-def} at constant conformal scale $u \equiv u_0$ and $R_{\mathrm{disc}} \equiv 0$. At constant $u_0$, full four-dimensional translation invariance decouples $H_W^{\mathrm{flat}}(u_0)$ into exact $4 \times 4$ momentum blocks $D_W = i \gamma \cdot v + w I_4$, yielding closed-form fourfold-degenerate eigenvalues $2\bigl(1 + w / \sqrt{v^2 + w^2}\bigr)$ that match full $4 L_0 \times 4 L_0$ matrix diagonalization to $3.18 \times 10^{-12}$~\cite{pollard2026work}. Comparing both global-flat and local-metric subtractions defines the raw and locally-subtracted per-Dirac-fermion coefficients
 \begin{equation}
 \label{eq:nov-def}
-n_{\mathrm{ov}}(m_0, \alpha_R; t_{\mathrm{ov}})
+n_{\mathrm{ov}}^{\mathrm{raw}}
 \;=\;
--6 \, \frac{(4\pi t_{\mathrm{ov}})^2}{t_{\mathrm{ov}} \int R_{\mathrm{disc}}}
-\left[\Tr\!\bigl(e^{-t_{\mathrm{ov}} K_{\mathrm{ov}}^{\mathrm{curv}}}\bigr)
-      - \Tr\!\bigl(e^{-t_{\mathrm{ov}} K_{\mathrm{ov}}^{\mathrm{flat}}}\bigr)\right],
+-\frac{6(4\pi t_{\mathrm{ov}})^2}{t_{\mathrm{ov}} \int R_{\mathrm{disc}}}
+\Bigl[\Tr\!\bigl(e^{-t_{\mathrm{ov}} K_{\mathrm{ov}}^{\mathrm{curv}}}\bigr) - \Tr\!\bigl(e^{-t_{\mathrm{ov}} K_{\mathrm{ov}}^{\mathrm{flat}}}\bigr)\Bigr],
+\qquad
+n_{\mathrm{ov}}^{\mathrm{loc}}
+\;=\;
+-\frac{6(4\pi t_{\mathrm{ov}})^2}{t_{\mathrm{ov}} \int R_{\mathrm{disc}}}
+\Bigl[\Tr\!\bigl(e^{-t_{\mathrm{ov}} K_{\mathrm{ov}}^{\mathrm{curv}}}\bigr) - K_{\mathrm{loc}}^{\mathrm{ov}}(t_{\mathrm{ov}})\Bigr],
 \end{equation}
 normalized identically to~\eqref{eq:continuum-dirac-a1} so that attractive gravity corresponds to $n_{\mathrm{ov}} > 0$ and repulsive gravity corresponds to $n_{\mathrm{ov}} < 0$.
 
-\subsection{Sign Transition}
+\subsection{Subtraction Audit}
 
-We evaluate~\eqref{eq:nov-def} across a $9 \times 4$ parameter grid ($m_0 \in [0.4, 1.8]$, $\alpha_R \in \{-0.25, 0.0, 0.15, 0.35\}$) on the $2{,}048$-site conformal $D_4$ complex ($L_0 = L_\perp = 8$, $\varepsilon = 0.10$, $\int R_{\mathrm{disc}} = 70.924$) at three proper times $t_{\mathrm{ov}} \in \{0.85, 1.25, 1.80\}$, alongside the unprojected squared Wilson operator $H_W^2$ at $t_{HW} = 0.85$~\cite{pollard2026work}. Across all blocks, the maximum Hermiticity residual of $H_W$ is $1.11 \times 10^{-16}$ and the maximum Ginsparg--Wilson bound violation of $D_{\mathrm{ov}}^\dagger D_{\mathrm{ov}} \in [0, 4]$ is $2.31 \times 10^{-14}$.
+We evaluate~\eqref{eq:nov-def} across a $9 \times 4$ grid ($m_0 \in [0.40, 1.80]$, $\alpha_R \in \{-0.25, 0.00, +0.15, +0.35\}$) on the $2{,}048$-site conformal $D_4$ complex ($L_0 = L_\perp = 8$, $\varepsilon = 0.10$, $\int R_{\mathrm{disc}} = 70.924$) across four proper times $t_{\mathrm{ov}} \in \{0.50, 0.85, 1.25, 1.80\}$, alongside locally-subtracted $H_W^2$ at $t_{HW} = 0.85$~\cite{pollard2026work}. Across all blocks, the maximum Hermiticity residual of $H_W$ is $1.11 \times 10^{-16}$ and the maximum Ginsparg--Wilson spectral violation of $D_{\mathrm{ov}}^\dagger D_{\mathrm{ov}} \in [0, 4]$ is $2.31 \times 10^{-14}$. On $L_0 = 8$ ($\omega = \pi/4$), the dimensionless curvature scale spans $t_{\mathrm{ov}} \omega^2 \in [0.308, 1.110]$, which is $O(1)$ and therefore outside the strict asymptotic regime $a^2 \ll t_{\mathrm{ov}} \ll 1/\omega^2$. Table~\ref{tab:overlap-stability} and Figure~\ref{fig:overlap-map} display the live comparison between raw and locally-subtracted spectra.
 
 \begin{table}[tb]
 \centering
-\caption{Live discrete curved-$D_4$ overlap Lichnerowicz coefficient $n_{\mathrm{ov}}(m_0, \alpha_R; t_{\mathrm{ov}})$ across three proper times $t_{\mathrm{ov}} \in \{0.85, 1.25, 1.80\}$, compared with bare $H_W^2$ ($t_{HW} = 0.85$) and interpolated zero-crossing mass $m_0^*(\alpha_R; t_{\mathrm{ov}})$~\cite{pollard2026work}.}
+\caption{Live discrete curved-$D_4$ overlap coefficients comparing raw unsubtracted $n_{\mathrm{ov}}^{\mathrm{raw}}$ ($t_{\mathrm{ov}} = 1.25$) against locally-subtracted $n_{\mathrm{ov}}^{\mathrm{loc}}$ across all four proper times $t_{\mathrm{ov}} \in \{0.50, 0.85, 1.25, 1.80\}$ ($t_{\mathrm{ov}}\omega^2 \in [0.31, 1.11]$) and locally-subtracted $H_W^2$ ($t_{HW} = 0.85$)~\cite{pollard2026work}.}
 \label{tab:overlap-stability}
 \scriptsize
-\setlength{\tabcolsep}{3.3pt}
-\begin{tabular}{@{}rrrrrrrr@{}}
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{@{}rrrrrrrrr@{}}
 \toprule
-$m_0$ & $\alpha_R$ & $n_{\mathrm{ov}}(0.85)$ & $n_{\mathrm{ov}}(1.25)$ & $n_{\mathrm{ov}}(1.80)$ & $n_{H_W^2}(0.85)$ & Sign ($t_{\mathrm{ov}}$) & Invariant \\
+$m_0$ & $\alpha_R$ & $n_{\mathrm{ov}}^{\mathrm{raw}}(1.25)$ & $n_{\mathrm{ov}}^{\mathrm{loc}}(0.50)$ & $n_{\mathrm{ov}}^{\mathrm{loc}}(0.85)$ & $n_{\mathrm{ov}}^{\mathrm{loc}}(1.25)$ & $n_{\mathrm{ov}}^{\mathrm{loc}}(1.80)$ & $n_{H_W^2}^{\mathrm{loc}}(0.85)$ & Loc.\ sign \\
 \midrule
-$0.40$ & $-0.25$ & $+7.36$   & $+11.56$  & $+15.03$  & $-1020.77$ & attractive & yes \\
-$0.40$ & $0.00$  & $+15.04$  & $+25.71$  & $+38.59$  & $-554.71$  & attractive & yes \\
-$0.40$ & $+0.15$ & $+15.07$  & $+25.89$  & $+39.17$  & $-325.40$  & attractive & yes \\
-$0.70$ & $-0.25$ & $-10.66$  & $-20.70$  & $-31.38$  & $-935.14$  & repulsive  & yes \\
-$0.70$ & $0.00$  & $+16.46$  & $+16.39$  & $+11.12$  & $-394.31$  & attractive & yes \\
-$0.70$ & $+0.15$ & $+22.84$  & $+25.19$  & $+21.20$  & $-131.11$  & attractive & yes \\
-$1.00$ & $-0.25$ & $-53.51$  & $-57.00$  & $-49.38$  & $+49.20$   & repulsive  & yes \\
-$1.00$ & $0.00$  & $-7.43$   & $-11.40$  & $-11.28$  & $+424.88$  & repulsive  & yes \\
-$1.00$ & $+0.15$ & $+8.13$   & $+3.59$   & $+0.64$   & $+591.55$  & attractive & yes \\
-$1.00$ & $+0.35$ & $+14.80$  & $+9.09$   & $+3.65$   & $+736.60$  & attractive & yes \\
-$1.40$ & $0.00$  & $-50.97$  & $-35.03$  & $-20.58$  & $+2723.48$ & repulsive  & yes \\
-$1.40$ & $+0.35$ & $-2.61$   & $-2.03$   & $-0.65$   & $+2106.59$ & repulsive  & yes \\
-$1.80$ & $0.00$  & $-148.92$ & $-79.09$  & $-37.48$  & $+5099.27$ & repulsive  & yes \\
+$0.40$ & $-0.25$ & $+11.56$  & $-1.98$   & $-5.08$   & $-9.56$   & $-16.35$  & $-474.62$  & repulsive \\
+$0.40$ & $0.00$  & $+25.71$  & $+1.08$   & $+2.61$   & $+4.60$   & $+7.21$   & $-8.56$    & attractive \\
+$0.40$ & $+0.15$ & $+25.89$  & $+1.07$   & $+2.64$   & $+4.77$   & $+7.79$   & $+220.74$  & attractive \\
+$0.70$ & $-0.25$ & $-20.70$  & $-10.83$  & $-21.18$  & $-29.74$  & $-34.97$  & $-553.64$  & repulsive \\
+$0.70$ & $0.00$  & $+16.39$  & $+3.44$   & $+5.94$   & $+7.34$   & $+7.53$   & $-12.82$   & attractive \\
+$0.70$ & $+0.15$ & $+25.19$  & $+6.74$   & $+12.31$  & $+16.14$  & $+17.61$  & $+250.38$  & attractive \\
+$1.00$ & $-0.25$ & $-57.00$  & $-28.18$  & $-38.94$  & $-39.45$  & $-33.23$  & $-397.26$  & repulsive \\
+$1.00$ & $0.00$  & $-11.40$  & $+6.31$   & $+7.13$   & $+6.15$   & $+4.86$   & $-21.58$   & attractive \\
+$1.00$ & $+0.15$ & $+3.59$   & $+18.11$  & $+22.70$  & $+21.14$  & $+16.78$  & $+145.10$  & attractive \\
+$1.00$ & $+0.35$ & $+9.09$   & $+23.48$  & $+29.37$  & $+26.64$  & $+19.79$  & $+290.15$  & attractive \\
+$1.40$ & $0.00$  & $-35.03$  & $+11.18$  & $+7.44$   & $+4.86$   & $+3.66$   & $-55.50$   & attractive \\
+$1.40$ & $+0.35$ & $-2.03$   & $+69.19$  & $+55.81$  & $+37.86$  & $+23.60$  & $-672.39$  & attractive \\
+$1.80$ & $0.00$  & $-79.09$  & $+165.91$ & $+222.99$ & $+307.83$ & $+436.40$ & $-132.09$  & doubler cut \\
 \midrule
-\multicolumn{2}{@{}l}{Zero crossing $m_0^*(\alpha_R)$:} & $\alpha_R = -0.25$ & $\alpha_R = 0.00$ & $\alpha_R = +0.15$ & $\alpha_R = +0.35$ & \multicolumn{2}{r}{Sign-invariant grid:} \\
-\multicolumn{2}{@{}l}{$t_{\mathrm{ov}} = 0.85 / 1.25 / 1.80$} & $0.582/0.552/0.502$ & $0.920/0.868/0.814$ & $1.108/1.068/1.026$ & $1.344/1.316/1.321$ & \multicolumn{2}{r}{$34 / 36$ points} \\
+\multicolumn{9}{@{}l@{}}{Sign invariance across $t_{\mathrm{ov}} \in \{0.50, 0.85, 1.25, 1.80\}$: raw $33/36$ points; locally subtracted $35/36$ points (sole flip at $m_0 = 1.80$, $\alpha_R = -0.25$).} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:overlap-stability} and Figure~\ref{fig:overlap-map} expose three structural features that continuum intuition misses. First, the unprojected squared Wilson operator $H_W^2$ and the Neuberger overlap operator $K_{\mathrm{ov}}$ flip sign in opposite directions as $m_0$ increases: at $(m_0 = 0.4, \alpha_R = 0)$, $H_W^2$ is deeply repulsive ($-554.71$) while $K_{\mathrm{ov}}$ is attractive ($+25.71$), whereas at the canonical unit-mass bare overlap point $(m_0 = 1.0, \alpha_R = 0)$, $H_W^2$ turns attractive ($+424.88$) while the projected overlap operator $K_{\mathrm{ov}}$ turns strictly repulsive ($-11.40$). Projecting through $\sgn(H_W)$ therefore reverses how cutoff modes weight curvature.
+Table~\ref{tab:overlap-stability} and Figure~\ref{fig:overlap-map} establish three central findings that overturn naive raw-subtraction readings. First, omitting $K_{\mathrm{loc}}^{\mathrm{ov}}(t_{\mathrm{ov}})$ creates a spurious repulsive phase across the bare ($\alpha_R = 0$) overlap spectrum: raw subtraction reverses the canonical unit-mass point $(m_0 = 1.0, \alpha_R = 0)$ to negative values across all four proper times, whereas genuine local-metric subtraction restores strict attraction across the entire physical single-flavor window $0.40 \le m_0 \le 1.60$ and all four $t_{\mathrm{ov}}$ scales. Conversely, locally-subtracted unprojected $H_W^2$ stays strictly repulsive at $\alpha_R = 0$ across every mass tested, confirming that the Ginsparg--Wilson sign projection $\sgn(H_W)$ is essential for matching the attractive continuum Lichnerowicz sign.
 
-Second, the attractive-to-repulsive phase boundary of $K_{\mathrm{ov}}$ remains consistently stable under changing proper time $t_{\mathrm{ov}}$ by more than a factor of two. Across all $36$ points in the $(m_0, \alpha_R)$ grid, $34$ retain the exact same induced-gravity sign across all three scales $t_{\mathrm{ov}} \in \{0.85, 1.25, 1.80\}$. The only two points that change sign sit directly on top of the zero-crossing line: $(m_0 = 0.55, \alpha_R = -0.25)$ and $(m_0 = 0.85, \alpha_R = 0.00)$, both attractive at $t_{\mathrm{ov}} = 0.85, 1.25$ and slightly repulsive at $t_{\mathrm{ov}} = 1.80$.
-
-Third, introducing a modest positive curvature coupling $\alpha_R > 0$ shifts the zero-crossing mass $m_0^*(\alpha_R)$ smoothly upward from $m_0^* \approx 0.87$ at $\alpha_R = 0$ to $m_0^* \approx 1.07$ at $\alpha_R = +0.15$ and $m_0^* \approx 1.32$ at $\alpha_R = +0.35$. Consequently, the canonical unit-mass point $m_0 = 1.0$ flips from strictly repulsive at $\alpha_R = 0$ ($-11.40$) to strictly attractive at $\alpha_R = +0.15$ ($+3.59$ at $t_{\mathrm{ov}} = 1.25$, remaining positive across all three proper times).
+Second, because $t_{\mathrm{ov}} \omega^2 \in [0.31, 1.11]$ is $O(1)$ on $L_0 = 8$, the locally-subtracted bare amplitude at $m_0 = 1.0$ carries a finite-scale enhancement of $2.4\times$ to $3.6\times$ above the continuum Dirac value $+2$, decreasing monotonically from $t_{\mathrm{ov}} = 0.85$ through $1.25$ and $1.80$ toward $+2$. Third, coupling the regulator mass to curvature via $\alpha_R R_{\mathrm{disc}}$ shifts the effective sign sharply: negative coupling ($\alpha_R = -0.25$) drives $n_{\mathrm{ov}}^{\mathrm{loc}}$ deeply repulsive throughout $0.40 \le m_0 \le 1.60$, while positive coupling enhances attraction. Above the curved-space single-flavor stability bound
+\begin{equation}
+\label{eq:doubler-bound}
+m_0 \;<\; \frac{2}{u_{\max}^2} \;\approx\; 1.67,
+\end{equation}
+the conformal factor pushes the first $D_4$ Wilson doubler ($W_{\mathrm{flat}} = 2$) across zero on high-$u$ slices, causing the discontinuous jump at $m_0 = 1.80$ and the sole proper-time sign flip in the locally-subtracted grid ($35/36$ invariant).
 
 \begin{figure}[tb]
 \centering
@@ -103,125 +119,143 @@ Third, introducing a modest positive curvature coupling $\alpha_R > 0$ shifts th
   % Outer border
   \draw[twZincRule, rounded corners=3pt, line width=0.6pt] (-0.30, -0.35) rectangle (16.40, 4.95);
 
-  % ==================== PANEL (a): n_ov vs m_0 ====================
-  \node[anchor=west, font=\bfseries\small, text=twZincInk] at (0.35, 4.62) {(a) Curved $D_4$ overlap $n_{\mathrm{ov}}(m_0, \alpha_R)$ at $t_{\mathrm{ov}} = 1.25$};
+  % ==================== PANEL (a): n_ov^loc vs raw at t_ov = 1.25 ====================
+  \node[anchor=west, font=\bfseries\small, text=twZincInk] at (0.35, 4.62) {(a) Curved $D_4$ $n_{\mathrm{ov}}(m_0, \alpha_R)$ at $t_{\mathrm{ov}} = 1.25$};
 
-  % Shaded sign regions
-  \fill[twEmeraldFill] (1.00, 3.08) rectangle (7.20, 4.20);
-  \fill[twPinkFill] (1.00, 0.70) rectangle (7.20, 3.08);
+  % Shaded sign regions (y in [0.70, 4.20] maps [-60, +60], zero at 2.45)
+  \fill[twEmeraldFill] (1.00, 2.45) rectangle (7.20, 4.20);
+  \fill[twPinkFill] (1.00, 0.70) rectangle (7.20, 2.45);
   \draw[twZincRule, line width=0.5pt] (1.00, 0.70) rectangle (7.20, 4.20);
 
-  % Zero line and canonical m0 = 1.0 guide
-  \draw[twZinc, dashed, line width=0.65pt] (1.00, 3.08) -- (7.20, 3.08);
-  \draw[twZincRule, densely dotted, line width=0.6pt] (3.657, 0.70) -- (3.657, 4.20);
+  % Zero line and canonical m0 = 1.0 guide (x = 4.100)
+  \draw[twZinc, dashed, line width=0.65pt] (1.00, 2.45) -- (7.20, 2.45);
+  \draw[twZincRule, densely dotted, line width=0.6pt] (4.100, 0.70) -- (4.100, 4.20);
 
-  % Ticks & labels panel (a)
-  \foreach \m/\x in {0.4/1.000, 0.8/2.771, 1.0/3.657, 1.4/5.429, 1.8/7.200} {
+  % Ticks & labels panel (a): m0 in [0.4, 1.6]
+  \foreach \m/\x in {0.4/1.000, 0.7/2.550, 1.0/4.100, 1.3/5.650, 1.6/7.200} {
     \draw[twZinc] (\x, 0.70) -- (\x, 0.60);
     \node[anchor=north, font=\scriptsize, text=twZinc] at (\x, 0.56) {$\m$};
   }
-  \node[anchor=north, font=\scriptsize, text=twZincInk] at (4.10, 0.16) {Wilson mass $m_0$};
+  \node[anchor=north, font=\scriptsize, text=twZincInk] at (4.10, 0.16) {Wilson mass $m_0$ (below $2/u_{\max}^2 \approx 1.67$)};
 
-  \foreach \v/\y in {-80/0.840, -40/1.960, 0/3.080, +40/4.200} {
+  \foreach \v/\y in {-60/0.700, -30/1.575, 0/2.450, +30/3.325, +60/4.200} {
     \draw[twZinc] (1.00, \y) -- (0.90, \y);
     \node[anchor=east, font=\scriptsize, text=twZinc] at (0.86, \y) {$\v$};
   }
   \node[rotate=90, anchor=south, font=\scriptsize, text=twZincInk] at (0.12, 2.45) {$n_{\mathrm{ov}}$};
 
-  % Region labels
+  % Region labels in open corners
   \node[anchor=north east, font=\scriptsize\bfseries, text=twEmerald] at (7.10, 4.14) {Attractive ($n_{\mathrm{ov}} > 0$)};
-  \node[anchor=south west, font=\scriptsize\bfseries, text=twPink] at (1.12, 0.78) {Repulsive ($n_{\mathrm{ov}} < 0$)};
+  \node[anchor=south west, font=\scriptsize\bfseries, text=twPink] at (1.10, 0.76) {Repulsive ($n_{\mathrm{ov}} < 0$)};
 
-  % Curves clipped inside plot box
+  % Curves clipped inside plot box (exact JSON vertices)
   \begin{scope}
     \clip (1.00, 0.70) rectangle (7.20, 4.20);
-    % alpha_R = 0.35 (emerald)
-    \draw[twEmerald, line width=1.25pt]
-      (1.000, 3.534) -- (1.664, 3.697) -- (2.329, 3.669) -- (2.993, 3.511) --
-      (3.657, 3.335) -- (4.543, 3.158) -- (5.429, 3.023) -- (6.314, 2.858) -- (7.200, 2.563);
-    % alpha_R = 0.15 (blue)
-    \draw[twBlue, line width=1.25pt]
-      (1.000, 3.805) -- (1.664, 3.943) -- (2.329, 3.785) -- (2.993, 3.478) --
-      (3.657, 3.181) -- (4.543, 2.887) -- (5.429, 2.642) -- (6.314, 2.330) -- (7.200, 1.777);
-    % alpha_R = 0.00 (violet)
-    \draw[twViolet, line width=1.35pt]
-      (1.000, 3.800) -- (1.664, 3.830) -- (2.329, 3.539) -- (2.993, 3.124) --
-      (3.657, 2.761) -- (4.543, 2.411) -- (5.429, 2.099) -- (6.314, 1.668) -- (7.200, 0.865);
-    % alpha_R = -0.25 (pink dashed)
-    \draw[twPink, line width=1.15pt, dashed]
-      (1.000, 3.404) -- (1.664, 3.086) -- (2.329, 2.500) -- (2.993, 1.916) --
-      (3.657, 1.484) -- (4.543, 1.092) -- (5.429, 0.687);
+    % LOC alpha_R = +0.35 (emerald)
+    \draw[twEmerald, line width=1.20pt]
+      (1.000, 2.307) -- (1.775, 2.506) -- (2.550, 2.799) -- (3.325, 3.055) --
+      (4.100, 3.227) -- (5.133, 3.382) -- (6.167, 3.554) -- (7.200, 3.835);
+    % LOC alpha_R = +0.15 (blue)
+    \draw[twBlue, line width=1.20pt]
+      (1.000, 2.589) -- (1.775, 2.761) -- (2.550, 2.921) -- (3.325, 3.021) --
+      (4.100, 3.066) -- (5.133, 3.099) -- (6.167, 3.158) -- (7.200, 3.285);
+    % LOC alpha_R = 0.00 (violet solid)
+    \draw[twViolet, line width=1.40pt]
+      (1.000, 2.584) -- (1.775, 2.644) -- (2.550, 2.664) -- (3.325, 2.653) --
+      (4.100, 2.629) -- (5.133, 2.603) -- (6.167, 2.592) -- (7.200, 2.595);
+    % RAW alpha_R = 0.00 (zinc densely dashed)
+    \draw[twZinc, line width=1.15pt, densely dashed]
+      (1.000, 3.200) -- (1.775, 3.231) -- (2.550, 2.928) -- (3.325, 2.496) --
+      (4.100, 2.118) -- (5.133, 1.753) -- (6.167, 1.428) -- (7.200, 0.979);
+    % LOC alpha_R = -0.25 (pink dashed)
+    \draw[twPink, line width=1.20pt, dashed]
+      (1.000, 2.171) -- (1.775, 1.868) -- (2.550, 1.583) -- (3.325, 1.394) --
+      (4.100, 1.299) -- (5.133, 1.230) -- (6.167, 1.121) -- (7.200, 0.878);
   \end{scope}
 
-  % Canonical bare point marker (1.0, -11.40) and coupled point (1.0, +3.59)
-  \fill[twViolet] (3.657, 2.761) circle (2.4pt);
-  \fill[twBlue] (3.657, 3.181) circle (2.2pt);
+  % Canonical m0 = 1.0 markers: LOC (1.0, 0) attractive vs RAW (1.0, 0) spurious repulsive
+  \fill[twViolet] (4.100, 2.629) circle (2.3pt);
+  \draw[twZinc, line width=0.9pt, fill=white] (4.100, 2.118) circle (2.3pt);
 
-  % Compact legend inside panel (a) bottom-right
-  \fill[white] (4.85, 0.78) rectangle (7.12, 1.88);
-  \draw[twZincRule, line width=0.4pt] (4.85, 0.78) rectangle (7.12, 1.88);
-  \draw[twEmerald, line width=1.2pt] (4.98, 1.72) -- (5.38, 1.72);
-  \node[anchor=west, font=\tiny, text=twZincInk] at (5.44, 1.72) {$\alpha_R = +0.35$};
-  \draw[twBlue, line width=1.2pt] (4.98, 1.45) -- (5.38, 1.45);
-  \node[anchor=west, font=\tiny, text=twZincInk] at (5.44, 1.45) {$\alpha_R = +0.15$};
-  \draw[twViolet, line width=1.3pt] (4.98, 1.18) -- (5.38, 1.18);
-  \node[anchor=west, font=\tiny, text=twZincInk] at (5.44, 1.18) {$\alpha_R = 0.00$};
-  \draw[twPink, line width=1.1pt, dashed] (4.98, 0.91) -- (5.38, 0.91);
-  \node[anchor=west, font=\tiny, text=twZincInk] at (5.44, 0.91) {$\alpha_R = -0.25$};
+  % Legend in 100% open top-left whitespace (all curves <= 3.23 for x <= 4.70)
+  \fill[white] (1.08, 3.40) rectangle (4.78, 4.14);
+  \draw[twZincRule, line width=0.4pt] (1.08, 3.40) rectangle (4.78, 4.14);
+  \draw[twEmerald, line width=1.2pt] (1.18, 3.98) -- (1.52, 3.98);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (1.56, 3.98) {Loc.\ $\alpha_R{=}{+}0.35$};
+  \draw[twBlue, line width=1.2pt] (1.18, 3.77) -- (1.52, 3.77);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (1.56, 3.77) {Loc.\ $\alpha_R{=}{+}0.15$};
+  \draw[twViolet, line width=1.35pt] (1.18, 3.56) -- (1.52, 3.56);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (1.56, 3.56) {Loc.\ $\alpha_R{=}0.00$};
+  \draw[twZinc, line width=1.15pt, densely dashed] (2.98, 3.98) -- (3.32, 3.98);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (3.36, 3.98) {Raw $\alpha_R{=}0.00$};
+  \draw[twPink, line width=1.15pt, dashed] (2.98, 3.68) -- (3.32, 3.68);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (3.36, 3.68) {Loc.\ $\alpha_R{=}{-}0.25$};
 
-  % ==================== PANEL (b): Zero-crossing locus across t_ov ====================
-  \node[anchor=west, font=\bfseries\small, text=twZincInk] at (9.15, 4.62) {(b) Proper-time stability of $m_0^*(\alpha_R)$};
+  % ==================== PANEL (b): Proper-time dependence at m0 = 1.0 ====================
+  \node[anchor=west, font=\bfseries\small, text=twZincInk] at (9.05, 4.62) {(b) Proper-time scan at $m_0 = 1.0$};
 
-  \fill[twPinkFill] (9.40, 0.70) rectangle (15.80, 4.20);
-  % Fill below canonical t=1.25 curve as attractive
-  \fill[twEmeraldFill] (9.40, 0.70) -- (9.843, 1.182) -- (12.057, 2.190) -- (13.386, 2.826) -- (15.157, 3.614) -- (15.80, 3.88) -- (15.80, 0.70) -- cycle;
+  % y in [0.70, 4.20] maps [-45, +35], zero at 2.669, +2 at 2.756
+  \fill[twEmeraldFill] (9.40, 2.669) rectangle (15.80, 4.20);
+  \fill[twPinkFill] (9.40, 0.70) rectangle (15.80, 2.669);
   \draw[twZincRule, line width=0.5pt] (9.40, 0.70) rectangle (15.80, 4.20);
 
-  % Reference line m0 = 1.0 and alpha_R = 0
-  \draw[twZinc, dashed, line width=0.6pt] (9.40, 2.609) -- (15.80, 2.609);
-  \draw[twZincRule, densely dotted, line width=0.6pt] (12.057, 0.70) -- (12.057, 4.20);
+  % Zero line and continuum +2 line
+  \draw[twZinc, dashed, line width=0.65pt] (9.40, 2.669) -- (15.80, 2.669);
+  \draw[twEmerald, densely dotted, line width=0.65pt] (9.40, 2.756) -- (15.80, 2.756);
 
-  % Ticks panel (b)
-  \foreach \a/\x in {-0.25/9.843, 0.00/12.057, 0.15/13.386, 0.35/15.157} {
+  % Ticks panel (b): t_ov in {0.50, 0.85, 1.25, 1.80}
+  \foreach \t/\x in {0.50/9.400, 0.85/11.123, 1.25/13.092, 1.80/15.800} {
     \draw[twZinc] (\x, 0.70) -- (\x, 0.60);
-    \node[anchor=north, font=\scriptsize, text=twZinc] at (\x, 0.56) {$\a$};
+    \node[anchor=north, font=\scriptsize, text=twZinc] at (\x, 0.56) {$\t$};
   }
-  \node[anchor=north, font=\scriptsize, text=twZincInk] at (12.60, 0.16) {Curvature coupling $\alpha_R$};
+  \node[anchor=north, font=\scriptsize, text=twZincInk] at (12.60, 0.16) {Proper time $t_{\mathrm{ov}}$ ($t_{\mathrm{ov}}\omega^2 \in [0.31, 1.11]$)};
 
-  \foreach \m/\y in {0.4/0.700, 0.8/1.973, 1.0/2.609, 1.2/3.245, 1.4/3.882} {
+  \foreach \v/\y in {-40/0.919, -20/1.794, 0/2.669, +20/3.544} {
     \draw[twZinc] (9.40, \y) -- (9.30, \y);
-    \node[anchor=east, font=\scriptsize, text=twZinc] at (9.26, \y) {$\m$};
+    \node[anchor=east, font=\scriptsize, text=twZinc] at (9.26, \y) {$\v$};
   }
-  \node[rotate=90, anchor=south, font=\scriptsize, text=twZincInk] at (8.52, 2.45) {Zero crossing $m_0^*$};
+  \node[rotate=90, anchor=south, font=\scriptsize, text=twZincInk] at (8.52, 2.45) {$n_{\mathrm{ov}}(1.0, \alpha_R; t_{\mathrm{ov}})$};
 
-  % Three proper-time curves
-  \draw[twBlue, line width=1.15pt, densely dotted]
-    (9.843, 1.278) -- (12.057, 2.355) -- (13.386, 2.952) -- (15.157, 3.704);
-  \draw[twViolet, line width=1.35pt]
-    (9.843, 1.182) -- (12.057, 2.190) -- (13.386, 2.826) -- (15.157, 3.614);
-  \draw[twEmerald, line width=1.15pt, dashed]
-    (9.843, 1.024) -- (12.057, 2.016) -- (13.386, 2.692) -- (15.157, 3.631);
+  % Exact JSON curves
+  % LOC (1.0, +0.15) blue
+  \draw[twBlue, line width=1.20pt]
+    (9.400, 3.461) -- (11.123, 3.662) -- (13.092, 3.593) -- (15.800, 3.403);
+  % LOC (1.0, 0.00) violet
+  \draw[twViolet, line width=1.40pt]
+    (9.400, 2.945) -- (11.123, 2.981) -- (13.092, 2.938) -- (15.800, 2.882);
+  % RAW (1.0, +0.15) emerald densely dotted
+  \draw[twEmerald, line width=1.20pt, densely dotted]
+    (9.400, 3.141) -- (11.123, 3.025) -- (13.092, 2.826) -- (15.800, 2.697);
+  % RAW (1.0, 0.00) zinc densely dashed
+  \draw[twZinc, line width=1.15pt, densely dashed]
+    (9.400, 2.624) -- (11.123, 2.344) -- (13.092, 2.170) -- (15.800, 2.175);
+  % LOC (1.0, -0.25) pink dashed
+  \draw[twPink, line width=1.20pt, dashed]
+    (9.400, 1.436) -- (11.123, 0.965) -- (13.092, 0.943) -- (15.800, 1.215);
 
-  \foreach \x/\y in {9.843/1.182, 12.057/2.190, 13.386/2.826, 15.157/3.614} {
-    \fill[twViolet] (\x, \y) circle (2.2pt);
+  \foreach \x/\y in {9.400/2.945, 11.123/2.981, 13.092/2.938, 15.800/2.882} {
+    \fill[twViolet] (\x, \y) circle (2.1pt);
   }
-  % Mark canonical m0=1 at alpha=0 (repulsive) and alpha=0.15 (attractive)
-  \draw[twPink, line width=0.9pt, fill=white] (12.057, 2.609) circle (2.6pt);
-  \draw[twEmerald, line width=0.9pt, fill=white] (13.386, 2.609) circle (2.6pt);
+  \foreach \x/\y in {9.400/2.624, 11.123/2.344, 13.092/2.170, 15.800/2.175} {
+    \draw[twZinc, line width=0.8pt, fill=white] (\x, \y) circle (2.0pt);
+  }
 
-  \node[anchor=north west, font=\scriptsize\bfseries, text=twPink] at (9.52, 4.10) {Repulsive};
-  \node[anchor=south east, font=\scriptsize\bfseries, text=twEmerald] at (15.68, 0.80) {Attractive};
+  \node[anchor=north east, font=\scriptsize\bfseries, text=twEmerald] at (15.70, 4.14) {Continuum $+2$ (dotted)};
 
-  % Legend panel (b) top-left below label
-  \fill[white] (9.52, 2.84) rectangle (11.75, 3.76);
-  \draw[twZincRule, line width=0.4pt] (9.52, 2.84) rectangle (11.75, 3.76);
-  \draw[twBlue, line width=1.15pt, densely dotted] (9.64, 3.58) -- (10.04, 3.58);
-  \node[anchor=west, font=\tiny, text=twZincInk] at (10.10, 3.58) {$t_{\mathrm{ov}} = 0.85$};
-  \draw[twViolet, line width=1.35pt] (9.64, 3.30) -- (10.04, 3.30);
-  \node[anchor=west, font=\tiny, text=twZincInk] at (10.10, 3.30) {$t_{\mathrm{ov}} = 1.25$};
-  \draw[twEmerald, line width=1.15pt, dashed] (9.64, 3.02) -- (10.04, 3.02);
-  \node[anchor=west, font=\tiny, text=twZincInk] at (10.10, 3.02) {$t_{\mathrm{ov}} = 1.80$};
+  % Legend in 100% open mid-band whitespace (y in [1.38, 2.08], x in [10.45, 15.70])
+  \fill[white] (10.45, 1.38) rectangle (15.70, 2.06);
+  \draw[twZincRule, line width=0.4pt] (10.45, 1.38) rectangle (15.70, 2.06);
+  \draw[twBlue, line width=1.2pt] (10.56, 1.91) -- (10.90, 1.91);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (10.94, 1.91) {Loc.\ $\alpha_R{=}{+}0.15$};
+  \draw[twViolet, line width=1.35pt] (10.56, 1.71) -- (10.90, 1.71);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (10.94, 1.71) {Loc.\ $\alpha_R{=}0.00$};
+  \draw[twPink, line width=1.15pt, dashed] (10.56, 1.51) -- (10.90, 1.51);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (10.94, 1.51) {Loc.\ $\alpha_R{=}{-}0.25$};
+  \draw[twEmerald, line width=1.2pt, densely dotted] (13.12, 1.84) -- (13.46, 1.84);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (13.50, 1.84) {Raw $\alpha_R{=}{+}0.15$};
+  \draw[twZinc, line width=1.15pt, densely dashed] (13.12, 1.58) -- (13.46, 1.58);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (13.50, 1.58) {Raw $\alpha_R{=}0.00$};
 \end{tikzpicture}
-\caption{Curved $D_4$ overlap Lichnerowicz sign map from exact matrix diagonalization~\cite{pollard2026work}. Panel~(a) plots $n_{\mathrm{ov}}(m_0, \alpha_R)$ at $t_{\mathrm{ov}} = 1.25$ across four curvature couplings, showing the sharp crossing from attraction to repulsion. Panel~(b) plots the interpolated zero-crossing mass $m_0^*(\alpha_R)$ across $t_{\mathrm{ov}} \in \{0.85, 1.25, 1.80\}$, where open circles mark $m_0 = 1.0$ at $\alpha_R = 0$ (repulsive at all three scales) and $\alpha_R = +0.15$ (attractive at all three scales).}
+\caption{Curved $D_4$ overlap Lichnerowicz coefficients comparing local-metric subtraction $K_{\mathrm{loc}}^{\mathrm{ov}}$ against raw unsubtracted traces~\cite{pollard2026work}. Panel~(a) plots $n_{\mathrm{ov}}(m_0, \alpha_R)$ across the single-flavor window $0.4 \le m_0 \le 1.6$ at $t_{\mathrm{ov}} = 1.25$: raw $\alpha_R = 0$ (dashed zinc) turns spuriously repulsive above $m_0 \approx 0.87$, whereas locally-subtracted $\alpha_R = 0$ (solid violet) stays strictly attractive throughout. Panel~(b) tracks $m_0 = 1.0$ across all four proper times $t_{\mathrm{ov}} \in \{0.50, 0.85, 1.25, 1.80\}$, showing bare $n_{\mathrm{ov}}^{\mathrm{loc}}$ trending toward continuum $+2$ while raw $(1.0, +0.15)$ drops to $+0.64$ at $t_{\mathrm{ov}} = 1.80$.}
 \label{fig:overlap-map}
 \end{figure}

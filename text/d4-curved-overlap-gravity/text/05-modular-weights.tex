@@ -57,12 +57,22 @@ H_G
 + \sum_{i \in V(G)} \bigl(h_z Z_i + h_x X_i\bigr),
 \end{equation}
 with $(J_x, J_y, J_z, h_z, h_x) = (1.0, 0.85, 0.70, 0.60, 0.35)$, across two contrasting families of interaction graphs $G$:
-\begin{itemize}
-\item One-dimensional periodic rings of $N \in \{4, 6, 8\}$ qubits with contiguous subsystems of size $n_A \in \{3, 4\}$.
-\item Exact four-dimensional $D_4$ nearest-neighbor clusters where every bond satisfies $|v_i - v_j|^2 = 2$: the $4$-site regular tetrahedron $K_4$ ($6$ bonds, $n_A = 3$ triangular face $K_3$), the $6$-site $24$-cell octahedral facet $O_6 = K_{2,2,2}$ ($12$ bonds, $n_A = 3$ face and $n_A = 4$ double-triangle cap), and the $8$-site octahedral bipyramid $O_8$ ($24$ bonds, $n_A = 4$).
-\end{itemize}
+\textbf{One-dimensional rings.}
+Periodic spin rings of $N \in \{4, 6, 8\}$ qubits with contiguous subsystems of size $n_A \in \{3, 4\}$ provide the low-coordination baseline with two boundary bonds.
 
-For every cluster we test three states: a strictly local two-body Gibbs control $\rho_A^{\mathrm{loc}} \propto \exp(-\beta H_{G[A]})$ on the induced subgraph $G[A]$ ($\beta = 1.20$), a reduced global thermal state $\rho_A(\beta) = \Tr_B(e^{-\beta H_G}/Z)$ ($\beta \in \{0.50, 1.50\}$), and a dynamical unitary quench $\rho_A(t) = \Tr_B(e^{-i H_G t} \rho_0 e^{i H_G t})$ starting from a strictly one-local product thermal state $\rho_0$ ($t \in \{0, 1, 2\}$). Across all clusters and regimes, exact reconstruction satisfies $\|e^{-K_A} - \rho_A\|_F \le 1.39 \times 10^{-15}$ and Parseval's identity holds to $1.36 \times 10^{-12}$. Table~\ref{tab:modular-weights} and Figure~\ref{fig:modular-bars} report the live decomposition~\cite{pollard2026work}.
+\textbf{Four-dimensional $D_4$ clusters.}
+Exact nearest-neighbor subgraphs of $D_4$ (every bond satisfying $|v_i - v_j|^2 = 2$) test higher coordination: the $4$-site regular tetrahedron $K_4$ ($6$ bonds, triangular face $n_A = 3$), the $6$-site $24$-cell octahedral facet $O_6 = K_{2,2,2}$ ($12$ bonds, $n_A \in \{3, 4\}$), and the $8$-site octahedral bipyramid $O_8$ ($24$ bonds, $n_A = 4$).
+
+For every cluster we evaluate three states: a strictly local two-body Gibbs control on the induced subgraph $G[A]$ at $\beta = 1.20$, a reduced global thermal state at $\beta \in \{0.50, 1.50\}$, and a dynamical unitary quench from a strictly one-local product thermal state $\rho_0$ at $t \in \{0, 1, 2\}$:
+\begin{equation}
+\label{eq:three-states}
+\rho_A^{\mathrm{loc}} \propto e^{-\beta H_{G[A]}},
+\qquad
+\rho_A(\beta) = \Tr_B\!\left(\frac{e^{-\beta H_G}}{Z}\right),
+\qquad
+\rho_A(t) = \Tr_B\!\bigl(e^{-i H_G t} \rho_0 e^{i H_G t}\bigr).
+\end{equation}
+Across all clusters and regimes, exact reconstruction satisfies $\|e^{-K_A} - \rho_A\|_F \le 1.39 \times 10^{-15}$ and Parseval's identity holds to $1.36 \times 10^{-12}$. Because finite non-integrable $4$- to $8$-qubit Heisenberg clusters in thermal or quenched states do not satisfy Jacobson's continuum Lorentz-invariant conformal-vacuum and spherical-ball hypotheses~\cite{jacobson2016}, these calculations do not refute continuum entanglement equilibrium; rather, they test whether two-locality survives generically on interacting discrete $D_4$ graphs. Table~\ref{tab:modular-weights} and Figure~\ref{fig:modular-bars} report the live decomposition~\cite{pollard2026work}.
 
 \begin{table}[tb]
 \centering
