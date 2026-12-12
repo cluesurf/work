@@ -4369,15 +4369,17 @@ mod tests {
             .map(|v| bf16::from_f32((v * 0.04) as f32).to_f32())
             .collect();
 
-        // Build activations X with 16 channels carrying 10x outlier magnitude
+        // Build uncorrelated activations X with 16 channels carrying 10x outlier magnitude
+        // (independent Rademacher sign per `(t, j)` ensures `X^T X` is genuinely near-diagonal).
         let x_raw = deterministic_gaussian(n_samples * cols, 1777);
         let mut xs: Vec<Vec<f32>> = Vec::with_capacity(n_samples);
         let mut h = vec![0.0_f64; cols];
         for t in 0..n_samples {
+            let t_signs = deterministic_rademacher(cols, 9001 + (t as u64) * 7919);
             let mut row = vec![0.0_f32; cols];
             for j in 0..cols {
                 let mult = if j % 16 == 3 { 10.0 } else { 1.0 };
-                let v = (x_raw[t * cols + j] * 0.25 * mult) as f32;
+                let v = (x_raw[t * cols + j] * t_signs[j] * 0.25 * mult) as f32;
                 row[j] = v;
                 h[j] += (v as f64) * (v as f64);
             }
@@ -4400,26 +4402,58 @@ mod tests {
             err2.sqrt()
         };
 
+        // Verify Cauchy-Schwarz / AWQ-optimal exponent p = 0.25 strictly beats naive p = 0.50
+        let mean_h = (h.iter().sum::<f64>() / (cols as f64)).max(1e-12);
+        let s_sqrt: Vec<f64> = h
+            .iter()
+            .map(|&hj| crate::round_to_f16_f64(((hj / mean_h) + 1e-3).sqrt().clamp(0.25, 4.0)))
+            .collect();
+        let (q_sqrt_2bit, _) = quantize_linear_matrix_kind_f32(
+            &w,
+            None,
+            rows,
+            cols,
+            LinearQuantKind::E8_2BitLutWhtCalib,
+            Some(&s_sqrt),
+        );
+        let err_sqrt_2bit = output_err_l2(&q_sqrt_2bit);
+
         for method in [
             EvalQuantMethod::E8_2BitLutWht,
             EvalQuantMethod::E8_2BitVoronoiWht,
             EvalQuantMethod::E8_3BitVoronoiWht,
             EvalQuantMethod::E8_4BitVoronoiWht,
         ] {
-            let (q_unweighted, _) = quantize_linear_matrix_f32(&w, rows, cols, method, None);
+            let (q_unweighted, acc_unw) = quantize_linear_matrix_f32(&w, rows, cols, method, None);
             let (q_hessian, acc_h) = quantize_linear_matrix_f32(&w, rows, cols, method, Some(&h));
             let err_unw = output_err_l2(&q_unweighted);
             let err_hes = output_err_l2(&q_hessian);
             assert!(
-                err_hes < err_unw * 0.85,
+                err_hes < err_unw * 0.75,
                 "Hessian pre-scaling must strictly cut weighted output error for {method:?}: unweighted={err_unw:.6} vs hessian={err_hes:.6}"
+            );
+            if method == EvalQuantMethod::E8_2BitLutWht {
+                assert!(
+                    err_hes < err_sqrt_2bit * 0.75,
+                    "Cauchy-Schwarz p=0.25 ({err_hes:.6}) must strictly beat naive p=0.50 ({err_sqrt_2bit:.6})"
+                );
+            }
+
+            // Calibrated multiplier grid with unit scales must match or beat original RTN MSE
+            let kind_cal = method.proj_kind(LayerProj::Q, 0, 1).upgrade_for_calibrated();
+            let (_, acc_cal_unit) =
+                quantize_linear_matrix_kind_f32(&w, None, rows, cols, kind_cal, None);
+            assert!(
+                acc_cal_unit.err_sq <= acc_unw.err_sq * 1.001,
+                "calibrated multiplier grid regressed unweighted MSE for {method:?}: cal={} vs old={}",
+                acc_cal_unit.err_sq,
+                acc_unw.err_sq
             );
 
             // Also verify precomputed scaled WHT cache matches direct Hessian quantization bit-for-bit
             let signs = deterministic_rademacher(cols, 4242);
             let s = compute_hessian_channel_scales_f16(&h);
             let w_rot_scaled = precompute_wht64_matrix_f64(&w, rows, cols, &signs, Some(&s));
-            let kind_cal = method.proj_kind(LayerProj::Q, 0, 1).upgrade_for_calibrated();
             let (q_cached, acc_cached) = quantize_linear_matrix_kind_f32(
                 &w,
                 Some(&w_rot_scaled),

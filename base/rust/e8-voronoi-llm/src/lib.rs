@@ -575,8 +575,16 @@ pub const E8_SHELL_K5_MULTS_CALIB: [f64; 5] = [0.82, 0.96, 1.10, 1.26, 1.45];
 /// (scaled by bitwidth Voronoi radius: `1.0x` for 2-bit, `0.60x` for 3-bit, `0.33x` for 4-bit).
 pub const E8_VORONOI_MULTS_CALIB_BASE: [f64; 4] = [0.80, 0.98, 1.16, 1.35];
 
-/// Compute exact normalized damped diagonal-Hessian channel pre-scales rounded to IEEE FP16:
-/// `s_j = round_f16(clamp(sqrt(h_j / mean_h + 1e-3), 0.25, 4.0))`.
+/// Compute exact Cauchy-Schwarz / AWQ-optimal normalized damped diagonal-Hessian channel
+/// pre-scales rounded to IEEE FP16:
+/// `s_j = round_f16(clamp((h_j / mean_h + 1e-3)^{1/4}, 0.25, 4.0))`.
+///
+/// For per-64-group orthogonal `WHT64 + E_8` quantization, expected output MSE in group `g` is
+/// proportional to `(sum_{k in g} s_k^2 w_k^2) * (sum_{j in g} h_j / s_j^2)`. By Cauchy-Schwarz:
+/// - `s_j = 1` (`p = 0`) and `s_j = h_j^{1/2}` (`p = 1/2`) yield identical product `64 * sum h_j`
+///   (with `p = 1/2` strictly worse due to elevated kurtosis before WHT64).
+/// - `s_j = h_j^{1/4}` (`p = 1/4`, matching SmoothQuant/AWQ `alpha = 0.5` on `rms(x_j) = sqrt(h_j)`)
+///   is the unique global minimum `(sum sqrt(h_j))^2 <= 64 * sum h_j`.
 pub fn compute_hessian_channel_scales_f16(h: &[f64]) -> Vec<f64> {
     if h.is_empty() {
         return Vec::new();
@@ -585,7 +593,7 @@ pub fn compute_hessian_channel_scales_f16(h: &[f64]) -> Vec<f64> {
     let mean_h = (sum_h / (h.len() as f64)).max(1e-12);
     h.iter()
         .map(|&hj| {
-            let raw = ((hj.max(0.0) / mean_h) + 1e-3).sqrt().clamp(0.25, 4.0);
+            let raw = ((hj.max(0.0) / mean_h) + 1e-3).powf(0.25).clamp(0.25, 4.0);
             round_to_f16_f64(raw)
         })
         .collect()
