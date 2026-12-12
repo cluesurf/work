@@ -829,6 +829,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "hyperbolic-typicality-boundary"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "hyperbolic-vector-index"
 version = "0.1.0"
 dependencies = [

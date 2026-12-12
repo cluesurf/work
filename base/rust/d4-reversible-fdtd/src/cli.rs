@@ -1,3 +1,4 @@
+use crate::rtm::{render_rtm_comparison_svg, run_rtm_benchmark_suite};
 use crate::{
     run_3d_dispersion_sweep, run_cross_language_parity_anchor, run_float32_heterogeneous_control,
     run_live_3d_isotropy_and_throughput, run_sponge_absorbing_audit, run_symplectic_energy_audit,
@@ -46,6 +47,9 @@ pub fn run_cli() {
         if is_smoke { 80 } else { 140 },
     );
 
+    // Pillar 4: 3D D_3 (FCC) & 4D D_4 vs Cubic Zero-Snapshot RTM, Adjoint Gradient, & Memory Scaling
+    let rtm_3d_4d_suite = run_rtm_benchmark_suite(is_smoke);
+
     let total_wall_ms = t_total.elapsed().as_secs_f64() * 1000.0;
 
     let report = json!({
@@ -65,6 +69,7 @@ pub fn run_cli() {
             "sponge_boundary": sponge_boundary,
             "float32_control": float32_control,
         },
+        "pillar4_3d_4d_rtm_and_adjoint": rtm_3d_4d_suite,
         "tier_c_honesty": {
             "exact_interior_reversibility_proved_in_lean": true,
             "zero_snapshot_rtm_parity_verified": true,
@@ -77,6 +82,9 @@ pub fn run_cli() {
     let json = to_pretty_json_deterministic(&report).expect("failed to serialize json");
     if let Some(p) = out_path {
         fs::write(&p, &json).expect("failed to write output json");
+        let svg_path = p.with_file_name("rtm-comparison.svg");
+        let svg = render_rtm_comparison_svg(&rtm_3d_4d_suite);
+        fs::write(&svg_path, &svg).expect("failed to write rtm comparison svg");
     } else {
         print!("{}", json);
     }

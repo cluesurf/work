@@ -2,7 +2,6 @@ module
 
 public import Mathlib.Algebra.Order.Star.Real
 
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -204,10 +203,10 @@ theorem thm_cdig_overlap_effective_neff_sign_cancellation_threshold :
     have hpos : 0 < 1 - 6 * xi := by linarith
     have hne : (1 - 6 * xi) ≠ 0 := ne_of_gt hpos
     have hinv : 0 < (1 - 6 * xi)⁻¹ := by positivity
-    have hcancel : (1 - 6 * xi) * (1 - 6 * xi)⁻¹ = 1 := by
-      field_simp [hne]
-    have hmul : (-nBare / (1 - 6 * xi)) * (1 - 6 * xi) = -nBare := by
-      field_simp [hne]
+    have hcancel : (1 - 6 * xi) * (1 - 6 * xi)⁻¹ = 1 :=
+      mul_inv_cancel₀ hne
+    have hmul : (-nBare / (1 - 6 * xi)) * (1 - 6 * xi) = -nBare :=
+      div_mul_cancel₀ (-nBare) hne
     have hdiv : -nBare / (1 - 6 * xi) = -nBare * (1 - 6 * xi)⁻¹ := div_eq_mul_inv _ _
     constructor
     · intro h
@@ -273,8 +272,8 @@ theorem thm_cdig_modular_weight_partition_and_scope_boundary :
     have hne : modularWeightTotal w1 w2 wNonlocal ≠ 0 := ne_of_gt htot
     have hinv : 0 < (modularWeightTotal w1 w2 wNonlocal)⁻¹ := by positivity
     have hcancel :
-        modularWeightTotal w1 w2 wNonlocal * (modularWeightTotal w1 w2 wNonlocal)⁻¹ = 1 := by
-      field_simp [hne]
+        modularWeightTotal w1 w2 wNonlocal * (modularWeightTotal w1 w2 wNonlocal)⁻¹ = 1 :=
+      mul_inv_cancel₀ hne
     have hdiv :
         wNonlocal / modularWeightTotal w1 w2 wNonlocal =
           wNonlocal * (modularWeightTotal w1 w2 wNonlocal)⁻¹ := div_eq_mul_inv _ _
@@ -287,8 +286,8 @@ theorem thm_cdig_modular_weight_partition_and_scope_boundary :
       · intro hzero
         have hmul :
             (wNonlocal / modularWeightTotal w1 w2 wNonlocal) *
-              modularWeightTotal w1 w2 wNonlocal = wNonlocal := by
-          field_simp [hne]
+              modularWeightTotal w1 w2 wNonlocal = wNonlocal :=
+          div_mul_cancel₀ wNonlocal hne
         rw [hzero, zero_mul] at hmul
         exact hmul.symm
       · intro hzero

@@ -2,6 +2,7 @@
 #![deny(warnings)]
 
 pub mod cli;
+pub mod rtm;
 pub use cli::run_cli;
 
 use rayon::prelude::*;

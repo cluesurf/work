@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 #![deny(warnings)]
 
+pub mod threshold_curve;
+
 use base::cli::RunArgs;
 use base::json::to_pretty_json_deterministic;
 use clap::Parser;
@@ -4465,6 +4467,7 @@ struct BenchmarkPayload {
     metacheck_disabled_negative_control: Vec<NegativeControlRow>,
     overhead_comparison: Vec<OverheadComparisonRow>,
     stim_circuits: Vec<StimCircuitRecord>,
+    threshold_curve: threshold_curve::ThresholdCurveReport,
     tier_c_honesty: TierCHonesty,
 }
 
@@ -4708,6 +4711,15 @@ fn run_benchmark(is_smoke: bool) -> BenchmarkPayload {
         });
     }
 
+    let threshold_curve = threshold_curve::run_threshold_curve_with_codes(
+        is_smoke,
+        &davis_z3,
+        &davis_z5,
+        &surf3,
+        &surf5,
+        &surf7,
+    );
+
     let neg_all_ok = neg_controls.iter().any(|r| r.confirmed_degradation)
         && neg_controls.iter().all(|r| r.violated_meta_repaired == 0 && r.violated_meta_disabled > 0);
     let wall_ms = t0.elapsed().as_secs_f64() * 1000.0;
@@ -4737,6 +4749,7 @@ fn run_benchmark(is_smoke: bool) -> BenchmarkPayload {
         metacheck_disabled_negative_control: neg_controls,
         overhead_comparison,
         stim_circuits,
+        threshold_curve,
         tier_c_honesty: TierCHonesty {
             finite_size_monte_carlo_verified: true,
             metacheck_single_shot_repair_verified: true,
@@ -4765,6 +4778,10 @@ pub fn run_cli() {
     };
     fs::write(&out_path, &json_text).expect("Failed to write output JSON");
 
+    let svg_path = out_path.with_file_name("threshold-curve.svg");
+    let svg_text = threshold_curve::render_threshold_curve_svg(&payload.threshold_curve);
+    fs::write(&svg_path, &svg_text).expect("Failed to write threshold-curve.svg");
+
     println!(
         "=== ftq3434-qldpc-threshold-benchmark ({}) | {:.1} ms ===",
         payload.mode, payload.wall_ms
@@ -4790,7 +4807,14 @@ pub fn run_cli() {
         "  2D Surface d3 vs d5 crossing: {:?} | d5 vs d7 crossing: {:?}",
         payload.surface_2d_crossing_d3_vs_d5, payload.surface_2d_crossing_d5_vs_d7
     );
+    println!(
+        "  Code-capacity threshold curve ({} pts, {:.1} ms): {:?}",
+        payload.threshold_curve.p_grid.len(),
+        payload.threshold_curve.wall_ms,
+        payload.threshold_curve.crossings
+    );
     println!("  Wrote {}", out_path.display());
+    println!("  Wrote {}", svg_path.display());
 }
 
 #[cfg(test)]

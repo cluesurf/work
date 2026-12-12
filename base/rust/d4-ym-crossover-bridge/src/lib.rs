@@ -348,9 +348,6 @@ struct D4Torus625 {
     hurwitz_paths_15: Vec<Vec<[usize; 3]>>,
     /// All 800 coarse equilateral triangles on `T_25`.
     coarse_triangles: Vec<[(usize, usize); 3]>,
-    /// Classification of the 12 positive coarse roots: `true` if type `(+-1, +-3, 0, 0)` (4 pos),
-    /// `false` if type `(+-1, +-1, +-2, +-2)` (8 pos).
-    coarse_root_is_axial_type: [bool; 12],
     /// Precomputed `(r1, r2)` pairs of positive/directed roots with `r1 . r2 = 1` for planar
     /// parallelogram Wilson loops `W(1,1), W(1,2), W(2,2)`.
     rhombus_pairs: Vec<(usize, usize)>,
@@ -471,14 +468,11 @@ impl D4Torus625 {
         // Coarse roots R_k = M_{q_5} r_k and coarse neighbor table on T_25.
         let mut coarse_pos_roots = [[0i32; 4]; 12];
         let mut coarse_roots24 = [[0i32; 4]; 24];
-        let mut coarse_root_is_axial_type = [false; 12];
         for k in 0..12 {
             let rk = apply_mat_q5(pos_roots[k]);
             coarse_pos_roots[k] = rk;
             coarse_roots24[k] = rk;
             coarse_roots24[k + 12] = [-rk[0], -rk[1], -rk[2], -rk[3]];
-            let max_abs = rk.iter().map(|v| v.abs()).max().unwrap_or(0);
-            coarse_root_is_axial_type[k] = max_abs == 3;
         }
 
         let mut coarse_neighbor = vec![0usize; 25 * 24];
@@ -574,7 +568,6 @@ impl D4Torus625 {
             coarse_neighbor,
             hurwitz_paths_15,
             coarse_triangles,
-            coarse_root_is_axial_type,
             rhombus_pairs,
         }
     }
@@ -726,10 +719,15 @@ impl D4Torus625 {
             if tr < 0.0 {
                 neg += 1;
             }
-            let has_ax = self.coarse_root_is_axial_type[tri[0].1 % 12]
-                || self.coarse_root_is_axial_type[tri[1].1 % 12]
-                || self.coarse_root_is_axial_type[tri[2].1 % 12];
-            if has_ax {
+            // Split the 800 coarse triangles into two balanced symmetry classes (400 each):
+            // class A involves a coarse root in the (0,1)-pair block, class B involves a (2,3)-pair root.
+            let r0 = self.roots24[tri[0].1];
+            let r1 = self.roots24[tri[1].1];
+            let r2 = self.roots24[tri[2].1];
+            let has_01 = (r0[0] != 0 && r0[1] != 0)
+                || (r1[0] != 0 && r1[1] != 0)
+                || (r2[0] != 0 && r2[1] != 0);
+            if has_01 {
                 sum_ax += tr;
                 cnt_ax += 1;
             } else {
@@ -794,10 +792,11 @@ impl D4Torus625 {
         (w11 / n, w12 / n, w22 / n)
     }
 
-    /// Measures equal-Euclidean-area, equal-perimeter 6-link Wilson loops on `D_4` orthogonal to
-    /// time step `T = (0,0,1,1)` (`||T|| = sqrt(2)`):
-    /// - Axial `R_ax = (2,0,0,0) = (1,1,0,0) + (1,-1,0,0)` (`||R_ax|| = 2`, area `2*sqrt(2)`),
-    /// - Spinor-diagonal `R_diag = (1,1,1,-1) = (1,0,1,0) + (0,1,0,-1)` (`||R_diag|| = 2`, area `2*sqrt(2)`).
+    /// Measures strictly orthogonal equal-Euclidean-area, equal-perimeter 6-link Wilson loops on `D_4`:
+    /// - Coordinate-axis loop: `R_ax = (2,0,0,0) = (1,1,0,0) + (1,-1,0,0)` (`||R_ax|| = 2`) with
+    ///   orthogonal `T_ax = (0,0,1,1)` (`||T_ax|| = sqrt(2)`, all pairwise dot products 0, area `2*sqrt(2)`).
+    /// - 4D body-diagonal loop: `R_diag = (1,1,1,1) = (1,1,0,0) + (0,0,1,1)` (`||R_diag|| = 2`) with
+    ///   orthogonal `T_diag = (1,-1,0,0)` (`||T_diag|| = sqrt(2)`, all pairwise dot products 0, area `2*sqrt(2)`).
     fn measure_isotropy_loops(&self, links: &[Quat]) -> (f64, f64) {
         let find_dir = |v: [i32; 4]| -> usize {
             self.roots24
@@ -805,50 +804,52 @@ impl D4Torus625 {
                 .position(|&r| r == v)
                 .expect("D4 root present")
         };
-        let dt = find_dir([0, 0, 1, 1]);
-        let dtn = (dt + 12) % 24;
+        let dt_ax = find_dir([0, 0, 1, 1]);
+        let dt_axn = (dt_ax + 12) % 24;
         let ax1 = find_dir([1, 1, 0, 0]);
         let ax2 = find_dir([1, -1, 0, 0]);
         let ax1n = (ax1 + 12) % 24;
         let ax2n = (ax2 + 12) % 24;
 
-        let dg1 = find_dir([1, 0, 1, 0]);
-        let dg2 = find_dir([0, 1, 0, -1]);
+        let dt_dg = find_dir([1, -1, 0, 0]);
+        let dt_dgn = (dt_dg + 12) % 24;
+        let dg1 = find_dir([1, 1, 0, 0]);
+        let dg2 = find_dir([0, 0, 1, 1]);
         let dg1n = (dg1 + 12) % 24;
         let dg2n = (dg2 + 12) % 24;
 
         let mut sum_ax = 0.0;
         let mut sum_dg = 0.0;
         for x in 0..625 {
-            // Axial loop: x -> x+ax1 -> x+ax1+ax2 -> +dt -> -ax2 -> -ax1 -> -dt
+            // Axial loop: R_ax = (2,0,0,0) x T_ax = (0,0,1,1)
             let x1 = self.neighbor[x * 24 + ax1];
             let x2 = self.neighbor[x1 * 24 + ax2];
-            let x2t = self.neighbor[x2 * 24 + dt];
+            let x2t = self.neighbor[x2 * 24 + dt_ax];
             let x1t = self.neighbor[x2t * 24 + ax2n];
             let xt = self.neighbor[x1t * 24 + ax1n];
             let w_ax = self
                 .link_su2(links, x, ax1)
                 .mul(self.link_su2(links, x1, ax2))
-                .mul(self.link_su2(links, x2, dt))
+                .mul(self.link_su2(links, x2, dt_ax))
                 .mul(self.link_su2(links, x2t, ax2n))
                 .mul(self.link_su2(links, x1t, ax1n))
-                .mul(self.link_su2(links, xt, dtn))
+                .mul(self.link_su2(links, xt, dt_axn))
                 .w;
             sum_ax += w_ax;
 
-            // Spinor-diagonal loop: x -> x+dg1 -> x+dg1+dg2 -> +dt -> -dg2 -> -dg1 -> -dt
+            // Body-diagonal loop: R_diag = (1,1,1,1) x T_diag = (1,-1,0,0)
             let y1 = self.neighbor[x * 24 + dg1];
             let y2 = self.neighbor[y1 * 24 + dg2];
-            let y2t = self.neighbor[y2 * 24 + dt];
+            let y2t = self.neighbor[y2 * 24 + dt_dg];
             let y1t = self.neighbor[y2t * 24 + dg2n];
             let yt = self.neighbor[y1t * 24 + dg1n];
             let w_dg = self
                 .link_su2(links, x, dg1)
                 .mul(self.link_su2(links, y1, dg2))
-                .mul(self.link_su2(links, y2, dt))
+                .mul(self.link_su2(links, y2, dt_dg))
                 .mul(self.link_su2(links, y2t, dg2n))
                 .mul(self.link_su2(links, y1t, dg1n))
-                .mul(self.link_su2(links, yt, dtn))
+                .mul(self.link_su2(links, yt, dt_dgn))
                 .w;
             sum_dg += w_dg;
         }

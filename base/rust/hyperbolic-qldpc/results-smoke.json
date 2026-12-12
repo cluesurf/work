@@ -1085,6 +1085,1186 @@
       "trials": 200
     }
   ],
+  "threshold_curve": {
+    "break_even_table": [
+      {
+        "beats_surface_at_lowest_p": false,
+        "beats_surface_p_window": [
+          0.00454,
+          0.08
+        ],
+        "data_qudit_overhead_reduction_factor": 2.5833333333333335,
+        "hyperbolic_block_at_lowest_p": 0.0,
+        "hyperbolic_code_id": "m_davis_z3",
+        "hyperbolic_k": 124,
+        "hyperbolic_n_data": 432,
+        "hyperbolic_n_total": 792,
+        "hyperbolic_per_logical_at_lowest_p": 0.0,
+        "p_break_even_per_logical": null,
+        "spacetime_volume_reduction_single_shot_vs_d_rounds": 7.984848484848484,
+        "surface_d": 3,
+        "surface_data_qubits_for_k": 1116,
+        "surface_k_copies_block_at_lowest_p": 0.0,
+        "surface_per_logical_at_lowest_p": 0.0,
+        "surface_total_qubits_for_k": 2108,
+        "total_qudit_overhead_reduction_factor": 2.6616161616161618,
+        "two_qubit_encoding_total_reduction_factor": 1.3308080808080809
+      },
+      {
+        "beats_surface_at_lowest_p": false,
+        "beats_surface_p_window": [
+          0.003013,
+          0.08
+        ],
+        "data_qudit_overhead_reduction_factor": 7.175925925925926,
+        "hyperbolic_block_at_lowest_p": 0.0,
+        "hyperbolic_code_id": "m_davis_z3",
+        "hyperbolic_k": 124,
+        "hyperbolic_n_data": 432,
+        "hyperbolic_n_total": 792,
+        "hyperbolic_per_logical_at_lowest_p": 0.0,
+        "p_break_even_per_logical": 0.004460671887368149,
+        "spacetime_volume_reduction_single_shot_vs_d_rounds": 38.35858585858586,
+        "surface_d": 5,
+        "surface_data_qubits_for_k": 3100,
+        "surface_k_copies_block_at_lowest_p": 0.0,
+        "surface_per_logical_at_lowest_p": 0.0,
+        "surface_total_qubits_for_k": 6076,
+        "total_qudit_overhead_reduction_factor": 7.671717171717172,
+        "two_qubit_encoding_total_reduction_factor": 3.835858585858586
+      },
+      {
+        "beats_surface_at_lowest_p": false,
+        "beats_surface_p_window": [
+          0.035243,
+          0.08
+        ],
+        "data_qudit_overhead_reduction_factor": 14.064814814814815,
+        "hyperbolic_block_at_lowest_p": 0.0,
+        "hyperbolic_code_id": "m_davis_z3",
+        "hyperbolic_k": 124,
+        "hyperbolic_n_data": 432,
+        "hyperbolic_n_total": 792,
+        "hyperbolic_per_logical_at_lowest_p": 0.0,
+        "p_break_even_per_logical": 0.025859550436125277,
+        "spacetime_volume_reduction_single_shot_vs_d_rounds": 106.3080808080808,
+        "surface_d": 7,
+        "surface_data_qubits_for_k": 6076,
+        "surface_k_copies_block_at_lowest_p": 0.0,
+        "surface_per_logical_at_lowest_p": 0.0,
+        "surface_total_qubits_for_k": 12028,
+        "total_qudit_overhead_reduction_factor": 15.186868686868687,
+        "two_qubit_encoding_total_reduction_factor": 7.593434343434343
+      },
+      {
+        "beats_surface_at_lowest_p": false,
+        "beats_surface_p_window": [
+          0.00454,
+          0.08
+        ],
+        "data_qudit_overhead_reduction_factor": 2.2,
+        "hyperbolic_block_at_lowest_p": 0.0,
+        "hyperbolic_code_id": "m_davis_z5",
+        "hyperbolic_k": 176,
+        "hyperbolic_n_data": 720,
+        "hyperbolic_n_total": 1320,
+        "hyperbolic_per_logical_at_lowest_p": 0.0,
+        "p_break_even_per_logical": null,
+        "spacetime_volume_reduction_single_shot_vs_d_rounds": 6.8,
+        "surface_d": 3,
+        "surface_data_qubits_for_k": 1584,
+        "surface_k_copies_block_at_lowest_p": 0.0,
+        "surface_per_logical_at_lowest_p": 0.0,
+        "surface_total_qubits_for_k": 2992,
+        "total_qudit_overhead_reduction_factor": 2.2666666666666666,
+        "two_qubit_encoding_total_reduction_factor": 1.1333333333333333
+      },
+      {
+        "beats_surface_at_lowest_p": false,
+        "beats_surface_p_window": [
+          0.003013,
+          0.08
+        ],
+        "data_qudit_overhead_reduction_factor": 6.111111111111111,
+        "hyperbolic_block_at_lowest_p": 0.0,
+        "hyperbolic_code_id": "m_davis_z5",
+        "hyperbolic_k": 176,
+        "hyperbolic_n_data": 720,
+        "hyperbolic_n_total": 1320,
+        "hyperbolic_per_logical_at_lowest_p": 0.0,
+        "p_break_even_per_logical": null,
+        "spacetime_volume_reduction_single_shot_vs_d_rounds": 32.666666666666664,
+        "surface_d": 5,
+        "surface_data_qubits_for_k": 4400,
+        "surface_k_copies_block_at_lowest_p": 0.0,
+        "surface_per_logical_at_lowest_p": 0.0,
+        "surface_total_qubits_for_k": 8624,
+        "total_qudit_overhead_reduction_factor": 6.533333333333333,
+        "two_qubit_encoding_total_reduction_factor": 3.2666666666666666
+      },
+      {
+        "beats_surface_at_lowest_p": false,
+        "beats_surface_p_window": [
+          0.035243,
+          0.08
+        ],
+        "data_qudit_overhead_reduction_factor": 11.977777777777778,
+        "hyperbolic_block_at_lowest_p": 0.0,
+        "hyperbolic_code_id": "m_davis_z5",
+        "hyperbolic_k": 176,
+        "hyperbolic_n_data": 720,
+        "hyperbolic_n_total": 1320,
+        "hyperbolic_per_logical_at_lowest_p": 0.0,
+        "p_break_even_per_logical": null,
+        "spacetime_volume_reduction_single_shot_vs_d_rounds": 90.53333333333333,
+        "surface_d": 7,
+        "surface_data_qubits_for_k": 8624,
+        "surface_k_copies_block_at_lowest_p": 0.0,
+        "surface_per_logical_at_lowest_p": 0.0,
+        "surface_total_qubits_for_k": 17072,
+        "total_qudit_overhead_reduction_factor": 12.933333333333334,
+        "two_qubit_encoding_total_reduction_factor": 6.466666666666667
+      }
+    ],
+    "crossings": {
+      "hyperbolic_120cell_z3_vs_z5_block": null,
+      "hyperbolic_120cell_z3_vs_z5_per_logical": null,
+      "surface_2d_d3_vs_d5": {
+        "bracket_p": [
+          0.053099,
+          0.08
+        ],
+        "comparison": "2D Surface d=3 vs d=5",
+        "metric": "rate_per_logical",
+        "p_threshold_linear_interp": 0.07519624999999999,
+        "p_threshold_log_interp": 0.07435387754527387,
+        "rate_at_crossing": 0.06835714285714285
+      },
+      "surface_2d_d5_vs_d7": {
+        "bracket_p": [
+          0.035243,
+          0.053099
+        ],
+        "comparison": "2D Surface d=5 vs d=7",
+        "metric": "rate_per_logical",
+        "p_threshold_linear_interp": 0.050123,
+        "p_threshold_log_interp": 0.04959266308232426,
+        "rate_at_crossing": 0.022166666666666668
+      }
+    },
+    "honesty_flags": {
+      "all_rates_from_live_monte_carlo_decoding": true,
+      "analytic_approximation_used": false,
+      "circuit_level_threshold_lower_than_code_capacity": true,
+      "css_orthogonality_verified": true,
+      "equal_physical_error_rate_axis_assumed": true,
+      "finite_size_family_only": true,
+      "is_circuit_level": false,
+      "is_code_capacity": true,
+      "is_phenomenological": false,
+      "noise_model": "code_capacity_independent_z_error",
+      "notes": [
+        "Threshold curve sweep uses code-capacity independent single-sector Z-error noise (noiseless syndrome extraction) for direct apples-to-apples decoder comparison across p in [0.002, 0.08] (smoke) or [0.001, 0.10] (full).",
+        "Circuit-level SD6 fault-tolerant thresholds are substantially lower than code-capacity thresholds (especially for weight-12 120-cell schedules); see the companion circuit-level single-shot sweep in the parent benchmark payload.",
+        "Qutrit 4D hyperbolic codes and qubit 2D surface codes are plotted at equal per-qudit error probability p; hardware-native qutrit vs qubit physical error rates are not assumed equal.",
+        "Finite-size crossings between m=3 and m=5 cyclic 120-cell covers measure finite-size decoder crossings, not an analytic infinite-volume threshold proof."
+      ]
+    },
+    "hyperbolic_codes": [
+      {
+        "below_threshold_slope": {
+          "alpha": 1.876372100622282,
+          "intercept_ln": 0.0742567074172964,
+          "p_scale": 0.9611982294912852,
+          "points_used": 7,
+          "r_squared": 0.9021380326138152,
+          "theoretical_distance_exponent": 2.5
+        },
+        "css_defects": 0,
+        "data_qudits_per_logical": 3.4838709677419355,
+        "decoder": "GF(3) Serial BP (18 iters) + OSD-2 (L1=10, L2=4)",
+        "distance": 4,
+        "encoding_rate": 0.28703703703703703,
+        "family": "Compact 4D Hyperbolic {5,3,3,5}",
+        "id": "m_davis_z3",
+        "k": 124,
+        "label": "120-Cell Z_3 [[432, 124, 4]]_3",
+        "n_data": 432,
+        "n_total_with_ancillas": 792,
+        "points": [
+          {
+            "bp_converged_pct": 100.0,
+            "ci95_block": [
+              0.0,
+              0.02089549792161305
+            ],
+            "ci95_per_logical": [
+              0.0,
+              0.00017028306835620288
+            ],
+            "failures": 0,
+            "mwpm_exact_pct": null,
+            "p": 0.002,
+            "rate_block": 0.0,
+            "rate_per_logical": 0.0,
+            "trials": 180
+          },
+          {
+            "bp_converged_pct": 100.0,
+            "ci95_block": [
+              0.0,
+              0.02089549792161305
+            ],
+            "ci95_per_logical": [
+              0.0,
+              0.00017028306835620288
+            ],
+            "failures": 0,
+            "mwpm_exact_pct": null,
+            "p": 0.003013,
+            "rate_block": 0.0,
+            "rate_per_logical": 0.0,
+            "trials": 180
+          },
+          {
+            "bp_converged_pct": 100.0,
+            "ci95_block": [
+              0.0009813660672160114,
+              0.030793070766379115
+            ],
+            "ci95_per_logical": [
+              7.918097056358597e-6,
+              0.0002522031964986571
+            ],
+            "failures": 1,
+            "mwpm_exact_pct": null,
+            "p": 0.00454,
+            "rate_block": 0.005555555555555556,
+            "rate_per_logical": 0.000044926773419162735,
+            "trials": 180
+          },
+          {
+            "bp_converged_pct": 98.88888888888889,
+            "ci95_block": [
+              0.005684086620487437,
+              0.04784822803707184
+            ],
+            "ci95_per_logical": [
+              0.0000459691249875549,
+              0.00039533177584605284
+            ],
+            "failures": 3,
+            "mwpm_exact_pct": null,
+            "p": 0.00684,
+            "rate_block": 0.016666666666666666,
+            "rate_per_logical": 0.0001355320914411262,
+            "trials": 180
+          },
+          {
+            "bp_converged_pct": 99.44444444444444,
+            "ci95_block": [
+              0.005684086620487437,
+              0.04784822803707184
+            ],
+            "ci95_per_logical": [
+              0.0000459691249875549,
+              0.00039533177584605284
+            ],
+            "failures": 3,
+            "mwpm_exact_pct": null,
+            "p": 0.010305,
+            "rate_block": 0.016666666666666666,
+            "rate_per_logical": 0.0001355320914411262,
+            "trials": 180
+          },
+          {
+            "bp_converged_pct": 98.33333333333333,
+            "ci95_block": [
+              0.06419425113081786,
+              0.15252214720647259
+            ],
+            "ci95_per_logical": [
+              0.0005349162143623021,
+              0.0013337112064765178
+            ],
+            "failures": 18,
+            "mwpm_exact_pct": null,
+            "p": 0.015526,
+            "rate_block": 0.1,
+            "rate_per_logical": 0.000849320700711309,
+            "trials": 180
+          },
+          {
+            "bp_converged_pct": 97.22222222222223,
+            "ci95_block": [
+              0.030453273623977817,
+              0.09923161341745598
+            ],
+            "ci95_per_logical": [
+              0.0002493770382443472,
+              0.0008424442753376393
+            ],
+            "failures": 10,
+            "mwpm_exact_pct": null,
+            "p": 0.023392,
+            "rate_block": 0.05555555555555555,
+            "rate_per_logical": 0.00046084872691110057,
+            "trials": 180
+          },
+          {
+            "bp_converged_pct": 93.33333333333333,
+            "ci95_block": [
+              0.12883593460378476,
+              0.24018560850125473
+            ],
+            "ci95_per_logical": [
+              0.0011116796537741225,
+              0.00221271846029647
+            ],
+            "failures": 32,
+            "mwpm_exact_pct": null,
+            "p": 0.035243,
+            "rate_block": 0.17777777777777778,
+            "rate_per_logical": 0.0015773399889926765,
+            "trials": 180
+          },
+          {
+            "bp_converged_pct": 74.44444444444444,
+            "ci95_block": [
+              0.2634275387606302,
+              0.3993253549679253
+            ],
+            "ci95_per_logical": [
+              0.0024626695930428655,
+              0.004102062229916603
+            ],
+            "failures": 59,
+            "mwpm_exact_pct": null,
+            "p": 0.053099,
+            "rate_block": 0.3277777777777778,
+            "rate_per_logical": 0.003197830089633924,
+            "trials": 180
+          },
+          {
+            "bp_converged_pct": 16.666666666666668,
+            "ci95_block": [
+              0.83461326608738,
+              0.9269124577513652
+            ],
+            "ci95_per_logical": [
+              0.014407055094622034,
+              0.02087656264180804
+            ],
+            "failures": 160,
+            "mwpm_exact_pct": null,
+            "p": 0.08,
+            "rate_block": 0.8888888888888888,
+            "rate_per_logical": 0.017563484941586882,
+            "trials": 180
+          }
+        ],
+        "qudit_dim": 3,
+        "total_qudits_per_logical": 6.387096774193548
+      },
+      {
+        "below_threshold_slope": {
+          "alpha": 5.449434334056606,
+          "intercept_ln": 9.11926576580295,
+          "p_scale": 0.18760183473743308,
+          "points_used": 3,
+          "r_squared": 0.992907454254358,
+          "theoretical_distance_exponent": 3.5
+        },
+        "css_defects": 0,
+        "data_qudits_per_logical": 4.090909090909091,
+        "decoder": "GF(3) Serial BP (18 iters) + OSD-2 (L1=10, L2=4)",
+        "distance": 6,
+        "encoding_rate": 0.24444444444444444,
+        "family": "Compact 4D Hyperbolic {5,3,3,5}",
+        "id": "m_davis_z5",
+        "k": 176,
+        "label": "120-Cell Z_5 [[720, 176, 6]]_3",
+        "n_data": 720,
+        "n_total_with_ancillas": 1320,
+        "points": [
+          {
+            "bp_converged_pct": 100.0,
+            "ci95_block": [
+              1.734723475976807e-18,
+              0.026706200369412993
+            ],
+            "ci95_per_logical": [
+              0.0,
+              0.00015379095722345415
+            ],
+            "failures": 0,
+            "mwpm_exact_pct": null,
+            "p": 0.002,
+            "rate_block": 0.0,
+            "rate_per_logical": 0.0,
+            "trials": 140
+          },
+          {
+            "bp_converged_pct": 100.0,
+            "ci95_block": [
+              1.734723475976807e-18,
+              0.026706200369412993
+            ],
+            "ci95_per_logical": [
+              0.0,
+              0.00015379095722345415
+            ],
+            "failures": 0,
+            "mwpm_exact_pct": null,
+            "p": 0.003013,
+            "rate_block": 0.0,
+            "rate_per_logical": 0.0,
+            "trials": 140
+          },
+          {
+            "bp_converged_pct": 100.0,
+            "ci95_block": [
+              1.734723475976807e-18,
+              0.026706200369412993
+            ],
+            "ci95_per_logical": [
+              0.0,
+              0.00015379095722345415
+            ],
+            "failures": 0,
+            "mwpm_exact_pct": null,
+            "p": 0.00454,
+            "rate_block": 0.0,
+            "rate_per_logical": 0.0,
+            "trials": 140
+          },
+          {
+            "bp_converged_pct": 100.0,
+            "ci95_block": [
+              1.734723475976807e-18,
+              0.026706200369412993
+            ],
+            "ci95_per_logical": [
+              0.0,
+              0.00015379095722345415
+            ],
+            "failures": 0,
+            "mwpm_exact_pct": null,
+            "p": 0.00684,
+            "rate_block": 0.0,
+            "rate_per_logical": 0.0,
+            "trials": 140
+          },
+          {
+            "bp_converged_pct": 100.0,
+            "ci95_block": [
+              1.734723475976807e-18,
+              0.026706200369412993
+            ],
+            "ci95_per_logical": [
+              0.0,
+              0.00015379095722345415
+            ],
+            "failures": 0,
+            "mwpm_exact_pct": null,
+            "p": 0.010305,
+            "rate_block": 0.0,
+            "rate_per_logical": 0.0,
+            "trials": 140
+          },
+          {
+            "bp_converged_pct": 99.28571428571429,
+            "ci95_block": [
+              1.734723475976807e-18,
+              0.026706200369412993
+            ],
+            "ci95_per_logical": [
+              0.0,
+              0.00015379095722345415
+            ],
+            "failures": 0,
+            "mwpm_exact_pct": null,
+            "p": 0.015526,
+            "rate_block": 0.0,
+            "rate_per_logical": 0.0,
+            "trials": 140
+          },
+          {
+            "bp_converged_pct": 100.0,
+            "ci95_block": [
+              1.734723475976807e-18,
+              0.026706200369412993
+            ],
+            "ci95_per_logical": [
+              0.0,
+              0.00015379095722345415
+            ],
+            "failures": 0,
+            "mwpm_exact_pct": null,
+            "p": 0.023392,
+            "rate_block": 0.0,
+            "rate_per_logical": 0.0,
+            "trials": 140
+          },
+          {
+            "bp_converged_pct": 95.71428571428571,
+            "ci95_block": [
+              0.007314003256778594,
+              0.06110478852537385
+            ],
+            "ci95_per_logical": [
+              0.00004170868538577732,
+              0.0003581824389099486
+            ],
+            "failures": 3,
+            "mwpm_exact_pct": null,
+            "p": 0.035243,
+            "rate_block": 0.02142857142857143,
+            "rate_per_logical": 0.000123069112632046,
+            "trials": 140
+          },
+          {
+            "bp_converged_pct": 85.71428571428571,
+            "ci95_block": [
+              0.08863473719289164,
+              0.20225120879053785
+            ],
+            "ci95_per_logical": [
+              0.0005271991349752314,
+              0.0012830485128098035
+            ],
+            "failures": 19,
+            "mwpm_exact_pct": null,
+            "p": 0.053099,
+            "rate_block": 0.1357142857142857,
+            "rate_per_logical": 0.0008283605664619609,
+            "trials": 140
+          },
+          {
+            "bp_converged_pct": 15.0,
+            "ci95_block": [
+              0.7815562129072435,
+              0.8997494468341674
+            ],
+            "ci95_per_logical": [
+              0.008606086542024105,
+              0.012983627633735506
+            ],
+            "failures": 119,
+            "mwpm_exact_pct": null,
+            "p": 0.08,
+            "rate_block": 0.85,
+            "rate_per_logical": 0.010721204597381018,
+            "trials": 140
+          }
+        ],
+        "qudit_dim": 3,
+        "total_qudits_per_logical": 7.5
+      }
+    ],
+    "mode": "smoke",
+    "p_grid": [
+      0.002,
+      0.003013,
+      0.00454,
+      0.00684,
+      0.010305,
+      0.015526,
+      0.023392,
+      0.035243,
+      0.053099,
+      0.08
+    ],
+    "suite": "hyperbolic-120cell-qldpc-threshold-curve",
+    "surface_codes": [
+      {
+        "below_threshold_slope": {
+          "alpha": 1.6462180694164,
+          "intercept_ln": 1.5169045322428216,
+          "p_scale": 0.3979423584724072,
+          "points_used": 5,
+          "r_squared": 0.9087566643976094,
+          "theoretical_distance_exponent": 2.0
+        },
+        "css_defects": 0,
+        "data_qudits_per_logical": 9.0,
+        "decoder": "Exact 2D Edmonds Blossom MWPM",
+        "distance": 3,
+        "encoding_rate": 0.1111111111111111,
+        "family": "2D Rotated Surface Code",
+        "id": "surface_2d_d3",
+        "k": 1,
+        "label": "2D Surface d=3 [[9, 1, 3]]_2",
+        "n_data": 9,
+        "n_total_with_ancillas": 17,
+        "points": [
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "ci95_per_logical": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "failures": 0,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.002,
+            "rate_block": 0.0,
+            "rate_per_logical": 0.0,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "ci95_per_logical": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "failures": 0,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.003013,
+            "rate_block": 0.0,
+            "rate_per_logical": 0.0,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              0.00017654637062607809,
+              0.0056425585979579355
+            ],
+            "ci95_per_logical": [
+              0.00017654637062607809,
+              0.0056425585979579355
+            ],
+            "failures": 1,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.00454,
+            "rate_block": 0.001,
+            "rate_per_logical": 0.001,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              0.00017654637062607809,
+              0.0056425585979579355
+            ],
+            "ci95_per_logical": [
+              0.00017654637062607809,
+              0.0056425585979579355
+            ],
+            "failures": 1,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.00684,
+            "rate_block": 0.001,
+            "rate_per_logical": 0.001,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              0.00017654637062607809,
+              0.0056425585979579355
+            ],
+            "ci95_per_logical": [
+              0.00017654637062607809,
+              0.0056425585979579355
+            ],
+            "failures": 1,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.010305,
+            "rate_block": 0.001,
+            "rate_per_logical": 0.001,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              0.0033948684009907646,
+              0.014378315465766588
+            ],
+            "ci95_per_logical": [
+              0.0033948684009907646,
+              0.014378315465766588
+            ],
+            "failures": 7,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.015526,
+            "rate_block": 0.007,
+            "rate_per_logical": 0.007,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              0.0027526691418763745,
+              0.01302816824185209
+            ],
+            "ci95_per_logical": [
+              0.0027526691418763745,
+              0.01302816824185209
+            ],
+            "failures": 6,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.023392,
+            "rate_block": 0.006,
+            "rate_per_logical": 0.006,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              0.009110978804081668,
+              0.024600976926906798
+            ],
+            "ci95_per_logical": [
+              0.009110978804081668,
+              0.024600976926906798
+            ],
+            "failures": 15,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.035243,
+            "rate_block": 0.015,
+            "rate_per_logical": 0.015,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              0.0355271051063845,
+              0.06193993808152845
+            ],
+            "ci95_per_logical": [
+              0.0355271051063845,
+              0.06193993808152845
+            ],
+            "failures": 47,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.053099,
+            "rate_block": 0.047,
+            "rate_per_logical": 0.047,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              0.05845902621241335,
+              0.0908090255342507
+            ],
+            "ci95_per_logical": [
+              0.05845902621241335,
+              0.0908090255342507
+            ],
+            "failures": 73,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.08,
+            "rate_block": 0.073,
+            "rate_per_logical": 0.073,
+            "trials": 1000
+          }
+        ],
+        "qudit_dim": 2,
+        "total_qudits_per_logical": 17.0
+      },
+      {
+        "below_threshold_slope": {
+          "alpha": 1.4704131126225455,
+          "intercept_ln": 0.6308488258945255,
+          "p_scale": 0.6511415069791701,
+          "points_used": 5,
+          "r_squared": 0.8493841661636413,
+          "theoretical_distance_exponent": 3.0
+        },
+        "css_defects": 0,
+        "data_qudits_per_logical": 25.0,
+        "decoder": "Exact 2D Edmonds Blossom MWPM",
+        "distance": 5,
+        "encoding_rate": 0.04,
+        "family": "2D Rotated Surface Code",
+        "id": "surface_2d_d5",
+        "k": 1,
+        "label": "2D Surface d=5 [[25, 1, 5]]_2",
+        "n_data": 25,
+        "n_total_with_ancillas": 49,
+        "points": [
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "ci95_per_logical": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "failures": 0,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.002,
+            "rate_block": 0.0,
+            "rate_per_logical": 0.0,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              0.00017654637062607809,
+              0.0056425585979579355
+            ],
+            "ci95_per_logical": [
+              0.00017654637062607809,
+              0.0056425585979579355
+            ],
+            "failures": 1,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.003013,
+            "rate_block": 0.001,
+            "rate_per_logical": 0.001,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "ci95_per_logical": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "failures": 0,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.00454,
+            "rate_block": 0.0,
+            "rate_per_logical": 0.0,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              0.000548643588120728,
+              0.007262807863492177
+            ],
+            "ci95_per_logical": [
+              0.000548643588120728,
+              0.007262807863492177
+            ],
+            "failures": 2,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.00684,
+            "rate_block": 0.002,
+            "rate_per_logical": 0.002,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "ci95_per_logical": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "failures": 0,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.010305,
+            "rate_block": 0.0,
+            "rate_per_logical": 0.0,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "ci95_per_logical": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "failures": 0,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.015526,
+            "rate_block": 0.0,
+            "rate_per_logical": 0.0,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              0.0010207838811386186,
+              0.008783014053503173
+            ],
+            "ci95_per_logical": [
+              0.0010207838811386186,
+              0.008783014053503173
+            ],
+            "failures": 3,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.023392,
+            "rate_block": 0.003,
+            "rate_per_logical": 0.003,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              0.0076128203893510256,
+              0.022114442375579666
+            ],
+            "ci95_per_logical": [
+              0.0076128203893510256,
+              0.022114442375579666
+            ],
+            "failures": 13,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.035243,
+            "rate_block": 0.013,
+            "rate_per_logical": 0.013,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              0.016180168466636995,
+              0.03546290561161149
+            ],
+            "ci95_per_logical": [
+              0.016180168466636995,
+              0.03546290561161149
+            ],
+            "failures": 24,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.053099,
+            "rate_block": 0.024,
+            "rate_per_logical": 0.024,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              0.06294716759073615,
+              0.09628261657107237
+            ],
+            "ci95_per_logical": [
+              0.06294716759073615,
+              0.09628261657107237
+            ],
+            "failures": 78,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.08,
+            "rate_block": 0.078,
+            "rate_per_logical": 0.078,
+            "trials": 1000
+          }
+        ],
+        "qudit_dim": 2,
+        "total_qudits_per_logical": 49.0
+      },
+      {
+        "below_threshold_slope": {
+          "alpha": 3.958724716578717,
+          "intercept_ln": 7.6136671249328,
+          "p_scale": 0.14612942413315397,
+          "points_used": 3,
+          "r_squared": 0.9647965558342354,
+          "theoretical_distance_exponent": 4.0
+        },
+        "css_defects": 0,
+        "data_qudits_per_logical": 49.0,
+        "decoder": "Exact 2D Edmonds Blossom MWPM",
+        "distance": 7,
+        "encoding_rate": 0.02040816326530612,
+        "family": "2D Rotated Surface Code",
+        "id": "surface_2d_d7",
+        "k": 1,
+        "label": "2D Surface d=7 [[49, 1, 7]]_2",
+        "n_data": 49,
+        "n_total_with_ancillas": 97,
+        "points": [
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "ci95_per_logical": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "failures": 0,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.002,
+            "rate_block": 0.0,
+            "rate_per_logical": 0.0,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "ci95_per_logical": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "failures": 0,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.003013,
+            "rate_block": 0.0,
+            "rate_per_logical": 0.0,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "ci95_per_logical": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "failures": 0,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.00454,
+            "rate_block": 0.0,
+            "rate_per_logical": 0.0,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "ci95_per_logical": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "failures": 0,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.00684,
+            "rate_block": 0.0,
+            "rate_per_logical": 0.0,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "ci95_per_logical": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "failures": 0,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.010305,
+            "rate_block": 0.0,
+            "rate_per_logical": 0.0,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "ci95_per_logical": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "failures": 0,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.015526,
+            "rate_block": 0.0,
+            "rate_per_logical": 0.0,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "ci95_per_logical": [
+              2.168404344971009e-19,
+              0.0038267584855551234
+            ],
+            "failures": 0,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.023392,
+            "rate_block": 0.0,
+            "rate_per_logical": 0.0,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              0.0010207838811386186,
+              0.008783014053503173
+            ],
+            "ci95_per_logical": [
+              0.0010207838811386186,
+              0.008783014053503173
+            ],
+            "failures": 3,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.035243,
+            "rate_block": 0.003,
+            "rate_per_logical": 0.003,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              0.017803938201616326,
+              0.03782382884268993
+            ],
+            "ci95_per_logical": [
+              0.017803938201616326,
+              0.03782382884268993
+            ],
+            "failures": 26,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.053099,
+            "rate_block": 0.026,
+            "rate_per_logical": 0.026,
+            "trials": 1000
+          },
+          {
+            "bp_converged_pct": null,
+            "ci95_block": [
+              0.062047907060605895,
+              0.09518953061817373
+            ],
+            "ci95_per_logical": [
+              0.062047907060605895,
+              0.09518953061817373
+            ],
+            "failures": 77,
+            "mwpm_exact_pct": 100.0,
+            "p": 0.08,
+            "rate_block": 0.077,
+            "rate_per_logical": 0.077,
+            "trials": 1000
+          }
+        ],
+        "qudit_dim": 2,
+        "total_qudits_per_logical": 97.0
+      }
+    ],
+    "wall_ms": 688.654333
+  },
   "tier_c_honesty": {
     "analytic_infinite_volume_threshold_proved": false,
     "finite_size_monte_carlo_verified": true,
@@ -1100,5 +2280,5 @@
     ],
     "linear_estimate": 0.0079
   },
-  "wall_ms": 2074.7005
+  "wall_ms": 4793.920792
 }
