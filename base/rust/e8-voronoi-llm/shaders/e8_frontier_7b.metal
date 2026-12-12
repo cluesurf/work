@@ -476,7 +476,7 @@ kernel void e8_4bit_voronoi_wht_matvec(
 }
 
 // -------------------------------------------------------------------------------------------------
-// 10. INT2 Q2_K Batched GEMM (2.6250 bpw, M=4 / M=16, amortized weight unpack across M tokens)
+// 10. INT2 Q2_K Batched GEMM (2.6250 bpw, M=4 / M=16, register-resident accumulators, zero spills)
 // -------------------------------------------------------------------------------------------------
 kernel void int2_q2k_gemm(
     device const BlockQ2K* blocks [[buffer(0)]],
@@ -490,15 +490,55 @@ kernel void int2_q2k_gemm(
     uint row = tgid * 4u + sg_id;
     if (row >= p.rows) return;
 
-    uint batch_m = p.batch_m;
     uint n_vec4 = p.cols >> 2u;
     uint row_sb = row * p.n_superblocks_per_row;
-    float acc[16];
-    for (uint m = 0u; m < batch_m; m++) {
-        acc[m] = 0.0f;
+    uint total_sub = p.n_superblocks_per_row * 16u;
+
+    if (p.batch_m == 4u) {
+        float4 a0 = float4(0.0f);
+        for (uint s = lane; s < total_sub; s += 32u) {
+            uint sb = s >> 4u;
+            uint sub = s & 15u;
+            device const BlockQ2K& blk = blocks[row_sb + sb];
+            uchar sc_byte = blk.scales[sub];
+            float d = float(blk.d) * float(sc_byte & 0x0fu);
+            float mn = float(blk.dmin) * float(sc_byte >> 4u);
+
+            uint q_off = sub * 4u;
+            uchar qb0 = blk.qs[q_off];
+            uchar qb1 = blk.qs[q_off + 1u];
+            uchar qb2 = blk.qs[q_off + 2u];
+            uchar qb3 = blk.qs[q_off + 3u];
+
+            float4 w0 = float4(float(qb0 & 3u), float((qb0 >> 2u) & 3u), float((qb0 >> 4u) & 3u), float((qb0 >> 6u) & 3u)) * d - mn;
+            float4 w1 = float4(float(qb1 & 3u), float((qb1 >> 2u) & 3u), float((qb1 >> 4u) & 3u), float((qb1 >> 6u) & 3u)) * d - mn;
+            float4 w2 = float4(float(qb2 & 3u), float((qb2 >> 2u) & 3u), float((qb2 >> 4u) & 3u), float((qb2 >> 6u) & 3u)) * d - mn;
+            float4 w3 = float4(float(qb3 & 3u), float((qb3 >> 2u) & 3u), float((qb3 >> 4u) & 3u), float((qb3 >> 6u) & 3u)) * d - mn;
+
+            uint x_sub = (sb * 256u + sub * 16u) >> 2u;
+            uint xb0 = x_sub;
+            uint xb1 = n_vec4 + x_sub;
+            uint xb2 = 2u * n_vec4 + x_sub;
+            uint xb3 = 3u * n_vec4 + x_sub;
+            a0.x += dot(w0, x[xb0]) + dot(w1, x[xb0 + 1u]) + dot(w2, x[xb0 + 2u]) + dot(w3, x[xb0 + 3u]);
+            a0.y += dot(w0, x[xb1]) + dot(w1, x[xb1 + 1u]) + dot(w2, x[xb1 + 2u]) + dot(w3, x[xb1 + 3u]);
+            a0.z += dot(w0, x[xb2]) + dot(w1, x[xb2 + 1u]) + dot(w2, x[xb2 + 2u]) + dot(w3, x[xb2 + 3u]);
+            a0.w += dot(w0, x[xb3]) + dot(w1, x[xb3 + 1u]) + dot(w2, x[xb3 + 2u]) + dot(w3, x[xb3 + 3u]);
+        }
+        float4 s0 = simd_sum(a0);
+        if (lane == 0u) {
+            y[row] = s0.x;
+            y[p.rows + row] = s0.y;
+            y[2u * p.rows + row] = s0.z;
+            y[3u * p.rows + row] = s0.w;
+        }
+        return;
     }
 
-    uint total_sub = p.n_superblocks_per_row * 16u;
+    float4 a0 = float4(0.0f);
+    float4 a1 = float4(0.0f);
+    float4 a2 = float4(0.0f);
+    float4 a3 = float4(0.0f);
     for (uint s = lane; s < total_sub; s += 32u) {
         uint sb = s >> 4u;
         uint sub = s & 15u;
@@ -519,26 +559,31 @@ kernel void int2_q2k_gemm(
         float4 w3 = float4(float(qb3 & 3u), float((qb3 >> 2u) & 3u), float((qb3 >> 4u) & 3u), float((qb3 >> 6u) & 3u)) * d - mn;
 
         uint x_sub = (sb * 256u + sub * 16u) >> 2u;
-        for (uint m = 0u; m < batch_m; m++) {
-            uint xb = m * n_vec4 + x_sub;
-            acc[m] += dot(w0, x[xb]) + dot(w1, x[xb + 1u]) + dot(w2, x[xb + 2u]) + dot(w3, x[xb + 3u]);
-        }
+        #define Q2K_DOT(M) (dot(w0, x[(M) * n_vec4 + x_sub]) + dot(w1, x[(M) * n_vec4 + x_sub + 1u]) + dot(w2, x[(M) * n_vec4 + x_sub + 2u]) + dot(w3, x[(M) * n_vec4 + x_sub + 3u]))
+        a0.x += Q2K_DOT(0u);  a0.y += Q2K_DOT(1u);  a0.z += Q2K_DOT(2u);  a0.w += Q2K_DOT(3u);
+        a1.x += Q2K_DOT(4u);  a1.y += Q2K_DOT(5u);  a1.z += Q2K_DOT(6u);  a1.w += Q2K_DOT(7u);
+        a2.x += Q2K_DOT(8u);  a2.y += Q2K_DOT(9u);  a2.z += Q2K_DOT(10u); a2.w += Q2K_DOT(11u);
+        a3.x += Q2K_DOT(12u); a3.y += Q2K_DOT(13u); a3.z += Q2K_DOT(14u); a3.w += Q2K_DOT(15u);
+        #undef Q2K_DOT
     }
-
-    for (uint m = 0u; m < batch_m; m++) {
-        float row_sum = simd_sum(acc[m]);
-        if (lane == 0u) {
-            y[m * p.rows + row] = row_sum;
-        }
+    float4 s0 = simd_sum(a0);
+    float4 s1 = simd_sum(a1);
+    float4 s2 = simd_sum(a2);
+    float4 s3 = simd_sum(a3);
+    if (lane == 0u) {
+        y[0u  * p.rows + row] = s0.x; y[1u  * p.rows + row] = s0.y; y[2u  * p.rows + row] = s0.z; y[3u  * p.rows + row] = s0.w;
+        y[4u  * p.rows + row] = s1.x; y[5u  * p.rows + row] = s1.y; y[6u  * p.rows + row] = s1.z; y[7u  * p.rows + row] = s1.w;
+        y[8u  * p.rows + row] = s2.x; y[9u  * p.rows + row] = s2.y; y[10u * p.rows + row] = s2.z; y[11u * p.rows + row] = s2.w;
+        y[12u * p.rows + row] = s3.x; y[13u * p.rows + row] = s3.y; y[14u * p.rows + row] = s3.z; y[15u * p.rows + row] = s3.w;
     }
 }
 
 // -------------------------------------------------------------------------------------------------
-// 11. E8 2-Bit K=5 LUT Batched GEMM (2.2505 bpw, M=4 / M=16, amortized LUT+weight load)
+// 11. E8 2-Bit K=5 LUT Batched GEMM (2.2505 bpw, M=4 / M=16, register-resident accumulators)
 // -------------------------------------------------------------------------------------------------
 kernel void e8_2bit_lut_gemm(
     device const ushort*  codes   [[buffer(0)]],
-    device const char4*   lut     [[buffer(1)]],
+    device const E8Lut8*  lut     [[buffer(1)]],
     device const half*    scales  [[buffer(2)]],
     device const float4*  x_rot   [[buffer(3)]],
     device float*         y       [[buffer(4)]],
@@ -550,37 +595,66 @@ kernel void e8_2bit_lut_gemm(
     uint row = tgid * 4u + sg_id;
     if (row >= p.rows) return;
 
-    uint batch_m = p.batch_m;
     uint n_vec4 = p.cols >> 2u;
     uint row_blk = row * p.n_blocks_per_row;
     uint row_grp = row * p.n_groups_per_row;
-    float acc[16];
-    for (uint m = 0u; m < batch_m; m++) {
-        acc[m] = 0.0f;
+
+    if (p.batch_m == 4u) {
+        float4 a0 = float4(0.0f);
+        for (uint b = lane; b < p.n_blocks_per_row; b += 32u) {
+            uint idx = uint(codes[row_blk + b]);
+            E8Lut8 entry = lut[idx];
+            float sc = float(scales[row_grp + (b >> 3u)]);
+            float4 f0 = float4(entry.lo) * sc;
+            float4 f1 = float4(entry.hi) * sc;
+            uint b2 = b * 2u;
+            a0.x += dot(f0, x_rot[b2]) + dot(f1, x_rot[b2 + 1u]);
+            a0.y += dot(f0, x_rot[n_vec4 + b2]) + dot(f1, x_rot[n_vec4 + b2 + 1u]);
+            a0.z += dot(f0, x_rot[2u * n_vec4 + b2]) + dot(f1, x_rot[2u * n_vec4 + b2 + 1u]);
+            a0.w += dot(f0, x_rot[3u * n_vec4 + b2]) + dot(f1, x_rot[3u * n_vec4 + b2 + 1u]);
+        }
+        float4 s0 = simd_sum(a0);
+        if (lane == 0u) {
+            y[row] = s0.x;
+            y[p.rows + row] = s0.y;
+            y[2u * p.rows + row] = s0.z;
+            y[3u * p.rows + row] = s0.w;
+        }
+        return;
     }
 
+    float4 a0 = float4(0.0f);
+    float4 a1 = float4(0.0f);
+    float4 a2 = float4(0.0f);
+    float4 a3 = float4(0.0f);
     for (uint b = lane; b < p.n_blocks_per_row; b += 32u) {
         uint idx = uint(codes[row_blk + b]);
+        E8Lut8 entry = lut[idx];
         float sc = float(scales[row_grp + (b >> 3u)]);
-        float4 f0 = float4(lut[idx * 2u]) * sc;
-        float4 f1 = float4(lut[idx * 2u + 1u]) * sc;
+        float4 f0 = float4(entry.lo) * sc;
+        float4 f1 = float4(entry.hi) * sc;
         uint b2 = b * 2u;
-        for (uint m = 0u; m < batch_m; m++) {
-            uint xb = m * n_vec4 + b2;
-            acc[m] += dot(f0, x_rot[xb]) + dot(f1, x_rot[xb + 1u]);
-        }
+        #define E8_DOT(M) (dot(f0, x_rot[(M) * n_vec4 + b2]) + dot(f1, x_rot[(M) * n_vec4 + b2 + 1u]))
+        a0.x += E8_DOT(0u);  a0.y += E8_DOT(1u);  a0.z += E8_DOT(2u);  a0.w += E8_DOT(3u);
+        a1.x += E8_DOT(4u);  a1.y += E8_DOT(5u);  a1.z += E8_DOT(6u);  a1.w += E8_DOT(7u);
+        a2.x += E8_DOT(8u);  a2.y += E8_DOT(9u);  a2.z += E8_DOT(10u); a2.w += E8_DOT(11u);
+        a3.x += E8_DOT(12u); a3.y += E8_DOT(13u); a3.z += E8_DOT(14u); a3.w += E8_DOT(15u);
+        #undef E8_DOT
     }
-
-    for (uint m = 0u; m < batch_m; m++) {
-        float row_sum = simd_sum(acc[m]);
-        if (lane == 0u) {
-            y[m * p.rows + row] = row_sum;
-        }
+    float4 s0 = simd_sum(a0);
+    float4 s1 = simd_sum(a1);
+    float4 s2 = simd_sum(a2);
+    float4 s3 = simd_sum(a3);
+    if (lane == 0u) {
+        y[0u  * p.rows + row] = s0.x; y[1u  * p.rows + row] = s0.y; y[2u  * p.rows + row] = s0.z; y[3u  * p.rows + row] = s0.w;
+        y[4u  * p.rows + row] = s1.x; y[5u  * p.rows + row] = s1.y; y[6u  * p.rows + row] = s1.z; y[7u  * p.rows + row] = s1.w;
+        y[8u  * p.rows + row] = s2.x; y[9u  * p.rows + row] = s2.y; y[10u * p.rows + row] = s2.z; y[11u * p.rows + row] = s2.w;
+        y[12u * p.rows + row] = s3.x; y[13u * p.rows + row] = s3.y; y[14u * p.rows + row] = s3.z; y[15u * p.rows + row] = s3.w;
     }
 }
 
 // -------------------------------------------------------------------------------------------------
-// 12. E8 2-Bit Voronoi Zero-LUT Batched GEMM (2.2500 bpw, M=4 / M=16, amortized Conway-Sloane decode)
+// 12. E8 2-Bit Voronoi Zero-LUT Batched GEMM (2.2500 bpw, M=4 / M=16, register-resident)
 // -------------------------------------------------------------------------------------------------
 kernel void e8_2bit_voronoi_wht_gemm(
     device const ushort*  codes2  [[buffer(0)]],
@@ -595,15 +669,39 @@ kernel void e8_2bit_voronoi_wht_gemm(
     uint row = tgid * 4u + sg_id;
     if (row >= p.rows) return;
 
-    uint batch_m = p.batch_m;
     uint n_vec4 = p.cols >> 2u;
     uint row_blk = row * p.n_blocks_per_row;
     uint row_grp = row * p.n_groups_per_row;
-    float acc[16];
-    for (uint m = 0u; m < batch_m; m++) {
-        acc[m] = 0.0f;
+
+    if (p.batch_m == 4u) {
+        float4 a0 = float4(0.0f);
+        for (uint b = lane; b < p.n_blocks_per_row; b += 32u) {
+            uint code = uint(codes2[row_blk + b]);
+            float4 f0, f1;
+            decode_e8_voronoi_f4(code, 2u, 4.0f, 0.25f, f0, f1);
+            float sc = float(scales[row_grp + (b >> 3u)]);
+            f0 *= sc;
+            f1 *= sc;
+            uint b2 = b * 2u;
+            a0.x += dot(f0, x_rot[b2]) + dot(f1, x_rot[b2 + 1u]);
+            a0.y += dot(f0, x_rot[n_vec4 + b2]) + dot(f1, x_rot[n_vec4 + b2 + 1u]);
+            a0.z += dot(f0, x_rot[2u * n_vec4 + b2]) + dot(f1, x_rot[2u * n_vec4 + b2 + 1u]);
+            a0.w += dot(f0, x_rot[3u * n_vec4 + b2]) + dot(f1, x_rot[3u * n_vec4 + b2 + 1u]);
+        }
+        float4 s0 = simd_sum(a0);
+        if (lane == 0u) {
+            y[row] = s0.x;
+            y[p.rows + row] = s0.y;
+            y[2u * p.rows + row] = s0.z;
+            y[3u * p.rows + row] = s0.w;
+        }
+        return;
     }
 
+    float4 a0 = float4(0.0f);
+    float4 a1 = float4(0.0f);
+    float4 a2 = float4(0.0f);
+    float4 a3 = float4(0.0f);
     for (uint b = lane; b < p.n_blocks_per_row; b += 32u) {
         uint code = uint(codes2[row_blk + b]);
         float4 f0, f1;
@@ -612,16 +710,21 @@ kernel void e8_2bit_voronoi_wht_gemm(
         f0 *= sc;
         f1 *= sc;
         uint b2 = b * 2u;
-        for (uint m = 0u; m < batch_m; m++) {
-            uint xb = m * n_vec4 + b2;
-            acc[m] += dot(f0, x_rot[xb]) + dot(f1, x_rot[xb + 1u]);
-        }
+        #define VOR_DOT(M) (dot(f0, x_rot[(M) * n_vec4 + b2]) + dot(f1, x_rot[(M) * n_vec4 + b2 + 1u]))
+        a0.x += VOR_DOT(0u);  a0.y += VOR_DOT(1u);  a0.z += VOR_DOT(2u);  a0.w += VOR_DOT(3u);
+        a1.x += VOR_DOT(4u);  a1.y += VOR_DOT(5u);  a1.z += VOR_DOT(6u);  a1.w += VOR_DOT(7u);
+        a2.x += VOR_DOT(8u);  a2.y += VOR_DOT(9u);  a2.z += VOR_DOT(10u); a2.w += VOR_DOT(11u);
+        a3.x += VOR_DOT(12u); a3.y += VOR_DOT(13u); a3.z += VOR_DOT(14u); a3.w += VOR_DOT(15u);
+        #undef VOR_DOT
     }
-
-    for (uint m = 0u; m < batch_m; m++) {
-        float row_sum = simd_sum(acc[m]);
-        if (lane == 0u) {
-            y[m * p.rows + row] = row_sum;
-        }
+    float4 s0 = simd_sum(a0);
+    float4 s1 = simd_sum(a1);
+    float4 s2 = simd_sum(a2);
+    float4 s3 = simd_sum(a3);
+    if (lane == 0u) {
+        y[0u  * p.rows + row] = s0.x; y[1u  * p.rows + row] = s0.y; y[2u  * p.rows + row] = s0.z; y[3u  * p.rows + row] = s0.w;
+        y[4u  * p.rows + row] = s1.x; y[5u  * p.rows + row] = s1.y; y[6u  * p.rows + row] = s1.z; y[7u  * p.rows + row] = s1.w;
+        y[8u  * p.rows + row] = s2.x; y[9u  * p.rows + row] = s2.y; y[10u * p.rows + row] = s2.z; y[11u * p.rows + row] = s2.w;
+        y[12u * p.rows + row] = s3.x; y[13u * p.rows + row] = s3.y; y[14u * p.rows + row] = s3.z; y[15u * p.rows + row] = s3.w;
     }
 }

@@ -1,17 +1,18 @@
 #![deny(warnings)]
-//! Frontier 7B/8B `E_8` Voronoi (2-bit, 3-bit, 4-bit) + WHT64 LLM Engine & Streaming Safetensors Auditor.
+#![forbid(unsafe_code)]
+//! Frontier 7B/8B `E_8` Voronoi (2-bit, 3-bit, 4-bit) + Spherical-Shell LUT + WHT64 LLM Engine.
 //!
 //! Zero PRNG (100% deterministic Halton + Rademacher), real IEEE 754 binary16 FP16 scales,
 //! exact `E_8` 240 roots + `D_4 + D_4` orthogonal 48-root embedding, exact Conway-Sloane `O(8)`
-//! decoder, exact `E_8 / 2^b E_8` Voronoi bijections (`b = 2, 3, 4`), exact analytical and
-//! empirical `G(Z^8) / G(E_8) = 1080 / 929` shaping gain, streaming sharded-safetensors reader
-//! (one projection tensor at a time via `BufReader` + `Seek` to stay strictly under 300 MB RSS),
-//! and ARM64 NEON / portable CPU parity verification.
+//! decoder, exact `E_8 / 2^b E_8` Voronoi bijections (`b = 2, 3, 4`), exact `K = 5` spherical-shell
+//! 56,881-entry LUT codebook, exact analytical and empirical `G(Z^8) / G(E_8) = 1080 / 929` shaping
+//! gain, streaming sharded-safetensors reader, and real-weight transformer perplexity evaluator.
 
 use base::d4::d4_roots_24;
 use base::e8::{e8_roots_240, nearest_e8};
 
 pub mod cli;
+pub mod model;
 pub use cli::run_cli;
 use half::{bf16, f16};
 use rayon::prelude::*;
@@ -392,6 +393,235 @@ pub fn e8_shell_count(max_k: u64) -> u64 {
     total
 }
 
+/// Exact DP rank/unrank codec for `E_8` spherical shells (`||x||^2 <= 2 * max_k`, stored as `2 * x in Z^8`).
+pub struct E8ShellCodec {
+    max_sq: usize,
+    stride_r: usize,
+    stride_sq: usize,
+    stride_dim: usize,
+    dp: Vec<u64>,
+    even_cands: Vec<i32>,
+    odd_cands: Vec<i32>,
+}
+
+impl E8ShellCodec {
+    pub fn new(max_k: u64) -> Self {
+        let max_sq = (8 * max_k) as usize;
+        let stride_r = 4usize;
+        let stride_sq = (max_sq + 1) * stride_r;
+        let stride_dim = 9 * stride_sq;
+        let mut dp = vec![0u64; 2 * stride_dim];
+        let max_abs = (max_sq as f64).sqrt().floor() as i32;
+        let mut even_cands = vec![0i32];
+        let mut odd_cands = Vec::new();
+        for a in 1..=max_abs {
+            if a % 2 == 0 {
+                even_cands.push(a);
+                even_cands.push(-a);
+            } else {
+                odd_cands.push(a);
+                odd_cands.push(-a);
+            }
+        }
+        let idx_fn = |coset: usize, dim: usize, sq: usize, r: usize| -> usize {
+            coset * stride_dim + dim * stride_sq + sq * stride_r + r
+        };
+        for coset in 0..2 {
+            for sq in 0..=max_sq {
+                dp[idx_fn(coset, 0, sq, 0)] = 1;
+            }
+            let cands = if coset == 0 { &even_cands } else { &odd_cands };
+            for dim in 1..=8 {
+                for sq in 0..=max_sq {
+                    for r in 0..4usize {
+                        let mut acc = 0u64;
+                        for &u in cands {
+                            let u2 = (u * u) as usize;
+                            if u2 > sq {
+                                break;
+                            }
+                            let next_r = ((r as i32) - u).rem_euclid(4) as usize;
+                            acc += dp[idx_fn(coset, dim - 1, sq - u2, next_r)];
+                        }
+                        dp[idx_fn(coset, dim, sq, r)] = acc;
+                    }
+                }
+            }
+        }
+        Self {
+            max_sq,
+            stride_r,
+            stride_sq,
+            stride_dim,
+            dp,
+            even_cands,
+            odd_cands,
+        }
+    }
+
+    #[inline(always)]
+    fn get_dp(&self, coset: usize, dim: usize, sq: usize, r: usize) -> u64 {
+        self.dp[coset * self.stride_dim + dim * self.stride_sq + sq * self.stride_r + r]
+    }
+
+    pub fn count_for_k(&self, k: u64) -> u64 {
+        let sq = (8 * k) as usize;
+        assert!(sq <= self.max_sq);
+        self.get_dp(0, 8, sq, 0) + self.get_dp(1, 8, sq, 0)
+    }
+
+    pub fn rank(&self, u: &[i32; 8], k: u64) -> u64 {
+        let sq_lim = (8 * k) as usize;
+        let coset = (u[0].rem_euclid(2)) as usize;
+        let cands = if coset == 0 {
+            &self.even_cands
+        } else {
+            &self.odd_cands
+        };
+        let mut idx = if coset == 0 {
+            0u64
+        } else {
+            self.get_dp(0, 8, sq_lim, 0)
+        };
+        let mut rem_sq = sq_lim;
+        let mut r = 0usize;
+        for pos in 0..8 {
+            let rem_dims = 8 - pos;
+            let target = u[pos];
+            for &cand in cands {
+                let c2 = (cand * cand) as usize;
+                if c2 > rem_sq {
+                    break;
+                }
+                let next_r = ((r as i32) - cand).rem_euclid(4) as usize;
+                if cand == target {
+                    rem_sq -= c2;
+                    r = next_r;
+                    break;
+                }
+                idx += self.get_dp(coset, rem_dims - 1, rem_sq - c2, next_r);
+            }
+        }
+        idx
+    }
+
+    pub fn unrank(&self, mut idx: u64, k: u64) -> [i32; 8] {
+        let sq_lim = (8 * k) as usize;
+        let n_even = self.get_dp(0, 8, sq_lim, 0);
+        let coset = if idx < n_even {
+            0usize
+        } else {
+            idx -= n_even;
+            1usize
+        };
+        let cands = if coset == 0 {
+            &self.even_cands
+        } else {
+            &self.odd_cands
+        };
+        let mut u = [0i32; 8];
+        let mut rem_sq = sq_lim;
+        let mut r = 0usize;
+        for pos in 0..8 {
+            let rem_dims = 8 - pos;
+            for &cand in cands {
+                let c2 = (cand * cand) as usize;
+                if c2 > rem_sq {
+                    break;
+                }
+                let next_r = ((r as i32) - cand).rem_euclid(4) as usize;
+                let cnt = self.get_dp(coset, rem_dims - 1, rem_sq - c2, next_r);
+                if idx < cnt {
+                    u[pos] = cand;
+                    rem_sq -= c2;
+                    r = next_r;
+                    break;
+                }
+                idx -= cnt;
+            }
+        }
+        u
+    }
+
+    /// Build padded 65,536-entry LUT (56,881 real `K = 5` entries + zero padding) so any `u16` index is safe.
+    pub fn build_2bit_padded_lut(&self) -> Vec<[i8; 8]> {
+        let n = self.count_for_k(5) as usize;
+        assert_eq!(n, E8_K5_LUT_ENTRIES);
+        let mut lut = vec![[0i8; 8]; 65_536];
+        for (i, slot) in lut.iter_mut().enumerate().take(n) {
+            let u = self.unrank(i as u64, 5);
+            *slot = [
+                u[0] as i8,
+                u[1] as i8,
+                u[2] as i8,
+                u[3] as i8,
+                u[4] as i8,
+                u[5] as i8,
+                u[6] as i8,
+                u[7] as i8,
+            ];
+        }
+        lut
+    }
+}
+
+/// Pack a 64-weight group into 8 `u16` `K = 5` codebook indices plus one IEEE FP16 group scale (`2.25 bpw`).
+pub fn pack_group_e8_lut_k5(src: &[f64; 64], codec: &E8ShellCodec) -> ([u16; 8], u16) {
+    let ss: f64 = src.iter().map(|&x| x * x).sum();
+    let rms = (ss / 64.0).sqrt().max(1e-12);
+    let s = rms * 1.12;
+    let max_norm2 = 10.0 + 1e-6;
+    let r_lim = 10.0_f64.sqrt();
+    let mut q_doubled = [0.0_f64; 64];
+    let mut codes = [0u16; 8];
+    for b in 0..8 {
+        let mut y = [0.0_f64; 8];
+        for j in 0..8 {
+            y[j] = src[b * 8 + j] / s;
+        }
+        let mut q = nearest_e8(&y);
+        let mut n2: f64 = q.iter().map(|&v| v * v).sum();
+        if n2 > max_norm2 {
+            let yn = y.iter().map(|&v| v * v).sum::<f64>().sqrt().max(1e-12);
+            let mut shrink = (r_lim / yn).min(0.99);
+            while n2 > max_norm2 && shrink > 1e-4 {
+                for j in 0..8 {
+                    y[j] = (src[b * 8 + j] / s) * shrink;
+                }
+                q = nearest_e8(&y);
+                n2 = q.iter().map(|&v| v * v).sum();
+                shrink *= 0.92;
+            }
+            if n2 > max_norm2 {
+                q = [0.0; 8];
+            }
+        }
+        let mut u = [0i32; 8];
+        for j in 0..8 {
+            u[j] = (q[j] * 2.0).round() as i32;
+            q_doubled[b * 8 + j] = u[j] as f64;
+        }
+        let code = codec.rank(&u, 5);
+        debug_assert!((code as usize) < E8_K5_LUT_ENTRIES);
+        codes[b] = code as u16;
+    }
+    let scale = optimal_f16_scale(src, &q_doubled);
+    (codes, f32_to_f16_bits(scale as f32))
+}
+
+/// Unpack a 64-weight group from 8 `u16` `K = 5` codebook indices + FP16 scale using the padded LUT.
+pub fn unpack_group_e8_lut_k5(codes: &[u16; 8], scale_f16_bits: u16, lut: &[[i8; 8]]) -> [f64; 64] {
+    let sc = f16_bits_to_f32(scale_f16_bits) as f64;
+    let mut out = [0.0_f64; 64];
+    for b in 0..8 {
+        let entry = lut[codes[b] as usize];
+        for j in 0..8 {
+            out[b * 8 + j] = (entry[j] as f64) * sc;
+        }
+    }
+    out
+}
+
 pub fn run_e8_algebra_audit() -> E8AlgebraAudit {
     let roots_f64 = e8_roots_240();
     let roots: Vec<[i32; 8]> = roots_f64
@@ -704,7 +934,7 @@ fn optimal_f16_scale(src: &[f64], q_raw: &[f64]) -> f64 {
     round_to_f16_f64(alpha)
 }
 
-fn quantize_group_iq2_xxs(src: &[f64], dst: &mut [f64]) {
+pub(crate) fn quantize_group_iq2_xxs(src: &[f64], dst: &mut [f64]) {
     // 256-weight superblock, symmetric 4-level Gaussian Lloyd-Max + single FP16 scale (2.0625 bpw)
     let mut ss = 0.0_f64;
     for &x in src {
@@ -731,7 +961,7 @@ fn quantize_group_iq2_xxs(src: &[f64], dst: &mut [f64]) {
     }
 }
 
-fn quantize_superblock_q2_k(src: &[f64], dst: &mut [f64]) {
+pub(crate) fn quantize_superblock_q2_k(src: &[f64], dst: &mut [f64]) {
     // Exact 256-weight llama.cpp Q2_K superblock (16 sub-blocks of 16w, 4-bit sub-scale & sub-min + FP16 d, dmin)
     let mut sub_scales = [0.0_f64; 16];
     let mut sub_mins = [0.0_f64; 16];
@@ -818,7 +1048,7 @@ fn quantize_group_nf4(src: &[f64], clip_mult: Option<f64>, dst: &mut [f64]) {
     }
 }
 
-fn quantize_group_q4_k(src: &[f64], clip_mult: Option<f64>, dst: &mut [f64]) {
+pub(crate) fn quantize_group_q4_k(src: &[f64], clip_mult: Option<f64>, dst: &mut [f64]) {
     // 4-bit asymmetric per-64 group with FP16 scale + min (4.50 bpw)
     let (vmin_raw, vmax_raw) = if let Some(cm) = clip_mult {
         let mean: f64 = src.iter().sum::<f64>() / 64.0;
@@ -870,7 +1100,7 @@ fn quantize_group_q4_k(src: &[f64], clip_mult: Option<f64>, dst: &mut [f64]) {
     }
 }
 
-fn quantize_group_e8_shell_k5(src: &[f64], dst: &mut [f64]) {
+pub(crate) fn quantize_group_e8_shell_k5(src: &[f64], dst: &mut [f64]) {
     let ss: f64 = src.iter().map(|&x| x * x).sum();
     let rms = (ss / 64.0).sqrt().max(1e-12);
     let s = rms * 1.12;
@@ -959,7 +1189,7 @@ fn quantize_group_e8_voronoi_single(src: &[f64], bits: u32, scale_mult: f64) -> 
     (out, err)
 }
 
-fn quantize_group_e8_voronoi(src: &[f64], bits: u32, dst: &mut [f64]) {
+pub(crate) fn quantize_group_e8_voronoi(src: &[f64], bits: u32, dst: &mut [f64]) {
     let mults: &[f64] = match bits {
         2 => &[0.88, 1.08, 1.32],
         3 => &[0.58, 0.72],
