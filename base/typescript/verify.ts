@@ -37,10 +37,6 @@ export function canonicalJson(value: unknown): string {
       return JSON.stringify(value);
     case 'bigint':
       throw new TypeError('canonicalJson cannot serialize bigint directly');
-    case 'undefined':
-    case 'function':
-    case 'symbol':
-      throw new TypeError(`canonicalJson cannot serialize root value of type ${typeof value}`);
     case 'object': {
       if (Array.isArray(value)) {
         const items: string[] = new Array<string>(value.length);
@@ -62,6 +58,8 @@ export function canonicalJson(value: unknown): string {
       }
       return `{${parts.join(',')}}`;
     }
+    default:
+      throw new TypeError(`canonicalJson cannot serialize root value of type ${typeof value}`);
   }
 }
 

@@ -8,7 +8,6 @@
 //! Pure standard-library Rust with zero external dependencies and zero randomness.
 
 use std::collections::BTreeSet;
-use std::f64::consts::PI;
 use std::ops::{Add, Mul, Neg, Sub};
 
 /// Minimal zero-dependency 64-bit complex number.
@@ -747,6 +746,7 @@ pub fn verify_2t_double_cover() -> (usize, usize, usize) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::f64::consts::PI;
 
     #[test]
     fn binary_tetrahedral_group_closure_all_576_products() {
