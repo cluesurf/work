@@ -49,6 +49,11 @@ jobs:
       - name: Run TypeScript unit tests
         run: node --experimental-strip-types --test base/typescript/test.ts
 
+      - name: Verify compiled host/ ESM and declaration build
+        run: |
+          npx -y -p typescript@5.8.3 -p @types/node@22.15.21 tsc -p tsconfig.json
+          node --input-type=module -e "import { Z9Dyadic6 } from './host/cyclotomic9.js'; import { hermitianEigenvalues } from './host/matrix.js'; import { binaryEntropyBits } from './host/entropy.js'; import { sha256Hex } from './host/verify.js'; if (typeof Z9Dyadic6 !== 'function' || typeof hermitianEigenvalues !== 'function' || binaryEntropyBits(0.5) !== 1 || sha256Hex('work').length !== 64) process.exit(1);"
+
   verify-lean:
     name: Lean 4.35.0 Kernel Build
     runs-on: ubuntu-latest

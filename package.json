@@ -4,13 +4,36 @@
   "type": "module",
   "license": "MIT",
   "private": false,
+  "files": [
+    "host",
+    "base/typescript",
+    "readme.md"
+  ],
   "exports": {
-    "./cyclotomic9": "./base/typescript/cyclotomic9.ts",
-    "./matrix": "./base/typescript/matrix.ts",
-    "./entropy": "./base/typescript/entropy.ts",
-    "./verify": "./base/typescript/verify.ts"
+    "./cyclotomic9": {
+      "types": "./host/cyclotomic9.d.ts",
+      "import": "./host/cyclotomic9.js"
+    },
+    "./matrix": {
+      "types": "./host/matrix.d.ts",
+      "import": "./host/matrix.js"
+    },
+    "./entropy": {
+      "types": "./host/entropy.d.ts",
+      "import": "./host/entropy.js"
+    },
+    "./verify": {
+      "types": "./host/verify.d.ts",
+      "import": "./host/verify.js"
+    }
   },
   "scripts": {
+    "make": "tsc -p tsconfig.json",
+    "prepare": "tsc -p tsconfig.json",
     "test": "node --experimental-strip-types --test base/typescript/test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.21",
+    "typescript": "^5.8.3"
   }
 }

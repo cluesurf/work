@@ -1,14 +1,21 @@
 {
   "compilerOptions": {
     "target": "ES2024",
-    "module": "ESNext",
-    "moduleResolution": "bundler",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2024"],
+    "rootDir": "base/typescript",
+    "outDir": "host",
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
     "strict": true,
     "noUncheckedIndexedAccess": true,
-    "noEmit": true,
-    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "rewriteRelativeImportExtensions": true,
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["base/typescript/**/*.ts"]
+  "include": ["base/typescript/**/*.ts"],
+  "exclude": ["base/typescript/test.ts", "host", "node_modules"]
 }
