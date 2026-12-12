@@ -371,38 +371,45 @@ private theorem cyc9_ext {f g : Cyc9Int}
   · exact h4
   · exact h5
 
+private theorem f6_0 : (0 : Fin 6).val = 0 := rfl
+private theorem f6_1 : (1 : Fin 6).val = 1 := rfl
+private theorem f6_2 : (2 : Fin 6).val = 2 := rfl
+private theorem f6_3 : (3 : Fin 6).val = 3 := rfl
+private theorem f6_4 : (4 : Fin 6).val = 4 := rfl
+private theorem f6_5 : (5 : Fin 6).val = 5 := rfl
+
 /-- Left identity law `1 * x = x` in `ℤ[ζ₉]`. -/
 -- [helper]
 theorem cyc9Mul_one_left (x : Cyc9Int) : cyc9Mul cyc9One x = x := by
-  apply cyc9_ext <;> (simp [cyc9Mul, cyc9One]; try ring)
+  apply cyc9_ext <;> (simp only [cyc9Mul, cyc9One, f6_0, f6_1, f6_2, f6_3, f6_4, f6_5]; ring)
 
 /-- Commutativity of multiplication in `ℤ[ζ₉]`. -/
 -- [helper]
 theorem cyc9Mul_comm (x y : Cyc9Int) : cyc9Mul x y = cyc9Mul y x := by
-  apply cyc9_ext <;> (simp [cyc9Mul]; try ring)
+  apply cyc9_ext <;> (simp only [cyc9Mul, f6_0, f6_1, f6_2, f6_3, f6_4, f6_5]; ring)
 
 /-- Associativity of multiplication in `ℤ[ζ₉]`. -/
 -- [helper]
 theorem cyc9Mul_assoc (x y z : Cyc9Int) :
     cyc9Mul (cyc9Mul x y) z = cyc9Mul x (cyc9Mul y z) := by
-  apply cyc9_ext <;> (simp [cyc9Mul]; try ring)
+  apply cyc9_ext <;> (simp only [cyc9Mul, f6_0, f6_1, f6_2, f6_3, f6_4, f6_5]; ring)
 
 /-- Complex conjugation on `ℤ[ζ₉]` is an involution. -/
 -- [helper]
 theorem cyc9Conj_invol (x : Cyc9Int) : cyc9Conj (cyc9Conj x) = x := by
-  apply cyc9_ext <;> (simp [cyc9Conj]; try ring)
+  apply cyc9_ext <;> (simp only [cyc9Conj, f6_0, f6_1, f6_2, f6_3, f6_4, f6_5]; ring)
 
 /-- Complex conjugation on `ℤ[ζ₉]` is a multiplicative homomorphism. -/
 -- [helper]
 theorem cyc9Conj_mul (x y : Cyc9Int) :
     cyc9Conj (cyc9Mul x y) = cyc9Mul (cyc9Conj x) (cyc9Conj y) := by
-  apply cyc9_ext <;> (simp [cyc9Conj, cyc9Mul]; try ring)
+  apply cyc9_ext <;> (simp only [cyc9Conj, cyc9Mul, f6_0, f6_1, f6_2, f6_3, f6_4, f6_5]; ring)
 
 /-- The embedding `ℤ[ω] ↪ ℤ[ζ₉]` (`ω ↦ ζ₉³`) preserves multiplication. -/
 -- [helper]
 theorem cyc9FromEis_mul (x y : EisInt) :
     cyc9FromEis (eisIntMul x y) = cyc9Mul (cyc9FromEis x) (cyc9FromEis y) := by
-  apply cyc9_ext <;> (simp [cyc9FromEis, eisIntMul, cyc9Mul]; try ring)
+  apply cyc9_ext <;> (simp only [cyc9FromEis, eisIntMul, cyc9Mul, f6_0, f6_1, f6_2, f6_3, f6_4, f6_5]; ring)
 
 /-- Additive law for powers `x^(m + n) = x^m * x^n` in `ℤ[ζ₉]`. -/
 -- [helper]
