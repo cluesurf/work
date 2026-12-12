@@ -245,7 +245,7 @@ pub fn run_cli() {
     let disclosure = HonestDisclosure {
         where_e8_wins: if let Some(ref ppl) = real_model_perplexity {
             format!(
-                "E8 lattice quantization + WHT64 delivers exact 1080/929 (> 0.65 dB) lattice shaping gain over cubic scalar quantizers, compresses Llama-3-8B from 16.06 GB BF16 to 2.26 GB (2.25 bpw) and Qwen-2.5-7B from 15.23 GB BF16 to 2.14 GB, and was evaluated end-to-end on {} ({}, {}/{} layers, {} next-token predictions, peak RSS {:.1} MB).",
+                "E8 lattice quantization + WHT64 delivers exact 1080/929 (> 0.65 dB) lattice shaping gain over cubic scalar quantizers, compresses Llama-3-8B from 16.06 GB BF16 to 2.26 GB (2.25 bpw) and Qwen-2.5-7B from 15.23 GB BF16 to 2.14 GB, and was evaluated end-to-end on {} ({}, {}/{} layers, {} next-token predictions, peak RSS {:.1} MiB).",
                 ppl.model_id,
                 ppl.source_kind,
                 ppl.num_hidden_layers_evaluated,
@@ -259,7 +259,7 @@ pub fn run_cli() {
                 if is_smoke { "smoke" } else { "full" }
             )
         },
-        where_e8_is_alu_bound: "On Apple Silicon Metal single-token (M=1) matvec across frontier 7B/8B shapes, zero-LUT online Conway-Sloane dual-coset E8 Voronoi decoding (2/3/4-bit) is ALU-bound. Replacing online D8 search with the 455 KB K=5 spherical-shell LUT (`e8_2bit_lut_matvec`) and amortizing LUT/weight loads across batched speculative decode or prefill (`e8_2bit_lut_gemm` at M=4 and M=16) eliminates the M=1 ALU bottleneck while preserving exact GPU-vs-CPU parity (< 1e-3).".to_string(),
+        where_e8_is_alu_bound: "On Apple Silicon Metal across tested 7B/8B shapes, both E8 kernels remain ALU-bound at M=1 (on qwen25_7b_gate_proj, e8_2bit_lut_matvec runs in 267.24 us and zero-LUT e8_2bit_voronoi_wht_matvec in 551.95 us vs 99.90 us for int2_q2k_matvec) and still trail int2_q2k_gemm_m4 at M=4 across all 4 tested shapes (e8_2bit_lut_gemm_m4 is 20.9% to 44.3% slower, e8_2bit_voronoi_wht_gemm_m4 is 55.0% to 58.8% slower). At M=16, zero-LUT e8_2bit_voronoi_wht_gemm_m16 beats int2_q2k_gemm_m16 on both Qwen-2.5-7B shapes (+1.7% on gate_proj at 122.97 vs 120.90 proj. linear tok/s, +4.0% on q_proj at 144.02 vs 138.47) and stays within 1.9% to 3.4% on Llama-3-8B (111.73 vs 113.89 gate_proj, 105.52 vs 109.29 q_proj). Meanwhile e8_2bit_lut_gemm_m16 beats int2_q2k_gemm_m16 on qwen25_7b_gate_proj (+5.0% at 126.97 vs 120.90 proj. linear tok/s) and stays within 1.5% on llama3_8b_gate_proj (112.20 vs 113.89), while trailing on square q_proj (-13.8% on Qwen at 119.40 vs 138.47 and -33.0% on Llama-3 at 73.17 vs 109.29) due to shared-LUT contention. All kernels preserve GPU-vs-CPU parity (< 1e-3).".to_string(),
         evaluation_scope_and_boundary: if real_model_perplexity
             .as_ref()
             .is_some_and(|p| p.source_kind == "real_safetensors_checkpoint")

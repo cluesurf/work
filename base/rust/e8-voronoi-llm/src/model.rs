@@ -2272,9 +2272,10 @@ pub(crate) fn quantize_linear_matrix_kind_f32(
 
 /// Quantize a `[rows, cols]` weight matrix under `method` with optional diagonal-Hessian input
 /// activation energy vector `h_vec` (`[cols]`). When `h_vec` is `None` for any data-free method,
-/// behavior is 100% identical to data-free RTN. When `h_vec` is `Some(h)`, columns are pre-scaled
-/// by FP16-rounded `s_j = clamp(sqrt(h_j / mean_h + 1e-3), 0.25, 4.0)` before WHT64 + `E_8`
-/// quantization (with calibrated multiplier grids) and unscaled by `1 / s_j` after inverse WHT64.
+/// behavior is identical to data-free RTN. When `h_vec` is `Some(h)`, columns are pre-scaled
+/// by FP16-rounded `s_j = round_f16(clamp((h_j / mean_h + 1e-3)^{1/4}, 0.25, 4.0))` before
+/// WHT64 + `E_8` quantization (with calibrated multiplier grids) and unscaled by `1 / s_j` after
+/// inverse WHT64.
 pub fn quantize_linear_matrix_f32(
     w: &[f32],
     rows: usize,
