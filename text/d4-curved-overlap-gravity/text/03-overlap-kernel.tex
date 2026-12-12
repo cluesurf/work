@@ -57,23 +57,25 @@ K_{\mathrm{loc}}^{\mathrm{ov}}(t_{\mathrm{ov}})
 \Tr\!\Bigl(\exp\!\bigl(-t_{\mathrm{ov}} K_{\mathrm{ov}}^{\mathrm{flat}}(u(x_0))\bigr)\Bigr),
 \end{equation}
 where $K_{\mathrm{ov}}^{\mathrm{flat}}(u_0)$ evaluates~\eqref{eq:hw-curved}--\eqref{eq:kov-def} at constant conformal scale $u \equiv u_0$ and $R_{\mathrm{disc}} \equiv 0$. At constant $u_0$, full four-dimensional translation invariance decouples $H_W^{\mathrm{flat}}(u_0)$ into exact $4 \times 4$ momentum blocks $D_W = i \gamma \cdot v + w I_4$, yielding closed-form fourfold-degenerate eigenvalues $2\bigl(1 + w / \sqrt{v^2 + w^2}\bigr)$ that match full $4 L_0 \times 4 L_0$ matrix diagonalization to $3.18 \times 10^{-12}$~\cite{pollard2026work}. Comparing both global-flat and local-metric subtractions defines the raw and locally-subtracted per-Dirac-fermion coefficients
-\begin{equation}
+\begin{align}
 \label{eq:nov-def}
-n_{\mathrm{ov}}^{\mathrm{raw}}
-\;=\;
+n_{\mathrm{ov}}^{\mathrm{raw}}(m_0, \alpha_R; t_{\mathrm{ov}})
+&\;=\;
 -\frac{6(4\pi t_{\mathrm{ov}})^2}{t_{\mathrm{ov}} \int R_{\mathrm{disc}}}
-\Bigl[\Tr\!\bigl(e^{-t_{\mathrm{ov}} K_{\mathrm{ov}}^{\mathrm{curv}}}\bigr) - \Tr\!\bigl(e^{-t_{\mathrm{ov}} K_{\mathrm{ov}}^{\mathrm{flat}}}\bigr)\Bigr],
-\qquad
-n_{\mathrm{ov}}^{\mathrm{loc}}
-\;=\;
+\Bigl[\Tr\!\bigl(e^{-t_{\mathrm{ov}} K_{\mathrm{ov}}^{\mathrm{curv}}}\bigr)
+      - \Tr\!\bigl(e^{-t_{\mathrm{ov}} K_{\mathrm{ov}}^{\mathrm{flat}}}\bigr)\Bigr], \\
+\label{eq:nov-loc-def}
+n_{\mathrm{ov}}^{\mathrm{loc}}(m_0, \alpha_R; t_{\mathrm{ov}})
+&\;=\;
 -\frac{6(4\pi t_{\mathrm{ov}})^2}{t_{\mathrm{ov}} \int R_{\mathrm{disc}}}
-\Bigl[\Tr\!\bigl(e^{-t_{\mathrm{ov}} K_{\mathrm{ov}}^{\mathrm{curv}}}\bigr) - K_{\mathrm{loc}}^{\mathrm{ov}}(t_{\mathrm{ov}})\Bigr],
-\end{equation}
+\Bigl[\Tr\!\bigl(e^{-t_{\mathrm{ov}} K_{\mathrm{ov}}^{\mathrm{curv}}}\bigr)
+      - K_{\mathrm{loc}}^{\mathrm{ov}}(t_{\mathrm{ov}})\Bigr],
+\end{align}
 normalized identically to~\eqref{eq:continuum-dirac-a1} so that attractive gravity corresponds to $n_{\mathrm{ov}} > 0$ and repulsive gravity corresponds to $n_{\mathrm{ov}} < 0$.
 
 \subsection{Subtraction Audit}
 
-We evaluate~\eqref{eq:nov-def} across a $9 \times 4$ grid ($m_0 \in [0.40, 1.80]$, $\alpha_R \in \{-0.25, 0.00, +0.15, +0.35\}$) on the $2{,}048$-site conformal $D_4$ complex ($L_0 = L_\perp = 8$, $\varepsilon = 0.10$, $\int R_{\mathrm{disc}} = 70.924$) across four proper times $t_{\mathrm{ov}} \in \{0.50, 0.85, 1.25, 1.80\}$, alongside locally-subtracted $H_W^2$ at $t_{HW} = 0.85$~\cite{pollard2026work}. Across all blocks, the maximum Hermiticity residual of $H_W$ is $1.11 \times 10^{-16}$ and the maximum Ginsparg--Wilson spectral violation of $D_{\mathrm{ov}}^\dagger D_{\mathrm{ov}} \in [0, 4]$ is $2.31 \times 10^{-14}$. On $L_0 = 8$ ($\omega = \pi/4$), the dimensionless curvature scale spans $t_{\mathrm{ov}} \omega^2 \in [0.308, 1.110]$, which is $O(1)$ and therefore outside the strict asymptotic regime $a^2 \ll t_{\mathrm{ov}} \ll 1/\omega^2$. Table~\ref{tab:overlap-stability} and Figure~\ref{fig:overlap-map} display the live comparison between raw and locally-subtracted spectra.
+We evaluate~\eqref{eq:nov-def}--\eqref{eq:nov-loc-def} across a $9 \times 4$ grid ($m_0 \in [0.40, 1.80]$, $\alpha_R \in \{-0.25, 0.00, +0.15, +0.35\}$) on the $2{,}048$-site conformal $D_4$ complex ($L_0 = L_\perp = 8$, $\varepsilon = 0.10$, $\int R_{\mathrm{disc}} = 70.924$) across four proper times $t_{\mathrm{ov}} \in \{0.50, 0.85, 1.25, 1.80\}$, alongside locally-subtracted $H_W^2$ at $t_{HW} = 0.85$~\cite{pollard2026work}. Across all blocks, the maximum Hermiticity residual of $H_W$ is $1.11 \times 10^{-16}$ and the maximum Ginsparg--Wilson spectral violation of $D_{\mathrm{ov}}^\dagger D_{\mathrm{ov}} \in [0, 4]$ is $2.31 \times 10^{-14}$. On $L_0 = 8$ ($\omega = \pi/4$), the dimensionless curvature scale spans $t_{\mathrm{ov}} \omega^2 \in [0.308, 1.110]$, which is $O(1)$ and therefore outside the strict asymptotic regime $a^2 \ll t_{\mathrm{ov}} \ll 1/\omega^2$. Table~\ref{tab:overlap-stability} and Figure~\ref{fig:overlap-map} display the live comparison between raw and locally-subtracted spectra.
 
 \begin{table}[tb]
 \centering
@@ -99,7 +101,7 @@ $1.40$ & $0.00$  & $-35.03$  & $+11.18$  & $+7.44$   & $+4.86$   & $+3.66$   & $
 $1.40$ & $+0.35$ & $-2.03$   & $+69.19$  & $+55.81$  & $+37.86$  & $+23.60$  & $-672.39$  & attractive \\
 $1.80$ & $0.00$  & $-79.09$  & $+165.91$ & $+222.99$ & $+307.83$ & $+436.40$ & $-132.09$  & doubler cut \\
 \midrule
-\multicolumn{9}{@{}l@{}}{Sign invariance across $t_{\mathrm{ov}} \in \{0.50, 0.85, 1.25, 1.80\}$: raw $33/36$ points; locally subtracted $35/36$ points (sole flip at $m_0 = 1.80$, $\alpha_R = -0.25$).} \\
+\multicolumn{9}{@{}l@{}}{Sign invariance ($t_{\mathrm{ov}} \in \{0.50, 0.85, 1.25, 1.80\}$): raw $33/36$, locally subtracted $35/36$ (sole flip at $m_0{=}1.80$, $\alpha_R{=}{-}0.25$).} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -177,19 +179,19 @@ the conformal factor pushes the first $D_4$ Wilson doubler ($W_{\mathrm{flat}} =
   \fill[twViolet] (4.100, 2.629) circle (2.3pt);
   \draw[twZinc, line width=0.9pt, fill=white] (4.100, 2.118) circle (2.3pt);
 
-  % Legend in 100% open top-left whitespace (all curves <= 3.23 for x <= 4.70)
-  \fill[white] (1.08, 3.40) rectangle (4.78, 4.14);
-  \draw[twZincRule, line width=0.4pt] (1.08, 3.40) rectangle (4.78, 4.14);
-  \draw[twEmerald, line width=1.2pt] (1.18, 3.98) -- (1.52, 3.98);
-  \node[anchor=west, font=\tiny, text=twZincInk] at (1.56, 3.98) {Loc.\ $\alpha_R{=}{+}0.35$};
-  \draw[twBlue, line width=1.2pt] (1.18, 3.77) -- (1.52, 3.77);
-  \node[anchor=west, font=\tiny, text=twZincInk] at (1.56, 3.77) {Loc.\ $\alpha_R{=}{+}0.15$};
-  \draw[twViolet, line width=1.35pt] (1.18, 3.56) -- (1.52, 3.56);
-  \node[anchor=west, font=\tiny, text=twZincInk] at (1.56, 3.56) {Loc.\ $\alpha_R{=}0.00$};
-  \draw[twZinc, line width=1.15pt, densely dashed] (2.98, 3.98) -- (3.32, 3.98);
-  \node[anchor=west, font=\tiny, text=twZincInk] at (3.36, 3.98) {Raw $\alpha_R{=}0.00$};
-  \draw[twPink, line width=1.15pt, dashed] (2.98, 3.68) -- (3.32, 3.68);
-  \node[anchor=west, font=\tiny, text=twZincInk] at (3.36, 3.68) {Loc.\ $\alpha_R{=}{-}0.25$};
+  % Legend in 100% open top-left whitespace (single column, x <= 3.36, y >= 3.28)
+  \fill[white] (1.08, 3.28) rectangle (3.36, 4.16);
+  \draw[twZincRule, line width=0.4pt] (1.08, 3.28) rectangle (3.36, 4.16);
+  \draw[twEmerald, line width=1.2pt] (1.16, 4.06) -- (1.48, 4.06);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (1.52, 4.06) {Loc.\ $\alpha_R{=}{+}0.35$};
+  \draw[twBlue, line width=1.2pt] (1.16, 3.89) -- (1.48, 3.89);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (1.52, 3.89) {Loc.\ $\alpha_R{=}{+}0.15$};
+  \draw[twViolet, line width=1.35pt] (1.16, 3.72) -- (1.48, 3.72);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (1.52, 3.72) {Loc.\ $\alpha_R{=}0.00$};
+  \draw[twZinc, line width=1.15pt, densely dashed] (1.16, 3.55) -- (1.48, 3.55);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (1.52, 3.55) {Raw $\alpha_R{=}0.00$};
+  \draw[twPink, line width=1.15pt, dashed] (1.16, 3.38) -- (1.48, 3.38);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (1.52, 3.38) {Loc.\ $\alpha_R{=}{-}0.25$};
 
   % ==================== PANEL (b): Proper-time dependence at m0 = 1.0 ====================
   \node[anchor=west, font=\bfseries\small, text=twZincInk] at (9.05, 4.62) {(b) Proper-time scan at $m_0 = 1.0$};
@@ -242,19 +244,19 @@ the conformal factor pushes the first $D_4$ Wilson doubler ($W_{\mathrm{flat}} =
 
   \node[anchor=north east, font=\scriptsize\bfseries, text=twEmerald] at (15.70, 4.14) {Continuum $+2$ (dotted)};
 
-  % Legend in 100% open mid-band whitespace (y in [1.38, 2.08], x in [10.45, 15.70])
-  \fill[white] (10.45, 1.38) rectangle (15.70, 2.06);
-  \draw[twZincRule, line width=0.4pt] (10.45, 1.38) rectangle (15.70, 2.06);
-  \draw[twBlue, line width=1.2pt] (10.56, 1.91) -- (10.90, 1.91);
-  \node[anchor=west, font=\tiny, text=twZincInk] at (10.94, 1.91) {Loc.\ $\alpha_R{=}{+}0.15$};
-  \draw[twViolet, line width=1.35pt] (10.56, 1.71) -- (10.90, 1.71);
-  \node[anchor=west, font=\tiny, text=twZincInk] at (10.94, 1.71) {Loc.\ $\alpha_R{=}0.00$};
-  \draw[twPink, line width=1.15pt, dashed] (10.56, 1.51) -- (10.90, 1.51);
-  \node[anchor=west, font=\tiny, text=twZincInk] at (10.94, 1.51) {Loc.\ $\alpha_R{=}{-}0.25$};
-  \draw[twEmerald, line width=1.2pt, densely dotted] (13.12, 1.84) -- (13.46, 1.84);
-  \node[anchor=west, font=\tiny, text=twZincInk] at (13.50, 1.84) {Raw $\alpha_R{=}{+}0.15$};
-  \draw[twZinc, line width=1.15pt, densely dashed] (13.12, 1.58) -- (13.46, 1.58);
-  \node[anchor=west, font=\tiny, text=twZincInk] at (13.50, 1.58) {Raw $\alpha_R{=}0.00$};
+  % Legend in 100% open mid-band whitespace (y in [1.38, 2.08], x in [10.45, 15.72])
+  \fill[white] (10.45, 1.38) rectangle (15.72, 2.06);
+  \draw[twZincRule, line width=0.4pt] (10.45, 1.38) rectangle (15.72, 2.06);
+  \draw[twBlue, line width=1.2pt] (10.56, 1.91) -- (10.88, 1.91);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (10.92, 1.91) {Loc.\ $\alpha_R{=}{+}0.15$};
+  \draw[twViolet, line width=1.35pt] (10.56, 1.71) -- (10.88, 1.71);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (10.92, 1.71) {Loc.\ $\alpha_R{=}0.00$};
+  \draw[twPink, line width=1.15pt, dashed] (10.56, 1.51) -- (10.88, 1.51);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (10.92, 1.51) {Loc.\ $\alpha_R{=}{-}0.25$};
+  \draw[twEmerald, line width=1.2pt, densely dotted] (13.34, 1.84) -- (13.66, 1.84);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (13.70, 1.84) {Raw $\alpha_R{=}{+}0.15$};
+  \draw[twZinc, line width=1.15pt, densely dashed] (13.34, 1.58) -- (13.66, 1.58);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (13.70, 1.58) {Raw $\alpha_R{=}0.00$};
 \end{tikzpicture}
 \caption{Curved $D_4$ overlap Lichnerowicz coefficients comparing local-metric subtraction $K_{\mathrm{loc}}^{\mathrm{ov}}$ against raw unsubtracted traces~\cite{pollard2026work}. Panel~(a) plots $n_{\mathrm{ov}}(m_0, \alpha_R)$ across the single-flavor window $0.4 \le m_0 \le 1.6$ at $t_{\mathrm{ov}} = 1.25$: raw $\alpha_R = 0$ (dashed zinc) turns spuriously repulsive above $m_0 \approx 0.87$, whereas locally-subtracted $\alpha_R = 0$ (solid violet) stays strictly attractive throughout. Panel~(b) tracks $m_0 = 1.0$ across all four proper times $t_{\mathrm{ov}} \in \{0.50, 0.85, 1.25, 1.80\}$, showing bare $n_{\mathrm{ov}}^{\mathrm{loc}}$ trending toward continuum $+2$ while raw $(1.0, +0.15)$ drops to $+0.64$ at $t_{\mathrm{ov}} = 1.80$.}
 \label{fig:overlap-map}

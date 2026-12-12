@@ -56,7 +56,8 @@ H_G
 \sum_{(i, j) \in E(G)} \bigl(J_x X_i X_j + J_y Y_i Y_j + J_z Z_i Z_j\bigr)
 + \sum_{i \in V(G)} \bigl(h_z Z_i + h_x X_i\bigr),
 \end{equation}
-with $(J_x, J_y, J_z, h_z, h_x) = (1.0, 0.85, 0.70, 0.60, 0.35)$, across two contrasting families of interaction graphs $G$:
+with $(J_x, J_y, J_z, h_z, h_x) = (1.0, 0.85, 0.70, 0.60, 0.35)$, across two contrasting families of interaction graphs $G$.
+
 \textbf{One-dimensional rings.}
 Periodic spin rings of $N \in \{4, 6, 8\}$ qubits with contiguous subsystems of size $n_A \in \{3, 4\}$ provide the low-coordination baseline with two boundary bonds.
 
@@ -72,7 +73,7 @@ For every cluster we evaluate three states: a strictly local two-body Gibbs cont
 \qquad
 \rho_A(t) = \Tr_B\!\bigl(e^{-i H_G t} \rho_0 e^{i H_G t}\bigr).
 \end{equation}
-Across all clusters and regimes, exact reconstruction satisfies $\|e^{-K_A} - \rho_A\|_F \le 1.39 \times 10^{-15}$ and Parseval's identity holds to $1.36 \times 10^{-12}$. Because finite non-integrable $4$- to $8$-qubit Heisenberg clusters in thermal or quenched states do not satisfy Jacobson's continuum Lorentz-invariant conformal-vacuum and spherical-ball hypotheses~\cite{jacobson2016}, these calculations do not refute continuum entanglement equilibrium; rather, they test whether two-locality survives generically on interacting discrete $D_4$ graphs. Table~\ref{tab:modular-weights} and Figure~\ref{fig:modular-bars} report the live decomposition~\cite{pollard2026work}.
+Across all clusters and regimes, exact reconstruction satisfies $\|e^{-K_A} - \rho_A\|_F \le 1.39 \times 10^{-15}$ and Parseval's identity holds to $1.36 \times 10^{-12}$. Because finite non-integrable $4$- to $8$-qubit Heisenberg clusters in thermal or quenched states do not satisfy Jacobson's continuum Lorentz-invariant conformal-vacuum and spherical-ball hypotheses~\cite{jacobson2016}, these calculations do not refute continuum entanglement equilibrium. Instead, they test whether two-locality survives generically on interacting discrete $D_4$ graphs. Table~\ref{tab:modular-weights} and Figure~\ref{fig:modular-bars} report the live decomposition~\cite{pollard2026work}.
 
 \begin{table}[tb]
 \centering
@@ -104,7 +105,7 @@ $D_4$ $O_8$ ($8, 4$) & Bipyramid ($24/5$) & Quench ($t{=}2.00$) & $0.3460$ & $0.
 \end{tabular}
 \end{table}
 
-Two quantitative results stand out in Table~\ref{tab:modular-weights}. First, every local two-body Gibbs control reproduces exact two-locality ($f_{\ge 3} \le 1.58 \times 10^{-23}$) on both one-dimensional rings and $D_4$ clusters, confirming that nonzero three- and four-body weights are never numerical artifacts. Second, higher $D_4$ connectivity does not suppress modular nonlocality. In global thermal equilibrium ($\beta = 1.50$), tracing out the complement of the octahedral cap $O_6$ ($6$ boundary bonds versus $2$ on the ring) raises the equilibrium nonlocal fraction from $1.14\%$ on the $6$-site ring to $6.31\%$ on $O_6$ (more than five times larger, with $f_4 = 3.87\%$ exceeding $f_3 = 2.44\%$). Under unitary quench, both topologies generate order-one multi-body weight: up to $57.85\%$ ($f_3 = 22.68\%$, $f_4 = 35.17\%$) on the $6$-site ring and up to $44.68\%$ ($f_3$) on $K_4$ and $33.66\%$ ($f_3 = 25.10\%$, $f_4 = 8.56\%$) on $O_6$. Any discrete entanglement-equilibrium argument on $D_4$ therefore cannot take local modular Hamiltonians for granted outside special equilibrium or vacuum regimes.
+Two quantitative results stand out in Table~\ref{tab:modular-weights}. First, every local two-body Gibbs control reproduces exact two-locality ($f_{\ge 3} \le 1.58 \times 10^{-23}$) on both rings and $D_4$ clusters, confirming that nonzero three- and four-body weights are genuine spectral features rather than numerical artifacts. Second, multi-body modular weight varies non-monotonically with subsystem geometry and boundary coordination. In global thermal equilibrium ($\beta = 1.50$), nonlocal weight peaks on the six-site octahedral facet $O_6$ at $6.31\%$ (more than five times the $6$-site ring value of $1.14\%$), but drops sharply on the higher-coordination eight-site bipyramid $O_8$ to $0.28\%$. Under unitary quench, every topology generates order-one multi-body weight, ranging from $57.85\%$ on the $6$-site ring and $44.68\%$ on $K_4$ down to $33.66\%$ on $O_6$ and $21.66\%$ on $O_8$ (the lowest quench fraction in the table). Modular locality in interacting discrete $D_4$ dynamics therefore depends sensitively on both state preparation and subsystem geometry rather than scaling monotonically with lattice coordination.
 
 \begin{figure}[tb]
 \centering
@@ -193,6 +194,6 @@ Two quantitative results stand out in Table~\ref{tab:modular-weights}. First, ev
   \draw[twZincRule, line width=0.5pt] (0.25, 2.82) -- (15.35, 2.82);
   \node[anchor=west, font=\scriptsize\bfseries, text=twZinc] at (14.32, 4.30) {$f_{\ge 3}$};
 \end{tikzpicture}
-\caption{Exact traceless modular-weight fractions $f_1, f_2, f_3, f_4$ from Table~\ref{tab:modular-weights}~\cite{pollard2026work}. Right-hand percentages report total nonlocal weight $f_{\ge 3} = f_3 + f_4$. Local Gibbs controls sit at exact $0.0\%$, $D_4$ octahedral connectivity amplifies global thermal nonlocality by more than fivefold ($6.3\%$ versus $1.1\%$), and unitary quenches generate order-one three- and four-body weights on both rings and $D_4$ clusters.}
+\caption{Exact traceless modular-weight fractions $f_1, f_2, f_3, f_4$ from Table~\ref{tab:modular-weights}~\cite{pollard2026work}. Right-hand percentages report total nonlocal weight $f_{\ge 3} = f_3 + f_4$. Local Gibbs controls sit at exact $0.0\%$, global thermal nonlocality peaks on $O_6$ ($6.3\%$) before dropping to $0.3\%$ on $O_8$ (Table~\ref{tab:modular-weights}), and unitary quenches generate order-one three- and four-body weights ranging from $57.9\%$ on the ring down to $21.7\%$ on $O_8$.}
 \label{fig:modular-bars}
 \end{figure}

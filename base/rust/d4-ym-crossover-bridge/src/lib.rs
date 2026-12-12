@@ -991,10 +991,10 @@ impl D4Torus625 {
     }
 
     /// Measures strictly orthogonal static-potential Wilson loops `W(r_k, T=1)` and `W(r_k, T=2)`
-    /// along temporal step `t = (0,0,1,1)` (`|t| = sqrt(2)`) across the 4 matched dimensionless
-    /// spatial radii `r/a in {1, sqrt(2), sqrt(3), 2}` spanned by the 3 mutually orthogonal spatial
-    /// roots `e0 = (1,1,0,0)`, `e1 = (1,-1,0,0)`, `e2 = (0,0,1,-1)` (all orthogonal to `t`).
-    /// Spatial path self-energies and corners cancel identically in `V_1(r_k) = ln(W(r_k,1)/W(r_k,2))`.
+    /// averaged over all 3 disjoint mutually-orthogonal `D_4` root 4-frames (12 positive roots
+    /// partitioned into 3 orthonormal frames) across the 4 matched dimensionless spatial radii
+    /// `r/a in {1, sqrt(2), sqrt(3), 2}`. Spatial path self-energies and corners cancel identically
+    /// in `V_1(r_k) = ln(W(r_k,1)/W(r_k,2))`.
     fn measure_static_potential_loops_su2(&self, links: &[Quat]) -> ([f64; 4], [f64; 4]) {
         let find_dir = |v: [i32; 4]| -> usize {
             self.roots24
@@ -1002,79 +1002,103 @@ impl D4Torus625 {
                 .position(|&r| r == v)
                 .expect("D4 root present")
         };
-        let dt = find_dir([0, 0, 1, 1]);
-        let e = [
-            find_dir([1, 1, 0, 0]),
-            find_dir([1, -1, 0, 0]),
-            find_dir([0, 0, 1, -1]),
+        let frames: [[usize; 4]; 3] = [
+            [
+                find_dir([1, 1, 0, 0]),
+                find_dir([1, -1, 0, 0]),
+                find_dir([0, 0, 1, -1]),
+                find_dir([0, 0, 1, 1]),
+            ],
+            [
+                find_dir([1, 0, 1, 0]),
+                find_dir([1, 0, -1, 0]),
+                find_dir([0, 1, 0, -1]),
+                find_dir([0, 1, 0, 1]),
+            ],
+            [
+                find_dir([1, 0, 0, 1]),
+                find_dir([1, 0, 0, -1]),
+                find_dir([0, 1, -1, 0]),
+                find_dir([0, 1, 1, 0]),
+            ],
         ];
         let n_sites = 625usize;
-
+        let mut tot1 = [0.0f64; 4];
+        let mut tot2 = [0.0f64; 4];
         let mut xt1 = vec![0usize; n_sites];
         let mut xt2 = vec![0usize; n_sites];
         let mut t1 = vec![Quat::identity(); n_sites];
         let mut t2 = vec![Quat::identity(); n_sites];
-        for x in 0..n_sites {
-            let x1 = self.neighbor[x * 24 + dt];
-            let x2 = self.neighbor[x1 * 24 + dt];
-            xt1[x] = x1;
-            xt2[x] = x2;
-            let u0 = self.link_su2(links, x, dt);
-            let u1 = self.link_su2(links, x1, dt);
-            t1[x] = u0;
-            t2[x] = u0.mul(u1);
-        }
+        let mut s_end = vec![0usize; n_sites];
+        let mut s_prod = vec![Quat::identity(); n_sites];
 
-        let eval_path = |steps: &[usize]| -> (f64, f64) {
-            let mut s_end = vec![0usize; n_sites];
-            let mut s_prod = vec![Quat::identity(); n_sites];
+        for &[e0, e1, e2, dt] in &frames {
             for x in 0..n_sites {
-                let mut cur = x;
-                let mut prod = Quat::identity();
-                for &d in steps {
-                    prod = prod.mul(self.link_su2(links, cur, d));
-                    cur = self.neighbor[cur * 24 + d];
+                let x1 = self.neighbor[x * 24 + dt];
+                let x2 = self.neighbor[x1 * 24 + dt];
+                xt1[x] = x1;
+                xt2[x] = x2;
+                let u0 = self.link_su2(links, x, dt);
+                let u1 = self.link_su2(links, x1, dt);
+                t1[x] = u0;
+                t2[x] = u0.mul(u1);
+            }
+
+            let mut eval_path = |steps: &[usize]| -> (f64, f64) {
+                for x in 0..n_sites {
+                    let mut cur = x;
+                    let mut prod = Quat::identity();
+                    for &d in steps {
+                        prod = prod.mul(self.link_su2(links, cur, d));
+                        cur = self.neighbor[cur * 24 + d];
+                    }
+                    s_end[x] = cur;
+                    s_prod[x] = prod;
                 }
-                s_end[x] = cur;
-                s_prod[x] = prod;
-            }
-            let mut sum1 = 0.0;
-            let mut sum2 = 0.0;
-            for x in 0..n_sites {
-                let y = s_end[x];
-                let sp = s_prod[x];
-                sum1 += sp
-                    .mul(t1[y])
-                    .mul(s_prod[xt1[x]].conj())
-                    .mul(t1[x].conj())
-                    .w;
-                sum2 += sp
-                    .mul(t2[y])
-                    .mul(s_prod[xt2[x]].conj())
-                    .mul(t2[x].conj())
-                    .w;
-            }
-            let nf = n_sites as f64;
-            (sum1 / nf, sum2 / nf)
-        };
+                let mut sum1 = 0.0;
+                let mut sum2 = 0.0;
+                for x in 0..n_sites {
+                    let y = s_end[x];
+                    let sp = s_prod[x];
+                    sum1 += sp
+                        .mul(t1[y])
+                        .mul(s_prod[xt1[x]].conj())
+                        .mul(t1[x].conj())
+                        .w;
+                    sum2 += sp
+                        .mul(t2[y])
+                        .mul(s_prod[xt2[x]].conj())
+                        .mul(t2[x].conj())
+                        .w;
+                }
+                let nf = n_sites as f64;
+                (sum1 / nf, sum2 / nf)
+            };
 
-        let avg_paths = |paths: &[&[usize]]| -> (f64, f64) {
-            let mut a1 = 0.0;
-            let mut a2 = 0.0;
-            for p in paths {
-                let (w1, w2) = eval_path(p);
-                a1 += w1;
-                a2 += w2;
+            let shells: [&[&[usize]]; 4] = [
+                &[&[e0], &[e1], &[e2]],
+                &[&[e0, e1], &[e0, e2], &[e1, e2]],
+                &[&[e0, e1, e2], &[e1, e2, e0], &[e2, e0, e1]],
+                &[&[e0, e0], &[e1, e1], &[e2, e2]],
+            ];
+            for (k, paths) in shells.iter().enumerate() {
+                let mut a1 = 0.0;
+                let mut a2 = 0.0;
+                for p in *paths {
+                    let (w1, w2) = eval_path(p);
+                    a1 += w1;
+                    a2 += w2;
+                }
+                let m = paths.len() as f64;
+                tot1[k] += a1 / m;
+                tot2[k] += a2 / m;
             }
-            let k = paths.len() as f64;
-            (a1 / k, a2 / k)
-        };
-
-        let (r0_1, r0_2) = avg_paths(&[&[e[0]], &[e[1]], &[e[2]]]);
-        let (r1_1, r1_2) = avg_paths(&[&[e[0], e[1]], &[e[0], e[2]], &[e[1], e[2]]]);
-        let (r2_1, r2_2) = avg_paths(&[&[e[0], e[1], e[2]], &[e[1], e[2], e[0]]]);
-        let (r3_1, r3_2) = avg_paths(&[&[e[0], e[0]], &[e[1], e[1]], &[e[2], e[2]]]);
-        ([r0_1, r1_1, r2_1, r3_1], [r0_2, r1_2, r2_2, r3_2])
+        }
+        let nf = frames.len() as f64;
+        (
+            [tot1[0] / nf, tot1[1] / nf, tot1[2] / nf, tot1[3] / nf],
+            [tot2[0] / nf, tot2[1] / nf, tot2[2] / nf, tot2[3] / nf],
+        )
     }
 
     #[inline]
@@ -1156,73 +1180,97 @@ impl D4Torus625 {
                 .position(|&r| r == v)
                 .expect("D4 root present")
         };
-        let dt = find_dir([0, 0, 1, 1]);
-        let e = [
-            find_dir([1, 1, 0, 0]),
-            find_dir([1, -1, 0, 0]),
-            find_dir([0, 0, 1, -1]),
+        let frames: [[usize; 4]; 3] = [
+            [
+                find_dir([1, 1, 0, 0]),
+                find_dir([1, -1, 0, 0]),
+                find_dir([0, 0, 1, -1]),
+                find_dir([0, 0, 1, 1]),
+            ],
+            [
+                find_dir([1, 0, 1, 0]),
+                find_dir([1, 0, -1, 0]),
+                find_dir([0, 1, 0, -1]),
+                find_dir([0, 1, 0, 1]),
+            ],
+            [
+                find_dir([1, 0, 0, 1]),
+                find_dir([1, 0, 0, -1]),
+                find_dir([0, 1, -1, 0]),
+                find_dir([0, 1, 1, 0]),
+            ],
         ];
         let n_sites = 625usize;
-
+        let mut tot1 = [0.0f64; 4];
+        let mut tot2 = [0.0f64; 4];
         let mut xt1 = vec![0usize; n_sites];
         let mut xt2 = vec![0usize; n_sites];
         let mut t1 = vec![Matrix3::<Complex64>::identity(); n_sites];
         let mut t2 = vec![Matrix3::<Complex64>::identity(); n_sites];
-        for x in 0..n_sites {
-            let x1 = self.neighbor[x * 24 + dt];
-            let x2 = self.neighbor[x1 * 24 + dt];
-            xt1[x] = x1;
-            xt2[x] = x2;
-            let u0 = self.link_su3(links, x, dt);
-            let u1 = self.link_su3(links, x1, dt);
-            t1[x] = u0;
-            t2[x] = u0 * u1;
-        }
+        let mut s_end = vec![0usize; n_sites];
+        let mut s_prod = vec![Matrix3::<Complex64>::identity(); n_sites];
 
-        let eval_path = |steps: &[usize]| -> (f64, f64) {
-            let mut s_end = vec![0usize; n_sites];
-            let mut s_prod = vec![Matrix3::<Complex64>::identity(); n_sites];
+        for &[e0, e1, e2, dt] in &frames {
             for x in 0..n_sites {
-                let mut cur = x;
-                let mut prod = Matrix3::<Complex64>::identity();
-                for &d in steps {
-                    prod *= self.link_su3(links, cur, d);
-                    cur = self.neighbor[cur * 24 + d];
+                let x1 = self.neighbor[x * 24 + dt];
+                let x2 = self.neighbor[x1 * 24 + dt];
+                xt1[x] = x1;
+                xt2[x] = x2;
+                let u0 = self.link_su3(links, x, dt);
+                let u1 = self.link_su3(links, x1, dt);
+                t1[x] = u0;
+                t2[x] = u0 * u1;
+            }
+
+            let mut eval_path = |steps: &[usize]| -> (f64, f64) {
+                for x in 0..n_sites {
+                    let mut cur = x;
+                    let mut prod = Matrix3::<Complex64>::identity();
+                    for &d in steps {
+                        prod *= self.link_su3(links, cur, d);
+                        cur = self.neighbor[cur * 24 + d];
+                    }
+                    s_end[x] = cur;
+                    s_prod[x] = prod;
                 }
-                s_end[x] = cur;
-                s_prod[x] = prod;
-            }
-            let mut sum1 = 0.0;
-            let mut sum2 = 0.0;
-            for x in 0..n_sites {
-                let y = s_end[x];
-                let sp = s_prod[x];
-                let w1 = sp * t1[y] * s_prod[xt1[x]].adjoint() * t1[x].adjoint();
-                let w2 = sp * t2[y] * s_prod[xt2[x]].adjoint() * t2[x].adjoint();
-                sum1 += su3_re_tr_div3(&w1);
-                sum2 += su3_re_tr_div3(&w2);
-            }
-            let nf = n_sites as f64;
-            (sum1 / nf, sum2 / nf)
-        };
+                let mut sum1 = 0.0;
+                let mut sum2 = 0.0;
+                for x in 0..n_sites {
+                    let y = s_end[x];
+                    let sp = s_prod[x];
+                    let w1 = sp * t1[y] * s_prod[xt1[x]].adjoint() * t1[x].adjoint();
+                    let w2 = sp * t2[y] * s_prod[xt2[x]].adjoint() * t2[x].adjoint();
+                    sum1 += su3_re_tr_div3(&w1);
+                    sum2 += su3_re_tr_div3(&w2);
+                }
+                let nf = n_sites as f64;
+                (sum1 / nf, sum2 / nf)
+            };
 
-        let avg_paths = |paths: &[&[usize]]| -> (f64, f64) {
-            let mut a1 = 0.0;
-            let mut a2 = 0.0;
-            for p in paths {
-                let (w1, w2) = eval_path(p);
-                a1 += w1;
-                a2 += w2;
+            let shells: [&[&[usize]]; 4] = [
+                &[&[e0], &[e1], &[e2]],
+                &[&[e0, e1], &[e0, e2], &[e1, e2]],
+                &[&[e0, e1, e2], &[e1, e2, e0], &[e2, e0, e1]],
+                &[&[e0, e0], &[e1, e1], &[e2, e2]],
+            ];
+            for (k, paths) in shells.iter().enumerate() {
+                let mut a1 = 0.0;
+                let mut a2 = 0.0;
+                for p in *paths {
+                    let (w1, w2) = eval_path(p);
+                    a1 += w1;
+                    a2 += w2;
+                }
+                let m = paths.len() as f64;
+                tot1[k] += a1 / m;
+                tot2[k] += a2 / m;
             }
-            let k = paths.len() as f64;
-            (a1 / k, a2 / k)
-        };
-
-        let (r0_1, r0_2) = avg_paths(&[&[e[0]], &[e[1]], &[e[2]]]);
-        let (r1_1, r1_2) = avg_paths(&[&[e[0], e[1]], &[e[0], e[2]], &[e[1], e[2]]]);
-        let (r2_1, r2_2) = avg_paths(&[&[e[0], e[1], e[2]], &[e[1], e[2], e[0]]]);
-        let (r3_1, r3_2) = avg_paths(&[&[e[0], e[0]], &[e[1], e[1]], &[e[2], e[2]]]);
-        ([r0_1, r1_1, r2_1, r3_1], [r0_2, r1_2, r2_2, r3_2])
+        }
+        let nf = frames.len() as f64;
+        (
+            [tot1[0] / nf, tot1[1] / nf, tot1[2] / nf, tot1[3] / nf],
+            [tot2[0] / nf, tot2[1] / nf, tot2[2] / nf, tot2[3] / nf],
+        )
     }
 }
 
@@ -1256,8 +1304,8 @@ struct D4Torus15625 {
     local_triangles_96: Vec<(usize, usize, usize)>,
     /// Exact 15 shortest 3-step paths per positive coarse root (identical for L0->L1 and L1->L2).
     hurwitz_paths_15: Vec<Vec<[usize; 3]>>,
-    /// Orthogonal spatial/temporal root indices `(e0, e1, e2, dt)` for static-potential isotropy.
-    ortho_dirs: [usize; 4],
+    /// All 3 disjoint orthogonal 4-frames `(e0, e1, e2, dt)` for static-potential isotropy.
+    ortho_frames: [[usize; 4]; 3],
 }
 
 impl D4Torus15625 {
@@ -1349,11 +1397,25 @@ impl D4Torus15625 {
         let find_dir = |v: [i32; 4]| -> usize {
             roots24.iter().position(|&r| r == v).expect("D4 root present")
         };
-        let ortho_dirs = [
-            find_dir([1, 1, 0, 0]),
-            find_dir([1, -1, 0, 0]),
-            find_dir([0, 0, 1, -1]),
-            find_dir([0, 0, 1, 1]),
+        let ortho_frames = [
+            [
+                find_dir([1, 1, 0, 0]),
+                find_dir([1, -1, 0, 0]),
+                find_dir([0, 0, 1, -1]),
+                find_dir([0, 0, 1, 1]),
+            ],
+            [
+                find_dir([1, 0, 1, 0]),
+                find_dir([1, 0, -1, 0]),
+                find_dir([0, 1, 0, -1]),
+                find_dir([0, 1, 0, 1]),
+            ],
+            [
+                find_dir([1, 0, 0, 1]),
+                find_dir([1, 0, 0, -1]),
+                find_dir([0, 1, -1, 0]),
+                find_dir([0, 1, 1, 0]),
+            ],
         ];
 
         Self {
@@ -1363,7 +1425,7 @@ impl D4Torus15625 {
             local_staples,
             local_triangles_96,
             hurwitz_paths_15: torus625.hurwitz_paths_15.clone(),
-            ortho_dirs,
+            ortho_frames,
         }
     }
 
@@ -1510,72 +1572,82 @@ impl D4Torus15625 {
         shifts: &[(usize, usize); 24],
     ) -> ([f64; 4], [f64; 4]) {
         let n_sites = m * m;
-        let [e0, e1, e2, dt] = self.ortho_dirs;
+        let mut tot1 = [0.0f64; 4];
+        let mut tot2 = [0.0f64; 4];
         let mut xt1 = vec![0usize; n_sites];
         let mut xt2 = vec![0usize; n_sites];
         let mut t1 = vec![Quat::identity(); n_sites];
         let mut t2 = vec![Quat::identity(); n_sites];
-        for x in 0..n_sites {
-            let x1 = self.step_level(x, dt, m, shifts);
-            let x2 = self.step_level(x1, dt, m, shifts);
-            xt1[x] = x1;
-            xt2[x] = x2;
-            let u0 = self.link_at_level(links, x, dt, m, shifts);
-            let u1 = self.link_at_level(links, x1, dt, m, shifts);
-            t1[x] = u0;
-            t2[x] = u0.mul(u1);
-        }
+        let mut s_end = vec![0usize; n_sites];
+        let mut s_prod = vec![Quat::identity(); n_sites];
 
-        let eval_path = |steps: &[usize]| -> (f64, f64) {
-            let mut s_end = vec![0usize; n_sites];
-            let mut s_prod = vec![Quat::identity(); n_sites];
+        for &[e0, e1, e2, dt] in &self.ortho_frames {
             for x in 0..n_sites {
-                let mut cur = x;
-                let mut prod = Quat::identity();
-                for &d in steps {
-                    prod = prod.mul(self.link_at_level(links, cur, d, m, shifts));
-                    cur = self.step_level(cur, d, m, shifts);
+                let x1 = self.step_level(x, dt, m, shifts);
+                let x2 = self.step_level(x1, dt, m, shifts);
+                xt1[x] = x1;
+                xt2[x] = x2;
+                let u0 = self.link_at_level(links, x, dt, m, shifts);
+                let u1 = self.link_at_level(links, x1, dt, m, shifts);
+                t1[x] = u0;
+                t2[x] = u0.mul(u1);
+            }
+
+            let mut eval_path = |steps: &[usize]| -> (f64, f64) {
+                for x in 0..n_sites {
+                    let mut cur = x;
+                    let mut prod = Quat::identity();
+                    for &d in steps {
+                        prod = prod.mul(self.link_at_level(links, cur, d, m, shifts));
+                        cur = self.step_level(cur, d, m, shifts);
+                    }
+                    s_end[x] = cur;
+                    s_prod[x] = prod;
                 }
-                s_end[x] = cur;
-                s_prod[x] = prod;
-            }
-            let mut sum1 = 0.0;
-            let mut sum2 = 0.0;
-            for x in 0..n_sites {
-                let y = s_end[x];
-                let sp = s_prod[x];
-                sum1 += sp
-                    .mul(t1[y])
-                    .mul(s_prod[xt1[x]].conj())
-                    .mul(t1[x].conj())
-                    .w;
-                sum2 += sp
-                    .mul(t2[y])
-                    .mul(s_prod[xt2[x]].conj())
-                    .mul(t2[x].conj())
-                    .w;
-            }
-            let nf = n_sites as f64;
-            (sum1 / nf, sum2 / nf)
-        };
+                let mut sum1 = 0.0;
+                let mut sum2 = 0.0;
+                for x in 0..n_sites {
+                    let y = s_end[x];
+                    let sp = s_prod[x];
+                    sum1 += sp
+                        .mul(t1[y])
+                        .mul(s_prod[xt1[x]].conj())
+                        .mul(t1[x].conj())
+                        .w;
+                    sum2 += sp
+                        .mul(t2[y])
+                        .mul(s_prod[xt2[x]].conj())
+                        .mul(t2[x].conj())
+                        .w;
+                }
+                let nf = n_sites as f64;
+                (sum1 / nf, sum2 / nf)
+            };
 
-        let avg_paths = |paths: &[&[usize]]| -> (f64, f64) {
-            let mut a1 = 0.0;
-            let mut a2 = 0.0;
-            for p in paths {
-                let (w1, w2) = eval_path(p);
-                a1 += w1;
-                a2 += w2;
+            let shells: [&[&[usize]]; 4] = [
+                &[&[e0], &[e1], &[e2]],
+                &[&[e0, e1], &[e0, e2], &[e1, e2]],
+                &[&[e0, e1, e2], &[e1, e2, e0], &[e2, e0, e1]],
+                &[&[e0, e0], &[e1, e1], &[e2, e2]],
+            ];
+            for (k, paths) in shells.iter().enumerate() {
+                let mut a1 = 0.0;
+                let mut a2 = 0.0;
+                for p in *paths {
+                    let (w1, w2) = eval_path(p);
+                    a1 += w1;
+                    a2 += w2;
+                }
+                let km = paths.len() as f64;
+                tot1[k] += a1 / km;
+                tot2[k] += a2 / km;
             }
-            let k = paths.len() as f64;
-            (a1 / k, a2 / k)
-        };
-
-        let (r0_1, r0_2) = avg_paths(&[&[e0], &[e1], &[e2]]);
-        let (r1_1, r1_2) = avg_paths(&[&[e0, e1], &[e0, e2], &[e1, e2]]);
-        let (r2_1, r2_2) = avg_paths(&[&[e0, e1, e2], &[e1, e2, e0]]);
-        let (r3_1, r3_2) = avg_paths(&[&[e0, e0], &[e1, e1], &[e2, e2]]);
-        ([r0_1, r1_1, r2_1, r3_1], [r0_2, r1_2, r2_2, r3_2])
+        }
+        let nf = self.ortho_frames.len() as f64;
+        (
+            [tot1[0] / nf, tot1[1] / nf, tot1[2] / nf, tot1[3] / nf],
+            [tot2[0] / nf, tot2[1] / nf, tot2[2] / nf, tot2[3] / nf],
+        )
     }
 }
 
@@ -1855,75 +1927,87 @@ impl Z4Torus {
     }
 
     /// Measures strictly orthogonal static-potential Wilson loops `W(r_k, T=1)` and `W(r_k, T=2)`
-    /// along temporal axis `t = (0,0,0,1)` (`|t| = 1`) across the exact same 4 matched dimensionless
-    /// spatial radii `r/a in {1, sqrt(2), sqrt(3), 2}` spanned by `(1,0,0,0), (0,1,0,0), (0,0,1,0)`.
+    /// averaged over all 4 equivalent temporal-axis choices `t in {0,1,2,3}` across the exact same
+    /// 4 matched dimensionless spatial radii `r/a in {1, sqrt(2), sqrt(3), 2}`.
     fn measure_static_potential_loops_su2(&self, links: &[Quat]) -> ([f64; 4], [f64; 4]) {
         let n_sites = self.n_sites;
+        let frames: [[usize; 4]; 4] = [[0, 1, 2, 3], [1, 2, 3, 0], [2, 3, 0, 1], [3, 0, 1, 2]];
+        let mut tot1 = [0.0f64; 4];
+        let mut tot2 = [0.0f64; 4];
         let mut xt1 = vec![0usize; n_sites];
         let mut xt2 = vec![0usize; n_sites];
         let mut t1 = vec![Quat::identity(); n_sites];
         let mut t2 = vec![Quat::identity(); n_sites];
-        for x in 0..n_sites {
-            let x1 = self.step_pos(x, 3);
-            let x2 = self.step_pos(x1, 3);
-            xt1[x] = x1;
-            xt2[x] = x2;
-            let u0 = links[x * 4 + 3];
-            let u1 = links[x1 * 4 + 3];
-            t1[x] = u0;
-            t2[x] = u0.mul(u1);
-        }
+        let mut s_end = vec![0usize; n_sites];
+        let mut s_prod = vec![Quat::identity(); n_sites];
 
-        let eval_path = |steps: &[usize]| -> (f64, f64) {
-            let mut s_end = vec![0usize; n_sites];
-            let mut s_prod = vec![Quat::identity(); n_sites];
+        for &[e0, e1, e2, dt] in &frames {
             for x in 0..n_sites {
-                let mut cur = x;
-                let mut prod = Quat::identity();
-                for &mu in steps {
-                    prod = prod.mul(links[cur * 4 + mu]);
-                    cur = self.step_pos(cur, mu);
+                let x1 = self.step_pos(x, dt);
+                let x2 = self.step_pos(x1, dt);
+                xt1[x] = x1;
+                xt2[x] = x2;
+                let u0 = links[x * 4 + dt];
+                let u1 = links[x1 * 4 + dt];
+                t1[x] = u0;
+                t2[x] = u0.mul(u1);
+            }
+
+            let mut eval_path = |steps: &[usize]| -> (f64, f64) {
+                for x in 0..n_sites {
+                    let mut cur = x;
+                    let mut prod = Quat::identity();
+                    for &mu in steps {
+                        prod = prod.mul(links[cur * 4 + mu]);
+                        cur = self.step_pos(cur, mu);
+                    }
+                    s_end[x] = cur;
+                    s_prod[x] = prod;
                 }
-                s_end[x] = cur;
-                s_prod[x] = prod;
-            }
-            let mut sum1 = 0.0;
-            let mut sum2 = 0.0;
-            for x in 0..n_sites {
-                let y = s_end[x];
-                let sp = s_prod[x];
-                sum1 += sp
-                    .mul(t1[y])
-                    .mul(s_prod[xt1[x]].conj())
-                    .mul(t1[x].conj())
-                    .w;
-                sum2 += sp
-                    .mul(t2[y])
-                    .mul(s_prod[xt2[x]].conj())
-                    .mul(t2[x].conj())
-                    .w;
-            }
-            let nf = n_sites as f64;
-            (sum1 / nf, sum2 / nf)
-        };
+                let mut sum1 = 0.0;
+                let mut sum2 = 0.0;
+                for x in 0..n_sites {
+                    let y = s_end[x];
+                    let sp = s_prod[x];
+                    sum1 += sp
+                        .mul(t1[y])
+                        .mul(s_prod[xt1[x]].conj())
+                        .mul(t1[x].conj())
+                        .w;
+                    sum2 += sp
+                        .mul(t2[y])
+                        .mul(s_prod[xt2[x]].conj())
+                        .mul(t2[x].conj())
+                        .w;
+                }
+                let nf = n_sites as f64;
+                (sum1 / nf, sum2 / nf)
+            };
 
-        let avg_paths = |paths: &[&[usize]]| -> (f64, f64) {
-            let mut a1 = 0.0;
-            let mut a2 = 0.0;
-            for p in paths {
-                let (w1, w2) = eval_path(p);
-                a1 += w1;
-                a2 += w2;
+            let shells: [&[&[usize]]; 4] = [
+                &[&[e0], &[e1], &[e2]],
+                &[&[e0, e1], &[e0, e2], &[e1, e2]],
+                &[&[e0, e1, e2], &[e1, e2, e0], &[e2, e0, e1]],
+                &[&[e0, e0], &[e1, e1], &[e2, e2]],
+            ];
+            for (k, paths) in shells.iter().enumerate() {
+                let mut a1 = 0.0;
+                let mut a2 = 0.0;
+                for p in *paths {
+                    let (w1, w2) = eval_path(p);
+                    a1 += w1;
+                    a2 += w2;
+                }
+                let m = paths.len() as f64;
+                tot1[k] += a1 / m;
+                tot2[k] += a2 / m;
             }
-            let k = paths.len() as f64;
-            (a1 / k, a2 / k)
-        };
-
-        let (r0_1, r0_2) = avg_paths(&[&[0], &[1], &[2]]);
-        let (r1_1, r1_2) = avg_paths(&[&[0, 1], &[0, 2], &[1, 2]]);
-        let (r2_1, r2_2) = avg_paths(&[&[0, 1, 2], &[1, 2, 0]]);
-        let (r3_1, r3_2) = avg_paths(&[&[0, 0], &[1, 1], &[2, 2]]);
-        ([r0_1, r1_1, r2_1, r3_1], [r0_2, r1_2, r2_2, r3_2])
+        }
+        let nf = frames.len() as f64;
+        (
+            [tot1[0] / nf, tot1[1] / nf, tot1[2] / nf, tot1[3] / nf],
+            [tot2[0] / nf, tot2[1] / nf, tot2[2] / nf, tot2[3] / nf],
+        )
     }
 
     fn staple_sum_su3(
@@ -2051,65 +2135,77 @@ impl Z4Torus {
         links: &[Matrix3<Complex64>],
     ) -> ([f64; 4], [f64; 4]) {
         let n_sites = self.n_sites;
+        let frames: [[usize; 4]; 4] = [[0, 1, 2, 3], [1, 2, 3, 0], [2, 3, 0, 1], [3, 0, 1, 2]];
+        let mut tot1 = [0.0f64; 4];
+        let mut tot2 = [0.0f64; 4];
         let mut xt1 = vec![0usize; n_sites];
         let mut xt2 = vec![0usize; n_sites];
         let mut t1 = vec![Matrix3::<Complex64>::identity(); n_sites];
         let mut t2 = vec![Matrix3::<Complex64>::identity(); n_sites];
-        for x in 0..n_sites {
-            let x1 = self.step_pos(x, 3);
-            let x2 = self.step_pos(x1, 3);
-            xt1[x] = x1;
-            xt2[x] = x2;
-            let u0 = links[x * 4 + 3];
-            let u1 = links[x1 * 4 + 3];
-            t1[x] = u0;
-            t2[x] = u0 * u1;
-        }
+        let mut s_end = vec![0usize; n_sites];
+        let mut s_prod = vec![Matrix3::<Complex64>::identity(); n_sites];
 
-        let eval_path = |steps: &[usize]| -> (f64, f64) {
-            let mut s_end = vec![0usize; n_sites];
-            let mut s_prod = vec![Matrix3::<Complex64>::identity(); n_sites];
+        for &[e0, e1, e2, dt] in &frames {
             for x in 0..n_sites {
-                let mut cur = x;
-                let mut prod = Matrix3::<Complex64>::identity();
-                for &mu in steps {
-                    prod *= links[cur * 4 + mu];
-                    cur = self.step_pos(cur, mu);
+                let x1 = self.step_pos(x, dt);
+                let x2 = self.step_pos(x1, dt);
+                xt1[x] = x1;
+                xt2[x] = x2;
+                let u0 = links[x * 4 + dt];
+                let u1 = links[x1 * 4 + dt];
+                t1[x] = u0;
+                t2[x] = u0 * u1;
+            }
+
+            let mut eval_path = |steps: &[usize]| -> (f64, f64) {
+                for x in 0..n_sites {
+                    let mut cur = x;
+                    let mut prod = Matrix3::<Complex64>::identity();
+                    for &mu in steps {
+                        prod *= links[cur * 4 + mu];
+                        cur = self.step_pos(cur, mu);
+                    }
+                    s_end[x] = cur;
+                    s_prod[x] = prod;
                 }
-                s_end[x] = cur;
-                s_prod[x] = prod;
-            }
-            let mut sum1 = 0.0;
-            let mut sum2 = 0.0;
-            for x in 0..n_sites {
-                let y = s_end[x];
-                let sp = s_prod[x];
-                let w1 = sp * t1[y] * s_prod[xt1[x]].adjoint() * t1[x].adjoint();
-                let w2 = sp * t2[y] * s_prod[xt2[x]].adjoint() * t2[x].adjoint();
-                sum1 += su3_re_tr_div3(&w1);
-                sum2 += su3_re_tr_div3(&w2);
-            }
-            let nf = n_sites as f64;
-            (sum1 / nf, sum2 / nf)
-        };
+                let mut sum1 = 0.0;
+                let mut sum2 = 0.0;
+                for x in 0..n_sites {
+                    let y = s_end[x];
+                    let sp = s_prod[x];
+                    let w1 = sp * t1[y] * s_prod[xt1[x]].adjoint() * t1[x].adjoint();
+                    let w2 = sp * t2[y] * s_prod[xt2[x]].adjoint() * t2[x].adjoint();
+                    sum1 += su3_re_tr_div3(&w1);
+                    sum2 += su3_re_tr_div3(&w2);
+                }
+                let nf = n_sites as f64;
+                (sum1 / nf, sum2 / nf)
+            };
 
-        let avg_paths = |paths: &[&[usize]]| -> (f64, f64) {
-            let mut a1 = 0.0;
-            let mut a2 = 0.0;
-            for p in paths {
-                let (w1, w2) = eval_path(p);
-                a1 += w1;
-                a2 += w2;
+            let shells: [&[&[usize]]; 4] = [
+                &[&[e0], &[e1], &[e2]],
+                &[&[e0, e1], &[e0, e2], &[e1, e2]],
+                &[&[e0, e1, e2], &[e1, e2, e0], &[e2, e0, e1]],
+                &[&[e0, e0], &[e1, e1], &[e2, e2]],
+            ];
+            for (k, paths) in shells.iter().enumerate() {
+                let mut a1 = 0.0;
+                let mut a2 = 0.0;
+                for p in *paths {
+                    let (w1, w2) = eval_path(p);
+                    a1 += w1;
+                    a2 += w2;
+                }
+                let m = paths.len() as f64;
+                tot1[k] += a1 / m;
+                tot2[k] += a2 / m;
             }
-            let k = paths.len() as f64;
-            (a1 / k, a2 / k)
-        };
-
-        let (r0_1, r0_2) = avg_paths(&[&[0], &[1], &[2]]);
-        let (r1_1, r1_2) = avg_paths(&[&[0, 1], &[0, 2], &[1, 2]]);
-        let (r2_1, r2_2) = avg_paths(&[&[0, 1, 2], &[1, 2, 0]]);
-        let (r3_1, r3_2) = avg_paths(&[&[0, 0], &[1, 1], &[2, 2]]);
-        ([r0_1, r1_1, r2_1, r3_1], [r0_2, r1_2, r2_2, r3_2])
+        }
+        let nf = frames.len() as f64;
+        (
+            [tot1[0] / nf, tot1[1] / nf, tot1[2] / nf, tot1[3] / nf],
+            [tot2[0] / nf, tot2[1] / nf, tot2[2] / nf, tot2[3] / nf],
+        )
     }
 }
 
@@ -3143,8 +3239,6 @@ fn run_two_step_hurwitz_rg(
             let mut t2_0 = vec![[0.0; 4]; n_blocks];
             let mut t1_1 = vec![[0.0; 4]; n_blocks];
             let mut t2_1 = vec![[0.0; 4]; n_blocks];
-            let mut t1_2 = vec![[0.0; 4]; n_blocks];
-            let mut t2_2 = vec![[0.0; 4]; n_blocks];
 
             for b in 0..n_blocks {
                 let mut s_p0 = 0.0;
@@ -3154,8 +3248,6 @@ fn run_two_step_hurwitz_rg(
                 let mut b0 = [0.0; 4];
                 let mut a1 = [0.0; 4];
                 let mut b1 = [0.0; 4];
-                let mut a2 = [0.0; 4];
-                let mut b2 = [0.0; 4];
                 for _ in 0..block_len {
                     t15625.sweep_l0_heatbath_and_or(&mut l0, beta, &mut rng);
                     s_p0 += t15625.measure_plaquettes_level(&l0, 125, &t15625.shift_l0);
@@ -3175,11 +3267,6 @@ fn run_two_step_hurwitz_rg(
 
                     let l2 = t15625.block_l1_to_l2(&l1);
                     s_p2 += t15625.measure_plaquettes_level(&l2, 5, &t15625.shift_l2);
-                    let (w1, w2) = t15625.measure_static_potential_level(&l2, 5, &t15625.shift_l2);
-                    for k in 0..4 {
-                        a2[k] += w1[k];
-                        b2[k] += w2[k];
-                    }
                 }
                 let blf = block_len as f64;
                 p0_blk[b] = s_p0 / blf;
@@ -3190,8 +3277,6 @@ fn run_two_step_hurwitz_rg(
                     t2_0[b][k] = b0[k] / blf;
                     t1_1[b][k] = a1[k] / blf;
                     t2_1[b][k] = b1[k] / blf;
-                    t1_2[b][k] = a2[k] / blf;
-                    t2_2[b][k] = b2[k] / blf;
                 }
             }
 
@@ -3202,8 +3287,10 @@ fn run_two_step_hurwitz_rg(
                 jackknife_perimeter_cancelled_iso(&t1_0, &t2_0, min_loop_sig);
             let (_, _, _, iso1, iso1_err) =
                 jackknife_perimeter_cancelled_iso(&t1_1, &t2_1, min_loop_sig);
-            let (_, _, _, iso2, iso2_err) =
-                jackknife_perimeter_cancelled_iso(&t1_2, &t2_2, min_loop_sig);
+            // Step 2 lives on the 25-site coarse torus T_25 (linear period sqrt(5) coarse links),
+            // where r/a = 2 wraps around the periodic boundary; leave iso_rel_diff_step2 as None.
+            let iso2: Option<f64> = None;
+            let iso2_err: Option<f64> = None;
 
             (
                 idx,
@@ -3478,7 +3565,7 @@ fn run_finite_size_cv(
     let d4_grid = [2.30, 2.55, 2.75, 2.95, 3.20, 3.50, 3.70];
     let z4_grid = [1.95, 2.10, 2.22, 2.35, 2.50];
     let (therm_s, meas_s, blk_s, therm_l, meas_l, blk_l) = if smoke {
-        (28usize, 48usize, 12usize, 16usize, 24usize, 8usize)
+        (28usize, 60usize, 12usize, 18usize, 32usize, 8usize)
     } else {
         (50usize, 80usize, 16usize, 24usize, 48usize, 12usize)
     };
@@ -3721,8 +3808,8 @@ pub fn run_study(smoke: bool) -> CrossoverBridgeReport {
     let (cont_grid, therm, meas, n_blk): (Vec<f64>, usize, usize, usize) = if smoke {
         (
             vec![0.6, 1.0, 1.4, 1.8, 2.1, 2.3, 2.6, 3.0, 3.6, 4.4],
-            28,
-            36,
+            32,
+            72,
             12,
         )
     } else {
@@ -3741,7 +3828,7 @@ pub fn run_study(smoke: bool) -> CrossoverBridgeReport {
 
     // 2-step iterated Hurwitz norm-5 RG blocking on T_15625 -> T_625 -> T_25.
     let (rg2_grid, rg2_therm, rg2_meas, rg2_blk) = if smoke {
-        (vec![2.6, 3.0, 3.6, 4.4, 5.2], 14usize, 16usize, 8usize)
+        (vec![2.6, 3.0, 3.6, 4.4, 5.2], 16usize, 24usize, 8usize)
     } else {
         (vec![2.3, 2.6, 3.0, 3.6, 4.4, 5.2], 24usize, 32usize, 8usize)
     };
@@ -3756,9 +3843,9 @@ pub fn run_study(smoke: bool) -> CrossoverBridgeReport {
 
     // SU(3) matched-continuum blocking scan on D4 (625 -> 25) vs Z4 (1296 -> 81).
     let (su3_grid, su3_therm, su3_meas, su3_blk) = if smoke {
-        (vec![3.6, 5.4, 6.4, 7.2, 8.0, 9.0], 16usize, 24usize, 8usize)
+        (vec![3.6, 5.4, 6.4, 7.2, 8.0, 9.0], 20usize, 32usize, 8usize)
     } else {
-        (vec![3.0, 4.8, 5.6, 6.4, 7.2, 8.0, 9.0], 32usize, 32usize, 8usize)
+        (vec![3.0, 4.8, 5.6, 6.4, 7.2, 8.0, 9.0], 32usize, 48usize, 8usize)
     };
     let su3_d4_scan = run_su3_d4_scan(
         &d4_torus,
