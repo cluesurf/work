@@ -14,8 +14,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify-base:
-    name: Verify Standalone Base Packages
+  verify-rust:
+    name: Rust Workspace Verification
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -26,17 +26,8 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Run standalone Rust crate tests under base/
-        shell: bash
-        run: |
-          found=0
-          for manifest in base/*/Cargo.toml; do
-            if [ -f "$manifest" ]; then
-              found=1
-              echo "Testing $manifest"
-              cargo test --manifest-path "$manifest"
-            fi
-          done
-          if [ "$found" -eq 0 ]; then
-            echo "No Cargo.toml manifests under base/ yet."
-          fi
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run all workspace unit tests
+        run: cargo test --workspace
