@@ -1,0 +1,18 @@
+[package]
+name = "d4-chiral-su5-pfaffian"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Chiral SU(5) overlap Pfaffian phase, doubler spectra, and anomaly cancellation checks on 4D D4"
+
+[dependencies]
+base.workspace = true
+clap.workspace = true
+faer.workspace = true
+nalgebra.workspace = true
+num-complex.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+serde.workspace = true
+serde_json.workspace = true

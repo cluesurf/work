@@ -1,0 +1,16 @@
+[package]
+name = "d4-purity-qutrit-bootstrap"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "4D hypercube purity contraction, 1D qutrit reflection-positive gap certificates, and 3D heat-trace controls"
+
+[dependencies]
+base.workspace = true
+clap.workspace = true
+faer.workspace = true
+nalgebra.workspace = true
+num-complex.workspace = true
+serde.workspace = true
+serde_json.workspace = true

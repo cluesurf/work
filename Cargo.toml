@@ -7,6 +7,20 @@ members = [
   "base/d4-reversible-fdtd",
   "base/e8-voronoi-llm",
   "base/hyperbolic-qldpc",
+  "base/e8-metal-neon-llm",
+  "base/e8-llm-lwe",
+  "base/d4-perfect-action",
+  "base/d4-loop-bootstrap-sdp",
+  "base/d4-tomboulis-vortex",
+  "base/d4-balaban-blocking",
+  "base/d4-chiral-su5-pfaffian",
+  "base/d4-hurwitz-o4-wave",
+  "base/d4-purity-qutrit-bootstrap",
+  "base/spectral-triple-24cell",
+  "base/d4-rollback-wave",
+  "base/coxeter-crdt-dht",
+  "base/reversible-bijective-db",
+  "base/hyperbolic-vector-index",
 ]
 
 [workspace.package]

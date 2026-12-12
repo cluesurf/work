@@ -10,6 +10,9 @@
 
 use base::d4::d4_roots_24;
 use base::e8::{e8_roots_240, nearest_e8};
+
+pub mod cli;
+pub use cli::run_cli;
 use half::{bf16, f16};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};

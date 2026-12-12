@@ -1,6 +1,9 @@
 #![forbid(unsafe_code)]
 #![deny(warnings)]
 
+pub mod cli;
+pub use cli::run_cli;
+
 use rayon::prelude::*;
 use serde::Serialize;
 use std::f64::consts::PI;
