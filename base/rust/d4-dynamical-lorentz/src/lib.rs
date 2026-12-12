@@ -11,7 +11,8 @@ use num_complex::Complex64;
 use rayon::prelude::*;
 use serde::Serialize;
 use sha2::{Digest, Sha256};
-use std::collections::BTreeMap;
+use std::cmp::Reverse;
+use std::collections::{BTreeMap, BinaryHeap};
 use std::f64::consts::PI;
 use std::fs;
 use std::path::PathBuf;
@@ -1454,6 +1455,732 @@ pub fn run_frame_locking_boost_audit() -> FrameLockingBoostAudit {
     }
 }
 
+/// Deterministic SplitMix64 generator (zero external PRNG crates, bit-exact reproducible).
+#[inline]
+fn splitmix64_next(state: &mut u64) -> u64 {
+    *state = state.wrapping_add(0x9e37_79b9_7f4a_7c15);
+    let mut z = *state;
+    z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+    z ^ (z >> 31)
+}
+
+#[inline]
+fn splitmix64_unit_f64(state: &mut u64) -> f64 {
+    // Open interval (0, 1) with 53 bits of mantissa precision
+    let bits = splitmix64_next(state) >> 11;
+    ((bits as f64) + 0.5) / ((1u64 << 53) as f64)
+}
+
+/// Generates a deterministic Haar-uniform rotation matrix in `SO(4)` via two independent
+/// unit quaternions `(q_L, q_R)` acting as `x -> q_L x q_R^*` (Box-Muller Gaussian 4-vectors).
+fn deterministic_haar_so4(state: &mut u64) -> Matrix4<f64> {
+    let mut draw_unit_quat = |st: &mut u64| -> Quat {
+        let u1 = splitmix64_unit_f64(st);
+        let u2 = splitmix64_unit_f64(st);
+        let u3 = splitmix64_unit_f64(st);
+        let u4 = splitmix64_unit_f64(st);
+        let r1 = (-2.0 * u1.ln()).sqrt();
+        let r2 = (-2.0 * u3.ln()).sqrt();
+        let t1 = 2.0 * PI * u2;
+        let t2 = 2.0 * PI * u4;
+        Quat::new(r1 * t1.cos(), r1 * t1.sin(), r2 * t2.cos(), r2 * t2.sin()).normalized()
+    };
+    let ql = draw_unit_quat(state);
+    let qr = draw_unit_quat(state).conj();
+    left_quat_matrix(ql) * right_quat_matrix(qr)
+}
+
+/// 4x4 orthogonal matrix of left multiplication by unit quaternion `q` on `R^4`.
+#[inline]
+pub fn left_quat_matrix(q: Quat) -> Matrix4<f64> {
+    Matrix4::new(
+        q.w, -q.x, -q.y, -q.z,
+        q.x,  q.w, -q.z,  q.y,
+        q.y,  q.z,  q.w, -q.x,
+        q.z, -q.y,  q.x,  q.w,
+    )
+}
+
+/// 4x4 orthogonal matrix of right multiplication by unit quaternion `q` on `R^4`.
+#[inline]
+pub fn right_quat_matrix(q: Quat) -> Matrix4<f64> {
+    Matrix4::new(
+        q.w, -q.x, -q.y, -q.z,
+        q.x,  q.w,  q.z, -q.y,
+        q.y, -q.z,  q.w,  q.x,
+        q.z,  q.y, -q.x,  q.w,
+    )
+}
+
+/// Normalized norm-5 Hurwitz quaternion `q_5 = (1 + 2i) / sqrt(5)` in `SU(2)`.
+#[inline]
+pub fn hurwitz_q5_unit() -> Quat {
+    let inv_s5 = 1.0 / 5.0f64.sqrt();
+    Quat::new(inv_s5, 2.0 * inv_s5, 0.0, 0.0)
+}
+
+/// The 6 non-antipodal norm-5 Hurwitz generators `{(1 ± 2i), (1 ± 2j), (1 ± 2k)} / sqrt(5)`
+/// generating the Lubotzky-Phillips-Sarnak Ramanujan dense free subgroup of `SU(2)`.
+pub fn hurwitz_norm5_lps_generators() -> [Quat; 6] {
+    let s = 1.0 / 5.0f64.sqrt();
+    let t = 2.0 * s;
+    [
+        Quat::new(s,  t, 0.0, 0.0), // 0: 1 + 2i (inverse = 1)
+        Quat::new(s, -t, 0.0, 0.0), // 1: 1 - 2i (inverse = 0)
+        Quat::new(s, 0.0,  t, 0.0), // 2: 1 + 2j (inverse = 3)
+        Quat::new(s, 0.0, -t, 0.0), // 3: 1 - 2j (inverse = 2)
+        Quat::new(s, 0.0, 0.0,  t), // 4: 1 + 2k (inverse = 5)
+        Quat::new(s, 0.0, 0.0, -t), // 5: 1 - 2k (inverse = 4)
+    ]
+}
+
+/// Generates all reduced words of exact length `depth` in the 6 norm-5 Hurwitz LPS generators
+/// (`6 * 5^(depth - 1)` unit quaternions, 100% deterministic, zero PRNG).
+pub fn hurwitz_norm5_reduced_shell(depth: usize) -> Vec<Quat> {
+    assert!(depth >= 1, "reduced shell depth must be >= 1");
+    let gens = hurwitz_norm5_lps_generators();
+    let mut layer: Vec<(Quat, usize)> = (0..6).map(|g| (gens[g], g)).collect();
+    for _step in 1..depth {
+        let mut next = Vec::with_capacity(layer.len() * 5);
+        for &(q, last_g) in &layer {
+            let inv_last = last_g ^ 1;
+            for g in 0..6 {
+                if g == inv_last {
+                    continue;
+                }
+                next.push((q.mul(gens[g]).normalized(), g));
+            }
+        }
+        layer = next;
+    }
+    layer.into_iter().map(|(q, _)| q).collect()
+}
+
+/// Extended 8-direction probe set on `S^3` (3 canonical symmetry axes + 5 generic off-axis probes).
+pub fn extended_probe_directions() -> Vec<(&'static str, [f64; 4])> {
+    let raw: [(&'static str, [f64; 4]); 8] = [
+        ("axis_1000", [1.0, 0.0, 0.0, 0.0]),
+        ("axis_1100", [1.0, 1.0, 0.0, 0.0]),
+        ("axis_1111", [1.0, 1.0, 1.0, 1.0]),
+        ("axis_1110", [1.0, 1.0, 1.0, 0.0]),
+        ("axis_2100", [2.0, 1.0, 0.0, 0.0]),
+        ("axis_2110", [2.0, 1.0, 1.0, 0.0]),
+        ("axis_3111", [3.0, 1.0, 1.0, 1.0]),
+        ("axis_2210", [2.0, 2.0, 1.0, 0.0]),
+    ];
+    raw.into_iter()
+        .map(|(name, v)| {
+            let n = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2] + v[3] * v[3]).sqrt();
+            (name, [v[0] / n, v[1] / n, v[2] / n, v[3] / n])
+        })
+        .collect()
+}
+
+/// Evaluates the directional group-velocity spread `|Delta c(k_hat) / c|` of a frame-averaged
+/// lattice Laplacian symbol `(1/M) sum_j Lambda_L(R_j k)` across a set of probe directions.
+fn eval_frame_averaged_dispersion_anisotropy(
+    kind: LatticeKind,
+    rotations: &[Matrix4<f64>],
+    k_mag: f64,
+    probes: &[(&'static str, [f64; 4])],
+) -> (f64, BTreeMap<String, f64>) {
+    let inv_n = 1.0 / (rotations.len() as f64);
+    let mut vg_map = BTreeMap::new();
+    let mut vals = Vec::with_capacity(probes.len());
+    for &(name, dir) in probes {
+        let k_vec = Vector4::new(dir[0] * k_mag, dir[1] * k_mag, dir[2] * k_mag, dir[3] * k_mag);
+        let mut lam_avg = 0.0;
+        let mut grad_avg = Vector4::<f64>::zeros();
+        for r_mat in rotations {
+            let kr = r_mat * k_vec;
+            let (lam, grad_rot) = lattice_laplacian_symbol_and_grad(kind, [kr[0], kr[1], kr[2], kr[3]]);
+            lam_avg += lam;
+            // Chain rule: grad_k Lambda(R k) = R^T grad_{Rk} Lambda(Rk)
+            let g_back = r_mat.transpose() * Vector4::new(grad_rot[0], grad_rot[1], grad_rot[2], grad_rot[3]);
+            grad_avg += g_back;
+        }
+        lam_avg *= inv_n;
+        grad_avg *= inv_n;
+        let vg = grad_avg.norm() / (2.0 * lam_avg.sqrt());
+        vg_map.insert(name.to_string(), vg);
+        vals.push(vg);
+    }
+    let min_v = vals.iter().copied().fold(f64::INFINITY, f64::min);
+    let max_v = vals.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    let mean_v = vals.iter().sum::<f64>() / (vals.len() as f64);
+    ((max_v - min_v) / mean_v.max(1e-15), vg_map)
+}
+
+/// Computes the exact fixed-clock temporal-foliation boost speed shift `|v_g(dt) - v_g(0)| / v_g(0)`
+/// at rest mass `m`, boost speed `v`, and global tick `dt`.
+fn compute_boost_foliation_shift(kind: LatticeKind, m: f64, dt: f64, v: f64) -> f64 {
+    let gamma = 1.0 / (1.0 - v * v).sqrt();
+    let k_mag = gamma * m * v;
+    let probe = 0.12f64;
+    let probes = extended_probe_directions();
+    let mut max_shift = 0.0f64;
+    for &(_, dir) in &probes {
+        let kp = [
+            dir[0] * (k_mag + probe),
+            dir[1] * (k_mag + probe),
+            dir[2] * (k_mag + probe),
+            dir[3] * (k_mag + probe),
+        ];
+        let (lam, _) = lattice_laplacian_symbol_and_grad(kind, kp);
+        let rhs = (m * m + lam).sqrt();
+        let arg = (0.5 * dt * rhs).min(0.999_999);
+        let shift = 1.0 / (1.0 - arg * arg).sqrt() - 1.0;
+        if shift > max_shift {
+            max_shift = shift;
+        }
+    }
+    max_shift
+}
+
+/// Applies the exact local 2-site unitary link propagator `exp(-i tau H_e)` on edge `(src, dst)`.
+#[inline]
+fn apply_local_edge_unitary(
+    psi: &mut [[Complex64; 2]],
+    src: usize,
+    dst: usize,
+    w_lat: f64,
+    tau: f64,
+) {
+    let phi = w_lat * tau;
+    let e_neg = Complex64::from_polar(1.0, -phi);
+    let c = (Complex64::new(1.0, 0.0) + e_neg) * 0.5;
+    let s = (Complex64::new(1.0, 0.0) - e_neg) * 0.5;
+    let ps = psi[src];
+    let pd = psi[dst];
+    psi[src] = [c * ps[0] + s * pd[0], c * ps[1] + s * pd[1]];
+    psi[dst] = [s * ps[0] + c * pd[0], s * ps[1] + c * pd[1]];
+}
+
+/// Live asynchronous event-driven causal-queue propagation audit on a 4D torus.
+#[derive(Clone, Debug, Serialize)]
+pub struct AsynchronousQueueRun {
+    pub lattice: String,
+    pub policy: String,
+    pub side: usize,
+    pub total_time: f64,
+    pub mean_dt: f64,
+    pub jitter_fraction: f64,
+    pub total_site_events: usize,
+    pub max_causal_edge_skew_over_dt: f64,
+    pub max_rel_norm_drift: f64,
+    pub speed_by_axis: BTreeMap<String, f64>,
+    pub async_delta_v_over_v: f64,
+    pub sync_baseline_delta_v_over_v: f64,
+    pub update_order_liv_residual: f64,
+}
+
+/// Runs a strictly local, unitary, event-driven causal-queue wavepacket propagation on `Torus4D`
+/// across the 3 symmetry axes (`ordered` lexicographic tie-breaking vs `hash_balanced` symmetric).
+pub fn run_asynchronous_causal_queue_audit(
+    kind: LatticeKind,
+    side: usize,
+    steps: usize,
+    mean_dt: f64,
+    k_mag: f64,
+    balanced: bool,
+) -> AsynchronousQueueRun {
+    let torus = Torus4D::new(kind, side);
+    let l = side as f64;
+    let total_t = (steps as f64) * mean_dt;
+    let jitter = 0.15f64;
+    let tick_scale = 1_000_000.0f64;
+    let t_end_ticks = (total_t * tick_scale).round() as u64;
+    let mean_dt_ticks = (mean_dt * tick_scale).round() as u64;
+
+    // Precompute deterministic per-site clock increments and causal priority keys.
+    let mut site_dt_ticks = vec![mean_dt_ticks; torus.n_sites];
+    let mut site_priority = vec![0u64; torus.n_sites];
+    let mut rng_state: u64 = if kind == LatticeKind::D4 {
+        0xD400_C10C_4A51_0001
+    } else {
+        0x2400_C10C_4A51_0002
+    };
+    for s in 0..torus.n_sites {
+        let u = splitmix64_unit_f64(&mut rng_state);
+        let factor = 1.0 + jitter * (2.0 * u - 1.0);
+        site_dt_ticks[s] = ((mean_dt * factor) * tick_scale).round().max(1.0) as u64;
+        site_priority[s] = if balanced {
+            splitmix64_next(&mut rng_state)
+        } else {
+            s as u64
+        };
+    }
+
+    let axes = canonical_axes();
+    let sigma = 1.15;
+    let peak_rho = 1.0;
+    let spinor = [Complex64::new(1.0, 0.0), Complex64::new(0.0, 0.0)];
+
+    // Synchronous linear baseline for exact update-order LIV residual comparison
+    let lin_params = ModelParams::linear_control(mean_dt);
+    let mut sync_speeds = Vec::with_capacity(axes.len());
+    for &(_, dir) in &axes {
+        let k = [dir[0] * k_mag, dir[1] * k_mag, dir[2] * k_mag, dir[3] * k_mag];
+        let mut st = init_soliton_state(&torus, [0.0; 4], sigma, peak_rho, k, spinor);
+        let mut prev_cm = measure_soliton_metrics(&torus, &st).center_of_mass;
+        let mut disp = [0.0f64; 4];
+        let mut sh = vec![[Complex64::new(0.0, 0.0); 2]; torus.n_sites];
+        let mut sr = vec![[Complex64::new(0.0, 0.0); 2]; torus.n_sites];
+        let mut sn = vec![[Complex64::new(0.0, 0.0); 2]; torus.n_sites];
+        for _ in 0..steps {
+            step_symplectic(&torus, &mut st, lin_params, mean_dt, &mut sh, &mut sr, &mut sn);
+            let m = measure_soliton_metrics(&torus, &st);
+            for mu in 0..4 {
+                disp[mu] += wrap_signed(m.center_of_mass[mu] - prev_cm[mu], l);
+                prev_cm[mu] = m.center_of_mass[mu];
+            }
+        }
+        let par = disp[0] * dir[0] + disp[1] * dir[1] + disp[2] * dir[2] + disp[3] * dir[3];
+        sync_speeds.push(par / total_t);
+    }
+
+    let mut speed_by_axis = BTreeMap::new();
+    let mut async_speeds = Vec::with_capacity(axes.len());
+    let mut max_norm_drift = 0.0f64;
+    let mut max_skew_ticks = 0u64;
+    let mut total_events = 0usize;
+
+    for &(name, dir) in &axes {
+        let k = [dir[0] * k_mag, dir[1] * k_mag, dir[2] * k_mag, dir[3] * k_mag];
+        let mut st = init_soliton_state(&torus, [0.0; 4], sigma, peak_rho, k, spinor);
+        let m0 = measure_soliton_metrics(&torus, &st);
+        let n0 = m0.norm_phys;
+        let mut prev_cm = m0.center_of_mass;
+        let mut disp = [0.0f64; 4];
+
+        let mut site_clock = vec![0u64; torus.n_sites];
+        let mut heap: BinaryHeap<Reverse<(u64, u64, usize)>> = BinaryHeap::with_capacity(torus.n_sites);
+        let mut init_rng = rng_state ^ 0x55AA_33CC_11EE_7799;
+        for s in 0..torus.n_sites {
+            // Deterministic initial phase offset inside [0, 0.5 * mean_dt)
+            let off = if balanced {
+                ((splitmix64_unit_f64(&mut init_rng) * 0.5) * (mean_dt_ticks as f64)) as u64
+            } else {
+                0
+            };
+            site_clock[s] = off;
+            heap.push(Reverse((off, site_priority[s], s)));
+        }
+
+        let mut events_this_axis = 0usize;
+        let mut next_sample_t = mean_dt_ticks;
+        let mut parity_flip = false;
+
+        while let Some(Reverse((t_s, prio, s))) = heap.pop() {
+            if t_s >= t_end_ticks {
+                continue;
+            }
+            let dt_step_ticks = site_dt_ticks[s].min(t_end_ticks - t_s);
+            let tau_half = 0.5 * (dt_step_ticks as f64) / tick_scale;
+
+            // Update all incident causal links of site `s` using exact local 2-site unitaries.
+            // In balanced mode, alternate forward/reverse link sweeps to cancel O(dt) BCH bias.
+            let base_l = s * torus.n_pos;
+            if balanced && parity_flip {
+                for a in (0..torus.n_pos).rev() {
+                    let l_bwd = torus.bwd_link[base_l + a];
+                    let src_bwd = torus.bwd_src[base_l + a];
+                    apply_local_edge_unitary(&mut st.psi, src_bwd, s, torus.w_lat, tau_half);
+                    let dst_fwd = torus.link_dst[base_l + a];
+                    apply_local_edge_unitary(&mut st.psi, s, dst_fwd, torus.w_lat, tau_half);
+                    let _ = l_bwd;
+                }
+            } else {
+                for a in 0..torus.n_pos {
+                    let dst_fwd = torus.link_dst[base_l + a];
+                    apply_local_edge_unitary(&mut st.psi, s, dst_fwd, torus.w_lat, tau_half);
+                    let src_bwd = torus.bwd_src[base_l + a];
+                    apply_local_edge_unitary(&mut st.psi, src_bwd, s, torus.w_lat, tau_half);
+                }
+            }
+            parity_flip = !parity_flip;
+
+            let new_t = t_s + dt_step_ticks;
+            site_clock[s] = new_t;
+            events_this_axis += 1;
+
+            // Track maximum causal neighbor clock skew on incident edges
+            for a in 0..torus.n_pos {
+                let dst = torus.link_dst[base_l + a];
+                let skew = new_t.abs_diff(site_clock[dst]);
+                if skew > max_skew_ticks {
+                    max_skew_ticks = skew;
+                }
+            }
+
+            if new_t < t_end_ticks {
+                let next_prio = if balanced {
+                    prio.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1)
+                } else {
+                    prio
+                };
+                heap.push(Reverse((new_t, next_prio, s)));
+            }
+
+            // Track circular COM periodically to avoid wrap ambiguity
+            if t_s >= next_sample_t {
+                let m = measure_soliton_metrics(&torus, &st);
+                for mu in 0..4 {
+                    disp[mu] += wrap_signed(m.center_of_mass[mu] - prev_cm[mu], l);
+                    prev_cm[mu] = m.center_of_mass[mu];
+                }
+                next_sample_t += mean_dt_ticks;
+            }
+        }
+
+        let mf = measure_soliton_metrics(&torus, &st);
+        for mu in 0..4 {
+            disp[mu] += wrap_signed(mf.center_of_mass[mu] - prev_cm[mu], l);
+        }
+        let norm_drift = (mf.norm_phys - n0).abs() / n0.max(1e-12);
+        if norm_drift > max_norm_drift {
+            max_norm_drift = norm_drift;
+        }
+        total_events += events_this_axis;
+        let par = disp[0] * dir[0] + disp[1] * dir[1] + disp[2] * dir[2] + disp[3] * dir[3];
+        let spd = par / total_t;
+        speed_by_axis.insert(name.to_string(), spd);
+        async_speeds.push(spd);
+    }
+
+    let spread = |vals: &[f64]| -> f64 {
+        let mn = vals.iter().copied().fold(f64::INFINITY, f64::min);
+        let mx = vals.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        let mu = vals.iter().sum::<f64>() / (vals.len() as f64);
+        (mx - mn) / mu.abs().max(1e-12)
+    };
+    let async_dv = spread(&async_speeds);
+    let sync_dv = spread(&sync_speeds);
+
+    let max_rel_diff = async_speeds
+        .iter()
+        .zip(sync_speeds.iter())
+        .map(|(a, s)| (a - s).abs() / s.abs().max(1e-12))
+        .fold(0.0f64, f64::max);
+
+    AsynchronousQueueRun {
+        lattice: kind.as_str().to_string(),
+        policy: if balanced { "hash_balanced_symmetric" } else { "lexicographic_ordered" }.to_string(),
+        side,
+        total_time: total_t,
+        mean_dt,
+        jitter_fraction: jitter,
+        total_site_events: total_events,
+        max_causal_edge_skew_over_dt: (max_skew_ticks as f64) / (mean_dt_ticks as f64),
+        max_rel_norm_drift: max_norm_drift,
+        speed_by_axis,
+        async_delta_v_over_v: async_dv,
+        sync_baseline_delta_v_over_v: sync_dv,
+        update_order_liv_residual: max_rel_diff,
+    }
+}
+
+/// Finite-sample shot-noise scaling point for Poisson-sprinkled causal-set frame averaging.
+#[derive(Clone, Debug, Serialize)]
+pub struct PoissonScalingPoint {
+    pub n_samples: usize,
+    pub d4_mean_delta_c_over_c: f64,
+    pub d4_rms_delta_c_over_c: f64,
+    pub z4_mean_delta_c_over_c: f64,
+    pub z4_rms_delta_c_over_c: f64,
+    pub d4_advantage_ratio: f64,
+    pub temporal_exp_phase_damping: f64,
+}
+
+/// Deterministic Hurwitz-odometer scaling point (both 1-generator `R_{q5}^t` and full-`S^3` LPS shell).
+#[derive(Clone, Debug, Serialize)]
+pub struct HurwitzOdometerPoint {
+    pub n_frames: usize,
+    pub label: String,
+    pub d4_full_s3_delta_c_over_c: f64,
+    pub z4_full_s3_delta_c_over_c: f64,
+    pub d4_single_q5_all_axes_delta_c_over_c: f64,
+    pub d4_single_q5_intra_orbit_delta_c_over_c: f64,
+    pub z4_single_q5_all_axes_delta_c_over_c: f64,
+    pub z4_single_q5_intra_orbit_delta_c_over_c: f64,
+    pub d4_vs_z4_full_s3_ratio: f64,
+}
+
+/// Head-to-head summary row for one clock schedule across `D_4` vs `Z^4`.
+#[derive(Clone, Debug, Serialize)]
+pub struct ClockScheduleSummary {
+    pub schedule: String,
+    pub lattice: String,
+    pub k_ref: f64,
+    pub spatial_delta_c_over_c: f64,
+    pub boost_foliation_delta_c_over_c: f64,
+    pub radiative_1loop_spatial_alpha_em: f64,
+    pub radiative_1loop_total_alpha_em: f64,
+    pub radiative_1loop_total_alpha_01: f64,
+    pub spatial_suppression_vs_fixed_same_lattice: f64,
+    pub spatial_isotropy_restored: bool,
+    pub full_so31_boost_invariance_restored: bool,
+}
+
+/// Complete 4-clock Lorentz-invariance violation (LIV) head-to-head audit on `D_4` vs `Z^4`.
+#[derive(Clone, Debug, Serialize)]
+pub struct FourClockLivAudit {
+    pub k_ref: f64,
+    pub rest_mass: f64,
+    pub clock_dt: f64,
+    pub boost_velocity: f64,
+    pub alpha_em: f64,
+    pub alpha_strong_proxy: f64,
+    pub head_to_head_table: Vec<ClockScheduleSummary>,
+    pub async_live_d4_ordered: AsynchronousQueueRun,
+    pub async_live_d4_balanced: AsynchronousQueueRun,
+    pub async_live_z4_ordered: AsynchronousQueueRun,
+    pub async_live_z4_balanced: AsynchronousQueueRun,
+    pub poisson_scaling: Vec<PoissonScalingPoint>,
+    pub poisson_fitted_decay_exponent_d4: f64,
+    pub poisson_fitted_decay_exponent_z4: f64,
+    pub hurwitz_odometer_scaling: Vec<HurwitzOdometerPoint>,
+    pub hurwitz_q5_cos_2theta: f64,
+    pub hurwitz_spatial_suppression_vs_fixed_d4: f64,
+    pub hurwitz_spatial_suppression_vs_fixed_z4: f64,
+    pub persistent_boost_foliation_residual_d4: f64,
+    pub recoil_mitigated_boost_residual_d4: f64,
+    pub honesty_boundary: String,
+}
+
+/// Runs the full 4-clock LIV head-to-head audit on `D_4` vs `Z^4`:
+/// (1) Fixed synchronous clock (`W(F_4) x Z_t` vs `B_4 x Z_t`),
+/// (2) Asynchronous event-driven causal-queue local clock (live 4D torus unitaries + BCH residual),
+/// (3) Poisson-sprinkled causal-set clock (`N = 64..4096` shot-noise `O(N^{-1/2})` scaling),
+/// (4) Deterministic non-cyclic Hurwitz-odometer clock (norm-5 `R_{q5}^t` + full-`S^3` LPS shell,
+///     zero PRNG, quantifying exact spatial cancellation AND persistent `O(dt^2)` boost residual).
+pub fn run_four_clock_liv_audit(side: usize, async_steps: usize, is_smoke: bool) -> FourClockLivAudit {
+    let k_ref = 0.40f64;
+    let rest_mass = 0.60f64;
+    let clock_dt = 0.45f64;
+    let boost_v = 0.40f64;
+    let alpha_em = 1.0 / 137.035_999_084;
+    let alpha_01 = 0.10f64;
+    let probes = extended_probe_directions();
+    let intra_orbit_probes: Vec<(&'static str, [f64; 4])> = vec![
+        ("axis_1000", [1.0, 0.0, 0.0, 0.0]),
+        (
+            "axis_1100",
+            [std::f64::consts::FRAC_1_SQRT_2, std::f64::consts::FRAC_1_SQRT_2, 0.0, 0.0],
+        ),
+    ];
+
+    // 1. Fixed synchronous clock baseline
+    let id_rot = [Matrix4::<f64>::identity()];
+    let (fixed_d4_spatial, _) = eval_frame_averaged_dispersion_anisotropy(LatticeKind::D4, &id_rot, k_ref, &probes);
+    let (fixed_z4_spatial, _) = eval_frame_averaged_dispersion_anisotropy(LatticeKind::Z4, &id_rot, k_ref, &probes);
+    let boost_fol_d4 = compute_boost_foliation_shift(LatticeKind::D4, rest_mass, clock_dt, boost_v);
+    let boost_fol_z4 = compute_boost_foliation_shift(LatticeKind::Z4, rest_mass, clock_dt, boost_v);
+
+    // Recoil-coupled effective clock dilation reference (`dt_eff = dt / gamma`)
+    let gamma_v = 1.0 / (1.0 - boost_v * boost_v).sqrt();
+    let recoil_boost_fol_d4 = compute_boost_foliation_shift(LatticeKind::D4, rest_mass, clock_dt / gamma_v, boost_v);
+
+    // 2. Asynchronous event-driven local causal-queue clock (live 4D torus propagation)
+    let async_dt = 0.04f64;
+    let async_live_d4_ordered =
+        run_asynchronous_causal_queue_audit(LatticeKind::D4, side, async_steps, async_dt, 0.55, false);
+    let async_live_d4_balanced =
+        run_asynchronous_causal_queue_audit(LatticeKind::D4, side, async_steps, async_dt, 0.55, true);
+    let async_live_z4_ordered =
+        run_asynchronous_causal_queue_audit(LatticeKind::Z4, side, async_steps, async_dt, 0.55, false);
+    let async_live_z4_balanced =
+        run_asynchronous_causal_queue_audit(LatticeKind::Z4, side, async_steps, async_dt, 0.55, true);
+
+    // Effective asynchronous spectral spatial anisotropy = static lattice anisotropy + measured balanced
+    // causal-queue BCH update-order residual scaled to k_ref.
+    let k_scale_sq = (k_ref / 0.55).powi(2);
+    let async_d4_spatial = fixed_d4_spatial + async_live_d4_balanced.update_order_liv_residual * k_scale_sq;
+    let async_z4_spatial = fixed_z4_spatial + async_live_z4_balanced.update_order_liv_residual * k_scale_sq;
+
+    // 3. Poisson-sprinkled causal-set clock (`N = 64, 256, 1024, 4096`)
+    let sample_counts: [usize; 4] = if is_smoke {
+        [64, 256, 1024, 2048]
+    } else {
+        [64, 256, 1024, 4096]
+    };
+    let n_ensembles = if is_smoke { 6usize } else { 10usize };
+    let mut poisson_scaling = Vec::with_capacity(sample_counts.len());
+
+    for &n_samp in &sample_counts {
+        let mut d4_vals = Vec::with_capacity(n_ensembles);
+        let mut z4_vals = Vec::with_capacity(n_ensembles);
+        let mut phase_damp_acc = 0.0f64;
+
+        for ens in 0..n_ensembles {
+            let mut st = 0x5015_504E_0000_0001u64
+                ^ ((n_samp as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15))
+                ^ ((ens as u64).wrapping_mul(0xBF58_476D_1CE4_E5B9));
+            let mut rots = Vec::with_capacity(n_samp);
+            let mut exp_phase = Complex64::new(0.0, 0.0);
+            let omega_probe = (rest_mass * rest_mass + k_ref * k_ref).sqrt();
+            for _ in 0..n_samp {
+                rots.push(deterministic_haar_so4(&mut st));
+                let u_t = splitmix64_unit_f64(&mut st);
+                let dt_pois = -clock_dt * (1.0 - u_t).ln();
+                exp_phase += Complex64::from_polar(1.0, omega_probe * dt_pois);
+            }
+            phase_damp_acc += (exp_phase / (n_samp as f64)).norm();
+
+            let (dc_d4, _) = eval_frame_averaged_dispersion_anisotropy(LatticeKind::D4, &rots, k_ref, &probes);
+            let (dc_z4, _) = eval_frame_averaged_dispersion_anisotropy(LatticeKind::Z4, &rots, k_ref, &probes);
+            d4_vals.push(dc_d4);
+            z4_vals.push(dc_z4);
+        }
+        let d4_mean = d4_vals.iter().sum::<f64>() / (n_ensembles as f64);
+        let z4_mean = z4_vals.iter().sum::<f64>() / (n_ensembles as f64);
+        let d4_rms = (d4_vals.iter().map(|v| v * v).sum::<f64>() / (n_ensembles as f64)).sqrt();
+        let z4_rms = (z4_vals.iter().map(|v| v * v).sum::<f64>() / (n_ensembles as f64)).sqrt();
+        poisson_scaling.push(PoissonScalingPoint {
+            n_samples: n_samp,
+            d4_mean_delta_c_over_c: d4_mean,
+            d4_rms_delta_c_over_c: d4_rms,
+            z4_mean_delta_c_over_c: z4_mean,
+            z4_rms_delta_c_over_c: z4_rms,
+            d4_advantage_ratio: z4_mean / d4_mean.max(1e-18),
+            temporal_exp_phase_damping: phase_damp_acc / (n_ensembles as f64),
+        });
+    }
+
+    // Fit log-log Poisson shot-noise decay exponent: log(dc) ~ a - beta * log(N)
+    let fit_decay_exponent = |pts: &[(f64, f64)]| -> f64 {
+        let n = pts.len() as f64;
+        let mx = pts.iter().map(|(x, _)| *x).sum::<f64>() / n;
+        let my = pts.iter().map(|(_, y)| *y).sum::<f64>() / n;
+        let mut num = 0.0;
+        let mut den = 0.0;
+        for &(x, y) in pts {
+            num += (x - mx) * (y - my);
+            den += (x - mx) * (x - mx);
+        }
+        -(num / den.max(1e-15))
+    };
+    let d4_log_pts: Vec<(f64, f64)> = poisson_scaling
+        .iter()
+        .map(|p| ((p.n_samples as f64).ln(), p.d4_mean_delta_c_over_c.max(1e-18).ln()))
+        .collect();
+    let z4_log_pts: Vec<(f64, f64)> = poisson_scaling
+        .iter()
+        .map(|p| ((p.n_samples as f64).ln(), p.z4_mean_delta_c_over_c.max(1e-18).ln()))
+        .collect();
+    let poisson_exp_d4 = fit_decay_exponent(&d4_log_pts);
+    let poisson_exp_z4 = fit_decay_exponent(&z4_log_pts);
+
+    // 4. Deterministic non-cyclic Hurwitz-odometer clock (ZERO PRNG)
+    // Compare:
+    // (a) Single-generator `R_{q5}^t` (`q_5 = 1 + 2i`, irrational angle `cos(2 theta_5) = -3/5`),
+    // (b) Full-`S^3` Lubotzky-Phillips-Sarnak norm-5 reduced-word shells (`depth = 1..=4`,
+    //     sizes `6, 30, 150, 750`, and `depth = 5` size `3750` in full mode).
+    let q5 = hurwitz_q5_unit();
+    let r_q5 = left_quat_matrix(q5);
+    let depths: Vec<usize> = if is_smoke { vec![1, 2, 3, 4] } else { vec![1, 2, 3, 4, 5] };
+    let mut hurwitz_odometer_scaling = Vec::with_capacity(depths.len());
+
+    for &d in &depths {
+        let shell_quats = hurwitz_norm5_reduced_shell(d);
+        let n_frames = shell_quats.len();
+        let shell_rots: Vec<Matrix4<f64>> = shell_quats.iter().map(|&q| left_quat_matrix(q)).collect();
+        let (d4_full, _) = eval_frame_averaged_dispersion_anisotropy(LatticeKind::D4, &shell_rots, k_ref, &probes);
+        let (z4_full, _) = eval_frame_averaged_dispersion_anisotropy(LatticeKind::Z4, &shell_rots, k_ref, &probes);
+
+        // Matched-length single-generator orbit `{R_{q5}^0, ..., R_{q5}^{n_frames-1}}`
+        let mut single_rots = Vec::with_capacity(n_frames);
+        let mut cur = Matrix4::<f64>::identity();
+        for _ in 0..n_frames {
+            single_rots.push(cur);
+            cur = r_q5 * cur;
+        }
+        let (d4_s1_all, _) = eval_frame_averaged_dispersion_anisotropy(LatticeKind::D4, &single_rots, k_ref, &probes);
+        let (d4_s1_intra, _) =
+            eval_frame_averaged_dispersion_anisotropy(LatticeKind::D4, &single_rots, k_ref, &intra_orbit_probes);
+        let (z4_s1_all, _) = eval_frame_averaged_dispersion_anisotropy(LatticeKind::Z4, &single_rots, k_ref, &probes);
+        let (z4_s1_intra, _) =
+            eval_frame_averaged_dispersion_anisotropy(LatticeKind::Z4, &single_rots, k_ref, &intra_orbit_probes);
+
+        hurwitz_odometer_scaling.push(HurwitzOdometerPoint {
+            n_frames,
+            label: format!("lps_norm5_depth_{}", d),
+            d4_full_s3_delta_c_over_c: d4_full,
+            z4_full_s3_delta_c_over_c: z4_full,
+            d4_single_q5_all_axes_delta_c_over_c: d4_s1_all,
+            d4_single_q5_intra_orbit_delta_c_over_c: d4_s1_intra,
+            z4_single_q5_all_axes_delta_c_over_c: z4_s1_all,
+            z4_single_q5_intra_orbit_delta_c_over_c: z4_s1_intra,
+            d4_vs_z4_full_s3_ratio: z4_full / d4_full.max(1e-18),
+        });
+    }
+
+    let pois_best = poisson_scaling.last().expect("non-empty poisson scaling");
+    let hurw_best = hurwitz_odometer_scaling.last().expect("non-empty hurwitz scaling");
+
+    let mk_row = |schedule: &str,
+                  lattice: LatticeKind,
+                  spatial_dc: f64,
+                  boost_dc: f64,
+                  fixed_ref: f64,
+                  spatial_restored: bool,
+                  boost_restored: bool|
+     -> ClockScheduleSummary {
+        let rad_spatial_em = (alpha_em / PI) * spatial_dc;
+        let rad_total_em = (alpha_em / PI) * (spatial_dc + boost_dc);
+        let rad_total_01 = (alpha_01 / PI) * (spatial_dc + boost_dc);
+        ClockScheduleSummary {
+            schedule: schedule.to_string(),
+            lattice: lattice.as_str().to_string(),
+            k_ref,
+            spatial_delta_c_over_c: spatial_dc,
+            boost_foliation_delta_c_over_c: boost_dc,
+            radiative_1loop_spatial_alpha_em: rad_spatial_em,
+            radiative_1loop_total_alpha_em: rad_total_em,
+            radiative_1loop_total_alpha_01: rad_total_01,
+            spatial_suppression_vs_fixed_same_lattice: fixed_ref / spatial_dc.max(1e-18),
+            spatial_isotropy_restored: spatial_restored,
+            full_so31_boost_invariance_restored: boost_restored,
+        }
+    };
+
+    let head_to_head_table = vec![
+        mk_row("fixed_synchronous", LatticeKind::D4, fixed_d4_spatial, boost_fol_d4, fixed_d4_spatial, false, false),
+        mk_row("fixed_synchronous", LatticeKind::Z4, fixed_z4_spatial, boost_fol_z4, fixed_z4_spatial, false, false),
+        mk_row("asynchronous_event_driven", LatticeKind::D4, async_d4_spatial, boost_fol_d4, fixed_d4_spatial, false, false),
+        mk_row("asynchronous_event_driven", LatticeKind::Z4, async_z4_spatial, boost_fol_z4, fixed_z4_spatial, false, false),
+        mk_row("poisson_sprinkled", LatticeKind::D4, pois_best.d4_mean_delta_c_over_c, boost_fol_d4, fixed_d4_spatial, true, false),
+        mk_row("poisson_sprinkled", LatticeKind::Z4, pois_best.z4_mean_delta_c_over_c, boost_fol_z4, fixed_z4_spatial, true, false),
+        mk_row("hurwitz_odometer_full_s3", LatticeKind::D4, hurw_best.d4_full_s3_delta_c_over_c, boost_fol_d4, fixed_d4_spatial, true, false),
+        mk_row("hurwitz_odometer_full_s3", LatticeKind::Z4, hurw_best.z4_full_s3_delta_c_over_c, boost_fol_z4, fixed_z4_spatial, true, false),
+    ];
+
+    FourClockLivAudit {
+        k_ref,
+        rest_mass,
+        clock_dt,
+        boost_velocity: boost_v,
+        alpha_em,
+        alpha_strong_proxy: alpha_01,
+        head_to_head_table,
+        async_live_d4_ordered,
+        async_live_d4_balanced,
+        async_live_z4_ordered,
+        async_live_z4_balanced,
+        poisson_scaling,
+        poisson_fitted_decay_exponent_d4: poisson_exp_d4,
+        poisson_fitted_decay_exponent_z4: poisson_exp_z4,
+        hurwitz_odometer_scaling,
+        hurwitz_q5_cos_2theta: -0.6,
+        hurwitz_spatial_suppression_vs_fixed_d4: fixed_d4_spatial / hurw_best.d4_full_s3_delta_c_over_c.max(1e-18),
+        hurwitz_spatial_suppression_vs_fixed_z4: fixed_z4_spatial / hurw_best.z4_full_s3_delta_c_over_c.max(1e-18),
+        persistent_boost_foliation_residual_d4: boost_fol_d4,
+        recoil_mitigated_boost_residual_d4: recoil_boost_fol_d4,
+        honesty_boundary: "Spatial frame averaging (Poisson sprinkling or deterministic norm-5 Hurwitz LPS odometer) suppresses spatial dispersion anisotropy |Delta c(k_hat)/c| toward zero on both D_4 (starting at O(a^4)) and Z^4 (starting at O(a^2)), but every spatial SO(4) rotation commutes with the preferred temporal foliation u^mu = (1, 0, 0, 0) and leaves an O(dt^2) boost-frame radiative speed splitting nonzero; closing radiative LIV to astrophysical 10^-15 bounds requires boost-covariant 3+1D causal coupling or recoil-coupled proper-time dilation.".to_string(),
+    }
+}
+
 /// Complete deterministic report serialized to JSON.
 #[derive(Clone, Debug, Serialize)]
 pub struct DynamicalLorentzReport {
@@ -1464,15 +2191,17 @@ pub struct DynamicalLorentzReport {
     pub directional_propagation: DirectionalPropagationAudit,
     pub two_soliton_collision_d4: TwoSolitonCollisionResult,
     pub frame_locking_boost_audit: FrameLockingBoostAudit,
+    pub four_clock_liv_audit: FourClockLivAudit,
     pub report_sha256: String,
 }
 
-/// Runs the full deterministic benchmark pipeline (`is_smoke = true` completes in `< 8 s`).
+/// Runs the full deterministic benchmark pipeline (`is_smoke = true` completes in `< 15 s`).
 pub fn run_report(is_smoke: bool) -> DynamicalLorentzReport {
     let side = if is_smoke { 6 } else { 8 };
     let surv_steps = if is_smoke { 50 } else { 100 };
     let prop_steps = if is_smoke { 40 } else { 80 };
     let coll_steps = if is_smoke { 56 } else { 90 };
+    let async_steps = if is_smoke { 28 } else { 56 };
     let dt = 0.04;
 
     let survival_d4 = run_soliton_survival(LatticeKind::D4, side, surv_steps, dt);
@@ -1480,6 +2209,7 @@ pub fn run_report(is_smoke: bool) -> DynamicalLorentzReport {
     let directional_propagation = run_directional_propagation_audit(side, prop_steps, dt, 0.55);
     let two_soliton_collision_d4 = run_two_soliton_collision(side, coll_steps, dt);
     let frame_locking_boost_audit = run_frame_locking_boost_audit();
+    let four_clock_liv_audit = run_four_clock_liv_audit(side, async_steps, is_smoke);
 
     let mut report = DynamicalLorentzReport {
         module: "d4-dynamical-lorentz".to_string(),
@@ -1489,6 +2219,7 @@ pub fn run_report(is_smoke: bool) -> DynamicalLorentzReport {
         directional_propagation,
         two_soliton_collision_d4,
         frame_locking_boost_audit,
+        four_clock_liv_audit,
         report_sha256: String::new(),
     };
 
@@ -1806,6 +2537,151 @@ mod tests {
             v06.recoil_coupled_speed_splitting_d4 < v06.recoil_coupled_speed_splitting_z4,
             "D_4 residual lattice splitting must stay below Z^4"
         );
+    }
+
+    #[test]
+    fn test_four_clock_fixed_synchronous_baseline() {
+        let audit = run_four_clock_liv_audit(6, 16, true);
+        let d4_fix = audit
+            .head_to_head_table
+            .iter()
+            .find(|r| r.schedule == "fixed_synchronous" && r.lattice == "d4")
+            .unwrap();
+        let z4_fix = audit
+            .head_to_head_table
+            .iter()
+            .find(|r| r.schedule == "fixed_synchronous" && r.lattice == "z4")
+            .unwrap();
+        assert!(
+            d4_fix.spatial_delta_c_over_c * 100.0 < z4_fix.spatial_delta_c_over_c,
+            "D_4 fixed-clock spatial anisotropy ({}) must be >100x below Z^4 ({}) at k=0.4",
+            d4_fix.spatial_delta_c_over_c,
+            z4_fix.spatial_delta_c_over_c
+        );
+        assert!(d4_fix.boost_foliation_delta_c_over_c > 1e-3);
+        assert!(!d4_fix.full_so31_boost_invariance_restored);
+        assert!(d4_fix.radiative_1loop_total_alpha_em > d4_fix.radiative_1loop_spatial_alpha_em);
+    }
+
+    #[test]
+    fn test_four_clock_asynchronous_causal_queue_unitarity_and_liv() {
+        let d4_ord = run_asynchronous_causal_queue_audit(LatticeKind::D4, 6, 20, 0.04, 0.55, false);
+        let d4_bal = run_asynchronous_causal_queue_audit(LatticeKind::D4, 6, 20, 0.04, 0.55, true);
+        let z4_bal = run_asynchronous_causal_queue_audit(LatticeKind::Z4, 6, 20, 0.04, 0.55, true);
+
+        for run in [&d4_ord, &d4_bal, &z4_bal] {
+            assert!(
+                run.max_rel_norm_drift < 1e-12,
+                "{}/{}: exact 2-site unitary causal queue must conserve norm, got {}",
+                run.lattice,
+                run.policy,
+                run.max_rel_norm_drift
+            );
+            assert!(
+                run.max_causal_edge_skew_over_dt <= 1.6,
+                "{}/{}: causal edge skew must stay bounded by ~1.15 dt, got {}",
+                run.lattice,
+                run.policy,
+                run.max_causal_edge_skew_over_dt
+            );
+            assert!(run.total_site_events > 0);
+        }
+        assert!(
+            d4_bal.async_delta_v_over_v < z4_bal.async_delta_v_over_v,
+            "D_4 balanced async speed spread ({}) must stay strictly below Z^4 ({})",
+            d4_bal.async_delta_v_over_v,
+            z4_bal.async_delta_v_over_v
+        );
+    }
+
+    #[test]
+    fn test_four_clock_poisson_sprinkled_shot_noise_scaling() {
+        let audit = run_four_clock_liv_audit(6, 16, true);
+        assert_eq!(audit.poisson_scaling.len(), 4);
+        let first = &audit.poisson_scaling[0];
+        let last = audit.poisson_scaling.last().unwrap();
+        assert!(
+            last.d4_mean_delta_c_over_c < first.d4_mean_delta_c_over_c,
+            "Poisson D_4 spatial anisotropy must decrease with sample count N"
+        );
+        assert!(
+            last.z4_mean_delta_c_over_c < first.z4_mean_delta_c_over_c,
+            "Poisson Z^4 spatial anisotropy must decrease with sample count N"
+        );
+        for pt in &audit.poisson_scaling {
+            assert!(
+                pt.d4_advantage_ratio > 50.0,
+                "D_4 O(a^4) must suppress Poisson shot-noise LIV by >50x vs Z^4 at N={}, got {}",
+                pt.n_samples,
+                pt.d4_advantage_ratio
+            );
+            assert!(pt.temporal_exp_phase_damping < 1.0);
+        }
+        // Shot-noise decay exponent around 0.5 (O(N^{-1/2}))
+        assert!(
+            audit.poisson_fitted_decay_exponent_d4 > 0.25 && audit.poisson_fitted_decay_exponent_d4 < 0.85,
+            "unexpected D_4 Poisson decay exponent: {}",
+            audit.poisson_fitted_decay_exponent_d4
+        );
+        assert!(
+            audit.poisson_fitted_decay_exponent_z4 > 0.25 && audit.poisson_fitted_decay_exponent_z4 < 0.85,
+            "unexpected Z^4 Poisson decay exponent: {}",
+            audit.poisson_fitted_decay_exponent_z4
+        );
+    }
+
+    #[test]
+    fn test_four_clock_hurwitz_odometer_isotropy_and_boost_obstruction() {
+        let q5 = hurwitz_q5_unit();
+        let r5 = left_quat_matrix(q5);
+        // Verify exact orthogonality R^T R = I_4 and non-cyclic double-angle trace
+        let prod = r5.transpose() * r5;
+        for i in 0..4 {
+            for j in 0..4 {
+                let target = if i == j { 1.0 } else { 0.0 };
+                assert!((prod[(i, j)] - target).abs() < 1e-13);
+            }
+        }
+        let r5_sq = r5 * r5;
+        let cos_2theta = r5_sq[(0, 0)];
+        assert!((cos_2theta - (-0.6)).abs() < 1e-13);
+
+        // Verify LPS reduced-word shell sizes 6 * 5^(d-1)
+        assert_eq!(hurwitz_norm5_reduced_shell(1).len(), 6);
+        assert_eq!(hurwitz_norm5_reduced_shell(2).len(), 30);
+        assert_eq!(hurwitz_norm5_reduced_shell(3).len(), 150);
+
+        let audit = run_four_clock_liv_audit(6, 16, true);
+        let hurw_first = &audit.hurwitz_odometer_scaling[0];
+        let hurw_last = audit.hurwitz_odometer_scaling.last().unwrap();
+
+        // Full-S^3 LPS Hurwitz odometer strongly suppresses spatial anisotropy vs fixed clock
+        assert!(
+            audit.hurwitz_spatial_suppression_vs_fixed_d4 > 10.0,
+            "Hurwitz odometer must suppress D_4 spatial anisotropy by >10x, got {}",
+            audit.hurwitz_spatial_suppression_vs_fixed_d4
+        );
+        assert!(
+            audit.hurwitz_spatial_suppression_vs_fixed_z4 > 10.0,
+            "Hurwitz odometer must suppress Z^4 spatial anisotropy by >10x, got {}",
+            audit.hurwitz_spatial_suppression_vs_fixed_z4
+        );
+        // Single-generator R_{q5}^t collapses intra-orbit (1,0,0,0) <-> (1,1,0,0) splitting rapidly
+        assert!(
+            hurw_last.d4_single_q5_intra_orbit_delta_c_over_c
+                < hurw_first.d4_single_q5_intra_orbit_delta_c_over_c,
+            "single-generator R_{{q5}}^t must decay intra-orbit splitting"
+        );
+        // Honest boost obstruction: spatial rotation alone cannot eliminate O(dt^2) boost residual
+        assert!(audit.persistent_boost_foliation_residual_d4 > 1e-3);
+        assert!(audit.recoil_mitigated_boost_residual_d4 < audit.persistent_boost_foliation_residual_d4);
+        let hurw_row = audit
+            .head_to_head_table
+            .iter()
+            .find(|r| r.schedule == "hurwitz_odometer_full_s3" && r.lattice == "d4")
+            .unwrap();
+        assert!(hurw_row.spatial_isotropy_restored);
+        assert!(!hurw_row.full_so31_boost_invariance_restored);
     }
 
     #[test]

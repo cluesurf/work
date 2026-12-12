@@ -102,6 +102,47 @@ fn hoeffding_two_sided_bound(n: u32, eps: f64) -> f64 {
     (2.0 * (-2.0 * (n as f64) * eps * eps).exp()).min(1.0)
 }
 
+/// Minimum of the lower and upper binary KL rates `D_KL(p +- eps || p)` on `(0, 1)`.
+fn chernoff_min_kl_rate(p: f64, eps: f64) -> f64 {
+    let mut best = f64::INFINITY;
+    if p - eps > 0.0 {
+        best = best.min(kl_bernoulli(p - eps, p));
+    }
+    if p + eps < 1.0 {
+        best = best.min(kl_bernoulli(p + eps, p));
+    }
+    if best.is_finite() {
+        best
+    } else {
+        0.0
+    }
+}
+
+/// Deterministic prefix table `table[k] = ln(k!)` for `0 <= k <= max_n`.
+pub fn log_factorial_table(max_n: u32) -> Vec<f64> {
+    let mut table = Vec::with_capacity((max_n as usize) + 1);
+    table.push(0.0);
+    let mut acc = 0.0_f64;
+    for k in 1..=max_n {
+        acc += (k as f64).ln();
+        table.push(acc);
+    }
+    table
+}
+
+/// Numerically stable log-sum-exp for a slice of finite log-weights.
+fn log_sum_exp(logs: &[f64]) -> f64 {
+    if logs.is_empty() {
+        return f64::NEG_INFINITY;
+    }
+    let max_log = logs.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    if !max_log.is_finite() {
+        return f64::NEG_INFINITY;
+    }
+    let sum_exp: f64 = logs.iter().map(|&x| (x - max_log).exp()).sum();
+    max_log + sum_exp.ln()
+}
+
 // =================================================================================================
 // 2. FINITE-SHELL TYPICALITY CONCENTRATION SWEEP (BINOMIAL & TRINOMIAL)
 // =================================================================================================
@@ -145,12 +186,61 @@ pub struct TrinomialTypicalityRow {
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub struct LogSpaceBinomialTypicalityRow {
+    pub trials: u32,
+    pub p_num: u64,
+    pub p_den: u64,
+    pub eps_num: u64,
+    pub eps_den: u64,
+    pub born_typical_weight: f64,
+    pub born_tail_weight: f64,
+    pub born_tail_log10: f64,
+    pub born_normalization_err: f64,
+    pub unweighted_typical_fraction: f64,
+    pub unweighted_typical_log10: f64,
+    pub unweighted_normalization_err: f64,
+    pub hoeffding_tail_bound: f64,
+    pub chernoff_kl_tail_bound: f64,
+    pub chernoff_kl_min_rate: f64,
+    pub chernoff_kl_two_exp_bound: f64,
+    pub satisfies_hoeffding: bool,
+    pub satisfies_chernoff_kl: bool,
+    pub typical_branch_minus_unweighted_gap: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct LogSpaceTrinomialTypicalityRow {
+    pub trials: u32,
+    pub weights_num: [u64; 3],
+    pub weight_den: u64,
+    pub eps_num: u64,
+    pub eps_den: u64,
+    pub born_typical_weight: f64,
+    pub born_tail_weight: f64,
+    pub born_tail_log10: f64,
+    pub born_normalization_err: f64,
+    pub unweighted_typical_fraction: f64,
+    pub unweighted_typical_log10: f64,
+    pub unweighted_normalization_err: f64,
+    pub hoeffding_union_tail_bound: f64,
+    pub chernoff_kl_union_tail_bound: f64,
+    pub satisfies_hoeffding_union: bool,
+    pub satisfies_chernoff_kl_union: bool,
+    pub typical_branch_minus_unweighted_gap: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct TypicalitySweepReport {
     pub binomial_rows: Vec<BinomialTypicalityRow>,
     pub trinomial_rows: Vec<TrinomialTypicalityRow>,
+    pub log_space_binomial_rows: Vec<LogSpaceBinomialTypicalityRow>,
+    pub log_space_trinomial_rows: Vec<LogSpaceTrinomialTypicalityRow>,
     pub all_exact_sums_equal_one: bool,
     pub all_hoeffding_bounds_hold: bool,
     pub all_chernoff_bounds_hold: bool,
+    pub all_log_space_normalizations_exact: bool,
+    pub all_log_space_hoeffding_bounds_hold: bool,
+    pub all_log_space_chernoff_bounds_hold: bool,
     pub asymmetric_p_one_third_born_at_max_n: f64,
     pub asymmetric_p_one_third_unweighted_at_max_n: f64,
 }
@@ -312,6 +402,203 @@ pub fn evaluate_trinomial_typicality(
     }
 }
 
+/// Evaluate one binomial Born vs unweighted branch-counting typicality point in exact log-space
+/// (overflow/underflow free up to arbitrary `N`, separating typical and tail log-sums directly).
+pub fn evaluate_binomial_typicality_log_space(
+    trials: u32,
+    p_num: u64,
+    p_den: u64,
+    eps_num: u64,
+    eps_den: u64,
+    ln_fact: &[f64],
+) -> LogSpaceBinomialTypicalityRow {
+    assert!(p_den > 0 && p_num > 0 && p_num < p_den);
+    assert!(eps_den > 0 && eps_num > 0);
+    assert!(ln_fact.len() > trials as usize);
+
+    let n = trials as usize;
+    let p = (p_num as f64) / (p_den as f64);
+    let q = 1.0 - p;
+    let eps = (eps_num as f64) / (eps_den as f64);
+    let ln_p = p.ln();
+    let ln_q = q.ln();
+    let ln_half = 0.5_f64.ln();
+    let ln_n_fact = ln_fact[n];
+
+    let mut born_typ_logs = Vec::with_capacity(n + 1);
+    let mut born_tail_logs = Vec::with_capacity(n + 1);
+    let mut unw_typ_logs = Vec::with_capacity(n + 1);
+    let mut unw_tail_logs = Vec::with_capacity(n + 1);
+
+    for k in 0..=trials {
+        let ku = k as usize;
+        let ln_c = ln_n_fact - ln_fact[ku] - ln_fact[n - ku];
+        let ln_born = ln_c + (k as f64) * ln_p + ((trials - k) as f64) * ln_q;
+        let ln_unw = ln_c + (trials as f64) * ln_half;
+
+        if within_window_exact(k, trials, p_num, p_den, eps_num, eps_den) {
+            born_typ_logs.push(ln_born);
+            unw_typ_logs.push(ln_unw);
+        } else {
+            born_tail_logs.push(ln_born);
+            unw_tail_logs.push(ln_unw);
+        }
+    }
+
+    let born_typ_log = log_sum_exp(&born_typ_logs);
+    let born_tail_log = log_sum_exp(&born_tail_logs);
+    let unw_typ_log = log_sum_exp(&unw_typ_logs);
+    let unw_tail_log = log_sum_exp(&unw_tail_logs);
+
+    let born_typical_weight = born_typ_log.exp();
+    let born_tail_weight = born_tail_log.exp();
+    let born_tail_log10 = born_tail_log / std::f64::consts::LN_10;
+    let born_normalization_err = (born_typical_weight + born_tail_weight - 1.0).abs();
+
+    let unweighted_typical_fraction = unw_typ_log.exp();
+    let unweighted_typical_log10 = unw_typ_log / std::f64::consts::LN_10;
+    let unweighted_tail_fraction = unw_tail_log.exp();
+    let unweighted_normalization_err =
+        (unweighted_typical_fraction + unweighted_tail_fraction - 1.0).abs();
+
+    let hoeffding_tail_bound = hoeffding_two_sided_bound(trials, eps);
+    let chernoff_kl_tail_bound = chernoff_two_sided_bound(trials, p, eps);
+    let chernoff_kl_min_rate = chernoff_min_kl_rate(p, eps);
+    let chernoff_kl_two_exp_bound =
+        (2.0 * (-(trials as f64) * chernoff_kl_min_rate).exp()).min(1.0);
+
+    let tol = 1e-12;
+    let satisfies_hoeffding = born_tail_weight <= hoeffding_tail_bound * (1.0 + tol) + 1e-15;
+    let satisfies_chernoff_kl = born_tail_weight <= chernoff_kl_tail_bound * (1.0 + tol) + 1e-15
+        && chernoff_kl_tail_bound <= chernoff_kl_two_exp_bound * (1.0 + tol) + 1e-15;
+
+    LogSpaceBinomialTypicalityRow {
+        trials,
+        p_num,
+        p_den,
+        eps_num,
+        eps_den,
+        born_typical_weight,
+        born_tail_weight,
+        born_tail_log10,
+        born_normalization_err,
+        unweighted_typical_fraction,
+        unweighted_typical_log10,
+        unweighted_normalization_err,
+        hoeffding_tail_bound,
+        chernoff_kl_tail_bound,
+        chernoff_kl_min_rate,
+        chernoff_kl_two_exp_bound,
+        satisfies_hoeffding,
+        satisfies_chernoff_kl,
+        typical_branch_minus_unweighted_gap: born_typical_weight - unweighted_typical_fraction,
+    }
+}
+
+/// Evaluate one trinomial `(w0, w1, w2) / sum` Born vs unweighted `3^N` typicality point in exact
+/// log-space, with union-of-marginals Hoeffding and Chernoff-KL upper bounds.
+pub fn evaluate_trinomial_typicality_log_space(
+    trials: u32,
+    weights_num: [u64; 3],
+    eps_num: u64,
+    eps_den: u64,
+    ln_fact: &[f64],
+) -> LogSpaceTrinomialTypicalityRow {
+    let weight_den = weights_num[0] + weights_num[1] + weights_num[2];
+    assert!(weight_den > 0 && eps_den > 0 && eps_num > 0);
+    assert!(ln_fact.len() > trials as usize);
+
+    let n = trials as usize;
+    let p = [
+        (weights_num[0] as f64) / (weight_den as f64),
+        (weights_num[1] as f64) / (weight_den as f64),
+        (weights_num[2] as f64) / (weight_den as f64),
+    ];
+    let ln_p = [p[0].ln(), p[1].ln(), p[2].ln()];
+    let ln_third = (1.0_f64 / 3.0_f64).ln();
+    let eps = (eps_num as f64) / (eps_den as f64);
+    let ln_n_fact = ln_fact[n];
+    let n_ln_third = (trials as f64) * ln_third;
+
+    let mut born_typ_logs = Vec::new();
+    let mut born_tail_logs = Vec::new();
+    let mut unw_typ_logs = Vec::new();
+    let mut unw_tail_logs = Vec::new();
+
+    for n0 in 0..=trials {
+        let rem = trials - n0;
+        let ln_base0 = ln_n_fact - ln_fact[n0 as usize];
+        let term0 = (n0 as f64) * ln_p[0];
+        let in0 = within_window_exact(n0, trials, weights_num[0], weight_den, eps_num, eps_den);
+        for n1 in 0..=rem {
+            let n2 = rem - n1;
+            let ln_mult = ln_base0 - ln_fact[n1 as usize] - ln_fact[n2 as usize];
+            let ln_born = ln_mult + term0 + (n1 as f64) * ln_p[1] + (n2 as f64) * ln_p[2];
+            let ln_unw = ln_mult + n_ln_third;
+
+            let in_typ = in0
+                && within_window_exact(n1, trials, weights_num[1], weight_den, eps_num, eps_den)
+                && within_window_exact(n2, trials, weights_num[2], weight_den, eps_num, eps_den);
+
+            if in_typ {
+                born_typ_logs.push(ln_born);
+                unw_typ_logs.push(ln_unw);
+            } else {
+                born_tail_logs.push(ln_born);
+                unw_tail_logs.push(ln_unw);
+            }
+        }
+    }
+
+    let born_typ_log = log_sum_exp(&born_typ_logs);
+    let born_tail_log = log_sum_exp(&born_tail_logs);
+    let unw_typ_log = log_sum_exp(&unw_typ_logs);
+    let unw_tail_log = log_sum_exp(&unw_tail_logs);
+
+    let born_typical_weight = born_typ_log.exp();
+    let born_tail_weight = born_tail_log.exp();
+    let born_tail_log10 = born_tail_log / std::f64::consts::LN_10;
+    let born_normalization_err = (born_typical_weight + born_tail_weight - 1.0).abs();
+
+    let unweighted_typical_fraction = unw_typ_log.exp();
+    let unweighted_typical_log10 = unw_typ_log / std::f64::consts::LN_10;
+    let unweighted_tail_fraction = unw_tail_log.exp();
+    let unweighted_normalization_err =
+        (unweighted_typical_fraction + unweighted_tail_fraction - 1.0).abs();
+
+    let hoeffding_union_tail_bound = (3.0 * hoeffding_two_sided_bound(trials, eps)).min(1.0);
+    let chernoff_kl_union_tail_bound = (chernoff_two_sided_bound(trials, p[0], eps)
+        + chernoff_two_sided_bound(trials, p[1], eps)
+        + chernoff_two_sided_bound(trials, p[2], eps))
+    .min(1.0);
+
+    let tol = 1e-12;
+    let satisfies_hoeffding_union =
+        born_tail_weight <= hoeffding_union_tail_bound * (1.0 + tol) + 1e-15;
+    let satisfies_chernoff_kl_union =
+        born_tail_weight <= chernoff_kl_union_tail_bound * (1.0 + tol) + 1e-15;
+
+    LogSpaceTrinomialTypicalityRow {
+        trials,
+        weights_num,
+        weight_den,
+        eps_num,
+        eps_den,
+        born_typical_weight,
+        born_tail_weight,
+        born_tail_log10,
+        born_normalization_err,
+        unweighted_typical_fraction,
+        unweighted_typical_log10,
+        unweighted_normalization_err,
+        hoeffding_union_tail_bound,
+        chernoff_kl_union_tail_bound,
+        satisfies_hoeffding_union,
+        satisfies_chernoff_kl_union,
+        typical_branch_minus_unweighted_gap: born_typical_weight - unweighted_typical_fraction,
+    }
+}
+
 pub fn run_typicality_sweep(is_smoke: bool) -> TypicalitySweepReport {
     let bin_ns: &[u32] = if is_smoke {
         &[4, 8, 12, 16, 20]
@@ -323,12 +610,21 @@ pub fn run_typicality_sweep(is_smoke: bool) -> TypicalitySweepReport {
     } else {
         &[4, 8, 12, 16, 20]
     };
+    let large_ns: &[u32] = &[32, 64, 128, 256, 512];
 
     let configs: &[(u64, u64, u64, u64)] = &[
         (1, 3, 1, 8), // p = 1/3, eps = 1/8 (strongly separates Born vs naive branch counting)
         (1, 4, 1, 8), // p = 1/4, eps = 1/8
         (1, 4, 1, 5), // p = 1/4, eps = 1/5 (non-trivial Hoeffding < 0.5 & Chernoff-KL tightness)
         (1, 2, 1, 8), // p = 1/2 symmetric control (Born == unweighted)
+    ];
+
+    let large_bin_configs: &[(u64, u64, u64, u64)] = &[
+        (1, 3, 1, 8),
+        (1, 3, 1, 16),
+        (1, 4, 1, 8),
+        (1, 4, 1, 16),
+        (1, 2, 1, 8),
     ];
 
     let mut binomial_rows = Vec::new();
@@ -345,12 +641,54 @@ pub fn run_typicality_sweep(is_smoke: bool) -> TypicalitySweepReport {
         trinomial_rows.push(evaluate_trinomial_typicality(n, [3, 2, 1], 1, 6));
     }
 
+    let ln_fact = log_factorial_table(512);
+    let mut log_space_binomial_rows = Vec::new();
+    for &(p_num, p_den, eps_num, eps_den) in large_bin_configs {
+        for &n in large_ns {
+            log_space_binomial_rows.push(evaluate_binomial_typicality_log_space(
+                n, p_num, p_den, eps_num, eps_den, &ln_fact,
+            ));
+        }
+    }
+
+    let mut log_space_trinomial_rows = Vec::new();
+    for &(eps_num, eps_den) in &[(1u64, 8u64), (1u64, 16u64)] {
+        for &n in large_ns {
+            log_space_trinomial_rows.push(evaluate_trinomial_typicality_log_space(
+                n,
+                [3, 2, 1],
+                eps_num,
+                eps_den,
+                &ln_fact,
+            ));
+        }
+    }
+
     let all_exact_sums_equal_one = binomial_rows.iter().all(|r| r.born_sum_equals_one)
         && trinomial_rows
             .iter()
             .all(|r| r.born_sum_equals_one && r.unweighted_sum_equals_one);
     let all_hoeffding_bounds_hold = binomial_rows.iter().all(|r| r.satisfies_hoeffding);
     let all_chernoff_bounds_hold = binomial_rows.iter().all(|r| r.satisfies_chernoff_kl);
+
+    let all_log_space_normalizations_exact = log_space_binomial_rows
+        .iter()
+        .all(|r| r.born_normalization_err < 1e-11 && r.unweighted_normalization_err < 1e-11)
+        && log_space_trinomial_rows
+            .iter()
+            .all(|r| r.born_normalization_err < 1e-10 && r.unweighted_normalization_err < 1e-10);
+    let all_log_space_hoeffding_bounds_hold = log_space_binomial_rows
+        .iter()
+        .all(|r| r.satisfies_hoeffding)
+        && log_space_trinomial_rows
+            .iter()
+            .all(|r| r.satisfies_hoeffding_union);
+    let all_log_space_chernoff_bounds_hold = log_space_binomial_rows
+        .iter()
+        .all(|r| r.satisfies_chernoff_kl)
+        && log_space_trinomial_rows
+            .iter()
+            .all(|r| r.satisfies_chernoff_kl_union);
 
     let max_n = *bin_ns.last().expect("non-empty bin_ns");
     let asym_max = binomial_rows
@@ -363,9 +701,14 @@ pub fn run_typicality_sweep(is_smoke: bool) -> TypicalitySweepReport {
         asymmetric_p_one_third_unweighted_at_max_n: asym_max.unweighted_typical_fraction,
         binomial_rows,
         trinomial_rows,
+        log_space_binomial_rows,
+        log_space_trinomial_rows,
         all_exact_sums_equal_one,
         all_hoeffding_bounds_hold,
         all_chernoff_bounds_hold,
+        all_log_space_normalizations_exact,
+        all_log_space_hoeffding_bounds_hold,
+        all_log_space_chernoff_bounds_hold,
     }
 }
 
@@ -826,6 +1169,9 @@ pub fn build_report(is_smoke: bool) -> FullReport {
     let all_checks_passed = typicality.all_exact_sums_equal_one
         && typicality.all_hoeffding_bounds_hold
         && typicality.all_chernoff_bounds_hold
+        && typicality.all_log_space_normalizations_exact
+        && typicality.all_log_space_hoeffding_bounds_hold
+        && typicality.all_log_space_chernoff_bounds_hold
         && hyperbolic_decoherence.all_shell_floors_strictly_increasing
         && hyperbolic_decoherence.all_outward_counts_dominate_floor
         && hyperbolic_decoherence.all_traces_unitary
@@ -1008,5 +1354,94 @@ mod tests {
         assert!(row.chernoff_kl_tail_bound < row.hoeffding_tail_bound);
         assert!(row.born_typical_weight > 0.90);
         assert!(row.unweighted_typical_fraction < 0.45);
+    }
+
+    #[test]
+    fn log_space_matches_exact_u128_at_small_n() {
+        let ln_fact = log_factorial_table(32);
+        for &(p_num, p_den, eps_num, eps_den) in &[(1, 3, 1, 8), (1, 4, 1, 8), (1, 2, 1, 8)] {
+            for &n in &[8u32, 16, 20] {
+                let exact = evaluate_binomial_typicality(n, p_num, p_den, eps_num, eps_den);
+                let ls = evaluate_binomial_typicality_log_space(
+                    n, p_num, p_den, eps_num, eps_den, &ln_fact,
+                );
+                assert!((exact.born_typical_weight - ls.born_typical_weight).abs() < 1e-13);
+                assert!((exact.born_tail_weight - ls.born_tail_weight).abs() < 1e-13);
+                assert!(
+                    (exact.unweighted_typical_fraction - ls.unweighted_typical_fraction).abs()
+                        < 1e-13
+                );
+                assert!(ls.born_normalization_err < 1e-13);
+            }
+        }
+        let tri_exact = evaluate_trinomial_typicality(16, [3, 2, 1], 1, 6);
+        let tri_ls = evaluate_trinomial_typicality_log_space(16, [3, 2, 1], 1, 6, &ln_fact);
+        assert!((tri_exact.born_typical_weight - tri_ls.born_typical_weight).abs() < 1e-12);
+        assert!((tri_exact.born_tail_weight - tri_ls.born_tail_weight).abs() < 1e-12);
+        assert!(
+            (tri_exact.unweighted_typical_fraction - tri_ls.unweighted_typical_fraction).abs()
+                < 1e-12
+        );
+    }
+
+    #[test]
+    fn large_n_log_space_binomial_concentration_and_bounds() {
+        let ln_fact = log_factorial_table(512);
+        // p = 1/3, eps = 1/8 across N in {32, 64, 128, 256, 512}
+        let mut prev_tail = 1.0_f64;
+        for &n in &[32u32, 64, 128, 256, 512] {
+            let row = evaluate_binomial_typicality_log_space(n, 1, 3, 1, 8, &ln_fact);
+            assert!(row.born_normalization_err < 1e-11);
+            assert!(row.unweighted_normalization_err < 1e-11);
+            assert!(row.satisfies_hoeffding);
+            assert!(row.satisfies_chernoff_kl);
+            assert!(row.chernoff_kl_tail_bound <= row.hoeffding_tail_bound + 1e-15);
+            assert!(row.born_tail_weight < prev_tail);
+            prev_tail = row.born_tail_weight;
+        }
+        let r128 = evaluate_binomial_typicality_log_space(128, 1, 3, 1, 8, &ln_fact);
+        assert!(r128.born_tail_weight < 1e-2);
+        let r512 = evaluate_binomial_typicality_log_space(512, 1, 3, 1, 8, &ln_fact);
+        assert!(r512.born_tail_weight < 1e-6);
+        assert!(r512.hoeffding_tail_bound < 1e-6);
+        assert!(r512.chernoff_kl_tail_bound < 1e-7);
+        assert!(r512.unweighted_typical_fraction < 0.05);
+
+        // Tighter tolerance eps = 1/16 at N = 512 still breaks 1e-2 for Born tail while unweighted collapses < 1e-5.
+        let r512_tight = evaluate_binomial_typicality_log_space(512, 1, 3, 1, 16, &ln_fact);
+        assert!(r512_tight.satisfies_hoeffding);
+        assert!(r512_tight.satisfies_chernoff_kl);
+        assert!(r512_tight.born_tail_weight < 1e-2);
+        assert!(r512_tight.unweighted_typical_fraction < 1e-5);
+
+        // Stronger asymmetry p = 1/4, eps = 1/8 at N = 512: unweighted collapses below 1e-8 while Born tail < 1e-9.
+        let r512_q = evaluate_binomial_typicality_log_space(512, 1, 4, 1, 8, &ln_fact);
+        assert!(r512_q.satisfies_hoeffding);
+        assert!(r512_q.satisfies_chernoff_kl);
+        assert!(r512_q.born_tail_weight < 1e-9);
+        assert!(r512_q.unweighted_typical_fraction < 1e-8);
+
+        // Symmetric control p = 1/2, eps = 1/8: Born and unweighted coincide at N = 512.
+        let sym512 = evaluate_binomial_typicality_log_space(512, 1, 2, 1, 8, &ln_fact);
+        assert!((sym512.born_typical_weight - sym512.unweighted_typical_fraction).abs() < 1e-12);
+    }
+
+    #[test]
+    fn large_n_log_space_trinomial_concentration_and_bounds() {
+        let ln_fact = log_factorial_table(512);
+        let r512_eps8 = evaluate_trinomial_typicality_log_space(512, [3, 2, 1], 1, 8, &ln_fact);
+        assert!(r512_eps8.born_normalization_err < 1e-10);
+        assert!(r512_eps8.unweighted_normalization_err < 1e-10);
+        assert!(r512_eps8.satisfies_hoeffding_union);
+        assert!(r512_eps8.satisfies_chernoff_kl_union);
+        assert!(r512_eps8.born_tail_weight < 1e-7);
+        assert!(r512_eps8.hoeffding_union_tail_bound < 1e-6);
+        assert!(r512_eps8.unweighted_typical_fraction < 1e-2);
+
+        let r512_eps16 = evaluate_trinomial_typicality_log_space(512, [3, 2, 1], 1, 16, &ln_fact);
+        assert!(r512_eps16.satisfies_hoeffding_union);
+        assert!(r512_eps16.satisfies_chernoff_kl_union);
+        assert!(r512_eps16.born_tail_weight < 1e-2);
+        assert!(r512_eps16.unweighted_typical_fraction < 1e-9);
     }
 }

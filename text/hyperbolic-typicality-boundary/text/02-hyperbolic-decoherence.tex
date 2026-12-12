@@ -1,0 +1,181 @@
+\section{Hyperbolic Decoherence}
+\label{sec:decoherence}
+
+Decoherence in a finite closed system stalls whenever outgoing records bounce back or crowd into a slowly growing boundary. In flat $d$-dimensional Euclidean space, the number of sites at graph distance $D$ from a local interaction grows only polynomially as $O(D^{d-1})$, so dispersing correlations accumulate slowly with causal depth. On a negatively curved tiling, the boundary volume outpaces the interior at every step, supplying exponentially many fresh environment registers within a handful of causal ticks.
+
+In four-dimensional hyperbolic space, the regular paracompact honeycomb $\{3, 4, 3, 4\}$ is tiled by regular $24$-cells meeting four around each triangular ridge, with flat three-dimensional cubic vertex figures $\{4, 3, 4\}$~\cite{coxeter1956}. Each $24$-cell has $24$ octahedral facets. Moving outward from a chosen origin cell, the first shell contains $24$ adjacent $24$-cells, and each outward cell exposes at least $18$ strictly outward octahedral facets to the next shell~\cite{pollard2026work}. The outward shell occupancy therefore satisfies
+\begin{equation}
+\label{eq:shell-counts}
+N_{\mathrm{out}}(0) = 1,
+\qquad
+N_{\mathrm{out}}(D) = 24 \cdot 18^{D-1} \;\ge\; F(D) = 18^D
+\qquad (D \ge 1),
+\end{equation}
+where $F(D) = 18^D$ is the strict exponential shell floor. If a measurement couples a local pointer basis $\{\lvert b \rangle : b \in \mathrm{Fin}\, m\}$ to $R > 0$ independent outward branches expanding to depth $D$, the number of classical basis-record copies scales as $C(R, D) = R \cdot 18^D$. Crucially, copying a fixed orthogonal pointer basis onto fresh registers does not violate quantum linearity, whereas universal state cloning remains algebraically impossible even over the rational plane $\mathbb{Q}^2$~\cite{wootters1982}.
+
+\needspace{4\baselineskip}
+\begin{theorem}[Hyperbolic Shell Redundancy and Linear No-Cloning]
+\label{thm:shell-nocloning}
+Let $F(D) = 18^D$, $C(R, D) = R \cdot F(D)$, and let $\beta_{R, m} : \mathrm{Fin}\, m \to (\mathrm{Fin}\, R \to \mathrm{Fin}\, m)$ be the basis-record broadcast $\beta_{R, m}(b)(r) = b$. Then:
+\begin{enumerate}
+\item $F(D) < F(D + 1)$ for all $D \in \mathbb{N}$, with exact depth values $(F(1), F(2), F(3), F(4)) = (18, 324, 5{,}832, 104{,}976)$.
+\item $C(R, D + 1) = 18 \, C(R, D)$ for all $R, D \in \mathbb{N}$, with strict growth $C(R, D) < C(R, D + 1)$ whenever $R > 0$.
+\item For every $R > 0$ and every finite pointer alphabet (in particular binary $m = 2$ and ternary $m = 3$), $\beta_{R, m}$ is injective.
+\item No additive map $\mathcal{C} : (\mathrm{Fin}\, 2 \to \mathbb{Q}) \to (\mathrm{Fin}\, 2 \times \mathrm{Fin}\, 2 \to \mathbb{Q})$ satisfies $\mathcal{C}(v)(i, j) = v(i) v(j)$ for all $v$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Parts~(1) and~(2) follow from $18^{D+1} = 18 \cdot 18^D > 18^D$ and direct evaluation at $D \in \{1, 2, 3, 4\}$. For Part~(3), evaluating $\beta_{R, m}(b_1) = \beta_{R, m}(b_2)$ at index $0 < R$ returns $b_1 = b_2$. For Part~(4), suppose such an additive $\mathcal{C}$ existed and let $e_0, e_1$ be the standard basis vectors of $\mathbb{Q}^2$. Additivity at $(0, 1)$ forces
+\begin{equation}
+\label{eq:no-cloning}
+1 \;=\; (e_0 + e_1)(0)(e_0 + e_1)(1) \;=\; \mathcal{C}(e_0 + e_1)(0, 1) \;=\; \mathcal{C}(e_0)(0, 1) + \mathcal{C}(e_1)(0, 1) \;=\; 0 + 0,
+\end{equation}
+a contradiction~\cite{pollard2026work}.
+\end{proof}
+
+Theorem~\ref{thm:shell-nocloning} separates classical Quantum Darwinism redundancy~\cite{zurek2009} from forbidden state cloning. An apparatus broadcasts a distinguished pointer basis across $N_{\mathrm{copies}} \ge 18^D$ outward hyperbolic registers without ever copying arbitrary superpositions. To track the resulting loss of local coherence, consider a two-level system initialized in $\sqrt{p_0}\lvert 0 \rangle + \sqrt{p_1}\lvert 1 \rangle$ with $p_0 + p_1 = 1$, coupled unitarily to $N$ outward environment registers initialized in a neutral reference state so that each register rotates conditionally to $\lvert e_0 \rangle$ or $\lvert e_1 \rangle$ with overlap $\gamma = \lvert \langle e_0 \vert e_1 \rangle \rvert \in (0, 1)$:
+\begin{equation}
+\label{eq:bipartite-state}
+\lvert \Psi(N) \rangle \;=\; \sqrt{p_0}\,\lvert 0 \rangle \otimes \lvert e_0 \rangle^{\otimes N} \;+\; \sqrt{p_1}\,\lvert 1 \rangle \otimes \lvert e_1 \rangle^{\otimes N}.
+\end{equation}
+Tracing over all $N$ outward registers yields the exact reduced density matrix
+\begin{equation}
+\label{eq:reduced-rho}
+\rho_S(N) \;=\; \Tr_E \bigl(\lvert \Psi(N) \rangle \langle \Psi(N) \rvert\bigr) \;=\;
+\begin{pmatrix}
+p_0 & \sqrt{p_0 p_1}\, \langle e_1 \vert e_0 \rangle^N \\
+\sqrt{p_0 p_1}\, \langle e_0 \vert e_1 \rangle^N & p_1
+\end{pmatrix}.
+\end{equation}
+Because every step is unitary, both global norm $\langle \Psi(N) \vert \Psi(N) \rangle = p_0 + p_1 = 1$ and reduced trace $\Tr(\rho_S(N)) = p_0 + p_1 = 1$ remain exact for all $N$. Meanwhile the off-diagonal coherence magnitude decays as $\lvert \rho_{01}(N) \rvert = \sqrt{p_0 p_1}\,\gamma^N$, and the reduced purity $\Tr(\rho_S^2) = p_0^2 + p_1^2 + 2\lvert \rho_{01} \rvert^2$ converges rapidly to the diagonal mixture purity $p_0^2 + p_1^2$. Substituting the hyperbolic floor $N = 18^D$ converts ordinary exponential decay in $N$ into double-exponential decay in causal depth $D$:
+\begin{equation}
+\label{eq:double-exp}
+\log_{10} \lvert \rho_{01}(18^D) \rvert \;=\; \tfrac{1}{2}\log_{10}(p_0 p_1) \;+\; 18^D \log_{10}(\gamma).
+\end{equation}
+Table~\ref{tab:hyperbolic-shells} and Figure~\ref{fig:hyperbolic-decoherence} quantify this suppression for the asymmetric benchmark $(p_0, p_1) = (1/3, 2/3)$, whose classical mixture purity is $5/9 \approx 0.5556$. Even for very weak per-register distinguishability ($\gamma = 0.9$), the off-diagonal coherence falls to $7.05 \times 10^{-16}$ by depth $D = 2$ ($324$ floor copies) and to $6.54 \times 10^{-268}$ by depth $D = 3$ ($5{,}832$ floor copies).
+
+\begin{table}[tb]
+\centering
+\caption{Hyperbolic $\{3, 4, 3, 4\}$ outward shell growth and exact reduced-state off-diagonal suppression $\log_{10} \lvert \rho_{01}(18^D) \rvert$ for $(p_0, p_1) = (1/3, 2/3)$ with exact $\Tr(\rho_S) = 1$ at every depth~\cite{pollard2026work}.}
+\label{tab:hyperbolic-shells}
+\scriptsize
+\renewcommand{\arraystretch}{0.99}
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+Depth $D$ & Floor $18^D$ & Outward $24 \cdot 18^{D-1}$ & Cumulative copies & $\log_{10}\lvert\rho_{01}\rvert$ ($\gamma{=}0.9$) & $\log_{10}\lvert\rho_{01}\rvert$ ($\gamma{=}0.75$) & $\log_{10}\lvert\rho_{01}\rvert$ ($\gamma{=}0.5$) \\
+\midrule
+$1$ & $18$ & $24$ & $24$ & $-1.15$ & $-2.58$ & $-5.75$ \\
+$2$ & $324$ & $432$ & $456$ & $-15.15$ & $-40.81$ & $-97.86$ \\
+$3$ & $5{,}832$ & $7{,}776$ & $8{,}232$ & $-267.18$ & $-728.97$ & $-1{,}755.93$ \\
+$4$ & $104{,}976$ & $139{,}968$ & $148{,}200$ & $-4{,}803.76$ & $-13{,}115.90$ & $-31{,}601.25$ \\
+$5$ & $1{,}889{,}568$ & $2{,}519{,}424$ & $2{,}667{,}624$ & $-8.646 \times 10^4$ & $-2.361 \times 10^5$ & $-5.688 \times 10^5$ \\
+$6$ & $34{,}012{,}224$ & $45{,}349{,}632$ & $48{,}017{,}256$ & $-1.556 \times 10^6$ & $-4.249 \times 10^6$ & $-1.024 \times 10^7$ \\
+$7$ & $612{,}220{,}032$ & $816{,}293{,}376$ & $864{,}310{,}632$ & $-2.801 \times 10^7$ & $-7.649 \times 10^7$ & $-1.843 \times 10^8$ \\
+$8$ & $11{,}019{,}960{,}576$ & $14{,}693{,}280{,}768$ & $15{,}557{,}591{,}400$ & $-5.042 \times 10^8$ & $-1.377 \times 10^9$ & $-3.317 \times 10^9$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[>=Stealth, scale=0.67, transform shape]
+  \draw[twZincRule, rounded corners=3pt, line width=0.6pt] (-0.25, -0.50) rectangle (16.45, 4.70);
+
+  % Panel (a): Outward Shell Growth (log10 scale, D = 1..6)
+  \node[anchor=west, font=\small\bfseries, text=twZincInk] at (0.08, 4.34) {(a) Outward Shell Growth};
+
+  \draw[twZincInk, ->, line width=0.8pt] (1.35, 0.58) -- (7.20, 0.58);
+  \draw[twZincInk, ->, line width=0.8pt] (1.35, 0.58) -- (1.35, 4.00);
+
+  \foreach \exp/\y in {1/0.80, 2/1.28, 3/1.76, 4/2.24, 5/2.72, 6/3.20, 7/3.68} {
+    \draw[twZincInk, line width=0.6pt] (1.25, \y) -- (1.35, \y);
+    \draw[twZincRule!60, line width=0.4pt] (1.36, \y) -- (7.05, \y);
+    \node[anchor=east, font=\scriptsize, text=twZinc] at (1.20, \y) {$10^{\exp}$};
+  }
+  \node[font=\scriptsize\bfseries, text=twZincInk, rotate=90] at (0.32, 2.25) {Shell count};
+
+  \foreach \d/\x in {1/1.85, 2/2.82, 3/3.79, 4/4.76, 5/5.73, 6/6.70} {
+    \draw[twZincInk, line width=0.6pt] (\x, 0.50) -- (\x, 0.58);
+    \node[anchor=north, font=\scriptsize, text=twZinc] at (\x, 0.46) {$\d$};
+  }
+  \node[font=\scriptsize\bfseries, text=twZincInk] at (4.30, -0.16) {Causal shell depth $D$};
+
+  % Outward {3,4,3,4}: log10(24*18^(D-1)) = 1.380, 2.635, 3.891, 5.146, 6.401, 7.657
+  % y(L) = 0.80 + 0.48*(L - 1)
+  \draw[twViolet, line width=1.25pt] (1.85, 0.98) -- (2.82, 1.58) -- (3.79, 2.19) -- (4.76, 2.79) -- (5.73, 3.39) -- (6.70, 4.00);
+  \foreach \pt in {(1.85,0.98),(2.82,1.58),(3.79,2.19),(4.76,2.79),(5.73,3.39),(6.70,4.00)} {
+    \fill[twViolet] \pt circle (2.1pt);
+  }
+  \node[anchor=west, font=\scriptsize\bfseries, text=twViolet] at (1.60, 3.68) {$\{3,4,3,4\}$ outward $24 \cdot 18^{D-1}$};
+
+  % Floor 18^D: log10 = 1.255, 2.511, 3.766, 5.021, 6.276, 7.532 -> y = 0.92, 1.53, 2.13, 2.73, 3.33, 3.94
+  \draw[twBlue, dashed, line width=1.05pt] (1.85, 0.92) -- (2.82, 1.53) -- (3.79, 2.13) -- (4.76, 2.73) -- (5.73, 3.33) -- (6.70, 3.94);
+  \node[anchor=west, font=\scriptsize\bfseries, text=twBlue] at (1.60, 3.28) {Floor $18^D$ (dashed)};
+
+  % Flat 4D Euclidean D_4 cubic surface baseline ~ 24 * D^3: log10 = 1.380, 2.283, 2.812, 3.186, 3.477, 3.715
+  % y = 0.98, 1.42, 1.67, 1.85, 1.99, 2.10
+  \draw[twZinc, line width=1.15pt] (1.85, 0.98) -- (2.82, 1.42) -- (3.79, 1.67) -- (4.76, 1.85) -- (5.73, 1.99) -- (6.70, 2.10);
+  \foreach \pt in {(1.85,0.98),(2.82,1.42),(3.79,1.67),(4.76,1.85),(5.73,1.99),(6.70,2.10)} {
+    \fill[twZinc] \pt circle (1.9pt);
+  }
+  \node[anchor=east, font=\scriptsize\bfseries, text=twZinc] at (6.90, 1.48) {Flat 4D $24 D^3$};
+
+  % Vertical separation arrow at D = 6
+  \draw[twEmerald, <->, line width=0.85pt] (6.70, 2.18) -- (6.70, 3.85);
+  \node[anchor=east, font=\scriptsize\bfseries, text=twEmerald, fill=white, inner sep=1pt] at (6.58, 2.98) {$8.7 \times 10^3\times$};
+
+  % Divider
+  \draw[twZincRule, line width=0.6pt] (7.52, -0.32) -- (7.52, 4.54);
+
+  % Panel (b): Double-Exponential Off-Diagonal Suppression (log10(-log10 |rho_01|) vs D = 1..6)
+  \node[anchor=west, font=\small\bfseries, text=twZincInk] at (7.84, 4.34) {(b) Off-Diagonal Suppression $-\log_{10}\lvert\rho_{01}\rvert$};
+
+  \draw[twZincInk, ->, line width=0.8pt] (9.15, 0.58) -- (16.05, 0.58);
+  \draw[twZincInk, ->, line width=0.8pt] (9.15, 0.58) -- (9.15, 4.00);
+
+  % y-axis: decades of (-log10 |rho_01|): 10^0 to 10^7 -> y(k) = 0.72 + 0.44 * k for k = 0..7
+  \foreach \exp/\y in {0/0.72, 1/1.16, 2/1.60, 3/2.04, 4/2.48, 5/2.92, 6/3.36, 7/3.80} {
+    \draw[twZincInk, line width=0.6pt] (9.05, \y) -- (9.15, \y);
+    \draw[twZincRule!60, line width=0.4pt] (9.16, \y) -- (15.90, \y);
+    \node[anchor=east, font=\scriptsize, text=twZinc] at (9.00, \y) {$10^{\exp}$};
+  }
+  \node[font=\scriptsize\bfseries, text=twZincInk, rotate=90] at (8.00, 2.25) {Suppression decades};
+
+  \foreach \d/\x in {1/9.75, 2/10.90, 3/12.05, 4/13.20, 5/14.35, 6/15.50} {
+    \draw[twZincInk, line width=0.6pt] (\x, 0.50) -- (\x, 0.58);
+    \node[anchor=north, font=\scriptsize, text=twZinc] at (\x, 0.46) {$\d$};
+  }
+  \node[font=\scriptsize\bfseries, text=twZincInk] at (12.60, -0.16) {Causal shell depth $D$ (at $18^D$ floor copies)};
+
+  % gamma = 0.5: -log10 = 5.75 (0.760), 97.86 (1.991), 1755.9 (3.245), 31601 (4.500), 568817 (5.755), 1.024e7 (7.010)
+  % y = 0.72 + 0.44 * v -> 1.05, 1.60, 2.15, 2.70, 3.25, 3.80
+  \draw[twPink, line width=1.25pt] (9.75, 1.05) -- (10.90, 1.60) -- (12.05, 2.15) -- (13.20, 2.70) -- (14.35, 3.25) -- (15.50, 3.80);
+  \foreach \pt in {(9.75,1.05),(10.90,1.60),(12.05,2.15),(13.20,2.70),(14.35,3.25),(15.50,3.80)} {
+    \fill[twPink] \pt circle (2.1pt);
+  }
+  \node[anchor=west, font=\scriptsize\bfseries, text=twPink] at (9.42, 3.62) {$\gamma = 0.50$};
+
+  % gamma = 0.75: -log10 = 2.58 (0.411), 40.81 (1.611), 728.97 (2.863), 13115.9 (4.118), 236081 (5.373), 4.249e6 (6.628)
+  % y -> 0.90, 1.43, 1.98, 2.53, 3.08, 3.64
+  \draw[twBlue, line width=1.25pt] (9.75, 0.90) -- (10.90, 1.43) -- (12.05, 1.98) -- (13.20, 2.53) -- (14.35, 3.08) -- (15.50, 3.64);
+  \foreach \pt in {(9.75,0.90),(10.90,1.43),(12.05,1.98),(13.20,2.53),(14.35,3.08),(15.50,3.64)} {
+    \fill[twBlue] \pt circle (2.1pt);
+  }
+  \node[anchor=west, font=\scriptsize\bfseries, text=twBlue] at (9.42, 3.24) {$\gamma = 0.75$};
+
+  % gamma = 0.90: -log10 = 1.15 (0.061), 15.15 (1.180), 267.18 (2.427), 4803.76 (3.682), 86462 (4.937), 1.556e6 (6.192)
+  % y -> 0.75, 1.24, 1.79, 2.34, 2.89, 3.44
+  \draw[twEmerald, line width=1.25pt] (9.75, 0.75) -- (10.90, 1.24) -- (12.05, 1.79) -- (13.20, 2.34) -- (14.35, 2.89) -- (15.50, 3.44);
+  \foreach \pt in {(9.75,0.75),(10.90,1.24),(12.05,1.79),(13.20,2.34),(14.35,2.89),(15.50,3.44)} {
+    \fill[twEmerald] \pt circle (2.1pt);
+  }
+  \node[anchor=west, font=\scriptsize\bfseries, text=twEmerald] at (13.40, 1.38) {$\gamma = 0.90$};
+  \node[anchor=west, font=\scriptsize, text=twZinc] at (11.70, 0.96) {$\Tr(\rho_S) = 1$ exact};
+\end{tikzpicture}
+\caption{Hyperbolic $\{3, 4, 3, 4\}$ shell growth and reduced-state decoherence~\cite{pollard2026work}. (a) Outward hyperbolic shell counts $24 \cdot 18^{D-1}$ and floor $18^D$ outpace a flat four-dimensional polynomial boundary $24 D^3$ by nearly four orders of magnitude by depth $D = 6$. (b) Tracing out $18^D$ environment copies drives $-\log_{10}\lvert\rho_{01}\rvert$ exponentially with depth $D$ across all overlaps $\gamma < 1$ while keeping $\Tr(\rho_S) = 1$ exact.}
+\label{fig:hyperbolic-decoherence}
+\end{figure}
+
+Decoherence therefore solves the basis-diagonalization problem rapidly on a hyperbolic substrate: local interference between macroscopically distinct pointer branches becomes negligible within three causal shells while global evolution remains strictly reversible. Yet diagonalizing $\rho_S$ into $\diag(p_0, p_1)$ does not yet explain why the diagonal entries $p_0, p_1$ act as unique probabilities rather than arbitrary bookkeeping numbers. Answering that question requires symmetry directly on the entangled system-environment state.

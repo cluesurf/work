@@ -4329,6 +4329,456 @@ fn run_test4b_gauge_averaged_rp(is_smoke: bool, base_seed: u64) -> Test4BGaugeAv
 }
 
 // =================================================================================================
+// 6B. TEST 5: MULTI-VOLUME SCALING AUDIT (D_4 VS Z^4 ACROSS 4 VOLUMES, SU(2) SUBSET SU(5))
+// =================================================================================================
+
+#[derive(Serialize, Debug, Clone)]
+struct VolumeScalingRowJson {
+    label: String,
+    lattice: String,
+    is_d4: bool,
+    dims: [i32; 4],
+    n_sites: usize,
+    n_plaquettes: usize,
+    hilbert_dim: usize,
+    acceptance_rate: f64,
+    plaq_mean: f64,
+    plaq_stderr: f64,
+    plaq_tau_int: f64,
+    creutz_mean: f64,
+    creutz_stderr: f64,
+    max_plaq_dev_frob: f64,
+    all_admissible: bool,
+    hw_gap_mean: f64,
+    hw_gap_min: f64,
+    hw_gap_tau_int: f64,
+    cond_hw_sq_mean: f64,
+    worst_mirror_leakage_tau1: f64,
+    worst_mirror_leakage_tau2: f64,
+    worst_mirror_leakage_tau5: f64,
+    worst_mirror_leakage_tau10: f64,
+    r_max: usize,
+    loc_profile_mean: Vec<f64>,
+    mu_loc: f64,
+    xi_loc: f64,
+}
+
+#[derive(Serialize, Debug, Clone)]
+struct Test5VolumeScalingJson {
+    rows: Vec<VolumeScalingRowJson>,
+    all_volumes_admissible: bool,
+    all_volumes_accepting: bool,
+    all_volumes_exponentially_local: bool,
+    d4_lower_cond_every_volume: bool,
+    d4_higher_gap_every_volume: bool,
+}
+
+/// Evaluates the Hernandez-Jansen-Luscher overlap kernel localization profile
+/// `f_ov(r) = max_{dist(x, 0) = r} ||D_ov(x, 0)||_F` directly from the `H_W` eigenbasis.
+fn overlap_kernel_loc_profile(
+    lat: &Lattice4D,
+    vals: &[f64],
+    vecs: &DMatrix<Complex64>,
+    mu: f64,
+    tau: f64,
+    dist_x0: &[usize],
+    r_max: usize,
+) -> Vec<f64> {
+    let dim = vals.len();
+    let stride = 8usize;
+    let (_, g5, _) = chiral_dirac_gammas();
+    let t_vals: Vec<f64> = vals.iter().map(|&lam| (tau * lam).tanh()).collect();
+    let c0 = 0.5 * (1.0 + mu);
+    let c1 = 0.5 * (1.0 - mu);
+
+    // Compute the first `stride` columns (source site 0) of `sign_tau(H_W) = V diag(t) V^dag`:
+    // S[:, 0..stride] = V * (diag(t) * V[0..stride, :]^dag)
+    let mut v0_adj_scaled = Mat::zeros(dim, stride);
+    for k in 0..dim {
+        let tk = t_vals[k];
+        for c in 0..stride {
+            let z = vecs[(c, k)].conj() * tk;
+            v0_adj_scaled[(k, c)] = faer::complex_native::c64::new(z.re, z.im);
+        }
+    }
+    let v_faer = to_faer(vecs);
+    let s_cols = &v_faer * &v0_adj_scaled;
+
+    let mut max_by_r = vec![0.0f64; r_max + 1];
+    for x in 0..lat.sites.len() {
+        let r = dist_x0[x];
+        if r > r_max {
+            continue;
+        }
+        let ox = x * stride;
+        let mut norm2 = 0.0f64;
+        for row_loc in 0..stride {
+            let s_spin = row_loc / 2;
+            let g5_val = c1 * g5[(s_spin, s_spin)].re;
+            for col_loc in 0..stride {
+                let sz = s_cols[(ox + row_loc, col_loc)];
+                let mut re = g5_val * sz.re;
+                let im = g5_val * sz.im;
+                if x == 0 && row_loc == col_loc {
+                    re += c0;
+                }
+                norm2 += re * re + im * im;
+            }
+        }
+        let nf = norm2.sqrt();
+        if nf > max_by_r[r] {
+            max_by_r[r] = nf;
+        }
+    }
+    max_by_r
+}
+
+fn run_test5_volume_scaling(is_smoke: bool, base_seed: u64) -> Test5VolumeScalingJson {
+    let volumes: Vec<(bool, [i32; 4], &str, usize, usize, usize)> = vec![
+        // (is_d4, dims, tag, n_steps, n_warmup, n_meas)
+        (true, [2, 2, 2, 2], "d4_2x2x2x2", 3, if is_smoke { 4 } else { 14 }, if is_smoke { 8 } else { 24 }),
+        (true, [4, 2, 2, 2], "d4_4x2x2x2", 3, if is_smoke { 4 } else { 14 }, if is_smoke { 8 } else { 24 }),
+        (true, [4, 4, 2, 2], "d4_4x4x2x2", 3, if is_smoke { 3 } else { 12 }, if is_smoke { 6 } else { 20 }),
+        (true, [8, 2, 2, 2], "d4_8x2x2x2", 3, if is_smoke { 3 } else { 12 }, if is_smoke { 6 } else { 20 }),
+        (false, [2, 2, 2, 2], "z4_2x2x2x2", 3, if is_smoke { 4 } else { 14 }, if is_smoke { 8 } else { 24 }),
+        (false, [4, 2, 2, 2], "z4_4x2x2x2", 3, if is_smoke { 4 } else { 14 }, if is_smoke { 8 } else { 24 }),
+        (false, [4, 4, 2, 2], "z4_4x4x2x2", 2, if is_smoke { 2 } else { 10 }, if is_smoke { 4 } else { 16 }),
+        (false, [8, 2, 2, 2], "z4_8x2x2x2", 2, if is_smoke { 2 } else { 10 }, if is_smoke { 4 } else { 16 }),
+    ];
+
+    let rows: Vec<VolumeScalingRowJson> = volumes
+        .into_par_iter()
+        .map(|(is_d4, dims, tag, n_steps, n_warmup, n_meas)| {
+            let lat = Lattice4D::new(is_d4, dims);
+            let mut rng = seeded_rng(base_seed, &format!("t5_vol_{tag}"));
+            let mu = 0.15;
+            let tau = 2.0;
+            let m0 = if is_d4 { 1.0 } else { 1.45 };
+            let dt = if is_d4 { 0.016 } else { 0.022 };
+            let params = HmcParams {
+                label: format!("SU2_{tag}_unquenched_barrier"),
+                beta: 6.0,
+                eps_b: Some(1.15),
+                unquenched: true,
+                m0,
+                mu,
+                tau,
+                dt,
+                n_steps,
+                n_warmup,
+                n_meas,
+                save_configs: true,
+            };
+            let out = run_hmc_ensemble(&lat, GaugeRep::Su2Fund, &params, &mut rng, false);
+
+            let site0 = lat.site_index[&[0, 0, 0, 0]];
+            let dist_x0 = lat.bfs_distances(site0);
+            let r_max = dist_x0.iter().copied().max().unwrap_or(1);
+
+            let mut prof_accum = vec![0.0f64; r_max + 1];
+            let n_cfg = out.saved_eigvals.len().max(1);
+            for (vals, vecs) in out.saved_eigvals.iter().zip(out.saved_eigvecs.iter()) {
+                let prof = overlap_kernel_loc_profile(&lat, vals, vecs, mu, tau, &dist_x0, r_max);
+                for r in 0..=r_max {
+                    prof_accum[r] += prof[r] / (n_cfg as f64);
+                }
+            }
+
+            let xs: Vec<f64> = (1..=r_max).map(|r| r as f64).collect();
+            let ys: Vec<f64> = (1..=r_max).map(|r| prof_accum[r]).collect();
+            let mu_loc = fit_decay_rate(&xs, &ys);
+            let xi_loc = if mu_loc > 1e-12 {
+                1.0 / mu_loc
+            } else {
+                f64::INFINITY
+            };
+
+            let spec = analyze_mirror_spectrum(&params.label, &out.saved_eigvals, &[1.0, 2.0, 5.0, 10.0]);
+            let leak_at = |t_val: f64| -> f64 {
+                spec.tau_sweep
+                    .iter()
+                    .find(|p| (p.tau - t_val).abs() < 1e-12)
+                    .unwrap()
+                    .worst_case_mirror_leakage
+            };
+
+            VolumeScalingRowJson {
+                label: params.label,
+                lattice: out.report.lattice,
+                is_d4,
+                dims,
+                n_sites: out.report.n_sites,
+                n_plaquettes: out.report.n_plaquettes,
+                hilbert_dim: out.report.hilbert_dim,
+                acceptance_rate: out.report.acceptance_rate,
+                plaq_mean: out.report.plaq_re_tr_div_nc.mean,
+                plaq_stderr: out.report.plaq_re_tr_div_nc.stderr_jackknife,
+                plaq_tau_int: out.report.plaq_re_tr_div_nc.tau_int,
+                creutz_mean: out.report.creutz_exp_neg_delta_h.mean,
+                creutz_stderr: out.report.creutz_exp_neg_delta_h.stderr_jackknife,
+                max_plaq_dev_frob: out.report.max_plaq_dev_frob_observed,
+                all_admissible: out.report.all_configs_strictly_admissible,
+                hw_gap_mean: out.report.hw_gap.mean,
+                hw_gap_min: out.report.hw_gap.min_val,
+                hw_gap_tau_int: out.report.hw_gap.tau_int,
+                cond_hw_sq_mean: out.report.cond_hw_sq.mean,
+                worst_mirror_leakage_tau1: leak_at(1.0),
+                worst_mirror_leakage_tau2: leak_at(2.0),
+                worst_mirror_leakage_tau5: leak_at(5.0),
+                worst_mirror_leakage_tau10: leak_at(10.0),
+                r_max,
+                loc_profile_mean: prof_accum,
+                mu_loc,
+                xi_loc,
+            }
+        })
+        .collect();
+
+    let all_adm = rows.iter().all(|r| r.all_admissible);
+    let all_acc = rows.iter().all(|r| r.acceptance_rate >= 0.35);
+    let all_loc = rows.iter().all(|r| r.mu_loc > 0.35);
+    let dims_list = [[2, 2, 2, 2], [4, 2, 2, 2], [4, 4, 2, 2], [8, 2, 2, 2]];
+    let d4_lower_cond = dims_list.iter().all(|&d| {
+        let d4 = rows.iter().find(|r| r.is_d4 && r.dims == d).unwrap();
+        let z4 = rows.iter().find(|r| !r.is_d4 && r.dims == d).unwrap();
+        d4.cond_hw_sq_mean < z4.cond_hw_sq_mean
+    });
+    let d4_higher_gap = dims_list.iter().all(|&d| {
+        let d4 = rows.iter().find(|r| r.is_d4 && r.dims == d).unwrap();
+        let z4 = rows.iter().find(|r| !r.is_d4 && r.dims == d).unwrap();
+        d4.hw_gap_mean > z4.hw_gap_mean
+    });
+
+    Test5VolumeScalingJson {
+        rows,
+        all_volumes_admissible: all_adm,
+        all_volumes_accepting: all_acc,
+        all_volumes_exponentially_local: all_loc,
+        d4_lower_cond_every_volume: d4_lower_cond,
+        d4_higher_gap_every_volume: d4_higher_gap,
+    }
+}
+
+// =================================================================================================
+// 6C. TEST 6: PFAFFIAN SIGN-PROBLEM SCALING ACROSS COUPLING ROUGHNESS (SU(5) 10 (+) 5bar)
+// =================================================================================================
+
+#[derive(Serialize, Debug, Clone)]
+struct SignRoughnessPointJson {
+    lattice: String,
+    is_d4: bool,
+    regime: String,
+    beta: f64,
+    barrier_eps_b: Option<f64>,
+    n_configs: usize,
+    mean_plaq: f64,
+    max_plaq_dev_frob: f64,
+    mean_hw_gap: f64,
+    min_hw_gap: f64,
+    mean_cond_hw_sq: f64,
+    abs_mean_phase_kato: f64,
+    re_mean_phase_kato: f64,
+    im_mean_phase_kato: f64,
+    circular_variance_kato: f64,
+    std_theta_kato: f64,
+    max_abs_theta_kato: f64,
+    abs_mean_phase_spark: f64,
+    circular_variance_spark: f64,
+    mean_stage_comm_norm: f64,
+    min_stage_sigma_min: f64,
+}
+
+#[derive(Serialize, Debug, Clone)]
+struct Test6SignProblemRoughnessJson {
+    points: Vec<SignRoughnessPointJson>,
+    d4_sign_problem_onset_detected: bool,
+    z4_sign_problem_onset_detected: bool,
+    d4_smooth_near_unity: bool,
+    z4_smooth_near_unity: bool,
+    d4_lower_circular_var_at_moderate_and_intermediate: bool,
+}
+
+fn eval_sign_roughness_point(
+    is_d4: bool,
+    regime: &str,
+    beta: f64,
+    eps_b: Option<f64>,
+    dt: f64,
+    n_warmup: usize,
+    n_meas: usize,
+    free_ref: &FreeVacuumRef,
+    base_seed: u64,
+) -> SignRoughnessPointJson {
+    let lat = Lattice4D::new(is_d4, [2, 2, 2, 2]);
+    let tag = format!("t6_sign_{}_{regime}", if is_d4 { "d4" } else { "z4" });
+    let mut rng = seeded_rng(base_seed, &tag);
+    let m0 = if is_d4 { 1.0 } else { 1.45 };
+    let params = HmcParams {
+        label: tag,
+        beta,
+        eps_b,
+        unquenched: false,
+        m0,
+        mu: 0.20,
+        tau: 2.0,
+        dt,
+        n_steps: 4,
+        n_warmup,
+        n_meas,
+        save_configs: true,
+    };
+    let out = run_hmc_ensemble(&lat, GaugeRep::Su5Chiral15, &params, &mut rng, true);
+
+    let mut u_a0 = [Complex64::ZERO; 5];
+    u_a0[4] = Complex64::new(1.0, 0.0);
+    let mut u_b0 = [Complex64::ZERO; 5];
+    u_b0[4] = Complex64::new(0.92, 0.0);
+    u_b0[0] = Complex64::new(0.22, 0.25);
+    u_b0[1] = Complex64::new(-0.14, 0.15);
+    let n2: f64 = u_b0.iter().map(|z| z.norm_sqr()).sum::<f64>().sqrt();
+    for z in &mut u_b0 {
+        *z /= n2;
+    }
+
+    let per_cfg: Vec<(f64, f64, f64, f64)> = (0..out.saved_links.len())
+        .into_par_iter()
+        .map(|idx| {
+            let cfg = &out.saved_links[idx];
+            let vals = &out.saved_eigvals[idx];
+            let vecs = &out.saved_eigvecs[idx];
+            let frame_a = build_slow_frame_4d(&lat, cfg, u_a0);
+            eval_su5_occupied_stage_spark_pfaffian(&free_ref.v_ref, vals, vecs, &frame_a, &u_b0)
+        })
+        .collect();
+
+    let mut sum_kato = Complex64::ZERO;
+    let mut sum_spark = Complex64::ZERO;
+    let mut thetas = Vec::with_capacity(per_cfg.len());
+    let mut comm_norms = Vec::with_capacity(per_cfg.len());
+    let mut min_smin = f64::INFINITY;
+    let mut max_abs_theta = 0.0f64;
+
+    for (cn, smin, sp, tk_raw) in per_cfg {
+        comm_norms.push(cn);
+        if smin < min_smin {
+            min_smin = smin;
+        }
+        let mut dth = tk_raw - free_ref.theta_ref;
+        while dth > PI {
+            dth -= 2.0 * PI;
+        }
+        while dth < -PI {
+            dth += 2.0 * PI;
+        }
+        if dth.abs() > max_abs_theta {
+            max_abs_theta = dth.abs();
+        }
+        thetas.push(dth);
+        sum_kato += Complex64::from_polar(1.0, dth);
+        sum_spark += Complex64::from_polar(1.0, sp);
+    }
+
+    let nf = thetas.len().max(1) as f64;
+    let mean_k = sum_kato / nf;
+    let mean_s = sum_spark / nf;
+    let mean_th = thetas.iter().sum::<f64>() / nf;
+    let std_th = (thetas
+        .iter()
+        .map(|&t| (t - mean_th) * (t - mean_th))
+        .sum::<f64>()
+        / nf)
+        .sqrt();
+    let mean_comm = comm_norms.iter().sum::<f64>() / nf;
+
+    SignRoughnessPointJson {
+        lattice: out.report.lattice,
+        is_d4,
+        regime: regime.to_string(),
+        beta,
+        barrier_eps_b: eps_b,
+        n_configs: thetas.len(),
+        mean_plaq: out.report.plaq_re_tr_div_nc.mean,
+        max_plaq_dev_frob: out.report.max_plaq_dev_frob_observed,
+        mean_hw_gap: out.report.hw_gap.mean,
+        min_hw_gap: out.report.hw_gap.min_val,
+        mean_cond_hw_sq: out.report.cond_hw_sq.mean,
+        abs_mean_phase_kato: mean_k.norm(),
+        re_mean_phase_kato: mean_k.re,
+        im_mean_phase_kato: mean_k.im,
+        circular_variance_kato: (1.0 - mean_k.norm()).max(0.0),
+        std_theta_kato: std_th,
+        max_abs_theta_kato: max_abs_theta,
+        abs_mean_phase_spark: mean_s.norm(),
+        circular_variance_spark: (1.0 - mean_s.norm()).max(0.0),
+        mean_stage_comm_norm: mean_comm,
+        min_stage_sigma_min: min_smin,
+    }
+}
+
+fn run_test6_sign_problem_roughness(
+    is_smoke: bool,
+    d4_ref: &FreeVacuumRef,
+    z4_ref: &FreeVacuumRef,
+    base_seed: u64,
+) -> Test6SignProblemRoughnessJson {
+    let n_w = if is_smoke { 8 } else { 20 };
+    let n_m_d4 = if is_smoke { 8 } else { 20 };
+    let n_m_z4 = if is_smoke { 6 } else { 14 };
+
+    // 4 coupling roughness regimes from smooth admissible barrier down to rough unbarriered strong coupling
+    let specs: Vec<(bool, &str, f64, Option<f64>, f64, usize)> = vec![
+        (true, "smooth_barrier", 40.0, Some(0.95), 0.009, n_m_d4),
+        (true, "moderate_barrier", 16.0, Some(1.60), 0.015, n_m_d4),
+        (true, "intermediate_rough", 8.0, Some(2.40), 0.025, n_m_d4),
+        (true, "rough_unbarriered", 3.0, None, 0.040, n_m_d4),
+        (false, "smooth_barrier", 40.0, Some(0.95), 0.012, n_m_z4),
+        (false, "moderate_barrier", 16.0, Some(1.60), 0.022, n_m_z4),
+        (false, "intermediate_rough", 8.0, Some(2.40), 0.032, n_m_z4),
+        (false, "rough_unbarriered", 3.0, None, 0.050, n_m_z4),
+    ];
+
+    let points: Vec<SignRoughnessPointJson> = specs
+        .into_par_iter()
+        .map(|(is_d4, regime, beta, eps_b, dt, n_meas)| {
+            let rref = if is_d4 { d4_ref } else { z4_ref };
+            eval_sign_roughness_point(is_d4, regime, beta, eps_b, dt, n_w, n_meas, rref, base_seed)
+        })
+        .collect();
+
+    let find_pt = |is_d4: bool, reg: &str| -> &SignRoughnessPointJson {
+        points
+            .iter()
+            .find(|p| p.is_d4 == is_d4 && p.regime == reg)
+            .unwrap()
+    };
+
+    let d4_sm = find_pt(true, "smooth_barrier");
+    let d4_mod = find_pt(true, "moderate_barrier");
+    let d4_int = find_pt(true, "intermediate_rough");
+    let d4_rgh = find_pt(true, "rough_unbarriered");
+    let z4_sm = find_pt(false, "smooth_barrier");
+    let z4_mod = find_pt(false, "moderate_barrier");
+    let z4_int = find_pt(false, "intermediate_rough");
+    let z4_rgh = find_pt(false, "rough_unbarriered");
+
+    let d4_onset = d4_rgh.abs_mean_phase_kato < 0.999 && d4_rgh.std_theta_kato > 10.0 * d4_sm.std_theta_kato;
+    let z4_onset = z4_rgh.abs_mean_phase_kato < 0.999 && z4_rgh.std_theta_kato > 10.0 * z4_sm.std_theta_kato;
+    let d4_smooth_ok = d4_sm.abs_mean_phase_kato > 0.9999;
+    let z4_smooth_ok = z4_sm.abs_mean_phase_kato > 0.9999;
+    let d4_better_mid = d4_mod.circular_variance_kato < z4_mod.circular_variance_kato
+        && d4_int.circular_variance_kato < z4_int.circular_variance_kato;
+
+    Test6SignProblemRoughnessJson {
+        points,
+        d4_sign_problem_onset_detected: d4_onset,
+        z4_sign_problem_onset_detected: z4_onset,
+        d4_smooth_near_unity: d4_smooth_ok,
+        z4_smooth_near_unity: z4_smooth_ok,
+        d4_lower_circular_var_at_moderate_and_intermediate: d4_better_mid,
+    }
+}
+
+// =================================================================================================
 // 7. TOP-LEVEL PAYLOAD, CANDID TIER-C HONESTY FLAGS, AND CLI
 // =================================================================================================
 
@@ -4340,6 +4790,8 @@ struct TierCHonestyJson {
     genuine_4d_dynamical_exponential_locality_verified: bool,
     local_su5_gauge_invariance_and_stage_stability_verified: bool,
     gauge_averaged_lu_shao_rp_negativity_and_5d_psd_verified: bool,
+    multi_volume_scaling_verified: bool,
+    sign_problem_roughness_onset_measured: bool,
     infinite_volume_continuum_unquenched_chiral_gauge_proved: bool,
     exponential_volume_sign_problem_eliminated: bool,
     all_coupling_mirror_decoupling_proved: bool,
@@ -4357,6 +4809,8 @@ struct DynamicalAuditPayloadJson {
     test3_dynamical_locality: Test3DynamicalLocalityJson,
     test4a_pfaffian_and_stage: Test4APfaffianStageJson,
     test4b_gauge_averaged_rp: Test4BGaugeAveragedRpJson,
+    test5_volume_scaling: Test5VolumeScalingJson,
+    test6_sign_problem_roughness: Test6SignProblemRoughnessJson,
     tier_c_honesty: TierCHonestyJson,
 }
 
@@ -4365,8 +4819,13 @@ fn run_engine(is_smoke: bool) -> DynamicalAuditPayloadJson {
     let t0 = Instant::now();
     let seed = 20261212u64;
 
-    let (t1, ((d4_ref, z4_ref), (t3, t4b))) = rayon::join(
-        || run_test1_hmc_suite(is_smoke, seed),
+    let ((t1, t5), ((d4_ref, z4_ref), (t3, t4b))) = rayon::join(
+        || {
+            rayon::join(
+                || run_test1_hmc_suite(is_smoke, seed),
+                || run_test5_volume_scaling(is_smoke, seed),
+            )
+        },
         || {
             rayon::join(
                 || {
@@ -4384,8 +4843,15 @@ fn run_engine(is_smoke: bool) -> DynamicalAuditPayloadJson {
             )
         },
     );
-    let t2 = run_test2_mirror_decoupling(&t1);
-    let t4a = run_test4a_pfaffian_and_stage(&t1, &d4_ref, &z4_ref, seed);
+    let (t2, (t4a, t6)) = rayon::join(
+        || run_test2_mirror_decoupling(&t1),
+        || {
+            rayon::join(
+                || run_test4a_pfaffian_and_stage(&t1, &d4_ref, &z4_ref, seed),
+                || run_test6_sign_problem_roughness(is_smoke, &d4_ref, &z4_ref, seed),
+            )
+        },
+    );
 
     let all_hmc_accepting = [
         &t1.json.su5_d4_quenched_barrier,
@@ -4420,8 +4886,17 @@ fn run_engine(is_smoke: bool) -> DynamicalAuditPayloadJson {
         && t4b.all_r_time_1_donors_psd
         && t4b.d4_naive_isotropic_5d_violates_rp_dynamically
         && t4b.dynamical_negativity_shrinks_with_buffer;
+    let t5_ok = t5.all_volumes_admissible
+        && t5.all_volumes_accepting
+        && t5.all_volumes_exponentially_local
+        && t5.d4_lower_cond_every_volume
+        && t5.d4_higher_gap_every_volume;
+    let t6_ok = t6.d4_sign_problem_onset_detected
+        && t6.z4_sign_problem_onset_detected
+        && t6.d4_smooth_near_unity
+        && t6.z4_smooth_near_unity;
 
-    let all_ok = t1_ok && t2_ok && t3_ok && t4a_ok && t4b_ok;
+    let all_ok = t1_ok && t2_ok && t3_ok && t4a_ok && t4b_ok && t5_ok && t6_ok;
     let wall_ms = t0.elapsed().as_secs_f64() * 1000.0;
 
     DynamicalAuditPayloadJson {
@@ -4437,6 +4912,8 @@ fn run_engine(is_smoke: bool) -> DynamicalAuditPayloadJson {
             genuine_4d_dynamical_exponential_locality_verified: t3_ok,
             local_su5_gauge_invariance_and_stage_stability_verified: t4a_ok,
             gauge_averaged_lu_shao_rp_negativity_and_5d_psd_verified: t4b_ok,
+            multi_volume_scaling_verified: t5_ok,
+            sign_problem_roughness_onset_measured: t6_ok,
             infinite_volume_continuum_unquenched_chiral_gauge_proved: false,
             exponential_volume_sign_problem_eliminated: false,
             all_coupling_mirror_decoupling_proved: false,
@@ -4446,6 +4923,8 @@ fn run_engine(is_smoke: bool) -> DynamicalAuditPayloadJson {
         test3_dynamical_locality: t3,
         test4a_pfaffian_and_stage: t4a,
         test4b_gauge_averaged_rp: t4b,
+        test5_volume_scaling: t5,
+        test6_sign_problem_roughness: t6,
     }
 }
 
@@ -4791,16 +5270,54 @@ mod tests {
         assert_eq!(a1, a2, "Parallel dynamical HMC + locality output must be bit-identical");
     }
 
-    /// End-to-end smoke suite verification (< 10 s wall time and all physics checks pass).
+    /// Verifies multi-volume scaling on D_4 vs Z^4: strict admissibility, exponential overlap
+    /// kernel localization (mu_loc > 0.35), and D_4 spectral conditioning advantage across volumes.
+    #[test]
+    fn test_volume_scaling_localization_and_admissibility() {
+        let t5 = run_test5_volume_scaling(true, 20261212);
+        assert_eq!(t5.rows.len(), 8);
+        assert!(t5.all_volumes_admissible, "All multi-volume runs must stay strictly admissible");
+        assert!(t5.all_volumes_accepting, "All multi-volume HMC runs must accept");
+        assert!(t5.all_volumes_exponentially_local, "All volumes must exhibit mu_loc > 0.35");
+        assert!(t5.d4_lower_cond_every_volume, "D_4 must show lower cond(H_W^2) than Z^4 at every box");
+        assert!(t5.d4_higher_gap_every_volume, "D_4 must show wider H_W gap than Z^4 at every box");
+    }
+
+    /// Verifies Pfaffian sign-problem onset across coupling roughness: near-unity phase at smooth
+    /// barrier coupling and measurable |<exp(i theta)>_pq| < 0.999 degradation at rough coupling.
+    #[test]
+    fn test_sign_problem_roughness_onset_measured() {
+        let d4_ref = prepare_free_vacuum_ref(&Lattice4D::new(true, [2, 2, 2, 2]), 1.0);
+        let z4_ref = prepare_free_vacuum_ref(&Lattice4D::new(false, [2, 2, 2, 2]), 1.45);
+        let t6 = run_test6_sign_problem_roughness(true, &d4_ref, &z4_ref, 20261212);
+        assert_eq!(t6.points.len(), 8);
+        assert!(t6.d4_smooth_near_unity);
+        assert!(t6.z4_smooth_near_unity);
+        assert!(
+            t6.d4_sign_problem_onset_detected,
+            "D_4 rough coupling must exhibit measurable Pfaffian phase broadening"
+        );
+        assert!(
+            t6.z4_sign_problem_onset_detected,
+            "Z^4 rough coupling must exhibit measurable Pfaffian phase broadening"
+        );
+    }
+
+    /// End-to-end smoke suite verification (fast wall time and all physics checks pass).
     #[test]
     fn test_smoke_engine_end_to_end() {
         let payload = run_engine(true);
-        println!("smoke wall_ms = {:.1} ms | all_checks_passed = {}", payload.wall_ms, payload.all_checks_passed);
+        println!(
+            "smoke wall_ms = {:.1} ms | all_checks_passed = {}",
+            payload.wall_ms, payload.all_checks_passed
+        );
         assert!(
             payload.all_checks_passed,
             "All dynamical checks must pass: {:?}",
             payload.tier_c_honesty
         );
+        assert!(payload.tier_c_honesty.multi_volume_scaling_verified);
+        assert!(payload.tier_c_honesty.sign_problem_roughness_onset_measured);
         assert!(!payload.tier_c_honesty.infinite_volume_continuum_unquenched_chiral_gauge_proved);
         assert!(!payload.tier_c_honesty.exponential_volume_sign_problem_eliminated);
         assert!(!payload.tier_c_honesty.all_coupling_mirror_decoupling_proved);

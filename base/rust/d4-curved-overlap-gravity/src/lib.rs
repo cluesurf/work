@@ -628,22 +628,23 @@ fn build_curved_d4_hw_block(
 }
 
 /// Evaluates the exact Hermitian `H_W^2` and Neuberger overlap `K_ov = m_0^2 * D_ov^dag D_ov`
-/// heat traces on the curved 4D `D_4` complex, plus Ginsparg-Wilson / Hermiticity error diagnostics.
-fn overlap_and_hw_heat_traces(
+/// heat traces across multiple proper times `t_ov_values` in a single eigendecomposition pass
+/// on the curved 4D `D_4` complex, plus Ginsparg-Wilson / Hermiticity error diagnostics.
+fn overlap_and_hw_heat_traces_multi_t(
     l_0: usize,
     orbits: &[TransverseOrbit],
     u: &[f64],
     r_disc: &[f64],
     m0: f64,
     alpha_r: f64,
-    t_ov: f64,
+    t_ov_values: &[f64],
     t_hw: f64,
-) -> (f64, f64, f64, f64) {
+) -> (Vec<f64>, f64, f64, f64) {
     let gammas = euclidean_gammas();
     let g5_diag = [-1.0f64, -1.0f64, 1.0f64, 1.0f64];
     let dim = 4 * l_0;
 
-    let block_stats: Vec<(f64, f64, f64, f64)> = orbits
+    let block_stats: Vec<(Vec<f64>, f64, f64, f64)> = orbits
         .par_iter()
         .map(|orb| {
             let hw = build_curved_d4_hw_block(l_0, orb, u, r_disc, m0, alpha_r, &gammas);
@@ -699,31 +700,59 @@ fn overlap_and_hw_heat_traces(
             let gw_bound_violation = (-min_ov).max(max_ov - 4.0).max(0.0);
 
             let m0_sq = m0 * m0;
-            let tr_ov: f64 = eigs_ov
+            let tr_ov_vec: Vec<f64> = t_ov_values
                 .iter()
-                .map(|&lam| (-t_ov * m0_sq * lam).exp())
-                .sum::<f64>();
+                .map(|&t_ov| {
+                    orb.weight
+                        * eigs_ov
+                            .iter()
+                            .map(|&lam| (-t_ov * m0_sq * lam).exp())
+                            .sum::<f64>()
+                })
+                .collect();
 
-            (
-                orb.weight * tr_ov,
-                orb.weight * tr_hw2,
-                herm_err,
-                gw_bound_violation,
-            )
+            (tr_ov_vec, orb.weight * tr_hw2, herm_err, gw_bound_violation)
         })
         .collect();
 
-    let mut total_ov = 0.0;
+    let mut total_ov = vec![0.0; t_ov_values.len()];
     let mut total_hw2 = 0.0;
     let mut max_herm_err = 0.0f64;
     let mut max_gw_viol = 0.0f64;
-    for (ov, hw2, herr, gwv) in block_stats {
-        total_ov += ov;
+    for (ov_vec, hw2, herr, gwv) in block_stats {
+        for (i, val) in ov_vec.into_iter().enumerate() {
+            total_ov[i] += val;
+        }
         total_hw2 += hw2;
         max_herm_err = max_herm_err.max(herr);
         max_gw_viol = max_gw_viol.max(gwv);
     }
     (total_ov, total_hw2, max_herm_err, max_gw_viol)
+}
+
+/// Evaluates the exact Hermitian `H_W^2` and Neuberger overlap `K_ov = m_0^2 * D_ov^dag D_ov`
+/// heat traces on the curved 4D `D_4` complex, plus Ginsparg-Wilson / Hermiticity error diagnostics.
+fn overlap_and_hw_heat_traces(
+    l_0: usize,
+    orbits: &[TransverseOrbit],
+    u: &[f64],
+    r_disc: &[f64],
+    m0: f64,
+    alpha_r: f64,
+    t_ov: f64,
+    t_hw: f64,
+) -> (f64, f64, f64, f64) {
+    let (ov_vec, hw2, herr, gwv) = overlap_and_hw_heat_traces_multi_t(
+        l_0,
+        orbits,
+        u,
+        r_disc,
+        m0,
+        alpha_r,
+        &[t_ov],
+        t_hw,
+    );
+    (ov_vec[0], hw2, herr, gwv)
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -857,6 +886,393 @@ fn run_overlap_lichnerowicz_audit(is_smoke: bool) -> OverlapLichnerowiczAudit {
         attractive_point_count: attractive_count,
         canonical_m0_1_alpha0_neff: canonical_neff,
         scan_rows,
+    }
+}
+
+/// Unified effective induced-gravity coefficient combining `n_s` real scalars of nonminimal
+/// coupling `xi_h`, `n_f` Dirac-equivalent fermions each carrying curved-overlap coefficient
+/// `n_ov`, and `n_g` gauge vectors (`-4 n_g` with Kabat contact, `+2 n_g` bulk-only).
+pub fn unified_neff_total(
+    n_f: f64,
+    n_g: f64,
+    n_s: f64,
+    xi_h: f64,
+    n_ov: f64,
+    include_kabat_contact: bool,
+) -> f64 {
+    let c_g = if include_kabat_contact { -4.0 } else { 2.0 };
+    n_s * (1.0 - 6.0 * xi_h) + n_f * n_ov + c_g * n_g
+}
+
+/// Exact critical Higgs nonminimal coupling `xi_H^{crit}` solving `N_eff^{total} = 0` for `n_s > 0`.
+pub fn unified_xi_h_crit(
+    n_f: f64,
+    n_g: f64,
+    n_s: f64,
+    n_ov: f64,
+    include_kabat_contact: bool,
+) -> f64 {
+    assert!(n_s > 0.0, "n_s must be strictly positive for xi_H^crit");
+    let c_g = if include_kabat_contact { -4.0 } else { 2.0 };
+    (1.0 / 6.0) + (n_f * n_ov + c_g * n_g) / (6.0 * n_s)
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ProperTimeStabilityRow {
+    pub m0: f64,
+    pub alpha_r: f64,
+    pub neff_t_0_85: f64,
+    pub neff_t_1_25: f64,
+    pub neff_t_1_80: f64,
+    pub sign_t_0_85: String,
+    pub sign_t_1_25: String,
+    pub sign_t_1_80: String,
+    pub sign_invariant_across_t_ov: bool,
+    pub max_abs_spread_across_t_ov: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ZeroCrossingRow {
+    pub alpha_r: f64,
+    pub m0_zero_t_0_85: Option<f64>,
+    pub m0_zero_t_1_25: Option<f64>,
+    pub m0_zero_t_1_80: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct PhaseBoundaryPoint {
+    pub m0: f64,
+    pub alpha_r: f64,
+    pub n_ov_single_dirac: f64,
+    pub xi_h_crit_with_kabat: f64,
+    pub xi_h_crit_no_kabat: f64,
+    pub neff_total_xi0_with_kabat: f64,
+    pub neff_total_xiconf_with_kabat: f64,
+    pub neff_total_xi0_no_kabat: f64,
+    pub sign_xi0_with_kabat: String,
+    pub sign_xiconf_with_kabat: String,
+    pub min_scalars_at_xi0_with_kabat: usize,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct MatterSpectrumBenchmark {
+    pub label: String,
+    pub description: String,
+    pub n_s: f64,
+    pub n_f_dirac_equiv: f64,
+    pub n_g: f64,
+    pub continuum_xi_h_crit_with_kabat: f64,
+    pub continuum_xi_h_crit_no_kabat: f64,
+    pub continuum_w_spin_xi0_with_kabat: f64,
+    pub continuum_w_spin_xiconf_with_kabat: f64,
+    pub required_n_ov_for_attractive_xi0_with_kabat: f64,
+    pub required_n_ov_for_attractive_xiconf_with_kabat: f64,
+    pub phase_boundary_curve: Vec<PhaseBoundaryPoint>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct XiHSweepRow {
+    pub spectrum_label: String,
+    pub kernel_label: String,
+    pub m0: f64,
+    pub alpha_r: f64,
+    pub n_ov_single_dirac: f64,
+    pub xi_h: f64,
+    pub neff_total_with_kabat: f64,
+    pub neff_total_no_kabat: f64,
+    pub sign_with_kabat: String,
+    pub sign_no_kabat: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct UnifiedPhaseDiagramAudit {
+    pub l_0: usize,
+    pub l_perp: usize,
+    pub total_d4_sites: usize,
+    pub curvature_eps: f64,
+    pub probe_t_ov_values: Vec<f64>,
+    pub canonical_t_ov: f64,
+    pub m0_grid: Vec<f64>,
+    pub alpha_r_grid: Vec<f64>,
+    pub sign_invariant_point_count: usize,
+    pub total_grid_points: usize,
+    pub t_ov_stability_rows: Vec<ProperTimeStabilityRow>,
+    pub zero_crossing_m0_by_alpha_r: Vec<ZeroCrossingRow>,
+    pub benchmark_spectra: Vec<MatterSpectrumBenchmark>,
+    pub xi_h_sweep_rows: Vec<XiHSweepRow>,
+}
+
+fn sign_label(val: f64) -> String {
+    if val > 1e-12 {
+        "attractive".to_string()
+    } else if val < -1e-12 {
+        "repulsive".to_string()
+    } else {
+        "zero_boundary".to_string()
+    }
+}
+
+fn find_linear_zero_crossing(pairs: &[(f64, f64)]) -> Option<f64> {
+    for w in pairs.windows(2) {
+        let (x0, y0) = w[0];
+        let (x1, y1) = w[1];
+        if (y0 > 0.0 && y1 <= 0.0) || (y0 < 0.0 && y1 >= 0.0) {
+            let denom = y1 - y0;
+            if denom.abs() > 1e-15 {
+                let frac = -y0 / denom;
+                return Some(x0 + frac * (x1 - x0));
+            }
+        }
+    }
+    None
+}
+
+fn run_unified_phase_diagram_audit(is_smoke: bool) -> UnifiedPhaseDiagramAudit {
+    let (l_0, l_perp) = if is_smoke { (8, 8) } else { (10, 10) };
+    let total_sites = l_0 * l_perp * l_perp * l_perp / 2;
+    let orbits = d4_transverse_orbits(l_perp);
+    let eps = 0.10;
+    let t_ov_values = vec![0.85, 1.25, 1.80];
+    let canonical_t_ov = 1.25;
+    let t_hw = 0.85;
+
+    let (u_flat, r_flat, _) = conformal_profile_1d(l_0, 0.0);
+    let (u_curv, r_curv, int_r_per_perp) = conformal_profile_1d(l_0, eps);
+    let total_perp_weight: f64 = orbits.iter().map(|o| o.weight).sum();
+    let integrated_r = 2.0 * int_r_per_perp * total_perp_weight;
+
+    let m0_grid: Vec<f64> = vec![0.4, 0.55, 0.7, 0.85, 1.0, 1.2, 1.4, 1.6, 1.8];
+    let alpha_r_grid: Vec<f64> = vec![-0.25, 0.0, 0.15, 0.35];
+
+    let weyl_factors: Vec<f64> = t_ov_values
+        .iter()
+        .map(|&t| (4.0 * PI * t).powi(2))
+        .collect();
+
+    let mut t_ov_stability_rows = Vec::with_capacity(m0_grid.len() * alpha_r_grid.len());
+    let mut canonical_grid: Vec<(f64, f64, f64)> =
+        Vec::with_capacity(m0_grid.len() * alpha_r_grid.len());
+    let mut sign_invariant_count = 0usize;
+
+    // Store (m0, neff) per alpha_r and per t_ov index for root interpolation.
+    let mut by_alpha_t: Vec<[Vec<(f64, f64)>; 3]> =
+        vec![[Vec::new(), Vec::new(), Vec::new()]; alpha_r_grid.len()];
+
+    for &m0 in &m0_grid {
+        let (flat_ov_vec, _, _, _) = overlap_and_hw_heat_traces_multi_t(
+            l_0,
+            &orbits,
+            &u_flat,
+            &r_flat,
+            m0,
+            0.0,
+            &t_ov_values,
+            t_hw,
+        );
+        for (a_idx, &alpha_r) in alpha_r_grid.iter().enumerate() {
+            let (curv_ov_vec, _, _, _) = overlap_and_hw_heat_traces_multi_t(
+                l_0,
+                &orbits,
+                &u_curv,
+                &r_curv,
+                m0,
+                alpha_r,
+                &t_ov_values,
+                t_hw,
+            );
+            let mut neffs = [0.0f64; 3];
+            for ti in 0..3 {
+                let delta = curv_ov_vec[ti] - flat_ov_vec[ti];
+                neffs[ti] = -6.0 * weyl_factors[ti] * delta / (t_ov_values[ti] * integrated_r);
+                by_alpha_t[a_idx][ti].push((m0, neffs[ti]));
+            }
+            let s0 = sign_label(neffs[0]);
+            let s1 = sign_label(neffs[1]);
+            let s2 = sign_label(neffs[2]);
+            let invariant = s0 == s1 && s1 == s2;
+            if invariant {
+                sign_invariant_count += 1;
+            }
+            let min_n = neffs[0].min(neffs[1]).min(neffs[2]);
+            let max_n = neffs[0].max(neffs[1]).max(neffs[2]);
+
+            canonical_grid.push((m0, alpha_r, neffs[1]));
+            t_ov_stability_rows.push(ProperTimeStabilityRow {
+                m0,
+                alpha_r,
+                neff_t_0_85: neffs[0],
+                neff_t_1_25: neffs[1],
+                neff_t_1_80: neffs[2],
+                sign_t_0_85: s0,
+                sign_t_1_25: s1,
+                sign_t_1_80: s2,
+                sign_invariant_across_t_ov: invariant,
+                max_abs_spread_across_t_ov: max_n - min_n,
+            });
+        }
+    }
+
+    let zero_crossing_m0_by_alpha_r: Vec<ZeroCrossingRow> = alpha_r_grid
+        .iter()
+        .enumerate()
+        .map(|(a_idx, &alpha_r)| ZeroCrossingRow {
+            alpha_r,
+            m0_zero_t_0_85: find_linear_zero_crossing(&by_alpha_t[a_idx][0]),
+            m0_zero_t_1_25: find_linear_zero_crossing(&by_alpha_t[a_idx][1]),
+            m0_zero_t_1_80: find_linear_zero_crossing(&by_alpha_t[a_idx][2]),
+        })
+        .collect();
+
+    let spectra_specs: [(&str, &str, f64, f64, f64); 5] = [
+        (
+            "sm_minimal",
+            "Minimal Standard Model (1 Higgs doublet, 45 Weyl fermions, 12 gauge vectors)",
+            4.0,
+            22.5,
+            12.0,
+        ),
+        (
+            "sm_3nuR",
+            "Standard Model + 3 right-handed neutrinos (4 real scalars, 48 Weyl fermions, 12 gauge vectors)",
+            4.0,
+            24.0,
+            12.0,
+        ),
+        (
+            "su5_minimal",
+            "Minimal Georgi-Glashow SU(5) (24_R + 5_C = 34 real scalars, 45 Weyl fermions, 24 gauge vectors)",
+            34.0,
+            22.5,
+            24.0,
+        ),
+        (
+            "so10_minimal",
+            "Minimal non-SUSY SO(10) (10_R + 45_R + 16_C = 87 real scalars, 48 Weyl fermions, 45 gauge vectors)",
+            87.0,
+            24.0,
+            45.0,
+        ),
+        (
+            "sm_scalar_augmented",
+            "Scalar-augmented SM (16 real scalars, 45 Weyl fermions, 12 gauge vectors)",
+            16.0,
+            22.5,
+            12.0,
+        ),
+    ];
+
+    let benchmark_spectra: Vec<MatterSpectrumBenchmark> = spectra_specs
+        .iter()
+        .map(|&(label, desc, n_s, n_f, n_g)| {
+            let cont_xi_k = unified_xi_h_crit(n_f, n_g, n_s, 2.0, true);
+            let cont_xi_nk = unified_xi_h_crit(n_f, n_g, n_s, 2.0, false);
+            let cont_w_xi0 = unified_neff_total(n_f, n_g, n_s, 0.0, 2.0, true);
+            let cont_w_xiconf = unified_neff_total(n_f, n_g, n_s, 1.0 / 6.0, 2.0, true);
+            let req_nov_xi0 = (4.0 * n_g - n_s) / n_f;
+            let req_nov_xiconf = (4.0 * n_g) / n_f;
+
+            let phase_boundary_curve: Vec<PhaseBoundaryPoint> = canonical_grid
+                .iter()
+                .map(|&(m0, alpha_r, n_ov)| {
+                    let xi_k = unified_xi_h_crit(n_f, n_g, n_s, n_ov, true);
+                    let xi_nk = unified_xi_h_crit(n_f, n_g, n_s, n_ov, false);
+                    let neff_xi0_k = unified_neff_total(n_f, n_g, n_s, 0.0, n_ov, true);
+                    let neff_xiconf_k = unified_neff_total(n_f, n_g, n_s, 1.0 / 6.0, n_ov, true);
+                    let neff_xi0_nk = unified_neff_total(n_f, n_g, n_s, 0.0, n_ov, false);
+                    let non_scalar = n_f * n_ov - 4.0 * n_g;
+                    let min_s = if non_scalar > 0.0 {
+                        0
+                    } else {
+                        (-non_scalar).floor() as usize + 1
+                    };
+                    PhaseBoundaryPoint {
+                        m0,
+                        alpha_r,
+                        n_ov_single_dirac: n_ov,
+                        xi_h_crit_with_kabat: xi_k,
+                        xi_h_crit_no_kabat: xi_nk,
+                        neff_total_xi0_with_kabat: neff_xi0_k,
+                        neff_total_xiconf_with_kabat: neff_xiconf_k,
+                        neff_total_xi0_no_kabat: neff_xi0_nk,
+                        sign_xi0_with_kabat: sign_label(neff_xi0_k),
+                        sign_xiconf_with_kabat: sign_label(neff_xiconf_k),
+                        min_scalars_at_xi0_with_kabat: min_s,
+                    }
+                })
+                .collect();
+
+            MatterSpectrumBenchmark {
+                label: label.to_string(),
+                description: desc.to_string(),
+                n_s,
+                n_f_dirac_equiv: n_f,
+                n_g,
+                continuum_xi_h_crit_with_kabat: cont_xi_k,
+                continuum_xi_h_crit_no_kabat: cont_xi_nk,
+                continuum_w_spin_xi0_with_kabat: cont_w_xi0,
+                continuum_w_spin_xiconf_with_kabat: cont_w_xiconf,
+                required_n_ov_for_attractive_xi0_with_kabat: req_nov_xi0,
+                required_n_ov_for_attractive_xiconf_with_kabat: req_nov_xiconf,
+                phase_boundary_curve,
+            }
+        })
+        .collect();
+
+    let lookup_nov = |m0_target: f64, alpha_target: f64| -> f64 {
+        canonical_grid
+            .iter()
+            .find(|&&(m0, a, _)| {
+                (m0 - m0_target).abs() < 1e-12 && (a - alpha_target).abs() < 1e-12
+            })
+            .map(|&(_, _, v)| v)
+            .expect("canonical grid point present")
+    };
+
+    let representative_kernels = [
+        ("continuum_lichnerowicz", 0.0, 0.0, 2.0),
+        ("d4_overlap_m0_0.7_a0", 0.7, 0.0, lookup_nov(0.7, 0.0)),
+        ("d4_overlap_m0_1.0_a0", 1.0, 0.0, lookup_nov(1.0, 0.0)),
+        ("d4_overlap_m0_1.0_a0.15", 1.0, 0.15, lookup_nov(1.0, 0.15)),
+    ];
+    let xi_sweep = [-0.25, 0.0, 1.0 / 24.0, 1.0 / 12.0, 1.0 / 6.0, 0.25, 0.5];
+    let mut xi_h_sweep_rows = Vec::new();
+    for &(spec_label, _, n_s, n_f, n_g) in &spectra_specs[0..2] {
+        for &(kern_label, m0, alpha_r, n_ov) in &representative_kernels {
+            for &xi_h in &xi_sweep {
+                let with_k = unified_neff_total(n_f, n_g, n_s, xi_h, n_ov, true);
+                let no_k = unified_neff_total(n_f, n_g, n_s, xi_h, n_ov, false);
+                xi_h_sweep_rows.push(XiHSweepRow {
+                    spectrum_label: spec_label.to_string(),
+                    kernel_label: kern_label.to_string(),
+                    m0,
+                    alpha_r,
+                    n_ov_single_dirac: n_ov,
+                    xi_h,
+                    neff_total_with_kabat: with_k,
+                    neff_total_no_kabat: no_k,
+                    sign_with_kabat: sign_label(with_k),
+                    sign_no_kabat: sign_label(no_k),
+                });
+            }
+        }
+    }
+
+    let total_grid_points = t_ov_stability_rows.len();
+    UnifiedPhaseDiagramAudit {
+        l_0,
+        l_perp,
+        total_d4_sites: total_sites,
+        curvature_eps: eps,
+        probe_t_ov_values: t_ov_values,
+        canonical_t_ov,
+        m0_grid,
+        alpha_r_grid,
+        sign_invariant_point_count: sign_invariant_count,
+        total_grid_points,
+        t_ov_stability_rows,
+        zero_crossing_m0_by_alpha_r,
+        benchmark_spectra,
+        xi_h_sweep_rows,
     }
 }
 
@@ -1005,10 +1421,11 @@ fn run_sakharov_kabat_audit() -> SakharovKabatAudit {
     }
 }
 
-/// Builds a 2-local non-integrable tilted Heisenberg ring Hamiltonian on `n_qubits` qubits:
-/// `H = sum_{<i,j>} (Jx X_i X_j + Jy Y_i Y_j + Jz Z_i Z_j) + sum_i (hz Z_i + hx X_i)`.
-/// Stored as a real symmetric `2^n x 2^n` matrix (`Y_i Y_j` is purely real!).
-fn build_qubit_ring_hamiltonian(n_qubits: usize) -> Vec<f64> {
+/// Builds a 2-local non-integrable tilted Heisenberg Hamiltonian on `n_qubits` qubits
+/// for an arbitrary undirected interaction graph `edges`:
+/// `H = sum_{(i,j) in edges} (Jx X_i X_j + Jy Y_i Y_j + Jz Z_i Z_j) + sum_i (hz Z_i + hx X_i)`.
+/// Stored as a real symmetric `2^n x 2^n` matrix (`Y_i Y_j` is purely real).
+fn build_qubit_graph_hamiltonian(n_qubits: usize, edges: &[(usize, usize)]) -> Vec<f64> {
     let dim = 1usize << n_qubits;
     let mut h = vec![0.0f64; dim * dim];
     let jx = 1.0f64;
@@ -1017,7 +1434,6 @@ fn build_qubit_ring_hamiltonian(n_qubits: usize) -> Vec<f64> {
     let hz = 0.60f64;
     let hx = 0.35f64;
 
-    let n_edges = if n_qubits <= 2 { n_qubits - 1 } else { n_qubits };
     for basis in 0..dim {
         // 1-body Z and X fields
         let mut diag = 0.0f64;
@@ -1028,10 +1444,9 @@ fn build_qubit_ring_hamiltonian(n_qubits: usize) -> Vec<f64> {
             let flipped = basis ^ (1usize << q);
             h[basis * dim + flipped] += hx;
         }
-        // 2-body nearest-neighbor ring couplings
-        for e in 0..n_edges {
-            let i = e;
-            let j = (e + 1) % n_qubits;
+        // 2-body graph edges
+        for &(i, j) in edges {
+            assert!(i < n_qubits && j < n_qubits && i != j);
             let bi = (basis >> i) & 1;
             let bj = (basis >> j) & 1;
             let zi = if bi == 0 { 1.0 } else { -1.0 };
@@ -1045,6 +1460,98 @@ fn build_qubit_ring_hamiltonian(n_qubits: usize) -> Vec<f64> {
         h[basis * dim + basis] += diag;
     }
     h
+}
+
+fn ring_edges(n_qubits: usize) -> Vec<(usize, usize)> {
+    let n_edges = if n_qubits <= 2 { n_qubits - 1 } else { n_qubits };
+    (0..n_edges).map(|e| (e, (e + 1) % n_qubits)).collect()
+}
+
+/// Extracts all exact `D_4` nearest-neighbor edges (`|v_i - v_j|^2 = 2`) among a set of
+/// 4D `D_4` lattice vertices (verifying every vertex has even coordinate sum).
+fn d4_nearest_neighbor_edges(vertices: &[[i32; 4]]) -> Vec<(usize, usize)> {
+    for v in vertices {
+        assert_eq!(
+            (v[0] + v[1] + v[2] + v[3]).rem_euclid(2),
+            0,
+            "vertex {:?} must lie in D_4",
+            v
+        );
+    }
+    let mut edges = Vec::new();
+    for i in 0..vertices.len() {
+        for j in (i + 1)..vertices.len() {
+            let sq_dist: i32 = (0..4)
+                .map(|c| {
+                    let d = vertices[i][c] - vertices[j][c];
+                    d * d
+                })
+                .sum();
+            if sq_dist == 2 {
+                edges.push((i, j));
+            }
+        }
+    }
+    edges
+}
+
+/// Exact 4-site `D_4` regular tetrahedral simplex `K_4` (6 nearest-neighbor `D_4` edges).
+fn d4_k4_tetrahedron_edges() -> Vec<(usize, usize)> {
+    let verts = [
+        [0, 0, 0, 0],
+        [1, 1, 0, 0],
+        [1, 0, 1, 0],
+        [1, 0, 0, 1],
+    ];
+    let edges = d4_nearest_neighbor_edges(&verts);
+    assert_eq!(edges.len(), 6, "D_4 K_4 tetrahedron must have 6 edges");
+    edges
+}
+
+/// Exact 6-site `D_4` 24-cell octahedral facet `O_6 = K_{2,2,2}` (12 nearest-neighbor `D_4` edges).
+/// Vertices `{0,1,2}` form a triangular ridge `K_3`, and `{0,1,2,3}` form a 4-vertex double-triangle cap.
+fn d4_octahedron_facet_edges() -> Vec<(usize, usize)> {
+    let verts = [
+        [1, 1, 0, 0],
+        [1, 0, 1, 0],
+        [1, 0, 0, 1],
+        [1, -1, 0, 0],
+        [1, 0, -1, 0],
+        [1, 0, 0, -1],
+    ];
+    let edges = d4_nearest_neighbor_edges(&verts);
+    assert_eq!(edges.len(), 12, "D_4 octahedral facet must have 12 edges");
+    edges
+}
+
+/// Exact 8-site `D_4` octahedral bipyramid (6 octahedral facet sites plus origin and `(2,0,0,0)`
+/// apices, 24 exact nearest-neighbor `D_4` edges).
+fn d4_octahedral_bipyramid_edges() -> Vec<(usize, usize)> {
+    let verts = [
+        [1, 1, 0, 0],
+        [1, 0, 1, 0],
+        [1, 0, 0, 1],
+        [1, -1, 0, 0],
+        [1, 0, -1, 0],
+        [1, 0, 0, -1],
+        [0, 0, 0, 0],
+        [2, 0, 0, 0],
+    ];
+    let edges = d4_nearest_neighbor_edges(&verts);
+    assert_eq!(
+        edges.len(),
+        24,
+        "D_4 octahedral bipyramid must have 24 nearest-neighbor edges"
+    );
+    edges
+}
+
+fn induced_subsystem_edges(edges: &[(usize, usize)], n_a: usize) -> Vec<(usize, usize)> {
+    edges
+        .iter()
+        .copied()
+        .filter(|&(i, j)| i < n_a && j < n_a)
+        .collect()
 }
 
 /// Partial trace `rho_A = Tr_B(rho)` where `A` is the low `n_a` qubits (`d_a = 2^{n_a}`)
@@ -1071,8 +1578,12 @@ pub struct ModularWeightBreakdown {
     pub w_0_identity: f64,
     pub w_1_body: f64,
     pub w_2_body: f64,
+    pub w_3_body: f64,
+    pub w_ge4_body: f64,
     pub w_ge3_nonlocal: f64,
     pub w_total_traceless: f64,
+    pub w_3_fraction: f64,
+    pub w_ge4_fraction: f64,
     pub nonlocal_fraction: f64,
     pub parseval_residual: f64,
     pub reconstruction_error_exp_neg_k: f64,
@@ -1080,7 +1591,7 @@ pub struct ModularWeightBreakdown {
 }
 
 /// Decomposes Hermitian `K = -log(rho_A)` on `n_a` qubits into exact orthogonal Pauli weights
-/// `w_0`, `w_1`, `w_2`, `w_{>=3}` and checks `||exp(-K) - rho_A||_F` and Parseval's identity.
+/// `w_0`, `w_1`, `w_2`, `w_3`, `w_{>=4}` and checks `||exp(-K) - rho_A||_F` and Parseval's identity.
 fn analyze_qubit_modular_hamiltonian(n_a: usize, rho_a: &[C64]) -> ModularWeightBreakdown {
     let d_a = 1usize << n_a;
     let (eigs, vecs) = hermitian_eigen_sorted(d_a, rho_a);
@@ -1121,7 +1632,8 @@ fn analyze_qubit_modular_hamiltonian(n_a: usize, rho_a: &[C64]) -> ModularWeight
     let mut w_0 = 0.0f64;
     let mut w_1 = 0.0f64;
     let mut w_2 = 0.0f64;
-    let mut w_ge3 = 0.0f64;
+    let mut w_3 = 0.0f64;
+    let mut w_ge4 = 0.0f64;
     let d_a_f = d_a as f64;
 
     for code in 0..n_strings {
@@ -1175,11 +1687,23 @@ fn analyze_qubit_modular_hamiltonian(n_a: usize, rho_a: &[C64]) -> ModularWeight
             0 => w_0 += weight_sq,
             1 => w_1 += weight_sq,
             2 => w_2 += weight_sq,
-            _ => w_ge3 += weight_sq,
+            3 => w_3 += weight_sq,
+            _ => w_ge4 += weight_sq,
         }
     }
 
+    let w_ge3 = w_3 + w_ge4;
     let w_traceless = w_1 + w_2 + w_ge3;
+    let w_3_frac = if w_traceless > 0.0 {
+        w_3 / w_traceless
+    } else {
+        0.0
+    };
+    let w_ge4_frac = if w_traceless > 0.0 {
+        w_ge4 / w_traceless
+    } else {
+        0.0
+    };
     let nonlocal_frac = if w_traceless > 0.0 {
         w_ge3 / w_traceless
     } else {
@@ -1191,8 +1715,12 @@ fn analyze_qubit_modular_hamiltonian(n_a: usize, rho_a: &[C64]) -> ModularWeight
         w_0_identity: w_0,
         w_1_body: w_1,
         w_2_body: w_2,
+        w_3_body: w_3,
+        w_ge4_body: w_ge4,
         w_ge3_nonlocal: w_ge3,
         w_total_traceless: w_traceless,
+        w_3_fraction: w_3_frac,
+        w_ge4_fraction: w_ge4_frac,
         nonlocal_fraction: nonlocal_frac,
         parseval_residual,
         reconstruction_error_exp_neg_k: recon_err,
@@ -1202,9 +1730,12 @@ fn analyze_qubit_modular_hamiltonian(n_a: usize, rho_a: &[C64]) -> ModularWeight
 
 #[derive(Debug, Clone, Serialize)]
 pub struct ModularClusterRow {
+    pub topology: String,
     pub cluster_label: String,
     pub total_qubits: usize,
     pub subsystem_a_qubits: usize,
+    pub edge_count: usize,
+    pub subsystem_a_edge_count: usize,
     pub regime: String,
     pub parameter_label: String,
     pub breakdown: ModularWeightBreakdown,
@@ -1217,15 +1748,69 @@ pub struct ModularWeightAudit {
     pub local_gibbs_max_nonlocal_fraction: f64,
     pub global_gibbs_max_nonlocal_fraction: f64,
     pub dynamic_quench_max_nonlocal_fraction: f64,
+    pub ring_1d_max_w3_fraction: f64,
+    pub ring_1d_max_w4_fraction: f64,
+    pub d4_cluster_max_w3_fraction: f64,
+    pub d4_cluster_max_w4_fraction: f64,
+    pub d4_cluster_local_gibbs_max_nonlocal_fraction: f64,
+    pub d4_cluster_global_gibbs_max_nonlocal_fraction: f64,
+    pub d4_cluster_dynamic_quench_max_nonlocal_fraction: f64,
     pub rows: Vec<ModularClusterRow>,
 }
 
+struct ClusterSpec {
+    topology: &'static str,
+    label: String,
+    n_tot: usize,
+    n_a: usize,
+    edges: Vec<(usize, usize)>,
+}
+
 fn run_modular_weight_audit(is_smoke: bool) -> ModularWeightAudit {
-    let clusters: Vec<(usize, usize)> = if is_smoke {
+    let mut specs: Vec<ClusterSpec> = Vec::new();
+    let ring_clusters: Vec<(usize, usize)> = if is_smoke {
         vec![(4, 3), (6, 3), (6, 4), (8, 4)]
     } else {
         vec![(4, 3), (6, 3), (6, 4), (8, 3), (8, 4)]
     };
+    for (n_tot, n_a) in ring_clusters {
+        specs.push(ClusterSpec {
+            topology: "ring_1d",
+            label: format!("ring_N{}_nA{}", n_tot, n_a),
+            n_tot,
+            n_a,
+            edges: ring_edges(n_tot),
+        });
+    }
+    specs.push(ClusterSpec {
+        topology: "d4_k4_tetrahedron",
+        label: "d4_K4_N4_nA3".to_string(),
+        n_tot: 4,
+        n_a: 3,
+        edges: d4_k4_tetrahedron_edges(),
+    });
+    specs.push(ClusterSpec {
+        topology: "d4_octahedron_facet",
+        label: "d4_O6_N6_nA3".to_string(),
+        n_tot: 6,
+        n_a: 3,
+        edges: d4_octahedron_facet_edges(),
+    });
+    specs.push(ClusterSpec {
+        topology: "d4_octahedron_facet",
+        label: "d4_O6_N6_nA4".to_string(),
+        n_tot: 6,
+        n_a: 4,
+        edges: d4_octahedron_facet_edges(),
+    });
+    specs.push(ClusterSpec {
+        topology: "d4_octahedral_bipyramid",
+        label: "d4_O8_N8_nA4".to_string(),
+        n_tot: 8,
+        n_a: 4,
+        edges: d4_octahedral_bipyramid_edges(),
+    });
+
     let betas: Vec<f64> = if is_smoke {
         vec![0.5, 1.5]
     } else {
@@ -1243,15 +1828,28 @@ fn run_modular_weight_audit(is_smoke: bool) -> ModularWeightAudit {
     let mut local_gibbs_max_nl = 0.0f64;
     let mut global_gibbs_max_nl = 0.0f64;
     let mut dynamic_max_nl = 0.0f64;
+    let mut ring_max_w3 = 0.0f64;
+    let mut ring_max_w4 = 0.0f64;
+    let mut d4_max_w3 = 0.0f64;
+    let mut d4_max_w4 = 0.0f64;
+    let mut d4_local_max_nl = 0.0f64;
+    let mut d4_global_max_nl = 0.0f64;
+    let mut d4_dynamic_max_nl = 0.0f64;
 
-    for &(n_tot, n_a) in &clusters {
+    for spec in &specs {
+        let n_tot = spec.n_tot;
+        let n_a = spec.n_a;
         let d_tot = 1usize << n_tot;
         let d_a = 1usize << n_a;
         let d_b = 1usize << (n_tot - n_a);
-        let label = format!("N{}_nA{}", n_tot, n_a);
+        let is_d4 = spec.topology != "ring_1d";
+        let sub_edges = induced_subsystem_edges(&spec.edges, n_a);
+        let edge_count = spec.edges.len();
+        let sub_edge_count = sub_edges.len();
 
-        // 1. Control: strictly local 2-body Gibbs state directly on A (exact w_{>=3} = 0).
-        let h_a = build_qubit_ring_hamiltonian(n_a);
+        // 1. Control: strictly local 2-body Gibbs state directly on A using induced subgraph G[A]
+        // (exact w_3 = w_4 = 0).
+        let h_a = build_qubit_graph_hamiltonian(n_a, &sub_edges);
         let (eigs_a, vecs_a) = symmetric_eigen_sorted(d_a, &h_a);
         let beta_ctrl = 1.2f64;
         let e0_a = eigs_a[0];
@@ -1271,17 +1869,23 @@ fn run_modular_weight_audit(is_smoke: bool) -> ModularWeightAudit {
         max_recon_err = max_recon_err.max(bd_local.reconstruction_error_exp_neg_k);
         max_parseval = max_parseval.max(bd_local.parseval_residual);
         local_gibbs_max_nl = local_gibbs_max_nl.max(bd_local.nonlocal_fraction);
+        if is_d4 {
+            d4_local_max_nl = d4_local_max_nl.max(bd_local.nonlocal_fraction);
+        }
         rows.push(ModularClusterRow {
-            cluster_label: label.clone(),
+            topology: spec.topology.to_string(),
+            cluster_label: spec.label.clone(),
             total_qubits: n_tot,
             subsystem_a_qubits: n_a,
+            edge_count,
+            subsystem_a_edge_count: sub_edge_count,
             regime: "local_gibbs_control".to_string(),
             parameter_label: format!("beta={:.2}", beta_ctrl),
             breakdown: bd_local,
         });
 
         // Diagonalize global Hamiltonian H_{AB}.
-        let h_ab = build_qubit_ring_hamiltonian(n_tot);
+        let h_ab = build_qubit_graph_hamiltonian(n_tot, &spec.edges);
         let (eigs_ab, vecs_ab) = symmetric_eigen_sorted(d_tot, &h_ab);
         let e0_ab = eigs_ab[0];
 
@@ -1290,7 +1894,6 @@ fn run_modular_weight_audit(is_smoke: bool) -> ModularWeightAudit {
             let boltz: Vec<f64> = eigs_ab.iter().map(|&e| (-beta * (e - e0_ab)).exp()).collect();
             let z: f64 = boltz.iter().sum();
             let mut rho_a = vec![C0; d_a * d_a];
-            // Compute Tr_B(V diag(boltz/z) V^T) directly without materializing full d_tot^2 matrix.
             for a1 in 0..d_a {
                 for a2 in a1..d_a {
                     let mut acc = 0.0f64;
@@ -1309,10 +1912,21 @@ fn run_modular_weight_audit(is_smoke: bool) -> ModularWeightAudit {
             max_recon_err = max_recon_err.max(bd.reconstruction_error_exp_neg_k);
             max_parseval = max_parseval.max(bd.parseval_residual);
             global_gibbs_max_nl = global_gibbs_max_nl.max(bd.nonlocal_fraction);
+            if is_d4 {
+                d4_global_max_nl = d4_global_max_nl.max(bd.nonlocal_fraction);
+                d4_max_w3 = d4_max_w3.max(bd.w_3_fraction);
+                d4_max_w4 = d4_max_w4.max(bd.w_ge4_fraction);
+            } else {
+                ring_max_w3 = ring_max_w3.max(bd.w_3_fraction);
+                ring_max_w4 = ring_max_w4.max(bd.w_ge4_fraction);
+            }
             rows.push(ModularClusterRow {
-                cluster_label: label.clone(),
+                topology: spec.topology.to_string(),
+                cluster_label: spec.label.clone(),
                 total_qubits: n_tot,
                 subsystem_a_qubits: n_a,
+                edge_count,
+                subsystem_a_edge_count: sub_edge_count,
                 regime: "global_gibbs_reduced".to_string(),
                 parameter_label: format!("beta={:.2}", beta),
                 breakdown: bd,
@@ -1339,7 +1953,6 @@ fn run_modular_weight_audit(is_smoke: bool) -> ModularWeightAudit {
             *p /= z0_sum;
         }
 
-        // Precompute rho0 in eigenbasis: R_{m, n} = sum_x V_{x, m} diag_rho0[x] V_{x, n}.
         let mut rho0_eig = vec![0.0f64; d_tot * d_tot];
         for m in 0..d_tot {
             for n in m..d_tot {
@@ -1353,10 +1966,6 @@ fn run_modular_weight_audit(is_smoke: bool) -> ModularWeightAudit {
         }
 
         for &t in &quench_times {
-            // rho(t) = V (e^{-i E t} rho0_eig e^{+i E t}) V^T.
-            // Build evolved basis coefficients W_{x, m} = sum_n V_{x, n} (e^{-i E_n t} ...):
-            // Faster: let M_{m, n}(t) = rho0_eig[m, n] * exp(-i (E_m - E_n) t), then
-            // A_{x, n} = sum_m V_{x, m} M_{m, n}(t), and rho_{x, y}(t) = sum_n A_{x, n} V_{y, n}.
             let phases: Vec<C64> = eigs_ab
                 .iter()
                 .map(|&e| C64::new((-e * t).cos(), (-e * t).sin()))
@@ -1373,10 +1982,7 @@ fn run_modular_weight_audit(is_smoke: bool) -> ModularWeightAudit {
                 }
             }
 
-            // Partial trace directly into rho_A(t).
-            let mut rho_full_needed = false;
             let rho_a = if d_tot <= 64 {
-                rho_full_needed = true;
                 let mut rho_t = vec![C0; d_tot * d_tot];
                 for x in 0..d_tot {
                     for y in 0..d_tot {
@@ -1405,18 +2011,28 @@ fn run_modular_weight_audit(is_smoke: bool) -> ModularWeightAudit {
                 }
                 ra
             };
-            let _ = rho_full_needed;
 
             let bd = analyze_qubit_modular_hamiltonian(n_a, &rho_a);
             max_recon_err = max_recon_err.max(bd.reconstruction_error_exp_neg_k);
             max_parseval = max_parseval.max(bd.parseval_residual);
             if t > 0.0 {
                 dynamic_max_nl = dynamic_max_nl.max(bd.nonlocal_fraction);
+                if is_d4 {
+                    d4_dynamic_max_nl = d4_dynamic_max_nl.max(bd.nonlocal_fraction);
+                    d4_max_w3 = d4_max_w3.max(bd.w_3_fraction);
+                    d4_max_w4 = d4_max_w4.max(bd.w_ge4_fraction);
+                } else {
+                    ring_max_w3 = ring_max_w3.max(bd.w_3_fraction);
+                    ring_max_w4 = ring_max_w4.max(bd.w_ge4_fraction);
+                }
             }
             rows.push(ModularClusterRow {
-                cluster_label: label.clone(),
+                topology: spec.topology.to_string(),
+                cluster_label: spec.label.clone(),
                 total_qubits: n_tot,
                 subsystem_a_qubits: n_a,
+                edge_count,
+                subsystem_a_edge_count: sub_edge_count,
                 regime: "dynamic_unitary_quench".to_string(),
                 parameter_label: format!("t={:.2}", t),
                 breakdown: bd,
@@ -1430,6 +2046,13 @@ fn run_modular_weight_audit(is_smoke: bool) -> ModularWeightAudit {
         local_gibbs_max_nonlocal_fraction: local_gibbs_max_nl,
         global_gibbs_max_nonlocal_fraction: global_gibbs_max_nl,
         dynamic_quench_max_nonlocal_fraction: dynamic_max_nl,
+        ring_1d_max_w3_fraction: ring_max_w3,
+        ring_1d_max_w4_fraction: ring_max_w4,
+        d4_cluster_max_w3_fraction: d4_max_w3,
+        d4_cluster_max_w4_fraction: d4_max_w4,
+        d4_cluster_local_gibbs_max_nonlocal_fraction: d4_local_max_nl,
+        d4_cluster_global_gibbs_max_nonlocal_fraction: d4_global_max_nl,
+        d4_cluster_dynamic_quench_max_nonlocal_fraction: d4_dynamic_max_nl,
         rows,
     }
 }
@@ -1449,6 +2072,7 @@ pub struct AuditReport {
     pub mode: String,
     pub scalar_curvature_audit: ScalarCurvatureAudit,
     pub overlap_lichnerowicz_audit: OverlapLichnerowiczAudit,
+    pub unified_phase_diagram_audit: UnifiedPhaseDiagramAudit,
     pub sakharov_kabat_audit: SakharovKabatAudit,
     pub modular_weight_audit: ModularWeightAudit,
     pub tier_c_honesty: TierCHonesty,
@@ -1458,6 +2082,7 @@ pub struct AuditReport {
 pub fn run_audit(is_smoke: bool) -> AuditReport {
     let scalar_curvature_audit = run_scalar_curvature_audit(is_smoke);
     let overlap_lichnerowicz_audit = run_overlap_lichnerowicz_audit(is_smoke);
+    let unified_phase_diagram_audit = run_unified_phase_diagram_audit(is_smoke);
     let sakharov_kabat_audit = run_sakharov_kabat_audit();
     let modular_weight_audit = run_modular_weight_audit(is_smoke);
 
@@ -1466,7 +2091,7 @@ pub fn run_audit(is_smoke: bool) -> AuditReport {
         discrete_diffeomorphism_invariance_proved: false,
         continuum_unquenched_induced_gravity_limit_proved: false,
         local_modular_hamiltonian_in_interacting_dynamics_proved: false,
-        scope_summary: "Establishes finite-complex curved D4 heat-kernel a1 sign behavior, overlap Lichnerowicz bare-vs-regulated sign map, exact rational Sakharov-Kabat Standard Model spin sums, and explicit >=3-body nonlocal modular-weight growth in interacting clusters. Does NOT prove nonlinear 4D Einstein dynamics from a lattice or discrete diffeomorphism invariance.".to_string(),
+        scope_summary: "Establishes finite-complex curved D4 heat-kernel a1 sign behavior, unified curved-overlap spectral phase diagram across (m0, alpha_R, xi_H, N_f, N_g, N_s) and proper times t_ov, exact rational Sakharov-Kabat Standard Model spin sums, and explicit w_0/w_1/w_2/w_3/w_4 modular-weight decomposition on both 1D rings and D4-connectivity clusters. Does NOT prove nonlinear 4D Einstein dynamics from a lattice or discrete diffeomorphism invariance.".to_string(),
     };
 
     let mut report = AuditReport {
@@ -1478,6 +2103,7 @@ pub fn run_audit(is_smoke: bool) -> AuditReport {
         },
         scalar_curvature_audit,
         overlap_lichnerowicz_audit,
+        unified_phase_diagram_audit,
         sakharov_kabat_audit,
         modular_weight_audit,
         tier_c_honesty,
@@ -1705,6 +2331,118 @@ mod tests {
             "curvature-coupled m0=1.0, alpha_R=0.15 overlap kernel must flip attractive: {}",
             row_reg.overlap_neff_fermionic
         );
+    }
+
+    #[test]
+    fn test_unified_phase_diagram_and_proper_time_stability() {
+        let pd = run_unified_phase_diagram_audit(true);
+        assert_eq!(pd.probe_t_ov_values, vec![0.85, 1.25, 1.80]);
+        assert_eq!(pd.benchmark_spectra.len(), 5);
+        assert_eq!(pd.total_grid_points, pd.m0_grid.len() * pd.alpha_r_grid.len());
+        assert!(
+            pd.sign_invariant_point_count >= pd.total_grid_points - 4,
+            "overlap sign should be stable across t_ov in {{0.85, 1.25, 1.80}} away from zero crossing: {}/{}",
+            pd.sign_invariant_point_count,
+            pd.total_grid_points
+        );
+
+        // Exact continuum critical thresholds for all 5 benchmark matter spectra:
+        let find_spec = |label: &str| {
+            pd.benchmark_spectra
+                .iter()
+                .find(|s| s.label == label)
+                .expect(label)
+        };
+        assert!((find_spec("sm_minimal").continuum_xi_h_crit_with_kabat - (1.0 / 24.0)).abs() < 1e-12);
+        assert!((find_spec("sm_3nuR").continuum_xi_h_crit_with_kabat - (1.0 / 6.0)).abs() < 1e-12);
+        assert!((find_spec("su5_minimal").continuum_xi_h_crit_with_kabat - (-1.0 / 12.0)).abs() < 1e-12);
+        assert!((find_spec("so10_minimal").continuum_xi_h_crit_with_kabat - (-5.0 / 58.0)).abs() < 1e-12);
+        assert!(
+            (find_spec("sm_scalar_augmented").continuum_xi_h_crit_with_kabat - (13.0 / 96.0)).abs()
+                < 1e-12
+        );
+
+        // Exact zero crossing of N_eff^{total} at xi_H = xi_H^{crit} across every point and spectrum.
+        for spec in &pd.benchmark_spectra {
+            for pt in &spec.phase_boundary_curve {
+                let at_crit_k = unified_neff_total(
+                    spec.n_f_dirac_equiv,
+                    spec.n_g,
+                    spec.n_s,
+                    pt.xi_h_crit_with_kabat,
+                    pt.n_ov_single_dirac,
+                    true,
+                );
+                let at_crit_nk = unified_neff_total(
+                    spec.n_f_dirac_equiv,
+                    spec.n_g,
+                    spec.n_s,
+                    pt.xi_h_crit_no_kabat,
+                    pt.n_ov_single_dirac,
+                    false,
+                );
+                assert!(at_crit_k.abs() < 1e-10, "zero crossing mismatch (Kabat): {}", at_crit_k);
+                assert!(at_crit_nk.abs() < 1e-10, "zero crossing mismatch (bulk): {}", at_crit_nk);
+                // Kabat contact shifts xi_H^{crit} downward by exactly N_g / N_s.
+                let expected_shift = spec.n_g / spec.n_s;
+                assert!(
+                    ((pt.xi_h_crit_no_kabat - pt.xi_h_crit_with_kabat) - expected_shift).abs()
+                        < 1e-12
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn test_modular_explicit_w3_w4_and_d4_cluster_comparison() {
+        let mod_audit = run_modular_weight_audit(true);
+        assert!(mod_audit.d4_cluster_local_gibbs_max_nonlocal_fraction < 1e-20);
+        assert!(
+            mod_audit.ring_1d_max_w3_fraction > 1e-2,
+            "1D ring quench must generate explicit 3-body weight: {}",
+            mod_audit.ring_1d_max_w3_fraction
+        );
+        assert!(
+            mod_audit.ring_1d_max_w4_fraction > 1e-2,
+            "1D ring n_A=4 quench must generate explicit 4-body weight: {}",
+            mod_audit.ring_1d_max_w4_fraction
+        );
+        assert!(
+            mod_audit.d4_cluster_max_w3_fraction > 1e-2,
+            "D_4 cluster quench must generate explicit 3-body weight: {}",
+            mod_audit.d4_cluster_max_w3_fraction
+        );
+        assert!(
+            mod_audit.d4_cluster_max_w4_fraction > 1e-2,
+            "D_4 n_A=4 octahedral cluster quench must generate explicit 4-body weight: {}",
+            mod_audit.d4_cluster_max_w4_fraction
+        );
+        assert!(
+            mod_audit.d4_cluster_global_gibbs_max_nonlocal_fraction > 1e-3,
+            "D_4 global Gibbs reduced state must generate nonzero >=3-body weight: {}",
+            mod_audit.d4_cluster_global_gibbs_max_nonlocal_fraction
+        );
+
+        // Verify exact partition w_3 + w_ge4 = w_ge3_nonlocal and w_1 + w_2 + w_3 + w_ge4 = w_total_traceless.
+        for row in &mod_audit.rows {
+            let b = &row.breakdown;
+            assert!((b.w_3_body + b.w_ge4_body - b.w_ge3_nonlocal).abs() < 1e-11);
+            assert!(
+                (b.w_1_body + b.w_2_body + b.w_3_body + b.w_ge4_body - b.w_total_traceless).abs()
+                    < 1e-11
+            );
+            if row.subsystem_a_qubits == 3 {
+                assert!(
+                    b.w_ge4_body.abs() < 1e-15,
+                    "n_A=3 cannot have >=4-body weight: {}",
+                    b.w_ge4_body
+                );
+            }
+            if row.regime == "local_gibbs_control" {
+                assert!(b.w_3_body < 1e-18);
+                assert!(b.w_ge4_body < 1e-18);
+            }
+        }
     }
 
     #[test]
