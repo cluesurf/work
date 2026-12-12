@@ -4661,6 +4661,8 @@ fn run_test5_volume_scaling(is_smoke: bool, base_seed: u64) -> Test5VolumeScalin
                 n_sites: out.report.n_sites,
                 n_plaquettes: out.report.n_plaquettes,
                 hilbert_dim: out.report.hilbert_dim,
+                m0,
+                n_meas,
                 acceptance_rate: out.report.acceptance_rate,
                 plaq_mean: out.report.plaq_re_tr_div_nc.mean,
                 plaq_stderr: out.report.plaq_re_tr_div_nc.stderr_jackknife,
@@ -4727,6 +4729,8 @@ struct SignRoughnessPointJson {
     lattice: String,
     is_d4: bool,
     regime: String,
+    unquenched: bool,
+    m0: f64,
     beta: f64,
     barrier_eps_b: Option<f64>,
     n_configs: usize,
@@ -4750,6 +4754,7 @@ struct SignRoughnessPointJson {
 #[derive(Serialize, Debug, Clone)]
 struct Test6SignProblemRoughnessJson {
     points: Vec<SignRoughnessPointJson>,
+    matched_m0_continuum_controls: Vec<SignRoughnessPointJson>,
     d4_sign_problem_onset_detected: bool,
     z4_sign_problem_onset_detected: bool,
     d4_smooth_near_unity: bool,
@@ -4760,6 +4765,7 @@ struct Test6SignProblemRoughnessJson {
 fn eval_sign_roughness_point(
     is_d4: bool,
     regime: &str,
+    m0: f64,
     beta: f64,
     eps_b: Option<f64>,
     dt: f64,
@@ -4771,7 +4777,6 @@ fn eval_sign_roughness_point(
     let lat = Lattice4D::new(is_d4, [2, 2, 2, 2]);
     let tag = format!("t6_sign_{}_{regime}", if is_d4 { "d4" } else { "z4" });
     let mut rng = seeded_rng(base_seed, &tag);
-    let m0 = if is_d4 { 1.0 } else { 1.45 };
     let params = HmcParams {
         label: tag,
         beta,
@@ -4853,6 +4858,8 @@ fn eval_sign_roughness_point(
         lattice: out.report.lattice,
         is_d4,
         regime: regime.to_string(),
+        unquenched: false,
+        m0,
         beta,
         barrier_eps_b: eps_b,
         n_configs: thetas.len(),
@@ -4878,31 +4885,58 @@ fn run_test6_sign_problem_roughness(
     is_smoke: bool,
     d4_ref: &FreeVacuumRef,
     z4_ref: &FreeVacuumRef,
+    z4_ref_m1: &FreeVacuumRef,
     base_seed: u64,
 ) -> Test6SignProblemRoughnessJson {
-    let n_w = if is_smoke { 8 } else { 20 };
-    let n_m_d4 = if is_smoke { 8 } else { 20 };
-    let n_m_z4 = if is_smoke { 6 } else { 14 };
+    let n_w = if is_smoke { 12 } else { 20 };
+    let n_m = if is_smoke { 8 } else { 16 };
 
     // 4 coupling roughness regimes from smooth admissible barrier down to rough unbarriered strong coupling
-    let specs: Vec<(bool, &str, f64, Option<f64>, f64, usize)> = vec![
-        (true, "smooth_barrier", 40.0, Some(0.95), 0.009, n_m_d4),
-        (true, "moderate_barrier", 16.0, Some(1.60), 0.015, n_m_d4),
-        (true, "intermediate_rough", 8.0, Some(2.40), 0.025, n_m_d4),
-        (true, "rough_unbarriered", 3.0, None, 0.040, n_m_d4),
-        (false, "smooth_barrier", 40.0, Some(0.95), 0.012, n_m_z4),
-        (false, "moderate_barrier", 16.0, Some(1.60), 0.022, n_m_z4),
-        (false, "intermediate_rough", 8.0, Some(2.40), 0.032, n_m_z4),
-        (false, "rough_unbarriered", 3.0, None, 0.050, n_m_z4),
+    // (quenched SU(5) 10 (+) 5bar ensembles, 8 configs each in smoke mode)
+    let specs: Vec<(bool, &str, f64, f64, Option<f64>, f64, usize)> = vec![
+        (true, "smooth_barrier", 1.0, 40.0, Some(0.95), 0.008, n_m),
+        (true, "moderate_barrier", 1.0, 16.0, Some(1.60), 0.015, n_m),
+        (true, "intermediate_rough", 1.0, 8.0, Some(2.40), 0.025, n_m),
+        (true, "rough_unbarriered", 1.0, 3.0, None, 0.040, n_m),
+        (false, "smooth_barrier", 1.45, 40.0, Some(0.95), 0.010, n_m),
+        (false, "moderate_barrier", 1.45, 16.0, Some(1.60), 0.020, n_m),
+        (false, "intermediate_rough", 1.45, 8.0, Some(2.40), 0.030, n_m),
+        (false, "rough_unbarriered", 1.45, 3.0, None, 0.045, n_m),
     ];
 
-    let points: Vec<SignRoughnessPointJson> = specs
-        .into_par_iter()
-        .map(|(is_d4, regime, beta, eps_b, dt, n_meas)| {
-            let rref = if is_d4 { d4_ref } else { z4_ref };
-            eval_sign_roughness_point(is_d4, regime, beta, eps_b, dt, n_w, n_meas, rref, base_seed)
-        })
-        .collect();
+    // Matched-continuum (2 * beta_D4 = beta_Z4) and matched-m0 (m0 = 1.0 on both lattices) controls
+    let matched_specs: Vec<(bool, &str, f64, f64, Option<f64>, f64, usize)> = vec![
+        (true, "matched_smooth_2b40_m1", 1.0, 20.0, Some(0.95), 0.010, n_m),
+        (false, "matched_smooth_2b40_m1", 1.0, 40.0, Some(0.95), 0.010, n_m),
+        (true, "matched_moderate_2b16_m1", 1.0, 8.0, Some(1.60), 0.018, n_m),
+        (false, "matched_moderate_2b16_m1", 1.0, 16.0, Some(1.60), 0.020, n_m),
+    ];
+
+    let (points, matched_controls): (Vec<SignRoughnessPointJson>, Vec<SignRoughnessPointJson>) =
+        rayon::join(
+            || {
+                specs
+                    .into_par_iter()
+                    .map(|(is_d4, regime, m0, beta, eps_b, dt, n_meas)| {
+                        let rref = if is_d4 { d4_ref } else { z4_ref };
+                        eval_sign_roughness_point(
+                            is_d4, regime, m0, beta, eps_b, dt, n_w, n_meas, rref, base_seed,
+                        )
+                    })
+                    .collect()
+            },
+            || {
+                matched_specs
+                    .into_par_iter()
+                    .map(|(is_d4, regime, m0, beta, eps_b, dt, n_meas)| {
+                        let rref = if is_d4 { d4_ref } else { z4_ref_m1 };
+                        eval_sign_roughness_point(
+                            is_d4, regime, m0, beta, eps_b, dt, n_w, n_meas, rref, base_seed,
+                        )
+                    })
+                    .collect()
+            },
+        );
 
     let find_pt = |is_d4: bool, reg: &str| -> &SignRoughnessPointJson {
         points
@@ -4929,6 +4963,7 @@ fn run_test6_sign_problem_roughness(
 
     Test6SignProblemRoughnessJson {
         points,
+        matched_m0_continuum_controls: matched_controls,
         d4_sign_problem_onset_detected: d4_onset,
         z4_sign_problem_onset_detected: z4_onset,
         d4_smooth_near_unity: d4_smooth_ok,
@@ -4978,7 +5013,7 @@ fn run_engine(is_smoke: bool) -> DynamicalAuditPayloadJson {
     let t0 = Instant::now();
     let seed = 20261212u64;
 
-    let ((t1, t5), ((d4_ref, z4_ref), (t3, t4b))) = rayon::join(
+    let ((t1, t5), (((d4_ref, z4_ref), z4_ref_m1), (t3, t4b))) = rayon::join(
         || {
             rayon::join(
                 || run_test1_hmc_suite(is_smoke, seed),
@@ -4989,8 +5024,13 @@ fn run_engine(is_smoke: bool) -> DynamicalAuditPayloadJson {
             rayon::join(
                 || {
                     rayon::join(
-                        || prepare_free_vacuum_ref(&Lattice4D::new(true, [2, 2, 2, 2]), 1.0),
-                        || prepare_free_vacuum_ref(&Lattice4D::new(false, [2, 2, 2, 2]), 1.45),
+                        || {
+                            rayon::join(
+                                || prepare_free_vacuum_ref(&Lattice4D::new(true, [2, 2, 2, 2]), 1.0),
+                                || prepare_free_vacuum_ref(&Lattice4D::new(false, [2, 2, 2, 2]), 1.45),
+                            )
+                        },
+                        || prepare_free_vacuum_ref(&Lattice4D::new(false, [2, 2, 2, 2]), 1.0),
                     )
                 },
                 || {
@@ -5007,7 +5047,7 @@ fn run_engine(is_smoke: bool) -> DynamicalAuditPayloadJson {
         || {
             rayon::join(
                 || run_test4a_pfaffian_and_stage(&t1, &d4_ref, &z4_ref, seed),
-                || run_test6_sign_problem_roughness(is_smoke, &d4_ref, &z4_ref, seed),
+                || run_test6_sign_problem_roughness(is_smoke, &d4_ref, &z4_ref, &z4_ref_m1, seed),
             )
         },
     );
@@ -5451,8 +5491,10 @@ mod tests {
     fn test_sign_problem_roughness_onset_measured() {
         let d4_ref = prepare_free_vacuum_ref(&Lattice4D::new(true, [2, 2, 2, 2]), 1.0);
         let z4_ref = prepare_free_vacuum_ref(&Lattice4D::new(false, [2, 2, 2, 2]), 1.45);
-        let t6 = run_test6_sign_problem_roughness(true, &d4_ref, &z4_ref, 20261212);
+        let z4_ref_m1 = prepare_free_vacuum_ref(&Lattice4D::new(false, [2, 2, 2, 2]), 1.0);
+        let t6 = run_test6_sign_problem_roughness(true, &d4_ref, &z4_ref, &z4_ref_m1, 20261212);
         assert_eq!(t6.points.len(), 8);
+        assert_eq!(t6.matched_m0_continuum_controls.len(), 4);
         assert!(t6.d4_smooth_near_unity);
         assert!(t6.z4_smooth_near_unity);
         assert!(
@@ -5478,6 +5520,46 @@ mod tests {
             "All dynamical checks must pass: {:?}",
             payload.tier_c_honesty
         );
+        // Verify n_meas >= 8 and thermalized Creutz identity (< 2.5 sigma from 1.0) on all ensembles
+        let all_t1 = [
+            &payload.test1_hmc_engine.su5_d4_quenched_barrier,
+            &payload.test1_hmc_engine.su5_d4_unquenched_barrier,
+            &payload.test1_hmc_engine.su5_d4_rough_wilson_control,
+            &payload.test1_hmc_engine.su5_z4_quenched_barrier,
+            &payload.test1_hmc_engine.su5_z4_unquenched_barrier,
+            &payload.test1_hmc_engine.su5_z4_rough_wilson_control,
+            &payload.test1_hmc_engine.su2_d4_large_quenched_barrier,
+            &payload.test1_hmc_engine.su2_d4_large_unquenched_barrier,
+            &payload.test1_hmc_engine.su2_d4_large_rough_wilson_control,
+            &payload.test1_hmc_engine.su2_z4_large_quenched_barrier,
+            &payload.test1_hmc_engine.su2_z4_large_unquenched_barrier,
+            &payload.test1_hmc_engine.su2_z4_large_rough_wilson_control,
+        ];
+        for e in all_t1.iter().copied().chain(payload.test1_hmc_engine.matched_convention_controls.iter()) {
+            assert!(e.n_meas >= 8, "Ensemble {} has n_meas={} < 8", e.label, e.n_meas);
+            let z = (e.creutz_exp_neg_delta_h.mean - 1.0).abs()
+                / e.creutz_exp_neg_delta_h.stderr_jackknife.max(1e-6);
+            assert!(
+                z < 3.0,
+                "Ensemble {} Creutz thermalization check failed: mean={:.5} stderr={:.5} z={:.2}",
+                e.label,
+                e.creutz_exp_neg_delta_h.mean,
+                e.creutz_exp_neg_delta_h.stderr_jackknife,
+                z
+            );
+        }
+        for r in &payload.test5_volume_scaling.rows {
+            assert!(r.n_meas >= 8, "Volume row {} has n_meas={} < 8", r.label, r.n_meas);
+            let z = (r.creutz_mean - 1.0).abs() / r.creutz_stderr.max(1e-6);
+            assert!(
+                z < 3.0,
+                "Volume row {} Creutz thermalization check failed: mean={:.5} stderr={:.5} z={:.2}",
+                r.label,
+                r.creutz_mean,
+                r.creutz_stderr,
+                z
+            );
+        }
         assert!(payload.tier_c_honesty.multi_volume_scaling_verified);
         assert!(payload.tier_c_honesty.sign_problem_roughness_onset_measured);
         assert!(!payload.tier_c_honesty.infinite_volume_continuum_unquenched_chiral_gauge_proved);

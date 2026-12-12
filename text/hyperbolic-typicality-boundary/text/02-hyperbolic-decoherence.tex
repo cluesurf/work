@@ -3,15 +3,15 @@
 
 Decoherence in a finite closed system stalls when outgoing records crowd into a slowly growing boundary. In flat $d$-dimensional space, sites at graph distance $D$ grow polynomially as $O(D^{d-1})$. On a negatively curved tiling, boundary volume outpaces the interior at every step, supplying exponentially many fresh environment registers within a few causal ticks.
 
-In four-dimensional hyperbolic space, the paracompact honeycomb $\{3, 4, 3, 4\}$ is tiled by regular $24$-cells meeting four per triangular ridge, with flat cubic vertex figures $\{4, 3, 4\}$~\cite{coxeter1956}. Each $24$-cell has $24$ octahedral facets: the first shell around an origin cell holds $24$ neighbors, and every outward cell exposes at least $18$ strictly outward facets to the next shell~\cite{pollard2026work}. Outward shell occupancy therefore satisfies
+In four-dimensional hyperbolic space, the paracompact honeycomb $\{3, 4, 3, 4\}$ is tiled by regular $24$-cells meeting four per triangular ridge, with flat cubic vertex figures $\{4, 3, 4\}$~\cite{coxeter1956}. Each $24$-cell has $24$ octahedral facets, so the first word-metric shell holds $24$ neighbors. At depth $D \ge 2$, the exact $\{3, 4, 3, 4\}$ Coxeter shell sphere exhibits ridge-sharing $4$-cycles and grows strictly faster than a naive tree model (exact shell-$2$ size $456 > 432 = 24 \cdot 18$). Taking $18$ strictly outward facets per cell yields a conservative tree-branching lower-bound model beneath the exact shell counts~\cite{pollard2026work}:
 \begin{equation}
 \label{eq:shell-counts}
-N_{\mathrm{out}}(0) = 1,
+F_{\mathrm{branch}}(0) = 1,
 \qquad
-N_{\mathrm{out}}(D) = 24 \cdot 18^{D-1} \;\ge\; F(D) = 18^D
+F_{\mathrm{branch}}(D) = 24 \cdot 18^{D-1} \;\ge\; F(D) = 18^D
 \qquad (D \ge 1).
 \end{equation}
-Coupling a pointer basis $\{\lvert b \rangle : b \in \mathrm{Fin}\, m\}$ to $R > 0$ independent outward branches expanding to depth $D$ yields $C(R, D) = R \cdot 18^D$ classical pointer copies. Copying a fixed orthogonal pointer basis onto fresh registers respects linearity, whereas universal state cloning remains algebraically impossible even over $\mathbb{Q}^2$~\cite{wootters1982}.
+Coupling a pointer basis $\{\lvert b \rangle : b \in \mathrm{Fin}\, m\}$ to $R > 0$ independent outward branches expanding to depth $D$ yields $C(R, D) = R \cdot 18^D$ classical pointer copies. Copying a fixed orthogonal pointer basis onto fresh registers respects linearity, whereas universal state cloning remains algebraically impossible even over $\mathbb{Q}^2$~\cite{wootters1982}. Theorem~\ref{thm:shell-nocloning} formalizes the arithmetic super-polynomial growth and record-redundancy properties of the exponential floor $F(D) = 18^D$.
 
 \needspace{4\baselineskip}
 \begin{theorem}[Hyperbolic Shell Redundancy and Linear No-Cloning]
@@ -45,7 +45,16 @@ p_0 & \sqrt{p_0 p_1}\, \langle e_1 \vert e_0 \rangle^N \\
 \sqrt{p_0 p_1}\, \langle e_0 \vert e_1 \rangle^N & p_1
 \end{pmatrix}.
 \end{equation}
-Both global norm $\langle \Psi(N) \vert \Psi(N) \rangle = 1$ and reduced trace $\Tr(\rho_S(N)) = 1$ remain exact for all $N$, while off-diagonal coherence decays as $\lvert \rho_{01}(N) \rvert = \sqrt{p_0 p_1}\,\gamma^N$ and reduced purity $\Tr(\rho_S^2) = p_0^2 + p_1^2 + 2\lvert \rho_{01} \rvert^2$ converges to $p_0^2 + p_1^2$. Substituting the hyperbolic floor $N = 18^D$ yields double-exponential suppression in depth $D$:
+Both global norm and reduced trace remain exact at unity for every $N$, while off-diagonal coherence and reduced purity evolve as
+\begin{equation}
+\label{eq:norm-purity}
+\langle \Psi(N) \vert \Psi(N) \rangle = \Tr\bigl(\rho_S(N)\bigr) = 1,
+\qquad
+\lvert \rho_{01}(N) \rvert = \sqrt{p_0 p_1}\,\gamma^N,
+\qquad
+\Tr\bigl(\rho_S(N)^2\bigr) = p_0^2 + p_1^2 + 2\lvert \rho_{01}(N) \rvert^2,
+\end{equation}
+so purity converges monotonically to $p_0^2 + p_1^2$. Substituting the conservative floor $N = 18^D$ yields double-exponential suppression in depth $D$:
 \begin{equation}
 \label{eq:double-exp}
 \log_{10} \lvert \rho_{01}(18^D) \rvert \;=\; \tfrac{1}{2}\log_{10}(p_0 p_1) \;+\; 18^D \log_{10}(\gamma).
@@ -54,7 +63,7 @@ Table~\ref{tab:hyperbolic-shells} and Figure~\ref{fig:hyperbolic-decoherence} sh
 
 \begin{table}[tb]
 \centering
-\caption{Hyperbolic $\{3, 4, 3, 4\}$ shell counts and off-diagonal decay $\log_{10} \lvert \rho_{01}(18^D) \rvert$ for $(p_0, p_1) = (1/3, 2/3)$ at exact $\Tr(\rho_S) = 1$~\cite{pollard2026work}.}
+\caption{Conservative tree-branching model $F_{\mathrm{branch}}(D) = 24 \cdot 18^{D-1}$ (strictly below exact $\{3, 4, 3, 4\}$ Coxeter shells for $D \ge 2$), floor $18^D$, cumulative sum over $D' = 1 \dots D$ (excluding the origin cell $D = 0$), and off-diagonal decay $\log_{10} \lvert \rho_{01}(18^D) \rvert$ for $(p_0, p_1) = (1/3, 2/3)$ at exact $\Tr(\rho_S) = 1$~\cite{pollard2026work}.}
 \label{tab:hyperbolic-shells}
 \scriptsize
 \renewcommand{\arraystretch}{0.99}
@@ -63,7 +72,7 @@ Table~\ref{tab:hyperbolic-shells} and Figure~\ref{fig:hyperbolic-decoherence} sh
 \toprule
 & & & & \multicolumn{3}{c}{$\log_{10}\lvert\rho_{01}(18^D)\rvert$} \\
 \cmidrule(l){5-7}
-Depth $D$ & Floor $18^D$ & Outward $24{\cdot}18^{D-1}$ & Cumulative & $\gamma = 0.90$ & $\gamma = 0.75$ & $\gamma = 0.50$ \\
+Depth $D$ & Floor $18^D$ & Branch $24{\cdot}18^{D-1}$ & Cumulative & $\gamma = 0.90$ & $\gamma = 0.75$ & $\gamma = 0.50$ \\
 \midrule
 $1$ & $18$ & $24$ & $24$ & $-1.15$ & $-2.58$ & $-5.75$ \\
 $2$ & $324$ & $432$ & $456$ & $-15.15$ & $-40.81$ & $-97.86$ \\
@@ -80,7 +89,7 @@ $8$ & $11{,}019{,}960{,}576$ & $14{,}693{,}280{,}768$ & $15{,}557{,}591{,}400$ &
 \begin{tikzpicture}[>=Stealth, scale=0.66, transform shape]
   \draw[twZincRule, rounded corners=3pt, line width=0.6pt] (-0.25, -0.50) rectangle (16.45, 4.70);
 
-  \node[anchor=west, font=\small\bfseries, text=twZincInk] at (0.08, 4.34) {(a) Outward Shell Growth};
+  \node[anchor=west, font=\small\bfseries, text=twZincInk] at (0.08, 4.34) {(a) Conservative Branching Bounds};
 
   \draw[twZincInk, ->, line width=0.8pt] (1.35, 0.58) -- (7.20, 0.58);
   \draw[twZincInk, ->, line width=0.8pt] (1.35, 0.58) -- (1.35, 4.00);
@@ -90,7 +99,7 @@ $8$ & $11{,}019{,}960{,}576$ & $14{,}693{,}280{,}768$ & $15{,}557{,}591{,}400$ &
     \draw[twZincRule!60, line width=0.4pt] (1.36, \y) -- (7.05, \y);
     \node[anchor=east, font=\scriptsize, text=twZinc] at (1.20, \y) {$10^{\exp}$};
   }
-  \node[font=\scriptsize\bfseries, text=twZincInk, rotate=90] at (0.32, 2.25) {Shell count};
+  \node[font=\scriptsize\bfseries, text=twZincInk, rotate=90] at (0.32, 2.25) {Shell bound};
 
   \foreach \d/\x in {1/1.85, 2/2.82, 3/3.79, 4/4.76, 5/5.73, 6/6.70} {
     \draw[twZincInk, line width=0.6pt] (\x, 0.50) -- (\x, 0.58);
@@ -98,11 +107,11 @@ $8$ & $11{,}019{,}960{,}576$ & $14{,}693{,}280{,}768$ & $15{,}557{,}591{,}400$ &
   }
   \node[font=\scriptsize\bfseries, text=twZincInk] at (4.30, -0.16) {Causal shell depth $D$};
 
-  \draw[twViolet, line width=1.25pt] (1.85, 0.98) -- (2.82, 1.58) -- (3.79, 2.19) -- (4.76, 2.79) -- (5.73, 3.39) -- (6.70, 4.00);
-  \foreach \pt in {(1.85,0.98),(2.82,1.58),(3.79,2.19),(4.76,2.79),(5.73,3.39),(6.70,4.00)} {
+  \draw[twViolet, line width=1.25pt] (1.85, 0.98) -- (2.82, 1.59) -- (3.79, 2.19) -- (4.76, 2.79) -- (5.73, 3.39) -- (6.70, 4.00);
+  \foreach \pt in {(1.85,0.98),(2.82,1.59),(3.79,2.19),(4.76,2.79),(5.73,3.39),(6.70,4.00)} {
     \fill[twViolet] \pt circle (2.1pt);
   }
-  \node[anchor=west, font=\scriptsize\bfseries, text=twViolet] at (1.60, 3.68) {$\{3,4,3,4\}$ outward $24 \cdot 18^{D-1}$};
+  \node[anchor=west, font=\scriptsize\bfseries, text=twViolet] at (1.60, 3.68) {Branch model $24 \cdot 18^{D-1}$};
 
   \draw[twBlue, dashed, line width=1.05pt] (1.85, 0.92) -- (2.82, 1.53) -- (3.79, 2.13) -- (4.76, 2.73) -- (5.73, 3.33) -- (6.70, 3.94);
   \node[anchor=west, font=\scriptsize\bfseries, text=twBlue] at (1.60, 3.28) {Floor $18^D$ (dashed)};
@@ -155,7 +164,7 @@ $8$ & $11{,}019{,}960{,}576$ & $14{,}693{,}280{,}768$ & $15{,}557{,}591{,}400$ &
   \node[anchor=west, font=\scriptsize\bfseries, text=twEmerald] at (13.40, 1.38) {$\gamma = 0.90$};
   \node[anchor=west, font=\scriptsize, text=twZinc] at (11.70, 0.96) {$\Tr(\rho_S) = 1$ exact};
 \end{tikzpicture}
-\caption{Hyperbolic $\{3, 4, 3, 4\}$ shell growth and reduced-state decoherence~\cite{pollard2026work}. (a) Outward shell counts $24 \cdot 18^{D-1}$ and floor $18^D$ outpace a flat four-dimensional boundary $24 D^3$ by nearly four orders of magnitude by $D = 6$. (b) Tracing out $18^D$ copies drives $-\log_{10}\lvert\rho_{01}\rvert$ exponentially in $D$ across all overlaps $\gamma < 1$ while keeping $\Tr(\rho_S) = 1$ exact.}
+\caption{Conservative $\{3, 4, 3, 4\}$ branching bounds and reduced-state decoherence~\cite{pollard2026work}. (a) The conservative tree-branching bound $F_{\mathrm{branch}}(D) = 24 \cdot 18^{D-1}$ (below exact Coxeter shell counts at $D \ge 2$) and floor $18^D$ outpace a flat four-dimensional boundary $24 D^3$ by nearly four orders of magnitude by $D = 6$. (b) Tracing out $18^D$ copies drives $-\log_{10}\lvert\rho_{01}\rvert$ exponentially in $D$ across all overlaps $\gamma < 1$ while keeping $\Tr(\rho_S) = 1$ exact.}
 \label{fig:hyperbolic-decoherence}
 \end{figure}
 

@@ -1,7 +1,7 @@
 \section{Asynchronous Clocks}
 \label{sec:async}
 
-A natural reaction to preferred-foliation breaking is to abolish the global synchronization barrier altogether and let every lattice site tick on its own local clock. Does replacing synchronous steps with an asynchronous event-driven causal queue restore Lorentz symmetry, or does it merely trade global foliation artifacts for local update-order errors? Answering this cleanly requires an asynchronous integrator that remains strictly unitary without any global linear solve.
+A natural reaction to preferred-foliation breaking is to abolish the global synchronization barrier altogether and let every lattice site tick on its own local clock. To test whether an asynchronous event-driven causal queue improves spatial isotropy or merely trades synchronous barriers for local update-order errors within the non-relativistic (Galilean) Schr\"odinger propagation benchmark, we construct an asynchronous integrator that remains strictly unitary without any global linear solve.
 
 \subsection{Local Link Unitaries}
 
@@ -43,14 +43,22 @@ On any finite $V$-site lattice ($V > 0$) with local density $\rho_x = |\psi_x|^2
 \end{theorem}
 
 \begin{proof}
-Part~(1) follows from $\cos^2 \theta_x + \sin^2 \theta_x = 1$ at each site and induction over update compositions. Part~(2) applies Cauchy-Schwarz to $\sum_x \rho_x$, giving $(\sum_x \rho_x)^2 \le V \sum_x \rho_x^2$. For Part~(3), retaining only the $x_0$ term yields $\sum_x \rho_x^2 \ge \rho_{x_0}^2 \ge c_0^2 (\sum_x \rho_x)^2$, and dividing by $\mathrm{IPR}(\rho_{\mathrm{unif}}) = 1/V$ yields~\eqref{eq:ipr-sep}~\cite{pollard2026repo}.
+Part~(1) follows from $\cos^2 \theta_x + \sin^2 \theta_x = 1$ at each site and induction over update compositions. Part~(2) applies Cauchy--Schwarz to $\sum_x \rho_x$:
+\[
+\left(\sum_{x=1}^{V} \rho_x\right)^2 \;\le\; V \sum_{x=1}^{V} \rho_x^2.
+\]
+For Part~(3), retaining only the $x_0$ term yields
+\[
+\sum_{x=1}^{V} \rho_x^2 \;\ge\; \rho_{x_0}^2 \;\ge\; c_0^2 \left(\sum_{x=1}^{V} \rho_x\right)^2,
+\]
+and dividing by $\mathrm{IPR}(\rho_{\mathrm{unif}}) = 1/V$ yields~\eqref{eq:ipr-sep}~\cite{pollard2026repo}.
 \end{proof}
 
 \subsection{Causal Queue Dynamics}
 
 To drive asynchronous evolution without violating locality, we assign each site $x$ a deterministic local clock $t_x$ and heterogeneous local tick increment $\Delta t_x \in [0.85 \Delta t, 1.15 \Delta t]$ around mean tick $\Delta t = 0.04$, stored in integer microticks inside a binary min-heap. Popping the site $x$ with minimal $(t_x, \pi_x)$ automatically enforces strict causal neighbor ordering: because $t_x \le t_y$ for every neighbor $y \sim x$ before $x$ fires, advancing $t_x \mapsto t_x + \Delta t_x$ guarantees that the causal clock skew across every edge stays bounded by $|t_x - t_y| \le 1.15 \Delta t$.
 
-When site $x$ fires, it applies $U_e(\Delta t_x / 2)$ sequentially across all incident edges so each undirected link integrates half its step from each endpoint. Because adjacent link operators share a vertex, their commutator $[H_{e_1}, H_{e_2}] \ne 0$ generates a Baker-Campbell-Hausdorff (BCH) update-order residual whenever edges fire sequentially rather than simultaneously. We compare two deterministic tie-breaking policies on $L=6$ four-tori up to physical time $T = 1.12$ at $|\mathbf{k}| = 0.55$: a \emph{lexicographic ordered} queue ($\pi_x = x$, zero initial clock offset) and a \emph{hash-balanced symmetric} queue (SplitMix64 priority keys, initial clock offsets in $[0, 0.5 \Delta t)$, and alternating forward/reverse incident-link sweeps to cancel $O(\Delta t)$ directional sweep bias). Table~\ref{tab:async-live} records the live measurements.
+When site $x$ fires, it applies $U_e(\Delta t_x / 2)$ sequentially across all incident edges so each undirected link integrates half its step from each endpoint. Because adjacent link operators share a vertex, their commutator $[H_{e_1}, H_{e_2}] \ne 0$ generates a Baker--Campbell--Hausdorff (BCH) update-order residual whenever edges fire sequentially rather than simultaneously. We compare two deterministic tie-breaking policies on $L=6$ four-tori up to physical time $T = 1.12$ at $|\mathbf{k}| = 0.55$: a \emph{lexicographic ordered} queue ($\pi_x = x$, zero initial clock offset) and a \emph{hash-balanced symmetric} queue (SplitMix64 priority keys, initial clock offsets in $[0, 0.5 \Delta t)$, and alternating forward/reverse incident-link sweeps to cancel $O(\Delta t)$ directional sweep bias). Table~\ref{tab:async-live} records the live measurements.
 
 \begin{table}[tb]
 \centering

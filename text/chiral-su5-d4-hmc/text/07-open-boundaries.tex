@@ -1,16 +1,30 @@
 \section{Open Boundaries}
 \label{sec:open}
 
-Distinguishing what finite-volume formal and numerical audits genuinely establish from what remains open in continuum quantum field theory prevents conflating lattice conditioning gains with a full nonperturbative construction. Theorem~\ref{thm:scope} formalizes this separation directly in Lean~4 by pairing the upstream $\mathrm{SU}(5)$ anomaly-cancellation and barrier certificates with an explicit two-model counterexample proving that finite-volume positive-weight admissibility never implies a nonvanishing average chiral phase~\cite{pollard2026repo}.
+Distinguishing what finite-volume formal and numerical audits genuinely establish from what remains open in continuum quantum field theory prevents conflating lattice conditioning gains with a full nonperturbative construction. Theorem~\ref{thm:scope} formalizes this separation directly in Lean~4 by pairing the standard $\mathrm{SU}(5)$ anomaly-cancellation and barrier certificates with an explicit two-model counterexample proving that finite-volume positive-weight admissibility never implies a nonvanishing average chiral phase~\cite{pollard2026repo}.
 
 \needspace{4\baselineskip}
 \begin{theorem}[Verified Certificates and Scope Boundary]
 \label{thm:scope}
 The following structural certificates and separation boundary hold simultaneously:
 \begin{enumerate}
-\item (\emph{Upstream lattice and anomaly invariants}) In the anomaly-free $\mathrm{SU}(5)$ representation $\mathbf{10} \oplus \overline{\mathbf{5}}$, the cubic gauge anomaly cancels identically ($A(\mathbf{10}) + A(\overline{\mathbf{5}}) = 0$), while the free Wilson doubler mass reaches $5/3$ on $D_4$ versus $7$ on $\mathbb{Z}^4$ at $m_0 = 1$.
-\item (\emph{Concrete barrier and Loewner certificates}) At $\beta = 40$, $N_c = 5$, $\varepsilon_b = 1/60$, and $x = (1/120)^2$, the barrier action equals $S_b = (40 \cdot (1/120)^2 / 10)/(3/4)$ with spectral-gap floor $1 - 30\sqrt{x} > 1/2$, and at gap $\Delta = 1/2$ the exact sign Loewner matrix attains $L_{\sgn}(1/2, -1/2) = 2$.
-\item (\emph{Two-model sign-problem boundary}) Define the admissible finite ensemble predicate $\mathcal{A}(n, w, \theta) \equiv (Z_{\mathrm{pq}}(w) > 0 \land \forall i,\, w_i \ge 0)$. Both the coherent vacuum model $E_A = (2, (1,1), (0,0))$ and the phase-cancelled model $E_B = (2, (1,1), (0, \pi))$ satisfy $\mathcal{A}$, yet $\langle e^{i\theta}\rangle_{\mathrm{pq}}(E_A) = 1$ while $\langle e^{i\theta}\rangle_{\mathrm{pq}}(E_B) = 0$. Consequently,
+\item (\emph{Baseline lattice and anomaly invariants}) In the anomaly-free $\mathrm{SU}(5)$ representation $\mathbf{10} \oplus \overline{\mathbf{5}}$, the cubic gauge anomaly cancels identically,
+\begin{equation}
+\label{eq:anomaly-cancel}
+A(\mathbf{10}) + A(\overline{\mathbf{5}}) = 0,
+\end{equation}
+while the free Wilson doubler mass reaches $5/3$ on $D_4$ versus $7$ on $\mathbb{Z}^4$ at $m_0 = 1$.
+\item (\emph{Concrete barrier and Loewner certificates}) At $\beta = 40$, $N_c = 5$, $\varepsilon_b = 1/60$, and $x = (1/120)^2$, the barrier action and exact sign Loewner matrix satisfy
+\begin{equation}
+\label{eq:concrete-cert}
+S_b(x) = \frac{40\,(1/120)^2 / 10}{3/4}, \qquad 1 - 30\sqrt{x} > \frac{1}{2}, \qquad L_{\sgn}\!\left(\frac{1}{2}, -\frac{1}{2}\right) = 2.
+\end{equation}
+\item (\emph{Two-model sign-problem boundary}) Define the admissible finite ensemble predicate
+\begin{equation}
+\label{eq:adm-pred}
+\mathcal{A}(n, w, \theta) \equiv \Bigl(Z_{\mathrm{pq}}(w) > 0 \;\land\; \forall i,\, w_i \ge 0\Bigr).
+\end{equation}
+Both the coherent vacuum model $E_A = (2, (1,1), (0,0))$ and the phase-canceled model $E_B = (2, (1,1), (0, \pi))$ satisfy $\mathcal{A}$, yet $\langle e^{i\theta}\rangle_{\mathrm{pq}}(E_A) = 1$ while $\langle e^{i\theta}\rangle_{\mathrm{pq}}(E_B) = 0$. Consequently,
 \begin{equation}
 \label{eq:scope-boundary}
 \neg \Bigl(\forall E,\; \mathcal{A}(E) \implies \langle e^{i\theta}\rangle_{\mathrm{pq}}(E) \ne 0\Bigr).
@@ -19,7 +33,7 @@ The following structural certificates and separation boundary hold simultaneousl
 \end{theorem}
 
 \begin{proof}
-Parts~(1) and~(2) follow by direct rational evaluation from Theorems~\ref{thm:barrier} and~\ref{thm:loewner} and the upstream anomaly identity. For Part~(3), both $E_A$ and $E_B$ have $Z_{\mathrm{pq}} = 2 > 0$ and nonnegative weights $(1, 1)$, while $E_A$ yields $(1 + 1)/2 = 1$ and $E_B$ yields $(1 + e^{i\pi})/2 = 0$, refuting the universal implication~\eqref{eq:scope-boundary}~\cite{pollard2026repo}.
+Parts~(1) and~(2) follow by direct rational evaluation from Theorems~\ref{thm:barrier} and~\ref{thm:loewner} and the standard anomaly identity. For Part~(3), both $E_A$ and $E_B$ have $Z_{\mathrm{pq}} = 2 > 0$ and nonnegative weights $(1, 1)$, while $E_A$ yields $(1 + 1)/2 = 1$ and $E_B$ yields $(1 + e^{i\pi})/2 = 0$, refuting the universal implication~\eqref{eq:scope-boundary}~\cite{pollard2026repo}.
 \end{proof}
 
 \begin{table}[tb]

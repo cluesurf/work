@@ -3,24 +3,38 @@
 
 Envariance fixes the single-trial weight $p$, yet laboratory probabilities appear as empirical frequencies across $N$ repeated runs. A classic confusion in quantum foundations is to identify Born weight with unweighted branch counting~\cite{everett1957,caves2005}. Across $N$ binary measurements, the branching tree contains $2^N$ histories regardless of $p$: weighting every history equally always concentrates near frequency $1/2$, sending the unweighted fraction of Born-typical histories to zero whenever $p \ne 1/2$.
 
-Evaluating finite-$N$ typicality avoids infinite-tensor-product limits altogether. For rational $p \in (0, 1)$ and tolerance $\varepsilon > 0$, let $A_{N, p, \varepsilon} = \{k \in \{0, \dots, N\} : \lvert k/N - p \rvert \le \varepsilon\}$. The Born typicality weight, Born tail weight, and unweighted typical branch fraction are
+Evaluating finite-$N$ typicality avoids infinite-tensor-product limits altogether. The sums below compute classical finite-$N$ i.i.d.\ concentration under the envariance-fixed Born product measure $p^k (1 - p)^{N - k}$ rather than deriving that measure from frequency limits. For rational $p \in (0, 1)$ and tolerance $\varepsilon > 0$, define the typical index band and weights by
 \begin{align}
 \label{eq:typicality-defs}
+A_{N, p, \varepsilon} &\;=\; \bigl\{k \in \{0, \dots, N\} : \lvert k/N - p \rvert \le \varepsilon\bigr\}, \\
 W_{\mathrm{typ}}(N, \varepsilon) &\;=\; \sum_{k \in A_{N, p, \varepsilon}} \binom{N}{k} p^k (1 - p)^{N - k},
 \qquad
 W_{\mathrm{tail}}(N, \varepsilon) \;=\; 1 - W_{\mathrm{typ}}(N, \varepsilon), \\
 C_{\mathrm{typ}}(N, \varepsilon) &\;=\; 2^{-N} \sum_{k \in A_{N, p, \varepsilon}} \binom{N}{k}.
 \end{align}
-Letting $\DKL(a \,\|\, p) = a \ln(a/p) + (1 - a)\ln((1 - a)/(1 - p))$, every finite binomial ensemble obeys both the two-sided Chernoff--Kullback--Leibler bound and the Hoeffding bound~\cite{chernoff1952,hoeffding1963}:
+Using the binary Kullback--Leibler divergence and minimum tail exponent,
+\begin{equation}
+\label{eq:kl-def}
+\DKL(a \,\|\, p) = a \ln\frac{a}{p} + (1 - a)\ln\frac{1 - a}{1 - p},
+\qquad
+d_{\min}(p, \varepsilon) = \min\bigl\{\DKL(p - \varepsilon \,\|\, p),\; \DKL(p + \varepsilon \,\|\, p)\bigr\},
+\end{equation}
+every finite binomial ensemble obeys both the two-sided Chernoff--Kullback--Leibler bound and the Hoeffding bound~\cite{chernoff1952,hoeffding1963}:
 \begin{equation}
 \label{eq:hoeffding-chernoff}
 W_{\mathrm{tail}}(N, \varepsilon)
 \le B_{\mathrm{KL}}(N, p, \varepsilon)
 = e^{-N \DKL(p - \varepsilon \,\|\, p)} + e^{-N \DKL(p + \varepsilon \,\|\, p)}
 \le 2 e^{-N d_{\min}(p, \varepsilon)}
-\le 2 e^{-2 N \varepsilon^2},
+\le 2 e^{-2 N \varepsilon^2}.
 \end{equation}
-with $d_{\min}(p, \varepsilon) = \min\{\DKL(p - \varepsilon \,\|\, p),\, \DKL(p + \varepsilon \,\|\, p)\}$. For ternary weights $(p_0, p_1, p_2)$ under joint typicality $\max_i \lvert n_i/N - p_i \rvert \le \varepsilon$, marginal union bounds $\sum_{i=0}^{2} B_{\mathrm{KL}}(N, p_i, \varepsilon)$ and $6 e^{-2 N \varepsilon^2}$ govern the exact multinomial Born tail against $3^{-N}$ unweighted counting.
+For ternary weights $(p_0, p_1, p_2)$ under joint typicality $\max_i \lvert n_i/N - p_i \rvert \le \varepsilon$, marginal union bounds govern the exact multinomial Born tail against $3^{-N}$ unweighted counting:
+\begin{equation}
+\label{eq:ternary-union}
+W_{\mathrm{tail}}^{(3)}(N, \varepsilon)
+\;\le\; \sum_{i=0}^{2} B_{\mathrm{KL}}(N, p_i, \varepsilon)
+\;\le\; 6 e^{-2 N \varepsilon^2}.
+\end{equation}
 
 We combine checked $128$-bit integer arithmetic at $N \le 20$ (exact rational sums equal to $1$) with deterministic prefix log-factorial and separate typical/tail log-sum-exp sweeps across $N \in \{32, 64, 128, 256, 512\}$ at $\varepsilon \in \{1/8, 1/16\}$~\cite{pollard2026work}. At $N \in \{8, 16, 20\}$ the log-space evaluator matches exact integer arithmetic to better than $10^{-12}$, and normalization errors remain below $4 \times 10^{-12}$ through $N = 512$.
 
@@ -57,7 +71,7 @@ $(1/2,\, 1/8)$ & $512$ & $1 - 9.99{\times}10^{-9}$ & $9.986 \times 10^{-9}$ & $1
 
 \begin{table}[tb]
 \centering
-\caption{Exact integer small-$N$ binomial audit ($p = 1/3$, $\varepsilon = 1/8$) and large-$N$ log-space trinomial sweep for $(1/2, 1/3, 1/6)$ with marginal union Chernoff--KL and Hoeffding bounds~\cite{pollard2026work}.}
+\caption{Exact integer small-$N$ binomial audit ($p = 1/3$, $\varepsilon = 1/8$) and large-$N$ log-space trinomial sweep for $(1/2, 1/3, 1/6)$ with marginal union Chernoff--KL and Hoeffding bounds capped at $\min(1, \cdot)$ for small $N$~\cite{pollard2026work}.}
 \label{tab:trinomial-and-exact}
 \scriptsize
 \renewcommand{\arraystretch}{0.98}

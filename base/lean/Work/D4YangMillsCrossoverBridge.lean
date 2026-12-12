@@ -10,6 +10,7 @@ public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Work.Base.D4Roots
+public import Work.Base.LinearAlgebra
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -32,22 +33,25 @@ under Hurwitz prime blocking:
 2. Exact local gauge covariance of 2-step and 3-step group-valued link products in any group `G`
    and weighted parallel-path sums (including the 15 shortest 3-step Hurwitz Voronoi-bridge paths)
    in any associative ring `R`, together with exact triangle plaquette conjugation covariance.
-3. Exact rational comparison of strong-coupling Kotecky-Preiss / Dobrushin polymer thresholds and
-   weak-coupling small-field Peierls thresholds on 3-edge `D_4` triangles (`Delta_p = 21`,
-   `4/g_0^2 = 2 beta_{D_4}`) versus 4-edge `Z^4` squares (`Delta_p = 20`, `4/g_0^2 = beta_{Z^4}`),
-   including the explicit minimal 3-cell polymer weight comparison `w^6 < w^4` for `0 < w < 1`.
+3. Exact unit-consistent rational comparison of strong-coupling Kotecky-Preiss / Dobrushin polymer
+   thresholds and heuristic single-plaquette Peierls small-field thresholds on 3-edge `D_4`
+   triangles (`Delta_p = 21`, `4/g_0^2 = 2 beta_{D_4}`) versus 4-edge `Z^4` squares
+   (`Delta_p = 20`, `4/g_0^2 = beta_{Z^4}`), including the matched-continuum strong-coupling
+   extension `21/11`, the scale-invariant window ratios `792 > 756`, and the explicit minimal
+   3-cell polymer weight comparison `w^6 < w^4` for `0 < w < 1`.
 4. Formal crossover-window scope honesty theorem proving that certifying a mass gap for
    `beta <= beta_strong` and small-field RG stability for `beta >= beta_weak` (`beta_strong < beta_weak`)
    leaves the open intermediate interval `(beta_strong, beta_weak)` strictly uncertified unless an
-   explicit uniform intermediate bridge holds.
+   explicit uniform intermediate bridge holds (over `R`).
 5. Elementary modular-arithmetic proofs of strict infinite order (`R^n != I` for all `n >= 1`)
-   for both norm-5 (`(3 + 4i)^n` and `R_{q_5} = (1 / sqrt(5)) M_{q_5} in SO(4)`) and norm-13
-   (`(5 + 12i)^n` and `R_{q_13} = (1 / sqrt(13)) M_{q_13} in SO(4)`) Hurwitz blocking rotations,
-   ruling out periodic axis lock-in across arbitrary RG iteration depths.
+   and `SO(4)` membership (`det = 1`, `R R^T = I_4`) for both norm-5 (`matQ5.det = 25`,
+   `R_{q_5} = (1 / sqrt(5)) M_{q_5}`) and norm-13 (`matQ13.det = 169`,
+   `R_{q_13} = (1 / sqrt(13)) M_{q_13}`) Hurwitz blocking rotations, ruling out periodic axis
+   lock-in across arbitrary RG iteration depths within their generated `SO(2) subset SO(4)` subgroup.
 6. Exact preservation of the `D_4` spherical 5-design (`sum_r (r'_i)^4 = 3 sum_r (r'_i)^2 (r'_j)^2`
    and quartic `O(4)` contraction `sum_r (r' . k)^4 = 12 c^2 (sum k_mu^2)^2`) under every scaled-orthogonal
-   `4 x 4` transformation `Q Q^T = c I_4` over `R` and `Q`, instantiated for `R_{q_5}`, `R_{q_13}`,
-   and `M_{q_5}`.
+   `4 x 4` transformation `Q Q^T = c I_4` over `R` and `Q`, instantiated for ALL iteration depths
+   `n : N` of `R_{q_5}^n` and `R_{q_13}^n`.
 
 Does not prove: Existence of a continuum 4D Yang-Mills mass gap, analytic closure of the
 intermediate-coupling window `(beta_strong, beta_weak)` uniformly in volume, or non-perturbative
@@ -251,8 +255,15 @@ def contStrongD4Rat : ℚ := 2 * betaStrongD4Rat
 /-- Matched continuum bare coupling `4 / g_0^2 = beta_{Z^4}` at `betaStrongZ4Rat`. -/
 def contStrongZ4Rat : ℚ := betaStrongZ4Rat
 
-/-- Conservative rational lower envelope of the Balaban small-field Peierls threshold (`4 ln 21 > 12`). -/
+/-- Conservative rational lower envelope of the heuristic single-plaquette Peierls small-field
+    threshold (`4 ln(1 + Delta_p) > 12` on both lattices). -/
 def betaWeakRat : ℚ := 12
+
+/-- Matched continuum bare coupling `4 / g_0^2 = 2 * beta_{D_4}` at `betaWeakRat`. -/
+def contWeakD4Rat : ℚ := 2 * betaWeakRat
+
+/-- Matched continuum bare coupling `4 / g_0^2 = beta_{Z^4}` at `betaWeakRat`. -/
+def contWeakZ4Rat : ℚ := betaWeakRat
 
 private theorem polymer_pow6_lt_pow4 (w : ℚ) (h0 : 0 < w) (h1 : w < 1) :
     w ^ 6 < w ^ 4 := by
@@ -264,15 +275,16 @@ private theorem polymer_pow6_lt_pow4 (w : ℚ) (h0 : 0 < w) (h1 : w < 1) :
   have hpow : w ^ 6 = w ^ 4 * w ^ 2 := by ring
   linarith
 
-/-- Theorem 3 (Rational Strong-Coupling vs Weak-Coupling Window on `D_4` Triangles vs `Z^4` Squares):
+/-- Theorem 3 (Unit-Consistent Rational Strong-Coupling vs Weak-Coupling Window on `D_4` vs `Z^4`):
     1. Exact edge-adjacency coordination identities `3 * (8 - 1) = 21` on `D_4` and
        `4 * (6 - 1) = 20` on `Z^4`.
     2. Explicit positive rational strong-coupling bounds `betaStrongD4Rat = 1/66` and
        `betaStrongZ4Rat = 1/63`, with matched continuum strong-coupling extension
-       `contStrongD4Rat / contStrongZ4Rat = 21 / 11 > 1`.
-    3. Exact unbridged crossover-gap strict inequalities `betaStrongD4Rat < betaWeakRat` and
-       `betaStrongZ4Rat < betaWeakRat`, with explicit gap ratios `792`, `756`, and fixed-continuum
-       window ratio `396 < 756`.
+       `contStrongD4Rat = (21 / 11) * contStrongZ4Rat > contStrongZ4Rat`.
+    3. Unit-consistent scale-invariant crossover-window ratios: converting both strong and heuristic
+       single-plaquette Peierls weak thresholds to matched continuum units `4/g_0^2` yields
+       `contWeakD4Rat / contStrongD4Rat = (2 * betaWeakRat) / contStrongD4Rat = 792 > 756 =
+       contWeakZ4Rat / contStrongZ4Rat`, matching the raw lattice ratios `betaWeakRat / betaStrong`.
     4. Exact minimal 3-cell polymer weight trade-off: for every `0 < w < 1`, the 6-face cube weight
        `w^6` on `Z^4` is strictly smaller than the 4-face tetrahedron weight `w^4` on `D_4`. -/
 theorem thm_dymc_triangle_vs_square_plaquette_dobrushin_window :
@@ -280,17 +292,21 @@ theorem thm_dymc_triangle_vs_square_plaquette_dobrushin_window :
       z4EdgesPerPlaq * (z4PlaqsPerEdge - 1) = z4AdjPlaqs) ∧
     (0 < betaStrongD4Rat ∧ 0 < betaStrongZ4Rat ∧
       contStrongZ4Rat < contStrongD4Rat ∧
+      contStrongD4Rat = (21 / 11 : ℚ) * contStrongZ4Rat ∧
       contStrongD4Rat / contStrongZ4Rat = 21 / 11) ∧
     (betaStrongD4Rat < betaWeakRat ∧
       betaStrongZ4Rat < betaWeakRat ∧
       betaWeakRat / betaStrongD4Rat = 792 ∧
       betaWeakRat / betaStrongZ4Rat = 756 ∧
-      betaWeakRat / contStrongD4Rat = 396 ∧
-      betaWeakRat / contStrongD4Rat < betaWeakRat / contStrongZ4Rat) ∧
+      (2 * betaWeakRat) / contStrongD4Rat = 792 ∧
+      contWeakD4Rat / contStrongD4Rat = 792 ∧
+      contWeakZ4Rat / contStrongZ4Rat = 756 ∧
+      contWeakZ4Rat / contStrongZ4Rat < contWeakD4Rat / contStrongD4Rat) ∧
     (∀ w : ℚ, 0 < w → w < 1 → w ^ 6 < w ^ 4) := by
   refine ⟨⟨by decide, by decide⟩, ?_, ?_, polymer_pow6_lt_pow4⟩
   · norm_num [contStrongD4Rat, contStrongZ4Rat, betaStrongD4Rat, betaStrongZ4Rat]
-  · norm_num [contStrongD4Rat, contStrongZ4Rat, betaStrongD4Rat, betaStrongZ4Rat, betaWeakRat]
+  · norm_num [contStrongD4Rat, contStrongZ4Rat, contWeakD4Rat, contWeakZ4Rat,
+      betaStrongD4Rat, betaStrongZ4Rat, betaWeakRat]
 
 /-! ## Section 4: Candid Analytic Scope Boundary for the Open Intermediate Crossover Window -/
 
@@ -303,7 +319,7 @@ theorem thm_dymc_triangle_vs_square_plaquette_dobrushin_window :
     3. This open-gap obstruction applies directly to the `D_4` rational thresholds
        `betaStrongD4Rat = 1/66 < 12 = betaWeakRat`.
     4. Conversely, adjoining an explicit uniform intermediate bridge `P_bridge` on
-       `(beta_strong, beta_weak)` yields complete coverage across all rational couplings `beta : Q`. -/
+       `(beta_strong, beta_weak)` yields complete coverage across all real couplings `beta : R`. -/
 theorem thm_dymc_crossover_window_open_gap_honesty :
     (∀ β_strong β_weak : ℝ, β_strong < β_weak →
       β_strong < (β_strong + β_weak) / 2 ∧
@@ -314,11 +330,11 @@ theorem thm_dymc_crossover_window_open_gap_honesty :
         ¬ P_gap ((β_strong + β_weak) / 2) ∧
         ¬ P_rg ((β_strong + β_weak) / 2)) ∧
     ((betaStrongD4Rat : ℝ) < (betaWeakRat : ℝ)) ∧
-    (∀ (β_strong β_weak : ℚ) (P_gap P_bridge P_rg : ℚ → Prop),
-      (∀ β : ℚ, β ≤ β_strong → P_gap β) →
-      (∀ β : ℚ, β_strong < β → β < β_weak → P_bridge β) →
-      (∀ β : ℚ, β_weak ≤ β → P_rg β) →
-      ∀ β : ℚ, P_gap β ∨ P_bridge β ∨ P_rg β) := by
+    (∀ (β_strong β_weak : ℝ) (P_gap P_bridge P_rg : ℝ → Prop),
+      (∀ β : ℝ, β ≤ β_strong → P_gap β) →
+      (∀ β : ℝ, β_strong < β → β < β_weak → P_bridge β) →
+      (∀ β : ℝ, β_weak ≤ β → P_rg β) →
+      ∀ β : ℝ, P_gap β ∨ P_bridge β ∨ P_rg β) := by
   refine ⟨?_, ?_, ?_⟩
   · intro β_strong β_weak hlt
     refine ⟨by linarith, by linarith,
@@ -618,17 +634,91 @@ private theorem rotQ13Real_infinite_order (n : ℕ) (hn : 1 ≤ n) :
   have hden : (1 / (13 : ℝ) ^ n) ≠ 0 := by positivity
   exact mul_ne_zero hden hbR hentry
 
+private theorem rotQ5Real_mul_transpose :
+    rotQ5Real * rotQ5Real.transpose = (1 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ) := by
+  have hsq : (Real.sqrt (5 : ℝ))⁻¹ ^ 2 = (1 / 5 : ℝ) := by
+    rw [sq, ← mul_inv, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 5)]
+    norm_num
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [rotQ5Real, matQ5, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four] <;>
+    ring_nf <;> (try rw [hsq]) <;> norm_num
+
+private theorem rotQ13Real_mul_transpose :
+    rotQ13Real * rotQ13Real.transpose = (1 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ) := by
+  have hsq : (Real.sqrt (13 : ℝ))⁻¹ ^ 2 = (1 / 13 : ℝ) := by
+    rw [sq, ← mul_inv, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 13)]
+    norm_num
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [rotQ13Real, matQ13, blockRot2, Matrix.mul_apply, Matrix.transpose_apply,
+      Fin.sum_univ_four] <;>
+    ring_nf <;> (try rw [hsq]) <;> norm_num
+
+private theorem rotQ5Real_det : rotQ5Real.det = 1 := by
+  have hsq : (Real.sqrt (5 : ℝ))⁻¹ ^ 2 = (1 / 5 : ℝ) := by
+    rw [sq, ← mul_inv, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 5)]
+    norm_num
+  have hDetEq : rotQ5Real.det = 25 * ((Real.sqrt (5 : ℝ))⁻¹ ^ 2) ^ 2 := by
+    rw [Work.Base.LA.det_fin4_eq_sum]
+    simp [rotQ5Real, matQ5]
+    ring
+  rw [hDetEq, hsq]
+  norm_num
+
+private theorem rotQ13Real_det : rotQ13Real.det = 1 := by
+  have hsq : (Real.sqrt (13 : ℝ))⁻¹ ^ 2 = (1 / 13 : ℝ) := by
+    rw [sq, ← mul_inv, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 13)]
+    norm_num
+  have hDetEq : rotQ13Real.det = 169 * ((Real.sqrt (13 : ℝ))⁻¹ ^ 2) ^ 2 := by
+    rw [Work.Base.LA.det_fin4_eq_sum]
+    simp [rotQ13Real, matQ13, blockRot2]
+    ring
+  rw [hDetEq, hsq]
+  norm_num
+
+private theorem orth_pow_mul_transpose (R : Matrix (Fin 4) (Fin 4) ℝ)
+    (hOrth : R * R.transpose = (1 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ)) (n : ℕ) :
+    (R ^ n) * (R ^ n).transpose = (1 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ) := by
+  have h1 : R * R.transpose = 1 := by
+    simpa only [one_smul] using hOrth
+  have hPow : ∀ m : ℕ, (R ^ m) * (R ^ m).transpose = 1 := by
+    intro m
+    induction m with
+    | zero =>
+      simp only [pow_zero, Matrix.transpose_one, Matrix.mul_one]
+    | succ k ih =>
+      rw [pow_succ, Matrix.transpose_mul]
+      calc (R ^ k * R) * (R.transpose * (R ^ k).transpose)
+          = R ^ k * (R * R.transpose) * (R ^ k).transpose := by simp only [Matrix.mul_assoc]
+        _ = R ^ k * 1 * (R ^ k).transpose := by rw [h1]
+        _ = R ^ k * (R ^ k).transpose := by rw [Matrix.mul_one]
+        _ = 1 := ih
+  simpa only [one_smul] using hPow n
+
+private theorem det_pow_eq_one (R : Matrix (Fin 4) (Fin 4) ℝ) (hDet : R.det = 1) (n : ℕ) :
+    (R ^ n).det = 1 := by
+  induction n with
+  | zero =>
+    rw [pow_zero, Matrix.det_one]
+  | succ k ih =>
+    rw [pow_succ, Matrix.det_mul, ih, hDet, mul_one]
+
 /-- Theorem 5 (Infinite-Order Prime Hurwitz Blocking Rotations for `p = 5` and `p = 13`):
-    1. The norm-5 Gaussian recurrence `(3 + 4i)^n = (a_n, b_n)` satisfies `a_n^2 + b_n^2 = 25^n`
-       and `a_n % 5 = 3, b_n % 5 = 4` for all `n >= 1`, forcing `(a_n / 5^n, b_n / 5^n) != (1, 0)`.
-    2. The normalized norm-5 Hurwitz blocking rotation `rotQ5Real = (1 / sqrt(5)) M_{q_5} in SO(4)`
-       has strict infinite order: `rotQ5Real^n != I_4` for all `n >= 1`.
+    1. Exact integer determinant `matQ13.det = 169`, together with `SO(4)` membership
+       (`R R^T = I_4`, `det(R) = 1`) for both `rotQ5Real` and `rotQ13Real`.
+    2. The norm-5 Gaussian recurrence `(3 + 4i)^n = (a_n, b_n)` satisfies `a_n^2 + b_n^2 = 25^n`
+       and `a_n % 5 = 3, b_n % 5 = 4` for all `n >= 1`, forcing `(a_n / 5^n, b_n / 5^n) != (1, 0)`,
+       and `rotQ5Real^n != I_4` for all `n >= 1`.
     3. The norm-13 Gaussian recurrence `(5 + 12i)^n = (a_n, b_n)` satisfies `a_n^2 + b_n^2 = 169^n`,
        `(a_n + 5 b_n) % 13 = 0`, and `b_n % 13 != 0` for all `n >= 1`, forcing
-       `(a_n / 13^n, b_n / 13^n) != (1, 0)`.
-    4. The normalized norm-13 Hurwitz blocking rotation `rotQ13Real = (1 / sqrt(13)) M_{q_{13}} in SO(4)`
-       has strict infinite order: `rotQ13Real^n != I_4` for all `n >= 1`. -/
+       `(a_n / 13^n, b_n / 13^n) != (1, 0)`, and `rotQ13Real^n != I_4` for all `n >= 1`. -/
 theorem thm_dymc_hurwitz_infinite_order_prime_rotations :
+    (matQ13.det = 169 ∧
+      rotQ5Real * rotQ5Real.transpose = (1 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ) ∧
+      rotQ5Real.det = 1 ∧
+      rotQ13Real * rotQ13Real.transpose = (1 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ) ∧
+      rotQ13Real.det = 1) ∧
     (∀ n : ℕ, (gauss5 n).1 ^ 2 + (gauss5 n).2 ^ 2 = (25 : ℤ) ^ n) ∧
     (∀ n : ℕ, 1 ≤ n →
       (gauss5 n).1 % 5 = 3 ∧ (gauss5 n).2 % 5 = 4 ∧ (gauss5 n).2 ≠ 0 ∧
@@ -639,7 +729,8 @@ theorem thm_dymc_hurwitz_infinite_order_prime_rotations :
       ((gauss13 n).1 + 5 * (gauss13 n).2) % 13 = 0 ∧ (gauss13 n).2 % 13 ≠ 0 ∧ (gauss13 n).2 ≠ 0 ∧
       (((gauss13 n).1 : ℚ) / (13 : ℚ) ^ n ≠ 1 ∨ ((gauss13 n).2 : ℚ) / (13 : ℚ) ^ n ≠ 0)) ∧
     (∀ n : ℕ, 1 ≤ n → rotQ13Real ^ n ≠ 1) := by
-  refine ⟨gauss5_normSq, ?_, rotQ5Real_infinite_order, gauss13_normSq, ?_, rotQ13Real_infinite_order⟩
+  refine ⟨⟨by decide, rotQ5Real_mul_transpose, rotQ5Real_det, rotQ13Real_mul_transpose, rotQ13Real_det⟩,
+    gauss5_normSq, ?_, rotQ5Real_infinite_order, gauss13_normSq, ?_, rotQ13Real_infinite_order⟩
   · intro n hn
     obtain ⟨h1, h2⟩ := gauss5_mod5 n hn
     obtain ⟨hb, hrat⟩ := gauss5_ne_one n hn
@@ -924,35 +1015,16 @@ private theorem rotated_root24_spherical5_rat
   have hj := hPow4 j
   linarith
 
-private theorem rotQ5Real_mul_transpose :
-    rotQ5Real * rotQ5Real.transpose = (1 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ) := by
-  have hsq : (Real.sqrt (5 : ℝ))⁻¹ ^ 2 = (1 / 5 : ℝ) := by
-    rw [sq, ← mul_inv, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 5)]
-    norm_num
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [rotQ5Real, matQ5, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four] <;>
-    ring_nf <;> (try rw [hsq]) <;> norm_num
-
-private theorem rotQ13Real_mul_transpose :
-    rotQ13Real * rotQ13Real.transpose = (1 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ) := by
-  have hsq : (Real.sqrt (13 : ℝ))⁻¹ ^ 2 = (1 / 13 : ℝ) := by
-    rw [sq, ← mul_inv, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 13)]
-    norm_num
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [rotQ13Real, matQ13, blockRot2, Matrix.mul_apply, Matrix.transpose_apply,
-      Fin.sum_univ_four] <;>
-    ring_nf <;> (try rw [hsq]) <;> norm_num
-
-/-- Theorem 6 (`D_4` Spherical 5-Design Preservation under Rational and Hurwitz `SO(4)` Rotations):
+/-- Theorem 6 (`D_4` Spherical 5-Design Preservation under Rational and Iterated Hurwitz `SO(4)` Rotations):
     1. For every real `4 x 4` scaled-orthogonal matrix `Q Q^T = c I_4`, the rotated `D_4` roots
        preserve the exact isotropic quartic contraction `sum_r (r' . k)^4 = 12 c^2 (sum k_mu^2)^2`
        and the spherical 5-design ratio `sum_r (r'_i)^4 = 3 sum_r (r'_i)^2 (r'_j)^2` (`i != j`).
     2. For every rational `4 x 4` scaled-orthogonal matrix `Q Q^T = c I_4`, the spherical 5-design
        ratio `sum_r (r'_i)^4 = 3 sum_r (r'_i)^2 (r'_j)^2` holds identically over `Q`.
-    3. Both Hurwitz blocking rotations `rotQ5Real` (`p = 5`) and `rotQ13Real` (`p = 13`) satisfy
-       `R R^T = I_4` and preserve the exact `D_4` spherical 5-design (`12 = 3 * 4`). -/
+    3. For EVERY iteration depth `n : N`, both iterated Hurwitz blocking rotations `rotQ5Real ^ n`
+       (`p = 5`) and `rotQ13Real ^ n` (`p = 13`) lie in `SO(4)` (`(R^n)(R^n)^T = I_4` and
+       `det(R^n) = 1`) and preserve both the isotropic quartic contraction and the exact `D_4`
+       spherical 5-design ratio (`12 = 3 * 4`) with `c = 1`. -/
 theorem thm_dymc_d4_spherical_5_design_rotation_invariance :
     (∀ (Q : Matrix (Fin 4) (Fin 4) ℝ) (c : ℝ),
       Q * Q.transpose = c • (1 : Matrix (Fin 4) (Fin 4) ℝ) →
@@ -972,24 +1044,44 @@ theorem thm_dymc_d4_spherical_5_design_rotation_invariance :
           3 * (∑ r : Fin 24,
             (Q.mulVec (fun ν => (Work.Base.D4.root24 r ν : ℚ)) i) ^ 2 *
             (Q.mulVec (fun ν => (Work.Base.D4.root24 r ν : ℚ)) j) ^ 2)) ∧
-    (rotQ5Real * rotQ5Real.transpose = (1 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ) ∧
-      rotQ13Real * rotQ13Real.transpose = (1 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ) ∧
-      ∀ i j : Fin 4, i ≠ j →
-        (∑ r : Fin 24, (rotQ5Real.mulVec (fun ν => (Work.Base.D4.root24 r ν : ℝ)) i) ^ 4) =
+    (∀ n : ℕ,
+      (rotQ5Real ^ n) * (rotQ5Real ^ n).transpose = (1 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ) ∧
+      (rotQ5Real ^ n).det = 1 ∧
+      (rotQ13Real ^ n) * (rotQ13Real ^ n).transpose = (1 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ) ∧
+      (rotQ13Real ^ n).det = 1 ∧
+      (∀ k : Fin 4 → ℝ,
+        (∑ r : Fin 24,
+          (∑ μ : Fin 4, (rotQ5Real ^ n).mulVec (fun ν => (Work.Base.D4.root24 r ν : ℝ)) μ * k μ) ^ 4) =
+          12 * (∑ μ : Fin 4, k μ ^ 2) ^ 2 ∧
+        (∑ r : Fin 24,
+          (∑ μ : Fin 4, (rotQ13Real ^ n).mulVec (fun ν => (Work.Base.D4.root24 r ν : ℝ)) μ * k μ) ^ 4) =
+          12 * (∑ μ : Fin 4, k μ ^ 2) ^ 2) ∧
+      (∀ i j : Fin 4, i ≠ j →
+        (∑ r : Fin 24, ((rotQ5Real ^ n).mulVec (fun ν => (Work.Base.D4.root24 r ν : ℝ)) i) ^ 4) =
           3 * (∑ r : Fin 24,
-            (rotQ5Real.mulVec (fun ν => (Work.Base.D4.root24 r ν : ℝ)) i) ^ 2 *
-            (rotQ5Real.mulVec (fun ν => (Work.Base.D4.root24 r ν : ℝ)) j) ^ 2) ∧
-        (∑ r : Fin 24, (rotQ13Real.mulVec (fun ν => (Work.Base.D4.root24 r ν : ℝ)) i) ^ 4) =
+            ((rotQ5Real ^ n).mulVec (fun ν => (Work.Base.D4.root24 r ν : ℝ)) i) ^ 2 *
+            ((rotQ5Real ^ n).mulVec (fun ν => (Work.Base.D4.root24 r ν : ℝ)) j) ^ 2) ∧
+        (∑ r : Fin 24, ((rotQ13Real ^ n).mulVec (fun ν => (Work.Base.D4.root24 r ν : ℝ)) i) ^ 4) =
           3 * (∑ r : Fin 24,
-            (rotQ13Real.mulVec (fun ν => (Work.Base.D4.root24 r ν : ℝ)) i) ^ 2 *
-            (rotQ13Real.mulVec (fun ν => (Work.Base.D4.root24 r ν : ℝ)) j) ^ 2)) := by
-  refine ⟨?_, rotated_root24_spherical5_rat, rotQ5Real_mul_transpose, rotQ13Real_mul_transpose, ?_⟩
+            ((rotQ13Real ^ n).mulVec (fun ν => (Work.Base.D4.root24 r ν : ℝ)) i) ^ 2 *
+            ((rotQ13Real ^ n).mulVec (fun ν => (Work.Base.D4.root24 r ν : ℝ)) j) ^ 2))) := by
+  refine ⟨?_, rotated_root24_spherical5_rat, ?_⟩
   · intro Q c hOrth
     exact ⟨rotated_root24_sum_dot_pow4 Q c hOrth,
       fun i j hne => (rotated_root24_spherical5_real Q c hOrth i j hne).2.2⟩
-  · intro i j hne
-    exact ⟨(rotated_root24_spherical5_real rotQ5Real 1 rotQ5Real_mul_transpose i j hne).2.2,
-      (rotated_root24_spherical5_real rotQ13Real 1 rotQ13Real_mul_transpose i j hne).2.2⟩
+  · intro n
+    have hO5 := orth_pow_mul_transpose rotQ5Real rotQ5Real_mul_transpose n
+    have hO13 := orth_pow_mul_transpose rotQ13Real rotQ13Real_mul_transpose n
+    refine ⟨hO5, det_pow_eq_one rotQ5Real rotQ5Real_det n,
+      hO13, det_pow_eq_one rotQ13Real rotQ13Real_det n, ?_, ?_⟩
+    · intro k
+      have h5 := rotated_root24_sum_dot_pow4 (rotQ5Real ^ n) 1 hO5 k
+      have h13 := rotated_root24_sum_dot_pow4 (rotQ13Real ^ n) 1 hO13 k
+      simp only [one_pow, mul_one] at h5 h13
+      exact ⟨h5, h13⟩
+    · intro i j hne
+      exact ⟨(rotated_root24_spherical5_real (rotQ5Real ^ n) 1 hO5 i j hne).2.2,
+        (rotated_root24_spherical5_real (rotQ13Real ^ n) 1 hO13 i j hne).2.2⟩
 
 end D4YangMillsCrossoverBridge
 end Work

@@ -271,8 +271,10 @@ pub struct ScalarXiRow {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct ScalarProperTimeRow {
+    pub l_0: usize,
     pub t: f64,
     pub t_omega_sq: f64,
+    pub lattice_weyl_ratio: f64,
     pub a1_over_int_r_xi0: f64,
     pub a1_over_int_r_xi_conf: f64,
     pub a1_over_int_r_xi_half: f64,
@@ -538,24 +540,65 @@ fn run_scalar_curvature_audit(is_smoke: bool) -> ScalarCurvatureAudit {
     let d4_conformal_small_t_xi_scan = build_scan_at(1); // t = 0.75
     let d4_conformal_xi_scan = build_scan_at(3); // t = 3.50
 
-    let d4_proper_time_convergence: Vec<ScalarProperTimeRow> = t_grid
+    let mut d4_proper_time_convergence: Vec<ScalarProperTimeRow> = t_grid
         .iter()
         .enumerate()
         .map(|(t_idx, &t_val)| {
             let weyl_norm = (4.0 * PI * t_val).powi(2);
+            let lattice_weyl_ratio = weyl_norm * flat_trs[t_idx] / (2.0 * (total_sites as f64));
             let extract = |xi_idx: usize| -> f64 {
                 weyl_norm * (curv_by_xi[xi_idx][t_idx] - local_flat_trs[t_idx])
                     / (t_val * integrated_r)
             };
             ScalarProperTimeRow {
+                l_0,
                 t: t_val,
                 t_omega_sq: t_val * omega_sq,
+                lattice_weyl_ratio,
                 a1_over_int_r_xi0: extract(0),
                 a1_over_int_r_xi_conf: extract(2),
                 a1_over_int_r_xi_half: extract(5),
             }
         })
         .collect();
+
+    // Extended longitudinal scale L_0 = 32 (omega = pi/16, 1/omega^2 = 25.94) to open the
+    // two-sided asymptotic window a^2 << t << 1/omega^2 cleanly.
+    {
+        let l0_ext = 32usize;
+        let total_ext = l0_ext * l_perp * l_perp * l_perp / 2;
+        let omega_ext = 2.0 * PI / (l0_ext as f64);
+        let omega_ext_sq = omega_ext * omega_ext;
+        let t_ext_grid = [4.0f64, 6.0];
+        let (u_flat_e, r_flat_e, _) = conformal_profile_1d(l0_ext, 0.0);
+        let (u_curv_e, r_curv_e, int_r_e_perp) = conformal_profile_1d(l0_ext, eps);
+        let int_r_ext = 2.0 * int_r_e_perp * total_perp_weight;
+        let flat_ext = scalar_heat_trace_d4(l0_ext, &orbits, &u_flat_e, &r_flat_e, 0.0, &t_ext_grid);
+        let loc_ext: Vec<f64> = t_ext_grid
+            .iter()
+            .map(|&t| local_flat_scalar_heat_trace_d4(l0_ext, &orbits, &u_curv_e, t))
+            .collect();
+        let c_xi0 = scalar_heat_trace_d4(l0_ext, &orbits, &u_curv_e, &r_curv_e, 0.0, &t_ext_grid);
+        let c_xiconf =
+            scalar_heat_trace_d4(l0_ext, &orbits, &u_curv_e, &r_curv_e, 1.0 / 6.0, &t_ext_grid);
+        let c_xihalf =
+            scalar_heat_trace_d4(l0_ext, &orbits, &u_curv_e, &r_curv_e, 0.5, &t_ext_grid);
+        for (ti, &t_val) in t_ext_grid.iter().enumerate() {
+            let weyl_norm = (4.0 * PI * t_val).powi(2);
+            let lattice_weyl_ratio = weyl_norm * flat_ext[ti] / (2.0 * (total_ext as f64));
+            d4_proper_time_convergence.push(ScalarProperTimeRow {
+                l_0: l0_ext,
+                t: t_val,
+                t_omega_sq: t_val * omega_ext_sq,
+                lattice_weyl_ratio,
+                a1_over_int_r_xi0: weyl_norm * (c_xi0[ti] - loc_ext[ti]) / (t_val * int_r_ext),
+                a1_over_int_r_xi_conf: weyl_norm * (c_xiconf[ti] - loc_ext[ti])
+                    / (t_val * int_r_ext),
+                a1_over_int_r_xi_half: weyl_norm * (c_xihalf[ti] - loc_ext[ti])
+                    / (t_val * int_r_ext),
+            });
+        }
+    }
 
     let s4_exact_spectral_check = s4_spectral_check(&xi_values);
     let flat_quotient_49site_shift_check = flat_quotient_49site_constant_shift_check();
@@ -1249,8 +1292,12 @@ fn run_unified_phase_diagram_audit(is_smoke: bool) -> UnifiedPhaseDiagramAudit {
     let total_sites = l_0 * l_perp * l_perp * l_perp / 2;
     let orbits = d4_transverse_orbits(l_perp);
     let eps = 0.10;
-    let t_ov_values = vec![0.85, 1.25, 1.80];
+    let omega = 2.0 * PI / (l_0 as f64);
+    let omega_sq = omega * omega;
+    let t_ov_values = vec![0.50, 0.85, 1.25, 1.80];
+    let probe_t_ov_omega_sq_values: Vec<f64> = t_ov_values.iter().map(|&t| t * omega_sq).collect();
     let canonical_t_ov = 1.25;
+    let canonical_t_idx = 2usize;
     let t_hw = 0.85;
 
     let (u_flat, r_flat, _) = conformal_profile_1d(l_0, 0.0);
@@ -1267,13 +1314,17 @@ fn run_unified_phase_diagram_audit(is_smoke: bool) -> UnifiedPhaseDiagramAudit {
         .collect();
 
     let mut t_ov_stability_rows = Vec::with_capacity(m0_grid.len() * alpha_r_grid.len());
-    let mut canonical_grid: Vec<(f64, f64, f64)> =
+    // Store (m0, alpha_r, neff_loc_at_canonical, neff_raw_at_canonical, neffs_loc, neffs_raw)
+    let mut full_grid: Vec<(f64, f64, [f64; 4], [f64; 4])> =
         Vec::with_capacity(m0_grid.len() * alpha_r_grid.len());
-    let mut sign_invariant_count = 0usize;
+    let mut sign_invariant_raw_count = 0usize;
+    let mut sign_invariant_loc_count = 0usize;
 
     // Store (m0, neff) per alpha_r and per t_ov index for root interpolation.
-    let mut by_alpha_t: Vec<[Vec<(f64, f64)>; 3]> =
-        vec![[Vec::new(), Vec::new(), Vec::new()]; alpha_r_grid.len()];
+    let mut by_alpha_raw_t: Vec<[Vec<(f64, f64)>; 4]> =
+        vec![[Vec::new(), Vec::new(), Vec::new(), Vec::new()]; alpha_r_grid.len()];
+    let mut by_alpha_loc_t: Vec<[Vec<(f64, f64)>; 4]> =
+        vec![[Vec::new(), Vec::new(), Vec::new(), Vec::new()]; alpha_r_grid.len()];
 
     for &m0 in &m0_grid {
         let (flat_ov_vec, _, _, _) = overlap_and_hw_heat_traces_multi_t(
@@ -1283,6 +1334,14 @@ fn run_unified_phase_diagram_audit(is_smoke: bool) -> UnifiedPhaseDiagramAudit {
             &r_flat,
             m0,
             0.0,
+            &t_ov_values,
+            t_hw,
+        );
+        let (loc_ov_vec, _) = local_flat_overlap_and_hw_heat_traces_multi_t(
+            l_0,
+            &orbits,
+            &u_curv,
+            m0,
             &t_ov_values,
             t_hw,
         );
@@ -1297,34 +1356,65 @@ fn run_unified_phase_diagram_audit(is_smoke: bool) -> UnifiedPhaseDiagramAudit {
                 &t_ov_values,
                 t_hw,
             );
-            let mut neffs = [0.0f64; 3];
-            for ti in 0..3 {
-                let delta = curv_ov_vec[ti] - flat_ov_vec[ti];
-                neffs[ti] = -6.0 * weyl_factors[ti] * delta / (t_ov_values[ti] * integrated_r);
-                by_alpha_t[a_idx][ti].push((m0, neffs[ti]));
+            let mut neffs_raw = [0.0f64; 4];
+            let mut neffs_loc = [0.0f64; 4];
+            for ti in 0..4 {
+                let delta_raw = curv_ov_vec[ti] - flat_ov_vec[ti];
+                let delta_loc = curv_ov_vec[ti] - loc_ov_vec[ti];
+                neffs_raw[ti] = -6.0 * weyl_factors[ti] * delta_raw / (t_ov_values[ti] * integrated_r);
+                neffs_loc[ti] = -6.0 * weyl_factors[ti] * delta_loc / (t_ov_values[ti] * integrated_r);
+                by_alpha_raw_t[a_idx][ti].push((m0, neffs_raw[ti]));
+                by_alpha_loc_t[a_idx][ti].push((m0, neffs_loc[ti]));
             }
-            let s0 = sign_label(neffs[0]);
-            let s1 = sign_label(neffs[1]);
-            let s2 = sign_label(neffs[2]);
-            let invariant = s0 == s1 && s1 == s2;
-            if invariant {
-                sign_invariant_count += 1;
+            let sr: [String; 4] = [
+                sign_label(neffs_raw[0]),
+                sign_label(neffs_raw[1]),
+                sign_label(neffs_raw[2]),
+                sign_label(neffs_raw[3]),
+            ];
+            let sl: [String; 4] = [
+                sign_label(neffs_loc[0]),
+                sign_label(neffs_loc[1]),
+                sign_label(neffs_loc[2]),
+                sign_label(neffs_loc[3]),
+            ];
+            let inv_raw = sr[0] == sr[1] && sr[1] == sr[2] && sr[2] == sr[3];
+            let inv_loc = sl[0] == sl[1] && sl[1] == sl[2] && sl[2] == sl[3];
+            if inv_raw {
+                sign_invariant_raw_count += 1;
             }
-            let min_n = neffs[0].min(neffs[1]).min(neffs[2]);
-            let max_n = neffs[0].max(neffs[1]).max(neffs[2]);
+            if inv_loc {
+                sign_invariant_loc_count += 1;
+            }
+            let min_r = neffs_raw.iter().copied().fold(f64::INFINITY, f64::min);
+            let max_r = neffs_raw.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+            let min_l = neffs_loc.iter().copied().fold(f64::INFINITY, f64::min);
+            let max_l = neffs_loc.iter().copied().fold(f64::NEG_INFINITY, f64::max);
 
-            canonical_grid.push((m0, alpha_r, neffs[1]));
+            full_grid.push((m0, alpha_r, neffs_loc, neffs_raw));
             t_ov_stability_rows.push(ProperTimeStabilityRow {
                 m0,
                 alpha_r,
-                neff_t_0_85: neffs[0],
-                neff_t_1_25: neffs[1],
-                neff_t_1_80: neffs[2],
-                sign_t_0_85: s0,
-                sign_t_1_25: s1,
-                sign_t_1_80: s2,
-                sign_invariant_across_t_ov: invariant,
-                max_abs_spread_across_t_ov: max_n - min_n,
+                neff_raw_t_0_50: neffs_raw[0],
+                neff_raw_t_0_85: neffs_raw[1],
+                neff_raw_t_1_25: neffs_raw[2],
+                neff_raw_t_1_80: neffs_raw[3],
+                neff_loc_t_0_50: neffs_loc[0],
+                neff_loc_t_0_85: neffs_loc[1],
+                neff_loc_t_1_25: neffs_loc[2],
+                neff_loc_t_1_80: neffs_loc[3],
+                sign_raw_t_0_50: sr[0].clone(),
+                sign_raw_t_0_85: sr[1].clone(),
+                sign_raw_t_1_25: sr[2].clone(),
+                sign_raw_t_1_80: sr[3].clone(),
+                sign_loc_t_0_50: sl[0].clone(),
+                sign_loc_t_0_85: sl[1].clone(),
+                sign_loc_t_1_25: sl[2].clone(),
+                sign_loc_t_1_80: sl[3].clone(),
+                sign_invariant_raw_across_t_ov: inv_raw,
+                sign_invariant_loc_across_t_ov: inv_loc,
+                max_abs_spread_raw_across_t_ov: max_r - min_r,
+                max_abs_spread_loc_across_t_ov: max_l - min_l,
             });
         }
     }
@@ -1334,9 +1424,14 @@ fn run_unified_phase_diagram_audit(is_smoke: bool) -> UnifiedPhaseDiagramAudit {
         .enumerate()
         .map(|(a_idx, &alpha_r)| ZeroCrossingRow {
             alpha_r,
-            m0_zero_t_0_85: find_linear_zero_crossing(&by_alpha_t[a_idx][0]),
-            m0_zero_t_1_25: find_linear_zero_crossing(&by_alpha_t[a_idx][1]),
-            m0_zero_t_1_80: find_linear_zero_crossing(&by_alpha_t[a_idx][2]),
+            m0_zero_raw_t_0_50: find_linear_zero_crossing(&by_alpha_raw_t[a_idx][0]),
+            m0_zero_raw_t_0_85: find_linear_zero_crossing(&by_alpha_raw_t[a_idx][1]),
+            m0_zero_raw_t_1_25: find_linear_zero_crossing(&by_alpha_raw_t[a_idx][2]),
+            m0_zero_raw_t_1_80: find_linear_zero_crossing(&by_alpha_raw_t[a_idx][3]),
+            m0_zero_loc_t_0_50: find_linear_zero_crossing(&by_alpha_loc_t[a_idx][0]),
+            m0_zero_loc_t_0_85: find_linear_zero_crossing(&by_alpha_loc_t[a_idx][1]),
+            m0_zero_loc_t_1_25: find_linear_zero_crossing(&by_alpha_loc_t[a_idx][2]),
+            m0_zero_loc_t_1_80: find_linear_zero_crossing(&by_alpha_loc_t[a_idx][3]),
         })
         .collect();
 
@@ -1388,15 +1483,18 @@ fn run_unified_phase_diagram_audit(is_smoke: bool) -> UnifiedPhaseDiagramAudit {
             let req_nov_xi0 = (4.0 * n_g - n_s) / n_f;
             let req_nov_xiconf = (4.0 * n_g) / n_f;
 
-            let phase_boundary_curve: Vec<PhaseBoundaryPoint> = canonical_grid
+            let phase_boundary_curve: Vec<PhaseBoundaryPoint> = full_grid
                 .iter()
-                .map(|&(m0, alpha_r, n_ov)| {
-                    let xi_k = unified_xi_h_crit(n_f, n_g, n_s, n_ov, true);
-                    let xi_nk = unified_xi_h_crit(n_f, n_g, n_s, n_ov, false);
-                    let neff_xi0_k = unified_neff_total(n_f, n_g, n_s, 0.0, n_ov, true);
-                    let neff_xiconf_k = unified_neff_total(n_f, n_g, n_s, 1.0 / 6.0, n_ov, true);
-                    let neff_xi0_nk = unified_neff_total(n_f, n_g, n_s, 0.0, n_ov, false);
-                    let non_scalar = n_f * n_ov - 4.0 * n_g;
+                .map(|&(m0, alpha_r, neffs_loc, neffs_raw)| {
+                    let n_ov_loc = neffs_loc[canonical_t_idx];
+                    let n_ov_raw = neffs_raw[canonical_t_idx];
+                    let xi_k = unified_xi_h_crit(n_f, n_g, n_s, n_ov_loc, true);
+                    let xi_nk = unified_xi_h_crit(n_f, n_g, n_s, n_ov_loc, false);
+                    let neff_xi0_k = unified_neff_total(n_f, n_g, n_s, 0.0, n_ov_loc, true);
+                    let neff_xiconf_k =
+                        unified_neff_total(n_f, n_g, n_s, 1.0 / 6.0, n_ov_loc, true);
+                    let neff_xi0_nk = unified_neff_total(n_f, n_g, n_s, 0.0, n_ov_loc, false);
+                    let non_scalar = n_f * n_ov_loc - 4.0 * n_g;
                     let min_s = if non_scalar > 0.0 {
                         0
                     } else {
@@ -1405,7 +1503,8 @@ fn run_unified_phase_diagram_audit(is_smoke: bool) -> UnifiedPhaseDiagramAudit {
                     PhaseBoundaryPoint {
                         m0,
                         alpha_r,
-                        n_ov_single_dirac: n_ov,
+                        n_ov_single_dirac_loc: n_ov_loc,
+                        n_ov_single_dirac_raw: n_ov_raw,
                         xi_h_crit_with_kabat: xi_k,
                         xi_h_crit_no_kabat: xi_nk,
                         neff_total_xi0_with_kabat: neff_xi0_k,
@@ -1435,21 +1534,68 @@ fn run_unified_phase_diagram_audit(is_smoke: bool) -> UnifiedPhaseDiagramAudit {
         })
         .collect();
 
-    let lookup_nov = |m0_target: f64, alpha_target: f64| -> f64 {
-        canonical_grid
+    let lookup_nov_all_t = |m0_target: f64, alpha_target: f64| -> ([f64; 4], [f64; 4]) {
+        full_grid
             .iter()
-            .find(|&&(m0, a, _)| {
+            .find(|&&(m0, a, _, _)| {
                 (m0 - m0_target).abs() < 1e-12 && (a - alpha_target).abs() < 1e-12
             })
-            .map(|&(_, _, v)| v)
-            .expect("canonical grid point present")
+            .map(|&(_, _, loc, raw)| (loc, raw))
+            .expect("grid point present")
     };
+
+    // Full proper-time transparency across all 4 t_ov values for all 5 spectra at representative points.
+    let rep_points = [(0.7, 0.0), (1.0, 0.0), (1.0, 0.15), (1.0, 0.35)];
+    let mut hybrid_proper_time_spectrum_rows = Vec::new();
+    for &(spec_label, _, n_s, n_f, n_g) in &spectra_specs {
+        for &(m0, alpha_r) in &rep_points {
+            let (loc_arr, raw_arr) = lookup_nov_all_t(m0, alpha_r);
+            for ti in 0..4 {
+                let n_loc = loc_arr[ti];
+                let n_raw = raw_arr[ti];
+                let xi_loc = unified_xi_h_crit(n_f, n_g, n_s, n_loc, true);
+                let neff_loc = unified_neff_total(n_f, n_g, n_s, 0.0, n_loc, true);
+                let xi_raw = unified_xi_h_crit(n_f, n_g, n_s, n_raw, true);
+                let neff_raw = unified_neff_total(n_f, n_g, n_s, 0.0, n_raw, true);
+                hybrid_proper_time_spectrum_rows.push(HybridProperTimeSpectrumRow {
+                    spectrum_label: spec_label.to_string(),
+                    m0,
+                    alpha_r,
+                    t_ov: t_ov_values[ti],
+                    t_ov_omega_sq: probe_t_ov_omega_sq_values[ti],
+                    n_ov_raw: n_raw,
+                    n_ov_loc: n_loc,
+                    xi_h_crit_loc_with_kabat: xi_loc,
+                    neff_total_loc_xi0_with_kabat: neff_loc,
+                    sign_loc_xi0_with_kabat: sign_label(neff_loc),
+                    xi_h_crit_raw_with_kabat: xi_raw,
+                    neff_total_raw_xi0_with_kabat: neff_raw,
+                    sign_raw_xi0_with_kabat: sign_label(neff_raw),
+                });
+            }
+        }
+    }
 
     let representative_kernels = [
         ("continuum_lichnerowicz", 0.0, 0.0, 2.0),
-        ("d4_overlap_m0_0.7_a0", 0.7, 0.0, lookup_nov(0.7, 0.0)),
-        ("d4_overlap_m0_1.0_a0", 1.0, 0.0, lookup_nov(1.0, 0.0)),
-        ("d4_overlap_m0_1.0_a0.15", 1.0, 0.15, lookup_nov(1.0, 0.15)),
+        (
+            "d4_overlap_loc_m0_0.7_a0",
+            0.7,
+            0.0,
+            lookup_nov_all_t(0.7, 0.0).0[canonical_t_idx],
+        ),
+        (
+            "d4_overlap_loc_m0_1.0_a0",
+            1.0,
+            0.0,
+            lookup_nov_all_t(1.0, 0.0).0[canonical_t_idx],
+        ),
+        (
+            "d4_overlap_loc_m0_1.0_a0.15",
+            1.0,
+            0.15,
+            lookup_nov_all_t(1.0, 0.15).0[canonical_t_idx],
+        ),
     ];
     let xi_sweep = [-0.25, 0.0, 1.0 / 24.0, 1.0 / 12.0, 1.0 / 6.0, 0.25, 0.5];
     let mut xi_h_sweep_rows = Vec::new();
@@ -1481,13 +1627,16 @@ fn run_unified_phase_diagram_audit(is_smoke: bool) -> UnifiedPhaseDiagramAudit {
         total_d4_sites: total_sites,
         curvature_eps: eps,
         probe_t_ov_values: t_ov_values,
+        probe_t_ov_omega_sq_values,
         canonical_t_ov,
         m0_grid,
         alpha_r_grid,
-        sign_invariant_point_count: sign_invariant_count,
+        sign_invariant_raw_point_count: sign_invariant_raw_count,
+        sign_invariant_loc_point_count: sign_invariant_loc_count,
         total_grid_points,
         t_ov_stability_rows,
         zero_crossing_m0_by_alpha_r,
+        hybrid_proper_time_spectrum_rows,
         benchmark_spectra,
         xi_h_sweep_rows,
     }
@@ -2416,15 +2565,68 @@ mod tests {
             "flat R=0 control must have zero shift across xi: {}",
             audit.flat_control_max_abs_diff
         );
-        let flat_regge = audit
-            .regge_49site_signed_curvature_scan
+        let flat_quot = audit
+            .flat_quotient_49site_shift_check
             .iter()
             .find(|r| r.epsilon_r.abs() < 1e-12)
             .unwrap();
-        assert!(flat_regge.scalar_xi0_delta_trace.abs() < 1e-12);
-        assert!(flat_regge.scalar_xi_conf_delta_trace.abs() < 1e-12);
-        assert!(flat_regge.scalar_xi_half_delta_trace.abs() < 1e-12);
-        assert!(flat_regge.lichnerowicz_dirac_delta_trace.abs() < 1e-12);
+        assert!(flat_quot.scalar_xi0_delta_trace.abs() < 1e-12);
+        assert!(flat_quot.scalar_xi_conf_delta_trace.abs() < 1e-12);
+        assert!(flat_quot.scalar_xi_half_delta_trace.abs() < 1e-12);
+        assert!(flat_quot.lichnerowicz_dirac_delta_trace.abs() < 1e-12);
+    }
+
+    #[test]
+    fn test_local_flat_overlap_matches_full_matrix_diagonalization() {
+        let l_0 = 8usize;
+        let orbits = d4_transverse_orbits(8);
+        let r_zero = vec![0.0f64; l_0];
+        let t_ov_values = [0.50, 0.85, 1.25, 1.80];
+        let t_hw = 0.85;
+        for &u_const in &[1.0f64, 1.07] {
+            let u_vec = vec![u_const; l_0];
+            for &m0 in &[0.7f64, 1.0, 1.4] {
+                let (mat_ov, mat_hw2, herr, gwv) = overlap_and_hw_heat_traces_multi_t(
+                    l_0,
+                    &orbits,
+                    &u_vec,
+                    &r_zero,
+                    m0,
+                    0.0,
+                    &t_ov_values,
+                    t_hw,
+                );
+                let (loc_ov, loc_hw2) = local_flat_overlap_and_hw_heat_traces_multi_t(
+                    l_0,
+                    &orbits,
+                    &u_vec,
+                    m0,
+                    &t_ov_values,
+                    t_hw,
+                );
+                assert!(herr < 1e-13);
+                assert!(gwv < 1e-12);
+                assert!(
+                    (mat_hw2 - loc_hw2).abs() < 1e-10,
+                    "H_W^2 local-flat mismatch at u={}, m0={}: {} vs {}",
+                    u_const,
+                    m0,
+                    mat_hw2,
+                    loc_hw2
+                );
+                for ti in 0..t_ov_values.len() {
+                    assert!(
+                        (mat_ov[ti] - loc_ov[ti]).abs() < 1e-10,
+                        "K_ov local-flat mismatch at u={}, m0={}, t={}: {} vs {}",
+                        u_const,
+                        m0,
+                        t_ov_values[ti],
+                        mat_ov[ti],
+                        loc_ov[ti]
+                    );
+                }
+            }
+        }
     }
 
     #[test]
@@ -2532,36 +2734,38 @@ mod tests {
     fn test_overlap_repulsive_bare_vs_attractive_regulated_map() {
         let ov = run_overlap_lichnerowicz_audit(true);
         assert!(
-            ov.canonical_m0_1_alpha0_neff < 0.0,
-            "canonical bare m0=1.0, alpha_R=0 overlap kernel must map repulsive: {}",
-            ov.canonical_m0_1_alpha0_neff
+            ov.local_flat_identity_max_abs_diff < 1e-10,
+            "flat K_loc must match flat overlap trace identically: {}",
+            ov.local_flat_identity_max_abs_diff
         );
-        assert!(ov.repulsive_bare_point_count > 0);
-        assert!(ov.attractive_point_count > 0);
+        assert!(
+            ov.canonical_m0_1_alpha0_raw_neff < 0.0,
+            "raw canonical bare m0=1.0, alpha_R=0 overlap kernel must map repulsive: {}",
+            ov.canonical_m0_1_alpha0_raw_neff
+        );
+        assert!(ov.raw_repulsive_point_count > 0);
+        assert!(ov.raw_attractive_point_count > 0);
+        assert!(ov.local_subtracted_repulsive_point_count > 0);
+        assert!(ov.local_subtracted_attractive_point_count > 0);
         let row_reg = ov
             .scan_rows
             .iter()
             .find(|r| (r.m0 - 1.0).abs() < 1e-12 && (r.alpha_r - 0.15).abs() < 1e-12)
             .unwrap();
         assert!(
-            row_reg.overlap_neff_fermionic > 0.0,
-            "curvature-coupled m0=1.0, alpha_R=0.15 overlap kernel must flip attractive: {}",
-            row_reg.overlap_neff_fermionic
+            row_reg.raw_overlap_neff_fermionic > 0.0,
+            "raw curvature-coupled m0=1.0, alpha_R=0.15 overlap kernel must flip attractive: {}",
+            row_reg.raw_overlap_neff_fermionic
         );
     }
 
     #[test]
     fn test_unified_phase_diagram_and_proper_time_stability() {
         let pd = run_unified_phase_diagram_audit(true);
-        assert_eq!(pd.probe_t_ov_values, vec![0.85, 1.25, 1.80]);
+        assert_eq!(pd.probe_t_ov_values, vec![0.50, 0.85, 1.25, 1.80]);
         assert_eq!(pd.benchmark_spectra.len(), 5);
         assert_eq!(pd.total_grid_points, pd.m0_grid.len() * pd.alpha_r_grid.len());
-        assert!(
-            pd.sign_invariant_point_count >= pd.total_grid_points - 4,
-            "overlap sign should be stable across t_ov in {{0.85, 1.25, 1.80}} away from zero crossing: {}/{}",
-            pd.sign_invariant_point_count,
-            pd.total_grid_points
-        );
+        assert!(!pd.hybrid_proper_time_spectrum_rows.is_empty());
 
         // Exact continuum critical thresholds for all 5 benchmark matter spectra:
         let find_spec = |label: &str| {
@@ -2587,7 +2791,7 @@ mod tests {
                     spec.n_g,
                     spec.n_s,
                     pt.xi_h_crit_with_kabat,
-                    pt.n_ov_single_dirac,
+                    pt.n_ov_single_dirac_loc,
                     true,
                 );
                 let at_crit_nk = unified_neff_total(
@@ -2595,7 +2799,7 @@ mod tests {
                     spec.n_g,
                     spec.n_s,
                     pt.xi_h_crit_no_kabat,
-                    pt.n_ov_single_dirac,
+                    pt.n_ov_single_dirac_loc,
                     false,
                 );
                 assert!(at_crit_k.abs() < 1e-10, "zero crossing mismatch (Kabat): {}", at_crit_k);

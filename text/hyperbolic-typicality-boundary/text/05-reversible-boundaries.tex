@@ -26,7 +26,16 @@ R\bigl(U_{\mathrm{fin}}^{t + T}(s_0)\bigr) \;=\; R\bigl(U_{\mathrm{fin}}^t(s_0)\
 Parts~(1) and~(2) follow from single-valuedness of $U^t$ and $R$. For Part~(3), constructive finite pigeonhole induction on $k \mapsto U_{\mathrm{fin}}^k(s_0)$ from $\mathrm{Fin}(N + 1)$ into $\mathrm{Fin}\, N$ gives $i < j \le N$ with $U_{\mathrm{fin}}^i(s_0) = U_{\mathrm{fin}}^j(s_0)$. Setting $T = j - i$ ($1 \le T \le N$) gives $U_{\mathrm{fin}}^i(U_{\mathrm{fin}}^T(s_0)) = U_{\mathrm{fin}}^i(s_0)$. Injectivity of $U_{\mathrm{fin}}^i$ cancels to $U_{\mathrm{fin}}^T(s_0) = s_0$, and applying $U_{\mathrm{fin}}^t$ and $R$ yields~\eqref{eq:pure-periodicity}~\cite{pollard2026work}.
 \end{proof}
 
-Pure periodicity carries a sharp algorithmic-information obstruction: every infinite readout stream $t \mapsto R(U_{\mathrm{fin}}^t(s_0))$ has bounded prefix Kolmogorov complexity $O(\log N)$ independent of sequence length, so it fails Martin-L\"of randomness~\cite{martinlof1966} for every nontrivial Bernoulli measure ($0 < p < 1$). Table~\ref{tab:bijections} exhaustively audits four concrete reversible registers~\cite{pollard2026work}: the signed cyclic Weyl bijection $v \mapsto (-v_3, v_0, v_1, v_2)$ on the $24$ roots of $D_4$, a two-qutrit controlled-add map $(a, b) \mapsto (a + 1, b + a) \bmod 3$, the three-qutrit nonlinear Feistel map $(a, b, c) \mapsto (b, c, a + b c + 1 \bmod 3)$ (Figure~\ref{fig:typicality-and-cycles}(b)), and a $72$-state coupled $D_4$-qutrit register. In every case $\sum L_c = \lvert S \rvert$, every orbit returns within $T \le \lvert S \rvert$, and repeated runs show zero branching.
+Pure periodicity carries a sharp algorithmic-information obstruction for finite-alphabet bijections: every infinite readout stream $t \mapsto R(U_{\mathrm{fin}}^t(s_0))$ has bounded prefix Kolmogorov complexity $O_N(1)$ independent of sequence length $t$ (tightening to $O(\log N)$ when $(U_{\mathrm{fin}}, R)$ is a fixed $O(1)$-computable rule and only $s_0$ varies), so it fails Martin-L{\"o}f randomness~\cite{martinlof1966} for every nontrivial Bernoulli measure ($0 < p < 1$). This finite-alphabet theorem must be kept distinct from continuous-amplitude finite-dimensional quantum unitaries $U \in \mathrm{U}(d)$ acting on $\mathbb{C}^d$, whose generic orbits are quasiperiodic with $\varepsilon$-recurrences rather than exact cycles of period at most $d$. Table~\ref{tab:bijections} exhaustively audits four concrete finite reversible registers~\cite{pollard2026work}: the signed cyclic Weyl bijection on the $24$ roots of $D_4$, a two-qutrit controlled-add map, the three-qutrit nonlinear Feistel map (Figure~\ref{fig:typicality-and-cycles}(b)), and a $72$-state coupled $D_4$-qutrit register:
+\begin{align}
+\label{eq:concrete-bijections}
+v \;\mapsto\; (-v_3, v_0, v_1, v_2),
+\qquad
+(a, b) \;\mapsto\; (a + 1,\; b + a) \bmod 3,
+\qquad
+(a, b, c) \;\mapsto\; (b,\; c,\; a + b c + 1) \bmod 3.
+\end{align}
+In every register $\sum L_c = \lvert S \rvert$, every orbit returns within $T \le \lvert S \rvert$, and repeated runs show zero branching.
 
 \begin{table}[tb]
 \centering
@@ -47,7 +56,7 @@ Coupled $D_4$-qutrit register & $72$ & $3$ & $\{24{:}3\}$ & $72$ & $24$ & $24$ \
 \end{tabular}
 \end{table}
 
-It remains to test whether reversible dynamics together with the unique rational envariance weights of Theorem~\ref{thm:rational-born} logically entail unique single-shot actualization. For $p, q > 0$ ($m = p + q$), define a measurement model $\mathcal{M}$ to bundle a bijection $U_{\mathcal{M}} : \mathrm{Fin}\, m \simeq \mathrm{Fin}\, m$, a transposition-invariant normalized fine weight $w_{\mathcal{M}} : \mathrm{Fin}\, m \to \mathbb{Q}$, and an actualization predicate $\mathrm{Act}_{\mathcal{M}}(s_0, t, o)$ on $\mathrm{Fin}\, m \times \mathbb{N} \times \mathrm{Fin}\, 2$. Single-shot unique actualization is the axiom
+It remains to test whether reversible dynamics together with the unique rational envariance weights of Theorem~\ref{thm:rational-born} logically entail unique single-shot actualization. For $p, q > 0$ ($m = p + q$), define a measurement model $\mathcal{M}$ to bundle a bijection $U_{\mathcal{M}} : \mathrm{Fin}\, m \simeq \mathrm{Fin}\, m$, a system-transposition covariant and environment-transposition invariant bipartite weight rule $W_{\mathcal{M}}$ normalized on $\psi_m$, and an actualization predicate $\mathrm{Act}_{\mathcal{M}}(s_0, t, o)$ on $\mathrm{Fin}\, m \times \mathbb{N} \times \mathrm{Fin}\, 2$. Single-shot unique actualization is the axiom
 \begin{equation}
 \label{eq:ssua}
 \mathrm{SSUA}(\mathcal{M})
@@ -59,16 +68,25 @@ It remains to test whether reversible dynamics together with the unique rational
 \needspace{4\baselineskip}
 \begin{theorem}[Irreducible Single-Shot Actualization Separation]
 \label{thm:two-model}
-For any $p, q > 0$ ($m = p + q$), let $U_{\mathrm{cyc}}(k) = (k + 1) \bmod m$ and $w_{\mathrm{unif}}(k) = 1/m$. Define two measurement models with identical dynamics $U_{\mathrm{cyc}}$ and identical fine weights $w_{\mathrm{unif}}$:
-\begin{itemize}
-\item $\mathcal{M}_1$ (\emph{single-shot actualization}): $\mathrm{Act}_{\mathcal{M}_1}(s_0, t, o) \iff o = \mathbf{1}[U_{\mathrm{cyc}}^t(s_0) \ge p]$.
-\item $\mathcal{M}_2$ (\emph{unitary branch coexistence}): $\mathrm{Act}_{\mathcal{M}_2}(s_0, t, o) \equiv \mathrm{True}$ for both coarse outcomes $o \in \{0, 1\}$.
-\end{itemize}
-Both models carry identical rational Born coarse weights $W_0 = p/(p + q)$ and $W_1 = q/(p + q)$ by Theorem~\ref{thm:rational-born}, yet $\mathrm{SSUA}(\mathcal{M}_1)$ holds while $\neg \mathrm{SSUA}(\mathcal{M}_2)$ holds constructively.
+For any $p, q > 0$ ($m = p + q$), equip two measurement models $\mathcal{M}_1, \mathcal{M}_2$ with the identical cyclic bijection and normalized rational Born marginal rule
+\begin{equation}
+\label{eq:two-model-shared}
+U_{\mathrm{cyc}}(k) \;=\; (k + 1) \bmod m,
+\qquad
+W_{\mathrm{Born}}(\psi)(i) \;=\; \frac{\sum_{j} \psi(i, j)^2}{\sum_{i', j'} \psi(i', j')^2},
+\end{equation}
+(setting $W_{\mathrm{Born}}(0)(i) = 0$), and distinguish their actualization predicates by
+\begin{equation}
+\label{eq:two-model-acts}
+\mathrm{Act}_{\mathcal{M}_1}(s_0, t, o) \;\iff\; o = \mathbf{1}\bigl[U_{\mathrm{cyc}}^t(s_0) \ge p\bigr],
+\qquad
+\mathrm{Act}_{\mathcal{M}_2}(s_0, t, o) \;\equiv\; \mathrm{True}.
+\end{equation}
+Both models satisfy the covariance, environment-invariance, and normalization hypotheses of Theorem~\ref{thm:rational-born}, yield identical rational Born coarse weights $W_0 = p/(p + q)$ and $W_1 = q/(p + q)$, and separate the axiom: $\mathrm{SSUA}(\mathcal{M}_1)$ holds while $\neg \mathrm{SSUA}(\mathcal{M}_2)$ holds constructively.
 \end{theorem}
 
 \begin{proof}
-Transposition invariance and normalization of $w_{\mathrm{unif}}$ force $W_0 = p/m$ and $W_1 = q/m$ in both models via Theorem~\ref{thm:rational-born}. In $\mathcal{M}_1$, the value $\mathbf{1}[U_{\mathrm{cyc}}^t(s_0) \ge p]$ is uniquely actualized at every $(s_0, t)$. In $\mathcal{M}_2$, assuming $\mathrm{SSUA}(\mathcal{M}_2)$ at $(0, 0)$ yields an $o \in \mathrm{Fin}\, 2$ satisfying both $0 = o$ and $1 = o$, contradicting $0 \ne 1$~\cite{pollard2026work}.
+Because $\tau_{a, b}$ permutes rows and columns bijectively, $W_{\mathrm{Born}}$ is system-transposition covariant, environment-transposition invariant, and normalized on $\psi_m$, so Theorem~\ref{thm:rational-born} forces $W_0 = p/m$ and $W_1 = q/m$ in both models. In $\mathcal{M}_1$, the value $\mathbf{1}[U_{\mathrm{cyc}}^t(s_0) \ge p]$ is uniquely actualized at every $(s_0, t)$. In $\mathcal{M}_2$, assuming $\mathrm{SSUA}(\mathcal{M}_2)$ at $(0, 0)$ yields an $o \in \mathrm{Fin}\, 2$ satisfying both $0 = o$ and $1 = o$, contradicting $0 \ne 1$~\cite{pollard2026work}.
 \end{proof}
 
-Reversible dynamics and exact envariance weights are therefore consistent with single-outcome actualization ($\mathcal{M}_1$) and equally consistent with simultaneous coexistence of all nonzero-weight branches ($\mathcal{M}_2$). Bridging from unique branch weights to stochastic single-shot outcomes requires an independent sampling, collapse, or branch-indexicality axiom.
+Theorem~\ref{thm:two-model} establishes syntactic independence relative to the minimal $(U, W)$ signature: no hidden selection rule is implied by reversible dynamics and envariance weights alone. Moving from unique branch weights to stochastic single-shot outcomes therefore requires an independent sampling, collapse, or branch-indexicality axiom.

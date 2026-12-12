@@ -1,20 +1,35 @@
 \section{Frame Averaging}
 \label{sec:averaging}
 
-If fixed-orientation updates retain crystal anisotropy even under asynchronous causal queues, what happens when successive ticks rotate the local spatial frame? Two distinct paradigms compete here: random Poisson sprinkling inspired by causal-set theory~\cite{sorkin2003,bombelli2009}, and zero-randomness deterministic Hurwitz-quaternion rotations on $D_4$~\cite{conway2003,lubotzky1986}. Measuring both head to head on an extended eight-direction probe set (the three canonical symmetry axes plus five generic off-axis directions $(1,1,1,0)/\sqrt{3}$, $(2,1,0,0)/\sqrt{5}$, $(2,1,1,0)/\sqrt{6}$, $(3,1,1,1)/\sqrt{12}$, and $(2,2,1,0)/3$) exposes a sharp contrast between shot noise, single-torus obstructions, and full-$S^3$ deterministic equidistribution.
+Fixed-orientation updates retain crystal anisotropy even under asynchronous causal queues, which motivates rotating the local spatial frame across successive ticks. Two distinct paradigms compete here: random Poisson sprinkling inspired by causal-set theory~\cite{sorkin2003,bombelli2009}, and zero-randomness deterministic Hurwitz-quaternion rotations on $D_4$~\cite{conway2003,lubotzky1986}. Both schedules are evaluated below via exact algebraic averaging of the momentum-space Laplacian symbol across an eight-direction probe set combining the three canonical symmetry axes with five generic off-axis unit directions:
+\begin{equation}
+\label{eq:off-axis-probes}
+\hat{k} \;\in\; \left\{
+  \frac{(1,1,1,0)}{\sqrt{3}},\;
+  \frac{(2,1,0,0)}{\sqrt{5}},\;
+  \frac{(2,1,1,0)}{\sqrt{6}},\;
+  \frac{(3,1,1,1)}{\sqrt{12}},\;
+  \frac{(2,2,1,0)}{3}
+\right\}.
+\end{equation}
+Comparing both schedules on this probe set exposes a sharp contrast between random shot noise, single-torus obstructions, and full-$S^3$ deterministic equidistribution.
 
 \subsection{Poisson Sprinkling}
 
-In a Poisson-sprinkled causal-set clock, each of $N$ local update frames carries an independent Haar-uniform rotation $R_j \in \mathrm{SO}(4)$ (constructed deterministically via seeded Box-Muller unit-quaternion pairs $x \mapsto q_{L,j} x q_{R,j}^*$) together with an exponential inter-arrival increment $\Delta t_j \sim \mathrm{Exp}(\Delta t)$. Averaging the spatial Laplacian symbol over the $N$ frames yields
+In a Poisson-sprinkled causal-set clock, each of $N$ local update frames carries an independent Haar-uniform rotation $R_j \in \mathrm{SO}(4)$ (constructed deterministically via seeded Box--Muller unit-quaternion pairs $x \mapsto q_{L,j} x q_{R,j}^*$) together with an exponential inter-arrival increment $\Delta t_j \sim \mathrm{Exp}(\Delta t)$. Algebraically averaging the momentum-space Laplacian symbol over the $N$ frames yields
 \begin{equation}
 \label{eq:frame-avg-symbol}
 \bar{\Lambda}_{L, N}(\mathbf{k}) \;=\; \frac{1}{N} \sum_{j=1}^{N} \Lambda_L(R_j \mathbf{k}),
 \qquad
 \nabla_{\mathbf{k}} \bar{\Lambda}_{L, N}(\mathbf{k}) \;=\; \frac{1}{N} \sum_{j=1}^{N} R_j^\top \nabla \Lambda_L(R_j \mathbf{k}),
 \end{equation}
-from which the exact effective massless group velocity $v_g(\mathbf{k}) = |\nabla_{\mathbf{k}} \bar{\Lambda}_{L,N}| / (2 \sqrt{\bar{\Lambda}_{L,N}})$ follows by the chain rule.
+from which the effective massless group velocity follows by the chain rule:
+\begin{equation}
+\label{eq:frame-avg-vg}
+v_g(\mathbf{k}) \;=\; \frac{\bigl|\nabla_{\mathbf{k}} \bar{\Lambda}_{L,N}(\mathbf{k})\bigr|}{2 \sqrt{\bar{\Lambda}_{L,N}(\mathbf{k})}}.
+\end{equation}
 
-Because the Haar average of $\Lambda_L(R \mathbf{k})$ over $\mathrm{SO}(4)$ is strictly isotropic, the ensemble mean cancels directional splitting completely. For any finite patch of $N$ events, however, central-limit fluctuations leave a finite-sample shot-noise residual scaling as $O(N^{-1/2})$. The amplitude multiplying $N^{-1/2}$ is set by the single-frame anisotropy of the underlying stencil: $O(a^4)$ on $D_4$ versus $O(a^2)$ on $\mathbb{Z}^4$. Averaging over six deterministic seed ensembles at $|\mathbf{k}| = 0.40$ confirms both effects cleanly (Table~\ref{tab:pois-hurw}): the fitted log-log decay exponents are $\beta_{D_4} = 0.574$ and $\beta_{\mathbb{Z}^4} = 0.480$, while $D_4$ suppresses finite-sample shot noise below $\mathbb{Z}^4$ by $126.9\times$ at $N = 64$ up to $172.0\times$ at $N = 2048$. Meanwhile, the sample-averaged exponential clock-interval phase factor $\bigl|\langle e^{i \omega \Delta t_j} \rangle_N\bigr|$ damps coherent Floquet phase resonances to approximately $0.950$ at $\omega = \sqrt{m^2 + k^2}$, $\Delta t = 0.45$, without eliminating the mean temporal-vs-spatial dispersion shift analyzed in Section~\ref{sec:boost}.
+Because the Haar average of $\Lambda_L(R \mathbf{k})$ over $\mathrm{SO}(4)$ is strictly isotropic, the ensemble mean cancels directional splitting completely. For any finite patch of $N$ events, however, central-limit fluctuations leave a finite-sample shot-noise residual scaling as $O(N^{-1/2})$. The amplitude multiplying $N^{-1/2}$ is set by the single-frame anisotropy of the underlying stencil: $O(a^4)$ on $D_4$ versus $O(a^2)$ on $\mathbb{Z}^4$. Averaging over six deterministic seed ensembles at $|\mathbf{k}| = 0.40$ (reporting means and standard errors of the mean in Table~\ref{tab:pois-hurw}) confirms both effects cleanly: the fitted log-log decay exponents are $\beta_{D_4} = 0.574$ and $\beta_{\mathbb{Z}^4} = 0.480$, while $D_4$ suppresses finite-sample shot noise below $\mathbb{Z}^4$ by $126.9\times$ at $N = 64$ up to $172.0\times$ at $N = 2048$. Meanwhile, the sample-averaged exponential clock-interval phase factor $\bigl|\langle e^{i \omega \Delta t_j} \rangle_N\bigr|$ damps coherent Floquet phase resonances to approximately $0.950$ at $\omega = \sqrt{m^2 + k^2}$, $\Delta t = 0.45$, without eliminating the mean temporal-versus-spatial dispersion shift analyzed in Section~\ref{sec:boost}.
 
 \subsection{Hurwitz Odometers}
 
@@ -43,19 +58,19 @@ Testing a single-generator odometer $R_{q_5}^t$ reveals an instructive geometric
 
 \begin{table}[tb]
 \centering
-\caption{Spatial dispersion anisotropy $|\Delta c(\hat{k})/c|$ at $|\mathbf{k}| = 0.40$ across eight probe directions for Poisson-sprinkled frames versus zero-PRNG norm-$5$ Hurwitz odometers~\cite{pollard2026repo}.}
+\caption{Algebraic momentum-space spatial dispersion anisotropy $|\Delta c(\hat{k})/c|$ at $|\mathbf{k}| = 0.40$ across eight probe directions for Poisson-sprinkled frames (six-seed mean $\pm$ standard error) versus zero-PRNG norm-$5$ Hurwitz odometers~\cite{pollard2026repo}.}
 \label{tab:pois-hurw}
 \scriptsize
 \renewcommand{\arraystretch}{1.04}
-\setlength{\tabcolsep}{3.6pt}
+\setlength{\tabcolsep}{2.6pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
 Schedule / Sample size $N$ & $D_4$ full/mean & $\mathbb{Z}^4$ full/mean & Ratio $\mathbb{Z}^4/D_4$ & $D_4$ $1$-gen $R_{q_5}^t$ & $\mathbb{Z}^4$ $1$-gen $R_{q_5}^t$ & $\mathbb{Z}^4$ $1$-gen intra \\
 \midrule
-Poisson $N = 64$   & $6.238 \times 10^{-6}$ & $7.916 \times 10^{-4}$ & $126.9\times$ & -- & -- & -- \\
-Poisson $N = 256$  & $3.145 \times 10^{-6}$ & $4.781 \times 10^{-4}$ & $152.0\times$ & -- & -- & -- \\
-Poisson $N = 1024$ & $1.428 \times 10^{-6}$ & $2.526 \times 10^{-4}$ & $177.0\times$ & -- & -- & -- \\
-Poisson $N = 2048$ & $8.297 \times 10^{-7}$ & $1.427 \times 10^{-4}$ & $172.0\times$ & -- & -- & -- \\
+Poisson $N = 64$   & $(6.24 \pm 0.53) \times 10^{-6}$ & $(7.92 \pm 0.94) \times 10^{-4}$ & $126.9\times$ & -- & -- & -- \\
+Poisson $N = 256$  & $(3.15 \pm 0.43) \times 10^{-6}$ & $(4.78 \pm 0.92) \times 10^{-4}$ & $152.0\times$ & -- & -- & -- \\
+Poisson $N = 1024$ & $(1.43 \pm 0.15) \times 10^{-6}$ & $(2.53 \pm 0.47) \times 10^{-4}$ & $177.0\times$ & -- & -- & -- \\
+Poisson $N = 2048$ & $(8.30 \pm 1.43) \times 10^{-7}$ & $(1.43 \pm 0.17) \times 10^{-4}$ & $172.0\times$ & -- & -- & -- \\
 \midrule
 Hurwitz LPS $d = 1$ ($N = 6$)   & $2.528 \times 10^{-5}$ & $5.428 \times 10^{-3}$ & $214.8\times$ & $6.258 \times 10^{-6}$ & $8.227 \times 10^{-3}$ & $1.052 \times 10^{-4}$ \\
 Hurwitz LPS $d = 2$ ($N = 30$)  & $9.561 \times 10^{-6}$ & $6.701 \times 10^{-4}$ & $70.1\times$  & $9.761 \times 10^{-7}$ & $7.636 \times 10^{-3}$ & $3.461 \times 10^{-5}$ \\
@@ -70,7 +85,7 @@ To obtain full deterministic equidistribution over the entire $3$-sphere $S^3 \c
 \label{eq:lps-gens}
 \mathcal{G}_5 \;=\; \frac{1}{\sqrt{5}} \bigl\{\, 1 \pm 2i,\; 1 \pm 2j,\; 1 \pm 2k \,\bigr\} \;\subset\; \mathrm{SU}(2).
 \end{equation}
-These six elements generate the Lubotzky-Phillips-Sarnak (LPS) Ramanujan dense free subgroup of $\mathrm{SU}(2)$~\cite{lubotzky1986,gamburd1999}. Enumerating all reduced words of exact length $d$ yields deterministic shells $\mathcal{S}_d$ of size $|\mathcal{S}_d| = 6 \cdot 5^{d-1}$ ($6, 30, 150, 750$ for $d = 1, 2, 3, 4$), acting by left multiplication on $\mathbb{R}^4$. At depth $d = 4$ ($N = 750$ purely deterministic frames), the LPS Hurwitz odometer drives $D_4$ spatial anisotropy down to $8.657 \times 10^{-7}$, suppressing fixed-clock $D_4$ anisotropy by $104.3\times$, outperforming $\mathbb{Z}^4$ by $531.0\times$, and matching $2048$-sample Poisson sprinkling with $2.73\times$ fewer frames and zero random numbers (Figure~\ref{fig:averaging-scaling}).
+These six elements generate the Lubotzky--Phillips--Sarnak (LPS) Ramanujan dense free subgroup of $\mathrm{SU}(2)$~\cite{lubotzky1986,gamburd1999}. Enumerating all reduced words of exact length $d$ yields deterministic shells $\mathcal{S}_d$ of size $|\mathcal{S}_d| = 6 \cdot 5^{d-1}$ ($6, 30, 150, 750$ for $d = 1, 2, 3, 4$), acting by left multiplication on $\mathbb{R}^4$. At depth $d = 4$ ($N = 750$ purely deterministic frames), the LPS Hurwitz odometer drives $D_4$ spatial anisotropy down to $8.657 \times 10^{-7}$, suppressing fixed-clock $D_4$ anisotropy by $104.3\times$, outperforming $\mathbb{Z}^4$ by $531.0\times$, and matching $2048$-sample Poisson sprinkling with $2.73\times$ fewer frames and zero random numbers (Figure~\ref{fig:averaging-scaling}).
 
 \begin{figure}[tb]
 \centering
@@ -102,7 +117,7 @@ These six elements generate the Lubotzky-Phillips-Sarnak (LPS) Ramanujan dense f
 
   % Fixed D4 reference line: 9.027e-5 -> log10 = -4.044 -> y = 3.83
   \draw[twZinc, dashed, line width=0.85pt] (1.40, 3.83) -- (7.00, 3.83);
-  \node[anchor=west, font=\tiny\bfseries, text=twZinc] at (1.55, 3.97) {Fixed synchronous $D_4$ ($9.03 \times 10^{-5}$)};
+  \node[anchor=west, font=\tiny\bfseries, text=twZinc, fill=white, inner sep=1pt] at (1.58, 4.04) {Fixed synchronous $D_4$ ($9.03 \times 10^{-5}$)};
 
   % Poisson D4: N=64 (1.806->3.90), 6.238e-6 (-5.205->2.55); N=256 (2.408->4.98), 3.145e-6 (-5.502->2.23);
   % N=1024 (3.010->6.07), 1.428e-6 (-5.845->1.85); N=2048 (3.311->6.61), 8.297e-7 (-6.081->1.59)
@@ -110,7 +125,8 @@ These six elements generate the Lubotzky-Phillips-Sarnak (LPS) Ramanujan dense f
   \foreach \pt in {(3.90,2.55),(4.98,2.23),(6.07,1.85),(6.61,1.59)} {
     \fill[twViolet] \pt circle (2.2pt);
   }
-  \node[anchor=west, font=\scriptsize\bfseries, text=twViolet] at (4.45, 2.68) {Poisson ($N^{-0.57}$)};
+  \node[anchor=east, font=\scriptsize\bfseries, text=twViolet, fill=white, inner sep=1pt] (poisLbl) at (7.02, 3.16) {Poisson ($N^{-0.57}$)};
+  \draw[twViolet, ->, line width=0.65pt] (6.10, 2.98) -- (6.07, 1.94);
 
   % Hurwitz LPS D4: N=6 (0.778->2.05), 2.528e-5 (-4.597->3.22); N=30 (1.477->3.31), 9.561e-6 (-5.019->2.76);
   % N=150 (2.176->4.57), 8.268e-6 (-5.083->2.69); N=750 (2.875->5.83), 8.657e-7 (-6.063->1.61)
@@ -118,7 +134,7 @@ These six elements generate the Lubotzky-Phillips-Sarnak (LPS) Ramanujan dense f
   \foreach \pt in {(2.05,3.22),(3.31,2.76),(4.57,2.69),(5.83,1.61)} {
     \fill[twBlue] \pt circle (2.3pt);
   }
-  \node[anchor=west, font=\scriptsize\bfseries, text=twBlue] at (2.15, 3.40) {Hurwitz LPS ($S^3$)};
+  \node[anchor=west, font=\scriptsize\bfseries, text=twBlue, fill=white, inner sep=1pt] at (2.12, 3.44) {Hurwitz LPS ($S^3$)};
 
   % Single-gen q5 D4: N=6 (2.05), 6.258e-6 (-5.204->2.56); N=30 (3.31), 9.761e-7 (-6.010->1.67);
   % N=150 (4.57), 5.710e-7 (-6.243->1.41); N=750 (5.83), 1.621e-7 (-6.790->0.81)
@@ -126,7 +142,7 @@ These six elements generate the Lubotzky-Phillips-Sarnak (LPS) Ramanujan dense f
   \foreach \pt in {(2.05,2.56),(3.31,1.67),(4.57,1.41),(5.83,0.81)} {
     \fill[twEmerald] \pt circle (2.1pt);
   }
-  \node[anchor=west, font=\scriptsize\bfseries, text=twEmerald] at (2.20, 1.05) {Single $R_{q_5}^t$ (on $D_4$)};
+  \node[anchor=west, font=\scriptsize\bfseries, text=twEmerald, fill=white, inner sep=1pt] at (2.15, 0.98) {Single $R_{q_5}^t$ (on $D_4$)};
 
   % Divider
   \draw[twZincRule, line width=0.6pt] (7.52, -0.34) -- (7.52, 4.56);
@@ -186,7 +202,7 @@ These six elements generate the Lubotzky-Phillips-Sarnak (LPS) Ramanujan dense f
 \label{fig:averaging-scaling}
 \end{figure}
 
-In fact, the quartic $O(a^2)$ anisotropy of $\mathbb{Z}^4$ can be cancelled identically by a tiny exact three-frame rational average rooted in the $24$-cell's partition into three disjoint hyperoctahedra. Defining the even- and odd-parity Hadamard orthogonal frames $H_4^+, H_4^- \in \mathrm{O}(4, \mathbb{Q})$ via
+In fact, the quartic $O(a^2)$ anisotropy of $\mathbb{Z}^4$ can be canceled identically by a tiny exact three-frame rational average rooted in the $24$-cell's partition into three disjoint hyperoctahedra. Defining the even- and odd-parity Hadamard orthogonal frames $H_4^+, H_4^- \in \mathrm{O}(4, \mathbb{Q})$ via
 \begin{equation}
 \label{eq:hadamard-frames}
 H_4^+ \;=\; \frac{1}{2}
@@ -205,4 +221,4 @@ H_4^- \;=\; \frac{1}{2}
  1 &  1 &  1 & -1
 \end{pmatrix},
 \end{equation}
-we prove in Theorem~\ref{thm:spatial-vs-boost} that averaging $Q_{\mathbb{Z}^4}(\mathbf{k}) = \sum_\mu k_\mu^4$ over $\{I_4, H_4^+, H_4^-\}$ yields $\tfrac{1}{2}|\mathbf{k}|^4$ identically for all $\mathbf{k} \in \mathbb{R}^4$. Spatial directional anisotropy can therefore be removed both deterministically and completely. Yet does eliminating spatial anisotropy restore full $3+1$-dimensional Lorentz invariance? The answer is no, for an exact algebraic reason that affects every schedule sharing a global clock.
+we prove in Theorem~\ref{thm:spatial-vs-boost} that averaging $Q_{\mathbb{Z}^4}(\mathbf{k}) = \sum_\mu k_\mu^4$ over $\{I_4, H_4^+, H_4^-\}$ yields $\tfrac{1}{2}|\mathbf{k}|^4$ identically for all $\mathbf{k} \in \mathbb{R}^4$. Spatial directional anisotropy can therefore be removed both deterministically and completely. Eliminating spatial anisotropy, however, does not restore full $(4+1)$-dimensional $\mathrm{SO}^+(4,1)$ Lorentz boost invariance (nor its $\mathrm{SO}^+(3,1)$ restriction on any three-dimensional spatial slice), because an exact algebraic obstruction affects every schedule sharing a global clock.

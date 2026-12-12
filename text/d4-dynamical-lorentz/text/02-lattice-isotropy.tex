@@ -1,7 +1,7 @@
 \section{Isotropy}
 \label{sec:isotropy}
 
-Before varying the update clock, we establish the exact spatial baseline separating $D_4$ from $\mathbb{Z}^4$. Why does one four-dimensional nearest-neighbor stencil suppress directional speed splitting by hundreds of times at low momentum while the other leaks quadratic errors immediately? The geometry comes down to fourth-order angular moments of the neighbor shell.
+Before varying the update clock, we establish the exact spatial baseline separating $D_4$ from $\mathbb{Z}^4$. The contrast between a four-dimensional nearest-neighbor stencil that suppresses directional speed splitting by hundreds of times at low momentum and one that leaks quadratic errors immediately comes down to fourth-order angular moments of the neighbor shell.
 
 \subsection{Moment Tensors}
 
@@ -12,7 +12,12 @@ On $\mathbb{Z}^4$, each site connects to $8$ nearest neighbors $\pm e_\mu$ ($\mu
 \qquad
 \Lambda_{\mathbb{Z}^4}(\mathbf{k}) \;=\; \sum_{\mu=0}^{3} \bigl(2 - 2\cos k_\mu\bigr),
 \end{equation}
-where $r_1, \dots, r_{12}$ are the $12$ positive roots of $D_4$ (one from each antipodal pair $\pm r$). Expanding $2 - 2\cos(r \cdot \mathbf{k}) = (r \cdot \mathbf{k})^2 - \tfrac{1}{12}(r \cdot \mathbf{k})^4 + \tfrac{1}{360}(r \cdot \mathbf{k})^6 - \cdots$ reveals that the leading $O(a^2)$ directional anisotropy is controlled entirely by the fourth-moment contraction $\sum (r \cdot \mathbf{k})^4$.
+where $r_1, \dots, r_{12}$ are the $12$ positive roots of $D_4$ (one from each antipodal pair $\pm r$). Expanding each cosine term,
+\begin{equation}
+\label{eq:cos-expand}
+2 - 2\cos(r \cdot \mathbf{k}) \;=\; (r \cdot \mathbf{k})^2 - \frac{1}{12}(r \cdot \mathbf{k})^4 + \frac{1}{360}(r \cdot \mathbf{k})^6 - \cdots,
+\end{equation}
+reveals that the leading $O(a^2)$ directional anisotropy is controlled entirely by the fourth-moment contraction $\sum (r \cdot \mathbf{k})^4$.
 
 \needspace{4\baselineskip}
 \begin{theorem}[Fourth-Order Spherical Design]
@@ -38,17 +43,30 @@ forcing the quartic contraction to be strictly $\mathrm{O}(4)$-isotropic for eve
 \end{theorem}
 
 \begin{proof}
-Each coordinate $\mu$ appears with $|r_\mu| = 1$ in $12$ of the $24$ roots of $\Phi_{D_4}$, giving $\sum r_\mu^4 = 12$. Each unordered pair $\{\mu, \nu\}$ ($\mu \ne \nu$) carries $(|r_\mu|, |r_\nu|) = (1, 1)$ in the $4$ roots $\pm e_\mu \pm e_\nu$, giving $\sum r_\mu^2 r_\nu^2 = 4$. Odd coordinate powers vanish by reflection symmetry, so expanding $(r \cdot \mathbf{k})^4$ yields the rank-$4$ tensor identity $4(\delta_{\mu\nu}\delta_{\rho\sigma} + \delta_{\mu\rho}\delta_{\nu\sigma} + \delta_{\mu\sigma}\delta_{\nu\rho})$, whose contraction with $k_\mu k_\nu k_\rho k_\sigma$ equals $12 |\mathbf{k}|^4$. On $\mathbb{Z}^4$, each neighbor has one nonzero component, so $\sum_{e} (e \cdot \mathbf{k})^4 = 2 \sum_\mu k_\mu^4$, yielding $32$ on $(2,0,0,0)$ and $8$ on $(1,1,1,1)$~\cite{pollard2026repo}.
+Each coordinate $\mu$ appears with $|r_\mu| = 1$ in $12$ of the $24$ roots of $\Phi_{D_4}$, giving $\sum r_\mu^4 = 12$. Each unordered pair $\{\mu, \nu\}$ ($\mu \ne \nu$) carries $(|r_\mu|, |r_\nu|) = (1, 1)$ in the $4$ roots $\pm e_\mu \pm e_\nu$, giving $\sum r_\mu^2 r_\nu^2 = 4$. Odd coordinate powers vanish by reflection symmetry, so the rank-$4$ moment tensor takes the isotropic form
+\[
+\sum_{r \in \Phi_{D_4}} r_\mu r_\nu r_\rho r_\sigma \;=\; 4\bigl(\delta_{\mu\nu}\delta_{\rho\sigma} + \delta_{\mu\rho}\delta_{\nu\sigma} + \delta_{\mu\sigma}\delta_{\nu\rho}\bigr),
+\]
+whose contraction with $k_\mu k_\nu k_\rho k_\sigma$ equals $12 |\mathbf{k}|^4$. On $\mathbb{Z}^4$, each neighbor has one nonzero component, so
+\[
+\sum_{e \in \Phi_{\mathbb{Z}^4}} (e \cdot \mathbf{k})^4 \;=\; 2 \sum_{\mu=0}^{3} k_\mu^4,
+\]
+yielding $32$ on $(2,0,0,0)$ and $8$ on $(1,1,1,1)$~\cite{pollard2026repo}.
 \end{proof}
 
-Substituting~\eqref{eq:d4-quartic-iso} into the Taylor series of~\eqref{eq:laplacian-symbols} produces an exact $\mathrm{O}(4)$-invariant quadratic-plus-quartic symbol on $D_4$:
+Substituting~\eqref{eq:d4-quartic-iso} into the Taylor series~\eqref{eq:cos-expand} produces an exact $\mathrm{O}(4)$-invariant quadratic-plus-quartic symbol on $D_4$:
 \begin{equation}
 \label{eq:d4-symbol-expansion}
 \Lambda_{D_4}(\mathbf{k}) \;=\; |\mathbf{k}|^2 - \frac{1}{12} |\mathbf{k}|^4 + O(|\mathbf{k}|^6),
 \qquad
 \Lambda_{\mathbb{Z}^4}(\mathbf{k}) \;=\; |\mathbf{k}|^2 - \frac{1}{12} \sum_{\mu=0}^{3} k_\mu^4 + O(|\mathbf{k}|^6).
 \end{equation}
-Consequently, for massless waves $\omega(\mathbf{k}) = \sqrt{\Lambda_L(\mathbf{k})}$, the group velocity $v_g(\mathbf{k}) = |\nabla \Lambda_L(\mathbf{k})| / (2\sqrt{\Lambda_L(\mathbf{k})})$ exhibits directional spread $|\Delta c(\hat{k})/c| = O(|\mathbf{k}|^4 a^4)$ on $D_4$ versus $O(|\mathbf{k}|^2 a^2)$ on $\mathbb{Z}^4$. Table~\ref{tab:spectral-ladder} reports exact group-velocity spreads across the canonical symmetry axes $(1,0,0,0)$, $(1,1,0,0)/\sqrt{2}$, and $(1,1,1,1)/2$.
+For massless waves with $\omega(\mathbf{k}) = \sqrt{\Lambda_L(\mathbf{k})}$, the exact group velocity is
+\begin{equation}
+\label{eq:vg-def}
+v_g(\mathbf{k}) \;=\; \frac{|\nabla \Lambda_L(\mathbf{k})|}{2\sqrt{\Lambda_L(\mathbf{k})}},
+\end{equation}
+which exhibits directional spread $|\Delta c(\hat{k})/c| = O(|\mathbf{k}|^4 a^4)$ on $D_4$ versus $O(|\mathbf{k}|^2 a^2)$ on $\mathbb{Z}^4$. Table~\ref{tab:spectral-ladder} reports exact group-velocity spreads across the canonical symmetry axes $(1,0,0,0)$, $(1,1,0,0)/\sqrt{2}$, and $(1,1,1,1)/2$.
 
 \begin{table}[tb]
 \centering
@@ -72,7 +90,7 @@ Doubling $|\mathbf{k}|$ from $0.20$ to $0.40$ raises $D_4$ anisotropy by $16.19\
 
 \subsection{Dynamical Solitons}
 
-Linear dispersion alone does not guarantee that nonlinear, gauge-coupled excitations preserve this isotropy without external waveguides. To test full interacting propagation on both lattices, we evolve a complex $\mathrm{SU}(2)$ matter doublet $\psi_x \in \mathbb{C}^2$ coupled to dynamical unit-quaternion links $U_{x,a} \in \mathrm{SU}(2)$ and canonical electric momenta $E_{x,a} \in \mathbb{R}^3$ on periodic $L=6$ four-tori ($648$ sites on $D_4$, $1296$ sites on $\mathbb{Z}^4$) under the translation-invariant Hamiltonian
+Linear dispersion alone does not guarantee that nonlinear, gauge-coupled excitations preserve spatial isotropy without external waveguides. To test interacting propagation on both lattices, we evolve a complex $\mathrm{SU}(2)$ matter doublet $\psi_x \in \mathbb{C}^2$ coupled to dynamical unit-quaternion links $U_{x,a} \in \mathrm{SU}(2)$ and canonical electric momenta $E_{x,a} \in \mathbb{R}^3$ on periodic $L=6$ four-tori ($648$ sites on $D_4$, $1296$ sites on $\mathbb{Z}^4$) under the non-relativistic (Galilean) cubic-quintic nonlinear Schr\"odinger (NLS) equation $i \partial_t \psi_x = \partial H / \partial \psi_x^\dagger$ generated by the translation-invariant Hamiltonian
 \begin{align}
 \label{eq:gauge-matter-ham}
 H \;=\; V_{\mathrm{cell}} \Biggl(&
@@ -82,7 +100,7 @@ H \;=\; V_{\mathrm{cell}} \Biggl(&
   + \beta_{\mathrm{m}} \sum_p \Bigl(1 - \frac{1}{2}\RePart\Tr U_p\Bigr)
 \Biggr),
 \end{align}
-where $\rho_x = |\psi_x|^2$, $V_{\mathrm{cell}} = 2$ and $w_L = 1/6$ on $D_4$ ($32$ triangular plaquettes per site), and $V_{\mathrm{cell}} = 1$, $w_L = 1$ on $\mathbb{Z}^4$ ($6$ square plaquettes per site). We set $(g_{\mathrm{nl}}, g_{\mathrm{sat}}, g_{\mathrm{g}}, \beta_{\mathrm{m}}) = (4.0, 2.0, 0.32, 0.20)$ and integrate with exact $\mathrm{SU}(2)$-covariant symplectic Strang splitting~\cite{strang1968} using implicit midpoint kinetic steps at $\Delta t = 0.04$. Exact analytical forces match finite differences to $10^{-8}$, local $\mathrm{SU}(2)$ gauge equivariance holds below $10^{-11}$, link unitarity holds to machine precision, and time-reversal roundtrips close to $10^{-11}$.
+where $\rho_x = |\psi_x|^2$, $V_{\mathrm{cell}} = 2$ and $w_L = 1/6$ on $D_4$ ($32$ triangular plaquettes per site), and $V_{\mathrm{cell}} = 1$, $w_L = 1$ on $\mathbb{Z}^4$ ($6$ square plaquettes per site). Because this NLS matter evolution is non-relativistic (Galilean), it tests spatial $\mathrm{SO}(4)$ rotational isotropy only and does not test relativistic Lorentz boost covariance, which we isolate separately in Section~\ref{sec:boost}. We set $(g_{\mathrm{nl}}, g_{\mathrm{sat}}, g_{\mathrm{g}}, \beta_{\mathrm{m}}) = (4.0, 2.0, 0.32, 0.20)$ and integrate with exact $\mathrm{SU}(2)$-covariant symplectic Strang splitting~\cite{strang1968} using implicit midpoint kinetic steps at $\Delta t = 0.04$. Exact analytical forces match finite differences to $10^{-8}$, local $\mathrm{SU}(2)$ gauge equivariance holds below $10^{-11}$, link unitarity holds to machine precision, and time-reversal roundtrips close to $10^{-11}$.
 
 \begin{table}[tb]
 \centering
@@ -178,7 +196,7 @@ $D_4$ two-soliton collision             & $2.696$ & --      & --            & $2
     \draw[twBlue, line width=0.85pt] (\x, 0.68) rectangle ({\x + 0.70}, \topy);
     \node[font=\tiny, text=twZincInk] at ({\x + 0.35}, 0.42) {\lbl};
   }
-  \node[font=\scriptsize\bfseries, text=twBlue] at (10.63, 2.22) {$D_4$: $\Delta v/v = 2.49\%$};
+  \node[font=\scriptsize\bfseries, text=twBlue, fill=white, inner sep=1pt] at (10.63, 2.22) {$D_4$: $\Delta v/v = 2.49\%$};
 
   % Z4 bars: 0.3740, 0.4052, 0.4237
   \foreach \x/\v/\lbl in {12.82/0.3740/(1000), 13.78/0.4052/(1100), 14.74/0.4237/(1111)} {
@@ -187,14 +205,21 @@ $D_4$ two-soliton collision             & $2.696$ & --      & --            & $2
     \draw[twPink, line width=0.85pt] (\x, 0.68) rectangle ({\x + 0.70}, \topy);
     \node[font=\tiny, text=twZincInk] at ({\x + 0.35}, 0.42) {\lbl};
   }
-  \node[font=\scriptsize\bfseries, text=twPink] at (14.12, 3.68) {$\mathbb{Z}^4$: $\Delta v/v = 12.40\%$};
+  \node[font=\scriptsize\bfseries, text=twPink, fill=white, inner sep=1pt] at (14.12, 3.80) {$\mathbb{Z}^4$: $\Delta v/v = 12.40\%$};
 
   \node[font=\scriptsize, text=twZinc] at (12.15, -0.16) {Zero-waveguide $\mathrm{SU}(2)$ solitons: $4.98\times$ smaller spread on $D_4$};
 \end{tikzpicture}
-\caption{Spatial isotropy on $D_4$ versus $\mathbb{Z}^4$~\cite{pollard2026repo}. (a) Exact massless group-velocity spread scales as $O(a^4)$ on $D_4$ versus $O(a^2)$ on $\mathbb{Z}^4$, yielding a $674\times$ advantage at $|\mathbf{k}| = 0.20$. (b) Live dynamical $\mathrm{SU}(2)$ gauge-matter solitons launched at $|\mathbf{k}| = 0.55$ on $L=6$ four-tori retain a $4.98\times$ tighter directional speed spread on $D_4$ ($2.49\%$) than on $\mathbb{Z}^4$ ($12.40\%$).}
+\caption{Spatial isotropy on $D_4$ versus $\mathbb{Z}^4$~\cite{pollard2026repo}. (a) Exact massless group-velocity spread scales as $O(a^4)$ on $D_4$ versus $O(a^2)$ on $\mathbb{Z}^4$, yielding a $674\times$ advantage at $|\mathbf{k}| = 0.20$. (b) Live non-relativistic dynamical $\mathrm{SU}(2)$ gauge-matter solitons launched at $|\mathbf{k}| = 0.55$ on $L=6$ four-tori retain a $4.98\times$ tighter directional speed spread on $D_4$ ($2.49\%$) than on $\mathbb{Z}^4$ ($12.40\%$).}
 \label{fig:isotropy-soliton}
 \end{figure}
 
-Without any confining potential, the cubic-quintic self-interaction binds a localized packet whose inverse participation ratio ($\mathrm{IPR} = \sum \rho_x^2 / (\sum \rho_x)^2$) stays well above the linear dispersive control on both lattices (Table~\ref{tab:soliton-bench}). Launching two counter-propagating solitons along $(1,1,0,0)/\sqrt{2}$ drives peak overlap density from $0.950$ to $1.934$, excites dynamical $\mathrm{SU}(2)$ gauge energy, imparts a $0.0289\text{ rad}$ relative scattering phase shift, and leaves both post-collision packets intact.
+Without any confining potential, the cubic-quintic self-interaction binds a localized packet measured by its inverse participation ratio and final-to-initial retention ratio:
+\begin{equation}
+\label{eq:ipr-def}
+\mathrm{IPR}(\rho) \;=\; \frac{\sum_x \rho_x^2}{\bigl(\sum_x \rho_x\bigr)^2},
+\qquad
+\mathrm{IPR\ retention} \;=\; \frac{\mathrm{IPR}(T)}{\mathrm{IPR}(0)}.
+\end{equation}
+In Table~\ref{tab:soliton-bench}, $\mathrm{IPR\ retention}$ exceeds unity on both lattices because the initial Gaussian ansatz is slightly broader than the self-bound equilibrium profile, so the focusing cubic term contracts the core modestly before quintic saturation stabilizes it, whereas the linear dispersive control spreads rapidly. Launching two counter-propagating solitons along $(1,1,0,0)/\sqrt{2}$ drives peak overlap density from $0.950$ to $1.934$, excites dynamical $\mathrm{SU}(2)$ gauge energy, imparts a $0.0289\text{ rad}$ relative scattering phase shift, and leaves both post-collision packets intact.
 
-When launched along the three symmetry axes at $|\mathbf{k}| = 0.55$ over $40$ steps (Figure~\ref{fig:isotropy-soliton}b), $D_4$ holds the dynamical soliton speed spread to $2.49\%$ with transverse drift below $10^{-15}$ and peak distortion $0.127$, whereas $\mathbb{Z}^4$ spreads speeds by $12.40\%$ with distortion up to $0.192$, a live dynamical advantage of $4.98\times$. Yet both lattices still step on a single synchronous global clock. Whether removing that global clock barrier improves or degrades Lorentz symmetry is the question we test next.
+When launched along the three symmetry axes at $|\mathbf{k}| = 0.55$ over $40$ steps (Figure~\ref{fig:isotropy-soliton}b), $D_4$ holds the dynamical soliton speed spread to $2.49\%$ with transverse drift below $10^{-15}$ and peak distortion $0.127$, whereas $\mathbb{Z}^4$ spreads speeds by $12.40\%$ with distortion up to $0.192$, a live spatial isotropy advantage of $4.98\times$. Yet both lattices still step on a single synchronous global clock, so we next test how removing that global synchronization barrier affects propagation.
