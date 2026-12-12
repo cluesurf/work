@@ -1,26 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
-  "base/lattice-base",
-  "base/hurwitz-d4-orbits",
-  "base/chiral-su5-d4-audit",
-  "base/d4-reversible-fdtd",
-  "base/e8-voronoi-llm",
-  "base/hyperbolic-qldpc",
-  "base/e8-metal-neon-llm",
-  "base/e8-llm-lwe",
-  "base/d4-perfect-action",
-  "base/d4-loop-bootstrap-sdp",
-  "base/d4-tomboulis-vortex",
-  "base/d4-balaban-blocking",
-  "base/d4-chiral-su5-pfaffian",
-  "base/d4-hurwitz-o4-wave",
-  "base/d4-purity-qutrit-bootstrap",
-  "base/spectral-triple-24cell",
-  "base/d4-rollback-wave",
-  "base/coxeter-crdt-dht",
-  "base/reversible-bijective-db",
-  "base/hyperbolic-vector-index",
+  "base/rust/*",
 ]
 
 [workspace.package]
@@ -29,7 +10,7 @@ license = "MIT"
 repository = "https://github.com/cluesurf/work"
 
 [workspace.dependencies]
-base = { path = "base/lattice-base" }
+base = { path = "base/rust/lattice-base" }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 nalgebra = "0.33"
