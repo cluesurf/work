@@ -9,9 +9,11 @@
 //! perplexity, KL divergence vs BF16, top-1/top-5 agreement, and layer-by-layer weight SQNR/MSE/cosine.
 
 use crate::{
-    current_rss_mb, deterministic_gaussian, deterministic_rademacher, fwht_in_place_f64,
-    quantize_group_e8_shell_k5, quantize_group_e8_voronoi, quantize_group_iq2_xxs,
-    quantize_group_q4_k, quantize_superblock_q2_k, sha256_hex, ErrorAccumulator, E8_K5_LUT_BITS,
+    compute_hessian_channel_scales_f16, current_rss_mb, deterministic_gaussian,
+    deterministic_rademacher, fwht_in_place_f64, quantize_group_e8_shell_k5,
+    quantize_group_e8_shell_k5_calib, quantize_group_e8_voronoi, quantize_group_e8_voronoi_calib,
+    quantize_group_iq2_xxs, quantize_group_q4_k, quantize_superblock_q2_k, sha256_hex,
+    ErrorAccumulator, E8_K5_LUT_BITS,
 };
 use faer::linalg::matmul::matmul as faer_matmul;
 use faer::Parallelism;
@@ -203,6 +205,94 @@ impl TransformerConfig {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub enum LinearQuantKind {
+    Bf16,
+    Q2K,
+    Q2KWht,
+    Iq2XxsProxy,
+    E8_2BitVoronoiWht,
+    E8_2BitLutWht,
+    E8_3BitVoronoiWht,
+    Q4K,
+    E8_4BitVoronoiWht,
+    E8_2BitVoronoiWhtCalib,
+    E8_2BitLutWhtCalib,
+    E8_3BitVoronoiWhtCalib,
+    E8_4BitVoronoiWhtCalib,
+}
+
+impl LinearQuantKind {
+    pub fn id(self) -> &'static str {
+        match self {
+            Self::Bf16 => "bf16",
+            Self::Q2K => "q2_k",
+            Self::Q2KWht => "q2_k_wht",
+            Self::Iq2XxsProxy => "iq2_xxs_proxy",
+            Self::E8_2BitVoronoiWht | Self::E8_2BitVoronoiWhtCalib => "e8_2bit_voronoi_wht",
+            Self::E8_2BitLutWht | Self::E8_2BitLutWhtCalib => "e8_2bit_lut_wht",
+            Self::E8_3BitVoronoiWht | Self::E8_3BitVoronoiWhtCalib => "e8_3bit_voronoi_wht",
+            Self::Q4K => "q4_k",
+            Self::E8_4BitVoronoiWht | Self::E8_4BitVoronoiWhtCalib => "e8_4bit_voronoi_wht",
+        }
+    }
+
+    pub fn uses_wht(self) -> bool {
+        matches!(
+            self,
+            Self::Q2KWht
+                | Self::E8_2BitVoronoiWht
+                | Self::E8_2BitLutWht
+                | Self::E8_3BitVoronoiWht
+                | Self::E8_4BitVoronoiWht
+                | Self::E8_2BitVoronoiWhtCalib
+                | Self::E8_2BitLutWhtCalib
+                | Self::E8_3BitVoronoiWhtCalib
+                | Self::E8_4BitVoronoiWhtCalib
+        )
+    }
+
+    pub fn uses_k5_lut(self) -> bool {
+        matches!(self, Self::E8_2BitLutWht | Self::E8_2BitLutWhtCalib)
+    }
+
+    pub fn payload_bpw(self) -> f64 {
+        match self {
+            Self::Bf16 => 16.0,
+            Self::Q2K | Self::Q2KWht => 2.625,
+            Self::Iq2XxsProxy => 2.0625,
+            Self::E8_2BitVoronoiWht
+            | Self::E8_2BitVoronoiWhtCalib
+            | Self::E8_2BitLutWht
+            | Self::E8_2BitLutWhtCalib => 2.25,
+            Self::E8_3BitVoronoiWht | Self::E8_3BitVoronoiWhtCalib => 3.25,
+            Self::Q4K => 4.5,
+            Self::E8_4BitVoronoiWht | Self::E8_4BitVoronoiWhtCalib => 4.25,
+        }
+    }
+
+    pub fn upgrade_for_calibrated(self) -> Self {
+        match self {
+            Self::E8_2BitVoronoiWht => Self::E8_2BitVoronoiWhtCalib,
+            Self::E8_2BitLutWht => Self::E8_2BitLutWhtCalib,
+            Self::E8_3BitVoronoiWht => Self::E8_3BitVoronoiWhtCalib,
+            Self::E8_4BitVoronoiWht => Self::E8_4BitVoronoiWhtCalib,
+            other => other,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LayerProj {
+    Q,
+    K,
+    V,
+    O,
+    Gate,
+    Up,
+    Down,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum EvalQuantMethod {
     Bf16,
@@ -214,9 +304,14 @@ pub enum EvalQuantMethod {
     E8_3BitVoronoiWht,
     Q4K,
     E8_4BitVoronoiWht,
+    E8_2BitLutImatrix,
+    E8_2BitImatrixS,
+    E8_2BitImatrixM,
+    E8_3BitImatrixFull,
 }
 
 impl EvalQuantMethod {
+    /// Original 9 data-free uniform methods (preserved for full backwards compatibility).
     pub fn all() -> Vec<Self> {
         vec![
             Self::Bf16,
@@ -231,6 +326,23 @@ impl EvalQuantMethod {
         ]
     }
 
+    /// The 4 calibrated diagonal-Hessian (`imatrix`) `E_8` recipes.
+    pub fn imatrix_methods() -> Vec<Self> {
+        vec![
+            Self::E8_2BitLutImatrix,
+            Self::E8_2BitImatrixS,
+            Self::E8_2BitImatrixM,
+            Self::E8_3BitImatrixFull,
+        ]
+    }
+
+    /// All 13 methods (9 data-free baselines + 4 calibrated `imatrix` `E_8` recipes).
+    pub fn all_with_imatrix() -> Vec<Self> {
+        let mut out = Self::all();
+        out.extend(Self::imatrix_methods());
+        out
+    }
+
     pub fn from_name(s: &str) -> Result<Self, String> {
         match s.trim().to_ascii_lowercase().as_str() {
             "bf16" => Ok(Self::Bf16),
@@ -242,6 +354,10 @@ impl EvalQuantMethod {
             "e8_3bit_voronoi_wht" => Ok(Self::E8_3BitVoronoiWht),
             "q4_k" | "q4_k_m" | "q4_k_proxy" => Ok(Self::Q4K),
             "e8_4bit_voronoi_wht" => Ok(Self::E8_4BitVoronoiWht),
+            "e8_2bit_lut_imatrix" | "e8_2bit_lut_wht_imatrix" => Ok(Self::E8_2BitLutImatrix),
+            "e8_2bit_imatrix_s" => Ok(Self::E8_2BitImatrixS),
+            "e8_2bit_imatrix_m" => Ok(Self::E8_2BitImatrixM),
+            "e8_3bit_imatrix_full" => Ok(Self::E8_3BitImatrixFull),
             other => Err(format!("unknown quantization method: {other}")),
         }
     }
@@ -257,6 +373,10 @@ impl EvalQuantMethod {
             Self::E8_3BitVoronoiWht => "e8_3bit_voronoi_wht",
             Self::Q4K => "q4_k",
             Self::E8_4BitVoronoiWht => "e8_4bit_voronoi_wht",
+            Self::E8_2BitLutImatrix => "e8_2bit_lut_imatrix",
+            Self::E8_2BitImatrixS => "e8_2bit_imatrix_s",
+            Self::E8_2BitImatrixM => "e8_2bit_imatrix_m",
+            Self::E8_3BitImatrixFull => "e8_3bit_imatrix_full",
         }
     }
 
@@ -271,6 +391,9 @@ impl EvalQuantMethod {
             Self::E8_3BitVoronoiWht => "3bit_e8_voronoi",
             Self::Q4K => "4bit_scalar",
             Self::E8_4BitVoronoiWht => "4bit_e8_voronoi",
+            Self::E8_2BitLutImatrix => "2bit_e8_lut_imatrix",
+            Self::E8_2BitImatrixS | Self::E8_2BitImatrixM => "2bit_e8_mixed_imatrix",
+            Self::E8_3BitImatrixFull => "3bit_e8_voronoi_imatrix",
         }
     }
 
@@ -282,49 +405,244 @@ impl EvalQuantMethod {
                 | Self::E8_2BitLutWht
                 | Self::E8_3BitVoronoiWht
                 | Self::E8_4BitVoronoiWht
+                | Self::E8_2BitLutImatrix
+                | Self::E8_2BitImatrixS
+                | Self::E8_2BitImatrixM
+                | Self::E8_3BitImatrixFull
+        )
+    }
+
+    pub fn uses_imatrix(self) -> bool {
+        matches!(
+            self,
+            Self::E8_2BitLutImatrix
+                | Self::E8_2BitImatrixS
+                | Self::E8_2BitImatrixM
+                | Self::E8_3BitImatrixFull
         )
     }
 
     pub fn zero_lut(self) -> bool {
-        !matches!(self, Self::E8_2BitLutWht)
+        !matches!(
+            self,
+            Self::E8_2BitLutWht
+                | Self::E8_2BitLutImatrix
+                | Self::E8_2BitImatrixS
+                | Self::E8_2BitImatrixM
+                | Self::E8_3BitImatrixFull
+        )
     }
 
-    /// Exact effective bits per linear weight, including amortized K=5 LUT overhead for `e8_2bit_lut_wht`.
+    pub fn proj_kind(self, proj: LayerProj, layer_idx: usize, num_layers: usize) -> LinearQuantKind {
+        match self {
+            Self::Bf16 => LinearQuantKind::Bf16,
+            Self::Q2K => LinearQuantKind::Q2K,
+            Self::Q2KWht => LinearQuantKind::Q2KWht,
+            Self::Iq2XxsProxy => LinearQuantKind::Iq2XxsProxy,
+            Self::E8_2BitVoronoiWht => LinearQuantKind::E8_2BitVoronoiWht,
+            Self::E8_2BitLutWht => LinearQuantKind::E8_2BitLutWht,
+            Self::E8_3BitVoronoiWht => LinearQuantKind::E8_3BitVoronoiWht,
+            Self::Q4K => LinearQuantKind::Q4K,
+            Self::E8_4BitVoronoiWht => LinearQuantKind::E8_4BitVoronoiWht,
+            Self::E8_2BitLutImatrix => LinearQuantKind::E8_2BitLutWhtCalib,
+            Self::E8_2BitImatrixS | Self::E8_2BitImatrixM => match proj {
+                LayerProj::V => LinearQuantKind::E8_4BitVoronoiWhtCalib,
+                LayerProj::Down if layer_idx == 0 || layer_idx + 1 >= num_layers => {
+                    LinearQuantKind::E8_3BitVoronoiWhtCalib
+                }
+                _ => LinearQuantKind::E8_2BitLutWhtCalib,
+            },
+            Self::E8_3BitImatrixFull => LinearQuantKind::E8_3BitVoronoiWhtCalib,
+        }
+    }
+
+    pub fn token_embd_kind(self, tie_word_embeddings: bool) -> LinearQuantKind {
+        if tie_word_embeddings {
+            return self.lm_head_kind();
+        }
+        match self {
+            Self::E8_2BitImatrixS | Self::E8_2BitImatrixM | Self::E8_3BitImatrixFull => {
+                LinearQuantKind::E8_2BitLutWhtCalib
+            }
+            _ => LinearQuantKind::Bf16,
+        }
+    }
+
+    pub fn lm_head_kind(self) -> LinearQuantKind {
+        match self {
+            Self::E8_2BitImatrixS | Self::E8_3BitImatrixFull => {
+                LinearQuantKind::E8_3BitVoronoiWhtCalib
+            }
+            Self::E8_2BitImatrixM => LinearQuantKind::E8_4BitVoronoiWhtCalib,
+            _ => LinearQuantKind::Bf16,
+        }
+    }
+
+    fn linear_payload_bytes(self, cfg: &TransformerConfig) -> f64 {
+        let d = cfg.hidden_size as f64;
+        let q = cfg.q_dim() as f64;
+        let kv = cfg.kv_dim() as f64;
+        let i = cfg.intermediate_size as f64;
+        let n_layers = cfg.num_hidden_layers;
+        let mut total = 0.0_f64;
+        for l in 0..n_layers {
+            total += q * d * self.proj_kind(LayerProj::Q, l, n_layers).payload_bpw() / 8.0;
+            total += kv * d * self.proj_kind(LayerProj::K, l, n_layers).payload_bpw() / 8.0;
+            total += kv * d * self.proj_kind(LayerProj::V, l, n_layers).payload_bpw() / 8.0;
+            total += d * q * self.proj_kind(LayerProj::O, l, n_layers).payload_bpw() / 8.0;
+            total += i * d * self.proj_kind(LayerProj::Gate, l, n_layers).payload_bpw() / 8.0;
+            total += i * d * self.proj_kind(LayerProj::Up, l, n_layers).payload_bpw() / 8.0;
+            total += d * i * self.proj_kind(LayerProj::Down, l, n_layers).payload_bpw() / 8.0;
+        }
+        total
+    }
+
+    fn linear_uses_k5_lut(self, cfg: &TransformerConfig) -> bool {
+        let n_layers = cfg.num_hidden_layers;
+        let projs = [
+            LayerProj::Q,
+            LayerProj::K,
+            LayerProj::V,
+            LayerProj::O,
+            LayerProj::Gate,
+            LayerProj::Up,
+            LayerProj::Down,
+        ];
+        (0..n_layers).any(|l| {
+            projs
+                .iter()
+                .any(|&p| self.proj_kind(p, l, n_layers).uses_k5_lut())
+        })
+    }
+
+    pub fn uses_k5_lut(self, cfg: &TransformerConfig) -> bool {
+        self.linear_uses_k5_lut(cfg)
+            || self.token_embd_kind(cfg.tie_word_embeddings).uses_k5_lut()
+            || self.lm_head_kind().uses_k5_lut()
+    }
+
+    /// Exact effective bits per linear weight, including amortized `K = 5` LUT overhead
+    /// for uniform linear evaluation.
     pub fn bpw_effective(self, total_linear_weights: u64) -> f64 {
         match self {
             Self::Bf16 => 16.0,
             Self::Q2K | Self::Q2KWht => 2.625,
             Self::Iq2XxsProxy => 2.0625,
             Self::E8_2BitVoronoiWht => 2.25,
-            Self::E8_2BitLutWht => {
+            Self::E8_2BitLutWht | Self::E8_2BitLutImatrix => {
                 2.25 + E8_K5_LUT_BITS / (total_linear_weights.max(1) as f64)
             }
-            Self::E8_3BitVoronoiWht => 3.25,
+            Self::E8_2BitImatrixS | Self::E8_2BitImatrixM => {
+                2.25 + E8_K5_LUT_BITS / (total_linear_weights.max(1) as f64)
+            }
+            Self::E8_3BitVoronoiWht | Self::E8_3BitImatrixFull => 3.25,
             Self::Q4K => 4.5,
             Self::E8_4BitVoronoiWht => 4.25,
         }
     }
 
-    /// Resident full-model weight memory (GB) when linear layers use `bpw` and embeddings/norms stay BF16.
+    /// Exact config-aware effective bits per linear weight (accounts for mixed-precision `v_proj` /
+    /// edge `down_proj`, shared `K = 5` LUT if used by linear layers, and FP16 `s_j` vectors for
+    /// `o_proj` and `down_proj` when `uses_imatrix()`).
+    pub fn linear_bpw_effective(self, cfg: &TransformerConfig) -> f64 {
+        if !self.uses_imatrix() {
+            return self.bpw_effective(cfg.linear_weights_total());
+        }
+        let lin_bytes = self.linear_payload_bytes(cfg);
+        let lut_bytes = if self.linear_uses_k5_lut(cfg) {
+            E8_K5_LUT_BITS / 8.0
+        } else {
+            0.0
+        };
+        let hessian_linear_bytes =
+            (cfg.num_hidden_layers as f64) * ((cfg.q_dim() + cfg.intermediate_size) as f64) * 2.0;
+        (lin_bytes + lut_bytes + hessian_linear_bytes) * 8.0
+            / (cfg.linear_weights_total().max(1) as f64)
+    }
+
+    /// Exact evaluated full-model resident weight bytes (includes per-projection bitwidths,
+    /// live quantized or BF16 `token_embd`/`lm_head`, BF16 norms/QKV biases, deployable FP16
+    /// `s_j` Hessian vectors for `o_proj`/`down_proj`/`lm_head`, and shared 455 KB `K = 5` LUT
+    /// once if used by any tensor).
+    pub fn resident_weight_memory_bytes(
+        self,
+        cfg: &TransformerConfig,
+        has_qkv_bias: bool,
+    ) -> f64 {
+        if !self.uses_imatrix() {
+            let lin_w = cfg.linear_weights_total();
+            let bpw = self.bpw_effective(lin_w);
+            let lin_bytes = (lin_w as f64) * bpw / 8.0;
+            let emb_bytes = (cfg.embed_params_total() as f64) * 2.0;
+            let norm_bytes = (cfg.norm_and_bias_params_total(has_qkv_bias) as f64) * 2.0;
+            return lin_bytes + emb_bytes + norm_bytes;
+        }
+
+        let lin_bytes = self.linear_payload_bytes(cfg);
+        let one_emb = (cfg.vocab_size as f64) * (cfg.hidden_size as f64);
+        let emb_bytes = if cfg.tie_word_embeddings {
+            one_emb * self.lm_head_kind().payload_bpw() / 8.0
+        } else {
+            one_emb * self.token_embd_kind(false).payload_bpw() / 8.0
+                + one_emb * self.lm_head_kind().payload_bpw() / 8.0
+        };
+        let norm_bytes = (cfg.norm_and_bias_params_total(has_qkv_bias) as f64) * 2.0;
+        let lut_bytes = if self.uses_k5_lut(cfg) {
+            E8_K5_LUT_BITS / 8.0
+        } else {
+            0.0
+        };
+        // `attn_in` and `mlp_in` scales fold into `input_layernorm` and `post_attention_layernorm`
+        // at zero extra bytes; `o_proj`, `down_proj`, and quantized `lm_head` store explicit FP16 `s_j`.
+        let mut hessian_bytes =
+            (cfg.num_hidden_layers as f64) * ((cfg.q_dim() + cfg.intermediate_size) as f64) * 2.0;
+        if self.lm_head_kind() != LinearQuantKind::Bf16 {
+            hessian_bytes += (cfg.hidden_size as f64) * 2.0;
+        }
+        lin_bytes + emb_bytes + norm_bytes + lut_bytes + hessian_bytes
+    }
+
+    /// Resident full-model weight memory (decimal GB = bytes / 1e9) matching the exact evaluated tensors.
     pub fn resident_weight_memory_gb(
         self,
         cfg: &TransformerConfig,
         has_qkv_bias: bool,
     ) -> f64 {
-        let lin_w = cfg.linear_weights_total();
-        let bpw = self.bpw_effective(lin_w);
-        let lin_bytes = (lin_w as f64) * bpw / 8.0;
-        let emb_bytes = (cfg.embed_params_total() as f64) * 2.0;
-        let norm_bytes = (cfg.norm_and_bias_params_total(has_qkv_bias) as f64) * 2.0;
-        (lin_bytes + emb_bytes + norm_bytes) / 1e9
+        self.resident_weight_memory_bytes(cfg, has_qkv_bias) / 1e9
     }
 
-    /// Projected full-model weight memory (GB) if embeddings/lm_head are also quantized at `min(bpw, 4.5)`.
+    /// Exact full-model resident bitrate (`resident_weight_memory_bytes * 8 / total_params`).
+    pub fn resident_full_model_bpw(
+        self,
+        cfg: &TransformerConfig,
+        has_qkv_bias: bool,
+    ) -> f64 {
+        let bytes = self.resident_weight_memory_bytes(cfg, has_qkv_bias);
+        bytes * 8.0 / (cfg.total_params(has_qkv_bias).max(1) as f64)
+    }
+
+    /// Projected full-model weight memory (GB) when embeddings/lm_head are quantized.
+    /// For full-model quantized recipes (`e8_2bit_imatrix_s`, `e8_2bit_imatrix_m`,
+    /// `e8_3bit_imatrix_full`), this equals `resident_weight_memory_gb` exactly.
     pub fn fully_quantized_model_gb(
         self,
         cfg: &TransformerConfig,
         has_qkv_bias: bool,
     ) -> f64 {
+        if self.lm_head_kind() != LinearQuantKind::Bf16 {
+            return self.resident_weight_memory_gb(cfg, has_qkv_bias);
+        }
+        if self == Self::E8_2BitLutImatrix {
+            let lin_bytes = self.linear_payload_bytes(cfg);
+            let emb_bytes = (cfg.embed_params_total() as f64) * 2.25 / 8.0;
+            let norm_bytes = (cfg.norm_and_bias_params_total(has_qkv_bias) as f64) * 2.0;
+            let lut_bytes = E8_K5_LUT_BITS / 8.0;
+            let hessian_bytes = ((cfg.num_hidden_layers as f64)
+                * ((cfg.q_dim() + cfg.intermediate_size) as f64)
+                + (cfg.hidden_size as f64))
+                * 2.0;
+            return (lin_bytes + emb_bytes + norm_bytes + lut_bytes + hessian_bytes) / 1e9;
+        }
         let lin_w = cfg.linear_weights_total();
         let bpw = self.bpw_effective(lin_w);
         let emb_bpw = if self == Self::Bf16 {
@@ -487,6 +805,49 @@ impl CompactWeightMatrix {
         }
     }
 
+    /// Decode `sr` contiguous rows starting at `r0` into row-major `dst[..sr * cols]`.
+    pub fn decode_strip_f32(&self, r0: usize, sr: usize, dst: &mut [f32]) {
+        let cols = self.cols();
+        assert_eq!(dst.len(), sr * cols);
+        match self {
+            Self::Bf16 { data, .. } => {
+                let src_slice = &data[r0 * cols..(r0 + sr) * cols];
+                if sr * cols >= 65_536 {
+                    dst.par_chunks_exact_mut(cols)
+                        .zip(src_slice.par_chunks_exact(cols))
+                        .for_each(|(dst_row, src_row)| {
+                            for c in 0..cols {
+                                dst_row[c] = f32::from_bits((src_row[c] as u32) << 16);
+                            }
+                        });
+                } else {
+                    for i in 0..(sr * cols) {
+                        dst[i] = f32::from_bits((src_slice[i] as u32) << 16);
+                    }
+                }
+            }
+            Self::F16 { data, .. } => {
+                let src_slice = &data[r0 * cols..(r0 + sr) * cols];
+                if sr * cols >= 65_536 {
+                    dst.par_chunks_exact_mut(cols)
+                        .zip(src_slice.par_chunks_exact(cols))
+                        .for_each(|(dst_row, src_row)| {
+                            for c in 0..cols {
+                                dst_row[c] = f16::from_bits(src_row[c]).to_f32();
+                            }
+                        });
+                } else {
+                    for i in 0..(sr * cols) {
+                        dst[i] = f16::from_bits(src_slice[i]).to_f32();
+                    }
+                }
+            }
+            Self::F32 { data, .. } => {
+                dst.copy_from_slice(&data[r0 * cols..(r0 + sr) * cols]);
+            }
+        }
+    }
+
     /// Batched matvec over `n_vec` contiguous input vectors (`x_flat` of length `n_vec * cols`),
     /// decoding BF16/F16 vocab strips (`2048` rows) into a single reusable `f32` buffer and
     /// multiplying via tiled `faer` GEMM directly into flat `[n_vec, rows]` output.
@@ -508,60 +869,13 @@ impl CompactWeightMatrix {
 
         const STRIP_ROWS: usize = 2048;
         match self {
-            Self::Bf16 { data, .. } => {
+            Self::Bf16 { .. } | Self::F16 { .. } => {
                 let mut strip_w = vec![0.0_f32; STRIP_ROWS.min(rows) * cols];
                 let mut r0 = 0usize;
                 while r0 < rows {
                     let sr = (rows - r0).min(STRIP_ROWS);
-                    let src_slice = &data[r0 * cols..(r0 + sr) * cols];
                     let dst_slice = &mut strip_w[..sr * cols];
-                    if sr * cols >= 65_536 {
-                        dst_slice
-                            .par_chunks_exact_mut(cols)
-                            .zip(src_slice.par_chunks_exact(cols))
-                            .for_each(|(dst_row, src_row)| {
-                                for c in 0..cols {
-                                    dst_row[c] = f32::from_bits((src_row[c] as u32) << 16);
-                                }
-                            });
-                    } else {
-                        for i in 0..(sr * cols) {
-                            dst_slice[i] = f32::from_bits((src_slice[i] as u32) << 16);
-                        }
-                    }
-                    let w_strip = faer::mat::from_row_major_slice(dst_slice, sr, cols);
-                    faer_matmul(
-                        y_full.as_mut().subrows_mut(r0, sr),
-                        w_strip,
-                        x_mat,
-                        None,
-                        1.0_f32,
-                        par,
-                    );
-                    r0 += sr;
-                }
-            }
-            Self::F16 { data, .. } => {
-                let mut strip_w = vec![0.0_f32; STRIP_ROWS.min(rows) * cols];
-                let mut r0 = 0usize;
-                while r0 < rows {
-                    let sr = (rows - r0).min(STRIP_ROWS);
-                    let src_slice = &data[r0 * cols..(r0 + sr) * cols];
-                    let dst_slice = &mut strip_w[..sr * cols];
-                    if sr * cols >= 65_536 {
-                        dst_slice
-                            .par_chunks_exact_mut(cols)
-                            .zip(src_slice.par_chunks_exact(cols))
-                            .for_each(|(dst_row, src_row)| {
-                                for c in 0..cols {
-                                    dst_row[c] = f16::from_bits(src_row[c]).to_f32();
-                                }
-                            });
-                    } else {
-                        for i in 0..(sr * cols) {
-                            dst_slice[i] = f16::from_bits(src_slice[i]).to_f32();
-                        }
-                    }
+                    self.decode_strip_f32(r0, sr, dst_slice);
                     let w_strip = faer::mat::from_row_major_slice(dst_slice, sr, cols);
                     faer_matmul(
                         y_full.as_mut().subrows_mut(r0, sr),
@@ -1427,14 +1741,29 @@ pub fn apply_rope_halfsplit(v: &mut [f32], n_heads: usize, head_dim: usize, pos:
     }
 }
 
-fn precompute_wht64_matrix_f64(w: &[f32], rows: usize, cols: usize, signs: &[f64]) -> Vec<f64> {
+fn precompute_wht64_matrix_f64(
+    w: &[f32],
+    rows: usize,
+    cols: usize,
+    signs: &[f64],
+    scales: Option<&[f64]>,
+) -> Vec<f64> {
     assert_eq!(w.len(), rows * cols);
     assert_eq!(signs.len(), cols);
+    if let Some(s) = scales {
+        assert_eq!(s.len(), cols);
+    }
     let mut w_rot = vec![0.0_f64; rows * cols];
     let transform_row = |(r, dst_row): (usize, &mut [f64])| {
         let src_row = &w[r * cols..(r + 1) * cols];
-        for c in 0..cols {
-            dst_row[c] = (src_row[c] as f64) * signs[c];
+        if let Some(s) = scales {
+            for c in 0..cols {
+                dst_row[c] = (src_row[c] as f64) * s[c] * signs[c];
+            }
+        } else {
+            for c in 0..cols {
+                dst_row[c] = (src_row[c] as f64) * signs[c];
+            }
         }
         for b in 0..(cols / 64) {
             fwht_in_place_f64(&mut dst_row[b * 64..(b + 1) * 64]);
@@ -1454,6 +1783,70 @@ fn precompute_wht64_matrix_f64(w: &[f32], rows: usize, cols: usize, signs: &[f64
     w_rot
 }
 
+/// Per-layer diagonal input activation energy `h_j = (1 / N_tok) * sum_t x_{t,j}^2`
+/// collected from a single BF16 forward pass over a disjoint calibration corpus.
+#[derive(Debug, Clone)]
+pub struct LayerActivationEnergy {
+    pub attn_in: Vec<f64>,
+    pub o_in: Vec<f64>,
+    pub mlp_in: Vec<f64>,
+    pub down_in: Vec<f64>,
+}
+
+impl LayerActivationEnergy {
+    fn zeros(cfg: &TransformerConfig) -> Self {
+        Self {
+            attn_in: vec![0.0_f64; cfg.hidden_size],
+            o_in: vec![0.0_f64; cfg.q_dim()],
+            mlp_in: vec![0.0_f64; cfg.hidden_size],
+            down_in: vec![0.0_f64; cfg.intermediate_size],
+        }
+    }
+
+    fn normalize(&mut self, n_tokens: usize) {
+        let inv = 1.0_f64 / (n_tokens.max(1) as f64);
+        for v in &mut self.attn_in {
+            *v *= inv;
+        }
+        for v in &mut self.o_in {
+            *v *= inv;
+        }
+        for v in &mut self.mlp_in {
+            *v *= inv;
+        }
+        for v in &mut self.down_in {
+            *v *= inv;
+        }
+    }
+}
+
+/// Full-model calibration diagonal-Hessian statistics across all layers plus `lm_head`.
+#[derive(Debug, Clone)]
+pub struct CalibrationStats {
+    pub corpus_name: String,
+    pub calib_tokens: usize,
+    pub layers: Vec<LayerActivationEnergy>,
+    pub lm_head_in: Vec<f64>,
+}
+
+struct LayerHessianScales {
+    attn_in: Vec<f64>,
+    o_in: Vec<f64>,
+    mlp_in: Vec<f64>,
+    down_in: Vec<f64>,
+}
+
+impl LayerHessianScales {
+    fn from_energy(energy: &LayerActivationEnergy) -> Self {
+        Self {
+            attn_in: compute_hessian_channel_scales_f16(&energy.attn_in),
+            o_in: compute_hessian_channel_scales_f16(&energy.o_in),
+            mlp_in: compute_hessian_channel_scales_f16(&energy.mlp_in),
+            down_in: compute_hessian_channel_scales_f16(&energy.down_in),
+        }
+    }
+}
+
 struct WhtLayerCache {
     q_proj: Vec<f64>,
     k_proj: Vec<f64>,
@@ -1465,7 +1858,11 @@ struct WhtLayerCache {
 }
 
 impl WhtLayerCache {
-    fn from_layer(src: &TransformerLayerWeights, cfg: &TransformerConfig) -> Self {
+    fn from_layer(
+        src: &TransformerLayerWeights,
+        cfg: &TransformerConfig,
+        scales: Option<&LayerHessianScales>,
+    ) -> Self {
         let d = cfg.hidden_size;
         let q_dim = cfg.q_dim();
         let kv_dim = cfg.kv_dim();
@@ -1482,22 +1879,64 @@ impl WhtLayerCache {
             deterministic_rademacher(i_dim, 4242)
         };
         Self {
-            q_proj: precompute_wht64_matrix_f64(&src.q_proj, q_dim, d, &signs_d),
-            k_proj: precompute_wht64_matrix_f64(&src.k_proj, kv_dim, d, &signs_d),
-            v_proj: precompute_wht64_matrix_f64(&src.v_proj, kv_dim, d, &signs_d),
-            o_proj: precompute_wht64_matrix_f64(&src.o_proj, d, q_dim, &signs_q),
-            gate_proj: precompute_wht64_matrix_f64(&src.gate_proj, i_dim, d, &signs_d),
-            up_proj: precompute_wht64_matrix_f64(&src.up_proj, i_dim, d, &signs_d),
-            down_proj: precompute_wht64_matrix_f64(&src.down_proj, d, i_dim, &signs_i),
+            q_proj: precompute_wht64_matrix_f64(
+                &src.q_proj,
+                q_dim,
+                d,
+                &signs_d,
+                scales.map(|s| s.attn_in.as_slice()),
+            ),
+            k_proj: precompute_wht64_matrix_f64(
+                &src.k_proj,
+                kv_dim,
+                d,
+                &signs_d,
+                scales.map(|s| s.attn_in.as_slice()),
+            ),
+            v_proj: precompute_wht64_matrix_f64(
+                &src.v_proj,
+                kv_dim,
+                d,
+                &signs_d,
+                scales.map(|s| s.attn_in.as_slice()),
+            ),
+            o_proj: precompute_wht64_matrix_f64(
+                &src.o_proj,
+                d,
+                q_dim,
+                &signs_q,
+                scales.map(|s| s.o_in.as_slice()),
+            ),
+            gate_proj: precompute_wht64_matrix_f64(
+                &src.gate_proj,
+                i_dim,
+                d,
+                &signs_d,
+                scales.map(|s| s.mlp_in.as_slice()),
+            ),
+            up_proj: precompute_wht64_matrix_f64(
+                &src.up_proj,
+                i_dim,
+                d,
+                &signs_d,
+                scales.map(|s| s.mlp_in.as_slice()),
+            ),
+            down_proj: precompute_wht64_matrix_f64(
+                &src.down_proj,
+                d,
+                i_dim,
+                &signs_i,
+                scales.map(|s| s.down_in.as_slice()),
+            ),
         }
     }
 }
 
-fn quantize_row_f64(work: &[f64], q_work: &mut [f64], method: EvalQuantMethod) {
+fn quantize_row_kind_f64(work: &[f64], q_work: &mut [f64], kind: LinearQuantKind) {
     let cols = work.len();
-    match method {
-        EvalQuantMethod::Bf16 => unreachable!(),
-        EvalQuantMethod::Iq2XxsProxy => {
+    match kind {
+        LinearQuantKind::Bf16 => unreachable!(),
+        LinearQuantKind::Iq2XxsProxy => {
             if cols >= 256 && cols % 256 == 0 {
                 for sb in 0..(cols / 256) {
                     let off = sb * 256;
@@ -1507,7 +1946,7 @@ fn quantize_row_f64(work: &[f64], q_work: &mut [f64], method: EvalQuantMethod) {
                 quantize_group_iq2_xxs(work, q_work);
             }
         }
-        EvalQuantMethod::Q2K | EvalQuantMethod::Q2KWht => {
+        LinearQuantKind::Q2K | LinearQuantKind::Q2KWht => {
             if cols >= 256 && cols % 256 == 0 {
                 for sb in 0..(cols / 256) {
                     let off = sb * 256;
@@ -1527,7 +1966,7 @@ fn quantize_row_f64(work: &[f64], q_work: &mut [f64], method: EvalQuantMethod) {
                 }
             }
         }
-        EvalQuantMethod::E8_2BitVoronoiWht => {
+        LinearQuantKind::E8_2BitVoronoiWht => {
             for g in 0..(cols / 64) {
                 let off = g * 64;
                 quantize_group_e8_voronoi(&work[off..off + 64], 2, &mut q_work[off..off + 64]);
@@ -1537,7 +1976,21 @@ fn quantize_row_f64(work: &[f64], q_work: &mut [f64], method: EvalQuantMethod) {
                 q_work[rem..cols].copy_from_slice(&work[rem..cols]);
             }
         }
-        EvalQuantMethod::E8_2BitLutWht => {
+        LinearQuantKind::E8_2BitVoronoiWhtCalib => {
+            for g in 0..(cols / 64) {
+                let off = g * 64;
+                quantize_group_e8_voronoi_calib(
+                    &work[off..off + 64],
+                    2,
+                    &mut q_work[off..off + 64],
+                );
+            }
+            let rem = (cols / 64) * 64;
+            if rem < cols {
+                q_work[rem..cols].copy_from_slice(&work[rem..cols]);
+            }
+        }
+        LinearQuantKind::E8_2BitLutWht => {
             for g in 0..(cols / 64) {
                 let off = g * 64;
                 quantize_group_e8_shell_k5(&work[off..off + 64], &mut q_work[off..off + 64]);
@@ -1547,7 +2000,17 @@ fn quantize_row_f64(work: &[f64], q_work: &mut [f64], method: EvalQuantMethod) {
                 q_work[rem..cols].copy_from_slice(&work[rem..cols]);
             }
         }
-        EvalQuantMethod::E8_3BitVoronoiWht => {
+        LinearQuantKind::E8_2BitLutWhtCalib => {
+            for g in 0..(cols / 64) {
+                let off = g * 64;
+                quantize_group_e8_shell_k5_calib(&work[off..off + 64], &mut q_work[off..off + 64]);
+            }
+            let rem = (cols / 64) * 64;
+            if rem < cols {
+                q_work[rem..cols].copy_from_slice(&work[rem..cols]);
+            }
+        }
+        LinearQuantKind::E8_3BitVoronoiWht => {
             for g in 0..(cols / 64) {
                 let off = g * 64;
                 quantize_group_e8_voronoi(&work[off..off + 64], 3, &mut q_work[off..off + 64]);
@@ -1557,7 +2020,21 @@ fn quantize_row_f64(work: &[f64], q_work: &mut [f64], method: EvalQuantMethod) {
                 q_work[rem..cols].copy_from_slice(&work[rem..cols]);
             }
         }
-        EvalQuantMethod::Q4K => {
+        LinearQuantKind::E8_3BitVoronoiWhtCalib => {
+            for g in 0..(cols / 64) {
+                let off = g * 64;
+                quantize_group_e8_voronoi_calib(
+                    &work[off..off + 64],
+                    3,
+                    &mut q_work[off..off + 64],
+                );
+            }
+            let rem = (cols / 64) * 64;
+            if rem < cols {
+                q_work[rem..cols].copy_from_slice(&work[rem..cols]);
+            }
+        }
+        LinearQuantKind::Q4K => {
             for g in 0..(cols / 64) {
                 let off = g * 64;
                 quantize_group_q4_k(&work[off..off + 64], None, &mut q_work[off..off + 64]);
@@ -1567,10 +2044,24 @@ fn quantize_row_f64(work: &[f64], q_work: &mut [f64], method: EvalQuantMethod) {
                 q_work[rem..cols].copy_from_slice(&work[rem..cols]);
             }
         }
-        EvalQuantMethod::E8_4BitVoronoiWht => {
+        LinearQuantKind::E8_4BitVoronoiWht => {
             for g in 0..(cols / 64) {
                 let off = g * 64;
                 quantize_group_e8_voronoi(&work[off..off + 64], 4, &mut q_work[off..off + 64]);
+            }
+            let rem = (cols / 64) * 64;
+            if rem < cols {
+                q_work[rem..cols].copy_from_slice(&work[rem..cols]);
+            }
+        }
+        LinearQuantKind::E8_4BitVoronoiWhtCalib => {
+            for g in 0..(cols / 64) {
+                let off = g * 64;
+                quantize_group_e8_voronoi_calib(
+                    &work[off..off + 64],
+                    4,
+                    &mut q_work[off..off + 64],
+                );
             }
             let rem = (cols / 64) * 64;
             if rem < cols {
@@ -1614,19 +2105,26 @@ fn accumulate_bf16_layer_stats(src: &TransformerLayerWeights) -> ErrorAccumulato
     total
 }
 
-fn quantize_linear_matrix_with_wht_f32(
+/// Core row-parallel linear matrix quantizer supporting optional precomputed WHT64 cache and
+/// optional FP16-rounded diagonal-Hessian column scales `s_vec` (`W_scaled[i, j] = W[i, j] * s_j`
+/// before WHT64 + `E_8`, and `W_hat[i, j] = W_scaled_hat[i, j] / s_j` after inverse WHT64).
+pub(crate) fn quantize_linear_matrix_kind_f32(
     w: &[f32],
     precomputed_wht: Option<&[f64]>,
     rows: usize,
     cols: usize,
-    method: EvalQuantMethod,
+    kind: LinearQuantKind,
+    s_vec: Option<&[f64]>,
 ) -> (Vec<f32>, ErrorAccumulator) {
     assert_eq!(w.len(), rows * cols);
-    if method == EvalQuantMethod::Bf16 {
+    if let Some(s) = s_vec {
+        assert_eq!(s.len(), cols);
+    }
+    if kind == LinearQuantKind::Bf16 {
         return (w.to_vec(), accumulate_slice_energy(w));
     }
 
-    let uses_wht = method.uses_wht();
+    let uses_wht = kind.uses_wht();
     let signs = if uses_wht {
         deterministic_rademacher(cols, 4242)
     } else {
@@ -1638,16 +2136,33 @@ fn quantize_linear_matrix_with_wht_f32(
         assert_eq!(w_rot.len(), rows * cols);
         let run_row = |q_work: &mut Vec<f64>, (r, out_row): (usize, &mut [f32])| {
             let rot_row = &w_rot[r * cols..(r + 1) * cols];
-            quantize_row_f64(rot_row, q_work, method);
-            // WHT64 + Rademacher signs is orthogonal, so MSE / SQNR / cosine in WHT domain
-            // matches original domain up to Parseval (~1e-15).
+            quantize_row_kind_f64(rot_row, q_work, kind);
             let mut acc = ErrorAccumulator::default();
-            acc.add(rot_row, q_work);
+            if s_vec.is_none() {
+                // WHT64 + Rademacher signs is orthogonal, so MSE / SQNR / cosine in WHT domain
+                // matches original domain up to Parseval (~1e-15).
+                acc.add(rot_row, q_work);
+            }
             for b in 0..(cols / 64) {
                 fwht_in_place_f64(&mut q_work[b * 64..(b + 1) * 64]);
             }
-            for c in 0..cols {
-                out_row[c] = (q_work[c] * signs[c]) as f32;
+            if let Some(s) = s_vec {
+                let src_row = &w[r * cols..(r + 1) * cols];
+                acc.count = cols;
+                for c in 0..cols {
+                    let orig = src_row[c] as f64;
+                    let rec = (q_work[c] * signs[c]) / s[c];
+                    out_row[c] = rec as f32;
+                    let d = orig - rec;
+                    acc.err_sq += d * d;
+                    acc.sig_sq += orig * orig;
+                    acc.hat_sq += rec * rec;
+                    acc.dot += orig * rec;
+                }
+            } else {
+                for c in 0..cols {
+                    out_row[c] = (q_work[c] * signs[c]) as f32;
+                }
             }
             acc
         };
@@ -1668,26 +2183,64 @@ fn quantize_linear_matrix_with_wht_f32(
             |(work, q_work): &mut (Vec<f64>, Vec<f64>), (r, out_row): (usize, &mut [f32])| {
                 let src_row = &w[r * cols..(r + 1) * cols];
                 if uses_wht {
-                    for c in 0..cols {
-                        work[c] = (src_row[c] as f64) * signs[c];
+                    if let Some(s) = s_vec {
+                        for c in 0..cols {
+                            work[c] = (src_row[c] as f64) * s[c] * signs[c];
+                        }
+                    } else {
+                        for c in 0..cols {
+                            work[c] = (src_row[c] as f64) * signs[c];
+                        }
                     }
                     for b in 0..(cols / 64) {
                         fwht_in_place_f64(&mut work[b * 64..(b + 1) * 64]);
+                    }
+                } else if let Some(s) = s_vec {
+                    for c in 0..cols {
+                        work[c] = (src_row[c] as f64) * s[c];
                     }
                 } else {
                     for c in 0..cols {
                         work[c] = src_row[c] as f64;
                     }
                 }
-                quantize_row_f64(work, q_work, method);
+                quantize_row_kind_f64(work, q_work, kind);
                 let mut acc = ErrorAccumulator::default();
-                acc.add(work, q_work);
+                if s_vec.is_none() {
+                    acc.add(work, q_work);
+                }
                 if uses_wht {
                     for b in 0..(cols / 64) {
                         fwht_in_place_f64(&mut q_work[b * 64..(b + 1) * 64]);
                     }
+                    if let Some(s) = s_vec {
+                        acc.count = cols;
+                        for c in 0..cols {
+                            let orig = src_row[c] as f64;
+                            let rec = (q_work[c] * signs[c]) / s[c];
+                            out_row[c] = rec as f32;
+                            let d = orig - rec;
+                            acc.err_sq += d * d;
+                            acc.sig_sq += orig * orig;
+                            acc.hat_sq += rec * rec;
+                            acc.dot += orig * rec;
+                        }
+                    } else {
+                        for c in 0..cols {
+                            out_row[c] = (q_work[c] * signs[c]) as f32;
+                        }
+                    }
+                } else if let Some(s) = s_vec {
+                    acc.count = cols;
                     for c in 0..cols {
-                        out_row[c] = (q_work[c] * signs[c]) as f32;
+                        let orig = src_row[c] as f64;
+                        let rec = q_work[c] / s[c];
+                        out_row[c] = rec as f32;
+                        let d = orig - rec;
+                        acc.err_sq += d * d;
+                        acc.sig_sq += orig * orig;
+                        acc.hat_sq += rec * rec;
+                        acc.dot += orig * rec;
                     }
                 } else {
                     for c in 0..cols {
@@ -1717,108 +2270,260 @@ fn quantize_linear_matrix_with_wht_f32(
     (out, total_acc)
 }
 
-/// Quantize a `[rows, cols]` weight matrix under `method`, returning the reconstructed `f32` matrix
-/// in the original basis plus its exact `ErrorAccumulator` (MSE / SQNR / cosine / rel-L2).
+/// Quantize a `[rows, cols]` weight matrix under `method` with optional diagonal-Hessian input
+/// activation energy vector `h_vec` (`[cols]`). When `h_vec` is `None` for any data-free method,
+/// behavior is 100% identical to data-free RTN. When `h_vec` is `Some(h)`, columns are pre-scaled
+/// by FP16-rounded `s_j = clamp(sqrt(h_j / mean_h + 1e-3), 0.25, 4.0)` before WHT64 + `E_8`
+/// quantization (with calibrated multiplier grids) and unscaled by `1 / s_j` after inverse WHT64.
 pub fn quantize_linear_matrix_f32(
     w: &[f32],
     rows: usize,
     cols: usize,
     method: EvalQuantMethod,
+    h_vec: Option<&[f64]>,
 ) -> (Vec<f32>, ErrorAccumulator) {
-    quantize_linear_matrix_with_wht_f32(w, None, rows, cols, method)
+    let base_kind = method.proj_kind(LayerProj::Q, 0, 1);
+    let kind = if h_vec.is_some() {
+        base_kind.upgrade_for_calibrated()
+    } else {
+        base_kind
+    };
+    let s_vec = h_vec.map(compute_hessian_channel_scales_f16);
+    quantize_linear_matrix_kind_f32(w, None, rows, cols, kind, s_vec.as_deref())
 }
 
-fn quantize_layer_with_wht(
+/// Quantize a subset of embedding rows (`token_id -> Vec<f32>`).
+/// Because `WHT64 + E_8` (with optional column-only `s_j`) operates independently on each
+/// `hidden_size`-length row, quantizing the unique token rows appearing in a corpus produces
+/// bit-for-bit identical vectors to quantizing the full `[vocab_size, hidden_size]` table.
+pub fn quantize_embedding_rows_map(
+    embed_map: &BTreeMap<usize, Vec<f32>>,
+    hidden_size: usize,
+    kind: LinearQuantKind,
+    h_vec: Option<&[f64]>,
+) -> (BTreeMap<usize, Vec<f32>>, ErrorAccumulator) {
+    if kind == LinearQuantKind::Bf16 || embed_map.is_empty() {
+        let mut acc = ErrorAccumulator::default();
+        for row in embed_map.values() {
+            acc.merge(&accumulate_slice_energy(row));
+        }
+        return (embed_map.clone(), acc);
+    }
+    let keys: Vec<usize> = embed_map.keys().copied().collect();
+    let n_rows = keys.len();
+    let mut flat = Vec::with_capacity(n_rows * hidden_size);
+    for &tid in &keys {
+        let row = &embed_map[&tid];
+        assert_eq!(row.len(), hidden_size);
+        flat.extend_from_slice(row);
+    }
+    let s_vec = h_vec.map(compute_hessian_channel_scales_f16);
+    let (q_flat, acc) =
+        quantize_linear_matrix_kind_f32(&flat, None, n_rows, hidden_size, kind, s_vec.as_deref());
+    let mut out = BTreeMap::new();
+    for (idx, &tid) in keys.iter().enumerate() {
+        out.insert(tid, q_flat[idx * hidden_size..(idx + 1) * hidden_size].to_vec());
+    }
+    (out, acc)
+}
+
+struct QuantizedLayerCache {
+    q_proj: (LinearQuantKind, Vec<f32>, ErrorAccumulator),
+    k_proj: (LinearQuantKind, Vec<f32>, ErrorAccumulator),
+    v_proj: (LinearQuantKind, Vec<f32>, ErrorAccumulator),
+    o_proj: (LinearQuantKind, Vec<f32>, ErrorAccumulator),
+    gate_proj: (LinearQuantKind, Vec<f32>, ErrorAccumulator),
+    up_proj: (LinearQuantKind, Vec<f32>, ErrorAccumulator),
+    down_proj: (LinearQuantKind, Vec<f32>, ErrorAccumulator),
+}
+
+fn quantize_layer_with_reuse(
     src: &TransformerLayerWeights,
     wht_cache: Option<&WhtLayerCache>,
+    scales: Option<&LayerHessianScales>,
+    prev_cache: Option<QuantizedLayerCache>,
     cfg: &TransformerConfig,
+    layer_idx: usize,
     method: EvalQuantMethod,
-) -> (TransformerLayerWeights, ErrorAccumulator) {
+) -> (TransformerLayerWeights, ErrorAccumulator, [LinearQuantKind; 7], [ErrorAccumulator; 7]) {
     let d = cfg.hidden_size;
     let q_dim = cfg.q_dim();
     let kv_dim = cfg.kv_dim();
     let i_dim = cfg.intermediate_size;
+    let n_layers = cfg.num_hidden_layers;
 
-    let (q_proj, a_q) = quantize_linear_matrix_with_wht_f32(
+    let k_q = method.proj_kind(LayerProj::Q, layer_idx, n_layers);
+    let k_k = method.proj_kind(LayerProj::K, layer_idx, n_layers);
+    let k_v = method.proj_kind(LayerProj::V, layer_idx, n_layers);
+    let k_o = method.proj_kind(LayerProj::O, layer_idx, n_layers);
+    let k_g = method.proj_kind(LayerProj::Gate, layer_idx, n_layers);
+    let k_u = method.proj_kind(LayerProj::Up, layer_idx, n_layers);
+    let k_d = method.proj_kind(LayerProj::Down, layer_idx, n_layers);
+
+    let (p_q, p_k, p_v, p_o, p_g, p_u, p_d) = match prev_cache {
+        Some(c) => (
+            Some(c.q_proj),
+            Some(c.k_proj),
+            Some(c.v_proj),
+            Some(c.o_proj),
+            Some(c.gate_proj),
+            Some(c.up_proj),
+            Some(c.down_proj),
+        ),
+        None => (None, None, None, None, None, None, None),
+    };
+
+    let take_or_quant = |prev: Option<(LinearQuantKind, Vec<f32>, ErrorAccumulator)>,
+                         raw: &[f32],
+                         wht: Option<&[f64]>,
+                         rows: usize,
+                         cols: usize,
+                         want: LinearQuantKind,
+                         s_opt: Option<&[f64]>|
+     -> (Vec<f32>, ErrorAccumulator) {
+        if let Some((pk, vec, acc)) = prev {
+            if pk == want {
+                return (vec, acc);
+            }
+            drop(vec);
+        }
+        quantize_linear_matrix_kind_f32(raw, wht, rows, cols, want, s_opt)
+    };
+
+    let (q_proj, a_q) = take_or_quant(
+        p_q,
         &src.q_proj,
         wht_cache.map(|c| c.q_proj.as_slice()),
         q_dim,
         d,
-        method,
+        k_q,
+        scales.map(|s| s.attn_in.as_slice()),
     );
-    let (k_proj, a_k) = quantize_linear_matrix_with_wht_f32(
+    let (k_proj, a_k) = take_or_quant(
+        p_k,
         &src.k_proj,
         wht_cache.map(|c| c.k_proj.as_slice()),
         kv_dim,
         d,
-        method,
+        k_k,
+        scales.map(|s| s.attn_in.as_slice()),
     );
-    let (v_proj, a_v) = quantize_linear_matrix_with_wht_f32(
+    let (v_proj, a_v) = take_or_quant(
+        p_v,
         &src.v_proj,
         wht_cache.map(|c| c.v_proj.as_slice()),
         kv_dim,
         d,
-        method,
+        k_v,
+        scales.map(|s| s.attn_in.as_slice()),
     );
-    let (o_proj, a_o) = quantize_linear_matrix_with_wht_f32(
+    let (o_proj, a_o) = take_or_quant(
+        p_o,
         &src.o_proj,
         wht_cache.map(|c| c.o_proj.as_slice()),
         d,
         q_dim,
-        method,
+        k_o,
+        scales.map(|s| s.o_in.as_slice()),
     );
-    let (gate_proj, a_g) = quantize_linear_matrix_with_wht_f32(
+    let (gate_proj, a_g) = take_or_quant(
+        p_g,
         &src.gate_proj,
         wht_cache.map(|c| c.gate_proj.as_slice()),
         i_dim,
         d,
-        method,
+        k_g,
+        scales.map(|s| s.mlp_in.as_slice()),
     );
-    let (up_proj, a_u) = quantize_linear_matrix_with_wht_f32(
+    let (up_proj, a_u) = take_or_quant(
+        p_u,
         &src.up_proj,
         wht_cache.map(|c| c.up_proj.as_slice()),
         i_dim,
         d,
-        method,
+        k_u,
+        scales.map(|s| s.mlp_in.as_slice()),
     );
-    let (down_proj, a_d) = quantize_linear_matrix_with_wht_f32(
+    let (down_proj, a_d) = take_or_quant(
+        p_d,
         &src.down_proj,
         wht_cache.map(|c| c.down_proj.as_slice()),
         d,
         i_dim,
-        method,
+        k_d,
+        scales.map(|s| s.down_in.as_slice()),
     );
 
     let mut acc = ErrorAccumulator::default();
     for a in [&a_q, &a_k, &a_v, &a_o, &a_g, &a_u, &a_d] {
         acc.merge(a);
     }
+    let layer = TransformerLayerWeights {
+        in_norm: src.in_norm.clone(),
+        post_norm: src.post_norm.clone(),
+        q_proj,
+        q_bias: src.q_bias.clone(),
+        k_proj,
+        k_bias: src.k_bias.clone(),
+        v_proj,
+        v_bias: src.v_bias.clone(),
+        o_proj,
+        o_bias: src.o_bias.clone(),
+        gate_proj,
+        up_proj,
+        down_proj,
+    };
     (
-        TransformerLayerWeights {
-            in_norm: src.in_norm.clone(),
-            post_norm: src.post_norm.clone(),
-            q_proj,
-            q_bias: src.q_bias.clone(),
-            k_proj,
-            k_bias: src.k_bias.clone(),
-            v_proj,
-            v_bias: src.v_bias.clone(),
-            o_proj,
-            o_bias: src.o_bias.clone(),
-            gate_proj,
-            up_proj,
-            down_proj,
-        },
+        layer,
         acc,
+        [k_q, k_k, k_v, k_o, k_g, k_u, k_d],
+        [a_q, a_k, a_v, a_o, a_g, a_u, a_d],
     )
 }
 
-fn apply_transformer_layer(
+fn accumulate_channel_sq_f32(flat: &[f32], n_tokens: usize, dim: usize, dst: &mut [f64]) {
+    assert_eq!(flat.len(), n_tokens * dim);
+    assert_eq!(dst.len(), dim);
+    if n_tokens == 0 || dim == 0 {
+        return;
+    }
+    if n_tokens * dim >= 65_536 && n_tokens >= 64 {
+        let chunk_toks = (n_tokens / rayon::current_num_threads().max(1)).clamp(32, 256);
+        let partials: Vec<Vec<f64>> = flat
+            .par_chunks(chunk_toks * dim)
+            .map(|chunk| {
+                let mut local = vec![0.0_f64; dim];
+                for row in chunk.chunks_exact(dim) {
+                    for j in 0..dim {
+                        let v = row[j] as f64;
+                        local[j] += v * v;
+                    }
+                }
+                local
+            })
+            .collect();
+        for local in &partials {
+            for j in 0..dim {
+                dst[j] += local[j];
+            }
+        }
+    } else {
+        for row in flat.chunks_exact(dim) {
+            for j in 0..dim {
+                let v = row[j] as f64;
+                dst[j] += v * v;
+            }
+        }
+    }
+}
+
+fn apply_transformer_layer_with_stats(
     hidden_seqs: &mut [Vec<Vec<f32>>],
     layer: &TransformerLayerWeights,
     cfg: &TransformerConfig,
     layer_idx: usize,
     rope_cache: &RopeCache,
+    mut energy: Option<&mut LayerActivationEnergy>,
 ) {
     let d = cfg.hidden_size;
     let q_dim = cfg.q_dim();
@@ -1861,6 +2566,9 @@ fn apply_transformer_layer(
                 token_meta.push((seq_off, t));
                 offset += 1;
             }
+        }
+        if let Some(ref mut e) = energy {
+            accumulate_channel_sq_f32(&normed1_flat, total_tokens, d, &mut e.attn_in);
         }
 
         let mut q_flat = linear_batch_flat_f32(
@@ -1941,6 +2649,9 @@ fn apply_transformer_layer(
         drop(q_flat);
         drop(k_flat);
         drop(v_flat);
+        if let Some(ref mut e) = energy {
+            accumulate_channel_sq_f32(&attn_out_flat, total_tokens, q_dim, &mut e.o_in);
+        }
 
         let o_flat = linear_batch_flat_f32(
             &layer.o_proj,
@@ -1965,6 +2676,9 @@ fn apply_transformer_layer(
             }
         }
         drop(o_flat);
+        if let Some(ref mut e) = energy {
+            accumulate_channel_sq_f32(&normed2_flat, total_tokens, d, &mut e.mlp_in);
+        }
 
         let mut act_flat = linear_batch_flat_f32(
             &layer.gate_proj,
@@ -1999,6 +2713,9 @@ fn apply_transformer_layer(
             }
         }
         drop(up_flat);
+        if let Some(ref mut e) = energy {
+            accumulate_channel_sq_f32(&act_flat, total_tokens, i_dim, &mut e.down_in);
+        }
 
         let down_flat = linear_batch_flat_f32(
             &layer.down_proj,
@@ -2025,8 +2742,117 @@ fn apply_transformer_layer(
     }
 }
 
-/// Compute reference `(log_softmax, probs, top1_id, top5_ids)` in one `exp` pass so KL divergence
-/// across all quantized methods reuses `probs` without redundant `exp()` evaluations.
+fn apply_transformer_layer(
+    hidden_seqs: &mut [Vec<Vec<f32>>],
+    layer: &TransformerLayerWeights,
+    cfg: &TransformerConfig,
+    layer_idx: usize,
+    rope_cache: &RopeCache,
+) {
+    apply_transformer_layer_with_stats(hidden_seqs, layer, cfg, layer_idx, rope_cache, None);
+}
+
+/// Run ONE BF16 forward pass over a disjoint calibration token corpus and accumulate exact
+/// per-input-channel activation energy `h_j = (1 / N_tok) * sum_t x_{t,j}^2` for all 4 input
+/// streams per layer (`attn_in`, `o_in`, `mlp_in`, `down_in`) plus `lm_head_in`.
+pub fn collect_calibration_stats<S: LayerWeightSource>(
+    source: &mut S,
+    calib_corpus: &TokenCorpus,
+    max_layers: Option<usize>,
+) -> Result<CalibrationStats, String> {
+    if calib_corpus.sequences.is_empty() {
+        return Err("calibration corpus has zero sequences".into());
+    }
+    let cfg = source.config().clone();
+    let layers_evaluated = max_layers
+        .map(|m| m.min(cfg.num_hidden_layers).max(1))
+        .unwrap_or(cfg.num_hidden_layers);
+
+    let mut unique_ids = BTreeSet::new();
+    let mut calib_tokens = 0usize;
+    let mut max_seq_len = 0usize;
+    for seq in &calib_corpus.sequences {
+        if seq.is_empty() {
+            continue;
+        }
+        calib_tokens += seq.len();
+        max_seq_len = max_seq_len.max(seq.len());
+        for &tid in seq {
+            if tid >= cfg.vocab_size {
+                return Err(format!(
+                    "calibration token id {tid} exceeds vocab_size {}",
+                    cfg.vocab_size
+                ));
+            }
+            unique_ids.insert(tid);
+        }
+    }
+    if calib_tokens == 0 {
+        return Err("calibration corpus has zero tokens".into());
+    }
+
+    let unique_vec: Vec<usize> = unique_ids.into_iter().collect();
+    let embed_map = source.load_embedding_rows(&unique_vec)?;
+    let mut calib_hiddens: Vec<Vec<Vec<f32>>> = calib_corpus
+        .sequences
+        .iter()
+        .filter(|s| !s.is_empty())
+        .map(|seq| {
+            seq.iter()
+                .map(|tid| embed_map.get(tid).expect("loaded calib embedding").clone())
+                .collect()
+        })
+        .collect();
+    drop(embed_map);
+
+    let rope_cache = RopeCache::new(max_seq_len, cfg.head_dim, cfg.rope_theta);
+    let mut layers = Vec::with_capacity(layers_evaluated);
+    for layer_idx in 0..layers_evaluated {
+        let bf16_layer = source.load_layer(layer_idx)?;
+        let mut layer_energy = LayerActivationEnergy::zeros(&cfg);
+        apply_transformer_layer_with_stats(
+            &mut calib_hiddens,
+            &bf16_layer,
+            &cfg,
+            layer_idx,
+            &rope_cache,
+            Some(&mut layer_energy),
+        );
+        layer_energy.normalize(calib_tokens);
+        layers.push(layer_energy);
+        drop(bf16_layer);
+    }
+
+    let final_norm = source.load_final_norm()?;
+    let eps = cfg.rms_norm_eps as f32;
+    let d = cfg.hidden_size;
+    let mut lm_head_in = vec![0.0_f64; d];
+    let mut normed_tmp = vec![0.0_f32; d];
+    for seq in &calib_hiddens {
+        for h in seq {
+            rms_norm_into(h, &final_norm, eps, &mut normed_tmp);
+            for j in 0..d {
+                let v = normed_tmp[j] as f64;
+                lm_head_in[j] += v * v;
+            }
+        }
+    }
+    let inv_tok = 1.0_f64 / (calib_tokens as f64);
+    for v in &mut lm_head_in {
+        *v *= inv_tok;
+    }
+
+    Ok(CalibrationStats {
+        corpus_name: calib_corpus.corpus_name.clone(),
+        calib_tokens,
+        layers,
+        lm_head_in,
+    })
+}
+
+/// Compute reference `(log_softmax, probs, top1_id, top5_ids)` in one `exp` pass (used as brute-force
+/// reference oracle in unit tests verifying exact parity of the tiled streaming LM-head evaluator).
+#[cfg(test)]
 fn log_softmax_f64_with_probs_and_topk(logits: &[f32]) -> (Vec<f64>, Vec<f64>, usize, [usize; 5]) {
     let n = logits.len();
     let mut max_v = f64::NEG_INFINITY;
@@ -2062,7 +2888,8 @@ fn log_softmax_f64_with_probs_and_topk(logits: &[f32]) -> (Vec<f64>, Vec<f64>, u
     (lsm, probs, top5_ids[0], top5_ids)
 }
 
-/// Allocation-free `(log_sum_exp, top1_id)` for quantized method logits.
+/// Allocation-free `(log_sum_exp, top1_id)` reference helper (used in unit tests).
+#[cfg(test)]
 fn log_sum_exp_f64_with_top1(logits: &[f32]) -> (f64, usize) {
     let mut max_v = f64::NEG_INFINITY;
     let mut top1_val = f32::NEG_INFINITY;
@@ -2209,8 +3036,12 @@ pub struct ModelMethodPerplexityRow {
     pub method: String,
     pub family: String,
     pub uses_wht: bool,
+    pub uses_imatrix: bool,
     pub zero_lut: bool,
+    pub token_embd_quant: String,
+    pub lm_head_quant: String,
     pub bpw_effective: f64,
+    pub resident_full_model_bpw: f64,
     pub resident_weight_memory_gb: f64,
     pub fully_quantized_model_gb: f64,
     pub weight_mse: f64,
@@ -2248,6 +3079,8 @@ pub struct RealModelPerplexityReport {
     pub total_linear_weights: u64,
     pub total_params: u64,
     pub corpus_name: String,
+    pub calib_corpus_name: Option<String>,
+    pub calib_tokens: usize,
     pub num_sequences: usize,
     pub total_tokens: usize,
     pub eval_start_offset: usize,
@@ -2266,7 +3099,7 @@ pub fn eval_perplexity_tokens<S: LayerWeightSource>(
     requested_methods: &[EvalQuantMethod],
     max_layers: Option<usize>,
 ) -> Result<RealModelPerplexityReport, String> {
-    eval_perplexity_tokens_with_offset(source, corpus, requested_methods, max_layers, 0)
+    eval_perplexity_tokens_with_calib(source, corpus, requested_methods, max_layers, 0, None)
 }
 
 /// Evaluate exact layer-by-layer quantized transformer perplexity with an optional
@@ -2278,6 +3111,60 @@ pub fn eval_perplexity_tokens_with_offset<S: LayerWeightSource>(
     requested_methods: &[EvalQuantMethod],
     max_layers: Option<usize>,
     eval_start_offset: usize,
+) -> Result<RealModelPerplexityReport, String> {
+    eval_perplexity_tokens_with_calib(
+        source,
+        corpus,
+        requested_methods,
+        max_layers,
+        eval_start_offset,
+        None,
+    )
+}
+
+fn has_same_transformer_body(
+    a: EvalQuantMethod,
+    b: EvalQuantMethod,
+    cfg: &TransformerConfig,
+    layers_evaluated: usize,
+) -> bool {
+    if a.token_embd_kind(cfg.tie_word_embeddings) != b.token_embd_kind(cfg.tie_word_embeddings) {
+        return false;
+    }
+    if a.uses_imatrix() != b.uses_imatrix() {
+        return false;
+    }
+    let projs = [
+        LayerProj::Q,
+        LayerProj::K,
+        LayerProj::V,
+        LayerProj::O,
+        LayerProj::Gate,
+        LayerProj::Up,
+        LayerProj::Down,
+    ];
+    for l in 0..layers_evaluated {
+        for p in projs {
+            if a.proj_kind(p, l, cfg.num_hidden_layers)
+                != b.proj_kind(p, l, cfg.num_hidden_layers)
+            {
+                return false;
+            }
+        }
+    }
+    true
+}
+
+/// Evaluate exact layer-by-layer quantized transformer perplexity with optional `eval_start_offset`
+/// and optional disjoint calibration token corpus (`calib_corpus`) for diagonal-Hessian (`imatrix`)
+/// channel pre-scaling plus live quantized `token_embd` and tiled `2048`-row streaming `lm_head`.
+pub fn eval_perplexity_tokens_with_calib<S: LayerWeightSource>(
+    source: &mut S,
+    corpus: &TokenCorpus,
+    requested_methods: &[EvalQuantMethod],
+    max_layers: Option<usize>,
+    eval_start_offset: usize,
+    calib_corpus: Option<&TokenCorpus>,
 ) -> Result<RealModelPerplexityReport, String> {
     let t0 = Instant::now();
     if corpus.sequences.is_empty() {
@@ -2297,6 +3184,26 @@ pub fn eval_perplexity_tokens_with_offset<S: LayerWeightSource>(
             methods.push(m);
         }
     }
+
+    let mut peak_rss = current_rss_mb();
+
+    // Run ONE BF16 calibration forward pass when `--calib-tokens-json` is provided and at least one
+    // `*_imatrix*` method is selected.
+    let any_imatrix = methods.iter().any(|m| m.uses_imatrix());
+    let calib_stats: Option<CalibrationStats> = if any_imatrix {
+        if let Some(calib) = calib_corpus {
+            let stats = collect_calibration_stats(source, calib, max_layers)?;
+            peak_rss = peak_rss.max(current_rss_mb());
+            Some(stats)
+        } else {
+            eprintln!(
+                "WARN: imatrix method(s) selected without --calib-tokens-json; falling back to unit Hessian scales (s_j = 1.0)"
+            );
+            None
+        }
+    } else {
+        None
+    };
 
     let t_start = eval_start_offset.saturating_sub(1);
     let mut unique_ids = BTreeSet::new();
@@ -2332,61 +3239,182 @@ pub fn eval_perplexity_tokens_with_offset<S: LayerWeightSource>(
         ));
     }
 
+    // Deduplicate methods that share an identical `(token_embd, transformer layers)` body
+    // (e.g. `e8_2bit_imatrix_s` and `e8_2bit_imatrix_m` differ only in `lm_head`).
+    let n_methods = methods.len();
+    let mut body_source: Vec<usize> = (0..n_methods).collect();
+    for m_idx in 0..n_methods {
+        for prev in 0..m_idx {
+            if has_same_transformer_body(methods[prev], methods[m_idx], &cfg, layers_evaluated) {
+                body_source[m_idx] = prev;
+                break;
+            }
+        }
+    }
+
+    // Load unique token_embd rows and quantize once per unique `(embd_kind, uses_tied_lm_head_h)`.
     let unique_vec: Vec<usize> = unique_ids.into_iter().collect();
     let embed_map = source.load_embedding_rows(&unique_vec)?;
+    let mut quant_embed_cache: BTreeMap<(LinearQuantKind, bool), BTreeMap<usize, Vec<f32>>> =
+        BTreeMap::new();
+    let mut method_hiddens: Vec<Option<Vec<Vec<Vec<f32>>>>> = vec![None; n_methods];
+    for m_idx in 0..n_methods {
+        if body_source[m_idx] != m_idx {
+            continue;
+        }
+        let method = methods[m_idx];
+        let emb_kind = method.token_embd_kind(cfg.tie_word_embeddings);
+        let use_tied_h =
+            cfg.tie_word_embeddings && method.uses_imatrix() && calib_stats.is_some();
+        let active_map: &BTreeMap<usize, Vec<f32>> = if emb_kind == LinearQuantKind::Bf16 {
+            &embed_map
+        } else {
+            let key = (emb_kind, use_tied_h);
+            if !quant_embed_cache.contains_key(&key) {
+                let h_opt = if use_tied_h {
+                    calib_stats.as_ref().map(|s| s.lm_head_in.as_slice())
+                } else {
+                    None
+                };
+                let (q_map, _) =
+                    quantize_embedding_rows_map(&embed_map, cfg.hidden_size, emb_kind, h_opt);
+                quant_embed_cache.insert(key, q_map);
+            }
+            quant_embed_cache.get(&key).expect("cached quantized embed")
+        };
+        let init_seqs: Vec<Vec<Vec<f32>>> = corpus
+            .sequences
+            .iter()
+            .map(|seq| {
+                seq.iter()
+                    .map(|tid| active_map.get(tid).expect("loaded embedding").clone())
+                    .collect()
+            })
+            .collect();
+        method_hiddens[m_idx] = Some(init_seqs);
+    }
+    drop(quant_embed_cache);
+    drop(embed_map);
 
-    // Build initial hidden states per method: [method_idx][seq_idx][t][hidden_size]
-    let init_seqs: Vec<Vec<Vec<f32>>> = corpus
-        .sequences
-        .iter()
-        .map(|seq| {
-            seq.iter()
-                .map(|tid| embed_map.get(tid).expect("loaded embedding").clone())
-                .collect()
-        })
-        .collect();
-    let mut method_hiddens: Vec<Vec<Vec<Vec<f32>>>> =
-        (0..methods.len()).map(|_| init_seqs.clone()).collect();
     let mut method_total_accs: Vec<ErrorAccumulator> =
-        vec![ErrorAccumulator::default(); methods.len()];
-    let mut method_layer_stats: Vec<Vec<LayerQuantStats>> =
-        (0..methods.len()).map(|_| Vec::with_capacity(layers_evaluated)).collect();
+        vec![ErrorAccumulator::default(); n_methods];
+    let mut method_layer_stats: Vec<Vec<LayerQuantStats>> = (0..n_methods)
+        .map(|_| Vec::with_capacity(layers_evaluated))
+        .collect();
 
     let rope_cache = RopeCache::new(max_seq_len, cfg.head_dim, cfg.rope_theta);
-    let wht_method_count = methods.iter().filter(|m| m.uses_wht()).count();
-    let mut peak_rss = current_rss_mb();
+
+    // Split unique-body methods into data-free vs imatrix phases so at most ONE WhtLayerCache
+    // (unscaled OR Hessian-scaled) is ever resident in RAM at a time.
+    let non_imatrix_unique: Vec<usize> = (0..n_methods)
+        .filter(|&m_idx| body_source[m_idx] == m_idx && !methods[m_idx].uses_imatrix())
+        .collect();
+    let mut imatrix_unique: Vec<usize> = (0..n_methods)
+        .filter(|&m_idx| body_source[m_idx] == m_idx && methods[m_idx].uses_imatrix())
+        .collect();
+    // Order imatrix unique bodies to maximize consecutive projection reuse:
+    // `e8_2bit_lut_imatrix` -> `e8_2bit_imatrix_s`/`_m` -> `e8_3bit_imatrix_full`.
+    imatrix_unique.sort_by_key(|&m_idx| match methods[m_idx] {
+        EvalQuantMethod::E8_2BitLutImatrix => 0u8,
+        EvalQuantMethod::E8_2BitImatrixS => 1u8,
+        EvalQuantMethod::E8_2BitImatrixM => 2u8,
+        EvalQuantMethod::E8_3BitImatrixFull => 3u8,
+        _ => 4u8,
+    });
+    let non_imatrix_wht_count = non_imatrix_unique
+        .iter()
+        .filter(|&&m_idx| methods[m_idx].uses_wht())
+        .count();
 
     // Stream layer-by-layer so at most one BF16 layer + one quantized layer live in RAM at a time
     for layer_idx in 0..layers_evaluated {
         let bf16_layer = source.load_layer(layer_idx)?;
         let uses_rope = cfg.layer_uses_rope(layer_idx);
-        let wht_cache = if wht_method_count > 1 {
-            Some(WhtLayerCache::from_layer(&bf16_layer, &cfg))
-        } else {
-            None
-        };
-        for (m_idx, &method) in methods.iter().enumerate() {
-            if method == EvalQuantMethod::Bf16 {
-                let acc = accumulate_bf16_layer_stats(&bf16_layer);
-                method_total_accs[m_idx].merge(&acc);
-                method_layer_stats[m_idx].push(LayerQuantStats {
-                    layer_index: layer_idx,
-                    uses_rope,
-                    mse: 0.0,
-                    sqnr_db: f64::INFINITY,
-                    cosine_similarity: 1.0,
-                    rel_l2_err: 0.0,
-                });
-                apply_transformer_layer(
-                    &mut method_hiddens[m_idx],
+
+        // Phase A: Data-free methods (including BF16 reference)
+        if !non_imatrix_unique.is_empty() {
+            let wht_cache = if non_imatrix_wht_count > 1 {
+                Some(WhtLayerCache::from_layer(&bf16_layer, &cfg, None))
+            } else {
+                None
+            };
+            for &m_idx in &non_imatrix_unique {
+                let method = methods[m_idx];
+                let hiddens = method_hiddens[m_idx]
+                    .as_mut()
+                    .expect("unique body hidden states");
+                if method == EvalQuantMethod::Bf16 {
+                    let acc = accumulate_bf16_layer_stats(&bf16_layer);
+                    method_total_accs[m_idx].merge(&acc);
+                    method_layer_stats[m_idx].push(LayerQuantStats {
+                        layer_index: layer_idx,
+                        uses_rope,
+                        mse: 0.0,
+                        sqnr_db: f64::INFINITY,
+                        cosine_similarity: 1.0,
+                        rel_l2_err: 0.0,
+                    });
+                    apply_transformer_layer(hiddens, &bf16_layer, &cfg, layer_idx, &rope_cache);
+                } else {
+                    let (q_layer, acc, _, _) = quantize_layer_with_reuse(
+                        &bf16_layer,
+                        wht_cache.as_ref(),
+                        None,
+                        None,
+                        &cfg,
+                        layer_idx,
+                        method,
+                    );
+                    let mse = acc.err_sq / (acc.count.max(1) as f64);
+                    let sqnr_db = 10.0 * (acc.sig_sq / acc.err_sq.max(1e-30)).log10();
+                    let cosine = acc.dot / (acc.sig_sq.sqrt() * acc.hat_sq.sqrt()).max(1e-30);
+                    let rel_l2 = (acc.err_sq / acc.sig_sq.max(1e-30)).sqrt();
+                    method_total_accs[m_idx].merge(&acc);
+                    method_layer_stats[m_idx].push(LayerQuantStats {
+                        layer_index: layer_idx,
+                        uses_rope,
+                        mse,
+                        sqnr_db,
+                        cosine_similarity: cosine,
+                        rel_l2_err: rel_l2,
+                    });
+                    apply_transformer_layer(hiddens, &q_layer, &cfg, layer_idx, &rope_cache);
+                    drop(q_layer);
+                }
+            }
+            drop(wht_cache);
+        }
+
+        // Phase B: Calibrated diagonal-Hessian (`imatrix`) methods with zero-copy projection reuse
+        if !imatrix_unique.is_empty() {
+            let layer_scales = calib_stats
+                .as_ref()
+                .map(|s| LayerHessianScales::from_energy(&s.layers[layer_idx]));
+            let wht_scaled_cache = if imatrix_unique.len() > 1 {
+                Some(WhtLayerCache::from_layer(
                     &bf16_layer,
                     &cfg,
-                    layer_idx,
-                    &rope_cache,
-                );
+                    layer_scales.as_ref(),
+                ))
             } else {
-                let (q_layer, acc) =
-                    quantize_layer_with_wht(&bf16_layer, wht_cache.as_ref(), &cfg, method);
+                None
+            };
+            let mut prev_cache: Option<QuantizedLayerCache> = None;
+            let n_im = imatrix_unique.len();
+            for (pos_i, &m_idx) in imatrix_unique.iter().enumerate() {
+                let method = methods[m_idx];
+                let hiddens = method_hiddens[m_idx]
+                    .as_mut()
+                    .expect("unique imatrix body hidden states");
+                let (q_layer, acc, kinds, proj_accs) = quantize_layer_with_reuse(
+                    &bf16_layer,
+                    wht_scaled_cache.as_ref(),
+                    layer_scales.as_ref(),
+                    prev_cache.take(),
+                    &cfg,
+                    layer_idx,
+                    method,
+                );
                 let mse = acc.err_sq / (acc.count.max(1) as f64);
                 let sqnr_db = 10.0 * (acc.sig_sq / acc.err_sq.max(1e-30)).log10();
                 let cosine = acc.dot / (acc.sig_sq.sqrt() * acc.hat_sq.sqrt()).max(1e-30);
@@ -2400,102 +3428,346 @@ pub fn eval_perplexity_tokens_with_offset<S: LayerWeightSource>(
                     cosine_similarity: cosine,
                     rel_l2_err: rel_l2,
                 });
-                apply_transformer_layer(
-                    &mut method_hiddens[m_idx],
-                    &q_layer,
-                    &cfg,
-                    layer_idx,
-                    &rope_cache,
-                );
-                drop(q_layer);
+                apply_transformer_layer(hiddens, &q_layer, &cfg, layer_idx, &rope_cache);
+                if pos_i + 1 < n_im {
+                    let [a_q, a_k, a_v, a_o, a_g, a_u, a_d] = proj_accs;
+                    prev_cache = Some(QuantizedLayerCache {
+                        q_proj: (kinds[0], q_layer.q_proj, a_q),
+                        k_proj: (kinds[1], q_layer.k_proj, a_k),
+                        v_proj: (kinds[2], q_layer.v_proj, a_v),
+                        o_proj: (kinds[3], q_layer.o_proj, a_o),
+                        gate_proj: (kinds[4], q_layer.gate_proj, a_g),
+                        up_proj: (kinds[5], q_layer.up_proj, a_u),
+                        down_proj: (kinds[6], q_layer.down_proj, a_d),
+                    });
+                } else {
+                    drop(q_layer);
+                }
+            }
+            drop(prev_cache);
+            drop(wht_scaled_cache);
+        }
+
+        // Propagate layer weight metrics to aliased methods sharing identical transformer bodies
+        for m_idx in 0..n_methods {
+            let src_idx = body_source[m_idx];
+            if src_idx != m_idx {
+                let last_stat = method_layer_stats[src_idx]
+                    .last()
+                    .expect("source layer stat")
+                    .clone();
+                method_layer_stats[m_idx].push(last_stat);
             }
         }
-        drop(wht_cache);
+
         drop(bf16_layer);
         peak_rss = peak_rss.max(current_rss_mb());
     }
 
-    // Final norm + LM head projection in compact token chunks so lm_head is streamed once per chunk
+    for m_idx in 0..n_methods {
+        let src_idx = body_source[m_idx];
+        if src_idx != m_idx {
+            method_total_accs[m_idx] = method_total_accs[src_idx].clone();
+        }
+    }
+
+    // Final norm + tiled 2048-row streaming LM-head evaluation supporting BOTH BF16 and live
+    // quantized `lm_head` (with optional `lm_head_in` diagonal-Hessian scaling) with ZERO 2 GB
+    // full-matrix `f32` copy and exact online log-softmax + KL + Top-1/Top-5.
     let final_norm = source.load_final_norm()?;
     let lm_head = source.load_lm_head()?;
     let eps = cfg.rms_norm_eps as f32;
     let d = cfg.hidden_size;
     let vocab = lm_head.rows();
+    let lm_head_s: Option<Vec<f64>> = calib_stats
+        .as_ref()
+        .map(|s| compute_hessian_channel_scales_f16(&s.lm_head_in));
 
-    let mut nll_sum = vec![0.0_f64; methods.len()];
-    let mut kl_sum = vec![0.0_f64; methods.len()];
-    let mut top1_matches = vec![0usize; methods.len()];
-    let mut top5_matches = vec![0usize; methods.len()];
+    // Group non-reference methods by `(lm_head_kind, use_imatrix_head)` so each unique quantized
+    // `lm_head` strip is quantized strictly ONCE per strip across all methods that use it.
+    let mut bf16_head_others: Vec<usize> = Vec::new();
+    let mut quant_head_groups: BTreeMap<(LinearQuantKind, bool), Vec<usize>> = BTreeMap::new();
+    for m_idx in 1..n_methods {
+        let method = methods[m_idx];
+        let head_kind = method.lm_head_kind();
+        if head_kind == LinearQuantKind::Bf16 {
+            bf16_head_others.push(m_idx);
+        } else {
+            let use_h = method.uses_imatrix() && lm_head_s.is_some();
+            quant_head_groups
+                .entry((head_kind, use_h))
+                .or_default()
+                .push(m_idx);
+        }
+    }
 
-    let n_methods = methods.len();
-    // Bound chunk logits buffer to ~256 MB while keeping GEMM batches large (~440-512 vectors)
-    let max_batch_vecs = (256 * 1024 * 1024 / (vocab.max(1) * 4)).clamp(n_methods.max(1), 512);
-    let chunk_positions = (max_batch_vecs / n_methods.max(1)).max(1);
-    for pos_chunk in positions.chunks(chunk_positions) {
-        let n_batch = pos_chunk.len() * n_methods;
-        let mut batch_h_flat = vec![0.0_f32; n_batch * d];
-        let mut vec_idx = 0usize;
-        for &(s_idx, t, _) in pos_chunk {
-            for m_idx in 0..n_methods {
+    let mut nll_sum = vec![0.0_f64; n_methods];
+    let mut kl_sum = vec![0.0_f64; n_methods];
+    let mut top1_matches = vec![0usize; n_methods];
+    let mut top5_matches = vec![0usize; n_methods];
+
+    const STRIP_ROWS: usize = 2048;
+    const MAX_LM_POS: usize = 2048;
+
+    let strip_cap = STRIP_ROWS.min(vocab);
+    let mut strip_bf16 = vec![0.0_f32; strip_cap * d];
+    let max_chunk = total_predictions.min(MAX_LM_POS);
+    let mut ref_strip_logits = vec![0.0_f32; max_chunk * strip_cap];
+    let mut ref_strip_exp = vec![0.0_f64; max_chunk * strip_cap];
+    let mut m_strip_logits = vec![0.0_f32; max_chunk * strip_cap];
+
+    for pos_chunk in positions.chunks(MAX_LM_POS) {
+        let chunk_len = pos_chunk.len();
+        let mut normed_by_body: Vec<Option<Vec<f32>>> = vec![None; n_methods];
+        for b_idx in 0..n_methods {
+            if body_source[b_idx] != b_idx {
+                continue;
+            }
+            let hiddens = method_hiddens[b_idx]
+                .as_ref()
+                .expect("unique body hiddens");
+            let mut flat = vec![0.0_f32; chunk_len * d];
+            for (p, &(s_idx, t, _)) in pos_chunk.iter().enumerate() {
                 rms_norm_into(
-                    &method_hiddens[m_idx][s_idx][t],
+                    &hiddens[s_idx][t],
                     &final_norm,
                     eps,
-                    &mut batch_h_flat[vec_idx * d..(vec_idx + 1) * d],
+                    &mut flat[p * d..(p + 1) * d],
                 );
-                vec_idx += 1;
             }
+            normed_by_body[b_idx] = Some(flat);
         }
-        let batch_logits_flat = lm_head.matvec_batch_flat_f32(&batch_h_flat, n_batch);
-        drop(batch_h_flat);
 
-        // Parallelize log_softmax + KL + Top-1/Top-5 over positions, then reduce deterministically.
-        let pos_stats: Vec<(Vec<f64>, Vec<f64>, Vec<usize>, Vec<usize>)> = pos_chunk
-            .par_iter()
-            .enumerate()
-            .map(|(c_idx, &(_, _, target))| {
-                let mut p_nll = vec![0.0_f64; n_methods];
-                let mut p_kl = vec![0.0_f64; n_methods];
-                let mut p_top1 = vec![0usize; n_methods];
-                let mut p_top5 = vec![0usize; n_methods];
+        // Per-position online streaming accumulators for reference (`m_idx = 0`)
+        let mut ref_max = vec![f64::NEG_INFINITY; chunk_len];
+        let mut ref_sum_e = vec![0.0_f64; chunk_len];
+        let mut ref_target_logit = vec![0.0_f64; chunk_len];
+        let mut ref_top5 = vec![[(f32::NEG_INFINITY, 0usize); 5]; chunk_len];
+        let mut ref_scale_old = vec![0.0_f64; chunk_len];
 
-                let ref_off = (c_idx * n_methods) * vocab;
-                let ref_logits = &batch_logits_flat[ref_off..ref_off + vocab];
-                let (ref_lsm, ref_probs, ref_top1, ref_top5) =
-                    log_softmax_f64_with_probs_and_topk(ref_logits);
-                p_nll[0] = -ref_lsm[target];
-                p_top1[0] = 1;
-                p_top5[0] = 1;
+        // Per-method online streaming accumulators for methods `1..n_methods`
+        let mut m_max = vec![vec![f64::NEG_INFINITY; chunk_len]; n_methods];
+        let mut m_sum_e = vec![vec![0.0_f64; chunk_len]; n_methods];
+        let mut m_target_logit = vec![vec![0.0_f64; chunk_len]; n_methods];
+        let mut m_top1 = vec![vec![(f32::NEG_INFINITY, 0usize); chunk_len]; n_methods];
+        let mut m_kl_num = vec![vec![0.0_f64; chunk_len]; n_methods];
 
-                for m_idx in 1..n_methods {
-                    let m_off = (c_idx * n_methods + m_idx) * vocab;
-                    let m_logits = &batch_logits_flat[m_off..m_off + vocab];
-                    let (m_lse, m_top1) = log_sum_exp_f64_with_top1(m_logits);
-                    p_nll[m_idx] = -((m_logits[target] as f64) - m_lse);
+        let mut r0 = 0usize;
+        while r0 < vocab {
+            let sr = (vocab - r0).min(STRIP_ROWS);
+            let bf16_slice = &mut strip_bf16[..sr * d];
+            lm_head.decode_strip_f32(r0, sr, bf16_slice);
 
-                    let mut kl = 0.0_f64;
-                    for v in 0..vocab {
-                        let m_lsm_v = (m_logits[v] as f64) - m_lse;
-                        kl += ref_probs[v] * (ref_lsm[v] - m_lsm_v);
+            let par = if sr.saturating_mul(d).saturating_mul(chunk_len) >= 65_536 {
+                Parallelism::Rayon(0)
+            } else {
+                Parallelism::None
+            };
+            let w_bf16_mat = faer::mat::from_row_major_slice(bf16_slice, sr, d);
+
+            // 1. Reference BF16 strip logits + online softmax / top-5 update
+            let ref_x = faer::mat::from_column_major_slice(
+                normed_by_body[0].as_deref().expect("bf16 normed hiddens"),
+                d,
+                chunk_len,
+            );
+            let ref_y = faer::mat::from_column_major_slice_mut(
+                &mut ref_strip_logits[..chunk_len * sr],
+                sr,
+                chunk_len,
+            );
+            faer_matmul(ref_y, w_bf16_mat, ref_x, None, 1.0_f32, par);
+
+            let ref_logits_active = &ref_strip_logits[..chunk_len * sr];
+            let ref_exp_active = &mut ref_strip_exp[..chunk_len * sr];
+            ref_exp_active
+                .par_chunks_exact_mut(sr)
+                .zip(ref_max.par_iter_mut())
+                .zip(ref_sum_e.par_iter_mut())
+                .zip(ref_target_logit.par_iter_mut())
+                .zip(ref_top5.par_iter_mut())
+                .zip(ref_scale_old.par_iter_mut())
+                .enumerate()
+                .for_each(|(p, (((((exp_row, rmax), rsum), rtgt), rtop5), rscale))| {
+                    let (_, _, target) = pos_chunk[p];
+                    let row = &ref_logits_active[p * sr..(p + 1) * sr];
+                    let mut strip_max = f64::NEG_INFINITY;
+                    for r in 0..sr {
+                        let lv = row[r];
+                        let vf = lv as f64;
+                        if vf > strip_max {
+                            strip_max = vf;
+                        }
+                        let v_id = r0 + r;
+                        if lv > rtop5[4].0 {
+                            rtop5[4] = (lv, v_id);
+                            let mut k = 4;
+                            while k > 0 && rtop5[k].0 > rtop5[k - 1].0 {
+                                rtop5.swap(k, k - 1);
+                                k -= 1;
+                            }
+                        }
                     }
-                    p_kl[m_idx] = kl.max(0.0);
-                    if m_top1 == ref_top1 {
-                        p_top1[m_idx] = 1;
+                    if target >= r0 && target < r0 + sr {
+                        *rtgt = row[target - r0] as f64;
                     }
-                    if ref_top5.contains(&m_top1) {
-                        p_top5[m_idx] = 1;
+                    let old_m = *rmax;
+                    let new_m = old_m.max(strip_max);
+                    let scale_old = if old_m.is_finite() {
+                        (old_m - new_m).exp()
+                    } else {
+                        0.0
+                    };
+                    let mut strip_sum = 0.0_f64;
+                    for r in 0..sr {
+                        let e = ((row[r] as f64) - new_m).exp();
+                        exp_row[r] = e;
+                        strip_sum += e;
                     }
+                    *rsum = (*rsum) * scale_old + strip_sum;
+                    *rmax = new_m;
+                    *rscale = scale_old;
+                });
+
+            let ref_exp_ro = &ref_strip_exp[..chunk_len * sr];
+
+            // Helper closure updating streaming stats for one non-reference method `m_idx`
+            // after multiplying `w_mat` (`[sr, d]`) with `normed_by_body[body_source[m_idx]]`.
+            let update_method_strip =
+                |m_idx: usize,
+                 w_mat: faer::MatRef<'_, f32>,
+                 m_logits_buf: &mut [f32],
+                 mm_max: &mut [f64],
+                 mm_sum: &mut [f64],
+                 mm_tgt: &mut [f64],
+                 mm_top1: &mut [(f32, usize)],
+                 mm_kl: &mut [f64]| {
+                    let b_idx = body_source[m_idx];
+                    let x_mat = faer::mat::from_column_major_slice(
+                        normed_by_body[b_idx]
+                            .as_deref()
+                            .expect("method normed hiddens"),
+                        d,
+                        chunk_len,
+                    );
+                    let y_mat = faer::mat::from_column_major_slice_mut(
+                        &mut m_logits_buf[..chunk_len * sr],
+                        sr,
+                        chunk_len,
+                    );
+                    faer_matmul(y_mat, w_mat, x_mat, None, 1.0_f32, par);
+
+                    let m_logits_active = &m_logits_buf[..chunk_len * sr];
+                    mm_max
+                        .par_iter_mut()
+                        .zip(mm_sum.par_iter_mut())
+                        .zip(mm_tgt.par_iter_mut())
+                        .zip(mm_top1.par_iter_mut())
+                        .zip(mm_kl.par_iter_mut())
+                        .enumerate()
+                        .for_each(|(p, ((((cur_max, cur_sum), cur_tgt), cur_top1), cur_kl))| {
+                            let (_, _, target) = pos_chunk[p];
+                            let m_row = &m_logits_active[p * sr..(p + 1) * sr];
+                            let r_row = &ref_logits_active[p * sr..(p + 1) * sr];
+                            let e_row = &ref_exp_ro[p * sr..(p + 1) * sr];
+                            let mut strip_max = f64::NEG_INFINITY;
+                            for r in 0..sr {
+                                let lv = m_row[r];
+                                let vf = lv as f64;
+                                if vf > strip_max {
+                                    strip_max = vf;
+                                }
+                                if lv > cur_top1.0 {
+                                    *cur_top1 = (lv, r0 + r);
+                                }
+                            }
+                            if target >= r0 && target < r0 + sr {
+                                *cur_tgt = m_row[target - r0] as f64;
+                            }
+                            let old_m = *cur_max;
+                            let new_m = old_m.max(strip_max);
+                            let m_scale = if old_m.is_finite() {
+                                (old_m - new_m).exp()
+                            } else {
+                                0.0
+                            };
+                            let mut strip_sum = 0.0_f64;
+                            let mut strip_kl = 0.0_f64;
+                            for r in 0..sr {
+                                let zm = m_row[r] as f64;
+                                strip_sum += (zm - new_m).exp();
+                                strip_kl += e_row[r] * ((r_row[r] as f64) - zm);
+                            }
+                            *cur_sum = (*cur_sum) * m_scale + strip_sum;
+                            *cur_max = new_m;
+                            *cur_kl = (*cur_kl) * ref_scale_old[p] + strip_kl;
+                        });
+                };
+
+            // 2. Other BF16-lm_head methods
+            for &m_idx in &bf16_head_others {
+                update_method_strip(
+                    m_idx,
+                    w_bf16_mat,
+                    &mut m_strip_logits,
+                    &mut m_max[m_idx],
+                    &mut m_sum_e[m_idx],
+                    &mut m_target_logit[m_idx],
+                    &mut m_top1[m_idx],
+                    &mut m_kl_num[m_idx],
+                );
+            }
+
+            // 3. Live quantized `lm_head` groups (each 2048-row strip quantized ONCE per unique
+            //    `(head_kind, use_imatrix_head)` policy via rayon, then multiplied via faer GEMM)
+            for (&(q_kind, use_h), group_methods) in &quant_head_groups {
+                let s_opt = if use_h { lm_head_s.as_deref() } else { None };
+                let (strip_q, _) =
+                    quantize_linear_matrix_kind_f32(bf16_slice, None, sr, d, q_kind, s_opt);
+                let w_q_mat = faer::mat::from_row_major_slice(&strip_q, sr, d);
+                for &m_idx in group_methods {
+                    update_method_strip(
+                        m_idx,
+                        w_q_mat,
+                        &mut m_strip_logits,
+                        &mut m_max[m_idx],
+                        &mut m_sum_e[m_idx],
+                        &mut m_target_logit[m_idx],
+                        &mut m_top1[m_idx],
+                        &mut m_kl_num[m_idx],
+                    );
                 }
-                (p_nll, p_kl, p_top1, p_top5)
-            })
-            .collect();
+            }
 
-        for (p_nll, p_kl, p_top1, p_top5) in pos_stats {
-            for m_idx in 0..n_methods {
-                nll_sum[m_idx] += p_nll[m_idx];
-                kl_sum[m_idx] += p_kl[m_idx];
-                top1_matches[m_idx] += p_top1[m_idx];
-                top5_matches[m_idx] += p_top5[m_idx];
+            r0 += sr;
+        }
+
+        // Deterministic reduction over `p = 0..chunk_len`
+        for p in 0..chunk_len {
+            let ref_lse = ref_max[p] + ref_sum_e[p].ln();
+            nll_sum[0] += -(ref_target_logit[p] - ref_lse);
+            top1_matches[0] += 1;
+            top5_matches[0] += 1;
+            let ref_top1_id = ref_top5[p][0].1;
+            let ref_top5_ids = [
+                ref_top5[p][0].1,
+                ref_top5[p][1].1,
+                ref_top5[p][2].1,
+                ref_top5[p][3].1,
+                ref_top5[p][4].1,
+            ];
+            for m_idx in 1..n_methods {
+                let m_lse = m_max[m_idx][p] + m_sum_e[m_idx][p].ln();
+                nll_sum[m_idx] += -(m_target_logit[m_idx][p] - m_lse);
+                let kl = ((m_lse - ref_lse) + (m_kl_num[m_idx][p] / ref_sum_e[p])).max(0.0);
+                kl_sum[m_idx] += kl;
+                let pred_id = m_top1[m_idx][p].1;
+                if pred_id == ref_top1_id {
+                    top1_matches[m_idx] += 1;
+                }
+                if ref_top5_ids.contains(&pred_id) {
+                    top5_matches[m_idx] += 1;
+                }
             }
         }
     }
@@ -2534,13 +3806,22 @@ pub fn eval_perplexity_tokens_with_offset<S: LayerWeightSource>(
             })
             .collect();
 
+        let resident_gb = method.resident_weight_memory_gb(&cfg, has_qkv_bias);
+        let resident_bpw = method.resident_full_model_bpw(&cfg, has_qkv_bias);
         method_rows.push(ModelMethodPerplexityRow {
             method: method.id().to_string(),
             family: method.family().to_string(),
             uses_wht: method.uses_wht(),
-            zero_lut: method.zero_lut(),
-            bpw_effective: method.bpw_effective(total_lin_w),
-            resident_weight_memory_gb: method.resident_weight_memory_gb(&cfg, has_qkv_bias),
+            uses_imatrix: method.uses_imatrix() && calib_stats.is_some(),
+            zero_lut: !method.uses_k5_lut(&cfg),
+            token_embd_quant: method
+                .token_embd_kind(cfg.tie_word_embeddings)
+                .id()
+                .to_string(),
+            lm_head_quant: method.lm_head_kind().id().to_string(),
+            bpw_effective: method.linear_bpw_effective(&cfg),
+            resident_full_model_bpw: resident_bpw,
+            resident_weight_memory_gb: resident_gb,
             fully_quantized_model_gb: method.fully_quantized_model_gb(&cfg, has_qkv_bias),
             weight_mse: mse,
             weight_sqnr_db: sqnr_db,
@@ -2577,6 +3858,8 @@ pub fn eval_perplexity_tokens_with_offset<S: LayerWeightSource>(
         total_linear_weights: total_lin_w,
         total_params: cfg.total_params(has_qkv_bias),
         corpus_name: corpus.corpus_name.clone(),
+        calib_corpus_name: calib_stats.as_ref().map(|s| s.corpus_name.clone()),
+        calib_tokens: calib_stats.as_ref().map_or(0, |s| s.calib_tokens),
         num_sequences: corpus.sequences.len(),
         total_tokens,
         eval_start_offset,
@@ -2985,7 +4268,7 @@ mod tests {
             .map(|v| bf16::from_f32((v * 0.05) as f32).to_f32())
             .collect();
         let signs = deterministic_rademacher(cols, 4242);
-        let w_rot = precompute_wht64_matrix_f64(&w, rows, cols, &signs);
+        let w_rot = precompute_wht64_matrix_f64(&w, rows, cols, &signs, None);
 
         for method in [
             EvalQuantMethod::Q2KWht,
@@ -2994,9 +4277,10 @@ mod tests {
             EvalQuantMethod::E8_3BitVoronoiWht,
             EvalQuantMethod::E8_4BitVoronoiWht,
         ] {
-            let (q_direct, acc_direct) = quantize_linear_matrix_f32(&w, rows, cols, method);
+            let (q_direct, acc_direct) = quantize_linear_matrix_f32(&w, rows, cols, method, None);
+            let kind = method.proj_kind(LayerProj::Q, 0, 1);
             let (q_cached, acc_cached) =
-                quantize_linear_matrix_with_wht_f32(&w, Some(&w_rot), rows, cols, method);
+                quantize_linear_matrix_kind_f32(&w, Some(&w_rot), rows, cols, kind, None);
             assert_eq!(q_direct, q_cached, "WHT cache weight mismatch for {method:?}");
             assert!(
                 (acc_direct.err_sq - acc_cached.err_sq).abs() < 1e-12,
@@ -3072,5 +4356,438 @@ mod tests {
         // Out-of-range offset leaving zero predictions must return Err cleanly
         let err = eval_perplexity_tokens_with_offset(&mut model, &corpus, &methods, None, 12);
         assert!(err.is_err());
+    }
+
+    #[test]
+    fn diagonal_hessian_prescaling_strictly_reduces_weighted_output_error() {
+        let rows = 64usize;
+        let cols = 256usize;
+        let n_samples = 64usize;
+
+        let w: Vec<f32> = deterministic_gaussian(rows * cols, 1511)
+            .into_iter()
+            .map(|v| bf16::from_f32((v * 0.04) as f32).to_f32())
+            .collect();
+
+        // Build activations X with 16 channels carrying 10x outlier magnitude
+        let x_raw = deterministic_gaussian(n_samples * cols, 1777);
+        let mut xs: Vec<Vec<f32>> = Vec::with_capacity(n_samples);
+        let mut h = vec![0.0_f64; cols];
+        for t in 0..n_samples {
+            let mut row = vec![0.0_f32; cols];
+            for j in 0..cols {
+                let mult = if j % 16 == 3 { 10.0 } else { 1.0 };
+                let v = (x_raw[t * cols + j] * 0.25 * mult) as f32;
+                row[j] = v;
+                h[j] += (v as f64) * (v as f64);
+            }
+            xs.push(row);
+        }
+        for v in &mut h {
+            *v /= n_samples as f64;
+        }
+
+        let output_err_l2 = |w_hat: &[f32]| -> f64 {
+            let mut err2 = 0.0_f64;
+            for x in &xs {
+                for r in 0..rows {
+                    let y_ref = dot_f32(&w[r * cols..(r + 1) * cols], x) as f64;
+                    let y_hat = dot_f32(&w_hat[r * cols..(r + 1) * cols], x) as f64;
+                    let d = y_ref - y_hat;
+                    err2 += d * d;
+                }
+            }
+            err2.sqrt()
+        };
+
+        for method in [
+            EvalQuantMethod::E8_2BitLutWht,
+            EvalQuantMethod::E8_2BitVoronoiWht,
+            EvalQuantMethod::E8_3BitVoronoiWht,
+            EvalQuantMethod::E8_4BitVoronoiWht,
+        ] {
+            let (q_unweighted, _) = quantize_linear_matrix_f32(&w, rows, cols, method, None);
+            let (q_hessian, acc_h) = quantize_linear_matrix_f32(&w, rows, cols, method, Some(&h));
+            let err_unw = output_err_l2(&q_unweighted);
+            let err_hes = output_err_l2(&q_hessian);
+            assert!(
+                err_hes < err_unw * 0.85,
+                "Hessian pre-scaling must strictly cut weighted output error for {method:?}: unweighted={err_unw:.6} vs hessian={err_hes:.6}"
+            );
+
+            // Also verify precomputed scaled WHT cache matches direct Hessian quantization bit-for-bit
+            let signs = deterministic_rademacher(cols, 4242);
+            let s = compute_hessian_channel_scales_f16(&h);
+            let w_rot_scaled = precompute_wht64_matrix_f64(&w, rows, cols, &signs, Some(&s));
+            let kind_cal = method.proj_kind(LayerProj::Q, 0, 1).upgrade_for_calibrated();
+            let (q_cached, acc_cached) = quantize_linear_matrix_kind_f32(
+                &w,
+                Some(&w_rot_scaled),
+                rows,
+                cols,
+                kind_cal,
+                Some(&s),
+            );
+            assert_eq!(q_hessian, q_cached, "scaled WHT cache mismatch for {method:?}");
+            assert!(
+                (acc_h.err_sq - acc_cached.err_sq).abs() < 1e-12,
+                "scaled WHT cache err_sq mismatch for {method:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn row_subset_token_embd_and_tiled_quantized_lm_head_exact_parity() {
+        // Vocab = 2304 (> STRIP_ROWS = 2048) exercises multi-strip online streaming + quantized lm_head
+        let vocab = 2304usize;
+        let d = 64usize;
+        let mut model = build_synthetic_transformer(2, d, 128, 4, 2, vocab, true, false, Some(vec![1, 0]));
+
+        // 1. Verify row-subset token_embd quantization matches full-table quantization bit-for-bit
+        let subset_ids = vec![3usize, 17, 128, 1024, 2047, 2048, 2303];
+        let subset_map = model.load_embedding_rows(&subset_ids).unwrap();
+        let (q_subset, _) =
+            quantize_embedding_rows_map(&subset_map, d, LinearQuantKind::E8_2BitLutWhtCalib, None);
+        let (q_full_flat, _) = quantize_linear_matrix_kind_f32(
+            &model.embed,
+            None,
+            vocab,
+            d,
+            LinearQuantKind::E8_2BitLutWhtCalib,
+            None,
+        );
+        for &tid in &subset_ids {
+            assert_eq!(
+                q_subset[&tid].as_slice(),
+                &q_full_flat[tid * d..(tid + 1) * d],
+                "row-subset token_embd quantization must match full-table quantization bit-for-bit at tid={tid}"
+            );
+        }
+
+        // Also check with column-only Hessian scale `h`
+        let h_dummy: Vec<f64> = (0..d).map(|j| 1.0 + ((j % 8) as f64) * 2.5).collect();
+        let (q_subset_h, _) = quantize_embedding_rows_map(
+            &subset_map,
+            d,
+            LinearQuantKind::E8_3BitVoronoiWhtCalib,
+            Some(&h_dummy),
+        );
+        let s_dummy = compute_hessian_channel_scales_f16(&h_dummy);
+        let (q_full_flat_h, _) = quantize_linear_matrix_kind_f32(
+            &model.embed,
+            None,
+            vocab,
+            d,
+            LinearQuantKind::E8_3BitVoronoiWhtCalib,
+            Some(&s_dummy),
+        );
+        for &tid in &subset_ids {
+            assert_eq!(
+                q_subset_h[&tid].as_slice(),
+                &q_full_flat_h[tid * d..(tid + 1) * d],
+                "Hessian-scaled row-subset embedding mismatch at tid={tid}"
+            );
+        }
+
+        // 2. Run disjoint calibration + all 4 calibrated methods end-to-end on untied model
+        let calib_corpus = TokenCorpus {
+            corpus_name: "disjoint_calib_train".to_string(),
+            sequences: vec![
+                vec![10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
+                vec![500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400],
+            ],
+        };
+        let eval_corpus = TokenCorpus {
+            corpus_name: "eval_test_split".to_string(),
+            sequences: vec![
+                vec![3, 17, 128, 1024, 2047, 2048, 2303, 55],
+                vec![7, 42, 333, 1500, 2049, 2200, 2299, 12],
+            ],
+        };
+        let imatrix_all = [
+            EvalQuantMethod::E8_2BitLutImatrix,
+            EvalQuantMethod::E8_2BitImatrixS,
+            EvalQuantMethod::E8_2BitImatrixM,
+            EvalQuantMethod::E8_3BitImatrixFull,
+        ];
+        let rep = eval_perplexity_tokens_with_calib(
+            &mut model,
+            &eval_corpus,
+            &imatrix_all,
+            None,
+            0,
+            Some(&calib_corpus),
+        )
+        .expect("calibrated untied eval ok");
+
+        assert_eq!(rep.calib_corpus_name.as_deref(), Some("disjoint_calib_train"));
+        assert_eq!(rep.calib_tokens, 20);
+        assert_eq!(rep.methods.len(), 5);
+
+        let by = |name: &str| rep.methods.iter().find(|m| m.method == name).unwrap();
+        assert!(!by("bf16").uses_imatrix);
+        for name in [
+            "e8_2bit_lut_imatrix",
+            "e8_2bit_imatrix_s",
+            "e8_2bit_imatrix_m",
+            "e8_3bit_imatrix_full",
+        ] {
+            let row = by(name);
+            assert!(row.uses_imatrix, "{name} must record uses_imatrix=true");
+            assert!(row.perplexity.is_finite() && row.perplexity > 1.0);
+            assert!(row.logit_kl_vs_bf16 >= 0.0 && row.logit_kl_vs_bf16.is_finite());
+        }
+        assert_eq!(by("e8_2bit_lut_imatrix").token_embd_quant, "bf16");
+        assert_eq!(by("e8_2bit_lut_imatrix").lm_head_quant, "bf16");
+        assert_eq!(by("e8_2bit_imatrix_s").token_embd_quant, "e8_2bit_lut_wht");
+        assert_eq!(by("e8_2bit_imatrix_s").lm_head_quant, "e8_3bit_voronoi_wht");
+        assert_eq!(by("e8_2bit_imatrix_m").lm_head_quant, "e8_4bit_voronoi_wht");
+        assert_eq!(by("e8_3bit_imatrix_full").token_embd_quant, "e8_2bit_lut_wht");
+        assert_eq!(by("e8_3bit_imatrix_full").lm_head_quant, "e8_3bit_voronoi_wht");
+
+        // 3. Verify body sharing & projection reuse match isolated single-method runs bit-for-bit
+        for &m in &imatrix_all {
+            let solo = eval_perplexity_tokens_with_calib(
+                &mut model,
+                &eval_corpus,
+                &[m],
+                None,
+                0,
+                Some(&calib_corpus),
+            )
+            .expect("solo imatrix eval ok");
+            let combined_row = by(m.id());
+            let solo_row = solo.methods.iter().find(|r| r.method == m.id()).unwrap();
+            assert!(
+                (combined_row.perplexity - solo_row.perplexity).abs() < 1e-12,
+                "reuse/body-share PPL drift for {}: {} vs {}",
+                m.id(),
+                combined_row.perplexity,
+                solo_row.perplexity
+            );
+            assert!(
+                (combined_row.logit_kl_vs_bf16 - solo_row.logit_kl_vs_bf16).abs() < 1e-12,
+                "reuse/body-share KL drift for {}: {} vs {}",
+                m.id(),
+                combined_row.logit_kl_vs_bf16,
+                solo_row.logit_kl_vs_bf16
+            );
+            assert!(
+                (combined_row.weight_mse - solo_row.weight_mse).abs() < 1e-15,
+                "reuse weight_mse drift for {}",
+                m.id()
+            );
+        }
+
+        // 4. Verify multi-strip (vocab 2304 > 2048) online streaming softmax + KL matches
+        //    brute-force full-vocab `log_softmax_f64_with_probs_and_topk` on live quantized lm_head
+        let calib_stats = collect_calibration_stats(&mut model, &calib_corpus, None).unwrap();
+        let rope_cache = RopeCache::new(16, model.config.head_dim, model.config.rope_theta);
+        let eps = model.config.rms_norm_eps as f32;
+        let run_bf16_hidden = |m: &SyntheticTransformer, seqs: &[Vec<usize>]| -> Vec<Vec<Vec<f32>>> {
+            let mut h: Vec<Vec<Vec<f32>>> = seqs
+                .iter()
+                .map(|s| s.iter().map(|&tid| m.embed[tid * d..(tid + 1) * d].to_vec()).collect())
+                .collect();
+            for l in 0..m.config.num_hidden_layers {
+                apply_transformer_layer(&mut h, &m.layers[l], &m.config, l, &rope_cache);
+            }
+            h
+        };
+        let bf16_h = run_bf16_hidden(&model, &eval_corpus.sequences);
+        let lm_raw = model.lm_head.as_ref().unwrap();
+        let lm_s = compute_hessian_channel_scales_f16(&calib_stats.lm_head_in);
+        let (lm_q3, _) = quantize_linear_matrix_kind_f32(
+            lm_raw,
+            None,
+            vocab,
+            d,
+            LinearQuantKind::E8_3BitVoronoiWhtCalib,
+            Some(&lm_s),
+        );
+
+        // Build exact quantized hidden states for `e8_3bit_imatrix_full`
+        let (q_emb_all, _) = quantize_linear_matrix_kind_f32(
+            &model.embed,
+            None,
+            vocab,
+            d,
+            LinearQuantKind::E8_2BitLutWhtCalib,
+            None,
+        );
+        let mut q3_h: Vec<Vec<Vec<f32>>> = eval_corpus
+            .sequences
+            .iter()
+            .map(|s| s.iter().map(|&tid| q_emb_all[tid * d..(tid + 1) * d].to_vec()).collect())
+            .collect();
+        for l in 0..model.config.num_hidden_layers {
+            let sc = LayerHessianScales::from_energy(&calib_stats.layers[l]);
+            let (ql, _, _, _) = quantize_layer_with_reuse(
+                &model.layers[l],
+                None,
+                Some(&sc),
+                None,
+                &model.config,
+                l,
+                EvalQuantMethod::E8_3BitImatrixFull,
+            );
+            apply_transformer_layer(&mut q3_h, &ql, &model.config, l, &rope_cache);
+        }
+
+        let mut bf_nll = 0.0_f64;
+        let mut q3_nll = 0.0_f64;
+        let mut q3_kl = 0.0_f64;
+        let mut q3_top1 = 0usize;
+        let mut q3_top5 = 0usize;
+        let mut preds = 0usize;
+        let mut nh_ref = vec![0.0_f32; d];
+        let mut nh_q3 = vec![0.0_f32; d];
+        for (s_idx, seq) in eval_corpus.sequences.iter().enumerate() {
+            for t in 0..(seq.len() - 1) {
+                let target = seq[t + 1];
+                rms_norm_into(&bf16_h[s_idx][t], &model.final_norm, eps, &mut nh_ref);
+                rms_norm_into(&q3_h[s_idx][t], &model.final_norm, eps, &mut nh_q3);
+                let ref_logits: Vec<f32> = (0..vocab)
+                    .map(|v| dot_f32(&lm_raw[v * d..(v + 1) * d], &nh_ref))
+                    .collect();
+                let q3_logits: Vec<f32> = (0..vocab)
+                    .map(|v| dot_f32(&lm_q3[v * d..(v + 1) * d], &nh_q3))
+                    .collect();
+                let (ref_lsm, ref_probs, ref_t1, ref_t5) =
+                    log_softmax_f64_with_probs_and_topk(&ref_logits);
+                let (m_lse, m_t1) = log_sum_exp_f64_with_top1(&q3_logits);
+                bf_nll += -ref_lsm[target];
+                q3_nll += -((q3_logits[target] as f64) - m_lse);
+                let mut kl = 0.0_f64;
+                for v in 0..vocab {
+                    kl += ref_probs[v] * (ref_lsm[v] - ((q3_logits[v] as f64) - m_lse));
+                }
+                q3_kl += kl.max(0.0);
+                if m_t1 == ref_t1 {
+                    q3_top1 += 1;
+                }
+                if ref_t5.contains(&m_t1) {
+                    q3_top5 += 1;
+                }
+                preds += 1;
+            }
+        }
+        let bf_ppl_ref = (bf_nll / (preds as f64)).exp();
+        let q3_ppl_ref = (q3_nll / (preds as f64)).exp();
+        let q3_kl_ref = q3_kl / (preds as f64);
+
+        let streamed_bf = by("bf16");
+        let streamed_q3 = by("e8_3bit_imatrix_full");
+        assert!(
+            (streamed_bf.perplexity - bf_ppl_ref).abs() < 1e-4,
+            "streaming BF16 PPL drift vs brute-force: {} vs {}",
+            streamed_bf.perplexity,
+            bf_ppl_ref
+        );
+        assert!(
+            (streamed_q3.perplexity - q3_ppl_ref).abs() < 1e-4,
+            "streaming quantized lm_head PPL drift vs brute-force: {} vs {}",
+            streamed_q3.perplexity,
+            q3_ppl_ref
+        );
+        assert!(
+            (streamed_q3.logit_kl_vs_bf16 - q3_kl_ref).abs() < 1e-5,
+            "streaming quantized lm_head KL drift vs brute-force: {} vs {}",
+            streamed_q3.logit_kl_vs_bf16,
+            q3_kl_ref
+        );
+        assert!(
+            (streamed_q3.top1_agreement_vs_bf16 - (q3_top1 as f64) / (preds as f64)).abs() < 1e-12
+        );
+        assert!(
+            (streamed_q3.top5_agreement_vs_bf16 - (q3_top5 as f64) / (preds as f64)).abs() < 1e-12
+        );
+    }
+
+    #[test]
+    fn qwen25_7b_exact_full_model_byte_budgets_and_bpw() {
+        let qwen = TransformerConfig {
+            architectures: vec!["Qwen2ForCausalLM".to_string()],
+            model_type: Some("qwen2".to_string()),
+            hidden_size: 3584,
+            intermediate_size: 18944,
+            num_hidden_layers: 28,
+            num_attention_heads: 28,
+            num_key_value_heads: 4,
+            head_dim: 128,
+            vocab_size: 152064,
+            rms_norm_eps: 1e-6,
+            rope_theta: 1_000_000.0,
+            tie_word_embeddings: false,
+            no_rope_layers: None,
+            no_rope_layer_interval: None,
+        };
+        let has_qkv_bias = true;
+        assert_eq!(qwen.linear_weights_total(), 6_525_288_448);
+        assert_eq!(qwen.total_params(has_qkv_bias), 7_615_616_512);
+
+        // e8_2bit_imatrix_s: strictly smaller than llama.cpp IQ2_XXS_IMATRIX (2.267 GB, 2.382 bpw)
+        let s_gb = EvalQuantMethod::E8_2BitImatrixS.resident_weight_memory_gb(&qwen, has_qkv_bias);
+        let s_bpw = EvalQuantMethod::E8_2BitImatrixS.resident_full_model_bpw(&qwen, has_qkv_bias);
+        assert!(
+            s_gb < 2.267 && (s_gb - 2.2421).abs() < 0.002,
+            "e8_2bit_imatrix_s GB out of expected range: {s_gb:.6}"
+        );
+        assert!(
+            s_bpw < 2.382 && (s_bpw - 2.3553).abs() < 0.002,
+            "e8_2bit_imatrix_s bpw out of expected range: {s_bpw:.6}"
+        );
+        assert!(
+            (EvalQuantMethod::E8_2BitImatrixS.fully_quantized_model_gb(&qwen, has_qkv_bias) - s_gb)
+                .abs()
+                < 1e-12
+        );
+
+        // e8_2bit_imatrix_m: ~2.310 GB, ~2.427 bpw
+        let m_gb = EvalQuantMethod::E8_2BitImatrixM.resident_weight_memory_gb(&qwen, has_qkv_bias);
+        let m_bpw = EvalQuantMethod::E8_2BitImatrixM.resident_full_model_bpw(&qwen, has_qkv_bias);
+        assert!(
+            (m_gb - 2.3103).abs() < 0.002,
+            "e8_2bit_imatrix_m GB out of expected range: {m_gb:.6}"
+        );
+        assert!(
+            (m_bpw - 2.4269).abs() < 0.002,
+            "e8_2bit_imatrix_m bpw out of expected range: {m_bpw:.6}"
+        );
+
+        // e8_3bit_imatrix_full: ~3.028 GB, ~3.181 bpw (comparable to llama.cpp Q2_K 3.010 GB / 3.162 bpw)
+        let f_gb =
+            EvalQuantMethod::E8_3BitImatrixFull.resident_weight_memory_gb(&qwen, has_qkv_bias);
+        let f_bpw =
+            EvalQuantMethod::E8_3BitImatrixFull.resident_full_model_bpw(&qwen, has_qkv_bias);
+        assert!(
+            (f_gb - 3.0280).abs() < 0.002,
+            "e8_3bit_imatrix_full GB out of expected range: {f_gb:.6}"
+        );
+        assert!(
+            (f_bpw - 3.1808).abs() < 0.002,
+            "e8_3bit_imatrix_full bpw out of expected range: {f_bpw:.6}"
+        );
+
+        // e8_2bit_lut_imatrix: uniform ablation with BF16 emb/head (~4.018 GB, ~4.220 bpw)
+        let u_gb =
+            EvalQuantMethod::E8_2BitLutImatrix.resident_weight_memory_gb(&qwen, has_qkv_bias);
+        let u_bpw =
+            EvalQuantMethod::E8_2BitLutImatrix.resident_full_model_bpw(&qwen, has_qkv_bias);
+        assert!(
+            (u_gb - 4.0176).abs() < 0.002,
+            "e8_2bit_lut_imatrix GB out of expected range: {u_gb:.6}"
+        );
+        assert!(
+            (u_bpw - 4.2204).abs() < 0.002,
+            "e8_2bit_lut_imatrix bpw out of expected range: {u_bpw:.6}"
+        );
+
+        // CLI method parser roundtrip across all 13 methods
+        let all13 = EvalQuantMethod::all_with_imatrix();
+        assert_eq!(all13.len(), 13);
+        for m in all13 {
+            assert_eq!(EvalQuantMethod::from_name(m.id()).unwrap(), m);
+        }
     }
 }

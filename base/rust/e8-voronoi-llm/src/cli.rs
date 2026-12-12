@@ -1,7 +1,7 @@
 //! CLI driver for Frontier 7B/8B `E_8` Voronoi & Spherical-Shell LUT + WHT64 LLM Benchmark Suite.
 
 use crate::model::{
-    eval_perplexity_tokens_with_offset, parse_tokens_json, run_synthetic_smoke_perplexity,
+    eval_perplexity_tokens_with_calib, parse_tokens_json, run_synthetic_smoke_perplexity,
     EvalQuantMethod, RealModelPerplexityReport, SafetensorsStore,
 };
 use crate::{
@@ -30,6 +30,8 @@ struct Cli {
     model_dir: Option<PathBuf>,
     #[arg(long)]
     tokens_json: Option<PathBuf>,
+    #[arg(long)]
+    calib_tokens_json: Option<PathBuf>,
     #[arg(long)]
     metal_json: Option<PathBuf>,
     #[arg(long)]
@@ -131,12 +133,14 @@ fn empty_streamed_audit(peak_rss_mb: f64) -> StreamedRealModelAudit {
     }
 }
 
-fn parse_requested_methods(raw: &Option<String>) -> Vec<EvalQuantMethod> {
+fn parse_requested_methods(raw: &Option<String>, has_calib: bool) -> Vec<EvalQuantMethod> {
     if let Some(s) = raw {
         s.split(',')
             .filter(|part| !part.trim().is_empty())
             .map(|part| EvalQuantMethod::from_name(part).expect("invalid --methods entry"))
             .collect()
+    } else if has_calib {
+        EvalQuantMethod::all_with_imatrix()
     } else {
         EvalQuantMethod::all()
     }
@@ -192,7 +196,8 @@ pub fn run_cli() {
         empty_streamed_audit(current_rss_mb())
     };
 
-    let requested_methods = parse_requested_methods(&cli.methods);
+    let requested_methods =
+        parse_requested_methods(&cli.methods, cli.calib_tokens_json.is_some());
     let real_model_perplexity = if let (Some(ref mdir), Some(ref tok_path)) =
         (&cli.model_dir, &cli.tokens_json)
     {
@@ -203,14 +208,25 @@ pub fn run_cli() {
             .unwrap_or("tokens.json");
         let corpus = parse_tokens_json(&raw_toks, default_name, cli.seq_len)
             .expect("failed parsing --tokens-json");
+        let calib_corpus = cli.calib_tokens_json.as_ref().map(|calib_path| {
+            let raw_calib =
+                fs::read_to_string(calib_path).expect("failed reading --calib-tokens-json");
+            let calib_default_name = calib_path
+                .file_name()
+                .and_then(|s| s.to_str())
+                .unwrap_or("calib-tokens.json");
+            parse_tokens_json(&raw_calib, calib_default_name, cli.seq_len)
+                .expect("failed parsing --calib-tokens-json")
+        });
         let mut store =
             SafetensorsStore::open_dir(mdir).expect("failed opening safetensors --model-dir");
-        let report = eval_perplexity_tokens_with_offset(
+        let report = eval_perplexity_tokens_with_calib(
             &mut store,
             &corpus,
             &requested_methods,
             cli.max_layers,
             cli.eval_start_offset,
+            calib_corpus.as_ref(),
         )
         .expect("real-model perplexity evaluation failed");
         Some(report)

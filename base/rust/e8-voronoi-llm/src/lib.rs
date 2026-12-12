@@ -568,6 +568,29 @@ impl E8ShellCodec {
 /// 3-point multiplier search grid for `K = 5` spherical-shell `E_8` quantization (zero extra bpw).
 pub const E8_SHELL_K5_MULTS: [f64; 3] = [0.92, 1.12, 1.35];
 
+/// Improved 5-point multiplier search grid for calibrated `K = 5` spherical-shell `E_8` quantization.
+pub const E8_SHELL_K5_MULTS_CALIB: [f64; 5] = [0.82, 0.96, 1.10, 1.26, 1.45];
+
+/// Improved 4-point base multiplier grid for calibrated `E_8` Voronoi quantization
+/// (scaled by bitwidth Voronoi radius: `1.0x` for 2-bit, `0.60x` for 3-bit, `0.33x` for 4-bit).
+pub const E8_VORONOI_MULTS_CALIB_BASE: [f64; 4] = [0.80, 0.98, 1.16, 1.35];
+
+/// Compute exact normalized damped diagonal-Hessian channel pre-scales rounded to IEEE FP16:
+/// `s_j = round_f16(clamp(sqrt(h_j / mean_h + 1e-3), 0.25, 4.0))`.
+pub fn compute_hessian_channel_scales_f16(h: &[f64]) -> Vec<f64> {
+    if h.is_empty() {
+        return Vec::new();
+    }
+    let sum_h: f64 = h.iter().map(|&v| v.max(0.0)).sum();
+    let mean_h = (sum_h / (h.len() as f64)).max(1e-12);
+    h.iter()
+        .map(|&hj| {
+            let raw = ((hj.max(0.0) / mean_h) + 1e-3).sqrt().clamp(0.25, 4.0);
+            round_to_f16_f64(raw)
+        })
+        .collect()
+}
+
 fn quantize_group_e8_shell_k5_single(
     src: &[f64],
     scale_mult: f64,
@@ -1137,10 +1160,10 @@ pub(crate) fn quantize_group_q4_k(src: &[f64], clip_mult: Option<f64>, dst: &mut
     }
 }
 
-pub(crate) fn quantize_group_e8_shell_k5(src: &[f64], dst: &mut [f64]) {
+fn quantize_group_e8_shell_k5_with_mults(src: &[f64], mults: &[f64], dst: &mut [f64]) {
     let mut best_out = [0.0_f64; 64];
     let mut best_err = f64::INFINITY;
-    for &m in &E8_SHELL_K5_MULTS {
+    for &m in mults {
         let (cand, _, _, err) = quantize_group_e8_shell_k5_single(src, m);
         if err < best_err {
             best_err = err;
@@ -1148,6 +1171,14 @@ pub(crate) fn quantize_group_e8_shell_k5(src: &[f64], dst: &mut [f64]) {
         }
     }
     dst.copy_from_slice(&best_out);
+}
+
+pub(crate) fn quantize_group_e8_shell_k5(src: &[f64], dst: &mut [f64]) {
+    quantize_group_e8_shell_k5_with_mults(src, &E8_SHELL_K5_MULTS, dst);
+}
+
+pub(crate) fn quantize_group_e8_shell_k5_calib(src: &[f64], dst: &mut [f64]) {
+    quantize_group_e8_shell_k5_with_mults(src, &E8_SHELL_K5_MULTS_CALIB, dst);
 }
 
 #[inline(always)]
@@ -1216,12 +1247,7 @@ fn quantize_group_e8_voronoi_single(src: &[f64], bits: u32, scale_mult: f64) -> 
     (out, err)
 }
 
-pub(crate) fn quantize_group_e8_voronoi(src: &[f64], bits: u32, dst: &mut [f64]) {
-    let mults: &[f64] = match bits {
-        2 => &[0.88, 1.08, 1.32],
-        3 => &[0.58, 0.72],
-        _ => &[0.32, 0.40],
-    };
+fn quantize_group_e8_voronoi_with_mults(src: &[f64], bits: u32, mults: &[f64], dst: &mut [f64]) {
     let mut best_out = [0.0_f64; 64];
     let mut best_err = f64::INFINITY;
     for &m in mults {
@@ -1232,6 +1258,30 @@ pub(crate) fn quantize_group_e8_voronoi(src: &[f64], bits: u32, dst: &mut [f64])
         }
     }
     dst.copy_from_slice(&best_out);
+}
+
+pub(crate) fn quantize_group_e8_voronoi(src: &[f64], bits: u32, dst: &mut [f64]) {
+    let mults: &[f64] = match bits {
+        2 => &[0.88, 1.08, 1.32],
+        3 => &[0.58, 0.72],
+        _ => &[0.32, 0.40],
+    };
+    quantize_group_e8_voronoi_with_mults(src, bits, mults, dst);
+}
+
+pub(crate) fn quantize_group_e8_voronoi_calib(src: &[f64], bits: u32, dst: &mut [f64]) {
+    let scale = match bits {
+        2 => 1.0_f64,
+        3 => 0.60_f64,
+        _ => 0.33_f64,
+    };
+    let mults = [
+        E8_VORONOI_MULTS_CALIB_BASE[0] * scale,
+        E8_VORONOI_MULTS_CALIB_BASE[1] * scale,
+        E8_VORONOI_MULTS_CALIB_BASE[2] * scale,
+        E8_VORONOI_MULTS_CALIB_BASE[3] * scale,
+    ];
+    quantize_group_e8_voronoi_with_mults(src, bits, &mults, dst);
 }
 
 #[derive(Debug, Clone, Default)]
