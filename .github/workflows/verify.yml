@@ -32,6 +32,23 @@ jobs:
       - name: Run all workspace unit tests
         run: cargo test --workspace
 
+  verify-typescript:
+    name: TypeScript Verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Run TypeScript unit tests
+        run: node --experimental-strip-types --test base/typescript/test.ts
+
   verify-lean:
     name: Lean 4.35.0 Kernel Build
     runs-on: ubuntu-latest

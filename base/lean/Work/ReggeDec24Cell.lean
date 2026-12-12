@@ -2,7 +2,6 @@ module
 
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.Star.Real
-public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Data.Matrix.Mul
@@ -79,16 +78,26 @@ def octEuler : ℤ := (octV : ℤ) - (octE : ℤ) + (octF : ℤ)
 
 /-- Integer inner product `u · v` between two `D_4` vertices of the 24-cell. -/
 def d4VertexDot (i j : Fin 24) : ℤ :=
-  ∑ μ : Fin 4, Work.Base.D4.root24 i μ * Work.Base.D4.root24 j μ
+  Work.Base.D4.root24 i 0 * Work.Base.D4.root24 j 0 +
+  Work.Base.D4.root24 i 1 * Work.Base.D4.root24 j 1 +
+  Work.Base.D4.root24 i 2 * Work.Base.D4.root24 j 2 +
+  Work.Base.D4.root24 i 3 * Work.Base.D4.root24 j 3
+
+/-- `d4VertexDot` agrees with the `Fin 4` inner-product sum. -/
+-- [helper]
+theorem d4VertexDot_eq_sum (i j : Fin 24) :
+    d4VertexDot i j = ∑ μ : Fin 4, Work.Base.D4.root24 i μ * Work.Base.D4.root24 j μ := by
+  simp only [d4VertexDot, Fin.sum_univ_four]
 
 /-- Number of nearest neighbors (`u · v = 1`, squared edge length `2`) of vertex `i` in `D_4`. -/
 def d4NeighborCount (i : Fin 24) : ℕ :=
   ((List.finRange 24).filter fun j => decide (d4VertexDot i j = 1)).length
 
-private theorem d4NeighborCount_eq_eight : ∀ i : Fin 24, d4NeighborCount i = 8 := by
-  decide
+private theorem d4NeighborCount_eq_eight (i : Fin 24) : d4NeighborCount i = 8 := by
+  fin_cases i <;> decide
 
 private theorem d4NeighborCount_sum : (∑ i : Fin 24, d4NeighborCount i) = 2 * cell24E := by
+  simp only [d4NeighborCount_eq_eight]
   decide
 
 /-- Theorem 1: The regular 24-cell has exact f-vector `(24, 96, 96, 24)`, Euler characteristic `0`,
@@ -170,57 +179,65 @@ def simplex4Tet (t : Fin 5) : ℕ × ℕ × ℕ × ℕ :=
   | 3 => (0, 2, 3, 4)
   | _ => (1, 2, 3, 4)
 
-/-- Explicit signed integer coboundary matrix `d_0 : C^0(Δ^4) → C^1(Δ^4)` (`10 × 5`),
-    defined by `(d_0 f)(a, b) = f(b) - f(a)`. -/
+/-- Signed integer entry of `d_0 : C^0(Δ^4) → C^1(Δ^4)` (`(d_0 f)(a, b) = f(b) - f(a)`). -/
+def simplex4D0Entry (e : Fin 10) (v : Fin 5) : ℤ :=
+  let (a, b) := simplex4Edge e
+  if v.val = b then 1 else if v.val = a then -1 else 0
+
+/-- Signed integer entry of `d_1 : C^1(Δ^4) → C^2(Δ^4)` (`(d_1 α)(a, b, c) = α(b,c) - α(a,c) + α(a,b)`). -/
+def simplex4D1Entry (f e : Fin 10) : ℤ :=
+  let (a, b, c) := simplex4Tri f
+  let (u, v) := simplex4Edge e
+  if u = b ∧ v = c then 1
+  else if u = a ∧ v = c then -1
+  else if u = a ∧ v = b then 1
+  else 0
+
+/-- Signed integer entry of `d_2 : C^2(Δ^4) → C^3(Δ^4)`. -/
+def simplex4D2Entry (t : Fin 5) (f : Fin 10) : ℤ :=
+  let (a, b, c, d) := simplex4Tet t
+  let (x, y, z) := simplex4Tri f
+  if x = b ∧ y = c ∧ z = d then 1
+  else if x = a ∧ y = c ∧ z = d then -1
+  else if x = a ∧ y = b ∧ z = d then 1
+  else if x = a ∧ y = b ∧ z = c then -1
+  else 0
+
+/-- Signed integer entry of `d_3 : C^3(Δ^4) → C^4(Δ^4)`. -/
+def simplex4D3Entry (_ : Fin 1) (t : Fin 5) : ℤ :=
+  match t.val with
+  | 0 => 1
+  | 1 => -1
+  | 2 => 1
+  | 3 => -1
+  | _ => 1
+
+/-- Explicit signed integer coboundary matrix `d_0 : C^0(Δ^4) → C^1(Δ^4)` (`10 × 5`). -/
 def simplex4D0 : Matrix (Fin 10) (Fin 5) ℤ :=
-  Matrix.of fun e v =>
-    let (a, b) := simplex4Edge e
-    if v.val = b then 1 else if v.val = a then -1 else 0
+  Matrix.of simplex4D0Entry
 
-/-- Explicit signed integer coboundary matrix `d_1 : C^1(Δ^4) → C^2(Δ^4)` (`10 × 10`),
-    defined by `(d_1 α)(a, b, c) = α(b, c) - α(a, c) + α(a, b)`. -/
+/-- Explicit signed integer coboundary matrix `d_1 : C^1(Δ^4) → C^2(Δ^4)` (`10 × 10`). -/
 def simplex4D1 : Matrix (Fin 10) (Fin 10) ℤ :=
-  Matrix.of fun f e =>
-    let (a, b, c) := simplex4Tri f
-    let (u, v) := simplex4Edge e
-    if u = b ∧ v = c then 1
-    else if u = a ∧ v = c then -1
-    else if u = a ∧ v = b then 1
-    else 0
+  Matrix.of simplex4D1Entry
 
-/-- Explicit signed integer coboundary matrix `d_2 : C^2(Δ^4) → C^3(Δ^4)` (`5 × 10`),
-    defined by `(d_2 β)(a, b, c, d) = β(b, c, d) - β(a, c, d) + β(a, b, d) - β(a, b, c)`. -/
+/-- Explicit signed integer coboundary matrix `d_2 : C^2(Δ^4) → C^3(Δ^4)` (`5 × 10`). -/
 def simplex4D2 : Matrix (Fin 5) (Fin 10) ℤ :=
-  Matrix.of fun t f =>
-    let (a, b, c, d) := simplex4Tet t
-    let (x, y, z) := simplex4Tri f
-    if x = b ∧ y = c ∧ z = d then 1
-    else if x = a ∧ y = c ∧ z = d then -1
-    else if x = a ∧ y = b ∧ z = d then 1
-    else if x = a ∧ y = b ∧ z = c then -1
-    else 0
+  Matrix.of simplex4D2Entry
 
-/-- Explicit signed integer coboundary matrix `d_3 : C^3(Δ^4) → C^4(Δ^4)` (`1 × 5`),
-    encoding `∂_4(0,1,2,3,4) = +(1,2,3,4) - (0,2,3,4) + (0,1,3,4) - (0,1,2,4) + (0,1,2,3)`. -/
+/-- Explicit signed integer coboundary matrix `d_3 : C^3(Δ^4) → C^4(Δ^4)` (`1 × 5`). -/
 def simplex4D3 : Matrix (Fin 1) (Fin 5) ℤ :=
-  Matrix.of fun _ t =>
-    match t.val with
-    | 0 => 1
-    | 1 => -1
-    | 2 => 1
-    | 3 => -1
-    | _ => 1
+  Matrix.of simplex4D3Entry
 
 private theorem simplex4_d1_d0_entry :
-    ∀ (f : Fin 10) (v : Fin 5), (∑ e : Fin 10, simplex4D1 f e * simplex4D0 e v) = 0 := by
+    ∀ (f : Fin 10) (v : Fin 5), (∑ e : Fin 10, simplex4D1Entry f e * simplex4D0Entry e v) = 0 := by
   decide
 
 private theorem simplex4_d2_d1_entry :
-    ∀ (t : Fin 5) (e : Fin 10), (∑ f : Fin 10, simplex4D2 t f * simplex4D1 f e) = 0 := by
+    ∀ (t : Fin 5) (e : Fin 10), (∑ f : Fin 10, simplex4D2Entry t f * simplex4D1Entry f e) = 0 := by
   decide
 
 private theorem simplex4_d3_d2_entry :
-    ∀ (s : Fin 1) (f : Fin 10), (∑ t : Fin 5, simplex4D3 s t * simplex4D2 t f) = 0 := by
+    ∀ (s : Fin 1) (f : Fin 10), (∑ t : Fin 5, simplex4D3Entry s t * simplex4D2Entry t f) = 0 := by
   decide
 
 /-- Theorem 2: The oriented 4-simplex chain complex `(5, 10, 10, 5, 1)` has Euler characteristic
@@ -234,11 +251,14 @@ theorem thm_regge_simplex4_chain_complex_and_coboundary_nilpotency :
     simplex4D3 * simplex4D2 = 0 := by
   refine ⟨by decide, by decide, ?_, ?_, ?_⟩
   · ext f v
-    simpa [Matrix.mul_apply] using simplex4_d1_d0_entry f v
+    simp only [Matrix.mul_apply, Matrix.zero_apply, simplex4D1, simplex4D0, Matrix.of_apply]
+    exact simplex4_d1_d0_entry f v
   · ext t e
-    simpa [Matrix.mul_apply] using simplex4_d2_d1_entry t e
+    simp only [Matrix.mul_apply, Matrix.zero_apply, simplex4D2, simplex4D1, Matrix.of_apply]
+    exact simplex4_d2_d1_entry t e
   · ext s f
-    simpa [Matrix.mul_apply] using simplex4_d3_d2_entry s f
+    simp only [Matrix.mul_apply, Matrix.zero_apply, simplex4D3, simplex4D2, Matrix.of_apply]
+    exact simplex4_d3_d2_entry s f
 
 /-! ## Section 3: Algebraic Regge Deficit & Discrete 3+1D Gauss-Codazzi / Israel Junction -/
 
@@ -271,7 +291,7 @@ def generalLanczosTrace (d trK : ℚ) : ℚ :=
 theorem lanczosTensor3_trace (kJump : Matrix (Fin 3) (Fin 3) ℚ) :
     Matrix.trace (lanczosTensor3 kJump) = -2 * Matrix.trace kJump := by
   simp only [Matrix.trace, Matrix.diag, Fin.sum_univ_three, lanczosTensor3,
-    Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, ↓reduceIte]
+    Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul]
   ring
 
 /-- Exact `d = 3` trace-reversal recovery `L - (1/2) tr(L) I_3 = K_jump`. -/
@@ -282,8 +302,8 @@ theorem lanczosTensor3_recover (kJump : Matrix (Fin 3) (Fin 3) ℚ) :
     kJump := by
   rw [lanczosTensor3_trace]
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [lanczosTensor3] <;> ring
+  simp only [lanczosTensor3, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
+  ring
 
 /-- Theorem 3: Exact algebraic Regge deficit criteria and discrete 3+1D Gauss-Codazzi / Israel
 hypersurface junction identities: flat hinge vanishing iff `∑ θ = 2 π` (`6 * 60° = 360°`),

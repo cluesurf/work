@@ -1,6 +1,8 @@
 module
 
 public import Work.Base.BinaryTetrahedral
+public import Work.Base.Coxeter3434
+public import Work.Base.Cyclotomic9
 public import Work.Base.D4Roots
 public import Work.Base.Fin24
 public import Work.Base.LinearAlgebra
@@ -17,3 +19,5 @@ public import Work.D4DynamicalLorentzLocking
 public import Work.D4YangMillsCrossoverBridge
 public import Work.HurwitzPrimeOrbitDecomposition
 public import Work.HyperbolicTypicalityBoundary
+public import Work.QutritZxAndSpinor2T
+public import Work.ReggeDec24Cell

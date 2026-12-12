@@ -4,7 +4,7 @@
 
 Open mathematical proofs, independent audits of public research, standalone engineering benchmarks, interactive simulations, preprints, and cross-domain reference notes.
 
-Every package under [`base/`](base/) is self-contained and organized by toolchain ([`base/rust/`](base/rust/), [`base/lean/`](base/lean/), and future `base/typescript/`). Preprints live under [`text/`](text/) with matching slugs, interactive browser simulations live under [`view/`](view/), and general reference notes live under [`note/`](note/).
+Every package under [`base/`](base/) is self-contained and organized by toolchain ([`base/rust/`](base/rust/), [`base/lean/`](base/lean/), and [`base/typescript/`](base/typescript/)). Preprints live under [`text/`](text/) with matching slugs, interactive browser simulations live under [`view/`](view/), and general reference notes live under [`note/`](note/).
 
 ## Index
 
@@ -35,7 +35,12 @@ Every package under [`base/`](base/) is self-contained and organized by toolchai
 | `coxeter-crdt-dht` | `distributed`, `crdt`, `geometry`, `rust` | Hyperbolic `{3,4,3,4}` tree CRDT and zero-table hyperbolic overlay mesh benchmarked against Kademlia, Chord, and 3D Torus | [Code](base/rust/coxeter-crdt-dht/) · [Demo](view/coxeter-crdt-playground.html) |
 | `reversible-bijective-db` | `database`, `datalog`, `reversible`, `rust` | Multi-view associative Datalog, congruence closure, bijective time-travel database, and reversible workflow sagas | [Code](base/rust/reversible-bijective-db/) |
 | `hyperbolic-vector-index` | `search`, `geometry`, `e8`, `rust` | Hyperbolic `{3,4,3,4}` vector index, tri-bank membership filter, and `E₈` quantization benchmark | [Code](base/rust/hyperbolic-vector-index/) |
-| `work-lean` | `math`, `lean4`, `d4`, `quaternions` | Shared Lean `4.35.0` foundation modules (`Work.Base.*`: `D4Roots`, `Q8`, `BinaryTetrahedral`, `Fin24`, `LinearAlgebra`, `RealAnalysis`, `Spectral`, `Spin10`, `MathlibBridges`) | [Lean](base/lean/) |
+| `cyclotomic9` | `math`, `number-theory`, `rust`, `lean4`, `typescript` | Exact arithmetic in `ℤ[ω]`, `ℤ[ζ₉]`, and `ℤ[ζ₉][1/6]` with exact unitary mixer verification | [Rust](base/rust/cyclotomic9/) · [Lean](base/lean/Work/Base/Cyclotomic9.lean) · [TypeScript](base/typescript/cyclotomic9.ts) |
+| `coxeter-3434` | `math`, `geometry`, `hyperbolic`, `rust`, `lean4` | Hyperbolic `{3,4,3,4}` Coxeter group, exact `ℤ[√2]` Tits representation, Lorentzian Gram form, and deterministic `24`-cell word-metric shell geometry | [Rust](base/rust/coxeter-3434/) · [Lean](base/lean/Work/Base/Coxeter3434.lean) |
+| `regge-dec-24cell` | `physics`, `math`, `gravity`, `rust`, `lean4` | Discrete Regge 4-simplex calculus, `24`-cell cellular complex, exact coboundaries, Hodge stars, and Gauss-Codazzi junction algebra | [Rust](base/rust/regge-dec-24cell/) · [Lean](base/lean/Work/ReggeDec24Cell.lean) |
+| `qutrit-zx-spinor2t` | `quantum`, `math`, `rust`, `lean4` | Exact binary tetrahedral group `2T` in `SU(2)`, double cover onto `A₄` in `SO(3)`, and qutrit Weyl-Heisenberg, Clifford, and ZX-calculus algebra | [Rust](base/rust/qutrit-zx-spinor2t/) · [Lean](base/lean/Work/QutritZxAndSpinor2T.lean) |
+| `work-typescript` | `math`, `quantum`, `typescript` | Zero-dependency TypeScript exact `ℤ[ζ₉][1/6]` cyclotomic arithmetic, dense complex matrices, Hermitian Jacobi eigensolver, von Neumann entropy, and canonical SHA-256 verification harnesses | [TypeScript](base/typescript/) · [Tests](base/typescript/test.ts) |
+| `work-lean` | `math`, `lean4`, `d4`, `quaternions` | Shared Lean `4.35.0` foundation modules (`Work.Base.*`: `D4Roots`, `Q8`, `BinaryTetrahedral`, `Fin24`, `Cyclotomic9`, `Coxeter3434`, `LinearAlgebra`, `RealAnalysis`, `Spectral`, `Spin10`, `MathlibBridges`) | [Lean](base/lean/) |
 | `physics-requirements` | `physics`, `audit`, `checklist` | Theory-agnostic 24-section audit checklist covering the Standard Model, QFT, GR, GUTs, cosmology, condensed matter, and open frontiers | [Checklist](note/physics-requirements.md) |
 
 ## Interactive Playgrounds
@@ -54,6 +59,7 @@ Open any file in [`view/`](view/) directly in a browser with no build step:
 git clone https://github.com/cluesurf/work.git
 cd work
 cargo test --workspace
+node --experimental-strip-types --test base/typescript/test.ts
 lake exe cache get && lake build
 ```
 
