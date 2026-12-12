@@ -1,0 +1,9 @@
+[package]
+name = "qutrit-zx-spinor2t"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Exact binary tetrahedral group 2T in SU(2), double cover onto A4 in SO(3), and qutrit Weyl-Heisenberg, Clifford, and ZX-calculus algebra"
+
+[dependencies]

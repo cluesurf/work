@@ -236,6 +236,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8f7f11958434c85b6efac08f8299dc08bd263184ce080232e2168940cda4368e"
 
 [[package]]
+name = "coxeter-3434"
+version = "0.1.0"
+
+[[package]]
 name = "coxeter-crdt-dht"
 version = "0.1.0"
 dependencies = [
@@ -294,6 +298,10 @@ dependencies = [
  "generic-array",
  "typenum",
 ]
+
+[[package]]
+name = "cyclotomic9"
+version = "0.1.0"
 
 [[package]]
 name = "d4-balaban-blocking"
@@ -1220,6 +1228,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "qutrit-zx-spinor2t"
+version = "0.1.0"
+
+[[package]]
 name = "rand"
 version = "0.8.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1299,6 +1311,10 @@ name = "reborrow"
 version = "0.5.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "03251193000f4bd3b042892be858ee50e8b3719f2b08e5833ac4353724632430"
+
+[[package]]
+name = "regge-dec-24cell"
+version = "0.1.0"
 
 [[package]]
 name = "reversible-bijective-db"

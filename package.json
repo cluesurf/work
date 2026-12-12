@@ -1,0 +1,16 @@
+{
+  "name": "@cluesurf/work",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "private": false,
+  "exports": {
+    "./cyclotomic9": "./base/typescript/cyclotomic9.ts",
+    "./matrix": "./base/typescript/matrix.ts",
+    "./entropy": "./base/typescript/entropy.ts",
+    "./verify": "./base/typescript/verify.ts"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --test base/typescript/test.ts"
+  }
+}
