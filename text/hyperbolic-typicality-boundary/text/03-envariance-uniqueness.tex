@@ -21,18 +21,18 @@ The equal-amplitude Schmidt state $\psi_{\mathrm{eq}}$ on $\mathrm{Fin}\, 2 \tim
 \qquad
 \mathcal{U}_S(\psi_{\mathrm{eq}}) \;\ne\; \psi_{\mathrm{eq}}.
 \end{equation}
-Consequently, every bipartite weight rule $W : (\mathrm{Fin}\, 2 \times \mathrm{Fin}\, 2 \to \mathbb{Q}) \to \mathrm{Fin}\, 2 \to \mathbb{Q}$ obeying system-swap covariance and environment-swap invariance,
+Consequently, every bipartite weight rule $W$ assigning rational weights on $\mathrm{Fin}\, 2$ to states on $\mathrm{Fin}\, 2 \times \mathrm{Fin}\, 2$ that obeys system-swap covariance and environment-swap invariance,
 \begin{equation}
 \label{eq:envariance-rule-axioms}
 W(\mathcal{U}_S \psi)(i) \;=\; W(\psi)(\sigma(i)),
 \qquad
 W(\mathcal{U}_E \psi)(i) \;=\; W(\psi)(i),
 \end{equation}
-satisfies $W(\psi_{\mathrm{eq}})(0) = W(\psi_{\mathrm{eq}})(1)$, and under normalization uniquely $W(\psi_{\mathrm{eq}})(0) = W(\psi_{\mathrm{eq}})(1) = 1/2$.
+satisfies $W(\psi_{\mathrm{eq}})(0) = W(\psi_{\mathrm{eq}})(1)$, and under normalization uniquely assigns weight $1/2$ to both outcomes.
 \end{theorem}
 
 \begin{proof}
-Since $\sigma$ is an involution, $\sigma(i) = \sigma(j) \iff i = j$, giving $\mathcal{U}_E(\mathcal{U}_S(\psi_{\mathrm{eq}})) = \psi_{\mathrm{eq}}$, whereas $(\mathcal{U}_S \psi_{\mathrm{eq}})(0, 0) = 0 \ne 1 = \psi_{\mathrm{eq}}(0, 0)$. Covariance and environment invariance give
+Since $\sigma$ is an involution, $\sigma(i) = \sigma(j) \iff i = j$, giving the first identity in~\eqref{eq:envariance-state-id}, whereas $(\mathcal{U}_S \psi_{\mathrm{eq}})(0, 0) = 0$ differs from $\psi_{\mathrm{eq}}(0, 0) = 1$. Covariance and environment invariance give
 \begin{equation}
 \label{eq:envariance-chain}
 W(\psi_{\mathrm{eq}})(0)
@@ -41,7 +41,7 @@ W(\psi_{\mathrm{eq}})(0)
 \;=\; W(\psi_{\mathrm{eq}})(\sigma(0))
 \;=\; W(\psi_{\mathrm{eq}})(1),
 \end{equation}
-and normalization $W(\psi_{\mathrm{eq}})(0) + W(\psi_{\mathrm{eq}})(1) = 1$ forces both values to $1/2$~\cite{pollard2026work}.
+and normalization of these two equal weights forces both values to $1/2$~\cite{pollard2026work}.
 \end{proof}
 
 For unequal rational weights $p/m$ and $q/m$ ($p, q \in \mathbb{N}_{>0}$, $m = p + q$), Zurek's fine-graining construction explicitly invokes two physical postulates~\cite{zurek2005,schlosshauer2005,caves2005}: (i) $\ell^2$ Hilbert-space norm fine-graining coupled to an auxiliary $m$-state system-side counter/ancilla, splitting orthonormal environment subspaces as
@@ -54,7 +54,7 @@ For unequal rational weights $p/m$ and $q/m$ ($p, q \in \mathbb{N}_{>0}$, $m = p
 &\;\longmapsto\;
 \frac{1}{\sqrt{m}} \sum_{k=0}^{p-1} \lvert 0, a_k, c_k \rangle \;+\; \frac{1}{\sqrt{m}} \sum_{k=p}^{m-1} \lvert 1, a_k, c_k \rangle,
 \end{align}
-yielding $m$ equal-amplitude pairs on $\mathrm{Fin}\, m \times \mathrm{Fin}\, m$; and (ii) additive coarse-graining of disjoint fine-grained outcomes. Modeling the fine counters by $\psi_m(i, j) = \delta_{i, j}$, let $\tau_{a, b}$ be the transposition swapping $a, b \in \mathrm{Fin}\, m$ with local actions $\mathcal{U}_{S, a, b}$ and $\mathcal{U}_{E, a, b}$, and define the coarse branch partition and additive coarse weights by
+yielding $m$ equal-amplitude pairs on $\mathrm{Fin}\, m \times \mathrm{Fin}\, m$, and (ii) additive coarse-graining of disjoint fine-grained outcomes. Modeling the fine counters by $\psi_m(i, j) = \delta_{i, j}$, let $\tau_{a, b}$ be the transposition swapping $a, b \in \mathrm{Fin}\, m$ with local actions $\mathcal{U}_{S, a, b}$ and $\mathcal{U}_{E, a, b}$, and define the coarse branch partition and additive coarse weights by
 \begin{equation}
 \label{eq:coarse-weights-def}
 B_0 = \{k < p\},
@@ -72,15 +72,15 @@ W_1(w_f) = \sum_{k \in B_1} w_f(k)
 \label{thm:rational-born}
 For any positive integers $p, q > 0$ with $m = p + q$:
 \begin{enumerate}
-\item Every pair transposition is envariant: $\mathcal{U}_{E, a, b}(\mathcal{U}_{S, a, b}(\psi_m)) = \psi_m$ for all $a, b \in \mathrm{Fin}\, m$.
-\item Every bipartite weight rule $W : (\mathrm{Fin}\, m \times \mathrm{Fin}\, m \to \mathbb{Q}) \to \mathrm{Fin}\, m \to \mathbb{Q}$ satisfying system-transposition covariance and environment-transposition invariance,
+\item Every pair transposition is envariant: $\mathcal{U}_{E, a, b} \circ \mathcal{U}_{S, a, b}$ fixes $\psi_m$ for all $a, b \in \mathrm{Fin}\, m$.
+\item Every bipartite weight rule $W$ assigning rational weights on $\mathrm{Fin}\, m$ to states on $\mathrm{Fin}\, m \times \mathrm{Fin}\, m$ that satisfies system-transposition covariance and environment-transposition invariance,
 \begin{equation}
 \label{eq:fine-rule-axioms}
 W\bigl(\mathcal{U}_{S, a, b} \psi\bigr)\bigl(\tau_{a, b}(x)\bigr) \;=\; W(\psi)(x),
 \qquad
 W\bigl(\mathcal{U}_{E, a, b} \psi\bigr)(x) \;=\; W(\psi)(x),
 \end{equation}
-forces pairwise equality $W(\psi_m)(a) = W(\psi_m)(b)$ for all $a, b \in \mathrm{Fin}\, m$, and under normalization $\sum_k W(\psi_m)(k) = 1$ uniquely assigns $W(\psi_m)(k) = 1/m$ for every counter $k$.
+forces pairwise equality $W(\psi_m)(a) = W(\psi_m)(b)$ for all $a, b \in \mathrm{Fin}\, m$, and under unit normalization over $\mathrm{Fin}\, m$ uniquely assigns $W(\psi_m)(k) = 1/m$ for every counter $k$.
 \item Additive coarse-graining of $w_f = W(\psi_m)$ uniquely yields the exact rational Born weights
 \begin{equation}
 \label{eq:rational-born-result}
@@ -103,7 +103,7 @@ W(\psi_m)(a)
 &\;=\; W\bigl(\mathcal{U}_{S, a, b}(\psi_m)\bigr)\bigl(\tau_{a, b}(b)\bigr)
 \;=\; W(\psi_m)(b)
 \end{align}
-for all $a, b \in \mathrm{Fin}\, m$. Normalization then forces $1 = \sum_j W(\psi_m)(j) = m \cdot W(\psi_m)(k)$, so $W(\psi_m)(k) = 1/m$. Explicit bijections $B_0 \simeq \mathrm{Fin}\, p$ and $B_1 \simeq \mathrm{Fin}\, q$ give $\lvert B_0 \rvert = p$ and $\lvert B_1 \rvert = q$, yielding~\eqref{eq:rational-born-result}~\cite{pollard2026work}.
+for all $a, b \in \mathrm{Fin}\, m$. Because these $m$ equal weights sum to unity, every counter carries weight $W(\psi_m)(k) = 1/m$. Explicit bijections $B_0 \simeq \mathrm{Fin}\, p$ and $B_1 \simeq \mathrm{Fin}\, q$ give $\lvert B_0 \rvert = p$ and $\lvert B_1 \rvert = q$, yielding~\eqref{eq:rational-born-result}~\cite{pollard2026work}.
 \end{proof}
 
-Deterministic Rust checks exhaustively verify all $m^4$ transposition-pair and cell evaluations across $(p, q) \in \{(1, 1), (1, 2), (1, 3), (2, 3), (3, 5)\}$ ($m \in \{2, 3, 4, 5, 8\}$), confirming exact reduced coarse fractions $(1/2, 1/2)$ through $(3/8, 5/8)$~\cite{pollard2026work}. Because $\mathbb{Q}$ is dense in $[0, 1]$, Theorem~\ref{thm:rational-born} fixes the Born measure up to continuity, yet it still speaks only about single-trial weights rather than repeated-trial frequency concentration.
+Deterministic Rust checks exhaustively verify all $m^4$ transposition-pair and cell evaluations across the five pairs $(1, 1)$, $(1, 2)$, $(1, 3)$, $(2, 3)$, and $(3, 5)$ ($m \in \{2, 3, 4, 5, 8\}$), confirming exact reduced coarse fractions $(1/2, 1/2)$ through $(3/8, 5/8)$~\cite{pollard2026work}. Because $\mathbb{Q}$ is dense in $[0, 1]$, Theorem~\ref{thm:rational-born} fixes the Born measure up to continuity, yet it still speaks only about single-trial weights rather than repeated-trial frequency concentration.

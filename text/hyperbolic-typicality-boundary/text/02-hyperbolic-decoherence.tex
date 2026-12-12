@@ -18,10 +18,10 @@ Coupling a pointer basis $\{\lvert b \rangle : b \in \mathrm{Fin}\, m\}$ to $R >
 \label{thm:shell-nocloning}
 Set $F(D) = 18^D$ and $C(R, D) = R \cdot F(D)$, and define the basis-record broadcast $\beta_{R, m}(b)(r) = b$ from $\mathrm{Fin}\, m$ to $(\mathrm{Fin}\, R \to \mathrm{Fin}\, m)$. Then:
 \begin{enumerate}
-\item $F(D) < F(D + 1)$ for all $D \in \mathbb{N}$, with $(F(1), F(2), F(3), F(4)) = (18, 324, 5{,}832, 104{,}976)$.
+\item $F(D) < F(D + 1)$ for all $D \in \mathbb{N}$, evaluating at depths $1$ through $4$ to $18$, $324$, $5{,}832$, and $104{,}976$.
 \item $C(R, D + 1) = 18 \, C(R, D)$ for all $R, D \in \mathbb{N}$, with $C(R, D) < C(R, D + 1)$ whenever $R > 0$.
 \item For every $R > 0$ and finite alphabet (in particular binary $m = 2$ and ternary $m = 3$), $\beta_{R, m}$ is injective.
-\item No additive map $\mathcal{C} : (\mathrm{Fin}\, 2 \to \mathbb{Q}) \to (\mathrm{Fin}\, 2 \times \mathrm{Fin}\, 2 \to \mathbb{Q})$ satisfies $\mathcal{C}(v)(i, j) = v(i) v(j)$ for all $v$.
+\item No additive map $\mathcal{C} : \mathbb{Q}^2 \to \mathbb{Q}^{2 \times 2}$ satisfies $\mathcal{C}(v)(i, j) = v(i) v(j)$ for all $v$.
 \end{enumerate}
 \end{theorem}
 
@@ -34,7 +34,7 @@ Parts~(1) and~(2) follow from $18^{D+1} = 18 \cdot 18^D > 18^D$ and direct evalu
 a contradiction~\cite{pollard2026work}.
 \end{proof}
 
-To quantify local decoherence under this outward broadcast, couple a qubit $\sqrt{p_0}\lvert 0 \rangle + \sqrt{p_1}\lvert 1 \rangle$ ($p_0 + p_1 = 1$) unitarily to $N$ outward registers that rotate conditionally to $\lvert e_0 \rangle$ or $\lvert e_1 \rangle$ with overlap $\gamma = \lvert \langle e_0 \vert e_1 \rangle \rvert \in (0, 1)$:
+To quantify local decoherence under this outward broadcast, couple a qubit with branch weights $p_0 + p_1 = 1$ unitarily to $N$ outward registers rotating conditionally to $\lvert e_0 \rangle$ or $\lvert e_1 \rangle$ with overlap $\gamma = \lvert \langle e_0 \vert e_1 \rangle \rvert \in (0, 1)$:
 \begin{equation}
 \label{eq:bipartite-state}
 \lvert \Psi(N) \rangle = \sqrt{p_0}\,\lvert 0 \rangle \lvert e_0 \rangle^{\otimes N} + \sqrt{p_1}\,\lvert 1 \rangle \lvert e_1 \rangle^{\otimes N},
