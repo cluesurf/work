@@ -182,6 +182,83 @@ fn random_haar_su3(rng: &mut DetRng) -> Matrix3<Complex64> {
     project_su3_covariant(&m)
 }
 
+#[inline]
+fn su3_re_tr_div3(m: &Matrix3<Complex64>) -> f64 {
+    (m[(0, 0)].re + m[(1, 1)].re + m[(2, 2)].re) / 3.0
+}
+
+#[inline]
+fn extract_su2_subblock(w: &Matrix3<Complex64>, i: usize, j: usize) -> Quat {
+    let w00 = w[(i, i)];
+    let w01 = w[(i, j)];
+    let w10 = w[(j, i)];
+    let w11 = w[(j, j)];
+    Quat::new(
+        0.5 * (w00.re + w11.re),
+        0.5 * (w10.im + w01.im),
+        0.5 * (w01.re - w10.re),
+        0.5 * (w00.im - w11.im),
+    )
+}
+
+#[inline]
+fn apply_left_su2_subblock(u: &mut Matrix3<Complex64>, r: Quat, i: usize, j: usize) {
+    let r00 = Complex64::new(r.w, r.z);
+    let r01 = Complex64::new(r.y, r.x);
+    let r10 = Complex64::new(-r.y, r.x);
+    let r11 = Complex64::new(r.w, -r.z);
+    for col in 0..3 {
+        let a = u[(i, col)];
+        let b = u[(j, col)];
+        u[(i, col)] = r00 * a + r01 * b;
+        u[(j, col)] = r10 * a + r11 * b;
+    }
+}
+
+/// Cabibbo-Marinari pseudo-heat-bath update for `SU(3)` link `u` with staple sum `staple`
+/// under Wilson action `S = -(beta / 3) Re Tr(u * staple^dagger)`.
+fn cabibbo_marinari_heatbath_su3(
+    mut u: Matrix3<Complex64>,
+    staple: &Matrix3<Complex64>,
+    beta: f64,
+    rng: &mut DetRng,
+) -> Matrix3<Complex64> {
+    let s_adj = staple.adjoint();
+    for &(i, j) in &[(0usize, 1usize), (0, 2), (1, 2)] {
+        let w = u * s_adj;
+        let q = extract_su2_subblock(&w, i, j);
+        let qn = q.norm();
+        let r = if qn > 1e-12 {
+            let qhat = q_scale(q, 1.0 / qn);
+            let x = sample_su2_kp((2.0 / 3.0) * beta * qn, rng);
+            x.mul(qhat.conj()).normalized()
+        } else {
+            random_haar_su2(rng)
+        };
+        apply_left_su2_subblock(&mut u, r, i, j);
+    }
+    project_su3_covariant(&u)
+}
+
+/// Cabibbo-Marinari microcanonical over-relaxation update for `SU(3)` link `u` with staple sum `staple`.
+fn cabibbo_marinari_or_su3(
+    mut u: Matrix3<Complex64>,
+    staple: &Matrix3<Complex64>,
+) -> Matrix3<Complex64> {
+    let s_adj = staple.adjoint();
+    for &(i, j) in &[(0usize, 1usize), (0, 2), (1, 2)] {
+        let w = u * s_adj;
+        let q = extract_su2_subblock(&w, i, j);
+        let qn = q.norm();
+        if qn > 1e-12 {
+            let qhat_c = q_scale(q, 1.0 / qn).conj();
+            let r = qhat_c.mul(qhat_c).normalized();
+            apply_left_su2_subblock(&mut u, r, i, j);
+        }
+    }
+    project_su3_covariant(&u)
+}
+
 // =================================================================================================
 // 2. EXACT SU(2) BESSEL CHARACTER RATIO u_1(beta) = I_2(beta) / I_1(beta) & CROSSOVER THRESHOLDS
 // =================================================================================================
@@ -262,6 +339,65 @@ fn solve_char_excess_threshold(threshold: f64) -> f64 {
     for _ in 0..80 {
         let mid = 0.5 * (lo + hi);
         if su2_character_excess(mid) < threshold {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    0.5 * (lo + hi)
+}
+
+/// Exact single-plaquette `SU(3)` expectation `u_1^{SU(3)}(beta) = <(1/3) Re Tr U>`
+/// under `exp((beta/3) Re Tr U) dU`, computed via spectrally convergent 2D Weyl integration
+/// on the `SU(3)` maximal torus `(theta_1, theta_2) in [0, 2pi)^2`.
+pub fn su3_u1(beta: f64) -> f64 {
+    if beta <= 0.0 {
+        return 0.0;
+    }
+    let n = 36usize;
+    let step = 2.0 * PI / (n as f64);
+    let mut num = 0.0;
+    let mut den = 0.0;
+    for i in 0..n {
+        let t1 = (i as f64 + 0.5) * step;
+        let c1 = t1.cos();
+        for j in 0..n {
+            let t2 = (j as f64 + 0.5) * step;
+            let c2 = t2.cos();
+            let c3 = (t1 + t2).cos();
+            let tr_div3 = (c1 + c2 + c3) / 3.0;
+            let vand = (2.0 - 2.0 * (t1 - t2).cos())
+                * (2.0 - 2.0 * (2.0 * t1 + t2).cos())
+                * (2.0 - 2.0 * (t1 + 2.0 * t2).cos());
+            // Shift exponent by -beta (since tr_div3 <= 1) to prevent overflow at large beta.
+            let w = vand * (beta * (tr_div3 - 1.0)).exp();
+            num += w * tr_div3;
+            den += w;
+        }
+    }
+    if den > 0.0 {
+        num / den
+    } else {
+        0.0
+    }
+}
+
+/// Inverse of `su3_u1(beta) = target` for `target in [0, 1)` via monotone bisection.
+pub fn invert_su3_u1(target: f64) -> f64 {
+    if target <= 0.0 {
+        return 0.0;
+    }
+    if target >= 0.999 {
+        return 4.0 / (1.0 - target).max(1e-6);
+    }
+    let mut lo = 0.0f64;
+    let mut hi = 40.0f64;
+    while su3_u1(hi) < target && hi < 240.0 {
+        hi *= 2.0;
+    }
+    for _ in 0..64 {
+        let mid = 0.5 * (lo + hi);
+        if su3_u1(mid) < target {
             lo = mid;
         } else {
             hi = mid;
@@ -855,6 +991,464 @@ impl D4Torus625 {
         }
         (sum_ax / 625.0, sum_dg / 625.0)
     }
+
+    #[inline]
+    fn coarse_link_su3(
+        &self,
+        coarse: &[Matrix3<Complex64>],
+        site: usize,
+        dir24: usize,
+    ) -> Matrix3<Complex64> {
+        if dir24 < 12 {
+            coarse[site * 12 + dir24]
+        } else {
+            let prev = self.coarse_neighbor[site * 24 + dir24];
+            coarse[prev * 12 + (dir24 - 12)].adjoint()
+        }
+    }
+
+    fn sweep_su3_heatbath_and_or(
+        &self,
+        links: &mut [Matrix3<Complex64>],
+        beta: f64,
+        rng: &mut DetRng,
+    ) {
+        for x in 0..625 {
+            for k in 0..12 {
+                let idx = x * 12 + k;
+                let mut staple = Matrix3::<Complex64>::zeros();
+                for st in &self.staples[idx] {
+                    let u1 = self.link_su3(links, st.step1.0, st.step1.1);
+                    let u2 = self.link_su3(links, st.step2.0, st.step2.1);
+                    staple += u1 * u2;
+                }
+                links[idx] = cabibbo_marinari_heatbath_su3(links[idx], &staple, beta, rng);
+            }
+        }
+        for x in 0..625 {
+            for k in 0..12 {
+                let idx = x * 12 + k;
+                let mut staple = Matrix3::<Complex64>::zeros();
+                for st in &self.staples[idx] {
+                    let u1 = self.link_su3(links, st.step1.0, st.step1.1);
+                    let u2 = self.link_su3(links, st.step2.0, st.step2.1);
+                    staple += u1 * u2;
+                }
+                links[idx] = cabibbo_marinari_or_su3(links[idx], &staple);
+            }
+        }
+    }
+
+    fn measure_fine_plaquettes_su3(&self, links: &[Matrix3<Complex64>]) -> f64 {
+        let mut sum = 0.0;
+        for tri in &self.triangles {
+            let u0 = self.link_su3(links, tri.steps[0].0, tri.steps[0].1);
+            let u1 = self.link_su3(links, tri.steps[1].0, tri.steps[1].1);
+            let u2 = self.link_su3(links, tri.steps[2].0, tri.steps[2].1);
+            sum += su3_re_tr_div3(&(u0 * u1 * u2));
+        }
+        sum / (self.triangles.len() as f64)
+    }
+
+    fn measure_coarse_plaquettes_su3(&self, coarse: &[Matrix3<Complex64>]) -> f64 {
+        let mut sum = 0.0;
+        for tri in &self.coarse_triangles {
+            let u0 = self.coarse_link_su3(coarse, tri[0].0, tri[0].1);
+            let u1 = self.coarse_link_su3(coarse, tri[1].0, tri[1].1);
+            let u2 = self.coarse_link_su3(coarse, tri[2].0, tri[2].1);
+            sum += su3_re_tr_div3(&(u0 * u1 * u2));
+        }
+        sum / (self.coarse_triangles.len() as f64)
+    }
+
+    fn measure_isotropy_loops_su3(&self, links: &[Matrix3<Complex64>]) -> (f64, f64) {
+        let find_dir = |v: [i32; 4]| -> usize {
+            self.roots24
+                .iter()
+                .position(|&r| r == v)
+                .expect("D4 root present")
+        };
+        let dt_ax = find_dir([0, 0, 1, 1]);
+        let dt_axn = (dt_ax + 12) % 24;
+        let ax1 = find_dir([1, 1, 0, 0]);
+        let ax2 = find_dir([1, -1, 0, 0]);
+        let ax1n = (ax1 + 12) % 24;
+        let ax2n = (ax2 + 12) % 24;
+
+        let dt_dg = find_dir([1, -1, 0, 0]);
+        let dt_dgn = (dt_dg + 12) % 24;
+        let dg1 = find_dir([1, 1, 0, 0]);
+        let dg2 = find_dir([0, 0, 1, 1]);
+        let dg1n = (dg1 + 12) % 24;
+        let dg2n = (dg2 + 12) % 24;
+
+        let mut sum_ax = 0.0;
+        let mut sum_dg = 0.0;
+        for x in 0..625 {
+            let x1 = self.neighbor[x * 24 + ax1];
+            let x2 = self.neighbor[x1 * 24 + ax2];
+            let x2t = self.neighbor[x2 * 24 + dt_ax];
+            let x1t = self.neighbor[x2t * 24 + ax2n];
+            let xt = self.neighbor[x1t * 24 + ax1n];
+            let w_ax = self.link_su3(links, x, ax1)
+                * self.link_su3(links, x1, ax2)
+                * self.link_su3(links, x2, dt_ax)
+                * self.link_su3(links, x2t, ax2n)
+                * self.link_su3(links, x1t, ax1n)
+                * self.link_su3(links, xt, dt_axn);
+            sum_ax += su3_re_tr_div3(&w_ax);
+
+            let y1 = self.neighbor[x * 24 + dg1];
+            let y2 = self.neighbor[y1 * 24 + dg2];
+            let y2t = self.neighbor[y2 * 24 + dt_dg];
+            let y1t = self.neighbor[y2t * 24 + dg2n];
+            let yt = self.neighbor[y1t * 24 + dg1n];
+            let w_dg = self.link_su3(links, x, dg1)
+                * self.link_su3(links, y1, dg2)
+                * self.link_su3(links, y2, dt_dg)
+                * self.link_su3(links, y2t, dg2n)
+                * self.link_su3(links, y1t, dg1n)
+                * self.link_su3(links, yt, dt_dgn);
+            sum_dg += su3_re_tr_div3(&w_dg);
+        }
+        (sum_ax / 625.0, sum_dg / 625.0)
+    }
+}
+
+// =================================================================================================
+// 3b. THREE-LEVEL NESTED HURWITZ TORUS T_{15625} -> T_{625} -> T_{25} (D_4 / M_{q_5}^3 D_4)
+// =================================================================================================
+
+/// Exact group isomorphism `phi_125 : D_4 / M_{q_5}^3 D_4 -> (Z / 125 Z)^2`
+/// defined by `phi_125(x) = ((x_0 + 57 x_1) mod 125, (x_2 + 57 x_3) mod 125)`.
+/// Since `q_5^3 = -11 - 2i` and `-11 - 2 * 57 = -125`, `ker(phi_125) cap D_4 = M_{q_5}^3 D_4`,
+/// `M_{q_5} D_4 / M_{q_5}^3 D_4 = (5 Z / 125 Z)^2` (625 sites), and
+/// `M_{q_5}^2 D_4 / M_{q_5}^3 D_4 = (25 Z / 125 Z)^2` (25 sites).
+#[inline]
+fn phi_mod125(x: [i32; 4]) -> (usize, usize) {
+    let u = (x[0] + 57 * x[1]).rem_euclid(125) as usize;
+    let v = (x[2] + 57 * x[3]).rem_euclid(125) as usize;
+    (u, v)
+}
+
+struct D4Torus15625 {
+    /// Fine root shifts in `(Z/125Z)^2` for level 0 (`15,625` sites).
+    shift_l0: [(usize, usize); 24],
+    /// Step-1 coarse root shifts (`M_{q_5} r_d / 5`) in `(Z/25Z)^2` for level 1 (`625` sites).
+    shift_l1: [(usize, usize); 24],
+    /// Step-2 coarse root shifts (`M_{q_5}^2 r_d / 25`) in `(Z/5Z)^2` for level 2 (`25` sites).
+    shift_l2: [(usize, usize); 24],
+    /// For each positive root `k in 0..12`, the 8 local triangle staples `(d_xz, d_zy)`.
+    local_staples: [[(usize, usize); 8]; 12],
+    /// All 96 vertex-anchored unordered triangles `(d1, d_bc, d_ca)` at the origin (each unique
+    /// triangle appears exactly 3 times across all sites, preserving exact plaquette averages).
+    local_triangles_96: Vec<(usize, usize, usize)>,
+    /// Exact 15 shortest 3-step paths per positive coarse root (identical for L0->L1 and L1->L2).
+    hurwitz_paths_15: Vec<Vec<[usize; 3]>>,
+    /// Isotropy loop direction indices `(ax1, ax2, dt_ax, ax1n, ax2n, dt_axn, dg1, dg2, dt_dg, dg1n, dg2n, dt_dgn)`.
+    iso_dirs: [usize; 12],
+}
+
+impl D4Torus15625 {
+    fn build(torus625: &D4Torus625) -> Self {
+        let roots24 = torus625.roots24;
+        let mut root_to_dir = BTreeMap::new();
+        for (d, &r) in roots24.iter().enumerate() {
+            root_to_dir.insert(r, d);
+        }
+
+        let mut shift_l0 = [(0usize, 0usize); 24];
+        let mut shift_l1 = [(0usize, 0usize); 24];
+        let mut shift_l2 = [(0usize, 0usize); 24];
+        let mut s0_set = BTreeSet::new();
+        let mut s1_set = BTreeSet::new();
+        let mut s2_set = BTreeSet::new();
+
+        for d in 0..24 {
+            let r0 = roots24[d];
+            let sh0 = phi_mod125(r0);
+            assert_ne!(sh0, (0, 0));
+            assert!(s0_set.insert(sh0));
+            shift_l0[d] = sh0;
+
+            let r1 = apply_mat_q5(r0);
+            let sh1_raw = phi_mod125(r1);
+            assert_eq!(sh1_raw.0 % 5, 0);
+            assert_eq!(sh1_raw.1 % 5, 0);
+            let sh1 = (sh1_raw.0 / 5, sh1_raw.1 / 5);
+            assert_ne!(sh1, (0, 0));
+            assert!(s1_set.insert(sh1));
+            shift_l1[d] = sh1;
+
+            let r2 = apply_mat_q5(r1);
+            let sh2_raw = phi_mod125(r2);
+            assert_eq!(sh2_raw.0 % 25, 0);
+            assert_eq!(sh2_raw.1 % 25, 0);
+            let sh2 = (sh2_raw.0 / 25, sh2_raw.1 / 25);
+            assert_ne!(sh2, (0, 0));
+            assert!(s2_set.insert(sh2));
+            shift_l2[d] = sh2;
+        }
+
+        let mut local_staples = [[(0usize, 0usize); 8]; 12];
+        for k in 0..12 {
+            let mut list = Vec::with_capacity(8);
+            for d_xz in 0..24 {
+                let dot = roots24[k][0] * roots24[d_xz][0]
+                    + roots24[k][1] * roots24[d_xz][1]
+                    + roots24[k][2] * roots24[d_xz][2]
+                    + roots24[k][3] * roots24[d_xz][3];
+                if dot == 1 {
+                    let diff_zy = [
+                        roots24[k][0] - roots24[d_xz][0],
+                        roots24[k][1] - roots24[d_xz][1],
+                        roots24[k][2] - roots24[d_xz][2],
+                        roots24[k][3] - roots24[d_xz][3],
+                    ];
+                    let d_zy = *root_to_dir.get(&diff_zy).expect("D4 staple");
+                    list.push((d_xz, d_zy));
+                }
+            }
+            assert_eq!(list.len(), 8);
+            local_staples[k] = list.try_into().ok().expect("8 local staples");
+        }
+
+        let mut local_triangles_96 = Vec::with_capacity(96);
+        for d1 in 0..24 {
+            for d2 in (d1 + 1)..24 {
+                let dot = roots24[d1][0] * roots24[d2][0]
+                    + roots24[d1][1] * roots24[d2][1]
+                    + roots24[d1][2] * roots24[d2][2]
+                    + roots24[d1][3] * roots24[d2][3];
+                if dot == 1 {
+                    let diff_bc = [
+                        roots24[d2][0] - roots24[d1][0],
+                        roots24[d2][1] - roots24[d1][1],
+                        roots24[d2][2] - roots24[d1][2],
+                        roots24[d2][3] - roots24[d1][3],
+                    ];
+                    let d_bc = *root_to_dir.get(&diff_bc).expect("D4 tri edge");
+                    let d_ca = (d2 + 12) % 24;
+                    local_triangles_96.push((d1, d_bc, d_ca));
+                }
+            }
+        }
+        assert_eq!(local_triangles_96.len(), 96);
+
+        let find_dir = |v: [i32; 4]| -> usize {
+            roots24.iter().position(|&r| r == v).expect("D4 root present")
+        };
+        let dt_ax = find_dir([0, 0, 1, 1]);
+        let ax1 = find_dir([1, 1, 0, 0]);
+        let ax2 = find_dir([1, -1, 0, 0]);
+        let dt_dg = find_dir([1, -1, 0, 0]);
+        let dg1 = find_dir([1, 1, 0, 0]);
+        let dg2 = find_dir([0, 0, 1, 1]);
+        let iso_dirs = [
+            ax1,
+            ax2,
+            dt_ax,
+            (ax1 + 12) % 24,
+            (ax2 + 12) % 24,
+            (dt_ax + 12) % 24,
+            dg1,
+            dg2,
+            dt_dg,
+            (dg1 + 12) % 24,
+            (dg2 + 12) % 24,
+            (dt_dg + 12) % 24,
+        ];
+
+        Self {
+            shift_l0,
+            shift_l1,
+            shift_l2,
+            local_staples,
+            local_triangles_96,
+            hurwitz_paths_15: torus625.hurwitz_paths_15.clone(),
+            iso_dirs,
+        }
+    }
+
+    #[inline]
+    fn step_level(&self, site: usize, dir24: usize, m: usize, shifts: &[(usize, usize); 24]) -> usize {
+        let u = site / m;
+        let v = site % m;
+        let (du, dv) = shifts[dir24];
+        let nu = (u + du) % m;
+        let nv = (v + dv) % m;
+        nu * m + nv
+    }
+
+    #[inline]
+    fn link_at_level(
+        &self,
+        links: &[Quat],
+        site: usize,
+        dir24: usize,
+        m: usize,
+        shifts: &[(usize, usize); 24],
+    ) -> Quat {
+        if dir24 < 12 {
+            links[site * 12 + dir24]
+        } else {
+            let prev = self.step_level(site, dir24, m, shifts);
+            links[prev * 12 + (dir24 - 12)].conj()
+        }
+    }
+
+    fn sweep_l0_heatbath_and_or(&self, links: &mut [Quat], beta: f64, rng: &mut DetRng) {
+        let m = 125usize;
+        let n_sites = 15625usize;
+        for x in 0..n_sites {
+            for k in 0..12 {
+                let idx = x * 12 + k;
+                let mut staple = q_zero();
+                for &(d_xz, d_zy) in &self.local_staples[k] {
+                    let z = self.step_level(x, d_xz, m, &self.shift_l0);
+                    let u1 = self.link_at_level(links, x, d_xz, m, &self.shift_l0);
+                    let u2 = self.link_at_level(links, z, d_zy, m, &self.shift_l0);
+                    staple = q_add(staple, u1.mul(u2));
+                }
+                let a = staple.norm();
+                if a > 1e-12 {
+                    let vhat = q_scale(staple, 1.0 / a);
+                    let r = sample_su2_kp(beta * a, rng);
+                    links[idx] = r.mul(vhat).normalized();
+                } else {
+                    links[idx] = random_haar_su2(rng);
+                }
+            }
+        }
+        for x in 0..n_sites {
+            for k in 0..12 {
+                let idx = x * 12 + k;
+                let mut staple = q_zero();
+                for &(d_xz, d_zy) in &self.local_staples[k] {
+                    let z = self.step_level(x, d_xz, m, &self.shift_l0);
+                    let u1 = self.link_at_level(links, x, d_xz, m, &self.shift_l0);
+                    let u2 = self.link_at_level(links, z, d_zy, m, &self.shift_l0);
+                    staple = q_add(staple, u1.mul(u2));
+                }
+                let a = staple.norm();
+                if a > 1e-12 {
+                    let vhat = q_scale(staple, 1.0 / a);
+                    links[idx] = vhat.mul(links[idx].conj()).mul(vhat).normalized();
+                }
+            }
+        }
+    }
+
+    fn block_l0_to_l1(&self, l0: &[Quat]) -> Vec<Quat> {
+        let mut l1 = vec![Quat::identity(); 625 * 12];
+        for cu in 0..25 {
+            for cv in 0..25 {
+                let c = cu * 25 + cv;
+                let x0 = (cu * 5) * 125 + (cv * 5);
+                for k in 0..12 {
+                    let mut sum = q_zero();
+                    for &[d1, d2, d3] in &self.hurwitz_paths_15[k] {
+                        let x1 = self.step_level(x0, d1, 125, &self.shift_l0);
+                        let x2 = self.step_level(x1, d2, 125, &self.shift_l0);
+                        let u1 = self.link_at_level(l0, x0, d1, 125, &self.shift_l0);
+                        let u2 = self.link_at_level(l0, x1, d2, 125, &self.shift_l0);
+                        let u3 = self.link_at_level(l0, x2, d3, 125, &self.shift_l0);
+                        sum = q_add(sum, u1.mul(u2).mul(u3));
+                    }
+                    l1[c * 12 + k] = sum.normalized();
+                }
+            }
+        }
+        l1
+    }
+
+    fn block_l1_to_l2(&self, l1: &[Quat]) -> Vec<Quat> {
+        let mut l2 = vec![Quat::identity(); 25 * 12];
+        for cu in 0..5 {
+            for cv in 0..5 {
+                let c = cu * 5 + cv;
+                let x0 = (cu * 5) * 25 + (cv * 5);
+                for k in 0..12 {
+                    let mut sum = q_zero();
+                    for &[d1, d2, d3] in &self.hurwitz_paths_15[k] {
+                        let x1 = self.step_level(x0, d1, 25, &self.shift_l1);
+                        let x2 = self.step_level(x1, d2, 25, &self.shift_l1);
+                        let u1 = self.link_at_level(l1, x0, d1, 25, &self.shift_l1);
+                        let u2 = self.link_at_level(l1, x1, d2, 25, &self.shift_l1);
+                        let u3 = self.link_at_level(l1, x2, d3, 25, &self.shift_l1);
+                        sum = q_add(sum, u1.mul(u2).mul(u3));
+                    }
+                    l2[c * 12 + k] = sum.normalized();
+                }
+            }
+        }
+        l2
+    }
+
+    fn measure_plaquettes_level(
+        &self,
+        links: &[Quat],
+        m: usize,
+        shifts: &[(usize, usize); 24],
+    ) -> f64 {
+        let n_sites = m * m;
+        let mut sum = 0.0;
+        for a in 0..n_sites {
+            for &(d1, d_bc, d_ca) in &self.local_triangles_96 {
+                let b = self.step_level(a, d1, m, shifts);
+                let c = self.step_level(b, d_bc, m, shifts);
+                let u0 = self.link_at_level(links, a, d1, m, shifts);
+                let u1 = self.link_at_level(links, b, d_bc, m, shifts);
+                let u2 = self.link_at_level(links, c, d_ca, m, shifts);
+                sum += u0.mul(u1).mul(u2).w;
+            }
+        }
+        sum / ((n_sites * self.local_triangles_96.len()) as f64)
+    }
+
+    fn measure_isotropy_level(
+        &self,
+        links: &[Quat],
+        m: usize,
+        shifts: &[(usize, usize); 24],
+    ) -> (f64, f64) {
+        let n_sites = m * m;
+        let [ax1, ax2, dt_ax, ax1n, ax2n, dt_axn, dg1, dg2, dt_dg, dg1n, dg2n, dt_dgn] =
+            self.iso_dirs;
+        let mut sum_ax = 0.0;
+        let mut sum_dg = 0.0;
+        for x in 0..n_sites {
+            let x1 = self.step_level(x, ax1, m, shifts);
+            let x2 = self.step_level(x1, ax2, m, shifts);
+            let x2t = self.step_level(x2, dt_ax, m, shifts);
+            let x1t = self.step_level(x2t, ax2n, m, shifts);
+            let xt = self.step_level(x1t, ax1n, m, shifts);
+            sum_ax += self
+                .link_at_level(links, x, ax1, m, shifts)
+                .mul(self.link_at_level(links, x1, ax2, m, shifts))
+                .mul(self.link_at_level(links, x2, dt_ax, m, shifts))
+                .mul(self.link_at_level(links, x2t, ax2n, m, shifts))
+                .mul(self.link_at_level(links, x1t, ax1n, m, shifts))
+                .mul(self.link_at_level(links, xt, dt_axn, m, shifts))
+                .w;
+
+            let y1 = self.step_level(x, dg1, m, shifts);
+            let y2 = self.step_level(y1, dg2, m, shifts);
+            let y2t = self.step_level(y2, dt_dg, m, shifts);
+            let y1t = self.step_level(y2t, dg2n, m, shifts);
+            let yt = self.step_level(y1t, dg1n, m, shifts);
+            sum_dg += self
+                .link_at_level(links, x, dg1, m, shifts)
+                .mul(self.link_at_level(links, y1, dg2, m, shifts))
+                .mul(self.link_at_level(links, y2, dt_dg, m, shifts))
+                .mul(self.link_at_level(links, y2t, dg2n, m, shifts))
+                .mul(self.link_at_level(links, y1t, dg1n, m, shifts))
+                .mul(self.link_at_level(links, yt, dt_dgn, m, shifts))
+                .w;
+        }
+        let n = n_sites as f64;
+        (sum_ax / n, sum_dg / n)
+    }
 }
 
 // =================================================================================================
@@ -1181,6 +1775,157 @@ impl Z4Torus {
         }
         let n = self.n_sites as f64;
         (sum_ax / n, sum_face / n, sum_body / n)
+    }
+
+    fn staple_sum_su3(
+        &self,
+        links: &[Matrix3<Complex64>],
+        x: usize,
+        mu: usize,
+    ) -> Matrix3<Complex64> {
+        let x_pmu = self.step_pos(x, mu);
+        let mut sum = Matrix3::<Complex64>::zeros();
+        for nu in 0..4 {
+            if nu == mu {
+                continue;
+            }
+            let x_pnu = self.step_pos(x, nu);
+            sum += links[x * 4 + nu] * links[x_pnu * 4 + mu] * links[x_pmu * 4 + nu].adjoint();
+
+            let x_mnu = self.step_neg(x, nu);
+            let y_mnu = self.step_neg(x_pmu, nu);
+            sum += links[x_mnu * 4 + nu].adjoint() * links[x_mnu * 4 + mu] * links[y_mnu * 4 + nu];
+        }
+        sum
+    }
+
+    fn sweep_su3_heatbath_and_or(
+        &self,
+        links: &mut [Matrix3<Complex64>],
+        beta: f64,
+        rng: &mut DetRng,
+    ) {
+        for x in 0..self.n_sites {
+            for mu in 0..4 {
+                let staple = self.staple_sum_su3(links, x, mu);
+                links[x * 4 + mu] =
+                    cabibbo_marinari_heatbath_su3(links[x * 4 + mu], &staple, beta, rng);
+            }
+        }
+        for x in 0..self.n_sites {
+            for mu in 0..4 {
+                let staple = self.staple_sum_su3(links, x, mu);
+                links[x * 4 + mu] = cabibbo_marinari_or_su3(links[x * 4 + mu], &staple);
+            }
+        }
+    }
+
+    fn measure_fine_plaquettes_su3(&self, links: &[Matrix3<Complex64>]) -> f64 {
+        let mut sum = 0.0;
+        let mut cnt = 0usize;
+        for x in 0..self.n_sites {
+            for mu in 0..4 {
+                let x_mu = self.step_pos(x, mu);
+                for nu in (mu + 1)..4 {
+                    let x_nu = self.step_pos(x, nu);
+                    let p = links[x * 4 + mu]
+                        * links[x_mu * 4 + nu]
+                        * links[x_nu * 4 + mu].adjoint()
+                        * links[x * 4 + nu].adjoint();
+                    sum += su3_re_tr_div3(&p);
+                    cnt += 1;
+                }
+            }
+        }
+        sum / (cnt as f64)
+    }
+
+    fn block_factor2_su3(&self, fine: &[Matrix3<Complex64>]) -> Vec<Matrix3<Complex64>> {
+        let mut coarse = vec![Matrix3::<Complex64>::identity(); self.nc_sites * 4];
+        let w_detour = Complex64::new(0.25, 0.0);
+        for c in 0..self.nc_sites {
+            let cc = self.c_coords(c);
+            let x0 = self.idx([cc[0] * 2, cc[1] * 2, cc[2] * 2, cc[3] * 2]);
+            for mu in 0..4 {
+                let x1 = self.step_pos(x0, mu);
+                let x2 = self.step_pos(x1, mu);
+                let mut sum = fine[x0 * 4 + mu] * fine[x1 * 4 + mu];
+                for nu in 0..4 {
+                    if nu == mu {
+                        continue;
+                    }
+                    let a0 = self.step_pos(x0, nu);
+                    let a1 = self.step_pos(a0, mu);
+                    let p_fwd = fine[x0 * 4 + nu]
+                        * fine[a0 * 4 + mu]
+                        * fine[a1 * 4 + mu]
+                        * fine[x2 * 4 + nu].adjoint();
+                    sum += p_fwd * w_detour;
+
+                    let b0 = self.step_neg(x0, nu);
+                    let b1 = self.step_pos(b0, mu);
+                    let b2 = self.step_neg(x2, nu);
+                    let p_bwd = fine[b0 * 4 + nu].adjoint()
+                        * fine[b0 * 4 + mu]
+                        * fine[b1 * 4 + mu]
+                        * fine[b2 * 4 + nu];
+                    sum += p_bwd * w_detour;
+                }
+                coarse[c * 4 + mu] = project_su3_covariant(&sum);
+            }
+        }
+        coarse
+    }
+
+    fn measure_coarse_plaquettes_su3(&self, coarse: &[Matrix3<Complex64>]) -> f64 {
+        let mut sum = 0.0;
+        let mut cnt = 0usize;
+        for c in 0..self.nc_sites {
+            for mu in 0..4 {
+                let c_mu = self.c_step_pos(c, mu);
+                for nu in (mu + 1)..4 {
+                    let c_nu = self.c_step_pos(c, nu);
+                    let p = coarse[c * 4 + mu]
+                        * coarse[c_mu * 4 + nu]
+                        * coarse[c_nu * 4 + mu].adjoint()
+                        * coarse[c * 4 + nu].adjoint();
+                    sum += su3_re_tr_div3(&p);
+                    cnt += 1;
+                }
+            }
+        }
+        sum / (cnt as f64)
+    }
+
+    fn measure_isotropy_loops_su3(&self, links: &[Matrix3<Complex64>]) -> (f64, f64) {
+        let mut sum_ax = 0.0;
+        let mut sum_face = 0.0;
+        for x in 0..self.n_sites {
+            let x1 = self.step_pos(x, 0);
+            let x2 = self.step_pos(x1, 0);
+            let xt = self.step_pos(x, 3);
+            let x1t = self.step_pos(xt, 0);
+            let w_ax = links[x * 4]
+                * links[x1 * 4]
+                * links[x2 * 4 + 3]
+                * links[x1t * 4].adjoint()
+                * links[xt * 4].adjoint()
+                * links[x * 4 + 3].adjoint();
+            sum_ax += su3_re_tr_div3(&w_ax);
+
+            let f1 = self.step_pos(x, 0);
+            let f2 = self.step_pos(f1, 1);
+            let f1t = self.step_pos(xt, 0);
+            let w_face = links[x * 4]
+                * links[f1 * 4 + 1]
+                * links[f2 * 4 + 3]
+                * links[f1t * 4 + 1].adjoint()
+                * links[xt * 4].adjoint()
+                * links[x * 4 + 3].adjoint();
+            sum_face += su3_re_tr_div3(&w_face);
+        }
+        let n = self.n_sites as f64;
+        (sum_ax / n, sum_face / n)
     }
 }
 

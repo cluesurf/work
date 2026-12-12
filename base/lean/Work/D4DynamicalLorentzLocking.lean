@@ -38,16 +38,25 @@ and the recoil-coupling scope boundary:
 (4) Candid scope boundary proving that exact recoil-coupled clock dilation `(γ m)(Δt / γ) = m Δt`
     removes leading `γ`-dependent clock drift while leaving a strictly positive finite-cutoff
     residual at every `Δt > 0`, together with a two-model separation proving that finite-volume
-    `D_4` `O(a^4)` spatial isotropy does not imply foliation-free continuum `SO(3,1)` invariance.
+    `D_4` `O(a^4)` spatial isotropy does not imply foliation-free continuum `SO(3,1)` invariance;
+(5) Exact symmetry separation between spatial frame averaging (norm-5 Hurwitz odometer rotation
+    `R_{q5}^2 = (1/5) L_{-3+4i} ∈ SO(4, ℚ)` and 3-frame 24-cell Hadamard averaging cancelling
+    `Z^4`'s `O(a^2)` quartic anisotropy identically to `(1/2)|k|^4`) and the persistent
+    global-clock boost obstruction: ANY non-empty finite ensemble of spatial orthogonal frames
+    `{R_j} ⊂ O(4)` sharing a fixed clock tick `Δt > 0` leaves `ω^2 - |k|^2 - m^2 > 0` strictly
+    positive for every `ω > 0`, proving that killing full `3+1D` boost LIV strictly requires
+    boost-covariant or local-recoil clock coupling.
 
-Does not prove: Foliation-free continuum `SO(3,1)` Lorentz invariance from a fixed-clock lattice,
-or infinite-volume nonlinear soliton stability in 4D gauge-matter theory.
+Does not prove: Foliation-free continuum `SO(3,1)` Lorentz invariance from a fixed-clock lattice
+or spatial-only frame averaging, or infinite-volume nonlinear soliton stability in 4D gauge-matter
+theory.
 
-Four public headline theorems:
+Five public headline theorems:
 1. `Work.D4DynamicalLorentzLocking.thm_ddll_d4_fourth_order_isotropy_vs_z4_anisotropy`
 2. `Work.D4DynamicalLorentzLocking.thm_ddll_fixed_clock_boost_obstruction_vs_spatial_isotropy`
 3. `Work.D4DynamicalLorentzLocking.thm_ddll_soliton_localization_vs_linear_dispersion_bound`
 4. `Work.D4DynamicalLorentzLocking.thm_ddll_honest_scope_and_recoil_coupling_requirement`
+5. `Work.D4DynamicalLorentzLocking.thm_ddll_foliation_averaging_spatial_cancellation_vs_boost_obstruction`
 -/
 
 set_option autoImplicit false
@@ -595,6 +604,174 @@ theorem thm_ddll_honest_scope_and_recoil_coupling_requirement :
       norm_num at hGt
       linarith
     exact ⟨Real.pi, kFiniteWitness, Real.pi_pos, hk3, hEq, hNe⟩
+
+/-! ## Section 5: Spatial Frame Averaging Cancellation vs Global-Clock Boost Obstruction -/
+
+/-- Left multiplication by the norm-5 Hurwitz quaternion `q_5 = 1 + 2i` on `ℝ^4`. -/
+def hurwitzQ5Mul (k : Fin 4 → ℝ) (μ : Fin 4) : ℝ :=
+  match μ.val with
+  | 0 => k 0 - 2 * k 1
+  | 1 => 2 * k 0 + k 1
+  | 2 => k 2 - 2 * k 3
+  | _ => 2 * k 2 + k 3
+
+/-- Exact rational `SO(4, ℚ)` Hurwitz double-step rotation `R_{q5}^2 = (1/5) L_{-3 + 4i}` on `ℝ^4`,
+    whose double-angle cosine `-3/5` avoids Niven's rational-angle set. -/
+noncomputable def hurwitzRot5Sq (k : Fin 4 → ℝ) (μ : Fin 4) : ℝ :=
+  match μ.val with
+  | 0 => (-(3 : ℝ) * k 0 - 4 * k 1) / 5
+  | 1 => (4 * k 0 - 3 * k 1) / 5
+  | 2 => (-(3 : ℝ) * k 2 - 4 * k 3) / 5
+  | _ => (4 * k 2 - 3 * k 3) / 5
+
+/-- Hypercubic `Z^4` quartic axial anisotropy functional `Q_{Z^4}(k) = ∑_μ k_μ^4`. -/
+def quarticZ4Aniso (k : Fin 4 → ℝ) : ℝ :=
+  ∑ μ : Fin 4, k μ ^ 4
+
+/-- Even-parity 24-cell Hadamard orthogonal frame `H_4^+ ∈ O(4, ℚ)`. -/
+noncomputable def hadamardFrameEven (k : Fin 4 → ℝ) (μ : Fin 4) : ℝ :=
+  match μ.val with
+  | 0 => (k 0 + k 1 + k 2 + k 3) / 2
+  | 1 => (k 0 - k 1 + k 2 - k 3) / 2
+  | 2 => (k 0 + k 1 - k 2 - k 3) / 2
+  | _ => (k 0 - k 1 - k 2 + k 3) / 2
+
+/-- Odd-parity 24-cell Hadamard orthogonal frame `H_4^- ∈ O(4, ℚ)`. -/
+noncomputable def hadamardFrameOdd (k : Fin 4 → ℝ) (μ : Fin 4) : ℝ :=
+  match μ.val with
+  | 0 => (-k 0 + k 1 + k 2 + k 3) / 2
+  | 1 => (k 0 - k 1 + k 2 + k 3) / 2
+  | 2 => (k 0 + k 1 - k 2 + k 3) / 2
+  | _ => (k 0 + k 1 + k 2 - k 3) / 2
+
+/-- Uniform spatial frame-averaged dispersion equation over `N` spatial frames
+    `R : Fin N → (Fin 4 → ℝ) → (Fin 4 → ℝ)` sharing a fixed global clock tick `dt > 0`. -/
+noncomputable def frameAveragedClockEq {N : ℕ} (R : Fin N → (Fin 4 → ℝ) → (Fin 4 → ℝ))
+    (ω m dt : ℝ) (k : Fin 4 → ℝ) : Prop :=
+  (4 / dt ^ 2) * (Real.sin (ω * dt / 2)) ^ 2 =
+    (1 / (N : ℝ)) * ∑ j : Fin N, (m ^ 2 + normSq4 (R j k))
+
+private theorem normSq4_hurwitzQ5Mul (k : Fin 4 → ℝ) :
+    normSq4 (hurwitzQ5Mul k) = 5 * normSq4 k := by
+  unfold normSq4
+  rw [Fin.sum_univ_four, Fin.sum_univ_four]
+  simp only [hurwitzQ5Mul, Fin.val_zero, Fin.val_one, Fin.val_two, fin4_val_three]
+  ring
+
+private theorem normSq4_hurwitzRot5Sq (k : Fin 4 → ℝ) :
+    normSq4 (hurwitzRot5Sq k) = normSq4 k := by
+  unfold normSq4
+  rw [Fin.sum_univ_four, Fin.sum_univ_four]
+  simp only [hurwitzRot5Sq, Fin.val_zero, Fin.val_one, Fin.val_two, fin4_val_three]
+  ring
+
+private theorem normSq4_hadamardFrameEven (k : Fin 4 → ℝ) :
+    normSq4 (hadamardFrameEven k) = normSq4 k := by
+  unfold normSq4
+  rw [Fin.sum_univ_four, Fin.sum_univ_four]
+  simp only [hadamardFrameEven, Fin.val_zero, Fin.val_one, Fin.val_two, fin4_val_three]
+  ring
+
+private theorem normSq4_hadamardFrameOdd (k : Fin 4 → ℝ) :
+    normSq4 (hadamardFrameOdd k) = normSq4 k := by
+  unfold normSq4
+  rw [Fin.sum_univ_four, Fin.sum_univ_four]
+  simp only [hadamardFrameOdd, Fin.val_zero, Fin.val_one, Fin.val_two, fin4_val_three]
+  ring
+
+private theorem quarticZ4Aniso_24cell_three_frame_average (k : Fin 4 → ℝ) :
+    (quarticZ4Aniso k + quarticZ4Aniso (hadamardFrameEven k) +
+      quarticZ4Aniso (hadamardFrameOdd k)) / 3 = (1 / 2 : ℝ) * normSq4 k ^ 2 := by
+  unfold quarticZ4Aniso normSq4
+  rw [Fin.sum_univ_four, Fin.sum_univ_four, Fin.sum_univ_four, Fin.sum_univ_four]
+  simp only [hadamardFrameEven, hadamardFrameOdd, Fin.val_zero, Fin.val_one, Fin.val_two,
+    fin4_val_three]
+  ring
+
+private theorem dispD4Symbol_invariant_of_normSq4 (m : ℝ)
+    (R : (Fin 4 → ℝ) → (Fin 4 → ℝ)) (hR : ∀ k : Fin 4 → ℝ, normSq4 (R k) = normSq4 k)
+    (k : Fin 4 → ℝ) :
+    dispD4Symbol m (R k) = dispD4Symbol m k := by
+  rw [dispD4Symbol_eq_isotropic, dispD4Symbol_eq_isotropic, hR k]
+
+/-- Headline Theorem 5: Exact symmetry separation between spatial frame averaging and `3+1D`
+    Lorentz boost restoration.
+    (a) The norm-5 Hurwitz map `q_5 = 1 + 2i` scales Euclidean squared norm by exact factor `5`,
+        its double step `R_{q5}^2 = (1/5) L_{-3 + 4i}` is an exact non-trivial `SO(4, ℚ)` rotation
+        sending `(1,0,0,0)` to `(-3/5, 4/5, 0, 0)`, and the 24-cell three-frame orthogonal average
+        `{I_4, H_4^+, H_4^-}` identically cancels `Z^4`'s `O(a^2)` quartic axial anisotropy
+        `Q_{Z^4}(k) = ∑ k_μ^4` to the exact `O(4)` invariant `(1/2) |k|^4`;
+    (b) On `D_4`, the quartic dispersion symbol `dispD4Symbol` is already invariant under every
+        norm-preserving spatial rotation `R ∈ O(4)` (including `hurwitzRot5Sq`, `hadamardFrameEven`,
+        and `hadamardFrameOdd`);
+    (c) Persistent global-clock boost obstruction: for EVERY non-empty finite ensemble of spatial
+        orthogonal frames `{R_j}_{j : Fin N}` (covering Hurwitz odometers, 24-cell averages, and
+        spatial Poisson sprinklings) sharing a fixed clock tick `dt > 0`, the frame-averaged
+        dispersion relation still forces `0 < ω^2 - |k|^2 - m^2` and `ω^2 - |k|^2 ≠ m^2` for every
+        `ω > 0`, proving that cancelling spatial directional LIV does not restore `SO^+(3,1)` boost
+        invariance without boost-covariant or local-recoil clock coupling `(γ m)(dt / γ) = m dt`. -/
+theorem thm_ddll_foliation_averaging_spatial_cancellation_vs_boost_obstruction :
+    (∀ k : Fin 4 → ℝ, normSq4 (hurwitzQ5Mul k) = 5 * normSq4 k) ∧
+    (∀ k : Fin 4 → ℝ, normSq4 (hurwitzRot5Sq k) = normSq4 k) ∧
+    (hurwitzRot5Sq kBoostWitness 0 = -(3 : ℝ) / 5 ∧
+      hurwitzRot5Sq kBoostWitness 0 ≠ kBoostWitness 0) ∧
+    (∀ k : Fin 4 → ℝ,
+      normSq4 (hadamardFrameEven k) = normSq4 k ∧
+      normSq4 (hadamardFrameOdd k) = normSq4 k ∧
+      (quarticZ4Aniso k + quarticZ4Aniso (hadamardFrameEven k) +
+        quarticZ4Aniso (hadamardFrameOdd k)) / 3 = (1 / 2 : ℝ) * normSq4 k ^ 2) ∧
+    (∀ (m : ℝ) (R : (Fin 4 → ℝ) → (Fin 4 → ℝ)),
+      (∀ k : Fin 4 → ℝ, normSq4 (R k) = normSq4 k) →
+      ∀ k : Fin 4 → ℝ, dispD4Symbol m (R k) = dispD4Symbol m k) ∧
+    (∀ {N : ℕ}, 0 < N →
+      ∀ (R : Fin N → (Fin 4 → ℝ) → (Fin 4 → ℝ)),
+      (∀ (j : Fin N) (k : Fin 4 → ℝ), normSq4 (R j k) = normSq4 k) →
+      ∀ (ω m dt : ℝ) (k : Fin 4 → ℝ),
+      0 < ω → 0 < dt → frameAveragedClockEq R ω m dt k →
+      0 < ω ^ 2 - normSq4 k - m ^ 2 ∧ ω ^ 2 - normSq4 k ≠ m ^ 2) ∧
+    (∀ (γ m dt : ℝ), 0 < γ → (γ * m) * recoilClockStep dt γ = m * dt) := by
+  refine ⟨normSq4_hurwitzQ5Mul, normSq4_hurwitzRot5Sq, ?_, ?_, ?_, ?_, ?_⟩
+  · simp only [hurwitzRot5Sq, kBoostWitness, Fin.val_zero, Fin.val_one]
+    constructor <;> norm_num
+  · intro k
+    exact ⟨normSq4_hadamardFrameEven k, normSq4_hadamardFrameOdd k,
+      quarticZ4Aniso_24cell_three_frame_average k⟩
+  · intro m R hR k
+    exact dispD4Symbol_invariant_of_normSq4 m R hR k
+  · intro N hN R hOrth ω m dt k hω hdt hEq
+    have hNpos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN
+    have hNne : (N : ℝ) ≠ 0 := ne_of_gt hNpos
+    have hSumConst :
+        (∑ j : Fin N, (m ^ 2 + normSq4 (R j k))) = (N : ℝ) * (m ^ 2 + normSq4 k) := by
+      have hCon :
+          (∑ j : Fin N, (m ^ 2 + normSq4 (R j k))) = ∑ _j : Fin N, (m ^ 2 + normSq4 k) :=
+        Finset.sum_congr rfl fun j _ => by rw [hOrth j k]
+      rw [hCon, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    have hAvg :
+        (1 / (N : ℝ)) * (∑ j : Fin N, (m ^ 2 + normSq4 (R j k))) = m ^ 2 + normSq4 k := by
+      rw [hSumConst]
+      calc
+        (1 / (N : ℝ)) * ((N : ℝ) * (m ^ 2 + normSq4 k)) =
+            ((N : ℝ) / (N : ℝ)) * (m ^ 2 + normSq4 k) := by ring
+        _ = 1 * (m ^ 2 + normSq4 k) := by rw [div_self hNne]
+        _ = m ^ 2 + normSq4 k := by ring
+    unfold frameAveragedClockEq at hEq
+    rw [hAvg] at hEq
+    have hProd : 0 < ω * dt := mul_pos hω hdt
+    have hLt := four_sin_sq_half_lt_sq (ω * dt) hProd
+    have hdtSq : 0 < dt ^ 2 := sq_pos_of_pos hdt
+    have hDiv : (4 / dt ^ 2) * (Real.sin (ω * dt / 2)) ^ 2 < ω ^ 2 := by
+      have hRewrite :
+          (4 / dt ^ 2) * (Real.sin (ω * dt / 2)) ^ 2 =
+            (4 * (Real.sin (ω * dt / 2)) ^ 2) / dt ^ 2 := by ring
+      rw [hRewrite, div_lt_iff₀ hdtSq]
+      have hSq : ω ^ 2 * dt ^ 2 = (ω * dt) ^ 2 := by ring
+      rw [hSq]
+      exact hLt
+    constructor
+    · linarith
+    · linarith
+  · exact thm_ddll_honest_scope_and_recoil_coupling_requirement.1
 
 end D4DynamicalLorentzLocking
 end Work

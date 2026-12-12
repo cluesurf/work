@@ -484,6 +484,67 @@ impl CompactWeightMatrix {
             }
         }
     }
+
+    /// Batched matvec over `xs`, decoding each BF16/F16 weight row ONCE across all vectors.
+    pub fn matvec_batch_f32(&self, xs: &[Vec<f32>]) -> Vec<Vec<f32>> {
+        let rows = self.rows();
+        let cols = self.cols();
+        let n_vec = xs.len();
+        if n_vec == 0 {
+            return Vec::new();
+        }
+        let by_row: Vec<Vec<f32>> = match self {
+            Self::Bf16 { data, .. } => {
+                let compute_row = |r: usize| -> Vec<f32> {
+                    let row = &data[r * cols..(r + 1) * cols];
+                    let row_f32: Vec<f32> = row
+                        .iter()
+                        .map(|&bits| f32::from_bits((bits as u32) << 16))
+                        .collect();
+                    xs.iter().map(|x| dot_f32(&row_f32, x)).collect()
+                };
+                if rows * cols >= 65_536 {
+                    (0..rows).into_par_iter().map(compute_row).collect()
+                } else {
+                    (0..rows).map(compute_row).collect()
+                }
+            }
+            Self::F16 { data, .. } => {
+                let compute_row = |r: usize| -> Vec<f32> {
+                    let row = &data[r * cols..(r + 1) * cols];
+                    let row_f32: Vec<f32> = row
+                        .iter()
+                        .map(|&bits| f16::from_bits(bits).to_f32())
+                        .collect();
+                    xs.iter().map(|x| dot_f32(&row_f32, x)).collect()
+                };
+                if rows * cols >= 65_536 {
+                    (0..rows).into_par_iter().map(compute_row).collect()
+                } else {
+                    (0..rows).map(compute_row).collect()
+                }
+            }
+            Self::F32 { data, .. } => {
+                let compute_row = |r: usize| -> Vec<f32> {
+                    let row = &data[r * cols..(r + 1) * cols];
+                    xs.iter().map(|x| dot_f32(row, x)).collect()
+                };
+                if rows * cols >= 65_536 {
+                    (0..rows).into_par_iter().map(compute_row).collect()
+                } else {
+                    (0..rows).map(compute_row).collect()
+                }
+            }
+        };
+
+        let mut outs = vec![vec![0.0_f32; rows]; n_vec];
+        for (r, vals) in by_row.iter().enumerate() {
+            for b in 0..n_vec {
+                outs[b][r] = vals[b];
+            }
+        }
+        outs
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -1838,7 +1899,7 @@ pub fn eval_perplexity_tokens<S: LayerWeightSource>(
         peak_rss = peak_rss.max(current_rss_mb());
     }
 
-    // Final norm + LM head projection one prediction position at a time (zero [N, vocab] logit bloat!)
+    // Final norm + LM head projection in compact token chunks so lm_head is streamed once per chunk
     let final_norm = source.load_final_norm()?;
     let lm_head = source.load_lm_head()?;
     let eps = cfg.rms_norm_eps as f32;
@@ -1848,20 +1909,33 @@ pub fn eval_perplexity_tokens<S: LayerWeightSource>(
     let mut top1_matches = vec![0usize; methods.len()];
     let mut top5_matches = vec![0usize; methods.len()];
 
+    let mut positions: Vec<(usize, usize, usize)> = Vec::with_capacity(total_predictions);
     for (s_idx, seq) in corpus.sequences.iter().enumerate() {
         for t in 0..(seq.len() - 1) {
-            let target = seq[t + 1];
-            let ref_h = rms_norm_vec(&method_hiddens[0][s_idx][t], &final_norm, eps);
-            let ref_logits = lm_head.matvec_f32(&ref_h);
-            let (ref_lsm, ref_top1, ref_top5) = log_softmax_f64_with_topk(&ref_logits);
+            positions.push((s_idx, t, seq[t + 1]));
+        }
+    }
+
+    let n_methods = methods.len();
+    let chunk_positions = (128 / n_methods.max(1)).max(1);
+    for pos_chunk in positions.chunks(chunk_positions) {
+        let mut batch_h: Vec<Vec<f32>> = Vec::with_capacity(pos_chunk.len() * n_methods);
+        for &(s_idx, t, _) in pos_chunk {
+            for m_idx in 0..n_methods {
+                batch_h.push(rms_norm_vec(&method_hiddens[m_idx][s_idx][t], &final_norm, eps));
+            }
+        }
+        let batch_logits = lm_head.matvec_batch_f32(&batch_h);
+
+        for (c_idx, &(_, _, target)) in pos_chunk.iter().enumerate() {
+            let base = c_idx * n_methods;
+            let (ref_lsm, ref_top1, ref_top5) = log_softmax_f64_with_topk(&batch_logits[base]);
             nll_sum[0] -= ref_lsm[target];
             top1_matches[0] += 1;
             top5_matches[0] += 1;
 
-            for m_idx in 1..methods.len() {
-                let mh = rms_norm_vec(&method_hiddens[m_idx][s_idx][t], &final_norm, eps);
-                let m_logits = lm_head.matvec_f32(&mh);
-                let (m_lsm, m_top1, _) = log_softmax_f64_with_topk(&m_logits);
+            for m_idx in 1..n_methods {
+                let (m_lsm, m_top1, _) = log_softmax_f64_with_topk(&batch_logits[base + m_idx]);
                 nll_sum[m_idx] -= m_lsm[target];
 
                 let mut kl = 0.0_f64;

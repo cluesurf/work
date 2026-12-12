@@ -131,6 +131,288 @@
     ],
     "z4_dynamical_delta_v_over_v": 0.1239995929654757
   },
+  "four_clock_liv_audit": {
+    "alpha_em": 0.0072973525692838015,
+    "alpha_strong_proxy": 0.1,
+    "async_live_d4_balanced": {
+      "async_delta_v_over_v": 0.030012172271458006,
+      "jitter_fraction": 0.15,
+      "lattice": "d4",
+      "max_causal_edge_skew_over_dt": 1.14875,
+      "max_rel_norm_drift": 2.206907057032433e-14,
+      "mean_dt": 0.04,
+      "policy": "hash_balanced_symmetric",
+      "side": 6,
+      "speed_by_axis": {
+        "axis_1000": 0.3488133364561047,
+        "axis_1100": 0.35509570813541014,
+        "axis_1111": 0.3594512539448724
+      },
+      "sync_baseline_delta_v_over_v": 0.03069794190856996,
+      "total_site_events": 55194,
+      "total_time": 1.12,
+      "update_order_liv_residual": 0.008646165814776372
+    },
+    "async_live_d4_ordered": {
+      "async_delta_v_over_v": 0.03112790130029538,
+      "jitter_fraction": 0.15,
+      "lattice": "d4",
+      "max_causal_edge_skew_over_dt": 1.149575,
+      "max_rel_norm_drift": 3.3000479357494317e-15,
+      "mean_dt": 0.04,
+      "policy": "lexicographic_ordered",
+      "side": 6,
+      "speed_by_axis": {
+        "axis_1000": 0.3512525871488558,
+        "axis_1100": 0.35772791322735575,
+        "axis_1111": 0.36236887299971554
+      },
+      "sync_baseline_delta_v_over_v": 0.03069794190856996,
+      "total_site_events": 55695,
+      "total_time": 1.12,
+      "update_order_liv_residual": 0.001029231821100305
+    },
+    "async_live_z4_balanced": {
+      "async_delta_v_over_v": 0.08705761505676857,
+      "jitter_fraction": 0.15,
+      "lattice": "z4",
+      "max_causal_edge_skew_over_dt": 1.1489,
+      "max_rel_norm_drift": 7.631630741837733e-15,
+      "mean_dt": 0.04,
+      "policy": "hash_balanced_symmetric",
+      "side": 6,
+      "speed_by_axis": {
+        "axis_1000": 0.42697787041693075,
+        "axis_1100": 0.4503160038696966,
+        "axis_1111": 0.46595797111055814
+      },
+      "sync_baseline_delta_v_over_v": 0.08813745439499052,
+      "total_site_events": 110319,
+      "total_time": 1.12,
+      "update_order_liv_residual": 0.00998532582923291
+    },
+    "async_live_z4_ordered": {
+      "async_delta_v_over_v": 0.08654157917278026,
+      "jitter_fraction": 0.15,
+      "lattice": "z4",
+      "max_causal_edge_skew_over_dt": 1.1499,
+      "max_rel_norm_drift": 8.04415132247761e-15,
+      "mean_dt": 0.04,
+      "policy": "lexicographic_ordered",
+      "side": 6,
+      "speed_by_axis": {
+        "axis_1000": 0.42829830543353814,
+        "axis_1100": 0.4517094670081326,
+        "axis_1111": 0.46716032358052084
+      },
+      "sync_baseline_delta_v_over_v": 0.08813745439499052,
+      "total_site_events": 111774,
+      "total_time": 1.12,
+      "update_order_liv_residual": 0.007430703604504185
+    },
+    "boost_velocity": 0.4,
+    "clock_dt": 0.45,
+    "head_to_head_table": [
+      {
+        "boost_foliation_delta_c_over_c": 0.013008495958304112,
+        "full_so31_boost_invariance_restored": false,
+        "k_ref": 0.4,
+        "lattice": "d4",
+        "radiative_1loop_spatial_alpha_em": 2.0968025118835437e-7,
+        "radiative_1loop_total_alpha_01": 0.00041694666106198625,
+        "radiative_1loop_total_alpha_em": 0.00003042606788354988,
+        "schedule": "fixed_synchronous",
+        "spatial_delta_c_over_c": 0.0000902697150071848,
+        "spatial_isotropy_restored": false,
+        "spatial_suppression_vs_fixed_same_lattice": 1.0
+      },
+      {
+        "boost_foliation_delta_c_over_c": 0.013043142125356288,
+        "full_so31_boost_invariance_restored": false,
+        "k_ref": 0.4,
+        "lattice": "z4",
+        "radiative_1loop_spatial_alpha_em": 0.00003506902626433177,
+        "radiative_1loop_total_alpha_01": 0.0008957480136436907,
+        "radiative_1loop_total_alpha_em": 0.00006536589068793647,
+        "schedule": "fixed_synchronous",
+        "spatial_delta_c_over_c": 0.015097611665950396,
+        "spatial_isotropy_restored": false,
+        "spatial_suppression_vs_fixed_same_lattice": 1.0
+      },
+      {
+        "boost_foliation_delta_c_over_c": 0.013008495958304112,
+        "full_so31_boost_invariance_restored": false,
+        "k_ref": 0.4,
+        "lattice": "d4",
+        "radiative_1loop_spatial_alpha_em": 0.000010832348553391359,
+        "radiative_1loop_total_alpha_01": 0.000562515457435019,
+        "radiative_1loop_total_alpha_em": 0.000041048736185752886,
+        "schedule": "asynchronous_event_driven",
+        "spatial_delta_c_over_c": 0.004663448327781465,
+        "spatial_isotropy_restored": false,
+        "spatial_suppression_vs_fixed_same_lattice": 0.01935685970174107
+      },
+      {
+        "boost_foliation_delta_c_over_c": 0.013043142125356288,
+        "full_so31_boost_invariance_restored": false,
+        "k_ref": 0.4,
+        "lattice": "z4",
+        "radiative_1loop_spatial_alpha_em": 0.000047336984853801046,
+        "radiative_1loop_total_alpha_01": 0.0010638632098465969,
+        "radiative_1loop_total_alpha_em": 0.00007763384927740575,
+        "schedule": "asynchronous_event_driven",
+        "spatial_delta_c_over_c": 0.02037910631942896,
+        "spatial_isotropy_restored": false,
+        "spatial_suppression_vs_fixed_same_lattice": 0.7408377692969141
+      },
+      {
+        "boost_foliation_delta_c_over_c": 0.013008495958304112,
+        "full_so31_boost_invariance_restored": false,
+        "k_ref": 0.4,
+        "lattice": "d4",
+        "radiative_1loop_spatial_alpha_em": 1.9273085458888263e-9,
+        "radiative_1loop_total_alpha_01": 0.0004140996978562212,
+        "radiative_1loop_total_alpha_em": 0.000030218314940907413,
+        "schedule": "poisson_sprinkled",
+        "spatial_delta_c_over_c": 8.297280844632965e-7,
+        "spatial_isotropy_restored": true,
+        "spatial_suppression_vs_fixed_same_lattice": 108.79433479171084
+      },
+      {
+        "boost_foliation_delta_c_over_c": 0.013043142125356288,
+        "full_so31_boost_invariance_restored": false,
+        "k_ref": 0.4,
+        "lattice": "z4",
+        "radiative_1loop_spatial_alpha_em": 3.3146506664011e-7,
+        "radiative_1loop_total_alpha_01": 0.0004197183731969638,
+        "radiative_1loop_total_alpha_em": 0.00003062832949024481,
+        "schedule": "poisson_sprinkled",
+        "spatial_delta_c_over_c": 0.0001426994527661176,
+        "spatial_isotropy_restored": true,
+        "spatial_suppression_vs_fixed_same_lattice": 105.80006701704154
+      },
+      {
+        "boost_foliation_delta_c_over_c": 0.013008495958304112,
+        "full_so31_boost_invariance_restored": false,
+        "k_ref": 0.4,
+        "lattice": "d4",
+        "radiative_1loop_spatial_alpha_em": 2.0108159706975886e-9,
+        "radiative_1loop_total_alpha_01": 0.00041410084220856014,
+        "radiative_1loop_total_alpha_em": 0.000030218398448332225,
+        "schedule": "hurwitz_odometer_full_s3",
+        "spatial_delta_c_over_c": 8.656789734752492e-7,
+        "spatial_isotropy_restored": true,
+        "spatial_suppression_vs_fixed_same_lattice": 104.27620142464477
+      },
+      {
+        "boost_foliation_delta_c_over_c": 0.013043142125356288,
+        "full_so31_boost_invariance_restored": false,
+        "k_ref": 0.4,
+        "lattice": "z4",
+        "radiative_1loop_spatial_alpha_em": 1.067685570267745e-6,
+        "radiative_1loop_total_alpha_01": 0.0004298072444230377,
+        "radiative_1loop_total_alpha_em": 0.000031364549993872446,
+        "schedule": "hurwitz_odometer_full_s3",
+        "spatial_delta_c_over_c": 0.0004596506900345885,
+        "spatial_isotropy_restored": true,
+        "spatial_suppression_vs_fixed_same_lattice": 32.845837052511136
+      }
+    ],
+    "honesty_boundary": "Spatial frame averaging (Poisson sprinkling or deterministic norm-5 Hurwitz LPS odometer) suppresses spatial dispersion anisotropy |Delta c(k_hat)/c| toward zero on both D_4 (starting at O(a^4)) and Z^4 (starting at O(a^2)), but every spatial SO(4) rotation commutes with the preferred temporal foliation u^mu = (1, 0, 0, 0) and leaves an O(dt^2) boost-frame radiative speed splitting nonzero; closing radiative LIV to astrophysical 10^-15 bounds requires boost-covariant 3+1D causal coupling or recoil-coupled proper-time dilation.",
+    "hurwitz_odometer_scaling": [
+      {
+        "d4_full_s3_delta_c_over_c": 0.000025275425450988592,
+        "d4_single_q5_all_axes_delta_c_over_c": 6.258177324426754e-6,
+        "d4_single_q5_intra_orbit_delta_c_over_c": 9.398237728030809e-7,
+        "d4_vs_z4_full_s3_ratio": 214.75757263574386,
+        "label": "lps_norm5_depth_1",
+        "n_frames": 6,
+        "z4_full_s3_delta_c_over_c": 0.005428089017190011,
+        "z4_single_q5_all_axes_delta_c_over_c": 0.008227369672613696,
+        "z4_single_q5_intra_orbit_delta_c_over_c": 0.00010516531306340201
+      },
+      {
+        "d4_full_s3_delta_c_over_c": 9.56133699733788e-6,
+        "d4_single_q5_all_axes_delta_c_over_c": 9.761266062720473e-7,
+        "d4_single_q5_intra_orbit_delta_c_over_c": 3.0926124282759255e-7,
+        "d4_vs_z4_full_s3_ratio": 70.08702536362823,
+        "label": "lps_norm5_depth_2",
+        "n_frames": 30,
+        "z4_full_s3_delta_c_over_c": 0.0006701256686426169,
+        "z4_single_q5_all_axes_delta_c_over_c": 0.007635969162624195,
+        "z4_single_q5_intra_orbit_delta_c_over_c": 0.00003460605360368713
+      },
+      {
+        "d4_full_s3_delta_c_over_c": 8.267701556548192e-6,
+        "d4_single_q5_all_axes_delta_c_over_c": 5.710045525886313e-7,
+        "d4_single_q5_intra_orbit_delta_c_over_c": 5.710045654621857e-7,
+        "d4_vs_z4_full_s3_ratio": 166.19911990102514,
+        "label": "lps_norm5_depth_3",
+        "n_frames": 150,
+        "z4_full_s3_delta_c_over_c": 0.0013740847223026452,
+        "z4_single_q5_all_axes_delta_c_over_c": 0.007600277609880557,
+        "z4_single_q5_intra_orbit_delta_c_over_c": 0.00006389489681796301
+      },
+      {
+        "d4_full_s3_delta_c_over_c": 8.656789734752492e-7,
+        "d4_single_q5_all_axes_delta_c_over_c": 1.621044148121779e-7,
+        "d4_single_q5_intra_orbit_delta_c_over_c": 1.346763767397161e-7,
+        "d4_vs_z4_full_s3_ratio": 530.9713001221814,
+        "label": "lps_norm5_depth_4",
+        "n_frames": 750,
+        "z4_full_s3_delta_c_over_c": 0.0004596506900345885,
+        "z4_single_q5_all_axes_delta_c_over_c": 0.0075637981685091815,
+        "z4_single_q5_intra_orbit_delta_c_over_c": 0.000015070165359683265
+      }
+    ],
+    "hurwitz_q5_cos_2theta": -0.6,
+    "hurwitz_spatial_suppression_vs_fixed_d4": 104.27620142464477,
+    "hurwitz_spatial_suppression_vs_fixed_z4": 32.845837052511136,
+    "k_ref": 0.4,
+    "persistent_boost_foliation_residual_d4": 0.013008495958304112,
+    "poisson_fitted_decay_exponent_d4": 0.5740229494429138,
+    "poisson_fitted_decay_exponent_z4": 0.4797021192481321,
+    "poisson_scaling": [
+      {
+        "d4_advantage_ratio": 126.90254138755462,
+        "d4_mean_delta_c_over_c": 6.237938885495583e-6,
+        "d4_rms_delta_c_over_c": 6.347929373619015e-6,
+        "n_samples": 64,
+        "temporal_exp_phase_damping": 0.9463627406180919,
+        "z4_mean_delta_c_over_c": 0.0007916102975896396,
+        "z4_rms_delta_c_over_c": 0.0008189951012698443
+      },
+      {
+        "d4_advantage_ratio": 152.00025938207605,
+        "d4_mean_delta_c_over_c": 3.1452669511263357e-6,
+        "d4_rms_delta_c_over_c": 3.2903321585870256e-6,
+        "n_samples": 256,
+        "temporal_exp_phase_damping": 0.9519214704238975,
+        "z4_mean_delta_c_over_c": 0.0004780813923970745,
+        "z4_rms_delta_c_over_c": 0.0005208601548130574
+      },
+      {
+        "d4_advantage_ratio": 176.973271154076,
+        "d4_mean_delta_c_over_c": 1.4275214811448687e-6,
+        "d4_rms_delta_c_over_c": 1.467252686706016e-6,
+        "n_samples": 1024,
+        "temporal_exp_phase_damping": 0.9506090344264533,
+        "z4_mean_delta_c_over_c": 0.000252633146160919,
+        "z4_rms_delta_c_over_c": 0.0002736531007869055
+      },
+      {
+        "d4_advantage_ratio": 171.98339484726696,
+        "d4_mean_delta_c_over_c": 8.297280844632965e-7,
+        "d4_rms_delta_c_over_c": 8.895421441256998e-7,
+        "n_samples": 2048,
+        "temporal_exp_phase_damping": 0.949815517276048,
+        "z4_mean_delta_c_over_c": 0.0001426994527661176,
+        "z4_rms_delta_c_over_c": 0.00014782540025231326
+      }
+    ],
+    "recoil_mitigated_boost_residual_d4": 0.01089299279382594,
+    "rest_mass": 0.6
+  },
   "frame_locking_boost_audit": {
     "boost_sweep": [
       {
@@ -205,7 +487,7 @@
   },
   "mode": "smoke",
   "module": "d4-dynamical-lorentz",
-  "report_sha256": "fab67c02b1be59a844b0af65f066ce51ce149b812da55f570119e4b060b53f90",
+  "report_sha256": "127e016fc70a64f927789da517c5fb7c6d58596755328c5b2cfef4c456ab9df5",
   "survival_d4": {
     "dt": 0.04,
     "final_energy": {

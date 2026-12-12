@@ -8,9 +8,9 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Curved-Space `D_4` Induced-Gravity Sign, Sakharov-Kabat Spin Sums, and Modular-Weight Partition
+# Curved-Space `D_4` Induced-Gravity Sign, Sakharov-Kabat Spin Sums, Unified Phase Boundary, and Modular-Weight Separation
 
-Scope: Four constructive rational and algebraic theorems auditing induced-gravity signs on curved
+Scope: Five constructive rational and algebraic theorems auditing induced-gravity signs on curved
 4D `D_4` complexes and modular-Hamiltonian locality boundaries:
 (1) Exact Sakharov scalar Seeley-DeWitt `a_1` coefficient `sakharovScalarCoeff(xi) = 1/6 - xi`,
     proving strict positivity (attractive induced gravity) iff `xi < 1/6`, exact vanishing at the
@@ -25,20 +25,27 @@ Scope: Four constructive rational and algebraic theorems auditing induced-gravit
     (`N_bare < 0`) with `N_s` scalars of coupling `xi` gives strictly attractive `N_eff > 0` iff
     `N_s > -N_bare / (1 - 6 xi)` (for `xi < 1/6`), simplifying to `N_s > -N_bare` at `xi = 0`,
     while conformal scalars (`xi = 1/6`) leave `N_bare` unchanged;
-(4) Exact orthogonal modular-Hamiltonian Frobenius-weight partition `w_1 + w_2 + w_nonlocal = w_total`,
-    proving `0 <= w_nonlocal / w_total <= 1` and vanishing iff `w_nonlocal = 0` (2-local `K`),
-    together with an explicit scope boundary separating positive `a_1` induced-gravity sign from
-    nonlinear 4D Einstein dynamics and discrete diffeomorphism invariance.
+(4) Exact five-weight orthogonal modular-Hamiltonian Frobenius partition
+    `w_0 + w_1 + w_2 + w_3 + w_4 = fullModularWeight`, proving `0 <= (w_3 + w_4) / w_traceless <= 1`,
+    vanishing iff `w_3 = 0 ∧ w_4 = 0` (2-local `K`), and a genuine two-model separation exhibiting
+    two concrete normalized models (`localGibbsModel` with `w_3 = w_4 = 0` vs `dynamicQuenchModel`
+    with `w_3 > 0`, `w_4 > 0`, both satisfying `w_0 + w_1 + w_2 + w_3 + w_4 = 1`);
+(5) Exact unified curved-overlap phase-boundary theorem characterizing
+    `N_eff^{total}(N_f, N_g, N_s, xi_H, n_ov; includeKabat) > 0 ↔ xi_H < xi_H^{crit}`, exact zero
+    crossing, exact `-N_g / N_s` Kabat contact shift, continuum recovery at `n_ov = 2`, and exact
+    rational continuum thresholds for minimal SM, SM + `3 nu_R`, minimal `SU(5)`, minimal `SO(10)`,
+    and scalar-augmented SM.
 
 Does not prove: Nonlinear 4D Einstein field equations from a discrete lattice, discrete
 diffeomorphism invariance `Diff(M)`, continuum unquenched convergence of lattice induced gravity,
 or locality of modular Hamiltonians in interacting many-body dynamics (all remain candidly OPEN).
 
-Four public headline theorems:
+Five public headline theorems:
 1. `Work.CurvedD4InducedGravitySign.thm_cdig_sakharov_scalar_conformal_sign_flip`
 2. `Work.CurvedD4InducedGravitySign.thm_cdig_sm_spin_sum_minimal_vs_conformal_and_kabat`
 3. `Work.CurvedD4InducedGravitySign.thm_cdig_overlap_effective_neff_sign_cancellation_threshold`
-4. `Work.CurvedD4InducedGravitySign.thm_cdig_modular_weight_partition_and_scope_boundary`
+4. `Work.CurvedD4InducedGravitySign.thm_cdig_modular_weight_partition_and_two_model_separation`
+5. `Work.CurvedD4InducedGravitySign.thm_cdig_unified_overlap_phase_boundary`
 -/
 
 set_option autoImplicit false
@@ -217,88 +224,351 @@ theorem thm_cdig_overlap_effective_neff_sign_cancellation_threshold :
     unfold minimalScalarCombinedNeff
     linarith
 
-/-! ## Section 4: Orthogonal Modular-Weight Partition & Scope Boundary -/
+/-! ## Section 4: Five-Weight Orthogonal Modular Partition & Genuine Two-Model Separation -/
 
-/-- Exact total traceless Frobenius weight `w_total = w_1 + w_2 + w_nonlocal` for the
-orthogonal 1-body, 2-body, and `>= 3`-body decomposition of a modular Hamiltonian `K`. -/
-def modularWeightTotal (w1 w2 wNonlocal : ℚ) : ℚ :=
-  w1 + w2 + wNonlocal
+/-- Exact orthogonal Pauli-string Frobenius weight profile `(w_0, w_1, w_2, w_3, w_4)`
+of a modular Hamiltonian `K = -log rho_A` separating identity (`w_0`), 1-body (`w_1`),
+2-body (`w_2`), 3-body (`w_3`), and `>= 4`-body (`w_4`) contributions. -/
+structure ModularWeightProfile where
+  w0 : ℚ
+  w1 : ℚ
+  w2 : ℚ
+  w3 : ℚ
+  w4 : ℚ
 
-/-- Nonlocal (`>= 3`-body) fraction `w_nonlocal / w_total` of the traceless modular weight. -/
-def nonlocalModularFraction (w1 w2 wNonlocal : ℚ) : ℚ :=
-  wNonlocal / modularWeightTotal w1 w2 wNonlocal
+/-- Full Parseval Frobenius weight `w_0 + w_1 + w_2 + w_3 + w_4`. -/
+def fullModularWeight (p : ModularWeightProfile) : ℚ :=
+  p.w0 + p.w1 + p.w2 + p.w3 + p.w4
 
-/-- Candid epistemic scope record separating a positive `a_1` induced-gravity sign from
-unproved nonlinear 4D Einstein dynamics and discrete diffeomorphism invariance. -/
-structure InducedGravityScopeBoundary where
-  positiveA1SignEstablished : Bool
-  nonlinear4DEinsteinDynamicsProved : Bool
-  discreteDiffeomorphismInvarianceProved : Bool
-  localModularInInteractingDynamicsProved : Bool
-deriving DecidableEq, Repr
+/-- Exact traceless Frobenius weight `w_1 + w_2 + w_3 + w_4`. -/
+def tracelessModularWeight (p : ModularWeightProfile) : ℚ :=
+  p.w1 + p.w2 + p.w3 + p.w4
 
-/-- Verified scope record for the curved-space `D_4` induced-gravity audit. -/
-def canonicalScopeBoundary : InducedGravityScopeBoundary :=
-  { positiveA1SignEstablished := true
-    nonlinear4DEinsteinDynamicsProved := false
-    discreteDiffeomorphismInvarianceProved := false
-    localModularInInteractingDynamicsProved := false }
+/-- Nonlocal (`>= 3`-body) Frobenius weight `w_3 + w_4`. -/
+def nonlocalBodyWeight (p : ModularWeightProfile) : ℚ :=
+  p.w3 + p.w4
 
-/-- Theorem 4: Exact orthogonal modular-weight partition `w_1 + w_2 + w_nonlocal = w_total`,
-proving `0 <= w_nonlocal / w_total <= 1`, vanishing iff `w_nonlocal = 0` (2-local `K`),
-strict positivity whenever `w_nonlocal > 0`, and explicit separation between positive `a_1`
-sign and unproved nonlinear 4D Einstein / `Diff(M)` dynamics. -/
-theorem thm_cdig_modular_weight_partition_and_scope_boundary :
-    (∀ w1 w2 wNonlocal : ℚ,
-      w1 + w2 + wNonlocal = modularWeightTotal w1 w2 wNonlocal) ∧
-    (∀ w1 w2 wNonlocal : ℚ,
-      0 ≤ w1 → 0 ≤ w2 → 0 ≤ wNonlocal → 0 < modularWeightTotal w1 w2 wNonlocal →
-      0 ≤ nonlocalModularFraction w1 w2 wNonlocal ∧
-      nonlocalModularFraction w1 w2 wNonlocal ≤ 1 ∧
-      (nonlocalModularFraction w1 w2 wNonlocal = 0 ↔ wNonlocal = 0)) ∧
-    (∀ w1 w2 wNonlocal : ℚ,
-      0 ≤ w1 → 0 ≤ w2 → 0 < wNonlocal →
-      0 < nonlocalModularFraction w1 w2 wNonlocal) ∧
-    (∀ w1 w2 : ℚ, modularWeightTotal w1 w2 0 = w1 + w2) ∧
-    canonicalScopeBoundary.positiveA1SignEstablished = true ∧
-    canonicalScopeBoundary.nonlinear4DEinsteinDynamicsProved = false ∧
-    canonicalScopeBoundary.discreteDiffeomorphismInvarianceProved = false ∧
-    canonicalScopeBoundary.localModularInInteractingDynamicsProved = false := by
-  refine ⟨?_, ?_, ?_, ?_, rfl, rfl, rfl, rfl⟩
-  · intro w1 w2 wNonlocal
+/-- Nonlocal fraction `(w_3 + w_4) / (w_1 + w_2 + w_3 + w_4)` of the traceless modular weight. -/
+def profileNonlocalFraction (p : ModularWeightProfile) : ℚ :=
+  nonlocalBodyWeight p / tracelessModularWeight p
+
+/-- Normalization predicate: all five weights are nonnegative and sum to `1`. -/
+def isNormalizedProfile (p : ModularWeightProfile) : Prop :=
+  0 ≤ p.w0 ∧ 0 ≤ p.w1 ∧ 0 ≤ p.w2 ∧ 0 ≤ p.w3 ∧ 0 ≤ p.w4 ∧ fullModularWeight p = 1
+
+/-- Strictly 2-local modular Hamiltonian predicate (`w_3 = 0` and `w_4 = 0`). -/
+def isTwoLocalProfile (p : ModularWeightProfile) : Prop :=
+  p.w3 = 0 ∧ p.w4 = 0
+
+/-- Concrete normalized local 2-body Gibbs model (`w_0 + w_1 + w_2 = 1`, `w_3 = w_4 = 0`). -/
+def localGibbsModel : ModularWeightProfile :=
+  { w0 := 3 / 5, w1 := 1 / 10, w2 := 3 / 10, w3 := 0, w4 := 0 }
+
+/-- Concrete normalized dynamical quench model (`w_0 + w_1 + w_2 + w_3 + w_4 = 1`,
+`w_3 > 0`, `w_4 > 0`). -/
+def dynamicQuenchModel : ModularWeightProfile :=
+  { w0 := 1 / 2, w1 := 1 / 10, w2 := 1 / 5, w3 := 3 / 20, w4 := 1 / 20 }
+
+/-- Theorem 4: Exact five-weight orthogonal modular-Hamiltonian partition
+`w_0 + w_1 + w_2 + w_3 + w_4 = fullModularWeight`, proving `0 <= (w_3 + w_4) / w_traceless <= 1`,
+vanishing iff `w_3 = 0 ∧ w_4 = 0`, strict positivity whenever `w_3 > 0`, and a genuine two-model
+separation exhibiting two explicit normalized models (`localGibbsModel` with `w_3 = w_4 = 0` vs
+`dynamicQuenchModel` with `w_3 > 0` and `w_4 > 0`) proving that Parseval normalization alone does
+not force 2-locality of `K`. -/
+theorem thm_cdig_modular_weight_partition_and_two_model_separation :
+    (∀ p : ModularWeightProfile,
+      p.w0 + p.w1 + p.w2 + p.w3 + p.w4 = fullModularWeight p) ∧
+    (∀ p : ModularWeightProfile,
+      0 ≤ p.w1 → 0 ≤ p.w2 → 0 ≤ p.w3 → 0 ≤ p.w4 → 0 < tracelessModularWeight p →
+      0 ≤ profileNonlocalFraction p ∧
+      profileNonlocalFraction p ≤ 1 ∧
+      (profileNonlocalFraction p = 0 ↔ isTwoLocalProfile p)) ∧
+    (∀ p : ModularWeightProfile,
+      0 ≤ p.w1 → 0 ≤ p.w2 → 0 ≤ p.w4 → 0 < p.w3 →
+      0 < profileNonlocalFraction p) ∧
+    (isNormalizedProfile localGibbsModel ∧
+      isTwoLocalProfile localGibbsModel ∧
+      localGibbsModel.w3 = 0 ∧
+      profileNonlocalFraction localGibbsModel = 0) ∧
+    (isNormalizedProfile dynamicQuenchModel ∧
+      ¬ isTwoLocalProfile dynamicQuenchModel ∧
+      0 < dynamicQuenchModel.w3 ∧
+      0 < dynamicQuenchModel.w4 ∧
+      profileNonlocalFraction dynamicQuenchModel = 2 / 5 ∧
+      0 < profileNonlocalFraction dynamicQuenchModel) ∧
+    (∃ pLocal pQuench : ModularWeightProfile,
+      isNormalizedProfile pLocal ∧
+      isNormalizedProfile pQuench ∧
+      isTwoLocalProfile pLocal ∧
+      ¬ isTwoLocalProfile pQuench ∧
+      pLocal.w3 = 0 ∧
+      0 < pQuench.w3) := by
+  have hLocalNorm : isNormalizedProfile localGibbsModel := by
+    unfold isNormalizedProfile fullModularWeight localGibbsModel
+    dsimp only
+    norm_num
+  have hLocalTwo : isTwoLocalProfile localGibbsModel := by
+    unfold isTwoLocalProfile localGibbsModel
+    dsimp only
+    exact ⟨rfl, rfl⟩
+  have hQuenchNorm : isNormalizedProfile dynamicQuenchModel := by
+    unfold isNormalizedProfile fullModularWeight dynamicQuenchModel
+    dsimp only
+    norm_num
+  have hQuenchNotTwo : ¬ isTwoLocalProfile dynamicQuenchModel := by
+    intro h
+    have h3 : dynamicQuenchModel.w3 = 0 := h.1
+    unfold dynamicQuenchModel at h3
+    dsimp only at h3
+    norm_num at h3
+  have hQuenchW3Pos : 0 < dynamicQuenchModel.w3 := by
+    unfold dynamicQuenchModel
+    dsimp only
+    norm_num
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro p
     rfl
-  · intro w1 w2 wNonlocal hw1 hw2 hwnl htot
-    unfold nonlocalModularFraction
-    have hne : modularWeightTotal w1 w2 wNonlocal ≠ 0 := ne_of_gt htot
-    have hinv : 0 < (modularWeightTotal w1 w2 wNonlocal)⁻¹ := by positivity
+  · intro p hw1 hw2 hw3 hw4 htot
+    unfold profileNonlocalFraction
+    have hnl_nonneg : 0 ≤ nonlocalBodyWeight p := by
+      unfold nonlocalBodyWeight
+      linarith
+    have hne : tracelessModularWeight p ≠ 0 := ne_of_gt htot
+    have hinv : 0 < (tracelessModularWeight p)⁻¹ := by positivity
     have hcancel :
-        modularWeightTotal w1 w2 wNonlocal * (modularWeightTotal w1 w2 wNonlocal)⁻¹ = 1 :=
+        tracelessModularWeight p * (tracelessModularWeight p)⁻¹ = 1 :=
       mul_inv_cancel₀ hne
     have hdiv :
-        wNonlocal / modularWeightTotal w1 w2 wNonlocal =
-          wNonlocal * (modularWeightTotal w1 w2 wNonlocal)⁻¹ := div_eq_mul_inv _ _
-    have hle : wNonlocal ≤ modularWeightTotal w1 w2 wNonlocal := by
-      unfold modularWeightTotal
+        nonlocalBodyWeight p / tracelessModularWeight p =
+          nonlocalBodyWeight p * (tracelessModularWeight p)⁻¹ := div_eq_mul_inv _ _
+    have hle : nonlocalBodyWeight p ≤ tracelessModularWeight p := by
+      unfold nonlocalBodyWeight tracelessModularWeight
       linarith
     refine ⟨by positivity, ?_, ?_⟩
     · nlinarith [hle, hinv, hcancel, hdiv]
     · constructor
       · intro hzero
         have hmul :
-            (wNonlocal / modularWeightTotal w1 w2 wNonlocal) *
-              modularWeightTotal w1 w2 wNonlocal = wNonlocal :=
-          div_mul_cancel₀ wNonlocal hne
+            (nonlocalBodyWeight p / tracelessModularWeight p) *
+              tracelessModularWeight p = nonlocalBodyWeight p :=
+          div_mul_cancel₀ (nonlocalBodyWeight p) hne
         rw [hzero, zero_mul] at hmul
-        exact hmul.symm
-      · intro hzero
-        rw [hzero, zero_div]
-  · intro w1 w2 wNonlocal hw1 hw2 hwnl
-    unfold nonlocalModularFraction modularWeightTotal
-    have htot : 0 < w1 + w2 + wNonlocal := by linarith
+        have hsum : p.w3 + p.w4 = 0 := by
+          unfold nonlocalBodyWeight at hmul
+          linarith
+        unfold isTwoLocalProfile
+        exact ⟨by linarith, by linarith⟩
+      · intro htwo
+        unfold isTwoLocalProfile at htwo
+        unfold nonlocalBodyWeight
+        rw [htwo.1, htwo.2]
+        norm_num
+  · intro p hw1 hw2 hw4 hw3
+    unfold profileNonlocalFraction nonlocalBodyWeight tracelessModularWeight
+    have hnl : 0 < p.w3 + p.w4 := by linarith
+    have htot : 0 < p.w1 + p.w2 + p.w3 + p.w4 := by linarith
     positivity
-  · intro w1 w2
-    unfold modularWeightTotal
+  · refine ⟨hLocalNorm, hLocalTwo, rfl, ?_⟩
+    unfold profileNonlocalFraction nonlocalBodyWeight tracelessModularWeight localGibbsModel
+    dsimp only
+    norm_num
+  · refine ⟨hQuenchNorm, hQuenchNotTwo, hQuenchW3Pos, ?_, ?_, ?_⟩
+    · unfold dynamicQuenchModel
+      dsimp only
+      norm_num
+    · unfold profileNonlocalFraction nonlocalBodyWeight tracelessModularWeight dynamicQuenchModel
+      dsimp only
+      norm_num
+    · unfold profileNonlocalFraction nonlocalBodyWeight tracelessModularWeight dynamicQuenchModel
+      dsimp only
+      norm_num
+  · exact ⟨localGibbsModel, dynamicQuenchModel,
+      hLocalNorm, hQuenchNorm, hLocalTwo, hQuenchNotTwo, rfl, hQuenchW3Pos⟩
+
+/-! ## Section 5: Unified Curved-Overlap Phase Boundary & Kabat Contact Shift -/
+
+/-- Gauge vector coefficient in the induced-gravity spin sum:
+`-4` with the Kabat contact term (`-6 N_g`) vs `+2` in the bulk-only convention. -/
+def gaugeVectorCoeff (includeKabat : Bool) : ℚ :=
+  if includeKabat then -(4 : ℚ) else 2
+
+/-- Unified curved-overlap effective induced-gravity coefficient `N_eff^{total}` combining
+`nS` real scalars of nonminimal coupling `xiH`, `nF` Dirac-equivalent fermions each carrying
+discrete curved-overlap coefficient `nOv`, and `nG` gauge vectors with Kabat contact switch. -/
+def unifiedCurvedOverlapNeff
+    (nF nG nS xiH nOv : ℚ) (includeKabat : Bool) : ℚ :=
+  nS * (1 - 6 * xiH) + nF * nOv + gaugeVectorCoeff includeKabat * nG
+
+/-- Exact critical Higgs nonminimal coupling `xi_H^{crit}` where `N_eff^{total} = 0`
+for `nS > 0`. -/
+def unifiedCriticalXiH
+    (nF nG nS nOv : ℚ) (includeKabat : Bool) : ℚ :=
+  (1 : ℚ) / 6 + (nF * nOv + gaugeVectorCoeff includeKabat * nG) / (6 * nS)
+
+/-- Theorem 5: Exact unified curved-overlap attractive/repulsive phase boundary:
+for all `nS > 0` and both Kabat contact switches (`true` / `false`),
+`N_eff^{total}(nF, nG, nS, xiH, nOv) > 0 ↔ xiH < xi_H^{crit}`, exact vanishing occurs at
+`xiH = xi_H^{crit}`, including the Kabat contact term shifts `N_eff^{total}` by `-6 nG` and
+shifts `xi_H^{crit}` downward by `nG / nS`, setting `nOv = 2` recovers the continuum
+Sakharov-Kabat and bulk-only spin sums, and the five benchmark continuum thresholds
+(minimal SM, SM + `3 nu_R`, minimal `SU(5)`, minimal `SO(10)`, and scalar-augmented SM)
+evaluate to exact rationals `1/24`, `1/6`, `-1/12`, `-5/58`, and `13/96`. -/
+theorem thm_cdig_unified_overlap_phase_boundary :
+    (∀ (nF nG nS xiH nOv : ℚ) (includeKabat : Bool), 0 < nS →
+      (0 < unifiedCurvedOverlapNeff nF nG nS xiH nOv includeKabat ↔
+        xiH < unifiedCriticalXiH nF nG nS nOv includeKabat)) ∧
+    (∀ (nF nG nS nOv : ℚ) (includeKabat : Bool), nS ≠ 0 →
+      unifiedCurvedOverlapNeff nF nG nS
+        (unifiedCriticalXiH nF nG nS nOv includeKabat) nOv includeKabat = 0) ∧
+    (∀ (nF nG nS xiH nOv : ℚ),
+      unifiedCurvedOverlapNeff nF nG nS xiH nOv true =
+        unifiedCurvedOverlapNeff nF nG nS xiH nOv false - 6 * nG) ∧
+    (∀ (nF nG nS nOv : ℚ), nS ≠ 0 →
+      unifiedCriticalXiH nF nG nS nOv true =
+        unifiedCriticalXiH nF nG nS nOv false - nG / nS) ∧
+    (∀ (nF nG nS xiH : ℚ),
+      unifiedCurvedOverlapNeff nF nG nS xiH 2 true =
+        sakharovKabatSpinSum nS nF nG xiH ∧
+      unifiedCurvedOverlapNeff nF nG nS xiH 2 false =
+        bulkOnlySpinSum nS nF nG xiH) ∧
+    unifiedCriticalXiH (45 / 2) 12 4 2 true = 1 / 24 ∧
+    unifiedCriticalXiH 24 12 4 2 true = 1 / 6 ∧
+    unifiedCriticalXiH (45 / 2) 24 34 2 true = -(1 / 12) ∧
+    unifiedCriticalXiH 24 45 87 2 true = -(5 / 58) ∧
+    unifiedCriticalXiH (45 / 2) 12 16 2 true = 13 / 96 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro nF nG nS xiH nOv includeKabat hnS
+    have h6nS : 0 < 6 * nS := by linarith
+    have hne : 6 * nS ≠ 0 := ne_of_gt h6nS
+    have hmul :
+        ((nF * nOv + gaugeVectorCoeff includeKabat * nG) / (6 * nS)) * (6 * nS) =
+          nF * nOv + gaugeVectorCoeff includeKabat * nG :=
+      div_mul_cancel₀ (nF * nOv + gaugeVectorCoeff includeKabat * nG) hne
+    have hcrit :
+        unifiedCriticalXiH nF nG nS nOv includeKabat * (6 * nS) =
+          nS + (nF * nOv + gaugeVectorCoeff includeKabat * nG) := by
+      unfold unifiedCriticalXiH
+      have h1 :
+          ((1 : ℚ) / 6 + (nF * nOv + gaugeVectorCoeff includeKabat * nG) / (6 * nS)) *
+              (6 * nS) =
+            nS + ((nF * nOv + gaugeVectorCoeff includeKabat * nG) / (6 * nS)) * (6 * nS) := by
+        ring
+      linarith [h1, hmul]
+    have hfactor :
+        unifiedCurvedOverlapNeff nF nG nS xiH nOv includeKabat =
+          (unifiedCriticalXiH nF nG nS nOv includeKabat - xiH) * (6 * nS) := by
+      have hexp :
+          (unifiedCriticalXiH nF nG nS nOv includeKabat - xiH) * (6 * nS) =
+            unifiedCriticalXiH nF nG nS nOv includeKabat * (6 * nS) - 6 * nS * xiH := by
+        ring
+      have hneff :
+          unifiedCurvedOverlapNeff nF nG nS xiH nOv includeKabat =
+            nS + (nF * nOv + gaugeVectorCoeff includeKabat * nG) - 6 * nS * xiH := by
+        unfold unifiedCurvedOverlapNeff
+        ring
+      linarith [hexp, hneff, hcrit]
+    constructor
+    · intro h
+      rw [hfactor] at h
+      nlinarith [h, h6nS]
+    · intro h
+      rw [hfactor]
+      nlinarith [h, h6nS]
+  · intro nF nG nS nOv includeKabat hnS
+    have hne : 6 * nS ≠ 0 := by
+      intro h
+      apply hnS
+      linarith
+    have hmul :
+        ((nF * nOv + gaugeVectorCoeff includeKabat * nG) / (6 * nS)) * (6 * nS) =
+          nF * nOv + gaugeVectorCoeff includeKabat * nG :=
+      div_mul_cancel₀ (nF * nOv + gaugeVectorCoeff includeKabat * nG) hne
+    unfold unifiedCurvedOverlapNeff unifiedCriticalXiH
+    have hexp :
+        nS * (1 - 6 * ((1 : ℚ) / 6 +
+            (nF * nOv + gaugeVectorCoeff includeKabat * nG) / (6 * nS))) +
+            nF * nOv + gaugeVectorCoeff includeKabat * nG =
+          (nF * nOv + gaugeVectorCoeff includeKabat * nG) -
+            ((nF * nOv + gaugeVectorCoeff includeKabat * nG) / (6 * nS)) * (6 * nS) := by
+      ring
+    linarith [hexp, hmul]
+  · intro nF nG nS xiH nOv
+    unfold unifiedCurvedOverlapNeff gaugeVectorCoeff
+    dsimp only
     ring
+  · intro nF nG nS nOv hnS
+    have hne6 : 6 * nS ≠ 0 := by
+      intro h
+      apply hnS
+      linarith
+    have hinv6 : (6 * nS) * (6 * nS)⁻¹ = 1 := mul_inv_cancel₀ hne6
+    have hL :
+        ((nF * nOv + gaugeVectorCoeff true * nG) / (6 * nS)) * (6 * nS) =
+          nF * nOv - 4 * nG := by
+      rw [div_mul_cancel₀ _ hne6]
+      unfold gaugeVectorCoeff
+      dsimp only
+      ring
+    have hR :
+        ((nF * nOv + gaugeVectorCoeff false * nG) / (6 * nS)) * (6 * nS) =
+          nF * nOv + 2 * nG := by
+      rw [div_mul_cancel₀ _ hne6]
+      unfold gaugeVectorCoeff
+      dsimp only
+      ring
+    have hG : (nG / nS) * (6 * nS) = 6 * nG := by
+      have h1 : (nG / nS) * (6 * nS) = 6 * ((nG / nS) * nS) := by ring
+      rw [h1, div_mul_cancel₀ nG hnS]
+    have hmulEq :
+        unifiedCriticalXiH nF nG nS nOv true * (6 * nS) =
+          (unifiedCriticalXiH nF nG nS nOv false - nG / nS) * (6 * nS) := by
+      unfold unifiedCriticalXiH
+      have h1 :
+          ((1 : ℚ) / 6 + (nF * nOv + gaugeVectorCoeff true * nG) / (6 * nS)) * (6 * nS) =
+            nS + ((nF * nOv + gaugeVectorCoeff true * nG) / (6 * nS)) * (6 * nS) := by
+        ring
+      have h2 :
+          (((1 : ℚ) / 6 + (nF * nOv + gaugeVectorCoeff false * nG) / (6 * nS)) - nG / nS) *
+              (6 * nS) =
+            nS + ((nF * nOv + gaugeVectorCoeff false * nG) / (6 * nS)) * (6 * nS) -
+              (nG / nS) * (6 * nS) := by
+        ring
+      linarith [h1, h2, hL, hR, hG]
+    calc
+      unifiedCriticalXiH nF nG nS nOv true
+          = unifiedCriticalXiH nF nG nS nOv true * ((6 * nS) * (6 * nS)⁻¹) := by
+              rw [hinv6, mul_one]
+      _ = (unifiedCriticalXiH nF nG nS nOv true * (6 * nS)) * (6 * nS)⁻¹ := by
+              ring
+      _ = ((unifiedCriticalXiH nF nG nS nOv false - nG / nS) * (6 * nS)) * (6 * nS)⁻¹ := by
+              rw [hmulEq]
+      _ = (unifiedCriticalXiH nF nG nS nOv false - nG / nS) * ((6 * nS) * (6 * nS)⁻¹) := by
+              ring
+      _ = unifiedCriticalXiH nF nG nS nOv false - nG / nS := by
+              rw [hinv6, mul_one]
+  · intro nF nG nS xiH
+    constructor
+    · unfold unifiedCurvedOverlapNeff gaugeVectorCoeff sakharovKabatSpinSum
+      dsimp only
+      ring
+    · unfold unifiedCurvedOverlapNeff gaugeVectorCoeff bulkOnlySpinSum
+      dsimp only
+      ring
+  · unfold unifiedCriticalXiH gaugeVectorCoeff
+    dsimp only
+    norm_num
+  · unfold unifiedCriticalXiH gaugeVectorCoeff
+    dsimp only
+    norm_num
+  · unfold unifiedCriticalXiH gaugeVectorCoeff
+    dsimp only
+    norm_num
+  · unfold unifiedCriticalXiH gaugeVectorCoeff
+    dsimp only
+    norm_num
+  · unfold unifiedCriticalXiH gaugeVectorCoeff
+    dsimp only
+    norm_num
 
 end CurvedD4InducedGravitySign
 end Work

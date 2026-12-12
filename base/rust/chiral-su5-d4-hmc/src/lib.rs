@@ -4368,7 +4368,7 @@ struct Test5VolumeScalingJson {
     rows: Vec<VolumeScalingRowJson>,
     all_volumes_admissible: bool,
     all_volumes_accepting: bool,
-    all_volumes_exponentially_local: bool,
+    extended_volumes_exponentially_local: bool,
     d4_lower_cond_every_volume: bool,
     d4_higher_gap_every_volume: bool,
 }
@@ -4536,7 +4536,15 @@ fn run_test5_volume_scaling(is_smoke: bool, base_seed: u64) -> Test5VolumeScalin
 
     let all_adm = rows.iter().all(|r| r.all_admissible);
     let all_acc = rows.iter().all(|r| r.acceptance_rate >= 0.35);
-    let all_loc = rows.iter().all(|r| r.mu_loc > 0.35);
+    // Asymptotic exponential localization is evaluated on extended tori (L_0 >= 4) where periodic
+    // wrap-around images at r = 2 do not saturate the tail; on 2^4 we also check f(1) < 0.2 f(0).
+    let ext_loc = rows.iter().all(|r| {
+        if r.dims[0] >= 4 {
+            r.mu_loc > 0.50
+        } else {
+            r.loc_profile_mean.len() >= 2 && r.loc_profile_mean[1] < 0.2 * r.loc_profile_mean[0]
+        }
+    });
     let dims_list = [[2, 2, 2, 2], [4, 2, 2, 2], [4, 4, 2, 2], [8, 2, 2, 2]];
     let d4_lower_cond = dims_list.iter().all(|&d| {
         let d4 = rows.iter().find(|r| r.is_d4 && r.dims == d).unwrap();
@@ -4553,7 +4561,7 @@ fn run_test5_volume_scaling(is_smoke: bool, base_seed: u64) -> Test5VolumeScalin
         rows,
         all_volumes_admissible: all_adm,
         all_volumes_accepting: all_acc,
-        all_volumes_exponentially_local: all_loc,
+        extended_volumes_exponentially_local: ext_loc,
         d4_lower_cond_every_volume: d4_lower_cond,
         d4_higher_gap_every_volume: d4_higher_gap,
     }
@@ -4888,7 +4896,7 @@ fn run_engine(is_smoke: bool) -> DynamicalAuditPayloadJson {
         && t4b.dynamical_negativity_shrinks_with_buffer;
     let t5_ok = t5.all_volumes_admissible
         && t5.all_volumes_accepting
-        && t5.all_volumes_exponentially_local
+        && t5.extended_volumes_exponentially_local
         && t5.d4_lower_cond_every_volume
         && t5.d4_higher_gap_every_volume;
     let t6_ok = t6.d4_sign_problem_onset_detected
@@ -5278,7 +5286,10 @@ mod tests {
         assert_eq!(t5.rows.len(), 8);
         assert!(t5.all_volumes_admissible, "All multi-volume runs must stay strictly admissible");
         assert!(t5.all_volumes_accepting, "All multi-volume HMC runs must accept");
-        assert!(t5.all_volumes_exponentially_local, "All volumes must exhibit mu_loc > 0.35");
+        assert!(
+            t5.extended_volumes_exponentially_local,
+            "All extended volumes (L_0 >= 4) must exhibit mu_loc > 0.50"
+        );
         assert!(t5.d4_lower_cond_every_volume, "D_4 must show lower cond(H_W^2) than Z^4 at every box");
         assert!(t5.d4_higher_gap_every_volume, "D_4 must show wider H_W gap than Z^4 at every box");
     }

@@ -1475,7 +1475,7 @@ fn splitmix64_unit_f64(state: &mut u64) -> f64 {
 /// Generates a deterministic Haar-uniform rotation matrix in `SO(4)` via two independent
 /// unit quaternions `(q_L, q_R)` acting as `x -> q_L x q_R^*` (Box-Muller Gaussian 4-vectors).
 fn deterministic_haar_so4(state: &mut u64) -> Matrix4<f64> {
-    let mut draw_unit_quat = |st: &mut u64| -> Quat {
+    let draw_unit_quat = |st: &mut u64| -> Quat {
         let u1 = splitmix64_unit_f64(st);
         let u2 = splitmix64_unit_f64(st);
         let u3 = splitmix64_unit_f64(st);
@@ -2116,8 +2116,22 @@ pub fn run_four_clock_liv_audit(side: usize, async_steps: usize, is_smoke: bool)
         });
     }
 
-    let pois_best = poisson_scaling.last().expect("non-empty poisson scaling");
-    let hurw_best = hurwitz_odometer_scaling.last().expect("non-empty hurwitz scaling");
+    let pois_best_d4 = poisson_scaling
+        .last()
+        .expect("non-empty poisson scaling")
+        .d4_mean_delta_c_over_c;
+    let pois_best_z4 = poisson_scaling
+        .last()
+        .expect("non-empty poisson scaling")
+        .z4_mean_delta_c_over_c;
+    let hurw_best_d4 = hurwitz_odometer_scaling
+        .last()
+        .expect("non-empty hurwitz scaling")
+        .d4_full_s3_delta_c_over_c;
+    let hurw_best_z4 = hurwitz_odometer_scaling
+        .last()
+        .expect("non-empty hurwitz scaling")
+        .z4_full_s3_delta_c_over_c;
 
     let mk_row = |schedule: &str,
                   lattice: LatticeKind,
@@ -2150,10 +2164,10 @@ pub fn run_four_clock_liv_audit(side: usize, async_steps: usize, is_smoke: bool)
         mk_row("fixed_synchronous", LatticeKind::Z4, fixed_z4_spatial, boost_fol_z4, fixed_z4_spatial, false, false),
         mk_row("asynchronous_event_driven", LatticeKind::D4, async_d4_spatial, boost_fol_d4, fixed_d4_spatial, false, false),
         mk_row("asynchronous_event_driven", LatticeKind::Z4, async_z4_spatial, boost_fol_z4, fixed_z4_spatial, false, false),
-        mk_row("poisson_sprinkled", LatticeKind::D4, pois_best.d4_mean_delta_c_over_c, boost_fol_d4, fixed_d4_spatial, true, false),
-        mk_row("poisson_sprinkled", LatticeKind::Z4, pois_best.z4_mean_delta_c_over_c, boost_fol_z4, fixed_z4_spatial, true, false),
-        mk_row("hurwitz_odometer_full_s3", LatticeKind::D4, hurw_best.d4_full_s3_delta_c_over_c, boost_fol_d4, fixed_d4_spatial, true, false),
-        mk_row("hurwitz_odometer_full_s3", LatticeKind::Z4, hurw_best.z4_full_s3_delta_c_over_c, boost_fol_z4, fixed_z4_spatial, true, false),
+        mk_row("poisson_sprinkled", LatticeKind::D4, pois_best_d4, boost_fol_d4, fixed_d4_spatial, true, false),
+        mk_row("poisson_sprinkled", LatticeKind::Z4, pois_best_z4, boost_fol_z4, fixed_z4_spatial, true, false),
+        mk_row("hurwitz_odometer_full_s3", LatticeKind::D4, hurw_best_d4, boost_fol_d4, fixed_d4_spatial, true, false),
+        mk_row("hurwitz_odometer_full_s3", LatticeKind::Z4, hurw_best_z4, boost_fol_z4, fixed_z4_spatial, true, false),
     ];
 
     FourClockLivAudit {
@@ -2173,8 +2187,8 @@ pub fn run_four_clock_liv_audit(side: usize, async_steps: usize, is_smoke: bool)
         poisson_fitted_decay_exponent_z4: poisson_exp_z4,
         hurwitz_odometer_scaling,
         hurwitz_q5_cos_2theta: -0.6,
-        hurwitz_spatial_suppression_vs_fixed_d4: fixed_d4_spatial / hurw_best.d4_full_s3_delta_c_over_c.max(1e-18),
-        hurwitz_spatial_suppression_vs_fixed_z4: fixed_z4_spatial / hurw_best.z4_full_s3_delta_c_over_c.max(1e-18),
+        hurwitz_spatial_suppression_vs_fixed_d4: fixed_d4_spatial / hurw_best_d4.max(1e-18),
+        hurwitz_spatial_suppression_vs_fixed_z4: fixed_z4_spatial / hurw_best_z4.max(1e-18),
         persistent_boost_foliation_residual_d4: boost_fol_d4,
         recoil_mitigated_boost_residual_d4: recoil_boost_fol_d4,
         honesty_boundary: "Spatial frame averaging (Poisson sprinkling or deterministic norm-5 Hurwitz LPS odometer) suppresses spatial dispersion anisotropy |Delta c(k_hat)/c| toward zero on both D_4 (starting at O(a^4)) and Z^4 (starting at O(a^2)), but every spatial SO(4) rotation commutes with the preferred temporal foliation u^mu = (1, 0, 0, 0) and leaves an O(dt^2) boost-frame radiative speed splitting nonzero; closing radiative LIV to astrophysical 10^-15 bounds requires boost-covariant 3+1D causal coupling or recoil-coupled proper-time dilation.".to_string(),
