@@ -38,18 +38,20 @@ and the recoil-coupling scope boundary:
 (4) Candid scope boundary proving that exact recoil-coupled clock dilation `(γ m)(Δt / γ) = m Δt`
     removes leading `γ`-dependent clock drift while leaving a strictly positive finite-cutoff
     residual at every `Δt > 0`, together with a two-model separation proving that finite-volume
-    `D_4` `O(a^4)` spatial isotropy does not imply foliation-free continuum `SO(3,1)` invariance;
+    `D_4` `O(a^4)` spatial isotropy does not imply foliation-free continuum `SO^+(4,1)` invariance
+    (nor its `SO^+(3,1)` restriction on any 3D spatial slice);
 (5) Exact symmetry separation between spatial frame averaging (norm-5 Hurwitz odometer rotation
-    `R_{q5}^2 = (1/5) L_{-3+4i} ∈ SO(4, ℚ)` and 3-frame 24-cell Hadamard averaging cancelling
+    `R_{q5}^2 = (1/5) L_{-3+4i} ∈ SO(4, ℚ)` and 3-frame 24-cell Hadamard averaging canceling
     `Z^4`'s `O(a^2)` quartic anisotropy identically to `(1/2)|k|^4`) and the persistent
     global-clock boost obstruction: ANY non-empty finite ensemble of spatial orthogonal frames
     `{R_j} ⊂ O(4)` sharing a fixed clock tick `Δt > 0` leaves `ω^2 - |k|^2 - m^2 > 0` strictly
-    positive for every `ω > 0`, proving that killing full `3+1D` boost LIV strictly requires
-    boost-covariant or local-recoil clock coupling.
+    positive for every `ω > 0`, proving that killing full `(4+1)D` boost LIV (and its `3+1D`
+    restriction on any 3D spatial slice) strictly requires boost-covariant or local-recoil clock
+    coupling.
 
-Does not prove: Foliation-free continuum `SO(3,1)` Lorentz invariance from a fixed-clock lattice
-or spatial-only frame averaging, or infinite-volume nonlinear soliton stability in 4D gauge-matter
-theory.
+Does not prove: Foliation-free continuum `SO^+(4,1)` (or 3D-slice `SO^+(3,1)`) Lorentz invariance
+from a fixed-clock lattice or spatial-only frame averaging, or infinite-volume nonlinear soliton
+stability in 4D gauge-matter theory.
 
 Five public headline theorems:
 1. `Work.D4DynamicalLorentzLocking.thm_ddll_d4_fourth_order_isotropy_vs_z4_anisotropy`
@@ -312,10 +314,11 @@ def kFiniteWitness (μ : Fin 4) : ℝ :=
 
 /-- Headline Theorem 2: Fixed-clock (`Δt = 1`) stepping with `D_4` spatial symmetry preserves
     exact `W(B_4) ⊂ W(F_4)` signed-permutation invariance of the spatial dispersion symbol, yet
-    strictly violates continuous Lorentz boost invariance `ω^2 - |k|^2 = m^2` both
-    non-perturbatively (`4 sin^2(ω/2) = m^2 + |k|^2` forces `ω^2 - |k|^2 > m^2` for all `ω > 0`)
-    and at `O(Δt^2)` (`ω^2 - |k|^2 - m^2 = (1/12)(ω^4 - |k|^4)` gives exact non-zero boost
-    residual `1/4` at `m = 1, k = (1,0,0,0)`). -/
+    strictly violates continuous `(4+1)D` `SO^+(4,1)` (and 3D-slice `SO^+(3,1)`) Lorentz boost
+    invariance `ω^2 - |k|^2 = m^2` both non-perturbatively (`4 sin^2(ω/2) = m^2 + |k|^2` forces
+    `ω^2 - |k|^2 > m^2` for all `ω > 0`) and at `O(Δt^2)` (`ω^2 - |k|^2 - m^2 = (1/12)(ω^4 - |k|^4)`,
+    whose leading-order perturbative boost residual evaluated on the continuum shell
+    `ω_0^2 = m^2 + |k|^2 = 2` equals `1/4` at `m = 1, k = (1,0,0,0)`). -/
 theorem thm_ddll_fixed_clock_boost_obstruction_vs_spatial_isotropy :
     (∀ (m : ℝ) (s : Fin 4 → ℝ) (_ : ∀ μ : Fin 4, s μ ^ 2 = 1)
       (π : Fin 4 ≃ Fin 4) (k : Fin 4 → ℝ),
@@ -551,7 +554,7 @@ def fixedClockD4Model : ScopeModel where
         solution whereas `fixedClockD4Model` violates `ω^2 - |k|^2 = 1` on every positive-frequency
         solution (`ω > 0`, witnessed explicitly at `ω = π`, `k = (1,1,1,0)` with `|k|^2 = 3`),
         proving that finite-volume `D_4` spatial isotropy alone does not imply foliation-free
-        continuum `SO(3,1)` boost invariance. -/
+        continuum `SO^+(4,1)` (or 3D-slice `SO^+(3,1)`) boost invariance. -/
 theorem thm_ddll_honest_scope_and_recoil_coupling_requirement :
     (∀ (γ m dt : ℝ), 0 < γ → (γ * m) * recoilClockStep dt γ = m * dt) ∧
     (∀ (m dt : ℝ), 0 < m → 0 < dt → 0 < finiteCutoffClockResidual m dt) ∧
@@ -694,13 +697,13 @@ private theorem dispD4Symbol_invariant_of_normSq4 (m : ℝ)
     dispD4Symbol m (R k) = dispD4Symbol m k := by
   rw [dispD4Symbol_eq_isotropic, dispD4Symbol_eq_isotropic, hR k]
 
-/-- Headline Theorem 5: Exact symmetry separation between spatial frame averaging and `3+1D`
-    Lorentz boost restoration.
+/-- Headline Theorem 5: Exact symmetry separation between spatial frame averaging and `(4+1)D`
+    Lorentz boost restoration (whose restriction to any 3D spatial slice is `SO^+(3,1)`).
     (a) The norm-5 Hurwitz map `q_5 = 1 + 2i` scales Euclidean squared norm by exact factor `5`,
         its double step `R_{q5}^2 = (1/5) L_{-3 + 4i}` is an exact non-trivial `SO(4, ℚ)` rotation
-        sending `(1,0,0,0)` to `(-3/5, 4/5, 0, 0)`, and the 24-cell three-frame orthogonal average
-        `{I_4, H_4^+, H_4^-}` identically cancels `Z^4`'s `O(a^2)` quartic axial anisotropy
-        `Q_{Z^4}(k) = ∑ k_μ^4` to the exact `O(4)` invariant `(1/2) |k|^4`;
+        with first coordinate `(R_{q5}^2(1,0,0,0))_0 = -3/5 ≠ 1`, and the 24-cell three-frame
+        orthogonal average `{I_4, H_4^+, H_4^-}` identically cancels `Z^4`'s `O(a^2)` quartic
+        axial anisotropy `Q_{Z^4}(k) = ∑ k_μ^4` to the exact `O(4)` invariant `(1/2) |k|^4`;
     (b) On `D_4`, the quartic dispersion symbol `dispD4Symbol` is already invariant under every
         norm-preserving spatial rotation `R ∈ O(4)` (including `hurwitzRot5Sq`, `hadamardFrameEven`,
         and `hadamardFrameOdd`);
@@ -708,8 +711,9 @@ private theorem dispD4Symbol_invariant_of_normSq4 (m : ℝ)
         orthogonal frames `{R_j}_{j : Fin N}` (covering Hurwitz odometers, 24-cell averages, and
         spatial Poisson sprinklings) sharing a fixed clock tick `dt > 0`, the frame-averaged
         dispersion relation still forces `0 < ω^2 - |k|^2 - m^2` and `ω^2 - |k|^2 ≠ m^2` for every
-        `ω > 0`, proving that cancelling spatial directional LIV does not restore `SO^+(3,1)` boost
-        invariance without boost-covariant or local-recoil clock coupling `(γ m)(dt / γ) = m dt`. -/
+        `ω > 0`, proving that canceling spatial directional LIV does not restore `SO^+(4,1)` (or
+        3D-slice `SO^+(3,1)`) boost invariance without boost-covariant or local-recoil clock
+        coupling `(γ m)(dt / γ) = m dt`. -/
 theorem thm_ddll_foliation_averaging_spatial_cancellation_vs_boost_obstruction :
     (∀ k : Fin 4 → ℝ, normSq4 (hurwitzQ5Mul k) = 5 * normSq4 k) ∧
     (∀ k : Fin 4 → ℝ, normSq4 (hurwitzRot5Sq k) = normSq4 k) ∧

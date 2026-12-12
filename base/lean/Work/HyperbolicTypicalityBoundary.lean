@@ -28,8 +28,10 @@ between deterministic reversible dynamics and single-shot stochastic actualizati
     and (under normalization) uniquely `w 0 = 1 / 2 ∧ w 1 = 1 / 2`;
 (3) Rational Born-weight uniqueness for unequal rational squared weights `p / (p + q)` and
     `q / (p + q)` (`p, q > 0`) via fine-graining into `p + q` equal-amplitude bipartite environment
-    counters, transposition envariance on `Fin (p + q) × Fin (p + q)`, exact partition
-    cardinalities, and additive coarse-branch weight uniqueness;
+    counters: pair-transposition envariance on `Fin (p + q) × Fin (p + q)` forces every
+    system-transposition covariant, environment-transposition invariant bipartite weight rule `W`
+    to assign equal weights across all `p + q` fine counters (`1 / (p + q)` under normalization)
+    and uniquely assigns exact additive coarse-branch Born weights `p / (p + q)` and `q / (p + q)`;
 (4) Sharp deterministic-bijection single-shot no-go theorem: any deterministic bijection
     `U : State → State` determines a unique trajectory from each initial state `s0`, forbids two
     distinct single-shot outcomes from the same deterministic state under any deterministic
@@ -279,6 +281,15 @@ def coarseWeight1 (p q : Nat) (wf : Fin (p + q) → ℚ) : ℚ :=
 theorem swapFin_left {n : Nat} (a b : Fin n) : swapFin a b a = b := by
   simp [swapFin]
 
+/-- `swapFin a b b = a`. -/
+-- [helper]
+theorem swapFin_right {n : Nat} (a b : Fin n) : swapFin a b b = a := by
+  unfold swapFin
+  by_cases h : b = a
+  · subst h
+    simp
+  · simp [h]
+
 /-- `swapFin a b` is an involution on `Fin n`. -/
 -- [helper]
 theorem swapFin_involutive {n : Nat} (a b i : Fin n) :
@@ -291,6 +302,13 @@ theorem swapFin_involutive {n : Nat} (a b i : Fin n) :
     · subst hib
       simp [hia]
     · simp [hia, hib]
+
+/-- Elementary transposition `swapFin a b` packaged as a self-inverse bijection on `Fin n`. -/
+def swapFinEquiv {n : Nat} (a b : Fin n) : Fin n ≃ Fin n where
+  toFun := swapFin a b
+  invFun := swapFin a b
+  left_inv := swapFin_involutive a b
+  right_inv := swapFin_involutive a b
 
 /-- `swapFin a b` is injective on `Fin n`. -/
 -- [helper]
@@ -356,19 +374,37 @@ theorem coarseBranch1_card (p q : Nat) : (coarseBranch1 p q).card = q := by
         omega
   rw [← hEq, Finset.card_univ, Fintype.card_fin]
 
-/-- Every transposition-invariant normalized rational weight vector on `Fin (p + q)` (`p + q > 0`)
+/-- Any system-transposition covariant, environment-transposition invariant bipartite weight rule `W`
+    assigns equal weights to every pair of counters on `fineSchmidtState n`, derived directly from
+    `fineSchmidtState_envariant`. -/
+-- [helper]
+theorem fineRule_equal_on_schmidt (n : Nat)
+    (W : (Fin n × Fin n → ℚ) → Fin n → ℚ)
+    (hSys : ∀ ψ (a b x : Fin n), W (applySysSwapFin a b ψ) (swapFin a b x) = W ψ x)
+    (hEnv : ∀ ψ (a b x : Fin n), W (applyEnvSwapFin a b ψ) x = W ψ x)
+    (a b : Fin n) :
+    W (fineSchmidtState n) a = W (fineSchmidtState n) b := by
+  calc
+    W (fineSchmidtState n) a
+        = W (applyEnvSwapFin a b (applySysSwapFin a b (fineSchmidtState n))) a := by
+          rw [fineSchmidtState_envariant n a b]
+    _ = W (applySysSwapFin a b (fineSchmidtState n)) a :=
+          hEnv (applySysSwapFin a b (fineSchmidtState n)) a b a
+    _ = W (applySysSwapFin a b (fineSchmidtState n)) (swapFin a b b) := by
+          rw [swapFin_right]
+    _ = W (fineSchmidtState n) b :=
+          hSys (fineSchmidtState n) a b b
+
+/-- Every pairwise-equal normalized rational weight vector on `Fin (p + q)` (`p + q > 0`)
     is uniquely uniform: `wf k = 1 / (p + q)`. -/
 -- [helper]
 theorem fineWeight_unique_uniform (p q : Nat) (hpos : 0 < p + q)
     (wf : Fin (p + q) → ℚ)
-    (hSym : ∀ a b : Fin (p + q), wf (swapFin a b a) = wf a)
+    (hEq : ∀ a b : Fin (p + q), wf a = wf b)
     (hNorm : ∑ k : Fin (p + q), wf k = 1) :
     ∀ k : Fin (p + q), wf k = 1 / ((p + q : Nat) : ℚ) := by
   intro k
-  have hConst : ∀ j : Fin (p + q), wf j = wf k := fun j => by
-    have h := hSym k j
-    rw [swapFin_left] at h
-    exact h
+  have hConst : ∀ j : Fin (p + q), wf j = wf k := fun j => hEq j k
   have hSum : ∑ j : Fin (p + q), wf j = ((p + q : Nat) : ℚ) * wf k := by
     calc
       ∑ j : Fin (p + q), wf j = ∑ _j : Fin (p + q), wf k :=
@@ -376,7 +412,7 @@ theorem fineWeight_unique_uniform (p q : Nat) (hpos : 0 < p + q)
       _ = (Finset.univ : Finset (Fin (p + q))).card • wf k := Finset.sum_const _
       _ = ((p + q : Nat) : ℚ) * wf k := by
         rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  have hEq : ((p + q : Nat) : ℚ) * wf k = 1 := by
+  have hProd : ((p + q : Nat) : ℚ) * wf k = 1 := by
     rw [← hSum, hNorm]
   have hne : ((p + q : Nat) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   calc
@@ -384,31 +420,44 @@ theorem fineWeight_unique_uniform (p q : Nat) (hpos : 0 < p + q)
     _ = (1 / ((p + q : Nat) : ℚ) * ((p + q : Nat) : ℚ)) * wf k := by
       rw [one_div_mul_cancel hne]
     _ = 1 / ((p + q : Nat) : ℚ) * (((p + q : Nat) : ℚ) * wf k) := by ring
-    _ = 1 / ((p + q : Nat) : ℚ) * 1 := by rw [hEq]
+    _ = 1 / ((p + q : Nat) : ℚ) * 1 := by rw [hProd]
     _ = 1 / ((p + q : Nat) : ℚ) := mul_one _
 
-/-- Headline Theorem 3: Rational Born-weight uniqueness from fine-grained envariance. For any
-    positive integers `p, q > 0`, the fine-grained `p + q` counter Schmidt state is envariant under
-    every pair transposition `swapFin a b`, and every transposition-invariant normalized rational
-    weight assignment `wf` on the `p + q` fine-grained counters uniquely assigns `1 / (p + q)` to
-    each counter and uniquely assigns `p / (p + q)` and `q / (p + q)` (summing to `1`) to the two
-    coarse branches. -/
+/-- Headline Theorem 3: Rational Born-weight uniqueness from fine-grained bipartite envariance.
+    For any positive integers `p, q > 0`, the fine-grained `p + q` counter Schmidt state
+    `fineSchmidtState (p + q)` is envariant under every pair transposition `swapFin a b`.
+    Consequently, every bipartite weight rule `W` that is system-transposition covariant and
+    environment-transposition invariant derives equal weights across all `p + q` counters on
+    `fineSchmidtState (p + q)`, and under normalization uniquely assigns `1 / (p + q)` to each
+    counter and exact additive coarse-branch Born weights `p / (p + q)` and `q / (p + q)`
+    (summing to `1`). -/
 theorem thm_htb_rational_born_fine_graining_uniqueness (p q : Nat) (hp : 0 < p) (hq : 0 < q) :
     (∀ a b : Fin (p + q),
       applyEnvSwapFin a b (applySysSwapFin a b (fineSchmidtState (p + q))) =
         fineSchmidtState (p + q)) ∧
-    (∀ wf : Fin (p + q) → ℚ,
-      (∀ a b : Fin (p + q), wf (swapFin a b a) = wf a) →
-      (∑ k : Fin (p + q), wf k = 1) →
-      (∀ k : Fin (p + q), wf k = 1 / ((p + q : Nat) : ℚ)) ∧
-      coarseWeight0 p q wf = (p : ℚ) / ((p + q : Nat) : ℚ) ∧
-      coarseWeight1 p q wf = (q : ℚ) / ((p + q : Nat) : ℚ) ∧
-      coarseWeight0 p q wf + coarseWeight1 p q wf = 1) := by
+    (∀ W : (Fin (p + q) × Fin (p + q) → ℚ) → Fin (p + q) → ℚ,
+      (∀ ψ (a b x : Fin (p + q)), W (applySysSwapFin a b ψ) (swapFin a b x) = W ψ x) →
+      (∀ ψ (a b x : Fin (p + q)), W (applyEnvSwapFin a b ψ) x = W ψ x) →
+      (∀ a b : Fin (p + q),
+        W (fineSchmidtState (p + q)) a = W (fineSchmidtState (p + q)) b) ∧
+      ((∑ k : Fin (p + q), W (fineSchmidtState (p + q)) k = 1) →
+        (∀ k : Fin (p + q), W (fineSchmidtState (p + q)) k = 1 / ((p + q : Nat) : ℚ)) ∧
+        coarseWeight0 p q (W (fineSchmidtState (p + q))) = (p : ℚ) / ((p + q : Nat) : ℚ) ∧
+        coarseWeight1 p q (W (fineSchmidtState (p + q))) = (q : ℚ) / ((p + q : Nat) : ℚ) ∧
+        coarseWeight0 p q (W (fineSchmidtState (p + q))) +
+          coarseWeight1 p q (W (fineSchmidtState (p + q))) = 1)) := by
   refine ⟨fun a b => fineSchmidtState_envariant (p + q) a b, ?_⟩
-  intro wf hSym hNorm
-  have hpos : 0 < p + q := by omega
+  intro W hSys hEnv
+  have hEq : ∀ a b : Fin (p + q),
+      W (fineSchmidtState (p + q)) a = W (fineSchmidtState (p + q)) b :=
+    fun a b => fineRule_equal_on_schmidt (p + q) W hSys hEnv a b
+  refine ⟨hEq, ?_⟩
+  intro hNorm
+  have hpos : 0 < p + q := Nat.add_pos hp hq
   have hne : ((p + q : Nat) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hUnif := fineWeight_unique_uniform p q hpos wf hSym hNorm
+  let wf : Fin (p + q) → ℚ := W (fineSchmidtState (p + q))
+  have hUnif : ∀ k : Fin (p + q), wf k = 1 / ((p + q : Nat) : ℚ) :=
+    fineWeight_unique_uniform p q hpos wf hEq hNorm
   have hw0 : coarseWeight0 p q wf = (p : ℚ) / ((p + q : Nat) : ℚ) := by
     calc
       coarseWeight0 p q wf = ∑ k ∈ coarseBranch0 p q, wf k := rfl
@@ -638,25 +687,109 @@ def cycleShift (n : Nat) : Fin n ≃ Fin n where
 def coarseOfIndex (p q : Nat) (k : Fin (p + q)) : Fin 2 :=
   if k.val < p then 0 else 1
 
-/-- Unique transposition-invariant normalized rational weight vector on `Fin (p + q)`. -/
-def uniformFineWeight (p q : Nat) : Fin (p + q) → ℚ :=
-  fun _ => 1 / ((p + q : Nat) : ℚ)
+/-- Total squared rational norm `∑_{i,j} ψ(i, j)^2` of a bipartite state on `Fin n × Fin n`. -/
+def stateNormSq (n : Nat) (ψ : Fin n × Fin n → ℚ) : ℚ :=
+  ∑ i : Fin n, ∑ j : Fin n, ψ (i, j) * ψ (i, j)
+
+/-- Rational Born marginal weight rule `i ↦ (∑_j ψ(i, j)^2) / stateNormSq n ψ` on
+    bipartite states `Fin n × Fin n → ℚ` (returning `0` on the zero state). -/
+def bornWeightRule (n : Nat) (ψ : Fin n × Fin n → ℚ) (i : Fin n) : ℚ :=
+  if stateNormSq n ψ = 0 then 0 else (∑ j : Fin n, ψ (i, j) * ψ (i, j)) / stateNormSq n ψ
 
 -- [helper]
-theorem uniformFineWeight_sum (p q : Nat) (hpos : 0 < p + q) :
-    ∑ k : Fin (p + q), uniformFineWeight p q k = 1 := by
-  have hne : ((p + q : Nat) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  simp only [uniformFineWeight, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  exact mul_one_div_cancel hne
+theorem stateNormSq_sysSwap (n : Nat) (a b : Fin n) (ψ : Fin n × Fin n → ℚ) :
+    stateNormSq n (applySysSwapFin a b ψ) = stateNormSq n ψ := by
+  unfold stateNormSq applySysSwapFin
+  exact Equiv.sum_comp (swapFinEquiv a b) (fun i => ∑ j : Fin n, ψ (i, j) * ψ (i, j))
 
-/-- Measurement model bundling a reversible bijection on `Fin (p + q)`, a transposition-envariant
-    normalized fine-grained rational weight assignment, and a predicate `admissibleActualization`
-    recording which coarse outcomes (`Fin 2`) are physically actualized at `(s0, t)`. -/
+-- [helper]
+theorem stateNormSq_envSwap (n : Nat) (a b : Fin n) (ψ : Fin n × Fin n → ℚ) :
+    stateNormSq n (applyEnvSwapFin a b ψ) = stateNormSq n ψ := by
+  unfold stateNormSq applyEnvSwapFin
+  refine Finset.sum_congr rfl ?_
+  intro i _
+  exact Equiv.sum_comp (swapFinEquiv a b) (fun j => ψ (i, j) * ψ (i, j))
+
+-- [helper]
+theorem bornWeightRule_sysCovariant (n : Nat) (ψ : Fin n × Fin n → ℚ) (a b x : Fin n) :
+    bornWeightRule n (applySysSwapFin a b ψ) (swapFin a b x) = bornWeightRule n ψ x := by
+  have hNum :
+      (∑ j : Fin n,
+        applySysSwapFin a b ψ (swapFin a b x, j) *
+          applySysSwapFin a b ψ (swapFin a b x, j)) =
+        ∑ j : Fin n, ψ (x, j) * ψ (x, j) := by
+    refine Finset.sum_congr rfl ?_
+    intro j _
+    unfold applySysSwapFin
+    dsimp only
+    rw [swapFin_involutive a b x]
+  simp only [bornWeightRule, stateNormSq_sysSwap, hNum]
+
+-- [helper]
+theorem bornWeightRule_envInvariant (n : Nat) (ψ : Fin n × Fin n → ℚ) (a b x : Fin n) :
+    bornWeightRule n (applyEnvSwapFin a b ψ) x = bornWeightRule n ψ x := by
+  have hNum :
+      (∑ j : Fin n,
+        applyEnvSwapFin a b ψ (x, j) * applyEnvSwapFin a b ψ (x, j)) =
+        ∑ j : Fin n, ψ (x, j) * ψ (x, j) :=
+    Equiv.sum_comp (swapFinEquiv a b) (fun j => ψ (x, j) * ψ (x, j))
+  simp only [bornWeightRule, stateNormSq_envSwap, hNum]
+
+-- [helper]
+theorem fineSchmidt_rowSq (n : Nat) (i : Fin n) :
+    (∑ j : Fin n, fineSchmidtState n (i, j) * fineSchmidtState n (i, j)) = 1 := by
+  rw [Finset.sum_eq_single i]
+  · simp [fineSchmidtState]
+  · intro j _ hji
+    have hij : i ≠ j := Ne.symm hji
+    simp [fineSchmidtState, hij]
+  · intro hi
+    exact absurd (Finset.mem_univ i) hi
+
+-- [helper]
+theorem stateNormSq_fineSchmidt (n : Nat) :
+    stateNormSq n (fineSchmidtState n) = (n : ℚ) := by
+  unfold stateNormSq
+  calc
+    (∑ i : Fin n, ∑ j : Fin n,
+        fineSchmidtState n (i, j) * fineSchmidtState n (i, j))
+        = ∑ _i : Fin n, (1 : ℚ) := Finset.sum_congr rfl (fun i _ => fineSchmidt_rowSq n i)
+    _ = (Finset.univ : Finset (Fin n)).card • (1 : ℚ) := Finset.sum_const _
+    _ = (n : ℚ) := by
+        rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
+
+-- [helper]
+theorem bornWeightRule_fineSchmidt_eval (n : Nat) (hn : 0 < n) (k : Fin n) :
+    bornWeightRule n (fineSchmidtState n) k = 1 / (n : ℚ) := by
+  have hne : (n : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  simp only [bornWeightRule, stateNormSq_fineSchmidt, hne, ↓reduceIte, fineSchmidt_rowSq]
+
+-- [helper]
+theorem bornWeightRule_fineSchmidt_sum (p q : Nat) (hpos : 0 < p + q) :
+    ∑ k : Fin (p + q), bornWeightRule (p + q) (fineSchmidtState (p + q)) k = 1 := by
+  have hne : ((p + q : Nat) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  calc
+    ∑ k : Fin (p + q), bornWeightRule (p + q) (fineSchmidtState (p + q)) k
+        = ∑ _k : Fin (p + q), (1 / ((p + q : Nat) : ℚ)) :=
+          Finset.sum_congr rfl (fun k _ => bornWeightRule_fineSchmidt_eval (p + q) hpos k)
+    _ = (Finset.univ : Finset (Fin (p + q))).card • (1 / ((p + q : Nat) : ℚ)) :=
+          Finset.sum_const _
+    _ = ((p + q : Nat) : ℚ) * (1 / ((p + q : Nat) : ℚ)) := by
+          rw [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    _ = 1 := mul_one_div_cancel hne
+
+/-- Measurement model bundling a reversible bijection on `Fin (p + q)`, a system-transposition
+    covariant and environment-transposition invariant bipartite weight rule normalized on
+    `fineSchmidtState (p + q)`, and a predicate `admissibleActualization` recording which coarse
+    outcomes (`Fin 2`) are physically actualized at `(s0, t)`. -/
 structure MeasurementModel (p q : Nat) where
   dynamics : Fin (p + q) ≃ Fin (p + q)
-  fineWeight : Fin (p + q) → ℚ
-  envariant : ∀ a b : Fin (p + q), fineWeight (swapFin a b a) = fineWeight a
-  normalized : ∑ k : Fin (p + q), fineWeight k = 1
+  weightRule : (Fin (p + q) × Fin (p + q) → ℚ) → Fin (p + q) → ℚ
+  sysCovariant : ∀ ψ (a b x : Fin (p + q)),
+    weightRule (applySysSwapFin a b ψ) (swapFin a b x) = weightRule ψ x
+  envInvariant : ∀ ψ (a b x : Fin (p + q)),
+    weightRule (applyEnvSwapFin a b ψ) x = weightRule ψ x
+  normalized : ∑ k : Fin (p + q), weightRule (fineSchmidtState (p + q)) k = 1
   admissibleActualization : Fin (p + q) → Nat → Fin 2 → Prop
 
 /-- Single-shot unique actualization postulate: at every `(s0, t)`, exactly one coarse outcome
@@ -666,46 +799,50 @@ def SingleShotUniqueActualization {p q : Nat} (M : MeasurementModel p q) : Prop 
     ∃ o : Fin 2, M.admissibleActualization s0 t o ∧
       ∀ o' : Fin 2, M.admissibleActualization s0 t o' → o' = o
 
-/-- Model A: reversible bijection + rational envariance weights + single-shot outcome selection. -/
+/-- Model A: reversible bijection + rational Born envariance weight rule + single-shot outcome
+    selection. -/
 def modelSingleShotActualization (p q : Nat) (hp : 0 < p) : MeasurementModel p q where
   dynamics := cycleShift (p + q)
-  fineWeight := uniformFineWeight p q
-  envariant := fun _ _ => rfl
-  normalized := uniformFineWeight_sum p q (by omega)
+  weightRule := bornWeightRule (p + q)
+  sysCovariant := bornWeightRule_sysCovariant (p + q)
+  envInvariant := bornWeightRule_envInvariant (p + q)
+  normalized := bornWeightRule_fineSchmidt_sum p q (by omega)
   admissibleActualization := fun s0 t o =>
     o = coarseOfIndex p q ((cycleShift (p + q)).toFun^[t] s0)
 
-/-- Model B: the exact same reversible bijection and rational envariance weights, staying purely
-    unitary-branching (both nonzero-weight coarse branches coexist without single-shot collapse). -/
+/-- Model B: the exact same reversible bijection and rational Born envariance weight rule, staying
+    purely unitary-branching (both nonzero-weight coarse branches coexist without single-shot
+    collapse). -/
 def modelUnitaryBranching (p q : Nat) (hp : 0 < p) : MeasurementModel p q where
   dynamics := cycleShift (p + q)
-  fineWeight := uniformFineWeight p q
-  envariant := fun _ _ => rfl
-  normalized := uniformFineWeight_sum p q (by omega)
+  weightRule := bornWeightRule (p + q)
+  sysCovariant := bornWeightRule_sysCovariant (p + q)
+  envInvariant := bornWeightRule_envInvariant (p + q)
+  normalized := bornWeightRule_fineSchmidt_sum p q (by omega)
   admissibleActualization := fun _ _ _ => True
 
 /-- Headline Theorem 5 (Irreducible Born Sampling/Actualization Axiom Separation):
     For any positive integers `p, q > 0`, `modelSingleShotActualization p q` and
     `modelUnitaryBranching p q` share the exact same reversible dynamics bijection `U`, the exact
-    same fine-grained envariance weights, and the exact same coarse Born weights
-    `(p / (p + q), q / (p + q))`, yet `SingleShotUniqueActualization` holds in the first model and
-    is refuted in the second — proving that reversible unitary dynamics plus envariance weight
-    uniqueness do not logically entail single-shot stochastic actualization. -/
+    same bipartite envariance weight rule `bornWeightRule (p + q)`, and the exact same coarse Born
+    weights `(p / (p + q), q / (p + q))`, yet `SingleShotUniqueActualization` holds in the first
+    model and is refuted in the second — proving that reversible unitary dynamics plus envariance
+    weight uniqueness do not logically entail single-shot stochastic actualization. -/
 theorem thm_htb_irreducible_born_axiom_separation (p q : Nat) (hp : 0 < p) (hq : 0 < q) :
     let M1 := modelSingleShotActualization p q hp
     let M2 := modelUnitaryBranching p q hp
     M1.dynamics = M2.dynamics ∧
-    M1.fineWeight = M2.fineWeight ∧
-    coarseWeight0 p q M1.fineWeight = (p : ℚ) / ((p + q : Nat) : ℚ) ∧
-    coarseWeight1 p q M1.fineWeight = (q : ℚ) / ((p + q : Nat) : ℚ) ∧
-    coarseWeight0 p q M2.fineWeight = (p : ℚ) / ((p + q : Nat) : ℚ) ∧
-    coarseWeight1 p q M2.fineWeight = (q : ℚ) / ((p + q : Nat) : ℚ) ∧
+    M1.weightRule = M2.weightRule ∧
+    coarseWeight0 p q (M1.weightRule (fineSchmidtState (p + q))) = (p : ℚ) / ((p + q : Nat) : ℚ) ∧
+    coarseWeight1 p q (M1.weightRule (fineSchmidtState (p + q))) = (q : ℚ) / ((p + q : Nat) : ℚ) ∧
+    coarseWeight0 p q (M2.weightRule (fineSchmidtState (p + q))) = (p : ℚ) / ((p + q : Nat) : ℚ) ∧
+    coarseWeight1 p q (M2.weightRule (fineSchmidtState (p + q))) = (q : ℚ) / ((p + q : Nat) : ℚ) ∧
     SingleShotUniqueActualization M1 ∧
     ¬ SingleShotUniqueActualization M2 := by
   intro M1 M2
   have hBorn := (thm_htb_rational_born_fine_graining_uniqueness p q hp hq).2
-  have hM1Born := hBorn M1.fineWeight M1.envariant M1.normalized
-  have hM2Born := hBorn M2.fineWeight M2.envariant M2.normalized
+  have hM1Born := (hBorn M1.weightRule M1.sysCovariant M1.envInvariant).2 M1.normalized
+  have hM2Born := (hBorn M2.weightRule M2.sysCovariant M2.envInvariant).2 M2.normalized
   refine ⟨rfl, rfl, hM1Born.2.1, hM1Born.2.2.1, hM2Born.2.1, hM2Born.2.2.1, ?_, ?_⟩
   · intro s0 t
     refine ⟨coarseOfIndex p q ((cycleShift (p + q)).toFun^[t] s0), rfl, ?_⟩

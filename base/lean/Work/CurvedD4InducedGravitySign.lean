@@ -494,7 +494,7 @@ theorem thm_cdig_unified_overlap_phase_boundary :
     linarith [hexp, hmul]
   · intro nF nG nS xiH nOv
     unfold unifiedCurvedOverlapNeff gaugeVectorCoeff
-    dsimp only
+    simp only [↓reduceIte, Bool.false_eq_true]
     ring
   · intro nF nG nS nOv hnS
     have hne6 : 6 * nS ≠ 0 := by
@@ -507,15 +507,14 @@ theorem thm_cdig_unified_overlap_phase_boundary :
           nF * nOv - 4 * nG := by
       rw [div_mul_cancel₀ _ hne6]
       unfold gaugeVectorCoeff
-      dsimp only
+      simp only [↓reduceIte]
       ring
     have hR :
         ((nF * nOv + gaugeVectorCoeff false * nG) / (6 * nS)) * (6 * nS) =
           nF * nOv + 2 * nG := by
       rw [div_mul_cancel₀ _ hne6]
       unfold gaugeVectorCoeff
-      dsimp only
-      ring
+      simp only [Bool.false_eq_true, ↓reduceIte]
     have hG : (nG / nS) * (6 * nS) = 6 * nG := by
       have h1 : (nG / nS) * (6 * nS) = 6 * ((nG / nS) * nS) := by ring
       rw [h1, div_mul_cancel₀ nG hnS]
@@ -549,25 +548,25 @@ theorem thm_cdig_unified_overlap_phase_boundary :
   · intro nF nG nS xiH
     constructor
     · unfold unifiedCurvedOverlapNeff gaugeVectorCoeff sakharovKabatSpinSum
-      dsimp only
+      simp only [↓reduceIte]
       ring
     · unfold unifiedCurvedOverlapNeff gaugeVectorCoeff bulkOnlySpinSum
-      dsimp only
+      simp only [Bool.false_eq_true, ↓reduceIte]
       ring
   · unfold unifiedCriticalXiH gaugeVectorCoeff
-    dsimp only
+    simp only [↓reduceIte]
     norm_num
   · unfold unifiedCriticalXiH gaugeVectorCoeff
-    dsimp only
+    simp only [↓reduceIte]
     norm_num
   · unfold unifiedCriticalXiH gaugeVectorCoeff
-    dsimp only
+    simp only [↓reduceIte]
     norm_num
   · unfold unifiedCriticalXiH gaugeVectorCoeff
-    dsimp only
+    simp only [↓reduceIte]
     norm_num
   · unfold unifiedCriticalXiH gaugeVectorCoeff
-    dsimp only
+    simp only [↓reduceIte]
     norm_num
 
 end CurvedD4InducedGravitySign

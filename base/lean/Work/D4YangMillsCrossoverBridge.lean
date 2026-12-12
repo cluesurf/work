@@ -411,7 +411,11 @@ private theorem gauss5_mod5 (n : ℕ) (hn : 1 ≤ n) :
       omega
     | succ r ih =>
       obtain ⟨h1, h2⟩ := ih (by omega)
-      simp only [gauss5]
+      set a := (gauss5 (r + 1)).1
+      set b := (gauss5 (r + 1)).2
+      have hstep : gauss5 (r + 2) = (3 * a - 4 * b, 4 * a + 3 * b) := rfl
+      rw [hstep]
+      dsimp only
       omega
 
 private theorem gauss5_ne_one (n : ℕ) (hn : 1 ≤ n) :
@@ -481,7 +485,7 @@ private theorem matQ5_even_pow (n : ℕ) :
   have hSq : matQ5 ^ 2 = blockRot2 (-3) 4 := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [matQ5, blockRot2, sq, Matrix.mul_apply, Fin.sum_univ_four] <;> norm_num
+      simp [matQ5, blockRot2, sq, Matrix.mul_apply, Fin.sum_univ_four]
   induction n with
   | zero =>
     ext i j
@@ -497,7 +501,7 @@ private theorem matQ13_even_pow (n : ℕ) :
   have hSq : matQ13 ^ 2 = blockRot2 (-5) 12 := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [matQ13, blockRot2, sq, Matrix.mul_apply, Fin.sum_univ_four] <;> norm_num
+      simp [matQ13, blockRot2, sq, Matrix.mul_apply, Fin.sum_univ_four]
   induction n with
   | zero =>
     ext i j
@@ -763,14 +767,14 @@ private theorem rotated_root24_spherical5_real
   have hPow4 : ∀ a : Fin 4, (∑ r : Fin 24, v r a ^ 4) = 12 * c ^ 2 := by
     intro a
     have h := rotated_root24_sum_dot_pow4 Q c hOrth (e a)
+    change (∑ r : Fin 24, (∑ μ : Fin 4, v r μ * e a μ) ^ 4) = _ at h
     simp_rw [hDotE] at h
     rw [hNormE a] at h
     linarith
   have hCross : ∀ μ : Fin 4, e i μ * e j μ = 0 := by
     intro μ
     by_cases h1 : μ = i
-    · have h2 : μ ≠ j := by rw [h1]; exact hne
-      simp [e, h1, h2]
+    · simp [e, h1, hne]
     · simp [e, h1]
   have hNormP : (∑ μ : Fin 4, (e i μ + e j μ) ^ 2) = 2 := by
     have hT : ∀ μ : Fin 4, (e i μ + e j μ) ^ 2 = e i μ ^ 2 + e j μ ^ 2 := by
@@ -790,6 +794,7 @@ private theorem rotated_root24_spherical5_real
     norm_num
   have hP : (∑ r : Fin 24, (v r i + v r j) ^ 4) = 48 * c ^ 2 := by
     have h := rotated_root24_sum_dot_pow4 Q c hOrth (fun μ => e i μ + e j μ)
+    change (∑ r : Fin 24, (∑ μ : Fin 4, v r μ * (e i μ + e j μ)) ^ 4) = _ at h
     have hDot : ∀ r : Fin 24, (∑ μ : Fin 4, v r μ * (e i μ + e j μ)) = v r i + v r j := by
       intro r
       simp_rw [mul_add]
@@ -799,6 +804,7 @@ private theorem rotated_root24_spherical5_real
     linarith
   have hM : (∑ r : Fin 24, (v r i - v r j) ^ 4) = 48 * c ^ 2 := by
     have h := rotated_root24_sum_dot_pow4 Q c hOrth (fun μ => e i μ - e j μ)
+    change (∑ r : Fin 24, (∑ μ : Fin 4, v r μ * (e i μ - e j μ)) ^ 4) = _ at h
     have hDot : ∀ r : Fin 24, (∑ μ : Fin 4, v r μ * (e i μ - e j μ)) = v r i - v r j := by
       intro r
       simp_rw [mul_sub]
@@ -855,14 +861,14 @@ private theorem rotated_root24_spherical5_rat
   have hPow4 : ∀ a : Fin 4, (∑ r : Fin 24, v r a ^ 4) = 12 * c ^ 2 := by
     intro a
     have h := rotated_root24_sum_dot_pow4 Q c hOrth (e a)
+    change (∑ r : Fin 24, (∑ μ : Fin 4, v r μ * e a μ) ^ 4) = _ at h
     simp_rw [hDotE] at h
     rw [hNormE a] at h
     linarith
   have hCross : ∀ μ : Fin 4, e i μ * e j μ = 0 := by
     intro μ
     by_cases h1 : μ = i
-    · have h2 : μ ≠ j := by rw [h1]; exact hne
-      simp [e, h1, h2]
+    · simp [e, h1, hne]
     · simp [e, h1]
   have hNormP : (∑ μ : Fin 4, (e i μ + e j μ) ^ 2) = 2 := by
     have hT : ∀ μ : Fin 4, (e i μ + e j μ) ^ 2 = e i μ ^ 2 + e j μ ^ 2 := by
@@ -882,6 +888,7 @@ private theorem rotated_root24_spherical5_rat
     norm_num
   have hP : (∑ r : Fin 24, (v r i + v r j) ^ 4) = 48 * c ^ 2 := by
     have h := rotated_root24_sum_dot_pow4 Q c hOrth (fun μ => e i μ + e j μ)
+    change (∑ r : Fin 24, (∑ μ : Fin 4, v r μ * (e i μ + e j μ)) ^ 4) = _ at h
     have hDot : ∀ r : Fin 24, (∑ μ : Fin 4, v r μ * (e i μ + e j μ)) = v r i + v r j := by
       intro r
       simp_rw [mul_add]
@@ -891,6 +898,7 @@ private theorem rotated_root24_spherical5_rat
     linarith
   have hM : (∑ r : Fin 24, (v r i - v r j) ^ 4) = 48 * c ^ 2 := by
     have h := rotated_root24_sum_dot_pow4 Q c hOrth (fun μ => e i μ - e j μ)
+    change (∑ r : Fin 24, (∑ μ : Fin 4, v r μ * (e i μ - e j μ)) ^ 4) = _ at h
     have hDot : ∀ r : Fin 24, (∑ μ : Fin 4, v r μ * (e i μ - e j μ)) = v r i - v r j := by
       intro r
       simp_rw [mul_sub]
@@ -918,24 +926,24 @@ private theorem rotated_root24_spherical5_rat
 
 private theorem rotQ5Real_mul_transpose :
     rotQ5Real * rotQ5Real.transpose = (1 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ) := by
-  have hsq : (Real.sqrt (5 : ℝ))⁻¹ * (Real.sqrt (5 : ℝ))⁻¹ = (1 / 5 : ℝ) := by
-    rw [← mul_inv, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 5)]
+  have hsq : (Real.sqrt (5 : ℝ))⁻¹ ^ 2 = (1 / 5 : ℝ) := by
+    rw [sq, ← mul_inv, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 5)]
     norm_num
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [rotQ5Real, matQ5, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four] <;>
-    first | ring | linear_combination 5 * hsq
+    ring_nf <;> (try rw [hsq]) <;> norm_num
 
 private theorem rotQ13Real_mul_transpose :
     rotQ13Real * rotQ13Real.transpose = (1 : ℝ) • (1 : Matrix (Fin 4) (Fin 4) ℝ) := by
-  have hsq : (Real.sqrt (13 : ℝ))⁻¹ * (Real.sqrt (13 : ℝ))⁻¹ = (1 / 13 : ℝ) := by
-    rw [← mul_inv, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 13)]
+  have hsq : (Real.sqrt (13 : ℝ))⁻¹ ^ 2 = (1 / 13 : ℝ) := by
+    rw [sq, ← mul_inv, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 13)]
     norm_num
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [rotQ13Real, matQ13, blockRot2, Matrix.mul_apply, Matrix.transpose_apply,
       Fin.sum_univ_four] <;>
-    first | ring | linear_combination 13 * hsq
+    ring_nf <;> (try rw [hsq]) <;> norm_num
 
 /-- Theorem 6 (`D_4` Spherical 5-Design Preservation under Rational and Hurwitz `SO(4)` Rotations):
     1. For every real `4 x 4` scaled-orthogonal matrix `Q Q^T = c I_4`, the rotated `D_4` roots

@@ -318,7 +318,7 @@
         "spatial_suppression_vs_fixed_same_lattice": 32.845837052511136
       }
     ],
-    "honesty_boundary": "Spatial frame averaging (Poisson sprinkling or deterministic norm-5 Hurwitz LPS odometer) suppresses spatial dispersion anisotropy |Delta c(k_hat)/c| toward zero on both D_4 (starting at O(a^4)) and Z^4 (starting at O(a^2)), but every spatial SO(4) rotation commutes with the preferred temporal foliation u^mu = (1, 0, 0, 0) and leaves an O(dt^2) boost-frame radiative speed splitting nonzero; closing radiative LIV to astrophysical 10^-15 bounds requires boost-covariant 3+1D causal coupling or recoil-coupled proper-time dilation.",
+    "honesty_boundary": "Spatial frame averaging (Poisson sprinkling or deterministic norm-5 Hurwitz LPS odometer) suppresses low-momentum spatial dispersion anisotropy |Delta c(k_hat)/c| toward zero on both D_4 (starting at O(a^4)) and Z^4 (starting at O(a^2)), but every spatial SO(4) rotation commutes with the preferred (4+1)D temporal foliation u^mu = (1, 0, 0, 0, 0) and leaves an O(dt^2) boost-frame residual nonzero in both dispersion and low-momentum radiative sensitivity proxies; moreover, a full UV-integrated one-loop QED self-energy probes Brillouin-zone momenta |p| ~ pi/a beyond the low-|k| algebraic proxy. Closing radiative LIV to astrophysical 10^-15 bounds requires boost-covariant (4+1)D (and 3+1D slice) causal coupling or recoil-coupled proper-time dilation plus UV-safe loop protection.",
     "hurwitz_odometer_scaling": [
       {
         "d4_full_s3_delta_c_over_c": 0.000025275425450988592,
@@ -377,37 +377,45 @@
         "d4_advantage_ratio": 126.90254138755462,
         "d4_mean_delta_c_over_c": 6.237938885495583e-6,
         "d4_rms_delta_c_over_c": 6.347929373619015e-6,
+        "d4_stderr_delta_c_over_c": 5.261797778853164e-7,
         "n_samples": 64,
         "temporal_exp_phase_damping": 0.9463627406180919,
         "z4_mean_delta_c_over_c": 0.0007916102975896396,
-        "z4_rms_delta_c_over_c": 0.0008189951012698443
+        "z4_rms_delta_c_over_c": 0.0008189951012698443,
+        "z4_stderr_delta_c_over_c": 0.00009392136354849691
       },
       {
         "d4_advantage_ratio": 152.00025938207605,
         "d4_mean_delta_c_over_c": 3.1452669511263357e-6,
         "d4_rms_delta_c_over_c": 3.2903321585870256e-6,
+        "d4_stderr_delta_c_over_c": 4.3210682012308053e-7,
         "n_samples": 256,
         "temporal_exp_phase_damping": 0.9519214704238975,
         "z4_mean_delta_c_over_c": 0.0004780813923970745,
-        "z4_rms_delta_c_over_c": 0.0005208601548130574
+        "z4_rms_delta_c_over_c": 0.0005208601548130574,
+        "z4_stderr_delta_c_over_c": 0.00009244834570240459
       },
       {
         "d4_advantage_ratio": 176.973271154076,
         "d4_mean_delta_c_over_c": 1.4275214811448687e-6,
         "d4_rms_delta_c_over_c": 1.467252686706016e-6,
+        "d4_stderr_delta_c_over_c": 1.5166599323248588e-7,
         "n_samples": 1024,
         "temporal_exp_phase_damping": 0.9506090344264533,
         "z4_mean_delta_c_over_c": 0.000252633146160919,
-        "z4_rms_delta_c_over_c": 0.0002736531007869055
+        "z4_rms_delta_c_over_c": 0.0002736531007869055,
+        "z4_stderr_delta_c_over_c": 0.00004703724700941584
       },
       {
         "d4_advantage_ratio": 171.98339484726696,
         "d4_mean_delta_c_over_c": 8.297280844632965e-7,
         "d4_rms_delta_c_over_c": 8.895421441256998e-7,
+        "d4_stderr_delta_c_over_c": 1.434130621865497e-7,
         "n_samples": 2048,
         "temporal_exp_phase_damping": 0.949815517276048,
         "z4_mean_delta_c_over_c": 0.0001426994527661176,
-        "z4_rms_delta_c_over_c": 0.00014782540025231326
+        "z4_rms_delta_c_over_c": 0.00014782540025231326,
+        "z4_stderr_delta_c_over_c": 0.00001725812933088163
       }
     ],
     "recoil_mitigated_boost_residual_d4": 0.01089299279382594,
@@ -477,7 +485,7 @@
     "max_recoil_speed_splitting_d4": 0.011556101680078883,
     "rest_mass": 0.6,
     "tier_c_honesty": {
-      "caveat": "Finite-volume D_4 dynamical-link solitons establish O(a^4) spatial rotational isotropy over Z^4 O(a^2) without external waveguides, but fixed-clock discrete stepping strictly breaks continuous SO(3,1) boost invariance at finite momentum; recoil-coupled proper-time dilation lowers boost speed splitting without proving foliation-free continuum Lorentz invariance or infinite-volume soliton stability.",
+      "caveat": "Finite-volume D_4 dynamical-link solitons (non-relativistic NLS dynamics) establish O(a^4) spatial SO(4) rotational isotropy over Z^4 O(a^2) without external waveguides, but fixed-clock discrete stepping strictly breaks continuous (4+1)D SO^+(4,1) (and 3D-slice SO^+(3,1)) boost invariance at finite momentum; recoil-coupled proper-time dilation lowers boost speed splitting without proving foliation-free continuum Lorentz invariance or infinite-volume soliton stability.",
       "continuum_foliation_free_lorentz_proved": false,
       "d4_spatial_isotropy_order": "O(a^4)",
       "fixed_clock_breaks_continuous_boost_symmetry": true,
@@ -487,7 +495,7 @@
   },
   "mode": "smoke",
   "module": "d4-dynamical-lorentz",
-  "report_sha256": "127e016fc70a64f927789da517c5fb7c6d58596755328c5b2cfef4c456ab9df5",
+  "report_sha256": "357c5257e8ce35fc682cc9473317d86b232450a81cc53fde9d28aa5ea5cc227e",
   "survival_d4": {
     "dt": 0.04,
     "final_energy": {

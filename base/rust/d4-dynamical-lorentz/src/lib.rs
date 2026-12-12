@@ -1450,7 +1450,7 @@ pub fn run_frame_locking_boost_audit() -> FrameLockingBoostAudit {
             fixed_clock_breaks_continuous_boost_symmetry: true,
             d4_spatial_isotropy_order: "O(a^4)".to_string(),
             z4_spatial_isotropy_order: "O(a^2)".to_string(),
-            caveat: "Finite-volume D_4 dynamical-link solitons establish O(a^4) spatial rotational isotropy over Z^4 O(a^2) without external waveguides, but fixed-clock discrete stepping strictly breaks continuous SO(3,1) boost invariance at finite momentum; recoil-coupled proper-time dilation lowers boost speed splitting without proving foliation-free continuum Lorentz invariance or infinite-volume soliton stability.".to_string(),
+            caveat: "Finite-volume D_4 dynamical-link solitons (non-relativistic NLS dynamics) establish O(a^4) spatial SO(4) rotational isotropy over Z^4 O(a^2) without external waveguides, but fixed-clock discrete stepping strictly breaks continuous (4+1)D SO^+(4,1) (and 3D-slice SO^+(3,1)) boost invariance at finite momentum; recoil-coupled proper-time dilation lowers boost speed splitting without proving foliation-free continuum Lorentz invariance or infinite-volume soliton stability.".to_string(),
         },
     }
 }
@@ -1886,8 +1886,10 @@ pub fn run_asynchronous_causal_queue_audit(
 pub struct PoissonScalingPoint {
     pub n_samples: usize,
     pub d4_mean_delta_c_over_c: f64,
+    pub d4_stderr_delta_c_over_c: f64,
     pub d4_rms_delta_c_over_c: f64,
     pub z4_mean_delta_c_over_c: f64,
+    pub z4_stderr_delta_c_over_c: f64,
     pub z4_rms_delta_c_over_c: f64,
     pub d4_advantage_ratio: f64,
     pub temporal_exp_phase_damping: f64,
@@ -2037,11 +2039,16 @@ pub fn run_four_clock_liv_audit(side: usize, async_steps: usize, is_smoke: bool)
         let z4_mean = z4_vals.iter().sum::<f64>() / (n_ensembles as f64);
         let d4_rms = (d4_vals.iter().map(|v| v * v).sum::<f64>() / (n_ensembles as f64)).sqrt();
         let z4_rms = (z4_vals.iter().map(|v| v * v).sum::<f64>() / (n_ensembles as f64)).sqrt();
+        let denom = ((n_ensembles.saturating_sub(1).max(1)) * n_ensembles) as f64;
+        let d4_stderr = (d4_vals.iter().map(|v| (v - d4_mean).powi(2)).sum::<f64>() / denom).sqrt();
+        let z4_stderr = (z4_vals.iter().map(|v| (v - z4_mean).powi(2)).sum::<f64>() / denom).sqrt();
         poisson_scaling.push(PoissonScalingPoint {
             n_samples: n_samp,
             d4_mean_delta_c_over_c: d4_mean,
+            d4_stderr_delta_c_over_c: d4_stderr,
             d4_rms_delta_c_over_c: d4_rms,
             z4_mean_delta_c_over_c: z4_mean,
+            z4_stderr_delta_c_over_c: z4_stderr,
             z4_rms_delta_c_over_c: z4_rms,
             d4_advantage_ratio: z4_mean / d4_mean.max(1e-18),
             temporal_exp_phase_damping: phase_damp_acc / (n_ensembles as f64),
@@ -2191,7 +2198,7 @@ pub fn run_four_clock_liv_audit(side: usize, async_steps: usize, is_smoke: bool)
         hurwitz_spatial_suppression_vs_fixed_z4: fixed_z4_spatial / hurw_best_z4.max(1e-18),
         persistent_boost_foliation_residual_d4: boost_fol_d4,
         recoil_mitigated_boost_residual_d4: recoil_boost_fol_d4,
-        honesty_boundary: "Spatial frame averaging (Poisson sprinkling or deterministic norm-5 Hurwitz LPS odometer) suppresses spatial dispersion anisotropy |Delta c(k_hat)/c| toward zero on both D_4 (starting at O(a^4)) and Z^4 (starting at O(a^2)), but every spatial SO(4) rotation commutes with the preferred temporal foliation u^mu = (1, 0, 0, 0) and leaves an O(dt^2) boost-frame radiative speed splitting nonzero; closing radiative LIV to astrophysical 10^-15 bounds requires boost-covariant 3+1D causal coupling or recoil-coupled proper-time dilation.".to_string(),
+        honesty_boundary: "Spatial frame averaging (Poisson sprinkling or deterministic norm-5 Hurwitz LPS odometer) suppresses low-momentum spatial dispersion anisotropy |Delta c(k_hat)/c| toward zero on both D_4 (starting at O(a^4)) and Z^4 (starting at O(a^2)), but every spatial SO(4) rotation commutes with the preferred (4+1)D temporal foliation u^mu = (1, 0, 0, 0, 0) and leaves an O(dt^2) boost-frame residual nonzero in both dispersion and low-momentum radiative sensitivity proxies; moreover, a full UV-integrated one-loop QED self-energy probes Brillouin-zone momenta |p| ~ pi/a beyond the low-|k| algebraic proxy. Closing radiative LIV to astrophysical 10^-15 bounds requires boost-covariant (4+1)D (and 3+1D slice) causal coupling or recoil-coupled proper-time dilation plus UV-safe loop protection.".to_string(),
     }
 }
 
@@ -2629,6 +2636,8 @@ mod tests {
                 pt.n_samples,
                 pt.d4_advantage_ratio
             );
+            assert!(pt.d4_stderr_delta_c_over_c > 0.0 && pt.d4_stderr_delta_c_over_c < pt.d4_mean_delta_c_over_c);
+            assert!(pt.z4_stderr_delta_c_over_c > 0.0 && pt.z4_stderr_delta_c_over_c < pt.z4_mean_delta_c_over_c);
             assert!(pt.temporal_exp_phase_damping < 1.0);
         }
         // Shot-noise decay exponent around 0.5 (O(N^{-1/2}))

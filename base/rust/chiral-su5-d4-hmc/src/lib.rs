@@ -1362,6 +1362,7 @@ struct HmcEnsembleReportJson {
     beta: f64,
     barrier_eps_b: Option<f64>,
     unquenched: bool,
+    m0: f64,
     mu_mass: f64,
     tau_sign: f64,
     dt: f64,
@@ -1506,6 +1507,38 @@ fn run_hmc_ensemble(
                 }
                 None => sample_haar_su_n(nc, rng),
             };
+        }
+    }
+
+    // For unquenched ensembles with warmup, run fast quenched barrier pre-thermalization
+    // (zero eigendecompositions) so the gauge field enters the typical set of exp(-S_b) before
+    // the full unquenched HMC warmup trajectories equilibrate the overlap determinant shift.
+    if params.unquenched && params.n_warmup > 0 {
+        let mut q_pre = params.clone();
+        q_pre.unquenched = false;
+        q_pre.n_steps = 4;
+        let mut f_q = gauge_force_exact(lat, &links, nc, q_pre.beta, q_pre.eps_b)
+            .expect("initial smooth configuration must be strictly inside barrier");
+        let mut s_q = gauge_action_and_stats(lat, &links, nc, q_pre.beta, q_pre.eps_b, false).action;
+        for _ in 0..24 {
+            let mom_q: GaugeLinks = (0..lat.sites.len())
+                .map(|_| (0..lat.n_dirs).map(|_| sample_momentum_su_n(nc, rng)).collect())
+                .collect();
+            let h0_q = kinetic_energy(&mom_q) + s_q;
+            if let Some((l_new, p_new, f_new, _)) =
+                leapfrog_integrate(lat, &links, &mom_q, &f_q, rep, &q_pre)
+            {
+                let g_new =
+                    gauge_action_and_stats(lat, &l_new, nc, q_pre.beta, q_pre.eps_b, false);
+                if g_new.admissible && g_new.action.is_finite() {
+                    let dh = kinetic_energy(&p_new) + g_new.action - h0_q;
+                    if dh <= 0.0 || rng.gen::<f64>() < (-dh).exp() {
+                        links = l_new;
+                        f_q = f_new;
+                        s_q = g_new.action;
+                    }
+                }
+            }
         }
     }
 
@@ -1661,6 +1694,7 @@ fn run_hmc_ensemble(
         beta: params.beta,
         barrier_eps_b: params.eps_b,
         unquenched: params.unquenched,
+        m0: params.m0,
         mu_mass: params.mu,
         tau_sign: params.tau,
         dt: params.dt,
@@ -1725,6 +1759,7 @@ struct Test1HmcSuiteJson {
     su2_z4_large_quenched_barrier: HmcEnsembleReportJson,
     su2_z4_large_unquenched_barrier: HmcEnsembleReportJson,
     su2_z4_large_rough_wilson_control: HmcEnsembleReportJson,
+    matched_convention_controls: Vec<HmcEnsembleReportJson>,
     reweighting_cross_checks: Vec<ReweightingCrossCheckJson>,
     all_barrier_ensembles_admissible: bool,
     all_reweighting_checks_consistent: bool,
@@ -1880,10 +1915,10 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
                 m0: 1.0,
                 mu: 0.20,
                 tau: 2.0,
-                dt: 0.009,
+                dt: 0.008,
                 n_steps: 4,
-                n_warmup: if is_smoke { 8 } else { 20 },
-                n_meas: if is_smoke { 6 } else { 24 },
+                n_warmup: if is_smoke { 16 } else { 24 },
+                n_meas: if is_smoke { 10 } else { 24 },
                 save_configs: true,
             },
             true,
@@ -1901,10 +1936,10 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
                 m0: 1.0,
                 mu: 0.20,
                 tau: 2.0,
-                dt: 0.009,
-                n_steps: if is_smoke { 2 } else { 4 },
-                n_warmup: if is_smoke { 2 } else { 10 },
-                n_meas: if is_smoke { 5 } else { 20 },
+                dt: 0.007,
+                n_steps: 4,
+                n_warmup: if is_smoke { 8 } else { 14 },
+                n_meas: if is_smoke { 8 } else { 20 },
                 save_configs: true,
             },
             false,
@@ -1924,8 +1959,8 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
                 tau: 2.0,
                 dt: 0.04,
                 n_steps: 4,
-                n_warmup: if is_smoke { 10 } else { 30 },
-                n_meas: if is_smoke { 5 } else { 20 },
+                n_warmup: if is_smoke { 16 } else { 30 },
+                n_meas: if is_smoke { 10 } else { 20 },
                 save_configs: false,
             },
             true,
@@ -1944,10 +1979,10 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
                 m0: 1.45,
                 mu: 0.20,
                 tau: 2.0,
-                dt: 0.012,
+                dt: 0.010,
                 n_steps: 4,
-                n_warmup: if is_smoke { 8 } else { 20 },
-                n_meas: if is_smoke { 3 } else { 16 },
+                n_warmup: if is_smoke { 16 } else { 24 },
+                n_meas: if is_smoke { 8 } else { 16 },
                 save_configs: true,
             },
             true,
@@ -1965,10 +2000,10 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
                 m0: 1.45,
                 mu: 0.20,
                 tau: 2.0,
-                dt: 0.015,
-                n_steps: if is_smoke { 1 } else { 4 },
-                n_warmup: if is_smoke { 1 } else { 8 },
-                n_meas: if is_smoke { 3 } else { 14 },
+                dt: 0.008,
+                n_steps: if is_smoke { 3 } else { 4 },
+                n_warmup: if is_smoke { 6 } else { 10 },
+                n_meas: if is_smoke { 8 } else { 14 },
                 save_configs: true,
             },
             false,
@@ -1986,10 +2021,10 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
                 m0: 1.45,
                 mu: 0.20,
                 tau: 2.0,
-                dt: 0.05,
+                dt: 0.04,
                 n_steps: 4,
-                n_warmup: if is_smoke { 10 } else { 30 },
-                n_meas: if is_smoke { 3 } else { 16 },
+                n_warmup: if is_smoke { 16 } else { 30 },
+                n_meas: if is_smoke { 8 } else { 16 },
                 save_configs: false,
             },
             true,
@@ -2008,10 +2043,10 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
                 m0: 1.0,
                 mu: 0.15,
                 tau: 2.0,
-                dt: 0.016,
+                dt: 0.015,
                 n_steps: 4,
-                n_warmup: if is_smoke { 10 } else { 25 },
-                n_meas: if is_smoke { 10 } else { 40 },
+                n_warmup: if is_smoke { 16 } else { 25 },
+                n_meas: if is_smoke { 12 } else { 40 },
                 save_configs: false,
             },
             true,
@@ -2029,10 +2064,10 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
                 m0: 1.0,
                 mu: 0.15,
                 tau: 2.0,
-                dt: 0.016,
-                n_steps: if is_smoke { 3 } else { 4 },
-                n_warmup: if is_smoke { 4 } else { 20 },
-                n_meas: if is_smoke { 8 } else { 36 },
+                dt: 0.014,
+                n_steps: 4,
+                n_warmup: if is_smoke { 8 } else { 20 },
+                n_meas: if is_smoke { 10 } else { 36 },
                 save_configs: false,
             },
             false,
@@ -2052,8 +2087,8 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
                 tau: 2.0,
                 dt: 0.06,
                 n_steps: 4,
-                n_warmup: if is_smoke { 12 } else { 40 },
-                n_meas: if is_smoke { 10 } else { 36 },
+                n_warmup: if is_smoke { 16 } else { 40 },
+                n_meas: if is_smoke { 12 } else { 36 },
                 save_configs: false,
             },
             true,
@@ -2072,10 +2107,10 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
                 m0: 1.45,
                 mu: 0.15,
                 tau: 2.0,
-                dt: 0.025,
+                dt: 0.020,
                 n_steps: 4,
-                n_warmup: if is_smoke { 10 } else { 25 },
-                n_meas: if is_smoke { 10 } else { 40 },
+                n_warmup: if is_smoke { 16 } else { 25 },
+                n_meas: if is_smoke { 12 } else { 40 },
                 save_configs: false,
             },
             true,
@@ -2093,10 +2128,10 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
                 m0: 1.45,
                 mu: 0.15,
                 tau: 2.0,
-                dt: 0.025,
-                n_steps: if is_smoke { 3 } else { 4 },
-                n_warmup: if is_smoke { 4 } else { 20 },
-                n_meas: if is_smoke { 8 } else { 36 },
+                dt: 0.020,
+                n_steps: 4,
+                n_warmup: if is_smoke { 8 } else { 20 },
+                n_meas: if is_smoke { 10 } else { 36 },
                 save_configs: false,
             },
             false,
@@ -2116,8 +2151,114 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
                 tau: 2.0,
                 dt: 0.08,
                 n_steps: 4,
-                n_warmup: if is_smoke { 12 } else { 40 },
-                n_meas: if is_smoke { 10 } else { 36 },
+                n_warmup: if is_smoke { 16 } else { 40 },
+                n_meas: if is_smoke { 12 } else { 36 },
+                save_configs: false,
+            },
+            true,
+        ),
+        // Matched-continuum (2 * beta_D4 = beta_Z4) & matched-m0 (m0 = 1.0 on both D_4 and Z^4) controls
+        (
+            "matched_su2_d4_b3_m1",
+            true,
+            [4, 4, 2, 2],
+            GaugeRep::Su2Fund,
+            HmcParams {
+                label: "SU2_D4_4x4x2x2_unquenched_matched_beta3_m1".to_string(),
+                beta: 3.0,
+                eps_b: Some(1.15),
+                unquenched: true,
+                m0: 1.0,
+                mu: 0.15,
+                tau: 2.0,
+                dt: 0.014,
+                n_steps: 4,
+                n_warmup: if is_smoke { 8 } else { 20 },
+                n_meas: if is_smoke { 10 } else { 32 },
+                save_configs: false,
+            },
+            false,
+        ),
+        (
+            "matched_su2_z4_b6_m1",
+            false,
+            [4, 2, 2, 2],
+            GaugeRep::Su2Fund,
+            HmcParams {
+                label: "SU2_Z4_4x2x2x2_unquenched_matched_beta6_m1".to_string(),
+                beta: 6.0,
+                eps_b: Some(1.15),
+                unquenched: true,
+                m0: 1.0,
+                mu: 0.15,
+                tau: 2.0,
+                dt: 0.020,
+                n_steps: 4,
+                n_warmup: if is_smoke { 8 } else { 20 },
+                n_meas: if is_smoke { 10 } else { 32 },
+                save_configs: false,
+            },
+            false,
+        ),
+        (
+            "matched_su2_z4_b12_m1",
+            false,
+            [4, 2, 2, 2],
+            GaugeRep::Su2Fund,
+            HmcParams {
+                label: "SU2_Z4_4x2x2x2_unquenched_matched_beta12_m1".to_string(),
+                beta: 12.0,
+                eps_b: Some(1.15),
+                unquenched: true,
+                m0: 1.0,
+                mu: 0.15,
+                tau: 2.0,
+                dt: 0.016,
+                n_steps: 4,
+                n_warmup: if is_smoke { 8 } else { 20 },
+                n_meas: if is_smoke { 10 } else { 32 },
+                save_configs: false,
+            },
+            false,
+        ),
+        (
+            "matched_su5_d4_b20_m1",
+            true,
+            [2, 2, 2, 2],
+            GaugeRep::Su5Chiral15,
+            HmcParams {
+                label: "SU5_D4_2x2x2x2_quenched_matched_beta20_m1".to_string(),
+                beta: 20.0,
+                eps_b: Some(0.95),
+                unquenched: false,
+                m0: 1.0,
+                mu: 0.20,
+                tau: 2.0,
+                dt: 0.010,
+                n_steps: 4,
+                n_warmup: if is_smoke { 16 } else { 24 },
+                n_meas: if is_smoke { 10 } else { 20 },
+                save_configs: false,
+            },
+            true,
+        ),
+        (
+            "matched_su5_z4_b40_m1",
+            false,
+            [2, 2, 2, 2],
+            GaugeRep::Su5Chiral15,
+            HmcParams {
+                label: "SU5_Z4_2x2x2x2_quenched_matched_beta40_m1".to_string(),
+                beta: 40.0,
+                eps_b: Some(0.95),
+                unquenched: false,
+                m0: 1.0,
+                mu: 0.20,
+                tau: 2.0,
+                dt: 0.010,
+                n_steps: 4,
+                n_warmup: if is_smoke { 16 } else { 24 },
+                n_meas: if is_smoke { 8 } else { 16 },
                 save_configs: false,
             },
             true,
@@ -2151,6 +2292,13 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
     let su2_z4_q = results.remove("su2_z4_q").unwrap();
     let su2_z4_u = results.remove("su2_z4_u").unwrap();
     let su2_z4_rough = results.remove("su2_z4_rough").unwrap();
+    let matched_controls = vec![
+        results.remove("matched_su2_d4_b3_m1").unwrap().report,
+        results.remove("matched_su2_z4_b6_m1").unwrap().report,
+        results.remove("matched_su2_z4_b12_m1").unwrap().report,
+        results.remove("matched_su5_d4_b20_m1").unwrap().report,
+        results.remove("matched_su5_z4_b40_m1").unwrap().report,
+    ];
 
     let all_barrier_adm = su5_d4_q.report.all_configs_strictly_admissible
         && su5_d4_u.report.all_configs_strictly_admissible
@@ -2159,7 +2307,8 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
         && su2_d4_q.report.all_configs_strictly_admissible
         && su2_d4_u.report.all_configs_strictly_admissible
         && su2_z4_q.report.all_configs_strictly_admissible
-        && su2_z4_u.report.all_configs_strictly_admissible;
+        && su2_z4_u.report.all_configs_strictly_admissible
+        && matched_controls.iter().all(|c| c.all_configs_strictly_admissible);
 
     let all_rew_ok = rew_checks.iter().all(|c| c.statistically_consistent);
 
@@ -2176,6 +2325,7 @@ fn run_test1_hmc_suite(is_smoke: bool, base_seed: u64) -> Test1FullState {
         su2_z4_large_quenched_barrier: su2_z4_q.report.clone(),
         su2_z4_large_unquenched_barrier: su2_z4_u.report.clone(),
         su2_z4_large_rough_wilson_control: su2_z4_rough.report.clone(),
+        matched_convention_controls: matched_controls,
         reweighting_cross_checks: rew_checks,
         all_barrier_ensembles_admissible: all_barrier_adm,
         all_reweighting_checks_consistent: all_rew_ok,
@@ -4341,6 +4491,8 @@ struct VolumeScalingRowJson {
     n_sites: usize,
     n_plaquettes: usize,
     hilbert_dim: usize,
+    m0: f64,
+    n_meas: usize,
     acceptance_rate: f64,
     plaq_mean: f64,
     plaq_stderr: f64,
@@ -4434,27 +4586,26 @@ fn overlap_kernel_loc_profile(
 }
 
 fn run_test5_volume_scaling(is_smoke: bool, base_seed: u64) -> Test5VolumeScalingJson {
-    let volumes: Vec<(bool, [i32; 4], &str, usize, usize, usize)> = vec![
-        // (is_d4, dims, tag, n_steps, n_warmup, n_meas)
-        (true, [2, 2, 2, 2], "d4_2x2x2x2", 3, if is_smoke { 4 } else { 14 }, if is_smoke { 8 } else { 24 }),
-        (true, [4, 2, 2, 2], "d4_4x2x2x2", 3, if is_smoke { 4 } else { 14 }, if is_smoke { 8 } else { 24 }),
-        (true, [4, 4, 2, 2], "d4_4x4x2x2", 3, if is_smoke { 3 } else { 12 }, if is_smoke { 6 } else { 20 }),
-        (true, [8, 2, 2, 2], "d4_8x2x2x2", 3, if is_smoke { 3 } else { 12 }, if is_smoke { 6 } else { 20 }),
-        (false, [2, 2, 2, 2], "z4_2x2x2x2", 3, if is_smoke { 4 } else { 14 }, if is_smoke { 8 } else { 24 }),
-        (false, [4, 2, 2, 2], "z4_4x2x2x2", 3, if is_smoke { 4 } else { 14 }, if is_smoke { 8 } else { 24 }),
-        (false, [4, 4, 2, 2], "z4_4x4x2x2", 2, if is_smoke { 2 } else { 10 }, if is_smoke { 4 } else { 16 }),
-        (false, [8, 2, 2, 2], "z4_8x2x2x2", 2, if is_smoke { 2 } else { 10 }, if is_smoke { 4 } else { 16 }),
+    let volumes: Vec<(bool, [i32; 4], &str, usize, usize, usize, f64)> = vec![
+        // (is_d4, dims, tag, n_steps, n_warmup, n_meas, dt)
+        (true, [2, 2, 2, 2], "d4_2x2x2x2", 4, if is_smoke { 8 } else { 14 }, if is_smoke { 10 } else { 24 }, 0.014),
+        (true, [4, 2, 2, 2], "d4_4x2x2x2", 4, if is_smoke { 8 } else { 14 }, if is_smoke { 10 } else { 24 }, 0.014),
+        (true, [4, 4, 2, 2], "d4_4x4x2x2", 4, if is_smoke { 8 } else { 14 }, if is_smoke { 8 } else { 20 }, 0.013),
+        (true, [8, 2, 2, 2], "d4_8x2x2x2", 4, if is_smoke { 8 } else { 14 }, if is_smoke { 8 } else { 20 }, 0.013),
+        (false, [2, 2, 2, 2], "z4_2x2x2x2", 4, if is_smoke { 8 } else { 14 }, if is_smoke { 10 } else { 24 }, 0.018),
+        (false, [4, 2, 2, 2], "z4_4x2x2x2", 4, if is_smoke { 8 } else { 14 }, if is_smoke { 10 } else { 24 }, 0.018),
+        (false, [4, 4, 2, 2], "z4_4x4x2x2", 3, if is_smoke { 6 } else { 12 }, if is_smoke { 8 } else { 16 }, 0.016),
+        (false, [8, 2, 2, 2], "z4_8x2x2x2", 3, if is_smoke { 6 } else { 12 }, if is_smoke { 8 } else { 16 }, 0.016),
     ];
 
     let rows: Vec<VolumeScalingRowJson> = volumes
         .into_par_iter()
-        .map(|(is_d4, dims, tag, n_steps, n_warmup, n_meas)| {
+        .map(|(is_d4, dims, tag, n_steps, n_warmup, n_meas, dt)| {
             let lat = Lattice4D::new(is_d4, dims);
             let mut rng = seeded_rng(base_seed, &format!("t5_vol_{tag}"));
             let mu = 0.15;
             let tau = 2.0;
             let m0 = if is_d4 { 1.0 } else { 1.45 };
-            let dt = if is_d4 { 0.016 } else { 0.022 };
             let params = HmcParams {
                 label: format!("SU2_{tag}_unquenched_barrier"),
                 beta: 6.0,

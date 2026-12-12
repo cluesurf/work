@@ -270,6 +270,15 @@ pub struct ScalarXiRow {
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub struct ScalarProperTimeRow {
+    pub t: f64,
+    pub t_omega_sq: f64,
+    pub a1_over_int_r_xi0: f64,
+    pub a1_over_int_r_xi_conf: f64,
+    pub a1_over_int_r_xi_half: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct S4SpectralCheckRow {
     pub xi: f64,
     pub exact_continuum_coeff: f64,
@@ -278,9 +287,9 @@ pub struct S4SpectralCheckRow {
 }
 
 #[derive(Debug, Clone, Serialize)]
-pub struct ReggeDeficitRow {
+pub struct FlatQuotientShiftRow {
     pub epsilon_r: f64,
-    pub discrete_scalar_curvature: f64,
+    pub constant_shift_parameter: f64,
     pub scalar_xi0_delta_trace: f64,
     pub scalar_xi_conf_delta_trace: f64,
     pub scalar_xi_half_delta_trace: f64,
@@ -295,11 +304,16 @@ pub struct ScalarCurvatureAudit {
     pub total_d4_sites: usize,
     pub curvature_eps: f64,
     pub probe_proper_time_t: f64,
+    pub probe_t_omega_sq: f64,
+    pub probe_small_t: f64,
+    pub probe_small_t_omega_sq: f64,
     pub integrated_scalar_curvature: f64,
     pub flat_control_max_abs_diff: f64,
     pub d4_conformal_xi_scan: Vec<ScalarXiRow>,
+    pub d4_conformal_small_t_xi_scan: Vec<ScalarXiRow>,
+    pub d4_proper_time_convergence: Vec<ScalarProperTimeRow>,
     pub s4_exact_spectral_check: Vec<S4SpectralCheckRow>,
-    pub regge_49site_signed_curvature_scan: Vec<ReggeDeficitRow>,
+    pub flat_quotient_49site_shift_check: Vec<FlatQuotientShiftRow>,
 }
 
 /// Exact `S^4` spectral cross-check: eigenvalues `lam_l = l(l + 3) / r^2` with
@@ -336,10 +350,14 @@ fn s4_spectral_check(xi_values: &[f64]) -> Vec<S4SpectralCheckRow> {
         .collect()
 }
 
-/// Builds the exact 49-site 24-regular `D_4 / M_{q_7} D_4` complex (with `q_7 = 1 + i + j + 2k`,
-/// norm `7`, `det(L_{q_7}) = 49`, preserving `D_4` parity and keeping all 24 roots distinct)
-/// and evaluates signed positive/negative Regge deficit curvature `epsilon_r in [-0.10, +0.10]`.
-fn regge_49site_signed_scan() -> Vec<ReggeDeficitRow> {
+/// Flat-quotient constant-shift sanity check on the exact 49-site 24-regular quotient
+/// `D_4 / M_{q_7} D_4` (with `q_7 = 1 + i + j + 2k`, norm `7`, `det(L_{q_7}) = 49`, preserving
+/// `D_4` parity and keeping all 24 roots distinct).
+///
+/// NOTE: This routine is a flat-torus eigenvalue constant-shift sanity check (uniformly shifting
+/// the flat quotient Laplacian eigenvalues by continuum Seeley-DeWitt constants `-(1/6) eps_r`,
+/// `0`, `+(1/3) eps_r`, and `+(1/12) eps_r`); it is NOT a curved Regge deficit complex.
+fn flat_quotient_49site_constant_shift_check() -> Vec<FlatQuotientShiftRow> {
     // Left multiplication matrix for q_7 = 1 + i + j + 2k on H = R^4:
     // q_7 * 1 = (1, 1, 1, 2)
     // q_7 * i = (-1, 1, 2, -1)
@@ -415,10 +433,9 @@ fn regge_49site_signed_scan() -> Vec<ReggeDeficitRow> {
     eps_list
         .into_iter()
         .map(|eps_r| {
-            // In a constant-curvature 4D Regge complex of curvature R = eps_r,
-            // the Seeley-DeWitt heat-kernel shift relative to flat D_4 is
-            // -(1/6 - xi) R for a scalar (L = Delta + (xi - 1/6) R) and
-            // +(1/4 - 1/6) R = +(1/12) R per spinor component for the Dirac Lichnerowicz operator.
+            // Uniform constant-shift sanity check on the flat 49-site quotient spectrum:
+            // shift flat eigenvalues by continuum Seeley-DeWitt constants -(1/6) eps_r, 0,
+            // +(1/3) eps_r for scalars and +(1/12) eps_r per spinor component for Dirac.
             let tr_xi0: f64 = lap_eigs
                 .iter()
                 .map(|&lam| (-t * (lam - (1.0 / 6.0) * eps_r)).exp())
@@ -443,9 +460,9 @@ fn regge_49site_signed_scan() -> Vec<ReggeDeficitRow> {
             } else {
                 "repulsive"
             };
-            ReggeDeficitRow {
+            FlatQuotientShiftRow {
                 epsilon_r: eps_r,
-                discrete_scalar_curvature: eps_r,
+                constant_shift_parameter: eps_r,
                 scalar_xi0_delta_trace: tr_xi0 - base_tr,
                 scalar_xi_conf_delta_trace: tr_xiconf - base_tr,
                 scalar_xi_half_delta_trace: tr_xihalf - base_tr,
@@ -461,50 +478,87 @@ fn run_scalar_curvature_audit(is_smoke: bool) -> ScalarCurvatureAudit {
     let total_sites = l_0 * l_perp * l_perp * l_perp / 2;
     let orbits = d4_transverse_orbits(l_perp);
     let eps = 0.10;
-    let probe_t = 3.5;
+    let omega = 2.0 * PI / (l_0 as f64);
+    let omega_sq = omega * omega;
+    let t_grid = [0.50f64, 0.75, 1.50, 3.50];
+    let probe_small_t = 0.75;
+    let probe_t = 3.50;
     let (u_flat, r_flat, _) = conformal_profile_1d(l_0, 0.0);
     let (u_curv, r_curv, int_r_per_perp) = conformal_profile_1d(l_0, eps);
     let total_perp_weight: f64 = orbits.iter().map(|o| o.weight).sum();
     // D_4 is an index-2 sublattice of Z^4, so each D_4 site carries Euclidean 4-volume 2.
     let integrated_r = 2.0 * int_r_per_perp * total_perp_weight;
 
-    let flat_tr = scalar_heat_trace_d4(l_0, &orbits, &u_flat, &r_flat, 0.0, &[probe_t])[0];
+    let flat_trs = scalar_heat_trace_d4(l_0, &orbits, &u_flat, &r_flat, 0.0, &t_grid);
     let flat_tr_conf =
         scalar_heat_trace_d4(l_0, &orbits, &u_flat, &r_flat, 1.0 / 6.0, &[probe_t])[0];
-    let flat_control_max_abs_diff = (flat_tr - flat_tr_conf).abs();
-    let local_flat_tr = local_flat_scalar_heat_trace_d4(l_0, &orbits, &u_curv, probe_t);
+    let flat_control_max_abs_diff = (flat_trs[3] - flat_tr_conf).abs();
+    let local_flat_trs: Vec<f64> = t_grid
+        .iter()
+        .map(|&t| local_flat_scalar_heat_trace_d4(l_0, &orbits, &u_curv, t))
+        .collect();
 
     let xi_values = [0.0, 1.0 / 12.0, 1.0 / 6.0, 0.25, 1.0 / 3.0, 0.5];
-    let weyl_norm = (4.0 * PI * probe_t).powi(2);
-
-    let d4_conformal_xi_scan: Vec<ScalarXiRow> = xi_values
+    let curv_by_xi: Vec<Vec<f64>> = xi_values
         .iter()
-        .map(|&xi| {
-            let curv_tr = scalar_heat_trace_d4(l_0, &orbits, &u_curv, &r_curv, xi, &[probe_t])[0];
-            let raw_delta = curv_tr - flat_tr;
-            let sub_delta = curv_tr - local_flat_tr;
-            let extracted = weyl_norm * sub_delta / (probe_t * integrated_r);
-            let exact = 1.0 / 6.0 - xi;
-            let sign_class = if (xi - 1.0 / 6.0).abs() < 1e-12 {
-                "conformal_zero_crossing"
-            } else if extracted > 0.0 {
-                "attractive"
-            } else {
-                "repulsive"
+        .map(|&xi| scalar_heat_trace_d4(l_0, &orbits, &u_curv, &r_curv, xi, &t_grid))
+        .collect();
+
+    let build_scan_at = |t_idx: usize| -> Vec<ScalarXiRow> {
+        let t_val = t_grid[t_idx];
+        let weyl_norm = (4.0 * PI * t_val).powi(2);
+        xi_values
+            .iter()
+            .enumerate()
+            .map(|(xi_idx, &xi)| {
+                let curv_tr = curv_by_xi[xi_idx][t_idx];
+                let raw_delta = curv_tr - flat_trs[t_idx];
+                let sub_delta = curv_tr - local_flat_trs[t_idx];
+                let extracted = weyl_norm * sub_delta / (t_val * integrated_r);
+                let exact = 1.0 / 6.0 - xi;
+                let sign_class = if (xi - 1.0 / 6.0).abs() < 1e-12 {
+                    "conformal_zero_crossing"
+                } else if extracted > 0.0 {
+                    "attractive"
+                } else {
+                    "repulsive"
+                };
+                ScalarXiRow {
+                    xi,
+                    exact_continuum_coeff: exact,
+                    raw_delta_heat_trace: raw_delta,
+                    local_flat_subtracted_delta_trace: sub_delta,
+                    extracted_a1_over_int_r: extracted,
+                    sign_class: sign_class.to_string(),
+                }
+            })
+            .collect()
+    };
+
+    let d4_conformal_small_t_xi_scan = build_scan_at(1); // t = 0.75
+    let d4_conformal_xi_scan = build_scan_at(3); // t = 3.50
+
+    let d4_proper_time_convergence: Vec<ScalarProperTimeRow> = t_grid
+        .iter()
+        .enumerate()
+        .map(|(t_idx, &t_val)| {
+            let weyl_norm = (4.0 * PI * t_val).powi(2);
+            let extract = |xi_idx: usize| -> f64 {
+                weyl_norm * (curv_by_xi[xi_idx][t_idx] - local_flat_trs[t_idx])
+                    / (t_val * integrated_r)
             };
-            ScalarXiRow {
-                xi,
-                exact_continuum_coeff: exact,
-                raw_delta_heat_trace: raw_delta,
-                local_flat_subtracted_delta_trace: sub_delta,
-                extracted_a1_over_int_r: extracted,
-                sign_class: sign_class.to_string(),
+            ScalarProperTimeRow {
+                t: t_val,
+                t_omega_sq: t_val * omega_sq,
+                a1_over_int_r_xi0: extract(0),
+                a1_over_int_r_xi_conf: extract(2),
+                a1_over_int_r_xi_half: extract(5),
             }
         })
         .collect();
 
     let s4_exact_spectral_check = s4_spectral_check(&xi_values);
-    let regge_49site_signed_curvature_scan = regge_49site_signed_scan();
+    let flat_quotient_49site_shift_check = flat_quotient_49site_constant_shift_check();
 
     ScalarCurvatureAudit {
         l_0,
@@ -512,11 +566,16 @@ fn run_scalar_curvature_audit(is_smoke: bool) -> ScalarCurvatureAudit {
         total_d4_sites: total_sites,
         curvature_eps: eps,
         probe_proper_time_t: probe_t,
+        probe_t_omega_sq: probe_t * omega_sq,
+        probe_small_t,
+        probe_small_t_omega_sq: probe_small_t * omega_sq,
         integrated_scalar_curvature: integrated_r,
         flat_control_max_abs_diff,
         d4_conformal_xi_scan,
+        d4_conformal_small_t_xi_scan,
+        d4_proper_time_convergence,
         s4_exact_spectral_check,
-        regge_49site_signed_curvature_scan,
+        flat_quotient_49site_shift_check,
     }
 }
 
@@ -755,17 +814,98 @@ fn overlap_and_hw_heat_traces(
     (ov_vec[0], hw2, herr, gwv)
 }
 
+/// Exact local-metric flat-torus overlap and `H_W^2` heat trace:
+/// `K_loc(t) = (1 / l_0) sum_{x_0} Tr(exp(-t K_ov^{flat}(u(x_0))))`.
+/// At each constant conformal scale `u_0 = u(x_0)` with `R_disc = 0`, `H_W^{flat}(u_0)`
+/// is translation-invariant in all 4 directions, so each momentum mode `(k_0, k_perp)`
+/// decouples into a 4x4 block `D_W = i gamma . v + w I_4` with exact 4-fold degenerate
+/// `H_W^2` eigenvalue `v^2 + w^2` and `K_ov_raw` eigenvalue `2(1 + w / sqrt(v^2 + w^2))`.
+fn local_flat_overlap_and_hw_heat_traces_multi_t(
+    l_0: usize,
+    orbits: &[TransverseOrbit],
+    u: &[f64],
+    m0: f64,
+    t_ov_values: &[f64],
+    t_hw: f64,
+) -> (Vec<f64>, f64) {
+    let m0_sq = m0 * m0;
+    let inv_l0 = 1.0 / (l_0 as f64);
+    let k0_trig: Vec<(f64, f64)> = (0..l_0)
+        .map(|n0| {
+            let k0 = 2.0 * PI * (n0 as f64) / (l_0 as f64);
+            (k0.cos(), k0.sin())
+        })
+        .collect();
+
+    let partials: Vec<(Vec<f64>, f64)> = orbits
+        .par_iter()
+        .map(|orb| {
+            let [c1, c2, c3] = orb.cos_k;
+            let [s1, s2, s3] = orb.sin_k;
+            let mut ov_acc = vec![0.0f64; t_ov_values.len()];
+            let mut hw2_acc = 0.0f64;
+            for &(c0, s0) in &k0_trig {
+                let p0 = s0 * (c1 + c2 + c3) / 3.0;
+                let p1 = s1 * (c0 + c2 + c3) / 3.0;
+                let p2 = s2 * (c0 + c1 + c3) / 3.0;
+                let p3 = s3 * (c0 + c1 + c2) / 3.0;
+                let p_sq = p0 * p0 + p1 * p1 + p2 * p2 + p3 * p3;
+                let w_flat = (24.0 - orb.a_intra - 2.0 * orb.b_inter * c0) / 12.0;
+
+                for &u0 in u {
+                    let inv_u2 = 1.0 / (u0 * u0);
+                    let v_sq = p_sq * inv_u2;
+                    let w = w_flat * inv_u2 - m0;
+                    let hw2_eig = v_sq + w * w;
+                    hw2_acc += 4.0 * (-t_hw * hw2_eig).exp();
+                    let r = hw2_eig.sqrt();
+                    if r > 1e-15 {
+                        let ov_raw = 2.0 * (1.0 + w / r);
+                        for (ti, &t_ov) in t_ov_values.iter().enumerate() {
+                            ov_acc[ti] += 4.0 * (-t_ov * m0_sq * ov_raw).exp();
+                        }
+                    } else {
+                        for (ti, &t_ov) in t_ov_values.iter().enumerate() {
+                            ov_acc[ti] += 2.0 + 2.0 * (-t_ov * m0_sq * 4.0).exp();
+                        }
+                    }
+                }
+            }
+            let scale = orb.weight * inv_l0;
+            for v in &mut ov_acc {
+                *v *= scale;
+            }
+            (ov_acc, hw2_acc * scale)
+        })
+        .collect();
+
+    let mut total_ov = vec![0.0f64; t_ov_values.len()];
+    let mut total_hw2 = 0.0f64;
+    for (ov_vec, hw2) in partials {
+        for (i, val) in ov_vec.into_iter().enumerate() {
+            total_ov[i] += val;
+        }
+        total_hw2 += hw2;
+    }
+    (total_ov, total_hw2)
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct OverlapKernelScanRow {
     pub m0: f64,
     pub alpha_r: f64,
-    pub overlap_delta_trace: f64,
-    pub hw2_delta_trace: f64,
-    pub overlap_neff_fermionic: f64,
-    pub hw2_neff_fermionic: f64,
-    pub overlap_sign: String,
-    pub minimal_scalars_needed_for_attractive: usize,
-    pub with_sm_4_minimal_scalars_neff: f64,
+    pub raw_overlap_delta_trace: f64,
+    pub local_subtracted_overlap_delta_trace: f64,
+    pub raw_hw2_delta_trace: f64,
+    pub local_subtracted_hw2_delta_trace: f64,
+    pub raw_overlap_neff_fermionic: f64,
+    pub local_subtracted_overlap_neff_fermionic: f64,
+    pub raw_hw2_neff_fermionic: f64,
+    pub local_subtracted_hw2_neff_fermionic: f64,
+    pub raw_overlap_sign: String,
+    pub local_subtracted_overlap_sign: String,
+    pub minimal_scalars_needed_local_subtracted: usize,
+    pub with_sm_4_minimal_scalars_neff_local_subtracted: f64,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -776,12 +916,17 @@ pub struct OverlapLichnerowiczAudit {
     pub curvature_eps: f64,
     pub integrated_scalar_curvature: f64,
     pub probe_proper_time_overlap: f64,
+    pub probe_t_ov_omega_sq: f64,
     pub probe_proper_time_hw2: f64,
     pub max_hw_hermiticity_error: f64,
     pub max_gw_spectrum_bound_violation: f64,
-    pub repulsive_bare_point_count: usize,
-    pub attractive_point_count: usize,
-    pub canonical_m0_1_alpha0_neff: f64,
+    pub local_flat_identity_max_abs_diff: f64,
+    pub raw_repulsive_point_count: usize,
+    pub raw_attractive_point_count: usize,
+    pub local_subtracted_repulsive_point_count: usize,
+    pub local_subtracted_attractive_point_count: usize,
+    pub canonical_m0_1_alpha0_raw_neff: f64,
+    pub canonical_m0_1_alpha0_local_subtracted_neff: f64,
     pub scan_rows: Vec<OverlapKernelScanRow>,
 }
 
@@ -790,6 +935,7 @@ fn run_overlap_lichnerowicz_audit(is_smoke: bool) -> OverlapLichnerowiczAudit {
     let total_sites = l_0 * l_perp * l_perp * l_perp / 2;
     let orbits = d4_transverse_orbits(l_perp);
     let eps = 0.10;
+    let omega = 2.0 * PI / (l_0 as f64);
     let t_ov = 1.25;
     let t_hw = 0.85;
 
@@ -815,14 +961,25 @@ fn run_overlap_lichnerowicz_audit(is_smoke: bool) -> OverlapLichnerowiczAudit {
 
     let mut max_herm_err = 0.0f64;
     let mut max_gw_viol = 0.0f64;
+    let mut local_flat_identity_max_abs_diff = 0.0f64;
     let mut scan_rows = Vec::with_capacity(m0_grid.len() * alpha_grid.len());
-    let mut repulsive_count = 0usize;
-    let mut attractive_count = 0usize;
-    let mut canonical_neff = 0.0f64;
+    let mut raw_repulsive_count = 0usize;
+    let mut raw_attractive_count = 0usize;
+    let mut loc_repulsive_count = 0usize;
+    let mut loc_attractive_count = 0usize;
+    let mut canonical_raw_neff = 0.0f64;
+    let mut canonical_loc_neff = 0.0f64;
 
     for &m0 in &m0_grid {
         let (flat_ov, flat_hw2, herr_f, gwv_f) =
             overlap_and_hw_heat_traces(l_0, &orbits, &u_flat, &r_flat, m0, 0.0, t_ov, t_hw);
+        let (flat_loc_check_vec, _) =
+            local_flat_overlap_and_hw_heat_traces_multi_t(l_0, &orbits, &u_flat, m0, &[t_ov], t_hw);
+        local_flat_identity_max_abs_diff =
+            local_flat_identity_max_abs_diff.max((flat_ov - flat_loc_check_vec[0]).abs());
+        let (loc_ov_vec, loc_hw2) =
+            local_flat_overlap_and_hw_heat_traces_multi_t(l_0, &orbits, &u_curv, m0, &[t_ov], t_hw);
+        let loc_ov = loc_ov_vec[0];
         max_herm_err = max_herm_err.max(herr_f);
         max_gw_viol = max_gw_viol.max(gwv_f);
 
@@ -833,41 +990,58 @@ fn run_overlap_lichnerowicz_audit(is_smoke: bool) -> OverlapLichnerowiczAudit {
             max_herm_err = max_herm_err.max(herr_c);
             max_gw_viol = max_gw_viol.max(gwv_c);
 
-            let delta_ov = curv_ov - flat_ov;
-            let delta_hw2 = curv_hw2 - flat_hw2;
+            let raw_delta_ov = curv_ov - flat_ov;
+            let loc_delta_ov = curv_ov - loc_ov;
+            let raw_delta_hw2 = curv_hw2 - flat_hw2;
+            let loc_delta_hw2 = curv_hw2 - loc_hw2;
 
             // Grassmann fermionic loop sign: N_eff = -6 * (4 pi t)^2 * DeltaTr / (t * int R).
             // Continuum Dirac A_1 = -(1/3) int R yields N_eff = +2.0 (attractive).
-            let neff_ov = -6.0 * weyl_ov * delta_ov / (t_ov * integrated_r);
-            let neff_hw2 = -6.0 * weyl_hw * delta_hw2 / (t_hw * integrated_r);
+            let raw_neff_ov = -6.0 * weyl_ov * raw_delta_ov / (t_ov * integrated_r);
+            let loc_neff_ov = -6.0 * weyl_ov * loc_delta_ov / (t_ov * integrated_r);
+            let raw_neff_hw2 = -6.0 * weyl_hw * raw_delta_hw2 / (t_hw * integrated_r);
+            let loc_neff_hw2 = -6.0 * weyl_hw * loc_delta_hw2 / (t_hw * integrated_r);
 
-            let sign_str = if neff_ov > 0.0 {
-                attractive_count += 1;
+            let raw_sign = if raw_neff_ov > 0.0 {
+                raw_attractive_count += 1;
                 "attractive"
             } else {
-                repulsive_count += 1;
+                raw_repulsive_count += 1;
+                "repulsive"
+            };
+            let loc_sign = if loc_neff_ov > 0.0 {
+                loc_attractive_count += 1;
+                "attractive"
+            } else {
+                loc_repulsive_count += 1;
                 "repulsive"
             };
             if (m0 - 1.0).abs() < 1e-12 && alpha_r.abs() < 1e-12 {
-                canonical_neff = neff_ov;
+                canonical_raw_neff = raw_neff_ov;
+                canonical_loc_neff = loc_neff_ov;
             }
 
-            let scalars_needed = if neff_ov > 0.0 {
+            let scalars_needed = if loc_neff_ov > 0.0 {
                 0
             } else {
-                (-neff_ov).floor() as usize + 1
+                (-loc_neff_ov).floor() as usize + 1
             };
 
             scan_rows.push(OverlapKernelScanRow {
                 m0,
                 alpha_r,
-                overlap_delta_trace: delta_ov,
-                hw2_delta_trace: delta_hw2,
-                overlap_neff_fermionic: neff_ov,
-                hw2_neff_fermionic: neff_hw2,
-                overlap_sign: sign_str.to_string(),
-                minimal_scalars_needed_for_attractive: scalars_needed,
-                with_sm_4_minimal_scalars_neff: neff_ov + 4.0,
+                raw_overlap_delta_trace: raw_delta_ov,
+                local_subtracted_overlap_delta_trace: loc_delta_ov,
+                raw_hw2_delta_trace: raw_delta_hw2,
+                local_subtracted_hw2_delta_trace: loc_delta_hw2,
+                raw_overlap_neff_fermionic: raw_neff_ov,
+                local_subtracted_overlap_neff_fermionic: loc_neff_ov,
+                raw_hw2_neff_fermionic: raw_neff_hw2,
+                local_subtracted_hw2_neff_fermionic: loc_neff_hw2,
+                raw_overlap_sign: raw_sign.to_string(),
+                local_subtracted_overlap_sign: loc_sign.to_string(),
+                minimal_scalars_needed_local_subtracted: scalars_needed,
+                with_sm_4_minimal_scalars_neff_local_subtracted: loc_neff_ov + 4.0,
             });
         }
     }
@@ -879,12 +1053,17 @@ fn run_overlap_lichnerowicz_audit(is_smoke: bool) -> OverlapLichnerowiczAudit {
         curvature_eps: eps,
         integrated_scalar_curvature: integrated_r,
         probe_proper_time_overlap: t_ov,
+        probe_t_ov_omega_sq: t_ov * omega * omega,
         probe_proper_time_hw2: t_hw,
         max_hw_hermiticity_error: max_herm_err,
         max_gw_spectrum_bound_violation: max_gw_viol,
-        repulsive_bare_point_count: repulsive_count,
-        attractive_point_count: attractive_count,
-        canonical_m0_1_alpha0_neff: canonical_neff,
+        local_flat_identity_max_abs_diff,
+        raw_repulsive_point_count: raw_repulsive_count,
+        raw_attractive_point_count: raw_attractive_count,
+        local_subtracted_repulsive_point_count: loc_repulsive_count,
+        local_subtracted_attractive_point_count: loc_attractive_count,
+        canonical_m0_1_alpha0_raw_neff: canonical_raw_neff,
+        canonical_m0_1_alpha0_local_subtracted_neff: canonical_loc_neff,
         scan_rows,
     }
 }
@@ -921,29 +1100,64 @@ pub fn unified_xi_h_crit(
 pub struct ProperTimeStabilityRow {
     pub m0: f64,
     pub alpha_r: f64,
-    pub neff_t_0_85: f64,
-    pub neff_t_1_25: f64,
-    pub neff_t_1_80: f64,
-    pub sign_t_0_85: String,
-    pub sign_t_1_25: String,
-    pub sign_t_1_80: String,
-    pub sign_invariant_across_t_ov: bool,
-    pub max_abs_spread_across_t_ov: f64,
+    pub neff_raw_t_0_50: f64,
+    pub neff_raw_t_0_85: f64,
+    pub neff_raw_t_1_25: f64,
+    pub neff_raw_t_1_80: f64,
+    pub neff_loc_t_0_50: f64,
+    pub neff_loc_t_0_85: f64,
+    pub neff_loc_t_1_25: f64,
+    pub neff_loc_t_1_80: f64,
+    pub sign_raw_t_0_50: String,
+    pub sign_raw_t_0_85: String,
+    pub sign_raw_t_1_25: String,
+    pub sign_raw_t_1_80: String,
+    pub sign_loc_t_0_50: String,
+    pub sign_loc_t_0_85: String,
+    pub sign_loc_t_1_25: String,
+    pub sign_loc_t_1_80: String,
+    pub sign_invariant_raw_across_t_ov: bool,
+    pub sign_invariant_loc_across_t_ov: bool,
+    pub max_abs_spread_raw_across_t_ov: f64,
+    pub max_abs_spread_loc_across_t_ov: f64,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct ZeroCrossingRow {
     pub alpha_r: f64,
-    pub m0_zero_t_0_85: Option<f64>,
-    pub m0_zero_t_1_25: Option<f64>,
-    pub m0_zero_t_1_80: Option<f64>,
+    pub m0_zero_raw_t_0_50: Option<f64>,
+    pub m0_zero_raw_t_0_85: Option<f64>,
+    pub m0_zero_raw_t_1_25: Option<f64>,
+    pub m0_zero_raw_t_1_80: Option<f64>,
+    pub m0_zero_loc_t_0_50: Option<f64>,
+    pub m0_zero_loc_t_0_85: Option<f64>,
+    pub m0_zero_loc_t_1_25: Option<f64>,
+    pub m0_zero_loc_t_1_80: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct HybridProperTimeSpectrumRow {
+    pub spectrum_label: String,
+    pub m0: f64,
+    pub alpha_r: f64,
+    pub t_ov: f64,
+    pub t_ov_omega_sq: f64,
+    pub n_ov_raw: f64,
+    pub n_ov_loc: f64,
+    pub xi_h_crit_loc_with_kabat: f64,
+    pub neff_total_loc_xi0_with_kabat: f64,
+    pub sign_loc_xi0_with_kabat: String,
+    pub xi_h_crit_raw_with_kabat: f64,
+    pub neff_total_raw_xi0_with_kabat: f64,
+    pub sign_raw_xi0_with_kabat: String,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct PhaseBoundaryPoint {
     pub m0: f64,
     pub alpha_r: f64,
-    pub n_ov_single_dirac: f64,
+    pub n_ov_single_dirac_loc: f64,
+    pub n_ov_single_dirac_raw: f64,
     pub xi_h_crit_with_kabat: f64,
     pub xi_h_crit_no_kabat: f64,
     pub neff_total_xi0_with_kabat: f64,
@@ -991,13 +1205,16 @@ pub struct UnifiedPhaseDiagramAudit {
     pub total_d4_sites: usize,
     pub curvature_eps: f64,
     pub probe_t_ov_values: Vec<f64>,
+    pub probe_t_ov_omega_sq_values: Vec<f64>,
     pub canonical_t_ov: f64,
     pub m0_grid: Vec<f64>,
     pub alpha_r_grid: Vec<f64>,
-    pub sign_invariant_point_count: usize,
+    pub sign_invariant_raw_point_count: usize,
+    pub sign_invariant_loc_point_count: usize,
     pub total_grid_points: usize,
     pub t_ov_stability_rows: Vec<ProperTimeStabilityRow>,
     pub zero_crossing_m0_by_alpha_r: Vec<ZeroCrossingRow>,
+    pub hybrid_proper_time_spectrum_rows: Vec<HybridProperTimeSpectrumRow>,
     pub benchmark_spectra: Vec<MatterSpectrumBenchmark>,
     pub xi_h_sweep_rows: Vec<XiHSweepRow>,
 }
