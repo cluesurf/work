@@ -3,7 +3,7 @@
 
 A blocking map only clarifies the four-dimensional Yang-Mills crossover if we first compare the exact analytic strong-coupling and weak-coupling boundaries of the underlying lattice actions at matched continuum bare coupling. On $D_4$, elementary plaquettes are equilateral triangles of $3$ links rather than $4$-link squares on $\mathbb{Z}^4$. That change alters both the continuum coupling normalization and the combinatorics of polymer cluster expansions.
 
-\subsection{Continuum Matching and Bivector Isotropy}
+\subsection{Continuum Matching}
 
 Consider the Wilson pure-gauge action for $G = \mathrm{SU}(N)$ ($N \in \{2, 3\}$) on $D_4$ and $\mathbb{Z}^4$,
 \begin{equation}
@@ -25,7 +25,7 @@ verified numerically across all $256$ tensor components to $2.66 \times 10^{-15}
 \end{equation}
 This exact factor of two has an immediate analytic consequence: every unit of lattice coupling $\beta_{D_4}$ reaches twice as far in the physical bare coupling $2N / g_0^2$ as the same numerical $\beta_{\mathbb{Z}^4}$.
 
-\subsection{Strong-Coupling versus Weak-Coupling Bounds}
+\subsection{Polymer Bounds}
 
 At strong coupling, the Kotecký-Preiss and Dobrushin cluster expansion~\cite{dobrushin1968,kotecky1986,osterwalder1978} converges uniformly in the lattice volume whenever the non-trivial character sum weight per plaquette satisfies $\Phi(\beta) < [e(1 + \Delta_p)]^{-1}$, where $\Delta_p$ is the number of distinct edge-adjacent plaquettes sharing an edge with a given plaquette. For $\mathrm{SU}(2)$, the exact character expansion yields the closed-form Bessel identity
 \begin{equation}
@@ -83,7 +83,7 @@ Set $\beta_{\mathrm{strong}}^{\mathbb{Q}}(D_4) = 1/66$, $\beta_{\mathrm{strong}}
 Parts~(1)--(3) follow by exact rational arithmetic from $1/66 = [3(1+21)]^{-1}$ and $1/63 = [3(1+20)]^{-1}$. For Part~(4), $0 < w < 1$ implies $w^2 < 1$ and $w^4 > 0$, whence $w^6 = w^4 w^2 < w^4$~\cite{pollard2026work}.
 \end{proof}
 
-\subsection{Formal Crossover-Window Scope Boundary}
+\subsection{Scope Boundary}
 
 Improving strong-coupling reach by a factor of $1.91\times$ and eliminating $O(a^2)$ rotational breaking still leaves more than two orders of magnitude between $\beta_{\mathrm{strong}}(D_4) \approx 0.0166$ and $\beta_{\mathrm{weak}}(D_4) \approx 12.364$. To prevent any rhetorical blur between improved lattice geometry and a rigorous mass-gap proof, we formalize the exact logical obstruction.
 
@@ -99,7 +99,7 @@ For any real thresholds $\beta_{\mathrm{strong}} < \beta_{\mathrm{weak}}$, let $
 \end{theorem}
 
 \begin{proof}
-Take $P_{\mathrm{gap}}(\beta) \equiv (\beta \le \beta_{\mathrm{strong}})$ and $P_{\mathrm{rg}}(\beta) \equiv (\beta_{\mathrm{weak}} \le \beta)$; strict inequality $\beta_{\mathrm{strong}} < \beta_{\mathrm{mid}} < \beta_{\mathrm{weak}}$ falsifies both at $\beta_{\mathrm{mid}}$. Part~(3) follows by trichotomy on $\beta \le \beta_{\mathrm{strong}}$, $\beta_{\mathrm{strong}} < \beta < \beta_{\mathrm{weak}}$, and $\beta_{\mathrm{weak}} \le \beta$~\cite{pollard2026work}.
+Take $P_{\mathrm{gap}}(\beta) \equiv (\beta \le \beta_{\mathrm{strong}})$ and $P_{\mathrm{rg}}(\beta) \equiv (\beta_{\mathrm{weak}} \le \beta)$. Strict inequality $\beta_{\mathrm{strong}} < \beta_{\mathrm{mid}} < \beta_{\mathrm{weak}}$ falsifies both at $\beta_{\mathrm{mid}}$. Part~(3) follows by trichotomy on $\beta \le \beta_{\mathrm{strong}}$, $\beta_{\mathrm{strong}} < \beta < \beta_{\mathrm{weak}}$, and $\beta_{\mathrm{weak}} \le \beta$~\cite{pollard2026work}.
 \end{proof}
 
 Theorem~\ref{thm:open-gap} fixes the exact role of the numerical study that follows: deterministic Monte Carlo across the crossover band tests whether Hurwitz blocking on $D_4$ behaves smoothly, isotropically, and without bulk phase transitions in the uncertified interval, while keeping clear that finite-volume simulation does not replace an analytic intermediate bridge.

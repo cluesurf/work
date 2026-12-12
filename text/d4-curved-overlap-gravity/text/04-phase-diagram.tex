@@ -41,7 +41,7 @@ N_{\mathrm{eff}} > 0 \iff N_s > \frac{-N_{\mathrm{bare}}}{1 - 6\xi_H}.
 \end{theorem}
 
 \begin{proof}
-For $\xi_H < 1/6$, the factor $1 - 6\xi_H$ is strictly positive, so multiplying both sides of~\eqref{eq:cancel-threshold} by $1 - 6\xi_H$ preserves strict inequality; at $\xi_H = 1/6$ the scalar factor vanishes identically~\cite{pollard2026work}.
+For $\xi_H < 1/6$, the factor $1 - 6\xi_H$ is strictly positive, so multiplying both sides of~\eqref{eq:cancel-threshold} by $1 - 6\xi_H$ preserves strict inequality. At $\xi_H = 1/6$ the scalar factor vanishes identically~\cite{pollard2026work}.
 \end{proof}
 
 \needspace{4\baselineskip}
@@ -101,13 +101,36 @@ Two physical mechanisms emerge immediately from Table~\ref{tab:phase-spectra}. I
 
 On the discrete curved $D_4$ lattice, the bare overlap kernel at $(m_0 = 1.0, \alpha_R = 0)$ carries $n_{\mathrm{ov}} = -11.40$, driving all five matter spectra deeply repulsive at $\xi_H = 0$ (requiring $305$ to $454$ minimal real scalars to restore attraction). Switching on the modest Lichnerowicz curvature coupling $\alpha_R = +0.15$ at $m_0 = 1.0$ lifts $n_{\mathrm{ov}}$ to $+3.59$: minimal SM ($\xi_H^{\mathrm{crit}} = +1.528$), SM + $3\nu_R$ ($+1.752$), scalar-augmented SM ($+0.507$), and minimal $\mathrm{SU}(5)$ ($+0.091$) all cross into the attractive phase at $\xi_H = 0$, whereas minimal $\mathrm{SO}(10)$ ($n_{\mathrm{ov}}^{\mathrm{req}} = 3.875 > 3.59$) remains slightly repulsive ($\xi_H^{\mathrm{crit}} = -0.013$, $N_{\mathrm{eff}}^{\mathrm{total}} = -6.96$) until either $\alpha_R$ increases further or seven additional minimal real scalars are added.
 
+\begin{table}[tb]
+\centering
+\caption{Live Higgs nonminimal coupling sweep $N_{\mathrm{eff}}^{\mathrm{total}}(\xi_H)$ with Kabat contact ($c_g = -4$) for the minimal Standard Model ($45$ Weyl fermions) and SM + $3\nu_R$ ($48$ Weyl fermions), contrasting the continuum Lichnerowicz limit ($n_{\mathrm{ov}} = 2$) against the bare and curvature-coupled curved-$D_4$ overlap kernels at $m_0 = 1.0$~\cite{pollard2026work}.}
+\label{tab:xi-sweep}
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Minimal SM ($N_s = 4$, $N_f = 45/2$, $N_g = 12$)} & \multicolumn{3}{c}{SM + $3\nu_R$ ($N_s = 4$, $N_f = 24$, $N_g = 12$)} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+$\xi_H$ & Continuum & Bare $(1.0, 0)$ & Coupled $(1.0, 0.15)$ & Continuum & Bare $(1.0, 0)$ & Coupled $(1.0, 0.15)$ \\
+\midrule
+$-0.2500$ & $+7.00$  & $-294.49$ & $+42.66$ & $+10.00$ & $-311.59$ & $+48.04$ \\
+$0.0000$  & $+1.00$  & $-300.49$ & $+36.66$ & $+4.00$  & $-317.59$ & $+42.04$ \\
+$0.0417$  & $0.00$   & $-301.49$ & $+35.66$ & $+3.00$  & $-318.59$ & $+41.04$ \\
+$0.1667$  & $-3.00$  & $-304.49$ & $+32.66$ & $0.00$   & $-321.59$ & $+38.04$ \\
+$0.5000$  & $-11.00$ & $-312.49$ & $+24.66$ & $-8.00$  & $-329.59$ & $+30.04$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:xi-sweep} displays the direct $\xi_H$ coupling dependence across both Standard Model variants. Because a single Higgs doublet contributes only four real scalar degrees of freedom, sweeping $\xi_H$ from $-0.25$ to $+0.50$ shifts $N_{\mathrm{eff}}^{\mathrm{total}}$ by exactly $-18$ units across every column. In the continuum limit that narrow span straddles the zero crossing ($\xi_H = 1/24$ for minimal SM and $\xi_H = 1/6$ for SM + $3\nu_R$), whereas on the bare discrete $D_4$ overlap kernel at $(m_0 = 1.0, \alpha_R = 0)$ the fermionic offset $-22.5 \times 11.40$ dominates the scalar shift by more than an order of magnitude.
+
 \begin{figure}[tb]
 \centering
 \begin{tikzpicture}[>=Stealth, scale=0.68, transform shape]
   \draw[twZincRule, rounded corners=3pt, line width=0.6pt] (-0.30, -0.35) rectangle (16.40, 4.95);
 
   % ==================== PANEL (a): Live (m0, xi_H) phase diagram at alpha_R = 0 ====================
-  \node[anchor=west, font=\bfseries\small, text=twZincInk] at (0.15, 4.62) {(a) Live $(m_0, \xi_H)$ phase boundaries at $\alpha_R = 0$ (Kabat)};
+  \node[anchor=west, font=\bfseries\small, text=twZincInk] at (0.35, 4.62) {(a) Live $(m_0, \xi_H)$ boundaries ($\alpha_R = 0$)};
 
   \fill[twZincFill] (1.00, 0.70) rectangle (7.20, 4.20);
   \draw[twZincRule, line width=0.5pt] (1.00, 0.70) rectangle (7.20, 4.20);
@@ -149,27 +172,25 @@ On the discrete curved $D_4$ lattice, the bare overlap kernel at $(m_0 = 1.0, \a
       (3.11, 4.20) -- (3.325, 2.314) -- (3.55, 0.70);
   \end{scope}
 
-  \node[anchor=south west, font=\scriptsize\bfseries, text=twEmerald] at (1.10, 0.80) {Attractive ($\xi_H < \xi_H^{\mathrm{crit}}$)};
-  \node[anchor=north east, font=\scriptsize\bfseries, text=twPink] at (7.10, 4.10) {Repulsive ($\xi_H > \xi_H^{\mathrm{crit}}$)};
+  \node[anchor=south west, font=\scriptsize\bfseries, text=twEmerald] at (1.12, 1.92) {Attractive};
+  \node[anchor=north east, font=\scriptsize\bfseries, text=twPink] at (7.08, 4.08) {Repulsive};
 
-  % Compact legend panel (a) bottom-right
-  \fill[white] (4.92, 2.66) rectangle (7.12, 3.68);
-  \draw[twZincRule, line width=0.4pt] (4.92, 2.66) rectangle (7.12, 3.68);
-  \draw[twPink, line width=1.15pt, dashed] (5.04, 3.53) -- (5.40, 3.53);
-  \node[anchor=west, font=\tiny, text=twZincInk] at (5.46, 3.53) {Min.\ SM ($N_s{=}4$)};
-  \draw[twViolet, line width=1.25pt] (5.04, 3.28) -- (5.40, 3.28);
-  \node[anchor=west, font=\tiny, text=twZincInk] at (5.46, 3.28) {Aug.\ SM ($16$)};
-  \draw[twBlue, line width=1.25pt] (5.04, 3.03) -- (5.40, 3.03);
-  \node[anchor=west, font=\tiny, text=twZincInk] at (5.46, 3.03) {$\mathrm{SU}(5)$ ($34$)};
-  \draw[twEmerald, line width=1.25pt] (5.04, 2.78) -- (5.40, 2.78);
-  \node[anchor=west, font=\tiny, text=twZincInk] at (5.46, 2.78) {$\mathrm{SO}(10)$ ($87$)};
+  % Clean bottom-left legend in completely open area of panel (a)
+  \fill[white] (1.08, 0.78) rectangle (3.02, 1.78);
+  \draw[twZincRule, line width=0.4pt] (1.08, 0.78) rectangle (3.02, 1.78);
+  \draw[twPink, line width=1.15pt, dashed] (1.18, 1.64) -- (1.50, 1.64);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (1.56, 1.64) {Min.\ SM ($4$)};
+  \draw[twViolet, line width=1.25pt] (1.18, 1.40) -- (1.50, 1.40);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (1.56, 1.40) {Aug.\ SM ($16$)};
+  \draw[twBlue, line width=1.25pt] (1.18, 1.16) -- (1.50, 1.16);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (1.56, 1.16) {$\mathrm{SU}(5)$ ($34$)};
+  \draw[twEmerald, line width=1.25pt] (1.18, 0.92) -- (1.50, 0.92);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (1.56, 0.92) {$\mathrm{SO}(10)$ ($87$)};
 
   % ==================== PANEL (b): Continuum Kabat shift -N_g / N_s ====================
-  \node[anchor=west, font=\bfseries\small, text=twZincInk] at (8.55, 4.62) {(b) Continuum Kabat contact shift ($-N_g / N_s$)};
+  \node[anchor=west, font=\bfseries\small, text=twZincInk] at (9.00, 4.62) {(b) Continuum Kabat shift ($-N_g / N_s$)};
 
   % x in [10.4, 15.8] maps xi_H in [-0.4, +3.4] (range 3.8, scale 5.4/3.8 = 1.4211)
-  % x(0) = 10.4 + 0.4 * 1.4211 = 10.968
-  % x(1/6) = 10.968 + 0.1667 * 1.4211 = 11.205
   \fill[twPinkFill] (10.40, 0.70) rectangle (10.968, 4.20);
   \fill[twEmeraldFill] (10.968, 0.70) rectangle (15.80, 4.20);
   \draw[twZincRule, line width=0.5pt] (10.40, 0.70) rectangle (15.80, 4.20);
@@ -184,44 +205,39 @@ On the discrete curved $D_4$ lattice, the bare overlap kernel at $(m_0 = 1.0, \a
   \node[anchor=north, font=\scriptsize, text=twZincInk] at (13.10, 0.16) {Continuum critical $\xi_H^{\mathrm{crit}}$ ($n_{\mathrm{ov}} = 2$)};
 
   % 5 spectra rows (y = 3.75, 3.08, 2.41, 1.74, 1.07)
-  % Minimal SM: bulk 3.0417 -> x=15.291, Kabat 0.0417 -> x=11.028
   \node[anchor=east, font=\scriptsize, text=twZincInk] at (10.30, 3.75) {Min.\ SM};
   \draw[twPink, line width=1.4pt, ->] (15.291, 3.75) -- (11.08, 3.75);
   \draw[twBlue, fill=white, line width=0.9pt] (15.291, 3.75) circle (2.3pt);
   \fill[twPink] (11.028, 3.75) circle (2.4pt);
 
-  % SM + 3 nu_R: bulk 3.1667 -> x=15.468, Kabat 0.1667 -> x=11.205
   \node[anchor=east, font=\scriptsize, text=twZincInk] at (10.30, 3.08) {SM+$3\nu_R$};
   \draw[twViolet, line width=1.4pt, ->] (15.468, 3.08) -- (11.26, 3.08);
   \draw[twBlue, fill=white, line width=0.9pt] (15.468, 3.08) circle (2.3pt);
   \fill[twViolet] (11.205, 3.08) circle (2.4pt);
 
-  % Scalar-aug SM: bulk 0.8854 -> x=12.227, Kabat 0.1354 -> x=11.161
   \node[anchor=east, font=\scriptsize, text=twZincInk] at (10.30, 2.41) {Aug.\ SM};
   \draw[twEmerald, line width=1.4pt, ->] (12.227, 2.41) -- (11.21, 2.41);
   \draw[twBlue, fill=white, line width=0.9pt] (12.227, 2.41) circle (2.3pt);
   \fill[twEmerald] (11.161, 2.41) circle (2.4pt);
 
-  % SU(5): bulk 0.6225 -> x=11.853, Kabat -0.0833 -> x=10.850
   \node[anchor=east, font=\scriptsize, text=twZincInk] at (10.30, 1.74) {$\mathrm{SU}(5)$};
   \draw[twBlue, line width=1.4pt, ->] (11.853, 1.74) -- (10.90, 1.74);
   \draw[twBlue, fill=white, line width=0.9pt] (11.853, 1.74) circle (2.3pt);
   \fill[twPink] (10.850, 1.74) circle (2.4pt);
 
-  % SO(10): bulk 0.4310 -> x=11.581, Kabat -0.0862 -> x=10.846
   \node[anchor=east, font=\scriptsize, text=twZincInk] at (10.30, 1.07) {$\mathrm{SO}(10)$};
   \draw[twBlue, line width=1.4pt, ->] (11.581, 1.07) -- (10.90, 1.07);
   \draw[twBlue, fill=white, line width=0.9pt] (11.581, 1.07) circle (2.3pt);
   \fill[twPink] (10.846, 1.07) circle (2.4pt);
 
-  % Legend panel (b) bottom-right
-  \fill[white] (12.70, 0.80) rectangle (15.70, 1.62);
-  \draw[twZincRule, line width=0.4pt] (12.70, 0.80) rectangle (15.70, 1.62);
-  \draw[twBlue, fill=white, line width=0.9pt] (12.92, 1.40) circle (2.2pt);
-  \node[anchor=west, font=\tiny, text=twZincInk] at (13.12, 1.40) {Bulk-only ($c_g = +2$)};
-  \fill[twPink] (12.92, 1.02) circle (2.3pt);
-  \node[anchor=west, font=\tiny, text=twZincInk] at (13.12, 1.02) {With Kabat ($c_g = -4$)};
+  % Legend panel (b) widened cleanly
+  \fill[white] (12.38, 0.80) rectangle (15.70, 1.62);
+  \draw[twZincRule, line width=0.4pt] (12.38, 0.80) rectangle (15.70, 1.62);
+  \draw[twBlue, fill=white, line width=0.9pt] (12.62, 1.40) circle (2.2pt);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (12.82, 1.40) {Bulk-only ($c_g = +2$)};
+  \fill[twPink] (12.62, 1.02) circle (2.3pt);
+  \node[anchor=west, font=\tiny, text=twZincInk] at (12.82, 1.02) {With Kabat ($c_g = -4$)};
 \end{tikzpicture}
-\caption{Unified attractive/repulsive phase boundaries from~\eqref{eq:xi-crit}~\cite{pollard2026work}. Panel~(a) shows live curved-$D_4$ critical curves $\xi_H^{\mathrm{crit}}(m_0)$ at $\alpha_R = 0$ with Kabat contact; states below each curve are attractive. Panel~(b) shows the exact continuum downward shift $-N_g / N_s$ from bulk-only (open circles) to Kabat-contact values (solid dots), crossing $\xi_H = 0$ (dashed) into repulsion for $\mathrm{SU}(5)$ and $\mathrm{SO}(10)$; dotted line marks $\xi_H = 1/6$.}
+\caption{Unified attractive/repulsive phase boundaries from~\eqref{eq:xi-crit}~\cite{pollard2026work}. Panel~(a) shows live curved-$D_4$ critical curves $\xi_H^{\mathrm{crit}}(m_0)$ at $\alpha_R = 0$ with Kabat contact, where states below each curve are attractive. Panel~(b) shows the exact continuum downward shift $-N_g / N_s$ from bulk-only (open circles) to Kabat-contact values (solid dots), crossing $\xi_H = 0$ (dashed) into repulsion for $\mathrm{SU}(5)$ and $\mathrm{SO}(10)$, while the dotted line marks $\xi_H = 1/6$.}
 \label{fig:phase-diagram}
 \end{figure}

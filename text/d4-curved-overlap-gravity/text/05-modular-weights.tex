@@ -43,7 +43,7 @@ where $p_{\mathrm{local}}$ is two-local ($w_3 = 0$, $f_{\ge 3} = 0$) whereas $p_
 \end{theorem}
 
 \begin{proof}
-For part~(1), nonnegativity of each weight gives $0 \le w_3 + w_4 \le w_{\mathrm{tr}}(p)$, so dividing by $w_{\mathrm{tr}}(p) > 0$ yields $0 \le f_{\ge 3}(p) \le 1$; vanishing is equivalent to $w_3 + w_4 = 0$, which by nonnegativity holds if and only if $w_3 = w_4 = 0$. Part~(2) checks $w_{\mathrm{full}}(p_{\mathrm{local}}) = w_{\mathrm{full}}(p_{\mathrm{quench}}) = 1$ and $f_{\ge 3}(p_{\mathrm{quench}}) = (4/20)/(10/20) = 2/5$ by exact rational evaluation in Lean~4~\cite{pollard2026work}.
+For part~(1), nonnegativity of each weight gives $0 \le w_3 + w_4 \le w_{\mathrm{tr}}(p)$, so dividing by $w_{\mathrm{tr}}(p) > 0$ yields $0 \le f_{\ge 3}(p) \le 1$. Vanishing is equivalent to $w_3 + w_4 = 0$, which by nonnegativity holds if and only if $w_3 = w_4 = 0$. Part~(2) checks $w_{\mathrm{full}}(p_{\mathrm{local}}) = w_{\mathrm{full}}(p_{\mathrm{quench}}) = 1$ and $f_{\ge 3}(p_{\mathrm{quench}}) = (4/20)/(10/20) = 2/5$ by exact rational evaluation in Lean~4~\cite{pollard2026work}.
 \end{proof}
 
 \subsection{Geometry Comparison}
@@ -99,27 +99,26 @@ Two quantitative results stand out in Table~\ref{tab:modular-weights}. First, ev
 \begin{figure}[tb]
 \centering
 \begin{tikzpicture}[>=Stealth, scale=0.72, transform shape]
-  \draw[twZincRule, rounded corners=3pt, line width=0.6pt] (-0.30, -0.45) rectangle (15.60, 4.95);
-  \node[anchor=west, font=\bfseries\small, text=twZincInk] at (0.15, 4.62) {Exact traceless modular-weight breakdown ($f_1 + f_2 + f_3 + f_4 = 1$): 1D rings versus $D_4$ clusters};
+  \draw[twZincRule, rounded corners=3pt, line width=0.6pt] (-0.30, -0.45) rectangle (15.60, 5.30);
+  \node[anchor=center, font=\bfseries\small, text=twZincInk] at (7.65, 4.96) {Traceless modular-weight breakdown ($f_1 + f_2 + f_3 + f_4 = 1$)};
 
-  % Legend at top right
-  \fill[twZincRule] (9.20, 4.50) rectangle (9.55, 4.74);
-  \node[anchor=west, font=\scriptsize, text=twZincInk] at (9.62, 4.62) {$w_1$};
-  \fill[twBlue] (10.35, 4.50) rectangle (10.70, 4.74);
-  \node[anchor=west, font=\scriptsize, text=twZincInk] at (10.77, 4.62) {$w_2$};
-  \fill[twViolet] (11.50, 4.50) rectangle (11.85, 4.74);
-  \node[anchor=west, font=\scriptsize, text=twZincInk] at (11.92, 4.62) {$w_3$ (3-body)};
-  \fill[twPink] (13.45, 4.50) rectangle (13.80, 4.74);
-  \node[anchor=west, font=\scriptsize, text=twZincInk] at (13.87, 4.62) {$w_4$ ($\ge 4$-body)};
+  % Dedicated legend row cleanly below title
+  \fill[twZincRule] (4.20, 4.44) rectangle (4.55, 4.66);
+  \node[anchor=west, font=\scriptsize, text=twZincInk] at (4.62, 4.55) {$w_1$ (1-body)};
+  \fill[twBlue] (6.80, 4.44) rectangle (7.15, 4.66);
+  \node[anchor=west, font=\scriptsize, text=twZincInk] at (7.22, 4.55) {$w_2$ (2-body)};
+  \fill[twViolet] (9.40, 4.44) rectangle (9.75, 4.66);
+  \node[anchor=west, font=\scriptsize, text=twZincInk] at (9.82, 4.55) {$w_3$ (3-body)};
+  \fill[twPink] (12.00, 4.44) rectangle (12.35, 4.66);
+  \node[anchor=west, font=\scriptsize, text=twZincInk] at (12.42, 4.55) {$w_4$ ($\ge 4$-body)};
 
   % Bar chart geometry: x in [4.20, 14.20] (width = 10.00 -> 1.00 = 10cm)
   \foreach \p/\x in {0\%/4.20, 25\%/6.70, 50\%/9.20, 75\%/11.70, 100\%/14.20} {
-    \draw[twZincRule, densely dotted, line width=0.45pt] (\x, 0.35) -- (\x, 4.28);
+    \draw[twZincRule, densely dotted, line width=0.45pt] (\x, 0.35) -- (\x, 4.24);
     \node[anchor=north, font=\scriptsize, text=twZinc] at (\x, 0.30) {\p};
   }
   \node[anchor=north, font=\scriptsize, text=twZincInk] at (9.20, -0.05) {Fraction of traceless modular Frobenius weight $\|K_A - c_0 I\|_F^2$};
 
-  % Helper macro-like explicit bars (8 rows from top y=3.92 down to y=0.62, step 0.47, bar height 0.28)
   % Row 1: D4 O6 (6,4) Local Gibbs: f1=0.1485, f2=0.8515, f3=0, f4=0
   \node[anchor=east, font=\scriptsize, text=twZincInk] at (4.05, 4.02) {$D_4\;O_6$ $(6,4)$ Local Gibbs};
   \fill[twZincRule] (4.200, 3.88) rectangle (5.685, 4.16);
@@ -182,8 +181,8 @@ Two quantitative results stand out in Table~\ref{tab:modular-weights}. First, ev
 
   % Subtle horizontal separator between Gibbs and Quench groups
   \draw[twZincRule, line width=0.5pt] (0.25, 2.82) -- (15.35, 2.82);
-  \node[anchor=west, font=\tiny\bfseries, text=twZinc] at (14.32, 4.30) {$f_{\ge 3}$};
+  \node[anchor=west, font=\scriptsize\bfseries, text=twZinc] at (14.32, 4.30) {$f_{\ge 3}$};
 \end{tikzpicture}
-\caption{Exact traceless modular-weight fractions $f_1, f_2, f_3, f_4$ from Table~\ref{tab:modular-weights}~\cite{pollard2026work}. Right-hand percentages report total nonlocal weight $f_{\ge 3} = f_3 + f_4$. Local Gibbs controls sit at exact $0.0\%$; $D_4$ octahedral connectivity amplifies global thermal nonlocality by more than fivefold ($6.3\%$ versus $1.1\%$), and unitary quenches generate order-one three- and four-body weights on both rings and $D_4$ clusters.}
+\caption{Exact traceless modular-weight fractions $f_1, f_2, f_3, f_4$ from Table~\ref{tab:modular-weights}~\cite{pollard2026work}. Right-hand percentages report total nonlocal weight $f_{\ge 3} = f_3 + f_4$. Local Gibbs controls sit at exact $0.0\%$, $D_4$ octahedral connectivity amplifies global thermal nonlocality by more than fivefold ($6.3\%$ versus $1.1\%$), and unitary quenches generate order-one three- and four-body weights on both rings and $D_4$ clusters.}
 \label{fig:modular-bars}
 \end{figure}

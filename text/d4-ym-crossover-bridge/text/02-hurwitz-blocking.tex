@@ -3,7 +3,7 @@
 
 To eliminate quadratic rotational breaking and repeated axis lock-in simultaneously, a lattice renormalization-group transformation must satisfy three geometric constraints: the coarse sublattice must remain an exact rescaled and rotated copy of $D_4$, the induced frame rotation must have infinite order in $\mathrm{SO}(4)$, and the coarse gauge links must transform strictly covariantly under arbitrary fine-lattice gauge transformations. Left multiplication inside the Hurwitz quaternion ring satisfies all three conditions algebraically.
 
-\subsection{Hurwitz Norm-5 Sublattice}
+\subsection{Norm-5 Sublattice}
 
 Represent the four-dimensional root lattice $D_4$ in integer checkerboard coordinates as
 \begin{equation}
@@ -47,7 +47,7 @@ Matrix orthogonality and determinants follow directly from~\eqref{eq:mat-q5}. Su
 whose parity matches $\sum_\mu x_\mu \pmod{2}$ identically. Since $4 < 5 < 81/16$, monotonicity of the square root yields $2 < \sqrt{5} < 9/4$, and $-3/5 \notin \{-1, -1/2, 0, 1/2, 1\}$ is verified directly~\cite{pollard2026work}.
 \end{proof}
 
-\subsection{Infinite-Order Prime Rotations}
+\subsection{Infinite-Order Rotations}
 
 Excluding $\cos(2\theta_5) = -3/5$ from Niven's rational cosines indicates irrationality of $\theta_5 / \pi$, yet an elementary integer recurrence proves strict infinite order directly inside $\mathrm{SO}(4)$ without invoking cyclotomic number theory. The same elementary method extends immediately to higher prime scales such as $p = 13$ with $q_{13} = 2 + 3i$.
 
@@ -88,94 +88,90 @@ Infinite order eliminates the periodic axis lock-in that plagues both $\mathbb{Z
   \draw[twZincRule, rounded corners=3pt, line width=0.6pt] (-0.30, -0.55) rectangle (16.30, 5.10);
 
   % Panel (a): Norm-5 Hurwitz Voronoi Block and 3-Step Bridge
-  \node[anchor=west, font=\small\bfseries, text=twZincInk] at (0.05, 4.72) {(a) Norm-5 Hurwitz Block ($25 = 1 + 24$) and 3-Step Link};
+  \node[anchor=west, font=\small\bfseries, text=twZincInk] at (0.05, 4.72) {(a) Norm-5 Block ($25 = 1 + 24$)};
 
   % Fine grid dots in (x0, x1) projection
-  \foreach \gx in {0,...,6} {
+  \foreach \gx in {0,...,5} {
     \foreach \gy in {0,...,4} {
-      \fill[twZincRule] (0.85 + 0.92*\gx, 0.45 + 0.85*\gy) circle (1.3pt);
+      \fill[twZincRule] (0.65 + 0.88*\gx, 0.45 + 0.85*\gy) circle (1.3pt);
     }
   }
 
   % Origin block Voronoi shell (highlighted blue)
   \draw[twBlue, fill=twBlue!8, line width=0.85pt, rounded corners=2pt]
-    (1.25, 0.80) -- (2.95, 1.45) -- (2.30, 3.05) -- (0.60, 2.40) -- cycle;
+    (0.90, 0.85) -- (2.55, 1.48) -- (1.92, 3.05) -- (0.27, 2.42) -- cycle;
   % Neighbor coarse block Voronoi shell (highlighted violet)
   \draw[twViolet, fill=twViolet!8, line width=0.85pt, rounded corners=2pt]
-    (2.95, 1.45) -- (4.65, 2.10) -- (4.00, 3.70) -- (2.30, 3.05) -- cycle;
+    (2.55, 1.48) -- (4.20, 2.11) -- (3.57, 3.68) -- (1.92, 3.05) -- cycle;
 
   % Coarse centers
-  \fill[twBlue] (1.77, 1.92) circle (3.2pt);
-  \node[anchor=north east, font=\scriptsize\bfseries, text=twBlue] at (1.72, 1.82) {$x_0$};
-  \fill[twViolet] (3.47, 2.57) circle (3.2pt);
-  \node[anchor=south west, font=\scriptsize\bfseries, text=twViolet] at (3.52, 2.62) {$x_0 + M_{q_5} r_k$};
+  \fill[twBlue] (1.41, 1.95) circle (3.2pt);
+  \node[anchor=north east, font=\scriptsize\bfseries, text=twBlue] at (1.36, 1.85) {$x_0$};
+  \fill[twViolet] (3.06, 2.58) circle (3.2pt);
+  \node[anchor=south west, font=\scriptsize\bfseries, text=twViolet] at (3.65, 3.45) {$x_0 + M_{q_5} r_k$};
+  \draw[twViolet, line width=0.6pt] (3.62, 3.50) -- (3.12, 2.66);
 
   % Single-crossing 3-step path (emerald)
-  \draw[twEmerald, ->, line width=1.45pt] (1.77, 1.92) -- (2.32, 2.28);
-  \draw[twEmerald, ->, line width=1.45pt] (2.32, 2.28) -- (2.98, 2.30);
-  \draw[twEmerald, ->, line width=1.45pt] (2.98, 2.30) -- (3.47, 2.57);
-  \fill[twEmerald] (2.32, 2.28) circle (2.2pt);
-  \fill[twEmerald] (2.98, 2.30) circle (2.2pt);
+  \draw[twEmerald, ->, line width=1.45pt] (1.41, 1.95) -- (1.96, 2.30);
+  \draw[twEmerald, ->, line width=1.45pt] (1.96, 2.30) -- (2.60, 2.32);
+  \draw[twEmerald, ->, line width=1.45pt] (2.60, 2.32) -- (3.06, 2.58);
+  \fill[twEmerald] (1.96, 2.30) circle (2.2pt);
+  \fill[twEmerald] (2.60, 2.32) circle (2.2pt);
 
   % Coarse basis vector annotation
-  \draw[twZincInk, ->, line width=0.9pt, dashed] (1.77, 1.92) -- (3.47, 2.57);
-  \node[anchor=west, font=\scriptsize, text=twEmerald] at (4.55, 3.85) {15 shortest 3-step paths};
-  \node[anchor=west, font=\scriptsize, text=twEmerald] at (4.55, 3.42) {each crosses boundary once};
-  \node[anchor=west, font=\scriptsize, text=twZinc] at (4.55, 1.15) {Scale $\sqrt{5} \approx 2.236$};
-  \node[anchor=west, font=\scriptsize, text=twZinc] at (4.55, 0.72) {Angle $\theta_5 = \arctan 2$};
+  \draw[twZincInk, ->, line width=0.85pt, dashed] (1.41, 1.95) -- (3.06, 2.58);
+  \node[anchor=west, font=\scriptsize\bfseries, text=twEmerald] at (4.42, 2.75) {15 shortest paths};
+  \node[anchor=west, font=\scriptsize, text=twEmerald] at (4.42, 2.32) {3 steps, 1 crossing};
+  \node[anchor=west, font=\scriptsize, text=twZinc] at (4.42, 1.15) {Scale $\sqrt{5} \approx 2.236$};
+  \node[anchor=west, font=\scriptsize, text=twZinc] at (4.42, 0.72) {Angle $\theta_5 = \arctan 2$};
 
   % Vertical separator
-  \draw[twZincRule, line width=0.5pt] (8.25, -0.20) -- (8.25, 4.85);
+  \draw[twZincRule, line width=0.5pt] (8.10, -0.20) -- (8.10, 4.85);
 
   % Panel (b): Dense SO(2) orbit vs Z^4 axis lock-in
-  \node[anchor=west, font=\small\bfseries, text=twZincInk] at (8.55, 4.72) {(b) Iterated Frame Orientation ($n = 0, \dots, 5$)};
+  \node[anchor=west, font=\small\bfseries, text=twZincInk] at (8.40, 4.72) {(b) Iterated Frame Orientation};
 
-  % Unit circle centered at (11.15, 2.15), radius 1.75
-  \draw[twZincRule, line width=0.8pt] (11.15, 2.15) circle (1.75);
-  \draw[twZincRule!70, line width=0.45pt] (9.15, 2.15) -- (13.15, 2.15);
-  \draw[twZincRule!70, line width=0.45pt] (11.15, 0.15) -- (11.15, 4.15);
+  % Unit circle centered at (10.75, 2.15), radius 1.70
+  \draw[twZincRule, line width=0.8pt] (10.75, 2.15) circle (1.70);
+  \draw[twZincRule!70, line width=0.45pt] (8.80, 2.15) -- (12.70, 2.15);
+  \draw[twZincRule!70, line width=0.45pt] (10.75, 0.20) -- (10.75, 4.10);
 
   % Z^4 axis-locked marker at 0 deg
-  \draw[twPink, ->, line width=1.6pt] (11.15, 2.15) -- (12.90, 2.15);
-  \fill[twPink] (12.90, 2.15) circle (3.2pt);
-  \node[anchor=west, font=\scriptsize\bfseries, text=twPink] at (13.02, 2.15) {$\mathbb{Z}^4$ locked ($0^\circ$)};
+  \draw[twPink, ->, line width=1.6pt] (10.75, 2.15) -- (12.45, 2.15);
+  \fill[twPink] (12.45, 2.15) circle (3.2pt);
+  \node[anchor=west, font=\scriptsize\bfseries, text=twPink] at (12.60, 2.15) {$\mathbb{Z}^4$ locked ($0^\circ$)};
 
   % D_4 irrational orbit angles: n*63.435 deg for n = 1..5
-  % n=1: 63.43 deg -> (0.447, 0.894)
-  \draw[twBlue, ->, line width=1.25pt] (11.15, 2.15) -- (11.93, 3.71);
-  \fill[twBlue] (11.93, 3.71) circle (2.8pt);
-  \node[anchor=south west, font=\scriptsize\bfseries, text=twBlue] at (11.96, 3.70) {$n{=}1$ ($63.4^\circ$)};
+  \draw[twBlue, ->, line width=1.25pt] (10.75, 2.15) -- (11.51, 3.67);
+  \fill[twBlue] (11.51, 3.67) circle (2.8pt);
+  \node[anchor=south west, font=\scriptsize\bfseries, text=twBlue] at (11.54, 3.68) {$n{=}1$ ($63.4^\circ$)};
 
-  % n=2: 126.87 deg -> (-0.600, 0.800)
-  \draw[twViolet, ->, line width=1.25pt] (11.15, 2.15) -- (10.10, 3.55);
-  \fill[twViolet] (10.10, 3.55) circle (2.8pt);
-  \node[anchor=south east, font=\scriptsize\bfseries, text=twViolet] at (10.08, 3.55) {$n{=}2$};
+  \draw[twViolet, ->, line width=1.25pt] (10.75, 2.15) -- (9.73, 3.51);
+  \fill[twViolet] (9.73, 3.51) circle (2.8pt);
+  \node[anchor=south east, font=\scriptsize\bfseries, text=twViolet] at (9.70, 3.51) {$n{=}2$};
 
-  % n=3: 190.30 deg -> (-0.984, -0.179)
-  \draw[twEmerald, ->, line width=1.1pt] (11.15, 2.15) -- (9.43, 1.84);
-  \fill[twEmerald] (9.43, 1.84) circle (2.6pt);
-  \node[anchor=east, font=\scriptsize, text=twEmerald] at (9.35, 1.80) {$n{=}3$};
+  \draw[twEmerald, ->, line width=1.1pt] (10.75, 2.15) -- (9.08, 1.85);
+  \fill[twEmerald] (9.08, 1.85) circle (2.6pt);
+  \node[anchor=east, font=\scriptsize, text=twEmerald] at (9.00, 1.82) {$n{=}3$};
 
-  % n=4: 253.74 deg -> (-0.280, -0.960)
-  \draw[twBlue!75, ->, line width=1.0pt] (11.15, 2.15) -- (10.66, 0.47);
-  \fill[twBlue!75] (10.66, 0.47) circle (2.4pt);
-  \node[anchor=north east, font=\scriptsize, text=twBlue] at (10.62, 0.44) {$n{=}4$};
+  \draw[twBlue!75, ->, line width=1.0pt] (10.75, 2.15) -- (10.27, 0.52);
+  \fill[twBlue!75] (10.27, 0.52) circle (2.4pt);
+  \node[anchor=north east, font=\scriptsize, text=twBlue] at (10.24, 0.48) {$n{=}4$};
 
-  % n=5: 317.17 deg -> (0.733, -0.680)
-  \draw[twViolet!75, ->, line width=1.0pt] (11.15, 2.15) -- (12.43, 0.96);
-  \fill[twViolet!75] (12.43, 0.96) circle (2.4pt);
-  \node[anchor=north west, font=\scriptsize, text=twViolet] at (12.46, 0.98) {$n{=}5$};
+  \draw[twViolet!75, ->, line width=1.0pt] (10.75, 2.15) -- (11.99, 1.00);
+  \fill[twViolet!75] (11.99, 1.00) circle (2.4pt);
+  \node[anchor=north west, font=\scriptsize, text=twViolet] at (11.98, 0.96) {$n{=}5$};
 
-  % Summary legend
-  \node[anchor=west, font=\scriptsize, text=twZincInk] at (13.05, 3.45) {$R_{q_5}^n \ne I_4\;\forall n \ge 1$};
-  \node[anchor=west, font=\scriptsize, text=twZinc] at (13.05, 3.02) {dense in $\mathrm{SO}(2)$};
-  \node[anchor=west, font=\scriptsize, text=twZinc] at (13.05, 0.68) {no axis lock-in};
+  % Summary legend well clear of circle
+  \node[anchor=west, font=\scriptsize\bfseries, text=twZincInk] at (13.15, 3.45) {$R_{q_5}^n \ne I_4\;\forall n \ge 1$};
+  \node[anchor=west, font=\scriptsize, text=twZinc] at (13.15, 3.00) {dense in $\mathrm{SO}(2)$};
+  \node[anchor=west, font=\scriptsize, text=twZinc] at (13.15, 1.25) {no axis lock-in};
 \end{tikzpicture}
 \caption{Geometric structure of norm-$5$ Hurwitz prime blocking on $D_4$. (a)~Each coarse Voronoi cell contains $25 = 1 + 24$ fine sites with zero boundary ties, and every coarse root $M_{q_5} r_k$ is spanned by $15$ shortest $3$-step fine paths that each cross the Voronoi boundary once. (b)~Iterated Hurwitz rotations $R_{q_5}^n$ densely sweep $\mathrm{SO}(2) \subset \mathrm{SO}(4)$ with no finite return period, contrasting with axis-locked factor-two $\mathbb{Z}^4$ blocking.}
 \label{fig:hurwitz-geometry}
 \end{figure}
 
-\subsection{Spherical 5-Design Preservation}
+\subsection{Spherical 5-Design}
 
 Rotating the lattice under $R_{q_p}$ only preserves $D_4$'s improved discretization if its quartic rotational isotropy survives arbitrary $\mathrm{SO}(4)$ rotations. The $24$ roots of $D_4$ form a spherical $5$-design on the three-sphere of radius $\sqrt{2}$, meaning that their fourth-order moment tensor is strictly $\mathrm{O}(4)$-invariant. We formalize the exact invariance of this design under every scaled-orthogonal transformation over $\mathbb{R}$ and $\mathbb{Q}$.
 
@@ -210,7 +206,7 @@ Evaluating~\eqref{eq:rot-quartic} at $k = e_i$, $k = e_j$, $k = e_i + e_j$, and 
 
 By contrast, the $8$ nearest-neighbor vectors of $\mathbb{Z}^4$ satisfy $\sum e_\mu^4 = 2$ while $\sum e_\mu^2 e_\nu^2 = 0$ for $\mu \ne \nu$, violating the $3{:}1$ spherical $5$-design ratio maximally. Theorem~\ref{thm:spherical5} guarantees that every Hurwitz coarse lattice $M_{q_5}^n D_4$ retains exact $O(a^4)$ leading isotropy regardless of how many prime blocking steps are composed.
 
-\subsection{Gauge-Covariant 15-Path Link Blocking}
+\subsection{Covariant Link Blocking}
 
 To block non-Abelian link variables $U(x, r) \in G$ ($G = \mathrm{SU}(2)$ or $\mathrm{SU}(3)$) from $D_4$ onto $M_{q_5} D_4$ without gauge fixing, we construct each coarse link $V(X, R_k)$ along a coarse root $R_k = M_{q_5} r_k$ ($|R_k|^2 = 10$) from all shortest fine-lattice paths connecting $X$ to $X + R_k$. Since $|r|^2 = 2$, the triangle inequality rules out $1$-step and $2$-step paths ($|r_1 + r_2|^2 \le 8 < 10$), making $3$-step paths strictly minimal. Direct enumeration over the $24$ roots of $D_4$ reveals that every coarse root $R_k$ admits exactly $15$ shortest $3$-step paths $(d_1, d_2, d_3)$ summing to $R_k$. On the finite torus $T_{625} = D_4 / M_{q_5}^2 D_4$ ($625$ fine sites covering $25$ coarse blocks), every single one of these $15$ paths starts at center $x_0 \in B(X)$, takes its first step to a neighbor $x_1 \in B(X)$, crosses the Voronoi boundary once to $x_2 \in B(X + R_k)$, and arrives at center $x_3 = X + R_k$ (Figure~\ref{fig:hurwitz-geometry}a).
 
@@ -221,7 +217,16 @@ W(X, R_k) \;=\; \sum_{p = 1}^{15} U(x_0, d_1^{(p)})\, U(x_1^{(p)}, d_2^{(p)})\, 
 \qquad
 V(X, R_k) \;=\; \Pi_G\bigl(W(X, R_k)\bigr).
 \end{equation}
-For $G = \mathrm{SU}(2)$, identifying unit quaternions with $\mathrm{SU}(2)$ makes $\Pi_{\mathrm{SU}(2)}(W) = W / |W|$ exact and manifestly covariant. For $G = \mathrm{SU}(3)$, we use the gauge-covariant polar projection $\Pi_{\mathrm{SU}(3)}(W) = (\det H)^{-1/3} H$ where $H = W(W^\dagger W)^{-1/2}$ is computed via scaled Newton-Schulz iteration $H_{m+1} = \frac{1}{2} H_m (3 I_3 - H_m^\dagger H_m)$. Because the Frobenius norm, every Newton-Schulz step, and $\det H$ commute with left and right multiplication by $\Omega \in \mathrm{SU}(3)$, $\Pi_{\mathrm{SU}(3)}$ is strictly gauge-covariant on every non-singular path sum.
+For $G = \mathrm{SU}(2)$, identifying unit quaternions with $\mathrm{SU}(2)$ makes $\Pi_{\mathrm{SU}(2)}(W) = W / |W|$ exact and manifestly covariant. For $G = \mathrm{SU}(3)$, we use the gauge-covariant polar projection computed via scaled Newton-Schulz iteration,
+\begin{equation}
+\label{eq:su3-polar}
+\Pi_{\mathrm{SU}(3)}(W) \;=\; (\det H)^{-1/3} H,
+\qquad
+H \;=\; W(W^\dagger W)^{-1/2},
+\qquad
+H_{m+1} \;=\; \frac{1}{2} H_m \bigl(3 I_3 - H_m^\dagger H_m\bigr).
+\end{equation}
+Because the Frobenius norm, every Newton-Schulz step, and $\det H$ commute with left and right multiplication by $\Omega \in \mathrm{SU}(3)$, $\Pi_{\mathrm{SU}(3)}$ is strictly gauge-covariant on every non-singular path sum.
 
 \needspace{4\baselineskip}
 \begin{theorem}[Exact Local Gauge Covariance of Blocked Link Sums]

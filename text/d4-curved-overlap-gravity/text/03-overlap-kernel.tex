@@ -66,6 +66,7 @@ We evaluate~\eqref{eq:nov-def} across a $9 \times 4$ parameter grid ($m_0 \in [0
 \caption{Live discrete curved-$D_4$ overlap Lichnerowicz coefficient $n_{\mathrm{ov}}(m_0, \alpha_R; t_{\mathrm{ov}})$ across three proper times $t_{\mathrm{ov}} \in \{0.85, 1.25, 1.80\}$, compared with bare $H_W^2$ ($t_{HW} = 0.85$) and interpolated zero-crossing mass $m_0^*(\alpha_R; t_{\mathrm{ov}})$~\cite{pollard2026work}.}
 \label{tab:overlap-stability}
 \scriptsize
+\setlength{\tabcolsep}{3.3pt}
 \begin{tabular}{@{}rrrrrrrr@{}}
 \toprule
 $m_0$ & $\alpha_R$ & $n_{\mathrm{ov}}(0.85)$ & $n_{\mathrm{ov}}(1.25)$ & $n_{\mathrm{ov}}(1.80)$ & $n_{H_W^2}(0.85)$ & Sign ($t_{\mathrm{ov}}$) & Invariant \\
@@ -85,14 +86,14 @@ $1.40$ & $+0.35$ & $-2.61$   & $-2.03$   & $-0.65$   & $+2106.59$ & repulsive  &
 $1.80$ & $0.00$  & $-148.92$ & $-79.09$  & $-37.48$  & $+5099.27$ & repulsive  & yes \\
 \midrule
 \multicolumn{2}{@{}l}{Zero crossing $m_0^*(\alpha_R)$:} & $\alpha_R = -0.25$ & $\alpha_R = 0.00$ & $\alpha_R = +0.15$ & $\alpha_R = +0.35$ & \multicolumn{2}{r}{Sign-invariant grid:} \\
-\multicolumn{2}{@{}l}{$t_{\mathrm{ov}} = 0.85 \;/\; 1.25 \;/\; 1.80$} & $0.582 / 0.552 / 0.502$ & $0.920 / 0.868 / 0.814$ & $1.108 / 1.068 / 1.026$ & $1.344 / 1.316 / 1.321$ & \multicolumn{2}{r}{$34 / 36$ points} \\
+\multicolumn{2}{@{}l}{$t_{\mathrm{ov}} = 0.85 / 1.25 / 1.80$} & $0.582/0.552/0.502$ & $0.920/0.868/0.814$ & $1.108/1.068/1.026$ & $1.344/1.316/1.321$ & \multicolumn{2}{r}{$34 / 36$ points} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Table~\ref{tab:overlap-stability} and Figure~\ref{fig:overlap-map} expose three structural features that continuum intuition misses. First, the unprojected squared Wilson operator $H_W^2$ and the Neuberger overlap operator $K_{\mathrm{ov}}$ flip sign in opposite directions as $m_0$ increases: at $(m_0 = 0.4, \alpha_R = 0)$, $H_W^2$ is deeply repulsive ($-554.71$) while $K_{\mathrm{ov}}$ is attractive ($+25.71$), whereas at the canonical unit-mass bare overlap point $(m_0 = 1.0, \alpha_R = 0)$, $H_W^2$ turns attractive ($+424.88$) while the projected overlap operator $K_{\mathrm{ov}}$ turns strictly repulsive ($-11.40$). Projecting through $\sgn(H_W)$ therefore reverses how cutoff modes weight curvature.
 
-Second, the attractive-to-repulsive phase boundary of $K_{\mathrm{ov}}$ is remarkably stable under changing proper time $t_{\mathrm{ov}}$ by more than a factor of two. Across all $36$ points in the $(m_0, \alpha_R)$ grid, $34$ retain the exact same induced-gravity sign across all three scales $t_{\mathrm{ov}} \in \{0.85, 1.25, 1.80\}$. The only two points that change sign sit directly on top of the zero-crossing line: $(m_0 = 0.55, \alpha_R = -0.25)$ and $(m_0 = 0.85, \alpha_R = 0.00)$, both attractive at $t_{\mathrm{ov}} = 0.85, 1.25$ and slightly repulsive at $t_{\mathrm{ov}} = 1.80$.
+Second, the attractive-to-repulsive phase boundary of $K_{\mathrm{ov}}$ remains consistently stable under changing proper time $t_{\mathrm{ov}}$ by more than a factor of two. Across all $36$ points in the $(m_0, \alpha_R)$ grid, $34$ retain the exact same induced-gravity sign across all three scales $t_{\mathrm{ov}} \in \{0.85, 1.25, 1.80\}$. The only two points that change sign sit directly on top of the zero-crossing line: $(m_0 = 0.55, \alpha_R = -0.25)$ and $(m_0 = 0.85, \alpha_R = 0.00)$, both attractive at $t_{\mathrm{ov}} = 0.85, 1.25$ and slightly repulsive at $t_{\mathrm{ov}} = 1.80$.
 
 Third, introducing a modest positive curvature coupling $\alpha_R > 0$ shifts the zero-crossing mass $m_0^*(\alpha_R)$ smoothly upward from $m_0^* \approx 0.87$ at $\alpha_R = 0$ to $m_0^* \approx 1.07$ at $\alpha_R = +0.15$ and $m_0^* \approx 1.32$ at $\alpha_R = +0.35$. Consequently, the canonical unit-mass point $m_0 = 1.0$ flips from strictly repulsive at $\alpha_R = 0$ ($-11.40$) to strictly attractive at $\alpha_R = +0.15$ ($+3.59$ at $t_{\mathrm{ov}} = 1.25$, remaining positive across all three proper times).
 
@@ -103,7 +104,7 @@ Third, introducing a modest positive curvature coupling $\alpha_R > 0$ shifts th
   \draw[twZincRule, rounded corners=3pt, line width=0.6pt] (-0.30, -0.35) rectangle (16.40, 4.95);
 
   % ==================== PANEL (a): n_ov vs m_0 ====================
-  \node[anchor=west, font=\bfseries\small, text=twZincInk] at (0.15, 4.62) {(a) Curved $D_4$ overlap $n_{\mathrm{ov}}(m_0, \alpha_R)$ at $t_{\mathrm{ov}} = 1.25$};
+  \node[anchor=west, font=\bfseries\small, text=twZincInk] at (0.35, 4.62) {(a) Curved $D_4$ overlap $n_{\mathrm{ov}}(m_0, \alpha_R)$ at $t_{\mathrm{ov}} = 1.25$};
 
   % Shaded sign regions
   \fill[twEmeraldFill] (1.00, 3.08) rectangle (7.20, 4.20);
@@ -169,7 +170,7 @@ Third, introducing a modest positive curvature coupling $\alpha_R > 0$ shifts th
   \node[anchor=west, font=\tiny, text=twZincInk] at (5.44, 0.91) {$\alpha_R = -0.25$};
 
   % ==================== PANEL (b): Zero-crossing locus across t_ov ====================
-  \node[anchor=west, font=\bfseries\small, text=twZincInk] at (8.55, 4.62) {(b) Proper-time stability of zero crossing $m_0^*(\alpha_R)$};
+  \node[anchor=west, font=\bfseries\small, text=twZincInk] at (9.15, 4.62) {(b) Proper-time stability of $m_0^*(\alpha_R)$};
 
   \fill[twPinkFill] (9.40, 0.70) rectangle (15.80, 4.20);
   % Fill below canonical t=1.25 curve as attractive
@@ -221,6 +222,6 @@ Third, introducing a modest positive curvature coupling $\alpha_R > 0$ shifts th
   \draw[twEmerald, line width=1.15pt, dashed] (9.64, 3.02) -- (10.04, 3.02);
   \node[anchor=west, font=\tiny, text=twZincInk] at (10.10, 3.02) {$t_{\mathrm{ov}} = 1.80$};
 \end{tikzpicture}
-\caption{Curved $D_4$ overlap Lichnerowicz sign map from exact matrix diagonalization~\cite{pollard2026work}. Panel~(a) plots $n_{\mathrm{ov}}(m_0, \alpha_R)$ at $t_{\mathrm{ov}} = 1.25$ across four curvature couplings, showing the sharp crossing from attraction to repulsion. Panel~(b) plots the interpolated zero-crossing mass $m_0^*(\alpha_R)$ across $t_{\mathrm{ov}} \in \{0.85, 1.25, 1.80\}$; open circles mark $m_0 = 1.0$ at $\alpha_R = 0$ (repulsive at all three scales) and $\alpha_R = +0.15$ (attractive at all three scales).}
+\caption{Curved $D_4$ overlap Lichnerowicz sign map from exact matrix diagonalization~\cite{pollard2026work}. Panel~(a) plots $n_{\mathrm{ov}}(m_0, \alpha_R)$ at $t_{\mathrm{ov}} = 1.25$ across four curvature couplings, showing the sharp crossing from attraction to repulsion. Panel~(b) plots the interpolated zero-crossing mass $m_0^*(\alpha_R)$ across $t_{\mathrm{ov}} \in \{0.85, 1.25, 1.80\}$, where open circles mark $m_0 = 1.0$ at $\alpha_R = 0$ (repulsive at all three scales) and $\alpha_R = +0.15$ (attractive at all three scales).}
 \label{fig:overlap-map}
 \end{figure}

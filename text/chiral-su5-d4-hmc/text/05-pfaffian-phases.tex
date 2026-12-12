@@ -91,11 +91,11 @@ $\mathbb{Z}^4$ rough ($3, \infty$) & $0.051$ & $0.334$ & $0.2447$ & $0.7553$ & $
   \foreach \x/\y in {1.2/1.686, 4.1/2.176, 7.0/2.244, 9.9/3.470} {
     \fill[twPink] (\x-0.07,\y-0.07) rectangle (\x+0.07,\y+0.07);
   }
-  % Clean non-overlapping callout box left of rough collapse
-  \fill[white] (4.85,2.88) rectangle (8.75,3.34);
-  \draw[twZincRule, line width=0.5pt] (4.85,2.88) rectangle (8.75,3.34);
-  \node[font=\tiny\bfseries, twZincInk] at (6.80,3.11) {Rough collapse: $|\langle e^{i\theta}\rangle_{\mathrm{pq}}| \approx 0.28$ ($D_4$), $0.24$ ($\mathbb{Z}^4$)};
-  \draw[twZinc, line width=0.6pt, -{Stealth[length=3.5pt]}] (8.75,3.18) -- (9.76,3.44);
+  % Clean non-overlapping callout box in open bottom-right quadrant
+  \fill[white] (6.55,0.20) rectangle (10.88,0.92);
+  \draw[twZincRule, line width=0.5pt] (6.55,0.20) rectangle (10.88,0.92);
+  \node[font=\tiny\bfseries, twZincInk, align=center] at (8.715,0.56) {Rough collapse ($\beta=3$):\\$|\langle e^{i\theta}\rangle_{\mathrm{pq}}| = 0.278$ ($D_4$), $0.245$ ($\mathbb{Z}^4$)};
+  \draw[twZinc, line width=0.6pt, -{Stealth[length=3.5pt]}] (9.90,0.92) -- (9.90,3.30);
   % Legend box top-left
   \fill[white] (0.22,2.64) rectangle (4.45,3.36);
   \draw[twZincRule, line width=0.5pt] (0.22,2.64) rectangle (4.45,3.36);

@@ -23,7 +23,7 @@ U_e(\tau) \;=\; \exp(-i \tau H_e) \;=\;
 1 - e^{-i w_L \tau} & 1 + e^{-i w_L \tau}
 \end{pmatrix}.
 \end{equation}
-Every application of $U_e(\tau)$ preserves $|\psi_x|^2 + |\psi_y|^2$ identically and touches no sites outside $\{x, y\}$. Coupled with local nonlinear phase rotations $\psi_x \mapsto e^{i \theta_x} \psi_x$, any finite sequence of local link and site updates preserves the global discrete $\ell^2$ norm and cleanly separates localized cores from free-lattice dispersion.
+Every application of $U_e(\tau)$ preserves $|\psi_x|^2 + |\psi_y|^2$ identically and touches no sites outside $\{x, y\}$. Coupled with local nonlinear phase rotations $\psi_x \mapsto e^{i \theta_x} \psi_x$, any finite sequence of local link and site updates preserves the global discrete $\ell^2$ norm and cleanly separates localized packets from free-lattice dispersion.
 
 \needspace{4\baselineskip}
 \begin{theorem}[Unitary Norm Conservation and Localization]
@@ -32,7 +32,7 @@ On any finite $V$-site lattice ($V > 0$) with local density $\rho_x = |\psi_x|^2
 \begin{enumerate}
 \item Every local phase rotation and every iterated composition of norm-preserving updates leaves $\sum_{x=1}^V |\psi_x|^2$ invariant for all $n \in \mathbb{N}$.
 \item Every nonnegative density profile with positive total mass obeys $\mathrm{IPR}(\rho) \ge 1/V$, with equality attained by the uniform dispersed profile $\rho_x = N / V$.
-\item If a localized core concentrates fraction $c_0 > 0$ of total mass at a site $x_0$ ($\rho_{x_0} \ge c_0 \sum_x \rho_x$) on a volume satisfying $c_0^2 V > 1$, then
+\item If a localized packet concentrates fraction $c_0 > 0$ of total mass at a site $x_0$ ($\rho_{x_0} \ge c_0 \sum_x \rho_x$) on a volume satisfying $c_0^2 V > 1$, then
 \begin{equation}
 \label{eq:ipr-sep}
 \mathrm{IPR}(\rho_{\mathrm{unif}}) \;=\; \frac{1}{V} \;<\; c_0^2 \;\le\; \mathrm{IPR}(\rho),
@@ -56,17 +56,17 @@ When site $x$ fires, it applies $U_e(\Delta t_x / 2)$ sequentially across all in
 \centering
 \caption{Live asynchronous event-driven causal-queue propagation ($L=6$, $T=1.12$, mean $\Delta t = 0.04$, $15\%$ clock jitter, $|\mathbf{k}| = 0.55$) against synchronous Strang baselines~\cite{pollard2026repo}.}
 \label{tab:async-live}
-\small
-\renewcommand{\arraystretch}{1.02}
-\setlength{\tabcolsep}{3.5pt}
+\scriptsize
+\renewcommand{\arraystretch}{1.04}
+\setlength{\tabcolsep}{3.8pt}
 \begin{tabular}{@{}llrrrrrr@{}}
 \toprule
-Lattice & Queue policy & Events & Max skew/$\Delta t$ & Norm drift & Async $\Delta v/v$ & Sync $\Delta v/v$ & BCH resid. \\
+Lattice & Queue policy & Events & Skew/$\Delta t$ & Norm drift & Async $\Delta v/v$ & Sync $\Delta v/v$ & BCH resid. \\
 \midrule
-$D_4$ & Lexicographic ordered & $55{,}695$ & $1.150$ & $3.30 \times 10^{-15}$ & $3.113 \times 10^{-2}$ & $3.070 \times 10^{-2}$ & $1.029 \times 10^{-3}$ \\
-$D_4$ & Hash-balanced sym.    & $55{,}194$ & $1.149$ & $2.21 \times 10^{-14}$ & $3.001 \times 10^{-2}$ & $3.070 \times 10^{-2}$ & $8.646 \times 10^{-3}$ \\
-$\mathbb{Z}^4$ & Lexicographic ordered & $111{,}774$ & $1.150$ & $8.04 \times 10^{-15}$ & $8.654 \times 10^{-2}$ & $8.814 \times 10^{-2}$ & $7.431 \times 10^{-3}$ \\
-$\mathbb{Z}^4$ & Hash-balanced sym.    & $110{,}319$ & $1.149$ & $7.63 \times 10^{-15}$ & $8.706 \times 10^{-2}$ & $8.814 \times 10^{-2}$ & $9.985 \times 10^{-3}$ \\
+$D_4$ & Lexicographic & $55{,}695$ & $1.150$ & $3.30 \times 10^{-15}$ & $3.113 \times 10^{-2}$ & $3.070 \times 10^{-2}$ & $1.029 \times 10^{-3}$ \\
+$D_4$ & Hash-balanced & $55{,}194$ & $1.149$ & $2.21 \times 10^{-14}$ & $3.001 \times 10^{-2}$ & $3.070 \times 10^{-2}$ & $8.646 \times 10^{-3}$ \\
+$\mathbb{Z}^4$ & Lexicographic & $111{,}774$ & $1.150$ & $8.04 \times 10^{-15}$ & $8.654 \times 10^{-2}$ & $8.814 \times 10^{-2}$ & $7.431 \times 10^{-3}$ \\
+$\mathbb{Z}^4$ & Hash-balanced & $110{,}319$ & $1.149$ & $7.63 \times 10^{-15}$ & $8.706 \times 10^{-2}$ & $8.814 \times 10^{-2}$ & $9.985 \times 10^{-3}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
