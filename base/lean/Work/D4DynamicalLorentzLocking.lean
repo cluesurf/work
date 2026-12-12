@@ -235,7 +235,7 @@ def normSq4 (k : Fin 4 → ℝ) : ℝ :=
 
 /-- Spatial `D_4` quadratic-plus-quartic dispersion symbol constructed directly from the `24` roots:
     `m^2 + (1/12) ∑_r (r · k)^2 - (1/144) ∑_r (r · k)^4`. -/
-def dispD4Symbol (m : ℝ) (k : Fin 4 → ℝ) : ℝ :=
+noncomputable def dispD4Symbol (m : ℝ) (k : Fin 4 → ℝ) : ℝ :=
   m ^ 2 +
     (1 / 12 : ℝ) * (∑ r : Fin 24, (∑ μ : Fin 4, (root24 r μ : ℝ) * k μ) ^ 2) -
     (1 / 144 : ℝ) * (∑ r : Fin 24, (∑ μ : Fin 4, (root24 r μ : ℝ) * k μ) ^ 4)
@@ -369,7 +369,7 @@ def totalL2NormSq {V : ℕ} (ψ : Fin V → ℝ × ℝ) : ℝ :=
   ∑ x : Fin V, siteDensity ψ x
 
 /-- Local phase rotation `ψ_x ↦ exp(i θ_x) ψ_x` (exact nonlinear self-binding substep). -/
-def localPhaseStep {V : ℕ} (θ : Fin V → ℝ) (ψ : Fin V → ℝ × ℝ) : Fin V → ℝ × ℝ :=
+noncomputable def localPhaseStep {V : ℕ} (θ : Fin V → ℝ) (ψ : Fin V → ℝ × ℝ) : Fin V → ℝ × ℝ :=
   fun x =>
     (Real.cos (θ x) * (ψ x).1 - Real.sin (θ x) * (ψ x).2,
      Real.sin (θ x) * (ψ x).1 + Real.cos (θ x) * (ψ x).2)
@@ -381,11 +381,11 @@ def iterField {V : ℕ} (step : (Fin V → ℝ × ℝ) → (Fin V → ℝ × ℝ
   | n + 1, ψ => step (iterField step n ψ)
 
 /-- Inverse participation ratio `IPR(ρ) = (∑ ρ_x^2) / (∑ ρ_x)^2` on a `V`-site lattice. -/
-def ipr {V : ℕ} (ρ : Fin V → ℝ) : ℝ :=
+noncomputable def ipr {V : ℕ} (ρ : Fin V → ℝ) : ℝ :=
   (∑ x : Fin V, ρ x ^ 2) / (∑ x : Fin V, ρ x) ^ 2
 
 /-- Uniform free-lattice dispersed density profile `ρ_x = N / V`. -/
-def uniformProfile (V : ℕ) (N : ℝ) : Fin V → ℝ :=
+noncomputable def uniformProfile (V : ℕ) (N : ℝ) : Fin V → ℝ :=
   fun _ => N / (V : ℝ)
 
 private theorem localPhaseStep_preserves_l2 {V : ℕ} (θ : Fin V → ℝ) (ψ : Fin V → ℝ × ℝ) :
@@ -482,7 +482,7 @@ theorem thm_ddll_soliton_localization_vs_linear_dispersion_bound :
       (c0 ^ 2 * (V : ℝ)) * ipr (uniformProfile V N) ≤ ipr ρ) := by
   refine ⟨fun θ ψ => localPhaseStep_preserves_l2 θ ψ,
     fun step hUnit => iterField_preserves_l2 step hUnit,
-    fun hV hN => ipr_uniform_eq hV hN,
+    fun {V} hV {N} hN => @ipr_uniform_eq V hV N hN,
     fun hV ρ hNonneg hPos => ipr_ge_inv_vol hV ρ hNonneg hPos, ?_⟩
   intro V hV ρ x0 c0 N hc0 hN hSumPos hPeak hVol
   have hVpos : (0 : ℝ) < (V : ℝ) := Nat.cast_pos.mpr hV
@@ -503,12 +503,12 @@ theorem thm_ddll_soliton_localization_vs_linear_dispersion_bound :
 /-! ## Section 4: Honest Scope Boundary and Recoil-Coupling Requirement -/
 
 /-- Effective dilated clock step `dt / γ` for a boosted packet with Lorentz factor `γ`. -/
-def recoilClockStep (dt γ : ℝ) : ℝ :=
+noncomputable def recoilClockStep (dt γ : ℝ) : ℝ :=
   dt / γ
 
 /-- Finite-clock boost residual at arbitrary time step `dt > 0` for rest mass `m`:
     `m^2 - (4 / dt^2) sin^2(m dt / 2)`. -/
-def finiteCutoffClockResidual (m dt : ℝ) : ℝ :=
+noncomputable def finiteCutoffClockResidual (m dt : ℝ) : ℝ :=
   m ^ 2 - (4 / dt ^ 2) * (Real.sin (m * dt / 2)) ^ 2
 
 /-- Two-model separation record comparing continuous Lorentz dispersion against fixed-clock
@@ -585,7 +585,7 @@ theorem thm_ddll_honest_scope_and_recoil_coupling_requirement :
       simp only [kFiniteWitness, Fin.val_zero, Fin.val_one, Fin.val_two, fin4_val_three]
       norm_num
     have hEq : fixedClockD4Model.dispRel Real.pi kFiniteWitness := by
-      unfold fixedClockD4Model fixedClockTrigEq
+      dsimp only [fixedClockD4Model, fixedClockTrigEq]
       rw [hk3, Real.sin_pi_div_two]
       norm_num
     have hNe : Real.pi ^ 2 - normSq4 kFiniteWitness ≠ 1 := by

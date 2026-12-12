@@ -114,11 +114,11 @@ private theorem zero_phase_witness :
     avgPhase (![1, 1] : Fin 2 → ℝ) (![0, Real.pi] : Fin 2 → ℝ) = 0 := by
   have hZ : phaseQuenchedZ (![1, 1] : Fin 2 → ℝ) = 2 := by
     unfold phaseQuenchedZ
-    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
     norm_num
   have hF : fullChiralZ (![1, 1] : Fin 2 → ℝ) (![0, Real.pi] : Fin 2 → ℝ) = 0 := by
     unfold fullChiralZ
-    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
       phaseC_eq, Real.cos_zero, Real.sin_zero, Real.cos_pi, Real.sin_pi]
     push_cast
     ring
@@ -154,7 +154,7 @@ theorem thm_csdh_phase_quenched_reweighting_and_sign_problem_variance :
   · intro n w θ O hZ _hAvg
     unfold fullChiralObsAvg phaseQuenchedObsAvg avgPhase
     have hZc : (phaseQuenchedZ w : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hZ
-    exact (div_div_div_cancel_right₀ hZc).symm
+    exact (div_div_div_cancel_right₀ hZc _ _).symm
   · intro n w θ hw hZ
     have hle := avgPhase_norm_le_one w θ hw hZ
     have hnn : 0 ≤ ‖avgPhase w θ‖ := norm_nonneg _
@@ -263,7 +263,7 @@ noncomputable def loewnerDivDiff (f : ℝ → ℝ) (a b : ℝ) : ℝ :=
   (f a - f b) / (a - b)
 
 /-- Exact sign function `stepSign(x) ∈ {-1, 0, 1}`. -/
-def stepSign (x : ℝ) : ℝ :=
+noncomputable def stepSign (x : ℝ) : ℝ :=
   if 0 < x then 1 else if x < 0 then -1 else 0
 
 /-- Smooth hyperbolic-tangent sign approximation `smoothSign(τ, x) = 2 w(τ, x) - 1 = tanh(τ x)`. -/
@@ -502,13 +502,13 @@ theorem thm_csdh_verified_dynamical_certificates_and_scope_boundary :
   have hModelA_adm : IsAdmissibleEnsemble coherentVacuumModel := by
     refine ⟨?_, ?_⟩
     · unfold coherentVacuumModel phaseQuenchedZ
-      simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+      simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
       norm_num
     · intro i
       fin_cases i <;> simp [coherentVacuumModel]
   have hModelA_avg : avgPhase coherentVacuumModel.w coherentVacuumModel.θ = 1 := by
     unfold coherentVacuumModel avgPhase fullChiralZ phaseQuenchedZ
-    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
       phaseC_zero]
     norm_num
   have hModelB_adm : IsAdmissibleEnsemble signCancelledModel :=

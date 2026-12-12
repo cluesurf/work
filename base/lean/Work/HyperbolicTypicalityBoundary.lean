@@ -277,28 +277,20 @@ def coarseWeight1 (p q : Nat) (wf : Fin (p + q) → ℚ) : ℚ :=
 /-- `swapFin a b a = b`. -/
 -- [helper]
 theorem swapFin_left {n : Nat} (a b : Fin n) : swapFin a b a = b := by
-  unfold swapFin
-  rw [if_pos rfl]
+  simp [swapFin]
 
 /-- `swapFin a b` is an involution on `Fin n`. -/
 -- [helper]
 theorem swapFin_involutive {n : Nat} (a b i : Fin n) :
     swapFin a b (swapFin a b i) = i := by
   unfold swapFin
-  split
-  · rename_i hia
-    subst hia
-    split
-    · rename_i hba
-      exact hba
-    · rw [if_pos rfl]
-  · rename_i hia
-    split
-    · rename_i hib
-      subst hib
-      rw [if_pos rfl]
-    · rename_i hib
-      rw [if_neg hia, if_neg hib]
+  by_cases hia : i = a
+  · subst hia
+    by_cases hba : b = a <;> simp [hba]
+  · by_cases hib : i = b
+    · subst hib
+      simp [hia]
+    · simp [hia, hib]
 
 /-- `swapFin a b` is injective on `Fin n`. -/
 -- [helper]
@@ -315,11 +307,11 @@ theorem fineSchmidtState_envariant (n : Nat) (a b : Fin n) :
   funext x
   unfold applyEnvSwapFin applySysSwapFin fineSchmidtState
   dsimp only
-  split
-  · rename_i hEq
-    rw [if_pos (swapFin_injective a b hEq)]
-  · rename_i hNe
-    rw [if_neg (fun h => hNe (congrArg (swapFin a b) h))]
+  by_cases hEq : x.1 = x.2
+  · simp [hEq]
+  · have hNe : swapFin a b x.1 ≠ swapFin a b x.2 :=
+      fun h => hEq (swapFin_injective a b h)
+    simp [hEq, hNe]
 
 /-- Exact cardinality of coarse branch 0: `|coarseBranch0 p q| = p`. -/
 -- [helper]
@@ -333,7 +325,8 @@ theorem coarseBranch0_card (p q : Nat) : (coarseBranch0 p q).card = p := by
       simp only [coarseBranch0, Finset.mem_filter, Finset.mem_univ, true_and]
       exact i.isLt
     · intro i1 _ i2 _ h
-      exact Fin.ext (congrArg Fin.val h)
+      have hv : i1.val = i2.val := congrArg (Fin.val : Fin (p + q) → Nat) h
+      exact Fin.ext hv
     · intro k hk
       simp only [coarseBranch0, Finset.mem_filter, Finset.mem_univ, true_and] at hk
       exact ⟨⟨k.val, hk⟩, Finset.mem_univ _, Fin.ext rfl⟩
@@ -623,7 +616,8 @@ def cycleShift (n : Nat) : Fin n ≃ Fin n where
         have hsum : k.val + 1 + (n - 1) = k.val + n := by omega
         rw [hsum, Nat.add_mod_right, Nat.mod_eq_of_lt hk]
     | inr heq =>
-        rw [heq, Nat.mod_self, Nat.zero_add, Nat.mod_eq_of_lt (by omega : n - 1 < n)]
+        have heq' : k.val + 1 = n := heq
+        rw [heq', Nat.mod_self, Nat.zero_add, Nat.mod_eq_of_lt (by omega : n - 1 < n)]
         omega
   right_inv k := by
     apply Fin.ext
@@ -648,7 +642,8 @@ def coarseOfIndex (p q : Nat) (k : Fin (p + q)) : Fin 2 :=
 def uniformFineWeight (p q : Nat) : Fin (p + q) → ℚ :=
   fun _ => 1 / ((p + q : Nat) : ℚ)
 
-private theorem uniformFineWeight_sum (p q : Nat) (hpos : 0 < p + q) :
+-- [helper]
+theorem uniformFineWeight_sum (p q : Nat) (hpos : 0 < p + q) :
     ∑ k : Fin (p + q), uniformFineWeight p q k = 1 := by
   have hne : ((p + q : Nat) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   simp only [uniformFineWeight, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]

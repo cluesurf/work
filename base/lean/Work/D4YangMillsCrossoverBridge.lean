@@ -83,13 +83,13 @@ private theorem matQ5_transpose_mul :
     matQ5.transpose * matQ5 = (5 : ℤ) • (1 : Matrix (Fin 4) (Fin 4) ℤ) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [matQ5, Matrix.mul_apply, Fin.sum_univ_four] <;> ring
+    simp [matQ5, Matrix.mul_apply, Fin.sum_univ_four]
 
 private theorem matZ4Two_transpose_mul :
     matZ4Two.transpose * matZ4Two = (4 : ℤ) • (1 : Matrix (Fin 4) (Fin 4) ℤ) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [matZ4Two, Matrix.mul_apply, Fin.sum_univ_four] <;> ring
+    simp [matZ4Two, Matrix.mul_apply]
 
 private theorem matQ5_preserves_D4 (x : Fin 4 → ℤ) :
     isD4Vec x ↔ isD4Vec (matQ5.mulVec x) := by
@@ -276,10 +276,8 @@ theorem thm_dymc_triangle_vs_square_plaquette_dobrushin_window :
       betaWeakRat / contStrongD4Rat < betaWeakRat / contStrongZ4Rat) ∧
     (∀ w : ℚ, 0 < w → w < 1 → w ^ 6 < w ^ 4) := by
   refine ⟨⟨by decide, by decide⟩, ?_, ?_, polymer_pow6_lt_pow4⟩
-  · unfold betaStrongD4Rat betaStrongZ4Rat contStrongD4Rat contStrongZ4Rat
-    norm_num
-  · unfold betaStrongD4Rat betaStrongZ4Rat contStrongD4Rat contStrongZ4Rat betaWeakRat
-    norm_num
+  · norm_num [contStrongD4Rat, contStrongZ4Rat, betaStrongD4Rat, betaStrongZ4Rat]
+  · norm_num [contStrongD4Rat, contStrongZ4Rat, betaStrongD4Rat, betaStrongZ4Rat, betaWeakRat]
 
 /-! ## Section 4: Candid Analytic Scope Boundary for the Open Intermediate Crossover Window -/
 
