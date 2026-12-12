@@ -12,22 +12,25 @@ a_1^{\mathrm{Dirac}}
 \quad\Longrightarrow\quad
 n_{\mathrm{cont}}^{\mathrm{Dirac}} \;=\; +2
 \end{equation}
-in scalar-equivalent units where one minimal real scalar contributes $+1$ ($a_1 = \tfrac{1}{6} R$). On a discrete curved lattice, however, chiral fermions built with the Neuberger overlap operator~\cite{neuberger1998} do not equal the naive square root of a continuum Laplacian. The curvature response depends on how the matrix sign function $\sgn(H_W)$ reshuffles eigenvalues across the Wilson mass threshold $m_0$ and any explicit curvature coupling $\alpha_R R_{\mathrm{disc}}$.
+in scalar-equivalent units where one minimal real scalar contributes $+1$ ($a_1 = R/6$). On a discrete curved lattice, however, chiral fermions built with the Neuberger overlap operator~\cite{neuberger1998} do not equal the naive square root of a continuum Laplacian. The curvature response depends on how the matrix sign function $\sgn(H_W)$ reshuffles eigenvalues across the Wilson mass threshold $m_0$ and any explicit curvature coupling $\alpha_R R_{\mathrm{disc}}$.
 
 \subsection{Curved Operator}
 
-On the conformal $D_4$ background $u(x_0)$ of Section~\ref{sec:scalar}, we construct the exact $4 L_0 \times 4 L_0$ Hermitian Wilson--Dirac block $H_W(k_\perp) = \gamma_5 D_W(k_\perp)$ in the Euclidean chiral basis ($\{\gamma_\mu, \gamma_\nu\} = 2\delta_{\mu\nu}$, $\gamma_5 = \diag(-1, -1, +1, +1)$). Writing $c_j = \cos k_j$ and $s_j = \sin k_j$ on each transverse orbit, the flat intra-slice and inter-slice naive Dirac matrices are
-\begin{equation}
-\label{eq:d4-dirac-blocks}
+On the conformal $D_4$ background $u(x_0)$ of Section~\ref{sec:scalar}, we construct the exact $4 L_0 \times 4 L_0$ Hermitian Wilson--Dirac block $H_W(k_\perp) = \gamma_5 D_W(k_\perp)$ in the Euclidean chiral basis ($\{\gamma_\mu, \gamma_\nu\} = 2\delta_{\mu\nu}$, $\gamma_5 = \diag(-1, -1, +1, +1)$). Writing $c_j = \cos k_j$ and $s_j = \sin k_j$ on each transverse orbit, the flat intra-slice and inter-slice naive Dirac and Wilson blocks are
+\begin{gather}
 D_{\mathrm{intra}}
 \;=\;
 \frac{i}{3}\Bigl[\gamma_1 s_1(c_2+c_3) + \gamma_2 s_2(c_1+c_3) + \gamma_3 s_3(c_1+c_2)\Bigr],
 \qquad
 D_{\pm 1}
 \;=\;
-\pm\frac{B_{\mathrm{inter}}}{12}\gamma_0 + \frac{i}{6}\sum_{j=1}^3 s_j \gamma_j,
-\end{equation}
-paired with the $D_4$ Wilson term $W_{\mathrm{diag}} = (24 - A_{\mathrm{intra}})/12$ and $W_{\mathrm{off}} = -B_{\mathrm{inter}}/12$. Conformal metric factors enter symmetrically on every hopping block so that $H_W = \gamma_5 D_W$ remains strictly Hermitian on curved backgrounds:
+\pm\frac{B_{\mathrm{inter}}}{12}\gamma_0 + \frac{i}{6}\sum_{j=1}^3 s_j \gamma_j, \notag \\
+\label{eq:d4-dirac-blocks}
+W_{\mathrm{diag}} \;=\; \frac{24 - A_{\mathrm{intra}}}{12},
+\qquad
+W_{\mathrm{off}} \;=\; -\frac{B_{\mathrm{inter}}}{12}.
+\end{gather}
+Conformal metric factors enter symmetrically on every hopping block so that $H_W = \gamma_5 D_W$ remains strictly Hermitian on curved backgrounds:
 \begin{align}
 \label{eq:hw-curved}
 \bigl(H_W\bigr)_{x, x}
@@ -37,15 +40,16 @@ paired with the $D_4$ Wilson term $W_{\mathrm{diag}} = (24 - A_{\mathrm{intra}})
 &\;=\;
 \gamma_5\left[\bigl(u(x)u(x \pm 1)\bigr)^{-1/2} D_{\pm 1} + W_{\mathrm{off}}\,\bigl(u(x)u(x \pm 1)\bigr)^{-1} I_4\right].
 \end{align}
-From exact Hermitian eigendecomposition $H_W = V \diag(\lambda) V^\dagger$, we form the exact matrix sign operator $S = \sgn(H_W) = V \diag(\sgn \lambda) V^\dagger$ and the positive semidefinite squared overlap kernel
-\begin{equation}
+From exact Hermitian eigendecomposition $H_W = V \diag(\lambda) V^\dagger$, we form the matrix sign operator $S$ and the positive semidefinite squared overlap kernel
+\begin{gather}
+S \;=\; \sgn(H_W) \;=\; V \diag(\sgn \lambda) V^\dagger, \notag \\
 \label{eq:kov-def}
 K_{\mathrm{ov}}
 \;=\;
 m_0^2 \, D_{\mathrm{ov}}^\dagger D_{\mathrm{ov}}
 \;=\;
 m_0^2 \bigl(2 I + \gamma_5 S + S \gamma_5\bigr).
-\end{equation}
+\end{gather}
 Because $S^2 = I$ and $\gamma_5^2 = I$, the eigenvalues of $D_{\mathrm{ov}}^\dagger D_{\mathrm{ov}}$ satisfy the Ginsparg--Wilson spectral bound $[0, 4]$ identically~\cite{ginsparg1982}. Crucially, the term $\alpha_R R_{\mathrm{disc}}(x)$ inside~\eqref{eq:hw-curved} shifts the local Wilson regulator mass $m_0 \to m_0 - \alpha_R R_{\mathrm{disc}}(x)$, acting as a local kinetic and cutoff renormalization rather than a pure physical Lichnerowicz mass term.
 
 Just as in Section~\ref{sec:scalar}, subtracting only the global flat ($u \equiv 1$) overlap heat trace leaves a severe $R = 0$ local-metric cutoff bias because $u(x_0)^{-1}$ and $u(x_0)^{-2}$ rescale the Dirac and Wilson hoppings relative to fixed $m_0$. We therefore construct the exact local-metric flat overlap heat trace
@@ -56,7 +60,16 @@ K_{\mathrm{loc}}^{\mathrm{ov}}(t_{\mathrm{ov}})
 \frac{1}{L_0} \sum_{x_0 = 0}^{L_0 - 1}
 \Tr\!\Bigl(\exp\!\bigl(-t_{\mathrm{ov}} K_{\mathrm{ov}}^{\mathrm{flat}}(u(x_0))\bigr)\Bigr),
 \end{equation}
-where $K_{\mathrm{ov}}^{\mathrm{flat}}(u_0)$ evaluates~\eqref{eq:hw-curved}--\eqref{eq:kov-def} at constant conformal scale $u \equiv u_0$ and $R_{\mathrm{disc}} \equiv 0$. At constant $u_0$, full four-dimensional translation invariance decouples $H_W^{\mathrm{flat}}(u_0)$ into exact $4 \times 4$ momentum blocks $D_W = i \gamma \cdot v + w I_4$, yielding closed-form fourfold-degenerate eigenvalues $2\bigl(1 + w / \sqrt{v^2 + w^2}\bigr)$ that match full $4 L_0 \times 4 L_0$ matrix diagonalization to $3.18 \times 10^{-12}$~\cite{pollard2026work}. Comparing both global-flat and local-metric subtractions defines the raw and locally-subtracted per-Dirac-fermion coefficients
+where $K_{\mathrm{ov}}^{\mathrm{flat}}(u_0)$ evaluates~\eqref{eq:hw-curved}--\eqref{eq:kov-def} at constant conformal scale $u \equiv u_0$ and $R_{\mathrm{disc}} \equiv 0$. At constant $u_0$, full four-dimensional translation invariance decouples $H_W^{\mathrm{flat}}(u_0)$ into exact $4 \times 4$ momentum blocks with closed-form fourfold-degenerate eigenvalues
+\begin{equation}
+\label{eq:flat-ov-eig}
+D_W \;=\; i \gamma \cdot v + w I_4,
+\qquad
+\lambda\!\left(D_{\mathrm{ov}}^\dagger D_{\mathrm{ov}}\right)
+\;=\;
+2\left(1 + \frac{w}{\sqrt{v^2 + w^2}}\right),
+\end{equation}
+matching full $4 L_0 \times 4 L_0$ matrix diagonalization to $3.18 \times 10^{-12}$~\cite{pollard2026work}. Comparing both global-flat and local-metric subtractions defines the raw and locally-subtracted per-Dirac-fermion coefficients
 \begin{align}
 \label{eq:nov-def}
 n_{\mathrm{ov}}^{\mathrm{raw}}(m_0, \alpha_R; t_{\mathrm{ov}})
@@ -75,7 +88,7 @@ normalized identically to~\eqref{eq:continuum-dirac-a1} so that attractive gravi
 
 \subsection{Subtraction Audit}
 
-We evaluate~\eqref{eq:nov-def}--\eqref{eq:nov-loc-def} across a $9 \times 4$ grid ($m_0 \in [0.40, 1.80]$, $\alpha_R \in \{-0.25, 0.00, +0.15, +0.35\}$) on the $2{,}048$-site conformal $D_4$ complex ($L_0 = L_\perp = 8$, $\varepsilon = 0.10$, $\int R_{\mathrm{disc}} = 70.924$) across four proper times $t_{\mathrm{ov}} \in \{0.50, 0.85, 1.25, 1.80\}$, alongside locally-subtracted $H_W^2$ at $t_{HW} = 0.85$~\cite{pollard2026work}. Across all blocks, the maximum Hermiticity residual of $H_W$ is $1.11 \times 10^{-16}$ and the maximum Ginsparg--Wilson spectral violation of $D_{\mathrm{ov}}^\dagger D_{\mathrm{ov}} \in [0, 4]$ is $2.31 \times 10^{-14}$. On $L_0 = 8$ ($\omega = \pi/4$), the dimensionless curvature scale spans $t_{\mathrm{ov}} \omega^2 \in [0.308, 1.110]$, which is $O(1)$ and therefore outside the strict asymptotic regime $a^2 \ll t_{\mathrm{ov}} \ll 1/\omega^2$. Table~\ref{tab:overlap-stability} and Figure~\ref{fig:overlap-map} display the live comparison between raw and locally-subtracted spectra.
+We evaluate~\eqref{eq:nov-def}--\eqref{eq:nov-loc-def} across a $9 \times 4$ grid ($m_0 \in [0.40, 1.80]$, $\alpha_R \in \{-0.25, 0.00, +0.15, +0.35\}$) on the $2{,}048$-site conformal $D_4$ complex ($L_0 = L_\perp = 8$, $\varepsilon = 0.10$, integrated discrete curvature $70.924$) across four proper times $t_{\mathrm{ov}} \in \{0.50, 0.85, 1.25, 1.80\}$, alongside locally-subtracted $H_W^2$ at $t_{HW} = 0.85$~\cite{pollard2026work}. Across all blocks, the maximum Hermiticity residual of $H_W$ is $1.11 \times 10^{-16}$ and the maximum Ginsparg--Wilson spectral violation of $D_{\mathrm{ov}}^\dagger D_{\mathrm{ov}} \in [0, 4]$ is $2.31 \times 10^{-14}$. On $L_0 = 8$ ($\omega = \pi/4$), the dimensionless curvature scale spans $t_{\mathrm{ov}} \omega^2 \in [0.308, 1.110]$, which is $O(1)$ and therefore outside the strict asymptotic regime $a^2 \ll t_{\mathrm{ov}} \ll 1/\omega^2$. Table~\ref{tab:overlap-stability} and Figure~\ref{fig:overlap-map} display the live comparison between raw and locally-subtracted spectra.
 
 \begin{table}[tb]
 \centering
@@ -108,10 +121,10 @@ $1.80$ & $0.00$  & $-79.09$  & $+165.91$ & $+222.99$ & $+307.83$ & $+436.40$ & $
 
 Table~\ref{tab:overlap-stability} and Figure~\ref{fig:overlap-map} establish three central findings that overturn naive raw-subtraction readings. First, omitting $K_{\mathrm{loc}}^{\mathrm{ov}}(t_{\mathrm{ov}})$ creates a spurious repulsive phase across the bare ($\alpha_R = 0$) overlap spectrum: raw subtraction reverses the canonical unit-mass point $(m_0 = 1.0, \alpha_R = 0)$ to negative values across all four proper times, whereas genuine local-metric subtraction restores strict attraction across the entire physical single-flavor window $0.40 \le m_0 \le 1.60$ and all four $t_{\mathrm{ov}}$ scales. Conversely, locally-subtracted unprojected $H_W^2$ stays strictly repulsive at $\alpha_R = 0$ across every mass tested, confirming that the Ginsparg--Wilson sign projection $\sgn(H_W)$ is essential for matching the attractive continuum Lichnerowicz sign.
 
-Second, because $t_{\mathrm{ov}} \omega^2 \in [0.31, 1.11]$ is $O(1)$ on $L_0 = 8$, the locally-subtracted bare amplitude at $m_0 = 1.0$ carries a finite-scale enhancement of $2.4\times$ to $3.6\times$ above the continuum Dirac value $+2$, decreasing monotonically from $t_{\mathrm{ov}} = 0.85$ through $1.25$ and $1.80$ toward $+2$. Third, coupling the regulator mass to curvature via $\alpha_R R_{\mathrm{disc}}$ shifts the effective sign sharply: negative coupling ($\alpha_R = -0.25$) drives $n_{\mathrm{ov}}^{\mathrm{loc}}$ deeply repulsive throughout $0.40 \le m_0 \le 1.60$, while positive coupling enhances attraction. Above the curved-space single-flavor stability bound
+Second, because $t_{\mathrm{ov}} \omega^2 \in [0.31, 1.11]$ is $O(1)$ on $L_0 = 8$, the locally-subtracted bare amplitude at $m_0 = 1.0$ carries a finite-scale enhancement of $2.4\times$ to $3.6\times$ above the continuum Dirac value $+2$, decreasing monotonically from $t_{\mathrm{ov}} = 0.85$ through $1.25$ and $1.80$ toward $+2$. Third, coupling the regulator mass to curvature via $\alpha_R R_{\mathrm{disc}}$ shifts the effective sign sharply: negative coupling ($\alpha_R = -0.25$) drives $n_{\mathrm{ov}}^{\mathrm{loc}}$ deeply repulsive throughout $0.40 \le m_0 \le 1.60$, while positive coupling enhances attraction for $m_0 \ge 0.55$ (and across the full window at $\alpha_R = +0.15$). Above the curved-space single-flavor stability bound
 \begin{equation}
 \label{eq:doubler-bound}
-m_0 \;<\; \frac{2}{u_{\max}^2} \;\approx\; 1.67,
+m_0 \;<\; \frac{2}{u_{\max}^2} \;\approx\; 1.68,
 \end{equation}
 the conformal factor pushes the first $D_4$ Wilson doubler ($W_{\mathrm{flat}} = 2$) across zero on high-$u$ slices, causing the discontinuous jump at $m_0 = 1.80$ and the sole proper-time sign flip in the locally-subtracted grid ($35/36$ invariant).
 
@@ -138,7 +151,7 @@ the conformal factor pushes the first $D_4$ Wilson doubler ($W_{\mathrm{flat}} =
     \draw[twZinc] (\x, 0.70) -- (\x, 0.60);
     \node[anchor=north, font=\scriptsize, text=twZinc] at (\x, 0.56) {$\m$};
   }
-  \node[anchor=north, font=\scriptsize, text=twZincInk] at (4.10, 0.16) {Wilson mass $m_0$ (below $2/u_{\max}^2 \approx 1.67$)};
+  \node[anchor=north, font=\scriptsize, text=twZincInk] at (4.10, 0.16) {Wilson mass $m_0$ (below $2/u_{\max}^2 \approx 1.68$)};
 
   \foreach \v/\y in {-60/0.700, -30/1.575, 0/2.450, +30/3.325, +60/4.200} {
     \draw[twZinc] (1.00, \y) -- (0.90, \y);
@@ -203,7 +216,7 @@ the conformal factor pushes the first $D_4$ Wilson doubler ($W_{\mathrm{flat}} =
 
   % Zero line and continuum +2 line
   \draw[twZinc, dashed, line width=0.65pt] (9.40, 2.669) -- (15.80, 2.669);
-  \draw[twEmerald, densely dotted, line width=0.65pt] (9.40, 2.756) -- (15.80, 2.756);
+  \draw[twZinc, densely dashed, line width=0.65pt] (9.40, 2.756) -- (15.80, 2.756);
 
   % Ticks panel (b): t_ov in {0.50, 0.85, 1.25, 1.80}
   \foreach \t/\x in {0.50/9.400, 0.85/11.123, 1.25/13.092, 1.80/15.800} {
@@ -242,7 +255,7 @@ the conformal factor pushes the first $D_4$ Wilson doubler ($W_{\mathrm{flat}} =
     \draw[twZinc, line width=0.8pt, fill=white] (\x, \y) circle (2.0pt);
   }
 
-  \node[anchor=north east, font=\scriptsize\bfseries, text=twEmerald] at (15.70, 4.14) {Continuum $+2$ (dotted)};
+  \node[anchor=north east, font=\scriptsize\bfseries, text=twZinc] at (15.70, 4.14) {Continuum $+2$ (densely dashed)};
 
   % Legend in 100% open mid-band whitespace (y in [1.38, 2.08], x in [10.45, 15.72])
   \fill[white] (10.45, 1.38) rectangle (15.72, 2.06);

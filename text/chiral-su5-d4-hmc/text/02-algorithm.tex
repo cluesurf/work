@@ -5,17 +5,20 @@ Standard Wilson gauge Monte Carlo allows rare local plaquette dislocations to cr
 
 \subsection{Barrier Action}
 
-On a periodic four-dimensional torus with link variables $U_\ell \in \mathrm{SU}(N_c)$, every elementary plaquette $P$ is a triangular three-link holonomy on $D_4$ ($32$ triangles per site) or a square four-link holonomy on $\mathbb{Z}^4$ ($6$ squares per site). Each $D_4$ equilateral triangle has side $\sqrt{2}$ and squared area $3/4$, giving $\sum_{P \ni x} \mathrm{Area}(P)^2 / 6 = 4$ per site across the six coordinate planes; dividing by $D_4$'s site four-volume $2$ yields tree-level continuum gauge coupling matching
+On a periodic four-dimensional torus with link variables $U_\ell \in \mathrm{SU}(N_c)$, every elementary plaquette $P$ is a triangular three-link holonomy on $D_4$ ($96$ triangles incident to each vertex, or $96/3 = 32$ distinct triangles per site) or a square four-link holonomy on $\mathbb{Z}^4$ ($6$ squares per site). Each equilateral $D_4$ triangle has squared edge length $2$ and squared area $3/4$. Summing the $32$ triangles per site across the six coordinate planes and dividing by the $D_4$ site four-volume of $2$ fixes the tree-level continuum gauge coupling relation
 \begin{equation}
 \label{eq:beta-match}
+\frac{1}{6}\sum_{P/\mathrm{site}} \mathrm{Area}(P)^2 = 4, \qquad
 2\,\beta_{D_4} = \beta_{\mathbb{Z}^4} = \frac{2 N_c}{g_0^2},
 \end{equation}
-so comparing equal bare $\beta$ places $D_4$ at twice the continuum $2N_c/g_0^2$ of $\mathbb{Z}^4$. Writing $s_P = 1 - \RePart\Tr(P)/N_c$ and using the exact unitary identity $x_P = \|I - P\|_F^2 = 2 N_c s_P$, we define the smooth L{\"u}scher-barrier plaquette action for barrier radius $\varepsilon_b > 0$ by
+so comparing equal bare $\beta$ places $D_4$ at twice the continuum coupling of $\mathbb{Z}^4$. Writing the plaquette trace deficit $s_P$ and Frobenius deviation $x_P$ via the unitary identity below, we define the smooth L{\"u}scher-barrier action for radius $\varepsilon_b > 0$ by
 \begin{equation}
 \label{eq:barrier-action}
-S_b(U) = \beta \sum_{P} \frac{s_P}{1 - x_P / \varepsilon_b^2}, \qquad x_P = \|I - P\|_F^2 < \varepsilon_b^2,
+s_P = 1 - \frac{\RePart\Tr(P)}{N_c}, \qquad
+x_P = \|I - P\|_F^2 = 2 N_c s_P, \qquad
+S_b(U) = \beta \sum_{P} \frac{s_P}{1 - x_P / \varepsilon_b^2},
 \end{equation}
-with $S_b(U) = +\infty$ if any plaquette reaches $x_P \ge \varepsilon_b^2$, and the unmodified Wilson action $S_W(U) = \beta \sum_P s_P$ recovered as $\varepsilon_b \to \infty$. Differentiating~\eqref{eq:barrier-action} with respect to a left Lie-algebra variation $U_\ell \mapsto e^{i\theta H} U_\ell$ yields an exact closed-form staple force weighted by $(1 - x_P / \varepsilon_b^2)^{-2}$ on each incident plaquette. The elementary properties of the barrier potential and its spectral-gap envelope are formalized in Lean~4~\cite{pollard2026repo}.
+on the admissible domain $x_P < \varepsilon_b^2$. We set $S_b(U) = +\infty$ if any plaquette reaches $x_P \ge \varepsilon_b^2$, and recover the unmodified Wilson action $S_W$ as $\varepsilon_b \to \infty$. Differentiating~\eqref{eq:barrier-action} with respect to a left Lie-algebra link variation yields an exact closed-form staple force weighted by $(1 - x_P / \varepsilon_b^2)^{-2}$ on each incident plaquette. The elementary properties of the barrier potential and its spectral-gap envelope are formalized in Lean~4~\cite{pollard2026repo}.
 
 \needspace{4\baselineskip}
 \begin{theorem}[Barrier Admissibility and Gap Floor]
@@ -33,10 +36,10 @@ Then:
 \label{eq:barrier-margin}
 x \le \frac{\varepsilon_b^2 M}{M + \beta \varepsilon_b^2 / (2 N_c)} < \varepsilon_b^2.
 \end{equation}
-\item If $\varepsilon_b \le 1/60$ and every plaquette deviation satisfies $\mathrm{dev}_P \le \sqrt{x_P}$ with $x_P < \varepsilon_b^2$, then $\mathrm{dev}_P < 1/60$ and the scalar spectral-gap envelope obeys
+\item If $\varepsilon_b \le 1/60$ and every plaquette deviation satisfies $\mathrm{dev}_P \ge 0$ with $\mathrm{dev}_P^2 \le x_P < \varepsilon_b^2$, then the scalar spectral-gap envelope obeys
 \begin{equation}
 \label{eq:gap-envelope}
-1 - 30\,\mathrm{dev}_P > \frac{1}{2}.
+\mathrm{dev}_P < \frac{1}{60}, \qquad 1 - 30\,\mathrm{dev}_P > \frac{1}{2}.
 \end{equation}
 \end{enumerate}
 \end{theorem}
@@ -50,20 +53,21 @@ proving strict monotonicity. Rearranging $S_b(x) \le M$ yields
 \begin{equation*}
 x\!\left(M + \frac{\beta \varepsilon_b^2}{2 N_c}\right) \le \varepsilon_b^2 M,
 \end{equation*}
-and positivity of $\beta\varepsilon_b^2/(2N_c)$ forces the quotient strictly below $\varepsilon_b^2$. Finally, $x_P < \varepsilon_b^2$ gives $\mathrm{dev}_P \le \sqrt{x_P} < \varepsilon_b \le 1/60$, establishing~\eqref{eq:gap-envelope}~\cite{pollard2026repo}.
+and positivity of $\beta\varepsilon_b^2/(2N_c)$ forces the quotient strictly below $\varepsilon_b^2$. Finally, $\mathrm{dev}_P^2 \le x_P < \varepsilon_b^2$ with $\varepsilon_b \le 1/60$ forces $\mathrm{dev}_P < 1/60$, establishing~\eqref{eq:gap-envelope}~\cite{pollard2026repo}.
 \end{proof}
 
 Theorem~\ref{thm:barrier}(3) certifies an analytic gap floor only below the stringent threshold $\varepsilon_b \le 1/60$ (with Lean~4 proving the scalar envelope $1 - 30\,\mathrm{dev}_P > 1/2$ given $x_P < \varepsilon_b^2$). All live HMC simulations below operate empirically at much wider barrier radii $\varepsilon_b \in [0.95, 2.40]$, where the Hermitian Wilson gap $\Delta$ is measured directly by exact diagonalization rather than bounded analytically by~\eqref{eq:gap-envelope}.
 
 \subsection{Overlap Force}
 
-On $D_4$, the Hermitian Wilson--Dirac kernel $H_W = \gamma_5 D_W(m_0)$ sums over the $12$ positive root directions $r \in \Phi_+(D_4)$ ($|r| = \sqrt{2}$) with unit vectors $\hat{r} = r / \sqrt{2}$ and hopping weight $-1/12$, giving diagonal shift $2 - m_0$ and free doubler mass $5/3$ at $m_0 = 1$. In embedding coordinates, $\sum_{r \in \Phi_+} r_\mu r_\nu = 6\delta_{\mu\nu}$ produces the small-momentum expansion
-\begin{equation}
+On $D_4$, the Hermitian Wilson--Dirac kernel $H_W = \gamma_5 D_W(m_0)$ sums over the $12$ positive root directions $r \in \Phi_+(D_4)$ of squared length $2$ with unit vectors $\hat{r}$ and hopping weight $-1/12$, giving diagonal shift $2 - m_0$ and free doubler mass $5/3$ at $m_0 = 1$. In embedding coordinates, the isotropic root-sum identity yields the small-momentum expansions
+\begin{align}
+\sum_{r \in \Phi_+(D_4)} r_\mu r_\nu &= 6\,\delta_{\mu\nu}, \qquad
+D_W^{\mathbb{Z}^4}(p) = -m_0 I + \frac{1}{2} p^2 I + i \sum_\mu p_\mu \gamma_\mu + O(p^3), \notag \\
 \label{eq:dw-expansion}
-D_W^{D_4}(p) = -m_0 I + \frac{1}{2} p^2 I + \frac{i}{\sqrt{2}} \sum_\mu p_\mu \gamma_\mu + O(p^3), \qquad
-D_W^{\mathbb{Z}^4}(p) = -m_0 I + \frac{1}{2} p^2 I + i \sum_\mu p_\mu \gamma_\mu + O(p^3),
-\end{equation}
-carrying an explicit $1/\sqrt{2}$ Dirac hopping normalization on $D_4$ (unit speed per $\sqrt{2}$-length root step) relative to $\mathbb{Z}^4$, whose four coordinate hops carry weight $-1/2$, diagonal $4 - m_0$, and maximum doubler mass $7$ at $m_0 = 1$~\cite{celmaster1982,pollard2026repo}. Unless noted as a matched-$m_0$ control, the primary suites set $m_0 = 1.0$ on $D_4$ (free gap $1.0$, $\kappa_{\mathrm{free}} = 25/9 \approx 2.78$) and $m_0 = 1.45$ on $\mathbb{Z}^4$ (which places the first doubler at $2 - m_0 = 0.55$, reducing the free gap to $0.55$ and raising $\kappa_{\mathrm{free}}$ from $49.0$ to $141.8$); we therefore include explicit matched-continuum ($2\beta_{D_4} = \beta_{\mathbb{Z}^4}$) and matched-$m_0$ ($m_0 = 1.0$) controls in Table~\ref{tab:hmc-core} and Section~\ref{sec:pfaffian}. For gauge links $U_\ell$ in either the fundamental $\mathrm{SU}(2) \subset \mathrm{SU}(5)$ subgroup or the $15$-dimensional chiral $\mathrm{SU}(5)$ representation $\rho_1(g) = \Lambda^2(g) \oplus \bar{g}$ ($\mathbf{10} \oplus \overline{\mathbf{5}}$), we evaluate the smooth overlap operator
+D_W^{D_4}(p) &= -m_0 I + \frac{1}{2} p^2 I + \frac{i}{\sqrt{2}} \sum_\mu p_\mu \gamma_\mu + O(p^3),
+\end{align}
+carrying unit-speed Dirac hopping per root step on $D_4$ relative to $\mathbb{Z}^4$, whose four coordinate hops carry weight $-1/2$, diagonal shift $4 - m_0$, and maximum doubler mass $7$ at $m_0 = 1$~\cite{celmaster1982,pollard2026repo}. Unless noted as a matched control, the primary suites set $m_0 = 1.0$ on $D_4$ (free gap $1.0$, $\kappa_{\mathrm{free}} \approx 2.78$) and $m_0 = 1.45$ on $\mathbb{Z}^4$ (reducing the free gap to $0.55$ and raising $\kappa_{\mathrm{free}}$ from $49.0$ to $141.8$). We therefore include matched-continuum ($2\beta_{D_4} = \beta_{\mathbb{Z}^4}$) and matched-$m_0$ ($m_0 = 1.0$) controls in Table~\ref{tab:hmc-main} and Section~\ref{sec:pfaffian}. For gauge links in either the fundamental $\mathrm{SU}(2)$ subgroup or the $15$-dimensional chiral $\mathrm{SU}(5)$ representation $\mathbf{10} \oplus \overline{\mathbf{5}}$, we evaluate the smooth overlap operator
 \begin{equation}
 \label{eq:dov-smooth}
 D_{\mathrm{ov}}(\mu, \tau) = \frac{1 + \mu}{2} I + \frac{1 - \mu}{2} \gamma_5 \tanh(\tau H_W),
@@ -78,15 +82,17 @@ Because $H_W = V \diag(\lambda_1, \dots, \lambda_N) V^\dagger$ is diagonalized e
 \label{eq:loewner-force}
 \delta S_f = -\frac{1 - \mu}{2} \Tr\!\Bigl(\bigl[V \bigl(L_\tau \circ B_{\mathrm{eig}}\bigr) V^\dagger\bigr] \, \delta H_W\Bigr),
 \end{equation}
-where $B_{\mathrm{eig}} = \tfrac{1}{2}(X_{\mathrm{eig}} + X_{\mathrm{eig}}^\dagger)$ with $X_{\mathrm{eig}} = V^\dagger D_{\mathrm{ov}}^{-1} \gamma_5 V$, $\circ$ denotes the Hadamard product, and $L_\tau$ is the Loewner divided-difference matrix
-\begin{equation}
+where $\circ$ denotes the Hadamard product, $B_{\mathrm{eig}}$ is the symmetrized eigenbasis resolvent, and $L_\tau$ is the Loewner divided-difference matrix:
+\begin{align}
+X_{\mathrm{eig}} &= V^\dagger D_{\mathrm{ov}}^{-1} \gamma_5 V, \qquad
+B_{\mathrm{eig}} = \frac{1}{2}\bigl(X_{\mathrm{eig}} + X_{\mathrm{eig}}^\dagger\bigr), \notag \\
 \label{eq:loewner-matrix}
-(L_\tau)_{jk} =
+(L_\tau)_{jk} &=
 \begin{cases}
-\dfrac{\tanh(\tau \lambda_j) - \tanh(\tau \lambda_k)}{\lambda_j - \lambda_k}, & \lambda_j \ne \lambda_k, \\[8pt]
+\dfrac{\tanh(\tau \lambda_j) - \tanh(\tau \lambda_k)}{\lambda_j - \lambda_k}, & \lambda_j \ne \lambda_k, \\[7pt]
 \tau\,\mathrm{sech}^2(\tau \lambda_j), & \lambda_j = \lambda_k.
 \end{cases}
-\end{equation}
+\end{align}
 For $\mathrm{SU}(5)$, the $15 \times 15$ representation derivative is pulled back analytically to traceless Hermitian generators in $i\,\mathfrak{su}(5)$ via the adjoint differential of $\Lambda^2 \oplus \overline{\mathbf{5}}$. Theorem~\ref{thm:loewner} establishes why a wider spectral gap $\Delta = \min |\lambda(H_W)|$ directly bounds the molecular-dynamics force and link-variation envelope.
 
 \needspace{4\baselineskip}
@@ -112,7 +118,11 @@ Then:
 \end{theorem}
 
 \begin{proof}
-Symmetry follows by negating numerator and denominator, and same-sign vanishing is immediate from $\sgn(a) = \sgn(b)$. When $a \ge \Delta$ and $b \le -\Delta$, we have $a - b \ge 2\Delta > 0$, giving $2/(a - b) \le 1/\Delta$ with equality at $(a, b) = (\Delta, -\Delta)$. Since $w(\tau, a) \in (1/2, 1)$ and $w(\tau, b) \in (0, 1/2)$, it follows that $s_\tau(a) \in (0, 1)$ and $s_\tau(b) \in (-1, 0)$, so $0 < s_\tau(a) - s_\tau(b) < 2$ and hence $0 < L_{s_\tau}(a, b) < 2/(2\Delta) = 1/\Delta$~\cite{pollard2026repo}.
+Symmetry follows by negating numerator and denominator, and same-sign vanishing is immediate from $\sgn(a) = \sgn(b)$. When $a \ge \Delta$ and $b \le -\Delta$, we have $a - b \ge 2\Delta > 0$, giving $2/(a - b) \le 1/\Delta$ with equality at $(\Delta, -\Delta)$. Because $w(\tau, a) \in (1/2, 1)$ and $w(\tau, b) \in (0, 1/2)$, the smoothed sign satisfies $s_\tau(a) \in (0, 1)$ and $s_\tau(b) \in (-1, 0)$, so
+\begin{equation*}
+0 < s_\tau(a) - s_\tau(b) < 2 \implies 0 < L_{s_\tau}(a, b) < \frac{2}{2\Delta} = \frac{1}{\Delta},
+\end{equation*}
+completing the proof~\cite{pollard2026repo}.
 \end{proof}
 
 \subsection{Symplectic Validation}
@@ -122,22 +132,22 @@ We integrate the total molecular-dynamics Hamiltonian
 \label{eq:hmc-hamiltonian}
 H(U, \Pi) = \frac{1}{2}\sum_\ell \Tr(\Pi_\ell^2) + S_b(U) + S_f(U)
 \end{equation}
-with geodesic leapfrog updates $U_\ell \mapsto e^{i \delta t \Pi_\ell} U_\ell$, rejecting trajectories that hit the barrier wall and applying a Metropolis acceptance step~\cite{duane1987}. Before collecting unquenched measurements, each chain runs $24$ fast quenched barrier pre-thermalization trajectories followed by unquenched equilibration trajectories, eliminating cold-start drift while preserving exact detailed balance. Three baseline invariants are verified on both $D_4$ and $\mathbb{Z}^4$ before ensemble sampling~\cite{pollard2026repo}: central finite-difference directional derivatives match both the analytic barrier and Daleckii--Krein forces to relative error below $10^{-7}$ for $\mathrm{SU}(2)$ and $\mathrm{SU}(5)$ ($\mathbf{10} \oplus \overline{\mathbf{5}}$); five forward-and-backward leapfrog steps recover both $H$ and every gauge link to below $10^{-10}$; and exact determinant reweighting of $48$ quenched $\mathrm{SU}(2)$ $2^4$ trajectories agrees with unquenched HMC within statistical error on both $D_4$ ($\beta = 4.5, \varepsilon_b = 1.6$: reweighted $0.9275(8)$ at $97.3\%$ effective sample fraction versus unquenched $0.9273(9)$, $z = 0.19$) and $\mathbb{Z}^4$ ($\beta = 6.0, \varepsilon_b = 1.6$: $0.9248(15)$ at $83.0\%$ effective fraction versus $0.9226(14)$, $z = 1.13$).
+with geodesic leapfrog updates $U_\ell \mapsto e^{i \delta t \Pi_\ell} U_\ell$, rejecting trajectories that hit the barrier wall and applying a Metropolis acceptance step~\cite{duane1987}. Before collecting unquenched measurements, each chain runs $24$ fast quenched barrier pre-thermalization trajectories followed by unquenched equilibration trajectories, eliminating cold-start drift while preserving exact detailed balance. Three baseline invariants pass on both geometries before ensemble sampling~\cite{pollard2026repo}. Central finite-difference directional derivatives match both the barrier and Daleckii--Krein forces to relative error below $10^{-7}$ for $\mathrm{SU}(2)$ and $\mathrm{SU}(5)$. Five forward-and-backward leapfrog steps recover both $H$ and every link below $10^{-10}$. Exact determinant reweighting of $48$ quenched $\mathrm{SU}(2)$ $2^4$ trajectories agrees with unquenched HMC within statistical error on both $D_4$ ($z = 0.19$ at $97.3\%$ effective sample fraction, $\beta = 4.5$) and $\mathbb{Z}^4$ ($z = 1.13$ at $83.0\%$ effective fraction, $\beta = 6.0$, both $\varepsilon_b = 1.6$).
 
 \begin{table}[tb]
 \centering
-\caption{Live HMC ensemble diagnostics ($n_{\mathrm{meas}} \ge 8$ on every row) for full $\mathrm{SU}(5)$ ($\mathbf{10} \oplus \overline{\mathbf{5}}$) on $2^4$ and matched $32$-site $\mathrm{SU}(2) \subset \mathrm{SU}(5)$ tori, together with matched-continuum ($2\beta_{D_4} = \beta_{\mathbb{Z}^4}$) and matched-$m_0$ ($m_0 = 1.0$) controls. Primary $\mathbb{Z}^4$ rows use $m_0 = 1.45$; $D_4$ and matched rows use $m_0 = 1.0$.}
-\label{tab:hmc-core}
+\caption{Live HMC ensemble diagnostics ($n_{\mathrm{meas}} \ge 8$ on every row) for full $\mathrm{SU}(5)$ ($\mathbf{10} \oplus \overline{\mathbf{5}}$) on $2^4$ and matched $32$-site $\mathrm{SU}(2) \subset \mathrm{SU}(5)$ tori, together with matched-continuum ($2\beta_{D_4} = \beta_{\mathbb{Z}^4}$) and matched-$m_0$ ($m_0 = 1.0$) controls. Primary $\mathbb{Z}^4$ rows use $m_0 = 1.45$, while $D_4$ and matched rows use $m_0 = 1.0$.}
+\label{tab:hmc-main}
 \scriptsize
 \renewcommand{\arraystretch}{1.02}
-\setlength{\tabcolsep}{2.7pt}
+\setlength{\tabcolsep}{2.4pt}
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
 Ensemble ($\beta, \varepsilon_b, m_0$) & Acc. & $\langle e^{-\Delta H}\rangle$ & $\langle P\rangle$ & $\tau_{\mathrm{int}}(P)$ & $\max \|I{-}P\|_F$ & $\langle \Delta\rangle$ & $\langle \kappa(H_W^2)\rangle$ \\
 \midrule
-$\mathrm{SU}(5)$ $D_4$ $2^4$ quenched ($40, 0.95, 1.0$) & $0.80$ & $1.001(61)$ & $0.9660(2)$ & $0.50$ & $0.798$ & $0.852(2)$ & $4.07(2)$ \\
+$\mathrm{SU}(5)$ $D_4$ $2^4$ quenched ($40, 0.95, 1.0$) & $0.80$ & $1.000(61)$ & $0.9660(2)$ & $0.50$ & $0.798$ & $0.852(2)$ & $4.07(2)$ \\
 $\mathrm{SU}(5)$ $D_4$ $2^4$ unquenched ($40, 0.95, 1.0$) & $1.00$ & $0.994(39)$ & $0.9658(3)$ & $1.03$ & $0.800$ & $0.858(1)$ & $4.03(1)$ \\
-$\mathrm{SU}(5)$ $D_4$ $2^4$ rough Wilson ($2, \infty, 1.0$) & $1.00$ & $1.004(4)$ & $0.0427(21)$ & $1.35$ & $3.768$ & $0.298(13)$ & $38.2(3.0)$ \\
+$\mathrm{SU}(5)$ $D_4$ $2^4$ rough Wilson ($2, \infty, 1.0$) & $1.00$ & $1.004(4)$ & $0.0427(21)$ & $1.35$ & $3.768$ & $0.298(12)$ & $38.2(3.0)$ \\
 \addlinespace[2pt]
 $\mathrm{SU}(5)$ $\mathbb{Z}^4$ $2^4$ quenched ($40, 0.95, 1.45$) & $1.00$ & $0.971(31)$ & $0.9601(2)$ & $0.51$ & $0.806$ & $0.408(2)$ & $254.7(3.1)$ \\
 $\mathrm{SU}(5)$ $\mathbb{Z}^4$ $2^4$ unquenched ($40, 0.95, 1.45$) & $0.88$ & $0.971(34)$ & $0.9591(2)$ & $0.52$ & $0.790$ & $0.405(8)$ & $260.0(9.9)$ \\
@@ -147,13 +157,13 @@ $\mathrm{SU}(2)$ $D_4$ $4^2{\times}2^2$ unquenched ($6, 1.15, 1.0$) & $0.90$ & $
 $\mathrm{SU}(2)$ $\mathbb{Z}^4$ $4{\times}2^3$ unquenched ($6, 1.15, 1.45$) & $0.90$ & $0.960(38)$ & $0.9430(18)$ & $0.96$ & $0.951$ & $0.476(9)$ & $186.9(7.0)$ \\
 \midrule
 \multicolumn{8}{@{}l}{\emph{Matched-continuum ($2\beta_{D_4} = \beta_{\mathbb{Z}^4}$) and matched-$m_0$ ($m_0 = 1.0$) controls}} \\
-$\mathrm{SU}(2)$ $D_4$ $4^2{\times}2^2$ unquenched ($3, 1.15, 1.0$) & $1.00$ & $1.065(40)$ & $0.9322(6)$ & $0.98$ & $1.057$ & $0.608(4)$ & $7.70(10)$ \\
+$\mathrm{SU}(2)$ $D_4$ $4^2{\times}2^2$ unquenched ($3, 1.15, 1.0$) & $1.00$ & $1.064(40)$ & $0.9322(6)$ & $0.98$ & $1.057$ & $0.608(4)$ & $7.70(10)$ \\
 $\mathrm{SU}(2)$ $\mathbb{Z}^4$ $4{\times}2^3$ unquenched ($6, 1.15, 1.0$) & $1.00$ & $0.995(19)$ & $0.9411(11)$ & $0.83$ & $0.893$ & $0.729(4)$ & $90.8(9)$ \\
-$\mathrm{SU}(2)$ $\mathbb{Z}^4$ $4{\times}2^3$ unquenched ($12, 1.15, 1.0$) & $1.00$ & $1.004(15)$ & $0.9618(13)$ & $1.40$ & $0.818$ & $0.753(2)$ & $85.3(4)$ \\
+$\mathrm{SU}(2)$ $\mathbb{Z}^4$ $4{\times}2^3$ unquenched ($12, 1.15, 1.0$) & $1.00$ & $1.004(15)$ & $0.9618(13)$ & $1.40$ & $0.818$ & $0.753(2)$ & $85.2(4)$ \\
 $\mathrm{SU}(5)$ $D_4$ $2^4$ quenched ($20, 0.95, 1.0$) & $0.90$ & $1.020(57)$ & $0.9574(3)$ & $0.96$ & $0.844$ & $0.832(1)$ & $4.29(1)$ \\
-$\mathrm{SU}(5)$ $\mathbb{Z}^4$ $2^4$ quenched ($40, 0.95, 1.0$) & $1.00$ & $1.159(118)$ & $0.9617(3)$ & $0.50$ & $0.806$ & $0.689(2)$ & $102.3(7)$ \\
+$\mathrm{SU}(5)$ $\mathbb{Z}^4$ $2^4$ quenched ($40, 0.95, 1.0$) & $1.00$ & $1.159(118)$ & $0.9617(3)$ & $0.50$ & $0.806$ & $0.689(2)$ & $102.3(6)$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:hmc-core} reports every primary ensemble alongside the matched-continuum and matched-$m_0$ controls. Every barrier trajectory obeys $\max\|I - P\|_F < \varepsilon_b$, every ensemble satisfies the Creutz thermalization check within $1.7\sigma$ of unity with genuine Madras--Sokal autocorrelation estimates ($n_{\mathrm{meas}} \ge 8$), and unbarriered rough Wilson controls wander to $\|I - P\|_F \approx 3.77$. Comparing the primary and matched rows isolates the true geometric gain from parameter choices: under equal bare $\beta$ and $m_0 = 1.45$ on $\mathbb{Z}^4$, $D_4$ reduces $\kappa(H_W^2)$ by $64.5\times$ on unquenched $\mathrm{SU}(5)$ and $26.5\times$ on $32$-site $\mathrm{SU}(2)$; once both the continuum gauge coupling ($2\beta_{D_4} = \beta_{\mathbb{Z}^4}$) and Wilson mass ($m_0 = 1.0$) are matched identically, $\mathbb{Z}^4$ regains a wider bare gap on $32$-site $\mathrm{SU}(2)$ ($0.729$ versus $0.608$ at $2\beta_{D_4} = \beta_{\mathbb{Z}^4} = 6$, and $0.753$ versus $0.633$ at $12$), yet $D_4$ still cuts $\kappa(H_W^2)$ by $11.8\times$--$12.1\times$ on $32$-site $\mathrm{SU}(2)$ and $23.9\times$ on quenched $\mathrm{SU}(5)$ ($4.29$ versus $102.3$) directly from its compressed doubler band. To test whether these dynamical properties hold as volume grows, we next trace four geometries from $2^4$ to $8 \times 2^3$.
+Table~\ref{tab:hmc-main} reports every primary ensemble alongside the matched controls. Every barrier trajectory obeys $\max\|I - P\|_F < \varepsilon_b$, every Creutz check sits within $1.7\sigma$ of unity with Madras--Sokal autocorrelations ($n_{\mathrm{meas}} \ge 8$), and unbarriered rough Wilson controls wander to $\|I - P\|_F \approx 3.77$. Comparing primary and matched rows isolates geometric gain from parameter choices. At equal bare $\beta$ with $m_0 = 1.45$ on $\mathbb{Z}^4$, $D_4$ reduces $\kappa(H_W^2)$ by $64.5\times$ on unquenched $\mathrm{SU}(5)$ and $26.5\times$ on $32$-site $\mathrm{SU}(2)$. Once both continuum coupling ($2\beta_{D_4} = \beta_{\mathbb{Z}^4}$) and Wilson mass ($m_0 = 1.0$) are matched identically, $\mathbb{Z}^4$ regains a wider bare gap on $32$-site $\mathrm{SU}(2)$ ($0.729$ versus $0.608$, and $0.753$ versus $0.633$), yet $D_4$ still cuts $\kappa(H_W^2)$ by $12\times$ on $32$-site $\mathrm{SU}(2)$ and $24\times$ on quenched $\mathrm{SU}(5)$ directly from its compressed doubler band. To test whether these dynamical properties hold as volume grows, we next trace four geometries from $2^4$ to $8 \times 2^3$.

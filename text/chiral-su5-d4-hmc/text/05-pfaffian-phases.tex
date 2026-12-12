@@ -1,7 +1,13 @@
 \section{Pfaffian Phases}
 \label{sec:pfaffian}
 
-In a chiral gauge theory such as $\mathrm{SU}(5)$ ($\mathbf{10} \oplus \overline{\mathbf{5}}$), integrating out a single left-handed Weyl multiplet yields a complex chiral Pfaffian whose modulus is $|\Pf(U)| = |\det D_{\mathrm{ov}}(U)|^{1/2}$ and whose phase is $e^{i\theta(U)}$~\cite{luscher2000,ymgroup2026chiral}. By contrast, our unquenched HMC engine~\eqref{eq:fermion-action} samples the positive vector-like Dirac weight $e^{-S_b(U)} |\det D_{\mathrm{ov}}(U)|$ (two Weyl flavors, $S_f = -\log|\det D_{\mathrm{ov}}|$). Reweighting from that unquenched ensemble to a single chiral multiplet therefore carries both the modulus factor $|\det D_{\mathrm{ov}}|^{-1/2}$ and the complex phase $e^{i\theta}$, while reweighting from a quenched ensemble carries $|\det D_{\mathrm{ov}}|^{1/2} e^{i\theta}$. Theorem~\ref{thm:sign} records the general finite-sum phase-quenched reweighting identity, unit-disk contraction, and exponential-volume variance amplification law proved in Lean~4~\cite{pollard2026repo}.
+In a chiral gauge theory such as $\mathrm{SU}(5)$ ($\mathbf{10} \oplus \overline{\mathbf{5}}$), integrating out one left-handed Weyl multiplet yields a complex chiral Pfaffian, whereas our unquenched HMC engine~\eqref{eq:fermion-action} samples the positive vector-like Dirac weight of two Weyl flavors~\cite{luscher2000,ymgroup2026chiral}:
+\begin{equation}
+\label{eq:chiral-weight}
+\Pf(U) = |\det D_{\mathrm{ov}}(U)|^{1/2}\, e^{i\theta(U)}, \qquad
+w_{\mathrm{HMC}}(U) = e^{-S_b(U)}\, |\det D_{\mathrm{ov}}(U)|.
+\end{equation}
+Reweighting from that unquenched ensemble to one chiral multiplet therefore inserts $|\det D_{\mathrm{ov}}|^{-1/2} e^{i\theta}$, while reweighting from a quenched ensemble inserts $|\det D_{\mathrm{ov}}|^{1/2} e^{i\theta}$. Theorem~\ref{thm:sign} records the general finite-sum phase-quenched reweighting identity, unit-disk contraction, and exponential-volume variance amplification law proved in Lean~4~\cite{pollard2026repo}.
 
 \needspace{4\baselineskip}
 \begin{theorem}[Phase-Quenched Reweighting and Sign Amplification]
@@ -29,7 +35,11 @@ Then:
 \end{theorem}
 
 \begin{proof}
-Multiplying numerator and denominator of $\langle O\rangle_{\mathrm{full}}$ by $Z_{\mathrm{pq}}^{-1}$ gives~\eqref{eq:reweight-id}. The triangle inequality yields $|Z_{\mathrm{full}}| \le \sum_i w_i |e^{i\theta_i}| = Z_{\mathrm{pq}}$, establishing $|\langle e^{i\theta}\rangle_{\mathrm{pq}}| \le 1$ and $1 - |\langle e^{i\theta}\rangle_{\mathrm{pq}}|^2 \ge 0$. Taking reciprocals of $0 < |\langle e^{i\theta}\rangle_{\mathrm{pq}}| \le e^{-\Delta f V}$ produces~\eqref{eq:sign-amp}. For $(1, 1)$ and $(0, \pi)$, $Z_{\mathrm{full}} = 1 + e^{i\pi} = 0$~\cite{pollard2026repo}.
+Multiplying numerator and denominator of $\langle O\rangle_{\mathrm{full}}$ by $Z_{\mathrm{pq}}^{-1}$ gives~\eqref{eq:reweight-id}. By the triangle inequality,
+\begin{equation*}
+|Z_{\mathrm{full}}| \le \sum_{i=1}^n w_i |e^{i\theta_i}| = Z_{\mathrm{pq}} \implies |\langle e^{i\theta}\rangle_{\mathrm{pq}}| \le 1,
+\end{equation*}
+which forces $1 - |\langle e^{i\theta}\rangle_{\mathrm{pq}}|^2 \ge 0$. Taking reciprocals of $0 < |\langle e^{i\theta}\rangle_{\mathrm{pq}}| \le e^{-\Delta f V}$ produces~\eqref{eq:sign-amp}. For weights $(1, 1)$ and phases $(0, \pi)$, $Z_{\mathrm{full}} = 1 + e^{i\pi} = 0$~\cite{pollard2026repo}.
 \end{proof}
 
 \subsection{Gauge Invariance}
@@ -40,18 +50,20 @@ To audit chiral pairing stability and phase behavior on live $\mathrm{SU}(5)$ ba
 \sigma_{\min}\bigl(\stage(P, C)\bigr) = \sigma_{\min}(A), \qquad
 \bigl\|P C - C P^*\bigr\|_{\mathrm{op}} = \sqrt{1 - \sigma_{\min}(A)^2},
 \end{equation}
-together with two distinct phase diagnostics: the strictly gauge-invariant relative frame logarithm $\ImPart\spark(P; C_a, C_b)$ evaluated via the $60 \times 60$ Sylvester determinant identity, and the gauge-fixed polar-aligned Kato compressed Pfaffian phase
+together with two phase diagnostics: the gauge-invariant relative frame logarithm $\ImPart\spark(P; C_a, C_b)$ evaluated via the $60 \times 60$ Sylvester determinant identity, and the gauge-fixed polar-aligned Kato compressed Pfaffian phase
 \begin{equation}
 \label{eq:kato-pfaffian}
+O = V_{\mathrm{ref}}^\dagger V_+, \qquad
+W = O(O^\dagger O)^{-1/2}, \qquad
 \theta_{\mathrm{Kato}}(U) = \arg\!\Bigl(\det(W^*)\,\Pf\!\bigl(-A^*\bigr)\Bigr) - \theta_{\mathrm{ref}},
 \end{equation}
-computed via Parlett--Reid skew-symmetric elimination~\cite{parlett1970} with unitary polar alignment $W = O(O^\dagger O)^{-1/2}$ of $O = V_{\mathrm{ref}}^\dagger V_+$ relative to the fixed free vacuum $V_{\mathrm{ref}}$. Because $W$ locks $V_+$ to $V_{\mathrm{ref}}$, $\theta_{\mathrm{Kato}}(U)$ measures phase broadening inside that fixed gauge-aligned section rather than a standalone gauge-invariant observable, whereas $\ImPart\spark$ and $\sigma_{\min}(\stage)$ are strictly invariant under arbitrary local $\mathrm{SU}(5)$ transformations.
+computed via Parlett--Reid skew-symmetric elimination~\cite{parlett1970} relative to the fixed free vacuum $V_{\mathrm{ref}}$. Because the unitary polar alignment $W$ locks $V_+$ to $V_{\mathrm{ref}}$, $\theta_{\mathrm{Kato}}(U)$ measures phase broadening inside that fixed gauge-aligned section rather than a standalone gauge-invariant observable, whereas $\ImPart\spark$ and $\sigma_{\min}(\stage)$ are strictly invariant under arbitrary local $\mathrm{SU}(5)$ transformations.
 
-On live unquenched $\mathrm{SU}(5)$ $D_4$ configurations, a random local Haar gauge transformation $g_x \in \mathrm{SU}(5)$ leaves the total action invariant to $7.11 \times 10^{-13}$, $\ImPart\spark$ invariant to $2.42 \times 10^{-16}$, and $\sigma_{\min}(\stage)$ invariant to $2.22 \times 10^{-16}$. The anomaly-free cubic coefficient $\max |d^{abc}|$ vanishes to $4.58 \times 10^{-16}$ on $\mathbf{10} \oplus \overline{\mathbf{5}}$. By contrast, dropping $\overline{\mathbf{5}}$ in an anomalous $\mathbf{10}$-only negative control produces $\max |d^{abc}| = 0.2338$ and collapses the $10 \times 10$ pairing restriction $M_{10}(u)$ to rank $8$ with two zero modes ($\|M_{10} M_{10}^\dagger - I_{10}\|_{\mathrm{op}} = 1.000$).
+On live unquenched $\mathrm{SU}(5)$ $D_4$ configurations, a random local Haar gauge transformation leaves the total action invariant below $10^{-12}$, while both $\ImPart\spark$ and $\sigma_{\min}(\stage)$ remain invariant to machine precision ($< 10^{-15}$). On $\mathbf{10} \oplus \overline{\mathbf{5}}$, the cubic anomaly coefficient $\max |d^{abc}|$ vanishes below $10^{-15}$. By contrast, dropping $\overline{\mathbf{5}}$ in an anomalous $\mathbf{10}$-only negative control raises $\max |d^{abc}|$ to $0.2338$ and drops the $10 \times 10$ pairing restriction $M_{10}(u)$ to rank $8$ with two zero modes.
 
 \subsection{Quenched Roughness Sweep}
 
-On the smooth unquenched $\mathrm{SU}(5)$ ensembles of Table~\ref{tab:hmc-core} ($\beta = 40, \varepsilon_b = 0.95$), the Kato phase stays tightly locked to the vacuum ($\sigma(\theta_{\mathrm{Kato}}) = 5.39 \times 10^{-7}$ on $D_4$ and $9.60 \times 10^{-5}$ on $\mathbb{Z}^4$, with $\min\sigma_{\min}(\stage) \ge 0.918$ on both). Reporting only such near-classical couplings would understate the chiral sign problem. We therefore run a \emph{quenched} coupling-roughness sweep ($n = 8$ configurations per point on both lattices) across four regimes on full $\mathrm{SU}(5)$ ($\mathbf{10} \oplus \overline{\mathbf{5}}$) $2^4$ tori, paired with matched-continuum ($2\beta_{D_4} = \beta_{\mathbb{Z}^4}$) and matched-$m_0$ ($m_0 = 1.0$) quenched controls; note that on $2^4$, $D_4$ carries $8$ sites versus $16$ on $\mathbb{Z}^4$. Table~\ref{tab:sign-roughness} and Figure~\ref{fig:sign-roughness} report the quenched phase averages $\langle e^{i\theta}\rangle_{\mathrm{q}}$.
+On the smooth unquenched $\mathrm{SU}(5)$ ensembles of Table~\ref{tab:hmc-main} ($\beta = 40, \varepsilon_b = 0.95$), the Kato phase stays tightly locked to the vacuum ($\sigma(\theta_{\mathrm{Kato}}) = 5.39 \times 10^{-7}$ on $D_4$ and $9.60 \times 10^{-5}$ on $\mathbb{Z}^4$, with $\min\sigma_{\min}(\stage) \ge 0.918$ on both). Reporting only such near-classical couplings would understate the chiral sign problem. We therefore run a \emph{quenched} coupling-roughness sweep ($n = 8$ configurations per point on both lattices) across four regimes on full $\mathrm{SU}(5)$ ($\mathbf{10} \oplus \overline{\mathbf{5}}$) $2^4$ tori, paired with matched-continuum ($2\beta_{D_4} = \beta_{\mathbb{Z}^4}$) and matched-$m_0$ ($m_0 = 1.0$) quenched controls. Note that on $2^4$, $D_4$ carries $8$ sites versus $16$ on $\mathbb{Z}^4$. Table~\ref{tab:sign-roughness} and Figure~\ref{fig:sign-roughness} report the quenched phase averages $\langle e^{i\theta}\rangle_{\mathrm{q}}$.
 
 \begin{table}[tb]
 \centering
@@ -59,19 +71,19 @@ On the smooth unquenched $\mathrm{SU}(5)$ ensembles of Table~\ref{tab:hmc-core} 
 \label{tab:sign-roughness}
 \scriptsize
 \renewcommand{\arraystretch}{1.02}
-\setlength{\tabcolsep}{3.1pt}
+\setlength{\tabcolsep}{2.8pt}
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
 Quenched regime ($\beta, \varepsilon_b, m_0$) & $\langle P\rangle$ & $\langle\Delta\rangle$ & $|\langle e^{i\theta}\rangle_{\mathrm{q}}|$ & $1 - |\langle e^{i\theta}\rangle_{\mathrm{q}}|$ & $\sigma(\theta_{\mathrm{Kato}})$ & $\max|\theta_{\mathrm{Kato}}|$ & $\min\sigma_{\min}(\stage)$ \\
 \midrule
 $D_4$ smooth ($40, 0.95, 1.0$) & $0.966$ & $0.851$ & $1 - 2.4{\times}10^{-14}$ & $2.44{\times}10^{-14}$ & $2.20{\times}10^{-7}$ & $7.49{\times}10^{-7}$ & $0.969$ \\
 $D_4$ moderate ($16, 1.60, 1.0$) & $0.908$ & $0.745$ & $1 - 6.1{\times}10^{-12}$ & $6.14{\times}10^{-12}$ & $3.50{\times}10^{-6}$ & $1.45{\times}10^{-5}$ & $0.886$ \\
-$D_4$ intermediate ($8, 2.40, 1.0$) & $0.792$ & $0.545$ & $1 - 2.7{\times}10^{-9}$ & $2.67{\times}10^{-9}$ & $7.30{\times}10^{-5}$ & $1.23{\times}10^{-4}$ & $0.732$ \\
+$D_4$ intermediate ($8, 2.40, 1.0$) & $0.792$ & $0.545$ & $1 - 2.7{\times}10^{-9}$ & $2.66{\times}10^{-9}$ & $7.30{\times}10^{-5}$ & $1.23{\times}10^{-4}$ & $0.732$ \\
 $D_4$ rough ($3, \infty, 1.0$) & $0.065$ & $0.308$ & $0.2928$ & $0.7072$ & $1.717$ & $3.023$ & $0.831$ \\
 \addlinespace[2pt]
 $\mathbb{Z}^4$ smooth ($40, 0.95, 1.45$) & $0.961$ & $0.397$ & $1 - 4.6{\times}10^{-9}$ & $4.59{\times}10^{-9}$ & $9.58{\times}10^{-5}$ & $3.76{\times}10^{-4}$ & $0.883$ \\
 $\mathbb{Z}^4$ moderate ($16, 1.60, 1.45$) & $0.892$ & $0.352$ & $1 - 4.4{\times}10^{-6}$ & $4.35{\times}10^{-6}$ & $2.95{\times}10^{-3}$ & $1.24{\times}10^{-2}$ & $0.783$ \\
-$\mathbb{Z}^4$ intermediate ($8, 2.40, 1.45$) & $0.757$ & $0.207$ & $1 - 7.0{\times}10^{-5}$ & $7.01{\times}10^{-5}$ & $1.18{\times}10^{-2}$ & $2.87{\times}10^{-2}$ & $0.448$ \\
+$\mathbb{Z}^4$ intermediate ($8, 2.40, 1.45$) & $0.757$ & $0.207$ & $1 - 7.0{\times}10^{-5}$ & $7.00{\times}10^{-5}$ & $1.18{\times}10^{-2}$ & $2.87{\times}10^{-2}$ & $0.448$ \\
 $\mathbb{Z}^4$ rough ($3, \infty, 1.45$) & $0.067$ & $0.323$ & $0.3904$ & $0.6096$ & $1.720$ & $2.787$ & $0.683$ \\
 \midrule
 \multicolumn{8}{@{}l}{\emph{Matched-continuum ($2\beta_{D_4} = \beta_{\mathbb{Z}^4}$) and matched-$m_0$ ($m_0 = 1.0$) quenched controls}} \\
@@ -87,9 +99,14 @@ $\mathbb{Z}^4$ matched moderate ($16, 1.60, 1.0$) & $0.895$ & $0.497$ & $1 - 1.0
 \centering
 \begin{tikzpicture}[x=0.95cm, y=0.90cm]
   % x-positions: 1.2, 4.1, 7.0, 9.9 inside [0, 11.1]; height 3.5 (log10 from -14 to 0 -> y = (log10(v)+14)*0.25)
-  \draw[twZincRule, line width=0.5pt] (0,0) grid[xstep=2.9, ystep=0.5] (11.1,3.5);
+  \foreach \y in {0.5, 1.0, 1.5, 2.0, 2.5, 3.0} {
+    \draw[twZincRule, line width=0.5pt] (0,\y) -- (11.1,\y);
+  }
+  \foreach \x in {1.2, 4.1, 7.0, 9.9} {
+    \draw[twZincRule, line width=0.5pt] (\x,0) -- (\x,3.5);
+  }
   \draw[twZincInk, line width=0.8pt] (0,0) rectangle (11.1,3.5);
-  \node[font=\scriptsize\bfseries, twZincInk] at (5.55,3.76) {Quenched Kato Pfaffian circular variance $1 - |\langle e^{i\theta}\rangle_{\mathrm{q}}|$ across coupling roughness ($\mathrm{SU}(5)$ $2^4$)};
+  \node[font=\scriptsize\bfseries, twZincInk] at (5.65,3.88) {Quenched Kato Pfaffian variance $1 - |\langle e^{i\theta}\rangle_{\mathrm{q}}|$ across coupling roughness ($\mathrm{SU}(5)$ $2^4$)};
   \foreach \lbl/\x in {{Smooth ($\beta{=}40$)}/1.2, {Moderate ($\beta{=}16$)}/4.1, {Interm. ($\beta{=}8$)}/7.0, {Rough ($\beta{=}3$)}/9.9} {
     \draw[twZincInk, line width=0.6pt] (\x,0) -- (\x,-0.08);
     \node[font=\scriptsize, twZincInk, below=2pt] at (\x,0) {\lbl};
@@ -108,12 +125,12 @@ $\mathbb{Z}^4$ matched moderate ($16, 1.60, 1.0$) & $0.895$ & $0.497$ & $1 - 1.0
   \foreach \x/\y in {1.2/1.416, 4.1/2.160, 7.0/2.461, 9.9/3.446} {
     \fill[twPink] (\x-0.07,\y-0.07) rectangle (\x+0.07,\y+0.07);
   }
-  % Clean non-overlapping callout box in open bottom-right quadrant
+  % Non-overlapping callout box in open bottom-right quadrant
   \fill[white] (6.15,0.18) rectangle (10.95,0.98);
   \draw[twZincRule, line width=0.5pt] (6.15,0.18) rectangle (10.95,0.98);
   \node[font=\tiny\bfseries, twZincInk, align=center] at (8.55,0.58) {Rough collapse ($\beta=3$, quenched):\\$|\langle e^{i\theta}\rangle_{\mathrm{q}}| = 0.293$ ($D_4$), $0.390$ ($\mathbb{Z}^4$)};
   \draw[twZinc, line width=0.6pt, -{Stealth[length=3.5pt]}] (9.90,0.98) -- (9.90,3.28);
-  % Legend box top-left (sized cleanly to contain labels)
+  % Legend box top-left
   \fill[white] (0.20,2.60) rectangle (6.15,3.38);
   \draw[twZincRule, line width=0.5pt] (0.20,2.60) rectangle (6.15,3.38);
   \draw[twBlue, line width=1.5pt] (0.38,3.16) -- (0.94,3.16);
@@ -127,4 +144,4 @@ $\mathbb{Z}^4$ matched moderate ($16, 1.60, 1.0$) & $0.895$ & $0.497$ & $1 - 1.0
 \label{fig:sign-roughness}
 \end{figure}
 
-The quenched roughness sweep cleanly separates geometric stabilization from the underlying sign obstruction. Inside smooth, moderate, and intermediate barriers ($\beta \in \{40, 16, 8\}$), $D_4$ keeps the circular phase variance four to five orders of magnitude smaller than $\mathbb{Z}^4$ and preserves stronger staging invertibility. Crucially, the matched-continuum ($2\beta_{D_4} = \beta_{\mathbb{Z}^4}$) and matched-$m_0$ ($m_0 = 1.0$) control block confirms that this separation is not merely an artifact of bare $\beta$ or $m_0$: even at matched continuum coupling and matched $m_0 = 1.0$, $D_4$ still suppresses circular variance by $3.2 \times 10^3$ at $2\beta_{D_4} = \beta_{\mathbb{Z}^4} = 40$ and $5.2 \times 10^3$ at $2\beta_{D_4} = \beta_{\mathbb{Z}^4} = 16$ (with a factor-of-$2$ site-count difference between $8$-site $D_4$ and $16$-site $\mathbb{Z}^4$ remaining on $2^4$). Removing the barrier at $\beta = 3.0$, however, triggers immediate phase collapse on both geometries ($|\langle e^{i\theta}\rangle_{\mathrm{q}}| \approx 0.29$ on $D_4$ and $0.39$ on $\mathbb{Z}^4$, $\sigma(\theta_{\mathrm{Kato}}) \approx 1.72\,\mathrm{rad}$ on both). Thus $D_4$ widens the coherent intermediate-coupling window on finite tori without eliminating the strong-coupling chiral sign problem.
+The quenched roughness sweep separates geometric stabilization from the underlying sign obstruction. Across the smooth, moderate, and intermediate barrier regimes of Table~\ref{tab:sign-roughness}, $D_4$ keeps circular phase variance four to five orders of magnitude below $\mathbb{Z}^4$ and preserves stronger staging invertibility. The matched-continuum ($2\beta_{D_4} = \beta_{\mathbb{Z}^4}$) and matched-$m_0$ ($m_0 = 1.0$) control block confirms that this separation is not merely an artifact of bare $\beta$ or $m_0$, preserving a $3.2 \times 10^3$ to $5.2 \times 10^3$ variance suppression on $D_4$ (with a factor-of-$2$ site-count difference between $8$-site $D_4$ and $16$-site $\mathbb{Z}^4$ remaining on $2^4$). Removing the barrier at $\beta = 3.0$, however, triggers immediate phase collapse on both geometries, driving $\sigma(\theta_{\mathrm{Kato}})$ to $1.72\,\mathrm{rad}$ on each lattice. Thus $D_4$ widens the coherent intermediate-coupling window on finite tori without eliminating the strong-coupling chiral sign problem.

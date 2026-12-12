@@ -659,22 +659,28 @@ private theorem rotQ5Real_det : rotQ5Real.det = 1 := by
   have hsq : (Real.sqrt (5 : ℝ))⁻¹ ^ 2 = (1 / 5 : ℝ) := by
     rw [sq, ← mul_inv, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 5)]
     norm_num
-  have hDetEq : rotQ5Real.det = 25 * ((Real.sqrt (5 : ℝ))⁻¹ ^ 2) ^ 2 := by
-    rw [Work.Base.LA.det_fin4_eq_sum]
-    simp [rotQ5Real, matQ5]
-    ring
-  rw [hDetEq, hsq]
+  have h4 : (Real.sqrt (5 : ℝ))⁻¹ ^ 4 = (1 / 25 : ℝ) := by
+    have hp : (Real.sqrt (5 : ℝ))⁻¹ ^ 4 = ((Real.sqrt (5 : ℝ))⁻¹ ^ 2) ^ 2 := by ring
+    rw [hp, hsq]
+    norm_num
+  rw [Work.Base.LA.det_fin4_eq_sum]
+  simp [rotQ5Real, matQ5]
+  ring_nf
+  rw [h4]
   norm_num
 
 private theorem rotQ13Real_det : rotQ13Real.det = 1 := by
   have hsq : (Real.sqrt (13 : ℝ))⁻¹ ^ 2 = (1 / 13 : ℝ) := by
     rw [sq, ← mul_inv, Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 13)]
     norm_num
-  have hDetEq : rotQ13Real.det = 169 * ((Real.sqrt (13 : ℝ))⁻¹ ^ 2) ^ 2 := by
-    rw [Work.Base.LA.det_fin4_eq_sum]
-    simp [rotQ13Real, matQ13, blockRot2]
-    ring
-  rw [hDetEq, hsq]
+  have h4 : (Real.sqrt (13 : ℝ))⁻¹ ^ 4 = (1 / 169 : ℝ) := by
+    have hp : (Real.sqrt (13 : ℝ))⁻¹ ^ 4 = ((Real.sqrt (13 : ℝ))⁻¹ ^ 2) ^ 2 := by ring
+    rw [hp, hsq]
+    norm_num
+  rw [Work.Base.LA.det_fin4_eq_sum]
+  simp [rotQ13Real, matQ13, blockRot2]
+  ring_nf
+  rw [h4]
   norm_num
 
 private theorem orth_pow_mul_transpose (R : Matrix (Fin 4) (Fin 4) ℝ)

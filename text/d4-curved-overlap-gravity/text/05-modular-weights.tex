@@ -21,14 +21,24 @@ w_k \;=\; d_A \sum_{|\alpha| = k} c_\alpha^2 \;\; (k \le 3),
 \qquad
 w_4 \;=\; d_A \sum_{|\alpha| \ge 4} c_\alpha^2.
 \end{equation}
-Here $w_0$ is the pure identity offset (normalization shift), $w_1$ and $w_2$ measure strictly local one- and two-body operators, $w_3$ isolates exact three-body couplings, and $w_4$ captures all four-body and higher nonlocal strings. Removing the identity offset defines the traceless weight $w_{\mathrm{tr}} = w_1 + w_2 + w_3 + w_4$ and the nonlocal fractions $f_3 = w_3 / w_{\mathrm{tr}}$, $f_4 = w_4 / w_{\mathrm{tr}}$, and $f_{\ge 3} = (w_3 + w_4) / w_{\mathrm{tr}}$.
+Here $w_0$ is the pure identity offset (normalization shift), $w_1$ and $w_2$ measure strictly local one- and two-body operators, $w_3$ isolates exact three-body couplings, and $w_4$ captures all four-body and higher nonlocal strings. Removing the identity offset defines the traceless weight and nonlocal fractions:
+\begin{equation}
+\label{eq:traceless-fracs}
+w_{\mathrm{tr}} \;=\; w_1 + w_2 + w_3 + w_4,
+\qquad
+f_3 \;=\; \frac{w_3}{w_{\mathrm{tr}}},
+\qquad
+f_4 \;=\; \frac{w_4}{w_{\mathrm{tr}}},
+\qquad
+f_{\ge 3} \;=\; \frac{w_3 + w_4}{w_{\mathrm{tr}}}.
+\end{equation}
 
 Before examining interacting dynamics, we establish formally that Parseval normalization alone does not force two-locality of $K_A$, exhibiting two explicit normalized profiles separating the local Gibbs and dynamical quench regimes~\cite{pollard2026work}.
 
 \needspace{4\baselineskip}
 \begin{theorem}[Five-Weight Partition and Model Separation]
 \label{thm:modular-sep}
-Let $p = (w_0, w_1, w_2, w_3, w_4) \in \mathbb{Q}^5$ be a modular-weight profile with $w_{\mathrm{full}}(p) = w_0 + w_1 + w_2 + w_3 + w_4$, $w_{\mathrm{tr}}(p) = w_1 + w_2 + w_3 + w_4$, and $f_{\ge 3}(p) = (w_3 + w_4) / w_{\mathrm{tr}}(p)$. Call $p$ normalized if every $w_k \ge 0$ and $w_{\mathrm{full}}(p) = 1$, and two-local if $w_3 = w_4 = 0$. Then:
+Let $p = (w_0, w_1, w_2, w_3, w_4) \in \mathbb{Q}^5$ be a modular-weight profile with full weight $w_{\mathrm{full}}(p)$ given by the sum of all five entries in~\eqref{eq:five-weight}, and with $w_{\mathrm{tr}}(p)$ and $f_{\ge 3}(p)$ defined by~\eqref{eq:traceless-fracs}. Call $p$ normalized if every $w_k \ge 0$ and $w_{\mathrm{full}}(p) = 1$, and two-local if $w_3 = w_4 = 0$. Then:
 \begin{enumerate}
 \item Whenever $w_1, w_2, w_3, w_4 \ge 0$ and $w_{\mathrm{tr}}(p) > 0$, the nonlocal fraction satisfies $0 \le f_{\ge 3}(p) \le 1$, vanishes if and only if $p$ is two-local, and is strictly positive whenever $w_3 > 0$.
 \item Two explicit normalized profiles realize opposite locality classes:
@@ -43,7 +53,13 @@ where $p_{\mathrm{local}}$ is two-local ($w_3 = 0$, $f_{\ge 3} = 0$) whereas $p_
 \end{theorem}
 
 \begin{proof}
-For part~(1), nonnegativity of each weight gives $0 \le w_3 + w_4 \le w_{\mathrm{tr}}(p)$, so dividing by $w_{\mathrm{tr}}(p) > 0$ yields $0 \le f_{\ge 3}(p) \le 1$. Vanishing is equivalent to $w_3 + w_4 = 0$, which by nonnegativity holds if and only if $w_3 = w_4 = 0$. Part~(2) checks $w_{\mathrm{full}}(p_{\mathrm{local}}) = w_{\mathrm{full}}(p_{\mathrm{quench}}) = 1$ and $f_{\ge 3}(p_{\mathrm{quench}}) = (4/20)/(10/20) = 2/5$ by exact rational evaluation in Lean~4~\cite{pollard2026work}.
+For part~(1), nonnegativity of each entry implies $0 \le w_3 + w_4 \le w_{\mathrm{tr}}(p)$, so dividing by $w_{\mathrm{tr}}(p) > 0$ yields $0 \le f_{\ge 3}(p) \le 1$, with vanishing if and only if $w_3 = w_4 = 0$. Part~(2) verifies normalization directly:
+\[
+w_{\mathrm{full}}(p_{\mathrm{local}}) \;=\; w_{\mathrm{full}}(p_{\mathrm{quench}}) \;=\; 1,
+\qquad
+f_{\ge 3}(p_{\mathrm{quench}}) \;=\; \frac{4/20}{10/20} \;=\; \frac{2}{5},
+\]
+checked by exact rational evaluation in Lean~4~\cite{pollard2026work}.
 \end{proof}
 
 \subsection{Geometry Comparison}

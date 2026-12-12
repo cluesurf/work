@@ -1,12 +1,14 @@
 \section{Mirror Decoupling}
 \label{sec:mirror}
 
-Every practical finite-time or finite-fifth-dimension realization of overlap chirality replaces the exact sign function $\sgn(H_W)$ with a smooth filter such as $\tanh(\tau H_W)$, equivalently replacing the chiral projector $\tfrac{1}{2}(I + \sgn H_W)$ with the heat-kernel weight
+Every practical finite-time or finite-fifth-dimension realization of overlap chirality replaces the exact sign function $\sgn(H_W)$ with a smooth filter such as $\tanh(\tau H_W)$, equivalently replacing the chiral projector with the heat-kernel weight
 \begin{equation}
 \label{eq:heat-weight}
-w(\tau, \lambda) = \frac{1}{1 + e^{-2\tau\lambda}}, \qquad \tanh(\tau\lambda) = 2 w(\tau, \lambda) - 1.
+w(\tau, \lambda) = \frac{1}{1 + e^{-2\tau\lambda}}, \qquad
+w(\tau, -\lambda) = \frac{1}{1 + e^{2\tau\lambda}}, \qquad
+\tanh(\tau\lambda) = 2 w(\tau, \lambda) - 1.
 \end{equation}
-On negative $H_W$ eigenvalues $-\lambda$ ($\lambda > 0$), the residual weight $w(\tau, -\lambda) = (1 + e^{2\tau\lambda})^{-1}$ quantifies mirror-fermion leakage into the physical chiral sector~\cite{ymgroup2026chiral,pollard2026repo}. Because the suppression factor decays exponentially in $2\tau \Delta$, even a small fraction of rough gauge configurations with tiny spectral gaps can dominate the ensemble average. Theorem~\ref{thm:mirror-tail} formalizes this tail-dominance mechanism in Lean~4~\cite{pollard2026repo}.
+On negative $H_W$ eigenvalues $-\lambda$ ($\lambda > 0$), the residual weight $w(\tau, -\lambda)$ quantifies mirror-fermion leakage into the physical chiral sector~\cite{ymgroup2026chiral,pollard2026repo}. Because the suppression factor decays exponentially in $2\tau \Delta$, even a small fraction of rough gauge configurations with tiny spectral gaps can dominate the ensemble average. Theorem~\ref{thm:mirror-tail} formalizes this tail-dominance mechanism in Lean~4~\cite{pollard2026repo}.
 
 \needspace{4\baselineskip}
 \begin{theorem}[Ensemble Tail Dominance]
@@ -28,16 +30,24 @@ regardless of how small the leakage is on the complementary smooth configuration
 \end{theorem}
 
 \begin{proof}
-Since $L_i \ge 0$ everywhere, dropping indices outside $S$ gives $\sum_{i=1}^N L_i \ge \sum_{i \in S} L_i \ge |S| c$, and dividing by $N > 0$ proves~\eqref{eq:tail-general}. On $0 \le u \le 1/2$, $e^{2u} \le e < 3$, so $w(\tau, -\lambda_i) = (1 + e^{2\tau\lambda_i})^{-1} > 1/4$ strictly for each $i \in S$. Summing over the nonempty subset $S$ and bounding the remaining nonnegative terms below by zero yields~\eqref{eq:tail-heat}~\cite{pollard2026repo}.
+Since $L_i \ge 0$ everywhere, dropping indices outside $S$ gives
+\begin{equation*}
+\sum_{i=1}^N L_i \ge \sum_{i \in S} L_i \ge |S|\,c,
+\end{equation*}
+and dividing by $N > 0$ proves~\eqref{eq:tail-general}. On $0 \le u \le 1/2$, we have $e^{2u} \le e < 3$, so for every $i \in S$,
+\begin{equation*}
+w(\tau, -\lambda_i) = \frac{1}{1 + e^{2\tau\lambda_i}} > \frac{1}{4}.
+\end{equation*}
+Summing over the nonempty subset $S$ and bounding the remaining nonnegative terms below by zero yields~\eqref{eq:tail-heat}~\cite{pollard2026repo}.
 \end{proof}
 
 \subsection{Dynamical Leakage Spectra}
 
-Evaluating live HMC eigenspectra across $\tau \in \{0.5, 1, 2, 5, 10\}$ tests two coupled questions: how strongly the dynamical overlap determinant shifts the lowest $H_W$ eigenvalue relative to quenched ensembles at the same $(\beta, \varepsilon_b)$ once both chains are fully thermalized, and how fast worst-case mirror leakage decays on admissible barrier ensembles versus unbarriered rough Wilson controls.
+Evaluating live HMC eigenspectra across $\tau \in \{0.5, 1, 2, 5, 10\}$ tests two coupled questions: how strongly the dynamical overlap determinant shifts the lowest $H_W$ eigenvalue relative to quenched ensembles at the same $(\beta, \varepsilon_b)$ once both chains are thermalized, and how fast worst-case mirror leakage decays on admissible barrier ensembles versus unbarriered rough Wilson controls.
 
 \begin{table}[tb]
 \centering
-\caption{Live HMC spectral gaps and worst-case mirror-fermion leakage $w_{\max}(\tau)$ across $\tau \in \{1, 2, 5, 10\}$ ($m_0 = 1.0$ on $D_4$, $m_0 = 1.45$ on $\mathbb{Z}^4$, equal bare $\beta$; see Table~\ref{tab:hmc-core} for matched-continuum and matched-$m_0$ controls).}
+\caption{Live HMC spectral gaps and worst-case mirror-fermion leakage $w_{\max}(\tau)$ across $\tau \in \{1, 2, 5, 10\}$ ($m_0 = 1.0$ on $D_4$, $m_0 = 1.45$ on $\mathbb{Z}^4$, equal bare $\beta$). See Table~\ref{tab:hmc-main} for matched-continuum and matched-$m_0$ controls.}
 \label{tab:mirror-decoupling}
 \scriptsize
 \renewcommand{\arraystretch}{1.04}
@@ -47,7 +57,7 @@ Evaluating live HMC eigenspectra across $\tau \in \{0.5, 1, 2, 5, 10\}$ tests tw
 Ensemble & $\langle\Delta\rangle$ & $\Delta_{\min}$ & $w_{\max}(\tau{=}1)$ & $w_{\max}(\tau{=}2)$ & $w_{\max}(\tau{=}5)$ & $w_{\max}(\tau{=}10)$ \\
 \midrule
 $\mathrm{SU}(5)$ $D_4$ quenched barrier & $0.852$ & $0.849$ & $0.1548$ & $0.0325$ & $2.06{\times}10^{-4}$ & $4.26{\times}10^{-8}$ \\
-$\mathrm{SU}(5)$ $D_4$ unquenched barrier & $0.858$ & $0.854$ & $0.1534$ & $0.0318$ & $1.95{\times}10^{-4}$ & $3.82{\times}10^{-8}$ \\
+$\mathrm{SU}(5)$ $D_4$ unquenched barrier & $0.858$ & $0.854$ & $0.1534$ & $0.0318$ & $1.95{\times}10^{-4}$ & $3.81{\times}10^{-8}$ \\
 $\mathrm{SU}(5)$ $D_4$ rough Wilson ($\beta{=}2$) & $0.298$ & $0.274$ & $0.3665$ & $0.2508$ & $6.09{\times}10^{-2}$ & $4.18{\times}10^{-3}$ \\
 \addlinespace[2pt]
 $\mathrm{SU}(5)$ $\mathbb{Z}^4$ quenched barrier & $0.408$ & $0.401$ & $0.3097$ & $0.1676$ & $1.79{\times}10^{-2}$ & $3.31{\times}10^{-4}$ \\
@@ -55,13 +65,13 @@ $\mathrm{SU}(5)$ $\mathbb{Z}^4$ unquenched barrier & $0.405$ & $0.394$ & $0.3126
 $\mathrm{SU}(5)$ $\mathbb{Z}^4$ rough Wilson ($\beta{=}2$) & $0.353$ & $0.317$ & $0.3371$ & $0.2055$ & $3.29{\times}10^{-2}$ & $1.16{\times}10^{-3}$ \\
 \addlinespace[2pt]
 $\mathrm{SU}(2)$ $D_4$ $4^2{\times}2^2$ quenched barrier & $0.637$ & $0.632$ & $0.2202$ & $0.0738$ & $1.79{\times}10^{-3}$ & $3.22{\times}10^{-6}$ \\
-$\mathrm{SU}(2)$ $D_4$ $4^2{\times}2^2$ unquenched barrier & $0.633$ & $0.627$ & $0.2221$ & $0.0754$ & $1.89{\times}10^{-3}$ & $3.59{\times}10^{-6}$ \\
+$\mathrm{SU}(2)$ $D_4$ $4^2{\times}2^2$ unquenched barrier & $0.633$ & $0.627$ & $0.2221$ & $0.0753$ & $1.89{\times}10^{-3}$ & $3.59{\times}10^{-6}$ \\
 $\mathrm{SU}(2)$ $\mathbb{Z}^4$ $4{\times}2^3$ unquenched barrier & $0.476$ & $0.448$ & $0.2885$ & $0.1411$ & $1.08{\times}10^{-2}$ & $1.20{\times}10^{-4}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:mirror-decoupling} and Figure~\ref{fig:mirror} clarify three dynamical features. First, once both quenched and unquenched barrier ensembles are properly thermalized inside the smooth admissible domain, their lowest spectral gaps agree within $O(10^{-2})$ (small $+0.006$ and $+0.019$ upward shifts on $\mathrm{SU}(5)$ $D_4$ and $\mathrm{SU}(2)$ $\mathbb{Z}^4$, and statistical ties within $0.004$ on $\mathrm{SU}(5)$ $\mathbb{Z}^4$ and $\mathrm{SU}(2)$ $D_4$), because the smooth L{\"u}scher barrier already holds gauge fields far from the zero-mode wall. Second, at the primary parameters ($m_0 = 1.0$ on $D_4$, $m_0 = 1.45$ on $\mathbb{Z}^4$, equal bare $\beta$), $D_4$ drives $\tau = 10$ mirror leakage four orders of magnitude below $\mathbb{Z}^4$ on unquenched $\mathrm{SU}(5)$; part of that gap difference reflects $m_0 = 1.45$ lowering the free $\mathbb{Z}^4$ gap to $0.55$ and equal bare $\beta$ doubling $D_4$'s continuum coupling, while under matched $2\beta_{D_4} = \beta_{\mathbb{Z}^4} = 40$ and $m_0 = 1.0$ (Table~\ref{tab:hmc-core}), $\mathrm{SU}(5)$ $D_4$ still keeps $\Delta_{\min} = 0.828$ versus $0.679$ on $\mathbb{Z}^4$ (a $20\times$ lower $\tau = 10$ leakage). Third, removing the barrier at $\beta = 2.0$ collapses the spectral gap on both lattices and drives $\tau = 10$ mirror leakage above $10^{-3}$, exceeding the smooth $D_4$ barrier ensemble by five orders of magnitude in direct agreement with Theorem~\ref{thm:mirror-tail}.
+Table~\ref{tab:mirror-decoupling} and Figure~\ref{fig:mirror} clarify three dynamical features. First, once both quenched and unquenched barrier ensembles are thermalized inside the smooth admissible domain, their lowest spectral gaps agree within $O(10^{-2})$ because the smooth L{\"u}scher barrier already holds gauge fields far from the zero-mode wall. Second, under the primary parameters ($m_0 = 1.0$ on $D_4$, $m_0 = 1.45$ on $\mathbb{Z}^4$, equal bare $\beta$), $D_4$ drives $\tau = 10$ mirror leakage four orders of magnitude below $\mathbb{Z}^4$ on unquenched $\mathrm{SU}(5)$. Part of that separation reflects the lower free $\mathbb{Z}^4$ gap at $m_0 = 1.45$ and doubled continuum coupling on $D_4$. Under matched $2\beta_{D_4} = \beta_{\mathbb{Z}^4}$ and $m_0 = 1.0$ (Table~\ref{tab:hmc-main}), $D_4$ cuts $\kappa(H_W^2)$ by $12\times$--$24\times$ on both groups and lowers bare-$\tau$ leakage on $2^4$ $\mathrm{SU}(5)$ ($8$ versus $16$ sites, $\Delta_{\min} = 0.828$ versus $0.679$, $20\times$ lower at $\tau = 10$), whereas $\mathbb{Z}^4$ retains a wider bare gap ($0.729$ versus $0.608$, $0.753$ versus $0.633$) and therefore lower fixed-$\tau$ leakage on matched $32$-site $\mathrm{SU}(2)$. Third, removing the barrier at $\beta = 2.0$ collapses the spectral gap on both lattices and drives $\tau = 10$ leakage above $10^{-3}$, exceeding the smooth $D_4$ barrier ensemble by five orders of magnitude in agreement with Theorem~\ref{thm:mirror-tail}.
 
 \begin{figure}[tb]
 \centering

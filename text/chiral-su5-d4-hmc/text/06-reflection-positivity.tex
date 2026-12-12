@@ -6,7 +6,7 @@ Even when an ensemble is strictly admissible, exponentially local, and anomaly-f
 \needspace{4\baselineskip}
 \begin{theorem}[Ensemble Reflection-Positivity Transfer]
 \label{thm:rp-transfer}
-For $N \ge 1$, let $G_X, G_Z, \delta$ on $\{1, \dots, N\}$ give per-configuration reflection inner products for an overlap functional $X$, a reflection-positive donor $Z$, and their discrepancy.
+Let $N \ge 1$, and let $G_X, G_Z, \delta : \{1, \dots, N\} \to \mathbb{R}$ record the per-configuration reflection inner products of an overlap functional $X$, a reflection-positive donor $Z$, and their discrepancy.
 \begin{enumerate}
 \item If $G_Z(i) \ge 0$ and $|G_X(i) - G_Z(i)| \le \delta(i)$ for every $i \in \{1, \dots, N\}$, then the gauge-averaged overlap inner product obeys
 \begin{equation}
@@ -22,12 +22,16 @@ For $N \ge 1$, let $G_X, G_Z, \delta$ on $\{1, \dots, N\}$ give per-configuratio
 \end{theorem}
 
 \begin{proof}
-For each configuration $i$, $|G_X(i) - G_Z(i)| \le \delta(i)$ and $G_Z(i) \ge 0$ imply $G_X(i) \ge G_Z(i) - \delta(i) \ge -\delta(i)$. Summing over $i$ and dividing by $N > 0$ gives~\eqref{eq:rp-transfer}. For the constant witness $G_X(i) = -\delta$, $G_Z(i) = 0$, the average equals $-\delta < 0$ directly~\cite{pollard2026repo}.
+For each configuration $i$, the hypotheses $G_Z(i) \ge 0$ and $|G_X(i) - G_Z(i)| \le \delta(i)$ imply
+\begin{equation*}
+G_X(i) \ge G_Z(i) - \delta(i) \ge -\delta(i).
+\end{equation*}
+Summing over $i$ and dividing by $N > 0$ gives~\eqref{eq:rp-transfer}. For the constant witness $G_X(i) = -\delta$ and $G_Z(i) = 0$, the average equals $-\delta < 0$ directly~\cite{pollard2026repo}.
 \end{proof}
 
 \subsection{Gauge-Averaged Gram Audit}
 
-To test Theorem~\ref{thm:rp-transfer} on live non-Abelian gauge fields, we generate $\Theta$-reflection-symmetric ($\Theta(t) = L_t - 1 - t$) dynamical $\mathrm{SU}(2) \subset \mathrm{SU}(5)$ L{\"u}scher-barrier HMC configurations ($\beta = 7.5$, $\varepsilon_b = 1.10$) on $2^3 \times 6$ with antiperiodic temporal boundary conditions alongside the free-field control. On each configuration we average three Euclidean time-reflection Gram matrices restricted to buffered half-lattice slices $t \in [d, L_t/2 - d - 1]$ for $d \in \{0, 1\}$: the exact four-dimensional Weyl overlap Gram matrix $\langle M_X(d)\rangle_U$ ($m_0 = 1.0, \mu_0 = 0.08$), the strictly time-local five-dimensional Shamir boundary donor $\langle M_Z(d)\rangle_U$ ($L_5 = 6, m_0 = 0.8, r_{\mathrm{time}} = 1$, computed via $O(L_5 \dim_4^3)$ block-Schur elimination verified to $< 10^{-11}$ against dense LU), and on $D_4$ the naive isotropic five-dimensional donor keeping diagonal temporal roots ($r_{\mathrm{time}} = \sqrt{2}$).
+To test Theorem~\ref{thm:rp-transfer} on live non-Abelian gauge fields, we generate $\Theta$-reflection-symmetric dynamical $\mathrm{SU}(2) \subset \mathrm{SU}(5)$ barrier HMC configurations on $2^3 \times 6$ with antiperiodic temporal boundaries alongside the free-field control (parameters in Table~\ref{tab:rp-audit}). On each configuration we average three Euclidean time-reflection Gram matrices restricted to buffered half-lattice slices $t \in [d, L_t/2 - d - 1]$ for $d \in \{0, 1\}$: the exact four-dimensional Weyl overlap Gram matrix $\langle M_X(d)\rangle_U$ ($m_0 = 1.0$, $\mu_0 = 0.08$), the strictly time-local five-dimensional Shamir boundary donor $\langle M_Z(d)\rangle_U$ ($r_{\mathrm{time}} = 1$, $m_0 = 0.8$, computed via block-Schur elimination verified below $10^{-11}$ against dense LU), and on $D_4$ the naive isotropic five-dimensional donor keeping diagonal temporal roots.
 
 \begin{table}[tb]
 \centering
@@ -53,4 +57,4 @@ $\mathbb{Z}^4$ & Free control & $1$ & $+0.000131$ & $-1.17{\times}10^{-17}$ & $-
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:rp-audit} separates three dynamical mechanisms cleanly. First, gauge averaging does not erase finite-cutoff overlap reflection-positivity violations: at $d = 0$, the minimum eigenvalue of $\langle M_X\rangle$ sits slightly more negative than its free-field control on both geometries, and at buffer $d = 1$ gauge fluctuations drive $\mathbb{Z}^4$ negative where the free control had already crossed slightly above zero, while $D_4$ suppresses the $d = 1$ violation by more than two orders of magnitude ($283\times$). Second, every strictly time-local five-dimensional Shamir donor ($r_{\mathrm{time}} = 1$, pairing spatial $D_4$ or $\mathbb{Z}^3$ slices with nearest-neighbor rank-$2$ temporal projectors) stays positive semidefinite to machine precision across both lattices and both buffers. Third, keeping naive isotropic $D_4$ diagonal temporal roots ($r_{\mathrm{time}} = \sqrt{2}$) inside the five-dimensional donor breaks reflection positivity at both buffers, confirming that ultraviolet reflection positivity on $D_4$ requires a strictly time-local temporal transfer operator.
+Table~\ref{tab:rp-audit} isolates three dynamical mechanisms. First, gauge averaging does not erase finite-cutoff overlap reflection-positivity violations: at $d = 0$, the minimum eigenvalue of $\langle M_X\rangle$ sits slightly more negative than its free-field control on both geometries, and at buffer $d = 1$ gauge fluctuations drive $\mathbb{Z}^4$ negative where the free control had already crossed slightly above zero, while $D_4$ suppresses the $d = 1$ violation by more than two orders of magnitude ($283\times$). Second, every strictly time-local five-dimensional Shamir donor ($r_{\mathrm{time}} = 1$, pairing spatial $D_4$ or $\mathbb{Z}^3$ slices with nearest-neighbor rank-$2$ temporal projectors) stays positive semidefinite to machine precision across both lattices and both buffers. Third, keeping naive isotropic $D_4$ diagonal temporal roots inside the five-dimensional donor breaks reflection positivity at both buffers, confirming that ultraviolet reflection positivity on $D_4$ requires a strictly time-local temporal transfer operator.

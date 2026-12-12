@@ -14,23 +14,23 @@ where $\mathrm{dist}(x, 0)$ is the graph geodesic distance on the torus and $\mu
 
 \begin{table}[tb]
 \centering
-\caption{Multi-volume scaling of unquenched $\mathrm{SU}(2) \subset \mathrm{SU}(5)$ L{\"u}scher-barrier HMC at equal bare $\beta = 6.0$, $\varepsilon_b = 1.15$ ($m_0 = 1.0$ on $D_4$, $m_0 = 1.45$ on $\mathbb{Z}^4$; $n_{\mathrm{meas}} \ge 8$ on every box). Matched-continuum ($2\beta_{D_4} = \beta_{\mathbb{Z}^4}$) and matched-$m_0$ controls appear in Table~\ref{tab:hmc-core}.}
+\caption{Multi-volume scaling of unquenched $\mathrm{SU}(2) \subset \mathrm{SU}(5)$ L{\"u}scher-barrier HMC at equal bare $\beta = 6.0$, $\varepsilon_b = 1.15$ ($m_0 = 1.0$ on $D_4$, $m_0 = 1.45$ on $\mathbb{Z}^4$, with $n_{\mathrm{meas}} \ge 8$ on every box). Matched-continuum ($2\beta_{D_4} = \beta_{\mathbb{Z}^4}$) and matched-$m_0$ controls appear in Table~\ref{tab:hmc-main}.}
 \label{tab:volume-scaling}
 \scriptsize
 \renewcommand{\arraystretch}{1.04}
-\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabcolsep}{3.0pt}
 \begin{tabular}{@{}lccccccccc@{}}
 \toprule
 Torus & Sites & Acc. & $\tau_{\mathrm{int}}(P)$ & $\langle e^{-\Delta H}\rangle$ & $\langle \Delta\rangle$ & $\langle\kappa(H_W^2)\rangle$ & $w_{\max}(\tau{=}10)$ & $\mu_{\mathrm{loc}}$ & $\xi_{\mathrm{loc}}$ \\
 \midrule
-$D_4\,[2,2,2,2]$ & $8$ & $1.00$ & $1.00$ & $1.004(10)$ & $0.875$ & $3.76$ & $3.10{\times}10^{-8}$ & $0.087^*$ & $11.5^*$ \\
+$D_4\,[2,2,2,2]$ & $8$ & $1.00$ & $1.00$ & $1.003(10)$ & $0.875$ & $3.76$ & $3.10{\times}10^{-8}$ & $0.087^*$ & $11.5^*$ \\
 $D_4\,[4,2,2,2]$ & $16$ & $0.90$ & $0.50$ & $0.980(18)$ & $0.639$ & $7.02$ & $3.12{\times}10^{-6}$ & $0.686$ & $1.46$ \\
 $D_4\,[4,4,2,2]$ & $32$ & $1.00$ & $0.65$ & $0.985(14)$ & $0.620$ & $7.40$ & $4.62{\times}10^{-6}$ & $1.209$ & $0.83$ \\
 $D_4\,[8,2,2,2]$ & $32$ & $1.00$ & $1.14$ & $0.993(24)$ & $0.662$ & $6.52$ & $1.79{\times}10^{-6}$ & $2.083$ & $0.48$ \\
 \addlinespace[2pt]
 $\mathbb{Z}^4\,[2,2,2,2]$ & $16$ & $1.00$ & $0.96$ & $0.990(20)$ & $0.463$ & $198.1$ & $2.33{\times}10^{-4}$ & $0.330^*$ & $3.03^*$ \\
-$\mathbb{Z}^4\,[4,2,2,2]$ & $32$ & $1.00$ & $0.50$ & $0.977(22)$ & $0.455$ & $203.6$ & $1.66{\times}10^{-4}$ & $0.614$ & $1.63$ \\
-$\mathbb{Z}^4\,[4,4,2,2]$ & $64$ & $1.00$ & $1.01$ & $0.972(34)$ & $0.483$ & $180.5$ & $6.53{\times}10^{-5}$ & $0.563$ & $1.78$ \\
+$\mathbb{Z}^4\,[4,2,2,2]$ & $32$ & $1.00$ & $0.50$ & $0.977(22)$ & $0.455$ & $203.5$ & $1.66{\times}10^{-4}$ & $0.614$ & $1.63$ \\
+$\mathbb{Z}^4\,[4,4,2,2]$ & $64$ & $1.00$ & $1.01$ & $0.971(34)$ & $0.483$ & $180.5$ & $6.53{\times}10^{-5}$ & $0.563$ & $1.78$ \\
 $\mathbb{Z}^4\,[8,2,2,2]$ & $64$ & $0.88$ & $1.40$ & $0.983(33)$ & $0.462$ & $198.2$ & $1.15{\times}10^{-4}$ & $0.677$ & $1.48$ \\
 \bottomrule
 \end{tabular}
@@ -38,7 +38,7 @@ $\mathbb{Z}^4\,[8,2,2,2]$ & $64$ & $0.88$ & $1.40$ & $0.983(33)$ & $0.462$ & $19
 ${}^*$On $2^4$, every axis wraps at half-period $L/2 = 1$, so antipodal sites at $r \ge 2$ receive constructive periodic-image sums that flatten the $r \ge 1$ slope.
 \end{table}
 
-Three structural trends stand out across Table~\ref{tab:volume-scaling}. First, strict admissibility ($\max \|I - P\|_F \le 0.988 < 1.15$), high HMC acceptance ($88\%$ to $100\%$), Creutz thermalization within $1.2\sigma$ of unity on every volume, and short autocorrelation times ($\tau_{\mathrm{int}}(P) \le 1.40$) persist across every box without barrier trapping. Second, after the initial finite-size shift from $L = 2$ to $L \ge 4$, the $D_4$ spectral gap stabilizes near $\langle\Delta\rangle \approx 0.62$--$0.66$ with condition number $\langle\kappa(H_W^2)\rangle \approx 6.5$--$7.4$, preserving a $24\times$ to $30\times$ conditioning reduction at equal bare $\beta$ (and $12\times$ once both $2\beta_{D_4} = \beta_{\mathbb{Z}^4}$ and $m_0 = 1.0$ are matched in Table~\ref{tab:hmc-core}) across every extended volume. Third, while $2^4$ exhibits the expected $L/2 = 1$ periodic wrap-around floor, every torus with at least one extended axis ($L_0 \ge 4$) displays clean exponential kernel decay on both geometries, tightening along $L_0 = 8$ as periodic images recede.
+Three structural trends stand out across Table~\ref{tab:volume-scaling}. First, strict admissibility ($\max \|I - P\|_F \le 0.988 < 1.15$), high HMC acceptance ($88\%$ to $100\%$), Creutz thermalization within $1.2\sigma$ of unity on every volume, and short autocorrelation times ($\tau_{\mathrm{int}}(P) \le 1.40$) persist across every box without barrier trapping. Second, after the initial finite-size shift from $L = 2$ to $L \ge 4$, the $D_4$ spectral gap stabilizes near $\langle\Delta\rangle \approx 0.62$--$0.66$ with condition number $\langle\kappa(H_W^2)\rangle \approx 6.5$--$7.4$, preserving a $24\times$ to $30\times$ conditioning reduction at equal bare $\beta$ (and $12\times$ once both $2\beta_{D_4} = \beta_{\mathbb{Z}^4}$ and $m_0 = 1.0$ are matched in Table~\ref{tab:hmc-main}) across every extended volume. Third, while $2^4$ exhibits the expected $L/2 = 1$ periodic wrap-around floor, every torus with at least one extended axis ($L_0 \ge 4$) displays exponential kernel decay on both geometries, tightening along $L_0 = 8$ as periodic images recede.
 
 \subsection{Link-Derivative Locality}
 
@@ -76,15 +76,15 @@ and the exact analytical Rayleigh--Schr{\"o}dinger occupied-subspace derivative 
     \foreach \x/\y in {0/2.540, 1.35/2.024, 2.7/1.957, 4.05/1.861, 5.4/1.347} {
       \fill[twPink] (\x-0.06,\y-0.06) rectangle (\x+0.06,\y+0.06);
     }
-    % Wide crisp legend inside lower-left
-    \fill[white] (0.12,0.10) rectangle (4.05,0.78);
-    \draw[twZincRule, line width=0.5pt] (0.12,0.10) rectangle (4.05,0.78);
-    \draw[twBlue, line width=1.4pt] (0.24,0.58) -- (0.72,0.58);
-    \fill[twBlue] (0.48,0.58) circle (1.7pt);
-    \node[font=\tiny, twZincInk, anchor=west] at (0.80,0.58) {$D_4$ ($\mu_{\mathrm{dyn}}=1.33, \xi=0.75$)};
-    \draw[twPink, line width=1.4pt, dashed] (0.24,0.28) -- (0.72,0.28);
-    \fill[twPink] (0.43,0.23) rectangle (0.53,0.33);
-    \node[font=\tiny, twZincInk, anchor=west] at (0.80,0.28) {$\mathbb{Z}^4$ ($\mu_{\mathrm{dyn}}=0.61, \xi=1.63$)};
+    % Wide crisp legend placed in open upper-right quadrant (well clear of both curves)
+    \fill[white] (1.42,2.46) rectangle (5.30,3.12);
+    \draw[twZincRule, line width=0.5pt] (1.42,2.46) rectangle (5.30,3.12);
+    \draw[twBlue, line width=1.4pt] (1.54,2.93) -- (2.02,2.93);
+    \fill[twBlue] (1.78,2.93) circle (1.7pt);
+    \node[font=\tiny, twZincInk, anchor=west] at (2.10,2.93) {$D_4$ ($\mu_{\mathrm{dyn}}=1.33, \xi=0.75$)};
+    \draw[twPink, line width=1.4pt, dashed] (1.54,2.64) -- (2.02,2.64);
+    \fill[twPink] (1.73,2.59) rectangle (1.83,2.69);
+    \node[font=\tiny, twZincInk, anchor=west] at (2.10,2.64) {$\mathbb{Z}^4$ ($\mu_{\mathrm{dyn}}=0.61, \xi=1.63$)};
   \end{scope}
 
   % Right panel: |d_l Im(spark)|, height 3.2 (log10 from -9 to -4 -> y = (log10(v)+9)*0.64)

@@ -1,13 +1,13 @@
 \section{Crossover Dynamics}
 \label{sec:mc}
 
-To test whether Hurwitz norm-$5$ blocking tracks the nonperturbative crossover cleanly across both $\mathrm{SU}(2)$ and $\mathrm{SU}(3)$ gauge groups, we perform deterministic heat-bath plus microcanonical over-relaxation Monte Carlo simulations using ChaCha20 streams~\cite{kennedy1985,cabibbo1982,pollard2026work}. We match bare couplings through~\eqref{eq:cont-match} and compare $D_4$ under $15$-path Hurwitz norm-$5$ blocking directly against $\mathbb{Z}^4$ under standard factor-two Swendsen blocking~\cite{swendsen1981}.
+To test whether Hurwitz norm-$5$ blocking tracks the nonperturbative crossover cleanly across both $\mathrm{SU}(2)$ and $\mathrm{SU}(3)$ gauge groups, we perform deterministic heat-bath plus microcanonical over-relaxation Monte Carlo simulations using ChaCha20 streams~\cite{kennedy1985,cabibbo1982,pollard2026work}. We match bare couplings through~\eqref{eq:cont-match}, compare $D_4$ under $15$-path Hurwitz norm-$5$ blocking directly against $\mathbb{Z}^4$ under factor-two Swendsen blocking~\cite{swendsen1981}, and estimate statistical uncertainties on every observable via leave-one-block-out jackknife resampling.
 
 \subsection{Matched Blocking Scans}
 
-For $\mathrm{SU}(2)$, we compare the $625$-site fine torus $T_{625} = D_4 / M_{q_5}^2 D_4$ ($7{,}500$ links, $20{,}000$ triangles, blocking to $25$ coarse sites and $800$ coarse triangles) against the $6^4 = 1{,}296$-site hypercubic torus $\mathbb{Z}^4_6$ ($5{,}184$ links, $7{,}776$ squares, blocking to $3^4 = 81$ coarse sites) across ten matched bare couplings $4/g_0^2 \in [0.6, 4.4]$. At each coupling, we run $22$ thermalization sweeps followed by $24$ measurement sweeps (each sweep comprising one Kennedy-Pendleton heat-bath pass and one microcanonical over-relaxation pass). From each blocked plaquette expectation $P_{\mathrm{blk}}$, we extract a single-plaquette effective coupling $\beta_{\mathrm{eff}}$ by inverting the exact Bessel identity $u_1(\beta_{\mathrm{eff}}) = P_{\mathrm{blk}}$ of~\eqref{eq:su2-char}.
+For $\mathrm{SU}(2)$, we compare the fine torus $T_{625} = D_4 / M_{q_5}^2 D_4$ ($625$ sites blocking to $25$ coarse sites) against the hypercubic torus $\mathbb{Z}^4_6$ ($1{,}296$ sites blocking to $81$ coarse sites) across ten matched couplings, using $32$ thermalization and $72$ measurement sweeps partitioned into $12$ jackknife blocks (each sweep combining one Kennedy--Pendleton heat-bath pass and one over-relaxation pass). From each blocked plaquette expectation $P_{\mathrm{blk}}$, we extract a single-plaquette effective coupling $\beta_{\mathrm{eff}}$ by inverting the exact Bessel identity $u_1(\beta_{\mathrm{eff}}) = P_{\mathrm{blk}}$ of~\eqref{eq:su2-char}.
 
-For $\mathrm{SU}(3)$, we run the parallel comparison across six matched continuum couplings $6/g_0^2 \in [3.6, 9.0]$ using three-subgroup Cabibbo-Marinari pseudo-heat-bath and over-relaxation updates~\cite{cabibbo1982} with $14$ thermalization and $14$ measurement sweeps on $T_{625} \to T_{25}$ and $\mathbb{Z}^4_6 \to \mathbb{Z}^4_3$. Coarse links use~\eqref{eq:blocked-link} with covariant Newton-Schulz polar projection on $D_4$ and factor-two Swendsen detour sums with the same polar projection on $\mathbb{Z}^4$. Effective $\mathrm{SU}(3)$ couplings $\beta_{\mathrm{eff}}$ are extracted by inverting the single-plaquette Weyl integral
+For $\mathrm{SU}(3)$, we run the parallel comparison across six matched continuum couplings using three-subgroup Cabibbo--Marinari updates~\cite{cabibbo1982} with $20$ thermalization and $32$ measurement sweeps ($8$ jackknife blocks) on $T_{625} \to T_{25}$ and $\mathbb{Z}^4_6 \to \mathbb{Z}^4_3$. Coarse links use~\eqref{eq:blocked-link} with covariant Newton--Schulz polar projection on $D_4$ and factor-two Swendsen detour sums with the same polar projection on $\mathbb{Z}^4$. Effective $\mathrm{SU}(3)$ couplings $\beta_{\mathrm{eff}}$ are extracted by inverting the single-plaquette Weyl integral
 \begin{equation}
 \label{eq:su3-weyl}
 u_1^{\mathrm{SU}(3)}(\beta) \;=\;
@@ -16,45 +16,56 @@ u_1^{\mathrm{SU}(3)}(\beta) \;=\;
 \qquad
 \bar{t}(\theta) \;=\; \frac{\cos\theta_1 + \cos\theta_2 + \cos(\theta_1 + \theta_2)}{3},
 \end{equation}
-where $|\Delta(e^{i\theta})|^2 = \prod_{a < b} (2 - 2\cos(\theta_a - \theta_b))$ with $\theta_3 = -(\theta_1 + \theta_2)$.
+with Vandermonde weight (setting $\theta_3 = -(\theta_1 + \theta_2)$)
+\begin{equation}
+\label{eq:su3-vandermonde}
+|\Delta(e^{i\theta})|^2 \;=\; \prod_{1 \le a < b \le 3} \bigl(2 - 2\cos(\theta_a - \theta_b)\bigr).
+\end{equation}
 
-To probe rotational symmetry directly across the crossover, we compare equal-perimeter $6$-link Wilson loops spanning strictly orthogonal spatial and temporal vectors. On $D_4$, the coordinate-axis vector $R_{\mathrm{ax}} = (2, 0, 0, 0)$ paired with $T_{\mathrm{ax}} = (0, 0, 1, 1)$ and the four-dimensional body-diagonal vector $R_{\mathrm{diag}} = (1, 1, 1, 1)$ paired with $T_{\mathrm{diag}} = (1, -1, 0, 0)$ have identical Euclidean length $|R| = 2$, identical temporal extent $|T| = \sqrt{2}$, identical Euclidean area $A = 2\sqrt{2}$, and identical perimeter of $6$ lattice links. On $\mathbb{Z}^4$, we compare the $6$-link axial loop $R_{\mathrm{ax}} = (2, 0, 0, 0) \times (0, 0, 0, 1)$ (area $2$) against the $6$-link face-diagonal loop $R_{\mathrm{face}} = (1, 1, 0, 0) \times (0, 0, 0, 1)$ (area $\sqrt{2}$), normalizing the negative logarithm by exact Euclidean area $V_{\mathrm{dir}} = -\ln W_{\mathrm{dir}} / A_{\mathrm{dir}}$ and forming the relative directional mismatch
+To probe rotational symmetry without ultraviolet perimeter or corner contamination, we measure the static quark--antiquark effective potential across the four matched dimensionless separations $r_k / a \in \{1, \sqrt{2}, \sqrt{3}, 2\}$ on both lattices. On $D_4$, the $12$ positive minimal roots partition into three mutually orthogonal $4$-frames of link length $a = \sqrt{2}$. On $\mathbb{Z}^4$, the four coordinate axes form orthonormal frames of link length $a = 1$. Inside each frame $(e_1, e_2, e_3; e_t)$, we measure space-time Wilson loops $W(r_k, T)$ at $T = 1$ and $T = 2$ for the four spatial paths $e_1$, $e_1 + e_2$, $e_1 + e_2 + e_3$, and $2 e_1$, averaged over all three disjoint $D_4$ frames (and all four temporal axes on $\mathbb{Z}^4$). Forming the temporal ratio
+\begin{equation}
+\label{eq:static-pot}
+a V_1(r_k) \;=\; \ln\!\left(\frac{W(r_k, T = 1)}{W(r_k, T = 2)}\right)
+\qquad (k = 1, \dots, 4)
+\end{equation}
+cancels every spatial perimeter self-energy, staircase bend, and space-time corner identically on both lattices. Any isotropic continuum Cornell potential $V_{\mathrm{iso}}(r) = V_0 + \sigma r - \alpha / r$ spans a three-dimensional subspace of $\mathbb{R}^4$ at $r_k / a \in \{1, \sqrt{2}, \sqrt{3}, 2\}$, admitting a unique unit annihilator $\hat{n} \perp \mathrm{span}\{1, r_k, 1/r_k\}$. Projecting $V_1$ onto $\hat{n}$ and normalizing by the on-axis potential span defines the parameter-free rotational anisotropy residual
 \begin{equation}
 \label{eq:iso-metric}
-\delta_{\mathrm{iso}} \;=\; \frac{\lvert V_{\mathrm{ax}} - V_{\mathrm{off}} \rvert}{\lvert V_{\mathrm{ax}} \rvert}.
+\delta_{\mathrm{iso}} \;=\; \frac{\lvert \hat{n} \cdot V_1 \rvert}{2 \lvert V_1(2) - V_1(1) \rvert},
 \end{equation}
+which vanishes identically on any isotropic Cornell potential (verified to $< 10^{-13}$ in synthetic unit tests) while isolating genuine off-axis rotational breaking on the exact same matched continuum couplings.
 
 \begin{table}[tb]
 \centering
-\caption{Matched-continuum $\mathrm{SU}(2)$ and $\mathrm{SU}(3)$ Monte Carlo crossover scans comparing Hurwitz norm-$5$ blocking on $D_4$ ($625 \to 25$) against factor-two Swendsen blocking on $\mathbb{Z}^4$ ($1{,}296 \to 81$)~\cite{pollard2026work}.}
+\caption{Matched-continuum $\mathrm{SU}(2)$ and $\mathrm{SU}(3)$ Monte Carlo scans comparing Hurwitz norm-$5$ blocking on $D_4$ ($625 \to 25$) against factor-two Swendsen blocking on $\mathbb{Z}^4$ ($1{,}296 \to 81$)~\cite{pollard2026work}. Parentheses give one-sigma jackknife uncertainties on the final digits. Entries marked ``--'' have at least one loop below the $0.005$ signal floor.}
 \label{tab:mc-su2-su3}
 \scriptsize
 \renewcommand{\arraystretch}{1.02}
-\setlength{\tabcolsep}{3.4pt}
+\setlength{\tabcolsep}{2.4pt}
 \begin{tabular}{@{}lrrrrrrrrr@{}}
 \toprule
 & & \multicolumn{4}{c}{$D_4$ ($T_{625} \to T_{25}$, Hurwitz $p = 5$)} & \multicolumn{4}{c}{$\mathbb{Z}^4$ ($L = 6 \to 3$, Swendsen $L = 2$)} \\
 \cmidrule(lr){3-6}\cmidrule(l){7-10}
 Group & $2N / g_0^2$ & $\beta_{D_4}$ & $P_{\mathrm{fine}}$ & $\beta_{\mathrm{eff}}$ & $\delta_{\mathrm{iso}}$ & $\beta_{\mathbb{Z}^4}$ & $P_{\mathrm{fine}}$ & $\beta_{\mathrm{eff}}$ & $\delta_{\mathrm{iso}}$ \\
 \midrule
-$\mathrm{SU}(2)$ & $1.40$ & $0.70$ & $0.1890$ & $0.073$ & -- & $1.40$ & $0.3378$ & $0.422$ & $0.375$ \\
-$\mathrm{SU}(2)$ & $2.10$ & $1.05$ & $0.3197$ & $0.226$ & -- & $2.10$ & $0.5374$ & $1.317$ & $0.318$ \\
-$\mathrm{SU}(2)$ & $2.60$ & $1.30$ & $0.4726$ & $0.940$ & $0.0018$ & $2.60$ & $0.6711$ & $3.568$ & $0.285$ \\
-$\mathrm{SU}(2)$ & $3.00$ & $1.50$ & $0.5957$ & $2.687$ & $0.0371$ & $3.00$ & $0.7234$ & $4.783$ & $0.279$ \\
-$\mathrm{SU}(2)$ & $3.60$ & $1.80$ & $0.6796$ & $4.097$ & $0.0117$ & $3.60$ & $0.7759$ & $6.873$ & $0.270$ \\
-$\mathrm{SU}(2)$ & $4.40$ & $2.20$ & $0.7458$ & $5.774$ & $0.0180$ & $4.40$ & $0.8194$ & $9.344$ & $0.300$ \\
+$\mathrm{SU}(2)$ & $1.40$ & $0.70$ & $0.1891(5)$ & $0.083(9)$ & -- & $1.40$ & $0.3377(8)$ & $0.437(11)$ & -- \\
+$\mathrm{SU}(2)$ & $2.10$ & $1.05$ & $0.3193(6)$ & $0.231(10)$ & -- & $2.10$ & $0.5367(14)$ & $1.284(23)$ & $0.102(6)$ \\
+$\mathrm{SU}(2)$ & $2.60$ & $1.30$ & $0.4771(8)$ & $0.967(12)$ & -- & $2.60$ & $0.6714(6)$ & $3.538(37)$ & $0.071(5)$ \\
+$\mathrm{SU}(2)$ & $3.00$ & $1.50$ & $0.5966(6)$ & $2.655(23)$ & $0.014(31)$ & $3.00$ & $0.7235(5)$ & $4.937(36)$ & $0.065(5)$ \\
+$\mathrm{SU}(2)$ & $3.60$ & $1.80$ & $0.6794(4)$ & $4.124(24)$ & $0.072(20)$ & $3.60$ & $0.7753(4)$ & $6.929(49)$ & $0.076(4)$ \\
+$\mathrm{SU}(2)$ & $4.40$ & $2.20$ & $0.7454(4)$ & $5.786(40)$ & $0.047(28)$ & $4.40$ & $0.8196(3)$ & $9.543(73)$ & $0.075(4)$ \\
 \midrule
-$\mathrm{SU}(3)$ & $3.60$ & $1.80$ & $0.1202$ & $0.154$ & -- & $3.60$ & $0.2533$ & $0.976$ & $0.383$ \\
-$\mathrm{SU}(3)$ & $5.40$ & $2.70$ & $0.2144$ & $0.261$ & -- & $5.40$ & $0.4724$ & $3.061$ & $0.287$ \\
-$\mathrm{SU}(3)$ & $6.40$ & $3.20$ & $0.3074$ & $0.694$ & -- & $6.40$ & $0.6327$ & $8.888$ & $0.283$ \\
-$\mathrm{SU}(3)$ & $7.20$ & $3.60$ & $0.5170$ & $5.897$ & $0.0158$ & $7.20$ & $0.6828$ & $11.303$ & $0.290$ \\
-$\mathrm{SU}(3)$ & $8.00$ & $4.00$ & $0.5891$ & $8.387$ & $0.0310$ & $8.00$ & $0.7197$ & $13.858$ & $0.288$ \\
-$\mathrm{SU}(3)$ & $9.00$ & $4.50$ & $0.6489$ & $10.735$ & $0.0045$ & $9.00$ & $0.7565$ & $17.151$ & $0.298$ \\
+$\mathrm{SU}(3)$ & $3.60$ & $1.80$ & $0.1203(4)$ & $0.087(21)$ & -- & $3.60$ & $0.2534(7)$ & $0.933(31)$ & -- \\
+$\mathrm{SU}(3)$ & $5.40$ & $2.70$ & $0.2143(4)$ & $0.314(21)$ & -- & $5.40$ & $0.4714(14)$ & $3.024(39)$ & $0.124(5)$ \\
+$\mathrm{SU}(3)$ & $6.40$ & $3.20$ & $0.3055(6)$ & $0.749(42)$ & -- & $6.40$ & $0.6315(9)$ & $8.898(74)$ & $0.072(5)$ \\
+$\mathrm{SU}(3)$ & $7.20$ & $3.60$ & $0.5170(12)$ & $5.918(72)$ & $0.061(48)$ & $7.20$ & $0.6834(5)$ & $11.44(9)$ & $0.079(3)$ \\
+$\mathrm{SU}(3)$ & $8.00$ & $4.00$ & $0.5892(8)$ & $8.322(56)$ & $0.030(17)$ & $8.00$ & $0.7207(3)$ & $13.97(5)$ & $0.072(3)$ \\
+$\mathrm{SU}(3)$ & $9.00$ & $4.50$ & $0.6482(4)$ & $10.58(7)$ & $0.043(17)$ & $9.00$ & $0.7565(5)$ & $17.12(15)$ & $0.065(3)$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:mc-su2-su3} and Figure~\ref{fig:mc-su2-su3} summarize the matched scans (entries marked ``--'' lie at strong couplings where both $6$-link loops decay below the $0.02$ statistical signal floor). Both lattices exhibit strictly monotone plaquette curves across both gauge groups, and hot-versus-cold starts at the $\mathrm{SU}(2)$ specific-heat peak agree within $0.0036$ on $D_4$ and $0.0041$ on $\mathbb{Z}^4$, confirming the absence of first-order hysteresis. Across all resolved crossover and weak-coupling points, $\delta_{\mathrm{iso}}$ averages $1.72\%$ on $D_4$ versus $30.78\%$ on $\mathbb{Z}^4$ for $\mathrm{SU}(2)$ ($17.9\times$ tighter) and $1.71\%$ on $D_4$ versus $30.49\%$ on $\mathbb{Z}^4$ for $\mathrm{SU}(3)$ ($17.8\times$ tighter). The nearly identical improvement ratio across $\mathrm{SU}(2)$ and $\mathrm{SU}(3)$ reflects the underlying spherical $5$-design geometry of $D_4$ rather than any feature specific to two colors.
+Table~\ref{tab:mc-su2-su3} and Figure~\ref{fig:mc-su2-su3} summarize the matched scans. Both lattices show strictly monotone plaquette curves across both gauge groups, and hot-versus-cold starts at the $\mathrm{SU}(2)$ specific-heat peak agree within $0.0135$ on $D_4$ and $0.0017$ on $\mathbb{Z}^4$, ruling out first-order hysteresis. Evaluated on the exact same matched continuum couplings where both lattices resolve all eight static-potential loops ($4/g_0^2 \in \{3.0, 3.6, 4.4\}$ for $\mathrm{SU}(2)$ and $6/g_0^2 \in \{7.2, 8.0, 9.0\}$ for $\mathrm{SU}(3)$), $\delta_{\mathrm{iso}}$ averages $4.44\%$ on $D_4$ ($T_{625}$) versus $7.16\%$ on $\mathbb{Z}^4$ for $\mathrm{SU}(2)$ ($1.61\times$ tighter) and $4.45\%$ versus $7.21\%$ for $\mathrm{SU}(3)$ ($1.62\times$ tighter). On the larger $15{,}625$-site $D_4$ volume (Table~\ref{tab:two-step-rg}), where finite-sample loop variance drops sharply, the matched $\mathrm{SU}(2)$ mean falls further to $2.51\%$ ($2.86\times$ tighter than $\mathbb{Z}^4$). Equally revealing is the qualitative radial ordering of the static potential across those matched scans (Table~\ref{tab:mc-su2-su3} and Figure~\ref{fig:mc-su2-su3}b): $\mathbb{Z}^4$ exhibits a systematic $2\%$--$23\%$ $O(a^2)$ off-axis inversion $V_1(\sqrt{3}) > V_1(2)$ at every resolved coupling, whereas $D_4$ ($T_{625}$) eliminates that systematic inversion and restores strict monotonicity $V_1(\sqrt{3}) < V_1(2)$ at five of the six jointly resolved couplings, with only a $0.03\%$ statistical near-tie ($0.5897$ versus $0.5895$) inside jackknife noise at $4/g_0^2 = 3.6$.
 
 \begin{figure}[tb]
 \centering
@@ -81,34 +92,33 @@ Table~\ref{tab:mc-su2-su3} and Figure~\ref{fig:mc-su2-su3} summarize the matched
   }
   \node[font=\scriptsize\bfseries, text=twZincInk] at (4.45, -0.18) {Matched continuum bare coupling $2N / g_0^2$};
 
-  % x = 1.20 + (g/9.5)*6.40, y = 0.60 + (P/0.9)*3.50
-  % SU(2) D4: (0.6,0.076), (1.0,0.129), (1.4,0.189), (1.8,0.258), (2.1,0.320), (2.3,0.371), (2.6,0.473), (3.0,0.596), (3.6,0.680), (4.4,0.746)
+  % SU(2) D4
   \draw[twBlue, line width=1.35pt]
     (1.60, 0.90) -- (1.87, 1.10) -- (2.14, 1.34) -- (2.41, 1.60) -- (2.61, 1.84)
-    -- (2.75, 2.04) -- (2.95, 2.44) -- (3.22, 2.92) -- (3.63, 3.24) -- (4.16, 3.50);
-  \foreach \pt in {(1.60,0.90),(2.14,1.34),(2.61,1.84),(2.95,2.44),(3.22,2.92),(3.63,3.24),(4.16,3.50)} {
+    -- (2.75, 2.04) -- (2.95, 2.46) -- (3.22, 2.92) -- (3.63, 3.24) -- (4.16, 3.50);
+  \foreach \pt in {(1.60,0.90),(2.14,1.34),(2.61,1.84),(2.95,2.46),(3.22,2.92),(3.63,3.24),(4.16,3.50)} {
     \fill[twBlue] \pt circle (1.9pt);
   }
 
-  % SU(2) Z4: (0.6,0.146), (1.0,0.243), (1.4,0.338), (1.8,0.442), (2.1,0.537), (2.3,0.605), (2.6,0.671), (3.0,0.723), (3.6,0.776), (4.4,0.819)
+  % SU(2) Z4
   \draw[twPink, line width=1.15pt, dashed]
-    (1.60, 1.17) -- (1.87, 1.55) -- (2.14, 1.91) -- (2.41, 2.32) -- (2.61, 2.69)
+    (1.60, 1.17) -- (1.87, 1.54) -- (2.14, 1.91) -- (2.41, 2.31) -- (2.61, 2.69)
     -- (2.75, 2.95) -- (2.95, 3.21) -- (3.22, 3.41) -- (3.63, 3.62) -- (4.16, 3.79);
   \foreach \pt in {(1.60,1.17),(2.14,1.91),(2.61,2.69),(2.95,3.21),(3.63,3.62),(4.16,3.79)} {
     \fill[twPink] \pt circle (1.7pt);
   }
 
-  % SU(3) D4: (3.6,0.120), (5.4,0.214), (6.4,0.307), (7.2,0.517), (8.0,0.589), (9.0,0.649)
+  % SU(3) D4
   \draw[twViolet, line width=1.35pt]
     (3.63, 1.07) -- (4.84, 1.43) -- (5.51, 1.79) -- (6.05, 2.61) -- (6.59, 2.89) -- (7.26, 3.12);
   \foreach \pt in {(3.63,1.07),(4.84,1.43),(5.51,1.79),(6.05,2.61),(6.59,2.89),(7.26,3.12)} {
     \fill[twViolet] \pt circle (2.0pt);
   }
 
-  % SU(3) Z4: (3.6,0.253), (5.4,0.472), (6.4,0.633), (7.2,0.683), (8.0,0.720), (9.0,0.756)
+  % SU(3) Z4
   \draw[twEmerald, line width=1.15pt, dashed]
-    (3.63, 1.58) -- (4.84, 2.44) -- (5.51, 3.06) -- (6.05, 3.26) -- (6.59, 3.40) -- (7.26, 3.54);
-  \foreach \pt in {(3.63,1.58),(4.84,2.44),(5.51,3.06),(6.05,3.26),(6.59,3.40),(7.26,3.54)} {
+    (3.63, 1.59) -- (4.84, 2.43) -- (5.51, 3.06) -- (6.05, 3.26) -- (6.59, 3.40) -- (7.26, 3.54);
+  \foreach \pt in {(3.63,1.59),(4.84,2.43),(5.51,3.06),(6.05,3.26),(6.59,3.40),(7.26,3.54)} {
     \fill[twEmerald] \pt circle (1.8pt);
   }
 
@@ -121,74 +131,88 @@ Table~\ref{tab:mc-su2-su3} and Figure~\ref{fig:mc-su2-su3} summarize the matched
   % Vertical separator
   \draw[twZincRule, line width=0.5pt] (8.15, -0.20) -- (8.15, 4.70);
 
-  % Panel (b): Rotational Isotropy Mismatch Bar Comparison (SU(2) and SU(3))
-  \node[anchor=west, font=\small\bfseries, text=twZincInk] at (8.45, 4.58) {(b) Equal-Area Wilson-Loop Mismatch $\delta_{\mathrm{iso}}$};
+  % Panel (b): Perimeter-Cancelled Static-Potential Mismatch delta_iso
+  \node[anchor=west, font=\small\bfseries, text=twZincInk] at (8.45, 4.58) {(b) Static-Potential Mismatch $\delta_{\mathrm{iso}}$};
 
-  % Axes: y in [0, 35%] -> [0.60, 4.10] (10% = 1.00 unit)
-  \draw[twZincInk, ->, line width=0.8pt] (9.50, 0.60) -- (16.10, 0.60);
-  \draw[twZincInk, ->, line width=0.8pt] (9.50, 0.60) -- (9.50, 4.20);
+  % Axes: y in [0, 9%] -> [0.60, 4.20] (1% = 0.40 unit)
+  \draw[twZincInk, ->, line width=0.8pt] (9.50, 0.60) -- (16.15, 0.60);
+  \draw[twZincInk, ->, line width=0.8pt] (9.50, 0.60) -- (9.50, 4.25);
 
-  \foreach \pct/\y in {0\%/0.60, 10\%/1.60, 20\%/2.60, 30\%/3.60} {
+  \foreach \pct/\y in {0\%/0.60, 2\%/1.40, 4\%/2.20, 6\%/3.00, 8\%/3.80} {
     \draw[twZincInk, line width=0.6pt] (9.42, \y) -- (9.50, \y);
-    \draw[twZincRule!55, line width=0.4pt] (9.51, \y) -- (15.95, \y);
+    \draw[twZincRule!55, line width=0.4pt] (9.51, \y) -- (16.00, \y);
     \node[anchor=east, font=\scriptsize, text=twZinc] at (9.38, \y) {$\pct$};
   }
-  \node[font=\scriptsize\bfseries, text=twZincInk, rotate=90] at (8.55, 2.38) {Mean relative mismatch};
+  \node[font=\scriptsize\bfseries, text=twZincInk, rotate=90] at (8.55, 2.38) {Matched mean $\delta_{\mathrm{iso}}$};
 
-  % SU(2) bars: Z4 = 30.78% (h=3.08), D4 = 1.72% (h=0.17)
-  \fill[twPink] (10.15, 0.60) rectangle (11.15, 3.68);
-  \node[anchor=south, font=\scriptsize\bfseries, text=twPink] at (10.65, 3.70) {$30.8\%$};
-  \fill[twBlue] (11.35, 0.60) rectangle (12.35, 0.77);
-  \node[anchor=south, font=\scriptsize\bfseries, text=twBlue] at (11.85, 0.80) {$1.72\%$};
-  \node[anchor=north, font=\scriptsize\bfseries, text=twZincInk] at (11.25, 0.45) {$\mathrm{SU}(2)$};
-  \draw[twEmerald, <->, line width=0.9pt] (11.85, 1.32) -- (11.85, 3.62);
-  \node[anchor=west, font=\scriptsize\bfseries, text=twEmerald, fill=white, inner sep=1pt] at (11.93, 2.48) {$17.9\times$};
+  % SU(2) bars: Z4 L6 = 7.16% (y=3.46), D4 T625 = 4.44% (y=2.38), D4 T15625 = 2.51% (y=1.60)
+  \fill[twPink] (9.85, 0.60) rectangle (10.65, 3.46);
+  \node[anchor=south, font=\scriptsize\bfseries, text=twPink] at (10.25, 3.48) {$7.16\%$};
+  \fill[twBlue] (10.80, 0.60) rectangle (11.60, 2.38);
+  \node[anchor=south, font=\scriptsize\bfseries, text=twBlue] at (11.20, 2.40) {$4.44\%$};
+  \fill[twEmerald] (11.75, 0.60) rectangle (12.55, 1.60);
+  \node[anchor=south, font=\scriptsize\bfseries, text=twEmerald] at (12.15, 1.62) {$2.51\%$};
+  \node[anchor=north, font=\scriptsize\bfseries, text=twZincInk] at (11.20, 0.45) {$\mathrm{SU}(2)$};
+  \draw[twEmerald, <->, line width=0.85pt] (12.15, 2.02) -- (12.15, 3.42);
+  \node[anchor=west, font=\scriptsize\bfseries, text=twEmerald, fill=white, inner sep=1pt] at (12.20, 2.75) {$2.9\times$};
 
-  % SU(3) bars: Z4 = 30.49% (h=3.05), D4 = 1.71% (h=0.17)
-  \fill[twPink] (13.35, 0.60) rectangle (14.35, 3.65);
-  \node[anchor=south, font=\scriptsize\bfseries, text=twPink] at (13.85, 3.67) {$30.5\%$};
-  \fill[twViolet] (14.55, 0.60) rectangle (15.55, 0.77);
-  \node[anchor=south, font=\scriptsize\bfseries, text=twViolet] at (15.05, 0.80) {$1.71\%$};
-  \node[anchor=north, font=\scriptsize\bfseries, text=twZincInk] at (14.45, 0.45) {$\mathrm{SU}(3)$};
-  \draw[twEmerald, <->, line width=0.9pt] (15.05, 1.32) -- (15.05, 3.60);
-  \node[anchor=west, font=\scriptsize\bfseries, text=twEmerald, fill=white, inner sep=1pt] at (15.13, 2.48) {$17.8\times$};
+  % SU(3) bars: Z4 L6 = 7.21% (y=3.48), D4 T625 = 4.45% (y=2.38)
+  \fill[twPink] (13.65, 0.60) rectangle (14.45, 3.48);
+  \node[anchor=south, font=\scriptsize\bfseries, text=twPink] at (14.05, 3.50) {$7.21\%$};
+  \fill[twViolet] (14.65, 0.60) rectangle (15.45, 2.38);
+  \node[anchor=south, font=\scriptsize\bfseries, text=twViolet] at (15.05, 2.40) {$4.45\%$};
+  \node[anchor=north, font=\scriptsize\bfseries, text=twZincInk] at (14.55, 0.45) {$\mathrm{SU}(3)$};
+  \draw[twViolet, <->, line width=0.85pt] (15.05, 2.80) -- (15.05, 3.44);
+  \node[anchor=west, font=\scriptsize\bfseries, text=twViolet, fill=white, inner sep=1pt] at (15.10, 3.12) {$1.6\times$};
 
-  \node[font=\scriptsize, text=twZinc] at (12.85, -0.18) {$\mathbb{Z}^4$ hypercubic (left) versus $D_4$ root lattice (right)};
+  \node[font=\scriptsize, text=twZinc] at (12.50, -0.18) {$\mathbb{Z}^4$ (pink), $D_4$ $T_{625}$ (blue/violet), $T_{15625}$ (green)};
 \end{tikzpicture}
-\caption{Live deterministic Monte Carlo comparison across $\mathrm{SU}(2)$ and $\mathrm{SU}(3)$~\cite{pollard2026work}. (a)~Fine plaquette expectations versus matched continuum bare coupling $2N / g_0^2$ are smooth and strictly monotone on both lattices. (b)~Equal-area $6$-link Wilson-loop directional mismatch $\delta_{\mathrm{iso}}$ is suppressed by $17.9\times$ ($\mathrm{SU}(2)$) and $17.8\times$ ($\mathrm{SU}(3)$) on $D_4$ relative to $\mathbb{Z}^4$.}
+\caption{Live deterministic Monte Carlo comparison across $\mathrm{SU}(2)$ and $\mathrm{SU}(3)$~\cite{pollard2026work}. (a)~Fine plaquette expectations versus matched continuum bare coupling $2N / g_0^2$ are smooth and strictly monotone on both lattices. (b)~Perimeter-cancelled Cornell static-potential anisotropy $\delta_{\mathrm{iso}}$ over identical matched couplings is $1.6\times$ tighter on $D_4$ ($T_{625}$) and $2.9\times$ tighter on $D_4$ ($T_{15625}$) than on $\mathbb{Z}^4$.}
 \label{fig:mc-su2-su3}
 \end{figure}
 
 \subsection{Two-Step Flow}
 
-To verify multi-step blocking under the irrational rotation $R_{q_5}$, we construct the three-level nested quotient torus $T_{15625} = D_4 / M_{q_5}^3 D_4 \cong (\mathbb{Z}/125\mathbb{Z})^2$ via the exact linear homomorphism
+To verify multi-step blocking under the irrational rotation $R_{q_5}$, we construct the three-level nested quotient torus
 \begin{equation}
 \label{eq:phi125}
-\phi_{125}(x) \;=\; \bigl((x_0 + 57 x_1) \bmod 125,\; (x_2 + 57 x_3) \bmod 125\bigr).
+\begin{aligned}
+T_{15625} &\;=\; D_4 / M_{q_5}^3 D_4 \;\cong\; (\mathbb{Z}/125\mathbb{Z})^2, \\
+\phi_{125}(x) &\;=\; \bigl((x_0 + 57 x_1) \bmod 125,\; (x_2 + 57 x_3) \bmod 125\bigr).
+\end{aligned}
 \end{equation}
-Because $q_5^3 = -11 - 2i$ satisfies $-11 - 2 \cdot 57 = -125 \equiv 0 \pmod{125}$, the kernel $\ker(\phi_{125}) \cap D_4$ equals $M_{q_5}^3 D_4$ identically. The first Hurwitz sublattice $M_{q_5} D_4 / M_{q_5}^3 D_4 \cong (5\mathbb{Z}/125\mathbb{Z})^2$ has $625$ sites (scale $\sqrt{5}$, cumulative angle $63.43^\circ$), and the second sublattice $M_{q_5}^2 D_4 / M_{q_5}^3 D_4 \cong (25\mathbb{Z}/125\mathbb{Z})^2$ has $25$ sites (scale $5$, cumulative angle $126.87^\circ$). Linearity of $M_{q_5}$ ensures that the exact same $15$-path index table maps step~$0$ links onto step~$1$ links and step~$1$ links onto step~$2$ links, with measured two-step $\mathrm{SU}(2)$ gauge covariance error $6.62 \times 10^{-15}$.
+Because $q_5^3 = -11 - 2i$ satisfies
+\[
+-11 - 2 \cdot 57 \;=\; -125 \;\equiv\; 0 \pmod{125},
+\]
+the kernel $\ker(\phi_{125}) \cap D_4$ equals $M_{q_5}^3 D_4$ identically, and the two nested Hurwitz coarse sublattices identify directly with
+\begin{align*}
+M_{q_5} D_4 / M_{q_5}^3 D_4 &\;\cong\; (5\mathbb{Z}/125\mathbb{Z})^2 && (625 \text{ sites, scale } \sqrt{5},\; 63.43^\circ), \\
+M_{q_5}^2 D_4 / M_{q_5}^3 D_4 &\;\cong\; (25\mathbb{Z}/125\mathbb{Z})^2 && (25 \text{ sites, scale } 5,\; 126.87^\circ).
+\end{align*}
+Linearity of $M_{q_5}$ ensures that the exact same $15$-path index table maps step~$0$ links onto step~$1$ links and step~$1$ links onto step~$2$ links, with measured two-step $\mathrm{SU}(2)$ gauge covariance error $6.62 \times 10^{-15}$.
 
 \begin{table}[tb]
 \centering
-\caption{Two-step iterated Hurwitz norm-$5$ $\mathrm{SU}(2)$ RG flow on $T_{15625} \to T_{625} \to T_{25}$ (scales $1 \to \sqrt{5} \to 5$, angles $0^\circ \to 63.43^\circ \to 126.87^\circ$)~\cite{pollard2026work}.}
+\caption{Two-step iterated Hurwitz norm-$5$ $\mathrm{SU}(2)$ RG flow on $T_{15625} \to T_{625} \to T_{25}$ (scales $1 \to \sqrt{5} \to 5$, angles $0^\circ \to 63.43^\circ \to 126.87^\circ$, $16$ thermalization and $24$ measurement sweeps in $8$ jackknife blocks)~\cite{pollard2026work}.}
 \label{tab:two-step-rg}
 \scriptsize
 \renewcommand{\arraystretch}{1.02}
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}rrrrrrrrrrr@{}}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}rrrrrrrrrr@{}}
 \toprule
-$4/g_0^2$ & $\beta^{(0)}$ & $P^{(0)}$ & $P^{(1)}$ & $P^{(2)}$ & $\beta_{\mathrm{eff}}^{(0)}$ & $\beta_{\mathrm{eff}}^{(1)}$ & $\beta_{\mathrm{eff}}^{(2)}$ & $\delta_{\mathrm{iso}}^{(0)}$ & $\delta_{\mathrm{iso}}^{(1)}$ & $\delta_{\mathrm{iso}}^{(2)}$ \\
+$4/g_0^2$ & $\beta^{(0)}$ & $P^{(0)}$ & $P^{(1)}$ & $P^{(2)}$ & $\beta_{\mathrm{eff}}^{(0)}$ & $\beta_{\mathrm{eff}}^{(1)}$ & $\beta_{\mathrm{eff}}^{(2)}$ & $\delta_{\mathrm{iso}}^{(0)}$ & $\delta_{\mathrm{iso}}^{(1)}$ \\
 \midrule
-$2.60$ & $1.30$ & $0.4767$ & $0.2321$ & $0.0385$ & $2.283$ & $0.964$ & $0.154$ & $0.0019$ & -- & -- \\
-$3.00$ & $1.50$ & $0.5957$ & $0.5237$ & $0.3430$ & $3.268$ & $2.626$ & $1.494$ & $0.0019$ & $0.0403$ & -- \\
-$3.60$ & $1.80$ & $0.6794$ & $0.6664$ & $0.5770$ & $4.308$ & $4.116$ & $3.084$ & $0.0045$ & $0.0170$ & $0.0812$ \\
-$4.40$ & $2.20$ & $0.7456$ & $0.7564$ & $0.7081$ & $5.566$ & $5.832$ & $4.788$ & $0.0002$ & $0.0109$ & $0.0824$ \\
-$5.20$ & $2.60$ & $0.7884$ & $0.8045$ & $0.7775$ & $6.778$ & $7.368$ & $6.426$ & $0.0012$ & $0.0254$ & $0.0252$ \\
+$2.60$ & $1.30$ & $0.4755(3)$ & $0.2264(17)$ & $0.0288(49)$ & $2.274(2)$ & $0.938(8)$ & $0.115(20)$ & -- & -- \\
+$3.00$ & $1.50$ & $0.5958(1)$ & $0.5256(7)$ & $0.3408(58)$ & $3.269(1)$ & $2.641(5)$ & $1.483(30)$ & $0.028(13)$ & $0.033(105)$ \\
+$3.60$ & $1.80$ & $0.6794(1)$ & $0.6671(4)$ & $0.5769(61)$ & $4.309(1)$ & $4.127(6)$ & $3.084(58)$ & $0.026(9)$ & $0.026(59)$ \\
+$4.40$ & $2.20$ & $0.7454(1)$ & $0.7556(4)$ & $0.7071(31)$ & $5.561(3)$ & $5.812(10)$ & $4.770(56)$ & $0.021(6)$ & $0.063(37)$ \\
+$5.20$ & $2.60$ & $0.7883(1)$ & $0.8054(5)$ & $0.7785(21)$ & $6.773(3)$ & $7.403(21)$ & $6.457(66)$ & $0.018(8)$ & $0.049(24)$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:two-step-rg} records the complete two-step flow across five bare couplings ($12$ thermalization and $14$ measurement sweeps on $15{,}625$ sites). At crossover couplings ($4/g_0^2 = 2.6, 3.0$), each Hurwitz blocking step drives $\beta_{\mathrm{eff}}$ sharply downward toward the confining strong-coupling regime ($2.283 \to 0.964 \to 0.154$ at $4/g_0^2 = 2.6$). At weaker couplings ($4/g_0^2 = 4.4, 5.2$), the first $15$-path projection modestly suppresses ultraviolet link roughness before the second step resumes infrared running ($6.778 \to 7.368 \to 6.426$ at $4/g_0^2 = 5.2$). Rotational isotropy remains markedly tighter than $\mathbb{Z}^4$ across every resolved scale ($P^{(k)} > 0.35$): $\delta_{\mathrm{iso}}$ averages $0.19\%$ at step~$0$ ($15{,}625$ sites), $2.34\%$ at step~$1$ ($625$ sites, rotated by $63.43^\circ$), and $6.29\%$ at step~$2$ ($25$ sites, rotated by $126.87^\circ$, dropping to $2.52\%$ at $4/g_0^2 = 5.2$). The gradual rise of $\delta_{\mathrm{iso}}$ from $0.19\%$ to $6.29\%$ tracks the $625\times$ drop in lattice sites per sweep (which increases finite-sample Monte Carlo variance by a factor of $25$) rather than rotational breaking, and remains roughly fivefold tighter than $\mathbb{Z}^4$'s $30.8\%$ even on a $25$-site coarse torus.
+Table~\ref{tab:two-step-rg} records the complete two-step flow across five bare couplings. At crossover couplings, each Hurwitz blocking step drives $\beta_{\mathrm{eff}}$ sharply downward toward the confining strong-coupling regime, whereas at weaker couplings the first $15$-path projection modestly suppresses ultraviolet link roughness before the second step resumes infrared running. Across the four resolved couplings in Table~\ref{tab:two-step-rg} ($4/g_0^2 \in \{3.0, 3.6, 4.4, 5.2\}$), perimeter-cancelled rotational anisotropy averages $2.32\%$ at step~$0$ ($15{,}625$ sites, $0^\circ$) and $4.26\%$ at step~$1$ ($625$ sites, rotated by $63.43^\circ$). Restricted to the matched three-coupling set $\{3.0, 3.6, 4.4\}$ for direct comparison against $\mathbb{Z}^4$, the step-$0$ mean is $2.51\% \pm 0.58\%$ (well below $\mathbb{Z}^4$'s $7.16\% \pm 0.25\%$), while the step-$1$ matched point-estimate mean ($4.06\%$) remains below $\mathbb{Z}^4$'s central value though with large finite-sample jackknife errors ($\pm 0.024$ to $\pm 0.105$ across Table~\ref{tab:two-step-rg}) on the $24$-sweep blocked $625$-site lattice. At step~$2$ ($T_{25}$, linear period $\sqrt{5}$ coarse links), the $r/a = 2$ spatial loop wraps across the $25$-site torus and cannot be separated from finite-size winding, so $\delta_{\mathrm{iso}}^{(2)}$ is omitted.
 
 \subsection{Volume Scaling}
 
@@ -199,25 +223,25 @@ A genuine first-order bulk phase transition inside the crossover band would obst
 \qquad
 \frac{C_V}{V} \;=\; \frac{N_P}{V} \cdot \frac{C_V}{N_P},
 \end{equation}
-to diverge linearly with four-volume $V$ at the transition peak, whereas an analytic crossover keeps $C_V^{\mathrm{peak}} / N_P = O(1)$ independent of volume. We test this scaling directly across a $25\times$ volume jump on $D_4$ ($T_{625}$ with $N_P = 20{,}000$ triangles versus $T_{15625}$ with $N_P = 500{,}000$ triangles across five couplings $\beta_{D_4} \in [1.15, 1.50]$) and a $16\times$ volume jump on $\mathbb{Z}^4$ ($L = 4$, $V = 256$, $N_P = 1{,}536$ versus $L = 8$, $V = 4{,}096$, $N_P = 24{,}576$ across $\beta_{\mathbb{Z}^4} \in [1.95, 2.50]$).
+to diverge linearly with four-volume $V$ at the transition peak, whereas an analytic crossover keeps $C_V^{\mathrm{peak}} / N_P = O(1)$ independent of volume. We test this scaling across a $25\times$ volume jump on $D_4$ ($T_{625}$ versus $T_{15625}$ over seven couplings spanning $\beta_{D_4} \in [1.15, 1.85]$ so the crossover peak is strictly bracketed on both volumes) and a $16\times$ volume jump on $\mathbb{Z}^4$ ($L = 4$ versus $L = 8$ over $\beta_{\mathbb{Z}^4} \in [1.95, 2.50]$).
 
 \begin{table}[tb]
 \centering
-\caption{Two-volume finite-size scaling of the $\mathrm{SU}(2)$ specific-heat peak $C_V^{\mathrm{peak}} / N_P$ on $D_4$ ($25\times$ volume ratio) and $\mathbb{Z}^4$ ($16\times$ volume ratio)~\cite{pollard2026work}.}
+\caption{Two-volume finite-size scaling of the strictly bracketed $\mathrm{SU}(2)$ specific-heat peak $C_V^{\mathrm{peak}} / N_P$ (with jackknife standard errors) on $D_4$ ($25\times$ volume ratio) and $\mathbb{Z}^4$ ($16\times$ volume ratio)~\cite{pollard2026work}.}
 \label{tab:fss-cv}
 \footnotesize
-\setlength{\tabcolsep}{4.0pt}
+\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
 Lattice & $V_1$ & $V_2$ & $V_2 / V_1$ & Peak $C_V / N_P$ ($V_1$) & Peak $C_V / N_P$ ($V_2$) & Peak Ratio \\
 \midrule
-$D_4$ ($T_{625}$ vs $T_{15625}$) & $625$ & $15{,}625$ & $25.0$ & $1.156$ ($\beta = 1.325$) & $1.111$ ($\beta = 1.50$) & $0.961$ \\
-$\mathbb{Z}^4$ ($L = 4$ vs $L = 8$) & $256$ & $4{,}096$ & $16.0$ & $1.314$ ($\beta = 2.10$) & $2.393$ ($\beta = 2.22$) & $1.822$ \\
+$D_4$ ($T_{625}$ vs $T_{15625}$) & $625$ & $15{,}625$ & $25.0$ & $0.966 \pm 0.263$ ($\beta{=}1.475$) & $0.884 \pm 0.183$ ($\beta{=}1.60$) & $0.915 \pm 0.313$ \\
+$\mathbb{Z}^4$ ($L = 4$ vs $L = 8$) & $256$ & $4{,}096$ & $16.0$ & $1.335 \pm 0.310$ ($\beta{=}2.35$) & $2.088 \pm 0.437$ ($\beta{=}2.22$) & $1.564 \pm 0.489$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:fss-cv} and Figure~\ref{fig:two-step-fss} show the result. Increasing the $D_4$ four-volume by a factor of $25$ leaves the intensive specific-heat peak virtually unchanged ($1.156 \to 1.111$, ratio $0.961$ against the first-order benchmark of $25.0$). On $\mathbb{Z}^4$, a $16\times$ volume increase gives a peak ratio of $1.822$ ($1.314 \to 2.393$, well below $16.0$). Both lattices are fully consistent with a smooth, finite-peak crossover rather than a first-order bulk singularity.
+Table~\ref{tab:fss-cv} and Figure~\ref{fig:two-step-fss} summarize the volume scaling. Every scan brackets its maximum strictly inside the sampled coupling window. Increasing the $D_4$ four-volume by a factor of $25$ leaves the intensive specific-heat peak consistent with unity within jackknife error ($0.915 \pm 0.313$, far below the $25.0\times$ first-order benchmark), while the $16\times$ $\mathbb{Z}^4$ volume increase gives a peak ratio of $1.564 \pm 0.489$ (far below $16.0\times$). Both lattices are consistent with a smooth, finite-peak crossover rather than a first-order bulk singularity.
 
 \begin{figure}[tb]
 \centering
@@ -245,30 +269,30 @@ Table~\ref{tab:fss-cv} and Figure~\ref{fig:two-step-fss} show the result. Increa
   \node[font=\scriptsize\bfseries, text=twZincInk] at (4.45, -0.18) {Hurwitz norm-$5$ blocking step $k$};
 
   % y = 0.60 + (b/8)*3.50
-  % 4/g0^2 = 5.2: (6.778, 7.368, 6.426) -> (3.57, 3.82, 3.41)
-  \draw[twViolet, line width=1.3pt] (1.85, 3.57) -- (4.40, 3.82) -- (6.95, 3.41);
-  \foreach \pt in {(1.85,3.57),(4.40,3.82),(6.95,3.41)} { \fill[twViolet] \pt circle (2.1pt); }
-  \node[anchor=west, font=\scriptsize\bfseries, text=twViolet] at (7.05, 3.41) {$5.2$};
+  % 4/g0^2 = 5.2: (6.773, 7.403, 6.457) -> (3.56, 3.84, 3.42)
+  \draw[twViolet, line width=1.3pt] (1.85, 3.56) -- (4.40, 3.84) -- (6.95, 3.42);
+  \foreach \pt in {(1.85,3.56),(4.40,3.84),(6.95,3.42)} { \fill[twViolet] \pt circle (2.1pt); }
+  \node[anchor=west, font=\scriptsize\bfseries, text=twViolet] at (7.05, 3.42) {$5.2$};
 
-  % 4/g0^2 = 4.4: (5.566, 5.832, 4.788) -> (3.04, 3.15, 2.69)
-  \draw[twBlue, line width=1.3pt] (1.85, 3.04) -- (4.40, 3.15) -- (6.95, 2.69);
-  \foreach \pt in {(1.85,3.04),(4.40,3.15),(6.95,2.69)} { \fill[twBlue] \pt circle (2.1pt); }
+  % 4/g0^2 = 4.4: (5.561, 5.812, 4.770) -> (3.03, 3.14, 2.69)
+  \draw[twBlue, line width=1.3pt] (1.85, 3.03) -- (4.40, 3.14) -- (6.95, 2.69);
+  \foreach \pt in {(1.85,3.03),(4.40,3.14),(6.95,2.69)} { \fill[twBlue] \pt circle (2.1pt); }
   \node[anchor=west, font=\scriptsize\bfseries, text=twBlue] at (7.05, 2.69) {$4.4$};
 
-  % 4/g0^2 = 3.6: (4.308, 4.116, 3.084) -> (2.48, 2.40, 1.95)
-  \draw[twEmerald, line width=1.3pt] (1.85, 2.48) -- (4.40, 2.40) -- (6.95, 1.95);
-  \foreach \pt in {(1.85,2.48),(4.40,2.40),(6.95,1.95)} { \fill[twEmerald] \pt circle (2.1pt); }
+  % 4/g0^2 = 3.6: (4.309, 4.127, 3.084) -> (2.49, 2.41, 1.95)
+  \draw[twEmerald, line width=1.3pt] (1.85, 2.49) -- (4.40, 2.41) -- (6.95, 1.95);
+  \foreach \pt in {(1.85,2.49),(4.40,2.41),(6.95,1.95)} { \fill[twEmerald] \pt circle (2.1pt); }
   \node[anchor=west, font=\scriptsize\bfseries, text=twEmerald] at (7.05, 1.95) {$3.6$};
 
-  % 4/g0^2 = 3.0: (3.268, 2.626, 1.494) -> (2.03, 1.75, 1.25)
-  \draw[twZincInk, line width=1.2pt] (1.85, 2.03) -- (4.40, 1.75) -- (6.95, 1.25);
-  \foreach \pt in {(1.85,2.03),(4.40,1.75),(6.95,1.25)} { \fill[twZincInk] \pt circle (2.0pt); }
+  % 4/g0^2 = 3.0: (3.269, 2.641, 1.483) -> (2.03, 1.76, 1.25)
+  \draw[twZincInk, line width=1.2pt] (1.85, 2.03) -- (4.40, 1.76) -- (6.95, 1.25);
+  \foreach \pt in {(1.85,2.03),(4.40,1.76),(6.95,1.25)} { \fill[twZincInk] \pt circle (2.0pt); }
   \node[anchor=west, font=\scriptsize\bfseries, text=twZincInk] at (7.05, 1.25) {$3.0$};
 
-  % 4/g0^2 = 2.6: (2.283, 0.964, 0.154) -> (1.60, 1.02, 0.67)
-  \draw[twPink, line width=1.3pt] (1.85, 1.60) -- (4.40, 1.02) -- (6.95, 0.67);
-  \foreach \pt in {(1.85,1.60),(4.40,1.02),(6.95,0.67)} { \fill[twPink] \pt circle (2.1pt); }
-  \node[anchor=west, font=\scriptsize\bfseries, text=twPink] at (7.05, 0.84) {$2.6$};
+  % 4/g0^2 = 2.6: (2.274, 0.938, 0.115) -> (1.59, 1.01, 0.65)
+  \draw[twPink, line width=1.3pt] (1.85, 1.59) -- (4.40, 1.01) -- (6.95, 0.65);
+  \foreach \pt in {(1.85,1.59),(4.40,1.01),(6.95,0.65)} { \fill[twPink] \pt circle (2.1pt); }
+  \node[anchor=west, font=\scriptsize\bfseries, text=twPink] at (7.05, 0.82) {$2.6$};
 
   % Vertical separator
   \draw[twZincRule, line width=0.5pt] (8.15, -0.20) -- (8.15, 4.70);
@@ -276,33 +300,35 @@ Table~\ref{tab:fss-cv} and Figure~\ref{fig:two-step-fss} show the result. Increa
   % Panel (b): Finite-Size Specific-Heat Peak Ratio vs First-Order O(V) Divergence
   \node[anchor=west, font=\small\bfseries, text=twZincInk] at (8.45, 4.58) {(b) Specific-Heat Peak Scaling};
 
-  % Axes: y ratio in [0, 26] -> [0.60, 4.10] (1 unit = 3.50/26 = 0.1346)
+  % Axes: y ratio in [0, 25] -> [0.60, 3.60] (1 unit = 3.00/25 = 0.12)
   \draw[twZincInk, ->, line width=0.8pt] (9.50, 0.60) -- (16.10, 0.60);
-  \draw[twZincInk, ->, line width=0.8pt] (9.50, 0.60) -- (9.50, 4.20);
+  \draw[twZincInk, ->, line width=0.8pt] (9.50, 0.60) -- (9.50, 3.95);
 
-  \foreach \r/\y in {0/0.60, 5/1.27, 10/1.95, 15/2.62, 20/3.29, 25/3.97} {
+  \foreach \r/\y in {0/0.60, 5/1.20, 10/1.80, 15/2.40, 20/3.00, 25/3.60} {
     \draw[twZincInk, line width=0.6pt] (9.42, \y) -- (9.50, \y);
     \draw[twZincRule!55, line width=0.4pt] (9.51, \y) -- (15.95, \y);
     \node[anchor=east, font=\scriptsize, text=twZinc] at (9.38, \y) {$\r\times$};
   }
-  \node[font=\scriptsize\bfseries, text=twZincInk, rotate=90] at (8.55, 2.38) {Peak ratio $C_V(V_2) / C_V(V_1)$};
+  \node[font=\scriptsize\bfseries, text=twZincInk, rotate=90] at (8.46, 2.25) {Peak ratio $C_V(V_2) / C_V(V_1)$};
 
-  % D4 pair: First-order benchmark 25.0x (y=3.97) vs Observed 0.96x (y=0.73)
-  \draw[twZinc, fill=twZincRule!45, line width=0.8pt, dashed] (10.15, 0.60) rectangle (11.15, 3.97);
-  \node[anchor=south, font=\scriptsize, text=twZinc] at (10.65, 3.99) {$25.0\times$};
-  \fill[twBlue] (11.35, 0.60) rectangle (12.35, 0.73);
-  \node[anchor=south, font=\scriptsize\bfseries, text=twBlue] at (11.85, 0.76) {$0.96\times$};
+  % D4 pair: First-order benchmark 25.0x (y=3.60) vs Observed 0.92 +/- 0.31 (y=0.71)
+  \draw[twZinc, fill=twZincRule!45, line width=0.8pt, dashed] (10.15, 0.60) rectangle (11.15, 3.60);
+  \node[anchor=south, font=\scriptsize, text=twZinc] at (10.65, 3.64) {$25.0\times$};
+  \fill[twBlue] (11.35, 0.60) rectangle (12.35, 0.71);
+  \draw[twZincInk, line width=0.8pt] (11.85, 0.67) -- (11.85, 0.75);
+  \node[anchor=south, font=\scriptsize\bfseries, text=twBlue, fill=white, inner sep=1pt] at (11.95, 0.80) {$0.92(31)$};
   \node[anchor=north, font=\scriptsize\bfseries, text=twZincInk] at (11.25, 0.45) {$D_4$ ($25\times$ vol)};
 
-  % Z4 pair: First-order benchmark 16.0x (y=2.75) vs Observed 1.82x (y=0.85)
-  \draw[twZinc, fill=twZincRule!45, line width=0.8pt, dashed] (13.35, 0.60) rectangle (14.35, 2.75);
-  \node[anchor=south, font=\scriptsize, text=twZinc] at (13.85, 2.78) {$16.0\times$};
-  \fill[twViolet] (14.55, 0.60) rectangle (15.55, 0.85);
-  \node[anchor=south, font=\scriptsize\bfseries, text=twViolet] at (15.05, 0.88) {$1.82\times$};
+  % Z4 pair: First-order benchmark 16.0x (y=2.52) vs Observed 1.56 +/- 0.49 (y=0.79)
+  \draw[twZinc, fill=twZincRule!45, line width=0.8pt, dashed] (13.35, 0.60) rectangle (14.35, 2.52);
+  \node[anchor=south, font=\scriptsize, text=twZinc] at (13.85, 2.56) {$16.0\times$};
+  \fill[twViolet] (14.55, 0.60) rectangle (15.55, 0.79);
+  \draw[twZincInk, line width=0.8pt] (15.05, 0.73) -- (15.05, 0.85);
+  \node[anchor=south, font=\scriptsize\bfseries, text=twViolet, fill=white, inner sep=1pt] at (15.10, 0.90) {$1.56(49)$};
   \node[anchor=north, font=\scriptsize\bfseries, text=twZincInk] at (14.45, 0.45) {$\mathbb{Z}^4$ ($16\times$ vol)};
 
-  \node[font=\scriptsize, text=twZinc] at (12.85, -0.18) {Dashed: first-order $O(V)$ scaling, solid: measured};
+  \node[font=\scriptsize, text=twZinc] at (12.50, -0.18) {Dashed: first-order $O(V)$, solid: measured (with SE)};
 \end{tikzpicture}
-\caption{Multi-step blocking and volume scaling from deterministic $\mathrm{SU}(2)$ simulations~\cite{pollard2026work}. (a)~Two-step Hurwitz RG trajectories $\beta_{\mathrm{eff}}^{(0)} \to \beta_{\mathrm{eff}}^{(1)} \to \beta_{\mathrm{eff}}^{(2)}$ labeled by bare $4/g_0^2$. (b)~Observed specific-heat peak ratios across $25\times$ ($D_4$) and $16\times$ ($\mathbb{Z}^4$) volume jumps stay $O(1)$, far below first-order $O(V)$ scaling.}
+\caption{Multi-step blocking and volume scaling from deterministic $\mathrm{SU}(2)$ simulations~\cite{pollard2026work}. (a)~Two-step Hurwitz RG trajectories $\beta_{\mathrm{eff}}^{(0)} \to \beta_{\mathrm{eff}}^{(1)} \to \beta_{\mathrm{eff}}^{(2)}$ labeled by bare $4/g_0^2$. (b)~Bracketed specific-heat peak ratios across $25\times$ ($D_4$) and $16\times$ ($\mathbb{Z}^4$) volume jumps stay $O(1)$, far below first-order $O(V)$ scaling.}
 \label{fig:two-step-fss}
 \end{figure}

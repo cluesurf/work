@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 #![deny(warnings)]
 
-//! Curved-space 4D `D_4` Regge heat-kernel, overlap/Wilson-Dirac Lichnerowicz sign audit,
+//! Curved-space 4D conformal `D_4` heat-kernel, overlap/Wilson-Dirac Lichnerowicz sign audit,
 //! exact Sakharov-Kabat Standard Model spin-sum table, and local vs nonlocal 3-body
 //! modular-Hamiltonian weight audit.
 

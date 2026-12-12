@@ -28,7 +28,7 @@ M_{q_5}^\top M_{q_5} \;=\; 5 I_4,
 Comparing $M_{q_5}$ against standard hypercubic factor-two blocking $M_{\mathbb{Z}^4} = 2 I_4$ ($\det = 16$, scale step $2$) reveals an immediate geometric advantage. Because $\det(M_{q_5}) = 25 = 1 + 24$, each coarse Voronoi cell in $D_4 / M_{q_5} D_4$ decomposes with zero boundary ties into one center site plus its exact $24$-site nearest-neighbor coordination shell. The linear scale factor is $\sqrt{5} \approx 2.2361$, lying strictly between $2$ and $9/4$, so every coarse step remains closely matched to standard factor-two blocking while rotating both $(x_0, x_1)$ and $(x_2, x_3)$ planes simultaneously by $\theta_5 = \arctan 2 \approx 63.435^\circ$.
 
 \needspace{4\baselineskip}
-\begin{theorem}[Hurwitz Norm-5 Geometry and Parity Preservation]
+\begin{theorem}[Hurwitz Norm-5 Geometry]
 \label{thm:hurwitz-geom}
 Let $M_{q_5}$ be given by~\eqref{eq:mat-q5} and $M_{\mathbb{Z}^4} = 2 I_4$. Then:
 \begin{enumerate}
@@ -44,7 +44,7 @@ Matrix orthogonality and determinants follow directly from~\eqref{eq:mat-q5}. Su
 \label{eq:parity-id}
 \sum_{\mu=0}^3 (M_{q_5} x)_\mu \;=\; 3 \sum_{\mu=0}^3 x_\mu - 4 x_1 - 4 x_3,
 \end{equation}
-whose parity matches $\sum_\mu x_\mu \pmod{2}$ identically. Since $4 < 5 < 81/16$, monotonicity of the square root yields $2 < \sqrt{5} < 9/4$, and $-3/5 \notin \{-1, -1/2, 0, 1/2, 1\}$ is verified directly~\cite{pollard2026work}.
+whose parity matches the coordinate sum modulo~$2$ identically. Since $4 < 5 < 81/16$, monotonicity of the square root yields $2 < \sqrt{5} < 9/4$, and $-3/5 \notin \{-1, -1/2, 0, 1/2, 1\}$ is verified directly~\cite{pollard2026work}.
 \end{proof}
 
 \subsection{Infinite-Order Rotations}
@@ -52,9 +52,9 @@ whose parity matches $\sum_\mu x_\mu \pmod{2}$ identically. Since $4 < 5 < 81/16
 Excluding $\cos(2\theta_5) = -3/5$ from Niven's rational cosines indicates irrationality of $\theta_5 / \pi$, yet an elementary integer recurrence proves strict infinite order directly inside $\mathrm{SO}(4)$ without invoking cyclotomic number theory. The same elementary method extends immediately to higher prime scales such as $p = 13$ with $q_{13} = 2 + 3i$.
 
 \needspace{4\baselineskip}
-\begin{theorem}[Strict Infinite Order of Norm-5 and Norm-13 Blocking Rotations]
+\begin{theorem}[Infinite-Order Rotations]
 \label{thm:infinite-order}
-Define the Gaussian integer sequences $(a_n^{(5)}, b_n^{(5)})$ for $(3 + 4i)^n$ and $(a_n^{(13)}, b_n^{(13)})$ for $(5 + 12i)^n$ by $(a_0, b_0) = (1, 0)$ and
+Let the Gaussian integer sequences $(a_n^{(5)}, b_n^{(5)})$ for $(3 + 4i)^n$ and $(a_n^{(13)}, b_n^{(13)})$ for $(5 + 12i)^n$ be given by $(a_0, b_0) = (1, 0)$ and
 \begin{equation}
 \label{eq:gauss-rec}
 \begin{aligned}
@@ -62,24 +62,69 @@ a_{n+1}^{(5)} &= 3 a_n^{(5)} - 4 b_n^{(5)}, &\qquad b_{n+1}^{(5)} &= 4 a_n^{(5)}
 a_{n+1}^{(13)} &= 5 a_n^{(13)} - 12 b_n^{(13)}, &\qquad b_{n+1}^{(13)} &= 12 a_n^{(13)} + 5 b_n^{(13)}.
 \end{aligned}
 \end{equation}
-Let $R_{q_5} = 5^{-1/2} M_{q_5} \in \mathrm{SO}(4)$ and $R_{q_{13}} = 13^{-1/2} M_{q_{13}} \in \mathrm{SO}(4)$, where $M_{q_{13}}$ is the block-diagonal left-multiplication matrix of $q_{13} = 2 + 3i$. Then for every integer $n \ge 1$:
+Let $M_{q_{13}}$ be the block-diagonal left-multiplication matrix of $q_{13} = 2 + 3i$, and define $R_{q_5} = 5^{-1/2} M_{q_5}$ and $R_{q_{13}} = 13^{-1/2} M_{q_{13}}$. Then $\det(M_{q_{13}}) = 169$, both $R_{q_5}$ and $R_{q_{13}}$ lie in $\mathrm{SO}(4)$ ($R R^\top = I_4$, $\det R = 1$), and for every integer $n \ge 1$:
 \begin{enumerate}
-\item $(a_n^{(5)})^2 + (b_n^{(5)})^2 = 25^n$, with $a_n^{(5)} \equiv 3 \pmod{5}$ and $b_n^{(5)} \equiv 4 \pmod{5}$, so $(a_n^{(5)} / 5^n,\, b_n^{(5)} / 5^n) \ne (1, 0)$.
-\item $(a_n^{(13)})^2 + (b_n^{(13)})^2 = 169^n$, with $a_n^{(13)} + 5 b_n^{(13)} \equiv 0 \pmod{13}$ and $b_n^{(13)} \not\equiv 0 \pmod{13}$, so $(a_n^{(13)} / 13^n,\, b_n^{(13)} / 13^n) \ne (1, 0)$.
-\item $R_{q_5}^n \ne I_4$ and $R_{q_{13}}^n \ne I_4$, so $\{R_{q_5}^n : n \in \mathbb{Z}\}$ and $\{R_{q_{13}}^n : n \in \mathbb{Z}\}$ generate infinite dense subgroups of $\mathrm{SO}(2) \subset \mathrm{SO}(4)$.
+\item For $p = 5$, the norm and residue invariants
+\[
+\bigl(a_n^{(5)}\bigr)^2 + \bigl(b_n^{(5)}\bigr)^2 \;=\; 25^n,
+\qquad
+a_n^{(5)} \equiv 3 \pmod{5},
+\qquad
+b_n^{(5)} \equiv 4 \pmod{5}
+\]
+force the normalized pair $(a_n^{(5)} / 5^n,\, b_n^{(5)} / 5^n)$ away from $(1, 0)$.
+\item For $p = 13$, the norm and congruence invariants
+\[
+\bigl(a_n^{(13)}\bigr)^2 + \bigl(b_n^{(13)}\bigr)^2 \;=\; 169^n,
+\qquad
+a_n^{(13)} + 5 b_n^{(13)} \equiv 0 \pmod{13},
+\qquad
+b_n^{(13)} \not\equiv 0 \pmod{13}
+\]
+force the normalized pair $(a_n^{(13)} / 13^n,\, b_n^{(13)} / 13^n)$ away from $(1, 0)$.
+\item $R_{q_5}^n \ne I_4$ and $R_{q_{13}}^n \ne I_4$, so $R_{q_5}$ and $R_{q_{13}}$ have strict infinite order inside the Abelian subgroup $\mathrm{SO}(2) \subset \mathrm{SO}(4)$.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-The norm identities follow by induction from $(3a - 4b)^2 + (4a + 3b)^2 = 25(a^2 + b^2)$ and $(5a - 12b)^2 + (12a + 5b)^2 = 169(a^2 + b^2)$. For $p = 5$, base step $n = 1$ gives $(3, 4) \equiv (3, 4) \pmod{5}$, and the inductive step satisfies $3 \cdot 3 - 4 \cdot 4 = -7 \equiv 3 \pmod{5}$ and $4 \cdot 3 + 3 \cdot 4 = 24 \equiv 4 \pmod{5}$, forcing $b_n^{(5)} \ne 0$. For $p = 13$, base step $n = 1$ gives $a_1^{(13)} + 5 b_1^{(13)} = 65 \equiv 0 \pmod{13}$ and $b_1^{(13)} = 12 \not\equiv 0 \pmod{13}$. In the inductive step, $(5a - 12b) + 5(12a + 5b) = 13(5a + b) \equiv 0 \pmod{13}$, while the linear identity
-\begin{equation}
-\label{eq:mod13-inv}
-b \;=\; 4(12a + 5b) - 48(a + 5b) + 13 \cdot 17\, b
-\end{equation}
-shows that $13 \mid (12a + 5b)$ and $13 \mid (a + 5b)$ would force $13 \mid b$, contradicting the induction hypothesis. For Part~(3), squaring gives $M_{q_5}^2 = \mathrm{blockRot}(-3, 4)$ and $M_{q_{13}}^2 = \mathrm{blockRot}(-5, 12)$. Writing $M_{q_5}^{2n} = \mathrm{blockRot}(u_n, v_n)$ and $M_{q_{13}}^{2n} = \mathrm{blockRot}(\tilde{u}_n, \tilde{v}_n)$, analogous inductions show $u_n + 2 v_n \equiv 0 \pmod{5}$ with $v_n \bmod 5 \in \{1, 4\}$, and $\tilde{u}_n - 5 \tilde{v}_n \equiv 0 \pmod{13}$ with $\tilde{v}_n \not\equiv 0 \pmod{13}$. If $R_{q_p}^n = I_4$ for some $n \ge 1$, then $R_{q_p}^{2n} = I_4$ would force the $(1, 0)$ entry $p^{-n} v_n = 0$ (or $p^{-n} \tilde{v}_n = 0$), a contradiction~\cite{pollard2026work}.
+Direct evaluation gives $\det(M_{q_{13}}) = 169$, $R_{q_5} R_{q_5}^\top = R_{q_{13}} R_{q_{13}}^\top = I_4$, and $\det(R_{q_5}) = \det(R_{q_{13}}) = 1$. The norm identities follow by induction from
+\begin{align*}
+(3a - 4b)^2 + (4a + 3b)^2 &= 25(a^2 + b^2), \\
+(5a - 12b)^2 + (12a + 5b)^2 &= 169(a^2 + b^2).
+\end{align*}
+For $p = 5$, the base step $n = 1$ gives $(3, 4) \equiv (3, 4) \pmod{5}$, and the inductive step preserves the residue class modulo~$5$,
+\[
+3 \cdot 3 - 4 \cdot 4 = -7 \equiv 3 \pmod{5},
+\qquad
+4 \cdot 3 + 3 \cdot 4 = 24 \equiv 4 \pmod{5},
+\]
+forcing $b_n^{(5)} \ne 0$. For $p = 13$, the base step $n = 1$ satisfies
+\[
+a_1^{(13)} + 5 b_1^{(13)} \;=\; 65 \equiv 0 \pmod{13},
+\qquad
+b_1^{(13)} \;=\; 12 \not\equiv 0 \pmod{13},
+\]
+and the inductive step obeys
+\begin{align*}
+(5a - 12b) + 5(12a + 5b) &= 13(5a + b) \equiv 0 \pmod{13}, \\
+b &= 4(12a + 5b) - 48(a + 5b) + 13 \cdot 17\, b,
+\end{align*}
+so $13 \mid (12a + 5b)$ and $13 \mid (a + 5b)$ would force $13 \mid b$, contradicting the induction hypothesis. For Part~(3), squaring yields block-rotation matrices
+\[
+M_{q_5}^2 = \mathrm{blockRot}(-3, 4),
+\qquad
+M_{q_{13}}^2 = \mathrm{blockRot}(-5, 12).
+\]
+Writing $M_{q_5}^{2n} = \mathrm{blockRot}(u_n, v_n)$ and $M_{q_{13}}^{2n} = \mathrm{blockRot}(\tilde{u}_n, \tilde{v}_n)$, analogous inductions show
+\[
+u_n + 2 v_n \equiv 0 \pmod{5}, \quad v_n \bmod 5 \in \{1, 4\},
+\qquad
+\tilde{u}_n - 5 \tilde{v}_n \equiv 0 \pmod{13}, \quad \tilde{v}_n \not\equiv 0 \pmod{13}.
+\]
+If $R_{q_p}^n = I_4$ for some $n \ge 1$, then $R_{q_p}^{2n} = I_4$ would force the $(1, 0)$ entry $p^{-n} v_n = 0$ (or $p^{-n} \tilde{v}_n = 0$), a contradiction~\cite{pollard2026work}.
 \end{proof}
 
-Infinite order eliminates the periodic axis lock-in that plagues both $\mathbb{Z}^4$ factor-two blocking and pure-imaginary $D_4$ maps (such as $q = i + 2j$, where $q^2 = -5$ returns to the initial axes every four steps). Because $R_{q_5}^n$ visits a dense set of $\mathrm{SO}(2) \subset \mathrm{SO}(4)$ orientations under iteration, residual higher-order $O(a^4)$ lattice harmonics are continually rotated rather than coherently amplified along fixed coordinate axes.
+Infinite order eliminates the periodic axis lock-in that plagues both $\mathbb{Z}^4$ factor-two blocking and pure-imaginary $D_4$ maps (such as $q = i + 2j$, where $q^2 = -5$ returns to the initial axes every four steps). By Kronecker's theorem, the infinite-order orbits $\{R_{q_5}^n\}$ and $\{R_{q_{13}}^n\}$ are topologically dense inside the one-dimensional Abelian subgroup $\mathrm{SO}(2) \subset \mathrm{SO}(4)$ that rotates the $(x_0, x_1)$ and $(x_2, x_3)$ planes simultaneously. Iterating a single generator $q_5 = 1 + 2i$ leaves those two coordinate $2$-planes invariant. Achieving full four-dimensional $\mathrm{SO}(4)$ orientation mixing across all planes requires alternating non-commuting left and right Hurwitz primes (such as $1 + 2i$ and $1 + 2j$), which preserve $D_4$ identically by the same arithmetic mechanism.
 
 \begin{figure}[tb]
 \centering
@@ -91,7 +136,7 @@ Infinite order eliminates the periodic axis lock-in that plagues both $\mathbb{Z
   \node[anchor=west, font=\small\bfseries, text=twZincInk] at (0.05, 4.72) {(a) Norm-5 Block ($25 = 1 + 24$)};
 
   % Fine grid dots in (x0, x1) projection
-  \foreach \gx in {0,...,5} {
+  \foreach \gx in {0,...,4} {
     \foreach \gy in {0,...,4} {
       \fill[twZincRule] (0.65 + 0.88*\gx, 0.45 + 0.85*\gy) circle (1.3pt);
     }
@@ -108,8 +153,8 @@ Infinite order eliminates the periodic axis lock-in that plagues both $\mathbb{Z
   \fill[twBlue] (1.41, 1.95) circle (3.2pt);
   \node[anchor=north east, font=\scriptsize\bfseries, text=twBlue] at (1.36, 1.85) {$x_0$};
   \fill[twViolet] (3.06, 2.58) circle (3.2pt);
-  \node[anchor=south west, font=\scriptsize\bfseries, text=twViolet] at (3.65, 3.45) {$x_0 + M_{q_5} r_k$};
-  \draw[twViolet, line width=0.6pt] (3.62, 3.50) -- (3.12, 2.66);
+  \node[anchor=south west, font=\scriptsize\bfseries, text=twViolet, fill=white, inner sep=1pt] at (3.72, 3.48) {$x_0 + M_{q_5} r_k$};
+  \draw[twViolet, line width=0.6pt] (3.70, 3.52) -- (3.12, 2.66);
 
   % Single-crossing 3-step path (emerald)
   \draw[twEmerald, ->, line width=1.45pt] (1.41, 1.95) -- (1.96, 2.30);
@@ -120,10 +165,10 @@ Infinite order eliminates the periodic axis lock-in that plagues both $\mathbb{Z
 
   % Coarse basis vector annotation
   \draw[twZincInk, ->, line width=0.85pt, dashed] (1.41, 1.95) -- (3.06, 2.58);
-  \node[anchor=west, font=\scriptsize\bfseries, text=twEmerald] at (4.42, 2.75) {15 shortest paths};
-  \node[anchor=west, font=\scriptsize, text=twEmerald] at (4.42, 2.32) {3 steps, 1 crossing};
-  \node[anchor=west, font=\scriptsize, text=twZinc] at (4.42, 1.15) {Scale $\sqrt{5} \approx 2.236$};
-  \node[anchor=west, font=\scriptsize, text=twZinc] at (4.42, 0.72) {Angle $\theta_5 = \arctan 2$};
+  \node[anchor=west, font=\scriptsize\bfseries, text=twEmerald] at (4.50, 2.75) {15 shortest paths};
+  \node[anchor=west, font=\scriptsize, text=twEmerald] at (4.50, 2.32) {3 steps, 1 crossing};
+  \node[anchor=west, font=\scriptsize, text=twZinc] at (4.50, 1.15) {Scale $\sqrt{5} \approx 2.236$};
+  \node[anchor=west, font=\scriptsize, text=twZinc] at (4.50, 0.72) {Angle $\theta_5 = \arctan 2$};
 
   % Vertical separator
   \draw[twZincRule, line width=0.5pt] (8.10, -0.20) -- (8.10, 4.85);
@@ -176,7 +221,7 @@ Infinite order eliminates the periodic axis lock-in that plagues both $\mathbb{Z
 Rotating the lattice under $R_{q_p}$ only preserves $D_4$'s improved discretization if its quartic rotational isotropy survives arbitrary $\mathrm{SO}(4)$ rotations. The $24$ roots of $D_4$ form a spherical $5$-design on the three-sphere of radius $\sqrt{2}$, meaning that their fourth-order moment tensor is strictly $\mathrm{O}(4)$-invariant. We formalize the exact invariance of this design under every scaled-orthogonal transformation over $\mathbb{R}$ and $\mathbb{Q}$.
 
 \needspace{4\baselineskip}
-\begin{theorem}[$D_4$ Spherical 5-Design Preservation under Hurwitz Rotations]
+\begin{theorem}[Spherical 5-Design Invariance]
 \label{thm:spherical5}
 Let $\mathcal{R}_{24}$ denote the $24$ minimal roots of $D_4$, and let $Q \in M_4(\mathbb{R})$ satisfy $Q Q^\top = c I_4$ for some scalar $c \in \mathbb{R}$. Set $r' = Q r$ for each $r \in \mathcal{R}_{24}$. Then:
 \begin{enumerate}
@@ -191,24 +236,45 @@ Let $\mathcal{R}_{24}$ denote the $24$ minimal roots of $D_4$, and let $Q \in M_
 \sum_{r \in \mathcal{R}_{24}} (r'_i)^4 \;=\; 3 \sum_{r \in \mathcal{R}_{24}} (r'_i)^2 (r'_j)^2,
 \end{equation}
 and the identical ratio holds over $\mathbb{Q}$ for every rational scaled-orthogonal matrix $Q \in M_4(\mathbb{Q})$.
-\item Both Hurwitz blocking rotations $R_{q_5}$ ($p = 5$) and $R_{q_{13}}$ ($p = 13$) satisfy $R R^\top = I_4$ and preserve~\eqref{eq:rot-quartic} and~\eqref{eq:rot-5design} with $c = 1$ at every iteration depth $n \ge 0$.
+\item For every integer iteration depth $n \ge 0$, both iterated Hurwitz powers $R_{q_5}^n$ and $R_{q_{13}}^n$ lie in $\mathrm{SO}(4)$ (satisfying $(R^n)(R^n)^\top = I_4$ and $\det(R^n) = 1$) and preserve~\eqref{eq:rot-quartic} and~\eqref{eq:rot-5design} with $c = 1$.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-Using $(Q r) \cdot k = r \cdot (Q^\top k)$ and the unrotated $D_4$ fourth-moment identity $\sum_{r \in \mathcal{R}_{24}} (r \cdot \tilde{k})^4 = 12 |\tilde{k}|^4$, we obtain
+Using $(Q r) \cdot k = r \cdot (Q^\top k)$ together with the unrotated $D_4$ fourth-moment identity
+\[
+\sum_{r \in \mathcal{R}_{24}} (r \cdot \tilde{k})^4 \;=\; 12 |\tilde{k}|^4,
+\]
+we obtain
 \begin{equation}
 \label{eq:transpose-norm}
 \sum_{r \in \mathcal{R}_{24}} (Q r \cdot k)^4 \;=\; 12 \bigl(|Q^\top k|^2\bigr)^2 \;=\; 12 \bigl(k^\top Q Q^\top k\bigr)^2 \;=\; 12 c^2 |k|^4.
 \end{equation}
-Evaluating~\eqref{eq:rot-quartic} at $k = e_i$, $k = e_j$, $k = e_i + e_j$, and $k = e_i - e_j$ ($i \ne j$) yields $\sum (r'_i)^4 = \sum (r'_j)^4 = 12 c^2$ and $\sum ((r'_i + r'_j)^4 + (r'_i - r'_j)^4) = 96 c^2$. Expanding $(a + b)^4 + (a - b)^4 = 2a^4 + 12 a^2 b^2 + 2b^4$ gives $12 \sum (r'_i)^2 (r'_j)^2 = 48 c^2$, hence~\eqref{eq:rot-5design}. Direct verification confirms $R_{q_5} R_{q_5}^\top = R_{q_{13}} R_{q_{13}}^\top = I_4$~\cite{pollard2026work}.
+Evaluating~\eqref{eq:rot-quartic} at $k = e_i$, $k = e_j$, $k = e_i + e_j$, and $k = e_i - e_j$ ($i \ne j$) yields
+\begin{align*}
+\sum_{r \in \mathcal{R}_{24}} (r'_i)^4 \;=\; \sum_{r \in \mathcal{R}_{24}} (r'_j)^4 &= 12 c^2, \\
+\sum_{r \in \mathcal{R}_{24}} \bigl((r'_i + r'_j)^4 + (r'_i - r'_j)^4\bigr) &= 96 c^2.
+\end{align*}
+Applying the binomial expansion gives
+\[
+(a + b)^4 + (a - b)^4 \;=\; 2a^4 + 12 a^2 b^2 + 2b^4
+\quad\Longrightarrow\quad
+12 \sum_{r \in \mathcal{R}_{24}} (r'_i)^2 (r'_j)^2 \;=\; 48 c^2,
+\]
+which yields~\eqref{eq:rot-5design}. For Part~(3), induction on $n \ge 0$ lifts $R R^\top = I_4$ and $\det R = 1$ to all powers $R^n$, whereupon Parts~(1) and~(2) apply at $c = 1$~\cite{pollard2026work}.
 \end{proof}
 
-By contrast, the $8$ nearest-neighbor vectors of $\mathbb{Z}^4$ satisfy $\sum e_\mu^4 = 2$ while $\sum e_\mu^2 e_\nu^2 = 0$ for $\mu \ne \nu$, violating the $3{:}1$ spherical $5$-design ratio maximally. Theorem~\ref{thm:spherical5} guarantees that every Hurwitz coarse lattice $M_{q_5}^n D_4$ retains exact $O(a^4)$ leading isotropy regardless of how many prime blocking steps are composed.
+By contrast, the $8$ nearest-neighbor vectors of $\mathbb{Z}^4$ satisfy
+\[
+\sum_{e \in \mathbb{Z}^4_{\mathrm{nn}}} e_\mu^4 \;=\; 2,
+\qquad
+\sum_{e \in \mathbb{Z}^4_{\mathrm{nn}}} e_\mu^2 e_\nu^2 \;=\; 0 \quad (\mu \ne \nu),
+\]
+violating the $3{:}1$ spherical $5$-design ratio maximally. Theorem~\ref{thm:spherical5} guarantees that every Hurwitz coarse lattice $M_{q_5}^n D_4$ retains exact $O(a^4)$ leading isotropy regardless of how many prime blocking steps are composed.
 
 \subsection{Covariant Link Blocking}
 
-To block non-Abelian link variables $U(x, r) \in G$ ($G = \mathrm{SU}(2)$ or $\mathrm{SU}(3)$) from $D_4$ onto $M_{q_5} D_4$ without gauge fixing, we construct each coarse link $V(X, R_k)$ along a coarse root $R_k = M_{q_5} r_k$ ($|R_k|^2 = 10$) from all shortest fine-lattice paths connecting $X$ to $X + R_k$. Since $|r|^2 = 2$, the triangle inequality rules out $1$-step and $2$-step paths ($|r_1 + r_2|^2 \le 8 < 10$), making $3$-step paths strictly minimal. Direct enumeration over the $24$ roots of $D_4$ reveals that every coarse root $R_k$ admits exactly $15$ shortest $3$-step paths $(d_1, d_2, d_3)$ summing to $R_k$. On the finite torus $T_{625} = D_4 / M_{q_5}^2 D_4$ ($625$ fine sites covering $25$ coarse blocks), every single one of these $15$ paths starts at center $x_0 \in B(X)$, takes its first step to a neighbor $x_1 \in B(X)$, crosses the Voronoi boundary once to $x_2 \in B(X + R_k)$, and arrives at center $x_3 = X + R_k$ (Figure~\ref{fig:hurwitz-geometry}a).
+To block non-Abelian link variables $U(x, r) \in G$ ($G = \mathrm{SU}(2)$ or $\mathrm{SU}(3)$) from $D_4$ onto $M_{q_5} D_4$ without gauge fixing, we construct each coarse link $V(X, R_k)$ along a coarse root $R_k = M_{q_5} r_k$ ($|R_k|^2 = 10$) from all shortest fine-lattice paths connecting $X$ to $X + R_k$. Since $|r|^2 = 2$, the triangle inequality rules out $1$-step and $2$-step paths ($|r_1 + r_2|^2 \le 8 < 10$), making $3$-step paths strictly minimal. Direct deterministic enumeration in Rust over the $24$ roots of $D_4$ confirms that every coarse root $R_k$ admits exactly $15$ shortest $3$-step paths $(d_1, d_2, d_3)$ summing to $R_k$, and that on the finite torus $T_{625} = D_4 / M_{q_5}^2 D_4$ ($625$ fine sites covering $25$ coarse blocks), every cell forms an exact $25$-site Voronoi block with zero ties and every one of the $15$ paths starts at $x_0 \in B(X)$, steps to $x_1 \in B(X)$, crosses the Voronoi boundary once to $x_2 \in B(X + R_k)$, and arrives at $x_3 = X + R_k$ (Figure~\ref{fig:hurwitz-geometry}a).
 
 Forming the equal-weight parallel sum over these $15$ paths and projecting back to the gauge group defines the Hurwitz norm-$5$ block-spin link
 \begin{equation}
@@ -217,7 +283,7 @@ W(X, R_k) \;=\; \sum_{p = 1}^{15} U(x_0, d_1^{(p)})\, U(x_1^{(p)}, d_2^{(p)})\, 
 \qquad
 V(X, R_k) \;=\; \Pi_G\bigl(W(X, R_k)\bigr).
 \end{equation}
-For $G = \mathrm{SU}(2)$, identifying unit quaternions with $\mathrm{SU}(2)$ makes $\Pi_{\mathrm{SU}(2)}(W) = W / |W|$ exact and manifestly covariant. For $G = \mathrm{SU}(3)$, we use the gauge-covariant polar projection computed via scaled Newton-Schulz iteration,
+For $G = \mathrm{SU}(2)$, identifying unit quaternions with $\mathrm{SU}(2)$ makes $\Pi_{\mathrm{SU}(2)}(W) = W / |W|$ exact and manifestly covariant. For $G = \mathrm{SU}(3)$, we use the gauge-covariant polar projection computed via scaled Newton--Schulz iteration,
 \begin{equation}
 \label{eq:su3-polar}
 \Pi_{\mathrm{SU}(3)}(W) \;=\; (\det H)^{-1/3} H,
@@ -226,12 +292,16 @@ H \;=\; W(W^\dagger W)^{-1/2},
 \qquad
 H_{m+1} \;=\; \frac{1}{2} H_m \bigl(3 I_3 - H_m^\dagger H_m\bigr).
 \end{equation}
-Because the Frobenius norm, every Newton-Schulz step, and $\det H$ commute with left and right multiplication by $\Omega \in \mathrm{SU}(3)$, $\Pi_{\mathrm{SU}(3)}$ is strictly gauge-covariant on every non-singular path sum.
+Because the Frobenius norm, every Newton--Schulz step, and $\det H$ commute with left and right multiplication by $\Omega \in \mathrm{SU}(3)$, $\Pi_{\mathrm{SU}(3)}$ is strictly gauge-covariant on every non-singular path sum.
 
 \needspace{4\baselineskip}
-\begin{theorem}[Exact Local Gauge Covariance of Blocked Link Sums]
+\begin{theorem}[Local Gauge Covariance]
 \label{thm:gauge-cov}
-Let $U(x, r) \mapsto \Omega(x) U(x, r) \Omega(x + r)^{-1}$ be an arbitrary local gauge transformation valued in a group $G$ embedded in an associative ring $R$. Then:
+Consider an arbitrary local gauge transformation valued in a group $G$ embedded in an associative ring $R$,
+\[
+U(x, r) \;\mapsto\; \Omega(x)\, U(x, r)\, \Omega(x + r)^{-1}.
+\]
+Then:
 \begin{enumerate}
 \item Every $2$-step link product, every $3$-step Hurwitz Voronoi-bridge path product, and every closed $3$-edge $D_4$ triangle plaquette transforms strictly covariantly by endpoint conjugation:
 \begin{equation}
@@ -240,7 +310,11 @@ U_1' U_2' U_3' \;=\; \Omega_0 (U_1 U_2 U_3) \Omega_3^{-1},
 \qquad
 U_{\triangle}' \;=\; \Omega_0 U_{\triangle} \Omega_0^{-1}.
 \end{equation}
-\item For any central weights $w_1, \dots, w_n \in R$ commuting with $\Omega_0$, the parallel $3$-step sum transforms as $W'(X, R_k) = \Omega(X) W(X, R_k) \Omega(X + R_k)^{-1}$.
+\item For any central weights $w_1, \dots, w_n \in R$ commuting with $\Omega_0$, the parallel $3$-step sum transforms covariantly by endpoint conjugation,
+\begin{equation}
+\label{eq:cov-sum}
+W'(X, R_k) \;=\; \Omega(X)\, W(X, R_k)\, \Omega(X + R_k)^{-1}.
+\end{equation}
 \end{enumerate}
 \end{theorem}
 
@@ -248,4 +322,4 @@ U_{\triangle}' \;=\; \Omega_0 U_{\triangle} \Omega_0^{-1}.
 Adjacent interior factors $\Omega(x_1)^{-1} \Omega(x_1) = 1$ and $\Omega(x_2)^{-1} \Omega(x_2) = 1$ cancel by associativity on every path, and linearity pulls $\Omega_0$ on the left and $\Omega_3^{-1}$ on the right outside the sum whenever $w_k \Omega_0 = \Omega_0 w_k$~\cite{pollard2026work}.
 \end{proof}
 
-Deterministic numerical tests across all $300$ coarse links of $T_{625}$ under random Haar local gauge transformations confirm Theorem~\ref{thm:gauge-cov} to machine precision: maximum Frobenius covariance error is $2.01 \times 10^{-15}$ for $\mathrm{SU}(2)$ and $9.50 \times 10^{-16}$ for $\mathrm{SU}(3)$ (with unitarity error $6.77 \times 10^{-16}$ and $\det = 1$ error $5.55 \times 10^{-16}$). Iterating the same map twice on the three-level nested torus $T_{15625} \to T_{625} \to T_{25}$ ($D_4 / M_{q_5}^3 D_4$, Section~\ref{sec:mc}) yields a two-step $\mathrm{SU}(2)$ covariance error of $6.62 \times 10^{-15}$~\cite{pollard2026work}.
+Lean~4 certifies the abstract $n$-path covariance identity of Theorem~\ref{thm:gauge-cov} over arbitrary associative rings, while deterministic Rust tests verify the concrete $25$-site Voronoi partition, the $15$ shortest $3$-step paths per coarse link, and the projected coarse links across all $300$ coarse links of $T_{625}$ under random Haar local gauge transformations to machine precision: maximum Frobenius covariance error is $2.01 \times 10^{-15}$ for $\mathrm{SU}(2)$ and $9.50 \times 10^{-16}$ for $\mathrm{SU}(3)$ (with unitarity error $6.77 \times 10^{-16}$ and $\det = 1$ error $5.55 \times 10^{-16}$). Iterating the same map twice on the three-level nested torus $T_{15625} \to T_{625} \to T_{25}$ ($D_4 / M_{q_5}^3 D_4$, Section~\ref{sec:mc}) yields a two-step $\mathrm{SU}(2)$ covariance error of $6.62 \times 10^{-15}$~\cite{pollard2026work}.

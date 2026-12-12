@@ -6,8 +6,8 @@
 // Four dynamical physics audits:
 //   1. Exact Analytic Overlap + Luscher-Barrier HMC Engine (D_4 vs Z^4):
 //      - Smooth Luscher-barrier gauge action S_b(U) + unmodified Wilson control (eps_b = inf)
-//      - Exact symplectic geodesic leapfrog HMC for quenched S_b and phase-quenched unquenched
-//        overlap S_b - (1/2) log det(D_ov(mu)^dag D_ov(mu)) via exact Daleckii-Krein / Loewner
+//      - Exact symplectic geodesic leapfrog HMC for quenched S_b and vector-like unquenched
+//        overlap S_b - (1/2) log det(D_ov(mu)^dag D_ov(mu)) = S_b - log |det D_ov| via exact Daleckii-Krein / Loewner
 //        divided-difference forces in the H_W eigenbasis (s_tau(lambda) = tanh(tau lambda))
 //      - Madras-Sokal tau_int, N_eff, blocked jackknife errors, Creutz <exp(-Delta H)>, and
 //        exact determinant-reweighting cross-check (quenched reweighted vs unquenched HMC)
@@ -1193,7 +1193,7 @@ struct OverlapEval {
 }
 
 /// Evaluates the smooth overlap operator `D_ov(mu) = ((1+mu)/2) I + ((1-mu)/2) gamma_5 tanh(tau H_W)`,
-/// its phase-quenched fermion action `S_f = -(1/2) log det(D_ov^dag D_ov) = -log |det D_ov|`,
+/// its vector-like Dirac fermion action `S_f = -(1/2) log det(D_ov^dag D_ov) = -log |det D_ov|`,
 /// and (when `need_force` is true) its exact analytic Daleckii-Krein / Loewner HMC force.
 fn eval_overlap_action_and_force(
     lat: &Lattice4D,
@@ -5486,7 +5486,7 @@ mod tests {
     }
 
     /// Verifies Pfaffian sign-problem onset across coupling roughness: near-unity phase at smooth
-    /// barrier coupling and measurable |<exp(i theta)>_pq| < 0.999 degradation at rough coupling.
+    /// barrier coupling and measurable quenched |<exp(i theta)>_q| < 0.999 degradation at rough coupling.
     #[test]
     fn test_sign_problem_roughness_onset_measured() {
         let d4_ref = prepare_free_vacuum_ref(&Lattice4D::new(true, [2, 2, 2, 2]), 1.0);

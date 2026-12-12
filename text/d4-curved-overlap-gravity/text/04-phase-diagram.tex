@@ -43,11 +43,15 @@ All identities follow from rational polynomial arithmetic and linear order reduc
 \needspace{4\baselineskip}
 \begin{theorem}[Scalar Sign Cancellation]
 \label{thm:scalar-cancel}
-Combine a bare repulsive overlap kernel $N_{\mathrm{bare}} < 0$ with $N_s$ real scalars of nonminimal coupling $\xi_H$, defining $N_{\mathrm{eff}} = N_{\mathrm{bare}} + N_s(1 - 6\xi_H)$. Then conformal scalars ($\xi_H = 1/6$) leave $N_{\mathrm{eff}} = N_{\mathrm{bare}}$ unchanged, minimal scalars ($\xi_H = 0$) restore strict attraction ($N_{\mathrm{eff}} > 0$) if and only if $N_s > -N_{\mathrm{bare}}$, and for any sub-conformal coupling $\xi_H < 1/6$,
+Combine a bare repulsive overlap kernel $N_{\mathrm{bare}} < 0$ with $N_s$ real scalars of nonminimal coupling $\xi_H$:
 \begin{equation}
 \label{eq:cancel-threshold}
-N_{\mathrm{eff}} > 0 \iff N_s > \frac{-N_{\mathrm{bare}}}{1 - 6\xi_H}.
+N_{\mathrm{eff}} \;=\; N_{\mathrm{bare}} + N_s(1 - 6\xi_H),
+\qquad
+N_{\mathrm{eff}} > 0 \iff N_s > \frac{-N_{\mathrm{bare}}}{1 - 6\xi_H}
+\quad (\xi_H < 1/6).
 \end{equation}
+Then conformal scalars ($\xi_H = 1/6$) leave $N_{\mathrm{eff}} = N_{\mathrm{bare}}$ unchanged, minimal scalars ($\xi_H = 0$) restore strict attraction ($N_{\mathrm{eff}} > 0$) if and only if $N_s > -N_{\mathrm{bare}}$, and the displayed threshold governs every sub-conformal coupling $\xi_H < 1/6$.
 \end{theorem}
 
 \begin{proof}
@@ -66,7 +70,13 @@ For any $N_f, N_g, N_s, \xi_H, n_{\mathrm{ov}} \in \mathbb{Q}$ with $N_s > 0$ an
 \end{equation}
 Then:
 \begin{enumerate}
-\item $N_{\mathrm{eff}}^{\mathrm{total}}(N_f, N_g, N_s, \xi_H, n_{\mathrm{ov}}; c_g) > 0 \iff \xi_H < \xi_H^{\mathrm{crit}}$, with exact vanishing at $\xi_H = \xi_H^{\mathrm{crit}}$.
+\item Positivity of~\eqref{eq:unified-neff} is governed directly by~\eqref{eq:xi-crit}, with exact vanishing at $\xi_H = \xi_H^{\mathrm{crit}}$:
+\begin{equation}
+\label{eq:unified-pos}
+N_{\mathrm{eff}}^{\mathrm{total}}(N_f, N_g, N_s, \xi_H, n_{\mathrm{ov}}; c_g) > 0
+\;\iff\;
+\xi_H < \xi_H^{\mathrm{crit}}.
+\end{equation}
 \item Including the Kabat gauge contact term ($c_g = -4$ versus $c_g = +2$) lowers $N_{\mathrm{eff}}^{\mathrm{total}}$ by $6 N_g$ and shifts the critical phase boundary downward by the exact ratio
 \begin{equation}
 \label{eq:kabat-shift}
@@ -74,12 +84,22 @@ Then:
 \;=\;
 \xi_H^{\mathrm{crit}}(c_g = +2) - \frac{N_g}{N_s}.
 \end{equation}
-\item At the continuum Dirac value $n_{\mathrm{ov}} = 2$ with Kabat contact ($c_g = -4$), the five benchmark matter spectra listed in Table~\ref{tab:phase-spectra} have exact rational thresholds $\xi_H^{\mathrm{crit}} = \tfrac{1}{24}$ (minimal SM), $\tfrac{1}{6}$ (SM + $3\nu_R$), $-\tfrac{1}{12}$ (minimal $\mathrm{SU}(5)$), $-\tfrac{5}{58}$ (minimal $\mathrm{SO}(10)$), and $\tfrac{13}{96}$ (scalar-augmented SM).
+\item At the continuum Dirac value $n_{\mathrm{ov}} = 2$ with Kabat contact ($c_g = -4$), the five benchmark matter spectra listed in Table~\ref{tab:phase-spectra} have exact rational thresholds $\xi_H^{\mathrm{crit}} = 1/24$ (minimal SM), $1/6$ (SM + $3\nu_R$), $-1/12$ (minimal $\mathrm{SU}(5)$), $-5/58$ (minimal $\mathrm{SO}(10)$), and $13/96$ (scalar-augmented SM).
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-Expanding the product $(6 N_s)(\xi_H^{\mathrm{crit}} - \xi_H)$ yields $N_s + N_f n_{\mathrm{ov}} + c_g N_g - 6 N_s \xi_H = N_{\mathrm{eff}}^{\mathrm{total}}$. Because $6 N_s > 0$, positivity is equivalent to $\xi_H < \xi_H^{\mathrm{crit}}$ and vanishing occurs at $\xi_H = \xi_H^{\mathrm{crit}}$. Subtracting~\eqref{eq:xi-crit} at $c_g = +2$ from $c_g = -4$ yields $(-6 N_g)/(6 N_s) = -N_g / N_s$. Substituting the five rational spectra into~\eqref{eq:xi-crit} at $n_{\mathrm{ov}} = 2$ completes the proof, formally verified in Lean~4~\cite{pollard2026work}.
+Expanding the threshold difference and comparing the two gauge conventions gives
+\[
+6 N_s\bigl(\xi_H^{\mathrm{crit}} - \xi_H\bigr)
+\;=\;
+N_s + N_f n_{\mathrm{ov}} + c_g N_g - 6 N_s \xi_H
+\;=\;
+N_{\mathrm{eff}}^{\mathrm{total}},
+\qquad
+\frac{-6 N_g}{6 N_s} \;=\; -\frac{N_g}{N_s}.
+\]
+Because $6 N_s > 0$, positivity is equivalent to $\xi_H < \xi_H^{\mathrm{crit}}$ with vanishing at equality, while subtracting~\eqref{eq:xi-crit} at $c_g = +2$ from $c_g = -4$ yields~\eqref{eq:kabat-shift}. Substituting the five rational spectra into~\eqref{eq:xi-crit} at $n_{\mathrm{ov}} = 2$ completes the proof, formally verified in Lean~4~\cite{pollard2026work}.
 \end{proof}
 
 \subsection{Matter Spectra}
