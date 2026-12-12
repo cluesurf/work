@@ -230,9 +230,9 @@ theorem eisRatIOverSqrt12_sq :
 -- [helper]
 theorem eisRatIOverSqrt3_conj :
     eisRatConj eisRatIOverSqrt3 = eisRatNeg eisRatIOverSqrt3 := by
-  apply Prod.ext <;>
-    (dsimp only [eisRatConj, eisRatNeg, eisRatIOverSqrt3, eisRatScale, eisRatSub,
-      eisRatOmega, eisRatOmegaSq]; norm_num)
+  dsimp only [eisRatConj, eisRatNeg, eisRatIOverSqrt3, eisRatScale, eisRatSub,
+    eisRatOmega, eisRatOmegaSq]
+  exact Prod.ext (by norm_num) (by norm_num)
 
 /-- Exact bare direction coin amplitude `a = (1 + ω) / 2 ∈ ℚ(ω)`. -/
 def coinA : EisRat :=
