@@ -1,0 +1,16 @@
+.DS_Store
+node_modules/
+target/
+.lake/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+tmp/
+.env
+.env.*
