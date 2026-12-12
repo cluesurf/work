@@ -90,7 +90,7 @@ LLAMA_BENCH="$(resolve_bin llama-bench)"
 LLAMA_TOKENIZE="$(resolve_bin llama-tokenize)"
 
 if [ -z "$LLAMA_PPL" ] || [ -z "$LLAMA_BENCH" ]; then
-  echo "WARN: llama-perplexity or llama-bench not found in PATH / --llama-bin-dir; llama.cpp rows will be marked skipped." >&2
+  echo "WARN: llama-perplexity or llama-bench not found in PATH / --llama-bin-dir. llama.cpp rows will be marked skipped." >&2
 fi
 
 find_gguf_for_quant() {
@@ -445,7 +445,7 @@ comparison = {
 
 def fmt(v, prec=4):
     if v is None:
-        return "—"
+        return "-"
     if isinstance(v, float):
         return f"{v:.{prec}f}"
     return str(v)
@@ -482,7 +482,7 @@ if metal_data and metal_data.get("kernels"):
         "",
         f"## 2. Apple Silicon Metal 3 Linear-Layer Kernel Benchmarks ({metal_data.get('gpu_device_name', 'Metal GPU')})",
         "",
-        "_Note: standalone linear-layer matrix timings (`M=1` decode and `M=4`/`M=16` batched GEMM); does not include attention KV-cache overhead._",
+        "_Note: standalone linear-layer matrix timings (`M=1` decode and `M=4`/`M=16` batched GEMM), excluding attention KV-cache overhead._",
         "",
         "| Shape | Batch M | Kernel | bpw | us / batch | us / tok | Eff. GB/s | GFLOP/s | Proj. Linear tok/s | Max Err vs CPU |",
         "| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
