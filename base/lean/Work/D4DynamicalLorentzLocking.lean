@@ -469,11 +469,11 @@ theorem thm_ddll_soliton_localization_vs_linear_dispersion_bound :
     (∀ {V : ℕ} (step : (Fin V → ℝ × ℝ) → (Fin V → ℝ × ℝ)),
       (∀ ψ : Fin V → ℝ × ℝ, totalL2NormSq (step ψ) = totalL2NormSq ψ) →
       ∀ (n : ℕ) (ψ : Fin V → ℝ × ℝ), totalL2NormSq (iterField step n ψ) = totalL2NormSq ψ) ∧
-    (∀ {V : ℕ} (hV : 0 < V) {N : ℝ} (_ : 0 < N),
+    (∀ {V : ℕ}, 0 < V → ∀ {N : ℝ}, 0 < N →
       ipr (uniformProfile V N) = 1 / (V : ℝ)) ∧
-    (∀ {V : ℕ} (hV : 0 < V) (ρ : Fin V → ℝ),
+    (∀ {V : ℕ}, 0 < V → ∀ (ρ : Fin V → ℝ),
       (∀ x : Fin V, 0 ≤ ρ x) → 0 < (∑ x : Fin V, ρ x) → 1 / (V : ℝ) ≤ ipr ρ) ∧
-    (∀ {V : ℕ} (hV : 0 < V) (ρ : Fin V → ℝ) (x0 : Fin V) {c0 N : ℝ},
+    (∀ {V : ℕ}, 0 < V → ∀ (ρ : Fin V → ℝ) (x0 : Fin V) {c0 N : ℝ},
       0 < c0 → 0 < N → 0 < (∑ x : Fin V, ρ x) →
       c0 * (∑ x : Fin V, ρ x) ≤ ρ x0 →
       1 < c0 ^ 2 * (V : ℝ) →

@@ -286,7 +286,7 @@ theorem swapFin_involutive {n : Nat} (a b i : Fin n) :
   unfold swapFin
   by_cases hia : i = a
   · subst hia
-    by_cases hba : b = a <;> simp [hba]
+    by_cases hbi : b = i <;> simp [hbi]
   · by_cases hib : i = b
     · subst hib
       simp [hia]
