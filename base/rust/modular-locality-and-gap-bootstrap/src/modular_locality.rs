@@ -555,7 +555,7 @@ fn decompose_pauli_joint_k_r(
         // Compute Tr(traceless * P) directly in O(dim):
         // P |col> = i^{y_count} (-1)^{popcount(col & z_mask)} |col ^ x_mask>
         // Wait: Y|0> = i|1>, Y|1> = -i|0>, which is (i * X * Z) |col> = i * (-1)^{col_bit} |col ^ 1>.
-        // Check: for col=0: i * (+1) |1> = i|1>; for col=1: i * (-1) |0> = -i|0>. EXACT!
+        // Check: for col=0, i * (+1) |1> = i|1>, and for col=1, i * (-1) |0> = -i|0>. EXACT.
         let phase = match y_count & 3 {
             0 => Complex64::new(1.0, 0.0),
             1 => Complex64::new(0.0, 1.0),
@@ -782,7 +782,7 @@ pub fn audit_modular_decompositions() -> Vec<ModularDecompRow> {
     // 3. D_4 clusters: K_4 (|A| = 2) and O_6 (|A| = 3 and |A| = 5 with interior r = 1 vertex!).
     let (k4_n, k4_edges, _) = d4_k4_edges();
     let (o6_n, o6_edges, o6_dists_from_0) = d4_o6_edges();
-    // On O_6, vertex 0 has antipode where o6_dists_from_0[v] == 2; put antipode in A^c so vertex 0 has r = 1!
+    // On O_6, vertex 0 has antipode where o6_dists_from_0[v] == 2, so putting antipode in A^c gives vertex 0 distance r = 1.
     let o6_antipode = o6_dists_from_0
         .iter()
         .position(|&d| d == 2)

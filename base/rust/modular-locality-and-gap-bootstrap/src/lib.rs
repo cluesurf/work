@@ -193,7 +193,7 @@ mod tests {
     #[test]
     fn heisenberg_frustration_defect_and_weyl_window() {
         let f_rows = audit_heisenberg_frustration_defect();
-        // L=4 embeds n in {1,2,3} (3 rows); L=6,8 embed n in {1,2,3,4} (4 rows each) -> 11 rows total.
+        // L=4 embeds n in {1,2,3} (3 rows), and L=6,8 embed n in {1,2,3,4} (4 rows each), giving 11 rows total.
         assert_eq!(f_rows.len(), 11);
         for r in &f_rows {
             assert!(r.anderson_holds);
@@ -266,7 +266,7 @@ mod tests {
             "expected high-T DeltaK_A concentrated at boundary r=0, got {}",
             l8_b02.boundary_r0_weight
         );
-        // O_6 A=5 has both r=0 boundary and r=1 interior; DeltaK_A at beta=0.2 must concentrate on r=0.
+        // O_6 A=5 has both r=0 boundary and r=1 interior, and DeltaK_A at beta=0.2 must concentrate on r=0.
         let o6_b02 = decomps
             .iter()
             .find(|r| {

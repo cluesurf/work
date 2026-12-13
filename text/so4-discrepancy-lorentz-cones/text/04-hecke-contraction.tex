@@ -1,0 +1,309 @@
+\section{Hecke Contraction}
+\label{sec:hecke-contraction}
+
+The single-axis obstruction disappears once one replaces a lone quaternion by an octahedrally balanced set of non-commuting Hurwitz quaternions. By Jacobi's four-square theorem, an odd prime $p$ admits $8(p+1)$ integer solutions to $w^2 + x^2 + y^2 + z^2 = p$. Selecting one representative per $\{\pm 1\}$ pair with canonical parity ($w > 0$ odd and $x, y, z$ even for $p \equiv 1 \pmod 4$, or $w \ge 0$ even and $x, y, z$ odd with positive leading imaginary entry when $w = 0$ for $p \equiv 3 \pmod 4$) yields the $p + 1$ Lubotzky-Phillips-Sarnak (LPS) Hurwitz generators $S_p$ \cite{lps1986,lps1987,sarnak1990}.
+
+For $p = 5$, this set consists of six symmetric quaternions evenly balanced across the three imaginary axes:
+\begin{equation}
+  S_5 = \bigl\{\, 1 \pm 2i,\; 1 \pm 2j,\; 1 \pm 2k \,\bigr\}.
+  \label{eq:s5-def}
+\end{equation}
+Normalizing each $q \in S_5$ to $R_q = L_q / \sqrt{5} \in \SO(4)$ defines the norm-five Hurwitz Hecke averaging operator $T_5$ on $4 \times 4$ matrices and on functions $f : \mathbb{R}^4 \to \mathbb{R}$:
+\begin{equation}
+  T_5(M) = \frac{1}{6} \sum_{q \in S_5} R_q M R_q^\top,
+  \qquad
+  (T_5 f)(k) = \frac{1}{6} \sum_{q \in S_5} f(R_q k).
+  \label{eq:t5-def}
+\end{equation}
+Closed under conjugation by the chiral octahedral group $O \subset \SO(3, \mathbb{Z})$ of order $24$ with no fixed imaginary axis, $T_5$ commutes with $O$ on every $\SO(3)$ harmonic space $V_j$ while contracting strictly inside unity.
+
+\subsection{Exact Rational Contraction}
+
+On both the traceless quadratic space $\Sym^2_0(\mathbb{R}^4)$ ($l = 2$, $j = 1$) and the $W(F_4)$-invariant degree-six harmonic $P_6$ ($l = 6$, the one-dimensional $A_2$ line in $V_3$), $T_5$ reduces to exact rational scalar multiplication.
+
+\begin{theorem}[Exact $S_5$ Hurwitz Hecke contraction on $\Sym^2_0(\mathbb{R}^4)$ and $P_6$]
+\label{thm:hecke-t5}
+Let $S_5$ and $T_5$ be the norm-five Hurwitz set \eqref{eq:s5-def} and averaging operator \eqref{eq:t5-def}.
+\begin{enumerate}
+  \item Every generator $R_q = L_q / \sqrt{5}$ ($q \in S_5$) satisfies $R_q^\top R_q = I_4$ and $\det R_q = 1$.
+  \item For every symmetric matrix $M \in \mathbb{R}^{4 \times 4}$, its traceless projection $M_0 = M - \frac{1}{4}(\Tr M) I_4$ contracts identically for every $n \in \mathbb{N}$ as
+  \begin{equation}
+    T_5^n(M_0) = \left(-\frac{1}{15}\right)^{\!n} M_0,
+    \qquad
+    \left(-\frac{1}{15}\right)^{\!2} = \frac{1}{225} < \frac{5}{9} = \left(\frac{2\sqrt{5}}{6}\right)^{\!2}.
+    \label{eq:t5-sym2}
+  \end{equation}
+  \item For every $k \in \mathbb{R}^4$ and every $n \in \mathbb{N}$, the $W(F_4)$-invariant degree-six harmonic $P_6$ contracts identically as
+  \begin{equation}
+    (T_5^n P_6)(k) = \left(-\frac{7}{25}\right)^{\!n} P_6(k),
+    \qquad
+    \left(-\frac{7}{25}\right)^{\!2} = \frac{49}{625} < \frac{5}{9},
+    \label{eq:t5-p6}
+  \end{equation}
+  yielding $|(-7/25)^n| < 1$ for every $n \ge 1$ and strictly defeating the $W(F_4)$ floor of Theorem~\ref{thm:wf4-floor}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Orthogonality follows from $L_q^\top L_q = 5 I_4$, and $\det(L_q / \sqrt{5}) = 5^{-2} \det L_q = 25/25 = 1$. Substituting \eqref{eq:intertwine} into \eqref{eq:t5-def} cancels $\sqrt{5}$:
+\begin{equation}
+  T_5(E_{a,b}) = \frac{1}{30} \sum_{q \in S_5} \sum_{c=0}^{2} \bigl(5 \Ad(q)\bigr)_{c,a}\, E_{c,b}.
+\end{equation}
+For $q = 1 \pm 2i$, off-diagonal terms linear in $w x$ cancel across the conjugate pair, leaving $2\diag(5, -3, -3)$. Summing across the $i$, $j$, and $k$ pairs yields $(10 - 6 - 6) I_3 = -2 I_3$. Dividing by $30$ gives $T_5(E_{a,b}) = (-1/15) E_{a,b}$, which extends to every traceless symmetric matrix $M_0$ by completeness \eqref{eq:sym2-expand} and induction.
+
+For part~3, degree-six homogeneity pulls out $(1/\sqrt{5})^6 = 1/125$ per generator, and direct ring expansion gives
+\begin{equation}
+  P_6(L_{1+2e_a} k) + P_6(L_{1-2e_a} k) = -70\, P_6(k), \qquad a \in \{0, 1, 2\}.
+  \label{eq:p6-pair-sum}
+\end{equation}
+Summing all three pairs yields $-210\, P_6(k)$, and dividing by $6 \times 125 = 750$ gives $T_5 P_6 = (-7/25) P_6$. Induction establishes \eqref{eq:t5-p6}, with exact inequalities $1/225 < 5/9$ and $49/625 < 5/9$.
+\end{proof}
+
+Whereas a single generator locks a three-dimensional subspace of $\Sym^2_0(\mathbb{R}^4)$ at $1$ and $W(F_4)$ locks $P_6$ at $1$, five iterates of $T_5$ damp $\Sym^2_0(\mathbb{R}^4)$ to $15^{-5} \approx 1.32 \times 10^{-6}$ and $P_6$ to $|(-7/25)^5| \approx 1.72 \times 10^{-3}$.
+
+\subsection{Octahedral Spectrum}
+
+To check whether Ramanujan contraction holds across higher degrees and larger primes, we form the exact rational matrix of the Hecke operator
+\begin{equation}
+  T_p = \frac{1}{p+1} \sum_{q \in S_p} \rho_j\bigl(\Ad(q)\bigr)
+\end{equation}
+acting on the $(2j+1)$-dimensional space $V_j$ of homogeneous degree-$j$ harmonic polynomials in three variables (corresponding to even degree $l = 2j$ on $S^3$ under left $\SU(2)_L$ multiplication) for odd primes $p \in \{5, 7, 11, 13, 17\}$ and $j \in \{1, \dots, 6\}$ \cite{pollard2026work}. Equipping $V_j$ with the rational Fischer inner product (weighting each monomial $\alpha$ by $\alpha!$) certifies exact self-adjointness $G T_p = T_p^\top G$ in arbitrary-precision rational arithmetic.
+
+\begin{table}[tb]
+\centering
+\caption{Exact rational Hurwitz Hecke contraction across odd primes $p \in \{5, 7, 11, 13, 17\}$ for $j = 1, \dots, 6$ ($l = 2, \dots, 12$). Every block satisfies $|\lambda| \le B_p = 2\sqrt{p}/(p+1)$ in exact rational arithmetic.}
+\label{tab:hecke-primes}
+\footnotesize
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$p$ & $|S_p|$ & $c_2 = \lambda(V_1, T_1)$ & $c_6 = \lambda(V_3, A_2)$ & $\max_{j \le 6} |\lambda|$ & $B_p$ & $B_p^2$ \\
+\midrule
+$5$  & $6$  & $-1/15$   & $-7/25$       & $0.6374$ & $0.7454$ & $5/9$   \\
+$7$  & $8$  & $3/7$     & $127/343$     & $0.5473$ & $0.6614$ & $7/16$  \\
+$11$ & $12$ & $-1/3$    & $91/1331$     & $0.5330$ & $0.5528$ & $11/36$ \\
+$13$ & $14$ & $11/91$   & $691/15379$   & $0.4454$ & $0.5151$ & $13/49$ \\
+$17$ & $18$ & $25/153$  & $817/4913$    & $0.3968$ & $0.4581$ & $17/81$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tb]
+\centering
+\caption{Exact octahedral isotypic decomposition of $T_5$ across $V_1, \dots, V_6$. Multiplicity-$2$ blocks list exact rational invariants $(\tau, \delta)$ of $T_5^2 - \tau T_5 + \delta I = 0$.}
+\label{tab:t5-blocks}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}rrl>{\raggedright\arraybackslash}X@{}}
+\toprule
+$j$ ($l$) & $\dim V_j$ & Exact $\Tr(T_5|_{V_j})$ & Certified Octahedral Eigenvalues (irrep: value) \\
+\midrule
+$1$ ($2$)  & $3$  & $-1/5$        & $T_1$: $-1/15$ \\
+$2$ ($4$)  & $5$  & $-19/25$      & $E$: $9/25$,\; $T_2$: $-37/75$ \\
+$3$ ($6$)  & $7$  & $139/125$     & $A_2$: $-7/25$,\; $T_1$: $43/75$,\; $T_2$: $-41/375$ \\
+$4$ ($8$)  & $9$  & $-359/625$    & $A_1$: $29/125$,\; $E$: $-111/625$,\; $T_1$: $-1037/1875$,\; $T_2$: $151/375$ \\
+$5$ ($10$) & $11$ & $-1321/3125$  & $E$: $-351/625$,\; $T_2$: $-349/1875$,\; $T_1^{(2)}$: $\tau = 3934/9375$, $\delta = -2440723/17578125$ \\
+$6$ ($12$) & $13$ & $16901/15625$ & $A_1$: $-383/625$,\; $A_2$: $133/3125$,\; $E$: $9369/15625$,\; $T_1$: $-433/9375$,\; $T_2^{(2)}$: $\tau = 9238/46875$, $\delta = -3753119/87890625$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Because $T_p$ commutes with the chiral octahedral group $O$, character projectors decompose $V_j$ into $O$-isotypic subspaces where every multiplicity-$1$ block acts as an exact rational scalar. Multiplicity-$2$ blocks first enter at $j = 5$ ($T_1$) and $j = 6$ ($T_2$). On each such block, Krylov reduction extracts an exact rational minimal polynomial $T_p^2 - \tau T_p + \delta I = 0$, certified strictly inside the Ramanujan bound $B_p = 2\sqrt{p}/(p+1)$ (with $B_p^2 = 4p/(p+1)^2$) via four pure rational inequalities:
+\begin{equation}
+  \tau^2 - 4\delta \ge 0,
+  \qquad
+  \tau^2 \le 4 B_p^2,
+  \qquad
+  B_p^2 + \delta \ge 0,
+  \qquad
+  \tau^2 B_p^2 \le (B_p^2 + \delta)^2.
+  \label{eq:quad-ramanujan}
+\end{equation}
+Tables~\ref{tab:hecke-primes} and~\ref{tab:t5-blocks} present the certified rational spectra. Across all five primes, the direct contraction of $P_6$ matches $\lambda(V_3, A_2)$ identically on five independent integer test vectors, every eigenvalue lies strictly inside $B_p$ (matching Deligne's Ramanujan-Petersson theorem \cite{deligne1974} transferred to $\SO(3)$ by Lubotzky, Phillips, and Sarnak \cite{lps1986,lps1987}), and Cholesky-orthonormalized floating-point diagonalization agrees with the rational spectra to within $6.66 \times 10^{-16}$.
+
+\subsection{Spherical Discrepancy}
+
+To benchmark angular uniformity directly on $S^3$, we evaluate the spherical-harmonic $L^2$ discrepancy at even degrees $l \in \{2, 4, 6, 8, 10, 12\}$ for any discrete probability ensemble $\mu$ with weights $w_a$ at unit vectors $x_a \in S^3$ using Chebyshev polynomials of the second kind $U_l$ (the zonal harmonics on $S^3$):
+\begin{equation}
+  D_l(\mu) = \left(
+    \frac{1}{(l + 1)\left(\sum_a w_a\right)^2}
+    \sum_{a, b} w_a w_b\, U_l(x_a \cdot x_b)
+  \right)^{\!1/2}.
+  \label{eq:s3-discrepancy}
+\end{equation}
+A single point has $D_l = 1$ since $U_l(1) = l + 1$, while Haar measure on $S^3$ has $D_l = 0$ for all $l \ge 1$. For the depth-$n$ simple $S_5$ Hecke walk $\mu_n$ starting at $e_0$, representation orthogonality yields the exact spectral prediction
+\begin{equation}
+  D_{2j}(\mu_n) = \left( \frac{\Tr\!\left(T_5^{2n}\big|_{V_j}\right)}{2j + 1} \right)^{\!1/2},
+  \label{eq:walk-spectral-pred}
+\end{equation}
+confirmed by direct compensated summation across depths $n = 1, \dots, 5$ with squared discrepancy residual below $5.89 \times 10^{-16}$.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[font=\scriptsize, scale=0.93, transform shape]
+  % ===== LEFT PANEL: D_l vs l (log10 scale from 1e-6 to 1) =====
+  \begin{scope}[shift={(0,0)}]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=0.95, ystep=0.75] (5.7,4.5);
+    \draw[twZincInk, semithick] (0,0) rectangle (5.7,4.5);
+    % y ticks: 10^-6 (0) to 10^0 (4.5), step 0.75 per decade
+    \foreach \k/\lbl in {0/$10^{-6}$, 0.75/$10^{-5}$, 1.5/$10^{-4}$, 2.25/$10^{-3}$, 3.0/$10^{-2}$, 3.75/$10^{-1}$, 4.5/$10^{0}$} {
+      \draw[twZincInk, thin] (-0.08,\k) -- (0,\k);
+      \node[left, twZinc] at (-0.10,\k) {\lbl};
+    }
+    % x ticks: l = 2, 4, 6, 8, 10, 12
+    \foreach \idx/\lbl in {0/2, 1/4, 2/6, 3/8, 4/10, 5/12} {
+      \pgfmathsetmacro{\xpos}{0.475 + \idx * 0.95}
+      \draw[twZincInk, thin] (\xpos,0) -- (\xpos,-0.08);
+      \node[below, twZinc] at (\xpos,-0.10) {\lbl};
+    }
+    \node[below, twZincInk] at (2.85,-0.48) {Harmonic degree $l$};
+    \node[rotate=90, above, twZincInk] at (-0.96,2.25) {Discrepancy $D_l$ (log scale)};
+    \node[above, twZincInk, font=\scriptsize\bfseries] at (2.85,4.60) {(a) $S^3$ Spherical-Harmonic Discrepancy};
+
+    % Cyclic R_{q_5}^{1024} (y = 0.75*(log10+6))
+    \draw[twPink, thick]
+      (0.475,4.321) -- (1.425,4.238) -- (2.375,4.183) -- (3.325,4.142) -- (4.275,4.109) -- (5.225,4.082);
+    \foreach \pt in {(0.475,4.321),(1.425,4.238),(2.375,4.183),(3.325,4.142),(4.275,4.109),(5.225,4.082)} {
+      \fill[twPink] \pt +(-0.055,-0.055) rectangle +(0.055,0.055);
+    }
+
+    % Finite 2T / W(F_4) (e_0 orbit, l=6,8,12)
+    \draw[twZinc, semithick, dotted] (2.375,4.183) -- (3.325,4.142) -- (5.225,4.196);
+    \foreach \pt in {(2.375,4.183),(3.325,4.142),(5.225,4.196)} {
+      \draw[twZincInk, fill=white, semithick] \pt +(0,0.085) -- +(0.085,0) -- +(0,-0.085) -- +(-0.085,0) -- cycle;
+    }
+
+    % ChaCha20 MC N=4096
+    \draw[twBlue, thick, dashed]
+      (0.475,3.104) -- (1.425,3.056) -- (2.375,3.083) -- (3.325,3.143) -- (4.275,3.140) -- (5.225,3.125);
+    \foreach \pt in {(0.475,3.104),(1.425,3.056),(2.375,3.083),(3.325,3.143),(4.275,3.140),(5.225,3.125)} {
+      \fill[twBlue] \pt +(0,0.06) -- +(0.055,-0.05) -- +(-0.055,-0.05) -- cycle;
+    }
+
+    % S_5 LPS reduced depth 5
+    \draw[twEmerald, thick]
+      (0.475,2.955) -- (1.425,3.109) -- (2.375,3.183) -- (3.325,3.162) -- (4.275,3.171) -- (5.225,3.075);
+    \foreach \pt in {(0.475,2.955),(1.425,3.109),(2.375,3.183),(3.325,3.162),(4.275,3.171),(5.225,3.075)} {
+      \fill[twEmerald] \pt +(0,0.065) -- +(0.065,0) -- +(0,-0.065) -- +(-0.065,0) -- cycle;
+    }
+
+    % S_5 Hecke walk T_5^5
+    \draw[twViolet, very thick]
+      (0.475,0.090) -- (1.425,3.271) -- (2.375,3.456) -- (3.325,3.363) -- (4.275,3.583) -- (5.225,3.441);
+    \foreach \pt in {(0.475,0.090),(1.425,3.271),(2.375,3.456),(3.325,3.363),(4.275,3.583),(5.225,3.441)} {
+      \fill[twViolet] \pt circle (0.06);
+    }
+
+    % Exact |c_6|^5 marker for P_6 under T_5^5
+    \draw[twViolet, fill=white, thick] (2.375,2.427) circle (0.065);
+    \node[right, twViolet, font=\tiny] at (2.48,2.427) {$|P_6| = (7/25)^5$};
+    \node[right, twViolet, font=\tiny] at (0.58,0.18) {$D_2 = 15^{-5}$};
+    \node[below, twPink, font=\tiny] at (1.50,4.08) {$R_{q_5}^{1024}$ ($\ge 1/\sqrt{l+1}$)};
+
+    % Legend cleanly inside lower-right white space (widened so zero spill)
+    \draw[twZincRule, fill=white] (2.05,0.18) rectangle (5.56,1.88);
+    \draw[twPink, thick] (2.20,1.66) -- (2.60,1.66);
+    \node[right, twZincInk, font=\tiny] at (2.66,1.66) {Cyclic $R_{q_5}^{1024}$};
+    \draw[twZinc, semithick, dotted] (2.20,1.36) -- (2.60,1.36);
+    \draw[twZincInk, fill=white, semithick] (2.40,1.36) +(0,0.055) -- +(0.055,0) -- +(0,-0.055) -- +(-0.055,0) -- cycle;
+    \node[right, twZincInk, font=\tiny] at (2.66,1.36) {$2T / W(F_4)$ ($l=6,8,12$)};
+    \draw[twBlue, thick, dashed] (2.20,1.06) -- (2.60,1.06);
+    \node[right, twZincInk, font=\tiny] at (2.66,1.06) {ChaCha20 MC ($4096$)};
+    \draw[twEmerald, thick] (2.20,0.76) -- (2.60,0.76);
+    \node[right, twZincInk, font=\tiny] at (2.66,0.76) {$S_5$ LPS ($3750$ pts)};
+    \draw[twViolet, very thick] (2.20,0.46) -- (2.60,0.46);
+    \node[right, twZincInk, font=\tiny] at (2.66,0.46) {$S_5$ walk $T_5^5$};
+  \end{scope}
+
+  % ===== RIGHT PANEL: Contraction vs prime p (y scale 0.0 to 0.90, 5.0 per unit) =====
+  \begin{scope}[shift={(7.5,0)}]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.14, ystep=1.0] (5.7,4.5);
+    \draw[twZincInk, semithick] (0,0) rectangle (5.7,4.5);
+    % y ticks: 0.0 to 0.90 (scale 5.0 per unit -> 0.0=0, 0.2=1.0, 0.4=2.0, 0.6=3.0, 0.8=4.0)
+    \foreach \val/\ypos in {0.0/0.0, 0.2/1.0, 0.4/2.0, 0.6/3.0, 0.8/4.0} {
+      \draw[twZincInk, thin] (-0.08,\ypos) -- (0,\ypos);
+      \node[left, twZinc] at (-0.10,\ypos) {\val};
+    }
+    % x ticks: p = 5, 7, 11, 13, 17
+    \foreach \idx/\lbl in {0/5, 1/7, 2/11, 3/13, 4/17} {
+      \pgfmathsetmacro{\xpos}{0.57 + \idx * 1.14}
+      \draw[twZincInk, thin] (\xpos,0) -- (\xpos,-0.08);
+      \node[below, twZinc] at (\xpos,-0.10) {\lbl};
+    }
+    \node[below, twZincInk] at (2.85,-0.48) {Odd prime $p$};
+    \node[rotate=90, above, twZincInk] at (-0.64,2.25) {Spectral magnitude $|\lambda|$};
+    \node[above, twZincInk, font=\scriptsize\bfseries] at (2.85,4.60) {(b) Ramanujan Ceiling vs. Exact Spectrum};
+
+    % LPS ceiling B_p (y = 5.0 * val)
+    \draw[twPink, very thick, dashed]
+      (0.57,3.727) -- (1.71,3.307) -- (2.85,2.764) -- (3.99,2.575) -- (5.13,2.291);
+    \foreach \pt in {(0.57,3.727),(1.71,3.307),(2.85,2.764),(3.99,2.575),(5.13,2.291)} {
+      \draw[twPink, fill=white, semithick] \pt circle (0.06);
+    }
+
+    % max_{j<=6} |lambda|
+    \draw[twViolet, very thick]
+      (0.57,3.187) -- (1.71,2.737) -- (2.85,2.665) -- (3.99,2.227) -- (5.13,1.984);
+    \foreach \pt in {(0.57,3.187),(1.71,2.737),(2.85,2.665),(3.99,2.227),(5.13,1.984)} {
+      \fill[twViolet] \pt circle (0.06);
+    }
+
+    % |c_2|
+    \draw[twBlue, thick]
+      (0.57,0.333) -- (1.71,2.143) -- (2.85,1.667) -- (3.99,0.604) -- (5.13,0.817);
+    \foreach \pt in {(0.57,0.333),(1.71,2.143),(2.85,1.667),(3.99,0.604),(5.13,0.817)} {
+      \fill[twBlue] \pt +(-0.055,-0.055) rectangle +(0.055,0.055);
+    }
+
+    % |c_6|
+    \draw[twEmerald, thick]
+      (0.57,1.400) -- (1.71,1.851) -- (2.85,0.342) -- (3.99,0.225) -- (5.13,0.831);
+    \foreach \pt in {(0.57,1.400),(1.71,1.851),(2.85,0.342),(3.99,0.225),(5.13,0.831)} {
+      \fill[twEmerald] \pt +(0,0.065) -- +(0.065,0) -- +(0,-0.065) -- +(-0.065,0) -- cycle;
+    }
+
+    % Legend cleanly above all curves (y = 3.12..4.38, x = 2.62..5.56)
+    \draw[twZincRule, fill=white] (2.62,3.12) rectangle (5.56,4.38);
+    \draw[twPink, very thick, dashed] (2.76,4.16) -- (3.18,4.16);
+    \node[right, twZincInk, font=\tiny] at (3.24,4.16) {LPS $2\sqrt{p}/(p+1)$};
+    \draw[twViolet, very thick] (2.76,3.88) -- (3.18,3.88);
+    \node[right, twZincInk, font=\tiny] at (3.24,3.88) {$\max_{j\le 6}|\lambda(T_p)|$};
+    \draw[twBlue, thick] (2.76,3.60) -- (3.18,3.60);
+    \node[right, twZincInk, font=\tiny] at (3.24,3.60) {$|c_2|$ ($\Sym^2_0$)};
+    \draw[twEmerald, thick] (2.76,3.32) -- (3.18,3.32);
+    \node[right, twZincInk, font=\tiny] at (3.24,3.32) {$|c_6|$ ($P_6$)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Exact $S^3$ spherical-harmonic discrepancy and rational Hecke contraction spectra. Panel (a) contrasts the stuck cyclic plateau $D_l \ge 1/\sqrt{l+1}$ and finite $2T / W(F_4)$ floors ($D_l = 0$ at $l \in \{2,4,10\}$ omitted from log scale) against ChaCha20 Monte Carlo ($N = 4096$), the non-backtracking $S_5$ LPS sphere ($3750$ points), and the depth-$5$ Hecke walk $T_5^5$. Panel (b) verifies exact rational contraction strictly beneath the LPS Ramanujan ceiling across $p \in \{5, 7, 11, 13, 17\}$.}
+\label{fig:hecke-discrepancy}
+\end{figure}
+
+\begin{table}[tb]
+\centering
+\caption{Measured $S^3$ spherical-harmonic $L^2$ discrepancy $D_l$ and mean $P_6$ ratio $\bar{P}_6 / P_6(v_0)$ at $v_0 = (1, 2, 3, 5) / \sqrt{39}$. Finite $2T$ and $W(F_4)$ orbits vanish at $l \in \{2, 4, 10\}$ and freeze $P_6$ at $1$. Single-axis cyclic orbits stall at $1/\sqrt{l+1}$, whereas non-Abelian $S_5$ walks and LPS spheres contract across all six degrees.}
+\label{tab:s3-discrepancy}
+\footnotesize
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Ensemble & Pts & $D_2$ & $D_4$ & $D_6$ & $D_8$ & $D_{10}$ & $D_{12}$ & $\bar{P}_6 / P_6$ \\
+\midrule
+$2T$ orbit of $e_0$           & $24$   & $0$        & $0$      & $0.3780$ & $0.3333$ & $0$      & $0.3922$ & $1.0000$ \\
+$W(F_4)$ orbit of $e_0$       & $24$   & $0$        & $0$      & $0.3780$ & $0.3333$ & $0$      & $0.3922$ & $1.0000$ \\
+$W(F_4)$ generic orbit        & $1152$ & $0$        & $0$      & $0.0296$ & $0.0931$ & $0$      & $0.0475$ & $1.0000$ \\
+\addlinespace[2pt]
+Cyclic $R_{q_5}^t$ ($T=16$)   & $16$   & $0.5797$   & $0.4506$ & $0.3839$ & $0.3399$ & $0.3083$ & $0.2858$ & $0.0722$ \\
+Cyclic $R_{q_5}^t$ ($T=1024$) & $1024$ & $0.5774$   & $0.4472$ & $0.3780$ & $0.3333$ & $0.3015$ & $0.2774$ & $0.0007$ \\
+\addlinespace[2pt]
+ChaCha20 MC ($N=1152$)        & $1152$ & $0.0183$   & $0.0296$ & $0.0305$ & $0.0306$ & $0.0293$ & $0.0302$ & $-0.0212$ \\
+ChaCha20 MC ($N=4096$)        & $4096$ & $0.0138$   & $0.0119$ & $0.0129$ & $0.0155$ & $0.0154$ & $0.0147$ & $0.0015$ \\
+\addlinespace[2pt]
+$S_5$ Hecke walk $T_5^1$      & $6$    & $0.0667$   & $0.4448$ & $0.3965$ & $0.4111$ & $0.4365$ & $0.3369$ & $-0.2800$ \\
+$S_5$ Hecke walk $T_5^5$      & $3906$ & $1.32\!\times\!10^{-6}$ & $0.0230$ & $0.0406$ & $0.0305$ & $0.0599$ & $0.0388$ & $-0.0017$ \\
+$S_5$ LPS sphere ($n=5$)      & $3750$ & $0.0087$   & $0.0140$ & $0.0175$ & $0.0164$ & $0.0169$ & $0.0126$ & $-0.0151$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:hecke-discrepancy} and Table~\ref{tab:s3-discrepancy} reveal the separation across all five ensembles. Both $2T$ and $W(F_4)$ annihilate $l \in \{2, 4, 10\}$ identically while retaining $O(1)$ discrepancy at $l \in \{6, 8, 12\}$ and fixing $\bar{P}_6 / P_6 = 1$ on every orbit. Single-axis cyclic orbits $\{R_{q_5}^t\}$ rotate $P_6$ at $O(1/T)$, yet remain pinned onto the $1/\sqrt{l+1}$ plateau across all six degrees through $T = 1024$.
+
+The two non-Abelian $S_5$ ensembles reflect their distinct spectral filters. The simple walk $T_5^5$ ($7776$ words collapsing to $3906$ distinct points) leverages the small $j = 1$ eigenvalue $-1/15$ to crush $D_2$ to $1.32 \times 10^{-6}$, four orders of magnitude below $N = 4096$ Monte Carlo, while its higher degrees decay at the rate set by $V_3, \dots, V_6$ (Table~\ref{tab:t5-blocks}). Removing backtracking produces the depth-$5$ LPS reduced-word sphere ($3750$ points), replacing $T_5^n$ with its Chebyshev non-backtracking polynomial, shifting all eigenvalues uniformly toward the Ramanujan envelope and beating the simple walk across every higher degree $l \in \{4, 6, 8, 10, 12\}$ without randomness.
+
+Non-Abelian Hurwitz Hecke contraction thus resolves the spatial isotropy problem cleanly across every tested harmonic sector. What remains is whether complete spatial isotropy locks multiple relativistic wave sectors onto a single shared causal cone.

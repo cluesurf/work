@@ -2135,7 +2135,7 @@ theorem exp_tail_tsum_bounds (v t : ℝ) (hv : 0 ≤ v) (d : ℕ) :
 /-- Hastings Gaussian spectral-filter trade-off bridging spectral gap `γ > 0` and Lieb-Robinson
     velocity `v > 0` (correlation length `ξ = v / γ`) to spatial quasi-locality:
     1. Fixed-width Gaussian `exp(v T - μ r) + exp(-γ^2 T^2 / 2)` at exact equal-exponent cutoff
-       `T_* = 2 μ r / (v + √(v^2 + 2 γ^2 μ r))` and midpoint `T_mid = μ r / (2 v)`;
+       `T_* = 2 μ r / (v + √(v^2 + 2 γ^2 μ r))` and midpoint `T_mid = μ r / (2 v)`.
     2. Three-term adaptive Hastings Gaussian balance at `T_H = r / (2 v)`, `q_H = 2 v γ / r`
        yielding pure exponential spatial decay `≤ 3 exp(-min(μ / 2, 1 / (4 ξ)) r)`. -/
 -- [helper]

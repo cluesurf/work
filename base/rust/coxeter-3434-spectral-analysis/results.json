@@ -235,8 +235,8 @@
         "all_points_bounded_away_from_zero": true,
         "ball_label": "B_2",
         "max_nonradial_im_g0_norm": 0.4752933752418511,
-        "max_sigma_min_i_minus_k_bs": 1.0683612760573402,
-        "min_nonradial_im_g0_eigenvalue": -0.08350277491473752,
+        "max_sigma_min_i_minus_k_bs": 1.0683612760573407,
+        "min_nonradial_im_g0_eigenvalue": -0.08350277491473744,
         "min_sigma_min_i_minus_k_bs": 0.9558075436240561,
         "radius": 2,
         "vertex_count": 481
@@ -244,9 +244,9 @@
       {
         "all_points_bounded_away_from_zero": true,
         "ball_label": "B_3",
-        "max_nonradial_im_g0_norm": 0.4966927929262092,
+        "max_nonradial_im_g0_norm": 0.49669279292620855,
         "max_sigma_min_i_minus_k_bs": 1.0614998136975509,
-        "min_nonradial_im_g0_eigenvalue": -0.09942438861436591,
+        "min_nonradial_im_g0_eigenvalue": -0.09942438861436617,
         "min_sigma_min_i_minus_k_bs": 0.9502780252151414,
         "radius": 3,
         "vertex_count": 8857
@@ -268,29 +268,29 @@
     "inf_centered_disk_cleared_fraction": 1.0,
     "inf_pure_schur_herglotz_cleared_fraction": 1.0,
     "inf_rho_a_sharpened_herglotz_cleared_fraction": 1.0,
-    "lanczos_vs_dense_max_error_b1": 1.6653345369377348e-15,
-    "max_inf_sharpened_im_g0_norm_on_arc": 0.7227441124094749,
+    "lanczos_vs_dense_max_error_b1": 1.7763568394002505e-15,
+    "max_inf_sharpened_im_g0_norm_on_arc": 0.7226879611892745,
     "representative_arc_samples": [
       {
-        "b3_nonradial_im_g0_norm": 0.0994243886147218,
+        "b3_nonradial_im_g0_norm": 0.09942438861472178,
         "b3_sigma_min_i_minus_k_bs": 0.9502780252182829,
         "branch": "upper_arc",
         "diag_im_g0": 0.0,
         "energy": 1.0471975511965976,
         "inf_centered_disk_cleared": true,
         "inf_herglotz_cleared": true,
-        "inf_rho_a_sharpened_norm_bound": 0.22587933619477707,
+        "inf_rho_a_sharpened_norm_bound": 0.2258407627070872,
         "inf_schur_norm_bound": 0.3660254037844388
       },
       {
-        "b3_nonradial_im_g0_norm": 0.1787064810021493,
+        "b3_nonradial_im_g0_norm": 0.17870648100214936,
         "b3_sigma_min_i_minus_k_bs": 0.9765784226378955,
         "branch": "upper_arc",
         "diag_im_g0": 0.07720415157998683,
         "energy": 1.1797406633974483,
         "inf_centered_disk_cleared": true,
         "inf_herglotz_cleared": true,
-        "inf_rho_a_sharpened_norm_bound": 0.30950827133356096,
+        "inf_rho_a_sharpened_norm_bound": 0.3094688410604739,
         "inf_schur_norm_bound": 0.4527672309993665
       },
       {
@@ -301,93 +301,93 @@
         "energy": 1.3122837755982988,
         "inf_centered_disk_cleared": true,
         "inf_herglotz_cleared": true,
-        "inf_rho_a_sharpened_norm_bound": 0.41195035173088057,
+        "inf_rho_a_sharpened_norm_bound": 0.41190817520741496,
         "inf_schur_norm_bound": 0.5651870503624725
       },
       {
-        "b3_nonradial_im_g0_norm": 0.36998669672551227,
+        "b3_nonradial_im_g0_norm": 0.3699866967255127,
         "b3_sigma_min_i_minus_k_bs": 1.0311596717099272,
         "branch": "upper_arc",
         "diag_im_g0": 0.2499478711897109,
         "energy": 1.4448268877991493,
         "inf_centered_disk_cleared": true,
         "inf_herglotz_cleared": true,
-        "inf_rho_a_sharpened_norm_bound": 0.544768467106326,
+        "inf_rho_a_sharpened_norm_bound": 0.5447210362253185,
         "inf_schur_norm_bound": 0.7170954163550927
       },
       {
-        "b3_nonradial_im_g0_norm": 0.4966897662738652,
+        "b3_nonradial_im_g0_norm": 0.4966897662738662,
         "b3_sigma_min_i_minus_k_bs": 1.0614991372985767,
         "branch": "upper_arc",
         "diag_im_g0": 0.35472325482357697,
         "energy": 1.572068275511966,
         "inf_centered_disk_cleared": true,
         "inf_herglotz_cleared": true,
-        "inf_rho_a_sharpened_norm_bound": 0.7227396694328867,
+        "inf_rho_a_sharpened_norm_bound": 0.722683518445558,
         "inf_schur_norm_bound": 0.9267487061229913
       },
       {
-        "b3_nonradial_im_g0_norm": 0.09942438861436591,
+        "b3_nonradial_im_g0_norm": 0.09942438861436617,
         "b3_sigma_min_i_minus_k_bs": 0.9502780252151414,
         "branch": "lower_arc",
         "diag_im_g0": 7.07050159149938e-17,
         "energy": -2.0943951023931953,
         "inf_centered_disk_cleared": true,
         "inf_herglotz_cleared": true,
-        "inf_rho_a_sharpened_norm_bound": 0.22587933619477715,
+        "inf_rho_a_sharpened_norm_bound": 0.22584076270708728,
         "inf_schur_norm_bound": 0.3660254037844389
       },
       {
         "b3_nonradial_im_g0_norm": 0.1787068941910407,
-        "b3_sigma_min_i_minus_k_bs": 0.9765785535537275,
+        "b3_sigma_min_i_minus_k_bs": 0.9765785535537277,
         "branch": "lower_arc",
         "diag_im_g0": 0.07720454489144296,
         "energy": -1.9618513267948965,
         "inf_centered_disk_cleared": true,
         "inf_herglotz_cleared": true,
-        "inf_rho_a_sharpened_norm_bound": 0.30950873027877646,
+        "inf_rho_a_sharpened_norm_bound": 0.3094692999969727,
         "inf_schur_norm_bound": 0.4527677216144573
       },
       {
-        "b3_nonradial_im_g0_norm": 0.266433563867026,
+        "b3_nonradial_im_g0_norm": 0.2664335638670259,
         "b3_sigma_min_i_minus_k_bs": 1.003047804053334,
         "branch": "lower_arc",
         "diag_im_g0": 0.15869851816036737,
         "energy": -1.8293075511965977,
         "inf_centered_disk_cleared": true,
         "inf_herglotz_cleared": true,
-        "inf_rho_a_sharpened_norm_bound": 0.4119515031398986,
+        "inf_rho_a_sharpened_norm_bound": 0.4119093265779059,
         "inf_schur_norm_bound": 0.565188341748983
       },
       {
-        "b3_nonradial_im_g0_norm": 0.3699884252335183,
-        "b3_sigma_min_i_minus_k_bs": 1.0311601147842997,
+        "b3_nonradial_im_g0_norm": 0.3699884252335174,
+        "b3_sigma_min_i_minus_k_bs": 1.0311601147843,
         "branch": "lower_arc",
         "diag_im_g0": 0.24994935155178233,
         "energy": -1.6967637755982987,
         "inf_centered_disk_cleared": true,
         "inf_herglotz_cleared": true,
-        "inf_rho_a_sharpened_norm_bound": 0.5447707840931683,
+        "inf_rho_a_sharpened_norm_bound": 0.5447233531088073,
         "inf_schur_norm_bound": 0.7170981088488324
       },
       {
-        "b3_nonradial_im_g0_norm": 0.4966927929262092,
+        "b3_nonradial_im_g0_norm": 0.49669279292620855,
         "b3_sigma_min_i_minus_k_bs": 1.0614998136975509,
         "branch": "lower_arc",
         "diag_im_g0": 0.3547256741554767,
         "energy": -1.5695217510239319,
         "inf_centered_disk_cleared": true,
         "inf_herglotz_cleared": true,
-        "inf_rho_a_sharpened_norm_bound": 0.7227441124094749,
+        "inf_rho_a_sharpened_norm_bound": 0.7226879611892745,
         "inf_schur_norm_bound": 0.9267539951743626
       }
     ],
-    "rho_a_upper_used": 11.447226126585614
+    "rho_a_upper_used": 11.443771129404402
   },
   "spectral_radius": {
     "automaton_levels": [
       {
-        "bracket_width": 0.8375171041832417,
+        "bracket_width": 0.8364076890499526,
         "depth": 1,
         "label": "S_1",
         "lower_bound_finite_support_rr": 11.088792422146147,
@@ -396,10 +396,10 @@
         "state_count": 4,
         "stationary_stratum_rr_limit": 11.089726867208643,
         "steinberg_shell_check_depth5": 2800344,
-        "upper_bound_collatz_wielandt": 11.926309526329389
+        "upper_bound_collatz_wielandt": 11.9252001111961
       },
       {
-        "bracket_width": 0.283802580002428,
+        "bracket_width": 0.28251960868129444,
         "depth": 2,
         "label": "S_2",
         "lower_bound_finite_support_rr": 11.214996505051289,
@@ -408,10 +408,10 @@
         "state_count": 19,
         "stationary_stratum_rr_limit": 11.215941585246783,
         "steinberg_shell_check_depth5": 2800344,
-        "upper_bound_collatz_wielandt": 11.498799085053717
+        "upper_bound_collatz_wielandt": 11.497516113732583
       },
       {
-        "bracket_width": 0.18099219122600196,
+        "bracket_width": 0.17965911134696633,
         "depth": 3,
         "label": "S_3",
         "lower_bound_finite_support_rr": 11.274497611472816,
@@ -420,181 +420,181 @@
         "state_count": 169,
         "stationary_stratum_rr_limit": 11.275447705786405,
         "steinberg_shell_check_depth5": 2800344,
-        "upper_bound_collatz_wielandt": 11.455489802698818
+        "upper_bound_collatz_wielandt": 11.454156722819782
       },
       {
-        "bracket_width": 0.13888658463159942,
+        "bracket_width": 0.13689086028706576,
         "depth": 4,
         "label": "S_4",
-        "lower_bound_finite_support_rr": 11.308339541954014,
+        "lower_bound_finite_support_rr": 11.30878125629196,
         "pointed_edge_orbit_count": 2801,
-        "rr_window_length": 160,
+        "rr_window_length": 180,
         "state_count": 2197,
         "stationary_stratum_rr_limit": 11.310466243859995,
         "steinberg_shell_check_depth5": 2800344,
-        "upper_bound_collatz_wielandt": 11.447226126585614
+        "upper_bound_collatz_wielandt": 11.445672116579026
       },
       {
-        "bracket_width": 0.12016148704684504,
+        "bracket_width": 0.11223027787636397,
         "depth": 5,
         "label": "S_5",
-        "lower_bound_finite_support_rr": 11.32706463953877,
+        "lower_bound_finite_support_rr": 11.331540851528038,
         "pointed_edge_orbit_count": 43312,
-        "rr_window_length": 90,
+        "rr_window_length": 160,
         "state_count": 34523,
-        "stationary_stratum_rr_limit": 11.33367191678469,
+        "stationary_stratum_rr_limit": 11.33367191678471,
         "steinberg_shell_check_depth5": 2800344,
-        "upper_bound_collatz_wielandt": 11.447226126585615
+        "upper_bound_collatz_wielandt": 11.443771129404402
       }
     ],
-    "best_certified_lower_bound": 11.32706463953877,
-    "best_certified_upper_bound": 11.447226126585614,
+    "best_certified_lower_bound": 11.331540851528038,
+    "best_certified_upper_bound": 11.443771129404402,
     "candidate_exclusions": [
       {
         "label": "2_sqrt_23_bethe_tree",
-        "margin": 1.7354015929133322,
+        "margin": 1.7398778049025996,
         "status": "excluded_below_lower_bound",
         "value": 9.591663046625438
       },
       {
         "label": "11_integer",
-        "margin": 0.3270646395387704,
+        "margin": 0.3315408515280378,
         "status": "excluded_below_lower_bound",
         "value": 11.0
       },
       {
         "label": "1_plus_sqrt_109",
-        "margin": 0.0069196176750629945,
+        "margin": 0.0034646204938511005,
         "status": "inside_certified_bracket",
         "value": 11.44030650891055
       },
       {
         "label": "12_spherical_s1",
-        "margin": 0.5527738734143863,
+        "margin": 0.5562288705955982,
         "status": "excluded_above_upper_bound",
         "value": 12.0
       },
       {
         "label": "24_degree_trivial",
-        "margin": 12.552773873414386,
+        "margin": 12.556228870595598,
         "status": "excluded_above_upper_bound",
         "value": 24.0
       }
     ],
     "rational_s1_edge_weights": [
       [
-        1385,
+        1394,
         10000
       ],
       [
-        3287,
+        3328,
         10000
       ],
       [
-        5628,
+        5731,
         10000
       ]
     ],
-    "rational_s1_upper_bound_den": "2770000",
-    "rational_s1_upper_bound_f64": 11.927316606498195,
-    "rational_s1_upper_bound_num": "33038667",
+    "rational_s1_upper_bound_den": "3485000",
+    "rational_s1_upper_bound_f64": 11.927001147776183,
+    "rational_s1_upper_bound_num": "41565599",
     "rational_s2_edge_weights": [
       [
-        1587,
+        1606,
         10000
       ],
       [
-        1797,
+        1824,
         10000
       ],
       [
-        1587,
+        1606,
         10000
       ],
       [
-        3323,
+        3369,
         10000
       ],
       [
-        1631,
+        1652,
         10000
       ],
       [
-        5156,
+        5228,
         10000
       ],
       [
-        2728,
+        2767,
         10000
       ],
       [
-        1837,
+        1864,
         10000
       ],
       [
-        1631,
+        1652,
         10000
       ],
       [
-        4711,
+        4793,
         10000
       ],
       [
-        1676,
+        1700,
         10000
       ],
       [
-        2490,
+        2517,
         10000
       ],
       [
-        4991,
+        5090,
         10000
       ],
       [
-        3768,
+        3848,
         10000
       ],
       [
-        6264,
+        6302,
         10000
       ],
       [
-        6388,
+        6409,
         10000
       ],
       [
-        3357,
+        3454,
         10000
       ],
       [
-        1880,
+        1906,
         10000
       ],
       [
-        1676,
+        1700,
         10000
       ],
       [
-        2476,
+        2521,
         10000
       ],
       [
-        7229,
+        7411,
         10000
       ],
       [
-        4338,
+        4405,
         10000
       ],
       [
-        5144,
+        5243,
         10000
       ]
     ],
-    "rational_s2_upper_bound_den": "15870000",
-    "rational_s2_upper_bound_f64": 11.50129722747322,
-    "rational_s2_upper_bound_num": "182525587",
+    "rational_s2_upper_bound_den": "4015000",
+    "rational_s2_upper_bound_f64": 11.498450062266501,
+    "rational_s2_upper_bound_num": "46166277",
     "return_moments": {
       "ball_rayleigh_ritz_lower_bound": 8.713776735358456,
       "exact_moments_even": [

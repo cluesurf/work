@@ -1,0 +1,72 @@
+\section{Poisson Cocycle}
+\label{sec:poisson-cocycle}
+
+The starting point of hyperbolic harmonic analysis is an explicit coordinate model in which group reflections, horospheres, and boundary directions can be manipulated without floating-point approximation. On the hyperboloid sheet of $\mathbb{H}^4$, the entire right-angled $24$-cell Coxeter group $W(\Gamma_{24})$ acts by exact integer Lorentz transformations built directly from the $24$ roots of $D_4$.
+
+\subsection{Minkowski Realization}
+
+Equip $\mathbb{R}^{1,4}$ with the signature-$(1,4)$ Minkowski bilinear pairing
+\begin{equation}
+  \langle x, y \rangle_\eta = -x_0 y_0 + \sum_{\mu=1}^{4} x_\mu y_\mu.
+\end{equation}
+The future hyperboloid $\mathbb{H}^4 = \{x \in \mathbb{R}^{1,4} : \langle x, x \rangle_\eta = -1,\; x_0 > 0\}$ carries the base $24$-cell center at $c_0 = (1, 0, 0, 0, 0)$, while its ideal boundary $\partial \mathbb{H}^4$ consists of future-directed null rays spanned by the light-cone lifts
+\begin{equation}
+  \xi(u) = (1, u), \qquad u \in S^3 \subset \mathbb{R}^4.
+\end{equation}
+
+Let $\{r_a : a \in \{1, \dots, 24\}\} \subset \mathbb{Z}^4$ denote the $24$ integer roots of the $D_4$ root system, consisting of all coordinate permutations of $(\pm 1, \pm 1, 0, 0)$ with squared Euclidean norm $\|r_a\|^2 = 2$. Pairing each root with a unit time component produces $24$ spacelike mirror normals
+\begin{equation}
+  m_a = (1, r_a) \in \mathbb{Z}^5, \qquad \langle m_a, m_a \rangle_\eta = 1, \qquad \langle m_a, m_b \rangle_\eta = r_a \cdot r_b - 1.
+\end{equation}
+Each mirror defines an involutive reflection across the corresponding octahedral facet hyperplane of the base $24$-cell:
+\begin{equation}
+  F_a(v) = v - 2 \langle v, m_a \rangle_\eta \, m_a.
+\end{equation}
+Because $m_a$ has integer entries and unit Minkowski norm, the reflections $F_a$ generate a discrete subgroup $W(\Gamma_{24}) \subset O^+(4,1) \cap GL_5(\mathbb{Z})$.
+
+Geometrically, two distinct mirrors $m_a$ and $m_b$ intersect orthogonally in $\mathbb{H}^4$ precisely when $\langle m_a, m_b \rangle_\eta = 0$, which reduces directly to the $D_4$ inner-product condition $r_a \cdot r_b = 1$. Every root in $D_4$ has eight neighbors at inner product $1$, six orthogonal roots at inner product $0$ (corresponding to mirrors meeting at an ideal vertex on $\partial \mathbb{H}^4$), eight roots at inner product $-1$ (ultra-parallel mirrors), and one antipodal root at inner product $-2$ (ultra-parallel mirrors bounding a bi-infinite geodesic axis). Acting on the base center $c_0$, each facet reflection produces
+\begin{equation}
+  F_a(c_0) = (3, 2 r_a), \qquad \langle F_a(c_0), c_0 \rangle_\eta = -3,
+\end{equation}
+placing all $24$ adjacent $24$-cell centers on the hyperbolic sphere of exact radius $r_0 = \arccosh 3$ around $c_0$.
+
+\subsection{Parabolic Stabilizer}
+
+To measure signed horospherical heights relative to a boundary direction $\xi \in \partial \mathbb{H}^4$, define the algebraic Poisson kernel
+\begin{equation}
+  P(x, \xi) = \frac{-\langle c_0, \xi \rangle_\eta}{-\langle x, \xi \rangle_\eta},
+\end{equation}
+which equals the exponential $e^{-\beta_\xi(x, c_0)}$ of the geometric Busemann function normalized to $P(c_0, \xi) = 1$. Fix the canonical ideal vertex of the base $24$-cell along the first coordinate axis,
+\begin{equation}
+  \xi_0 = (1, 1, 0, 0, 0) = \xi(u_{\mathrm{cusp}}), \qquad u_{\mathrm{cusp}} = (1, 0, 0, 0),
+\end{equation}
+which satisfies $\langle \xi_0, \xi_0 \rangle_\eta = 0$ and $\langle c_0, \xi_0 \rangle_\eta = -1$. The stabilizer of $\xi_0$ among the $24$ facet generators determines the discrete parabolic subgroup acting on the flat Euclidean $\{4,3,4\}$ cubic cusp centered at $\xi_0$.
+
+\begin{theorem}[Busemann-Poisson Cocycle and Parabolic Census]
+\label{thm:poisson-cocycle}
+Let $F_a$ ($a = 1, \dots, 24$) be the hyperboloid facet reflections of $W(\Gamma_{24})$ and $P(x, \xi)$ the algebraic Poisson kernel.
+\begin{enumerate}
+  \item Each $F_a$ is an involution preserving $\langle \cdot, \cdot \rangle_\eta$, satisfies $\langle F_a c_0, c_0 \rangle_\eta = -3$, and for $a \ne b$ obeys the exact right-angled commutation law $F_a F_b = F_b F_a$ if and only if $r_a \cdot r_b = 1$.
+  \item A facet reflection fixes the ideal cusp $\xi_0$ if and only if $r_a^{(0)} = 1$, giving exactly $6$ parabolic cusp-stabilizer facets.
+  \item For every facet $a$ and every unit direction $u \in S^3$, the one-step Poisson kernel satisfies
+  \begin{equation}
+    P(F_a c_0, \xi(u)) = \frac{1}{3 - 2 (r_a \cdot u)} > 0.
+  \end{equation}
+  \item For every $\eta$-preserving transformation $g \in O^+(4,1)$ and all $x, \xi$ with $\langle c_0, \xi \rangle_\eta \ne 0$ and $\langle x, \xi \rangle_\eta \ne 0$, the multiplicative cocycle law holds identically:
+  \begin{equation}
+    P(g x, g \xi) = P(g c_0, g \xi) \, P(x, \xi).
+  \end{equation}
+  In particular, every cusp-stabilizer reflection $F_a$ fixing $\xi_0$ preserves horospherical heights: $P(F_a x, \xi_0) = P(x, \xi_0)$.
+  \item Across the $24$ neighbors of $c_0$, the horosphere step $P(F_a c_0, \xi_0) = (3 - 2 r_a^{(0)})^{-1}$ takes the three values $\{1, 1/3, 1/5\}$ with exact multiplicity census $[6, 12, 6]$ according to $r_a^{(0)} \in \{1, 0, -1\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Involution and $\eta$-preservation follow from $\langle m_a, m_a \rangle_\eta = 1$. For $a \ne b$, comparing $(F_a F_b)(m_b)$ against $(F_b F_a)(m_b)$ in component $0$ yields $\langle m_a, m_b \rangle_\eta (\langle m_a, m_b \rangle_\eta - 1) = 0$. Since $a \ne b$ prevents $r_a \cdot r_b = 2$, commutation holds if and only if $\langle m_a, m_b \rangle_\eta = 0$, equivalently $r_a \cdot r_b = 1$.
+
+For the ideal cusp $\xi_0$, direct evaluation gives $\langle \xi_0, m_a \rangle_\eta = r_a^{(0)} - 1$, so $F_a \xi_0 = \xi_0$ if and only if $r_a^{(0)} = 1$. Counting over the $24$ roots of $D_4$ separates $r_a^{(0)} \in \{1, 0, -1\}$ into exactly $6$, $12$, and $6$ facets, yielding the step denominators $3 - 2 r_a^{(0)} \in \{1, 3, 5\}$. For general $u \in S^3$, Cauchy-Schwarz on $\mathbb{R}^4$ bounds $(r_a \cdot u)^2 \le \|r_a\|^2 \|u\|^2 = 2$, ensuring $3 - 2 (r_a \cdot u) > 0$. Finally, $\eta$-invariance of $g$ cancels $-\langle g c_0, g \xi \rangle_\eta$ in the product of ratios to yield the cocycle law, and setting $g = F_a$ with $F_a \xi_0 = \xi_0$ gives $P(F_a c_0, \xi_0) = 1$, establishing horosphere invariance.
+\end{proof}
+
+As an independent deterministic cross-check in the companion verification suite \cite{pollard2026work}, the exact $\mathbb{Z}[\sqrt{2}]$ Tits representation of $W(\{3,4,3,4\})$ reproduces the identical $[6, 12, 6]$ census for denominators $(1, 3, 5)$ on shell $1$ and verifies $44{,}285$ polynomial cocycle identities and $35{,}428$ parabolic invariance identities across all $8{,}857$ cells of balls $B_0$ through $B_3$ ($1$, $24$, $456$, and $8{,}376$ cells per shell) with zero failures.
+
+The multiplicative cocycle law establishes that horospheres and Poisson powers transform cleanly under the full discrete isometry group. The next step is to construct the discrete integral transforms built from $P(x, \xi)$ and determine how closely their boundary harmonic expansion tracks continuum $SO(4)$ isotropy.

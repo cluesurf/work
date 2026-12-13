@@ -1,0 +1,59 @@
+\section{Multi-Species Cones}
+\label{sec:multi-species}
+
+Even after spatial averaging achieves complete continuous rotational symmetry, an algebraic gap remains between spatial isotropy and relativistic kinematics. Consider a low-energy effective theory containing $K \ge 2$ wave sectors over $d$ spatial dimensions with quadratic dispersion relations
+\begin{equation}
+  \omega_s(k)^2 = m_s^2 + k^\top C_s\, k, \qquad s \in \{1, \dots, K\},
+  \label{eq:multi-species-disp}
+\end{equation}
+where each kinetic tensor $C_s \in \Sym^2_+(\mathbb{R}^d)$ is symmetric and positive definite (SPD). Within a single sector, one can remove directional anisotropy of $C_s$ by a linear spatial change of coordinates $k \mapsto A k$ ($A \in \GL(d, \mathbb{R})$) and set the propagation speed to unity by a clock rescaling $t \mapsto \tau^{-1} t$ ($\tau > 0$). Across multiple sectors sharing one manifold and one clock, however, every kinetic tensor transforms simultaneously:
+\begin{equation}
+  C_s \;\longmapsto\; C'_s = \tau^2 A^\top C_s A,
+  \qquad A \in \GL(d, \mathbb{R}), \quad \tau > 0.
+  \label{eq:gl-action}
+\end{equation}
+Two complementary facts emerge: tiny finite tetrahedral subgroups already force every single kinetic tensor $C_s$ to be strictly isotropic, yet even full continuous $\Orth(d)$ rotational invariance leaves a $(K - 1)$-dimensional continuous moduli space of inequivalent causal cones.
+
+\subsection{Tetrahedral Isotropy}
+
+In three dimensions, the chiral tetrahedral group $A_4 \subset \SO(3, \mathbb{Z})$ of order $12$ acts by even coordinate permutations paired with even sign flips. In four dimensions, left multiplication by the twenty-four Hurwitz units $2T \subset \SO(4)$ plays the parallel role. Both subgroups act irreducibly on $\mathbb{R}^d$ in a strong enough way that Schur's lemma forces quadratic directional birefringence to vanish identically.
+
+\subsection{Moduli Space}
+
+Because every scalar tensor $C_s = c_s^2 I_d$ ($c_s > 0$) commutes with every orthogonal matrix $Q \in \Orth(d)$, rotational invariance imposes zero constraint on how positive speeds $c_1, \dots, c_K$ compare across species. Under simultaneous transformations \eqref{eq:gl-action}, the generalized eigenvalue problem $C'_{s_2} v = \lambda C'_{s_1} v$ preserves every squared speed ratio $c_{s_2}^2 / c_{s_1}^2$ identically.
+
+\begin{theorem}[Tetrahedral Schur isotropy and multi-species cone moduli]
+\label{thm:multi-species-moduli}
+Let $A_4 \subset \SO(3, \mathbb{Z})$ be the $12$-element tetrahedral group and $2T \subset \SO(4)$ be the $24$-element left Hurwitz unit group.
+\begin{enumerate}
+  \item A real symmetric $3 \times 3$ matrix $M$ obeys $g^\top M g = M$ for all $g \in A_4$ if and only if $M = \alpha I_3$ for some $\alpha \in \mathbb{R}$. Whenever $M_{00} > 0$, there exists $c > 0$ with $M = c^2 I_3$.
+  \item A real symmetric $4 \times 4$ matrix $M$ obeys $L_q^\top M L_q = M$ for all $q \in 2T$ if and only if $M = \alpha I_4$ for some $\alpha \in \mathbb{R}$. Whenever $M_{00} > 0$, there exists $c > 0$ with $M = c^2 I_4$.
+  \item For any integers $K, d \ge 1$ and positive speeds $c \in \mathbb{R}_{>0}^K$, each tensor $C_s = c_s^2 I_d$ is SPD and strictly $\Orth(d)$-invariant. Under every simultaneous transformation $(A, \tau) \in \GL(d, \mathbb{R}) \times \mathbb{R}_{>0}$ sending $C_s \mapsto C'_s = \tau^2 A^\top C_s A$, every pair $(s_1, s_2)$ satisfies
+  \begin{equation}
+    C'_{s_2} = \frac{c_{s_2}^2}{c_{s_1}^2}\, C'_{s_1},
+    \qquad
+    \Bigl( C'_{s_2} v = \lambda\, C'_{s_1} v \;\Longleftrightarrow\; v = 0 \text{ or } \lambda = \frac{c_{s_2}^2}{c_{s_1}^2} \Bigr).
+    \label{eq:gl-gen-spec}
+  \end{equation}
+  \item Fix a reference species $s_0 \in \{1, \dots, K\}$ and any dimension $d \ge 1$. Two positive speed tuples $c^{(1)}, c^{(2)} \in \mathbb{R}_{>0}^K$ normalized by $c^{(1)}_{s_0} = c^{(2)}_{s_0} = 1$ satisfy
+  \begin{equation}
+    \tau^2 A^\top \bigl((c^{(1)}_s)^2 I_d\bigr) A = (c^{(2)}_s)^2 I_d
+    \qquad \text{for all } s \in \{1, \dots, K\}
+    \label{eq:moduli-equiv}
+  \end{equation}
+  for some $(A, \tau) \in \GL(d, \mathbb{R}) \times \mathbb{R}_{>0}$ if and only if $c^{(1)} = c^{(2)}$. Thus $\Orth(d)$-invariant $K$-species kinetic metrics retain a $(K - 1)$-dimensional continuous moduli space of inequivalent cones.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For part~1, invariance under $\diag(1, -1, -1)$ and $\diag(-1, 1, -1)$ in $A_4$ forces $M_{01} = M_{02} = M_{12} = 0$, while cyclic permutation $(0\,1\,2) \in A_4$ forces $M_{00} = M_{11} = M_{22}$, giving $M = M_{00} I_3$. For part~2, left-invariance of a symmetric $4 \times 4$ matrix under $i \in 2T$ yields $M_{11} = M_{00}$, $M_{33} = M_{22}$, $M_{01} = M_{23} = 0$, $M_{13} = M_{02}$, and $-M_{12} = M_{03}$, while $j \in 2T$ adds $M_{22} = M_{00}$, $M_{02} = 0$, and $M_{12} = M_{03}$, forcing all six off-diagonal entries to zero and all diagonal entries to $M_{00}$. Setting $c = \sqrt{M_{00}}$ treats $M_{00} > 0$, and orthogonality gives both converses.
+
+For part~3, $C_s = c_s^2 I_d$ is SPD and satisfies $Q^\top C_s Q = c_s^2 Q^\top Q = C_s$. Factoring $c_{s_2}^2 / c_{s_1}^2$ gives $C'_{s_2} = (c_{s_2}^2 / c_{s_1}^2) C'_{s_1}$ and
+\begin{equation}
+  C'_{s_2} v - \lambda\, C'_{s_1} v
+    = \left(\frac{c_{s_2}^2}{c_{s_1}^2} - \lambda\right) \tau^2 c_{s_1}^2\, (A^\top A) v.
+\end{equation}
+Since $\tau^2 c_{s_1}^2 > 0$ and $A$ is invertible, $(A^\top A) v = 0$ implies $|A v|^2 = 0$, hence $v = A^{-1}(A v) = 0$, proving \eqref{eq:gl-gen-spec}. For part~4, setting $s = s_0$ in \eqref{eq:moduli-equiv} yields $\tau^2 A^\top A = I_d$, which turns \eqref{eq:moduli-equiv} into $(c^{(1)}_s)^2 I_d = (c^{(2)}_s)^2 I_d$ for every $s$. Comparing the $(0,0)$ entry ($d \ge 1$) with positivity gives $c^{(1)} = c^{(2)}$.
+\end{proof}
+
+Theorem~\ref{thm:multi-species-moduli} separates the two halves of the symmetry problem cleanly. Erasing quadratic directional birefringence inside any single sector already succeeds under $12$ tetrahedral rotations in three dimensions or $24$ Hurwitz units in four dimensions. Yet upgrading all the way to continuous $\Orth(d)$ isotropy leaves the $(K - 1)$ relative speed ratios $c_s^2 / c_{s_0}^2$ untouched, because purely spatial transformations never mix time with space.

@@ -1,0 +1,100 @@
+\section{Spectral Filtering}
+\label{sec:spectral-filtering}
+
+A uniform spectral gap $\gamma > 0$ constrains energy eigenvalues, whereas spatial clustering and modular locality constrain support in real space. The bridge runs through Heisenberg time evolution $A(t) = e^{i H t} A e^{-i H t}$: local interactions propagate operator support inside a light cone of finite velocity $v$ \cite{lieb1972}, so smearing $A(t)$ against a Gaussian kernel in time suppresses transitions across the gap while confining spatial tails to the length scale $\xi = v / \gamma$ \cite{hastings2006,hastings2010}.
+
+\subsection{Light Cones}
+
+Expanding $[A(t), B]$ into iterated commutators forces any term connecting sites at graph distance $d$ to traverse at least $d$ bonds, bounding the commutator norm by the $d$-th tail of an exponential series in $v|t|$. Tilting that tail by $\mu > 0$ produces both a Chernoff light-cone bound and a factorial exterior decay bound. Combining that light cone with a Gaussian frequency filter of width $q$ balances spatial leakage beyond radius $r$, temporal cutoff beyond $T$, and excited-state spectral leakage across $\gamma$.
+
+\needspace{6\baselineskip}
+\begin{theorem}[Lieb-Robinson Series Tails and Hastings Spectral Filter]
+\label{thm:lr-hastings}
+Let $v \ge 0$, $t \in \mathbb{R}$, and $d \in \mathbb{N}$.
+\begin{enumerate}
+  \item \emph{Chernoff and factorial light-cone bounds.} For every $\mu > 0$ with $v_\mu = v e^\mu / \mu$, and outside the cone ($d \ge 1, v |t| \le d$) at optimal tilt $\mu = \ln(d / (v|t|))$,
+  \begin{align}
+    \sum_{k = d}^{\infty} \frac{(v |t|)^k}{k!} &\le \exp\!\bigl(\mu (v_\mu |t| - d)\bigr), &
+    \sum_{k = d}^{\infty} \frac{(v |t|)^k}{k!} &\le \left(\frac{e \, v |t|}{d}\right)^{\!d}.
+  \end{align}
+  Any sequence $c_k \le C (v|t|)^k / k!$ ($k \ge d$, $C \ge 0$) obeys the same Chernoff ceiling scaled by $C$.
+  \item \emph{Fixed-width Gaussian trade-off.} For $v, \mu, r, \gamma > 0$ and $\xi = v / \gamma$, the positive cutoff $T_*$ equalizing $v T_* - \mu r = -\gamma^2 T_*^2 / 2$ and the midpoint cutoff $T_{\mathrm{mid}} = \mu r / (2 v)$ satisfy
+  \begin{align}
+    T_* &= \frac{2 \mu r}{v + \sqrt{v^2 + 2 \gamma^2 \mu r}}, &
+    e^{v T_{\mathrm{mid}} - \mu r} + e^{-\gamma^2 T_{\mathrm{mid}}^2 / 2}
+    &= e^{-\mu r / 2} + e^{-(\mu r)^2 / (8 \xi^2)}.
+  \end{align}
+  \item \emph{Adaptive Hastings exponential decay.} Choosing $T_H = r / (2 v)$ and $q_H = 2 v \gamma / r$ equalizes the temporal and spectral Gaussian exponents and yields pure exponential localization at scale $\xi = v / \gamma$,
+  \begin{equation}
+    e^{\mu (v T_H - r)} + e^{-q_H T_H^2 / 2} + e^{-\gamma^2 / (2 q_H)}
+    = e^{-\mu r / 2} + 2 e^{-r / (4 \xi)}
+    \le 3 \exp\!\left(-\min\!\left(\frac{\mu}{2},\, \frac{1}{4 \xi}\right) r\right).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Outline]
+For $k \ge d$ and $\mu \ge 0$, the inequality $1 \le e^{\mu(k - d)}$ gives the partial-sum ceiling
+\begin{equation}
+  \sum_{k = d}^{N - 1} \frac{(v |t|)^k}{k!}
+  \le e^{-\mu d} \sum_{k = 0}^{N - 1} \frac{(e^\mu v |t|)^k}{k!}
+  \le \exp\!\bigl(e^\mu v |t| - \mu d\bigr).
+\end{equation}
+Letting $N \to \infty$ gives the Chernoff bound, and choosing $\mu = \ln(d / (v|t|))$ collapses the right side to $(e v|t| / d)^d$. Direct substitution verifies the quadratic balance at $T_*$, the midpoint identity at $T_{\mathrm{mid}}$, and the simultaneous collapse of both Gaussian exponents to $r / (4 \xi)$.
+\end{proof}
+
+At fixed interaction velocity $v$, a wider gap $\gamma$ permits a broader frequency width $q_H \propto \gamma / r$, shortening the real-time smearing window so the operator spreads less inside the light cone before the filter shuts off. As $\gamma \to 0$ near criticality, $\xi = v / \gamma$ diverges and exponential localization fails.
+
+\subsection{Gaussian Localization}
+
+We verify both halves of Theorem~\ref{thm:lr-hastings} by exact diagonalization of finite spin graphs with Hamiltonian
+\begin{equation}
+  H = -J_z \sum_{(i, j) \in E} Z_i Z_j - J_x \sum_{(i, j) \in E} X_i X_j - g \sum_{i} X_i.
+\end{equation}
+We evaluate exact commutator norms $\|[Z_0(t), Y_v]\|_{\op}$ (taking the maximum over vertices at graph distance $d$ from site $0$) across an open $L = 8$ chain ($J_z = 1.0, J_x = 0.5, g = 1.5$), a four-vertex tetrahedral cluster $K_4$ in the four-dimensional $D_4$ lattice, and a six-vertex octahedral facet cell $O_6$ of the $24$-cell (twelve edges and three antipodal distance-$2$ diagonals, both with $J_z = 0.6, J_x = 0.3, g = 1.2$).
+
+\begin{table}[tb]
+\centering
+\caption{Left: exact real-time commutator norms $\|[Z_0(t), Y_v]\|_{\op}$ on the $L = 8$ chain ($t = 0.15, 0.35$) and factorial tail bound at $t = 0.15$. Right: Hastings Gaussian-filtered errors $\varepsilon_{\mathrm{loc}}(r) = \|O_\gamma - \mathcal{E}_r(O_\gamma)\|_{\op}$ and $\varepsilon_{\mathrm{evo}}(r) = \|O_\gamma - O_\gamma^{(r,\mathrm{loc})}\|_{\op}$ on the $L = 8$ transverse-field Ising chain at uniform excited leakage ceiling $e^{-6} \approx 2.479 \times 10^{-3}$.}
+\label{tab:lr-hastings}
+\footnotesize
+\begin{tabular}[t]{@{}cccc@{}}
+\toprule
+$d$ & $t = 0.15$ & $t = 0.35$ & Tail ($0.15$) \\
+\midrule
+$1$ & $4.23 \times 10^{-1}$ & $1.19 \times 10^{0}$ & $2.00 \times 10^{0}$ \\
+$2$ & $5.20 \times 10^{-2}$ & $3.27 \times 10^{-1}$ & $1.33 \times 10^{0}$ \\
+$3$ & $3.24 \times 10^{-3}$ & $5.50 \times 10^{-2}$ & $3.21 \times 10^{-1}$ \\
+$4$ & $2.02 \times 10^{-4}$ & $7.33 \times 10^{-3}$ & $5.53 \times 10^{-2}$ \\
+$5$ & $7.35 \times 10^{-6}$ & $7.04 \times 10^{-4}$ & $7.39 \times 10^{-3}$ \\
+$6$ & $3.07 \times 10^{-7}$ & $6.25 \times 10^{-5}$ & $8.07 \times 10^{-4}$ \\
+$7$ & $7.92 \times 10^{-9}$ & $4.22 \times 10^{-6}$ & $7.46 \times 10^{-5}$ \\
+\bottomrule
+\end{tabular}
+\hfill
+\begin{tabular}[t]{@{}ccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{$g = 2.0$ ($\gamma = 2.190$)} & \multicolumn{2}{c}{$g = 3.5$ ($\gamma = 5.153$)} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+$r$ & $\varepsilon_{\mathrm{loc}}$ & $\varepsilon_{\mathrm{evo}}$ & $\varepsilon_{\mathrm{loc}}$ & $\varepsilon_{\mathrm{evo}}$ \\
+\midrule
+$0$ & $6.14 \times 10^{-4}$ & $6.41 \times 10^{-4}$ & $5.50 \times 10^{-4}$ & $6.04 \times 10^{-4}$ \\
+$1$ & $5.59 \times 10^{-4}$ & $6.39 \times 10^{-4}$ & $4.26 \times 10^{-4}$ & $5.00 \times 10^{-4}$ \\
+$2$ & $4.78 \times 10^{-4}$ & $6.07 \times 10^{-4}$ & $2.82 \times 10^{-4}$ & $3.24 \times 10^{-4}$ \\
+$3$ & $3.80 \times 10^{-4}$ & $5.11 \times 10^{-4}$ & $1.60 \times 10^{-4}$ & $1.79 \times 10^{-4}$ \\
+$4$ & $2.73 \times 10^{-4}$ & $3.78 \times 10^{-4}$ & $7.89 \times 10^{-5}$ & $8.63 \times 10^{-5}$ \\
+$5$ & $1.68 \times 10^{-4}$ & $2.40 \times 10^{-4}$ & $3.35 \times 10^{-5}$ & $3.61 \times 10^{-5}$ \\
+$6$ & $7.67 \times 10^{-5}$ & $1.14 \times 10^{-4}$ & $1.12 \times 10^{-5}$ & $1.20 \times 10^{-5}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:lr-hastings} shows the $L = 8$ commutator norm dropping monotonically by over seven orders of magnitude from $d = 1$ to $d = 7$ at $t = 0.15$, staying strictly inside the factorial ceiling at every site. On the $D_4$ octahedral cell $O_6$, the early-time $t = 0.10$ commutator drops from $0.1686$ at $d = 1$ to $0.0308$ at antipodal distance $d = 2$, confirming the graph-distance hierarchy on a higher-degree four-dimensional facet.
+
+On the gapped $L = 8$ transverse-field Ising chain ($J_z = 1.0, J_x = 0$), we also construct the exact Gaussian-filtered operator $O_\gamma$ of $Z_0$ in the eigenbasis via
+\begin{equation}
+  (O_\gamma)_{ab} = \exp\!\left(-\frac{(E_a - E_b)^2}{2 q}\right) (Z_0)_{ab}, \qquad q = \frac{\gamma^2}{12},
+\end{equation}
+fixing the excited-state leakage ceiling at $e^{-6}$ for both $g = 2.0$ and $g = 3.5$. Every measured excited transition stays well under that ceiling ($6.39 \times 10^{-4}$ at $g = 2.0$, $5.12 \times 10^{-4}$ at $g = 3.5$). Both the conditional-expectation truncation error and the stricter local-Hamiltonian evolution error decay strictly monotonically with radius $r$, and widening the gap from $2.190$ to $5.153$ cuts the $r = 6$ error by nearly an order of magnitude.
+
+Linear gapped dynamics therefore preserves exponential spatial locality. Passing to the reduced modular Hamiltonian $K_A = -\ln \rho_A$ tests whether geometric locality survives a nonlinear matrix logarithm.

@@ -1,0 +1,106 @@
+\section{Modular Locality}
+\label{sec:modular-locality}
+
+The reduced modular Hamiltonian $K_A = -\ln \rho_A$ of a spatial subregion $A$ applies a nonlinear logarithm that amplifies tiny eigenvalues. Two opposing mechanisms therefore compete: in high-temperature thermal states, cluster decay confines the boundary correction $\Delta K_A = K_A - \beta H_A$ to a narrow shell around $\partial A$, whereas under chaotic dynamics isotropic scrambling drives nearly all operator weight into high-body bulk strings. We first establish the exact non-commuting thermodynamics governing arbitrary positive-definite states.
+
+\subsection{Modular First Law}
+
+For genuinely non-commuting density matrices $\rho = U \diag(p) U^\dagger$ and $\sigma = V \diag(q) V^\dagger$, the unitary basis change $W = U^\dagger V$ defines a doubly-stochastic overlap matrix $T_{ij} = |W_{ij}|^2$. Writing Umegaki relative entropy \cite{klein1931,umegaki1962} and von Neumann entropy $S(p) = -\sum_i p_i \ln p_i$ directly in terms of $T_{ij}$,
+\begin{equation}
+  D(\rho \| \sigma) = \sum_{i} p_i \ln p_i - \sum_{i, j} T_{ij} \, p_i \ln q_j,
+\end{equation}
+yields an elementary constructive proof of positivity, the non-commuting modular first law, and a global quadratic Frobenius ceiling.
+
+\begin{theorem}[Non-Commuting Modular First Law and Quadratic Bound]
+\label{thm:noncommuting-first-law}
+Let $U, V \in \mathbb{C}^{n \times n}$ be unitary, let $p, q \in (0, \infty)^n$ satisfy $\sum_i p_i = \sum_j q_j$ with $q_j \ge q_{\min} > 0$, and set $\rho = U \diag(p) U^\dagger$, $\sigma = V \diag(q) V^\dagger$, and $K_\sigma = V \diag(-\ln q) V^\dagger$. Then:
+\begin{enumerate}
+  \item \emph{Klein-Umegaki positivity and rigidity.} $D(\rho \| \sigma) \ge 0$, with $D(\rho \| \sigma) = 0$ if and only if $\rho = \sigma$.
+  \item \emph{Exact non-commuting modular first law.} With $\delta S = S(\rho) - S(\sigma)$,
+  \begin{equation}
+    \RePart \Tr\bigl((\rho - \sigma) K_\sigma\bigr) - \delta S = D(\rho \| \sigma) \ge 0.
+  \end{equation}
+  \item \emph{Frobenius overlap identity and global quadratic bound.} With $T_{ij} = |(U^\dagger V)_{ij}|^2$ and $\rho - \sigma = \varepsilon \delta$,
+  \begin{align}
+    \|\rho - \sigma\|_F^2 &= \sum_{i, j} T_{ij} (p_i - q_j)^2, &
+    D(\rho \| \sigma) &\le \frac{1}{q_{\min}} \|\rho - \sigma\|_F^2 = \frac{\varepsilon^2}{q_{\min}} \|\delta\|_F^2.
+  \end{align}
+  \item \emph{Non-commuting witness.} Choosing $U = I_2$, the Hadamard unitary $V = H_2$, $p = (3/4, 1/4)$, and $q = (2/3, 1/3)$ gives valid states with $(\rho \sigma)_{01} = 1/8 \neq 1/24 = (\sigma \rho)_{01}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Outline]
+Double stochasticity of $T_{ij}$ forces $\sum_{i,j} T_{ij}(p_i - q_j) = 0$. Subtracting that zero sum rewrites the divergence as
+\begin{equation}
+  D(\rho \| \sigma) = \sum_{i, j} T_{ij} \Bigl[p_i (\ln p_i - \ln q_j) - (p_i - q_j)\Bigr],
+\end{equation}
+whose brackets are nonnegative by $\ln(q_j / p_i) \le q_j / p_i - 1$ with equality if and only if $p_i = q_j$. Unitary invariance of the Frobenius norm maps $\rho - \sigma$ to $\diag(p) W - W \diag(q)$, establishing the overlap identity and showing $D(\rho\|\sigma) = 0 \iff \rho = \sigma$. Applying $\ln(p_i / q_j) \le p_i / q_j - 1$ bounds each bracket above by $(p_i - q_j)^2 / q_j \le q_{\min}^{-1}(p_i - q_j)^2$, yielding the quadratic Frobenius ceiling.
+\end{proof}
+
+Deterministic tests in dimensions $d = 4$ and $d = 8$ verify Theorem~\ref{thm:noncommuting-first-law} across four small scales $\varepsilon$ and large-angle non-commuting pairs reaching $\|[\rho, \sigma]\|_F = 0.1139$ ($d = 4$) and $0.0850$ ($d = 8$). Both the modular first-law residual and the Frobenius overlap residual stay below $6 \times 10^{-15}$ throughout, and every case obeys the global quadratic bound.
+
+\subsection{Boundary Concentration}
+
+In a Gibbs state $\rho_\beta = e^{-\beta H} / Z$ with bond scale $J$, decomposing $K_A = \beta H_A + \Delta K_A$ separates the local bulk Hamiltonian from the boundary correction $\Delta K_A$. In the high-temperature regime ($\beta J < 1$), shell weights $a_k$ at distance $k$ from $\partial A$ decay geometrically as $C(\beta J)^k$. Under isotropic scrambling on $n$ $q$-dits ($q \ge 2$), however, the $q^{2n} - 1$ traceless orthonormal basis strings include only $n(q^2 - 1)$ single-body and $\binom{n}{2}(q^2 - 1)^2$ two-body strings, forcing generic operators into a multi-body bulk wall.
+
+\needspace{10\baselineskip}
+\begin{theorem}[Gibbs Boundary Decay and Isotropic Scrambling Wall]
+\label{thm:gibbs-vs-scrambling}
+The following two bounds hold constructively.
+\begin{enumerate}
+  \item \emph{Geometric Gibbs boundary decay.} Let $C, \beta, J \ge 0$ with $\beta J < 1$. If $0 \le a_k \le C(\beta J)^k$ for all $k \in \mathbb{N}$, then the tail beyond distance $r$ and the interior bulk density ($r \ge 2$) satisfy
+  \begin{align}
+    \sum_{m = 0}^{\infty} a_{r + m} &\le \frac{C (\beta J)^r}{1 - \beta J}, &
+    \frac{|\partial A|}{|A|} \sum_{m = 0}^{\infty} a_{2 + m} &\le \frac{C}{1 - \beta J} \frac{|\partial A|}{|A|} (\beta J)^2.
+  \end{align}
+  \item \emph{Exact $q$-dit isotropic scrambling wall.} The $(k \ge 3)$-body combinatorial squared-weight fraction on $n$ $q$-dits,
+  \begin{equation}
+    f_{\ge 3}(n, q) = 1 - \frac{n(q^2 - 1) + \binom{n}{2}(q^2 - 1)^2}{q^{2 n} - 1},
+  \end{equation}
+  satisfies $f_{\ge 3}(3, 3) = 512 / 728 = 64 / 91 > 7 / 10$, and for every $n \ge 3$ and $q \ge 2$,
+  \begin{equation}
+    0 < f_{\ge 3}(n, q) < 1, \qquad
+    1 - f_{\ge 3}(n, q) \le \frac{2 n^2}{q^{2(n - 2)}} \le \frac{64}{2^n} \longrightarrow 0.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Outline]
+Part~(1) sums the convergent geometric series directly and scales the $r = 2$ tail by $|\partial A| / |A|$. For part~(2), setting $u = q^2 - 1 \ge 3$ writes $q^{2n} = (1 + u)^n$, and induction on $n \ge 3$ establishes
+\begin{equation}
+  2 + n u + \binom{n}{2} u^2 \le (1 + u)^n,
+\end{equation}
+giving $0 < f_{\ge 3}(n, q) < 1$. Bounding the numerator by $n^2 q^4$ and the denominator below by $q^{2n} / 2$ yields $2 n^2 / q^{2(n-2)}$. Combining $q^2 \ge 4$ with $n^2 \le 2 \cdot 2^n$ yields $64 / 2^n \to 0$.
+\end{proof}
+
+We evaluate exact joint $(k, r)$ Pauli decompositions of the traceless parts of $K_A$ and $\Delta K_A$, indexing each string by body weight $k$ and minimum distance $r$ to $\partial A$. Our suite covers thermal chains, four-dimensional $D_4$ clusters ($K_4$ where every site touches $\partial A$, and $O_6$ where excluding one antipode leaves an interior $r = 1$ vertex), gapped ground states, tilted-field Ising quenches from the N\'eel state, and a six-qutrit ten-layer brickwork circuit expanded in the $728$-element Gell-Mann basis (parameters in Table~\ref{tab:modular-decomp}).
+
+\begin{table}[tb]
+\centering
+\caption{Joint body-weight ($k$) and boundary-distance ($r$) squared operator fractions for $K_A$ and $\Delta K_A = K_A - \beta H_A$. Couplings: Gibbs chain ($J_z{=}1.0, J_x{=}0.4, g{=}1.2$), $D_4$ $O_6$ ($J_z{=}0.7, J_x{=}0.3, g{=}1.0$), gapped TFIM ($g{=}2.5$), tilted-field quench ($J_z{=}1.0, g{=}0.9$, longitudinal field $0.45$), and six-qutrit circuit ($\dim{=}729, \dim_A{=}27$).}
+\label{tab:modular-decomp}
+\footnotesize
+\begin{tabular}{@{}lllcccc@{}}
+\toprule
+System & Regime & Op. & $w(r = 0)$ & $w(r \ge 1)$ & $w(k \le 2)$ & $w(k \ge 3)$ \\
+\midrule
+Chain $L{=}8, |A|{=}4$ & Gibbs $\beta = 0.2$ & $\Delta K_A$ & $0.9998$ & $2.42 \times 10^{-4}$ & $1.0000$ & $1.40 \times 10^{-7}$ \\
+Chain $L{=}8, |A|{=}4$ & Gibbs $\beta = 0.5$ & $\Delta K_A$ & $0.9828$ & $1.72 \times 10^{-2}$ & $0.9999$ & $1.24 \times 10^{-4}$ \\
+Chain $L{=}8, |A|{=}4$ & Gibbs $\beta = 1.0$ & $\Delta K_A$ & $0.8183$ & $1.82 \times 10^{-1}$ & $0.9886$ & $1.14 \times 10^{-2}$ \\
+Chain $L{=}8, |A|{=}4$ & Gibbs $\beta = 2.0$ & $\Delta K_A$ & $0.9532$ & $4.68 \times 10^{-2}$ & $0.9656$ & $3.44 \times 10^{-2}$ \\
+\addlinespace[2pt]
+$D_4$ $O_6$, $|A|{=}5$ & Gibbs $\beta = 0.2$ & $\Delta K_A$ & $1.0000$ & $3.77 \times 10^{-5}$ & $0.9996$ & $3.56 \times 10^{-4}$ \\
+$D_4$ $O_6$, $|A|{=}5$ & Gibbs $\beta = 0.5$ & $\Delta K_A$ & $0.9984$ & $1.55 \times 10^{-3}$ & $0.9918$ & $8.17 \times 10^{-3}$ \\
+$D_4$ $O_6$, $|A|{=}5$ & Gibbs $\beta = 1.0$ & $\Delta K_A$ & $0.9878$ & $1.22 \times 10^{-2}$ & $0.9433$ & $5.67 \times 10^{-2}$ \\
+\addlinespace[2pt]
+Chain $L{=}8, |A|{=}4$ & Gapped $g = 2.5$ & $K_A$ & $0.0268$ & $0.9732$ & $0.9523$ & $4.77 \times 10^{-2}$ \\
+Chain $L{=}8, |A|{=}4$ & Quench $t = 0.3$ & $K_A$ & $0.0364$ & $0.9636$ & $0.8857$ & $1.14 \times 10^{-1}$ \\
+Chain $L{=}8, |A|{=}4$ & Quench $t = 1.2$ & $K_A$ & $0.0442$ & $0.9558$ & $0.7500$ & $2.50 \times 10^{-1}$ \\
+Chain $L{=}8, |A|{=}4$ & Quench $t = 4.0$ & $K_A$ & $0.4870$ & $0.5130$ & $0.6216$ & $3.78 \times 10^{-1}$ \\
+\addlinespace[2pt]
+$6$-qutrit, $|A|{=}3$ & $10$-layer circuit & $K_A$ & $-$ & $-$ & $0.2928$ & $0.7072$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:modular-decomp} confirms the dichotomy directly. In high-temperature Gibbs states on both one-dimensional chains and the $D_4$ octahedral cluster $O_6$, $\Delta K_A$ concentrates almost entirely on the boundary shell $r = 0$ with negligible multi-body weight. Under real-time quench evolution, the $(k \ge 3)$-body fraction of $K_A$ climbs monotonically across time, and under deep ten-layer scrambling on six qutrits it reaches $70.72\%$, matching the exact $64 / 91 \approx 70.33\%$ combinatorial Haar ceiling of Theorem~\ref{thm:gibbs-vs-scrambling} within $0.4$ percentage points. To measure how modular Hamiltonians compose across overlapping regions, we turn to tripartite conditional mutual information.

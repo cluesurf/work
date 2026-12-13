@@ -1,0 +1,112 @@
+\section{Single-Generator Obstruction}
+\label{sec:single-generator}
+
+Leaving the finite Weyl group $W(F_4)$ is required to damp $P_6$, yet doing so along a single rotation axis breaks isotropy at the lowest nontrivial degree $l = 2$. The simplest non-crystallographic extension picks a single odd-prime-norm integer quaternion such as $q_5 = 1 + 2i$, normalizes it to $R_{q_5} = L_{q_5} / \sqrt{5} \in \SO(4)$ whose rotation angle $\arccos(1/\sqrt{5})$ is an irrational multiple of $\pi$, and averages over its cyclic orbit $\{R_{q_5}^t\}_{t=0}^{T-1}$.
+
+Unlike circle rotations on $S^1$, a single left quaternion multiplication generates only a one-parameter subgroup $U(1) \subset \SU(2)_L \subset \SO(4)$. It rotates one two-plane of imaginary directions while commuting with its own axis, leaving a three-dimensional subspace of traceless symmetric tensors completely frozen at every horizon $T$.
+
+\subsection{Traceless Basis}
+
+Identify $\mathbb{R}^4$ with the quaternion algebra $\mathbb{H}$ via $(w, x, y, z) \mapsto w + x i + y j + z k$. For any quaternion $q = w + x i + y j + z k$ over a commutative ring $R$, left multiplication $L_q$ and right multiplication $R_q$ act by
+\begin{equation}
+  L_q =
+  \begin{pmatrix}
+    w & -x & -y & -z \\
+    x &  w & -z &  y \\
+    y &  z &  w & -x \\
+    z & -y &  x &  w
+  \end{pmatrix},
+  \qquad
+  R_q =
+  \begin{pmatrix}
+    w & -x & -y & -z \\
+    x &  w &  z & -y \\
+    y & -z &  w &  x \\
+    z &  y & -x &  w
+  \end{pmatrix},
+  \label{eq:quat-lr}
+\end{equation}
+obeying $L_q^\top L_q = R_q^\top R_q = N(q) I_4$ and $L_p R_q = R_q L_p$, with quaternion norm $N(q) = w^2 + x^2 + y^2 + z^2$.
+
+Index the pure imaginary units by $\{e_0, e_1, e_2\} = \{i, j, k\}$, and write $L_a = L_{e_a}$, $R_b = R_{e_b}$. Because $L_a^\top = -L_a$, $R_b^\top = -R_b$, and $L_a R_b = R_b L_a$, the nine integer matrices
+\begin{equation}
+  E_{a,b} = L_a R_b \in \mathbb{Z}^{4 \times 4}, \qquad a, b \in \{0, 1, 2\},
+  \label{eq:sym2-basis}
+\end{equation}
+are symmetric and traceless, realizing $\Sym^2_0(\mathbb{R}^4) \cong \mathbf{3}_L \otimes \mathbf{3}_R$ under $\SO(4) \cong (\SU(2)_L \times \SU(2)_R) / \{\pm (1, 1)\}$. For any $q \in \mathbb{H} \setminus \{0\}$, the three-dimensional adjoint rotation $\Ad(q) \in \SO(3)$ on $\ImH(\mathbb{H}) \cong \mathbb{R}^3$ has exact rational entries
+\begin{equation}
+  \Ad(q) = \frac{1}{N(q)}
+  \begin{pmatrix}
+    w^2 + x^2 - y^2 - z^2 & 2(x y - w z) & 2(x z + w y) \\
+    2(x y + w z) & w^2 - x^2 + y^2 - z^2 & 2(y z - w x) \\
+    2(x z - w y) & 2(y z + w x) & w^2 - x^2 - y^2 + z^2
+  \end{pmatrix}.
+  \label{eq:ad-quat}
+\end{equation}
+
+\subsection{Fixed Subspace}
+
+Conjugating $E_{a,b} = L_a R_b$ by $L_q$ passes $R_b$ directly through $L_q^\top = L_{\bar{q}}$, coupling left multiplication solely to the left index through $\Ad(q)$. When $q$ lies on a single axis, $\Ad(q)$ fixes that axis with eigenvalue $1$, locking three independent basis matrices pointwise.
+
+\begin{theorem}[Orthogonal $\Sym^2_0(\mathbb{R}^4)$ basis and single-generator obstruction]
+\label{thm:single-gen}
+Let $E_{a,b} = L_a R_b$ ($a, b \in \{0, 1, 2\}$) be the nine integer matrices \eqref{eq:sym2-basis}.
+\begin{enumerate}
+  \item Every $E_{a,b}$ is symmetric and traceless, satisfies $\Tr(E_{a,b}\, E_{c,d}) = 4\, \delta_{ac}\, \delta_{bd}$, and expands every real traceless symmetric $4 \times 4$ matrix $M$ ($M^\top = M$, $\Tr M = 0$) identically as
+  \begin{equation}
+    M = \frac{1}{4} \sum_{a=0}^{2} \sum_{b=0}^{2} \Tr(M E_{a,b})\, E_{a,b}.
+    \label{eq:sym2-expand}
+  \end{equation}
+  \item For every $q = w + x i + y j + z k \in \mathbb{H} \setminus \{0\}$ and all $a, b \in \{0, 1, 2\}$,
+  \begin{equation}
+    L_q E_{a,b} L_q^\top = N(q) \sum_{c=0}^{2} \Ad(q)_{c,a}\, E_{c,b}.
+    \label{eq:intertwine}
+  \end{equation}
+  \item For every single-axis quaternion $q = a + b i$ ($a^2 + b^2 > 0$, including $q_5 = 1 + 2i$), the matrix $R_q = L_q / \sqrt{a^2 + b^2}$ lies in $\SO(4)$, and every $M$ in the three-dimensional subspace
+  \begin{equation}
+    V_{\mathrm{fix}}(i) = \Span_{\mathbb{R}}\bigl\{\, E_{0,0},\; E_{0,1},\; E_{0,2} \,\bigr\} \subset \Sym^2_0(\mathbb{R}^4)
+    \label{eq:fixed-subspace}
+  \end{equation}
+  obeys $R_q^t M (R_q^t)^\top = M$ for all $t \in \mathbb{N}$. Hence for every horizon $T \ge 1$ and all weights summing to $\sum_{t=0}^{T-1} w_t = 1$,
+  \begin{equation}
+    \sum_{t=0}^{T-1} w_t\, R_q^t M (R_q^t)^\top = M.
+    \label{eq:cyclic-stuck}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Symmetry, tracelessness, and all $81$ inner products $\Tr(E_{a,b} E_{c,d}) = 4 \delta_{ac}\delta_{bd}$ follow by direct integer matrix multiplication. Expanding \eqref{eq:sym2-expand} entry by entry using $M^\top = M$ and $\Tr M = 0$ reproduces $M_{ij}$ identically. Using $L_q^\top = L_{\bar{q}}$ and $R_b L_{\bar{q}} = L_{\bar{q}} R_b$ yields
+\begin{equation}
+  L_q E_{a,b} L_q^\top = (L_q L_a L_{\bar{q}}) R_b = N(q) \sum_{c=0}^{2} \Ad(q)_{c,a}\, L_c R_b,
+\end{equation}
+proving \eqref{eq:intertwine}. Setting $y = z = 0$ in \eqref{eq:ad-quat} gives $\Ad(a + b i)_{c,0} = \delta_{c,0}$, so $R_q E_{0,b} R_q^\top = E_{0,b}$ for $b \in \{0, 1, 2\}$. Induction on $t$ and summation over $w_t$ establish \eqref{eq:cyclic-stuck}.
+\end{proof}
+
+By $\SO(3)$ conjugation of $i$ to any unit axis $u \in S^2$, every single non-scalar quaternion $q \in \mathbb{H} \setminus \mathbb{R}$ fixes an analogous three-dimensional subspace of $\Sym^2_0(\mathbb{R}^4)$ pointwise. Exact rational nullspace checks confirm fixed dimension $3$ for representative norm-$p$ generators across all five primes $p \in \{5, 7, 11, 13, 17\}$, with horizon-$16$ residual below $10^{-15}$ \cite{pollard2026work}. Since $3$ of the $9$ orthonormal degree-$2$ harmonics remain frozen at amplitude $1$, every cyclic orbit on $S^3$ obeys $D_2 \ge \sqrt{3/9} = 1/\sqrt{3}$. More generally, at even degree $l = 2j$, a single $U(1) \subset \SU(2)_L$ fixes the $m = 0$ weight vector inside the $(2j+1)$-dimensional left representation $V_j$, creating the cyclic plateau $D_{2j} \to 1/\sqrt{2j+1}$ verified in Section~\ref{sec:hecke-contraction}.
+
+\subsection{Abelian Ceiling}
+
+Even on the six-dimensional complement of $V_{\mathrm{fix}}(i)$ where $R_q$ rotates by an eigenphase $e^{i\theta}$ with $\sin(\theta/2) \neq 0$, an Abelian orbit decays at most algebraically in $T$.
+
+\begin{proposition}[One-dimensional Abelian Weyl exponential-sum ceiling]
+\label{prop:weyl-ceiling}
+For every $\theta \in \mathbb{R}$ and every integer $T \ge 0$,
+\begin{equation}
+  4 \sin^2\!\left(\frac{\theta}{2}\right) \left| \sum_{t=0}^{T-1} e^{i t \theta} \right|^2
+    = 4 \sin^2\!\left(\frac{T \theta}{2}\right) \le 4,
+  \label{eq:weyl-identity}
+\end{equation}
+so whenever $\sin(\theta / 2) \neq 0$ and $T \ge 1$, the uniform time average satisfies
+\begin{equation}
+  \left| \frac{1}{T} \sum_{t=0}^{T-1} e^{i t \theta} \right|
+    \le \frac{1}{T\, |\sin(\theta / 2)|}.
+  \label{eq:weyl-bound}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Multiplying the finite geometric sum by $1 - e^{i\theta}$ telescopes it identically to $1 - e^{i T \theta}$. Taking squared moduli and applying $|1 - e^{i\phi}|^2 = 4 \sin^2(\phi/2)$ produces \eqref{eq:weyl-identity}, and dividing by $4 T^2 \sin^2(\theta/2)$ gives \eqref{eq:weyl-bound}.
+\end{proof}
+
+Single-generator averaging therefore hits a double wall: fixed axial modes stay pinned at $O(1)$ across every even degree, while rotating modes obey the algebraic $O(1/T)$ cap \eqref{eq:weyl-bound}. Clearing both walls requires non-commuting Hurwitz generators whose adjoint rotations share no invariant axis.

@@ -1,0 +1,23 @@
+\section{Discussion}
+\label{sec:discussion}
+
+The six constructive theorems link finite-volume spectral criteria, operator propagation, and non-commuting modular thermodynamics into one chain while isolating exact barriers separating certified regimes from open walls.
+
+\subsection{Certified Regimes}
+
+In frustration-free chains, zero-boundary parabolic weights lower the Knabe threshold from $1/n$ to $O(1/n^2)$ (Theorem~\ref{thm:parabolic-knabe}), turning negative uniform verdicts on anisotropic spin-1 chains into certified gap floors from $n = 4$ onward, while Nachtergaele's martingale bound (Theorem~\ref{thm:martingale-frustration}) certifies gaps across both AKLT and Majumdar-Ghosh models whenever $\varepsilon < 1/\sqrt{2}$. From any certified gap $\gamma > 0$, Theorem~\ref{thm:lr-hastings} pairs Lieb-Robinson tails with adaptive Gaussian filtering to establish exponential localization at scale $\xi = v / \gamma$ on chains and $D_4$ facets ($K_4, O_6$). For reduced states, Theorem~\ref{thm:noncommuting-first-law} anchors the non-commuting modular first law and quadratic Frobenius ceiling in spectral overlaps, while Theorems~\ref{thm:gibbs-vs-scrambling} and~\ref{thm:markov-cmi} show how high-temperature cluster decay pins $\Delta K_A$ to $\partial A$ and drives $I(A:C|B)$ and $\|\Delta_M\|_{\op}$ exponentially to zero inside the approximate Markov regime \cite{petz1986,fawzi2015,kato2019}.
+
+\subsection{Open Walls}
+
+\paragraph{Frustrated thermodynamic spectral gaps.}
+For the frustrated $D = 0$ spin-1 Heisenberg chain without a frustration-free parent Hamiltonian, Theorem~\ref{thm:martingale-frustration} proves that any $\delta_{\mathrm{frust}} > 0$ drives fixed-block shifted-$H^2$ bounds negative past a finite length $L_0$. Exact diagonalization confirms $\delta_{\mathrm{frust}} > 0$ for $L \ge 6$ despite the open gap, so certifying the thermodynamic Haldane gap requires methods beyond quadratic block inequalities and finite-volume Weyl perturbations.
+
+\paragraph{Chaotic and non-Markovian modular nonlocality.}
+Modular locality fails generically outside thermal and short-range gapped regimes. Theorem~\ref{thm:gibbs-vs-scrambling} proves that isotropic $q$-dit scrambling pushes $(k \ge 3)$-body weight exponentially to unity ($1 - f_{\ge 3}(n, q) \le 64 / 2^n$), matching the six-qutrit circuit wall, while Theorem~\ref{thm:markov-cmi} proves that persistent $I(A:C|B) > 0$ forces $\|\Delta_M\|_{\op} \ge I(A:C|B)$, barring local modular gluing.
+
+\paragraph{Continuum Bisognano-Wichmann wedge duality.}
+Every modular theorem proved here acts on finite-rank positive-definite lattice matrices with bounded spectra. Relativistic Bisognano-Wichmann duality \cite{bisognano1975} instead identifies the continuum Rindler modular operator with the unbounded Lorentz boost generator on type $\mathrm{III}_1$ von Neumann algebras, leaving the interacting $3+1$-dimensional continuum scaling limit open.
+
+\section*{Acknowledgments}
+
+The author thanks Claude Opus 5.5 for assistance during earlier exploratory modeling and initial proof drafting, and Gemini 4 Neon for assistance with Lean 4 proof expansion, constructive analyses, adversarial audits, and manuscript revision. The author takes full responsibility for all claims, mathematical statements, and any remaining errors.

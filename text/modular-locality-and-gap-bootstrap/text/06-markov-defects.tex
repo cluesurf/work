@@ -1,0 +1,200 @@
+\section{Markov Defects}
+\label{sec:markov-defects}
+
+A strictly local modular Hamiltonian glues across overlapping regions: when a buffer $B$ screens $A$ from $C$, adding $K_{AB}$ and $K_{BC}$ and subtracting the overlap $K_B$ should reconstruct $K_{ABC}$ up to an error decaying exponentially in $|B|$. That modular additivity condition connects by an exact trace identity to the tripartite conditional mutual information
+\begin{equation}
+  I(A : C \mid B) = S(\rho_{AB}) + S(\rho_{BC}) - S(\rho_B) - S(\rho_{ABC}),
+\end{equation}
+linking geometric screening directly to quantum Markov recovery \cite{petz1986,fawzi2015,kato2019}.
+
+\subsection{Tripartite Identity}
+
+Embedding $K_{AB}$, $K_{BC}$, and $K_B$ into $\mathcal{H}_{ABC}$ by tensoring with identities on their complements defines the Hermitian modular additivity defect
+\begin{equation}
+  \Delta_M = K_{AB} + K_{BC} - K_B - K_{ABC}.
+\end{equation}
+Because the partial trace preserves expectations of embedded operators, evaluating $\RePart\Tr(\rho_{ABC} \Delta_M)$ reproduces $I(A:C|B)$ identically, while expanding the trace in the spectral bases of $\rho_{ABC}$ and $\Delta_M$ lower-bounds $\|\Delta_M\|_{\op}$ by $|I(A:C|B)|$.
+
+\begin{theorem}[Quantum Markov Additivity and Scope Boundaries]
+\label{thm:markov-cmi}
+Let $\rho_{ABC}$ be a finite-dimensional density matrix on $\mathcal{H}_{ABC}$ with positive-definite marginals whose embedded modular Hamiltonians satisfy $\RePart\Tr(\rho_{ABC} K_X) = S_X$ for $X \in \{AB, BC, B, ABC\}$.
+\begin{enumerate}
+  \item \emph{Exact tripartite identity and Markov additivity.} With $\Delta_M = K_{AB} + K_{BC} - K_B - K_{ABC}$,
+  \begin{equation}
+    I(A : C \mid B) = \RePart \Tr(\rho_{ABC} \Delta_M),
+  \end{equation}
+  so exact modular additivity ($\Delta_M = 0$) implies exact conditional independence ($I(A:C|B) = 0$).
+  \item \emph{Operator-norm lower bound.} If $\rho_{ABC} = U \diag(p) U^\dagger$ ($p_i \ge 0$, $\sum_i p_i = 1$) and $\Delta_M = W \diag(\lambda) W^\dagger$ with $|\lambda_j| \le \|\Delta_M\|_{\op}$, then
+  \begin{equation}
+    \bigl|I(A : C \mid B)\bigr| \le \|\Delta_M\|_{\op}.
+  \end{equation}
+  Hence any strictly positive $I(A:C|B) > 0$ forbids exact modular additivity ($\Delta_M \neq 0$) and enforces a macroscopic modular defect norm $\|\Delta_M\|_{\op} \ge I(A:C|B)$.
+  \item \emph{Constructive scope separation.} Together with Theorems~\ref{thm:parabolic-knabe}, \ref{thm:martingale-frustration}, and~\ref{thm:gibbs-vs-scrambling}, certified parabolic gaps and Markovian thermal decay stand separated from exact finite-volume obstructions: $\delta_{\mathrm{frust}} > 0$ drives shifted-$H^2$ bounds negative for $L \ge L_0$, $I(A:C|B) > 0$ forces $\|\Delta_M\|_{\op} \ge I(A:C|B)$, and isotropic scrambling drives $1 - f_{\ge 3}(n, q) \le 64 / 2^n \to 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Outline]
+Trace linearity gives $I(A:C|B) = \RePart\Tr(\rho_{ABC}\Delta_M)$ and $\Delta_M = 0 \Rightarrow I(A:C|B) = 0$ immediately. Expanding through the doubly-stochastic overlap $T_{ij} = |(U^\dagger W)_{ij}|^2$ yields
+\begin{equation}
+  \bigl|I(A : C \mid B)\bigr|
+  = \left|\sum_{i, j} T_{ij} p_i \lambda_j\right|
+  \le \sum_{i, j} T_{ij} p_i |\lambda_j|
+  \le \|\Delta_M\|_{\op} \sum_{i} p_i \left(\sum_{j} T_{ij}\right)
+  = \|\Delta_M\|_{\op}.
+\end{equation}
+The contrapositive enforces $\Delta_M \neq 0$ whenever $I(A:C|B) > 0$, and assembling the earlier theorems establishes part~(3).
+\end{proof}
+
+\subsection{Buffer Scaling}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\small]
+  % ==================== LEFT PANEL: BOUNDARY DECAY OF DeltaK_A ====================
+  \begin{scope}[shift={(0,0)}]
+    % x = 0.35, 1.85, 3.35, 4.85 (width 5.2 cm); y = 0.215 * (log10(w) + 16), [-16,0] -> [0, 3.44]
+    \foreach \x in {0.35,1.85,3.35,4.85} {
+      \draw[twZincRule, very thin] (\x,0) -- (\x,3.44);
+    }
+    \foreach \y in {0.00,0.86,1.72,2.58,3.44} {
+      \draw[twZincRule, very thin] (0,\y) -- (5.10,\y);
+    }
+    \draw[twZincInk, thick] (0,0) -- (5.20,0);
+    \draw[twZincInk, thick] (0,0) -- (0,3.62);
+
+    \foreach \r/\x in {0/0.35, 1/1.85, 2/3.35, 3/4.85} {
+      \draw[twZincInk] (\x,0) -- (\x,-0.08);
+      \node[below, font=\scriptsize, twZincInk] at (\x,-0.08) {$r = \r$};
+    }
+    \foreach \lbl/\y in {10^{-16}/0.00, 10^{-12}/0.86, 10^{-8}/1.72, 10^{-4}/2.58, 10^{0}/3.44} {
+      \draw[twZincInk] (0,\y) -- (-0.08,\y);
+      \node[left, font=\scriptsize, twZincInk] at (-0.08,\y) {$\lbl$};
+    }
+
+    \node[below, font=\footnotesize, twZincInk] at (2.60,-0.44) {Distance $r$ from $\partial A$ ($L{=}8, |A|{=}4$)};
+    \node[rotate=90, above, font=\footnotesize, twZincInk] at (-0.86,1.72) {Shell weight of $\Delta K_A$};
+    \node[above, font=\footnotesize\bfseries, twZincInk] at (2.60,3.66) {(a) Gibbs boundary decay of $\Delta K_A$};
+
+    % beta = 2.0 (twPink, dashed): 0.215 * (log10 + 16)
+    % log10: -0.0208->3.436, -1.3773->3.144, -2.3529->2.934, -3.4317->2.702
+    \draw[twPink, thick, dashed] (0.35,3.436) -- (1.85,3.144) -- (3.35,2.934) -- (4.85,2.702);
+    \foreach \p in {(0.35,3.436),(1.85,3.144),(3.35,2.934),(4.85,2.702)} {
+      \fill[white] \p circle (1.9pt);
+      \draw[twPink, thick] \p circle (1.9pt);
+    }
+
+    % beta = 1.0 (twViolet): -0.0871->3.421, -0.7409->3.281, -3.9877->2.583, -5.4117->2.276
+    \draw[twViolet, thick] (0.35,3.421) -- (1.85,3.281) -- (3.35,2.583) -- (4.85,2.276);
+    \foreach \p in {(0.35,3.421),(1.85,3.281),(3.35,2.583),(4.85,2.276)} {
+      \fill[twViolet] \p circle (1.9pt);
+    }
+
+    % beta = 0.5 (twBlue): -0.0075->3.438, -1.7650->3.061, -6.5385->2.034, -9.5569->1.385
+    \draw[twBlue, thick] (0.35,3.438) -- (1.85,3.061) -- (3.35,2.034) -- (4.85,1.385);
+    \foreach \p in {(0.35,3.438),(1.85,3.061),(3.35,2.034),(4.85,1.385)} {
+      \fill[twBlue] \p circle (1.9pt);
+    }
+
+    % beta = 0.2 (twEmerald): -0.0001->3.440, -3.6159->2.663, -9.9260->1.306, -14.8793->0.241
+    \draw[twEmerald, very thick] (0.35,3.440) -- (1.85,2.663) -- (3.35,1.306) -- (4.85,0.241);
+    \foreach \p in {(0.35,3.440),(1.85,2.663),(3.35,1.306),(4.85,0.241)} {
+      \fill[twEmerald] \p circle (2.0pt);
+    }
+
+    \node[right, font=\scriptsize, twPink] at (4.92,2.72) {$\beta{=}2.0$};
+    \node[right, font=\scriptsize, twViolet] at (4.92,2.27) {$\beta{=}1.0$};
+    \node[right, font=\scriptsize, twBlue] at (4.92,1.39) {$\beta{=}0.5$};
+    \node[right, font=\scriptsize, twEmerald] at (4.92,0.25) {$\beta{=}0.2$};
+  \end{scope}
+
+  % ==================== RIGHT PANEL: TRIPARTITE CMI VS BUFFER |B| ====================
+  \begin{scope}[shift={(7.95,0)}]
+    % y = 0.3822 * (log10(I) + 8), [-8, 1] -> [0, 3.44]
+    \foreach \x in {0.55,2.10,3.65} {
+      \draw[twZincRule, very thin] (\x,0) -- (\x,3.44);
+    }
+    \foreach \y in {0.000,0.764,1.529,2.293,3.058} {
+      \draw[twZincRule, very thin] (0,\y) -- (4.20,\y);
+    }
+    \draw[twZincInk, thick] (0,0) -- (5.55,0);
+    \draw[twZincInk, thick] (0,0) -- (0,3.62);
+
+    \foreach \b/\x in {1/0.55, 2/2.10, 3/3.65} {
+      \draw[twZincInk] (\x,0) -- (\x,-0.08);
+      \node[below, font=\scriptsize, twZincInk] at (\x,-0.08) {$|B| = \b$};
+    }
+    \foreach \lbl/\y in {10^{-8}/0.000, 10^{-6}/0.764, 10^{-4}/1.529, 10^{-2}/2.293, 10^{0}/3.058} {
+      \draw[twZincInk] (0,\y) -- (-0.08,\y);
+      \node[left, font=\scriptsize, twZincInk] at (-0.08,\y) {$\lbl$};
+    }
+
+    \node[below, font=\footnotesize, twZincInk] at (2.70,-0.44) {Buffer width $|B|$ ($|A|{=}|C|{=}2, L{=}8$)};
+    \node[rotate=90, above, font=\footnotesize, twZincInk] at (-0.82,1.72) {CMI $I(A : C \mid B)$};
+    \node[above, font=\footnotesize\bfseries, twZincInk] at (2.70,3.66) {(b) Tripartite CMI decay vs scrambling};
+
+    % Scrambled (twPink): 0.3822 * (log10 + 8): +0.1026->3.097, +0.2539->3.155, +0.0915->3.093
+    \draw[twPink, very thick] (0.55,3.097) -- (2.10,3.155) -- (3.65,3.093);
+    \foreach \p in {(0.55,3.097),(2.10,3.155),(3.65,3.093)} {
+      \fill[twPink] \p circle (2.0pt);
+    }
+
+    % Critical (twZinc, dashed): -1.9048->2.330, -3.1294->1.862, -4.2825->1.421
+    \draw[twZinc, thick, dashed] (0.55,2.330) -- (2.10,1.862) -- (3.65,1.421);
+    \foreach \p in {(0.55,2.330),(2.10,1.862),(3.65,1.421)} {
+      \fill[white] \p circle (1.9pt);
+      \draw[twZinc, thick] \p circle (1.9pt);
+    }
+
+    % Gapped (twBlue): -2.7194->2.018, -4.3836->1.382, -5.9740->0.774
+    \draw[twBlue, thick] (0.55,2.018) -- (2.10,1.382) -- (3.65,0.774);
+    \foreach \p in {(0.55,2.018),(2.10,1.382),(3.65,0.774)} {
+      \fill[twBlue] \p circle (1.9pt);
+    }
+
+    % Thermal (twEmerald): -3.1696->1.846, -5.2861->1.037, -7.2766->0.277
+    \draw[twEmerald, very thick] (0.55,1.846) -- (2.10,1.037) -- (3.65,0.277);
+    \foreach \p in {(0.55,1.846),(2.10,1.037),(3.65,0.277)} {
+      \fill[twEmerald] \p circle (2.0pt);
+    }
+
+    \node[right, font=\scriptsize, twPink] at (3.73,3.10) {Scrambled $O(1)$};
+    \node[right, font=\scriptsize, twZinc] at (3.73,1.42) {Critical ($239{\times}$)};
+    \node[right, font=\scriptsize, twBlue] at (3.73,0.77) {Gapped ($1{,}797{\times}$)};
+    \node[right, font=\scriptsize, twEmerald] at (3.73,0.28) {Thermal ($12{,}796{\times}$)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Geometric screening in thermal and gapped modular Hamiltonians versus chaotic scrambling. (a)~Squared Pauli shell weights of $\Delta K_A = K_A - \beta H_A$ versus distance $r$ from $\partial A$ on the $L = 8, |A| = 4$ Gibbs chain, dropping fifteen orders of magnitude by $r = 3$ at $\beta = 0.2$. (b)~Tripartite conditional mutual information $I(A:C|B)$ across buffer widths $|B| = 1, 2, 3$ ($|A| = |C| = 2, L = 8$), contrasting exponential suppression in thermal ($12{,}796\times$), gapped ($1{,}797\times$), and critical ($239\times$) states against an $O(1)$ scrambled plateau.}
+\label{fig:boundary-cmi}
+\end{figure}
+
+\begin{table}[tb]
+\centering
+\caption{Tripartite CMI $I(A:C|B)$, modular defect norm $\|\Delta_M\|_{\op}$, and trace residual $|I - \RePart\Tr(\rho_{ABC}\Delta_M)|$ across $|B| = 1, 2, 3$ ($|A| = |C| = 2, L = 8$): thermal ($g{=}1.5, \beta{=}0.5$), gapped ($g{=}2.5, \beta{=}0.6$), critical ($g{=}1.0, \beta{=}1.2$), and ten-layer scrambled circuit.}
+\label{tab:tripartite-cmi}
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Regime & $|B|$ & $I(A : C \mid B)$ & $\|\Delta_M\|_{\op}$ & Identity error \\
+\midrule
+Thermal & $1$ & $6.767 \times 10^{-4}$ & $1.511 \times 10^{-2}$ & $1.08 \times 10^{-15}$ \\
+Thermal & $2$ & $5.175 \times 10^{-6}$ & $4.413 \times 10^{-4}$ & $2.00 \times 10^{-15}$ \\
+Thermal & $3$ & $5.289 \times 10^{-8}$ & $1.412 \times 10^{-5}$ & $1.61 \times 10^{-15}$ \\
+\addlinespace[2pt]
+Gapped & $1$ & $1.908 \times 10^{-3}$ & $8.309 \times 10^{-2}$ & $2.69 \times 10^{-15}$ \\
+Gapped & $2$ & $4.134 \times 10^{-5}$ & $3.566 \times 10^{-3}$ & $2.31 \times 10^{-15}$ \\
+Gapped & $3$ & $1.062 \times 10^{-6}$ & $2.267 \times 10^{-4}$ & $1.19 \times 10^{-15}$ \\
+\addlinespace[2pt]
+Critical & $1$ & $1.245 \times 10^{-2}$ & $3.519 \times 10^{-1}$ & $4.11 \times 10^{-16}$ \\
+Critical & $2$ & $7.424 \times 10^{-4}$ & $2.640 \times 10^{-2}$ & $3.49 \times 10^{-15}$ \\
+Critical & $3$ & $5.218 \times 10^{-5}$ & $2.591 \times 10^{-3}$ & $9.42 \times 10^{-16}$ \\
+\addlinespace[2pt]
+Scrambled & $1$ & $1.266 \times 10^{0}$ & $3.172 \times 10^{1}$ & $1.33 \times 10^{-15}$ \\
+Scrambled & $2$ & $1.794 \times 10^{0}$ & $3.180 \times 10^{1}$ & $2.66 \times 10^{-15}$ \\
+Scrambled & $3$ & $1.235 \times 10^{0}$ & $3.298 \times 10^{1}$ & $3.33 \times 10^{-15}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:boundary-cmi} and Table~\ref{tab:tripartite-cmi} test Theorem~\ref{thm:markov-cmi} on contiguous blocks $A, B, C$ of an $L = 8$ spin chain across three transverse-field Ising Gibbs states and an eight-qubit ten-layer brickwork scrambled state. Every row verifies the tripartite trace identity to below $4 \times 10^{-15}$ and confirms $\|\Delta_M\|_{\op} \ge I(A:C|B)$.
+
+Widening the buffer from $|B| = 1$ to $|B| = 3$ suppresses $I(A:C|B)$ by a factor of $12{,}796$ in the thermal state and $1{,}797$ in the gapped state, while driving $\|\Delta_M\|_{\op}$ down by three orders of magnitude. Even in the finite-temperature critical regime, thermal screening cuts $I(A:C|B)$ by a factor of $239$, though substantially more slowly than away from criticality. Under deep scrambling, by contrast, $I(A:C|B)$ remains order unity across every buffer width and pins $\|\Delta_M\|_{\op}$ above $31$, demonstrating directly how volume-law tripartite entanglement obstructs local modular gluing.

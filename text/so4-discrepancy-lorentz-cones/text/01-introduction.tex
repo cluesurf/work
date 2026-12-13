@@ -1,0 +1,30 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Discrete models of four-dimensional space face two distinct symmetry hurdles before they can support relativistic wave propagation at long wavelengths. The first is spatial isotropy: a fixed lattice singles out crystallographic axes, and any averaging rule built on that lattice must damp angular harmonics across every degree rather than only at quadratic order. The second is multi-species causal locking: even when every propagating field enjoys continuous spatial rotational invariance, distinct bosonic or fermionic sectors can still travel on nested isotropic light cones with different maximum speeds, opening vacuum-Cherenkov radiation and breaking boost invariance at observable energies \cite{coleman1999,collins2004,mattingly2005,jacobson2006}.
+
+These two hurdles are often treated together as though removing lattice anisotropy were the main barrier to relativistic kinematics. Each stage instead carries its own algebraic obstruction and minimal resolution, and clearing spatial isotropy completely leaves multi-species causal cones uncoupled.
+
+On the spatial axis, the twenty-four minimal vectors of the four-dimensional $D_4$ lattice trace a regular $24$-cell and form a spherical $5$-design on $S^3$ \cite{conway1999}, making quadratic and quartic moments strictly isotropic. Section~\ref{sec:harmonic-floor} decomposes the sixth directional moment into an isotropic term and an explicit degree-six harmonic polynomial $P_6$ invariant under the entire $1152$-element Weyl group $W(F_4)$ (including all left and right binary tetrahedral $2T$ Hurwitz actions), proving that no finite $W(F_4)$ or $2T$ average reduces the degree-six residual below unity. Section~\ref{sec:single-generator} then shows why adding a single irrational-angle Hurwitz rotation such as $q_5 = 1 + 2i$ \cite{hurwitz1896} fails even at $l = 2$: an explicit nine-element orthogonal basis of $\Sym^2_0(\mathbb{R}^4)$ intertwines left multiplication with $\Ad(q) \in \SO(3)$, freezing a three-dimensional subspace pointwise ($D_2 \ge 1/\sqrt{3}$) while an exact Weyl exponential-sum identity \cite{weyl1916} caps rotating modes at $O(1/T)$. Section~\ref{sec:hecke-contraction} defeats both ceilings via the symmetric six-element norm-five Hurwitz Hecke operator $T_5$ \cite{lps1986,lps1987,sarnak1990}, certifying exact rational contractions $-1/15$ on $\Sym^2_0(\mathbb{R}^4)$ and $-7/25$ on $P_6$ strictly inside the Ramanujan ceiling $2\sqrt{5}/6$, backed by exact rational spectra for $p \in \{5, 7, 11, 13, 17\}$ through $l = 12$ and direct $S^3$ discrepancy benchmarks.
+
+\begin{table}[tb]
+\centering
+\caption{Constructive theorems, exact obstructions, and verification boundaries across sections.}
+\label{tab:scope}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lXXl@{}}
+\toprule
+Section & Constructive Result & Exact Obstruction & Verification \\
+\midrule
+Sec.~\ref{sec:harmonic-floor} & $D_4$ 6th-moment split, $\Delta P_6 = 0$ & $W(F_4)$ / $2T$ averaging floor $= 1$ & Lean~4, exact $\mathbb{Z}$ \\
+Sec.~\ref{sec:single-generator} & $\Sym^2_0(\mathbb{R}^4) = \mathbf{3}\otimes\mathbf{3}$ basis, $\Ad(q)$ & 3D fixed space, $O(1/T)$ Weyl cap & Lean~4, exact $\mathbb{Q}$ \\
+Sec.~\ref{sec:hecke-contraction} & $T_5$ contractions $-1/15$ and $-7/25$ & LPS ceiling $2\sqrt{p}/(p+1)$ & Lean~4, Rust ($p \le 17$) \\
+Sec.~\ref{sec:multi-species} & $A_4$ and $2T$ Schur isotropy & $(K-1)$-dim $\GL(d,\mathbb{R})\!\times\!\mathbb{R}_{>0}$ moduli & Lean~4, Rust 3D/4D \\
+Sec.~\ref{sec:boost-locking} & Frobenius split, single-boost lock & Cherenkov wedge, linear mixing & Lean~4, Rust 3D/4D \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Sections~\ref{sec:multi-species} and~\ref{sec:boost-locking} isolate the boundary beyond rotational invariance. Exact Schur lemmas for $A_4 \subset \SO(3, \mathbb{Z})$ and $2T \subset \SO(4)$ show that finite tetrahedral subgroups already force quadratic directional birefringence within any single sector to vanish, yet even full continuous $\Orth(d)$ symmetry leaves a $(K - 1)$-dimensional continuous moduli space of speed ratios invariant under simultaneous $\GL(d, \mathbb{R}) \times \mathbb{R}_{>0}$ transformations. An orthogonal Frobenius decomposition splits cone-ratio discrepancy into birefringence and conformal speed mismatch: spatial symmetry kills only birefringence, linear derivative or mass mixing fails to lock ultraviolet cones across scales, and invariance under any single nontrivial Lorentz boost uniquely forces all species onto one causal cone, eliminating vacuum-Cherenkov splitting.
+
+Every structural theorem is machine-checked in Lean~4, and every rational spectrum, spherical discrepancy benchmark, and multi-species cone audit is independently verified by a deterministic Rust suite \cite{pollard2026work} (Table~\ref{tab:scope}). All results operate on finite-dimensional harmonic polynomial spaces, explicit group actions, and quadratic kinetic metrics. They neither construct a microscopic dynamics generating a shared boost nor prove interacting renormalization-group attraction toward one common speed \cite{chadha1983,collins2004}.

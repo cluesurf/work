@@ -141,4 +141,134 @@ mod tests {
         assert!(rep.spectral_radius.best_certified_lower_bound > 11.0);
         assert!(rep.spectral_radius.best_certified_upper_bound < 12.0);
     }
+
+    #[test]
+    fn h4_spherical_function_symmetry_and_principal_minimum() {
+        let samples = [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5];
+        for &s in &samples {
+            let p1 = h4_spherical_phi(s, 3.0, 128);
+            let p2 = h4_spherical_phi(3.0 - s, 3.0, 128);
+            assert!(
+                (p1 - p2).abs() < 1e-14,
+                "Harish-Chandra symmetry failed at s={s}: {p1} vs {p2}"
+            );
+        }
+        assert!((24.0 * h4_spherical_phi(0.0, 3.0, 128) - 24.0).abs() < 1e-13);
+        assert!((24.0 * h4_spherical_phi(1.0, 3.0, 128) - 12.0).abs() < 1e-13);
+        assert!((24.0 * h4_spherical_phi(2.0, 3.0, 128) - 12.0).abs() < 1e-13);
+        let p_min = 24.0 * h4_spherical_phi(1.5, 3.0, 128);
+        assert!((p_min - 10.877927038156).abs() < 1e-10);
+        for &s in &[0.5, 1.0, 1.25, 1.75, 2.0, 2.5] {
+            assert!(p_min < 24.0 * h4_spherical_phi(s, 3.0, 128));
+        }
+    }
+
+    #[test]
+    fn horosphere_non_eigenfunction_gap_and_design_anisotropy() {
+        let l_cusp = lambda_a_on_sphere(1.0, [1.0, 0.0, 0.0, 0.0]);
+        let l_ref = lambda_a_on_sphere(1.0, [1.0 / 3.0, 2.0 / 3.0, 2.0 / 3.0, 0.0]);
+        assert!((l_cusp - 56.0 / 5.0).abs() < 1e-13);
+        assert!(l_cusp < 12.0 && l_ref > 12.0);
+        assert!((l_ref - 12.371408983173684).abs() < 1e-12);
+        for k in [1u32, 3, 5] {
+            assert!(d4_root_moment(k, [0.3, 0.4, 0.5, 0.7071067811865476]).abs() < 1e-12);
+        }
+        let u = [0.2, 0.4, 0.6, (1.0 - 0.04 - 0.16 - 0.36f64).sqrt()];
+        assert!((d4_root_moment(2, u) - 12.0).abs() < 1e-12);
+        assert!((d4_root_moment(4, u) - 12.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn return_moments_and_steinberg_cubic_recurrence() {
+        let shells = steinberg_shell_counts(6);
+        assert_eq!(shells, vec![1, 24, 456, 8_376, 153_192, 2_800_344, 51_187_080]);
+        for d in 1..=3 {
+            let lhs = shells[d + 3] as i128;
+            let rhs = 21 * (shells[d + 2] as i128)
+                - 51 * (shells[d + 1] as i128)
+                + 23 * (shells[d] as i128);
+            assert_eq!(lhs, rhs);
+        }
+        let mut floor = 1u128;
+        for &a_d in &shells {
+            assert!(a_d >= floor);
+            floor *= 18;
+        }
+        let moments = spectral_radius::compute_return_moments_and_ball_lb(5);
+        assert_eq!(
+            moments.exact_moments_even,
+            vec![
+                (0, "1".to_string()),
+                (2, "24".to_string()),
+                (4, "1320".to_string()),
+                (6, "96816".to_string()),
+                (8, "8236104".to_string()),
+                (10, "766437264".to_string()),
+            ]
+        );
+    }
+
+    #[test]
+    fn suffix_automaton_monotone_convergence_and_rational_certs() {
+        let rep = spectral_radius::run_spectral_radius_audit(true);
+        assert_eq!(rep.automaton_levels.len(), 3);
+        assert_eq!(rep.automaton_levels[0].state_count, 4);
+        assert_eq!(rep.automaton_levels[0].pointed_edge_orbit_count, 3);
+        assert_eq!(rep.automaton_levels[1].state_count, 19);
+        assert_eq!(rep.automaton_levels[1].pointed_edge_orbit_count, 23);
+        assert_eq!(rep.automaton_levels[2].state_count, 169);
+        assert_eq!(rep.automaton_levels[2].pointed_edge_orbit_count, 220);
+
+        for i in 0..2 {
+            assert!(
+                rep.automaton_levels[i + 1].upper_bound_collatz_wielandt
+                    < rep.automaton_levels[i].upper_bound_collatz_wielandt
+            );
+            assert!(
+                rep.automaton_levels[i + 1].lower_bound_finite_support_rr
+                    > rep.automaton_levels[i].lower_bound_finite_support_rr
+            );
+        }
+        assert!(rep.rational_s1_upper_bound_f64 < 11.93);
+        assert!(rep.rational_s2_upper_bound_f64 < 11.51);
+        assert!(rep.best_certified_lower_bound > 11.27);
+        assert!(rep.best_certified_upper_bound < 11.46);
+    }
+
+    #[test]
+    fn nonradial_hermiticity_and_optical_bounds_b1_b2() {
+        for radius in [1usize, 2] {
+            let ball = nonradial::NonRadialBall::build(radius);
+            let coup = ball.sparse_line_couplings();
+            let res1d = nonradial::BareLineResolvent1D::evaluate(1.25);
+            assert!(res1d.in_gap);
+            // Verify strict Hermiticity H_{u,v} = conj(H_{v,u}) on every sparse off-diagonal pair.
+            let mut entries: std::collections::HashMap<(usize, usize), num_complex::Complex<f64>> =
+                std::collections::HashMap::new();
+            for (u, row) in coup.iter().enumerate() {
+                for &(v, d_step) in row {
+                    *entries.entry((u, v)).or_insert(num_complex::Complex::new(0.0, 0.0)) +=
+                        res1d.hermitian_h_entry(d_step) / 12.0;
+                }
+            }
+            for (&(u, v), &val) in &entries {
+                let rev = entries
+                    .get(&(v, u))
+                    .copied()
+                    .unwrap_or(num_complex::Complex::new(0.0, 0.0));
+                assert!(
+                    (val - rev.conj()).norm() < 1e-14,
+                    "Hermiticity violation at ({u}, {v}) on B_{radius}: {val} vs {rev}"
+                );
+            }
+        }
+        let nr = nonradial::run_nonradial_audit(11.45, true);
+        assert!((nr.bethe_arc_fraction_of_circle - 0.16875955416832508).abs() < 1e-12);
+        assert!((nr.analytic_complement_fraction_of_circle - 0.8312404458316749).abs() < 1e-12);
+        assert_eq!(nr.inf_rho_a_sharpened_herglotz_cleared_fraction, 1.0);
+        for b in &nr.balls {
+            assert!(b.all_points_bounded_away_from_zero);
+            assert!(b.min_sigma_min_i_minus_k_bs > 0.94);
+        }
+    }
 }

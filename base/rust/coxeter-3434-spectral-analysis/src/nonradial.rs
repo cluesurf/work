@@ -299,9 +299,9 @@ fn sparse_hermitian_extreme_eigenvalues(
         h_neg[k] = res1d.hermitian_h_entry(-(k as i32)) * inv12;
     }
     let h_diag = Complex::new(res1d.diag_im, 0.0);
+    let mut w = vec![Complex::new(0.0, 0.0); n];
 
     for step in 0..m {
-        let mut w = vec![Complex::new(0.0, 0.0); n];
         for u in 0..n {
             let mut acc = h_diag * q_cur[u];
             for &(v, d_step) in &couplings[u] {
@@ -331,8 +331,12 @@ fn sparse_hermitian_extreme_eigenvalues(
             break;
         }
         betas.push(beta);
-        q_prev = q_cur;
-        q_cur = w.into_iter().map(|z| z / beta).collect();
+        let inv_beta = 1.0 / beta;
+        for z in &mut w {
+            *z *= inv_beta;
+        }
+        std::mem::swap(&mut q_prev, &mut q_cur);
+        std::mem::swap(&mut q_cur, &mut w);
         beta_prev = beta;
     }
 
@@ -576,10 +580,10 @@ pub fn run_nonradial_audit(rho_a_upper: f64, is_smoke: bool) -> NonRadialAuditRe
         b1_min_sig = b1_min_sig.min(sig1);
         b1_max_sig = b1_max_sig.max(sig1);
 
-        // B_2: fast sparse Lanczos (verified against dense on B_2 at idx == 0).
+        // B_2: fast sparse Lanczos (verified against exact dense eigensolver in smoke mode / unit tests).
         let (lmin2, lmax2) =
             sparse_hermitian_extreme_eigenvalues(b2.centers.len(), &b2_coup, &res1d, 28);
-        if idx == 0 {
+        if is_smoke && idx == 0 {
             let (d_min2, d_max2) =
                 dense_hermitian_extreme_eigenvalues(b2.centers.len(), &b2_coup, &res1d);
             assert!(

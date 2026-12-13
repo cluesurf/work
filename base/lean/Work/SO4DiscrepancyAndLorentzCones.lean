@@ -811,17 +811,34 @@ def sym2BasisMat {R : Type*} [CommRing R] (a b : Fin 3) : Matrix (Fin 4) (Fin 4)
 
 /-- Explicit integer lookup table for `E_{a,b} = L_a R_b` (`a, b in {0, 1, 2}`). -/
 def sym2BasisEntry (a b : Fin 3) (i j : Fin 4) : ℤ :=
-  match a.val, b.val, i.val, j.val with
-  | 0, 0, 0, 0 => -1 | 0, 0, 1, 1 => -1 | 0, 0, 2, 2 => 1  | 0, 0, 3, 3 => 1
-  | 0, 1, 0, 3 => 1  | 0, 1, 1, 2 => -1 | 0, 1, 2, 1 => -1 | 0, 1, 3, 0 => 1
-  | 0, 2, 0, 2 => -1 | 0, 2, 1, 3 => -1 | 0, 2, 2, 0 => -1 | 0, 2, 3, 1 => -1
-  | 1, 0, 0, 3 => -1 | 1, 0, 1, 2 => -1 | 1, 0, 2, 1 => -1 | 1, 0, 3, 0 => -1
-  | 1, 1, 0, 0 => -1 | 1, 1, 1, 1 => 1  | 1, 1, 2, 2 => -1 | 1, 1, 3, 3 => 1
-  | 1, 2, 0, 1 => 1  | 1, 2, 1, 0 => 1  | 1, 2, 2, 3 => -1 | 1, 2, 3, 2 => -1
-  | 2, 0, 0, 2 => 1  | 2, 0, 1, 3 => -1 | 2, 0, 2, 0 => 1  | 2, 0, 3, 1 => -1
-  | 2, 1, 0, 1 => -1 | 2, 1, 1, 0 => -1 | 2, 1, 2, 3 => -1 | 2, 1, 3, 2 => -1
-  | 2, 2, 0, 0 => -1 | 2, 2, 1, 1 => 1  | 2, 2, 2, 2 => 1  | 2, 2, 3, 3 => -1
-  | _, _, _, _ => 0
+  match a.val, b.val with
+  | 0, 0 =>
+    match i.val, j.val with
+    | 0, 0 => -1 | 1, 1 => -1 | 2, 2 => 1 | 3, 3 => 1 | _, _ => 0
+  | 0, 1 =>
+    match i.val, j.val with
+    | 0, 3 => 1 | 1, 2 => -1 | 2, 1 => -1 | 3, 0 => 1 | _, _ => 0
+  | 0, 2 =>
+    match i.val, j.val with
+    | 0, 2 => -1 | 1, 3 => -1 | 2, 0 => -1 | 3, 1 => -1 | _, _ => 0
+  | 1, 0 =>
+    match i.val, j.val with
+    | 0, 3 => -1 | 1, 2 => -1 | 2, 1 => -1 | 3, 0 => -1 | _, _ => 0
+  | 1, 1 =>
+    match i.val, j.val with
+    | 0, 0 => -1 | 1, 1 => 1 | 2, 2 => -1 | 3, 3 => 1 | _, _ => 0
+  | 1, 2 =>
+    match i.val, j.val with
+    | 0, 1 => 1 | 1, 0 => 1 | 2, 3 => -1 | 3, 2 => -1 | _, _ => 0
+  | 2, 0 =>
+    match i.val, j.val with
+    | 0, 2 => 1 | 1, 3 => -1 | 2, 0 => 1 | 3, 1 => -1 | _, _ => 0
+  | 2, 1 =>
+    match i.val, j.val with
+    | 0, 1 => -1 | 1, 0 => -1 | 2, 3 => -1 | 3, 2 => -1 | _, _ => 0
+  | _, _ =>
+    match i.val, j.val with
+    | 0, 0 => -1 | 1, 1 => 1 | 2, 2 => 1 | 3, 3 => -1 | _, _ => 0
 
 /-- Unnormalized `SO(3)` adjoint matrix `N(q) Ad(q)` of quaternion `q = w + x i + y j + z k`,
     whose `(c, a)` entry is the `c`-component of `q e_a conj(q)`. -/
@@ -846,30 +863,49 @@ noncomputable def adQuatR (w x y z : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
 noncomputable def axisRotMat (a b : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   (1 / Real.sqrt (a ^ 2 + b ^ 2)) • quatLeftMat a b 0 0
 
-private theorem sym2BasisMat_eq_entry_a0 (b : Fin 3) (i j : Fin 4) :
-    sym2BasisMat (R := ℝ) 0 b i j = (sym2BasisEntry 0 b i j : ℝ) := by
-  fin_cases b <;> fin_cases i <;> fin_cases j <;>
-    simp [sym2BasisMat, imagLeftMat, imagRightMat, quatLeftMat, quatRightMat,
-      Matrix.mul_apply, Fin.sum_univ_four, sym2BasisEntry]
+private theorem quatLeftMat_intCast (w x y z : ℤ) (i j : Fin 4) :
+    quatLeftMat (R := ℝ) (w : ℝ) (x : ℝ) (y : ℝ) (z : ℝ) i j =
+      ((quatLeftMat (R := ℤ) w x y z i j : ℤ) : ℝ) := by
+  fin_cases i <;> fin_cases j <;>
+    simp only [quatLeftMat, Matrix.of_apply, Int.cast_neg]
 
-private theorem sym2BasisMat_eq_entry_a1 (b : Fin 3) (i j : Fin 4) :
-    sym2BasisMat (R := ℝ) 1 b i j = (sym2BasisEntry 1 b i j : ℝ) := by
-  fin_cases b <;> fin_cases i <;> fin_cases j <;>
-    simp [sym2BasisMat, imagLeftMat, imagRightMat, quatLeftMat, quatRightMat,
-      Matrix.mul_apply, Fin.sum_univ_four, sym2BasisEntry]
+private theorem quatRightMat_intCast (w x y z : ℤ) (i j : Fin 4) :
+    quatRightMat (R := ℝ) (w : ℝ) (x : ℝ) (y : ℝ) (z : ℝ) i j =
+      ((quatRightMat (R := ℤ) w x y z i j : ℤ) : ℝ) := by
+  fin_cases i <;> fin_cases j <;>
+    simp only [quatRightMat, Matrix.of_apply, Int.cast_neg]
 
-private theorem sym2BasisMat_eq_entry_a2 (b : Fin 3) (i j : Fin 4) :
-    sym2BasisMat (R := ℝ) 2 b i j = (sym2BasisEntry 2 b i j : ℝ) := by
-  fin_cases b <;> fin_cases i <;> fin_cases j <;>
-    simp [sym2BasisMat, imagLeftMat, imagRightMat, quatLeftMat, quatRightMat,
-      Matrix.mul_apply, Fin.sum_univ_four, sym2BasisEntry]
+private theorem imagLeftMat_intCast (a : Fin 3) (i j : Fin 4) :
+    imagLeftMat (R := ℝ) a i j = ((imagLeftMat (R := ℤ) a i j : ℤ) : ℝ) := by
+  fin_cases a
+  · simpa only [imagLeftMat, Fin.val_zero, Int.cast_zero, Int.cast_one] using
+      quatLeftMat_intCast 0 1 0 0 i j
+  · simpa only [imagLeftMat, Fin.val_one, Int.cast_zero, Int.cast_one] using
+      quatLeftMat_intCast 0 0 1 0 i j
+  · simpa only [imagLeftMat, Fin.val_two, Int.cast_zero, Int.cast_one] using
+      quatLeftMat_intCast 0 0 0 1 i j
+
+private theorem imagRightMat_intCast (b : Fin 3) (i j : Fin 4) :
+    imagRightMat (R := ℝ) b i j = ((imagRightMat (R := ℤ) b i j : ℤ) : ℝ) := by
+  fin_cases b
+  · simpa only [imagRightMat, Fin.val_zero, Int.cast_zero, Int.cast_one] using
+      quatRightMat_intCast 0 1 0 0 i j
+  · simpa only [imagRightMat, Fin.val_one, Int.cast_zero, Int.cast_one] using
+      quatRightMat_intCast 0 0 1 0 i j
+  · simpa only [imagRightMat, Fin.val_two, Int.cast_zero, Int.cast_one] using
+      quatRightMat_intCast 0 0 0 1 i j
+
+private theorem sym2BasisMat_eq_entry_int :
+    ∀ a b : Fin 3, sym2BasisMat (R := ℤ) a b = Matrix.of (sym2BasisEntry a b) := by
+  decide
 
 private theorem sym2BasisMat_eq_entry_real (a b : Fin 3) (i j : Fin 4) :
     sym2BasisMat (R := ℝ) a b i j = (sym2BasisEntry a b i j : ℝ) := by
-  fin_cases a
-  · exact sym2BasisMat_eq_entry_a0 b i j
-  · exact sym2BasisMat_eq_entry_a1 b i j
-  · exact sym2BasisMat_eq_entry_a2 b i j
+  have hZ : sym2BasisMat (R := ℤ) a b i j = sym2BasisEntry a b i j :=
+    congrFun (congrFun (sym2BasisMat_eq_entry_int a b) i) j
+  rw [← hZ]
+  simp only [sym2BasisMat, Matrix.mul_apply, imagLeftMat_intCast, imagRightMat_intCast,
+    Int.cast_sum, Int.cast_mul]
 
 private theorem sym2BasisMat_symm_int :
     ∀ a b : Fin 3, (sym2BasisMat (R := ℤ) a b)ᵀ = sym2BasisMat (R := ℤ) a b := by
@@ -901,66 +937,133 @@ private theorem sym2_traceless_expand (M : Matrix (Fin 4) (Fin 4) ℝ)
   have hTrExp : M 0 0 + M 1 1 + M 2 2 + M 3 3 = 0 := by
     simpa only [Matrix.trace, Matrix.diag, Fin.sum_univ_four] using hTr
   have hT00 : (M * sym2BasisMat (R := ℝ) 0 0).trace = -M 0 0 - M 1 1 + M 2 2 + M 3 3 := by
-    rw [sym2_trace_basis]; simp [Fin.sum_univ_four, sym2BasisEntry]; ring
+    rw [sym2_trace_basis]
+    simp only [Fin.sum_univ_four, sym2BasisEntry, Fin.val_zero, Fin.val_one, Fin.val_two,
+      fin4_val_three, Int.cast_zero, Int.cast_one, Int.cast_neg]
+    ring
   have hT01 : (M * sym2BasisMat (R := ℝ) 0 1).trace = 2 * M 0 3 - 2 * M 1 2 := by
-    rw [sym2_trace_basis]; simp [Fin.sum_univ_four, sym2BasisEntry, hS 0 3, hS 1 2]; ring
+    rw [sym2_trace_basis]
+    simp only [Fin.sum_univ_four, sym2BasisEntry, Fin.val_zero, Fin.val_one, Fin.val_two,
+      fin4_val_three, Int.cast_zero, Int.cast_one, Int.cast_neg, hS 0 3, hS 1 2]
+    ring
   have hT02 : (M * sym2BasisMat (R := ℝ) 0 2).trace = -2 * M 0 2 - 2 * M 1 3 := by
-    rw [sym2_trace_basis]; simp [Fin.sum_univ_four, sym2BasisEntry, hS 0 2, hS 1 3]; ring
+    rw [sym2_trace_basis]
+    simp only [Fin.sum_univ_four, sym2BasisEntry, Fin.val_zero, Fin.val_one, Fin.val_two,
+      fin4_val_three, Int.cast_zero, Int.cast_one, Int.cast_neg, hS 0 2, hS 1 3]
+    ring
   have hT10 : (M * sym2BasisMat (R := ℝ) 1 0).trace = -2 * M 0 3 - 2 * M 1 2 := by
-    rw [sym2_trace_basis]; simp [Fin.sum_univ_four, sym2BasisEntry, hS 0 3, hS 1 2]; ring
+    rw [sym2_trace_basis]
+    simp only [Fin.sum_univ_four, sym2BasisEntry, Fin.val_zero, Fin.val_one, Fin.val_two,
+      fin4_val_three, Int.cast_zero, Int.cast_one, Int.cast_neg, hS 0 3, hS 1 2]
+    ring
   have hT11 : (M * sym2BasisMat (R := ℝ) 1 1).trace = -M 0 0 + M 1 1 - M 2 2 + M 3 3 := by
-    rw [sym2_trace_basis]; simp [Fin.sum_univ_four, sym2BasisEntry]; ring
+    rw [sym2_trace_basis]
+    simp only [Fin.sum_univ_four, sym2BasisEntry, Fin.val_zero, Fin.val_one, Fin.val_two,
+      fin4_val_three, Int.cast_zero, Int.cast_one, Int.cast_neg]
+    ring
   have hT12 : (M * sym2BasisMat (R := ℝ) 1 2).trace = 2 * M 0 1 - 2 * M 2 3 := by
-    rw [sym2_trace_basis]; simp [Fin.sum_univ_four, sym2BasisEntry, hS 0 1, hS 2 3]; ring
+    rw [sym2_trace_basis]
+    simp only [Fin.sum_univ_four, sym2BasisEntry, Fin.val_zero, Fin.val_one, Fin.val_two,
+      fin4_val_three, Int.cast_zero, Int.cast_one, Int.cast_neg, hS 0 1, hS 2 3]
+    ring
   have hT20 : (M * sym2BasisMat (R := ℝ) 2 0).trace = 2 * M 0 2 - 2 * M 1 3 := by
-    rw [sym2_trace_basis]; simp [Fin.sum_univ_four, sym2BasisEntry, hS 0 2, hS 1 3]; ring
+    rw [sym2_trace_basis]
+    simp only [Fin.sum_univ_four, sym2BasisEntry, Fin.val_zero, Fin.val_one, Fin.val_two,
+      fin4_val_three, Int.cast_zero, Int.cast_one, Int.cast_neg, hS 0 2, hS 1 3]
+    ring
   have hT21 : (M * sym2BasisMat (R := ℝ) 2 1).trace = -2 * M 0 1 - 2 * M 2 3 := by
-    rw [sym2_trace_basis]; simp [Fin.sum_univ_four, sym2BasisEntry, hS 0 1, hS 2 3]; ring
+    rw [sym2_trace_basis]
+    simp only [Fin.sum_univ_four, sym2BasisEntry, Fin.val_zero, Fin.val_one, Fin.val_two,
+      fin4_val_three, Int.cast_zero, Int.cast_one, Int.cast_neg, hS 0 1, hS 2 3]
+    ring
   have hT22 : (M * sym2BasisMat (R := ℝ) 2 2).trace = -M 0 0 + M 1 1 + M 2 2 - M 3 3 := by
-    rw [sym2_trace_basis]; simp [Fin.sum_univ_four, sym2BasisEntry]; ring
+    rw [sym2_trace_basis]
+    simp only [Fin.sum_univ_four, sym2BasisEntry, Fin.val_zero, Fin.val_one, Fin.val_two,
+      fin4_val_three, Int.cast_zero, Int.cast_one, Int.cast_neg]
+    ring
   ext i j
-  simp only [Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul, Fin.sum_univ_three,
+  simp only [Fin.sum_univ_three, Matrix.smul_apply, Matrix.add_apply, smul_eq_mul,
     hT00, hT01, hT02, hT10, hT11, hT12, hT20, hT21, hT22, sym2BasisMat_eq_entry_real]
-  fin_cases i <;> fin_cases j <;>
-    simp only [sym2BasisEntry, Int.cast_zero, Int.cast_one, Int.cast_neg] <;>
+  have hi : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by fin_cases i <;> simp
+  have hj : j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 := by fin_cases j <;> simp
+  rcases hi with rfl | rfl | rfl | rfl <;> rcases hj with rfl | rfl | rfl | rfl <;>
+    simp only [sym2BasisEntry, Fin.val_zero, Fin.val_one, Fin.val_two, fin4_val_three,
+      Int.cast_zero, Int.cast_one, Int.cast_neg] <;>
     (try rw [hS 0 1]) <;> (try rw [hS 0 2]) <;> (try rw [hS 0 3]) <;>
     (try rw [hS 1 2]) <;> (try rw [hS 1 3]) <;> (try rw [hS 2 3]) <;>
-    first | ring | linear_combination (1 / 4 : ℝ) * hTrExp
+    linarith [hTrExp]
 
-private theorem quatLeftMat_intertwine_a0 (w x y z : ℝ) (b : Fin 3) :
-    quatLeftMat w x y z * sym2BasisMat (R := ℝ) 0 b * (quatLeftMat w x y z)ᵀ =
-      ∑ c : Fin 3, adQuatUnnorm w x y z c 0 • sym2BasisMat (R := ℝ) c b := by
+private theorem quatLeftMat_transpose (w x y z : ℝ) :
+    (quatLeftMat w x y z)ᵀ = quatLeftMat w (-x) (-y) (-z) := by
   ext i j
-  simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.sum_apply, Matrix.smul_apply,
-    smul_eq_mul, Fin.sum_univ_four, Fin.sum_univ_three, sym2BasisMat_eq_entry_real]
-  fin_cases b <;> fin_cases i <;> fin_cases j <;>
-    simp [quatLeftMat, adQuatUnnorm, sym2BasisEntry] <;> ring
+  simp only [Matrix.transpose_apply]
+  fin_cases i <;> fin_cases j <;>
+    simp only [quatLeftMat, Matrix.of_apply] <;> ring
 
-private theorem quatLeftMat_intertwine_a1 (w x y z : ℝ) (b : Fin 3) :
-    quatLeftMat w x y z * sym2BasisMat (R := ℝ) 1 b * (quatLeftMat w x y z)ᵀ =
-      ∑ c : Fin 3, adQuatUnnorm w x y z c 1 • sym2BasisMat (R := ℝ) c b := by
+private theorem quatLeftMat_mul (w1 x1 y1 z1 w2 x2 y2 z2 : ℝ) :
+    quatLeftMat w1 x1 y1 z1 * quatLeftMat w2 x2 y2 z2 =
+      quatLeftMat
+        (w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2)
+        (w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2)
+        (w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2)
+        (w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2) := by
   ext i j
-  simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.sum_apply, Matrix.smul_apply,
-    smul_eq_mul, Fin.sum_univ_four, Fin.sum_univ_three, sym2BasisMat_eq_entry_real]
-  fin_cases b <;> fin_cases i <;> fin_cases j <;>
-    simp [quatLeftMat, adQuatUnnorm, sym2BasisEntry] <;> ring
+  simp only [Matrix.mul_apply, Fin.sum_univ_four]
+  fin_cases i <;> fin_cases j <;>
+    simp only [quatLeftMat, Matrix.of_apply, Fin.val_zero, Fin.val_one, Fin.val_two,
+      fin4_val_three] <;> ring
 
-private theorem quatLeftMat_intertwine_a2 (w x y z : ℝ) (b : Fin 3) :
-    quatLeftMat w x y z * sym2BasisMat (R := ℝ) 2 b * (quatLeftMat w x y z)ᵀ =
-      ∑ c : Fin 3, adQuatUnnorm w x y z c 2 • sym2BasisMat (R := ℝ) c b := by
+private theorem quatLeftMat_comm_quatRightMat (w1 x1 y1 z1 w2 x2 y2 z2 : ℝ) :
+    quatLeftMat w1 x1 y1 z1 * quatRightMat w2 x2 y2 z2 =
+      quatRightMat w2 x2 y2 z2 * quatLeftMat w1 x1 y1 z1 := by
   ext i j
-  simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.sum_apply, Matrix.smul_apply,
-    smul_eq_mul, Fin.sum_univ_four, Fin.sum_univ_three, sym2BasisMat_eq_entry_real]
-  fin_cases b <;> fin_cases i <;> fin_cases j <;>
-    simp [quatLeftMat, adQuatUnnorm, sym2BasisEntry] <;> ring
+  simp only [Matrix.mul_apply, Fin.sum_univ_four]
+  fin_cases i <;> fin_cases j <;>
+    simp only [quatLeftMat, quatRightMat, Matrix.of_apply, Fin.val_zero, Fin.val_one, Fin.val_two,
+      fin4_val_three] <;> ring
+
+private theorem quatLeftMat_imag_decomp (c0 c1 c2 : ℝ) :
+    c0 • imagLeftMat (R := ℝ) 0 + c1 • imagLeftMat (R := ℝ) 1 + c2 • imagLeftMat (R := ℝ) 2 =
+      quatLeftMat 0 c0 c1 c2 := by
+  ext i j
+  simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, imagLeftMat,
+    Fin.val_zero, Fin.val_one, Fin.val_two]
+  fin_cases i <;> fin_cases j <;>
+    simp only [quatLeftMat, Matrix.of_apply] <;> ring
+
+private theorem quatLeftMat_conj_imagLeftMat (w x y z : ℝ) (a : Fin 3) :
+    quatLeftMat w x y z * imagLeftMat (R := ℝ) a * (quatLeftMat w x y z)ᵀ =
+      ∑ c : Fin 3, adQuatUnnorm w x y z c a • imagLeftMat (R := ℝ) c := by
+  rw [quatLeftMat_transpose, Fin.sum_univ_three, quatLeftMat_imag_decomp]
+  fin_cases a <;>
+  · simp only [imagLeftMat, Fin.val_zero, Fin.val_one, Fin.val_two,
+      quatLeftMat_mul, adQuatUnnorm, Matrix.of_apply]
+    congr 1 <;> ring
 
 private theorem quatLeftMat_intertwine_unnorm (w x y z : ℝ) (a b : Fin 3) :
     quatLeftMat w x y z * sym2BasisMat (R := ℝ) a b * (quatLeftMat w x y z)ᵀ =
       ∑ c : Fin 3, adQuatUnnorm w x y z c a • sym2BasisMat (R := ℝ) c b := by
-  fin_cases a
-  · exact quatLeftMat_intertwine_a0 w x y z b
-  · exact quatLeftMat_intertwine_a1 w x y z b
-  · exact quatLeftMat_intertwine_a2 w x y z b
+  have hComm : imagRightMat (R := ℝ) b * (quatLeftMat w x y z)ᵀ =
+      (quatLeftMat w x y z)ᵀ * imagRightMat (R := ℝ) b := by
+    rw [quatLeftMat_transpose]
+    fin_cases b
+    · simpa only [imagRightMat, Fin.val_zero] using
+        (quatLeftMat_comm_quatRightMat w (-x) (-y) (-z) 0 1 0 0).symm
+    · simpa only [imagRightMat, Fin.val_one] using
+        (quatLeftMat_comm_quatRightMat w (-x) (-y) (-z) 0 0 1 0).symm
+    · simpa only [imagRightMat, Fin.val_two] using
+        (quatLeftMat_comm_quatRightMat w (-x) (-y) (-z) 0 0 0 1).symm
+  calc
+    quatLeftMat w x y z * sym2BasisMat (R := ℝ) a b * (quatLeftMat w x y z)ᵀ
+        = quatLeftMat w x y z * imagLeftMat a * (imagRightMat b * (quatLeftMat w x y z)ᵀ) := by
+          simp only [sym2BasisMat, Matrix.mul_assoc]
+    _ = (quatLeftMat w x y z * imagLeftMat a * (quatLeftMat w x y z)ᵀ) * imagRightMat b := by
+          rw [hComm]
+          simp only [Matrix.mul_assoc]
+    _ = (∑ c : Fin 3, adQuatUnnorm w x y z c a • imagLeftMat c) * imagRightMat b := by
+          rw [quatLeftMat_conj_imagLeftMat]
+    _ = ∑ c : Fin 3, adQuatUnnorm w x y z c a • sym2BasisMat (R := ℝ) c b := by
+          simp only [Finset.sum_mul, Matrix.smul_mul, sym2BasisMat]
 
 private theorem quatLeftMat_intertwine (w x y z : ℝ)
     (hN : w ^ 2 + x ^ 2 + y ^ 2 + z ^ 2 ≠ 0) (a b : Fin 3) :
@@ -1170,7 +1273,8 @@ private theorem heckeT5Mat_basis (a b : Fin 3) :
     fin6_val_three, fin6_val_four, fin6_val_five, quatLeftMat_intertwine_unnorm]
   ext i j
   simp only [Matrix.smul_apply, Matrix.add_apply, smul_eq_mul, Fin.sum_univ_three]
-  fin_cases a <;>
+  have ha : a = 0 ∨ a = 1 ∨ a = 2 := by fin_cases a <;> simp
+  rcases ha with rfl | rfl | rfl <;>
     simp only [adQuatUnnorm, Matrix.of_apply, Fin.val_zero, Fin.val_one, Fin.val_two] <;>
     ring
 
@@ -1730,6 +1834,7 @@ theorem thm_sdlc_a4_and_2t_spatial_isotropy_vs_multi_species_cone_moduli :
       intro Q hQ
       rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hQ]
     · intro A Ainv τ _ hAL hτ s1 s2
+      have hc1 : c s1 ≠ 0 := ne_of_gt (hc s1)
       have hc1Ne : c s1 ^ 2 ≠ 0 := ne_of_gt (sq_pos_of_pos (hc s1))
       have hτ2Pos : 0 < τ ^ 2 := sq_pos_of_pos hτ
       have hRatioMat :
@@ -1738,8 +1843,7 @@ theorem thm_sdlc_a4_and_2t_spatial_isotropy_vs_multi_species_cone_moduli :
               ((τ ^ 2) • (Aᵀ * ((c s1 ^ 2) • (1 : Matrix (Fin d) (Fin d) ℝ)) * A)) := by
         simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, smul_smul]
         congr 1
-        field_simp [hc1Ne]
-        ring
+        field_simp [hc1]
       refine ⟨hRatioMat, ?_⟩
       intro v lam
       rw [hRatioMat, Matrix.smul_mulVec]

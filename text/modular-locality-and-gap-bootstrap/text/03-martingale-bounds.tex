@@ -1,0 +1,114 @@
+\section{Martingale Bounds}
+\label{sec:martingale-bounds}
+
+Rather than squaring the Hamiltonian directly, Nachtergaele's martingale method \cite{nachtergaele1996} tracks how nested finite-volume ground-space projectors contract as sites are appended. Pairing this projector-overlap criterion with Anderson's energy-density bound \cite{anderson1951} exposes the exact boundary between frustration-free chains and frustrated antiferromagnets.
+
+\subsection{Projector Increments}
+
+Let $I = G_0 \ge G_1 \ge \dots \ge G_N$ be nested Hermitian orthogonal projectors on $\mathbb{C}^D$ representing ground spaces of growing prefixes of a frustration-free Hamiltonian. Their mutually orthogonal increments $E_k = G_k - G_{k+1}$ telescope to $I - G_N$ and decompose any excited vector $\psi$ orthogonal to the full ground space ($G_N \psi = 0$) into pieces $x_k = E_k \psi$. Let $g_k$ denote the local ground-space projector on a sliding block of width $\ell$ containing the $k$-th increment, satisfying $g_k G_{k+1} = G_{k+1}$ and commuting with $G_{k-1}$ for $k \ge 1$. Together with the local block gap $\gamma_\ell$ and excitation energy $E$,
+\begin{align}
+  \sum_{k=0}^{N-1} \|x_k\|^2 &= \|\psi\|^2, &
+  \gamma_\ell \sum_{k=0}^{N-1} \|(I - g_k)\psi\|^2 &\le \ell E.
+\end{align}
+For frustrated chains with nonzero block ground energy $E_0(n)$, one can shift each $n$-bond block by $E_0(n) I$ and apply a quadratic spectral bound, yet summing those local shifts across a periodic ring of length $L$ leaves an extensive mismatch $L \delta_{\mathrm{frust}}$ whenever the ring energy density exceeds the open-block energy density.
+
+\begin{theorem}[Martingale Gap, Frustration Obstruction, and Weyl Window]
+\label{thm:martingale-frustration}
+The following four statements hold constructively.
+\begin{enumerate}
+  \item \emph{Nachtergaele martingale bound.} Under the projector hypotheses above, if $\|g_k E_k \psi\|^2 \le \varepsilon^2 \|E_k \psi\|^2$ for every $k$ with $0 \le \varepsilon < 1/\sqrt{2}$, then every $\psi$ with $G_N \psi = 0$ obeys
+  \begin{equation}
+    \frac{\gamma_\ell}{\ell}\bigl(1 - \sqrt{2}\,\varepsilon\bigr)^2 \|\psi\|^2 \le E,
+  \end{equation}
+  certifying a volume-independent spectral gap floor $\gamma_\infty \ge (\gamma_\ell / \ell)(1 - \sqrt{2}\varepsilon)^2 > 0$.
+  \item \emph{Shifted-block spectral inequality.} For any Hermitian $H_{\mathrm{blk}} = U \diag(\lambda) U^\dagger$ whose spectrum satisfies $\lambda_j = E_0$ or $\lambda_j \ge E_0 + \Delta_n$ ($\Delta_n \ge 0$), every $v \in \mathbb{C}^D$ obeys
+  \begin{equation}
+    \Delta_n \langle v, (H_{\mathrm{blk}} - E_0 I) v \rangle \le \langle v, (H_{\mathrm{blk}} - E_0 I)^2 v \rangle.
+  \end{equation}
+  \item \emph{Anderson energy-density bound and frustration obstruction.} If $L$ shifted $n$-bond blocks cover a periodic ring uniformly so $n E_0(H_L) = \sum_{i=1}^L e_i$ with $e_i \ge E_0(n)$, then the frustration defect satisfies
+  \begin{equation}
+    \delta_{\mathrm{frust}} = \frac{E_0(H_L)}{L} - \frac{E_0(n)}{n} \ge 0, \qquad
+    n E - L E_0(n) = n\bigl(E - E_0(H_L)\bigr) + n L \delta_{\mathrm{frust}}.
+  \end{equation}
+  Whenever $\delta_{\mathrm{frust}} > 0$ and $c_n > 0$ is fixed, there exists $L_0$ such that $c_n - L \delta_{\mathrm{frust}} < 0$ for all $L \ge L_0$.
+  \item \emph{Weyl perturbation stability window.} For Hermitian $H_0, V$ with $|\langle v, V v \rangle| \le \|V\|_{\op} \|v\|^2$, unperturbed gap $\gamma_0 = E_{1,0} - E_{0,0}$, and perturbed levels of $H_0 + \lambda V$ obeying the variational and Rayleigh bounds,
+  \begin{equation}
+    E_{1,\lambda} - E_{0,\lambda} \ge \gamma_0 - 2|\lambda|\,\|V\|_{\op}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Outline]
+For part~(1), set $Q_k = I - g_k$ and $y_k = x_k + x_{k-1}$ ($x_{-1} = 0$). Orthogonality of increments and commutation of $Q_k$ with $G_{k-1}$ yield $\|Q_k y_k\| \le \|Q_k \psi\|$ and
+\begin{align}
+  \|x_k\|^2 &= \RePart\langle x_k, Q_k y_k \rangle + \RePart\langle g_k x_k, y_k \rangle, &
+  \bigl(1 - \sqrt{2}\,\varepsilon\bigr)\|\psi\| &\le \left(\sum_{k=0}^{N-1} \|Q_k \psi\|^2\right)^{\!1/2},
+\end{align}
+by two applications of Cauchy-Schwarz over $k$ and the shifted-index sum bound. Squaring and combining with the cover inequality finishes part~(1). Part~(2) is immediate in eigenbasis $U$, part~(3) averages $e_i \ge E_0(n)$ and invokes the Archimedean property, and part~(4) combines the variational ground upper bound with the Rayleigh excited lower bound.
+\end{proof}
+
+\subsection{Frustration Wall}
+
+\begin{table}[tb]
+\centering
+\caption{Exact Nachtergaele martingale overlaps $\varepsilon_\ell$ (threshold $1/\sqrt{2} \approx 0.7071$) and volume-independent gap floors $\gamma_\infty^{\mathrm{mart}}$ on spin-1 AKLT and spin-$1/2$ Majumdar-Ghosh chains.}
+\label{tab:martingale}
+\footnotesize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Model & Block $\ell$ & Sites & Block gap $\gamma_\ell$ & Overlap $\varepsilon_\ell$ & Floor $\gamma_\infty^{\mathrm{mart}}$ & Certified \\
+\midrule
+AKLT & $2$ & $3$ & $1.0000$ & $0.5000$ & $0.0429$ & Yes \\
+AKLT & $3$ & $4$ & $0.5000$ & $0.1429$ & $0.1061$ & Yes \\
+AKLT & $4$ & $5$ & $0.4490$ & $0.0500$ & $0.0969$ & Yes \\
+\midrule
+Majumdar-Ghosh & $2$ & $4$ & $1.0000$ & $0.3333$ & $0.1397$ & Yes \\
+Majumdar-Ghosh & $3$ & $5$ & $0.6667$ & $0.5000$ & $0.0191$ & Yes \\
+Majumdar-Ghosh & $4$ & $6$ & $0.4029$ & $0.0667$ & $0.0826$ & Yes \\
+Majumdar-Ghosh & $5$ & $7$ & $0.4072$ & $0.2500$ & $0.0340$ & Yes \\
+Majumdar-Ghosh & $6$ & $8$ & $0.2936$ & $0.0159$ & $0.0468$ & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:martingale} verifies exact projector overlaps on the spin-1 AKLT chain and on the three-site spin-$1/2$ Majumdar-Ghosh chain with local $S = 3/2$ projector
+\begin{equation}
+  P^{(3/2)}_{i,i+1,i+2} = \frac{2}{3}\bigl(S_i \cdot S_{i+1} + S_{i+1} \cdot S_{i+2} + S_i \cdot S_{i+2}\bigr) + \frac{1}{2} I.
+\end{equation}
+On AKLT, the overlap falls from $1/2$ at $\ell = 2$ to $1/20$ at $\ell = 4$, certifying $\gamma_\infty \ge 0.1061$ at four sites. On Majumdar-Ghosh, dimer parity oscillation stays strictly below $1/\sqrt{2}$ across every block size and reaches $\varepsilon_6 = 1/63$ at eight sites, certifying $\gamma_\infty \ge 0.1397$ already at $\ell = 2$.
+
+\begin{table}[tb]
+\centering
+\caption{Left: frustration defect $\delta_{\mathrm{frust}}$ and crossover $L_{\times} = \Delta_n / \delta_{\mathrm{frust}}$ for periodic spin-1 Heisenberg rings ($h_{i,i+1} = S_i \cdot S_{i+1} + 2I$, gaps $\Delta_4 = 1.000, \Delta_6 = 0.721, \Delta_8 = 0.594$). Right: Weyl stability on four-site AKLT with $V = \sum_i (S_i^z)^2 - 2I$ ($\|V\|_{\op} = 2, \gamma_0 = 0.4490$).}
+\label{tab:frustration-weyl}
+\footnotesize
+\begin{tabular}[t]{@{}ccccc@{}}
+\toprule
+Ring $L$ & $n$ & $\Delta_n$ & $\delta_{\mathrm{frust}}$ & $L_{\times}$ \\
+\midrule
+$4$ & $1$ & $1.0000$ & $0.5000$ & $2.00$ \\
+$4$ & $2$ & $1.0000$ & $0.0000$ & $\infty$ \\
+$4$ & $3$ & $0.5092$ & $0.0486$ & $10.48$ \\
+$6$ & $2$ & $1.0000$ & $0.0638$ & $15.68$ \\
+$6$ & $4$ & $0.5466$ & $0.0213$ & $25.64$ \\
+$8$ & $2$ & $1.0000$ & $0.0829$ & $12.07$ \\
+$8$ & $3$ & $0.5092$ & $0.1315$ & $3.87$ \\
+$8$ & $4$ & $0.5466$ & $0.0404$ & $13.52$ \\
+\bottomrule
+\end{tabular}
+\hfill
+\begin{tabular}[t]{@{}cccc@{}}
+\toprule
+$\lambda$ & Perturbed gap & Weyl floor & Margin \\
+\midrule
+$0.01$ & $0.4430$ & $0.4090$ & $0.0341$ \\
+$0.03$ & $0.4319$ & $0.3290$ & $0.1030$ \\
+$0.05$ & $0.4218$ & $0.2490$ & $0.1728$ \\
+$0.08$ & $0.4082$ & $0.1290$ & $0.2792$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:frustration-weyl} contrasts this against the frustrated periodic spin-1 Heisenberg chain with shifted bond interaction $h_{i,i+1} = S_i \cdot S_{i+1} + 2I$. At $(L, n) = (4, 2)$, the bipartite $K_{2,2}$ geometry yields $\delta_{\mathrm{frust}} = 0$, confirming the sharpness of Anderson's bound. For every ring $L \ge 6$ and every subblock $n \le 4$, $\delta_{\mathrm{frust}}$ stays strictly positive even though the physical ring gap remains large, forcing the optimistic crossover $L_\times = \Delta_n / \delta_{\mathrm{frust}}$ below $26$ sites. Weyl stability confirms finite-volume gap persistence for small norm-bounded perturbations $|\lambda| \|V\|_{\op} < \gamma_0 / 2$, yet because $\|V\|_{\op}$ grows extensively with $L$, neither Weyl bounds nor shifted-$H^2$ bootstrapping close the thermodynamic Haldane gap.
+
+Once a local Hamiltonian does possess a uniform spectral gap $\gamma > 0$, the next link converts that energy gap into spatial localization through continuous-time Lieb-Robinson light cones and Gaussian spectral filtering.

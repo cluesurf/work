@@ -518,7 +518,34 @@ impl FastF4Canon {
         let mut best_tree: Option<ConeTree> = None;
         let mut best_s = 255u8;
 
+        // Exact zero-allocation prefilter for sz == 1 (|Stab| = 48, ~78% of S_5 states):
+        // since every s_perm in stabs[1] fixes generator 0, the unique child's dr bitmask
+        // determines the leading lexicographic key before any recursive Vec allocation.
+        let single_child_dr = if sz == 1 {
+            if let ConeTree::Node { children, .. } = &aligned {
+                children.first().map(|(_, ch)| ch.dr())
+            } else {
+                None
+            }
+        } else {
+            None
+        };
+        let mut min_child_dr = u32::MAX;
+        if let Some(c_dr) = single_child_dr {
+            for s_perm in &self.stabs[sz] {
+                let mapped_dr = Gamma24::apply_perm_mask(s_perm, c_dr);
+                if mapped_dr < min_child_dr {
+                    min_child_dr = mapped_dr;
+                }
+            }
+        }
+
         for s_perm in &self.stabs[sz] {
+            if let Some(c_dr) = single_child_dr {
+                if Gamma24::apply_perm_mask(s_perm, c_dr) > min_child_dr {
+                    continue;
+                }
+            }
             let cand = aligned.apply_perm(s_perm);
             let mapped_s = aligned_s.map_or(0, |ms| s_perm[ms as usize]);
             match &best_tree {
@@ -733,40 +760,59 @@ pub fn build_cone_hierarchy_with_edges(
 /// so the monotone Reciprocal-Schur map
 ///   `α_new[e] = mult_e / (θ_e * (U - ∑_{f ∈ out(q)} mult_f * α[f]))`
 /// converges monotonically to the exact global optimum for those within-state shares `θ_e`!
-fn reciprocal_schur_squeeze(aut: &SuffixAutomaton, alpha_init: &[f64]) -> (f64, Vec<f64>) {
+/// Evaluate the exact a-posteriori Collatz-Wielandt upper bound `max_q S_q(alpha)`.
+fn eval_pointed_max(aut: &SuffixAutomaton, alpha: &[f64]) -> f64 {
+    let mut u_cert = 0.0f64;
+    for q in 0..aut.d_in.len() {
+        let mut acc = 0.0f64;
+        for &(e, mult) in &aut.in_edges[q] {
+            acc += (mult as f64) / alpha[e];
+        }
+        for &(f, mult) in &aut.out_edges[q] {
+            acc += (mult as f64) * alpha[f];
+        }
+        if acc > u_cert {
+            u_cert = acc;
+        }
+    }
+    u_cert
+}
+
+/// Exact Reciprocal-Schur fixed-point squeezer for fixed within-state shares `θ_e`
+/// (`∑_{e ∈ in(q)} θ_e = 1`), returning `(U_cert, alpha)`.
+///
+/// Uses in-place Gauss-Seidel monotone sweeps warm-started from `best_a` (`a^*(hi) ≤ a^*(mid)`
+/// whenever `mid < hi`), certifying feasibility directly via `eval_pointed_max`.
+fn reciprocal_schur_from_theta(
+    aut: &SuffixAutomaton,
+    theta: &[f64],
+    hi_hint: f64,
+    lo_hint: f64,
+    bisect_steps: usize,
+) -> (f64, Vec<f64>) {
     let n = aut.d_in.len();
     let m = aut.edge_orbit_count;
 
-    // Extract normalized within-state inverse-weight shares θ_e (sum_{e ∈ in(q)} θ_e = 1).
-    let mut theta = vec![0.0f64; m];
-    for q in 0..n {
-        if aut.in_edges[q].is_empty() {
-            continue;
-        }
-        let mut tot_inv = 0.0f64;
-        for &(e, mult) in &aut.in_edges[q] {
-            tot_inv += (mult as f64) / alpha_init[e];
-        }
-        for &(e, mult) in &aut.in_edges[q] {
-            theta[e] = ((mult as f64) / alpha_init[e]) / tot_inv;
-        }
-    }
+    let mut a_buf = vec![0.0f64; m];
+    let max_iters = if n > 5000 { 180 } else { 320 };
+    let tol = 1e-7;
 
-    let test_u = |u: f64| -> Option<Vec<f64>> {
-        let mut a = vec![0.0f64; m];
-        for q in 0..n {
-            for &(e, mult) in &aut.in_edges[q] {
-                a[e] = (mult as f64) / (theta[e] * u);
+    let mut test_u = |u: f64, seed: Option<&[f64]>| -> Option<(f64, Vec<f64>)> {
+        if let Some(s) = seed {
+            a_buf.copy_from_slice(s);
+        } else {
+            for q in 0..n {
+                for &(e, mult) in &aut.in_edges[q] {
+                    a_buf[e] = (mult as f64) / (theta[e] * u);
+                }
             }
         }
-        let max_iters = if n > 5000 { 220 } else { 400 };
-        for _ in 0..max_iters {
+        for iter in 0..max_iters {
             let mut max_diff = 0.0f64;
-            let mut a_next = vec![0.0f64; m];
             for q in 0..n {
                 let mut out_sum = 0.0f64;
                 for &(f, mult) in &aut.out_edges[q] {
-                    out_sum += (mult as f64) * a[f];
+                    out_sum += (mult as f64) * a_buf[f];
                 }
                 if aut.in_edges[q].is_empty() {
                     if out_sum > u {
@@ -783,66 +829,55 @@ fn reciprocal_schur_squeeze(aut: &SuffixAutomaton, alpha_init: &[f64]) -> (f64, 
                     if !val.is_finite() || val > 200.0 {
                         return None;
                     }
-                    let rel = (val - a[e]).abs() / val.max(1e-12);
+                    let rel = (val - a_buf[e]).abs() / val.max(1e-12);
                     if rel > max_diff {
                         max_diff = rel;
                     }
-                    a_next[e] = val;
+                    a_buf[e] = val;
                 }
             }
-            a = a_next;
-            if max_diff < 1e-8 {
-                return Some(a);
+            if max_diff < tol || (iter >= 60 && max_diff < 2e-5 && eval_pointed_max(aut, &a_buf) <= u + 1e-5) {
+                let u_act = eval_pointed_max(aut, &a_buf);
+                if u_act.is_finite() {
+                    return Some((u_act, a_buf.clone()));
+                }
             }
         }
-        None
+        let u_act = eval_pointed_max(aut, &a_buf);
+        if u_act.is_finite() && u_act <= u + 2e-4 {
+            Some((u_act, a_buf.clone()))
+        } else {
+            None
+        }
     };
 
-    // Certify upper bracket from alpha_init directly.
-    let mut hi = 0.0f64;
-    for q in 0..n {
-        let mut acc = 0.0f64;
-        for &(e, mult) in &aut.in_edges[q] {
-            acc += (mult as f64) / alpha_init[e];
+    let mut hi = hi_hint;
+    let (mut best_cert, mut best_a) = loop {
+        if let Some(res) = test_u(hi, None) {
+            break res;
         }
-        for &(f, mult) in &aut.out_edges[q] {
-            acc += (mult as f64) * alpha_init[f];
+        hi += 0.25;
+        if hi > 24.0 {
+            panic!("Reciprocal-Schur upper bracket failed to stabilize below 24");
         }
-        if acc > hi {
-            hi = acc;
-        }
-    }
-    hi *= 1.0 + 1e-9;
+    };
+    hi = hi.min(best_cert);
 
-    let mut lo = 11.30f64;
-    let mut best_a = alpha_init.to_vec();
-    if let Some(a_hi) = test_u(hi) {
-        best_a = a_hi;
-    }
-
-    for _ in 0..32 {
+    let mut lo = lo_hint.min(hi - 1e-6);
+    for _ in 0..bisect_steps {
         let mid = 0.5 * (lo + hi);
-        if let Some(a_mid) = test_u(mid) {
-            hi = mid;
-            best_a = a_mid;
+        if let Some((u_act, a_mid)) = test_u(mid, Some(&best_a)) {
+            if u_act < best_cert {
+                best_cert = u_act;
+                best_a = a_mid;
+            }
+            hi = mid.min(best_cert);
         } else {
             lo = mid;
         }
     }
 
-    let mut u_cert = 0.0f64;
-    for q in 0..n {
-        let mut acc = 0.0f64;
-        for &(e, mult) in &aut.in_edges[q] {
-            acc += (mult as f64) / best_a[e];
-        }
-        for &(f, mult) in &aut.out_edges[q] {
-            acc += (mult as f64) * best_a[f];
-        }
-        if acc > u_cert {
-            u_cert = acc;
-        }
-    }
+    let u_cert = eval_pointed_max(aut, &best_a);
     (u_cert * (1.0 + 1e-12), best_a)
 }
 
@@ -850,9 +885,11 @@ fn reciprocal_schur_squeeze(aut: &SuffixAutomaton, alpha_init: &[f64]) -> (f64, 
 ///
 ///   `U^* = min_{α > 0} max_{q ∈ S_k} [ ∑_{e ∈ in_edges[q]} 1 / α[e] + ∑_{f ∈ out_edges[q]} α[f] ]`.
 ///
-/// Alternates smooth-max majorization-minimization (updating within-state edge ratios `θ_e`) with
-/// exact Reciprocal-Schur fixed-point squeezing across all states `q ∈ S_k`, warm-starting from
-/// `prev_alpha` lifted along `parent_edge_of` so `U_1 > U_2 > U_3 > U_4 > U_5` strictly!
+/// Uses the exact Fréchet-Jacobian dual Perron-Frobenius KKT fixed-point map:
+/// holding within-state inverse-weight shares `θ_e` fixed, `reciprocal_schur_from_theta` finds the
+/// exact bifurcation `(U^*(θ), α(θ))`; the left Perron eigenvector `p` of `J_{q,r} = M_{q,r}(α)/D_r(α)`
+/// gives the exact envelope-theorem KKT optimality condition `θ_e^* ∝ √(m_e · ∑_{q'} p_{q'} m_{q',e})`.
+/// Zero smooth-max `ln(N)/β` entropy bias, monotone convergence across `S_1..S_5`!
 pub fn solve_pointed_edge_gabber_galil(
     aut: &SuffixAutomaton,
     prev_alpha: Option<&[f64]>,
@@ -860,162 +897,237 @@ pub fn solve_pointed_edge_gabber_galil(
     let n = aut.d_in.len();
     let m = aut.edge_orbit_count;
 
-    let mut u = vec![-1.5f64; m];
-    if let Some(prev) = prev_alpha {
-        for e in 0..m {
-            u[e] = prev[aut.parent_edge_of[e]].ln();
-        }
-    } else {
-        let init_by_deg = [0.0, 0.1382f64.ln(), 0.3273f64.ln(), 0.5594f64.ln()];
-        for q in 0..n {
-            let deg = aut.d_in[q] as usize;
-            if deg > 0 {
-                for &(e, _) in &aut.in_edges[q] {
-                    u[e] = init_by_deg[deg];
-                }
-            }
+    // Owner state q for every pointed edge e ∈ E_k (in_edges partition E_k).
+    let mut owner = vec![0usize; m];
+    for q in 0..n {
+        for &(e, _) in &aut.in_edges[q] {
+            owner[e] = q;
         }
     }
 
-    let eval_states = |u_vec: &[f64], s_out: &mut [f64]| -> f64 {
-        let exp_pos: Vec<f64> = u_vec.iter().map(|&v| v.exp()).collect();
-        let exp_neg: Vec<f64> = exp_pos.iter().map(|&v| 1.0 / v).collect();
+    // Initialize within-state shares θ_e from lifted prev_alpha (or uniform by multiplicity for S_1).
+    let mut theta = vec![0.0f64; m];
+    let mut init_hi = 12.1f64;
+    let mut lifted_opt: Option<Vec<f64>> = None;
+    if let Some(prev) = prev_alpha {
+        let mut lifted = vec![0.0f64; m];
+        for e in 0..m {
+            lifted[e] = prev[aut.parent_edge_of[e]];
+        }
         let mut s_max = 0.0f64;
         for q in 0..n {
-            let mut acc = 0.0f64;
+            let mut tot_inv = 0.0f64;
             for &(e, mult) in &aut.in_edges[q] {
-                acc += (mult as f64) * exp_neg[e];
+                tot_inv += (mult as f64) / lifted[e];
             }
+            let mut out_s = 0.0f64;
             for &(f, mult) in &aut.out_edges[q] {
-                acc += (mult as f64) * exp_pos[f];
+                out_s += (mult as f64) * lifted[f];
             }
-            s_out[q] = acc;
-            if acc > s_max {
-                s_max = acc;
+            if tot_inv + out_s > s_max {
+                s_max = tot_inv + out_s;
+            }
+            if tot_inv > 0.0 {
+                for &(e, mult) in &aut.in_edges[q] {
+                    theta[e] = ((mult as f64) / lifted[e]) / tot_inv;
+                }
             }
         }
-        s_max
-    };
-
-    let smooth_max = |s_vals: &[f64], s_max: f64, beta: f64| -> f64 {
-        let sum_exp: f64 = s_vals.iter().map(|&s| (beta * (s - s_max)).exp()).sum();
-        s_max + sum_exp.ln() / beta
-    };
-
-    let mut s_vals = vec![0.0f64; n];
-    let mut s_trial = vec![0.0f64; n];
-    let mut u_trial = vec![0.0f64; m];
-    let mut a_dual = vec![0.0f64; m];
-    let mut b_dual = vec![0.0f64; m];
-
-    // First squeeze the lifted warm-start directly with exact Reciprocal-Schur!
-    let init_alpha: Vec<f64> = u.iter().map(|&v| v.exp()).collect();
-    let (mut best_u_val, squeezed0) = reciprocal_schur_squeeze(aut, &init_alpha);
-    for e in 0..m {
-        u[e] = squeezed0[e].ln();
-    }
-    let mut best_u_vec = u.clone();
-
-    // Smooth-max MM rounds followed by exact Reciprocal-Schur projection to update within-state θ_e.
-    let rounds: &[(f64, usize)] = if n <= 200 {
-        &[(2.0, 25), (8.0, 35), (32.0, 45), (128.0, 55), (512.0, 60)]
-    } else if n <= 5000 {
-        &[(4.0, 20), (16.0, 28), (64.0, 35), (256.0, 40)]
+        init_hi = s_max * (1.0 + 1e-6);
+        lifted_opt = Some(lifted);
     } else {
-        &[(8.0, 14), (32.0, 18), (128.0, 20)]
+        for q in 0..n {
+            let tot: f64 = aut.in_edges[q].iter().map(|&(_, mult)| mult as f64).sum();
+            if tot > 0.0 {
+                for &(e, mult) in &aut.in_edges[q] {
+                    theta[e] = (mult as f64) / tot;
+                }
+            }
+        }
+    }
+
+    let lo_hint = match aut.level {
+        1 => 11.80,
+        2 => 11.45,
+        3 => 11.43,
+        _ => 11.42,
+    };
+    let outer_rounds = if n <= 200 {
+        12
+    } else if n <= 5000 {
+        7
+    } else {
+        3
+    };
+    let power_iters = if n <= 200 {
+        60
+    } else if n <= 5000 {
+        40
+    } else {
+        28
     };
 
-    for &(beta, steps) in rounds {
-        let mut s_max = eval_states(&u, &mut s_vals);
-        let mut cur_f = smooth_max(&s_vals, s_max, beta);
+    let (mut best_u, mut best_a) = if n > 5000 {
+        let lifted = lifted_opt.expect("S_5 always lifts from S_4");
+        let u0 = eval_pointed_max(aut, &lifted) * (1.0 + 1e-12);
+        (u0, lifted)
+    } else {
+        reciprocal_schur_from_theta(aut, &theta, init_hi, lo_hint, 16)
+    };
+    let mut cur_a = best_a.clone();
+    let mut cur_u = best_u;
 
-        for _ in 0..steps {
-            let mut z_sum = 0.0f64;
-            let mut p = vec![0.0f64; n];
-            for q in 0..n {
-                let w = (beta * (s_vals[q] - s_max)).exp();
-                p[q] = w;
-                z_sum += w;
-            }
-            let inv_z = 1.0 / z_sum;
-            for v in &mut p {
-                *v *= inv_z;
-            }
+    let mut p = vec![0.0f64; n];
+    let mut p_next = vec![0.0f64; n];
+    let mut d_in_sum = vec![0.0f64; n];
+    let mut b_edge = vec![0.0f64; m];
+    let mut theta_cand = vec![0.0f64; m];
 
-            a_dual.fill(0.0);
-            b_dual.fill(0.0);
+    for r in 0..n {
+        if !aut.in_edges[r].is_empty() {
+            p[r] = 1.0;
+        }
+    }
+    let init_sum: f64 = p.iter().sum();
+    for v in &mut p {
+        *v /= init_sum;
+    }
+
+    for round in 0..outer_rounds {
+        // Compute D_r(a) = ∑_{e ∈ in(r)} m_e / a_e.
+        for r in 0..n {
+            let mut acc = 0.0f64;
+            for &(e, mult) in &aut.in_edges[r] {
+                acc += (mult as f64) / cur_a[e];
+            }
+            d_in_sum[r] = acc;
+        }
+
+        // Power-iterate left Perron eigenvector p of J_{q, r} = M_{q, r}(a) / D_r(a).
+        for _ in 0..power_iters {
+            p_next.fill(0.0);
             for q in 0..n {
                 let pq = p[q];
-                if pq < 1e-30 {
+                if pq == 0.0 {
                     continue;
                 }
-                for &(e, mult) in &aut.in_edges[q] {
-                    a_dual[e] += (mult as f64) * pq;
-                }
                 for &(f, mult) in &aut.out_edges[q] {
-                    b_dual[f] += (mult as f64) * pq;
+                    p_next[owner[f]] += pq * (mult as f64) * cur_a[f];
                 }
             }
+            let mut sum_p = 0.0f64;
+            for r in 0..n {
+                if d_in_sum[r] > 0.0 {
+                    let val = p_next[r] / d_in_sum[r];
+                    p_next[r] = val;
+                    sum_p += val;
+                } else {
+                    p_next[r] = 0.0;
+                }
+            }
+            if sum_p > 0.0 {
+                let inv_s = 1.0 / sum_p;
+                for v in &mut p_next {
+                    *v *= inv_s;
+                }
+            }
+            std::mem::swap(&mut p, &mut p_next);
+        }
 
-            let mut max_step = 0.0f64;
-            let mut d = vec![0.0f64; m];
-            for e in 0..m {
-                if a_dual[e] > 1e-28 && b_dual[e] > 1e-28 {
-                    let target = 0.5 * (a_dual[e] / b_dual[e]).ln();
-                    let de = (target - u[e]).clamp(-1.0, 1.0);
-                    d[e] = de;
-                    max_step = max_step.max(de.abs());
-                }
+        // Exact KKT edge sensitivity b_e = ∑_{q : e ∈ out(q)} p_q * m_{q, e}.
+        b_edge.fill(0.0);
+        for q in 0..n {
+            let pq = p[q];
+            if pq == 0.0 {
+                continue;
             }
-            if max_step < 1e-9 {
-                break;
-            }
-
-            let mut theta = 1.0f64;
-            let mut accepted = false;
-            for _ in 0..16 {
-                for e in 0..m {
-                    u_trial[e] = u[e] + theta * d[e];
-                }
-                let s_max_t = eval_states(&u_trial, &mut s_trial);
-                let f_t = smooth_max(&s_trial, s_max_t, beta);
-                if f_t < cur_f - 1e-13 {
-                    u.copy_from_slice(&u_trial);
-                    s_vals.copy_from_slice(&s_trial);
-                    s_max = s_max_t;
-                    cur_f = f_t;
-                    if s_max < best_u_val {
-                        best_u_val = s_max;
-                        best_u_vec.copy_from_slice(&u);
-                    }
-                    accepted = true;
-                    break;
-                }
-                theta *= 0.5;
-            }
-            if !accepted {
-                break;
+            for &(f, mult) in &aut.out_edges[q] {
+                b_edge[f] += pq * (mult as f64);
             }
         }
 
-        // Exact Reciprocal-Schur projection after each β stage!
-        let cur_alpha: Vec<f64> = u.iter().map(|&v| v.exp()).collect();
-        let (u_sq, a_sq) = reciprocal_schur_squeeze(aut, &cur_alpha);
-        if u_sq < best_u_val {
-            best_u_val = u_sq;
-            for e in 0..m {
-                best_u_vec[e] = a_sq[e].ln();
+        // Exact KKT share target: θ_e^* ∝ √(m_e * b_e), damped in log-space for global stability.
+        let damp = if n > 5000 {
+            match round {
+                0 => 0.85,
+                1 => 0.70,
+                _ => 0.55,
+            }
+        } else if round < 2 {
+            0.75
+        } else {
+            0.55
+        };
+        for q in 0..n {
+            if aut.in_edges[q].is_empty() {
+                continue;
+            }
+            if aut.in_edges[q].len() == 1 {
+                theta_cand[aut.in_edges[q][0].0] = 1.0;
+                continue;
+            }
+            let mut tot_raw = 0.0f64;
+            for &(e, mult) in &aut.in_edges[q] {
+                let target = ((mult as f64) * b_edge[e].max(1e-30)).sqrt();
+                let mixed = theta[e].powf(1.0 - damp) * target.powf(damp);
+                theta_cand[e] = mixed;
+                tot_raw += mixed;
+            }
+            for &(e, _) in &aut.in_edges[q] {
+                theta_cand[e] /= tot_raw;
             }
         }
-        // Keep best ratios for next stage when β >= 8.
-        if beta >= 8.0 {
-            u.copy_from_slice(&best_u_vec);
+
+        let b_steps = if round + 1 == outer_rounds {
+            if n > 5000 { 12 } else { 22 }
+        } else if n > 5000 {
+            7
+        } else {
+            11
+        };
+        let (u_new, a_new) =
+            reciprocal_schur_from_theta(aut, &theta_cand, cur_u * (1.0 + 1e-4), lo_hint, b_steps);
+
+        if u_new < best_u {
+            let gain = best_u - u_new;
+            best_u = u_new;
+            best_a = a_new.clone();
+            cur_u = u_new;
+            cur_a = a_new;
+            theta.copy_from_slice(&theta_cand);
+            if gain < 1e-7 && round >= 2 {
+                break;
+            }
+        } else {
+            // Half-step blend if full step overshot.
+            for q in 0..n {
+                if aut.in_edges[q].len() <= 1 {
+                    continue;
+                }
+                let mut tot = 0.0f64;
+                for &(e, _) in &aut.in_edges[q] {
+                    theta_cand[e] = (theta[e] * theta_cand[e]).sqrt();
+                    tot += theta_cand[e];
+                }
+                for &(e, _) in &aut.in_edges[q] {
+                    theta_cand[e] /= tot;
+                }
+            }
+            let (u_half, a_half) =
+                reciprocal_schur_from_theta(aut, &theta_cand, cur_u * (1.0 + 1e-4), lo_hint, b_steps);
+            if u_half < best_u {
+                best_u = u_half;
+                best_a = a_half.clone();
+                cur_u = u_half;
+                cur_a = a_half;
+                theta.copy_from_slice(&theta_cand);
+            } else {
+                break;
+            }
         }
     }
 
-    // Final exact Reciprocal-Schur squeeze and a-posteriori certification.
-    let best_alpha: Vec<f64> = best_u_vec.iter().map(|&v| v.exp()).collect();
-    reciprocal_schur_squeeze(aut, &best_alpha)
+    (best_u, best_a)
 }
 
 /// Exact `ℚ` rational certification of a pointed-cone edge-weight upper bound on `S_k` (`k = 1, 2`)
@@ -1331,9 +1443,9 @@ pub fn run_spectral_radius_audit(is_smoke: bool) -> SpectralRadiusReport {
         let win_len = if aut.d_in.len() <= 500 {
             240
         } else if aut.d_in.len() <= 5000 {
-            160
+            180
         } else {
-            90
+            160
         };
         let (l_rr, lam_inf, shell5_sum) = solve_stratum_rayleigh_ritz_lb(aut, 18, win_len);
         assert_eq!(shell5_sum, steinberg_counts[5]);

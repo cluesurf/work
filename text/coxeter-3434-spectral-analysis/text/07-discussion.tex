@@ -1,0 +1,25 @@
+\section{Discussion}
+\label{sec:discussion}
+
+The five theorems developed here trace a continuous chain from the Minkowski hyperboloid geometry of the $24$-cell honeycomb $\{3,4,3,4\}$ to non-radial scattering exclusion, separating the exact continuum structures that survive discretization from the points where discrete Coxeter symmetry forces new methods.
+
+\subsection{Certified Structure}
+
+In the hyperboloid realization of $W(\Gamma_{24})$, the algebraic Busemann-Poisson kernel preserves the full $O^+(4,1)$ multiplicative cocycle law and exact parabolic cusp invariance (Theorem~\ref{thm:poisson-cocycle}), so the discrete horospherical Radon transform, Helgason-Fourier transform, and Poisson transform retain exact Mellin factorization, Fourier-Poisson adjointness, and left-translation equivariance on finite supports (Theorem~\ref{thm:radon-5design}). Because the $24$ roots of $D_4$ form a spherical $5$-design on $S^3$, boundary isotropy holds through degree five before fracturing cleanly at the first non-quadratic Chevalley degree $6$ of $W(F_4)$, with a $3 : 2$ splitting between facet normals ($18$) and ideal cusps ($12$).
+
+That degree-$6$ fracture explains the divergence between continuum and discrete harmonic analysis (Theorem~\ref{thm:spherical-gap}). While the continuum $\mathbb{H}^4$ radial average $24 \varphi_s(\arccosh 3)$ obeys exact $s \leftrightarrow 3 - s$ Harish-Chandra symmetry with unique minimum $10.877927$ at $s = 3/2$, the discrete cusp transfer $\Lambda_{\mathrm{cusp}}(s) = 6 + 12 \cdot 3^{-s} + 6 \cdot 5^{-s}$ decreases strictly across $\mathbb{R}$, $P(\cdot, \xi_0)^1$ fails to be an adjacency eigenfunction, and cusp-restricted turning coins cannot retain more than $(1 + p_f)/2$ probability per step. Replacing failed Poisson eigenfunctions by exact Steinberg shell growth ($a_D \ge 18^D$) and $W(F_4)$-quotiented suffix automata $S_1$ through $S_5$ pins the adjacency spectral radius to $[11.331541, 11.443771]$ (Theorem~\ref{thm:spectral-radius}), strictly above the continuum principal-series value $10.878$ and strictly below $12$. Finally, feeding $\rho(A) < 12$ into the cyclotomic Herglotz-Cayley optical identity (Theorem~\ref{thm:herglotz-optical}) certifies uniform non-radial pole exclusion across the entire $16.88\%$ spectral gap arc for rank-one contact phase perturbations of the one-body decoupled $12$-line walk, with nearly a fourfold operator-norm margin.
+
+\subsection{Open Boundaries}
+
+\paragraph{Exact value of the spectral radius.}
+The $S_5$ suffix automaton narrows $\rho(A)$ to $[11.331541, 11.443771]$ ($34{,}523$ states, $43{,}312$ edge orbits), ruling out $2\sqrt{23}$, $11$, $12$, and $24$, while $1 + \sqrt{109} \approx 11.440307$ remains inside the certified bracket at distance $0.003465$ below $U_5$. Determining whether $\rho(A)$ equals $1 + \sqrt{109}$, another algebraic number, or a transcendental constant remains open and requires either deeper past-cone automata beyond $S_5$ or an exact analytic resolvent identity on $W(\Gamma_{24})$.
+
+\paragraph{Discrete Plancherel inversion.}
+Theorem~\ref{thm:radon-5design} establishes exact Radon-Helgason factorization and Fourier-Poisson duality on finite supports, whereas Theorem~\ref{thm:spherical-gap} proves that single Poisson powers $P(\cdot, \xi_0)^s$ fail to diagonalize the discrete adjacency operator $A$. Constructing an explicit $L^2(W(\Gamma_{24}))$-isometric Plancherel measure and inversion formula adapting to the $W(F_4)$ boundary anisotropy remains open.
+
+\paragraph{Two-body and coupled-coin scattering.}
+The concrete infinite-graph contraction $\|P_s \ImPart G_0^{\mathrm{ret}} P_s\| \le 0.722688 < 2.835641$ and the unlumped $B_1$ through $B_3$ resolvent audits govern the one-body decoupled $12$-line bare walk $U_0$ under a rank-one-per-site contact phase perturbation $M = I + (\zeta_{18} - 1) P_s$. Extending this non-radial Herglotz-Cayley bound to unreduced two-body tensor-product walks $U_0^{\otimes 2}$ on $W(\Gamma_{24}) \times W(\Gamma_{24})$ or to bare walks with non-trivial inter-line coin coupling remains open.
+
+\section*{Acknowledgments}
+
+The author thanks Claude Opus 5.5 for assistance during earlier exploratory modeling and initial proof drafting, and Gemini 4 Neon for assistance with Lean 4 proof expansion, constructive analyses, adversarial audits, and manuscript revision. The author takes full responsibility for all claims, mathematical statements, and any remaining errors.
