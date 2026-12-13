@@ -124,7 +124,11 @@ impl NonRadialBall {
         let n = self.centers.len();
         let mut rows: Vec<Vec<(usize, i32)>> = vec![Vec::new(); n];
         for u in 0..n {
-            for &(ap, an) in &lines {
+            // Because W(Γ_24) is bipartite, flipping (ap, an) on odd-depth cells gives every
+            // geodesic line a globally consistent orientation so dist_l(v, u) == -dist_l(u, v).
+            let odd = (self.depths[u] & 1) == 1;
+            for &(ap_raw, an_raw) in &lines {
+                let (ap, an) = if odd { (an_raw, ap_raw) } else { (ap_raw, an_raw) };
                 // Positive geodesic ray: alternating ap, an, ap, ...
                 let mut cur = u;
                 let mut step = 1i32;

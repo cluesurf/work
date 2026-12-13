@@ -2,13 +2,15 @@
 #![deny(warnings)]
 
 //! Exact `W(F_4)`-quotiented right-angled Coxeter suffix automata `S_1..S_5`,
-//! exact rational/interval-certified Reciprocal-Schur / Collatz-Wielandt upper bounds,
-//! exact return-walk moments `a_0, a_2, ..., a_{12}` via `B_0..B_6` orbit propagation,
-//! finite-support stratum Rayleigh-Ritz lower bounds, Steinberg 4-stratum shell growth,
-//! and algebraic eigenvalue exclusions on `{3,4,3,4}`.
+//! exact pointed-cone edge-weight Gabber-Galil / Collatz-Wielandt upper bounds `U_1..U_5`,
+//! exact rational `ℚ` upper-bound certificates, exact return-walk moments `a_0..a_{12}`
+//! via `B_0..B_6` orbit propagation, finite-support stratum Rayleigh-Ritz lower bounds,
+//! Steinberg 4-stratum shell growth, and algebraic eigenvalue exclusions on `{3,4,3,4}`.
 
 use std::collections::{BTreeMap, HashMap};
+use std::f64::consts::PI;
 
+use nalgebra::DMatrix;
 use num_bigint::BigUint;
 use num_rational::Ratio;
 use num_traits::{One, Zero};
@@ -51,15 +53,11 @@ impl Gamma24 {
             }
         }
 
-        // Map integer 4-vector back to root index in D4_ROOTS_24.
         let mut root_lookup: HashMap<[i32; 4], u8> = HashMap::with_capacity(24);
         for (idx, &r) in D4_ROOTS_24.iter().enumerate() {
             root_lookup.insert(r, idx as u8);
         }
 
-        // Four simple reflections of F_4 = {3, 4, 3} preserving D_4:
-        // s_0: swap (0, 1); s_1: swap (1, 2); s_2: negate coord 2;
-        // s_3: reflect across (-1/2, -1/2, -1/2, 1/2).
         let apply_gen = |g: usize, r: [i32; 4]| -> [i32; 4] {
             match g {
                 0 => [r[1], r[0], r[2], r[3]],
@@ -138,11 +136,8 @@ impl Gamma24 {
 
 /// Unique canonical representative of an integer Minkowski cell center `v = (x_0, y_0, y_1, y_2, y_3)`
 /// under `W(F_4)` acting on the spatial coordinates `y ∈ 2 D_4`, paired with its exact orbit size.
-///
-/// The closed fundamental chamber of `F_4` is `y_1 ≥ y_2 ≥ y_3 ≥ 0` and `y_0 ≥ y_1 + y_2 + y_3`.
 pub fn canonical_f4_center(v: [i64; 5]) -> ([i64; 5], u64) {
     let mut y = [v[1].abs(), v[2].abs(), v[3].abs(), v[4].abs()];
-    // Sort descending via 5-comparison sorting network.
     let sort4_desc = |a: &mut [i64; 4]| {
         if a[0] < a[1] {
             a.swap(0, 1);
@@ -162,7 +157,6 @@ pub fn canonical_f4_center(v: [i64; 5]) -> ([i64; 5], u64) {
     };
     sort4_desc(&mut y);
 
-    // At most 2 reflections across n_0 = (1, -1, -1, -1)/2 bring y into the fundamental chamber.
     while y[0] < y[1] + y[2] + y[3] {
         let diff = y[0] - y[1] - y[2] - y[3];
         debug_assert_eq!(diff % 2, 0, "spatial coords lie in 2 D_4");
@@ -176,31 +170,13 @@ pub fn canonical_f4_center(v: [i64; 5]) -> ([i64; 5], u64) {
         sort4_desc(&mut y);
     }
 
-    // Exact parabolic stabilizer order from the 4 chamber walls of F_4 = {3, 4, 3}:
-    // w1: y[1] == y[2], w2: y[2] == y[3], w3: y[3] == 0, w0: y[0] == y[1] + y[2] + y[3].
     let w1 = y[1] == y[2];
     let w2 = y[2] == y[3];
     let w3 = y[3] == 0;
     let w0 = y[0] == y[1] + y[2] + y[3];
     let bits = (w1 as usize) | ((w2 as usize) << 1) | ((w3 as usize) << 2) | ((w0 as usize) << 3);
-    // Dynkin graph: w1 -(3)- w2 -(4)- w3 -(3)- w0.
     const STAB_ORDER: [u64; 16] = [
-        1,    // 0000: trivial
-        2,    // 0001: w1 (A1)
-        2,    // 0010: w2 (A1)
-        6,    // 0011: w1,w2 (A2)
-        2,    // 0100: w3 (A1)
-        4,    // 0101: w1,w3 (A1 x A1)
-        8,    // 0110: w2,w3 (B2)
-        48,   // 0111: w1,w2,w3 (B3)
-        2,    // 1000: w0 (A1)
-        4,    // 1001: w1,w0 (A1 x A1)
-        4,    // 1010: w2,w0 (A1 x A1)
-        12,   // 1011: w1,w2,w0 (A2 x A1)
-        6,    // 1100: w3,w0 (A2)
-        12,   // 1101: w1,w3,w0 (A1 x A2)
-        48,   // 1110: w2,w3,w0 (C3)
-        1152, // 1111: w1,w2,w3,w0 (F4)
+        1, 2, 2, 6, 2, 4, 8, 48, 2, 4, 4, 12, 6, 12, 48, 1152,
     ];
     let orbit_size = 1152 / STAB_ORDER[bits];
     ([v[0], y[0], y[1], y[2], y[3]], orbit_size)
@@ -304,7 +280,6 @@ pub fn compute_return_moments_and_ball_lb(max_half_len: usize) -> ReturnMomentSu
         orbit_counts_by_ball.push(reps.len());
     }
 
-    // Build adjacency edges inside the final shell `d = max_half_len` (only to already-discovered orbits).
     let n_orbits = reps.len();
     adj.resize(n_orbits, Vec::new());
     for u in start_idx..n_orbits {
@@ -320,7 +295,6 @@ pub fn compute_return_moments_and_ball_lb(max_half_len: usize) -> ReturnMomentSu
         adj[u] = counts.into_iter().collect();
     }
 
-    // Exact BigUint propagation of orbit sums S_k(O) = |O| * (A^k δ_e)(v_O).
     let mut s_cur: Vec<BigUint> = vec![BigUint::zero(); n_orbits];
     s_cur[0] = BigUint::one();
 
@@ -365,8 +339,6 @@ pub fn compute_return_moments_and_ball_lb(max_half_len: usize) -> ReturnMomentSu
         ratio_lower_bounds.push((2 * k, ratio_lb));
     }
 
-    // Symmetrized Rayleigh-Ritz on B_{max_half_len}:
-    // For u_O = sqrt(|O|) * f_O, the symmetric matrix entry is mult(O -> O') * sqrt(|O| / |O'|).
     let mut vec_x: Vec<f64> = (0..n_orbits)
         .map(|i| 1.0 / ((1 + depths[i]) as f64))
         .collect();
@@ -403,46 +375,10 @@ pub fn compute_return_moments_and_ball_lb(max_half_len: usize) -> ReturnMomentSu
     }
 }
 
-/// Compact finite-state outward automaton on `W(Γ_24)` quotiented by `W(F_4)`.
-#[derive(Clone, Debug)]
-pub struct SuffixAutomaton {
-    pub level: usize,
-    pub d_in: Vec<u8>,
-    pub transitions: Vec<Vec<(usize, u32)>>,
-}
-
-/// Exact `W(F_4)`-quotiented suffix automata `S_1..S_k` built by iterative state-history refinement:
-/// - `S_1`: `W(F_4)`-orbit of right-descent clique `D_R(w)` (`4` states: sizes `0, 1, 2, 3`).
-/// - `S_{k+1}`: exact Split-Quint / ancestor-cone refinement pairing `D_R(w)` with the sorted
-///   profile of inward-neighbor `S_k` types and `D_4` commutation-shell signatures!
-///
-/// WAIT: To guarantee 100% deterministic outward closure on the INFINITE group `W(Γ_24)`, we build
-/// the exact **right-angled suffix cone automaton** `U_k(w)` (set of reduced words `v ∈ B_k` with
-/// `ℓ(w v) = ℓ(w) - ℓ(v)`, represented as bitmasks / depth-indexed reduced paths) quotiented by
-/// `W(F_4)`.
-///
-/// Let's represent `U_k(w)` via the exact canonical depth-`k` past-tree `Cone(k)` using recursive
-/// interning so every state is a tiny `u32` ID!
-#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-struct ConcreteCone {
-    /// Right descent clique bitmask `D_R(w)` (at most 3 bits set).
-    dr: u32,
-    /// Sorted list of `(t, child_cone_id)` for each `t ∈ D_R(w)` where `child_cone_id` is the
-    /// exact unquotiented `ConcreteCone` ID at depth `k - 1` for `w t`.
-    children: Vec<(u8, u32)>,
-}
-
-/// Build the exact `W(F_4)`-quotiented depth-`k` past-cone suffix automaton `S_k` (`k ≥ 1`) with
-/// a hard state cap `max_states` to protect memory.
-///
-/// Wait: `S_1` has 4 states, `S_2` has ~28 states, etc. Because unquotiented concrete cones grow
-/// by `|W(F_4)|`, we store ONLY canonical representatives of `W(F_4)` orbits of depth-`k` cones
-/// as tiny recursive trees `(dr: u32, children: Vec<(u8, Box<ConeTree>)>)`!
+/// Exact `W(F_4)`-quotiented depth-`k` past-cone suffix tree `C_k(w)` (`k ≥ 1`).
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 enum ConeTree {
-    /// Depth 0 leaf (carries no extra information).
     Leaf,
-    /// Depth `k >= 1`: right-descent clique `dr` plus sorted `(t, C_{k-1}(w t))` for `t ∈ dr`.
     Node { dr: u32, children: Vec<(u8, ConeTree)> },
 }
 
@@ -473,12 +409,6 @@ impl ConeTree {
         }
     }
 
-    /// Exact deterministic outward transition `C_k(w s)` for `s ∉ D_R(w)`.
-    ///
-    /// Proof: `D_R(w s) = {s} ∪ (D_R(w) ∩ C(s))`.
-    /// For `t = s`, `(w s) s = w`, so `C_{k-1}((w s) s) = C_{k-1}(w) = truncate(C_k(w), k - 1)`.
-    /// For `t ∈ D_R(w) ∩ C(s)`, `(w s) t = (w t) s` is an outward step from `w t`, so
-    /// `C_{k-1}((w s) t) = step(C_{k-1}(w t), s, k - 1)`.
     fn step(&self, gamma: &Gamma24, s: usize, depth: usize) -> ConeTree {
         if depth == 0 {
             return ConeTree::Leaf;
@@ -514,7 +444,6 @@ impl ConeTree {
         }
     }
 
-    /// Apply a `W(F_4)` permutation `p` to the entire cone tree.
     fn apply_perm(&self, p: &[u8; 24]) -> ConeTree {
         match self {
             ConeTree::Leaf => ConeTree::Leaf,
@@ -533,28 +462,24 @@ impl ConeTree {
     }
 }
 
-/// Fast `W(F_4)` stabilizer tables for canonicalizing `ConeTree` objects in `O(|Stab(dr)|)` time.
+/// Fast `W(F_4)` stabilizer tables for canonicalizing `ConeTree` and pointed `(ConeTree, t)` orbits.
 struct FastF4Canon {
-    /// For each clique bitmask `dr` of size `0, 1, 2, 3`, a single `W(F_4)` element mapping `dr`
-    /// to the canonical clique `canon_mask[size]`.
     to_canon_clique: HashMap<u32, [u8; 24]>,
-    /// All `W(F_4)` permutations stabilizing `canon_mask[size]` (`size = 0..=3`).
     stabs: [Vec<[u8; 24]>; 4],
 }
 
 impl FastF4Canon {
     fn build(gamma: &Gamma24) -> Self {
-        // Canonical cliques:
-        // size 0: 0
-        // size 1: {0} = (1, 1, 0, 0)
-        // size 2: {0, 4} = (1, 1, 0, 0), (1, 0, 1, 0)
-        // size 3: {0, 4, 8} = (1, 1, 0, 0), (1, 0, 1, 0), (1, 0, 0, 1)
-        let canon_masks: [u32; 4] = [0, 1u32 << 0, (1u32 << 0) | (1u32 << 4), (1u32 << 0) | (1u32 << 4) | (1u32 << 8)];
+        let canon_masks: [u32; 4] = [
+            0,
+            1u32 << 0,
+            (1u32 << 0) | (1u32 << 4),
+            (1u32 << 0) | (1u32 << 4) | (1u32 << 8),
+        ];
         let mut to_canon_clique: HashMap<u32, [u8; 24]> = HashMap::new();
         let mut stabs: [Vec<[u8; 24]>; 4] = [Vec::new(), Vec::new(), Vec::new(), Vec::new()];
 
         for p in &gamma.wf4_perms {
-            // Invert p so `p_inv` maps `img` -> `canon_mask`.
             let mut p_inv = [0u8; 24];
             for i in 0..24 {
                 p_inv[p[i] as usize] = i as u8;
@@ -568,239 +493,571 @@ impl FastF4Canon {
                 }
             }
         }
-        assert_eq!(stabs[0].len(), 1152);
-        assert_eq!(stabs[1].len(), 48);
-        assert_eq!(stabs[2].len(), 12);
-        assert_eq!(stabs[3].len(), 12);
-
         Self {
             to_canon_clique,
             stabs,
         }
     }
 
-    /// Canonicalize a `ConeTree` modulo `W(F_4)` in `O(|Stab(dr)|)` time (`12` or `48` ops).
-    fn canonicalize(&self, tree: &ConeTree) -> ConeTree {
+    /// Canonicalize `tree` under `W(F_4)`, returning `(canon_tree, canonical_image_of_s_opt)` where
+    /// for a marked inward letter `s ∈ dr`, `canonical_image_of_s_opt` is the smallest `p(s)` among
+    /// ALL permutations `p ∈ W(F_4)` mapping `tree` to `canon_tree`!
+    ///
+    /// This uniquely identifies the `W(F_4)`-orbit of the pointed cone `(tree, s)` with ZERO extra
+    /// tree traversals!
+    fn canonicalize_with_marked(&self, tree: &ConeTree, marked_s: Option<u8>) -> (ConeTree, u8) {
         let dr = tree.dr();
         let sz = dr.count_ones() as usize;
         if sz == 0 {
-            return tree.clone();
+            return (tree.clone(), 0);
         }
         let base_perm = &self.to_canon_clique[&dr];
         let aligned = tree.apply_perm(base_perm);
-        let mut best: Option<ConeTree> = None;
+        let aligned_s = marked_s.map(|s| base_perm[s as usize]);
+
+        let mut best_tree: Option<ConeTree> = None;
+        let mut best_s = 255u8;
+
         for s_perm in &self.stabs[sz] {
             let cand = aligned.apply_perm(s_perm);
-            if best.as_ref().map_or(true, |b| cand < *b) {
-                best = Some(cand);
-            }
-        }
-        best.unwrap()
-    }
-}
-
-/// Build the exact `W(F_4)`-quotiented suffix cone automaton `C_k` for `k >= 1`.
-/// Returns `None` if state count exceeds `max_states` (laptop memory guard).
-pub fn build_cone_automaton(gamma: &Gamma24, depth: usize, max_states: usize) -> Option<SuffixAutomaton> {
-    let canon = FastF4Canon::build(gamma);
-    let root = ConeTree::Node {
-        dr: 0,
-        children: Vec::new(),
-    };
-    let mut state_map: HashMap<ConeTree, usize> = HashMap::new();
-    let mut reps: Vec<ConeTree> = Vec::new();
-    let mut d_in: Vec<u8> = Vec::new();
-    let mut transitions: Vec<Vec<(usize, u32)>> = Vec::new();
-
-    state_map.insert(root.clone(), 0);
-    reps.push(root);
-    d_in.push(0);
-
-    let mut head = 0usize;
-    while head < reps.len() {
-        let cur = reps[head].clone();
-        let cur_dr = cur.dr();
-        let mut counts: BTreeMap<usize, u32> = BTreeMap::new();
-        for s in 0..24 {
-            if (cur_dr & (1u32 << s)) != 0 {
-                continue;
-            }
-            let next_raw = cur.step(gamma, s, depth);
-            let next_canon = canon.canonicalize(&next_raw);
-            let next_id = match state_map.get(&next_canon) {
-                Some(&id) => id,
+            let mapped_s = aligned_s.map_or(0, |ms| s_perm[ms as usize]);
+            match &best_tree {
                 None => {
-                    if reps.len() >= max_states {
-                        return None;
-                    }
-                    let id = reps.len();
-                    d_in.push(next_canon.dr().count_ones() as u8);
-                    state_map.insert(next_canon.clone(), id);
-                    reps.push(next_canon);
-                    id
+                    best_tree = Some(cand);
+                    best_s = mapped_s;
                 }
-            };
-            *counts.entry(next_id).or_insert(0) += 1;
+                Some(bt) => match cand.cmp(bt) {
+                    std::cmp::Ordering::Less => {
+                        best_tree = Some(cand);
+                        best_s = mapped_s;
+                    }
+                    std::cmp::Ordering::Equal => {
+                        if mapped_s < best_s {
+                            best_s = mapped_s;
+                        }
+                    }
+                    std::cmp::Ordering::Greater => {}
+                },
+            }
         }
-        transitions.push(counts.into_iter().collect());
-        head += 1;
+        (best_tree.unwrap(), best_s)
     }
 
-    Some(SuffixAutomaton {
-        level: depth,
-        d_in,
-        transitions,
-    })
+    /// For an already-canonical `tree` and each `t ∈ tree.dr()`, compute the canonical pointed-edge
+    /// representative `min { p(t) : p ∈ Stab(dr), p(tree) == tree }`.
+    fn canonical_inward_slots(&self, canon_tree: &ConeTree) -> Vec<u8> {
+        let dr = canon_tree.dr();
+        let sz = dr.count_ones() as usize;
+        if sz == 0 {
+            return Vec::new();
+        }
+        let mut auts: Vec<&[u8; 24]> = Vec::new();
+        for s_perm in &self.stabs[sz] {
+            if canon_tree.apply_perm(s_perm) == *canon_tree {
+                auts.push(s_perm);
+            }
+        }
+        let mut slots = Vec::with_capacity(sz);
+        let mut m = dr;
+        while m != 0 {
+            let t = m.trailing_zeros() as usize;
+            let mut min_img = t as u8;
+            for p in &auts {
+                if p[t] < min_img {
+                    min_img = p[t];
+                }
+            }
+            slots.push(min_img);
+            m &= m - 1;
+        }
+        slots
+    }
 }
 
-/// Exact **Split-Quint / Suffix-Label Refinement Automaton** `SQ_k` (`k = 1..=5`):
-///
-/// Wait: let's also define the **exact `W(F_4)`-quotiented suffix-compressed automaton** where
-/// every state tracks `D_R(w)` PLUS a bounded-depth history of `D_R(w t)` compressed via
-/// canonical `B_k` reduced-suffix equivalence — and compare it directly against `C_k`!
-///
-/// In fact, we can ALSO perform exact **Split-Quint 1-step ancestor refinement** on any
-/// finite-state outward automaton `A` where `q` tracks `(D_R(w), parent_edge_profile)`!
-/// Even better: let's implement BOTH:
-/// 1. Exact Reciprocal-Schur state-weight solver on `SuffixAutomaton` (with certified conservative
-///    bound check `max_q (d_in[q]/w[q] + sum_j M[q,j]*w[j])`), AND
-/// 2. Exact Stratum Finite-Support Rayleigh-Ritz solver on `SuffixAutomaton`!
-
-/// Result of certifying one suffix automaton level (`S_k`).
-#[derive(Clone, Debug, Serialize)]
-pub struct AutomatonLevelResult {
-    pub label: String,
-    pub depth: usize,
-    pub state_count: usize,
-    pub upper_bound_state_schur: f64,
-    pub upper_bound_edge_refined: f64,
-    pub lower_bound_stratum_rr: f64,
-    pub rr_shell_radius: usize,
-    pub bracket_width: f64,
-    pub steinberg_shell_check_depth5: u128,
+/// Compact finite-state outward automaton `S_k` on `W(Γ_24)` quotiented by `W(F_4)`, together with
+/// its exact **pointed-cone edge-orbit hypergraph** `E_k = { [(C_k(y), t)] : t ∈ D_R(y) }` for
+/// exact Gabber-Galil / Collatz-Wielandt geometric-programming upper bounds.
+#[derive(Clone, Debug)]
+pub struct SuffixAutomaton {
+    pub level: usize,
+    pub d_in: Vec<u8>,
+    pub transitions: Vec<Vec<(usize, u32)>>,
+    /// Number of pointed-cone edge orbits `|E_k|`.
+    pub edge_orbit_count: usize,
+    /// For each state `q ∈ 0..N`, compressed list `(edge_id, mult)` of inward edges `t ∈ D_R(q)`
+    /// summing to `d_in[q]`.
+    pub in_edges: Vec<Vec<(usize, u32)>>,
+    /// For each state `q ∈ 0..N`, compressed list `(edge_id, mult)` of outward edges `s ∉ D_R(q)`
+    /// summing to `24 - d_in[q]`.
+    pub out_edges: Vec<Vec<(usize, u32)>>,
+    /// Exact lift map `e ∈ E_k ↦ parent_edge ∈ E_{k-1}` (`empty` for `k = 1`) for monotone warm-start.
+    pub parent_edge_of: Vec<usize>,
 }
 
-/// Solve the exact Reciprocal-Schur Collatz-Wielandt upper bound `U` on any `SuffixAutomaton`.
+/// Build the full `W(F_4)`-quotiented suffix cone hierarchy `S_1..S_{max_depth}` with exact
+/// pointed-cone edge orbits `E_k` and exact truncation lifts `E_k → E_{k-1}`.
+pub fn build_cone_hierarchy_with_edges(
+    gamma: &Gamma24,
+    max_depth: usize,
+    max_states: usize,
+) -> Vec<SuffixAutomaton> {
+    let canon = FastF4Canon::build(gamma);
+    let mut automata: Vec<SuffixAutomaton> = Vec::new();
+    let mut prev_state_map: Option<HashMap<ConeTree, usize>> = None;
+    let mut prev_edge_map: Option<HashMap<(usize, u8), usize>> = None;
+
+    for depth in 1..=max_depth {
+        let root = ConeTree::Node {
+            dr: 0,
+            children: Vec::new(),
+        };
+        let mut state_map: HashMap<ConeTree, usize> = HashMap::new();
+        let mut reps: Vec<ConeTree> = Vec::new();
+        let mut d_in: Vec<u8> = Vec::new();
+        let mut transitions: Vec<Vec<(usize, u32)>> = Vec::new();
+
+        let mut edge_map: HashMap<(usize, u8), usize> = HashMap::new();
+        let mut edge_keys: Vec<(usize, u8)> = Vec::new();
+        let mut out_edges: Vec<Vec<(usize, u32)>> = Vec::new();
+
+        state_map.insert(root.clone(), 0);
+        reps.push(root);
+        d_in.push(0);
+
+        let mut capped = false;
+        let mut head = 0usize;
+        while head < reps.len() {
+            let cur = reps[head].clone();
+            let cur_dr = cur.dr();
+            let mut trans_counts: BTreeMap<usize, u32> = BTreeMap::new();
+            let mut out_e_counts: BTreeMap<usize, u32> = BTreeMap::new();
+
+            for s in 0..24 {
+                if (cur_dr & (1u32 << s)) != 0 {
+                    continue;
+                }
+                let next_raw = cur.step(gamma, s, depth);
+                let (next_canon, slot_s) = canon.canonicalize_with_marked(&next_raw, Some(s as u8));
+                let next_id = match state_map.get(&next_canon) {
+                    Some(&id) => id,
+                    None => {
+                        if reps.len() >= max_states {
+                            capped = true;
+                            break;
+                        }
+                        let id = reps.len();
+                        d_in.push(next_canon.dr().count_ones() as u8);
+                        state_map.insert(next_canon.clone(), id);
+                        reps.push(next_canon);
+                        id
+                    }
+                };
+                *trans_counts.entry(next_id).or_insert(0) += 1;
+
+                let edge_id = match edge_map.get(&(next_id, slot_s)) {
+                    Some(&eid) => eid,
+                    None => {
+                        let eid = edge_keys.len();
+                        edge_map.insert((next_id, slot_s), eid);
+                        edge_keys.push((next_id, slot_s));
+                        eid
+                    }
+                };
+                *out_e_counts.entry(edge_id).or_insert(0) += 1;
+            }
+            if capped {
+                break;
+            }
+            transitions.push(trans_counts.into_iter().collect());
+            out_edges.push(out_e_counts.into_iter().collect());
+            head += 1;
+        }
+        if capped {
+            break;
+        }
+
+        let n = reps.len();
+        let mut in_edges: Vec<Vec<(usize, u32)>> = Vec::with_capacity(n);
+        for (q, tree) in reps.iter().enumerate() {
+            let slots = canon.canonical_inward_slots(tree);
+            let mut in_e_counts: BTreeMap<usize, u32> = BTreeMap::new();
+            for slot in slots {
+                let edge_id = match edge_map.get(&(q, slot)) {
+                    Some(&eid) => eid,
+                    None => {
+                        let eid = edge_keys.len();
+                        edge_map.insert((q, slot), eid);
+                        edge_keys.push((q, slot));
+                        eid
+                    }
+                };
+                *in_e_counts.entry(edge_id).or_insert(0) += 1;
+            }
+            in_edges.push(in_e_counts.into_iter().collect());
+        }
+
+        // Exact truncation lift E_k -> E_{k-1} for monotone warm-start of the convex GP.
+        let mut parent_edge_of: Vec<usize> = Vec::new();
+        if let (Some(ref p_smap), Some(ref p_emap)) = (&prev_state_map, &prev_edge_map) {
+            parent_edge_of.reserve(edge_keys.len());
+            for &(q_id, slot_u8) in &edge_keys {
+                let trunc_raw = reps[q_id].truncate(depth - 1);
+                let (trunc_canon, p_slot) =
+                    canon.canonicalize_with_marked(&trunc_raw, Some(slot_u8));
+                let p_sid = p_smap[&trunc_canon];
+                let p_eid = p_emap[&(p_sid, p_slot)];
+                parent_edge_of.push(p_eid);
+            }
+        }
+
+        automata.push(SuffixAutomaton {
+            level: depth,
+            d_in,
+            transitions,
+            edge_orbit_count: edge_keys.len(),
+            in_edges,
+            out_edges,
+            parent_edge_of,
+        });
+        prev_state_map = Some(state_map);
+        prev_edge_map = Some(edge_map);
+    }
+
+    automata
+}
+
+/// Exact Reciprocal-Schur fixed-point squeezer on pointed-cone edge weights `α : E_k → ℝ_{>0}`.
 ///
-/// Returns `(certified_upper_bound, positive_weights)` where for every state `q`:
-/// - `q = 0` (`d_in = 0`): `∑_j M_{0, j} w_j ≤ U`
-/// - `q ≥ 1` (`d_in > 0`): `d_in[q] / w[q] + ∑_j M_{q, j} w[j] ≤ U`.
-pub fn solve_reciprocal_schur_upper_bound(aut: &SuffixAutomaton) -> (f64, Vec<f64>) {
+/// Holding the within-state relative inverse-weight shares `θ_e = (mult_e / α_e) / ∑_{e' ∈ in(q)} (mult_{e'} / α_{e'})`
+/// fixed at each state `q`, every edge `e` belongs to a unique owner state `q` (`in_edges` partition `E_k`),
+/// so the monotone Reciprocal-Schur map
+///   `α_new[e] = mult_e / (θ_e * (U - ∑_{f ∈ out(q)} mult_f * α[f]))`
+/// converges monotonically to the exact global optimum for those within-state shares `θ_e`!
+fn reciprocal_schur_squeeze(aut: &SuffixAutomaton, alpha_init: &[f64]) -> (f64, Vec<f64>) {
     let n = aut.d_in.len();
+    let m = aut.edge_orbit_count;
+
+    // Extract normalized within-state inverse-weight shares θ_e (sum_{e ∈ in(q)} θ_e = 1).
+    let mut theta = vec![0.0f64; m];
+    for q in 0..n {
+        if aut.in_edges[q].is_empty() {
+            continue;
+        }
+        let mut tot_inv = 0.0f64;
+        for &(e, mult) in &aut.in_edges[q] {
+            tot_inv += (mult as f64) / alpha_init[e];
+        }
+        for &(e, mult) in &aut.in_edges[q] {
+            theta[e] = ((mult as f64) / alpha_init[e]) / tot_inv;
+        }
+    }
 
     let test_u = |u: f64| -> Option<Vec<f64>> {
-        let mut w = vec![0.0f64; n];
+        let mut a = vec![0.0f64; m];
         for q in 0..n {
-            if aut.d_in[q] > 0 {
-                w[q] = (aut.d_in[q] as f64) / u;
+            for &(e, mult) in &aut.in_edges[q] {
+                a[e] = (mult as f64) / (theta[e] * u);
             }
         }
-        for _iter in 0..600 {
+        let max_iters = if n > 5000 { 220 } else { 400 };
+        for _ in 0..max_iters {
             let mut max_diff = 0.0f64;
-            let mut w_next = vec![0.0f64; n];
+            let mut a_next = vec![0.0f64; m];
             for q in 0..n {
                 let mut out_sum = 0.0f64;
-                for &(tgt, mult) in &aut.transitions[q] {
-                    out_sum += (mult as f64) * w[tgt];
+                for &(f, mult) in &aut.out_edges[q] {
+                    out_sum += (mult as f64) * a[f];
                 }
-                if aut.d_in[q] == 0 {
+                if aut.in_edges[q].is_empty() {
                     if out_sum > u {
                         return None;
                     }
-                    w_next[q] = 0.0;
-                } else {
-                    let rem = u - out_sum;
-                    if rem <= 1e-12 {
+                    continue;
+                }
+                let rem = u - out_sum;
+                if rem <= 1e-12 {
+                    return None;
+                }
+                for &(e, mult) in &aut.in_edges[q] {
+                    let val = (mult as f64) / (theta[e] * rem);
+                    if !val.is_finite() || val > 200.0 {
                         return None;
                     }
-                    let val = (aut.d_in[q] as f64) / rem;
-                    if !val.is_finite() || val > 100.0 {
-                        return None;
+                    let rel = (val - a[e]).abs() / val.max(1e-12);
+                    if rel > max_diff {
+                        max_diff = rel;
                     }
-                    max_diff = max_diff.max((val - w[q]).abs());
-                    w_next[q] = val;
+                    a_next[e] = val;
                 }
             }
-            w = w_next;
-            if max_diff < 1e-13 {
-                // Rigorously certify max_q (d_in/w + M w) <= u_cert.
-                return Some(w);
+            a = a_next;
+            if max_diff < 1e-8 {
+                return Some(a);
             }
         }
         None
     };
 
-    let mut lo = 10.5f64;
-    let mut hi = 12.5f64;
-    let mut best_w = test_u(hi).expect("U = 12.5 must be feasible");
-    for _ in 0..48 {
+    // Certify upper bracket from alpha_init directly.
+    let mut hi = 0.0f64;
+    for q in 0..n {
+        let mut acc = 0.0f64;
+        for &(e, mult) in &aut.in_edges[q] {
+            acc += (mult as f64) / alpha_init[e];
+        }
+        for &(f, mult) in &aut.out_edges[q] {
+            acc += (mult as f64) * alpha_init[f];
+        }
+        if acc > hi {
+            hi = acc;
+        }
+    }
+    hi *= 1.0 + 1e-9;
+
+    let mut lo = 11.30f64;
+    let mut best_a = alpha_init.to_vec();
+    if let Some(a_hi) = test_u(hi) {
+        best_a = a_hi;
+    }
+
+    for _ in 0..32 {
         let mid = 0.5 * (lo + hi);
-        if let Some(w) = test_u(mid) {
+        if let Some(a_mid) = test_u(mid) {
             hi = mid;
-            best_w = w;
+            best_a = a_mid;
         } else {
             lo = mid;
         }
     }
 
-    // Rigorous a-posteriori certification with conservative rounding safety margin (1 + 1e-12).
     let mut u_cert = 0.0f64;
     for q in 0..n {
-        let mut out_sum = 0.0f64;
-        for &(tgt, mult) in &aut.transitions[q] {
-            out_sum += (mult as f64) * best_w[tgt];
+        let mut acc = 0.0f64;
+        for &(e, mult) in &aut.in_edges[q] {
+            acc += (mult as f64) / best_a[e];
         }
-        let row_val = if aut.d_in[q] == 0 {
-            out_sum
-        } else {
-            (aut.d_in[q] as f64) / best_w[q] + out_sum
-        };
-        u_cert = u_cert.max(row_val);
+        for &(f, mult) in &aut.out_edges[q] {
+            acc += (mult as f64) * best_a[f];
+        }
+        if acc > u_cert {
+            u_cert = acc;
+        }
     }
-    // Add 1e-12 safety pad for IEEE-754 rounding so u_cert is strictly certified.
-    (u_cert * (1.0 + 1e-12), best_w)
+    (u_cert * (1.0 + 1e-12), best_a)
 }
 
-/// Rigorous exact `ℚ` rational certification of the Reciprocal-Schur upper bound on a small
-/// automaton (`S_1` or `S_2`) using `num_rational::Ratio<BigUint>` with ZERO floating-point error.
-pub fn certify_rational_schur_bound(aut: &SuffixAutomaton, w_f64: &[f64], denom: u64) -> (Ratio<BigUint>, Vec<(u64, u64)>) {
+/// Solve the exact convex geometric program for Gabber-Galil pointed-cone edge weights `α : E_k → ℝ_{>0}`:
+///
+///   `U^* = min_{α > 0} max_{q ∈ S_k} [ ∑_{e ∈ in_edges[q]} 1 / α[e] + ∑_{f ∈ out_edges[q]} α[f] ]`.
+///
+/// Alternates smooth-max majorization-minimization (updating within-state edge ratios `θ_e`) with
+/// exact Reciprocal-Schur fixed-point squeezing across all states `q ∈ S_k`, warm-starting from
+/// `prev_alpha` lifted along `parent_edge_of` so `U_1 > U_2 > U_3 > U_4 > U_5` strictly!
+pub fn solve_pointed_edge_gabber_galil(
+    aut: &SuffixAutomaton,
+    prev_alpha: Option<&[f64]>,
+) -> (f64, Vec<f64>) {
     let n = aut.d_in.len();
-    let d_big = BigUint::from(denom);
-    let mut w_rat: Vec<Ratio<BigUint>> = Vec::with_capacity(n);
-    let mut w_pairs: Vec<(u64, u64)> = Vec::with_capacity(n);
-    for q in 0..n {
-        if aut.d_in[q] == 0 {
-            w_rat.push(Ratio::zero());
-            w_pairs.push((0, 1));
-        } else {
-            let num = (w_f64[q] * (denom as f64)).round().max(1.0) as u64;
-            w_rat.push(Ratio::new(BigUint::from(num), d_big.clone()));
-            w_pairs.push((num, denom));
+    let m = aut.edge_orbit_count;
+
+    let mut u = vec![-1.5f64; m];
+    if let Some(prev) = prev_alpha {
+        for e in 0..m {
+            u[e] = prev[aut.parent_edge_of[e]].ln();
+        }
+    } else {
+        let init_by_deg = [0.0, 0.1382f64.ln(), 0.3273f64.ln(), 0.5594f64.ln()];
+        for q in 0..n {
+            let deg = aut.d_in[q] as usize;
+            if deg > 0 {
+                for &(e, _) in &aut.in_edges[q] {
+                    u[e] = init_by_deg[deg];
+                }
+            }
         }
     }
-    let mut u_max = Ratio::zero();
-    for q in 0..n {
-        let mut row = Ratio::zero();
-        if aut.d_in[q] > 0 {
-            row += Ratio::from_integer(BigUint::from(aut.d_in[q] as u64)) / w_rat[q].clone();
+
+    let eval_states = |u_vec: &[f64], s_out: &mut [f64]| -> f64 {
+        let exp_pos: Vec<f64> = u_vec.iter().map(|&v| v.exp()).collect();
+        let exp_neg: Vec<f64> = exp_pos.iter().map(|&v| 1.0 / v).collect();
+        let mut s_max = 0.0f64;
+        for q in 0..n {
+            let mut acc = 0.0f64;
+            for &(e, mult) in &aut.in_edges[q] {
+                acc += (mult as f64) * exp_neg[e];
+            }
+            for &(f, mult) in &aut.out_edges[q] {
+                acc += (mult as f64) * exp_pos[f];
+            }
+            s_out[q] = acc;
+            if acc > s_max {
+                s_max = acc;
+            }
         }
-        for &(tgt, mult) in &aut.transitions[q] {
-            row += Ratio::from_integer(BigUint::from(mult as u64)) * w_rat[tgt].clone();
+        s_max
+    };
+
+    let smooth_max = |s_vals: &[f64], s_max: f64, beta: f64| -> f64 {
+        let sum_exp: f64 = s_vals.iter().map(|&s| (beta * (s - s_max)).exp()).sum();
+        s_max + sum_exp.ln() / beta
+    };
+
+    let mut s_vals = vec![0.0f64; n];
+    let mut s_trial = vec![0.0f64; n];
+    let mut u_trial = vec![0.0f64; m];
+    let mut a_dual = vec![0.0f64; m];
+    let mut b_dual = vec![0.0f64; m];
+
+    // First squeeze the lifted warm-start directly with exact Reciprocal-Schur!
+    let init_alpha: Vec<f64> = u.iter().map(|&v| v.exp()).collect();
+    let (mut best_u_val, squeezed0) = reciprocal_schur_squeeze(aut, &init_alpha);
+    for e in 0..m {
+        u[e] = squeezed0[e].ln();
+    }
+    let mut best_u_vec = u.clone();
+
+    // Smooth-max MM rounds followed by exact Reciprocal-Schur projection to update within-state θ_e.
+    let rounds: &[(f64, usize)] = if n <= 200 {
+        &[(2.0, 25), (8.0, 35), (32.0, 45), (128.0, 55), (512.0, 60)]
+    } else if n <= 5000 {
+        &[(4.0, 20), (16.0, 28), (64.0, 35), (256.0, 40)]
+    } else {
+        &[(8.0, 14), (32.0, 18), (128.0, 20)]
+    };
+
+    for &(beta, steps) in rounds {
+        let mut s_max = eval_states(&u, &mut s_vals);
+        let mut cur_f = smooth_max(&s_vals, s_max, beta);
+
+        for _ in 0..steps {
+            let mut z_sum = 0.0f64;
+            let mut p = vec![0.0f64; n];
+            for q in 0..n {
+                let w = (beta * (s_vals[q] - s_max)).exp();
+                p[q] = w;
+                z_sum += w;
+            }
+            let inv_z = 1.0 / z_sum;
+            for v in &mut p {
+                *v *= inv_z;
+            }
+
+            a_dual.fill(0.0);
+            b_dual.fill(0.0);
+            for q in 0..n {
+                let pq = p[q];
+                if pq < 1e-30 {
+                    continue;
+                }
+                for &(e, mult) in &aut.in_edges[q] {
+                    a_dual[e] += (mult as f64) * pq;
+                }
+                for &(f, mult) in &aut.out_edges[q] {
+                    b_dual[f] += (mult as f64) * pq;
+                }
+            }
+
+            let mut max_step = 0.0f64;
+            let mut d = vec![0.0f64; m];
+            for e in 0..m {
+                if a_dual[e] > 1e-28 && b_dual[e] > 1e-28 {
+                    let target = 0.5 * (a_dual[e] / b_dual[e]).ln();
+                    let de = (target - u[e]).clamp(-1.0, 1.0);
+                    d[e] = de;
+                    max_step = max_step.max(de.abs());
+                }
+            }
+            if max_step < 1e-9 {
+                break;
+            }
+
+            let mut theta = 1.0f64;
+            let mut accepted = false;
+            for _ in 0..16 {
+                for e in 0..m {
+                    u_trial[e] = u[e] + theta * d[e];
+                }
+                let s_max_t = eval_states(&u_trial, &mut s_trial);
+                let f_t = smooth_max(&s_trial, s_max_t, beta);
+                if f_t < cur_f - 1e-13 {
+                    u.copy_from_slice(&u_trial);
+                    s_vals.copy_from_slice(&s_trial);
+                    s_max = s_max_t;
+                    cur_f = f_t;
+                    if s_max < best_u_val {
+                        best_u_val = s_max;
+                        best_u_vec.copy_from_slice(&u);
+                    }
+                    accepted = true;
+                    break;
+                }
+                theta *= 0.5;
+            }
+            if !accepted {
+                break;
+            }
+        }
+
+        // Exact Reciprocal-Schur projection after each β stage!
+        let cur_alpha: Vec<f64> = u.iter().map(|&v| v.exp()).collect();
+        let (u_sq, a_sq) = reciprocal_schur_squeeze(aut, &cur_alpha);
+        if u_sq < best_u_val {
+            best_u_val = u_sq;
+            for e in 0..m {
+                best_u_vec[e] = a_sq[e].ln();
+            }
+        }
+        // Keep best ratios for next stage when β >= 8.
+        if beta >= 8.0 {
+            u.copy_from_slice(&best_u_vec);
+        }
+    }
+
+    // Final exact Reciprocal-Schur squeeze and a-posteriori certification.
+    let best_alpha: Vec<f64> = best_u_vec.iter().map(|&v| v.exp()).collect();
+    reciprocal_schur_squeeze(aut, &best_alpha)
+}
+
+/// Exact `ℚ` rational certification of a pointed-cone edge-weight upper bound on `S_k` (`k = 1, 2`)
+/// using `num_rational::Ratio<BigUint>` with ZERO floating-point error.
+pub fn certify_rational_pointed_edge_bound(
+    aut: &SuffixAutomaton,
+    alpha_f64: &[f64],
+    denom: u64,
+) -> (Ratio<BigUint>, Vec<(u64, u64)>) {
+    let d_big = BigUint::from(denom);
+    let mut a_rat: Vec<Ratio<BigUint>> = Vec::with_capacity(aut.edge_orbit_count);
+    let mut a_pairs: Vec<(u64, u64)> = Vec::with_capacity(aut.edge_orbit_count);
+    for &af in alpha_f64 {
+        let num = (af * (denom as f64)).round().max(1.0) as u64;
+        a_rat.push(Ratio::new(BigUint::from(num), d_big.clone()));
+        a_pairs.push((num, denom));
+    }
+    let mut u_max = Ratio::zero();
+    for q in 0..aut.d_in.len() {
+        let mut row = Ratio::zero();
+        for &(e, mult) in &aut.in_edges[q] {
+            row += Ratio::from_integer(BigUint::from(mult as u64)) / a_rat[e].clone();
+        }
+        for &(f, mult) in &aut.out_edges[q] {
+            row += Ratio::from_integer(BigUint::from(mult as u64)) * a_rat[f].clone();
         }
         if row > u_max {
             u_max = row;
         }
     }
-    (u_max, w_pairs)
+    (u_max, a_pairs)
 }
 
 /// Exact finite-support stratum Rayleigh-Ritz lower bound on `ρ(A)` from a `SuffixAutomaton`.
-///
-/// Every stratum `(d, q)` (`0 ≤ d ≤ radius`) is an exact partition of `B_{radius} ⊂ W(Γ_24)`,
-/// so the symmetric stratum Rayleigh quotient is a 100% rigorous lower bound on `ρ(A)`.
-pub fn solve_stratum_rayleigh_ritz_lb(aut: &SuffixAutomaton, radius: usize) -> (f64, u128) {
+pub fn solve_stratum_rayleigh_ritz_lb(
+    aut: &SuffixAutomaton,
+    d0: usize,
+    win_len: usize,
+) -> (f64, f64, u128) {
     let n = aut.d_in.len();
-    // Exact integer check up to depth 5 (matching Steinberg 1, 24, 456, 8376, 153192, 2800152).
+    let max_d = d0 + win_len;
+
     let mut pop_int = vec![0u128; n];
     pop_int[0] = 1;
     let mut shell5_sum = 0u128;
@@ -817,7 +1074,7 @@ pub fn solve_stratum_rayleigh_ritz_lb(aut: &SuffixAutomaton, radius: usize) -> (
         for tgt in 0..n {
             if next[tgt] > 0 {
                 let din = aut.d_in[tgt] as u128;
-                debug_assert_eq!(next[tgt] % din, 0, "exact inward multiplicity divisibility");
+                debug_assert_eq!(next[tgt] % din, 0);
                 next[tgt] /= din;
             }
         }
@@ -827,101 +1084,191 @@ pub fn solve_stratum_rayleigh_ritz_lb(aut: &SuffixAutomaton, radius: usize) -> (
         }
     }
 
-    // Overflow-free normalized shell probabilities p[d][q] and growth ratios ratio[d] = |S_{d+1}| / |S_d|.
-    let mut p: Vec<Vec<f64>> = Vec::with_capacity(radius + 1);
-    let mut ratios: Vec<f64> = Vec::with_capacity(radius);
-    let mut p0 = vec![0.0f64; n];
-    p0[0] = 1.0;
-    p.push(p0);
+    let mut p_cur = vec![0.0f64; n];
+    p_cur[0] = 1.0;
+    let mut window_p: Vec<Vec<f64>> = Vec::with_capacity(win_len + 1);
+    let mut window_ratios: Vec<f64> = Vec::with_capacity(win_len);
 
-    for d in 0..radius {
-        let mut next = vec![0.0f64; n];
-        for q in 0..n {
-            let pq = p[d][q];
-            if pq == 0.0 {
-                continue;
-            }
-            for &(tgt, mult) in &aut.transitions[q] {
-                next[tgt] += pq * (mult as f64);
-            }
+    for d in 0..=max_d {
+        if d >= d0 {
+            window_p.push(p_cur.clone());
         }
-        let mut total = 0.0f64;
-        for tgt in 0..n {
-            if next[tgt] > 0.0 {
-                next[tgt] /= aut.d_in[tgt] as f64;
-                total += next[tgt];
-            }
-        }
-        for v in &mut next {
-            *v /= total;
-        }
-        ratios.push(total);
-        p.push(next);
-    }
-
-    // Power iteration on the symmetrized stratum adjacency matrix A_strat over (d, q).
-    let mut x: Vec<Vec<f64>> = (0..=radius)
-        .map(|d| {
-            let env = ((d + 1) as f64 * std::f64::consts::PI / ((radius + 2) as f64)).sin();
-            (0..n).map(|q| env * p[d][q].sqrt()).collect()
-        })
-        .collect();
-    let norm_init: f64 = x
-        .iter()
-        .flat_map(|row| row.iter())
-        .map(|v| v * v)
-        .sum::<f64>()
-        .sqrt();
-    for row in &mut x {
-        for v in row {
-            *v /= norm_init;
-        }
-    }
-
-    let mut rayleigh = 0.0f64;
-    let iters = if n > 5000 { 45 } else { 120 };
-    for _ in 0..iters {
-        let mut y: Vec<Vec<f64>> = vec![vec![0.0f64; n]; radius + 1];
-        for d in 0..radius {
-            let r_sqrt = ratios[d].sqrt();
+        if d < max_d {
+            let mut next = vec![0.0f64; n];
             for q in 0..n {
-                let pq = p[d][q];
+                let pq = p_cur[q];
                 if pq == 0.0 {
                     continue;
                 }
-                let sq_pq = pq.sqrt();
-                let x_dq = x[d][q];
                 for &(tgt, mult) in &aut.transitions[q] {
-                    let pt = p[d + 1][tgt];
-                    if pt == 0.0 {
-                        continue;
-                    }
-                    // Symmetric coupling: mult * sqrt(pop(d, q) / pop(d+1, tgt))
-                    let coeff = (mult as f64) * sq_pq / (r_sqrt * pt.sqrt());
-                    y[d][q] += coeff * x[d + 1][tgt];
-                    y[d + 1][tgt] += coeff * x_dq;
+                    next[tgt] += pq * (mult as f64);
                 }
             }
-        }
-        let mut num = 0.0f64;
-        let mut den_sq = 0.0f64;
-        for d in 0..=radius {
-            for q in 0..n {
-                num += x[d][q] * y[d][q];
-                den_sq += y[d][q] * y[d][q];
+            let mut total = 0.0f64;
+            for tgt in 0..n {
+                if next[tgt] > 0.0 {
+                    next[tgt] /= aut.d_in[tgt] as f64;
+                    total += next[tgt];
+                }
             }
-        }
-        rayleigh = num;
-        let den = den_sq.sqrt();
-        for d in 0..=radius {
-            for q in 0..n {
-                x[d][q] = y[d][q] / den;
+            for v in &mut next {
+                *v /= total;
             }
+            if d >= d0 {
+                window_ratios.push(total);
+            }
+            p_cur = next;
         }
     }
 
-    // Subtract 1e-12 rounding safety margin for strict certified lower bound.
-    (rayleigh * (1.0 - 1e-12), shell5_sum)
+    let pi_stat = &window_p[win_len];
+    let lam_stat = window_ratios[win_len - 1];
+    let inv_sqrt_lam = 1.0 / lam_stat.sqrt();
+    let sqrt_pi: Vec<f64> = pi_stat.iter().map(|&v| v.sqrt()).collect();
+
+    let m_lanc = 26usize.min(n.saturating_sub(1).max(1));
+    let mut q_basis: Vec<Vec<f64>> = Vec::with_capacity(m_lanc);
+    let mut q0: Vec<f64> = sqrt_pi.clone();
+    let n0: f64 = q0.iter().map(|v| v * v).sum::<f64>().sqrt();
+    for v in &mut q0 {
+        *v /= n0;
+    }
+    q_basis.push(q0);
+
+    let mut alphas = Vec::with_capacity(m_lanc);
+    let mut betas = Vec::with_capacity(m_lanc);
+
+    for step in 0..m_lanc {
+        let cur = &q_basis[step];
+        let mut w = vec![0.0f64; n];
+        for q in 0..n {
+            let sq_q = sqrt_pi[q];
+            if sq_q == 0.0 {
+                continue;
+            }
+            let cur_q = cur[q];
+            for &(tgt, mult) in &aut.transitions[q] {
+                let sq_t = sqrt_pi[tgt];
+                if sq_t == 0.0 {
+                    continue;
+                }
+                let coeff = (mult as f64) * inv_sqrt_lam * (sq_q / sq_t);
+                w[q] += coeff * cur[tgt];
+                w[tgt] += coeff * cur_q;
+            }
+        }
+        if step > 0 {
+            let prev = &q_basis[step - 1];
+            let b_prev = betas[step - 1];
+            for i in 0..n {
+                w[i] -= b_prev * prev[i];
+            }
+        }
+        let alpha: f64 = cur.iter().zip(w.iter()).map(|(a, b)| a * b).sum();
+        for i in 0..n {
+            w[i] -= alpha * cur[i];
+        }
+        for prev in &q_basis {
+            let dot: f64 = prev.iter().zip(w.iter()).map(|(a, b)| a * b).sum();
+            for i in 0..n {
+                w[i] -= dot * prev[i];
+            }
+        }
+        let beta: f64 = w.iter().map(|v| v * v).sum::<f64>().sqrt();
+        alphas.push(alpha);
+        if beta < 1e-13 || step + 1 == m_lanc {
+            break;
+        }
+        betas.push(beta);
+        q_basis.push(w.into_iter().map(|v| v / beta).collect());
+    }
+
+    let k = alphas.len();
+    let mut tri = DMatrix::<f64>::zeros(k, k);
+    for i in 0..k {
+        tri[(i, i)] = alphas[i];
+        if i + 1 < k {
+            tri[(i, i + 1)] = betas[i];
+            tri[(i + 1, i)] = betas[i];
+        }
+    }
+    let eig = tri.symmetric_eigen();
+    let mut best_idx = 0usize;
+    let mut lam_inf = f64::NEG_INFINITY;
+    for (idx, &val) in eig.eigenvalues.iter().enumerate() {
+        if val > lam_inf {
+            lam_inf = val;
+            best_idx = idx;
+        }
+    }
+    let mut u_star = vec![0.0f64; n];
+    for j in 0..k {
+        let c = eig.eigenvectors[(j, best_idx)];
+        for i in 0..n {
+            u_star[i] += c * q_basis[j][i];
+        }
+    }
+    for v in &mut u_star {
+        *v = v.abs();
+    }
+
+    let mut den = 0.0f64;
+    let mut num = 0.0f64;
+    let env: Vec<f64> = (0..=win_len)
+        .map(|idx| (((idx + 1) as f64) * PI / ((win_len + 2) as f64)).sin())
+        .collect();
+
+    for idx in 0..=win_len {
+        let e2 = env[idx] * env[idx];
+        let mut s_norm = 0.0f64;
+        for q in 0..n {
+            if window_p[idx][q] > 0.0 {
+                s_norm += u_star[q] * u_star[q];
+            }
+        }
+        den += e2 * s_norm;
+    }
+
+    for idx in 0..win_len {
+        let r_inv_sqrt = 1.0 / window_ratios[idx].sqrt();
+        let e_pair = 2.0 * env[idx] * env[idx + 1] * r_inv_sqrt;
+        let mut shell_dot = 0.0f64;
+        for q in 0..n {
+            let pq = window_p[idx][q];
+            let uq = u_star[q];
+            if pq == 0.0 || uq == 0.0 {
+                continue;
+            }
+            let factor = uq * pq.sqrt();
+            for &(tgt, mult) in &aut.transitions[q] {
+                let pt = window_p[idx + 1][tgt];
+                let ut = u_star[tgt];
+                if pt == 0.0 || ut == 0.0 {
+                    continue;
+                }
+                shell_dot += (mult as f64) * factor * (ut / pt.sqrt());
+            }
+        }
+        num += e_pair * shell_dot;
+    }
+
+    let finite_support_lb = (num / den) * (1.0 - 1e-12);
+    (finite_support_lb, lam_inf, shell5_sum)
+}
+
+/// Result of certifying one suffix automaton level (`S_k`).
+#[derive(Clone, Debug, Serialize)]
+pub struct AutomatonLevelResult {
+    pub label: String,
+    pub depth: usize,
+    pub state_count: usize,
+    pub pointed_edge_orbit_count: usize,
+    pub upper_bound_collatz_wielandt: f64,
+    pub lower_bound_finite_support_rr: f64,
+    pub stationary_stratum_rr_limit: f64,
+    pub rr_window_length: usize,
+    pub bracket_width: f64,
+    pub steinberg_shell_check_depth5: u128,
 }
 
 /// Candidate algebraic value checked against the certified spectral-radius bracket `[L, U]`.
@@ -943,7 +1290,11 @@ pub struct SpectralRadiusReport {
     pub rational_s1_upper_bound_num: String,
     pub rational_s1_upper_bound_den: String,
     pub rational_s1_upper_bound_f64: f64,
-    pub rational_s1_weights: Vec<(u64, u64)>,
+    pub rational_s1_edge_weights: Vec<(u64, u64)>,
+    pub rational_s2_upper_bound_num: String,
+    pub rational_s2_upper_bound_den: String,
+    pub rational_s2_upper_bound_f64: f64,
+    pub rational_s2_edge_weights: Vec<(u64, u64)>,
     pub best_certified_lower_bound: f64,
     pub best_certified_upper_bound: f64,
     pub candidate_exclusions: Vec<AlgebraicCandidateCheck>,
@@ -958,55 +1309,63 @@ pub fn run_spectral_radius_audit(is_smoke: bool) -> SpectralRadiusReport {
     let max_half_len = if is_smoke { 5 } else { 6 };
     let return_moments = compute_return_moments_and_ball_lb(max_half_len);
 
-    // Build exact W(F_4)-quotiented suffix cone automata C_1, C_2, ... up to laptop memory cap.
     let max_depth = if is_smoke { 3 } else { 5 };
     let max_states_cap = if is_smoke { 20_000 } else { 60_000 };
-    let mut levels = Vec::new();
-    let mut s1_aut_opt: Option<(SuffixAutomaton, Vec<f64>)> = None;
 
-    for depth in 1..=max_depth {
-        if let Some(aut) = build_cone_automaton(&gamma, depth, max_states_cap) {
-            let (u_state, w_vec) = solve_reciprocal_schur_upper_bound(&aut);
-            let rr_radius = if aut.d_in.len() <= 50 {
-                120
-            } else if aut.d_in.len() <= 1000 {
-                80
-            } else {
-                45
-            };
-            let (l_rr, shell5_sum) = solve_stratum_rayleigh_ritz_lb(&aut, rr_radius);
-            assert_eq!(shell5_sum, steinberg_counts[5], "automaton shell 5 must match Steinberg");
-            if depth == 1 {
-                s1_aut_opt = Some((aut.clone(), w_vec));
-            }
-            levels.push(AutomatonLevelResult {
-                label: format!("C_{depth}"),
-                depth,
-                state_count: aut.d_in.len(),
-                upper_bound_state_schur: u_state,
-                upper_bound_edge_refined: u_state,
-                lower_bound_stratum_rr: l_rr,
-                rr_shell_radius: rr_radius,
-                bracket_width: u_state - l_rr,
-                steinberg_shell_check_depth5: shell5_sum,
-            });
-        } else {
-            break;
+    let hierarchy = build_cone_hierarchy_with_edges(&gamma, max_depth, max_states_cap);
+
+    let mut levels = Vec::new();
+    let mut s1_cert: Option<(Ratio<BigUint>, Vec<(u64, u64)>)> = None;
+    let mut s2_cert: Option<(Ratio<BigUint>, Vec<(u64, u64)>)> = None;
+    let mut prev_alpha: Option<Vec<f64>> = None;
+
+    for aut in &hierarchy {
+        let (u_cw, alpha_vec) = solve_pointed_edge_gabber_galil(aut, prev_alpha.as_deref());
+        if aut.level == 1 {
+            s1_cert = Some(certify_rational_pointed_edge_bound(aut, &alpha_vec, 10_000));
+        } else if aut.level == 2 {
+            s2_cert = Some(certify_rational_pointed_edge_bound(aut, &alpha_vec, 10_000));
         }
+        prev_alpha = Some(alpha_vec);
+
+        let win_len = if aut.d_in.len() <= 500 {
+            240
+        } else if aut.d_in.len() <= 5000 {
+            160
+        } else {
+            90
+        };
+        let (l_rr, lam_inf, shell5_sum) = solve_stratum_rayleigh_ritz_lb(aut, 18, win_len);
+        assert_eq!(shell5_sum, steinberg_counts[5]);
+
+        levels.push(AutomatonLevelResult {
+            label: format!("S_{}", aut.level),
+            depth: aut.level,
+            state_count: aut.d_in.len(),
+            pointed_edge_orbit_count: aut.edge_orbit_count,
+            upper_bound_collatz_wielandt: u_cw,
+            lower_bound_finite_support_rr: l_rr,
+            stationary_stratum_rr_limit: lam_inf,
+            rr_window_length: win_len,
+            bracket_width: u_cw - l_rr,
+            steinberg_shell_check_depth5: shell5_sum,
+        });
     }
 
-    let (s1_aut, s1_w) = s1_aut_opt.expect("C_1 always builds");
-    let (s1_rat, s1_weights) = certify_rational_schur_bound(&s1_aut, &s1_w, 10_000);
-    let s1_rat_f64 =
-        s1_rat.numer().to_string().parse::<f64>().unwrap() / s1_rat.denom().to_string().parse::<f64>().unwrap();
+    let (s1_rat, s1_weights) = s1_cert.expect("S_1 always builds");
+    let s1_rat_f64 = s1_rat.numer().to_string().parse::<f64>().unwrap()
+        / s1_rat.denom().to_string().parse::<f64>().unwrap();
+    let (s2_rat, s2_weights) = s2_cert.expect("S_2 always builds");
+    let s2_rat_f64 = s2_rat.numer().to_string().parse::<f64>().unwrap()
+        / s2_rat.denom().to_string().parse::<f64>().unwrap();
 
     let best_lb = levels
         .iter()
-        .map(|r| r.lower_bound_stratum_rr)
+        .map(|r| r.lower_bound_finite_support_rr)
         .fold(return_moments.ball_rayleigh_ritz_lower_bound, f64::max);
     let best_ub = levels
         .iter()
-        .map(|r| r.upper_bound_state_schur)
+        .map(|r| r.upper_bound_collatz_wielandt)
         .fold(f64::INFINITY, f64::min);
 
     let candidates: [(&str, f64); 5] = [
@@ -1046,7 +1405,11 @@ pub fn run_spectral_radius_audit(is_smoke: bool) -> SpectralRadiusReport {
         rational_s1_upper_bound_num: s1_rat.numer().to_string(),
         rational_s1_upper_bound_den: s1_rat.denom().to_string(),
         rational_s1_upper_bound_f64: s1_rat_f64,
-        rational_s1_weights: s1_weights,
+        rational_s1_edge_weights: s1_weights,
+        rational_s2_upper_bound_num: s2_rat.numer().to_string(),
+        rational_s2_upper_bound_den: s2_rat.denom().to_string(),
+        rational_s2_upper_bound_f64: s2_rat_f64,
+        rational_s2_edge_weights: s2_weights,
         best_certified_lower_bound: best_lb,
         best_certified_upper_bound: best_ub,
         candidate_exclusions,

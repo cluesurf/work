@@ -728,13 +728,15 @@ fn lanczos_spin1_sector_lowest(
     vals
 }
 
-/// Audits the exact non-frustration-free frustration defect `delta_frust = E_0(H_L)/L - E_0(n)/n > 0`
-/// on periodic `D = 0` spin-1 Heisenberg rings (`L = 4, 6, 8`) against open blocks (`n = 2, 3, 4`).
+/// Audits the exact non-frustration-free frustration defect `delta_frust = E_0(H_L)/L - E_0(n)/n >= 0`
+/// on periodic `D = 0` spin-1 Heisenberg rings (`L = 4, 6, 8`) against open blocks (`n = 1, 2, 3, 4`).
+/// Notes the exact bipartite `K_{2,2}` saturation `delta_frust = 0` at `(L = 4, n = 2)` and strictly
+/// positive frustration defect `delta_frust > 0` for all `L >= 6` and all `(L = 4, n != 2)`.
 pub fn audit_heisenberg_frustration_defect() -> Vec<FrustrationDefectRow> {
     let bond_op = spin1_heisenberg_bond_shifted();
-    // Precompute open-block ground energies E_0(n) and gaps Delta_n for n = 2, 3, 4 bonds.
+    // Precompute open-block ground energies E_0(n) and gaps Delta_n for n = 1, 2, 3, 4 bonds.
     let mut block_info: Vec<(usize, f64, f64)> = Vec::new();
-    for n_bonds in [2usize, 3, 4] {
+    for n_bonds in [1usize, 2, 3, 4] {
         let bonds: Vec<(usize, usize, f64)> = (0..n_bonds).map(|k| (k, k + 1, 1.0)).collect();
         let eigs = spin1_weighted_chain_spectrum(n_bonds + 1, &bonds, &bond_op);
         let e0 = eigs[0];
@@ -759,6 +761,10 @@ pub fn audit_heisenberg_frustration_defect() -> Vec<FrustrationDefectRow> {
         let ring_dens = ring_e0 / (ring_l as f64);
 
         for &(n_bonds, blk_e0, blk_gap) in &block_info {
+            // An open n-bond subblock has n + 1 sites and embeds cleanly inside an L-site ring iff n < L.
+            if n_bonds >= ring_l {
+                continue;
+            }
             let blk_dens = blk_e0 / (n_bonds as f64);
             let delta_frust = ring_dens - blk_dens;
             // Naive shifted-Knabe positive constant c_n = (n / (n - 1)) * max(blk_gap - M / n, 0) with M = 3.

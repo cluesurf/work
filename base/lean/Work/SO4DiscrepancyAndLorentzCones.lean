@@ -49,7 +49,7 @@ causal cones:
     subspace `span{E_{i,i}, E_{i,j}, E_{i,k}}` pointwise with zero discrepancy decay at every
     horizon `T`.
 (3) Exact rational spectral contraction of the 6-generator norm-5 Hurwitz Hecke operator `T_5`
-    over `S_5 = {1 +/- 2i, 1 +/- 2j, 1 +/- 2k}` on both `Sym^2_0(R^4)` (`c_2 = -1/15`) and the
+    over `S_5 = {1 ± 2i, 1 ± 2j, 1 ± 2k}` on both `Sym^2_0(R^4)` (`c_2 = -1/15`) and the
     `W(F_4)`-blind degree-6 harmonic `P_6` (`c_6 = -7/25`), certifying both contractions strictly
     inside the Lubotzky-Phillips-Sarnak Ramanujan ceiling `c^2 < 5/9 = (2 sqrt 5 / 6)^2` and
     strictly below the finite `W(F_4)` floor `1`, paired with the exact 1D Weyl exponential-sum
@@ -87,6 +87,11 @@ open Work.Base.BinaryTetrahedral
 open Work.Base.D4
 open Work.Base.MathlibBridges
 open Work.Base.RealAnalysis
+
+private theorem fin4_val_three : (3 : Fin 4).val = 3 := rfl
+private theorem fin6_val_three : (3 : Fin 6).val = 3 := rfl
+private theorem fin6_val_four : (4 : Fin 6).val = 4 := rfl
+private theorem fin6_val_five : (5 : Fin 6).val = 5 := rfl
 
 /-! ## Section 1: Degree-6 `D_4` Harmonic Anisotropy and Exact `W(F_4)` Averaging Floor -/
 
@@ -137,20 +142,24 @@ def shiftCoord {R : Type*} [CommRing R] (k : Fin 4 → R) (μ : Fin 4) (h : R) :
 
 /-- Canonical coordinate-axis vector `(1, 0, 0, 0)` over any commutative ring `R`. -/
 def kAxis4 {R : Type*} [CommRing R] : Fin 4 → R :=
-  ![1, 0, 0, 0]
+  fun μ => if μ.val = 0 then 1 else 0
 
 /-- Canonical edge-diagonal vector `(1, 1, 0, 0)` over any commutative ring `R`. -/
 def kEdge4 {R : Type*} [CommRing R] : Fin 4 → R :=
-  ![1, 1, 0, 0]
+  fun μ => if μ.val = 0 ∨ μ.val = 1 then 1 else 0
 
-/-- 24-cell Hadamard orthogonal matrix `H_4 = (1/2) [[1,1,1,1],[1,1,-1,-1],[1,-1,1,-1],[1,-1,-1,1]]`
-    in `W(F_4)`. -/
-def hadamard4R : Matrix (Fin 4) (Fin 4) ℝ :=
-  (1 / 2 : ℝ) • !![1, 1, 1, 1; 1, 1, -1, -1; 1, -1, 1, -1; 1, -1, -1, 1]
+/-- 24-cell Hadamard orthogonal matrix `H_4` in `W(F_4)`. -/
+noncomputable def hadamard4R : Matrix (Fin 4) (Fin 4) ℝ :=
+  Matrix.of fun i j : Fin 4 =>
+    match i.val, j.val with
+    | 0, _ => 1 / 2
+    | 1, 0 => 1 / 2 | 1, 1 => 1 / 2 | 1, 2 => -(1 / 2) | 1, 3 => -(1 / 2)
+    | 2, 0 => 1 / 2 | 2, 1 => -(1 / 2) | 2, 2 => 1 / 2 | 2, 3 => -(1 / 2)
+    | _, 0 => 1 / 2 | _, 1 => -(1 / 2) | _, 2 => -(1 / 2) | _, _ => 1 / 2
 
 /-- Reflection `s_h` across `(1, 1, 1, 1) / 2` in `W(F_4)`. -/
-def wf4ReflectHR : Matrix (Fin 4) (Fin 4) ℝ :=
-  (1 / 2 : ℝ) • !![1, -1, -1, -1; -1, 1, -1, -1; -1, -1, 1, -1; -1, -1, -1, 1]
+noncomputable def wf4ReflectHR : Matrix (Fin 4) (Fin 4) ℝ :=
+  Matrix.of fun i j : Fin 4 => if i = j then 1 / 2 else -(1 / 2)
 
 /-- Signed coordinate permutation matrix in `W(B_4) subset W(F_4)` acting by
     `(M *v k) mu = s mu * k (sigma mu)`. -/
@@ -159,25 +168,31 @@ def signedPermMat (σ : Equiv.Perm (Fin 4)) (s : Fin 4 → ℝ) : Matrix (Fin 4)
 
 /-- Left quaternion multiplication matrix `L(w + x i + y j + z k)` on `R^4` over any `[CommRing R]`. -/
 def quatLeftMat {R : Type*} [CommRing R] (w x y z : R) : Matrix (Fin 4) (Fin 4) R :=
-  !![w, -x, -y, -z;
-     x,  w, -z,  y;
-     y,  z,  w, -x;
-     z, -y,  x,  w]
+  Matrix.of fun i j : Fin 4 =>
+    match i.val, j.val with
+    | 0, 0 => w  | 0, 1 => -x | 0, 2 => -y | 0, 3 => -z
+    | 1, 0 => x  | 1, 1 => w  | 1, 2 => -z | 1, 3 => y
+    | 2, 0 => y  | 2, 1 => z  | 2, 2 => w  | 2, 3 => -x
+    | 3, 0 => z  | 3, 1 => -y | 3, 2 => x  | 3, 3 => w
+    | _, _ => 0
 
 /-- Right quaternion multiplication matrix `R(w + x i + y j + z k)` on `R^4` over any `[CommRing R]`. -/
 def quatRightMat {R : Type*} [CommRing R] (w x y z : R) : Matrix (Fin 4) (Fin 4) R :=
-  !![w, -x, -y, -z;
-     x,  w,  z, -y;
-     y, -z,  w,  x;
-     z,  y, -x,  w]
+  Matrix.of fun i j : Fin 4 =>
+    match i.val, j.val with
+    | 0, 0 => w  | 0, 1 => -x | 0, 2 => -y | 0, 3 => -z
+    | 1, 0 => x  | 1, 1 => w  | 1, 2 => z  | 1, 3 => -y
+    | 2, 0 => y  | 2, 1 => -z | 2, 2 => w  | 2, 3 => x
+    | 3, 0 => z  | 3, 1 => y  | 3, 2 => -x | 3, 3 => w
+    | _, _ => 0
 
 /-- Real `SO(4)` left-multiplication matrix of the `i`-th Hurwitz unit `hurwitz2T i` in `2T`. -/
-def hurwitz2TLeftMat (i : Fin 24) : Matrix (Fin 4) (Fin 4) ℝ :=
+noncomputable def hurwitz2TLeftMat (i : Fin 24) : Matrix (Fin 4) (Fin 4) ℝ :=
   let q := hurwitz2T i
   (1 / 2 : ℝ) • quatLeftMat (q.a : ℝ) (q.b : ℝ) (q.c : ℝ) (q.d : ℝ)
 
 /-- Real `SO(4)` right-multiplication matrix of the `i`-th Hurwitz unit `hurwitz2T i` in `2T`. -/
-def hurwitz2TRightMat (i : Fin 24) : Matrix (Fin 4) (Fin 4) ℝ :=
+noncomputable def hurwitz2TRightMat (i : Fin 24) : Matrix (Fin 4) (Fin 4) ℝ :=
   let q := hurwitz2T i
   (1 / 2 : ℝ) • quatRightMat (q.a : ℝ) (q.b : ℝ) (q.c : ℝ) (q.d : ℝ)
 
@@ -195,14 +210,14 @@ inductive WF4Mem : Matrix (Fin 4) (Fin 4) ℝ → Prop
   | mul {A B : Matrix (Fin 4) (Fin 4) ℝ} (hA : WF4Mem A) (hB : WF4Mem B) : WF4Mem (A * B)
   | transpose {A : Matrix (Fin 4) (Fin 4) ℝ} (hA : WF4Mem A) : WF4Mem Aᵀ
 
-private theorem sum_fin24_eq {R : Type*} [AddCommMonoid R] (f : Fin 24 → R) :
+private theorem sum_fin24_blocks {R : Type*} [AddCommMonoid R] (f : Fin 24 → R) :
     (∑ r : Fin 24, f r) =
-      f ⟨0, by decide⟩ + f ⟨1, by decide⟩ + f ⟨2, by decide⟩ + f ⟨3, by decide⟩ +
-      f ⟨4, by decide⟩ + f ⟨5, by decide⟩ + f ⟨6, by decide⟩ + f ⟨7, by decide⟩ +
-      f ⟨8, by decide⟩ + f ⟨9, by decide⟩ + f ⟨10, by decide⟩ + f ⟨11, by decide⟩ +
-      f ⟨12, by decide⟩ + f ⟨13, by decide⟩ + f ⟨14, by decide⟩ + f ⟨15, by decide⟩ +
-      f ⟨16, by decide⟩ + f ⟨17, by decide⟩ + f ⟨18, by decide⟩ + f ⟨19, by decide⟩ +
-      f ⟨20, by decide⟩ + f ⟨21, by decide⟩ + f ⟨22, by decide⟩ + f ⟨23, by decide⟩ := by
+      (f ⟨0, by decide⟩ + f ⟨1, by decide⟩ + f ⟨2, by decide⟩ + f ⟨3, by decide⟩) +
+      (f ⟨4, by decide⟩ + f ⟨5, by decide⟩ + f ⟨6, by decide⟩ + f ⟨7, by decide⟩) +
+      (f ⟨8, by decide⟩ + f ⟨9, by decide⟩ + f ⟨10, by decide⟩ + f ⟨11, by decide⟩) +
+      (f ⟨12, by decide⟩ + f ⟨13, by decide⟩ + f ⟨14, by decide⟩ + f ⟨15, by decide⟩) +
+      (f ⟨16, by decide⟩ + f ⟨17, by decide⟩ + f ⟨18, by decide⟩ + f ⟨19, by decide⟩) +
+      (f ⟨20, by decide⟩ + f ⟨21, by decide⟩ + f ⟨22, by decide⟩ + f ⟨23, by decide⟩) := by
   have h1 :
       (Finset.univ : Finset (Fin 24)) =
         {⟨0, by decide⟩, ⟨1, by decide⟩, ⟨2, by decide⟩, ⟨3, by decide⟩,
@@ -226,13 +241,115 @@ private theorem d4HarmonicP6_power_sum_form {R : Type*} [CommRing R] (k : Fin 4 
   simp only [Fin.sum_univ_four]
   ring
 
+private theorem root24_block_pow6 {R : Type*} [CommRing R] (a b : R) :
+    (a + b) ^ 6 + (a - b) ^ 6 + (-a + b) ^ 6 + (-a - b) ^ 6 =
+      4 * a ^ 6 + 60 * a ^ 4 * b ^ 2 + 60 * a ^ 2 * b ^ 4 + 4 * b ^ 6 := by
+  ring
+
+private theorem root24_dot_pair01 {R : Type*} [CommRing R] (k : Fin 4 → R) :
+    (∑ μ : Fin 4, (root24 ⟨0, by decide⟩ μ : R) * k μ) ^ 6 +
+    (∑ μ : Fin 4, (root24 ⟨1, by decide⟩ μ : R) * k μ) ^ 6 +
+    (∑ μ : Fin 4, (root24 ⟨2, by decide⟩ μ : R) * k μ) ^ 6 +
+    (∑ μ : Fin 4, (root24 ⟨3, by decide⟩ μ : R) * k μ) ^ 6 =
+      4 * k 0 ^ 6 + 60 * k 0 ^ 4 * k 1 ^ 2 + 60 * k 0 ^ 2 * k 1 ^ 4 + 4 * k 1 ^ 6 := by
+  have h0 : (∑ μ : Fin 4, (root24 ⟨0, by decide⟩ μ : R) * k μ) = k 0 + k 1 := by
+    rw [Fin.sum_univ_four]; simp [root24]
+  have h1 : (∑ μ : Fin 4, (root24 ⟨1, by decide⟩ μ : R) * k μ) = k 0 - k 1 := by
+    rw [Fin.sum_univ_four]; simp [root24]; ring
+  have h2 : (∑ μ : Fin 4, (root24 ⟨2, by decide⟩ μ : R) * k μ) = -k 0 + k 1 := by
+    rw [Fin.sum_univ_four]; simp [root24]
+  have h3 : (∑ μ : Fin 4, (root24 ⟨3, by decide⟩ μ : R) * k μ) = -k 0 - k 1 := by
+    rw [Fin.sum_univ_four]; simp [root24]; ring
+  rw [h0, h1, h2, h3, root24_block_pow6]
+
+private theorem root24_dot_pair02 {R : Type*} [CommRing R] (k : Fin 4 → R) :
+    (∑ μ : Fin 4, (root24 ⟨4, by decide⟩ μ : R) * k μ) ^ 6 +
+    (∑ μ : Fin 4, (root24 ⟨5, by decide⟩ μ : R) * k μ) ^ 6 +
+    (∑ μ : Fin 4, (root24 ⟨6, by decide⟩ μ : R) * k μ) ^ 6 +
+    (∑ μ : Fin 4, (root24 ⟨7, by decide⟩ μ : R) * k μ) ^ 6 =
+      4 * k 0 ^ 6 + 60 * k 0 ^ 4 * k 2 ^ 2 + 60 * k 0 ^ 2 * k 2 ^ 4 + 4 * k 2 ^ 6 := by
+  have h0 : (∑ μ : Fin 4, (root24 ⟨4, by decide⟩ μ : R) * k μ) = k 0 + k 2 := by
+    rw [Fin.sum_univ_four]; simp [root24]
+  have h1 : (∑ μ : Fin 4, (root24 ⟨5, by decide⟩ μ : R) * k μ) = k 0 - k 2 := by
+    rw [Fin.sum_univ_four]; simp [root24]; ring
+  have h2 : (∑ μ : Fin 4, (root24 ⟨6, by decide⟩ μ : R) * k μ) = -k 0 + k 2 := by
+    rw [Fin.sum_univ_four]; simp [root24]
+  have h3 : (∑ μ : Fin 4, (root24 ⟨7, by decide⟩ μ : R) * k μ) = -k 0 - k 2 := by
+    rw [Fin.sum_univ_four]; simp [root24]; ring
+  rw [h0, h1, h2, h3, root24_block_pow6]
+
+private theorem root24_dot_pair03 {R : Type*} [CommRing R] (k : Fin 4 → R) :
+    (∑ μ : Fin 4, (root24 ⟨8, by decide⟩ μ : R) * k μ) ^ 6 +
+    (∑ μ : Fin 4, (root24 ⟨9, by decide⟩ μ : R) * k μ) ^ 6 +
+    (∑ μ : Fin 4, (root24 ⟨10, by decide⟩ μ : R) * k μ) ^ 6 +
+    (∑ μ : Fin 4, (root24 ⟨11, by decide⟩ μ : R) * k μ) ^ 6 =
+      4 * k 0 ^ 6 + 60 * k 0 ^ 4 * k 3 ^ 2 + 60 * k 0 ^ 2 * k 3 ^ 4 + 4 * k 3 ^ 6 := by
+  have h0 : (∑ μ : Fin 4, (root24 ⟨8, by decide⟩ μ : R) * k μ) = k 0 + k 3 := by
+    rw [Fin.sum_univ_four]; simp [root24]
+  have h1 : (∑ μ : Fin 4, (root24 ⟨9, by decide⟩ μ : R) * k μ) = k 0 - k 3 := by
+    rw [Fin.sum_univ_four]; simp [root24]; ring
+  have h2 : (∑ μ : Fin 4, (root24 ⟨10, by decide⟩ μ : R) * k μ) = -k 0 + k 3 := by
+    rw [Fin.sum_univ_four]; simp [root24]
+  have h3 : (∑ μ : Fin 4, (root24 ⟨11, by decide⟩ μ : R) * k μ) = -k 0 - k 3 := by
+    rw [Fin.sum_univ_four]; simp [root24]; ring
+  rw [h0, h1, h2, h3, root24_block_pow6]
+
+private theorem root24_dot_pair12 {R : Type*} [CommRing R] (k : Fin 4 → R) :
+    (∑ μ : Fin 4, (root24 ⟨12, by decide⟩ μ : R) * k μ) ^ 6 +
+    (∑ μ : Fin 4, (root24 ⟨13, by decide⟩ μ : R) * k μ) ^ 6 +
+    (∑ μ : Fin 4, (root24 ⟨14, by decide⟩ μ : R) * k μ) ^ 6 +
+    (∑ μ : Fin 4, (root24 ⟨15, by decide⟩ μ : R) * k μ) ^ 6 =
+      4 * k 1 ^ 6 + 60 * k 1 ^ 4 * k 2 ^ 2 + 60 * k 1 ^ 2 * k 2 ^ 4 + 4 * k 2 ^ 6 := by
+  have h0 : (∑ μ : Fin 4, (root24 ⟨12, by decide⟩ μ : R) * k μ) = k 1 + k 2 := by
+    rw [Fin.sum_univ_four]; simp [root24]
+  have h1 : (∑ μ : Fin 4, (root24 ⟨13, by decide⟩ μ : R) * k μ) = k 1 - k 2 := by
+    rw [Fin.sum_univ_four]; simp [root24]; ring
+  have h2 : (∑ μ : Fin 4, (root24 ⟨14, by decide⟩ μ : R) * k μ) = -k 1 + k 2 := by
+    rw [Fin.sum_univ_four]; simp [root24]
+  have h3 : (∑ μ : Fin 4, (root24 ⟨15, by decide⟩ μ : R) * k μ) = -k 1 - k 2 := by
+    rw [Fin.sum_univ_four]; simp [root24]; ring
+  rw [h0, h1, h2, h3, root24_block_pow6]
+
+private theorem root24_dot_pair13 {R : Type*} [CommRing R] (k : Fin 4 → R) :
+    (∑ μ : Fin 4, (root24 ⟨16, by decide⟩ μ : R) * k μ) ^ 6 +
+    (∑ μ : Fin 4, (root24 ⟨17, by decide⟩ μ : R) * k μ) ^ 6 +
+    (∑ μ : Fin 4, (root24 ⟨18, by decide⟩ μ : R) * k μ) ^ 6 +
+    (∑ μ : Fin 4, (root24 ⟨19, by decide⟩ μ : R) * k μ) ^ 6 =
+      4 * k 1 ^ 6 + 60 * k 1 ^ 4 * k 3 ^ 2 + 60 * k 1 ^ 2 * k 3 ^ 4 + 4 * k 3 ^ 6 := by
+  have h0 : (∑ μ : Fin 4, (root24 ⟨16, by decide⟩ μ : R) * k μ) = k 1 + k 3 := by
+    rw [Fin.sum_univ_four]; simp [root24]
+  have h1 : (∑ μ : Fin 4, (root24 ⟨17, by decide⟩ μ : R) * k μ) = k 1 - k 3 := by
+    rw [Fin.sum_univ_four]; simp [root24]; ring
+  have h2 : (∑ μ : Fin 4, (root24 ⟨18, by decide⟩ μ : R) * k μ) = -k 1 + k 3 := by
+    rw [Fin.sum_univ_four]; simp [root24]
+  have h3 : (∑ μ : Fin 4, (root24 ⟨19, by decide⟩ μ : R) * k μ) = -k 1 - k 3 := by
+    rw [Fin.sum_univ_four]; simp [root24]; ring
+  rw [h0, h1, h2, h3, root24_block_pow6]
+
+private theorem root24_dot_pair23 {R : Type*} [CommRing R] (k : Fin 4 → R) :
+    (∑ μ : Fin 4, (root24 ⟨20, by decide⟩ μ : R) * k μ) ^ 6 +
+    (∑ μ : Fin 4, (root24 ⟨21, by decide⟩ μ : R) * k μ) ^ 6 +
+    (∑ μ : Fin 4, (root24 ⟨22, by decide⟩ μ : R) * k μ) ^ 6 +
+    (∑ μ : Fin 4, (root24 ⟨23, by decide⟩ μ : R) * k μ) ^ 6 =
+      4 * k 2 ^ 6 + 60 * k 2 ^ 4 * k 3 ^ 2 + 60 * k 2 ^ 2 * k 3 ^ 4 + 4 * k 3 ^ 6 := by
+  have h0 : (∑ μ : Fin 4, (root24 ⟨20, by decide⟩ μ : R) * k μ) = k 2 + k 3 := by
+    rw [Fin.sum_univ_four]; simp [root24]
+  have h1 : (∑ μ : Fin 4, (root24 ⟨21, by decide⟩ μ : R) * k μ) = k 2 - k 3 := by
+    rw [Fin.sum_univ_four]; simp [root24]; ring
+  have h2 : (∑ μ : Fin 4, (root24 ⟨22, by decide⟩ μ : R) * k μ) = -k 2 + k 3 := by
+    rw [Fin.sum_univ_four]; simp [root24]
+  have h3 : (∑ μ : Fin 4, (root24 ⟨23, by decide⟩ μ : R) * k μ) = -k 2 - k 3 := by
+    rw [Fin.sum_univ_four]; simp [root24]; ring
+  rw [h0, h1, h2, h3, root24_block_pow6]
+
 private theorem root24_sum_dot_pow6_eq {R : Type*} [CommRing R] (k : Fin 4 → R) :
     (∑ r : Fin 24, (∑ μ : Fin 4, (root24 r μ : R) * k μ) ^ 6) -
       15 * (∑ μ : Fin 4, k μ ^ 2) ^ 3 =
     -3 * d4HarmonicP6 k := by
-  rw [sum_fin24_eq]
-  simp only [Fin.sum_univ_four, root24, d4HarmonicP6,
-    Int.cast_zero, Int.cast_one, Int.cast_neg]
+  rw [sum_fin24_blocks (fun r => (∑ μ : Fin 4, (root24 r μ : R) * k μ) ^ 6),
+    root24_dot_pair01, root24_dot_pair02, root24_dot_pair03,
+    root24_dot_pair12, root24_dot_pair13, root24_dot_pair23, Fin.sum_univ_four]
+  unfold d4HarmonicP6
   ring
 
 private theorem d4HarmonicP6_second_diff {R : Type*} [CommRing R] (μ : Fin 4) (k : Fin 4 → R)
@@ -243,7 +360,8 @@ private theorem d4HarmonicP6_second_diff {R : Type*} [CommRing R] (μ : Fin 4) (
 
 private theorem d4HarmonicP6_laplacian_zero {R : Type*} [CommRing R] (k : Fin 4 → R) :
     (∑ μ : Fin 4, d4HarmonicP6D2 μ k) = 0 := by
-  simp only [Fin.sum_univ_four, d4HarmonicP6D2]
+  rw [Fin.sum_univ_four]
+  simp only [d4HarmonicP6D2, Fin.val_zero, Fin.val_one, Fin.val_two, fin4_val_three]
   ring
 
 private theorem signedPermMat_mulVec (σ : Equiv.Perm (Fin 4)) (s : Fin 4 → ℝ) (k : Fin 4 → ℝ)
@@ -257,7 +375,7 @@ private theorem signedPermMat_mulVec (σ : Equiv.Perm (Fin 4)) (s : Fin 4 → �
   · intro h
     exact absurd (Finset.mem_univ (σ μ)) h
 
-private theorem signedPermMat_orth (σ : Equiv.Perm (Fin 4)) (s : Fin 4 → ℝ)
+private theorem signedPermMat_orth_left (σ : Equiv.Perm (Fin 4)) (s : Fin 4 → ℝ)
     (hs : ∀ μ, s μ ^ 2 = 1) :
     (signedPermMat σ s)ᵀ * signedPermMat σ s = 1 := by
   ext i j
@@ -280,6 +398,26 @@ private theorem signedPermMat_orth (σ : Equiv.Perm (Fin 4)) (s : Fin 4 → ℝ)
     simp only [hne, ↓reduceIte, zero_mul]
   · intro h
     exact absurd (Finset.mem_univ (σ.symm i)) h
+
+private theorem signedPermMat_orth_right (σ : Equiv.Perm (Fin 4)) (s : Fin 4 → ℝ)
+    (hs : ∀ μ, s μ ^ 2 = 1) :
+    signedPermMat σ s * (signedPermMat σ s)ᵀ = 1 := by
+  ext i j
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, signedPermMat, Matrix.of_apply,
+    Matrix.one_apply]
+  rw [Finset.sum_eq_single (σ i)]
+  · simp only [↓reduceIte]
+    by_cases hij : i = j
+    · subst hij
+      simp only [↓reduceIte]
+      have hsq := hs i
+      linarith [sq (s i)]
+    · have hne : σ i ≠ σ j := fun heq => hij (σ.injective heq)
+      simp only [hne, hij, ↓reduceIte, mul_zero]
+  · intro m _ hm
+    simp only [hm, ↓reduceIte, zero_mul]
+  · intro h
+    exact absurd (Finset.mem_univ (σ i)) h
 
 private theorem d4HarmonicP6_signedPerm (σ : Equiv.Perm (Fin 4)) (s : Fin 4 → ℝ)
     (hs : ∀ μ, s μ ^ 2 = 1) (k : Fin 4 → ℝ) :
@@ -316,91 +454,227 @@ private theorem d4HarmonicP6_signedPerm (σ : Equiv.Perm (Fin 4)) (s : Fin 4 →
     exact Equiv.sum_comp σ (fun μ => k μ ^ 6)
   rw [d4HarmonicP6_power_sum_form, d4HarmonicP6_power_sum_form, hPow2, hPow4, hPow6]
 
-private theorem hadamard4R_orth : hadamard4Rᵀ * hadamard4R = 1 := by
-  ext i j
-  simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four]
-  fin_cases i <;> fin_cases j <;> simp [hadamard4R] <;> norm_num
+private theorem hadamard4R_orth :
+    hadamard4Rᵀ * hadamard4R = 1 ∧ hadamard4R * hadamard4Rᵀ = 1 := by
+  constructor <;>
+  · ext i j
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four]
+    fin_cases i <;> fin_cases j <;> simp [hadamard4R] <;> norm_num
 
 private theorem d4HarmonicP6_hadamard4R (k : Fin 4 → ℝ) :
     d4HarmonicP6 (hadamard4R.mulVec k) = d4HarmonicP6 k := by
-  simp only [d4HarmonicP6, Matrix.mulVec, dotProduct, Fin.sum_univ_four, hadamard4R,
-    Matrix.smul_apply, smul_eq_mul, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_fin_one]
+  have h0 : hadamard4R.mulVec k 0 = (k 0 + k 1 + k 2 + k 3) / 2 := by
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, hadamard4R]; ring
+  have h1 : hadamard4R.mulVec k 1 = (k 0 + k 1 - k 2 - k 3) / 2 := by
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, hadamard4R]; ring
+  have h2 : hadamard4R.mulVec k 2 = (k 0 - k 1 + k 2 - k 3) / 2 := by
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, hadamard4R]; ring
+  have h3 : hadamard4R.mulVec k 3 = (k 0 - k 1 - k 2 + k 3) / 2 := by
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, hadamard4R]; ring
+  unfold d4HarmonicP6
+  rw [h0, h1, h2, h3]
   ring
 
-private theorem wf4ReflectHR_orth : wf4ReflectHRᵀ * wf4ReflectHR = 1 := by
-  ext i j
-  simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four]
-  fin_cases i <;> fin_cases j <;> simp [wf4ReflectHR] <;> norm_num
+private theorem wf4ReflectHR_orth :
+    wf4ReflectHRᵀ * wf4ReflectHR = 1 ∧ wf4ReflectHR * wf4ReflectHRᵀ = 1 := by
+  constructor <;>
+  · ext i j
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four]
+    fin_cases i <;> fin_cases j <;> simp [wf4ReflectHR] <;> norm_num
 
 private theorem d4HarmonicP6_wf4ReflectHR (k : Fin 4 → ℝ) :
     d4HarmonicP6 (wf4ReflectHR.mulVec k) = d4HarmonicP6 k := by
-  simp only [d4HarmonicP6, Matrix.mulVec, dotProduct, Fin.sum_univ_four, wf4ReflectHR,
-    Matrix.smul_apply, smul_eq_mul, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_fin_one]
+  have h0 : wf4ReflectHR.mulVec k 0 = (k 0 - k 1 - k 2 - k 3) / 2 := by
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, wf4ReflectHR]; ring
+  have h1 : wf4ReflectHR.mulVec k 1 = (-k 0 + k 1 - k 2 - k 3) / 2 := by
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, wf4ReflectHR]; ring
+  have h2 : wf4ReflectHR.mulVec k 2 = (-k 0 - k 1 + k 2 - k 3) / 2 := by
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, wf4ReflectHR]; ring
+  have h3 : wf4ReflectHR.mulVec k 3 = (-k 0 - k 1 - k 2 + k 3) / 2 := by
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, wf4ReflectHR]; ring
+  unfold d4HarmonicP6
+  rw [h0, h1, h2, h3]
   ring
 
 private theorem quatLeftMat_orth_general {R : Type*} [CommRing R] (w x y z : R) :
-    (quatLeftMat w x y z)ᵀ * quatLeftMat w x y z = (w ^ 2 + x ^ 2 + y ^ 2 + z ^ 2) • 1 := by
-  ext i j
-  simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four]
-  fin_cases i <;> fin_cases j <;> simp [quatLeftMat] <;> ring
+    (quatLeftMat w x y z)ᵀ * quatLeftMat w x y z = (w ^ 2 + x ^ 2 + y ^ 2 + z ^ 2) • 1 ∧
+    quatLeftMat w x y z * (quatLeftMat w x y z)ᵀ = (w ^ 2 + x ^ 2 + y ^ 2 + z ^ 2) • 1 := by
+  constructor <;>
+  · ext i j
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four]
+    fin_cases i <;> fin_cases j <;> simp [quatLeftMat] <;> ring
 
 private theorem quatRightMat_orth_general {R : Type*} [CommRing R] (w x y z : R) :
-    (quatRightMat w x y z)ᵀ * quatRightMat w x y z = (w ^ 2 + x ^ 2 + y ^ 2 + z ^ 2) • 1 := by
-  ext i j
-  simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four]
-  fin_cases i <;> fin_cases j <;> simp [quatRightMat] <;> ring
+    (quatRightMat w x y z)ᵀ * quatRightMat w x y z = (w ^ 2 + x ^ 2 + y ^ 2 + z ^ 2) • 1 ∧
+    quatRightMat w x y z * (quatRightMat w x y z)ᵀ = (w ^ 2 + x ^ 2 + y ^ 2 + z ^ 2) • 1 := by
+  constructor <;>
+  · ext i j
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four]
+    fin_cases i <;> fin_cases j <;> simp [quatRightMat] <;> ring
+
+private theorem hurwitz2T_normR (i : Fin 24) :
+    ((hurwitz2T i).a : ℝ) ^ 2 + ((hurwitz2T i).b : ℝ) ^ 2 +
+    ((hurwitz2T i).c : ℝ) ^ 2 + ((hurwitz2T i).d : ℝ) ^ 2 = 4 := by
+  have hNormZ : quat2Norm4 (hurwitz2T i) = 4 := hurwitz2T_norm4 _ (hurwitz2T_mem i)
+  have hQ := congrArg (Int.cast : ℤ → ℝ) hNormZ
+  unfold quat2Norm4 quat2Dot at hQ
+  simp only [Int.cast_add, Int.cast_mul, Int.cast_ofNat] at hQ
+  linarith [sq ((hurwitz2T i).a : ℝ), sq ((hurwitz2T i).b : ℝ),
+    sq ((hurwitz2T i).c : ℝ), sq ((hurwitz2T i).d : ℝ)]
 
 private theorem hurwitz2TLeftMat_orth (i : Fin 24) :
-    (hurwitz2TLeftMat i)ᵀ * hurwitz2TLeftMat i = 1 := by
+    (hurwitz2TLeftMat i)ᵀ * hurwitz2TLeftMat i = 1 ∧
+    hurwitz2TLeftMat i * (hurwitz2TLeftMat i)ᵀ = 1 := by
+  have hN := hurwitz2T_normR i
   unfold hurwitz2TLeftMat
-  have hNormZ : quat2Norm4 (hurwitz2T i) = 4 := hurwitz2T_norm4 _ (hurwitz2T_mem i)
-  have hNormR :
-      ((hurwitz2T i).a : ℝ) ^ 2 + ((hurwitz2T i).b : ℝ) ^ 2 +
-      ((hurwitz2T i).c : ℝ) ^ 2 + ((hurwitz2T i).d : ℝ) ^ 2 = 4 := by
-    have hQ := congrArg (Int.cast : ℤ → ℝ) hNormZ
-    unfold quat2Norm4 quat2Dot at hQ
-    simp only [Int.cast_add, Int.cast_mul, Int.cast_ofNat] at hQ
-    linarith [sq ((hurwitz2T i).a : ℝ), sq ((hurwitz2T i).b : ℝ),
-      sq ((hurwitz2T i).c : ℝ), sq ((hurwitz2T i).d : ℝ)]
-  rw [Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-    quatLeftMat_orth_general, hNormR, smul_smul]
-  norm_num
+  constructor
+  · rw [Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
+      (quatLeftMat_orth_general _ _ _ _).1, hN, smul_smul]
+    norm_num
+  · rw [Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
+      (quatLeftMat_orth_general _ _ _ _).2, hN, smul_smul]
+    norm_num
 
 private theorem hurwitz2TRightMat_orth (i : Fin 24) :
-    (hurwitz2TRightMat i)ᵀ * hurwitz2TRightMat i = 1 := by
+    (hurwitz2TRightMat i)ᵀ * hurwitz2TRightMat i = 1 ∧
+    hurwitz2TRightMat i * (hurwitz2TRightMat i)ᵀ = 1 := by
+  have hN := hurwitz2T_normR i
   unfold hurwitz2TRightMat
-  have hNormZ : quat2Norm4 (hurwitz2T i) = 4 := hurwitz2T_norm4 _ (hurwitz2T_mem i)
-  have hNormR :
-      ((hurwitz2T i).a : ℝ) ^ 2 + ((hurwitz2T i).b : ℝ) ^ 2 +
-      ((hurwitz2T i).c : ℝ) ^ 2 + ((hurwitz2T i).d : ℝ) ^ 2 = 4 := by
-    have hQ := congrArg (Int.cast : ℤ → ℝ) hNormZ
-    unfold quat2Norm4 quat2Dot at hQ
-    simp only [Int.cast_add, Int.cast_mul, Int.cast_ofNat] at hQ
-    linarith [sq ((hurwitz2T i).a : ℝ), sq ((hurwitz2T i).b : ℝ),
-      sq ((hurwitz2T i).c : ℝ), sq ((hurwitz2T i).d : ℝ)]
-  rw [Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-    quatRightMat_orth_general, hNormR, smul_smul]
-  norm_num
+  constructor
+  · rw [Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
+      (quatRightMat_orth_general _ _ _ _).1, hN, smul_smul]
+    norm_num
+  · rw [Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
+      (quatRightMat_orth_general _ _ _ _).2, hN, smul_smul]
+    norm_num
+
+private theorem quatLeftMat_mulVec_eval (w x y z : ℝ) (k : Fin 4 → ℝ) :
+    (quatLeftMat w x y z).mulVec k 0 = w * k 0 - x * k 1 - y * k 2 - z * k 3 ∧
+    (quatLeftMat w x y z).mulVec k 1 = x * k 0 + w * k 1 - z * k 2 + y * k 3 ∧
+    (quatLeftMat w x y z).mulVec k 2 = y * k 0 + z * k 1 + w * k 2 - x * k 3 ∧
+    (quatLeftMat w x y z).mulVec k 3 = z * k 0 - y * k 1 + x * k 2 + w * k 3 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, quatLeftMat] <;> ring
+
+private theorem quatRightMat_mulVec_eval (w x y z : ℝ) (k : Fin 4 → ℝ) :
+    (quatRightMat w x y z).mulVec k 0 = w * k 0 - x * k 1 - y * k 2 - z * k 3 ∧
+    (quatRightMat w x y z).mulVec k 1 = x * k 0 + w * k 1 + z * k 2 - y * k 3 ∧
+    (quatRightMat w x y z).mulVec k 2 = y * k 0 - z * k 1 + w * k 2 + x * k 3 ∧
+    (quatRightMat w x y z).mulVec k 3 = z * k 0 + y * k 1 - x * k 2 + w * k 3 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, quatRightMat] <;> ring
+
+private theorem d4HarmonicP6_smul (c : ℝ) (k : Fin 4 → ℝ) :
+    d4HarmonicP6 (c • k) = c ^ 6 * d4HarmonicP6 k := by
+  simp only [d4HarmonicP6, Pi.smul_apply, smul_eq_mul]
+  ring
+
+private theorem d4HarmonicP6_hurwitz2T_left_half (sa sb sc sd : ℝ)
+    (ha : sa ^ 2 = 1) (hb : sb ^ 2 = 1) (hc : sc ^ 2 = 1) (hd : sd ^ 2 = 1) (k : Fin 4 → ℝ) :
+    d4HarmonicP6 (((1 / 2 : ℝ) • quatLeftMat sa sb sc sd).mulVec k) = d4HarmonicP6 k := by
+  rw [Matrix.smul_mulVec, d4HarmonicP6_smul]
+  obtain ⟨h0, h1, h2, h3⟩ := quatLeftMat_mulVec_eval sa sb sc sd k
+  unfold d4HarmonicP6
+  rw [h0, h1, h2, h3]
+  rcases sq_eq_one_iff.mp ha with rfl | rfl <;>
+  rcases sq_eq_one_iff.mp hb with rfl | rfl <;>
+  rcases sq_eq_one_iff.mp hc with rfl | rfl <;>
+  rcases sq_eq_one_iff.mp hd with rfl | rfl <;> ring
+
+private theorem d4HarmonicP6_hurwitz2T_right_half (sa sb sc sd : ℝ)
+    (ha : sa ^ 2 = 1) (hb : sb ^ 2 = 1) (hc : sc ^ 2 = 1) (hd : sd ^ 2 = 1) (k : Fin 4 → ℝ) :
+    d4HarmonicP6 (((1 / 2 : ℝ) • quatRightMat sa sb sc sd).mulVec k) = d4HarmonicP6 k := by
+  rw [Matrix.smul_mulVec, d4HarmonicP6_smul]
+  obtain ⟨h0, h1, h2, h3⟩ := quatRightMat_mulVec_eval sa sb sc sd k
+  unfold d4HarmonicP6
+  rw [h0, h1, h2, h3]
+  rcases sq_eq_one_iff.mp ha with rfl | rfl <;>
+  rcases sq_eq_one_iff.mp hb with rfl | rfl <;>
+  rcases sq_eq_one_iff.mp hc with rfl | rfl <;>
+  rcases sq_eq_one_iff.mp hd with rfl | rfl <;> ring
 
 private theorem d4HarmonicP6_hurwitz2TLeft (i : Fin 24) (k : Fin 4 → ℝ) :
     d4HarmonicP6 ((hurwitz2TLeftMat i).mulVec k) = d4HarmonicP6 k := by
-  fin_cases i <;>
-    simp only [d4HarmonicP6, Matrix.mulVec, dotProduct, Fin.sum_univ_four, hurwitz2TLeftMat,
-      hurwitz2T, quatLeftMat, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply, Matrix.cons_val',
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, Int.cast_zero,
-      Int.cast_one, Int.cast_neg, Int.cast_ofNat] <;>
-    ring
+  fin_cases i
+  · -- ±1, ±i, ±j, ±k (8 axial units)
+    unfold hurwitz2TLeftMat hurwitz2T
+    rw [Matrix.smul_mulVec, d4HarmonicP6_smul]
+    obtain ⟨h0, h1, h2, h3⟩ := quatLeftMat_mulVec_eval 2 0 0 0 k
+    unfold d4HarmonicP6; simp only [Int.cast_ofNat, Int.cast_zero] at *; rw [h0, h1, h2, h3]; ring
+  · unfold hurwitz2TLeftMat hurwitz2T
+    rw [Matrix.smul_mulVec, d4HarmonicP6_smul]
+    obtain ⟨h0, h1, h2, h3⟩ := quatLeftMat_mulVec_eval (-2) 0 0 0 k
+    unfold d4HarmonicP6; simp only [Int.cast_neg, Int.cast_ofNat, Int.cast_zero] at *; rw [h0, h1, h2, h3]; ring
+  · unfold hurwitz2TLeftMat hurwitz2T
+    rw [Matrix.smul_mulVec, d4HarmonicP6_smul]
+    obtain ⟨h0, h1, h2, h3⟩ := quatLeftMat_mulVec_eval 0 2 0 0 k
+    unfold d4HarmonicP6; simp only [Int.cast_ofNat, Int.cast_zero] at *; rw [h0, h1, h2, h3]; ring
+  · unfold hurwitz2TLeftMat hurwitz2T
+    rw [Matrix.smul_mulVec, d4HarmonicP6_smul]
+    obtain ⟨h0, h1, h2, h3⟩ := quatLeftMat_mulVec_eval 0 (-2) 0 0 k
+    unfold d4HarmonicP6; simp only [Int.cast_neg, Int.cast_ofNat, Int.cast_zero] at *; rw [h0, h1, h2, h3]; ring
+  · unfold hurwitz2TLeftMat hurwitz2T
+    rw [Matrix.smul_mulVec, d4HarmonicP6_smul]
+    obtain ⟨h0, h1, h2, h3⟩ := quatLeftMat_mulVec_eval 0 0 2 0 k
+    unfold d4HarmonicP6; simp only [Int.cast_ofNat, Int.cast_zero] at *; rw [h0, h1, h2, h3]; ring
+  · unfold hurwitz2TLeftMat hurwitz2T
+    rw [Matrix.smul_mulVec, d4HarmonicP6_smul]
+    obtain ⟨h0, h1, h2, h3⟩ := quatLeftMat_mulVec_eval 0 0 (-2) 0 k
+    unfold d4HarmonicP6; simp only [Int.cast_neg, Int.cast_ofNat, Int.cast_zero] at *; rw [h0, h1, h2, h3]; ring
+  · unfold hurwitz2TLeftMat hurwitz2T
+    rw [Matrix.smul_mulVec, d4HarmonicP6_smul]
+    obtain ⟨h0, h1, h2, h3⟩ := quatLeftMat_mulVec_eval 0 0 0 2 k
+    unfold d4HarmonicP6; simp only [Int.cast_ofNat, Int.cast_zero] at *; rw [h0, h1, h2, h3]; ring
+  · unfold hurwitz2TLeftMat hurwitz2T
+    rw [Matrix.smul_mulVec, d4HarmonicP6_smul]
+    obtain ⟨h0, h1, h2, h3⟩ := quatLeftMat_mulVec_eval 0 0 0 (-2) k
+    unfold d4HarmonicP6; simp only [Int.cast_neg, Int.cast_ofNat, Int.cast_zero] at *; rw [h0, h1, h2, h3]; ring
+  all_goals
+    unfold hurwitz2TLeftMat hurwitz2T
+    dsimp only
+    simp only [Int.cast_one, Int.cast_neg]
+    exact d4HarmonicP6_hurwitz2T_left_half _ _ _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num) k
 
 private theorem d4HarmonicP6_hurwitz2TRight (i : Fin 24) (k : Fin 4 → ℝ) :
     d4HarmonicP6 ((hurwitz2TRightMat i).mulVec k) = d4HarmonicP6 k := by
-  fin_cases i <;>
-    simp only [d4HarmonicP6, Matrix.mulVec, dotProduct, Fin.sum_univ_four, hurwitz2TRightMat,
-      hurwitz2T, quatRightMat, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply, Matrix.cons_val',
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, Int.cast_zero,
-      Int.cast_one, Int.cast_neg, Int.cast_ofNat] <;>
-    ring
+  fin_cases i
+  · unfold hurwitz2TRightMat hurwitz2T
+    rw [Matrix.smul_mulVec, d4HarmonicP6_smul]
+    obtain ⟨h0, h1, h2, h3⟩ := quatRightMat_mulVec_eval 2 0 0 0 k
+    unfold d4HarmonicP6; simp only [Int.cast_ofNat, Int.cast_zero] at *; rw [h0, h1, h2, h3]; ring
+  · unfold hurwitz2TRightMat hurwitz2T
+    rw [Matrix.smul_mulVec, d4HarmonicP6_smul]
+    obtain ⟨h0, h1, h2, h3⟩ := quatRightMat_mulVec_eval (-2) 0 0 0 k
+    unfold d4HarmonicP6; simp only [Int.cast_neg, Int.cast_ofNat, Int.cast_zero] at *; rw [h0, h1, h2, h3]; ring
+  · unfold hurwitz2TRightMat hurwitz2T
+    rw [Matrix.smul_mulVec, d4HarmonicP6_smul]
+    obtain ⟨h0, h1, h2, h3⟩ := quatRightMat_mulVec_eval 0 2 0 0 k
+    unfold d4HarmonicP6; simp only [Int.cast_ofNat, Int.cast_zero] at *; rw [h0, h1, h2, h3]; ring
+  · unfold hurwitz2TRightMat hurwitz2T
+    rw [Matrix.smul_mulVec, d4HarmonicP6_smul]
+    obtain ⟨h0, h1, h2, h3⟩ := quatRightMat_mulVec_eval 0 (-2) 0 0 k
+    unfold d4HarmonicP6; simp only [Int.cast_neg, Int.cast_ofNat, Int.cast_zero] at *; rw [h0, h1, h2, h3]; ring
+  · unfold hurwitz2TRightMat hurwitz2T
+    rw [Matrix.smul_mulVec, d4HarmonicP6_smul]
+    obtain ⟨h0, h1, h2, h3⟩ := quatRightMat_mulVec_eval 0 0 2 0 k
+    unfold d4HarmonicP6; simp only [Int.cast_ofNat, Int.cast_zero] at *; rw [h0, h1, h2, h3]; ring
+  · unfold hurwitz2TRightMat hurwitz2T
+    rw [Matrix.smul_mulVec, d4HarmonicP6_smul]
+    obtain ⟨h0, h1, h2, h3⟩ := quatRightMat_mulVec_eval 0 0 (-2) 0 k
+    unfold d4HarmonicP6; simp only [Int.cast_neg, Int.cast_ofNat, Int.cast_zero] at *; rw [h0, h1, h2, h3]; ring
+  · unfold hurwitz2TRightMat hurwitz2T
+    rw [Matrix.smul_mulVec, d4HarmonicP6_smul]
+    obtain ⟨h0, h1, h2, h3⟩ := quatRightMat_mulVec_eval 0 0 0 2 k
+    unfold d4HarmonicP6; simp only [Int.cast_ofNat, Int.cast_zero] at *; rw [h0, h1, h2, h3]; ring
+  · unfold hurwitz2TRightMat hurwitz2T
+    rw [Matrix.smul_mulVec, d4HarmonicP6_smul]
+    obtain ⟨h0, h1, h2, h3⟩ := quatRightMat_mulVec_eval 0 0 0 (-2) k
+    unfold d4HarmonicP6; simp only [Int.cast_neg, Int.cast_ofNat, Int.cast_zero] at *; rw [h0, h1, h2, h3]; ring
+  all_goals
+    unfold hurwitz2TRightMat hurwitz2T
+    dsimp only
+    simp only [Int.cast_one, Int.cast_neg]
+    exact d4HarmonicP6_hurwitz2T_right_half _ _ _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num) k
 
 private theorem wf4Mem_orth_and_invariance (M : Matrix (Fin 4) (Fin 4) ℝ) (hM : WF4Mem M) :
     (Mᵀ * M = 1 ∧ M * Mᵀ = 1) ∧ ∀ k : Fin 4 → ℝ, d4HarmonicP6 (M.mulVec k) = d4HarmonicP6 k := by
@@ -408,23 +682,17 @@ private theorem wf4Mem_orth_and_invariance (M : Matrix (Fin 4) (Fin 4) ℝ) (hM 
   | one =>
     refine ⟨⟨by simp, by simp⟩, fun k => by simp⟩
   | signedPerm σ s hs =>
-    have hL := signedPermMat_orth σ s hs
-    have hR : signedPermMat σ s * (signedPermMat σ s)ᵀ = 1 := Matrix.mul_eq_one_comm.mp hL
-    exact ⟨⟨hL, hR⟩, d4HarmonicP6_signedPerm σ s hs⟩
+    exact ⟨⟨signedPermMat_orth_left σ s hs, signedPermMat_orth_right σ s hs⟩,
+      d4HarmonicP6_signedPerm σ s hs⟩
   | hadamard =>
-    have hL := hadamard4R_orth
-    exact ⟨⟨hL, Matrix.mul_eq_one_comm.mp hL⟩, d4HarmonicP6_hadamard4R⟩
+    exact ⟨hadamard4R_orth, d4HarmonicP6_hadamard4R⟩
   | reflectH =>
-    have hL := wf4ReflectHR_orth
-    exact ⟨⟨hL, Matrix.mul_eq_one_comm.mp hL⟩, d4HarmonicP6_wf4ReflectHR⟩
+    exact ⟨wf4ReflectHR_orth, d4HarmonicP6_wf4ReflectHR⟩
   | left2T i =>
-    have hL := hurwitz2TLeftMat_orth i
-    exact ⟨⟨hL, Matrix.mul_eq_one_comm.mp hL⟩, d4HarmonicP6_hurwitz2TLeft i⟩
+    exact ⟨hurwitz2TLeftMat_orth i, d4HarmonicP6_hurwitz2TLeft i⟩
   | right2T i =>
-    have hL := hurwitz2TRightMat_orth i
-    exact ⟨⟨hL, Matrix.mul_eq_one_comm.mp hL⟩, d4HarmonicP6_hurwitz2TRight i⟩
-  | mul _ _ ihA ihB =>
-    rename_i A B
+    exact ⟨hurwitz2TRightMat_orth i, d4HarmonicP6_hurwitz2TRight i⟩
+  | @mul A B _ _ ihA ihB =>
     rcases ihA with ⟨⟨hAL, hAR⟩, hAP⟩
     rcases ihB with ⟨⟨hBL, hBR⟩, hBP⟩
     refine ⟨⟨?_, ?_⟩, fun k => ?_⟩
@@ -439,8 +707,7 @@ private theorem wf4Mem_orth_and_invariance (M : Matrix (Fin 4) (Fin 4) ℝ) (hM 
         _ = A * Aᵀ := by rw [Matrix.mul_one]
         _ = 1 := hAR
     · rw [← Matrix.mulVec_mulVec, hAP, hBP]
-  | transpose _ ihA =>
-    rename_i A
+  | @transpose A _ ihA =>
     rcases ihA with ⟨⟨hAL, hAR⟩, hAP⟩
     refine ⟨⟨by rw [Matrix.transpose_transpose]; exact hAR,
              by rw [Matrix.transpose_transpose]; exact hAL⟩, fun k => ?_⟩
@@ -494,32 +761,24 @@ theorem thm_sdlc_d4_degree6_harmonic_anisotropy_and_wf4_floor :
     exact root24_sum_dot_pow6_eq k
   · intro R _ k
     exact ⟨fun μ h => d4HarmonicP6_second_diff μ k h, d4HarmonicP6_laplacian_zero k⟩
-  · have hEdge :
+  · have hpEdge : d4HarmonicP6 (kEdge4 (R := ℚ)) = -8 := by
+      simp [d4HarmonicP6, kEdge4]; norm_num
+    have hpAxis : d4HarmonicP6 (kAxis4 (R := ℚ)) = 1 := by
+      simp [d4HarmonicP6, kAxis4]
+    have hnEdge : (∑ μ : Fin 4, (kEdge4 (R := ℚ) μ) ^ 2) = 2 := by
+      rw [Fin.sum_univ_four]; simp [kEdge4]; norm_num
+    have hnAxis : (∑ μ : Fin 4, (kAxis4 (R := ℚ) μ) ^ 2) = 1 := by
+      rw [Fin.sum_univ_four]; simp [kAxis4]
+    have hEdge :
         (∑ r : Fin 24, (∑ μ : Fin 4, (root24 r μ : ℚ) * kEdge4 μ) ^ 6) = 144 := by
       have h := root24_sum_dot_pow6_eq (kEdge4 (R := ℚ))
-      have hp : d4HarmonicP6 (kEdge4 (R := ℚ)) = -8 := by
-        simp [d4HarmonicP6, kEdge4]
-      have hn : (∑ μ : Fin 4, (kEdge4 (R := ℚ) μ) ^ 2) = 2 := by
-        simp [Fin.sum_univ_four, kEdge4]
-      rw [hp, hn] at h
+      rw [hpEdge, hnEdge] at h
       linarith
     have hAxis :
         (∑ r : Fin 24, (∑ μ : Fin 4, (root24 r μ : ℚ) * kAxis4 μ) ^ 6) = 12 := by
       have h := root24_sum_dot_pow6_eq (kAxis4 (R := ℚ))
-      have hp : d4HarmonicP6 (kAxis4 (R := ℚ)) = 1 := by
-        simp [d4HarmonicP6, kAxis4]
-      have hn : (∑ μ : Fin 4, (kAxis4 (R := ℚ) μ) ^ 2) = 1 := by
-        simp [Fin.sum_univ_four, kAxis4]
-      rw [hp, hn] at h
+      rw [hpAxis, hnAxis] at h
       linarith
-    have hnEdge : (∑ μ : Fin 4, (kEdge4 (R := ℚ) μ) ^ 2) = 2 := by
-      simp [Fin.sum_univ_four, kEdge4]
-    have hnAxis : (∑ μ : Fin 4, (kAxis4 (R := ℚ) μ) ^ 2) = 1 := by
-      simp [Fin.sum_univ_four, kAxis4]
-    have hpEdge : d4HarmonicP6 (kEdge4 (R := ℚ)) = -8 := by
-      simp [d4HarmonicP6, kEdge4]
-    have hpAxis : d4HarmonicP6 (kAxis4 (R := ℚ)) = 1 := by
-      simp [d4HarmonicP6, kAxis4]
     rw [hEdge, hAxis, hnEdge, hnAxis]
     exact ⟨by norm_num, by norm_num, by norm_num, hpEdge, hpAxis⟩
   · refine ⟨wf4Mem_orth_and_invariance, ?_⟩
@@ -550,12 +809,34 @@ def imagRightMat {R : Type*} [CommRing R] (b : Fin 3) : Matrix (Fin 4) (Fin 4) R
 def sym2BasisMat {R : Type*} [CommRing R] (a b : Fin 3) : Matrix (Fin 4) (Fin 4) R :=
   imagLeftMat a * imagRightMat b
 
+/-- Explicit integer lookup table for `E_{a,b} = L_a R_b` (`a, b in {0, 1, 2}`). -/
+def sym2BasisEntry (a b : Fin 3) (i j : Fin 4) : ℤ :=
+  match a.val, b.val, i.val, j.val with
+  | 0, 0, 0, 0 => -1 | 0, 0, 1, 1 => -1 | 0, 0, 2, 2 => 1  | 0, 0, 3, 3 => 1
+  | 0, 1, 0, 3 => 1  | 0, 1, 1, 2 => -1 | 0, 1, 2, 1 => -1 | 0, 1, 3, 0 => 1
+  | 0, 2, 0, 2 => -1 | 0, 2, 1, 3 => -1 | 0, 2, 2, 0 => -1 | 0, 2, 3, 1 => -1
+  | 1, 0, 0, 3 => -1 | 1, 0, 1, 2 => -1 | 1, 0, 2, 1 => -1 | 1, 0, 3, 0 => -1
+  | 1, 1, 0, 0 => -1 | 1, 1, 1, 1 => 1  | 1, 1, 2, 2 => -1 | 1, 1, 3, 3 => 1
+  | 1, 2, 0, 1 => 1  | 1, 2, 1, 0 => 1  | 1, 2, 2, 3 => -1 | 1, 2, 3, 2 => -1
+  | 2, 0, 0, 2 => 1  | 2, 0, 1, 3 => -1 | 2, 0, 2, 0 => 1  | 2, 0, 3, 1 => -1
+  | 2, 1, 0, 1 => -1 | 2, 1, 1, 0 => -1 | 2, 1, 2, 3 => -1 | 2, 1, 3, 2 => -1
+  | 2, 2, 0, 0 => -1 | 2, 2, 1, 1 => 1  | 2, 2, 2, 2 => 1  | 2, 2, 3, 3 => -1
+  | _, _, _, _ => 0
+
 /-- Unnormalized `SO(3)` adjoint matrix `N(q) Ad(q)` of quaternion `q = w + x i + y j + z k`,
     whose `(c, a)` entry is the `c`-component of `q e_a conj(q)`. -/
 def adQuatUnnorm {R : Type*} [CommRing R] (w x y z : R) : Matrix (Fin 3) (Fin 3) R :=
-  !![w ^ 2 + x ^ 2 - y ^ 2 - z ^ 2, 2 * (x * y - w * z),           2 * (x * z + w * y);
-     2 * (x * y + w * z),           w ^ 2 - x ^ 2 + y ^ 2 - z ^ 2, 2 * (y * z - w * x);
-     2 * (x * z - w * y),           2 * (y * z + w * x),           w ^ 2 - x ^ 2 - y ^ 2 + z ^ 2]
+  Matrix.of fun r c : Fin 3 =>
+    match r.val, c.val with
+    | 0, 0 => w ^ 2 + x ^ 2 - y ^ 2 - z ^ 2
+    | 0, 1 => 2 * (x * y - w * z)
+    | 0, 2 => 2 * (x * z + w * y)
+    | 1, 0 => 2 * (x * y + w * z)
+    | 1, 1 => w ^ 2 - x ^ 2 + y ^ 2 - z ^ 2
+    | 1, 2 => 2 * (y * z - w * x)
+    | 2, 0 => 2 * (x * z - w * y)
+    | 2, 1 => 2 * (y * z + w * x)
+    | _, _ => w ^ 2 - x ^ 2 - y ^ 2 + z ^ 2
 
 /-- Normalized `SO(3)` adjoint rotation matrix `Ad(q) = (1 / N(q)) (N(q) Ad(q))` over `R`. -/
 noncomputable def adQuatR (w x y z : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
@@ -564,6 +845,31 @@ noncomputable def adQuatR (w x y z : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
 /-- Normalized `SO(4)` left-multiplication matrix `R_q = (1 / sqrt(N(q))) L_q` for `q = a + b i`. -/
 noncomputable def axisRotMat (a b : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   (1 / Real.sqrt (a ^ 2 + b ^ 2)) • quatLeftMat a b 0 0
+
+private theorem sym2BasisMat_eq_entry_a0 (b : Fin 3) (i j : Fin 4) :
+    sym2BasisMat (R := ℝ) 0 b i j = (sym2BasisEntry 0 b i j : ℝ) := by
+  fin_cases b <;> fin_cases i <;> fin_cases j <;>
+    simp [sym2BasisMat, imagLeftMat, imagRightMat, quatLeftMat, quatRightMat,
+      Matrix.mul_apply, Fin.sum_univ_four, sym2BasisEntry]
+
+private theorem sym2BasisMat_eq_entry_a1 (b : Fin 3) (i j : Fin 4) :
+    sym2BasisMat (R := ℝ) 1 b i j = (sym2BasisEntry 1 b i j : ℝ) := by
+  fin_cases b <;> fin_cases i <;> fin_cases j <;>
+    simp [sym2BasisMat, imagLeftMat, imagRightMat, quatLeftMat, quatRightMat,
+      Matrix.mul_apply, Fin.sum_univ_four, sym2BasisEntry]
+
+private theorem sym2BasisMat_eq_entry_a2 (b : Fin 3) (i j : Fin 4) :
+    sym2BasisMat (R := ℝ) 2 b i j = (sym2BasisEntry 2 b i j : ℝ) := by
+  fin_cases b <;> fin_cases i <;> fin_cases j <;>
+    simp [sym2BasisMat, imagLeftMat, imagRightMat, quatLeftMat, quatRightMat,
+      Matrix.mul_apply, Fin.sum_univ_four, sym2BasisEntry]
+
+private theorem sym2BasisMat_eq_entry_real (a b : Fin 3) (i j : Fin 4) :
+    sym2BasisMat (R := ℝ) a b i j = (sym2BasisEntry a b i j : ℝ) := by
+  fin_cases a
+  · exact sym2BasisMat_eq_entry_a0 b i j
+  · exact sym2BasisMat_eq_entry_a1 b i j
+  · exact sym2BasisMat_eq_entry_a2 b i j
 
 private theorem sym2BasisMat_symm_int :
     ∀ a b : Fin 3, (sym2BasisMat (R := ℤ) a b)ᵀ = sym2BasisMat (R := ℤ) a b := by
@@ -579,26 +885,10 @@ private theorem sym2BasisMat_orth_int :
         if a = c ∧ b = d then 4 else 0 := by
   decide
 
-private theorem sym2BasisMat_symm_real (a b : Fin 3) :
-    (sym2BasisMat (R := ℝ) a b)ᵀ = sym2BasisMat (R := ℝ) a b := by
-  fin_cases a <;> fin_cases b <;>
-    ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [sym2BasisMat, imagLeftMat, imagRightMat, quatLeftMat, quatRightMat,
-      Matrix.mul_apply, Fin.sum_univ_four]
-
-private theorem sym2BasisMat_trace_real (a b : Fin 3) :
-    (sym2BasisMat (R := ℝ) a b).trace = 0 := by
-  fin_cases a <;> fin_cases b <;>
-    simp [sym2BasisMat, imagLeftMat, imagRightMat, quatLeftMat, quatRightMat,
-      Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_four]
-
-private theorem sym2BasisMat_orth_real (a b c d : Fin 3) :
-    (sym2BasisMat (R := ℝ) a b * sym2BasisMat (R := ℝ) c d).trace =
-      if a = c ∧ b = d then 4 else 0 := by
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
-    simp [sym2BasisMat, imagLeftMat, imagRightMat, quatLeftMat, quatRightMat,
-      Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_four] <;>
-    norm_num
+private theorem sym2_trace_basis (M : Matrix (Fin 4) (Fin 4) ℝ) (a b : Fin 3) :
+    (M * sym2BasisMat (R := ℝ) a b).trace =
+      ∑ i : Fin 4, ∑ j : Fin 4, M i j * (sym2BasisEntry a b j i : ℝ) := by
+  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, sym2BasisMat_eq_entry_real]
 
 private theorem sym2_traceless_expand (M : Matrix (Fin 4) (Fin 4) ℝ)
     (hSym : Mᵀ = M) (hTr : M.trace = 0) :
@@ -610,25 +900,67 @@ private theorem sym2_traceless_expand (M : Matrix (Fin 4) (Fin 4) ℝ)
     simpa only [Matrix.transpose_apply] using hij
   have hTrExp : M 0 0 + M 1 1 + M 2 2 + M 3 3 = 0 := by
     simpa only [Matrix.trace, Matrix.diag, Fin.sum_univ_four] using hTr
+  have hT00 : (M * sym2BasisMat (R := ℝ) 0 0).trace = -M 0 0 - M 1 1 + M 2 2 + M 3 3 := by
+    rw [sym2_trace_basis]; simp [Fin.sum_univ_four, sym2BasisEntry]; ring
+  have hT01 : (M * sym2BasisMat (R := ℝ) 0 1).trace = 2 * M 0 3 - 2 * M 1 2 := by
+    rw [sym2_trace_basis]; simp [Fin.sum_univ_four, sym2BasisEntry, hS 0 3, hS 1 2]; ring
+  have hT02 : (M * sym2BasisMat (R := ℝ) 0 2).trace = -2 * M 0 2 - 2 * M 1 3 := by
+    rw [sym2_trace_basis]; simp [Fin.sum_univ_four, sym2BasisEntry, hS 0 2, hS 1 3]; ring
+  have hT10 : (M * sym2BasisMat (R := ℝ) 1 0).trace = -2 * M 0 3 - 2 * M 1 2 := by
+    rw [sym2_trace_basis]; simp [Fin.sum_univ_four, sym2BasisEntry, hS 0 3, hS 1 2]; ring
+  have hT11 : (M * sym2BasisMat (R := ℝ) 1 1).trace = -M 0 0 + M 1 1 - M 2 2 + M 3 3 := by
+    rw [sym2_trace_basis]; simp [Fin.sum_univ_four, sym2BasisEntry]; ring
+  have hT12 : (M * sym2BasisMat (R := ℝ) 1 2).trace = 2 * M 0 1 - 2 * M 2 3 := by
+    rw [sym2_trace_basis]; simp [Fin.sum_univ_four, sym2BasisEntry, hS 0 1, hS 2 3]; ring
+  have hT20 : (M * sym2BasisMat (R := ℝ) 2 0).trace = 2 * M 0 2 - 2 * M 1 3 := by
+    rw [sym2_trace_basis]; simp [Fin.sum_univ_four, sym2BasisEntry, hS 0 2, hS 1 3]; ring
+  have hT21 : (M * sym2BasisMat (R := ℝ) 2 1).trace = -2 * M 0 1 - 2 * M 2 3 := by
+    rw [sym2_trace_basis]; simp [Fin.sum_univ_four, sym2BasisEntry, hS 0 1, hS 2 3]; ring
+  have hT22 : (M * sym2BasisMat (R := ℝ) 2 2).trace = -M 0 0 + M 1 1 + M 2 2 - M 3 3 := by
+    rw [sym2_trace_basis]; simp [Fin.sum_univ_four, sym2BasisEntry]; ring
   ext i j
-  simp only [Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul, Fin.sum_univ_three]
+  simp only [Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul, Fin.sum_univ_three,
+    hT00, hT01, hT02, hT10, hT11, hT12, hT20, hT21, hT22, sym2BasisMat_eq_entry_real]
   fin_cases i <;> fin_cases j <;>
-    simp only [sym2BasisMat, imagLeftMat, imagRightMat, quatLeftMat, quatRightMat,
-      Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_four,
-      Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_fin_one, hS] <;>
-    linear_combination (1 / 4 : ℝ) * hTrExp <|> ring
+    simp only [sym2BasisEntry, Int.cast_zero, Int.cast_one, Int.cast_neg] <;>
+    (try rw [hS 0 1]) <;> (try rw [hS 0 2]) <;> (try rw [hS 0 3]) <;>
+    (try rw [hS 1 2]) <;> (try rw [hS 1 3]) <;> (try rw [hS 2 3]) <;>
+    first | ring | linear_combination (1 / 4 : ℝ) * hTrExp
+
+private theorem quatLeftMat_intertwine_a0 (w x y z : ℝ) (b : Fin 3) :
+    quatLeftMat w x y z * sym2BasisMat (R := ℝ) 0 b * (quatLeftMat w x y z)ᵀ =
+      ∑ c : Fin 3, adQuatUnnorm w x y z c 0 • sym2BasisMat (R := ℝ) c b := by
+  ext i j
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.sum_apply, Matrix.smul_apply,
+    smul_eq_mul, Fin.sum_univ_four, Fin.sum_univ_three, sym2BasisMat_eq_entry_real]
+  fin_cases b <;> fin_cases i <;> fin_cases j <;>
+    simp [quatLeftMat, adQuatUnnorm, sym2BasisEntry] <;> ring
+
+private theorem quatLeftMat_intertwine_a1 (w x y z : ℝ) (b : Fin 3) :
+    quatLeftMat w x y z * sym2BasisMat (R := ℝ) 1 b * (quatLeftMat w x y z)ᵀ =
+      ∑ c : Fin 3, adQuatUnnorm w x y z c 1 • sym2BasisMat (R := ℝ) c b := by
+  ext i j
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.sum_apply, Matrix.smul_apply,
+    smul_eq_mul, Fin.sum_univ_four, Fin.sum_univ_three, sym2BasisMat_eq_entry_real]
+  fin_cases b <;> fin_cases i <;> fin_cases j <;>
+    simp [quatLeftMat, adQuatUnnorm, sym2BasisEntry] <;> ring
+
+private theorem quatLeftMat_intertwine_a2 (w x y z : ℝ) (b : Fin 3) :
+    quatLeftMat w x y z * sym2BasisMat (R := ℝ) 2 b * (quatLeftMat w x y z)ᵀ =
+      ∑ c : Fin 3, adQuatUnnorm w x y z c 2 • sym2BasisMat (R := ℝ) c b := by
+  ext i j
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.sum_apply, Matrix.smul_apply,
+    smul_eq_mul, Fin.sum_univ_four, Fin.sum_univ_three, sym2BasisMat_eq_entry_real]
+  fin_cases b <;> fin_cases i <;> fin_cases j <;>
+    simp [quatLeftMat, adQuatUnnorm, sym2BasisEntry] <;> ring
 
 private theorem quatLeftMat_intertwine_unnorm (w x y z : ℝ) (a b : Fin 3) :
     quatLeftMat w x y z * sym2BasisMat (R := ℝ) a b * (quatLeftMat w x y z)ᵀ =
       ∑ c : Fin 3, adQuatUnnorm w x y z c a • sym2BasisMat (R := ℝ) c b := by
-  fin_cases a <;> fin_cases b <;>
-    ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.sum_apply, Matrix.smul_apply,
-      smul_eq_mul, Fin.sum_univ_four, Fin.sum_univ_three, sym2BasisMat, imagLeftMat, imagRightMat,
-      quatLeftMat, quatRightMat, adQuatUnnorm, Matrix.of_apply, Matrix.cons_val',
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] <;>
-    ring
+  fin_cases a
+  · exact quatLeftMat_intertwine_a0 w x y z b
+  · exact quatLeftMat_intertwine_a1 w x y z b
+  · exact quatLeftMat_intertwine_a2 w x y z b
 
 private theorem quatLeftMat_intertwine (w x y z : ℝ)
     (hN : w ^ 2 + x ^ 2 + y ^ 2 + z ^ 2 ≠ 0) (a b : Fin 3) :
@@ -645,10 +977,9 @@ private theorem axisQuat_fixes_E_i (a b : ℝ) (bIdx : Fin 3) :
     quatLeftMat a b 0 0 * sym2BasisMat (R := ℝ) 0 bIdx * (quatLeftMat a b 0 0)ᵀ =
       (a ^ 2 + b ^ 2) • sym2BasisMat (R := ℝ) 0 bIdx := by
   rw [quatLeftMat_intertwine_unnorm, Fin.sum_univ_three]
-  simp only [adQuatUnnorm, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_fin_one]
   ext i j
-  simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+  simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, adQuatUnnorm, Matrix.of_apply,
+    Fin.val_zero, Fin.val_one, Fin.val_two]
   ring
 
 private theorem axisRotMat_orth (a b : ℝ) (hPos : 0 < a ^ 2 + b ^ 2) :
@@ -657,7 +988,7 @@ private theorem axisRotMat_orth (a b : ℝ) (hPos : 0 < a ^ 2 + b ^ 2) :
   have hSq : Real.sqrt (a ^ 2 + b ^ 2) ^ 2 = a ^ 2 + b ^ 2 := Real.sq_sqrt (le_of_lt hPos)
   have hNe : a ^ 2 + b ^ 2 ≠ 0 := ne_of_gt hPos
   rw [Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-    quatLeftMat_orth_general, smul_smul]
+    (quatLeftMat_orth_general a b 0 0).1, smul_smul]
   have hCoeff : (1 / Real.sqrt (a ^ 2 + b ^ 2)) * (1 / Real.sqrt (a ^ 2 + b ^ 2)) *
       (a ^ 2 + b ^ 2 + 0 ^ 2 + 0 ^ 2) = 1 := by
     have hMul : (1 / Real.sqrt (a ^ 2 + b ^ 2)) * (1 / Real.sqrt (a ^ 2 + b ^ 2)) =
@@ -667,6 +998,10 @@ private theorem axisRotMat_orth (a b : ℝ) (hPos : 0 < a ^ 2 + b ^ 2) :
     field_simp [hNe]
     ring
   rw [hCoeff, one_smul]
+
+private theorem smul_conj_eq {n : ℕ} (c : ℝ) (A M : Matrix (Fin n) (Fin n) ℝ) :
+    (c • A) * M * (c • A)ᵀ = (c * c) • (A * M * Aᵀ) := by
+  rw [Matrix.transpose_smul, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
 
 private theorem axisRotMat_fixes_E_i_pow (a b : ℝ) (hPos : 0 < a ^ 2 + b ^ 2) (bIdx : Fin 3) :
     ∀ t : ℕ, (axisRotMat a b ^ t) * sym2BasisMat (R := ℝ) 0 bIdx * (axisRotMat a b ^ t)ᵀ =
@@ -689,8 +1024,7 @@ private theorem axisRotMat_fixes_E_i_pow (a b : ℝ) (hPos : 0 < a ^ 2 + b ^ 2) 
   unfold axisRotMat
   have hSq : Real.sqrt (a ^ 2 + b ^ 2) ^ 2 = a ^ 2 + b ^ 2 := Real.sq_sqrt (le_of_lt hPos)
   have hNe : a ^ 2 + b ^ 2 ≠ 0 := ne_of_gt hPos
-  rw [Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-    axisQuat_fixes_E_i, smul_smul]
+  rw [smul_conj_eq, axisQuat_fixes_E_i, smul_smul]
   have hCoeff :
       (1 / Real.sqrt (a ^ 2 + b ^ 2)) * (1 / Real.sqrt (a ^ 2 + b ^ 2)) * (a ^ 2 + b ^ 2) = 1 := by
     have hMul : (1 / Real.sqrt (a ^ 2 + b ^ 2)) * (1 / Real.sqrt (a ^ 2 + b ^ 2)) =
@@ -764,7 +1098,7 @@ theorem thm_sdlc_sym2_su2_decomp_and_single_generator_hurwitz_obstruction :
 /-! ## Section 3: Exact `S_5` Hurwitz Hecke Contraction on `Sym^2_0(R^4)` and `P_6` vs 1D Weyl Ceiling -/
 
 /-- Exact integer coordinates of the 6 norm-5 Hurwitz Hecke generators
-    `S_5 = {1 +/- 2i, 1 +/- 2j, 1 +/- 2k}`. -/
+    `S_5 = {1 ± 2i, 1 ± 2j, 1 ± 2k}`. -/
 def s5Quat (i : Fin 6) : ℝ × ℝ × ℝ × ℝ :=
   match i.val with
   | 0 => (1,  2,  0,  0)
@@ -801,7 +1135,7 @@ private theorem s5RotMat_orth_and_det (i : Fin 6) :
   constructor
   · unfold s5RotMat s5LeftMat s5Quat
     rw [Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hInvSq5]
-    fin_cases i <;> rw [quatLeftMat_orth_general, smul_smul] <;> norm_num
+    fin_cases i <;> rw [(quatLeftMat_orth_general _ _ _ _).1, smul_smul] <;> norm_num
   · unfold s5RotMat s5LeftMat s5Quat
     rw [Matrix.det_smul, Fintype.card_fin]
     have hPow4 : (1 / Real.sqrt 5 : ℝ) ^ 4 = 1 / 25 := by
@@ -825,26 +1159,30 @@ private theorem heckeT5Mat_eq_rational (M : Matrix (Fin 4) (Fin 4) ℝ) :
       ((1 / Real.sqrt 5 : ℝ) • s5LeftMat i) * M * ((1 / Real.sqrt 5 : ℝ) • s5LeftMat i)ᵀ =
       (1 / 5 : ℝ) • (s5LeftMat i * M * (s5LeftMat i)ᵀ) := by
     intro i
-    rw [Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hInvSq5]
+    rw [smul_conj_eq, hInvSq5]
   simp_rw [hTerm, ← Finset.smul_sum, smul_smul]
   norm_num
 
-private theorem heckeT5Mat_sym2_contraction (M : Matrix (Fin 4) (Fin 4) ℝ) (hSym : Mᵀ = M) :
-    heckeT5Mat (M - (M.trace / 4) • (1 : Matrix (Fin 4) (Fin 4) ℝ)) =
-      (-1 / 15 : ℝ) • (M - (M.trace / 4) • (1 : Matrix (Fin 4) (Fin 4) ℝ)) := by
-  have hS : ∀ i j : Fin 4, M j i = M i j := fun i j => by
-    have hij := congrArg (fun X : Matrix (Fin 4) (Fin 4) ℝ => X i j) hSym
-    simpa only [Matrix.transpose_apply] using hij
-  rw [heckeT5Mat_eq_rational]
+private theorem heckeT5Mat_basis (a b : Fin 3) :
+    heckeT5Mat (sym2BasisMat (R := ℝ) a b) = (-1 / 15 : ℝ) • sym2BasisMat (R := ℝ) a b := by
+  rw [heckeT5Mat_eq_rational, Fin.sum_univ_six]
+  simp only [s5LeftMat, s5Quat, Fin.val_zero, Fin.val_one, Fin.val_two,
+    fin6_val_three, fin6_val_four, fin6_val_five, quatLeftMat_intertwine_unnorm]
   ext i j
-  simp only [Matrix.smul_apply, Matrix.sum_apply, Matrix.sub_apply, Matrix.one_apply,
-    smul_eq_mul, Fin.sum_univ_six, Matrix.trace, Matrix.diag, Fin.sum_univ_four]
-  fin_cases i <;> fin_cases j <;>
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.sub_apply, Matrix.smul_apply,
-      Matrix.one_apply, smul_eq_mul, Fin.sum_univ_four, s5LeftMat, s5Quat, quatLeftMat,
-      Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_fin_one, hS] <;>
+  simp only [Matrix.smul_apply, Matrix.add_apply, smul_eq_mul, Fin.sum_univ_three]
+  fin_cases a <;>
+    simp only [adQuatUnnorm, Matrix.of_apply, Fin.val_zero, Fin.val_one, Fin.val_two] <;>
     ring
+
+private theorem heckeT5Mat_add (A B : Matrix (Fin 4) (Fin 4) ℝ) :
+    heckeT5Mat (A + B) = heckeT5Mat A + heckeT5Mat B := by
+  rw [heckeT5Mat_eq_rational, heckeT5Mat_eq_rational, heckeT5Mat_eq_rational]
+  have hTerm : ∀ i : Fin 6,
+      s5LeftMat i * (A + B) * (s5LeftMat i)ᵀ =
+        s5LeftMat i * A * (s5LeftMat i)ᵀ + s5LeftMat i * B * (s5LeftMat i)ᵀ := by
+    intro i
+    rw [mul_add, add_mul]
+  simp_rw [hTerm, Finset.sum_add_distrib, smul_add]
 
 private theorem heckeT5Mat_linear_smul (c : ℝ) (M : Matrix (Fin 4) (Fin 4) ℝ) :
     heckeT5Mat (c • M) = c • heckeT5Mat M := by
@@ -857,6 +1195,46 @@ private theorem heckeT5Mat_linear_smul (c : ℝ) (M : Matrix (Fin 4) (Fin 4) ℝ
   congr 1
   ring
 
+private theorem heckeT5Mat_sum {ι : Type*} (s : Finset ι) (f : ι → Matrix (Fin 4) (Fin 4) ℝ) :
+    heckeT5Mat (∑ x ∈ s, f x) = ∑ x ∈ s, heckeT5Mat (f x) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+    rw [Finset.sum_empty, Finset.sum_empty, heckeT5Mat_eq_rational]
+    simp only [Matrix.mul_zero, Matrix.zero_mul, Finset.sum_const_zero, smul_zero]
+  | insert x t hx ih =>
+    rw [Finset.sum_insert hx, Finset.sum_insert hx, heckeT5Mat_add, ih]
+
+private theorem heckeT5Mat_sym2_contraction (M : Matrix (Fin 4) (Fin 4) ℝ) (hSym : Mᵀ = M) :
+    heckeT5Mat (M - (M.trace / 4) • (1 : Matrix (Fin 4) (Fin 4) ℝ)) =
+      (-1 / 15 : ℝ) • (M - (M.trace / 4) • (1 : Matrix (Fin 4) (Fin 4) ℝ)) := by
+  let M0 := M - (M.trace / 4) • (1 : Matrix (Fin 4) (Fin 4) ℝ)
+  have hM0Sym : M0ᵀ = M0 := by
+    dsimp only [M0]
+    rw [Matrix.transpose_sub, hSym, Matrix.transpose_smul, Matrix.transpose_one]
+  have hM0Tr : M0.trace = 0 := by
+    dsimp only [M0]
+    rw [Matrix.trace_sub, Matrix.trace_smul, smul_eq_mul]
+    have h1 : (1 : Matrix (Fin 4) (Fin 4) ℝ).trace = 4 := by
+      simp [Matrix.trace, Matrix.diag]
+    rw [h1]
+    ring
+  have hExp := sym2_traceless_expand M0 hM0Sym hM0Tr
+  change heckeT5Mat M0 = (-1 / 15 : ℝ) • M0
+  conv_lhs => rw [hExp]
+  rw [heckeT5Mat_linear_smul, heckeT5Mat_sum]
+  have hInner :
+      (∑ a : Fin 3, heckeT5Mat (∑ b : Fin 3, (M0 * sym2BasisMat (R := ℝ) a b).trace •
+        sym2BasisMat (R := ℝ) a b)) =
+      (-1 / 15 : ℝ) • ∑ a : Fin 3, ∑ b : Fin 3,
+        (M0 * sym2BasisMat (R := ℝ) a b).trace • sym2BasisMat (R := ℝ) a b := by
+    rw [Finset.smul_sum]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [heckeT5Mat_sum, Finset.smul_sum]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    rw [heckeT5Mat_linear_smul, heckeT5Mat_basis, smul_smul, smul_smul, mul_comm]
+  rw [hInner, smul_smul, mul_comm (1 / 4 : ℝ), ← smul_smul, ← hExp]
+
 private theorem heckeT5Mat_iterate_sym2 (M : Matrix (Fin 4) (Fin 4) ℝ) (hSym : Mᵀ = M) :
     ∀ n : ℕ,
       heckeT5Mat^[n] (M - (M.trace / 4) • (1 : Matrix (Fin 4) (Fin 4) ℝ)) =
@@ -867,11 +1245,39 @@ private theorem heckeT5Mat_iterate_sym2 (M : Matrix (Fin 4) (Fin 4) ℝ) (hSym :
     simp only [Function.iterate_zero, id_eq, pow_zero, one_smul]
   | succ m ih =>
     rw [Function.iterate_succ_apply', ih, heckeT5Mat_linear_smul,
-      heckeT5Mat_sym2_contraction M hSym, smul_smul, pow_succ']
+      heckeT5Mat_sym2_contraction M hSym, smul_smul, pow_succ]
 
-private theorem d4HarmonicP6_smul (c : ℝ) (k : Fin 4 → ℝ) :
-    d4HarmonicP6 (c • k) = c ^ 6 * d4HarmonicP6 k := by
-  simp only [d4HarmonicP6, Pi.smul_apply, smul_eq_mul]
+private theorem p6_s5_pair_i (k : Fin 4 → ℝ) :
+    d4HarmonicP6 ((s5LeftMat ⟨0, by decide⟩).mulVec k) +
+    d4HarmonicP6 ((s5LeftMat ⟨1, by decide⟩).mulVec k) = -70 * d4HarmonicP6 k := by
+  obtain ⟨a0, a1, a2, a3⟩ := quatLeftMat_mulVec_eval 1 2 0 0 k
+  obtain ⟨b0, b1, b2, b3⟩ := quatLeftMat_mulVec_eval 1 (-2) 0 0 k
+  change d4HarmonicP6 ((quatLeftMat 1 2 0 0).mulVec k) +
+    d4HarmonicP6 ((quatLeftMat 1 (-2) 0 0).mulVec k) = -70 * d4HarmonicP6 k
+  unfold d4HarmonicP6
+  rw [a0, a1, a2, a3, b0, b1, b2, b3]
+  ring
+
+private theorem p6_s5_pair_j (k : Fin 4 → ℝ) :
+    d4HarmonicP6 ((s5LeftMat ⟨2, by decide⟩).mulVec k) +
+    d4HarmonicP6 ((s5LeftMat ⟨3, by decide⟩).mulVec k) = -70 * d4HarmonicP6 k := by
+  obtain ⟨a0, a1, a2, a3⟩ := quatLeftMat_mulVec_eval 1 0 2 0 k
+  obtain ⟨b0, b1, b2, b3⟩ := quatLeftMat_mulVec_eval 1 0 (-2) 0 k
+  change d4HarmonicP6 ((quatLeftMat 1 0 2 0).mulVec k) +
+    d4HarmonicP6 ((quatLeftMat 1 0 (-2) 0).mulVec k) = -70 * d4HarmonicP6 k
+  unfold d4HarmonicP6
+  rw [a0, a1, a2, a3, b0, b1, b2, b3]
+  ring
+
+private theorem p6_s5_pair_k (k : Fin 4 → ℝ) :
+    d4HarmonicP6 ((s5LeftMat ⟨4, by decide⟩).mulVec k) +
+    d4HarmonicP6 ((s5LeftMat ⟨5, by decide⟩).mulVec k) = -70 * d4HarmonicP6 k := by
+  obtain ⟨a0, a1, a2, a3⟩ := quatLeftMat_mulVec_eval 1 0 0 2 k
+  obtain ⟨b0, b1, b2, b3⟩ := quatLeftMat_mulVec_eval 1 0 0 (-2) k
+  change d4HarmonicP6 ((quatLeftMat 1 0 0 2).mulVec k) +
+    d4HarmonicP6 ((quatLeftMat 1 0 0 (-2)).mulVec k) = -70 * d4HarmonicP6 k
+  unfold d4HarmonicP6
+  rw [a0, a1, a2, a3, b0, b1, b2, b3]
   ring
 
 private theorem heckeT5Func_p6 (k : Fin 4 → ℝ) :
@@ -891,9 +1297,22 @@ private theorem heckeT5Func_p6 (k : Fin 4 → ℝ) :
     intro i
     rw [Matrix.smul_mulVec, d4HarmonicP6_smul, hPow6]
   simp_rw [hTerm, ← Finset.mul_sum, Fin.sum_univ_six]
-  simp only [d4HarmonicP6, Matrix.mulVec, dotProduct, Fin.sum_univ_four, s5LeftMat, s5Quat,
-    quatLeftMat, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_fin_one]
+  have hSum :
+      d4HarmonicP6 ((s5LeftMat 0).mulVec k) + d4HarmonicP6 ((s5LeftMat 1).mulVec k) +
+      d4HarmonicP6 ((s5LeftMat 2).mulVec k) + d4HarmonicP6 ((s5LeftMat 3).mulVec k) +
+      d4HarmonicP6 ((s5LeftMat 4).mulVec k) + d4HarmonicP6 ((s5LeftMat 5).mulVec k) =
+      -210 * d4HarmonicP6 k := by
+    have hI := p6_s5_pair_i k
+    have hJ := p6_s5_pair_j k
+    have hK := p6_s5_pair_k k
+    change d4HarmonicP6 ((s5LeftMat ⟨0, by decide⟩).mulVec k) +
+      d4HarmonicP6 ((s5LeftMat ⟨1, by decide⟩).mulVec k) +
+      d4HarmonicP6 ((s5LeftMat ⟨2, by decide⟩).mulVec k) +
+      d4HarmonicP6 ((s5LeftMat ⟨3, by decide⟩).mulVec k) +
+      d4HarmonicP6 ((s5LeftMat ⟨4, by decide⟩).mulVec k) +
+      d4HarmonicP6 ((s5LeftMat ⟨5, by decide⟩).mulVec k) = -210 * d4HarmonicP6 k
+    linarith
+  rw [hSum]
   ring
 
 private theorem heckeT5Func_smul_apply (c : ℝ) (f : (Fin 4 → ℝ) → ℝ) (k : Fin 4 → ℝ) :
@@ -1034,6 +1453,28 @@ private theorem rep3R_orth (g : Fin 24) : (rep3R g)ᵀ * rep3R g = 1 := by
   simpa only [Matrix.mul_apply, Matrix.transpose_apply, rep3R, Matrix.map_apply,
     Matrix.one_apply] using hZ
 
+private theorem rep3Int_g2 :
+    rep3Int ⟨2, by decide⟩ =
+      Matrix.of fun i j : Fin 3 =>
+        if i = j then (if i.val = 0 then (1 : ℤ) else -1) else 0 := by
+  decide
+
+private theorem rep3Int_g4 :
+    rep3Int ⟨4, by decide⟩ =
+      Matrix.of fun i j : Fin 3 =>
+        if i = j then (if i.val = 1 then (1 : ℤ) else -1) else 0 := by
+  decide
+
+private theorem rep3Int_g8 :
+    rep3Int ⟨8, by decide⟩ =
+      Matrix.of fun i j : Fin 3 =>
+        match i.val, j.val with
+        | 0, 2 => 1
+        | 1, 0 => 1
+        | 2, 1 => 1
+        | _, _ => 0 := by
+  decide
+
 private theorem a4_schur_sym2 (M : Matrix (Fin 3) (Fin 3) ℝ) (hSym : Mᵀ = M) :
     (∀ g : Fin 24, (rep3R g)ᵀ * M * rep3R g = M) ↔
       ∃ α : ℝ, M = α • (1 : Matrix (Fin 3) (Fin 3) ℝ) := by
@@ -1047,40 +1488,52 @@ private theorem a4_schur_sym2 (M : Matrix (Fin 3) (Fin 3) ℝ) (hSym : Mᵀ = M)
       simpa only [Matrix.transpose_apply] using hij
     have h01 : M 0 1 = 0 := by
       have h := congrArg (fun X : Matrix (Fin 3) (Fin 3) ℝ => X 0 1) h2
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three, rep3R, rep3Int,
-        Matrix.map_apply, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.cons_val_fin_one] at h
+      simp only [rep3R, rep3Int_g2, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three,
+        Matrix.map_apply, Matrix.of_apply] at h
+      norm_num at h
       linarith
     have h02 : M 0 2 = 0 := by
       have h := congrArg (fun X : Matrix (Fin 3) (Fin 3) ℝ => X 0 2) h2
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three, rep3R, rep3Int,
-        Matrix.map_apply, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.cons_val_fin_one] at h
+      simp only [rep3R, rep3Int_g2, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three,
+        Matrix.map_apply, Matrix.of_apply] at h
+      norm_num at h
       linarith
     have h12 : M 1 2 = 0 := by
       have h := congrArg (fun X : Matrix (Fin 3) (Fin 3) ℝ => X 1 2) h4
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three, rep3R, rep3Int,
-        Matrix.map_apply, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.cons_val_fin_one] at h
+      simp only [rep3R, rep3Int_g4, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three,
+        Matrix.map_apply, Matrix.of_apply] at h
+      norm_num at h
       linarith
     have hD1 : M 1 1 = M 0 0 := by
       have h := congrArg (fun X : Matrix (Fin 3) (Fin 3) ℝ => X 0 0) h8
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three, rep3R, rep3Int,
-        Matrix.map_apply, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.cons_val_fin_one] at h
+      simp only [rep3R, rep3Int_g8, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three,
+        Matrix.map_apply, Matrix.of_apply] at h
+      norm_num at h
       linarith
     have hD2 : M 2 2 = M 1 1 := by
       have h := congrArg (fun X : Matrix (Fin 3) (Fin 3) ℝ => X 1 1) h8
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three, rep3R, rep3Int,
-        Matrix.map_apply, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.cons_val_fin_one] at h
+      simp only [rep3R, rep3Int_g8, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three,
+        Matrix.map_apply, Matrix.of_apply] at h
+      norm_num at h
       linarith
     refine ⟨M 0 0, ?_⟩
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [Matrix.smul_apply, Matrix.one_apply, hS, h01, h02, h12, hD1, hD2]
+      simp [Matrix.smul_apply, hS 0 1, hS 0 2, hS 1 2, h01, h02, h12, hD1, hD2]
   · rintro ⟨α, rfl⟩ g
     rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, rep3R_orth g]
+
+private theorem hurwitz2TLeftMat_i2 :
+    hurwitz2TLeftMat ⟨2, by decide⟩ = quatLeftMat 0 1 0 0 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [hurwitz2TLeftMat, hurwitz2T, quatLeftMat]
+
+private theorem hurwitz2TLeftMat_i4 :
+    hurwitz2TLeftMat ⟨4, by decide⟩ = quatLeftMat 0 0 1 0 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [hurwitz2TLeftMat, hurwitz2T, quatLeftMat]
 
 private theorem twoT_schur_sym2 (M : Matrix (Fin 4) (Fin 4) ℝ) (hSym : Mᵀ = M) :
     (∀ i : Fin 24, (hurwitz2TLeftMat i)ᵀ * M * hurwitz2TLeftMat i = M) ↔
@@ -1089,71 +1542,64 @@ private theorem twoT_schur_sym2 (M : Matrix (Fin 4) (Fin 4) ℝ) (hSym : Mᵀ = 
   · intro hInv
     have hI := hInv ⟨2, by decide⟩
     have hJ := hInv ⟨4, by decide⟩
+    rw [hurwitz2TLeftMat_i2] at hI
+    rw [hurwitz2TLeftMat_i4] at hJ
     have hS : ∀ a b : Fin 4, M b a = M a b := fun a b => by
       have hab := congrArg (fun X : Matrix (Fin 4) (Fin 4) ℝ => X a b) hSym
       simpa only [Matrix.transpose_apply] using hab
     have hI00 : M 1 1 = M 0 0 := by
       have h := congrArg (fun X : Matrix (Fin 4) (Fin 4) ℝ => X 0 0) hI
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four, hurwitz2TLeftMat,
-        hurwitz2T, quatLeftMat, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply, Matrix.cons_val',
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, Int.cast_zero,
-        Int.cast_ofNat] at h
+      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four, quatLeftMat,
+        Matrix.of_apply] at h
+      norm_num at h
       linarith
     have hI22 : M 3 3 = M 2 2 := by
       have h := congrArg (fun X : Matrix (Fin 4) (Fin 4) ℝ => X 2 2) hI
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four, hurwitz2TLeftMat,
-        hurwitz2T, quatLeftMat, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply, Matrix.cons_val',
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, Int.cast_zero,
-        Int.cast_ofNat] at h
+      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four, quatLeftMat,
+        Matrix.of_apply] at h
+      norm_num at h
       linarith
     have hI01 : M 0 1 = 0 := by
       have h := congrArg (fun X : Matrix (Fin 4) (Fin 4) ℝ => X 0 1) hI
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four, hurwitz2TLeftMat,
-        hurwitz2T, quatLeftMat, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply, Matrix.cons_val',
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, Int.cast_zero,
-        Int.cast_ofNat, hS] at h
+      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four, quatLeftMat,
+        Matrix.of_apply, hS 0 1] at h
+      norm_num at h
       linarith
     have hI23 : M 2 3 = 0 := by
       have h := congrArg (fun X : Matrix (Fin 4) (Fin 4) ℝ => X 2 3) hI
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four, hurwitz2TLeftMat,
-        hurwitz2T, quatLeftMat, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply, Matrix.cons_val',
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, Int.cast_zero,
-        Int.cast_ofNat, hS] at h
+      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four, quatLeftMat,
+        Matrix.of_apply, hS 2 3] at h
+      norm_num at h
       linarith
     have hI02 : M 1 3 = M 0 2 := by
       have h := congrArg (fun X : Matrix (Fin 4) (Fin 4) ℝ => X 0 2) hI
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four, hurwitz2TLeftMat,
-        hurwitz2T, quatLeftMat, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply, Matrix.cons_val',
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, Int.cast_zero,
-        Int.cast_ofNat, hS] at h
+      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four, quatLeftMat,
+        Matrix.of_apply] at h
+      norm_num at h
       linarith
     have hI03 : -M 1 2 = M 0 3 := by
       have h := congrArg (fun X : Matrix (Fin 4) (Fin 4) ℝ => X 0 3) hI
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four, hurwitz2TLeftMat,
-        hurwitz2T, quatLeftMat, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply, Matrix.cons_val',
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, Int.cast_zero,
-        Int.cast_ofNat, hS] at h
+      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four, quatLeftMat,
+        Matrix.of_apply] at h
+      norm_num at h
       linarith
     have hJ00 : M 2 2 = M 0 0 := by
       have h := congrArg (fun X : Matrix (Fin 4) (Fin 4) ℝ => X 0 0) hJ
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four, hurwitz2TLeftMat,
-        hurwitz2T, quatLeftMat, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply, Matrix.cons_val',
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, Int.cast_zero,
-        Int.cast_ofNat] at h
+      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four, quatLeftMat,
+        Matrix.of_apply] at h
+      norm_num at h
       linarith
     have hJ02 : M 0 2 = 0 := by
       have h := congrArg (fun X : Matrix (Fin 4) (Fin 4) ℝ => X 0 2) hJ
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four, hurwitz2TLeftMat,
-        hurwitz2T, quatLeftMat, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply, Matrix.cons_val',
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, Int.cast_zero,
-        Int.cast_ofNat, hS] at h
+      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four, quatLeftMat,
+        Matrix.of_apply, hS 0 2] at h
+      norm_num at h
       linarith
     have hJ03 : M 1 2 = M 0 3 := by
       have h := congrArg (fun X : Matrix (Fin 4) (Fin 4) ℝ => X 0 3) hJ
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four, hurwitz2TLeftMat,
-        hurwitz2T, quatLeftMat, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply, Matrix.cons_val',
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, Int.cast_zero,
-        Int.cast_ofNat, hS] at h
+      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four, quatLeftMat,
+        Matrix.of_apply, hS 1 2] at h
+      norm_num at h
       linarith
     have h13 : M 1 3 = 0 := by linarith
     have h03 : M 0 3 = 0 := by linarith
@@ -1162,10 +1608,10 @@ private theorem twoT_schur_sym2 (M : Matrix (Fin 4) (Fin 4) ℝ) (hSym : Mᵀ = 
     refine ⟨M 0 0, ?_⟩
     ext a b
     fin_cases a <;> fin_cases b <;>
-      simp [Matrix.smul_apply, Matrix.one_apply, hS, hI00, hJ00, h33, hI01, hJ02, h03, h12, h13,
-        hI23]
+      simp [Matrix.smul_apply, hS 0 1, hS 0 2, hS 0 3, hS 1 2, hS 1 3, hS 2 3,
+        hI00, hJ00, h33, hI01, hJ02, h03, h12, h13, hI23]
   · rintro ⟨α, rfl⟩ i
-    rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hurwitz2TLeftMat_orth i]
+    rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, (hurwitz2TLeftMat_orth i).1]
 
 private theorem scalar_spd_posDef {d : ℕ} (c : ℝ) (hc : 0 < c) :
     ((c ^ 2) • (1 : Matrix (Fin d) (Fin d) ℝ)).PosDef := by
@@ -1173,15 +1619,18 @@ private theorem scalar_spd_posDef {d : ℕ} (c : ℝ) (hc : 0 < c) :
   exact Matrix.PosDef.smul Matrix.PosDef.one hc2
 
 private theorem mulVec_eq_zero_of_invertible {d : ℕ} (A Ainv : Matrix (Fin d) (Fin d) ℝ)
-    (hInvL : Ainv * A = 1) (hInvR : A * Ainv = 1) (v : Fin d → ℝ) :
+    (hInvL : Ainv * A = 1) (v : Fin d → ℝ) :
     (Aᵀ * A).mulVec v = 0 ↔ v = 0 := by
   constructor
   · intro hv
     have hDot : dotProduct v ((Aᵀ * A).mulVec v) = 0 := by
       rw [hv, dotProduct_zero]
     have hSq : dotProduct (A.mulVec v) (A.mulVec v) = 0 := by
-      rw [← Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, Matrix.mulVec_mulVec] at *
-      exact hDot
+      calc dotProduct (A.mulVec v) (A.mulVec v)
+          = dotProduct (v ᵥ* Aᵀ) (A.mulVec v) := by rw [Matrix.vecMul_transpose]
+        _ = dotProduct v (Aᵀ.mulVec (A.mulVec v)) := (Matrix.dotProduct_mulVec v Aᵀ (A.mulVec v)).symm
+        _ = dotProduct v ((Aᵀ * A).mulVec v) := by rw [Matrix.mulVec_mulVec]
+        _ = 0 := hDot
     have hAv : A.mulVec v = 0 := by
       funext i
       have hSum : ∑ j : Fin d, (A.mulVec v j) ^ 2 = 0 := by
@@ -1250,7 +1699,7 @@ theorem thm_sdlc_a4_and_2t_spatial_isotropy_vs_multi_species_cone_moduli :
           (τ ^ 2) • (Aᵀ * ((c1 s ^ 2) • (1 : Matrix (Fin d) (Fin d) ℝ)) * A) =
             (c2 s ^ 2) • (1 : Matrix (Fin d) (Fin d) ℝ)) →
       c1 = c2) := by
-  refine ⟨⟨rep3R_orth, ?_⟩, ⟨hurwitz2TLeftMat_orth, ?_⟩, ?_, ?_⟩
+  refine ⟨⟨rep3R_orth, ?_⟩, ⟨fun i => (hurwitz2TLeftMat_orth i).1, ?_⟩, ?_, ?_⟩
   · intro M hSym
     refine ⟨a4_schur_sym2 M hSym, ?_⟩
     intro hInv hPos
@@ -1280,9 +1729,7 @@ theorem thm_sdlc_a4_and_2t_spatial_isotropy_vs_multi_species_cone_moduli :
       refine ⟨scalar_spd_posDef (c s) (hc s), ?_⟩
       intro Q hQ
       rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hQ]
-    · intro A Ainv τ hAR hAL hτ
-      dsimp only
-      intro s1 s2
+    · intro A Ainv τ _ hAL hτ s1 s2
       have hc1Ne : c s1 ^ 2 ≠ 0 := ne_of_gt (sq_pos_of_pos (hc s1))
       have hτ2Pos : 0 < τ ^ 2 := sq_pos_of_pos hτ
       have hRatioMat :
@@ -1292,6 +1739,7 @@ theorem thm_sdlc_a4_and_2t_spatial_isotropy_vs_multi_species_cone_moduli :
         simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, smul_smul]
         congr 1
         field_simp [hc1Ne]
+        ring
       refine ⟨hRatioMat, ?_⟩
       intro v lam
       rw [hRatioMat, Matrix.smul_mulVec]
@@ -1314,11 +1762,11 @@ theorem thm_sdlc_a4_and_2t_spatial_isotropy_vs_multi_species_cone_moduli :
           have hDiff : c s2 ^ 2 / c s1 ^ 2 - lam = 0 := (mul_eq_zero.mp hCoeff).resolve_right hPos
           linarith
         · left
-          exact (mulVec_eq_zero_of_invertible A Ainv hAL hAR v).mp hVec
+          exact (mulVec_eq_zero_of_invertible A Ainv hAL v).mp hVec
       · rintro (rfl | rfl)
         · simp only [Matrix.mulVec_zero, smul_zero]
         · rfl
-  · intro K d hd s0 c1 c2 hc1 hc2 hs1 hs2 ⟨A, Ainv, τ, _, _, _, hEq⟩
+  · intro K d hd s0 c1 c2 hc1 hc2 hs1 hs2 ⟨A, _, τ, _, _, _, hEq⟩
     have hAt0 := hEq s0
     rw [hs1, hs2, one_pow, one_smul] at hAt0
     have hAt0' : (τ ^ 2) • (Aᵀ * A) = (1 : Matrix (Fin d) (Fin d) ℝ) := by
@@ -1363,11 +1811,11 @@ noncomputable def birefringencePart {d : ℕ} (R : Matrix (Fin d) (Fin d) ℝ) :
 
 /-- `(3+1)D` dispersion metric `g_3(c^2) = diag(-1, c^2, c^2, c^2)`. -/
 def metric3D (cSq : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
-  Matrix.diagonal ![-1, cSq, cSq, cSq]
+  Matrix.of fun i j : Fin 4 => if i = j then (if i.val = 0 then -1 else cSq) else 0
 
 /-- `(3+1)D` spatial speed-rescaling matrix `S_3(c_0) = diag(1, c_0, c_0, c_0)`. -/
 def scale3D (c0 : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
-  Matrix.diagonal ![1, c0, c0, c0]
+  Matrix.of fun i j : Fin 4 => if i = j then (if i.val = 0 then 1 else c0) else 0
 
 /-- General `(3+1)D` Lorentz boost with reference cone speed `c_0 > 0` built directly from
     `Work.Base.MathlibBridges.boostDirMat`. -/
@@ -1376,15 +1824,15 @@ noncomputable def boost3DSpeed (c0 ux uy uz ch sh : ℝ) : Matrix (Fin 4) (Fin 4
 
 /-- `(4+1)D` Minkowski metric `eta_5 = diag(-1, 1, 1, 1, 1)`. -/
 def eta5 : Matrix (Fin 5) (Fin 5) ℝ :=
-  Matrix.diagonal ![-1, 1, 1, 1, 1]
+  Matrix.of fun i j : Fin 5 => if i = j then (if i.val = 0 then -1 else 1) else 0
 
 /-- `(4+1)D` dispersion metric `g_4(c^2) = diag(-1, c^2, c^2, c^2, c^2)`. -/
 def metric4D (cSq : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
-  Matrix.diagonal ![-1, cSq, cSq, cSq, cSq]
+  Matrix.of fun i j : Fin 5 => if i = j then (if i.val = 0 then -1 else cSq) else 0
 
 /-- `(4+1)D` spatial speed-rescaling matrix `S_4(c_0) = diag(1, c_0, c_0, c_0, c_0)`. -/
 def scale4D (c0 : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
-  Matrix.diagonal ![1, c0, c0, c0, c0]
+  Matrix.of fun i j : Fin 5 => if i = j then (if i.val = 0 then 1 else c0) else 0
 
 /-- Unit-speed `(4+1)D` Lorentz boost along spatial unit vector `u : Fin 4 -> R` with hyperbolic
     parameters `(ch, sh)`. -/
@@ -1518,6 +1966,14 @@ private theorem orthogonal_frob_split {d : ℕ} (hd : 0 < d) (R : Matrix (Fin d)
     exact sub_eq_zero
   · rw [frobSqR_eq_zero_iff, sub_eq_zero]
 
+private theorem boost3DSpeed_col0 (c0 ux uy uz ch sh : ℝ) :
+    boost3DSpeed c0 ux uy uz ch sh 0 0 = ch ∧
+    boost3DSpeed c0 ux uy uz ch sh 1 0 = -(sh * ux) / c0 ∧
+    boost3DSpeed c0 ux uy uz ch sh 2 0 = -(sh * uy) / c0 ∧
+    boost3DSpeed c0 ux uy uz ch sh 3 0 = -(sh * uz) / c0 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    simp [boost3DSpeed, scale3D, boostDirMat, Matrix.mul_apply] <;> ring
+
 private theorem boost3DSpeed_preserves_and_locks (c0 ux uy uz ch sh : ℝ)
     (hc0 : 0 < c0) (hU : ux ^ 2 + uy ^ 2 + uz ^ 2 = 1) (hH : ch ^ 2 - sh ^ 2 = 1) :
     (boost3DSpeed c0 ux uy uz ch sh)ᵀ * metric3D (c0 ^ 2) * boost3DSpeed c0 ux uy uz ch sh =
@@ -1526,63 +1982,101 @@ private theorem boost3DSpeed_preserves_and_locks (c0 ux uy uz ch sh : ℝ)
       (boost3DSpeed c0 ux uy uz ch sh)ᵀ * metric3D (c ^ 2) * boost3DSpeed c0 ux uy uz ch sh =
         metric3D (c ^ 2) → c ^ 2 = c0 ^ 2) := by
   have hc0Ne : c0 ≠ 0 := ne_of_gt hc0
-  have hScaleMul : scale3D c0 * scale3D (1 / c0) = 1 := by
+  have hScaleR : scale3D c0 * scale3D (1 / c0) = 1 := by
     ext i j
-    simp only [scale3D, Matrix.mul_apply, Fin.sum_univ_four, Matrix.diagonal_apply, Matrix.one_apply]
+    simp only [scale3D, Matrix.mul_apply, Fin.sum_univ_four, Matrix.of_apply, Matrix.one_apply]
     fin_cases i <;> fin_cases j <;> simp [hc0Ne]
-  have hMetricFac : metric3D (c0 ^ 2) = (scale3D c0)ᵀ * eta4 * scale3D c0 := by
+  have hScaleL : scale3D (1 / c0) * scale3D c0 = 1 := by
     ext i j
-    simp only [metric3D, scale3D, eta4, Matrix.mul_apply, Matrix.transpose_apply,
-      Fin.sum_univ_four, Matrix.diagonal_apply, Matrix.of_apply]
-    fin_cases i <;> fin_cases j <;> simp <;> ring
+    simp only [scale3D, Matrix.mul_apply, Fin.sum_univ_four, Matrix.of_apply, Matrix.one_apply]
+    fin_cases i <;> fin_cases j <;> simp [hc0Ne]
   have hScaleT : ∀ x : ℝ, (scale3D x)ᵀ = scale3D x := fun x => by
-    unfold scale3D
-    exact Matrix.diagonal_transpose _
+    ext i j
+    simp only [scale3D, Matrix.transpose_apply, Matrix.of_apply]
+    by_cases hij : j = i
+    · subst hij; simp
+    · have hji : i ≠ j := Ne.symm hij
+      simp [hij, hji]
+  have hMetricFac : metric3D (c0 ^ 2) = scale3D c0 * eta4 * scale3D c0 := by
+    ext i j
+    simp only [metric3D, scale3D, eta4, Matrix.mul_apply, Fin.sum_univ_four, Matrix.of_apply]
+    fin_cases i <;> fin_cases j <;> simp <;> ring
   constructor
   · unfold boost3DSpeed
     rw [Matrix.transpose_mul, Matrix.transpose_mul, hScaleT, hScaleT, hMetricFac]
-    have hCore := (boostDir_preserves_eta_and_det_one ux uy uz ch sh hU hH).1
-    calc scale3D c0 * (boostDirMat ux uy uz ch sh)ᵀ * scale3D (1 / c0) *
-          ((scale3D c0)ᵀ * eta4 * scale3D c0) *
+    have hBase := (boostDir_preserves_eta_and_det_one ux uy uz ch sh hU hH).1
+    calc scale3D c0 * ((boostDirMat ux uy uz ch sh)ᵀ * scale3D (1 / c0)) *
+          (scale3D c0 * eta4 * scale3D c0) *
           (scale3D (1 / c0) * boostDirMat ux uy uz ch sh * scale3D c0)
         = scale3D c0 * (boostDirMat ux uy uz ch sh)ᵀ *
             (scale3D (1 / c0) * scale3D c0) * eta4 *
             (scale3D c0 * scale3D (1 / c0)) *
             boostDirMat ux uy uz ch sh * scale3D c0 := by
-            rw [hScaleT]; simp only [Matrix.mul_assoc]
+            simp only [Matrix.mul_assoc]
       _ = scale3D c0 * ((boostDirMat ux uy uz ch sh)ᵀ * eta4 * boostDirMat ux uy uz ch sh) *
             scale3D c0 := by
-            have hL : scale3D (1 / c0) * scale3D c0 = 1 := Matrix.mul_eq_one_comm.mp hScaleMul
-            rw [hL, hScaleMul, Matrix.mul_one, Matrix.mul_one]
+            rw [hScaleL, hScaleR, Matrix.mul_one, Matrix.mul_one]
             simp only [Matrix.mul_assoc]
-      _ = scale3D c0 * eta4 * scale3D c0 := by rw [hCore]
-      _ = (scale3D c0)ᵀ * eta4 * scale3D c0 := by rw [hScaleT]
+      _ = scale3D c0 * eta4 * scale3D c0 := by rw [hBase]
   · intro hSh c hPres
     have h00 := congrArg (fun X : Matrix (Fin 4) (Fin 4) ℝ => X 0 0) hPres
-    simp only [boost3DSpeed, metric3D, scale3D, boostDirMat, Matrix.mul_apply,
-      Matrix.transpose_apply, Fin.sum_univ_four, Matrix.diagonal_apply, Matrix.of_apply,
-      Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at h00
-    have hAlg : -ch ^ 2 + (c ^ 2 / c0 ^ 2) * sh ^ 2 * (ux ^ 2 + uy ^ 2 + uz ^ 2) = -1 := by
-      have hSimp :
-          -(ch * ch) +
-          (1 / c0 * (-sh * ux)) * (c ^ 2 * (1 / c0 * (-sh * ux))) +
-          (1 / c0 * (-sh * uy)) * (c ^ 2 * (1 / c0 * (-sh * uy))) +
-          (1 / c0 * (-sh * uz)) * (c ^ 2 * (1 / c0 * (-sh * uz))) =
-          -ch ^ 2 + (c ^ 2 / c0 ^ 2) * sh ^ 2 * (ux ^ 2 + uy ^ 2 + uz ^ 2) := by
-        field_simp [hc0Ne]
-        ring
-      linarith
-    rw [hU, mul_one] at hAlg
+    obtain ⟨b0, b1, b2, b3⟩ := boost3DSpeed_col0 c0 ux uy uz ch sh
+    have hExpand :
+        ((boost3DSpeed c0 ux uy uz ch sh)ᵀ * metric3D (c ^ 2) *
+          boost3DSpeed c0 ux uy uz ch sh) 0 0 =
+        -ch ^ 2 + (c ^ 2 / c0 ^ 2) * sh ^ 2 * (ux ^ 2 + uy ^ 2 + uz ^ 2) := by
+      simp [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four, metric3D, b0, b1, b2, b3]
+      field_simp [hc0Ne]
+      ring
+    have hRHS : metric3D (c ^ 2) 0 0 = -1 := by simp [metric3D]
+    rw [hExpand, hRHS, hU, mul_one] at h00
     have hZero : (c ^ 2 - c0 ^ 2) * sh ^ 2 = 0 := by
-      have hMul : (-ch ^ 2 + c ^ 2 / c0 ^ 2 * sh ^ 2 + 1) * c0 ^ 2 = 0 := by linarith
+      have hEq0 : -ch ^ 2 + c ^ 2 / c0 ^ 2 * sh ^ 2 + 1 = 0 := by linarith
+      have hMul : (-ch ^ 2 + c ^ 2 / c0 ^ 2 * sh ^ 2 + 1) * c0 ^ 2 = 0 := by rw [hEq0, zero_mul]
       have hId : (-ch ^ 2 + c ^ 2 / c0 ^ 2 * sh ^ 2 + 1) * c0 ^ 2 =
           (c ^ 2 - c0 ^ 2) * sh ^ 2 - (ch ^ 2 - sh ^ 2 - 1) * c0 ^ 2 := by
         field_simp [hc0Ne]
         ring
       rw [hId, hH] at hMul
       linarith
-    have hShSqNe : sh ^ 2 ≠ 0 := pow_ne_zero 2 hSh
-    exact sub_eq_zero.mp ((mul_eq_zero.mp hZero).resolve_right hShSqNe)
+    exact sub_eq_zero.mp ((mul_eq_zero.mp hZero).resolve_right (pow_ne_zero 2 hSh))
+
+private theorem boost4DMat_preserves_eta5_time (u : Fin 4 → ℝ) (ch sh : ℝ)
+    (hU : u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2 + u 3 ^ 2 = 1) (hH : ch ^ 2 - sh ^ 2 = 1)
+    (j : Fin 5) :
+    ((boost4DMat u ch sh)ᵀ * eta5 * boost4DMat u ch sh) 0 j = eta5 0 j ∧
+    ((boost4DMat u ch sh)ᵀ * eta5 * boost4DMat u ch sh) j 0 = eta5 j 0 := by
+  constructor <;>
+  · simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_five]
+    fin_cases j <;> simp [boost4DMat, eta5]
+    · linear_combination sh ^ 2 * hU - hH
+    · linear_combination (-sh * (ch - 1) * u 0) * hU
+    · linear_combination (-sh * (ch - 1) * u 1) * hU
+    · linear_combination (-sh * (ch - 1) * u 2) * hU
+    · linear_combination (-sh * (ch - 1) * u 3) * hU
+
+private theorem boost4DMat_preserves_eta5_space (u : Fin 4 → ℝ) (ch sh : ℝ)
+    (hU : u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2 + u 3 ^ 2 = 1) (hH : ch ^ 2 - sh ^ 2 = 1)
+    (a b : Fin 4) :
+    ((boost4DMat u ch sh)ᵀ * eta5 * boost4DMat u ch sh) a.succ b.succ = eta5 a.succ b.succ := by
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_five]
+  fin_cases a <;> fin_cases b <;> simp [boost4DMat, eta5]
+  · linear_combination ((ch - 1) ^ 2 * u 0 ^ 2) * hU + (u 0 ^ 2) * hH
+  · linear_combination ((ch - 1) ^ 2 * u 0 * u 1) * hU + (u 0 * u 1) * hH
+  · linear_combination ((ch - 1) ^ 2 * u 0 * u 2) * hU + (u 0 * u 2) * hH
+  · linear_combination ((ch - 1) ^ 2 * u 0 * u 3) * hU + (u 0 * u 3) * hH
+  · linear_combination ((ch - 1) ^ 2 * u 1 * u 0) * hU + (u 1 * u 0) * hH
+  · linear_combination ((ch - 1) ^ 2 * u 1 ^ 2) * hU + (u 1 ^ 2) * hH
+  · linear_combination ((ch - 1) ^ 2 * u 1 * u 2) * hU + (u 1 * u 2) * hH
+  · linear_combination ((ch - 1) ^ 2 * u 1 * u 3) * hU + (u 1 * u 3) * hH
+  · linear_combination ((ch - 1) ^ 2 * u 2 * u 0) * hU + (u 2 * u 0) * hH
+  · linear_combination ((ch - 1) ^ 2 * u 2 * u 1) * hU + (u 2 * u 1) * hH
+  · linear_combination ((ch - 1) ^ 2 * u 2 ^ 2) * hU + (u 2 ^ 2) * hH
+  · linear_combination ((ch - 1) ^ 2 * u 2 * u 3) * hU + (u 2 * u 3) * hH
+  · linear_combination ((ch - 1) ^ 2 * u 3 * u 0) * hU + (u 3 * u 0) * hH
+  · linear_combination ((ch - 1) ^ 2 * u 3 * u 1) * hU + (u 3 * u 1) * hH
+  · linear_combination ((ch - 1) ^ 2 * u 3 * u 2) * hU + (u 3 * u 2) * hH
+  · linear_combination ((ch - 1) ^ 2 * u 3 ^ 2) * hU + (u 3 ^ 2) * hH
 
 private theorem boost4DMat_preserves_eta5 (u : Fin 4 → ℝ) (ch sh : ℝ)
     (hU : ∑ i : Fin 4, u i ^ 2 = 1) (hH : ch ^ 2 - sh ^ 2 = 1) :
@@ -1590,33 +2084,20 @@ private theorem boost4DMat_preserves_eta5 (u : Fin 4 → ℝ) (ch sh : ℝ)
   have hU4 : u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2 + u 3 ^ 2 = 1 := by
     simpa only [Fin.sum_univ_four] using hU
   ext i j
-  simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_five]
-  fin_cases i <;> fin_cases j <;> simp [boost4DMat, eta5]
-  · linear_combination sh ^ 2 * hU4 - hH
-  · linear_combination (-sh * (ch - 1) * u 0) * hU4
-  · linear_combination (-sh * (ch - 1) * u 1) * hU4
-  · linear_combination (-sh * (ch - 1) * u 2) * hU4
-  · linear_combination (-sh * (ch - 1) * u 3) * hU4
-  · linear_combination (-sh * (ch - 1) * u 0) * hU4
-  · linear_combination ((ch - 1) ^ 2 * u 0 ^ 2) * hU4 + (u 0 ^ 2) * hH
-  · linear_combination ((ch - 1) ^ 2 * u 0 * u 1) * hU4 + (u 0 * u 1) * hH
-  · linear_combination ((ch - 1) ^ 2 * u 0 * u 2) * hU4 + (u 0 * u 2) * hH
-  · linear_combination ((ch - 1) ^ 2 * u 0 * u 3) * hU4 + (u 0 * u 3) * hH
-  · linear_combination (-sh * (ch - 1) * u 1) * hU4
-  · linear_combination ((ch - 1) ^ 2 * u 1 * u 0) * hU4 + (u 1 * u 0) * hH
-  · linear_combination ((ch - 1) ^ 2 * u 1 ^ 2) * hU4 + (u 1 ^ 2) * hH
-  · linear_combination ((ch - 1) ^ 2 * u 1 * u 2) * hU4 + (u 1 * u 2) * hH
-  · linear_combination ((ch - 1) ^ 2 * u 1 * u 3) * hU4 + (u 1 * u 3) * hH
-  · linear_combination (-sh * (ch - 1) * u 2) * hU4
-  · linear_combination ((ch - 1) ^ 2 * u 2 * u 0) * hU4 + (u 2 * u 0) * hH
-  · linear_combination ((ch - 1) ^ 2 * u 2 * u 1) * hU4 + (u 2 * u 1) * hH
-  · linear_combination ((ch - 1) ^ 2 * u 2 ^ 2) * hU4 + (u 2 ^ 2) * hH
-  · linear_combination ((ch - 1) ^ 2 * u 2 * u 3) * hU4 + (u 2 * u 3) * hH
-  · linear_combination (-sh * (ch - 1) * u 3) * hU4
-  · linear_combination ((ch - 1) ^ 2 * u 3 * u 0) * hU4 + (u 3 * u 0) * hH
-  · linear_combination ((ch - 1) ^ 2 * u 3 * u 1) * hU4 + (u 3 * u 1) * hH
-  · linear_combination ((ch - 1) ^ 2 * u 3 * u 2) * hU4 + (u 3 * u 2) * hH
-  · linear_combination ((ch - 1) ^ 2 * u 3 ^ 2) * hU4 + (u 3 ^ 2) * hH
+  refine Fin.cases ?_ (fun a => ?_) i
+  · exact (boost4DMat_preserves_eta5_time u ch sh hU4 hH j).1
+  · refine Fin.cases ?_ (fun b => ?_) j
+    · exact (boost4DMat_preserves_eta5_time u ch sh hU4 hH a.succ).2
+    · exact boost4DMat_preserves_eta5_space u ch sh hU4 hH a b
+
+private theorem boost4DSpeed_col0 (c0 : ℝ) (u : Fin 4 → ℝ) (ch sh : ℝ) :
+    boost4DSpeed c0 u ch sh 0 0 = ch ∧
+    boost4DSpeed c0 u ch sh 1 0 = -(sh * u 0) / c0 ∧
+    boost4DSpeed c0 u ch sh 2 0 = -(sh * u 1) / c0 ∧
+    boost4DSpeed c0 u ch sh 3 0 = -(sh * u 2) / c0 ∧
+    boost4DSpeed c0 u ch sh 4 0 = -(sh * u 3) / c0 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
+    simp [boost4DSpeed, scale4D, boost4DMat, Matrix.mul_apply] <;> ring
 
 private theorem boost4DSpeed_preserves_and_locks (c0 : ℝ) (u : Fin 4 → ℝ) (ch sh : ℝ)
     (hc0 : 0 < c0) (hU : ∑ i : Fin 4, u i ^ 2 = 1) (hH : ch ^ 2 - sh ^ 2 = 1) :
@@ -1628,63 +2109,62 @@ private theorem boost4DSpeed_preserves_and_locks (c0 : ℝ) (u : Fin 4 → ℝ) 
   have hc0Ne : c0 ≠ 0 := ne_of_gt hc0
   have hU4 : u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2 + u 3 ^ 2 = 1 := by
     simpa only [Fin.sum_univ_four] using hU
-  have hScaleMul : scale4D c0 * scale4D (1 / c0) = 1 := by
+  have hScaleR : scale4D c0 * scale4D (1 / c0) = 1 := by
     ext i j
-    simp only [scale4D, Matrix.mul_apply, Fin.sum_univ_five, Matrix.diagonal_apply, Matrix.one_apply]
+    simp only [scale4D, Matrix.mul_apply, Fin.sum_univ_five, Matrix.of_apply, Matrix.one_apply]
     fin_cases i <;> fin_cases j <;> simp [hc0Ne]
-  have hMetricFac : metric4D (c0 ^ 2) = (scale4D c0)ᵀ * eta5 * scale4D c0 := by
+  have hScaleL : scale4D (1 / c0) * scale4D c0 = 1 := by
     ext i j
-    simp only [metric4D, scale4D, eta5, Matrix.mul_apply, Matrix.transpose_apply,
-      Fin.sum_univ_five, Matrix.diagonal_apply]
-    fin_cases i <;> fin_cases j <;> simp <;> ring
+    simp only [scale4D, Matrix.mul_apply, Fin.sum_univ_five, Matrix.of_apply, Matrix.one_apply]
+    fin_cases i <;> fin_cases j <;> simp [hc0Ne]
   have hScaleT : ∀ x : ℝ, (scale4D x)ᵀ = scale4D x := fun x => by
-    unfold scale4D
-    exact Matrix.diagonal_transpose _
+    ext i j
+    simp only [scale4D, Matrix.transpose_apply, Matrix.of_apply]
+    by_cases hij : j = i
+    · subst hij; simp
+    · have hji : i ≠ j := Ne.symm hij
+      simp [hij, hji]
+  have hMetricFac : metric4D (c0 ^ 2) = scale4D c0 * eta5 * scale4D c0 := by
+    ext i j
+    simp only [metric4D, scale4D, eta5, Matrix.mul_apply, Fin.sum_univ_five, Matrix.of_apply]
+    fin_cases i <;> fin_cases j <;> simp <;> ring
   constructor
   · unfold boost4DSpeed
     rw [Matrix.transpose_mul, Matrix.transpose_mul, hScaleT, hScaleT, hMetricFac]
     have hBase := boost4DMat_preserves_eta5 u ch sh hU hH
-    calc scale4D c0 * (boost4DMat u ch sh)ᵀ * scale4D (1 / c0) *
-          ((scale4D c0)ᵀ * eta5 * scale4D c0) *
+    calc scale4D c0 * ((boost4DMat u ch sh)ᵀ * scale4D (1 / c0)) *
+          (scale4D c0 * eta5 * scale4D c0) *
           (scale4D (1 / c0) * boost4DMat u ch sh * scale4D c0)
         = scale4D c0 * (boost4DMat u ch sh)ᵀ *
             (scale4D (1 / c0) * scale4D c0) * eta5 *
             (scale4D c0 * scale4D (1 / c0)) *
             boost4DMat u ch sh * scale4D c0 := by
-            rw [hScaleT]; simp only [Matrix.mul_assoc]
+            simp only [Matrix.mul_assoc]
       _ = scale4D c0 * ((boost4DMat u ch sh)ᵀ * eta5 * boost4DMat u ch sh) * scale4D c0 := by
-            have hL : scale4D (1 / c0) * scale4D c0 = 1 := Matrix.mul_eq_one_comm.mp hScaleMul
-            rw [hL, hScaleMul, Matrix.mul_one, Matrix.mul_one]
+            rw [hScaleL, hScaleR, Matrix.mul_one, Matrix.mul_one]
             simp only [Matrix.mul_assoc]
       _ = scale4D c0 * eta5 * scale4D c0 := by rw [hBase]
-      _ = (scale4D c0)ᵀ * eta5 * scale4D c0 := by rw [hScaleT]
   · intro hSh c hPres
     have h00 := congrArg (fun X : Matrix (Fin 5) (Fin 5) ℝ => X 0 0) hPres
-    simp only [boost4DSpeed, metric4D, scale4D, boost4DMat, Matrix.mul_apply,
-      Matrix.transpose_apply, Fin.sum_univ_five, Matrix.diagonal_apply, Matrix.of_apply,
-      Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at h00
-    have hAlg : -ch ^ 2 + (c ^ 2 / c0 ^ 2) * sh ^ 2 * (u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2 + u 3 ^ 2) = -1 := by
-      have hSimp :
-          -(ch * ch) +
-          (1 / c0 * (-sh * u 0)) * (c ^ 2 * (1 / c0 * (-sh * u 0))) +
-          (1 / c0 * (-sh * u 1)) * (c ^ 2 * (1 / c0 * (-sh * u 1))) +
-          (1 / c0 * (-sh * u 2)) * (c ^ 2 * (1 / c0 * (-sh * u 2))) +
-          (1 / c0 * (-sh * u 3)) * (c ^ 2 * (1 / c0 * (-sh * u 3))) =
-          -ch ^ 2 + (c ^ 2 / c0 ^ 2) * sh ^ 2 * (u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2 + u 3 ^ 2) := by
-        field_simp [hc0Ne]
-        ring
-      linarith
-    rw [hU4, mul_one] at hAlg
+    obtain ⟨b0, b1, b2, b3, b4⟩ := boost4DSpeed_col0 c0 u ch sh
+    have hExpand :
+        ((boost4DSpeed c0 u ch sh)ᵀ * metric4D (c ^ 2) * boost4DSpeed c0 u ch sh) 0 0 =
+        -ch ^ 2 + (c ^ 2 / c0 ^ 2) * sh ^ 2 * (u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2 + u 3 ^ 2) := by
+      simp [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_five, metric4D, b0, b1, b2, b3, b4]
+      field_simp [hc0Ne]
+      ring
+    have hRHS : metric4D (c ^ 2) 0 0 = -1 := by simp [metric4D]
+    rw [hExpand, hRHS, hU4, mul_one] at h00
     have hZero : (c ^ 2 - c0 ^ 2) * sh ^ 2 = 0 := by
-      have hMul : (-ch ^ 2 + c ^ 2 / c0 ^ 2 * sh ^ 2 + 1) * c0 ^ 2 = 0 := by linarith
+      have hEq0 : -ch ^ 2 + c ^ 2 / c0 ^ 2 * sh ^ 2 + 1 = 0 := by linarith
+      have hMul : (-ch ^ 2 + c ^ 2 / c0 ^ 2 * sh ^ 2 + 1) * c0 ^ 2 = 0 := by rw [hEq0, zero_mul]
       have hId : (-ch ^ 2 + c ^ 2 / c0 ^ 2 * sh ^ 2 + 1) * c0 ^ 2 =
           (c ^ 2 - c0 ^ 2) * sh ^ 2 - (ch ^ 2 - sh ^ 2 - 1) * c0 ^ 2 := by
         field_simp [hc0Ne]
         ring
       rw [hId, hH] at hMul
       linarith
-    have hShSqNe : sh ^ 2 ≠ 0 := pow_ne_zero 2 hSh
-    exact sub_eq_zero.mp ((mul_eq_zero.mp hZero).resolve_right hShSqNe)
+    exact sub_eq_zero.mp ((mul_eq_zero.mp hZero).resolve_right (pow_ne_zero 2 hSh))
 
 /-- Headline Theorem 5 (Orthogonal Cone-Ratio Split, Single-Boost Locking Uniqueness, and
     Vacuum-Cherenkov Corollary):

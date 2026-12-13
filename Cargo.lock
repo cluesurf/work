@@ -240,6 +240,23 @@ name = "coxeter-3434"
 version = "0.1.0"
 
 [[package]]
+name = "coxeter-3434-spectral-analysis"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "coxeter-3434",
+ "cyclotomic9",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "coxeter-crdt-dht"
 version = "0.1.0"
 dependencies = [
@@ -914,6 +931,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 
 [[package]]
+name = "modular-locality-and-gap-bootstrap"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "faer",
+ "nalgebra",
+ "num-complex",
+ "num-rational",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "nalgebra"
 version = "0.33.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1422,6 +1453,20 @@ dependencies = [
  "num-traits",
  "paste",
  "wide",
+]
+
+[[package]]
+name = "so4-discrepancy-lorentz-cones"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

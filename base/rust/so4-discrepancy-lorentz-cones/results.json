@@ -1,0 +1,2528 @@
+{
+  "crate_name": "so4-discrepancy-lorentz-cones",
+  "hecke_spectral_engine": [
+    {
+      "degrees": [
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-1/15",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.06666666666666667
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 3,
+          "exact_trace": "-1/5",
+          "j": 1,
+          "max_abs_eigenvalue": 0.06666666666666667,
+          "max_exact_vs_numeric_err": 0.0,
+          "numeric_eigenvalues": [
+            -0.06666666666666667,
+            -0.06666666666666667,
+            -0.06666666666666667
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.7453559924999299,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "9/25",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "E",
+              "irrep_dim": 2,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.36
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-37/75",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.49333333333333335
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 5,
+          "exact_trace": "-19/25",
+          "j": 2,
+          "max_abs_eigenvalue": 0.49333333333333335,
+          "max_exact_vs_numeric_err": 0.0,
+          "numeric_eigenvalues": [
+            -0.49333333333333335,
+            -0.49333333333333335,
+            -0.49333333333333335,
+            0.36,
+            0.36
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.7453559924999299,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-7/25",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "A2",
+              "irrep_dim": 1,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.28
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "43/75",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.5733333333333334
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-41/375",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.10933333333333334
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 7,
+          "exact_trace": "139/125",
+          "j": 3,
+          "max_abs_eigenvalue": 0.5733333333333334,
+          "max_exact_vs_numeric_err": 1.1102230246251565e-16,
+          "numeric_eigenvalues": [
+            -0.28,
+            -0.10933333333333334,
+            -0.10933333333333332,
+            -0.10933333333333332,
+            0.5733333333333333,
+            0.5733333333333333,
+            0.5733333333333334
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.7453559924999299,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "29/125",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "A1",
+              "irrep_dim": 1,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.232
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-111/625",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "E",
+              "irrep_dim": 2,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.1776
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-1037/1875",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.5530666666666667
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "151/375",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.4026666666666667
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 9,
+          "exact_trace": "-359/625",
+          "j": 4,
+          "max_abs_eigenvalue": 0.5530666666666668,
+          "max_exact_vs_numeric_err": 1.1102230246251565e-16,
+          "numeric_eigenvalues": [
+            -0.5530666666666668,
+            -0.5530666666666667,
+            -0.5530666666666667,
+            -0.1776000000000001,
+            -0.17759999999999998,
+            0.23200000000000012,
+            0.4026666666666667,
+            0.40266666666666673,
+            0.4026666666666668
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.7453559924999299,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-351/625",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "E",
+              "irrep_dim": 2,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.5616
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "quadratic_minimal_poly",
+              "exact_eigenvalue": null,
+              "exact_quad_det": "-2440723/17578125",
+              "exact_quad_trace": "3934/9375",
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 2,
+              "numerical_eigenvalues": [
+                -0.2178216212716428,
+                0.6374482879383094
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-349/1875",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.18613333333333335
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 11,
+          "exact_trace": "-1321/3125",
+          "j": 5,
+          "max_abs_eigenvalue": 0.6374482879383101,
+          "max_exact_vs_numeric_err": 6.661338147750939e-16,
+          "numeric_eigenvalues": [
+            -0.5616,
+            -0.5615999999999998,
+            -0.2178216212716429,
+            -0.21782162127164287,
+            -0.21782162127164284,
+            -0.1861333333333335,
+            -0.18613333333333348,
+            -0.18613333333333335,
+            0.6374482879383092,
+            0.6374482879383093,
+            0.6374482879383101
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.7453559924999299,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-383/625",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "A1",
+              "irrep_dim": 1,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.6128
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "133/3125",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "A2",
+              "irrep_dim": 1,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.04256
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "9369/15625",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "E",
+              "irrep_dim": 2,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.599616
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-433/9375",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.04618666666666667
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "quadratic_minimal_poly",
+              "exact_eigenvalue": null,
+              "exact_quad_det": "-3753119/87890625",
+              "exact_quad_trace": "9238/46875",
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 2,
+              "numerical_eigenvalues": [
+                -0.1303980555602404,
+                0.32747538889357375
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 13,
+          "exact_trace": "16901/15625",
+          "j": 6,
+          "max_abs_eigenvalue": 0.6127999999999999,
+          "max_exact_vs_numeric_err": 1.249000902703301e-16,
+          "numeric_eigenvalues": [
+            -0.6127999999999999,
+            -0.13039805556024048,
+            -0.13039805556024045,
+            -0.1303980555602404,
+            -0.04618666666666672,
+            -0.04618666666666668,
+            -0.04618666666666666,
+            0.042560000000000126,
+            0.3274753888935737,
+            0.32747538889357375,
+            0.32747538889357386,
+            0.599616,
+            0.5996160000000001
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.7453559924999299,
+          "self_adjoint_exact": true
+        }
+      ],
+      "generator_count": 6,
+      "p6_contraction": {
+        "abs_c6": 0.28,
+        "c6_f64": -0.28,
+        "exact_c6": "-7/25",
+        "matches_v3_a2_exact": true,
+        "ramanujan_certified_exact": true,
+        "test_vectors_verified": 5
+      },
+      "prime": 5,
+      "ramanujan_bound": 0.7453559924999299,
+      "ramanujan_bound_sq_exact": "5/9",
+      "single_generator_obstruction": {
+        "fixed_subspace_dim_sym2": 3,
+        "generator": [
+          1,
+          -2,
+          0,
+          0
+        ],
+        "horizon_16_fixed_dim": 3,
+        "max_fixed_vector_error": 0.0
+      }
+    },
+    {
+      "degrees": [
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "3/7",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.42857142857142855
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 3,
+          "exact_trace": "9/7",
+          "j": 1,
+          "max_abs_eigenvalue": 0.42857142857142855,
+          "max_exact_vs_numeric_err": 0.0,
+          "numeric_eigenvalues": [
+            0.42857142857142855,
+            0.42857142857142855,
+            0.42857142857142855
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.6614378277661477,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-11/49",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "E",
+              "irrep_dim": 2,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.22448979591836735
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-3/49",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.061224489795918366
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 5,
+          "exact_trace": "-31/49",
+          "j": 2,
+          "max_abs_eigenvalue": 0.22448979591836735,
+          "max_exact_vs_numeric_err": 0.0,
+          "numeric_eigenvalues": [
+            -0.22448979591836735,
+            -0.22448979591836735,
+            -0.061224489795918366,
+            -0.061224489795918366,
+            -0.061224489795918366
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.6614378277661477,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "127/343",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "A2",
+              "irrep_dim": 1,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.37026239067055394
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-153/343",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.446064139941691
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-57/343",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.1661807580174927
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 7,
+          "exact_trace": "-503/343",
+          "j": 3,
+          "max_abs_eigenvalue": 0.4460641399416911,
+          "max_exact_vs_numeric_err": 1.1102230246251565e-16,
+          "numeric_eigenvalues": [
+            -0.4460641399416911,
+            -0.44606413994169103,
+            -0.446064139941691,
+            -0.16618075801749277,
+            -0.16618075801749277,
+            -0.16618075801749266,
+            0.370262390670554
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.6614378277661477,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-17/343",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "A1",
+              "irrep_dim": 1,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.04956268221574344
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-113/343",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "E",
+              "irrep_dim": 2,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.3294460641399417
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-543/2401",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.2261557684298209
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "183/343",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.5335276967930029
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 9,
+          "exact_trace": "513/2401",
+          "j": 4,
+          "max_abs_eigenvalue": 0.5335276967930029,
+          "max_exact_vs_numeric_err": 4.440892098500626e-16,
+          "numeric_eigenvalues": [
+            -0.32944606413994165,
+            -0.3294460641399416,
+            -0.22615576842982094,
+            -0.22615576842982094,
+            -0.22615576842982063,
+            -0.0495626822157435,
+            0.5335276967930025,
+            0.5335276967930028,
+            0.5335276967930029
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.6614378277661477,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "6163/16807",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "E",
+              "irrep_dim": 2,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.366692449574582
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "quadratic_minimal_poly",
+              "exact_eigenvalue": null,
+              "exact_quad_det": "409833/5764801",
+              "exact_quad_trace": "1626/2401",
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 2,
+              "numerical_eigenvalues": [
+                0.12988974909300027,
+                0.5473280768128723
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-6933/16807",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.41250669363955494
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 11,
+          "exact_trace": "25673/16807",
+          "j": 5,
+          "max_abs_eigenvalue": 0.5473280768128725,
+          "max_exact_vs_numeric_err": 6.661338147750939e-16,
+          "numeric_eigenvalues": [
+            -0.41250669363955517,
+            -0.41250669363955494,
+            -0.4125066936395548,
+            0.12988974909300027,
+            0.12988974909300033,
+            0.12988974909300038,
+            0.366692449574582,
+            0.36669244957458214,
+            0.5473280768128717,
+            0.5473280768128721,
+            0.5473280768128725
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.6614378277661477,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "1147/16807",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "A1",
+              "irrep_dim": 1,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.0682453739513298
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-54179/117649",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "A2",
+              "irrep_dim": 1,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.46051390152062494
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "5947/16807",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "E",
+              "irrep_dim": 2,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.3538406616290831
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-17499/117649",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.1487390458057442
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "quadratic_minimal_poly",
+              "exact_eigenvalue": null,
+              "exact_quad_det": "-345049281/1977326743",
+              "exact_quad_trace": "13866/117649",
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 2,
+              "numerical_eigenvalues": [
+                -0.36294202204469644,
+                0.4808010773702836
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 13,
+          "exact_trace": "26209/117649",
+          "j": 6,
+          "max_abs_eigenvalue": 0.4808010773702836,
+          "max_exact_vs_numeric_err": 4.996003610813204e-16,
+          "numeric_eigenvalues": [
+            -0.4605139015206251,
+            -0.3629420220446969,
+            -0.36294202204469644,
+            -0.3629420220446962,
+            -0.1487390458057442,
+            -0.14873904580574412,
+            -0.1487390458057441,
+            0.06824537395132982,
+            0.3538406616290832,
+            0.35384066162908323,
+            0.4808010773702831,
+            0.4808010773702836,
+            0.4808010773702836
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.6614378277661477,
+          "self_adjoint_exact": true
+        }
+      ],
+      "generator_count": 8,
+      "p6_contraction": {
+        "abs_c6": 0.37026239067055394,
+        "c6_f64": 0.37026239067055394,
+        "exact_c6": "127/343",
+        "matches_v3_a2_exact": true,
+        "ramanujan_certified_exact": true,
+        "test_vectors_verified": 5
+      },
+      "prime": 7,
+      "ramanujan_bound": 0.6614378277661477,
+      "ramanujan_bound_sq_exact": "7/16",
+      "single_generator_obstruction": {
+        "fixed_subspace_dim_sym2": 3,
+        "generator": [
+          2,
+          -1,
+          -1,
+          -1
+        ],
+        "horizon_16_fixed_dim": 3,
+        "max_fixed_vector_error": 9.742167503148516e-16
+      }
+    },
+    {
+      "degrees": [
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-1/3",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.3333333333333333
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 3,
+          "exact_trace": "-1",
+          "j": 1,
+          "max_abs_eigenvalue": 0.3333333333333333,
+          "max_exact_vs_numeric_err": 0.0,
+          "numeric_eigenvalues": [
+            -0.3333333333333333,
+            -0.3333333333333333,
+            -0.3333333333333333
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.5527707983925666,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "45/121",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "E",
+              "irrep_dim": 2,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.371900826446281
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "31/363",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.08539944903581267
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 5,
+          "exact_trace": "1",
+          "j": 2,
+          "max_abs_eigenvalue": 0.37190082644628103,
+          "max_exact_vs_numeric_err": 5.551115123125783e-17,
+          "numeric_eigenvalues": [
+            0.08539944903581267,
+            0.08539944903581267,
+            0.08539944903581267,
+            0.371900826446281,
+            0.37190082644628103
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.5527707983925666,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "91/1331",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "A2",
+              "irrep_dim": 1,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.06836964688204357
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-791/3993",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.19809666917104934
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-631/3993",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.15802654645629852
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 7,
+          "exact_trace": "-1",
+          "j": 3,
+          "max_abs_eigenvalue": 0.19809666917104937,
+          "max_exact_vs_numeric_err": 2.7755575615628914e-17,
+          "numeric_eigenvalues": [
+            -0.19809666917104937,
+            -0.19809666917104934,
+            -0.19809666917104934,
+            -0.15802654645629854,
+            -0.15802654645629854,
+            -0.15802654645629852,
+            0.06836964688204358
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.5527707983925666,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-4679/14641",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "A1",
+              "irrep_dim": 1,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.3195819957653166
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-2535/14641",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "E",
+              "irrep_dim": 2,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.17314391093504541
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "23411/43923",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.5330009334517223
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "89/3993",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.022289005760080142
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 9,
+          "exact_trace": "1",
+          "j": 4,
+          "max_abs_eigenvalue": 0.5330009334517225,
+          "max_exact_vs_numeric_err": 2.220446049250313e-16,
+          "numeric_eigenvalues": [
+            -0.31958199576531654,
+            -0.1731439109350455,
+            -0.1731439109350454,
+            0.02228900576008014,
+            0.022289005760080145,
+            0.02228900576008018,
+            0.5330009334517223,
+            0.5330009334517223,
+            0.5330009334517225
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.5527707983925666,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-25785/161051",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "E",
+              "irrep_dim": 2,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.16010456315080315
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "quadratic_minimal_poly",
+              "exact_eigenvalue": null,
+              "exact_quad_det": "-13005454871/233436821409",
+              "exact_quad_trace": "39770/483153",
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 2,
+              "numerical_eigenvalues": [
+                -0.1984404910469358,
+                0.28075396110714446
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-149251/483153",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.3089104279596732
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 11,
+          "exact_trace": "-1",
+          "j": 5,
+          "max_abs_eigenvalue": 0.30891042795967355,
+          "max_exact_vs_numeric_err": 3.3306690738754696e-16,
+          "numeric_eigenvalues": [
+            -0.30891042795967355,
+            -0.3089104279596734,
+            -0.30891042795967333,
+            -0.1984404910469358,
+            -0.19844049104693573,
+            -0.19844049104693567,
+            -0.1601045631508032,
+            -0.16010456315080315,
+            0.28075396110714435,
+            0.28075396110714457,
+            0.2807539611071447
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.5527707983925666,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "18671/161051",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "A1",
+              "irrep_dim": 1,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.11593222022837486
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "12271/161051",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "A2",
+              "irrep_dim": 1,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.07619325555258893
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-48465/161051",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "E",
+              "irrep_dim": 2,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.30092951922061956
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-147371/483153",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.3050193210018359
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "quadratic_minimal_poly",
+              "exact_eigenvalue": null,
+              "exact_quad_det": "380377909139/2567805035499",
+              "exact_quad_trace": "374410/483153",
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 2,
+              "numerical_eigenvalues": [
+                0.34279045036114164,
+                0.43214005819411927
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 13,
+          "exact_trace": "1",
+          "j": 6,
+          "max_abs_eigenvalue": 0.43214005819411966,
+          "max_exact_vs_numeric_err": 3.885780586188048e-16,
+          "numeric_eigenvalues": [
+            -0.305019321001836,
+            -0.305019321001836,
+            -0.3050193210018357,
+            -0.30092951922061956,
+            -0.30092951922061956,
+            0.07619325555258896,
+            0.11593222022837477,
+            0.34279045036114153,
+            0.34279045036114175,
+            0.34279045036114186,
+            0.43214005819411927,
+            0.43214005819411955,
+            0.43214005819411966
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.5527707983925666,
+          "self_adjoint_exact": true
+        }
+      ],
+      "generator_count": 12,
+      "p6_contraction": {
+        "abs_c6": 0.06836964688204357,
+        "c6_f64": 0.06836964688204357,
+        "exact_c6": "91/1331",
+        "matches_v3_a2_exact": true,
+        "ramanujan_certified_exact": true,
+        "test_vectors_verified": 5
+      },
+      "prime": 11,
+      "ramanujan_bound": 0.5527707983925666,
+      "ramanujan_bound_sq_exact": "11/36",
+      "single_generator_obstruction": {
+        "fixed_subspace_dim_sym2": 3,
+        "generator": [
+          0,
+          1,
+          -3,
+          -1
+        ],
+        "horizon_16_fixed_dim": 3,
+        "max_fixed_vector_error": 5.438959822042073e-16
+      }
+    },
+    {
+      "degrees": [
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "11/91",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.12087912087912088
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 3,
+          "exact_trace": "33/91",
+          "j": 1,
+          "max_abs_eigenvalue": 0.12087912087912088,
+          "max_exact_vs_numeric_err": 0.0,
+          "numeric_eigenvalues": [
+            0.12087912087912088,
+            0.12087912087912088,
+            0.12087912087912088
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.5150787536377127,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-209/1183",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "E",
+              "irrep_dim": 2,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.17666948436179206
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "239/1183",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.20202874049027894
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 5,
+          "exact_trace": "23/91",
+          "j": 2,
+          "max_abs_eigenvalue": 0.20202874049027894,
+          "max_exact_vs_numeric_err": 2.7755575615628914e-17,
+          "numeric_eigenvalues": [
+            -0.17666948436179208,
+            -0.17666948436179206,
+            0.20202874049027894,
+            0.20202874049027894,
+            0.20202874049027894
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.5150787536377127,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "691/15379",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "A2",
+              "irrep_dim": 1,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.04493139996098576
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "437/2197",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.1989076012744652
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-5389/15379",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.3504129007087587
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 7,
+          "exact_trace": "-6299/15379",
+          "j": 3,
+          "max_abs_eigenvalue": 0.35041290070875875,
+          "max_exact_vs_numeric_err": 5.551115123125783e-17,
+          "numeric_eigenvalues": [
+            -0.35041290070875875,
+            -0.3504129007087587,
+            -0.35041290070875863,
+            0.044931399960985774,
+            0.19890760127446516,
+            0.19890760127446516,
+            0.1989076012744652
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.5150787536377127,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "12721/28561",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "A1",
+              "irrep_dim": 1,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.4453975701130913
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-16169/199927",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "E",
+              "irrep_dim": 2,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.08087451919950782
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-6121/199927",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.0306161749038399
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-88297/199927",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.44164620086331513
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 9,
+          "exact_trace": "-226545/199927",
+          "j": 4,
+          "max_abs_eigenvalue": 0.4453975701130914,
+          "max_exact_vs_numeric_err": 1.1102230246251565e-16,
+          "numeric_eigenvalues": [
+            -0.44164620086331513,
+            -0.4416462008633151,
+            -0.441646200863315,
+            -0.08087451919950786,
+            -0.08087451919950783,
+            -0.030616174903839978,
+            -0.030616174903839905,
+            -0.03061617490383989,
+            0.4453975701130914
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.5150787536377127,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-861797/2599051",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "E",
+              "irrep_dim": 2,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.33158141183070283
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "quadratic_minimal_poly",
+              "exact_eigenvalue": null,
+              "exact_quad_det": "-31341006503/6755066100601",
+              "exact_quad_trace": "75034/371293",
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 2,
+              "numerical_eigenvalues": [
+                -0.020814573571011283,
+                0.22290295121346615
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "686939/2599051",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.2643037785714863
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 11,
+          "exact_trace": "147149/199927",
+          "j": 5,
+          "max_abs_eigenvalue": 0.33158141183070294,
+          "max_exact_vs_numeric_err": 3.608224830031759e-16,
+          "numeric_eigenvalues": [
+            -0.33158141183070294,
+            -0.3315814118307028,
+            -0.020814573571011272,
+            -0.020814573571011248,
+            -0.020814573571011217,
+            0.22290295121346612,
+            0.22290295121346626,
+            0.2229029512134665,
+            0.2643037785714862,
+            0.26430377857148646,
+            0.26430377857148646
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.5150787536377127,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "573769/4826809",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "A1",
+              "irrep_dim": 1,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.11887128742819532
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-5439233/33787663",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "A2",
+              "irrep_dim": 1,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.16098281198081085
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "7599871/33787663",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "E",
+              "irrep_dim": 2,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.22493035401708605
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-1613431/4826809",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.3342645213431897
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "quadratic_minimal_poly",
+              "exact_eigenvalue": null,
+              "exact_quad_det": "-65407540441727/1141606171001569",
+              "exact_quad_trace": "1338898/4826809",
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 2,
+              "numerical_eigenvalues": [
+                -0.1379472179585324,
+                0.4153350325581986
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 13,
+          "exact_trace": "8011699/33787663",
+          "j": 6,
+          "max_abs_eigenvalue": 0.41533503255819865,
+          "max_exact_vs_numeric_err": 4.440892098500626e-16,
+          "numeric_eigenvalues": [
+            -0.3342645213431901,
+            -0.33426452134318957,
+            -0.3342645213431895,
+            -0.16098281198081102,
+            -0.1379472179585326,
+            -0.13794721795853251,
+            -0.13794721795853243,
+            0.11887128742819533,
+            0.22493035401708597,
+            0.22493035401708614,
+            0.4153350325581983,
+            0.4153350325581985,
+            0.41533503255819865
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.5150787536377127,
+          "self_adjoint_exact": true
+        }
+      ],
+      "generator_count": 14,
+      "p6_contraction": {
+        "abs_c6": 0.04493139996098576,
+        "c6_f64": 0.04493139996098576,
+        "exact_c6": "691/15379",
+        "matches_v3_a2_exact": true,
+        "ramanujan_certified_exact": true,
+        "test_vectors_verified": 5
+      },
+      "prime": 13,
+      "ramanujan_bound": 0.5150787536377127,
+      "ramanujan_bound_sq_exact": "13/49",
+      "single_generator_obstruction": {
+        "fixed_subspace_dim_sym2": 3,
+        "generator": [
+          1,
+          -2,
+          -2,
+          -2
+        ],
+        "horizon_16_fixed_dim": 3,
+        "max_fixed_vector_error": 6.661338147750939e-16
+      }
+    },
+    {
+      "degrees": [
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "25/153",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.16339869281045752
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 3,
+          "exact_trace": "25/51",
+          "j": 1,
+          "max_abs_eigenvalue": 0.16339869281045752,
+          "max_exact_vs_numeric_err": 0.0,
+          "numeric_eigenvalues": [
+            0.16339869281045752,
+            0.16339869281045752,
+            0.16339869281045752
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.4581228472908512,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "33/289",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "E",
+              "irrep_dim": 2,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.11418685121107267
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-599/2601",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.2302960399846213
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 5,
+          "exact_trace": "-401/867",
+          "j": 2,
+          "max_abs_eigenvalue": 0.2302960399846213,
+          "max_exact_vs_numeric_err": 1.3877787807814457e-17,
+          "numeric_eigenvalues": [
+            -0.2302960399846213,
+            -0.2302960399846213,
+            -0.2302960399846213,
+            0.11418685121107267,
+            0.11418685121107268
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.4581228472908512,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "817/4913",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "A2",
+              "irrep_dim": 1,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.16629350702218604
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-8135/44217",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.18397901259696497
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-5575/44217",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.12608272836239456
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 7,
+          "exact_trace": "-3753/4913",
+          "j": 3,
+          "max_abs_eigenvalue": 0.183979012596965,
+          "max_exact_vs_numeric_err": 2.7755575615628914e-17,
+          "numeric_eigenvalues": [
+            -0.183979012596965,
+            -0.18397901259696495,
+            -0.18397901259696495,
+            -0.1260827283623946,
+            -0.12608272836239456,
+            -0.12608272836239454,
+            0.16629350702218604
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.4581228472908512,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-13759/83521",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "A1",
+              "irrep_dim": 1,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.16473701224841655
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "32833/83521",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "E",
+              "irrep_dim": 2,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.3931107146705619
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-159799/751689",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.21258658833639976
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "74185/751689",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.09869108101887882
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 9,
+          "exact_trace": "23369/83521",
+          "j": 4,
+          "max_abs_eigenvalue": 0.39311071467056186,
+          "max_exact_vs_numeric_err": 2.220446049250313e-16,
+          "numeric_eigenvalues": [
+            -0.21258658833639976,
+            -0.21258658833639976,
+            -0.21258658833639973,
+            -0.1647370122484165,
+            0.09869108101887876,
+            0.0986910810188788,
+            0.09869108101887882,
+            0.3931107146705617,
+            0.39311071467056186
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.4581228472908512,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-126639/1419857",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "E",
+              "irrep_dim": 2,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.08919137631465704
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "quadratic_minimal_poly",
+              "exact_eigenvalue": null,
+              "exact_quad_det": "-12948851951375/163295505936369",
+              "exact_quad_trace": "715442/12778713",
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 2,
+              "numerical_eigenvalues": [
+                -0.2549918043294602,
+                0.3109788196102635
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "5070425/12778713",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.39678682821971195
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 11,
+          "exact_trace": "295649/250563",
+          "j": 5,
+          "max_abs_eigenvalue": 0.3967868282197123,
+          "max_exact_vs_numeric_err": 3.3306690738754696e-16,
+          "numeric_eigenvalues": [
+            -0.2549918043294604,
+            -0.2549918043294602,
+            -0.25499180432946006,
+            -0.08919137631465707,
+            -0.08919137631465704,
+            0.3109788196102634,
+            0.31097881961026363,
+            0.31097881961026386,
+            0.396786828219712,
+            0.396786828219712,
+            0.3967868282197123
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.4581228472908512,
+          "self_adjoint_exact": true
+        },
+        {
+          "blocks": [
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "3950689/24137569",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "A1",
+              "irrep_dim": 1,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.16367385630259618
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "3364961/24137569",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "A2",
+              "irrep_dim": 1,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.13940761805797428
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "2395233/24137569",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "E",
+              "irrep_dim": 2,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                0.09923256977535724
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "rational_scalar",
+              "exact_eigenvalue": "-11866135/217238121",
+              "exact_quad_det": null,
+              "exact_quad_trace": null,
+              "irrep": "T1",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 1,
+              "numerical_eigenvalues": [
+                -0.05462271053246681
+              ],
+              "ramanujan_certified_exact": true
+            },
+            {
+              "block_kind": "quadratic_minimal_poly",
+              "exact_eigenvalue": null,
+              "exact_quad_det": "312238968608785/47192401215610641",
+              "exact_quad_trace": "-4523342/12778713",
+              "irrep": "T2",
+              "irrep_dim": 3,
+              "multiplicity_in_vj": 2,
+              "numerical_eigenvalues": [
+                -0.33417592474323193,
+                -0.019798845642486906
+              ],
+              "ramanujan_certified_exact": true
+            }
+          ],
+          "dim": 13,
+          "exact_trace": "-52444601/72412707",
+          "j": 6,
+          "max_abs_eigenvalue": 0.3341759247432319,
+          "max_exact_vs_numeric_err": 1.6653345369377348e-16,
+          "numeric_eigenvalues": [
+            -0.3341759247432319,
+            -0.33417592474323177,
+            -0.33417592474323177,
+            -0.05462271053246683,
+            -0.054622710532466826,
+            -0.05462271053246682,
+            -0.01979884564248704,
+            -0.019798845642486934,
+            -0.019798845642486892,
+            0.0992325697753572,
+            0.09923256977535722,
+            0.13940761805797425,
+            0.16367385630259612
+          ],
+          "ramanujan_all_exact": true,
+          "ramanujan_bound": 0.4581228472908512,
+          "self_adjoint_exact": true
+        }
+      ],
+      "generator_count": 18,
+      "p6_contraction": {
+        "abs_c6": 0.16629350702218604,
+        "c6_f64": 0.16629350702218604,
+        "exact_c6": "817/4913",
+        "matches_v3_a2_exact": true,
+        "ramanujan_certified_exact": true,
+        "test_vectors_verified": 5
+      },
+      "prime": 17,
+      "ramanujan_bound": 0.4581228472908512,
+      "ramanujan_bound_sq_exact": "17/81",
+      "single_generator_obstruction": {
+        "fixed_subspace_dim_sym2": 3,
+        "generator": [
+          1,
+          -4,
+          0,
+          0
+        ],
+        "horizon_16_fixed_dim": 3,
+        "max_fixed_vector_error": 0.0
+      }
+    }
+  ],
+  "mode": "full",
+  "multi_species_lorentz_cones": {
+    "coupled_wave_hybridization": [
+      {
+        "c1": 1.0,
+        "c2": 1.2,
+        "cones_locked_across_scales": false,
+        "ir_effective_speed_sq_minus": 0.8869834838930657,
+        "ir_effective_speed_sq_plus": 1.5530165161069343,
+        "ir_speed_sq_gap": 0.6660330322138686,
+        "kinetic_mixing_g": 0.25,
+        "m1": 0.0,
+        "m2": 0.0,
+        "mass_mixing_mu": 0.0,
+        "regime": "derivative_mixing_level_repulsion",
+        "uv_effective_speed_sq_minus": 0.8869834838930657,
+        "uv_effective_speed_sq_plus": 1.5530165161069343,
+        "uv_speed_sq_gap": 0.6660330322138686
+      },
+      {
+        "c1": 1.0,
+        "c2": 1.2,
+        "cones_locked_across_scales": false,
+        "ir_effective_speed_sq_minus": 1.0045194504835366,
+        "ir_effective_speed_sq_plus": 1.4354805495164633,
+        "ir_speed_sq_gap": 0.4309610990329267,
+        "kinetic_mixing_g": 0.0,
+        "m1": 0.5,
+        "m2": 1.2,
+        "mass_mixing_mu": 0.35,
+        "regime": "nondegenerate_mass_mixing",
+        "uv_effective_speed_sq_minus": 1.0000000000000342,
+        "uv_effective_speed_sq_plus": 1.4399999999999658,
+        "uv_speed_sq_gap": 0.43999999999993156
+      },
+      {
+        "c1": 1.0,
+        "c2": 1.2,
+        "cones_locked_across_scales": false,
+        "ir_effective_speed_sq_minus": 1.22,
+        "ir_effective_speed_sq_plus": 1.22,
+        "ir_speed_sq_gap": 0.0,
+        "kinetic_mixing_g": 0.0,
+        "m1": 0.8,
+        "m2": 0.8,
+        "mass_mixing_mu": 0.35,
+        "regime": "degenerate_mass_mixing_uv_split",
+        "uv_effective_speed_sq_minus": 1.0000000000000342,
+        "uv_effective_speed_sq_plus": 1.4399999999999658,
+        "uv_speed_sq_gap": 0.43999999999993156
+      },
+      {
+        "c1": 1.0,
+        "c2": 1.0,
+        "cones_locked_across_scales": true,
+        "ir_effective_speed_sq_minus": 1.0,
+        "ir_effective_speed_sq_plus": 1.0,
+        "ir_speed_sq_gap": 0.0,
+        "kinetic_mixing_g": 0.0,
+        "m1": 0.5,
+        "m2": 1.2,
+        "mass_mixing_mu": 0.35,
+        "regime": "boost_locked_kinetic_cone",
+        "uv_effective_speed_sq_minus": 1.0,
+        "uv_effective_speed_sq_plus": 1.0,
+        "uv_speed_sq_gap": 0.0
+      }
+    ],
+    "dim_3d": {
+      "boost_locking_residuals_at_c0": [
+        2.1325107458543697e-16,
+        0.5074090154271858,
+        0.4366077574606021,
+        1.294089659500343
+      ],
+      "dim": 3,
+      "gl_invariance_max_err": 1.1102230246251565e-15,
+      "orthogonal_split_max_residual": 8.881784197001252e-16,
+      "persisting_speed_ratios_r": [
+        1.3225,
+        0.7225000000000001,
+        1.8225000000000007
+      ],
+      "post_symmetry_max_birefringence_frob": 9.678699938266253e-16,
+      "species_count": 4,
+      "species_pair_splits": [
+        {
+          "birefringence_frob_sq": 0.06021852497701788,
+          "conformal_mean_r": 1.3255752688839755,
+          "conformal_term_sq": 0.3179977671266188,
+          "cross_inner_product": 6.938893903907228e-17,
+          "dim": 3,
+          "eigenvalues": [
+            1.1763465178124304,
+            1.2843995438984643,
+            1.5159797449410315
+          ],
+          "pythagorean_residual": 1.1102230246251565e-16,
+          "total_frob_sq": 0.37821629210363683
+        },
+        {
+          "birefringence_frob_sq": 0.0202581678541541,
+          "conformal_mean_r": 0.7260939127446546,
+          "conformal_term_sq": 0.22507363390659862,
+          "cross_inner_product": 3.122502256758253e-17,
+          "dim": 3,
+          "eigenvalues": [
+            0.6371656901708255,
+            0.7057667256229727,
+            0.8353493224401645
+          ],
+          "pythagorean_residual": 2.7755575615628914e-17,
+          "total_frob_sq": 0.24533180176075275
+        },
+        {
+          "birefringence_frob_sq": 0.21809325485807204,
+          "conformal_mean_r": 1.82971976241417,
+          "conformal_term_sq": 2.0653046524218794,
+          "cross_inner_product": 3.7816971776294395e-16,
+          "dim": 3,
+          "eigenvalues": [
+            1.6053423106052818,
+            1.6749109288375406,
+            2.208906047799685
+          ],
+          "pythagorean_residual": 8.881784197001252e-16,
+          "total_frob_sq": 2.2833979072799524
+        }
+      ],
+      "symmetry_group": "A4_12"
+    },
+    "dim_4d": {
+      "boost_locking_residuals_at_c0": [
+        4.2506787410611973e-16,
+        0.5074090154271858,
+        0.43660775746060215,
+        1.2940896595003428
+      ],
+      "dim": 4,
+      "gl_invariance_max_err": 2.886579864025407e-15,
+      "orthogonal_split_max_residual": 4.440892098500626e-16,
+      "persisting_speed_ratios_r": [
+        1.3224999999999998,
+        0.7224999999999999,
+        1.8225
+      ],
+      "post_symmetry_max_birefringence_frob": 5.017005616859545e-16,
+      "species_count": 4,
+      "species_pair_splits": [
+        {
+          "birefringence_frob_sq": 0.2385882009041642,
+          "conformal_mean_r": 1.3311361057195614,
+          "conformal_term_sq": 0.4386044820444662,
+          "cross_inner_product": 0.0,
+          "dim": 4,
+          "eigenvalues": [
+            1.0589656342958018,
+            1.2220045721514694,
+            1.3219044748217788,
+            1.7216697416091933
+          ],
+          "pythagorean_residual": 0.0,
+          "total_frob_sq": 0.6771926829486304
+        },
+        {
+          "birefringence_frob_sq": 0.04530384825836493,
+          "conformal_mean_r": 0.7259367349433531,
+          "conformal_term_sq": 0.3004426930140396,
+          "cross_inner_product": -3.122502256758253e-17,
+          "dim": 4,
+          "eigenvalues": [
+            0.6108753925676353,
+            0.653683332989333,
+            0.7514003576385078,
+            0.8877878565779362
+          ],
+          "pythagorean_residual": 5.551115123125783e-17,
+          "total_frob_sq": 0.34574654127240445
+        },
+        {
+          "birefringence_frob_sq": 0.44782275484841927,
+          "conformal_mean_r": 1.831539277556813,
+          "conformal_term_sq": 2.7658302804788253,
+          "cross_inner_product": -1.1102230246251565e-16,
+          "dim": 4,
+          "eigenvalues": [
+            1.493319986881305,
+            1.6764417969629049,
+            1.7718526621151598,
+            2.3845426642678866
+          ],
+          "pythagorean_residual": 4.440892098500626e-16,
+          "total_frob_sq": 3.213653035327244
+        }
+      ],
+      "symmetry_group": "2T_24"
+    }
+  },
+  "so4_discrepancy_benchmark": {
+    "d4_root_count_verified": 24,
+    "finite_groups": [
+      {
+        "d_l": {
+          "l_10": 0.0,
+          "l_12": 0.3922322702763681,
+          "l_2": 0.0,
+          "l_4": 0.0,
+          "l_6": 0.3779644730092272,
+          "l_8": 0.3333333333333333
+        },
+        "distinct_points": 24,
+        "ensemble": "2T_24_orbit_e0",
+        "p6_mean_ratio": 1.0000000000000246,
+        "sample_count": 24,
+        "spectral_prediction_max_err": null,
+        "spectral_prediction_sq_max_err": null
+      },
+      {
+        "d_l": {
+          "l_10": 0.0,
+          "l_12": 0.3922322702763681,
+          "l_2": 0.0,
+          "l_4": 0.0,
+          "l_6": 0.3779644730092272,
+          "l_8": 0.3333333333333333
+        },
+        "distinct_points": 24,
+        "ensemble": "WF4_1152_orbit_e0",
+        "p6_mean_ratio": 1.0000000000000373,
+        "sample_count": 1152,
+        "spectral_prediction_max_err": null,
+        "spectral_prediction_sq_max_err": null
+      },
+      {
+        "d_l": {
+          "l_10": 0.0,
+          "l_12": 0.04752599112422561,
+          "l_2": 0.0,
+          "l_4": 0.0,
+          "l_6": 0.02957118493629049,
+          "l_8": 0.09306180706575182
+        },
+        "distinct_points": 1152,
+        "ensemble": "WF4_1152_orbit_generic",
+        "p6_mean_ratio": 1.0000000000000373,
+        "sample_count": 1152,
+        "spectral_prediction_max_err": null,
+        "spectral_prediction_sq_max_err": null
+      }
+    ],
+    "monte_carlo_chacha20": [
+      {
+        "d_l": {
+          "l_10": 0.23986933836987614,
+          "l_12": 0.2176498608600627,
+          "l_2": 0.26879542652953403,
+          "l_4": 0.18013841125811703,
+          "l_6": 0.1888072419065893,
+          "l_8": 0.20096424210612399
+        },
+        "distinct_points": 24,
+        "ensemble": "chacha20_mc_N24",
+        "p6_mean_ratio": -2.0054756215234946,
+        "sample_count": 24,
+        "spectral_prediction_max_err": null,
+        "spectral_prediction_sq_max_err": null
+      },
+      {
+        "d_l": {
+          "l_10": 0.06222488187188165,
+          "l_12": 0.06255281588513834,
+          "l_2": 0.07310441476251964,
+          "l_4": 0.05963739369292775,
+          "l_6": 0.06298798367640121,
+          "l_8": 0.06763000906477472
+        },
+        "distinct_points": 256,
+        "ensemble": "chacha20_mc_N256",
+        "p6_mean_ratio": 0.08271032949129796,
+        "sample_count": 256,
+        "spectral_prediction_max_err": null,
+        "spectral_prediction_sq_max_err": null
+      },
+      {
+        "d_l": {
+          "l_10": 0.029304750010530022,
+          "l_12": 0.03020418916598639,
+          "l_2": 0.018324002038646352,
+          "l_4": 0.029590040976969295,
+          "l_6": 0.030536170365016966,
+          "l_8": 0.03060214749016085
+        },
+        "distinct_points": 1152,
+        "ensemble": "chacha20_mc_N1152",
+        "p6_mean_ratio": -0.02117271701375214,
+        "sample_count": 1152,
+        "spectral_prediction_max_err": null,
+        "spectral_prediction_sq_max_err": null
+      },
+      {
+        "d_l": {
+          "l_10": 0.015373140344711435,
+          "l_12": 0.014674242616498726,
+          "l_2": 0.013751410862969408,
+          "l_4": 0.01187805732837201,
+          "l_6": 0.012922393099774741,
+          "l_8": 0.015521967502552777
+        },
+        "distinct_points": 4096,
+        "ensemble": "chacha20_mc_N4096",
+        "p6_mean_ratio": 0.001492039164581197,
+        "sample_count": 4096,
+        "spectral_prediction_max_err": null,
+        "spectral_prediction_sq_max_err": null
+      }
+    ],
+    "s5_hecke_walks": [
+      {
+        "d_l": {
+          "l_10": 0.4365240500299445,
+          "l_12": 0.3369027322217224,
+          "l_2": 0.06666666666666647,
+          "l_4": 0.44482206180299416,
+          "l_6": 0.3964835912055354,
+          "l_8": 0.41109299659791326
+        },
+        "distinct_points": 6,
+        "ensemble": "S5_hecke_walk_depth_1",
+        "p6_mean_ratio": -0.27999999999999825,
+        "sample_count": 6,
+        "spectral_prediction_max_err": 1.942890293094024e-16,
+        "spectral_prediction_sq_max_err": 5.551115123125783e-17
+      },
+      {
+        "d_l": {
+          "l_10": 0.2530970389387666,
+          "l_12": 0.18291252242433076,
+          "l_2": 0.0044444444444553585,
+          "l_4": 0.20556777381104668,
+          "l_6": 0.21736349480377828,
+          "l_8": 0.2012317920566582
+        },
+        "distinct_points": 31,
+        "ensemble": "S5_hecke_walk_depth_2",
+        "p6_mean_ratio": 0.07839999999999822,
+        "sample_count": 36,
+        "spectral_prediction_max_err": 1.0914012749108082e-14,
+        "spectral_prediction_sq_max_err": 9.701237751492953e-17
+      },
+      {
+        "d_l": {
+          "l_10": 0.155056491900828,
+          "l_12": 0.10728274827309531,
+          "l_2": 0.00029629629630635487,
+          "l_4": 0.09757188586241909,
+          "l_6": 0.12365834387749348,
+          "l_8": 0.10480963771433131
+        },
+        "distinct_points": 156,
+        "ensemble": "S5_hecke_walk_depth_3",
+        "p6_mean_ratio": -0.02195199999999838,
+        "sample_count": 216,
+        "spectral_prediction_max_err": 1.0058577235017019e-14,
+        "spectral_prediction_sq_max_err": 8.673617379884035e-17
+      },
+      {
+        "d_l": {
+          "l_10": 0.09610408158978036,
+          "l_12": 0.06427337261817526,
+          "l_2": 0.000019753087587139478,
+          "l_4": 0.047095170475301845,
+          "l_6": 0.0707741818706633,
+          "l_8": 0.05612149095451288
+        },
+        "distinct_points": 781,
+        "ensemble": "S5_hecke_walk_depth_4",
+        "p6_mean_ratio": 0.006146559999997941,
+        "sample_count": 1296,
+        "spectral_prediction_max_err": 1.167386391547065e-12,
+        "spectral_prediction_sq_max_err": 2.5326962749261384e-16
+      },
+      {
+        "d_l": {
+          "l_10": 0.059905716066523416,
+          "l_12": 0.03875597045570709,
+          "l_2": 1.31691692001627e-6,
+          "l_4": 0.022955648421391157,
+          "l_6": 0.040560513084986934,
+          "l_8": 0.030495970630276797
+        },
+        "distinct_points": 3906,
+        "ensemble": "S5_hecke_walk_depth_5",
+        "p6_mean_ratio": -0.0017210368000026956,
+        "sample_count": 7776,
+        "spectral_prediction_max_err": 4.4492032730870064e-11,
+        "spectral_prediction_sq_max_err": 5.885049392251318e-16
+      }
+    ],
+    "s5_lps_nonbacktracking": [
+      {
+        "d_l": {
+          "l_10": 0.4365240500299445,
+          "l_12": 0.3369027322217224,
+          "l_2": 0.06666666666666647,
+          "l_4": 0.44482206180299416,
+          "l_6": 0.3964835912055354,
+          "l_8": 0.41109299659791326
+        },
+        "distinct_points": 6,
+        "ensemble": "S5_lps_reduced_depth_1",
+        "p6_mean_ratio": -0.27999999999999825,
+        "sample_count": 6,
+        "spectral_prediction_max_err": null,
+        "spectral_prediction_sq_max_err": null
+      },
+      {
+        "d_l": {
+          "l_10": 0.20193593491501519,
+          "l_12": 0.18356582026131005,
+          "l_2": 0.194666666666667,
+          "l_4": 0.0766529703707999,
+          "l_6": 0.18049899083334306,
+          "l_8": 0.13112177646963258
+        },
+        "distinct_points": 30,
+        "ensemble": "S5_lps_reduced_depth_2",
+        "p6_mean_ratio": -0.10592000000000662,
+        "sample_count": 30,
+        "spectral_prediction_max_err": null,
+        "spectral_prediction_sq_max_err": null
+      },
+      {
+        "d_l": {
+          "l_10": 0.07464067644008626,
+          "l_12": 0.05868433461010977,
+          "l_2": 0.028906666666667004,
+          "l_4": 0.067072707204414,
+          "l_6": 0.04765220820067506,
+          "l_8": 0.06467019349533348
+        },
+        "distinct_points": 150,
+        "ensemble": "S5_lps_reduced_depth_3",
+        "p6_mean_ratio": 0.09158912000000166,
+        "sample_count": 150,
+        "spectral_prediction_max_err": null,
+        "spectral_prediction_sq_max_err": null
+      },
+      {
+        "d_l": {
+          "l_10": 0.017190331599085402,
+          "l_12": 0.027778338151334465,
+          "l_2": 0.03662080000000065,
+          "l_4": 0.03954332048975911,
+          "l_6": 0.026658341265366228,
+          "l_8": 0.030777852916178062
+        },
+        "distinct_points": 750,
+        "ensemble": "S5_lps_reduced_depth_4",
+        "p6_mean_ratio": -0.00958994432000185,
+        "sample_count": 750,
+        "spectral_prediction_max_err": null,
+        "spectral_prediction_sq_max_err": null
+      },
+      {
+        "d_l": {
+          "l_10": 0.016889423219956366,
+          "l_12": 0.01258748578049265,
+          "l_2": 0.008710997333339819,
+          "l_4": 0.01396267365910064,
+          "l_6": 0.017529525076431393,
+          "l_8": 0.016432225693320042
+        },
+        "distinct_points": 3750,
+        "ensemble": "S5_lps_reduced_depth_5",
+        "p6_mean_ratio": -0.015095602708482496,
+        "sample_count": 3750,
+        "spectral_prediction_max_err": null,
+        "spectral_prediction_sq_max_err": null
+      }
+    ],
+    "single_axis_cyclic": [
+      {
+        "d_l": {
+          "l_10": 0.3082980642129214,
+          "l_12": 0.2857543132641747,
+          "l_2": 0.5796627612256124,
+          "l_4": 0.45059360782546054,
+          "l_6": 0.38392506337443516,
+          "l_8": 0.3399377175871377
+        },
+        "distinct_points": 16,
+        "ensemble": "cyclic_q5_T16",
+        "p6_mean_ratio": 0.07221736267443138,
+        "sample_count": 16,
+        "spectral_prediction_max_err": null,
+        "spectral_prediction_sq_max_err": null
+      },
+      {
+        "d_l": {
+          "l_10": 0.303449853478245,
+          "l_12": 0.2795321137132461,
+          "l_2": 0.5775212946811492,
+          "l_4": 0.4473654006321742,
+          "l_6": 0.380269736761086,
+          "l_8": 0.3354016633966699
+        },
+        "distinct_points": 64,
+        "ensemble": "cyclic_q5_T64",
+        "p6_mean_ratio": 0.004390213906755933,
+        "sample_count": 64,
+        "spectral_prediction_max_err": null,
+        "spectral_prediction_sq_max_err": null
+      },
+      {
+        "d_l": {
+          "l_10": 0.3016341063501211,
+          "l_12": 0.2774865322302431,
+          "l_2": 0.5773546957418343,
+          "l_4": 0.44722727667392626,
+          "l_6": 0.3781164038986654,
+          "l_8": 0.3334681393568467
+        },
+        "distinct_points": 256,
+        "ensemble": "cyclic_q5_T256",
+        "p6_mean_ratio": 0.006790913346920602,
+        "sample_count": 256,
+        "spectral_prediction_max_err": null,
+        "spectral_prediction_sq_max_err": null
+      },
+      {
+        "d_l": {
+          "l_10": 0.3015201697514742,
+          "l_12": 0.2773592582988562,
+          "l_2": 0.5773503709388912,
+          "l_4": 0.447214010129227,
+          "l_6": 0.3779744845161639,
+          "l_8": 0.3333425075562663
+        },
+        "distinct_points": 1024,
+        "ensemble": "cyclic_q5_T1024",
+        "p6_mean_ratio": 0.000738129557750406,
+        "sample_count": 1024,
+        "spectral_prediction_max_err": null,
+        "spectral_prediction_sq_max_err": null
+      }
+    ],
+    "wf4_group_order": 1152
+  }
+}

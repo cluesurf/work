@@ -218,21 +218,21 @@ theorem two_mul_W0_sub_W1_eq_dirichlet (n : ℕ) (hn : 1 ≤ n) (w : Fin n → �
         (∑ k ∈ Finset.range (n + 1), weightExt n w (k + 1) ^ 2) = weightAuto n w 0 := by
       rw [Finset.sum_range_succ, weightExt_gt n w (by omega : n < n + 1)]
       unfold weightAuto
-      simp only [Nat.sub_zero, Nat.add_zero, zero_pow (by norm_num : 2 ≠ 0), add_zero]
+      simp only [Nat.sub_zero, zero_pow (by norm_num : 2 ≠ 0), add_zero]
       refine Finset.sum_congr rfl fun k _ => by ring
     have hS2 :
         (∑ k ∈ Finset.range (n + 1), weightExt n w k ^ 2) = weightAuto n w 0 := by
       rw [Finset.sum_range_succ', weightExt_zero]
       unfold weightAuto
-      simp only [Nat.sub_zero, Nat.add_zero, zero_pow (by norm_num : 2 ≠ 0), add_zero]
+      simp only [Nat.sub_zero, zero_pow (by norm_num : 2 ≠ 0), add_zero]
       refine Finset.sum_congr rfl fun k _ => by ring
     have hS3 :
         (∑ k ∈ Finset.range (n + 1), weightExt n w k * weightExt n w (k + 1)) =
         weightAuto n w 1 := by
       rw [Finset.sum_range_succ', weightExt_zero, zero_mul, add_zero]
-      have hnSplit : n = (n - 1) + 1 := by omega
-      conv_lhs => rw [hnSplit]
-      rw [Finset.sum_range_succ]
+      have hRange : Finset.range n = Finset.range ((n - 1) + 1) := by
+        congr 1; omega
+      rw [hRange, Finset.sum_range_succ]
       have hEnd : weightExt n w (n - 1 + 1 + 1) = 0 :=
         weightExt_gt n w (by omega)
       rw [hEnd, mul_zero, add_zero]
@@ -350,9 +350,8 @@ theorem sum_weightedBlock_sq_eq {A : Type*} [Ring A] [Algebra ℝ A] {L n : ℕ}
           rw [hShiftPos k l (le_of_lt hlt)]
         · have hlk : l = k := Fin.ext heq.symm
           have hn1 : ¬(k.val < l.val) := by omega
-          have hn2 : ¬(l.val < k.val) := by omega
           subst hlk
-          simp only [↓reduceIte, hn1, hn2, add_zero]
+          simp only [↓reduceIte, hn1, add_zero]
           have h0 := hShiftPos l l (le_refl _)
           simp only [Nat.sub_self] at h0
           rw [h0]
@@ -361,8 +360,8 @@ theorem sum_weightedBlock_sq_eq {A : Type*} [Ring A] [Algebra ℝ A] {L n : ℕ}
           simp only [hne, hnlt, hgt, ↓reduceIte, zero_add]
           rw [hShiftNeg k l (le_of_lt hgt)]
       simp_rw [hPart1, Finset.sum_add_distrib]
-      rw [Finset.sum_ite_eq' Finset.univ k, if_pos (Finset.mem_univ k)]
-      simp only [Finset.sum_filter]
+      rw [Finset.sum_ite_eq' Finset.univ k]
+      simp only [Finset.mem_univ, ↓reduceIte, Finset.sum_filter]
     simp_rw [hRow, Finset.sum_add_distrib]
   -- Evaluate the diagonal sum.
   have hDiag : (∑ k : Fin n, (w k * w k) • P 0) =
@@ -371,10 +370,11 @@ theorem sum_weightedBlock_sq_eq {A : Type*} [Ring A] [Algebra ℝ A] {L n : ℕ}
     congr 1
     · unfold weightAuto
       simp only [Nat.sub_zero, Nat.add_zero]
-      rw [Fin.sum_univ_eq_sum_range (fun k => if hk : k < n then w ⟨k, hk⟩ * w ⟨k, hk⟩ else 0) n]
-      refine Finset.sum_congr rfl fun k hk => ?_
-      have hkn : k < n := Finset.mem_range.mp hk
-      rw [dif_pos hkn, weightExt_succ_eq w hkn]
+      have hExt : (∑ k : Fin n, w k * w k) =
+          ∑ k : Fin n, weightExt n w (k.val + 1) * weightExt n w (k.val + 1) :=
+        Finset.sum_congr rfl fun k _ => by rw [weightExt_succ_eq w k.isLt]
+      rw [hExt]
+      exact Fin.sum_univ_eq_sum_range (fun k => weightExt n w (k + 1) * weightExt n w (k + 1)) n
     · unfold P
       simp only [Nat.cast_zero, add_zero]
   -- Evaluate the upper triangle (k < l) grouped by d = l - k.
@@ -395,8 +395,8 @@ theorem sum_weightedBlock_sq_eq {A : Type*} [Ring A] [Algebra ℝ A] {L n : ℕ}
       have hdMem : l.val - k.val ∈ Finset.Ico 1 n := by
         rw [Finset.mem_Ico]
         omega
-      rw [Finset.sum_ite_eq Finset.Ico _ _]
-      simp [hdMem]
+      rw [Finset.sum_ite_eq (Finset.Ico 1 n) (l.val - k.val) (fun d => (w k * w l) • P d)]
+      simp only [hdMem, ↓reduceIte]
     rw [hLhs]
     refine Finset.sum_congr rfl fun d hd => ?_
     have hd1 : 1 ≤ d := (Finset.mem_Ico.mp hd).1
@@ -404,17 +404,22 @@ theorem sum_weightedBlock_sq_eq {A : Type*} [Ring A] [Algebra ℝ A] {L n : ℕ}
     have hInner : ∀ k : Fin n,
         (∑ l ∈ Finset.univ.filter (fun l : Fin n => k.val < l.val),
           if l.val - k.val = d then (w k * w l) • P d else 0) =
-        if hk : k.val + d < n then (w k * w ⟨k.val + d, hk⟩) • P d else 0 := by
+        if k.val + d < n then
+          (weightExt n w (k.val + 1) * weightExt n w (k.val + 1 + d)) • P d
+        else 0 := by
       intro k
       by_cases hk : k.val + d < n
-      · rw [dif_pos hk]
+      · simp only [hk, ↓reduceIte]
         let l0 : Fin n := ⟨k.val + d, hk⟩
         have hl0Mem : l0 ∈ Finset.univ.filter (fun l : Fin n => k.val < l.val) := by
           simp only [Finset.mem_filter, Finset.mem_univ, true_and, l0]
           omega
         rw [Finset.sum_eq_single l0]
         · have heq : l0.val - k.val = d := by dsimp [l0]; omega
-          simp [heq, l0]
+          simp only [heq, ↓reduceIte, l0]
+          rw [weightExt_succ_eq w k.isLt]
+          have hIdx : k.val + 1 + d = (k.val + d) + 1 := by omega
+          rw [hIdx, weightExt_succ_eq w hk]
         · intro l hl hne
           have hkl : k.val < l.val := (Finset.mem_filter.mp hl).2
           have hne2 : l.val - k.val ≠ d := by
@@ -425,38 +430,31 @@ theorem sum_weightedBlock_sq_eq {A : Type*} [Ring A] [Algebra ℝ A] {L n : ℕ}
             omega
           simp [hne2]
         · intro hNot; exact absurd hl0Mem hNot
-      · rw [dif_neg hk]
+      · simp only [hk, ↓reduceIte]
         refine Finset.sum_eq_zero fun l hl => ?_
         have hkl : k.val < l.val := (Finset.mem_filter.mp hl).2
         have hne : l.val - k.val ≠ d := by omega
         simp [hne]
     simp_rw [hInner]
     rw [Fin.sum_univ_eq_sum_range (fun k =>
-      if hkn : k < n then
-        if hk : k + d < n then (w ⟨k, hkn⟩ * w ⟨k + d, hk⟩) • P d else 0
-      else 0) n]
+      if k + d < n then (weightExt n w (k + 1) * weightExt n w (k + 1 + d)) • P d else 0) n]
     have hSplitRange :
         (∑ k ∈ Finset.range n,
-          if hkn : k < n then
-            if hk : k + d < n then (w ⟨k, hkn⟩ * w ⟨k + d, hk⟩) • P d else 0
-          else 0) =
+          if k + d < n then (weightExt n w (k + 1) * weightExt n w (k + 1 + d)) • P d else 0) =
         ∑ k ∈ Finset.range (n - d),
           (weightExt n w (k + 1) * weightExt n w (k + 1 + d)) • P d := by
       have hSub : Finset.range (n - d) ⊆ Finset.range n :=
-        Finset.range_subset.mpr (by omega)
+        Finset.range_mono (Nat.sub_le n d)
       rw [← Finset.sum_subset hSub]
       · refine Finset.sum_congr rfl fun k hk => ?_
         have hkm : k < n - d := Finset.mem_range.mp hk
-        have hkn : k < n := by omega
         have hkd : k + d < n := by omega
-        rw [dif_pos hkn, dif_pos hkd, weightExt_succ_eq w hkn]
-        have heq : k + 1 + d = (k + d) + 1 := by omega
-        rw [heq, weightExt_succ_eq w hkd]
+        simp only [hkd, ↓reduceIte]
       · intro k hkn hNot
         have hk1 : k < n := Finset.mem_range.mp hkn
         have hk2 : ¬(k < n - d) := fun h => hNot (Finset.mem_range.mpr h)
         have hk3 : ¬(k + d < n) := by omega
-        rw [dif_pos hk1, dif_neg hk3]
+        simp only [hk3, ↓reduceIte]
     rw [hSplitRange, ← Finset.sum_smul]
     rfl
   -- Evaluate the lower triangle (l < k) identically by swapping k and l.
@@ -489,8 +487,8 @@ theorem sum_weightedBlock_sq_eq {A : Type*} [Ring A] [Algebra ℝ A] {L n : ℕ}
       have hdMem : k.val - l.val ∈ Finset.Ico 1 n := by
         rw [Finset.mem_Ico]
         omega
-      rw [Finset.sum_ite_eq Finset.Ico _ _]
-      simp [hdMem]
+      rw [Finset.sum_ite_eq (Finset.Ico 1 n) (k.val - l.val) (fun d => (w l * w k) • Q d)]
+      simp only [hdMem, ↓reduceIte]
     rw [hLhs]
     refine Finset.sum_congr rfl fun d hd => ?_
     have hd1 : 1 ≤ d := (Finset.mem_Ico.mp hd).1
@@ -498,17 +496,22 @@ theorem sum_weightedBlock_sq_eq {A : Type*} [Ring A] [Algebra ℝ A] {L n : ℕ}
     have hInner : ∀ l : Fin n,
         (∑ k ∈ Finset.univ.filter (fun k : Fin n => l.val < k.val),
           if k.val - l.val = d then (w l * w k) • Q d else 0) =
-        if hl : l.val + d < n then (w l * w ⟨l.val + d, hl⟩) • Q d else 0 := by
+        if l.val + d < n then
+          (weightExt n w (l.val + 1) * weightExt n w (l.val + 1 + d)) • Q d
+        else 0 := by
       intro l
       by_cases hl : l.val + d < n
-      · rw [dif_pos hl]
+      · simp only [hl, ↓reduceIte]
         let k0 : Fin n := ⟨l.val + d, hl⟩
         have hk0Mem : k0 ∈ Finset.univ.filter (fun k : Fin n => l.val < k.val) := by
           simp only [Finset.mem_filter, Finset.mem_univ, true_and, k0]
           omega
         rw [Finset.sum_eq_single k0]
         · have heq : k0.val - l.val = d := by dsimp [k0]; omega
-          simp [heq, k0]
+          simp only [heq, ↓reduceIte, k0]
+          rw [weightExt_succ_eq w l.isLt]
+          have hIdx : l.val + 1 + d = (l.val + d) + 1 := by omega
+          rw [hIdx, weightExt_succ_eq w hl]
         · intro k hk hne
           have hlk : l.val < k.val := (Finset.mem_filter.mp hk).2
           have hne2 : k.val - l.val ≠ d := by
@@ -519,38 +522,31 @@ theorem sum_weightedBlock_sq_eq {A : Type*} [Ring A] [Algebra ℝ A] {L n : ℕ}
             omega
           simp [hne2]
         · intro hNot; exact absurd hk0Mem hNot
-      · rw [dif_neg hl]
+      · simp only [hl, ↓reduceIte]
         refine Finset.sum_eq_zero fun k hk => ?_
         have hlk : l.val < k.val := (Finset.mem_filter.mp hk).2
         have hne : k.val - l.val ≠ d := by omega
         simp [hne]
     simp_rw [hInner]
     rw [Fin.sum_univ_eq_sum_range (fun l =>
-      if hln : l < n then
-        if hl : l + d < n then (w ⟨l, hln⟩ * w ⟨l + d, hl⟩) • Q d else 0
-      else 0) n]
+      if l + d < n then (weightExt n w (l + 1) * weightExt n w (l + 1 + d)) • Q d else 0) n]
     have hSplitRange :
         (∑ l ∈ Finset.range n,
-          if hln : l < n then
-            if hl : l + d < n then (w ⟨l, hln⟩ * w ⟨l + d, hl⟩) • Q d else 0
-          else 0) =
+          if l + d < n then (weightExt n w (l + 1) * weightExt n w (l + 1 + d)) • Q d else 0) =
         ∑ l ∈ Finset.range (n - d),
           (weightExt n w (l + 1) * weightExt n w (l + 1 + d)) • Q d := by
       have hSub : Finset.range (n - d) ⊆ Finset.range n :=
-        Finset.range_subset.mpr (by omega)
+        Finset.range_mono (Nat.sub_le n d)
       rw [← Finset.sum_subset hSub]
       · refine Finset.sum_congr rfl fun l hl => ?_
         have hlm : l < n - d := Finset.mem_range.mp hl
-        have hln : l < n := by omega
         have hld : l + d < n := by omega
-        rw [dif_pos hln, dif_pos hld, weightExt_succ_eq w hln]
-        have heq : l + 1 + d = (l + d) + 1 := by omega
-        rw [heq, weightExt_succ_eq w hld]
+        simp only [hld, ↓reduceIte]
       · intro l hln hNot
         have hl1 : l < n := Finset.mem_range.mp hln
         have hl2 : ¬(l < n - d) := fun h => hNot (Finset.mem_range.mpr h)
         have hl3 : ¬(l + d < n) := by omega
-        rw [dif_pos hl1, dif_neg hl3]
+        simp only [hl3, ↓reduceIte]
     rw [hSplitRange, ← Finset.sum_smul]
     rfl
   rw [hExpand, hSplit, hDiag, hUpper, hLower, add_assoc, ← Finset.sum_add_distrib]
@@ -593,11 +589,15 @@ theorem ring_ham_sq_decomposition {A : Type*} [Ring A] [Algebra ℝ A] {L n : �
   have hLpos : 0 < L := by omega
   have hZModSum :
       (∑ s : ZMod L, S s) = ∑ r ∈ Finset.range L, S (r : ZMod L) := by
-    have hCard : Fintype.card (ZMod L) = L := ZMod.card L
-    let e : Fin L ≃ ZMod L := ZMod.finEquiv L
-    rw [← Fintype.sum_equiv e (fun k : Fin L => S (k.val : ZMod L)) S (fun k => by
-      simp [e, ZMod.finEquiv])]
-    rw [Fin.sum_univ_eq_sum_range (fun r => S (r : ZMod L)) L]
+    cases L with
+    | zero => exact absurd rfl (NeZero.ne 0)
+    | succ m =>
+      have hFin : (∑ s : ZMod (m + 1), S s) = ∑ k : Fin (m + 1), S (k.val : ZMod (m + 1)) := by
+        refine Finset.sum_congr rfl fun k _ => ?_
+        change S k = S ((k.val : ℕ) : ZMod (m + 1))
+        rw [ZMod.natCast_zmod_val]
+      rw [hFin]
+      exact Fin.sum_univ_eq_sum_range (fun r => S (r : ZMod (m + 1))) (m + 1)
   -- Partition Finset.range L into {0}, [1, n), [n, L - n + 1), and [L - n + 1, L).
   have hSplit1 :
       (∑ r ∈ Finset.range L, S (r : ZMod L)) =
@@ -715,7 +715,11 @@ theorem weighted_gap_bootstrap_general {A : Type*} [Ring A] [Algebra ℝ A] {L n
     have h2 : 0 ≤ ω (h (a + (d : ZMod L)) * h a) := by
       have hBack : a = (a + (d : ZMod L)) + ((L - d : ℕ) : ZMod L) := by
         rw [add_assoc, ← Nat.cast_add, Nat.add_sub_of_le (by omega), ZMod.natCast_self, add_zero]
-      conv_rhs => rw [hBack]
+      have hRewrite :
+          h (a + (d : ZMod L)) * h a =
+            h (a + (d : ZMod L)) * h ((a + (d : ZMod L)) + ((L - d : ℕ) : ZMod L)) := by
+        congr 2
+      rw [hRewrite]
       exact hCommPos (a + (d : ZMod L)) (L - d) (by omega) (by omega)
     linarith
   have hFarNonneg :
@@ -737,7 +741,9 @@ theorem weighted_gap_bootstrap_general {A : Type*} [Ring A] [Algebra ℝ A] {L n
       have hEq : H * H = Diag + (P2 1 + ∑ d ∈ Finset.Ico 2 n, P2 d) + Far := by
         dsimp only [H, Diag, P2, Far]
         rw [hHsq, hIco1]
-      rw [hEq, map_add, map_add, map_add, map_sum]
+      have hSumP : ω (∑ d ∈ Finset.Ico 2 n, P2 d) = ∑ d ∈ Finset.Ico 2 n, ω (P2 d) :=
+        map_sum ω P2 (Finset.Ico 2 n)
+      rw [hEq, map_add, map_add, map_add, hSumP]
       ring
     have hOmB :
         (∑ i : ZMod L, ω (weightedBlock w h i * weightedBlock w h i)) =
@@ -745,8 +751,13 @@ theorem weighted_gap_bootstrap_general {A : Type*} [Ring A] [Algebra ℝ A] {L n
         ∑ d ∈ Finset.Ico 2 n, weightAuto n w d * ω (P2 d) := by
       rw [← map_sum, hBsq]
       change ω ((weightAuto n w 0) • Diag + ∑ d ∈ Finset.Ico 1 n, (weightAuto n w d) • P2 d) = _
-      rw [hIco1, map_add, map_add, map_smul, map_smul, map_sum]
-      simp only [smul_eq_mul, map_smul]
+      have hSumB :
+          ω (∑ d ∈ Finset.Ico 2 n, (weightAuto n w d) • P2 d) =
+          ∑ d ∈ Finset.Ico 2 n, weightAuto n w d * ω (P2 d) := by
+        rw [map_sum]
+        refine Finset.sum_congr rfl fun d _ => by rw [map_smul, smul_eq_mul]
+      rw [hIco1, map_add, map_add, map_smul, map_smul, hSumB]
+      simp only [smul_eq_mul]
       ring
     have hOmDiag : (∑ a : ZMod L, ω (h a * h a)) = ω Diag := (map_sum ω _ _).symm
     rw [hOmH, hOmB, hOmDiag]
@@ -849,12 +860,14 @@ private theorem sum_range_sq_id_mul_sub (M : ℕ) :
       rw [Finset.sum_range_succ, mul_add, ih, Nat.cast_succ]; ring
   have hS3 : 4 * (∑ k ∈ Finset.range M, (k : ℝ) ^ 3) =
       (M : ℝ) ^ 2 * ((M : ℝ) - 1) ^ 2 := by
+    clear hS2
     induction M with
     | zero => simp
     | succ m ih =>
       rw [Finset.sum_range_succ, mul_add, ih, Nat.cast_succ]; ring
   have hS4 : 30 * (∑ k ∈ Finset.range M, (k : ℝ) ^ 4) =
       (M : ℝ) * ((M : ℝ) - 1) * (2 * (M : ℝ) - 1) * (3 * (M : ℝ) ^ 2 - 3 * (M : ℝ) - 1) := by
+    clear hS2 hS3
     induction M with
     | zero => simp
     | succ m ih =>
@@ -876,16 +889,14 @@ private theorem sum_range_sq_id_mul_sub (M : ℕ) :
 theorem parabolic_weightSum_exact (n : ℕ) :
     6 * weightSum n (parabolicWeight n) = (n : ℝ) * ((n : ℝ) + 1) * ((n : ℝ) + 2) := by
   unfold weightSum parabolicWeight
-  rw [Fin.sum_univ_eq_sum_range (fun k =>
-    if hk : k < n then (((k + 1 : ℕ) : ℝ) * ((n - k : ℕ) : ℝ)) else 0) n]
+  rw [Fin.sum_univ_eq_sum_range (fun k => ((k + 1 : ℕ) : ℝ) * ((n - k : ℕ) : ℝ)) n]
   have hShift :
-      (∑ k ∈ Finset.range n, if hk : k < n then (((k + 1 : ℕ) : ℝ) * ((n - k : ℕ) : ℝ)) else 0) =
+      (∑ k ∈ Finset.range n, ((k + 1 : ℕ) : ℝ) * ((n - k : ℕ) : ℝ)) =
       ∑ k ∈ Finset.range (n + 1), (k : ℝ) * (((n + 1 : ℕ) : ℝ) - (k : ℝ)) := by
     rw [Finset.sum_range_succ']
     simp only [Nat.cast_zero, zero_mul, add_zero]
     refine Finset.sum_congr rfl fun k hk => ?_
     have hkn : k < n := Finset.mem_range.mp hk
-    rw [dif_pos hkn]
     have hSub : ((n - k : ℕ) : ℝ) = ((n + 1 : ℕ) : ℝ) - ((k + 1 : ℕ) : ℝ) := by
       have h1 : (n - k) + (k + 1) = n + 1 := by omega
       have h2 : ((n - k : ℕ) : ℝ) + ((k + 1 : ℕ) : ℝ) = ((n + 1 : ℕ) : ℝ) := by exact_mod_cast h1
@@ -903,7 +914,6 @@ theorem parabolic_weightAuto_exact (n d : ℕ) (hd : d ≤ n) :
       (((n + 1 - d : ℕ) : ℝ)) * ((((n + 1 - d : ℕ) : ℝ)) ^ 2 - 1) *
         ((((n + 1 : ℕ) : ℝ)) ^ 2 + 3 * (d : ℝ) * (((n + 1 : ℕ) : ℝ)) + (d : ℝ) ^ 2 + 1) := by
   let M : ℕ := n + 1 - d
-  have hMd : M - 1 = n - d := by omega
   have hMN : (M : ℝ) + (d : ℝ) = ((n + 1 : ℕ) : ℝ) := by
     have h1 : M + d = n + 1 := by omega
     exact_mod_cast h1
@@ -915,10 +925,9 @@ theorem parabolic_weightAuto_exact (n d : ℕ) (hd : d ≤ n) :
       ∑ j ∈ Finset.range M,
         (((j : ℝ) * ((M : ℝ) - (j : ℝ))) ^ 2 +
           (d : ℝ) * (((n + 1 : ℕ) : ℝ)) * ((j : ℝ) * ((M : ℝ) - (j : ℝ)))) := by
-    have hMpos : 1 ≤ M := by omega
-    have hMsucc : M = (n - d) + 1 := by omega
-    conv_rhs => rw [hMsucc]
-    rw [Finset.sum_range_succ']
+    have hRangeEq : Finset.range M = Finset.range ((n - d) + 1) := by
+      congr 1; omega
+    rw [hRangeEq, Finset.sum_range_succ']
     simp only [Nat.cast_zero, zero_mul, zero_pow (by norm_num : 2 ≠ 0), mul_zero, add_zero]
     refine Finset.sum_congr rfl fun k hk => ?_
     have hkm : k < n - d := Finset.mem_range.mp hk
@@ -937,9 +946,7 @@ theorem parabolic_weightAuto_exact (n d : ℕ) (hd : d ≤ n) :
       have h2 : ((n - (k + d) : ℕ) : ℝ) + ((k + 1 : ℕ) : ℝ) = (M : ℝ) := by exact_mod_cast h1
       linarith
     have hCast3 : ((k + d + 1 : ℕ) : ℝ) = ((k + 1 : ℕ) : ℝ) + (d : ℝ) := by push_cast; ring
-    rw [hCast1, hCast2, hCast3]
-    have hN : ((n + 1 : ℕ) : ℝ) = (M : ℝ) + (d : ℝ) := hMN.symm
-    rw [hN]
+    rw [hCast1, hCast2, hCast3, ← hMN]
     ring
   rw [hRewrite, Finset.sum_add_distrib, ← Finset.mul_sum, mul_add]
   have hQ1 := sum_range_sq_id_mul_sub M
@@ -947,10 +954,9 @@ theorem parabolic_weightAuto_exact (n d : ℕ) (hd : d ≤ n) :
   have h30 : 30 * ((d : ℝ) * ((n + 1 : ℕ) : ℝ) * ∑ j ∈ Finset.range M, (j : ℝ) * ((M : ℝ) - (j : ℝ))) =
       5 * (d : ℝ) * ((n + 1 : ℕ) : ℝ) * (6 * ∑ j ∈ Finset.range M, (j : ℝ) * ((M : ℝ) - (j : ℝ))) := by
     ring
-  rw [hQ1, h30, hQ2]
-  have hN : ((n + 1 : ℕ) : ℝ) = (M : ℝ) + (d : ℝ) := hMN.symm
-  dsimp only [M] at hN ⊢
-  linear_combination ((M : ℝ) * ((M : ℝ) ^ 2 - 1) * (-(2 * (M : ℝ) + 3 * (d : ℝ)))) * hN
+  rw [hQ1, h30, hQ2, ← hMN]
+  dsimp only [M]
+  ring
 
 /-- Exact forward difference `6 * (W_d - W_{d+1}) > 0` for parabolic weights (`0 ≤ d < n`),
     yielding strict autocorrelation dominance `W_d < W_1` for all `n ≥ 3` and `2 ≤ d ≤ n - 1`. -/
@@ -1007,8 +1013,8 @@ theorem parabolic_weightAuto_strict_anti (n : ℕ) :
     | zero => omega
     | succ m ih =>
       rcases Nat.eq_or_lt_of_le (by omega : 1 ≤ m) with rfl | hm2
-      · exact hStep 1 hdn
-      · exact lt_trans (hStep m hdn) (ih (by omega) (by omega))
+      · exact hStep 1 (by omega)
+      · exact lt_trans (hStep m (by omega)) (ih (by omega) (by omega))
   exact ⟨hDiff, hStep, hDom⟩
 
 /-- Exact parabolic thresholds and uniform Knabe comparison:
@@ -1452,7 +1458,7 @@ theorem nachtergaele_martingale_gap_bound {D N : ℕ}
   have hQIdem : ∀ k : Fin N, Q k * Q k = Q k := by
     intro k
     dsimp only [Q]
-    rw [mul_sub, sub_mul, Matrix.one_mul, Matrix.mul_one, hgIdem k]
+    rw [mul_sub, sub_mul, sub_mul, Matrix.one_mul, Matrix.mul_one, Matrix.one_mul, hgIdem k]
     abel
   -- Mutual orthogonality of E_j and E_k for j != k.
   have hEOrth : ∀ j k : Fin N, j ≠ k → E j * E k = 0 := by
@@ -1460,16 +1466,16 @@ theorem nachtergaele_martingale_gap_bound {D N : ℕ}
     dsimp only [E]
     rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hjk) with hlt | hgt
     · rw [sub_mul, mul_sub, mul_sub]
-      rw [hGNestR j.castSucc k.castSucc (by omega),
-          hGNestR j.castSucc k.succ (by omega),
-          hGNestR j.succ k.castSucc (by omega),
-          hGNestR j.succ k.succ (by omega)]
+      rw [hGNestR j.castSucc k.castSucc (by simp only [Fin.val_castSucc]; omega),
+          hGNestR j.castSucc k.succ (by simp only [Fin.val_castSucc, Fin.val_succ]; omega),
+          hGNestR j.succ k.castSucc (by simp only [Fin.val_castSucc, Fin.val_succ]; omega),
+          hGNestR j.succ k.succ (by simp only [Fin.val_succ]; omega)]
       abel
     · rw [sub_mul, mul_sub, mul_sub]
-      rw [hGNest k.castSucc j.castSucc (by omega),
-          hGNest k.succ j.castSucc (by omega),
-          hGNest k.castSucc j.succ (by omega),
-          hGNest k.succ j.succ (by omega)]
+      rw [hGNest k.castSucc j.castSucc (by simp only [Fin.val_castSucc]; omega),
+          hGNest k.succ j.castSucc (by simp only [Fin.val_castSucc, Fin.val_succ]; omega),
+          hGNest k.castSucc j.succ (by simp only [Fin.val_castSucc, Fin.val_succ]; omega),
+          hGNest k.succ j.succ (by simp only [Fin.val_succ]; omega)]
       abel
   have hEIdem : ∀ k : Fin N, E k * E k = E k := by
     intro k
@@ -1489,13 +1495,17 @@ theorem nachtergaele_martingale_gap_bound {D N : ℕ}
         simp
       | succ r ih =>
         intro hr
-        rw [Finset.sum_range_succ, ih (by omega), dif_pos (by omega)]
+        have hrLt : r < N := by omega
+        rw [Finset.sum_range_succ, ih (by omega)]
+        simp only [hrLt, ↓reduceDIte]
         dsimp only [E]
-        have hEq : (⟨r, by omega⟩ : Fin N).castSucc = ⟨r, by omega⟩ := rfl
-        have hEq2 : (⟨r, by omega⟩ : Fin N).succ = ⟨r + 1, by omega⟩ := rfl
+        have hEq : (⟨r, hrLt⟩ : Fin N).castSucc = ⟨r, by omega⟩ := rfl
+        have hEq2 : (⟨r, hrLt⟩ : Fin N).succ = ⟨r + 1, by omega⟩ := rfl
         rw [hEq, hEq2]
         abel
-    rw [Fin.sum_univ_eq_sum_range (fun k => if hk : k < N then E ⟨k, hk⟩ else 0) N,
+    have hAsIf : (∑ k : Fin N, E k) = ∑ k : Fin N, (if hk : k.val < N then E ⟨k.val, hk⟩ else 0) :=
+      Finset.sum_congr rfl fun k _ => by simp only [k.isLt, ↓reduceDIte, Fin.eta]
+    rw [hAsIf, Fin.sum_univ_eq_sum_range (fun k => if hk : k < N then E ⟨k, hk⟩ else 0) N,
         hTele N (le_refl N), hG0]
     rfl
   -- Hence ∑_k x_k = ψ and ∑_k ‖x_k‖^2 = ‖ψ‖^2.
@@ -1503,8 +1513,10 @@ theorem nachtergaele_martingale_gap_bound {D N : ℕ}
     have hPsi : (∑ k : Fin N, x k) = ψ := by
       have h1 : (∑ k : Fin N, (E k).mulVec ψ) = (∑ k : Fin N, E k).mulVec ψ := by
         ext i
-        simp only [Finset.sum_apply, Matrix.mulVec, dotProduct, Finset.sum_mul]
+        simp only [Finset.sum_apply, Matrix.mulVec, dotProduct]
         rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun y _ => ?_
+        rw [Matrix.sum_apply, Finset.sum_mul]
       change (∑ k : Fin N, (E k).mulVec ψ) = ψ
       rw [h1, hSumE, Matrix.sub_mulVec, Matrix.one_mulVec, hOrthGS, sub_zero]
     have hInnerEq : innerC ψ ψ = ∑ k : Fin N, innerC (x k) (x k) := by
@@ -1530,10 +1542,9 @@ theorem nachtergaele_martingale_gap_bound {D N : ℕ}
       rw [hLeft]
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [hRight, Finset.sum_eq_single j]
-      · rfl
       · intro k _ hkj
         dsimp only [x]
-        rw [innerC_mulVec_adjoint, hEHerm, Matrix.mulVec_mulVec, hEOrth j k (Ne.symm hkj),
+        rw [innerC_mulVec_adjoint, hEHerm, Matrix.mulVec_mulVec, hEOrth k j hkj,
             Matrix.zero_mulVec]
         unfold innerC
         simp
@@ -1549,13 +1560,13 @@ theorem nachtergaele_martingale_gap_bound {D N : ℕ}
     intro k
     dsimp only [prev]
     by_cases hk : 1 ≤ k.val
-    · rw [dif_pos hk]
+    · simp only [hk, ↓reduceDIte]
       dsimp only [x]
       rw [innerC_mulVec_adjoint, hEHerm, Matrix.mulVec_mulVec,
-          hEOrth k ⟨k.val - 1, by omega⟩ (by intro hEq; have := congrArg Fin.val hEq; dsimp at this; omega),
+          hEOrth ⟨k.val - 1, by omega⟩ k (by intro hEq; have := congrArg Fin.val hEq; dsimp at this; omega),
           Matrix.zero_mulVec]
       unfold innerC; simp
-    · rw [dif_neg hk]; unfold innerC; simp
+    · simp only [hk, ↓reduceDIte]; unfold innerC; simp
   -- Step 1: ‖Q_k (x_k + prev_k)‖^2 ≤ ‖Q_k ψ‖^2 for every k.
   have hQPrevLe : ∀ k : Fin N, normSqC ((Q k).mulVec (x k + prev k)) ≤ normSqC ((Q k).mulVec ψ) := by
     intro k
@@ -1564,39 +1575,39 @@ theorem nachtergaele_martingale_gap_bound {D N : ℕ}
     have hPHerm : Pleftᴴ = Pleft := by
       dsimp only [Pleft]
       by_cases hk : 1 ≤ k.val
-      · rw [dif_pos hk]; exact hGHerm _
-      · rw [dif_neg hk, Matrix.conjTranspose_one]
+      · simp only [hk, ↓reduceDIte]; exact hGHerm _
+      · simp only [hk, ↓reduceDIte, Matrix.conjTranspose_one]
     have hPIdem : Pleft * Pleft = Pleft := by
       dsimp only [Pleft]
       by_cases hk : 1 ≤ k.val
-      · rw [dif_pos hk]; exact hGIdem _
-      · rw [dif_neg hk, Matrix.mul_one]
+      · simp only [hk, ↓reduceDIte]; exact hGIdem _
+      · simp only [hk, ↓reduceDIte, Matrix.mul_one]
     have hPQ : Q k * Pleft = Pleft * Q k := by
       dsimp only [Pleft, Q]
       by_cases hk : 1 ≤ k.val
-      · rw [dif_pos hk, sub_mul, mul_sub, Matrix.one_mul, Matrix.mul_one, hgCommPrev k hk]
-      · rw [dif_neg hk, Matrix.mul_one, Matrix.one_mul]
+      · simp only [hk, ↓reduceDIte, sub_mul, mul_sub, Matrix.one_mul, Matrix.mul_one, hgCommPrev k hk]
+      · simp only [hk, ↓reduceDIte, Matrix.mul_one, Matrix.one_mul]
     have hQG : Q k * G k.succ = 0 := by
       dsimp only [Q]
       rw [sub_mul, Matrix.one_mul, hgContains k, sub_self]
     have hSumXP : x k + prev k = (Pleft - G k.succ).mulVec ψ := by
       dsimp only [x, prev, E, Pleft]
       by_cases hk : 1 ≤ k.val
-      · rw [dif_pos hk, dif_pos hk, Matrix.sub_mulVec, Matrix.sub_mulVec, Matrix.sub_mulVec]
+      · simp only [hk, ↓reduceDIte, Matrix.sub_mulVec]
         have hEq : (⟨k.val - 1, by omega⟩ : Fin N).succ = k.castSucc := by
           apply Fin.ext; dsimp; omega
         have hEq2 : (⟨k.val - 1, by omega⟩ : Fin N).castSucc = ⟨k.val - 1, by omega⟩ := rfl
         rw [hEq, hEq2]
         ext i; simp only [Pi.add_apply, Pi.sub_apply]; ring
-      · rw [dif_neg hk, dif_neg hk, add_zero]
+      · simp only [hk, ↓reduceDIte, add_zero]
         have hk0 : k.castSucc = 0 := by apply Fin.ext; dsimp; omega
         rw [hk0, hG0]
     have hQxp : (Q k).mulVec (x k + prev k) = Pleft.mulVec ((Q k).mulVec ψ) := by
       rw [hSumXP, Matrix.mulVec_mulVec, mul_sub, hQG, sub_zero, hPQ, ← Matrix.mulVec_mulVec]
     have hOrthSplit : innerC (Pleft.mulVec ((Q k).mulVec ψ))
         (((1 : Matrix (Fin D) (Fin D) ℂ) - Pleft).mulVec ((Q k).mulVec ψ)) = 0 := by
-      rw [innerC_mulVec_adjoint, hPHerm, Matrix.mulVec_mulVec, mul_sub, Matrix.mul_one,
-          hPIdem, sub_self, Matrix.zero_mulVec]
+      rw [innerC_mulVec_adjoint, Matrix.conjTranspose_sub, Matrix.conjTranspose_one, hPHerm,
+          Matrix.mulVec_mulVec, sub_mul, Matrix.one_mul, hPIdem, sub_self, Matrix.zero_mulVec]
       unfold innerC; simp
     have hAddSplit : Pleft.mulVec ((Q k).mulVec ψ) +
         ((1 : Matrix (Fin D) (Fin D) ℂ) - Pleft).mulVec ((Q k).mulVec ψ) = (Q k).mulVec ψ := by
@@ -1621,7 +1632,9 @@ theorem nachtergaele_martingale_gap_bound {D N : ℕ}
         rw [sub_add_cancel, Matrix.one_mulVec]
       rw [h0]
       conv_lhs => rw [h1]
-      rw [innerC_add_right, innerC_mulVec_adjoint, hgHerm k]
+      rw [innerC_add_right]
+      congr 1
+      rw [innerC_mulVec_adjoint, hgHerm k]
     have hRe := congrArg Complex.re hId
     rw [innerC_self_re, Complex.add_re] at hRe
     have hT1 : (innerC (x k) ((Q k).mulVec (x k + prev k))).re ≤
@@ -1695,7 +1708,7 @@ theorem nachtergaele_martingale_gap_bound {D N : ℕ}
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj
         refine ⟨⟨j.val + 1, hj⟩, ?_, ?_⟩
         · simp only [Finset.mem_filter, Finset.mem_univ, true_and]; omega
-        · apply Fin.ext; dsimp; omega
+        · apply Fin.ext; simp
       · intro _ _; rfl
     rw [hInj]
     exact Finset.sum_le_univ_sum_of_nonneg fun j => normSqC_nonneg (x j)
@@ -1762,7 +1775,7 @@ theorem nachtergaele_martingale_gap_bound {D N : ℕ}
 -- [helper]
 theorem shifted_block_sq_ge_gap {D : ℕ}
     (U : Matrix (Fin D) (Fin D) ℂ) (hU : Uᴴ * U = 1) (hUR : U * Uᴴ = 1)
-    (lam : Fin D → ℝ) (E0 Δ_n : ℝ)
+    (lam : Fin D → ℝ) (E0 Δ_n : ℝ) (hΔ : 0 ≤ Δ_n)
     (hSpec : ∀ j : Fin D, lam j = E0 ∨ E0 + Δ_n ≤ lam j)
     (v : Fin D → ℂ) :
     let Hblk : Matrix (Fin D) (Fin D) ℂ := U * Matrix.diagonal (fun j => (lam j : ℂ)) * Uᴴ
@@ -1777,7 +1790,7 @@ theorem shifted_block_sq_ge_gap {D : ℕ}
       have hD : Matrix.diagonal (fun _ : Fin D => (E0 : ℂ)) = (E0 : ℂ) • (1 : Matrix (Fin D) (Fin D) ℂ) := by
         ext i j; by_cases hij : i = j <;> simp [hij]
       rw [hD, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hUR]
-    rw [hOne, ← Matrix.mul_sub, ← Matrix.sub_mul]
+    rw [hOne, ← Matrix.sub_mul, ← Matrix.mul_sub]
     congr 2
     ext i j
     by_cases hij : i = j <;> simp [hij]
@@ -1812,9 +1825,10 @@ theorem shifted_block_sq_ge_gap {D : ℕ}
       change innerC w ((Matrix.diagonal (fun j => (f j : ℂ))).mulVec w) = _
       unfold innerC
       refine Finset.sum_congr rfl fun j _ => ?_
-      rw [Matrix.mulVec_diagonal, Complex.ofReal_mul, Complex.star_def,
-          ← Complex.normSq_eq_conj_mul_self]
-      ring
+      rw [Matrix.mulVec_diagonal, Complex.ofReal_mul, Complex.star_def]
+      have hComm : (starRingEnd ℂ) (w j) * ((f j : ℂ) * w j) =
+          (f j : ℂ) * ((starRingEnd ℂ) (w j) * w j) := by ring
+      rw [hComm, ← Complex.normSq_eq_conj_mul_self]
     rw [hEq, ← Complex.ofReal_sum, Complex.ofReal_re]
   rw [hShiftSq, hShiftDiag, hQuad (fun j => lam j - E0), hQuad (fun j => (lam j - E0) ^ 2),
       Finset.mul_sum]
@@ -1942,7 +1956,7 @@ theorem thm_mlgb_martingale_gap_and_non_ff_frustration_obstruction :
       (γ_ℓ / ℓ) * (1 - Real.sqrt 2 * ε) ^ 2 * normSqC ψ ≤ energy ∧
       0 < (γ_ℓ / ℓ) * (1 - Real.sqrt 2 * ε) ^ 2) ∧
     (∀ {D : ℕ} (U : Matrix (Fin D) (Fin D) ℂ), Uᴴ * U = 1 → U * Uᴴ = 1 →
-      ∀ (lam : Fin D → ℝ) (E0 Δ_n : ℝ), (∀ j, lam j = E0 ∨ E0 + Δ_n ≤ lam j) →
+      ∀ (lam : Fin D → ℝ) (E0 Δ_n : ℝ), 0 ≤ Δ_n → (∀ j, lam j = E0 ∨ E0 + Δ_n ≤ lam j) →
       ∀ (v : Fin D → ℂ),
         let Hshift := U * Matrix.diagonal (fun j => (lam j : ℂ)) * Uᴴ -
           (E0 : ℂ) • (1 : Matrix (Fin D) (Fin D) ℂ)
@@ -1966,8 +1980,8 @@ theorem thm_mlgb_martingale_gap_and_non_ff_frustration_obstruction :
     have hM := nachtergaele_martingale_gap_bound G g h0 h1 h2 h3 h4 h5 h6 h7 ψ h8 ε γ_ℓ ℓ energy
       h9 h10 h11 h12 h13 h14
     exact ⟨hM.2.1, hM.2.2⟩
-  · intro D U hU hUR lam E0 Δ_n hSpec v
-    exact shifted_block_sq_ge_gap U hU hUR lam E0 Δ_n hSpec v
+  · intro D U hU hUR lam E0 Δ_n hΔ hSpec v
+    exact shifted_block_sq_ge_gap U hU hUR lam E0 Δ_n hΔ hSpec v
   · intro L n hL hn E0_L E0_n e hSum hMin
     have hA := anderson_frustration_defect_obstruction hL hn E0_L E0_n e hSum hMin
     exact ⟨hA.1, hA.2.2.2⟩
@@ -2082,7 +2096,7 @@ theorem exp_tail_tsum_bounds (v t : ℝ) (hv : 0 ≤ v) (d : ℕ) :
   set x : ℝ := v * |t|
   have hx0 : 0 ≤ x := mul_nonneg hv (abs_nonneg t)
   have hSummExp : Summable (fun k : ℕ => x ^ k / (k.factorial : ℝ)) :=
-    (Real.hasSum_exp x).summable
+    summable_of_sum_range_le (fun k => by positivity) (fun N => Real.sum_le_exp_of_nonneg hx0 N)
   have hSummTail : Summable (fun k : ℕ => if d ≤ k then x ^ k / (k.factorial : ℝ) else 0) :=
     hSummExp.of_nonneg_of_le
       (fun k => by split_ifs <;> positivity)
@@ -2108,8 +2122,8 @@ theorem exp_tail_tsum_bounds (v t : ℝ) (hv : 0 ≤ v) (d : ℕ) :
     have h1 := exp_tail_partial_chernoff x μ hx0 (le_of_lt hμ) d N
     have hArg : Real.exp μ * x - μ * (d : ℝ) = μ * ((v * Real.exp μ / μ) * |t| - (d : ℝ)) := by
       dsimp only [x]
-      field_simp [ne_of_gt hμ]
-      ring
+      have hμNe : μ ≠ 0 := ne_of_gt hμ
+      field_simp [hμNe]
     rwa [hArg] at h1
   · intro hd hxd
     refine hTsumLe _ fun N => ?_
@@ -2249,7 +2263,7 @@ theorem thm_mlgb_lieb_robinson_series_and_hastings_spectral_filter :
             (exp_tail_partial_chernoff (v * |t|) μ (mul_nonneg hv (abs_nonneg t)) (le_of_lt hμ) d N)
             hC
       _ = C * Real.exp (μ * ((v * Real.exp μ / μ) * |t| - (d : ℝ))) := by
-          congr 2; field_simp [ne_of_gt hμ]; ring
+          congr 2; field_simp [ne_of_gt hμ]
   · intro v μ r γ hv hμ hr hγ
     have hH := hastings_spectral_filter_tradeoff v μ r γ hv hμ hr hγ
     exact ⟨hH.1.2.2.1, hH.2.1, hH.2.2.2⟩
@@ -2354,7 +2368,7 @@ theorem trace_specMat_mul_specMat {n : ℕ} (U V : Matrix (Fin n) (Fin n) ℂ)
   rw [Complex.ofReal_sum]
   calc
     (Da * W * Db * Wᴴ) i i
-      = ∑ j : Fin n, (Da * W * Db) i j * Wᴴ j i := Matrix.mul_apply _ _ i i
+      = ∑ j : Fin n, (Da * W * Db) i j * Wᴴ j i := by rw [Matrix.mul_apply]
     _ = ∑ j : Fin n, ((overlapMatrix U V i j * a i * b j : ℝ) : ℂ) := by
         refine Finset.sum_congr rfl fun j _ => ?_
         have hEntry : (Da * W * Db) i j = (a i : ℂ) * W i j * (b j : ℂ) := by
@@ -2593,7 +2607,7 @@ theorem noncommuting_klein_umegaki_full {n : ℕ}
     have hKσ : Kσ = specMat V (fun j => -Real.log (q j)) := by
       dsimp only [Kσ]
       unfold specModHam specLog specMat
-      rw [← Matrix.mul_neg, ← Matrix.neg_mul]
+      rw [← Matrix.neg_mul, ← Matrix.mul_neg]
       congr 2
       ext i j
       by_cases hij : i = j <;> simp [hij]
@@ -2631,7 +2645,6 @@ theorem noncommuting_klein_umegaki_full {n : ℕ}
       have hMul := mul_le_mul_of_nonneg_left hLog (le_of_lt (hp i))
       have hAlg : p i * (p i / q j - 1) - (p i - q j) = (p i - q j) ^ 2 / q j := by
         field_simp [ne_of_gt (hq j)]
-        ring
       linarith
     have hQle : (p i - q j) ^ 2 / q j ≤ (1 / qMin) * (p i - q j) ^ 2 := by
       have hInv : 1 / q j ≤ 1 / qMin := one_div_le_one_div_of_le hqMinPos (hqMin j)
@@ -2685,19 +2698,17 @@ theorem noncommuting_witness_2x2 :
     rcases hFin2 i with rfl | rfl <;> rcases hFin2 j with rfl | rfl
     · simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_eq, V,
         Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons, invSqrt2C_mul_self]
+        invSqrt2C_mul_self]
       norm_num
     · simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_ne (by decide : (0 : Fin 2) ≠ 1),
-        V, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons]
+        V, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one]
       ring
     · simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_ne (by decide : (1 : Fin 2) ≠ 0),
-        V, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons]
+        V, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one]
       ring
     · simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_eq, V,
         Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons, mul_neg, neg_mul, neg_neg, invSqrt2C_mul_self]
+        mul_neg, neg_mul, neg_neg, invSqrt2C_mul_self]
       norm_num
   have hVL : Vᴴ * V = 1 := by rw [hVHerm, hVsq]
   have hVR : V * Vᴴ = 1 := by rw [hVHerm, hVsq]
@@ -2708,18 +2719,20 @@ theorem noncommuting_witness_2x2 :
       unfold specMat
       rw [hVHerm]
       simp only [U, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one,
-        Matrix.diagonal_mul, Matrix.mul_apply, Fin.sum_univ_two, Matrix.mul_diagonal,
+        Matrix.mul_apply, Fin.sum_univ_two, Matrix.diagonal_apply,
+        (by decide : (0 : Fin 2) ≠ 1), (by decide : (1 : Fin 2) ≠ 0), ↓reduceIte,
         p, q, V, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons, Matrix.cons_val_fin_one]
+        Matrix.cons_val_fin_one, Complex.ofReal_div, Complex.ofReal_ofNat, Complex.ofReal_one]
       have hSq : invSqrt2C * invSqrt2C = (1 / 2 : ℂ) := invSqrt2C_mul_self
       linear_combination (1 / 4 : ℂ) * hSq
     have hR : (specMat V q * specMat U p) 0 1 = (1 / 24 : ℂ) := by
       unfold specMat
       rw [hVHerm]
       simp only [U, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one,
-        Matrix.mul_diagonal, Matrix.mul_apply, Fin.sum_univ_two,
+        Matrix.mul_apply, Fin.sum_univ_two, Matrix.diagonal_apply,
+        (by decide : (0 : Fin 2) ≠ 1), (by decide : (1 : Fin 2) ≠ 0), ↓reduceIte,
         p, q, V, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons, Matrix.cons_val_fin_one]
+        Matrix.cons_val_fin_one, Complex.ofReal_div, Complex.ofReal_ofNat, Complex.ofReal_one]
       have hSq : invSqrt2C * invSqrt2C = (1 / 2 : ℂ) := invSqrt2C_mul_self
       linear_combination (1 / 12 : ℂ) * hSq
     rw [hL, hR] at h01
@@ -2781,7 +2794,9 @@ private theorem sq_le_two_mul_pow_two : ∀ n : ℕ, n ^ 2 ≤ 2 * 2 ^ n
   | 3 => by norm_num
   | n + 4 => by
     have ih := sq_le_two_mul_pow_two (n + 3)
-    have hStep : (n + 4) ^ 2 ≤ 2 * (n + 3) ^ 2 := by nlinarith
+    have hStep : (n + 4) ^ 2 ≤ 2 * (n + 3) ^ 2 := by
+      have hMul : (n + 4) * (n + 4) ≤ 2 * ((n + 3) * (n + 3)) := by nlinarith
+      simpa only [sq] using hMul
     have hPow : 2 * 2 ^ (n + 4) = 2 * (2 * 2 ^ (n + 3)) := by rw [Nat.pow_succ]; ring
     omega
 
@@ -2889,40 +2904,37 @@ theorem isotropic_qdit_scrambling_wall :
       rw [pow_mul]
       congr 1; dsimp only [u]; ring
     have hBinomGe : 1 + (n : ℝ) * u + ((n.choose 2 : ℕ) : ℝ) * u ^ 2 + 1 ≤ (1 + u) ^ n := by
-      -- Prove by induction for n >= 3.
-      clear h33
-      induction n with
-      | zero => omega
-      | succ m ih =>
-        rcases Nat.eq_or_lt_of_le (by omega : 2 ≤ m) with rfl | hm3
-        · have hCh3 : Nat.choose 3 2 = 3 := by decide
-          rw [hCh3]
-          push_cast
-          nlinarith [sq_nonneg u, pow_pos huPos 3]
-        · have ih' := ih (by omega) (by exact_mod_cast (by omega : 3 ≤ m)) (by
-            have hNat : 2 * m.choose 2 = m * (m - 1) := by
-              rw [Nat.choose_two_right]
-              have hEven := Nat.even_mul_pred_self m
-              rcases hEven with ⟨k, hk⟩
-              omega
-            have hCast : ((2 * m.choose 2 : ℕ) : ℝ) = ((m * (m - 1) : ℕ) : ℝ) := by exact_mod_cast hNat
-            have hSub : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by
-              have h1 : (m - 1) + 1 = m := by omega
-              have h2 : ((m - 1 : ℕ) : ℝ) + 1 = (m : ℝ) := by exact_mod_cast h1
-              linarith
-            push_cast at hCast
-            rw [hSub] at hCast
-            exact hCast)
-          have hChStep : (((m + 1).choose 2 : ℕ) : ℝ) = ((m.choose 2 : ℕ) : ℝ) + (m : ℝ) := by
-            have hNat : (m + 1).choose 2 = m.choose 2 + m := by
-              rw [Nat.choose_succ_succ, Nat.choose_one_right]; ring
-            exact_mod_cast hNat
-          rw [pow_succ, hChStep, Nat.cast_succ]
-          have h1pu : 0 < 1 + u := by linarith
-          have hMul : (1 + (m : ℝ) * u + ((m.choose 2 : ℕ) : ℝ) * u ^ 2 + 1) * (1 + u) ≤
-              (1 + u) ^ m * (1 + u) := mul_le_mul_of_nonneg_right ih' (le_of_lt h1pu)
-          have hPosExtra : 0 ≤ ((m.choose 2 : ℕ) : ℝ) * u ^ 3 + u := by positivity
-          nlinarith
+      -- Prove cleanly by induction on k >= 3 with fixed u >= 3.
+      have hAux : ∀ k : ℕ, 3 ≤ k →
+          1 + (k : ℝ) * u + ((k.choose 2 : ℕ) : ℝ) * u ^ 2 + 1 ≤ (1 + u) ^ k := by
+        intro k hk
+        induction k with
+        | zero => omega
+        | succ m ih =>
+          rcases Nat.eq_or_lt_of_le (by omega : 2 ≤ m) with rfl | hm3
+          · have hCh3 : Nat.choose 3 2 = 3 := by decide
+            rw [hCh3]
+            push_cast
+            have hU2 : 9 ≤ u ^ 2 := by nlinarith
+            have hU3 : 1 ≤ u ^ 3 := by nlinarith
+            have hCube : (1 + u) ^ 3 = 1 + 3 * u + 3 * u ^ 2 + u ^ 3 := by ring
+            nlinarith
+          · have ih' := ih (by omega)
+            have hChStep : (((m + 1).choose 2 : ℕ) : ℝ) = ((m.choose 2 : ℕ) : ℝ) + (m : ℝ) := by
+              have hNat : (m + 1).choose 2 = m.choose 2 + m := by
+                rw [Nat.choose_succ_succ, Nat.choose_one_right]; ring
+              exact_mod_cast hNat
+            rw [pow_succ (1 + u) m, hChStep, Nat.cast_succ]
+            have h1pu : 0 < 1 + u := by linarith
+            have hMul : (1 + (m : ℝ) * u + ((m.choose 2 : ℕ) : ℝ) * u ^ 2 + 1) * (1 + u) ≤
+                (1 + u) ^ m * (1 + u) := mul_le_mul_of_nonneg_right ih' (le_of_lt h1pu)
+            have hPosExtra : 0 ≤ ((m.choose 2 : ℕ) : ℝ) * u ^ 3 + u := by positivity
+            have hExpand :
+                (1 + (m : ℝ) * u + ((m.choose 2 : ℕ) : ℝ) * u ^ 2 + 1) * (1 + u) =
+                (1 + ((m : ℝ) + 1) * u + (((m.choose 2 : ℕ) : ℝ) + (m : ℝ)) * u ^ 2 + 1) +
+                  (((m.choose 2 : ℕ) : ℝ) * u ^ 3 + u) := by ring
+            linarith
+      exact hAux n hn
     have hDenPos : 0 < (q : ℝ) ^ (2 * n) - 1 := by
       rw [hPowEq]
       have h1 : (0 : ℝ) < (n : ℝ) * u + ((n.choose 2 : ℕ) : ℝ) * u ^ 2 + 1 := by positivity
@@ -2944,8 +2956,11 @@ theorem isotropic_qdit_scrambling_wall :
     have hNumBound : (n : ℝ) * u + ((n.choose 2 : ℕ) : ℝ) * u ^ 2 ≤ (n : ℝ) ^ 2 * (q : ℝ) ^ 4 := by
       have huLeQ2 : u ≤ (q : ℝ) ^ 2 := by dsimp only [u]; linarith
       have hu2LeQ4 : u ^ 2 ≤ (q : ℝ) ^ 4 := by nlinarith
+      have huLeU2 : u ≤ u ^ 2 := by nlinarith
+      have hNuLe : (n : ℝ) * u ≤ (n : ℝ) * u ^ 2 := mul_le_mul_of_nonneg_left huLeU2 (by linarith)
+      have hNsqGe : (n : ℝ) + ((n.choose 2 : ℕ) : ℝ) ≤ (n : ℝ) ^ 2 := by nlinarith [hCh2]
       have h1 : (n : ℝ) * u + ((n.choose 2 : ℕ) : ℝ) * u ^ 2 ≤ (n : ℝ) ^ 2 * u ^ 2 := by
-        nlinarith [hCh2]
+        nlinarith [sq_nonneg u]
       exact le_trans h1 (mul_le_mul_of_nonneg_left hu2LeQ4 (sq_nonneg _))
     have hDenGeHalf : (q : ℝ) ^ (2 * n) / 2 ≤ (q : ℝ) ^ (2 * n) - 1 := by
       have hPowGe : (2 : ℝ) ≤ (q : ℝ) ^ (2 * n) := by
@@ -2984,7 +2999,6 @@ theorem isotropic_qdit_scrambling_wall :
           have hSplit : n = 2 + (n - 2) := by omega
           conv_lhs => rw [hSplit]
           rw [Nat.pow_add]
-          norm_num
         exact_mod_cast hNat
       have hSqLe : (n : ℝ) ^ 2 ≤ 2 * (2 : ℝ) ^ n := by
         have hNat := sq_le_two_mul_pow_two n
