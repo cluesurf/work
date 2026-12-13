@@ -236,39 +236,174 @@ mod tests {
     }
 
     #[test]
-    fn nonradial_hermiticity_and_optical_bounds_b1_b2() {
+    fn bare_line_resolvent_matches_fourier_quadrature_on_z128() {
+        use nalgebra::Complex;
+        use std::f64::consts::PI;
+
+        // Coin C_{1D} = [[a, b], [b, a]] with a = (1 + ω)/2, b = (1 - ω)/2, ω = e^{2πi/3}.
+        let omega = Complex::new(-0.5, 3.0f64.sqrt() * 0.5);
+        let a = (Complex::new(1.0, 0.0) + omega) * 0.5;
+        let b = (Complex::new(1.0, 0.0) - omega) * 0.5;
+        let n_grid = 128usize;
+
+        // Energies spanning BOTH branches (w > 1 and w < -1), BOTH half-gaps (I_+ and I_-),
+        // including near 2π/3⁻, 0⁺, -π/3⁻, and -π⁺.
+        let test_energies = [
+            0.025,
+            0.15,
+            PI / 9.0,
+            PI / 3.0,
+            1.25,
+            PI / 2.0,
+            2.0 * PI / 3.0 - 0.025,
+            -PI + 0.025,
+            -8.0 * PI / 9.0,
+            -2.0 * PI / 3.0,
+            -PI / 2.0,
+            -PI / 3.0 - 0.025,
+        ];
+
+        for &energy in &test_energies {
+            let z = Complex::new(energy.cos(), energy.sin());
+            let res = nonradial::BareLineResolvent1D::evaluate(energy);
+            assert!(res.in_gap, "energy {energy} must lie in bare spectral gap");
+
+            // Evaluate g_sym(k_j) = ⟨s_{1D} | U_{1D}(k_j) (e^{iE} I - U_{1D}(k_j))^{-1} | s_{1D}⟩ on ℤ/128ℤ.
+            let mut g_k = Vec::with_capacity(n_grid);
+            let mut bloch_min = f64::INFINITY;
+            let mut bloch_max = f64::NEG_INFINITY;
+            for j in 0..n_grid {
+                let k = 2.0 * PI * (j as f64) / (n_grid as f64);
+                let e_ik = Complex::new(k.cos(), k.sin());
+                let e_mik = e_ik.conj();
+
+                // U_{1D}(k) = diag(e^{ik}, e^{-ik}) * [[a, b], [b, a]]
+                let u00 = a * e_ik;
+                let u01 = b * e_ik;
+                let u10 = b * e_mik;
+                let u11 = a * e_mik;
+
+                // M = z I - U_{1D}(k)
+                let m00 = z - u00;
+                let m01 = -u01;
+                let m10 = -u10;
+                let m11 = z - u11;
+                let det = m00 * m11 - m01 * m10;
+
+                // M^{-1} = [[m11, -m01], [-m10, m00]] / det
+                let inv00 = m11 / det;
+                let inv01 = -m01 / det;
+                let inv10 = -m10 / det;
+                let inv11 = m00 / det;
+
+                // G(k) = U_{1D}(k) M^{-1}
+                let g00 = u00 * inv00 + u01 * inv10;
+                let g01 = u00 * inv01 + u01 * inv11;
+                let g10 = u10 * inv00 + u11 * inv10;
+                let g11 = u10 * inv01 + u11 * inv11;
+
+                // ⟨s_{1D} | G(k) | s_{1D}⟩ = (g00 + g01 + g10 + g11) / 2
+                let g_sym = (g00 + g01 + g10 + g11) * 0.5;
+                assert!(
+                    (g_sym.re + 0.5).abs() < 1e-12,
+                    "Re g_sym(k) must equal -1/2 at E={energy}, k={k}: got {}",
+                    g_sym.re
+                );
+                bloch_min = bloch_min.min(g_sym.im);
+                bloch_max = bloch_max.max(g_sym.im);
+                g_k.push(g_sym);
+            }
+
+            // Check exact Bloch endpoints match -(1/2) cot(E/2) and +(1/2) tan(E/2).
+            assert!(
+                (bloch_min - res.bloch_min).abs() < 1e-12
+                    && (bloch_max - res.bloch_max).abs() < 1e-12,
+                "Bloch range mismatch at E={energy}: quad=({bloch_min}, {bloch_max}) vs ({}, {})",
+                res.bloch_min,
+                res.bloch_max
+            );
+
+            // Inverse DFT g_sym(n) = (1/N) ∑_j g_sym(k_j) e^{i n k_j} for n = -6..=6.
+            for n in -6i32..=6 {
+                let mut acc = Complex::new(0.0, 0.0);
+                for (j, &gk) in g_k.iter().enumerate() {
+                    let angle = (n as f64) * 2.0 * PI * (j as f64) / (n_grid as f64);
+                    acc += gk * Complex::new(angle.cos(), angle.sin());
+                }
+                acc /= n_grid as f64;
+
+                let expected_re = if n == 0 { -0.5 } else { 0.0 };
+                let expected_im = res.symmetric_h_entry(n);
+                assert!(
+                    (acc.re - expected_re).abs() < 1e-12,
+                    "Real-part mismatch at E={energy}, n={n}: quad={} vs {expected_re}",
+                    acc.re
+                );
+                assert!(
+                    (acc.im - expected_im).abs() < 1e-12,
+                    "Imag-part mismatch at E={energy}, n={n}: quad={} vs {expected_im}",
+                    acc.im
+                );
+            }
+        }
+
+        // Verify exact smooth L'Hôpital cancellation at both upper-gap edges 2π/3⁻ and -π/3⁻.
+        for &sign in &[1.0f64, -1.0f64] {
+            let edge = nonradial::BareLineResolvent1D::evaluate_upper_edge(sign);
+            let eps = 1e-8;
+            let near = nonradial::BareLineResolvent1D::evaluate(edge.energy - eps);
+            assert!((near.diag_im - edge.diag_im).abs() < 1e-3);
+            assert!((near.coupling_c - 0.0).abs() < 1e-3);
+            assert!((near.offdiag_geom_sum - edge.offdiag_geom_sum).abs() < 1e-3);
+            let (ps, sh) = edge.infinite_graph_offdiag_norm_bound(11.443771);
+            let expected_tot = 7.0 / (2.0 * 3.0f64.sqrt());
+            assert!((edge.diag_im + ps - expected_tot).abs() < 1e-14);
+            assert!((edge.diag_im + sh - expected_tot).abs() < 1e-14);
+        }
+    }
+
+    #[test]
+    fn nonradial_symmetry_and_half_gap_dichotomy_b1_b2() {
         for radius in [1usize, 2] {
             let ball = nonradial::NonRadialBall::build(radius);
             let coup = ball.sparse_line_couplings();
             let res1d = nonradial::BareLineResolvent1D::evaluate(1.25);
             assert!(res1d.in_gap);
-            // Verify strict Hermiticity H_{u,v} = conj(H_{v,u}) on every sparse off-diagonal pair.
-            let mut entries: std::collections::HashMap<(usize, usize), num_complex::Complex<f64>> =
+            // Verify strict real symmetry H_{u,v} = H_{v,u} on every sparse off-diagonal pair.
+            let mut entries: std::collections::HashMap<(usize, usize), f64> =
                 std::collections::HashMap::new();
             for (u, row) in coup.iter().enumerate() {
                 for &(v, d_step) in row {
-                    *entries.entry((u, v)).or_insert(num_complex::Complex::new(0.0, 0.0)) +=
-                        res1d.hermitian_h_entry(d_step) / 12.0;
+                    *entries.entry((u, v)).or_insert(0.0) += res1d.symmetric_h_entry(d_step) / 12.0;
                 }
             }
             for (&(u, v), &val) in &entries {
-                let rev = entries
-                    .get(&(v, u))
-                    .copied()
-                    .unwrap_or(num_complex::Complex::new(0.0, 0.0));
+                let rev = entries.get(&(v, u)).copied().unwrap_or(0.0);
                 assert!(
-                    (val - rev.conj()).norm() < 1e-14,
-                    "Hermiticity violation at ({u}, {v}) on B_{radius}: {val} vs {rev}"
+                    (val - rev).abs() < 1e-14,
+                    "Symmetry violation at ({u}, {v}) on B_{radius}: {val} vs {rev}"
                 );
             }
         }
-        let nr = nonradial::run_nonradial_audit(11.45, true);
-        assert!((nr.bethe_arc_fraction_of_circle - 0.16875955416832508).abs() < 1e-12);
-        assert!((nr.analytic_complement_fraction_of_circle - 0.8312404458316749).abs() < 1e-12);
+        let nr = nonradial::run_nonradial_audit(11.443771129404402, true);
+        assert!((nr.continuous_spectrum_fraction_of_circle - 1.0 / 3.0).abs() < 1e-15);
+        assert!((nr.upper_half_gap_fraction_of_circle - 1.0 / 3.0).abs() < 1e-15);
+        assert!((nr.lower_half_gap_fraction_of_circle - 1.0 / 3.0).abs() < 1e-15);
+        assert_eq!(nr.inf_pure_schur_herglotz_cleared_fraction, 1.0);
         assert_eq!(nr.inf_rho_a_sharpened_herglotz_cleared_fraction, 1.0);
+        assert_eq!(nr.inf_centered_disk_cleared_fraction, 1.0);
+        assert!(nr.max_inf_sharpened_im_g0_norm_on_upper_gap < nr.half_cot_threshold);
+        assert!(nr.lanczos_vs_dense_max_error_b1 < 1e-13);
         for b in &nr.balls {
             assert!(b.all_points_bounded_away_from_zero);
-            assert!(b.min_sigma_min_i_minus_k_bs > 0.94);
+            assert!(b.min_sigma_min_i_minus_k_bs > 0.75);
         }
+        // Lower half-gap dichotomy: ρ(A) < 12 extends certified clearance strictly below π/9,
+        // while genuine bound-state pole crossings occur inside (0, π/9).
+        assert!(nr.lower_half_gap.rho_a_sharpened_at_pi_over_9 < nr.half_cot_threshold);
+        assert!(nr.lower_half_gap.rho_a_sharpened_certified_floor_energy < std::f64::consts::PI / 9.0);
+        assert!(nr.lower_half_gap.diagonal_crossing_energy > 0.04);
+        assert!(nr.lower_half_gap.diagonal_crossing_energy < nr.lower_half_gap.b3_pole_crossing_energy);
+        assert!(nr.lower_half_gap.b3_pole_crossing_energy < nr.lower_half_gap.rho_a_sharpened_certified_floor_energy);
     }
 }

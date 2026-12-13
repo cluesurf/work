@@ -69,8 +69,10 @@ hyperbolic right-angled 24-cell Coxeter group `W(Γ_24)` (the dual honeycomb of 
     `ℤ[ζ_9]` from `Work.Base.Cyclotomic9.mixerPhase` and over `ℝ`) and `v = cot²(π/18)`
     (`v^3 - 33 v^2 + 27 v - 3 = 0`) with `cot(π/18) > 17/3`, unconditional non-radial
     Herglotz-Cayley optical identity and operator-norm pole-exclusion criteria for rank-1-per-site
-    contact perturbations `M = I + (ζ_18 - 1) P_s`, and exact `W(F_4)`-averaged 12-line contact
-    coupling norm contraction separating the `83.12%` analytic complement from the `16.88%` arc.
+    contact perturbations `M = I + (ζ_18 - 1) P_s`, exact `W(F_4)`-averaged 12-line contact
+    coupling norm contraction (`U_A / 12 < 1 < 2`), the exact `1/3 + 1/3 + 1/3 = 1` spectral
+    partition of `S¹` (`Σ_cont`, pole-free `I_+`, lower half-gap `I_-`), exact upper-gap algebraic
+    cancellation, and the uniform upper-half-gap Schur ceiling `√3/2 + 2/√3 < 17/6 < (1/2) cot(π/18)`.
 
 Five public headline theorems:
 1. `Work.Coxeter3434SpectralAnalysis.thm_csa_busemann_poisson_cocycle_and_parabolic_invariance`
@@ -1645,10 +1647,9 @@ private theorem s1_reciprocal_schur_rational_cert :
   unfold s1Weight
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
 
-/-- Exact 3-stratum Rayleigh-Ritz rational lower-bound witness on `S_1`:
-    with stationary growth bound `1827 / 100 < λ < 1828 / 100` (proved directly from the Steinberg
-    cubic `λ^3 - 21 λ^2 + 51 λ - 23`), the positive stratum vector `(u_1, u_2, u_3) = (1, 1, 3/5)`
-    certifies `L_kern = 11 < ρ(A)`. -/
+/-- Exact rational bracket `1827 / 100 < λ < 1828 / 100` for the dominant root of the Steinberg
+    cubic `λ^3 - 21 λ^2 + 51 λ - 23`, feeding the `(f_1, f_2, f_3) = (1, 8/5, 5/2)` stationary
+    Rayleigh-Ritz lower witness `11 < ρ(A)`. -/
 private theorem steinberg_cubic_root_bracket :
     let p : ℚ → ℚ := fun x => x ^ 3 - 21 * x ^ 2 + 51 * x - 23
     p (1827 / 100) < 0 ∧ 0 < p (1828 / 100) := by
@@ -2001,8 +2002,11 @@ private theorem herm_decomp {n : ℕ} (G : Matrix (Fin n) (Fin n) ℂ) :
     unconditional non-radial Herglotz-Cayley optical identity separating absorptive and dispersive
     Hermitian quadratic forms for rank-1-per-site contact phase perturbations `M = I + (ζ_18 - 1) P_s`;
     exact non-radial operator-norm pole-exclusion criteria (both imaginary-part and centered-disk);
-    and exact `W(F_4)`-averaged 12-line contact coupling norm contraction (`U_A / 12 < 1 < 2`)
-    plus the `83.12%` vs `16.88%` arc measure split. -/
+    exact `W(F_4)`-averaged 12-line contact coupling norm contraction (`U_A / 12 < 1 < 2`);
+    and the exact `1/3 + 1/3 + 1/3 = 1` spectral partition of `S¹` (`Σ_cont`, pole-free upper
+    half-gap `I_+`, bound-state-bearing lower half-gap `I_-`), exact algebraic cancellation
+    `((√3 / 2) w)² - sin² φ = w² - 1`, and uniform upper-half-gap Schur ceiling
+    `√3 / 2 + 2 / √3 < 17 / 6 < (1 / 2) cot(π / 18)`. -/
 theorem thm_csa_mpair_herglotz_optical_nonradial_contraction :
     (Work.Base.Cyclotomic9.cyc9Sub
       (Work.Base.Cyclotomic9.cyc9Add
@@ -2038,10 +2042,13 @@ theorem thm_csa_mpair_herglotz_optical_nonradial_contraction :
         normSqC ((Ps * (G0 - g0 • 1) * Ps) *ᵥ η) ≤ B ^ 2 * normSqC η → η = 0)) ∧
     (∀ (U_A g1 tail : ℝ), 0 ≤ U_A → U_A < 12 → 0 < g1 → 0 ≤ tail →
       (U_A / 12) * g1 + 2 * tail < 2 * (g1 + tail)) ∧
-    ((1687 / 10000 : ℝ) <
-      ((157737 / 100000 - Real.pi / 3) + (-156422 / 100000 - (-2 * Real.pi / 3))) / (2 * Real.pi) ∧
-     ((157737 / 100000 - Real.pi / 3) + (-156422 / 100000 - (-2 * Real.pi / 3))) / (2 * Real.pi) <
-      (1688 / 10000 : ℝ)) := by
+    (let μ_cont : ℝ := ((Real.pi - 2 * Real.pi / 3) + (0 - (-Real.pi / 3))) / (2 * Real.pi)
+     let μ_upper : ℝ := ((2 * Real.pi / 3 - Real.pi / 3) + (-Real.pi / 3 - (-2 * Real.pi / 3))) / (2 * Real.pi)
+     let μ_lower : ℝ := ((Real.pi / 3 - 0) + (-2 * Real.pi / 3 - (-Real.pi))) / (2 * Real.pi)
+     (μ_cont = 1 / 3 ∧ μ_upper = 1 / 3 ∧ μ_lower = 1 / 3 ∧ μ_cont + μ_upper + μ_lower = 1) ∧
+     (∀ φ : ℝ, (Real.sqrt 3 / 2 * (2 * Real.cos φ)) ^ 2 - Real.sin φ ^ 2 = (2 * Real.cos φ) ^ 2 - 1) ∧
+     (Real.sqrt 3 / 2 + 2 / Real.sqrt 3 < (17 / 6 : ℝ) ∧
+      (17 / 6 : ℝ) < (Real.cos (Real.pi / 18) / Real.sin (Real.pi / 18)) / 2)) := by
   refine ⟨gCyc9_minpoly, pi_div_18_cubics_and_cot_bound, ?_, ?_, ?_⟩
   · intro n U0 Ps R z ψ ζ cot18 M G0 η hPs2 hPsH hRes hEig
     have hSinB := Work.Base.RealAnalysis.sin_pi_div_18_bounds
@@ -2180,13 +2187,36 @@ theorem thm_csa_mpair_herglotz_optical_nonradial_contraction :
       exact (normSqC_eq_zero_iff η).mp hZeroNorm
   · intro U_A g1 tail _ hU hg1 _
     nlinarith
-  · have hpiLo : (3.1415 : ℝ) < Real.pi := Real.pi_gt_d4
-    have hpiHi : Real.pi < (3.1416 : ℝ) := Real.pi_lt_d4
-    have h2piPos : 0 < 2 * Real.pi := by linarith
-    constructor
-    · rw [lt_div_iff₀ h2piPos]
+  · have hpiNe : Real.pi ≠ 0 := Real.pi_ne_zero
+    have hSqrt3Pos : 0 < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
+    have hSqrt3Sq : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+    refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩
+    · field_simp [hpiNe]
+      ring
+    · field_simp [hpiNe]
+      ring
+    · field_simp [hpiNe]
+      ring
+    · field_simp [hpiNe]
+      ring
+    · intro φ
+      have hsc := Real.sin_sq_add_cos_sq φ
+      calc (Real.sqrt 3 / 2 * (2 * Real.cos φ)) ^ 2 - Real.sin φ ^ 2
+          = Real.sqrt 3 ^ 2 * Real.cos φ ^ 2 - Real.sin φ ^ 2 := by ring
+        _ = 3 * Real.cos φ ^ 2 - Real.sin φ ^ 2 := by rw [hSqrt3Sq]
+        _ = (2 * Real.cos φ) ^ 2 - 1 := by linear_combination -hsc
+    · have hEq : Real.sqrt 3 / 2 + 2 / Real.sqrt 3 = 7 / (2 * Real.sqrt 3) := by
+        have hNe : Real.sqrt 3 ≠ 0 := ne_of_gt hSqrt3Pos
+        field_simp [hNe]
+        nlinarith [hSqrt3Sq]
+      rw [hEq]
+      have hDenPos : 0 < 2 * Real.sqrt 3 := by positivity
+      rw [div_lt_div_iff₀ hDenPos (by norm_num : (0 : ℝ) < 6)]
+      have hSqrtGt : (3 / 2 : ℝ) < Real.sqrt 3 := by
+        have hSq : ((3 / 2 : ℝ)) ^ 2 < Real.sqrt 3 ^ 2 := by rw [hSqrt3Sq]; norm_num
+        nlinarith [hSqrt3Pos]
       linarith
-    · rw [div_lt_iff₀ h2piPos]
+    · have hCot := pi_div_18_cubics_and_cot_bound.2.2
       linarith
 
 end Coxeter3434SpectralAnalysis

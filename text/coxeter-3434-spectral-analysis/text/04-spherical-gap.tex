@@ -65,13 +65,13 @@ Figure~\ref{fig:cusp-vs-spherical} contrasts the symmetric curve $24\varphi_s(\a
   \fill[twViolet] (2.00, 7.573) circle (1.4pt);
 
   % Clean non-overlapping annotations
-  \node[twBlue, font=\scriptsize, anchor=center] at (1.50, 20.8) {$24\varphi_s(\arccosh 3)$ (symmetric)};
+  \node[twBlue, font=\scriptsize, anchor=center, fill=white, inner sep=1pt] at (1.50, 20.8) {$24\varphi_s(\arccosh 3)$ (symmetric)};
   \draw[twBlue, thin, ->, >=Stealth] (1.98, 20.0) -- (2.42, 16.5);
-  \node[twBlue, font=\scriptsize, anchor=center] at (1.50, 14.5) {min $10.878$};
-  \draw[twBlue, thin, ->, >=Stealth] (1.50, 13.7) -- (1.50, 11.15);
-  \node[twViolet, font=\scriptsize, anchor=east] at (3.20, 9.85) {$\Lambda_{\mathrm{cusp}}(s) = 6 + 12\cdot 3^{-s} + 6\cdot 5^{-s}$};
-  \draw[twViolet, thin, ->, >=Stealth] (2.48, 9.05) -- (2.42, 7.25);
-  \node[twEmerald, font=\scriptsize, anchor=west] at (0.06, 8.2) {$\rho(A) \in [11.332, 11.444]$};
+  \node[twBlue, font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (1.82, 10.25) {min $10.878$};
+  \draw[twBlue, thin, ->, >=Stealth] (1.80, 10.35) -- (1.55, 10.82);
+  \node[twViolet, font=\scriptsize, anchor=east, fill=white, inner sep=1pt] at (3.18, 8.60) {$\Lambda_{\mathrm{cusp}}(s) = 6 + 12\cdot 3^{-s} + 6\cdot 5^{-s}$};
+  \draw[twViolet, thin, ->, >=Stealth] (2.46, 8.05) -- (2.42, 7.15);
+  \node[twEmerald, font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (0.06, 8.2) {$\rho(A) \in [11.332, 11.444]$};
   \draw[twEmerald, thin, ->, >=Stealth] (0.36, 9.0) -- (0.36, 11.25);
   \node[twZinc, font=\scriptsize, anchor=south] at (1.50, 25.0) {$s = 3/2$};
 \end{tikzpicture}
@@ -98,7 +98,7 @@ The cusp transfer, continuum $\mathbb{H}^4$ spherical function, Schur surface re
   \begin{equation}
     S_{\mathrm{surf}}(z) = z P - P U Q R_Q Q U P.
   \end{equation}
-  \item For every cusp-stabilizer facet $a$ ($r_a^{(0)} = 1$), the $6$ cusp-fixing facets partition across $r_a \cdot r_b \in \{2, 1, 0, -1, -2\}$ with exact counts $(1, 4, 1, 0, 0)$ out of total $D_4$ shell counts $(1, 8, 6, 8, 1)$. Any $W(F_4)$-equivariant turning coin with forward weight $p_f$ and shell weights $w_1, w_0, w_{-1}, w_{-2} \ge 0$ summing with $p_f$ to $1$ obeys
+  \item For every cusp-stabilizer facet $a$ ($r_a^{(1)} = 1$), the $6$ cusp-fixing facets partition across $r_a \cdot r_b \in \{2, 1, 0, -1, -2\}$ with exact counts $(1, 4, 1, 0, 0)$ out of total $D_4$ shell counts $(1, 8, 6, 8, 1)$. Any $W(F_4)$-equivariant turning coin with forward weight $p_f$ and shell weights $w_1, w_0, w_{-1}, w_{-2} \ge 0$ summing with $p_f$ to $1$ obeys
   \begin{equation}
     P_{\mathrm{stay}} = p_f + \frac{4}{8} w_1 + \frac{1}{6} w_0 \le \frac{1 + p_f}{2}.
   \end{equation}
@@ -107,10 +107,20 @@ The cusp transfer, continuum $\mathbb{H}^4$ spherical function, Schur surface re
 
 \begin{proof}
 Item (1) follows from the $[6,12,6]$ census of Theorem~\ref{thm:poisson-cocycle} and positivity of $(3^{-s_1/2} - 3^{-s_2/2})^2$ for $s_1 \ne s_2$. For item (2), split $[0, \pi]$ at $\pi/2$, map $[\pi/2, \pi]$ onto $[0, \pi/2]$ via $\theta \mapsto \pi - \theta$ (sending $r \mapsto -r$), and apply the smooth boundary M{\"o}bius substitution
-\begin{equation}
-  u(\theta) = 2 \arctan\!\bigl(e^r \tan(\theta / 2)\bigr), \qquad u'(\theta) = \frac{1}{\cosh r - \sinh r \cos \theta},
-\end{equation}
-which obeys $\sin u = \sin \theta / (\cosh r - \sinh r \cos \theta)$ and $\cosh r + \sinh r \cos u = (\cosh r - \sinh r \cos \theta)^{-1}$. The three inverse factors in $\sin^2 u \, du$ shift $-s$ to $-(3 - s)$, and gluing along $2 \arctan(e^r) + 2 \arctan(e^{-r}) = \pi$ yields $\varphi_s(r) = \varphi_{3-s}(r)$. Strict midpoint convexity at $\theta = \pi/2$ ($\cosh r > 1$) applied to $s$ and $3 - s$ gives $\varphi_{3/2}(r) < \varphi_s(r)$.
+\begin{align*}
+  u(\theta) &= 2 \arctan\!\bigl(e^r \tan(\theta / 2)\bigr), &
+  u'(\theta) &= \frac{1}{\cosh r - \sinh r \cos \theta}, \\
+  \sin u &= \frac{\sin \theta}{\cosh r - \sinh r \cos \theta}, &
+  \cosh r + \sinh r \cos u &= (\cosh r - \sinh r \cos \theta)^{-1}.
+\end{align*}
+The three inverse factors in $\sin^2 u \, du$ shift $-s$ to $-(3 - s)$, and gluing along $2 \arctan(e^r) + 2 \arctan(e^{-r}) = \pi$ yields $\varphi_s(r) = \varphi_{3-s}(r)$. Strict midpoint convexity at $\theta = \pi/2$ ($\cosh r > 1$) applied to $s$ and $3 - s$ gives $\varphi_{3/2}(r) < \varphi_s(r)$.
 
-For item (3), homogeneity in $\xi$ writes $\Lambda_A(1; F_{12}\xi_0) = \sum_{a=1}^{24} 3 / d_a$, where each integer $d_a = 9 - 2(r_a^{(0)} + 2 r_a^{(1)} + 2 r_a^{(2)}) > 0$ divides $765{,}765$. Exact integer summation proves $\sum_a 3 (765{,}765 / d_a) > 12 \cdot 765{,}765$. Item (4) projects $(z I - U) R = R(z I - U) = I$ with $P$ and $Q$, uses $P U P = 0$, and eliminates $Q R P = R_Q Q U P (P R P)$ and $P R Q = (P R P) P U Q R_Q$. Item (5) counts $(1, 4, 1, 0, 0)$ exhaustively on the six facets with $r_a^{(0)} = 1$, after which $w_1 / 2 + w_0 / 6 \le (1 - p_f)/2$ yields $P_{\mathrm{stay}} \le (1 + p_f)/2$.
+For item (3), homogeneity in $\xi$ writes $\Lambda_A(1; F_{12}\xi_0)$ in exact integer denominators dividing $765{,}765$:
+\begin{equation*}
+  \Lambda_A(1; F_{12}\xi_0) = \sum_{a=1}^{24} \frac{3}{d_a}, \qquad
+  d_a = 9 - 2\bigl(r_a^{(1)} + 2 r_a^{(2)} + 2 r_a^{(3)}\bigr) > 0, \qquad
+  \sum_{a=1}^{24} 3 \cdot \frac{765{,}765}{d_a} > 12 \cdot 765{,}765.
+\end{equation*}
+Item (4) projects $(z I - U) R = R(z I - U) = I$ with $P$ and $Q$, uses $P U P = 0$, and eliminates $Q R P = R_Q Q U P (P R P)$ and $P R Q = (P R P) P U Q R_Q$. Item (5) counts $(1, 4, 1, 0, 0)$ exhaustively on the six facets with $r_a^{(1)} = 1$, after which $w_1 / 2 + w_0 / 6 \le (1 - p_f)/2$ yields $P_{\mathrm{stay}} \le (1 + p_f)/2$.
 \end{proof}
+\FloatBarrier

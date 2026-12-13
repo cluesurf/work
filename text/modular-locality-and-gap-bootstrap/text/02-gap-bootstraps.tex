@@ -74,9 +74,9 @@ To test whether the $O(1/n^2)$ threshold separates concrete spin Hamiltonians at
 \end{align}
 At $a = 1$, $h_1 = P^{(2)}$ is the isotropic $S = 2$ AKLT projector. For every $a > 0$, $h_a^2 = h_a$ satisfies Theorem~\ref{thm:parabolic-knabe} with $M = 1$, and every open $n$-bond chain remains frustration-free with four-fold ground degeneracy.
 
-\begin{figure}[tb]
+\begin{figure}[htb]
 \centering
-\begin{tikzpicture}[x=1cm, y=1cm, font=\small]
+\begin{tikzpicture}[x=1cm, y=0.92cm, font=\small]
   % ==================== LEFT PANEL: EXACT THRESHOLDS ====================
   \begin{scope}[shift={(0,0)}]
     \foreach \x in {0,1,2,3,4,5,6} {
@@ -197,7 +197,7 @@ At $a = 1$, $h_1 = P^{(2)}$ is the isotropic $S = 2$ AKLT projector. For every $
 \label{fig:parabolic-separation}
 \end{figure}
 
-\begin{table}[tb]
+\begin{table}[htb]
 \centering
 \caption{Exact uniform and parabolic gap bootstraps on isotropic ($a = 1.0$) and deformed ($a = 1.6, 1.8, 2.0, 2.2$) open spin-1 projector chains ($M = 1$, four-fold ground degeneracy). Both parabolic normalizations yield the identical scale-invariant floor $\Delta_\infty^{\mathrm{para}}$.}
 \label{tab:aklt-separation}
@@ -227,3 +227,5 @@ $2.2$ & $6$ & $0.1375$ & $0.1667$ & $-0.0350$ & $0.1125$ & $0.0816$ & $0.0420$ \
 \end{table}
 
 Figure~\ref{fig:parabolic-separation} and Table~\ref{tab:aklt-separation} record the separation up to seven sites ($n = 6$ bonds). On isotropic AKLT ($a = 1.0$), parabolic weighting strengthens the certified gap floor at every $n \ge 3$. At $a = 1.8$, uniform Knabe fails at $n = 4$ and $n = 5$ before barely recovering at $n = 6$, while at $a = 2.0$ and $a = 2.2$ uniform Knabe fails at every tested block length whereas the parabolic criterion certifies $\Delta_\infty > 0$ from $n = 4$ onward. Yet every quadratic $H^2$ criterion still relies on $H\psi = 0$, motivating both projector-based martingale bounds for longer-range frustration-free chains and an exact diagnosis of why quadratic block bounds collapse under frustration.
+
+\FloatBarrier

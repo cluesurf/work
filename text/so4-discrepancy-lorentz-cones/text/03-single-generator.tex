@@ -48,7 +48,7 @@ are symmetric and traceless, realizing $\Sym^2_0(\mathbb{R}^4) \cong \mathbf{3}_
 
 Conjugating $E_{a,b} = L_a R_b$ by $L_q$ passes $R_b$ directly through $L_q^\top = L_{\bar{q}}$, coupling left multiplication solely to the left index through $\Ad(q)$. When $q$ lies on a single axis, $\Ad(q)$ fixes that axis with eigenvalue $1$, locking three independent basis matrices pointwise.
 
-\begin{theorem}[Orthogonal $\Sym^2_0(\mathbb{R}^4)$ basis and single-generator obstruction]
+\begin{theorem}[$\Sym^2_0(\mathbb{R}^4)$ basis and single-generator obstruction]
 \label{thm:single-gen}
 Let $E_{a,b} = L_a R_b$ ($a, b \in \{0, 1, 2\}$) be the nine integer matrices \eqref{eq:sym2-basis}.
 \begin{enumerate}
@@ -80,10 +80,10 @@ Symmetry, tracelessness, and all $81$ inner products $\Tr(E_{a,b} E_{c,d}) = 4 \
 \begin{equation}
   L_q E_{a,b} L_q^\top = (L_q L_a L_{\bar{q}}) R_b = N(q) \sum_{c=0}^{2} \Ad(q)_{c,a}\, L_c R_b,
 \end{equation}
-proving \eqref{eq:intertwine}. Setting $y = z = 0$ in \eqref{eq:ad-quat} gives $\Ad(a + b i)_{c,0} = \delta_{c,0}$, so $R_q E_{0,b} R_q^\top = E_{0,b}$ for $b \in \{0, 1, 2\}$. Induction on $t$ and summation over $w_t$ establish \eqref{eq:cyclic-stuck}.
+proving \eqref{eq:intertwine}. For $q = a + b i$, direct expansion yields $L_q^\top L_q = (a^2 + b^2) I_4$ and $\det L_q = (a^2 + b^2)^2$, hence $R_q = L_q / \sqrt{a^2 + b^2} \in \SO(4)$. Setting $y = z = 0$ in \eqref{eq:ad-quat} gives $\Ad(a + b i)_{c,0} = \delta_{c,0}$, so $R_q E_{0,b} R_q^\top = E_{0,b}$ for $b \in \{0, 1, 2\}$. Induction on $t$ and summation over $w_t$ establish \eqref{eq:cyclic-stuck}.
 \end{proof}
 
-By $\SO(3)$ conjugation of $i$ to any unit axis $u \in S^2$, every single non-scalar quaternion $q \in \mathbb{H} \setminus \mathbb{R}$ fixes an analogous three-dimensional subspace of $\Sym^2_0(\mathbb{R}^4)$ pointwise. Exact rational nullspace checks confirm fixed dimension $3$ for representative norm-$p$ generators across all five primes $p \in \{5, 7, 11, 13, 17\}$, with horizon-$16$ residual below $10^{-15}$ \cite{pollard2026work}. Since $3$ of the $9$ orthonormal degree-$2$ harmonics remain frozen at amplitude $1$, every cyclic orbit on $S^3$ obeys $D_2 \ge \sqrt{3/9} = 1/\sqrt{3}$. More generally, at even degree $l = 2j$, a single $U(1) \subset \SU(2)_L$ fixes the $m = 0$ weight vector inside the $(2j+1)$-dimensional left representation $V_j$, creating the cyclic plateau $D_{2j} \to 1/\sqrt{2j+1}$ verified in Section~\ref{sec:hecke-contraction}.
+By $\SO(3)$ conjugation of $i$ to any unit axis $u \in S^2$, every single non-scalar quaternion $q \in \mathbb{H} \setminus \mathbb{R}$ fixes an analogous three-dimensional subspace $V_{\mathrm{fix}}(u) \subset \Sym^2_0(\mathbb{R}^4)$ pointwise. Exact rational nullspace checks confirm fixed dimension $3$ for representative norm-$p$ generators across all five primes $p \in \{5, 7, 11, 13, 17\}$, with horizon-$16$ residual below $10^{-15}$ \cite{pollard2026work}. At every $x_0 \in S^3$, the three-dimensional fixed subspace $V_{\mathrm{fix}}(u)$ carries constant squared harmonic weight $3$ out of $(l + 1)^2 = 9$, forcing $D_2 \ge \sqrt{3/9} = 1/\sqrt{3}$ for every single-generator left-quaternion cyclic orbit $\{R_q^t x_0\}$ on $S^3$. More generally, at even degree $l = 2j$, a single $U(1) \subset \SU(2)_L$ fixes the $m = 0$ weight vector inside the $(2j+1)$-dimensional left representation $V_j$, creating the cyclic plateau $D_{2j} \to 1/\sqrt{2j+1}$ verified in Section~\ref{sec:hecke-contraction}.
 
 \subsection{Abelian Ceiling}
 

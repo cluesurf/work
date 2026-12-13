@@ -1102,6 +1102,25 @@ private theorem axisRotMat_orth (a b : ℝ) (hPos : 0 < a ^ 2 + b ^ 2) :
     ring
   rw [hCoeff, one_smul]
 
+private theorem axisRotMat_det (a b : ℝ) (hPos : 0 < a ^ 2 + b ^ 2) :
+    (axisRotMat a b).det = 1 := by
+  unfold axisRotMat
+  have hSq : Real.sqrt (a ^ 2 + b ^ 2) ^ 2 = a ^ 2 + b ^ 2 := Real.sq_sqrt (le_of_lt hPos)
+  have hNe : a ^ 2 + b ^ 2 ≠ 0 := ne_of_gt hPos
+  rw [Matrix.det_smul, Fintype.card_fin]
+  have hPow4 : (1 / Real.sqrt (a ^ 2 + b ^ 2)) ^ 4 = 1 / (a ^ 2 + b ^ 2) ^ 2 := by
+    calc (1 / Real.sqrt (a ^ 2 + b ^ 2)) ^ 4
+        = ((1 / Real.sqrt (a ^ 2 + b ^ 2)) ^ 2) ^ 2 := by ring
+      _ = (1 / Real.sqrt (a ^ 2 + b ^ 2) ^ 2) ^ 2 := by rw [div_pow, one_pow]
+      _ = (1 / (a ^ 2 + b ^ 2)) ^ 2 := by rw [hSq]
+      _ = 1 / (a ^ 2 + b ^ 2) ^ 2 := by rw [div_pow, one_pow]
+  have hDet : (quatLeftMat a b 0 0).det = (a ^ 2 + b ^ 2) ^ 2 := by
+    rw [Work.Base.LA.det_fin4_eq_sum]
+    simp [quatLeftMat]
+    ring
+  rw [hPow4, hDet]
+  field_simp [hNe]
+
 private theorem smul_conj_eq {n : ℕ} (c : ℝ) (A M : Matrix (Fin n) (Fin n) ℝ) :
     (c • A) * M * (c • A)ᵀ = (c * c) • (A * M * Aᵀ) := by
   rw [Matrix.transpose_smul, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
@@ -1168,7 +1187,7 @@ theorem thm_sdlc_sym2_su2_decomp_and_single_generator_hurwitz_obstruction :
             ∑ c : Fin 3, adQuatR w x y z c a • sym2BasisMat (R := ℝ) c b) ∧
     -- 3. Sharp 3D fixed-subspace obstruction for every single-axis generator q = a + b i (incl. q_5 = 1 + 2 i)
     (∀ (a b : ℝ), 0 < a ^ 2 + b ^ 2 →
-      (axisRotMat a b)ᵀ * axisRotMat a b = 1 ∧
+      ((axisRotMat a b)ᵀ * axisRotMat a b = 1 ∧ (axisRotMat a b).det = 1) ∧
       (∀ (c0 c1 c2 : ℝ) (T : ℕ) (w : Fin T → ℝ),
         (∑ t : Fin T, w t) = 1 →
         let M := c0 • sym2BasisMat (R := ℝ) 0 0 +
@@ -1180,7 +1199,7 @@ theorem thm_sdlc_sym2_su2_decomp_and_single_generator_hurwitz_obstruction :
            sym2BasisMat_orth_int, sym2_traceless_expand⟩,
           quatLeftMat_intertwine, ?_⟩
   intro a b hPos
-  refine ⟨axisRotMat_orth a b hPos, ?_⟩
+  refine ⟨⟨axisRotMat_orth a b hPos, axisRotMat_det a b hPos⟩, ?_⟩
   intro c0 c1 c2 T w hw
   dsimp only
   have hFix : ∀ t : ℕ,
@@ -1797,12 +1816,12 @@ theorem thm_sdlc_a4_and_2t_spatial_isotropy_vs_multi_species_cone_moduli :
     (∀ (K d : ℕ) (_hd : 0 < d) (s0 : Fin K) (c1 c2 : Fin K → ℝ),
       (∀ s : Fin K, 0 < c1 s) → (∀ s : Fin K, 0 < c2 s) →
       c1 s0 = 1 → c2 s0 = 1 →
-      (∃ (A Ainv : Matrix (Fin d) (Fin d) ℝ) (τ : ℝ),
+      ((∃ (A Ainv : Matrix (Fin d) (Fin d) ℝ) (τ : ℝ),
         A * Ainv = 1 ∧ Ainv * A = 1 ∧ 0 < τ ∧
         ∀ s : Fin K,
           (τ ^ 2) • (Aᵀ * ((c1 s ^ 2) • (1 : Matrix (Fin d) (Fin d) ℝ)) * A) =
-            (c2 s ^ 2) • (1 : Matrix (Fin d) (Fin d) ℝ)) →
-      c1 = c2) := by
+            (c2 s ^ 2) • (1 : Matrix (Fin d) (Fin d) ℝ)) ↔
+      c1 = c2)) := by
   refine ⟨⟨rep3R_orth, ?_⟩, ⟨fun i => (hurwitz2TLeftMat_orth i).1, ?_⟩, ?_, ?_⟩
   · intro M hSym
     refine ⟨a4_schur_sym2 M hSym, ?_⟩
@@ -1870,29 +1889,35 @@ theorem thm_sdlc_a4_and_2t_spatial_isotropy_vs_multi_species_cone_moduli :
       · rintro (rfl | rfl)
         · simp only [Matrix.mulVec_zero, smul_zero]
         · rfl
-  · intro K d hd s0 c1 c2 hc1 hc2 hs1 hs2 ⟨A, _, τ, _, _, _, hEq⟩
-    have hAt0 := hEq s0
-    rw [hs1, hs2, one_pow, one_smul] at hAt0
-    have hAt0' : (τ ^ 2) • (Aᵀ * A) = (1 : Matrix (Fin d) (Fin d) ℝ) := by
-      simpa only [Matrix.mul_one] using hAt0
-    funext s
-    have hAtS := hEq s
-    have hLHS :
-        (τ ^ 2) • (Aᵀ * ((c1 s ^ 2) • (1 : Matrix (Fin d) (Fin d) ℝ)) * A) =
-          (c1 s ^ 2) • (1 : Matrix (Fin d) (Fin d) ℝ) := by
-      calc (τ ^ 2) • (Aᵀ * ((c1 s ^ 2) • (1 : Matrix (Fin d) (Fin d) ℝ)) * A)
-          = (c1 s ^ 2) • ((τ ^ 2) • (Aᵀ * A)) := by
-              simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, smul_smul]
-              congr 1
-              ring
-        _ = (c1 s ^ 2) • (1 : Matrix (Fin d) (Fin d) ℝ) := by rw [hAt0']
-    rw [hLHS] at hAtS
-    let i0 : Fin d := ⟨0, hd⟩
-    have hEntry := congrArg (fun X : Matrix (Fin d) (Fin d) ℝ => X i0 i0) hAtS
-    simp only [Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one] at hEntry
-    have h1 := hc1 s
-    have h2 := hc2 s
-    nlinarith
+  · intro K d hd s0 c1 c2 hc1 hc2 hs1 hs2
+    constructor
+    · rintro ⟨A, _, τ, _, _, _, hEq⟩
+      have hAt0 := hEq s0
+      rw [hs1, hs2, one_pow, one_smul] at hAt0
+      have hAt0' : (τ ^ 2) • (Aᵀ * A) = (1 : Matrix (Fin d) (Fin d) ℝ) := by
+        simpa only [Matrix.mul_one] using hAt0
+      funext s
+      have hAtS := hEq s
+      have hLHS :
+          (τ ^ 2) • (Aᵀ * ((c1 s ^ 2) • (1 : Matrix (Fin d) (Fin d) ℝ)) * A) =
+            (c1 s ^ 2) • (1 : Matrix (Fin d) (Fin d) ℝ) := by
+        calc (τ ^ 2) • (Aᵀ * ((c1 s ^ 2) • (1 : Matrix (Fin d) (Fin d) ℝ)) * A)
+            = (c1 s ^ 2) • ((τ ^ 2) • (Aᵀ * A)) := by
+                simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, smul_smul]
+                congr 1
+                ring
+          _ = (c1 s ^ 2) • (1 : Matrix (Fin d) (Fin d) ℝ) := by rw [hAt0']
+      rw [hLHS] at hAtS
+      let i0 : Fin d := ⟨0, hd⟩
+      have hEntry := congrArg (fun X : Matrix (Fin d) (Fin d) ℝ => X i0 i0) hAtS
+      simp only [Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one] at hEntry
+      have h1 := hc1 s
+      have h2 := hc2 s
+      nlinarith
+    · intro hEq
+      subst hEq
+      refine ⟨1, 1, 1, Matrix.mul_one 1, Matrix.mul_one 1, zero_lt_one, fun s => ?_⟩
+      simp only [one_pow, one_smul, Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one]
 
 /-! ## Section 5: Orthogonal Cone-Ratio Split, Single-Boost Locking, and Vacuum-Cherenkov Corollary -/
 

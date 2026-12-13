@@ -6,8 +6,10 @@
 //!
 //! Uses `cyclotomic9` for exact `ℤ[ζ_9][1/6]` verification of `ζ_18 = -ζ_9^5`, minimal cubics
 //! for `g = |ζ_18 - 1|^2` and `v = cot²(π/18)`, and exact `B_1..B_3` non-radial `W(Γ_24)`
-//! adjacency (zero radial lumping) across 200 dense points of the `16.88%` Bethe-supported arc
-//! `[π/3, 1.57737) ∪ [-2π/3, -1.56422)`.
+//! adjacency (zero radial lumping) across the exact `1/3 + 1/3 + 1/3` spectral partition of `S¹`:
+//! - Bare continuous spectrum `Σ_cont = [2π/3, π] ∪ [-π/3, 0]` (`1/3` of `S¹`),
+//! - Pole-free upper half-gap `I_+ = [π/3, 2π/3) ∪ [-2π/3, -π/3)` (`1/3` of `S¹`),
+//! - Bound-state-bearing lower half-gap `I_- = (0, π/3) ∪ (-π, -2π/3)` (`1/3` of `S¹`).
 
 use std::collections::HashMap;
 use std::f64::consts::PI;
@@ -18,11 +20,8 @@ use serde::Serialize;
 
 use crate::horosphere::{reflect_minkowski_i64, D4_ROOTS_24};
 
-/// Exact `16.88%` Bethe-supported arc upper boundary in the upper half-circle.
-pub const BETHE_ARC_UPPER_END: f64 = 1.57737;
-
-/// Exact `16.88%` Bethe-supported arc upper boundary in the lower half-circle (`1.57737 - π`).
-pub const BETHE_ARC_LOWER_END: f64 = -1.56422;
+/// Exact `1/3` Lebesgue measure fraction for each of `Σ_cont`, `I_+`, and `I_-` on `S¹`.
+pub const SPECTRAL_THIRD_FRACTION: f64 = 1.0 / 3.0;
 
 /// Exact 12 antipodal facet-reflection line pairs `(a_pos, a_neg)` on `D_4`.
 pub fn d4_antipodal_lines() -> [(usize, usize); 12] {
@@ -157,187 +156,270 @@ impl NonRadialBall {
     }
 }
 
-/// Exact 1D bare-walk resolvent coefficients `g_{1D}(e^{iE}; n)` for the bare direction coin
-/// `a = (1 + ω)/2` (`|a|^2 = 1/4`), `b = (1 - ω)/2` (`|b|^2 = 3/4`) in the spectral gap
-/// `|2 cos(E - π/3)| > 1`, where `G_0^{ret}(e^{iE}) = U_0 (e^{iE} I - U_0)^{-1}` satisfies
-/// `G_0^{ret}(e^{iE}) = -(1/2) I + i H(E)` with `H(E) = P_s Im G_0^{ret}(e^{iE}) P_s` Hermitian.
+/// Exact `W(F_4)`-symmetric 1D bare-walk resolvent coefficients `⟨s_{1D} | G_{1D}(e^{iE}; n) | s_{1D}⟩`
+/// for the bare direction coin `a = (1 + ω)/2` (`|a|^2 = 1/4`), `b = (1 - ω)/2` (`|b|^2 = 3/4`)
+/// with symmetric line vector `|s_{1D}⟩ = (|+⟩ + |-⟩) / √2`.
 ///
-/// Exact closed form (`w = 2 cos(E - π/3)`, `|w| > 1`, `s_w = sign(w)`, `q = √(w² - 1)`):
-/// - Decay rate `r = |w| - q ∈ (0, 1)` (with signed pole `r_signed = w - s_w * q`),
-/// - Diagonal (`n = 0`): `Re g_0 = -1/2`, `Im g_0 = s_w * sin(E - π/3) / q`,
-/// - Off-diagonal (`n ≠ 0`, `m = |n| ≥ 1`):
-///   `Im g_{1D}(n) = s_w * (r_signed^m) * sin(E - π/3) / q` (symmetric in `±n`),
-///   `Re g_{1D}(±m) = ± s_w * r_signed^{m-1} * (r_signed^2 - 1) / (4 q)` (antisymmetric in `±n`),
-///   so `|g_{1D}(n)| = (√3 / 2) * r^m / q` identically for all `n ≠ 0`!
+/// In momentum space `k ∈ [-π, π)`, `G_{1D}(e^{iE}; k) = U_{1D}(k) (e^{iE} I - U_{1D}(k))^{-1}` obeys
+/// `⟨s_{1D} | G_{1D}(e^{iE}; k) | s_{1D}⟩ = -1/2 + i h_sym(k)`, where (`φ = E - π/3`, `w = 2 cos φ`):
+///
+/// `h_sym(k) = (sin φ - (√3 / 2) cos k) / (w - cos k) = √3 / 2 + (sin φ - (√3 / 2) w) / (w - cos k)`.
+///
+/// Because `h_sym(k)` is real and even in `k`, its real-space Fourier coefficients `h_sym(n)` are
+/// strictly real and even (`h_sym(-n) = h_sym(n)`), making `H_sym(E) = P_s Im G_0^{ret}(e^{iE}) P_s`
+/// real-symmetric on `ℓ²(W(Γ_24))`!
+///
+/// In the bare spectral gap `|w| > 1` (`s_w = sign(w)`, `q = √(w² - 1)`, `r = |w| - q ∈ (0, 1)`,
+/// `r_signed = s_w * r`), exact contour integration gives:
+/// - `C(E) = (s_w sin φ - (√3 / 2) |w|) / q`, which satisfies the exact algebraic cancellation
+///   `((√3 / 2) |w|)² - sin² φ = w² - 1 = q²`, hence `C(E) = -q / (s_w sin φ + (√3 / 2) |w|) = -q / (2 |sin E|)`
+///   on the pole-free upper half-gap `I_+ = [π/3, 2π/3) ∪ [-2π/3, -π/3)` (`s_w sin φ ≥ 0`),
+/// - Diagonal (`n = 0`): `h_sym(0) = √3 / 2 + C(E)`,
+/// - Off-diagonal (`n ≠ 0`, `m = |n| ≥ 1`): `h_sym(n) = C(E) * r_signed^m`.
+///
+/// At the upper gap edges `E → 2π/3⁻` and `E → -π/3⁻` (`q → 0⁺`, `r → 1⁻`, `2 |sin E| → √3`),
+/// `C(E) → 0⁻`, `h_sym(0) → √3 / 2`, and `|C(E)| r / (1 - r) = r (|w| + 1) / ((1 + r)(s_w sin φ + (√3 / 2)|w|)) → 1 / √3`,
+/// yielding the exact finite uniform Schur ceiling `√3 / 2 + 2 / √3 = 7 / (2 √3) ≈ 2.020726 < (1/2) cot(π/18)`.
+/// Conversely, on the lower half-gap `I_- = (0, π/3) ∪ (-π, -2π/3)` (`s_w sin φ < 0`), the two numerator
+/// terms add instead of cancel, driving `C(E) → -∞` and `h_sym(0) → -∞` as `E → 0⁺` and `E → -π⁺`.
 #[derive(Clone, Copy, Debug)]
 pub struct BareLineResolvent1D {
     pub energy: f64,
     pub phi: f64,
     pub w: f64,
     pub in_gap: bool,
+    pub is_upper_edge_limit: bool,
     pub decay_r: f64,
-    pub diag_im: f64,
-    pub off_abs_scale: f64,
-    pub off_re_coeff: f64,
-    pub off_im_coeff: f64,
     pub r_signed: f64,
+    pub coupling_c: f64,
+    pub diag_im: f64,
+    /// Exact cancellation-free `|C(E)| * r / (1 - r)` (smooth limit `1 / √3` at `2π/3⁻` and `-π/3⁻`).
+    pub offdiag_geom_sum: f64,
+    /// Exact 1D Bloch range `[min_k h_sym(k), max_k h_sym(k)]`.
+    pub bloch_min: f64,
+    pub bloch_max: f64,
 }
 
 impl BareLineResolvent1D {
-    /// Evaluate the exact 1D line resolvent at quasi-energy `energy ∈ [-π, π]`.
+    /// Evaluate the exact `W(F_4)`-symmetric 1D line resolvent at quasi-energy `energy ∈ [-π, π]`.
     pub fn evaluate(energy: f64) -> Self {
+        let sqrt3_half = 3.0f64.sqrt() * 0.5;
         let phi = energy - PI / 3.0;
         let w = 2.0 * phi.cos();
-        if w.abs() <= 1.0 + 1e-12 {
+        let w2_minus_1 = w * w - 1.0;
+        if w2_minus_1 <= 0.0 {
             return Self {
                 energy,
                 phi,
                 w,
                 in_gap: false,
+                is_upper_edge_limit: false,
                 decay_r: 1.0,
-                diag_im: 0.0,
-                off_abs_scale: f64::INFINITY,
-                off_re_coeff: 0.0,
-                off_im_coeff: 0.0,
-                r_signed: 1.0,
+                r_signed: w.signum(),
+                coupling_c: f64::NEG_INFINITY,
+                diag_im: f64::NEG_INFINITY,
+                offdiag_geom_sum: f64::INFINITY,
+                bloch_min: f64::NEG_INFINITY,
+                bloch_max: f64::INFINITY,
             };
         }
         let s_w = w.signum();
-        let q = (w * w - 1.0).sqrt();
-        let r_abs = w.abs() - q;
+        let w_abs = w.abs();
+        let q = w2_minus_1.sqrt();
+        let r_abs = w_abs - q;
         let r_signed = s_w * r_abs;
-        let diag_im = s_w * phi.sin() / q;
-        let off_abs_scale = (3.0f64.sqrt() * 0.5) / q;
-        let off_re_coeff = s_w * (r_signed * r_signed - 1.0) / (4.0 * q);
-        let off_im_coeff = s_w * phi.sin() / q;
+        let sw_sin = s_w * phi.sin();
+
+        let (coupling_c, offdiag_geom_sum) = if sw_sin >= 0.0 {
+            // Upper half-gap I_+: exact cancellation-free form valid arbitrarily close to q = 0^+.
+            let denom = sw_sin + sqrt3_half * w_abs;
+            let c = -q / denom;
+            let geom_sum = (r_abs * (w_abs + 1.0)) / ((1.0 + r_abs) * denom);
+            (c, geom_sum)
+        } else {
+            // Lower half-gap I_-: both terms in numerator are negative (zero cancellation).
+            let num = sw_sin - sqrt3_half * w_abs;
+            let c = num / q;
+            let geom_sum = ((-num) * r_abs * (w_abs + 1.0)) / (w2_minus_1 * (1.0 + r_abs));
+            (c, geom_sum)
+        };
+        let diag_im = sqrt3_half + coupling_c;
+
+        // Exact 1D Bloch endpoints: h_sym(k=0) = -(1/2) cot(E/2), h_sym(k=π) = +(1/2) tan(E/2).
+        let half_e = 0.5 * energy;
+        let h_k0 = -0.5 * half_e.cos() / half_e.sin();
+        let h_kpi = 0.5 * half_e.sin() / half_e.cos();
+        let bloch_min = h_k0.min(h_kpi);
+        let bloch_max = h_k0.max(h_kpi);
+
         Self {
             energy,
             phi,
             w,
             in_gap: true,
+            is_upper_edge_limit: false,
             decay_r: r_abs,
-            diag_im,
-            off_abs_scale,
-            off_re_coeff,
-            off_im_coeff,
             r_signed,
+            coupling_c,
+            diag_im,
+            offdiag_geom_sum,
+            bloch_min,
+            bloch_max,
         }
     }
 
-    /// Exact Hermitian matrix entry `H(n) = (G_0^{ret}(n) + (1/2) δ_{n,0}) / i` for step `n`.
+    /// Exact analytic right-edge limit of `I_+` at `E → 2π/3⁻` (`branch_sign = +1.0`) or
+    /// `E → -π/3⁻` (`branch_sign = -1.0`), where `q → 0⁺`, `r → 1⁻`, `C(E) → 0⁻`,
+    /// `h_sym(0) → √3 / 2`, and `|C(E)| r / (1 - r) → 1 / √3`.
+    pub fn evaluate_upper_edge(branch_sign: f64) -> Self {
+        let s_w = if branch_sign >= 0.0 { 1.0 } else { -1.0 };
+        let energy = if s_w > 0.0 {
+            2.0 * PI / 3.0
+        } else {
+            -PI / 3.0
+        };
+        let phi = energy - PI / 3.0;
+        let sqrt3 = 3.0f64.sqrt();
+        Self {
+            energy,
+            phi,
+            w: s_w,
+            in_gap: true,
+            is_upper_edge_limit: true,
+            decay_r: 1.0,
+            r_signed: s_w,
+            coupling_c: 0.0,
+            diag_im: sqrt3 * 0.5,
+            offdiag_geom_sum: 1.0 / sqrt3,
+            bloch_min: -1.0 / (2.0 * sqrt3),
+            bloch_max: sqrt3 * 0.5,
+        }
+    }
+
+    /// Exact real-symmetric matrix entry `h_sym(n) = ⟨s_{1D}, 0 | Im G_{1D}^{ret}(e^{iE}) | s_{1D}, n⟩`.
     ///
-    /// Notice `H(-n) = conj(H(n))`, so `H` is strictly Hermitian!
+    /// Strictly real and even (`h_sym(-n) = h_sym(n)`), so `H_sym(E)` is real-symmetric on `ℓ²(W(Γ_24))`.
     #[inline]
-    pub fn hermitian_h_entry(&self, n: i32) -> Complex<f64> {
+    pub fn symmetric_h_entry(&self, n: i32) -> f64 {
         if n == 0 {
-            return Complex::new(self.diag_im, 0.0);
+            return self.diag_im;
         }
         let m = n.unsigned_abs() as i32;
-        let r_pow_m = self.r_signed.powi(m);
-        let r_pow_m1 = self.r_signed.powi(m - 1);
-        let g_re = (if n > 0 { 1.0 } else { -1.0 }) * r_pow_m1 * self.off_re_coeff;
-        let g_im = r_pow_m * self.off_im_coeff;
-        // (g_re + i g_im) / i = g_im - i g_re
-        Complex::new(g_im, -g_re)
+        self.coupling_c * self.r_signed.powi(m)
     }
 
-    /// Rigorous infinite-graph non-radial operator-norm upper bound on
-    /// `‖P_s (G_0^{ret}(e^{iE}) - g_0 I) P_s‖` using the certified `{3,4,3,4}` adjacency spectral
-    /// radius upper bound `rho_a_upper` for `n = 1` and the exact geometric tail `2 ∑_{n ≥ 2}`:
+    /// Rigorous infinite-graph non-radial operator-norm upper bounds on
+    /// `‖P_s (G_0^{ret}(e^{iE}) - g_0 I) P_s‖_{ℓ² → ℓ²}`:
     ///
-    /// - Full Schur `ℓ¹` bound (uses `‖A^{(n)}‖ ≤ 24` for all `n ≥ 1`):
-    ///   `2 * off_abs_scale * r / (1 - r)`
-    /// - Spectral-radius-sharpened `{3,4,3,4}` bound (uses `‖A^{(1)}‖ ≤ rho_a_upper` for `n = 1`):
-    ///   `(rho_a_upper / 12) * off_abs_scale * r + 2 * off_abs_scale * r^2 / (1 - r)`.
+    /// - Pure Schur `ℓ¹` bound (uses `‖A^{(m)}‖ ≤ 24` for all `m ≥ 1`):
+    ///   `2 * |C(E)| * r / (1 - r) = 2 * offdiag_geom_sum`
+    /// - Spectral-radius-sharpened `{3,4,3,4}` bound (uses `‖A‖ = ρ(A) ≤ rho_a_upper` for `m = 1`
+    ///   and the exact Schur tail `24 / 12 = 2` for `m ≥ 2`):
+    ///   `(rho_a_upper / 12) * |C(E)| * r + 2 * |C(E)| * r² / (1 - r)`.
     pub fn infinite_graph_offdiag_norm_bound(&self, rho_a_upper: f64) -> (f64, f64) {
         if !self.in_gap {
             return (f64::INFINITY, f64::INFINITY);
         }
-        let r = self.decay_r;
-        let pure_schur = 2.0 * self.off_abs_scale * r / (1.0 - r);
-        let sharpened = (rho_a_upper / 12.0) * self.off_abs_scale * r
-            + 2.0 * self.off_abs_scale * (r * r) / (1.0 - r);
+        let pure_schur = 2.0 * self.offdiag_geom_sum;
+        let sharpened = (rho_a_upper / 12.0) * self.coupling_c.abs() * self.decay_r
+            + 2.0 * self.offdiag_geom_sum * self.decay_r;
         (pure_schur, sharpened)
+    }
+
+    /// Exact 12-line Parseval / Plancherel operator-norm upper bound `max_{k} |h_sym(k)|`.
+    pub fn parseval_norm_bound(&self) -> f64 {
+        if !self.in_gap {
+            return f64::INFINITY;
+        }
+        self.bloch_min.abs().max(self.bloch_max.abs())
     }
 }
 
-/// Exact Hermitian Lanczos solver returning `(lambda_min, lambda_max)` of the sparse non-radial
-/// `|B_R| × |B_R|` Hermitian operator `H(E) = P_s Im G_0^{ret}(e^{iE}) P_s` (using exact
-/// complex-Hermitian tridiagonalization with `nalgebra::SymmetricEigen`).
-fn sparse_hermitian_extreme_eigenvalues(
+/// Exact real-symmetric Lanczos solver with full modified Gram-Schmidt reorthogonalization
+/// returning `(lambda_min, lambda_max)` of the sparse non-radial `|B_R| × |B_R|` real-symmetric
+/// operator `H_sym(E) = P_s Im G_0^{ret}(e^{iE}) P_s`.
+fn sparse_symmetric_extreme_eigenvalues(
     n: usize,
     couplings: &[Vec<(usize, i32)>],
     res1d: &BareLineResolvent1D,
     lanczos_steps: usize,
 ) -> (f64, f64) {
+    if res1d.coupling_c == 0.0 {
+        return (res1d.diag_im, res1d.diag_im);
+    }
     let m = lanczos_steps.min(n);
     let inv12 = 1.0 / 12.0;
 
-    // Deterministic non-radial starting vector breaking W(F_4) symmetry so non-radial modes are excited.
-    let mut q_prev = vec![Complex::new(0.0, 0.0); n];
-    let mut q_cur: Vec<Complex<f64>> = (0..n)
+    // Deterministic non-radial starting vector with nonzero radial and non-radial projections.
+    let mut q0: Vec<f64> = (0..n)
         .map(|i| {
-            let a = (((i * 37 + 13) % 97) as f64) - 48.0;
-            let b = (((i * 53 + 7) % 89) as f64) - 44.0;
-            Complex::new(a, b)
+            let radial = 1.0;
+            let osc = (((i * 37 + 13) % 97) as f64 - 48.0) / 48.0;
+            radial + 0.75 * osc
         })
         .collect();
-    let norm0: f64 = q_cur.iter().map(|z| z.norm_sqr()).sum::<f64>().sqrt();
-    for z in &mut q_cur {
-        *z /= norm0;
+    let norm0: f64 = q0.iter().map(|x| x * x).sum::<f64>().sqrt();
+    for x in &mut q0 {
+        *x /= norm0;
     }
 
+    let mut basis: Vec<Vec<f64>> = Vec::with_capacity(m);
+    basis.push(q0);
     let mut alphas = Vec::with_capacity(m);
     let mut betas = Vec::with_capacity(m);
-    let mut beta_prev = 0.0f64;
 
-    // Precompute H(n) for |n| <= 8 to avoid powi in the inner loop.
-    let mut h_pos = [Complex::new(0.0, 0.0); 10];
-    let mut h_neg = [Complex::new(0.0, 0.0); 10];
-    for k in 1..10 {
-        h_pos[k] = res1d.hermitian_h_entry(k as i32) * inv12;
-        h_neg[k] = res1d.hermitian_h_entry(-(k as i32)) * inv12;
+    // Precompute h_sym(k) / 12 for k = 1..=9 (even in ±k).
+    let mut h_step = [0.0f64; 10];
+    for (k, slot) in h_step.iter_mut().enumerate().skip(1) {
+        *slot = res1d.symmetric_h_entry(k as i32) * inv12;
     }
-    let h_diag = Complex::new(res1d.diag_im, 0.0);
-    let mut w = vec![Complex::new(0.0, 0.0); n];
+    let h_diag = res1d.diag_im;
 
     for step in 0..m {
+        let q_cur = &basis[step];
+        let mut w = vec![0.0f64; n];
         for u in 0..n {
             let mut acc = h_diag * q_cur[u];
             for &(v, d_step) in &couplings[u] {
-                let coeff = if d_step > 0 {
-                    h_pos[d_step as usize]
-                } else {
-                    h_neg[(-d_step) as usize]
-                };
-                acc += coeff * q_cur[v];
-            }
-            if step > 0 {
-                acc -= q_prev[u] * beta_prev;
+                let d_abs = d_step.unsigned_abs() as usize;
+                acc += h_step[d_abs] * q_cur[v];
             }
             w[u] = acc;
         }
-        let alpha: f64 = q_cur
-            .iter()
-            .zip(w.iter())
-            .map(|(qi, wi)| (qi.conj() * wi).re)
-            .sum();
-        for u in 0..n {
-            w[u] -= q_cur[u] * alpha;
-        }
-        let beta: f64 = w.iter().map(|z| z.norm_sqr()).sum::<f64>().sqrt();
+        let alpha: f64 = q_cur.iter().zip(w.iter()).map(|(qi, wi)| qi * wi).sum();
         alphas.push(alpha);
+
+        if step > 0 {
+            let beta_prev = betas[step - 1];
+            let q_prev = &basis[step - 1];
+            for u in 0..n {
+                w[u] -= alpha * q_cur[u] + beta_prev * q_prev[u];
+            }
+        } else {
+            for u in 0..n {
+                w[u] -= alpha * q_cur[u];
+            }
+        }
+
+        // Full modified Gram-Schmidt reorthogonalization against previous basis vectors
+        // eliminates loss of orthogonality and ghost Ritz values on clustered spectra.
+        for q_j in &basis {
+            let dot: f64 = q_j.iter().zip(w.iter()).map(|(a, b)| a * b).sum();
+            for u in 0..n {
+                w[u] -= dot * q_j[u];
+            }
+        }
+
+        let beta: f64 = w.iter().map(|x| x * x).sum::<f64>().sqrt();
         if beta < 1e-13 || step + 1 == m {
             break;
         }
         betas.push(beta);
         let inv_beta = 1.0 / beta;
-        for z in &mut w {
-            *z *= inv_beta;
+        for x in &mut w {
+            *x *= inv_beta;
         }
-        std::mem::swap(&mut q_prev, &mut q_cur);
-        std::mem::swap(&mut q_cur, &mut w);
-        beta_prev = beta;
+        basis.push(w);
     }
 
     let k = alphas.len();
@@ -359,18 +441,18 @@ fn sparse_hermitian_extreme_eigenvalues(
     (l_min, l_max)
 }
 
-/// Exact dense eigendecomposition on small balls (`B_1 = 25`, `B_2 = 481`) verifying Lanczos accuracy.
-fn dense_hermitian_extreme_eigenvalues(
+/// Exact dense real-symmetric eigendecomposition on small balls (`B_1 = 25`, `B_2 = 481`) verifying Lanczos accuracy.
+fn dense_symmetric_extreme_eigenvalues(
     n: usize,
     couplings: &[Vec<(usize, i32)>],
     res1d: &BareLineResolvent1D,
 ) -> (f64, f64) {
     let inv12 = 1.0 / 12.0;
-    let mut mat = DMatrix::<Complex<f64>>::zeros(n, n);
+    let mut mat = DMatrix::<f64>::zeros(n, n);
     for u in 0..n {
-        mat[(u, u)] = Complex::new(res1d.diag_im, 0.0);
+        mat[(u, u)] = res1d.diag_im;
         for &(v, d_step) in &couplings[u] {
-            mat[(u, v)] += res1d.hermitian_h_entry(d_step) * inv12;
+            mat[(u, v)] += res1d.symmetric_h_entry(d_step) * inv12;
         }
     }
     let eig = mat.symmetric_eigen();
@@ -397,7 +479,7 @@ pub struct CyclotomicAlgebraCheck {
     pub zeta18_minus_1_abs: f64,
 }
 
-/// Per-ball non-radial diagnostic summary across the 200-point `16.88%` Bethe-supported arc.
+/// Per-ball non-radial diagnostic summary across the entire closed upper half-gap `I_+`.
 #[derive(Clone, Debug, Serialize)]
 pub struct BallNonRadialSummary {
     pub ball_label: String,
@@ -405,41 +487,80 @@ pub struct BallNonRadialSummary {
     pub vertex_count: usize,
     pub max_nonradial_im_g0_norm: f64,
     pub min_nonradial_im_g0_eigenvalue: f64,
+    pub max_nonradial_im_g0_eigenvalue: f64,
     pub min_sigma_min_i_minus_k_bs: f64,
     pub max_sigma_min_i_minus_k_bs: f64,
     pub all_points_bounded_away_from_zero: bool,
 }
 
-/// Sample point on the `16.88%` Bethe-supported arc.
+/// Sample point on the pole-free upper half-gap `I_+ = [π/3, 2π/3) ∪ [-2π/3, -π/3)`.
 #[derive(Clone, Debug, Serialize)]
-pub struct ArcSamplePoint {
+pub struct UpperGapSamplePoint {
     pub energy: f64,
     pub branch: String,
+    pub is_upper_edge_limit: bool,
     pub diag_im_g0: f64,
+    pub coupling_c: f64,
+    pub inf_parseval_norm_bound: f64,
     pub inf_schur_norm_bound: f64,
     pub inf_rho_a_sharpened_norm_bound: f64,
     pub inf_herglotz_cleared: bool,
     pub inf_centered_disk_cleared: bool,
+    pub b3_lambda_min: f64,
+    pub b3_lambda_max: f64,
     pub b3_nonradial_im_g0_norm: f64,
     pub b3_sigma_min_i_minus_k_bs: f64,
+}
+
+/// Sample point on the lower half-gap `I_- = (0, π/3) ∪ (-π, -2π/3)`.
+#[derive(Clone, Debug, Serialize)]
+pub struct LowerGapSamplePoint {
+    pub energy: f64,
+    pub diag_im_g0: f64,
+    pub inf_schur_norm_bound: f64,
+    pub inf_rho_a_sharpened_norm_bound: f64,
+    pub b3_lambda_min: f64,
+    pub b3_sigma_min_i_minus_k_bs: f64,
+    pub inf_sharpened_cleared: bool,
+    pub b3_crossed_bound_state_threshold: bool,
+}
+
+/// Exact diagnostic audit of the bound-state-bearing lower half-gap `I_- = (0, π/3) ∪ (-π, -2π/3)`.
+#[derive(Clone, Debug, Serialize)]
+pub struct LowerHalfGapAudit {
+    pub amenable_1d_threshold_energy: f64,
+    pub pure_schur_at_pi_over_9: f64,
+    pub rho_a_sharpened_at_pi_over_9: f64,
+    pub rho_a_sharpened_certified_floor_energy: f64,
+    pub diagonal_crossing_energy: f64,
+    pub b1_pole_crossing_energy: f64,
+    pub b2_pole_crossing_energy: f64,
+    pub b3_pole_crossing_energy: f64,
+    pub lower_gap_samples: Vec<LowerGapSamplePoint>,
 }
 
 /// Complete JSON report for the non-radial `M_pair(ζ_18)` Herglotz-Cayley and `B_1..B_3` audit.
 #[derive(Clone, Debug, Serialize)]
 pub struct NonRadialAuditReport {
     pub cyclotomic_algebra: CyclotomicAlgebraCheck,
-    pub bethe_arc_fraction_of_circle: f64,
-    pub analytic_complement_fraction_of_circle: f64,
-    pub arc_dense_sample_count: usize,
+    pub continuous_spectrum_fraction_of_circle: f64,
+    pub upper_half_gap_fraction_of_circle: f64,
+    pub lower_half_gap_fraction_of_circle: f64,
+    pub upper_half_gap_dense_sample_count: usize,
     pub rho_a_upper_used: f64,
+    pub exact_upper_edge_schur_limit: f64,
+    pub exact_upper_edge_parseval_limit: f64,
     pub inf_pure_schur_herglotz_cleared_fraction: f64,
     pub inf_rho_a_sharpened_herglotz_cleared_fraction: f64,
     pub inf_centered_disk_cleared_fraction: f64,
-    pub max_inf_sharpened_im_g0_norm_on_arc: f64,
+    pub max_inf_pure_schur_im_g0_norm_on_upper_gap: f64,
+    pub max_inf_sharpened_im_g0_norm_on_upper_gap: f64,
+    pub max_inf_parseval_im_g0_norm_on_upper_gap: f64,
     pub half_cot_threshold: f64,
     pub balls: Vec<BallNonRadialSummary>,
     pub lanczos_vs_dense_max_error_b1: f64,
-    pub representative_arc_samples: Vec<ArcSamplePoint>,
+    pub lower_half_gap: LowerHalfGapAudit,
+    pub representative_upper_gap_samples: Vec<UpperGapSamplePoint>,
 }
 
 /// Verify `g^3 - 6 g^2 + 9 g - 1 = 0` directly inside the exact ring `ℤ[ζ_9]` using `cyclotomic9`.
@@ -481,28 +602,59 @@ pub fn verify_cyclotomic_algebra() -> CyclotomicAlgebraCheck {
     }
 }
 
-/// Run the full non-radial `M_pair(ζ_18)` audit across 200 dense points of the `16.88%` arc
-/// on `B_1`, `B_2`, and `B_3` plus rigorous infinite-graph norm bounds.
+/// Deterministic bisection locating the root of a monotone continuous function `f(E) = 0`
+/// on `[lo, hi]` with `f(lo) < 0 < f(hi)`.
+fn bisect_crossing<F: Fn(f64) -> f64>(f: F, mut lo: f64, mut hi: f64, iters: usize) -> f64 {
+    let f_lo = f(lo);
+    let f_hi = f(hi);
+    assert!(
+        f_lo <= 0.0 && f_hi >= 0.0,
+        "bisection bracket invalid: f({lo})={f_lo}, f({hi})={f_hi}"
+    );
+    for _ in 0..iters {
+        let mid = 0.5 * (lo + hi);
+        if f(mid) <= 0.0 {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    0.5 * (lo + hi)
+}
+
+/// Run the full non-radial `M_pair(ζ_18)` audit across the exact `1/3 + 1/3 + 1/3` spectral
+/// partition of `S¹`: inclusive 200-point audit over the entire pole-free upper half-gap
+/// `I_+ = [π/3, 2π/3) ∪ [-2π/3, -π/3)` (including exact analytic endpoints `π/3, 2π/3⁻, -2π/3, -π/3⁻`)
+/// plus bound-state pole localization and hyperbolic `ρ(A)`-sharpened extension inside `I_-`.
 pub fn run_nonradial_audit(rho_a_upper: f64, is_smoke: bool) -> NonRadialAuditReport {
     let alg = verify_cyclotomic_algebra();
     let half_cot = alg.half_cot_pi_over_18;
     let z_minus_1 = alg.zeta18_minus_1_abs;
 
-    let upper_len = BETHE_ARC_UPPER_END - PI / 3.0;
-    let lower_len = BETHE_ARC_LOWER_END - (-2.0 * PI / 3.0);
-    let bethe_frac = (upper_len + lower_len) / (2.0 * PI);
-    let analytic_frac = 1.0 - bethe_frac;
+    let upper_len = PI / 3.0;
+    let lower_len = PI / 3.0;
 
-    // 200 dense points (100 on [π/3, 1.57737) and 100 on [-2π/3, -1.56422)).
-    let n_per_branch = if is_smoke { 40 } else { 100 };
-    let mut energies: Vec<(f64, &'static str)> = Vec::with_capacity(2 * n_per_branch);
+    // 200 dense inclusive points (100 on [π/3, 2π/3⁻] and 100 on [-2π/3, -π/3⁻])
+    // using t = i / (n_per_branch - 1) so BOTH exact endpoints are sampled inclusively.
+    let n_per_branch = if is_smoke { 41 } else { 100 };
+    let mut grid: Vec<(BareLineResolvent1D, &'static str)> = Vec::with_capacity(2 * n_per_branch);
     for i in 0..n_per_branch {
-        let t = (i as f64) / (n_per_branch as f64);
-        energies.push((PI / 3.0 + t * upper_len, "upper_arc"));
+        let res = if i + 1 == n_per_branch {
+            BareLineResolvent1D::evaluate_upper_edge(1.0)
+        } else {
+            let t = (i as f64) / ((n_per_branch - 1) as f64);
+            BareLineResolvent1D::evaluate(PI / 3.0 + t * upper_len)
+        };
+        grid.push((res, "upper_half_gap_pos"));
     }
     for i in 0..n_per_branch {
-        let t = (i as f64) / (n_per_branch as f64);
-        energies.push((-2.0 * PI / 3.0 + t * lower_len, "lower_arc"));
+        let res = if i + 1 == n_per_branch {
+            BareLineResolvent1D::evaluate_upper_edge(-1.0)
+        } else {
+            let t = (i as f64) / ((n_per_branch - 1) as f64);
+            BareLineResolvent1D::evaluate(-2.0 * PI / 3.0 + t * lower_len)
+        };
+        grid.push((res, "upper_half_gap_neg"));
     }
 
     // Build exact non-radial balls B_1 (25), B_2 (481), B_3 (8857).
@@ -515,16 +667,19 @@ pub fn run_nonradial_audit(rho_a_upper: f64, is_smoke: bool) -> NonRadialAuditRe
 
     let mut b1_max_norm = 0.0f64;
     let mut b1_min_eig = f64::INFINITY;
+    let mut b1_max_eig = f64::NEG_INFINITY;
     let mut b1_min_sig = f64::INFINITY;
     let mut b1_max_sig = 0.0f64;
 
     let mut b2_max_norm = 0.0f64;
     let mut b2_min_eig = f64::INFINITY;
+    let mut b2_max_eig = f64::NEG_INFINITY;
     let mut b2_min_sig = f64::INFINITY;
     let mut b2_max_sig = 0.0f64;
 
     let mut b3_max_norm = 0.0f64;
     let mut b3_min_eig = f64::INFINITY;
+    let mut b3_max_eig = f64::NEG_INFINITY;
     let mut b3_min_sig = f64::INFINITY;
     let mut b3_max_sig = 0.0f64;
 
@@ -532,19 +687,39 @@ pub fn run_nonradial_audit(rho_a_upper: f64, is_smoke: bool) -> NonRadialAuditRe
     let mut pure_schur_cleared = 0usize;
     let mut sharp_herglotz_cleared = 0usize;
     let mut centered_disk_cleared = 0usize;
-    let mut max_inf_sharp_norm = 0.0f64;
+    let mut max_inf_pure_schur = 0.0f64;
+    let mut max_inf_sharp = 0.0f64;
+    let mut max_inf_parseval = 0.0f64;
 
-    let mut samples: Vec<ArcSamplePoint> = Vec::new();
+    let mut samples: Vec<UpperGapSamplePoint> = Vec::new();
     let c_target = Complex::new(-0.5, -half_cot);
 
-    for (idx, &(energy, branch)) in energies.iter().enumerate() {
-        let res1d = BareLineResolvent1D::evaluate(energy);
-        assert!(res1d.in_gap, "arc energy {energy} must lie in bare-walk gap");
+    // Explicitly verify monotonicity near the right edge limit (2π/3 - 1e-6 and -π/3 - 1e-6).
+    for &near_edge in &[2.0 * PI / 3.0 - 1e-6, -PI / 3.0 - 1e-6] {
+        let r_near = BareLineResolvent1D::evaluate(near_edge);
+        let (ps_off, sh_off) = r_near.infinite_graph_offdiag_norm_bound(rho_a_upper);
+        let ps_tot = r_near.diag_im.abs() + ps_off;
+        let sh_tot = r_near.diag_im.abs() + sh_off;
+        let edge_lim = 7.0 / (2.0 * 3.0f64.sqrt());
+        assert!(
+            ps_tot <= edge_lim + 1e-9 && sh_tot <= edge_lim + 1e-9,
+            "near-edge upper gap bound exceeded 7/(2√3): ps={ps_tot}, sh={sh_tot}"
+        );
+    }
+
+    let sample_stride = ((n_per_branch - 1) / 4).max(1);
+
+    for (idx, &(res1d, branch)) in grid.iter().enumerate() {
+        assert!(res1d.in_gap, "upper-gap energy {} must lie in bare-walk gap", res1d.energy);
 
         let (pure_schur_off, sharp_off) = res1d.infinite_graph_offdiag_norm_bound(rho_a_upper);
         let inf_pure_im_bound = res1d.diag_im.abs() + pure_schur_off;
         let inf_sharp_im_bound = res1d.diag_im.abs() + sharp_off;
-        max_inf_sharp_norm = max_inf_sharp_norm.max(inf_sharp_im_bound);
+        let inf_parseval_bound = res1d.parseval_norm_bound();
+
+        max_inf_pure_schur = max_inf_pure_schur.max(inf_pure_im_bound);
+        max_inf_sharp = max_inf_sharp.max(inf_sharp_im_bound);
+        max_inf_parseval = max_inf_parseval.max(inf_parseval_bound);
 
         let cleared_pure = inf_pure_im_bound < half_cot;
         let cleared_sharp = inf_sharp_im_bound < half_cot;
@@ -562,10 +737,10 @@ pub fn run_nonradial_audit(rho_a_upper: f64, is_smoke: bool) -> NonRadialAuditRe
             centered_disk_cleared += 1;
         }
 
-        // B_1: exact dense + Lanczos cross-check.
-        let (lmin1, lmax1) = dense_hermitian_extreme_eigenvalues(b1.centers.len(), &b1_coup, &res1d);
+        // B_1: exact dense + reorthogonalized real-symmetric Lanczos cross-check.
+        let (lmin1, lmax1) = dense_symmetric_extreme_eigenvalues(b1.centers.len(), &b1_coup, &res1d);
         let (lmin1_l, lmax1_l) =
-            sparse_hermitian_extreme_eigenvalues(b1.centers.len(), &b1_coup, &res1d, 25);
+            sparse_symmetric_extreme_eigenvalues(b1.centers.len(), &b1_coup, &res1d, 25);
         lanczos_err_b1 = lanczos_err_b1
             .max((lmin1 - lmin1_l).abs())
             .max((lmax1 - lmax1_l).abs());
@@ -577,18 +752,19 @@ pub fn run_nonradial_audit(rho_a_upper: f64, is_smoke: bool) -> NonRadialAuditRe
         };
         b1_max_norm = b1_max_norm.max(norm1);
         b1_min_eig = b1_min_eig.min(lmin1);
+        b1_max_eig = b1_max_eig.max(lmax1);
         b1_min_sig = b1_min_sig.min(sig1);
         b1_max_sig = b1_max_sig.max(sig1);
 
-        // B_2: fast sparse Lanczos (verified against exact dense eigensolver in smoke mode / unit tests).
+        // B_2: reorthogonalized sparse real-symmetric Lanczos (dense cross-checked in smoke/unit tests).
         let (lmin2, lmax2) =
-            sparse_hermitian_extreme_eigenvalues(b2.centers.len(), &b2_coup, &res1d, 28);
-        if is_smoke && idx == 0 {
+            sparse_symmetric_extreme_eigenvalues(b2.centers.len(), &b2_coup, &res1d, 32);
+        if is_smoke && (idx == 0 || idx == n_per_branch / 2) {
             let (d_min2, d_max2) =
-                dense_hermitian_extreme_eigenvalues(b2.centers.len(), &b2_coup, &res1d);
+                dense_symmetric_extreme_eigenvalues(b2.centers.len(), &b2_coup, &res1d);
             assert!(
-                (d_min2 - lmin2).abs() < 1e-8 && (d_max2 - lmax2).abs() < 1e-8,
-                "B_2 Lanczos must match exact dense eigensolver"
+                (d_min2 - lmin2).abs() < 1e-11 && (d_max2 - lmax2).abs() < 1e-11,
+                "B_2 Lanczos must match exact dense eigensolver: ({lmin2},{lmax2}) vs ({d_min2},{d_max2})"
             );
         }
         let norm2 = lmin2.abs().max(lmax2.abs());
@@ -599,12 +775,13 @@ pub fn run_nonradial_audit(rho_a_upper: f64, is_smoke: bool) -> NonRadialAuditRe
         };
         b2_max_norm = b2_max_norm.max(norm2);
         b2_min_eig = b2_min_eig.min(lmin2);
+        b2_max_eig = b2_max_eig.max(lmax2);
         b2_min_sig = b2_min_sig.min(sig2);
         b2_max_sig = b2_max_sig.max(sig2);
 
-        // B_3 (8,857 cells, 100% non-radial, zero lumping): sparse Hermitian Lanczos.
+        // B_3 (8,857 cells, 100% non-radial, zero lumping): reorthogonalized real-symmetric Lanczos.
         let (lmin3, lmax3) =
-            sparse_hermitian_extreme_eigenvalues(b3.centers.len(), &b3_coup, &res1d, 24);
+            sparse_symmetric_extreme_eigenvalues(b3.centers.len(), &b3_coup, &res1d, 28);
         let norm3 = lmin3.abs().max(lmax3.abs());
         let sig3 = if half_cot + lmin3 > 0.0 {
             z_minus_1 * (half_cot + lmin3)
@@ -613,26 +790,130 @@ pub fn run_nonradial_audit(rho_a_upper: f64, is_smoke: bool) -> NonRadialAuditRe
         };
         b3_max_norm = b3_max_norm.max(norm3);
         b3_min_eig = b3_min_eig.min(lmin3);
+        b3_max_eig = b3_max_eig.max(lmax3);
         b3_min_sig = b3_min_sig.min(sig3);
         b3_max_sig = b3_max_sig.max(sig3);
 
         // Record representative points cleanly in JSON (endpoints and quartiles of each branch).
-        if idx % (n_per_branch / 4).max(1) == 0 || idx == n_per_branch - 1 || idx == energies.len() - 1 {
-            samples.push(ArcSamplePoint {
-                energy,
+        let local_i = idx % n_per_branch;
+        if local_i == 0
+            || local_i == n_per_branch - 1
+            || (local_i % sample_stride == 0 && local_i + sample_stride / 2 < n_per_branch)
+        {
+            samples.push(UpperGapSamplePoint {
+                energy: res1d.energy,
                 branch: branch.to_string(),
+                is_upper_edge_limit: res1d.is_upper_edge_limit,
                 diag_im_g0: res1d.diag_im,
+                coupling_c: res1d.coupling_c,
+                inf_parseval_norm_bound: inf_parseval_bound,
                 inf_schur_norm_bound: inf_pure_im_bound,
                 inf_rho_a_sharpened_norm_bound: inf_sharp_im_bound,
                 inf_herglotz_cleared: cleared_sharp,
                 inf_centered_disk_cleared: cleared_disk,
+                b3_lambda_min: lmin3,
+                b3_lambda_max: lmax3,
                 b3_nonradial_im_g0_norm: norm3,
                 b3_sigma_min_i_minus_k_bs: sig3,
             });
         }
     }
 
-    let total_pts = energies.len() as f64;
+    // Audit the bound-state-bearing lower half-gap I_- = (0, π/3) (mirrored on (-π, -2π/3)).
+    let e_pi_over_9 = PI / 9.0;
+    let r_pi9 = BareLineResolvent1D::evaluate(e_pi_over_9);
+    let (ps_off_pi9, sh_off_pi9) = r_pi9.infinite_graph_offdiag_norm_bound(rho_a_upper);
+    let pure_schur_pi9 = r_pi9.diag_im.abs() + ps_off_pi9;
+    let sharp_pi9 = r_pi9.diag_im.abs() + sh_off_pi9;
+
+    // Bisect where the infinite-graph ρ(A)-sharpened bound crosses (1/2) cot(π/18) inside (0, π/9).
+    let sharp_floor_e = bisect_crossing(
+        |e| {
+            let r = BareLineResolvent1D::evaluate(e);
+            let (_, sh) = r.infinite_graph_offdiag_norm_bound(rho_a_upper);
+            half_cot - (r.diag_im.abs() + sh)
+        },
+        0.02,
+        e_pi_over_9,
+        52,
+    );
+
+    // Bisect where the single-site diagonal h_sym(0) crosses -(1/2) cot(π/18) inside (0, π/3).
+    // For all E ∈ (0, E_diag), ⟨δ_{c_0}, H_sym(E) δ_{c_0}⟩ < -(1/2) cot(π/18), proving an infinite-graph crossing.
+    let diag_cross_e = bisect_crossing(
+        |e| BareLineResolvent1D::evaluate(e).diag_im + half_cot,
+        0.005,
+        PI / 3.0,
+        52,
+    );
+
+    // Exact finite-ball bound-state pole crossings on B_1, B_2, B_3 in (0, π/3).
+    let b1_pole_e = bisect_crossing(
+        |e| {
+            let r = BareLineResolvent1D::evaluate(e);
+            let (lmin, _) = dense_symmetric_extreme_eigenvalues(b1.centers.len(), &b1_coup, &r);
+            lmin + half_cot
+        },
+        0.02,
+        PI / 3.0,
+        44,
+    );
+    let b2_pole_e = bisect_crossing(
+        |e| {
+            let r = BareLineResolvent1D::evaluate(e);
+            let (lmin, _) =
+                sparse_symmetric_extreme_eigenvalues(b2.centers.len(), &b2_coup, &r, 32);
+            lmin + half_cot
+        },
+        0.02,
+        PI / 3.0,
+        40,
+    );
+    let b3_pole_e = bisect_crossing(
+        |e| {
+            let r = BareLineResolvent1D::evaluate(e);
+            let (lmin, _) =
+                sparse_symmetric_extreme_eigenvalues(b3.centers.len(), &b3_coup, &r, 28);
+            lmin + half_cot
+        },
+        0.02,
+        PI / 3.0,
+        36,
+    );
+
+    let mut lower_gap_samples = Vec::new();
+    for &e in &[0.05, 0.10, 0.15, 0.20, 0.25, e_pi_over_9, 0.50, 0.75, PI / 3.0] {
+        let r = BareLineResolvent1D::evaluate(e);
+        let (ps_off, sh_off) = r.infinite_graph_offdiag_norm_bound(rho_a_upper);
+        let ps_tot = r.diag_im.abs() + ps_off;
+        let sh_tot = r.diag_im.abs() + sh_off;
+        let (lmin3, _) = sparse_symmetric_extreme_eigenvalues(b3.centers.len(), &b3_coup, &r, 28);
+        let sig3 = z_minus_1 * (half_cot + lmin3).abs();
+        lower_gap_samples.push(LowerGapSamplePoint {
+            energy: e,
+            diag_im_g0: r.diag_im,
+            inf_schur_norm_bound: ps_tot,
+            inf_rho_a_sharpened_norm_bound: sh_tot,
+            b3_lambda_min: lmin3,
+            b3_sigma_min_i_minus_k_bs: sig3,
+            inf_sharpened_cleared: sh_tot < half_cot,
+            b3_crossed_bound_state_threshold: lmin3 <= -half_cot,
+        });
+    }
+
+    let lower_half_gap = LowerHalfGapAudit {
+        amenable_1d_threshold_energy: e_pi_over_9,
+        pure_schur_at_pi_over_9: pure_schur_pi9,
+        rho_a_sharpened_at_pi_over_9: sharp_pi9,
+        rho_a_sharpened_certified_floor_energy: sharp_floor_e,
+        diagonal_crossing_energy: diag_cross_e,
+        b1_pole_crossing_energy: b1_pole_e,
+        b2_pole_crossing_energy: b2_pole_e,
+        b3_pole_crossing_energy: b3_pole_e,
+        lower_gap_samples,
+    };
+
+    let total_pts = grid.len() as f64;
     let balls = vec![
         BallNonRadialSummary {
             ball_label: "B_1".to_string(),
@@ -640,6 +921,7 @@ pub fn run_nonradial_audit(rho_a_upper: f64, is_smoke: bool) -> NonRadialAuditRe
             vertex_count: b1.centers.len(),
             max_nonradial_im_g0_norm: b1_max_norm,
             min_nonradial_im_g0_eigenvalue: b1_min_eig,
+            max_nonradial_im_g0_eigenvalue: b1_max_eig,
             min_sigma_min_i_minus_k_bs: b1_min_sig,
             max_sigma_min_i_minus_k_bs: b1_max_sig,
             all_points_bounded_away_from_zero: b1_min_sig > 0.0,
@@ -650,6 +932,7 @@ pub fn run_nonradial_audit(rho_a_upper: f64, is_smoke: bool) -> NonRadialAuditRe
             vertex_count: b2.centers.len(),
             max_nonradial_im_g0_norm: b2_max_norm,
             min_nonradial_im_g0_eigenvalue: b2_min_eig,
+            max_nonradial_im_g0_eigenvalue: b2_max_eig,
             min_sigma_min_i_minus_k_bs: b2_min_sig,
             max_sigma_min_i_minus_k_bs: b2_max_sig,
             all_points_bounded_away_from_zero: b2_min_sig > 0.0,
@@ -660,6 +943,7 @@ pub fn run_nonradial_audit(rho_a_upper: f64, is_smoke: bool) -> NonRadialAuditRe
             vertex_count: b3.centers.len(),
             max_nonradial_im_g0_norm: b3_max_norm,
             min_nonradial_im_g0_eigenvalue: b3_min_eig,
+            max_nonradial_im_g0_eigenvalue: b3_max_eig,
             min_sigma_min_i_minus_k_bs: b3_min_sig,
             max_sigma_min_i_minus_k_bs: b3_max_sig,
             all_points_bounded_away_from_zero: b3_min_sig > 0.0,
@@ -668,17 +952,23 @@ pub fn run_nonradial_audit(rho_a_upper: f64, is_smoke: bool) -> NonRadialAuditRe
 
     NonRadialAuditReport {
         cyclotomic_algebra: alg,
-        bethe_arc_fraction_of_circle: bethe_frac,
-        analytic_complement_fraction_of_circle: analytic_frac,
-        arc_dense_sample_count: energies.len(),
+        continuous_spectrum_fraction_of_circle: SPECTRAL_THIRD_FRACTION,
+        upper_half_gap_fraction_of_circle: SPECTRAL_THIRD_FRACTION,
+        lower_half_gap_fraction_of_circle: SPECTRAL_THIRD_FRACTION,
+        upper_half_gap_dense_sample_count: grid.len(),
         rho_a_upper_used: rho_a_upper,
+        exact_upper_edge_schur_limit: 7.0 / (2.0 * 3.0f64.sqrt()),
+        exact_upper_edge_parseval_limit: 3.0f64.sqrt() * 0.5,
         inf_pure_schur_herglotz_cleared_fraction: (pure_schur_cleared as f64) / total_pts,
         inf_rho_a_sharpened_herglotz_cleared_fraction: (sharp_herglotz_cleared as f64) / total_pts,
         inf_centered_disk_cleared_fraction: (centered_disk_cleared as f64) / total_pts,
-        max_inf_sharpened_im_g0_norm_on_arc: max_inf_sharp_norm,
+        max_inf_pure_schur_im_g0_norm_on_upper_gap: max_inf_pure_schur,
+        max_inf_sharpened_im_g0_norm_on_upper_gap: max_inf_sharp,
+        max_inf_parseval_im_g0_norm_on_upper_gap: max_inf_parseval,
         half_cot_threshold: half_cot,
         balls,
         lanczos_vs_dense_max_error_b1: lanczos_err_b1,
-        representative_arc_samples: samples,
+        lower_half_gap,
+        representative_upper_gap_samples: samples,
     }
 }

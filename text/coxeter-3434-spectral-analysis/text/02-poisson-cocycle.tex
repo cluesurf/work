@@ -11,7 +11,7 @@ Equip $\mathbb{R}^{1,4}$ with the signature-$(1,4)$ Minkowski bilinear pairing
 \end{equation}
 The future hyperboloid $\mathbb{H}^4 = \{x \in \mathbb{R}^{1,4} : \langle x, x \rangle_\eta = -1,\; x_0 > 0\}$ has base $24$-cell center $c_0 = (1, 0, 0, 0, 0)$, and its ideal boundary $\partial \mathbb{H}^4$ consists of future null rays spanned by $\xi(u) = (1, u)$ for $u \in S^3 \subset \mathbb{R}^4$.
 
-Let $\{r_a : a \in \{1, \dots, 24\}\} \subset \mathbb{Z}^4$ be the $24$ integer roots of $D_4$ (all coordinate permutations of $(\pm 1, \pm 1, 0, 0)$, with $\|r_a\|^2 = 2$). Pairing each root with unit time coordinate produces $24$ spacelike mirror normals and their involutive facet reflections:
+Let $\{r_a : a \in \{1, \dots, 24\}\} \subset \mathbb{Z}^4$ be the $24$ integer roots of $D_4$, indexed in spatial components $r_a = (r_a^{(1)}, r_a^{(2)}, r_a^{(3)}, r_a^{(4)})$ matching $x = (x_0, x_1, x_2, x_3, x_4)$ (all permutations of $(\pm 1, \pm 1, 0, 0)$, with $\|r_a\|^2 = 2$). Pairing each root with unit time coordinate produces $24$ spacelike mirror normals and their involutive facet reflections:
 \begin{equation}
   m_a = (1, r_a), \qquad \langle m_a, m_b \rangle_\eta = r_a \cdot r_b - 1, \qquad F_a(v) = v - 2 \langle v, m_a \rangle_\eta \, m_a.
 \end{equation}
@@ -32,7 +32,7 @@ Here $\langle \xi_0, \xi_0 \rangle_\eta = 0$ and $\langle c_0, \xi_0 \rangle_\et
 Let $F_a$ ($a = 1, \dots, 24$) be the facet reflections of $W(\Gamma_{24})$ and $P(x, \xi)$ the algebraic Poisson kernel.
 \begin{enumerate}
   \item Each $F_a$ is an involution preserving $\langle \cdot, \cdot \rangle_\eta$, satisfies $\langle F_a c_0, c_0 \rangle_\eta = -3$, and for $a \ne b$ obeys $F_a F_b = F_b F_a$ if and only if $r_a \cdot r_b = 1$.
-  \item A facet reflection fixes $\xi_0$ if and only if $r_a^{(0)} = 1$, giving exactly $6$ parabolic cusp-stabilizer facets.
+  \item A facet reflection fixes $\xi_0$ if and only if $r_a^{(1)} = 1$, giving exactly $6$ parabolic cusp-stabilizer facets.
   \item For every facet $a$ and every unit vector $u \in S^3$,
   \begin{equation}
     P(F_a c_0, \xi(u)) = \frac{1}{3 - 2 (r_a \cdot u)} > 0.
@@ -42,14 +42,14 @@ Let $F_a$ ($a = 1, \dots, 24$) be the facet reflections of $W(\Gamma_{24})$ and 
     P(g x, g \xi) = P(g c_0, g \xi) \, P(x, \xi).
   \end{equation}
   In particular, every cusp-stabilizer reflection $F_a$ fixing $\xi_0$ preserves horospherical heights: $P(F_a x, \xi_0) = P(x, \xi_0)$.
-  \item Across the $24$ neighbors of $c_0$, $P(F_a c_0, \xi_0) = (3 - 2 r_a^{(0)})^{-1}$ takes values $\{1, 1/3, 1/5\}$ with exact multiplicity census $[6, 12, 6]$ corresponding to $r_a^{(0)} \in \{1, 0, -1\}$.
+  \item Across the $24$ neighbors of $c_0$, $P(F_a c_0, \xi_0) = (3 - 2 r_a^{(1)})^{-1}$ takes values $\{1, 1/3, 1/5\}$ with exact multiplicity census $[6, 12, 6]$ corresponding to $r_a^{(1)} \in \{1, 0, -1\}$.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
 Involution and $\eta$-preservation follow from $\langle m_a, m_a \rangle_\eta = 1$. For $a \ne b$, equating component $0$ of $(F_a F_b)(m_b)$ and $(F_b F_a)(m_b)$ gives $\langle m_a, m_b \rangle_\eta (\langle m_a, m_b \rangle_\eta - 1) = 0$. Since $a \ne b$ precludes $r_a \cdot r_b = 2$, commutation holds if and only if $\langle m_a, m_b \rangle_\eta = 0$, equivalently $r_a \cdot r_b = 1$.
 
-Direct evaluation gives $\langle \xi_0, m_a \rangle_\eta = r_a^{(0)} - 1$, so $F_a \xi_0 = \xi_0$ if and only if $r_a^{(0)} = 1$. Exhaustive counting over the $24$ roots separates $r_a^{(0)} \in \{1, 0, -1\}$ into counts $6, 12, 6$, yielding step denominators $3 - 2 r_a^{(0)} \in \{1, 3, 5\}$. For $u \in S^3$, Cauchy-Schwarz bounds $(r_a \cdot u)^2 \le \|r_a\|^2 \|u\|^2 = 2$, ensuring $3 - 2 (r_a \cdot u) > 0$. Finally, $\eta$-invariance cancels $-\langle g c_0, g \xi \rangle_\eta$ in the cocycle product, and $F_a \xi_0 = \xi_0$ forces $P(F_a c_0, \xi_0) = 1$, proving horosphere invariance.
+Direct evaluation gives $\langle \xi_0, m_a \rangle_\eta = r_a^{(1)} - 1$, so $F_a \xi_0 = \xi_0$ if and only if $r_a^{(1)} = 1$. Exhaustive counting over the $24$ roots separates $r_a^{(1)} \in \{1, 0, -1\}$ into counts $6, 12, 6$, yielding step denominators $3 - 2 r_a^{(1)} \in \{1, 3, 5\}$. For $u \in S^3$, Cauchy-Schwarz bounds $(r_a \cdot u)^2 \le \|r_a\|^2 \|u\|^2 = 2$, ensuring $3 - 2 (r_a \cdot u) > 0$. Finally, $\eta$-invariance cancels $-\langle g c_0, g \xi \rangle_\eta$ in the cocycle product, and $F_a \xi_0 = \xi_0$ forces $P(F_a c_0, \xi_0) = 1$, proving horosphere invariance.
 \end{proof}
 
 As an independent cross-check in the companion suite \cite{pollard2026work}, the exact $\mathbb{Z}[\sqrt{2}]$ Tits representation of $W(\{3,4,3,4\})$ reproduces the $[6, 12, 6]$ denominator census $(1, 3, 5)$ on shell $1$ and verifies $44{,}285$ polynomial cocycle identities and $35{,}428$ parabolic invariance checks across all $8{,}857$ cells of $B_0$ through $B_3$ ($1, 24, 456, 8{,}376$ cells) with zero failures.

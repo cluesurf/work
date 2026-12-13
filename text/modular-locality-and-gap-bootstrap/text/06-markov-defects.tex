@@ -47,9 +47,9 @@ The contrapositive enforces $\Delta_M \neq 0$ whenever $I(A:C|B) > 0$, and assem
 
 \subsection{Buffer Scaling}
 
-\begin{figure}[tb]
+\begin{figure}[htb]
 \centering
-\begin{tikzpicture}[x=1cm, y=1cm, font=\small]
+\begin{tikzpicture}[x=1cm, y=0.92cm, font=\small]
   % ==================== LEFT PANEL: BOUNDARY DECAY OF DeltaK_A ====================
   \begin{scope}[shift={(0,0)}]
     % x = 0.35, 1.85, 3.35, 4.85 (width 5.2 cm); y = 0.215 * (log10(w) + 16), [-16,0] -> [0, 3.44]
@@ -167,7 +167,7 @@ The contrapositive enforces $\Delta_M \neq 0$ whenever $I(A:C|B) > 0$, and assem
 \label{fig:boundary-cmi}
 \end{figure}
 
-\begin{table}[tb]
+\begin{table}[htb]
 \centering
 \caption{Tripartite CMI $I(A:C|B)$, modular defect norm $\|\Delta_M\|_{\op}$, and trace residual $|I - \RePart\Tr(\rho_{ABC}\Delta_M)|$ across $|B| = 1, 2, 3$ ($|A| = |C| = 2, L = 8$): thermal ($g{=}1.5, \beta{=}0.5$), gapped ($g{=}2.5, \beta{=}0.6$), critical ($g{=}1.0, \beta{=}1.2$), and full-rank depolarized ten-layer scrambled state $\rho_{\mathrm{scram}} = (1 - \eta)|\psi_{\mathrm{scram}}\rangle\langle\psi_{\mathrm{scram}}| + \eta I / 2^8$ with $\eta = 0.01$ ($\lambda_{\min} \ge 7.81 \times 10^{-5}$ on all marginals, zero clamping).}
 \label{tab:tripartite-cmi}
@@ -198,4 +198,5 @@ Scrambled ($\eta{=}0.01$) & $3$ & $1.244 \times 10^{0}$ & $6.045 \times 10^{0}$ 
 Figure~\ref{fig:boundary-cmi} and Table~\ref{tab:tripartite-cmi} test Theorem~\ref{thm:markov-cmi} on contiguous blocks $A, B, C$ of an $L = 8$ spin chain across three transverse-field Ising Gibbs states and the full-rank depolarized eight-qubit ten-layer brickwork state $\rho_{\mathrm{scram}} = (1 - \eta)|\psi_{\mathrm{scram}}\rangle\langle\psi_{\mathrm{scram}}| + \eta I / 2^8$ ($\eta = 0.01$). Across all twelve rows, every marginal ($\rho_{AB}, \rho_{BC}, \rho_B, \rho_{ABC}$) remains strictly positive definite ($\lambda_{\min} > 3 \times 10^{-10}$, and $\lambda_{\min} \ge 7.81 \times 10^{-5}$ in the scrambled state) with zero eigenvalue clamping, every row verifies the tripartite trace identity to below $5 \times 10^{-15}$, and every row confirms $\|\Delta_M\|_{\op} \ge I(A:C|B)$.
 
 Widening the buffer from $|B| = 1$ to $|B| = 3$ suppresses $I(A:C|B)$ by a factor of $12{,}796$ in the thermal state and $1{,}797$ in the gapped state, while reducing $\|\Delta_M\|_{\op}$ by a factor of $1{,}070$ in the thermal state (three orders of magnitude) and $367$ in the gapped state (over two and a half orders of magnitude). Even in the finite-temperature critical regime, thermal screening cuts $I(A:C|B)$ by a factor of $239$ (and $\|\Delta_M\|_{\op}$ by $136\times$), though substantially more slowly than away from criticality. Under deep scrambling with $\eta = 0.01$, by contrast, $I(A:C|B)$ remains order unity across every buffer width and pins the finite defect norm $\|\Delta_M\|_{\op}$ above $5.26$, demonstrating directly how volume-law tripartite entanglement obstructs local modular gluing.
+
 \FloatBarrier

@@ -49,7 +49,7 @@ by two applications of Cauchy-Schwarz over $k$ and the shifted-index sum bound. 
 
 \subsection{Frustration Wall}
 
-\begin{table}[tb]
+\begin{table}[htb]
 \centering
 \caption{Exact Nachtergaele coarse-grained $m$-site block martingale overlaps $\varepsilon_m = \|g_1(G_1 - G_2)\|_{\op}$ (threshold $1/\sqrt{2} \approx 0.7071$, block width $2m$, window length $3m$, cover multiplicity $d = 2$), disjoint-support commutator residuals $\|[g_1, G_0]\|_F$, and gap floors $\gamma_\infty^{\mathrm{mart}} = (\gamma_{2m}/2)(1 - \sqrt{2}\varepsilon_m)^2$.}
 \label{tab:martingale}
@@ -73,7 +73,7 @@ Table~\ref{tab:martingale} evaluates Nachtergaele's exact coarse-grained $m$-sit
 \end{equation}
 Grouping sites in steps of $m$ defines nested prefix ground projectors $G_0 = G_{[0, m-1]}$, $G_1 = G_{[0, 2m-1]}$, and $G_2 = G_{[0, 3m-1]}$ together with the $2m$-site local block projector $g_1 = G_{[m, 3m-1]}$ on the $3m$-site window $[0, 3m - 1]$. Because $\operatorname{supp}(g_1) = [m, 3m - 1]$ and $\operatorname{supp}(G_0) = [0, m - 1]$ are disjoint sets of sites, $[g_1, G_0] = 0$ holds identically, $g_1 G_2 = G_2$ holds by frustration-freeness, and every interaction term lies inside at most $d = 2$ consecutive $2m$-site blocks (with prefix gap $\gamma_m \ge \gamma_{2m}$ whenever $m$ supports an interaction). Across all four rows, exact diagonalization confirms $\|[g_1, G_0]\|_F < 2 \times 10^{-14}$ and $\|g_1 G_2 - G_2\|_F < 7 \times 10^{-15}$. On AKLT, coarse-graining to $m = 2$ ($6$ sites) lowers the overlap from $1/2$ to $0.1286$ and raises the floor to $0.1503$. On Majumdar-Ghosh, both $m = 2$ ($6$ sites) and $m = 3$ ($9$ sites) clear $1/\sqrt{2}$ with exact disjoint-support commutation. Table~\ref{tab:martingale} certifies the exact finite $3m$-site block overlap directly, while lifting $\sup_k \|g_k E_k\|_{\op} \le \varepsilon_m$ uniformly to $N \to \infty$ uses Nachtergaele's MPS and dimer transfer-matrix monotonicity \cite{nachtergaele1996}.
 
-\begin{table}[tb]
+\begin{table}[htb]
 \centering
 \caption{Left: frustration defect $\delta_{\mathrm{frust}}$ and crossover $L_{\times} = \Delta_n / \delta_{\mathrm{frust}}$ for periodic spin-1 Heisenberg rings ($h_{i,i+1} = S_i \cdot S_{i+1} + 2I$, gaps $\Delta_4 = 1.000, \Delta_6 = 0.721, \Delta_8 = 0.594$). Right: Weyl stability on four-site AKLT with $V = \sum_i (S_i^z)^2 - 2I$ ($\|V\|_{\op} = 2, \gamma_0 = 0.4490$), where the perturbed gap is $E_4(\lambda) - E_3(\lambda)$ above the four-state ground manifold.}
 \label{tab:frustration-weyl}
@@ -108,4 +108,5 @@ $0.08$ & $0.4082$ & $0.1290$ & $0.2792$ \\
 Table~\ref{tab:frustration-weyl} contrasts this against the frustrated periodic spin-1 Heisenberg chain with shifted bond interaction $h_{i,i+1} = S_i \cdot S_{i+1} + 2I$. At $(L, n) = (4, 2)$, the bipartite $K_{2,2}$ geometry yields $\delta_{\mathrm{frust}} = 0$, confirming the sharpness of Anderson's bound. For every tested ring $L \in \{6, 8\}$ and every subblock $n \le 4$, $\delta_{\mathrm{frust}}$ stays strictly positive even though the physical ring gap remains large, forcing the optimistic crossover $L_\times = \Delta_n / \delta_{\mathrm{frust}}$ below $26$ sites. Weyl stability confirms finite-volume gap persistence for small norm-bounded perturbations $|\lambda| \|V\|_{\op} < \gamma_0 / 2$, yet because $\|V\|_{\op}$ grows extensively with $L$, neither Weyl bounds nor shifted-$H^2$ bootstrapping close the thermodynamic Haldane gap.
 
 Once a local Hamiltonian does possess a uniform spectral gap $\gamma > 0$, the next link converts that energy gap into spatial localization through continuous-time Lieb-Robinson light cones and Gaussian spectral filtering.
+
 \FloatBarrier

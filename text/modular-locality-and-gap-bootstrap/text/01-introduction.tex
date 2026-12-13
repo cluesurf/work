@@ -10,7 +10,7 @@ Each stage pairs a constructive positive theorem with a sharp algebraic obstruct
 
 This paper develops all six links inside one self-contained framework, combining machine-checked constructive proofs in Lean 4 with exact deterministic numerical verification in Rust \cite{pollard2026work}. Table~\ref{tab:scope-summary} maps the resulting division between certified regimes and explicit algebraic walls across Sections~\ref{sec:gap-bootstraps} through~\ref{sec:markov-defects}. Every constructive theorem proved here operates on finite-rank lattice algebras or explicit finite-volume Hamiltonians with bounded local interactions. In particular, this paper does not establish a thermodynamic spectral gap for the frustrated spin-1 Heisenberg chain without a frustration-free parent Hamiltonian, nor does it establish interacting relativistic Bisognano-Wichmann wedge duality in continuum algebraic quantum field theory \cite{bisognano1975}. Each result instead isolates the exact quantitative mechanism controlling the certified regime and pinpoints the obstruction separating it from those open walls.
 
-\begin{table}[tb]
+\begin{table}[htb]
 \centering
 \caption{Principal quantities, certified regimes, and explicit algebraic walls across the six stages.}
 \label{tab:scope-summary}
@@ -33,3 +33,4 @@ $\Delta_M$, $I(A:C|B)$ & Quantum Markov states ($\Delta_M = 0 \Rightarrow I = 0$
 \bottomrule
 \end{tabularx}
 \end{table}
+\FloatBarrier

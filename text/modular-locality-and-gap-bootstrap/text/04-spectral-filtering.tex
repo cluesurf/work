@@ -59,7 +59,9 @@ On the gapped $L = 8$ transverse-field Ising chain ($J_z = 1.0, J_x = 0$), we co
 \end{equation}
 fixing the excited-state leakage ceiling at $e^{-6}$ for both $g = 2.0$ and $g = 3.5$. For each truncation radius $r \in \{0, \dots, 6\}$, we compare $O_\gamma$ against two strictly local approximations supported on $[0, r]$: the conditional expectation $\mathcal{E}_r(O_\gamma)$ obtained by normalized partial trace over sites outside $[0, r]$ tensored with the complement identity, and the local-Hamiltonian filtered operator $O_\gamma^{(r,\mathrm{loc})}$ obtained by filtering $Z_0$ strictly under the truncated Hamiltonian $H_{[0, r]}$.
 
-\begin{table}[tb]
+Table~\ref{tab:lr-hastings} shows the $L = 8$ commutator norm dropping monotonically by over seven orders of magnitude from $d = 1$ to $d = 7$ at $t = 0.15$, staying strictly inside the factorial ceiling at every site. On the $D_4$ octahedral cell $O_6$, the early-time $t = 0.10$ commutator drops from $0.1686$ at $d = 1$ to $0.0308$ at antipodal distance $d = 2$, confirming the graph-distance hierarchy on a higher-degree four-dimensional facet. Every measured excited transition of $O_\gamma$ stays well under the $e^{-6}$ ceiling ($6.39 \times 10^{-4}$ at $g = 2.0$, $5.12 \times 10^{-4}$ at $g = 3.5$). Both $\varepsilon_{\mathrm{loc}}(r)$ and $\varepsilon_{\mathrm{evo}}(r)$ decay strictly monotonically with radius $r$, and widening the gap from $2.190$ to $5.153$ cuts the $r = 6$ error by nearly an order of magnitude.
+
+\begin{table}[htb]
 \centering
 \caption{Left: exact real-time commutator norms $\|[Z_0(t), Y_v]\|_{\op}$ on the $L = 8$ chain ($t = 0.15, 0.35$) and factorial tail ceiling $2\min\bigl((e v |t| / d)^d,\, 1\bigr)$ at $t = 0.15$ with $v = 4.0 > 2\|h_b\|_{\op} = 3.0$. Right: Hastings Gaussian-filtered errors $\varepsilon_{\mathrm{loc}}(r) = \|O_\gamma - \mathcal{E}_r(O_\gamma)\|_{\op}$ and $\varepsilon_{\mathrm{evo}}(r) = \|O_\gamma - O_\gamma^{(r,\mathrm{loc})}\|_{\op}$ on the $L = 8$ transverse-field Ising chain at uniform excited leakage ceiling $e^{-6} \approx 2.479 \times 10^{-3}$.}
 \label{tab:lr-hastings}
@@ -95,6 +97,6 @@ $6$ & $7.67 \times 10^{-5}$ & $1.14 \times 10^{-4}$ & $1.12 \times 10^{-5}$ & $1
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:lr-hastings} shows the $L = 8$ commutator norm dropping monotonically by over seven orders of magnitude from $d = 1$ to $d = 7$ at $t = 0.15$, staying strictly inside the factorial ceiling at every site. On the $D_4$ octahedral cell $O_6$, the early-time $t = 0.10$ commutator drops from $0.1686$ at $d = 1$ to $0.0308$ at antipodal distance $d = 2$, confirming the graph-distance hierarchy on a higher-degree four-dimensional facet. Every measured excited transition of $O_\gamma$ stays well under the $e^{-6}$ ceiling ($6.39 \times 10^{-4}$ at $g = 2.0$, $5.12 \times 10^{-4}$ at $g = 3.5$). Both $\varepsilon_{\mathrm{loc}}(r)$ and $\varepsilon_{\mathrm{evo}}(r)$ decay strictly monotonically with radius $r$, and widening the gap from $2.190$ to $5.153$ cuts the $r = 6$ error by nearly an order of magnitude.
-
 Linear gapped dynamics therefore preserves exponential spatial locality. Passing to the reduced modular Hamiltonian $K_A = -\ln \rho_A$ tests whether geometric locality survives a nonlinear matrix logarithm.
+
+\FloatBarrier
