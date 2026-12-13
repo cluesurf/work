@@ -41,14 +41,14 @@ Deterministic tests in dimensions $d = 4$ and $d = 8$ verify Theorem~\ref{thm:no
 
 \subsection{Boundary Concentration}
 
-In a Gibbs state $\rho_\beta = e^{-\beta H} / Z$ with bond scale $J$, decomposing $K_A = \beta H_A + \Delta K_A$ separates the local bulk Hamiltonian from the boundary correction $\Delta K_A$. In the high-temperature regime ($\beta J < 1$), shell weights $a_k$ at distance $k$ from $\partial A$ decay geometrically as $C(\beta J)^k$. Under isotropic scrambling on $n$ $q$-dits ($q \ge 2$), however, the $q^{2n} - 1$ traceless orthonormal basis strings include only $n(q^2 - 1)$ single-body and $\binom{n}{2}(q^2 - 1)^2$ two-body strings, forcing generic operators into a multi-body bulk wall.
+In a Gibbs state $\rho_\beta = e^{-\beta H} / Z$ with bond scale $J$, decomposing $K_A = \beta H_A + \Delta K_A$ separates the local bulk Hamiltonian from the boundary correction $\Delta K_A$. Theorem~\ref{thm:gibbs-vs-scrambling}(1) proves the geometric tail and area-to-volume interior bounds conditional on geometric shell decay $0 \le a_k \le C(\beta J)^k$ below the lattice cluster-expansion threshold (parameterized by dimensionless $\beta J < 1$ and verified numerically in Table~\ref{tab:modular-decomp} and Figure~\ref{fig:boundary-cmi}). Under isotropic scrambling on $n$ $q$-dits ($q \ge 2$), however, the $q^{2n} - 1$ traceless orthonormal basis strings include only $n(q^2 - 1)$ single-body and $\binom{n}{2}(q^2 - 1)^2$ two-body strings, forcing generic operators into a multi-body bulk wall.
 
 \needspace{10\baselineskip}
 \begin{theorem}[Gibbs Boundary Decay and Isotropic Scrambling Wall]
 \label{thm:gibbs-vs-scrambling}
 The following two bounds hold constructively.
 \begin{enumerate}
-  \item \emph{Geometric Gibbs boundary decay.} Let $C, \beta, J \ge 0$ with $\beta J < 1$. If $0 \le a_k \le C(\beta J)^k$ for all $k \in \mathbb{N}$, then the tail beyond distance $r$ and the interior bulk density ($r \ge 2$) satisfy
+  \item \emph{Conditional geometric Gibbs boundary decay.} Let $C, \beta, J \ge 0$ with $\beta J < 1$. Conditional on geometric shell decay $0 \le a_k \le C(\beta J)^k$ for all $k \in \mathbb{N}$ below the cluster-expansion threshold, the tail beyond distance $r$ and the interior bulk density ($r \ge 2$) satisfy
   \begin{align}
     \sum_{m = 0}^{\infty} a_{r + m} &\le \frac{C (\beta J)^r}{1 - \beta J}, &
     \frac{|\partial A|}{|A|} \sum_{m = 0}^{\infty} a_{2 + m} &\le \frac{C}{1 - \beta J} \frac{|\partial A|}{|A|} (\beta J)^2.
@@ -73,11 +73,11 @@ Part~(1) sums the convergent geometric series directly and scales the $r = 2$ ta
 giving $0 < f_{\ge 3}(n, q) < 1$. Bounding the numerator by $n^2 q^4$ and the denominator below by $q^{2n} / 2$ yields $2 n^2 / q^{2(n-2)}$. Combining $q^2 \ge 4$ with $n^2 \le 2 \cdot 2^n$ yields $64 / 2^n \to 0$.
 \end{proof}
 
-We evaluate exact joint $(k, r)$ Pauli decompositions of the traceless parts of $K_A$ and $\Delta K_A$, indexing each string by body weight $k$ and minimum distance $r$ to $\partial A$. Our suite covers thermal chains, four-dimensional $D_4$ clusters ($K_4$ where every site touches $\partial A$, and $O_6$ where excluding one antipode leaves an interior $r = 1$ vertex), gapped ground states, tilted-field Ising quenches from the N\'eel state, and a six-qutrit ten-layer brickwork circuit expanded in the $728$-element Gell-Mann basis (parameters in Table~\ref{tab:modular-decomp}).
+We evaluate exact joint $(k, r)$ Pauli decompositions of the traceless parts of $K_A$ and $\Delta K_A$, indexing each string by body weight $k$ and minimum distance $r$ to $\partial A$. Every reduced state in Table~\ref{tab:modular-decomp} is strictly full-rank positive definite ($\lambda_{\min}(\rho_A) > 4 \times 10^{-9}$, with zero eigenvalue clamping): our suite covers thermal chains, four-dimensional $D_4$ clusters ($K_4$ where every site touches $\partial A$, and $O_6$ where excluding one antipode leaves an interior $r = 1$ vertex), the full-rank gapped TFIM Gibbs state ($g = 2.5, \beta = 0.6$, $\lambda_{\min} = 4.43 \times 10^{-6}$), tilted-field Ising quenches from the full-rank product N\'eel thermal state $\rho(0) = \bigotimes_{i=0}^{7} e^{-h_0(-1)^i Z_i}/(2\cosh h_0)$ ($h_0 = 1.0$, $\lambda_{\min}(\rho_A(t)) \ge 2.05 \times 10^{-4}$ for all $t$, exact $1$-body $K_A(0)$ at $t = 0$), and a six-qutrit ten-layer brickwork circuit ($\lambda_{\min} = 1.25 \times 10^{-4}$) expanded in the $728$-element Gell-Mann basis.
 
 \begin{table}[tb]
 \centering
-\caption{Joint body-weight ($k$) and boundary-distance ($r$) squared operator fractions for $K_A$ and $\Delta K_A = K_A - \beta H_A$. Couplings: Gibbs chain ($J_z{=}1.0, J_x{=}0.4, g{=}1.2$), $D_4$ $O_6$ ($J_z{=}0.7, J_x{=}0.3, g{=}1.0$), gapped TFIM ($g{=}2.5$), tilted-field quench ($J_z{=}1.0, g{=}0.9$, longitudinal field $0.45$), and six-qutrit circuit ($\dim{=}729, \dim_A{=}27$).}
+\caption{Joint body-weight ($k$) and boundary-distance ($r$) squared operator fractions for strictly full-rank states ($\lambda_{\min}(\rho_A) > 4 \times 10^{-9}$, zero clamping). Couplings: Gibbs chain ($J_z{=}1.0, J_x{=}0.4, g{=}1.2$), $D_4$ $O_6$ ($J_z{=}0.7, J_x{=}0.3, g{=}1.0$), gapped TFIM Gibbs ($g{=}2.5, \beta{=}0.6$), tilted-field quench ($J_z{=}1.0, g{=}0.9$, longitudinal field $0.45$, product N\'eel $h_0{=}1.0$), and six-qutrit circuit ($\dim{=}729, \dim_A{=}27$).}
 \label{tab:modular-decomp}
 \footnotesize
 \begin{tabular}{@{}lllcccc@{}}
@@ -93,14 +93,15 @@ $D_4$ $O_6$, $|A|{=}5$ & Gibbs $\beta = 0.2$ & $\Delta K_A$ & $1.0000$ & $3.77 \
 $D_4$ $O_6$, $|A|{=}5$ & Gibbs $\beta = 0.5$ & $\Delta K_A$ & $0.9984$ & $1.55 \times 10^{-3}$ & $0.9918$ & $8.17 \times 10^{-3}$ \\
 $D_4$ $O_6$, $|A|{=}5$ & Gibbs $\beta = 1.0$ & $\Delta K_A$ & $0.9878$ & $1.22 \times 10^{-2}$ & $0.9433$ & $5.67 \times 10^{-2}$ \\
 \addlinespace[2pt]
-Chain $L{=}8, |A|{=}4$ & Gapped $g = 2.5$ & $K_A$ & $0.0268$ & $0.9732$ & $0.9523$ & $4.77 \times 10^{-2}$ \\
-Chain $L{=}8, |A|{=}4$ & Quench $t = 0.3$ & $K_A$ & $0.0364$ & $0.9636$ & $0.8857$ & $1.14 \times 10^{-1}$ \\
-Chain $L{=}8, |A|{=}4$ & Quench $t = 1.2$ & $K_A$ & $0.0442$ & $0.9558$ & $0.7500$ & $2.50 \times 10^{-1}$ \\
-Chain $L{=}8, |A|{=}4$ & Quench $t = 4.0$ & $K_A$ & $0.4870$ & $0.5130$ & $0.6216$ & $3.78 \times 10^{-1}$ \\
+Chain $L{=}8, |A|{=}4$ & Gapped $g{=}2.5, \beta{=}0.6$ & $K_A$ & $0.2281$ & $0.7719$ & $1.0000$ & $7.82 \times 10^{-8}$ \\
+Chain $L{=}8, |A|{=}4$ & Quench $t = 0.3$ & $K_A$ & $0.2519$ & $0.7481$ & $0.9983$ & $1.70 \times 10^{-3}$ \\
+Chain $L{=}8, |A|{=}4$ & Quench $t = 1.2$ & $K_A$ & $0.3168$ & $0.6832$ & $0.4789$ & $5.21 \times 10^{-1}$ \\
+Chain $L{=}8, |A|{=}4$ & Quench $t = 4.0$ & $K_A$ & $0.3986$ & $0.6014$ & $0.7088$ & $2.91 \times 10^{-1}$ \\
 \addlinespace[2pt]
-$6$-qutrit, $|A|{=}3$ & $10$-layer circuit & $K_A$ & $-$ & $-$ & $0.2928$ & $0.7072$ \\
+$6$-qutrit, $|A|{=}3$ & $10$-layer circuit & $K_A$ & - & - & $0.2928$ & $0.7072$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:modular-decomp} confirms the dichotomy directly. In high-temperature Gibbs states on both one-dimensional chains and the $D_4$ octahedral cluster $O_6$, $\Delta K_A$ concentrates almost entirely on the boundary shell $r = 0$ with negligible multi-body weight. Under real-time quench evolution, the $(k \ge 3)$-body fraction of $K_A$ climbs monotonically across time, and under deep ten-layer scrambling on six qutrits it reaches $70.72\%$, matching the exact $64 / 91 \approx 70.33\%$ combinatorial Haar ceiling of Theorem~\ref{thm:gibbs-vs-scrambling} within $0.4$ percentage points. To measure how modular Hamiltonians compose across overlapping regions, we turn to tripartite conditional mutual information.
+Table~\ref{tab:modular-decomp} confirms the dichotomy directly. In high-temperature Gibbs states on both one-dimensional chains and the $D_4$ octahedral cluster $O_6$, $\Delta K_A$ concentrates almost entirely on the boundary shell $r = 0$ with negligible multi-body weight, and the gapped thermal state keeps $w(k \ge 3) = 7.82 \times 10^{-8}$. Under real-time quench evolution from the exact $1$-body product N\'eel state, the $(k \ge 3)$-body fraction of $K_A$ jumps from $0.17\%$ at $t = 0.3$ to $52.1\%$ at $t = 1.2$ and remains macroscopic ($29.1\%$) at $t = 4.0$. Under deep ten-layer scrambling on six qutrits, it reaches $70.72\%$, matching the exact $64 / 91 \approx 70.33\%$ combinatorial Haar ceiling of Theorem~\ref{thm:gibbs-vs-scrambling} within $0.4$ percentage points. To measure how modular Hamiltonians compose across overlapping regions, we turn to tripartite conditional mutual information.
+\FloatBarrier

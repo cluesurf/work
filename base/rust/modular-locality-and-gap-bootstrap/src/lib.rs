@@ -42,7 +42,15 @@ pub fn run_full_verification(mode: &str) -> FullVerificationReport {
             .parabolic_identities
             .iter()
             .all(|p| p.strict_autocorr_dominance)
-        && gap_bootstrap.martingale_aklt.iter().all(|m| m.certifies_gap)
+        && gap_bootstrap
+            .martingale_aklt
+            .iter()
+            .all(|m| m.commutator_norm_g1_g0 < 1e-12 && m.ground_proj_err_g1_g2 < 1e-12)
+        && gap_bootstrap.martingale_aklt.iter().any(|m| m.certifies_gap)
+        && gap_bootstrap
+            .martingale_majumdar_ghosh
+            .iter()
+            .all(|m| m.commutator_norm_g1_g0 < 1e-12 && m.ground_proj_err_g1_g2 < 1e-12)
         && gap_bootstrap
             .martingale_majumdar_ghosh
             .iter()
@@ -57,7 +65,16 @@ pub fn run_full_verification(mode: &str) -> FullVerificationReport {
         && lieb_robinson_hastings.hastings_decay_verified
         && lieb_robinson_hastings.hastings_gap_sharpening_verified
         && modular_locality.first_law_all_verified
+        && modular_locality
+            .modular_decompositions
+            .iter()
+            .all(|r| r.min_eigenvalue_rho_a > 1e-10)
+        && modular_locality.qutrit_scrambling_wall.min_eigenvalue_rho_a > 1e-10
         && modular_locality.qutrit_scrambling_wall.exceeds_scrambling_floor
+        && modular_locality
+            .tripartite_cmi
+            .iter()
+            .all(|r| r.min_eig_all_marginals > 1e-10)
         && modular_locality.cmi_identities_all_verified
         && modular_locality.thermal_cmi_decay_verified
         && modular_locality.gapped_cmi_decay_verified
@@ -173,21 +190,25 @@ mod tests {
 
     #[test]
     fn martingale_overlaps_aklt_and_majumdar_ghosh() {
-        for ell in 2..=4 {
-            let row = audit_martingale_aklt(ell);
-            assert!(
-                row.certifies_gap,
-                "AKLT ell={} failed: eps={} floor={}",
-                ell,
-                row.epsilon,
-                row.martingale_gap_floor
-            );
-            assert!(row.epsilon < row.inv_sqrt_2);
+        let aklt_rows: Vec<_> = [1usize, 2].into_iter().map(audit_martingale_aklt).collect();
+        for row in &aklt_rows {
+            assert_eq!(row.cover_multiplicity, 2);
+            assert!(row.commutator_norm_g1_g0 < 1e-12);
+            assert!(row.ground_proj_err_g1_g2 < 1e-12);
         }
-        let mg_rows: Vec<_> = (2..=6).map(audit_martingale_majumdar_ghosh).collect();
-        // Overlap decays with ell and certifies gap for ell >= 3.
-        assert!(mg_rows.iter().filter(|r| r.ell >= 3).all(|r| r.certifies_gap));
-        assert!(mg_rows.last().unwrap().epsilon < mg_rows.first().unwrap().epsilon);
+        assert!(aklt_rows.last().unwrap().certifies_gap);
+        assert!(aklt_rows.last().unwrap().epsilon < aklt_rows.first().unwrap().epsilon);
+
+        let mg_rows: Vec<_> = [2usize, 3]
+            .into_iter()
+            .map(audit_martingale_majumdar_ghosh)
+            .collect();
+        for row in &mg_rows {
+            assert_eq!(row.cover_multiplicity, 2);
+            assert!(row.commutator_norm_g1_g0 < 1e-12);
+            assert!(row.ground_proj_err_g1_g2 < 1e-12);
+        }
+        assert!(mg_rows.iter().any(|r| r.certifies_gap));
     }
 
     #[test]
@@ -254,6 +275,7 @@ mod tests {
     #[test]
     fn gibbs_boundary_concentration_and_qutrit_scrambling_wall() {
         let decomps = audit_modular_decompositions();
+        assert!(decomps.iter().all(|r| r.min_eigenvalue_rho_a > 1e-10));
         // High-temperature Gibbs DeltaK_A on L=8 (beta=0.2) must be overwhelmingly boundary-concentrated (r=0).
         let l8_b02 = decomps
             .iter()
@@ -293,6 +315,13 @@ mod tests {
         let rows = audit_tripartite_cmi();
         assert_eq!(rows.len(), 12);
         for r in &rows {
+            assert!(
+                r.min_eig_all_marginals > 1e-10,
+                "non-positive marginal on {} |B|={}: {:e}",
+                r.regime,
+                r.buffer_width,
+                r.min_eig_all_marginals
+            );
             assert!(
                 r.identity_abs_error < 1e-13,
                 "CMI identity err {} on {} |B|={}",

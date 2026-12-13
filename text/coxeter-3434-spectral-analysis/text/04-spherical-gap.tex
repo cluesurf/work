@@ -1,31 +1,27 @@
 \section{Spherical Gap}
 \label{sec:spherical-gap}
 
-In continuum hyperbolic space $\mathbb{H}^4$, boundary averaging restores full $SO(4)$ rotational invariance and produces Harish-Chandra's spherical function $\varphi_s$, whose $s \leftrightarrow 3 - s$ reflection symmetry forces a unique spectral minimum at the principal-series axis $s = 3/2$ \cite{harishchandra1958,helgason2000}. On the discrete honeycomb $W(\Gamma_{24})$, degree-$6$ Chevalley anisotropy prevents any single Poisson power from achieving that symmetry, creating a clean quantitative separation between the continuum spherical floor and the discrete adjacency spectrum.
+In continuum $\mathbb{H}^4$, uniform averaging over $S^3$ restores full $SO(4)$ isotropy and yields Harish-Chandra's spherical function $\varphi_s$, whose $s \leftrightarrow 3 - s$ reflection symmetry forces a unique spectral minimum at $s = 3/2$ \cite{harishchandra1958,helgason2000}. On $W(\Gamma_{24})$, degree-$6$ Chevalley anisotropy breaks that symmetry and separates the discrete adjacency spectrum cleanly from the continuum spherical floor.
 
 \subsection{Continuum Symmetry}
 
-Averaging $(3 - 2(r_a \cdot u))^{-s}$ uniformly over $u \in S^3$ replaces the discrete $D_4$ directions by the invariant radial integral at hyperbolic distance $r_0 = \arccosh 3$ ($\sinh r_0 = 2\sqrt{2}$). For general radius $r \in \mathbb{R}$ and exponent $s \in \mathbb{R}$, the continuum $\mathbb{H}^4$ zonal spherical function is
+Averaging $(3 - 2(r_a \cdot u))^{-s}$ over $u \in S^3$ yields the continuum $\mathbb{H}^4$ zonal spherical function at hyperbolic radius $r_0 = \arccosh 3$ ($\sinh r_0 = 2\sqrt{2}$):
 \begin{equation}
-  \varphi_s(r) = \frac{2}{\pi} \int_0^\pi (\cosh r - \sinh r \cos \theta)^{-s} \sin^2 \theta \, d\theta.
+  \varphi_s(r) = \frac{2}{\pi} \int_0^\pi (\cosh r - \sinh r \cos \theta)^{-s} \sin^2 \theta \, d\theta, \qquad \int_{S^3} \Lambda_A(s; \xi(u)) \, d\sigma(u) = 24 \, \varphi_s(\arccosh 3).
 \end{equation}
-Multiplying by the coordination number $24$ yields the exact spherical average of the adjacency multiplier over $S^3$:
-\begin{equation}
-  \int_{S^3} \Lambda_A(s; \xi(u)) \, d\sigma(u) = 24 \, \varphi_s(\arccosh 3).
-\end{equation}
-Evaluating at integer exponents gives $24\varphi_0 = 24\varphi_3 = 24$ and $24\varphi_1 = 24\varphi_2 = 12$, while the symmetric minimum at $s = 3/2$ evaluates to $24\varphi_{3/2}(\arccosh 3) = 10.877927$ (verified to $1.78 \times 10^{-15}$ symmetry precision via $128$-node Gauss-Chebyshev quadrature \cite{pollard2026work}).
+At integer exponents, $24\varphi_0 = 24\varphi_3 = 24$ and $24\varphi_1 = 24\varphi_2 = 12$, while the symmetric minimum at $s = 3/2$ equals $24\varphi_{3/2}(\arccosh 3) = 10.877927$ (verified to $1.78 \times 10^{-15}$ reflection precision via $128$-node Gauss-Chebyshev quadrature \cite{pollard2026work}).
 
 \subsection{Discrete Obstruction}
 
-Evaluating $\Lambda_A(s; \xi)$ at the canonical ideal cusp $\xi_0$ instead uses the $[6,12,6]$ horosphere-step census of Theorem~\ref{thm:poisson-cocycle}, yielding the exact cusp multiplier
+Evaluating $\Lambda_A(s; \xi)$ at the ideal cusp $\xi_0$ instead uses the $[6,12,6]$ step census of Theorem~\ref{thm:poisson-cocycle}, producing the strictly decreasing, strictly convex cusp transfer function
 \begin{equation}
   \Lambda_{\mathrm{cusp}}(s) = \Lambda_A(s; \xi_0) = 6 + 12 \cdot 3^{-s} + 6 \cdot 5^{-s}.
 \end{equation}
-Rather than reflecting symmetrically about $s = 3/2$, $\Lambda_{\mathrm{cusp}}(s)$ is strictly decreasing and strictly convex across all of $\mathbb{R}$, falling monotonically from $24$ at $s = 0$ through $56/5 = 11.2$ at $s = 1$ and $8.8461$ at $s = 3/2$ to $568/75 \approx 7.5733$ at $s = 2$ and approaching the cusp-stabilizer coordination $6$ as $s \to +\infty$.
+Figure~\ref{fig:cusp-vs-spherical} contrasts the symmetric curve $24\varphi_s(\arccosh 3)$ against $\Lambda_{\mathrm{cusp}}(s)$ and the discrete spectral-radius enclosure $[11.332, 11.444]$. At $s = 3/2$, $\Lambda_A(3/2; \xi(u))$ averages to $10.877927$ yet spans $[8.846057, 20.165548]$ across $S^3$ (a relative spread of $104.06\%$). Reflecting $\xi_0$ across facet $F_{12}$ ($r_{12} = (0, 1, 1, 0)$) maps $\xi_0$ to $3\xi(u_{\mathrm{ref}})$ with $u_{\mathrm{ref}} = (\tfrac{1}{3}, \tfrac{2}{3}, \tfrac{2}{3}, 0)$, lifting $\Lambda_A(1; \cdot)$ from $56/5 = 11.2 < 12$ at $c_0$ to $12.3714 > 12$ at $F_{12} c_0$ (ratio gap $1.1714$). Thus $P(\cdot, \xi_0)^1$ fails to be an eigenfunction of $A$.
 
 \begin{figure}[tb]
 \centering
-\begin{tikzpicture}[x=2.65cm, y=0.22cm]
+\begin{tikzpicture}[x=2.75cm, y=0.195cm]
   % Grid and axes
   \draw[twZincRule, very thin] (0, 6) -- (3.05, 6);
   \draw[twZincRule, very thin] (0, 12) -- (3.05, 12);
@@ -34,7 +30,7 @@ Rather than reflecting symmetrically about $s = 3/2$, $\Lambda_{\mathrm{cusp}}(s
   \draw[twZincRule, densely dotted] (1.5, 5.2) -- (1.5, 25.0);
 
   % Certified discrete rho(A) band [11.332, 11.444]
-  \fill[twEmerald!20] (0, 11.332) rectangle (3.05, 11.444);
+  \fill[twEmerald!22] (0, 11.332) rectangle (3.05, 11.444);
   \draw[twEmerald, thick] (0, 11.388) -- (3.05, 11.388);
 
   % Axes
@@ -43,83 +39,66 @@ Rather than reflecting symmetrically about $s = 3/2$, $\Lambda_{\mathrm{cusp}}(s
 
   % X ticks
   \foreach \x/\lbl in {0/0, 0.5/0.5, 1.0/1, 1.5/1.5, 2.0/2, 2.5/2.5, 3.0/3} {
-    \draw[twZincInk] (\x, 5.2) -- (\x, 4.7) node[below, font=\scriptsize] {$\lbl$};
+    \draw[twZincInk] (\x, 5.2) -- (\x, 4.65) node[below, font=\scriptsize] {$\lbl$};
   }
   % Y ticks
   \foreach \y in {6, 12, 18, 24} {
-    \draw[twZincInk] (0, \y) -- (-0.05, \y) node[left, font=\scriptsize] {$\y$};
+    \draw[twZincInk] (0, \y) -- (-0.045, \y) node[left, font=\scriptsize] {$\y$};
   }
 
   % Continuum H^4 spherical curve 24 phi_s(arccosh 3) (exact samples from results.json)
   \draw[twBlue, very thick] plot[smooth] coordinates {
-    (0.00, 24.000)
-    (0.50, 15.830)
-    (1.00, 12.000)
-    (1.25, 11.152)
-    (1.50, 10.878)
-    (1.75, 11.152)
-    (2.00, 12.000)
-    (2.50, 15.830)
-    (3.00, 24.000)
+    (0.00, 24.000) (0.50, 15.830) (1.00, 12.000) (1.25, 11.152) (1.50, 10.878)
+    (1.75, 11.152) (2.00, 12.000) (2.50, 15.830) (3.00, 24.000)
   };
-  \fill[twBlue] (1.50, 10.878) circle (1.9pt);
-  \fill[twBlue] (1.00, 12.000) circle (1.5pt);
-  \fill[twBlue] (2.00, 12.000) circle (1.5pt);
+  \fill[twBlue] (1.50, 10.878) circle (1.8pt);
+  \fill[twBlue] (1.00, 12.000) circle (1.4pt);
+  \fill[twBlue] (2.00, 12.000) circle (1.4pt);
 
   % Discrete cusp transfer Lambda_cusp(s) = 6 + 12*3^{-s} + 6*5^{-s}
   \draw[twViolet, very thick, dashed] plot[smooth] coordinates {
-    (0.00, 24.000)
-    (0.50, 15.611)
-    (1.00, 11.200)
-    (1.25, 9.842)
-    (1.50, 8.846)
-    (1.75, 8.114)
-    (2.00, 7.573)
-    (2.50, 6.877)
-    (3.00, 6.492)
+    (0.00, 24.000) (0.50, 15.611) (1.00, 11.200) (1.25, 9.842) (1.50, 8.846)
+    (1.75, 8.114) (2.00, 7.573) (2.50, 6.877) (3.00, 6.492)
   };
-  \fill[twViolet] (1.00, 11.200) circle (1.5pt);
-  \fill[twViolet] (1.50, 8.846) circle (1.5pt);
-  \fill[twViolet] (2.00, 7.573) circle (1.5pt);
+  \fill[twViolet] (1.00, 11.200) circle (1.4pt);
+  \fill[twViolet] (1.50, 8.846) circle (1.4pt);
+  \fill[twViolet] (2.00, 7.573) circle (1.4pt);
 
-  % Clean annotations
-  \node[twBlue, font=\scriptsize, anchor=west] at (1.56, 21.8) {$24\varphi_s(\arccosh 3)$ (symmetric)};
-  \node[twViolet, font=\scriptsize, anchor=west] at (1.62, 7.1) {$\Lambda_{\mathrm{cusp}}(s) = 6 + 12\cdot 3^{-s} + 6\cdot 5^{-s}$};
-  \node[twEmerald, font=\scriptsize, anchor=west] at (0.08, 10.0) {$\rho(A) \in [11.332, 11.444]$};
-  \draw[twEmerald, thin, ->, >=Stealth] (0.58, 10.55) -- (0.64, 11.28);
-  \node[twBlue, font=\scriptsize, anchor=north] at (1.50, 10.45) {$10.878$};
+  % Clean non-overlapping annotations
+  \node[twBlue, font=\scriptsize, anchor=center] at (1.50, 20.8) {$24\varphi_s(\arccosh 3)$ (symmetric)};
+  \draw[twBlue, thin, ->, >=Stealth] (1.98, 20.0) -- (2.42, 16.5);
+  \node[twBlue, font=\scriptsize, anchor=center] at (1.50, 14.5) {min $10.878$};
+  \draw[twBlue, thin, ->, >=Stealth] (1.50, 13.7) -- (1.50, 11.15);
+  \node[twViolet, font=\scriptsize, anchor=east] at (3.20, 9.85) {$\Lambda_{\mathrm{cusp}}(s) = 6 + 12\cdot 3^{-s} + 6\cdot 5^{-s}$};
+  \draw[twViolet, thin, ->, >=Stealth] (2.48, 9.05) -- (2.42, 7.25);
+  \node[twEmerald, font=\scriptsize, anchor=west] at (0.06, 8.2) {$\rho(A) \in [11.332, 11.444]$};
+  \draw[twEmerald, thin, ->, >=Stealth] (0.36, 9.0) -- (0.36, 11.25);
   \node[twZinc, font=\scriptsize, anchor=south] at (1.50, 25.0) {$s = 3/2$};
 \end{tikzpicture}
-\caption{Comparison of the symmetric continuum $\mathbb{H}^4$ radial curve $24\varphi_s(\arccosh 3)$ (solid blue, minimum $10.878$ at $s = 3/2$), the strictly decreasing discrete cusp transfer $\Lambda_{\mathrm{cusp}}(s)$ (dashed violet), and the certified $S_5$ discrete spectral-radius band $\rho(A) \in [11.332, 11.444]$ (emerald).}
+\caption{Symmetric continuum $\mathbb{H}^4$ radial curve $24\varphi_s(\arccosh 3)$ (solid blue, minimum $10.878$ at $s = 3/2$), strictly decreasing discrete cusp transfer $\Lambda_{\mathrm{cusp}}(s)$ (dashed violet), and certified $S_5$ spectral-radius band $\rho(A) \in [11.332, 11.444]$ (emerald).}
 \label{fig:cusp-vs-spherical}
 \end{figure}
 
-Figure~\ref{fig:cusp-vs-spherical} displays this divergence directly. Across $S^3$ at $s = 3/2$, $\Lambda_A(3/2; \xi(u))$ has spherical average $10.877927$ yet ranges from $8.846057$ at ideal cusps up to $20.165548$ along facet normals, a relative spread of $104.06\%$. Because a single facet reflection $F_{12}$ (for $r_{12} = (0, 1, 1, 0)$) maps $\xi_0$ to the projective ray $3 \xi(u_{\mathrm{ref}})$ with $u_{\mathrm{ref}} = (\tfrac{1}{3}, \tfrac{2}{3}, \tfrac{2}{3}, 0)$, the local adjacency multiplier jumps from $56/5 = 11.2 < 12$ at $c_0$ to $\Lambda_A(1; F_{12}\xi_0) = 12.3714 > 12$ at $F_{12} c_0$ (a ratio gap of $1.1714$). Thus $P(\cdot, \xi_0)^1$ is not an eigenfunction of $A$.
-
 \subsection{Surface Retention}
 
-The same six-facet cusp geometry constrains discrete unitary dynamics near a horosphere. Whenever a finite-dimensional evolution operator $U$ has vanishing diagonal block $P U P = 0$ on a surface subspace $\ran P$, eliminating the complementary bulk subspace $\ran Q$ ($Q = I - P$) expresses the compressed surface resolvent $P (z I - U)^{-1} P$ through a Schur complement. Furthermore, restricting any $W(F_4)$-equivariant local turning coin to the $6$ cusp-fixing facets forces an immediate probability bleed off the horosphere into the bulk.
+The same six-facet cusp geometry constrains discrete unitary dynamics near a horosphere. Eliminating the bulk complement $Q = I - P$ of a surface projector $P$ with $P U P = 0$ compresses the surface resolvent via a Schur complement, while restricting any $W(F_4)$-equivariant turning coin to the $6$ cusp-fixing facets forces a strict single-step probability bleed off the horosphere.
 
-\begin{theorem}[Harmonic Symmetry, Non-Eigenfunction Obstruction, and Surface Retention]
+\begin{theorem}[Spherical Gap]
 \label{thm:spherical-gap}
-The discrete cusp transfer, continuum $\mathbb{H}^4$ spherical function, Schur surface resolvent, and cusp turning coins satisfy:
+The cusp transfer, continuum $\mathbb{H}^4$ spherical function, Schur surface resolvent, and cusp turning coins satisfy:
 \begin{enumerate}
-  \item For every $s \in \mathbb{R}$, $\Lambda_A(s; \xi_0) = \Lambda_{\mathrm{cusp}}(s) = 6 + 12 \cdot 3^{-s} + 6 \cdot 5^{-s}$, with exact values $\Lambda_{\mathrm{cusp}}(0) = 24$, $\Lambda_{\mathrm{cusp}}(1) = 56/5$, and $\Lambda_{\mathrm{cusp}}(2) = 568/75$. Moreover, $\Lambda_{\mathrm{cusp}}$ is strictly decreasing and strictly midpoint convex on $\mathbb{R}$.
-  \item For all $r, s \in \mathbb{R}$, the continuum $\mathbb{H}^4$ spherical function obeys Harish-Chandra reflection symmetry
-  \begin{equation}
-    \varphi_s(r) = \varphi_{3-s}(r),
-  \end{equation}
-  and for every $r > 0$ and $s \ne 3/2$ attains its strict global minimum at the principal-series axis: $\varphi_{3/2}(r) < \varphi_s(r)$.
-  \item At $s = 1$ and facet reflection $F_{12}$ ($r_{12} = (0, 1, 1, 0)$), the adjacency multiplier satisfies
+  \item $\Lambda_A(s; \xi_0) = \Lambda_{\mathrm{cusp}}(s)$ for every $s \in \mathbb{R}$, with exact values $\Lambda_{\mathrm{cusp}}(0) = 24$, $\Lambda_{\mathrm{cusp}}(1) = 56/5$, and $\Lambda_{\mathrm{cusp}}(2) = 568/75$, and $\Lambda_{\mathrm{cusp}}$ is strictly decreasing and strictly midpoint convex on $\mathbb{R}$.
+  \item For all $r, s \in \mathbb{R}$, $\varphi_s(r) = \varphi_{3-s}(r)$, and for every $r > 0$ and $s \ne 3/2$, $\varphi_{3/2}(r) < \varphi_s(r)$.
+  \item At $s = 1$ and $F_{12}$ ($r_{12} = (0, 1, 1, 0)$),
   \begin{equation}
     \Lambda_A(1; \xi_0) = \frac{56}{5} < 12 < \Lambda_A(1; F_{12}\xi_0),
   \end{equation}
-  proving that $x \mapsto P(x, \xi_0)^1$ is not an eigenfunction of the discrete adjacency operator $A$ on $W(\Gamma_{24})$.
-  \item For matrices $P, U, R, R_Q \in M_n(\mathbb{C})$ and $z \in \mathbb{C}$ satisfying $P^2 = P$, $P U P = 0$, $R(z I - U) = (z I - U) R = I$, $Q = I - P$, $Q R_Q = R_Q Q = R_Q$, and $R_Q(z Q - Q U Q) = (z Q - Q U Q) R_Q = Q$, the compressed resolvent $P R P$ is the exact two-sided inverse on $\ran P$ of the surface operator
+  proving that $x \mapsto P(x, \xi_0)^1$ is not an eigenfunction of $A$ on $W(\Gamma_{24})$.
+  \item For $P, U, R, R_Q \in M_n(\mathbb{C})$ and $z \in \mathbb{C}$ with $P^2 = P$, $P U P = 0$, $R(z I - U) = (z I - U) R = I$, $Q = I - P$, $Q R_Q = R_Q Q = R_Q$, and $R_Q(z Q - Q U Q) = (z Q - Q U Q) R_Q = Q$, the compressed resolvent $P R P$ is the two-sided inverse on $\ran P$ of
   \begin{equation}
     S_{\mathrm{surf}}(z) = z P - P U Q R_Q Q U P.
   \end{equation}
-  \item For every cusp-stabilizer facet $a$ ($r_a^{(0)} = 1$), the $6$ cusp-stabilizer facets decompose across $D_4$ inner products $r_a \cdot r_b \in \{2, 1, 0, -1, -2\}$ with exact counts $(1, 4, 1, 0, 0)$ out of total shell multiplicities $(1, 8, 6, 8, 1)$. Consequently, any $W(F_4)$-equivariant turning coin with forward weight $p_f$ and shell weights $w_1, w_0, w_{-1}, w_{-2} \ge 0$ summing with $p_f$ to $1$ obeys the exact single-step horosphere retention ceiling
+  \item For every cusp-stabilizer facet $a$ ($r_a^{(0)} = 1$), the $6$ cusp-fixing facets partition across $r_a \cdot r_b \in \{2, 1, 0, -1, -2\}$ with exact counts $(1, 4, 1, 0, 0)$ out of total $D_4$ shell counts $(1, 8, 6, 8, 1)$. Any $W(F_4)$-equivariant turning coin with forward weight $p_f$ and shell weights $w_1, w_0, w_{-1}, w_{-2} \ge 0$ summing with $p_f$ to $1$ obeys
   \begin{equation}
     P_{\mathrm{stay}} = p_f + \frac{4}{8} w_1 + \frac{1}{6} w_0 \le \frac{1 + p_f}{2}.
   \end{equation}
@@ -127,13 +106,11 @@ The discrete cusp transfer, continuum $\mathbb{H}^4$ spherical function, Schur s
 \end{theorem}
 
 \begin{proof}
-Item (1) follows from the $[6,12,6]$ census of Theorem~\ref{thm:poisson-cocycle}, together with strict positivity of $(3^{-s_1/2} - 3^{-s_2/2})^2$ for $s_1 \ne s_2$. For item (2), split $[0, \pi]$ at $\pi/2$, map $[\pi/2, \pi]$ to $[0, \pi/2]$ via $\theta \mapsto \pi - \theta$ (replacing $r$ by $-r$), and apply the smooth boundary M{\"o}bius substitution
+Item (1) follows from the $[6,12,6]$ census of Theorem~\ref{thm:poisson-cocycle} and positivity of $(3^{-s_1/2} - 3^{-s_2/2})^2$ for $s_1 \ne s_2$. For item (2), split $[0, \pi]$ at $\pi/2$, map $[\pi/2, \pi]$ onto $[0, \pi/2]$ via $\theta \mapsto \pi - \theta$ (sending $r \mapsto -r$), and apply the smooth boundary M{\"o}bius substitution
 \begin{equation}
   u(\theta) = 2 \arctan\!\bigl(e^r \tan(\theta / 2)\bigr), \qquad u'(\theta) = \frac{1}{\cosh r - \sinh r \cos \theta},
 \end{equation}
-which satisfies $\sin u = \sin \theta / (\cosh r - \sinh r \cos \theta)$ and $\cosh r + \sinh r \cos u = (\cosh r - \sinh r \cos \theta)^{-1}$. The three inverse factors from $\sin^2 u \, du$ shift the exponent $-s$ cleanly to $-(3 - s)$, and gluing the two transformed sub-intervals along $2 \arctan(e^r) + 2 \arctan(e^{-r}) = \pi$ gives $\varphi_s(r) = \varphi_{3-s}(r)$. Strict midpoint convexity (strict at $\theta = \pi/2$ where $\cosh r > 1$) applied to $s$ and $3 - s$ yields $\varphi_{3/2}(r) < \varphi_s(r)$ for $s \ne 3/2$.
+which obeys $\sin u = \sin \theta / (\cosh r - \sinh r \cos \theta)$ and $\cosh r + \sinh r \cos u = (\cosh r - \sinh r \cos \theta)^{-1}$. The three inverse factors in $\sin^2 u \, du$ shift $-s$ to $-(3 - s)$, and gluing along $2 \arctan(e^r) + 2 \arctan(e^{-r}) = \pi$ yields $\varphi_s(r) = \varphi_{3-s}(r)$. Strict midpoint convexity at $\theta = \pi/2$ ($\cosh r > 1$) applied to $s$ and $3 - s$ gives $\varphi_{3/2}(r) < \varphi_s(r)$.
 
-For item (3), homogeneity of $P(x, \xi)$ in $\xi$ reduces $\Lambda_A(1; F_{12}\xi_0)$ to $\sum_{a=1}^{24} 3 / d_a$, where each integer denominator $d_a = 9 - 2(r_a^{(0)} + 2 r_a^{(1)} + 2 r_a^{(2)})$ is positive and divides $765{,}765$. Exact integer summation confirms $\sum_a 3 (765{,}765 / d_a) > 12 \cdot 765{,}765$. Item (4) multiplies $(z I - U) R = I$ and $R(z I - U) = I$ on left and right by $P$ and $Q$, substitutes $P U P = 0$, and eliminates $Q R P = R_Q Q U P (P R P)$ and $P R Q = (P R P) P U Q R_Q$. Item (5) verifies the $(1, 4, 1, 0, 0)$ inner-product counts exhaustively across the six facets with $r_a^{(0)} = 1$, after which $w_1 / 2 + w_0 / 6 \le (w_1 + w_0 + w_{-1} + w_{-2}) / 2 = (1 - p_f)/2$ gives $P_{\mathrm{stay}} \le (1 + p_f)/2$.
+For item (3), homogeneity in $\xi$ writes $\Lambda_A(1; F_{12}\xi_0) = \sum_{a=1}^{24} 3 / d_a$, where each integer $d_a = 9 - 2(r_a^{(0)} + 2 r_a^{(1)} + 2 r_a^{(2)}) > 0$ divides $765{,}765$. Exact integer summation proves $\sum_a 3 (765{,}765 / d_a) > 12 \cdot 765{,}765$. Item (4) projects $(z I - U) R = R(z I - U) = I$ with $P$ and $Q$, uses $P U P = 0$, and eliminates $Q R P = R_Q Q U P (P R P)$ and $P R Q = (P R P) P U Q R_Q$. Item (5) counts $(1, 4, 1, 0, 0)$ exhaustively on the six facets with $r_a^{(0)} = 1$, after which $w_1 / 2 + w_0 / 6 \le (1 - p_f)/2$ yields $P_{\mathrm{stay}} \le (1 + p_f)/2$.
 \end{proof}
-
-Because continuum spherical symmetry fails to control the discrete adjacency spectrum on $W(\Gamma_{24})$, enclosing the true $\ell^2$ spectral radius $\rho(A)$ requires working directly with the combinatorial growth and suffix-cone geometry of the Coxeter group.

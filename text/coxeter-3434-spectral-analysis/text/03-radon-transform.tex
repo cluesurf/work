@@ -1,42 +1,32 @@
 \section{Radon Transform}
 \label{sec:radon-transform}
 
-With the algebraic Poisson kernel and its $O^+(4,1)$ cocycle law in place, the classical Helgason-Fourier formalism transfers verbatim to finitely supported functions on $W(\Gamma_{24})$. What distinguishes the discrete honeycomb from continuum $\mathbb{H}^4$ is not the formal duality of these transforms, which remains exact, but the harmonic isotropy of the one-step adjacency multiplier on the boundary sphere $S^3$.
+With the algebraic Poisson kernel and its $O^+(4,1)$ cocycle law established, the Helgason-Fourier integral transforms transfer directly to finitely supported functions on $W(\Gamma_{24})$. What separates the discrete honeycomb from continuum $\mathbb{H}^4$ is not formal duality, which stays exact, but the boundary harmonic expansion of the one-step adjacency multiplier on $S^3$.
 
 \subsection{Helgason Duality}
 
-Let $\Omega \subset W(\Gamma_{24})$ be any finite set of cells with hyperboloid centers $x \mapsto \operatorname{pos}(x) \in \mathbb{H}^4$, and let $f : \Omega \to \mathbb{R}$ be any real-valued function. Grouping cells along discrete horospheres of constant Poisson height $q = P(\operatorname{pos}(x), \xi)$ defines the discrete horospherical Radon transform
-\begin{equation}
-  (\mathcal{R} f)(\xi, q) = \sum_{\substack{x \in \Omega \\ P(\operatorname{pos}(x), \xi) = q}} f(x).
-\end{equation}
-Pairing $f$ against the Poisson power $P(\operatorname{pos}(x), \xi)^s$ for $s \in \mathbb{R}$ gives the discrete Helgason-Fourier transform
-\begin{equation}
-  (\mathcal{F} f)(s, \xi) = \sum_{x \in \Omega} f(x) \, P(\operatorname{pos}(x), \xi)^s.
-\end{equation}
-Conversely, for a finite boundary quadrature set $B \subset \partial \mathbb{H}^4$ with weights $w : B \to \mathbb{R}$ and boundary density $\phi : B \to \mathbb{R}$, the discrete Poisson transform synthesizes a bulk function via
-\begin{equation}
-  (\mathcal{P}_s \phi)(x) = \sum_{\xi \in B} P(x, \xi)^s \, \phi(\xi) \, w(\xi).
-\end{equation}
-
-Applying the $24$-neighbor adjacency operator $A$ to a Poisson power $x \mapsto P(x, \xi)^s$ at the base cell $c_0$ produces the local adjacency Poisson multiplier
-\begin{equation}
-  \Lambda_A(s; \xi) = \sum_{a=1}^{24} P(F_a c_0, \xi)^s.
-\end{equation}
-On any shifted cell $g c_0$ with $g \in W(\Gamma_{24})$, the cocycle law pulls out the value $P(g c_0, \xi)^s$ times $\Lambda_A(s; g^{-1}\xi)$. Whether $P(\cdot, \xi)^s$ is an eigenfunction of $A$ therefore depends entirely on whether $\Lambda_A(s; \xi(u))$ is constant across boundary directions $u \in S^3$.
+Let $\Omega \subset W(\Gamma_{24})$ be any finite set of cells with hyperboloid centers $x \mapsto \operatorname{pos}(x) \in \mathbb{H}^4$, let $f : \Omega \to \mathbb{R}$, and let $B \subset \partial \mathbb{H}^4$ be a finite boundary set with weights $w : B \to \mathbb{R}$ and density $\phi : B \to \mathbb{R}$. For $s \in \mathbb{R}$, define the discrete horospherical Radon transform $\mathcal{R}$, Helgason-Fourier transform $\mathcal{F}$, and Poisson transform $\mathcal{P}_s$:
+\begin{align}
+  (\mathcal{R} f)(\xi, q) &= \sum_{\substack{x \in \Omega \\ P(\operatorname{pos}(x), \xi) = q}} f(x), &
+  (\mathcal{F} f)(s, \xi) &= \sum_{x \in \Omega} f(x) \, P(\operatorname{pos}(x), \xi)^s, \\
+  (\mathcal{P}_s \phi)(x) &= \sum_{\xi \in B} P(x, \xi)^s \, \phi(\xi) \, w(\xi), &
+  \Lambda_A(s; \xi) &= \sum_{a=1}^{24} P(F_a c_0, \xi)^s.
+\end{align}
+Here $\Lambda_A(s; \xi)$ is the local multiplier obtained by applying the $24$-neighbor adjacency operator $A$ to $x \mapsto P(x, \xi)^s$ at $c_0$. On any shifted cell $g c_0$ with $g \in W(\Gamma_{24})$, the cocycle law pulls out $P(g c_0, \xi)^s$ times $\Lambda_A(s; g^{-1}\xi)$, so whether $P(\cdot, \xi)^s$ is an eigenfunction of $A$ depends on whether $\Lambda_A(s; \xi(u))$ is constant over $u \in S^3$.
 
 \subsection{Spherical Isotropy}
 
-Expanding $\Lambda_A(s; \xi(u)) = \sum_{a=1}^{24} (3 - 2(r_a \cdot u))^{-s}$ in powers of $(r_a \cdot u) / 3$ expresses the boundary dependence directly through the directional root moments
+Expanding $\Lambda_A(s; \xi(u))$ in powers of $(r_a \cdot u) / 3$ expresses its angular dependence through the directional $D_4$ root moments
 \begin{equation}
   M_k(u) = \sum_{a=1}^{24} (r_a \cdot u)^k, \qquad u \in S^3.
 \end{equation}
-In the $F_4$ symmetry group of the $24$-cell, the fundamental Chevalley-Shephard-Todd polynomial invariants have degrees $2, 6, 8, 12$ \cite{coxeter1956,tits1969}. Because no non-trivial $W(F_4)$-invariant homogeneous polynomial exists at degree $4$, the $24$ roots of $D_4$ automatically form a spherical $5$-design on $S^3$ \cite{delsarte1977}, forcing perfect boundary isotropy through degree five before splitting sharply at degree six.
+The fundamental Chevalley-Shephard-Todd polynomial invariants of $W(F_4)$ have degrees $2, 6, 8, 12$ \cite{coxeter1956,tits1969}. Because no non-trivial $W(F_4)$-invariant homogeneous polynomial exists at degree $4$, the $24$ roots of $D_4$ form a spherical $5$-design on $S^3$ \cite{delsarte1977}, maintaining exact isotropy through degree five before splitting cleanly at degree six.
 
-\begin{theorem}[Discrete Helgason Duality and Degree-6 Anisotropy]
+\begin{theorem}[Discrete Helgason Duality]
 \label{thm:radon-5design}
 For every finite support $\Omega \subset W(\Gamma_{24})$, function $f : \Omega \to \mathbb{R}$, exponent $s \in \mathbb{R}$, and finite boundary set $B \subset \partial \mathbb{H}^4$:
 \begin{enumerate}
-  \item \emph{Mellin factorization:} Let $Q_\xi = \{P(\operatorname{pos}(x), \xi) : x \in \Omega\}$. Then
+  \item \emph{Mellin factorization:} With $Q_\xi = \{P(\operatorname{pos}(x), \xi) : x \in \Omega\}$,
   \begin{equation}
     (\mathcal{F} f)(s, \xi) = \sum_{q \in Q_\xi} q^s \, (\mathcal{R} f)(\xi, q).
   \end{equation}
@@ -53,7 +43,7 @@ For every finite support $\Omega \subset W(\Gamma_{24})$, function $f : \Omega \
   \begin{equation}
     M_0(u) = 24, \quad M_2(u) = 12, \quad M_4(u) = 12, \quad M_{2m+1}(u) = 0 \;\; (m \ge 0).
   \end{equation}
-  \item \emph{Degree-$6$ Chevalley splitting:} At the unit ideal-cusp directions $u_{\mathrm{cusp}} = (1, 0, 0, 0)$ and $u_{\mathrm{diag}} = (\tfrac{1}{2}, \tfrac{1}{2}, \tfrac{1}{2}, \tfrac{1}{2})$ versus the unit facet normal $u_{\mathrm{facet}} = (\tfrac{1}{\sqrt{2}}, \tfrac{1}{\sqrt{2}}, 0, 0)$, the sixth moment exhibits an exact $3 : 2$ anisotropy:
+  \item \emph{Degree-$6$ Chevalley splitting:} At the ideal-cusp directions $u_{\mathrm{cusp}} = (1, 0, 0, 0)$ and $u_{\mathrm{diag}} = (\tfrac{1}{2}, \tfrac{1}{2}, \tfrac{1}{2}, \tfrac{1}{2})$ versus the facet normal $u_{\mathrm{facet}} = (\tfrac{1}{\sqrt{2}}, \tfrac{1}{\sqrt{2}}, 0, 0)$,
   \begin{equation}
     M_6(u_{\mathrm{cusp}}) = M_6(u_{\mathrm{diag}}) = 12, \qquad M_6(u_{\mathrm{facet}}) = 18.
   \end{equation}
@@ -61,7 +51,7 @@ For every finite support $\Omega \subset W(\Gamma_{24})$, function $f : \Omega \
 \end{theorem}
 
 \begin{proof}
-Mellin factorization partitions $\Omega$ into fibers of $x \mapsto P(\operatorname{pos}(x), \xi)$, and Fourier-Poisson duality exchanges the two finite sums over $\Omega$ and $B$. Left-translation equivariance substitutes $P(g y, \xi) = P(g c_0, \xi) P(y, g^{-1}\xi)$ from Theorem~\ref{thm:poisson-cocycle} together with $(a b)^s = a^s b^s$ for positive factors. All odd moments $M_{2m+1}(u)$ vanish because the antipodal involution $r_a \mapsto -r_a$ pairs opposite terms identically. Direct polynomial expansion over the $24$ roots of $D_4$ yields $M_2(u) = 12 \|u\|^2$ and $M_4(u) = 12 \|u\|^4$, establishing spherical $5$-design isotropy on $S^3$. Finally, exact integer evaluation of $\sum_a (r_a \cdot u)^6$ along the three explicit unit axes gives $12$, $768/64 = 12$, and $144/8 = 18$.
+Mellin factorization partitions $\Omega$ into fibers of $x \mapsto P(\operatorname{pos}(x), \xi)$, and Fourier-Poisson duality exchanges the finite sums over $\Omega$ and $B$. Left-translation equivariance substitutes $P(g y, \xi) = P(g c_0, \xi) P(y, g^{-1}\xi)$ from Theorem~\ref{thm:poisson-cocycle} with $(ab)^s = a^s b^s$ for positive factors. Odd moments vanish under the antipodal involution $r_a \mapsto -r_a$, while polynomial expansion over the $24$ roots yields $M_2(u) = 12 \|u\|^2$ and $M_4(u) = 12 \|u\|^4$. Exact integer evaluation of $\sum_a (r_a \cdot u)^6$ on the three unit axes gives $12$, $768/64 = 12$, and $144/8 = 18$.
 \end{proof}
 
 \begin{table}[tb]
@@ -74,14 +64,16 @@ Mellin factorization partitions $\Omega$ into fibers of $x \mapsto P(\operatorna
 Boundary direction $u \in S^3$ & $M_2$ & $M_4$ & $M_6$ & $M_8$ & $M_{12}$ & $\Lambda_A(1)$ & $\Lambda_A(3/2)$ & $\Lambda_A(2)$ \\
 \midrule
 $(1, 0, 0, 0)$ (ideal cusp) & $12.00$ & $12.00$ & $12.0000$ & $12.0000$ & $12.0000$ & $11.2000$ & $8.8461$ & $7.5733$ \\
+\addlinespace[1pt]
 $(\tfrac{1}{2}, \tfrac{1}{2}, \tfrac{1}{2}, \tfrac{1}{2})$ (dual cusp) & $12.00$ & $12.00$ & $12.0000$ & $12.0000$ & $12.0000$ & $11.2000$ & $8.8461$ & $7.5733$ \\
-$\tfrac{1}{\sqrt{3}}(1, 1, 1, 0)$ (face mid.) & $12.00$ & $12.00$ & $14.6667$ & $19.1111$ & $33.7284$ & $11.6047$ & $9.7294$ & $9.1730$ \\
+\addlinespace[1pt]
+$3^{-1/2}(1, 1, 1, 0)$ (face mid.) & $12.00$ & $12.00$ & $14.6667$ & $19.1111$ & $33.7284$ & $11.6047$ & $9.7294$ & $9.1730$ \\
+\addlinespace[1pt]
 $\tfrac{1}{3}(1, 2, 2, 0)$ ($F_{12}\xi_0$) & $12.00$ & $12.00$ & $15.9506$ & $24.2908$ & $67.2003$ & $12.3714$ & $11.8285$ & $14.0186$ \\
-$\tfrac{1}{\sqrt{2}}(1, 1, 0, 0)$ (facet norm.) & $12.00$ & $12.00$ & $18.0000$ & $33.0000$ & $128.2500$ & $14.8571$ & $20.1655$ & $38.2585$ \\
+\addlinespace[1pt]
+$2^{-1/2}(1, 1, 0, 0)$ (facet norm.) & $12.00$ & $12.00$ & $18.0000$ & $33.0000$ & $128.2500$ & $14.8571$ & $20.1655$ & $38.2585$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:boundary-anisotropy} displays the exact progression from isotropy to anisotropy across five representative unit directions on $S^3$. Every column through $M_4$ is flat at $12$ (with maximum deviation $1.07 \times 10^{-14}$ across a $12^3$ deterministic Hopf grid on $S^3$), after which $M_6$ jumps from $12$ at both $W(F_4)$-equivalent ideal cusps to $18$ at a facet normal and $M_{12}$ widens by more than a factor of ten. Across balls $B_0$ through $B_3$ ($8{,}857$ cells), numerical verification confirms Mellin factorization to $2.66 \times 10^{-14}$, Fourier-Poisson adjointness to $2.11 \times 10^{-15}$, and exact zero left-translation equivariance error \cite{pollard2026work}.
-
-This sharp degree-$6$ anisotropy has an immediate spectral consequence. Because $(3 - 2(r_a \cdot u))^{-s}$ approaches a near-singularity as $r_a \cdot u \to \sqrt{2}$ along facet normals (where $3 - 2\sqrt{2} \approx 0.1716$), higher moments amplify rapidly with $s$, pulling $\Lambda_A(3/2; \xi(u))$ across a spread exceeding $100\%$ of its spherical average. The next section proves how this anisotropy breaks continuum Harish-Chandra reflection symmetry on the discrete honeycomb.
+Table~\ref{tab:boundary-anisotropy} tracks the sharp onset of anisotropy across five directions on $S^3$. Moments through $M_4$ remain flat at $12$ (max deviation $1.07 \times 10^{-14}$ across a $12^3$ Hopf grid on $S^3$), after which $M_6$ jumps from $12$ at both ideal cusps to $18$ at a facet normal and $M_{12}$ widens tenfold. Over $B_0$ through $B_3$ ($8{,}857$ cells), Mellin factorization holds to $2.66 \times 10^{-14}$, Fourier-Poisson adjointness to $2.11 \times 10^{-15}$, and left-translation equivariance to exact zero error \cite{pollard2026work}. Because $(3 - 2(r_a \cdot u))^{-s}$ amplifies steeply along facet normals ($3 - 2\sqrt{2} \approx 0.1716$), this degree-$6$ splitting breaks continuum Harish-Chandra reflection symmetry on $W(\Gamma_{24})$.

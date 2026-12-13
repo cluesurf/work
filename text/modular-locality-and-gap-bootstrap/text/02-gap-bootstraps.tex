@@ -20,7 +20,7 @@ Comparing $W_1(w) H^2$ against the squared block sum leaves only nonnegative com
   u_k &= \frac{4 k(n + 1 - k)}{(n + 1)^2}, &
   v_k &= \frac{6 k(n + 1 - k)}{(n + 1)(n + 2)}.
 \end{align}
-Because the bootstrap lower bound on the global gap is homogeneous of degree zero in the overall scale of $w$, both normalizations yield the identical lower bound on $\Delta_\infty$.
+Because the bootstrap lower bound on the global gap is homogeneous of degree zero in the overall scale of $w$, both normalizations yield the identical lower bound on the periodic-ring thermodynamic spectral gap $\Delta_\infty$ (infimum over cyclic rings $\mathbb{Z}/L\mathbb{Z}$ with $L \ge 2n - 1$).
 
 \begin{theorem}[Weighted Parabolic Gap Bootstrap]
 \label{thm:parabolic-knabe}
@@ -57,12 +57,12 @@ Expanding the squares in $\mathcal{E}_{\mathrm{Dir}}(w)$ shifts both quadratic s
 where each lag-$d$ anticommutator sum $P_d$ and the far-pair sum $F$ have nonnegative expectation under $\omega$. Applying $\omega(h_a^2) \le M \omega(h_a)$ and $\omega(B_i^2) \ge \gamma_w \omega(B_i)$ establishes part~(2). For parabolic weights, reindexing reduces $W_d$ to fourth-degree Faulhaber sums, yielding the quintic polynomial $30 W_d$ whose forward difference $6(W_d - W_{d+1})$ factors into strictly positive terms for $0 \le d < n$. Homogeneity of $S_1$ and $W_d$ gives both $O(1/n^2)$ thresholds directly.
 \end{proof}
 
-Evaluating the prefactor $S_1(w) / W_1(w)$ from Theorem~\ref{thm:parabolic-knabe} gives the closed-form thermodynamic gap bound
+Evaluating the prefactor $S_1(w) / W_1(w)$ from Theorem~\ref{thm:parabolic-knabe} gives the closed-form periodic-ring thermodynamic gap bound
 \begin{equation}
   \Delta_\infty \ge \frac{5(n + 1)^2}{4(n - 1)(n + 3)} \left( \gamma_n^{(u)} - \frac{4 M}{(n + 1)^2} \right)
   = \frac{5(n + 1)(n + 2)}{6(n - 1)(n + 3)} \left( \gamma_n^{(v)} - \frac{6 M}{(n + 1)(n + 2)} \right),
 \end{equation}
-where $\gamma_n^{(u)}$ and $\gamma_n^{(v)}$ denote the peak-normalized and mean-normalized $n$-bond open-chain gaps. Uniform weights pay two single-bond jumps of height $1$ at the edges, whereas parabolic weights spread that drop across all $n + 1$ steps.
+where $\Delta_\infty$ is the thermodynamic gap on periodic rings $\mathbb{Z}/L\mathbb{Z}$ ($L \ge 2n - 1$) and $\gamma_n^{(u)}$, $\gamma_n^{(v)}$ denote the peak-normalized and mean-normalized $n$-bond open-chain gaps. Uniform weights pay two single-bond jumps of height $1$ at the edges, whereas parabolic weights spread that drop across all $n + 1$ steps.
 
 \subsection{Anisotropic Separation}
 

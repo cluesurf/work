@@ -45,15 +45,21 @@ pub struct Spin1BootstrapPoint {
     pub parabolic_mean_certifies_gap: bool,
 }
 
-/// Nachtergaele martingale overlap audit row for AKLT or Majumdar-Ghosh.
+/// Nachtergaele coarse-grained `m`-site block martingale audit row on a `3m`-site window:
+/// `G_0 = G_{[0, m-1]}`, `G_1 = G_{[0, 2m-1]}`, `G_2 = G_{[0, 3m-1]}`, and `g_1 = G_{[m, 3m-1]}`.
 #[derive(Debug, Clone, Serialize)]
 pub struct MartingaleRow {
     pub model: String,
-    pub ell: usize,
+    pub step_m: usize,
+    pub block_sites: usize,
     pub total_sites: usize,
+    pub cover_multiplicity: usize,
     pub block_gap: f64,
+    pub prefix_gap: Option<f64>,
     pub epsilon: f64,
     pub inv_sqrt_2: f64,
+    pub commutator_norm_g1_g0: f64,
+    pub ground_proj_err_g1_g2: f64,
     pub martingale_gap_floor: f64,
     pub certifies_gap: bool,
 }
@@ -446,52 +452,152 @@ fn projector_overlap_epsilon(m: usize, ga: &[f64], gb: &[f64], gab: &[f64]) -> f
     max_eig.sqrt()
 }
 
-/// Exact Nachtergaele martingale overlap `eps_ell = ||G_{[1, ell]} G_{[2, ell+1]} - G_{[1, ell+1]}||_op`
-/// on the isotropic spin-1 AKLT chain (`ell = 2..4`, total sites `ell + 1 = 3..5`).
-pub fn audit_martingale_aklt(ell: usize) -> MartingaleRow {
-    assert!(ell >= 2);
-    let n_sites = ell + 1;
+/// Identity matrix `I_m` (`m x m` row-major).
+fn identity_matrix(m: usize) -> Vec<f64> {
+    let mut id = vec![0.0f64; m * m];
+    for i in 0..m {
+        id[i * m + i] = 1.0;
+    }
+    id
+}
+
+/// Computes squared Frobenius norms `(||g1 * g0 - g0 * g1||_F^2, ||g1 * g2 - g2||_F^2)`
+/// inside a symmetry sector of dimension `m`.
+fn projector_commutator_and_inclusion_sq(
+    m: usize,
+    g1: &[f64],
+    g0: &[f64],
+    g2: &[f64],
+) -> (f64, f64) {
+    let mut comm_sq = 0.0f64;
+    let mut incl_sq = 0.0f64;
+    for r in 0..m {
+        for c in 0..m {
+            let mut g1g0 = 0.0;
+            let mut g0g1 = 0.0;
+            let mut g1g2 = 0.0;
+            for k in 0..m {
+                g1g0 += g1[r * m + k] * g0[k * m + c];
+                g0g1 += g0[r * m + k] * g1[k * m + c];
+                g1g2 += g1[r * m + k] * g2[k * m + c];
+            }
+            let dc = g1g0 - g0g1;
+            let di = g1g2 - g2[r * m + c];
+            comm_sq += dc * dc;
+            incl_sq += di * di;
+        }
+    }
+    (comm_sq, incl_sq)
+}
+
+/// Exact Nachtergaele coarse-grained `m`-site block martingale audit on the isotropic spin-1 AKLT
+/// chain (`step_m >= 1`, `2m`-site block `g_1 = G_{[m, 3m-1]}`, `3m`-site window `[0, 3m-1]`).
+/// Because `supp(g_1) = [m, 3m-1]` and `supp(G_0) = [0, m-1]` are disjoint, `[g_1, G_0] = 0` holds
+/// identically, and every nearest-neighbor bond is covered by at most `d = 2` consecutive `2m`-site
+/// blocks.
+pub fn audit_martingale_aklt(step_m: usize) -> MartingaleRow {
+    assert!(step_m >= 1);
+    let block_sites = 2 * step_m;
+    let total_sites = 3 * step_m;
     let bond_op = spin1_anisotropic_aklt_projector(1.0);
-    let bonds_left: Vec<(usize, usize, f64)> = (0..(ell - 1)).map(|k| (k, k + 1, 1.0)).collect();
-    let bonds_right: Vec<(usize, usize, f64)> = (1..ell).map(|k| (k, k + 1, 1.0)).collect();
-    let bonds_all: Vec<(usize, usize, f64)> = (0..ell).map(|k| (k, k + 1, 1.0)).collect();
+
+    // Prefix [0, m-1] (0 bonds when m = 1, so G_0 = I), [0, 2m-1], [0, 3m-1], and block [m, 3m-1].
+    let bonds_g0: Vec<(usize, usize, f64)> =
+        (0..step_m.saturating_sub(1)).map(|k| (k, k + 1, 1.0)).collect();
+    let bonds_g1_prefix: Vec<(usize, usize, f64)> =
+        (0..(2 * step_m - 1)).map(|k| (k, k + 1, 1.0)).collect();
+    let bonds_g2_prefix: Vec<(usize, usize, f64)> =
+        (0..(3 * step_m - 1)).map(|k| (k, k + 1, 1.0)).collect();
+    let bonds_g1_local: Vec<(usize, usize, f64)> =
+        (step_m..(3 * step_m - 1)).map(|k| (k, k + 1, 1.0)).collect();
 
     let mut max_eps = 0.0f64;
     let mut min_block_gap = f64::INFINITY;
-    for sz in 0..=(n_sites as i32) {
-        let (m, h_left) = build_spin1_sector_matrix(n_sites, sz, &bonds_left, &bond_op);
+    let mut min_prefix_gap = f64::INFINITY;
+    let mut total_comm_sq = 0.0f64;
+    let mut total_incl_sq = 0.0f64;
+
+    for sz in 0..=(total_sites as i32) {
+        let (m, h_g1_prefix) = build_spin1_sector_matrix(total_sites, sz, &bonds_g1_prefix, &bond_op);
         if m == 0 {
             continue;
         }
-        let (_, h_right) = build_spin1_sector_matrix(n_sites, sz, &bonds_right, &bond_op);
-        let (_, h_all) = build_spin1_sector_matrix(n_sites, sz, &bonds_all, &bond_op);
-        let (ga, gap_l) = ground_space_projector(m, &h_left);
-        let (gb, _) = ground_space_projector(m, &h_right);
-        let (gab, _) = ground_space_projector(m, &h_all);
-        if gap_l < min_block_gap {
-            min_block_gap = gap_l;
+        let (_, h_g2_prefix) = build_spin1_sector_matrix(total_sites, sz, &bonds_g2_prefix, &bond_op);
+        let (_, h_g1_local) = build_spin1_sector_matrix(total_sites, sz, &bonds_g1_local, &bond_op);
+
+        let (g0_proj, gap_p) = if bonds_g0.is_empty() {
+            (identity_matrix(m), f64::INFINITY)
+        } else {
+            let (_, h_g0) = build_spin1_sector_matrix(total_sites, sz, &bonds_g0, &bond_op);
+            ground_space_projector(m, &h_g0)
+        };
+        let (g1_prefix_proj, gap_b) = ground_space_projector(m, &h_g1_prefix);
+        let (g2_prefix_proj, _) = ground_space_projector(m, &h_g2_prefix);
+        let (g1_local_proj, _) = ground_space_projector(m, &h_g1_local);
+
+        if gap_b < min_block_gap {
+            min_block_gap = gap_b;
         }
-        let eps = projector_overlap_epsilon(m, &ga, &gb, &gab);
+        if gap_p < min_prefix_gap {
+            min_prefix_gap = gap_p;
+        }
+
+        let eps = projector_overlap_epsilon(m, &g1_prefix_proj, &g1_local_proj, &g2_prefix_proj);
         if eps > max_eps {
             max_eps = eps;
         }
+
+        let (comm_sq, incl_sq) =
+            projector_commutator_and_inclusion_sq(m, &g1_local_proj, &g0_proj, &g2_prefix_proj);
+        let mult = if sz == 0 { 1.0 } else { 2.0 };
+        total_comm_sq += mult * comm_sq;
+        total_incl_sq += mult * incl_sq;
     }
 
+    let commutator_norm_g1_g0 = total_comm_sq.sqrt();
+    let ground_proj_err_g1_g2 = total_incl_sq.sqrt();
+    assert!(
+        commutator_norm_g1_g0 < 1e-12 && ground_proj_err_g1_g2 < 1e-12,
+        "AKLT m={} failed martingale projector identities: comm={:e}, incl={:e}",
+        step_m,
+        commutator_norm_g1_g0,
+        ground_proj_err_g1_g2
+    );
+
+    let prefix_gap = if min_prefix_gap.is_finite() {
+        assert!(
+            min_prefix_gap + 1e-12 >= min_block_gap,
+            "AKLT m={}: prefix gap {} < 2m-site block gap {}",
+            step_m,
+            min_prefix_gap,
+            min_block_gap
+        );
+        Some(min_prefix_gap)
+    } else {
+        None
+    };
+
+    let cover_multiplicity = 2usize;
     let inv_s2 = std::f64::consts::FRAC_1_SQRT_2;
     let factor = 1.0 - std::f64::consts::SQRT_2 * max_eps;
     let floor = if factor > 0.0 {
-        (min_block_gap / (ell as f64)) * factor * factor
+        (min_block_gap / (cover_multiplicity as f64)) * factor * factor
     } else {
         0.0
     };
 
     MartingaleRow {
         model: "AKLT".to_string(),
-        ell,
-        total_sites: n_sites,
+        step_m,
+        block_sites,
+        total_sites,
+        cover_multiplicity,
         block_gap: min_block_gap,
+        prefix_gap,
         epsilon: max_eps,
         inv_sqrt_2: inv_s2,
+        commutator_norm_g1_g0,
+        ground_proj_err_g1_g2,
         martingale_gap_floor: floor,
         certifies_gap: max_eps < inv_s2 && floor > 0.0,
     }
@@ -566,52 +672,111 @@ fn build_mg_sector_matrix(n_sites: usize, n_down: usize, starts: &[usize]) -> (u
     (m, mat)
 }
 
-/// Exact Nachtergaele martingale overlap on the spin-1/2 Majumdar-Ghosh chain for `ell = 2..6`,
-/// where `[1, ell + 1]` and `[2, ell + 2]` overlap on `ell` sites inside `[1, ell + 2]`
-/// (total sites `ell + 2 = 4..8`, at most 256 dimensions).
-pub fn audit_martingale_majumdar_ghosh(ell: usize) -> MartingaleRow {
-    assert!(ell >= 2);
-    let n_sites = ell + 2;
-    let starts_left: Vec<usize> = (0..(ell - 1)).collect();
-    let starts_right: Vec<usize> = (1..ell).collect();
-    let starts_all: Vec<usize> = (0..ell).collect();
+/// Exact Nachtergaele coarse-grained `m`-site block martingale audit on the three-site spin-1/2
+/// Majumdar-Ghosh chain (`step_m >= 2`, `2m`-site block `g_1 = G_{[m, 3m-1]}`, `3m`-site window
+/// `[0, 3m-1]`). Every three-site projector `P^{(3/2)}_{i, i+1, i+2}` is covered by at most `d = 2`
+/// consecutive `2m`-site blocks, and `supp(g_1) = [m, 3m-1]` is disjoint from `supp(G_0) = [0, m-1]`.
+pub fn audit_martingale_majumdar_ghosh(step_m: usize) -> MartingaleRow {
+    assert!(step_m >= 2);
+    let block_sites = 2 * step_m;
+    let total_sites = 3 * step_m;
+
+    let starts_g0: Vec<usize> = if step_m >= 3 {
+        (0..=(step_m - 3)).collect()
+    } else {
+        Vec::new()
+    };
+    let starts_g1_prefix: Vec<usize> = (0..=(2 * step_m - 3)).collect();
+    let starts_g2_prefix: Vec<usize> = (0..=(3 * step_m - 3)).collect();
+    let starts_g1_local: Vec<usize> = (step_m..=(3 * step_m - 3)).collect();
 
     let mut max_eps = 0.0f64;
     let mut min_block_gap = f64::INFINITY;
-    for n_down in 0..=(n_sites / 2) {
-        let (m, h_left) = build_mg_sector_matrix(n_sites, n_down, &starts_left);
+    let mut min_prefix_gap = f64::INFINITY;
+    let mut total_comm_sq = 0.0f64;
+    let mut total_incl_sq = 0.0f64;
+
+    for n_down in 0..=(total_sites / 2) {
+        let (m, h_g1_prefix) = build_mg_sector_matrix(total_sites, n_down, &starts_g1_prefix);
         if m == 0 {
             continue;
         }
-        let (_, h_right) = build_mg_sector_matrix(n_sites, n_down, &starts_right);
-        let (_, h_all) = build_mg_sector_matrix(n_sites, n_down, &starts_all);
-        let (ga, gap_l) = ground_space_projector(m, &h_left);
-        let (gb, _) = ground_space_projector(m, &h_right);
-        let (gab, _) = ground_space_projector(m, &h_all);
-        if gap_l < min_block_gap {
-            min_block_gap = gap_l;
+        let (_, h_g2_prefix) = build_mg_sector_matrix(total_sites, n_down, &starts_g2_prefix);
+        let (_, h_g1_local) = build_mg_sector_matrix(total_sites, n_down, &starts_g1_local);
+
+        let (g0_proj, gap_p) = if starts_g0.is_empty() {
+            (identity_matrix(m), f64::INFINITY)
+        } else {
+            let (_, h_g0) = build_mg_sector_matrix(total_sites, n_down, &starts_g0);
+            ground_space_projector(m, &h_g0)
+        };
+        let (g1_prefix_proj, gap_b) = ground_space_projector(m, &h_g1_prefix);
+        let (g2_prefix_proj, _) = ground_space_projector(m, &h_g2_prefix);
+        let (g1_local_proj, _) = ground_space_projector(m, &h_g1_local);
+
+        if gap_b < min_block_gap {
+            min_block_gap = gap_b;
         }
-        let eps = projector_overlap_epsilon(m, &ga, &gb, &gab);
+        if gap_p < min_prefix_gap {
+            min_prefix_gap = gap_p;
+        }
+
+        let eps = projector_overlap_epsilon(m, &g1_prefix_proj, &g1_local_proj, &g2_prefix_proj);
         if eps > max_eps {
             max_eps = eps;
         }
+
+        let (comm_sq, incl_sq) =
+            projector_commutator_and_inclusion_sq(m, &g1_local_proj, &g0_proj, &g2_prefix_proj);
+        let mult = if 2 * n_down == total_sites { 1.0 } else { 2.0 };
+        total_comm_sq += mult * comm_sq;
+        total_incl_sq += mult * incl_sq;
     }
 
+    let commutator_norm_g1_g0 = total_comm_sq.sqrt();
+    let ground_proj_err_g1_g2 = total_incl_sq.sqrt();
+    assert!(
+        commutator_norm_g1_g0 < 1e-12 && ground_proj_err_g1_g2 < 1e-12,
+        "MG m={} failed martingale projector identities: comm={:e}, incl={:e}",
+        step_m,
+        commutator_norm_g1_g0,
+        ground_proj_err_g1_g2
+    );
+
+    let prefix_gap = if min_prefix_gap.is_finite() {
+        assert!(
+            min_prefix_gap + 1e-12 >= min_block_gap,
+            "MG m={}: prefix gap {} < 2m-site block gap {}",
+            step_m,
+            min_prefix_gap,
+            min_block_gap
+        );
+        Some(min_prefix_gap)
+    } else {
+        None
+    };
+
+    let cover_multiplicity = 2usize;
     let inv_s2 = std::f64::consts::FRAC_1_SQRT_2;
     let factor = 1.0 - std::f64::consts::SQRT_2 * max_eps;
     let floor = if factor > 0.0 {
-        (min_block_gap / (ell as f64)) * factor * factor
+        (min_block_gap / (cover_multiplicity as f64)) * factor * factor
     } else {
         0.0
     };
 
     MartingaleRow {
         model: "Majumdar-Ghosh".to_string(),
-        ell,
-        total_sites: n_sites,
+        step_m,
+        block_sites,
+        total_sites,
+        cover_multiplicity,
         block_gap: min_block_gap,
+        prefix_gap,
         epsilon: max_eps,
         inv_sqrt_2: inv_s2,
+        commutator_norm_g1_g0,
+        ground_proj_err_g1_g2,
         martingale_gap_floor: floor,
         certifies_gap: max_eps < inv_s2 && floor > 0.0,
     }
@@ -887,9 +1052,9 @@ pub fn run_gap_bootstrap_audit() -> GapBootstrapReport {
         .iter()
         .any(|p| !p.uniform_certifies_gap && p.parabolic_peak_certifies_gap);
 
-    let martingale_aklt: Vec<MartingaleRow> = (2..=4).map(audit_martingale_aklt).collect();
+    let martingale_aklt: Vec<MartingaleRow> = [1usize, 2].into_iter().map(audit_martingale_aklt).collect();
     let martingale_majumdar_ghosh: Vec<MartingaleRow> =
-        (2..=6).map(audit_martingale_majumdar_ghosh).collect();
+        [2usize, 3].into_iter().map(audit_martingale_majumdar_ghosh).collect();
     let heisenberg_frustration_defect = audit_heisenberg_frustration_defect();
     let weyl_stability = audit_weyl_stability();
 

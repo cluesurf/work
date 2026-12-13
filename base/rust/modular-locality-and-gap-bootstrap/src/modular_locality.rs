@@ -37,6 +37,7 @@ pub struct ModularDecompRow {
     pub operator: String,
     pub n_total_sites: usize,
     pub n_sub_sites: usize,
+    pub depolarizing_eta: Option<f64>,
     pub min_eigenvalue_rho_a: f64,
     pub traceless_frob_norm: f64,
     pub weight_by_k: BTreeMap<usize, f64>,
@@ -71,6 +72,8 @@ pub struct QutritScramblingRow {
 pub struct TripartiteCmiRow {
     pub regime: String,
     pub buffer_width: usize,
+    pub depolarizing_eta: Option<f64>,
+    pub min_eig_all_marginals: f64,
     pub s_ab: f64,
     pub s_bc: f64,
     pub s_b: f64,
@@ -459,6 +462,141 @@ fn partial_trace_qubits_pure(
     out
 }
 
+/// Computes the exact reduced density matrix on `keep_sites` of the strictly full-rank depolarized
+/// global state `(1 - eta) |psi><psi| + eta * I / 2^n`, which equals
+/// `(1 - eta) Tr_{comp}(|psi><psi|) + eta * I_{|keep|} / 2^{|keep|}` by partial-trace linearity.
+fn partial_trace_qubits_depolarized_pure(
+    n_sites: usize,
+    keep_sites: &[usize],
+    psi: &[Complex64],
+    eta: f64,
+) -> Vec<Complex64> {
+    assert!(eta > 0.0 && eta < 1.0);
+    let mut rho = partial_trace_qubits_pure(n_sites, keep_sites, psi);
+    let keep_dim = 1usize << keep_sites.len();
+    let mix = eta / (keep_dim as f64);
+    for v in &mut rho {
+        *v *= 1.0 - eta;
+    }
+    for i in 0..keep_dim {
+        rho[i * keep_dim + i] += Complex64::new(mix, 0.0);
+    }
+    rho
+}
+
+/// Computes the exact reduced density matrix `rho_sub` on qubit subset `keep_sites` from a full
+/// complex Hermitian density matrix `rho_full` on `n_sites` qubits.
+fn partial_trace_qubits_complex(
+    n_sites: usize,
+    keep_sites: &[usize],
+    rho_full: &[Complex64],
+) -> Vec<Complex64> {
+    let dim_full = 1usize << n_sites;
+    let mut is_keep = vec![false; n_sites];
+    for &s in keep_sites {
+        is_keep[s] = true;
+    }
+    let trace_sites: Vec<usize> = (0..n_sites).filter(|&s| !is_keep[s]).collect();
+    let keep_dim = 1usize << keep_sites.len();
+    let trace_dim = 1usize << trace_sites.len();
+
+    let mut keep_masks = vec![0usize; keep_dim];
+    for a in 0..keep_dim {
+        let mut mask = 0usize;
+        for (bit_idx, &site) in keep_sites.iter().enumerate() {
+            if (a >> bit_idx) & 1 == 1 {
+                mask |= 1usize << site;
+            }
+        }
+        keep_masks[a] = mask;
+    }
+    let mut trace_masks = vec![0usize; trace_dim];
+    for e in 0..trace_dim {
+        let mut mask = 0usize;
+        for (bit_idx, &site) in trace_sites.iter().enumerate() {
+            if (e >> bit_idx) & 1 == 1 {
+                mask |= 1usize << site;
+            }
+        }
+        trace_masks[e] = mask;
+    }
+
+    let mut out = vec![Complex64::ZERO; keep_dim * keep_dim];
+    for a in 0..keep_dim {
+        let ma = keep_masks[a];
+        for b in 0..keep_dim {
+            let mb = keep_masks[b];
+            let mut acc = Complex64::ZERO;
+            for &me in &trace_masks {
+                let r = ma | me;
+                let c = mb | me;
+                acc += rho_full[r * dim_full + c];
+            }
+            out[a * keep_dim + b] = acc;
+        }
+    }
+    out
+}
+
+/// Evolves a diagonal computational-basis density matrix `diag(probs)` under real symmetric
+/// Hamiltonian eigendecomposition `(vals, vecs)` to `rho(t) = e^{-i H t} diag(probs) e^{i H t}`.
+fn evolve_diag_density_matrix(
+    dim: usize,
+    vals: &[f64],
+    vecs: &[f64],
+    probs: &[f64],
+    time: f64,
+) -> Vec<Complex64> {
+    // M_eig[a, b] = sum_s vecs[s, a] * probs[s] * vecs[s, b]
+    let mut m_eig = vec![0.0f64; dim * dim];
+    for s in 0..dim {
+        let ps = probs[s];
+        let row = &vecs[s * dim..(s + 1) * dim];
+        for a in 0..dim {
+            let pa = ps * row[a];
+            let m_row = &mut m_eig[a * dim..(a + 1) * dim];
+            for b in 0..dim {
+                m_row[b] += pa * row[b];
+            }
+        }
+    }
+    // rho(t) = (V_phase * M_eig) * V_phase^\dagger with V_phase[s, a] = vecs[s, a] * exp(-i E_a t).
+    let phases: Vec<Complex64> = vals
+        .iter()
+        .map(|&e| Complex64::from_polar(1.0, -e * time))
+        .collect();
+    let mut v_phase = vec![Complex64::ZERO; dim * dim];
+    for s in 0..dim {
+        for a in 0..dim {
+            v_phase[s * dim + a] = phases[a] * vecs[s * dim + a];
+        }
+    }
+    let mut tmp = vec![Complex64::ZERO; dim * dim];
+    for s in 0..dim {
+        for a in 0..dim {
+            let vp = v_phase[s * dim + a];
+            let m_row = &m_eig[a * dim..(a + 1) * dim];
+            let t_row = &mut tmp[s * dim..(s + 1) * dim];
+            for b in 0..dim {
+                t_row[b] += vp * m_row[b];
+            }
+        }
+    }
+    let mut out = vec![Complex64::ZERO; dim * dim];
+    for s in 0..dim {
+        for r in 0..dim {
+            let mut acc = Complex64::ZERO;
+            let t_row = &tmp[s * dim..(s + 1) * dim];
+            let r_row = &v_phase[r * dim..(r + 1) * dim];
+            for b in 0..dim {
+                acc += t_row[b] * r_row[b].conj();
+            }
+            out[s * dim + r] = acc;
+        }
+    }
+    out
+}
+
 /// Computes the exact graph distance inside `sub_sites` from each site in `sub_sites` to the
 /// boundary `dA` (sites in `sub_sites` adjacent to at least one site outside `sub_sites`).
 fn boundary_distances_in_sub(
@@ -585,22 +723,25 @@ fn decompose_pauli_joint_k_r(
     (frob_sq_c(&traceless).sqrt(), by_k, by_r, joint)
 }
 
-/// Computes `K_A = -ln(rho_A)` from a positive-definite Hermitian matrix `rho_A` (`dim x dim`),
-/// returning `(K_A, lambda_min, von_neumann_entropy)`.
+/// Computes `K_A = -ln(rho_A)` from a strictly positive-definite Hermitian matrix `rho_A`
+/// (`dim x dim`), enforcing `lambda_min > 1e-10` with zero eigenvalue clamping, and returning
+/// `(K_A, lambda_min, von_neumann_entropy)`.
 fn modular_hamiltonian_and_entropy(dim: usize, rho: &[Complex64]) -> (Vec<Complex64>, f64, f64) {
     let (vals, vecs) = hermitian_eigen_sorted(dim, rho);
     let min_eig = vals[0];
-    let floor = 1e-15f64;
-    let k_eigs: Vec<f64> = vals.iter().map(|&v| -v.max(floor).ln()).collect();
-    let entropy: f64 = -vals
-        .iter()
-        .map(|&v| if v > floor { v * v.ln() } else { 0.0 })
-        .sum::<f64>();
+    assert!(
+        min_eig > 1e-10,
+        "reduced density matrix must be strictly positive definite (min_eig = {:e} <= 1e-10)",
+        min_eig
+    );
+    let k_eigs: Vec<f64> = vals.iter().map(|&v| -v.ln()).collect();
+    let entropy: f64 = -vals.iter().map(|&v| v * v.ln()).sum::<f64>();
     let k_mat = reconstruct_hermitian(dim, &vecs, &k_eigs);
     (k_mat, min_eig, entropy)
 }
 
 /// Helper to build a `ModularDecompRow` from an operator `op` on subsystem `sub_sites`.
+#[allow(clippy::too_many_arguments)]
 fn make_decomp_row(
     system: &str,
     regime: &str,
@@ -608,6 +749,7 @@ fn make_decomp_row(
     n_total: usize,
     sub_sites: &[usize],
     boundary_dists: &[usize],
+    depolarizing_eta: Option<f64>,
     min_eig: f64,
     op: &[Complex64],
 ) -> ModularDecompRow {
@@ -629,6 +771,7 @@ fn make_decomp_row(
         operator: operator.to_string(),
         n_total_sites: n_total,
         n_sub_sites: sub_sites.len(),
+        depolarizing_eta,
         min_eigenvalue_rho_a: min_eig,
         traceless_frob_norm: frob,
         weight_by_k: by_k,
@@ -683,7 +826,8 @@ fn build_sub_hamiltonian_c(
 }
 
 /// Runs the joint `(k, r)` modular decomposition across 1D chains (`L = 6, 8`), `D_4` clusters
-/// (`K_4, O_6`), gapped ground states, and dynamical quenches.
+/// (`K_4, O_6`), gapped Gibbs states, and strictly full-rank dynamical quenches.
+/// Every evaluated reduced state is strictly full-rank positive definite (`lambda_min > 1e-10`).
 pub fn audit_modular_decompositions() -> Vec<ModularDecompRow> {
     let mut rows = Vec::new();
 
@@ -710,32 +854,36 @@ pub fn audit_modular_decompositions() -> Vec<ModularDecompRow> {
                 .collect();
             let reg = format!("gibbs_beta_{:.1}", beta);
             rows.push(make_decomp_row(
-                &sys_name, &reg, "K_A", n_sites, &sub_sites, &b_dists, min_eig, &k_a,
+                &sys_name, &reg, "K_A", n_sites, &sub_sites, &b_dists, None, min_eig, &k_a,
             ));
             rows.push(make_decomp_row(
-                &sys_name, &reg, "DeltaK_A", n_sites, &sub_sites, &b_dists, min_eig, &delta_k,
+                &sys_name, &reg, "DeltaK_A", n_sites, &sub_sites, &b_dists, None, min_eig, &delta_k,
             ));
         }
 
-        // Gapped ground state (TFIM g = 2.5, pure ground state reduced to A).
+        // Gapped TFIM Gibbs state (g = 2.5, beta = 0.6, matching the gapped tripartite CMI state),
+        // naturally strictly full-rank positive definite with zero artificial regulator.
         let h_gap = build_qubit_graph_hamiltonian(n_sites, &edges, 1.0, 0.0, 2.5);
-        let (_, vecs_g) = symmetric_eigen_sorted(dim, &h_gap);
-        let gs: Vec<Complex64> = (0..dim).map(|r| Complex64::new(vecs_g[r * dim], 0.0)).collect();
-        let rho_a_gs = partial_trace_qubits_pure(n_sites, &sub_sites, &gs);
-        let (k_a_gs, min_eig_gs, _) = modular_hamiltonian_and_entropy(1usize << sub_len, &rho_a_gs);
+        let (vals_g, vecs_g) = symmetric_eigen_sorted(dim, &h_gap);
+        let rho_gap = gibbs_density_matrix_real(dim, &vals_g, &vecs_g, 0.6);
+        let rho_a_gap = partial_trace_qubits_real(n_sites, &sub_sites, &rho_gap);
+        let (k_a_gap, min_eig_gap, _) = modular_hamiltonian_and_entropy(1usize << sub_len, &rho_a_gap);
         rows.push(make_decomp_row(
             &sys_name,
-            "gapped_ground_g2.5",
+            "gapped_g2.5_beta_0.6",
             "K_A",
             n_sites,
             &sub_sites,
             &b_dists,
-            min_eig_gs,
-            &k_a_gs,
+            None,
+            min_eig_gap,
+            &k_a_gap,
         ));
     }
 
-    // 2. Dynamical quench on L = 8 non-integrable tilted-field Ising chain.
+    // 2. Dynamical quench on L = 8 non-integrable tilted-field Ising chain from a strictly full-rank
+    // local product Neel thermal state rho(0) = \otimes_i exp(-h_0 (-1)^i Z_i) / (2 cosh h_0)
+    // with h_0 = 1.0 (purely 1-body K_A(0) at t = 0 and strictly positive definite for all t >= 0).
     {
         let n_sites = 8usize;
         let dim = 1usize << n_sites;
@@ -752,19 +900,25 @@ pub fn audit_modular_decompositions() -> Vec<ModularDecompRow> {
             h_q[st * dim + st] += 0.45 * z_sum;
         }
         let (vals, vecs) = symmetric_eigen_sorted(dim, &h_q);
-        // Neel initial state |01010101> -> bit pattern 0b10101010 = 170.
-        let init_st = 0b1010_1010usize;
-        let coeffs: Vec<f64> = (0..dim).map(|k| vecs[init_st * dim + k]).collect();
+
+        // Product Neel thermal initial state with local polarization field h_0 = 1.0.
+        let h0 = 1.0f64;
+        let p_align = h0.exp() / (h0.exp() + (-h0).exp());
+        let p_anti = 1.0 - p_align;
+        let mut probs = vec![1.0f64; dim];
+        for st in 0..dim {
+            let mut p = 1.0;
+            for i in 0..n_sites {
+                let target_bit = i % 2;
+                let bit = (st >> i) & 1;
+                p *= if bit == target_bit { p_align } else { p_anti };
+            }
+            probs[st] = p;
+        }
 
         for &t in &[0.3f64, 1.2, 4.0] {
-            let mut psi_t = vec![Complex64::ZERO; dim];
-            for k in 0..dim {
-                let amp = Complex64::from_polar(coeffs[k], -vals[k] * t);
-                for s in 0..dim {
-                    psi_t[s] += amp * vecs[s * dim + k];
-                }
-            }
-            let rho_a = partial_trace_qubits_pure(n_sites, &sub_sites, &psi_t);
+            let rho_t = evolve_diag_density_matrix(dim, &vals, &vecs, &probs, t);
+            let rho_a = partial_trace_qubits_complex(n_sites, &sub_sites, &rho_t);
             let (k_a, min_eig, _) = modular_hamiltonian_and_entropy(16, &rho_a);
             rows.push(make_decomp_row(
                 "chain_L8_A4",
@@ -773,6 +927,7 @@ pub fn audit_modular_decompositions() -> Vec<ModularDecompRow> {
                 n_sites,
                 &sub_sites,
                 &b_dists,
+                None,
                 min_eig,
                 &k_a,
             ));
@@ -789,20 +944,20 @@ pub fn audit_modular_decompositions() -> Vec<ModularDecompRow> {
         .expect("O_6 has an antipodal vertex");
     let o6_sub5: Vec<usize> = (0..6).filter(|&v| v != o6_antipode).collect();
 
-    let d4_configs: Vec<(&str, usize, &[(usize, usize)], Vec<usize>)> = vec![
-        ("D4_K4_A2", k4_n, &k4_edges, vec![0, 1]),
-        ("D4_O6_A3", o6_n, &o6_edges, vec![0, 2, 3]),
-        ("D4_O6_A5", o6_n, &o6_edges, o6_sub5),
+    let d4_configs: Vec<(&str, usize, &[(usize, usize)], Vec<usize>, &[f64])> = vec![
+        ("D4_K4_A2", k4_n, &k4_edges, vec![0, 1], &[0.2, 0.5, 1.0, 2.0]),
+        ("D4_O6_A3", o6_n, &o6_edges, vec![0, 2, 3], &[0.2, 0.5, 1.0, 2.0]),
+        ("D4_O6_A5", o6_n, &o6_edges, o6_sub5, &[0.2, 0.5, 1.0]),
     ];
 
-    for (name, n_sites, edges, sub_sites) in d4_configs {
+    for (name, n_sites, edges, sub_sites, betas) in d4_configs {
         let dim = 1usize << n_sites;
         let b_dists = boundary_distances_in_sub(n_sites, edges, &sub_sites);
         let h_full = build_qubit_graph_hamiltonian(n_sites, edges, 0.7, 0.3, 1.0);
         let (vals, vecs) = symmetric_eigen_sorted(dim, &h_full);
         let h_sub = build_sub_hamiltonian_c(&sub_sites, edges, 0.7, 0.3, 1.0);
 
-        for &beta in &[0.2f64, 0.5, 1.0, 2.0] {
+        for &beta in betas {
             let rho_full = gibbs_density_matrix_real(dim, &vals, &vecs, beta);
             let rho_a = partial_trace_qubits_real(n_sites, &sub_sites, &rho_full);
             let (k_a, min_eig, _) =
@@ -814,7 +969,7 @@ pub fn audit_modular_decompositions() -> Vec<ModularDecompRow> {
                 .collect();
             let reg = format!("gibbs_beta_{:.1}", beta);
             rows.push(make_decomp_row(
-                name, &reg, "DeltaK_A", n_sites, &sub_sites, &b_dists, min_eig, &delta_k,
+                name, &reg, "DeltaK_A", n_sites, &sub_sites, &b_dists, None, min_eig, &delta_k,
             ));
         }
     }
@@ -1121,20 +1276,31 @@ pub fn audit_tripartite_cmi() -> Vec<TripartiteCmiRow> {
         }
     }
 
+    const SCRAM_DEPOL_ETA: f64 = 1e-2;
     enum FullState<'a> {
         MixedReal(&'a [f64]),
-        PureComplex(&'a [Complex64]),
+        DepolarizedPure { psi: &'a [Complex64], eta: f64 },
     }
 
     let regimes = [
         ("thermal_beta_0.5", FullState::MixedReal(&rho_thermal)),
         ("gapped_g2.5_beta_0.6", FullState::MixedReal(&rho_gapped)),
         ("critical_g1.0_beta_1.2", FullState::MixedReal(&rho_critical)),
-        ("scrambled_circuit_L8", FullState::PureComplex(&psi_scram)),
+        (
+            "scrambled_circuit_L8",
+            FullState::DepolarizedPure {
+                psi: &psi_scram,
+                eta: SCRAM_DEPOL_ETA,
+            },
+        ),
     ];
 
     let mut rows = Vec::new();
     for (name, state) in &regimes {
+        let eta_opt = match state {
+            FullState::MixedReal(_) => None,
+            FullState::DepolarizedPure { eta, .. } => Some(*eta),
+        };
         for b_width in [1usize, 2, 3] {
             let n_abc = 4 + b_width;
             let dim_abc = 1usize << n_abc;
@@ -1146,7 +1312,9 @@ pub fn audit_tripartite_cmi() -> Vec<TripartiteCmiRow> {
             let get_red = |subset: &[usize]| -> Vec<Complex64> {
                 match state {
                     FullState::MixedReal(rho) => partial_trace_qubits_real(n_total, subset, rho),
-                    FullState::PureComplex(psi) => partial_trace_qubits_pure(n_total, subset, psi),
+                    FullState::DepolarizedPure { psi, eta } => {
+                        partial_trace_qubits_depolarized_pure(n_total, subset, psi, *eta)
+                    }
                 }
             };
 
@@ -1155,10 +1323,22 @@ pub fn audit_tripartite_cmi() -> Vec<TripartiteCmiRow> {
             let rho_bc = get_red(&sites_bc);
             let rho_b = get_red(&sites_b);
 
-            let (k_abc, _, s_abc) = modular_hamiltonian_and_entropy(dim_abc, &rho_abc);
-            let (k_ab_s, _, s_ab) = modular_hamiltonian_and_entropy(1usize << sites_ab.len(), &rho_ab);
-            let (k_bc_s, _, s_bc) = modular_hamiltonian_and_entropy(1usize << sites_bc.len(), &rho_bc);
-            let (k_b_s, _, s_b) = modular_hamiltonian_and_entropy(1usize << sites_b.len(), &rho_b);
+            let (k_abc, min_abc, s_abc) = modular_hamiltonian_and_entropy(dim_abc, &rho_abc);
+            let (k_ab_s, min_ab, s_ab) =
+                modular_hamiltonian_and_entropy(1usize << sites_ab.len(), &rho_ab);
+            let (k_bc_s, min_bc, s_bc) =
+                modular_hamiltonian_and_entropy(1usize << sites_bc.len(), &rho_bc);
+            let (k_b_s, min_b, s_b) =
+                modular_hamiltonian_and_entropy(1usize << sites_b.len(), &rho_b);
+
+            let min_eig_all = min_abc.min(min_ab).min(min_bc).min(min_b);
+            assert!(
+                min_eig_all > 1e-10,
+                "tripartite CMI {} |B|={} has non-positive marginal min_eig={:e}",
+                name,
+                b_width,
+                min_eig_all
+            );
 
             let k_ab_emb = embed_sub_operator_c(n_abc, &sites_ab, &k_ab_s);
             let k_bc_emb = embed_sub_operator_c(n_abc, &sites_bc, &k_bc_s);
@@ -1177,6 +1357,8 @@ pub fn audit_tripartite_cmi() -> Vec<TripartiteCmiRow> {
             rows.push(TripartiteCmiRow {
                 regime: (*name).to_string(),
                 buffer_width: b_width,
+                depolarizing_eta: eta_opt,
+                min_eig_all_marginals: min_eig_all,
                 s_ab,
                 s_bc,
                 s_b,

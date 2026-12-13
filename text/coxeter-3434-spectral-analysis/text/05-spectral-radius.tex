@@ -1,17 +1,13 @@
 \section{Spectral Radius}
 \label{sec:spectral-radius}
 
-Because boundary Poisson powers fail to diagonalize the discrete adjacency operator $A$ on $W(\Gamma_{24})$, enclosing the $\ell^2$ spectral radius $\rho(A) = \|A\|_{\ell^2 \to \ell^2}$ requires direct combinatorial control of the Cayley graph \cite{kesten1959,woess2000}. Two complementary mechanisms close the gap between the $24$-regular Bethe tree lower value $2\sqrt{23}$ and the trivial degree $24$: exact Steinberg shell growth \cite{steinberg1968,cartier1969} and a hierarchy of $W(F_4)$-quotiented suffix automata solving Gabber-Galil upper bounds \cite{gabber1981,nagnibeda1997,bartholdi1999} alongside finite-support Rayleigh-Ritz lower bounds \cite{gouezel2015}.
+Because boundary Poisson powers fail to diagonalize $A$ on $W(\Gamma_{24})$, enclosing the $\ell^2$ spectral radius $\rho(A) = \|A\|_{\ell^2 \to \ell^2}$ requires direct combinatorial control of the Cayley graph \cite{kesten1959,woess2000}. Exact Steinberg shell growth \cite{steinberg1968,cartier1969} paired with a hierarchy of $W(F_4)$-quotiented suffix automata closes the gap between the $24$-regular Bethe tree floor $2\sqrt{23}$ and the degree $24$ via Gabber-Galil upper bounds \cite{gabber1981,nagnibeda1997,bartholdi1999} and finite-support Rayleigh-Ritz lower bounds \cite{gouezel2015}.
 
 \subsection{Steinberg Growth}
 
-In the right-angled Coxeter group $W(\Gamma_{24})$, every element $w$ has a right descent set
-\begin{equation}
-  D_R(w) = \{s \in S : \ell(w s) < \ell(w)\},
-\end{equation}
-whose elements are mutually commuting facet reflections forming a clique in the $D_4$ inner-product-$1$ graph. Because the largest commuting clique of facets on a $24$-cell has size $3$, every non-identity cell lies in one of three nonempty descent strata $|D_R(w)| \in \{1, 2, 3\}$. Under any outward step $s \notin D_R(w)$, the Cartier-Foata normal form updates the descent set by $D_R(w s) = \{s\} \cup (D_R(w) \cap C(s))$, where $C(s)$ is the set of $8$ generators commuting with $s$ \cite{cartier1969}.
+In $W(\Gamma_{24})$, every element $w$ has a right descent set $D_R(w) = \{s \in S : \ell(w s) < \ell(w)\}$ forming a clique of mutually commuting reflections in $\Gamma_{24}$. Because the largest commuting clique of $24$-cell facets has size $3$, every non-identity cell lies in one of three descent strata $|D_R(w)| \in \{1, 2, 3\}$. Under an outward step $s \notin D_R(w)$, the Cartier-Foata normal form updates $D_R(w s) = \{s\} \cup (D_R(w) \cap C(s))$, where $C(s)$ is the set of $8$ generators commuting with $s$ \cite{cartier1969}.
 
-Because every element with $|D_R| = k$ has exactly $k$ predecessors in the previous word-metric shell, dividing outward transition counts by the target descent size $k$ yields the exact $3 \times 3$ Steinberg shell-population transfer matrix
+Dividing outward transition counts by the target in-degree $k = |D_R|$ yields the exact $3 \times 3$ Steinberg shell-population transfer matrix and characteristic polynomial:
 \begin{equation}
   M_{\mathrm{st}} =
   \begin{pmatrix}
@@ -22,45 +18,35 @@ Because every element with $|D_R| = k$ has exactly $k$ predecessors in the previ
   \qquad
   \mathbf{N}_{d+1} = M_{\mathrm{st}} \mathbf{N}_d,
   \qquad
-  \mathbf{N}_1 = (24, 0, 0)^\top,
+  p_{\mathrm{st}}(\lambda) = \lambda^3 - 21 \lambda^2 + 51 \lambda - 23 = 0,
 \end{equation}
-with exact word-metric shell size $a_d = N_{d,1} + N_{d,2} + N_{d,3}$ for $d \ge 1$ and $a_0 = 1$. Its characteristic polynomial
-\begin{equation}
-  p_{\mathrm{st}}(\lambda) = \lambda^3 - 21 \lambda^2 + 51 \lambda - 23 = 0
-\end{equation}
-has dominant Perron-Frobenius eigenvalue $\lambda_{\mathrm{st}} \approx 18.278708 \in (18.27, 18.28)$, generating the exact shell populations $1, 24, 456, 8{,}376, 153{,}192, 2{,}800{,}344, 51{,}187{,}080$ for $d = 0$ through $6$ \cite{pollard2026work}.
+starting at $\mathbf{N}_1 = (24, 0, 0)^\top$ with shell size $a_d = N_{d,1} + N_{d,2} + N_{d,3}$ ($a_0 = 1$). Its dominant Perron-Frobenius eigenvalue $\lambda_{\mathrm{st}} \approx 18.278708 \in (18.27, 18.28)$ governs the exact shell counts $1, 24, 456, 8{,}376, 153{,}192, 2{,}800{,}344, 51{,}187{,}080$ for $d = 0$ through $6$ \cite{pollard2026work}.
 
 \subsection{Suffix Automata}
 
-Grouping vertices solely by $|D_R(w)|$ gives a $4$-state quotient automaton $S_1$. Refining each vertex by the $W(F_4)$-orbit of its depth-$k$ past-cone suffix tree $C_k(w)$ produces an exact finite-state hierarchy $S_1, S_2, S_3, S_4, S_5$ of increasing resolution, together with its pointed-cone edge orbits $E_k = \{[(C_k(y), t)] : t \in D_R(y)\}$ partitioned uniquely by their inward target state $q \in S_k$.
+Grouping vertices by $|D_R(w)|$ gives the $4$-state quotient automaton $S_1$. Refining each vertex by the $W(F_4)$-orbit of its depth-$k$ past-cone suffix tree $C_k(w)$ produces an exact finite-state hierarchy $S_1$ through $S_5$ together with pointed-cone edge orbits $E_k = \{[(C_k(y), t)] : t \in D_R(y)\}$ partitioned uniquely by their inward owner state $q \in S_k$.
 
-To obtain certified upper bounds on $\rho(A)$, assign positive weights $c(x, y) > 0$ on directed edges satisfying the Gabber-Galil reciprocity condition $c(x, y) c(y, x) = 1$ \cite{gabber1981}. By Cauchy-Schwarz, the quadratic form of $A$ is bounded by the maximum vertex row sum $\sup_x \sum_{y \sim x} c(x, y)$. Pulling back edge weights $\alpha : E_k \to \mathbb{R}_{>0}$ from pointed-cone orbits on $S_k$ assigns $c(x, y) = \alpha_e$ on outward edges and $c(y, x) = 1 / \alpha_e$ on inward edges, converting the upper bound into the finite convex geometric program
+Assigning positive weights $c(x, y) > 0$ on directed edges with reciprocity $c(x, y) c(y, x) = 1$ bounds $|\langle \psi, A \psi \rangle| \le U \|\psi\|_2^2$ where $U = \sup_x \sum_{y \sim x} c(x, y)$ \cite{gabber1981}. Pulling back $\alpha : E_k \to \mathbb{R}_{>0}$ from pointed-cone orbits on $S_k$ assigns $c = \alpha_e$ outward and $c = 1/\alpha_e$ inward, turning the upper bound into the convex geometric program
 \begin{equation}
   U_k^* = \min_{\alpha > 0} \max_{q \in S_k} \left( \sum_{e \in \operatorname{in}(q)} \frac{m_{q,e}}{\alpha_e} + \sum_{f \in \operatorname{out}(q)} m_{q,f} \, \alpha_f \right),
 \end{equation}
-where $m_{q,e}$ and $m_{q,f}$ count the inward and outward edge multiplicities at state $q$. In the companion solver \cite{pollard2026work}, holding within-state inverse-weight shares $\theta_e$ fixed determines a monotone Gauss-Seidel Reciprocal-Schur map, while the left Perron eigenvector of the Fr{\'e}chet Jacobian updates $\theta_e$ via exact Karush-Kuhn-Tucker sensitivity conditions without smooth-max entropy bias. Warm-starting each level via the exact truncation lift $E_k \to E_{k-1}$ guarantees strictly monotone upper-bound tightening across $S_1$ through $S_5$.
+solved via dual Perron-Frobenius sensitivity updates and monotone Gauss-Seidel Reciprocal-Schur sweeps warm-started along the exact truncation lift $E_k \to E_{k-1}$ \cite{pollard2026work}. Matching certified lower bounds follow from finite-support stratum Rayleigh-Ritz vectors supported on a shell window $[d_0, d_0 + W]$ ($d_0 = 18$, $W \in \{240, 180, 160\}$) with a sine envelope multiplying the Lanczos-optimized stationary stratum profile \cite{gouezel2015}.
 
-Matching lower bounds follow from finite-support stratum Rayleigh-Ritz vectors supported on a shell window $d \in [d_0, d_0 + W]$ ($d_0 = 18$, $W \in \{240, 180, 160\}$) with a smooth sine radial envelope multiplying the Lanczos-optimized stationary stratum profile \cite{gouezel2015}. Because every test vector has finite support on $W(\Gamma_{24})$, its Rayleigh quotient rigorously lower-bounds $\rho(A)$.
-
-\begin{theorem}[Steinberg Growth, Gabber-Galil Bounds, and Rational Spectral Enclosure]
+\begin{theorem}[Spectral Enclosure]
 \label{thm:spectral-radius}
 On the right-angled $24$-cell Coxeter group $W(\Gamma_{24})$:
 \begin{enumerate}
-  \item \emph{Gabber-Galil and Collatz-Wielandt upper bounds:} On any finite symmetric graph with reciprocal positive weights $c(x, y) c(y, x) = 1$ and row sums $\sum_{y \sim x} c(x, y) \le U$, every rational vector $\psi$ obeys $|\langle \psi, A \psi \rangle| \le U \|\psi\|_2^2$. Likewise, for any nonnegative matrix $A$ and vector $w \ge 0$ with $A w \le U w$ ($U \ge 0$), every matrix power satisfies $(A^k w)_i \le U^k w_i$.
-  \item \emph{Exact Steinberg growth:} The shell populations satisfy $a_0 = 1$, $a_1 = 24$, $a_2 = 456$, $a_3 = 8{,}376$, $a_4 = 153{,}192$, $a_5 = 2{,}800{,}344$, obey the cubic recurrence
-  \begin{equation}
-    a_{d+3} = 21 a_{d+2} - 51 a_{d+1} + 23 a_d \qquad (d \ge 1),
-  \end{equation}
-  and satisfy the global exponential floor $a_d \ge 18^d$ for every $d \ge 0$.
-  \item \emph{Rational $S_1$ spectral enclosure:} The positive rational edge weights $(w_1, w_2, w_3) = (1394, 3325, 5723) / 10000$ on the $4$-state quotient $S_1$ certify every row sum at or below $1193/100$, proving $\rho(A) \le 1193/100 < 12$:
+  \item \emph{Gabber-Galil and Collatz-Wielandt bounds:} On any finite symmetric graph with positive weights $c(x, y) c(y, x) = 1$ and row sums $\sum_{y \sim x} c(x, y) \le U$, every rational vector $\psi$ satisfies $|\langle \psi, A \psi \rangle| \le U \|\psi\|_2^2$. For any nonnegative matrix $A$ and vector $w \ge 0$ with $A w \le U w$ ($U \ge 0$), $(A^k w)_i \le U^k w_i$ for all $k \ge 0$.
+  \item \emph{Steinberg shell growth:} The shell populations satisfy $a_0 = 1$, $a_1 = 24$, $a_2 = 456$, $a_3 = 8{,}376$, $a_4 = 153{,}192$, $a_5 = 2{,}800{,}344$, obey $a_{d+3} = 21 a_{d+2} - 51 a_{d+1} + 23 a_d$ for $d \ge 1$, and satisfy $a_d \ge 18^d$ for every $d \ge 0$.
+  \item \emph{Rational $S_1$ enclosure:} The rational weights $(w_1, w_2, w_3) = (1394, 3325, 5723) / 10000$ on $S_1$ certify $\rho(A) \le 1193/100 < 12$:
   \begin{align*}
     24 w_1 &\le \frac{1193}{100}, &
     \frac{1}{w_1} + 15 w_1 + 8 w_2 &\le \frac{1193}{100}, \\
     \frac{2}{w_2} + 11 w_1 + 8 w_2 + 3 w_3 &\le \frac{1193}{100}, &
     \frac{3}{w_3} + 9 w_1 + 6 w_2 + 6 w_3 &\le \frac{1193}{100}.
   \end{align*}
-  Conversely, for every stationary eigenvector $(p_1, p_2, p_3)$ of $M_{\mathrm{st}}$ with eigenvalue $\lambda \in [18.27, 18.28]$, the rational stratum test profile $(f_1, f_2, f_3) = (1, 8/5, 5/2)$ satisfies $11^2 \lambda D^2 < N^2$, certifying $11 < \rho(A)$.
-  \item \emph{Algebraic candidate exclusions:} The rational enclosure strictly separates $\rho(A)$ from the Bethe-tree value, integer $11$, the continuum $s = 1, 2$ spherical value $12$, and the degree $24$, while locating $1 + \sqrt{109}$:
+  Conversely, for every stationary eigenvector $(p_1, p_2, p_3)$ of $M_{\mathrm{st}}$ with $\lambda \in [18.27, 18.28]$, the test profile $(f_1, f_2, f_3) = (1, 8/5, 5/2)$ obeys $11^2 \lambda D^2 < N^2$, certifying $11 < \rho(A)$.
+  \item \emph{Candidate exclusions:} The rational enclosure strictly separates $\rho(A)$ from $2\sqrt{23}$, $11$, $12$, and $24$, while locating $1 + \sqrt{109}$:
   \begin{equation}
     2\sqrt{23} < 11 < \rho(A) \le \frac{1193}{100} < 12 < 24, \qquad \frac{1144}{100} < 1 + \sqrt{109} < \frac{1145}{100}.
   \end{equation}
@@ -68,12 +54,12 @@ On the right-angled $24$-cell Coxeter group $W(\Gamma_{24})$:
 \end{theorem}
 
 \begin{proof}
-For item (1), expanding $(c(x, y) |\psi_x| - |\psi_y|)^2 c(y, x) \ge 0$ using $c(x, y) c(y, x) = 1$ gives $2 |\psi_x \psi_y| \le c(x, y) \psi_x^2 + c(y, x) \psi_y^2$, and summing over symmetric pairs yields $|\langle \psi, A \psi \rangle| \le U \|\psi\|_2^2$. Matrix-power domination follows by induction on $k$. For item (2), induction verifies the invariant cone $2 N_{d,2} + 4 N_{d,3} \le N_{d,1}$ for all $d \ge 1$, from which $a_{d+1} = 19 N_{d,1} + 16 N_{d,2} + 14 N_{d,3} \ge 18(N_{d,1} + N_{d,2} + N_{d,3}) = 18 a_d$, yielding $a_d \ge 18^d$. The four inequalities of item (3) are exact rational arithmetic checks, and eliminating $p_2 = (\lambda - 2) p_3$ and $p_3 = 4 p_1 / ((\lambda - 4)(\lambda - 2) - 3)$ bounds the Rayleigh quotient numerator above $86.9 p_1$ and denominator below $1.84 p_1$, proving $11^2 \lambda D^2 < N^2$. Item (4) squares the rational bounds $2\sqrt{23} < 11$ ($92 < 121$) and $10.44 < \sqrt{109} < 10.45$ ($108.9936 < 109 < 109.2025$).
+Expanding $(c(x, y) |\psi_x| - |\psi_y|)^2 c(y, x) \ge 0$ with $c(x, y) c(y, x) = 1$ gives $2 |\psi_x \psi_y| \le c(x, y) \psi_x^2 + c(y, x) \psi_y^2$, summing to item (1), while induction yields $(A^k w)_i \le U^k w_i$. For item (2), induction proves the invariant cone $2 N_{d,2} + 4 N_{d,3} \le N_{d,1}$ ($d \ge 1$), giving $a_{d+1} = 19 N_{d,1} + 16 N_{d,2} + 14 N_{d,3} \ge 18 a_d$ and hence $a_d \ge 18^d$. The four inequalities of item (3) are exact rational checks, while substituting $p_2 = (\lambda - 2) p_3$ and $p_3 = 4 p_1 / ((\lambda - 4)(\lambda - 2) - 3)$ bounds the Rayleigh numerator above $86.9 p_1$ and denominator below $1.84 p_1$, proving $11^2 \lambda D^2 < N^2$. Item (4) squares $2\sqrt{23} < 11$ ($92 < 121$) and $10.44 < \sqrt{109} < 10.45$.
 \end{proof}
 
 \begin{table}[tb]
 \centering
-\caption{Monotone $W(F_4)$-quotiented suffix-automaton spectral-radius hierarchy $S_1$ through $S_5$ on $W(\Gamma_{24})$ \cite{pollard2026work}. Exact rational upper certificates are verified in arbitrary-precision arithmetic at $S_1$ ($41{,}565{,}599 / 3{,}485{,}000 = 11.927001$) and $S_2$ ($46{,}166{,}277 / 4{,}015{,}000 = 11.498450$).}
+\caption{Monotone $W(F_4)$-quotiented suffix-automaton spectral-radius hierarchy $S_1$ through $S_5$ on $W(\Gamma_{24})$ \cite{pollard2026work}. Exact rational upper certificates hold at $S_1$ ($41{,}565{,}599 / 3{,}485{,}000 = 11.927001$) and $S_2$ ($46{,}166{,}277 / 4{,}015{,}000 = 11.498450$).}
 \label{tab:automaton-ladder}
 \footnotesize
 \begin{tabular}{@{}lrrrrrr@{}}
@@ -89,24 +75,24 @@ $S_5$ & $34{,}523$ & $43{,}312$ & $11.331541$ & $11.333672$ & $11.443771$ & $0.1
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:automaton-ladder} traces the monotone convergence from $S_1$ through $S_5$, verifying exact Steinberg depth-$5$ shell population $2{,}800{,}344$ at every level. Extending from $4$ states to $34{,}523$ states shrinks the certified bracket width by a factor of $7.45$ into
+Table~\ref{tab:automaton-ladder} traces the monotone convergence from $S_1$ through $S_5$ (verifying depth-$5$ shell size $2{,}800{,}344$ at every level). Shrinking the bracket width by a factor of $7.45$ pins $\rho(A)$ into
 \begin{equation}
   11.331541 \le \rho(A) \le 11.443771,
 \end{equation}
-excluding $2\sqrt{23} \approx 9.5917$ (margin $1.740$), $11$ (margin $0.332$), $12$ (margin $0.556$), and $24$ (margin $12.556$), while leaving $1 + \sqrt{109} \approx 11.440307$ inside the bracket at margin $0.003465$ below $U_5$. Whether $\rho(A)$ actually equals $1 + \sqrt{109}$ or another constant inside this interval remains open.
+ruling out $2\sqrt{23} \approx 9.5917$ (margin $1.740$), $11$ (margin $0.332$), $12$ (margin $0.556$), and $24$ (margin $12.556$), while $1 + \sqrt{109} \approx 11.440307$ sits inside the bracket at margin $0.003465$ below $U_5$. Whether $\rho(A)$ equals $1 + \sqrt{109}$ or another constant inside this interval remains open.
 
 \subsection{Return Moments}
 
-As an independent diagnostic on short-range loops, propagating exact arbitrary-precision integers across the $W(F_4)$-orbit quotient of balls $B_0$ through $B_6$ ($1, 2, 6, 31, 278, 3{,}560, 54{,}795$ orbits) determines the exact even closed-walk return moments $a_{2k} = \langle \delta_{c_0}, A^{2k} \delta_{c_0} \rangle$ through length $12$. Table~\ref{tab:return-moments} lists the exact integer moments alongside the root bounds $a_{2k}^{1/(2k)} \le \rho(A)$ and ratio bounds $(a_{2k} / a_{2k-2})^{1/2} \le \rho(A)$. Even at ball radius $6$, the exact finite-ball Rayleigh-Ritz lower bound reaches only $8.7138$ and the length-$12$ ratio bound reaches $9.9393$, illustrating why infinite-shell suffix automata are indispensable for capturing the asymptotic hyperbolic spectrum above $11.33$.
+As an independent short-range check, arbitrary-precision integer propagation across the $W(F_4)$-orbit quotient of $B_0$ through $B_6$ ($54{,}795$ orbits) determines the exact even closed-walk return moments $a_{2k} = \langle \delta_{c_0}, A^{2k} \delta_{c_0} \rangle$ through length $12$ (Table~\ref{tab:return-moments}). Even at radius $6$, the finite-ball Rayleigh-Ritz lower bound reaches only $8.7138$ and the length-$12$ ratio bound reaches $9.9393$, showing why infinite-shell suffix automata are required to capture the asymptotic hyperbolic spectrum above $11.33$.
 
 \begin{table}[tb]
 \centering
-\caption{Exact closed-walk return moments $a_{2k} = \langle \delta_{c_0}, A^{2k} \delta_{c_0} \rangle$ on $W(\Gamma_{24})$ via $W(F_4)$-orbit propagation across $B_0$ through $B_6$ ($54{,}795$ orbits, finite-ball $B_6$ Rayleigh-Ritz lower bound $8.7138$) \cite{pollard2026work}.}
+\caption{Exact closed-walk return moments $a_{2k} = \langle \delta_{c_0}, A^{2k} \delta_{c_0} \rangle$ via $W(F_4)$-orbit propagation across $B_0$ through $B_6$ (finite-ball $B_6$ Rayleigh-Ritz lower bound $8.7138$) \cite{pollard2026work}.}
 \label{tab:return-moments}
 \footnotesize
 \begin{tabular}{@{}rrrrr@{}}
 \toprule
-Walk length $2k$ & Ball orbits $|B_k / W(F_4)|$ & Exact return count $a_{2k}$ & Root bound $a_{2k}^{1/(2k)}$ & Ratio bound $(a_{2k}/a_{2k-2})^{1/2}$ \\
+Length $2k$ & Orbits $|B_k / W(F_4)|$ & Exact count $a_{2k}$ & Root $a_{2k}^{1/(2k)}$ & Ratio $(a_{2k}/a_{2k-2})^{1/2}$ \\
 \midrule
 $0$ & $1$ & $1$ & $-$ & $-$ \\
 $2$ & $2$ & $24$ & $4.8990$ & $4.8990$ \\
@@ -119,4 +105,4 @@ $12$ & $54{,}795$ & $75{,}716{,}034{,}000$ & $8.0649$ & $9.9393$ \\
 \end{tabular}
 \end{table}
 
-For scattering theory, establishing $\rho(A) \le U_5 < 12$ yields a strict factor-of-two improvement over the degree-$24$ Schur test on one-step couplings across the $12$ antipodal lines of $W(\Gamma_{24})$. The next section applies this bound directly to non-radial contact resolvents.
+Establishing $\rho(A) \le U_5 < 12$ delivers a strict factor-of-two improvement over the degree-$24$ Schur test on one-step couplings across the $12$ antipodal lines of $W(\Gamma_{24})$. The next section applies this bound directly to non-radial contact resolvents.

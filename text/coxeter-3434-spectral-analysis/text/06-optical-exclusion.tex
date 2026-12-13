@@ -1,53 +1,52 @@
 \section{Optical Exclusion}
 \label{sec:optical-exclusion}
 
-The spectral-radius bound $\rho(A) < 12$ has an immediate analytic consequence for unitary scattering on $W(\Gamma_{24})$. Whenever a bare quantum walk $U_0$ is perturbed by a local rank-one-per-site contact phase operator $M = I + (\zeta_{18} - 1) P_s$ governed by the primitive $18$th root of unity $\zeta_{18} = e^{i\pi/9}$, the Birman-Schwinger eigenvalue equation \cite{birman1961,schwinger1961} splits via the Cayley inverse of $\zeta_{18} - 1$ into separate absorptive and dispersive Hermitian quadratic forms. Controlling the dispersive operator norm then excludes bound-state poles across the entire spectral gap without radial lumping.
+The bound $\rho(A) < 12$ yields an immediate analytic payoff for discrete unitary scattering on $W(\Gamma_{24})$. Whenever a bare quantum walk $U_0$ is perturbed by a local rank-one-per-site contact phase operator $M = I + (\zeta_{18} - 1) P_s$ with $\zeta_{18} = e^{i\pi/9}$, the Birman-Schwinger equation \cite{birman1961,schwinger1961} splits via the Cayley inverse of $\zeta_{18} - 1$ into separate absorptive and dispersive Hermitian quadratic forms, allowing non-radial operator-norm pole exclusion without radial lumping.
 
 \subsection{Cyclotomic Cubics}
 
-Let $\zeta_9 = e^{2\pi i / 9}$ generate the $9$th cyclotomic ring $\mathbb{Z}[\zeta_9] \cong \mathbb{Z}[X] / (X^6 + X^3 + 1)$, in which $\omega = \zeta_9^3 = e^{2\pi i / 3}$ is the primitive cube root of unity and $\zeta_{18} = -\zeta_9^5 = e^{i\pi/9}$ has exact multiplicative order $18$ ($\zeta_{18}^9 = -1$, $\zeta_{18}^{18} = 1$). The squared perturbation modulus $g = |\zeta_{18} - 1|^2 = 4 \sin^2(\pi / 18)$ and the squared Cayley cotangent $v = \cot^2(\pi / 18)$ satisfy exact rational-coefficient minimal cubics:
-\begin{equation}
-  g^3 - 6 g^2 + 9 g - 1 = 0, \qquad v^3 - 33 v^2 + 27 v - 3 = 0,
-\end{equation}
-with $\cot(\pi / 18) > 17/3$ (numerically $\cot(\pi/18) = 5.671282$, $\tfrac{1}{2}\cot(\pi/18) = 2.835641$, and $|\zeta_{18} - 1| = 0.347296$ \cite{pollard2026work}). The scalar Cayley identity
+Let $\zeta_9 = e^{2\pi i / 9}$ generate the $9$th cyclotomic ring $\mathbb{Z}[\zeta_9] \cong \mathbb{Z}[X] / (X^6 + X^3 + 1)$, containing $\omega = \zeta_9^3 = e^{2\pi i / 3}$ and the primitive $18$th root of unity $\zeta_{18} = -\zeta_9^5 = e^{i\pi/9}$ ($\zeta_{18}^9 = -1$, $\zeta_{18}^{18} = 1$). The scalar Cayley inverse
 \begin{equation}
   (\zeta_{18} - 1)^{-1} = -\frac{1}{2} - \frac{i}{2} \cot\frac{\pi}{18} =: c_{\zeta_{18}}
 \end{equation}
-places the pole target $c_{\zeta_{18}}$ far down the imaginary axis at height $-\tfrac{1}{2}\cot(\pi/18) \approx -2.835641$.
+places the pole target $c_{\zeta_{18}}$ far down the imaginary axis at height $-\tfrac{1}{2}\cot(\pi/18) \approx -2.835641$, with perturbation modulus $|\zeta_{18} - 1| = 2\sin(\pi/18) \approx 0.347296$ \cite{pollard2026work}.
 
 \subsection{Herglotz Identity}
 
-For any matrix $G \in M_n(\mathbb{C})$, write its Cartesian Hermitian decomposition $G = \RePart(G) + i \ImPart(G)$ with $\RePart(G) = \tfrac{1}{2}(G + G^\dagger)$ and $\ImPart(G) = \tfrac{1}{2i}(G - G^\dagger)$. Given a bare operator $U_0$, an orthogonal projector $P_s$ ($P_s^2 = P_s = P_s^\dagger$), and the contact perturbation $M = I + (\zeta_{18} - 1) P_s$, any eigenvector $(M U_0)\psi = z \psi$ outside the spectrum of $U_0$ determines $\eta = P_s U_0 \psi$ satisfying the Birman-Schwinger relation $(\zeta_{18} - 1) P_s G_0 P_s \eta = \eta$, where $G_0(z) = U_0 (z I - U_0)^{-1}$. Multiplying by $c_{\zeta_{18}}$ yields an unconditional non-radial optical identity.
+For any $G \in M_n(\mathbb{C})$, write its Cartesian Hermitian split $G = \RePart(G) + i \ImPart(G)$ with $\RePart(G) = \tfrac{1}{2}(G + G^\dagger)$ and $\ImPart(G) = \tfrac{1}{2i}(G - G^\dagger)$. Given a bare operator $U_0$, an orthogonal projector $P_s$, and $M = I + (\zeta_{18} - 1) P_s$, any eigenvector $(M U_0)\psi = z \psi$ outside $\sigma(U_0)$ defines $\eta = P_s U_0 \psi$ satisfying $(\zeta_{18} - 1) P_s G_0 P_s \eta = \eta$ for $G_0(z) = U_0(z I - U_0)^{-1}$. Multiplying by $c_{\zeta_{18}}$ yields an unconditional non-radial optical identity.
 
-\begin{theorem}[Cyclotomic Cubics, Herglotz-Cayley Optical Identity, and Norm Contraction]
+\begin{theorem}[Herglotz Optical Identity]
 \label{thm:herglotz-optical}
-Let $\zeta_{18} = e^{i\pi/9} = -\zeta_9^5 \in \mathbb{Z}[\zeta_9]$.
+Let $\zeta_{18} = e^{i\pi/9} = -\zeta_9^5 \in \mathbb{Z}[\zeta_9]$, $g = |\zeta_{18} - 1|^2 = 4\sin^2(\pi/18)$, and $v = \cot^2(\pi/18)$.
 \begin{enumerate}
-  \item The algebraic norm $g = (\zeta_{18} - 1)\overline{(\zeta_{18} - 1)}$ satisfies $g^3 - 6 g^2 + 9 g - 1 = 0$ identically inside $\mathbb{Z}[\zeta_9]$ and over $\mathbb{R}$, while $v = \cot^2(\pi/18)$ satisfies $v^3 - 33 v^2 + 27 v - 3 = 0$ with $\cot(\pi/18) > 17/3$.
-  \item For any finite matrices $U_0, P_s, R \in M_n(\mathbb{C})$, $z \in \mathbb{C}$, and $\psi \in \mathbb{C}^n$ satisfying $P_s^2 = P_s = P_s^\dagger$, $R(z I - U_0) = I$, and $(M U_0)\psi = z \psi$ with $M = I + (\zeta_{18} - 1) P_s$, $G_0 = U_0 R$, and $\eta = P_s U_0 \psi$:
+  \item Exact minimal cubics hold for $g$ (inside $\mathbb{Z}[\zeta_9]$ and over $\mathbb{R}$) and $v$ (over $\mathbb{R}$), with $\cot(\pi/18) > 17/3$:
+  \begin{equation}
+    g^3 - 6 g^2 + 9 g - 1 = 0, \qquad v^3 - 33 v^2 + 27 v - 3 = 0.
+  \end{equation}
+  \item For finite matrices $U_0, P_s, R \in M_n(\mathbb{C})$, $z \in \mathbb{C}$, and $\psi \in \mathbb{C}^n$ with $P_s^2 = P_s = P_s^\dagger$, $R(z I - U_0) = I$, and $(M U_0)\psi = z \psi$ ($M = I + (\zeta_{18} - 1) P_s$, $G_0 = U_0 R$, $\eta = P_s U_0 \psi$),
   \begin{equation}
     \left(\frac{1}{2} P_s + P_s \RePart(G_0) P_s\right)\eta + i \left(\frac{1}{2}\cot\frac{\pi}{18} P_s + P_s \ImPart(G_0) P_s\right)\eta = 0,
   \end{equation}
-  so the real and imaginary Hermitian quadratic forms vanish separately:
-  \begin{align}
-    \frac{1}{2}\|\eta\|^2 + \langle \eta, P_s \RePart(G_0) P_s \eta \rangle &= 0, \\
-    \frac{1}{2}\cot\frac{\pi}{18}\|\eta\|^2 + \langle \eta, P_s \ImPart(G_0) P_s \eta \rangle &= 0.
-  \end{align}
-  \item \emph{Non-radial pole exclusion:} If $|\langle \eta, P_s \ImPart(G_0) P_s \eta \rangle| \le B \|\eta\|^2$ for some $B < \tfrac{1}{2}\cot(\pi/18)$, then $\eta = 0$. Equivalently, for any $g_0 \in \mathbb{C}$ and $B \ge 0$ with $B < |c_{\zeta_{18}} - g_0|$, the centered-disk bound $\|P_s (G_0 - g_0 I) P_s \eta\| \le B \|\eta\|$ forces $\eta = 0$.
-  \item \emph{Spectral-radius contraction:} Whenever $0 \le U_A < 12$, $g_1 > 0$, and $T \ge 0$, the one-step line-averaging factor obeys $U_A / 12 < 1 < 2$, strictly tightening the infinite-graph off-diagonal norm bound $(U_A / 12) g_1 + 2 T < 2 (g_1 + T)$.
-  \item \emph{Arc measure split:} The spectral gap sub-arc $I_{\mathrm{arc}} = [\pi/3, 1.57737) \cup [-2\pi/3, -1.56422)$ occupies strictly between $16.87\%$ and $16.88\%$ of the unit circle ($0.168760$), leaving an $83.12\%$ analytic complement ($0.831240$).
+  separating into two real Hermitian quadratic-form identities:
+  \begin{equation}
+    \frac{1}{2}\|\eta\|^2 + \langle \eta, P_s \RePart(G_0) P_s \eta \rangle = 0, \qquad
+    \frac{1}{2}\cot\frac{\pi}{18}\|\eta\|^2 + \langle \eta, P_s \ImPart(G_0) P_s \eta \rangle = 0.
+  \end{equation}
+  \item \emph{Pole exclusion:} If $|\langle \eta, P_s \ImPart(G_0) P_s \eta \rangle| \le B \|\eta\|^2$ for $B < \tfrac{1}{2}\cot(\pi/18)$, then $\eta = 0$. Likewise, for any $g_0 \in \mathbb{C}$ and $0 \le B < |c_{\zeta_{18}} - g_0|$, the centered-disk bound $\|P_s(G_0 - g_0 I) P_s \eta\| \le B \|\eta\|$ forces $\eta = 0$.
+  \item \emph{Spectral-radius contraction:} For $0 \le U_A < 12$, $g_1 > 0$, and $T \ge 0$, $(U_A / 12) g_1 + 2 T < 2(g_1 + T)$.
+  \item \emph{Arc measure split:} The sub-arc $I_{\mathrm{arc}} = [\pi/3, 1.57737) \cup [-2\pi/3, -1.56422)$ covers strictly between $16.87\%$ and $16.88\%$ of the unit circle ($0.168760$), leaving an $83.12\%$ analytic complement ($0.831240$).
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-The cubic for $g$ inside $\mathbb{Z}[\zeta_9]$ follows by exact reduction modulo $\Phi_9(X) = X^6 + X^3 + 1$, and over $\mathbb{R}$ from $\cos(\pi/3) = 4\cos^3(\pi/9) - 3\cos(\pi/9) = 1/2$ with $g = 2 - 2\cos(\pi/9)$. Substituting $g = 4 / (v + 1)$ yields the cubic for $v$, and evaluating the cubic at $289/9$ alongside $v > 25$ certifies $\cot(\pi/18) > 17/3$. For item (2), rewriting $(M U_0)\psi = z \psi$ as $(z I - U_0)\psi = (\zeta_{18} - 1)\eta$ gives $\psi = (\zeta_{18} - 1) R \eta$, hence $(\zeta_{18} - 1) P_s G_0 P_s \eta = \eta$ and $P_s G_0 P_s \eta = c_{\zeta_{18}} \eta$. Expanding $G_0 = \RePart(G_0) + i \ImPart(G_0)$ produces the vector optical identity, and taking the inner product with $\eta$ separates real and imaginary parts because $P_s \RePart(G_0) P_s$ and $P_s \ImPart(G_0) P_s$ are Hermitian. Items (3), (4), and (5) follow directly from the imaginary-part identity, $(P_s(G_0 - g_0 I) P_s)\eta = (c_{\zeta_{18}} - g_0)\eta$, linear algebra for $U_A < 12$, and rational bounds on $\pi$.
+Exact reduction modulo $X^6 + X^3 + 1$ proves the $g$-cubic in $\mathbb{Z}[\zeta_9]$, while $\cos(\pi/3) = 4\cos^3(\pi/9) - 3\cos(\pi/9) = 1/2$ with $g = 2 - 2\cos(\pi/9)$ proves it over $\mathbb{R}$. Substituting $g = 4/(v+1)$ gives the $v$-cubic, and evaluating at $289/9$ alongside $v > 25$ certifies $\cot(\pi/18) > 17/3$. For item (2), $(M U_0)\psi = z \psi$ gives $(z I - U_0)\psi = (\zeta_{18} - 1)\eta$, hence $\psi = (\zeta_{18} - 1) R \eta$ and $P_s G_0 P_s \eta = c_{\zeta_{18}}\eta$. Splitting $G_0 = \RePart(G_0) + i \ImPart(G_0)$ and pairing with $\eta$ decouples the Hermitian real and imaginary forms. Items (3) through (5) follow directly from the imaginary form, $(P_s(G_0 - g_0 I) P_s)\eta = (c_{\zeta_{18}} - g_0)\eta$, $U_A < 12$, and rational bounds on $\pi$.
 \end{proof}
 
 \subsection{Non-Radial Contraction}
 
-To evaluate Theorem~\ref{thm:herglotz-optical} concretely on $W(\Gamma_{24})$ without conflating single-particle and multi-particle dynamics, we state the exact bare walk $U_0$ and contact projector $P_s$ explicitly. The $24$ roots of $D_4$ partition into $12$ antipodal pairs $(a_+, a_-)$ with $r_{a_-} = -r_{a_+}$. Each antipodal pair generates an infinite dihedral subgroup $\langle F_{a_+}, F_{a_-} \rangle \cong D_\infty$, tracing a bi-infinite geodesic line in the Cayley graph of $W(\Gamma_{24})$, and any two distinct geodesic lines through a cell $u$ intersect solely at $u$.
+To evaluate Theorem~\ref{thm:herglotz-optical} on $W(\Gamma_{24})$ with exact operator scope, we distinguish single-particle and multi-particle walks explicitly. The $24$ roots of $D_4$ pair into $12$ antipodal lines $(a_+, a_-)$ with $r_{a_-} = -r_{a_+}$, each generating an infinite dihedral subgroup $\langle F_{a_+}, F_{a_-} \rangle \cong D_\infty$ tracing a bi-infinite geodesic line in $W(\Gamma_{24})$. Distinct geodesic lines through a cell $u$ intersect solely at $u$.
 
-On the one-body Hilbert space $\mathcal{H}_1 = \ell^2(W(\Gamma_{24})) \otimes \mathbb{C}^{24}$, define the bare unitary quantum walk $U_0$ acting independently along each of the $12$ antipodal geodesic lines via the symmetric $2 \times 2$ unitary direction coin
+On the one-body space $\mathcal{H}_1 = \ell^2(W(\Gamma_{24})) \otimes \mathbb{C}^{24}$, define the bare unitary walk $U_0$ acting independently along each of the $12$ antipodal lines with symmetric $2 \times 2$ direction coin
 \begin{equation}
   C_{\mathrm{1D}} =
   \begin{pmatrix}
@@ -61,15 +60,9 @@ On the one-body Hilbert space $\mathcal{H}_1 = \ell^2(W(\Gamma_{24})) \otimes \m
   \quad
   \omega = e^{2\pi i / 3},
 \end{equation}
-which obeys $|a|^2 = 1/4$, $|b|^2 = 3/4$, and $\bar a b + a \bar b = 0$. Along each line, the Bloch dispersion satisfies $|2\cos(E - \pi/3)| \le 1$, leaving the bare spectral gap $|w(E)| > 1$, where $w(E) = 2\cos(E - \pi/3)$. Let $P_s$ project each cell's $24$-dimensional directional space onto the uniform $W(F_4)$-symmetric vector, assigning equal weight $1/12$ to each of the $12$ antipodal lines passing through $u$.
+satisfying $|a|^2 = 1/4$, $|b|^2 = 3/4$, and $\bar a b + a \bar b = 0$. Its line Bloch band obeys $|w(E)| \le 1$ for $w(E) = 2\cos(E - \pi/3)$, leaving the bare spectral gap $|w(E)| > 1$. Let $P_s$ project each cell's $24$-dimensional coin space onto the uniform $W(F_4)$-symmetric vector, weighting each of the $12$ lines by $1/12$.
 
-For any unitary $U_0$ and any quasi-energy $z = e^{iE} \notin \sigma(U_0)$, the identity $G_0^{\mathrm{ret}}(e^{iE}) + G_0^{\mathrm{ret}}(e^{iE})^\dagger = -I$ holds identically, so $\RePart G_0^{\mathrm{ret}}(e^{iE}) = -\tfrac{1}{2} I$ and the absorptive identity of Theorem~\ref{thm:herglotz-optical} holds automatically. Pole exclusion therefore reduces purely to controlling the Hermitian operator
-\begin{equation}
-  H(E) = P_s \ImPart G_0^{\mathrm{ret}}(e^{iE}) P_s
-\end{equation}
-on $\ell^2(W(\Gamma_{24}))$. Because the $12$ geodesic lines through $u$ intersect only at $u$, every off-diagonal matrix element $H(E)_{u,v}$ is supported strictly on geodesic-line hops at signed step $n \in \mathbb{Z} \setminus \{0\}$ with exact modulus $|H(E)_{u,v}| = \tfrac{1}{12} \cdot \tfrac{\sqrt{3}}{2 q} r^{|n|}$, where $q = \sqrt{w^2 - 1}$ and $r = |w| - q \in (0, 1)$, while the diagonal equals $s_w \sin(E - \pi/3) / q$ with $s_w = \operatorname{sign}(w)$.
-
-At step $|n| = 1$, the support of $H(E)$ coincides with the $24$-regular Cayley graph adjacency matrix $A$. By entrywise positivity dominance against the nonnegative symmetric matrix $A$, the $|n| = 1$ block has operator norm bounded by $(\rho(A) / 12) \cdot (\sqrt{3} / (2 q)) r \le (U_5 / 12) (\sqrt{3} / (2 q)) r$, while the Schur test bounds every higher step $|n| \ge 2$ by $(24/12) (\sqrt{3}/(2q)) r^{|n|} = (\sqrt{3}/q) r^{|n|}$. Summing over $n$ yields the rigorous infinite-graph non-radial bound
+For any unitary $U_0$ and $z = e^{iE} \notin \sigma(U_0)$, unitarity forces $G_0^{\mathrm{ret}}(e^{iE}) + G_0^{\mathrm{ret}}(e^{iE})^\dagger = -I$, so $\RePart G_0^{\mathrm{ret}}(e^{iE}) = -\tfrac{1}{2} I$ and pole exclusion reduces to bounding the Hermitian operator $H(E) = P_s \ImPart G_0^{\mathrm{ret}}(e^{iE}) P_s$ on $\ell^2(W(\Gamma_{24}))$. Because distinct lines intersect only at $u$, every off-diagonal entry $H(E)_{u,v}$ is supported strictly on geodesic-line hops at signed step $n \in \mathbb{Z} \setminus \{0\}$ with modulus $\tfrac{1}{12} \cdot \tfrac{\sqrt{3}}{2q} r^{|n|}$ ($q = \sqrt{w^2 - 1}$, $r = |w| - q \in (0, 1)$), while the diagonal equals $s_w \sin(E - \pi/3) / q$ ($s_w = \operatorname{sign}(w)$). Entrywise dominance against the nonnegative adjacency matrix $A$ at $|n| = 1$ (using $\|A\| = \rho(A) \le U_5$) and the Schur bound $24/12 = 2$ for $|n| \ge 2$ yield the infinite-graph non-radial ceiling
 \begin{equation}
   \|H(E)\|_{\ell^2 \to \ell^2} \le \frac{|\sin(E - \pi/3)|}{q} + \frac{U_5}{12} \frac{\sqrt{3}}{2 q} r + \frac{\sqrt{3}}{q} \frac{r^2}{1 - r}.
 \end{equation}
@@ -77,121 +70,99 @@ At step $|n| = 1$, the support of $H(E)$ coincides with the $24$-regular Cayley 
 \begin{figure}[tb]
 \centering
 \begin{tikzpicture}[scale=1.0]
-  % Left Panel (a): S_1..S_5 convergence ladder
+  % Left Panel (a): S_1..S_5 convergence ladder (total width ~6.5cm)
   \begin{scope}[xshift=0cm]
-    \begin{scope}[x=1.22cm, y=3.1cm]
-      % Horizontal reference lines
-      \draw[twZincRule, very thin] (0.7, 0.0) -- (5.3, 0.0);
-      \draw[twZincRule, very thin] (0.7, 0.5) -- (5.3, 0.5);
-      \draw[twZincRule, very thin] (0.7, 1.0) -- (5.3, 1.0);
+    \begin{scope}[x=1.08cm, y=2.75cm]
+      \draw[twZincRule, very thin] (0.7, 0.0) -- (5.25, 0.0);
+      \draw[twZincRule, very thin] (0.7, 0.5) -- (5.25, 0.5);
+      \draw[twZincRule, very thin] (0.7, 1.0) -- (5.25, 1.0);
 
-      % Excluded 11.0 and 12.0 (y = val - 11.0)
-      \draw[twPink, densely dotted, semithick] (0.7, 0.0) -- (5.3, 0.0);
-      \draw[twPink, densely dotted, semithick] (0.7, 1.0) -- (5.3, 1.0);
-      % Candidate 1 + sqrt(109) = 11.4403 -> y = 0.4403
-      \draw[twEmerald, dashed, thick] (0.7, 0.4403) -- (5.3, 0.4403);
+      \draw[twPink, densely dotted, semithick] (0.7, 0.0) -- (5.25, 0.0);
+      \draw[twPink, densely dotted, semithick] (0.7, 1.0) -- (5.25, 1.0);
+      \draw[twEmerald, dashed, thick] (0.7, 0.4403) -- (5.25, 0.4403);
 
-      % Axes
-      \draw[twZincInk, ->, >=Stealth, semithick] (0.7, -0.06) -- (5.5, -0.06) node[right, font=\scriptsize] {$S_k$};
+      \draw[twZincInk, ->, >=Stealth, semithick] (0.7, -0.06) -- (5.45, -0.06) node[right, font=\scriptsize] {$S_k$};
       \draw[twZincInk, ->, >=Stealth, semithick] (0.7, -0.06) -- (0.7, 1.15) node[above, font=\scriptsize] {Bound on $\rho(A)$};
 
-      % X ticks
       \foreach \k in {1, 2, 3, 4, 5} {
         \draw[twZincInk] (\k, -0.06) -- (\k, -0.10) node[below, font=\scriptsize] {$S_{\k}$};
       }
-      % Y ticks
       \foreach \y/\lbl in {0.0/11.0, 0.5/11.5, 1.0/12.0} {
-        \draw[twZincInk] (0.7, \y) -- (0.62, \y) node[left, font=\scriptsize] {$\lbl$};
+        \draw[twZincInk] (0.7, \y) -- (0.61, \y) node[left, font=\scriptsize] {$\lbl$};
       }
 
-      % Shaded bracket polygon between L_k and U_k (y = val - 11.0)
       \fill[twBlue!12]
         (1, 0.9252) -- (2, 0.4975) -- (3, 0.4542) -- (4, 0.4457) -- (5, 0.4438) --
         (5, 0.3315) -- (4, 0.3088) -- (3, 0.2745) -- (2, 0.2150) -- (1, 0.0888) -- cycle;
 
-      % Upper curve U_k
       \draw[twBlue, very thick] (1, 0.9252) -- (2, 0.4975) -- (3, 0.4542) -- (4, 0.4457) -- (5, 0.4438);
       \foreach \x/\y in {1/0.9252, 2/0.4975, 3/0.4542, 4/0.4457, 5/0.4438} {
-        \fill[twBlue] (\x, \y) circle (1.7pt);
+        \fill[twBlue] (\x, \y) circle (1.6pt);
       }
 
-      % Lower curve L_k
       \draw[twViolet, very thick] (1, 0.0888) -- (2, 0.2150) -- (3, 0.2745) -- (4, 0.3088) -- (5, 0.3315);
       \foreach \x/\y in {1/0.0888, 2/0.2150, 3/0.2745, 4/0.3088, 5/0.3315} {
-        \fill[twViolet] (\x, \y) circle (1.7pt);
+        \fill[twViolet] (\x, \y) circle (1.6pt);
       }
 
-      % Labels
-      \node[twBlue, font=\scriptsize, anchor=west] at (1.15, 0.85) {$U_k$ (Collatz-Wielandt)};
-      \node[twViolet, font=\scriptsize, anchor=west] at (1.55, 0.12) {$L_k$ (Rayleigh-Ritz)};
-      \node[twEmerald, font=\scriptsize, anchor=south west] at (2.55, 0.49) {$1 + \sqrt{109} \approx 11.440$};
-      \node[twPink, font=\scriptsize, anchor=east] at (5.3, 1.06) {$12$ (excluded)};
-      \node[twZincInk, font=\footnotesize\bfseries] at (3.0, -0.30) {(a) Suffix-automaton convergence};
+      \node[twBlue, font=\scriptsize, anchor=west] at (1.16, 0.85) {$U_k$ (Collatz-Wielandt)};
+      \node[twViolet, font=\scriptsize, anchor=west] at (1.58, 0.11) {$L_k$ (Rayleigh-Ritz)};
+      \node[twEmerald, font=\scriptsize, anchor=south west] at (2.40, 0.49) {$1 + \sqrt{109} \approx 11.440$};
+      \node[twPink, font=\scriptsize, anchor=east] at (5.25, 1.07) {$12$ (excluded)};
+      \node[twZincInk, font=\footnotesize\bfseries] at (3.0, -0.32) {(a) Suffix-automaton convergence};
     \end{scope}
   \end{scope}
 
-  % Right Panel (b): Non-radial Herglotz contraction across upper arc
-  \begin{scope}[xshift=7.7cm]
-    \begin{scope}[x=10.0cm, y=1.12cm]
-      % Map x = E - 1.0472 in [0, 0.525], y in [0, 3.0]
+  % Right Panel (b): Non-radial Herglotz contraction across upper arc (fits inside 15.8cm)
+  \begin{scope}[xshift=7.45cm]
+    \begin{scope}[x=9.6cm, y=1.00cm]
       \draw[twZincRule, very thin] (0, 1.0) -- (0.54, 1.0);
       \draw[twZincRule, very thin] (0, 2.0) -- (0.54, 2.0);
 
-      % Herglotz threshold 2.8356
       \draw[twPink, very thick, dashed] (0, 2.8356) -- (0.54, 2.8356);
       \fill[twPink!8] (0, 2.8356) rectangle (0.54, 3.05);
 
-      % Axes
       \draw[twZincInk, ->, >=Stealth, semithick] (0, 0) -- (0.57, 0) node[right, font=\scriptsize] {$E$};
       \draw[twZincInk, ->, >=Stealth, semithick] (0, 0) -- (0, 3.18) node[above, font=\scriptsize] {$\|H(E)\|$};
 
-      % X ticks: E = pi/3 (0.0), 1.312 (0.2651), 1.572 (0.5249)
       \draw[twZincInk] (0.000, 0) -- (0.000, -0.10) node[below, font=\scriptsize] {$\pi/3$};
       \draw[twZincInk] (0.265, 0) -- (0.265, -0.10) node[below, font=\scriptsize] {$1.31$};
       \draw[twZincInk] (0.525, 0) -- (0.525, -0.10) node[below, font=\scriptsize] {$1.57$};
 
-      % Y ticks
       \foreach \y in {0, 1, 2, 3} {
         \draw[twZincInk] (0, \y) -- (-0.015, \y) node[left, font=\scriptsize] {$\y$};
       }
 
-      % Pure Schur infinite bound: (0, 0.3660), (0.1325, 0.4528), (0.2651, 0.5652), (0.3976, 0.7171), (0.5249, 0.9267)
       \draw[twZinc, thick, dashed] plot[smooth] coordinates {
         (0.0000, 0.3660) (0.1325, 0.4528) (0.2651, 0.5652) (0.3976, 0.7171) (0.5249, 0.9267)
       };
-
-      % rho(A)-sharpened infinite bound: 0.2258, 0.3095, 0.4119, 0.5447, 0.7227
       \draw[twBlue, very thick] plot[smooth] coordinates {
         (0.0000, 0.2258) (0.1325, 0.3095) (0.2651, 0.4119) (0.3976, 0.5447) (0.5249, 0.7227)
       };
-      \fill[twBlue] (0.5249, 0.7227) circle (1.7pt);
-
-      % Unlumped B_3 (8857 cells) exact non-radial norm: 0.0994, 0.1787, 0.2664, 0.3700, 0.4967
+      \fill[twBlue] (0.5249, 0.7227) circle (1.6pt);
       \draw[twViolet, very thick] plot[smooth] coordinates {
         (0.0000, 0.0994) (0.1325, 0.1787) (0.2651, 0.2664) (0.3976, 0.3700) (0.5249, 0.4967)
       };
-      \fill[twViolet] (0.5249, 0.4967) circle (1.7pt);
+      \fill[twViolet] (0.5249, 0.4967) circle (1.6pt);
 
-      % Labels
-      \node[twPink, font=\scriptsize, anchor=north west] at (0.02, 2.78) {$\tfrac{1}{2}\cot(\pi/18) = 2.836$};
-      \node[twZinc, font=\scriptsize, anchor=west] at (0.02, 1.34) {Pure Schur ($\le 0.927$)};
-      \draw[twZinc, thin, ->, >=Stealth] (0.29, 1.24) -- (0.37, 0.72);
-      \node[twBlue, font=\scriptsize, anchor=west] at (0.02, 1.85) {$\rho(A)$-sharpened ($\le 0.723$)};
-      \draw[twBlue, thin, ->, >=Stealth] (0.41, 1.72) -- (0.49, 0.76);
-      \node[twViolet, font=\scriptsize, anchor=west] at (0.22, 0.20) {$B_3$ exact ($\le 0.497$)};
-      \node[twZincInk, font=\footnotesize\bfseries] at (0.27, -0.82) {(b) Non-radial Herglotz margin};
+      \node[twPink, font=\scriptsize, anchor=north west] at (0.02, 2.77) {$\tfrac{1}{2}\cot(\pi/18) = 2.836$};
+      \node[twZinc, font=\scriptsize, anchor=west] at (0.02, 1.48) {Pure Schur ($\le 0.927$)};
+      \draw[twZinc, thin, ->, >=Stealth] (0.30, 1.36) -- (0.38, 0.74);
+      \node[twBlue, font=\scriptsize, anchor=west] at (0.02, 2.02) {$\rho(A)$-sharpened ($\le 0.723$)};
+      \draw[twBlue, thin, ->, >=Stealth] (0.42, 1.90) -- (0.50, 0.78);
+      \node[twViolet, font=\scriptsize, anchor=west] at (0.02, 0.98) {$B_3$ exact ($\le 0.497$)};
+      \draw[twViolet, thin, ->, >=Stealth] (0.18, 0.84) -- (0.24, 0.28);
+      \node[twZincInk, font=\footnotesize\bfseries] at (0.27, -0.88) {(b) Non-radial Herglotz margin};
     \end{scope}
   \end{scope}
 \end{tikzpicture}
-\caption{(a) Monotone convergence of the $W(F_4)$-quotiented suffix-automaton bounds $[L_k, U_k]$ across $S_1$ through $S_5$, tightening into $[11.332, 11.444]$ around $1 + \sqrt{109} \approx 11.440$. (b) Non-radial one-body operator-norm bounds on $H(E) = P_s \ImPart G_0^{\mathrm{ret}}(e^{iE}) P_s$ across the upper spectral arc $[\pi/3, 1.577)$, clearing the pole ceiling $\tfrac{1}{2}\cot(\pi/18) = 2.836$ by nearly a factor of four.}
+\caption{(a) Monotone convergence of the $W(F_4)$-quotiented suffix-automaton bounds $[L_k, U_k]$ across $S_1$ through $S_5$ into $[11.332, 11.444]$ around $1 + \sqrt{109} \approx 11.440$. (b) Non-radial one-body operator-norm bounds on $H(E) = P_s \ImPart G_0^{\mathrm{ret}}(e^{iE}) P_s$ across $[\pi/3, 1.577)$, clearing $\tfrac{1}{2}\cot(\pi/18) = 2.836$ by nearly a factor of four.}
 \label{fig:automaton-and-herglotz}
 \end{figure}
 
-Figure~\ref{fig:automaton-and-herglotz}(b) and Table~\ref{tab:nonradial-balls} summarize the deterministic audit across $200$ dense sample points spanning both branches of $I_{\mathrm{arc}}$ \cite{pollard2026work}. Over the entire $16.88\%$ spectral arc, the $\rho(A)$-sharpened infinite-graph upper bound stays at or below $0.722688$ (compared to $0.926754$ for the unsharpened Schur bound), clearing the pole ceiling $\tfrac{1}{2}\cot(\pi/18) = 2.835641$ by a factor of $3.92$ at $100\%$ of sample points under all three criteria (pure Schur, $\rho(A)$-sharpened Herglotz, and centered disk). Direct unlumped non-radial sparse Hermitian Lanczos computations on balls $B_1$ ($25$ cells, verified against exact dense eigendecomposition to $1.78 \times 10^{-15}$), $B_2$ ($481$ cells), and $B_3$ ($8{,}857$ cells) with zero radial lumping confirm that $\|H(E)\|$ stays below $0.496693$ and that the minimum Birman-Schwinger singular value $\sigma_{\min}(I - K_{\mathrm{BS}}(E))$ stays bounded strictly away from zero in $[0.950278, 1.061500]$.
-
 \begin{table}[tb]
 \centering
-\caption{Unlumped finite-ball ($B_1$ through $B_3$) non-radial Lanczos audits and infinite-graph bounds on $H(E) = P_s \ImPart G_0^{\mathrm{ret}}(e^{iE}) P_s$ across $200$ dense points of the $16.88\%$ spectral arc $I_{\mathrm{arc}}$ (pole threshold $\tfrac{1}{2}\cot(\pi/18) = 2.835641$) \cite{pollard2026work}.}
+\caption{Unlumped finite-ball ($B_1$ through $B_3$) non-radial Lanczos audits and infinite-graph bounds on $H(E) = P_s \ImPart G_0^{\mathrm{ret}}(e^{iE}) P_s$ across $200$ dense points of $I_{\mathrm{arc}}$ (threshold $\tfrac{1}{2}\cot(\pi/18) = 2.835641$) \cite{pollard2026work}.}
 \label{tab:nonradial-balls}
 \footnotesize
 \begin{tabular}{@{}lrrrrr@{}}
@@ -208,4 +179,4 @@ Infinite $W(\Gamma_{24})$ (pure Schur) & $\infty$ & $\le 0.926754$ & $\ge -0.926
 \end{tabular}
 \end{table}
 
-It is essential to note the exact operator scope of Table~\ref{tab:nonradial-balls}. Both the infinite-graph contraction $\|H(E)\| \le 0.722688 < 2.835641$ and the unlumped finite-ball singular values apply strictly to the one-body decoupled $12$-line bare walk $U_0$ under the rank-one-per-site contact phase perturbation $M = I + (\zeta_{18} - 1) P_s$. Full two-body tensor-product walks $U_0^{\otimes 2}$ on $W(\Gamma_{24}) \times W(\Gamma_{24})$ or bare walks with inter-line coin mixing require separate multi-particle or coupled-channel resolvent estimates.
+Figure~\ref{fig:automaton-and-herglotz}(b) and Table~\ref{tab:nonradial-balls} summarize the audit across $200$ dense points spanning both branches of $I_{\mathrm{arc}}$ \cite{pollard2026work}. The $\rho(A)$-sharpened infinite-graph ceiling reaches at most $0.722688$ (versus $0.926754$ for pure Schur), clearing $\tfrac{1}{2}\cot(\pi/18) = 2.835641$ by a factor of $3.92$ at $100\%$ of sample points under all three criteria (pure Schur, $\rho(A)$-sharpened Herglotz, and centered disk). Unlumped non-radial sparse Lanczos audits on $B_1$ ($25$ cells, dense cross-check error $1.78 \times 10^{-15}$), $B_2$ ($481$ cells), and $B_3$ ($8{,}857$ cells) confirm $\|H(E)\| \le 0.496693$ and $\sigma_{\min}(I - K_{\mathrm{BS}}(E)) \in [0.950278, 1.061500]$. Both the infinite-graph bound and the finite-ball singular values apply strictly to the one-body decoupled $12$-line bare walk $U_0$ under the rank-one-per-site contact phase perturbation $M = I + (\zeta_{18} - 1) P_s$, leaving unreduced two-body tensor-product walks $U_0^{\otimes 2}$ and coupled-coin walks as distinct open problems.

@@ -15,7 +15,7 @@ Embedding $K_{AB}$, $K_{BC}$, and $K_B$ into $\mathcal{H}_{ABC}$ by tensoring wi
 \end{equation}
 Because the partial trace preserves expectations of embedded operators, evaluating $\RePart\Tr(\rho_{ABC} \Delta_M)$ reproduces $I(A:C|B)$ identically, while expanding the trace in the spectral bases of $\rho_{ABC}$ and $\Delta_M$ lower-bounds $\|\Delta_M\|_{\op}$ by $|I(A:C|B)|$.
 
-\begin{theorem}[Quantum Markov Additivity and Scope Boundaries]
+\begin{theorem}[Markov Additivity and Scope Boundaries]
 \label{thm:markov-cmi}
 Let $\rho_{ABC}$ be a finite-dimensional density matrix on $\mathcal{H}_{ABC}$ with positive-definite marginals whose embedded modular Hamiltonians satisfy $\RePart\Tr(\rho_{ABC} K_X) = S_X$ for $X \in \{AB, BC, B, ABC\}$.
 \begin{enumerate}
@@ -132,9 +132,9 @@ The contrapositive enforces $\Delta_M \neq 0$ whenever $I(A:C|B) > 0$, and assem
     \node[rotate=90, above, font=\footnotesize, twZincInk] at (-0.82,1.72) {CMI $I(A : C \mid B)$};
     \node[above, font=\footnotesize\bfseries, twZincInk] at (2.70,3.66) {(b) Tripartite CMI decay vs scrambling};
 
-    % Scrambled (twPink): 0.3822 * (log10 + 8): +0.1026->3.097, +0.2539->3.155, +0.0915->3.093
-    \draw[twPink, very thick] (0.55,3.097) -- (2.10,3.155) -- (3.65,3.093);
-    \foreach \p in {(0.55,3.097),(2.10,3.155),(3.65,3.093)} {
+    % Scrambled depolarized (eta = 0.01, twPink): 0.3822 * (log10 + 8): +0.0856->3.090, +0.2415->3.150, +0.0949->3.094
+    \draw[twPink, very thick] (0.55,3.090) -- (2.10,3.150) -- (3.65,3.094);
+    \foreach \p in {(0.55,3.090),(2.10,3.150),(3.65,3.094)} {
       \fill[twPink] \p circle (2.0pt);
     }
 
@@ -163,13 +163,13 @@ The contrapositive enforces $\Delta_M \neq 0$ whenever $I(A:C|B) > 0$, and assem
     \node[right, font=\scriptsize, twEmerald] at (3.73,0.28) {Thermal ($12{,}796{\times}$)};
   \end{scope}
 \end{tikzpicture}
-\caption{Geometric screening in thermal and gapped modular Hamiltonians versus chaotic scrambling. (a)~Squared Pauli shell weights of $\Delta K_A = K_A - \beta H_A$ versus distance $r$ from $\partial A$ on the $L = 8, |A| = 4$ Gibbs chain, dropping fifteen orders of magnitude by $r = 3$ at $\beta = 0.2$. (b)~Tripartite conditional mutual information $I(A:C|B)$ across buffer widths $|B| = 1, 2, 3$ ($|A| = |C| = 2, L = 8$), contrasting exponential suppression in thermal ($12{,}796\times$), gapped ($1{,}797\times$), and critical ($239\times$) states against an $O(1)$ scrambled plateau.}
+\caption{Geometric screening in thermal and gapped modular Hamiltonians versus chaotic scrambling. (a)~Squared Pauli shell weights of $\Delta K_A = K_A - \beta H_A$ versus distance $r$ from $\partial A$ on the $L = 8, |A| = 4$ Gibbs chain, dropping fifteen orders of magnitude by $r = 3$ at $\beta = 0.2$. (b)~Tripartite conditional mutual information $I(A:C|B)$ across buffer widths $|B| = 1, 2, 3$ ($|A| = |C| = 2, L = 8$), contrasting exponential suppression in thermal ($12{,}796\times$), gapped ($1{,}797\times$), and critical ($239\times$) Gibbs states against an $O(1)$ plateau for the full-rank depolarized scrambled state ($\eta = 0.01$).}
 \label{fig:boundary-cmi}
 \end{figure}
 
 \begin{table}[tb]
 \centering
-\caption{Tripartite CMI $I(A:C|B)$, modular defect norm $\|\Delta_M\|_{\op}$, and trace residual $|I - \RePart\Tr(\rho_{ABC}\Delta_M)|$ across $|B| = 1, 2, 3$ ($|A| = |C| = 2, L = 8$): thermal ($g{=}1.5, \beta{=}0.5$), gapped ($g{=}2.5, \beta{=}0.6$), critical ($g{=}1.0, \beta{=}1.2$), and ten-layer scrambled circuit.}
+\caption{Tripartite CMI $I(A:C|B)$, modular defect norm $\|\Delta_M\|_{\op}$, and trace residual $|I - \RePart\Tr(\rho_{ABC}\Delta_M)|$ across $|B| = 1, 2, 3$ ($|A| = |C| = 2, L = 8$): thermal ($g{=}1.5, \beta{=}0.5$), gapped ($g{=}2.5, \beta{=}0.6$), critical ($g{=}1.0, \beta{=}1.2$), and full-rank depolarized ten-layer scrambled state $\rho_{\mathrm{scram}} = (1 - \eta)|\psi_{\mathrm{scram}}\rangle\langle\psi_{\mathrm{scram}}| + \eta I / 2^8$ with $\eta = 0.01$ ($\lambda_{\min} \ge 7.81 \times 10^{-5}$ on all marginals, zero clamping).}
 \label{tab:tripartite-cmi}
 \footnotesize
 \begin{tabular}{@{}lcccc@{}}
@@ -188,13 +188,14 @@ Critical & $1$ & $1.245 \times 10^{-2}$ & $3.519 \times 10^{-1}$ & $4.11 \times 
 Critical & $2$ & $7.424 \times 10^{-4}$ & $2.640 \times 10^{-2}$ & $3.49 \times 10^{-15}$ \\
 Critical & $3$ & $5.218 \times 10^{-5}$ & $2.591 \times 10^{-3}$ & $9.42 \times 10^{-16}$ \\
 \addlinespace[2pt]
-Scrambled & $1$ & $1.266 \times 10^{0}$ & $3.172 \times 10^{1}$ & $1.33 \times 10^{-15}$ \\
-Scrambled & $2$ & $1.794 \times 10^{0}$ & $3.180 \times 10^{1}$ & $2.66 \times 10^{-15}$ \\
-Scrambled & $3$ & $1.235 \times 10^{0}$ & $3.298 \times 10^{1}$ & $3.33 \times 10^{-15}$ \\
+Scrambled ($\eta{=}0.01$) & $1$ & $1.218 \times 10^{0}$ & $5.267 \times 10^{0}$ & $8.88 \times 10^{-16}$ \\
+Scrambled ($\eta{=}0.01$) & $2$ & $1.744 \times 10^{0}$ & $6.024 \times 10^{0}$ & $4.22 \times 10^{-15}$ \\
+Scrambled ($\eta{=}0.01$) & $3$ & $1.244 \times 10^{0}$ & $6.045 \times 10^{0}$ & $3.33 \times 10^{-15}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Figure~\ref{fig:boundary-cmi} and Table~\ref{tab:tripartite-cmi} test Theorem~\ref{thm:markov-cmi} on contiguous blocks $A, B, C$ of an $L = 8$ spin chain across three transverse-field Ising Gibbs states and an eight-qubit ten-layer brickwork scrambled state. Every row verifies the tripartite trace identity to below $4 \times 10^{-15}$ and confirms $\|\Delta_M\|_{\op} \ge I(A:C|B)$.
+Figure~\ref{fig:boundary-cmi} and Table~\ref{tab:tripartite-cmi} test Theorem~\ref{thm:markov-cmi} on contiguous blocks $A, B, C$ of an $L = 8$ spin chain across three transverse-field Ising Gibbs states and the full-rank depolarized eight-qubit ten-layer brickwork state $\rho_{\mathrm{scram}} = (1 - \eta)|\psi_{\mathrm{scram}}\rangle\langle\psi_{\mathrm{scram}}| + \eta I / 2^8$ ($\eta = 0.01$). Across all twelve rows, every marginal ($\rho_{AB}, \rho_{BC}, \rho_B, \rho_{ABC}$) remains strictly positive definite ($\lambda_{\min} > 3 \times 10^{-10}$, and $\lambda_{\min} \ge 7.81 \times 10^{-5}$ in the scrambled state) with zero eigenvalue clamping, every row verifies the tripartite trace identity to below $5 \times 10^{-15}$, and every row confirms $\|\Delta_M\|_{\op} \ge I(A:C|B)$.
 
-Widening the buffer from $|B| = 1$ to $|B| = 3$ suppresses $I(A:C|B)$ by a factor of $12{,}796$ in the thermal state and $1{,}797$ in the gapped state, while driving $\|\Delta_M\|_{\op}$ down by three orders of magnitude. Even in the finite-temperature critical regime, thermal screening cuts $I(A:C|B)$ by a factor of $239$, though substantially more slowly than away from criticality. Under deep scrambling, by contrast, $I(A:C|B)$ remains order unity across every buffer width and pins $\|\Delta_M\|_{\op}$ above $31$, demonstrating directly how volume-law tripartite entanglement obstructs local modular gluing.
+Widening the buffer from $|B| = 1$ to $|B| = 3$ suppresses $I(A:C|B)$ by a factor of $12{,}796$ in the thermal state and $1{,}797$ in the gapped state, while reducing $\|\Delta_M\|_{\op}$ by a factor of $1{,}070$ in the thermal state (three orders of magnitude) and $367$ in the gapped state (over two and a half orders of magnitude). Even in the finite-temperature critical regime, thermal screening cuts $I(A:C|B)$ by a factor of $239$ (and $\|\Delta_M\|_{\op}$ by $136\times$), though substantially more slowly than away from criticality. Under deep scrambling with $\eta = 0.01$, by contrast, $I(A:C|B)$ remains order unity across every buffer width and pins the finite defect norm $\|\Delta_M\|_{\op}$ above $5.26$, demonstrating directly how volume-law tripartite entanglement obstructs local modular gluing.
+\FloatBarrier
