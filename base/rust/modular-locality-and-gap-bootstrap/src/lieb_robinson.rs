@@ -253,7 +253,7 @@ pub fn d4_o6_edges() -> (usize, Vec<(usize, usize)>, Vec<usize>) {
     (6, edges, dists)
 }
 
-/// Evaluates real-time Lieb-Robinson commutator norms `||[Z_0(t), X_v]||_op` on an arbitrary graph.
+/// Evaluates real-time Lieb-Robinson commutator norms `||[Z_0(t), Y_v]||_op` on an arbitrary graph.
 fn run_lr_on_graph(
     name: &str,
     n_sites: usize,

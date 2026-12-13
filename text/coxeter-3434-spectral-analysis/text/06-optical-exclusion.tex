@@ -94,7 +94,7 @@ bounding both the pure Schur and $\rho(A)$-sharpened ceilings uniformly by $\tfr
 \begin{tikzpicture}[scale=1.0]
   % Left Panel (a): S_1..S_5 convergence ladder
   \begin{scope}[xshift=0cm]
-    \begin{scope}[x=1.06cm, y=2.75cm]
+    \begin{scope}[x=1.08cm, y=2.55cm]
       \draw[twZincRule, very thin] (0.7, 0.0) -- (5.25, 0.0);
       \draw[twZincRule, very thin] (0.7, 0.5) -- (5.25, 0.5);
       \draw[twZincRule, very thin] (0.7, 1.0) -- (5.25, 1.0);
@@ -136,11 +136,11 @@ bounding both the pure Schur and $\rho(A)$-sharpened ceilings uniformly by $\tfr
   \end{scope}
 
   % Right Panel (b): Full positive gap I_- union I_+ = (0, 2pi/3] half-gap dichotomy
-  \begin{scope}[xshift=7.30cm]
-    \begin{scope}[x=2.70cm, y=1.00cm]
+  \begin{scope}[xshift=7.45cm]
+    \begin{scope}[x=2.82cm, y=0.88cm]
       % Shaded pole-free upper half-gap I_+ and exclusion ceiling
       \fill[twEmerald!7] (1.0472, 0.0) rectangle (2.0944, 2.8356);
-      \fill[twPink!8] (0.0, 2.8356) rectangle (2.12, 3.08);
+      \fill[twPink!8] (0.0, 2.8356) rectangle (2.12, 3.16);
 
       \draw[twZincRule, very thin] (0, 1.0) -- (2.12, 1.0);
       \draw[twZincRule, very thin] (0, 2.0) -- (2.12, 2.0);
@@ -148,7 +148,7 @@ bounding both the pure Schur and $\rho(A)$-sharpened ceilings uniformly by $\tfr
       \draw[twPink, very thick, dashed] (0, 2.8356) -- (2.12, 2.8356);
 
       \draw[twZincInk, ->, >=Stealth, semithick] (0, 0) -- (2.22, 0) node[right, font=\scriptsize] {$E$};
-      \draw[twZincInk, ->, >=Stealth, semithick] (0, 0) -- (0, 3.20) node[above, font=\scriptsize] {$\|H_{\mathrm{sym}}(E)\|$};
+      \draw[twZincInk, ->, >=Stealth, semithick] (0, 0) -- (0, 3.32) node[above, font=\scriptsize] {$\|H_{\mathrm{sym}}(E)\|$};
 
       \draw[twZincInk] (0.0000, 0) -- (0.0000, -0.09) node[below, font=\scriptsize] {$0$};
       \draw[twZincInk] (0.3491, 0) -- (0.3491, -0.09) node[below, font=\scriptsize] {$\pi/9$};
@@ -159,16 +159,16 @@ bounding both the pure Schur and $\rho(A)$-sharpened ceilings uniformly by $\tfr
         \draw[twZincInk] (0, \y) -- (-0.05, \y) node[left, font=\scriptsize] {$\y$};
       }
 
-      % Pure Schur curve (dashed zinc) from results.json, clipped cleanly at y = 3.06
+      % Pure Schur curve (dashed zinc) from results.json, clipped cleanly at y = 3.12
       \draw[twZinc, thick, dashed] plot[smooth] coordinates {
-        (0.3230, 3.0600) (0.3491, 2.8356) (0.5000, 1.9582) (0.7500, 1.2702) (1.0472, 0.8660)
+        (0.3180, 3.1200) (0.3491, 2.8356) (0.5000, 1.9582) (0.7500, 1.2702) (1.0472, 0.8660)
         (1.3011, 0.6692) (1.5549, 0.8065) (1.8088, 1.0484) (2.0944, 2.0207)
       };
       \fill[twZinc] (0.3491, 2.8356) circle (1.5pt);
 
       % rho(A)-sharpened curve (solid blue)
       \draw[twBlue, very thick] plot[smooth] coordinates {
-        (0.2540, 3.0600) (0.2726, 2.8356) (0.3491, 2.1763) (0.5000, 1.4696) (0.7500, 0.9171) (1.0472, 0.5857)
+        (0.2490, 3.1200) (0.2726, 2.8356) (0.3491, 2.1763) (0.5000, 1.4696) (0.7500, 0.9171) (1.0472, 0.5857)
         (1.3011, 0.4189) (1.5549, 0.5708) (1.8088, 0.8225) (2.0944, 2.0207)
       };
       \fill[twBlue] (0.2726, 2.8356) circle (1.6pt);
@@ -176,31 +176,31 @@ bounding both the pure Schur and $\rho(A)$-sharpened ceilings uniformly by $\tfr
 
       % B_3 exact unlumped norm curve (solid violet)
       \draw[twViolet, very thick] plot[smooth] coordinates {
-        (0.1280, 3.0600) (0.1402, 2.8356) (0.2000, 2.1504) (0.2500, 1.7917) (0.3491, 1.3413)
+        (0.1250, 3.1200) (0.1402, 2.8356) (0.2000, 2.1504) (0.2500, 1.7917) (0.3491, 1.3413)
         (0.5000, 0.9504) (0.7500, 0.5955) (1.0472, 0.3441)
         (1.3011, 0.1821) (1.5549, 0.3060) (1.8088, 0.4763) (2.0944, 0.8660)
       };
       \fill[twViolet] (0.1402, 2.8356) circle (1.7pt);
       \fill[twViolet] (2.0944, 0.8660) circle (1.5pt);
 
-      % Clean non-overlapping region labels and frameless legend ordered top-to-bottom
-      \node[twPink, font=\scriptsize, anchor=east, fill=white, inner sep=1pt] at (2.08, 2.66) {$\tfrac{1}{2}\cot(\pi/18) = 2.836$};
-      \node[twZinc, font=\scriptsize, anchor=center, fill=white, inner sep=1pt] at (0.68, 2.66) {$I_-$};
-      \node[twEmerald, font=\scriptsize, anchor=west, fill=white, inner sep=1pt] at (1.10, 2.66) {$I_+$};
+      % Clean non-overlapping ceiling label, region tags, and frameless legend ordered top-to-bottom
+      \node[twPink, font=\scriptsize, anchor=east, fill=white, inner sep=1pt] at (2.11, 3.04) {$\tfrac{1}{2}\cot(\pi/18) = 2.836$};
+      \node[twZinc, font=\scriptsize, anchor=center, fill=white, inner sep=1pt] at (0.68, 2.60) {$I_-$};
+      \node[twEmerald, font=\scriptsize, anchor=center, fill=white, inner sep=1pt] at (1.56, 2.60) {$I_+$};
 
-      \fill[white] (0.76, 1.38) rectangle (1.96, 2.40);
-      \draw[twZinc, thick, dashed] (0.80, 2.24) -- (0.97, 2.24);
-      \node[twZinc, font=\scriptsize, anchor=west] at (0.99, 2.24) {Pure Schur ($\pi/9$)};
-      \draw[twBlue, very thick] (0.80, 1.88) -- (0.97, 1.88);
-      \node[twBlue, font=\scriptsize, anchor=west] at (0.99, 1.88) {$\rho(A)$-sharp ($0.273$)};
-      \draw[twViolet, very thick] (0.80, 1.52) -- (0.97, 1.52);
-      \node[twViolet, font=\scriptsize, anchor=west] at (0.99, 1.52) {$B_3$ exact (pole $0.140$)};
+      \fill[white] (0.78, 1.38) rectangle (1.84, 2.40);
+      \draw[twZinc, thick, dashed] (0.81, 2.24) -- (0.95, 2.24);
+      \node[twZinc, font=\scriptsize, anchor=west] at (0.97, 2.24) {Pure Schur ($\pi/9$)};
+      \draw[twBlue, very thick] (0.81, 1.88) -- (0.95, 1.88);
+      \node[twBlue, font=\scriptsize, anchor=west] at (0.97, 1.88) {$\rho(A)$-sharp ($0.273$)};
+      \draw[twViolet, very thick] (0.81, 1.52) -- (0.95, 1.52);
+      \node[twViolet, font=\scriptsize, anchor=west] at (0.97, 1.52) {$B_3$ exact ($0.140$)};
 
-      \node[twZincInk, font=\footnotesize\bfseries] at (1.06, -0.88) {(b) Half-gap Herglotz dichotomy};
+      \node[twZincInk, font=\footnotesize\bfseries] at (1.06, -0.92) {(b) Half-gap Herglotz dichotomy};
     \end{scope}
   \end{scope}
 \end{tikzpicture}
-\caption{(a) Monotone convergence of the $W(F_4)$-quotiented suffix-automaton bounds $[L_k, U_k]$ across $S_1$ through $S_5$ into $[11.332, 11.444]$ around $1 + \sqrt{109} \approx 11.440$. (b) Exact $W(F_4)$-symmetric non-radial bounds on $H_{\mathrm{sym}}(E)$ across $(0, 2\pi/3]$: on $I_+$, algebraic cancellation caps both Schur ceilings at $7/(2\sqrt{3}) = 2.021 < 2.836$; on $I_-$, $\rho(A) \le U_5$ pushes exclusion below $\pi/9$ to $0.273$ while $B_3$ crosses a genuine bound-state pole at $0.140$.}
+\caption{(a) Monotone convergence of the $W(F_4)$-quotiented suffix-automaton bounds $[L_k, U_k]$ across $S_1$ through $S_5$ into $[11.332, 11.444]$ around $1 + \sqrt{109} \approx 11.440$. (b) Exact $W(F_4)$-symmetric non-radial bounds on $H_{\mathrm{sym}}(E)$ across $(0, 2\pi/3]$: on $I_+$, algebraic cancellation caps both Schur ceilings at $7/(2\sqrt{3}) = 2.021 < 2.836$, while on $I_-$, $\rho(A) \le U_5$ pushes exclusion below $\pi/9$ to $0.273$ and $B_3$ crosses a genuine bound-state pole at $0.140$.}
 \label{fig:automaton-and-herglotz}
 \end{figure}
 
@@ -224,5 +224,5 @@ Infinite $W(\Gamma_{24})$ (pure Schur) & $\infty$ & $\le 2.020726$ & $\ge -2.020
 \end{tabular}
 \end{table}
 
-Figure~\ref{fig:automaton-and-herglotz}(b) and Table~\ref{tab:nonradial-balls} summarize the audit across $200$ inclusive sample points spanning both branches of $I_+$ (including exact analytic endpoints $\pi/3$, $2\pi/3^-$, $-2\pi/3$, and $-\pi/3^-$) together with the $I_-$ crossing analysis \cite{pollard2026work}. Across $100\%$ of $I_+$, all three infinite-graph criteria (pure Schur, $\rho(A)$-sharpened Herglotz, and centered disk) clear $\tfrac{1}{2}\cot(\pi/18) = 2.835641$, with unlumped real-symmetric Lanczos on $B_1$ (dense cross-check error $1.11 \times 10^{-15}$), $B_2$, and $B_3$ confirming $\|H_{\mathrm{sym}}(E)\| \le 0.866025$ and $\sigma_{\min}(I - K_{\mathrm{BS}}(E)) \in [0.865306, 1.285575]$. Inside $I_-$, $\rho(A) \le U_5$ tightens the certified floor from $\pi/9 = 0.349066$ to $0.272615$, while $B_1$ through $B_3$ witness genuine bound-state crossings converging inside $(0.065503, 0.272615)$. Both the infinite-graph bounds and finite-ball diagnostics apply strictly to the one-body decoupled $12$-line walk $U_0$ under $M = I + (\zeta_{18} - 1) P_s$, leaving unreduced two-body tensor-product walks $U_0^{\otimes 2}$ and inter-line coin mixing as open problems.
+Figure~\ref{fig:automaton-and-herglotz}(b) and Table~\ref{tab:nonradial-balls} summarize the audit across $200$ inclusive sample points spanning both branches of $I_+$ (including exact analytic endpoints $\pi/3$, $2\pi/3^-$, $-2\pi/3$, and $-\pi/3^-$) together with the $I_-$ crossing analysis \cite{pollard2026work}. Across $100\%$ of $I_+$, pure Schur, $\rho(A)$-sharpened Herglotz, and centered-disk criteria all clear $\tfrac{1}{2}\cot(\pi/18) = 2.835641$, with unlumped real-symmetric Lanczos on $B_1$ (dense error $1.11 \times 10^{-15}$), $B_2$, and $B_3$ confirming $\|H_{\mathrm{sym}}(E)\| \le 0.866025$ and $\sigma_{\min}(I - K_{\mathrm{BS}}(E)) \in [0.865306, 1.285575]$, while $B_1$ through $B_3$ witness genuine $I_-$ bound-state poles converging inside $(0.065503, 0.272615)$. Both the infinite-graph bounds and finite-ball diagnostics apply strictly to the one-body decoupled $12$-line walk $U_0$ under $M = I + (\zeta_{18} - 1) P_s$, leaving two-body tensor-product walks $U_0^{\otimes 2}$ and inter-line coin mixing open.
 \FloatBarrier

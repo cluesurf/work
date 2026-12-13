@@ -12,6 +12,7 @@ build/
 *.log
 *.out
 *.synctex.gz
+*.thm
 *.toc
 tmp/
 .env

@@ -882,7 +882,7 @@ pub fn audit_modular_decompositions() -> Vec<ModularDecompRow> {
     }
 
     // 2. Dynamical quench on L = 8 non-integrable tilted-field Ising chain from a strictly full-rank
-    // local product Neel thermal state rho(0) = \otimes_i exp(-h_0 (-1)^i Z_i) / (2 cosh h_0)
+    // local product Neel thermal state rho(0) = \otimes_i exp(+h_0 (-1)^i Z_i) / (2 cosh h_0)
     // with h_0 = 1.0 (purely 1-body K_A(0) at t = 0 and strictly positive definite for all t >= 0).
     {
         let n_sites = 8usize;
