@@ -1,0 +1,20 @@
+[package]
+name = "coxeter-3434-spectral-analysis"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Horospherical Radon and Helgason-Fourier analysis, suffix-automaton spectral-radius bounds, and non-radial Herglotz-Cayley resolvent audits on the 4D hyperbolic {3,4,3,4} Coxeter group"
+
+[dependencies]
+base.workspace = true
+coxeter-3434 = { path = "../coxeter-3434" }
+cyclotomic9 = { path = "../cyclotomic9" }
+clap.workspace = true
+nalgebra.workspace = true
+num-bigint.workspace = true
+num-complex.workspace = true
+num-rational.workspace = true
+num-traits.workspace = true
+serde.workspace = true
+serde_json.workspace = true
