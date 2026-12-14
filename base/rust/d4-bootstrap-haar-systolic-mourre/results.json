@@ -16,11 +16,9 @@
           "d4_su2_lower_rational": "5550383/72881000",
           "d4_su2_upper": 0.6356668929622087,
           "d4_su2_upper_rational": "702253/1104750",
-          "d4_uinf_ldlt_verified": true,
-          "d4_uinf_lower": 0.1136335865317898,
-          "d4_uinf_lower_rational": "6223257/54766000",
-          "d4_uinf_upper": 0.8558883674981477,
-          "d4_uinf_upper_rational": "866373/1012250",
+          "d4_un_ldlt_verified": true,
+          "d4_un_upper": 0.8558883674981477,
+          "d4_un_upper_rational": "866373/1012250",
           "single_plaquette_ldlt_verified": true,
           "single_plaquette_su2_exact_u1": 0.0993399296509686,
           "single_plaquette_su2_lower": 0.09672545969244171,
@@ -30,11 +28,9 @@
           "z4_su2_lower_rational": "15845283/186026000",
           "z4_su2_upper": 0.5542519083969466,
           "z4_su2_upper_rational": "72607/131000",
-          "z4_uinf_ldlt_verified": true,
-          "z4_uinf_lower": 0.1460006020987442,
-          "z4_uinf_lower_rational": "1697403/11626000",
-          "z4_uinf_upper": 0.8131424608355091,
-          "z4_uinf_upper_rational": "4982937/6128000"
+          "z4_un_ldlt_verified": true,
+          "z4_un_upper": 0.8131424608355091,
+          "z4_un_upper_rational": "4982937/6128000"
         },
         {
           "beta": 0.8,
@@ -47,11 +43,9 @@
           "d4_su2_lower_rational": "45409871/440054000",
           "d4_su2_upper": 0.7927285557853754,
           "d4_su2_upper_rational": "1628859/2054750",
-          "d4_uinf_ldlt_verified": true,
-          "d4_uinf_lower": 0.1262473178300441,
-          "d4_uinf_lower_rational": "13344089/105698000",
-          "d4_uinf_upper": 0.9249271028037384,
-          "d4_uinf_upper_rational": "123709/133750",
+          "d4_un_ldlt_verified": true,
+          "d4_un_upper": 0.9249271028037384,
+          "d4_un_upper_rational": "123709/133750",
           "single_plaquette_ldlt_verified": true,
           "single_plaquette_su2_exact_u1": 0.19487127575981172,
           "single_plaquette_su2_lower": 0.1846559450783875,
@@ -61,11 +55,9 @@
           "z4_su2_lower_rational": "36139781/282944000",
           "z4_su2_upper": 0.7351957040572792,
           "z4_su2_upper_rational": "308047/419000",
-          "z4_uinf_ldlt_verified": true,
-          "z4_uinf_lower": 0.17117095631090595,
-          "z4_uinf_lower_rational": "7342207/42894000",
-          "z4_uinf_upper": 0.9012490465926049,
-          "z4_uinf_upper_rational": "5435433/6031000"
+          "z4_un_ldlt_verified": true,
+          "z4_un_upper": 0.9012490465926049,
+          "z4_un_upper_rational": "5435433/6031000"
         },
         {
           "beta": 1.0,
@@ -78,11 +70,9 @@
           "d4_su2_lower_rational": "185468/1689125",
           "d4_su2_upper": 0.8299312039312039,
           "d4_su2_upper_rational": "168891/203500",
-          "d4_uinf_ldlt_verified": true,
-          "d4_uinf_lower": 0.12885483870967743,
-          "d4_uinf_lower_rational": "7989/62000",
-          "d4_uinf_upper": 0.9394563155267099,
-          "d4_uinf_upper_rational": "1881731/2003000",
+          "d4_un_ldlt_verified": true,
+          "d4_un_upper": 0.9394563155267099,
+          "d4_un_upper_rational": "1881731/2003000",
           "single_plaquette_ldlt_verified": true,
           "single_plaquette_su2_exact_u1": 0.24019372387008975,
           "single_plaquette_su2_lower": 0.2247447523461518,
@@ -92,11 +82,9 @@
           "z4_su2_lower_rational": "229630299/1646662000",
           "z4_su2_upper": 0.7807812803103783,
           "z4_su2_upper_rational": "1609971/2062000",
-          "z4_uinf_ldlt_verified": true,
-          "z4_uinf_lower": 0.17659156672377688,
-          "z4_uinf_lower_rational": "1855271/10506000",
-          "z4_uinf_upper": 0.9201378737541528,
-          "z4_uinf_upper_rational": "553923/602000"
+          "z4_un_ldlt_verified": true,
+          "z4_un_upper": 0.9201378737541528,
+          "z4_un_upper_rational": "553923/602000"
         },
         {
           "beta": 1.5,
@@ -109,11 +97,9 @@
           "d4_su2_lower_rational": "501863239/4216742000",
           "d4_su2_upper": 0.8827872023809524,
           "d4_su2_upper_rational": "593233/672000",
-          "d4_uinf_ldlt_verified": true,
-          "d4_uinf_lower": 0.1323801038774041,
-          "d4_uinf_lower_rational": "5148527/38892000",
-          "d4_uinf_upper": 0.9592060293137908,
-          "d4_uinf_upper_rational": "5759073/6004000",
+          "d4_un_ldlt_verified": true,
+          "d4_un_upper": 0.9592060293137908,
+          "d4_un_upper_rational": "5759073/6004000",
           "single_plaquette_ldlt_verified": true,
           "single_plaquette_su2_exact_u1": 0.3441440070687609,
           "single_plaquette_su2_lower": 0.3135525719865436,
@@ -123,11 +109,9 @@
           "z4_su2_lower_rational": "244951377/1561342000",
           "z4_su2_upper": 0.8471320289378494,
           "z4_su2_upper_rational": "5152257/6082000",
-          "z4_uinf_ldlt_verified": true,
-          "z4_uinf_lower": 0.18406399895724712,
-          "z4_uinf_lower_rational": "1412139/7672000",
-          "z4_uinf_upper": 0.9459914577324162,
-          "z4_uinf_upper_rational": "8527167/9014000"
+          "z4_un_ldlt_verified": true,
+          "z4_un_upper": 0.9459914577324162,
+          "z4_un_upper_rational": "8527167/9014000"
         },
         {
           "beta": 2.0,
@@ -140,11 +124,9 @@
           "d4_su2_lower_rational": "128664207/1039076000",
           "d4_su2_upper": 0.9106399601891018,
           "d4_su2_upper_rational": "1829931/2009500",
-          "d4_uinf_ldlt_verified": true,
-          "d4_uinf_lower": 0.13416471341534403,
-          "d4_uinf_lower_rational": "6914581/51538000",
-          "d4_uinf_upper": 0.9692431892026994,
-          "d4_uinf_upper_rational": "1938971/2000500",
+          "d4_un_ldlt_verified": true,
+          "d4_un_upper": 0.9692431892026994,
+          "d4_un_upper_rational": "1938971/2000500",
           "single_plaquette_ldlt_verified": true,
           "single_plaquette_su2_exact_u1": 0.43312742672231175,
           "single_plaquette_su2_lower": 0.3874256765529984,
@@ -154,11 +136,9 @@
           "z4_su2_lower_rational": "83927921/503786000",
           "z4_su2_upper": 0.8827872023809524,
           "z4_su2_upper_rational": "593233/672000",
-          "z4_uinf_ldlt_verified": true,
-          "z4_uinf_lower": 0.18791474791583962,
-          "z4_uinf_lower_rational": "1893429/10076000",
-          "z4_uinf_upper": 0.9592060293137908,
-          "z4_uinf_upper_rational": "5759073/6004000"
+          "z4_un_ldlt_verified": true,
+          "z4_un_upper": 0.9592060293137908,
+          "z4_un_upper_rational": "5759073/6004000"
         },
         {
           "beta": 3.0,
@@ -171,11 +151,9 @@
           "d4_su2_lower_rational": "131863771/1023218000",
           "d4_su2_upper": 0.9394563155267099,
           "d4_su2_upper_rational": "1881731/2003000",
-          "d4_uinf_ldlt_verified": true,
-          "d4_uinf_lower": 0.13596437311256898,
-          "d4_uinf_lower_rational": "10445327/76824000",
-          "d4_uinf_upper": 0.9793887314552425,
-          "d4_uinf_upper_rational": "5875353/5999000",
+          "d4_un_ldlt_verified": true,
+          "d4_un_upper": 0.9793887314552425,
+          "d4_un_upper_rational": "5875353/5999000",
           "single_plaquette_ldlt_verified": true,
           "single_plaquette_su2_exact_u1": 0.5679236493072665,
           "single_plaquette_su2_lower": 0.4999994583336493,
@@ -185,11 +163,9 @@
           "z4_su2_lower_rational": "257882669/1458734000",
           "z4_su2_upper": 0.9201378737541528,
           "z4_su2_upper_rational": "553923/602000",
-          "z4_uinf_ldlt_verified": true,
-          "z4_uinf_lower": 0.19184845430107528,
-          "z4_uinf_lower_rational": "570941/2976000",
-          "z4_uinf_upper": 0.9726130232041745,
-          "z4_uinf_upper_rational": "17520651/18014000"
+          "z4_un_ldlt_verified": true,
+          "z4_un_upper": 0.9726130232041745,
+          "z4_un_upper_rational": "17520651/18014000"
         },
         {
           "beta": 4.0,
@@ -202,11 +178,9 @@
           "d4_su2_lower_rational": "534148017/4063874000",
           "d4_su2_upper": 0.9542280504558511,
           "d4_su2_upper_rational": "955063/1000875",
-          "d4_uinf_ldlt_verified": true,
-          "d4_uinf_lower": 0.13686999422174778,
-          "d4_uinf_lower_rational": "27950769/204214000",
-          "d4_uinf_upper": 0.9845021883206202,
-          "d4_uinf_upper_rational": "984133/999625",
+          "d4_un_ldlt_verified": true,
+          "d4_un_upper": 0.9845021883206202,
+          "d4_un_upper_rational": "984133/999625",
           "single_plaquette_ldlt_verified": true,
           "single_plaquette_su2_exact_u1": 0.6580472673593596,
           "single_plaquette_su2_lower": 0.5797947933573037,
@@ -216,11 +190,9 @@
           "z4_su2_lower_rational": "130405779/715534000",
           "z4_su2_upper": 0.9394563155267099,
           "z4_su2_upper_rational": "1881731/2003000",
-          "z4_uinf_ldlt_verified": true,
-          "z4_uinf_lower": 0.19384813535209836,
-          "z4_uinf_lower_rational": "3815319/19682000",
-          "z4_uinf_upper": 0.9793887314552425,
-          "z4_uinf_upper_rational": "5875353/5999000"
+          "z4_un_ldlt_verified": true,
+          "z4_un_upper": 0.9793887314552425,
+          "z4_un_upper_rational": "5875353/5999000"
         },
         {
           "beta": 5.0,
@@ -233,11 +205,9 @@
           "d4_su2_lower_rational": "537624309/4040006000",
           "d4_su2_upper": 0.963207896051974,
           "d4_su2_upper_rational": "1927379/2001000",
-          "d4_uinf_ldlt_verified": true,
-          "d4_uinf_lower": 0.1374151265182583,
-          "d4_uinf_lower_rational": "35049377/255062000",
-          "d4_uinf_upper": 0.987583208395802,
-          "d4_uinf_upper_rational": "329359/333500",
+          "d4_un_ldlt_verified": true,
+          "d4_un_upper": 0.987583208395802,
+          "d4_un_upper_rational": "329359/333500",
           "single_plaquette_ldlt_verified": true,
           "single_plaquette_su2_exact_u1": 0.719340581364313,
           "single_plaquette_su2_lower": 0.6384747851597107,
@@ -247,11 +217,9 @@
           "z4_su2_lower_rational": "8187003/44086000",
           "z4_su2_upper": 0.9512542457542458,
           "z4_su2_upper_rational": "1904411/2002000",
-          "z4_uinf_ldlt_verified": true,
-          "z4_uinf_lower": 0.19505888956929987,
-          "z4_uinf_lower_rational": "1911187/9798000",
-          "z4_uinf_upper": 0.9834773257752584,
-          "z4_uinf_upper_rational": "5898897/5998000"
+          "z4_un_ldlt_verified": true,
+          "z4_un_upper": 0.9834773257752584,
+          "z4_un_upper_rational": "5898897/5998000"
         },
         {
           "beta": 6.0,
@@ -264,11 +232,9 @@
           "d4_su2_lower_rational": "270114761/2013178000",
           "d4_su2_upper": 0.9692431892026994,
           "d4_su2_upper_rational": "1938971/2000500",
-          "d4_uinf_ldlt_verified": true,
-          "d4_uinf_lower": 0.13777955721490798,
-          "d4_uinf_lower_rational": "4206961/30534000",
-          "d4_uinf_upper": 0.9896426488962932,
-          "d4_uinf_upper_rational": "594033/600250",
+          "d4_un_ldlt_verified": true,
+          "d4_un_upper": 0.9896426488962932,
+          "d4_un_upper_rational": "594033/600250",
           "single_plaquette_ldlt_verified": true,
           "single_plaquette_su2_exact_u1": 0.7627260757491956,
           "single_plaquette_su2_lower": 0.6831657006221454,
@@ -278,11 +244,9 @@
           "z4_su2_lower_rational": "131469831/699764000",
           "z4_su2_upper": 0.9592060293137908,
           "z4_su2_upper_rational": "5759073/6004000",
-          "z4_uinf_ldlt_verified": true,
-          "z4_uinf_lower": 0.1958706802349406,
-          "z4_uinf_lower_rational": "5735877/29284000",
-          "z4_uinf_upper": 0.9862125791754639,
-          "z4_uinf_upper_rational": "8874927/8999000"
+          "z4_un_ldlt_verified": true,
+          "z4_un_upper": 0.9862125791754639,
+          "z4_un_upper_rational": "8874927/8999000"
         }
       ],
       "d4_triangles_incident_per_site": 96,
@@ -1276,9 +1240,11 @@
           "b_inf": 4.795831523312719,
           "band_edge_2b": 9.591663046625438,
           "defect_tail_norm_from_site_16": 0.0,
-          "defect_tail_norm_from_site_3": 5.0242958677880805e-15,
+          "defect_tail_norm_from_site_3": 5.891509130072236e-15,
           "defect_tail_norm_from_site_8": 0.0,
           "interior_commutator_identity_max_err": 1.7763568394002505e-15,
+          "k_left_cutoff": 3,
+          "k_tail_operator_norm": 4.3361052924746955e-15,
           "max_abs_coupling_defect_at_tail": 0.0,
           "max_abs_eigenvalue": 9.209063093147789,
           "operator_name": "bethe_24_radial",
@@ -1286,53 +1252,60 @@
           "window_checks": [
             {
               "e_max": 2.3979157616563596,
-              "empirical_min_eig_shifted_commutator": 18.78895543581373,
+              "empirical_min_eig_nontautological": 18.78895543581373,
               "frac_of_band_edge": 0.25,
               "interior_subspace_dim": 2,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 17.984368212422698
+              "theoretical_c0_floor": 17.984368212422698,
+              "theoretical_c0_minus_tail_floor": 17.984368212422694
             },
             {
               "e_max": 4.795831523312719,
-              "empirical_min_eig_shifted_commutator": 15.830445943952684,
+              "empirical_min_eig_nontautological": 15.830445943952684,
               "frac_of_band_edge": 0.5,
               "interior_subspace_dim": 4,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 14.387494569938157
+              "theoretical_c0_floor": 14.387494569938157,
+              "theoretical_c0_minus_tail_floor": 14.387494569938154
             },
             {
               "e_max": 7.193747284969079,
-              "empirical_min_eig_shifted_commutator": 10.88276768764895,
+              "empirical_min_eig_nontautological": 10.882767687648947,
               "frac_of_band_edge": 0.75,
               "interior_subspace_dim": 6,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 8.392705165797258
+              "theoretical_c0_floor": 8.392705165797258,
+              "theoretical_c0_minus_tail_floor": 8.392705165797254
             },
             {
               "e_max": 8.632496741962894,
-              "empirical_min_eig_shifted_commutator": 5.543586369063391,
+              "empirical_min_eig_nontautological": 5.543586369063376,
               "frac_of_band_edge": 0.9,
               "interior_subspace_dim": 8,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 3.644831957717668
+              "theoretical_c0_floor": 3.644831957717668,
+              "theoretical_c0_minus_tail_floor": 3.6448319577176638
             },
             {
               "e_max": 9.112079894294165,
-              "empirical_min_eig_shifted_commutator": 5.543586369063391,
+              "empirical_min_eig_nontautological": 5.543586369063376,
               "frac_of_band_edge": 0.95,
               "interior_subspace_dim": 8,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 1.8703742940919634
+              "theoretical_c0_floor": 1.8703742940919634,
+              "theoretical_c0_minus_tail_floor": 1.870374294091959
             }
           ]
         },
         {
           "b_inf": 4.795831523312719,
           "band_edge_2b": 9.591663046625438,
-          "defect_tail_norm_from_site_16": 8.881784197001252e-15,
-          "defect_tail_norm_from_site_3": 2.8310469436315394e-14,
-          "defect_tail_norm_from_site_8": 2.6526664461577948e-14,
+          "defect_tail_norm_from_site_16": 1.2560739669470201e-14,
+          "defect_tail_norm_from_site_3": 3.222019477394343e-14,
+          "defect_tail_norm_from_site_8": 3.0664673470028113e-14,
           "interior_commutator_identity_max_err": 1.2434497875801753e-14,
+          "k_left_cutoff": 3,
+          "k_tail_operator_norm": 1.9197255721330532e-14,
           "max_abs_coupling_defect_at_tail": 0.0,
           "max_abs_eigenvalue": 9.485436628208857,
           "operator_name": "bethe_24_radial",
@@ -1340,53 +1313,60 @@
           "window_checks": [
             {
               "e_max": 2.3979157616563596,
-              "empirical_min_eig_shifted_commutator": 18.226219416144204,
+              "empirical_min_eig_nontautological": 18.226219416144207,
               "frac_of_band_edge": 0.25,
               "interior_subspace_dim": 4,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 17.984368212422698
+              "theoretical_c0_floor": 17.984368212422698,
+              "theoretical_c0_minus_tail_floor": 17.98436821242268
             },
             {
               "e_max": 4.795831523312719,
-              "empirical_min_eig_shifted_commutator": 16.60496739205985,
+              "empirical_min_eig_nontautological": 16.604967392059844,
               "frac_of_band_edge": 0.5,
               "interior_subspace_dim": 6,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 14.387494569938157
+              "theoretical_c0_floor": 14.387494569938157,
+              "theoretical_c0_minus_tail_floor": 14.387494569938138
             },
             {
               "e_max": 7.193747284969079,
-              "empirical_min_eig_shifted_commutator": 8.835289902637198,
+              "empirical_min_eig_nontautological": 8.8352899026372,
               "frac_of_band_edge": 0.75,
               "interior_subspace_dim": 12,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 8.392705165797258
+              "theoretical_c0_floor": 8.392705165797258,
+              "theoretical_c0_minus_tail_floor": 8.392705165797238
             },
             {
               "e_max": 8.632496741962894,
-              "empirical_min_eig_shifted_commutator": 6.052558497326612,
+              "empirical_min_eig_nontautological": 6.0525584973266096,
               "frac_of_band_edge": 0.9,
               "interior_subspace_dim": 14,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 3.644831957717668
+              "theoretical_c0_floor": 3.644831957717668,
+              "theoretical_c0_minus_tail_floor": 3.644831957717649
             },
             {
               "e_max": 9.112079894294165,
-              "empirical_min_eig_shifted_commutator": 3.586511357968048,
+              "empirical_min_eig_nontautological": 3.586511357968042,
               "frac_of_band_edge": 0.95,
               "interior_subspace_dim": 16,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 1.8703742940919634
+              "theoretical_c0_floor": 1.8703742940919634,
+              "theoretical_c0_minus_tail_floor": 1.8703742940919443
             }
           ]
         },
         {
           "b_inf": 4.795831523312719,
           "band_edge_2b": 9.591663046625438,
-          "defect_tail_norm_from_site_16": 3.8796218980226547e-14,
-          "defect_tail_norm_from_site_3": 4.8841738066824975e-14,
-          "defect_tail_norm_from_site_8": 4.7829871682254534e-14,
+          "defect_tail_norm_from_site_16": 4.14314051144892e-14,
+          "defect_tail_norm_from_site_3": 5.096008339855392e-14,
+          "defect_tail_norm_from_site_8": 4.999111268755843e-14,
           "interior_commutator_identity_max_err": 1.2434497875801753e-14,
+          "k_left_cutoff": 3,
+          "k_tail_operator_norm": 2.043251169514484e-14,
           "max_abs_coupling_defect_at_tail": 0.0,
           "max_abs_eigenvalue": 9.542736235671217,
           "operator_name": "bethe_24_radial",
@@ -1394,53 +1374,60 @@
           "window_checks": [
             {
               "e_max": 2.3979157616563596,
-              "empirical_min_eig_shifted_commutator": 18.74112129292938,
+              "empirical_min_eig_nontautological": 18.741121292929382,
               "frac_of_band_edge": 0.25,
               "interior_subspace_dim": 4,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 17.984368212422698
+              "theoretical_c0_floor": 17.984368212422698,
+              "theoretical_c0_minus_tail_floor": 17.984368212422677
             },
             {
               "e_max": 4.795831523312719,
-              "empirical_min_eig_shifted_commutator": 15.446352897255366,
+              "empirical_min_eig_nontautological": 15.446352897255366,
               "frac_of_band_edge": 0.5,
               "interior_subspace_dim": 10,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 14.387494569938157
+              "theoretical_c0_floor": 14.387494569938157,
+              "theoretical_c0_minus_tail_floor": 14.387494569938136
             },
             {
               "e_max": 7.193747284969079,
-              "empirical_min_eig_shifted_commutator": 10.050703664630788,
+              "empirical_min_eig_nontautological": 10.050703664630788,
               "frac_of_band_edge": 0.75,
               "interior_subspace_dim": 16,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 8.392705165797258
+              "theoretical_c0_floor": 8.392705165797258,
+              "theoretical_c0_minus_tail_floor": 8.392705165797237
             },
             {
               "e_max": 8.632496741962894,
-              "empirical_min_eig_shifted_commutator": 4.498238109352722,
+              "empirical_min_eig_nontautological": 4.498238109352716,
               "frac_of_band_edge": 0.9,
               "interior_subspace_dim": 22,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 3.644831957717668
+              "theoretical_c0_floor": 3.644831957717668,
+              "theoretical_c0_minus_tail_floor": 3.644831957717648
             },
             {
               "e_max": 9.112079894294165,
-              "empirical_min_eig_shifted_commutator": 2.9688017078266093,
+              "empirical_min_eig_nontautological": 2.9688017078266107,
               "frac_of_band_edge": 0.95,
               "interior_subspace_dim": 24,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 1.8703742940919634
+              "theoretical_c0_floor": 1.8703742940919634,
+              "theoretical_c0_minus_tail_floor": 1.870374294091943
             }
           ]
         },
         {
           "b_inf": 4.795831523312719,
           "band_edge_2b": 9.591663046625438,
-          "defect_tail_norm_from_site_16": 8.561597707971124e-14,
-          "defect_tail_norm_from_site_3": 9.061161239896513e-14,
-          "defect_tail_norm_from_site_8": 9.007022565361366e-14,
+          "defect_tail_norm_from_site_16": 8.669640537499696e-14,
+          "defect_tail_norm_from_site_3": 9.163315707304015e-14,
+          "defect_tail_norm_from_site_8": 9.109784148334714e-14,
           "interior_commutator_identity_max_err": 2.3092638912203256e-14,
+          "k_left_cutoff": 3,
+          "k_tail_operator_norm": 3.515152382242165e-14,
           "max_abs_coupling_defect_at_tail": 0.0,
           "max_abs_eigenvalue": 9.563642982452734,
           "operator_name": "bethe_24_radial",
@@ -1448,53 +1435,60 @@
           "window_checks": [
             {
               "e_max": 2.3979157616563596,
-              "empirical_min_eig_shifted_commutator": 18.485213950453723,
+              "empirical_min_eig_nontautological": 18.485213950453712,
               "frac_of_band_edge": 0.25,
               "interior_subspace_dim": 6,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 17.984368212422698
+              "theoretical_c0_floor": 17.984368212422698,
+              "theoretical_c0_minus_tail_floor": 17.984368212422662
             },
             {
               "e_max": 4.795831523312719,
-              "empirical_min_eig_shifted_commutator": 14.79135990811791,
+              "empirical_min_eig_nontautological": 14.791359908117913,
               "frac_of_band_edge": 0.5,
               "interior_subspace_dim": 14,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 14.387494569938157
+              "theoretical_c0_floor": 14.387494569938157,
+              "theoretical_c0_minus_tail_floor": 14.387494569938122
             },
             {
               "e_max": 7.193747284969079,
-              "empirical_min_eig_shifted_commutator": 9.203942716849198,
+              "empirical_min_eig_nontautological": 9.203942716849204,
               "frac_of_band_edge": 0.75,
               "interior_subspace_dim": 22,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 8.392705165797258
+              "theoretical_c0_floor": 8.392705165797258,
+              "theoretical_c0_minus_tail_floor": 8.392705165797222
             },
             {
               "e_max": 8.632496741962894,
-              "empirical_min_eig_shifted_commutator": 3.763769046408484,
+              "empirical_min_eig_nontautological": 3.763769046408488,
               "frac_of_band_edge": 0.9,
               "interior_subspace_dim": 30,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 3.644831957717668
+              "theoretical_c0_floor": 3.644831957717668,
+              "theoretical_c0_minus_tail_floor": 3.644831957717633
             },
             {
               "e_max": 9.112079894294165,
-              "empirical_min_eig_shifted_commutator": 2.670591136903045,
+              "empirical_min_eig_nontautological": 2.6705911369030435,
               "frac_of_band_edge": 0.95,
               "interior_subspace_dim": 32,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 1.8703742940919634
+              "theoretical_c0_floor": 1.8703742940919634,
+              "theoretical_c0_minus_tail_floor": 1.8703742940919283
             }
           ]
         },
         {
           "b_inf": 4.795831523312719,
           "band_edge_2b": 9.591663046625438,
-          "defect_tail_norm_from_site_16": 1.5695396888336962e-13,
-          "defect_tail_norm_from_site_3": 1.5973389470763056e-13,
-          "defect_tail_norm_from_site_8": 1.594274078263239e-13,
-          "interior_commutator_identity_max_err": 4.440892098500626e-14,
+          "defect_tail_norm_from_site_16": 1.664286156408211e-13,
+          "defect_tail_norm_from_site_3": 1.6905281090341803e-13,
+          "defect_tail_norm_from_site_8": 1.687632487305794e-13,
+          "interior_commutator_identity_max_err": 4.796163466380676e-14,
+          "k_left_cutoff": 3,
+          "k_tail_operator_norm": 6.289222153203847e-14,
           "max_abs_coupling_defect_at_tail": 0.0,
           "max_abs_eigenvalue": 9.578983101519338,
           "operator_name": "bethe_24_radial",
@@ -1502,43 +1496,48 @@
           "window_checks": [
             {
               "e_max": 2.3979157616563596,
-              "empirical_min_eig_shifted_commutator": 18.16864633142776,
+              "empirical_min_eig_nontautological": 18.16864633142776,
               "frac_of_band_edge": 0.25,
               "interior_subspace_dim": 10,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 17.984368212422698
+              "theoretical_c0_floor": 17.984368212422698,
+              "theoretical_c0_minus_tail_floor": 17.984368212422634
             },
             {
               "e_max": 4.795831523312719,
-              "empirical_min_eig_shifted_commutator": 14.936952429342663,
+              "empirical_min_eig_nontautological": 14.936952429342664,
               "frac_of_band_edge": 0.5,
               "interior_subspace_dim": 20,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 14.387494569938157
+              "theoretical_c0_floor": 14.387494569938157,
+              "theoretical_c0_minus_tail_floor": 14.387494569938095
             },
             {
               "e_max": 7.193747284969079,
-              "empirical_min_eig_shifted_commutator": 9.331026956633595,
+              "empirical_min_eig_nontautological": 9.3310269566336,
               "frac_of_band_edge": 0.75,
               "interior_subspace_dim": 32,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 8.392705165797258
+              "theoretical_c0_floor": 8.392705165797258,
+              "theoretical_c0_minus_tail_floor": 8.392705165797196
             },
             {
               "e_max": 8.632496741962894,
-              "empirical_min_eig_shifted_commutator": 3.8256435268315623,
+              "empirical_min_eig_nontautological": 3.825643526831573,
               "frac_of_band_edge": 0.9,
               "interior_subspace_dim": 44,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 3.644831957717668
+              "theoretical_c0_floor": 3.644831957717668,
+              "theoretical_c0_minus_tail_floor": 3.644831957717605
             },
             {
               "e_max": 9.112079894294165,
-              "empirical_min_eig_shifted_commutator": 2.3809105909819546,
+              "empirical_min_eig_nontautological": 2.38091059098196,
               "frac_of_band_edge": 0.95,
               "interior_subspace_dim": 48,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 1.8703742940919634
+              "theoretical_c0_floor": 1.8703742940919634,
+              "theoretical_c0_minus_tail_floor": 1.8703742940919006
             }
           ]
         }
@@ -1550,9 +1549,11 @@
           "b_inf": 5.322382300606006,
           "band_edge_2b": 10.644764601212012,
           "defect_tail_norm_from_site_16": 0.0,
-          "defect_tail_norm_from_site_3": 0.010366710478261165,
+          "defect_tail_norm_from_site_3": 0.010366842809426268,
           "defect_tail_norm_from_site_8": 0.0,
-          "interior_commutator_identity_max_err": 0.05628883035313059,
+          "interior_commutator_identity_max_err": 0.010484920989469515,
+          "k_left_cutoff": 6,
+          "k_tail_operator_norm": 0.00028534246909643683,
           "max_abs_coupling_defect_at_tail": 1.2215145339666833e-8,
           "max_abs_eigenvalue": 10.185728597464465,
           "operator_name": "steinberg_3434_radial",
@@ -1560,53 +1561,60 @@
           "window_checks": [
             {
               "e_max": 2.661191150303003,
-              "empirical_min_eig_shifted_commutator": 20.88249284471826,
+              "empirical_min_eig_nontautological": 20.882427873053324,
               "frac_of_band_edge": 0.25,
               "interior_subspace_dim": 2,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 19.958933627272522
+              "theoretical_c0_floor": 19.958933627272522,
+              "theoretical_c0_minus_tail_floor": 19.958648284803427
             },
             {
               "e_max": 5.322382300606006,
-              "empirical_min_eig_shifted_commutator": 17.793744029704335,
+              "empirical_min_eig_nontautological": 17.793655704155476,
               "frac_of_band_edge": 0.5,
               "interior_subspace_dim": 4,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 15.967146901818017
+              "theoretical_c0_floor": 15.967146901818017,
+              "theoretical_c0_minus_tail_floor": 15.96686155934892
             },
             {
               "e_max": 7.9835734509090095,
-              "empirical_min_eig_shifted_commutator": 12.479692242278537,
+              "empirical_min_eig_nontautological": 12.479680533987207,
               "frac_of_band_edge": 0.75,
               "interior_subspace_dim": 6,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 9.314169026060508
+              "theoretical_c0_floor": 9.314169026060508,
+              "theoretical_c0_minus_tail_floor": 9.313883683591412
             },
             {
               "e_max": 9.580288141090811,
-              "empirical_min_eig_shifted_commutator": 6.509368290709516,
+              "empirical_min_eig_nontautological": 6.509329660347636,
               "frac_of_band_edge": 0.9,
               "interior_subspace_dim": 8,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 4.045010548460562
+              "theoretical_c0_floor": 4.045010548460562,
+              "theoretical_c0_minus_tail_floor": 4.044725205991465
             },
             {
               "e_max": 10.11252637115141,
-              "empirical_min_eig_shifted_commutator": 6.509368290709516,
+              "empirical_min_eig_nontautological": 6.509329660347636,
               "frac_of_band_edge": 0.95,
               "interior_subspace_dim": 8,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 2.0757290972363447
+              "theoretical_c0_floor": 2.0757290972363447,
+              "theoretical_c0_minus_tail_floor": 2.075443754767248
             }
           ]
         },
         {
           "b_inf": 5.322382300606006,
           "band_edge_2b": 10.644764601212012,
-          "defect_tail_norm_from_site_16": 1.3322676295501878e-13,
+          "defect_tail_norm_from_site_16": 1.2752967915429242e-12,
           "defect_tail_norm_from_site_3": 0.010366845385583863,
-          "defect_tail_norm_from_site_8": 1.1479840704121074e-6,
-          "interior_commutator_identity_max_err": 5.057907047856247e-6,
+          "defect_tail_norm_from_site_8": 1.1479840704128088e-6,
+          "interior_commutator_identity_max_err": 6.82104635885139e-7,
+          "k_left_cutoff": 16,
+          "k_tail_operator_norm": 1.2689957513396532e-12,
           "max_abs_coupling_defect_at_tail": 1.509903313490213e-14,
           "max_abs_eigenvalue": 10.521700214641978,
           "operator_name": "steinberg_3434_radial",
@@ -1614,53 +1622,60 @@
           "window_checks": [
             {
               "e_max": 2.661191150303003,
-              "empirical_min_eig_shifted_commutator": 20.266086388437596,
+              "empirical_min_eig_nontautological": 20.266086388437294,
               "frac_of_band_edge": 0.25,
               "interior_subspace_dim": 4,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 19.958933627272522
+              "theoretical_c0_floor": 19.958933627272522,
+              "theoretical_c0_minus_tail_floor": 19.958933627271254
             },
             {
               "e_max": 5.322382300606006,
-              "empirical_min_eig_shifted_commutator": 16.092753908293535,
+              "empirical_min_eig_nontautological": 16.092753908293524,
               "frac_of_band_edge": 0.5,
               "interior_subspace_dim": 8,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 15.967146901818017
+              "theoretical_c0_floor": 15.967146901818017,
+              "theoretical_c0_minus_tail_floor": 15.967146901816749
             },
             {
               "e_max": 7.9835734509090095,
-              "empirical_min_eig_shifted_commutator": 10.02307654547547,
+              "empirical_min_eig_nontautological": 10.02307654547533,
               "frac_of_band_edge": 0.75,
               "interior_subspace_dim": 12,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 9.314169026060508
+              "theoretical_c0_floor": 9.314169026060508,
+              "theoretical_c0_minus_tail_floor": 9.31416902605924
             },
             {
               "e_max": 9.580288141090811,
-              "empirical_min_eig_shifted_commutator": 4.120006231567746,
+              "empirical_min_eig_nontautological": 4.120006231567521,
               "frac_of_band_edge": 0.9,
               "interior_subspace_dim": 16,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 4.045010548460562
+              "theoretical_c0_floor": 4.045010548460562,
+              "theoretical_c0_minus_tail_floor": 4.045010548459293
             },
             {
               "e_max": 10.11252637115141,
-              "empirical_min_eig_shifted_commutator": 4.120006231567746,
+              "empirical_min_eig_nontautological": 4.120006231567521,
               "frac_of_band_edge": 0.95,
               "interior_subspace_dim": 16,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 2.0757290972363447
+              "theoretical_c0_floor": 2.0757290972363447,
+              "theoretical_c0_minus_tail_floor": 2.0757290972350755
             }
           ]
         },
         {
           "b_inf": 5.322382300606006,
           "band_edge_2b": 10.644764601212012,
-          "defect_tail_norm_from_site_16": 7.374863168638559e-12,
+          "defect_tail_norm_from_site_16": 7.87951818793108e-12,
           "defect_tail_norm_from_site_3": 0.010366845385583863,
-          "defect_tail_norm_from_site_8": 1.1479840704357894e-6,
-          "interior_commutator_identity_max_err": 1.9475532297974496e-10,
+          "defect_tail_norm_from_site_8": 1.1479840704391424e-6,
+          "interior_commutator_identity_max_err": 2.4301449741415126e-11,
+          "k_left_cutoff": 16,
+          "k_tail_operator_norm": 4.73513358617245e-12,
           "max_abs_coupling_defect_at_tail": 1.509903313490213e-14,
           "max_abs_eigenvalue": 10.588847549345697,
           "operator_name": "steinberg_3434_radial",
@@ -1668,53 +1683,60 @@
           "window_checks": [
             {
               "e_max": 2.661191150303003,
-              "empirical_min_eig_shifted_commutator": 19.978229342242777,
+              "empirical_min_eig_nontautological": 19.978229342242123,
               "frac_of_band_edge": 0.25,
               "interior_subspace_dim": 6,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 19.958933627272522
+              "theoretical_c0_floor": 19.958933627272522,
+              "theoretical_c0_minus_tail_floor": 19.958933627267786
             },
             {
               "e_max": 5.322382300606006,
-              "empirical_min_eig_shifted_commutator": 17.231241857404196,
+              "empirical_min_eig_nontautological": 17.231241857403365,
               "frac_of_band_edge": 0.5,
               "interior_subspace_dim": 10,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 15.967146901818017
+              "theoretical_c0_floor": 15.967146901818017,
+              "theoretical_c0_minus_tail_floor": 15.967146901813281
             },
             {
               "e_max": 7.9835734509090095,
-              "empirical_min_eig_shifted_commutator": 11.300926962913328,
+              "empirical_min_eig_nontautological": 11.300926962912918,
               "frac_of_band_edge": 0.75,
               "interior_subspace_dim": 16,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 9.314169026060508
+              "theoretical_c0_floor": 9.314169026060508,
+              "theoretical_c0_minus_tail_floor": 9.314169026055772
             },
             {
               "e_max": 9.580288141090811,
-              "empirical_min_eig_shifted_commutator": 5.102416162511953,
+              "empirical_min_eig_nontautological": 5.102416162511623,
               "frac_of_band_edge": 0.9,
               "interior_subspace_dim": 22,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 4.045010548460562
+              "theoretical_c0_floor": 4.045010548460562,
+              "theoretical_c0_minus_tail_floor": 4.045010548455827
             },
             {
               "e_max": 10.11252637115141,
-              "empirical_min_eig_shifted_commutator": 3.376223918187861,
+              "empirical_min_eig_nontautological": 3.3762239181875464,
               "frac_of_band_edge": 0.95,
               "interior_subspace_dim": 24,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 2.0757290972363447
+              "theoretical_c0_floor": 2.0757290972363447,
+              "theoretical_c0_minus_tail_floor": 2.0757290972316094
             }
           ]
         },
         {
           "b_inf": 5.322382300606006,
           "band_edge_2b": 10.644764601212012,
-          "defect_tail_norm_from_site_16": 7.884663539424706e-12,
+          "defect_tail_norm_from_site_16": 7.88526971931733e-12,
           "defect_tail_norm_from_site_3": 0.010366845385583863,
-          "defect_tail_norm_from_site_8": 1.147984070439178e-6,
+          "defect_tail_norm_from_site_8": 1.1479840704391822e-6,
           "interior_commutator_identity_max_err": 3.936406756110955e-12,
+          "k_left_cutoff": 16,
+          "k_tail_operator_norm": 4.735143835756299e-12,
           "max_abs_coupling_defect_at_tail": 6.039613253960852e-14,
           "max_abs_eigenvalue": 10.612967755631843,
           "operator_name": "steinberg_3434_radial",
@@ -1722,53 +1744,60 @@
           "window_checks": [
             {
               "e_max": 2.661191150303003,
-              "empirical_min_eig_shifted_commutator": 20.529594123223273,
+              "empirical_min_eig_nontautological": 20.529594123222974,
               "frac_of_band_edge": 0.25,
               "interior_subspace_dim": 6,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 19.958933627272522
+              "theoretical_c0_floor": 19.958933627272522,
+              "theoretical_c0_minus_tail_floor": 19.958933627267786
             },
             {
               "e_max": 5.322382300606006,
-              "empirical_min_eig_shifted_commutator": 16.49156905729094,
+              "empirical_min_eig_nontautological": 16.491569057290587,
               "frac_of_band_edge": 0.5,
               "interior_subspace_dim": 14,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 15.967146901818017
+              "theoretical_c0_floor": 15.967146901818017,
+              "theoretical_c0_minus_tail_floor": 15.967146901813281
             },
             {
               "e_max": 7.9835734509090095,
-              "empirical_min_eig_shifted_commutator": 10.326176279500439,
+              "empirical_min_eig_nontautological": 10.32617627950007,
               "frac_of_band_edge": 0.75,
               "interior_subspace_dim": 22,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 9.314169026060508
+              "theoretical_c0_floor": 9.314169026060508,
+              "theoretical_c0_minus_tail_floor": 9.314169026055772
             },
             {
               "e_max": 9.580288141090811,
-              "empirical_min_eig_shifted_commutator": 4.250551883013781,
+              "empirical_min_eig_nontautological": 4.250551883013898,
               "frac_of_band_edge": 0.9,
               "interior_subspace_dim": 30,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 4.045010548460562
+              "theoretical_c0_floor": 4.045010548460562,
+              "theoretical_c0_minus_tail_floor": 4.045010548455827
             },
             {
               "e_max": 10.11252637115141,
-              "empirical_min_eig_shifted_commutator": 3.0202046855502602,
+              "empirical_min_eig_nontautological": 3.0202046855499187,
               "frac_of_band_edge": 0.95,
               "interior_subspace_dim": 32,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 2.0757290972363447
+              "theoretical_c0_floor": 2.0757290972363447,
+              "theoretical_c0_minus_tail_floor": 2.0757290972316094
             }
           ]
         },
         {
           "b_inf": 5.322382300606006,
           "band_edge_2b": 10.644764601212012,
-          "defect_tail_norm_from_site_16": 5.890964658503684e-11,
+          "defect_tail_norm_from_site_16": 6.266213543374218e-11,
           "defect_tail_norm_from_site_3": 0.010366845385583863,
-          "defect_tail_norm_from_site_8": 1.1479840719235965e-6,
-          "interior_commutator_identity_max_err": 1.6759926779741363e-11,
+          "defect_tail_norm_from_site_8": 1.1479840721222911e-6,
+          "interior_commutator_identity_max_err": 1.77298176140539e-11,
+          "k_left_cutoff": 16,
+          "k_tail_operator_norm": 2.288776468452053e-11,
           "max_abs_coupling_defect_at_tail": 1.3677947663381929e-13,
           "max_abs_eigenvalue": 10.630479845410886,
           "operator_name": "steinberg_3434_radial",
@@ -1776,43 +1805,48 @@
           "window_checks": [
             {
               "e_max": 2.661191150303003,
-              "empirical_min_eig_shifted_commutator": 20.177758507265818,
+              "empirical_min_eig_nontautological": 20.177758507261842,
               "frac_of_band_edge": 0.25,
               "interior_subspace_dim": 10,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 19.958933627272522
+              "theoretical_c0_floor": 19.958933627272522,
+              "theoretical_c0_minus_tail_floor": 19.958933627249635
             },
             {
               "e_max": 5.322382300606006,
-              "empirical_min_eig_shifted_commutator": 16.627029931647122,
+              "empirical_min_eig_nontautological": 16.627029931644323,
               "frac_of_band_edge": 0.5,
               "interior_subspace_dim": 20,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 15.967146901818017
+              "theoretical_c0_floor": 15.967146901818017,
+              "theoretical_c0_minus_tail_floor": 15.967146901795129
             },
             {
               "e_max": 7.9835734509090095,
-              "empirical_min_eig_shifted_commutator": 9.337351040615006,
+              "empirical_min_eig_nontautological": 9.337351040616445,
               "frac_of_band_edge": 0.75,
               "interior_subspace_dim": 34,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 9.314169026060508
+              "theoretical_c0_floor": 9.314169026060508,
+              "theoretical_c0_minus_tail_floor": 9.31416902603762
             },
             {
               "e_max": 9.580288141090811,
-              "empirical_min_eig_shifted_commutator": 4.295559846224104,
+              "empirical_min_eig_nontautological": 4.29555984622227,
               "frac_of_band_edge": 0.9,
               "interior_subspace_dim": 44,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 4.045010548460562
+              "theoretical_c0_floor": 4.045010548460562,
+              "theoretical_c0_minus_tail_floor": 4.045010548437674
             },
             {
               "e_max": 10.11252637115141,
-              "empirical_min_eig_shifted_commutator": 2.676676162105916,
+              "empirical_min_eig_nontautological": 2.676676162105829,
               "frac_of_band_edge": 0.95,
               "interior_subspace_dim": 48,
               "passes_mourre_bound": true,
-              "theoretical_c0_floor": 2.0757290972363447
+              "theoretical_c0_floor": 2.0757290972363447,
+              "theoretical_c0_minus_tail_floor": 2.0757290972134568
             }
           ]
         }
@@ -1837,5 +1871,5 @@
       "steinberg_subdominant_decay_rate": 0.11657017056797012
     }
   },
-  "payload_sha256": "7df73c8fd647ec53e43dc6524942d8a1223dcb72f089883c60d30511f4c1f098"
+  "payload_sha256": "eac243a5c2b3fd4d290b6a919b865264e928c3312778940aacd689ad7e5ffbe3"
 }

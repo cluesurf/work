@@ -1154,6 +1154,182 @@ private theorem multidimensional_knabe_bootstrap {V C D : ℕ}
   rw [hDiv, div_le_iff₀ hAdjR]
   linarith
 
+/-- General site-weighted overlapping-block Knabe bootstrap inequality for vertex-indexed
+    projectors `H = ∑ x, P x` and weighted blocks `H_c^(w) = ∑ x, w c x • P x` (covering both
+    unweighted balls and peak-normalized linear-cone blocks `0 ≤ w c x ≤ 1`, where `γ_w` is the
+    gap of the weighted block `H_c^(w)`). -/
+private theorem multidimensional_weighted_knabe_bootstrap {V C D : ℕ}
+    (adj : Fin V → Fin V → Bool)
+    (P : Fin V → Matrix (Fin D) (Fin D) ℝ)
+    (w : Fin C → Fin V → ℝ)
+    (s_1 w_0 w_1 γ_w : ℝ)
+    (hw1Pos : 0 < w_1) (hs1Pos : 0 < s_1)
+    (hSym : ∀ x, (P x)ᵀ = P x)
+    (hId : ∀ x, P x * P x = P x)
+    (hComm : ∀ x y, x ≠ y → adj x y = false → P x * P y = P y * P x)
+    (hSumW : ∀ x, ∑ c : Fin C, w c x = s_1)
+    (hSumW2 : ∀ x, ∑ c : Fin C, (w c x) ^ 2 = w_0)
+    (hAdjW : ∀ x y, x ≠ y → adj x y = true → ∑ c : Fin C, w c x * w c y = w_1)
+    (hNonAdjW : ∀ x y, x ≠ y → adj x y = false → ∑ c : Fin C, w c x * w c y ≤ w_1)
+    (ψ : Fin D → ℝ)
+    (hLocGap : ∀ c : Fin C,
+      γ_w * dotProduct ψ ((∑ x : Fin V, w c x • P x).mulVec ψ) ≤
+        dotProduct ψ (((∑ x : Fin V, w c x • P x) * (∑ y : Fin V, w c y • P y)).mulVec ψ)) :
+    let H : Matrix (Fin D) (Fin D) ℝ := ∑ x : Fin V, P x
+    (s_1 / w_1) * (γ_w - (w_0 - w_1) / s_1) * dotProduct ψ (H.mulVec ψ) ≤
+      dotProduct ψ ((H * H).mulVec ψ) := by
+  intro H
+  have hQuadSum : ∀ (f : Fin V → Matrix (Fin D) (Fin D) ℝ),
+      dotProduct ψ ((∑ x : Fin V, f x).mulVec ψ) = ∑ x : Fin V, dotProduct ψ ((f x).mulVec ψ) := by
+    intro f
+    have hGen : ∀ s : Finset (Fin V),
+        dotProduct ψ ((∑ x ∈ s, f x).mulVec ψ) = ∑ x ∈ s, dotProduct ψ ((f x).mulVec ψ) := by
+      intro s
+      induction s using Finset.induction_on with
+      | empty => simp [Matrix.zero_mulVec, dotProduct_zero]
+      | insert a s ha ih =>
+        rw [Finset.sum_insert ha, Finset.sum_insert ha, Matrix.add_mulVec, dotProduct_add, ih]
+    exact hGen Finset.univ
+  have hQuadSmul : ∀ (a : ℝ) (M : Matrix (Fin D) (Fin D) ℝ),
+      dotProduct ψ ((a • M).mulVec ψ) = a * dotProduct ψ (M.mulVec ψ) := by
+    intro a M
+    rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
+  have hSumLoc :
+      ∑ c : Fin C, dotProduct ψ ((∑ x : Fin V, w c x • P x).mulVec ψ) =
+        s_1 * dotProduct ψ (H.mulVec ψ) := by
+    calc ∑ c : Fin C, dotProduct ψ ((∑ x : Fin V, w c x • P x).mulVec ψ)
+        = ∑ c : Fin C, ∑ x : Fin V, w c x * dotProduct ψ ((P x).mulVec ψ) := by
+            refine Finset.sum_congr rfl fun c _ => ?_
+            rw [hQuadSum]
+            refine Finset.sum_congr rfl fun x _ => hQuadSmul (w c x) (P x)
+      _ = ∑ x : Fin V, (∑ c : Fin C, w c x) * dotProduct ψ ((P x).mulVec ψ) := by
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun x _ => by rw [Finset.sum_mul]
+      _ = ∑ x : Fin V, s_1 * dotProduct ψ ((P x).mulVec ψ) := by
+            refine Finset.sum_congr rfl fun x _ => by rw [hSumW x]
+      _ = s_1 * dotProduct ψ (H.mulVec ψ) := by
+            rw [← Finset.mul_sum, hQuadSum]
+  have hBlkSq : ∀ c : Fin C,
+      dotProduct ψ (((∑ x : Fin V, w c x • P x) * (∑ y : Fin V, w c y • P y)).mulVec ψ) =
+        (∑ x : Fin V, (w c x) ^ 2 * dotProduct ψ ((P x).mulVec ψ)) +
+        ∑ x : Fin V, ∑ y : Fin V,
+          if x = y then 0 else (w c x * w c y) * dotProduct ψ ((P x * P y).mulVec ψ) := by
+    intro c
+    have hProd : (∑ x : Fin V, w c x • P x) * (∑ y : Fin V, w c y • P y) =
+        ∑ x : Fin V, ∑ y : Fin V, (w c x * w c y) • (P x * P y) := by
+      rw [Finset.sum_mul]
+      refine Finset.sum_congr rfl fun x _ => ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun y _ => by
+        rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+    rw [hProd, hQuadSum]
+    have hInner : ∀ x : Fin V,
+        dotProduct ψ ((∑ y : Fin V, (w c x * w c y) • (P x * P y)).mulVec ψ) =
+          (w c x) ^ 2 * dotProduct ψ ((P x).mulVec ψ) +
+          ∑ y : Fin V, if x = y then 0 else (w c x * w c y) * dotProduct ψ ((P x * P y).mulVec ψ) := by
+      intro x
+      rw [hQuadSum]
+      have hSplit := Finset.add_sum_erase (s := Finset.univ)
+        (f := fun y : Fin V => dotProduct ψ (((w c x * w c y) • (P x * P y)).mulVec ψ))
+        (a := x) (Finset.mem_univ x)
+      rw [← hSplit, hQuadSmul, hId x, sq]
+      congr 1
+      have hErase := Finset.add_sum_erase (s := Finset.univ)
+        (f := fun y : Fin V => if x = y then 0 else (w c x * w c y) * dotProduct ψ ((P x * P y).mulVec ψ))
+        (a := x) (Finset.mem_univ x)
+      rw [← hErase]
+      simp only [↓reduceIte, zero_add]
+      refine Finset.sum_congr rfl fun y hy => ?_
+      have hne : x ≠ y := (Finset.mem_erase.mp hy).1.symm
+      simp only [hne, ↓reduceIte, hQuadSmul]
+    simp_rw [hInner, Finset.sum_add_distrib]
+  have hSumSq :
+      ∑ c : Fin C, dotProduct ψ (((∑ x : Fin V, w c x • P x) * (∑ y : Fin V, w c y • P y)).mulVec ψ) =
+        w_0 * dotProduct ψ (H.mulVec ψ) +
+        ∑ x : Fin V, ∑ y : Fin V,
+          if x = y then 0 else (∑ c : Fin C, w c x * w c y) * dotProduct ψ ((P x * P y).mulVec ψ) := by
+    simp_rw [hBlkSq, Finset.sum_add_distrib]
+    congr 1
+    · rw [Finset.sum_comm]
+      calc ∑ x : Fin V, ∑ c : Fin C, (w c x) ^ 2 * dotProduct ψ ((P x).mulVec ψ)
+          = ∑ x : Fin V, (∑ c : Fin C, (w c x) ^ 2) * dotProduct ψ ((P x).mulVec ψ) := by
+              refine Finset.sum_congr rfl fun x _ => by rw [← Finset.sum_mul]
+        _ = ∑ x : Fin V, w_0 * dotProduct ψ ((P x).mulVec ψ) := by
+              refine Finset.sum_congr rfl fun x _ => by rw [hSumW2 x]
+        _ = w_0 * dotProduct ψ (H.mulVec ψ) := by
+              rw [← Finset.mul_sum, hQuadSum]
+    · rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun x _ => ?_
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun y _ => ?_
+      by_cases hxy : x = y
+      · simp [hxy]
+      · simp only [hxy, ↓reduceIte, ← Finset.sum_mul]
+  have hGlobSq :
+      dotProduct ψ ((H * H).mulVec ψ) =
+        dotProduct ψ (H.mulVec ψ) +
+        ∑ x : Fin V, ∑ y : Fin V,
+          if x = y then 0 else dotProduct ψ ((P x * P y).mulVec ψ) := by
+    have h := block_sq_quad_expand P hId Finset.univ ψ
+    simpa only [H, hQuadSum] using h
+  have hDiffNonneg :
+      0 ≤ w_1 * dotProduct ψ ((H * H).mulVec ψ) -
+        (∑ c : Fin C, dotProduct ψ (((∑ x : Fin V, w c x • P x) * (∑ y : Fin V, w c y • P y)).mulVec ψ)) -
+        (w_1 - w_0) * dotProduct ψ (H.mulVec ψ) := by
+    rw [hGlobSq, hSumSq]
+    have hAlg :
+        w_1 * (dotProduct ψ (H.mulVec ψ) +
+            ∑ x : Fin V, ∑ y : Fin V, if x = y then 0 else dotProduct ψ ((P x * P y).mulVec ψ)) -
+          (w_0 * dotProduct ψ (H.mulVec ψ) +
+            ∑ x : Fin V, ∑ y : Fin V,
+              if x = y then 0
+              else (∑ c : Fin C, w c x * w c y) * dotProduct ψ ((P x * P y).mulVec ψ)) -
+          (w_1 - w_0) * dotProduct ψ (H.mulVec ψ) =
+        ∑ x : Fin V, ∑ y : Fin V,
+          if x = y then 0
+          else (w_1 - ∑ c : Fin C, w c x * w c y) * dotProduct ψ ((P x * P y).mulVec ψ) := by
+      rw [mul_add, Finset.mul_sum]
+      simp_rw [Finset.mul_sum]
+      have hSubSum :
+          (∑ x : Fin V, ∑ y : Fin V, w_1 * (if x = y then 0 else dotProduct ψ ((P x * P y).mulVec ψ))) -
+          (∑ x : Fin V, ∑ y : Fin V,
+            if x = y then 0 else (∑ c : Fin C, w c x * w c y) * dotProduct ψ ((P x * P y).mulVec ψ)) =
+          ∑ x : Fin V, ∑ y : Fin V,
+            if x = y then 0 else (w_1 - ∑ c : Fin C, w c x * w c y) * dotProduct ψ ((P x * P y).mulVec ψ) := by
+        rw [← Finset.sum_sub_distrib]
+        refine Finset.sum_congr rfl fun x _ => ?_
+        rw [← Finset.sum_sub_distrib]
+        refine Finset.sum_congr rfl fun y _ => by split_ifs <;> ring
+      linarith
+    rw [hAlg]
+    refine Finset.sum_nonneg fun x _ => Finset.sum_nonneg fun y _ => ?_
+    by_cases hxy : x = y
+    · simp [hxy]
+    · simp only [hxy, ↓reduceIte]
+      cases hA : adj x y with
+      | true => rw [hAdjW x y hxy hA, sub_self, zero_mul]
+      | false =>
+        have hCoeff : 0 ≤ w_1 - ∑ c : Fin C, w c x * w c y := by linarith [hNonAdjW x y hxy hA]
+        exact mul_nonneg hCoeff (commuting_proj_quad_nonneg (P x) (P y) (hSym x) (hId x)
+          (hSym y) (hId y) (hComm x y hxy hA) ψ)
+  have hLocSum :
+      γ_w * (s_1 * dotProduct ψ (H.mulVec ψ)) ≤
+        ∑ c : Fin C, dotProduct ψ (((∑ x : Fin V, w c x • P x) * (∑ y : Fin V, w c y • P y)).mulVec ψ) := by
+    rw [← hSumLoc, Finset.mul_sum]
+    exact Finset.sum_le_sum fun c _ => hLocGap c
+  have hKey : s_1 * (γ_w - (w_0 - w_1) / s_1) * dotProduct ψ (H.mulVec ψ) ≤
+      w_1 * dotProduct ψ ((H * H).mulVec ψ) := by
+    have hs1Ne : s_1 ≠ 0 := ne_of_gt hs1Pos
+    have hRewrite :
+        s_1 * (γ_w - (w_0 - w_1) / s_1) * dotProduct ψ (H.mulVec ψ) =
+          γ_w * (s_1 * dotProduct ψ (H.mulVec ψ)) + (w_1 - w_0) * dotProduct ψ (H.mulVec ψ) := by
+      field_simp [hs1Ne]; ring
+    linarith
+  have hDiv : (s_1 / w_1) * (γ_w - (w_0 - w_1) / s_1) * dotProduct ψ (H.mulVec ψ) =
+      (s_1 * (γ_w - (w_0 - w_1) / s_1) * dotProduct ψ (H.mulVec ψ)) / w_1 := by ring
+  rw [hDiv, div_le_iff₀ hw1Pos]
+  linarith
+
 /-- Number of common `D_4` neighbors `r_c` of `0` and `r_a + r_b`, characterized equivalently by
     `|r_a + r_b - r_c|^2 = 2` (i.e., `r_a · r_c + r_b · r_c = r_a · r_b + 2`). -/
 def d4CommonNeighbors (a b : Fin 24) : ℕ :=
@@ -1186,13 +1362,15 @@ def d4ShellSize (n : ℕ) : ℕ :=
   if n = 0 then 1 else 8 * n * (2 * n ^ 2 + 1)
 
 /-- **Headline Theorem 3:** Higher-dimensional overlapping-block frustration-free Knabe
-    spectral-gap bootstrap, exhaustive `D_4` distance-2 common-neighbor certification (`max λ_2 ≤ 6 < 10`),
-    exact rational star-block thresholds beating hypercubic lattices in `2D`, `3D`, and `4D`
-    (`3/7 < 3/5`, `7/13 < 5/7`, `3/5 < 7/9`), and exact `4D` `D_4` Ehrhart surface-to-volume
-    bound `|S_n| / |B_n| ≤ 4 / n` feeding finite-volume CMI boundary decay.
+    spectral-gap bootstraps (both unweighted ball blocks and peak-normalized site-weighted cone
+    blocks for vertex-indexed projectors `H = ∑ x, P x`), exhaustive `D_4` distance-2 common-neighbor
+    certification (`max λ_2 ≤ 6 < 10`), exact rational star-block thresholds beating hypercubic
+    lattices in `2D`, `3D`, and `4D` (`3/7 < 3/5`, `7/13 < 5/7`, `3/5 < 7/9`), and exact `4D` `D_4`
+    Ehrhart surface-to-volume bound `|S_n| / |B_n| ≤ 4 / n` feeding finite-volume CMI boundary decay.
 
     Scope: Certifies finite-volume frustration-free gap thresholds on arbitrary `d`-dimensional
-    vertex-transitive graphs and `D_4` ball isoperimetry.
+    vertex-transitive graphs (explicitly distinguishing unweighted ball gaps `γ(H_{B_n})` from
+    peak-normalized cone gaps `γ(H_c^{(w)})`) and `D_4` ball isoperimetry.
     Does not prove: Frustration-free parent Hamiltonians for frustrated 4D lattice gauge theories. -/
 theorem thm_bhsm_multidimensional_star_knabe_and_d4_isoperimetry :
     (∀ {V C D : ℕ} (adj : Fin V → Fin V → Bool)
@@ -1212,6 +1390,22 @@ theorem thm_bhsm_multidimensional_star_knabe_and_d4_isoperimetry :
         let H : Matrix (Fin D) (Fin D) ℝ := ∑ x : Fin V, P x
         ((c_ov : ℝ) / (c_adj : ℝ)) * (γ_blk - (1 - (c_adj : ℝ) / (c_ov : ℝ))) *
           dotProduct ψ (H.mulVec ψ) ≤ dotProduct ψ ((H * H).mulVec ψ)) ∧
+    (∀ {V C D : ℕ} (adj : Fin V → Fin V → Bool)
+      (P : Fin V → Matrix (Fin D) (Fin D) ℝ) (w : Fin C → Fin V → ℝ)
+      (s_1 w_0 w_1 γ_w : ℝ),
+      0 < w_1 → 0 < s_1 →
+      (∀ x, (P x)ᵀ = P x) → (∀ x, P x * P x = P x) →
+      (∀ x y, x ≠ y → adj x y = false → P x * P y = P y * P x) →
+      (∀ x, ∑ c : Fin C, w c x = s_1) →
+      (∀ x, ∑ c : Fin C, (w c x) ^ 2 = w_0) →
+      (∀ x y, x ≠ y → adj x y = true → ∑ c : Fin C, w c x * w c y = w_1) →
+      (∀ x y, x ≠ y → adj x y = false → ∑ c : Fin C, w c x * w c y ≤ w_1) →
+      ∀ ψ : Fin D → ℝ,
+        (∀ c, γ_w * dotProduct ψ ((∑ x : Fin V, w c x • P x).mulVec ψ) ≤
+          dotProduct ψ (((∑ x : Fin V, w c x • P x) * (∑ y : Fin V, w c y • P y)).mulVec ψ)) →
+        let H : Matrix (Fin D) (Fin D) ℝ := ∑ x : Fin V, P x
+        (s_1 / w_1) * (γ_w - (w_0 - w_1) / s_1) *
+          dotProduct ψ (H.mulVec ψ) ≤ dotProduct ψ ((H * H).mulVec ψ)) ∧
     (∀ a b : Fin 24,
       (d4DotZ a b = 0 ∨ d4DotZ a b = 1 ∨ d4DotZ a b = 2) → d4CommonNeighbors a b ≤ 6) ∧
     (((3 / 7 : ℚ) < 3 / 5) ∧ ((7 / 13 : ℚ) < 5 / 7) ∧ ((3 / 5 : ℚ) < 7 / 9) ∧
@@ -1223,9 +1417,11 @@ theorem thm_bhsm_multidimensional_star_knabe_and_d4_isoperimetry :
      (∀ (n : ℕ) (C decay I : ℝ), 1 ≤ n → 0 ≤ C → 0 ≤ decay →
        I ≤ C * (d4ShellSize n : ℝ) * decay →
        I / (d4BallVol n : ℝ) ≤ (4 * C / (n : ℝ)) * decay)) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro V C D adj P B c_ov c_adj γ_blk h1 h2 h3 h4 h5 h6 h7 h8 ψ h9
     exact multidimensional_knabe_bootstrap adj P B c_ov c_adj γ_blk h1 h2 h3 h4 h5 h6 h7 h8 ψ h9
+  · intro V C D adj P w s_1 w_0 w_1 γ_w h1 h2 h3 h4 h5 h6 h7 h8 h9 ψ h10
+    exact multidimensional_weighted_knabe_bootstrap adj P w s_1 w_0 w_1 γ_w h1 h2 h3 h4 h5 h6 h7 h8 h9 ψ h10
   · decide
   · norm_num
   · refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
@@ -1611,8 +1807,9 @@ private theorem o41_congruence_trace_mod_p2 {p : ℕ} (hpOdd : p % 2 = 1) (hpGe3
     primes `p ≥ 3` and all finite orders `k ≥ 1` (with `p = 2` counterexample `-I`), plus exact
     `O^+(4, 1; ℤ)` congruence constraints `B^T η + η B + p B^T η B = 0`, `det(g) = 1`,
     `p^2 ∣ (Tr(g) - 5)`, unconditional exclusion of loxodromic `Tr(g) ≤ 5` via `p^4 ∣ Q(1)`
-    (`16 < 81 ≤ p^4`), and exact logarithmic systolic lower bound `Tr(g) ≥ 5 + p^2`,
-    `cosh(ℓ) ≥ 1 + p^2 / 2`, `ℓ > 2 log p`.
+    (where `Q(1) = P_g'(1) = c_4(g - I) = p^4 c_4(B)` is the sum of `4 × 4` principal minors of `g - I`,
+    contradicting `0 < -Q(1) ≤ 16 < 81 ≤ p^4`), and exact logarithmic systolic lower bound
+    `Tr(g) ≥ 5 + p^2`, `cosh(ℓ) ≥ 1 + p^2 / 2`, `ℓ > 2 log p`.
 
     Scope: Applies to every principal congruence subgroup `Γ(p) ⊂ O^+(4, 1; ℤ)` for odd primes
     `p ≥ 3`, including the cusped right-angled 24-cell tower `ℍ^4 / Γ_{24}(p)`.
@@ -1922,16 +2119,18 @@ private theorem etaPhi_mul_etaPhiInv : etaPhi * etaPhiInv = (1 : Matrix (Fin 5) 
     apply ZPhi.ext <;>
     simp [etaPhiInv, etaPhi, Matrix.mul_apply, Fin.sum_univ_five]
 
-/-- **Headline Theorem 5:** Exact closed 120-cell hyperbolic congruence tower over `ℤ[φ]`
-    (`φ^2 = φ + 1`): nonvanishing integer Galois norm `|N(x)| ≥ 1` on nonzero `ℤ[φ]`, exact
-    congruence trace divisibility `Tr(g) - 5 ∈ p^2 ℤ[φ]` for all odd primes `p ≥ 3` and
-    `g = 1 + p B ∈ O^+(η_φ; ℤ[φ])`, absence of parabolics via the compact Galois conjugate
-    `σ(g) ∈ SO(5)` (`0 < 5 - σ(Tr(g)) ≤ 8`), and the doubled logarithmic systole floor
-    `Tr(g) ≥ 5 + p^4 / 8`, `cosh(ℓ) ≥ 1 + p^4 / 16`.
+/-- **Headline Theorem 5:** Exact closed cocompact hyperbolic congruence tower over `ℤ[φ]`
+    (`φ^2 = φ + 1`) in the commensurability class of the right-angled 120-cell honeycomb
+    `{5, 3, 3, 4}` (whose native reflection form `diag(-φ, 2, 2, 2, 2)` obeys the identical proof
+    for odd `p ≥ 3` since `gcd(2, p) = 1`): nonvanishing integer Galois norm `|N(x)| ≥ 1` on
+    nonzero `ℤ[φ]`, exact congruence trace divisibility `Tr(g) - 5 ∈ p^2 ℤ[φ]` for all odd primes
+    `p ≥ 3` and `g = 1 + p B ∈ O^+(η_φ; ℤ[φ])`, absence of parabolics via the compact Galois
+    conjugate `σ(g) ∈ SO(5)` (`0 < 5 - σ(Tr(g)) ≤ 8`), and universal systolic floor
+    `Tr(g) ≥ 5 + p^4 / 8`, `cosh(ℓ) ≥ 1 + p^4 / 16` (`ℓ > 4 log p - log 8`).
 
     Scope: Applies to every principal congruence subgroup `Γ(p) ⊂ O^+(η_φ; ℤ[φ])` for odd primes
-    `p ≥ 3`, proving cocompactness (zero parabolics) and `Ω(4 log p)` systolic growth.
-    Does not prove: Exact shortest-geodesic length equality in the 120-cell tower (establishes
+    `p ≥ 3`, proving cocompactness (zero parabolics) and universal `4 log p - log 8` systolic growth.
+    Does not prove: Exact shortest-geodesic length equality in the golden-ring tower (establishes
     the unconditional universal lower bound). -/
 theorem thm_bhsm_closed_120cell_golden_ring_congruence_systole :
     (∀ x : ZPhi, x ≠ 0 → 1 ≤ |x.norm|) ∧
@@ -2221,18 +2420,32 @@ noncomputable def bethe24Defect (ψ : ℕ → ℝ) (n : ℕ) : ℝ :=
   (bethe24Jacobi (mourreB ψ) n - mourreB (bethe24Jacobi ψ) n) -
     (92 * ψ n - bethe24Jacobi (bethe24Jacobi ψ) n) / Real.sqrt 23
 
+/-- Exact Steinberg shell-growth transfer matrix `M_st = [[15, 11, 9], [4, 4, 3], [0, 1, 2]]`. -/
+def steinbergMatrix : Matrix (Fin 3) (Fin 3) ℝ :=
+  !![15, 11, 9; 4, 4, 3; 0, 1, 2]
+
+/-- Exact asymptotic Steinberg inward degree `d_in(λ) = ((λ + 1)/(λ - 1))^2` and radial hopping
+    `b_St(λ) = √((24 - d_in(λ)) · d_in(λ))` derived from the stationary eigenvector of `M_st`. -/
+noncomputable def steinbergDin (lam : ℝ) : ℝ :=
+  ((lam + 1) / (lam - 1)) ^ 2
+
+noncomputable def steinbergBInf (lam : ℝ) : ℝ :=
+  Real.sqrt ((24 - steinbergDin lam) * steinbergDin lam)
+
 /-- **Headline Theorem 6:** Exact half-line discrete Mourre algebraic commutator polynomial
     identity `[H_b, B] = (1/b)(4 b^2 I - H_b^2) - 2 b P_0`, exact finite-support quadratic-form
     identity and strict interior Mourre positivity constant `c_0 = (4 b^2 - E_max^2) / b > 0`
     for `0 ≤ E_max < 2 b` (vanishing at band edges `±2 b`), exact rank-3 compact defect support
-    (`n < 3`) for the 24-regular Bethe tree radial Jacobi operator, and exact radial vs non-radial
-    spectral-radius separation `2 √23 < 107 / 10 < 11`.
+    (`n < 3`) for the 24-regular Bethe tree radial Jacobi operator, and exact algebraic enclosure
+    of the `{3,4,3,4}` Steinberg Perron root `λ_* ∈ (18.27, 18.28)` with stationary eigenvector
+    `M_st u = λ_* u`, exact closed form `d_in = ((λ_* + 1)/(λ_* - 1))^2`, and strict radial band
+    ordering `2 √23 < 2 b_∞^{St} < 107 / 10 < 11`.
 
     Scope: Establishes the exact discrete Mourre positive-commutator identity on the radial shell
-    Hilbert space `ℓ^2(ℕ)` for both uniform Bethe trees (`2 √23 ≈ 9.5917`) and asymptotically free
-    Steinberg radial escalators (`2 b_∞ ≈ 10.6448`).
-    Does not prove: A Mourre positive-commutator estimate on the full non-radial Cayley space
-    `ℓ^2(W(Γ_24))` (whose spectral radius sits in `[11, 1193/100]`, strictly above the radial band). -/
+    Hilbert space `ℓ^2(ℕ)` for both uniform Bethe trees (`2 √23 ≈ 9.5917`) and the exact
+    `{3,4,3,4}` Steinberg radial shell escalator (`2 b_∞^{St} ≈ 10.6448 < 10.7`).
+    Does not prove: The non-radial Cayley operator norm lower bound `≥ 11` on `ℓ^2(W(Γ_24))` or
+    a Mourre positive-commutator estimate on the full non-radial space above `10.645`. -/
 theorem thm_bhsm_discrete_mourre_commutator_and_bethe_steinberg_interior :
     (∀ (b : ℝ), b ≠ 0 → ∀ (ψ : ℕ → ℝ) (n : ℕ),
       commHB b ψ n =
@@ -2248,7 +2461,16 @@ theorem thm_bhsm_discrete_mourre_commutator_and_bethe_steinberg_interior :
         (∑ n ∈ Finset.range N, ψ n * commHB b ψ n) + 2 * b * (ψ 0) ^ 2) ∧
     (∀ b : ℝ, b ≠ 0 → (4 * b ^ 2 - (2 * b) ^ 2) / b = 0) ∧
     (∀ (ψ : ℕ → ℝ) (n : ℕ), 3 ≤ n → bethe24Defect ψ n = 0) ∧
-    (2 * Real.sqrt 23 < (107 / 10 : ℝ) ∧ (107 / 10 : ℝ) < 11) := by
+    (∃ lam : ℝ,
+      (1827 / 100 : ℝ) < lam ∧ lam < (1828 / 100 : ℝ) ∧
+      lam ^ 3 - 21 * lam ^ 2 + 51 * lam - 23 = 0 ∧
+      (let u : Fin 3 → ℝ := ![lam ^ 2 - 6 * lam + 5, 4 * lam - 8, 4]
+       steinbergMatrix.mulVec u = lam • u ∧
+       (u 0 + 2 * u 1 + 3 * u 2) / (u 0 + u 1 + u 2) = steinbergDin lam ∧
+       (23 * u 0 + 22 * u 1 + 21 * u 2) / (u 0 + u 1 + u 2) = 24 - steinbergDin lam) ∧
+      2 * Real.sqrt 23 < 2 * steinbergBInf lam ∧
+      2 * steinbergBInf lam < (107 / 10 : ℝ) ∧
+      (107 / 10 : ℝ) < 11) := by
   refine ⟨fun b hb ψ n => commHB_exact_identity hb ψ n, ?_, ?_, ?_, ?_⟩
   · intro b E_max N ψ hb hE0 hELt hN1 hSupp hSpec
     have hC0Pos : 0 < (4 * b ^ 2 - E_max ^ 2) / b := by
@@ -2293,12 +2515,9 @@ theorem thm_bhsm_discrete_mourre_commutator_and_bethe_steinberg_interior :
     have h23Pos : (0 : ℝ) < Real.sqrt 23 := Real.sqrt_pos.mpr (by norm_num)
     have h23Ne : Real.sqrt 23 ≠ 0 := ne_of_gt h23Pos
     have h23Sq : Real.sqrt 23 ^ 2 = 23 := Real.sq_sqrt (by norm_num)
-    -- At n = k + 3 >= 3, bethe24Jacobi and bethe24Jacobi^2 only ever touch indices >= 1,
-    -- where all couplings are strictly √23 (matching freeJacobi (√23))!
     have hAt1 : ∀ (φ : ℕ → ℝ) (m : ℕ), bethe24Jacobi φ (m + 2) = Real.sqrt 23 * (φ (m + 1) + φ (m + 3)) := by
       intro φ m; rfl
     unfold bethe24Defect
-    -- Rewrite k + 3 = (k + 1) + 2 and simplify directly!
     have hMain : bethe24Jacobi (mourreB ψ) (k + 3) =
         Real.sqrt 23 * (mourreB ψ (k + 2) + mourreB ψ (k + 4)) := rfl
     have hMourre : mourreB (bethe24Jacobi ψ) (k + 3) =
@@ -2313,11 +2532,71 @@ theorem thm_bhsm_discrete_mourre_commutator_and_bethe_steinberg_interior :
     ring_nf
     rw [h23Sq]
     ring
-  · refine ⟨?_, by norm_num⟩
-    have hSq : (2 * Real.sqrt 23) ^ 2 < (107 / 10 : ℝ) ^ 2 := by
-      have h23 : Real.sqrt 23 ^ 2 = 23 := Real.sq_sqrt (by norm_num)
+  · let p : ℝ → ℝ := fun x => x ^ 3 - 21 * x ^ 2 + 51 * x - 23
+    have hpCont : ContinuousOn p (Set.Icc (1827 / 100 : ℝ) (1828 / 100)) := by
+      unfold p; fun_prop
+    have hpLo : p (1827 / 100) < 0 := by unfold p; norm_num
+    have hpHi : 0 < p (1828 / 100) := by unfold p; norm_num
+    have hMem : (0 : ℝ) ∈ Set.Icc (p (1827 / 100)) (p (1828 / 100)) :=
+      ⟨le_of_lt hpLo, le_of_lt hpHi⟩
+    obtain ⟨lam, ⟨hLamLo, hLamHi⟩, hRoot⟩ :=
+      intermediate_value_Icc (by norm_num : (1827 / 100 : ℝ) ≤ 1828 / 100) hpCont hMem
+    have hLamGt : (1827 / 100 : ℝ) < lam := lt_of_le_of_ne hLamLo fun hEq => by
+      rw [← hEq] at hRoot; linarith
+    have hLamLt : lam < (1828 / 100 : ℝ) := lt_of_le_of_ne hLamHi fun hEq => by
+      rw [hEq] at hRoot; linarith
+    refine ⟨lam, hLamGt, hLamLt, hRoot, ?_, ?_, ?_, by norm_num⟩
+    · have hSubNe : lam - 1 ≠ 0 := by linarith
+      refine ⟨?_, ?_, ?_⟩
+      · ext i; fin_cases i <;>
+          simp [steinbergMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_three] <;>
+          linarith [hRoot]
+      · unfold steinbergDin
+        simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+          Matrix.head_cons, Matrix.tail_cons]
+        have hDen : lam ^ 2 - 6 * lam + 5 + (4 * lam - 8) + 4 = (lam - 1) ^ 2 := by ring
+        have hNum : lam ^ 2 - 6 * lam + 5 + 2 * (4 * lam - 8) + 3 * 4 = (lam + 1) ^ 2 := by ring
+        rw [hDen, hNum, div_pow]
+      · unfold steinbergDin
+        simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+          Matrix.head_cons, Matrix.tail_cons]
+        have hDen : lam ^ 2 - 6 * lam + 5 + (4 * lam - 8) + 4 = (lam - 1) ^ 2 := by ring
+        have hNum : 23 * (lam ^ 2 - 6 * lam + 5) + 22 * (4 * lam - 8) + 21 * 4 =
+            24 * (lam - 1) ^ 2 - (lam + 1) ^ 2 := by ring
+        rw [hDen, hNum, div_pow]
+        field_simp [hSubNe]
+    · have hSubPos : (0 : ℝ) < lam - 1 := by linarith
+      have hRatLo : (111 / 100 : ℝ) < (lam + 1) / (lam - 1) := by
+        rw [lt_div_iff₀ hSubPos]; linarith
+      have hRatHi : (lam + 1) / (lam - 1) < (1117 / 1000 : ℝ) := by
+        rw [div_lt_iff₀ hSubPos]; linarith
+      have hDinLo : (123 / 100 : ℝ) < steinbergDin lam := by
+        unfold steinbergDin; nlinarith
+      have hDinHi : steinbergDin lam < (125 / 100 : ℝ) := by
+        unfold steinbergDin; nlinarith
+      have hProdPos : 0 ≤ (24 - steinbergDin lam) * steinbergDin lam := by nlinarith
+      have hSqGt : (2 * Real.sqrt 23) ^ 2 < (2 * steinbergBInf lam) ^ 2 := by
+        unfold steinbergBInf
+        rw [mul_pow, mul_pow, Real.sq_sqrt (by norm_num), Real.sq_sqrt hProdPos]
+        nlinarith
+      have hBNonneg : 0 ≤ steinbergBInf lam := Real.sqrt_nonneg _
+      nlinarith [Real.sqrt_nonneg 23]
+    · have hSubPos : (0 : ℝ) < lam - 1 := by linarith
+      have hRatLo : (111 / 100 : ℝ) < (lam + 1) / (lam - 1) := by
+        rw [lt_div_iff₀ hSubPos]; linarith
+      have hRatHi : (lam + 1) / (lam - 1) < (1117 / 1000 : ℝ) := by
+        rw [div_lt_iff₀ hSubPos]; linarith
+      have hDinLo : (123 / 100 : ℝ) < steinbergDin lam := by
+        unfold steinbergDin; nlinarith
+      have hDinHi : steinbergDin lam < (125 / 100 : ℝ) := by
+        unfold steinbergDin; nlinarith
+      have hProdPos : 0 ≤ (24 - steinbergDin lam) * steinbergDin lam := by nlinarith
+      have hSqLt : (2 * steinbergBInf lam) ^ 2 < (107 / 10 : ℝ) ^ 2 := by
+        unfold steinbergBInf
+        rw [mul_pow, Real.sq_sqrt hProdPos]
+        nlinarith
+      have hBNonneg : 0 ≤ steinbergBInf lam := Real.sqrt_nonneg _
       nlinarith
-    nlinarith [Real.sqrt_nonneg 23]
 
 end D4BootstrapHaarSystolicMourre
 end Work

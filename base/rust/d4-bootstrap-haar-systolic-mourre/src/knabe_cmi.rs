@@ -216,21 +216,15 @@ fn audit_lattice(name: &str, max_radius: usize) -> LatticeKnabeSummary {
         let ball_vol = ball.len();
         let shell_sz = ball.iter().filter(|&&(_, d)| d == radius).count();
 
-        // Unweighted autocorrelation: A_unw(y) = |B_0(r) intersect B_y(r)| = #{(u, v) in B^2 : u - v = y}.
-        // Linear cone weight: w(d) = (radius + 1 - d) for d <= radius.
-        // Normalized diagonal weight sum S_1 = sum_{u in B} w(u), quadratic autocorrelation
-        // W(y) = sum_{u, v in B : u - v = y} w(u) w(v), so for H_c^(w) = sum_x w(dist(c, x)) P_x,
-        // sum_c (H_c^(w))^2 = W(0) H + sum_{y != 0} W(y) sum_x P_x P_{x + y}.
-        // Actually wait: with weighted H_c^(w), sum_c H_c^(w) = S_1 H, where S_1 = sum_u w(u),
-        // and sum_c (H_c^(w))^2 = W(0) H + sum_{y != 0} W(y) sum_x P_x P_{x+y} (using P_x^2 = P_x).
-        // Under dominance W(y) <= W(r0) for all non-adjacent y != 0 (dist(0, y) >= 2):
-        //   W(r0) H^2 - sum_c (H_c^(w))^2
-        //     = (W(r0) - W(0)) H + sum_{dist(0,y) >= 2} (W(r0) - W(y)) sum_x P_x P_{x+y}
-        //     >= (W(r0) - W(0)) H.
-        // Substituting sum_c (H_c^(w))^2 >= gamma_w sum_c H_c^(w) = gamma_w S_1 H:
-        //   W(r0) H^2 >= (S_1 gamma_w - (W(0) - W(r0))) H,
-        // so gamma_crit^(w) = (W(0) - W(r0)) / S_1!
-        // Note: when w === 1, S_1 = W(0) = |B|, W(r0) = c_adj, recovering 1 - c_adj / c_ov!
+        // Vertex-indexed site projectors H = sum_v P_v on closed radius-n balls B_n(c).
+        // Unweighted autocorrelation: A_unw(y) = |B_n(0) intersect B_n(y)|, giving
+        //   gamma_crit^(unw)(n) = 1 - c_adj / c_ov
+        // on the unweighted ball block gap gamma(H_{B_n}).
+        // Peak-normalized linear-cone block H_c^(w) = sum_{x in B_n(c)} ((n + 1 - dist(c, x)) / (n + 1)) P_x
+        // satisfies sum_c H_c^(w) = (S_1 / (n + 1)) H and sum_c (H_c^(w))^2 = (W_0 / (n+1)^2) H + ...,
+        // yielding the threshold
+        //   gamma_crit^(lin)(n) = (W_0 - W_1) / ((n + 1) * S_1)
+        // specifically on the peak-normalized cone block gap gamma(H_c^(w)) (NOT on gamma(H_{B_n})).
         let mut unw_auto: BTreeMap<Pt4, usize> = BTreeMap::new();
         let mut lin_auto: BTreeMap<Pt4, u64> = BTreeMap::new();
         let mut s1_lin: u64 = 0;
@@ -283,14 +277,7 @@ fn audit_lattice(name: &str, max_radius: usize) -> LatticeKnabeSummary {
             BigInt::from(c_ov - c_adj),
             BigInt::from(c_ov),
         );
-        // Normalize linear-weighted Hamiltonian by peak weight w(0) = radius + 1 so that
-        // 0 <= w_norm(u) <= 1 (matching standard Knabe spectral normalization H_c^(w) <= H_c^(unw)):
-        // gamma_crit_peak = (W(0) - W(r0)) / ((radius + 1) * S_1) * (radius + 1) ... wait:
-        // If we rescale H_c -> (1 / w_max) H_c, then gamma scales by (1 / w_max),
-        // while (W_0 - W_1) scales by 1/w_max^2 and S_1 scales by 1/w_max,
-        // so gamma_crit^(peak-norm) = (W_0 - W_1) / (w_max * S_1)!
-        // Let's report the exact peak-normalized threshold (0 <= w_norm <= 1, direct apples-to-apples
-        // with unweighted w === 1 where w_max = 1!).
+        // Peak-normalized linear-cone threshold on gamma(H_c^(w)) with max_x w_c(x) = 1.
         let w_max = (radius + 1) as u64;
         let gamma_lin_rat = BigRational::new(
             BigInt::from(w0_lin - w1_lin),
@@ -331,37 +318,10 @@ fn audit_lattice(name: &str, max_radius: usize) -> LatticeKnabeSummary {
     }
 }
 
-/// Exact Ehrhart polynomial of the `4D` `D_4` graph ball (regular 24-cell):
-/// `V_{D_4}(n) = 4 n^4 + 8 n^3 + 8 n^2 + 4 n + 1 = (2 n^2 + 2 n + 1)^2`?
-/// Verified directly against exact BFS! (Check `n = 0..6` below.)
-pub fn d4_ball_ehrhart_candidate(n: usize) -> usize {
-    // Let's check against BFS — actually let's compute exact polynomial via BFS test first,
-    // wait: for the 24-cell (convex hull of {+-e_i +- e_j} = {x in D_4 : |x|_inf <= n, |x|_1 <= 2n}):
-    // Let's check exact Ehrhart polynomial of the 24-cell in D_4!
-    // At n = 0: 1; n = 1: 25; n = 2: 169; n = 3: let's check if (2n^2 + 2n + 1)^2 = 625 or not!
-    // Wait: at n = 3, count lattice points in D_4 with max |x_i| <= 3 and sum |x_i| <= 6:
-    // Actually we can compute exact D_4 ball formula: let's check by exact algebra:
-    // Every point x in D_4 satisfies (x0+x1, x0-x1, x2+x3, x2-x3) in (2Z)^4 or (2Z+1)^4!
-    // WAIT: |x|_inf <= n and |x|_1 <= 2n is NOT a Cartesian product of two 2D l^1 balls!
-    // For example, x = (3, 3, 0, 0) has |x|_inf = 3, |x|_1 = 6, AND u = x0+x1 = 6 (OK).
-    // What about x = (3, 1, 1, 1)? |x|_inf = 3, |x|_1 = 6, u = 4, v = 2, w = 2, t = 0.
-    // What about x = (2, 2, 2, 0)? |x|_inf = 2 <= 3, |x|_1 = 6 <= 6!
-    // Let's use the exact 4D Ehrhart polynomial of the regular 24-cell (4 n^4 + 8 n^3 + ...):
-    // Actually let's check exact values by counting in a fast loop and verify the exact quartic!
-    // For 24-cell: f = (24, 96, 96, 24), normalized 4-vol = 4!
-    // Ehrhart polynomial of a reflexive 4-polytope with f_0=24, f_3=24, vol=4*4!=96?
-    // Wait: by Ehrhart-Macdonald reciprocity E(-n) = E_int(n) = E(n-1) for a reflexive polytope!
-    // Because the 24-cell is a REFLEXIVE 4-polytope in D_4 (every facet is at lattice distance 1 from 0!),
-    // E(n) - E(n-1) = boundary, AND E(-n) = (-1)^4 E_int(n) = E(n-1)!!
-    // Substitute n -> -n in E(n) = a n^4 + b n^3 + c n^2 + d n + 1 = E(n-1) when reversed!
-    // A symmetric quartic satisfying E(-n) = E(n-1) is a polynomial in m = n(n+1)!!
-    // Write E(n) = A m^2 + B m + 1 with m = n(n+1):
-    // At n = 0: m = 0 -> E(0) = 1.
-    // At n = 1: m = 2 -> E(1) = 4 A + 2 B + 1 = 25 => 2 A + B = 12.
-    // At n = 2: m = 6 -> E(2) = 36 A + 6 B + 1 = 169 => 6 A + B = 28.
-    // Subtract: 4 A = 16 => A = 4, B = 4!!
-    // SO E(n) = 4 (n(n+1))^2 + 4 n(n+1) + 1 = (2 n(n+1) + 1)^2 = (2 n^2 + 2 n + 1)^2!!
-    // OH!! EHRHART-MACDONALD RECIPROCITY FOR A REFLEXIVE 4-POLYTOPE PROVES IT UNIQUELY!!
+/// Exact Ehrhart polynomial of the reflexive `4D` `D_4` graph ball (regular 24-cell):
+/// uniquely fixed by Ehrhart-Macdonald reciprocity `E(-n) = E(n - 1)` together with
+/// `E(0) = 1`, `E(1) = 25`, `E(2) = 169`, yielding `E(n) = (2 n^2 + 2 n + 1)^2`.
+pub fn d4_ball_ehrhart(n: usize) -> usize {
     let m = 2 * n * n + 2 * n + 1;
     m * m
 }
@@ -393,6 +353,7 @@ pub fn run_knabe_cmi_audit(smoke: bool) -> KnabeCmiReport {
     let (_, z4_steps) = lattice_steps("Z4");
     let d4_bfs = bfs_distances(&d4_steps, iso_max);
     let z4_bfs = bfs_distances(&z4_steps, iso_max);
+    let r0_d4 = d4_steps[0];
 
     let mut iso_rows = Vec::with_capacity(iso_max);
     for n in 1..=iso_max {
@@ -401,10 +362,31 @@ pub fn run_knabe_cmi_audit(smoke: bool) -> KnabeCmiReport {
         let z4_vol = z4_bfs.values().filter(|&&d| d <= n).count();
         let z4_shell = z4_bfs.values().filter(|&&d| d == n).count();
 
-        let d4_match = d4_vol == d4_ball_ehrhart_candidate(n);
+        let d4_match = d4_vol == d4_ball_ehrhart(n);
         let z4_match = z4_vol == z4_ball_ehrhart(n);
         assert!(d4_match, "D_4 Ehrhart formula mismatch at n={n}: bfs={d4_vol}");
         assert!(z4_match, "Z^4 Ehrhart formula mismatch at n={n}: bfs={z4_vol}");
+
+        // Verify adjacent-ball intersection formula c_adj(n) = |B_n(0) cap B_n(r_0)| = 2 n^2 (2 n^2 + 2 n + 1)
+        // for every radius n < iso_max directly from the BFS distance map.
+        if n < iso_max {
+            let c_adj_bfs = d4_bfs
+                .iter()
+                .filter(|&(p, &d)| {
+                    d <= n
+                        && d4_bfs
+                            .get(&sub_pt(*p, r0_d4))
+                            .copied()
+                            .unwrap_or(usize::MAX)
+                            <= n
+                })
+                .count();
+            let c_adj_formula = 2 * n * n * (2 * n * n + 2 * n + 1);
+            assert_eq!(
+                c_adj_bfs, c_adj_formula,
+                "D_4 c_adj(n) mismatch at n={n}: bfs={c_adj_bfs}, formula={c_adj_formula}"
+            );
+        }
 
         let d4_ratio = (d4_shell as f64) / (d4_vol as f64);
         let z4_ratio = (z4_shell as f64) / (z4_vol as f64);

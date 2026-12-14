@@ -805,7 +805,7 @@ fn audit_higher_perimeter_representatives(tables: &D4SymmetryTables) -> (usize, 
 }
 
 // ============================================================================
-// Part 2: Exact Rational LDL^T Dual Certificates (SU(2) Finite-N & U(inf))
+// Part 2: Exact Rational LDL^T Dual Certificates (Finite-N SU(2) & Universal U(N) Upper)
 // ============================================================================
 
 #[derive(Debug, Clone, Serialize)]
@@ -825,16 +825,12 @@ pub struct CertifiedBootstrapRow {
     pub z4_su2_lower: f64,
     pub z4_su2_upper: f64,
     pub z4_su2_ldlt_verified: bool,
-    pub d4_uinf_lower_rational: String,
-    pub d4_uinf_upper_rational: String,
-    pub d4_uinf_lower: f64,
-    pub d4_uinf_upper: f64,
-    pub d4_uinf_ldlt_verified: bool,
-    pub z4_uinf_lower_rational: String,
-    pub z4_uinf_upper_rational: String,
-    pub z4_uinf_lower: f64,
-    pub z4_uinf_upper: f64,
-    pub z4_uinf_ldlt_verified: bool,
+    pub d4_un_upper_rational: String,
+    pub d4_un_upper: f64,
+    pub d4_un_ldlt_verified: bool,
+    pub z4_un_upper_rational: String,
+    pub z4_un_upper: f64,
+    pub z4_un_ldlt_verified: bool,
     pub single_plaquette_su2_exact_u1: f64,
     pub single_plaquette_su2_lower: f64,
     pub single_plaquette_su2_upper: f64,
@@ -930,53 +926,13 @@ fn certify_su2_lower_ldlt(
     (u_lo, b)
 }
 
-/// Certifies an exact rational lower bound `u_1 >= u_lo > 0` for large-`N` `U(inf)` planar
-/// Makeenko-Migdal on `D_4` (`t_e = 8, k_rp = 6`) or `Z^4` (`t_e = 6, k_rp = 5`).
-/// In the planar large-`N` single-link conditional GWW identity (explicitly using large-`N`
-/// factorization on the staple sum `R_eff = sqrt(t_e (1 + (t_e - 1) w_def))` where the single-link
-/// Gross-Witten-Wadia expectation is `u_GWW(x) = x/2` for `x <= 1` and `1 - 1/(2x)` for `x >= 1`),
-/// the concave lower secant `u_GWW(t_e beta_t) / t_e` yields exact `BigRational` `LDL^T` lower bounds.
-fn certify_uinf_lower_ldlt(
-    beta_t: &BigRational,
-    t_e: i128,
-    k_rp: i128,
-    eps: &BigRational,
-) -> BigRational {
-    let tb = beta_t * BigRational::from_integer(BigInt::from(t_e));
-    let u_gww = if tb <= BigRational::one() {
-        &tb / BigRational::from_integer(BigInt::from(2))
-    } else {
-        BigRational::one() / BigRational::one()
-            - BigRational::one() / (BigRational::from_integer(BigInt::from(2)) * &tb)
-    };
-    let alpha = u_gww / BigRational::from_integer(BigInt::from(t_e));
-    let (u_lo, _) = certify_su2_lower_ldlt(&alpha, k_rp, eps);
-    u_lo
-}
-
 /// Certifies tight two-sided exact rational `LDL^T` bounds on the single-plaquette `SU(2)` model
-/// (`t_e = 1`) using the 3x3 Hausdorff moment matrix `H_even >= 0`, 2x2 interval localizing matrix
-/// `H_ball >= 0`, and exact `SU(2)` Schwinger-Dyson identities:
-///   SD-1: `m_2 = 1 - (3 / beta) u_1`,
-///   SD-2: `m_3 = u_1 - (4 / beta) (2 m_2 - 1/2) ...`
-/// Wait: check SD-2 from exact algebra!
-///   `4 w(P^2) + 2 + (beta / 2) (w(P^3) - u_1) = 0`,
-///   where `w(P^2) = 2 m_2 - 1`, `w(P^3) = 4 m_3 - 3 u_1`, so `w(P^3) - u_1 = 4 (m_3 - u_1)`.
-///   Hence `8 m_2 - 2 + 2 beta (m_3 - u_1) = 0`  ==>  `m_3 = u_1 - (4 m_2 - 1) / beta`!
-/// Substituting `m_2 = 1 - (3/beta) u_1` expresses BOTH `m_2` and `m_3` as EXACT AFFINE functions of `u_1`!
-/// Look at the two exact 2x2 PSD minors in `(u_1)` ALONE:
-///   (A) `H_even[0..2] = [[1, u_1], [u_1, m_2(u_1)]] >= 0` ==> `u_1^2 + (3/beta) u_1 <= 1` (upper bound!).
-///   (B) `H_ball[0..2]` top-left/off-diag + `H_even[1..3]` -> look at the exact `2 x 2` shifted matrix
-///       `[[1 - u_1, u_1 - m_2], [u_1 - m_2, m_2 - m_3]] >= 0` (since `(1 - w) (a + b w)^2 >= 0` on `[-1, 1]`!)
-///       and `[[1 + u_1, u_1 + m_2], [u_1 + m_2, m_2 + m_3]] >= 0` (since `(1 + w) (a + b w)^2 >= 0` on `[-1, 1]`!)!
-///       BOTH are 2x2 matrices with entries strictly AFFINE in `u_1` alone (zero free nuisance variables!!)!
-///       Check `[[1 + u_1, u_1 + m_2], [u_1 + m_2, m_2 + m_3]] >= 0`!
-///       Its determinant is a quadratic in `u_1` whose lower root gives a RAZOR-SHARP LOWER BOUND on `u_1`!
-///       AND `[[1 - u_1, u_1 - m_2], [u_1 - m_2, m_2 - m_3]] >= 0` gives a RAZOR-SHARP UPPER BOUND on `u_1`!
+/// (`t_e = 1`) from the interval localizing moment matrices `M_minus(u) >= 0` and `M_plus(u) >= 0`,
+/// using the exact Schwinger-Dyson identities `m_2 = 1 - (3/beta) u_1` and
+/// `m_3 = u_1 - (4 m_2 - 1)/beta = -(3/beta) + (1 + 12/beta^2) u_1`.
 fn certify_single_plaquette_su2_ldlt(beta: &BigRational) -> (BigRational, BigRational) {
     let one = BigRational::one();
     let three = BigRational::from_integer(BigInt::from(3));
-    let four = BigRational::from_integer(BigInt::from(4));
     // m_2(u) = 1 - (3/beta) u = c2_0 + c2_1 * u
     let c2_0 = one.clone();
     let c2_1 = -&three / beta;
@@ -984,14 +940,7 @@ fn certify_single_plaquette_su2_ldlt(beta: &BigRational) -> (BigRational, BigRat
     let c3_0 = -&three / beta;
     let c3_1 = &one + (BigRational::from_integer(BigInt::from(12)) / (beta * beta));
 
-    // Upper bound from M_minus(u) = [[1 - u, u - m_2], [u - m_2, m_2 - m_3]] >= 0:
-    //   M_minus(u) = A0 + u * A1 where:
-    //   A0 = [[1, -1], [-1, 1 + 3/beta]],
-    //   A1 = [[-1, 1 + 3/beta], [1 + 3/beta, -(1 + 3/beta + 12/beta^2)]].
-    // For any vector v = (1, t)^T, v^T M_minus(u) v >= 0 is linear in u:
-    //   (v^T A0 v) + u * (v^T A1 v) >= 0.
-    // Whenever v^T A1 v < 0, this gives exact rational upper bound u <= -(v^T A0 v) / (v^T A1 v),
-    // certified by strict positive definite S = v v^T + eps I!
+    // Upper bound from M_minus(u) = [[1 - u, u - m_2], [u - m_2, m_2 - m_3]] = A0 + u * A1 >= 0.
     let a0 = [
         [one.clone(), -&c2_0],
         [-&c2_0, &c2_0 - &c3_0],
@@ -1001,9 +950,7 @@ fn certify_single_plaquette_su2_ldlt(beta: &BigRational) -> (BigRational, BigRat
         [&one - &c2_1, &c2_1 - &c3_1],
     ];
 
-    // Lower bound from M_plus(u) = [[1 + u, u + m_2], [u + m_2, m_2 + m_3]] >= 0:
-    //   M_plus(u) = B0 + u * B1.
-    // Whenever v^T B1 v > 0, this gives exact rational lower bound u >= -(v^T B0 v) / (v^T B1 v)!
+    // Lower bound from M_plus(u) = [[1 + u, u + m_2], [u + m_2, m_2 + m_3]] = B0 + u * B1 >= 0.
     let b0 = [
         [one.clone(), c2_0.clone()],
         [c2_0.clone(), &c2_0 + &c3_0],
@@ -1059,7 +1006,6 @@ fn certify_single_plaquette_su2_ldlt(beta: &BigRational) -> (BigRational, BigRat
             }
         }
     }
-    let _ = four;
     assert!(best_lo.is_positive() && best_lo < best_hi && best_hi < one);
     (best_lo, best_hi)
 }
@@ -1150,16 +1096,12 @@ pub fn run_bootstrap_audit(smoke: bool) -> BootstrapReport {
         let (z4_su2_lo, _) = certify_su2_lower_ldlt(&alpha_z4, 5, &eps);
         assert!(z4_su2_lo < z4_su2_hi);
 
-        // Large-N U(inf) planar Makeenko-Migdal (t_e = 8 on D_4 vs t_e = 6 on Z^4, beta_t = beta):
-        let c_sd_d4_uinf = big_rat(1, 8) / &beta;
-        let (d4_uinf_hi, _) = certify_upper_ldlt(&c_sd_d4_uinf, &eps);
-        let d4_uinf_lo = certify_uinf_lower_ldlt(&beta, 8, 6, &eps);
-        assert!(d4_uinf_lo < d4_uinf_hi);
-
-        let c_sd_z4_uinf = big_rat(1, 6) / &beta;
-        let (z4_uinf_hi, _) = certify_upper_ldlt(&c_sd_z4_uinf, &eps);
-        let z4_uinf_lo = certify_uinf_lower_ldlt(&beta, 6, 5, &eps);
-        assert!(z4_uinf_lo < z4_uinf_hi);
+        // Universal U(N) (1 <= N <= inf, zero factorization) upper bound with 't Hooft coupling beta_t = beta:
+        // c_sd = 1 / (t_e * beta_t) on D_4 (t_e = 8) and Z^4 (t_e = 6).
+        let c_sd_d4_un = big_rat(1, 8) / &beta;
+        let (d4_un_hi, _) = certify_upper_ldlt(&c_sd_d4_un, &eps);
+        let c_sd_z4_un = big_rat(1, 6) / &beta;
+        let (z4_un_hi, _) = certify_upper_ldlt(&c_sd_z4_un, &eps);
 
         // Single-plaquette SU(2) 2-SD + moment LDL^T bracket vs exact Pillar-2 Bessel ratio u_1(beta):
         let (sp_lo, sp_hi) = certify_single_plaquette_su2_ldlt(&beta);
@@ -1185,16 +1127,12 @@ pub fn run_bootstrap_audit(smoke: bool) -> BootstrapReport {
             z4_su2_lower: big_rat_to_f64(&z4_su2_lo),
             z4_su2_upper: big_rat_to_f64(&z4_su2_hi),
             z4_su2_ldlt_verified: true,
-            d4_uinf_lower_rational: format_big_rat(&d4_uinf_lo),
-            d4_uinf_upper_rational: format_big_rat(&d4_uinf_hi),
-            d4_uinf_lower: big_rat_to_f64(&d4_uinf_lo),
-            d4_uinf_upper: big_rat_to_f64(&d4_uinf_hi),
-            d4_uinf_ldlt_verified: true,
-            z4_uinf_lower_rational: format_big_rat(&z4_uinf_lo),
-            z4_uinf_upper_rational: format_big_rat(&z4_uinf_hi),
-            z4_uinf_lower: big_rat_to_f64(&z4_uinf_lo),
-            z4_uinf_upper: big_rat_to_f64(&z4_uinf_hi),
-            z4_uinf_ldlt_verified: true,
+            d4_un_upper_rational: format_big_rat(&d4_un_hi),
+            d4_un_upper: big_rat_to_f64(&d4_un_hi),
+            d4_un_ldlt_verified: true,
+            z4_un_upper_rational: format_big_rat(&z4_un_hi),
+            z4_un_upper: big_rat_to_f64(&z4_un_hi),
+            z4_un_ldlt_verified: true,
             single_plaquette_su2_exact_u1: 0.5 * (big_rat_to_f64(&exact_u1_lo) + big_rat_to_f64(&exact_u1_hi)),
             single_plaquette_su2_lower: big_rat_to_f64(&sp_lo),
             single_plaquette_su2_upper: big_rat_to_f64(&sp_hi),

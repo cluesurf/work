@@ -785,10 +785,12 @@ pub fn run_systolic_audit() -> SystolicReport {
         }
     }
 
-    // 3. Closed (cocompact) 120-cell Z[phi] congruence tower at p = 3, 5, 7.
-    // Mirrors v_a = (1, 1, 1, 0, 0) and v_c = (1, 1, 0, 1, 0) both have <v, v>_{eta_phi} = 2 - phi = phi^(-2).
-    // Their product H = R_{v_a} R_{v_c} in SO^+(eta_phi; Z[phi]) has exact cosh(ell) = 2 phi + 1 = 2 + sqrt(5),
-    // and compact Galois conjugate sigma(H) in SO(5) with cos(alpha) = 2 - sqrt(5).
+    // 3. Closed (cocompact) unimodular Z[phi] congruence tower O^+(eta_phi; Z[phi]) in the
+    // commensurability class of the right-angled 120-cell honeycomb {5, 3, 3, 4} (whose native
+    // reflection form is diag(-phi, 2, 2, 2, 2), obeying the identical p^4/16 proof for odd p >= 3
+    // since gcd(2, p) = 1). Mirrors v_a = (1, 1, 1, 0, 0) and v_c = (1, 1, 0, 1, 0) have
+    // <v, v>_{eta_phi} = 2 - phi = phi^(-2); their product H = R_{v_a} R_{v_c} in SO^+(eta_phi; Z[phi])
+    // has exact cosh(ell) = 2 phi + 1 = 2 + sqrt(5) and compact Galois conjugate sigma(H) in SO(5).
     let va = [ZPhi::one(), ZPhi::one(), ZPhi::one(), ZPhi::zero(), ZPhi::zero()];
     let vc = [ZPhi::one(), ZPhi::one(), ZPhi::zero(), ZPhi::one(), ZPhi::zero()];
     let ra = mat5_phi_reflection(va);

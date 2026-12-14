@@ -27,7 +27,10 @@ The following identities and bounds hold without unproved special-function axiom
 \qquad
 \frac{2}{\pi} \int_0^\pi \chi_{m/2}(\theta)\,\chi_{n/2}(\theta)\,\sin^2\theta\,\mathrm{d}\theta = \delta_{mn},
 \]
-and for all $n \ge 1$ and $\theta \in \mathbb{R}$, the Clebsch--Gordan rule $\chi_{1/2}(\theta)\chi_{n/2}(\theta) = \chi_{(n-1)/2}(\theta) + \chi_{(n+1)/2}(\theta)$ holds identically.
+and for all $n \ge 1$ and $\theta \in \mathbb{R}$, the Clebsch--Gordan rule holds identically:
+\[
+\chi_{1/2}(\theta)\,\chi_{n/2}(\theta) = \chi_{(n-1)/2}(\theta) + \chi_{(n+1)/2}(\theta).
+\]
 \item \emph{Bessel recurrence and global plaquette ratio bounds.} For every $\beta > 0$, the power series $I_0(\beta), I_1(\beta), I_2(\beta)$ converge absolutely, obey $I_0(\beta) - I_2(\beta) = \frac{2}{\beta} I_1(\beta)$, and satisfy
 \[
 0 < \frac{I_2(\beta)}{I_1(\beta)} < \min\!\left(1,\; \frac{\beta}{4}\right).
@@ -53,18 +56,16 @@ For Part~(2), the recurrence $I_0 - I_2 = \frac{2}{\beta}I_1$ holds termwise by 
 \frac{a_k + a_{k+1}}{2} - b_k
 = \frac{(\beta/2)^{2k+1}\bigl((\beta/2 - (k+1))^2 + (k+1)\bigr)}{2\,(k!)^2 (k+1)^2 (k+2)} > 0.
 \]
-Summing over $k \ge 0$ yields $I_2(\beta) < I_1(\beta) - \frac{1}{2}a_0 < I_1(\beta)$. Similarly, every term satisfies $b_k = \frac{\beta}{2(k+2)} a_k \le \frac{\beta}{4} a_k$, with strict inequality for every $k \ge 1$, establishing $I_2(\beta)/I_1(\beta) < \beta/4$. Part~(3) evaluates the certified finite partial sums at $K = 7$ ($\beta = 1$), $K = 8$ ($\beta = 2$), and $K = 10$ ($\beta = 4$) together with the geometric remainder ratio
+Summing over $k \ge 0$ yields $I_2(\beta) < I_1(\beta) - \frac{1}{2}a_0 < I_1(\beta)$. Similarly, every term satisfies $b_k = \frac{\beta}{2(k+2)} a_k \le \frac{\beta}{4} a_k$, with strict inequality for every $k \ge 1$, establishing $I_2(\beta)/I_1(\beta) < \beta/4$. Part~(3) evaluates the certified finite partial sums in Lean at $K = 5$ ($\beta = 1$), $K = 6$ ($\beta = 2$), and $K = 8$ ($\beta = 4$) together with the geometric remainder ratio
 \[
 r = \frac{(\beta/2)^2}{(K+1)(K+\nu+1)} < 1,
 \]
 enclosing both numerator and denominator in exact rational intervals.
 \end{proof}
 
-Independent $64$-node Gauss--Chebyshev quadrature confirms Weyl normalization to $2.22 \times 10^{-16}$, character orthogonality across spins $j \le 3$ to $5.55 \times 10^{-16}$, and Clebsch--Gordan multiplication to $8.88 \times 10^{-16}$. Table~\ref{tab:haar} lists the certified rational grid enclosures and recurrence residuals across $\beta \in [0.4, 6.0]$, supplying the exact input $\alpha = u_1(8\beta)/8$ for Theorem~\ref{thm:bootstrap}.
-
-\begin{table}[t]
+\begin{table}[htb]
 \centering
-\caption{Certified rational enclosures and Bessel recurrence residuals for $u_1(\beta) = I_2(\beta)/I_1(\beta)$ across $\beta \in [0.4, 6.0]$.}\label{tab:haar}
+\caption{Certified rational grid enclosures for $u_1(\beta) = I_2(\beta)/I_1(\beta)$ across $\beta \in [0.4, 6.0]$ evaluated with $K$-term geometric remainder bounds (maximum Bessel recurrence residual $\le 7.11 \times 10^{-15}$).}\label{tab:haar}
 \footnotesize
 \begin{tabular}{@{}rrrrrrl@{}}
 \toprule
@@ -82,3 +83,6 @@ $6.0$ & $20$ & $61.3419368$ & $46.7870947$ & $0.7627261$ & $1.500$ & $(7627/1000
 \bottomrule
 \end{tabular}
 \end{table}
+
+Independent $64$-node Gauss--Chebyshev quadrature confirms Weyl normalization to $2.22 \times 10^{-16}$, character orthogonality across spins $j \le 3$ to $5.55 \times 10^{-16}$, and Clebsch--Gordan multiplication to $8.88 \times 10^{-16}$. Across the nine couplings in Table~\ref{tab:haar} (evaluated in arbitrary-precision rational arithmetic at $K = 10$ to $20$), the Bessel recurrence residual $|I_0(\beta) - I_2(\beta) - (2/\beta) I_1(\beta)|$ stays below $7.11 \times 10^{-15}$, supplying the exact input $\alpha = u_1(8\beta)/8$ for Theorem~\ref{thm:bootstrap}.
+\FloatBarrier

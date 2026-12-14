@@ -4,7 +4,7 @@
 //! Five-pillar deterministic mathematical-physics verification engine:
 //! 1. Higher-perimeter `W(F_4)` vs `W(B_4)` Wilson-loop orbit enumeration (`L <= 8` exact, plus
 //!    audited `L = 10, 12` classes) and exact `BigRational` `LDL^T` positivity dual certificates
-//!    for both finite-`N` `SU(2)` and large-`N` `U(inf)` on `D_4` (`t_e = 8`) vs `Z^4` (`t_e = 6`).
+//!    for finite-`N` `SU(2)` (two-sided) and universal `U(N)` (upper, zero factorization) on `D_4` vs `Z^4`.
 //! 2. `SU(2)` Weyl class-function character orthogonality, Clebsch-Gordan identity, and exact
 //!    rational series enclosures for `I_0(beta), I_1(beta), I_2(beta)` and `u_1(beta) = I_2 / I_1`.
 //! 3. Higher-dimensional (`2D A_2`, `3D D_3`, `4D D_4` vs `Z^2, Z^3, Z^4`) overlapping-ball Knabe
@@ -194,6 +194,7 @@ mod tests {
         assert!(rep.steinberg_subdominant_decay_rate < 0.13);
         for a in &rep.bethe_audits {
             assert!(a.defect_tail_norm_from_site_3 < 1e-12);
+            assert!(a.k_tail_operator_norm < 1e-12);
             for w in &a.window_checks {
                 assert!(w.passes_mourre_bound);
             }
@@ -203,6 +204,22 @@ mod tests {
                 assert!(w.passes_mourre_bound);
             }
         }
+        // Anti-tautology test: a bulk perturbation at site 25 MUST show up directly in K_tail
+        // and shift the un-subtracted commutator spectrum.
+        let b_bethe = 23.0f64.sqrt();
+        let mut perturbed = vec![b_bethe; 59];
+        perturbed[0] = 24.0f64.sqrt();
+        perturbed[25] += 0.25;
+        let pa = mourre::audit_mourre_operator("bethe_bulk_perturbed", &perturbed, b_bethe, 3);
+        assert!(
+            pa.k_tail_operator_norm > 5.0,
+            "bulk perturbation must produce large un-subtracted K_tail operator norm, got {}",
+            pa.k_tail_operator_norm
+        );
+        assert!(
+            pa.window_checks.iter().any(|w| !w.passes_mourre_bound),
+            "bulk perturbation must violate non-tautological Mourre positivity on at least one window"
+        );
     }
 
     #[test]
@@ -218,8 +235,8 @@ mod tests {
         for row in &rep.bootstrap_rows {
             assert!(row.d4_su2_lower < row.d4_su2_upper);
             assert!(row.z4_su2_lower < row.z4_su2_upper);
-            assert!(row.d4_uinf_lower < row.d4_uinf_upper);
-            assert!(row.z4_uinf_lower < row.z4_uinf_upper);
+            assert!(row.d4_un_upper > 0.0 && row.d4_un_upper < 1.0);
+            assert!(row.z4_un_upper > 0.0 && row.z4_un_upper < 1.0);
             assert!(
                 row.single_plaquette_su2_lower <= row.single_plaquette_su2_exact_u1
                     && row.single_plaquette_su2_exact_u1 <= row.single_plaquette_su2_upper

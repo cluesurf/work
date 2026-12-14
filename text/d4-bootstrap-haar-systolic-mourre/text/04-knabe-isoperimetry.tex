@@ -1,30 +1,42 @@
 \section{Multidimensional Knabe Spectral Gaps and \texorpdfstring{$D_4$}{D4} Isoperimetry}\label{sec:knabe}
 
-Local-to-global spectral-gap criteria bound the thermodynamic gap of a frustration-free quantum Hamiltonian $H = \sum_{e \in E} P_e$ (with local orthogonal projectors $P_e^2 = P_e = P_e^\dagger$) from the finite-patch spectral gaps $\gamma_B$ of overlapping local blocks $H_B = \sum_{e \in B} P_e$. In one dimension, Knabe's threshold scales as $\gamma_{\mathrm{crit}} = 1/(n-1)$~\cite{knabe1988} and improves to $O(1/n^2)$ under weighted blocks~\cite{gosset2016,lemm2019,anshu2020}. Extending this operator inequality to higher-dimensional vertex-transitive simplicial lattices exposes a striking geometric advantage of $D_4$ over $\mathbb{Z}^4$.
-
-Consider a $z$-regular graph $G = (V, E)$ in which adjacent edges share a vertex and non-adjacent local projectors commute ($P_e P_{e'} = P_{e'} P_e$). For any collection of overlapping edge blocks $\{B_\alpha\}$ with nonnegative weights $w_\alpha \ge 0$, define the edge covering multiplicity $c_{\mathrm{ov}}$, the adjacent-pair covering multiplicity $c_{\mathrm{adj}}$, and the maximal non-adjacent pair covering multiplicity $\lambda_{\mathrm{na}}$ by
+Local-to-global spectral-gap criteria bound the thermodynamic gap of a frustration-free quantum Hamiltonian
 \[
-c_{\mathrm{ov}} = \sum_{\alpha : e \in B_\alpha} w_\alpha,
-\qquad
-c_{\mathrm{adj}} = \sum_{\alpha : \{e, e'\} \subset B_\alpha} w_\alpha \;\; (e \sim e'),
-\qquad
-\lambda_{\mathrm{na}} = \max_{e \not\sim e'} \sum_{\alpha : \{e, e'\} \subset B_\alpha} w_\alpha.
+H = \sum_{v \in V} P_v
 \]
-Whenever the geometric dominance condition $\lambda_{\mathrm{na}} \le c_{\mathrm{adj}}$ holds, every non-adjacent commuting pair carries a nonnegative residual weight $(c_{\mathrm{adj}} - c(e, e')) P_e P_{e'} \succeq 0$, enabling a clean operator-square bootstrap.
+(built from vertex-indexed local orthogonal projectors $P_v^2 = P_v = P_v^\dagger$) from the finite-patch spectral gaps of overlapping local blocks. In one dimension, Knabe's threshold scales as $\gamma_{\mathrm{crit}} = 1/(n-1)$~\cite{knabe1988} and improves to $O(1/n^2)$ under weighted sub-block constructions~\cite{gosset2016,lemm2019,anshu2020}. Extending the overlapping-ball operator inequality to higher-dimensional vertex-transitive simplicial lattices exposes a striking geometric advantage of $D_4$ over $\mathbb{Z}^4$.
 
-\begin{theorem}[Multidimensional Knabe Bootstrap and $D_4$ Reflexive Isoperimetry]\label{thm:knabe}
-Let $H$ be a frustration-free local projector Hamiltonian on a vertex-transitive simplicial graph $G = (V, E)$, and assume every overlapping local block $B_\alpha$ has spectral gap at least $\gamma_B > 0$.
+Consider a $z$-regular vertex-transitive graph $G = (V, E)$ on which non-adjacent vertex projectors commute ($P_u P_v = P_v P_u$ whenever $\dist(u, v) \ge 2$). For each center $c \in V$ and graph radius $n \ge 1$, we compare two distinct block conventions on the closed ball $B_n(c) = \{x \in V : \dist(c, x) \le n\}$:
+\[
+H_{B_n(c)} = \sum_{x \in B_n(c)} P_x,
+\qquad
+H_c^{(w)} = \sum_{x \in B_n(c)} w_c(x)\, P_x,
+\qquad
+w_c(x) = \frac{n + 1 - \dist(c, x)}{n + 1}.
+\]
+In the unweighted ball convention ($w_c(x) = 1$ on $B_n(c)$), every vertex is covered $c_{\mathrm{ov}} = |B_n(0)|$ times, every adjacent pair $u \sim v$ is covered $c_{\mathrm{adj}} = |B_n(0) \cap B_n(r)|$ times, and the maximal non-adjacent overlap is $\lambda_{\mathrm{na}} = \max_{\dist(0, y) \ge 2} |B_n(0) \cap B_n(y)|$. In the peak-normalized linear-cone convention ($0 < w_c(x) \le 1$), the vertex weight sum and quadratic autocorrelations are
+\[
+s_1 = \sum_{c \in V} w_c(x),
+\qquad
+w_0 = \sum_{c \in V} w_c(x)^2,
+\qquad
+w_1 = \sum_{c \in V} w_c(u)\, w_c(v) \;\; (u \sim v).
+\]
+Notice that $\gamma(H_{B_n(c)})$ and $\gamma(H_c^{(w)})$ are gaps of different local operators: converting between them via the operator bound $H_c^{(w)} \ge \frac{1}{n+1} H_{B_n(c)}$ loses a factor of $1/(n+1)$, so quantitative comparisons must always be made within a matched gap convention (and are distinct from Gosset--Mozgunov's weighted sub-block construction on unweighted Hamiltonians~\cite{gosset2016}).
+
+\begin{theorem}[Multidimensional Knabe Gaps and $D_4$ Isoperimetry]\label{thm:knabe}
+Let $G = (V, E)$ be a $z$-regular vertex-transitive graph, and let $H = \sum_{v \in V} P_v$ be a frustration-free projector Hamiltonian whose non-adjacent site projectors commute.
 \begin{enumerate}
-\item \emph{General $d$-dimensional overlapping-block inequality.} If every edge has uniform covering weight $c_{\mathrm{ov}} > 0$, every adjacent edge pair has covering weight $c_{\mathrm{adj}} > 0$, and every non-adjacent commuting pair satisfies $c(e, e') \le c_{\mathrm{adj}}$, then on every state $\psi$ the operator inequality
+\item \emph{Unweighted and site-weighted overlapping-block inequalities.} Let $w_c : V \to \mathbb{R}_{\ge 0}$ satisfy $\sum_c w_c(x) = s_1 > 0$, $\sum_c w_c(x)^2 = w_0$, $\sum_c w_c(u) w_c(v) = w_1 > 0$ for adjacent $u \sim v$, and $\sum_c w_c(u) w_c(v) \le w_1$ for all non-adjacent $u \not\sim v$. If every weighted block $H_c^{(w)}$ has spectral gap at least $\gamma_w > 0$, then for every state $\psi$,
 \[
 \langle \psi, H^2 \psi \rangle
 \;\ge\;
-\frac{c_{\mathrm{ov}}}{c_{\mathrm{adj}}}
-\left(\gamma_B - \left(1 - \frac{c_{\mathrm{adj}}}{c_{\mathrm{ov}}}\right)\right)
-\langle \psi, H \psi \rangle
+\frac{s_1}{w_1}
+\left(\gamma_w - \frac{w_0 - w_1}{s_1}\right)
+\langle \psi, H \psi \rangle.
 \]
-holds, yielding the critical local-gap threshold $\gamma_{\mathrm{crit}} = 1 - c_{\mathrm{adj}}/c_{\mathrm{ov}}$.
-\item \emph{Exact star-block thresholds on $A_2$, $D_3$, and $D_4$.} Taking the vertex-star blocks $B_v = \{e \in E : v \in e\}$ on a $z$-regular graph where every edge belongs to $t_2$ triangles yields $c_{\mathrm{ov}} = z + 1$ and $c_{\mathrm{adj}} = 2 + t_2$ for vertex-indexed site projectors (equivalently $c_{\mathrm{ov}} = |B_1(0)|$ and $c_{\mathrm{adj}} = |B_1(0) \cap B_1(r)|$ for unit-ball blocks). For simplicial versus hypercubic lattices in dimensions $d = 2, 3, 4$,
+In particular, unweighted ball blocks ($s_1 = w_0 = c_{\mathrm{ov}}$, $w_1 = c_{\mathrm{adj}}$) threshold the unweighted ball gap $\gamma(H_{B_n})$ at $\gamma_{\mathrm{crit}}^{\mathrm{unw}} = 1 - c_{\mathrm{adj}}/c_{\mathrm{ov}}$, while peak-normalized linear cones threshold the weighted cone gap $\gamma(H_c^{(w)})$ at $\gamma_{\mathrm{crit}}^{\mathrm{lin}} = (W_0 - W_1)/((n+1)S_1)$ where $W_c(x) = (n+1) w_c(x)$ are the unnormalized integer cone weights.
+\item \emph{Exact closed-star ($n = 1$) thresholds on $A_2$, $D_3$, and $D_4$.} For closed vertex-star blocks $B_1(c)$ on a $z$-regular graph where every edge lies in $t_2$ triangles, $c_{\mathrm{ov}} = z + 1$ and $c_{\mathrm{adj}} = 2 + t_2$. Comparing simplicial against hypercubic lattices in dimensions $d = 2, 3, 4$,
 \[
 \gamma_{\mathrm{crit}}^{\mathrm{star}}(A_2) = \frac{3}{7} < \frac{3}{5} = \gamma_{\mathrm{crit}}^{\mathrm{star}}(\mathbb{Z}^2),
 \quad
@@ -40,20 +52,19 @@ holds, yielding the critical local-gap threshold $\gamma_{\mathrm{crit}} = 1 - c
 \qquad
 \frac{|S_{D_4}(n)|}{|B_{D_4}(n)|} \le \frac{4}{n}.
 \]
-Consequently, for any state with conditional mutual information decay $I(A : C \mid B) \le C\, |\partial B| e^{-\dist(A, C)/\xi}$, the normalized boundary-to-volume decay on $D_4$ balls of radius $n$ is bounded by $(4C/n) e^{-n/\xi}$.
+Consequently, for any state obeying conditional mutual information decay $I(A : C \mid B) \le C\, |\partial B| e^{-\dist(A, C)/\xi}$, the normalized boundary-to-volume decay on $D_4$ balls of radius $n$ satisfies $I / |B_{D_4}(n)| \le (4C/n) e^{-n/\xi}$.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-For Part~(1), squaring each local block $H_\alpha = \sum_{e \in B_\alpha} P_e$ and invoking the local gap $H_\alpha^2 \ge \gamma_B H_\alpha$ gives
+For Part~(1), squaring each local block $H_c^{(w)}$ and summing $\langle \psi, (H_c^{(w)})^2 \psi \rangle \ge \gamma_w \langle \psi, H_c^{(w)} \psi \rangle$ over $c$ yields
 \[
-\gamma_B c_{\mathrm{ov}} \langle \psi, H \psi \rangle
-\le \sum_\alpha w_\alpha \langle \psi, H_\alpha^2 \psi \rangle
-= c_{\mathrm{ov}} \langle \psi, H \psi \rangle
-  + c_{\mathrm{adj}} \sum_{e \sim e'} \langle \psi, P_e P_{e'} \psi \rangle
-  + \sum_{e \not\sim e'} c(e, e') \langle \psi, P_e P_{e'} \psi \rangle.
+\gamma_w s_1 \langle \psi, H \psi \rangle
+\le w_0 \langle \psi, H \psi \rangle
+  + w_1 \sum_{u \sim v} \langle \psi, P_u P_v \psi \rangle
+  + \sum_{u \not\sim v} \Bigl(\sum_c w_c(u) w_c(v)\Bigr) \langle \psi, P_u P_v \psi \rangle.
 \]
-For every commuting pair $e \not\sim e'$, the product $P_e P_{e'} = (P_e P_{e'})^2$ is itself an orthogonal projector and hence positive semidefinite, so $(c_{\mathrm{adj}} - c(e, e')) \langle \psi, P_e P_{e'} \psi \rangle \ge 0$. Adding this nonnegative excess completes $\sum_{e \ne e'} \langle \psi, P_e P_{e'} \psi \rangle = \langle \psi, (H^2 - H) \psi \rangle$, giving the stated inequality after rearranging. Part~(2) checks the exact common-neighbor counts in $\Phi(D_4)$ directly: two roots $a, b \in \Phi(D_4)$ with $a \cdot b = 1$ share exactly $t_2 = 8$ common roots ($a \cdot c + b \cdot c = 3$), yielding $c_{\mathrm{ov}} = 25$, $c_{\mathrm{adj}} = 10$, and $\lambda_{\mathrm{na}} = 6 \le 10$ across all non-adjacent pairs. Part~(3) proves the closed ball volume by induction on $n$ and checks the ratio bound by direct polynomial expansion,
+For every non-adjacent commuting pair $u \not\sim v$, the product $P_u P_v = (P_u P_v)^2$ is an orthogonal projector and hence positive semidefinite, so $(w_1 - \sum_c w_c(u) w_c(v))\langle \psi, P_u P_v \psi \rangle \ge 0$. Adding this nonnegative excess completes $\sum_{u \ne v} \langle \psi, P_u P_v \psi \rangle = \langle \psi, (H^2 - H)\psi \rangle$ and yields the claimed inequality after rearranging. Part~(2) verifies the exact common-neighbor counts over $\Phi(D_4)$ directly: adjacent roots ($a \cdot b = 1$) share $t_2 = 8$ common roots ($a \cdot c + b \cdot c = 3$), giving $c_{\mathrm{ov}} = 25$, $c_{\mathrm{adj}} = 10$, and $\lambda_{\mathrm{na}} = 6 \le 10$ across all non-adjacent root pairs. Part~(3) proves the closed ball volume by induction on $n$ and checks the ratio bound by direct polynomial expansion,
 \[
 1 + \sum_{k=1}^{n} 8k(2k^2 + 1) = (2n^2 + 2n + 1)^2,
 \qquad
@@ -61,14 +72,14 @@ For every commuting pair $e \not\sim e'$, the product $P_e P_{e'} = (P_e P_{e'})
 \]
 \end{proof}
 
-\begin{table}[t]
+\begin{table}[htb]
 \centering
-\caption{Exact Knabe thresholds $\gamma_{\mathrm{crit}}(n)$ for unweighted and linearly cone-weighted radius-$n$ balls across $2\mathrm{D}$, $3\mathrm{D}$, and $4\mathrm{D}$ simplicial and hypercubic lattices. Every entry satisfies exact non-adjacent overlap dominance $\lambda_{\mathrm{na}} \le c_{\mathrm{adj}}$. Notice the exact identity $\gamma_{\mathrm{crit}}^{D_4}(n) = \gamma_{\mathrm{crit}}^{\mathbb{Z}^2}(n) = (2n+1)/(2n^2+2n+1)$.}\label{tab:knabe}
+\caption{Exact Knabe thresholds for unweighted radius-$n$ ball blocks (thresholding $\gamma(H_{B_n})$) and peak-normalized linear-cone blocks (thresholding $\gamma(H_c^{(w)})$, a distinct operator convention) across $2\mathrm{D}$, $3\mathrm{D}$, and $4\mathrm{D}$ lattices. Every entry satisfies exact non-adjacent overlap dominance $\lambda_{\mathrm{na}} \le c_{\mathrm{adj}}$.}\label{tab:knabe}
 \scriptsize
-\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabcolsep}{3.3pt}
 \begin{tabular}{@{}lcrrrrrr@{}}
 \toprule
-\textbf{Lattice} & $d$ & $n$ & $|B(n)|$ & $c_{\mathrm{adj}}$ & $\lambda_{\mathrm{na}}$ & Unweighted $\gamma_{\mathrm{crit}}$ & Linear $\gamma_{\mathrm{crit}}$ \\
+\textbf{Lattice} & $d$ & $n$ & $|B(n)|$ & $c_{\mathrm{adj}}$ & $\lambda_{\mathrm{na}}$ & Unweighted $\gamma(H_{B_n})$ & Cone $\gamma(H_c^{(w)})$ \\
 \midrule
 $\mathbb{Z}^2$ & $2$ & $1,2,3,4$ & $5,13,25,41$ & $2,8,18,32$ & $2,8,18,32$ & $3/5,\; 5/13,\; 7/25,\; 9/41$ & $1/3,\; 3/19,\; 1/11,\; 1/17$ \\
 $A_2$ & $2$ & $1,2,3,4$ & $7,19,37,61$ & $4,14,30,52$ & $2,10,24,44$ & $3/7,\; 5/19,\; 7/37,\; 9/61$ & $1/4,\; 1/9,\; 1/16,\; 1/25$ \\
@@ -80,16 +91,20 @@ $D_4$ & $4$ & $1,2,3$ & $25,169,625$ & $10,104,450$ & $6,76,362$ & $3/5,\; 5/13,
 \end{tabular}
 \end{table}
 
-The computational audit in Table~\ref{tab:knabe} and Figure~\ref{fig:bootstrap-knabe}(b) uncovers an algebraic phenomenon specific to $D_4$. Because the reflexive 24-cell polytope is the Minkowski-sum image of two orthogonal $\mathbb{Z}^2$ cross-polytopes under the $D_4$ root coordinates, its Ehrhart polynomial factors identically as $|B_{D_4}(n)| = (2n^2 + 2n + 1)^2$, and the overlap of two adjacent radius-$n$ balls satisfies $c_{\mathrm{adj}}(n) = 2n(n+1)(2n^2 + 2n + 1)$ (giving $10, 104, 450$ at $n = 1, 2, 3$). Dividing by $c_{\mathrm{ov}}(n) = (2n^2 + 2n + 1)^2$ cancels one full factor of $(2n^2 + 2n + 1)$, collapsing the four-dimensional $D_4$ unweighted threshold identically onto the two-dimensional $\mathbb{Z}^2$ sequence:
+The computational audit in Table~\ref{tab:knabe} and Figure~\ref{fig:bootstrap-knabe}(b) uncovers a striking Ehrhart coincidence specific to $D_4$. Although the regular 24-cell ($f$-vector $(24, 96, 96, 24)$) is combinatorially non-isomorphic to the four-dimensional square duoprism (whose $f$-vector is $(16, 32, 24, 8)$), both reflexive four-polytopes share the identical Ehrhart polynomial $E(n) = (2n^2 + 2n + 1)^2$. For the reflexive 24-cell, this polynomial is uniquely fixed by Ehrhart--Macdonald reciprocity~\cite{ehrhart1962} $E(-n) = E(n - 1)$ (which forces $E(n)$ to be a quadratic polynomial in $m = n(n+1)$) together with $E(0) = 1$, $E(1) = 25$, and $E(2) = 169$. Moreover, direct BFS verification through $n = 5$ confirms that the adjacent-ball overlap obeys the exact factored formula
+\[
+c_{\mathrm{adj}}^{D_4}(n) = 2n^2(2n^2 + 2n + 1)
+\]
+(giving $10, 104, 450, 1{,}312, 3{,}050$ at $n = 1, 2, 3, 4, 5$). Dividing by $c_{\mathrm{ov}}^{D_4}(n) = (2n^2 + 2n + 1)^2$ cancels one full factor of $(2n^2 + 2n + 1)$ and collapses the four-dimensional unweighted $D_4$ threshold identically onto the two-dimensional $\mathbb{Z}^2$ sequence for every audited radius $n \le 5$:
 \[
 \gamma_{\mathrm{crit}}^{D_4}(n)
-= 1 - \frac{2n(n+1)}{2n^2 + 2n + 1}
+= 1 - \frac{2n^2}{2n^2 + 2n + 1}
 = \frac{2n + 1}{2n^2 + 2n + 1}
 = \gamma_{\mathrm{crit}}^{\mathbb{Z}^2}(n).
 \]
-Furthermore, strictly positive margin $\lambda_{\mathrm{na}} < c_{\mathrm{adj}}$ persists on every simplicial lattice ($6 < 10$, $76 < 104$, $362 < 450$ on $D_4$), whereas hypercubic lattices sit at equality $\lambda_{\mathrm{na}} = c_{\mathrm{adj}}$. Replacing uniform balls by linear cone weights $w(x) = n + 1 - \dist(0, x)$ drops the $D_4$ threshold to $4/13, 9/65, 16/205$ ($0.0780$ at $n = 3$, cutting $\mathbb{Z}^4$'s $2/15 = 0.1333$ nearly in half), while two-dimensional $A_2$ achieves the exact inverse-square law $1/(n+1)^2$. Table~\ref{tab:isoperimetry} records the exact BFS-verified ball and shell counts and CMI boundary factors for $D_4$ versus $\mathbb{Z}^4$ through radius $n = 6$.
+Within both matched gap conventions, $D_4$ strictly improves on $\mathbb{Z}^4$ at every audited radius while preserving strict non-adjacent margin $\lambda_{\mathrm{na}} < c_{\mathrm{adj}}$ ($6 < 10$, $76 < 104$, $362 < 450$). In the peak-normalized cone convention, $D_4$ attains $4/13, 9/65, 16/205$ ($0.0780$ at $n = 3$) against $\mathbb{Z}^4$'s $2/5, 11/51, 2/15$ ($0.1333$ at $n = 3$), while $A_2$ hits $1/(n+1)^2$. Table~\ref{tab:isoperimetry} records the BFS-verified ball volumes, shell counts, and CMI boundary factors through $n = 6$.
 
-\begin{table}[t]
+\begin{table}[htb]
 \centering
 \caption{Exact BFS-verified four-dimensional ball volumes $|B(n)|$, shell sizes $|S(n)|$, surface-to-volume ratios $|S(n)|/|B(n)|$, and CMI boundary decay factors $(|S(n)|/|B(n)|) e^{-n/\xi}$ at $\xi = 2$ on $D_4$ versus $\mathbb{Z}^4$.}\label{tab:isoperimetry}
 \footnotesize
@@ -106,3 +121,4 @@ $6$ & $7{,}225$ & $3{,}504$ & $0.4850$ & $0.6667$ & $0.0241$ & $1{,}289$ & $0.47
 \bottomrule
 \end{tabular}
 \end{table}
+\FloatBarrier

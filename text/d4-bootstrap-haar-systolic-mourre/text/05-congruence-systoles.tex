@@ -1,16 +1,20 @@
 \section{Congruence Towers and Systolic Growth in Hyperbolic Four-Space}\label{sec:systoles}
 
-Passing from the Euclidean 24-cell honeycomb to hyperbolic four-space $\mathbb{H}^4$, two canonical regular tessellations arise: the right-angled ideal 24-cell honeycomb $\{3,4,3,4\}$ whose reflection group $W(\Gamma_{24})$ sits inside the integer Lorentz group $\Orth^+(4, 1, \mathbb{Z})$~\cite{ratcliffe2000}, and the compact right-angled 120-cell honeycomb whose arithmetic lattice sits inside $\Orth^+(\eta_\varphi, \mathbb{Z}[\varphi])$ over the golden-ratio integer ring $\mathbb{Z}[\varphi]$ ($\varphi^2 = \varphi + 1$). Constructing smooth hyperbolic four-manifolds as quotients $\mathbb{H}^4 / \Gamma(p)$ of principal congruence subgroups requires two ingredients: complete absence of finite-order torsion elements, and an explicit lower bound on the shortest closed geodesic length $\ell_{\mathrm{sys}}(\Gamma(p))$ as the level $p$ grows~\cite{minkowski1887,buser1994,belolipetsky2013}.
+Passing from the Euclidean 24-cell honeycomb to hyperbolic four-space $\mathbb{H}^4$, two canonical arithmetic families arise: the right-angled ideal 24-cell honeycomb $\{3,4,3,4\}$ whose reflection group $W(\Gamma_{24})$ sits inside the integer Lorentz group $\Orth^+(4, 1, \mathbb{Z})$~\cite{ratcliffe2000}, and the unimodular cocompact golden-ring lattice $\Orth^+(\eta_\varphi, \mathbb{Z}[\varphi])$ over $\mathbb{Z}[\varphi]$ ($\varphi^2 = \varphi + 1$) in the commensurability class of the compact right-angled 120-cell honeycomb $\{5, 3, 3, 4\}$. Constructing smooth hyperbolic four-manifolds as quotients $\mathbb{H}^4 / \Gamma(p)$ of principal congruence subgroups requires two ingredients: complete absence of finite-order torsion elements, and an explicit lower bound on the shortest closed geodesic length $\ell_{\mathrm{sys}}(\Gamma(p))$ as the level $p$ grows~\cite{minkowski1887,buser1994,belolipetsky2013}.
 
 \subsection{Minkowski Torsion-Freeness and the Cusped 24-Cell Tower}
 
-Let $\eta_{\mathbb{Z}} = \diag(-1, 1, 1, 1, 1)$ define the Minkowski form on $\mathbb{Z}^5$. For an odd prime $p \ge 3$, let $\Gamma(p) = \ker(\Orth^+(4, 1, \mathbb{Z}) \to \Orth(5, \mathbb{F}_p))$ consist of integer matrices $g = I + p B$ preserving $\eta_{\mathbb{Z}}$. Every orientation-preserving loxodromic isometry $g \in \SO^+(4, 1)$ with translation length $\ell > 0$ and rotational angle $\phi \in [0, \pi]$ in the orthogonal three-plane has characteristic eigenvalues $\{e^{\ell}, e^{-\ell}, 1, e^{i\phi}, e^{-i\phi}\}$, giving trace
+Let $\eta_{\mathbb{Z}} = \diag(-1, 1, 1, 1, 1)$ define the Minkowski form on $\mathbb{Z}^5$. For an odd prime $p \ge 3$, let $\Gamma(p) = \ker(\Orth^+(4, 1, \mathbb{Z}) \to \Orth(5, \mathbb{F}_p))$ consist of integer matrices $g = I + p B$ preserving $\eta_{\mathbb{Z}}$. Every orientation-preserving loxodromic isometry $g \in \SO^+(4, 1)$ with translation length $\ell > 0$ and rotational angle $\phi \in [0, \pi]$ in the orthogonal three-plane has characteristic polynomial $P_g(\lambda) = (\lambda - 1) Q(\lambda)$ with eigenvalues $\{e^{\ell}, e^{-\ell}, 1, e^{i\phi}, e^{-i\phi}\}$, giving
 \[
 \Tr(g) = 2\cosh\ell + 1 + 2\cos\phi,
 \qquad
-Q(1) = \det\!\bigl((g - I)\big|_{V^\perp}\bigr) = -4(\cosh\ell - 1)(1 - \cos\phi),
+Q(1) = P_g'(1) = -4(\cosh\ell - 1)(1 - \cos\phi),
 \]
-where $Q(\lambda) = (\lambda - e^{\ell})(\lambda - e^{-\ell})(\lambda - e^{i\phi})(\lambda - e^{-i\phi})$ is the reduced four-dimensional characteristic factor. When $g \equiv I \pmod{p}$, every entry of $g - I$ is divisible by $p$, so $p^4 \mid Q(1)$. Remarkably, this fourth-power divisibility unconditionally forbids the cancellation case $\Tr(g) = 5$ for every loxodromic element in $\Gamma(p)$.
+where $Q(\lambda) = (\lambda - e^{\ell})(\lambda - e^{-\ell})(\lambda - e^{i\phi})(\lambda - e^{-i\phi})$ is the reduced four-dimensional characteristic factor. Expanding $P_g(1 + t) = \det(t I - (g - I))$ shows that $Q(1) = P_g'(1)$ equals $c_4(g - I)$, the sum of the five $4 \times 4$ principal minors of $g - I = p B$. Consequently
+\[
+Q(1) = c_4(g - I) = p^4\, c_4(B) \in p^4 \mathbb{Z},
+\]
+which unconditionally forbids the cancellation case $\Tr(g) = 5$ for every loxodromic element in $\Gamma(p)$.
 
 \begin{theorem}[Minkowski Torsion-Freeness and Cusped 24-Cell Systolic Floor]\label{thm:systole-24cell}
 Let $p \ge 3$ be an odd prime.
@@ -47,28 +51,40 @@ Since $p$ is odd, $p \mid \Tr(B)$, whence $\Tr(g) - 5 = p \Tr(B) \equiv 0 \pmod{
 which contradicts $p^4 \mid Q(1)$. Hence $\Tr(g) \ge 5 + p^2$, so $2\cosh\ell \ge \Tr(g) - 3 \ge 2 + p^2$, and comparing $\cosh(2\log p) = \frac{1}{2}(p^2 + p^{-2}) < 1 + p^2/2 \le \cosh\ell$ establishes $\ell > 2\log p$.
 \end{proof}
 
-We explicitly constructed the finite congruence quotient $Q_3 = W(\Gamma_{24}) / \Gamma_{24}(3)$ by exact breadth-first search over $\Orth(5, \mathbb{F}_3)$ using the $24$ right-angled 24-cell facet reflections $F_r(x) = x - (r \cdot_{\eta} x) r$ (with $r = (1, v)$ for $v \in \Phi(D_4)$). The quotient has exact order $|Q_3| = 51{,}840$ (exact index $2$ inside $|\Orth(5, \mathbb{F}_3)| = 103{,}680$), diameter $8$, and shell counts
+We explicitly constructed the finite congruence quotient $Q_3 = W(\Gamma_{24}) / \Gamma_{24}(3)$ by exact breadth-first search over $\Orth(5, \mathbb{F}_3)$ using the $24$ right-angled 24-cell facet reflections
+\[
+F_r(x) = x - 2(r \cdot_{\eta} x)\, r,
+\qquad
+r = (1, v), \quad v \in \Phi(D_4), \quad r \cdot_{\eta} r = 1.
+\]
+The quotient has exact order $|Q_3| = 51{,}840$ (exact index $2$ inside $|\Orth(5, \mathbb{F}_3)| = 103{,}680$), diameter $8$, and shell counts
 \[
 (1,\; 24,\; 316,\; 2{,}424,\; 10{,}258,\; 20{,}616,\; 15{,}136,\; 2{,}856,\; 209),
 \]
-producing a smooth finite-volume cusped hyperbolic four-manifold $\mathbb{H}^4 / \Gamma_{24}(3)$ tiled by $51{,}840$ ideal 24-cells with Euler characteristic $\chi = 51{,}840$. Across all $243$ audited nontrivial kernel words in $\Gamma_{24}(3)$, $100\%$ satisfy $\det(g) = +1$ and $\Tr(g) - 5 \equiv 0 \pmod{9}$. Because the ideal 24-cell has cusps, $\Gamma_{24}(3)$ contains parabolic elements of word length $6$ (generated by $(F_a F_b)^3$ with $r_a \cdot_{\eta} r_b = 0$, verified to satisfy $(g - I)^3 = 0$ and $\Tr(g) = 5$). The shortest discovered loxodromic kernel word has length $4$, $\Tr(g) = 401$, $\cosh\ell = 199$, and $\ell = 5.986446 \ge \arccosh(5.5) = 2.389526 > 2\log 3 = 2.197225$.
+producing a smooth finite-volume cusped hyperbolic four-manifold $\mathbb{H}^4 / \Gamma_{24}(3)$ tiled by $51{,}840$ ideal 24-cells with Euler characteristic $\chi = 51{,}840$. Across all $243$ audited nontrivial kernel words in $\Gamma_{24}(3)$, $100\%$ satisfy $\det(g) = +1$ and $\Tr(g) - 5 \equiv 0 \pmod{9}$. Because the ideal 24-cell has cusps, $\Gamma_{24}(3)$ contains parabolic elements of word length $6$ generated by $(F_a F_b)^3$ with $r_a \cdot_{\eta} r_b = -1$ (Euclidean $v_a \cdot v_b = 0$, whereas $r_a \cdot_{\eta} r_b = 0$ gives orthogonal mirrors with $(F_a F_b)^2 = I$), verified to satisfy $(g - I)^3 = 0$ and $\Tr(g) = 5$. The shortest discovered loxodromic kernel word has length $4$, $\Tr(g) = 401$, $\cosh\ell = 199$, and $\ell = 5.986446 \ge \arccosh(5.5) = 2.389526 > 2\log 3 = 2.197225$.
 
-\subsection{Closed 120-Cell Congruence Tower Over \texorpdfstring{$\mathbb{Z}[\varphi]$}{Z[phi]}}
+\subsection{Closed Golden-Ring Congruence Tower Over \texorpdfstring{$\mathbb{Z}[\varphi]$}{Z[phi]}}
 
-To eliminate cusps and obtain closed (cocompact) hyperbolic four-manifolds, replace $\eta_{\mathbb{Z}}$ by the golden-ratio Lorentz metric $\eta_\varphi = \diag(-\varphi, 1, 1, 1, 1)$ over $\mathbb{Z}[\varphi]$ with exact integral inverse $\eta_\varphi^{-1} = \diag(-(\varphi - 1), 1, 1, 1, 1)$. Under the nontrivial Galois automorphism $\sigma(\varphi) = 1 - \varphi = (1 - \sqrt{5})/2 < 0$, the conjugate metric $\sigma(\eta_\varphi) = \diag(\varphi - 1, 1, 1, 1, 1)$ becomes positive definite. Hence every $\sigma(g)$ lies in the compact group $\SO(5)$, forcing $-3 \le \sigma(\Tr(g)) \le 5$ with equality $\sigma(\Tr(g)) = 5$ if and only if $g = I$. Combining the algebraic congruence $\Tr(g) - 5 \in p^2 \mathbb{Z}[\varphi]$ with the nonvanishing integer Galois norm $|N(x)| \ge 1$ doubles the logarithmic growth rate.
+To eliminate cusps and obtain closed (cocompact) hyperbolic four-manifolds, consider the unimodular golden-ratio Lorentz metric $\eta_\varphi = \diag(-\varphi, 1, 1, 1, 1)$ over $\mathbb{Z}[\varphi]$ with exact integral inverse $\eta_\varphi^{-1} = \diag(-(\varphi - 1), 1, 1, 1, 1)$. Its orthogonal group $\Orth^+(\eta_\varphi, \mathbb{Z}[\varphi])$ is the unimodular cocompact arithmetic lattice in the commensurability class of the compact right-angled 120-cell honeycomb $\{5, 3, 3, 4\}$ (whose native reflection form is $\diag(-\varphi, 2, 2, 2, 2)$, for which the identical proof below holds verbatim at every odd prime $p \ge 3$ because $\gcd(2, p) = 1$). Under the nontrivial Galois automorphism $\sigma(\varphi) = 1 - \varphi = (1 - \sqrt{5})/2 < 0$, the conjugate metric $\sigma(\eta_\varphi) = \diag(\varphi - 1, 1, 1, 1, 1)$ is positive definite. Hence every $\sigma(g)$ lies in the compact group $\SO(5)$, forcing $-3 \le \sigma(\Tr(g)) \le 5$ with equality $\sigma(\Tr(g)) = 5$ if and only if $g = I$. Combining the algebraic congruence $\Tr(g) - 5 \in p^2 \mathbb{Z}[\varphi]$ with the nonvanishing integer Galois norm $|N(x)| \ge 1$ doubles the logarithmic growth rate.
 
-\begin{theorem}[Closed 120-Cell Golden-Ring Congruence Systole]\label{thm:systole-120cell}
+\begin{theorem}[Closed Golden-Ring Congruence Systole]\label{thm:systole-120cell}
 Let $p \ge 3$ be an odd prime and $\Gamma_\varphi(p) = \{g \in \Orth^+(\eta_\varphi, \mathbb{Z}[\varphi]) : g \equiv I \pmod{p}\}$.
 \begin{enumerate}
 \item \emph{Nonvanishing Galois norm.} Every nonzero $x = a + b\varphi \in \mathbb{Z}[\varphi]$ satisfies $|N(x)| = |a^2 + ab - b^2| \ge 1$.
-\item \emph{Golden-ring trace congruence.} Every $g = I + p B \in \Gamma_\varphi(p)$ satisfies $B^\top \eta_\varphi + \eta_\varphi B + p B^\top \eta_\varphi B = 0$ and $\Tr(g) - 5 \in p^2 \mathbb{Z}[\varphi]$.
-\item \emph{Cocompactness and $p^4$ systolic floor.} Every nontrivial element $g \in \Gamma_\varphi(p)$ has compact Galois conjugate trace $-3 \le \sigma(\Tr(g)) < 5$ (ruling out parabolics) and obeys
+\item \emph{Golden-ring trace congruence.} Every $g = I + p B \in \Gamma_\varphi(p)$ satisfies
+\[
+B^\top \eta_\varphi + \eta_\varphi B + p B^\top \eta_\varphi B = 0,
+\qquad
+\Tr(g) - 5 \in p^2 \mathbb{Z}[\varphi].
+\]
+\item \emph{Cocompactness and universal $p^4$ systolic floor.} Every nontrivial element $g \in \Gamma_\varphi(p)$ has compact Galois conjugate trace $-3 \le \sigma(\Tr(g)) < 5$ (ruling out parabolics) and obeys
 \[
 \Tr(g) \;\ge\; 5 + \frac{p^4}{8},
 \qquad
 \cosh\ell \;\ge\; 1 + \frac{p^4}{16},
+\qquad
+\ell > 4\log p - \log 8.
 \]
-giving asymptotic systolic growth $\ell_{\mathrm{sys}}(\Gamma_\varphi(p)) \ge 4\log p - \log 8$.
 \end{enumerate}
 \end{theorem}
 
@@ -79,27 +95,32 @@ For Part~(1), $4 N(x) = (2a + b)^2 - 5b^2 = 0$ has no nonzero integer solution b
 \qquad
 0 < |\sigma(d)| = 5 - \sigma(\Tr(g)) \le 8,
 \]
-hence $|d| \ge p^4/8 > 4$. Because $d = \Tr(g) - 5 > -4$ for every $\ell > 0$, we must have $d \ge p^4/8$, from which $2\cosh\ell \ge \Tr(g) - 3 \ge 2 + p^4/8$ follows directly.
+hence $|d| \ge p^4/8 > 4$. Because $d = \Tr(g) - 5 > -4$ for every $\ell > 0$, we must have $d \ge p^4/8$, yielding $2\cosh\ell \ge \Tr(g) - 3 \ge 2 + p^4/8$. Finally, for every odd prime $p \ge 3$,
+\[
+\cosh(4\log p - \log 8) = \frac{p^4}{16} + \frac{4}{p^4} < \frac{p^4}{16} + 1 \le \cosh\ell,
+\]
+establishing the universal bound $\ell > 4\log p - \log 8$.
 \end{proof}
 
-\begin{table}[t]
+\begin{table}[htb]
 \centering
-\caption{Audited congruence witnesses for $p = 3, 5, 7$ in the cusped 24-cell tower $\Gamma_{24}(p) \subset \Orth^+(4, 1, \mathbb{Z})$ and the closed 120-cell tower $\Gamma_\varphi(p) \subset \Orth^+(\eta_\varphi, \mathbb{Z}[\varphi])$. Every witness satisfies $\eta$-preservation, $g \equiv I \pmod{p}$, and exact trace divisibility modulo $p^2$.}\label{tab:systoles}
+\caption{Audited congruence witnesses for $p = 3, 5, 7$ in the cusped 24-cell tower $\Gamma_{24}(p) \subset \Orth^+(4, 1, \mathbb{Z})$ and the closed golden-ring tower $\Gamma_\varphi(p) \subset \Orth^+(\eta_\varphi, \mathbb{Z}[\varphi])$ (commensurable with the compact 120-cell). Every witness satisfies $\eta$-preservation, $g \equiv I \pmod{p}$, and exact trace divisibility modulo $p^2$.}\label{tab:systoles}
 \footnotesize
 \begin{tabular}{@{}lcrrrrrr@{}}
 \toprule
 \textbf{Tower} & $p$ & Witness / Word & $\Tr(g)$ & $\sigma(\Tr g)$ & $\cosh\ell$ & $\ell$ & Proved Floor $\ell_{\min}$ \\
 \midrule
 24-cell ($\mathbb{Z}$) & $3$ & Shortest $Q_3$ lox. ($L=4$) & $401$ & -- & $199.0$ & $5.9864$ & $2.3895$ ($> 2\log 3$) \\
-24-cell ($\mathbb{Z}$) & $3$ & $(F_a F_b)^2$, $r_a \cdot_\eta r_b = -2$ & $1{,}157$ & -- & $577.0$ & $7.0510$ & $2.3895$ \\
-24-cell ($\mathbb{Z}$) & $5$ & $(F_a F_b)^3$, $r_a \cdot_\eta r_b = -1$ & $2{,}705$ & -- & $1{,}351.0$ & $7.9017$ & $3.2945$ ($> 2\log 5$) \\
-24-cell ($\mathbb{Z}$) & $7$ & $(F_a F_b)^4$, $r_a \cdot_\eta r_b = -1$ & $37{,}637$ & -- & $18{,}817.0$ & $10.5357$ & $3.9314$ ($> 2\log 7$) \\
+24-cell ($\mathbb{Z}$) & $3$ & $(F_a F_b)^2$, $r_a \cdot_\eta r_b = -3$ & $1{,}157$ & -- & $577.0$ & $7.0510$ & $2.3895$ \\
+24-cell ($\mathbb{Z}$) & $5$ & $(F_a F_b)^3$, $r_a \cdot_\eta r_b = -2$ & $2{,}705$ & -- & $1{,}351.0$ & $7.9017$ & $3.2945$ ($> 2\log 5$) \\
+24-cell ($\mathbb{Z}$) & $7$ & $(F_a F_b)^4$, $r_a \cdot_\eta r_b = -2$ & $37{,}637$ & -- & $18{,}817.0$ & $10.5357$ & $3.9314$ ($> 2\log 7$) \\
 \midrule
-120-cell ($\mathbb{Z}[\varphi]$) & $3$ & $H^5$, $\mathrm{ord}_3(H) = 5$ & $40{,}652.86$ & $1.1421$ & $2.032 \times 10^{4}$ & $10.6128$ & $2.4884$ ($\cosh \ge 6.063$) \\
-120-cell ($\mathbb{Z}[\varphi]$) & $5$ & $H^{15}$, $\mathrm{ord}_5(H) = 15$ & $6.717 \times 10^{13}$ & $2.1605$ & $3.359 \times 10^{13}$ & $31.8383$ & $4.3834$ ($\cosh \ge 40.06$) \\
-120-cell ($\mathbb{Z}[\varphi]$) & $7$ & $H^{25}$, $\mathrm{ord}_7(H) = 25$ & $1.110 \times 10^{23}$ & $3.6391$ & $5.550 \times 10^{22}$ & $53.0638$ & $5.7108$ ($\cosh \ge 151.1$) \\
+Golden ring ($\mathbb{Z}[\varphi]$) & $3$ & $H^5$, $\mathrm{ord}_3(H) = 5$ & $40{,}652.86$ & $1.1421$ & $2.032 \times 10^{4}$ & $10.6128$ & $2.4884$ ($\cosh \ge 6.063$) \\
+Golden ring ($\mathbb{Z}[\varphi]$) & $5$ & $H^{15}$, $\mathrm{ord}_5(H) = 15$ & $6.717 \times 10^{13}$ & $2.1605$ & $3.359 \times 10^{13}$ & $31.8383$ & $4.3834$ ($\cosh \ge 40.06$) \\
+Golden ring ($\mathbb{Z}[\varphi]$) & $7$ & $H^{25}$, $\mathrm{ord}_7(H) = 25$ & $1.110 \times 10^{23}$ & $3.6391$ & $5.550 \times 10^{22}$ & $53.0638$ & $5.7108$ ($\cosh \ge 151.1$) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Table~\ref{tab:systoles} verifies explicit high-precision witnesses at $p = 3, 5, 7$ in both towers (with $\sigma(\Tr g)$ evaluated via exact arbitrary-precision norm division $N(x)/x$ to eliminate floating-point cancellation at $10^{23}$). Every witness confirms the exact $p^2$ trace congruence and sits strictly above the proved systolic lower bounds.
+\FloatBarrier
