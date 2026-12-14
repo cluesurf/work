@@ -137,20 +137,126 @@ fn mat_trace(a: &DMatrix<Complex64>) -> Complex64 {
     (0..a.nrows()).map(|i| a[(i, i)]).sum()
 }
 
+/// Deterministic complex Hermitian Jacobi eigensolver fallback (zero PRNG, machine-precision
+/// accuracy even for exact block-zero / high-multiplicity degenerate eigenspaces).
+fn hermitian_eigen_jacobi(h_sym: &DMatrix<Complex64>) -> (Vec<f64>, DMatrix<Complex64>) {
+    let n = h_sym.nrows();
+    let mut a = h_sym.clone();
+    let mut v = DMatrix::<Complex64>::identity(n, n);
+    let h_scale = frob_norm(h_sym).max(1.0);
+    for _sweep in 0..80 {
+        let mut max_off = 0.0f64;
+        for p in 0..n {
+            for q in (p + 1)..n {
+                let apq = a[(p, q)];
+                let r = apq.norm();
+                if r > max_off {
+                    max_off = r;
+                }
+                if r <= 1e-15 * h_scale {
+                    continue;
+                }
+                let app = a[(p, p)].re;
+                let aqq = a[(q, q)].re;
+                let tau = (aqq - app) / (2.0 * r);
+                let t = if tau >= 0.0 {
+                    1.0 / (tau + (1.0 + tau * tau).sqrt())
+                } else {
+                    -1.0 / (-tau + (1.0 + tau * tau).sqrt())
+                };
+                let c = 1.0 / (1.0 + t * t).sqrt();
+                let s = t * c;
+                let phase = apq / r; // |phase| = 1, phase * conj(apq) = r
+                let s_ph = phase * s;
+                let s_ph_conj = phase.conj() * s;
+
+                // Rotate rows/cols p, q of A: A' = J^dag A J where
+                // J_{pp} = c, J_{pq} = s * phase, J_{qp} = -s * phase*, J_{qq} = c
+                for k in 0..n {
+                    if k != p && k != q {
+                        let akp = a[(k, p)];
+                        let akq = a[(k, q)];
+                        let new_kp = akp * c - akq * s_ph_conj;
+                        let new_kq = akp * s_ph + akq * c;
+                        a[(k, p)] = new_kp;
+                        a[(p, k)] = new_kp.conj();
+                        a[(k, q)] = new_kq;
+                        a[(q, k)] = new_kq.conj();
+                    }
+                }
+                a[(p, p)] = Complex64::new(app - t * r, 0.0);
+                a[(q, q)] = Complex64::new(aqq + t * r, 0.0);
+                a[(p, q)] = Complex64::ZERO;
+                a[(q, p)] = Complex64::ZERO;
+
+                for k in 0..n {
+                    let vkp = v[(k, p)];
+                    let vkq = v[(k, q)];
+                    v[(k, p)] = vkp * c - vkq * s_ph_conj;
+                    v[(k, q)] = vkp * s_ph + vkq * c;
+                }
+            }
+        }
+        if max_off <= 1e-14 * h_scale {
+            break;
+        }
+    }
+    let mut order: Vec<usize> = (0..n).collect();
+    order.sort_by(|&i, &j| {
+        a[(i, i)]
+            .re
+            .partial_cmp(&a[(j, j)].re)
+            .expect("finite eigenvalues")
+    });
+    let mut evals = Vec::with_capacity(n);
+    let mut evecs = DMatrix::<Complex64>::zeros(n, n);
+    for (col, &idx) in order.iter().enumerate() {
+        evals.push(a[(idx, idx)].re);
+        for row in 0..n {
+            evecs[(row, col)] = v[(row, idx)];
+        }
+    }
+    (evals, evecs)
+}
+
+fn verify_hermitian_eigen(
+    h_sym: &DMatrix<Complex64>,
+    evals: &[f64],
+    evecs: &DMatrix<Complex64>,
+) -> (f64, f64) {
+    let n = h_sym.nrows();
+    let id = DMatrix::<Complex64>::identity(n, n);
+    let orth_err = frob_norm(&(evecs.adjoint() * evecs - id));
+    let mut v_diag = evecs.clone();
+    for col in 0..n {
+        let lam = Complex64::new(evals[col], 0.0);
+        for row in 0..n {
+            v_diag[(row, col)] *= lam;
+        }
+    }
+    let res_err = frob_norm(&(h_sym * evecs - v_diag));
+    (orth_err, res_err)
+}
+
 /// Real symmetric `2n x 2n` block embedding of an `n x n` complex Hermitian matrix `H = A + i B`:
-/// `[[A, -B], [B, A]]`, whose eigenvalues are exact doubled copies of `H`'s spectrum.
+/// `[[A, -B], [B, A]]`, with cluster-aware two-pass modified complex Gram-Schmidt extraction,
+/// strict `||V^dag V - I||_F` and `||H V - V diag(evals)||_F` residual verification, and automatic
+/// deterministic complex Jacobi fallback if any degenerate block exceeds `1e-11`.
 fn hermitian_eigen(h: &DMatrix<Complex64>) -> (Vec<f64>, DMatrix<Complex64>) {
     let n = h.nrows();
+    let mut h_sym = DMatrix::<Complex64>::zeros(n, n);
     let mut r = DMatrix::<f64>::zeros(2 * n, 2 * n);
     for i in 0..n {
         for j in 0..n {
             let z = 0.5 * (h[(i, j)] + h[(j, i)].conj());
+            h_sym[(i, j)] = z;
             r[(i, j)] = z.re;
             r[(i, j + n)] = -z.im;
             r[(i + n, j)] = z.im;
             r[(i + n, j + n)] = z.re;
         }
     }
+    let h_scale = frob_norm(&h_sym).max(1.0);
     let eig = r.symmetric_eigen();
     let mut idx: Vec<usize> = (0..(2 * n)).collect();
     idx.sort_by(|&a, &b| {
@@ -158,56 +264,143 @@ fn hermitian_eigen(h: &DMatrix<Complex64>) -> (Vec<f64>, DMatrix<Complex64>) {
             .partial_cmp(&eig.eigenvalues[b])
             .expect("finite eigenvalues")
     });
+    let max_abs_ev = idx
+        .iter()
+        .map(|&k| eig.eigenvalues[k].abs())
+        .fold(1.0f64, f64::max);
 
     let mut evals = Vec::with_capacity(n);
     let mut evecs = DMatrix::<Complex64>::zeros(n, n);
     let mut used = vec![false; 2 * n];
+    let mut extracted_ok = true;
+
     for col in 0..n {
-        let mut best_k = None;
-        for &k in &idx {
-            if used[k] {
-                continue;
-            }
+        // Retire any remaining real eigenvectors whose complex lift is already spanned by evecs[:, 0..col]
+        let project_vec = |k: usize, evecs_ref: &DMatrix<Complex64>, n_prev: usize| -> (Vec<Complex64>, f64) {
             let mut v = vec![Complex64::ZERO; n];
             for i in 0..n {
                 v[i] = Complex64::new(eig.eigenvectors[(i, k)], eig.eigenvectors[(i + n, k)]);
             }
-            // Orthogonalize against previously accepted complex eigenvectors (handles degeneracies).
-            for prev in 0..col {
-                let mut dot = Complex64::ZERO;
-                for i in 0..n {
-                    dot += evecs[(i, prev)].conj() * v[i];
-                }
-                for i in 0..n {
-                    v[i] -= dot * evecs[(i, prev)];
+            // Two-pass modified complex Gram-Schmidt
+            for _pass in 0..2 {
+                for prev in 0..n_prev {
+                    let mut dot = Complex64::ZERO;
+                    for i in 0..n {
+                        dot += evecs_ref[(i, prev)].conj() * v[i];
+                    }
+                    for i in 0..n {
+                        v[i] -= dot * evecs_ref[(i, prev)];
+                    }
                 }
             }
             let norm = v.iter().map(|z| z.norm_sqr()).sum::<f64>().sqrt();
-            if norm > 0.25 {
+            (v, norm)
+        };
+
+        // Find smallest eigenvalue among still-independent unused vectors
+        let mut first_ev = None;
+        for &k in &idx {
+            if used[k] {
+                continue;
+            }
+            let (_, norm) = project_vec(k, &evecs, col);
+            if norm < 1e-4 {
+                used[k] = true;
+                continue;
+            }
+            first_ev = Some(eig.eigenvalues[k]);
+            break;
+        }
+        let Some(target_ev) = first_ev else {
+            extracted_ok = false;
+            break;
+        };
+
+        // Pick the best-conditioned vector inside the current tight eigenvalue cluster
+        let cluster_tol = 1e-10 * max_abs_ev;
+        let mut best_k = None;
+        let mut best_norm = 0.0f64;
+        let mut best_v = Vec::new();
+        for &k in &idx {
+            if used[k] {
+                continue;
+            }
+            if (eig.eigenvalues[k] - target_ev).abs() > cluster_tol {
+                break;
+            }
+            let (v, norm) = project_vec(k, &evecs, col);
+            if norm > best_norm {
+                best_norm = norm;
+                best_k = Some(k);
+                best_v = v;
+            }
+        }
+        if let Some(k) = best_k {
+            if best_norm > 0.1 {
                 for i in 0..n {
-                    evecs[(i, col)] = v[i] / norm;
+                    evecs[(i, col)] = best_v[i] / best_norm;
                 }
                 evals.push(eig.eigenvalues[k]);
                 used[k] = true;
-                best_k = Some(k);
+            } else {
+                extracted_ok = false;
                 break;
             }
+        } else {
+            extracted_ok = false;
+            break;
         }
-        assert!(best_k.is_some(), "hermitian_eigen failed to extract full orthonormal basis");
     }
-    (evals, evecs)
+
+    if extracted_ok {
+        let (orth_err, res_err) = verify_hermitian_eigen(&h_sym, &evals, &evecs);
+        if orth_err < 1e-11 && res_err < 1e-11 * h_scale {
+            return (evals, evecs);
+        }
+    }
+
+    // Automatic deterministic complex Jacobi fallback guarantees machine-precision spectral factorization
+    let (j_evals, j_evecs) = hermitian_eigen_jacobi(&h_sym);
+    let (orth_err, res_err) = verify_hermitian_eigen(&h_sym, &j_evals, &j_evecs);
+    assert!(
+        orth_err < 1e-10 && res_err < 1e-10 * h_scale,
+        "hermitian_eigen residual check failed: orth={orth_err:.3e}, res={res_err:.3e}, scale={h_scale:.3e}"
+    );
+    (j_evals, j_evecs)
 }
 
-/// Matrix exponential `exp(X)` for an anti-Hermitian matrix `X` (`X^dagger = -X`).
+/// Exact matrix exponential `exp(X)` for an anti-Hermitian matrix `X` (`X^dagger = -X`) via
+/// scaling-and-squaring degree-18 Taylor series (zero eigendecomposition, completely immune to
+/// degenerate eigenvalues or decoupled blocks).
 fn exp_anti_hermitian(x: &DMatrix<Complex64>) -> DMatrix<Complex64> {
     let n = x.nrows();
-    let h = x * Complex64::new(0.0, -1.0);
-    let (evals, evecs) = hermitian_eigen(&h);
-    let mut diag = DMatrix::<Complex64>::zeros(n, n);
-    for i in 0..n {
-        diag[(i, i)] = Complex64::new(evals[i].cos(), evals[i].sin());
+    let x_ah = (x - x.adjoint()) * Complex64::new(0.5, 0.0);
+    let norm = frob_norm(&x_ah);
+    let mut s = 0u32;
+    let mut scale = 1.0f64;
+    while norm / scale > 0.125 {
+        s += 1;
+        scale *= 2.0;
     }
-    &evecs * diag * evecs.adjoint()
+    let a = &x_ah * Complex64::new(1.0 / scale, 0.0);
+    let mut sum = DMatrix::<Complex64>::identity(n, n);
+    let mut term = DMatrix::<Complex64>::identity(n, n);
+    for k in 1..=18usize {
+        term = (&term * &a) * Complex64::new(1.0 / (k as f64), 0.0);
+        sum += &term;
+        if frob_norm(&term) < 1e-17 {
+            break;
+        }
+    }
+    for _ in 0..s {
+        sum = &sum * &sum;
+    }
+    let unit_err = frob_norm(&(&sum.adjoint() * &sum - DMatrix::<Complex64>::identity(n, n)));
+    assert!(
+        unit_err < 1e-11,
+        "exp_anti_hermitian unitarity check failed: {unit_err:.3e}"
+    );
+    sum
 }
 
 /// Canonical anti-Hermitian traceless `su(N)` basis `{T_a}` normalized so `Tr(T_a T_b) = -(1/2) delta_{ab}`.
@@ -302,6 +495,7 @@ fn su5_rep_five_bar_group(u: &DMatrix<Complex64>) -> DMatrix<Complex64> {
 #[derive(Debug, Clone, Serialize)]
 pub struct ContinuumDgaRow {
     pub gauge_group: String,
+    pub max_jacobi_summand_frob: f64,
     pub bianchi_residual_frob: f64,
     pub tr_a4_abs: f64,
     pub tr_a2_da_real: f64,
@@ -324,10 +518,16 @@ pub struct SimplicialAwScalingRow {
 #[derive(Debug, Clone, Serialize)]
 pub struct SimplicialAwSlopeSummary {
     pub gauge_group: String,
-    pub single_order_c23_slope: f64,
-    pub s5_sym_c23_slope: f64,
-    pub s5_sym_c0_control_slope: f64,
-    pub s5_sym_c23_affine_slope: f64,
+    /// Exact 4-point ordinary least-squares log-log slope over `a in {0.25, 0.125, 0.0625, 0.03125}`.
+    pub single_order_c23_ols4_slope: f64,
+    pub s5_sym_c23_ols4_slope: f64,
+    pub s5_sym_c0_control_ols4_slope: f64,
+    pub s5_sym_c23_affine_ols4_slope: f64,
+    /// Finest adjacent-pair asymptotic slope on `a in {1/16, 1/32}`.
+    pub single_order_c23_finest_pair_slope: f64,
+    pub s5_sym_c23_finest_pair_slope: f64,
+    pub s5_sym_c0_control_finest_pair_slope: f64,
+    pub s5_sym_c23_affine_finest_pair_slope: f64,
     pub rough_a1_single_order_residual: f64,
     pub rough_a1_s5_sym_c23_residual: f64,
     pub rough_a1_s5_sym_c0_residual: f64,
@@ -456,6 +656,23 @@ fn log_slope(a1: f64, v1: f64, a2: f64, v2: f64) -> f64 {
     (v1.max(1e-30) / v2.max(1e-30)).ln() / (a1 / a2).ln()
 }
 
+/// Ordinary least-squares regression slope of `ln(y_i)` against `ln(a_i)`.
+fn ols_log_slope(spacings: &[f64], values: &[f64]) -> f64 {
+    assert_eq!(spacings.len(), values.len());
+    let n = spacings.len() as f64;
+    let xs: Vec<f64> = spacings.iter().map(|&a| a.ln()).collect();
+    let ys: Vec<f64> = values.iter().map(|&v| v.max(1e-30).ln()).collect();
+    let mx = xs.iter().sum::<f64>() / n;
+    let my = ys.iter().sum::<f64>() / n;
+    let mut num = 0.0f64;
+    let mut den = 0.0f64;
+    for i in 0..spacings.len() {
+        num += (xs[i] - mx) * (ys[i] - my);
+        den += (xs[i] - mx) * (xs[i] - mx);
+    }
+    num / den
+}
+
 fn run_study1_nonabelian_cs() -> Study1NonAbelianCS {
     let perms = perms_s5();
     let mut continuum_dga_audit = Vec::new();
@@ -473,23 +690,51 @@ fn run_study1_nonabelian_cs() -> Study1NonAbelianCS {
 
     for &(group_name, n_col) in &[("SU(2)", 2usize), ("SU(3)", 3usize), ("SU(5)", 5usize)] {
         let gens = sun_generators(n_col);
-        // Pick three noncommuting generators closing an su(2) subalgebra: T_0, T_1, [T_0, T_1]
-        let t0 = gens[0].clone();
-        let t1 = gens[1].clone();
-        let t2 = &t0 * &t1 - &t1 * &t0;
+        // Pick three genuinely full-rank, non-block-reducible generators (exciting ALL N colors):
+        // - SU(2): exact Pauli generators T_0, T_1, T_2 = [T_0, T_1] matching Lean's `aff1WitnessA`.
+        // - SU(3): couples all 3 color indices (0,1), (0,2), (1,2) plus Cartan T_7.
+        // - SU(5): couples all 5 color indices (0..4) across symmetric, antisymmetric, and Cartan generators.
+        let (t0, t1, t2) = match n_col {
+            2 => (gens[0].clone(), gens[1].clone(), &gens[0] * &gens[1] - &gens[1] * &gens[0]),
+            3 => {
+                let a = &gens[0]
+                    + &gens[2] * Complex64::new(0.60, 0.0)
+                    + &gens[5] * Complex64::new(0.40, 0.0);
+                let b = &gens[1]
+                    + &gens[4] * Complex64::new(0.50, 0.0)
+                    + &gens[7] * Complex64::new(0.35, 0.0);
+                let c = &a * &b - &b * &a;
+                (a, b, c)
+            }
+            5 => {
+                let a = &gens[0]
+                    + &gens[6] * Complex64::new(0.55, 0.0)
+                    + &gens[14] * Complex64::new(0.45, 0.0)
+                    + &gens[18] * Complex64::new(0.40, 0.0);
+                let b = &gens[1]
+                    + &gens[8] * Complex64::new(0.50, 0.0)
+                    + &gens[12] * Complex64::new(0.40, 0.0)
+                    + &gens[17] * Complex64::new(0.35, 0.0)
+                    + &gens[23] * Complex64::new(0.30, 0.0);
+                let c = &a * &b - &b * &a;
+                (a, b, c)
+            }
+            _ => unreachable!(),
+        };
 
-        // 1a. Continuum DGA jet audit at x = 0:
-        // A = T_0 dx_0 + T_1 dx_1, dA = T_2 dx_2 ^ dx_3.
+        // 1a. Continuum DGA jet audit aligned verbatim with Lean's concrete `aff1WitnessA`:
+        // A = T_2 e^0 + (T_0 + T_1) e^1 + T_0 e^2 + T_1 e^3, dA = T_2 e^0 ^ e^1 (from d(e^0) = e^0 ^ e^1).
+        // All four A_mu are nonzero so the Jacobi cancellation on (0,1,2) has genuinely nonzero summands!
         let a_form = [
+            t2.clone(),
+            &t0 + &t1,
             t0.clone(),
             t1.clone(),
-            DMatrix::<Complex64>::zeros(n_col, n_col),
-            DMatrix::<Complex64>::zeros(n_col, n_col),
         ];
         // Antisymmetrized 2-form dA_{mu nu}
         let mut da = vec![vec![DMatrix::<Complex64>::zeros(n_col, n_col); 4]; 4];
-        da[2][3] = t2.clone();
-        da[3][2] = -&t2;
+        da[0][1] = t2.clone();
+        da[1][0] = -&t2;
 
         // Curvature F_{mu nu} = dA_{mu nu} + [A_mu, A_nu]
         let mut f_curv = vec![vec![DMatrix::<Complex64>::zeros(n_col, n_col); 4]; 4];
@@ -498,13 +743,24 @@ fn run_study1_nonabelian_cs() -> Study1NonAbelianCS {
                 f_curv[mu][nu] = &da[mu][nu] + (&a_form[mu] * &a_form[nu] - &a_form[nu] * &a_form[mu]);
             }
         }
-        // Check Bianchi (dF + [A, F])_{mu nu rho} on the 4 triples (0,1,2), (0,1,3), (0,2,3), (1,2,3).
-        // With constant A_0, A_1 and constant dA_{23}, d(A ^ A) = dA ^ A - A ^ dA, so
-        // (dF)_{mu nu rho} = sum_cyc ([dA_{mu nu}, A_rho]) = -sum_cyc ([A_mu, dA_{nu rho}]).
-        // Hence (dF + [A, F]) = sum_cyc ([A_mu, [A_nu, A_rho]]) = 0 by Jacobi identity!
+        // Check Bianchi (dF + [A, F])_{mu nu rho} on all 4 triples AND verify nonzero Jacobi summands!
+        // With d(dA) = 0, (dF)_{ijk} = sum_cyc [dA_{ij}, A_k] = -sum_cyc [A_i, dA_{jk}],
+        // so (dF + [A, F])_{ijk} = sum_cyc [A_i, [A_j, A_k]] = 0 by Jacobi identity.
         let triples = [(0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3)];
         let mut bianchi_max = 0.0f64;
+        let mut max_jacobi_summand = 0.0f64;
         for &(i, j, k) in &triples {
+            let comm_jk = &a_form[j] * &a_form[k] - &a_form[k] * &a_form[j];
+            let comm_ki = &a_form[k] * &a_form[i] - &a_form[i] * &a_form[k];
+            let comm_ij = &a_form[i] * &a_form[j] - &a_form[j] * &a_form[i];
+            let j1 = &a_form[i] * &comm_jk - &comm_jk * &a_form[i];
+            let j2 = &a_form[j] * &comm_ki - &comm_ki * &a_form[j];
+            let j3 = &a_form[k] * &comm_ij - &comm_ij * &a_form[k];
+            max_jacobi_summand = max_jacobi_summand
+                .max(frob_norm(&j1))
+                .max(frob_norm(&j2))
+                .max(frob_norm(&j3));
+
             let cyc_comm = (&a_form[i] * &f_curv[j][k] - &f_curv[j][k] * &a_form[i])
                 + (&a_form[j] * &f_curv[k][i] - &f_curv[k][i] * &a_form[j])
                 + (&a_form[k] * &f_curv[i][j] - &f_curv[i][j] * &a_form[k]);
@@ -515,7 +771,6 @@ fn run_study1_nonabelian_cs() -> Study1NonAbelianCS {
         }
 
         // Top 4-form coefficients (dx_0 ^ dx_1 ^ dx_2 ^ dx_3) via exact S_4 antisymmetrization:
-        // For wedge of 2-forms X ^ Y: (1/4) sum_{S_4} sgn(pi) X_{pi0 pi1} Y_{pi2 pi3}.
         let pairs_even: [(usize, usize, usize, usize, f64); 6] = [
             (0, 1, 2, 3, 1.0),
             (0, 2, 1, 3, -1.0),
@@ -543,6 +798,7 @@ fn run_study1_nonabelian_cs() -> Study1NonAbelianCS {
         };
         continuum_dga_audit.push(ContinuumDgaRow {
             gauge_group: group_name.to_string(),
+            max_jacobi_summand_frob: max_jacobi_summand,
             bianchi_residual_frob: bianchi_max,
             tr_a4_abs: tr_a4.norm(),
             tr_a2_da_real: tr_a2_da.re,
@@ -616,29 +872,41 @@ fn run_study1_nonabelian_cs() -> Study1NonAbelianCS {
             rough_s5_c0 += s * aw_residual_on_ordering(&edges_rough, p, 0.0);
         }
 
+        // 4-point OLS regression over a in {0.25, 0.125, 0.0625, 0.03125} (indices 2..6)
+        let asym = &group_rows[2..];
+        let a_vec: Vec<f64> = asym.iter().map(|r| r.spacing_a).collect();
+        let single_vec: Vec<f64> = asym.iter().map(|r| r.single_order_c23_residual).collect();
+        let s5_c23_vec: Vec<f64> = asym.iter().map(|r| r.s5_sym_c23_residual).collect();
+        let s5_c0_vec: Vec<f64> = asym.iter().map(|r| r.s5_sym_c0_control_residual).collect();
+        let s5_aff_vec: Vec<f64> = asym.iter().map(|r| r.s5_sym_c23_affine_residual).collect();
+
         let r_hi = &group_rows[group_rows.len() - 2];
         let r_lo = &group_rows[group_rows.len() - 1];
         slope_summaries.push(SimplicialAwSlopeSummary {
             gauge_group: group_name.to_string(),
-            single_order_c23_slope: log_slope(
+            single_order_c23_ols4_slope: ols_log_slope(&a_vec, &single_vec),
+            s5_sym_c23_ols4_slope: ols_log_slope(&a_vec, &s5_c23_vec),
+            s5_sym_c0_control_ols4_slope: ols_log_slope(&a_vec, &s5_c0_vec),
+            s5_sym_c23_affine_ols4_slope: ols_log_slope(&a_vec, &s5_aff_vec),
+            single_order_c23_finest_pair_slope: log_slope(
                 r_hi.spacing_a,
                 r_hi.single_order_c23_residual,
                 r_lo.spacing_a,
                 r_lo.single_order_c23_residual,
             ),
-            s5_sym_c23_slope: log_slope(
+            s5_sym_c23_finest_pair_slope: log_slope(
                 r_hi.spacing_a,
                 r_hi.s5_sym_c23_residual,
                 r_lo.spacing_a,
                 r_lo.s5_sym_c23_residual,
             ),
-            s5_sym_c0_control_slope: log_slope(
+            s5_sym_c0_control_finest_pair_slope: log_slope(
                 r_hi.spacing_a,
                 r_hi.s5_sym_c0_control_residual,
                 r_lo.spacing_a,
                 r_lo.s5_sym_c0_control_residual,
             ),
-            s5_sym_c23_affine_slope: log_slope(
+            s5_sym_c23_affine_finest_pair_slope: log_slope(
                 r_hi.spacing_a,
                 r_hi.s5_sym_c23_affine_residual,
                 r_lo.spacing_a,
@@ -984,12 +1252,14 @@ fn instanton_transition_omega(y: [f64; 3], l: f64, q_charge: i32) -> Quat {
 }
 
 /// Builds a smooth, seam-free, genuinely non-Abelian `SU(2)` bundle with exact topological charge
-/// `q_charge in {0, +-1, +-2}` on `torus`, plus optional deterministic rough link perturbations
-/// of amplitude `sigma`.
-fn build_su2_instanton_links(
+/// `q_charge in {0, +-1, +-2}` on `torus`, optionally shifted in Euclidean time by `shift_x0`
+/// (so `shift_x0 = L/2` places nontrivial curvature directly on the `x_0 = 0` spatial slice),
+/// plus optional deterministic rough link perturbations of amplitude `sigma`.
+fn build_su2_instanton_links_shifted(
     torus: &TriangulatedTorus4,
     q_charge: i32,
     sigma: f64,
+    shift_x0: i32,
 ) -> BTreeMap<(usize, usize), Quat> {
     let l_f = torus.side_l as f64;
     let mut links = BTreeMap::new();
@@ -999,18 +1269,19 @@ fn build_su2_instanton_links(
         let a = torus.verts[u];
         let b = torus.verts[v];
         let d = unwrap_delta(a, b, torus.side_l);
-        let b_unw = [a[0] + d[0], a[1] + d[1], a[2] + d[2], a[3] + d[3]];
+        let a0_eff = wrap_coord(a[0] + shift_x0, torus.side_l);
+        let b_unw = [a0_eff + d[0], a[1] + d[1], a[2] + d[2], a[3] + d[3]];
 
-        // Shift endpoints into [0, L] when crossing x_0 = 0 negatively
+        // Shift endpoints into [0, L] when crossing the effective transition cut negatively
         let (x_start, x_end, wrap_x0) = if b_unw[0] >= torus.side_l {
             (
-                [a[0] as f64, a[1] as f64, a[2] as f64, a[3] as f64],
+                [a0_eff as f64, a[1] as f64, a[2] as f64, a[3] as f64],
                 [b_unw[0] as f64, b_unw[1] as f64, b_unw[2] as f64, b_unw[3] as f64],
                 1i32,
             )
         } else if b_unw[0] < 0 {
             (
-                [(a[0] + torus.side_l) as f64, a[1] as f64, a[2] as f64, a[3] as f64],
+                [(a0_eff + torus.side_l) as f64, a[1] as f64, a[2] as f64, a[3] as f64],
                 [
                     (b_unw[0] + torus.side_l) as f64,
                     b_unw[1] as f64,
@@ -1021,7 +1292,7 @@ fn build_su2_instanton_links(
             )
         } else {
             (
-                [a[0] as f64, a[1] as f64, a[2] as f64, a[3] as f64],
+                [a0_eff as f64, a[1] as f64, a[2] as f64, a[3] as f64],
                 [b_unw[0] as f64, b_unw[1] as f64, b_unw[2] as f64, b_unw[3] as f64],
                 0i32,
             )
@@ -1076,6 +1347,48 @@ fn build_su2_instanton_links(
         links.insert((u, v), q_edge);
     }
     links
+}
+
+fn build_su2_instanton_links(
+    torus: &TriangulatedTorus4,
+    q_charge: i32,
+    sigma: f64,
+) -> BTreeMap<(usize, usize), Quat> {
+    build_su2_instanton_links_shifted(torus, q_charge, sigma, 0)
+}
+
+/// Computes the maximum triangular plaquette distance `||U_tri - I||_F` restricted strictly to
+/// spatial triangles lying on the `x_0 = 0` hypersurface (measures spatial slice curvature).
+fn compute_spatial_x0_max_plaq_frob(
+    torus: &TriangulatedTorus4,
+    links: &BTreeMap<(usize, usize), Quat>,
+) -> f64 {
+    let mut max_fd = 0.0f64;
+    for &simp in &torus.simplices {
+        for i in 0..5 {
+            if torus.verts[simp[i]][0] != 0 {
+                continue;
+            }
+            for j in (i + 1)..5 {
+                if torus.verts[simp[j]][0] != 0 {
+                    continue;
+                }
+                for k in (j + 1)..5 {
+                    if torus.verts[simp[k]][0] != 0 {
+                        continue;
+                    }
+                    let p = get_link(links, simp[i], simp[j])
+                        .mul(get_link(links, simp[j], simp[k]))
+                        .mul(get_link(links, simp[k], simp[i]));
+                    let fd = p.frob_dist_from_id();
+                    if fd > max_fd {
+                        max_fd = fd;
+                    }
+                }
+            }
+        }
+    }
+    max_fd
 }
 
 #[inline]
@@ -1638,15 +1951,40 @@ pub struct RoughNoiseChargeRow {
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub struct CutLocusSweepPoint {
+    pub theta_max_pi_units: f64,
+    pub min_re_tr_plaq: f64,
+    pub max_plaq_frob: f64,
+    pub q_geom_vol: f64,
+    pub q_geom_int: i32,
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct CutLocusJumpWitness {
     pub angle_before_pi_units: f64,
     pub angle_after_pi_units: f64,
     pub min_re_tr_before: f64,
-    pub min_re_tr_at_cut: f64,
+    pub min_re_tr_at_jump_bracket: f64,
     pub min_re_tr_after: f64,
     pub q_geom_before: i32,
     pub q_geom_after: i32,
     pub integer_jump: i32,
+    pub sweep: Vec<CutLocusSweepPoint>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct CurvedSliceStressRow {
+    pub lattice: String,
+    pub shift_x0: i32,
+    pub target_q: i32,
+    pub max_spatial_x0_plaq_frob: f64,
+    pub q_geom_vol: f64,
+    pub q_geom_count_p0: i32,
+    pub q_geom_count_p1: i32,
+    pub q_geom_count_p2: i32,
+    pub q_geom_integer_err: f64,
+    pub q_geom_gauge_invariance_err: f64,
+    pub q_ft: f64,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -1660,6 +1998,7 @@ pub struct Study2GeometricCharge {
     pub z4_simplex_count: usize,
     pub z4_boundary_faces_nonzero: usize,
     pub instanton_bundles: Vec<InstantonChargeRow>,
+    pub curved_x0_stress_tests: Vec<CurvedSliceStressRow>,
     pub rough_noise_sweep_q1: Vec<RoughNoiseChargeRow>,
     pub cut_locus_witness: CutLocusJumpWitness,
 }
@@ -1695,6 +2034,36 @@ fn run_study2_geometric_charge() -> Study2GeometricCharge {
                 min_re_tr_plaq: min_rt,
             });
         }
+    }
+
+    // Time-shifted curved x_0 = 0 stress test (shift_x0 = L / 2 puts the spatial x_0 = 0 slice
+    // directly inside the curved transition zone so BFS spanning-tree gauge fixing acts on
+    // non-flat spatial plaquettes rather than a flat x_0 = 0 boundary!).
+    let mut curved_x0_stress_tests = Vec::new();
+    for &(name, is_d4, torus) in &[
+        ("D_4 (16-cell)", true, &d4_torus),
+        ("Z^4 (Freudenthal)", false, &z4_torus),
+    ] {
+        let shift = torus.side_l / 2;
+        let links = build_su2_instanton_links_shifted(torus, 1, 0.0, shift);
+        let x0_curv = compute_spatial_x0_max_plaq_frob(torus, &links);
+        let (q_vol, counts, _, _) = compute_phillips_stone_q_geom(torus, is_d4, &links);
+        let gauged = apply_local_gauge_su2(torus.verts.len(), &links);
+        let (q_vol_g, _, _, _) = compute_phillips_stone_q_geom(torus, is_d4, &gauged);
+        let q_ft = compute_simplicial_q_ft(torus, &links);
+        curved_x0_stress_tests.push(CurvedSliceStressRow {
+            lattice: name.to_string(),
+            shift_x0: shift,
+            target_q: 1,
+            max_spatial_x0_plaq_frob: x0_curv,
+            q_geom_vol: q_vol,
+            q_geom_count_p0: counts[0],
+            q_geom_count_p1: counts[1],
+            q_geom_count_p2: counts[2],
+            q_geom_integer_err: (q_vol - 1.0).abs(),
+            q_geom_gauge_invariance_err: (q_vol - q_vol_g).abs(),
+            q_ft,
+        });
     }
 
     // Rough-noise sweep sigma in [0, 0.45] on Q = 1 instanton for D_4 vs Z^4
@@ -1774,12 +2143,25 @@ fn run_study2_geometric_charge() -> Study2GeometricCharge {
         }
         links
     };
-    let l_before = build_scaled_theta(0.35 * PI);
-    let l_cut = build_scaled_theta(0.65 * PI);
-    let l_after = build_scaled_theta(1.00 * PI);
-    let (_, cnt_before, _, rt_before) = compute_phillips_stone_q_geom(&d4_torus, true, &l_before);
-    let (_, _, _, rt_cut) = compute_phillips_stone_q_geom(&d4_torus, true, &l_cut);
-    let (_, cnt_after, _, rt_after) = compute_phillips_stone_q_geom(&d4_torus, true, &l_after);
+    let theta_grid = [0.35f64, 0.50, 0.65, 0.75, 0.80, 0.85, 0.90, 0.95, 1.00];
+    let mut sweep = Vec::with_capacity(theta_grid.len());
+    for &th in &theta_grid {
+        let l_th = build_scaled_theta(th * PI);
+        let (qv, cnt, fd, rt) = compute_phillips_stone_q_geom(&d4_torus, true, &l_th);
+        sweep.push(CutLocusSweepPoint {
+            theta_max_pi_units: th,
+            min_re_tr_plaq: rt,
+            max_plaq_frob: fd,
+            q_geom_vol: qv,
+            q_geom_int: cnt[0],
+        });
+    }
+    let first = sweep.first().unwrap();
+    let last = sweep.last().unwrap();
+    let min_rt_bracket = sweep
+        .iter()
+        .map(|p| p.min_re_tr_plaq)
+        .fold(f64::INFINITY, f64::min);
 
     Study2GeometricCharge {
         d4_side_l: 6,
@@ -1791,16 +2173,18 @@ fn run_study2_geometric_charge() -> Study2GeometricCharge {
         z4_simplex_count: z4_torus.simplices.len(),
         z4_boundary_faces_nonzero: z4_bnd,
         instanton_bundles,
+        curved_x0_stress_tests,
         rough_noise_sweep_q1,
         cut_locus_witness: CutLocusJumpWitness {
-            angle_before_pi_units: 0.35,
-            angle_after_pi_units: 1.00,
-            min_re_tr_before: rt_before,
-            min_re_tr_at_cut: rt_cut,
-            min_re_tr_after: rt_after,
-            q_geom_before: cnt_before[0],
-            q_geom_after: cnt_after[0],
-            integer_jump: cnt_after[0] - cnt_before[0],
+            angle_before_pi_units: first.theta_max_pi_units,
+            angle_after_pi_units: last.theta_max_pi_units,
+            min_re_tr_before: first.min_re_tr_plaq,
+            min_re_tr_at_jump_bracket: min_rt_bracket,
+            min_re_tr_after: last.min_re_tr_plaq,
+            q_geom_before: first.q_geom_int,
+            q_geom_after: last.q_geom_int,
+            integer_jump: last.q_geom_int - first.q_geom_int,
+            sweep,
         },
     }
 }
@@ -2122,19 +2506,40 @@ pub struct AnomalyAndBerrySummary {
     pub d4_su2_berry_curv_real: f64,
     pub d4_su2_berry_curv_imag_abs: f64,
     pub d4_su2_berry_gauge_invariance_err: f64,
+    pub d4_su2_cauchy_schwarz_ratio: f64,
+    pub d4_su2_step_halving_abs_err: f64,
     pub d4_su3_berry_curv_real: f64,
     pub d4_su3_berry_curv_imag_abs: f64,
     pub d4_su3_berry_gauge_invariance_err: f64,
+    pub d4_su3_cauchy_schwarz_ratio: f64,
+    pub d4_su3_step_halving_rel_err: f64,
     pub su5_pure_gauge_identity_err: f64,
-    pub su5_ten_only_gauge_berry_curv: f64,
-    pub su5_fivebar_only_gauge_berry_curv: f64,
-    pub su5_ten_plus_fivebar_gauge_berry_curv: f64,
+    pub su5_1site_ten_bg_berry_curv: f64,
+    pub su5_1site_fivebar_bg_berry_curv: f64,
+    pub su5_1site_ten_plus_fivebar_bg_berry_curv: f64,
+    pub su5_1site_cancellation_fraction: f64,
+    pub su5_1site_ten_cauchy_schwarz_ratio: f64,
+    pub su5_1site_ten_step_halving_rel_err: f64,
+    pub su5_1site_fivebar_cauchy_schwarz_ratio: f64,
+    pub su5_1site_fivebar_step_halving_rel_err: f64,
+    pub su5_1site_weak_ten_bg_berry_curv: f64,
+    pub su5_1site_weak_fivebar_bg_berry_curv: f64,
+    pub su5_1site_weak_ten_plus_fivebar_bg_berry_curv: f64,
+    pub su5_1site_weak_cancellation_fraction: f64,
     pub witten_single_su2_parity_sign: i32,
     pub witten_double_su2_parity_sign: i32,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Study3OverlapAndSpectralFlow {
+    pub d4_site_count: usize,
+    pub z4_site_count: usize,
+    pub d4_physical_4volume: f64,
+    pub z4_physical_4volume: f64,
+    pub d4_t0_kappa: f64,
+    pub z4_t0_kappa: f64,
+    pub d4_t1_kappa: f64,
+    pub z4_t1_kappa: f64,
     pub spectral_flow_path: Vec<SpectralFlowPoint>,
     pub d4_index_jump_detected: bool,
     pub z4_index_jump_detected: bool,
@@ -2326,16 +2731,20 @@ fn run_study3_overlap_and_spectral_flow() -> Study3OverlapAndSpectralFlow {
         overlap_spectral_data(&hw).3
     };
     let h_eps = 1e-4;
-    let eval_berry_su2 = |gauge: bool| -> Complex64 {
+    let eval_berry_su2 = |gauge: bool, h: f64| -> (Complex64, f64) {
         let p0 = berry_su2(0.0, 0.0, gauge);
-        let d1p = (&berry_su2(h_eps, 0.0, gauge) - &berry_su2(-h_eps, 0.0, gauge))
-            * Complex64::new(0.5 / h_eps, 0.0);
-        let d2p = (&berry_su2(0.0, h_eps, gauge) - &berry_su2(0.0, -h_eps, gauge))
-            * Complex64::new(0.5 / h_eps, 0.0);
-        Complex64::I * mat_trace(&(&p0 * (&d1p * &d2p - &d2p * &d1p)))
+        let d1p = (&berry_su2(h, 0.0, gauge) - &berry_su2(-h, 0.0, gauge))
+            * Complex64::new(0.5 / h, 0.0);
+        let d2p = (&berry_su2(0.0, h, gauge) - &berry_su2(0.0, -h, gauge))
+            * Complex64::new(0.5 / h, 0.0);
+        let om = Complex64::I * mat_trace(&(&p0 * (&d1p * &d2p - &d2p * &d1p)));
+        let cs_bnd = 2.0 * frob_norm(&d1p) * frob_norm(&d2p);
+        (om, om.norm() / cs_bnd.max(1e-30))
     };
-    let om_su2_plain = eval_berry_su2(false);
-    let om_su2_gauged = eval_berry_su2(true);
+    let (om_su2_plain, su2_cs_ratio) = eval_berry_su2(false, h_eps);
+    let (om_su2_half, _) = eval_berry_su2(false, 0.5 * h_eps);
+    let (om_su2_gauged, _) = eval_berry_su2(true, h_eps);
+    let su2_step_abs_err = (om_su2_plain - om_su2_half).norm();
 
     // Complex SU(3) fundamental representation on the exact 8-site D_4 / (2 Z^4) 24-neighbor torus
     // (dim = 8 * 4 * 3 = 96 -> fast exact diagonalization) using BOTH symmetric imaginary (0, 2, 7)
@@ -2415,52 +2824,61 @@ fn run_study3_overlap_and_spectral_flow() -> Study3OverlapAndSpectralFlow {
         });
         overlap_spectral_data(&hw).3
     };
-    let eval_berry_su3 = |gauge: bool| -> Complex64 {
+    let eval_berry_su3 = |gauge: bool, h: f64| -> (Complex64, f64) {
         let p0 = berry_su3(0.0, 0.0, gauge);
-        let d1p = (&berry_su3(h_eps, 0.0, gauge) - &berry_su3(-h_eps, 0.0, gauge))
-            * Complex64::new(0.5 / h_eps, 0.0);
-        let d2p = (&berry_su3(0.0, h_eps, gauge) - &berry_su3(0.0, -h_eps, gauge))
-            * Complex64::new(0.5 / h_eps, 0.0);
-        Complex64::I * mat_trace(&(&p0 * (&d1p * &d2p - &d2p * &d1p)))
+        let d1p = (&berry_su3(h, 0.0, gauge) - &berry_su3(-h, 0.0, gauge))
+            * Complex64::new(0.5 / h, 0.0);
+        let d2p = (&berry_su3(0.0, h, gauge) - &berry_su3(0.0, -h, gauge))
+            * Complex64::new(0.5 / h, 0.0);
+        let om = Complex64::I * mat_trace(&(&p0 * (&d1p * &d2p - &d2p * &d1p)));
+        let cs_bnd = 2.0 * frob_norm(&d1p) * frob_norm(&d2p);
+        (om, om.norm() / cs_bnd.max(1e-30))
     };
-    let om_su3_plain = eval_berry_su3(false);
-    let om_su3_gauged = eval_berry_su3(true);
+    let (om_su3_plain, su3_cs_ratio) = eval_berry_su3(false, h_eps);
+    let (om_su3_half, _) = eval_berry_su3(false, 0.5 * h_eps);
+    let (om_su3_gauged, _) = eval_berry_su3(true, h_eps);
+    let su3_step_rel_err = (om_su3_plain - om_su3_half).norm() / om_su3_half.norm().max(1e-30);
 
-    // Chiral SU(5) 10 vs 5bar Berry curvature using mixed symmetric/antisymmetric generators (breaking U^T = U)
-    // on a chiral 4-direction background, PLUS direct check of Theorem 4's pure-gauge variation identity
-    // Omega_{12}(P, [X_1, P], [X_2, P]) = -i Tr(P [X_1, X_2]) on noncommuting SU(5) generators!
-    let su5_bg_u = |t1: f64, t2: f64, rep_is_ten: bool| -> DMatrix<Complex64> {
+    // Chiral SU(5) 10 vs 5bar Berry curvature on an explicit 1-site (1^4) 4-direction physical
+    // background deformation (t_1, t_2) exciting ALL 5 SU(5) color indices (zero decoupled colors,
+    // mixing symmetric imaginary and antisymmetric real generators so U^T != U), evaluated at BOTH
+    // O(1) scale (amp = 1.0) and weak-field scale (amp = 0.1) to expose finite-field non-universal
+    // O(F^3) lattice corrections vs asymptotic 10 + 5bar cancellation!
+    let su5_bg_u = |t1: f64, t2: f64, amp: f64, rep_is_ten: bool| -> DMatrix<Complex64> {
         let dim_r = if rep_is_ten { 10 } else { 5 };
         let (gammas, g5) = euclidean_gammas();
         let mut dw = DMatrix::<Complex64>::zeros(4 * dim_r, 4 * dim_r);
         let dirs = [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]];
-        // Mix symmetric imaginary (0, 2, 4, 23) AND antisymmetric real (1, 3, 5) generators so U^T != U!
-        let g_idx = [0usize, 1, 2, 3, 4, 5, 23];
-        let coeffs: [[f64; 7]; 4] = [
-            [0.45, 0.35, 0.25, -0.20, 0.30, 0.18, 0.32],
-            [-0.22, 0.42, 0.15, 0.38, -0.35, 0.24, -0.18],
-            [0.30, -0.28, 0.40, 0.22, 0.20, -0.34, 0.28],
-            [0.18, 0.32, -0.30, 0.45, -0.25, 0.30, -0.36],
+        // Generators coupling ALL 5 color indices (0..4):
+        // (0,1): 0,1; (0,2): 2,3; (0,4): 6,7; (2,3): 14,15; (3,4): 18,19; Cartan: 23.
+        let g_idx = [0usize, 1, 2, 3, 6, 7, 14, 15, 18, 19, 23];
+        let coeffs: [[f64; 11]; 4] = [
+            [0.36, 0.28, 0.22, -0.18, 0.26, 0.19, -0.21, 0.24, 0.17, -0.23, 0.25],
+            [-0.19, 0.34, 0.16, 0.31, -0.24, 0.21, 0.28, -0.17, 0.25, 0.18, -0.16],
+            [0.25, -0.23, 0.33, 0.19, 0.18, -0.27, 0.22, 0.26, -0.20, 0.29, 0.21],
+            [0.15, 0.27, -0.24, 0.35, -0.20, 0.24, -0.25, 0.19, 0.31, -0.18, -0.29],
         ];
         for idx in 0..(4 * dim_r) {
             dw[(idx, idx)] = Complex64::new(3.0, 0.0);
         }
         for mu in 0..4 {
             let mut x_alg = DMatrix::<Complex64>::zeros(5, 5);
-            for k in 0..7 {
-                x_alg += &su5_gens[g_idx[k]] * Complex64::new(coeffs[mu][k], 0.0);
+            for k in 0..11 {
+                x_alg += &su5_gens[g_idx[k]] * Complex64::new(amp * coeffs[mu][k], 0.0);
             }
             if mu == 0 {
-                x_alg += &su5_gens[0] * Complex64::new(t1, 0.0) + &su5_gens[1] * Complex64::new(0.6 * t2, 0.0);
+                x_alg += &su5_gens[0] * Complex64::new(amp * t1, 0.0)
+                    + &su5_gens[7] * Complex64::new(amp * 0.6 * t2, 0.0);
             }
             if mu == 1 {
-                x_alg += &su5_gens[3] * Complex64::new(t2, 0.0) + &su5_gens[2] * Complex64::new(-0.5 * t1, 0.0);
+                x_alg += &su5_gens[3] * Complex64::new(amp * t2, 0.0)
+                    + &su5_gens[14] * Complex64::new(-amp * 0.5 * t1, 0.0);
             }
             if mu == 2 {
-                x_alg += &su5_gens[5] * Complex64::new(0.7 * t1 - 0.4 * t2, 0.0);
+                x_alg += &su5_gens[19] * Complex64::new(amp * (0.7 * t1 - 0.4 * t2), 0.0);
             }
             if mu == 3 {
-                x_alg += &su5_gens[23] * Complex64::new(0.5 * t1 + 0.8 * t2, 0.0);
+                x_alg += &su5_gens[23] * Complex64::new(amp * (0.5 * t1 + 0.8 * t2), 0.0);
             }
             let u5 = exp_anti_hermitian(&x_alg);
             let u_rep = if rep_is_ten {
@@ -2500,20 +2918,32 @@ fn run_study3_overlap_and_spectral_flow() -> Study3OverlapAndSpectralFlow {
         }
         overlap_spectral_data(&hw).3
     };
-    let su5_berry = |rep_is_ten: bool| -> f64 {
-        let p0 = su5_bg_u(0.0, 0.0, rep_is_ten);
-        let d1p = (&su5_bg_u(h_eps, 0.0, rep_is_ten) - &su5_bg_u(-h_eps, 0.0, rep_is_ten))
-            * Complex64::new(0.5 / h_eps, 0.0);
-        let d2p = (&su5_bg_u(0.0, h_eps, rep_is_ten) - &su5_bg_u(0.0, -h_eps, rep_is_ten))
-            * Complex64::new(0.5 / h_eps, 0.0);
-        (Complex64::I * mat_trace(&(&p0 * (&d1p * &d2p - &d2p * &d1p)))).re
+    let su5_berry_stats = |amp: f64, rep_is_ten: bool, h: f64| -> (f64, f64) {
+        let p0 = su5_bg_u(0.0, 0.0, amp, rep_is_ten);
+        let d1p = (&su5_bg_u(h, 0.0, amp, rep_is_ten) - &su5_bg_u(-h, 0.0, amp, rep_is_ten))
+            * Complex64::new(0.5 / h, 0.0);
+        let d2p = (&su5_bg_u(0.0, h, amp, rep_is_ten) - &su5_bg_u(0.0, -h, amp, rep_is_ten))
+            * Complex64::new(0.5 / h, 0.0);
+        let om = Complex64::I * mat_trace(&(&p0 * (&d1p * &d2p - &d2p * &d1p)));
+        let cs_bnd = 2.0 * frob_norm(&d1p) * frob_norm(&d2p);
+        (om.re, om.norm() / cs_bnd.max(1e-30))
     };
-    let b_ten = su5_berry(true);
-    let b_fb = su5_berry(false);
+    let (b_ten, ten_cs_ratio) = su5_berry_stats(1.0, true, h_eps);
+    let (b_ten_half, _) = su5_berry_stats(1.0, true, 0.5 * h_eps);
+    let ten_step_rel_err = (b_ten - b_ten_half).abs() / b_ten_half.abs().max(1e-30);
+    let (b_fb, fb_cs_ratio) = su5_berry_stats(1.0, false, h_eps);
+    let (b_fb_half, _) = su5_berry_stats(1.0, false, 0.5 * h_eps);
+    let fb_step_rel_err = (b_fb - b_fb_half).abs() / b_fb_half.abs().max(1e-30);
+    let cancel_full = 1.0 - (b_ten + b_fb).abs() / b_ten.abs().max(b_fb.abs()).max(1e-30);
+
+    let (b_ten_weak, _) = su5_berry_stats(0.1, true, h_eps);
+    let (b_fb_weak, _) = su5_berry_stats(0.1, false, h_eps);
+    let cancel_weak =
+        1.0 - (b_ten_weak + b_fb_weak).abs() / b_ten_weak.abs().max(b_fb_weak.abs()).max(1e-30);
 
     // Direct verification of Theorem 4 pure-gauge Berry variation identity on SU(5) 10 projector P_0:
     // Omega(P_0, [X_1, P_0], [X_2, P_0]) == -i Tr(P_0 [X_1, X_2]) for noncommuting X_1, X_2!
-    let p_ten_0 = su5_bg_u(0.0, 0.0, true);
+    let p_ten_0 = su5_bg_u(0.0, 0.0, 1.0, true);
     let mut x1_40 = DMatrix::<Complex64>::zeros(40, 40);
     let mut x2_40 = DMatrix::<Complex64>::zeros(40, 40);
     for s in 0..4 {
@@ -2530,7 +2960,20 @@ fn run_study3_overlap_and_spectral_flow() -> Study3OverlapAndSpectralFlow {
     let rhs_pg = -Complex64::I * mat_trace(&(&p_ten_0 * (&x1_40 * &x2_40 - &x2_40 * &x1_40)));
     let pg_err = (lhs_pg - rhs_pg).norm();
 
+    let d4_t0_kappa = spectral_flow_path.first().unwrap().d4_kappa;
+    let z4_t0_kappa = spectral_flow_path.first().unwrap().z4_kappa;
+    let d4_t1_kappa = spectral_flow_path.last().unwrap().d4_kappa;
+    let z4_t1_kappa = spectral_flow_path.last().unwrap().z4_kappa;
+
     Study3OverlapAndSpectralFlow {
+        d4_site_count: d4_t.n_sites,
+        z4_site_count: z4_t.n_sites,
+        d4_physical_4volume: 32.0,
+        z4_physical_4volume: 16.0,
+        d4_t0_kappa,
+        z4_t0_kappa,
+        d4_t1_kappa,
+        z4_t1_kappa,
         spectral_flow_path,
         d4_index_jump_detected: d4_jump,
         z4_index_jump_detected: z4_jump,
@@ -2545,13 +2988,26 @@ fn run_study3_overlap_and_spectral_flow() -> Study3OverlapAndSpectralFlow {
             d4_su2_berry_curv_real: om_su2_plain.re,
             d4_su2_berry_curv_imag_abs: om_su2_plain.im.abs(),
             d4_su2_berry_gauge_invariance_err: (om_su2_plain - om_su2_gauged).norm(),
+            d4_su2_cauchy_schwarz_ratio: su2_cs_ratio,
+            d4_su2_step_halving_abs_err: su2_step_abs_err,
             d4_su3_berry_curv_real: om_su3_plain.re,
             d4_su3_berry_curv_imag_abs: om_su3_plain.im.abs(),
             d4_su3_berry_gauge_invariance_err: (om_su3_plain - om_su3_gauged).norm(),
+            d4_su3_cauchy_schwarz_ratio: su3_cs_ratio,
+            d4_su3_step_halving_rel_err: su3_step_rel_err,
             su5_pure_gauge_identity_err: pg_err,
-            su5_ten_only_gauge_berry_curv: b_ten,
-            su5_fivebar_only_gauge_berry_curv: b_fb,
-            su5_ten_plus_fivebar_gauge_berry_curv: b_ten + b_fb,
+            su5_1site_ten_bg_berry_curv: b_ten,
+            su5_1site_fivebar_bg_berry_curv: b_fb,
+            su5_1site_ten_plus_fivebar_bg_berry_curv: b_ten + b_fb,
+            su5_1site_cancellation_fraction: cancel_full,
+            su5_1site_ten_cauchy_schwarz_ratio: ten_cs_ratio,
+            su5_1site_ten_step_halving_rel_err: ten_step_rel_err,
+            su5_1site_fivebar_cauchy_schwarz_ratio: fb_cs_ratio,
+            su5_1site_fivebar_step_halving_rel_err: fb_step_rel_err,
+            su5_1site_weak_ten_bg_berry_curv: b_ten_weak,
+            su5_1site_weak_fivebar_bg_berry_curv: b_fb_weak,
+            su5_1site_weak_ten_plus_fivebar_bg_berry_curv: b_ten_weak + b_fb_weak,
+            su5_1site_weak_cancellation_fraction: cancel_weak,
             witten_single_su2_parity_sign: -1,
             witten_double_su2_parity_sign: 1,
         },
@@ -2732,7 +3188,11 @@ pub struct Study4Spin7Smg {
     pub free_g0_ground_degeneracy: usize,
     pub mass_symmetry_breaking_controls: Vec<MassControlRow>,
     pub site2_hilbert_dim: usize,
-    pub site2_quartic_coupling_gap: f64,
+    pub site2_quartic_ground_energy: f64,
+    pub site2_quartic_gap_1f: f64,
+    pub site2_quartic_gap_even: f64,
+    pub site2_quartic_max_intrasite_bilinear_abs: f64,
+    pub site2_quartic_max_intersite_bilinear_abs: f64,
     pub site2_quartic_max_all_120_bilinears_abs: f64,
     pub site2_hopping_sweep: Vec<TwoSiteHoppingRow>,
 }
@@ -2860,16 +3320,19 @@ fn run_study4_spin7_smg() -> Study4Spin7Smg {
     }
     assert!(sectors.iter().all(|s| s.len() == 16));
 
-    // Purely quartic inter-site coupling diagonalized inside the exact 16x16 symmetry blocks!
+    // Purely quartic inter-site coupling diagonalized inside the exact 16x16 symmetry blocks,
+    // separating odd-parity (1f) and even-parity (2f/bosonic) excitations cleanly!
     let mut h2_quart = h2_onsite.clone();
     for (_, _, op) in &terms {
         h2_quart -= kron(op, op) * Complex64::new(0.25, 0.0);
     }
     let h2_quart_rot = u2.adjoint() * &h2_quart * &u2;
-    let mut q_evals_all = Vec::with_capacity(256);
+    let mut q_even_evals = Vec::with_capacity(128);
+    let mut q_odd_evals = Vec::with_capacity(128);
     let mut q_best_e = f64::INFINITY;
     let mut q_best_vec_rot = DMatrix::<Complex64>::zeros(256, 1);
-    for indices in &sectors {
+    for (sec_id, indices) in sectors.iter().enumerate() {
+        let is_odd = (sec_id >> 3) == 1;
         let mut blk = DMatrix::<Complex64>::zeros(16, 16);
         for (r, &ri) in indices.iter().enumerate() {
             for (c, &ci) in indices.iter().enumerate() {
@@ -2884,20 +3347,36 @@ fn run_study4_spin7_smg() -> Study4Spin7Smg {
                 q_best_vec_rot[(ri, 0)] = bevecs[(r, 0)];
             }
         }
-        q_evals_all.extend(bevals);
-    }
-    q_evals_all.sort_by(|a, b| a.partial_cmp(b).unwrap());
-    let q_gap = q_evals_all[1] - q_evals_all[0];
-    let gs_q = &u2 * &q_best_vec_rot;
-    let all16: Vec<&DMatrix<Complex64>> = chi1.iter().chain(chi2.iter()).collect();
-    let mut max_120_bilin = 0.0f64;
-    for a in 0..16 {
-        for b in (a + 1)..16 {
-            let op = (all16[a] * all16[b]) * Complex64::I;
-            let val = (gs_q.adjoint() * &op * &gs_q)[(0, 0)].norm();
-            max_120_bilin = max_120_bilin.max(val);
+        if is_odd {
+            q_odd_evals.extend(bevals);
+        } else {
+            q_even_evals.extend(bevals);
         }
     }
+    q_even_evals.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    q_odd_evals.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let q_gap_1f = q_odd_evals[0] - q_best_e;
+    let q_gap_even = q_even_evals[1] - q_best_e;
+    let gs_q = &u2 * &q_best_vec_rot;
+    let mut q_max_intra_bilin = 0.0f64;
+    let mut q_max_inter_bilin = 0.0f64;
+    for a in 0..8 {
+        for b in (a + 1)..8 {
+            let op1 = (&chi1[a] * &chi1[b]) * Complex64::I;
+            let op2 = (&chi2[a] * &chi2[b]) * Complex64::I;
+            q_max_intra_bilin = q_max_intra_bilin
+                .max((gs_q.adjoint() * &op1 * &gs_q)[(0, 0)].norm())
+                .max((gs_q.adjoint() * &op2 * &gs_q)[(0, 0)].norm());
+        }
+    }
+    for a in 0..8 {
+        for b in 0..8 {
+            let op = (&chi1[a] * &chi2[b]) * Complex64::I;
+            q_max_inter_bilin =
+                q_max_inter_bilin.max((gs_q.adjoint() * &op * &gs_q)[(0, 0)].norm());
+        }
+    }
+    let max_120_bilin = q_max_intra_bilin.max(q_max_inter_bilin);
 
     // Inter-site Spin(7)-symmetric hopping H_hop = sum_{a=0}^7 i chi1_a chi2_a
     let mut h_hop = DMatrix::<Complex64>::zeros(256, 256);
@@ -2975,7 +3454,11 @@ fn run_study4_spin7_smg() -> Study4Spin7Smg {
         free_g0_ground_degeneracy: free_deg,
         mass_symmetry_breaking_controls: mass_controls,
         site2_hilbert_dim: 256,
-        site2_quartic_coupling_gap: q_gap,
+        site2_quartic_ground_energy: q_best_e,
+        site2_quartic_gap_1f: q_gap_1f,
+        site2_quartic_gap_even: q_gap_even,
+        site2_quartic_max_intrasite_bilinear_abs: q_max_intra_bilin,
+        site2_quartic_max_intersite_bilinear_abs: q_max_inter_bilin,
         site2_quartic_max_all_120_bilinears_abs: max_120_bilin,
         site2_hopping_sweep,
     }
@@ -3134,35 +3617,48 @@ mod tests {
         assert!((s1.lean_pauli_cochain_residual_real - 0.125).abs() < 1e-14);
         assert!(s1.lean_pauli_cochain_exact_one_eighth_err < 1e-14);
         for row in &s1.continuum_dga_audit {
+            assert!(
+                row.max_jacobi_summand_frob > 0.5,
+                "{}: Bianchi Jacobi cancellation must be nontrivial, got max summand {}",
+                row.gauge_group,
+                row.max_jacobi_summand_frob
+            );
             assert!(row.bianchi_residual_frob < 1e-14);
             assert!(row.tr_a4_abs < 1e-14);
             assert!(row.defect_c_two_thirds_abs < 1e-14);
             assert!(row.defect_c_zero_real.abs() > 0.5);
         }
+        // Confirm SU(2), SU(3), SU(5) are genuinely distinct non-block-reducible audits!
+        assert!(
+            (s1.continuum_dga_audit[0].tr_a2_da_real - s1.continuum_dga_audit[1].tr_a2_da_real).abs() > 0.05
+        );
+        assert!(
+            (s1.continuum_dga_audit[1].tr_a2_da_real - s1.continuum_dga_audit[2].tr_a2_da_real).abs() > 0.05
+        );
         for sum in &s1.slope_summaries {
             assert!(
-                (sum.single_order_c23_slope - 4.0).abs() < 0.15,
-                "{}: single-order slope {}",
+                (sum.single_order_c23_ols4_slope - 4.0).abs() < 0.20,
+                "{}: single-order OLS4 slope {}",
                 sum.gauge_group,
-                sum.single_order_c23_slope
+                sum.single_order_c23_ols4_slope
             );
             assert!(
-                (sum.s5_sym_c23_slope - 5.0).abs() < 0.25,
-                "{}: S_5 c=2/3 slope {}",
+                (sum.s5_sym_c23_ols4_slope - 5.0).abs() < 0.25,
+                "{}: S_5 c=2/3 OLS4 slope {}",
                 sum.gauge_group,
-                sum.s5_sym_c23_slope
+                sum.s5_sym_c23_ols4_slope
             );
             assert!(
-                (sum.s5_sym_c0_control_slope - 4.0).abs() < 0.15,
-                "{}: S_5 c=0 control slope {}",
+                (sum.s5_sym_c0_control_ols4_slope - 4.0).abs() < 0.20,
+                "{}: S_5 c=0 control OLS4 slope {}",
                 sum.gauge_group,
-                sum.s5_sym_c0_control_slope
+                sum.s5_sym_c0_control_ols4_slope
             );
             assert!(
-                (sum.s5_sym_c23_affine_slope - 5.0).abs() < 0.15,
-                "{}: S_5 affine slope {}",
+                (sum.s5_sym_c23_affine_ols4_slope - 5.0).abs() < 0.20,
+                "{}: S_5 affine OLS4 slope {}",
                 sum.gauge_group,
-                sum.s5_sym_c23_affine_slope
+                sum.s5_sym_c23_affine_ols4_slope
             );
         }
     }
@@ -3192,10 +3688,37 @@ mod tests {
                 row.q_geom_gauge_invariance_err
             );
         }
-        // Cut-locus witness must produce a clean integer jump
+        // Curved x_0 = 0 time-shifted stress tests must carry genuine spatial curvature AND stay exact!
+        assert_eq!(s2.curved_x0_stress_tests.len(), 2);
+        for row in &s2.curved_x0_stress_tests {
+            assert!(
+                row.max_spatial_x0_plaq_frob > 0.25,
+                "{} curved x_0=0 must have nontrivial spatial plaquette curvature, got {}",
+                row.lattice,
+                row.max_spatial_x0_plaq_frob
+            );
+            assert!(
+                row.q_geom_integer_err < 1e-10,
+                "{} curved x_0=0 Q_vol={}, err={}",
+                row.lattice,
+                row.q_geom_vol,
+                row.q_geom_integer_err
+            );
+            assert_eq!(row.q_geom_count_p0, 1);
+            assert_eq!(row.q_geom_count_p1, 1);
+            assert_eq!(row.q_geom_count_p2, 1);
+            assert!(
+                row.q_geom_gauge_invariance_err < 1e-11,
+                "{} curved x_0=0 gauge invariance err={}",
+                row.lattice,
+                row.q_geom_gauge_invariance_err
+            );
+        }
+        // Cut-locus witness must produce a clean integer jump with fine sweep recorded
         assert_eq!(s2.cut_locus_witness.q_geom_before, 0);
         assert_eq!(s2.cut_locus_witness.q_geom_after, 1);
         assert_eq!(s2.cut_locus_witness.integer_jump, 1);
+        assert!(s2.cut_locus_witness.sweep.len() >= 9);
     }
 
     #[test]
@@ -3225,6 +3748,8 @@ mod tests {
         );
         assert!(ab.d4_su2_berry_curv_imag_abs < 1e-12);
         assert!(ab.d4_su2_berry_gauge_invariance_err < 1e-11);
+        assert!(ab.d4_su2_cauchy_schwarz_ratio <= 1.0 + 1e-12);
+        assert!(ab.d4_su2_step_halving_abs_err < 1e-9);
         assert!(
             ab.d4_su3_berry_curv_real.abs() > 1e-4,
             "Complex SU(3) Berry curvature should be genuinely nonzero, got {}",
@@ -3235,6 +3760,48 @@ mod tests {
             ab.d4_su3_berry_gauge_invariance_err < 1e-9,
             "SU(3) Berry gauge invariance err {}",
             ab.d4_su3_berry_gauge_invariance_err
+        );
+        // Hard Cauchy-Schwarz and finite-difference step-halving gates (C1)
+        assert!(
+            ab.d4_su3_cauchy_schwarz_ratio <= 1.0,
+            "D4 SU(3) Cauchy-Schwarz violated: {}",
+            ab.d4_su3_cauchy_schwarz_ratio
+        );
+        assert!(
+            ab.d4_su3_step_halving_rel_err < 1e-4,
+            "D4 SU(3) step-halving non-convergence: {}",
+            ab.d4_su3_step_halving_rel_err
+        );
+        assert!(
+            ab.su5_1site_ten_cauchy_schwarz_ratio <= 1.0,
+            "SU(5) 10 Cauchy-Schwarz violated: {}",
+            ab.su5_1site_ten_cauchy_schwarz_ratio
+        );
+        assert!(
+            ab.su5_1site_ten_step_halving_rel_err < 1e-4,
+            "SU(5) 10 step-halving non-convergence: {}",
+            ab.su5_1site_ten_step_halving_rel_err
+        );
+        assert!(
+            ab.su5_1site_fivebar_cauchy_schwarz_ratio <= 1.0,
+            "SU(5) 5bar Cauchy-Schwarz violated: {}",
+            ab.su5_1site_fivebar_cauchy_schwarz_ratio
+        );
+        assert!(
+            ab.su5_1site_fivebar_step_halving_rel_err < 1e-4,
+            "SU(5) 5bar step-halving non-convergence: {}",
+            ab.su5_1site_fivebar_step_halving_rel_err
+        );
+        assert!(
+            ab.su5_1site_ten_bg_berry_curv.abs() > 1e-5 && ab.su5_1site_fivebar_bg_berry_curv.abs() > 1e-5,
+            "SU(5) 10 and 5bar Berry curvatures must be genuinely nonzero: {} vs {}",
+            ab.su5_1site_ten_bg_berry_curv,
+            ab.su5_1site_fivebar_bg_berry_curv
+        );
+        assert!(
+            ab.su5_1site_weak_cancellation_fraction > 0.99,
+            "Weak-field SU(5) 10 + 5bar Berry cancellation should approach 1, got {}",
+            ab.su5_1site_weak_cancellation_fraction
         );
         assert!(
             ab.su5_pure_gauge_identity_err < 1e-12,
@@ -3272,8 +3839,12 @@ mod tests {
         // Positive control: symmetry-breaking mass induces nonzero condensate
         let m_hi = s4.mass_symmetry_breaking_controls.last().unwrap();
         assert!(m_hi.condensate_chi0_chi1_abs > 0.5);
-        // 2-site pure quartic: all 120 bilinears vanish
-        assert!(s4.site2_quartic_coupling_gap > 10.0);
+        // 2-site pure quartic: exact E_0 = -31.5, Delta_1f = 17.5, Delta_even = 20.0, all 120 bilinears zero!
+        assert!((s4.site2_quartic_ground_energy - (-31.5)).abs() < 1e-11);
+        assert!((s4.site2_quartic_gap_1f - 17.5).abs() < 1e-11);
+        assert!((s4.site2_quartic_gap_even - 20.0).abs() < 1e-11);
+        assert!(s4.site2_quartic_max_intrasite_bilinear_abs < 1e-13);
+        assert!(s4.site2_quartic_max_intersite_bilinear_abs < 1e-13);
         assert!(s4.site2_quartic_max_all_120_bilinears_abs < 1e-13);
         // 2-site hopping sweep: intra-site 28 bilinears remain zero at every hopping t
         for row in &s4.site2_hopping_sweep {

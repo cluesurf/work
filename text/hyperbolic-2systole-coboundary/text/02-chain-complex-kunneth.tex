@@ -25,11 +25,25 @@ d_Z = \sys_2(C; \mathbb{F}_3) = \min_{z \in \ker \partial_2 \setminus \im \parti
 d_X = \sys^2(C; \mathbb{F}_3) = \min_{x \in \ker \partial_3^\top \setminus \im \partial_2^\top} \wt(x).
 \]
 
-Unlike binary qubit codes over $\mathbb{F}_2$, ternary chain complexes cannot suppress signs. Forming a four-dimensional homological product $C_\bullet = A_\bullet \otimes B_\bullet$ from two cellular two-complexes $A = (A_2 \xrightarrow{d_2^A} A_1 \xrightarrow{d_1^A} A_0)$ and $B = (B_2 \xrightarrow{d_2^B} B_1 \xrightarrow{d_1^B} B_0)$ requires the Koszul sign rule
+Unlike binary qubit codes over $\mathbb{F}_2$, ternary chain complexes cannot suppress signs. Forming a four-dimensional homological product $C_\bullet = A_\bullet \otimes B_\bullet$ from two cellular two-complexes
+\[
+A = \bigl(A_2 \xrightarrow{\,d_2^A\,} A_1 \xrightarrow{\,d_1^A\,} A_0\bigr),
+\qquad
+B = \bigl(B_2 \xrightarrow{\,d_2^B\,} B_1 \xrightarrow{\,d_1^B\,} B_0\bigr)
+\]
+requires the Koszul sign rule
 \[
 \partial(a \otimes b) = (\partial^A a) \otimes b + (-1)^{\deg a}\, a \otimes (\partial^B b),
 \]
-which produces the five graded summands $C_0 = A_0 \otimes B_0$, $C_1 = (A_1 \otimes B_0) \oplus (A_0 \otimes B_1)$, $C_2 = (A_2 \otimes B_0) \oplus (A_1 \otimes B_1) \oplus (A_0 \otimes B_2)$, $C_3 = (A_2 \otimes B_1) \oplus (A_1 \otimes B_2)$, and $C_4 = A_2 \otimes B_2$. In matrix form, using block Kronecker factors $M \otimes I_q$ and $I_p \otimes N$, the minus signs on $A_1 \otimes B_1 \to A_1 \otimes B_0$ and $A_1 \otimes B_2 \to A_1 \otimes B_1$ enforce exact cancellation over $\mathbb{F}_3$ where $-1 \equiv 2 \not\equiv 1 \pmod 3$.
+producing the five graded summands
+\begin{align*}
+C_0 &= A_0 \otimes B_0, &
+C_1 &= (A_1 \otimes B_0) \oplus (A_0 \otimes B_1), &
+C_4 &= A_2 \otimes B_2, \\
+C_2 &= (A_2 \otimes B_0) \oplus (A_1 \otimes B_1) \oplus (A_0 \otimes B_2), &
+C_3 &= (A_2 \otimes B_1) \oplus (A_1 \otimes B_2).
+\end{align*}
+In matrix form, using block Kronecker factors $M \otimes I_q$ and $I_p \otimes N$, the minus signs on $A_1 \otimes B_1 \to A_1 \otimes B_0$ and $A_1 \otimes B_2 \to A_1 \otimes B_1$ enforce exact cancellation over $\mathbb{F}_3$ where $-1 \equiv 2 \not\equiv 1 \pmod 3$.
 
 The algebraic mechanism controlling two-systole multiplication in homological products is the exact tensor-code distance floor for bipartite cycle matrices $M \in \ker(H_A) \otimes \ker(H_B)$, which also governs the middle summand $H_1(A) \otimes H_1(B)$ inside K\"unneth decompositions~\cite{bravyi2014,zeng2019}.
 
@@ -66,5 +80,16 @@ Part~(1) follows immediately from $(\partial_3^\top)^\top = \partial_3$, $\parti
 For linear independence, $\sum_{a,b} c_{ab} u_a(i) v_b(j) = 0$ for all $(i, j)$ forces $\sum_a c_{ab} u_a(i) = 0$ for each $(i, b)$ by linear independence of $\{v_b\}$, and hence $c_{ab} = 0$ by linear independence of $\{u_a\}$. For Part~(4), finite exhaustive inspection over all $3^4 = 81$ vectors in $\mathbb{F}_3^4$ certifies that every nonzero $u \in \ker(H_{\mathrm{tetra}})$ has $\wt(u) \ge 3$, while $u_0 = (1, 0, 2, 2)$ and $u_1 = (0, 1, 2, 1)$ form an independent basis with pivots on coordinates $0$ and $1$, substituting directly into Part~(3).
 \end{proof}
 
-Applying Part~(4) to the two-complex $X_{\mathrm{tetra}} = (\mathbb{F}_3^4 \xrightarrow{H_{\mathrm{tetra}}} \mathbb{F}_3^2) \otimes (\mathbb{F}_3^2 \xrightarrow{H_{\mathrm{tetra}}^\top} \mathbb{F}_3^4)$ concentrates all homology in degree $1$ with Betti vector $(0, 4, 0)$ and exhaustively certified distances $d_1 = d^1 = 3$. Taking the four-dimensional Koszul product $X_{\mathrm{tetra}} \otimes X_{\mathrm{tetra}}$ yields a five-term ternary complex with cell vector $(64, 320, 528, 320, 64)$, Betti vector $(0, 0, 16, 0, 0)$, zero spurious boundary homology ($b_0 = b_1 = b_3 = b_4 = 0$), and exact K\"unneth distances $d_X = d_Z = 9$ (audited in Section~\ref{sec:balanced}). While pure tensor products of fixed-size classical codes scale distance polynomially ($d \sim n^{1/2}$), pushing past the square-root barrier via covering spaces requires understanding why abelian and metabelian deck groups fail to lift two-cycles.
+Applying Part~(4) to the classical two-term chain $R = (\mathbb{F}_3^4 \xrightarrow{H_{\mathrm{tetra}}} \mathbb{F}_3^2)$ and its hypergraph-product two-complex
+\[
+X_{\mathrm{tetra}} = R \otimes R^\top
+= \bigl(\mathbb{F}_3^4 \xrightarrow{\,H_{\mathrm{tetra}}\,} \mathbb{F}_3^2\bigr)
+\otimes
+\bigl(\mathbb{F}_3^2 \xrightarrow{\,H_{\mathrm{tetra}}^\top\,} \mathbb{F}_3^4\bigr)
+\]
+concentrates all homology in degree $1$ with Betti vector $(0, 4, 0)$ and exhaustively certified distances $d_1 = d^1 = 3$. Taking the four-dimensional Koszul product $C = X_{\mathrm{tetra}} \otimes X_{\mathrm{tetra}} \cong (R \otimes R) \otimes (R^\top \otimes R^\top)$ yields a five-term ternary complex with cell vector $(64, 320, 528, 320, 64)$, Betti vector $(0, 0, 16, 0, 0)$, and zero boundary homology ($b_0 = b_1 = b_3 = b_4 = 0$). Contracting any non-trivial two-cycle $z \in Z_2(C) \setminus B_2(C)$ against a $0$-cocycle $\beta \in Z^0(R^\top \otimes R^\top)$ pairing non-trivially with $[z]$ yields a nonzero cycle $(\mathrm{id} \otimes \beta)(z) \in Z_2(R \otimes R) = \ker(H_{\mathrm{tetra}}) \otimes \ker(H_{\mathrm{tetra}})$, so Theorem~\ref{thm:kunneth}(3) gives
+\[
+\wt(z) \;\ge\; \wt(z_{2,0}) \;\ge\; \wt\bigl((\mathrm{id} \otimes \beta)(z)\bigr) \;\ge\; d_1^2 = 9,
+\]
+and the dual contraction gives $d_X = d_Z = 9$ exactly (with the identical contraction certifying $d_X = d_Z = 9$ for $(\mathrm{Rep}_3)^4$ in Section~\ref{sec:balanced}). While pure tensor products of fixed-size classical codes scale distance as $n^{1/2}$, pushing past the square-root barrier via covering spaces requires understanding why abelian and metabelian deck groups fail to lift two-cycles.
 \FloatBarrier

@@ -9,6 +9,8 @@ public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.GroupTheory.Perm.Fin
+public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.Trace
@@ -291,19 +293,147 @@ private theorem su2Gen_props :
     ring_nf
     simp
 
-/-- Theorem 1 (Exact Non-Abelian Chern-Simons Transgression, `2/3` Cubic Factor, and `SU(2)`
-    Cubic-Term Necessity Counterexample):
+/-- Concrete 4D graded-cyclic DGA `Λ^*(aff(1)^* ⊕ ℝ^2) ⊗ M_2(ℂ)` with exact Maurer-Cartan
+    differential `d(e^0) = e^0 ∧ e^1`, `d(e^1) = d(e^2) = d(e^3) = 0` (`d^2 = 0` identically).
+    Basis ordering: `Ω^1` `(e^0, e^1, e^2, e^3)`, `Ω^2` `(e^{01}, e^{02}, e^{03}, e^{12}, e^{13}, e^{23})`,
+    `Ω^3` `(e^{012}, e^{013}, e^{023}, e^{123})`, `Ω^4` `(e^{0123})`. -/
+def aff1DGA : CyclicDGA ℂ where
+  Ω1 := Fin 4 → Matrix (Fin 2) (Fin 2) ℂ
+  Ω2 := Fin 6 → Matrix (Fin 2) (Fin 2) ℂ
+  Ω3 := Fin 4 → Matrix (Fin 2) (Fin 2) ℂ
+  Ω4 := Matrix (Fin 2) (Fin 2) ℂ
+  w11 a b i := match i with
+    | ⟨0, _⟩ => a 0 * b 1 - a 1 * b 0
+    | ⟨1, _⟩ => a 0 * b 2 - a 2 * b 0
+    | ⟨2, _⟩ => a 0 * b 3 - a 3 * b 0
+    | ⟨3, _⟩ => a 1 * b 2 - a 2 * b 1
+    | ⟨4, _⟩ => a 1 * b 3 - a 3 * b 1
+    | ⟨5, _⟩ => a 2 * b 3 - a 3 * b 2
+  w12 a x i := match i with
+    | ⟨0, _⟩ => a 0 * x 3 - a 1 * x 1 + a 2 * x 0
+    | ⟨1, _⟩ => a 0 * x 4 - a 1 * x 2 + a 3 * x 0
+    | ⟨2, _⟩ => a 0 * x 5 - a 2 * x 2 + a 3 * x 1
+    | ⟨3, _⟩ => a 1 * x 5 - a 2 * x 4 + a 3 * x 3
+  w21 x a i := match i with
+    | ⟨0, _⟩ => x 0 * a 2 - x 1 * a 1 + x 3 * a 0
+    | ⟨1, _⟩ => x 0 * a 3 - x 2 * a 1 + x 4 * a 0
+    | ⟨2, _⟩ => x 1 * a 3 - x 2 * a 2 + x 5 * a 0
+    | ⟨3, _⟩ => x 3 * a 3 - x 4 * a 2 + x 5 * a 1
+  w13 a ω := a 0 * ω 3 - a 1 * ω 2 + a 2 * ω 1 - a 3 * ω 0
+  w31 ω a := -(ω 3 * a 0) + ω 2 * a 1 - ω 1 * a 2 + ω 0 * a 3
+  w22 x y := x 0 * y 5 - x 1 * y 4 + x 2 * y 3 + x 3 * y 2 - x 4 * y 1 + x 5 * y 0
+  d1 a i := match i with
+    | ⟨0, _⟩ => a 0
+    | ⟨1, _⟩ => 0
+    | ⟨2, _⟩ => 0
+    | ⟨3, _⟩ => 0
+    | ⟨4, _⟩ => 0
+    | ⟨5, _⟩ => 0
+  d2 x i := match i with
+    | ⟨0, _⟩ => x 1
+    | ⟨1, _⟩ => x 2
+    | ⟨2, _⟩ => 0
+    | ⟨3, _⟩ => 0
+  d3 ω := ω 2
+  tr M := Matrix.trace M
+  w12_add_right a x y := by funext i; fin_cases i <;> dsimp only [Pi.add_apply] <;> noncomm_ring
+  w21_add_left x y a := by funext i; fin_cases i <;> dsimp only [Pi.add_apply] <;> noncomm_ring
+  w13_sub_right a x y := by dsimp only [Pi.sub_apply]; noncomm_ring
+  w22_add_left x y z := by dsimp only [Pi.add_apply]; noncomm_ring
+  w22_add_right x y z := by dsimp only [Pi.add_apply]; noncomm_ring
+  d2_add x y := by funext i; fin_cases i <;> simp [Pi.add_apply]
+  d3_add x y := rfl
+  d3_smul c x := rfl
+  tr_add x y := Matrix.trace_add x y
+  tr_neg x := Matrix.trace_neg x
+  tr_smul c x := Matrix.trace_smul c x
+  assoc_111 a b c := by funext i; fin_cases i <;> dsimp only <;> noncomm_ring
+  assoc_121 a b c := by dsimp only; noncomm_ring
+  assoc_211 x a b := by dsimp only; noncomm_ring
+  assoc_112 a b x := by dsimp only; noncomm_ring
+  d2_d1 a := by funext i; fin_cases i <;> rfl
+  d3_d2 x := rfl
+  d2_w11 a b := by funext i; fin_cases i <;> dsimp only [Pi.sub_apply] <;> noncomm_ring
+  d3_w12 a x := by dsimp only; noncomm_ring
+  d3_w21 x a := by dsimp only; noncomm_ring
+  tr_cyc_13 a ω := by
+    simp only [Matrix.trace_sub, Matrix.trace_add, Matrix.trace_neg,
+      Matrix.trace_mul_comm (a 0), Matrix.trace_mul_comm (a 1),
+      Matrix.trace_mul_comm (a 2), Matrix.trace_mul_comm (a 3)]
+    ring
+  tr_cyc_22 x y := by
+    simp only [Matrix.trace_sub, Matrix.trace_add,
+      Matrix.trace_mul_comm (x 0), Matrix.trace_mul_comm (x 1),
+      Matrix.trace_mul_comm (x 2), Matrix.trace_mul_comm (x 3),
+      Matrix.trace_mul_comm (x 4), Matrix.trace_mul_comm (x 5)]
+    ring
+
+/-- Concrete non-Abelian `su(2)` connection `A = T_3 e^0 + (T_1 + T_2) e^1 + T_1 e^2 + T_2 e^3`
+    in `aff1DGA`, exhibiting genuinely nontrivial Jacobi cancellation (`-T_3 + T_3 = 0` on `e^{012}`)
+    and exact cubic transgression defect `+1 ≠ 0` when omitting `(2/3) A^3`. -/
+noncomputable def aff1WitnessA : aff1DGA.Ω1 :=
+  ![su2Gen 2, su2Gen 0 + su2Gen 1, su2Gen 0, su2Gen 1]
+
+private theorem aff1WitnessA_cubic_necessity :
+    aff1DGA.tr (aff1DGA.w22 (aff1DGA.d1 aff1WitnessA) (aff1DGA.w11 aff1WitnessA aff1WitnessA)) =
+      -(1 / 2 : ℂ) ∧
+    aff1DGA.tr (aff1DGA.d3 (dgaCSParam aff1DGA 0 aff1WitnessA)) -
+      aff1DGA.tr (aff1DGA.w22 (dgaCurvature aff1DGA aff1WitnessA)
+        (dgaCurvature aff1DGA aff1WitnessA)) = 1 ∧
+    aff1DGA.tr (aff1DGA.d3 (dgaCSParam aff1DGA 0 aff1WitnessA)) ≠
+      aff1DGA.tr (aff1DGA.w22 (dgaCurvature aff1DGA aff1WitnessA)
+        (dgaCurvature aff1DGA aff1WitnessA)) ∧
+    aff1DGA.tr (aff1DGA.d3 (dgaCSParam aff1DGA (2 / 3 : ℂ) aff1WitnessA)) =
+      aff1DGA.tr (aff1DGA.w22 (dgaCurvature aff1DGA aff1WitnessA)
+        (dgaCurvature aff1DGA aff1WitnessA)) := by
+  have hBase :
+      aff1DGA.tr (aff1DGA.w22 (aff1DGA.d1 aff1WitnessA) (aff1DGA.w11 aff1WitnessA aff1WitnessA)) =
+        -(1 / 2 : ℂ) := by
+    have hVal : aff1DGA.w22 (aff1DGA.d1 aff1WitnessA) (aff1DGA.w11 aff1WitnessA aff1WitnessA) =
+        su2Gen 2 * (su2Gen 0 * su2Gen 1 - su2Gen 1 * su2Gen 0) := by
+      dsimp only [aff1DGA, aff1WitnessA]
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+      noncomm_ring
+    change Matrix.trace (aff1DGA.w22 (aff1DGA.d1 aff1WitnessA)
+      (aff1DGA.w11 aff1WitnessA aff1WitnessA)) = -(1 / 2 : ℂ)
+    rw [hVal, Matrix.trace_mul_comm]
+    exact su2Gen_props.2.2
+  have hDef0 := dga_transgression_defect aff1DGA 0 aff1WitnessA
+  have hDef23 := dga_transgression_defect aff1DGA (2 / 3 : ℂ) aff1WitnessA
+  refine ⟨hBase, ?_, ?_, ?_⟩
+  · rw [hDef0, hBase]; norm_num
+  · intro hEq
+    have hZ : (1 : ℂ) = 0 := by
+      have h1 : aff1DGA.tr (aff1DGA.d3 (dgaCSParam aff1DGA 0 aff1WitnessA)) -
+          aff1DGA.tr (aff1DGA.w22 (dgaCurvature aff1DGA aff1WitnessA)
+            (dgaCurvature aff1DGA aff1WitnessA)) = 1 := by
+        rw [hDef0, hBase]; norm_num
+      rw [hEq, sub_self] at h1
+      exact h1.symm
+    norm_num at hZ
+  · have hZ : aff1DGA.tr (aff1DGA.d3 (dgaCSParam aff1DGA (2 / 3 : ℂ) aff1WitnessA)) -
+        aff1DGA.tr (aff1DGA.w22 (dgaCurvature aff1DGA aff1WitnessA)
+          (dgaCurvature aff1DGA aff1WitnessA)) = 0 := by
+      rw [hDef23]; ring
+    exact sub_eq_zero.mp hZ
+
+/-- Theorem 1 (Exact Non-Abelian Chern-Simons Transgression, `2/3` Cubic Factor, and Concrete
+    4-Form `CyclicDGA` Cubic-Term Necessity Witness):
     1. In every graded-cyclic differential graded associative algebra `D` over a field `R` of
        characteristic zero, the non-Abelian curvature `F = dA + A ∧ A` obeys the exact Bianchi
        identity `dF + A ∧ F - F ∧ A = 0` and quartic trace vanishing `Tr(A^4) = 0`.
     2. For every parameter `c ∈ R`, `Tr(d(A ∧ dA + c A^3)) - Tr(F ∧ F) = (3c - 2) Tr(dA ∧ A^2)`,
        uniquely fixing `c = 2/3` (`Tr(d(A ∧ dA + (2/3) A^3)) = Tr(F ∧ F)`) and equivalently
-       `b = -1/3` in `A ∧ F + b A^3`. Omitting the cubic term leaves exact defects
-       `-2 Tr(dA ∧ A^2)` (from `A ∧ dA`) and `-Tr(dA ∧ A^2)` (from `A ∧ F`).
-    3. On the concrete `su(2)` jet `A_0 = T_1`, `A_1 = T_2`, `dA_{23} = T_3`
-       (`T_k = -(i/2) σ_k`), `T_kᴴ = -T_k`, `Tr T_k = 0`, `[T_1, T_2] = T_3`, and
-       `Tr([A_0, A_1] dA_{23}) = -1/2 ≠ 0`, yielding exact nonzero transgression defects
-       `+1 ≠ 0` (omitting `(2/3) A^3`) and `+1/2 ≠ 0` (omitting `-(1/3) A^3`). -/
+       `b = -1/3` in `A ∧ F + b A^3`.
+    3. On the concrete 4-form `CyclicDGA ℂ` instance `aff1DGA` (`Λ^*(aff(1)^* ⊕ ℝ^2) ⊗ M_2(ℂ)`,
+       `d(e^0) = e^{01}`) with `su(2)` connection `A = T_3 e^0 + (T_1 + T_2) e^1 + T_1 e^2 + T_2 e^3`,
+       `Tr(dA ∧ A^2) = -1/2`, omitting `(2/3) A^3` leaves exact nonzero defect `+1 ≠ 0`, and
+       restoring `c = 2/3` achieves exact transgression `Tr(d CS_{2/3}(A)) = Tr(F ∧ F)`.
+
+    Scope: Exact algebraic identities over any characteristic-zero graded-cyclic DGA plus a concrete
+    4-form matrix-valued DGA witness proving necessity of the `2/3` cubic coefficient.
+    Does not prove: Continuum Chern-Weil integrality of global second Chern classes on arbitrary
+    non-compact manifolds or finite-spacing exactness of lattice Chern-Simons cochains. -/
 theorem thm_dncp_nonabelian_cs_transgression_and_cubic_necessity :
     (∀ (R : Type*) [Field R] [CharZero R] (D : CyclicDGA R) (A : D.Ω1) (c b : R),
       D.d2 (dgaCurvature D A) + D.w12 A (dgaCurvature D A) - D.w21 (dgaCurvature D A) A = 0 ∧
@@ -323,9 +453,17 @@ theorem thm_dncp_nonabelian_cs_transgression_and_cubic_necessity :
         -D.tr (D.w22 (D.d1 A) (D.w11 A A))) ∧
     ((∀ k : Fin 3, (su2Gen k)ᴴ = -su2Gen k ∧ Matrix.trace (su2Gen k) = 0) ∧
      su2Gen 0 * su2Gen 1 - su2Gen 1 * su2Gen 0 = su2Gen 2 ∧
-     Matrix.trace ((su2Gen 0 * su2Gen 1 - su2Gen 1 * su2Gen 0) * su2Gen 2) = -(1 / 2 : ℂ) ∧
-     Matrix.trace ((su2Gen 0 * su2Gen 1 - su2Gen 1 * su2Gen 0) * su2Gen 2) ≠ 0 ∧
-     -(2 : ℂ) * Matrix.trace ((su2Gen 0 * su2Gen 1 - su2Gen 1 * su2Gen 0) * su2Gen 2) = 1) := by
+     aff1DGA.tr (aff1DGA.w22 (aff1DGA.d1 aff1WitnessA) (aff1DGA.w11 aff1WitnessA aff1WitnessA)) =
+       -(1 / 2 : ℂ) ∧
+     aff1DGA.tr (aff1DGA.d3 (dgaCSParam aff1DGA 0 aff1WitnessA)) -
+       aff1DGA.tr (aff1DGA.w22 (dgaCurvature aff1DGA aff1WitnessA)
+         (dgaCurvature aff1DGA aff1WitnessA)) = 1 ∧
+     aff1DGA.tr (aff1DGA.d3 (dgaCSParam aff1DGA 0 aff1WitnessA)) ≠
+       aff1DGA.tr (aff1DGA.w22 (dgaCurvature aff1DGA aff1WitnessA)
+         (dgaCurvature aff1DGA aff1WitnessA)) ∧
+     aff1DGA.tr (aff1DGA.d3 (dgaCSParam aff1DGA (2 / 3 : ℂ) aff1WitnessA)) =
+       aff1DGA.tr (aff1DGA.w22 (dgaCurvature aff1DGA aff1WitnessA)
+         (dgaCurvature aff1DGA aff1WitnessA))) := by
   refine ⟨?_, ?_⟩
   · intro R _ _ D A c b
     have h23 : D.tr (D.d3 (dgaCSParam D (2 / 3 : R) A)) -
@@ -342,10 +480,9 @@ theorem thm_dncp_nonabelian_cs_transgression_and_cubic_necessity :
     · rw [h0]; ring
     · have hNeg := congrArg Neg.neg hb0
       simpa [neg_sub] using hNeg
-  · obtain ⟨hAnti, hComm, hTr⟩ := su2Gen_props
-    refine ⟨hAnti, hComm, hTr, ?_, ?_⟩
-    · rw [hTr]; norm_num
-    · rw [hTr]; norm_num
+  · obtain ⟨hAnti, hComm, _⟩ := su2Gen_props
+    obtain ⟨hBase, hDef1, hNe, hExact⟩ := aff1WitnessA_cubic_necessity
+    exact ⟨hAnti, hComm, hBase, hDef1, hNe, hExact⟩
 
 /-! ## Section 2: Exact Noncommutative Simplicial Alexander-Whitney Cup Defect on `Δ^4` -/
 
@@ -504,20 +641,474 @@ private theorem pauli_aw_residual_trace_nonzero :
   rw [hVal]
   norm_num
 
-/-- Theorem 2 (Exact Noncommutative Simplicial Alexander-Whitney Cup Defect on `Δ^4`):
+/-- Exact 120-term `S_5` antisymmetrized 4-edge tensor on arbitrary vertices `v : Fin 5 → Fin 4 → ℂ`. -/
+def s5EdgeTensor (v : Fin 5 → Fin 4 → ℂ) (a b c d : Fin 4) : ℂ :=
+  ∑ π : Equiv.Perm (Fin 5), ((Equiv.Perm.sign π : ℤ) : ℂ) *
+    ((v (π 1) a - v (π 0) a) * (v (π 2) b - v (π 1) b) *
+     (v (π 3) c - v (π 2) c) * (v (π 4) d - v (π 3) d))
+
+/-- Augmented `5 × 5` simplex coordinate matrix `(1, v_i a, v_i b, v_i c, v_i d)`. -/
+def augSimplexMat (v : Fin 5 → Fin 4 → ℂ) (a b c d : Fin 4) : Matrix (Fin 5) (Fin 5) ℂ :=
+  Matrix.of fun r j =>
+    match j.val with
+    | 0 => 1
+    | 1 => v r a
+    | 2 => v r b
+    | 3 => v r c
+    | _ => v r d
+
+private theorem s5_sum_zero_of_swap_inv {f : Equiv.Perm (Fin 5) → ℂ}
+    (p q : Fin 5) (hpq : p ≠ q) (hInv : ∀ π, f (π * Equiv.swap p q) = f π) :
+    (∑ π : Equiv.Perm (Fin 5), ((Equiv.Perm.sign π : ℤ) : ℂ) * f π) = 0 := by
+  have hSgn : ((Equiv.Perm.sign (Equiv.swap p q) : ℤ) : ℂ) = -1 := by
+    rw [Equiv.Perm.sign_swap hpq]; simp
+  have hReidx :
+      (∑ π : Equiv.Perm (Fin 5), ((Equiv.Perm.sign π : ℤ) : ℂ) * f π) =
+      -(∑ π : Equiv.Perm (Fin 5), ((Equiv.Perm.sign π : ℤ) : ℂ) * f π) := by
+    calc (∑ π : Equiv.Perm (Fin 5), ((Equiv.Perm.sign π : ℤ) : ℂ) * f π)
+        = ∑ π : Equiv.Perm (Fin 5),
+            ((Equiv.Perm.sign (π * Equiv.swap p q) : ℤ) : ℂ) * f (π * Equiv.swap p q) := by
+            symm
+            exact Equiv.sum_comp (Equiv.mulRight (Equiv.swap p q))
+              (fun π => ((Equiv.Perm.sign π : ℤ) : ℂ) * f π)
+      _ = ∑ π : Equiv.Perm (Fin 5), -(((Equiv.Perm.sign π : ℤ) : ℂ) * f π) := by
+            refine Finset.sum_congr rfl fun π _ => ?_
+            rw [map_mul, Units.val_mul, Int.cast_mul, hSgn, hInv π]
+            ring
+      _ = -(∑ π : Equiv.Perm (Fin 5), ((Equiv.Perm.sign π : ℤ) : ℂ) * f π) := by
+            rw [Finset.sum_neg_distrib]
+  have h2 : (2 : ℂ) * (∑ π : Equiv.Perm (Fin 5), ((Equiv.Perm.sign π : ℤ) : ℂ) * f π) = 0 := by
+    linear_combination hReidx
+  exact (mul_eq_zero.mp h2).resolve_left (by norm_num)
+
+private theorem s5_monomial_eq_det (v : Fin 5 → Fin 4 → ℂ) (a b c d : Fin 4)
+    (σ : Equiv.Perm (Fin 5)) :
+    ((Equiv.Perm.sign σ : ℤ) : ℂ) *
+      (∑ π : Equiv.Perm (Fin 5), ((Equiv.Perm.sign π : ℤ) : ℂ) *
+        (v (π (σ 1)) a * v (π (σ 2)) b * v (π (σ 3)) c * v (π (σ 4)) d)) =
+      (augSimplexMat v a b c d).det := by
+  rw [Matrix.det_apply, Finset.mul_sum]
+  calc (∑ π : Equiv.Perm (Fin 5),
+          ((Equiv.Perm.sign σ : ℤ) : ℂ) * (((Equiv.Perm.sign π : ℤ) : ℂ) *
+            (v (π (σ 1)) a * v (π (σ 2)) b * v (π (σ 3)) c * v (π (σ 4)) d)))
+      = ∑ π : Equiv.Perm (Fin 5),
+          ((Equiv.Perm.sign (π * σ) : ℤ) : ℂ) *
+            (v ((π * σ) 1) a * v ((π * σ) 2) b * v ((π * σ) 3) c * v ((π * σ) 4) d) := by
+          refine Finset.sum_congr rfl fun π _ => ?_
+          rw [map_mul, Units.val_mul, Int.cast_mul]
+          simp only [Equiv.Perm.mul_apply]
+          ring
+    _ = ∑ π : Equiv.Perm (Fin 5),
+          ((Equiv.Perm.sign π : ℤ) : ℂ) *
+            (v (π 1) a * v (π 2) b * v (π 3) c * v (π 4) d) := by
+          exact Equiv.sum_comp (Equiv.mulRight σ)
+            (fun π => ((Equiv.Perm.sign π : ℤ) : ℂ) *
+              (v (π 1) a * v (π 2) b * v (π 3) c * v (π 4) d))
+    _ = ∑ π : Equiv.Perm (Fin 5),
+          (Equiv.Perm.sign π : ℤ) • ∏ i : Fin 5, augSimplexMat v a b c d (π i) i := by
+          refine Finset.sum_congr rfl fun π _ => ?_
+          simp only [zsmul_eq_mul, Fin.prod_univ_five, augSimplexMat, Matrix.of_apply]
+          change ((Equiv.Perm.sign π : ℤ) : ℂ) *
+              (v (π 1) a * v (π 2) b * v (π 3) c * v (π 4) d) =
+            ((Equiv.Perm.sign π : ℤ) : ℂ) *
+              (1 * v (π 1) a * v (π 2) b * v (π 3) c * v (π 4) d)
+          ring
+
+private theorem s5EdgeTensor_eq_five_det (v : Fin 5 → Fin 4 → ℂ) (a b c d : Fin 4) :
+    s5EdgeTensor v a b c d = 5 * (augSimplexMat v a b c d).det := by
+  let term (i0 i1 i2 i3 : Fin 5) : ℂ :=
+    ∑ π : Equiv.Perm (Fin 5), ((Equiv.Perm.sign π : ℤ) : ℂ) *
+      (v (π i0) a * v (π i1) b * v (π i2) c * v (π i3) d)
+  have hExp : s5EdgeTensor v a b c d =
+      term 1 2 3 4 - term 1 2 3 3 - term 1 2 2 4 + term 1 2 2 3
+      - term 1 1 3 4 + term 1 1 3 3 + term 1 1 2 4 - term 1 1 2 3
+      - term 0 2 3 4 + term 0 2 3 3 + term 0 2 2 4 - term 0 2 2 3
+      + term 0 1 3 4 - term 0 1 3 3 - term 0 1 2 4 + term 0 1 2 3 := by
+    unfold s5EdgeTensor
+    dsimp only [term]
+    simp only [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun π _ => ?_
+    ring
+  have hKill : ∀ (i0 i1 i2 i3 p q : Fin 5), p ≠ q →
+      p ≠ i0 → p ≠ i1 → p ≠ i2 → p ≠ i3 →
+      q ≠ i0 → q ≠ i1 → q ≠ i2 → q ≠ i3 →
+      term i0 i1 i2 i3 = 0 := by
+    intro i0 i1 i2 i3 p q hpq hp0 hp1 hp2 hp3 hq0 hq1 hq2 hq3
+    apply s5_sum_zero_of_swap_inv p q hpq
+    intro π
+    simp only [Equiv.Perm.mul_apply,
+      Equiv.swap_apply_of_ne_of_ne hp0.symm hq0.symm,
+      Equiv.swap_apply_of_ne_of_ne hp1.symm hq1.symm,
+      Equiv.swap_apply_of_ne_of_ne hp2.symm hq2.symm,
+      Equiv.swap_apply_of_ne_of_ne hp3.symm hq3.symm]
+  have hz1 : term 1 2 3 3 = 0 := hKill 1 2 3 3 0 4 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have hz2 : term 1 2 2 4 = 0 := hKill 1 2 2 4 0 3 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have hz3 : term 1 2 2 3 = 0 := hKill 1 2 2 3 0 4 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have hz4 : term 1 1 3 4 = 0 := hKill 1 1 3 4 0 2 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have hz5 : term 1 1 3 3 = 0 := hKill 1 1 3 3 0 2 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have hz6 : term 1 1 2 4 = 0 := hKill 1 1 2 4 0 3 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have hz7 : term 1 1 2 3 = 0 := hKill 1 1 2 3 0 4 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have hz8 : term 0 2 3 3 = 0 := hKill 0 2 3 3 1 4 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have hz9 : term 0 2 2 4 = 0 := hKill 0 2 2 4 1 3 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have hz10 : term 0 2 2 3 = 0 := hKill 0 2 2 3 1 4 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have hz11 : term 0 1 3 3 = 0 := hKill 0 1 3 3 2 4 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  -- The 5 surviving monomials each equal ±det(augSimplexMat)
+  let σ0 : Equiv.Perm (Fin 5) := 1
+  let σ1 : Equiv.Perm (Fin 5) := Equiv.swap 0 1
+  let σ2 : Equiv.Perm (Fin 5) := Equiv.swap 1 2 * Equiv.swap 0 1
+  let σ3 : Equiv.Perm (Fin 5) := Equiv.swap 2 3 * Equiv.swap 1 2 * Equiv.swap 0 1
+  let σ4 : Equiv.Perm (Fin 5) := Equiv.swap 3 4 * Equiv.swap 2 3 * Equiv.swap 1 2 * Equiv.swap 0 1
+  have hDet0 : term 1 2 3 4 = (augSimplexMat v a b c d).det := by
+    have h := s5_monomial_eq_det v a b c d σ0
+    simpa [σ0, term] using h
+  have hDet1 : -term 0 2 3 4 = (augSimplexMat v a b c d).det := by
+    have h := s5_monomial_eq_det v a b c d σ1
+    have hs : ((Equiv.Perm.sign σ1 : ℤ) : ℂ) = -1 := by
+      simp [σ1, Equiv.Perm.sign_swap (show (0 : Fin 5) ≠ 1 by decide)]
+    have h1 : σ1 1 = 0 := by decide
+    have h2 : σ1 2 = 2 := by decide
+    have h3 : σ1 3 = 3 := by decide
+    have h4 : σ1 4 = 4 := by decide
+    rw [hs, h1, h2, h3, h4] at h
+    simpa [term] using h
+  have hDet2 : term 0 1 3 4 = (augSimplexMat v a b c d).det := by
+    have h := s5_monomial_eq_det v a b c d σ2
+    have hs : ((Equiv.Perm.sign σ2 : ℤ) : ℂ) = 1 := by
+      simp [σ2, map_mul, Equiv.Perm.sign_swap (show (1 : Fin 5) ≠ 2 by decide),
+        Equiv.Perm.sign_swap (show (0 : Fin 5) ≠ 1 by decide)]
+    have h1 : σ2 1 = 0 := by decide
+    have h2 : σ2 2 = 1 := by decide
+    have h3 : σ2 3 = 3 := by decide
+    have h4 : σ2 4 = 4 := by decide
+    rw [hs, h1, h2, h3, h4] at h
+    simpa [term] using h
+  have hDet3 : -term 0 1 2 4 = (augSimplexMat v a b c d).det := by
+    have h := s5_monomial_eq_det v a b c d σ3
+    have hs : ((Equiv.Perm.sign σ3 : ℤ) : ℂ) = -1 := by
+      simp [σ3, map_mul, Equiv.Perm.sign_swap (show (2 : Fin 5) ≠ 3 by decide),
+        Equiv.Perm.sign_swap (show (1 : Fin 5) ≠ 2 by decide),
+        Equiv.Perm.sign_swap (show (0 : Fin 5) ≠ 1 by decide)]
+    have h1 : σ3 1 = 0 := by decide
+    have h2 : σ3 2 = 1 := by decide
+    have h3 : σ3 3 = 2 := by decide
+    have h4 : σ3 4 = 4 := by decide
+    rw [hs, h1, h2, h3, h4] at h
+    simpa [term] using h
+  have hDet4 : term 0 1 2 3 = (augSimplexMat v a b c d).det := by
+    have h := s5_monomial_eq_det v a b c d σ4
+    have hs : ((Equiv.Perm.sign σ4 : ℤ) : ℂ) = 1 := by
+      simp [σ4, map_mul, Equiv.Perm.sign_swap (show (3 : Fin 5) ≠ 4 by decide),
+        Equiv.Perm.sign_swap (show (2 : Fin 5) ≠ 3 by decide),
+        Equiv.Perm.sign_swap (show (1 : Fin 5) ≠ 2 by decide),
+        Equiv.Perm.sign_swap (show (0 : Fin 5) ≠ 1 by decide)]
+    have h1 : σ4 1 = 0 := by decide
+    have h2 : σ4 2 = 1 := by decide
+    have h3 : σ4 3 = 2 := by decide
+    have h4 : σ4 4 = 3 := by decide
+    rw [hs, h1, h2, h3, h4] at h
+    simpa [term] using h
+  rw [hExp, hz1, hz2, hz3, hz4, hz5, hz6, hz7, hz8, hz9, hz10, hz11]
+  linear_combination hDet0 + hDet1 + hDet2 + hDet3 + hDet4
+
+private theorem s5EdgeTensor_cyclic (v : Fin 5 → Fin 4 → ℂ) (a b c d : Fin 4) :
+    s5EdgeTensor v b c d a = -s5EdgeTensor v a b c d ∧
+    s5EdgeTensor v c d a b = s5EdgeTensor v a b c d := by
+  let cyc4 : Equiv.Perm (Fin 5) :=
+    Equiv.swap (1 : Fin 5) 2 * Equiv.swap (2 : Fin 5) 3 * Equiv.swap (3 : Fin 5) 4
+  have hSgnCyc : ((Equiv.Perm.sign cyc4 : ℤ) : ℂ) = -1 := by
+    simp [cyc4, map_mul, Equiv.Perm.sign_swap (show (1 : Fin 5) ≠ 2 by decide),
+      Equiv.Perm.sign_swap (show (2 : Fin 5) ≠ 3 by decide),
+      Equiv.Perm.sign_swap (show (3 : Fin 5) ≠ 4 by decide)]
+  have hSub : augSimplexMat v b c d a = (augSimplexMat v a b c d).submatrix id cyc4 := by
+    ext r j
+    fin_cases j <;> simp only [Matrix.submatrix_apply, id_eq, augSimplexMat, Matrix.of_apply] <;> rfl
+  have hDetCyc : (augSimplexMat v b c d a).det = -(augSimplexMat v a b c d).det := by
+    rw [hSub, ← Matrix.det_transpose, Matrix.transpose_submatrix, Matrix.det_permute,
+      Matrix.det_transpose]
+    simpa [zsmul_eq_mul] using congrArg (fun z : ℂ => z * (augSimplexMat v a b c d).det) hSgnCyc
+  have h1 : s5EdgeTensor v b c d a = -s5EdgeTensor v a b c d := by
+    rw [s5EdgeTensor_eq_five_det, s5EdgeTensor_eq_five_det, hDetCyc]; ring
+  have h2 : s5EdgeTensor v c d a b = s5EdgeTensor v a b c d := by
+    have hStep := s5EdgeTensor_eq_five_det v c d a b
+    have hSub2 : augSimplexMat v c d a b = (augSimplexMat v b c d a).submatrix id cyc4 := by
+      ext r j
+      fin_cases j <;> simp only [Matrix.submatrix_apply, id_eq, augSimplexMat, Matrix.of_apply] <;> rfl
+    have hDet2 : (augSimplexMat v c d a b).det = -(augSimplexMat v b c d a).det := by
+      rw [hSub2, ← Matrix.det_transpose, Matrix.transpose_submatrix, Matrix.det_permute,
+        Matrix.det_transpose]
+      simpa [zsmul_eq_mul] using congrArg (fun z : ℂ => z * (augSimplexMat v b c d a).det) hSgnCyc
+    rw [hStep, hDet2, hDetCyc, s5EdgeTensor_eq_five_det]; ring
+  exact ⟨h1, h2⟩
+
+/-- Exact 120-term `S_5`-antisymmetrized evaluation of the leading constant-jet AW transgression
+    residual `Tr(R_AW(A ∘ π))` on arbitrary `5` vertices `v : Fin 5 → Fin 4 → ℂ` and arbitrary
+    matrix-valued constant connection `A_μ` and curvature `F_{μν}` (`n × n`). -/
+noncomputable def s5LeadingAWResidualTrace {n : ℕ} (v : Fin 5 → Fin 4 → ℂ)
+    (A : Fin 4 → Matrix (Fin n) (Fin n) ℂ) (F : Fin 4 → Fin 4 → Matrix (Fin n) (Fin n) ℂ) : ℂ :=
+  ∑ π : Equiv.Perm (Fin 5), ((Equiv.Perm.sign π : ℤ) : ℂ) *
+    (let u0 (μ : Fin 4) := v (π 1) μ - v (π 0) μ
+     let u1 (μ : Fin 4) := v (π 2) μ - v (π 1) μ
+     let u2 (μ : Fin 4) := v (π 3) μ - v (π 2) μ
+     let u3 (μ : Fin 4) := v (π 4) μ - v (π 3) μ
+     let A0 := ∑ μ : Fin 4, u0 μ • A μ
+     let A1 := ∑ μ : Fin 4, u1 μ • A μ
+     let A2 := ∑ μ : Fin 4, u2 μ • A μ
+     let A3 := ∑ μ : Fin 4, u3 μ • A μ
+     let F01 := ∑ μ : Fin 4, ∑ ν : Fin 4, (u0 μ * u1 ν) • F μ ν
+     let F12 := ∑ μ : Fin 4, ∑ ν : Fin 4, (u1 μ * u2 ν) • F μ ν
+     let F23 := ∑ μ : Fin 4, ∑ ν : Fin 4, (u2 μ * u3 ν) • F μ ν
+     Matrix.trace (-(1 / 3 : ℂ) • (F01 * A2 * A3 + (2 : ℂ) • (A0 * F12 * A3) + A0 * A1 * F23) -
+       A0 * A1 * A2 * A3))
+
+private theorem s5_leading_aw_residual_vanishes {n : ℕ} (v : Fin 5 → Fin 4 → ℂ)
+    (A : Fin 4 → Matrix (Fin n) (Fin n) ℂ) (F : Fin 4 → Fin 4 → Matrix (Fin n) (Fin n) ℂ) :
+    s5LeadingAWResidualTrace v A F = 0 := by
+  let S1 : ℂ := ∑ a : Fin 4, ∑ b : Fin 4, ∑ c : Fin 4, ∑ d : Fin 4,
+    s5EdgeTensor v a b c d * Matrix.trace (F a b * A c * A d)
+  let S2 : ℂ := ∑ a : Fin 4, ∑ b : Fin 4, ∑ c : Fin 4, ∑ d : Fin 4,
+    s5EdgeTensor v a b c d * Matrix.trace (A a * F b c * A d)
+  let S3 : ℂ := ∑ a : Fin 4, ∑ b : Fin 4, ∑ c : Fin 4, ∑ d : Fin 4,
+    s5EdgeTensor v a b c d * Matrix.trace (A a * A b * F c d)
+  let S4 : ℂ := ∑ a : Fin 4, ∑ b : Fin 4, ∑ c : Fin 4, ∑ d : Fin 4,
+    s5EdgeTensor v a b c d * Matrix.trace (A a * A b * A c * A d)
+  have hSwap4 : ∀ (g : Equiv.Perm (Fin 5) → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℂ),
+      (∑ π : Equiv.Perm (Fin 5), ∑ a : Fin 4, ∑ b : Fin 4, ∑ c : Fin 4, ∑ d : Fin 4, g π a b c d) =
+      ∑ a : Fin 4, ∑ b : Fin 4, ∑ c : Fin 4, ∑ d : Fin 4, ∑ π : Equiv.Perm (Fin 5), g π a b c d := by
+    intro g
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun c _ => ?_
+    exact Finset.sum_comm
+  have hPull : ∀ (T : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℂ),
+      (∑ π : Equiv.Perm (Fin 5), ((Equiv.Perm.sign π : ℤ) : ℂ) *
+        (∑ a : Fin 4, ∑ b : Fin 4, ∑ c : Fin 4, ∑ d : Fin 4,
+          ((v (π 1) a - v (π 0) a) * (v (π 2) b - v (π 1) b) *
+           (v (π 3) c - v (π 2) c) * (v (π 4) d - v (π 3) d)) * T a b c d)) =
+      ∑ a : Fin 4, ∑ b : Fin 4, ∑ c : Fin 4, ∑ d : Fin 4,
+        s5EdgeTensor v a b c d * T a b c d := by
+    intro T
+    calc (∑ π : Equiv.Perm (Fin 5), ((Equiv.Perm.sign π : ℤ) : ℂ) *
+            (∑ a, ∑ b, ∑ c, ∑ d,
+              ((v (π 1) a - v (π 0) a) * (v (π 2) b - v (π 1) b) *
+               (v (π 3) c - v (π 2) c) * (v (π 4) d - v (π 3) d)) * T a b c d))
+        = ∑ π : Equiv.Perm (Fin 5), ∑ a, ∑ b, ∑ c, ∑ d,
+            (((Equiv.Perm.sign π : ℤ) : ℂ) *
+              ((v (π 1) a - v (π 0) a) * (v (π 2) b - v (π 1) b) *
+               (v (π 3) c - v (π 2) c) * (v (π 4) d - v (π 3) d))) * T a b c d := by
+            refine Finset.sum_congr rfl fun π _ => ?_
+            simp only [Finset.mul_sum, mul_assoc]
+      _ = ∑ a, ∑ b, ∑ c, ∑ d, ∑ π : Equiv.Perm (Fin 5),
+            (((Equiv.Perm.sign π : ℤ) : ℂ) *
+              ((v (π 1) a - v (π 0) a) * (v (π 2) b - v (π 1) b) *
+               (v (π 3) c - v (π 2) c) * (v (π 4) d - v (π 3) d))) * T a b c d := hSwap4 _
+      _ = ∑ a, ∑ b, ∑ c, ∑ d, s5EdgeTensor v a b c d * T a b c d := by
+            refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ =>
+              Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d _ => ?_
+            rw [← Finset.sum_mul]
+            rfl
+  have hFactor : s5LeadingAWResidualTrace v A F =
+      -(1 / 3 : ℂ) * (S1 + 2 * S2 + S3) - S4 := by
+    have hPerPi : ∀ π : Equiv.Perm (Fin 5),
+        (let u0 (μ : Fin 4) := v (π 1) μ - v (π 0) μ
+         let u1 (μ : Fin 4) := v (π 2) μ - v (π 1) μ
+         let u2 (μ : Fin 4) := v (π 3) μ - v (π 2) μ
+         let u3 (μ : Fin 4) := v (π 4) μ - v (π 3) μ
+         let A0 := ∑ μ : Fin 4, u0 μ • A μ
+         let A1 := ∑ μ : Fin 4, u1 μ • A μ
+         let A2 := ∑ μ : Fin 4, u2 μ • A μ
+         let A3 := ∑ μ : Fin 4, u3 μ • A μ
+         let F01 := ∑ μ : Fin 4, ∑ ν : Fin 4, (u0 μ * u1 ν) • F μ ν
+         let F12 := ∑ μ : Fin 4, ∑ ν : Fin 4, (u1 μ * u2 ν) • F μ ν
+         let F23 := ∑ μ : Fin 4, ∑ ν : Fin 4, (u2 μ * u3 ν) • F μ ν
+         Matrix.trace (-(1 / 3 : ℂ) • (F01 * A2 * A3 + (2 : ℂ) • (A0 * F12 * A3) + A0 * A1 * F23) -
+           A0 * A1 * A2 * A3)) =
+        -(1 / 3 : ℂ) *
+          ((∑ a, ∑ b, ∑ c, ∑ d,
+              ((v (π 1) a - v (π 0) a) * (v (π 2) b - v (π 1) b) *
+               (v (π 3) c - v (π 2) c) * (v (π 4) d - v (π 3) d)) *
+              Matrix.trace (F a b * A c * A d)) +
+           2 * (∑ a, ∑ b, ∑ c, ∑ d,
+              ((v (π 1) a - v (π 0) a) * (v (π 2) b - v (π 1) b) *
+               (v (π 3) c - v (π 2) c) * (v (π 4) d - v (π 3) d)) *
+              Matrix.trace (A a * F b c * A d)) +
+           (∑ a, ∑ b, ∑ c, ∑ d,
+              ((v (π 1) a - v (π 0) a) * (v (π 2) b - v (π 1) b) *
+               (v (π 3) c - v (π 2) c) * (v (π 4) d - v (π 3) d)) *
+              Matrix.trace (A a * A b * F c d))) -
+         (∑ a, ∑ b, ∑ c, ∑ d,
+            ((v (π 1) a - v (π 0) a) * (v (π 2) b - v (π 1) b) *
+             (v (π 3) c - v (π 2) c) * (v (π 4) d - v (π 3) d)) *
+            Matrix.trace (A a * A b * A c * A d)) := by
+      intro π
+      dsimp only
+      set u0 : Fin 4 → ℂ := fun μ => v (π 1) μ - v (π 0) μ
+      set u1 : Fin 4 → ℂ := fun μ => v (π 2) μ - v (π 1) μ
+      set u2 : Fin 4 → ℂ := fun μ => v (π 3) μ - v (π 2) μ
+      set u3 : Fin 4 → ℂ := fun μ => v (π 4) μ - v (π 3) μ
+      have hTr3 : ∀ (X : Fin 4 → Fin 4 → Matrix (Fin n) (Fin n) ℂ)
+          (Y Z : Fin 4 → Matrix (Fin n) (Fin n) ℂ) (p q r s : Fin 4 → ℂ),
+          Matrix.trace ((∑ a, ∑ b, (p a * q b) • X a b) * (∑ c, r c • Y c) * (∑ d, s d • Z d)) =
+          ∑ a, ∑ b, ∑ c, ∑ d, (p a * q b * r c * s d) * Matrix.trace (X a b * Y c * Z d) := by
+        intro X Y Z p q r s
+        rw [Matrix.sum_mul, Matrix.sum_mul, Matrix.trace_sum]
+        refine Finset.sum_congr rfl fun a _ => ?_
+        rw [Matrix.sum_mul, Matrix.sum_mul, Matrix.trace_sum]
+        refine Finset.sum_congr rfl fun b _ => ?_
+        conv_lhs => arg 1; arg 1; rw [Matrix.mul_sum]
+        rw [Matrix.sum_mul, Matrix.trace_sum]
+        refine Finset.sum_congr rfl fun c _ => ?_
+        rw [Matrix.mul_sum, Matrix.trace_sum]
+        refine Finset.sum_congr rfl fun d _ => ?_
+        simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]
+        ring
+      have hTrMid : ∀ (X Z : Fin 4 → Matrix (Fin n) (Fin n) ℂ)
+          (Y : Fin 4 → Fin 4 → Matrix (Fin n) (Fin n) ℂ) (p q r s : Fin 4 → ℂ),
+          Matrix.trace ((∑ a, p a • X a) * (∑ b, ∑ c, (q b * r c) • Y b c) * (∑ d, s d • Z d)) =
+          ∑ a, ∑ b, ∑ c, ∑ d, (p a * q b * r c * s d) * Matrix.trace (X a * Y b c * Z d) := by
+        intro X Z Y p q r s
+        rw [Matrix.sum_mul, Matrix.sum_mul, Matrix.trace_sum]
+        refine Finset.sum_congr rfl fun a _ => ?_
+        conv_lhs => arg 1; arg 1; rw [Matrix.mul_sum]
+        rw [Matrix.sum_mul, Matrix.trace_sum]
+        refine Finset.sum_congr rfl fun b _ => ?_
+        conv_lhs => arg 1; arg 1; rw [Matrix.mul_sum]
+        rw [Matrix.sum_mul, Matrix.trace_sum]
+        refine Finset.sum_congr rfl fun c _ => ?_
+        rw [Matrix.mul_sum, Matrix.trace_sum]
+        refine Finset.sum_congr rfl fun d _ => ?_
+        simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]
+        ring
+      have hTrRight : ∀ (X Y : Fin 4 → Matrix (Fin n) (Fin n) ℂ)
+          (Z : Fin 4 → Fin 4 → Matrix (Fin n) (Fin n) ℂ) (p q r s : Fin 4 → ℂ),
+          Matrix.trace ((∑ a, p a • X a) * (∑ b, q b • Y b) * (∑ c, ∑ d, (r c * s d) • Z c d)) =
+          ∑ a, ∑ b, ∑ c, ∑ d, (p a * q b * r c * s d) * Matrix.trace (X a * Y b * Z c d) := by
+        intro X Y Z p q r s
+        rw [Matrix.sum_mul, Matrix.sum_mul, Matrix.trace_sum]
+        refine Finset.sum_congr rfl fun a _ => ?_
+        conv_lhs => arg 1; arg 1; rw [Matrix.mul_sum]
+        rw [Matrix.sum_mul, Matrix.trace_sum]
+        refine Finset.sum_congr rfl fun b _ => ?_
+        rw [Matrix.mul_sum, Matrix.trace_sum]
+        refine Finset.sum_congr rfl fun c _ => ?_
+        rw [Matrix.mul_sum, Matrix.trace_sum]
+        refine Finset.sum_congr rfl fun d _ => ?_
+        simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]
+        ring
+      have hTr4 : ∀ (X Y Z W : Fin 4 → Matrix (Fin n) (Fin n) ℂ) (p q r s : Fin 4 → ℂ),
+          Matrix.trace ((∑ a, p a • X a) * (∑ b, q b • Y b) * (∑ c, r c • Z c) * (∑ d, s d • W d)) =
+          ∑ a, ∑ b, ∑ c, ∑ d, (p a * q b * r c * s d) * Matrix.trace (X a * Y b * Z c * W d) := by
+        intro X Y Z W p q r s
+        rw [Matrix.sum_mul, Matrix.sum_mul, Matrix.sum_mul, Matrix.trace_sum]
+        refine Finset.sum_congr rfl fun a _ => ?_
+        conv_lhs => arg 1; arg 1; arg 1; rw [Matrix.mul_sum]
+        rw [Matrix.sum_mul, Matrix.sum_mul, Matrix.trace_sum]
+        refine Finset.sum_congr rfl fun b _ => ?_
+        conv_lhs => arg 1; arg 1; rw [Matrix.mul_sum]
+        rw [Matrix.sum_mul, Matrix.trace_sum]
+        refine Finset.sum_congr rfl fun c _ => ?_
+        rw [Matrix.mul_sum, Matrix.trace_sum]
+        refine Finset.sum_congr rfl fun d _ => ?_
+        simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]
+        ring
+      rw [Matrix.trace_sub, Matrix.trace_smul, Matrix.trace_add, Matrix.trace_add,
+        Matrix.trace_smul, smul_eq_mul, smul_eq_mul,
+        hTr3 F A A u0 u1 u2 u3, hTrMid A A F u0 u1 u2 u3,
+        hTrRight A A F u0 u1 u2 u3, hTr4 A A A A u0 u1 u2 u3]
+    have hDist : ∀ s x y z w : ℂ,
+        s * (-(1 / 3 : ℂ) * (x + 2 * y + z) - w) =
+          -(1 / 3 : ℂ) * (s * x) + -(1 / 3 : ℂ) * (2 * (s * y)) + -(1 / 3 : ℂ) * (s * z) - s * w :=
+      fun _ _ _ _ _ => by ring
+    unfold s5LeadingAWResidualTrace
+    simp_rw [hPerPi, hDist]
+    rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib,
+      ← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum,
+      hPull (fun a b c d => Matrix.trace (F a b * A c * A d)),
+      hPull (fun a b c d => Matrix.trace (A a * F b c * A d)),
+      hPull (fun a b c d => Matrix.trace (A a * A b * F c d)),
+      hPull (fun a b c d => Matrix.trace (A a * A b * A c * A d))]
+    change -(1 / 3 : ℂ) * S1 + -(1 / 3 : ℂ) * (2 * S2) + -(1 / 3 : ℂ) * S3 - S4 =
+      -(1 / 3 : ℂ) * (S1 + 2 * S2 + S3) - S4
+    ring
+  have hRot1 : ∀ (T : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℂ),
+      (∑ a : Fin 4, ∑ b : Fin 4, ∑ c : Fin 4, ∑ d : Fin 4, T a b c d) =
+      ∑ b : Fin 4, ∑ c : Fin 4, ∑ d : Fin 4, ∑ a : Fin 4, T a b c d := by
+    intro T
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun c _ => ?_
+    exact Finset.sum_comm
+  have hS2 : S2 = -S1 := by
+    dsimp only [S1, S2]
+    rw [hRot1, ← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun c _ => ?_
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun d _ => ?_
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    have hSign := (s5EdgeTensor_cyclic v a b c d).1
+    have hTr : Matrix.trace (A a * F b c * A d) = Matrix.trace (F b c * A d * A a) := by
+      rw [Matrix.mul_assoc, Matrix.trace_mul_comm]
+    rw [hTr, hSign]
+    ring
+  have hS3 : S3 = S1 := by
+    dsimp only [S1, S3]
+    rw [hRot1, hRot1]
+    refine Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d _ =>
+      Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+    have hSign := (s5EdgeTensor_cyclic v a b c d).2
+    have hTr : Matrix.trace (A a * A b * F c d) = Matrix.trace (F c d * A a * A b) := by
+      rw [Matrix.trace_mul_comm, Matrix.mul_assoc]
+    rw [hTr, ← hSign]
+  have hS4 : S4 = 0 := by
+    have hNeg : S4 = -S4 := by
+      dsimp only [S4]
+      conv_lhs => rw [hRot1]
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun b _ => ?_
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun c _ => ?_
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun d _ => ?_
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun a _ => ?_
+      have hSign := (s5EdgeTensor_cyclic v a b c d).1
+      have hTr : Matrix.trace (A a * A b * A c * A d) = Matrix.trace (A b * A c * A d * A a) := by
+        rw [Matrix.mul_assoc, Matrix.mul_assoc, Matrix.trace_mul_comm, ← Matrix.mul_assoc]
+      rw [hTr, hSign]
+      ring
+    have h2 : (2 : ℂ) * S4 = 0 := by linear_combination hNeg
+    exact (mul_eq_zero.mp h2).resolve_left (by norm_num)
+  rw [hFactor, hS2, hS3, hS4]
+  ring
+
+/-- Theorem 2 (Exact Noncommutative Simplicial Alexander-Whitney Cup Defect on `Δ^4` and Full
+    `S_5` Vertex-Order Antisymmetrization Cancellation):
     1. For every `n : ℕ` and arbitrary noncommutative `Matrix (Fin n) (Fin n) ℂ`-valued 1-cochain
        `A` on `Δ^4`, the Abelian-looking cup term still obeys exact transgression
        `δ_3(A ⌣ δ_1 A) = (δ_1 A) ⌣ (δ_1 A)` while the cubic term satisfies the exact noncommutative
        identity `δ_3(A ⌣ A ⌣ A) = (δ_1 A)_{012} A_{23} A_{34} - A_{01} (δ_1 A)_{123} A_{34} + A_{01} A_{12} (δ_1 A)_{234}`.
     2. The full non-Abelian simplicial Chern-Simons transgression residual equals
        `-(1/3) ((δ_1 A)_{012} A_{23} A_{34} + 2 A_{01} (δ_1 A)_{123} A_{34} + A_{01} A_{12} (δ_1 A)_{234}) - A_{01} A_{12} A_{23} A_{34}`.
-    3. Under `S_5` vertex-order antisymmetrization, where the three `dA ∧ A^2` permutations carry
-       graded-cyclic weights `(+1, -1, +1)` and `Tr(A^4) = 0`, the leading `O(a^4)` defect
-       cancels identically via `-(1/3)(+1) - (2/3)(-1) - (1/3)(+1) = 0`, leaving an `O(a^5)`
-       gradient residual.
+    3. Summing over all `120` permutations `π ∈ S_5` (`Equiv.Perm (Fin 5)`) on arbitrary 5 vertices
+       `v : Fin 5 → Fin 4 → ℂ` satisfies `s5EdgeTensor v a b c d = 5 * det(augSimplexMat v a b c d)`,
+       enforcing exact cyclic sign flip `s5EdgeTensor v b c d a = -s5EdgeTensor v a b c d` and
+       exact vanishing of the full 120-term `S_5`-antisymmetrized leading transgression residual
+       `s5LeadingAWResidualTrace v A F = 0` for every matrix size `n` and arbitrary constant-jet
+       connection `A_μ` and curvature `F_{μν}`.
     4. Without vertex-order antisymmetrization, the explicit `su(2)` Pauli 1-cochain `pauliCochain1`
        gives exact nonzero trace `1 / 8 ≠ 0`, witnessing the non-graded-commutativity obstruction
-       of the single-ordering Alexander-Whitney cup product. -/
+       of the single-ordering Alexander-Whitney cup product.
+
+    Scope: Exact noncommutative cochain identities on `Δ^4`, exact 120-term `S_5` leading-order
+    cancellation on constant jets, and an explicit single-ordering counterexample.
+    Does not prove: Exact cancellation of higher-order `O(a^5)` spatial-gradient residuals on
+    non-constant curved lattice fields at finite spacing `a > 0`. -/
 theorem thm_dncp_simplicial_noncommutative_aw_cup_defect :
     (∀ (n : ℕ) (A : Fin 10 → Matrix (Fin n) (Fin n) ℂ),
       ncCoboundary3 (ncCup12 A (ncCoboundary1 A)) =
@@ -530,13 +1121,19 @@ theorem thm_dncp_simplicial_noncommutative_aw_cup_defect :
         -(1 / 3 : ℂ) • (ncCoboundary1 A ⟨0, by decide⟩ * A 7 * A 9 +
           (2 : ℂ) • (A 0 * ncCoboundary1 A ⟨6, by decide⟩ * A 9) +
           A 0 * A 4 * ncCoboundary1 A ⟨9, by decide⟩) - A 0 * A 4 * A 7 * A 9) ∧
-    ((-(1 / 3 : ℂ)) * 1 + (-(2 / 3 : ℂ)) * (-1) + (-(1 / 3 : ℂ)) * 1 = 0) ∧
+    (∀ (n : ℕ) (v : Fin 5 → Fin 4 → ℂ) (A : Fin 4 → Matrix (Fin n) (Fin n) ℂ)
+        (F : Fin 4 → Fin 4 → Matrix (Fin n) (Fin n) ℂ) (a b c d : Fin 4),
+      s5EdgeTensor v a b c d = 5 * (augSimplexMat v a b c d).det ∧
+      s5EdgeTensor v b c d a = -s5EdgeTensor v a b c d ∧
+      s5LeadingAWResidualTrace v A F = 0) ∧
     (Matrix.trace (ncCoboundary3 (ncCS3 pauliCochain1) -
         ncCup22 (ncCurv pauliCochain1) (ncCurv pauliCochain1)) = (1 / 8 : ℂ) ∧
      Matrix.trace (ncCoboundary3 (ncCS3 pauliCochain1) -
         ncCup22 (ncCurv pauliCochain1) (ncCurv pauliCochain1)) ≠ 0) := by
   refine ⟨fun n A => ⟨nc_aw_abelian_term A, nc_aw_cubic_term A, nc_aw_transgression_residual A⟩,
-    by norm_num, pauli_aw_residual_trace_nonzero⟩
+    fun n v A F a b c d => ⟨s5EdgeTensor_eq_five_det v a b c d,
+      (s5EdgeTensor_cyclic v a b c d).1, s5_leading_aw_residual_vanishes v A F⟩,
+    pauli_aw_residual_trace_nonzero⟩
 
 /-! ## Section 3: Exact `SU(2) ≅ S^3` Geodesic Cocycle, Spherical Volume Bound & Cut Locus -/
 
@@ -775,7 +1372,13 @@ private theorem spherical_tet_denominator_lower_bound (q : Fin 4 → Fin 4 → �
        varying by `< 1` is locally constant (`Q_1 = Q_0`).
     5. On the rough-orbit antipodal path `antipodalPath t` reaching `-I` at `t = 1`, `1 + q_0 = 0`,
        `‖I + (-I)‖^2 = 0`, and two antipodal equatorial midpoints `(0, ±1, 0, 0)` at squared
-       distance `4` both bisect `I` and `-I`, breaking uniqueness at the cut locus. -/
+       distance `4` both bisect `I` and `-I`, breaking uniqueness at the cut locus.
+
+    Scope: Exact quaternion/SU(2) algebraic identities, geodesic midpoint uniqueness on `S^3`,
+    uniform spherical-tetrahedron denominator positivity for `ε < 4/3`, Čech cocycle invariance,
+    integer constancy, and explicit antipodal cut-locus non-uniqueness.
+    Does not prove: Global triangulation-independent classification of arbitrary rough non-admissible
+    gauge orbits or elimination of finite-curvature admissibility thresholds. -/
 theorem thm_dncp_su2_geodesic_cocycle_and_cut_locus_obstruction :
     (∀ q : Fin 4 → ℝ, qNormSq q = 1 →
       (quatToSU2 q)ᴴ * quatToSU2 q = 1 ∧
@@ -1103,8 +1706,15 @@ private theorem su5_noncommuting_witness :
        `Tr_{Λ^2}(ρ(X) {ρ(Y), ρ(Z)}) = (n - 4) Tr_n(X {Y, Z})` and
        `Tr_{n̄}(ρ(X) {ρ(Y), ρ(Z)}) = -Tr_n(X {Y, Z})`. At `n = 5`, `10 ⊕ 5̄` cancels identically
        for all noncommuting `X, Y, Z ∈ sl(5, ℂ)`, contrasted with explicit noncommuting anomalous
-       controls (`10`-only `= +2 ≠ 0`, `5̄`-only `= -2 ≠ 0`) and single-`SU(2)` Witten odd doublet
-       parity (`1 % 2 = 1 ≠ 0` vs `2 % 2 = 0` and `Spin(10)`'s `4` doublets). -/
+       controls (`10`-only `= +2 ≠ 0`, `5̄`-only `= -2 ≠ 0`) and the arithmetic `SU(2)` doublet-count
+       parity check (`1 % 2 = 1 ≠ 0` vs `2 % 2 = 0` and `Spin(10)`'s `4` doublets / `8` Weyl
+       components via `Work.Base.Spin10.witten_su2_doublets`).
+
+    Scope: Finite-dimensional overlap projector tangent identities, exact Berry curvature reality,
+    unitary gauge invariance, pure-gauge variation, full noncommuting `SU(n)` cubic anomaly traces,
+    and arithmetic `SU(2)` doublet-count parity matching Witten's `π_4(SU(2)) = ℤ_2` criterion.
+    Does not prove: Homotopy-theoretic `π_4(SU(2)) = ℤ_2` or global existence of a gauge-invariant
+    non-Abelian overlap measure phase on all `Q ≠ 0` infinite-volume topological sectors. -/
 theorem thm_dncp_overlap_projector_berry_curvature_and_su5_anomalies :
     (∀ (n : ℕ) (P dP : Matrix (Fin n) (Fin n) ℂ),
       P * P = P → dP * P + P * dP = dP →
@@ -1391,7 +2001,12 @@ private theorem proj_overlap_lower_bound {n : ℕ} (P0 P1 : Matrix (Fin n) (Fin 
        overlap-basis parallel transport and continuous determinant phase inside any gapped component.
     3. Contrasted with the 2-level spectral-flow witness `H(t) = diag(1 - 2t, 2t - 1)`: the gap
        collapses (`H(1/2) = 0`), `P_+(0)` and `P_+(1)` flip orthogonally (`P_+(1) P_+(0) = 0`,
-       `‖P_+(1) - P_+(0)‖_F^2 = 2`), and the top eigenvalue flips sign `1 → 0 → -1` (`±π` phase jump). -/
+       `‖P_+(1) - P_+(0)‖_F^2 = 2`), and the top eigenvalue flips sign `1 → 0 → -1` (`±π` phase jump).
+
+    Scope: Sharp finite-dimensional Davis-Kahan Frobenius bound on positive spectral projectors,
+    overlap-basis transport injectivity for `‖H_1 - H_0‖_F < 2 Δ`, and explicit 2-level crossing.
+    Does not prove: Uniform volume-independent spectral gap of the lattice Hermitian Wilson-Dirac
+    operator across arbitrary rough non-perturbative gauge configurations. -/
 theorem thm_dncp_spectral_gap_projector_continuity_and_flow_jump :
     (∀ (n : ℕ) (U0 U1 : Matrix (Fin n) (Fin n) ℂ) (lam mu : Fin n → ℝ) (Δ : ℝ),
       U0ᴴ * U0 = 1 → U0 * U0ᴴ = 1 → U1ᴴ * U1 = 1 → U1 * U1ᴴ = 1 → 0 < Δ →
@@ -1514,7 +2129,13 @@ private theorem cayley_stabilizer_spectrum :
        `bulkGapCollapsing`) agree identically at finite single-site volume `L = 0` (`= 14 g > 0`),
        yet one maintains a uniform bulk gap `14 g > 0` while the other vanishes (`< ε` for large
        `L`), showing that finite-volume SMG gapping and gapped-orbit `D_4` overlap phase locality do
-       not by themselves establish infinite-volume continuum 3+1D chiral gauge theory existence. -/
+       not by themselves establish infinite-volume continuum 3+1D chiral gauge theory existence.
+
+    Scope: Exact `[8, 4, 4]` affine-plane combinatorics, `ℤ_2^3`-forced vanishing of all `28`
+    Majorana bilinear condensates, exact `16`-state single-site Cayley stabilizer spectrum, and an
+    elementary two-sequence logical obstruction showing finite-volume gaps do not imply bulk gaps.
+    Does not prove: Thermodynamic-limit persistence of a symmetric mass gap on multi-site 4D
+    lattices or absence of propagator-zero/low-energy-mode obstructions in the continuum limit. -/
 theorem thm_dncp_spin7_smg_symmetry_protection_and_continuum_scope_boundary :
     ((∀ q : Fin 14, ((List.finRange 8).countP (fun x => cayleyBlockMem q x)) = 4) ∧
      (∀ q1 q2 : Fin 14, q1 ≠ q2 →

@@ -16,7 +16,13 @@ H_3(\mathbb{Z}_m) = \left\{
 \qquad
 |H_3(\mathbb{Z}_m)| = m^3,
 \]
-with group law $(x_1, y_1, z_1) \cdot (x_2, y_2, z_2) = (x_1 + x_2,\, y_1 + y_2,\, z_1 + z_2 + x_1 y_2)$. For every $m \ge 2$, $H_3(\mathbb{Z}_m)$ is non-abelian since $[(1,0,0), (0,1,0)] = (0,0,1) \ne 1$, yet every commutator lies in the center $Z(H_3(\mathbb{Z}_m)) = \{(0,0,z)\}$, forcing $H_3(\mathbb{Z}_m)'' = \{1\}$.
+with group multiplication and commutator law
+\[
+(x_1, y_1, z_1) \cdot (x_2, y_2, z_2) = (x_1 + x_2,\, y_1 + y_2,\, z_1 + z_2 + x_1 y_2),
+\qquad
+[u, v] = (0, 0, u_x v_y - v_x u_y).
+\]
+For every $m \ge 2$, $H_3(\mathbb{Z}_m)$ is non-abelian since $[(1,0,0), (0,1,0)] = (0,0,1) \ne 1$, yet every commutator lies in the center $Z(H_3(\mathbb{Z}_m))$, forcing $H_3(\mathbb{Z}_m)'' = \{1\}$.
 
 To probe how a deck group $Q$ acts on cellular two-cycles, consider the $2 \times 2$ square two-torus $T^2_{2 \times 2}$ ($4$ vertices, $8$ edges, $4$ square faces) lifted to a $Q$-cover $A_Q(w)$ whose horizontal wrap $x = 1 \to 0$ applies a monodromy element $w \in Q$. Over $\mathbb{F}_3$, its two-cells are $Q \times (\mathbb{Z}_2 \times \mathbb{Z}_2)$, its one-cells are $Q \times \{\mathrm{h}, \mathrm{v}\} \times (\mathbb{Z}_2 \times \mathbb{Z}_2)$, and its boundary operators $\partial_2^Q, \partial_1^Q$ act on a two-chain $c$ by
 \[
@@ -31,18 +37,33 @@ Let $Q$ be any finite group and let $z_{\mathrm{sheet}} \in C_2(A_Q(w); \mathbb{
 \begin{enumerate}
 \item \emph{Abelian and Heisenberg metabelianity.} Every abelian group is metabelian, and for every integer $m \ge 2$ the group $H_3(\mathbb{Z}_m)$ of order $m^3$ is non-abelian yet metabelian.
 \item \emph{Universal cellular closure.} For every finite group $Q$ and every monodromy $w \in Q$, the twisted $Q$-cover satisfies $\partial_1^Q \partial_2^Q = 0$ identically over $\mathbb{F}_3$.
-\item \emph{Unconditional weight-$4$ collapse on metabelian covers.} If $Q$ is metabelian and $w = [[a, b], [c, d]] \in Q''$ is any double-commutator monodromy, then $w = 1_Q$, so $z_{\mathrm{sheet}}$ is a closed two-cycle ($\partial_2^Q z_{\mathrm{sheet}} = 0$) of exact Hamming weight $\wt(z_{\mathrm{sheet}}) = 4$ independent of $|Q|$. Moreover, for any three-boundary subspace $B \subset C_2$ annihilated by $\pi^*\alpha$, the Kronecker pairing $\langle \pi^*\alpha, z_{\mathrm{sheet}} \rangle = 1 \not\equiv 0 \pmod 3$ proves $z_{\mathrm{sheet}} \notin B$, pinning
+\item \emph{Unconditional weight-$4$ collapse on metabelian covers.} If $Q$ is metabelian and $w = [[a, b], [c, d]] \in Q''$ is any double-commutator monodromy, then $w = 1_Q$, so $z_{\mathrm{sheet}}$ is a closed two-cycle ($\partial_2^Q z_{\mathrm{sheet}} = 0$) of exact Hamming weight $\wt(z_{\mathrm{sheet}}) = 4$ independent of $|Q|$. Moreover, in $X_Q(w) = A_Q(w) \otimes D^2_{\mathrm{CW}}$ the $A_2 \otimes D_0$ projection satisfies $\pi(\im \partial_3^{X_Q}) = 0$, so $(z_{\mathrm{sheet}}, 0, 0) \notin \im \partial_3^{X_Q}$ (and $z_{\mathrm{sheet}} \notin B$ for any boundary subspace $B$ annihilated by $\pi^*\alpha$), pinning
 \[
 \sys_2\bigl(X_Q(w); \mathbb{F}_3\bigr) \;\le\; 4
 \qquad
 \text{across all metabelian covers } Q \text{ as } n = 16|Q| \to \infty.
 \]
-\item \emph{Non-metabelian closure breaking.} The symmetric group $S_4$ is non-metabelian (witnessed by $a = (0\,1)$, $b = c = (1\,2)$, $d = (2\,3)$), and whenever $w \ne 1_Q$ in a non-metabelian cover, the single-sheet lift fails to close ($\partial_2^Q z_{\mathrm{sheet}} \ne 0$). Any closed lifted two-cycle must wrap $\mathrm{ord}(w)$ sheets, lifting the two-systole from $4$ to $4\,\mathrm{ord}(w)$.
+\item \emph{Non-metabelian closure breaking and exact $\mathrm{ord}(w)$ orbit floor.} Under left-action permutation composition $(pq)(x) = p(q(x))$, the symmetric group $S_4$ is non-metabelian with witness $a = (0\,1)$, $b = c = (1\,2)$, $d = (2\,3)$. Whenever $w \ne 1_Q$, the single-sheet lift fails to close ($\partial_2^Q z_{\mathrm{sheet}} \ne 0$). Moreover, for every finite group $Q$ and every $w \in Q$, every homologically non-trivial two-cycle of $X_Q(w)$ projects to a nonzero $z \in \ker \partial_2^Q$ that is constant along every $\langle w \rangle$-orbit of base squares, forcing
+\[
+\sys_2\bigl(X_Q(w); \mathbb{F}_3\bigr) \;\ge\; 4\,\mathrm{ord}(w).
+\]
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-For Part~(1), direct expansion in $H_3(\mathbb{Z}_m)$ yields $[u, v] = (0, 0, u_x v_y - v_x u_y)$, so every commutator has vanishing $x$ and $y$ coordinates and any two commutators satisfy $[[a, b], [c, d]] = (0, 0, 0) = 1$, while $[(1,0,0), (0,1,0)] = (0,0,1) \ne 1$ for $m \ge 2$. Part~(2) checks $(\partial_1^Q \partial_2^Q c)(q, x, y) = 0$ across the four base vertices $(x, y) \in \mathbb{Z}_2^2$, where each face contribution appears twice with opposite signs after the right-$w^{-1}$ shift cancels identically. For Part~(3), metabelianity forces $w = 1_Q$, so $q w^{-1} = q$ and every horizontal and vertical edge receives $1 - 1 = 0$ on sheet $1_Q$ and $0 - 0 = 0$ on sheets $q \ne 1_Q$. The support $\{1_Q\} \times \mathbb{Z}_2^2$ has cardinality $4$, and summing $\pi^*\alpha(p)\, z_{\mathrm{sheet}}(p)$ isolates the single term $(1_Q, 0, 0)$ with value $1 \in \mathbb{F}_3^\times$, excluding $z_{\mathrm{sheet}}$ from any boundary subspace annihilated by $\pi^*\alpha$. For Part~(4), in $S_4$ we have $[a, b] = (0\,1\,2)$, $[c, d] = (1\,2\,3)$, and $[[a, b], [c, d]] = (0\,2)(1\,3) \ne 1$. Whenever $w \ne 1_Q$, $w^{-1} \ne 1_Q$, so evaluating $(\partial_2^Q z_{\mathrm{sheet}})(1_Q, \mathrm{v}, 0, 0) = z_{\mathrm{sheet}}(w^{-1}, 1, 0) - z_{\mathrm{sheet}}(1_Q, 0, 0) = 0 - 1 = -1 \not\equiv 0 \pmod 3$.
+For Part~(1), the commutator formula above has vanishing $x$ and $y$ entries, so any two commutators commute and $H_3(\mathbb{Z}_m)'' = \{1\}$, whereas $[(1,0,0), (0,1,0)] = (0,0,1) \ne 1$ for $m \ge 2$. Part~(2) checks $(\partial_1^Q \partial_2^Q c)(q, x, y) = 0$ across all four base vertices $(x, y) \in \mathbb{Z}_2^2$, where each face contribution pairs with opposite sign after right-$w^{-1}$ cancellation. For Part~(3), because $d_1^D = 0$ and $d_2^D = \mathrm{id}$ on $D^2_{\mathrm{CW}}$, the Koszul three-boundary on $X_Q(w)$ takes the explicit form
+\[
+\partial_3^{X_Q}(u_2, u_1) = \bigl(0,\; \partial_2^Q u_2 - u_1,\; \partial_1^Q u_1\bigr),
+\]
+so $\partial_2^{X_Q} \partial_3^{X_Q} = 0$ and $\pi(\im \partial_3^{X_Q}) = 0$ identically. Metabelianity forces $w = 1_Q$, so $q w^{-1} = q$ and $z_{\mathrm{sheet}}$ closes on $\{1_Q\} \times \mathbb{Z}_2^2$ with weight $4$ while pairing to $\langle \pi^*\alpha, z_{\mathrm{sheet}}\rangle = 1 \in \mathbb{F}_3^\times$, proving $(z_{\mathrm{sheet}}, 0, 0) \notin \im \partial_3^{X_Q}$ and $z_{\mathrm{sheet}} \notin B$. For Part~(4), under left-action composition in $S_4$ direct evaluation gives
+\[
+[a, b] = (0\,2\,1),
+\qquad
+[c, d] = (1\,3\,2),
+\qquad
+\bigl[[a, b],\, [c, d]\bigr] = (0\,3)(1\,2) \ne 1.
+\]
+Whenever $w \ne 1_Q$, $w^{-1} \ne 1_Q$ and $(\partial_2^Q z_{\mathrm{sheet}})(1_Q, \mathrm{v}, 0, 0) = -1 \not\equiv 0 \pmod 3$. Finally, for any $c = (c_2, c_1, c_0) \in \ker \partial_2^{X_Q} \setminus \im \partial_3^{X_Q}$, vanishing $c_2 = 0$ would force $c_0 = -\partial_1^Q c_1$ and hence $c = \partial_3^{X_Q}(0, -c_1) \in \im \partial_3^{X_Q}$, so $z = c_2 \in \ker \partial_2^Q$ is nonzero. Horizontal edges enforce $z(q, x, 1) = z(q, x, 0)$, interior vertical edges ($x = 1$) enforce $z(q, 1, 0) = z(q, 0, 0)$, and wrap edges ($x = 0$) enforce $z(q w, 0, 0) = z(q, 1, 0) = z(q, 0, 0)$. By induction $z(q w^k, x, y) = z(q, 0, 0)$ for all $k \ge 0$, so any nonzero $z(q_0, x_0, y_0) \ne 0$ populates at least $4\,\mathrm{ord}(w)$ distinct two-cells.
 \end{proof}
 
 \begin{table}[htb]

@@ -1,0 +1,82 @@
+\section{Elliptic Stationarity and Cayley Normal Form}
+\label{sec:fixed-point}
+
+Turning to the modular group $\SL(2, \mathbb{Z})$ acting on the upper half-plane $\mathbb{H} = \{\tau \in \mathbb{C} : \operatorname{Im}\tau > 0\}$ by fractional linear transformations, the standard generators
+\[
+  S = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}, \qquad
+  T = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}, \qquad
+  ST = \begin{pmatrix} 0 & -1 \\ 1 & 1 \end{pmatrix}
+\]
+satisfy $S^2 = -I_2$ and $(ST)^3 = -I_2$, inducing the elliptic M\"{o}bius maps $S(\tau) = -1/\tau$ and $(ST)(\tau) = -1/(\tau + 1)$. Their unique fixed points inside the canonical fundamental domain $\mathcal{F} = \{\tau \in \mathbb{H} : |\operatorname{Re}\tau| \le 1/2,\; |\tau| \ge 1\}$ are the order-$2$ point $\tau = i$ and the order-$3$ corner $\tau = \omega = -\frac{1}{2} + i\frac{\sqrt{3}}{2}$.
+
+Any physically consistent scalar potential $V : \mathbb{H} \to \mathbb{R}$ descending from an $\SL(2,\mathbb{Z})$-invariant K\"{a}hler supergravity theory must satisfy $V(S(\tau)) = V(\tau)$ and $V((ST)(\tau)) = V(\tau)$ across $\mathbb{H}$ \cite{ferrara1990,cvetic1991}. A subtle coordinate trap arises immediately when expanding $V$ around $\tau = \omega$: the naive displacement $\delta\tau = \tau - \omega$ does \emph{not} transform linearly under $ST$, because
+\[
+  (ST)(\omega + \delta\tau) - \omega = \frac{\omega^2 \delta\tau}{1 - \omega\,\delta\tau} = \omega^2 \delta\tau + \delta\tau^2 + \mathcal{O}(\delta\tau^3).
+\]
+Working directly in $\delta\tau$ therefore mixes quadratic and cubic Taylor coefficients and obscures the exact $\mathbb{Z}_3$ representation theory of the potential. Mapping the upper half-plane biholomorphically onto the unit Poincar\'{e} disk via the Cayley coordinate
+\begin{equation}
+\label{eq:cayley}
+  u(\tau) = \frac{\tau - \omega}{\tau - \bar{\omega}}, \qquad
+  \tau(u) = \frac{\omega - \bar{\omega} u}{1 - u}, \qquad
+  |u| < 1 \iff \operatorname{Im}\tau > 0,
+\end{equation}
+resolves this mixing completely by linearizing $ST$ to all orders.
+
+\begin{theorem}[Elliptic stationarity and Cayley linearization]
+\label{thm:fixed-point}
+Let $S(\tau) = -1/\tau$ and $(ST)(\tau) = -1/(\tau + 1)$ be the elliptic M\"{o}bius generators on $\mathbb{C}$.
+\begin{enumerate}
+  \item $S^2 = -I_2$, $(ST)^3 = -I_2$, $S(i) = i$ with complex derivative $S'(i) = -1$, and $(ST)(\omega) = \omega$ with complex derivative $(ST)'(\omega) = \omega^2$.
+  \item If $V : \mathbb{C} \to \mathbb{R}$ is real-differentiable at $\tau = i$ with Fr\'{e}chet derivative $L = DV(i) \in \mathcal{L}_{\mathbb{R}}(\mathbb{C}, \mathbb{R})$ and satisfies $V(S(\tau)) = V(\tau)$ on a neighborhood of $i$, then $L = 0$.
+  \item If $V : \mathbb{C} \to \mathbb{R}$ is real-differentiable at $\tau = \omega$ with Fr\'{e}chet derivative $L = DV(\omega)$ and satisfies $V((ST)(\tau)) = V(\tau)$ on a neighborhood of $\omega$, then $L = 0$.
+  \item For every $\tau \in \mathbb{C} \setminus \{-1, \bar{\omega}\}$, the Cayley coordinate~\eqref{eq:cayley} linearizes $ST$ exactly:
+  \begin{equation}
+  \label{eq:cayley-lin}
+    u\!\left((ST)(\tau)\right) = \omega^2 u(\tau).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Outline]
+Applying the real chain rule to $V \circ S = V$ at $\tau = i$ yields $L \circ (-I) = L$, so $L(-v) = L(v)$ and hence $2 L(v) = 0$ for every $v \in \mathbb{C}$. Applying the real chain rule to $V \circ (ST) = V$ at $\tau = \omega$ gives $L(\omega^2 v) = L(v)$ for all $v$, hence $L(\omega v) = L(\omega^2(\omega^2 v)) = L(v)$, and therefore
+\[
+  3 L(v) = L(v) + L(\omega v) + L(\omega^2 v) = L\!\left((1 + \omega + \omega^2) v\right) = L(0) = 0.
+\]
+For~\eqref{eq:cayley-lin}, using $1 + \omega + \omega^2 = 0$ and $\omega^3 = 1$ gives $-1/(\tau+1) - \omega = -\omega(\tau - \omega)/(\tau + 1)$ and $-1/(\tau+1) - \bar{\omega} = -\bar{\omega}(\tau - \bar{\omega})/(\tau + 1)$, whose ratio is $(\omega/\bar{\omega})\,u(\tau) = \omega^2 u(\tau)$.
+\end{proof}
+
+Theorem~\ref{thm:fixed-point} explains why the corners of the modular fundamental domain always carry extremal points of any smooth modular-invariant potential, regardless of the specific superpotential or K\"{a}hler metric chosen. Furthermore, because~\eqref{eq:cayley-lin} turns the nonlinear elliptic stabilizer at $\tau = \omega$ into an exact Euclidean $2\pi/3$ rotation $u \mapsto \omega^2 u$ (with inverse $u \mapsto \omega u$) in the Poincar\'{e} disk, the Taylor jet of $V(\tau(u))$ up to quartic order is completely governed by real polynomial invariants of the cyclic group $\mathbb{Z}_3$ acting on $\mathbb{R}^2$.
+
+Write $u = x + iy \in \mathbb{C} \simeq \mathbb{R}^2$, and consider a general real polynomial $P(x, y)$ of total degree at most $4$ with $15$ real coefficients $(c_0, a_1, b_1, a_{20}, a_{11}, a_{02}, a_{30}, a_{21}, a_{12}, a_{03}, a_{40}, a_{31}, a_{22}, a_{13}, a_{04})$. Denote the exact $2\pi/3$ rotation $u \mapsto \omega u$ by
+\[
+  R_{\omega}(x, y) = \left(-\tfrac{1}{2} x - \tfrac{\sqrt{3}}{2} y,\; \tfrac{\sqrt{3}}{2} x - \tfrac{1}{2} y\right).
+\]
+Invariance $P(R_{\omega}(x, y)) = P(x, y)$ cuts the $15$-dimensional space of quartic real polynomials down to an exact $5$-parameter normal form.
+
+\begin{theorem}[Exact $\mathbb{Z}_3$-isotropic Hessian and degree-$4$ normal form]
+\label{thm:normal-form}
+Let $P(x, y)$ be any real polynomial of total degree at most $4$ satisfying $P(R_{\omega}(x, y)) = P(x, y)$ for all $(x, y) \in \mathbb{R}^2$.
+\begin{enumerate}
+  \item Every linear term vanishes ($a_1 = b_1 = 0$), the quadratic Hessian is strictly isotropic ($a_{20} = a_{02}$ and $a_{11} = 0$, killing all harmonic $\operatorname{Re}(\alpha u^2)$ terms), the cubic part is pure third harmonic ($a_{12} = -3 a_{30}$ and $a_{21} = -3 a_{03}$), and the quartic part is strictly isotropic ($a_{40} = a_{04}$, $a_{22} = 2 a_{40}$, $a_{31} = a_{13} = 0$). Equivalently, with $m_u^2 = a_{20}$, $c_3 = a_{30} + i a_{03}$, and $c_4 = a_{40}$,
+  \begin{equation}
+  \label{eq:z3-normal-form}
+    P(x, y) = V_0 + m_u^2 (x^2 + y^2) + c_{3r} (x^3 - 3 x y^2) + c_{3i} (3 x^2 y - y^3) + c_4 (x^2 + y^2)^2,
+  \end{equation}
+  where $c_{3r} = a_{30}$ and $c_{3i} = -a_{03}$, i.e.\ $V_0 + m_u^2 |u|^2 + \operatorname{Re}\!\left((c_{3r} - i c_{3i}) u^3\right) + c_4 |u|^4$.
+  \item Conversely, every polynomial of the form~\eqref{eq:z3-normal-form} is identically invariant under $R_{\omega}$. In polar coordinates $u = r e^{i\phi}$ ($r \ge 0$), with cubic amplitude $\gamma = \sqrt{c_{3r}^2 + c_{3i}^2} = |c_3| \ge 0$, it satisfies the tight radial lower envelope
+  \begin{equation}
+  \label{eq:radial-envelope}
+    P(r \cos\phi, r \sin\phi) \ge W(r) := V_0 + m_u^2 r^2 - \gamma r^3 + c_4 r^4,
+  \end{equation}
+  attained identically along the three symmetry-related valley rays where $c_{3r}\cos(3\phi) + c_{3i}\sin(3\phi) = -\gamma$.
+  \item If $c_4 = 0$ and $\gamma > 0$, then $P$ is globally unbounded below: for every $M \in \mathbb{R}$, there exists $(x, y) \in \mathbb{R}^2$ with $P(x, y) < M$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Outline]
+Scaling $(x, y) \mapsto (t x, t y)$ at $t \in \{-2, -1, 1, 2\}$ separates the invariance equation into four independent homogeneous degree-$d$ conditions ($d = 1, 2, 3, 4$). Evaluating the degree-$1$ condition at $(1, 0)$ and $(0, 1)$, the degree-$2$ condition at $(1, 0)$ and $(1, 1)$, the degree-$3$ condition at $(1, 0)$ and $(0, 1)$, and the degree-$4$ condition at $(1, 0)$, $(0, 1)$, $(1, 1)$, $(1, -1)$, and $(2, 1)$ yields explicit invertible linear systems over $\mathbb{Q}(\sqrt{3})$ whose unique solutions force the ten relations listed in Part~1. Conversely, $r^2 = x^2 + y^2$, $\operatorname{Re}(u^3) = x^3 - 3 x y^2$, and $\operatorname{Im}(u^3) = 3 x^2 y - y^3$ are each invariant under $R_{\omega}$. Writing $P(r\cos\phi, r\sin\phi) = V_0 + m_u^2 r^2 + (c_{3r}\cos 3\phi + c_{3i}\sin 3\phi) r^3 + c_4 r^4$ and applying Cauchy-Schwarz yields~\eqref{eq:radial-envelope}. When $c_4 = 0$ and $\gamma > 0$, choosing $\phi = \tfrac{1}{3}\arg((-c_{3r} - i c_{3i})/\gamma)$ realizes $P = V_0 + m_u^2 r^2 - \gamma r^3$, which drops below any $M \in \mathbb{R}$ for $r > \max(1, (|V_0| + |m_u^2| + |M| + 1)/\gamma) + 1$.
+\end{proof}
+
+Part~1 and Part~3 together carry an immediate structural consequence for modular moduli stabilization. Because $\mathbb{Z}_3$ forbids any anisotropic quadratic splitting $\operatorname{Re}(\alpha u^2)$, $\tau = \omega$ can \emph{never} be a saddle point of a smooth modular-invariant potential: it is either an isotropic local minimum ($m_u^2 > 0$) or an isotropic local maximum ($m_u^2 < 0$), except on the codimension-one wall $m_u^2 = 0$. At the same time, any nonzero cubic harmonic $\gamma = |c_3| > 0$ automatically destabilizes the potential along three valley rays unless balanced by a strictly positive quartic coefficient $c_4 > 0$, forcing the quartic stabilization structure analyzed next.
+
+\FloatBarrier

@@ -1,0 +1,291 @@
+\section{Modular Flavor Degeneracies and Supergravity Moduli}
+\label{sec:a4-sugra}
+
+To connect the geometric obstructions of Sections~\ref{sec:fixed-point}--\ref{sec:bifurcation} directly to fermion masses and mixing, we formalize the algebraic fixed-point structure of the finite modular group $\Gamma_3 \simeq A_4 = 2T / \{\pm 1\}$ \cite{feruglio2019,novichkov2021} and then audit both the off-fixed-point flavor spectrum and $\SL(2,\mathbb{Z})$-invariant K\"{a}hler supergravity potentials \cite{cvetic1991,novichkov2022} with exact high-precision $q$-series.
+
+\subsection{Exact \texorpdfstring{$A_4$}{A4} Fixed-Point Degeneracy at \texorpdfstring{$\tau = \omega$}{tau = omega}}
+
+In the standard $T$-diagonal three-dimensional irreducible unitary representation of $A_4$, the generators act as
+\[
+  \rho_{\mathbf{3}}(T) = \diag(1, \omega, \omega^2), \qquad
+  \rho_{\mathbf{3}}(S) = \frac{1}{3}
+  \begin{pmatrix}
+    -1 & 2 & 2 \\
+    2 & -1 & 2 \\
+    2 & 2 & -1
+  \end{pmatrix}, \qquad
+  \rho_{\mathbf{3}}(ST) = \rho_{\mathbf{3}}(S)\,\rho_{\mathbf{3}}(T).
+\]
+A weight-$2$ holomorphic modular triplet $Y^{(2)}_{\mathbf{3}}(\tau) = (Y_1(\tau), Y_2(\tau), Y_3(\tau))^{\mathsf{T}}$ transforms under $ST$ as $Y^{(2)}_{\mathbf{3}}((ST)\tau) = (\tau + 1)^2 \rho_{\mathbf{3}}(ST)\,Y^{(2)}_{\mathbf{3}}(\tau)$. Since $(\omega + 1)^2 = \omega$, evaluating at the fixed point $\tau = \omega$ imposes the exact eigenvalue equation $\rho_{\mathbf{3}}(ST)\,Y^{(2)}_{\mathbf{3}}(\omega) = \omega^2 Y^{(2)}_{\mathbf{3}}(\omega)$.
+
+Following the minimal hierarchical $\mathbb{Z}_3^{ST}$ assignment \cite{novichkov2021}, take left-handed lepton doublets $L \sim \mathbf{3}$ and right-handed charged leptons $(e^c, \mu^c, \tau^c)$ carrying modular weights $(6, 4, 2)$ in the $A_4$ singlets $(\mathbf{1}', \mathbf{1}, \mathbf{1}'')$. Using the weight-$4$ modular forms $Y^{(4)}_{\mathbf{1}} = Y_1^2 + 2 Y_2 Y_3$, $Y^{(4)}_{\mathbf{1}'} = Y_3^2 + 2 Y_1 Y_2$, and $Y^{(4)}_{\mathbf{3}} = (Y_1^2 - Y_2 Y_3,\; Y_3^2 - Y_1 Y_2,\; Y_2^2 - Y_1 Y_3)$, the charged-lepton mass matrix with couplings $(g_1, g_2, g_3, g_3')$ and the minimal weight-$2$ Weinberg-operator Majorana neutrino matrix $M_\nu(Y)$ are
+\begin{align*}
+  M_e(Y) &=
+  \begin{pmatrix}
+    g_1 Y_2 & g_1 Y_1 & g_1 Y_3 \\
+    g_2 (Y^{(4)}_{\mathbf{3}})_1 & g_2 (Y^{(4)}_{\mathbf{3}})_3 & g_2 (Y^{(4)}_{\mathbf{3}})_2 \\
+    g_3 Y^{(4)}_{\mathbf{1}'} Y_2 + g_3' Y^{(4)}_{\mathbf{1}} Y_3 &
+    g_3 Y^{(4)}_{\mathbf{1}'} Y_1 + g_3' Y^{(4)}_{\mathbf{1}} Y_2 &
+    g_3 Y^{(4)}_{\mathbf{1}'} Y_3 + g_3' Y^{(4)}_{\mathbf{1}} Y_1
+  \end{pmatrix}, \\
+  M_\nu(Y) &=
+  \begin{pmatrix}
+    2 Y_1 & -Y_3 & -Y_2 \\
+    -Y_3 & 2 Y_2 & -Y_1 \\
+    -Y_2 & -Y_1 & 2 Y_3
+  \end{pmatrix},
+  \qquad
+  C(Y) =
+  \begin{pmatrix}
+    Y_1 & Y_3 & Y_2 \\
+    Y_2 & Y_1 & Y_3 \\
+    Y_3 & Y_2 & Y_1
+  \end{pmatrix},
+\end{align*}
+where $C(Y)$ is the flat-coupling weight-$2$ circulant.
+
+\begin{theorem}[$A_4$ fixed-point eigenvector uniqueness and mass degeneracy]
+\label{thm:a4-degeneracy}
+For the unitary $A_4$ matrices $\rho_{\mathbf{3}}(S)$, $\rho_{\mathbf{3}}(T)$, and $\rho_{\mathbf{3}}(ST)$:
+\begin{enumerate}
+  \item They satisfy the exact $A_4$ presentation and unitarity identities $\rho_{\mathbf{3}}(S)^2 = I_3$, $\rho_{\mathbf{3}}(T)^3 = I_3$, $\rho_{\mathbf{3}}(ST)^3 = I_3$, $\rho_{\mathbf{3}}(S)^\dagger \rho_{\mathbf{3}}(S) = I_3$, and $\rho_{\mathbf{3}}(T)^\dagger \rho_{\mathbf{3}}(T) = I_3$.
+  \item A vector $Y \in \mathbb{C}^3$ satisfies $\rho_{\mathbf{3}}(ST) Y = \omega^2 Y$ if and only if
+  \begin{equation}
+  \label{eq:y-omega}
+    Y = Y(\omega) := Y_0 \left(1,\; \omega,\; -\tfrac{1}{2}\omega^2\right)^{\mathsf{T}}, \qquad Y_0 = Y_1 \in \mathbb{C}.
+  \end{equation}
+  \item At $Y = Y(\omega)$, both the Feruglio syzygy $Y_2^2 + 2 Y_1 Y_3 = 0$ and the weight-$4$ singlet $Y^{(4)}_{\mathbf{1}}(\omega) = Y_1^2 + 2 Y_2 Y_3 = 0$ hold identically. For \emph{all} complex couplings $(g_1, g_2, g_3, g_3')$, the charged-lepton mass matrix $M_e(Y(\omega))$ collapses to rank at most one ($\det M_e = 0$), annihilating the two linearly independent vectors $(1, -\omega, 0)^{\mathsf{T}}$ and $(1, 0, 2\omega^2)^{\mathsf{T}}$, so $m_e = m_\mu = 0$ identically.
+  \item At $Y = Y(\omega)$, the Hermitian Weinberg matrix $M_\nu^\dagger M_\nu$ has exact $2 : 1 : 1$ mass-spectrum degeneracy, with eigenvalues $9|Y_0|^2$ on $(2, 2\omega, -\omega^2)^{\mathsf{T}}$ and $\frac{9}{4}|Y_0|^2$ on the two-dimensional eigenspace spanned by $(1, -\omega, 0)^{\mathsf{T}}$ and $(1, \omega, 4\omega^2)^{\mathsf{T}}$. Moreover, the flat-coupling circulant $C(Y(\omega))$ obeys $C(Y(\omega))^\dagger C(Y(\omega)) = \frac{9}{4}|Y_0|^2 I_3$ (exact $1 : 1 : 1$ degeneracy).
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:a4-degeneracy} proves algebraically why locking $\tau = \omega$ is phenomenologically fatal for charged-lepton and neutrino masses alike: no choice of order-one Yukawa couplings can lift the two-dimensional massless charged-lepton kernel or split the degenerate neutrino doublet unless $\tau$ departs strictly from $\omega$.
+
+\subsection{Exact \texorpdfstring{$q$}{q}-Series Modular Identities and \texorpdfstring{$A_4$}{A4} Flavor Spectrum Audit}
+
+Our deterministic Rust engine evaluates the Dedekind eta function $\eta(\tau)$, the almost-holomorphic Eisenstein series $E_2^*(\tau) = E_2(\tau) - 3/(\pi \operatorname{Im}\tau)$, the holomorphic Eisenstein series $E_4(\tau)$ and $E_6(\tau)$, the Klein invariant $j(\tau) = 1728 E_4^3 / (E_4^3 - E_6^2)$, and the weight-$2$ Feruglio $A_4$ triplet $Y^{(2)}_{\mathbf{3}}(\tau)$ via $q$-expansions truncated only once the full weighted term magnitude falls below $10^{-20}$. Across five generic test points in $\mathbb{H}$, all modular $S$ and $T$ transformation identities for $\eta$, $E_2^*$, $E_4$, $E_6$, and $Y^{(2)}_{\mathbf{3}}$, plus the syzygy $Y_2^2 + 2 Y_1 Y_3 = 0$, hold to relative error $\le 1.31\times 10^{-15}$, while $j(\tau)$ and the discriminant identity $\Delta = (E_4^3 - E_6^2)/1728 = \eta^{24}$ hold to $\le 1.77\times 10^{-14}$. At the elliptic points, $|E_4(\omega)| = 4.59\times 10^{-16}$, $|E_6(i)| = 2.22\times 10^{-16}$, $|E_2^*(\omega)| = 1.24\times 10^{-17}$, and $Y^{(2)}_{\mathbf{3}}(\omega)$ matches~\eqref{eq:y-omega} to $1.57\times 10^{-16}$ (while $Y^{(2)}_{\mathbf{3}}(i)$ matches $Y_1(i)(1, 1-\sqrt{3}, -2+\sqrt{3})$ to $2.58\times 10^{-16}$).
+
+\begin{table}[tb]
+\centering
+\caption{$A_4$ charged-lepton mass ratios and minimal Weinberg neutrino observables along the radial Cayley ray $\tau(u)$ ($\arg u = 0$, order-one couplings $(1, 1, 1, 0.5)$), contrasted with $\tau = \omega$ ($u = 0$), $\tau = i$ negative control, and PDG values \cite{pdg2024}.}
+\label{tab:a4-flavor}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}Xrrrrrr@{}}
+\toprule
+Modulus point & $m_e / m_\tau$ & $m_\mu / m_\tau$ & $m_{\nu 1}/m_{\nu 3}$ & $\sin^2\theta_{12}$ & $\sin^2\theta_{23}$ & $\sin^2\theta_{13}$ \\
+\midrule
+$\tau = \omega$ ($|u| = 0$, exact) & $0$ & $8.06\times 10^{-17}$ & $0.5000$ & undef.\ & undef.\ & undef.\ \\
+$|u| = 0.005$ ($\operatorname{Im}\tau = 0.875$) & $7.81\times 10^{-5}$ & $0.01690$ & $0.4936$ & $0.5022$ & $0.00046$ & $0.000018$ \\
+$|u| = 0.010$ ($\operatorname{Im}\tau = 0.884$) & $3.16\times 10^{-4}$ & $0.03381$ & $0.4874$ & $0.5045$ & $0.00184$ & $0.000069$ \\
+$|u| = 0.020$ ($\operatorname{Im}\tau = 0.901$) & $1.29\times 10^{-3}$ & $0.06760$ & $0.4753$ & $0.5092$ & $0.00729$ & $0.000261$ \\
+$|u| = 0.030$ ($\operatorname{Im}\tau = 0.920$) & $2.97\times 10^{-3}$ & $0.10123$ & $0.4639$ & $0.5143$ & $0.01620$ & $0.000553$ \\
+$|u| = 0.050$ ($\operatorname{Im}\tau = 0.957$) & $8.58\times 10^{-3}$ & $0.16757$ & $0.4431$ & $0.5254$ & $0.04385$ & $0.001376$ \\
+$|u| = 0.120$ ($\operatorname{Im}\tau = 1.102$) & $5.52\times 10^{-2}$ & $0.38384$ & $0.3937$ & $0.5747$ & $0.22064$ & $0.005856$ \\
+$|u| = 0.180$ ($\operatorname{Im}\tau = 1.246$) & $1.31\times 10^{-1}$ & $0.54513$ & $0.3820$ & $0.6226$ & $0.40520$ & $0.010434$ \\
+$|u| = 0.250$ ($\operatorname{Im}\tau = 1.443$) & $2.49\times 10^{-1}$ & $0.70310$ & $0.3966$ & $0.6603$ & $0.55899$ & $0.012854$ \\
+$\tau = i$ (negative control) & $1.36\times 10^{-1}$ & $0.52223$ & $0.0000$ & \multicolumn{3}{c}{($m_\nu$: $0 : 1 : 1$, flat)} \\
+PDG charged-lepton target & $2.88\times 10^{-4}$ & $0.05946$ & \multicolumn{4}{c}{(target $|u| \sim 0.01$--$0.02$ near $\omega$)} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:a4-flavor} and Figure~\ref{fig:flavor-and-moduli}(a) display the resulting flavor observables for fixed order-one couplings $(g_1, g_2, g_3, g_3') = (1, 1, 1, 0.5)$ computed directly by complex singular-value decomposition of $M_e$ and $M_\nu$. At $\tau = \omega$ ($u = 0$), singular values verify the exact rank-$1$ collapse of Theorem~\ref{thm:a4-degeneracy} to machine epsilon ($m_\mu / m_\tau = 8.06\times 10^{-17}$, $m_e / m_\tau = 0$) and the exact $1/2 : 1/2 : 1$ neutrino ratios. Moving away from $\omega$ along $\arg u = 0$, the charged-lepton ratios obey clean Froggatt-Nielsen power laws
+\[
+  \frac{m_\mu}{m_\tau} \propto |u|^{1.000}, \qquad \frac{m_e}{m_\tau} \propto |u|^{2.024},
+\]
+crossing the observed PDG charged-lepton ratios ($m_e/m_\tau = 2.88\times 10^{-4}$, $m_\mu/m_\tau = 5.95\times 10^{-2}$ \cite{pdg2024}) squarely inside the narrow shell $|u| \in [0.01, 0.02]$. Along the angular circle $|u| = 0.03$ ($\arg u \in [0, 2\pi/3]$), $m_\mu / m_\tau$ varies by less than $0.9\%$ ($0.1003$--$0.1012$) and $m_e / m_\tau$ stays between $2.67\times 10^{-3}$ and $2.97\times 10^{-3}$. By contrast, the $\tau = i$ negative control produces an unhierarchical order-one charged-lepton spectrum ($m_e/m_\tau = 0.136$, $m_\mu/m_\tau = 0.522$) and a massless-plus-degenerate neutrino spectrum $(0, 1, 1)$. Notice also an honest phenomenological tension visible in Table~\ref{tab:a4-flavor}: inside the $|u| \sim 0.01$--$0.02$ charged-lepton band, the minimal single-parameter Weinberg operator keeps $\sin^2\theta_{13} \le 2.6\times 10^{-4}$ and $\sin^2\theta_{23} \le 7.3\times 10^{-3}$, far below observed large atmospheric and reactor mixing ($\sin^2\theta_{23} \approx 0.55$, $\sin^2\theta_{13} \approx 0.022$), confirming that realistic lepton mixing requires either a distinct neutrino weight/seesaw structure or additional modular parameters \cite{novichkov2021}.
+
+\begin{figure}[tb]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize, >=Stealth]
+  % ==================== PANEL (a): A4 Froggatt-Nielsen scaling ====================
+  \begin{scope}[shift={(0,0)}]
+    \node[anchor=west, font=\small\bfseries, text=twZincInk] at (-0.15, 4.35) {(a) $A_4$ charged-lepton hierarchy near $\tau = \omega$};
+
+    % Shaded target shell |u| in [0.01, 0.02] => x in [1.363, 2.183]
+    \fill[twViolet!10] (1.363, 0.45) rectangle (2.183, 3.95);
+    \node[anchor=center, font=\tiny, text=twViolet, align=center] at (1.773, 2.28) {$|u|\!\in$\\[-1pt]$[0.01,$\\[-1pt]$0.02]$};
+
+    % Horizontal gridlines at 10^-5 .. 10^0
+    \foreach \dec/\lbl in {-5/{$10^{-5}$},-4/{$10^{-4}$},-3/{$10^{-3}$},-2/{$10^{-2}$},-1/{$10^{-1}$},0/{$10^{0}$}} {
+      \pgfmathsetmacro{\yy}{0.45 + (\dec + 5) * 0.70}
+      \draw[twZincRule, line width=0.4pt] (0, \yy) -- (5.45, \yy);
+      \draw[twZincInk, line width=0.5pt] (-0.08, \yy) -- (0, \yy);
+      \node[anchor=east, font=\scriptsize, text=twZinc] at (-0.11, \yy) {\lbl};
+    }
+
+    % Vertical gridlines at log10(|u|) = -2.5, -2.0, -1.5, -1.0, -0.5
+    \foreach \dec/\lbl in {-2.5/{$10^{-2.5}$},-2.0/{$10^{-2}$},-1.5/{$10^{-1.5}$},-1.0/{$10^{-1}$},-0.5/{$10^{-0.5}$}} {
+      \pgfmathsetmacro{\xx}{(\dec + 2.5) * 2.725}
+      \draw[twZincRule, line width=0.35pt] (\xx, 0.45) -- (\xx, 3.95);
+      \draw[twZincInk, line width=0.5pt] (\xx, 0.37) -- (\xx, 0.45);
+      \node[anchor=north, font=\scriptsize, text=twZinc] at (\xx, 0.34) {\lbl};
+    }
+
+    % Axes
+    \draw[twZincInk, line width=0.75pt] (0, 0.45) -- (5.45, 0.45);
+    \draw[twZincInk, line width=0.75pt] (0, 0.45) -- (0, 3.98);
+    \node[anchor=north, font=\scriptsize, text=twZincInk] at (2.72, -0.02) {Cayley displacement $|u| = |(\tau - \omega)/(\tau - \bar{\omega})|$};
+    \node[rotate=90, anchor=south, font=\scriptsize, text=twZincInk] at (-0.90, 2.20) {Charged-lepton mass ratio};
+
+    % PDG horizontal dashed reference lines (zero curve collisions)
+    \draw[twBlue, densely dashed, line width=0.6pt] (0, 3.092) -- (5.45, 3.092);
+    \node[anchor=south west, font=\scriptsize, text=twBlue] at (0.06, 3.12) {PDG $m_\mu/m_\tau$};
+    \draw[twPink, densely dashed, line width=0.6pt] (0, 1.471) -- (5.45, 1.471);
+    \node[anchor=north east, font=\scriptsize, text=twPink] at (5.38, 1.45) {PDG $m_e/m_\tau$};
+
+    % m_mu / m_tau data points
+    \draw[twBlue, line width=1.3pt]
+      (0.542, 2.710) -- (1.363, 2.920) -- (2.183, 3.131) -- (2.663, 3.254) --
+      (3.267, 3.407) -- (3.823, 3.545) -- (4.303, 3.659) -- (4.783, 3.765) -- (5.172, 3.843);
+    \foreach \xx/\yy in {0.542/2.710, 1.363/2.920, 2.183/3.131, 2.663/3.254, 3.267/3.407, 3.823/3.545, 4.303/3.659, 4.783/3.765, 5.172/3.843} {
+      \fill[twBlue] (\xx, \yy) circle (1.5pt);
+    }
+
+    % m_e / m_tau data points
+    \draw[twPink, line width=1.3pt]
+      (0.542, 1.075) -- (1.363, 1.500) -- (2.183, 1.928) -- (2.663, 2.181) --
+      (3.267, 2.504) -- (3.823, 2.805) -- (4.303, 3.069) -- (4.783, 3.331) -- (5.172, 3.527);
+    \foreach \xx/\yy in {0.542/1.075, 1.363/1.500, 2.183/1.928, 2.663/2.181, 3.267/2.504, 3.823/2.805, 4.303/3.069, 4.783/3.331, 5.172/3.527} {
+      \fill[twPink] (\xx, \yy) circle (1.5pt);
+    }
+
+    % Slope labels cleanly positioned with zero overlap
+    \node[anchor=south west, font=\scriptsize, text=twBlue] at (2.45, 3.45) {$\propto |u|^{1.00}$};
+    \node[anchor=north west, font=\scriptsize, text=twPink] at (2.52, 2.04) {$\propto |u|^{2.02}$};
+
+    % Clean legend box in lower right (ample padding around text)
+    \fill[white, draw=twZincRule, rounded corners=1.5pt] (2.42, 0.56) rectangle (5.38, 1.14);
+    \draw[twBlue, line width=1.3pt] (2.54, 0.98) -- (2.90, 0.98);
+    \fill[twBlue] (2.72, 0.98) circle (1.5pt);
+    \node[anchor=west, font=\scriptsize, text=twZincInk] at (2.96, 0.98) {$m_\mu / m_\tau$ (slope $1.00$)};
+    \draw[twPink, line width=1.3pt] (2.54, 0.72) -- (2.90, 0.72);
+    \fill[twPink] (2.72, 0.72) circle (1.5pt);
+    \node[anchor=west, font=\scriptsize, text=twZincInk] at (2.96, 0.72) {$m_e / m_\tau$ (slope $2.02$)};
+  \end{scope}
+
+  % ==================== PANEL (b): Kähler SUGRA Moduli-Stabilization Wall ====================
+  \begin{scope}[shift={(7.80, 0)}]
+    \node[anchor=west, font=\small\bfseries, text=twZincInk] at (-0.15, 4.35) {(b) K\"{a}hler SUGRA moduli-stabilization wall};
+
+    % Forbidden region below universal bound |u_*| = sqrt(eps)
+    \fill[twZincRule!45] (0, 0.45) -- (5.45, 0.45) -- (5.45, 3.075) -- cycle;
+    \node[anchor=south east, font=\scriptsize, text=twZinc] at (5.38, 0.52) {Forbidden ($|m_u^2|\!>\!2 c_4 |u_*|^2$)};
+
+    % Horizontal gridlines at log10(|u_*|) = -4, -3, -2, -1
+    \foreach \dec/\lbl in {-4/{$10^{-4}$},-3/{$10^{-3}$},-2/{$10^{-2}$},-1/{$10^{-1}$}} {
+      \pgfmathsetmacro{\yy}{0.45 + (\dec + 4.5) * 0.875}
+      \draw[twZincRule, line width=0.4pt] (0, \yy) -- (5.45, \yy);
+      \draw[twZincInk, line width=0.5pt] (-0.08, \yy) -- (0, \yy);
+      \node[anchor=east, font=\scriptsize, text=twZinc] at (-0.11, \yy) {\lbl};
+    }
+
+    % Vertical gridlines at log10(eps) = -9 .. -3
+    \foreach \dec/\lbl in {-9/{$10^{-9}$},-8/{$10^{-8}$},-7/{$10^{-7}$},-6/{$10^{-6}$},-5/{$10^{-5}$},-4/{$10^{-4}$},-3/{$10^{-3}$}} {
+      \pgfmathsetmacro{\xx}{(\dec + 9) * 5.45 / 6.0}
+      \draw[twZincRule, line width=0.35pt] (\xx, 0.45) -- (\xx, 3.95);
+      \draw[twZincInk, line width=0.5pt] (\xx, 0.37) -- (\xx, 0.45);
+      \node[anchor=north, font=\scriptsize, text=twZinc] at (\xx, 0.34) {\lbl};
+    }
+
+    % Axes
+    \draw[twZincInk, line width=0.75pt] (0, 0.45) -- (5.45, 0.45);
+    \draw[twZincInk, line width=0.75pt] (0, 0.45) -- (0, 3.98);
+    \node[anchor=north, font=\scriptsize, text=twZincInk] at (2.72, -0.02) {Quadratic tuning ratio $|m_u^2| / (2 c_4)$};
+    \node[rotate=90, anchor=south, font=\scriptsize, text=twZincInk] at (-0.90, 2.20) {Stabilized radius $|u_*|$};
+
+    % Exact universal bound line |u_*| = sqrt(|m_u^2| / (2 c_4))
+    \draw[twZincInk, densely dashed, line width=0.75pt] (0, 0.45) -- (5.45, 3.075);
+
+    % Pure AdS quartic sweep
+    \draw[twEmerald, line width=1.3pt]
+      (0.657, 0.766) -- (1.203, 1.029) -- (1.925, 1.377) -- (2.471, 1.640) --
+      (3.015, 1.902) -- (3.731, 2.247) -- (4.266, 2.505) -- (4.789, 2.757);
+    \foreach \xx/\yy in {0.657/0.766, 1.203/1.029, 1.925/1.377, 2.471/1.640, 3.015/1.902, 3.731/2.247, 4.266/2.505, 4.789/2.757} {
+      \fill[twEmerald] (\xx, \yy) circle (1.6pt);
+    }
+
+    % Uplift pitchfork sweep
+    \draw[twViolet, line width=1.15pt]
+      (2.452, 1.637) -- (2.885, 1.841) -- (3.360, 2.069) -- (3.793, 2.280) --
+      (4.268, 2.517) -- (4.542, 2.662) -- (4.702, 2.757);
+    \foreach \xx/\yy in {2.452/1.637, 2.885/1.841, 3.360/2.069, 3.793/2.280, 4.268/2.517, 4.542/2.662, 4.702/2.757} {
+      \draw[twViolet, fill=white, line width=0.8pt] (\xx, \yy) circle (1.9pt);
+    }
+
+    % Generic first-order cubic jump (well right of legend box, label strictly inside plot frame)
+    \node[draw=twPink, fill=twPink, diamond, inner sep=1.7pt] (jump) at (4.005, 3.506) {};
+    \draw[twPink, densely dotted, line width=0.8pt, ->] (4.005, 2.38) -- (4.005, 3.39);
+    \node[anchor=west, font=\scriptsize, text=twPink, align=left] at (4.14, 3.52) {$1$st-order\\[-1pt]jump};
+
+    % Clean legend box in upper left (ample padding, clear gap before x=4.005 diamond)
+    \fill[white, draw=twZincRule, rounded corners=1.5pt] (0.12, 3.04) rectangle (3.68, 3.90);
+    \draw[twEmerald, line width=1.3pt] (0.24, 3.74) -- (0.58, 3.74);
+    \fill[twEmerald] (0.41, 3.74) circle (1.5pt);
+    \node[anchor=west, font=\scriptsize, text=twZincInk] at (0.64, 3.74) {AdS $c$-sweep ($A\!=\!0$)};
+    \draw[twViolet, line width=1.15pt] (0.24, 3.48) -- (0.58, 3.48);
+    \draw[twViolet, fill=white, line width=0.8pt] (0.41, 3.48) circle (1.8pt);
+    \node[anchor=west, font=\scriptsize, text=twZincInk] at (0.64, 3.48) {Pitchfork ($c_0$, $A\!\to\!2^-$)};
+    \node[draw=twPink, fill=twPink, diamond, inner sep=1.4pt] at (0.41, 3.22) {};
+    \node[anchor=west, font=\scriptsize, text=twZincInk] at (0.64, 3.22) {Generic $c_3 \neq 0$ jump};
+  \end{scope}
+\end{tikzpicture}%
+}
+\caption{(a) $A_4$ charged-lepton ratios along the radial Cayley ray $\arg u = 0$: exact Froggatt-Nielsen scaling $m_\mu/m_\tau \propto |u|^{1.00}$ and $m_e/m_\tau \propto |u|^{2.02}$ crosses the observed PDG targets (dashed lines) inside the narrow shell $|u| \in [0.01, 0.02]$. (b) Universal fine-tuning wall of Theorem~\ref{thm:bifurcation} across all K\"{a}hler supergravity regimes: both the pure-AdS quartic-stiffness sweep and the cubic-canceled uplift pitchfork sit tightly on the boundary $|u_*| = \sqrt{|m_u^2|/(2 c_4)}$ (dashed), whereas any generic nonzero cubic coupling ($c = 0.5$, $A = 1.999$) jumps discontinuously to $|u_*| = 0.0982$ far above the flavor shell.}
+\label{fig:flavor-and-moduli}
+\end{figure}
+
+\subsection{K\"{a}hler Supergravity Scalar Potential and Moduli-Stabilization Audit}
+
+To test Theorem~\ref{thm:bifurcation} on genuine $\SL(2,\mathbb{Z})$-invariant dynamics, consider the standard single-modulus $N = 1$ supergravity scalar potential with K\"{a}hler potential $K(\tau, \bar{\tau}) = -3\log(-i(\tau - \bar{\tau}))$ and holomorphic modular weight-$-3$ superpotential $W(\tau) = H(\tau)/\eta(\tau)^6$ \cite{ferrara1990,cvetic1991,novichkov2022}:
+\begin{equation}
+\label{eq:vf-sugra}
+  V_F(\tau, \bar{\tau}) = \frac{1}{(2\operatorname{Im}\tau)^3 |\eta(\tau)|^{12}}
+  \left(
+    \frac{(2\operatorname{Im}\tau)^2}{3}
+    \left|H'(\tau) + \frac{i\pi}{2} E_2^*(\tau)\,H(\tau)\right|^2
+    + (A - 3)\,|H(\tau)|^2
+  \right),
+\end{equation}
+where $H(\tau) = (j(\tau) - 1728)^{m/2} j(\tau)^{n/3} (1 + c\,j(\tau)/1728)$ is regular on $\mathbb{H}$ for integers $m, n \ge 0$, and $A \ge 0$ parametrizes a modular-invariant uplifting term ($A = 0$ is pure no-scale supergravity and $A = 3$ is the Minkowski $F$-flat limit $V_F \ge 0$). Our implementation verifies exact $S$, $T$, and $ST$ invariance of $V_F$ to $\le 7.26\times 10^{-14}$ across $\mathbb{H}$ and exact $\mathbb{Z}_3$-isotropy of the numerical Hessian at $\tau = \omega$ to relative error $6.85\times 10^{-12}$--$1.81\times 10^{-6}$ (confirming Theorem~\ref{thm:normal-form}).
+
+Expanding~\eqref{eq:vf-sugra} around $\tau = \omega$ in the Cayley coordinate $u$ for any regular $n = 0$ superpotential ($H(\omega) \neq 0$, $H'(\omega) = 0$ by $j(\omega) = j'(\omega) = j''(\omega) = 0$) yields an exact analytic formula for the isotropic quadratic curvature at $\tau = \omega$:
+\begin{equation}
+\label{eq:mu-exact}
+  m_u^2(A) = \frac{3(A - 2)\,|H(\omega)|^2}{\phi(\omega)^3}, \qquad
+  \phi(\omega) = \sqrt{3}\,|\eta(\omega)|^4 \approx 0.71170, \qquad
+  \frac{3}{\phi(\omega)^3} \approx 8.32888.
+\end{equation}
+Equation~\eqref{eq:mu-exact} exposes the critical bifurcation threshold $A_{\mathrm{crit}} = 2$ identically, independent of $m$ and $c$. Its four distinct regimes are summarized in Table~\ref{tab:sugra-audit} and plotted directly against Theorem~\ref{thm:bifurcation}'s universal bound in Figure~\ref{fig:flavor-and-moduli}(b):
+\begin{itemize}
+  \item \emph{Minkowski and de Sitter uplift lock ($A > 2$).} Whenever $A > 2$ (including the Minkowski $F$-flat point $A = 3$), $m_u^2(A) > 0$ unconditionally, locking $\tau = \omega$ as a strict local minimum. For $H = (j - 1728)^{1/2}(1 + 0.5 j/1728)$ at $A = 3$, the global minimum sits strictly at $|u_*| = 0$ ($m_u^2 = +14{,}392.3$, $V_F(\omega) = 0$), collapsing charged leptons to rank one. Even at $A = 0$, choosing $H = j^{2/3}$ ($n = 2$) yields $m_u^2 = +5.45\times 10^7 > 0$ at $\tau = \omega$ (while the global minimum lies at $\tau = i$).
+  \item \emph{Pure AdS benchmarks ($A = 0$).} For $H = 1$ \cite{cvetic1991}, $\tau = \omega$ is an isotropic local maximum ($m_u^2 = -16.658$), $\tau = i$ is an anisotropic saddle ($v_{xx} = +9.518$, $v_{yy} = -4.650$), and the global AdS minimum sits at $\tau = 1.23458\,i$ ($V_F = -8.9288$). For $H = (j - 1728)^{m/2}$ ($m = 1, 2, 3, 4, 6, 8$), the third-order zero of $j(\tau)$ at $\omega$ generates an enormous quartic stiffness $c_4 \gg |m_u^2|$ with tiny $|c_3|$, stabilizing an AdS minimum at $|u_*| = 0.01369, 0.00705, 0.00475, 0.00358, 0.00240, 0.00180$ with $|m_u^2|/(2 c_4 |u_*|^2) = 1.0000$ and asymptotic scaling slope $-0.991$.
+  \item \emph{Pure AdS negative-$c$ quartic-stiffness sweep ($m = 1$, $A = 0$).} Varying $c$ from $0$ to $-99.5$ ($\lambda = \frac{1}{2} - c \in [0.5, 100]$) drives $c_4$ from $7.68\times 10^7$ to $2.73\times 10^{12}$ at fixed $m_u^2 = -28{,}785$, shrinking $|u_*|$ from $0.01369$ down to $7.27\times 10^{-5}$ with exact asymptotic logarithmic sensitivity $d\log|u_*|/d\log(\frac{1}{2} - c) = -0.9990$ and $|m_u^2|/(2 c_4 |u_*|^2) = 1.000$. This confirms that small AdS displacements do not evade Theorem~\ref{thm:bifurcation}: they satisfy it by driving $c_4 / |m_u^2|$ to $\mathcal{O}(10^4$--$10^8)$ inside a deep AdS vacuum ($V_F \approx -14{,}392$).
+  \item \emph{Uplift bifurcation wall at $A_{\mathrm{crit}} = 2$.} Crossing $A = 2$ from above with a generic superpotential ($m = 1$, $c = 0.5$, $A = 1.999$) fails to produce a small displacement: the nonzero cubic harmonic $|c_3| = 82{,}450$ triggers an immediate discontinuous first-order jump to $|u_*| = 0.09821$ (diamond in Figure~\ref{fig:flavor-and-moduli}(b)), destroying the charged-lepton hierarchy. Only after fine-tuning $c$ to the exact cubic-cancellation root $c_0 = 0.03125001$ ($m = 0$, where $|c_3|$ drops to $1.65\times 10^{-5}$ and $c_4 = 8.329$) does $A = 2 - \delta$ ($\delta \in [10^{-6}, 3\times 10^{-4}]$) open a smooth supercritical pitchfork $|u_*(\delta)| \approx \sqrt{\delta/2} \in [7.18\times 10^{-4}, 0.01371]$ with measured sensitivity $0.489$--$0.499 \to 1/2$, confirming Theorem~\ref{thm:bifurcation} quantitatively.
+\end{itemize}
+
+\begin{table}[htb]
+\centering
+\caption{Audit of $\SL(2,\mathbb{Z})$-invariant K\"{a}hler supergravity potentials $V_F(\tau,\bar{\tau})$ across pure-AdS, Minkowski-uplift, first-order jump, and cubic-canceled pitchfork regimes.}
+\label{tab:sugra-audit}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}Xrrrrl@{}}
+\toprule
+Superpotential $H(\tau)$ and uplift $A$ & $m_u^2(\omega)$ & $|c_3(\omega)|$ & $c_4(\omega)$ & $|u_*|$ & Vacuum classification \\
+\midrule
+$H = 1$, $A = 0$ (pure AdS) & $-16.66$ & $1.23\times 10^{-6}$ & $128.9$ & $0.2877$ & AdS global min at $1.235i$ \\
+$H = 1$, $A = 3$ (Minkowski) & $+8.33$ & $71.61$ & $178.9$ & $0$ / $0.268$ & $\tau = \omega$ locked ($V = 0$) \\
+$H = j^{2/3}$, $A = 0$ ($n = 2$) & $+5.45\times 10^7$ & $4.06\times 10^4$ & $9.54\times 10^7$ & $0.2679$ & $\omega$ local min, global at $i$ \\
+$H = (j-1728)^{1/2}$, $A = 0$ & $-2.88\times 10^4$ & $8.40\times 10^{-2}$ & $7.68\times 10^7$ & $0.01369$ & AdS quartic shell ($\sim 10^{-2}$) \\
+$H = (j-1728)^{3/2}$, $A = 0$ & $-8.60\times 10^{10}$ & $1.05\times 10^7$ & $1.91\times 10^{15}$ & $0.00475$ & AdS quartic shell ($\propto m^{-1}$) \\
+$m\!=\!1, c\!=\!-9.5$, $A = 0$ & $-2.88\times 10^4$ & $205.2$ & $2.74\times 10^{10}$ & $0.00072$ & AdS $c$-sweep (slope $-0.995$) \\
+$m\!=\!1, c\!=\!0.5$, $A = 3.0$ & $+1.44\times 10^4$ & $1.24\times 10^5$ & $3.09\times 10^5$ & $0$ & Minkowski global lock at $\omega$ \\
+$m\!=\!1, c\!=\!0.5$, $A = 1.999$ & $-14.39$ & $8.24\times 10^4$ & $2.80\times 10^5$ & $0.09821$ & $1$st-order cubic jump \\
+$m\!=\!0, c\!=\!c_0$, $A = 2 - 10^{-5}$ & $-8.33\times 10^{-5}$ & $1.64\times 10^{-5}$ & $8.329$ & $0.00224$ & Pitchfork (sens.\ $0.499$) \\
+$m\!=\!0, c\!=\!c_0$, $A = 2 - 10^{-4}$ & $-8.33\times 10^{-4}$ & $1.64\times 10^{-5}$ & $8.327$ & $0.00728$ & Pitchfork (sens.\ $0.517$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier

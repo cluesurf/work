@@ -663,6 +663,41 @@ pub fn run_higher_d_modular_audit(smoke: bool) -> HigherDModularAuditReport {
                 tot_clipped_c += mm.clipped_schmidt_count;
             }
 
+            assert_eq!(
+                mg.clipped_schmidt_count, 0,
+                "10q Gibbs J=0.10 on {} must have zero clipped Schmidt eigenvalues",
+                c.name
+            );
+            assert!(
+                mg.parseval_residual < 1e-11,
+                "10q Gibbs J=0.10 Parseval residual too large on {}: {:.3e}",
+                c.name,
+                mg.parseval_residual
+            );
+            assert!(
+                mg.odd_y_max_coeff < 1e-11,
+                "10q Gibbs J=0.10 odd-Y coeff too large on {}: {:.3e}",
+                c.name,
+                mg.odd_y_max_coeff
+            );
+            assert_eq!(
+                tot_clipped_c, 0,
+                "10q chaotic eigenstates on {} must have zero clipped Schmidt eigenvalues",
+                c.name
+            );
+            assert!(
+                max_parseval_c < 1e-11,
+                "10q chaotic Parseval residual too large on {}: {:.3e}",
+                c.name,
+                max_parseval_c
+            );
+            assert!(
+                max_odd_y_c < 1e-11,
+                "10q chaotic odd-Y coeff too large on {}: {:.3e}",
+                c.name,
+                max_odd_y_c
+            );
+
             ten_qubit_na5_crosscheck.push(TenQubitCrossCheckRow {
                 lattice_name: c.name.clone(),
                 dimension: c.dimension,

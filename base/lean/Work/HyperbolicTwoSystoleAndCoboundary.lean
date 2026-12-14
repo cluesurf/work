@@ -605,36 +605,200 @@ private theorem singleSheetCycle4_behavior {Q : Type*} [Group Q] [Fintype Q] [De
     simp only [h0Ne1, ↓reduceIte, hInvNe, zero_sub] at hEval
     exact (by decide : -(1 : ZMod 3) ≠ 0) hEval
 
-/-- Explicit non-metabelian witness in `S_4 = Equiv.Perm (Fin 4)`: `[[a, b], [c, d]] ≠ 1`. -/
-private theorem s4_not_metabelian : ¬ Metabelian (Equiv.Perm (Fin 4)) := by
-  intro hMeta
-  -- a = (0 1 2), b = (0 1 3) => [a, b] = (0 2)(1 3);
-  -- c = (0 1 2), d = (0 2 3) => [c, d] = (0 1)(2 3)? Wait: compute with cycles directly via swap!
-  -- Even simpler: let s01 = swap 0 1, s12 = swap 1 2, s23 = swap 2 3.
-  -- Check [s01, s12] = (0 1 2), [s12, s23] = (1 2 3), and [(0 1 2), (1 2 3)] = (0 2)(1 3) ≠ 1!
-  let a : Equiv.Perm (Fin 4) := Equiv.swap 0 1
-  let b : Equiv.Perm (Fin 4) := Equiv.swap 1 2
-  let c : Equiv.Perm (Fin 4) := Equiv.swap 1 2
-  let d : Equiv.Perm (Fin 4) := Equiv.swap 2 3
-  have hEq := hMeta a b c d
-  have hAt0 : grpComm (grpComm a b) (grpComm c d) 0 = (1 : Equiv.Perm (Fin 4)) 0 :=
-    congrArg (fun p => p 0) hEq
-  have hNe : grpComm (grpComm a b) (grpComm c d) 0 ≠ (1 : Equiv.Perm (Fin 4)) 0 := by
-    decide
-  exact hNe hAt0
+/-- Explicit 4-complex product `X_Q(w) = A_Q(w) ⊗ D^2_CW` where `D^2_CW` has `d_1^D = 0, d_2^D = id`:
+    degree-2 chains are `(c_2, c_1, c_0) ∈ (A_2 ⊗ D_0) ⊕ (A_1 ⊗ D_1) ⊕ (A_0 ⊗ D_2)`,
+    degree-3 chains are `(u_2, u_1) ∈ (A_2 ⊗ D_1) ⊕ (A_1 ⊗ D_2)`,
+    and degree-1 chains are `(e_1, e_0) ∈ (A_1 ⊗ D_0) ⊕ (A_0 ⊗ D_1)`. -/
+def productXQD2 {Q : Type*} [Group Q] [DecidableEq Q] (w : Q)
+    (c : (Q × Fin 2 × Fin 2 → ZMod 3) × (Q × Bool × Fin 2 × Fin 2 → ZMod 3) ×
+      (Q × Fin 2 × Fin 2 → ZMod 3)) :
+    (Q × Bool × Fin 2 × Fin 2 → ZMod 3) × (Q × Fin 2 × Fin 2 → ZMod 3) :=
+  (twistedTorusD2 w c.1, fun v => twistedTorusD1 w c.2.1 v + c.2.2 v)
+
+/-- Koszul 3-boundary `∂_3^{X_Q}` on `X_Q(w) = A_Q(w) ⊗ D^2_CW`:
+    `∂_3(u_2, u_1) = (0, ∂_2^Q u_2 - u_1, ∂_1^Q u_1)`. Notice the `A_2 ⊗ D_0` projection `π` is
+    identically `0` because `d_1^D = 0`. -/
+def productXQD3 {Q : Type*} [Group Q] [DecidableEq Q] (w : Q)
+    (u : (Q × Fin 2 × Fin 2 → ZMod 3) × (Q × Bool × Fin 2 × Fin 2 → ZMod 3)) :
+    (Q × Fin 2 × Fin 2 → ZMod 3) × (Q × Bool × Fin 2 × Fin 2 → ZMod 3) ×
+      (Q × Fin 2 × Fin 2 → ZMod 3) :=
+  (0, fun e => twistedTorusD2 w u.1 e - u.2 e, twistedTorusD1 w u.2)
+
+/-- Exact chain identity `∂_2^{X_Q} (∂_3^{X_Q} u) = 0` and vanishing projection `π(∂_3^{X_Q} u) = 0`. -/
+private theorem productXQ_d2_d3_zero_and_proj {Q : Type*} [Group Q] [DecidableEq Q] (w : Q)
+    (u : (Q × Fin 2 × Fin 2 → ZMod 3) × (Q × Bool × Fin 2 × Fin 2 → ZMod 3)) :
+    (productXQD3 w u).1 = 0 ∧ productXQD2 w (productXQD3 w u) = (0, 0) := by
+  refine ⟨rfl, ?_⟩
+  apply Prod.ext
+  · funext ⟨q, dir, x, y⟩
+    cases dir <;> simp [productXQD2, productXQD3, twistedTorusD2]
+  · funext ⟨q, x, y⟩
+    have hD1D2 : twistedTorusD1 w (twistedTorusD2 w u.1) (q, x, y) = 0 := by
+      rw [twistedTorus_d1_d2_zero]; rfl
+    have hLin :
+        twistedTorusD1 w (fun e => twistedTorusD2 w u.1 e - u.2 e) (q, x, y) =
+          twistedTorusD1 w (twistedTorusD2 w u.1) (q, x, y) - twistedTorusD1 w u.2 (q, x, y) := by
+      simp only [twistedTorusD1]
+      fin_cases x <;> fin_cases y <;> simp <;> ring
+    simp only [productXQD2, productXQD3, Pi.zero_apply]
+    rw [hLin, hD1D2]
+    ring
+
+/-- Every 2-cycle `z ∈ ker(∂_2^Q)` is constant on every `⟨w⟩`-orbit of base faces:
+    `z(q * w^k, x, y) = z(q, 0, 0)` for all `q : Q`, `k : ℕ`, `x y : Fin 2`. -/
+private theorem twistedTorus_cycle_orbit_const {Q : Type*} [Group Q] [DecidableEq Q] (w : Q)
+    (z : Q × Fin 2 × Fin 2 → ZMod 3) (hz : twistedTorusD2 w z = 0) :
+    ∀ (q : Q) (k : ℕ) (x y : Fin 2), z (q * w ^ k, x, y) = z (q, 0, 0) := by
+  have hSameSheet : ∀ (q : Q) (x y : Fin 2), z (q, x, y) = z (q, 0, 0) := by
+    intro q x y
+    have hHoriz : ∀ x' : Fin 2, z (q, x', 0) = z (q, x', 1) := by
+      intro x'
+      have h0 : twistedTorusD2 w z (q, false, x', 0) = 0 := by rw [hz]; rfl
+      simp only [twistedTorusD2, zero_add] at h0
+      exact sub_eq_zero.mp h0
+    have hVert1 : z (q, 0, 0) = z (q, 1, 0) := by
+      have h1 : twistedTorusD2 w z (q, true, 1, 0) = 0 := by rw [hz]; rfl
+      simp only [twistedTorusD2, ↓reduceIte] at h1
+      exact sub_eq_zero.mp h1
+    fin_cases x <;> fin_cases y
+    · rfl
+    · exact (hHoriz 0).symm
+    · exact hVert1.symm
+    · change z (q, 1, 1) = z (q, 0, 0)
+      rw [← hHoriz 1, ← hVert1]
+  have hStep : ∀ q : Q, z (q * w, 0, 0) = z (q, 0, 0) := by
+    intro q
+    have h0 : twistedTorusD2 w z (q * w, true, 0, 0) = 0 := by rw [hz]; rfl
+    have h0Ne1 : (0 : Fin 2) ≠ 1 := by decide
+    simp only [twistedTorusD2, h0Ne1, ↓reduceIte, mul_inv_cancel_right] at h0
+    have hEq : z (q, 1, 0) = z (q * w, 0, 0) := sub_eq_zero.mp h0
+    rw [← hEq, hSameSheet q 1 0]
+  intro q k x y
+  rw [hSameSheet (q * w ^ k) x y]
+  induction k with
+  | zero => simp
+  | succ n ih =>
+    rw [pow_succ, ← mul_assoc, hStep (q * w ^ n), ih]
+
+/-- Every nonzero 2-cycle `z ∈ ker(∂_2^Q)` has Hamming weight at least `4 * r` whenever
+    `1, w, ..., w^(r-1)` are pairwise distinct (in particular `r = ord(w)`). -/
+private theorem twistedTorus_cycle_weight_ge_four_ord {Q : Type*} [Group Q] [Fintype Q]
+    [DecidableEq Q] (w : Q) (z : Q × Fin 2 × Fin 2 → ZMod 3)
+    (hz : twistedTorusD2 w z = 0) (hNz : z ≠ 0)
+    (r : ℕ) (hDistinct : ∀ i j : Fin r, w ^ i.val = w ^ j.val → i = j) :
+    4 * r ≤ (Finset.univ.filter fun p : Q × Fin 2 × Fin 2 => z p ≠ 0).card := by
+  have hEx : ∃ p0 : Q × Fin 2 × Fin 2, z p0 ≠ 0 := by
+    by_contra hAll
+    push Not at hAll
+    exact hNz (funext hAll)
+  obtain ⟨⟨q0, x0, y0⟩, hq0⟩ := hEx
+  have hBaseNz : z (q0, 0, 0) ≠ 0 := by
+    have hEq := twistedTorus_cycle_orbit_const w z hz q0 0 x0 y0
+    simp only [pow_zero, mul_one] at hEq
+    rwa [← hEq]
+  let f : Fin r × Fin 2 × Fin 2 → Q × Fin 2 × Fin 2 := fun t => (q0 * w ^ t.1.val, t.2.1, t.2.2)
+  have hfInj : Function.Injective f := by
+    intro ⟨i1, x1, y1⟩ ⟨i2, x2, y2⟩ hEq
+    simp only [f, Prod.mk.injEq] at hEq
+    have hwEq : w ^ i1.val = w ^ i2.val := mul_left_cancel hEq.1
+    have hi : i1 = i2 := hDistinct i1 i2 hwEq
+    rw [hi, hEq.2.1, hEq.2.2]
+  have hSub :
+      Finset.univ.image f ⊆ Finset.univ.filter fun p : Q × Fin 2 × Fin 2 => z p ≠ 0 := by
+    intro p hp
+    obtain ⟨⟨k, x, y⟩, _, rfl⟩ := Finset.mem_image.mp hp
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+    change z (q0 * w ^ k.val, x, y) ≠ 0
+    rw [twistedTorus_cycle_orbit_const w z hz q0 k.val x y]
+    exact hBaseNz
+  have hCard : (Finset.univ.image f).card = 4 * r := by
+    rw [Finset.card_image_of_injective _ hfInj, Finset.card_univ, Fintype.card_prod,
+      Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
+    ring
+  calc 4 * r = (Finset.univ.image f).card := hCard.symm
+    _ ≤ (Finset.univ.filter fun p : Q × Fin 2 × Fin 2 => z p ≠ 0).card :=
+        Finset.card_le_card hSub
+
+/-- Every homologically nontrivial 2-cycle `(c_2, c_1, c_0) ∈ ker(∂_2^{X_Q}) \ im(∂_3^{X_Q})`
+    of `X_Q(w) = A_Q(w) ⊗ D^2_CW` has nonzero base-torus projection `c_2 ∈ ker(∂_2^Q)`,
+    forcing Hamming weight `≥ 4 * r` on the `A_2 ⊗ D_0` block alone! -/
+private theorem productXQ_nontrivial_cycle_weight_ge {Q : Type*} [Group Q] [Fintype Q]
+    [DecidableEq Q] (w : Q)
+    (c : (Q × Fin 2 × Fin 2 → ZMod 3) × (Q × Bool × Fin 2 × Fin 2 → ZMod 3) ×
+      (Q × Fin 2 × Fin 2 → ZMod 3))
+    (hCyc : productXQD2 w c = (0, 0))
+    (hNotBdry : ∀ u, productXQD3 w u ≠ c)
+    (r : ℕ) (hDistinct : ∀ i j : Fin r, w ^ i.val = w ^ j.val → i = j) :
+    4 * r ≤ (Finset.univ.filter fun p : Q × Fin 2 × Fin 2 => c.1 p ≠ 0).card := by
+  have hD2 : twistedTorusD2 w c.1 = 0 := congrArg Prod.fst hCyc
+  have hSecond : (fun v => twistedTorusD1 w c.2.1 v + c.2.2 v) = 0 := congrArg Prod.snd hCyc
+  have hC1Nz : c.1 ≠ 0 := by
+    intro hZero
+    apply hNotBdry (0, -c.2.1)
+    apply Prod.ext
+    · exact hZero.symm
+    · apply Prod.ext
+      · funext ⟨q, dir, x, y⟩
+        cases dir <;> simp [productXQD3, twistedTorusD2]
+      · funext ⟨q, x, y⟩
+        have hv : twistedTorusD1 w c.2.1 (q, x, y) + c.2.2 (q, x, y) = 0 :=
+          congrFun hSecond (q, x, y)
+        have hNeg : twistedTorusD1 w (-c.2.1) (q, x, y) = -twistedTorusD1 w c.2.1 (q, x, y) := by
+          simp only [twistedTorusD1, Pi.neg_apply]
+          fin_cases x <;> fin_cases y <;> simp <;> ring
+        change twistedTorusD1 w (-c.2.1) (q, x, y) = c.2.2 (q, x, y)
+        rw [hNeg]
+        exact eq_of_sub_eq_zero (by linear_combination -hv)
+  exact twistedTorus_cycle_weight_ge_four_ord w c.1 hD2 hC1Nz r hDistinct
+
+/-- Explicit non-metabelian witness in `S_4 = Equiv.Perm (Fin 4)` under Mathlib's standard
+    left-action composition `(p * q) x = p (q x)`:
+    with `a = (0 1)`, `b = c = (1 2)`, `d = (2 3)`,
+    `[a, b] = (0 2 1)`, `[c, d] = (1 3 2)`, and `[[a, b], [c, d]] = (0 3)(1 2) ≠ 1`. -/
+private theorem s4_not_metabelian :
+    ¬ Metabelian (Equiv.Perm (Fin 4)) ∧
+    let a : Equiv.Perm (Fin 4) := Equiv.swap 0 1
+    let b : Equiv.Perm (Fin 4) := Equiv.swap 1 2
+    let d : Equiv.Perm (Fin 4) := Equiv.swap 2 3
+    grpComm a b = Equiv.swap 0 2 * Equiv.swap 2 1 ∧
+    grpComm b d = Equiv.swap 1 3 * Equiv.swap 3 2 ∧
+    grpComm (grpComm a b) (grpComm b d) = Equiv.swap 0 3 * Equiv.swap 1 2 ∧
+    grpComm (grpComm a b) (grpComm b d) ≠ 1 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro hMeta
+    let a : Equiv.Perm (Fin 4) := Equiv.swap 0 1
+    let b : Equiv.Perm (Fin 4) := Equiv.swap 1 2
+    let d : Equiv.Perm (Fin 4) := Equiv.swap 2 3
+    have hEq := hMeta a b b d
+    have hAt0 : grpComm (grpComm a b) (grpComm b d) 0 = (1 : Equiv.Perm (Fin 4)) 0 :=
+      congrArg (fun p => p 0) hEq
+    have hNe : grpComm (grpComm a b) (grpComm b d) 0 ≠ (1 : Equiv.Perm (Fin 4)) 0 := by
+      decide
+    exact hNe hAt0
+  · decide
+  · decide
+  · decide
+  · decide
 
 /-- **Headline Theorem 2 (Metabelian 2-Systole Collapse Obstruction):**
     Every abelian group and every finite non-abelian Heisenberg group `Heisenberg3 m` (order `m^3`)
-    is metabelian (`G'' = 1`). On the exact `ZMod 3` twisted `Q`-cover of the `2 × 2` square 2-torus
-    (`∂_1^Q ∂_2^Q = 0` unconditionally), any metabelian deck group `Q` collapses every double-commutator
-    monodromy `w = [[a, b], [c, d]]` to `1`, forcing the single-sheet weight-4 lift `z̃` to close
-    (`∂_2^Q z̃ = 0`) with exact Hamming weight `4` independent of `|Q|` and exact homological
-    non-triviality (`z̃ ∉ im(∂_3^Q)` for any `∂_3^Q` annihilated by `pullbackBaseCocycle`).
-    Conversely, `S_4 = Equiv.Perm (Fin 4)` is non-metabelian, and whenever `w ≠ 1` the single-sheet
-    weight-4 lift fails to close (`∂_2^Q z̃ ≠ 0`).
+    is metabelian (`G'' = 1`). On the exact `ZMod 3` twisted `Q`-cover `A_Q(w)` of the `2 × 2`
+    square 2-torus and its 4-complex product `X_Q(w) = A_Q(w) ⊗ D^2_CW` (`∂_1^Q ∂_2^Q = 0`,
+    `∂_2^{X_Q} ∂_3^{X_Q} = 0`, `π(im ∂_3^{X_Q}) = 0` unconditionally):
+    - Every homologically nontrivial 2-cycle of `X_Q(w)` is constant on `⟨w⟩`-orbits of base faces
+      and has weight `≥ 4 r` whenever `1, w, ..., w^(r-1)` are distinct (`≥ 4 ord(w)`).
+    - Any metabelian deck group `Q` collapses every double-commutator monodromy `w = [[a, b], [c, d]]`
+      to `1`, forcing the single-sheet weight-4 lift `z̃` to close (`∂_2^Q z̃ = 0`, `∂_2^{X_Q}(z̃,0,0) = 0`)
+      with exact Hamming weight `4` independent of `|Q|` and exact homological non-triviality
+      (`(z̃, 0, 0) ∉ im(∂_3^{X_Q})`, and `z̃ ∉ B` for any 3-boundary subspace `B` annihilated by
+      `pullbackBaseCocycle`).
+    - Conversely, `S_4 = Equiv.Perm (Fin 4)` is non-metabelian with left-action witness
+      `[a, b] = (0 2 1)`, `[b, d] = (1 3 2)`, `[[a, b], [b, d]] = (0 3)(1 2) ≠ 1`, and whenever
+      `w ≠ 1` the single-sheet weight-4 lift fails to close (`∂_2^Q z̃ ≠ 0`).
 
     Scope: Exact algebraic obstruction to growing 2-systoles along abelian and metabelian covers of
-    4-complexes carrying double-commutator 2-cycles.
+    4-complexes carrying double-commutator 2-cycles, plus exact `4 ord(w)` weight lower bound on
+    `X_Q(w) = A_Q(w) ⊗ D^2_CW`.
     Does not prove: That every non-metabelian quotient automatically achieves `Ω(n)` 2-systole
     without spectral and coboundary expansion. -/
 theorem thm_htsc_metabelian_two_systole_collapse_obstruction :
@@ -645,26 +809,57 @@ theorem thm_htsc_metabelian_two_systole_collapse_obstruction :
       Metabelian Q →
       let w := grpComm (grpComm a b) (grpComm c d)
       (∀ ch, twistedTorusD1 w (twistedTorusD2 w ch) = 0) ∧
+      (∀ u, (productXQD3 w u).1 = 0 ∧ productXQD2 w (productXQD3 w u) = (0, 0)) ∧
       twistedTorusD2 w (singleSheetCycle4 (Q := Q)) = 0 ∧
+      productXQD2 w (singleSheetCycle4 (Q := Q), 0, 0) = (0, 0) ∧
+      (∀ u, productXQD3 w u ≠ (singleSheetCycle4 (Q := Q), 0, 0)) ∧
       (Finset.univ.filter fun p : Q × Fin 2 × Fin 2 => singleSheetCycle4 p ≠ 0).card = 4 ∧
       (∀ (B : (Q × Fin 2 × Fin 2 → ZMod 3) → Prop),
         (∀ b, B b → ∑ p : Q × Fin 2 × Fin 2, pullbackBaseCocycle p * b p = 0) →
         ¬ B (singleSheetCycle4 (Q := Q)))) ∧
+    (∀ {Q : Type*} [Group Q] [Fintype Q] [DecidableEq Q] (w : Q)
+      (c : (Q × Fin 2 × Fin 2 → ZMod 3) × (Q × Bool × Fin 2 × Fin 2 → ZMod 3) ×
+        (Q × Fin 2 × Fin 2 → ZMod 3)),
+      productXQD2 w c = (0, 0) → (∀ u, productXQD3 w u ≠ c) →
+      ∀ r : ℕ, (∀ i j : Fin r, w ^ i.val = w ^ j.val → i = j) →
+        4 * r ≤ (Finset.univ.filter fun p : Q × Fin 2 × Fin 2 => c.1 p ≠ 0).card) ∧
     (¬ Metabelian (Equiv.Perm (Fin 4)) ∧
+      (let a : Equiv.Perm (Fin 4) := Equiv.swap 0 1
+       let b : Equiv.Perm (Fin 4) := Equiv.swap 1 2
+       let d : Equiv.Perm (Fin 4) := Equiv.swap 2 3
+       grpComm a b = Equiv.swap 0 2 * Equiv.swap 2 1 ∧
+       grpComm b d = Equiv.swap 1 3 * Equiv.swap 3 2 ∧
+       grpComm (grpComm a b) (grpComm b d) = Equiv.swap 0 3 * Equiv.swap 1 2 ∧
+       grpComm (grpComm a b) (grpComm b d) ≠ 1) ∧
       ∀ {Q : Type*} [Group Q] [Fintype Q] [DecidableEq Q] (w : Q),
         w ≠ 1 → twistedTorusD2 w (singleSheetCycle4 (Q := Q)) ≠ 0) := by
-  refine ⟨abelian_is_metabelian, heisenberg3_is_metabelian, ?_, ?_, ⟨s4_not_metabelian, ?_⟩⟩
+  refine ⟨abelian_is_metabelian, heisenberg3_is_metabelian, ?_, ?_, ?_, ⟨s4_not_metabelian.1, s4_not_metabelian.2, ?_⟩⟩
   · intro m _ hm
     exact heisenberg3_nonabelian m hm
   · intro Q _ _ _ a b c d hMeta
     dsimp only
     have hw : grpComm (grpComm a b) (grpComm c d) = 1 := hMeta a b c d
     have hBeh := singleSheetCycle4_behavior (Q := Q) (grpComm (grpComm a b) (grpComm c d))
-    refine ⟨twistedTorus_d1_d2_zero _, hBeh.2.2.1 hw, hBeh.1, ?_⟩
-    intro B hCoc hInB
-    have h0 := hCoc singleSheetCycle4 hInB
-    rw [hBeh.2.1] at h0
-    exact (by decide : (1 : ZMod 3) ≠ 0) h0
+    refine ⟨twistedTorus_d1_d2_zero _, productXQ_d2_d3_zero_and_proj _, hBeh.2.2.1 hw, ?_, ?_, hBeh.1, ?_⟩
+    · apply Prod.ext
+      · exact hBeh.2.2.1 hw
+      · funext ⟨q, x, y⟩
+        simp only [productXQD2, twistedTorusD1, Pi.zero_apply]
+        fin_cases x <;> fin_cases y <;> simp
+    · intro u hu
+      have hFirst : (productXQD3 (grpComm (grpComm a b) (grpComm c d)) u).1 =
+          singleSheetCycle4 (Q := Q) :=
+        congrArg Prod.fst hu
+      have hAt1 : (0 : ZMod 3) = singleSheetCycle4 (Q := Q) ((1 : Q), 0, 0) :=
+        congrFun hFirst ((1 : Q), 0, 0)
+      simp only [singleSheetCycle4, ↓reduceIte] at hAt1
+      exact (by decide : (0 : ZMod 3) ≠ 1) hAt1
+    · intro B hCoc hInB
+      have h0 := hCoc singleSheetCycle4 hInB
+      rw [hBeh.2.1] at h0
+      exact (by decide : (1 : ZMod 3) ≠ 0) h0
+  · intro Q _ _ _ w c hCyc hNotBdry r hDist
+    exact productXQ_nontrivial_cycle_weight_ge w c hCyc hNotBdry r hDist
   · intro Q _ _ _ w hw
     exact (singleSheetCycle4_behavior (Q := Q) w).2.2.2 hw
 
@@ -738,10 +933,10 @@ private theorem hammingWeight_sub_le {n : ℕ} (u v : Fin n → ZMod 3) :
         `|F| ≥ (d_0 (d_0 - λ) / (2 Δ)) N` for every local code with `d_0 > λ` on a `Δ`-regular
         `N`-vertex spectral expander;
     (2) Exact single-shot metacheck residual-error soundness over `ZMod 3`: given parity-check
-        `H_X` and metacheck `M_X` (`M_X H_X = 0`), small-set boundary expansion
-        `α · d_r ≤ |H_X r|` on the post-correction residual `r = e - ê`, and minimal-weight
-        metacheck-consistent syndrome repair `σ̂` (`|σ̂| ≤ |σ|`, `H_X r = σ - σ̂`), the residual
-        distance to `ker H_X` is bounded linearly in the measurement error: `α · d_r ≤ 2 |σ|`.
+        `H_X` and metacheck `M_X` (`M_X H_X = 0`), boundary expansion
+        `α · dist(v, ker H_X) ≤ |H_X v|` formulated directly via `hammingDistSub`, and
+        minimal-weight metacheck-consistent syndrome repair `σ̂` (`|σ̂| ≤ |σ|`, `H_X (e - ê) = σ - σ̂`),
+        the post-correction residual distance `dr = dist(e - ê, ker H_X)` satisfies `α · dr ≤ 2 |σ|`.
 
     Scope: Deterministic expander-code linear distance and single-round noisy-syndrome confinement.
     Does not prove: A polynomial-time decoding algorithm achieving the exact minimal-weight repair
@@ -757,15 +952,20 @@ theorem thm_htsc_cosystolic_expansion_and_single_shot_soundness :
       ∀ (e eHat : Fin n → ZMod 3) (sigma sigmaHat : Fin m1 → ZMod 3) (α : ℝ) (dr : ℕ),
         0 < α →
         MX.mulVec (HX.mulVec e) = 0 ∧
-        (HX.mulVec (e - eHat) = sigma - sigmaHat →
+        (hammingDistSub (e - eHat) {c | HX.mulVec c = 0} dr →
+          HX.mulVec (e - eHat) = sigma - sigmaHat →
           hammingWeight sigmaHat ≤ hammingWeight sigma →
-          α * (dr : ℝ) ≤ (hammingWeight (HX.mulVec (e - eHat)) : ℝ) →
+          (∀ (v : Fin n → ZMod 3) (d : ℕ),
+            hammingDistSub v {c | HX.mulVec c = 0} d →
+            α * (d : ℝ) ≤ (hammingWeight (HX.mulVec v) : ℝ)) →
           α * (dr : ℝ) ≤ 2 * (hammingWeight sigma : ℝ))) := by
   refine ⟨sipser_spielman_linear_distance_real, ?_⟩
   intro n m0 m1 HX MX hMeta e eHat sigma sigmaHat α dr _
   refine ⟨?_, ?_⟩
   · rw [Matrix.mulVec_mulVec, hMeta, Matrix.zero_mulVec]
-  · intro hRes hMin hExp
+  · intro hDist hRes hMin hExpAll
+    have hExp : α * (dr : ℝ) ≤ (hammingWeight (HX.mulVec (e - eHat)) : ℝ) :=
+      hExpAll (e - eHat) dr hDist
     have hTri : hammingWeight (sigma - sigmaHat) ≤ hammingWeight sigma + hammingWeight sigmaHat :=
       hammingWeight_sub_le sigma sigmaHat
     have hBoundNat : hammingWeight (HX.mulVec (e - eHat)) ≤ 2 * hammingWeight sigma := by
@@ -776,87 +976,230 @@ theorem thm_htsc_cosystolic_expansion_and_single_shot_soundness :
 
 /-! ## Section 4: 2D vs 4D Thermal Energy-Barrier Separation & Peierls Decay -/
 
-/-- Explicit 1D cyclic string path `e_t` of length `t ≤ L` on the horizontal non-contractible loop
-    of the `L × L` 2D toric code (`L ≥ 2`) over `ZMod 3`: supported on edges `0, 1, ..., t - 1`. -/
-def toric2DStringPath (L t : ℕ) : Fin L → ZMod 3 :=
-  fun i => if i.val < t then 1 else 0
+/-- Cyclic predecessor `i - 1 mod L` on `Fin L` (`L ≥ 2`). -/
+def toric2DDec (L : ℕ) (hL : 2 ≤ L) (i : Fin L) : Fin L :=
+  ⟨(i.val + L - 1) % L, Nat.mod_lt _ (by omega)⟩
 
-/-- 1D cyclic vertex-star boundary `(∂_1 e)_v = e(v - 1) - e(v)` along the horizontal loop of `T^2_L`. -/
-def toric2DStarBoundary (L : ℕ) (hL : 2 ≤ L) (e : Fin L → ZMod 3) : Fin L → ZMod 3 :=
+/-- Cyclic successor `i + 1 mod L` on `Fin L` (`L ≥ 2`). -/
+def toric2DInc (L : ℕ) (hL : 2 ≤ L) (i : Fin L) : Fin L :=
+  ⟨(i.val + 1) % L, Nat.mod_lt _ (by omega)⟩
+
+private theorem toric2DDec_inc (L : ℕ) (hL : 2 ≤ L) (i : Fin L) :
+    toric2DDec L hL (toric2DInc L hL i) = i := by
+  apply Fin.ext
+  change ((i.val + 1) % L + L - 1) % L = i.val
+  have hi : i.val < L := i.isLt
+  by_cases hLast : i.val + 1 = L
+  · rw [hLast, Nat.mod_self]
+    have hEq : 0 + L - 1 = L - 1 := by omega
+    rw [hEq, Nat.mod_eq_of_lt (by omega)]
+    omega
+  · have hLt : i.val + 1 < L := by omega
+    rw [Nat.mod_eq_of_lt hLt]
+    have hEq : i.val + 1 + L - 1 = i.val + L := by omega
+    rw [hEq, Nat.add_mod_right, Nat.mod_eq_of_lt hi]
+
+private theorem toric2DInc_dec (L : ℕ) (hL : 2 ≤ L) (i : Fin L) :
+    toric2DInc L hL (toric2DDec L hL i) = i := by
+  apply Fin.ext
+  change ((i.val + L - 1) % L + 1) % L = i.val
+  have hi : i.val < L := i.isLt
+  by_cases hZero : i.val = 0
+  · rw [hZero]
+    have hSub : 0 + L - 1 = L - 1 := by omega
+    have hLt : L - 1 < L := by omega
+    rw [hSub, Nat.mod_eq_of_lt hLt]
+    have hSum : L - 1 + 1 = L := by omega
+    rw [hSum, Nat.mod_self]
+  · have hEq : i.val + L - 1 = (i.val - 1) + L := by omega
+    have hLt : i.val - 1 < L := by omega
+    rw [hEq, Nat.add_mod_right, Nat.mod_eq_of_lt hLt]
+    have hSum : i.val - 1 + 1 = i.val := by omega
+    rw [hSum, Nat.mod_eq_of_lt hi]
+
+/-- Full `L × L` 2D toric complex vertex-star boundary `∂_1 : C_1(T^2_L) → C_0(T^2_L)` over
+    `ZMod 3` (`false` = horizontal edges, `true` = vertical edges). -/
+def toric2DStarBoundary (L : ℕ) (hL : 2 ≤ L)
+    (e : Bool × Fin L × Fin L → ZMod 3) : Fin L × Fin L → ZMod 3 :=
   fun v =>
-    let prev : Fin L := ⟨(v.val + L - 1) % L, Nat.mod_lt _ (by omega)⟩
-    e prev - e v
+    e (false, toric2DDec L hL v.1, v.2) - e (false, v.1, v.2) +
+    e (true, v.1, toric2DDec L hL v.2) - e (true, v.1, v.2)
 
-/-- At every intermediate step `0 ≤ t ≤ L`, the 2D toric string path violates at most `2` star checks
-    (`E_bar ≤ 2`), moves by Hamming step `1`, and finishes at a closed nontrivial logical 1-cycle! -/
+/-- Full `L × L` 2D toric complex plaquette boundary `∂_2 : C_2(T^2_L) → C_1(T^2_L)` over
+    `ZMod 3`. -/
+def toric2DPlaquetteBoundary (L : ℕ) (hL : 2 ≤ L)
+    (p : Fin L × Fin L → ZMod 3) : Bool × Fin L × Fin L → ZMod 3
+  | (false, x, y) => p (x, y) - p (x, toric2DDec L hL y)
+  | (true, x, y) => p (toric2DDec L hL x, y) - p (x, y)
+
+/-- Explicit horizontal string path `e_t` of length `t ≤ L` on the `L × L` 2D toric complex
+    over `ZMod 3`: supported on horizontal edges `(false, x, 0)` for `x < t`. -/
+def toric2DStringPath (L t : ℕ) : Bool × Fin L × Fin L → ZMod 3
+  | (false, x, y) => if y.val = 0 ∧ x.val < t then 1 else 0
+  | (true, _, _) => 0
+
+/-- Vertical dual 1-cocycle `α_vert` on the `L × L` 2D toric complex supported on horizontal edges
+    `(false, 0, y)` across all `y : Fin L`. -/
+def toric2DVertCocycle (L : ℕ) : Bool × Fin L × Fin L → ZMod 3
+  | (false, x, _) => if x.val = 0 then 1 else 0
+  | (true, _, _) => 0
+
+/-- Exact chain identity `∂_1 (∂_2 p) = 0`, dual-cocycle annihilation `⟨α_vert, ∂_2 p⟩ = 0`,
+    constant energy barrier `|∂_1 e_t| ≤ 2`, unit Hamming step, and homological non-triviality
+    `e_L ∈ ker ∂_1 \ im ∂_2` on the full `L × L` 2D toric complex over `ZMod 3` (`L ≥ 2`). -/
 private theorem toric2D_constant_energy_barrier (L : ℕ) (hL : 2 ≤ L) :
-    (∀ t : ℕ, t ≤ L → hammingWeight (toric2DStarBoundary L hL (toric2DStringPath L t)) ≤ 2) ∧
-    (∀ t : ℕ, t < L → hammingWeight (toric2DStringPath L (t + 1) - toric2DStringPath L t) = 1) ∧
+    (∀ p : Fin L × Fin L → ZMod 3,
+      toric2DStarBoundary L hL (toric2DPlaquetteBoundary L hL p) = 0) ∧
+    (∀ t : ℕ, t ≤ L →
+      (Finset.univ.filter fun v : Fin L × Fin L =>
+        toric2DStarBoundary L hL (toric2DStringPath L t) v ≠ 0).card ≤ 2) ∧
+    (∀ t : ℕ, t < L →
+      (Finset.univ.filter fun e : Bool × Fin L × Fin L =>
+        (toric2DStringPath L (t + 1) - toric2DStringPath L t) e ≠ 0).card = 1) ∧
     (toric2DStarBoundary L hL (toric2DStringPath L L) = 0 ∧
-      toric2DStringPath L L ⟨0, by omega⟩ = 1) := by
-  refine ⟨?_, ?_, ?_⟩
+      ∀ p : Fin L × Fin L → ZMod 3, toric2DPlaquetteBoundary L hL p ≠ toric2DStringPath L L) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro p
+    funext ⟨x, y⟩
+    simp only [Pi.zero_apply, toric2DStarBoundary, toric2DPlaquetteBoundary]
+    ring
   · intro t ht
-    unfold hammingWeight
-    let endpoints : Finset (Fin L) :=
-      {⟨0, by omega⟩, ⟨t % L, Nat.mod_lt _ (by omega)⟩}
+    let y0 : Fin L := ⟨0, by omega⟩
+    let endpoints : Finset (Fin L × Fin L) :=
+      {(⟨0, by omega⟩, y0), (⟨t % L, Nat.mod_lt _ (by omega)⟩, y0)}
     have hCardLe : endpoints.card ≤ 2 := by
       dsimp only [endpoints]
       exact le_trans (Finset.card_insert_le _ _) (by simp)
     refine le_trans (Finset.card_le_card ?_) hCardLe
-    intro v hv
-    have hvNz : toric2DStarBoundary L hL (toric2DStringPath L t) v ≠ 0 :=
+    intro ⟨x, y⟩ hv
+    have hvNz : toric2DStarBoundary L hL (toric2DStringPath L t) (x, y) ≠ 0 :=
       (Finset.mem_filter.mp hv).2
     by_contra hNotMem
-    have hV0 : v.val ≠ 0 := by
-      intro h0
-      apply hNotMem
-      simp [endpoints, Fin.ext_iff, h0]
-    have hVt : v.val ≠ t % L := by
-      intro h1
-      apply hNotMem
-      simp [endpoints, Fin.ext_iff, h1]
-    have hPrevVal : (v.val + L - 1) % L = v.val - 1 := by
-      have hvLt : v.val < L := v.isLt
-      have hEq : v.val + L - 1 = (v.val - 1) + L := by omega
-      rw [hEq, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-    have hvNeT : v.val ≠ t := by
-      cases Nat.lt_or_eq_of_le ht with
-      | inl hlt =>
-        rw [Nat.mod_eq_of_lt hlt] at hVt
-        exact hVt
-      | inr heq =>
-        have hvLt : v.val < L := v.isLt
-        omega
-    simp only [toric2DStarBoundary, toric2DStringPath, hPrevVal] at hvNz
-    by_cases hLt : v.val < t
-    · have hPrevLt : v.val - 1 < t := by omega
-      simp [hLt, hPrevLt] at hvNz
-    · have hPrevGe : ¬ (v.val - 1 < t) := by omega
-      simp [hLt, hPrevGe] at hvNz
+    by_cases hy0 : y.val = 0
+    · have hyEq : y = y0 := Fin.ext hy0
+      subst hyEq
+      have hX0 : x.val ≠ 0 := by
+        intro h0
+        apply hNotMem
+        simp [endpoints, Fin.ext_iff, h0]
+      have hXt : x.val ≠ t % L := by
+        intro h1
+        apply hNotMem
+        simp [endpoints, Fin.ext_iff, h1]
+      have hPrevVal : (toric2DDec L hL x).val = x.val - 1 := by
+        change (x.val + L - 1) % L = x.val - 1
+        have hxLt : x.val < L := x.isLt
+        have hEq : x.val + L - 1 = (x.val - 1) + L := by omega
+        rw [hEq, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+      have hxNeT : x.val ≠ t := by
+        cases Nat.lt_or_eq_of_le ht with
+        | inl hlt =>
+          rw [Nat.mod_eq_of_lt hlt] at hXt
+          exact hXt
+        | inr heq =>
+          have hxLt : x.val < L := x.isLt
+          omega
+      simp only [toric2DStarBoundary, toric2DStringPath, hPrevVal, y0, true_and, add_zero,
+        sub_zero] at hvNz
+      by_cases hLt : x.val < t
+      · have hPrevLt : x.val - 1 < t := by omega
+        simp [hLt, hPrevLt] at hvNz
+      · have hPrevGe : ¬ (x.val - 1 < t) := by omega
+        simp [hLt, hPrevGe] at hvNz
+    · simp only [toric2DStarBoundary, toric2DStringPath, hy0, false_and, ↓reduceIte, sub_self,
+        add_zero, ne_eq, not_true_eq_false] at hvNz
   · intro t ht
-    unfold hammingWeight
+    let target : Bool × Fin L × Fin L := (false, ⟨t, ht⟩, ⟨0, by omega⟩)
     have hEq :
-        (Finset.univ.filter fun i : Fin L =>
-          (toric2DStringPath L (t + 1) - toric2DStringPath L t) i ≠ 0) = {⟨t, ht⟩} := by
-      ext i
-      rw [Finset.mem_filter, Finset.mem_singleton, Fin.ext_iff]
-      simp only [Finset.mem_univ, true_and, Pi.sub_apply, toric2DStringPath]
-      by_cases hi : i.val = t
-      · simp [hi]
-      · by_cases hlt : i.val < t
-        · have hlt1 : i.val < t + 1 := by omega
-          simp [hi, hlt, hlt1]
-        · have hlt1 : ¬ (i.val < t + 1) := by omega
-          simp [hi, hlt, hlt1]
+        (Finset.univ.filter fun e : Bool × Fin L × Fin L =>
+          (toric2DStringPath L (t + 1) - toric2DStringPath L t) e ≠ 0) = {target} := by
+      ext ⟨dir, x, y⟩
+      rw [Finset.mem_filter, Finset.mem_singleton]
+      simp only [Finset.mem_univ, true_and, Pi.sub_apply, target, Prod.mk.injEq]
+      cases dir
+      · simp only [toric2DStringPath, true_and, Fin.ext_iff]
+        by_cases hy : y.val = 0
+        · by_cases hx : x.val = t
+          · simp [hy, hx]
+          · by_cases hlt : x.val < t
+            · have hlt1 : x.val < t + 1 := by omega
+              simp [hy, hx, hlt, hlt1]
+            · have hlt1 : ¬ (x.val < t + 1) := by omega
+              simp [hy, hx, hlt, hlt1]
+        · simp [hy]
+      · simp [toric2DStringPath]
     rw [hEq, Finset.card_singleton]
   · refine ⟨?_, ?_⟩
-    · funext v
-      simp only [Pi.zero_apply, toric2DStarBoundary, toric2DStringPath, Fin.is_lt, ↓reduceIte]
-      have hMod : (v.val + L - 1) % L < L := Nat.mod_lt _ (by omega)
-      simp [hMod]
-    · simp only [toric2DStringPath]
-      have h0 : 0 < L := by omega
-      simp [h0]
+    · funext ⟨x, y⟩
+      simp only [Pi.zero_apply, toric2DStarBoundary, toric2DStringPath, add_zero, sub_zero]
+      by_cases hy : y.val = 0
+      · have hx1 : (toric2DDec L hL x).val < L := (toric2DDec L hL x).isLt
+        have hx2 : x.val < L := x.isLt
+        simp [hy, hx1, hx2]
+      · simp [hy]
+    · intro p hp
+      have hCocBdry :
+          ∑ e : Bool × Fin L × Fin L,
+            toric2DVertCocycle L e * toric2DPlaquetteBoundary L hL p e = 0 := by
+        rw [Fintype.sum_prod_type, Fintype.sum_bool]
+        have hTrue :
+            ∑ xy : Fin L × Fin L,
+              toric2DVertCocycle L (true, xy) * toric2DPlaquetteBoundary L hL p (true, xy) = 0 := by
+          refine Finset.sum_eq_zero fun ⟨x, y⟩ _ => ?_
+          simp [toric2DVertCocycle]
+        rw [hTrue, zero_add, Fintype.sum_prod_type]
+        let x0 : Fin L := ⟨0, by omega⟩
+        rw [Finset.sum_eq_single x0]
+        · have hSum :
+              ∑ y : Fin L,
+                toric2DVertCocycle L (false, x0, y) *
+                  toric2DPlaquetteBoundary L hL p (false, x0, y) =
+                (∑ y : Fin L, p (x0, y)) - ∑ y : Fin L, p (x0, toric2DDec L hL y) := by
+            rw [← Finset.sum_sub_distrib]
+            refine Finset.sum_congr rfl fun y _ => ?_
+            simp [toric2DVertCocycle, toric2DPlaquetteBoundary, x0]
+          rw [hSum]
+          let decEquiv : Fin L ≃ Fin L :=
+            { toFun := toric2DDec L hL
+              invFun := toric2DInc L hL
+              left_inv := toric2DInc_dec L hL
+              right_inv := toric2DDec_inc L hL }
+          have hShift :
+              ∑ y : Fin L, p (x0, toric2DDec L hL y) = ∑ y : Fin L, p (x0, y) :=
+            Equiv.sum_comp decEquiv (fun y => p (x0, y))
+          rw [hShift, sub_self]
+        · intro x _ hx
+          refine Finset.sum_eq_zero fun y _ => ?_
+          have hxVal : x.val ≠ 0 := fun h0 => hx (Fin.ext h0)
+          simp [toric2DVertCocycle, hxVal]
+        · intro hx0; exact absurd (Finset.mem_univ x0) hx0
+      have hCocLoop :
+          ∑ e : Bool × Fin L × Fin L,
+            toric2DVertCocycle L e * toric2DStringPath L L e = 1 := by
+        rw [Fintype.sum_prod_type, Fintype.sum_bool]
+        have hTrue :
+            ∑ xy : Fin L × Fin L,
+              toric2DVertCocycle L (true, xy) * toric2DStringPath L L (true, xy) = 0 := by
+          refine Finset.sum_eq_zero fun ⟨x, y⟩ _ => ?_
+          simp [toric2DVertCocycle]
+        rw [hTrue, zero_add, Fintype.sum_prod_type]
+        let x0 : Fin L := ⟨0, by omega⟩
+        rw [Finset.sum_eq_single x0]
+        · rw [Finset.sum_eq_single x0]
+          · have h0Lt : 0 < L := by omega
+            simp [toric2DVertCocycle, toric2DStringPath, x0, h0Lt]
+          · intro y _ hy
+            have hyVal : y.val ≠ 0 := fun h0 => hy (Fin.ext h0)
+            simp [toric2DVertCocycle, toric2DStringPath, hyVal]
+          · intro hy0; exact absurd (Finset.mem_univ x0) hy0
+        · intro x _ hx
+          refine Finset.sum_eq_zero fun y _ => ?_
+          have hxVal : x.val ≠ 0 := fun h0 => hx (Fin.ext h0)
+          simp [toric2DVertCocycle, hxVal]
+        · intro hx0; exact absurd (Finset.mem_univ x0) hx0
+      rw [hp] at hCocBdry
+      rw [hCocLoop] at hCocBdry
+      exact (by decide : (1 : ZMod 3) ≠ 0) hCocBdry
 
 /-- Discrete intermediate value theorem on `ℕ`: if `f 0 = 0`, `r ≤ f T`, and `f (t + 1) ≤ f t + 1`
     for all `t < T`, then there exists `t* ≤ T` with `f t* = r`. -/
@@ -975,9 +1318,11 @@ private theorem peierls_geometric_decay_and_arrhenius (μ β : ℝ) (Ebar : ℕ)
     ring
 
 /-- **Headline Theorem 4 (2D vs 4D Thermal Energy-Barrier & Peierls Separation):**
-    (1) On the `L × L` 2D toric complex over `ZMod 3` (`L ≥ 2`), an explicit single-site string path
-        creates a nontrivial logical 1-cycle while keeping syndrome energy `|H_X e_t| ≤ 2` at every
-        step (constant barrier `E_bar ≤ 2`, independent of `L`);
+    (1) On the full `L × L` 2D toric complex over `ZMod 3` (`L ≥ 2`, with `∂_1 ∂_2 = 0`), an
+        explicit single-site horizontal string path `e_t` keeps syndrome energy `|∂_1 e_t| ≤ 2`
+        at every step (constant barrier `E_bar ≤ 2`, independent of `L`), moves by unit Hamming
+        step, and terminates at a closed 1-cycle `e_L ∈ ker ∂_1 \ im ∂_2` certified homologically
+        nontrivial via the vertical dual 1-cocycle `toric2DVertCocycle`;
     (2) On ANY 4D homological CSS code over `ZMod 3` with 2-systole `d`, every single-site local path
         to a nontrivial logical 2-cycle crosses every radius `r ≤ d / 2` at exact cycle distance `r`,
         forcing peak syndrome energy `≥ α · min(w_*, d / 2)` under linear small-set confinement and
@@ -991,14 +1336,20 @@ private theorem peierls_geometric_decay_and_arrhenius (μ β : ℝ) (Ebar : ℕ)
     incorporating entropic multi-defect nucleation beyond the Peierls series. -/
 theorem thm_htsc_four_dimensional_energy_barrier_and_peierls_separation :
     (∀ L : ℕ, (hL : 2 ≤ L) →
-      (∀ t ≤ L, hammingWeight (toric2DStarBoundary L hL (toric2DStringPath L t)) ≤ 2) ∧
-      (∀ t < L, hammingWeight (toric2DStringPath L (t + 1) - toric2DStringPath L t) = 1) ∧
+      (∀ p : Fin L × Fin L → ZMod 3,
+        toric2DStarBoundary L hL (toric2DPlaquetteBoundary L hL p) = 0) ∧
+      (∀ t ≤ L,
+        (Finset.univ.filter fun v : Fin L × Fin L =>
+          toric2DStarBoundary L hL (toric2DStringPath L t) v ≠ 0).card ≤ 2) ∧
+      (∀ t < L,
+        (Finset.univ.filter fun e : Bool × Fin L × Fin L =>
+          (toric2DStringPath L (t + 1) - toric2DStringPath L t) e ≠ 0).card = 1) ∧
       (toric2DStarBoundary L hL (toric2DStringPath L L) = 0 ∧
-        toric2DStringPath L L ⟨0, by omega⟩ = 1)) ∧
+        ∀ p : Fin L × Fin L → ZMod 3,
+          toric2DPlaquetteBoundary L hL p ≠ toric2DStringPath L L)) ∧
     (∀ {n m : ℕ} (HX : Matrix (Fin m) (Fin n) (ZMod 3))
       (B Z : Finset (Fin n → ZMod 3)),
       (0 : Fin n → ZMod 3) ∈ B →
-      (∀ b1 ∈ B, ∀ b2 ∈ B, b1 - b2 ∈ B) →
       (∀ b ∈ B, b ∈ Z) →
       (∀ z ∈ Z, ∀ b ∈ B, z - b ∈ Z ∧ (z ∉ B → z - b ∉ B)) →
       ∀ (d wStar T : ℕ) (α cIso : ℝ) (path : ℕ → Fin n → ZMod 3),
@@ -1006,7 +1357,7 @@ theorem thm_htsc_four_dimensional_energy_barrier_and_peierls_separation :
         path 0 = 0 → path T ∈ Z → path T ∉ B →
         (∀ t < T, hammingWeight (path (t + 1) - path t) ≤ 1) →
         (∀ e : Fin n → ZMod 3, ∀ r : ℕ, r ≤ wStar →
-          (∃ z ∈ Z, hammingWeight (e - z) = r) → (∀ z ∈ Z, r ≤ hammingWeight (e - z)) →
+          hammingDistSub e (Z : Set (Fin n → ZMod 3)) r →
           α * (r : ℝ) ≤ (hammingWeight (HX.mulVec e) : ℝ) ∧
           cIso * Real.sqrt (r : ℝ) ≤ (hammingWeight (HX.mulVec e) : ℝ)) →
         ∃ tStar ≤ T,
@@ -1021,13 +1372,14 @@ theorem thm_htsc_four_dimensional_energy_barrier_and_peierls_separation :
       (β ≤ Real.log μ → ∀ k : ℕ, 1 ≤ (μ * Real.exp (-β)) ^ k) ∧
       (Real.exp (β * (Ebar : ℝ)) / Real.exp (2 * β) = Real.exp (β * ((Ebar : ℝ) - 2)))) := by
   refine ⟨toric2D_constant_energy_barrier, ?_, peierls_geometric_decay_and_arrhenius⟩
-  intro n m HX B Z hB0 _hBSub hBtoZ hZSubB d wStar T α cIso path hd hStart hEndZ hEndNotB hStep hConf
+  intro n m HX B Z hB0 hBtoZ hZSubB d wStar T α cIso path hd hStart hEndZ hEndNotB hStep hConf
   let r : ℕ := min wStar (d / 2)
   have hrLeD : r ≤ d / 2 := Nat.min_le_right _ _
   have hrLeW : r ≤ wStar := Nat.min_le_left _ _
   obtain ⟨tStar, htStar, hEx, hAll⟩ :=
     discrete_ivt_cycle_distance B Z hB0 hBtoZ hZSubB d hd T path hStart hEndZ hEndNotB hStep r hrLeD
-  exact ⟨tStar, htStar, hConf (path tStar) r hrLeW hEx hAll⟩
+  have hDist : hammingDistSub (path tStar) (Z : Set (Fin n → ZMod 3)) r := ⟨hEx, hAll⟩
+  exact ⟨tStar, htStar, hConf (path tStar) r hrLeW hDist⟩
 
 /-! ## Section 5: Hyperbolic `{3,4,3,4}` Commutation Cliques, Poincaré Growth & Strict `μ_SAW < 23` -/
 
@@ -1040,26 +1392,47 @@ def facetDot (a b : Fin 24) : ℤ :=
 def poincareCubic (t : ℚ) : ℚ :=
   1 - 21 * t + 51 * t ^ 2 - 23 * t ^ 3
 
+/-- Strict positivity of `Q(t)` on `[0, 1000000 / 18278708]`, ruling out any smaller positive root
+    and proving `λ_vol < 18278708 / 1000000`. -/
+private theorem poincareCubic_pos_on_interval (t : ℚ)
+    (ht0 : 0 ≤ t) (ht1 : t ≤ 1000000 / 18278708) :
+    0 < poincareCubic t := by
+  let t0 : ℚ := 1000000 / 18278708
+  have hAt0 : 0 < poincareCubic t0 := by
+    dsimp only [t0, poincareCubic]
+    norm_num
+  have hDiff : poincareCubic t - poincareCubic t0 =
+      (t0 - t) * (21 - 51 * (t + t0) + 23 * (t ^ 2 + t * t0 + t0 ^ 2)) := by
+    dsimp only [poincareCubic]; ring
+  have hSqNonneg : 0 ≤ t ^ 2 + t * t0 + t0 ^ 2 := by positivity
+  have hLin : 51 * (t + t0) ≤ 21 := by
+    dsimp only [t0] at ht1 ⊢
+    linarith
+  have hFactorPos : 0 ≤ 21 - 51 * (t + t0) + 23 * (t ^ 2 + t * t0 + t0 ^ 2) := by linarith
+  have hGe : 0 ≤ (t0 - t) * (21 - 51 * (t + t0) + 23 * (t ^ 2 + t * t0 + t0 ^ 2)) :=
+    mul_nonneg (by dsimp only [t0] at ht1 ⊢; linarith) hFactorPos
+  linarith
+
 /-- Exact `3 × 3` 4-cycle-avoiding non-backtracking walk transfer matrix `T_no4` on `{3,4,3,4}`
     (states: `N` non-orthogonal pair, `O` orthogonal pair, `D` 3-step closing danger `(a,b,a)`). -/
 def transferNo4 : Matrix (Fin 3) (Fin 3) ℚ :=
   !![15, 8, 0; 15, 7, 1; 15, 7, 0]
 
-/-- Explicit positive Collatz-Wielandt certificate vector `v = (552, 551, 528)`. -/
+/-- Explicit positive Collatz-Wielandt certificate vector `v = (1000000, 998190, 956574)`. -/
 def cwVecNo4 : Fin 3 → ℚ :=
-  ![552, 551, 528]
+  ![1000000, 998190, 956574]
 
-/-- Entrywise Collatz-Wielandt dominance: `T_no4 v ≤ (22987 / 1000) v` (with `22987 / 1000 < 23`). -/
+/-- Entrywise Collatz-Wielandt dominance: `T_no4 v ≤ (2298552 / 100000) v` (`22.98552 < 23`). -/
 private theorem transferNo4_cw_step :
-    ∀ i : Fin 3, (transferNo4.mulVec cwVecNo4) i ≤ (22987 / 1000 : ℚ) * cwVecNo4 i := by
+    ∀ i : Fin 3, (transferNo4.mulVec cwVecNo4) i ≤ (2298552 / 100000 : ℚ) * cwVecNo4 i := by
   intro i
   fin_cases i <;>
     simp [transferNo4, cwVecNo4, Matrix.mulVec, dotProduct, Fin.sum_univ_three] <;>
     norm_num
 
-/-- Inductive `n`-step walk bound: `(T_no4^n v)_i ≤ (22987 / 1000)^n v_i` for ALL `n : ℕ`. -/
+/-- Inductive `n`-step walk bound: `(T_no4^n v)_i ≤ (2298552 / 100000)^n v_i` for ALL `n : ℕ`. -/
 private theorem transferNo4_pow_cw_bound (n : ℕ) :
-    ∀ i : Fin 3, ((transferNo4 ^ n).mulVec cwVecNo4) i ≤ (22987 / 1000 : ℚ) ^ n * cwVecNo4 i := by
+    ∀ i : Fin 3, ((transferNo4 ^ n).mulVec cwVecNo4) i ≤ (2298552 / 100000 : ℚ) ^ n * cwVecNo4 i := by
   induction n with
   | zero =>
     intro i
@@ -1071,24 +1444,24 @@ private theorem transferNo4_pow_cw_bound (n : ℕ) :
       intro r c; fin_cases r <;> fin_cases c <;> simp [transferNo4]
     have hStep1 :
         (transferNo4.mulVec ((transferNo4 ^ k).mulVec cwVecNo4)) i ≤
-          (transferNo4.mulVec (fun j => (22987 / 1000 : ℚ) ^ k * cwVecNo4 j)) i := by
+          (transferNo4.mulVec (fun j => (2298552 / 100000 : ℚ) ^ k * cwVecNo4 j)) i := by
       simp only [Matrix.mulVec, dotProduct]
       refine Finset.sum_le_sum fun j _ => ?_
       exact mul_le_mul_of_nonneg_left (ih j) (hNonneg i j)
     have hScale :
-        (transferNo4.mulVec (fun j => (22987 / 1000 : ℚ) ^ k * cwVecNo4 j)) i =
-          (22987 / 1000 : ℚ) ^ k * (transferNo4.mulVec cwVecNo4) i := by
+        (transferNo4.mulVec (fun j => (2298552 / 100000 : ℚ) ^ k * cwVecNo4 j)) i =
+          (2298552 / 100000 : ℚ) ^ k * (transferNo4.mulVec cwVecNo4) i := by
       simp only [Matrix.mulVec, dotProduct, Finset.mul_sum]
       refine Finset.sum_congr rfl fun j _ => by ring
-    have hPowPos : (0 : ℚ) ≤ (22987 / 1000 : ℚ) ^ k := by positivity
+    have hPowPos : (0 : ℚ) ≤ (2298552 / 100000 : ℚ) ^ k := by positivity
     have hStep2 :
-        (22987 / 1000 : ℚ) ^ k * (transferNo4.mulVec cwVecNo4) i ≤
-          (22987 / 1000 : ℚ) ^ k * ((22987 / 1000 : ℚ) * cwVecNo4 i) :=
+        (2298552 / 100000 : ℚ) ^ k * (transferNo4.mulVec cwVecNo4) i ≤
+          (2298552 / 100000 : ℚ) ^ k * ((2298552 / 100000 : ℚ) * cwVecNo4 i) :=
       mul_le_mul_of_nonneg_left (transferNo4_cw_step i) hPowPos
     calc ((transferNo4.mulVec ((transferNo4 ^ k).mulVec cwVecNo4)) i)
-        ≤ (22987 / 1000 : ℚ) ^ k * (transferNo4.mulVec cwVecNo4) i := by rwa [← hScale]
-      _ ≤ (22987 / 1000 : ℚ) ^ k * ((22987 / 1000 : ℚ) * cwVecNo4 i) := hStep2
-      _ = (22987 / 1000 : ℚ) ^ (k + 1) * cwVecNo4 i := by rw [pow_succ']; ring
+        ≤ (2298552 / 100000 : ℚ) ^ k * (transferNo4.mulVec cwVecNo4) i := by rwa [← hScale]
+      _ ≤ (2298552 / 100000 : ℚ) ^ k * ((2298552 / 100000 : ℚ) * cwVecNo4 i) := hStep2
+      _ = (2298552 / 100000 : ℚ) ^ (k + 1) * cwVecNo4 i := by rw [pow_succ']; ring
 
 /-- Exact `4`-clique absence and `3`-clique count of the 24-cell commutation graph `Γ`. -/
 private theorem cell24_commutation_graph_cliques :
@@ -1101,8 +1474,6 @@ private theorem cell24_commutation_graph_cliques :
       facetDot a b = 1 → facetDot a c = 1 → facetDot b c = 1 →
       facetDot a d = 1 → facetDot b d = 1 → facetDot c d = 1 → False) := by
   refine ⟨by decide, by decide, by decide, ?_⟩
-  -- For any 3-clique {a, b, c} (pair dot products = 1), check no 4th root d has dot 1 with all three:
-  -- Using exact coordinate symmetry, prove by finite decidable check over the 576 ordered 3-cliques.
   have hZero :
       (∑ a : Fin 24, ∑ b : Fin 24, ∑ c : Fin 24,
         if facetDot a b = 1 ∧ facetDot a c = 1 ∧ facetDot b c = 1 then
@@ -1143,10 +1514,12 @@ private theorem cell24_commutation_graph_cliques :
     is `8`-regular (`96` undirected orthogonal pairs / 2-faces), has exactly `96` unordered 3-cliques
     (`576 = 6 * 96` ordered), and has **zero 4-cliques** (`ω(Γ) = 3`). Consequently the exact
     right-angled Coxeter reciprocal Poincaré cubic is `Q(t) = 1 - 21 t + 51 t^2 - 23 t^3`, generating
-    exact shells `(1, 24, 456, 8376)` with sharp root isolation `18.27 < λ_vol < 18.28`
-    (`Q(100/1828) > 0 > Q(100/1827)`). Furthermore, the exact 4-cycle-avoiding transfer matrix
-    `T_no4` obeys `(T_no4^n v)_i ≤ (22987/1000)^n v_i` for all `n : ℕ` on `v = (552, 551, 528)`,
-    strictly bounding `μ_SAW({3,4,3,4}) ≤ 22.987 < 23`.
+    exact shells `(1, 24, 456, 8376)` with strict positivity `Q(t) > 0` for all
+    `0 ≤ t ≤ 1000000 / 18278708` (ruling out any smaller root) and sharp root isolation
+    `18.278707 < λ_vol < 18.278708` (`Q(1000000 / 18278708) > 0 > Q(1000000 / 18278707)`).
+    Furthermore, the exact 4-cycle-avoiding transfer matrix `T_no4` obeys
+    `(T_no4^n v)_i ≤ (2298552 / 100000)^n v_i` for all `n : ℕ` on `v = (1000000, 998190, 956574)`,
+    strictly bounding `μ_SAW({3,4,3,4}) ≤ 22.98552 < 23`.
 
     Scope: Exact combinatorial Coxeter geometry, Poincaré volume growth, and non-backtracking
     4-cycle-avoiding SAW upper bound on `{3,4,3,4}`.
@@ -1162,19 +1535,21 @@ theorem thm_htsc_hyperbolic_3434_saw_bound_and_clique_growth :
        facetDot a d = 1 → facetDot b d = 1 → facetDot c d = 1 → False)) ∧
     ((∀ t : ℚ, (1 + t) ^ 3 - 24 * t * (1 + t) ^ 2 + 96 * t ^ 2 * (1 + t) - 96 * t ^ 3 =
         poincareCubic t) ∧
-     (0 < poincareCubic (100 / 1828) ∧ poincareCubic (100 / 1827) < 0) ∧
+     (∀ t : ℚ, 0 ≤ t → t ≤ 1000000 / 18278708 → 0 < poincareCubic t) ∧
+     (0 < poincareCubic (1000000 / 18278708) ∧ poincareCubic (1000000 / 18278707) < 0) ∧
      (3 + 21 * 1 = 24 ∧ 3 + 21 * 24 - 51 * 1 = 456 ∧ 1 + 21 * 456 - 51 * 24 + 23 * 1 = 8376)) ∧
-    ((22987 / 1000 : ℚ) < 23 ∧
+    ((2298552 / 100000 : ℚ) < 23 ∧
      ∀ n : ℕ, ∀ i : Fin 3,
-       ((transferNo4 ^ n).mulVec cwVecNo4) i ≤ (22987 / 1000 : ℚ) ^ n * cwVecNo4 i) := by
-  refine ⟨cell24_commutation_graph_cliques, ⟨?_, ?_, by norm_num⟩, ⟨by norm_num, transferNo4_pow_cw_bound⟩⟩
+       ((transferNo4 ^ n).mulVec cwVecNo4) i ≤ (2298552 / 100000 : ℚ) ^ n * cwVecNo4 i) := by
+  refine ⟨cell24_commutation_graph_cliques, ⟨?_, poincareCubic_pos_on_interval, ?_, by norm_num⟩,
+    ⟨by norm_num, transferNo4_pow_cw_bound⟩⟩
   · intro t; unfold poincareCubic; ring
   · unfold poincareCubic; constructor <;> norm_num
 
 /-! ## Section 6: Dobrushin Potts Total-Variation SOS Bound, GKS 4-Cycle Monotonicity & Critical Brackets -/
 
 /-- Exact sum-of-squares algebraic Dobrushin total-variation bound for the general `q`-state
-    ferromagnetic Potts model (`r = exp(β) > 1`, exterior weights `a ≥ b > 0, c ≥ 0`). -/
+    ferromagnetic Potts model (`r = exp(β) > 1`, exterior weights `a > 0, b > 0, c ≥ 0`). -/
 private theorem potts_dobrushin_tv_sos_bound (r a b c : ℝ)
     (hr : 1 < r) (ha : 0 < a) (hb : 0 < b) (hc : 0 ≤ c) :
     (r - 1) / (r + 1) - (r * a / (r * a + b + c) - a / (a + r * b + c)) =
@@ -1209,15 +1584,7 @@ private theorem potts_dobrushin_tv_sos_bound (r a b c : ℝ)
 /-- Exact GKS-II ferromagnetic 4-cycle bond-addition correlation and susceptibility monotonicity:
     on a 4-spin path `0 - 1 - 2 - 3` with bond parameter `t = tanh(β) ∈ (0, 1)`, closing the 4-cycle
     with a fourth ferromagnetic bond `u = tanh(J_4) ∈ (0, 1)` strictly increases every pair correlation
-    and the total susceptibility `χ_4(t, u) > χ_4(t, 0)`.
-
-    Exact high-temperature loop expansion on the 4-cycle with bonds `(t, t, t, u)`:
-    - `Z / (16 cosh^3 β cosh J_4) = 1 + t^3 u`
-    - `⟨σ_0 σ_1⟩ = (t + t^2 u) / (1 + t^3 u)` (strictly `> t` since `t^2 u (1 - t^2) > 0`)
-    - `⟨σ_0 σ_2⟩ = (t^2 + t u) / (1 + t^3 u)` (strictly `> t^2` since `t u (1 - t^4) > 0`)
-    - `⟨σ_0 σ_3⟩ = (t^3 + u) / (1 + t^3 u)` (strictly `> t^3` since `u (1 - t^6) > 0`)
-    - Total susceptibility `χ_4(t, u) = 4 + 2 (2 ⟨σ_0 σ_1⟩ + ⟨σ_1 σ_2⟩ + 2 ⟨σ_0 σ_2⟩ + ⟨σ_0 σ_3⟩)`
-      is strictly greater than the open 3-bond path susceptibility `χ_4(t, 0)`! -/
+    and the total susceptibility `χ_4(t, u) > χ_4(t, 0)`. -/
 private theorem gks_four_cycle_bond_addition_strict_increase (t u : ℝ)
     (ht0 : 0 < t) (ht1 : t < 1) (hu0 : 0 < u) :
     let d := 1 + t ^ 3 * u
@@ -1274,18 +1641,39 @@ private theorem atanhR_strictMono {x y : ℝ} (hx0 : 0 < x) (hxy : x < y) (hy1 :
     Real.log_lt_log hFracPos hFracLt
   linarith
 
+/-- Degree-6 Taylor lower bound on `Real.exp y` for `0 ≤ y`: `∑_{k < 6} y^k / k! ≤ exp y`. -/
+private theorem exp_ge_taylor6 {y : ℝ} (hy : 0 ≤ y) :
+    1 + y + y ^ 2 / 2 + y ^ 3 / 6 + y ^ 4 / 24 + y ^ 5 / 120 ≤ Real.exp y := by
+  have h := Real.sum_le_exp_of_nonneg hy 6
+  simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add, pow_zero,
+    Nat.factorial, Nat.cast_one, div_one, pow_one, Nat.cast_mul] at h
+  linarith
+
+/-- Degree-6 Taylor upper bound on `Real.exp y` for `0 ≤ y ≤ 1` via `Real.exp_bound`. -/
+private theorem exp_le_taylor6_err {y : ℝ} (hy0 : 0 ≤ y) (hy1 : y ≤ 1) :
+    Real.exp y ≤
+      1 + y + y ^ 2 / 2 + y ^ 3 / 6 + y ^ 4 / 24 + y ^ 5 / 120 + y ^ 6 * (7 / 4320) := by
+  have hAbs : |y| ≤ 1 := by rwa [abs_of_nonneg hy0]
+  have hBnd := Real.exp_bound hAbs (n := 6) (by norm_num)
+  rw [abs_of_nonneg hy0] at hBnd
+  have hSub := (abs_sub_le_iff.mp hBnd).1
+  simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add, pow_zero,
+    Nat.factorial, Nat.cast_one, div_one, pow_one, Nat.cast_mul, Nat.cast_ofNat] at hSub
+  linarith
+
 /-- **Headline Theorem 6 (Dobrushin Potts SOS Bound, GKS 4-Cycle Monotonicity & Critical Brackets):**
     (1) Exact sum-of-squares algebraic Dobrushin total-variation bound `d_TV(P, Q) ≤ (r - 1)/(r + 1)`
-        for all `q`-state ferromagnetic Potts models (`r = exp(β) > 1`, `a, b > 0, c ≥ 0`);
+        for all `q`-state ferromagnetic Potts models (`r = exp(β) > 1`, `a > 0, b > 0, c ≥ 0`);
     (2) Exact GKS-II ferromagnetic bond-addition strict monotonicity on a 4-spin plaquette vs open
         3-bond path (`u = tanh(J_4) > 0` strictly increases all spin correlations and `χ_4`);
-    (3) Exact strict critical-threshold bracket chains for `{3,4,3,4}` Ising (`q = 2`) and 3-state
-        Potts (`q = 3`):
-        - Ising: `atanh(1/24) < atanh(1/23) < atanh(1000/22987) < atanh(100/1828) < atanh(1/18)`,
-        - 3-state Potts: `2 atanh(1/24) < log(25/22) < log(1 + 3/(1827/100 - 1)) < log(20/17)`.
+    (3) Exact valid outward critical-threshold bracket chains for `{3,4,3,4}` Ising (`q = 2`) and
+        3-state Potts (`q = 3`) using `18278707 / 1000000 < λ_vol` (`1 / λ_vol < 1000000 / 18278707`)
+        and `μ_SAW ≤ 2298552 / 100000`:
+        - Ising: `atanh(1/24) < atanh(1/23) < 43533/1000000 < atanh(100000/2298552) < atanh(1000000/18278707) < 54764/1000000 < atanh(1/18)`,
+        - 3-state Potts: `2 atanh(1/24) < log(25/22) < log(1 + 3/(18278707/1000000 - 1)) < 160097/1000000 < log(20/17)`.
 
     Scope: Rigorous algebraic Dobrushin uniqueness, finite-plaquette GKS-II correlation monotonicity,
-    and analytic ordering of the `{3,4,3,4}` Ising and 3-state Potts critical brackets.
+    and analytic outward rational enclosure of the `{3,4,3,4}` Ising and 3-state Potts brackets.
     Does not prove: Exact value of `β_c({3,4,3,4})` inside the bracket or rigorous error bars on
     the non-rigorous Kikuchi cluster-variational estimates. -/
 theorem thm_htsc_gks_dobrushin_potts_and_bethe_critical_brackets :
@@ -1303,18 +1691,67 @@ theorem thm_htsc_gks_dobrushin_potts_and_bethe_critical_brackets :
       (3 * t + 2 * t ^ 2 + t ^ 3) <
         (3 * (t + t ^ 2 * u) + 2 * (t ^ 2 + t * u) + (t ^ 3 + u)) / d) ∧
     (atanhR (1 / 24) < atanhR (1 / 23) ∧
-     atanhR (1 / 23) < atanhR (1000 / 22987) ∧
-     atanhR (1000 / 22987) < atanhR (100 / 1828) ∧
-     atanhR (100 / 1828) < atanhR (1 / 18)) ∧
+     atanhR (1 / 23) < (43533 / 1000000 : ℝ) ∧
+     (43533 / 1000000 : ℝ) < atanhR (100000 / 2298552) ∧
+     atanhR (100000 / 2298552) < atanhR (1000000 / 18278707) ∧
+     atanhR (1000000 / 18278707) < (54764 / 1000000 : ℝ) ∧
+     (54764 / 1000000 : ℝ) < atanhR (1 / 18)) ∧
     (2 * atanhR (1 / 24) < Real.log (25 / 22) ∧
-     Real.log (25 / 22) < Real.log (1 + 3 / (1827 / 100 - 1)) ∧
-     Real.log (1 + 3 / (1827 / 100 - 1)) < Real.log (20 / 17)) := by
+     Real.log (25 / 22) < Real.log (1 + 3 / (18278707 / 1000000 - 1)) ∧
+     Real.log (1 + 3 / (18278707 / 1000000 - 1)) < (160097 / 1000000 : ℝ) ∧
+     (160097 / 1000000 : ℝ) < Real.log (20 / 17)) := by
   refine ⟨potts_dobrushin_tv_sos_bound, gks_four_cycle_bond_addition_strict_increase, ?_, ?_⟩
-  · exact ⟨atanhR_strictMono (by norm_num) (by norm_num) (by norm_num),
-      atanhR_strictMono (by norm_num) (by norm_num) (by norm_num),
-      atanhR_strictMono (by norm_num) (by norm_num) (by norm_num),
-      atanhR_strictMono (by norm_num) (by norm_num) (by norm_num)⟩
-  · refine ⟨?_, ?_, ?_⟩
+  · refine ⟨atanhR_strictMono (by norm_num) (by norm_num) (by norm_num), ?_, ?_,
+      atanhR_strictMono (by norm_num) (by norm_num) (by norm_num), ?_, ?_⟩
+    · -- atanhR (1 / 23) < 43533 / 1000000
+      unfold atanhR
+      have hLog : Real.log ((1 + 1 / 23 : ℝ) / (1 - 1 / 23 : ℝ)) < 2 * (43533 / 1000000 : ℝ) := by
+        rw [Real.log_lt_iff_lt_exp (by norm_num)]
+        have hExp := exp_ge_taylor6 (y := 2 * (43533 / 1000000 : ℝ)) (by norm_num)
+        have hNum : ((1 + 1 / 23 : ℝ) / (1 - 1 / 23 : ℝ)) <
+            1 + (2 * (43533 / 1000000)) + (2 * (43533 / 1000000)) ^ 2 / 2 +
+            (2 * (43533 / 1000000)) ^ 3 / 6 + (2 * (43533 / 1000000)) ^ 4 / 24 +
+            (2 * (43533 / 1000000)) ^ 5 / 120 := by norm_num
+        linarith
+      linarith
+    · -- 43533 / 1000000 < atanhR (100000 / 2298552)
+      unfold atanhR
+      have hLog : 2 * (43533 / 1000000 : ℝ) <
+          Real.log ((1 + 100000 / 2298552 : ℝ) / (1 - 100000 / 2298552 : ℝ)) := by
+        rw [Real.lt_log_iff_exp_lt (by norm_num)]
+        have hExp := exp_le_taylor6_err (y := 2 * (43533 / 1000000 : ℝ)) (by norm_num) (by norm_num)
+        have hNum :
+            1 + (2 * (43533 / 1000000)) + (2 * (43533 / 1000000)) ^ 2 / 2 +
+            (2 * (43533 / 1000000)) ^ 3 / 6 + (2 * (43533 / 1000000)) ^ 4 / 24 +
+            (2 * (43533 / 1000000)) ^ 5 / 120 + (2 * (43533 / 1000000)) ^ 6 * (7 / 4320) <
+            ((1 + 100000 / 2298552 : ℝ) / (1 - 100000 / 2298552 : ℝ)) := by norm_num
+        linarith
+      linarith
+    · -- atanhR (1000000 / 18278707) < 54764 / 1000000
+      unfold atanhR
+      have hLog : Real.log ((1 + 1000000 / 18278707 : ℝ) / (1 - 1000000 / 18278707 : ℝ)) <
+          2 * (54764 / 1000000 : ℝ) := by
+        rw [Real.log_lt_iff_lt_exp (by norm_num)]
+        have hExp := exp_ge_taylor6 (y := 2 * (54764 / 1000000 : ℝ)) (by norm_num)
+        have hNum : ((1 + 1000000 / 18278707 : ℝ) / (1 - 1000000 / 18278707 : ℝ)) <
+            1 + (2 * (54764 / 1000000)) + (2 * (54764 / 1000000)) ^ 2 / 2 +
+            (2 * (54764 / 1000000)) ^ 3 / 6 + (2 * (54764 / 1000000)) ^ 4 / 24 +
+            (2 * (54764 / 1000000)) ^ 5 / 120 := by norm_num
+        linarith
+      linarith
+    · -- 54764 / 1000000 < atanhR (1 / 18)
+      unfold atanhR
+      have hLog : 2 * (54764 / 1000000 : ℝ) < Real.log ((1 + 1 / 18 : ℝ) / (1 - 1 / 18 : ℝ)) := by
+        rw [Real.lt_log_iff_exp_lt (by norm_num)]
+        have hExp := exp_le_taylor6_err (y := 2 * (54764 / 1000000 : ℝ)) (by norm_num) (by norm_num)
+        have hNum :
+            1 + (2 * (54764 / 1000000)) + (2 * (54764 / 1000000)) ^ 2 / 2 +
+            (2 * (54764 / 1000000)) ^ 3 / 6 + (2 * (54764 / 1000000)) ^ 4 / 24 +
+            (2 * (54764 / 1000000)) ^ 5 / 120 + (2 * (54764 / 1000000)) ^ 6 * (7 / 4320) <
+            ((1 + 1 / 18 : ℝ) / (1 - 1 / 18 : ℝ)) := by norm_num
+        linarith
+      linarith
+  · refine ⟨?_, ?_, ?_, ?_⟩
     · unfold atanhR
       have hSimp : 2 * ((1 / 2 : ℝ) * Real.log ((1 + 1 / 24) / (1 - 1 / 24))) =
           Real.log (25 / 23) := by
@@ -1324,7 +1761,23 @@ theorem thm_htsc_gks_dobrushin_potts_and_bethe_critical_brackets :
       rw [hSimp]
       exact Real.log_lt_log (by norm_num) (by norm_num)
     · exact Real.log_lt_log (by norm_num) (by norm_num)
-    · exact Real.log_lt_log (by norm_num) (by norm_num)
+    · -- Real.log (1 + 3 / (18278707 / 1000000 - 1)) < 160097 / 1000000
+      rw [Real.log_lt_iff_lt_exp (by norm_num)]
+      have hExp := exp_ge_taylor6 (y := (160097 / 1000000 : ℝ)) (by norm_num)
+      have hNum : (1 + 3 / (18278707 / 1000000 - 1 : ℝ)) <
+          1 + (160097 / 1000000) + (160097 / 1000000) ^ 2 / 2 +
+          (160097 / 1000000) ^ 3 / 6 + (160097 / 1000000) ^ 4 / 24 +
+          (160097 / 1000000) ^ 5 / 120 := by norm_num
+      linarith
+    · -- 160097 / 1000000 < Real.log (20 / 17)
+      rw [Real.lt_log_iff_exp_lt (by norm_num)]
+      have hExp := exp_le_taylor6_err (y := (160097 / 1000000 : ℝ)) (by norm_num) (by norm_num)
+      have hNum :
+          1 + (160097 / 1000000) + (160097 / 1000000) ^ 2 / 2 +
+          (160097 / 1000000) ^ 3 / 6 + (160097 / 1000000) ^ 4 / 24 +
+          (160097 / 1000000) ^ 5 / 120 + (160097 / 1000000) ^ 6 * (7 / 4320) <
+          (20 / 17 : ℝ) := by norm_num
+      linarith
 
 end HyperbolicTwoSystoleAndCoboundary
 end Work

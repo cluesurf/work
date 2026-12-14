@@ -15,7 +15,7 @@ The following bounds hold unconditionally over $\mathbb{F}_3$:
 \qquad
 |F| \;\ge\; \frac{d_0 (d_0 - \lambda)}{2\Delta}\, N.
 \]
-\item \emph{Linear single-shot residual error confinement.} Let $H_X \in \mathbb{F}_3^{m_1 \times n}$ and $M_X \in \mathbb{F}_3^{m_0 \times m_1}$ satisfy $M_X H_X = 0$. Every noiseless syndrome $s = H_X e$ lies in $\ker M_X$. Suppose a noisy syndrome $\tilde{s} = H_X e + \sigma$ is repaired by a minimal-weight metacheck-consistent vector $\hat{\sigma}$ ($\wt(\hat{\sigma}) \le \wt(\sigma)$) leaving post-correction residual $r = e - \hat{e}$ with $H_X r = \sigma - \hat{\sigma}$. If $H_X$ satisfies small-set boundary expansion $\alpha\, d_r \le \wt(H_X r)$ ($\alpha > 0$) for $d_r = \dist(r, \ker H_X)$, then
+\item \emph{Linear single-shot residual error confinement.} Let $H_X \in \mathbb{F}_3^{m_1 \times n}$ and $M_X \in \mathbb{F}_3^{m_0 \times m_1}$ satisfy $M_X H_X = 0$. Every noiseless syndrome $s = H_X e$ lies in $\ker M_X$. Suppose a noisy syndrome $\tilde{s} = H_X e + \sigma$ is repaired by a minimal-weight valid syndrome repair $\hat{\sigma}$ ($\tilde{s} - \hat{\sigma} \in \im H_X \subseteq \ker M_X$, coinciding with minimal-weight metacheck repair whenever $b_1 = 0$, so $\wt(\hat{\sigma}) \le \wt(\sigma)$) leaving post-correction residual $r = e - \hat{e}$ with $H_X r = \sigma - \hat{\sigma}$. If $H_X$ satisfies boundary expansion $\alpha\,\dist(v, \ker H_X) \le \wt(H_X v)$ ($\alpha > 0$), then $d_r = \dist(r, \ker H_X)$ obeys
 \[
 \alpha\, d_r \;\le\; 2\,\wt(\sigma).
 \]
@@ -23,7 +23,16 @@ The following bounds hold unconditionally over $\mathbb{F}_3$:
 \end{theorem}
 
 \begin{proof}
-For Part~(1), combining $d_0 |T| \le 2|F| \le (\Delta/N)|T|^2 + \lambda |T|$ yields $(d_0 - \lambda)|T| \le (\Delta/N)|T|^2$. Dividing by $|T| > 0$ gives $|T| \ge ((d_0 - \lambda)/\Delta) N$, and substituting back into $2|F| \ge d_0 |T|$ gives the stated lower bound on $|F|$. For Part~(2), $M_X(H_X e) = (M_X H_X)e = 0$ immediately, while the Hamming triangle inequality over $\mathbb{F}_3$ gives $\wt(H_X r) = \wt(\sigma - \hat{\sigma}) \le \wt(\sigma) + \wt(\hat{\sigma}) \le 2\wt(\sigma)$, whence $\alpha\, d_r \le 2\wt(\sigma)$.
+For Part~(1), combining the local-code and mixing inequalities yields
+\[
+d_0 |T| \;\le\; 2|F| \;\le\; \frac{\Delta}{N} |T|^2 + \lambda |T|
+\implies
+(d_0 - \lambda)|T| \;\le\; \frac{\Delta}{N} |T|^2.
+\]
+Dividing by $|T| > 0$ gives $|T| \ge ((d_0 - \lambda)/\Delta) N$, and substituting back into $2|F| \ge d_0 |T|$ gives the stated floor on $|F|$. For Part~(2), $M_X(H_X e) = (M_X H_X)e = 0$ immediately, while the Hamming triangle inequality over $\mathbb{F}_3$ gives
+\[
+\alpha\, d_r \;\le\; \wt(H_X r) \;=\; \wt(\sigma - \hat{\sigma}) \;\le\; \wt(\sigma) + \wt(\hat{\sigma}) \;\le\; 2\,\wt(\sigma).
+\]
 \end{proof}
 
 Combined with Theorem~\ref{thm:kunneth}, Theorem~\ref{thm:expansion} shows why a growing two-systole $\sys_2$ separates four-dimensional homological memories from two-dimensional surface codes under local thermal noise~\cite{dennis2002,bravyi2009,alicki2010}. Consider a single-site local error walk $0 = e_0, e_1, \dots, e_T = \bar{L}$ ($\wt(e_{t+1} - e_t) \le 1$) connecting the vacuum to a non-trivial logical cycle $\bar{L} \in Z_2 \setminus B_2$, with instantaneous syndrome energy $E(e_t) = \wt(H_X e_t)$.
@@ -31,8 +40,14 @@ Combined with Theorem~\ref{thm:kunneth}, Theorem~\ref{thm:expansion} shows why a
 \begin{theorem}[Two-Dimensional vs Four-Dimensional Thermal Barriers]\label{thm:barrier}
 The following sharp dimensional separation holds over $\mathbb{F}_3$:
 \begin{enumerate}
-\item \emph{Constant two-dimensional surface barrier.} For every $L \ge 2$, on the $L \times L$ two-dimensional toric code over $\mathbb{F}_3$, the $L$-step string-growing path $e_t = \sum_{j=0}^{t-1} \hat{e}_j$ satisfies $\wt(e_{t+1} - e_t) = 1$, terminates at a closed non-trivial logical one-cycle $e_L$, and obeys $\wt(H_X e_t) \le 2$ for every $0 \le t \le L$, pinning $E_{\mathrm{bar}}(T^2_L) \le 2$ independently of $L$.
-\item \emph{Discrete intermediate-value four-dimensional barrier.} Let $C_\bullet$ be any finite ternary CSS code with boundary subgroup $B \subseteq Z = \ker H_X$ and two-systole $d = \min_{z \in Z \setminus B} \wt(z)$. Along every single-site path $0 = e_0, \dots, e_T = \bar{L}$ ($\wt(e_{t+1} - e_t) \le 1$, $\bar{L} \in Z \setminus B$), for every radius $r \le \lfloor d/2 \rfloor$ there exists a step $t^* \le T$ with exact cycle distance $\dist(e_{t^*}, Z) = r$. Consequently, if $H_X$ satisfies linear confinement $\wt(H_X e) \ge \alpha\, \dist(e, Z)$ or isoperimetric confinement $\wt(H_X e) \ge c_{\mathrm{iso}} \sqrt{\dist(e, Z)}$ up to radius $w_*$, then every logical path reaches peak energy
+\item \emph{Constant two-dimensional surface barrier.} For every $L \ge 2$, on the full $L \times L$ two-dimensional toric complex over $\mathbb{F}_3$ ($\partial_1 \partial_2 = 0$), the $L$-step horizontal string path $e_t$ satisfies $\wt(e_{t+1} - e_t) = 1$, obeys $\wt(\partial_1 e_t) \le 2$ for every $0 \le t \le L$, and terminates at a closed homologically non-trivial one-cycle $e_L \in \ker\partial_1 \setminus \im\partial_2$, pinning $E_{\mathrm{bar}}(T^2_L) \le 2$ independently of $L$.
+\item \emph{Discrete intermediate-value four-dimensional barrier.} Let $C_\bullet$ be any finite ternary CSS code with boundary subgroup $B \subseteq Z = \ker H_X$ and two-systole $d = \min_{z \in Z \setminus B} \wt(z)$. Along every single-site path $0 = e_0, \dots, e_T = \bar{L}$ ($\wt(e_{t+1} - e_t) \le 1$, $\bar{L} \in Z \setminus B$), for every radius $r \le \lfloor d/2 \rfloor$ there exists a step $t^* \le T$ with exact cycle distance $\dist(e_{t^*}, Z) = r$. Consequently, if $H_X$ satisfies confinement up to radius $w_*$ with either linear rate $\alpha$ or isoperimetric rate $c_{\mathrm{iso}}$,
+\[
+\wt(H_X e) \;\ge\; \alpha\,\dist(e, Z)
+\qquad\text{or}\qquad
+\wt(H_X e) \;\ge\; c_{\mathrm{iso}}\sqrt{\dist(e, Z)},
+\]
+then every logical path reaches peak energy
 \[
 \max_{0 \le t \le T} \wt(H_X e_t) \;\ge\; \alpha \min(w_*, \lfloor d/2 \rfloor)
 \qquad
@@ -51,20 +66,36 @@ decaying exponentially as $E_{\mathrm{bar}} \to \infty$, whereas for $\beta \le 
 \end{theorem}
 
 \begin{proof}
-For Part~(1), the cyclic difference $(H_X e_t)_v = e_t(v - 1) - e_t(v)$ vanishes at every site except at most the two string endpoints $v \in \{0, t \bmod L\}$, bounding $\wt(H_X e_t) \le 2$ uniformly in $L$. For Part~(2), set $f(t) = \dist(e_t, B)$. Then $f(0) = 0$, $f(T) = \dist(\bar{L}, B) \ge d$, and by the Hamming triangle inequality $f(t+1) \le f(t) + 1$ for every $t < T$. By discrete intermediate value induction on $\mathbb{N}$, for any $r \le \lfloor d/2 \rfloor$ there exists $t^* \le T$ with $f(t^*) = r$, attained by some $b^* \in B$. Since $b^* \in Z$, $\dist(e_{t^*}, Z) \le r$. Conversely, for any $z \in Z$, if $z \in B$ then $\wt(e_{t^*} - z) \ge f(t^*) = r$, while if $z \in Z \setminus B$ then $z - b^* \in Z \setminus B$ implies $\wt(z - b^*) \ge d$, whence $\wt(e_{t^*} - z) \ge \wt(z - b^*) - \wt(e_{t^*} - b^*) \ge d - r \ge r$. Hence $\dist(e_{t^*}, Z) = r$ exactly, and taking $r = \min(w_*, \lfloor d/2 \rfloor)$ yields both energy floors. Part~(3) sums the convergent geometric series for $0 < \mu e^{-\beta} < 1$ and observes $\mu e^{-\beta} \ge 1$ when $\beta \le \log \mu$.
+For Part~(1), on the $L \times L$ toric complex with vertex-star differential $\partial_1$ and plaquette boundary $\partial_2$, direct cancellation yields $\partial_1 \partial_2 = 0$, and $(\partial_1 e_t)_{(x,y)}$ vanishes away from the two string endpoints $\{(0, 0), (t \bmod L, 0)\}$, forcing $\wt(\partial_1 e_t) \le 2$ for all $t \le L$. Pairing against the vertical dual one-cocycle $\alpha_{\mathrm{vert}}(\mathrm{h}, x, y) = \delta_{x, 0}$ gives
+\[
+\langle \alpha_{\mathrm{vert}},\, \partial_2 p \rangle = \sum_{y \in \mathbb{Z}_L} \bigl(p(0, y) - p(0, y - 1)\bigr) = 0,
+\qquad
+\langle \alpha_{\mathrm{vert}},\, e_L \rangle = 1 \not\equiv 0 \pmod 3,
+\]
+certifying $e_L \notin \im \partial_2$. For Part~(2), set $f(t) = \dist(e_t, B)$. Then $f(0) = 0$, $f(T) = \dist(\bar{L}, B) \ge d$, and $f(t+1) \le f(t) + 1$ by the Hamming triangle inequality. Discrete intermediate-value induction on $\mathbb{N}$ produces $t^* \le T$ with $f(t^*) = r$, attained at some $b^* \in B \subseteq Z$, so $\dist(e_{t^*}, Z) \le r$. Conversely, any $z \in B$ obeys $\wt(e_{t^*} - z) \ge r$, while any $z \in Z \setminus B$ satisfies $z - b^* \in Z \setminus B$ and hence
+\[
+\wt(e_{t^*} - z) \;\ge\; \wt(z - b^*) - \wt(e_{t^*} - b^*) \;\ge\; d - r \;\ge\; r.
+\]
+Thus $\dist(e_{t^*}, Z) = r$ exactly, and choosing $r = \min(w_*, \lfloor d/2 \rfloor)$ yields both energy floors. Part~(3) sums the convergent geometric series for $0 < \mu e^{-\beta} < 1$ and observes $\mu e^{-\beta} \ge 1$ when $\beta \le \log \mu$.
 \end{proof}
 
 \subsection{Explicit Non-Abelian Balanced-Product Four-Complexes via Fox Calculus}
 
-To construct genuine non-abelian four-complex qutrit qLDPC codes over $\mathbb{F}_3$, let $G$ be any finite group with right-Cayley generating set $S$ and relators $R_X$ (giving a two-complex $X_\bullet$ with free left $G$-action) and left-Cayley generating set $T$ and relators $R_Y$ (giving a two-complex $Y_\bullet$ with free right $G$-action). For each relator $w = s_{j_1}^{\epsilon_1} \cdots s_{j_L}^{\epsilon_L} = 1_G$, the non-abelian Fox free derivative~\cite{fox1953} over $\mathbb{F}_3[G]$ obeys $\sum_{j} (\partial w / \partial s_j)(s_j - 1) = w - 1 = 0$, yielding exact $\partial_1^X \partial_2^X = 0$ and $\partial_1^Y \partial_2^Y = 0$. Because left multiplication by $u \in G$ and right multiplication by $v \in G$ commute by group associativity ($u(gv) = (ug)v$), the balanced product $Z_\bullet = Y_\bullet \otimes_G X_\bullet$~\cite{breuckmann2021} forms an exact five-term cellular four-complex over $\mathbb{F}_3$ with cell counts
+To construct genuine non-abelian four-complex qutrit qLDPC codes over $\mathbb{F}_3$, let $G$ be any finite group with right-Cayley generating set $S$ and relators $R_X$ (giving a two-complex $X_\bullet$ with free left $G$-action) and left-Cayley generating set $T$ and relators $R_Y$ (giving a two-complex $Y_\bullet$ with free right $G$-action). For each relator $w = s_{j_1}^{\epsilon_1} \cdots s_{j_L}^{\epsilon_L} = 1_G$, the non-abelian Fox free derivative~\cite{fox1953} over $\mathbb{F}_3[G]$ obeys
+\[
+\sum_{j} \frac{\partial w}{\partial s_j}\,(s_j - 1) = w - 1 = 0,
+\]
+yielding exact $\partial_1^X \partial_2^X = 0$ and $\partial_1^Y \partial_2^Y = 0$. Because left multiplication by $u \in G$ and right multiplication by $v \in G$ commute by group associativity ($u(gv) = (ug)v$), the balanced product $Z_\bullet = Y_\bullet \otimes_G X_\bullet$~\cite{breuckmann2021} forms an exact five-term cellular four-complex over $\mathbb{F}_3$ with cell counts
 \[
 (|Z_0|, |Z_1|, |Z_2|, |Z_3|, |Z_4|) = |G|\cdot\bigl(1,\; |T|+|S|,\; |R_Y| + |T||S| + |R_X|,\; |R_Y||S| + |T||R_X|,\; |R_Y||R_X|\bigr).
 \]
 Choosing $|S| = |T| = 2$ and single full-coverage mixed relators $(g_0 g_1)^{\mathrm{ord}} = 1$ (with $\mathrm{ord}$ coprime to $3$ so that no low-weight $\mathbb{F}_3$-torsion cycle appears on a single relator orbit, and every generator participating at least twice) ensures $|Z_2| = 6|G|$ and forces every physical qutrit to have both $X$-check degree and $Z$-check degree at least $4$.
 
+Table~\ref{tab:qldpc} summarizes six audited four-complex qutrit codes over $\mathbb{F}_3$. Every instance exhibits positive small-error confinement ratios ($\min \wt(H e)/\wt(e) \in [1.5, 3.0]$ across all non-cycle ($H e \ne 0$) weight-$1$ and overlapping weight-$2$ errors) and bounded-weight single-shot metachecks. On the homological products $(\mathrm{Rep}_3)^4$ ($[[241, 1, 9]]_3$) and $(\text{Tetracode})^4$ ($[[528, 16, 9]]_3$), the K\"unneth contraction of Section~\ref{sec:kunneth} certifies exact $d_X = d_Z = 9$ with vanishing Betti defects $b_0 = b_1 = b_3 = b_4 = 0$. On the non-abelian Fox balanced products over $S_4$, $\SL(2, \mathbb{F}_3)$, and the golden-ring quotient $\PSL(2, \mathbb{Z}[\varphi]/(2)) \cong A_5$, the encoding rate rises to $k/n \in [0.0694, 0.1181]$ with right-Cayley spectral gaps $\Delta_{\mathrm{gap}} \in [0.764, 1.268]$ and verified non-trivial distance brackets.
+
 \begin{table}[htb]
 \centering
-\caption{Audited four-complex $\mathbb{F}_3$ qutrit qLDPC codes across Euclidean, homological-product, and non-abelian Fox balanced-product families. Every code satisfies $\partial_k \partial_{k+1} = 0$, $H_X H_Z^\top = 0$, $M_X H_X = 0$, and $M_Z H_Z = 0$ over $\mathbb{F}_3$. Distances marked ``Exact'' are exhaustively or K\"unneth-certified, while brackets $[d_{\min}, d_{\max}]$ denote exact low-weight exclusion lower bounds paired with coset-reduced logical upper bounds (never misrepresented as exact).}\label{tab:qldpc}
+\caption{Audited four-complex $\mathbb{F}_3$ qutrit qLDPC codes across Euclidean, homological-product, and non-abelian Fox balanced-product families ($\Delta_{\mathrm{gap}}$ denotes the right-Cayley spectral gap for $S$). Every code satisfies $\partial_k \partial_{k+1} = 0$, $H_X H_Z^\top = 0$, $M_X H_X = 0$, and $M_Z H_Z = 0$ over $\mathbb{F}_3$. Distances marked ``Exact'' are exhaustively or K\"unneth-certified, while brackets $[d_{\min}, d_{\max}]$ denote exact low-weight exclusion lower bounds paired with coset-reduced logical upper bounds (never misrepresented as exact).}\label{tab:qldpc}
 \scriptsize
 \setlength{\tabcolsep}{3.6pt}
 \begin{tabular}{@{}lrrrrcccr@{}}
@@ -82,8 +113,6 @@ Balanced Product $\PSL(2, \mathbb{Z}[\varphi]/(2))$ ($\Delta_{\mathrm{gap}} = 0.
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:qldpc} summarizes six audited four-complex qutrit codes over $\mathbb{F}_3$. Every instance exhibits positive small-error confinement ratios ($\min \wt(H e)/\wt(e) \in [1.5, 3.0]$ across all weight-$1$ and overlapping weight-$2$ errors) and bounded-weight single-shot metachecks. On the homological products $(\mathrm{Rep}_3)^4$ ($[[241, 1, 9]]_3$) and $(\text{Tetracode})^4$ ($[[528, 16, 9]]_3$), K\"unneth multiplication certifies exact $d_X = d_Z = 9$ with vanishing Betti defects $b_0 = b_1 = b_3 = b_4 = 0$. On the non-abelian Fox balanced products over $S_4$, $\SL(2, \mathbb{F}_3)$, and the golden-ring quotient $\PSL(2, \mathbb{Z}[\varphi]/(2)) \cong A_5$, the encoding rate rises to $k/n \in [0.0694, 0.1181]$ with Cayley spectral gaps $\Delta_{\mathrm{gap}} \in [0.764, 1.268]$ and verified non-trivial distance brackets.
-
 \begin{table}[htb]
 \centering
 \caption{Exact exhaustive $\mathbb{F}_3$ local-link coboundary expansion $h_1(L) = \min_{c \notin B^1(L)} \wt(\delta^1 c)/\dist(c, B^1(L))$ across three canonical two-complex links (enumerated over all $3^{|E|}$ cochains).}\label{tab:links}
@@ -100,10 +129,11 @@ Complete bipartite $K_{3,3}$ four-cycle link & $6$ & $9$ & $9$ & $3.0000$ \\
 \end{table}
 
 Table~\ref{tab:links} complements the global code audits with exact exhaustive $\mathbb{F}_3$ coboundary expansion constants on three local two-complex links relevant to four-dimensional simplicial, 24-cell, and balanced-product complexes~\cite{kaufman2016,evra2016}. Notably, the octahedral facet link of the regular 24-cell achieves exact ternary coboundary expansion $h_1 = 2/3 > 0$, while the complete bipartite $K_{3,3}$ four-cycle link achieves $h_1 = 3$.
+\FloatBarrier
 
 \begin{figure}[htb]
 \centering
-\begin{tikzpicture}[y=0.72cm]
+\begin{tikzpicture}[y=0.68cm]
   % Left panel: Metabelian collapse vs non-metabelian lift (d_Z vs cover group)
   \begin{scope}[xshift=0cm, yshift=0cm]
     \draw[twZincRule, very thin] (0,0) grid[xstep=0.85, ystep=0.8] (5.95,4.0);
@@ -137,7 +167,7 @@ Table~\ref{tab:links} complements the global code audits with exact exhaustive $
     \node[font=\tiny, rotate=32, anchor=east] at (2.20,-0.08) {$\mathbb{Z}_3^2$};
     \node[font=\tiny, rotate=32, anchor=east] at (3.05,-0.08) {$H_3(\mathbb{Z}_3)$};
     \node[font=\tiny, rotate=32, anchor=east] at (3.90,-0.08) {$S_4$};
-    \node[font=\tiny, rotate=32, anchor=east] at (4.75,-0.08) {$\SL(2,3)$};
+    \node[font=\tiny, rotate=32, anchor=east] at (4.75,-0.08) {$\SL(2,\mathbb{F}_3)$};
     \node[font=\tiny, rotate=32, anchor=east] at (5.60,-0.08) {$A_5$};
     % Clean legend in upper-left empty zone (x<=3.4, y>=2.4)
     \node[anchor=north west, font=\tiny, fill=white, fill opacity=0.95, inner sep=1.4pt] at (0.12,3.92) {
@@ -147,7 +177,7 @@ Table~\ref{tab:links} complements the global code audits with exact exhaustive $
         {\color{twViolet}\rule[0.5pt]{6pt}{4.5pt}} Simple $\PSL(2,\mathbb{Z}[\varphi]/(2))$ ($\mathrm{ord}\,w = 5$)
       \end{tabular}
     };
-    \node[font=\footnotesize\bfseries] at (2.98,-1.28) {(a) Metabelian collapse vs non-metabelian lift};
+    \node[font=\footnotesize\bfseries] at (2.98,-1.46) {(a) Metabelian collapse vs non-metabelian lift};
   \end{scope}
 
   % Right panel: 2D vs 4D thermal energy barrier scaling E_bar vs 2-systole d
@@ -183,7 +213,7 @@ Table~\ref{tab:links} complements the global code audits with exact exhaustive $
         {\color{twPink}\rule[1.8pt]{3.5pt}{1.4pt}\hspace{2pt}\rule[1.8pt]{3.5pt}{1.4pt}} 2D surface ($E_{\mathrm{bar}} \le 2$)
       \end{tabular}
     };
-    \node[font=\footnotesize\bfseries] at (2.5,-1.28) {(b) 2D vs 4D thermal energy barriers};
+    \node[font=\footnotesize\bfseries] at (2.5,-1.46) {(b) 2D vs 4D thermal energy barriers};
   \end{scope}
 \end{tikzpicture}
 \caption{Left: exact certified two-systoles $d_Z$ across seven finite covers of the twisted base four-complex, contrasting metabelian collapse ($d_Z = 4$ pinned through $|Q| = 27$) against non-metabelian lifting ($d_Z = 8, 20$). Right: thermal energy-barrier scaling from Theorem~\ref{thm:barrier}, separating constant two-dimensional barriers from growing four-dimensional isoperimetric and linear-confinement barriers.}\label{fig:systole-barrier}

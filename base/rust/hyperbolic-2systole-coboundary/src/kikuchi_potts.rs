@@ -554,7 +554,7 @@ pub fn audit_coxeter_geometry() -> CoxeterGeometryAudit {
         exact_simple_4cycles_at_origin: simple_4cycles,
         exact_simple_6cycles_at_origin: simple_6cycles,
         t_no4_perron_eigenvalue,
-        t_no4_rational_cert_bound: 22987.0 / 1000.0,
+        t_no4_rational_cert_bound: 2298552.0 / 100000.0,
         t_no4_6_perron_eigenvalue,
     }
 }

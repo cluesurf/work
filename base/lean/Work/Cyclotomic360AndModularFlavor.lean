@@ -29,6 +29,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.NumberTheory.LSeries.PrimesInAP
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticReciprocity
@@ -274,8 +275,8 @@ theorem cyclotomic_360_eq_phi360_and_irreducible :
     rw [hphi_map_eq, Polynomial.natDegree_add_eq_left_of_natDegree_lt
       (by rw [Polynomial.natDegree_X_pow]; exact hlt_tail), Polynomial.natDegree_X_pow]
   have hEqQ : Polynomial.cyclotomic 360 ℚ = phi360Poly.map (algebraMap ℤ ℚ) :=
-    Polynomial.eq_of_monic_of_dvd_of_natDegree_le hmonic_phi hmonic_cyc hdvd
-      (by rw [hdeg_phi, hdeg_cyc])
+    (Polynomial.eq_of_monic_of_dvd_of_natDegree_le hmonic_cyc hmonic_phi hdvd
+      (by rw [hdeg_phi, hdeg_cyc])).symm
   have hEqZ : Polynomial.cyclotomic 360 ℤ = phi360Poly := by
     apply Polynomial.map_injective (algebraMap ℤ ℚ) (by intro a b h; exact Int.cast_injective h)
     rw [Polynomial.map_cyclotomic, hEqQ]
@@ -407,15 +408,15 @@ private theorem minkowski_generators_exact {R : Type*} [CommRing R] (s2 s5 : R)
   · ext i j
     fin_cases i <;> fin_cases j <;>
       simp [coxeterFacetReflection, minkowskiEta, Matrix.mul_apply, Fin.sum_univ_five] <;>
-      try (ring_nf; simp only [hs2]; ring)
+      try (ring_nf; try simp only [hs2]; ring)
   · ext i j
     fin_cases i <;> fin_cases j <;>
       simp [pellBoostSqrt2, minkowskiEta, Matrix.mul_apply, Fin.sum_univ_five] <;>
-      try (ring_nf; simp only [hs2]; ring)
+      try (ring_nf; try simp only [hs2]; ring)
   · ext i j
     fin_cases i <;> fin_cases j <;>
       simp [pellBoostSqrt5, minkowskiEta, Matrix.mul_apply, Fin.sum_univ_five] <;>
-      try (ring_nf; simp only [hs5]; ring)
+      try (ring_nf; try simp only [hs5]; ring)
 
 /-- Headline Theorem 1: Sparse 7-term cyclotomic polynomial `Φ_{360}(x)`, exact `ℚ`-irreducibility,
     exact divisibility `Φ_{360}(x) ∣ (x^{180} + 1) ∣ (x^{360} - 1)`, universal subring embeddings
@@ -558,7 +559,7 @@ private lemma exists_zmod_root_of_eval_zetaC_eq_zero {n : ℕ} (hn : 0 < n) (Q :
     rw [Nat.gcd_eq_right hdvd_k]
     have hk_pos : 0 < (p - 1) / n :=
       Nat.div_pos (Nat.le_of_dvd (Nat.sub_pos_of_lt hp.one_lt) hndvd) hn
-    exact Nat.div_eq_of_eq_mul_right hk_pos (by rw [mul_comm, hmul])
+    exact Nat.div_eq_of_eq_mul_left hk_pos (hmul.symm.trans (Nat.mul_comm _ _))
   have hu_prim : IsPrimitiveRoot (u : ZMod p) n := by
     refine ⟨?_, ?_⟩
     · calc (u : ZMod p) ^ n = ((u ^ n : (ZMod p)ˣ) : ZMod p) := (Units.val_pow_eq_pow_val u n).symm
@@ -795,7 +796,7 @@ theorem dvd_nine_of_zeta9_inCycField {n : ℕ} (hn : 0 < n) {α : ℂ}
     have hmul : (d : ZMod p) ^ 6 * (β ^ 6 + β ^ 3 + 1) = 0 := by
       simp only [β]
       field_simp [hd_ne]
-      exact hξ'
+      linear_combination hξ'
     exact (mul_eq_zero.mp hmul).resolve_left hd6
   have hβ9 : β ^ 9 = 1 := by
     have h1 : β ^ 9 - 1 = (β ^ 3 - 1) * (β ^ 6 + β ^ 3 + 1) := by ring
@@ -839,6 +840,8 @@ theorem dvd_nine_of_zeta9_inCycField {n : ℕ} (hn : 0 < n) {α : ℂ}
   have hp9_val : p % 9 = 4 := hp9
   omega
 
+private lemma not_isSquare_three_zmod5 : ¬ IsSquare (3 : ZMod 5) := by decide
+
 /-- Concrete prime witnesses ruling out the three maximal proper divisors `72`, `180`, `120` of `360`. -/
 private theorem concrete_divisor_obstruction_witnesses :
     (Nat.Prime 73 ∧ 72 ∣ (73 - 1) ∧ ¬ IsSquare (5 : ZMod 73)) ∧
@@ -852,7 +855,9 @@ private theorem concrete_divisor_obstruction_witnesses :
   · have : Fact (Nat.Prime 73) := ⟨hp73⟩
     have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
     intro hsq
-    have h5ne : (((5 : ℕ) : ℤ) : ZMod 73) ≠ 0 := by clear * -; decide
+    have h5ne : (((5 : ℕ) : ℤ) : ZMod 73) ≠ 0 := by
+      rw [Int.cast_natCast, Ne, ZMod.natCast_eq_zero_iff]
+      norm_num
     have hleg : legendreSym 73 ((5 : ℕ) : ℤ) = 1 :=
       (legendreSym.eq_one_iff 73 h5ne).mpr (by simpa using hsq)
     have hqr := legendreSym.quadratic_reciprocity (p := 73) (q := 5) (by decide) (by decide) (by decide)
@@ -860,14 +865,12 @@ private theorem concrete_divisor_obstruction_witnesses :
       rw [legendreSym.mod 5 ((73 : ℕ) : ℤ)]; norm_num
     have h35 : legendreSym 5 3 = -1 := by
       rw [legendreSym.eq_neg_one_iff]
-      intro ⟨r, hr⟩
-      have hno : ∀ x : ZMod 5, (3 : ZMod 5) ≠ x * x := by clear * -; decide
-      exact hno r hr
+      exact not_isSquare_three_zmod5
     rw [h5, h35, hleg] at hqr
     norm_num at hqr
   · have : Fact (Nat.Prime 181) := ⟨hp181⟩
     rw [ZMod.exists_sq_eq_two_iff (by decide)]
-    clear * -; decide
+    decide
 
 /-- Headline Theorem 2: Unconditional Field-Theoretic Conductor Minimality Obstruction.
     For EVERY `n ≥ 1`, if `ℚ(ζ_n)` contains simultaneously a primitive 9th root of unity (`ζ_9`),
@@ -970,10 +973,11 @@ private theorem mobiusS_fixed_and_deriv :
 private theorem mobiusST_fixed_and_deriv :
     mobiusST omegaC = omegaC ∧ HasDerivAt mobiusST (omegaC ^ 2) omegaC := by
   have h1 : omegaC + 1 = -omegaC ^ 2 := by linear_combination omegaC_sum
+  have hc : omegaC ^ 3 = 1 := omegaC_cube
   refine ⟨?_, ?_⟩
   · unfold mobiusST
     rw [div_eq_iff omegaC_add_one_ne_zero, h1]
-    linear_combination omegaC_cube
+    linear_combination hc
   · have hlin : HasDerivAt (fun τ : ℂ => τ + 1) (1 : ℂ) omegaC :=
       (hasDerivAt_id omegaC).add_const (1 : ℂ)
     have hd := (hasDerivAt_const omegaC (-1 : ℂ)).div hlin omegaC_add_one_ne_zero
@@ -981,13 +985,12 @@ private theorem mobiusST_fixed_and_deriv :
     rw [hfun]
     convert hd using 1
     have hsq : (omegaC + 1) ^ 2 = omegaC := by
-      rw [h1]; linear_combination omegaC * omegaC_cube
+      rw [h1]; linear_combination omegaC * hc
     rw [hsq]
     have hne : omegaC ≠ 0 := by
-      intro h; rw [h] at omegaC_cube; norm_num at omegaC_cube
+      intro h; rw [h] at hc; norm_num at hc
     field_simp [hne]
-    have hc := omegaC_cube
-    linear_combination -hc
+    linear_combination hc
 
 /-- Exact elliptic fixed-point stationarity: if `V : ℂ → ℝ` is real-differentiable at `τ = i`
     with `V(S(τ)) = V(τ)` on a neighborhood of `i`, then its real Fréchet derivative vanishes. -/
@@ -1002,9 +1005,11 @@ theorem stationary_at_i_of_S_invariant {V : ℂ → ℝ} {L : ℂ →L[ℝ] ℝ}
   have hCompEq : HasFDerivAt (V ∘ mobiusS) L Complex.I := hDiff.congr_of_eventuallyEq hInv
   have hLEq := hComp.unique hCompEq
   ext v
-  have hv := congrArg (fun f : ℂ →L[ℝ] ℝ => f v) hLEq
-  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.restrictScalars_apply,
-    ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul, mul_neg_one, map_neg] at hv
+  have hv : L (-v) = L v := by
+    have h0 := congrArg (fun f : ℂ →L[ℝ] ℝ => f v) hLEq
+    simpa [ContinuousLinearMap.comp_apply, ContinuousLinearMap.toSpanSingleton_apply,
+      smul_eq_mul] using h0
+  rw [map_neg] at hv
   simp only [zero_apply]
   linarith
 
@@ -1023,8 +1028,8 @@ theorem stationary_at_omega_of_ST_invariant {V : ℂ → ℝ} {L : ℂ →L[ℝ]
   have hStep : ∀ v : ℂ, L (omegaC ^ 2 * v) = L v := by
     intro v
     have hv := congrArg (fun f : ℂ →L[ℝ] ℝ => f v) hLEq
-    simpa [ContinuousLinearMap.comp_apply, ContinuousLinearMap.restrictScalars_apply,
-      ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul, mul_comm] using hv
+    simpa [ContinuousLinearMap.comp_apply, ContinuousLinearMap.toSpanSingleton_apply,
+      smul_eq_mul, mul_comm] using hv
   ext v
   have h1 : L (omegaC ^ 2 * v) = L v := hStep v
   have h2 : L (omegaC * v) = L v := by
@@ -1161,6 +1166,68 @@ private theorem z3NormalForm_invariant (V0 mSq c3r c3i c4 x y : ℝ) :
   unfold z3NormalForm
   rw [hR2, hRe3, hIm3]
 
+private lemma z3_deg4_hom_coeffs (a40 a31 a22 a13 a04 : ℝ)
+    (hInv4 : ∀ x y : ℝ,
+      a40 * z3RotX x y ^ 4 + a31 * z3RotX x y ^ 3 * z3RotY x y +
+        a22 * z3RotX x y ^ 2 * z3RotY x y ^ 2 + a13 * z3RotX x y * z3RotY x y ^ 3 +
+        a04 * z3RotY x y ^ 4 =
+      a40 * x ^ 4 + a31 * x ^ 3 * y + a22 * x ^ 2 * y ^ 2 + a13 * x * y ^ 3 + a04 * y ^ 4) :
+    a40 = a04 ∧ a22 = 2 * a40 ∧ a31 = 0 ∧ a13 = 0 := by
+  set s : ℝ := Real.sqrt 3
+  have hs2 : s ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hd4_10 := hInv4 1 0
+  have hd4_01 := hInv4 0 1
+  have hd4_11 := hInv4 1 1
+  have hd4_1m1 := hInv4 1 (-1)
+  have hd4_21 := hInv4 2 1
+  dsimp only [z3RotX, z3RotY] at hd4_10 hd4_01 hd4_11 hd4_1m1 hd4_21
+  have h4_10 : -15 * a40 - s * a31 + 3 * a22 - 3 * s * a13 + 9 * a04 = 0 := by
+    linear_combination 16 * hd4_10 - (a22 - s * a13 + (3 + s ^ 2) * a04) * hs2
+  have h4_01 : 9 * a40 + 3 * s * a31 + 3 * a22 + s * a13 - 15 * a04 = 0 := by
+    linear_combination 16 * hd4_01 - ((3 + s ^ 2) * a40 + s * a31 + a22) * hs2
+  have h4_11 : (12 + 16 * s) * a40 + (-24 - 4 * s) * a31 - 12 * a22 +
+      (-24 + 4 * s) * a13 + (12 - 16 * s) * a04 = 0 := by
+    linear_combination 16 * hd4_11 -
+      ((9 + 4 * s + s ^ 2) * a40 + (-3 - 2 * s - s ^ 2) * a31 + (1 + s ^ 2) * a22 +
+        (-3 + 2 * s - s ^ 2) * a13 + (9 - 4 * s + s ^ 2) * a04) * hs2
+  have h4_1m1 : (12 - 16 * s) * a40 + (24 - 4 * s) * a31 - 12 * a22 +
+      (24 + 4 * s) * a13 + (12 + 16 * s) * a04 = 0 := by
+    linear_combination 16 * hd4_1m1 -
+      ((9 - 4 * s + s ^ 2) * a40 + (3 - 2 * s + s ^ 2) * a31 + (1 + s ^ 2) * a22 +
+        (3 + 2 * s + s ^ 2) * a13 + (9 + 4 * s + s ^ 2) * a04) * hs2
+  have h4_21 : (-159 + 56 * s) * a40 + (-192 - 37 * s) * a31 + (-21 + 24 * s) * a22 +
+      (-48 - 23 * s) * a13 + (201 - 104 * s) * a04 = 0 := by
+    linear_combination 16 * hd4_21 -
+      ((27 + 8 * s + s ^ 2) * a40 + (-24 - 11 * s - 2 * s ^ 2) * a31 +
+        (13 + 12 * s + 4 * s ^ 2) * a22 + (-6 - 4 * s - 8 * s ^ 2) * a13 +
+        (72 - 32 * s + 16 * s ^ 2) * a04) * hs2
+  have h4_diff1 : -24 * (a40 - a04) - 4 * s * (a31 + a13) = 0 := by linarith
+  have h4_diff2 : 32 * s * (a40 - a04) - 48 * (a31 + a13) = 0 := by linarith
+  have h31_add_13 : a31 + a13 = 0 := by
+    have hcomb : -48 * (a31 + a13) = 0 := by
+      linear_combination s * h4_diff1 + (3 / 4 : ℝ) * h4_diff2 + 4 * (a31 + a13) * hs2
+    linarith
+  have ha40 : a40 = a04 := by
+    have hcomb : -24 * (a40 - a04) = 0 := by
+      linear_combination h4_diff1 + 4 * s * h31_add_13
+    linarith
+  have h13_eq : a13 = -a31 := by linarith
+  have hrel_22 : 3 * (a22 - 2 * a40) = -2 * s * a31 := by
+    rw [ha40, h13_eq] at h4_10
+    linarith
+  have h21_red : (-21 + 24 * s) * (a22 - 2 * a40) + (-144 - 14 * s) * a31 = 0 := by
+    rw [ha40, h13_eq] at h4_21
+    linarith
+  have ha31 : a31 = 0 := by
+    have hcomb : -576 * a31 = 0 := by
+      linear_combination 3 * h21_red - (-21 + 24 * s) * hrel_22 + 48 * a31 * hs2
+    linarith
+  have ha13 : a13 = 0 := by linarith
+  have ha22 : a22 = 2 * a40 := by
+    rw [ha31] at hrel_22
+    linarith
+  exact ⟨ha40, ha22, ha31, ha13⟩
+
 /-- Exact uniqueness of the `ℤ_3`-invariant degree-`≤ 4` normal form: any real polynomial
     `P` of degree `≤ 4` obeying `P(ω u) = P(u)` for all `u = (x, y) ∈ ℝ²` MUST have
     `a1 = b1 = 0`, `a20 = a02` and `a11 = 0` (exact isotropic Hessian),
@@ -1202,110 +1269,82 @@ theorem z3_invariant_poly_deg4_normal_form (P : RealPolyDeg4)
     have hm2 := hScale (-2)
     have hp2 := hScale 2
     refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
-  have hs3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  have hs3_3 : Real.sqrt 3 ^ 3 = 3 * Real.sqrt 3 := by rw [pow_succ, hs3, mul_comm]
-  have hs3_4 : Real.sqrt 3 ^ 4 = 9 := by
-    rw [show (4 : ℕ) = 2 * 2 by rfl, pow_mul, hs3]; norm_num
-  have hs3_pos : 0 < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
-  have hs3_ne : Real.sqrt 3 ≠ 0 := ne_of_gt hs3_pos
-  -- Degree 1: test (1, 0) and (0, 1)
+  set s : ℝ := Real.sqrt 3
+  have hs2 : s ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  -- Degree 1: (1, 0) and (0, 1)
   have hd1_10 := (hHom 1 0).1
   have hd1_01 := (hHom 0 1).1
   dsimp only [z3RotX, z3RotY] at hd1_10 hd1_01
+  change P.a1 * (-(1 / 2) * 1 - s / 2 * 0) + P.b1 * (s / 2 * 1 - 1 / 2 * 0) =
+    P.a1 * 1 + P.b1 * 0 at hd1_10
+  change P.a1 * (-(1 / 2) * 0 - s / 2 * 1) + P.b1 * (s / 2 * 0 - 1 / 2 * 1) =
+    P.a1 * 0 + P.b1 * 1 at hd1_01
+  have h1_10 : -3 * P.a1 + s * P.b1 = 0 := by linear_combination 2 * hd1_10
+  have h1_01 : -s * P.a1 - 3 * P.b1 = 0 := by linear_combination 2 * hd1_01
   have ha1 : P.a1 = 0 := by
-    have hcomb : (3 : ℝ) * P.a1 = 0 := by
-      linear_combination -2 * hd1_10 - 2 * (Real.sqrt 3 / 3) * hd1_01 + (P.a1 / 3) * hs3
+    have hcomb : -12 * P.a1 = 0 := by
+      linear_combination 3 * h1_10 + s * h1_01 + P.a1 * hs2
     linarith
   have hb1 : P.b1 = 0 := by
-    rw [ha1] at hd1_10
-    have hmul : Real.sqrt 3 * P.b1 = 0 := by linarith
-    exact (mul_eq_zero.mp hmul).resolve_left hs3_ne
-  -- Degree 2: test (1, 0) and (0, 1)
-  have hd2_10 := (hHom 1 0).2.1
-  have hd2_01 := (hHom 0 1).2.1
-  dsimp only [z3RotX, z3RotY] at hd2_10 hd2_01
-  have heq2_10 : (-3 * P.a20 + 3 * P.a02) - Real.sqrt 3 * P.a11 = 0 := by
-    linear_combination 4 * hd2_10 - P.a02 * hs3
-  have heq2_01 : (3 * P.a20 - 3 * P.a02) - Real.sqrt 3 * P.a11 = 0 := by
-    linear_combination 4 * hd2_01 - P.a20 * hs3
-  have ha11 : P.a11 = 0 := by
-    have hmul : Real.sqrt 3 * P.a11 = 0 := by linarith
-    exact (mul_eq_zero.mp hmul).resolve_left hs3_ne
-  have ha20 : P.a20 = P.a02 := by
-    rw [ha11] at heq2_10
+    rw [ha1] at h1_01
     linarith
-  -- Degree 3: test (1, 0) and (0, 1)
+  -- Degree 2: (1, 0) and (1, 1)
+  have hd2_10 := (hHom 1 0).2.1
+  have hd2_11 := (hHom 1 1).2.1
+  dsimp only [z3RotX, z3RotY] at hd2_10 hd2_11
+  change P.a20 * (-(1 / 2) * 1 - s / 2 * 0) ^ 2 +
+      P.a11 * (-(1 / 2) * 1 - s / 2 * 0) * (s / 2 * 1 - 1 / 2 * 0) +
+      P.a02 * (s / 2 * 1 - 1 / 2 * 0) ^ 2 =
+    P.a20 * 1 ^ 2 + P.a11 * 1 * 0 + P.a02 * 0 ^ 2 at hd2_10
+  change P.a20 * (-(1 / 2) * 1 - s / 2 * 1) ^ 2 +
+      P.a11 * (-(1 / 2) * 1 - s / 2 * 1) * (s / 2 * 1 - 1 / 2 * 1) +
+      P.a02 * (s / 2 * 1 - 1 / 2 * 1) ^ 2 =
+    P.a20 * 1 ^ 2 + P.a11 * 1 * 1 + P.a02 * 1 ^ 2 at hd2_11
+  have h2_10 : -3 * P.a20 - s * P.a11 + 3 * P.a02 = 0 := by
+    linear_combination 4 * hd2_10 - P.a02 * hs2
+  have h2_11 : 2 * s * P.a20 - 6 * P.a11 - 2 * s * P.a02 = 0 := by
+    linear_combination 4 * hd2_11 - (P.a20 - P.a11 + P.a02) * hs2
+  have ha11 : P.a11 = 0 := by
+    have hcomb : -24 * P.a11 = 0 := by
+      linear_combination 2 * s * h2_10 + 3 * h2_11 + 2 * P.a11 * hs2
+    linarith
+  have ha20 : P.a20 = P.a02 := by
+    rw [ha11] at h2_10
+    linarith
+  -- Degree 3: (1, 0) and (0, 1)
   have hd3_10 := (hHom 1 0).2.2.1
   have hd3_01 := (hHom 0 1).2.2.1
   dsimp only [z3RotX, z3RotY] at hd3_10 hd3_01
-  have h3_10 : (-9 * P.a30 - 3 * P.a12) + Real.sqrt 3 * (P.a21 + 3 * P.a03) = 0 := by
-    have h0 := congrArg (8 * ·) hd3_10
-    ring_nf at h0; simp only [hs3_3, hs3] at h0; linarith
-  have h3_01 : (-3 * P.a21 - 9 * P.a03) - Real.sqrt 3 * (3 * P.a30 + P.a12) = 0 := by
-    have h0 := congrArg (8 * ·) hd3_01
-    ring_nf at h0; simp only [hs3_3, hs3] at h0; linarith
+  have h3_10 : (-9 * P.a30 - 3 * P.a12) + s * (P.a21 + 3 * P.a03) = 0 := by
+    have h0 : 8 * (P.a30 * (-(1 / 2) * 1 - s / 2 * 0) ^ 3 +
+        P.a21 * (-(1 / 2) * 1 - s / 2 * 0) ^ 2 * (s / 2 * 1 - 1 / 2 * 0) +
+        P.a12 * (-(1 / 2) * 1 - s / 2 * 0) * (s / 2 * 1 - 1 / 2 * 0) ^ 2 +
+        P.a03 * (s / 2 * 1 - 1 / 2 * 0) ^ 3 -
+        (P.a30 * 1 ^ 3 + P.a21 * 1 ^ 2 * 0 + P.a12 * 1 * 0 ^ 2 + P.a03 * 0 ^ 3)) = 0 := by
+      linear_combination 8 * hd3_10
+    linear_combination h0 + (P.a12 - P.a03 * s) * hs2
+  have h3_01 : (-3 * P.a21 - 9 * P.a03) - s * (3 * P.a30 + P.a12) = 0 := by
+    have h0 : 8 * (P.a30 * (-(1 / 2) * 0 - s / 2 * 1) ^ 3 +
+        P.a21 * (-(1 / 2) * 0 - s / 2 * 1) ^ 2 * (s / 2 * 0 - 1 / 2 * 1) +
+        P.a12 * (-(1 / 2) * 0 - s / 2 * 1) * (s / 2 * 0 - 1 / 2 * 1) ^ 2 +
+        P.a03 * (s / 2 * 0 - 1 / 2 * 1) ^ 3 -
+        (P.a30 * 0 ^ 3 + P.a21 * 0 ^ 2 * 1 + P.a12 * 0 * 1 ^ 2 + P.a03 * 1 ^ 3)) = 0 := by
+      linear_combination 8 * hd3_01
+    linear_combination h0 + (P.a21 + P.a30 * s) * hs2
   have ha12 : P.a12 = -3 * P.a30 := by
     have hcomb : -12 * (3 * P.a30 + P.a12) = 0 := by
-      linear_combination 3 * h3_10 + Real.sqrt 3 * h3_01 - (3 * P.a30 + P.a12) * hs3
+      linear_combination 3 * h3_10 + s * h3_01 + (3 * P.a30 + P.a12) * hs2
     linarith
   have ha21 : P.a21 = -3 * P.a03 := by
     rw [ha12] at h3_01
     linarith
-  -- Degree 4: test (1, 0), (0, 1), (1, 1), (1, -1)
-  have hd4_10 := (hHom 1 0).2.2.2
-  have hd4_01 := (hHom 0 1).2.2.2
-  have hd4_11 := (hHom 1 1).2.2.2
-  have hd4_1m1 := (hHom 1 (-1)).2.2.2
-  dsimp only [z3RotX, z3RotY] at hd4_10 hd4_01 hd4_11 hd4_1m1
-  have h4_10 : (-15 * P.a40 + 3 * P.a22 + 9 * P.a04) + Real.sqrt 3 * (-P.a31 - 3 * P.a13) = 0 := by
-    have h0 := congrArg (16 * ·) hd4_10
-    ring_nf at h0; simp only [hs3_4, hs3_3, hs3] at h0; linarith
-  have h4_01 : (9 * P.a40 + 3 * P.a22 - 15 * P.a04) + Real.sqrt 3 * (3 * P.a31 + P.a13) = 0 := by
-    have h0 := congrArg (16 * ·) hd4_01
-    ring_nf at h0; simp only [hs3_4, hs3_3, hs3] at h0; linarith
-  have h4_11' : (-6 * P.a40 + 6 * P.a22 - 6 * P.a04) +
-      Real.sqrt 3 * (-6 * P.a31 + 6 * P.a13) +
-      (12 * P.a40 - 12 * P.a04) * Real.sqrt 3 + (-24 * P.a31 - 24 * P.a13) = 0 := by
-    have h0 := congrArg (16 * ·) hd4_11
-    ring_nf at h0; simp only [hs3_4, hs3_3, hs3] at h0; linarith
-  have h4_1m1' : (-6 * P.a40 + 6 * P.a22 - 6 * P.a04) +
-      Real.sqrt 3 * (-6 * P.a31 + 6 * P.a13) -
-      (12 * P.a40 - 12 * P.a04) * Real.sqrt 3 - (-24 * P.a31 - 24 * P.a13) = 0 := by
-    have h0 := congrArg (16 * ·) hd4_1m1
-    ring_nf at h0; simp only [hs3_4, hs3_3, hs3] at h0; linarith
-  have h4_sum : (-6 * P.a40 + 6 * P.a22 - 6 * P.a04) + Real.sqrt 3 * (2 * P.a31 - 2 * P.a13) = 0 := by
-    linarith
-  have h4_even : (-6 * P.a40 + 6 * P.a22 - 6 * P.a04) +
-      Real.sqrt 3 * (-6 * P.a31 + 6 * P.a13) = 0 := by
-    linarith
-  have h4_odd : (12 * P.a40 - 12 * P.a04) * Real.sqrt 3 + (-24 * P.a31 - 24 * P.a13) = 0 := by
-    linarith
-  have h31_eq_13 : P.a31 = P.a13 := by
-    have hmul : 8 * Real.sqrt 3 * (P.a31 - P.a13) = 0 := by linarith
-    have hdiff : P.a31 - P.a13 = 0 := (mul_eq_zero.mp hmul).resolve_left (by positivity)
-    linarith
-  have h22_avg : P.a22 = P.a40 + P.a04 := by
-    rw [h31_eq_13] at h4_sum
-    linarith
-  have h4_10' : (-12 * P.a40 + 12 * P.a04) - 4 * Real.sqrt 3 * P.a13 = 0 := by
-    rw [h22_avg, h31_eq_13] at h4_10
-    linarith
-  have h4_odd' : 12 * Real.sqrt 3 * (P.a40 - P.a04) - 48 * P.a13 = 0 := by
-    rw [h31_eq_13] at h4_odd
-    linarith
-  have ha13 : P.a13 = 0 := by
-    have hcomb : -60 * P.a13 = 0 := by
-      linear_combination Real.sqrt 3 * h4_10' + h4_odd' + 4 * P.a13 * hs3
-    linarith
-  have ha31 : P.a31 = 0 := by rw [h31_eq_13, ha13]
-  have ha40 : P.a40 = P.a04 := by
-    rw [ha13] at h4_10'
-    linarith
-  have ha22 : P.a22 = 2 * P.a40 := by rw [h22_avg, ha40]; ring
+  -- Degree 4 via dedicated lemma
+  obtain ⟨ha40, ha22, ha31, ha13⟩ :=
+    z3_deg4_hom_coeffs P.a40 P.a31 P.a22 P.a13 P.a04 (fun x y => (hHom x y).2.2.2)
   refine ⟨ha1, hb1, ha20, ha11, ha12, ha21, ha40, ha22, ha31, ha13, ?_⟩
   intro x y
   unfold RealPolyDeg4.eval z3NormalForm
-  rw [ha1, hb1, ha20, ha11, ha12, ha21, ha40, ha22, ha31, ha13]
+  rw [ha1, hb1, ha20, ha11, ha12, ha21, ha22, ha40, ha31, ha13]
   ring
 
 /-- Polar lower envelope and pure-cubic instability lemma:
@@ -1469,17 +1508,29 @@ private theorem radialEnvelopeDeriv_hasDerivAt (mSq γ c4 r : ℝ) :
   ring
 
 private theorem tachyonicRadius_hasDerivAt {γ c4 μSq : ℝ}
-    (hγ : 0 ≤ γ) (hc4 : 0 < c4) (hμ : 0 < μSq) :
+    (_hγ : 0 ≤ γ) (hc4 : 0 < c4) (hμ : 0 < μSq) :
     HasDerivAt (tachyonicRadius γ c4)
       (2 / Real.sqrt (9 * γ ^ 2 + 32 * c4 * μSq)) μSq := by
   have hD_pos : 0 < 9 * γ ^ 2 + 32 * c4 * μSq := by positivity
   have hlin : HasDerivAt (fun x : ℝ => 9 * γ ^ 2 + 32 * c4 * x) (32 * c4) μSq := by
-    have h0 := ((hasDerivAt_id μSq).const_mul (32 * c4)).const_add (9 * γ ^ 2)
-    convert h0 using 1
-    ring
+    have h0 : HasDerivAt (fun x : ℝ => 9 * γ ^ 2 + 32 * c4 * x) (32 * c4 * 1) μSq :=
+      ((hasDerivAt_id μSq).const_mul (32 * c4)).const_add (9 * γ ^ 2)
+    rw [mul_one] at h0
+    exact h0
   have hsqrt : HasDerivAt (fun x : ℝ => Real.sqrt (9 * γ ^ 2 + 32 * c4 * x))
-      (32 * c4 / (2 * Real.sqrt (9 * γ ^ 2 + 32 * c4 * μSq))) μSq :=
-    hlin.sqrt (ne_of_gt hD_pos)
+      (32 * c4 / (2 * Real.sqrt (9 * γ ^ 2 + 32 * c4 * μSq))) μSq := by
+    have hfn : (fun x : ℝ => Real.sqrt (9 * γ ^ 2 + 32 * c4 * x)) =
+        (fun x : ℝ => (9 * γ ^ 2 + 32 * c4 * x) ^ (1 / 2 : ℝ)) := by
+      ext x; exact Real.sqrt_eq_rpow _
+    rw [hfn]
+    have hrp := hlin.rpow_const (p := (1 / 2 : ℝ)) (Or.inl (ne_of_gt hD_pos))
+    convert hrp using 1
+    have hpow : (9 * γ ^ 2 + 32 * c4 * μSq) ^ ((1 / 2 : ℝ) - 1) =
+        (Real.sqrt (9 * γ ^ 2 + 32 * c4 * μSq))⁻¹ := by
+      rw [show (1 / 2 : ℝ) - 1 = -(1 / 2 : ℝ) by norm_num,
+        Real.rpow_neg (le_of_lt hD_pos), ← Real.sqrt_eq_rpow]
+    rw [hpow]
+    ring
   have hnum := hsqrt.const_add (3 * γ)
   have hdiv := hnum.div_const (8 * c4)
   have hfun : tachyonicRadius γ c4 =
@@ -1516,7 +1567,7 @@ theorem thm_c360_tachyonic_bifurcation_and_fine_tuning_wall :
       γ ≤ (8 / 3 : ℝ) * c4 * rStar ∧ |mSq| ≤ 2 * c4 * rStar ^ 2 ∧
       (radialEnvelope V0 mSq γ c4 rStar ≤ V0 →
         γ ≤ 2 * c4 * rStar ∧ -2 * c4 * rStar ^ 2 ≤ mSq ∧ mSq ≤ c4 * rStar ^ 2)) ∧
-    (∀ V0 γ c4 μSq : ℝ, 0 ≤ γ → 0 < c4 → 0 < μSq →
+    (∀ γ c4 μSq : ℝ, 0 ≤ γ → 0 < c4 → 0 < μSq →
       let rStar := tachyonicRadius γ c4 μSq
       0 < rStar ∧
       radialEnvelopeDeriv (-μSq) γ c4 rStar = 0 ∧
@@ -1582,7 +1633,7 @@ theorem thm_c360_tachyonic_bifurcation_and_fine_tuning_wall :
     have hm_hi2 : mSq ≤ c4 * rStar ^ 2 := by nlinarith
     exact ⟨hγ2, hm_lo, hm_hi2⟩
   · -- Part 3: Exact tachyonic branch & logarithmic sensitivity
-    intro V0 γ c4 μSq hγ hc4 hμ
+    intro γ c4 μSq hγ hc4 hμ
     set D : ℝ := Real.sqrt (9 * γ ^ 2 + 32 * c4 * μSq)
     have hD_pos : 0 < D := Real.sqrt_pos.mpr (by positivity)
     have hD_sq : D ^ 2 = 9 * γ ^ 2 + 32 * c4 * μSq := Real.sq_sqrt (by positivity)
@@ -1716,6 +1767,16 @@ noncomputable def circulantA4 (Y : Fin 3 → ℂ) : Matrix (Fin 3) (Fin 3) ℂ :
     ![Y 2, Y 1, Y 0]
   ]
 
+private theorem rhoA4ST_explicit :
+    rhoA4ST = Matrix.of ![
+      ![-(1 / 3 : ℂ), (2 / 3 : ℂ) * omegaC, (2 / 3 : ℂ) * omegaSqC],
+      ![(2 / 3 : ℂ), -(1 / 3 : ℂ) * omegaC, (2 / 3 : ℂ) * omegaSqC],
+      ![(2 / 3 : ℂ), (2 / 3 : ℂ) * omegaC, -(1 / 3 : ℂ) * omegaSqC]
+    ] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [rhoA4ST, rhoA4S, rhoA4T, Matrix.mul_apply, Fin.sum_univ_three]
+
 -- Clean helper proving (rhoA4ST)^3 = 1 via explicit cube identity modulo omegaC^2 + omegaC + 1 = 0
 private theorem rhoA4ST_cube_eq_one : rhoA4ST * rhoA4ST * rhoA4ST = 1 := by
   have h1 : omegaSqC = omegaC ^ 2 := omegaC_sq.symm
@@ -1724,10 +1785,11 @@ private theorem rhoA4ST_cube_eq_one : rhoA4ST * rhoA4ST * rhoA4ST = 1 := by
   have h4 : omegaC ^ 4 = omegaC := by linear_combination omegaC * h3
   have h5 : omegaC ^ 5 = -1 - omegaC := by linear_combination omegaC ^ 2 * h3 + hsum
   have h6 : omegaC ^ 6 = 1 := by linear_combination (omegaC ^ 3 + 1) * h3
+  rw [rhoA4ST_explicit]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [rhoA4ST, rhoA4S, rhoA4T, Matrix.mul_apply, Fin.sum_univ_three, h1] <;>
-    try (ring_nf; simp only [h6, h5, h4, h3, hsum]; ring)
+    simp [Matrix.mul_apply, Fin.sum_univ_three, h1] <;>
+    (ring_nf; simp only [h6, h5, h4, h3, hsum]; ring)
 
 /-- Exact `τ = ω` weight-2 eigenvector characterization:
     `ρ_3(ST) Y = ω² Y ↔ Y = Y_0 (1, ω, -ω²/2)` (with `Y_0 = Y 0`). -/
@@ -1737,15 +1799,12 @@ theorem a4_omega_fixed_point_eigenvector_iff (Y : Fin 3 → ℂ) :
   have hsum : omegaC ^ 2 = -1 - omegaC := by linear_combination omegaC_sum
   have h3 : omegaC ^ 3 = 1 := omegaC_cube
   have h4 : omegaC ^ 4 = omegaC := by linear_combination omegaC * h3
+  rw [rhoA4ST_explicit]
   constructor
   · intro hEig
     have h0 := congrFun hEig 0
     have h1r := congrFun hEig 1
-    have h2r := congrFun hEig 2
-    simp only [rhoA4ST, rhoA4S, rhoA4T, Matrix.mulVec, dotProduct, Matrix.mul_apply,
-      Matrix.of_apply, Matrix.diagonal_apply, Fin.sum_univ_three, Fin.isValue,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-      Matrix.tail_cons, Pi.smul_apply, smul_eq_mul, h1, ↓reduceIte, Fin.reduceEq] at h0 h1r h2r
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, h1] at h0 h1r
     have e0 : -(1 / 3 : ℂ) * Y 0 + (2 / 3 : ℂ) * omegaC * Y 1 + (2 / 3 : ℂ) * omegaC ^ 2 * Y 2 =
         omegaC ^ 2 * Y 0 := by linear_combination h0
     have e1 : (2 / 3 : ℂ) * Y 0 - (1 / 3 : ℂ) * omegaC * Y 1 + (2 / 3 : ℂ) * omegaC ^ 2 * Y 2 =
@@ -1774,9 +1833,8 @@ theorem a4_omega_fixed_point_eigenvector_iff (Y : Fin 3 → ℂ) :
     rw [hEq]
     ext k
     fin_cases k <;>
-      simp [rhoA4ST, rhoA4S, rhoA4T, yOmegaVec, Matrix.mulVec, dotProduct, Matrix.mul_apply,
-        Fin.sum_univ_three, h1] <;>
-      try (ring_nf; simp only [h4, h3, hsum]; ring)
+      simp [yOmegaVec, Matrix.mulVec, dotProduct, Fin.sum_univ_three, h1] <;>
+      (ring_nf; simp only [h4, h3, hsum]; ring)
 
 /-- Exact rank-1 charged-lepton degeneracy, 2D massless kernel, `2 : 1 : 1` neutrino degeneracy,
     and flat-coupling circulant unitarity at `τ = ω`.
@@ -1798,8 +1856,8 @@ theorem thm_c360_a4_fixed_point_yukawa_degeneracy_and_selection_rule :
       M.mulVec ![1, -omegaC, 0] = 0 ∧
       M.mulVec ![1, 0, 2 * omegaSqC] = 0 ∧
       (let N := neutrinoWeinbergA4 Y
-       (Nᴴ * N).mulVec ![2 * omegaSqC, 2 * omegaC, -1] =
-         (9 * (Y0 * star Y0)) • ![2 * omegaSqC, 2 * omegaC, -1] ∧
+       (Nᴴ * N).mulVec ![2, 2 * omegaC, -omegaSqC] =
+         (9 * (Y0 * star Y0)) • ![2, 2 * omegaC, -omegaSqC] ∧
        (Nᴴ * N).mulVec ![1, -omegaC, 0] =
          ((9 / 4 : ℂ) * (Y0 * star Y0)) • ![1, -omegaC, 0] ∧
        (Nᴴ * N).mulVec ![1, omegaC, 4 * omegaSqC] =
@@ -1814,51 +1872,55 @@ theorem thm_c360_a4_fixed_point_yukawa_degeneracy_and_selection_rule :
   have h7 : omegaC ^ 7 = omegaC := by linear_combination omegaC * h6
   have h8 : omegaC ^ 8 = -1 - omegaC := by linear_combination omegaC ^ 2 * h6 + hsum
   have h9 : omegaC ^ 9 = 1 := by linear_combination (omegaC ^ 6 + omegaC ^ 3 + 1) * h3
-  have hconj1 : star omegaC = omegaSqC := omegaC_conj
-  have hconj2 : star omegaSqC = omegaC := by rw [← hconj1, star_star]
+  have hconj1 : starRingEnd ℂ omegaC = omegaC ^ 2 := by rw [← h1]; exact omegaC_conj
+  have hconj2 : starRingEnd ℂ omegaSqC = omegaC := by
+    have : star (star omegaC) = omegaC := star_star omegaC
+    rw [omegaC_conj] at this
+    exact this
   refine ⟨?_, a4_omega_fixed_point_eigenvector_iff, ?_⟩
   · refine ⟨?_, ?_, rhoA4ST_cube_eq_one, ?_, ?_⟩
     · ext i j; fin_cases i <;> fin_cases j <;>
         simp [rhoA4S, Matrix.mul_apply, Fin.sum_univ_three] <;> norm_num
+    · rw [rhoA4T, Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
+      ext i j; fin_cases i <;> fin_cases j <;>
+        simp [h1] <;>
+        (ring_nf; first | exact h3 | exact h6)
     · ext i j; fin_cases i <;> fin_cases j <;>
-        simp [rhoA4T, Matrix.mul_apply, Fin.sum_univ_three, h1] <;>
-        try (ring_nf; simp only [h6, h3]; ring)
+        simp [rhoA4S, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_three,
+          map_neg, map_div₀, map_ofNat] <;> norm_num
     · ext i j; fin_cases i <;> fin_cases j <;>
-        simp [rhoA4S, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_three] <;> norm_num
-    · ext i j; fin_cases i <;> fin_cases j <;>
-        simp [rhoA4T, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_three,
-          hconj1, hconj2, h1] <;>
-        try (ring_nf; simp only [h3]; ring)
+        simp [rhoA4T, Matrix.mul_apply, Fin.sum_univ_three, hconj1, h1] <;>
+        (ring_nf; try simp only [h6, h3])
   · intro Y0 g1 g2 g3 g3p
     refine ⟨?_, ?_, ?_, ?_, ?_, ⟨?_, ?_, ?_⟩, ?_⟩
     · simp [yOmegaVec, h1]; ring
     · simp [yOmegaVec, h1]; ring_nf; simp only [h3]; ring
     · simp [chargedLeptonMatrixA4, yOmegaVec, Matrix.det_fin_three, h1]
       ring_nf
-      simp only [h9, h8, h7, h6, h5, h4, h3, hsum]
+      simp only [h9, h6, h3]
       ring
     · ext k; fin_cases k <;>
         simp [chargedLeptonMatrixA4, yOmegaVec, Matrix.mulVec, dotProduct, Fin.sum_univ_three, h1] <;>
-        try (ring_nf; simp only [h9, h8, h7, h6, h5, h4, h3, hsum]; ring)
+        (ring_nf; try simp only [h5, h3, hsum]; ring)
     · ext k; fin_cases k <;>
         simp [chargedLeptonMatrixA4, yOmegaVec, Matrix.mulVec, dotProduct, Fin.sum_univ_three, h1] <;>
-        try (ring_nf; simp only [h9, h8, h7, h6, h5, h4, h3, hsum]; ring)
+        (ring_nf; try simp only [h8, h6, h5, h4, h3, hsum]; ring)
     · ext k; fin_cases k <;>
         simp [neutrinoWeinbergA4, yOmegaVec, Matrix.mulVec, dotProduct, Matrix.mul_apply,
-          Matrix.conjTranspose_apply, Fin.sum_univ_three, hconj1, hconj2, h1] <;>
-        try (ring_nf; simp only [h6, h5, h4, h3, hsum]; ring)
+          Matrix.conjTranspose_apply, Fin.sum_univ_three, hconj1, h1, map_ofNat] <;>
+        (ring_nf; try simp only [h8, h7, h6, h5, h4, h3, hsum]; ring)
     · ext k; fin_cases k <;>
         simp [neutrinoWeinbergA4, yOmegaVec, Matrix.mulVec, dotProduct, Matrix.mul_apply,
-          Matrix.conjTranspose_apply, Fin.sum_univ_three, hconj1, hconj2, h1] <;>
-        try (ring_nf; simp only [h6, h5, h4, h3, hsum]; ring)
+          Matrix.conjTranspose_apply, Fin.sum_univ_three, hconj1, h1, map_ofNat] <;>
+        (ring_nf; try simp only [h7, h6, h5, h4, h3, hsum]; ring)
     · ext k; fin_cases k <;>
         simp [neutrinoWeinbergA4, yOmegaVec, Matrix.mulVec, dotProduct, Matrix.mul_apply,
-          Matrix.conjTranspose_apply, Fin.sum_univ_three, hconj1, hconj2, h1] <;>
-        try (ring_nf; simp only [h6, h5, h4, h3, hsum]; ring)
+          Matrix.conjTranspose_apply, Fin.sum_univ_three, hconj1, h1, map_ofNat] <;>
+        (ring_nf; try simp only [h8, h7, h6, h5, h4, h3, hsum]; ring)
     · ext i j; fin_cases i <;> fin_cases j <;>
         simp [circulantA4, yOmegaVec, Matrix.mul_apply, Matrix.conjTranspose_apply,
-          Fin.sum_univ_three, hconj1, hconj2, h1] <;>
-        try (ring_nf; simp only [h6, h5, h4, h3, hsum]; ring)
+          Fin.sum_univ_three, hconj1, h1, map_ofNat] <;>
+        (ring_nf; try simp only [h6, h5, h4, h3, hsum]; ring)
 
 end Cyclotomic360AndModularFlavor
 end Work

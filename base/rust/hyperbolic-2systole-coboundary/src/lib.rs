@@ -136,8 +136,8 @@ mod tests {
         assert_eq!(g.total_2faces_4cycles_per_cell, 96);
         assert_eq!(g.total_3cliques_edges_per_cell, 96);
         assert_eq!(g.total_4cliques, 0);
-        assert!(g.exact_volume_growth_rate > 18.27 && g.exact_volume_growth_rate < 18.28);
-        assert!(g.t_no4_perron_eigenvalue < 22.987 && g.t_no4_perron_eigenvalue > 22.98);
+        assert!(g.exact_volume_growth_rate > 18.278707 && g.exact_volume_growth_rate < 18.278708);
+        assert!(g.t_no4_perron_eigenvalue < 22.98552 && g.t_no4_perron_eigenvalue > 22.9855);
         assert!(g.t_no4_6_perron_eigenvalue <= g.t_no4_perron_eigenvalue);
 
         // Classic Kikuchi (1951) 2D square Ising CVM validation: beta_c = 0.4122577...

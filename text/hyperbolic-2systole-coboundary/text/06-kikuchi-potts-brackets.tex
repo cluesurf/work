@@ -2,13 +2,20 @@
 
 We now determine rigorous critical-threshold brackets and self-consistent Kikuchi cluster-variational estimates for two ferromagnetic spin models on $G_{3434}$, fixing standard Hamiltonian normalizations explicitly to prevent convention ambiguity:
 \begin{itemize}
-\item \emph{Ising model ($q = 2$):} spins $\sigma_i \in \{-1, +1\}$ with Boltzmann weight $\exp\bigl(\beta \sum_{\langle i, j\rangle} \sigma_i \sigma_j\bigr)$, where $\beta_c^{\mathrm{Bethe}}(T_z) = \artanh(1/(z - 1))$.
-\item \emph{Three-state Potts model ($q = 3$):} spins $s_i \in \{0, 1, 2\}$ with Boltzmann weight $\exp\bigl(\beta \sum_{\langle i, j\rangle} \delta_{s_i, s_j}\bigr)$ (note that at $q = 2$, $\delta_{s_i, s_j} = \frac{1 + \sigma_i \sigma_j}{2}$ gives $\beta_{\mathrm{Potts}(2)} = 2\beta_{\mathrm{Ising}}$).
+\item \emph{Ising ($q = 2$):} $\sigma_i \in \{-1, +1\}$ with weight $\exp(\beta \sum_{\langle i, j\rangle} \sigma_i \sigma_j)$ and $\beta_c^{\mathrm{Bethe}}(T_z) = \artanh(1/(z - 1))$.
+\item \emph{Three-state Potts ($q = 3$):} $s_i \in \{0, 1, 2\}$ with weight $\exp(\beta \sum_{\langle i, j\rangle} \delta_{s_i, s_j})$ (at $q = 2$, $\beta_{\mathrm{Potts}(2)} = 2\beta_{\mathrm{Ising}}$).
 \end{itemize}
 
-A critical physical distinction separates two operations often conflated in discussions of loopy lattices. First, starting from a fixed vertex set (such as the ShortLex spanning tree $T_{\mathrm{lex}} \subset G_{3434}$, whose branching number equals $\lambda_{\mathrm{vol}}$) and \emph{adding} ferromagnetic edges to close four-cycles strictly increases all spin correlations by the Griffiths--Kelly--Sherman (GKS-II) inequality~\cite{griffiths1967,kelly1968} and therefore \emph{lowers} the critical inverse temperature: $\beta_c(G_{3434}) \le \beta_c(T_{\mathrm{lex}})$. Second, comparing two \emph{fixed-degree} $24$-regular graphs ($G_{3434}$ with $96$ four-cycles per vertex versus the loopless Bethe tree $T_{24}$), closing loops at fixed degree $z = 24$ reduces the self-avoiding walk branching rate from $23$ to $\mu_{\mathrm{SAW}} < 23$ and therefore \emph{raises} the Fisher-SAW susceptibility floor strictly above $\beta_c^{\mathrm{Bethe}}(T_{24})$~\cite{fisher1967,lyons1989}, exactly as observed on Euclidean lattices ($\mathbb{Z}^2$ and $\mathbb{Z}^4$) where $\beta_c^{\mathrm{Bethe}}(z) < \beta_c^{\mathrm{CVM}} < \beta_c^{\mathrm{exact}}$.
+A critical physical distinction separates two operations often conflated in discussions of loopy lattices. First, starting from a fixed vertex set (such as the ShortLex spanning tree $T_{\mathrm{lex}} \subset G_{3434}$) and \emph{adding} ferromagnetic edges to close four-cycles strictly increases all spin correlations by the Griffiths--Kelly--Sherman (GKS-II) inequality~\cite{griffiths1967,kelly1968} and therefore \emph{lowers} the critical inverse temperature: $\beta_c(G_{3434}) \le \beta_c(T_{\mathrm{lex}})$. Because the ShortLex normal-form language of the right-angled Coxeter group $W(\Gamma_{24})$ is regular, $T_{\mathrm{lex}}$ is a strongly connected finite-cone-type (periodic) tree whose branching number equals its exponential growth rate, $\mathrm{br}(T_{\mathrm{lex}}) = \mathrm{gr}(T_{\mathrm{lex}}) = \lambda_{\mathrm{vol}}$~\cite{lyons1989}. Second, comparing two \emph{fixed-degree} $24$-regular graphs ($G_{3434}$ with $96$ four-cycles per vertex versus the loopless Bethe tree $T_{24}$), closing loops at fixed degree $z = 24$ reduces the self-avoiding walk branching rate from $23$ to $\mu_{\mathrm{SAW}} < 23$ and therefore \emph{raises} the Fisher-SAW susceptibility floor strictly above $\beta_c^{\mathrm{Bethe}}(T_{24})$~\cite{fisher1967,lyons1989}, exactly as observed on Euclidean lattices ($\mathbb{Z}^2$ and $\mathbb{Z}^4$) where $\beta_c^{\mathrm{Bethe}}(z) < \beta_c^{\mathrm{CVM}} < \beta_c^{\mathrm{exact}}$.
 
-To secure a sharp rigorous lower bound on Gibbs uniqueness for both $q = 2$ and $q = 3$, we evaluate the exact Dobrushin interdependence constant $C_{0, j} = \sup_{\eta, \eta'} d_{\mathrm{TV}}(\gamma_0(\cdot \mid \eta), \gamma_0(\cdot \mid \eta'))$~\cite{dobrushin1968} when a single neighbor switches from state $0$ to state $1$. Writing $r = e^\beta > 1$ and letting $a, b > 0$ and $c \ge 0$ denote the exterior unnormalized weights on states $0$, $1$, and $\{2, \dots, q - 1\}$ (with $a \ge b$ by symmetry), the single-site Gibbs distributions are $P = (r a, b, c)/(r a + b + c)$ and $Q = (a, r b, c)/(a + r b + c)$, with exact total-variation distance $d_{\mathrm{TV}}(P, Q) = P_0 - Q_0$.
+To secure a sharp rigorous lower bound on Gibbs uniqueness for both $q = 2$ and $q = 3$, we evaluate the exact Dobrushin interdependence constant $C_{0, j} = \sup_{\eta, \eta'} d_{\mathrm{TV}}(\gamma_0(\cdot \mid \eta), \gamma_0(\cdot \mid \eta'))$~\cite{dobrushin1968} when a single neighbor switches from state $0$ to state $1$. Writing $r = e^\beta > 1$ and letting $a, b > 0$ and $c \ge 0$ denote the exterior unnormalized weights on states $0$, $1$, and $\{2, \dots, q - 1\}$ (with $a \ge b$ by symmetry), the single-site Gibbs distributions and total-variation distance are
+\[
+P = \frac{(r a, b, c)}{r a + b + c},
+\qquad
+Q = \frac{(a, r b, c)}{a + r b + c},
+\qquad
+d_{\mathrm{TV}}(P, Q) = P_0 - Q_0.
+\]
 
 \begin{theorem}[Dobrushin Potts Bounds and $\{3,4,3,4\}$ Critical Brackets]\label{thm:kikuchi}
 The following identities and inequalities hold unconditionally:
@@ -30,19 +37,36 @@ t^3 < \frac{t^3 + u}{d},
 \qquad
 \chi_4(t, 0) < \chi_4(t, u).
 \]
-\item \emph{Certified strict critical-bracket chains on $\{3,4,3,4\}$.} Combining Part~(1), Theorem~\ref{thm:coxeter} ($\mu_{\mathrm{SAW}} \le 22.987$ and $\lambda_{\mathrm{vol}} \in (18.27, 18.28)$), Fisher-SAW susceptibility domination, and Fortuin--Kasteleyn / GKS ShortLex spanning-tree comparison~\cite{lyons1989,grimmett2006} yields the strict chains
+\item \emph{Certified outward critical-bracket chains on $\{3,4,3,4\}$.} Combining Part~(1), Theorem~\ref{thm:coxeter} ($\mu_{\mathrm{SAW}} \le 22.98552$ and $18.278707 < \lambda_{\mathrm{vol}} < 18.278708$, so $1/\lambda_{\mathrm{vol}} < 1000000/18278707$), Fisher-SAW susceptibility domination, and Fortuin--Kasteleyn / GKS ShortLex spanning-tree comparison~\cite{lyons1989,grimmett2006} yields the valid outward chains
 \begin{align*}
-\artanh\!\left(\frac{1}{24}\right) < \artanh\!\left(\frac{1}{23}\right) < \artanh\!\left(\frac{1000}{22987}\right) &< \artanh\!\left(\frac{100}{1828}\right) < \artanh\!\left(\frac{1}{18}\right), \\
-2\artanh\!\left(\frac{1}{24}\right) < \ln\!\left(\frac{25}{22}\right) &< \ln\!\left(1 + \frac{3}{18.27 - 1}\right) < \ln\!\left(\frac{20}{17}\right).
+\artanh\!\left(\frac{1}{24}\right) < \artanh\!\left(\frac{1}{23}\right)
+&< 0.043533 < \artanh\!\left(\frac{100000}{2298552}\right) \\
+&< \artanh\!\left(\frac{1000000}{18278707}\right) < 0.054764 < \artanh\!\left(\frac{1}{18}\right), \\
+2\artanh\!\left(\frac{1}{24}\right) < \ln\!\left(\frac{25}{22}\right)
+&< \ln\!\left(1 + \frac{3}{18.278707 - 1}\right) < 0.160097 < \ln\!\left(\frac{20}{17}\right).
 \end{align*}
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-Part~(1) clears positive denominators $(r + 1)(r a + b + c)(a + r b + c)$ and factors the numerator directly into $(r - 1)(r(a - b)^2 + (r + 1)bc + c^2) \ge 0$, with equality iff $a = b$ and $c = 0$ (the $q = 2$ Ising saddle). For Part~(2), high-temperature loop expansion on the four-cycle gives partition denominator $d = 1 + t^3 u$ and exact pair numerators $t + t^2 u$, $t^2 + t u$, and $t^3 + u$. Subtracting $t d$, $t^2 d$, and $t^3 d$ leaves $t^2 u(1 - t^2) > 0$, $t u(1 - t^4) > 0$, and $u(1 - t^6) > 0$, whose weighted sum gives $\chi_4(t, u) > \chi_4(t, 0)$. For Part~(3), strict monotonicity of $\artanh(x) = \frac{1}{2}\ln\frac{1+x}{1-x}$ on $(0, 1)$ and $\ln$ on $(0, \infty)$ establishes every strict inequality directly from rational comparisons, while $2\artanh(1/24) = \ln(25/23) < \ln(25/22)$.
+Part~(1) clears positive denominators $(r + 1)(r a + b + c)(a + r b + c)$ and factors the numerator directly into $(r - 1)(r(a - b)^2 + (r + 1)bc + c^2) \ge 0$, with equality iff $a = b$ and $c = 0$ (the $q = 2$ Ising saddle). For Part~(2), high-temperature loop expansion on the four-cycle gives partition denominator $d = 1 + t^3 u$ and exact pair numerators $t + t^2 u$, $t^2 + t u$, and $t^3 + u$. Subtracting $t d$, $t^2 d$, and $t^3 d$ leaves $t^2 u(1 - t^2) > 0$, $t u(1 - t^4) > 0$, and $u(1 - t^6) > 0$, whose weighted sum gives $\chi_4(t, u) > \chi_4(t, 0)$. For Part~(3), strict monotonicity of $\artanh$ on $(0, 1)$ and $\ln$ on $(0, \infty)$ establishes every rational ordering, while degree-$6$ Taylor remainder bounds on $\exp(y)$ certify the explicit six-digit decimal enclosures $0.043533$, $0.054764$, and $0.160097$ directly.
 \end{proof}
 
-Notice how Part~(1) sharpens three-state Potts uniqueness dramatically: naive random-cluster domination by independent bond percolation at $p = 1 - e^{-\beta}$ yields only $\beta \ge -\ln(1 - 1/\mu_{\mathrm{SAW}}) \approx 0.04448$, whereas the algebraic Dobrushin SOS bound proves $\beta_c^{\mathrm{uniq}}(\text{Potts-}3, \{3,4,3,4\}) \ge 2\artanh(1/24) = 0.0833816$ (nearly double the percolation floor). On the upper side, stochastic domination $\mathrm{Perc}_{(e^\beta - 1)/(e^\beta + 2)}(T_{\mathrm{lex}}) \preceq_{\mathrm{st}} \mathrm{RC}_{1 - e^{-\beta}, 3}(T_{\mathrm{lex}}) \preceq_{\mathrm{st}} \mathrm{RC}_{1 - e^{-\beta}, 3}(G_{3434})$~\cite{grimmett2006} combined with Lyons' tree threshold $p_c(T_{\mathrm{lex}}) = 1/\lambda_{\mathrm{vol}}$~\cite{lyons1989} certifies $\beta_c(\text{Potts-}3, \{3,4,3,4\}) \le \ln(1 + 3/(\lambda_{\mathrm{vol}} - 1)) \le 0.160097$ and $\beta_c(\text{Ising}, \{3,4,3,4\}) \le \artanh(1/\lambda_{\mathrm{vol}}) \le 0.054764$.
+Notice how Part~(1) sharpens three-state Potts uniqueness dramatically: naive random-cluster domination by independent bond percolation at $p = 1 - e^{-\beta}$ yields only $-\ln(1 - 1/\mu_{\mathrm{SAW}}) \approx 0.04448$, whereas the algebraic Dobrushin SOS bound proves $\beta_c^{\mathrm{uniq}}(\text{Potts-}3, \{3,4,3,4\}) \ge 2\artanh(1/24) = 0.0833816$ (nearly double the percolation floor). On the upper side, random-cluster stochastic domination on $T_{\mathrm{lex}} \subset G_{3434}$~\cite{grimmett2006} combined with Lyons' threshold $p_c(T_{\mathrm{lex}}) = 1/\lambda_{\mathrm{vol}}$~\cite{lyons1989} gives
+\[
+\mathrm{Perc}_{(e^\beta - 1)/(e^\beta + 2)}(T_{\mathrm{lex}})
+\;\preceq_{\mathrm{st}}\;
+\mathrm{RC}_{1 - e^{-\beta}, 3}(T_{\mathrm{lex}})
+\;\preceq_{\mathrm{st}}\;
+\mathrm{RC}_{1 - e^{-\beta}, 3}(G_{3434}),
+\]
+which certifies the outward upper bounds on $\{3,4,3,4\}$:
+\[
+\beta_c^{\mathrm{Potts}\text{-}3} \;\le\; \ln\!\left(1 + \frac{3}{\lambda_{\mathrm{vol}} - 1}\right) \;<\; 0.160097,
+\qquad
+\beta_c^{\mathrm{Ising}} \;\le\; \artanh\!\left(\frac{1}{\lambda_{\mathrm{vol}}}\right) \;<\; 0.054764.
+\]
+Here Theorem~\ref{thm:coxeter} already certifies the six-digit Ising floor $0.043533 < \artanh(100000/2298552) \approx 0.0435331$ via $T_{\mathrm{no4}}$, and the Rust automaton $T_{\mathrm{no4,6}}$ refines the seventh digit to $\artanh(1/\lambda_{\mathrm{no4,6}}) \approx 0.0435335$.
 
 To estimate where the physical critical point lies inside these rigorous brackets, we solve the self-consistent Kikuchi plaquette cluster-variational method (CVM)~\cite{kikuchi1951,pelizzola2005} on a $z$-regular graph with $t_e$ elementary four-cycles per edge ($N_e = \frac{z}{2}N$ edges, $N_\square = \frac{z t_e}{8}N$ squares, exact M\"obius weights $a_\square = 1$, $a_e = 1 - t_e$, and $a_v = 1 - z + \frac{z t_e}{2}$). On $\{3,4,3,4\}$ ($z = 24, t_e = 8$), these take exact values $a_e = -7$ and $a_v = 73$ (compared with $a_e = -5, a_v = 17$ on $\mathbb{Z}^4$ and $a_e = -1, a_v = 1$ on $\mathbb{Z}^2$). Stationary marginals $(p_\square, p_e, p_v)$ minimize
 \[
@@ -51,20 +75,26 @@ f_{\mathrm{CVM}} = -\frac{z}{2}\beta_{\mathrm{Potts}} \sum_{a=0}^{q-1} p_e(a, a)
 + \frac{z}{2}(1 - t_e) \sum p_e \ln p_e
 + a_v \sum p_v \ln p_v
 \]
-subject to $\mathrm{marg}_e(p_\square) = p_e$ and $\mathrm{marg}_v(p_e) = p_v$, yielding the exact self-consistent plaquette Boltzmann factor $\psi(a, b) \propto \exp\bigl(\frac{\beta_{\mathrm{Potts}}}{t_e}\delta_{ab}\bigr)\, p_e(a, b)^{(t_e - 1)/t_e}\, (p_v(a) p_v(b))^{-a_v / (z t_e)}$. For $q = 2$ Ising, linearizing the natural-iteration Jacobian around $m = 0$ locates the second-order critical point to residual below $10^{-14}$. For $q = 3$ Potts, where the Bethe and CVM transitions are first-order~\cite{peruggi1983}, a three-variable Newton--Raphson solver on the $S_2$-symmetric simplex $(p_v(0), p_e(0,0), p_e(1,1))$ converges both paramagnetic and ordered branches to consistency residual below $10^{-14}$ and locates the exact free-energy coexistence point $f_{\mathrm{CVM}}(\text{ordered}) = f_{\mathrm{CVM}}(\text{para})$.
+subject to $\mathrm{marg}_e(p_\square) = p_e$ and $\mathrm{marg}_v(p_e) = p_v$, yielding the self-consistent plaquette Boltzmann factor
+\[
+\psi(a, b) \;\propto\; \exp\!\left(\frac{\beta_{\mathrm{Potts}}}{t_e}\,\delta_{ab}\right)
+p_e(a, b)^{(t_e - 1)/t_e}\,
+\bigl(p_v(a)\, p_v(b)\bigr)^{-a_v / (z t_e)}.
+\]
+For $q = 2$ Ising, linearizing the natural-iteration Jacobian around $m = 0$ locates the second-order critical point to residual below $10^{-14}$. For $q = 3$ Potts, where the Bethe and CVM transitions are first-order~\cite{peruggi1983}, a three-variable Newton--Raphson solver on the $S_2$-symmetric simplex $(p_v(0), p_e(0,0), p_e(1,1))$ converges both paramagnetic and ordered branches to consistency residual below $10^{-14}$ and locates the exact free-energy coexistence point $f_{\mathrm{CVM}}(\text{ordered}) = f_{\mathrm{CVM}}(\text{para})$.
 
 \begin{table}[htb]
 \centering
-\caption{Rigorous critical-threshold brackets (outward-rounded: lower bounds rounded down, upper bounds rounded up) versus exact Bethe thresholds and non-rigorous self-consistent Kikuchi plaquette CVM estimates (all residuals $< 10^{-14}$). The top row validates the solver against Kikuchi's classic 2D square Ising benchmark ($\beta_c^{\mathrm{CVM}} = 0.412258$ vs exact Onsager $0.440687$~\cite{onsager1944,kikuchi1951}).}\label{tab:kikuchi}
+\caption{Rigorous critical-threshold brackets (strictly outward-rounded: lower bounds floored, upper bounds ceilinged) versus exact Bethe thresholds and non-rigorous self-consistent Kikuchi plaquette CVM estimates (all residuals $< 10^{-14}$). The top row validates the solver against Kikuchi's classic 2D square Ising benchmark ($\beta_c^{\mathrm{CVM}} = 0.412258$ vs exact Onsager $0.440687$~\cite{onsager1944,kikuchi1951}), with $\mathbb{Z}^2$ and $\mathbb{Z}^4$ SAW floors computed from their proved $3$-state $4$-cycle-avoiding transfer matrices $T_{\mathrm{no4}}$.}\label{tab:kikuchi}
 \scriptsize
 \setlength{\tabcolsep}{2.9pt}
 \begin{tabular}{@{}llcccccc@{}}
 \toprule
 \textbf{Model} & \textbf{Lattice ($z, t_e$)} & Dob. $\beta_{\mathrm{lo}}$ & SAW $\beta_{\chi,\mathrm{lo}}$ & Bethe $\beta_{\mathrm{coex}} / \beta_{\mathrm{spin}}$ & Kikuchi CVM & GKS/FK $\beta_{\mathrm{hi}}$ & Resid. \\
 \midrule
-Ising ($q=2$) & $\mathbb{Z}^2$ val. ($4, 2$) & $0.255412$ & $0.398952$ & $0.346574$ & $0.412258$ & $0.440687$ (Ons.) & $9.0\mathrm{e}{-15}$ \\
+Ising ($q=2$) & $\mathbb{Z}^2$ val. ($4, 2$) & $0.255412$ & $0.369106$ & $0.346574$ & $0.412258$ & $0.440687$ (Ons.) & $9.0\mathrm{e}{-15}$ \\
 \midrule
-Ising ($q=2$) & Bethe $T_{24}$ ($24, 0$) & $0.041690$ & $0.043506$ & $0.043506$ & $0.043506$ (ex.) & $0.043506$ & $0$ \\
+Ising ($q=2$) & Bethe $T_{24}$ ($24, 0$) & $0.041690$ & $0.043505$ & $0.043506$ & $0.043506$ (ex.) & $0.043506$ & $0$ \\
 Ising ($q=2$) & $\{3,4,3,4\}$ ($24, 8$) & $0.041690$ & $0.043533$ & $0.043506$ & $\mathbf{0.043536}$ & $0.054764$ & $9.9\mathrm{e}{-15}$ \\
 Ising ($q=2$) & $\mathbb{Z}^4$ ($8, 6$) & $0.125657$ & $0.146134$ & $0.143841$ & $0.148033$ & $0.440687$ ($\mathbb{Z}^2$) & $9.9\mathrm{e}{-15}$ \\
 \midrule
@@ -75,11 +105,11 @@ Potts ($q=3$) & $\mathbb{Z}^4$ ($8, 6$) & $0.251314$ & $0.156773$ & $0.383029 / 
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:kikuchi} and Figure~\ref{fig:kikuchi-brackets} present the complete validation and critical-bracket synthesis. On $\mathbb{Z}^2$, the solver reproduces Kikuchi's classic $0.412258$ benchmark to six digits with residual $9.0 \times 10^{-15}$. On $\{3,4,3,4\}$, high coordination ($z = 24$) suppresses the plaquette loop shift to $\Delta \beta_c^{\mathrm{CVM}} = +2.98 \times 10^{-5}$ for Ising ($0.043536$ vs Bethe $0.043506$, sitting just $2.1 \times 10^{-6}$ above the rigorous SAW floor $0.043533$) and $+3.23 \times 10^{-5}$ for three-state Potts coexistence ($0.119099$ vs Bethe $0.119067$, with Bethe uniqueness at $0.118014$ and spinodal at $\ln(25/22) = 0.127833$). By contrast, on $\mathbb{Z}^4$ ($z = 8, t_e = 6$) the smaller degree yields a $140$-fold larger loop shift ($+4.19 \times 10^{-3}$ for Ising, $+4.51 \times 10^{-3}$ for Potts-3). Crucially, we mark every Kikuchi CVM value explicitly as a non-rigorous variational estimate sitting cleanly inside the proved rigorous brackets $[0.043533, 0.054764]$ (Ising $\chi$) and $[0.083381, 0.160097]$ (Potts-3).
+Table~\ref{tab:kikuchi} and Figure~\ref{fig:kikuchi-brackets} present the validation and critical-bracket synthesis. On $\mathbb{Z}^2$, the solver reproduces Kikuchi's $0.412258$ benchmark to six digits (residual $9.0 \times 10^{-15}$). On $\{3,4,3,4\}$, high coordination ($z = 24$) suppresses the plaquette loop shift to $\Delta \beta_c^{\mathrm{CVM}} = +2.98 \times 10^{-5}$ for Ising ($0.043536$ vs Bethe $0.043506$, just $2.1 \times 10^{-6}$ above the SAW floor $0.043533$) and $+3.23 \times 10^{-5}$ for three-state Potts coexistence ($0.119099$ vs Bethe $0.119067$, uniqueness $0.118014$, spinodal $\ln(25/22) = 0.127833$). On $\mathbb{Z}^4$ ($z = 8, t_e = 6$), smaller coordination produces a $140$-fold larger loop shift ($+4.19 \times 10^{-3}$ for Ising, $+4.51 \times 10^{-3}$ for Potts-3). Every Kikuchi CVM value is marked explicitly as a non-rigorous variational estimate sitting inside the proved brackets $[0.043533, 0.054764]$ (Ising $\chi$) and $[0.083381, 0.160097]$ (Potts-3).
 
 \begin{figure}[htb]
 \centering
-\begin{tikzpicture}[y=0.72cm]
+\begin{tikzpicture}[y=0.64cm]
   % Left panel: Two stacked rigorous critical-bracket tracks on {3,4,3,4}
   \begin{scope}[xshift=0cm, yshift=0cm]
     % Top track: 3-State Potts (q=3), beta in [0.08, 0.165], x = (beta - 0.08)/0.085 * 5.6
@@ -126,7 +156,8 @@ Table~\ref{tab:kikuchi} and Figure~\ref{fig:kikuchi-brackets} present the comple
   \begin{scope}[xshift=7.75cm, yshift=0cm]
     \draw[twZincRule, very thin] (0,0) grid[xstep=0.85, ystep=0.8] (5.1,4.0);
     \draw[->, twZincInk, semithick] (0,0) -- (5.35,0) node[right, font=\footnotesize] {$n$};
-    \draw[->, twZincInk, semithick] (0,0) -- (0,4.3) node[above, font=\footnotesize] {$1 - \frac{c_{\mathrm{SAW}}}{c_{\mathrm{NBW}}}\;(\times 10^{-3})$};
+    \draw[->, twZincInk, semithick] (0,0) -- (0,4.3);
+    \node[anchor=south west, font=\footnotesize] at (-0.10,4.28) {$1 - c_{\mathrm{SAW}}(n)/c_{\mathrm{NBW}}(n)\;(\times 10^{-3})$};
     \foreach \x/\lbl in {0.425/1, 1.275/2, 2.125/3, 2.975/4, 3.825/5, 4.675/6} {
       \draw[twZincInk] (\x,0) -- (\x,-0.08) node[below, font=\scriptsize] {\lbl};
     }
@@ -135,20 +166,20 @@ Table~\ref{tab:kikuchi} and Figure~\ref{fig:kikuchi-brackets} present the comple
     }
     % Bethe T_24 zero-deficit baseline
     \draw[twBlue, thick, densely dashed] (0.425,0.02) -- (4.675,0.02);
-    % Leading Perron linear slope (n - 3) * (1 - lambda_no46 / 23) for n >= 3 (scale 1.6 per 10^-3):
-    \draw[twEmerald, thick, densely dotted]
-      (2.125,0.0) -- (2.975,1.019) -- (3.825,2.038) -- (4.675,3.058);
     % Exact {3,4,3,4} SAW deficit: 0, 0, 0, 0.6575 (1.052), 1.2864 (2.058), 1.9452 (3.112)
-    \draw[twViolet, very thick]
+    \draw[twViolet, line width=1.45pt]
       (0.425,0.0) -- (1.275,0.0) -- (2.125,0.0) -- (2.975,1.052) -- (3.825,2.058) -- (4.675,3.112);
+    % Leading Perron linear slope (n - 3) * (1 - lambda_no46 / 23) for n >= 3 (scale 1.6 per 10^-3):
+    \draw[twEmerald, line width=1.15pt, dash pattern=on 3.2pt off 2.2pt]
+      (2.125,0.0) -- (2.975,1.019) -- (3.825,2.038) -- (4.675,3.058);
     \foreach \x/\y in {0.425/0.0, 1.275/0.0, 2.125/0.0, 2.975/1.052, 3.825/2.058, 4.675/3.112} {
-      \fill[twViolet] (\x,\y) circle (2.0pt);
+      \filldraw[fill=white, draw=twViolet, thick] (\x,\y) circle (2.2pt);
     }
     % Clean legend inside upper-left open zone (x<=2.6, y>=2.4)
     \node[anchor=north west, font=\tiny, fill=white, fill opacity=0.95, inner sep=1.4pt] at (0.10,3.92) {
       \begin{tabular}{@{}l@{}}
         {\color{twViolet}\rule[1.8pt]{9pt}{1.5pt}} Exact $\{3,4,3,4\}$ SAW \\
-        {\color{twEmerald}\rule[1.8pt]{2pt}{1.2pt}\hspace{1.2pt}\rule[1.8pt]{2pt}{1.2pt}\hspace{1.2pt}\rule[1.8pt]{2pt}{1.2pt}} Perron $\lambda_{\mathrm{no4,6}}$ slope \\
+        {\color{twEmerald}\rule[1.8pt]{3.2pt}{1.2pt}\hspace{1.8pt}\rule[1.8pt]{3.2pt}{1.2pt}} Perron $\lambda_{\mathrm{no4,6}}$ slope \\
         {\color{twBlue}\rule[1.8pt]{3.5pt}{1.2pt}\hspace{2pt}\rule[1.8pt]{3.5pt}{1.2pt}} Bethe $T_{24}$ (loopless)
       \end{tabular}
     };

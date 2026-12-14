@@ -81,9 +81,10 @@ curvature:
    `|x| < √6`, proves `π / √2 < √6`, and exhibits the explicit transverse pinch at
    `x_* = (π/2, π/2, 0, 0)` where `v_*^T H_{Z^4}(x_*) v_* = 0` while `v_*^T H_{D_4}(x_*) v_* = 1/3 > 0`.
 6. `thm_uclr_gauge_curvature_stability_and_strong_flux_breakdown`:
-   Proves the uniform-in-`a` gauge-curvature perturbation stability bound
-   `⟨ψ, (C_0 + C_F) ψ⟩ ≥ (c_0(x) - κ_F ε_F) ‖ψ‖_2^2 > 0` for all weak magnetic/non-Abelian field
-   strengths `ε_F < (1 - |x|^2 / 6) / κ_F` on the transverse `D_4` ball, contrasted sharply against
+   Proves the conditional gauge-curvature perturbation stability bound
+   `Re ⟨ψ, (C_0 + C_F) ψ⟩ ≥ (c_0(x) - κ_F ε_F) ‖ψ‖_2^2 > 0` for all weak magnetic/non-Abelian field
+   strengths `ε_F < (1 - |x|^2 / 6) / κ_F` on the transverse `D_4` ball once a uniform-in-`a`
+   commutator bound `|Re ⟨ψ, C_F ψ⟩| ≤ κ_F ε_F ‖ψ‖_2^2` is supplied, contrasted sharply against
    the exact non-perturbative `π`-flux Aharonov-Bohm diamond flat-band collapse
    `H_π(k)^3 = 4 H_π(k)` (`E(k) ∈ {-2, 0, +2}` for all `k ∈ ℝ`) versus the dispersive `Φ = 0` band.
 

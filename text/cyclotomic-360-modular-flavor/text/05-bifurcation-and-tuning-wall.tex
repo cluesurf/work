@@ -1,0 +1,76 @@
+\section{Bifurcation Dichotomy and Fine-Tuning Wall}
+\label{sec:bifurcation}
+
+Theorem~\ref{thm:normal-form} reduces the local vacuum structure of any smooth $\SL(2,\mathbb{Z})$-invariant potential around $\tau = \omega$ to the one-dimensional radial valley envelope
+\begin{equation}
+\label{eq:W-def}
+  W(r) = V_0 + m_u^2 r^2 - \gamma r^3 + c_4 r^4, \qquad r = |u| \ge 0, \qquad \gamma = |c_3| \ge 0, \qquad c_4 > 0,
+\end{equation}
+with first and second radial derivatives
+\[
+  W'(r) = 2 m_u^2 r - 3 \gamma r^2 + 4 c_4 r^3, \qquad
+  W''(r) = 2 m_u^2 - 6 \gamma r + 12 c_4 r^2.
+\]
+Modular flavor models built near $\tau = \omega$ require the modulus to stabilize at a small, strictly nonzero displacement $0 < r_* \ll 1$, typically $r_* \sim 0.01$ to $0.03$, so that the charged-lepton mass ratios $m_\mu / m_\tau \propto r_*$ and $m_e / m_\tau \propto r_*^2$ reproduce observation from order-one Yukawa couplings \cite{novichkov2021}. A natural question is whether a generic $\SL(2,\mathbb{Z})$-invariant potential can produce such a small displacement without fine-tuning its Taylor coefficients near the fixed point, either via a first-order cubic pocket when $m_u^2 > 0$ or via a second-order tachyonic instability when $m_u^2 < 0$.
+
+Theorem~\ref{thm:bifurcation} gives a sharp negative answer covering \emph{both} signs of $m_u^2$ simultaneously. Even before specializing to a particular supergravity superpotential, elementary calculus on the exact normal form~\eqref{eq:W-def} places hard algebraic upper bounds on both $\gamma / c_4$ and $|m_u^2| / c_4$ in terms of $r_*$ and $r_*^2$.
+
+\begin{theorem}[Tachyonic bifurcation dichotomy and universal fine-tuning wall]
+\label{thm:bifurcation}
+Consider the valley envelope $W(r) = V_0 + m_u^2 r^2 - \gamma r^3 + c_4 r^4$ with $\gamma \ge 0$ and $c_4 > 0$.
+\begin{enumerate}
+  \item \textbf{Positive-curvature lock ($m_u^2 > 0$).} The fixed point $r = 0$ is always a strict local minimum: $W(r) > V_0$ for every $0 < r < m_u^2 / (\gamma + 1)$. Whenever $\gamma^2 < 4 m_u^2 c_4$ (in particular whenever $\gamma = 0$), $r = 0$ is the unique strict global minimum on $[0, \infty)$.
+  \item \textbf{Universal small-departure fine-tuning wall (arbitrary sign of $m_u^2$).} If $r_* > 0$ is \emph{any} positive local minimum of $W$ (satisfying $W'(r_*) = 0$ and $W''(r_*) \ge 0$), then the cubic and quadratic couplings necessarily obey
+  \begin{equation}
+  \label{eq:tuning-wall-local}
+    \gamma \le \frac{8}{3}\,c_4 r_*, \qquad |m_u^2| \le 2 c_4 r_*^2.
+  \end{equation}
+  If furthermore the off-fixed-point vacuum is energetically favored over the fixed point ($W(r_*) \le V_0$), the wall tightens to
+  \begin{equation}
+  \label{eq:tuning-wall-global}
+    \gamma \le 2 c_4 r_*, \qquad -2 c_4 r_*^2 \le m_u^2 \le c_4 r_*^2.
+  \end{equation}
+  \item \textbf{Exact tachyonic branch ($m_u^2 = -\mu^2 < 0$).} For every $\mu^2 > 0$, $W'(r) = 0$ admits a unique positive root
+  \begin{equation}
+  \label{eq:tachyonic-root}
+    r_*(\mu^2) = \frac{3\gamma + \sqrt{9\gamma^2 + 32 c_4 \mu^2}}{8 c_4} > 0,
+  \end{equation}
+  which is a strict local minimum with curvature $W''(r_*) = 4\mu^2 + 3\gamma r_* > 0$. Its exact logarithmic sensitivity to the tachyonic mass squared is
+  \begin{equation}
+  \label{eq:log-sens}
+    \frac{\partial \log r_*}{\partial \log \mu^2}
+    = \frac{\mu^2}{r_*}\,\frac{dr_*}{d\mu^2}
+    = \frac{4 c_4 r_* - 3\gamma}{8 c_4 r_* - 3\gamma}.
+  \end{equation}
+  In the cubic-free pitchfork limit $\gamma = 0$, this reduces identically to $r_*(\mu^2) = \sqrt{\mu^2 / (2 c_4)}$ with exact sensitivity $\partial \log r_* / \partial \log \mu^2 = 1/2$, saturating the lower quadratic bound $|m_u^2| / (2 c_4 r_*^2) = 1$.
+  \item \textbf{Pure radial-cubic contrast.} If an effective stabilizing cubic term $+ \gamma' r^3$ ($\gamma' > 0$, $c_4 = 0$) balances a tachyonic term $-\mu^2 r^2$, the stationary radius $r_{\mathrm{cub}}(\mu^2) = 2\mu^2 / (3\gamma')$ obeys exact linear sensitivity $\partial \log r_{\mathrm{cub}} / \partial \log \mu^2 = 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Outline]
+For Part~1, writing $W(r) - V_0 = r^2(m_u^2 - \gamma r + c_4 r^2)$ shows positivity whenever $r < m_u^2 / (\gamma + 1)$, while completing the square $4 c_4 (m_u^2 - \gamma r + c_4 r^2) = (2 c_4 r - \gamma)^2 + (4 m_u^2 c_4 - \gamma^2)$ proves global positivity whenever $\gamma^2 < 4 m_u^2 c_4$.
+
+For Part~2, dividing $W'(r_*) = 0$ by $r_* > 0$ gives
+\[
+  2 m_u^2 = 3 \gamma r_* - 4 c_4 r_*^2.
+\]
+Substituting this into $W''(r_*) \ge 0$ eliminates $m_u^2$ and yields $8 c_4 r_*^2 - 3 \gamma r_* \ge 0$, hence $\gamma \le \frac{8}{3} c_4 r_*$. Combining $0 \le \gamma \le \frac{8}{3} c_4 r_*$ with $2 m_u^2 = 3 \gamma r_* - 4 c_4 r_*^2$ immediately gives $-4 c_4 r_*^2 \le 2 m_u^2 \le 4 c_4 r_*^2$, which is $|m_u^2| \le 2 c_4 r_*^2$. When $W(r_*) \le V_0$, dividing $W(r_*) - V_0 \le 0$ by $r_*^2 > 0$ adds $m_u^2 - \gamma r_* + c_4 r_*^2 \le 0$. Substituting $m_u^2 = \frac{3}{2}\gamma r_* - 2 c_4 r_*^2$ yields $\frac{1}{2}\gamma r_* \le c_4 r_*^2$, hence $\gamma \le 2 c_4 r_*$ and $m_u^2 \le c_4 r_*^2$.
+
+For Part~3, $4 c_4 r^2 - 3 \gamma r - 2 \mu^2 = 0$ has discriminant $D^2 = 9\gamma^2 + 32 c_4 \mu^2 > (3\gamma)^2$, so $(8 c_4 r - 3\gamma)^2 = D^2$ has the unique positive root~\eqref{eq:tachyonic-root}, with $W''(r_*) = 4\mu^2 + 3\gamma r_* > 0$. Differentiating~\eqref{eq:tachyonic-root} gives $dr_*/d\mu^2 = 2/D$, and using $2\mu^2 = r_*(4 c_4 r_* - 3\gamma)$ and $D = 8 c_4 r_* - 3\gamma$ produces~\eqref{eq:log-sens}. Setting $\gamma = 0$ yields $r_* = \sqrt{\mu^2/(2 c_4)}$ and sensitivity $1/2$. Part~4 follows directly by differentiating $r_{\mathrm{cub}}(\mu^2) = 2\mu^2/(3\gamma')$.
+\end{proof}
+
+The physical import of~\eqref{eq:tuning-wall-local}--\eqref{eq:tuning-wall-global} is unusually stark. Achieving a hierarchical modulus displacement $r_* = 10^{-2}$ at a genuine local minimum of \emph{any} $\SL(2,\mathbb{Z})$-invariant potential forces two independent hierarchies among the effective potential coefficients at $\tau = \omega$:
+\begin{equation}
+\label{eq:tuning-numbers}
+  \frac{|c_3|}{c_4} \le \frac{8}{3}\times 10^{-2} \approx 0.027, \qquad
+  \frac{|m_u^2|}{c_4} \le 2\times 10^{-4}.
+\end{equation}
+Equivalently, there are only two mathematically possible ways to obtain $r_* \sim 10^{-2}$ inside the degree-$4$ normal form:
+\begin{enumerate}
+  \item \emph{Parametric fine-tuning near the critical wall $m_u^2 \to 0^-$ and $c_3 \to 0$:} the quadratic mass squared must be tuned to $\mathcal{O}(10^{-4})$ in units of $c_4$, \emph{and} the cubic harmonic $|c_3|$ must simultaneously be tuned to $\mathcal{O}(10^{-2}) c_4$, otherwise a generic $\mathcal{O}(1)$ cubic coupling triggers a discontinuous first-order jump to $r_* \sim \mathcal{O}(0.1)$ as soon as $m_u^2$ crosses zero.
+  \item \emph{Hierarchical enhancement of the quartic stiffness $c_4 \gg |m_u^2|, |c_3|$:} as occurs dynamically in pure anti-de Sitter supergravity potentials where $H(\tau) = (j(\tau) - 1728)^{m/2} (1 + c\,j(\tau)/1728)$ generates a large quartic coefficient $c_4 \propto (\frac{m}{2} - c)^2 |m_u^2|$ from the third-order zero of $j(\tau)$ at $\tau = \omega$, driving $r_* \approx \sqrt{|m_u^2|/(2 c_4)} \propto (\frac{m}{2} - c)^{-1}$ while keeping the vacuum strictly anti-de Sitter ($V_F < 0$).
+\end{enumerate}
+
+Section~\ref{sec:a4-sugra} puts both mechanisms under direct numerical audit alongside the $A_4$ modular-flavor mass spectrum, proving that Minkowski uplift ($A > 2$) destroys the anti-de Sitter quartic-stiffness mechanism by reversing the sign of $m_u^2$ and re-locking the modulus onto $\tau = \omega$.
+
+\FloatBarrier

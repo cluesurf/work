@@ -733,7 +733,7 @@ impl ContractedYMVertices {
     /// Expanding:
     /// `K(α_1, α_2, -α_1 - α_2) = ∑_{n, m} K̂_{n, m} e^{i n α_1 + i m α_2}`,
     /// in the large-`N` single-trace Polyakov basis `u_k = (1/N) Tr(U^k)` (`u_0 = 1`):
-    /// `S_{2loop} / (λ N^2) = (1/2) ∑_{n, m} K̂_{n, m} u_n u_{m - n} u_{-m}`
+    /// `S_{2loop} / (λ N^2) = ∑_{n, m} K̂_{n, m} u_n u_{m - n} u_{-m}`
     /// (since `n(α_a - α_b) + m(α_b - α_c) = n α_a + (m - n) α_b - m α_c`).
     ///
     /// Specifically:
