@@ -57,12 +57,22 @@ Contracting~\eqref{eq:aklt-kernel-iter} against boundary matrices $X, Y \in M_2(
   \langle \psi_L(X) | \psi_L(Y) \rangle
   = \frac{3^L - (-1)^L}{2} \Tr(X^\dagger Y) + (-1)^L \Tr(X)^* \Tr(Y).
 \]
-Likewise, composing~\eqref{eq:aklt-kernel-iter} with~\eqref{eq:aklt-centered-step} gives $\Phi_3^i \circ \Phi_{\delta P^{(0)}} \circ \Phi_3^r(M) = \frac{8}{3} (-1)^L (M - \frac{1}{2} \Tr(M) I_2)$, independent of $i$ and $r$, which contracts against $X, Y$ to
+Likewise, composing~\eqref{eq:aklt-kernel-iter} with~\eqref{eq:aklt-centered-step} yields
+\[
+  \Phi_3^i \circ \Phi_{\delta P^{(0)}} \circ \Phi_3^r(M) = \frac{8}{3} (-1)^L \Bigl(M - \frac{1}{2} \Tr(M) I_2\Bigr),
+\]
+independent of $i$ and $r$, which contracts against $X, Y$ to
 \[
   \langle \psi_L(X) | P^{(0)}_{i,i+1} - \tfrac{1}{3} I | \psi_L(Y) \rangle
   = \frac{8}{3} (-1)^L \Bigl(\Tr(X)^* \Tr(Y) - \frac{1}{2} \Tr(X^\dagger Y)\Bigr).
 \]
-For $X = I_2$ and $Y = \sigma^b$, both $\Tr(X^\dagger Y) = 0$ and $\Tr(Y) = 0$, proving exact orthogonality. Setting $X = Y = I_2$ ($\Tr = 2$, $\Tr(X^\dagger X) = 2$) gives numerator $8 (-1)^L$ and denominator $3^L - (-1)^L + 4 (-1)^L = 3(3^{L-1} + (-1)^L)$. Setting $X = Y = \sigma^b$ ($\Tr = 0$, $\Tr(X^\dagger X) = 2$) gives numerator $-\frac{8}{3} (-1)^L$ and denominator $3^L - (-1)^L$, proving~\eqref{eq:super-ltqo-closed}. For~\eqref{eq:super-ltqo-bounds}, $|8 / (3 (3^{L-1} + (-1)^L))| \le 9 / 3^L$ rearranges to $3^L + 27 (-1)^L \ge 0$, which holds with $36 \ge 0$ at $L = 2$, exact equality $27 - 27 = 0$ at $L = 3$, and $3^L \ge 81 > 27$ for all $L \ge 4$. Similarly, $|8 / (3 (3^L - (-1)^L))| \le 3 / 3^L$ rearranges to $3^L \ge 9 (-1)^L$, holding with equality at $L = 2$ and strictly for all $L \ge 3$.
+For $X = I_2$ and $Y = \sigma^b$, or for $X = \sigma^a$ and $Y = \sigma^b$ with $a \neq b$, both $\Tr(X^\dagger Y)$ and $\Tr(X)^* \Tr(Y)$ vanish, proving exact orthogonality across all four boundary states. Setting $X = Y = I_2$ gives numerator $8 (-1)^L$ and denominator $3(3^{L-1} + (-1)^L)$, while setting $X = Y = \sigma^b$ gives numerator $-\frac{8}{3} (-1)^L$ and denominator $3^L - (-1)^L$, proving~\eqref{eq:super-ltqo-closed}. The sharp universal bounds~\eqref{eq:super-ltqo-bounds} rearrange directly to
+\[
+  3^L + 27 (-1)^L \ge 0,
+  \qquad
+  3^L - 9 (-1)^L \ge 0,
+\]
+holding with equality at $L = 3$ and $L = 2$ respectively and strictly for all larger $L$.
 \end{proof}
 
 \begin{table}[htb]
@@ -91,7 +101,7 @@ Table~\ref{tab:super-ltqo} verifies Theorem~\ref{thm:super-ltqo} directly on ful
 The same $\mathrm{SU}(2)$ protection that doubles the static LTQO exponent also strongly super-localizes the first-order Schrieffer-Wolff response vector $|\chi_0\rangle = -H_{0,L}^{-1} Q_0 P^{(0)}_{0,1} |\psi_0\rangle$ on the periodic AKLT chain. Solving the linear system on $L = 10$ ($\dim S_z = 0$ sector $= 8953$) via restarted Lanczos plus projected conjugate gradient to residual $4.11 \times 10^{-14}$ reveals two remarkable features:
 \begin{itemize}
   \item \textbf{Effective spectral energy $4.76\times$ above the AKLT gap.} Because $P^{(0)}_{0,1}$ is a spin-0 singlet acting on a single bond, its excited image $Q_0 P^{(0)}_{0,1} |\psi_0\rangle$ has zero overlap with the single-magnon triplet band at $\Delta_{\mathrm{AKLT}} \approx 0.70024$ and couples only to two-magnon singlet excitations. Its Rayleigh energy is $E_{\mathrm{Ray}} = 3.33401$ ($4.761\times \Delta_{\mathrm{AKLT}}$) and its harmonic resolvent energy is $E_{\mathrm{harm}} = 3.00994$ ($4.298\times \Delta_{\mathrm{AKLT}}$), with second-order energy density $e_2 = -0.085712$.
-  \item \textbf{$21\times$ per-site spatial decay.} Measuring the local excitation density $\langle \chi_0 | P^{(2)}_{d, d+1} | \chi_0 \rangle$ at distance $d$ from the perturbed bond gives $1.2770$ at $d = 1$, $6.966 \times 10^{-2}$ at $d = 2$ (ratio $18.33\times$), $3.168 \times 10^{-3}$ at $d = 3$ (ratio $21.99\times$), $1.453 \times 10^{-4}$ at $d = 4$ (ratio $21.81\times$), and $1.655 \times 10^{-5}$ at $d = 5$ (see Figure~\ref{fig:super-ltqo-sw1}).
+  \item \textbf{$21\times$ per-site spatial decay.} Measuring the normalized local AKLT energy density $\langle \chi_0 | 2 P^{(2)}_{d, d+1} | \chi_0 \rangle / \|\chi_0\|^2$ at distance $d$ from the perturbed bond gives $1.2770$ at $d = 1$, $6.966 \times 10^{-2}$ at $d = 2$ (ratio $18.33\times$), $3.168 \times 10^{-3}$ at $d = 3$ (ratio $21.99\times$), $1.453 \times 10^{-4}$ at $d = 4$ (ratio $21.81\times$), and $1.655 \times 10^{-5}$ at $d = 5$ (see Figure~\ref{fig:super-ltqo-sw1}).
 \end{itemize}
 
 \begin{figure}[htb]
@@ -166,21 +176,25 @@ The same $\mathrm{SU}(2)$ protection that doubles the static LTQO exponent also 
       \node[above, font=\footnotesize\bfseries, twZincInk] at (2.6,3.06) {$L = 10$ First-Order SW1 Localization};
     \end{scope}
   \end{tikzpicture}
-  \caption{Left: exact $\mathrm{SU}(2)$-AKLT Super-LTQO decay on $J = 0$ and $J = 1$ (doubling the generic $3^{-L/2}$ slope across every chain length $L = 2 \dots 10$). Right: spatial excitation density $\langle \chi_0 | P^{(2)}_{d,d+1} | \chi_0 \rangle$ of the exact $L = 10$ first-order resolvent state $|\chi_0\rangle$, showing $18.3\times$ to $22.0\times$ decay per lattice site.}
+  \caption{Left: exact $\mathrm{SU}(2)$-AKLT Super-LTQO decay on $J = 0$ and $J = 1$ (doubling the generic $3^{-L/2}$ slope across every chain length $L = 2 \dots 10$). Right: normalized local AKLT energy density $\langle \chi_0 | 2 P^{(2)}_{d,d+1} | \chi_0 \rangle / \|\chi_0\|^2$ of the exact $L = 10$ first-order resolvent state $|\chi_0\rangle$, showing $18.3\times$ to $22.0\times$ decay per lattice site.}
   \label{fig:super-ltqo-sw1}
 \end{figure}
 
-To translate this localization into exact operator-norm inputs for multi-scale Lie-Schwinger stability, we construct the exact finite-interval Step-1 generator $s_{1, I}$ on buffered intervals $I$ of length $|I| = 2 + 2 b$ ($b = 0, 1, 2$) satisfying $[H_{0, I}, s_{1, I}] + V_I^{\mathrm{off}} = 0$, and directly evaluate all operator norms and boundary commutators on the extended $(|I| + 1)$-site Hilbert space ($\dim = 2187$ at $b = 2$, $|I| = 6$). At buffer $b = 2$ ($|I| = 6$, $|I^+| = 7$), exact matrix diagonalization certifies the strict outward-rounded bounds:
+To translate this localization into exact operator-norm inputs for multi-scale Lie-Schwinger stability, we construct the exact finite-interval Step-1 generator $s_{1, I}$ on buffered intervals $I$ of length $|I| = 2 + 2 b$ ($b = 0, 1, 2$) satisfying $[H_{0, I}, s_{1, I}] + V_I^{\mathrm{off}} = 0$, decompose $P_I V_I P_I = c_0 P_I + \Delta_0$ (with $c_0 = \frac{1}{2}(\lambda_{\max} + \lambda_{\min})$ on $P_I$ and LTQO residual $\Delta_0$), and define the $Q$-diagonal part $d_{0,I} = Q_I(V_I - c_0 I)Q_I$ (so that $d_{0,I} P_I = 0$ and $V_I - c_0 I = d_{0,I} + \Delta_0 + V_I^{\mathrm{off}}$). At buffer $b = 2$ ($|I| = 6$, $|I^+| = 7$, $\dim = 2187$), exact matrix diagonalization certifies the strict outward-rounded operator-norm bounds
 \begin{equation}
-  \|s_{1,6}\|_{\mathrm{op}} = 0.16800 \le \frac{1681}{10000},
+  \|s_{1,6}\|_{\mathrm{op}} \le \frac{1681}{10000},
   \qquad
-  \|[s_{1,6}, h_{\mathrm{left}}] P_{I^+}\|_{\mathrm{op}} = 0.03462 \le \frac{347}{10000},
+  \|\Delta_{0,6}\|_{\mathrm{op}} = \frac{81}{11102} \le \frac{73}{10000},
+  \qquad
+  \|d_{0,6}\|_{\mathrm{op}} \le \frac{671}{1000},
   \label{eq:step1-certs-a}
 \end{equation}
 \begin{equation}
-  \|[s_{1,6}, h_{\mathrm{left}}]\|_{\mathrm{op}} = 0.13947 \le \frac{14}{100},
+  \|[s_{1,6}, h_{\mathrm{left}}] P_{I^+}\|_{\mathrm{op}} \le \frac{347}{10000},
   \qquad
-  \sum_{j=-1}^{5} \|[V_j, s_{1,6}]\|_{\mathrm{op}} + 2 \|s_{1,6}\|_{\mathrm{op}} \|[s_{1,6}, h_{\mathrm{left}}]\|_{\mathrm{op}} = 0.78640 \le \frac{79}{100}.
+  \|[s_{1,6}, h_{\mathrm{left}}]\|_{\mathrm{op}} \le \frac{1395}{10000},
+  \qquad
+  \|Q_{I^+}[s_{1,6}, h_{\mathrm{left}}] Q_{I^+}\|_{\mathrm{op}} \le \frac{1392}{10000},
   \label{eq:step1-certs-b}
 \end{equation}
-Notice that the raw off-diagonal perturbation norm $2/3 \approx 0.6667$ on a single bond drops by $19.25\times$ after a single $b = 2$ ($|I| = 6$) step down to the exact boundary leak $0.03462$ (yielding an empirical per-step contraction factor $2 \cdot 0.03462 / (2/3) \approx 0.1039$, and $0.0519$ per boundary). Crucially, we keep the excited-excited boundary commutator $\|[s_{1,6}, h_{\mathrm{left}}]\|_{\mathrm{op}} \le 14/100$ explicitly inside the Step-1 relative-form budget rather than neglecting non-commuting boundary terms.
+together with the seven-translation nearest-neighbor commutator sum $\sum_{j=-1}^{5} \|[V_j, s_{1,6}]\|_{\mathrm{op}} = 0.73954 \le 74/100$ (and full $\|Q_I V_I Q_I\|_{\mathrm{op}} = 2/3$). Notice that the raw off-diagonal perturbation norm $2/3 \approx 0.6667$ on a single bond drops by $19.25\times$ after a single $b = 2$ ($|I| = 6$) step down to the exact boundary leak $0.03462$ (yielding an empirical per-step contraction factor $2 \cdot 0.03462 / (2/3) \approx 0.1039$, and $0.0519$ per boundary). Crucially, we retain the full boundary commutator $\|[s_{1,6}, h_{\mathrm{left}}]\|_{\mathrm{op}} \le 1395/10000$, its $Q$-projected block $\|Q_{I^+}[s_{1,6}, h_{\mathrm{left}}]Q_{I^+}\|_{\mathrm{op}} \le 1392/10000$, and the exact LTQO residual $\|\Delta_{0,6}\|_{\mathrm{op}} \le 73/10000$ inside the complete all-orders Step-1 BCH remainder below.

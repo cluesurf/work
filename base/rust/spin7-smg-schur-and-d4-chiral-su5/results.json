@@ -3,12 +3,13 @@
     "crate_name": "spin7-smg-schur-and-d4-chiral-su5",
     "mode": "full",
     "scope_honesty": {
-      "d4_equal_density_physical_admissibility_exceeds_z4": false,
-      "d4_su5_qnonzero_bismut_freed_vs_luscher_separation_verified": true,
+      "d4_analytic_worst_case_neuberger_bound_exceeds_z4": false,
+      "d4_equal_density_physical_admissibility_exceeds_z4": true,
+      "d4_su5_qnonzero_physical_vs_luscher_separation_verified": true,
       "d4_three_frame_gap_cap_and_4d_admissibility_audited": true,
       "infinite_volume_continuum_smg_chiral_gauge_existence_proved": false,
       "nonabelian_luscher_measure_global_triviality_proved": false,
-      "q_nonzero_enlarged_dirac_vs_ball_chiu_pathology_verified": true,
+      "q_nonzero_enlarged_dirac_vs_sd_ball_chiu_verified": true,
       "spin7_smg_schur_no_crossing_and_ward_verified_finite_volume": true
     },
     "study1_spin7_smg": {
@@ -765,57 +766,75 @@
       "q_nonzero_one_loop": [
         {
           "dirac_exact_dpi_00": 0.000529457712619996,
-          "enlarged_2x2_dpi_00": 0.0005299153946268726,
-          "enlarged_longitudinal_pi_11": -4.465756185931647e-7,
-          "naive_bc_dpi_00": 0.04369381640363994,
-          "naive_longitudinal_pi_11": -0.12689372508710828,
-          "naive_over_dirac": 82.52560187937048,
-          "q1": 0.1
+          "enlarged_2x2_dpi_00": 0.0005294577046657001,
+          "enlarged_grid_drift_240_480": 4.771356920674208e-15,
+          "enlarged_longitudinal_pi_11": -7.953781649122833e-12,
+          "q1": 0.1,
+          "sd_bc_dpi_00": 0.0013186264265668925,
+          "sd_bc_grid_drift_240_480": 7.361798379170066e-8,
+          "sd_bc_longitudinal_pi_11": -7.953781525499377e-12,
+          "sd_bc_over_dirac": 2.4905226520201835,
+          "uv_radius": 100.0
         },
         {
           "dirac_exact_dpi_00": 0.0032748288681003768,
-          "enlarged_2x2_dpi_00": 0.0032791519516254856,
-          "enlarged_longitudinal_pi_11": -4.189155940039993e-6,
-          "naive_bc_dpi_00": 0.21180825921066596,
-          "naive_longitudinal_pi_11": -0.10015136898637042,
-          "naive_over_dirac": 64.67765728886137,
-          "q1": 0.25
+          "enlarged_2x2_dpi_00": 0.003274828818383698,
+          "enlarged_grid_drift_240_480": 2.3616525401948252e-14,
+          "enlarged_longitudinal_pi_11": -4.9713332285415374e-11,
+          "q1": 0.25,
+          "sd_bc_dpi_00": 0.008001038076613553,
+          "sd_bc_grid_drift_240_480": 2.285162341852942e-7,
+          "sd_bc_longitudinal_pi_11": -4.97133348703689e-11,
+          "sd_bc_over_dirac": 2.4431927281912285,
+          "uv_radius": 100.0
         },
         {
           "dirac_exact_dpi_00": 0.012633424363379978,
-          "enlarged_2x2_dpi_00": 0.012652666512563651,
-          "enlarged_longitudinal_pi_11": -0.0000186198909861506,
-          "naive_bc_dpi_00": 0.6313949661887445,
-          "naive_longitudinal_pi_11": -0.07708036464262488,
-          "naive_over_dirac": 49.97813324619609,
-          "q1": 0.5
+          "enlarged_2x2_dpi_00": 0.012633424164505807,
+          "enlarged_grid_drift_240_480": 7.747968933102811e-14,
+          "enlarged_longitudinal_pi_11": -1.9886075463410687e-10,
+          "q1": 0.5,
+          "sd_bc_dpi_00": 0.029042953339916047,
+          "sd_bc_grid_drift_240_480": 2.7329830570854696e-7,
+          "sd_bc_longitudinal_pi_11": -1.988607580922883e-10,
+          "sd_bc_over_dirac": 2.2988979475827427,
+          "uv_radius": 100.0
         },
         {
           "dirac_exact_dpi_00": 0.044303044162314655,
-          "enlarged_2x2_dpi_00": 0.04438390782579631,
-          "enlarged_longitudinal_pi_11": -0.00007819283611440639,
-          "naive_bc_dpi_00": 0.7807924633766948,
-          "naive_longitudinal_pi_11": -0.019469028101285937,
-          "naive_over_dirac": 17.623900978814852,
-          "q1": 1.0
+          "enlarged_2x2_dpi_00": 0.04430304336677356,
+          "enlarged_grid_drift_240_480": 2.4897445216609526e-13,
+          "enlarged_longitudinal_pi_11": -7.95493291631748e-10,
+          "q1": 1.0,
+          "sd_bc_dpi_00": 0.08611928989332959,
+          "sd_bc_grid_drift_240_480": 4.710219645154279e-7,
+          "sd_bc_longitudinal_pi_11": -7.954932875857766e-10,
+          "sd_bc_over_dirac": 1.9438684524208145,
+          "uv_radius": 100.0
         },
         {
           "dirac_exact_dpi_00": 0.08296524602096232,
-          "enlarged_2x2_dpi_00": 0.08315009401537413,
-          "enlarged_longitudinal_pi_11": -0.00017867157120498168,
-          "naive_bc_dpi_00": -0.04485681918459796,
-          "naive_longitudinal_pi_11": 0.032230292534947566,
-          "naive_over_dirac": -0.5406699954010172,
-          "q1": 1.5
+          "enlarged_2x2_dpi_00": 0.08296524423088011,
+          "enlarged_grid_drift_240_480": 4.860695179687013e-13,
+          "enlarged_longitudinal_pi_11": -1.7899960349003785e-9,
+          "q1": 1.5,
+          "sd_bc_dpi_00": 0.13817315231898636,
+          "sd_bc_grid_drift_240_480": 1.4979073843790491e-6,
+          "sd_bc_longitudinal_pi_11": -1.7899960365248227e-9,
+          "sd_bc_over_dirac": 1.6654341299015132,
+          "uv_radius": 100.0
         },
         {
           "dirac_exact_dpi_00": 0.11993113092788829,
-          "enlarged_2x2_dpi_00": 0.1202622958195367,
-          "enlarged_longitudinal_pi_11": -0.0003199731198538592,
-          "naive_bc_dpi_00": 0.5290489978417903,
-          "naive_longitudinal_pi_11": 0.0711687520219254,
-          "naive_over_dirac": 4.411273317850181,
-          "q1": 2.0
+          "enlarged_2x2_dpi_00": 0.11993112774525479,
+          "enlarged_grid_drift_240_480": 7.790434963794723e-13,
+          "enlarged_longitudinal_pi_11": -3.1825214529152524e-9,
+          "q1": 2.0,
+          "sd_bc_dpi_00": 0.17770316127842373,
+          "sd_bc_grid_drift_240_480": 2.368118992623902e-6,
+          "sd_bc_longitudinal_pi_11": -3.182521451854456e-9,
+          "sd_bc_over_dirac": 1.4817100439524111,
+          "uv_radius": 100.0
         }
       ]
     },
@@ -1860,5 +1879,5 @@
       ]
     }
   },
-  "payload_sha256": "24ddcbce03eb27a1daff8d4ed95e662b2a4e4ad323c8b9dd733cdfe653cac36e"
+  "payload_sha256": "b4e4dae674b42ced446c0a5ee15621a320c05162b4b3f4333c2ee9f28c85e988"
 }

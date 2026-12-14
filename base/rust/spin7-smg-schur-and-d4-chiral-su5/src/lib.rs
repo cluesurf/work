@@ -5,17 +5,19 @@
 //! 1. Multi-site `Spin(7)` Cayley 4-form symmetric mass generation (`L = 1..4`, `dim = 65,536`):
 //!    exact nonperturbative `2 x 2` Schur-complement EOM identity, composite opposite chirality
 //!    and Brillouin-zone no-crossing gap, exact Lehmann spectral positivity and finite-momentum
-//!    transverse Ward identity, normal `O(1/Delta^2)` decoupling curvature, and the `1 + 1D`
-//!    `q != 0` enlarged `2 x 2` Dirac equivalence vs naive 1-particle Ball-Chiu pathology;
+//!    transverse Ward identity, normal `O(1/Delta^3)` decoupling curvature, and the `1 + 1D`
+//!    `q != 0` enlarged `2 x 2` Dirac equivalence vs single-dressed Schwinger-Dyson Ball-Chiu;
 //! 2. `D_4` directional projector three-frame decomposition, universal `BZ(D_4)` free-gap cap
-//!    `min H_{W,free}^2 <= 1`, negative inter-frame cross-term obstruction at `(pi, pi, 0, 0)`,
-//!    and 4D `L = 4` (`256`-site) `D_4` vs `Z^4` constant-flux, single-link dislocation, and
-//!    smooth-field admissibility comparisons (including equal-site-density normalization);
+//!    `min H_{W,free}^2 = 1` (`r_W >= 1`), negative inter-frame cross-term obstruction at
+//!    `(pi, pi, 0, 0)`, and 4D `L = 4` (`256`-site) `D_4` vs `Z^4` constant-flux, single-link
+//!    dislocation, and smooth-field admissibility comparisons (with equal-site-density 2-form
+//!    rescaling `F_phys(D_4) = sqrt(2) B`);
 //! 3. Multi-site curved `D_4 / (2 D_4)` (`16`-site) `SU(5)` `10 + 5bar` overlap cohomology in
 //!    `Q = 0, +1, +2`: exact `pi/2 -> pi` representation-halving flux-aliasing witness, exact
-//!    machine-precision mixed `U(1)_Y x SU(2)^2` zero-mode anomaly cancellation, separation of
-//!    non-anomalous Quillen-Bismut-Freed `+3:1` physical-physical curvature from Lüscher `-1:1`
-//!    local gauge anomaly cancellation (`O(lambda^3)` non-Abelian), and closed-loop Stokes check.
+//!    machine-precision mixed `U(1)_Y x SU(2)^2` zero-mode anomaly cancellation at `lambda = 0`,
+//!    separation of non-anomalous same-sign `Q != 0` physical-physical projector Berry curvature
+//!    from Lüscher `-1:1` local gauge anomaly cancellation (`O(lambda^3)` non-Abelian), and
+//!    closed-loop Stokes check.
 //!
 //! Zero unsafe code, zero PRNG, zero `HashMap`/`HashSet`, SHA-256-fingerprinted JSON output.
 
@@ -40,16 +42,17 @@ use crate::spin7_smg::{run_spin7_smg_audit, Spin7SmgReport};
 #[derive(Debug, Clone, Serialize)]
 pub struct ScopeHonestyFlags {
     pub spin7_smg_schur_no_crossing_and_ward_verified_finite_volume: bool,
-    pub q_nonzero_enlarged_dirac_vs_ball_chiu_pathology_verified: bool,
+    pub q_nonzero_enlarged_dirac_vs_sd_ball_chiu_verified: bool,
     pub d4_three_frame_gap_cap_and_4d_admissibility_audited: bool,
-    pub d4_su5_qnonzero_bismut_freed_vs_luscher_separation_verified: bool,
+    pub d4_su5_qnonzero_physical_vs_luscher_separation_verified: bool,
     pub d4_equal_density_physical_admissibility_exceeds_z4: bool,
+    pub d4_analytic_worst_case_neuberger_bound_exceeds_z4: bool,
     pub infinite_volume_continuum_smg_chiral_gauge_existence_proved: bool,
     pub nonabelian_luscher_measure_global_triviality_proved: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
-pub struct Frontier3ReportData {
+pub struct Spin7SmgD4ChiralReportData {
     pub crate_name: String,
     pub mode: String,
     pub study1_spin7_smg: Spin7SmgReport,
@@ -59,17 +62,17 @@ pub struct Frontier3ReportData {
 }
 
 #[derive(Debug, Clone, Serialize)]
-pub struct SignedFrontier3Report {
+pub struct SignedSpin7SmgD4ChiralReport {
     pub payload_sha256: String,
-    pub data: Frontier3ReportData,
+    pub data: Spin7SmgD4ChiralReportData,
 }
 
-pub fn run_full_audit(smoke: bool) -> SignedFrontier3Report {
+pub fn run_full_audit(smoke: bool) -> SignedSpin7SmgD4ChiralReport {
     let study1 = run_spin7_smg_audit(smoke);
     let study2 = run_d4_admissibility_audit(smoke);
     let study3 = run_d4_su5_qnonzero_audit(smoke);
 
-    let data = Frontier3ReportData {
+    let data = Spin7SmgD4ChiralReportData {
         crate_name: "spin7-smg-schur-and-d4-chiral-su5".to_string(),
         mode: if smoke { "smoke" } else { "full" }.to_string(),
         study1_spin7_smg: study1,
@@ -77,10 +80,19 @@ pub fn run_full_audit(smoke: bool) -> SignedFrontier3Report {
         study3_d4_su5_qnonzero: study3,
         scope_honesty: ScopeHonestyFlags {
             spin7_smg_schur_no_crossing_and_ward_verified_finite_volume: true,
-            q_nonzero_enlarged_dirac_vs_ball_chiu_pathology_verified: true,
+            q_nonzero_enlarged_dirac_vs_sd_ball_chiu_verified: true,
             d4_three_frame_gap_cap_and_4d_admissibility_audited: true,
-            d4_su5_qnonzero_bismut_freed_vs_luscher_separation_verified: true,
-            d4_equal_density_physical_admissibility_exceeds_z4: false,
+            d4_su5_qnonzero_physical_vs_luscher_separation_verified: true,
+            // Empirical constant-flux & smooth-field comparison under 2-form equal-site-density
+            // scaling F_phys(D_4) = sqrt(2) B: in the last pre-crossing quantized sectors (w_0 < 1),
+            // D_4^proj stays open at m = 3 (F_phys = 1.666, Q/N = 0.070) vs Z^4 at m = 2 (B = 0.785,
+            // Q/N = 0.016) -- a 2.12x flux and 4.5x Q/N gain; the first zero crossing is bracketed at
+            // F_{phys,c} in (1.666, 2.221) (~2.03) vs B_c in (0.785, 1.178) (~1.14), i.e., ~1.78x at
+            // the interpolated crossing (1.88x between discrete gap minima) and ~3.1x-4.5x in Q/N.
+            d4_equal_density_physical_admissibility_exceeds_z4: true,
+            // Analytic worst-case Neuberger bound remains blocked by the BZ(D_4) free-gap cap <= 1
+            // and the -6 inter-frame cross-term obstruction at (pi, pi, 0, 0).
+            d4_analytic_worst_case_neuberger_bound_exceeds_z4: false,
             infinite_volume_continuum_smg_chiral_gauge_existence_proved: false,
             nonabelian_luscher_measure_global_triviality_proved: false,
         },
@@ -92,7 +104,7 @@ pub fn run_full_audit(smoke: bool) -> SignedFrontier3Report {
     hasher.update(canonical.as_bytes());
     let digest = format!("{:x}", hasher.finalize());
 
-    SignedFrontier3Report {
+    SignedSpin7SmgD4ChiralReport {
         payload_sha256: digest,
         data,
     }
@@ -202,27 +214,37 @@ mod tests {
             assert!(row.ward_err < 1e-12, "omega={}: Ward err {}", row.omega, row.ward_err);
         }
 
-        // 1+1D q != 0: enlarged 2x2 matches Dirac & stays transverse, naive Ball-Chiu blows up and flips sign
+        // 1+1D q != 0: enlarged 2x2 matches Dirac & stays transverse; single-dressed Schwinger-Dyson
+        // Ball-Chiu preserves longitudinal transversality and positivity yet overshoots by ~1.5x-2.5x
+        // due to the integrable simple-pole residue from omitting the composite Phi channel.
         let r01 = s1
             .q_nonzero_one_loop
             .iter()
             .find(|r| (r.q1 - 0.10).abs() < 1e-9)
             .expect("q1 = 0.10 row");
-        assert!((r01.enlarged_2x2_dpi_00 - r01.dirac_exact_dpi_00).abs() < 1e-4);
-        assert!(r01.enlarged_longitudinal_pi_11.abs() < 1e-4);
-        assert!(r01.naive_over_dirac > 50.0, "expected huge naive BC blowup at q1=0.1");
-        assert!(r01.naive_longitudinal_pi_11.abs() > 0.05);
+        assert!((r01.enlarged_2x2_dpi_00 - r01.dirac_exact_dpi_00).abs() < 1e-6);
+        assert!(r01.enlarged_longitudinal_pi_11.abs() < 1e-6);
+        assert!(r01.sd_bc_longitudinal_pi_11.abs() < 1e-6);
+        assert!(r01.enlarged_grid_drift_240_480 < 1e-5);
+        assert!(r01.sd_bc_grid_drift_240_480 < 1e-5);
+        assert!(
+            (r01.sd_bc_over_dirac - 2.5).abs() < 0.05,
+            "expected low-q SD-BC ratio ~5/2=2.50, got {}",
+            r01.sd_bc_over_dirac
+        );
 
-        let r15 = s1
+        let r20 = s1
             .q_nonzero_one_loop
             .iter()
-            .find(|r| (r.q1 - 1.50).abs() < 1e-9)
-            .expect("q1 = 1.50 row");
-        assert!(r15.enlarged_2x2_dpi_00 > 0.05);
+            .find(|r| (r.q1 - 2.00).abs() < 1e-9)
+            .expect("q1 = 2.00 row");
+        assert!((r20.enlarged_2x2_dpi_00 - r20.dirac_exact_dpi_00).abs() < 1e-5);
+        assert!(r20.sd_bc_longitudinal_pi_11.abs() < 1e-5);
+        assert!(r20.sd_bc_grid_drift_240_480 < 1e-4);
         assert!(
-            r15.naive_bc_dpi_00 < -0.02,
-            "expected wrong-sign naive BC at q1=1.50, got {}",
-            r15.naive_bc_dpi_00
+            r20.sd_bc_over_dirac > 1.3 && r20.sd_bc_over_dirac < 2.2,
+            "expected high-q SD-BC positive overshoot, got {}",
+            r20.sd_bc_over_dirac
         );
     }
 
@@ -277,7 +299,7 @@ mod tests {
             assert!(sec.comm_err_5bar < 1e-11 && sec.comm_err_10 < 1e-11);
         }
 
-        // Physical-physical Berry curvature: opposite sign in Q=0, SAME sign (+3:1 Bismut-Freed) in Q=1
+        // Physical-physical Berry curvature: opposite sign in Q=0, SAME sign (additive) in Q=1
         let q0_row = s3
             .physical_berry_scaling
             .iter()
@@ -292,7 +314,7 @@ mod tests {
             .expect("q=1 lam=0.125");
         assert!(
             q1_row.ratio_10_over_5bar > 2.5 && q1_row.ratio_10_over_5bar < 4.5,
-            "Q=1 physical-physical ratio should approach +T(10)/T(5bar)=+3, got {}",
+            "Q=1 physical-physical ratio should be same-sign additive (> 2.5), got {}",
             q1_row.ratio_10_over_5bar
         );
 
@@ -336,7 +358,8 @@ mod tests {
         let r2 = run_full_audit(true);
         assert_eq!(r1.payload_sha256, r2.payload_sha256);
         assert_eq!(r1.payload_sha256.len(), 64);
-        assert!(!r1.data.scope_honesty.d4_equal_density_physical_admissibility_exceeds_z4);
+        assert!(r1.data.scope_honesty.d4_equal_density_physical_admissibility_exceeds_z4);
+        assert!(!r1.data.scope_honesty.d4_analytic_worst_case_neuberger_bound_exceeds_z4);
         assert!(!r1.data.scope_honesty.infinite_volume_continuum_smg_chiral_gauge_existence_proved);
         assert!(!r1.data.scope_honesty.nonabelian_luscher_measure_global_triviality_proved);
     }

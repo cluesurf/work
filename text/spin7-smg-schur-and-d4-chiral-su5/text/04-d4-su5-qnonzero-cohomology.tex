@@ -7,7 +7,7 @@ In L\"uscher's overlap formulation of lattice chiral gauge theory \cite{Luscher1
   = i \Tr\bigl(P_+ [\delta_1 P_+, \delta_2 P_+]\bigr).
   \label{eq:luscher-berry-form}
 \end{equation}
-Earlier finite-volume overlap studies verified cubic anomaly cancellation of $\mathbf{10} \oplus \bar{\mathbf{5}}$ in $Q = 0$ weak-field backgrounds, where the Berry curvatures of $\mathbf{10}$ and $\bar{\mathbf{5}}$ carry opposite signs and cancel as the lattice spacing shrinks. Moving to multi-site curved $Q \neq 0$ backgrounds uncovers three sharper phenomena: a representation-halving flux-aliasing boundary in $\mathbf{10} = \Lambda^2(\mathbf{5})$, exact finite-spacing cancellation of the mixed $\Ugrp(1)_Y \times \SU(2)^2$ zero-mode anomaly, and a decisive structural separation between additive $+3\!:\!1$ physical-physical determinant-line curvature and cancelling $-1\!:\!1$ L\"uscher local gauge anomalies.
+Earlier finite-volume overlap studies verified cubic anomaly cancellation of $\mathbf{10} \oplus \bar{\mathbf{5}}$ in $Q = 0$ weak-field backgrounds, where the Berry curvatures of $\mathbf{10}$ and $\bar{\mathbf{5}}$ carry opposite signs and cancel as the lattice spacing shrinks. Moving to multi-site curved $Q \neq 0$ backgrounds uncovers three sharper phenomena: a representation-halving flux-aliasing boundary in $\mathbf{10} = \Lambda^2(\mathbf{5})$, exact finite-spacing cancellation of the mixed $\Ugrp(1)_Y \times \SU(2)^2$ zero-mode anomaly, and a decisive structural separation between non-anomalous same-sign physical-physical projector Berry curvature and cancelling $-1\!:\!1$ L\"uscher local gauge anomalies.
 
 \subsection{Representation-Halving Admissibility and Mixed Zero-Mode Cancellation}
 
@@ -19,14 +19,14 @@ Let $U \in \Ugrp(5)$ act on $\mathbb{C}^5$ in the fundamental representation and
 \end{equation}
 Define the Standard Model hypercharge generator inside $\mathfrak{su}(5)$ and its induced weights on $\bar{\mathbf{5}}$ and $\mathbf{10}$ by
 \begin{equation}
-  Y_{\mathbf{5}} = \diag(-2, -2, -2, +3, +3),
+  Y_{\mathbf{5}} = \diag(+3, +3, -2, -2, -2),
   \qquad
   Y_{\bar{\mathbf{5}}} = -Y_{\mathbf{5}},
   \qquad
   (Y_{\mathbf{10}})_{(ij)} = (Y_{\mathbf{5}})_i + (Y_{\mathbf{5}})_j,
   \label{eq:su5-hypercharge-def}
 \end{equation}
-with $\SU(2)$ embedded in the $(3, 4)$ block carrying fundamental hypercharge $+3$.
+with $\SU(2)_{01}$ embedded in the $(0, 1)$ block carrying fundamental hypercharge $+3$.
 
 \begin{theorem}[Representation-halving bound and mixed cancellation]
 \label{thm:su5-halving-mixed}
@@ -40,18 +40,15 @@ The antisymmetric representation \eqref{eq:ten-rep-def} and $\mathbf{10} \oplus 
     \label{eq:rep-halving}
   \end{equation}
   \item Inequality \eqref{eq:rep-halving} is sharp at the flux-aliasing witness $U_{\mathrm{alias}} = \diag(i, -i, i, -i, 1)$: every fundamental plaquette eigenvalue has distance $\max_a |1 - (U_{\mathrm{alias}})_{aa}| = \sqrt{2}$ (phase $\pm \pi/2$), yet pairs $(0, 2)$ and $(1, 3)$ satisfy $(U_{\mathrm{alias}})_{\mathbf{10}} = -1$ (phase $\pi$, distance $2$), reaching the antipodal admissibility cut in $\mathbf{10}$ while $\bar{\mathbf{5}}$ remains strictly admissible.
-  \item The $\SU(2)$ Dynkin indices in $\bar{\mathbf{5}}$ and $\mathbf{10}$ satisfy $T(\bar{\mathbf{5}}) = 1$ and $T(\mathbf{10}) = 3$, giving $T(\mathbf{10}) / T(\bar{\mathbf{5}}) = 3$. Weighting each $\SU(2)$ doublet by its hypercharge yields exact mixed $\Ugrp(1)_Y \times \SU(2)^2$ anomaly cancellation across every topological sector $Q \in \mathbb{Z}$:
-  \begin{equation}
+  \item Under standard $\SU(2)$ Dynkin normalization ($T(\text{doublet}) = \tfrac{1}{2}$), the $\SU(2)_{01}$ indices satisfy $T(\bar{\mathbf{5}}) = \tfrac{1}{2}$ ($2 T(\bar{\mathbf{5}}) = 1$ doublet of hypercharge $-3$) and $T(\mathbf{10}) = \tfrac{3}{2}$ ($2 T(\mathbf{10}) = 3$ color-triplet doublets of hypercharge $+1$), giving $T(\mathbf{10}) / T(\bar{\mathbf{5}}) = 3$ and an even total of $4$ doublets (free of Witten's global $\SU(2)$ anomaly \cite{Witten1982}). For any $\SU(2)_{01}$ instanton charge $Q = \Ind(\bar{\mathbf{5}}) = 2 q_{\mathrm{mode}}$ ($q_{\mathrm{mode}} \in \mathbb{Z}$, with $Q$ zero modes per doublet and Ginsparg--Wilson trace identity $\Tr(\hat{\gamma}_5) = 2\Ind$), the mixed $\Ugrp(1)_Y \times \SU(2)^2$ anomaly cancels identically:
+  \begin{align}
     \sum_{\text{doublets } d \in \mathbf{10}} Y_d
-    + \sum_{\text{doublets } d \in \bar{\mathbf{5}}} Y_d
-    = (+3) + (-3)
-    = 0,
-    \qquad
-    \Tr(\hat{\gamma}_5 Y)_{\mathbf{10}} + \Tr(\hat{\gamma}_5 Y)_{\bar{\mathbf{5}}}
-    = (+12 Q) + (-12 Q)
-    = 0.
+    \;+\; \sum_{\text{doublets } d \in \bar{\mathbf{5}}} Y_d
+    &= (+3) + (-3) = 0, \nonumber \\
+    \Tr(\hat{\gamma}_5 Y)_{\mathbf{10}} \;+\; \Tr(\hat{\gamma}_5 Y)_{\bar{\mathbf{5}}}
+    &= (+6 Q) + (-6 Q) = (+12 q_{\mathrm{mode}}) + (-12 q_{\mathrm{mode}}) = 0.
     \label{eq:mixed-hypercharge-cancel}
-  \end{equation}
+  \end{align}
 \end{enumerate}
 \end{theorem}
 
@@ -63,14 +60,14 @@ Cauchy--Binet expansion proves $(U V)_{\mathbf{10}} = U_{\mathbf{10}} V_{\mathbf
   \le |1 - u_i| + |1 - u_j|
   \le 2 \max_{0 \le a \le 4} |1 - u_a|,
 \end{equation}
-proving \eqref{eq:rep-halving}. Direct evaluation on $U_{\mathrm{alias}} = \diag(i, -i, i, -i, 1)$ confirms fundamental distance $\sqrt{2}$ while $i \cdot i = (-i)(-i) = -1$ attains distance $2$. Under $\SU(3)_c \times \SU(2)_L \times \Ugrp(1)_Y$, $\bar{\mathbf{5}}$ contains one $\SU(2)_L$ doublet of hypercharge $-3$ ($T = 1$), whereas $\mathbf{10}$ contains three color-triplet doublets of hypercharge $+1$ ($T = 3$). Summing index-weighted hypercharge traces with $2Q$ zero modes per doublet yields $+12 Q$ and $-12 Q$, establishing \eqref{eq:mixed-hypercharge-cancel}.
+proving \eqref{eq:rep-halving}. Direct evaluation on $U_{\mathrm{alias}} = \diag(i, -i, i, -i, 1)$ confirms fundamental distance $\sqrt{2}$ while $i \cdot i = (-i)(-i) = -1$ attains distance $2$. Under $\SU(3)_c \times \SU(2)_{01} \times \Ugrp(1)_Y$, $\bar{\mathbf{5}}$ carries one doublet of hypercharge $-3$ ($2 T = 1$) while $\mathbf{10}$ carries three color-triplet doublets of hypercharge $+1$ ($2 T = 3$). With $Q = 2 q_{\mathrm{mode}}$ zero modes per $\SU(2)_{01}$ doublet, $\Ind(\bar{\mathbf{5}}) = Q$ and $\Ind(\mathbf{10}) = 3 Q$. Applying the Ginsparg--Wilson trace identity $\Tr(\hat{\gamma}_5) = 2\Ind$ gives $\Tr(\hat{\gamma}_5 Y)_{\bar{\mathbf{5}}} = 2(-3)Q = -6 Q = -12 q_{\mathrm{mode}}$ and $\Tr(\hat{\gamma}_5 Y)_{\mathbf{10}} = 2(+1)(3Q) = +6 Q = +12 q_{\mathrm{mode}}$, which sum identically to zero as stated in \eqref{eq:mixed-hypercharge-cancel}.
 \end{proof}
 
-\subsection{Separating Bismut--Freed Physical Curvature from L\"uscher Gauge Anomalies}
+\subsection{Separating Physical Projector Curvature from L\"uscher Gauge Anomalies}
 
-Why does the physical-physical Berry curvature $\Omega(\delta_1, \delta_2)$ in $Q \neq 0$ add with ratio $+3\!:\!1$ between $\mathbf{10}$ and $\bar{\mathbf{5}}$ while local gauge anomalies cancel $-1\!:\!1$? The answer lies in separating the direction of variation inside the gauge-field manifold: two physical variations probe the Quillen--Bismut--Freed curvature of the determinant line bundle \cite{Quillen1985,BismutFreed1986a,BismutFreed1986b}, whereas one or two gauge variations probe L\"uscher's local gauge anomaly $\mathcal{A}_R(\eta) = -i \Tr(P_+ X_\eta)$ \cite{Luscher1999,Luscher2000}.
+Why does the measured physical-physical $L^2$ projector Berry curvature $\Omega(\delta_1, \delta_2)$ in $Q \neq 0$ carry the same sign in $\mathbf{10}$ and $\bar{\mathbf{5}}$ while local gauge anomalies cancel $-1\!:\!1$? Separating the two observables requires distinguishing both the direction of variation inside the gauge-field manifold and the representation-theoretic invariants that govern the chiral index versus the continuum anomaly polynomial \cite{Quillen1985,BismutFreed1986a,BismutFreed1986b,Luscher1999,Luscher2000}.
 
-\begin{theorem}[Bismut--Freed curvature versus L\"uscher anomalies]
+\begin{theorem}[Representation traces and L\"uscher gauge-anomaly identities]
 \label{thm:bf-vs-luscher}
 Let $P \in M_n(\mathbb{C})$ be a Hermitian projector, let $\delta P$ obey $(\delta P) P + P (\delta P) = \delta P$, and let $X, X_1, X_2 \in M_n(\mathbb{C})$ be anti-Hermitian gauge generators with $\delta_X P = [X, P]$.
 \begin{enumerate}
@@ -99,7 +96,7 @@ Let $P \in M_n(\mathbb{C})$ be a Hermitian projector, let $\delta P$ obey $(\del
     &= -1\,\Tr_{\mathbf{5}}(X\{Y, Z\}).
     \label{eq:cubic-anomaly-fivebar}
   \end{align}
-  \item Consequently, the non-anomalous quadratic Bismut--Freed determinant-line curvature along physical variations adds with ratio $+T(\mathbf{10})/T(\bar{\mathbf{5}}) = +3$ (total $+4$), whereas the cubic local gauge anomaly cancels identically ($\mathcal{A}_{\mathbf{10}} + \mathcal{A}_{\bar{\mathbf{5}}} = 0$) in every topological sector $Q \in \mathbb{Z}$.
+  \item Consequently, the quadratic Dynkin trace governing the $0$-form chiral index via the $4$-form second Chern character $\mathrm{ch}_2 \propto \Tr_R(F^2)$ adds with ratio $+T(\mathbf{10})/T(\bar{\mathbf{5}}) = +3$ ($\Ind(\mathbf{10}) = 3\,\Ind(\bar{\mathbf{5}})$), whereas the symmetrized cubic anomaly polynomial governing the continuum-limit $(4, 2)$-form $\mathrm{ch}_3 \propto \Tr_R(F^3)$ local gauge anomaly cancels identically ($d_{abc}(\mathbf{10}) + d_{abc}(\bar{\mathbf{5}}) = 0$).
 \end{enumerate}
 \end{theorem}
 
@@ -117,29 +114,29 @@ proving \eqref{eq:mixed-gauge-phys}. Taking $\delta P = [X_2, P]$ gives \eqref{e
 while $\rho_{\bar{\mathbf{5}}}(X) = -X^{\mathsf{T}}$ yields $+\Tr_{\mathbf{5}}(X Y)$, proving \eqref{eq:quadratic-dynkin-3to1}. The cubic traces \eqref{eq:cubic-anomaly-ten}--\eqref{eq:cubic-anomaly-fivebar} follow from the antisymmetric factor $(n - 4) = +1$ at $n = 5$ and $(-1)^3 = -1$ for $\bar{\mathbf{5}}$.
 \end{proof}
 
-Theorem~\ref{thm:bf-vs-luscher} prevents a subtle misinterpretation of numerical overlap Berry curvature data in $Q \neq 0$ sectors. When an instanton background supplies nonzero $\int F \wedge F \propto Q$, the two-parameter physical variation probes the six-form anomaly polynomial $\Tr(F^3)$ contracted with one background $F$ and two physical variations $\delta_1 A, \delta_2 A$ only through its $Q = 0$ cubic piece, whereas the $Q \neq 0$ zero-mode index couples to the quadratic Chern character $\Tr_{\mathbf{R}}(F^2) \propto T(R)$, which is positive in both $\mathbf{10}$ and $\bar{\mathbf{5}}$ with exact ratio $+3\!:\!1$. That same-sign $+3\!:\!1$ physical curvature is gauge-invariant (exact Quillen--Bismut--Freed geometry) and does not signal a gauge anomaly. The genuine test of anomaly cancellation in $Q \neq 0$ is \eqref{eq:mixed-gauge-phys}--\eqref{eq:pure-gauge-berry}, where the local gauge anomaly $\mathcal{A}_R(\eta) = -i\Tr(P_+ X_\eta)$ must cancel $-1\!:\!1$.
+Theorem~\ref{thm:bf-vs-luscher} clarifies the differential geometry of finite-spacing overlap Berry curvatures in $Q \neq 0$ sectors and prevents a common misreading. In four dimensions, $\mathrm{ch}_2 \propto \Tr_R(F^2)$ is a $4$-form governing the $0$-form chiral index ($\Ind(\mathbf{10})/\Ind(\bar{\mathbf{5}}) = +3$), whereas the continuum Quillen--Bismut--Freed determinant-line curvature $2$-form descends from the $6$-form $\mathrm{ch}_3 \propto \Tr_R(F^3)$ and cancels $-1\!:\!1$ in the continuum limit \cite{BismutFreed1986a,BismutFreed1986b}. At finite lattice spacing in a $Q \neq 0$ background with $\ker D \neq 0$, however, the measured physical-physical $L^2$ projector Berry curvature \eqref{eq:luscher-berry-form} also receives non-anomalous, gauge-invariant, Stokes-integrable contributions from the zero-mode bundle and background-coupled exact $2$-form terms that carry the same sign in $\mathbf{10}$ and $\bar{\mathbf{5}}$. Because this physical-physical curvature is exactly gauge-invariant, its additive sign does not indicate a gauge anomaly. The direct test of gauge-anomaly cancellation in $Q \neq 0$ is \eqref{eq:mixed-gauge-phys}--\eqref{eq:pure-gauge-berry}, where L\"uscher's local gauge anomaly $\mathcal{A}_R(\eta) = -i\Tr(P_+ X_\eta)$ must cancel $-1\!:\!1$ up to $O(a^2)$ lattice artifacts.
 
 \subsection{Curved \texorpdfstring{$16$}{16}-Site \texorpdfstring{$D_4 / (2 D_4)$}{D4/(2D4)} \texorpdfstring{$\SU(5)$}{SU(5)} Numerical Verification}
 
 We verify Theorems~\ref{thm:su5-halving-mixed} and \ref{thm:bf-vs-luscher} on the $16$-site $D_4 / (2 D_4)$ torus ($\dim_{\bar{\mathbf{5}}} = 320$, $\dim_{\mathbf{10}} = 640$) with $r_W = \sqrt{2}$, $M = 1.75$, and Newton--Schulz overlap sign evaluation verified to $\|S^2 - I\|_F \le 3.9 \times 10^{-14}$ and $\|[S, H_W]\|_F / \|H_W\|_F \le 2.0 \times 10^{-15}$. Embedding quantized self-dual $\SU(2)_{01}$ flux with mode $q_{\mathrm{mode}} \in \{0, 1, 2\}$ plus smooth non-Abelian $\SU(5)$ deformations scaled by $\lambda \in [0, 1]$ yields:
 \begin{itemize}
-  \item $q_{\mathrm{mode}} = 0$: $\Ind(\bar{\mathbf{5}}) = 0$, $\Ind(\mathbf{10}) = 0$. Physical-physical Berry curvatures have opposite signs and cancel by $85.77\%$ at $\lambda = 0.125$ (with power-law scaling $|\Omega(\mathbf{10})| \sim \lambda^{4.19}$ and residual $|\Omega(\mathbf{10} \oplus \bar{\mathbf{5}})| \sim \lambda^{4.98}$).
-  \item $q_{\mathrm{mode}} = 1$: $\Ind(\bar{\mathbf{5}}) = 2$, $\Ind(\mathbf{10}) = 6 = 3\,\Ind(\bar{\mathbf{5}})$. Physical-physical Berry curvatures carry the same sign with ratio $\Omega(\mathbf{10})/\Omega(\bar{\mathbf{5}}) = +3.15$ at $\lambda = 0.125$ (approaching $+T(\mathbf{10})/T(\bar{\mathbf{5}}) = +3$). Step-halving relative error is $\le 8.6 \times 10^{-9}$, exact local $\SU(5)$ gauge invariance holds to $\le 5.7 \times 10^{-14}$, Cauchy--Schwarz ratios stay $\le 8.0 \times 10^{-5}$, the direct mixed identity \eqref{eq:mixed-gauge-phys} holds to $\le 6.6 \times 10^{-12}$, and small-square closed-loop Pancharatnam--Berry holonomy matches $\Omega$ via Stokes' theorem to $\le 3.1 \times 10^{-4}$ (with macroscopic circle $R = 0.6$ holonomies adding with the same sign, $+7.357 \times 10^{-5}$ and $+5.902 \times 10^{-5}$).
+  \item $q_{\mathrm{mode}} = 0$: $\Ind(\bar{\mathbf{5}}) = 0$, $\Ind(\mathbf{10}) = 0$. Physical-physical Berry curvatures have opposite signs and cancel by $85.77\%$ at $\lambda = 0.125$ (with local two-point scaling exponents from $\lambda = 0.25 \to 0.125$ of $|\Omega(\mathbf{10})| \sim \lambda^{4.19}$ and residual $|\Omega(\mathbf{10} \oplus \bar{\mathbf{5}})| \sim \lambda^{4.98}$, and four-point log--log OLS slopes $4.41$ and $4.92$).
+  \item $q_{\mathrm{mode}} = 1$: $\Ind(\bar{\mathbf{5}}) = 2$, $\Ind(\mathbf{10}) = 6 = 3\,\Ind(\bar{\mathbf{5}})$. Physical-physical $L^2$ projector Berry curvatures carry the same sign with ratio $\Omega(\mathbf{10})/\Omega(\bar{\mathbf{5}}) = +3.15$ at $\lambda = 0.125$ (rising monotonically from $+1.30$ at $\lambda = 0.50$ and $+2.42$ at $\lambda = 0.25$, extrapolating near $+4.1$ as $\lambda \to 0$). Step-halving relative error is $\le 8.6 \times 10^{-9}$, exact local $\SU(5)$ gauge invariance holds to $\le 5.7 \times 10^{-14}$, Cauchy--Schwarz ratios stay $\le 8.0 \times 10^{-5}$, the direct mixed identity \eqref{eq:mixed-gauge-phys} holds to $\le 6.6 \times 10^{-12}$, and small-square closed-loop Pancharatnam--Berry holonomy matches $\Omega$ via Stokes' theorem to $\le 3.1 \times 10^{-4}$ (with macroscopic circle $R = 0.6$ holonomies adding with the same sign, $+7.357 \times 10^{-5}$ and $+5.902 \times 10^{-5}$).
   \item $q_{\mathrm{mode}} = 2$: $\Ind(\bar{\mathbf{5}}) = 4$, $\Ind(\mathbf{10}) = 4 \neq 12$. This provides an explicit $4\mathrm{D}$ overlap realization of the Theorem~\ref{thm:su5-halving-mixed} $\pi/2 \to \pi$ representation-halving aliasing boundary where $\bar{\mathbf{5}}$ stays admissible while $\mathbf{10}$ crosses the antipodal cut.
 \end{itemize}
 
-\begin{table}[tb]
+\begin{table}[!htb]
 \centering
-\caption{Curved $16$-site $D_4 / (2 D_4)$ $\SU(5)$ $\mathbf{10} \oplus \bar{\mathbf{5}}$ audit in $q_{\mathrm{mode}} = 1$ ($\Ind_{\bar{\mathbf{5}}} = 2$, $\Ind_{\mathbf{10}} = 6$), contrasting additive $+3\!:\!1$ physical Bismut--Freed curvature against cancelling $-1\!:\!1$ L\"uscher local gauge anomalies and exact mixed zero-mode cancellation.}
+\caption{Curved $16$-site $D_4/(2 D_4)$ $\SU(5)$ $\mathbf{10} \oplus \bar{\mathbf{5}}$ audit in $q_{\mathrm{mode}} = 1$ ($\Ind_{\bar{\mathbf{5}}} = 2$, $\Ind_{\mathbf{10}} = 6$): same-sign physical projector curvature vs cancelling $-1\!:\!1$ L\"uscher local anomalies and exact $\lambda = 0$ mixed zero-mode cancellation.}
 \label{tab:d4-su5-qnonzero}
 \footnotesize
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrrrr@{}}
 \toprule
 Observable in $q_{\mathrm{mode}} = 1$ ($Q \neq 0$) & $\lambda$ & $\mathbf{10}$ value & $\bar{\mathbf{5}}$ value & Sum ($\mathbf{10} \oplus \bar{\mathbf{5}}$) & Ratio / Cancel \\
 \midrule
-Mixed zero-mode $\Tr(\hat{\gamma}_5 Y)$ & $0.500$ & $+12.000000$ & $-12.000000$ & $-7.11 \times 10^{-15}$ & $100.0000\%$ \\
-Physical--physical $\Omega_{\mathrm{BF}}$ & $0.250$ & $-1.322 \times 10^{-5}$ & $-5.468 \times 10^{-6}$ & $-1.869 \times 10^{-5}$ & ratio $+2.42$ \\
-Physical--physical $\Omega_{\mathrm{BF}}$ & $0.125$ & $-1.930 \times 10^{-6}$ & $-6.130 \times 10^{-7}$ & $-2.543 \times 10^{-6}$ & ratio $+3.15$ \\
+Mixed zero-mode $\Tr(\hat{\gamma}_5 Y)$ & $0.000$ & $+12.000000$ & $-12.000000$ & $-7.11 \times 10^{-15}$ & $100.0000\%$ \\
+Physical--physical $\Omega_{\mathrm{phys}}$ & $0.250$ & $-1.322 \times 10^{-5}$ & $-5.468 \times 10^{-6}$ & $-1.869 \times 10^{-5}$ & ratio $+2.42$ \\
+Physical--physical $\Omega_{\mathrm{phys}}$ & $0.125$ & $-1.930 \times 10^{-6}$ & $-6.130 \times 10^{-7}$ & $-2.543 \times 10^{-6}$ & ratio $+3.15$ \\
 \midrule
 L\"uscher $\mathcal{A}(\eta)$, local $\Ugrp(1)_Y$ (nonzero mean) & $0.125$ & $+0.713347$ & $-0.713339$ & $+8.39 \times 10^{-6}$ & $99.9988\%$ \\
 L\"uscher $\mathcal{A}(\eta)$, local $\Ugrp(1)_Y$ (zero mean) & $0.125$ & $+0.306517$ & $-0.306455$ & $+6.19 \times 10^{-5}$ & $99.9798\%$ \\
@@ -150,10 +147,10 @@ L\"uscher $\mathcal{A}(\eta)$, non-Abelian $[X_a, X_b]$ & $0.125$ & $-5.393 \tim
 \end{tabularx}
 \end{table}
 
-\begin{figure}[htb]
+\begin{figure}[!htb]
 \centering
 \begin{tikzpicture}[font=\scriptsize, >=Stealth]
-  % ===== PANEL (a): Physical-physical Omega_BF ratio in Q=0 vs Q=1 =====
+  % ===== PANEL (a): Physical-physical Omega_phys ratio in Q=0 vs Q=1 =====
   \begin{scope}[xshift=0cm, yshift=0cm]
     \node[anchor=west, font=\footnotesize\bfseries, twZincInk] at (-0.1, 4.15) {(a) Physical curvature ratio $\Omega(\mathbf{10}) / \Omega(\bar{\mathbf{5}})$};
     % x: lambda in [0, 1.0] -> [0.55, 5.55] (scale 5.00 cm)
@@ -169,8 +166,8 @@ L\"uscher $\mathcal{A}(\eta)$, non-Abelian $[X_a, X_b]$ & $0.125$ & $-5.393 \tim
       \draw[twZincRule, ultra thin] (\xx, 0.45) -- (\xx, 3.65);
       \node[anchor=north, twZinc] at (\xx, 0.39) {$\xl$};
     }
-    % Asymptotic reference lines +3 (y=3.1167) and -1 (y=0.9833)
-    \draw[twViolet, dashed, thin] (0.55, 3.1167) -- (5.55, 3.1167);
+    % Zero line (y=1.5167) and Q=0 cancellation reference -1 (y=0.9833)
+    \draw[twZinc, dotted, thin] (0.55, 1.5167) -- (5.55, 1.5167);
     \draw[twEmerald, dashed, thin] (0.55, 0.9833) -- (5.55, 0.9833);
     % Q=1 exact from results.json: (0.125, +3.148), (0.25, +2.419), (0.50, +1.300), (1.00, -0.159)
     \draw[twViolet, line width=1.25pt] plot coordinates {
@@ -186,11 +183,12 @@ L\"uscher $\mathcal{A}(\eta)$, non-Abelian $[X_a, X_b]$ & $0.125$ & $-5.393 \tim
     \foreach \px/\py in {1.175/1.059, 1.800/1.102, 3.050/1.143, 5.550/1.157} {
       \fill[twEmerald] (\px, \py) ++(-1.5pt, -1.5pt) rectangle ++(3pt, 3pt);
     }
-    % Legend (strictly inside Panel (a) box with clean margin)
-    \draw[twViolet, line width=1.25pt] (2.60, 3.42) -- (2.92, 3.42);
-    \node[anchor=west, twZincInk] at (2.97, 3.42) {$Q \neq 0$ (ratio $\to +3$)};
-    \draw[twEmerald, line width=1.2pt] (2.60, 0.70) -- (2.92, 0.70);
-    \node[anchor=west, twZincInk] at (2.97, 0.70) {$Q = 0$ (ratio $\to -1$)};
+    % Legend (stacked opaque box strictly inside Panel (a) upper-right clear zone)
+    \fill[white, opacity=0.94] (2.10, 2.86) rectangle (5.42, 3.56);
+    \draw[twViolet, line width=1.25pt] (2.18, 3.37) -- (2.50, 3.37);
+    \node[anchor=west, twZincInk] at (2.55, 3.37) {$Q \neq 0$ (same sign)};
+    \draw[twEmerald, line width=1.2pt] (2.18, 3.04) -- (2.50, 3.04);
+    \node[anchor=west, twZincInk] at (2.55, 3.04) {$Q = 0$ (toward $-1$)};
     \node[anchor=north, twZincInk] at (3.05, 0.05) {Deformation amplitude $\lambda$};
   \end{scope}
 
@@ -229,16 +227,18 @@ L\"uscher $\mathcal{A}(\eta)$, non-Abelian $[X_a, X_b]$ & $0.125$ & $-5.393 \tim
     % Slope labels (clear of all lines)
     \node[anchor=north, twBlue] at (3.00, 2.86) {$\propto \lambda$};
     \node[anchor=south east, twPink] at (3.55, 2.05) {$\propto \lambda^3$};
-    % Legend (wide-open bottom-right clear space, strictly inside border)
-    \draw[twBlue, line width=1.25pt] (2.40, 1.04) -- (2.72, 1.04);
-    \node[anchor=west, twZincInk] at (2.77, 1.04) {Isolated $|\mathcal{A}_{\mathbf{10}}|, |\mathcal{A}_{\bar{\mathbf{5}}}|$};
-    \draw[twPink, line width=1.2pt] (2.40, 0.72) -- (2.72, 0.72);
-    \node[anchor=west, twZincInk] at (2.77, 0.72) {Residual $|\mathcal{A}_{\mathbf{10}} + \mathcal{A}_{\bar{\mathbf{5}}}|$};
+    % Legend (opaque white fill strictly inset from right border x = 5.55)
+    \fill[white, opacity=0.94] (2.28, 0.54) rectangle (5.40, 1.24);
+    \draw[twBlue, line width=1.25pt] (2.36, 1.05) -- (2.68, 1.05);
+    \node[anchor=west, twZincInk] at (2.73, 1.05) {Isolated $|\mathcal{A}_{\mathbf{10}}|$};
+    \draw[twPink, line width=1.2pt] (2.36, 0.72) -- (2.68, 0.72);
+    \node[anchor=west, twZincInk] at (2.73, 0.72) {Residual $|\mathcal{A}_{\mathbf{10}} + \mathcal{A}_{\bar{\mathbf{5}}}|$};
     \node[anchor=north, twZincInk] at (3.05, 0.05) {Deformation amplitude $\lambda$ (log scale)};
   \end{scope}
 \end{tikzpicture}
-\caption{Separation of physical Bismut--Freed curvature and L\"uscher local gauge anomaly on curved $16$-site $D_4/(2 D_4)$ $\SU(5)$ backgrounds. (a) Physical-physical Berry curvatures cancel opposite-sign ($-1$) in $Q = 0$ but add same-sign toward $+T(\mathbf{10})/T(\bar{\mathbf{5}}) = +3$ in $Q \neq 0$. (b) On the exact same $Q \neq 0$ background, L\"uscher's non-Abelian local gauge anomaly $\mathcal{A}(\eta) = -i\Tr(P_+ [X_a, X_b])$ cancels the $O(\lambda)$ isolated terms identically, leaving a residual scaling strictly as $O(\lambda^3)$ ($99.73\%$ cancellation at $\lambda = 0.125$).}
+\caption{Physical projector curvature vs L\"uscher local gauge anomaly on curved $16$-site $D_4/(2 D_4)$ $\SU(5)$ backgrounds. (a) Physical Berry curvatures cancel toward $-1$ in $Q = 0$ but add same-sign ($+3.15$ at $\lambda = 0.125$) in $Q \neq 0$. (b) On the same $Q \neq 0$ background, L\"uscher's non-Abelian local anomaly cancels $O(\lambda)$ ($|\mathcal{A}_{\mathbf{10}}|$ plotted, and $|\mathcal{A}_{\bar{\mathbf{5}}}|$ agrees within $0.3\%$ at $\lambda = 0.125$) to an $O(\lambda^3)$ residual ($99.73\%$ cancellation).}
 \label{fig:d4-su5-separation}
 \end{figure}
 
-Table~\ref{tab:d4-su5-qnonzero} and Figure~\ref{fig:d4-su5-separation} display the full contrast inside the exact same $q_{\mathrm{mode}} = 1$ ($Q \neq 0$) sector. While physical-physical variations exhibit the non-anomalous $+3\!:\!1$ Bismut--Freed ratio, the mixed $\Ugrp(1)_Y \times \SU(2)^2$ zero-mode trace cancels to $-7.11 \times 10^{-15}$ at finite lattice spacing ($+12$ vs $-12$), the local $\Ugrp(1)_Y$ L\"uscher anomaly cancels by $99.9988\%$ (nonzero mean) and $99.9798\%$ (zero-mean oscillating) at $\lambda = 0.125$ (reaching $100.0000\%$ to $\le 6.7 \times 10^{-15}$ at $\lambda = 0$), and the full non-Abelian commutator anomaly $[X_a(x), X_b(x)] \in \mathfrak{su}(5)$ cancels the leading $O(\lambda)$ term identically, leaving an $O(\lambda^3)$ residual ($9.35 \times 10^{-5} \to 1.17 \times 10^{-5} \to 1.46 \times 10^{-6}$, $99.7285\%$ cancellation at $\lambda = 0.125$).
+Table~\ref{tab:d4-su5-qnonzero} and Figure~\ref{fig:d4-su5-separation} display the full contrast inside the exact same $q_{\mathrm{mode}} = 1$ ($Q \neq 0$) sector. While physical-physical variations exhibit non-anomalous, gauge-invariant same-sign curvature, the mixed $\Ugrp(1)_Y \times \SU(2)^2$ zero-mode trace evaluated in the $[U, Y] = 0$ ($\lambda = 0$) background cancels to $-7.11 \times 10^{-15}$ at finite lattice spacing ($+12$ vs $-12$), the local $\Ugrp(1)_Y$ L\"uscher anomaly cancels by $99.9988\%$ (nonzero mean) and $99.9798\%$ (zero-mean oscillating) at $\lambda = 0.125$ (reaching $100.0000\%$ to $\le 6.7 \times 10^{-15}$ at $\lambda = 0$), and the full non-Abelian commutator anomaly $[X_a(x), X_b(x)] \in \mathfrak{su}(5)$ cancels the leading $O(\lambda)$ term identically, leaving an $O(\lambda^3)$ residual ($9.35 \times 10^{-5} \to 1.17 \times 10^{-5} \to 1.46 \times 10^{-6}$, $99.7285\%$ cancellation at $\lambda = 0.125$).
+\FloatBarrier

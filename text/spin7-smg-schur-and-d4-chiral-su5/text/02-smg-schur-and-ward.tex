@@ -21,7 +21,14 @@ and define the composite partner operator with nonzero scale $\Delta_0 \in \math
   \langle \Omega | \{\psi, \Phi^{\dagger}\} | \Omega \rangle = 0.
   \label{eq:smg-composite-def}
 \end{equation}
-For any complex frequency $z \in \mathbb{C}$ away from the excitation spectrum $\pm(H - E_0)$, let $R_+(z) = (z I - (H - E_0 I))^{-1}$ and $R_-(z) = (z I + (H - E_0 I))^{-1}$ denote the particle and hole resolvents, and form the exact $2 \times 2$ many-body matrix Green's function
+For any complex frequency $z \in \mathbb{C}$ away from the excitation spectrum $\pm(H - E_0)$, define the particle and hole resolvents
+\begin{equation}
+  R_+(z) = \bigl(z I - (H - E_0 I)\bigr)^{-1},
+  \qquad
+  R_-(z) = \bigl(z I + (H - E_0 I)\bigr)^{-1},
+  \label{eq:smg-resolvents}
+\end{equation}
+and form the exact $2 \times 2$ many-body matrix Green's function
 \begin{equation}
   \mathcal{G}_{AB}(z)
   = \langle \Omega | A R_+(z) B^{\dagger} | \Omega \rangle
@@ -155,11 +162,11 @@ For each excited state $n$ in \eqref{eq:lehmann-sums}, subtracting the static va
 Multiplying the equality by $4\sin^2(q/2)$ and substituting $\Delta E_n^2 |\rho_n|^2$ proves \eqref{eq:discrete-ward} term by term, while summing the upper bound over $n$ with $\Delta E_n \ge \Delta > 0$ proves \eqref{eq:decoupling-bound}.
 \end{proof}
 
-Because Theorem~\ref{thm:smg-lehmann} uses only Hermiticity, discrete charge conservation, and a positive many-body gap $\Delta > 0$, it holds unchanged whether or not the single-particle propagator $G_{\psi\psi}$ develops zeros. Gauge invariance is maintained at every momentum $q$ by exact diamagnetic cancellation at zero frequency together with the finite-momentum identity \eqref{eq:discrete-ward}, while low-energy gauge fields experience only a smooth, positive, $O(\omega^2 / \Delta^2)$ dielectric shift $c_\beta \omega^2$.
+Because Theorem~\ref{thm:smg-lehmann} uses only Hermiticity, discrete charge conservation, and a positive many-body gap $\Delta > 0$, it holds unchanged whether or not the single-particle propagator $G_{\psi\psi}$ develops zeros. Gauge invariance is maintained at every momentum $q$ by exact diamagnetic cancellation at zero frequency together with the finite-momentum identity \eqref{eq:discrete-ward}, while low-energy gauge fields experience a smooth, positive dielectric shift $c_\beta \omega^2$ with fixed-hopping curvature $c_\beta = O(1/\Delta^3)$ and dimensionless frequency ratio $\Delta\Pi_{JJ}(i\omega, q) / \Pi_{JJ}(0, q) = O(\omega^2 / \Delta^2)$.
 
-\subsection{Enlarged \texorpdfstring{$2 \times 2$}{2x2} Equivalence versus Ball--Chiu Pathology at \texorpdfstring{$q \neq 0$}{q != 0}}
+\subsection{Enlarged \texorpdfstring{$2 \times 2$}{2x2} Equivalence versus Single-Dressed Ball--Chiu at \texorpdfstring{$q \neq 0$}{q != 0}}
 
-Why, then, does the single-particle Ball--Chiu construction suggest a singularity when applied to an SMG propagator zero? Consider the minimal $1+1\mathrm{D}$ Euclidean two-field model pairing an elementary Weyl mode $\psi$ with a composite partner $\Phi$ of opposite velocity through a mass mixing $m$:
+Why, then, does gauging a propagator zero through single-particle Ward--Takahashi identities generate apparent ghost factors or quantitative discrepancies at nonzero external momentum? Consider the minimal $1+1\mathrm{D}$ Euclidean two-field model pairing an elementary Weyl mode $\psi$ with a composite partner $\Phi$ of opposite velocity through a mass mixing $m$:
 \begin{equation}
   \mathcal{G}_{2\times 2}^{-1}(k_0, k_1)
   = \begin{pmatrix}
@@ -167,27 +174,30 @@ Why, then, does the single-particle Ball--Chiu construction suggest a singularit
       -i m & i k_0 + k_1
     \end{pmatrix},
   \qquad
-  \Gamma_0 = I_2,
+  \Gamma_0 = i I_2,
   \qquad
-  \Gamma_1 = \diag(-1, +1).
+  \Gamma_1 = \diag(-1, +1),
   \label{eq:2x2-dirac-model}
 \end{equation}
-By Schur complementation, its $(0,0)$ entry is the canonical SMG propagator with a zero at $k_0 = k_1 = 0$,
+where $\Gamma_\mu = \partial_{k_\mu}\mathcal{G}_{2\times 2}^{-1}$ are the regular constant $2 \times 2$ bare gauge vertices and $D_\pm(k) = i k_0 \pm k_1$. Writing $z = k_1 + i k_0 = D_+(k)$, the $(0, 0)$ Schur complement is the canonical SMG propagator with a zero at $z = 0$:
 \begin{equation}
   G_{\mathrm{SMG}}(k_0, k_1)
-  = \frac{-(k_1 + i k_0)}{k_0^2 + k_1^2 + m^2},
+  = \frac{-z}{k_0^2 + k_1^2 + m^2},
   \qquad
   G_{\mathrm{SMG}}^{-1}(k_0, k_1)
-  = i k_0 - k_1 - \frac{m^2}{k_1 + i k_0}.
+  = D_-(k) - \frac{m^2}{D_+(k)}.
   \label{eq:1d-smg-prop}
 \end{equation}
-Substituting $G_{\mathrm{SMG}}^{-1}$ into the naive one-particle Ball--Chiu temporal vertex produces
+At external spatial momentum $q = (0, q_1)$ with $z_1 = k_1 + i k_0$ and $z_2 = k_1 + q_1 + i k_0$, the bare one-particle vertices are $\gamma_0 = i$ and $\gamma_1 = -1$, while the Ball--Chiu vertices solving the one-particle Ward--Takahashi identity $q_1 \Gamma_1^{\mathrm{BC}} = G_{\mathrm{SMG}}^{-1}(k + q) - G_{\mathrm{SMG}}^{-1}(k)$ are
 \begin{equation}
-  \Gamma_0^{\mathrm{BC}}(k_0, k_1, q_1)
-  = 1 + \frac{m^2}{2}\!\left[\frac{1}{(k_1 + i k_0)^2} + \frac{1}{(k_1 + q_1 + i k_0)^2}\right],
+  \Gamma_0^{\mathrm{BC}}(z_1, z_2)
+  = i\!\left[1 + \frac{m^2}{2}\!\left(\frac{1}{z_1^2} + \frac{1}{z_2^2}\right)\right],
+  \qquad
+  \Gamma_1^{\mathrm{BC}}(z_1, z_2)
+  = -1 + \frac{m^2}{z_1 z_2}.
   \label{eq:naive-bc-vertex}
 \end{equation}
-whose singular inverse-square pole is absent from the bare $2 \times 2$ vertex $\Gamma_0 = I_2$. For comparison, let $\mathcal{G}_{\mathrm{Dirac}}(k_0, k_1)$ denote the standard Euclidean massive Dirac propagator defined by
+For comparison, define the standard Euclidean massive Dirac inverse propagator
 \begin{equation}
   \mathcal{G}_{\mathrm{Dirac}}^{-1}(k_0, k_1)
   = \begin{pmatrix}
@@ -196,58 +206,78 @@ whose singular inverse-square pole is absent from the bare $2 \times 2$ vertex $
     \end{pmatrix}.
   \label{eq:1d-dirac-prop}
 \end{equation}
+With $\Pi_{\mu\nu}(q) = \int \frac{d^2 k}{(2\pi)^2}\, t_{\mu\nu}(k, q)$, define the unsubtracted enlarged $2 \times 2$ temporal integrand and the properly single-dressed Schwinger--Dyson Ball--Chiu temporal integrand (normalized by $2\RePart$ to match the two chiralities of $\mathcal{G}_{\mathrm{Dirac}}$ at $m = 0$) together with their $q_1 = 0$ subtractions:
+\begin{align}
+  t_{00}^{2\times 2}(k, q_1) &= \RePart\Tr\!\bigl[\Gamma_0 \mathcal{G}_{2\times 2}(k + q) \Gamma_0 \mathcal{G}_{2\times 2}(k)\bigr],
+  &
+  I_{00}^{2\times 2}(k, q_1) &= t_{00}^{2\times 2}(k, q_1) - t_{00}^{2\times 2}(k, 0),
+  \label{eq:exact-sub-def} \\
+  t_{00}^{\mathrm{SD\text{-}BC}}(k, q_1) &= 2\RePart\!\bigl[\gamma_0 G_{\mathrm{SMG}}(k + q) \Gamma_0^{\mathrm{BC}}(z_1, z_2) G_{\mathrm{SMG}}(k)\bigr],
+  &
+  I_{00}^{\mathrm{SD\text{-}BC}}(k, q_1) &= t_{00}^{\mathrm{SD\text{-}BC}}(k, q_1) - t_{00}^{\mathrm{SD\text{-}BC}}(k, 0).
+  \label{eq:sdbc-sub-def}
+\end{align}
 
-\begin{theorem}[Enlarged $2 \times 2$ equivalence versus Ball--Chiu]
+\begin{theorem}[Enlarged $2 \times 2$ equivalence and Ball--Chiu defect]
 \label{thm:smg-ball-chiu}
-Let $k_0, k_1, q_1, m \in \mathbb{R}$ have nonvanishing denominators $k_0^2 + k_1^2 + m^2$ and $k_0^2 + (k_1 + q_1)^2 + m^2$, and set $U = \diag(1, i)$.
+Let $k_0, k_1, q_1, m \in \mathbb{R}$ have nonvanishing $d_1 = k_0^2 + k_1^2 + m^2$ and $d_2 = k_0^2 + (k_1 + q_1)^2 + m^2$, and set $U = \diag(1, i)$.
 \begin{enumerate}
-  \item The unitary phase rotation $U$ obeys $U^{\dagger} U = I_2$, commutes with both bare vertices $\Gamma_0$ and $\Gamma_1$, and conjugates $\mathcal{G}_{2\times 2}$ identically onto $\mathcal{G}_{\mathrm{Dirac}}$ from \eqref{eq:1d-dirac-prop}:
+  \item The unitary phase rotation $U$ obeys $U^{\dagger} U = I_2$, commutes with both bare vertices $\Gamma_0$ and $\Gamma_1$, and conjugates $\mathcal{G}_{2\times 2}^{-1}$ and $\mathcal{G}_{2\times 2}$ identically onto $\mathcal{G}_{\mathrm{Dirac}}^{-1}$ and $\mathcal{G}_{\mathrm{Dirac}}$:
   \begin{equation}
-    U \mathcal{G}_{2\times 2}(k_0, k_1) U^{\dagger} = \mathcal{G}_{\mathrm{Dirac}}(k_0, k_1).
-    \label{eq:u-conj-dirac}
-  \end{equation}
-  Consequently, the enlarged $2 \times 2$ polarization integrands equal the massive Dirac vacuum polarization integrands identically for every $q_1$:
-  \begin{equation}
-    \Tr\!\bigl(\Gamma_\mu \mathcal{G}_{2\times 2}(k + q) \Gamma_\mu \mathcal{G}_{2\times 2}(k)\bigr)
-    = \Tr\!\bigl(\Gamma_\mu \mathcal{G}_{\mathrm{Dirac}}(k + q) \Gamma_\mu \mathcal{G}_{\mathrm{Dirac}}(k)\bigr),
+    U \mathcal{G}_{2\times 2}(k_0, k_1) U^{\dagger} = \mathcal{G}_{\mathrm{Dirac}}(k_0, k_1),
     \qquad
-    \mu \in \{0, 1\}.
+    \Tr\!\bigl(\Gamma_\mu \mathcal{G}_{2\times 2}(k + q) \Gamma_\mu \mathcal{G}_{2\times 2}(k)\bigr)
+    = \Tr\!\bigl(\Gamma_\mu \mathcal{G}_{\mathrm{Dirac}}(k + q) \Gamma_\mu \mathcal{G}_{\mathrm{Dirac}}(k)\bigr).
     \label{eq:bubble-dirac-equiv}
   \end{equation}
-  \item The bare spatial vertex obeys the exact $2 \times 2$ matrix Ward identity
+  \item The bare spatial vertex obeys $q_1 \Gamma_1 = \mathcal{G}_{2\times 2}^{-1}(k_0, k_1 + q_1) - \mathcal{G}_{2\times 2}^{-1}(k_0, k_1)$, yielding exact total-difference longitudinal identities for both $\mu = 0$ and $\mu = 1$:
   \begin{equation}
-    q_1 \Gamma_1 = \mathcal{G}_{2\times 2}^{-1}(k_0, k_1 + q_1) - \mathcal{G}_{2\times 2}^{-1}(k_0, k_1),
-  \end{equation}
-  yielding the exact total-difference longitudinal identity
-  \begin{equation}
-    q_1 \Tr\!\bigl(\Gamma_1 \mathcal{G}_{2\times 2}(k + q) \Gamma_0 \mathcal{G}_{2\times 2}(k)\bigr)
-    = \Tr\!\bigl(\Gamma_0 \mathcal{G}_{2\times 2}(k)\bigr)
-    - \Tr\!\bigl(\Gamma_0 \mathcal{G}_{2\times 2}(k + q)\bigr).
+    q_1 \Tr\!\bigl(\Gamma_1 \mathcal{G}_{2\times 2}(k + q) \Gamma_\mu \mathcal{G}_{2\times 2}(k)\bigr)
+    = \Tr\!\bigl(\Gamma_\mu \mathcal{G}_{2\times 2}(k)\bigr)
+    - \Tr\!\bigl(\Gamma_\mu \mathcal{G}_{2\times 2}(k + q)\bigr).
     \label{eq:2x2-longitudinal-ward}
   \end{equation}
-  \item At the concrete rational kinematics $(k_0, k_1, q_1, m) = (1, 0, 1, 2)$, the exact subtracted $2 \times 2$ integrand is strictly positive whereas the naive one-particle Ball--Chiu subtracted integrand has the opposite sign:
+  \item For any $2 \times 2$ block matrix with $d \neq 0$, $\det\bigl(\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}\bigr) = d(a - b c / d)$. Specializing to \eqref{eq:2x2-dirac-model} whenever $z_1 = D_+(k) \neq 0$ yields the exact Schur-complement determinant factorization
   \begin{equation}
-    I_{00}^{2\times 2}(1, 0, 1, 2) = +\frac{1}{25} > 0,
+    \det\!\bigl(\mathcal{G}_{2\times 2}^{-1}(k)\bigr) = D_+(k)\, G_{\mathrm{SMG}}^{-1}(k).
+    \label{eq:schur-det-factor}
+  \end{equation}
+  \item Whenever $z_1 \neq 0$ and $z_2 \neq 0$, the single-dressed Schwinger--Dyson Ball--Chiu bubble matches the enlarged $2 \times 2$ longitudinal integrand pointwise and obeys exact longitudinal transversality,
+  \begin{equation}
+    q_1 \gamma_1 G_{\mathrm{SMG}}(k + q) \Gamma_1^{\mathrm{BC}}(z_1, z_2) G_{\mathrm{SMG}}(k)
+    = G_{\mathrm{SMG}}(k + q) - G_{\mathrm{SMG}}(k),
+    \label{eq:sdbc-long-ward}
+  \end{equation}
+  yet its temporal integrand differs from the exact $2 \times 2$ integrand by the simple-pole defect
+  \begin{equation}
+    I_{00}^{\mathrm{SD\text{-}BC}}(k, q_1) - I_{00}^{2\times 2}(k, q_1)
+    = -\RePart\!\left(\frac{m^2 q_1^2}{z_1 z_2 d_1 d_2}\right),
+    \label{eq:sdbc-pole-defect}
+  \end{equation}
+  which vanishes at $q_1 = 0$ and produces the exact rational witness at $(k_0, k_1, q_1, m) = (1, 0, 1, 2)$:
+  \begin{equation}
+    I_{00}^{2\times 2}(1, 0, 1, 2) = +\frac{1}{25},
     \qquad
-    I_{00}^{\mathrm{BC}}(1, 0, 1, 2) = -\frac{44}{75} < 0.
+    I_{00}^{\mathrm{SD\text{-}BC}}(1, 0, 1, 2) = +\frac{8}{75} = \frac{8}{3}\, I_{00}^{2\times 2}(1, 0, 1, 2).
     \label{eq:bc-rational-witness}
   \end{equation}
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-Direct $2 \times 2$ matrix multiplication verifies $\mathcal{G}_{2\times 2}^{-1} \mathcal{G}_{2\times 2} = I_2$, $U^{\dagger} U = I_2$, $[U, \Gamma_\mu] = 0$, and \eqref{eq:u-conj-dirac}. Cyclicity of the trace immediately yields \eqref{eq:bubble-dirac-equiv}. Substituting the bare matrix Ward identity into the left-hand side of \eqref{eq:2x2-longitudinal-ward} cancels each inverse against its adjacent propagator and leaves the exact shift difference on the right-hand side. Direct exact arithmetic at $(1, 0, 1, 2)$ yields
-\begin{equation}
-  G_{\mathrm{SMG}}(1, 0) = -\frac{i}{5},
-  \qquad
-  G_{\mathrm{SMG}}(1, 1) = \frac{-1 - i}{6},
-  \qquad
-  \Gamma_0^{\mathrm{BC}}(1, 0, 1) = -1 - i,
-\end{equation}
-from which \eqref{eq:bc-rational-witness} follows immediately.
+Direct $2 \times 2$ multiplication verifies $\mathcal{G}_{2\times 2}^{-1}\mathcal{G}_{2\times 2} = I_2$, $\mathcal{G}_{\mathrm{Dirac}}^{-1}\mathcal{G}_{\mathrm{Dirac}} = I_2$, $U^{\dagger} U = I_2$, $[U, \Gamma_\mu] = 0$, and $U \mathcal{G}_{2\times 2} U^{\dagger} = \mathcal{G}_{\mathrm{Dirac}}$, giving \eqref{eq:bubble-dirac-equiv} by trace cyclicity. Substituting $q_1 \Gamma_1 = \mathcal{G}_{2\times 2}^{-1}(k + q) - \mathcal{G}_{2\times 2}^{-1}(k)$ into \eqref{eq:2x2-longitudinal-ward} cancels each inverse against its adjacent propagator. Expanding $\det \mathcal{G}_{2\times 2}^{-1} = -(k_0^2 + k_1^2 + m^2) = D_+(k)(D_-(k) - m^2/D_+(k))$ yields \eqref{eq:schur-det-factor}. Substituting $q_1 \Gamma_1^{\mathrm{BC}} = G_{\mathrm{SMG}}^{-1}(k + q) - G_{\mathrm{SMG}}^{-1}(k)$ proves \eqref{eq:sdbc-long-ward}. Using $G_{\mathrm{SMG}}(k) = -z_1/d_1$, $G_{\mathrm{SMG}}(k+q) = -z_2/d_2$, and $(z_2/z_1 + z_1/z_2)/2 = 1 + q_1^2/(2 z_1 z_2)$ yields \eqref{eq:sdbc-pole-defect}, whose evaluation at $(1, 0, 1, 2)$ ($z_1 = i$, $z_2 = 1 + i$, $d_1 = 5$, $d_2 = 6$) gives defect $+1/15$ and \eqref{eq:bc-rational-witness}.
 \end{proof}
 
-Theorem~\ref{thm:smg-ball-chiu} pinpoints the exact mechanism behind the apparent Ball--Chiu paradox. Integrating out the gapped composite mode $\Phi$ before inserting the external gauge vertex discards the off-diagonal $(\psi, \Phi)$ transition channels inside the one-loop diagram, replacing a nonsingular constant matrix vertex $\Gamma_\mu$ by a singular scalar ansatz \eqref{eq:naive-bc-vertex}. Keeping both channels intact restores exact unitary equivalence to a standard massive Dirac fermion with normal longitudinal gauge invariance and strictly smooth decoupling.
+Theorem~\ref{thm:smg-ball-chiu} pinpoints both mechanisms behind the Golterman--Shamir paradox \cite{GoltermanShamir2024}. First, the exact Schur determinant factorization \eqref{eq:schur-det-factor} lifts directly to gauged operators $\det(\mathcal{G}_{2\times 2}^{-1}[A]) = \det(D_+[A])\det(G_{\mathrm{SMG}}^{-1}[A])$, proving that the ghost-like inverse determinant $\det(D_+[A])^{-1}$ arises precisely from dropping the gauge-dependent composite Jacobian $\det(D_+[A])$ when gauging the $1 \times 1$ Schur complement in isolation. Second, even in a properly single-dressed Schwinger--Dyson Ball--Chiu bubble preserving longitudinal transversality \eqref{eq:sdbc-long-ward} and $2\mathrm{D}$ integrability, the simple poles at $z_1 = 0$ and $z_2 = 0$ in \eqref{eq:sdbc-pole-defect} generate a finite, regularization-independent IR residue over the disk $|k + q/2| < |q_1|/2$ between the two zeros:
+\begin{equation}
+  \Delta\Pi_{00}^{\mathrm{SD\text{-}BC}}(q_1) - \Delta\Pi_{00}^{\mathrm{Dirac}}(q_1)
+  = -\int \frac{d^2 k}{(2\pi)^2}\, \RePart\!\left(\frac{m^2 q_1^2}{z_1 z_2 d_1 d_2}\right)
+  \;\xrightarrow{q_1 \to 0}\;
+  +\frac{q_1^2}{4\pi m^2}
+  = \frac{3}{2}\,\Delta\Pi_{00}^{\mathrm{Dirac}}(q_1),
+  \label{eq:sdbc-ir-asymptote}
+\end{equation}
+yielding an exact low-momentum $5/2$ overshoot over the true massive Dirac vacuum polarization $\Delta\Pi_{00}^{\mathrm{Dirac}}(q_1) \sim q_1^2 / (6\pi m^2)$ because the composite $\Phi$ loop channel is omitted. (Naively dressing both vertices with $\Gamma_\mu^{\mathrm{BC}}$ is even worse, breaking transversality and introducing a non-integrable $O(1/|z|^3)$ IR divergence in $2\mathrm{D}$.) Keeping the enlarged $(\psi, \Phi)$ space intact restores exact unitary equivalence to a standard massive Dirac fermion with normal decoupling.
 
 \subsection{Multi-Site \texorpdfstring{$\Spin(7)$}{Spin(7)} Verification up to \texorpdfstring{$L = 4$}{L = 4}}
 
@@ -255,32 +285,29 @@ To test Theorems~\ref{thm:smg-schur}--\ref{thm:smg-ball-chiu} in an interacting 
 
 On a single site ($L = 1$, $\dim \mathcal{H} = 16$), exact diagonalization verifies $E_0 = -14g$ (unique), $E_1 = 0$ (eightfold degenerate), and $E_2 = +2g$ (sevenfold degenerate). Computing the nullspace of the adjoint map $[J_{ab}, H_{\Spin(7)}]$ across all $28$ Majorana bilinears confirms an exact $21$-dimensional $\mathfrak{spin}(7)$ symmetry algebra, while both the equal-magnitude charge assignment $(1, -1, 1, -1)$ and the asymmetric charge assignment $(3, 1, 1, -1)$ commute with $H_{\Spin(7)}$ to $\le 1.0 \times 10^{-14}$. The explicit composite operator $\Phi_0 = (i/14g)[\chi_0, H_{\Spin(7)}]$ matches the algebraic commutator to $\le 1.0 \times 10^{-14}$, and on $L = 3$ ($\dim \mathcal{H} = 4096$) the discrete continuity identity $\|[H, q_0] - i(J_{01} - J_{20})\|_2$ holds to $\le 2.1 \times 10^{-15}$.
 
-\begin{table}[tb]
+\begin{table}[!htb]
 \centering
-\caption{Multi-site $\Spin(7)$ SMG verification: (top) exact Lehmann polarization channels up to $L = 4$ ($\dim = 65{,}536$) versus the $L = 4$ massive Dirac control, and (bottom) $1+1\mathrm{D}$ $q \neq 0$ vacuum polarization comparing exact Dirac, enlarged $2 \times 2$, and naive Ball--Chiu truncation.}
-\label{tab:spin7-audit}
+\caption{Parity-projected $L = 3$ ($\dim = 4{,}096$) $\Spin(7)$ transition sweep at $p = \pi/2$ ($g = 1$): exact orthogonality and EOM accuracy for $t/g \le 3$, jumping to $|\langle \{\psi, \Phi^{\dagger}\} \rangle| = 1/21$ for $t/g \ge 4$.}
+\label{tab:spin7-transition}
 \footnotesize
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrrrr@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrrrrrr@{}}
 \toprule
-Channel ($t = 1$, $g = 1$ unless noted) & $\dim \mathcal{H}$ & $\Delta_J$ & $c_\beta$ ($\times 10^{-3}$) & Ward stiff. err & Min weight \\
+$t/g$ & $E_0^{\mathrm{even}}$ & $\Delta_{1f}$ & $H_{\psi\psi}$ & $H_{\Phi\Phi}$ & $\min|\lambda(H_{\mathrm{eff}})|$ & $|\langle \{\psi, \Phi^{\dagger}\} \rangle|$ & EOM err \\
 \midrule
-$L = 3$ $\Spin(7)$ SMG, $\Ugrp(1)$ $(1,-1,1,-1)$ & $4{,}096$ & $24.7333$ & $+2.89125$ & $9.13 \times 10^{-8}$ & $\ge 0$ \\
-$L = 3$ $\Spin(7)$ SMG, asym $(3,1,1,-1)$ & $4{,}096$ & $24.7333$ & $+8.67374$ & $6.71 \times 10^{-8}$ & $\ge 0$ \\
-$L = 4$ $\Spin(7)$ SMG, $\Ugrp(1)$ $(1,-1,1,-1)$ & $65{,}536$ & $25.0816$ & $+3.84674$ & $2.21 \times 10^{-7}$ & $\ge 0$ \\
-$L = 4$ Free massive Dirac ($m = 14$, $g = 0$) & $65{,}536$ & $28.0000$ & $+5.83090$ & $4.74 \times 10^{-7}$ & $\ge 0$ \\
+$0.0$ & $-42.000$ & $14.000$ & $0.000$ & $0.000$ & $14.000$ & $2.78 \times 10^{-17}$ & $2.31 \times 10^{-14}$ \\
+$0.5$ & $-42.217$ & $12.981$ & $2.000$ & $-0.057$ & $13.066$ & $5.56 \times 10^{-16}$ & $1.07 \times 10^{-12}$ \\
+$1.0$ & $-42.904$ & $12.067$ & $4.000$ & $-0.471$ & $12.413$ & $1.67 \times 10^{-16}$ & $1.28 \times 10^{-12}$ \\
+$2.0$ & $-46.161$ & $10.632$ & $8.000$ & $-4.167$ & $13.348$ & $5.83 \times 10^{-17}$ & $1.23 \times 10^{-12}$ \\
+$3.0$ & $-52.713$ & $7.117$ & $12.000$ & $-14.920$ & $17.961$ & $3.33 \times 10^{-16}$ & $1.32 \times 10^{-12}$ \\
 \midrule
-$1+1\mathrm{D}$ momentum $q_1$ ($m = 1$) & $\Delta\Pi_{00}^{\mathrm{Dirac}}$ & $\Delta\Pi_{00}^{2\times 2}$ & $\Delta\Pi_{00}^{\mathrm{BC}}$ & $\Delta\Pi_{00}^{\mathrm{BC}} / \Delta\Pi_{00}^{\mathrm{Dirac}}$ & $\Pi_{11}^{\mathrm{BC}}$ (long.) \\
-\midrule
-$q_1 = 0.10$ & $+5.295 \times 10^{-4}$ & $+5.299 \times 10^{-4}$ & $+4.369 \times 10^{-2}$ & $+82.53$ & $-1.269 \times 10^{-1}$ \\
-$q_1 = 0.50$ & $+1.263 \times 10^{-2}$ & $+1.265 \times 10^{-2}$ & $+6.314 \times 10^{-1}$ & $+49.98$ & $-7.708 \times 10^{-2}$ \\
-$q_1 = 1.00$ & $+4.430 \times 10^{-2}$ & $+4.438 \times 10^{-2}$ & $+7.808 \times 10^{-1}$ & $+17.62$ & $-1.947 \times 10^{-2}$ \\
-$q_1 = 1.50$ & $+8.297 \times 10^{-2}$ & $+8.315 \times 10^{-2}$ & $-4.486 \times 10^{-2}$ & $-0.54$ & $+3.223 \times 10^{-2}$ \\
-$q_1 = 2.00$ & $+1.199 \times 10^{-1}$ & $+1.203 \times 10^{-1}$ & $+5.290 \times 10^{-1}$ & $+4.41$ & $+7.117 \times 10^{-2}$ \\
+$4.0$ & $-64.963$ & $6.782$ & $15.096$ & $-104.527$ & $18.035$ & $0.047619$ ($1/21$) & $5.05 \times 10^{0}$ \\
+$6.0$ & $-96.252$ & $11.059$ & $22.829$ & $-222.293$ & $25.271$ & $0.047619$ ($1/21$) & $1.06 \times 10^{1}$ \\
+$10.0$ & $-159.821$ & $19.199$ & $38.271$ & $-468.572$ & $40.859$ & $0.047619$ ($1/21$) & $2.23 \times 10^{1}$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\begin{figure}[htb]
+\begin{figure}[!htb]
 \centering
 \begin{tikzpicture}[font=\scriptsize, >=Stealth]
   % ===== PANEL (a): L=3 Spin(7) SMG BZ Dispersion & No-Crossing Gap =====
@@ -332,14 +359,14 @@ $q_1 = 2.00$ & $+1.199 \times 10^{-1}$ & $+1.203 \times 10^{-1}$ & $+5.290 \time
     \node[anchor=north, twZincInk] at (2.90, 0.05) {Momentum $p / \pi$};
   \end{scope}
 
-  % ===== PANEL (b): 1+1D q != 0 Enlarged 2x2 vs Exact Dirac vs Naive Ball-Chiu =====
+  % ===== PANEL (b): 1+1D q != 0 Enlarged 2x2 vs Exact Dirac vs Single-Dressed SD-BC =====
   \begin{scope}[xshift=6.55cm, yshift=0cm]
     \node[anchor=west, font=\footnotesize\bfseries, twZincInk] at (-0.1, 4.15) {(b) $1+1\mathrm{D}$ $q \neq 0$ polarization $\Delta\Pi_{00}(q_1)$};
     % x: q1 in [0, 2.0] -> [0.55, 5.55] (scale 2.50 cm per unit)
-    % y: value in [-0.20, 0.85] -> [0.45, 3.65] (span 1.05 -> 3.0476 cm per unit; y(v) = 0.45 + (v + 0.20)*3.04762)
+    % y: value in [0.00, 0.20] -> [0.45, 3.65] (span 0.20 -> 16.00 cm per unit; y(v) = 0.45 + 16.00*v)
     \draw[twZincRule, very thin] (0.55, 0.45) rectangle (5.55, 3.65);
-    \foreach \yv/\yl in {-0.20/-0.20, 0.00/0.00, 0.20/0.20, 0.40/0.40, 0.60/0.60, 0.80/0.80} {
-      \pgfmathsetmacro{\yy}{0.45 + (\yv + 0.20)*3.04762}
+    \foreach \yv/\yl in {0.00/0.00, 0.05/0.05, 0.10/0.10, 0.15/0.15, 0.20/0.20} {
+      \pgfmathsetmacro{\yy}{0.45 + 16.00*\yv}
       \draw[twZincRule, ultra thin] (0.55, \yy) -- (5.55, \yy);
       \node[anchor=east, twZinc] at (0.49, \yy) {$\yl$};
     }
@@ -348,59 +375,62 @@ $q_1 = 2.00$ & $+1.199 \times 10^{-1}$ & $+1.203 \times 10^{-1}$ & $+5.290 \time
       \draw[twZincRule, ultra thin] (\xx, 0.45) -- (\xx, 3.65);
       \node[anchor=north, twZinc] at (\xx, 0.39) {$\xl$};
     }
-    % y = 0 dashed axis (y = 0.45 + 0.20*3.04762 = 1.0595)
-    \draw[twZinc, dashed, thin] (0.55, 1.0595) -- (5.55, 1.0595);
     % Exact Dirac (solid twBlue) exact from results.json
     \draw[twBlue, line width=1.25pt] plot coordinates {
-      (0.80, 1.061) (1.175, 1.070) (1.80, 1.098) (3.05, 1.195) (4.30, 1.312) (5.55, 1.425)
+      (0.800, 0.458) (1.175, 0.502) (1.800, 0.652) (3.050, 1.159) (4.300, 1.778) (5.550, 2.369)
     };
     % Enlarged 2x2 markers (twEmerald circles overlaid on Dirac curve)
-    \foreach \px/\py in {0.80/1.061, 1.175/1.070, 1.80/1.098, 3.05/1.195, 4.30/1.313, 5.55/1.426} {
+    \foreach \px/\py in {0.800/0.458, 1.175/0.502, 1.800/0.652, 3.050/1.159, 4.300/1.778, 5.550/2.369} {
       \fill[twEmerald] (\px, \py) circle (1.8pt);
     }
-    % Naive Ball-Chiu (solid twPink with squares, exact from results.json: +0.044, +0.212, +0.631, +0.781, -0.045, +0.529)
-    \draw[twPink, line width=1.15pt] plot coordinates {
-      (0.80, 1.193) (1.175, 1.705) (1.80, 2.984) (3.05, 3.439) (4.30, 0.923) (5.55, 2.672)
+    % Single-dressed Schwinger-Dyson Ball-Chiu (twPink with squares, converged to <= 2.4e-6)
+    \draw[twPink, line width=1.2pt] plot coordinates {
+      (0.800, 0.471) (1.175, 0.578) (1.800, 0.915) (3.050, 1.828) (4.300, 2.661) (5.550, 3.293)
     };
-    \foreach \px/\py in {0.80/1.193, 1.175/1.705, 1.80/2.984, 3.05/3.439, 4.30/0.923, 5.55/2.672} {
+    \foreach \px/\py in {0.800/0.471, 1.175/0.578, 1.800/0.915, 3.050/1.828, 4.300/2.661, 5.550/3.293} {
       \fill[twPink] (\px, \py) ++(-1.5pt, -1.5pt) rectangle ++(3pt, 3pt);
     }
-    % Legend (top-right clear space, zero curve overlap)
-    \draw[twBlue, line width=1.2pt] (3.45, 3.46) -- (3.77, 3.46);
-    \node[anchor=west, twZincInk] at (3.82, 3.46) {Exact Dirac};
-    \fill[twEmerald] (3.61, 3.20) circle (1.8pt);
-    \node[anchor=west, twZincInk] at (3.82, 3.20) {Enlarged $2 \times 2$};
-    \draw[twPink, line width=1.15pt] (3.45, 2.94) -- (3.77, 2.94);
-    \node[anchor=west, twZincInk] at (3.82, 2.94) {Naive Ball--Chiu};
+    % Legend (strictly inside top-left clear space with opaque white fill, zero border overlap)
+    \fill[white, opacity=0.94] (0.64, 2.68) rectangle (3.42, 3.58);
+    \draw[twPink, line width=1.2pt] (0.72, 3.42) -- (1.06, 3.42);
+    \node[anchor=west, twZincInk] at (1.12, 3.42) {SD Ball--Chiu ($1.48$--$2.49\times$)};
+    \draw[twBlue, line width=1.25pt] (0.72, 3.12) -- (1.06, 3.12);
+    \node[anchor=west, twZincInk] at (1.12, 3.12) {Exact massive Dirac};
+    \fill[twEmerald] (0.89, 2.82) circle (1.8pt);
+    \node[anchor=west, twZincInk] at (1.12, 2.82) {Enlarged $2 \times 2$ $(\psi, \Phi)$};
     \node[anchor=north, twZincInk] at (3.05, 0.05) {External momentum $q_1$ ($m = 1$)};
   \end{scope}
 \end{tikzpicture}
-\caption{Multi-site $\Spin(7)$ SMG dispersion and $q \neq 0$ vacuum polarization audit. (a) On the $L = 3$ chain at $t/g = 1$, elementary and composite diagonal dispersions carry opposite velocities ($v_\psi = +3.90$, $v_\Phi = -0.43$), while $\min_p |\lambda(H_{\mathrm{eff}}(p))| \ge 12.41$ stays strictly gapped across the full Brillouin zone. (b) In $1+1\mathrm{D}$ at $q_1 \neq 0$, the enlarged $2 \times 2$ $(\psi, \Phi)$ bubble tracks the exact massive Dirac curve identically, whereas naive one-particle Ball--Chiu truncation overshoots by up to $+82.5\times$ at $q_1 = 0.10$, peaks at $+0.781$ ($q_1 = 1.00$), and flips sign to $-0.045$ at $q_1 = 1.50$.}
+\caption{Multi-site $\Spin(7)$ dispersion and $q \neq 0$ vacuum polarization. (a) On $L = 3$ ($t/g = 1$), $H_{\psi\psi}$ and $H_{\Phi\Phi}$ carry opposite velocities ($+3.90$ vs $-0.43$) with $\min_p |\lambda(H_{\mathrm{eff}})| \ge 12.41$. (b) At $q_1 \neq 0$, the enlarged $2 \times 2$ bubble matches exact Dirac to $8$ digits, while transverse single-dressed SD Ball--Chiu overshoots by $1.48\times$--$2.49\times$ ($5/2$ as $q_1 \to 0$).}
 \label{fig:spin7-smg}
 \end{figure}
 
-Figure~\ref{fig:spin7-smg}(a), Table~\ref{tab:spin7-transition}, and Table~\ref{tab:spin7-audit} summarize the finite-volume dynamical tests across $L = 3$ and $L = 4$. Throughout the SMG phase ($t/g \in [0, 3]$ at $L = 3$, $p = \pi/2$), the parity-projected ground state satisfies $|\langle \Omega | \{\psi, \Phi^{\dagger}\} | \Omega \rangle| \le 5.6 \times 10^{-16}$ and obeys the exact $2 \times 2$ EOM identity \eqref{eq:smg-ginv} to $\le 1.4 \times 10^{-12}$, while $\ImPart \mathcal{G}_{\psi\Phi}(0, 0) = 1/14$ at every elementary zero $\mathcal{G}_{\psi\psi}(0, 0) = 0$. Across the full Brillouin zone at $t/g = 1.0$, the elementary and composite velocities carry opposite signs ($v_\psi = +3.89798$, $v_\Phi = -0.42767$) and the effective gap remains $\ge 12.41$ everywhere (and $\ge 11.16$ at $t/g = 3.0$). Past the finite-size SMG transition ($t/g \ge 4.0$), Table~\ref{tab:spin7-transition} shows the ground-state energy jumping downward ($-52.71 \to -64.96$ at $t/g = 4.0$) while $|\langle \Omega | \{\psi, \Phi^{\dagger}\} | \Omega \rangle|$ jumps discontinuously from machine zero to $1/21 = 0.047619$, driving the single-composite EOM residual to $5.05$--$22.34$ and empirically confirming the exact necessity of the orthogonality hypothesis in Theorem~\ref{thm:smg-schur}.
+Figure~\ref{fig:spin7-smg}(a) and Table~\ref{tab:spin7-transition} summarize the finite-volume dynamical transition and Brillouin-zone gap across $L = 3$. Throughout the SMG phase ($t/g \in [0, 3]$ at $p = \pi/2$), the parity-projected ground state satisfies $|\langle \Omega | \{\psi, \Phi^{\dagger}\} | \Omega \rangle| \le 5.6 \times 10^{-16}$ and obeys the exact $2 \times 2$ EOM identity \eqref{eq:smg-ginv} to $\le 1.4 \times 10^{-12}$, while $\ImPart \mathcal{G}_{\psi\Phi}(0, 0) = 1/14$ at every elementary zero $\mathcal{G}_{\psi\psi}(0, 0) = 0$. Across the full Brillouin zone at $t/g = 1.0$, the elementary and composite velocities carry opposite signs ($v_\psi = +3.89798$, $v_\Phi = -0.42767$) and the effective gap remains $\ge 12.41$ everywhere (and $\ge 11.16$ at $t/g = 3.0$). Past the finite-size SMG transition ($t/g \ge 4.0$), Table~\ref{tab:spin7-transition} shows the ground-state energy jumping downward ($-52.71 \to -64.96$ at $t/g = 4.0$) while $|\langle \Omega | \{\psi, \Phi^{\dagger}\} | \Omega \rangle|$ jumps discontinuously from machine zero to $1/21 = 0.047619$, driving the single-composite EOM residual to $5.05$--$22.34$ and empirically confirming the exact necessity of the orthogonality hypothesis in Theorem~\ref{thm:smg-schur}.
 
-\begin{table}[tb]
+\begin{table}[!htb]
 \centering
-\caption{Parity-projected $L = 3$ ($\dim = 4{,}096$) $\Spin(7)$ transition sweep at $p = \pi/2$ ($g = 1$), demonstrating exact machine-zero anticommutator orthogonality and EOM accuracy inside the SMG phase ($t/g \le 3$) followed by a discontinuous jump to $|\langle \Omega | \{\psi, \Phi^{\dagger}\} | \Omega \rangle| = 1/21$ for $t/g \ge 4$.}
-\label{tab:spin7-transition}
+\caption{$\Spin(7)$ gauge-response audit: (top) exact Lehmann channels up to $L = 4$ ($\dim = 65{,}536$) vs Dirac control, and (bottom) grid-converged $1+1\mathrm{D}$ $q \neq 0$ polarization (semi-major cutoff $(|z_1| + |z_2|)/2 \le 100$, max drift $\le 2.4 \times 10^{-6}$ across $n_{\mathrm{grid}} \in \{240, 360, 480\}$).}
+\label{tab:spin7-audit}
 \footnotesize
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrrrrrr@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrrrr@{}}
 \toprule
-$t/g$ & $E_0^{\mathrm{even}}$ & $\Delta_{1f}$ & $H_{\psi\psi}$ & $H_{\Phi\Phi}$ & $\min|\lambda(H_{\mathrm{eff}})|$ & $|\langle \{\psi, \Phi^{\dagger}\} \rangle|$ & EOM err \\
+Channel ($t = 1$, $g = 1$ unless noted) & $\dim \mathcal{H}$ & $\Delta_J$ & $c_\beta$ ($\times 10^{-3}$) & Kohn Ward err & Min weight \\
 \midrule
-$0.0$ & $-42.000$ & $14.000$ & $0.000$ & $0.000$ & $14.000$ & $2.78 \times 10^{-17}$ & $2.31 \times 10^{-14}$ \\
-$0.5$ & $-42.217$ & $12.981$ & $2.000$ & $-0.057$ & $13.066$ & $5.56 \times 10^{-16}$ & $1.07 \times 10^{-12}$ \\
-$1.0$ & $-42.904$ & $12.067$ & $4.000$ & $-0.471$ & $12.413$ & $1.67 \times 10^{-16}$ & $1.28 \times 10^{-12}$ \\
-$2.0$ & $-46.161$ & $10.632$ & $8.000$ & $-4.167$ & $13.348$ & $5.83 \times 10^{-17}$ & $1.23 \times 10^{-12}$ \\
-$3.0$ & $-52.713$ & $7.117$ & $12.000$ & $-14.920$ & $17.961$ & $3.33 \times 10^{-16}$ & $1.32 \times 10^{-12}$ \\
+$L = 3$ $\Spin(7)$ SMG, $\Ugrp(1)$ $(1,-1,1,-1)$ & $4{,}096$ & $24.7333$ & $+2.89125$ & $9.13 \times 10^{-8}$ & $\ge 0$ \\
+$L = 3$ $\Spin(7)$ SMG, asym $(3,1,1,-1)$ & $4{,}096$ & $24.7333$ & $+8.67374$ & $6.71 \times 10^{-8}$ & $\ge 0$ \\
+$L = 4$ $\Spin(7)$ SMG, $\Ugrp(1)$ $(1,-1,1,-1)$ & $65{,}536$ & $25.0816$ & $+3.84674$ & $2.21 \times 10^{-7}$ & $\ge 0$ \\
+$L = 4$ Free massive Dirac ($m = 14$, $g = 0$) & $65{,}536$ & $28.0000$ & $+5.83090$ & $4.74 \times 10^{-7}$ & $\ge 0$ \\
 \midrule
-$4.0$ & $-64.963$ & $6.782$ & $15.096$ & $-104.527$ & $18.035$ & $0.047619$ ($1/21$) & $5.05 \times 10^{0}$ \\
-$6.0$ & $-96.252$ & $11.059$ & $22.829$ & $-222.293$ & $25.271$ & $0.047619$ ($1/21$) & $1.06 \times 10^{1}$ \\
-$10.0$ & $-159.821$ & $19.199$ & $38.271$ & $-468.572$ & $40.859$ & $0.047619$ ($1/21$) & $2.23 \times 10^{1}$ \\
+$1+1\mathrm{D}$ momentum $q_1$ ($m = 1$) & $\Delta\Pi_{00}^{\mathrm{Dirac}}$ & $\Delta\Pi_{00}^{2\times 2}$ & $\Delta\Pi_{00}^{\mathrm{SD\text{-}BC}}$ & $\Delta\Pi_{00}^{\mathrm{SD\text{-}BC}} / \Delta\Pi_{00}^{\mathrm{Dirac}}$ & $\Pi_{11}^{\mathrm{SD\text{-}BC}}$ (long.) \\
+\midrule
+$q_1 = 0.10$ & $+5.295 \times 10^{-4}$ & $+5.295 \times 10^{-4}$ & $+1.319 \times 10^{-3}$ & $+2.491$ & $-7.95 \times 10^{-12}$ \\
+$q_1 = 0.50$ & $+1.263 \times 10^{-2}$ & $+1.263 \times 10^{-2}$ & $+2.904 \times 10^{-2}$ & $+2.299$ & $-1.99 \times 10^{-10}$ \\
+$q_1 = 1.00$ & $+4.430 \times 10^{-2}$ & $+4.430 \times 10^{-2}$ & $+8.612 \times 10^{-2}$ & $+1.944$ & $-7.95 \times 10^{-10}$ \\
+$q_1 = 1.50$ & $+8.297 \times 10^{-2}$ & $+8.297 \times 10^{-2}$ & $+1.382 \times 10^{-1}$ & $+1.665$ & $-1.79 \times 10^{-9}$ \\
+$q_1 = 2.00$ & $+1.199 \times 10^{-1}$ & $+1.199 \times 10^{-1}$ & $+1.777 \times 10^{-1}$ & $+1.482$ & $-3.18 \times 10^{-9}$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-In the gauge-response channels (Table~\ref{tab:spin7-audit}), exact Krylov--Lehmann evaluation yields strictly nonnegative spectral weights ($\ge 0$) and strictly positive decoupling curvature $c_\beta > 0$ on $L = 3$ and $L = 4$ ($\dim \mathcal{H} = 65{,}536$), matching the scaling of the $L = 4$ free massive Dirac control ($m = 14$, $g = 0$) and satisfying exact charge-squared scaling $c_\beta^{\mathrm{asym}} / c_\beta^{\mathrm{full4}} = 3.000000$ between $(3, 1, 1, -1)$ and $(1, -1, 1, -1)$ charges. At finite momentum $q = 2\pi/3$ on $L = 3$, the discrete continuity equation holds to $\le 3.3 \times 10^{-14}$ and the exact transverse Ward identity \eqref{eq:discrete-ward} holds across $\omega \in [0, 20]$ to $\le 8.5 \times 10^{-15}$. Figure~\ref{fig:spin7-smg}(b) confirms Theorem~\ref{thm:smg-ball-chiu} across $q_1 \in [0.10, 2.00]$: the enlarged $2 \times 2$ polarization tracks the exact massive Dirac curve while keeping longitudinal $\Pi_{11}$ at $-4.47 \times 10^{-7}$ at $q_1 = 0.10$, whereas naive one-particle Ball--Chiu truncation breaks transversality ($\Pi_{11}^{\mathrm{BC}} = -0.127$), overshoots by $+82.5\times$ at $q_1 = 0.10$, and turns negative at $q_1 = 1.50$.
+In the gauge-response channels (Table~\ref{tab:spin7-audit}), $\Delta_J$ denotes the lowest excitation gap $\Delta E_n$ carrying a nonzero current matrix element $|J_n|^2 > 0$, and the finite-volume Kohn stiffness Ward check measures $|(\langle K_{\mathrm{dia}} \rangle - \Pi_{JJ}(0)) - d^2 E_0 / dA^2|$ (where the finite-volume static stiffness $D_s = \langle K_{\mathrm{dia}} \rangle - \Pi_{JJ}(0) \neq 0$ reflects wrap-around tunneling and matches the numerical flux derivative $d^2 E_0 / dA^2$ to $\le 4.8 \times 10^{-7}$). Exact Krylov--Lehmann evaluation yields strictly nonnegative spectral weights ($\ge 0$) and strictly positive decoupling curvature $c_\beta > 0$ on $L = 3$ and $L = 4$ ($\dim \mathcal{H} = 65{,}536$), matching the $L = 4$ free massive Dirac control ($m = 14$, $g = 0$) and satisfying exact charge-squared scaling $c_\beta^{\mathrm{asym}} / c_\beta^{\mathrm{full4}} = 3.000000$. At finite momentum $q = 2\pi/3$ on $L = 3$, the discrete continuity equation holds to $\le 3.3 \times 10^{-14}$ and the transverse Ward identity \eqref{eq:discrete-ward} holds across $\omega \in [0, 20]$ to $\le 8.5 \times 10^{-15}$. Figure~\ref{fig:spin7-smg}(b) and Table~\ref{tab:spin7-audit} (bottom) confirm Theorem~\ref{thm:smg-ball-chiu} using pole-resolving confocal-elliptic coordinates $w = (q_1/2)\cosh(u + iv)$ inside the semi-major cutoff $(|z_1| + |z_2|)/2 \le 100$ (converged across $n_{\mathrm{grid}} \in \{240, 360, 480\}$ to max drift $\le 7.8 \times 10^{-13}$ for $2 \times 2$ and $\le 2.4 \times 10^{-6}$ for SD Ball--Chiu): the enlarged $2 \times 2$ polarization matches exact Dirac to $8$ digits with $|\Pi_{11}| \le 3.2 \times 10^{-9}$, whereas single-dressed SD Ball--Chiu preserves longitudinal transversality ($|\Pi_{11}^{\mathrm{SD\text{-}BC}}| \le 3.2 \times 10^{-9}$) yet overshoots by $1.482\times$--$2.491\times$, approaching the exact $5/2$ IR pole-residue limit \eqref{eq:sdbc-ir-asymptote} as $q_1 \to 0$.
+\FloatBarrier

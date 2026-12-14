@@ -854,11 +854,45 @@ pub struct MartingaleGapCert {
     pub weighted_overlap: bool,
     pub eps_uniform_all_lr: f64,
     pub min_block_gap_2p2: f64,
+    pub short_chains_min_gap_2p2: f64,
     pub uniform_open_gap_lower_2p2: f64,
 }
 
+/// Exact analytical Bell-basis closed-form eigenvalues `(lam_j2, lam_j0, lam_j1_max)` of
+/// `P_A P_B P_A - P_{AB}` for ANY `(q_l, q_m, q_r)` (matching Lean's Bernstein certificate).
+pub fn exact_aklt_overlap_analytic_sq(q_l: f64, q_m: f64, q_r: f64) -> (f64, f64, f64) {
+    let a_l = 1.0 + 3.0 * q_l;
+    let b_l = 1.0 - q_l;
+    let a_m = 1.0 + 3.0 * q_m;
+    let b_m = 1.0 - q_m;
+    let a_r = 1.0 + 3.0 * q_r;
+    let b_r = 1.0 - q_r;
+    let a_lm = 1.0 + 3.0 * q_l * q_m;
+    let b_lm = 1.0 - q_l * q_m;
+    let a_mr = 1.0 + 3.0 * q_m * q_r;
+    let b_mr = 1.0 - q_m * q_r;
+
+    let lam_j2 = q_m * q_m * b_l * b_r / (b_lm * b_mr);
+    let lam_j0 = q_m * q_m * a_l * b_l * a_r * b_r / (a_lm * b_lm * a_mr * b_mr);
+    let tr_m1 = (1.0 / 16.0)
+        * ((a_l * a_m * a_m * b_r + 2.0 * b_l * b_m * b_m * b_r) / (a_lm * b_mr)
+            + (b_l * b_m * b_m * b_r) / (a_lm * a_mr)
+            + (a_l * b_m * b_m * a_r
+                + 2.0 * b_l * b_m * b_m * a_r
+                + 2.0 * a_l * b_m * b_m * b_r
+                + 2.0 * b_l * (a_m * a_m + b_m * b_m) * b_r)
+                / (b_lm * b_mr)
+            + (b_l * a_m * a_m * a_r + 2.0 * b_l * b_m * b_m * b_r) / (b_lm * a_mr));
+    let s1 = tr_m1 - 1.0 - lam_j2;
+    let p1 = lam_j0 * lam_j2;
+    let disc = (s1 * s1 - 4.0 * p1).max(0.0).sqrt();
+    let lam_j1_max = 0.5 * (s1 + disc);
+    (lam_j2, lam_j0, lam_j1_max)
+}
+
 /// Computes the exact open-chain AKLT weighted-Martingale uniform gap for step `s >= m`
-/// (covering EVERY chain length `L >= 2`, including boundary remainder lengths `s' in 1..=s`!).
+/// (covering EVERY chain length `L >= 2`, including boundary remainder lengths `s' in 1..=s`
+/// and explicit short-chain checks `L = 2..=(s + m - 1)`!).
 pub fn certify_aklt_martingale_open_gap(
     step_s: usize,
     overlap_m: usize,
@@ -869,14 +903,23 @@ pub fn certify_aklt_martingale_open_gap(
     let h_aklt = &ops.p2 * 2.0;
 
     // 1. Uniform-over-(l, r >= 1) overlap norm eps_m:
-    //    Take worst case over l in {1, 2, 3, 4, inf} and r in {1, 2, 3, 4, inf} (note q_n = (-1/3)^n
-    //    is monotone in parity, attaining extrema at n = 1, 2, 3, inf!).
+    //    For m=2 and m=3, Lean proves analytically via exact positive Bernstein polynomials
+    //    that sup_{q_l, q_r in [-1/3, 1/9]} eps(q_l, q_m, q_r) = eps(-1/3, q_m, -1/3)
+    //    (= 1/7 for m=2 and 1/20 for m=3); here we evaluate both the 64D matrix and
+    //    the exact analytical Bell-basis formula on the extrema grid.
     let q_m = (-1.0f64 / 3.0).powi(overlap_m as i32);
     let q_candidates = [-1.0 / 3.0, 1.0 / 9.0, -1.0 / 27.0, 1.0 / 81.0, 0.0];
     let mut eps_sup = 0.0f64;
     for &ql in &q_candidates {
         for &qr in &q_candidates {
-            eps_sup = eps_sup.max(exact_aklt_mps_overlap_eps(ql, q_m, qr));
+            let e_mat = exact_aklt_mps_overlap_eps(ql, q_m, qr);
+            let (l2, l0, l1) = exact_aklt_overlap_analytic_sq(ql, q_m, qr);
+            let e_ana = l2.max(l0).max(l1).sqrt();
+            assert!(
+                (e_mat - e_ana).abs() < 1e-12,
+                "64D overlap matrix must match Bell-basis analytical formula"
+            );
+            eps_sup = eps_sup.max(e_mat);
         }
     }
 
@@ -888,8 +931,6 @@ pub fn certify_aklt_martingale_open_gap(
     //    left (m-1) bonds weight 1/2, remaining s' bonds weight 1 (no block to its right!).
     //    First block (length s + m) has right (m-1) bonds weight 1/2 and left s bonds weight 1
     //    (which >= interior block weights, so its gap >= interior block gap!).
-    //    Also short chains L < s + m have exact open-chain gap >= gap(L = s + m) because
-    //    we check every single L from 2 to s + m!
     let mut min_blk_gap = f64::INFINITY;
 
     // Check interior block (length s + m)
@@ -924,7 +965,7 @@ pub fn certify_aklt_martingale_open_gap(
     }
     assert_eq!(zero_deg, 4, "AKLT weighted block must have exact 4D kernel");
 
-    // Also check terminal remainder blocks of length s' + m for s' = 1..step_s
+    // Check terminal remainder blocks of length s' + m for s' = 1..step_s
     if weighted_overlap {
         for s_rem in 1..step_s {
             let n_rem = s_rem + overlap_m;
@@ -956,9 +997,39 @@ pub fn certify_aklt_martingale_open_gap(
         }
     }
 
+    // 3. Explicitly verify ALL short open chains L = 2..(s + m) so the uniform lower bound
+    //    holds for EVERY finite chain length L >= 2 (not only L >= s + m)!
+    let mut short_min_gap = f64::INFINITY;
+    for l_short in 2..n_int {
+        let basis_sh = build_su2_basis(l_short);
+        let mut h_sh: BTreeMap<usize, DMatrix<f64>> = basis_sh
+            .hw
+            .iter()
+            .map(|(&j, u)| (j, DMatrix::<f64>::zeros(u.ncols(), u.ncols())))
+            .collect();
+        for bond in 0..(l_short - 1) {
+            let hb = reduce_bond_su2(&h_aklt, bond, &basis_sh);
+            for (j, mat) in &hb {
+                *h_sh.get_mut(j).unwrap() += mat;
+            }
+        }
+        let mut zdeg = 0usize;
+        for (&j, mat) in &h_sh {
+            let (evs, _) = eigh_matrix(mat);
+            for &ev in &evs {
+                if ev > 1e-10 {
+                    short_min_gap = short_min_gap.min(ev);
+                } else {
+                    zdeg += 2 * j + 1;
+                }
+            }
+        }
+        assert_eq!(zdeg, 4, "Short open AKLT chain L={l_short} must have exact 4D kernel");
+    }
+
     let denom = if weighted_overlap { 1.0 } else { 2.0 };
     let factor = (1.0 - std::f64::consts::SQRT_2 * eps_sup).max(0.0);
-    let bound = (min_blk_gap / denom) * factor * factor;
+    let bound = ((min_blk_gap / denom) * factor * factor).min(short_min_gap);
 
     MartingaleGapCert {
         overlap_sites_m: overlap_m,
@@ -967,6 +1038,7 @@ pub fn certify_aklt_martingale_open_gap(
         weighted_overlap,
         eps_uniform_all_lr: eps_sup,
         min_block_gap_2p2: min_blk_gap,
+        short_chains_min_gap_2p2: short_min_gap,
         uniform_open_gap_lower_2p2: bound,
     }
 }

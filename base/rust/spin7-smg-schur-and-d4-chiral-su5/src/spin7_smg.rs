@@ -10,7 +10,7 @@
 //!    `3,1,1,-1`, `L = 4` `dim = 65,536` SMG vs `L = 4` free massive Dirac control `m = 14`), plus
 //!    finite-momentum `q = 2pi/3` exact discrete transverse Ward identity;
 //! 6. Decisive `1 + 1D` `q != 0` Golterman-Shamir (PRL 2024) test comparing exact massive Dirac,
-//!    enlarged `2 x 2` `(psi, Phi)`, and naive 1-particle Ball-Chiu WTI truncation.
+//!    enlarged `2 x 2` `(psi, Phi)`, and single-dressed Schwinger-Dyson Ball-Chiu truncation.
 
 use std::f64::consts::PI;
 
@@ -717,12 +717,15 @@ pub struct FiniteQWardRow {
 #[derive(Debug, Clone, Serialize)]
 pub struct QNonzeroOneLoopRow {
     pub q1: f64,
+    pub uv_radius: f64,
     pub dirac_exact_dpi_00: f64,
     pub enlarged_2x2_dpi_00: f64,
-    pub naive_bc_dpi_00: f64,
-    pub naive_over_dirac: f64,
+    pub enlarged_grid_drift_240_480: f64,
+    pub sd_bc_dpi_00: f64,
+    pub sd_bc_over_dirac: f64,
+    pub sd_bc_grid_drift_240_480: f64,
     pub enlarged_longitudinal_pi_11: f64,
-    pub naive_longitudinal_pi_11: f64,
+    pub sd_bc_longitudinal_pi_11: f64,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -1307,63 +1310,101 @@ pub fn run_spin7_smg_audit(smoke: bool) -> Spin7SmgReport {
         (comm_err, min_rho_gap, min_rho_wt, rows)
     };
 
-    // 1+1D q != 0 Golterman-Shamir (PRL 2024) enlarged 2x2 vs naive Ball-Chiu test
-    let n_grid = 240usize;
-    let lim = 14.0f64;
-    let dk = 2.0 * lim / (n_grid as f64);
+    // 1+1D q != 0 Golterman-Shamir (PRL 2024) enlarged 2x2 vs single-dressed Schwinger-Dyson
+    // Ball-Chiu vacuum polarization, integrated in pole-resolving confocal-elliptic coordinates
+    // w = (q1/2) cosh(u + i v) inside the confocal-elliptic semi-major cutoff
+    // (|z_1| + |z_2|)/2 <= R_UV = 100.0 and verified across n_grid = 240, 360, 480.
     let m_1loop = 1.0f64;
+    let uv_radius = 100.0f64;
+    let grids: &[usize] = if smoke { &[120, 180, 240] } else { &[240, 360, 480] };
+    let eval_elliptic_grid = |q1: f64, n_grid: usize| -> (f64, f64, f64, f64) {
+        let half_q = 0.5 * q1;
+        let u_max = (uv_radius / half_q).acosh();
+        let du = u_max / (n_grid as f64);
+        let dv = 2.0 * PI / (n_grid as f64);
+        let m2 = m_1loop * m_1loop;
+        let mut pi_enlarged = 0.0;
+        let mut pi_sd_bc = 0.0;
+        let mut pi_enlarged_11 = 0.0;
+        let mut pi_sd_bc_11 = 0.0;
+        for iu in 0..n_grid {
+            let u = (iu as f64 + 0.5) * du;
+            let cu = u.cosh();
+            let su = u.sinh();
+            for iv in 0..n_grid {
+                let v = (iv as f64 + 0.5) * dv;
+                let cv = v.cos();
+                let sv = v.sin();
+                // Confocal-elliptic midpoint coordinates: w = (q1/2) cosh(u + i v)
+                // z1 = w - q1/2, z2 = w + q1/2, Jacobian |dw/d(u+iv)|^2 = (q1/2)^2 |sinh(u+iv)|^2
+                let w_re = half_q * cu * cv;
+                let w_im = half_q * su * sv;
+                let jac = half_q * half_q * (su * su * cv * cv + cu * cu * sv * sv);
+                let weight = jac * du * dv / (4.0 * PI * PI);
+
+                let z1 = C64::new(w_re - half_q, w_im);
+                let z2 = C64::new(w_re + half_q, w_im);
+                let d1 = z1.norm_sqr() + m2;
+                let d2 = z2.norm_sqr() + m2;
+
+                // Enlarged 2x2 exact traces (symmetric q1=0 subtraction on z1, z2)
+                let z1z2 = z1.mul(z2);
+                let z1_sq = z1.mul(z1);
+                let z2_sq = z2.mul(z2);
+                let t00_ex_q = -2.0 * (z1z2.re + m2) / (d1 * d2);
+                let t00_ex_0 = -1.0 * ((z1_sq.re + m2) / (d1 * d1) + (z2_sq.re + m2) / (d2 * d2));
+                pi_enlarged += (t00_ex_q - t00_ex_0) * weight;
+
+                let t11_ex_q = 2.0 * (z1z2.re - m2) / (d1 * d2);
+                let t11_ex_0 = (z1_sq.re - m2) / (d1 * d1) + (z2_sq.re - m2) / (d2 * d2);
+                pi_enlarged_11 += (t11_ex_q - t11_ex_0) * weight;
+
+                // Single-dressed Schwinger-Dyson Ball-Chiu:
+                // bare gamma_0 = i, dressed Gamma_0^BC = i * (1 + (m^2/2)(1/z1^2 + 1/z2^2))
+                // bare gamma_1 = -1, dressed Gamma_1^BC = -1 + m^2 / (z1 * z2)
+                let g1 = z1.scale(-1.0 / d1);
+                let g2 = z2.scale(-1.0 / d2);
+                let inv_z1_2 = C64::ONE.div(z1_sq);
+                let inv_z2_2 = C64::ONE.div(z2_sq);
+                let gam0_q = C64::ONE.add(inv_z1_2.add(inv_z2_2).scale(0.5 * m2));
+                let gam0_1 = C64::ONE.add(inv_z1_2.scale(m2));
+                let gam0_2 = C64::ONE.add(inv_z2_2.scale(m2));
+                let t00_sd_q = -2.0 * g2.mul(gam0_q).mul(g1).re;
+                let t00_sd_0 = -1.0 * (g1.mul(gam0_1).mul(g1).re + g2.mul(gam0_2).mul(g2).re);
+                pi_sd_bc += (t00_sd_q - t00_sd_0) * weight;
+
+                let gam1_q = C64::new(-1.0, 0.0).add(C64::new(m2, 0.0).div(z1z2));
+                let gam1_1 = C64::new(-1.0, 0.0).add(C64::new(m2, 0.0).div(z1_sq));
+                let gam1_2 = C64::new(-1.0, 0.0).add(C64::new(m2, 0.0).div(z2_sq));
+                let t11_sd_q = -2.0 * g2.mul(gam1_q).mul(g1).re;
+                let t11_sd_0 = -1.0 * (g1.mul(gam1_1).mul(g1).re + g2.mul(gam1_2).mul(g2).re);
+                pi_sd_bc_11 += (t11_sd_q - t11_sd_0) * weight;
+            }
+        }
+        (pi_enlarged, pi_sd_bc, pi_enlarged_11, pi_sd_bc_11)
+    };
+
     let mut q_nonzero_one_loop = Vec::new();
     for &q1 in &[0.10f64, 0.25, 0.50, 1.00, 1.50, 2.00] {
         let s = (q1 * q1 + 4.0 * m_1loop * m_1loop).sqrt();
         let dirac_exact = (1.0 / PI)
             * (1.0 - (4.0 * m_1loop * m_1loop / (q1 * s)) * (q1 / (2.0 * m_1loop)).asinh());
-        let mut pi_enlarged = 0.0;
-        let mut pi_naive_00 = 0.0;
-        let mut pi_enlarged_11 = 0.0;
-        let mut pi_naive_11 = 0.0;
-        for ix in 0..n_grid {
-            let k1 = -lim + (ix as f64 + 0.37) * dk;
-            for it in 0..n_grid {
-                let k0 = -lim + (it as f64 + 0.5) * dk;
-                let z1 = C64::new(k1, k0);
-                let z2 = C64::new(k1 + q1, k0);
-                let d1 = z1.norm_sqr() + m_1loop * m_1loop;
-                let d2 = z2.norm_sqr() + m_1loop * m_1loop;
-                let tr00_q = 2.0 * (k1 * (k1 + q1) - k0 * k0 + m_1loop * m_1loop) / (d1 * d2);
-                let tr00_0 = 2.0 * (k1 * k1 - k0 * k0 + m_1loop * m_1loop) / (d1 * d1);
-                pi_enlarged += -(tr00_q - tr00_0) * dk * dk / (4.0 * PI * PI);
-
-                let tr11_q = 2.0 * (k1 * (k1 + q1) - k0 * k0 - m_1loop * m_1loop) / (d1 * d2);
-                let tr11_0 = 2.0 * (k1 * k1 - k0 * k0 - m_1loop * m_1loop) / (d1 * d1);
-                pi_enlarged_11 += (tr11_q - tr11_0) * dk * dk / (4.0 * PI * PI);
-
-                if z1.norm_sqr() > 1e-4 && z2.norm_sqr() > 1e-4 {
-                    let g1 = z1.scale(-1.0 / d1);
-                    let g2 = z2.scale(-1.0 / d2);
-                    let inv_z1_2 = C64::ONE.div(z1.mul(z1));
-                    let inv_z2_2 = C64::ONE.div(z2.mul(z2));
-                    let gam0_q = C64::ONE.add(inv_z1_2.add(inv_z2_2).scale(0.5 * m_1loop * m_1loop));
-                    let gam0_0 = C64::ONE.add(inv_z1_2.scale(m_1loop * m_1loop));
-                    let n00_q = gam0_q.mul(g2).mul(gam0_q).mul(g1).re * 2.0;
-                    let n00_0 = gam0_0.mul(g1).mul(gam0_0).mul(g1).re * 2.0;
-                    pi_naive_00 += -(n00_q - n00_0) * dk * dk / (4.0 * PI * PI);
-
-                    let gam1_q = C64::new(-1.0, 0.0).add(C64::new(m_1loop * m_1loop, 0.0).div(z1.mul(z2)));
-                    let gam1_0 = C64::new(-1.0, 0.0).add(C64::new(m_1loop * m_1loop, 0.0).div(z1.mul(z1)));
-                    let n11_q = gam1_q.mul(g2).mul(gam1_q).mul(g1).re * 2.0;
-                    let n11_0 = gam1_0.mul(g1).mul(gam1_0).mul(g1).re * 2.0;
-                    pi_naive_11 += (n11_q - n11_0) * dk * dk / (4.0 * PI * PI);
-                }
-            }
-        }
+        let (ex_lo, sd_lo, _, _) = eval_elliptic_grid(q1, grids[0]);
+        let (ex_mid, sd_mid, _, _) = eval_elliptic_grid(q1, grids[1]);
+        let (ex_hi, sd_hi, ex_11, sd_11) = eval_elliptic_grid(q1, grids[2]);
+        let ex_drift = (ex_hi - ex_lo).abs().max((ex_hi - ex_mid).abs());
+        let sd_drift = (sd_hi - sd_lo).abs().max((sd_hi - sd_mid).abs());
         q_nonzero_one_loop.push(QNonzeroOneLoopRow {
             q1,
+            uv_radius,
             dirac_exact_dpi_00: dirac_exact,
-            enlarged_2x2_dpi_00: pi_enlarged,
-            naive_bc_dpi_00: pi_naive_00,
-            naive_over_dirac: pi_naive_00 / dirac_exact,
-            enlarged_longitudinal_pi_11: pi_enlarged_11,
-            naive_longitudinal_pi_11: pi_naive_11,
+            enlarged_2x2_dpi_00: ex_hi,
+            enlarged_grid_drift_240_480: ex_drift,
+            sd_bc_dpi_00: sd_hi,
+            sd_bc_over_dirac: sd_hi / dirac_exact,
+            sd_bc_grid_drift_240_480: sd_drift,
+            enlarged_longitudinal_pi_11: ex_11,
+            sd_bc_longitudinal_pi_11: sd_11,
         });
     }
 

@@ -1146,7 +1146,9 @@ pub struct UnitaryDisentanglerResult {
     pub l8_lam005_variance_drop: f64,
     pub l8_lam100_energy_drop: f64,
     pub l8_lam100_variance_drop: f64,
+    pub l8_bw4_lam005_energy_drop: f64,
     pub l8_bw4_lam005_variance_drop: f64,
+    pub l8_bw4_lam100_energy_drop: f64,
     pub l8_bw4_lam100_variance_drop: f64,
 }
 
@@ -1682,7 +1684,7 @@ pub fn run_unitary_disentangler_suite() -> UnitaryDisentanglerResult {
         .map(|s| embed_r_site_sz0(&k4_opt, 4, &[s, s + 4], l, &idx8))
         .collect();
 
-    let eval_lambda = |lam: f64| -> (f64, f64, f64) {
+    let eval_lambda = |lam: f64| -> (f64, f64, f64, f64) {
         let h_lam = embed_r_site_sz0(&h_bond(lam), 2, &all_shifts, l, &idx8);
         let (e_ex_tot, _) = lanczos_ground_state(&h_lam, 70);
         let e_ex = e_ex_tot / (l as f64);
@@ -1704,18 +1706,19 @@ pub fn run_unitary_disentangler_suite() -> UnitaryDisentanglerResult {
         for lay in &bw_layers {
             phi_bw = lay.exp_apply(lam, &phi_bw, 4);
         }
-        let (_e_bw, v_bw) = energy_and_var(&phi_bw);
+        let (e_bw, v_bw) = energy_and_var(&phi_bw);
 
         let _ = &v_8;
         (
             (e_raw - e_ex) / (e_cont - e_ex).max(1e-14),
             v_raw / v_cont.max(1e-14),
+            (e_raw - e_ex) / (e_bw - e_ex).max(1e-14),
             v_raw / v_bw.max(1e-14),
         )
     };
 
-    let (e_drop_005, v_drop_005, bw_drop_005) = eval_lambda(0.05);
-    let (e_drop_100, v_drop_100, bw_drop_100) = eval_lambda(1.00);
+    let (e_drop_005, v_drop_005, bw_e_drop_005, bw_drop_005) = eval_lambda(0.05);
+    let (e_drop_100, v_drop_100, bw_e_drop_100, bw_drop_100) = eval_lambda(1.00);
 
     UnitaryDisentanglerResult {
         raw_k5_eps,
@@ -1728,7 +1731,9 @@ pub fn run_unitary_disentangler_suite() -> UnitaryDisentanglerResult {
         l8_lam005_variance_drop: v_drop_005,
         l8_lam100_energy_drop: e_drop_100,
         l8_lam100_variance_drop: v_drop_100,
+        l8_bw4_lam005_energy_drop: bw_e_drop_005,
         l8_bw4_lam005_variance_drop: bw_drop_005,
+        l8_bw4_lam100_energy_drop: bw_e_drop_100,
         l8_bw4_lam100_variance_drop: bw_drop_100,
     }
 }

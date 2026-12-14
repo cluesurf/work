@@ -36,7 +36,7 @@ Let $R \in \mathbb{R}^{N \times N}$ be a symmetric involution ($R^\top = R$, $R^
     \dim \im(\Gamma_k) \le 4 < 16 = D^2,
     \label{eq:d4-noninj}
   \end{equation}
-  with an explicit nonzero matrix $X \in \ker(\Gamma_k)$, so no $D = 4$ ($1/2 \oplus 1/2$) parent Hamiltonian is injective.
+  with an explicit nonzero matrix $X \in \ker(\Gamma_k)$, so no $D = 4$ ($1/2 \oplus 1/2$) $\mathrm{SU}(2)$-invariant MPS is injective.
 \end{enumerate}
 \end{theorem}
 
@@ -45,7 +45,19 @@ Using $R g_L R = g_R$, $R^\top = R$, and $R v = \sigma v$ with $\sigma^2 = 1$,
 \[
   \langle v, g_R v \rangle = \langle v, R g_L R v \rangle = \langle R v, g_L R v \rangle = \sigma^2 \langle v, g_L v \rangle = \langle v, g_L v \rangle,
 \]
-proving~\eqref{eq:refl-vanish}. Substituting~\eqref{eq:refl-vanish} into the shifted operator $\bar{h}_k - e_0 I + g_L - g_R$ drops the gauge term on both $v_0$ and $v_1$. Setting $x_j = \langle v_j, \bar{h}_k v_j \rangle - e_0$ gives $x_1 - x_0 = 2 \Delta E_{\mathrm{edge}} / (k - 1)$, whence $2 \max(|x_0|, |x_1|) \ge |x_1| + |x_0| \ge |x_1 - x_0|$, proving~\eqref{eq:edge-floor}. For part~(3), the word product factorizes as $A^{w_1} \cdots A^{w_k} = C^k \otimes (\sigma^{w_1} \cdots \sigma^{w_k})$. Tracing against $X \in M_4(\mathbb{C})$ contracts the multiplicity indices first via $\Phi_{k, C}(X)_{\beta \delta} = \sum_{\alpha, \gamma} X_{(\alpha, \beta), (\gamma, \delta)} (C^k)_{\gamma \alpha} \in M_2(\mathbb{C})$, yielding $\Gamma_k = \Gamma_k^{\mathrm{AKLT}} \circ \Phi_{k, C}$. If $(C^k)_{00} = 0$, the single nonzero entry $X_{(0,0),(0,0)} = 1$ lies in $\ker(\Gamma_k)$. If $(C^k)_{00} \neq 0$, setting $X_{(0,0),(0,0)} = -(C^k)_{10}$ and $X_{(0,0),(1,0)} = (C^k)_{00}$ produces a nonzero matrix in $\ker(\Gamma_k)$.
+proving~\eqref{eq:refl-vanish}. Substituting~\eqref{eq:refl-vanish} into $\bar{h}_k - e_0 I + g_L - g_R$ drops the gauge term on both $v_0$ and $v_1$. Setting $x_j = \langle v_j, \bar{h}_k v_j \rangle - e_0$ gives
+\[
+  x_1 - x_0 = \frac{2 \Delta E_{\mathrm{edge}}}{k - 1},
+  \qquad
+  2 \max(|x_0|, |x_1|) \ge |x_1| + |x_0| \ge |x_1 - x_0|,
+\]
+proving~\eqref{eq:edge-floor}. For part~(3), every word product factorizes as $A^{w_1} \cdots A^{w_k} = C^k \otimes (\sigma^{w_1} \cdots \sigma^{w_k})$. Tracing against $X \in M_4(\mathbb{C})$ contracts the multiplicity indices first via
+\[
+  \Phi_{k, C}(X)_{\beta \delta} = \sum_{\alpha, \gamma} X_{(\alpha, \beta), (\gamma, \delta)} (C^k)_{\gamma \alpha} \in M_2(\mathbb{C}),
+  \qquad
+  \Gamma_k = \Gamma_k^{\mathrm{AKLT}} \circ \Phi_{k, C}.
+\]
+If $(C^k)_{00} = 0$, the single nonzero entry $X_{(0,0),(0,0)} = 1$ lies in $\ker(\Gamma_k)$. If $(C^k)_{00} \neq 0$, setting $X_{(0,0),(0,0)} = -(C^k)_{10}$ and $X_{(0,0),(1,0)} = (C^k)_{00}$ produces a nonzero matrix in $\ker(\Gamma_k)$.
 \end{proof}
 
 \subsection{Quantitative Failure of Higher-Bond-Dimension Parents}
@@ -76,7 +88,7 @@ To measure the impact of Theorem~\ref{thm:mps-nogo} along the Haldane path, we o
   \end{tabular}
 
   \vspace{2pt}
-  {\scriptsize $^*$Entry for $D = 2$, $k = 5$ reports $\varepsilon_{\mathrm{proj}} = \|\Pi_5 (\bar{h}_5 - e_0 I + g_L - g_R) \Pi_5^{\perp}\|_{\mathrm{op}}$, which lower-bounds $\varepsilon_{\mathrm{FULL}}$.}
+  {\scriptsize $^*$Entry for $D = 2$, $k = 5$ reports $\varepsilon_{\mathrm{proj}} = \|(\bar{h}_5 - e_0 I + g_L - g_R) \Pi_5\|_{\mathrm{op}}$, which lower-bounds $\varepsilon_{\mathrm{FULL}}$.}
 \end{table}
 
 Table~\ref{tab:mps-nogo} exhibits the exact catastrophe predicted by Theorem~\ref{thm:mps-nogo}. Moving from $D = 2$ to $D = 6$ lowers the variational bulk energy from $-0.3333$ to $-0.3997$ at $\lambda = 1.0$, yet introduces high-energy spin-$3/2$ virtual boundary states. The reflection floor pushes $\varepsilon_{\mathrm{diag}}$ up to $0.4051$ and $\varepsilon_{\mathrm{FULL}}$ up to $0.5378$ at $k = 4$, while simultaneously collapsing the parent injectivity singular value to $\sigma_{\min} = 0.0757$ and collapsing the parent open gap $\Delta_{\mathrm{FF}}$ by more than $32\times$, from $0.8940$ down to $0.0277$. The perturbative error-to-gap ratio $\varepsilon_{\mathrm{FULL}} / \Delta_{\mathrm{FF}}$ explodes from $0.373$ ($D = 2$) to $19.39$ ($D = 6$), and at $D = 8$ ($k = 5$) the singular value collapses further to $2.65 \times 10^{-4}$ with $\varepsilon_{\mathrm{FULL}} = 0.8712$. Increasing MPS bond dimension therefore moves strictly in the wrong direction for rigorous gap certification.
@@ -88,38 +100,43 @@ The diagnosis in Theorem~\ref{thm:mps-nogo} immediately points to the constructi
 \begin{figure}[htb]
   \centering
   \begin{tikzpicture}[x=1cm, y=0.90cm]
-    % Left panel: Comparison of k=5 error norms at lambda = 1
+    % Left panel: Consistent k=5 block error norms at lambda = 1 plus error-to-gap inset
     \begin{scope}[shift={(0,0)}]
       % y in [0, 3.0] maps [0, 1.0] (scale 3.0 per unit)
       \draw[twZincRule, very thin] (0,0) grid[xstep=1.1, ystep=0.75] (5.5,3.0);
       \draw[twZincInk, thick] (0,0) -- (5.5,0);
       \draw[twZincInk, thick] (0,0) -- (0,3.0);
-      % Bars:
+      % All bars strictly at k = 5, lambda = 1:
       % 1. D=8 MPS k=5: 0.8712 -> 2.614
-      % 2. D=6 MPS k=4: 0.5378 -> 1.613
+      % 2. D=6 MPS k=5: 0.1649 -> 0.495
       % 3. Raw AKLT k=5: 0.2541 -> 0.762
-      % 4. SW1 r=3 -> AKLT: 0.1680 -> 0.504
-      % 5. SW1 r=4 -> AKLT: 0.1117 -> 0.335
+      % 4. SW1 r=3 -> AKLT k=5: 0.1680 -> 0.504
+      % 5. SW1 r=4 -> AKLT k=5: 0.1117 -> 0.335
       \fill[twPink!85]    (0.25,0) rectangle (0.95,2.614);
-      \fill[twPink!55]    (1.35,0) rectangle (2.05,1.613);
+      \fill[twPink!55]    (1.35,0) rectangle (2.05,0.495);
       \fill[twZinc!65]    (2.45,0) rectangle (3.15,0.762);
       \fill[twBlue!80]    (3.55,0) rectangle (4.25,0.504);
       \fill[twEmerald!85] (4.65,0) rectangle (5.35,0.335);
       \node[above, font=\scriptsize, twPink]    at (0.60,2.63) {$0.871$};
-      \node[above, font=\scriptsize, twPink]    at (1.70,1.63) {$0.538$};
+      \node[above, font=\scriptsize, twPink]    at (1.70,0.51) {$0.165$};
       \node[above, font=\scriptsize, twZincInk] at (2.80,0.78) {$0.254$};
       \node[above, font=\scriptsize, twBlue]    at (3.90,0.52) {$0.168$};
       \node[above, font=\scriptsize, twEmerald] at (5.00,0.35) {$0.112$};
       \node[below, font=\scriptsize, align=center, twZincInk] at (0.60,-0.08) {$D{=}8$\\$k{=}5$};
-      \node[below, font=\scriptsize, align=center, twZincInk] at (1.70,-0.08) {$D{=}6$\\$k{=}4$};
+      \node[below, font=\scriptsize, align=center, twZincInk] at (1.70,-0.08) {$D{=}6$\\$k{=}5$};
       \node[below, font=\scriptsize, align=center, twZincInk] at (2.80,-0.08) {AKLT\\raw};
       \node[below, font=\scriptsize, align=center, twZincInk] at (3.90,-0.08) {SW1\\$r{=}3$};
       \node[below, font=\scriptsize, align=center, twZincInk] at (5.00,-0.08) {SW1\\$r{=}4$};
+      % Clean callout box in open whitespace highlighting the 52x error-to-parent-gap collapse
+      \fill[white, draw=twZincRule, thick, rounded corners=2pt] (1.35,1.58) rectangle (5.38,2.86);
+      \node[anchor=north west, font=\scriptsize\bfseries, twZincInk] at (1.45,2.80) {Perturbative ratio $\varepsilon_{\mathrm{FULL}} / \Delta_{\mathrm{FF}}$ ($\lambda{=}1$):};
+      \node[anchor=north west, font=\scriptsize, twEmerald] at (1.45,2.38) {$D{=}2$ ($k{=}3$): $\mathbf{0.373}$ ($\Delta_{\mathrm{FF}} = 0.894$)};
+      \node[anchor=north west, font=\scriptsize, twPink]    at (1.45,1.98) {$D{=}6$ ($k{=}4$): $\mathbf{19.39}$ ($\mathbf{52\times}$ worse)};
       \foreach \y/\lbl in {0/0.00, 0.75/0.25, 1.5/0.50, 2.25/0.75, 3.0/1.00} {
         \draw[twZincInk] (0,\y) -- (-0.08,\y);
         \node[left, font=\scriptsize, twZincInk] at (-0.08,\y) {\lbl};
       }
-      \node[above, font=\footnotesize\bfseries, twZincInk] at (2.75,3.06) {Off-Diagonal Block Error at $\lambda = 1$};
+      \node[above, font=\footnotesize\bfseries, twZincInk] at (2.75,3.06) {Five-Site Block Error ($k = 5$, $\lambda = 1$)};
     \end{scope}
 
     % Right panel: L=8 finite-chain variance reduction factors (continuous vs 4-layer brick-wall)
@@ -153,8 +170,12 @@ The diagnosis in Theorem~\ref{thm:mps-nogo} immediately points to the constructi
       \node[above, font=\footnotesize\bfseries, twZincInk] at (2.75,3.06) {$L = 8$ Variance Suppression Factor};
     \end{scope}
   \end{tikzpicture}
-  \caption{Left: MPS parent error explodes for $D = 6, 8$ due to the reflection floor of Theorem~\ref{thm:mps-nogo}, whereas convex-optimized local unitary disentangling onto the fixed 4D AKLT kernel reduces the five-site leakage norm by $2.275\times$ (from $0.2541$ to $0.1117$). Right: exact $L = 8$ variance suppression of $e^{\lambda S_4}$ versus its strictly finite-depth 4-layer brick-wall quantum circuit.}
+  \caption{Left: uniform $k = 5$ block error norms at $\lambda = 1$ ($\varepsilon_{\mathrm{FULL}}$ for $D = 6, 8$ and $\varepsilon_{\mathrm{proj}}$ for $D = 2$ and SW1). Although enlarging the block to $k = 5$ lowers raw $D = 6$ error to $0.165$, its parent gap $\Delta_{\mathrm{FF}}$ collapses by $32\times$ (inset: $52\times$ worse ratio $\varepsilon_{\mathrm{FULL}} / \Delta_{\mathrm{FF}}$), whereas local unitary disentangling onto the fixed 4D AKLT kernel cuts the five-site error by $2.275\times$ (to $0.112$) while preserving the full AKLT gap. Right: exact $L = 8$ variance suppression of $e^{\lambda S_4}$ versus its strictly finite-depth 4-layer brick-wall circuit.}
   \label{fig:mps-vs-sw}
 \end{figure}
 
-Solving the joint convex SDP over the local telescoping gauge and antisymmetric $\mathrm{SU}(2)$-invariant generator $S_r$ on $k = 5$ sites reduces the raw AKLT leakage norm from $0.25405$ down to $0.16795$ ($1.513\times$ drop) at $r = 3$ and to $0.11166$ ($2.275\times$ drop, with $\|k_4\|_{\mathrm{op}} = 0.1237$) at $r = 4$. Crucially, testing this generator on the exact $L = 8$ periodic chain shows that a strictly finite-depth 4-layer brick-wall unitary circuit $\prod_{\ell=0}^3 \prod_{x \equiv \ell \pmod 4} e^{\lambda k_{4,x}}$ matches the continuous exponential $e^{\lambda S_4}$ almost identically: variance drops by $4.82\times$ at $\lambda = 0.05$ (energy residual drop $3.73\times$) and by $2.98\times$ even all the way at the Heisenberg point $\lambda = 1.0$ (energy drop $4.18\times$). This validates local Lie-Schwinger unitary block-diagonalization around the 4D AKLT kernel as the structurally faithful path beyond frustration-free spin chains.
+Solving the joint convex SDP over the local telescoping gauge and antisymmetric $\mathrm{SU}(2)$-invariant generator $S_r$ on $k = 5$ sites reduces the raw AKLT leakage norm from $0.25405$ down to $0.16795$ ($1.513\times$ drop) at $r = 3$ and to $0.11166$ ($2.275\times$ drop, with $\|k_4\|_{\mathrm{op}} = 0.1237$) at $r = 4$. Crucially, testing this generator on the exact $L = 8$ periodic chain shows that the strictly finite-depth 4-layer brick-wall unitary circuit
+\[
+  U_{\mathrm{BW4}}(\lambda) = \prod_{\ell=0}^3 \prod_{x \equiv \ell \pmod 4} e^{\lambda k_{4,x}}
+\]
+matches the continuous exponential $e^{\lambda S_4}$ almost identically: at $\lambda = 0.05$, both reduce variance by $4.82\times$ and energy residual by $3.73\times$, while even all the way at the Heisenberg point $\lambda = 1.0$, the continuous flow cuts variance by $3.01\times$ and energy residual by $4.18\times$, and the 4-layer brick-wall circuit cuts variance by $2.98\times$ and energy residual by $4.13\times$. This validates local Lie-Schwinger unitary block-diagonalization around the 4D AKLT kernel as the structurally faithful path beyond frustration-free spin chains.

@@ -3,8 +3,9 @@
 //! 1. Topological sectors `q_mode = 0, 1, 2` verifying `Ind(10) = 3 Ind(5bar)` in `q_mode = 1`
 //!    (`Ind_5bar = 2, Ind_10 = 6`) and the exact `pi/2 -> pi` representation-halving flux-aliasing
 //!    witness in `q_mode = 2` (`Ind_5bar = 4, Ind_10 = 4 != 12`);
-//! 2. Physical-physical Quillen-Bismut-Freed Berry curvature scaling across `q_mode = 0, 1, 2`
-//!    showing `-1:1` cancellation in `Q = 0` vs `+3:1` additive Dynkin curvature in `Q != 0`;
+//! 2. Physical-physical `L^2` projector Berry curvature scaling across `q_mode = 0, 1, 2`
+//!    showing `-1:1` cancellation in `Q = 0` vs non-anomalous additive same-sign curvature in `Q != 0`
+//!    contrasted with `-1:1` cancelling Luscher local gauge anomalies;
 //! 3. Step-halving convergence, exact local `SU(5)` gauge invariance, Cauchy-Schwarz safety, and
 //!    closed-loop Pancharatnam-Berry holonomy + Stokes integrability in `Q != 0`;
 //! 4. Exact machine-precision mixed `U(1)_Y x SU(2)_01^2` zero-mode anomaly cancellation

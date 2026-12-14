@@ -222,8 +222,25 @@ mod tests {
         assert!(e2 > 0.0 && e2 < 0.2);
         assert!(e3 > 0.0 && e3 < e2 / 2.5);
 
+        // Exact Bell-basis analytical overlap verification across dense (q_l, q_r) grid!
+        for &ql in &[-1.0 / 3.0, -0.2, -0.1, 0.0, 0.05, 1.0 / 9.0] {
+            for &qr in &[-1.0 / 3.0, -0.2, -0.1, 0.0, 0.05, 1.0 / 9.0] {
+                let e2_mat = exact_aklt_mps_overlap_eps(ql, 1.0 / 9.0, qr);
+                let (l2, l0, l1) = crate::su2_aklt::exact_aklt_overlap_analytic_sq(ql, 1.0 / 9.0, qr);
+                assert!((e2_mat - l2.max(l0).max(l1).sqrt()).abs() < 1e-13);
+                assert!(e2_mat <= 1.0 / 7.0 + 1e-13);
+
+                let e3_mat = exact_aklt_mps_overlap_eps(ql, -1.0 / 27.0, qr);
+                let (m2, m0, m1) =
+                    crate::su2_aklt::exact_aklt_overlap_analytic_sq(ql, -1.0 / 27.0, qr);
+                assert!((e3_mat - m2.max(m0).max(m1).sqrt()).abs() < 1e-13);
+                assert!(e3_mat <= 1.0 / 20.0 + 1e-13);
+            }
+        }
+
         let c_unw = certify_aklt_martingale_open_gap(2, 2, false);
         let c_w2 = certify_aklt_martingale_open_gap(4, 2, true);
+        assert!(c_unw.short_chains_min_gap_2p2 > 1.0);
         assert!(c_unw.uniform_open_gap_lower_2p2 > 0.25);
         assert!(
             c_w2.uniform_open_gap_lower_2p2 > c_unw.uniform_open_gap_lower_2p2,
@@ -254,21 +271,37 @@ mod tests {
         let s1 = certify_step1_block_generator(2);
         assert!(s1.s_op_norm > 0.167 && s1.s_op_norm < 0.1681);
         assert!(s1.boundary_leak_offdiag_norm > 0.034 && s1.boundary_leak_offdiag_norm < 0.0347);
+        assert!((s1.delta_ltqo_norm - 81.0 / 11102.0).abs() < 1e-12);
+        assert!(s1.d0_q_block_norm <= 0.671);
+        assert!(s1.d0_full_norm <= 2.0 / 3.0 + 1e-12);
 
         let loc = check_single_bond_sw1_localization(8);
         assert!(loc.cg_residual < 1e-11);
         assert!(loc.rayleigh_over_aklt_gap > 4.5);
         assert!(loc.adjacent_decay_ratio > 15.0);
 
-        // Gaussian-LR bound sanity (T = 0.16 * b < b / (2 e)) + stability audit negative controls
-        let (es, elr, elin) = gaussian_lr_linear_contraction(0.25, 5.0, 160, 1.0, 25.6, 0.001);
-        assert!(es < 0.5 && elr < 0.01 && elin < 0.7);
+        // Gaussian-LR bare contraction sanity + full stability audit negative controls
+        let (es, elr, elin) = gaussian_lr_linear_contraction(0.392, 2.6, 34, 1.0, 5.2, 0.001);
+        assert!(es < 0.60 && elr < 0.12 && elin < 0.76);
 
-        let audit = run_stability_audit(0.55, 0.29, 0.69952, &s1);
-        assert!(audit.unconditional_gaussian_lr_step1.lambda_star > 0.0);
+        let audit = run_stability_audit(0.403376, 0.29818, 0.69952, &s1);
+        assert!(audit.unconditional_gaussian_lr_direct.is_unconditional);
+        assert!(audit.unconditional_gaussian_lr_direct.lambda_star > 0.0);
+        assert!(audit.unconditional_gaussian_lr_direct.neg_ctrl_fails_contraction);
+        assert!(audit.unconditional_gaussian_lr_step1.is_unconditional);
+        assert!(
+            audit.unconditional_gaussian_lr_step1.lambda_star
+                > audit.unconditional_gaussian_lr_direct.lambda_star
+        );
         assert!(audit.unconditional_gaussian_lr_step1.neg_ctrl_fails_contraction);
-        assert!(audit.dfpr_aklt_step1_certified.lambda_star > audit.dfpr_generic_m2.lambda_star);
-        assert!(audit.dfpr_aklt_step1_certified.neg_ctrl_fails_contraction);
-        assert!(audit.lean_exact_instantiation.neg_ctrl_fails_contraction);
+        assert!(audit.lean_unconditional_gaussian_lr.is_unconditional);
+        assert!(audit.lean_unconditional_gaussian_lr.neg_ctrl_fails_contraction);
+        assert!(!audit.conditional_buffered_aklt_step1.is_unconditional);
+        assert!(
+            audit.conditional_buffered_aklt_step1.lambda_star
+                > audit.conditional_buffered_generic_m2.lambda_star
+        );
+        assert!(audit.conditional_buffered_aklt_step1.neg_ctrl_fails_contraction);
+        assert!(audit.lean_conditional_buffered_step1.neg_ctrl_fails_contraction);
     }
 }

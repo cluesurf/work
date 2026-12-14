@@ -1,15 +1,15 @@
 \section{Explicit Cauchy-Kovalevskaya Lie-Schwinger Stability}
 
-In iterative Lie-Schwinger block-diagonalization~\cite{deroeck2019persistence,frohlich2020lie,delvecchio2021existence,delvecchio2025boundary}, one eliminates off-diagonal couplings $V^{(j)} = \sum_I V^{(j)}_I$ scale by scale via local antisymmetric generators $S^{(j)} = \sum_I S^{(j)}_I$, conjugating the Hamiltonian by $e^{\ad_{S^{(j)}}}$. While the asymptotic existence of a nonzero stability radius $\lambda_* > 0$ for small perturbations of AKLT is established in~\cite{delvecchio2021existence,delvecchio2025boundary}, asymptotic proofs leave numerical constants implicit. We prove a self-contained one-dimensional Cauchy-Kovalevskaya Stirling-BCH contraction theorem with zero hidden constants, extract an explicit assumption-free Gaussian-erfc plus Lieb-Robinson linear contraction envelope, and instantiate the theorem directly with our certified rational bounds~\eqref{eq:certified-pbc-gap}, \eqref{eq:certified-open-gap}, and~\eqref{eq:step1-certs-a}--\eqref{eq:step1-certs-b}.
+In iterative Lie-Schwinger block-diagonalization~\cite{deroeck2019persistence,frohlich2020lie,delvecchio2020analyticity,delvecchio2026boundary}, off-diagonal couplings $V^{(j)} = \sum_I V^{(j)}_I$ are eliminated scale by scale through local antisymmetric generators $S^{(j)} = \sum_I S^{(j)}_I$ conjugating the Hamiltonian by $e^{\ad_{S^{(j)}}}$. While asymptotic stability of small perturbations around AKLT is known~\cite{delvecchio2020analyticity,delvecchio2026boundary}, asymptotic arguments leave numerical constants implicit. We prove a self-contained one-dimensional Cauchy-Kovalevskaya Stirling-BCH contraction theorem with zero hidden constants, close all scales unconditionally via a dressed Gaussian-Lieb-Robinson contraction envelope using the left-endpoint interaction norm, and instantiate both the unconditional theorem and conditional buffered Step-1 benchmarks with complete all-orders Step-1 BCH remainders.
 
-\subsection{Zero-Hidden-Constant 1D Cauchy-Kovalevskaya Contraction}
+\subsection{Left-Endpoint Norm and 1D Cauchy-Kovalevskaya Contraction}
 
-Measure the exponential decay of an interaction $W = \sum_I W_I$ over contiguous 1D intervals $I$ of length $|I| \ge 2$ by the weighted norm
+Measure the exponential decay of an interaction $W = \sum_I W_I$ over contiguous 1D intervals $I \subset \mathbb{Z}$ of length $|I| \ge 2$ by the \emph{left-endpoint norm}
 \begin{equation}
-  \|W\|_{\kappa} = \sup_{x \in \mathbb{Z}} \sum_{I \ni x} e^{\kappa |I|} \|W_I\|_{\mathrm{op}}.
+  \|W\|_{\kappa} = \sup_{x \in \mathbb{Z}} \sum_{\substack{I \subset \mathbb{Z} \\ \min(I) = x}} e^{\kappa |I|} \|W_I\|_{\mathrm{op}}.
   \label{eq:ck-norm}
 \end{equation}
-When commuting two interactions $S = \sum_I S_I$ and $W = \sum_J W_J$ in one dimension, the overlap $I \cap J \neq \emptyset$ produces a merged interval $K = I \cup J$ of length at most $|I| + |J| - 1$, and there are at most $|I| + |J| - 1$ overlapping translations of $J$ relative to $I$. The key analytic engine trades a small decay slice $\kappa - \kappa' > 0$ against the combinatorial overlap factor $2 (|I| + |J| - 1)$ with an exact universal constant $2 e^{-\kappa} / (e (\kappa - \kappa'))$, while Stirling domination $p^p / (p! \, e^p) \le 1$ sums the full infinite Baker-Campbell-Hausdorff series $\sum_{p=1}^{\infty} \frac{1}{p!} \ad_S^p(W)$ with zero uncontrolled factorials.
+For translation-invariant chains,~\eqref{eq:ck-norm} equals the right-endpoint norm ($\max(I) = x$) and removes any spurious multiplicity factor under interval broadening: extending each interval $I$ by $b$ sites on each side maps $\min(I) \mapsto \min(I) - b$ bijectively, so the broadened norm picks up only the exact length factor $e^{2 \kappa b}$ rather than $(b + 1) e^{2 \kappa b}$. Furthermore, for intervals $I, J$ of lengths $k, m \ge 2$, the number of overlapping translations $I \cap J \neq \emptyset$ with fixed $\min(I \cup J) = x$ is at most $k + m - 1$ (since $I$ can start at $x$ with $J$ at any of the $k$ sites of $I$, or $J$ can start at $x$ with $I$ at any of the $m - 1$ strictly interior sites of $J$), and the number of intervals of length $n$ straddling a fixed bond is exactly $n - 1$.
 
 \begin{theorem}[Zero-Hidden-Constant 1D Cauchy-Kovalevskaya Stirling-BCH Stability]
 \label{thm:ck-ls}
@@ -32,14 +32,18 @@ The following three universal inequalities hold without hidden constants:
     \label{eq:rel-form-wt}
   \end{equation}
 \end{enumerate}
-Now let positive parameters $(\Delta_0, \gamma_{\mathrm{open}}, \alpha_{\mathrm{cap}}, \kappa_0, \kappa_{\infty}, \tau, \rho, \eta_{\mathrm{lin}}, M_S, C_{\mathrm{BCH}}, E_1, \alpha_{\mathrm{step1}})$ satisfy $0 < \alpha_{\mathrm{cap}} < 1$, $0 < \kappa_{\infty} < \kappa_0$, $0 \le \eta_{\mathrm{lin}} < \rho < \tau < 1$, and define the scale-$j$ decay schedule $\kappa_j = \kappa_{\infty} + (\kappa_0 - \kappa_{\infty}) \tau^j$, slice $\delta \kappa_j = (1 - \tau)(\kappa_0 - \kappa_{\infty}) \tau^j$, scale-1 BCH ratio
+Now let $(\Delta_0, \gamma_{\mathrm{open}}, \alpha_{\mathrm{cap}}, \kappa_0, \kappa_{\infty}, \tau, \rho, \eta_{\mathrm{lin}}, M_S, B_D, C_{\mathrm{BCH}}, E_1, \alpha_{\mathrm{step1}})$ satisfy $0 < \alpha_{\mathrm{cap}} < 1$, $0 < \kappa_{\infty} < \kappa_0$, $0 \le \eta_{\mathrm{lin}} < \rho < \tau < 1$, $M_S > 0$, $B_D \ge 1$, $C_{\mathrm{BCH}} \ge 0$, and $E_1, \alpha_{\mathrm{step1}} \ge 0$. Define the decay schedule $\kappa_j = \kappa_{\infty} + (\kappa_0 - \kappa_{\infty}) \tau^j$, slice $\delta \kappa_j = (1 - \tau)(\kappa_0 - \kappa_{\infty}) \tau^j$, scale-1 BCH ratio and recurrence
 \begin{equation}
-  r_1 = \frac{2 e^{-\kappa_{\infty}} M_S E_1}{(1 - \tau)(\kappa_0 - \kappa_{\infty})},
+  r_j = \frac{2 e^{-\kappa_{\infty}} M_S E_j}{\delta \kappa_j},
+  \qquad
+  E_0 = E_1,
+  \qquad
+  E_{j+1} = \Bigl(\eta_{\mathrm{lin}} + \frac{C_{\mathrm{BCH}} r_j}{1 - r_j}\Bigr) E_j,
   \label{eq:r1-def}
 \end{equation}
-iterative error sequence $E_0 = E_1$, $E_{j+1} = \bigl(\eta_{\mathrm{lin}} + C_{\mathrm{BCH}} r_j / (1 - r_j)\bigr) E_j$ with $r_j = 2 e^{-\kappa_{\infty}} M_S E_j / \delta \kappa_j$, and cumulative relative-form budget
+and cumulative relative-form budget (valid for all $C_{\mathrm{BCH}} \ge 0$ and diagonal buffer factor $B_D \ge 1$)
 \begin{equation}
-  \alpha_{\mathrm{tot}} = \alpha_{\mathrm{step1}} + \frac{e^{-\kappa_{\infty}}}{e \kappa_{\infty} \gamma_{\mathrm{open}}} \cdot \frac{E_1}{(1 - r_1)(1 - \rho)}.
+  \alpha_{\mathrm{tot}} = \alpha_{\mathrm{step1}} + \frac{e^{-\kappa_{\infty}}}{e \kappa_{\infty} \gamma_{\mathrm{open}}} \cdot \frac{B_D E_1 \bigl(1 + C_{\mathrm{BCH}} r_1 / (1 - r_1)\bigr)}{1 - \rho}.
   \label{eq:alpha-tot-def}
 \end{equation}
 If $r_1 < 1/2$, $\eta_{\mathrm{lin}} + C_{\mathrm{BCH}} r_1 / (1 - r_1) \le \rho$, and $\alpha_{\mathrm{tot}} \le \alpha_{\mathrm{cap}} < 1$, then for every scale $j \ge 0$,
@@ -59,89 +63,118 @@ every finite partial diagonal relative-form sum is bounded uniformly by $\alpha_
 \end{theorem}
 
 \begin{proof}
-Inequality~\eqref{eq:ck-pointwise} follows from the identity $e^{\kappa' N} = e^{-\kappa} e^{-(\kappa - \kappa') N} e^{\kappa k} e^{\kappa m}$ (where $N = k + m - 1$) together with the elementary peak bound $u e^{-u} \le e^{-1}$ (a direct consequence of $1 + (u - 1) \le e^{u - 1}$). Inequality~\eqref{eq:stirling-bch} follows by induction on $p$ proving $x^p / p! \le e^x$ for all $x \ge 0$ via mean-value monotonicity and setting $x = p$. Inequality~\eqref{eq:rel-form-wt} applies $u e^{-u} \le e^{-1}$ to $u = \kappa (n - 1)$. For the multi-scale induction~\eqref{eq:induction-bounds}, assume the bounds hold at scale $j$. Since $\rho / \tau < 1$, we have $r_j \le r_1 < 1/2$, and monotonicity of $x \mapsto x / (1 - x)$ on $[0, 1)$ gives $\eta_{\mathrm{lin}} + C_{\mathrm{BCH}} r_j / (1 - r_j) \le \eta_{\mathrm{lin}} + C_{\mathrm{BCH}} r_1 / (1 - r_1) \le \rho$. Therefore $E_{j+1} \le \rho E_j \le E_1 \rho^{j+1}$, and dividing by $\delta \kappa_{j+1} = \tau \delta \kappa_j$ produces $r_{j+1} \le r_1 (\rho / \tau)^{j+1}$. Summing the geometric series $\sum_{j=0}^{M-1} E_j / (1 - r_1) \le E_1 / ((1 - r_1)(1 - \rho))$ yields the uniform relative-form bound $\alpha_{\mathrm{tot}} \le \alpha_{\mathrm{cap}} < 1$ and hence~\eqref{eq:gap-persistence}.
+Inequality~\eqref{eq:ck-pointwise} follows from the identity
+\[
+  e^{\kappa' (k + m - 1)} = e^{-\kappa} e^{-(\kappa - \kappa')(k + m - 1)} e^{\kappa k} e^{\kappa m}
+\]
+together with $u e^{-u} \le e^{-1}$ (from $1 + (u - 1) \le e^{u - 1}$). Inequality~\eqref{eq:stirling-bch} follows by induction on $p$ proving $x^p / p! \le e^x$ for all $x \ge 0$ and evaluating at $x = p$. Inequality~\eqref{eq:rel-form-wt} applies $u e^{-u} \le e^{-1}$ to $u = \kappa (n - 1)$. For the multi-scale induction~\eqref{eq:induction-bounds}, if the bounds hold at scale $j$, then $\rho / \tau < 1$ implies $r_j \le r_1 < 1/2$, and monotonicity of $x \mapsto x / (1 - x)$ on $[0, 1)$ gives
+\[
+  \eta_{\mathrm{lin}} + \frac{C_{\mathrm{BCH}} r_j}{1 - r_j} \le \eta_{\mathrm{lin}} + \frac{C_{\mathrm{BCH}} r_1}{1 - r_1} \le \rho.
+\]
+Hence $E_{j+1} \le \rho E_j \le E_1 \rho^{j+1}$, and dividing by $\delta \kappa_{j+1} = \tau \delta \kappa_j$ yields $r_{j+1} \le r_1 (\rho / \tau)^{j+1}$. Summing the geometric bound $\sum_{j=0}^{M-1} B_D (1 + C_{\mathrm{BCH}} r_1 / (1 - r_1)) E_j$ via~\eqref{eq:rel-form-wt} establishes $\alpha_{\mathrm{tot}} \le \alpha_{\mathrm{cap}} < 1$ and~\eqref{eq:gap-persistence}.
 \end{proof}
 
-\subsection{Assumption-Free Gaussian-Lieb-Robinson Linear Contraction Envelope}
+\subsection{Unconditional All-Scales Dressed Gaussian-Lieb-Robinson Contraction}
 
-Because the unperturbed AKLT bond projectors $h_x = 2 P^{(2)}_{x, x+1}$ do not commute on adjacent bonds, eliminating an off-diagonal term $V_I$ on an interval $I$ via a finite buffered block $I_b$ (extending $I$ by $b$ sites on each side) leaves a boundary commutator $[S_{I_b}, h_{\mathrm{left}} + h_{\mathrm{right}}]$. To bound the linear contraction constant $\eta_{\mathrm{lin}}$ completely without any unproven ansatz, we combine the elementary Gaussian-erfc spectral filter $W_{\sigma}(t) = \frac{1}{2} \sgn(t) \erfc(|t| / (\sqrt{2}\,\sigma))$ (whose Fourier transform matches $-i / \omega$ up to an exact Gaussian tail $e^{-\sigma^2 \gamma^2 / 2}$ outside $(-\gamma, \gamma)$) with an explicit eight-line one-dimensional self-avoiding Lieb-Robinson bound~\cite{nachtergaele2006lieb}. Because every nearest-neighbor path of length $m$ across $b$ lattice sites on a 1D line has at most $2$ choices per step and $\|2 P^{(2)}\|_{\mathrm{op}} = 2$, the nested commutator expansion yields $\|[\tau_t(A), B_y]\|_{\mathrm{op}} \le 2 \|A\| \|B_y\| (2 J_c |t|)^b / b!$ with $J_c = 1$ (where $\tau_t(A) = e^{i t H_0} A e^{-i t H_0}$ and $\|h_x - I\|_{\mathrm{op}} = 1$). Splitting the time integral at any cutoff $T > 0$ produces the exact closed-form assumption-free linear contraction envelope
+To eliminate every off-diagonal term $V^{(j)}_I$ at scale $j \ge 1$ without any unproven ansatz, we evolve on the buffered block $I_b = [\min(I) - b, \max(I) + b]$ under the \emph{dressed} local block Hamiltonian
+\[
+  H_{\mathrm{diag}, I_b}^{(j)} = H_{0, I_b} + \sum_{K \subset I_b} D^{(j)}_K,
+\]
+where each accumulated diagonal term obeys $D^{(j)}_K = Q_K D^{(j)}_K Q_K$ (so $D^{(j)}_K P_{I_b} = 0$ by AKLT frustration-freeness $P_{I_b} \le P_K$) and the self-consistent relative-form bound $\sum_{K \subset I_b} D^{(j)}_K \succeq -\alpha_{\mathrm{cap}} H_{0, I_b}$. Consequently, every block $I_b$ preserves the exact AKLT ground projector $P_{I_b}$ and retains the uniform dressed gap
 \begin{equation}
-  \eta_{\mathrm{lin}}^{\mathrm{LR}}(\gamma, \sigma, b, J_c, T, \kappa)
-  = e^{2 \kappa (b + 1)} \left[ e^{-\sigma^2 \gamma^2 / 2}
-    + 4 \left( \frac{(2 J_c T)^{b + 1}}{2 J_c (b + 1)!}
-    + \frac{\sigma^2}{T} e^{-T^2 / (2 \sigma^2)} \right) \right].
-  \label{eq:gaussian-lr-envelope}
+  Q_{I_b} H_{\mathrm{diag}, I_b}^{(j)} Q_{I_b} \succeq \gamma_{\mathrm{eff}} Q_{I_b},
+  \qquad
+  \gamma_{\mathrm{eff}} = (1 - \alpha_{\mathrm{cap}}) \gamma_{\mathrm{open}}.
+  \label{eq:dressed-gap}
 \end{equation}
-At $\gamma_{\mathrm{open}} = 0.403376$, choosing $b = 80$, $\sigma = 4.2$, $T = 0.16 b$, and $\kappa_0 = 0.0015$ makes~\eqref{eq:gaussian-lr-envelope} strictly contractive ($\eta_{\mathrm{lin}}^{\mathrm{LR}} = 0.59949 < 1$) with zero hidden constants and zero auxiliary hypotheses.
+For the block-diagonal part of $V^{(j)}_I$, write $P_{I_b} V^{(j)}_I P_{I_b} = c_{I_b} P_{I_b} + \Delta_{I_b}$ with scalar shift $c_{I_b} = \omega_{\infty}(V^{(j)}_I)$ and place $D^{(j+1)}_{I_b} = Q_{I_b}(V^{(j)}_I - c_{I_b} I) Q_{I_b}$ (with $\|D^{(j+1)}_{I_b}\|_{\mathrm{op}} \le 2 \|V^{(j)}_I\|_{\mathrm{op}}$, yielding exact diagonal buffer factor $B_D = 2 e^{2 \kappa_1 b}$) into the next diagonal interaction while keeping the tiny LTQO residual $\Delta_{I_b}$ in $V^{(j+1)}$. Because the normalized AKLT Pauli transfer channel $\Phi_3 / 3$ has rank-1 fixed point $\frac{1}{2}\Tr(\cdot)I_2$ and traceless eigenvalue $-1/3$, contracting a general $I$-supported observable across $b$ left and $b$ right AKLT sites yields $\|\Delta_{I_b}\|_{\mathrm{op}} \le 8 \cdot 3^{-b} \|V^{(j)}_I\|_{\mathrm{op}}$ (from the exact boundary Gram conditioning on $M_2(\mathbb{C})$), preserving $D^{(j+1)}_{I_b} P_{I_b} = 0$ across all scales.
 
-\subsection{Certified Non-Frustration-Free Haldane Interval}
-
-We now instantiate Theorem~\ref{thm:ck-ls} concretely in Lean~4 using purely outward-rounded rational certificates from Theorems~\ref{thm:brauer-rp}, \ref{thm:lti-martingale}, and~\ref{thm:super-ltqo} and the exact Step-1 ($|I| = 6$) matrix norms~\eqref{eq:step1-certs-a}--\eqref{eq:step1-certs-b}.
-
-\begin{theorem}[Certified Haldane Path Stability Interval]
-\label{thm:certified-interval}
-Instantiate Theorem~\ref{thm:ck-ls} with the outward-rounded rational AKLT certificates
+To eliminate the off-diagonal part $V^{(j),\mathrm{off}}_I$ on $I_b$, define the Gaussian-erfc filtered generator
 \begin{equation}
-  \Delta_0 = \frac{69952}{100000},
+  S^{(j)}_{I_b} = \int_{-\infty}^{\infty} W_{\sigma}(t) \, e^{i t H_{\mathrm{diag}, I_b}^{(j)}} V^{(j),\mathrm{off}}_I e^{-i t H_{\mathrm{diag}, I_b}^{(j)}} \, dt,
   \qquad
-  \gamma_{\mathrm{open}} = \frac{2}{5},
-  \qquad
-  \kappa_0 = \frac{3}{20},
-  \qquad
-  \kappa_{\infty} = \frac{3}{50},
-  \qquad
-  \tau = \frac{13}{20},
-  \qquad
-  \rho = \frac{11}{20},
-  \label{eq:lean-spec-a}
+  W_{\sigma}(t) = \frac{1}{2} \sgn(t) \erfc\Bigl(\frac{|t|}{\sqrt{2}\,\sigma}\Bigr).
+  \label{eq:gaussian-generator}
 \end{equation}
-together with $\eta_{\mathrm{lin}} = 1/10$, $M_S = 10/3$, $C_{\mathrm{BCH}} = 2$, and the exact Step-1 ($|I| = 6$) off-diagonal error and relative-form budgets
-\begin{equation}
-  E_1(\lambda) = \Bigl(2 \cdot \frac{347}{10000} \lambda + \frac{79}{100} \lambda^2\Bigr) e^{21/20},
-  \qquad
-  \alpha_{\mathrm{step1}}(\lambda) = \frac{\bigl(\frac{2}{3} + 12 \cdot \frac{14}{100}\bigr) \lambda}{2/5}.
-  \label{eq:lean-spec-b}
-\end{equation}
-Then for every coupling $\lambda \in (0, 44 / 10000]$ (equivalently $\mu = (1 - \lambda)/3 \in [9956 / 30000, 1/3)$):
+Because $\int_{-\infty}^{\infty} |W_{\sigma}(t)| \, dt = \sqrt{2/\pi}\,\sigma$, the generator satisfies $\|S^{(j)}_{I_b}\|_{\mathrm{op}} \le \sqrt{2/\pi}\,\sigma\,\|V^{(j)}_I\|_{\mathrm{op}}$ and hence $M_S = \sqrt{2/\pi}\,\sigma\,e^{2\kappa_1 b}$ in the left-endpoint norm. The spectral residual on $I_b$ is bounded by $e^{-\sigma^2 \gamma_{\mathrm{eff}}^2 / 2} \|V^{(j)}_I\|_{\mathrm{op}}$, while the residual commutator $[H_{\mathrm{diag}}^{(j)}, S^{(j)}_{I_b}]$ splits into three explicit pieces:
 \begin{enumerate}
-  \item $H(\lambda)$ strictly fails both single-bond reflection positivity ($\lambda_{L=2}(\lambda, \Delta t) < 0$ for small $\Delta t > 0$) and Marshall stoquasticity ($(-U h(\lambda) U^\top)_{(+1,-1),(-1,+1)} < 0$).
-  \item Every multi-scale contraction hypothesis of Theorem~\ref{thm:ck-ls} holds ($r_1 \le 9/49 < 1/2$, $\eta_{\mathrm{lin}} + 2 r_1 / (1 - r_1) \le 11/20$, and $\alpha_{\mathrm{tot}} \le 7/100 < 1/4$).
-  \item The infinite-chain spectral gap obeys the strict outward-rounded lower bound
+  \item \textbf{Bare AKLT boundary leak via 1D single-cut Duhamel induction.} Shift each AKLT bond projector to $w_x = h_x - I$ so that $\|w_x\|_{\mathrm{op}} = 1 = J_c$ and $[w_x, \cdot] = [h_x, \cdot]$. Differentiating $[\tau_t^0(A), w_y]$ at bare evolution $\tau_t^0(A) = e^{i t H_{0, I_b}} A e^{-i t H_{0, I_b}}$ crosses a unique boundary bond $w_{y'}$ at the cut separating $\supp(A)$ from $y$, yielding by induction on distance $b \ge 0$ (with zero backtracking multiplicity)
   \begin{equation}
-    \Delta_{\infty}(\lambda) \ge (1 - \alpha_{\mathrm{tot}}) \Delta_0 \ge \frac{65}{100} > \frac{1}{2}.
-    \label{eq:certified-gap-final}
+    \|[\tau_t^0(A), w_y]\|_{\mathrm{op}} \le 2 \|A\|_{\mathrm{op}} \frac{(2 J_c |t|)^b}{b!}.
+    \label{eq:1d-single-cut}
   \end{equation}
+  Splitting the integral at cutoff $T > 0$ using $\int_T^{\infty} |W_{\sigma}(t)| \, dt \le \sqrt{2/\pi}\,(\sigma/T)\,e^{-T^2/(2\sigma^2)}$ gives the bare contraction envelope
+  \begin{equation}
+    \eta_{\mathrm{bare}}(\gamma_{\mathrm{eff}}, \sigma, J_c, T, \kappa_1, b)
+    = e^{2 \kappa_1 b} \left( e^{-\sigma^2 \gamma_{\mathrm{eff}}^2 / 2} + 2 \sqrt{\frac{2}{\pi}} \frac{\sigma}{T} e^{-T^2 / (2 \sigma^2)} + 8 \cdot 3^{-b} \right)
+    + 2 e^{\kappa_1 (2 b + 1)} \frac{(2 J_c T)^{b + 1}}{(b + 1)!}.
+    \label{eq:gaussian-lr-envelope}
+  \end{equation}
+  \item \textbf{Interior dressed Duhamel correction.} By unitary invariance, $\|[w_L, \tau_t^{\mathrm{diag}}(V_I)]\|_{\mathrm{op}} = \|[\tau_{-t}^{\mathrm{diag}}(w_L), V_I]\|_{\mathrm{op}}$. Comparing $\tau_{-t}^{\mathrm{diag}}(w_L)$ to $\tau_{-t}^0(w_L)$ via Duhamel's formula on $[-T, T]$ (with $\|[H_{0, I_b}, \cdot]\|$-growth bounded by $e^{2 J_c |t|}$ across the single-site boundary cut and total dressed interior diagonal norm $D_{\mathrm{tot}} = \|D^{(1)}\|_{\kappa_1} + B_D E_1 / (1 - \rho)$) contributes at most
+  \begin{equation}
+    \eta_{\mathrm{dress}} = \frac{2 e^{\kappa_1 (2 b + 1)} e^{-2 \kappa_{\infty}} D_{\mathrm{tot}} e^{2 J_c T}}{J_c},
+    \label{eq:eta-dress}
+  \end{equation}
+  uniformly in $|I|$ and scale $j$.
+  \item \textbf{Exterior diagonal straddling.} Each exterior term $D^{(m)}_K$ straddling the left or right boundary of $I_b$ occurs in at most $2 (|K| - 1)$ positions independent of $|I_b|$. Summing the finite-range Step-1 straddling norm $S_{\mathrm{strad}}^{(1)}$ together with scales $m \ge 1$ (whose geometric factor $\sum_{m=1}^{j-1} (\rho / \tau)^{m-1} \le 1 / (1 - \rho/\tau)$ converges uniformly in $j$) contributes at most
+  \begin{equation}
+    \eta_{\mathrm{ext}} = 4 e^{-\kappa_{\infty}} M_S \left(S_{\mathrm{strad}}^{(1)} + \frac{B_D E_1}{e \delta \kappa_1 (1 - \rho / \tau)}\right).
+    \label{eq:eta-ext}
+  \end{equation}
+\end{enumerate}
+Placing all $p \ge 1$ BCH commutators of $e^{\ad_{S^{(j)}}}$ into $V^{(j+1)}$ yields the total unconditional linear contraction $\eta_{\mathrm{tot}} = \eta_{\mathrm{bare}} + \eta_{\mathrm{dress}} + \eta_{\mathrm{ext}}$ and proves the exact BCH constant $C_{\mathrm{BCH}} = 1 + e^{2\kappa_1 b} + \eta_{\mathrm{tot}}/2$ with zero hidden constants and zero unproved hypotheses.
+
+\subsection{Complete Step-1 BCH Remainder and Certified Haldane Intervals}
+
+To sharpen the stability radius without sacrificing rigor, we perform the explicit finite-cluster Step-1 ($|I| = 6$, $b = 2$) unitary rotation $e^{\ad_{\lambda S_1}}(H_0 + \lambda V)$ and bound \emph{every} order $p \ge 1$ of the BCH expansion directly in the left-endpoint norm~\eqref{eq:ck-norm}. Expanding $e^{\ad_{\lambda S_1}}(H_0 + \lambda V)$ using $[H_0, S_1] + V^{\mathrm{off}} = B_1$ (where $B_1 = \sum_x (b_{L,x} + b_{R,x})$ has support length $7$) leaves: (i)~strictly finite-range $Q$-diagonal terms $D^{(1)} = \lambda \sum_x (d_{0,x} + b_{L,x}^{QQ} + b_{R,x}^{QQ})$ on supports $6$ and $7$ with exact relative-form weight $\alpha_{\mathrm{step1}}(\lambda) = \lambda (5 \|d_{0,6}\| + 12 \|b_L^{QQ}\|) / \gamma_{\mathrm{open}}$, (ii)~first-order off-diagonal terms $\lambda (\Delta_0 + B_1^{\mathrm{off}})$, (iii)~second-order terms $\frac{\lambda^2}{2}([S_1, V] + [S_1, D_0] + [S_1, B_1])$ retaining all $7$ overlaps of $[S_1, V]$ (length $7$), all $11 = 6 + 6 - 1$ overlaps of $[S_1, D_0]$ (length $11$), and all $24 = 2(6 + 7 - 1)$ overlaps of $[S_1, B_1]$ at true merged support length $12$, and (iv)~all higher-order terms $\sum_{p \ge 2} \frac{\lambda^p}{p!} \ad_{S_1}^p(V) + \sum_{p \ge 3} \frac{\lambda^p}{p!} \ad_{S_1}^p(H_0)$ bounded via Cauchy-Kovalevskaya slice $\delta \kappa_{s1} > 0$:
+\begin{equation}
+  r_{s1}(\lambda) = \frac{2 e^{-\kappa_1} \lambda \|s_{1,6}\| e^{6(\kappa_1 + \delta\kappa_{s1})}}{\delta\kappa_{s1}},
+  \qquad
+  E_1(\lambda) = \lambda E_1^{(1)} + \lambda^2 E_1^{(2)} + \lambda W_{\mathrm{pre}}(\kappa_1 + \delta\kappa_{s1}) \frac{r_{s1}(\lambda)^2}{1 - r_{s1}(\lambda)},
+  \label{eq:complete-step1-e1}
+\end{equation}
+where $E_1^{(1)} = \|\Delta_{0,6}\| e^{6\kappa_1} + 2 \|b_L^{\mathrm{off}}\| e^{7\kappa_1}$, $E_1^{(2)} = \frac{1}{2} \Sigma_V e^{7\kappa_1} + 11 \|s_{1,6}\| \|D_{0,\mathrm{full}}\| e^{11\kappa_1} + 24 \|s_{1,6}\| \|b_L\| e^{12\kappa_1}$, and $W_{\mathrm{pre}}(\kappa) = \frac{2}{3} e^{2\kappa} + \frac{1}{3}(\frac{2}{3} e^{6\kappa} + 2 \|b_L\| e^{7\kappa})$.
+
+\begin{theorem}[Certified Unconditional and Conditional Haldane Stability Intervals]
+\label{thm:certified-interval}
+Instantiate Theorem~\ref{thm:ck-ls} with the outward-rounded AKLT gap certificates $\Delta_0 = 69952 / 100000$, $\gamma_{\mathrm{open}} = 2/5$, and the complete Step-1 BCH remainder~\eqref{eq:complete-step1-e1} built from the exact $|I| = 6$ matrix bounds~\eqref{eq:step1-certs-a}--\eqref{eq:step1-certs-b}.
+\begin{enumerate}
+  \item[\textbf{(A)}] \textbf{Unconditional Assumption-Free Stability.} With buffer $b = 34$, filter width $\sigma = 13/5$, cutoff $T = 26/5$, $\alpha_{\mathrm{cap}} = 1/50$ ($\gamma_{\mathrm{eff}} = 49/125$), $\kappa_1 = 1/1000$, $\kappa_{\infty} = 1/4000$, $\rho = 17/20$, $\tau = 37/40$, and $\delta \kappa_{s1} = 1/4$, every coupling $\lambda \in (0, 3 \times 10^{-7}]$ obeys Theorem~\ref{thm:brauer-rp}'s obstructions (strictly failing reflection positivity and Marshall stoquasticity), closes the full dressed Gaussian-Lieb-Robinson contraction unconditionally ($\eta_{\mathrm{bare}} \le 0.757$, $\eta_{\mathrm{tot}} \le 0.843 < 0.85$, $r_1 \le 2 \times 10^{-3}$, $\alpha_{\mathrm{tot}} \le 2 \times 10^{-3} \le 1/50$), and guarantees the unconditional infinite-chain spectral gap
+  \begin{equation}
+    \Delta_{\infty}(\lambda) \ge (1 - \alpha_{\mathrm{tot}}) \Delta_0 \ge \frac{69}{100} > 0
+    \qquad (\forall \lambda \in (0, 3 \times 10^{-7}]).
+    \label{eq:certified-gap-uncond}
+  \end{equation}
+  (Optimizing the same unconditional envelope at $\gamma_{\mathrm{open}} = 0.403376$ extends the unconditional interval to $\lambda \in (0, 3.697 \times 10^{-7}]$ with $\Delta_{\infty} \ge 0.6984$, and direct bare iteration without Step-1 independently certifies $\lambda \in (0, 5.660 \times 10^{-8}]$.)
+  \item[\textbf{(B)}] \textbf{Conditional Buffered Step-1 Benchmark.} Assume as a higher-scale hypothesis that scales $j \ge 1$ achieve effective buffer $b_{\mathrm{eff}} = 2$ and linear contraction $\eta_{\mathrm{lin}} = 1/10$, with exact buffer-scaled parameters $M_S = e^{4 \kappa_0} / \gamma_{\mathrm{eff}}$, $B_D = 2 e^{4 \kappa_0}$, and $C_{\mathrm{BCH}} = 1 + e^{4 \kappa_0} + \eta_{\mathrm{lin}} / 2$ at $\alpha_{\mathrm{cap}} = 1/4$ ($\gamma_{\mathrm{eff}} = 3/10$). Then with $\kappa_0 = 2/25$, $\kappa_{\infty} = 1/50$, $\rho = 11/20$, $\tau = 13/20$, and $\delta \kappa_{s1} = 3/20$, every $\lambda \in (0, 23 / 10000]$ satisfies $r_1 \le 0.146 < 1/2$, $\eta_{\mathrm{lin}} + C_{\mathrm{BCH}} r_1 / (1 - r_1) \le 11/20$, $\alpha_{\mathrm{tot}} \le 0.165 \le 1/4$, and $\Delta_{\infty}(\lambda) \ge 58 / 100$ (rising to $\lambda_* = 2.649 \times 10^{-3}$, $\Delta_{\infty} \ge 0.5403$ under optimized decay parameters).
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-Elementary Taylor monotonicity establishes the rational exponential bounds
-\[
-  e \ge \frac{27}{10},
-  \qquad
-  e^{-3/50} \le \Bigl(1 + \frac{3}{50} + \frac{9}{5000}\Bigr)^{-1} = \frac{5000}{5309},
-  \qquad
-  e^{21/20} = \bigl(e^{21/80}\bigr)^4 \le \frac{287}{100},
-\]
-where the final bound uses $1 - x + x^2/2 - x^3/6 \le e^{-x}$ at $x = 21/80$. For every $0 < \lambda \le 44/10000$, direct rational arithmetic gives $E_1(\lambda) \le 9203 / 10^7$, whence $r_1 \le 9/49 < 1/2$ and $\eta_{\mathrm{lin}} + 2 r_1 / (1 - r_1) \le 11/20 = \rho$. Combining $\alpha_{\mathrm{step1}} \le 26/1000$ with the geometric tail yields $\alpha_{\mathrm{tot}} \le 7/100$, so $(1 - \alpha_{\mathrm{tot}}) \Delta_0 \ge (93/100)(69952/100000) > 65/100$.
+In Part~(A), elementary Taylor bounds establish $e^{68/1000} \le 1071/1000$, $e^{69/1000} \le 1072/1000$, $e^{-169 \cdot 2401 / 781250} \le 596/1000$, $e^{-2} \le 1372/10000$, $\sqrt{2/\pi} \le 4/5$, $e^{52/5} \le 34500$, and $(52/5)^{35} / 35! \le 4 \times 10^{-5}$, certifying $\eta_{\mathrm{bare}} \le 757/1000$ and $M_S \le 223/100$. On $(0, 3 \times 10^{-7}]$,~\eqref{eq:complete-step1-e1} obeys $r_{s1} \le 10^{-5}$ and $E_1(\lambda) \le 235 \times 10^{-10}$, whence~\eqref{eq:eta-dress} and~\eqref{eq:eta-ext} yield $\eta_{\mathrm{dress}} \le 0.047$, $\eta_{\mathrm{ext}} \le 0.037$, and $\eta_{\mathrm{tot}} \le 0.843 < 17/20$. Consequently $r_1 \le 2 \times 10^{-3}$, $\eta_{\mathrm{tot}} + C_{\mathrm{BCH}} r_1 / (1 - r_1) \le 17/20$, and $\alpha_{\mathrm{tot}} \le 2 \times 10^{-3}$, giving $(1 - \alpha_{\mathrm{tot}}) \Delta_0 \ge 69/100$. In Part~(B), exact cubic-inverse exponential bounds at $\kappa_0 = 2/25$ and $\delta\kappa_{s1} = 3/20$ certify $r_{s1} \le 2/100$, $E_1(\lambda) \le 338 \times 10^{-6}$, $M_S \le 4.594$, $r_1 \le 0.146$, and $\alpha_{\mathrm{tot}} \le 0.165$ across $(0, 23/10000]$, yielding $(1 - \alpha_{\mathrm{tot}})\Delta_0 \ge 58/100$. All rational inequalities in both parts are machine-checked in Lean~4, while the operator-algebraic conjugation bridge is given in Sections~6.1--6.2 and the Step-1 matrix norms are audited in deterministic Rust.
 \end{proof}
 
 \begin{table}[htb]
   \centering
   \small
-  \caption{Comparison of certified zero-hidden-constant infinite-chain stability radii $\lambda_*$ along the AKLT-to-Heisenberg path (all bounds outward-rounded, with explicit negative controls verifying contraction failure above $\lambda_*$).}
+  \caption{Certified infinite-chain stability radii $\lambda_*$ along the AKLT-to-Heisenberg path, separating unconditional assumption-free Gaussian-LR proofs from conditional buffered ($b_{\mathrm{eff}} = 2$, $\eta_{\mathrm{lin}} = 0.10$) benchmarks. All $\alpha_{\mathrm{tot}}$ are rounded upward and all $\gamma_{\mathrm{open}}$, $\lambda_*$, and $\Delta_{\infty}$ downward, with failing negative controls above each $\lambda_*$.}
   \label{tab:stability-regimes}
   \begin{tabular}{@{}lrrrrrc@{}}
     \toprule
     Stability regime & $\gamma_{\mathrm{open}}$ & $\eta_{\mathrm{lin}}$ & Certified $\lambda_*$ & $\alpha_{\mathrm{tot}}(\lambda_*)$ & $\Delta_{\infty}(\lambda_*)$ & Neg.\ control $\lambda_{\mathrm{fail}}$ \\
     \midrule
-    Assumption-free Gaussian-LR ($b{=}80$) & $0.40337$ & $0.5995$ & $1.325 \times 10^{-5}$ & $0.0106$ & $\ge 0.6920$ & $1.757 \times 10^{-5}$ (fails) \\
-    Buffered generic $m = 2$ martingale    & $0.28587$ & $0.1000$ & $1.746 \times 10^{-3}$ & $0.1409$ & $\ge 0.6009$ & $2.018 \times 10^{-3}$ (fails) \\
-    Buffered AKLT $m = 3$ + Super-LTQO     & $0.40337$ & $0.1000$ & $2.465 \times 10^{-3}$ & $0.1409$ & $\ge 0.6009$ & $2.845 \times 10^{-3}$ (fails) \\
-    Lean~4 exact rational (Theorem~\ref{thm:certified-interval}) & $0.40000$ & $0.1000$ & $4.400 \times 10^{-3}$ & $0.0618$ & $\ge 0.6500$ & $5.600 \times 10^{-3}$ (fails) \\
-    Buffered Step-1 ($|I| = 6$) optimized  & $0.40337$ & $0.1000$ & $6.000 \times 10^{-3}$ & $0.1715$ & $\ge 0.5795$ & $6.911 \times 10^{-3}$ (fails) \\
+    \multicolumn{7}{@{}l}{\textit{Unconditional assumption-free all-scales dressed Gaussian-LR ($b = 34$, $\sigma = 2.6$, $T = 5.2$):}} \\
+    Direct bare LR (no Step-1)                & $0.40337$ & $0.8396$ & $5.660 \times 10^{-8}$ & $\le 0.0020$ & $\ge 0.6981$ & $8.076 \times 10^{-8}$ (fails) \\
+    Lean~4 exact rational (Thm.~\ref{thm:certified-interval}A) & $0.40000$ & $0.8430$ & $3.000 \times 10^{-7}$ & $\le 0.0020$ & $\ge 0.6900$ & $4.000 \times 10^{-7}$ (fails) \\
+    Step-1 ($|I| = 6$) + LR optimized         & $0.40337$ & $0.8414$ & $3.697 \times 10^{-7}$ & $\le 0.0015$ & $\ge 0.6984$ & $4.722 \times 10^{-7}$ (fails) \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Conditional higher-scale buffered benchmark ($b_{\mathrm{eff}} = 2$, $\eta_{\mathrm{lin}} = 0.10$, explicit $e^{4 \kappa_0}$ in $M_S, B_D, C_{\mathrm{BCH}}$):}} \\
+    Generic $m = 2$ martingale                & $0.28587$ & $0.1000$ & $3.895 \times 10^{-4}$ & $\le 0.1777$ & $\ge 0.5752$ & $4.581 \times 10^{-4}$ (fails) \\
+    AKLT $m = 3$ weighted + Super-LTQO        & $0.40337$ & $0.1000$ & $5.497 \times 10^{-4}$ & $\le 0.1777$ & $\ge 0.5752$ & $6.422 \times 10^{-4}$ (fails) \\
+    Lean~4 exact rational (Thm.~\ref{thm:certified-interval}B) & $0.40000$ & $0.1000$ & $2.300 \times 10^{-3}$ & $\le 0.1650$ & $\ge 0.5800$ & $2.600 \times 10^{-3}$ (fails) \\
+    Step-1 ($|I| = 6$) buffered optimized     & $0.40337$ & $0.1000$ & $2.649 \times 10^{-3}$ & $\le 0.2277$ & $\ge 0.5403$ & $3.057 \times 10^{-3}$ (fails) \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Table~\ref{tab:stability-regimes} places all five certified stability regimes side by side, together with explicit negative controls confirming that the sufficient contraction inequality fails slightly above each $\lambda_*$. Comparing rows 2, 3, and 5 isolates the exact contribution of each mathematical advance: replacing the classic unweighted $m = 2$ martingale bound with our half-weighted $m = 3$ martingale and Super-LTQO lifts $\lambda_*$ by $1.41\times$ (from $0.001746$ to $0.002465$), and incorporating the exact Step-1 ($|I| = 6$) matrix certificates lifts it a further $2.43\times$ to $\lambda_* = 0.00600$ ($3.44\times$ over the generic baseline), while the strictly assumption-free Gaussian-Lieb-Robinson closure independently guarantees an unconditional gap on $\lambda \in (0, 1.325 \times 10^{-5}]$ without importing any higher-scale resolvent hypothesis.
+Table~\ref{tab:stability-regimes} separates unconditional and conditional regimes transparently. On the unconditional track, incorporating the complete $|I| = 6$ Step-1 BCH rotation lifts the assumption-free dressed Gaussian-LR radius by $6.53\times$ (from $5.660 \times 10^{-8}$ to $3.697 \times 10^{-7}$, with $3.000 \times 10^{-7}$ machine-checked in Lean~4). On the conditional buffered track (explicitly keeping $e^{4\kappa_0}$ in $M_S, B_D, C_{\mathrm{BCH}}$ and all orders of Step-1 BCH), the half-weighted $m = 3$ martingale lifts $\lambda_*$ by $1.41\times$ over the generic $m = 2$ baseline, and Step-1 lifts it a further $4.82\times$ to $2.649 \times 10^{-3}$ ($6.80\times$ total).

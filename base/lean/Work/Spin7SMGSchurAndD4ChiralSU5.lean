@@ -43,25 +43,26 @@ theorems addressing three structural obstacles in lattice chiral gauge theory:
     `0 < c_β ≤ (2 / Δ³) ∑ |⟨n|J|0⟩|²` independent of whether `G_{ψψ}(0) = 0`;
 (3) Exact algebraic equivalence on the `1 + 1D` `q ≠ 0` two-field `(ψ, Φ)` model between the
     enlarged `2 × 2` bubble and the massive Dirac vacuum polarization (including exact unitary
-    conjugation and finite-`q_1` Ward difference identity), contrasted against an explicit rational
-    witness `(k_0 = 1, k_1 = 0, q_1 = 1, m = 2)` where the naive single-particle Ball-Chiu WTI
-    truncation flips sign (`-44/75 < 0`) while the exact `2 × 2` integrand is strictly positive
-    (`+1/25 > 0`);
+    conjugation, finite-`q_1` Ward difference identity, and exact Schur determinant factorization
+    `det(G_{2×2}⁻¹) = D_+ G_{SMG}⁻¹`), contrasted against the transverse single-dressed
+    Schwinger-Dyson Ball-Chiu truncation whose simple-pole defect `-Re[m² q_1² / (z_1 z_2 d_1 d_2)]`
+    is witnessed at `(k_0 = 1, k_1 = 0, q_1 = 1, m = 2)` (`+8/75 = (8/3)(1/25)`, defect `+1/15`);
 (4) Exact `D_4` Clifford Hermitian projectors `P_r^± = (1/2)(I ± r·γ/√2)`, exact three-frame
     orthogonal decomposition `D_4 = F_1 ∪ F_2 ∪ F_3` (`D_W^{proj} = (1/3)(D_{F_1} + D_{F_2} + D_{F_3})`),
-    the universal `BZ(D_4)` Free-Gap Cap Theorem proving `inf_{p ∈ BZ(D_4)} H_{W,free}²(p) ≤ 1`
-    for ALL `r_W > 0` and ALL `M ∈ [0, 2 r_W]` (with equality `1` at `M = r_W` and
-    `p_* = (π/4, π/4, π/4, π/4)`), and the explicit negative inter-frame cross-term obstruction
+    the universal `BZ(D_4)` Free-Gap Cap Theorem proving `min_{p ∈ BZ(D_4)} H_{W,free}²(p, r_W, r_W) = 1`
+    for ALL `r_W ≥ 1` (attained at `p_* = (π/4, π/4, π/4, π/4)`) and `inf_p H_{W,free}²(p, r_W, M) ≤ 1`
+    for ALL `M ∈ [0, 2 r_W]`, plus the explicit negative inter-frame cross-term obstruction
     `Re(D_{F_1}† D_{F_2})(π, π, 0, 0) = M(M - 4√2) = -6 < 0` at `M = √2`;
 (5) Exact `SU(5)` representation-halving admissibility law `‖1 - U_{10}‖ ≤ 2‖1 - U_5‖` on
     `Λ²(ℂ⁵)` (together with exact group homomorphism, unitarity, and tightness witness at the
     `π/2 → π` flux-aliasing boundary `U = diag(i, -i, i, -i, 1)`) paired with exact finite-lattice
     mixed `U(1)_Y × SU(2)²` zero-mode index-anomaly cancellation
-    `Tr(γ̂_5 Y)_{10} + Tr(γ̂_5 Y)_{5̄} = +6 I_5 + (-6 I_5) = 0` (`+12 + (-12) = 0` at `I_5 = 2`);
-(6) Exact algebraic separation between non-anomalous Quillen-Bismut-Freed quadratic Dynkin
-    curvature (`T(10)/T(5̄) = +3`, same sign, additive in `Q ≠ 0`) and Lüscher local/mixed gauge
-    anomaly (`A(10)/A(5̄) = -1`, opposite sign, cancelling identically), proved together with the
-    exact mixed gauge-physical Berry curvature identity
+    `Tr(γ̂_5 Y)_{10} + Tr(γ̂_5 Y)_{5̄} = +6 Q + (-6 Q) = 0` (`+12 + (-12) = 0` at `Q = 2`);
+(6) Exact algebraic separation between the quadratic Dynkin trace governing the `0`-form chiral
+    index ratio via the `4`-form `ch_2` (`T(10)/T(5̄) = +3`, same sign) and the symmetrized cubic
+    anomaly polynomial `d_abc` governing the continuum-limit `(4, 2)`-form `ch_3` local gauge
+    anomaly (`d_abc(10) + d_abc(5̄) = 0`, opposite sign `-1:1`), proved together with the exact
+    Lüscher mixed gauge-physical and pure-gauge Berry curvature identities
     `Ω(δ_η, δ_phys) = i Tr(P [[X_η, P], dP]) = -i Tr(X_η dP)`.
 
 Does not prove: Existence of infinite-volume continuum non-perturbative `3 + 1D` chiral gauge
@@ -760,8 +761,19 @@ theorem thm_smg_lehmann_spectral_positivity_ward_and_decoupling
       ring
     rw [hDiff]
     have hC := hContNormSq n
-    field_simp [hdNe, hDenNe]
-    linear_combination ω ^ 2 * hC
+    have hEq : ω ^ 2 * (2 * Complex.normSq (ρ n) * dE n / (ω ^ 2 + dE n ^ 2)) =
+        4 * Real.sin (q / 2) ^ 2 * (2 * Complex.normSq (J n) * ω ^ 2 / (dE n * (ω ^ 2 + dE n ^ 2))) := by
+      have hMul : (ω ^ 2 * (2 * Complex.normSq (ρ n) * dE n)) * dE n =
+          4 * Real.sin (q / 2) ^ 2 * (2 * Complex.normSq (J n) * ω ^ 2) := by
+        linear_combination 2 * ω ^ 2 * hC
+      calc ω ^ 2 * (2 * Complex.normSq (ρ n) * dE n / (ω ^ 2 + dE n ^ 2))
+          = (ω ^ 2 * (2 * Complex.normSq (ρ n) * dE n)) * dE n / (dE n * (ω ^ 2 + dE n ^ 2)) := by
+              field_simp [hdNe, hDenNe]
+        _ = (4 * Real.sin (q / 2) ^ 2 * (2 * Complex.normSq (J n) * ω ^ 2)) /
+              (dE n * (ω ^ 2 + dE n ^ 2)) := by rw [hMul]
+        _ = 4 * Real.sin (q / 2) ^ 2 *
+              (2 * Complex.normSq (J n) * ω ^ 2 / (dE n * (ω ^ 2 + dE n ^ 2))) := by ring
+    exact hEq
   · intro ω
     unfold piCurrent decouplingCurvature
     rw [← Finset.sum_sub_distrib, Finset.mul_sum]
@@ -897,6 +909,150 @@ noncomputable def sdBC00Term (k₀ k₁ q₁ m : ℝ) : ℝ :=
     `sdBC00Term(q_1) - sdBC00Term(0)`. -/
 noncomputable def sdBCSub00Integrand (k₀ k₁ q₁ m : ℝ) : ℝ :=
   sdBC00Term k₀ k₁ q₁ m - sdBC00Term k₀ k₁ 0 m
+
+private theorem exact00Term_formula (k₀ y₁ y₂ m : ℝ)
+    (hdy₁ : k₀ ^ 2 + y₁ ^ 2 + m ^ 2 ≠ 0) (hdy₂ : k₀ ^ 2 + y₂ ^ 2 + m ^ 2 ≠ 0) :
+    exact00Term k₀ y₁ (y₂ - y₁) m =
+      -2 * ((((y₁ : ℂ) + Complex.I * (k₀ : ℂ)) * ((y₂ : ℂ) + Complex.I * (k₀ : ℂ)) +
+        ((m : ℂ) ^ 2)) /
+        (((k₀ ^ 2 + y₁ ^ 2 + m ^ 2 : ℝ) : ℂ) * ((k₀ ^ 2 + y₂ ^ 2 + m ^ 2 : ℝ) : ℂ))).re := by
+  unfold exact00Term gamma0Mat2 gMat2
+  have hY : y₁ + (y₂ - y₁) = y₂ := by ring
+  rw [hY]
+  have hNe01 : (0 : Fin 2) ≠ (1 : Fin 2) := by decide
+  have hNe10 : (1 : Fin 2) ≠ (0 : Fin 2) := by decide
+  simp only [Matrix.trace, Matrix.diag, Fin.sum_univ_two, Matrix.mul_apply, Matrix.smul_apply,
+    Matrix.one_apply, smul_eq_mul, hNe01, hNe10, ↓reduceIte, Matrix.of_apply,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Complex.add_re, Complex.mul_re, Complex.mul_im,
+    Complex.sub_re, Complex.sub_im, Complex.neg_re, Complex.neg_im, Complex.ofReal_re,
+    Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.div_ofReal_re, Complex.add_im,
+    Complex.one_re, Complex.one_im, Complex.zero_re, Complex.zero_im, sq,
+    ← Complex.ofReal_mul]
+  field_simp [hdy₁, hdy₂]
+  ring
+
+private theorem sdBC00_defect_formula (k₀ y₁ y₂ m : ℝ)
+    (hdy₁ : k₀ ^ 2 + y₁ ^ 2 + m ^ 2 ≠ 0) (hdy₂ : k₀ ^ 2 + y₂ ^ 2 + m ^ 2 ≠ 0)
+    (hzy₁ : ((y₁ : ℂ) + Complex.I * (k₀ : ℂ)) ≠ 0)
+    (hzy₂ : ((y₂ : ℂ) + Complex.I * (k₀ : ℂ)) ≠ 0) :
+    sdBC00Term k₀ y₁ (y₂ - y₁) m - exact00Term k₀ y₁ (y₂ - y₁) m =
+      -(((m : ℂ) ^ 2 * ((y₂ - y₁ : ℝ) : ℂ) ^ 2) /
+        (((y₁ : ℂ) + Complex.I * (k₀ : ℂ)) * ((y₂ : ℂ) + Complex.I * (k₀ : ℂ)) *
+          ((k₀ ^ 2 + y₁ ^ 2 + m ^ 2 : ℝ) : ℂ) * ((k₀ ^ 2 + y₂ ^ 2 + m ^ 2 : ℝ) : ℂ))).re := by
+  have hdy₁c : ((k₀ ^ 2 + y₁ ^ 2 + m ^ 2 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hdy₁
+  have hdy₂c : ((k₀ ^ 2 + y₂ ^ 2 + m ^ 2 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hdy₂
+  set w₁ : ℂ := (y₁ : ℂ) + Complex.I * (k₀ : ℂ)
+  set w₂ : ℂ := (y₂ : ℂ) + Complex.I * (k₀ : ℂ)
+  have hTermEq :
+      ((2 : ℝ) : ℂ) * (Complex.I * gSMG1 k₀ y₂ m * (Complex.I * ballChiuGamma0 w₁ w₂ m) * gSMG1 k₀ y₁ m) -
+      (((-2 : ℝ) : ℂ) * ((w₁ * w₂ + (m : ℂ) ^ 2) /
+        (((k₀ ^ 2 + y₁ ^ 2 + m ^ 2 : ℝ) : ℂ) * ((k₀ ^ 2 + y₂ ^ 2 + m ^ 2 : ℝ) : ℂ)))) =
+      -(((m : ℂ) ^ 2 * ((y₂ - y₁ : ℝ) : ℂ) ^ 2) /
+        (w₁ * w₂ * ((k₀ ^ 2 + y₁ ^ 2 + m ^ 2 : ℝ) : ℂ) *
+          ((k₀ ^ 2 + y₂ ^ 2 + m ^ 2 : ℝ) : ℂ))) := by
+    have hDropI : Complex.I * gSMG1 k₀ y₂ m * (Complex.I * ballChiuGamma0 w₁ w₂ m) * gSMG1 k₀ y₁ m =
+        -(gSMG1 k₀ y₂ m * ballChiuGamma0 w₁ w₂ m * gSMG1 k₀ y₁ m) := by
+      have hI2 : Complex.I * Complex.I = -1 := Complex.I_mul_I
+      linear_combination (gSMG1 k₀ y₂ m * ballChiuGamma0 w₁ w₂ m * gSMG1 k₀ y₁ m) * hI2
+    rw [hDropI]
+    unfold gSMG1 ballChiuGamma0
+    change ((2 : ℝ) : ℂ) * -((-w₂ / ((k₀ ^ 2 + y₂ ^ 2 + m ^ 2 : ℝ) : ℂ)) *
+        (1 + ((m ^ 2 / 2 : ℝ) : ℂ) * (1 / w₁ ^ 2 + 1 / w₂ ^ 2)) *
+        (-w₁ / ((k₀ ^ 2 + y₁ ^ 2 + m ^ 2 : ℝ) : ℂ))) - _ = _
+    have h2Ne : (2 : ℂ) ≠ 0 := by norm_num
+    field_simp [hdy₁c, hdy₂c, hzy₁, hzy₂, h2Ne]
+    simp only [w₁, w₂]
+    push_cast
+    ring
+  have hRe := congrArg Complex.re hTermEq
+  have hY : y₁ + (y₂ - y₁) = y₂ := by ring
+  rw [exact00Term_formula k₀ y₁ y₂ m hdy₁ hdy₂]
+  unfold sdBC00Term
+  rw [hY]
+  rw [Complex.sub_re, Complex.re_ofReal_mul, Complex.re_ofReal_mul, Complex.neg_re] at hRe
+  exact hRe
+
+private theorem sdBC_longitudinal_match (k₀ k₁ q₁ m : ℝ)
+    (hd₁ : k₀ ^ 2 + k₁ ^ 2 + m ^ 2 ≠ 0) (hd₂ : k₀ ^ 2 + (k₁ + q₁) ^ 2 + m ^ 2 ≠ 0)
+    (hz₁ : (k₁ : ℂ) + Complex.I * (k₀ : ℂ) ≠ 0)
+    (hz₂ : ((k₁ + q₁ : ℝ) : ℂ) + Complex.I * (k₀ : ℂ) ≠ 0) :
+    let z₁ : ℂ := (k₁ : ℂ) + Complex.I * (k₀ : ℂ)
+    let z₂ : ℂ := ((k₁ + q₁ : ℝ) : ℂ) + Complex.I * (k₀ : ℂ)
+    2 * ((-1 : ℂ) * gSMG1 k₀ (k₁ + q₁) m * ballChiuGamma1 z₁ z₂ m * gSMG1 k₀ k₁ m).re =
+      (Matrix.trace (gamma1Mat2 * gMat2 k₀ (k₁ + q₁) m * gamma1Mat2 * gMat2 k₀ k₁ m)).re := by
+  have hd₁c : ((k₀ ^ 2 + k₁ ^ 2 + m ^ 2 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hd₁
+  have hd₂c : ((k₀ ^ 2 + (k₁ + q₁) ^ 2 + m ^ 2 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hd₂
+  dsimp only
+  set z₁ : ℂ := (k₁ : ℂ) + Complex.I * (k₀ : ℂ)
+  set z₂ : ℂ := ((k₁ + q₁ : ℝ) : ℂ) + Complex.I * (k₀ : ℂ)
+  have hSimp : (-1 : ℂ) * gSMG1 k₀ (k₁ + q₁) m * ballChiuGamma1 z₁ z₂ m * gSMG1 k₀ k₁ m =
+      (z₁ * z₂ - (m : ℂ) ^ 2) / ((((k₀ ^ 2 + k₁ ^ 2 + m ^ 2 : ℝ) : ℂ) *
+        ((k₀ ^ 2 + (k₁ + q₁) ^ 2 + m ^ 2 : ℝ) : ℂ))) := by
+    unfold gSMG1 ballChiuGamma1
+    change (-1 : ℂ) * (-z₂ / ((k₀ ^ 2 + (k₁ + q₁) ^ 2 + m ^ 2 : ℝ) : ℂ)) *
+        (-1 + ((m ^ 2 : ℝ) : ℂ) / (z₁ * z₂)) *
+        (-z₁ / ((k₀ ^ 2 + k₁ ^ 2 + m ^ 2 : ℝ) : ℂ)) = _
+    field_simp [hd₁c, hd₂c, hz₁, hz₂]
+    push_cast
+    ring
+  rw [hSimp]
+  unfold gamma1Mat2 gMat2
+  simp only [z₁, z₂, Matrix.trace, Matrix.diag, Fin.sum_univ_two, Matrix.mul_apply,
+    Matrix.smul_apply, smul_eq_mul, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Complex.add_re, Complex.mul_re, Complex.mul_im, Complex.sub_re, Complex.sub_im,
+    Complex.neg_re, Complex.neg_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re,
+    Complex.I_im, Complex.div_ofReal_re, Complex.add_im, Complex.one_re, Complex.one_im,
+    Complex.zero_re, Complex.zero_im, sq, ← Complex.ofReal_mul]
+  field_simp [hd₁, hd₂]
+  ring
+
+private theorem sdBC_rational_witness :
+    exactSub00Integrand 1 0 1 2 = (1 / 25 : ℝ) ∧
+    sdBCSub00Integrand 1 0 1 2 = (8 / 75 : ℝ) ∧
+    sdBCSub00Integrand 1 0 1 2 = (8 / 3 : ℝ) * exactSub00Integrand 1 0 1 2 := by
+  have hEx : exactSub00Integrand 1 0 1 2 = (1 / 25 : ℝ) := by
+    unfold exactSub00Integrand
+    have h1 := exact00Term_formula 1 0 1 2 (by norm_num) (by norm_num)
+    have h0 := exact00Term_formula 1 0 0 2 (by norm_num) (by norm_num)
+    simp only [sub_zero, sub_self] at h1 h0
+    rw [h1, h0]
+    norm_num [Complex.mul_re, Complex.mul_im, Complex.div_ofReal_re]
+  have hSD : sdBCSub00Integrand 1 0 1 2 = (8 / 75 : ℝ) := by
+    have hD := sdBC00_defect_formula 1 0 1 2 (by norm_num) (by norm_num) (by simp)
+      (by intro h; have := congrArg Complex.re h; simp at this)
+    have h0 := sdBC00_defect_formula 1 0 0 2 (by norm_num) (by norm_num) (by simp) (by simp)
+    simp only [sub_zero, sub_self, Complex.ofReal_zero, Complex.ofReal_one,
+      Complex.ofReal_ofNat] at hD h0
+    have h0' : sdBC00Term 1 0 0 2 = exact00Term 1 0 0 2 := by
+      simp only [zero_pow (by norm_num : 2 ≠ 0), mul_zero, zero_div,
+        Complex.zero_re, neg_zero] at h0
+      linarith
+    have hVal : -(((2 : ℂ) ^ 2 * (1 : ℂ) ^ 2) /
+          (((0 : ℂ) + Complex.I * (1 : ℂ)) * ((1 : ℂ) + Complex.I * (1 : ℂ)) *
+            ((1 ^ 2 + 0 ^ 2 + 2 ^ 2 : ℝ) : ℂ) * ((1 ^ 2 + 1 ^ 2 + 2 ^ 2 : ℝ) : ℂ))).re =
+        (1 / 15 : ℝ) := by
+      have hProd : (((0 : ℂ) + Complex.I * (1 : ℂ)) * ((1 : ℂ) + Complex.I * (1 : ℂ))) =
+          -1 + Complex.I := by
+        ring_nf; rw [Complex.I_sq]; ring
+      have hNe1 : (-1 + Complex.I : ℂ) ≠ 0 := by
+        intro h; have := congrArg Complex.re h; simp at this
+      have hInv : (4 : ℂ) / ((-1 + Complex.I) * (30 : ℂ)) = -(1 / 15 : ℂ) - (1 / 15 : ℂ) * Complex.I := by
+        have hNe30 : (30 : ℂ) ≠ 0 := by norm_num
+        field_simp [hNe1, hNe30]
+        ring_nf
+        rw [Complex.I_sq]
+        ring
+      have hEq : ((2 : ℂ) ^ 2 * (1 : ℂ) ^ 2) /
+          (((0 : ℂ) + Complex.I * (1 : ℂ)) * ((1 : ℂ) + Complex.I * (1 : ℂ)) *
+            ((1 ^ 2 + 0 ^ 2 + 2 ^ 2 : ℝ) : ℂ) * ((1 ^ 2 + 1 ^ 2 + 2 ^ 2 : ℝ) : ℂ)) =
+          (4 : ℂ) / ((-1 + Complex.I) * (30 : ℂ)) := by
+        rw [hProd]; norm_num; ring
+      rw [hEq, hInv]
+      simp [Complex.mul_re]
+    unfold sdBCSub00Integrand
+    unfold exactSub00Integrand at hEx
+    linarith [hEx, hD, h0', hVal]
+  exact ⟨hEx, hSD, by rw [hEx, hSD]; norm_num⟩
 
 /-- Theorem 3 (`1 + 1D` `q ≠ 0` Enlarged `2 × 2` Dirac Equivalence, Schur-Complement Determinant
     Factorization, and Single-Dressed Schwinger-Dyson Ball-Chiu Defect):
@@ -1047,23 +1203,6 @@ theorem thm_smg_qnonzero_enlarged_dirac_equivalence_vs_ball_chiu_pathology
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [gamma1Mat2, gMat2Inv]
-  have hExact00Formula : ∀ y₁ y₂ : ℝ,
-      k₀ ^ 2 + y₁ ^ 2 + m ^ 2 ≠ 0 → k₀ ^ 2 + y₂ ^ 2 + m ^ 2 ≠ 0 →
-      exact00Term k₀ y₁ (y₂ - y₁) m =
-        -2 * ((((y₁ : ℂ) + Complex.I * (k₀ : ℂ)) * ((y₂ : ℂ) + Complex.I * (k₀ : ℂ)) +
-          ((m : ℂ) ^ 2)) /
-          (((k₀ ^ 2 + y₁ ^ 2 + m ^ 2 : ℝ) : ℂ) * ((k₀ ^ 2 + y₂ ^ 2 + m ^ 2 : ℝ) : ℂ))).re := by
-    intro y₁ y₂ _ _
-    unfold exact00Term gamma0Mat2 gMat2
-    have hY : y₁ + (y₂ - y₁) = y₂ := by ring
-    rw [hY]
-    simp only [Matrix.trace, Matrix.diag, Fin.sum_univ_two, Matrix.mul_apply, Matrix.smul_apply,
-      Matrix.one_apply, smul_eq_mul, ↓reduceIte, Matrix.of_apply, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Complex.add_re, Complex.mul_re, Complex.mul_im, Complex.sub_re,
-      Complex.sub_im, Complex.neg_re, Complex.neg_im, Complex.ofReal_re, Complex.ofReal_im,
-      Complex.I_re, Complex.I_im, Complex.div_ofReal_re, Complex.add_im, Complex.one_re,
-      Complex.one_im, Complex.zero_re, Complex.zero_im, sq]
-    ring
   refine ⟨hInv, hDiracInv, hUUnit, hConjDiracInv k₀ k₁ m, hConjDirac k₀ k₁ m,
     ⟨hCommG0, hCommG1⟩, ?_, ?_, hWardMat, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · have hEq : uPhase2 * (gamma0Mat2 * gMat2 k₀ (k₁ + q₁) m * gamma0Mat2 * gMat2 k₀ k₁ m) *
@@ -1132,7 +1271,6 @@ theorem thm_smg_qnonzero_enlarged_dirac_equivalence_vs_ball_chiu_pathology
     rw [Matrix.det_fin_two]
     simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
     field_simp [hd]
-    ring
   · intro hzNe
     have hGinv : (gSMG1 k₀ k₁ m)⁻¹ =
         Complex.I * (k₀ : ℂ) - (k₁ : ℂ) - ((m : ℂ) ^ 2) / ((k₁ : ℂ) + Complex.I * (k₀ : ℂ)) := by
@@ -1144,37 +1282,40 @@ theorem thm_smg_qnonzero_enlarged_dirac_equivalence_vs_ball_chiu_pathology
     refine ⟨hGinv, ?_⟩
     rw [hGinv, Matrix.det_fin_two]
     simp only [gMat2Inv, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
-    have hI2 : Complex.I * Complex.I = -1 := Complex.I_mul_I
     field_simp [hzNe]
-    linear_combination -((m : ℂ) ^ 2) * (hI2 + 1)
-  · intro hz₁ hz₂
+    ring_nf
+    simp only [Complex.I_sq]
+    ring
+  · dsimp only
+    intro hz₁ hz₂
     set z₁ : ℂ := (k₁ : ℂ) + Complex.I * (k₀ : ℂ)
     set z₂ : ℂ := ((k₁ + q₁ : ℝ) : ℂ) + Complex.I * (k₀ : ℂ)
-    have hzDiff : z₂ - z₁ = (q₁ : ℂ) := by
-      simp only [z₁, z₂]
-      push_cast
-      ring
     have hLongWTI : (q₁ : ℂ) * ballChiuGamma1 z₁ z₂ m =
         (gSMG1 k₀ (k₁ + q₁) m)⁻¹ - (gSMG1 k₀ k₁ m)⁻¹ := by
       have hInv1 : (gSMG1 k₀ k₁ m)⁻¹ =
           Complex.I * (k₀ : ℂ) - (k₁ : ℂ) - ((m : ℂ) ^ 2) / z₁ := by
         unfold gSMG1
+        change (-z₁ / ((k₀ ^ 2 + k₁ ^ 2 + m ^ 2 : ℝ) : ℂ))⁻¹ = _
         have hI2 : Complex.I * Complex.I = -1 := Complex.I_mul_I
         field_simp [hd₁c, hz₁]
+        simp only [z₁]
         push_cast
         linear_combination -((k₀ : ℂ) ^ 2) * hI2
       have hInv2' : (gSMG1 k₀ (k₁ + q₁) m)⁻¹ =
           Complex.I * (k₀ : ℂ) - ((k₁ + q₁ : ℝ) : ℂ) - ((m : ℂ) ^ 2) / z₂ := by
         unfold gSMG1
+        change (-z₂ / ((k₀ ^ 2 + (k₁ + q₁) ^ 2 + m ^ 2 : ℝ) : ℂ))⁻¹ = _
         have hI2 : Complex.I * Complex.I = -1 := Complex.I_mul_I
         field_simp [hd₂c, hz₂]
+        simp only [z₂]
         push_cast
         linear_combination -((k₀ : ℂ) ^ 2) * hI2
       rw [hInv1, hInv2']
       unfold ballChiuGamma1
       field_simp [hz₁, hz₂]
+      simp only [z₁, z₂]
       push_cast
-      linear_combination ((m : ℂ) ^ 2) * hzDiff
+      ring
     have hG1Ne : gSMG1 k₀ k₁ m ≠ 0 := by
       unfold gSMG1
       exact div_ne_zero (neg_ne_zero.mpr hz₁) hd₁c
@@ -1192,63 +1333,9 @@ theorem thm_smg_qnonzero_enlarged_dirac_equivalence_vs_ball_chiu_pathology
         _ = gSMG1 k₀ (k₁ + q₁) m - gSMG1 k₀ k₁ m := by
               field_simp [hG1Ne, hG2Ne]
               ring
-    have hLongMatch :
-        2 * ((-1 : ℂ) * gSMG1 k₀ (k₁ + q₁) m * ballChiuGamma1 z₁ z₂ m * gSMG1 k₀ k₁ m).re =
-        (Matrix.trace (gamma1Mat2 * gMat2 k₀ (k₁ + q₁) m * gamma1Mat2 * gMat2 k₀ k₁ m)).re := by
-      have hSimp : (-1 : ℂ) * gSMG1 k₀ (k₁ + q₁) m * ballChiuGamma1 z₁ z₂ m * gSMG1 k₀ k₁ m =
-          (z₁ * z₂ - (m : ℂ) ^ 2) / ((((k₀ ^ 2 + k₁ ^ 2 + m ^ 2 : ℝ) : ℂ) *
-            ((k₀ ^ 2 + (k₁ + q₁) ^ 2 + m ^ 2 : ℝ) : ℂ))) := by
-        unfold gSMG1 ballChiuGamma1
-        field_simp [hd₁c, hd₂c, hz₁, hz₂]
-        push_cast
-        ring
-      rw [hSimp]
-      unfold gamma1Mat2 gMat2
-      simp only [z₁, z₂, Matrix.trace, Matrix.diag, Fin.sum_univ_two, Matrix.mul_apply,
-        Matrix.smul_apply, smul_eq_mul, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Complex.add_re, Complex.mul_re, Complex.mul_im, Complex.sub_re, Complex.sub_im,
-        Complex.neg_re, Complex.neg_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re,
-        Complex.I_im, Complex.div_ofReal_re, Complex.add_im, Complex.one_re, Complex.one_im,
-        Complex.zero_re, Complex.zero_im, sq]
-      ring
-    have hSDBCAlg : ∀ y₁ y₂ : ℝ,
-        k₀ ^ 2 + y₁ ^ 2 + m ^ 2 ≠ 0 → k₀ ^ 2 + y₂ ^ 2 + m ^ 2 ≠ 0 →
-        ((y₁ : ℂ) + Complex.I * (k₀ : ℂ)) ≠ 0 → ((y₂ : ℂ) + Complex.I * (k₀ : ℂ)) ≠ 0 →
-        sdBC00Term k₀ y₁ (y₂ - y₁) m - exact00Term k₀ y₁ (y₂ - y₁) m =
-          -(((m : ℂ) ^ 2 * ((y₂ - y₁ : ℝ) : ℂ) ^ 2) /
-            (((y₁ : ℂ) + Complex.I * (k₀ : ℂ)) * ((y₂ : ℂ) + Complex.I * (k₀ : ℂ)) *
-              ((k₀ ^ 2 + y₁ ^ 2 + m ^ 2 : ℝ) : ℂ) * ((k₀ ^ 2 + y₂ ^ 2 + m ^ 2 : ℝ) : ℂ))).re := by
-      intro y₁ y₂ hdy₁ hdy₂ hzy₁ hzy₂
-      have hdy₁c : ((k₀ ^ 2 + y₁ ^ 2 + m ^ 2 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hdy₁
-      have hdy₂c : ((k₀ ^ 2 + y₂ ^ 2 + m ^ 2 : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hdy₂
-      set w₁ : ℂ := (y₁ : ℂ) + Complex.I * (k₀ : ℂ)
-      set w₂ : ℂ := (y₂ : ℂ) + Complex.I * (k₀ : ℂ)
-      have hTermEq :
-          2 * (Complex.I * gSMG1 k₀ y₂ m * (Complex.I * ballChiuGamma0 w₁ w₂ m) * gSMG1 k₀ y₁ m) -
-          (-2 * ((w₁ * w₂ + (m : ℂ) ^ 2) /
-            (((k₀ ^ 2 + y₁ ^ 2 + m ^ 2 : ℝ) : ℂ) * ((k₀ ^ 2 + y₂ ^ 2 + m ^ 2 : ℝ) : ℂ)))) =
-          -(((m : ℂ) ^ 2 * ((y₂ - y₁ : ℝ) : ℂ) ^ 2) /
-            (w₁ * w₂ * ((k₀ ^ 2 + y₁ ^ 2 + m ^ 2 : ℝ) : ℂ) *
-              ((k₀ ^ 2 + y₂ ^ 2 + m ^ 2 : ℝ) : ℂ))) := by
-        unfold gSMG1 ballChiuGamma0
-        have hI2 : Complex.I * Complex.I = -1 := Complex.I_mul_I
-        have hwDiff : w₂ - w₁ = ((y₂ - y₁ : ℝ) : ℂ) := by
-          simp only [w₁, w₂]; push_cast; ring
-        have h2Ne : (2 : ℂ) ≠ 0 := by norm_num
-        field_simp [hdy₁c, hdy₂c, hzy₁, hzy₂, h2Ne]
-        push_cast
-        linear_combination (w₁ * w₂ * (2 * w₁ ^ 2 * w₂ ^ 2 + (m : ℂ) ^ 2 * w₁ ^ 2 +
-          (m : ℂ) ^ 2 * w₂ ^ 2)) * (hI2 + 1) +
-          (m : ℂ) ^ 2 * w₁ * w₂ * (w₂ - w₁ + ((y₂ - y₁ : ℝ) : ℂ)) * hwDiff
-      have hRe := congrArg Complex.re hTermEq
-      have hY : y₁ + (y₂ - y₁) = y₂ := by ring
-      rw [hExact00Formula y₁ y₂ hdy₁ hdy₂]
-      unfold sdBC00Term
-      rw [hY]
-      simpa only [Complex.sub_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-        Complex.neg_re, mul_zero, sub_zero, w₁, w₂] using hRe
+    have hLongMatch := sdBC_longitudinal_match k₀ k₁ q₁ m hd₁ hd₂ hz₁ hz₂
     have hZeroEq : sdBC00Term k₀ k₁ 0 m = exact00Term k₀ k₁ 0 m := by
-      have h0 := hSDBCAlg k₁ k₁ hd₁ hd₁ hz₁ hz₁
+      have h0 := sdBC00_defect_formula k₀ k₁ k₁ m hd₁ hd₁ hz₁ hz₁
       simp only [sub_self, Complex.ofReal_zero, zero_pow (by norm_num : 2 ≠ 0), mul_zero,
         zero_div, Complex.zero_re, neg_zero] at h0
       linarith
@@ -1257,65 +1344,12 @@ theorem thm_smg_qnonzero_enlarged_dirac_equivalence_vs_ball_chiu_pathology
           (z₁ * z₂ * ((k₀ ^ 2 + k₁ ^ 2 + m ^ 2 : ℝ) : ℂ) *
             ((k₀ ^ 2 + (k₁ + q₁) ^ 2 + m ^ 2 : ℝ) : ℂ))).re := by
       unfold sdBCSub00Integrand exactSub00Integrand
-      have hQ := hSDBCAlg k₁ (k₁ + q₁) hd₁ hd₂ hz₁ hz₂
+      have hQ := sdBC00_defect_formula k₀ k₁ (k₁ + q₁) m hd₁ hd₂ hz₁ hz₂
       have hDiff : k₁ + q₁ - k₁ = q₁ := by ring
       rw [hDiff] at hQ
       linarith
     exact ⟨hLongTot, hLongMatch, hZeroEq, hSubDefect⟩
-  · have hEx : exactSub00Integrand 1 0 1 2 = (1 / 25 : ℝ) := by
-      unfold exactSub00Integrand exact00Term gamma0Mat2 gMat2
-      simp only [Matrix.trace, Matrix.diag, Fin.sum_univ_two, Matrix.mul_apply, Matrix.smul_apply,
-        Matrix.one_apply, smul_eq_mul, ↓reduceIte, Matrix.of_apply, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Complex.add_re, Complex.mul_re, Complex.mul_im, Complex.sub_re,
-        Complex.sub_im, Complex.neg_re, Complex.neg_im, Complex.ofReal_re, Complex.ofReal_im,
-        Complex.I_re, Complex.I_im, Complex.add_im, Complex.one_re, Complex.one_im,
-        Complex.zero_re, Complex.zero_im]
-      norm_num
-    have hSD : sdBCSub00Integrand 1 0 1 2 = (8 / 75 : ℝ) := by
-      unfold sdBCSub00Integrand sdBC00Term gSMG1 ballChiuGamma0
-      have hSq1I : (1 + Complex.I) ^ 2 = 2 * Complex.I := by
-        ring_nf; rw [Complex.I_sq]; ring
-      have hInv2I : (1 : ℂ) / (2 * Complex.I) = -(1 / 2 : ℂ) * Complex.I := by
-        field_simp; ring_nf; rw [Complex.I_sq]; ring
-      have hG1 : -(((0 : ℝ) : ℂ) + Complex.I * ((1 : ℝ) : ℂ)) /
-          (((1 : ℝ) ^ 2 + (0 : ℝ) ^ 2 + (2 : ℝ) ^ 2 : ℝ) : ℂ) = -(1 / 5 : ℂ) * Complex.I := by
-        apply Complex.ext <;> simp <;> norm_num
-      have hG2 : -((((0 : ℝ) + (1 : ℝ) : ℝ) : ℂ) + Complex.I * ((1 : ℝ) : ℂ)) /
-          (((1 : ℝ) ^ 2 + ((0 : ℝ) + (1 : ℝ)) ^ 2 + (2 : ℝ) ^ 2 : ℝ) : ℂ) =
-          -(1 / 6 : ℂ) - (1 / 6 : ℂ) * Complex.I := by
-        apply Complex.ext <;> simp <;> norm_num
-      have hG0 : -((((0 : ℝ) + (0 : ℝ) : ℝ) : ℂ) + Complex.I * ((1 : ℝ) : ℂ)) /
-          (((1 : ℝ) ^ 2 + ((0 : ℝ) + (0 : ℝ)) ^ 2 + (2 : ℝ) ^ 2 : ℝ) : ℂ) =
-          -(1 / 5 : ℂ) * Complex.I := by
-        apply Complex.ext <;> simp <;> norm_num
-      have hGam0 :
-          (1 : ℂ) + (((2 : ℝ) ^ 2 / 2 : ℝ) : ℂ) *
-            (1 / (((0 : ℝ) : ℂ) + Complex.I * ((1 : ℝ) : ℂ)) ^ 2 +
-             1 / ((((0 : ℝ) + (0 : ℝ) : ℝ) : ℂ) + Complex.I * ((1 : ℝ) : ℂ)) ^ 2) = (-3 : ℂ) := by
-        apply Complex.ext <;> simp <;> norm_num
-      have hGamQ :
-          (1 : ℂ) + (((2 : ℝ) ^ 2 / 2 : ℝ) : ℂ) *
-            (1 / (((0 : ℝ) : ℂ) + Complex.I * ((1 : ℝ) : ℂ)) ^ 2 +
-             1 / ((((0 : ℝ) + (1 : ℝ) : ℝ) : ℂ) + Complex.I * ((1 : ℝ) : ℂ)) ^ 2) =
-          (-1 : ℂ) - Complex.I := by
-        have hZ1 : ((0 : ℝ) : ℂ) + Complex.I * ((1 : ℝ) : ℂ) = Complex.I := by simp
-        have hZ2 : (((0 : ℝ) + (1 : ℝ) : ℝ) : ℂ) + Complex.I * ((1 : ℝ) : ℂ) = 1 + Complex.I := by
-          simp
-        rw [hZ1, hZ2, Complex.I_sq, hSq1I, hInv2I]
-        apply Complex.ext <;> simp <;> norm_num
-      dsimp only
-      rw [hG1, hG2, hG0, hGam0, hGamQ]
-      have hPQ : (Complex.I * (-(1 / 6 : ℂ) - (1 / 6 : ℂ) * Complex.I) *
-          (Complex.I * ((-1 : ℂ) - Complex.I)) * (-(1 / 5 : ℂ) * Complex.I)).re = -(1 / 15 : ℝ) := by
-        simp [Complex.mul_re, Complex.mul_im]
-        norm_num
-      have hP0 : (Complex.I * (-(1 / 5 : ℂ) * Complex.I) *
-          (Complex.I * (-3 : ℂ)) * (-(1 / 5 : ℂ) * Complex.I)).re = -(3 / 25 : ℝ) := by
-        simp [Complex.mul_re, Complex.mul_im]
-        norm_num
-      rw [hPQ, hP0]
-      norm_num
-    exact ⟨hEx, hSD, by rw [hEx, hSD]; norm_num⟩
+  · exact sdBC_rational_witness
 
 /-! ## Section 4: `D_4` Projectors, Three-Frame Decomposition & Universal `BZ(D_4)` Free-Gap Cap -/
 
@@ -1542,8 +1576,94 @@ private theorem frame_pi_pi_0_0_dots :
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
       Int.cast_zero, Int.cast_one, Int.cast_neg]; norm_num; try ring)
 
+private theorem sum_fin12_real (f : Fin 12 → ℝ) :
+    (∑ k : Fin 12, f k) =
+      f 0 + f 1 + f 2 + f 3 + f 4 + f 5 + f 6 + f 7 + f 8 + f 9 + f 10 + f 11 := by
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero]
+  change f 0 + (f 1 + (f 2 + (f 3 + (f 4 + (f 5 + (f 6 + (f 7 + (f 8 + (f 9 + (f 10 + f 11)))))))))) = _
+  ring
+
+private theorem hwSqFreeD4_trig_form (rW M : ℝ) (p : Fin 4 → ℝ) :
+    let c₀ := Real.cos (p 0); let c₁ := Real.cos (p 1)
+    let c₂ := Real.cos (p 2); let c₃ := Real.cos (p 3)
+    hwSqFreeD4 rW M p =
+      (rW * (2 - (c₀ * c₁ + c₀ * c₂ + c₀ * c₃ + c₁ * c₂ + c₁ * c₃ + c₂ * c₃) / 3) - M) ^ 2 +
+      ((1 - c₀ ^ 2) * (c₁ + c₂ + c₃) ^ 2 + (1 - c₁ ^ 2) * (c₀ + c₂ + c₃) ^ 2 +
+       (1 - c₂ ^ 2) * (c₀ + c₁ + c₃) ^ 2 + (1 - c₃ ^ 2) * (c₀ + c₁ + c₂) ^ 2) / 9 := by
+  have hd0 : (∑ μ : Fin 4, (posRoot 0 μ : ℝ) * p μ) = p 0 + p 1 := by
+    rw [Fin.sum_univ_four]; simp [posRoot]
+  have hd1 : (∑ μ : Fin 4, (posRoot 1 μ : ℝ) * p μ) = p 0 - p 1 := by
+    rw [Fin.sum_univ_four]; simp [posRoot]; ring
+  have hd2 : (∑ μ : Fin 4, (posRoot 2 μ : ℝ) * p μ) = p 0 + p 2 := by
+    rw [Fin.sum_univ_four]; simp [posRoot]
+  have hd3 : (∑ μ : Fin 4, (posRoot 3 μ : ℝ) * p μ) = p 0 - p 2 := by
+    rw [Fin.sum_univ_four]; simp [posRoot]; ring
+  have hd4 : (∑ μ : Fin 4, (posRoot 4 μ : ℝ) * p μ) = p 0 + p 3 := by
+    rw [Fin.sum_univ_four]; simp [posRoot]
+  have hd5 : (∑ μ : Fin 4, (posRoot 5 μ : ℝ) * p μ) = p 0 - p 3 := by
+    rw [Fin.sum_univ_four]; simp [posRoot]; ring
+  have hd6 : (∑ μ : Fin 4, (posRoot 6 μ : ℝ) * p μ) = p 1 + p 2 := by
+    rw [Fin.sum_univ_four]; simp [posRoot]
+  have hd7 : (∑ μ : Fin 4, (posRoot 7 μ : ℝ) * p μ) = p 1 - p 2 := by
+    rw [Fin.sum_univ_four]; simp [posRoot]; ring
+  have hd8 : (∑ μ : Fin 4, (posRoot 8 μ : ℝ) * p μ) = p 1 + p 3 := by
+    rw [Fin.sum_univ_four]; simp [posRoot]
+  have hd9 : (∑ μ : Fin 4, (posRoot 9 μ : ℝ) * p μ) = p 1 - p 3 := by
+    rw [Fin.sum_univ_four]; simp [posRoot]; ring
+  have hd10 : (∑ μ : Fin 4, (posRoot 10 μ : ℝ) * p μ) = p 2 + p 3 := by
+    rw [Fin.sum_univ_four]; simp [posRoot]
+  have hd11 : (∑ μ : Fin 4, (posRoot 11 μ : ℝ) * p μ) = p 2 - p 3 := by
+    rw [Fin.sum_univ_four]; simp [posRoot]; ring
+  have hSumCos : (∑ k : Fin 12, (1 - Real.cos (∑ μ : Fin 4, (posRoot k μ : ℝ) * p μ))) =
+      12 - 2 * (Real.cos (p 0) * Real.cos (p 1) + Real.cos (p 0) * Real.cos (p 2) +
+        Real.cos (p 0) * Real.cos (p 3) + Real.cos (p 1) * Real.cos (p 2) +
+        Real.cos (p 1) * Real.cos (p 3) + Real.cos (p 2) * Real.cos (p 3)) := by
+    rw [sum_fin12_real, hd0, hd1, hd2, hd3, hd4, hd5, hd6, hd7, hd8, hd9, hd10, hd11]
+    simp only [Real.cos_add, Real.cos_sub]
+    ring
+  have hD0 : (1 / 6) * (∑ k : Fin 12,
+      (posRoot k 0 : ℝ) * Real.sin (∑ ν : Fin 4, (posRoot k ν : ℝ) * p ν)) =
+      (1 / 3) * Real.sin (p 0) * (Real.cos (p 1) + Real.cos (p 2) + Real.cos (p 3)) := by
+    rw [sum_fin12_real, hd0, hd1, hd2, hd3, hd4, hd5, hd6, hd7, hd8, hd9, hd10, hd11]
+    simp only [posRoot, Real.sin_add, Real.sin_sub]
+    norm_num
+    ring
+  have hD1 : (1 / 6) * (∑ k : Fin 12,
+      (posRoot k 1 : ℝ) * Real.sin (∑ ν : Fin 4, (posRoot k ν : ℝ) * p ν)) =
+      (1 / 3) * Real.sin (p 1) * (Real.cos (p 0) + Real.cos (p 2) + Real.cos (p 3)) := by
+    rw [sum_fin12_real, hd0, hd1, hd2, hd3, hd4, hd5, hd6, hd7, hd8, hd9, hd10, hd11]
+    simp only [posRoot, Real.sin_add, Real.sin_sub]
+    norm_num
+    ring
+  have hD2 : (1 / 6) * (∑ k : Fin 12,
+      (posRoot k 2 : ℝ) * Real.sin (∑ ν : Fin 4, (posRoot k ν : ℝ) * p ν)) =
+      (1 / 3) * Real.sin (p 2) * (Real.cos (p 0) + Real.cos (p 1) + Real.cos (p 3)) := by
+    rw [sum_fin12_real, hd0, hd1, hd2, hd3, hd4, hd5, hd6, hd7, hd8, hd9, hd10, hd11]
+    simp only [posRoot, Real.sin_add, Real.sin_sub]
+    norm_num
+    ring
+  have hD3 : (1 / 6) * (∑ k : Fin 12,
+      (posRoot k 3 : ℝ) * Real.sin (∑ ν : Fin 4, (posRoot k ν : ℝ) * p ν)) =
+      (1 / 3) * Real.sin (p 3) * (Real.cos (p 0) + Real.cos (p 1) + Real.cos (p 2)) := by
+    rw [sum_fin12_real, hd0, hd1, hd2, hd3, hd4, hd5, hd6, hd7, hd8, hd9, hd10, hd11]
+    simp only [posRoot, Real.sin_add, Real.sin_sub]
+    norm_num
+    ring
+  have hs0 : Real.sin (p 0) ^ 2 = 1 - Real.cos (p 0) ^ 2 := by linarith [Real.sin_sq_add_cos_sq (p 0)]
+  have hs1 : Real.sin (p 1) ^ 2 = 1 - Real.cos (p 1) ^ 2 := by linarith [Real.sin_sq_add_cos_sq (p 1)]
+  have hs2 : Real.sin (p 2) ^ 2 = 1 - Real.cos (p 2) ^ 2 := by linarith [Real.sin_sq_add_cos_sq (p 2)]
+  have hs3 : Real.sin (p 3) ^ 2 = 1 - Real.cos (p 3) ^ 2 := by linarith [Real.sin_sq_add_cos_sq (p 3)]
+  unfold hwSqFreeD4
+  rw [hSumCos, Fin.sum_univ_four, hD0, hD1, hD2, hD3]
+  dsimp only
+  linear_combination
+    (Real.cos (p 1) + Real.cos (p 2) + Real.cos (p 3)) ^ 2 / 9 * hs0 +
+    (Real.cos (p 0) + Real.cos (p 2) + Real.cos (p 3)) ^ 2 / 9 * hs1 +
+    (Real.cos (p 0) + Real.cos (p 1) + Real.cos (p 3)) ^ 2 / 9 * hs2 +
+    (Real.cos (p 0) + Real.cos (p 1) + Real.cos (p 2)) ^ 2 / 9 * hs3
+
 /-- Theorem 4 (`D_4` Projector-Stabilized Three-Frame Decomposition, Universal `BZ(D_4)` Free-Gap
-    Cap, and Negative Inter-Frame Cross-Term Obstruction):
+    Cap & Global Minimum, and Negative Inter-Frame Cross-Term Obstruction):
     Scope:
     1. For every one of the `12` positive `D_4` roots `r`, `P_r^± = (1/2)(I ± r·γ/√2)` are exact
        orthogonal Hermitian projectors (`(P_r^±)² = P_r^±`, `P_r^+ P_r^- = 0`, `P_r^+ + P_r^- = I`,
@@ -1554,10 +1674,15 @@ private theorem frame_pi_pi_0_0_dots :
        average of the three orthogonal frame operators:
        `B_{D_4}(M, p) = (1/3) ∑_α B_{F_α}(M, p)` and `d_{D_4, μ}(p) = (1/3) ∑_α d_{F_α, μ}(p)`
        (and identically for arbitrary link operators `T_r` on any finite lattice).
-    3. Universal `BZ(D_4)` Free-Gap Cap Theorem: for EVERY `r_W > 0` and EVERY `M ∈ [0, 2 r_W]`,
-       at the diagonal momentum `p_t = (t, t, t, t)` with `t = arcsin(√(M / (2 r_W)))`,
-       `H_{W,free}²(r_W, M; p_t) = 4 (M / (2 r_W)) (1 - M / (2 r_W)) ≤ 1`, attaining the exact
-       upper bound `1` at `M = r_W` and `p_* = (π/4, π/4, π/4, π/4)`.
+    3. Universal `BZ(D_4)` Free-Gap Cap and Exact Global Minimum Theorem:
+       - Upper cap: for EVERY `r_W > 0` and EVERY `M ∈ [0, 2 r_W]`, at the diagonal momentum
+         `p_t = (t, t, t, t)` with `t = arcsin(√(M / (2 r_W)))`,
+         `H_{W,free}²(r_W, M; p_t) = 4 (M / (2 r_W)) (1 - M / (2 r_W)) ≤ 1`.
+       - Exact global lower bound and attainment: for EVERY `r_W ≥ 1` and EVERY `p ∈ ℝ^4`,
+         `1 ≤ H_{W,free}²(r_W, r_W; p)` (proved algebraically via the exact sum-of-squares pairing
+         identity `9(H_{W,free}² - 1) = (r_W² - 1)(3 - E_2)² + (1/4) ∑ (4 - (c_μ + c_ν)²)(c_ρ - c_σ)²`),
+         attaining the exact global minimum `1` at `p_* = (π/4, π/4, π/4, π/4)` (so
+         `min_{p ∈ BZ(D_4)} H_{W,free}²(r_W, r_W; p) = 1` for every `r_W ≥ 1`).
     4. Explicit negative inter-frame cross-term obstruction at `p_obs = (π, π, 0, 0)`:
        `Re(D_{F_1}† D_{F_2})(M; p_obs) = M (M - 4√2) < 0` for all `0 < M < 4√2`, and specifically
        `= -6 < 0` at `M = √2`, proving why naive term-by-term positivity of the three-frame
@@ -1586,12 +1711,13 @@ theorem thm_d4_projector_three_frame_decomposition_and_bz_gap_cap :
         ((1 / 6) * (∑ k : Fin 12,
           (posRoot k μ : ℝ) * Real.sin (∑ ν : Fin 4, (posRoot k ν : ℝ) * p ν))) =
           (1 / 3) * (∑ f : Fin 3, frameVecD f μ p)) ∧
-    -- (3) Universal BZ(D4) Free-Gap Cap <= 1 for ALL r_W > 0 and ALL M in [0, 2 r_W]
+    -- (3) Universal BZ(D4) Free-Gap Cap <= 1 AND exact global minimum = 1 for all r_W >= 1
     (∀ (rW M : ℝ), 0 < rW → 0 ≤ M → M ≤ 2 * rW →
       let t := Real.arcsin (Real.sqrt (M / (2 * rW)))
       hwSqFreeD4 rW M ![t, t, t, t] = 4 * (M / (2 * rW)) * (1 - M / (2 * rW)) ∧
       hwSqFreeD4 rW M ![t, t, t, t] ≤ 1) ∧
-    (∀ (rW : ℝ),
+    (∀ (rW : ℝ), 1 ≤ rW →
+      (∀ p : Fin 4 → ℝ, 1 ≤ hwSqFreeD4 rW rW p) ∧
       hwSqFreeD4 rW rW ![Real.pi / 4, Real.pi / 4, Real.pi / 4, Real.pi / 4] = 1) ∧
     -- (4) Explicit negative inter-frame cross-term obstruction at p = (π, π, 0, 0)
     (∀ M : ℝ,
@@ -1701,24 +1827,60 @@ theorem thm_d4_projector_three_frame_decomposition_and_bz_gap_cap :
     constructor
     · ring
     · nlinarith [sq_nonneg (2 * u - 1)]
-  · intro rW
-    have hEval := sum_diag_posRoot_eval (Real.pi / 4)
-    have hConst : ∀ μ : Fin 4, (![Real.pi / 4, Real.pi / 4, Real.pi / 4, Real.pi / 4] : Fin 4 → ℝ) μ =
-        Real.pi / 4 := by
-      intro μ; fin_cases μ <;> rfl
-    unfold hwSqFreeD4
-    simp_rw [hConst]
-    rw [hEval.1]
-    have h2 : 2 * (Real.pi / 4) = Real.pi / 2 := by ring
-    have hD : (∑ μ : Fin 4,
-        ((1 / 6) * ∑ k : Fin 12,
-          (posRoot k μ : ℝ) * Real.sin (∑ ν : Fin 4, (posRoot k ν : ℝ) * (Real.pi / 4))) ^ 2) =
-        Real.sin (2 * (Real.pi / 4)) ^ 2 := by
-      simp_rw [hEval.2]
-      rw [Fin.sum_univ_four]
+  · intro rW hrW
+    constructor
+    · intro p
+      set c₀ := Real.cos (p 0); set c₁ := Real.cos (p 1)
+      set c₂ := Real.cos (p 2); set c₃ := Real.cos (p 3)
+      have hId : 9 * (hwSqFreeD4 rW rW p - 1) =
+          (rW ^ 2 - 1) * (3 - (c₀ * c₁ + c₀ * c₂ + c₀ * c₃ + c₁ * c₂ + c₁ * c₃ + c₂ * c₃)) ^ 2 +
+          (1 / 4) * (
+            (4 - (c₀ + c₁) ^ 2) * (c₂ - c₃) ^ 2 + (4 - (c₂ + c₃) ^ 2) * (c₀ - c₁) ^ 2 +
+            (4 - (c₀ + c₂) ^ 2) * (c₁ - c₃) ^ 2 + (4 - (c₁ + c₃) ^ 2) * (c₀ - c₂) ^ 2 +
+            (4 - (c₀ + c₃) ^ 2) * (c₁ - c₂) ^ 2 + (4 - (c₁ + c₂) ^ 2) * (c₀ - c₃) ^ 2) := by
+        rw [hwSqFreeD4_trig_form]
+        ring
+      have h4 : ∀ x y : ℝ, -1 ≤ x → x ≤ 1 → -1 ≤ y → y ≤ 1 → 0 ≤ 4 - (x + y) ^ 2 := by
+        intro x y hx1 hx2 hy1 hy2
+        have hSum : -2 ≤ x + y ∧ x + y ≤ 2 := ⟨by linarith, by linarith⟩
+        nlinarith
+      have h01 := h4 c₀ c₁ (Real.neg_one_le_cos _) (Real.cos_le_one _) (Real.neg_one_le_cos _) (Real.cos_le_one _)
+      have h23 := h4 c₂ c₃ (Real.neg_one_le_cos _) (Real.cos_le_one _) (Real.neg_one_le_cos _) (Real.cos_le_one _)
+      have h02 := h4 c₀ c₂ (Real.neg_one_le_cos _) (Real.cos_le_one _) (Real.neg_one_le_cos _) (Real.cos_le_one _)
+      have h13 := h4 c₁ c₃ (Real.neg_one_le_cos _) (Real.cos_le_one _) (Real.neg_one_le_cos _) (Real.cos_le_one _)
+      have h03 := h4 c₀ c₃ (Real.neg_one_le_cos _) (Real.cos_le_one _) (Real.neg_one_le_cos _) (Real.cos_le_one _)
+      have h12 := h4 c₁ c₂ (Real.neg_one_le_cos _) (Real.cos_le_one _) (Real.neg_one_le_cos _) (Real.cos_le_one _)
+      have hrW2 : 0 ≤ rW ^ 2 - 1 := by
+        have : 1 * 1 ≤ rW * rW := mul_le_mul hrW hrW (by norm_num) (by linarith)
+        linarith [sq rW]
+      have hNN : 0 ≤ 9 * (hwSqFreeD4 rW rW p - 1) := by
+        rw [hId]
+        have t0 := mul_nonneg hrW2 (sq_nonneg (3 - (c₀ * c₁ + c₀ * c₂ + c₀ * c₃ + c₁ * c₂ + c₁ * c₃ + c₂ * c₃)))
+        have t1 := mul_nonneg h01 (sq_nonneg (c₂ - c₃))
+        have t2 := mul_nonneg h23 (sq_nonneg (c₀ - c₁))
+        have t3 := mul_nonneg h02 (sq_nonneg (c₁ - c₃))
+        have t4 := mul_nonneg h13 (sq_nonneg (c₀ - c₂))
+        have t5 := mul_nonneg h03 (sq_nonneg (c₁ - c₂))
+        have t6 := mul_nonneg h12 (sq_nonneg (c₀ - c₃))
+        linarith
+      linarith
+    · have hEval := sum_diag_posRoot_eval (Real.pi / 4)
+      have hConst : ∀ μ : Fin 4, (![Real.pi / 4, Real.pi / 4, Real.pi / 4, Real.pi / 4] : Fin 4 → ℝ) μ =
+          Real.pi / 4 := by
+        intro μ; fin_cases μ <;> rfl
+      unfold hwSqFreeD4
+      simp_rw [hConst]
+      rw [hEval.1]
+      have h2 : 2 * (Real.pi / 4) = Real.pi / 2 := by ring
+      have hD : (∑ μ : Fin 4,
+          ((1 / 6) * ∑ k : Fin 12,
+            (posRoot k μ : ℝ) * Real.sin (∑ ν : Fin 4, (posRoot k ν : ℝ) * (Real.pi / 4))) ^ 2) =
+          Real.sin (2 * (Real.pi / 4)) ^ 2 := by
+        simp_rw [hEval.2]
+        rw [Fin.sum_univ_four]
+        ring
+      rw [hD, h2, Real.cos_pi_div_two, Real.sin_pi_div_two]
       ring
-    rw [hD, h2, Real.cos_pi_div_two, Real.sin_pi_div_two]
-    ring
   · rw [hCrossObs (Real.sqrt 2)]
     have hSq2 : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
     nlinarith [hSq2]
@@ -1915,10 +2077,17 @@ private theorem repTenGrp_diag (d : Fin 5 → ℂ) (r c : Fin 10) :
        `(0, 2)` and `(1, 3)` (`(repTenGrp U_alias) 1 1 = -1` and `(repTenGrp U_alias) 5 5 = -1`),
        whereas the single-instanton `U_q1 = diag(i, -i, 1, 1, 1)` keeps every `Λ²` eigenvalue in
        `{1, i, -i}`.
-    4. Exact Mixed `U(1)_Y × SU(2)²` Index-Anomaly Cancellation: `Y_5, Y_{5̄}, Y_{10}` are all
-       traceless, and for EVERY `SU(2)_{01}` instanton index `I_5 ∈ ℤ`,
-       `Tr(γ̂_5 Y)_{5̄} = -6 I_5`, `Tr(γ̂_5 Y)_{10} = +6 I_5`, and
-       `Tr(γ̂_5 Y)_{10} + Tr(γ̂_5 Y)_{5̄} = 0` (at `I_5 = 2`: `+12 + (-12) = 0`).
+    4. Exact Mixed `U(1)_Y × SU(2)²` Index-Anomaly Cancellation (C5 convention explicit):
+       Under standard Dynkin normalization `T(5̄) = 1/2` (`2 T(5̄) = 1` `SU(2)_{01}` doublet of
+       hypercharge `Y = -3`) and `T(10) = 3/2` (`2 T(10) = 3` `SU(2)_{01}` doublets of
+       hypercharge `Y = +1`), in a background with `SU(2)_{01}` instanton charge `Q = Ind(5̄) = 2 q_mode`
+       (`Q` zero modes per `SU(2)_{01}` doublet, so `Ind(5̄) = Q` and `Ind(10) = 3 Q`), the
+       Ginsparg-Wilson trace identity `Tr(γ̂_5) = 2 Ind` yields
+       `Tr(γ̂_5 Y)_{5̄} = 2 (-3) Ind(5̄) = -6 Q = -12 q_mode`,
+       `Tr(γ̂_5 Y)_{10} = 2 (+1) Ind(10) = +6 Q = +12 q_mode`, and
+       `Tr(γ̂_5 Y)_{10} + Tr(γ̂_5 Y)_{5̄} = 0` (at `q_mode = 1, Q = 2`: `+12 + (-12) = 0`), where
+       the component-sum expressions `∑ su2Doublet * Y * Q` coincide with `2 (doublet count × Y) Q`
+       because each `SU(2)` doublet spans `2` weak-isospin components.
 
     Does not prove: Admissibility of arbitrary rough `SU(5)` gauge configurations outside the
     plaquette-norm threshold, or dynamical suppression of `π/2 → π` flux aliasing in Monte Carlo. -/
@@ -1941,15 +2110,19 @@ theorem thm_su5_representation_halving_and_mixed_zero_mode_cancellation :
      repTenGrp uAlias 1 1 = -1 ∧ repTenGrp uAlias 5 5 = -1 ∧
      Complex.normSq ((1 : ℂ) - repTenGrp uAlias 1 1) = 4 ∧
      (∀ r : Fin 10, Complex.normSq ((1 : ℂ) - repTenGrp uQ1 r r) ≤ 2)) ∧
-    -- (4) Exact tracelessness and mixed U(1)_Y x SU(2)^2 zero-mode cancellation for all I_5 ∈ ℤ
+    -- (4) Exact tracelessness and mixed U(1)_Y x SU(2)^2 zero-mode cancellation for all q_mode ∈ ℤ
     ((∑ c : Fin 5, hypercharge5 c) = 0 ∧
       (∑ c : Fin 5, hypercharge5bar c) = 0 ∧
       (∑ r : Fin 10, hypercharge10 r) = 0) ∧
-    (∀ I₅ : ℤ,
-      (∑ c : Fin 5, su2Doublet5bar c * hypercharge5bar c * I₅) = -6 * I₅ ∧
-      (∑ r : Fin 10, su2Doublet10 r * hypercharge10 r * I₅) = 6 * I₅ ∧
-      (∑ r : Fin 10, su2Doublet10 r * hypercharge10 r * I₅) +
-        (∑ c : Fin 5, su2Doublet5bar c * hypercharge5bar c * I₅) = 0) := by
+    (∀ q_mode : ℤ,
+      let Q : ℤ := 2 * q_mode
+      let trGW5bar : ℤ := 2 * (-3) * Q
+      let trGW10 : ℤ := 2 * (3 * 1) * Q
+      trGW5bar = -6 * Q ∧ trGW5bar = -12 * q_mode ∧
+      trGW10 = 6 * Q ∧ trGW10 = 12 * q_mode ∧
+      (∑ c : Fin 5, su2Doublet5bar c * hypercharge5bar c * Q) = trGW5bar ∧
+      (∑ r : Fin 10, su2Doublet10 r * hypercharge10 r * Q) = trGW10 ∧
+      trGW10 + trGW5bar = 0) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro U V
     refine ⟨repTenGrp_mul U V, repTenGrp_one, ?_⟩
@@ -1997,14 +2170,19 @@ theorem thm_su5_representation_halving_and_mixed_zero_mode_cancellation :
       rw [repTenGrp_diag]
       fin_cases r <;> simp [pair10, Complex.normSq_apply] <;> norm_num
   · refine ⟨by decide, by decide, by decide⟩
-  · intro I₅
+  · intro q_mode
+    dsimp only
     have h5 : (∑ c : Fin 5, su2Doublet5bar c * hypercharge5bar c) = -6 := by decide
     have h10 : (∑ r : Fin 10, su2Doublet10 r * hypercharge10 r) = 6 := by decide
-    have h5I : (∑ c : Fin 5, su2Doublet5bar c * hypercharge5bar c * I₅) = -6 * I₅ := by
+    have h5I : (∑ c : Fin 5, su2Doublet5bar c * hypercharge5bar c * (2 * q_mode)) =
+        -6 * (2 * q_mode) := by
       rw [← Finset.sum_mul, h5]
-    have h10I : (∑ r : Fin 10, su2Doublet10 r * hypercharge10 r * I₅) = 6 * I₅ := by
+    have h10I : (∑ r : Fin 10, su2Doublet10 r * hypercharge10 r * (2 * q_mode)) =
+        6 * (2 * q_mode) := by
       rw [← Finset.sum_mul, h10]
-    exact ⟨h5I, h10I, by linarith⟩
+    refine ⟨by ring, by ring, by ring, by ring, ?_, ?_, by ring⟩
+    · linarith
+    · linarith
 
 /-! ## Section 6: Quillen-Bismut-Freed Quadratic Curvature vs Lüscher Local/Mixed Gauge Anomaly -/
 
@@ -2247,16 +2425,17 @@ private theorem projector_mixed_and_pure_gauge_identities
       rw [← Matrix.trace_add, ← mul_add, hdP]
     linear_combination -hSum
 
-/-- Theorem 6 (`Q ≠ 0` Quillen-Bismut-Freed Quadratic Dynkin Curvature vs Lüscher Local/Mixed
-    Gauge Anomaly Separation):
+/-- Theorem 6 (`SU(5)` Quadratic Dynkin-Index Ratio vs Continuum Cubic Anomaly Polynomial and
+    Lüscher Local/Mixed Gauge-Anomaly Extraction Identities):
     Scope:
     1. Exact Quadratic Dynkin-Index Formula: for ALL traceless `X, Y ∈ sl(n, ℂ)`,
        `Tr_{Λ²}(ρ(X) ρ(Y)) = (n - 2) Tr(X Y)` and `Tr_{n̄}(ρ(X) ρ(Y)) = Tr(X Y)`.
-       At `n = 5` (`SU(5)`), `T(10) / T(5̄) = +3` (SAME sign!), so non-anomalous Quillen-Bismut-
-       Freed curvature over physical orbits adds `3 + 1 = 4` instead of cancelling.
-    2. Exact Cubic Anomaly Formula: for ALL traceless `X, Y, Z ∈ sl(n, ℂ)`,
+       At `n = 5` (`SU(5)`), `T(10) / T(5̄) = +3` (SAME sign, governing the 0-form chiral index
+       ratio `Ind(10) / Ind(5̄) = +3` via the 4-form second Chern character `ch_2 ~ Tr_R(F²)`).
+    2. Exact Cubic Anomaly Polynomial Formula: for ALL traceless `X, Y, Z ∈ sl(n, ℂ)`,
        `Tr_{Λ²}(ρ(X){ρ(Y), ρ(Z)}) = (n - 4) Tr(X{Y, Z})` and `Tr_{n̄}(ρ(X){ρ(Y), ρ(Z)}) = -Tr(X{Y, Z})`.
-       At `n = 5`, `A(10) / A(5̄) = -1` (OPPOSITE sign!) and `A(10) + A(5̄) = 0` identically.
+       At `n = 5`, `A(10) / A(5̄) = -1` (OPPOSITE sign!) and `A(10) + A(5̄) = 0` identically,
+       governing the continuum-limit `(4, 2)`-form `ch_3 ~ Tr_R(F³)` local gauge anomaly.
     3. Exact Lüscher Gauge-Anomaly Extraction Identities: for EVERY overlap projector `P² = P`,
        first-order physical variation `dP * P + P * dP = dP`, and local gauge generators
        `X, X_1, X_2`:
@@ -2265,13 +2444,17 @@ private theorem projector_mixed_and_pure_gauge_identities
        - Mixed gauge-physical Berry curvature equals the exact physical variation of the local
          anomaly: `Ω(δ_X, δ_phys) = -i Tr(X dP)`.
     4. Explicit noncommuting `SU(5)` witness `(witX5, witY5, witZ5)` simultaneously proving
-       additive quadratic Dynkin curvature (`6 + 2 = 8 ≠ 0`, ratio `+3:1`) alongside exact cubic
-       anomaly cancellation (`+2 + (-2) = 0`, ratio `-1:1`).
+       additive quadratic Dynkin trace (`6 + 2 = 8 ≠ 0`, ratio `+3:1`) alongside exact cubic
+       anomaly polynomial cancellation (`+2 + (-2) = 0`, ratio `-1:1`).
 
-    Does not prove: Global vanishing of the `SU(5)` non-Abelian lattice measure-current integrability
-    obstruction at finite lattice spacing `a > 0` across all `Q ≠ 0` gauge orbits. -/
+    Does not prove: Identification of the 4-form `ch_2` with a 2-form curvature on gauge-field
+    space (continuum Quillen-Bismut-Freed 2-form curvature derives from `ch_3`, while finite-spacing
+    `Q ≠ 0` projector Berry curvature also receives non-anomalous zero-mode-bundle and exact 2-form
+    contributions), exact cancellation of local gauge anomalies at finite lattice spacing `a > 0`,
+    or global vanishing of the `SU(5)` non-Abelian lattice measure-current integrability obstruction
+    across all `Q ≠ 0` gauge orbits. -/
 theorem thm_qnonzero_bismut_freed_vs_luscher_anomaly_separation :
-    -- (1) Quadratic Dynkin-index law: +3:1 on SU(5) (non-anomalous Bismut-Freed adds!)
+    -- (1) Quadratic Dynkin-index law: +3:1 on SU(5) (governs 0-form index ratio Ind(10)/Ind(5̄) = +3)
     (∀ {n : ℕ} (X Y : Matrix (Fin n) (Fin n) ℂ),
       Matrix.trace X = 0 → Matrix.trace Y = 0 →
       anti2QuadTrace X Y = ((n : ℂ) - 2) * Matrix.trace (X * Y) ∧
@@ -2280,7 +2463,7 @@ theorem thm_qnonzero_bismut_freed_vs_luscher_anomaly_separation :
       Matrix.trace X = 0 → Matrix.trace Y = 0 →
       anti2QuadTrace X Y = 3 * conjFundQuadTrace X Y ∧
       anti2QuadTrace X Y + conjFundQuadTrace X Y = 4 * conjFundQuadTrace X Y) ∧
-    -- (2) Cubic anomaly law: -1:1 on SU(5) (exact anomaly cancellation!)
+    -- (2) Cubic anomaly polynomial law: -1:1 on SU(5) (governs continuum local gauge anomaly)
     (∀ {n : ℕ} (X Y Z : Matrix (Fin n) (Fin n) ℂ),
       Matrix.trace X = 0 → Matrix.trace Y = 0 → Matrix.trace Z = 0 →
       anti2CubicTrace X Y Z = ((n : ℂ) - 4) * Matrix.trace (X * (Y * Z + Z * Y)) ∧
