@@ -1,0 +1,34 @@
+\section{Introduction}\label{sec:intro}
+
+Constructive analysis of four-dimensional non-Abelian lattice gauge theory~\cite{wilson1974,osterwalder1978,seiler1982} divides naturally into two complementary regimes where exact analytic inequalities close without probabilistic sampling. At strong coupling, finite-link Haar harmonic analysis~\cite{weyl1939} and polymer cluster expansions~\cite{dobrushin1968,drouffe1983,kotecky1986} yield convergent free-energy expansions and exponential decay of correlations. At weak coupling, Balaban's block-spin renormalization group~\cite{balaban1984,balaban1985,balaban1987,balaban1989,dimock2013} decomposes gauge fluctuations around curved background connections by enforcing quadratic-form coercivity on high-momentum fluctuation subspaces via exact axial-gauge Schur complements. Bridging those two regimes across intermediate coupling to establish a uniform continuum mass gap remains the central open problem of constructive four-dimensional Yang--Mills theory~\cite{jaffe2006}.
+
+Replacing the hypercubic lattice $\mathbb{Z}^4$ by the four-dimensional root lattice $D_4$ sharpens the geometry at both ends of this program. The Voronoi cell of $D_4$ is the regular self-dual 24-cell, its kissing number $z = 24$ attains the optimal four-dimensional sphere packing~\cite{conway1999}, and its $1{,}152$-element Weyl symmetry group $W(F_4)$ enforces fourth-order rotational isotropy that suppresses leading lattice discretization artifacts~\cite{celmaster1982}. Every directed $D_4$ link lies on $t_e = 8$ equilateral triangular plaquettes rather than $6$ squares, and the $W(F_4)$ symmetry orbits of closed non-backtracking loops enumerate as $1, 4, 7, 99$ across perimeters $L = 3, 4, 5, 6$.
+
+This paper develops four tightly integrated constructive pillars on $D_4$ versus $\mathbb{Z}^4$, supported by six formal theorems machine-checked in Lean~4 with zero axioms and zero placeholders and audited independently by a deterministic Rust computational suite with zero floating-point solver tolerances on positivity certificates and zero pseudo-random sampling. Every certified decimal bound printed in tables and figures is strictly outward-rounded from exact arbitrary-precision rationals.
+
+\begin{table}[htb]
+\centering
+\caption{Summary of the four mathematical pillars, their six formally verified theorems, and audited computational witnesses.}\label{tab:overview}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Section} & \textbf{Formally Verified Theorems} & \textbf{Audited Quantitative Witness} \\
+\midrule
+Sec.~\ref{sec:hankel} &
+Theorems~\ref{thm:su3-fierz}--\ref{thm:multiloop-ldlt}: $\SU(3)$ Gell-Mann Fierz completeness, finite-$N$ variance kernel, and $m \times m$ rational $LDL^\top$ trace duality &
+Nested finite-$N$ $\SU(2)$ ($m=2..5$) and $\SU(3)$ ($m=2..3$) brackets across $\beta \in [0.4, 6.0]$ tightening by up to $7.89\%$ ($\SU(2)$) and $18.76\%$ ($\SU(3)$) on $D_4$ \\
+Sec.~\ref{sec:haar} &
+Theorem~\ref{thm:multilink-haar}: native $k$-link product Weyl normalization, character orthogonality, Bessel recurrence, and $u_1(1)^4 < u_1(2)^6$ &
+$k = 1..4$ product quadrature errors $\le 3.66 \times 10^{-15}$, exact tetrahedron vs. three-cube envelopes, and $3$-link Haar quadrature cross-check $\le 5.82 \times 10^{-5}$ \\
+Sec.~\ref{sec:balaban} &
+Theorem~\ref{thm:balaban}: curved-background coercivity threshold, Schur-complement floor preservation, paramagnetic instability, and $\alpha_{\mathrm{gf}} = 0$ zero modes &
+$2^4$ blocked cell ($192$ DoF $D_4$ vs. $64$ DoF $\mathbb{Z}^4$) across $12$ Brillouin-zone momenta and nonlinear $\SU(2)$ magnetic-Bloch tori ($L_0 \in \{4..16\}$, EOM residual $\le 1.83 \times 10^{-15}$) \\
+Sec.~\ref{sec:purity} &
+Theorems~\ref{thm:purity}--\ref{thm:scope}: doubly-exponential contraction, $367\kappa$ gluing constants ($734$ and $1468$), 24-cell reflection geometry, and gapless obstruction &
+Massive $D_4$ and $\mathbb{Z}^4$ transfer matrices satisfy $734\,\Delta(8)^2$ contraction by factor $\le 1.80 \times 10^{-6}$, while gapless controls fail with $734\,\Delta_{\mathrm{crit}} \ge 5337.6$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:overview} organizes the paper. Throughout, we pair every positive theorem with an explicit negative control so that unphysical or broken hypotheses are visibly rejected. In Section~\ref{sec:hankel} we reject indefinite and asymmetric dual matrices and exhibit the $0.22173$ single-plaquette planar factorization failure at finite $N = 2$. In Section~\ref{sec:balaban} we exhibit both the large-field Nielsen--Olesen paramagnetic instability~\cite{nielsen1978} where fluctuation eigenvalues cross below zero and the broken-gauge ($\alpha_{\mathrm{gf}} = 0$) zero-mode spectrum. In Section~\ref{sec:purity} we prove that gapless critical models violate the purity-doubling threshold at every finite scale $n \ge 1$ and formalize the exact intermediate-coupling crossover boundary that separates our certified results from a continuum Yang--Mills mass-gap proof.
+\FloatBarrier

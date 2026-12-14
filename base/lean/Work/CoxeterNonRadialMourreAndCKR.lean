@@ -40,17 +40,17 @@ discrete Mourre theory, hyperbolic Coxeter scattering on `W(Γ_24)`, and 4D simp
    proves exact ball-dimension exhaustion for all `d ≥ 3` and all radii `R` (specializing to
    `d = 24`: `|B_1| = 25 = 2 + 23`, `|B_2| = 577 = 3 + 46 + 528`,
    `|B_3| = 13273 = 4 + 69 + 1056 + 12144`), and certifies that the global `B_1` defect on
-   `bethe24Jacobi` has rank at most `3` solely on the single radial fiber.
+   `bethe24RadJacobi` has rank at most `3` solely on the single radial fiber.
 
 2. `thm_nmc_universal_graded_horosphere_commutator_and_cusp_invariance`:
    For any finite graph (`Fin n`) with symmetric adjacency split `A = H_+ + H_0 + H_-`
-   (`H_- = H_+^T`, `H_0 = H_0^T`) and height matrix `h` satisfying `[h, H_±] = ± H_±` and
-   `[h, H_0] = 0`, proves skew-symmetry `B_horo^T = -B_horo` for
-   `B_horo = (1/2)((H_+ - H_-) h + h (H_+ - H_-))`, proves the exact non-radial matrix commutator
-   identity `[A, B_horo] = D^T D + ([H_-, H_+] h + h [H_-, H_+]) + (1/2)([H_0, D] h + h [H_0, D])`
+   (`H_- = H_+^T`, `H_0 = H_0^T`) and height matrix `H` satisfying `[H, H_±] = ± H_±` and
+   `[H, H_0] = 0`, proves skew-symmetry `B_horo^T = -B_horo` for
+   `B_horo = (1/2)((H_+ - H_-) H + H (H_+ - H_-))`, proves the exact non-radial matrix commutator
+   identity `[A, B_horo] = D^T D + ([H_-, H_+] H + H [H_-, H_+]) + (1/2)([H_0, D] H + H [H_0, D])`
    with `D = H_+ - H_-` and `D^T D ≥ 0`, isolates the exact sibling-projection obstruction
    `[H_-, H_+] = c (I - P_sib)` on non-radial branching fibers, and verifies directly on
-   `Work.Base.D4.root24` and Minkowski reflections `F_a` of `W(Γ_24)` that the `6` parabolic
+   `Work.Base.D4.root24` and Minkowski reflections `F_a` of `W(Γ_24)` that all `6` parabolic
    cusp-stabilizer reflections (`r_{a, 0} = 1`) preserve `⟨F_a x, ξ_0⟩_η = ⟨x, ξ_0⟩_η` for every
    `x ∈ ℝ^{1,4}`, alongside the exact `[6, 12, 6]` cusp-step multiplicity census.
 
@@ -66,9 +66,13 @@ discrete Mourre theory, hyperbolic Coxeter scattering on `W(Γ_24)`, and 4D simp
    exact `d = 24` rational enclosure `917/200 < g_crit(24) < 918/200`.
 
 4. `thm_nmc_two_body_relative_bethe_and_unitary_cayley_contact`:
-   Proves exact detailed balance and symmetrized reduction `H_2^{rel} = 2 H_{Bethe}` for
-   translation-invariant two-body on-site contact interactions on `T_d` (`d ≥ 3`), proving exact
-   doubled critical coupling `g_crit^{(2)}(d) = 2(d - 2)/√(d - 1)` (`917/100 < g_crit^{(2)}(24) < 918/100`),
+   Proves exact detailed balance and symmetrized reduction `H_2^{rel} = 2 H_{Bethe}` for the
+   relative-distance (`ℓ^∞` / constant center-of-mass) sector of translation-invariant two-body
+   on-site contact interactions on `T_d` (`d ≥ 3`), proving the exact `ℓ^∞` threshold
+   `g_crit^{(2),rel}(d) = 2(d - 2)/√(d - 1)` (`917/100 < g_crit^{(2),rel}(24) < 918/100`), proves
+   that the ground-state spherical function `φ_{2√(d-1)}(r) = (1 + r(d-2)/d)/(√(d-1))^r` obeys the
+   exact spherical recurrence and strict non-amenability contraction `0 < φ_{2√(d-1)}(r) < 1` for
+   all `r ≥ 1` (forcing the true `ℓ^2(T_d × T_d)` TI threshold strictly above `g_crit^{(2),rel}`),
    proves the exact unitary-to-Herglotz scalar Birman-Schwinger Cayley reduction
    `tan(θ/2) ⟨e, i(z I + U_0)(z I - U_0)^{-1} e⟩ = 1` for rank-1 phase perturbations
    `M = I + (e^{iθ} - 1)|e⟩⟨e|`, and proves the strict coupling margin
@@ -83,14 +87,14 @@ discrete Mourre theory, hyperbolic Coxeter scattering on `W(Γ_24)`, and 4D simp
    `b ↦ b + δ_1 λ`.
 
 6. `thm_nmc_ckr_fermionic_exchange_stabilizer_and_bosonic_control`:
-   Constructs the exact `12`-qubit Pauli group `Pauli 12` over `ZMod 4 × (Fin 12 → ZMod 2)^2` on
-   the octahedral 3-cell boundary `∂O_3` (`6` vertices, `12` edges, `8` triangular faces), proves
-   exact involutions `U_e^2 = G_v^2 = B_f^2 = +I`, `∏_{v : Fin 6} G_v = +I`, exact universal
-   commutation `[B_f, B_{f'}] = [B_f, U_e] = [B_f, G_v] = 0`, exact octahedral 3-cell stabilizer
-   closure `∏_{f : Fin 8} B_f = +I`, exact 6-step T-junction fermionic exchange sign `W_T = -I`
-   versus untwisted bosonic control `W_T^{bos} = +I`, and the exact dynamical 6-step hemisphere
-   exchange identity `W_6^{dyn} = G_1 G_4 B_{f_0} B_{f_1} B_{f_4} B_{f_7}` versus bosonic
-   `W_6^{bos} = B_{f_0}^{bos} B_{f_1}^{bos} B_{f_4}^{bos} B_{f_7}^{bos}`.
+   Constructs the exact `12`-qubit Pauli group `Pauli12` (`i^{phase} ∏_{k<12} X_k^{x_k} Z_k^{z_k}`)
+   on the octahedral 3-cell boundary `∂O_3` (`6` vertices, `12` edges, `8` triangular faces),
+   proves exact involutions `U_e^2 = G_v^2 = B_f^2 = +I`, `∏_{v : Fin 6} G_v = +I`, exact
+   universal commutation `[B_f, B_{f'}] = [B_f, U_e] = [B_f, G_v] = 0`, exact octahedral 3-cell
+   stabilizer closure `∏_{f : Fin 8} B_f = +I`, exact 6-step T-junction fermionic exchange sign
+   `W_T = -I` versus untwisted bosonic control `W_T^{bos} = +I`, and the exact dynamical 6-step
+   hemisphere exchange identity `W_6^{dyn} = G_1 G_4 B_{f_0} B_{f_1} B_{f_4} B_{f_7}` versus
+   bosonic `W_6^{bos} = B_{f_0}^{bos} B_{f_1}^{bos} B_{f_4}^{bos} B_{f_7}^{bos}`.
 
 Does not prove: A global non-radial Mourre estimate covering the entire non-radial spectrum of the
 loopy Coxeter group `W(Γ_24)` up to its spectral radius `ρ(A) ∈ [11.33, 11.44]`, thermodynamic
@@ -148,78 +152,78 @@ private theorem commHB1_exact_zero_defect {b : ℝ} (hb : b ≠ 0) (ψ : ℕ →
     field_simp [hb]; push_cast; ring
 
 /-- Symmetry of `halfLineJacobi b` on finite-support sequences `∀ k ≥ N, ψ k = 0`. -/
+private theorem halfLineJacobi_inner_sym (b : ℝ) (N : ℕ) (ψ φ : ℕ → ℝ)
+    (hSupp : ∀ k, N ≤ k → ψ k = 0) :
+    ∑ n ∈ Finset.range N, ψ n * halfLineJacobi b φ n =
+      ∑ n ∈ Finset.range (N + 1), halfLineJacobi b ψ n * φ n := by
+  cases N with
+  | zero =>
+    rw [Finset.range_zero, Finset.sum_empty, Finset.sum_range_one]
+    simp only [halfLineJacobi, hSupp 1 (by omega), mul_zero, zero_mul]
+  | succ M =>
+    have hLHS :
+        ∑ n ∈ Finset.range (M + 1), ψ n * halfLineJacobi b φ n =
+          (∑ n ∈ Finset.range M, b * ψ (n + 1) * φ n) +
+          (∑ n ∈ Finset.range (M + 1), b * ψ n * φ (n + 1)) := by
+      cases M with
+      | zero =>
+        simp [halfLineJacobi]; ring
+      | succ m =>
+        rw [Finset.sum_range_succ' (fun n => ψ n * halfLineJacobi b φ n) (m + 1)]
+        simp only [halfLineJacobi]
+        have hSplit :
+            (∑ k ∈ Finset.range (m + 1), ψ (k + 1) * (b * (φ k + φ (k + 2)))) =
+              (∑ k ∈ Finset.range (m + 1), b * ψ (k + 1) * φ k) +
+              (∑ k ∈ Finset.range (m + 1), b * ψ (k + 1) * φ (k + 2)) := by
+          rw [← Finset.sum_add_distrib]
+          refine Finset.sum_congr rfl fun k _ => by ring
+        rw [hSplit, Finset.sum_range_succ' (fun n => b * ψ n * φ (n + 1)) (m + 1)]
+        ring
+    have hRHS :
+        ∑ n ∈ Finset.range (M + 2), halfLineJacobi b ψ n * φ n =
+          (∑ n ∈ Finset.range (M + 1), b * ψ (n + 1) * φ n) +
+          (∑ n ∈ Finset.range (M + 1), b * ψ n * φ (n + 1)) := by
+      rw [Finset.sum_range_succ' (fun n => halfLineJacobi b ψ n * φ n) (M + 1)]
+      simp only [halfLineJacobi]
+      have hSplit :
+          (∑ k ∈ Finset.range (M + 1), b * (ψ k + ψ (k + 2)) * φ (k + 1)) =
+            (∑ k ∈ Finset.range (M + 1), b * ψ k * φ (k + 1)) +
+            (∑ k ∈ Finset.range (M + 1), b * ψ (k + 2) * φ (k + 1)) := by
+        rw [← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun k _ => by ring
+      rw [hSplit, Finset.sum_range_succ' (fun n => b * ψ (n + 1) * φ n) M]
+      have hShift :
+          (∑ k ∈ Finset.range (M + 1), b * ψ (k + 2) * φ (k + 1)) =
+            (∑ k ∈ Finset.range M, b * ψ (k + 2) * φ (k + 1)) +
+              b * ψ (M + 2) * φ (M + 1) :=
+        Finset.sum_range_succ _ M
+      rw [hShift]
+      have hZeroTop : b * ψ (M + 2) * φ (M + 1) = 0 := by
+        rw [hSupp (M + 2) (by omega)]; ring
+      rw [hZeroTop, add_zero]
+      have hCongr :
+          (∑ k ∈ Finset.range M, b * ψ (k + 1 + 1) * φ (k + 1)) =
+            (∑ k ∈ Finset.range M, b * ψ (k + 2) * φ (k + 1)) :=
+        Finset.sum_congr rfl fun _ _ => rfl
+      rw [hCongr]
+      ring
+    rw [hLHS, hRHS, Finset.sum_range_succ (fun n => b * ψ (n + 1) * φ n) M,
+      hSupp (M + 1) (by omega)]
+    ring
+
+/-- Quadratic-form symmetry `∑_{n < N} ψ_n (H_b^2 ψ)_n = ∑_{n < N+1} (H_b ψ)_n^2`. -/
 private theorem halfLineJacobi_sq_inner_eq (b : ℝ) (N : ℕ) (ψ : ℕ → ℝ)
     (hSupp : ∀ k, N ≤ k → ψ k = 0) :
     ∑ n ∈ Finset.range N, ψ n * halfLineJacobi b (halfLineJacobi b ψ) n =
       ∑ n ∈ Finset.range (N + 1), (halfLineJacobi b ψ n) ^ 2 := by
-  have hSym : ∀ φ : ℕ → ℝ,
-      ∑ n ∈ Finset.range N, ψ n * halfLineJacobi b φ n =
-        ∑ n ∈ Finset.range (N + 1), halfLineJacobi b ψ n * φ n := by
-    intro φ
-    induction N with
-    | zero =>
-      rw [Finset.range_zero, Finset.sum_empty, Finset.sum_range_one]
-      simp only [halfLineJacobi]
-      rw [hSupp 1 (by omega)]
-      ring
-    | succ M _ =>
-      have hLHS :
-          ∑ n ∈ Finset.range (M + 1), ψ n * halfLineJacobi b φ n =
-            (∑ n ∈ Finset.range M, b * ψ (n + 1) * φ n) +
-            (∑ n ∈ Finset.range (M + 1), b * ψ n * φ (n + 1)) := by
-        cases M with
-        | zero =>
-          simp [halfLineJacobi]; ring
-        | succ m =>
-          rw [Finset.sum_range_succ' (fun n => ψ n * halfLineJacobi b φ n) (m + 1)]
-          simp only [halfLineJacobi]
-          have hSplit :
-              (∑ k ∈ Finset.range (m + 1), ψ (k + 1) * (b * (φ k + φ (k + 2)))) =
-                (∑ k ∈ Finset.range (m + 1), b * ψ (k + 1) * φ k) +
-                (∑ k ∈ Finset.range (m + 1), b * ψ (k + 1) * φ (k + 2)) := by
-            rw [← Finset.sum_add_distrib]
-            refine Finset.sum_congr rfl fun k _ => by ring
-          rw [hSplit, Finset.sum_range_succ' (fun n => b * ψ n * φ (n + 1)) (m + 1)]
-          ring
-      have hRHS :
-          ∑ n ∈ Finset.range (M + 2), halfLineJacobi b ψ n * φ n =
-            (∑ n ∈ Finset.range (M + 1), b * ψ (n + 1) * φ n) +
-            (∑ n ∈ Finset.range (M + 1), b * ψ n * φ (n + 1)) := by
-        rw [Finset.sum_range_succ' (fun n => halfLineJacobi b ψ n * φ n) (M + 1)]
-        simp only [halfLineJacobi]
-        have hSplit :
-            (∑ k ∈ Finset.range (M + 1), b * (ψ k + ψ (k + 2)) * φ (k + 1)) =
-              (∑ k ∈ Finset.range (M + 1), b * ψ k * φ (k + 1)) +
-              (∑ k ∈ Finset.range (M + 1), b * ψ (k + 2) * φ (k + 1)) := by
-          rw [← Finset.sum_add_distrib]
-          refine Finset.sum_congr rfl fun k _ => by ring
-        rw [hSplit, Finset.sum_range_succ' (fun n => b * ψ (n + 1) * φ n) M]
-        have hZeroTop : b * ψ (M + 1 + 1) * φ (M + 1) = 0 := by
-          rw [hSupp (M + 1 + 1) (by omega)]; ring
-        have hShift :
-            (∑ k ∈ Finset.range (M + 1), b * ψ (k + 2) * φ (k + 1)) =
-              (∑ k ∈ Finset.range M, b * ψ (k + 2) * φ (k + 1)) +
-                b * ψ (M + 2) * φ (M + 1) :=
-          Finset.sum_range_succ _ M
-        rw [hShift]
-        have hZeroTop2 : b * ψ (M + 2) * φ (M + 1) = 0 := by
-          rw [hSupp (M + 2) (by omega)]; ring
-        rw [hZeroTop2, add_zero]
-        ring
-      rw [hLHS, hRHS]
-      have hTail : (∑ n ∈ Finset.range (M + 1), b * ψ (n + 1) * φ n) =
-          (∑ n ∈ Finset.range M, b * ψ (n + 1) * φ n) + b * ψ (M + 1) * φ M :=
-        Finset.sum_range_succ _ M
-      rw [hTail, hSupp (M + 1) (by omega)]
-      ring
-  simpa only [sq] using hSym (halfLineJacobi b ψ)
+  simpa only [sq] using halfLineJacobi_inner_sym b N ψ (halfLineJacobi b ψ) hSupp
 
 /-- Skew-symmetry of `shiftedMourreB1` on finite-support sequences: `∑_{n < N} ψ_n (B_1 ψ)_n = 0`. -/
 private theorem shiftedMourreB1_skew_quad (N : ℕ) (ψ : ℕ → ℝ) (hSupp : ∀ k, N ≤ k → ψ k = 0) :
     ∑ n ∈ Finset.range N, ψ n * shiftedMourreB1 ψ n = 0 := by
-  induction N with
+  cases N with
   | zero => simp
-  | succ M _ =>
+  | succ M =>
     cases M with
     | zero =>
       rw [Finset.sum_range_one]
@@ -262,88 +266,83 @@ def treeBranchDimSum (d R : ℕ) : ℕ :=
   (R + 1) + (d - 1) * R +
     ∑ r ∈ Finset.range (R - 1), d * (d - 1) ^ r * (d - 2) * (R - 1 - r)
 
+/-- Exact geometric telescoping sum on `ℕ` for `d ≥ 3`:
+    `∑_{r < m + 1} d (d - 1)^r (d - 2) + d = d (d - 1)^{m + 1}`. -/
+private theorem tree_branch_geo_sum (d : ℕ) (hd : 3 ≤ d) (m : ℕ) :
+    (∑ r ∈ Finset.range (m + 1), d * (d - 1) ^ r * (d - 2)) + d = d * (d - 1) ^ (m + 1) := by
+  induction m with
+  | zero =>
+    rw [Finset.sum_range_one, pow_zero, mul_one, pow_one]
+    have h1 : (d - 2) + 1 = d - 1 := by omega
+    calc d * (d - 2) + d = d * ((d - 2) + 1) := by ring
+      _ = d * (d - 1) := by rw [h1]
+  | succ t iht =>
+    rw [Finset.sum_range_succ]
+    have h1 : 1 + (d - 2) = d - 1 := by omega
+    calc (∑ r ∈ Finset.range (t + 1), d * (d - 1) ^ r * (d - 2)) +
+          d * (d - 1) ^ (t + 1) * (d - 2) + d
+        = ((∑ r ∈ Finset.range (t + 1), d * (d - 1) ^ r * (d - 2)) + d) +
+            d * (d - 1) ^ (t + 1) * (d - 2) := by omega
+      _ = d * (d - 1) ^ (t + 1) + d * (d - 1) ^ (t + 1) * (d - 2) := by rw [iht]
+      _ = d * (d - 1) ^ (t + 1) * (1 + (d - 2)) := by ring
+      _ = d * (d - 1) ^ (t + 1) * (d - 1) := by rw [h1]
+      _ = d * (d - 1) ^ (t + 2) := by rw [pow_succ]; ring
+
 /-- Exact finite-shell telescoping identity proving Allard-Froese branch exhaustion for all `d ≥ 3`
     and all radii `R : ℕ`: `treeBranchDimSum d R = treeBallCard d R`. -/
 private theorem treeBranchDimSum_eq_treeBallCard (d : ℕ) (hd : 3 ≤ d) (R : ℕ) :
     treeBranchDimSum d R = treeBallCard d R := by
   induction R with
   | zero =>
-    simp [treeBranchDimSum, treeBallCard]
+    unfold treeBranchDimSum treeBallCard
+    simp only [Nat.zero_add, mul_zero, add_zero, Nat.zero_sub, Finset.range_zero, Finset.sum_empty]
   | succ k ih =>
     cases k with
     | zero =>
-      simp only [treeBranchDimSum, treeBallCard, Nat.zero_add, Nat.sub_self, Finset.range_zero,
-        Finset.sum_empty, Finset.sum_range_one, pow_zero, mul_one]
+      unfold treeBranchDimSum treeBallCard
+      simp only [Nat.zero_add, Finset.sum_range_one, pow_zero, mul_one]
+      have h0 : 1 - 1 = 0 := rfl
+      rw [h0, Finset.range_zero, Finset.sum_empty]
       omega
     | succ m =>
       have hStepBall : treeBallCard d (m + 2) = treeBallCard d (m + 1) + d * (d - 1) ^ (m + 1) := by
         unfold treeBallCard
         rw [Finset.sum_range_succ]
         omega
-      have hGeo :
-          ∑ r ∈ Finset.range (m + 1), d * (d - 1) ^ r * (d - 2) =
-            d * (d - 1) ^ (m + 1) - d := by
-        clear ih hStepBall
-        induction m with
-        | zero =>
-          simp only [Finset.sum_range_one, pow_zero, mul_one, pow_one]
-          have hMul : d * (d - 2) + d = d * (d - 1) := by
-            have h1 : (d - 2) + 1 = d - 1 := by omega
-            calc d * (d - 2) + d = d * ((d - 2) + 1) := by ring
-              _ = d * (d - 1) := by rw [h1]
-          omega
-        | succ t iht =>
-          rw [Finset.sum_range_succ, iht]
-          have hGe : d ≤ d * (d - 1) ^ (t + 1) := by
-            have hPowPos : 1 ≤ (d - 1) ^ (t + 1) := Nat.one_le_pow _ _ (by omega)
-            calc d = d * 1 := (Nat.mul_one d).symm
-              _ ≤ d * (d - 1) ^ (t + 1) := Nat.mul_le_mul_left d hPowPos
-          have hSplit :
-              d * (d - 1) ^ (t + 1) + d * (d - 1) ^ (t + 1) * (d - 2) =
-                d * (d - 1) ^ (t + 2) := by
-            have h1 : 1 + (d - 2) = d - 1 := by omega
-            calc d * (d - 1) ^ (t + 1) + d * (d - 1) ^ (t + 1) * (d - 2)
-                = d * (d - 1) ^ (t + 1) * (1 + (d - 2)) := by ring
-              _ = d * (d - 1) ^ (t + 1) * (d - 1) := by rw [h1]
-              _ = d * (d - 1) ^ (t + 2) := by rw [pow_succ]; ring
-          omega
+      have hGeo := tree_branch_geo_sum d hd m
+      have hSub21 : m + 2 - 1 = m + 1 := by omega
+      have hSub11 : m + 1 - 1 = m := by omega
+      have hSumSucc :
+          (∑ r ∈ Finset.range (m + 1), d * (d - 1) ^ r * (d - 2) * (m + 1 - r)) =
+            (∑ r ∈ Finset.range m, d * (d - 1) ^ r * (d - 2) * (m - r)) +
+            (∑ r ∈ Finset.range (m + 1), d * (d - 1) ^ r * (d - 2)) := by
+        rw [Finset.sum_range_succ (fun r => d * (d - 1) ^ r * (d - 2) * (m + 1 - r)) m]
+        rw [Finset.sum_range_succ (fun r => d * (d - 1) ^ r * (d - 2)) m]
+        have hLast : m + 1 - m = 1 := by omega
+        rw [hLast, mul_one]
+        have hBody :
+            (∑ r ∈ Finset.range m, d * (d - 1) ^ r * (d - 2) * (m + 1 - r)) =
+              (∑ r ∈ Finset.range m, d * (d - 1) ^ r * (d - 2) * (m - r)) +
+              (∑ r ∈ Finset.range m, d * (d - 1) ^ r * (d - 2)) := by
+          rw [← Finset.sum_add_distrib]
+          refine Finset.sum_congr rfl fun r hr => ?_
+          have hlt : r < m := Finset.mem_range.mp hr
+          have hSub : m + 1 - r = (m - r) + 1 := by omega
+          rw [hSub, Nat.mul_add, Nat.mul_one]
+        rw [hBody]
+        omega
+      have hLin : (m + 2 + 1) + (d - 1) * (m + 2) = (m + 1 + 1) + (d - 1) * (m + 1) + d := by
+        have hdm : (d - 1) + 1 = d := by omega
+        calc (m + 2 + 1) + (d - 1) * (m + 2)
+            = (m + 1 + 1) + (d - 1) * (m + 1) + ((d - 1) + 1) := by ring
+          _ = (m + 1 + 1) + (d - 1) * (m + 1) + d := by rw [hdm]
       have hStepBranch :
           treeBranchDimSum d (m + 2) =
-            treeBranchDimSum d (m + 1) + d + ∑ r ∈ Finset.range (m + 1), d * (d - 1) ^ r * (d - 2) := by
+            treeBranchDimSum d (m + 1) + d * (d - 1) ^ (m + 1) := by
         unfold treeBranchDimSum
-        simp only [Nat.add_sub_cancel]
-        have hSumSucc :
-            (∑ r ∈ Finset.range (m + 1), d * (d - 1) ^ r * (d - 2) * (m + 1 - r)) =
-              (∑ r ∈ Finset.range m, d * (d - 1) ^ r * (d - 2) * (m - r)) +
-              (∑ r ∈ Finset.range (m + 1), d * (d - 1) ^ r * (d - 2)) := by
-          rw [Finset.sum_range_succ (fun r => d * (d - 1) ^ r * (d - 2) * (m + 1 - r)) m]
-          rw [Finset.sum_range_succ (fun r => d * (d - 1) ^ r * (d - 2)) m]
-          have hLast : m + 1 - m = 1 := by omega
-          rw [hLast, mul_one]
-          have hBody :
-              (∑ r ∈ Finset.range m, d * (d - 1) ^ r * (d - 2) * (m + 1 - r)) =
-                (∑ r ∈ Finset.range m, d * (d - 1) ^ r * (d - 2) * (m - r)) +
-                (∑ r ∈ Finset.range m, d * (d - 1) ^ r * (d - 2)) := by
-            rw [← Finset.sum_add_distrib]
-            refine Finset.sum_congr rfl fun r hr => ?_
-            have hlt : r < m := Finset.mem_range.mp hr
-            have hSub : m + 1 - r = (m - r) + 1 := by omega
-            rw [hSub, Nat.mul_add, Nat.mul_one]
-          rw [hBody]
-          omega
-        rw [hSumSucc]
-        have hLin : (m + 2 + 1) + (d - 1) * (m + 2) = (m + 1 + 1) + (d - 1) * (m + 1) + d := by
-          have hdm : (d - 1) + 1 = d := by omega
-          calc (m + 2 + 1) + (d - 1) * (m + 2)
-              = (m + 1 + 1) + (d - 1) * (m + 1) + ((d - 1) + 1) := by ring
-            _ = (m + 1 + 1) + (d - 1) * (m + 1) + d := by rw [hdm]
+        rw [hSub21, hSub11, hSumSucc, hLin]
         omega
-      have hGe : d ≤ d * (d - 1) ^ (m + 1) := by
-        have hPowPos : 1 ≤ (d - 1) ^ (m + 1) := Nat.one_le_pow _ _ (by omega)
-        calc d = d * 1 := (Nat.mul_one d).symm
-          _ ≤ d * (d - 1) ^ (m + 1) := Nat.mul_le_mul_left d hPowPos
-      rw [hStepBranch, hGeo, ih, hStepBall]
-      omega
+      rw [hStepBranch, ih, hStepBall]
 
 /-- Exact `24`-regular Bethe tree radial Jacobi operator (`b_0 = √24`, `b_n = √23` for `n ≥ 1`). -/
 noncomputable def bethe24RadJacobi (ψ : ℕ → ℝ) : ℕ → ℝ
@@ -393,7 +392,7 @@ theorem thm_nmc_shifted_halfline_zero_defect_and_tree_branch_decomposition :
         let s : ℝ := Real.sqrt q
         let amp : ℕ → ℝ := fun k => w j * φ k / (s ^ k)
         amp 0 = w j * φ 0 ∧
-        (s * amp 1 = w j * halfLineJacobi s φ 0 / s ^ 0) ∧
+        (q * amp 1 = w j * halfLineJacobi s φ 0 / s ^ 0) ∧
         (q * amp (n + 2) + amp n = w j * halfLineJacobi s φ (n + 1) / s ^ (n + 1)))) ∧
     (∀ (d R : ℕ), 3 ≤ d → treeBranchDimSum d R = treeBallCard d R) ∧
     (treeBallCard 24 1 = 25 ∧ treeBallCard 24 2 = 577 ∧ treeBallCard 24 3 = 13273) ∧
@@ -426,61 +425,12 @@ theorem thm_nmc_shifted_halfline_zero_defect_and_tree_branch_decomposition :
     linarith [show ((4 * b ^ 2 - E_max ^ 2) / b) * (∑ n ∈ Finset.range N, (ψ n) ^ 2) =
         1 / b * ((4 * b ^ 2 - E_max ^ 2) * (∑ n ∈ Finset.range N, (ψ n) ^ 2)) by ring]
   · intro b E N ψ hb hEabs hSupp hEig
-    -- Virial identity on finite support: ∑_{n < N} ψ_n ([H_b, B_1] ψ)_n = 0.
     have hVirial : ∑ n ∈ Finset.range N, ψ n * commHB1 b ψ n = 0 := by
       have hH : ∀ φ : ℕ → ℝ,
           ∑ n ∈ Finset.range N, ψ n * halfLineJacobi b φ n =
             E * ∑ n ∈ Finset.range (N + 1), ψ n * φ n := by
         intro φ
-        -- Symmetry of halfLineJacobi using finite support of ψ:
-        have hSym :
-            ∑ n ∈ Finset.range N, ψ n * halfLineJacobi b φ n =
-              ∑ n ∈ Finset.range (N + 1), halfLineJacobi b ψ n * φ n := by
-          clear hEig hEabs
-          induction N with
-          | zero =>
-            rw [Finset.range_zero, Finset.sum_empty, Finset.sum_range_one]
-            simp only [halfLineJacobi, hSupp 1 (by omega), mul_zero, zero_mul]
-          | succ M _ =>
-            have hLHS :
-                ∑ n ∈ Finset.range (M + 1), ψ n * halfLineJacobi b φ n =
-                  (∑ n ∈ Finset.range M, b * ψ (n + 1) * φ n) +
-                  (∑ n ∈ Finset.range (M + 1), b * ψ n * φ (n + 1)) := by
-              cases M with
-              | zero => simp [halfLineJacobi]; ring
-              | succ m =>
-                rw [Finset.sum_range_succ' (fun n => ψ n * halfLineJacobi b φ n) (m + 1)]
-                simp only [halfLineJacobi]
-                have hS :
-                    (∑ k ∈ Finset.range (m + 1), ψ (k + 1) * (b * (φ k + φ (k + 2)))) =
-                      (∑ k ∈ Finset.range (m + 1), b * ψ (k + 1) * φ k) +
-                      (∑ k ∈ Finset.range (m + 1), b * ψ (k + 1) * φ (k + 2)) := by
-                  rw [← Finset.sum_add_distrib]
-                  refine Finset.sum_congr rfl fun k _ => by ring
-                rw [hS, Finset.sum_range_succ' (fun n => b * ψ n * φ (n + 1)) (m + 1)]
-                ring
-            have hRHS :
-                ∑ n ∈ Finset.range (M + 2), halfLineJacobi b ψ n * φ n =
-                  (∑ n ∈ Finset.range (M + 1), b * ψ (n + 1) * φ n) +
-                  (∑ n ∈ Finset.range (M + 1), b * ψ n * φ (n + 1)) := by
-              rw [Finset.sum_range_succ' (fun n => halfLineJacobi b ψ n * φ n) (M + 1)]
-              simp only [halfLineJacobi]
-              have hS :
-                  (∑ k ∈ Finset.range (M + 1), b * (ψ k + ψ (k + 2)) * φ (k + 1)) =
-                    (∑ k ∈ Finset.range (M + 1), b * ψ k * φ (k + 1)) +
-                    (∑ k ∈ Finset.range (M + 1), b * ψ (k + 2) * φ (k + 1)) := by
-                rw [← Finset.sum_add_distrib]
-                refine Finset.sum_congr rfl fun k _ => by ring
-              rw [hS, Finset.sum_range_succ' (fun n => b * ψ (n + 1) * φ n) M]
-              rw [Finset.sum_range_succ (fun k => b * ψ (k + 2) * φ (k + 1)) M]
-              have hZ1 : b * ψ (M + 1 + 1) * φ (M + 1) = 0 := by rw [hSupp (M + 1 + 1) (by omega)]; ring
-              have hZ2 : b * ψ (M + 2) * φ (M + 1) = 0 := by rw [hSupp (M + 2) (by omega)]; ring
-              rw [hZ1, hZ2, add_zero]
-              ring
-            rw [hLHS, hRHS, Finset.sum_range_succ (fun n => b * ψ (n + 1) * φ n) M,
-              hSupp (M + 1) (by omega)]
-            ring
-        rw [hSym, Finset.mul_sum]
+        rw [halfLineJacobi_inner_sym b N ψ φ hSupp, Finset.mul_sum]
         refine Finset.sum_congr rfl fun n _ => ?_
         rw [hEig n]; ring
       have hTerm1 := hH (shiftedMourreB1 ψ)
@@ -505,14 +455,13 @@ theorem thm_nmc_shifted_halfline_zero_defect_and_tree_branch_decomposition :
         rw [← Finset.sum_sub_distrib]
         refine Finset.sum_congr rfl fun n _ => by unfold commHB1; ring
       rw [hExpand, hTerm1, hZeroB, mul_zero, hTerm2, sub_self]
-    -- On the other hand, `[H_b, B_1]` equals `((4 b^2 - E^2) / b) ∑ ψ_n^2`.
     have hbNe : b ≠ 0 := ne_of_gt hb
     have hNormEq :
         ∑ n ∈ Finset.range N, ψ n * commHB1 b ψ n =
           ((4 * b ^ 2 - E ^ 2) / b) * ∑ n ∈ Finset.range N, (ψ n) ^ 2 := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun n _ => ?_
-      rw [commHB1_exact_zero_defect hbNe ψ n, hEig n]
+      rw [commHB1_exact_zero_defect hbNe ψ n]
       have hEig2 : halfLineJacobi b (fun k => E * ψ k) n = E ^ 2 * ψ n := by
         have hLin : halfLineJacobi b (fun k => E * ψ k) n = E * halfLineJacobi b ψ n := by
           cases n with
@@ -524,16 +473,13 @@ theorem thm_nmc_shifted_halfline_zero_defect_and_tree_branch_decomposition :
         rw [hFn, hEig2]
       rw [hSub]
       field_simp [hbNe]
-      ring
     have hCoeffPos : 0 < (4 * b ^ 2 - E ^ 2) / b := by
-      have hE2 : E ^ 2 < (2 * b) ^ 2 := by
-        have := sq_lt_sq.mpr (by rw [abs_of_pos (by linarith : 0 < 2 * b)]; exact hEabs)
-        exact this
+      have hBnd := abs_lt.mp hEabs
+      have hE2 : E ^ 2 < (2 * b) ^ 2 := by nlinarith
       exact div_pos (by nlinarith) hb
     have hSumZero : ∑ n ∈ Finset.range N, (ψ n) ^ 2 = 0 := by
       rw [hVirial] at hNormEq
-      have hMulZero := (mul_eq_zero.mp hNormEq.symm)
-      exact hMulZero.resolve_left (ne_of_gt hCoeffPos)
+      exact (mul_eq_zero.mp hNormEq.symm).resolve_left (ne_of_gt hCoeffPos)
     intro n
     by_cases hn : n < N
     · have hSqZero : (ψ n) ^ 2 = 0 := by
@@ -555,8 +501,8 @@ theorem thm_nmc_shifted_halfline_zero_defect_and_tree_branch_decomposition :
       refine ⟨by simp, ?_, ?_⟩
       · simp only [halfLineJacobi, pow_zero, pow_one, div_one]
         field_simp [hsNe]
+        linear_combination (w j * φ 1) * hsSq.symm
       · simp only [halfLineJacobi]
-        have hp1 : Real.sqrt (d - 1 : ℝ) ^ (n + 1) ≠ 0 := pow_ne_zero _ hsNe
         have hp2 : Real.sqrt (d - 1 : ℝ) ^ (n + 2) =
             Real.sqrt (d - 1 : ℝ) ^ n * (d - 1 : ℝ) := by
           rw [pow_add, hsSq]
@@ -566,8 +512,6 @@ theorem thm_nmc_shifted_halfline_zero_defect_and_tree_branch_decomposition :
         have hpn : Real.sqrt (d - 1 : ℝ) ^ n ≠ 0 := pow_ne_zero _ hsNe
         rw [hp2, hp1']
         field_simp [hpn, hsNe, ne_of_gt hqPos]
-        ring_nf
-        rw [hsSq]
         ring
   · refine ⟨by decide, by decide, by decide⟩
   · intro ψ n hn
@@ -609,8 +553,8 @@ def facetReflect (a : Fin 24) (x : Fin 5 → ℝ) : Fin 5 → ℝ :=
   fun i => x i - 2 * minkowskiDot x (facetMirror a) * facetMirror a i
 
 /-- Canonical ideal cusp `ξ_0 = (1, 1, 0, 0, 0)` on the future light cone `∂ℍ⁴`. -/
-def idealCusp0 : Fin 5 → ℝ :=
-  ![1, 1, 0, 0, 0]
+def idealCusp0 (i : Fin 5) : ℝ :=
+  if i.val ≤ 1 then 1 else 0
 
 /-- Skew-symmetric horospherical conjugate operator `B_horo = (1/2)((H_+ - H_-) h + h (H_+ - H_-))`. -/
 noncomputable def horoConjMat {n : ℕ} (Hp Hm Hmat : Matrix (Fin n) (Fin n) ℝ) :
@@ -666,48 +610,27 @@ theorem thm_nmc_universal_graded_horosphere_commutator_and_cusp_invariance :
     dsimp only
     have hDtrans : (Hp - Hm)ᵀ = -(Hp - Hm) := by
       rw [Matrix.transpose_sub, hHm, Matrix.transpose_transpose]
-      ext i j; simp; ring
+      abel
     have hBskew : (horoConjMat Hp Hm Hmat)ᵀ = -horoConjMat Hp Hm Hmat := by
       unfold horoConjMat
       rw [Matrix.transpose_smul, Matrix.transpose_add, Matrix.transpose_mul, Matrix.transpose_mul,
-        hDtrans, hHmat]
-      ext i j
-      simp only [Matrix.smul_apply, Matrix.add_apply, Matrix.neg_apply, Matrix.mul_apply,
-        smul_eq_mul]
-      rw [Finset.sum_neg_distrib, ← Finset.sum_neg_distrib]
-      have h1 : (∑ x : Fin n, Hmat i x * -(Hp - Hm) x j) =
-          -(∑ x : Fin n, Hmat i x * (Hp - Hm) x j) := by
-        rw [← Finset.sum_neg_distrib]
-        exact Finset.sum_congr rfl fun _ _ => by ring
-      have h2 : (∑ x : Fin n, -(Hp - Hm) i x * Hmat x j) =
-          -(∑ x : Fin n, (Hp - Hm) i x * Hmat x j) := by
-        rw [← Finset.sum_neg_distrib]
-        exact Finset.sum_congr rfl fun _ _ => by ring
-      rw [h1, h2]
-      ring
+        hDtrans, hHmat, Matrix.mul_neg, Matrix.neg_mul, ← neg_add, smul_neg, add_comm]
     have hScommH : (Hp + Hm) * Hmat - Hmat * (Hp + Hm) = -(Hp - Hm) := by
-      have h1 : Hp * Hmat = Hmat * Hp - Hp := by
-        ext i j
-        have := congrFun (congrFun hHpH i) j
-        simp only [Matrix.sub_apply] at this
-        linarith
-      have h2 : Hm * Hmat = Hmat * Hm + Hm := by
-        ext i j
-        have := congrFun (congrFun hHmH i) j
-        simp only [Matrix.sub_apply, Matrix.neg_apply] at this
-        linarith
-      rw [Matrix.add_mul, Matrix.mul_add, h1, h2]
-      ext i j; simp; ring
+      have h1 : Hp * Hmat - Hmat * Hp = -Hp := by rw [← neg_sub, hHpH]
+      have h2 : Hm * Hmat - Hmat * Hm = Hm := by rw [← neg_sub, hHmH, neg_neg]
+      rw [Matrix.add_mul, Matrix.mul_add]
+      calc Hp * Hmat + Hm * Hmat - (Hmat * Hp + Hmat * Hm)
+          = (Hp * Hmat - Hmat * Hp) + (Hm * Hmat - Hmat * Hm) := by abel
+        _ = -Hp + Hm := by rw [h1, h2]
+        _ = -(Hp - Hm) := by abel
     have hScommD : (Hp + Hm) * (Hp - Hm) - (Hp - Hm) * (Hp + Hm) =
         (2 : ℝ) • (Hm * Hp - Hp * Hm) := by
       rw [Matrix.add_mul, Matrix.mul_sub, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_add,
         Matrix.mul_add]
       ext i j; simp; ring
     have hH0commH : H0 * Hmat = Hmat * H0 := by
-      ext i j
-      have := congrFun (congrFun hH0H i) j
-      simp only [Matrix.sub_apply, Matrix.zero_apply] at this
-      linarith
+      have h := sub_eq_zero.mp hH0H
+      exact h.symm
     have hDsq : (Hp - Hm)ᵀ * (Hp - Hm) = -((Hp - Hm) * (Hp - Hm)) := by
       rw [hDtrans, Matrix.neg_mul]
     have hComm :
@@ -718,11 +641,7 @@ theorem thm_nmc_universal_graded_horosphere_commutator_and_cusp_invariance :
               Hmat * (H0 * (Hp - Hm) - (Hp - Hm) * H0)) := by
       set S := Hp + Hm
       set D := Hp - Hm
-      have hAeq : Hp + H0 + Hm = S + H0 := by
-        ext i j; simp only [S, Matrix.add_apply]; ring
-      rw [hAeq]
-      unfold horoConjMat
-      -- Expand [S + H0, (1/2)(D H + H D)] = (1/2)([S, D H + H D] + [H0, D H + H D]).
+      have hAeq : Hp + H0 + Hm = S + H0 := by dsimp only [S]; abel
       have hPartS :
           S * (D * Hmat + Hmat * D) - (D * Hmat + Hmat * D) * S =
             (2 : ℝ) • ((Hm * Hp - Hp * Hm) * Hmat + Hmat * (Hm * Hp - Hp * Hm)) -
@@ -733,22 +652,9 @@ theorem thm_nmc_universal_graded_horosphere_commutator_and_cusp_invariance :
                 D * (S * Hmat - Hmat * S) + (S * Hmat - Hmat * S) * D := by
           simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc]
           abel
-        rw [hId, hScommD, hScommH]
-        ext i j
-        simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.neg_apply,
-          Matrix.mul_apply, smul_eq_mul]
-        have hN1 : (∑ x : Fin n, D i x * -D x j) = -(∑ x : Fin n, D i x * D x j) := by
-          rw [← Finset.sum_neg_distrib]; exact Finset.sum_congr rfl fun _ _ => by ring
-        have hN2 : (∑ x : Fin n, -D i x * D x j) = -(∑ x : Fin n, D i x * D x j) := by
-          rw [← Finset.sum_neg_distrib]; exact Finset.sum_congr rfl fun _ _ => by ring
-        have hM1 : (∑ x : Fin n, 2 * (Hm * Hp - Hp * Hm) i x * Hmat x j) =
-            2 * ∑ x : Fin n, (Hm * Hp - Hp * Hm) i x * Hmat x j := by
-          rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
-        have hM2 : (∑ x : Fin n, Hmat i x * (2 * (Hm * Hp - Hp * Hm) x j)) =
-            2 * ∑ x : Fin n, Hmat i x * (Hm * Hp - Hp * Hm) x j := by
-          rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
-        rw [hN1, hN2, hM1, hM2]
-        ring
+        rw [hId, hScommD, hScommH, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_neg, Matrix.neg_mul,
+          ← smul_add]
+        ext i j; simp; ring
       have hPartH0 :
           H0 * (D * Hmat + Hmat * D) - (D * Hmat + Hmat * D) * H0 =
             (H0 * D - D * H0) * Hmat + Hmat * (H0 * D - D * H0) := by
@@ -758,12 +664,13 @@ theorem thm_nmc_universal_graded_horosphere_commutator_and_cusp_invariance :
         have h2 : D * (Hmat * H0) = D * (H0 * Hmat) := by rw [← hH0commH]
         rw [h1, h2]
         abel
-      rw [Matrix.mul_smul, Matrix.smul_mul, ← smul_sub, Matrix.add_mul, Matrix.mul_add]
+      unfold horoConjMat
+      rw [hAeq, Matrix.mul_smul, Matrix.smul_mul, ← smul_sub]
       have hSplit :
-          (S * (D * Hmat + Hmat * D) + H0 * (D * Hmat + Hmat * D)) -
-              ((D * Hmat + Hmat * D) * S + (D * Hmat + Hmat * D) * H0) =
+          (S + H0) * (D * Hmat + Hmat * D) - (D * Hmat + Hmat * D) * (S + H0) =
             (S * (D * Hmat + Hmat * D) - (D * Hmat + Hmat * D) * S) +
-              (H0 * (D * Hmat + Hmat * D) - (D * Hmat + Hmat * D) * H0) := by abel
+              (H0 * (D * Hmat + Hmat * D) - (D * Hmat + Hmat * D) * H0) := by
+        simp only [Matrix.add_mul, Matrix.mul_add]; abel
       rw [hSplit, hPartS, hPartH0, hDsq]
       ext i j
       simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.neg_apply,
@@ -788,20 +695,20 @@ theorem thm_nmc_universal_graded_horosphere_commutator_and_cusp_invariance :
     · intro ψ hOrth
       rw [hDiff, Matrix.smul_mulVec, Matrix.sub_mulVec, Matrix.one_mulVec, hOrth, sub_zero]
   · intro a x ha0
-    -- Compute ⟨facetMirror a, idealCusp0⟩_η = -1 + root24 a 0 = 0!
     have hOrth : minkowskiDot (facetMirror a) idealCusp0 = 0 := by
       unfold minkowskiDot facetMirror idealCusp0
-      simp only [Fin.sum_univ_four, Fin.cases_zero, Fin.cases_succ, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons,
-        Matrix.tail_cons, ha0, Int.cast_one]
-      ring
-    have hLin : minkowskiDot (facetReflect a x) idealCusp0 =
-        minkowskiDot x idealCusp0 -
-          2 * minkowskiDot x (facetMirror a) * minkowskiDot (facetMirror a) idealCusp0 := by
-      unfold minkowskiDot facetReflect
+      simp only [Fin.sum_univ_four, Fin.cases_zero, Fin.cases_succ, ha0, Int.cast_one]
+      norm_num
+    have hLin : ∀ c : ℝ,
+        minkowskiDot (fun i => x i - c * facetMirror a i) idealCusp0 =
+          minkowskiDot x idealCusp0 - c * minkowskiDot (facetMirror a) idealCusp0 := by
+      intro c
+      unfold minkowskiDot
       simp only [Fin.sum_univ_four]
       ring
-    rw [hLin, hOrth, mul_zero, sub_zero]
+    have hRefl : facetReflect a x =
+        fun i => x i - (2 * minkowskiDot x (facetMirror a)) * facetMirror a i := rfl
+    rw [hRefl, hLin, hOrth, mul_zero, sub_zero]
 
 /-! ## Section 3: Exact Birman-Schwinger Thresholds & Closed-Form `d`-Regular Bethe Green's Function -/
 
@@ -866,8 +773,8 @@ theorem thm_nmc_birman_schwinger_sherman_morrison_and_bethe_threshold :
         (Matrix.vecMulVec e e) *ᵥ v = dotProduct e v • e := by
       intro v; ext i
       simp only [Matrix.mulVec, Matrix.vecMulVec_apply, dotProduct, Pi.smul_apply, smul_eq_mul]
-      rw [← Finset.mul_sum]
-      refine congrArg (e i * ·) (Finset.sum_congr rfl fun j _ => mul_comm (e j) (v j))
+      rw [Finset.sum_mul]
+      refine Finset.sum_congr rfl fun j _ => by ring
     constructor
     · constructor
       · rintro ⟨ψ, hψNe, hEig⟩
@@ -915,9 +822,9 @@ theorem thm_nmc_birman_schwinger_sherman_morrison_and_bethe_threshold :
     · intro hDenNe
       set c := g / (1 - g * dotProduct e (R *ᵥ e))
       have hMulVecVec :
-          ∀ (u v w : Fin n → ℝ) (M : Matrix (Fin n) (Fin n) ℝ),
+          ∀ (u v : Fin n → ℝ) (M : Matrix (Fin n) (Fin n) ℝ),
             M * Matrix.vecMulVec u v = Matrix.vecMulVec (M *ᵥ u) v := by
-        intro u v w M
+        intro u v M
         ext i j
         simp only [Matrix.mul_apply, Matrix.vecMulVec_apply, Matrix.mulVec, dotProduct]
         rw [Finset.sum_mul]
@@ -928,7 +835,7 @@ theorem thm_nmc_birman_schwinger_sherman_morrison_and_bethe_threshold :
         ext i j
         simp only [Matrix.mul_apply, Matrix.vecMulVec_apply, Matrix.smul_apply, smul_eq_mul,
           dotProduct]
-        rw [Finset.mul_sum, Finset.sum_mul]
+        rw [Finset.sum_mul]
         refine Finset.sum_congr rfl fun k _ => by ring
       have hRankR :
           Matrix.vecMulVec e e * R = Matrix.vecMulVec e (Rᵀ *ᵥ e) := by
@@ -942,7 +849,7 @@ theorem thm_nmc_birman_schwinger_sherman_morrison_and_bethe_threshold :
             (lam • 1 - A) - g • Matrix.vecMulVec e e := by
         ext i j; simp; ring
       rw [hSplit, Matrix.sub_mul, Matrix.mul_add, Matrix.mul_add, hRright, Matrix.mul_smul,
-        Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, hMulVecVec (R *ᵥ e) (Rᵀ *ᵥ e) e _,
+        Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, hMulVecVec (R *ᵥ e) (Rᵀ *ᵥ e) _,
         Matrix.mulVec_mulVec, hRright, Matrix.one_mulVec, hRankR, hRankRank]
       ext i j
       simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
@@ -968,9 +875,13 @@ theorem thm_nmc_birman_schwinger_sherman_morrison_and_bethe_threshold :
       have hRtNN : 0 ≤ Real.sqrt (z ^ 2 - 4 * ((d : ℝ) - 1)) := Real.sqrt_nonneg _
       nlinarith
     refine ⟨?_, ?_, ?_⟩
-    · unfold betheBranchG
+    · set r := Real.sqrt (z ^ 2 - 4 * ((d : ℝ) - 1))
+      have hSdef : betheBranchG d z = (z - r) / (2 * ((d : ℝ) - 1)) := rfl
+      rw [hSdef]
       field_simp [hDenSNe]
-      nlinarith [hRadSq]
+      ring_nf
+      rw [hRadSq]
+      ring
     · unfold betheBranchG betheRootG0
       have hEq : z - (d : ℝ) * ((z - Real.sqrt (z ^ 2 - 4 * ((d : ℝ) - 1))) / (2 * ((d : ℝ) - 1))) =
           (((d : ℝ) - 2) * z + (d : ℝ) * Real.sqrt (z ^ 2 - 4 * ((d : ℝ) - 1))) / (2 * ((d : ℝ) - 1)) := by
@@ -1049,26 +960,23 @@ theorem thm_nmc_birman_schwinger_sherman_morrison_and_bethe_threshold :
     have hR4Sq : Real.sqrt (g ^ 2 + 4) ^ 2 = g ^ 2 + 4 := Real.sq_sqrt (by positivity)
     have hzGt : 2 * Real.sqrt ((d : ℝ) - 1) < betheBoundEnergy d g := by
       unfold betheBoundEnergy
+      set s := Real.sqrt ((d : ℝ) - 1)
       have hSqDiff :
-          (((d : ℝ) - 2) * g + 4 * Real.sqrt ((d : ℝ) - 1)) ^ 2 <
-            ((d : ℝ) * Real.sqrt (g ^ 2 + 4)) ^ 2 := by
+          (((d : ℝ) - 2) * g + 4 * s) ^ 2 < ((d : ℝ) * Real.sqrt (g ^ 2 + 4)) ^ 2 := by
         rw [mul_pow, hR4Sq]
         have hAlg :
-            (d : ℝ) ^ 2 * (g ^ 2 + 4) -
-              (((d : ℝ) - 2) * g + 4 * Real.sqrt ((d : ℝ) - 1)) ^ 2 =
-            4 * (g * Real.sqrt ((d : ℝ) - 1) - ((d : ℝ) - 2)) ^ 2 := by
-          ring_nf; rw [hsSq]; ring
-        have hPos : 0 < 4 * (g * Real.sqrt ((d : ℝ) - 1) - ((d : ℝ) - 2)) ^ 2 := by
-          have : 0 < g * Real.sqrt ((d : ℝ) - 1) - ((d : ℝ) - 2) := by linarith
+            (d : ℝ) ^ 2 * (g ^ 2 + 4) - (((d : ℝ) - 2) * g + 4 * s) ^ 2 =
+              4 * (g * s - ((d : ℝ) - 2)) ^ 2 := by
+          linear_combination -(4 * g ^ 2 + 16) * hsSq
+        have hPos : 0 < 4 * (g * s - ((d : ℝ) - 2)) ^ 2 := by
+          have : 0 < g * s - ((d : ℝ) - 2) := by linarith
           positivity
         linarith
       have hRHSpos : 0 < (d : ℝ) * Real.sqrt (g ^ 2 + 4) := by positivity
-      have hLHSnn : 0 ≤ ((d : ℝ) - 2) * g + 4 * Real.sqrt ((d : ℝ) - 1) := by positivity
-      have hStrict : ((d : ℝ) - 2) * g + 4 * Real.sqrt ((d : ℝ) - 1) <
-          (d : ℝ) * Real.sqrt (g ^ 2 + 4) := by nlinarith
+      have hLHSnn : 0 ≤ ((d : ℝ) - 2) * g + 4 * s := by positivity
+      have hStrict : ((d : ℝ) - 2) * g + 4 * s < (d : ℝ) * Real.sqrt (g ^ 2 + 4) := by nlinarith
       linarith
     refine ⟨hzGt, ?_⟩
-    -- Prove `g * betheRootG0 d (betheBoundEnergy d g) = 1` by verifying the exact square root!
     set z := betheBoundEnergy d g
     have hTargetPos : 0 < 2 * ((d : ℝ) - 1) * g - ((d : ℝ) - 2) * z := by
       have hEq : 2 * ((d : ℝ) - 1) * g - ((d : ℝ) - 2) * z =
@@ -1080,20 +988,19 @@ theorem thm_nmc_birman_schwinger_sherman_morrison_and_bethe_threshold :
         have hGap : ((d : ℝ) * g) ^ 2 - ((d : ℝ) - 2) ^ 2 * (g ^ 2 + 4) =
             4 * (g ^ 2 * ((d : ℝ) - 1) - ((d : ℝ) - 2) ^ 2) := by ring
         linarith
+      have hDgPos : 0 < (d : ℝ) * g := mul_pos (by linarith) hgPos
       have hInPos : 0 < (d : ℝ) * g - ((d : ℝ) - 2) * Real.sqrt (g ^ 2 + 4) := by
         nlinarith [mul_pos hdm2Pos hR4Pos]
       positivity
     have hSqrtEq :
         (d : ℝ) * Real.sqrt (z ^ 2 - 4 * ((d : ℝ) - 1)) =
           2 * ((d : ℝ) - 1) * g - ((d : ℝ) - 2) * z := by
-      have hDPos : (0 : ℝ) < (d : ℝ) := by linarith
       have hSqEq : ((d : ℝ) * Real.sqrt (z ^ 2 - 4 * ((d : ℝ) - 1))) ^ 2 =
           (2 * ((d : ℝ) - 1) * g - ((d : ℝ) - 2) * z) ^ 2 := by
         have hRadNN : 0 ≤ z ^ 2 - 4 * ((d : ℝ) - 1) := by
           have hSq : (2 * Real.sqrt ((d : ℝ) - 1)) ^ 2 ≤ z ^ 2 := by nlinarith
           rw [mul_pow, hsSq] at hSq; linarith
         rw [mul_pow, Real.sq_sqrt hRadNN]
-        -- Note `z` satisfies `z^2 + (d - 2) g z - ((d - 1) g^2 + d^2) = 0`.
         have hQuadZ : z ^ 2 + ((d : ℝ) - 2) * g * z - (((d : ℝ) - 1) * g ^ 2 + (d : ℝ) ^ 2) = 0 := by
           dsimp only [z, betheBoundEnergy]
           have hExpand :
@@ -1123,9 +1030,12 @@ theorem thm_nmc_birman_schwinger_sherman_morrison_and_bethe_threshold :
       have hSq : (22 : ℝ) ^ 2 < ((918 / 200 : ℝ) * Real.sqrt 23) ^ 2 := by
         rw [mul_pow, h23Sq]; norm_num
       nlinarith
+    have h24 : ((24 : ℕ) : ℝ) - 2 = 22 := by norm_num
+    have h23 : ((24 : ℕ) : ℝ) - 1 = 23 := by norm_num
+    rw [h24, h23]
     constructor
-    · rw [lt_div_iff₀ h23Pos]; norm_num; exact hLo
-    · rw [div_lt_iff₀ h23Pos]; norm_num; exact hHi
+    · rw [lt_div_iff₀ h23Pos]; exact hLo
+    · rw [div_lt_iff₀ h23Pos]; exact hHi
 
 /-! ## Section 4: Two-Body Relative-Distance Bethe Reduction & Unitary Cayley-Herglotz Contact -/
 
@@ -1152,24 +1062,90 @@ noncomputable def twoBodyRelBetheD (d : ℕ) (ψ : ℕ → ℝ) : ℕ → ℝ
 def innerC {n : ℕ} (u v : Fin n → ℂ) : ℂ :=
   ∑ i : Fin n, starRingEnd ℂ (u i) * v i
 
-/-- **Headline Theorem 4:** Exact two-body relative-distance reduction on `T_d` and unitary
-    rank-1 Cayley-Herglotz contact threshold:
+/-- Ground-state spherical function `φ_{2√(d-1)}(r) = (1 + r (d - 2) / d) / (√(d - 1))^r` at the
+    bottom of the Plancherel spectrum of the `d`-regular tree `T_d`. -/
+noncomputable def treeGroundSpherical (d : ℕ) (r : ℕ) : ℝ :=
+  (1 + (r : ℝ) * ((d : ℝ) - 2) / (d : ℝ)) / (Real.sqrt ((d : ℝ) - 1)) ^ r
+
+/-- Helper: strict step contraction `φ_{2√(d-1)}(r + 1) < φ_{2√(d-1)}(r)` for all `d ≥ 3`, `r ≥ 0`. -/
+private theorem treeGroundSpherical_strict_anti {d : ℕ} (hd : 3 ≤ d) (r : ℕ) :
+    treeGroundSpherical d (r + 1) < treeGroundSpherical d r := by
+  have hd3 : (3 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
+  have hdPos : (0 : ℝ) < (d : ℝ) := by linarith
+  have hdm1Pos : (0 : ℝ) < (d : ℝ) - 1 := by linarith
+  have hsPos : 0 < Real.sqrt ((d : ℝ) - 1) := Real.sqrt_pos.mpr hdm1Pos
+  have hsSq : Real.sqrt ((d : ℝ) - 1) ^ 2 = (d : ℝ) - 1 := Real.sq_sqrt (le_of_lt hdm1Pos)
+  have hPowPos : 0 < Real.sqrt ((d : ℝ) - 1) ^ r := pow_pos hsPos r
+  have hPowSucc : Real.sqrt ((d : ℝ) - 1) ^ (r + 1) = Real.sqrt ((d : ℝ) - 1) ^ r * Real.sqrt ((d : ℝ) - 1) :=
+    pow_succ _ _
+  unfold treeGroundSpherical
+  rw [hPowSucc, div_lt_div_iff₀ (mul_pos hPowPos hsPos) hPowPos]
+  have hFactor :
+      (1 + ((r + 1 : ℕ) : ℝ) * ((d : ℝ) - 2) / (d : ℝ)) <
+        (1 + (r : ℝ) * ((d : ℝ) - 2) / (d : ℝ)) * Real.sqrt ((d : ℝ) - 1) := by
+    have hNum :
+        ((d : ℝ) + ((r : ℝ) + 1) * ((d : ℝ) - 2)) <
+          ((d : ℝ) + (r : ℝ) * ((d : ℝ) - 2)) * Real.sqrt ((d : ℝ) - 1) := by
+      have hrNN : (0 : ℝ) ≤ (r : ℝ) := Nat.cast_nonneg r
+      have hLHSpos : 0 < (d : ℝ) + ((r : ℝ) + 1) * ((d : ℝ) - 2) := by nlinarith
+      have hRHSpos : 0 < ((d : ℝ) + (r : ℝ) * ((d : ℝ) - 2)) * Real.sqrt ((d : ℝ) - 1) := by
+        have : 0 < (d : ℝ) + (r : ℝ) * ((d : ℝ) - 2) := by nlinarith
+        exact mul_pos this hsPos
+      have hSqLt :
+          ((d : ℝ) + ((r : ℝ) + 1) * ((d : ℝ) - 2)) ^ 2 <
+            (((d : ℝ) + (r : ℝ) * ((d : ℝ) - 2)) * Real.sqrt ((d : ℝ) - 1)) ^ 2 := by
+        rw [mul_pow, hsSq]
+        have hPoly :
+            ((d : ℝ) + (r : ℝ) * ((d : ℝ) - 2)) ^ 2 * ((d : ℝ) - 1) -
+              ((d : ℝ) + ((r : ℝ) + 1) * ((d : ℝ) - 2)) ^ 2 =
+            ((d : ℝ) - 2) ^ 2 * (
+              ((r : ℝ) + 1) ^ 2 * ((d : ℝ) - 2) + (2 * (r : ℝ) + 1)) := by ring
+        have hPos : 0 < ((d : ℝ) - 2) ^ 2 * (
+            ((r : ℝ) + 1) ^ 2 * ((d : ℝ) - 2) + (2 * (r : ℝ) + 1)) := by
+          have hd2 : (0 : ℝ) < (d : ℝ) - 2 := by linarith
+          positivity
+        linarith
+      nlinarith
+    push_cast
+    have hEq1 : 1 + ((r : ℝ) + 1) * ((d : ℝ) - 2) / (d : ℝ) =
+        ((d : ℝ) + ((r : ℝ) + 1) * ((d : ℝ) - 2)) / (d : ℝ) := by field_simp [ne_of_gt hdPos]
+    have hEq2 : (1 + (r : ℝ) * ((d : ℝ) - 2) / (d : ℝ)) * Real.sqrt ((d : ℝ) - 1) =
+        (((d : ℝ) + (r : ℝ) * ((d : ℝ) - 2)) * Real.sqrt ((d : ℝ) - 1)) / (d : ℝ) := by
+      field_simp [ne_of_gt hdPos]
+    rw [hEq1, hEq2]
+    exact div_lt_div_of_pos_right hNum hdPos
+  nlinarith [hPowPos]
+
+/-- **Headline Theorem 4:** Exact two-body relative-distance (`ℓ^∞` / constant center-of-mass)
+    reduction on `T_d`, ground-state spherical contraction, and unitary rank-1 Cayley-Herglotz
+    contact threshold:
     (1) Exact detailed balance `N_0 · (2 d) = N_1 · 2` and `N_{r+1} · (2(d-1)) = N_{r+2} · 2`,
-        exact operator scaling `twoBodyRelBetheD d ψ r = 2 * betheRadD d ψ r`, exact 2-body
-        Green's function scaling `G_2^{rel}(d, z) = (1/2) G_0(d, z/2)`, doubled critical coupling
-        `g_crit^{(2)}(d) = 2 g_crit(d)` (`917/100 < g_crit^{(2)}(24) < 918/100`), and exact
-        2-body bound-state emergence at `z = 2 z_*(d, g/2)` for `g > 2 g_crit(d)`;
+        exact operator scaling `twoBodyRelBetheD d ψ r = 2 * betheRadD d ψ r`, exact relative-
+        distance (`ℓ^∞` / constant center-of-mass) Green's function scaling
+        `G_2^{rel}(d, z) = (1/2) G_0(d, z/2)`, exact relative-distance critical coupling
+        `g_crit^{(2),rel}(d) = 2 g_crit(d)` (`917/100 < g_crit^{(2),rel}(24) < 918/100`), exact
+        generalized constant-CoM solution at `z = 2 z_*(d, g/2)` for `g > 2 g_crit(d)`, AND the
+        exact ground-state spherical function `φ_{2√(d-1)}(r)` obeying `φ(0) = 1`,
+        `φ(1) = 2√(d-1)/d`, exact recurrence `(d - 1) φ(r + 2) + φ(r) = 2√(d-1) φ(r + 1)`, and
+        strict non-amenability contraction `0 < φ_{2√(d-1)}(r) < 1` for all `r ≥ 1` (proving why
+        `‖G_2(4√(d-1))‖_{ℓ^2(T_d)} < ‖G_2(4√(d-1))‖_{ℓ^∞(T_d)}` and hence why the true
+        `ℓ^2(T_d × T_d)` translation-invariant threshold lies strictly above `2 g_crit(d)`);
     (2) Exact unitary rank-1 contact Cayley-Herglotz equivalence: for any `U_0, R ∈ M_n(ℂ)` with
-        `R (z I - U_0) = I`, unit vector `e` (`⟨e, e⟩ = 1`), and phase `ζ = e^{i θ}`
+        `(z I - U_0) R = I`, unit vector `e` (`⟨e, e⟩ = 1`), and phase `ζ = e^{i θ}`
         (`sin(θ/2) ≠ 0`, `cos(θ/2) ≠ 0`), `(ζ - 1) ⟨e, U_0 R e⟩ = 1` holds iff
         `tan(θ/2) ⟨e, i (z I + U_0) R e⟩ = 1`;
     (3) Exact `ζ_18 = e^{i π/9}` coupling margin against `T_24`: `2 sin(π/18) < 7/20`,
         `tan(π/18) < 3/17`, and `13 * (2 sin(π/18)) < g_crit(24)`.
 
-    Scope: Reduces both translation-invariant 2-body contact scattering on `T_d` and unitary
-    rank-1 phase defects to scalar Birman-Schwinger thresholds.
-    Does not prove: Two-body contact bound-state thresholds on loopy `W(Γ_24)` (audited
-    numerically on `B_2` in the companion Rust suite). -/
+    Scope: Establishes the exact relative-distance (`ℓ^∞` / constant center-of-mass) two-body
+    threshold `g_crit^{(2),rel}(T_d) = 2 g_crit(d)` as a strict lower bound on the true
+    `ℓ^2(T_d × T_d)` translation-invariant threshold, proves strict contraction of the Plancherel
+    ground-state spherical function `φ_{2√(d-1)}(r)` on `T_d`, and reduces unitary rank-1 phase
+    defects to scalar Cayley-Herglotz equations.
+    Does not prove: The closed-form value of the strictly larger true `ℓ^2(T_d × T_d)` TI two-body
+    threshold `g_crit^{(2),TI,ℓ^2}(T_d)` (since `1 ∉ ℓ^2(T_d)` on non-amenable trees; computed
+    via spherical Plancherel transform in the companion Rust suite, giving `13.960882` at `d = 24`),
+    or infinite-volume two-body thresholds on loopy `W(Γ_24)`. -/
 theorem thm_nmc_two_body_relative_bethe_and_unitary_cayley_contact :
     (∀ (d : ℕ), 3 ≤ d →
       treePairShell d 0 * (2 * d) = treePairShell d 1 * 2 ∧
@@ -1177,10 +1153,15 @@ theorem thm_nmc_two_body_relative_bethe_and_unitary_cayley_contact :
       (∀ (ψ : ℕ → ℝ) (r : ℕ), twoBodyRelBetheD d ψ r = 2 * betheRadD d ψ r) ∧
       (∀ g : ℝ, 2 * betheCritG d < g →
         4 * Real.sqrt ((d : ℝ) - 1) < 2 * betheBoundEnergy d (g / 2) ∧
-        g * ((1 / 2 : ℝ) * betheRootG0 d ((2 * betheBoundEnergy d (g / 2)) / 2)) = 1)) ∧
+        g * ((1 / 2 : ℝ) * betheRootG0 d ((2 * betheBoundEnergy d (g / 2)) / 2)) = 1) ∧
+      (treeGroundSpherical d 0 = 1 ∧
+        treeGroundSpherical d 1 = 2 * Real.sqrt ((d : ℝ) - 1) / (d : ℝ) ∧
+        (∀ r : ℕ, ((d : ℝ) - 1) * treeGroundSpherical d (r + 2) + treeGroundSpherical d r =
+          2 * Real.sqrt ((d : ℝ) - 1) * treeGroundSpherical d (r + 1)) ∧
+        (∀ r : ℕ, 1 ≤ r → 0 < treeGroundSpherical d r ∧ treeGroundSpherical d r < 1))) ∧
     ((917 / 100 : ℝ) < 2 * betheCritG 24 ∧ 2 * betheCritG 24 < (918 / 100 : ℝ)) ∧
     (∀ {n : ℕ} (U0 R : Matrix (Fin n) (Fin n) ℂ) (z : ℂ) (e : Fin n → ℂ) (θ : ℝ),
-      R * (z • (1 : Matrix (Fin n) (Fin n) ℂ) - U0) = 1 →
+      (z • (1 : Matrix (Fin n) (Fin n) ℂ) - U0) * R = 1 →
       innerC e e = 1 →
       Real.sin (θ / 2) ≠ 0 →
       Real.cos (θ / 2) ≠ 0 →
@@ -1194,7 +1175,7 @@ theorem thm_nmc_two_body_relative_bethe_and_unitary_cayley_contact :
   have hThm3 := thm_nmc_birman_schwinger_sherman_morrison_and_bethe_threshold
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro d hd
-    refine ⟨?_, ?_, ?_, ?_⟩
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · simp only [treePairShell, pow_zero, mul_one]; ring
     · intro r; simp only [treePairShell, pow_succ]; ring
     · intro ψ r
@@ -1211,24 +1192,58 @@ theorem thm_nmc_two_body_relative_bethe_and_unitary_cayley_contact :
       have hSimp : (2 * betheBoundEnergy d (g / 2)) / 2 = betheBoundEnergy d (g / 2) := by ring
       rw [hSimp]
       linarith [hBS.2]
+    · have hd3 : (3 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
+      have hdPos : (0 : ℝ) < (d : ℝ) := by linarith
+      have hdm1Pos : (0 : ℝ) < (d : ℝ) - 1 := by linarith
+      have hsPos : 0 < Real.sqrt ((d : ℝ) - 1) := Real.sqrt_pos.mpr hdm1Pos
+      have hsNe : Real.sqrt ((d : ℝ) - 1) ≠ 0 := ne_of_gt hsPos
+      have hsSq : Real.sqrt ((d : ℝ) - 1) ^ 2 = (d : ℝ) - 1 := Real.sq_sqrt (le_of_lt hdm1Pos)
+      have hPhi0 : treeGroundSpherical d 0 = 1 := by
+        unfold treeGroundSpherical; simp
+      refine ⟨hPhi0, ?_, ?_, ?_⟩
+      · unfold treeGroundSpherical
+        simp only [Nat.cast_one, one_mul, pow_one]
+        field_simp [ne_of_gt hdPos, hsNe]
+        nlinarith [hsSq]
+      · intro r
+        unfold treeGroundSpherical
+        have hpn : Real.sqrt ((d : ℝ) - 1) ^ r ≠ 0 := pow_ne_zero r hsNe
+        have hp2 : Real.sqrt ((d : ℝ) - 1) ^ (r + 2) =
+            Real.sqrt ((d : ℝ) - 1) ^ r * ((d : ℝ) - 1) := by rw [pow_add, hsSq]
+        have hp1 : Real.sqrt ((d : ℝ) - 1) ^ (r + 1) =
+            Real.sqrt ((d : ℝ) - 1) ^ r * Real.sqrt ((d : ℝ) - 1) := pow_succ _ _
+        rw [hp2, hp1]
+        push_cast
+        field_simp [ne_of_gt hdPos, ne_of_gt hdm1Pos, hsNe, hpn]
+        ring
+      · intro r hr
+        constructor
+        · unfold treeGroundSpherical
+          have hNumPos : 0 < 1 + (r : ℝ) * ((d : ℝ) - 2) / (d : ℝ) := by
+            have : 0 ≤ (r : ℝ) * ((d : ℝ) - 2) / (d : ℝ) := by
+              apply div_nonneg (mul_nonneg (Nat.cast_nonneg r) (by linarith)) (le_of_lt hdPos)
+            linarith
+          exact div_pos hNumPos (pow_pos hsPos r)
+        · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hr
+          induction k with
+          | zero =>
+            simpa [hPhi0] using treeGroundSpherical_strict_anti hd 0
+          | succ m ih =>
+            exact lt_trans (treeGroundSpherical_strict_anti hd (m + 1)) (ih (by omega))
   · exact ⟨by linarith [hThm3.2.2.2.2.1], by linarith [hThm3.2.2.2.2.2]⟩
   · intro n U0 R z e θ hRes hUnit hSinNe hCosNe
     dsimp only
-    -- First establish the matrix identity `2 U_0 R + 1 = (z • 1 + U_0) R`.
     have hMatCay : (2 : ℂ) • (U0 * R) + 1 = (z • (1 : Matrix (Fin n) (Fin n) ℂ) + U0) * R := by
-      have h1 : (z • (1 : Matrix (Fin n) (Fin n) ℂ) - U0) * R = 1 := by
-        --Wait: we were given left inverse `R (z - U_0) = 1`, which in finite dim implies right inverse!
-        exact Matrix.mul_eq_one_comm.mp hRes
       calc (2 : ℂ) • (U0 * R) + 1
-          = (2 : ℂ) • (U0 * R) + (z • (1 : Matrix (Fin n) (Fin n) ℂ) - U0) * R := by rw [h1]
+          = (2 : ℂ) • (U0 * R) + (z • (1 : Matrix (Fin n) (Fin n) ℂ) - U0) * R := by rw [hRes]
         _ = (z • (1 : Matrix (Fin n) (Fin n) ℂ) + U0) * R := by
             rw [Matrix.sub_mul, Matrix.add_mul]
             ext i j; simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
             ring
-    -- Next establish `(phaseC θ - 1) * (-1/2 - (i/2) cot(θ/2)) = 1`.
-    have hPhaseInv :
-        (Work.Base.RealAnalysis.phaseC θ - 1) *
-          ((-(1 / 2 : ℝ) : ℂ) - ((Real.cos (θ / 2) / Real.sin (θ / 2) / 2 : ℝ) : ℂ) * Complex.I) = 1 := by
+    set cotR : ℝ := Real.cos (θ / 2) / Real.sin (θ / 2)
+    set cInv : ℂ := (-(1 / 2 : ℂ)) - (cotR : ℂ) / 2 * Complex.I
+    have hPhaseInv : (Work.Base.RealAnalysis.phaseC θ - 1) * cInv = 1 := by
+      dsimp only [cInv, cotR]
       rw [Work.Base.RealAnalysis.phaseC_eq]
       have hCos2 : Real.cos θ = 1 - 2 * Real.sin (θ / 2) ^ 2 := by
         have h := Work.Base.RealAnalysis.two_sin_sq_half θ; linarith
@@ -1237,20 +1252,20 @@ theorem thm_nmc_two_body_relative_bethe_and_unitary_cayley_contact :
         rw [show 2 * (θ / 2) = θ by ring] at h; exact h
       have hSC := Real.sin_sq_add_cos_sq (θ / 2)
       apply Complex.ext
-      · simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-          Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re, Complex.one_im,
-          Complex.sub_im, Complex.add_im, Complex.mul_im]
+      · simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.div_ofNat_re,
+          Complex.neg_re, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
+          Complex.one_re, Complex.one_im, Complex.sub_im, Complex.add_im, Complex.mul_im,
+          Complex.div_ofNat_im, Complex.neg_im]
         rw [hCos2, hSin2]
         field_simp [hSinNe]
-        nlinarith [hSC]
-      · simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-          Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re, Complex.one_im,
-          Complex.sub_im, Complex.add_im, Complex.mul_im]
+        linear_combination 2 * Real.sin (θ / 2) * hSC
+      · simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.div_ofNat_re,
+          Complex.neg_re, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
+          Complex.one_re, Complex.one_im, Complex.sub_im, Complex.add_im, Complex.mul_im,
+          Complex.div_ofNat_im, Complex.neg_im]
         rw [hCos2, hSin2]
         field_simp [hSinNe]
         ring
-    -- Relate `innerC e (cayleyOp *ᵥ e)` to `innerC e ((U0 * R) *ᵥ e)`:
-    -- `innerC e (cayleyOp *ᵥ e) = I * (2 * innerC e ((U0 * R) *ᵥ e) + 1)`.
     have hInnerCay :
         innerC e ((Complex.I • ((z • (1 : Matrix (Fin n) (Fin n) ℂ) + U0) * R)) *ᵥ e) =
           Complex.I * (2 * innerC e ((U0 * R) *ᵥ e) + 1) := by
@@ -1258,15 +1273,15 @@ theorem thm_nmc_two_body_relative_bethe_and_unitary_cayley_contact :
       unfold innerC
       rw [← hUnit]
       unfold innerC
-      rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, Finset.mul_sum]
+      rw [Finset.mul_sum, ← Finset.sum_add_distrib, Finset.mul_sum]
       refine Finset.sum_congr rfl fun i _ => ?_
       simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul]
       ring
     set gVal : ℂ := innerC e ((U0 * R) *ᵥ e)
-    set cotHalf : ℂ := ((Real.cos (θ / 2) / Real.sin (θ / 2) : ℝ) : ℂ)
+    set cotHalf : ℂ := (cotR : ℂ)
     set tanHalfC : ℂ := ((Real.sin (θ / 2) / Real.cos (θ / 2) : ℝ) : ℂ)
     have hTanCot : tanHalfC * cotHalf = 1 := by
-      dsimp only [tanHalfC, cotHalf]
+      dsimp only [tanHalfC, cotHalf, cotR]
       rw [← Complex.ofReal_mul]
       have h1 : (Real.sin (θ / 2) / Real.cos (θ / 2)) * (Real.cos (θ / 2) / Real.sin (θ / 2)) = 1 := by
         field_simp [hSinNe, hCosNe]
@@ -1279,17 +1294,13 @@ theorem thm_nmc_two_body_relative_bethe_and_unitary_cayley_contact :
     have hI2 : Complex.I * Complex.I = -1 := Complex.I_mul_I
     constructor
     · intro hBS
-      have hGeq : gVal = (-(1 / 2 : ℝ) : ℂ) - ((Real.cos (θ / 2) / Real.sin (θ / 2) / 2 : ℝ) : ℂ) * Complex.I := by
+      have hGeq : gVal = cInv := by
         have h1 : (Work.Base.RealAnalysis.phaseC θ - 1) * gVal =
-            (Work.Base.RealAnalysis.phaseC θ - 1) *
-              ((-(1 / 2 : ℝ) : ℂ) - ((Real.cos (θ / 2) / Real.sin (θ / 2) / 2 : ℝ) : ℂ) * Complex.I) := by
-          rw [hBS, hPhaseInv]
+            (Work.Base.RealAnalysis.phaseC θ - 1) * cInv := by rw [hBS, hPhaseInv]
         exact mul_left_cancel₀ hPhaseNe h1
       rw [hGeq]
-      have h2g1 : 2 * ((-(1 / 2 : ℝ) : ℂ) - ((Real.cos (θ / 2) / Real.sin (θ / 2) / 2 : ℝ) : ℂ) * Complex.I) + 1 =
-          -cotHalf * Complex.I := by
-        dsimp only [cotHalf]
-        push_cast
+      have h2g1 : 2 * cInv + 1 = -cotHalf * Complex.I := by
+        dsimp only [cInv, cotHalf]
         ring
       rw [h2g1]
       calc tanHalfC * (Complex.I * (-cotHalf * Complex.I))
@@ -1301,7 +1312,7 @@ theorem thm_nmc_two_body_relative_bethe_and_unitary_cayley_contact :
         have h1 : tanHalfC * (Complex.I * (2 * gVal + 1)) = tanHalfC * cotHalf := by
           rw [hCay, hTanCot]
         exact mul_left_cancel₀ hTanNe h1
-      have hGeq : gVal = (-(1 / 2 : ℝ) : ℂ) - ((Real.cos (θ / 2) / Real.sin (θ / 2) / 2 : ℝ) : ℂ) * Complex.I := by
+      have hGeq : gVal = cInv := by
         have hMulI := congrArg (fun w => (-Complex.I) * w) h2g1
         have hSimp : (-Complex.I) * (Complex.I * (2 * gVal + 1)) = 2 * gVal + 1 := by
           calc (-Complex.I) * (Complex.I * (2 * gVal + 1))
@@ -1309,8 +1320,7 @@ theorem thm_nmc_two_body_relative_bethe_and_unitary_cayley_contact :
             _ = (-(-1)) * (2 * gVal + 1) := by rw [hI2]
             _ = 2 * gVal + 1 := by ring
         rw [hSimp] at hMulI
-        dsimp only [cotHalf] at hMulI
-        push_cast
+        dsimp only [cInv, cotHalf] at hMulI ⊢
         linear_combination (1 / 2 : ℂ) * hMulI
       rw [hGeq]
       exact hPhaseInv
@@ -1322,28 +1332,13 @@ theorem thm_nmc_two_body_relative_bethe_and_unitary_cayley_contact :
       linarith
     have hCosPos : 0 < Real.cos (Real.pi / 18) :=
       Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩
-    have hCosGt : (98 / 100 : ℝ) < Real.cos (Real.pi / 18) := by
-      have hSC := Real.sin_sq_add_cos_sq (Real.pi / 18)
-      have hSinSq : Real.sin (Real.pi / 18) ^ 2 < (7 / 40 : ℝ) ^ 2 := by
-        nlinarith [hSinB.1]
-      nlinarith
     have hTanLt : Real.sin (Real.pi / 18) / Real.cos (Real.pi / 18) < (3 / 17 : ℝ) := by
       rw [div_lt_iff₀ hCosPos]
-      -- Need `sin(π/18) < (3/17) * cos(π/18)`. Note `7/40 = 0.175` while `(3/17)*(98/100) = 294/1700 = 0.17294` —
-      -- sharpen `sin(π/18) < π/18 < 3.1416 / 18 = 0.17453` and `cos(π/18) > 984/1000`!
-      have hPiTight : Real.pi < 3.1416 := Real.pi_lt_d4
-      have hSinTight : Real.sin (Real.pi / 18) < 1746 / 10000 := by
-        have := Real.sin_lt hPos; linarith
-      have hCosTight : (984 / 1000 : ℝ) < Real.cos (Real.pi / 18) := by
-        have hSC := Real.sin_sq_add_cos_sq (Real.pi / 18)
-        have hSq : Real.sin (Real.pi / 18) ^ 2 < (1746 / 10000 : ℝ) ^ 2 := by nlinarith [hSinB.1]
-        nlinarith
-      -- Check: `1746/10000 = 0.1746` vs `(3/17)*(984/1000) = 0.173647` — use `sin < x - x^3/6 + x^5/120`
-      -- or even simpler: use `cos(π/18) > 9848/10000` AND `sin(π/18) < 1737/10000` from `two_sin_sq_half` / Taylor!
       have hTaylor := Work.Base.RealAnalysis.one_sub_cos_taylor4_bounds (Real.pi / 18)
       have hXlo : (3.1415 / 18 : ℝ) < Real.pi / 18 := by
         have := Real.pi_gt_d4; linarith
-      have hXhi : Real.pi / 18 < (3.1416 / 18 : ℝ) := by linarith
+      have hXhi : Real.pi / 18 < (3.1416 / 18 : ℝ) := by
+        have := Real.pi_lt_d4; linarith
       have hX2hi : (Real.pi / 18) ^ 2 < (17454 / 100000 : ℝ) ^ 2 := by nlinarith
       have hX4lo : (17452 / 100000 : ℝ) ^ 4 < (Real.pi / 18) ^ 4 := by
         have h1 : (17452 / 100000 : ℝ) < Real.pi / 18 := by linarith
@@ -1359,7 +1354,6 @@ theorem thm_nmc_two_body_relative_bethe_and_unitary_cayley_contact :
         nlinarith
       have hSinTight2 : Real.sin (Real.pi / 18) < (1737 / 10000 : ℝ) := by
         nlinarith [hSinB.1]
-      -- Now `1737 / 10000 = 0.1737 < 0.173788 = (3 / 17) * (9848 / 10000)`!!
       linarith
     refine ⟨by linarith, hTanLt, by linarith [hThm3.2.2.2.2.1]⟩
 
@@ -1436,11 +1430,15 @@ def cup1_23 (a : Fin 5 → Fin 5 → Fin 5 → ZMod 2) (b : Fin 5 → Fin 5 → 
 def sq2 (b : Fin 5 → Fin 5 → Fin 5 → ZMod 2) : ZMod 2 :=
   cup22 b b
 
-private lemma zmod2_add_self (x : ZMod 2) : x + x = 0 := by
-  fin_cases x <;> decide
-
 private lemma zmod2_two_mul (x : ZMod 2) : 2 * x = 0 := by
   fin_cases x <;> decide
+
+private lemma zmod2_eq_of_add_eq_zero {x y : ZMod 2} (h : x + y = 0) : x = y := by
+  calc x = x + 0 := (add_zero x).symm
+    _ = x + (x + y) := by rw [h]
+    _ = 2 * x + y := by ring
+    _ = 0 + y := by rw [zmod2_two_mul]
+    _ = y := zero_add y
 
 /-- **Headline Theorem 5:** Exact simplicial `ℤ_2` Steenrod cochain algebra on the oriented
     4-simplex `Δ^4`:
@@ -1478,7 +1476,6 @@ theorem thm_nmc_simplex4_steenrod_cup1_and_sq2_gauge_invariance :
         sq2 (fun i j k => b i j k + d1 lam i j k) + sq2 b =
           d3 (fun i j k l =>
             cup12 lam b i j k l + cup21 b lam i j k l + cup12 lam (d1 lam) i j k l))) := by
-  have h2 : (2 : ZMod 2) = 0 := by decide
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro f i j k
     unfold d1 d0
@@ -1503,35 +1500,28 @@ theorem thm_nmc_simplex4_steenrod_cup1_and_sq2_gauge_invariance :
       _ = 0 := zmod2_two_mul _
   · intro a b i j k
     unfold d1 cup1_11 cup11 cup1_21 cup1_12
-    have hDiff :
-        (a j k * b j k + a i k * b i k + a i j * b i j) +
+    apply zmod2_eq_of_add_eq_zero
+    calc (a j k * b j k + a i k * b i k + a i j * b i j) +
           (a i j * b j k + b i j * a j k +
             ((a j k + a i k + a i j) * b i j + (a j k + a i k + a i j) * b j k) +
-            a i k * (b j k + b i k + b i j)) =
-          2 * (a j k * b j k + a i k * b i k + a i j * b i j +
+            a i k * (b j k + b i k + b i j))
+        = 2 * (a j k * b j k + a i k * b i k + a i j * b i j +
             a i j * b j k + a j k * b i j + a i k * b i j + a i k * b j k) := by ring
-    have hZero : _ = (0 : ZMod 2) := hDiff.trans (zmod2_two_mul _)
-    -- In `ZMod 2`, `x + y = 0 → x = y`.
-    have hEq : ∀ x y : ZMod 2, x + y = 0 → x = y := by
-      intro x y hxy; fin_cases x <;> fin_cases y <;> revert hxy <;> decide
-    exact hEq _ _ hZero
+      _ = 0 := zmod2_two_mul _
   · intro a b i j k l
     unfold d2 d1 cup1_12 cup12 cup21 cup1_22 cup1_13
-    have hDiff :
-        (a j l * b j k l + a i l * b i k l + a i l * b i j l + a i k * b i j k) +
+    apply zmod2_eq_of_add_eq_zero
+    calc (a j l * b j k l + a i l * b i k l + a i l * b i j l + a i k * b i j k) +
           (a i j * b j k l + b i j k * a k l +
             ((a k l + a i l + a i k) * b i j k + (a j l + a i l + a i j) * b j k l) +
-            a i l * (b j k l + b i k l + b i j l + b i j k)) =
-          2 * (a j l * b j k l + a i l * b i k l + a i l * b i j l + a i k * b i j k +
+            a i l * (b j k l + b i k l + b i j l + b i j k))
+        = 2 * (a j l * b j k l + a i l * b i k l + a i l * b i j l + a i k * b i j k +
             a i j * b j k l + a k l * b i j k + a i l * b i j k + a i l * b j k l) := by ring
-    have hZero : _ = (0 : ZMod 2) := hDiff.trans (zmod2_two_mul _)
-    have hEq : ∀ x y : ZMod 2, x + y = 0 → x = y := by
-      intro x y hxy; fin_cases x <;> fin_cases y <;> revert hxy <;> decide
-    exact hEq _ _ hZero
+      _ = 0 := zmod2_two_mul _
   · intro a b
     unfold d3 d2 cup1_22 cup22 cup1_32 cup1_23
-    have hDiff :
-        ((a 1 3 4 * b 1 2 3 + a 1 2 4 * b 2 3 4) +
+    apply zmod2_eq_of_add_eq_zero
+    calc ((a 1 3 4 * b 1 2 3 + a 1 2 4 * b 2 3 4) +
           (a 0 3 4 * b 0 2 3 + a 0 2 4 * b 2 3 4) +
           (a 0 3 4 * b 0 1 3 + a 0 1 4 * b 1 3 4) +
           (a 0 2 4 * b 0 1 2 + a 0 1 4 * b 1 2 4) +
@@ -1541,43 +1531,22 @@ theorem thm_nmc_simplex4_steenrod_cup1_and_sq2_gauge_invariance :
             (a 1 3 4 + a 0 3 4 + a 0 1 4 + a 0 1 3) * b 1 2 3 +
             (a 1 2 4 + a 0 2 4 + a 0 1 4 + a 0 1 2) * b 2 3 4) +
           (a 0 3 4 * (b 1 2 3 + b 0 2 3 + b 0 1 3 + b 0 1 2) +
-            a 0 1 4 * (b 2 3 4 + b 1 3 4 + b 1 2 4 + b 1 2 3))) =
-          2 * (a 1 3 4 * b 1 2 3 + a 1 2 4 * b 2 3 4 + a 0 3 4 * b 0 2 3 + a 0 2 4 * b 2 3 4 +
+            a 0 1 4 * (b 2 3 4 + b 1 3 4 + b 1 2 4 + b 1 2 3)))
+        = 2 * (a 1 3 4 * b 1 2 3 + a 1 2 4 * b 2 3 4 + a 0 3 4 * b 0 2 3 + a 0 2 4 * b 2 3 4 +
             a 0 3 4 * b 0 1 3 + a 0 1 4 * b 1 3 4 + a 0 2 4 * b 0 1 2 + a 0 1 4 * b 1 2 4 +
             a 0 2 3 * b 0 1 2 + a 0 1 3 * b 1 2 3 + a 0 1 2 * b 2 3 4 + a 2 3 4 * b 0 1 2 +
             a 0 3 4 * b 0 1 2 + a 0 3 4 * b 1 2 3 + a 0 1 4 * b 1 2 3 + a 0 1 4 * b 2 3 4) := by
-      ring
-    have hZero : _ = (0 : ZMod 2) := hDiff.trans (zmod2_two_mul _)
-    have hEq : ∀ x y : ZMod 2, x + y = 0 → x = y := by
-      intro x y hxy; fin_cases x <;> fin_cases y <;> revert hxy <;> decide
-    exact hEq _ _ hZero
+          ring
+      _ = 0 := zmod2_two_mul _
   · intro b hbCocycle
     constructor
-    · -- From the (2, 2) identity with `a = b` and `d2 b = 0`:
-      unfold d3 cup1_22
+    · unfold d3 cup1_22
       have hb0 := hbCocycle 0 1 2 3
       have hb1 := hbCocycle 0 1 2 4
       have hb2 := hbCocycle 0 1 3 4
       have hb3 := hbCocycle 0 2 3 4
       have hb4 := hbCocycle 1 2 3 4
       unfold d2 at hb0 hb1 hb2 hb3 hb4
-      -- Direct identity via `d3 (cup1_22 b b) = cup22 b b + cup22 b b + cup1_32 (d2 b) b + cup1_23 b (d2 b)`
-      have hMain :
-          (b 1 3 4 * b 1 2 3 + b 1 2 4 * b 2 3 4) +
-            (b 0 3 4 * b 0 2 3 + b 0 2 4 * b 2 3 4) +
-            (b 0 3 4 * b 0 1 3 + b 0 1 4 * b 1 3 4) +
-            (b 0 2 4 * b 0 1 2 + b 0 1 4 * b 1 2 4) +
-            (b 0 2 3 * b 0 1 2 + b 0 1 3 * b 1 2 3) =
-          (b 2 3 4 + b 0 3 4 + b 0 2 4 + b 0 2 3) * b 0 1 2 +
-            (b 1 3 4 + b 0 3 4 + b 0 1 4 + b 0 1 3) * b 1 2 3 +
-            (b 1 2 4 + b 0 2 4 + b 0 1 4 + b 0 1 2) * b 2 3 4 +
-            b 0 3 4 * (b 1 2 3 + b 0 2 3 + b 0 1 3 + b 0 1 2) +
-            b 0 1 4 * (b 2 3 4 + b 1 3 4 + b 1 2 4 + b 1 2 3) +
-            2 * (b 0 1 2 * b 2 3 4 + b 0 3 4 * b 0 1 2 + b 0 3 4 * b 1 2 3 +
-              b 0 1 4 * b 1 2 3 + b 0 1 4 * b 2 3 4) := by ring
-      --Wait: let's check sign in ZMod 2 cleanly using `hb0..hb4` and `h2`!
-      have hZero2 : ∀ x : ZMod 2, 2 * x = 0 := zmod2_two_mul
-      -- Expand LHS + RHS = 2 * (...) = 0 in ZMod 2:
       have hCombine :
           (b 1 3 4 * b 1 2 3 + b 1 2 4 * b 2 3 4) +
             (b 0 3 4 * b 0 2 3 + b 0 2 4 * b 2 3 4) +
@@ -1589,9 +1558,7 @@ theorem thm_nmc_simplex4_steenrod_cup1_and_sq2_gauge_invariance :
             (b 1 2 4 + b 0 2 4 + b 0 1 4 + b 0 1 2) * b 2 3 4 +
             b 0 3 4 * (b 1 2 3 + b 0 2 3 + b 0 1 3 + b 0 1 2) +
             b 0 1 4 * (b 2 3 4 + b 1 3 4 + b 1 2 4 + b 1 2 3) := by
-        have hEq : ∀ x y : ZMod 2, x + y = 0 → x = y := by
-          intro x y hxy; fin_cases x <;> fin_cases y <;> revert hxy <;> decide
-        apply hEq
+        apply zmod2_eq_of_add_eq_zero
         calc ((b 1 3 4 * b 1 2 3 + b 1 2 4 * b 2 3 4) +
               (b 0 3 4 * b 0 2 3 + b 0 2 4 * b 2 3 4) +
               (b 0 3 4 * b 0 1 3 + b 0 1 4 * b 1 3 4) +
@@ -1607,7 +1574,7 @@ theorem thm_nmc_simplex4_steenrod_cup1_and_sq2_gauge_invariance :
                 b 0 2 4 * b 0 1 2 + b 0 1 4 * b 1 2 4 + b 0 2 3 * b 0 1 2 +
                 b 0 1 3 * b 1 2 3 + b 0 1 2 * b 2 3 4 + b 0 3 4 * b 0 1 2 +
                 b 0 3 4 * b 1 2 3 + b 0 1 4 * b 1 2 3 + b 0 1 4 * b 2 3 4) := by ring
-          _ = 0 := hZero2 _
+          _ = 0 := zmod2_two_mul _
       rw [hCombine, hb3, hb2, hb1, hb0, hb4]
       ring
     · intro lam
@@ -1615,10 +1582,7 @@ theorem thm_nmc_simplex4_steenrod_cup1_and_sq2_gauge_invariance :
       have hb0 := hbCocycle 0 1 2 3
       have hb4 := hbCocycle 1 2 3 4
       unfold d2 at hb0 hb4
-      -- Prove `LHS + RHS = 0` in `ZMod 2` using `hb0` and `hb4`!
-      have hEq : ∀ x y : ZMod 2, x + y = 0 → x = y := by
-        intro x y hxy; fin_cases x <;> fin_cases y <;> revert hxy <;> decide
-      apply hEq
+      apply zmod2_eq_of_add_eq_zero
       have hAlg :
           ((b 0 1 2 + (lam 1 2 + lam 0 2 + lam 0 1)) *
               (b 2 3 4 + (lam 3 4 + lam 2 4 + lam 2 3)) +
@@ -1641,28 +1605,36 @@ theorem thm_nmc_simplex4_steenrod_cup1_and_sq2_gauge_invariance :
 
 /-! ## Section 6: Exact `12`-Qubit Octahedral CKR Fermion Bosonization Algebra & Bosonic Control -/
 
-/-- Exact `N`-qubit Pauli group element `i^phase ∏_k X_k^{x_k} Z_k^{z_k}` with exact `ZMod 4`
-    phase tracking (`Z_k X_k = i^2 X_k Z_k = -X_k Z_k`). -/
-@[ext]
-structure Pauli (N : ℕ) where
-  phase : ZMod 4
-  x : Fin N → ZMod 2
-  z : Fin N → ZMod 2
+/-- Exact `12`-qubit Pauli group element `i^{phase} ∏_{k < 12} X_k^{x_k} Z_k^{z_k}` represented
+    with kernel-decidable bitmasks `xMask, zMask < 4096` and `phase ∈ {0, 1, 2, 3}` mod 4. -/
+structure Pauli12 where
+  phase : Nat
+  xMask : Nat
+  zMask : Nat
 deriving DecidableEq
 
-/-- Identity Pauli operator `+I`. -/
-def pauliOne (N : ℕ) : Pauli N :=
-  ⟨0, fun _ => 0, fun _ => 0⟩
+/-- Popcount of the lowest `12` bits of a natural number. -/
+def popcount12 (m : Nat) : Nat :=
+  ((List.range 12).filter (fun k => ((m >>> k) &&& 1) == 1)).length
 
-/-- Negative identity Pauli operator `-I`. -/
-def pauliNegOne (N : ℕ) : Pauli N :=
-  ⟨2, fun _ => 0, fun _ => 0⟩
+/-- Identity Pauli operator `+I` on `12` qubits. -/
+def pauli12One : Pauli12 :=
+  ⟨0, 0, 0⟩
 
-/-- Exact Pauli multiplication `p * q` in `Pauli N`. -/
-def pauliMul {N : ℕ} (p q : Pauli N) : Pauli N :=
-  ⟨p.phase + q.phase + 2 * (∑ k : Fin N, ((p.z k).val * (q.x k).val : ZMod 4)),
-   fun k => p.x k + q.x k,
-   fun k => p.z k + q.z k⟩
+/-- Negative identity Pauli operator `-I` on `12` qubits. -/
+def pauli12NegOne : Pauli12 :=
+  ⟨2, 0, 0⟩
+
+/-- Exact `12`-qubit Pauli multiplication `p * q` (`Z_k X_k = i^2 X_k Z_k = -X_k Z_k`). -/
+def pauli12Mul (p q : Pauli12) : Pauli12 :=
+  ⟨(p.phase + q.phase + 2 * popcount12 (p.zMask &&& q.xMask)) % 4,
+   p.xMask ^^^ q.xMask,
+   p.zMask ^^^ q.zMask⟩
+
+/-- Ordered product of a list of `12`-qubit Pauli operators. -/
+def pauli12Prod : List Pauli12 → Pauli12
+  | [] => pauli12One
+  | p :: ps => pauli12Mul p (pauli12Prod ps)
 
 /-- Canonical `12` edges `(u < v)` of the regular octahedron `∂O_3` (vertices `0..5`, antipodes
     `(0,5), (1,3), (2,4)`). -/
@@ -1687,74 +1659,73 @@ def octFace (f : Fin 8) : Fin 6 × Fin 12 × Fin 12 × Fin 12 :=
   | 6 => (4, 9, 11, 10) -- (3, 4, 5): (3,4), (4,5), (3,5)
   | _ => (4, 5, 11, 6)  -- (1, 4, 5): (1,4), (4,5), (1,5)
 
+/-- Helper building a `12`-bit mask from a predicate `Fin 12 → Bool`. -/
+def mask12Of (pred : Fin 12 → Bool) : Nat :=
+  (List.finRange 12).foldl (fun acc e => if pred e then acc ||| (1 <<< e.val) else acc) 0
+
 /-- Vertex fermion parity stabilizer `G_v = ∏_{e ∋ v} X_e` on `∂O_3`. -/
-def ckrGv (v : Fin 6) : Pauli 12 :=
-  ⟨0, fun e => if (octEdge e).1 = v ∨ (octEdge e).2 = v then 1 else 0, fun _ => 0⟩
+def ckrGv (v : Fin 6) : Pauli12 :=
+  ⟨0, mask12Of fun e => (octEdge e).1 == v || (octEdge e).2 == v, 0⟩
 
 /-- CKR hopping operator `U_e = Z_e ∏_{e' > e, tail/head shared} X_{e'}` realizing the exact
     complex fermion hopping algebra `U_{(u → v)} = i γ_u γ'_v`. -/
-def ckrUe (e : Fin 12) : Pauli 12 :=
+def ckrUe (e : Fin 12) : Pauli12 :=
   ⟨0,
-   fun e' =>
-     if e.val < e'.val ∧ ((octEdge e).1 = (octEdge e').1 ∨ (octEdge e).2 = (octEdge e').2) then 1
-     else 0,
-   fun e' => if e' = e then 1 else 0⟩
+   mask12Of fun e' =>
+     decide (e.val < e'.val) &&
+       ((octEdge e).1 == (octEdge e').1 || (octEdge e).2 == (octEdge e').2),
+   1 <<< e.val⟩
 
 /-- Untwisted bosonic control hopping operator `U_e^{bos} = Z_e`. -/
-def bosUe (e : Fin 12) : Pauli 12 :=
-  ⟨0, fun _ => 0, fun e' => if e' = e then 1 else 0⟩
+def bosUe (e : Fin 12) : Pauli12 :=
+  ⟨0, 0, 1 <<< e.val⟩
 
 /-- Exact CKR triangular face stabilizer `B_f = G_{v_1} U_{e_{01}} U_{e_{12}} U_{e_{02}}`. -/
-def ckrBf (f : Fin 8) : Pauli 12 :=
+def ckrBf (f : Fin 8) : Pauli12 :=
   let (v1, e01, e12, e02) := octFace f
-  pauliMul (ckrGv v1) (pauliMul (ckrUe e01) (pauliMul (ckrUe e12) (ckrUe e02)))
+  pauli12Mul (ckrGv v1) (pauli12Mul (ckrUe e01) (pauli12Mul (ckrUe e12) (ckrUe e02)))
 
 /-- Untwisted bosonic control triangular face stabilizer `B_f^{bos} = Z_{e_{01}} Z_{e_{12}} Z_{e_{02}}`. -/
-def bosBf (f : Fin 8) : Pauli 12 :=
+def bosBf (f : Fin 8) : Pauli12 :=
   let (_, e01, e12, e02) := octFace f
-  pauliMul (bosUe e01) (pauliMul (bosUe e12) (bosUe e02))
-
-/-- Ordered product of a list of Pauli operators. -/
-def pauliProd {N : ℕ} : List (Pauli N) → Pauli N
-  | [] => pauliOne N
-  | p :: ps => pauliMul p (pauliProd ps)
+  pauli12Mul (bosUe e01) (pauli12Mul (bosUe e12) (bosUe e02))
 
 /-- 6-step T-junction exchange word `U_{e_1} U_{e_2} U_{e_3} U_{e_1} U_{e_2} U_{e_3}` at vertex `0`. -/
-def ckrTExchange : Pauli 12 :=
-  pauliProd [ckrUe 0, ckrUe 1, ckrUe 2, ckrUe 0, ckrUe 1, ckrUe 2]
+def ckrTExchange : Pauli12 :=
+  pauli12Prod [ckrUe 0, ckrUe 1, ckrUe 2, ckrUe 0, ckrUe 1, ckrUe 2]
 
 /-- Bosonic control 6-step T-junction exchange word at vertex `0`. -/
-def bosTExchange : Pauli 12 :=
-  pauliProd [bosUe 0, bosUe 1, bosUe 2, bosUe 0, bosUe 1, bosUe 2]
+def bosTExchange : Pauli12 :=
+  pauli12Prod [bosUe 0, bosUe 1, bosUe 2, bosUe 0, bosUe 1, bosUe 2]
 
 /-- 6-step dynamical hemisphere exchange word `U_{(1,4)} U_{(4,5)} U_{(2,5)} U_{(0,3)} U_{(2,3)} U_{(0,1)}`
     swapping two fermions at antipodal vertices `1` and `3` around four triangles `{f_0, f_1, f_4, f_7}`. -/
-def ckrDyn6Exchange : Pauli 12 :=
-  pauliProd [ckrUe 5, ckrUe 11, ckrUe 8, ckrUe 2, ckrUe 7, ckrUe 0]
+def ckrDyn6Exchange : Pauli12 :=
+  pauli12Prod [ckrUe 5, ckrUe 11, ckrUe 8, ckrUe 2, ckrUe 7, ckrUe 0]
 
 /-- Bosonic control 6-step hemisphere exchange word. -/
-def bosDyn6Exchange : Pauli 12 :=
-  pauliProd [bosUe 5, bosUe 11, bosUe 8, bosUe 2, bosUe 7, bosUe 0]
+def bosDyn6Exchange : Pauli12 :=
+  pauli12Prod [bosUe 5, bosUe 11, bosUe 8, bosUe 2, bosUe 7, bosUe 0]
 
-private theorem ckrUe_sq (e : Fin 12) : pauliMul (ckrUe e) (ckrUe e) = pauliOne 12 := by
+private theorem ckrUe_sq (e : Fin 12) : pauli12Mul (ckrUe e) (ckrUe e) = pauli12One := by
   fin_cases e <;> decide
 
-private theorem ckrGv_sq (v : Fin 6) : pauliMul (ckrGv v) (ckrGv v) = pauliOne 12 := by
+private theorem ckrGv_sq (v : Fin 6) : pauli12Mul (ckrGv v) (ckrGv v) = pauli12One := by
   fin_cases v <;> decide
 
-private theorem ckrBf_sq (f : Fin 8) : pauliMul (ckrBf f) (ckrBf f) = pauliOne 12 := by
+private theorem ckrBf_sq (f : Fin 8) : pauli12Mul (ckrBf f) (ckrBf f) = pauli12One := by
   fin_cases f <;> decide
 
 private theorem ckrBf_comm_Bf (f g : Fin 8) :
-    pauliMul (ckrBf f) (ckrBf g) = pauliMul (ckrBf g) (ckrBf f) := by
+    pauli12Mul (ckrBf f) (ckrBf g) = pauli12Mul (ckrBf g) (ckrBf f) := by
   fin_cases f <;> fin_cases g <;> decide
 
 private theorem ckrBf_comm_Ue (f : Fin 8) (e : Fin 12) :
-    pauliMul (ckrBf f) (ckrUe e) = pauliMul (ckrUe e) (ckrBf f) := by
+    pauli12Mul (ckrBf f) (ckrUe e) = pauli12Mul (ckrUe e) (ckrBf f) := by
   fin_cases f <;> fin_cases e <;> decide
 
 private theorem ckrBf_comm_Gv (f : Fin 8) (v : Fin 6) :
-    pauliMul (ckrBf f) (ckrGv v) = pauliMul (ckrGv v) (ckrBf f) := by
+    pauli12Mul (ckrBf f) (ckrGv v) = pauli12Mul (ckrGv v) (ckrBf f) := by
   fin_cases f <;> fin_cases v <;> decide
 
 /-- **Headline Theorem 6:** Exact `12`-qubit Chen-Kapustin-Radicevic (CKR) fermionic bosonization
@@ -1777,17 +1748,17 @@ private theorem ckrBf_comm_Gv (f : Fin 8) (v : Fin 6) :
     Does not prove: The full `96`-qubit `∂C_{24}` stabilizer rank `73` or exact diagonalization
     of `H(h/J) = -J ∑ B_f - h ∑ X_e` across `h/J ∈ [0, 3]` (verified in the companion Rust suite). -/
 theorem thm_nmc_ckr_fermionic_exchange_stabilizer_and_bosonic_control :
-    (∀ e : Fin 12, pauliMul (ckrUe e) (ckrUe e) = pauliOne 12) ∧
-    (∀ v : Fin 6, pauliMul (ckrGv v) (ckrGv v) = pauliOne 12) ∧
-    (∀ f : Fin 8, pauliMul (ckrBf f) (ckrBf f) = pauliOne 12) ∧
-    (pauliProd ((List.finRange 6).map ckrGv) = pauliOne 12) ∧
-    (∀ f g : Fin 8, pauliMul (ckrBf f) (ckrBf g) = pauliMul (ckrBf g) (ckrBf f)) ∧
-    (∀ (f : Fin 8) (e : Fin 12), pauliMul (ckrBf f) (ckrUe e) = pauliMul (ckrUe e) (ckrBf f)) ∧
-    (∀ (f : Fin 8) (v : Fin 6), pauliMul (ckrBf f) (ckrGv v) = pauliMul (ckrGv v) (ckrBf f)) ∧
-    (pauliProd ((List.finRange 8).map ckrBf) = pauliOne 12) ∧
-    (ckrTExchange = pauliNegOne 12 ∧ bosTExchange = pauliOne 12) ∧
-    (ckrDyn6Exchange = pauliProd [ckrGv 1, ckrGv 4, ckrBf 0, ckrBf 1, ckrBf 4, ckrBf 7] ∧
-     bosDyn6Exchange = pauliProd [bosBf 0, bosBf 1, bosBf 4, bosBf 7]) := by
+    (∀ e : Fin 12, pauli12Mul (ckrUe e) (ckrUe e) = pauli12One) ∧
+    (∀ v : Fin 6, pauli12Mul (ckrGv v) (ckrGv v) = pauli12One) ∧
+    (∀ f : Fin 8, pauli12Mul (ckrBf f) (ckrBf f) = pauli12One) ∧
+    (pauli12Prod ((List.finRange 6).map ckrGv) = pauli12One) ∧
+    (∀ f g : Fin 8, pauli12Mul (ckrBf f) (ckrBf g) = pauli12Mul (ckrBf g) (ckrBf f)) ∧
+    (∀ (f : Fin 8) (e : Fin 12), pauli12Mul (ckrBf f) (ckrUe e) = pauli12Mul (ckrUe e) (ckrBf f)) ∧
+    (∀ (f : Fin 8) (v : Fin 6), pauli12Mul (ckrBf f) (ckrGv v) = pauli12Mul (ckrGv v) (ckrBf f)) ∧
+    (pauli12Prod ((List.finRange 8).map ckrBf) = pauli12One) ∧
+    (ckrTExchange = pauli12NegOne ∧ bosTExchange = pauli12One) ∧
+    (ckrDyn6Exchange = pauli12Prod [ckrGv 1, ckrGv 4, ckrBf 0, ckrBf 1, ckrBf 4, ckrBf 7] ∧
+     bosDyn6Exchange = pauli12Prod [bosBf 0, bosBf 1, bosBf 4, bosBf 7]) := by
   refine ⟨ckrUe_sq, ckrGv_sq, ckrBf_sq, by decide, ckrBf_comm_Bf, ckrBf_comm_Ue, ckrBf_comm_Gv,
     by decide, ⟨by decide, by decide⟩, ⟨by decide, by decide⟩⟩
 

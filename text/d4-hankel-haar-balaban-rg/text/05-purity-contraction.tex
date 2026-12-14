@@ -1,0 +1,98 @@
+\section{Four-Dimensional Recursive Purity Doubling}\label{sec:purity}
+
+While strong-coupling cluster expansions certify exponential decay for small $\beta$ and Balaban's small-field step controls fluctuations for large $\beta$, closing a non-perturbative mass gap from finite-volume data requires a scale-doubling criterion: a finite-volume observable $\Delta^{(4)}(n)$ whose smallness at a single accessible scale $n_0$ forces doubly-exponential decay $\Delta^{(4)}(2^k n_0) \to 0$ across all larger volumes. Here we prove the exact doubly-exponential contraction recursion, derive the four-dimensional boundary-gluing constants $734$ (sharp $\kappa = 2$) and $1468$ (coarse $\kappa = 4$) alongside exact $D_4$ 24-cell hyperplane reflection combinatorics from first principles, audit massive versus gapless transfer matrices in four dimensions, and formalize the exact intermediate-coupling crossover boundary.
+
+\subsection{Doubly-Exponential Contraction and First-Principles \texorpdfstring{$367\kappa$}{367 kappa} Combinatorics}
+
+Consider a reflection-positive lattice field theory with positive transfer matrix $T_L$ across a slab of thickness $L$, normalized by its largest eigenvalue $\mu_0 = 1$ with subleading spectral sum $s(L) = \sum_{j \ge 1} \mu_j^L \ge 0$. Under doubling $L \mapsto 2L$, the spectral sum squares subadditively ($s(2L) \le s(L)^2$), and the one-dimensional purity defect
+\[
+p(L) = 2\log(1 + s(L)) - \log(1 + s(2L))
+\]
+measures the deviation of the slab from a rank-one vacuum projector. In four dimensions, doubling a hypercube or orthogonal $D_4$ slab of side $n$ to side $2n$ glues $16$ blocks along four sequential coordinate doublings (eight pairs along axis $0$, four pairs along axis $1$, two pairs along axis $2$, and one final pair along axis $3$). If each one-dimensional gluing step obeys $q_j \le \kappa y_{j-1}^2$ with cumulative boundary defect $y_j \le 2 y_{j-1} + q_j$ ($y_0 = x = \Delta^{(4)}(n)$), the total four-dimensional defect $\Delta^{(4)}(2n) \le 8 q_1 + 4 q_2 + 2 q_3 + q_4$ contracts quadratically whenever $49\kappa x \le 1$.
+
+\begin{theorem}[Recursive Purity Doubling and Gluing Constants]\label{thm:purity}
+The following analytic and combinatorial theorems hold unconditionally:
+\begin{enumerate}
+\item \emph{Doubly-exponential recursive contraction.} For any constant $C > 0$ and any sequence $\Delta : \mathbb{N} \to \mathbb{R}_{\ge 0}$ obeying $\Delta_{k+1} \le C \Delta_k^2$ for all $k \in \mathbb{N}$,
+\[
+C \Delta_k \le (C \Delta_0)^{2^k}
+\qquad
+\text{for all } k \in \mathbb{N}.
+\]
+In particular, whenever $C \Delta_0 \le 1/2$, every scale $k$ obeys $\Delta_k \le \frac{1}{C}\bigl(\frac{1}{2}\bigr)^{2^k} \to 0$ doubly-exponentially as $k \to \infty$.
+\item \emph{Sharp one-dimensional spectral-squaring bound ($\kappa = 2$).} For all real $0 \le s \le 1/4$ and $0 \le s_2 \le s^2$, setting $p_1 = 2\log(1 + s) - \log(1 + s_2)$ and $p_2 \le 2\log(1 + s_2)$ implies
+\[
+s \le p_1,
+\qquad
+p_2 \le 2 p_1^2.
+\]
+\item \emph{Unified four-dimensional boundary-gluing derivation ($367\kappa$).} For any $\kappa > 0$ and $x \ge 0$ satisfying $49\kappa x \le 1$, any four-stage gluing cascade $q_1 \le \kappa x^2$, $y_1 \le 2x + q_1$, $q_2 \le \kappa y_1^2$, $y_2 \le 2y_1 + q_2$, $q_3 \le \kappa y_2^2$, $y_3 \le 2y_2 + q_3$, $q_4 \le \kappa y_3^2$ (with $y_j \ge 0$) satisfies
+\[
+8 q_1 + 4 q_2 + 2 q_3 + q_4 \le (8 \cdot 1 + 4 \cdot 9 + 2 \cdot 49 + 1 \cdot 225)\,\kappa x^2 = 367\,\kappa\, x^2.
+\]
+Setting $\kappa = 2$ (Part~(2)) yields the sharp constant $C_{\mathrm{sharp}} = 734$ on $x \le 1/98$, whereas setting $\kappa = 4$ yields the coarse constant $C_{\mathrm{coarse}} = 1468$ on $x \le 1/196$.
+\item \emph{Exact $D_4$ 24-cell site-hyperplane reflection combinatorics.} Exhaustive verification over the $24$ roots $\Phi(D_4)$ establishes that every $D_4$ site on the reflection hyperplane $x_0 = k$ has exactly $6$ forward links ($r_0 = +1$), $6$ backward links ($r_0 = -1$), and $12$ in-plane links ($r_0 = 0$), and that zero elementary triangles cross $x_0 = k$: for every pair $a, b \in \Phi(D_4)$ with $a \cdot b = 1$,
+\[
+\max(0, a_0, b_0) - \min(0, a_0, b_0) \le 1.
+\]
+Consequently, orthogonal four-axis slab doubling on $D_4$ inherits the exact same constant $734$ (or $1468$) as $\mathbb{Z}^4$, whereas naive three-frame 24-cell facet gluing ($24$ facets versus $8$ hypercube facets, ratio $24/8 = 3$) inflates the constant to $2202$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) proceeds by induction on $k$: $C\Delta_{m+1} \le (C\Delta_m)^2 \le ((C\Delta_0)^{2^m})^2 = (C\Delta_0)^{2^{m+1}}$, and for $C\Delta_0 \le 1/2$, choosing $K > 1/(C\varepsilon)$ gives $k < 2^k < 2^{2^k}$ and $\Delta_k \le (C \cdot 2^{2^k})^{-1} < \varepsilon$ for all $k \ge K$. For Part~(2), $f(t) = 2\log(1+t) - \log(1+t^2) - t$ satisfies $f(0) = 0$ and
+\[
+f'(t) = \frac{1 - 3t - t^2 - t^3}{(1 + t)(1 + t^2)} \ge \frac{11/64}{(1+t)(1+t^2)} > 0
+\qquad
+\text{for all } t \in [0, 1/4],
+\]
+giving $s \le 2\log(1+s) - \log(1+s^2) \le p_1$ and $p_2 \le 2\log(1+s_2) \le 2 s_2 \le 2 s^2 \le 2 p_1^2$. (Note that $f(1) = \log 2 - 1 < 0$, so the sharp interval $s \le 1/4$ is strictly tighter than $s \le 1$ yet contains the entire 4D contraction domain $x \le 1/98$.) For Part~(3), $49\kappa x \le 1$ yields sequentially $q_1 \le x \Rightarrow y_1 \le 3x$, $q_2 \le 9\kappa x^2 \le x \Rightarrow y_2 \le 7x$, $q_3 \le 49\kappa x^2 \le x \Rightarrow y_3 \le 15x$, and $q_4 \le 225\kappa x^2$, summing to $(8 + 36 + 98 + 225)\kappa x^2 = 367\kappa x^2$. Part~(4) is checked exhaustively over all $24$ roots and all $24 \times 24$ pairs in Lean~4.
+\end{proof}
+
+\subsection{Live Four-Dimensional Transfer-Matrix Audit and Intermediate-Coupling Scope Boundary}
+
+We audit the four-dimensional purity defect $\Delta^{(4)}(n)$ across $n \in \{2, 4, 8, 16\}$ directly on massive reflection-positive scalar transfer matrices on $D_4$ and $\mathbb{Z}^4$ at bare mass $m = 2.60$ (exact one-particle gap $\omega_0 = 2.15690$), paired against two gapless negative controls: the scale-invariant critical model $\Delta_{\mathrm{crit}}(n) = 16\log(1 + e^{-1/n}) - \log(1 + e^{-2/n})$ and a regulated massless $D_4$ lattice transfer matrix.
+
+\begin{table}[htb]
+\centering
+\caption{Live four-dimensional transfer-matrix purity $\Delta^{(4)}(n)$ across $n \in \{2, 4, 8, 16\}$ for massive $D_4$ and $\mathbb{Z}^4$ ($m = 2.60$, $\omega_0 = 2.15690$) versus gapless critical and regulated massless $D_4$ negative controls.}\label{tab:purity}
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+Scale $n$ & $D_4$ $\Delta^{(4)}(n)$ & $\mathbb{Z}^4$ $\Delta^{(4)}(n)$ & $D_4$ Ratio $/ 734\Delta^2$ & $\mathbb{Z}^4$ Ratio $/ 734\Delta^2$ & Gapless $\Delta_{\mathrm{crit}}(n)$ & Massless $D_4$ $\Delta(n)$ \\
+\midrule
+$2$  & $3.94748$ & $2.74028$ & \text{--} & \text{--} & $7.27197$ & $39.92697$ \\
+$4$  & $0.23666$ & $0.12108$ & \text{--} & \text{--} & $8.74095$ & $36.04985$ \\
+$8$  & $1.2607 \times 10^{-4}$ & $4.8570 \times 10^{-5}$ & \text{--} & \text{--} & $9.54565$ & $29.67390$ \\
+$16$ & $7.7704 \times 10^{-12}$ & $3.1156 \times 10^{-12}$ & $6.66 \times 10^{-7}$ & $1.80 \times 10^{-6}$ & $9.96557$ & $28.75775$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:purity} and Figure~\ref{fig:balaban-purity}(b) confirm that once the massive systems enter the contraction basin at $n = 8$ ($\Delta^{(4)}(8) < 1/734 \approx 1.36 \times 10^{-3}$), doubling to $n = 16$ collapses $\Delta^{(4)}(16)$ to $7.77 \times 10^{-12}$ on $D_4$ (below the $734\,\Delta(8)^2 = 1.17 \times 10^{-5}$ ceiling by factor $6.66 \times 10^{-7}$) and $3.12 \times 10^{-12}$ on $\mathbb{Z}^4$ (ratio $1.80 \times 10^{-6}$). Conversely, both gapless controls remain strictly above unity across all tested scales ($734\,\Delta_{\mathrm{crit}}(n) \ge 5337.6 \gg 1$), which we now promote to an exact all-scale obstruction and scope-boundary theorem.
+
+\begin{theorem}[Gapless Obstruction and Crossover Boundary]\label{thm:scope}
+The following negative control and scope separation hold unconditionally:
+\begin{enumerate}
+\item \emph{All-scale gapless obstruction.} For every scale $n \ge 1$ and every contraction constant $C \ge 1$, setting $r = e^{-1/n}$ yields
+\[
+\Delta_{\mathrm{crit}}(n) = 16\log(1 + r) - \log(1 + r^2) > 1,
+\qquad
+C\,\Delta_{\mathrm{crit}}(n) > 1.
+\]
+Hence the recursive purity-doubling criterion rejects the gapless critical model at every finite scale.
+\item \emph{Intermediate-coupling crossover scope boundary.} For any certified strong-coupling radius $\beta_{\mathrm{strong}}$ and any certified weak-coupling Balaban threshold $\beta_{\mathrm{weak}}$ satisfying $\beta_{\mathrm{strong}} < \beta_{\mathrm{weak}}$, there exists an intermediate coupling $\beta_* \in (\beta_{\mathrm{strong}}, \beta_{\mathrm{weak}})$ lying strictly outside both certified regimes. Consequently, proving strong-coupling cluster convergence ($\beta \le \beta_{\mathrm{strong}}$), small-field Balaban coercivity ($\beta \ge \beta_{\mathrm{weak}}$), and conditional purity doubling (Theorem~\ref{thm:purity}) does not certify $C\,\Delta^{(4)}(n_0, \beta_*) < 1$ at intermediate coupling without an explicit deterministic non-Monte-Carlo bound bridging $(\beta_{\mathrm{strong}}, \beta_{\mathrm{weak}})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For Part~(1), $n \ge 1$ implies $r = e^{-1/n} \in (1/3, 1]$ since $e < 3$. Applying Theorem~\ref{thm:multiloop-ldlt}(4) alongside $\log(1 + r^2) \le r^2 \le 1$ gives
+\[
+\log(1 + r) \ge \frac{2r}{2 + r} > \frac{2}{7},
+\qquad
+16\log(1 + r) - \log(1 + r^2) > \frac{32}{7} - 1 = \frac{25}{7} > 1,
+\]
+and hence $C\,\Delta_{\mathrm{crit}}(n) > 1$ for all $C \ge 1$. For Part~(2), the midpoint $\beta_* = (\beta_{\mathrm{strong}} + \beta_{\mathrm{weak}})/2$ strictly satisfies $\beta_{\mathrm{strong}} < \beta_* < \beta_{\mathrm{weak}}$.
+\end{proof}
+\FloatBarrier

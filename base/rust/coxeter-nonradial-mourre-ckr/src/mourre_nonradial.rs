@@ -326,14 +326,17 @@ pub struct TreeBranchAudit {
     pub radial_dim: usize,
     pub nonradial_dim: usize,
     pub nonradial_branch_count: usize,
+    pub nontrivial_branch_count: usize,
+    pub nontrivial_nonradial_dim: usize,
+    pub interior_entry_count: usize,
     pub basis_orthonormality_err: f64,
     pub block_diagonalization_err: f64,
     pub shell_commutator_identity_err: f64,
     pub shell_vertical_defect_op_norm: f64,
     pub shell_commutator_min_eig: f64,
-    pub full_b1_interior_nonradial_defect_norm: f64,
+    pub full_b1_interior_nonradial_defect_norm: Option<f64>,
     pub full_b1_nonradial_window_dim: usize,
-    pub full_b1_nonradial_window_min_eig: f64,
+    pub full_b1_nonradial_window_min_eig: Option<f64>,
     pub full_b1_nonradial_analytic_floor: f64,
 }
 
@@ -459,6 +462,13 @@ pub fn audit_halfline_b1_nontautological(
     (tail_op, rows)
 }
 
+/// Continuous skew-symmetric Busemann conjugate operator `B_β = (1/2)([β, A] β + β [β, A])`,
+/// matching Theorem 2's positive outward drift convention `D = [H, A] = H_+ - H_-`.
+pub fn continuous_busemann_conjugate(a: &DMatrix<f64>, beta_diag: &DMatrix<f64>) -> DMatrix<f64> {
+    let beta_a_comm = beta_diag * a - a * beta_diag;
+    (&beta_a_comm * beta_diag + beta_diag * &beta_a_comm) * 0.5
+}
+
 fn audit_tree_ball(degree: usize, radius: usize) -> TreeBranchAudit {
     let ball = TreeBall::build(degree, radius);
     let n = ball.depths.len();
@@ -519,50 +529,80 @@ fn audit_tree_ball(degree: usize, radius: usize) -> TreeBranchAudit {
     let poly_full = (DMatrix::identity(n, n) * (4.0 * b_inf * b_inf) - (&a * &a)) / b_inf;
     let defect_full = &comm_full - &poly_full;
 
-    // Extract ONLY the non-radial block (indices radial_dim..n in Q-basis) and measure interior defect
-    // (excluding the right-wall truncation rows/cols of each finite branch block)!
+    // Extract ONLY non-radial branches with genuine interiors (`sz >= 3`, excluding all `sz <= 2`
+    // leaf/penultimate blocks so zero vacuous or tautological blocks enter the defect or window!).
     let radial_dim = radius + 1;
     let nonradial_dim = n - radial_dim;
     let defect_q = q.transpose() * &defect_full * &q;
-    let mut nonradial_interior_defect = DMatrix::zeros(nonradial_dim, nonradial_dim);
-    let mut nonradial_wall = DMatrix::zeros(nonradial_dim, nonradial_dim);
+    let mut nontrivial_branch_count = 0usize;
+    let mut nontrivial_cols: Vec<usize> = Vec::new();
+    let mut nontrivial_sizes: Vec<usize> = Vec::new();
     let mut blk_off = radial_dim;
     for &sz in block_sizes.iter().skip(1) {
-        let local_start = blk_off - radial_dim;
-        for r in 0..sz {
-            for c in 0..sz {
-                let val = defect_q[(blk_off + r, blk_off + c)];
-                if r >= sz.saturating_sub(2) || c >= sz.saturating_sub(2) {
-                    nonradial_wall[(local_start + r, local_start + c)] = val;
-                } else {
-                    nonradial_interior_defect[(local_start + r, local_start + c)] = val;
-                }
+        if sz >= 3 {
+            nontrivial_branch_count += 1;
+            nontrivial_sizes.push(sz);
+            for k in 0..sz {
+                nontrivial_cols.push(blk_off + k);
             }
         }
         blk_off += sz;
     }
-    let interior_defect_norm = nonradial_interior_defect.norm();
+    let nontrivial_dim = nontrivial_cols.len();
+    let mut interior_entry_count = 0usize;
+    let mut interior_sq_sum = 0.0f64;
+    let mut nontrivial_wall = DMatrix::zeros(nontrivial_dim, nontrivial_dim);
+    let mut local_off = 0usize;
+    for &sz in &nontrivial_sizes {
+        for r in 0..sz {
+            for c in 0..sz {
+                let gr = nontrivial_cols[local_off + r];
+                let gc = nontrivial_cols[local_off + c];
+                let val = defect_q[(gr, gc)];
+                if r >= sz - 2 || c >= sz - 2 {
+                    nontrivial_wall[(local_off + r, local_off + c)] = val;
+                } else {
+                    interior_entry_count += 1;
+                    interior_sq_sum += val * val;
+                }
+            }
+        }
+        local_off += sz;
+    }
+    let interior_defect_norm = if interior_entry_count > 0 {
+        Some(interior_sq_sum.sqrt())
+    } else {
+        None
+    };
 
     // Non-tautological non-radial Mourre positivity check on |E| <= 0.75 * 2 * b_inf
-    // directly using comm_full restricted to H_rad^perp minus ONLY the finite-ball right-wall term!
-    let q_nr = q.columns(radial_dim, nonradial_dim).into_owned();
-    let a_nr = q_nr.transpose() * &a * &q_nr;
-    let comm_nr_eff = q_nr.transpose() * &comm_full * &q_nr - &nonradial_wall;
+    // strictly on the `sz >= 3` non-trivial branches (subtracting ONLY the finite-ball right-wall).
     let e_max = 0.75 * 2.0 * b_inf;
     let c0_floor = (4.0 * b_inf * b_inf - e_max * e_max) / b_inf;
-    let eig_nr = a_nr.symmetric_eigen();
-    let idx: Vec<usize> = (0..nonradial_dim)
-        .filter(|&k| eig_nr.eigenvalues[k].abs() <= e_max)
-        .collect();
-    let mut win_basis = DMatrix::zeros(nonradial_dim, idx.len());
-    for (col, &k) in idx.iter().enumerate() {
-        win_basis.set_column(col, &eig_nr.eigenvectors.column(k));
-    }
-    let proj_nr = win_basis.transpose() * &comm_nr_eff * &win_basis;
-    let (nr_min_eig, _) = if !idx.is_empty() {
-        symmetric_min_max(&proj_nr)
+    let (win_dim, nr_min_eig) = if nontrivial_dim > 0 {
+        let mut q_nt = DMatrix::zeros(n, nontrivial_dim);
+        for (j, &col_idx) in nontrivial_cols.iter().enumerate() {
+            q_nt.set_column(j, &q.column(col_idx));
+        }
+        let a_nt = q_nt.transpose() * &a * &q_nt;
+        let comm_nt_eff = q_nt.transpose() * &comm_full * &q_nt - &nontrivial_wall;
+        let eig_nt = a_nt.symmetric_eigen();
+        let idx: Vec<usize> = (0..nontrivial_dim)
+            .filter(|&k| eig_nt.eigenvalues[k].abs() <= e_max)
+            .collect();
+        let mut win_basis = DMatrix::zeros(nontrivial_dim, idx.len());
+        for (col, &k) in idx.iter().enumerate() {
+            win_basis.set_column(col, &eig_nt.eigenvectors.column(k));
+        }
+        let proj_nt = win_basis.transpose() * &comm_nt_eff * &win_basis;
+        let min_e = if !idx.is_empty() {
+            Some(symmetric_min_max(&proj_nt).0)
+        } else {
+            None
+        };
+        (idx.len(), min_e)
     } else {
-        (0.0, 0.0)
+        (0, None)
     };
 
     TreeBranchAudit {
@@ -572,13 +612,16 @@ fn audit_tree_ball(degree: usize, radius: usize) -> TreeBranchAudit {
         radial_dim,
         nonradial_dim,
         nonradial_branch_count: block_sizes.len() - 1,
+        nontrivial_branch_count,
+        nontrivial_nonradial_dim: nontrivial_dim,
+        interior_entry_count,
         basis_orthonormality_err: ortho_err,
         block_diagonalization_err: block_err,
         shell_commutator_identity_err: shell_id_err,
         shell_vertical_defect_op_norm: vert_defect_norm,
         shell_commutator_min_eig: shell_min,
         full_b1_interior_nonradial_defect_norm: interior_defect_norm,
-        full_b1_nonradial_window_dim: idx.len(),
+        full_b1_nonradial_window_dim: win_dim,
         full_b1_nonradial_window_min_eig: nr_min_eig,
         full_b1_nonradial_analytic_floor: c0_floor,
     }
@@ -691,10 +734,9 @@ fn audit_coxeter_ball(radius: usize) -> CoxeterNonRadialAudit {
     let h0_beta_comm = &beta_diag * &h0_cusp - &h0_cusp * &beta_diag;
     let h0_beta_comm_frob = h0_beta_comm.norm();
 
-    // Skew-symmetric continuous Busemann conjugate operator B_β = (1/2)([A, β] β + β [A, β])
-    // Note [A, β]^T = -[A, β] so B_β^T = -B_β identically on any weighted graph!
-    let a_beta_comm = &a * &beta_diag - &beta_diag * &a;
-    let b_beta = (&a_beta_comm * &beta_diag + &beta_diag * &a_beta_comm) * 0.5;
+    // Skew-symmetric continuous Busemann conjugate operator B_β = (1/2)([β, A] β + β [β, A]),
+    // matching Theorem 2's positive drift convention D = [H, A] = H_+ - H_-!
+    let b_beta = continuous_busemann_conjugate(&a, &beta_diag);
     let comm_beta = &a * &b_beta - &b_beta * &a;
     let (beta_min, beta_max) = symmetric_min_max(&comm_beta);
     let comm_beta_rad = q_rad.transpose() * &comm_beta * &q_rad;

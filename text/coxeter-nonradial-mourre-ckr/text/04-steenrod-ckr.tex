@@ -1,0 +1,255 @@
+\section{Simplicial \texorpdfstring{$\mathbb{Z}_2$}{Z2} Bosonization and Spontaneous Plaquette Locking}\label{sec:ckr}
+
+On a four-dimensional simplicial or polytopal complex, representing local fermionic degrees of freedom inside a bosonic spin Hilbert space without non-local Jordan--Wigner strings requires matching two structures: the $\mathbb{Z}_2$ Steenrod higher cup-$1$ cochain algebra~\cite{steenrod1947} governing spin-statistics anomalies~\cite{gaiotto2016}, and a local commuting plaquette algebra~\cite{chen2018,chen2019} whose stabilizer code space coincides with the even-parity fermion Fock space. The self-dual $24$-cell boundary $\partial C_{24} \cong S^3$ ($f$-vector $(24, 96, 96, 24)$) provides a natural four-dimensional testbed where every $3$-cell is a regular octahedron $\partial O_3$.
+
+\subsection{Steenrod Higher Cup-1 Identities and \texorpdfstring{$\Sq^2$}{Sq2} Gauge Invariance on \texorpdfstring{$\Delta^4$}{Delta4}}
+
+Let $\Delta^4$ be the oriented $4$-simplex with ordered vertices $0 < 1 < 2 < 3 < 4$ and $\mathbb{Z}_2$ cochain groups $C^p(\Delta^4; \mathbb{Z}_2)$ for $0 \le p \le 4$. Define the $\mathbb{Z}_2$ coboundaries $\delta_0, \delta_1, \delta_2, \delta_3$, the Alexander--Whitney cup products $\smile$, and the Steenrod higher cup-$1$ products $\smile_1$ on ordered vertex tuples by
+\begin{align*}
+(a \smile_1 b)(i, j) &= a(i, j)\, b(i, j),
+\\
+(a \smile_1 c)(i, j, k) &= a(i, k)\, c(i, j, k),
+\\
+(c \smile_1 b)(i, j, k) &= c(i, j, k)\bigl(b(i, j) + b(j, k)\bigr),
+\\
+(\alpha \smile_1 \beta)(i, j, k, l) &= \alpha(i, k, l)\,\beta(i, j, k) + \alpha(i, j, l)\,\beta(j, k, l),
+\end{align*}
+for $a, b \in C^1$ and $c, \alpha, \beta \in C^2$, with analogous degree-$(1, 3)$, $(3, 2)$, and $(2, 3)$ cup-$1$ contractions on $\Delta^4$. The second Steenrod square on $2$-cochains is defined on $(0, 1, 2, 3, 4)$ by
+\[
+\Sq^2(b) = (b \smile b)(0, 1, 2, 3, 4) = b(0, 1, 2)\, b(2, 3, 4).
+\]
+
+\begin{theorem}[Steenrod Cup-1 Coboundary Algebra and $\Sq^2$ Gauge Invariance]\label{thm:steenrod}
+Over $\mathbb{Z}_2$ on the oriented $4$-simplex $\Delta^4$, the following symbolic cochain identities hold universally:
+\begin{enumerate}
+\item \emph{Coboundary nilpotency.} For all $f \in C^0$, $a \in C^1$, and $b \in C^2$,
+\[
+\delta_1(\delta_0 f) = 0,
+\qquad
+\delta_2(\delta_1 a) = 0,
+\qquad
+\delta_3(\delta_2 b) = 0.
+\]
+\item \emph{Steenrod cup-$1$ coboundary laws across all bosonization degrees.} For all $1$-cochains $a, a' \in C^1$ and $2$-cochains $b, b' \in C^2$,
+\begin{align*}
+\delta_1(a \smile_1 a') &= a \smile a' + a' \smile a + (\delta_1 a) \smile_1 a' + a \smile_1 (\delta_1 a'),
+\\
+\delta_2(a \smile_1 b) &= a \smile b + b \smile a + (\delta_1 a) \smile_1 b + a \smile_1 (\delta_2 b),
+\\
+\delta_3(b \smile_1 b') &= b \smile b' + b' \smile b + (\delta_2 b) \smile_1 b' + b \smile_1 (\delta_2 b').
+\end{align*}
+\item \emph{Cocycle closure and $\Sq^2$ cohomology invariance.} Whenever $b \in C^2$ is a $2$-cocycle ($\delta_2 b = 0$), its cup-$1$ square is a $3$-cocycle ($\delta_3(b \smile_1 b) = 0$), and for every $1$-cochain $\lambda \in C^1$,
+\[
+\Sq^2(b + \delta_1 \lambda) + \Sq^2(b) = \delta_3\bigl(\lambda \smile b + b \smile \lambda + \lambda \smile \delta_1 \lambda\bigr).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Every identity holds symbolically in $\mathbb{Z}_2$ because each unmatched monomial cancels in pairs ($2x = 0$ over $\mathbb{Z}_2$). In part~(2), summing the left-hand and right-hand sides produces exact doubled sums of $7$, $8$, and $16$ distinct bilinear monomials in degrees $(1,1)$, $(1,2)$, and $(2,2)$ respectively. Setting $b' = b$ in the $(2,2)$ identity cancels $b \smile b + b \smile b = 0$ and eliminates $(\delta_2 b) \smile_1 b$ and $b \smile_1 (\delta_2 b)$ when $\delta_2 b = 0$. Finally, expanding $\Sq^2(b + \delta_1 \lambda) + \Sq^2(b)$ against $\delta_3(\lambda \smile b + b \smile \lambda + \lambda \smile \delta_1 \lambda)$ leaves the residual
+\[
+\lambda(0,1)(\delta_2 b)(1,2,3,4) + (\delta_2 b)(0,1,2,3)\lambda(3,4) = 0
+\]
+plus doubled bilinear terms vanishing modulo $2$.
+\end{proof}
+
+\subsection{Exact 12-Qubit Octahedral CKR Algebra and Bosonic Control}
+
+To realize exact fermionic hopping algebraically on a simplicial $3$-cell, place one qubit $(X_e, Z_e)$ on each oriented edge $e = (u < v)$ of a branched complex with vertices $0 < 1 < \dots < V - 1$. Define the vertex fermion parity stabilizer $G_v = \prod_{e \ni v} X_e$ and the strictly local CKR hopping operator
+\[
+U_e = Z_e \prod_{\substack{e' > e \\ \mathrm{tail}(e) = \mathrm{tail}(e') \;\vee\; \mathrm{head}(e) = \mathrm{head}(e')}} X_{e'}.
+\]
+Because $U_e$ and $U_{e'}$ anticommute precisely when they share a tail or share a head and commute when head-to-tail or disjoint, $\{G_v, U_e\}$ reproduces the exact complex Majorana algebra $G_v = -i\gamma_v \gamma'_v$, $U_{(u \to v)} = i \gamma_u \gamma'_v$. Around every triangular face $f = (v_0 < v_1 < v_2)$, the real Hermitian plaquette stabilizer
+\[
+B_f = G_{v_1}\, U_{(v_0, v_1)}\, U_{(v_1, v_2)}\, U_{(v_0, v_2)}
+\]
+evaluates to $+I$ in the Majorana representation without any factor of $i$. On the regular octahedron $\partial O_3$ ($6$ vertices $0,\dots,5$ with antipodes $(0,5), (1,3), (2,4)$, $12$ edges, $8$ triangles), we compare this CKR algebra directly against the untwisted bosonic Pauli control $U_e^{\mathrm{bos}} = Z_e$, $B_f^{\mathrm{bos}} = Z_{e_{01}} Z_{e_{12}} Z_{e_{02}}$. Define the $6$-step T-junction exchange at vertex $0$ and the $6$-step dynamical hemisphere exchange swapping two particles at antipodal vertices $1$ and $3$ across the four triangles $f_0 = (0,1,2)$, $f_1 = (0,2,3)$, $f_4 = (1,2,5)$, and $f_7 = (1,4,5)$ by
+\[
+W_T = U_{01} U_{02} U_{03} U_{01} U_{02} U_{03},
+\qquad
+W_6^{\mathrm{dyn}} = U_{14} U_{45} U_{25} U_{03} U_{23} U_{01}.
+\]
+
+\begin{theorem}[Exact 12-Qubit Octahedral CKR Algebra and Bosonic Control]\label{thm:ckr-oct}
+Inside the exact $12$-qubit Pauli group on the regular octahedron $\partial O_3$:
+\begin{enumerate}
+\item \emph{Involutions and universal stabilizer commutation.} Every generator is a Hermitian involution ($U_e^2 = G_v^2 = B_f^2 = +I$), global vertex parity closes ($\prod_{v=0}^5 G_v = +I$), and all plaquettes commute universally:
+\[
+[B_f, B_{f'}] = 0,
+\qquad
+[B_f, U_e] = 0,
+\qquad
+[B_f, G_v] = 0
+\qquad
+(\forall f, f', e, v).
+\]
+\item \emph{Exact octahedral $3$-cell closure.} The product of all eight triangular face stabilizers closes identically with positive sign:
+\[
+\prod_{f=0}^{7} B_f = +I.
+\]
+\item \emph{Fermionic versus bosonic $6$-step exchange.} The T-junction exchange word satisfies $W_T = -I$ on the CKR algebra versus $W_T^{\mathrm{bos}} = +I$ on the untwisted bosonic control. The dynamical $6$-step hemisphere exchange satisfies the exact operator identities
+\[
+W_6^{\mathrm{dyn}} = G_1 G_4\, B_{f_0} B_{f_1} B_{f_4} B_{f_7},
+\qquad
+W_6^{\mathrm{bos}} = B_{f_0}^{\mathrm{bos}} B_{f_1}^{\mathrm{bos}} B_{f_4}^{\mathrm{bos}} B_{f_7}^{\mathrm{bos}}.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Represent each $12$-qubit Pauli operator by its exact bitmasks $(x, z) \in \{0, \dots, 4095\}^2$ and phase $p \in \mathbb{Z}_4$ obeying the multiplication law
+\[
+(p_1, x_1, z_1)\cdot(p_2, x_2, z_2)
+= \bigl((p_1 + p_2 + 2\operatorname{popcount}(z_1 \wedge x_2)) \bmod 4,\; x_1 \oplus x_2,\; z_1 \oplus z_2\bigr).
+\]
+All identities in parts~(1)--(3) then reduce to finite kernel-verified equalities in Lean~4. Conceptually, every vertex $v$ appears an even number of times ($0$ or $2$) as the middle vertex $v_1$ across the eight triangles of $\partial O_3$, cancelling all $G_v$ factors in $\prod_f B_f$ while the faithful Majorana isomorphism fixes the global sign to $+1$. For $W_6^{\mathrm{dyn}}$, the internal edges $(0,2), (1,2), (1,5)$ and middle vertex $G_2^2 = +I$ cancel, leaving $G_1 G_4 B_{f_0} B_{f_1} B_{f_4} B_{f_7}$, which evaluates to $-B_{f_0} B_{f_1} B_{f_4} B_{f_7}$ in the two-fermion sector $\{G_1 = -1, G_3 = -1, G_4 = +1\}$.
+\end{proof}
+
+\subsection{Full \texorpdfstring{$\partial C_{24}$}{dC24} Stabilizer Audit and 4,096-Dimensional Plaquette Locking}
+
+Extending the CKR construction verbatim from $\partial O_3$ to the complete $24$-cell boundary $\partial C_{24}$ ($24$ $D_4$ vertices, $96$ edges, $96$ triangles, $24$ octahedral $3$-cells) yields an exact $96$-qubit bosonic spin system whose exact $\mathbb{F}_2$ homology and stabilizer invariants are summarized in Table~\ref{tab:cell24-ckr}. Explicit $\mathbb{F}_2$ Gaussian elimination confirms $\partial_1 \partial_2 = 0$, $\partial_2 \partial_3 = 0$, exact boundary ranks $[23, 73, 23]$, and exact $\mathbb{Z}_2$ Betti numbers $[1, 0, 0, 1]$ matching $S^3$. Every one of the $24$ octahedral $3$-cells closes positively ($\prod_{f \in \partial c} B_f = +I$), and the symplectic $\mathbb{F}_2$ rank of $\{B_f\}$ equals exactly $73$, isolating a $2^{96 - 73} = 2^{23}$-dimensional code space isomorphic to the even-parity fermion Fock space on $24$ vertices.
+
+\begin{table}[htb]
+\centering
+\caption{Exact $\mathbb{Z}_2$ homology and $96$-qubit CKR Pauli stabilizer invariants on the self-dual $24$-cell boundary $\partial C_{24} \cong S^3$.}\label{tab:cell24-ckr}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Topological / Algebraic Invariant & Verified Value & Stabilizer / Exchange Invariant & Verified Value \\
+\midrule
+Cell $f$-vector $(V, E, F, C)$ & $(24, 96, 96, 24)$ & Octahedral closures $\prod_{f \in \partial c} B_f = +I$ & $24 / 24$ exact \\
+Euler characteristic $\chi(\partial C_{24})$ & $0$ & Plaquette $\{B_f\}$ $\mathbb{F}_2$ symplectic rank & $73$ ($96 - 73 = 23$) \\
+$\mathbb{F}_2$ boundary ranks $(\rank \partial_1, \rank \partial_2, \rank \partial_3)$ & $(23, 73, 23)$ & Combined $\{B_f, G_v\}$ $\mathbb{F}_2$ rank & $96$ (maximal) \\
+$\mathbb{Z}_2$ Betti numbers $(\beta_0, \beta_1, \beta_2, \beta_3)$ & $[1, 0, 0, 1]$ & Even fermion Fock dimension & $2^{23}$ states \\
+Boundary nilpotency $\partial_1\partial_2 = \partial_2\partial_3 = 0$ & exact & T-junction exchange $W_T$ (CKR vs bosonic) & $16/16$ ($-I$ vs $+I$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To probe how fermionic exchange statistics lock dynamically rather than by hard constraint, we diagonalize the local bosonic plaquette Hamiltonian
+\[
+H(h/J) = -J \sum_{f=0}^{7} B_f - h \sum_{e=0}^{11} X_e
+\]
+on the $2^{12} = 4{,}096$-dimensional octahedral $3$-cell $\partial O_3$ across $h/J \in [0, 3.0]$ (setting $J = 1$). Because every $G_v = \prod_{e \ni v} X_e$ commutes with $H(h/J)$ and is diagonal in the $X$-basis, each fixed fermion-occupation sector has exact dimension $4{,}096 / 32 = 128$ (dual to an $8$-spin transverse-field Ising model on the cube~\cite{wegner1971,kogut1979}, with a frustrated $\mathbb{Z}_2$ defect line connecting antipodal faces in the two-fermion sector). Exact $128 \times 128$ diagonalization agrees with full $4{,}096$-dimensional computational-basis Lanczos (zero symmetry reduction) across $h/J \in \{0, 0.5, 1.0, 2.0\}$ to maximum error $1.07 \times 10^{-13}$, and direct evaluation over all $4{,}096$ basis states confirms $W_T = -1.0$, $W_T^{\mathrm{bos}} = +1.0$, and $0.0$ operator error in $W_6^{\mathrm{dyn}} = G_1 G_4 B_{f_0} B_{f_1} B_{f_4} B_{f_7}$.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[y=0.72cm]
+  % Left panel (a): <W_6^{dyn}>, <W_6^{bos}>, and <B_f> vs h/J in [0, 3.0]
+  \begin{scope}[xshift=0cm, yshift=0cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=0.9167, ystep=1.0] (5.5,4.0);
+    \draw[twZinc, semithick] (0,2.0) -- (5.5,2.0);
+    \draw[->, twZincInk, semithick] (0,0) -- (5.8,0) node[right, font=\footnotesize] {$h/J$};
+    \draw[->, twZincInk, semithick] (0,0) -- (0,4.3) node[above, font=\footnotesize] {Expectation};
+    \foreach \h/\x in {0.0/0.0, 0.5/0.9167, 1.0/1.8333, 1.5/2.7500, 2.0/3.6667, 2.5/4.5833, 3.0/5.5000} {
+      \draw[twZincInk] (\x,0) -- (\x,-0.08) node[below, font=\scriptsize] {\h};
+    }
+    \foreach \v/\y in {-1.0/0.0, -0.5/1.0, 0.0/2.0, 0.5/3.0, 1.0/4.0} {
+      \draw[twZincInk] (0,\y) -- (-0.08,\y) node[left, font=\scriptsize] {\v};
+    }
+    % <W_6^{dyn}> (CKR 2-fermion, violet)
+    \draw[twViolet, very thick, smooth] plot coordinates {
+      (0.0000, 0.0000) (0.0917, 0.0038) (0.1833, 0.0152) (0.3667, 0.0628) (0.5500, 0.1474)
+      (0.7333, 0.2723) (0.9167, 0.4330) (1.1000, 0.6156) (1.2833, 0.8011) (1.4667, 0.9734)
+      (1.6500, 1.1238) (1.8333, 1.2504) (2.2000, 1.4411) (2.7500, 1.6191) (3.6667, 1.7718)
+      (4.5833, 1.8478) (5.5000, 1.8912)
+    };
+    \foreach \h/\v in {0.0/-1.0, 0.3/-0.9263, 0.6/-0.6922, 1.0/-0.3748, 1.5/-0.1905, 2.0/-0.1141, 3.0/-0.0544} {
+      \fill[twViolet] ({1.8333*\h}, {2.0 + 2.0*\v}) circle (2.0pt);
+    }
+    % <W_6^{bos}> (bosonic control, emerald dashed)
+    \draw[twEmerald, very thick, densely dashed, smooth] plot coordinates {
+      (0.0000, 4.0000) (0.0917, 3.9962) (0.1833, 3.9846) (0.3667, 3.9332) (0.5500, 3.8253)
+      (0.7333, 3.6142) (0.9167, 3.2501) (1.1000, 2.8118) (1.2833, 2.4763) (1.4667, 2.2799)
+      (1.6500, 2.1719) (1.8333, 2.1108) (2.2000, 2.0520) (2.7500, 2.0208) (3.6667, 2.0065)
+      (4.5833, 2.0026) (5.5000, 2.0013)
+    };
+    \foreach \h/\v in {0.0/1.0, 0.3/0.9127, 0.6/0.4059, 1.0/0.0554, 1.5/0.0104, 2.0/0.0032, 3.0/0.0006} {
+      \draw[twEmerald, thick, fill=white] ({1.8333*\h}, {2.0 + 2.0*\v}) circle (1.9pt);
+    }
+    % <B_f> (2-fermion average plaquette, blue)
+    \draw[twBlue, thick, smooth] plot coordinates {
+      (0.0000, 4.0000) (0.0917, 3.9981) (0.1833, 3.9924) (0.3667, 3.9687) (0.5500, 3.9265)
+      (0.7333, 3.8639) (0.9167, 3.7824) (1.1000, 3.6878) (1.2833, 3.5886) (1.4667, 3.4924)
+      (1.6500, 3.4038) (1.8333, 3.3246) (2.2000, 3.1926) (2.7500, 3.0441) (3.6667, 2.8721)
+      (4.5833, 2.7504) (5.5000, 2.6576)
+    };
+    \node[anchor=south east, font=\scriptsize, fill=white, fill opacity=0.95, inner sep=2pt] at (5.42,0.10) {
+      \begin{tabular}{@{}l@{}}
+        {\color{twBlue}\rule[2pt]{10pt}{1.3pt}} $\langle B_f \rangle_{2f}$ \\
+        {\color{twEmerald}\rule[2pt]{4pt}{1.3pt}\hspace{2pt}\rule[2pt]{4pt}{1.3pt}} $\langle W_6^{\mathrm{bos}} \rangle$ (bosonic) \\
+        {\color{twViolet}\rule[2pt]{10pt}{1.5pt}} $\langle W_6^{\mathrm{dyn}} \rangle_{2f}$ (CKR)
+      \end{tabular}
+    };
+    \node[font=\footnotesize\bfseries] at (2.75,-0.92) {(a) Spontaneous plaquette locking ($\dim = 4{,}096$)};
+  \end{scope}
+
+  % Right panel (b): Spectral gaps Delta_vac, Delta_2f, and splitting E0_2f - E0_vac vs h/J
+  \begin{scope}[xshift=7.3cm, yshift=0cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=0.9167, ystep=0.8] (5.5,4.0);
+    \draw[->, twZincInk, semithick] (0,0) -- (5.8,0) node[right, font=\footnotesize] {$h/J$};
+    \draw[->, twZincInk, semithick] (0,0) -- (0,4.3) node[above, font=\footnotesize] {Energy / $J$};
+    \foreach \h/\x in {0.0/0.0, 0.5/0.9167, 1.0/1.8333, 1.5/2.7500, 2.0/3.6667, 2.5/4.5833, 3.0/5.5000} {
+      \draw[twZincInk] (\x,0) -- (\x,-0.08) node[below, font=\scriptsize] {\h};
+    }
+    \foreach \v/\y in {0/0.0, 4/0.8, 8/1.6, 12/2.4, 16/3.2, 20/4.0} {
+      \draw[twZincInk] (0,\y) -- (-0.08,\y) node[left, font=\scriptsize] {\v};
+    }
+    % Delta_vac (blue)
+    \draw[twBlue, very thick, smooth] plot coordinates {
+      (0.0000, 0.8000) (0.0917, 0.7469) (0.1833, 0.6937) (0.3667, 0.5880) (0.5500, 0.4886)
+      (0.7333, 0.4083) (0.9167, 0.3685) (1.1000, 0.3890) (1.2833, 0.4653) (1.4667, 0.5767)
+      (1.6500, 0.7066) (1.8333, 0.8455) (2.2000, 1.1320) (2.7500, 1.5569) (3.6667, 2.2275)
+      (4.5833, 2.8661) (5.5000, 3.4897)
+    };
+    \fill[twBlue] (0.9167, 0.3685) circle (2.2pt);
+    % E0_2f - E0_vac splitting (pink dashed)
+    \draw[twPink, thick, densely dashed, smooth] plot coordinates {
+      (0.0000, 0.0000) (0.1833, 0.0000) (0.3667, 0.0005) (0.5500, 0.0031) (0.7333, 0.0124)
+      (0.9167, 0.0377) (1.1000, 0.0877) (1.2833, 0.1602) (1.4667, 0.2454) (1.6500, 0.3362)
+      (1.8333, 0.4289) (2.2000, 0.6151) (2.7500, 0.8909) (3.6667, 1.3392) (4.5833, 1.7762)
+      (5.5000, 2.2050)
+    };
+    % Delta_2f (violet)
+    \draw[twViolet, very thick, smooth] plot coordinates {
+      (0.0000, 0.8000) (0.0917, 0.7576) (0.1833, 0.7159) (0.3667, 0.6355) (0.5500, 0.5606)
+      (0.7333, 0.4929) (0.9167, 0.4340) (1.1000, 0.3845) (1.2833, 0.3440) (1.4667, 0.3112)
+      (1.6500, 0.2847) (1.8333, 0.2630) (2.2000, 0.2300) (2.7500, 0.1961) (3.6667, 0.1596)
+      (4.5833, 0.1352) (5.5000, 0.1172)
+    };
+    \node[anchor=north west, font=\scriptsize, fill=white, fill opacity=0.95, inner sep=2pt] at (0.10,3.92) {
+      \begin{tabular}{@{}l@{}}
+        {\color{twBlue}\rule[2pt]{10pt}{1.5pt}} $\Delta_{\mathrm{vac}}$ (min $1.843$) \\
+        {\color{twPink}\rule[2pt]{4pt}{1.3pt}\hspace{2pt}\rule[2pt]{4pt}{1.3pt}} $E_0^{(2f)} - E_0^{(\mathrm{vac})}$ \\
+        {\color{twViolet}\rule[2pt]{10pt}{1.5pt}} $\Delta_{2f}$ (frustrated)
+      \end{tabular}
+    };
+    \node[font=\footnotesize\bfseries] at (2.75,-0.92) {(b) Sector gaps and fermion-pair tension};
+  \end{scope}
+\end{tikzpicture}
+\caption{Exact $4{,}096$-dimensional diagonalization of $H(h/J) = -J\sum_{f=0}^7 B_f - h\sum_{e=0}^{11} X_e$ on the octahedral $3$-cell $\partial O_3$ (cross-checked against full computational-basis Lanczos to $1.07 \times 10^{-13}$). Left: dynamical $6$-step exchange $\langle W_6^{\mathrm{dyn}} \rangle_{2f}$ locks to $-1.000$ at $h/J = 0$ and melts smoothly toward $0$ ($-0.0544$ at $h/J = 3$), contrasting with the untwisted bosonic control $\langle W_6^{\mathrm{bos}} \rangle$ ($+1.000 \to +0.0006$). Right: vacuum gap $\Delta_{\mathrm{vac}}$ dips to its dual-cube crossover minimum $1.8426$ at $h/J = 0.5$ before growing linearly, while the frustrated two-fermion gap $\Delta_{2f}$ narrows via tunneling across the four length-$2$ flux strings.}\label{fig:ckr}
+\end{figure}
+
+\begin{table}[htb]
+\centering
+\caption{Selected exact diagonalization points for $H(h/J)$ on $\partial O_3$ ($\dim = 4{,}096$, $J = 1$), comparing vacuum and two-fermion ground energies, gaps, average plaquette $\langle B_f \rangle_{2f}$, CKR exchange $\langle W_6^{\mathrm{dyn}} \rangle_{2f}$, and bosonic control $\langle W_6^{\mathrm{bos}} \rangle$.}\label{tab:ckr-sweep}
+\footnotesize
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$h/J$ & $E_0^{(\mathrm{vac})}$ & $E_0^{(2f)}$ & $\Delta_{\mathrm{vac}}$ & $\Delta_{2f}$ & $\langle B_f \rangle_{2f}$ & $\langle X_e \rangle_{2f}$ & $\langle W_6^{\mathrm{dyn}} \rangle_{2f}$ & $\langle W_6^{\mathrm{bos}} \rangle$ \\
+\midrule
+$0.00$ & $-8.000000$ & $-8.000000$ & $4.000000$ & $4.000000$ & $1.000000$ & $0.000000$ & $-1.000000$ & $+1.000000$ \\
+$0.10$ & $-8.030249$ & $-8.030118$ & $3.468269$ & $3.579635$ & $0.996206$ & $0.050390$ & $-0.992408$ & $+0.992306$ \\
+$0.30$ & $-8.294032$ & $-8.278702$ & $2.443181$ & $2.802785$ & $0.963227$ & $0.159136$ & $-0.926284$ & $+0.912657$ \\
+$0.50$ & $-8.992368$ & $-8.803765$ & $1.842556$ & $2.170123$ & $0.891223$ & $0.278996$ & $-0.783495$ & $+0.625058$ \\
+$0.70$ & $-10.409370$ & $-9.608582$ & $2.326520$ & $1.719908$ & $0.794284$ & $0.387418$ & $-0.599442$ & $+0.238163$ \\
+$1.00$ & $-13.358076$ & $-11.213395$ & $4.227263$ & $1.315046$ & $0.662309$ & $0.492910$ & $-0.374800$ & $+0.055393$ \\
+$1.50$ & $-18.894850$ & $-14.440318$ & $7.784655$ & $0.980503$ & $0.522032$ & $0.570226$ & $-0.190475$ & $+0.010414$ \\
+$2.00$ & $-24.669058$ & $-17.972973$ & $11.137714$ & $0.798247$ & $0.436039$ & $0.603528$ & $-0.114110$ & $+0.003239$ \\
+$3.00$ & $-36.445137$ & $-25.420286$ & $17.448702$ & $0.586091$ & $0.328804$ & $0.633051$ & $-0.054381$ & $+0.000632$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:ckr} and Table~\ref{tab:ckr-sweep} display a clean physical contrast between the locked and paramagnetic regimes. For $h/J \le 0.3$, plaquette locking keeps $\langle B_f \rangle_{2f} \ge 0.9632$, preserves fermionic exchange $\langle W_6^{\mathrm{dyn}} \rangle_{2f} \le -0.9263$ opposite the bosonic control $\ge +0.9127$, and leaves the vacuum-to-two-fermion splitting $E_0^{(2f)} - E_0^{(\mathrm{vac})}$ suppressed at fourth order ($7.92 \times 10^{-6}$ at $h/J = 0.05$, $0.0153$ at $h/J = 0.3$) because creating a single vertex parity defect requires four link flips. Around $h/J = 0.5$, the vacuum gap hits its finite-size crossover minimum $\Delta_{\mathrm{vac}} = 1.8426$, above which electric string tension grows linearly ($E_0^{(2f)} - E_0^{(\mathrm{vac})} = 11.0249$ at $h/J = 3.0$, approaching the asymptotic $4h$ tension of a length-$2$ flux string between antipodal vertices $1$ and $3$). Simultaneously, $\langle W_6^{\mathrm{dyn}} \rangle_{2f}$ melts smoothly by $94.6\%$ to $-0.0544$, decaying slower than the vacuum bosonic control ($+0.00063$) because the four degenerate length-$2$ geodesics between antipodal fermions sustain $O((J/h)^2)$ plaquette resonance in the confined phase.
+\FloatBarrier

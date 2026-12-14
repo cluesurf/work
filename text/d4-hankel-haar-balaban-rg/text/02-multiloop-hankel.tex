@@ -1,0 +1,297 @@
+\section{Multi-Loop Finite-\texorpdfstring{$N$}{N} Hankel Positivity}\label{sec:hankel}
+
+Bootstrap approaches to lattice Yang--Mills theory~\cite{anderson2017,kazakov2023} constrain Wilson-loop expectations by combining Schwinger--Dyson equations~\cite{makeenko1979} with positivity of Hankel and Gram matrices. In standard large-$N$ formulations, disconnected loop products are closed by planar factorization, which fails at finite rank $N = 2, 3$, and dual bounds are produced by floating-point semidefinite solvers that leave uncertified primal-dual gaps. Here we construct exact rational $LDL^\top$ positivity certificates over $\mathbb{Q}$ for finite-$N$ $\SU(2)$ and $\SU(3)$ gauge theory on $D_4$ ($t_e = 8$ equilateral triangles per link) versus $\mathbb{Z}^4$ ($t_e = 6$ squares per link), extending single-plaquette $2 \times 2$ positivity cones strictly to coupled $m \times m$ multi-loop matrices ($m = 3, 4, 5$) coupling perimeter $L = 0, 3, 4, 5, 6$ $W(F_4)$ loop orbits without assuming planar factorization.
+
+\subsection{Exact \texorpdfstring{$\SU(3)$}{SU(3)} Gell-Mann Fierz Completeness and Finite-\texorpdfstring{$N$}{N} Variance Kernel}
+
+For finite-$N$ $\SU(3)$ lattice gauge theory with Wilson action
+\[
+S[U] = -\frac{\beta}{3}\sum_{P} \RePart\Tr(U_P),
+\]
+each link $U_e \in \SU(3)$ is coupled to its $t_e$ incident plaquettes through the staple sum
+\[
+\Sigma_e = \sum_{s=1}^{t_e} V_{e,s},
+\qquad
+A_e = U_e \Sigma_e.
+\]
+Define the normalized real and imaginary staple-plaquette observables
+\[
+\bar{x}_e = \frac{1}{3 t_e}\RePart\Tr(A_e),
+\qquad
+Y_e = \frac{1}{3 t_e}\ImPart\Tr(A_e),
+\qquad
+\rho_e^2 = \frac{1}{3 t_e^2}\Tr\!\bigl(\Sigma_e^\dagger \Sigma_e\bigr) \le 1,
+\]
+so that translation invariance gives $\langle \bar{x}_e \rangle = u_P$ (the elementary plaquette average) and $\langle \bar{x}_e^2 \rangle + \langle Y_e^2 \rangle \le \langle \rho_e^2 \rangle \le 1$. Left-invariance of the $\SU(3)$ Haar measure under the eight infinitesimal Gell-Mann variations $U_e \mapsto \exp(i\epsilon T^a) U_e$ ($T^a = \lambda_a / 2$, $a \in \{1, \dots, 8\}$)~\cite{gellmann1962} produces exact finite-$N$ Schwinger--Dyson identities governed by the Gell-Mann Fierz completeness relation.
+
+\begin{theorem}[$\SU(3)$ Gell-Mann Fierz and Schwinger--Dyson Kernel]\label{thm:su3-fierz}
+Let $T^1, \dots, T^8 \in M_3(\mathbb{C})$ be the eight Hermitian Gell-Mann generators normalized by $\Tr(T^a T^b) = \frac{1}{2}\delta_{ab}$. The following identities and finite-$N$ bounds hold unconditionally:
+\begin{enumerate}
+\item \emph{Tracelessness, orthonormality, and quadratic Casimir.} For all $a, b \in \{1, \dots, 8\}$,
+\[
+\Tr(T^a) = 0,
+\qquad
+\Tr(T^a T^b) = \frac{1}{2}\delta_{ab},
+\qquad
+\sum_{a=1}^{8} (T^a)^2 = \frac{4}{3}\, I_3.
+\]
+\item \emph{Exact $\SU(3)$ Fierz completeness and second-order single-trace contraction.} For all $A, B \in M_3(\mathbb{C})$,
+\[
+\sum_{a=1}^{8} \Tr(T^a A)\Tr(T^a B)
+  = \frac{1}{2}\!\left(\Tr(AB) - \frac{1}{3}\Tr(A)\Tr(B)\right),
+\]
+\[
+\sum_{a=1}^{8} \Tr(T^a A T^a A)
+  = \frac{1}{2}\!\left(\Tr(A)^2 - \frac{1}{3}\Tr(A^2)\right).
+\]
+\item \emph{Unconditional finite-$N$ $\SU(3)$ first- and second-order Schwinger--Dyson elimination.} Define the Hermitian and anti-Hermitian normalized staple parts $B_e = (A_e + A_e^\dagger)/(2 t_e)$ and $C_e = (A_e - A_e^\dagger)/(2 i t_e)$, with normalized traces $\bar{x}_e = \phi(B_e) = \frac{1}{3}\Tr B_e$, $Y_e = \phi(C_e) = \frac{1}{3}\Tr C_e$, $\phi(B_e^2) = \frac{1}{3}\Tr(B_e^2)$, and $\phi(C_e^2) = \frac{1}{3}\Tr(C_e^2)$ satisfying $\phi(B_e^2) + \phi(C_e^2) = \rho_e^2$. Setting $c = t_e \beta > 0$ and $q_3 = \langle \phi(B_e \tilde{\Sigma}_e^\dagger \tilde{\Sigma}_e) \rangle$ ($\tilde{\Sigma}_e = \Sigma_e / t_e$), exact finite-$N$ single-link Schwinger--Dyson integration on $D_4$ ($t_e = 8$) or $\mathbb{Z}^4$ ($t_e = 6$) yields
+\[
+\langle \phi(C_e^2) \rangle = \frac{8}{c}\, u_P + \langle Y_e^2 \rangle,
+\qquad
+\langle \bar{x}_e^2 \rangle \le \langle \phi(B_e^2) \rangle = \langle \rho_e^2 \rangle - \frac{8}{c}\, u_P - \langle Y_e^2 \rangle \le \langle \rho_e^2 \rangle - \frac{8}{c}\, u_P.
+\]
+Moreover, the three-eigenvalue Cauchy--Schwarz bound $Y_e^2 \le \phi(C_e^2)$ is tight at the $\SU(3)$ center element $U_e = e^{2\pi i/3} I_3$ (where $Y_e^2 = \phi(C_e^2) = 3/4$ for $\tilde{\Sigma}_e = I_3$), so no stronger ratio upper bound on $Y_e^2 / \phi(C_e^2)$ holds. Instead, for every Young parameter $\lambda > 0$, the exact second-order Gell-Mann contraction produces
+\[
+-\langle \phi(B_e^3) \rangle
+  \le -q_3 + \frac{8}{c}\langle \rho_e^2 \rangle
+  + \left(\frac{4}{\lambda c} - \frac{92}{c^2}\right) u_P
+  + \left(\frac{1}{2\lambda} + \frac{\lambda}{2} - \frac{16}{c}\right)\langle Y_e^2 \rangle,
+\]
+allowing $\langle Y_e^2 \rangle \ge 0$ to be dropped unconditionally whenever the combined dual coefficient of $\langle Y_e^2 \rangle$ is nonpositive.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Parts~(1) and~(2) follow directly by explicit algebraic expansion over all eight $3 \times 3$ Gell-Mann matrices using $i^2 = -1$ and $(2\sqrt{3})^{-2} = 1/12$, verified symbolically in Lean~4. For Part~(3), differentiating $f_a(U_e) = \Tr(T^a C_e)$ along $U_e \mapsto \exp(i\epsilon T^a) U_e$ and summing over $a = 1, \dots, 8$ via Part~(1) and Part~(2) gives
+\[
+4 u_P = \frac{c}{3}\sum_{a=1}^{8} \Bigl\langle \bigl(\Tr(T^a C_e)\bigr)^2 \Bigr\rangle
+  = \frac{c}{6}\!\left\langle \Tr(C_e^2) - \frac{1}{3}(\Tr C_e)^2 \right\rangle
+  = \frac{c}{2}\bigl(\langle \phi(C_e^2) \rangle - \langle Y_e^2 \rangle\bigr),
+\]
+establishing $\langle \phi(C_e^2) \rangle = (8/c) u_P + \langle Y_e^2 \rangle$ and $\langle \phi(B_e^2) \rangle = \langle \rho_e^2 \rangle - (8/c) u_P - \langle Y_e^2 \rangle$. The three-eigenvalue Cauchy--Schwarz identity
+\[
+\frac{\lambda_1^2 + \lambda_2^2 + \lambda_3^2}{3} - \left(\frac{\lambda_1 + \lambda_2 + \lambda_3}{3}\right)^2
+  = \frac{(\lambda_1 - \lambda_2)^2 + (\lambda_2 - \lambda_3)^2 + (\lambda_3 - \lambda_1)^2}{9} \ge 0
+\]
+yields $\bar{x}_e^2 \le \phi(B_e^2)$ and $Y_e^2 \le \phi(C_e^2)$. Repeating the Schwinger--Dyson variation on $g_a(U_e) = \frac{1}{2}\Tr(T^a(B_e C_e + C_e B_e))$ and contracting with Part~(1) and Part~(2) yields the exact second-order identity
+\[
+\langle \phi(B_e C_e^2) \rangle - \langle \phi(B_e C_e) Y_e \rangle
+  = \frac{7}{2c}\bigl(\langle \phi(B_e^2) \rangle - \langle \phi(C_e^2) \rangle\bigr)
+  + \frac{9}{2c}\bigl(\langle \bar{x}_e^2 \rangle - \langle Y_e^2 \rangle\bigr).
+\]
+Using $\phi(B_e^3) + \phi(B_e C_e^2) = \phi(B_e \tilde{\Sigma}_e^\dagger \tilde{\Sigma}_e) = q_3$, $\bar{x}_e^2 \le \phi(B_e^2)$, and Young's bound $|\phi(B_e C_e) Y_e| \le \sqrt{\phi(C_e^2)}\,|Y_e| \le \frac{1}{2\lambda}\phi(C_e^2) + \frac{\lambda}{2} Y_e^2$ gives the stated unconditional ceiling on $-\langle \phi(B_e^3) \rangle$.
+\end{proof}
+
+Independent double-precision verification in our Rust suite confirms zero tracelessness error, orthonormality error $1.11 \times 10^{-16}$, Casimir error $2.22 \times 10^{-16}$, Fierz completeness error $7.03 \times 10^{-16}$, second-order contraction error $5.88 \times 10^{-16}$, and exact agreement to $< 10^{-12}$ of both the first-order and second-order $\SU(3)$ Schwinger--Dyson identities against deterministic two-dimensional $\SU(3)$ Weyl-torus quadrature at $c \in \{3.2, 8.0, 16.0\}$. Crucially, because $\Tr(A_e)\Tr(A_e)$ is retained intact inside the Fierz contraction rather than factored as $\langle \Tr A_e \rangle^2$, Theorem~\ref{thm:su3-fierz} holds for exact $N = 3$ without any large-$N$ approximation.
+
+\subsection{Coupled \texorpdfstring{$m \times m$}{m x m} Multi-Loop Hankel Cones and Exact Rational \texorpdfstring{$LDL^\top$}{LDLT} Certificates}
+
+For finite-$N$ $\SU(2)$, the staple sum $\Sigma_e = \sum_{s=1}^{t_e} V_{e,s}$ satisfies $\Sigma_e = t_e \rho_e W_e$ with $W_e \in \SU(2)$ and scalar radial amplitude $\rho_e \in [0, 1]$, where $\rho_e^2$ is the average of the $t_e^2$ length-$0$ and length-$4$ loops $P_r \ominus P_s$ (spanning the $4$ $L = 4$ $W(F_4)$ orbits on $D_4$) and $\rho_e^4$ couples the $99$ $L = 6$ and $L = 8$ double-staple loop orbits. Writing $x_e = \frac{1}{2}\Tr(U_e W_e) \in [-1, 1]$ and $\bar{x}_e = \rho_e x_e$, exact finite-$N$ conditional $\SU(2)$ Haar integration over $U_e$ yields the higher-order Schwinger--Dyson moment recursion for $m_{k,k} = \langle \bar{x}_e^k \rangle$ and $q_3 = \langle \rho_e^2 \bar{x}_e \rangle$ at $c = t_e \beta$:
+\begin{align*}
+m_{2,2} &= r_2 - \frac{3}{c}\, u, \\
+m_{3,3} &= q_3 - \frac{4}{c}\, m_{2,2} + \frac{1}{c}\, r_2 = q_3 - \frac{3}{c}\, r_2 + \frac{12}{c^2}\, u, \\
+m_{4,4} &= r_4 - \frac{6}{c}\, q_3 + \frac{15}{c^2}\, r_2 - \frac{60}{c^3}\, u,
+\end{align*}
+where $r_2 = \langle \rho_e^2 \rangle \in [0, 1]$ and $r_4 = \langle \rho_e^4 \rangle \in [0, r_2]$. Because $1 - \bar{x}_e \ge 0$ and $\rho_e^2 - \bar{x}_e^2 \ge 0$ pointwise on every gauge configuration, the coupled multi-loop Gram and localized Hankel matrices
+\[
+L_{1-\bar{x}}^{(2)} =
+\begin{pmatrix}
+1 - u & u - m_{2,2} \\
+u - m_{2,2} & m_{2,2} - m_{3,3}
+\end{pmatrix} \succeq 0,
+\qquad
+G_3 =
+\begin{pmatrix}
+1 & u & r_2 \\
+u & m_{2,2} & q_3 \\
+r_2 & q_3 & r_4
+\end{pmatrix} \succeq 0
+\]
+hold unconditionally for finite-$N$ $\SU(2)$, and extend directly to $4 \times 4$ and $5 \times 5$ blocks coupling $(1, \bar{x}_e, \rho_e^2, \bar{x}_e^2, \rho_e^2 \bar{x}_e)$ and localizing by $(1 - \bar{x}_e)$ and $(\rho_e^2 - \bar{x}_e^2)$.
+
+\begin{theorem}[Multi-Loop Rational $LDL^\top$ Trace Duality]\label{thm:multiloop-ldlt}
+The following finite-$N$ multi-loop positivity identities and certified bounds hold without large-$N$ factorization:
+\begin{enumerate}
+\item \emph{Exact $m \times m$ $LDL^\top$ trace duality.} For any $n, m \ge 1$, $L \in \mathbb{R}^{n \times n}$, $V \in \mathbb{R}^{n \times m}$, $d \in \mathbb{R}_{\ge 0}^n$, and $w \in \mathbb{R}_{\ge 0}^m$,
+\[
+\Tr\!\bigl((L\diag(d)L^\top)(V\diag(w)V^\top)\bigr)
+  = \sum_{k=1}^{m} w_k \sum_{i=1}^{n} d_i \bigl((L^\top V)_{ik}\bigr)^2 \ge 0.
+\]
+\item \emph{Exact shifted-variance $3 \times 3$ cancellation.} For any dual parameters $\alpha, \gamma, \delta, u_* \in \mathbb{Q}$ and $\varepsilon > 0$ satisfying $2\gamma\delta = 1 + \varepsilon$, define strictly positive rational dual matrices
+\[
+S_2 = (-\alpha, 1)^\top(-\alpha, 1) + \varepsilon I_2,
+\qquad
+S_3 = (\gamma + \delta u_*, -\delta, -\gamma)^\top(\gamma + \delta u_*, -\delta, -\gamma) + \varepsilon I_3.
+\]
+Both admit exact rational $LDL^\top$ factorizations with strictly positive diagonal pivots, eliminate $q_3$ identically from $\Tr(S_2 L_{1-\bar{x}}^{(2)}) + \Tr(S_3 G_3) \ge 0$, and eliminate $0 \le r_4 \le r_2 \le 1$ unconditionally whenever the $r_2$-coefficient is nonnegative.
+\item \emph{Kernel-verified tightened $D_4$ $\SU(2)$ upper brackets.} Evaluating Part~(2) with explicit rational dual tuples in Lean~4 strictly tightens the $D_4$ finite-$N$ $\SU(2)$ upper bracket below the $2 \times 2$ baseline at $\beta \in \{2/5, 1, 2\}$:
+\[
+u_\Delta(0.4) \le 0.60294 < 0.63567,
+\qquad
+u_\Delta(1.0) \le 0.82139 < 0.82994,
+\qquad
+u_\Delta(2.0) \le 0.90820 < 0.91065.
+\]
+\item \emph{Elementary convex bounds for finite-$N$ $\SU(3)$ lower brackets.} For all $y \ge 0$ and all $M > 0$, $x \ge -M$,
+\[
+\frac{2y}{2 + y} \le \log(1 + y),
+\qquad
+1 + x + \frac{e^{-M} - 1 + M}{M^2}\, x^2 \le e^x.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) expands the matrix trace by finite sum reindexing into a nonnegative sum of squares. For Part~(2), writing $d_0 = v_0^2 + \varepsilon$, $p_1 = v_0^2 + v_1^2 + \varepsilon$, and $p_2 = v_0^2 + v_1^2 + v_2^2 + \varepsilon$, the dual matrix factors identically as
+\[
+v v^\top + \varepsilon I_3 = L\,\diag\!\left(d_0,\, \frac{\varepsilon p_1}{d_0},\, \frac{\varepsilon p_2}{p_1}\right) L^\top
+\]
+with strictly positive pivots for every $\varepsilon > 0$. Expanding $\Tr(S_2 L_{1-\bar{x}}^{(2)}) + \Tr(S_3 G_3)$ eliminates $q_3$ identically via $2\gamma\delta = 1 + \varepsilon$ and drops $-(\gamma^2 + \varepsilon)(r_2 - r_4) \le 0$, leaving a linear upper bound on $u$ once $r_2 \le 1$ is applied. Substituting the rational tuples $(\alpha, \gamma, \delta, u_*, \varepsilon)$ at $\beta = 2/5, 1, 2$ with $\varepsilon = 10^{-5}$,
+\begin{align*}
+\beta = 2/5 &: \bigl(83/200,\, 293/200,\, 100001/293000,\, 127/200\bigr), \\
+\beta = 1   &: \bigl(29/40,\, 143/100,\, 9091/26000,\, 83/100\bigr), \\
+\beta = 2   &: \bigl(173/200,\, 36/25,\, 100001/288000,\, 91/100\bigr),
+\end{align*}
+proves Part~(3) directly in Lean~4. Part~(4) follows from monotonicity of $\log(1+t) - 2t/(2+t)$ on $[0, y]$ and of $-(e^{-t} - 1 + t)/t^2$ on $[u, M]$ together with $e^x \ge 1 + x + x^2/2$ on $[0, \infty)$.
+\end{proof}
+
+Why does the shifted-variance dual vector $(\gamma + \delta u_*, -\delta, -\gamma)$ tighten the $2 \times 2$ bound across the entire coupling range? An unshifted vector $(\gamma, -\delta, -\gamma)$ enforces $\langle (\gamma(1 - \rho^2) - \delta\bar{x})^2 \rangle \ge 0$, which pays an $O(1)$ penalty at weak coupling because $\bar{x} \approx u_*$ is not centered. Centering $\bar{x}$ at a rational anchor $u_*$ enforces $\langle (\gamma(1 - \rho^2) + \delta(u_* - \bar{x}))^2 \rangle \ge 0$, reducing the variance penalty to $O(1/c)$ while keeping $2\gamma\delta = 1 + \varepsilon$ exact. On finite-$N$ $\SU(3)$, coupling the $2 \times 2$ Schwinger--Dyson block from Theorem~\ref{thm:su3-fierz} with the $3 \times 3$ localized Gram matrix in $(1, \bar{x}_e, \bar{x}_e^2)$ and applying Part~(4) to the exact single-link conditional partition function over $\SU(3)$ yields strictly outward-rounded two-sided finite-$N$ $\SU(3)$ brackets.
+
+\begin{table}[htb]
+\centering
+\caption{Exact arbitrary-precision $\mathbb{Q}$ $LDL^\top$-certified finite-$N$ $\SU(2)$ ($m=2,3,4,5$) and $\SU(3)$ ($m=2,3$) plaquette brackets on $D_4$ ($t_e = 8$) versus $\mathbb{Z}^4$ ($t_e = 6$), strictly outward-rounded to five decimals with zero planar factorization.}\label{tab:hankel}
+\scriptsize
+\setlength{\tabcolsep}{1.7pt}
+\begin{tabular}{@{}rrrrrrrrrr@{}}
+\toprule
+$\beta$ & \multicolumn{4}{c}{$D_4$ $\SU(2)$ ($m = 2 \to 5$)} & $\mathbb{Z}^4$ $\SU(2)$ & \multicolumn{3}{c}{$D_4$ $\SU(3)$ ($m = 2 \to 3$)} & $\mathbb{Z}^4$ $\SU(3)$ \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-6}\cmidrule(lr){7-9}\cmidrule(lr){10-10}
+ & $u_{\min}$ & $m{=}2$ & $m{=}3$ & $m{=}5$ ($\Delta\%$) & $m{=}2{\to}5$ ($\Delta\%$) & $u_{\min}$ & $m{=}2$ & $m{=}3$ ($\Delta\%$) & $m{=}2{\to}3$ ($\Delta\%$) \\
+\midrule
+$0.4$ & $0.07615$ & $0.63567$ & $0.60294$ & $0.59153$ ($7.89\%$) & $0.55426{\to}0.49663$ ($12.29\%$) & $0.00449$ & $0.35079$ & $0.28584$ ($18.76\%$) & $0.27699{\to}0.21685$ ($22.15\%$) \\
+$0.8$ & $0.10319$ & $0.79274$ & $0.78034$ & $0.77869$ ($2.04\%$) & $0.73520{\to}0.71059$ ($4.05\%$)  & $0.00509$ & $0.55426$ & $0.50501$ ($8.97\%$)  & $0.46838{\to}0.40835$ ($13.00\%$) \\
+$1.0$ & $0.10980$ & $0.82994$ & $0.82139$ & $0.82073$ ($1.28\%$) & $0.78079{\to}0.76526$ ($2.42\%$)  & $0.00510$ & $0.61805$ & $0.57929$ ($6.32\%$)  & $0.53519{\to}0.48313$ ($9.85\%$) \\
+$1.5$ & $0.11901$ & $0.88280$ & $0.87863$ & $0.87848$ ($0.57\%$) & $0.84714{\to}0.83968$ ($1.08\%$)  & $0.00510$ & $0.72077$ & $0.69980$ ($2.93\%$)  & $0.64988{\to}0.61680$ ($5.14\%$) \\
+$2.0$ & $0.12382$ & $0.91065$ & $0.90820$ & $0.90820$ ($0.31\%$) & $0.88280{\to}0.87848$ ($0.60\%$)  & $0.00510$ & $0.78079$ & $0.76896$ ($1.53\%$)  & $0.72077{\to}0.69980$ ($2.94\%$) \\
+$3.0$ & $0.12887$ & $0.93947$ & $0.93833$ & $0.93833$ ($0.14\%$) & $0.92015{\to}0.91818$ ($0.27\%$)  & $0.00510$ & $0.84714$ & $0.84283$ ($0.51\%$)  & $0.80218{\to}0.79314$ ($1.14\%$) \\
+$4.0$ & $0.13143$ & $0.95424$ & $0.95358$ & $0.95358$ ($0.08\%$) & $0.93947{\to}0.93833$ ($0.15\%$)  & $0.00510$ & $0.88280$ & $0.88111$ ($0.19\%$)  & $0.84714{\to}0.84283$ ($0.51\%$) \\
+$5.0$ & $0.13307$ & $0.96322$ & $0.96279$ & $0.96279$ ($0.05\%$) & $0.95126{\to}0.95052$ ($0.10\%$)  & $0.00510$ & $0.90500$ & $0.90443$ ($0.06\%$)  & $0.87553{\to}0.87341$ ($0.24\%$) \\
+$6.0$ & $0.13417$ & $0.96925$ & $0.96896$ & $0.96896$ ($0.03\%$) & $0.95922{\to}0.95870$ ($0.07\%$)  & $0.00510$ & $0.92015$ & $0.92010$ ($0.01\%$)  & $0.89506{\to}0.89402$ ($0.12\%$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:hankel} and Figure~\ref{fig:hankel} present the complete exact-rational sweep across $\beta \in [0.4, 6.0]$. Every dual matrix is verified in exact arbitrary-precision $\mathbb{Q}$ arithmetic with zero floating-point tolerance. Negative controls confirm that an indefinite $3 \times 3$ matrix and an asymmetric matrix are rejected by the rational $LDL^\top$ verifier, and that assuming planar factorization on a single $\SU(2)$ plaquette at $\beta = 1$ errs by $|m_2(1) - u_1(1)^2| = 0.22173$. At weak coupling ($\beta \ge 5.0$), the $m = 3$ single-link $\SU(3)$ upper bound still tightens slightly ($0.01\%$ at $\beta = 6.0$ on $D_4$ and $0.12\%$ on $\mathbb{Z}^4$) but approaches the single-link $m = 2$ ceiling, demonstrating transparently that stronger weak-coupling tightening requires multi-link Schwinger--Dyson equations linking distinct adjacent edges.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[y=0.75cm]
+  % Left panel: D4 SU(2) and SU(3) nested rational LDLT brackets
+  \begin{scope}[xshift=0cm, yshift=0cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.0, ystep=0.8] (6.0,4.0);
+    \draw[->, twZincInk, semithick] (0,0) -- (6.3,0) node[right, font=\footnotesize] {$\beta$};
+    \draw[->, twZincInk, semithick] (0,0) -- (0,4.3) node[above, font=\footnotesize] {$u_\Delta(\beta)$};
+    \foreach \x in {0,1,2,3,4,5,6} {
+      \draw[twZincInk] (\x,0) -- (\x,-0.08) node[below, font=\scriptsize] {\x};
+    }
+    \foreach \y/\lbl in {0/0.0, 0.8/0.2, 1.6/0.4, 2.4/0.6, 3.2/0.8, 4.0/1.0} {
+      \draw[twZincInk] (0,\y) -- (-0.08,\y) node[left, font=\scriptsize] {\lbl};
+    }
+    % Shaded tightening strip for D4 SU(2) m=2 -> m=5
+    \fill[twViolet, opacity=0.22]
+      (0.4,2.5427) -- (0.8,3.1710) -- (1.0,3.3198) -- (1.5,3.5312) -- (2.0,3.6426) --
+      (3.0,3.7579) -- (4.0,3.8170) -- (5.0,3.8529) -- (6.0,3.8770) --
+      (6.0,3.8758) -- (5.0,3.8512) -- (4.0,3.8143) -- (3.0,3.7533) -- (2.0,3.6328) --
+      (1.5,3.5139) -- (1.0,3.2829) -- (0.8,3.1148) -- (0.4,2.3661) -- cycle;
+    % Shaded tightening strip for D4 SU(3) m=2 -> m=3
+    \fill[twBlue, opacity=0.20]
+      (0.4,1.4032) -- (0.8,2.2170) -- (1.0,2.4722) -- (1.5,2.8831) -- (2.0,3.1232) --
+      (3.0,3.3886) -- (4.0,3.5312) -- (5.0,3.6200) -- (6.0,3.6806) --
+      (6.0,3.6804) -- (5.0,3.6177) -- (4.0,3.5244) -- (3.0,3.3713) -- (2.0,3.0758) --
+      (1.5,2.7992) -- (1.0,2.3172) -- (0.8,2.0200) -- (0.4,1.1434) -- cycle;
+    % D4 SU(2) m=2 dashed, m=5 solid, lower solid
+    \draw[twViolet, thick, densely dashed]
+      (0.4,2.5427) -- (0.8,3.1710) -- (1.0,3.3198) -- (1.5,3.5312) -- (2.0,3.6426) --
+      (3.0,3.7579) -- (4.0,3.8170) -- (5.0,3.8529) -- (6.0,3.8770);
+    \draw[twViolet, very thick]
+      (0.4,2.3661) -- (0.8,3.1148) -- (1.0,3.2829) -- (1.5,3.5139) -- (2.0,3.6328) --
+      (3.0,3.7533) -- (4.0,3.8143) -- (5.0,3.8512) -- (6.0,3.8758);
+    \draw[twViolet, thick]
+      (0.4,0.3046) -- (0.8,0.4128) -- (1.0,0.4392) -- (1.5,0.4760) -- (2.0,0.4953) --
+      (3.0,0.5155) -- (4.0,0.5257) -- (5.0,0.5323) -- (6.0,0.5367);
+    % D4 SU(3) m=2 dashed, m=3 solid, lower thin
+    \draw[twBlue, thick, densely dashed]
+      (0.4,1.4032) -- (0.8,2.2170) -- (1.0,2.4722) -- (1.5,2.8831) -- (2.0,3.1232) --
+      (3.0,3.3886) -- (4.0,3.5312) -- (5.0,3.6200) -- (6.0,3.6806);
+    \draw[twBlue, very thick]
+      (0.4,1.1434) -- (0.8,2.0200) -- (1.0,2.3172) -- (1.5,2.7992) -- (2.0,3.0758) --
+      (3.0,3.3713) -- (4.0,3.5244) -- (5.0,3.6177) -- (6.0,3.6804);
+    \draw[twBlue, semithick]
+      (0.4,0.0180) -- (0.8,0.0204) -- (6.0,0.0204);
+    % Exact 1-plaq SU(3) reference curve
+    \draw[twEmerald, very thick]
+      (0.4,0.0918) -- (0.8,0.1895) -- (1.0,0.2405) -- (1.5,0.3738) -- (2.0,0.5145) --
+      (3.0,0.8123) -- (4.0,1.1185) -- (5.0,1.4158) -- (6.0,1.6901);
+    % Legend strictly inside open middle-right gap (x in [2.9,5.94], y in [1.80,3.05])
+    \node[anchor=south east, font=\tiny, fill=white, fill opacity=0.95, inner sep=1.4pt] at (5.94,1.82) {
+      \begin{tabular}{@{}l@{}}
+        {\color{twViolet}\rule[1.8pt]{9pt}{1.5pt}} $D_4$ $\SU(2)$ $m{=}5$ \& low \\
+        {\color{twViolet}\rule[1.8pt]{3.5pt}{1.1pt}\hspace{2pt}\rule[1.8pt]{3.5pt}{1.1pt}} $D_4$ $\SU(2)$ $m{=}2$ \\
+        {\color{twBlue}\rule[1.8pt]{9pt}{1.5pt}} $D_4$ $\SU(3)$ $m{=}3$ \& low \\
+        {\color{twBlue}\rule[1.8pt]{3.5pt}{1.1pt}\hspace{2pt}\rule[1.8pt]{3.5pt}{1.1pt}} $D_4$ $\SU(3)$ $m{=}2$ \\
+        {\color{twEmerald}\rule[1.8pt]{9pt}{1.5pt}} $1$-plaq. $\SU(3)$ ref.
+      \end{tabular}
+    };
+    \node[font=\footnotesize\bfseries] at (3.0,-0.88) {(a) Certified $D_4$ $\SU(2)$ and $\SU(3)$ brackets};
+  \end{scope}
+
+  % Right panel: Relative bracket width tightening vs beta
+  \begin{scope}[xshift=7.7cm, yshift=0cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.6, ystep=0.8] (4.8,4.0);
+    \draw[->, twZincInk, semithick] (0,0) -- (5.1,0) node[right, font=\footnotesize] {$\beta$};
+    \draw[->, twZincInk, semithick] (0,0) -- (0,4.3) node[above, font=\footnotesize] {Tightening (\%)};
+    \foreach \x/\lbl in {0/0.0, 1.6/1.0, 3.2/2.0, 4.8/3.0} {
+      \draw[twZincInk] (\x,0) -- (\x,-0.08) node[below, font=\scriptsize] {\lbl};
+    }
+    \foreach \y/\lbl in {0/0, 0.8/4.8, 1.6/9.6, 2.4/14.4, 3.2/19.2, 4.0/24.0} {
+      \draw[twZincInk] (0,\y) -- (-0.08,\y) node[left, font=\scriptsize] {\lbl};
+    }
+    % Z4 SU(3) m=3 vs m=2
+    \draw[twPink, thick, densely dashed]
+      (0.64,3.692) -- (1.28,2.167) -- (1.60,1.642) -- (2.40,0.857) -- (3.20,0.490) -- (4.80,0.189);
+    \foreach \x/\y in {0.64/3.692, 1.28/2.167, 1.60/1.642, 2.40/0.857, 3.20/0.490, 4.80/0.189} {
+      \fill[twPink] (\x,\y) circle (1.7pt);
+    }
+    % D4 SU(3) m=3 vs m=2
+    \draw[twBlue, very thick]
+      (0.64,3.126) -- (1.28,1.495) -- (1.60,1.054) -- (2.40,0.488) -- (3.20,0.254) -- (4.80,0.085);
+    \foreach \x/\y in {0.64/3.126, 1.28/1.495, 1.60/1.054, 2.40/0.488, 3.20/0.254, 4.80/0.085} {
+      \fill[twBlue] (\x,\y) circle (1.9pt);
+    }
+    % Z4 SU(2) m=5 vs m=2
+    \draw[twEmerald, thick, densely dashed]
+      (0.64,2.048) -- (1.28,0.675) -- (1.60,0.404) -- (2.40,0.180) -- (3.20,0.101) -- (4.80,0.044);
+    \foreach \x/\y in {0.64/2.048, 1.28/0.675, 1.60/0.404, 2.40/0.180, 3.20/0.101, 4.80/0.044} {
+      \fill[twEmerald] (\x,\y) circle (1.7pt);
+    }
+    % D4 SU(2) m=5 vs m=2
+    \draw[twViolet, very thick]
+      (0.64,1.315) -- (1.28,0.340) -- (1.60,0.213) -- (2.40,0.094) -- (3.20,0.052) -- (4.80,0.023);
+    \foreach \x/\y in {0.64/1.315, 1.28/0.340, 1.60/0.213, 2.40/0.094, 3.20/0.052, 4.80/0.023} {
+      \fill[twViolet] (\x,\y) circle (1.9pt);
+    }
+    % Legend strictly inside open upper-right quadrant (x>=2.4, y>=2.4)
+    \node[anchor=north east, font=\tiny, fill=white, fill opacity=0.95, inner sep=1.4pt] at (4.76,3.94) {
+      \begin{tabular}{@{}l@{}}
+        {\color{twPink}\rule[1.8pt]{3.5pt}{1.1pt}\hspace{2pt}\rule[1.8pt]{3.5pt}{1.1pt}} $\mathbb{Z}^4$ $\SU(3)$ $m{=}3$ \\
+        {\color{twBlue}\rule[1.8pt]{9pt}{1.5pt}} $D_4$ $\SU(3)$ $m{=}3$ \\
+        {\color{twEmerald}\rule[1.8pt]{3.5pt}{1.1pt}\hspace{2pt}\rule[1.8pt]{3.5pt}{1.1pt}} $\mathbb{Z}^4$ $\SU(2)$ $m{=}5$ \\
+        {\color{twViolet}\rule[1.8pt]{9pt}{1.5pt}} $D_4$ $\SU(2)$ $m{=}5$
+      \end{tabular}
+    };
+    \node[font=\footnotesize\bfseries] at (2.4,-0.88) {(b) Multi-loop width tightening vs. $m{=}2$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Left: exact $\mathbb{Q}$ $LDL^\top$ finite-$N$ $\SU(2)$ ($m=2$ dashed to $m=5$ solid, violet) and $\SU(3)$ ($m=2$ dashed to $m=3$ solid, blue) brackets on $D_4$ with exact single-plaquette $\SU(3)$ reference (emerald). Right: percentage bracket width tightening over the $2 \times 2$ baseline across $\beta \in [0.4, 3.0]$.}\label{fig:hankel}
+\end{figure}
+\FloatBarrier

@@ -1,0 +1,128 @@
+\section{Gauge-Coupled Transverse Curvature and Local Smoothing}\label{sec:gauge}
+
+Dispersive spreading and Mourre-type local smoothing estimates~\cite{mourre1981} on a discrete lattice rely on strict convexity of the dispersion surface in directions transverse to the group velocity. On $\mathbb{Z}^4$, the nearest-neighbor squared dispersion $\omega_{\mathbb{Z}^4}^2(x) = \sum_{\mu=0}^3 (1 - \cos x_\mu)$ loses transverse convexity as soon as two momentum components reach $\pi / 2$ (radius $|x| = \pi/\sqrt{2} \approx 2.2214$), entering a non-convex saddle region well inside the Brillouin zone. We prove that the fourth-order isotropy of $D_4$ enlarges the certified strictly convex transverse ball to $a|k| < \sqrt{6} \approx 2.4495$, derive an explicit gauge-curvature stability threshold for discrete local smoothing under weak background fields, and demonstrate the exact non-perturbative breakdown into flat Aharonov--Bohm bands and dimensional wavepacket freezing at strong magnetic flux.
+
+\subsection{Global Transverse Hessian Lower Bound on \texorpdfstring{$D_4$}{D4}}
+
+Set dimensionless lattice momentum $x = a k \in \mathbb{R}^4$ and normalize the nearest-neighbor $D_4$ squared dispersion so that $\omega_{D_4}^2(x) = \frac{1}{2}|x|^2 + O(|x|^4)$ identically to $\omega_{\mathbb{Z}^4}^2(x)$ near $x = 0$:
+\[
+\omega_{D_4}^2(x) = \frac{1}{6} \sum_{r \in \Phi^+(D_4)} \bigl(1 - \cos(r \cdot x)\bigr).
+\]
+Its Hessian quadratic form along any direction $v \in \mathbb{R}^4$ is
+\[
+v^\top H_{D_4}(x) v = \frac{1}{6} \sum_{r \in \Phi^+(D_4)} (r \cdot v)^2 \cos(r \cdot x),
+\]
+compared with $v^\top H_{\mathbb{Z}^4}(x) v = \sum_{\mu=0}^3 v_\mu^2 \cos x_\mu$ on $\mathbb{Z}^4$. Because $\Phi^+(D_4)$ forms a spherical $4$-design in $\mathbb{R}^4$, contracting the universal inequality $\cos\theta \ge 1 - \theta^2/2$ against the exact quartic cross-moment tensor of $D_4$ produces a closed-form global lower bound holding at every point of momentum space.
+
+\begin{theorem}[Global $D_4$ Transverse Hessian Ball and $\mathbb{Z}^4$ Saddle Pinch]\label{thm:hessian}
+Let $x, v \in \mathbb{R}^4$.
+\begin{enumerate}
+\item \emph{Exact directional derivatives.} The first and second directional derivatives of $s \mapsto \omega_{D_4}^2(x + s v)$ at $s = 0$ equal $\nabla \omega_{D_4}^2(x) \cdot v$ and $v^\top H_{D_4}(x) v$ identically.
+\item \emph{Global Hessian lower bound and transverse convexity ball.} For all $x, v \in \mathbb{R}^4$,
+\[
+v^\top H_{D_4}(x) v \;\ge\; \left(1 - \frac{|x|^2}{6}\right) |v|^2 - \frac{(v \cdot x)^2}{3}.
+\]
+In particular, for every nonzero transverse vector $v \perp x$ ($v \cdot x = 0$) and every momentum vector in the open ball $|x| < \sqrt{6}$,
+\[
+v^\top H_{D_4}(x) v \;\ge\; \left(1 - \frac{|x|^2}{6}\right) |v|^2 > 0.
+\]
+\item \emph{Strict enclosure of the $\mathbb{Z}^4$ transverse pinch.} The $D_4$ ball strictly encloses the $\mathbb{Z}^4$ pinch radius ($\pi/\sqrt{2} < \sqrt{6}$). At the explicit wavevector $x_* = (\pi/2, \pi/2, 0, 0)$ ($|x_*| = \pi/\sqrt{2}$) and unit transverse vector $v_* = (1/\sqrt{2}, -1/\sqrt{2}, 0, 0)$, the $\mathbb{Z}^4$ transverse Hessian pinches identically to zero while $D_4$ retains strict positivity:
+\[
+v_*^\top H_{\mathbb{Z}^4}(x_*) v_* = 0,
+\qquad
+v_*^\top H_{D_4}(x_*) v_* = \frac{1}{3} > 1 - \frac{\pi^2}{12} > \frac{17}{100} > 0.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) differentiates each cosine term directly via the chain rule. For Part~(2), exhaustive root summation over $\Phi^+(D_4)$ establishes the exact quadratic and quartic cross-moment identities
+\[
+\sum_{r \in \Phi^+(D_4)} (r \cdot v)^2 = 6 |v|^2,
+\qquad
+\sum_{r \in \Phi^+(D_4)} (r \cdot v)^2 (r \cdot x)^2 = 2 |v|^2 |x|^2 + 4 (v \cdot x)^2.
+\]
+Inserting $\cos(r \cdot x) \ge 1 - (r \cdot x)^2 / 2$ into $v^\top H_{D_4}(x) v$ yields
+\[
+v^\top H_{D_4}(x) v \ge \frac{1}{6} \left(6 |v|^2 - \frac{2 |v|^2 |x|^2 + 4 (v \cdot x)^2}{2}\right)
+= \left(1 - \frac{|x|^2}{6}\right) |v|^2 - \frac{(v \cdot x)^2}{3}.
+\]
+Setting $v \cdot x = 0$ gives strict positivity across $|x| < \sqrt{6}$. For Part~(3), $\pi < 3.15$ yields $\pi^2 / 2 < 4.97 < 6$, hence $\pi/\sqrt{2} < \sqrt{6}$. Evaluating directly at $x_* = (\pi/2, \pi/2, 0, 0)$ gives $\cos(x_{*,0}) = \cos(x_{*,1}) = 0$, forcing $v_*^\top H_{\mathbb{Z}^4}(x_*) v_* = 0$, whereas the root sum on $D_4$ collapses to $(1/6)(2) = 1/3$ because $(r \cdot v_*)^2 = 2$ on the single root $r = (1, -1, 0, 0)$ where $\cos(r \cdot x_*) = \cos 0 = 1$, and all other roots with $r \cdot v_* \ne 0$ satisfy $\cos(r \cdot x_*) = 0$.
+\end{proof}
+
+\subsection{Gauge-Curvature Stability and Strong \texorpdfstring{$\pi$}{pi}-Flux Breakdown}
+
+Turning on a background magnetic or non-Abelian gauge field $F_{\mu\nu}$ modifies discrete Mourre commutators and local-smoothing forms by curvature terms bounded by $\|F\| \le \varepsilon_F$. At weak curvature, strict transverse positivity on $D_4$ survives uniformly, whereas at strong $O(1)$ flux destructive Peierls interference collapses dispersion non-perturbatively into flat Landau or Aharonov--Bohm bands~\cite{harper1955,hofstadter1976,vidal1998}.
+
+\needspace{5\baselineskip}
+\begin{theorem}[Gauge-Curvature Perturbation Stability and Strong $\pi$-Flux Breakdown]\label{thm:gauge}
+The following weak-field stability and strong-field obstruction results hold unconditionally:
+\begin{enumerate}
+\item \emph{Weak-curvature commutator stability.} Let $C_0, C_F \in M_d(\mathbb{C})$ satisfy $\mathrm{Re}\langle \psi, C_0 \psi \rangle \ge c_0 \|\psi\|_2^2$ and $|\mathrm{Re}\langle \psi, C_F \psi \rangle| \le \kappa_F \varepsilon_F \|\psi\|_2^2$ for all $\psi \in \mathbb{C}^d$, with $\kappa_F, \varepsilon_F \ge 0$ and $\kappa_F \varepsilon_F < c_0$. Then for every nonzero $\psi \in \mathbb{C}^d$,
+\[
+\mathrm{Re}\langle \psi, (C_0 + C_F) \psi \rangle \ge (c_0 - \kappa_F \varepsilon_F)\|\psi\|_2^2 > 0.
+\]
+Instantiated on the transverse $D_4$ ball $|x| < \sqrt{6}$ ($v \perp x$, $|v| = 1$) with $c_0(x) = 1 - |x|^2/6$, any gauge-curvature perturbation $|\delta_F| \le \kappa_F \varepsilon_F$ preserves strict positivity $v^\top H_{D_4}(x) v + \delta_F \ge (1 - |x|^2/6) - \kappa_F \varepsilon_F > 0$ for all $\varepsilon_F < (1 - |x|^2/6)/\kappa_F$.
+\item \emph{Non-perturbative strong $\pi$-flux flat-band collapse.} On the elementary three-band rhombic diamond chain embedded in $D_4$ with Peierls flux $\Phi \in \{0, \pi\}$, define the Bloch Hamiltonian
+\[
+H_\Phi(k) = \begin{pmatrix}
+0 & 1 + e^{-ik} & 1 + e^{i\Phi} e^{-ik} \\
+1 + e^{ik} & 0 & 0 \\
+1 + e^{-i\Phi} e^{ik} & 0 & 0
+\end{pmatrix}.
+\]
+At $\Phi = \pi$, $H_\pi(k)$ is Hermitian and obeys the exact $k$-independent cubic polynomial identity
+\[
+H_\pi(k)^3 = 4 H_\pi(k)
+\]
+for every $k \in \mathbb{R}$, collapsing all three bands to flat Aharonov--Bohm levels $\{-2, 0, +2\}$ with zero group velocity. At $\Phi = 0$, by contrast, $(H_0(k)^2)_{00} = 4 + 4\cos k$ disperses between $8$ at $k = 0$ and $0$ at $k = \pi$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows by sesquilinearity of the inner product and the triangle inequality combined with Theorem~\ref{thm:hessian}(2). For Part~(2), direct matrix multiplication using $e^{ik} e^{-ik} = 1$ gives $(H_\pi(k)^2)_{00} = |1 + e^{-ik}|^2 + |1 - e^{-ik}|^2 = 4$ identically in $k$, so $(H_\pi(k)^3)_{0j} = 4 (H_\pi(k))_{0j}$ and $(H_\pi(k)^3)_{i0} = 4 (H_\pi(k))_{i0}$, while the lower-right $2 \times 2$ block of $H_\pi(k)^3$ vanishes identically by parity. At $\Phi = 0$, $(H_0(k)^2)_{00} = 2|1 + e^{-ik}|^2 = 4 + 4\cos k$.
+\end{proof}
+
+\subsection{Magnetic Subbands and Four-Dimensional Dispersive Wavepacket Spreading}
+
+We audit Theorems~\ref{thm:hessian} and~\ref{thm:gauge} across three independent numerical benchmarks on $D_4$ and $\mathbb{Z}^4$: transverse Hessian eigenvalues on $8$ momentum shells spanning $|x| \in [0.4, 2.4]$, rational-flux Harper--Hofstadter magnetic subbands ($B = 2\pi / q$, $q \in \{2, 3, 4, 6, 8, 12, 16\}$) comparing group-velocity isotropy and lowest Landau bandwidths, and four-dimensional wavepacket spreading $\|\psi(t)\|_\infty$ over $t \in [2, 8]$ under free evolution, weak magnetic flux, strong one-plane Landau confinement, and strong two-plane confinement.
+
+\begin{table}[htb]
+\centering
+\caption{Audited $D_4$ versus $\mathbb{Z}^4$ transverse Hessian curvature shells (top block), magnetic Harper--Hofstadter subbands ($B = 2\pi/q$, middle block), and four-dimensional wavepacket peak decay $\|\psi(t)\|_\infty$ across magnetic confinement regimes (bottom block, slopes fitted on $t \in [4, 8]$).}\label{tab:gauge}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+\multicolumn{8}{@{}l}{\textbf{Transverse Hessian minimum eigenvalue on momentum shells} ($\pi/\sqrt{2} = 2.2214$, $\sqrt{6} = 2.4495$)} \\
+\midrule
+Radius $a|k|$ & $0.40$ & $0.80$ & $1.20$ & $1.60$ & $2.00$ & $\pi/\sqrt{2}$ & $2.35$ \\
+\midrule
+$D_4$ exact $\lambda_{\min}^\perp$ & $0.9735$ & $0.8952$ & $0.7694$ & $0.6028$ & $0.4042$ & $0.2843$ & $0.2124$ \\
+$D_4$ bound $1 - |x|^2/6$ & $0.9733$ & $0.8933$ & $0.7600$ & $0.5733$ & $0.3333$ & $0.1775$ & $0.0796$ \\
+$\mathbb{Z}^4$ exact $\lambda_{\min}^\perp$ & $0.9603$ & $0.8442$ & $0.6611$ & $0.4254$ & $0.1559$ & $0.0000$ & $-0.0908$ \\
+\midrule
+\multicolumn{8}{@{}l}{\textbf{Magnetic Harper--Hofstadter subbands} ($B = 2\pi / q$, $\pi$-flux diamond band variation $= 8.88 \times 10^{-16}$ vs $\Phi=0$ width $\sqrt{8} = 2.8284$)} \\
+\midrule
+Flux denominator $q$ & $2$ & $3$ & $4$ & $6$ & $8$ & $12$ & $16$ \\
+\midrule
+$D_4$ lowest subband width & $5.65 \times 10^{-1}$ & $1.38 \times 10^{-1}$ & $2.88 \times 10^{-2}$ & $1.35 \times 10^{-3}$ & $6.19 \times 10^{-5}$ & $1.33 \times 10^{-7}$ & $2.90 \times 10^{-10}$ \\
+$\mathbb{Z}^4$ lowest subband width & $1.11 \times 10^{0}$ & $3.66 \times 10^{-1}$ & $1.01 \times 10^{-1}$ & $9.13 \times 10^{-3}$ & $8.14 \times 10^{-4}$ & $6.61 \times 10^{-6}$ & $5.54 \times 10^{-8}$ \\
+$D_4$ velocity anisotropy & $0.01662$ & $0.01883$ & $0.01766$ & $0.01123$ & $0.00723$ & $0.00323$ & $0.00125$ \\
+$\mathbb{Z}^4$ velocity anisotropy & $0.09181$ & $0.09181$ & $0.09181$ & $0.09181$ & $0.09181$ & $0.09181$ & $0.09181$ \\
+\midrule
+\multicolumn{8}{@{}l}{\textbf{4D dispersive wavepacket peak $\|\psi(t)\|_\infty$} ($t \in [2, 8]$, Gaussian width $\sigma^2 = 1.8$, 4D momentum mesh $22^4$)} \\
+\midrule
+Regime & $t = 2$ & $t = 3$ & $t = 4$ & $t = 5$ & $t = 6$ & $t = 8$ & Log-log slope \\
+\midrule
+Free $D_4$ ($t^{-2}$ target) & $0.6446$ & $0.3662$ & $0.1883$ & $0.1285$ & $0.0909$ & $0.0520$ & $-1.9062$ \\
+Free $\mathbb{Z}^4$ ($t^{-2}$ target) & $0.5285$ & $0.2995$ & $0.1817$ & $0.1214$ & $0.0858$ & $0.0494$ & $-1.8832$ \\
+Weak-flux $D_4$ & $0.3760$ & $0.2355$ & $0.1721$ & $0.1128$ & $0.0925$ & $0.0760$ & $-1.1467$ \\
+Strong $1$-plane $D_4$ ($t^{-1}$) & $0.7269$ & $0.5473$ & $0.4263$ & $0.3484$ & $0.2929$ & $0.2222$ & $-0.9418$ \\
+Strong $2$-plane $D_4$ ($t^{0}$) & $1.0000$ & $0.9999$ & $0.9999$ & $0.9999$ & $0.9998$ & $0.9996$ & $-0.0004$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:gauge} and Figure~\ref{fig:rg-hessian}(b) confirm all three regimes quantitatively. Across all $8$ momentum shells (including $|x| = 2.40$, where $D_4$ maintains $\lambda_{\min}^\perp = 0.1841 \ge 0.0400$ while $\mathbb{Z}^4$ drops to $-0.1259$), every $D_4$ transverse eigenvalue lies strictly above the proved analytic curve $1 - |x|^2/6$. In the rational magnetic-field benchmark, as the flux weakens from $q = 2$ to $q = 16$ ($B = \pi/8$), the $D_4$ group-velocity anisotropy falls by more than an order of magnitude to $0.00125$, standing $73\times$ lower than $\mathbb{Z}^4$'s persistent $0.09181$, while the lowest magnetic subbands narrow exponentially into discrete Landau levels. Finally, the four-dimensional wavepacket benchmark directly tracks the physical transition between weak-field local smoothing and strong-field magnetic caging: free $D_4$ and $\mathbb{Z}^4$ packets spread at slopes $-1.9062$ and $-1.8832$ (approaching the four-dimensional $t^{-2}$ law), strong single-plane Landau confinement dimensionally reduces spreading to the two-dimensional $t^{-1}$ law (slope $-0.9418$), and strong two-plane confinement freezes the packet completely (slope $-0.0004$).
+\FloatBarrier

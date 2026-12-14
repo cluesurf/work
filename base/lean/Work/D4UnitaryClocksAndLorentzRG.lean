@@ -165,7 +165,7 @@ private theorem normSqC_add_orth {d : ℕ} (x y : Fin d → ℂ) (hOrth : innerC
     have hStar : star (∑ i : Fin d, star (x i) * y i) = ∑ i : Fin d, star (y i) * x i := by
       rw [star_sum]
       refine Finset.sum_congr rfl fun i _ => ?_
-      rw [star_mul', star_star]
+      rw [star_mul, star_star, mul_comm]
     rw [hStar, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [star_add]
@@ -188,7 +188,7 @@ private theorem innerC_mulVec_left_unitary {d : ℕ} (U : Matrix (Fin d) (Fin d)
   calc ∑ i : Fin d, star ((U *ᵥ x) i) * (U *ᵥ y) i
       = ∑ i : Fin d, (∑ j : Fin d, star (U i j) * star (x j)) * (∑ k : Fin d, U i k * y k) := by
           refine Finset.sum_congr rfl fun i _ => ?_
-          simp only [Matrix.mulVec, dotProduct, star_sum, star_mul']
+          simp only [Matrix.mulVec, dotProduct, star_sum, star_mul]
           congr 1
           refine Finset.sum_congr rfl fun j _ => mul_comm _ _
     _ = ∑ i : Fin d, ∑ j : Fin d, ∑ k : Fin d, star (x j) * (Uᴴ j i * U i k) * y k := by
@@ -205,7 +205,6 @@ private theorem innerC_mulVec_left_unitary {d : ℕ} (U : Matrix (Fin d) (Fin d)
           rw [Finset.sum_comm]
           refine Finset.sum_congr rfl fun k _ => ?_
           rw [Matrix.mul_apply, Finset.mul_sum, Finset.sum_mul]
-          refine Finset.sum_congr rfl fun i _ => by ring
     _ = ∑ j : Fin d, star (x j) * y j := by
           rw [hU]
           refine Finset.sum_congr rfl fun j _ => ?_
@@ -215,7 +214,7 @@ private theorem innerC_mulVec_left_unitary {d : ℕ} (U : Matrix (Fin d) (Fin d)
             by_cases hkj : k = j
             · subst hkj; simp
             · have hne : j ≠ k := fun h => hkj h.symm
-              simp [Matrix.one_apply, hkj, hne]
+              simp [hkj, hne]
           simp only [hPt, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
 
 private theorem normSqC_mulVec_unitary {d : ℕ} (U : Matrix (Fin d) (Fin d) ℂ)
@@ -256,13 +255,15 @@ private theorem cesaroSumC_coboundary {d : ℕ} (U : Matrix (Fin d) (Fin d) ℂ)
     ext i
     unfold cesaroSumC
     rw [Fin.sum_univ_castSucc]
+    simp only [Fin.val_castSucc, Fin.val_last]
     have hPrev : (∑ x : Fin n, (U ^ x.val *ᵥ ((U - 1) *ᵥ w)) i) = ((U ^ n - 1) *ᵥ w) i := by
       have hEq := congrFun ih i
       simpa only [cesaroSumC] using hEq
     rw [hPrev]
     have hLast : (U ^ n *ᵥ ((U - 1) *ᵥ w)) i = ((U ^ (n + 1) - U ^ n) *ᵥ w) i := by
       rw [Matrix.mulVec_mulVec, mul_sub, Matrix.mul_one, ← pow_succ]
-    simp only [Fin.val_last, hLast, Matrix.sub_mulVec, Pi.sub_apply]
+    rw [hLast]
+    simp only [Matrix.sub_mulVec, Pi.sub_apply]
     ring
 
 private theorem cesaroAvgC_coboundary_bound {d : ℕ} (U : Matrix (Fin d) (Fin d) ℂ)
@@ -297,7 +298,7 @@ private theorem cesaroAvgC_fixed_point {d : ℕ} (U : Matrix (Fin d) (Fin d) ℂ
     induction t with
     | zero => simp
     | succ k ih =>
-      rw [pow_succ', Matrix.mulVec_mulVec, ih, hFix]
+      rw [pow_succ', ← Matrix.mulVec_mulVec, ih, hFix]
   have hAvg : cesaroAvgC U T v = v := by
     ext i
     unfold cesaroAvgC
@@ -313,7 +314,7 @@ private theorem innerC_fixed_coboundary_zero {d : ℕ} (U : Matrix (Fin d) (Fin 
   have hPow : U ^ T *ᵥ vPar = vPar := by
     induction T with
     | zero => simp
-    | succ k ih => rw [pow_succ', Matrix.mulVec_mulVec, ih, hFix]
+    | succ k ih => rw [pow_succ', ← Matrix.mulVec_mulVec, ih, hFix]
   have hEq : innerC vPar (U ^ T *ᵥ w) = innerC vPar w := by
     calc innerC vPar (U ^ T *ᵥ w)
         = innerC (U ^ T *ᵥ vPar) (U ^ T *ᵥ w) := by rw [hPow]
@@ -345,10 +346,14 @@ theorem stochastic_clock_cesaro_variance {Ω : Type*} [Fintype Ω]
       _ = (1 / (T : ℝ) ^ 2) * ∑ ω : Ω, ∑ t : Fin T, ∑ s : Fin T, p ω * X t ω * X s ω := by
             congr 1
             refine Finset.sum_congr rfl fun ω _ => ?_
-            rw [Finset.mul_sum, Finset.sum_mul]
-            refine Finset.sum_congr rfl fun t _ => ?_
-            rw [Finset.mul_sum]
-            refine Finset.sum_congr rfl fun s _ => by ring
+            calc p ω * (∑ t : Fin T, X t ω) * (∑ s : Fin T, X s ω)
+                = (∑ t : Fin T, p ω * X t ω) * (∑ s : Fin T, X s ω) := by
+                    have h1 : p ω * (∑ t : Fin T, X t ω) = ∑ t : Fin T, p ω * X t ω :=
+                      Finset.mul_sum ..
+                    rw [h1]
+              _ = ∑ t : Fin T, (p ω * X t ω) * (∑ s : Fin T, X s ω) := Finset.sum_mul ..
+              _ = ∑ t : Fin T, ∑ s : Fin T, p ω * X t ω * X s ω :=
+                    Finset.sum_congr rfl fun t _ => Finset.mul_sum ..
       _ = (1 / (T : ℝ) ^ 2) * ∑ t : Fin T, ∑ s : Fin T, ∑ ω : Ω, p ω * X t ω * X s ω := by
             congr 1
             rw [Finset.sum_comm]
@@ -371,64 +376,95 @@ theorem stochastic_clock_cesaro_variance {Ω : Type*} [Fintype Ω]
   rw [hDiag]
   field_simp [hTne]
 
+/-- Real-valued rational entry `c(ε) = ((1 - ε^2)^2 - 4 ε^2) / (1 + ε^2)^2`. -/
+noncomputable def biasedClock2C (ε : ℝ) : ℝ :=
+  ((1 - ε ^ 2) ^ 2 - 4 * ε ^ 2) / (1 + ε ^ 2) ^ 2
+
+/-- Real-valued rational entry `s(ε) = 4 ε (1 - ε^2) / (1 + ε^2)^2`. -/
+noncomputable def biasedClock2S (ε : ℝ) : ℝ :=
+  (4 * ε * (1 - ε ^ 2)) / (1 + ε ^ 2) ^ 2
+
 /-- Explicit rational unitary static-bias perturbation family `U_ε = R(ε) diag(1, -1) R(ε)^T` on
     `ℂ^2` (`R(ε)` is the Cayley rotation by `ε : ℝ`), mixing weight `2 ε / (1 + ε^2)` into
     `ker(U_ε - I)` while remaining exact unitary (`U_ε^† U_ε = I`) at every `ε ∈ ℝ`. -/
 noncomputable def biasedClock2 (ε : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
-  let d : ℂ := ((1 + ε ^ 2 : ℝ) : ℂ)
-  let c : ℂ := (((1 - ε ^ 2) ^ 2 - 4 * ε ^ 2 : ℝ) : ℂ) / (d ^ 2)
-  let s : ℂ := ((4 * ε * (1 - ε ^ 2) : ℝ) : ℂ) / (d ^ 2)
-  !![c, s; s, -c]
+  Matrix.of fun i j =>
+    match i.val, j.val with
+    | 0, 0 => (biasedClock2C ε : ℂ)
+    | 0, 1 => (biasedClock2S ε : ℂ)
+    | 1, 0 => (biasedClock2S ε : ℂ)
+    | _, _ => ((-(biasedClock2C ε) : ℝ) : ℂ)
 
 /-- Normalized `1`-eigenvector `u_+(ε)` of `biasedClock2 ε`. -/
 noncomputable def biasedClock2EigPlus (ε : ℝ) : Fin 2 → ℂ :=
-  let d : ℂ := ((1 + ε ^ 2 : ℝ) : ℂ)
-  ![(((1 - ε ^ 2 : ℝ) : ℂ) / d), (((2 * ε : ℝ) : ℂ) / d)]
+  fun i => if i.val = 0 then (((1 - ε ^ 2) / (1 + ε ^ 2) : ℝ) : ℂ)
+           else ((2 * ε / (1 + ε ^ 2) : ℝ) : ℂ)
 
 /-- Normalized `(-1)`-eigenvector `u_-(ε)` of `biasedClock2 ε`. -/
 noncomputable def biasedClock2EigMinus (ε : ℝ) : Fin 2 → ℂ :=
-  let d : ℂ := ((1 + ε ^ 2 : ℝ) : ℂ)
-  ![(((-2 * ε : ℝ) : ℂ) / d), (((1 - ε ^ 2 : ℝ) : ℂ) / d)]
+  fun i => if i.val = 0 then (((-2 * ε) / (1 + ε ^ 2) : ℝ) : ℂ)
+           else (((1 - ε ^ 2) / (1 + ε ^ 2) : ℝ) : ℂ)
 
 /-- Canonical anisotropic observable `v_aniso = (0, 1)^T` (pure `(-1)`-eigenvector at `ε = 0`). -/
-def anisoObs2 : Fin 2 → ℂ := ![0, 1]
+def anisoObs2 : Fin 2 → ℂ := fun i => if i.val = 0 then 0 else 1
+
+private theorem biasedClock2_cs_sq (ε : ℝ) :
+    biasedClock2C ε ^ 2 + biasedClock2S ε ^ 2 = 1 := by
+  have hd : (1 + ε ^ 2 : ℝ) ≠ 0 := by positivity
+  unfold biasedClock2C biasedClock2S
+  field_simp [hd]
+  ring
 
 private theorem biasedClock2_unitary (ε : ℝ) :
     (biasedClock2 ε)ᴴ * biasedClock2 ε = 1 := by
-  have hd : ((1 + ε ^ 2 : ℝ) : ℂ) ≠ 0 := by
-    exact_mod_cast (show (1 : ℝ) + ε ^ 2 ≠ 0 by positivity)
+  have hCS := biasedClock2_cs_sq ε
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_two, biasedClock2,
-      Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.one_apply, Fin.isValue, Fin.reduceEq, ↓reduceIte,
-      star_div₀, star_neg, Complex.star_def, Complex.conj_ofReal, star_pow] <;>
-    (field_simp [hd]; push_cast; ring)
+      Matrix.of_apply, Matrix.one_apply, Fin.val_zero, Fin.val_one, Fin.isValue,
+      ↓reduceIte, Complex.star_def, Complex.conj_ofReal]
+  · rw [← Complex.ofReal_mul, ← Complex.ofReal_mul, ← Complex.ofReal_add]
+    have h1 : biasedClock2C ε * biasedClock2C ε + biasedClock2S ε * biasedClock2S ε = 1 := by
+      linarith [pow_two (biasedClock2C ε), pow_two (biasedClock2S ε)]
+    rw [h1, Complex.ofReal_one]
+  · rw [← Complex.ofReal_mul, ← Complex.ofReal_mul, ← Complex.ofReal_add]
+    have h0 : biasedClock2C ε * biasedClock2S ε + biasedClock2S ε * (-biasedClock2C ε) = 0 := by ring
+    rw [h0, Complex.ofReal_zero]
+    simp
+  · rw [← Complex.ofReal_mul, ← Complex.ofReal_mul, ← Complex.ofReal_add]
+    have h0 : biasedClock2S ε * biasedClock2C ε + (-biasedClock2C ε) * biasedClock2S ε = 0 := by ring
+    rw [h0, Complex.ofReal_zero]
+    simp
+  · rw [← Complex.ofReal_mul, ← Complex.ofReal_mul, ← Complex.ofReal_add]
+    have h1 : biasedClock2S ε * biasedClock2S ε + (-biasedClock2C ε) * (-biasedClock2C ε) = 1 := by
+      linarith [pow_two (biasedClock2C ε), pow_two (biasedClock2S ε)]
+    rw [h1, Complex.ofReal_one]
 
 private theorem biasedClock2_eigs (ε : ℝ) :
     biasedClock2 ε *ᵥ biasedClock2EigPlus ε = biasedClock2EigPlus ε ∧
     biasedClock2 ε *ᵥ biasedClock2EigMinus ε = fun i => -(biasedClock2EigMinus ε i) := by
-  have hd : ((1 + ε ^ 2 : ℝ) : ℂ) ≠ 0 := by
-    exact_mod_cast (show (1 : ℝ) + ε ^ 2 ≠ 0 by positivity)
+  have hd : (1 + ε ^ 2 : ℝ) ≠ 0 := by positivity
   constructor
   · ext i
     fin_cases i <;>
       simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, biasedClock2, biasedClock2EigPlus,
-        Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-        Fin.isValue] <;>
-      (field_simp [hd]; push_cast; ring)
+        Matrix.of_apply, Fin.val_zero, Fin.val_one, Fin.isValue, ↓reduceIte, one_ne_zero]
+    · rw [← Complex.ofReal_mul, ← Complex.ofReal_mul, ← Complex.ofReal_add]
+      congr 1; unfold biasedClock2C biasedClock2S; field_simp [hd]; ring
+    · rw [← Complex.ofReal_mul, ← Complex.ofReal_mul, ← Complex.ofReal_add]
+      congr 1; unfold biasedClock2C biasedClock2S; field_simp [hd]; ring
   · ext i
     fin_cases i <;>
       simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, biasedClock2, biasedClock2EigMinus,
-        Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-        Fin.isValue] <;>
-      (field_simp [hd]; push_cast; ring)
+        Matrix.of_apply, Fin.val_zero, Fin.val_one, Fin.isValue, ↓reduceIte, one_ne_zero]
+    · rw [← Complex.ofReal_mul, ← Complex.ofReal_mul, ← Complex.ofReal_add, ← Complex.ofReal_neg]
+      congr 1; unfold biasedClock2C biasedClock2S; field_simp [hd]; ring
+    · rw [← Complex.ofReal_mul, ← Complex.ofReal_mul, ← Complex.ofReal_add, ← Complex.ofReal_neg]
+      congr 1; unfold biasedClock2C biasedClock2S; field_simp [hd]; ring
 
 private theorem biasedClock2_aniso_floor (ε : ℝ) (T : ℕ) (hT : 0 < T) :
     normSqC (cesaroAvgC (biasedClock2 ε) T anisoObs2) ≥
       (2 * ε / (1 + ε ^ 2)) ^ 2 := by
-  have hd : ((1 + ε ^ 2 : ℝ) : ℂ) ≠ 0 := by
-    exact_mod_cast (show (1 : ℝ) + ε ^ 2 ≠ 0 by positivity)
   have hdR : (1 + ε ^ 2 : ℝ) ≠ 0 := by positivity
   let a : ℂ := ((2 * ε / (1 + ε ^ 2) : ℝ) : ℂ)
   let b : ℂ := (((1 - ε ^ 2) / (1 + ε ^ 2) : ℝ) : ℂ)
@@ -449,10 +485,18 @@ private theorem biasedClock2_aniso_floor (ε : ℝ) (T : ℕ) (hT : 0 < T) :
       simp only [Matrix.sub_mulVec, Matrix.one_mulVec, Pi.sub_apply, hMul, w]
       ring
     rw [hUw]
-    fin_cases i <;>
-      simp only [anisoObs2, vPar, a, b, biasedClock2EigPlus, biasedClock2EigMinus,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue] <;>
-      (push_cast; field_simp [hd]; ring)
+    fin_cases i
+    · simp only [anisoObs2, vPar, a, b, biasedClock2EigPlus, biasedClock2EigMinus, ↓reduceIte]
+      rw [← Complex.ofReal_mul, ← Complex.ofReal_mul, ← Complex.ofReal_add]
+      have h0 : 2 * ε / (1 + ε ^ 2) * ((1 - ε ^ 2) / (1 + ε ^ 2)) +
+          (1 - ε ^ 2) / (1 + ε ^ 2) * (-2 * ε / (1 + ε ^ 2)) = 0 := by field_simp [hdR]; ring
+      rw [h0, Complex.ofReal_zero]
+    · simp only [anisoObs2, vPar, a, b, biasedClock2EigPlus, biasedClock2EigMinus,
+        ↓reduceIte, one_ne_zero]
+      rw [← Complex.ofReal_mul, ← Complex.ofReal_mul, ← Complex.ofReal_add]
+      have h1 : 2 * ε / (1 + ε ^ 2) * (2 * ε / (1 + ε ^ 2)) +
+          (1 - ε ^ 2) / (1 + ε ^ 2) * ((1 - ε ^ 2) / (1 + ε ^ 2)) = 1 := by field_simp [hdR]; ring
+      rw [h1, Complex.ofReal_one]
   have hFixPar : biasedClock2 ε *ᵥ vPar = vPar := by
     have hE := (biasedClock2_eigs ε).1
     ext i
@@ -500,7 +544,7 @@ private theorem biasedClock2_aniso_floor (ε : ℝ) (T : ℕ) (hT : 0 < T) :
     have hUnit : normSqC (biasedClock2EigPlus ε) = 1 := by
       unfold normSqC biasedClock2EigPlus
       rw [Fin.sum_univ_two]
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, map_div₀, Complex.normSq_ofReal]
+      simp only [Fin.val_zero, Fin.val_one, ↓reduceIte, one_ne_zero, Complex.normSq_ofReal]
       field_simp [hdR]
       ring
     rw [show vPar = fun i => a * biasedClock2EigPlus ε i from rfl, normSqC_smul, hUnit, mul_one]
@@ -541,7 +585,7 @@ theorem thm_uclr_unitary_cesaro_spectral_gap_and_trichotomy :
     -- (3) Exact `O(1)` invariant floor vs `O(T^{-1/2})` uncorrelated stochastic clock vs `O(1/T)`
     (∀ (d : ℕ) (U : Matrix (Fin d) (Fin d) ℂ) (v0 : Fin d → ℂ) (T : ℕ),
       U *ᵥ v0 = v0 → 0 < T → normSqC (cesaroAvgC U T v0) = normSqC v0) ∧
-    (∀ (Ω : Type) [Fintype Ω] (p : Ω → ℝ) (T : ℕ) (hT : 0 < T) (X : Fin T → Ω → ℝ) (σSq : ℝ),
+    (∀ (Ω : Type) [Fintype Ω] (p : Ω → ℝ) (T : ℕ), 0 < T → ∀ (X : Fin T → Ω → ℝ) (σSq : ℝ),
       (∀ t, (∑ ω : Ω, p ω * (X t ω) ^ 2) = σSq) →
       (∀ t s, t ≠ s → (∑ ω : Ω, p ω * X t ω * X s ω) = 0) →
       (∑ ω : Ω, p ω * ((1 / (T : ℝ)) * ∑ t : Fin T, X t ω) ^ 2) = σSq / (T : ℝ)) ∧
@@ -585,7 +629,6 @@ theorem thm_uclr_unitary_cesaro_spectral_gap_and_trichotomy :
           nlinarith
         simp only [coeffW, hck, ↓reduceIte]
         field_simp [hNe]
-        ring
     have hParseval : ∀ (a : Fin d → ℂ),
         normSqC (fun i => ∑ k : Fin d, a k * e k i) = ∑ k : Fin d, Complex.normSq (a k) := by
       intro a
@@ -601,7 +644,7 @@ theorem thm_uclr_unitary_cesaro_spectral_gap_and_trichotomy :
                   intro i
                   rw [star_sum, Finset.sum_mul]
                   refine Finset.sum_congr rfl fun j _ => ?_
-                  rw [star_mul', Finset.mul_sum]
+                  rw [star_mul, Finset.mul_sum]
                   refine Finset.sum_congr rfl fun k _ => by ring
                 simp_rw [h1]
                 rw [Finset.sum_comm]
@@ -613,15 +656,18 @@ theorem thm_uclr_unitary_cesaro_spectral_gap_and_trichotomy :
           _ = ∑ j : Fin d, (Complex.normSq (a j) : ℂ) := by
                 refine Finset.sum_congr rfl fun j _ => ?_
                 rw [Finset.sum_eq_single j]
-                · rw [hOrtho j j, if_pos rfl, mul_one, Complex.star_def,
-                    ← Complex.normSq_eq_conj_mul_self]
+                · rw [hOrtho j j]
+                  simp only [↓reduceIte, mul_one, Complex.star_def, ← Complex.normSq_eq_conj_mul_self]
                 · intro k _ hkj
-                  rw [hOrtho j k, if_neg (Ne.symm hkj), mul_zero]
+                  have hne : j ≠ k := Ne.symm hkj
+                  rw [hOrtho j k]
+                  simp only [hne, ↓reduceIte, mul_zero]
                 · intro hAbs; exact absurd (Finset.mem_univ j) hAbs
       exact Complex.ofReal_injective hC
     have hWLe : normSqC w ≤ normSqC v / δ ^ 2 := by
-      rw [hParseval coeffW, hParseval c, Finset.sum_div]
+      rw [hParseval coeffW, hParseval c, div_eq_mul_inv, Finset.sum_mul]
       refine Finset.sum_le_sum fun k _ => ?_
+      rw [← div_eq_mul_inv]
       by_cases hck : c k = 0
       · simp only [coeffW, hck, ↓reduceIte, Complex.normSq_zero, zero_div, le_refl]
       · simp only [coeffW, hck, ↓reduceIte, map_div₀]
@@ -638,15 +684,16 @@ theorem thm_uclr_unitary_cesaro_spectral_gap_and_trichotomy :
       _ = 4 * normSqC v / (δ ^ 2 * (T : ℝ) ^ 2) := by ring
   · intro d U v0 T hFix hT
     exact (cesaroAvgC_fixed_point U v0 hFix T hT).2
-  · intro Ω _ p T hT X σSq hVar hUncorr
-    exact stochastic_clock_cesaro_variance p T hT X σSq hVar hUncorr
+  · intro Ω _ p T _hT X σSq hVar hUncorr
+    exact stochastic_clock_cesaro_variance p T _hT X σSq hVar hUncorr
   · intro ε T hT
     refine ⟨biasedClock2_unitary ε, biasedClock2_aniso_floor ε T hT, ?_⟩
     intro hAbs
     have hFloor := biasedClock2_aniso_floor ε T hT
     have hEps2 : ε ^ 2 ≤ 1 := by
       have h1 : |ε| * |ε| ≤ 1 * 1 := mul_le_mul hAbs hAbs (abs_nonneg ε) (by norm_num)
-      rwa [mul_one, sq_abs] at h1
+      rw [mul_one, ← pow_two, sq_abs] at h1
+      exact h1
     have hRatio : ε ^ 2 ≤ (2 * ε / (1 + ε ^ 2)) ^ 2 := by
       have hd : 0 < (1 + ε ^ 2) ^ 2 := by positivity
       rw [div_pow, le_div_iff₀ hd]
@@ -665,7 +712,7 @@ theorem thm_uclr_unitary_cesaro_spectral_gap_and_trichotomy :
 /-! ## Section 2: Concrete `A_4` (`d = 12`) and `2T` (`d = 24`) Unitary Orientation-Register Clocks -/
 
 /-- Exact cyclic permutation shift unitary `S_d` on `ℂ^d`: `(S_d x)_j = x_{(j + 1) mod d}`. -/
-def cyclicShiftC (d : ℕ) (hd : 0 < d) : Matrix (Fin d) (Fin d) ℂ :=
+def cyclicShiftC (d : ℕ) (_hd : 0 < d) : Matrix (Fin d) (Fin d) ℂ :=
   Matrix.of fun i j => if j.val = (i.val + 1) % d then 1 else 0
 
 /-- Exact coboundary witness `w_j = ∑_{r < j} v_r` for any mean-zero vector `v ∈ ℂ^d`. -/
@@ -692,7 +739,8 @@ private theorem cyclicShiftC_unitary (d : ℕ) (hd : 0 < d) :
         rw [hEq, Nat.add_mod_right, Nat.mod_eq_of_lt hk]
       · have hkEq : k.val + 1 = d := by omega
         rw [hkEq, Nat.mod_self] at h
-        subst h
+        have hi0 : i.val = 0 := h.symm
+        rw [hi0]
         have hEq : 0 + d - 1 = k.val := by omega
         rw [hEq, Nat.mod_eq_of_lt hk]
     · intro h
@@ -700,8 +748,8 @@ private theorem cyclicShiftC_unitary (d : ℕ) (hd : 0 < d) :
       simp only [k0]
       have hi := i.isLt
       by_cases hi0 : i.val = 0
-      · rw [hi0]
-        have h1 : (0 + d - 1) % d = d - 1 := Nat.mod_eq_of_lt (by omega)
+      · rw [hi0, Nat.zero_add]
+        have h1 : (d - 1) % d = d - 1 := Nat.mod_eq_of_lt (by omega)
         rw [h1, show d - 1 + 1 = d by omega, Nat.mod_self]
       · have h1 : (i.val + d - 1) % d = i.val - 1 := by
           have hEq : i.val + d - 1 = (i.val - 1) + d := by omega
@@ -711,7 +759,8 @@ private theorem cyclicShiftC_unitary (d : ℕ) (hd : 0 < d) :
   · have hEq0 : i.val = (k0.val + 1) % d := ((hMod k0).mpr rfl).symm
     simp only [hEq0, ↓reduceIte, star_one, one_mul]
     by_cases hij : i = j
-    · subst hij; simp
+    · subst hij
+      simp only [↓reduceIte, hEq0]
     · have hne : j.val ≠ (k0.val + 1) % d := by
         intro heq
         apply hij
@@ -727,8 +776,8 @@ private theorem cyclicShiftC_coboundary_eq {d : ℕ} (hd : 0 < d) (v : Fin d →
     (hZero : ∑ r : Fin d, v r = 0) :
     (cyclicShiftC d hd - 1) *ᵥ cyclicCoboundary v = v := by
   ext i
-  simp only [Matrix.sub_mulVec, Matrix.one_mulVec, Pi.sub_apply, Matrix.mulVec, dotProduct,
-    cyclicShiftC, Matrix.of_apply]
+  rw [Matrix.sub_mulVec, Matrix.one_mulVec]
+  simp only [Pi.sub_apply, Matrix.mulVec, dotProduct, cyclicShiftC, Matrix.of_apply]
   let jNext : Fin d := ⟨(i.val + 1) % d, Nat.mod_lt _ hd⟩
   have hShift : (∑ j : Fin d, (if j.val = (i.val + 1) % d then (1 : ℂ) else 0) *
       cyclicCoboundary v j) = cyclicCoboundary v jNext := by
@@ -769,11 +818,11 @@ private theorem cyclicShiftC_coboundary_eq {d : ℕ} (hd : 0 < d) (v : Fin d →
             have hne : r.val ≠ i.val := fun h => hri (Fin.ext h)
             omega
           simp [hri, hlt]
-      rw [← Finset.sum_ite_eq' Finset.univ i v]
-      simp only [Finset.mem_univ, ↓reduceIte]
-      rw [← Finset.sum_add_distrib]
+      have hSingle : (∑ r : Fin d, if r = i then v r else 0) = v i := by
+        simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+      rw [← hSingle, ← Finset.sum_add_distrib]
       exact Finset.sum_congr rfl fun r _ => hAll r
-    linear_combination -hSplit + hZero
+    linear_combination -hSplit - hZero
 
 /-- Exact `A_4` Cayley-graph projector onto the trivial irrep `1` (`(P_1)_{gh} = 1 / 12`). -/
 noncomputable def a4ProjTriv : Matrix (Fin 12) (Fin 12) ℂ :=
@@ -794,8 +843,8 @@ noncomputable def a4CayleyUnitary : Matrix (Fin 12) (Fin 12) ℂ :=
   a4ProjTriv + (-Complex.I) • a4ProjStress +
     (((-5 : ℂ) - 12 * Complex.I) / 13) • a4ProjAbelian
 
-/-- Exact integer-scaled verification of the `A_4` spectral projector algebra (`12 P_a`). -/
-private def a4P1Int (g h : Fin 12) : ℤ := 1
+/-- Exact integer-scaled `A_4` spectral projector entries (`12 P_a`). -/
+private def a4P1Int (_ _ : Fin 12) : ℤ := 1
 private def a4PAInt (g h : Fin 12) : ℤ := if g.val / 4 = h.val / 4 then 2 else -1
 private def a4PSInt (g h : Fin 12) : ℤ :=
   (if g = h then 12 else 0) - a4P1Int g h - a4PAInt g h
@@ -834,14 +883,21 @@ private theorem a4Proj_herm_and_orth :
     a4ProjStress * a4ProjAbelian = 0 := by
   obtain ⟨h11, hAA, hSS, h1A, h1S, hAS⟩ := a4ProjInt_identities
   have hSym1 : a4ProjTrivᴴ = a4ProjTriv := by
-    ext g h; simp [a4ProjTriv]
+    ext g h
+    simp only [Matrix.conjTranspose_apply, a4ProjTriv, Matrix.of_apply, star_div₀, star_one,
+      star_ofNat]
   have hSymA : a4ProjAbelianᴴ = a4ProjAbelian := by
-    ext g h; simp only [Matrix.conjTranspose_apply, a4ProjAbelian, Matrix.of_apply]
+    ext g h
+    simp only [Matrix.conjTranspose_apply, a4ProjAbelian, Matrix.of_apply]
     by_cases heq : g.val / 4 = h.val / 4
     · have h2 : h.val / 4 = g.val / 4 := heq.symm
-      simp [heq, h2]
+      rw [ite_eq_left_iff.mpr (fun hn => absurd h2 hn),
+          ite_eq_left_iff.mpr (fun hn => absurd heq hn)]
+      simp only [star_div₀, star_one, star_ofNat]
     · have h2 : h.val / 4 ≠ g.val / 4 := fun h' => heq h'.symm
-      simp [heq, h2]
+      rw [ite_eq_right_iff.mpr (fun hp => absurd hp h2),
+          ite_eq_right_iff.mpr (fun hp => absurd hp heq)]
+      simp only [star_div₀, star_neg, star_one, star_ofNat]
   have hSymS : a4ProjStressᴴ = a4ProjStress := by
     simp only [a4ProjStress, Matrix.conjTranspose_sub, Matrix.conjTranspose_one, hSym1, hSymA]
   have hMul : ∀ (P Q : Matrix (Fin 12) (Fin 12) ℂ) (p q : Fin 12 → Fin 12 → ℤ),
@@ -902,10 +958,10 @@ private theorem a4CayleyUnitary_unitary :
       a4ProjTriv + star μS • a4ProjStress + star μA • a4ProjAbelian := by
     rw [hU, Matrix.conjTranspose_add, Matrix.conjTranspose_add, Matrix.conjTranspose_smul,
       Matrix.conjTranspose_smul, hS1, hSS, hSA]
-  have hμS : star μS * μS = 1 := by
-    simp [μS, Complex.star_def, Complex.I_mul_I]
-  have hμA : star μA * μA = 1 := by
-    simp only [μA, star_div₀, star_sub, star_neg, star_mul', star_ofNat, Complex.star_def,
+  have hμS : μS * star μS = 1 := by
+    simp [μS, Complex.I_mul_I]
+  have hμA : μA * star μA = 1 := by
+    simp only [μA, star_div₀, star_sub, star_neg, star_mul, star_ofNat, Complex.star_def,
       Complex.conj_I]
     ring_nf
     rw [Complex.I_sq]
@@ -935,8 +991,7 @@ private theorem a4CayleyUnitary_cesaro_bound (v : Fin 12 → ℂ)
       simp only [a4ProjStress]; abel
     ext i
     have h1 := congrFun (congrArg (fun M => M *ᵥ v) hSum) i
-    simp only [Matrix.add_mulVec, Matrix.one_mulVec, Pi.add_apply, hP1v, Pi.zero_apply,
-      zero_add] at h1
+    simp only [Matrix.add_mulVec, Matrix.one_mulVec, Pi.add_apply, hP1v, zero_add] at h1
     exact h1.symm
   have hCob : (a4CayleyUnitary - 1) *ᵥ w = v := by
     have hDiff : a4CayleyUnitary - 1 =
@@ -954,20 +1009,21 @@ private theorem a4CayleyUnitary_cesaro_bound (v : Fin 12 → ℂ)
             ring
     have hWMat : w = (cS • a4ProjStress + cA • a4ProjAbelian) *ᵥ v := by
       ext i
-      simp only [w, vS, vA, Matrix.add_mulVec, Matrix.smul_mulVec_assoc, Pi.add_apply,
-        Pi.smul_apply, smul_eq_mul]
+      rw [Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.smul_mulVec]
+      rfl
     rw [hDiff, hWMat, Matrix.mulVec_mulVec]
     have hProd :
         ((-Complex.I - 1) • a4ProjStress +
           (((-18 : ℂ) - 12 * Complex.I) / 13) • a4ProjAbelian) *
         (cS • a4ProjStress + cA • a4ProjAbelian) = a4ProjStress + a4ProjAbelian := by
-      have hC1 : (-Complex.I - 1) * cS = 1 := by
+      have hC1 : cS * (-Complex.I - 1) = 1 := by
         simp only [cS]; ring_nf; rw [Complex.I_sq]; norm_num
-      have hC2 : (((-18 : ℂ) - 12 * Complex.I) / 13) * cA = 1 := by
+      have hC2 : cA * (((-18 : ℂ) - 12 * Complex.I) / 13) = 1 := by
         simp only [cA]; ring_nf; rw [Complex.I_sq]; norm_num
       simp only [add_mul, mul_add, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
         hSS2, hAA, hSA2, hAS, smul_zero, add_zero, zero_add, hC1, hC2, one_smul]
-    rw [hProd, Matrix.add_mulVec, hDecomp]
+    rw [hProd, Matrix.add_mulVec]
+    exact hDecomp.symm
   have hOrthSA : innerC vS vA = 0 := by
     have hZeroMat : a4ProjStressᴴ * a4ProjAbelian = 0 := by rw [hSS]; exact hSA2
     unfold innerC vS vA
@@ -978,7 +1034,7 @@ private theorem a4CayleyUnitary_cesaro_bound (v : Fin 12 → ℂ)
                 = ∑ i : Fin 12, ∑ j : Fin 12, ∑ k : Fin 12,
                     star (v j) * (a4ProjStressᴴ j i * a4ProjAbelian i k) * v k := by
                     refine Finset.sum_congr rfl fun i _ => ?_
-                    simp only [Matrix.mulVec, dotProduct, star_sum, star_mul',
+                    simp only [Matrix.mulVec, dotProduct, star_sum, star_mul,
                       Matrix.conjTranspose_apply]
                     rw [Finset.sum_mul]
                     refine Finset.sum_congr rfl fun j _ => ?_
@@ -991,7 +1047,6 @@ private theorem a4CayleyUnitary_cesaro_bound (v : Fin 12 → ℂ)
                     rw [Finset.sum_comm]
                     refine Finset.sum_congr rfl fun k _ => ?_
                     rw [Matrix.mul_apply, Finset.mul_sum, Finset.sum_mul]
-                    refine Finset.sum_congr rfl fun i _ => by ring
       _ = 0 := by simp [hZeroMat]
   have hOrthW : innerC (fun i => cS * vS i) (fun i => cA * vA i) = 0 := by
     unfold innerC
@@ -999,7 +1054,7 @@ private theorem a4CayleyUnitary_cesaro_bound (v : Fin 12 → ℂ)
         = star cS * cA * innerC vS vA := by
             unfold innerC
             rw [Finset.mul_sum]
-            refine Finset.sum_congr rfl fun i _ => by rw [star_mul']; ring
+            refine Finset.sum_congr rfl fun i _ => by rw [star_mul]; ring
       _ = 0 := by rw [hOrthSA, mul_zero]
   have hVNorm : normSqC v = normSqC vS + normSqC vA := by
     rw [hDecomp]
@@ -1032,33 +1087,22 @@ def is2TGenStep (g h : Fin 24) : Bool :=
   let s := sl23Mul (sl23Inv g) h
   decide ((sl23ClassOf s).val = 5 ∨ (sl23ClassOf s).val = 6)
 
-/-- Exact integer-scaled `2T` spectral projectors (`24 P_m`): trivial `1`, `1' ⊕ 1''`, `3`,
-    spinor `2`, and spinor `2' ⊕ 2''`, diagonalizing `H_{2T} = I - (1/8) ∑_{s ∈ S_{2T}} L_s`. -/
+/-- Central involution `-I` acting by left multiplication on `2T = SL(2, 3)`. -/
 def t2NegIdx (g : Fin 24) : Fin 24 := sl23Mul ⟨1, by decide⟩ g
 
-private def t2AInt (g h : Fin 24) : ℤ := if is2TGenStep g h then 1 else 0
-private def t2JInt (g h : Fin 24) : ℤ := if h = t2NegIdx g then 1 else 0
-private def t2P1Int (_ _ : Fin 24) : ℤ := 1
-private def t2PPlusInt (g h : Fin 24) : ℤ := (if g = h then 12 else 0) + 12 * t2JInt g h
-private def t2PMinusInt (g h : Fin 24) : ℤ := (if g = h then 12 else 0) - 12 * t2JInt g h
-
-private def t2APPlusInt (g h : Fin 24) : ℤ :=
-  ∑ k : Fin 24, t2AInt g k * (if k = h then 1 else 0) +
-  ∑ k : Fin 24, t2AInt g k * t2JInt k h
-
-private def t2APMinusInt (g h : Fin 24) : ℤ :=
-  ∑ k : Fin 24, t2AInt g k * (if k = h then 1 else 0) -
-  ∑ k : Fin 24, t2AInt g k * t2JInt k h
-
-private def t2PAbInt (g h : Fin 24) : ℤ := 2 - (3 * t2APPlusInt g h) / 2
-private def t2P3Int (g h : Fin 24) : ℤ := t2PPlusInt g h - t2P1Int g h - t2PAbInt g h
-private def t2PSpin2Int (g h : Fin 24) : ℤ := (2 * t2APMinusInt g h + t2PMinusInt g h) / 3
-private def t2PSpin2pInt (g h : Fin 24) : ℤ := t2PMinusInt g h - t2PSpin2Int g h
-
-private theorem t2ProjInt_exact_div :
-    (∀ g h : Fin 24, (3 * t2APPlusInt g h) % 2 = 0) ∧
-    (∀ g h : Fin 24, (2 * t2APMinusInt g h + t2PMinusInt g h) % 3 = 0) := by
-  decide
+/-- Integer-scaled `2T` Cayley adjacency and exact spectral projector tables (`24 P_m`). -/
+def t2AInt (g h : Fin 24) : ℤ := if is2TGenStep g h then 1 else 0
+def t2JInt (g h : Fin 24) : ℤ := if h = t2NegIdx g then 1 else 0
+def t2P1Int (_ _ : Fin 24) : ℤ := 1
+def t2PPlusInt (g h : Fin 24) : ℤ := (if g = h then 12 else 0) + 12 * t2JInt g h
+def t2PMinusInt (g h : Fin 24) : ℤ := (if g = h then 12 else 0) - 12 * t2JInt g h
+def t2APPlusInt (g h : Fin 24) : ℤ := t2AInt g h + t2AInt g (t2NegIdx h)
+def t2APMinusInt (g h : Fin 24) : ℤ := t2AInt g h - t2AInt g (t2NegIdx h)
+def t2PAbInt (g h : Fin 24) : ℤ := 2 - 3 * t2APPlusInt g h
+def t2P3Int (g h : Fin 24) : ℤ := t2PPlusInt g h - t2P1Int g h - t2PAbInt g h
+def t2PSpin2Int (g h : Fin 24) : ℤ :=
+  2 * t2APMinusInt g h + 4 * ((if g = h then 1 else 0) - t2JInt g h)
+def t2PSpin2pInt (g h : Fin 24) : ℤ := t2PMinusInt g h - t2PSpin2Int g h
 
 private theorem t2ProjInt_sym :
     (∀ g h : Fin 24, t2P1Int g h = t2P1Int h g) ∧
@@ -1074,7 +1118,20 @@ private theorem t2ProjInt_idemp :
     (∀ g h : Fin 24, (∑ k : Fin 24, t2P3Int g k * t2P3Int k h) = 24 * t2P3Int g h) ∧
     (∀ g h : Fin 24, (∑ k : Fin 24, t2PSpin2Int g k * t2PSpin2Int k h) = 24 * t2PSpin2Int g h) ∧
     (∀ g h : Fin 24, (∑ k : Fin 24, t2PSpin2pInt g k * t2PSpin2pInt k h) = 24 * t2PSpin2pInt g h) := by
-  refine ⟨by decide, by decide, by decide, by decide, by decide⟩
+  refine ⟨by decide, by intro g; fin_cases g <;> decide,
+    by intro g; fin_cases g <;> decide, by intro g; fin_cases g <;> decide,
+    by intro g; fin_cases g <;> decide⟩
+
+private theorem t2ProjInt_orth_1A : ∀ g h : Fin 24, (∑ k : Fin 24, t2P1Int g k * t2PAbInt k h) = 0 := by intro g; fin_cases g <;> decide
+private theorem t2ProjInt_orth_13 : ∀ g h : Fin 24, (∑ k : Fin 24, t2P1Int g k * t2P3Int k h) = 0 := by intro g; fin_cases g <;> decide
+private theorem t2ProjInt_orth_12 : ∀ g h : Fin 24, (∑ k : Fin 24, t2P1Int g k * t2PSpin2Int k h) = 0 := by intro g; fin_cases g <;> decide
+private theorem t2ProjInt_orth_12p : ∀ g h : Fin 24, (∑ k : Fin 24, t2P1Int g k * t2PSpin2pInt k h) = 0 := by intro g; fin_cases g <;> decide
+private theorem t2ProjInt_orth_A3 : ∀ g h : Fin 24, (∑ k : Fin 24, t2PAbInt g k * t2P3Int k h) = 0 := by intro g; fin_cases g <;> decide
+private theorem t2ProjInt_orth_A2 : ∀ g h : Fin 24, (∑ k : Fin 24, t2PAbInt g k * t2PSpin2Int k h) = 0 := by intro g; fin_cases g <;> decide
+private theorem t2ProjInt_orth_A2p : ∀ g h : Fin 24, (∑ k : Fin 24, t2PAbInt g k * t2PSpin2pInt k h) = 0 := by intro g; fin_cases g <;> decide
+private theorem t2ProjInt_orth_32 : ∀ g h : Fin 24, (∑ k : Fin 24, t2P3Int g k * t2PSpin2Int k h) = 0 := by intro g; fin_cases g <;> decide
+private theorem t2ProjInt_orth_32p : ∀ g h : Fin 24, (∑ k : Fin 24, t2P3Int g k * t2PSpin2pInt k h) = 0 := by intro g; fin_cases g <;> decide
+private theorem t2ProjInt_orth_22p : ∀ g h : Fin 24, (∑ k : Fin 24, t2PSpin2Int g k * t2PSpin2pInt k h) = 0 := by intro g; fin_cases g <;> decide
 
 private theorem t2ProjInt_orth :
     (∀ g h : Fin 24, (∑ k : Fin 24, t2P1Int g k * t2PAbInt k h) = 0) ∧
@@ -1086,9 +1143,10 @@ private theorem t2ProjInt_orth :
     (∀ g h : Fin 24, (∑ k : Fin 24, t2PAbInt g k * t2PSpin2pInt k h) = 0) ∧
     (∀ g h : Fin 24, (∑ k : Fin 24, t2P3Int g k * t2PSpin2Int k h) = 0) ∧
     (∀ g h : Fin 24, (∑ k : Fin 24, t2P3Int g k * t2PSpin2pInt k h) = 0) ∧
-    (∀ g h : Fin 24, (∑ k : Fin 24, t2PSpin2Int g k * t2PSpin2pInt k h) = 0) := by
-  refine ⟨by decide, by decide, by decide, by decide, by decide,
-    by decide, by decide, by decide, by decide, by decide⟩
+    (∀ g h : Fin 24, (∑ k : Fin 24, t2PSpin2Int g k * t2PSpin2pInt k h) = 0) :=
+  ⟨t2ProjInt_orth_1A, t2ProjInt_orth_13, t2ProjInt_orth_12, t2ProjInt_orth_12p,
+   t2ProjInt_orth_A3, t2ProjInt_orth_A2, t2ProjInt_orth_A2p, t2ProjInt_orth_32,
+   t2ProjInt_orth_32p, t2ProjInt_orth_22p⟩
 
 private theorem t2ProjInt_complete :
     ∀ g h : Fin 24,
@@ -1118,8 +1176,9 @@ noncomputable def t2CayleyUnitary : Matrix (Fin 24) (Fin 24) ℂ :=
 private theorem t2ProjOf_herm (p : Fin 24 → Fin 24 → ℤ)
     (hSym : ∀ g h, p g h = p h g) : (t2ProjOf p)ᴴ = t2ProjOf p := by
   ext g h
-  simp only [Matrix.conjTranspose_apply, t2ProjOf, Matrix.of_apply, star_mul', star_div₀,
-    star_one, star_ofNat, Complex.star_def, Complex.conj_ofReal, hSym h g]
+  simp only [Matrix.conjTranspose_apply, t2ProjOf, Matrix.of_apply, star_mul, star_div₀,
+    star_one, star_ofNat, Complex.star_def, map_intCast, hSym h g]
+  ring
 
 private theorem t2ProjOf_mul_idemp (p : Fin 24 → Fin 24 → ℤ)
     (hId : ∀ g h, (∑ k : Fin 24, p g k * p k h) = 24 * p g h) :
@@ -1218,15 +1277,15 @@ private theorem t2CayleyUnitary_unitary :
       P1 + star μ3 • P3 + star μA • PA + star μ2 • P2 + star μ2p • P2p := by
     rw [hU]
     simp only [Matrix.conjTranspose_add, Matrix.conjTranspose_smul, hH1, hH3, hHA, hH2, hH2p]
-  have hN3 : star μ3 * μ3 = 1 := by simp [μ3, Complex.star_def, Complex.I_mul_I]
-  have hNA : star μA * μA = 1 := by
-    simp only [μA, star_div₀, star_sub, star_neg, star_mul', star_ofNat, Complex.star_def,
+  have hN3 : μ3 * star μ3 = 1 := by simp [μ3, Complex.I_mul_I]
+  have hNA : μA * star μA = 1 := by
+    simp only [μA, star_div₀, star_sub, star_neg, star_mul, star_ofNat, Complex.star_def,
       Complex.conj_I]; ring_nf; rw [Complex.I_sq]; norm_num
-  have hN2 : star μ2 * μ2 = 1 := by
-    simp only [μ2, star_div₀, star_sub, star_mul', star_ofNat, Complex.star_def,
+  have hN2 : μ2 * star μ2 = 1 := by
+    simp only [μ2, star_div₀, star_sub, star_mul, star_ofNat, Complex.star_def,
       Complex.conj_I]; ring_nf; rw [Complex.I_sq]; norm_num
-  have hN2p : star μ2p * μ2p = 1 := by
-    simp only [μ2p, star_div₀, star_sub, star_neg, star_mul', star_ofNat, Complex.star_def,
+  have hN2p : μ2p * star μ2p = 1 := by
+    simp only [μ2p, star_div₀, star_sub, star_neg, star_mul, star_ofNat, Complex.star_def,
       Complex.conj_I]; ring_nf; rw [Complex.I_sq]; norm_num
   rw [hUH, hU]
   simp only [add_mul, mul_add, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
@@ -1296,8 +1355,7 @@ private theorem t2CayleyUnitary_cesaro_bound (v : Fin 24 → ℂ)
         _ = 1 := t2ProjOf_complete
     ext i
     have h1 := congrFun (congrArg (fun M => M *ᵥ v) hSum) i
-    simp only [Matrix.add_mulVec, Matrix.one_mulVec, Pi.add_apply, hP1v, Pi.zero_apply,
-      zero_add] at h1
+    simp only [Matrix.add_mulVec, Matrix.one_mulVec, Pi.add_apply, hP1v, zero_add] at h1
     exact h1.symm
   have hCob : (t2CayleyUnitary - 1) *ᵥ w = v := by
     have hDiff : t2CayleyUnitary - 1 =
@@ -1313,15 +1371,16 @@ private theorem t2CayleyUnitary_cesaro_bound (v : Fin 24 → ℂ)
       ring
     have hWMat : w = (c3 • P3 + cA • PA + c2 • P2 + c2p • P2p) *ᵥ v := by
       ext i
-      simp only [w, v3, vA, v2, v2p, Matrix.add_mulVec, Matrix.smul_mulVec_assoc, Pi.add_apply,
-        Pi.smul_apply, smul_eq_mul]
+      rw [Matrix.add_mulVec, Matrix.add_mulVec, Matrix.add_mulVec,
+        Matrix.smul_mulVec, Matrix.smul_mulVec, Matrix.smul_mulVec, Matrix.smul_mulVec]
+      rfl
     rw [hDiff, hWMat, Matrix.mulVec_mulVec]
-    have hC3 : (-Complex.I - 1) * c3 = 1 := by simp only [c3]; ring_nf; rw [Complex.I_sq]; norm_num
-    have hCA : (((-18 : ℂ) - 12 * Complex.I) / 13) * cA = 1 := by
+    have hC3 : c3 * (-Complex.I - 1) = 1 := by simp only [c3]; ring_nf; rw [Complex.I_sq]; norm_num
+    have hCA : cA * (((-18 : ℂ) - 12 * Complex.I) / 13) = 1 := by
       simp only [cA]; ring_nf; rw [Complex.I_sq]; norm_num
-    have hC2 : (((-2 : ℂ) - 4 * Complex.I) / 5) * c2 = 1 := by
+    have hC2 : c2 * (((-2 : ℂ) - 4 * Complex.I) / 5) = 1 := by
       simp only [c2]; ring_nf; rw [Complex.I_sq]; norm_num
-    have hC2p : (((-50 : ℂ) - 40 * Complex.I) / 41) * c2p = 1 := by
+    have hC2p : c2p * (((-50 : ℂ) - 40 * Complex.I) / 41) = 1 := by
       simp only [c2p]; ring_nf; rw [Complex.I_sq]; norm_num
     have hProd :
         ((-Complex.I - 1) • P3 + (((-18 : ℂ) - 12 * Complex.I) / 13) • PA +
@@ -1332,7 +1391,8 @@ private theorem t2CayleyUnitary_cesaro_bound (v : Fin 24 → ℂ)
         hZA3, hZA2, hZA2p, hZ32, hZ32p, hZ22p,
         hZ3A, hZ2A, hZ2pA, hZ23, hZ2p3, hZ2p2,
         smul_zero, add_zero, zero_add, hC3, hCA, hC2, hC2p, one_smul]
-    rw [hProd, Matrix.add_mulVec, Matrix.add_mulVec, Matrix.add_mulVec, hDecomp]
+    rw [hProd, Matrix.add_mulVec, Matrix.add_mulVec, Matrix.add_mulVec]
+    exact hDecomp.symm
   have hOrthMul : ∀ (A B : Matrix (Fin 24) (Fin 24) ℂ), Aᴴ * B = 0 → innerC (A *ᵥ v) (B *ᵥ v) = 0 := by
     intro A B hAB
     unfold innerC
@@ -1342,7 +1402,7 @@ private theorem t2CayleyUnitary_cesaro_bound (v : Fin 24 → ℂ)
                 = ∑ i : Fin 24, ∑ j : Fin 24, ∑ k : Fin 24,
                     star (v j) * (Aᴴ j i * B i k) * v k := by
                     refine Finset.sum_congr rfl fun i _ => ?_
-                    simp only [Matrix.mulVec, dotProduct, star_sum, star_mul',
+                    simp only [Matrix.mulVec, dotProduct, star_sum, star_mul,
                       Matrix.conjTranspose_apply]
                     rw [Finset.sum_mul]
                     refine Finset.sum_congr rfl fun j _ => ?_
@@ -1354,7 +1414,6 @@ private theorem t2CayleyUnitary_cesaro_bound (v : Fin 24 → ℂ)
                     rw [Finset.sum_comm]
                     refine Finset.sum_congr rfl fun k _ => ?_
                     rw [Matrix.mul_apply, Finset.mul_sum, Finset.sum_mul]
-                    refine Finset.sum_congr rfl fun i _ => by ring
       _ = 0 := by simp [hAB]
   have hO3A : innerC v3 vA = 0 := hOrthMul P3 PA (by rw [hH3]; exact hZ3A)
   have hO32 : innerC v3 v2 = 0 := hOrthMul P3 P2 (by rw [hH3]; exact hZ32)
@@ -1370,14 +1429,14 @@ private theorem t2CayleyUnitary_cesaro_bound (v : Fin 24 → ℂ)
     have hL1 : innerC (fun i => a * v3 i) (fun i => b * vA i) = 0 := by
       unfold innerC
       calc ∑ i : Fin 24, star (a * v3 i) * (b * vA i) = star a * b * innerC v3 vA := by
-            unfold innerC; rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ => by rw [star_mul']; ring
+            unfold innerC; rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ => by rw [star_mul]; ring
         _ = 0 := by rw [hO3A, mul_zero]
     have hL2 : innerC (fun i => a * v3 i + b * vA i) (fun i => c * v2 i) = 0 := by
       unfold innerC
       calc ∑ i : Fin 24, star (a * v3 i + b * vA i) * (c * v2 i)
           = star a * c * innerC v3 v2 + star b * c * innerC vA v2 := by
               unfold innerC; rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-              refine Finset.sum_congr rfl fun i _ => by rw [star_add, star_mul', star_mul']; ring
+              refine Finset.sum_congr rfl fun i _ => by rw [star_add, star_mul, star_mul]; ring
         _ = 0 := by rw [hO32, hOA2, mul_zero, mul_zero, add_zero]
     have hL3 : innerC (fun i => a * v3 i + b * vA i + c * v2 i) (fun i => d * v2p i) = 0 := by
       unfold innerC
@@ -1387,7 +1446,7 @@ private theorem t2CayleyUnitary_cesaro_bound (v : Fin 24 → ℂ)
               rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum,
                 ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
               refine Finset.sum_congr rfl fun i _ => by
-                rw [star_add, star_add, star_mul', star_mul', star_mul']; ring
+                rw [star_add, star_add, star_mul, star_mul, star_mul]; ring
         _ = 0 := by rw [hO32p, hOA2p, hO22p, mul_zero, mul_zero, mul_zero, add_zero, add_zero]
     rw [normSqC_add_orth _ _ hL3, normSqC_add_orth _ _ hL2, normSqC_add_orth _ _ hL1,
       normSqC_smul, normSqC_smul, normSqC_smul, normSqC_smul]
@@ -1527,10 +1586,12 @@ private theorem a4StressObs_sum_zero (M : Matrix (Fin 3) (Fin 3) ℝ)
   unfold a4StressObs
   rw [← Complex.ofReal_sum, hReal, Complex.ofReal_zero]
 
-private theorem t2LeftMat_moment2_int :
+private theorem t2LeftMat_moment2_sym_int :
     ∀ a b c d : Fin 4,
-      (∑ i : Fin 24, quat2LeftMat (hurwitz2T i) a c * quat2LeftMat (hurwitz2T i) b d) =
-      if a = b ∧ c = d then 24 else 0 := by
+      (∑ i : Fin 24,
+        (quat2LeftMat (hurwitz2T i) a c * quat2LeftMat (hurwitz2T i) b d +
+         quat2LeftMat (hurwitz2T i) a d * quat2LeftMat (hurwitz2T i) b c)) =
+      if a = b ∧ c = d then 48 else 0 := by
   intro a
   fin_cases a <;> decide
 
@@ -1552,38 +1613,64 @@ private theorem t2StressObs_sum_zero (M : Matrix (Fin 4) (Fin 4) ℝ)
       ∑ a : Fin 4, ∑ b : Fin 4,
         ((1 / 2 : ℝ) * ∑ c : Fin 4, (quat2LeftMat (hurwitz2T i) a c : ℝ) * k c) * M a b *
         ((1 / 2 : ℝ) * ∑ d : Fin 4, (quat2LeftMat (hurwitz2T i) b d : ℝ) * k d)) = 0 := by
+    have hSym : ∀ a b : Fin 4,
+        (∑ i : Fin 24,
+          ((1 / 2 : ℝ) * ∑ c : Fin 4, (quat2LeftMat (hurwitz2T i) a c : ℝ) * k c) *
+          ((1 / 2 : ℝ) * ∑ d : Fin 4, (quat2LeftMat (hurwitz2T i) b d : ℝ) * k d)) =
+        (if a = b then 6 else 0) * (k 0 ^ 2 + k 1 ^ 2 + k 2 ^ 2 + k 3 ^ 2) := by
+      intro a b
+      have hExp : ∀ i : Fin 24,
+          ((1 / 2 : ℝ) * ∑ c : Fin 4, (quat2LeftMat (hurwitz2T i) a c : ℝ) * k c) *
+          ((1 / 2 : ℝ) * ∑ d : Fin 4, (quat2LeftMat (hurwitz2T i) b d : ℝ) * k d) =
+          (1 / 8 : ℝ) * ∑ c : Fin 4, ∑ d : Fin 4,
+            k c * k d *
+              ((quat2LeftMat (hurwitz2T i) a c * quat2LeftMat (hurwitz2T i) b d +
+                quat2LeftMat (hurwitz2T i) a d * quat2LeftMat (hurwitz2T i) b c : ℤ) : ℝ) := by
+        intro i
+        simp only [Fin.sum_univ_four]
+        push_cast
+        ring
+      simp_rw [hExp]
+      rw [← Finset.mul_sum]
+      have hSwap :
+          (∑ i : Fin 24, ∑ c : Fin 4, ∑ d : Fin 4,
+            k c * k d *
+              ((quat2LeftMat (hurwitz2T i) a c * quat2LeftMat (hurwitz2T i) b d +
+                quat2LeftMat (hurwitz2T i) a d * quat2LeftMat (hurwitz2T i) b c : ℤ) : ℝ)) =
+          ∑ c : Fin 4, ∑ d : Fin 4,
+            k c * k d *
+              ((∑ i : Fin 24,
+                (quat2LeftMat (hurwitz2T i) a c * quat2LeftMat (hurwitz2T i) b d +
+                 quat2LeftMat (hurwitz2T i) a d * quat2LeftMat (hurwitz2T i) b c) : ℤ) : ℝ) := by
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun c _ => ?_
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun d _ => ?_
+        rw [Int.cast_sum, Finset.mul_sum]
+      rw [hSwap]
+      simp_rw [t2LeftMat_moment2_sym_int]
+      by_cases hab : a = b
+      · subst hab
+        simp only [Fin.sum_univ_four, ↓reduceIte, true_and]
+        norm_num
+        ring
+      · simp only [Fin.sum_univ_four, hab, false_and, ↓reduceIte]
+        norm_num
     calc (∑ i : Fin 24, ∑ a : Fin 4, ∑ b : Fin 4,
             ((1 / 2 : ℝ) * ∑ c : Fin 4, (quat2LeftMat (hurwitz2T i) a c : ℝ) * k c) * M a b *
             ((1 / 2 : ℝ) * ∑ d : Fin 4, (quat2LeftMat (hurwitz2T i) b d : ℝ) * k d))
-        = (1 / 4 : ℝ) * ∑ a : Fin 4, ∑ b : Fin 4, ∑ c : Fin 4, ∑ d : Fin 4,
-            M a b * k c * k d *
-              ((∑ i : Fin 24, quat2LeftMat (hurwitz2T i) a c * quat2LeftMat (hurwitz2T i) b d : ℤ) : ℝ) := by
-            rw [Finset.mul_sum]
+        = ∑ a : Fin 4, ∑ b : Fin 4, M a b *
+            (∑ i : Fin 24,
+              ((1 / 2 : ℝ) * ∑ c : Fin 4, (quat2LeftMat (hurwitz2T i) a c : ℝ) * k c) *
+              ((1 / 2 : ℝ) * ∑ d : Fin 4, (quat2LeftMat (hurwitz2T i) b d : ℝ) * k d)) := by
             rw [Finset.sum_comm]
             refine Finset.sum_congr rfl fun a _ => ?_
-            rw [Finset.mul_sum, Finset.sum_comm]
+            rw [Finset.sum_comm]
             refine Finset.sum_congr rfl fun b _ => ?_
-            have hExp : ∀ i : Fin 24,
-                ((1 / 2 : ℝ) * ∑ c : Fin 4, (quat2LeftMat (hurwitz2T i) a c : ℝ) * k c) * M a b *
-                ((1 / 2 : ℝ) * ∑ d : Fin 4, (quat2LeftMat (hurwitz2T i) b d : ℝ) * k d) =
-                (1 / 4 : ℝ) * ∑ c : Fin 4, ∑ d : Fin 4,
-                  M a b * k c * k d *
-                    ((quat2LeftMat (hurwitz2T i) a c * quat2LeftMat (hurwitz2T i) b d : ℤ) : ℝ) := by
-              intro i
-              rw [Finset.mul_sum, Finset.sum_mul, Finset.sum_mul, Finset.mul_sum]
-              refine Finset.sum_congr rfl fun c _ => ?_
-              rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
-              refine Finset.sum_congr rfl fun d _ => by push_cast; ring
-            simp_rw [hExp]
-            rw [← Finset.mul_sum]
-            congr 1
-            rw [Finset.sum_comm]
-            refine Finset.sum_congr rfl fun c _ => ?_
-            rw [Finset.sum_comm]
-            refine Finset.sum_congr rfl fun d _ => ?_
-            rw [Int.cast_sum, Finset.mul_sum]
+            rw [Finset.mul_sum]
+            refine Finset.sum_congr rfl fun i _ => by ring
       _ = 6 * (M 0 0 + M 1 1 + M 2 2 + M 3 3) * (k 0 ^ 2 + k 1 ^ 2 + k 2 ^ 2 + k 3 ^ 2) := by
-            simp_rw [t2LeftMat_moment2_int]
+            simp_rw [hSym]
             simp only [Fin.sum_univ_four]
             norm_num
             ring
@@ -1715,6 +1802,30 @@ theorem thm_uclr_a4_and_2t_unitary_clock_register_anisotropy_cancellation :
 
 /-! ## Section 3: Inhomogeneous Clock-Domain Gradient Leakage (`O(1 / L_dom^2)` vs `O(1 / L_dom)`) -/
 
+private theorem cos_ge_one_sub_half_sq (θ : ℝ) : 1 - θ ^ 2 / 2 ≤ Real.cos θ := by
+  have hCosLe1 : ∀ t : ℝ, Real.cos t ≤ 1 := fun t => by
+    have h := Real.sin_sq_add_cos_sq t; nlinarith [sq_nonneg (Real.sin t)]
+  have hg1 : ∀ t : ℝ, 0 ≤ t → 0 ≤ t - Real.sin t :=
+    nonneg_of_hasDerivAt_nonneg_global
+      (fun t => t - Real.sin t) (fun t => 1 - Real.cos t) (by simp)
+      (fun t => (hasDerivAt_id t).sub (Real.hasDerivAt_sin t))
+      (fun t _ => by linarith [hCosLe1 t])
+  have hg2 : ∀ t : ℝ, 0 ≤ t → 0 ≤ t ^ 2 / 2 - (1 - Real.cos t) :=
+    nonneg_of_hasDerivAt_nonneg_global
+      (fun t => t ^ 2 / 2 - (1 - Real.cos t)) (fun t => t - Real.sin t) (by simp)
+      (fun t => by
+        have h := ((hasDerivAt_pow 2 t).div_const 2).sub
+          ((hasDerivAt_const t (1 : ℝ)).sub (Real.hasDerivAt_cos t))
+        refine h.congr_deriv ?_
+        simp only [Nat.cast_ofNat, Nat.reduceSub, pow_one]; ring)
+      hg1
+  by_cases hθ : 0 ≤ θ
+  · linarith [hg2 θ hθ]
+  · have hNeg : 0 ≤ -θ := by linarith
+    have h2 := hg2 (-θ) hNeg
+    rw [Real.cos_neg, neg_sq] at h2
+    linarith
+
 /-- **Headline Theorem 3 (Inhomogeneous Clock-Domain Gradient vs Sharp-Wall Leakage Scaling).**
 
 Scope: Proves exact two-sided `O(1 / L_dom^2)` gradient-energy bounds for smooth periodic spatial
@@ -1741,30 +1852,7 @@ theorem thm_uclr_inhomogeneous_clock_domain_gradient_leakage :
     dsimp only
     let q : ℝ := 2 * Real.pi / L
     obtain ⟨hLo, _⟩ := one_sub_cos_taylor4_bounds q
-    have hCosUp : 1 - Real.cos q ≤ q ^ 2 / 2 := by
-      have hSq : 0 ≤ q ^ 4 / 24 := by positivity
-      have hUp := (one_sub_cos_taylor4_bounds q).2
-      -- Even simpler: prove `1 - cos q ≤ q^2 / 2` via `nonneg_of_hasDerivAt_nonneg_global`.
-      have hCosLe1 : ∀ t : ℝ, Real.cos t ≤ 1 := fun t => by
-        have h := Real.sin_sq_add_cos_sq t; nlinarith [sq_nonneg (Real.sin t)]
-      have hg1 : ∀ t : ℝ, 0 ≤ t → 0 ≤ t - Real.sin t :=
-        nonneg_of_hasDerivAt_nonneg_global
-          (fun t => t - Real.sin t) (fun t => 1 - Real.cos t) (by simp)
-          (fun t => (hasDerivAt_id t).sub (Real.hasDerivAt_sin t))
-          (fun t _ => by linarith [hCosLe1 t])
-      have hg2 : ∀ t : ℝ, 0 ≤ t → 0 ≤ t ^ 2 / 2 - (1 - Real.cos t) :=
-        nonneg_of_hasDerivAt_nonneg_global
-          (fun t => t ^ 2 / 2 - (1 - Real.cos t)) (fun t => t - Real.sin t) (by simp)
-          (fun t => by
-            have h := ((hasDerivAt_pow 2 t).div_const 2).sub
-              ((hasDerivAt_const t (1 : ℝ)).sub (Real.hasDerivAt_cos t))
-            refine h.congr_deriv ?_
-            simp only [Nat.cast_ofNat, Nat.reduceSub, pow_one]; ring)
-          hg1
-      have hqPos : 0 ≤ q := by
-        have hPi : 0 ≤ Real.pi := le_of_lt Real.pi_pos
-        positivity
-      linarith [hg2 q hqPos]
+    have hCosUp : 1 - Real.cos q ≤ q ^ 2 / 2 := by linarith [cos_ge_one_sub_half_sq q]
     have hLne : L ≠ 0 := ne_of_gt hL
     have hq2 : q ^ 2 = 4 * Real.pi ^ 2 / L ^ 2 := by simp only [q]; field_simp [hLne]; ring
     have hq4 : q ^ 4 = 16 * Real.pi ^ 4 / L ^ 4 := by simp only [q]; field_simp [hLne]; ring
@@ -1775,13 +1863,12 @@ theorem thm_uclr_inhomogeneous_clock_domain_gradient_leakage :
       linarith
     · linarith
   · intro S S' hEven hD
-    have hNeg : HasDerivAt (fun Δ => S (-Δ)) (-S') 0 := by
-      have h1 : HasDerivAt (fun Δ : ℝ => -Δ) (-1) 0 := (hasDerivAt_id (0 : ℝ)).neg
-      have hComp := hD.comp (0 : ℝ) h1
-      simpa only [neg_zero, mul_neg, mul_one] using hComp
-    have hEqFun : (fun Δ => S (-Δ)) = S := funext hEven
-    rw [hEqFun] at hNeg
-    have hUniq : S' = -S' := hD.unique hNeg
+    have hD0 : HasDerivAt S S' (-(0 : ℝ)) := by simpa only [neg_zero] using hD
+    have h1 : HasDerivAt (fun Δ : ℝ => -Δ) (-1) 0 := (hasDerivAt_id (0 : ℝ)).neg
+    have hComp : HasDerivAt (S ∘ fun Δ : ℝ => -Δ) (S' * (-1)) 0 := hD0.comp (0 : ℝ) h1
+    have hEqFun : (S ∘ fun Δ : ℝ => -Δ) = S := funext hEven
+    rw [hEqFun] at hComp
+    have hUniq : S' = S' * (-1) := hD.unique hComp
     linarith
   · intro L hL
     have hLpos : 0 < L := by linarith
@@ -1789,24 +1876,7 @@ theorem thm_uclr_inhomogeneous_clock_domain_gradient_leakage :
     have hPiPos : 0 < Real.pi := Real.pi_pos
     have hPiSq : Real.pi ^ 2 < 10 := by nlinarith
     have hCosUp : 2 * (1 - Real.cos (2 * Real.pi / L)) ≤ 4 * Real.pi ^ 2 / L ^ 2 := by
-      have hCosLe1 : ∀ t : ℝ, Real.cos t ≤ 1 := fun t => by
-        have h := Real.sin_sq_add_cos_sq t; nlinarith [sq_nonneg (Real.sin t)]
-      have hg1 : ∀ t : ℝ, 0 ≤ t → 0 ≤ t - Real.sin t :=
-        nonneg_of_hasDerivAt_nonneg_global
-          (fun t => t - Real.sin t) (fun t => 1 - Real.cos t) (by simp)
-          (fun t => (hasDerivAt_id t).sub (Real.hasDerivAt_sin t))
-          (fun t _ => by linarith [hCosLe1 t])
-      have hg2 : ∀ t : ℝ, 0 ≤ t → 0 ≤ t ^ 2 / 2 - (1 - Real.cos t) :=
-        nonneg_of_hasDerivAt_nonneg_global
-          (fun t => t ^ 2 / 2 - (1 - Real.cos t)) (fun t => t - Real.sin t) (by simp)
-          (fun t => by
-            have h := ((hasDerivAt_pow 2 t).div_const 2).sub
-              ((hasDerivAt_const t (1 : ℝ)).sub (Real.hasDerivAt_cos t))
-            refine h.congr_deriv ?_
-            simp only [Nat.cast_ofNat, Nat.reduceSub, pow_one]; ring)
-          hg1
-      have hqPos : 0 ≤ 2 * Real.pi / L := by positivity
-      have h2 := hg2 (2 * Real.pi / L) hqPos
+      have h2 := cos_ge_one_sub_half_sq (2 * Real.pi / L)
       have hLne : L ≠ 0 := ne_of_gt hLpos
       have hEq : 2 * ((2 * Real.pi / L) ^ 2 / 2) = 4 * Real.pi ^ 2 / L ^ 2 := by
         field_simp [hLne]; ring
@@ -1853,12 +1923,10 @@ private theorem hasDerivAt_gSqIRFree (gSqUV b0 t : ℝ)
   have hLin : HasDerivAt (fun s => 1 - c * s) (-c) t := by
     have h1 := (hasDerivAt_const t (1 : ℝ)).sub ((hasDerivAt_id t).const_mul c)
     refine h1.congr_deriv ?_; ring
-  have hInv := hLin.inv (ne_of_gt hDen)
-  have hMul := hInv.const_mul gSqUV
-  have hFun : (fun s => gSqUV * (1 - c * s)⁻¹) = gSqIRFree gSqUV b0 := by
-    ext s; simp only [gSqIRFree, c, div_eq_mul_inv]
-  rw [hFun] at hMul
-  refine hMul.congr_deriv ?_
+  have hDiv : HasDerivAt (gSqIRFree gSqUV b0)
+      ((0 * (1 - c * t) - gSqUV * (-c)) / (1 - c * t) ^ 2) t :=
+    (hasDerivAt_const t gSqUV).div hLin (ne_of_gt hDen)
+  refine hDiv.congr_deriv ?_
   have hDne : 1 - c * t ≠ 0 := ne_of_gt hDen
   have hPiNe : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
   simp only [gSqIRFree, c]
@@ -1874,7 +1942,7 @@ private theorem hasDerivAt_deltaIRFree (δUV gSqUV b0 γ0 t : ℝ)
   have hLin : HasDerivAt (fun s => 1 - c * s) (-c) t := by
     have h1 := (hasDerivAt_const t (1 : ℝ)).sub ((hasDerivAt_id t).const_mul c)
     refine h1.congr_deriv ?_; ring
-  have hPow := hLin.rpow_const (Or.inl (ne_of_gt hDen))
+  have hPow := HasDerivAt.rpow_const (p := p) hLin (Or.inl (ne_of_gt hDen))
   have hMul := hPow.const_mul δUV
   have hFun : (fun s => δUV * (1 - c * s) ^ p) = deltaIRFree δUV gSqUV b0 γ0 := rfl
   rw [hFun] at hMul
@@ -1896,12 +1964,10 @@ private theorem hasDerivAt_gSqAsympFree (gSqUV b0 t : ℝ)
   have hLin : HasDerivAt (fun s => 1 + c * s) c t := by
     have h1 := (hasDerivAt_const t (1 : ℝ)).add ((hasDerivAt_id t).const_mul c)
     refine h1.congr_deriv ?_; ring
-  have hInv := hLin.inv (ne_of_gt hDen)
-  have hMul := hInv.const_mul gSqUV
-  have hFun : (fun s => gSqUV * (1 + c * s)⁻¹) = gSqAsympFree gSqUV b0 := by
-    ext s; simp only [gSqAsympFree, c, div_eq_mul_inv]
-  rw [hFun] at hMul
-  refine hMul.congr_deriv ?_
+  have hDiv : HasDerivAt (gSqAsympFree gSqUV b0)
+      ((0 * (1 + c * t) - gSqUV * c) / (1 + c * t) ^ 2) t :=
+    (hasDerivAt_const t gSqUV).div hLin (ne_of_gt hDen)
+  refine hDiv.congr_deriv ?_
   have hDne : 1 + c * t ≠ 0 := ne_of_gt hDen
   have hPiNe : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
   simp only [gSqAsympFree, c]
@@ -1917,7 +1983,7 @@ private theorem hasDerivAt_deltaAsympFree (δUV gSqUV b0 γ0 t : ℝ)
   have hLin : HasDerivAt (fun s => 1 + c * s) c t := by
     have h1 := (hasDerivAt_const t (1 : ℝ)).add ((hasDerivAt_id t).const_mul c)
     refine h1.congr_deriv ?_; ring
-  have hPow := hLin.rpow_const (Or.inl (ne_of_gt hDen))
+  have hPow := HasDerivAt.rpow_const (p := p) hLin (Or.inl (ne_of_gt hDen))
   have hMul := hPow.const_mul δUV
   have hFun : (fun s => δUV * (1 + c * s) ^ p) = deltaAsympFree δUV gSqUV b0 γ0 := rfl
   rw [hFun] at hMul
@@ -2033,8 +2099,7 @@ theorem thm_uclr_rg_exact_solution_and_logarithmic_slow_running_wall :
       pow_le_pow_left₀ (by norm_num) hRatio 3
     have hNum : (7 / 10 : ℝ) < (127 / 137 : ℝ) ^ (3 : ℕ) := by norm_num
     linarith
-  · intro r hrLo hrHi
-    have hrPos : 0 < r := by linarith
+  · intro r hrLo _
     have hStep1 : (1 / 3 : ℝ) ^ (5 / 4 : ℝ) ≤ r ^ (5 / 4 : ℝ) :=
       Real.rpow_le_rpow (by norm_num) hrLo (by norm_num)
     have hPow4 : ((1 / 4 : ℝ)) ^ (4 : ℕ) < ((1 / 3 : ℝ) ^ (5 / 4 : ℝ)) ^ (4 : ℕ) := by
@@ -2045,8 +2110,8 @@ theorem thm_uclr_rg_exact_solution_and_logarithmic_slow_running_wall :
       norm_num
     have hLt : (1 / 4 : ℝ) < (1 / 3 : ℝ) ^ (5 / 4 : ℝ) := by
       by_contra hGe
-      push_neg at hGe
-      have hP := pow_le_pow_left₀ (le_of_lt (Real.rpow_pos_of_pos (by norm_num) _)) hGe 4
+      have hLe : (1 / 3 : ℝ) ^ (5 / 4 : ℝ) ≤ 1 / 4 := le_of_not_gt hGe
+      have hP := pow_le_pow_left₀ (le_of_lt (Real.rpow_pos_of_pos (by norm_num) _)) hLe 4
       linarith
     linarith
   · intro r hrLo hrHi
@@ -2096,8 +2161,8 @@ private theorem hasDerivAt_omegaSqD4_dir (x v : Fin 4 → ℝ) :
         HasDerivAt (fun s : ℝ => (posRoot k μ : ℝ) * (x μ + s * v μ))
           ((posRoot k μ : ℝ) * v μ) 0 := by
       intro μ
-      have h1 := ((hasDerivAt_const (0 : ℝ) (x μ)).add ((hasDerivAt_id (0 : ℝ)).mul_const (v μ))).const_mul
-        (posRoot k μ : ℝ)
+      have h1 := ((hasDerivAt_const (0 : ℝ) (x μ)).add
+        ((hasDerivAt_id (0 : ℝ)).mul_const (v μ))).const_mul (posRoot k μ : ℝ)
       refine h1.congr_deriv ?_; ring
     simpa only [Finset.sum_fn] using HasDerivAt.sum (u := Finset.univ) (fun μ _ => hTerm μ)
   constructor
@@ -2114,26 +2179,22 @@ private theorem hasDerivAt_omegaSqD4_dir (x v : Fin 4 → ℝ) :
     have hSum := (HasDerivAt.sum (u := Finset.univ) (fun k _ => hTerm k)).const_mul (1 / 6 : ℝ)
     refine hSum.congr_deriv ?_
     unfold gradOmegaSqD4
-    calc (1 / 6 : ℝ) * ∑ k : Fin 12,
-          Real.sin (∑ μ : Fin 4, (posRoot k μ : ℝ) * x μ) * (∑ μ : Fin 4, (posRoot k μ : ℝ) * v μ)
-        = ∑ μ : Fin 4, ((1 / 6 : ℝ) * ∑ k : Fin 12,
+    rw [Finset.mul_sum]
+    calc ∑ k : Fin 12, (1 / 6 : ℝ) * (Real.sin (∑ ν : Fin 4, (posRoot k ν : ℝ) * x ν) *
+            ∑ μ : Fin 4, (posRoot k μ : ℝ) * v μ)
+        = ∑ k : Fin 12, ∑ μ : Fin 4,
+            (1 / 6 : ℝ) * ((posRoot k μ : ℝ) *
+              Real.sin (∑ ν : Fin 4, (posRoot k ν : ℝ) * x ν)) * v μ := by
+          refine Finset.sum_congr rfl fun k _ => ?_
+          rw [Finset.mul_sum, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun μ _ => by ring
+      _ = ∑ μ : Fin 4, ∑ k : Fin 12,
+            (1 / 6 : ℝ) * ((posRoot k μ : ℝ) *
+              Real.sin (∑ ν : Fin 4, (posRoot k ν : ℝ) * x ν)) * v μ := Finset.sum_comm
+      _ = ∑ μ : Fin 4, ((1 / 6 : ℝ) * ∑ k : Fin 12,
             (posRoot k μ : ℝ) * Real.sin (∑ ν : Fin 4, (posRoot k ν : ℝ) * x ν)) * v μ := by
-          rw [Finset.mul_sum]
-          calc ∑ k : Fin 12, (1 / 6 : ℝ) * (Real.sin (∑ ν : Fin 4, (posRoot k ν : ℝ) * x ν) *
-                ∑ μ : Fin 4, (posRoot k μ : ℝ) * v μ)
-              = ∑ k : Fin 12, ∑ μ : Fin 4,
-                  (1 / 6 : ℝ) * ((posRoot k μ : ℝ) *
-                    Real.sin (∑ ν : Fin 4, (posRoot k ν : ℝ) * x ν)) * v μ := by
-                refine Finset.sum_congr rfl fun k _ => ?_
-                rw [Finset.mul_sum, Finset.mul_sum]
-                refine Finset.sum_congr rfl fun μ _ => by ring
-            _ = ∑ μ : Fin 4, ∑ k : Fin 12,
-                  (1 / 6 : ℝ) * ((posRoot k μ : ℝ) *
-                    Real.sin (∑ ν : Fin 4, (posRoot k ν : ℝ) * x ν)) * v μ := Finset.sum_comm
-            _ = ∑ μ : Fin 4, ((1 / 6 : ℝ) * ∑ k : Fin 12,
-                  (posRoot k μ : ℝ) * Real.sin (∑ ν : Fin 4, (posRoot k ν : ℝ) * x ν)) * v μ := by
-                refine Finset.sum_congr rfl fun μ _ => ?_
-                rw [Finset.mul_sum, Finset.sum_mul]
+          refine Finset.sum_congr rfl fun μ _ => ?_
+          rw [Finset.mul_sum, Finset.sum_mul]
   · have hMu : ∀ μ : Fin 4,
         HasDerivAt (fun s => gradOmegaSqD4 (fun ν => x ν + s * v ν) μ * v μ)
           (∑ ν : Fin 4, v μ * hessOmegaSqD4 x μ ν * v ν) 0 := by
@@ -2151,30 +2212,24 @@ private theorem hasDerivAt_omegaSqD4_dir (x v : Fin 4 → ℝ) :
       have hS := ((HasDerivAt.sum (u := Finset.univ) (fun k _ => hTerm k)).const_mul (1 / 6 : ℝ)).mul_const (v μ)
       refine hS.congr_deriv ?_
       unfold hessOmegaSqD4
-      calc (1 / 6 : ℝ) * (∑ k : Fin 12,
-              (posRoot k μ : ℝ) * Real.cos (∑ ρ : Fin 4, (posRoot k ρ : ℝ) * x ρ) *
-                (∑ ν : Fin 4, (posRoot k ν : ℝ) * v ν)) * v μ
-          = ∑ ν : Fin 4, v μ * ((1 / 6 : ℝ) * ∑ k : Fin 12,
+      rw [Finset.mul_sum, Finset.sum_mul]
+      calc ∑ k : Fin 12, (1 / 6 : ℝ) * ((posRoot k μ : ℝ) *
+              Real.cos (∑ ρ : Fin 4, (posRoot k ρ : ℝ) * x ρ) *
+              ∑ ν : Fin 4, (posRoot k ν : ℝ) * v ν) * v μ
+          = ∑ k : Fin 12, ∑ ν : Fin 4,
+              v μ * ((1 / 6 : ℝ) * ((posRoot k μ : ℝ) * (posRoot k ν : ℝ) *
+                Real.cos (∑ ρ : Fin 4, (posRoot k ρ : ℝ) * x ρ))) * v ν := by
+            refine Finset.sum_congr rfl fun k _ => ?_
+            rw [Finset.mul_sum, Finset.mul_sum, Finset.sum_mul]
+            refine Finset.sum_congr rfl fun ν _ => by ring
+        _ = ∑ ν : Fin 4, ∑ k : Fin 12,
+              v μ * ((1 / 6 : ℝ) * ((posRoot k μ : ℝ) * (posRoot k ν : ℝ) *
+                Real.cos (∑ ρ : Fin 4, (posRoot k ρ : ℝ) * x ρ))) * v ν := Finset.sum_comm
+        _ = ∑ ν : Fin 4, v μ * ((1 / 6 : ℝ) * ∑ k : Fin 12,
               (posRoot k μ : ℝ) * (posRoot k ν : ℝ) *
                 Real.cos (∑ ρ : Fin 4, (posRoot k ρ : ℝ) * x ρ)) * v ν := by
-            rw [Finset.mul_sum, Finset.sum_mul]
-            calc ∑ k : Fin 12, (1 / 6 : ℝ) * ((posRoot k μ : ℝ) *
-                  Real.cos (∑ ρ : Fin 4, (posRoot k ρ : ℝ) * x ρ) *
-                  ∑ ν : Fin 4, (posRoot k ν : ℝ) * v ν) * v μ
-                = ∑ k : Fin 12, ∑ ν : Fin 4,
-                    v μ * ((1 / 6 : ℝ) * ((posRoot k μ : ℝ) * (posRoot k ν : ℝ) *
-                      Real.cos (∑ ρ : Fin 4, (posRoot k ρ : ℝ) * x ρ))) * v ν := by
-                  refine Finset.sum_congr rfl fun k _ => ?_
-                  rw [Finset.mul_sum, Finset.mul_sum, Finset.sum_mul]
-                  refine Finset.sum_congr rfl fun ν _ => by ring
-              _ = ∑ ν : Fin 4, ∑ k : Fin 12,
-                    v μ * ((1 / 6 : ℝ) * ((posRoot k μ : ℝ) * (posRoot k ν : ℝ) *
-                      Real.cos (∑ ρ : Fin 4, (posRoot k ρ : ℝ) * x ρ))) * v ν := Finset.sum_comm
-              _ = ∑ ν : Fin 4, v μ * ((1 / 6 : ℝ) * ∑ k : Fin 12,
-                    (posRoot k μ : ℝ) * (posRoot k ν : ℝ) *
-                      Real.cos (∑ ρ : Fin 4, (posRoot k ρ : ℝ) * x ρ)) * v ν := by
-                  refine Finset.sum_congr rfl fun ν _ => ?_
-                  rw [Finset.mul_sum, Finset.mul_sum, Finset.sum_mul]
+            refine Finset.sum_congr rfl fun ν _ => ?_
+            rw [Finset.mul_sum, Finset.mul_sum, Finset.sum_mul]
     exact HasDerivAt.sum (u := Finset.univ) (fun μ _ => hMu μ)
 
 private theorem posRoot_cross_moment4 (x v : Fin 4 → ℝ) :
@@ -2251,57 +2306,40 @@ private theorem posRoot_quad_moment2 (v : Fin 4 → ℝ) :
   norm_num
   ring
 
-private theorem cos_ge_one_sub_half_sq (θ : ℝ) : 1 - θ ^ 2 / 2 ≤ Real.cos θ := by
-  have hCosLe1 : ∀ t : ℝ, Real.cos t ≤ 1 := fun t => by
-    have h := Real.sin_sq_add_cos_sq t; nlinarith [sq_nonneg (Real.sin t)]
-  have hg1 : ∀ t : ℝ, 0 ≤ t → 0 ≤ t - Real.sin t :=
-    nonneg_of_hasDerivAt_nonneg_global
-      (fun t => t - Real.sin t) (fun t => 1 - Real.cos t) (by simp)
-      (fun t => (hasDerivAt_id t).sub (Real.hasDerivAt_sin t))
-      (fun t _ => by linarith [hCosLe1 t])
-  have hg2 : ∀ t : ℝ, 0 ≤ t → 0 ≤ t ^ 2 / 2 - (1 - Real.cos t) :=
-    nonneg_of_hasDerivAt_nonneg_global
-      (fun t => t ^ 2 / 2 - (1 - Real.cos t)) (fun t => t - Real.sin t) (by simp)
-      (fun t => by
-        have h := ((hasDerivAt_pow 2 t).div_const 2).sub
-          ((hasDerivAt_const t (1 : ℝ)).sub (Real.hasDerivAt_cos t))
-        refine h.congr_deriv ?_
-        simp only [Nat.cast_ofNat, Nat.reduceSub, pow_one]; ring)
-      hg1
-  by_cases hθ : 0 ≤ θ
-  · linarith [hg2 θ hθ]
-  · have hNeg : 0 ≤ -θ := by linarith
-    have h2 := hg2 (-θ) hNeg
-    rw [Real.cos_neg, neg_sq] at h2
-    linarith
+private theorem hessFormD4_eq_root_sum (x v : Fin 4 → ℝ) :
+    hessFormD4 x v =
+      (1 / 6 : ℝ) * ∑ k : Fin 12,
+        (∑ μ : Fin 4, (posRoot k μ : ℝ) * v μ) ^ 2 *
+        Real.cos (∑ ρ : Fin 4, (posRoot k ρ : ℝ) * x ρ) := by
+  unfold hessFormD4 hessOmegaSqD4
+  calc ∑ μ : Fin 4, ∑ ν : Fin 4, v μ * ((1 / 6 : ℝ) * ∑ k : Fin 12,
+          (posRoot k μ : ℝ) * (posRoot k ν : ℝ) *
+            Real.cos (∑ ρ : Fin 4, (posRoot k ρ : ℝ) * x ρ)) * v ν
+      = ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ k : Fin 12,
+          (1 / 6 : ℝ) * (v μ * (posRoot k μ : ℝ)) * (v ν * (posRoot k ν : ℝ)) *
+            Real.cos (∑ ρ : Fin 4, (posRoot k ρ : ℝ) * x ρ) := by
+          refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => ?_
+          rw [Finset.mul_sum, Finset.mul_sum, Finset.sum_mul]
+          refine Finset.sum_congr rfl fun k _ => by ring
+    _ = ∑ μ : Fin 4, ∑ k : Fin 12, ∑ ν : Fin 4,
+          (1 / 6 : ℝ) * (v μ * (posRoot k μ : ℝ)) * (v ν * (posRoot k ν : ℝ)) *
+            Real.cos (∑ ρ : Fin 4, (posRoot k ρ : ℝ) * x ρ) :=
+          Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+    _ = ∑ k : Fin 12, ∑ μ : Fin 4, ∑ ν : Fin 4,
+          (1 / 6 : ℝ) * (v μ * (posRoot k μ : ℝ)) * (v ν * (posRoot k ν : ℝ)) *
+            Real.cos (∑ ρ : Fin 4, (posRoot k ρ : ℝ) * x ρ) := Finset.sum_comm
+    _ = (1 / 6 : ℝ) * ∑ k : Fin 12,
+          (∑ μ : Fin 4, (posRoot k μ : ℝ) * v μ) ^ 2 *
+          Real.cos (∑ ρ : Fin 4, (posRoot k ρ : ℝ) * x ρ) := by
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun k _ => ?_
+          simp only [Fin.sum_univ_four]
+          ring
 
 private theorem hessFormD4_lower_bound (x v : Fin 4 → ℝ) :
     (1 - (∑ μ : Fin 4, x μ ^ 2) / 6) * (∑ μ : Fin 4, v μ ^ 2) -
       (∑ μ : Fin 4, v μ * x μ) ^ 2 / 3 ≤ hessFormD4 x v := by
-  have hRewrite : hessFormD4 x v =
-      (1 / 6 : ℝ) * ∑ k : Fin 12,
-        (∑ μ : Fin 4, (posRoot k μ : ℝ) * v μ) ^ 2 *
-        Real.cos (∑ ρ : Fin 4, (posRoot k ρ : ℝ) * x ρ) := by
-    unfold hessFormD4 hessOmegaSqD4
-    simp only [Fin.sum_univ_four]
-    rw [Finset.mul_sum]
-    calc ∑ μ : Fin 4, ∑ ν : Fin 4, v μ * ((1 / 6 : ℝ) * ∑ k : Fin 12,
-            (posRoot k μ : ℝ) * (posRoot k ν : ℝ) *
-              Real.cos (∑ ρ : Fin 4, (posRoot k ρ : ℝ) * x ρ)) * v ν
-        = ∑ k : Fin 12, (1 / 6 : ℝ) *
-            ((posRoot k 0 : ℝ) * v 0 + (posRoot k 1 : ℝ) * v 1 +
-             (posRoot k 2 : ℝ) * v 2 + (posRoot k 3 : ℝ) * v 3) ^ 2 *
-            Real.cos ((posRoot k 0 : ℝ) * x 0 + (posRoot k 1 : ℝ) * x 1 +
-                      (posRoot k 2 : ℝ) * x 2 + (posRoot k 3 : ℝ) * x 3) := by
-          simp only [Fin.sum_univ_four, Finset.mul_sum, Finset.sum_mul, ← Finset.sum_add_distrib]
-          refine Finset.sum_congr rfl fun k _ => by ring
-      _ = ∑ k : Fin 12, (1 / 6 : ℝ) *
-            (((posRoot k 0 : ℝ) * v 0 + (posRoot k 1 : ℝ) * v 1 +
-              (posRoot k 2 : ℝ) * v 2 + (posRoot k 3 : ℝ) * v 3) ^ 2 *
-            Real.cos ((posRoot k 0 : ℝ) * x 0 + (posRoot k 1 : ℝ) * x 1 +
-                      (posRoot k 2 : ℝ) * x 2 + (posRoot k 3 : ℝ) * x 3)) :=
-          Finset.sum_congr rfl fun k _ => by ring
-  rw [hRewrite]
+  rw [hessFormD4_eq_root_sum]
   have hTermLe : ∀ k : Fin 12,
       (∑ μ : Fin 4, (posRoot k μ : ℝ) * v μ) ^ 2 *
         (1 - (∑ ρ : Fin 4, (posRoot k ρ : ℝ) * x ρ) ^ 2 / 2) ≤
@@ -2337,10 +2375,31 @@ private theorem hessFormD4_lower_bound (x v : Fin 4 → ℝ) :
   linarith
 
 /-- Pinch witness wavevector `x_* = (π/2, π/2, 0, 0)` (`|x_*| = π / √2 < √6`). -/
-noncomputable def pinchWavevector : Fin 4 → ℝ := ![Real.pi / 2, Real.pi / 2, 0, 0]
+noncomputable def pinchWavevector : Fin 4 → ℝ := fun μ =>
+  match μ.val with
+  | 0 => Real.pi / 2
+  | 1 => Real.pi / 2
+  | _ => 0
 
 /-- Transverse unit witness vector `v_* = (1/√2, -1/√2, 0, 0)` (`v_* · x_* = 0`, `|v_*|^2 = 1`). -/
-noncomputable def pinchTransverseVec : Fin 4 → ℝ := ![1 / Real.sqrt 2, -(1 / Real.sqrt 2), 0, 0]
+noncomputable def pinchTransverseVec : Fin 4 → ℝ := fun μ =>
+  match μ.val with
+  | 0 => 1 / Real.sqrt 2
+  | 1 => -(1 / Real.sqrt 2)
+  | _ => 0
+
+private theorem sum_fin12_eq (f : Fin 12 → ℝ) :
+    (∑ k : Fin 12, f k) =
+      f ⟨0, by decide⟩ + f ⟨1, by decide⟩ + f ⟨2, by decide⟩ + f ⟨3, by decide⟩ +
+      f ⟨4, by decide⟩ + f ⟨5, by decide⟩ + f ⟨6, by decide⟩ + f ⟨7, by decide⟩ +
+      f ⟨8, by decide⟩ + f ⟨9, by decide⟩ + f ⟨10, by decide⟩ + f ⟨11, by decide⟩ := by
+  rw [Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ,
+      Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ,
+      Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_one]
+  change f ⟨0, by decide⟩ + (f ⟨1, by decide⟩ + (f ⟨2, by decide⟩ + (f ⟨3, by decide⟩ +
+    (f ⟨4, by decide⟩ + (f ⟨5, by decide⟩ + (f ⟨6, by decide⟩ + (f ⟨7, by decide⟩ +
+    (f ⟨8, by decide⟩ + (f ⟨9, by decide⟩ + (f ⟨10, by decide⟩ + f ⟨11, by decide⟩)))))))))) = _
+  ring
 
 /-- **Headline Theorem 5 (`D_4` Transverse Dispersion Curvature Ball `|x| < √6` vs `ℤ^4` Pinch).**
 
@@ -2399,38 +2458,28 @@ theorem thm_uclr_d4_transverse_hessian_ball_and_z4_pinch :
       rwa [Real.sqrt_sq (by positivity)] at hLt
     have hPerp : (∑ μ : Fin 4, pinchTransverseVec μ * pinchWavevector μ) = 0 := by
       simp only [Fin.sum_univ_four, pinchTransverseVec, pinchWavevector,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three]
+        Fin.val_zero, Fin.val_one, Fin.val_two]
       ring
     have hVNorm : (∑ μ : Fin 4, pinchTransverseVec μ ^ 2) = 1 := by
-      simp only [Fin.sum_univ_four, pinchTransverseVec,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three]
+      simp only [Fin.sum_univ_four, pinchTransverseVec, Fin.val_zero, Fin.val_one, Fin.val_two]
       rw [neg_sq, div_pow, one_pow, hSqrt2Sq]
       norm_num
     have hXNorm : (∑ μ : Fin 4, pinchWavevector μ ^ 2) = Real.pi ^ 2 / 2 := by
-      simp only [Fin.sum_univ_four, pinchWavevector,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three]
+      simp only [Fin.sum_univ_four, pinchWavevector, Fin.val_zero, Fin.val_one, Fin.val_two]
       ring
     have hZ4Zero : hessFormZ4 pinchWavevector pinchTransverseVec = 0 := by
       unfold hessFormZ4
       simp only [Fin.sum_univ_four, pinchWavevector, pinchTransverseVec,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-        Real.cos_pi_div_two]
+        Fin.val_zero, Fin.val_one, Fin.val_two, Real.cos_pi_div_two]
       ring
     have hD4Third : hessFormD4 pinchWavevector pinchTransverseVec = 1 / 3 := by
-      unfold hessFormD4 hessOmegaSqD4
-      simp only [Fin.sum_univ_four, Fin.sum_univ_twelve, posRoot, pinchWavevector,
-        pinchTransverseVec, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.cons_val_three, Fin.val_zero, Fin.val_one, Fin.val_two, Fin.isValue]
+      rw [hessFormD4_eq_root_sum, sum_fin12_eq]
+      simp only [Fin.sum_univ_four, posRoot, pinchWavevector, pinchTransverseVec,
+        Fin.val_zero, Fin.val_one, Fin.val_two]
       norm_num
-      have hCos0 : Real.cos (Real.pi / 2 + -(Real.pi / 2)) = 1 := by
-        rw [show Real.pi / 2 + -(Real.pi / 2) = 0 by ring, Real.cos_zero]
-      have hCosPi : Real.cos (Real.pi / 2 + Real.pi / 2) = -1 := by
-        rw [show Real.pi / 2 + Real.pi / 2 = Real.pi by ring, Real.cos_pi]
-      rw [hCos0, hCosPi, Real.cos_pi_div_two]
-      have hInv2 : (Real.sqrt 2)⁻¹ * (Real.sqrt 2)⁻¹ = 1 / 2 := by
-        rw [← inv_mul, ← pow_two, hSqrt2Sq]; norm_num
+      have hInvSq : (Real.sqrt 2)⁻¹ ^ 2 = 1 / 2 := by rw [inv_pow, hSqrt2Sq]; norm_num
       ring_nf
-      rw [show (Real.sqrt 2)⁻¹ ^ 2 = 1 / 2 by rw [inv_pow, hSqrt2Sq]; norm_num]
+      rw [hInvSq]
       norm_num
     exact ⟨hEncl, hPerp, hVNorm, hXNorm, hZ4Zero, hD4Third, by linarith⟩
 
@@ -2442,9 +2491,13 @@ noncomputable def diamondPeierlsHam (k : ℝ) (piFlux : Bool) : Matrix (Fin 3) (
   let ePos : ℂ := Complex.exp (Complex.I * (k : ℂ))
   let eNeg : ℂ := Complex.exp (-(Complex.I * (k : ℂ)))
   let sgn : ℂ := if piFlux then -1 else 1
-  !![0, 1 + eNeg, 1 + sgn * eNeg;
-     1 + ePos, 0, 0;
-     1 + sgn * ePos, 0, 0]
+  Matrix.of fun i j =>
+    match i.val, j.val with
+    | 0, 1 => 1 + eNeg
+    | 0, 2 => 1 + sgn * eNeg
+    | 1, 0 => 1 + ePos
+    | 2, 0 => 1 + sgn * ePos
+    | _, _ => 0
 
 private theorem exp_mul_exp_neg_one (z : ℂ) : Complex.exp z * Complex.exp (-z) = 1 := by
   rw [← Complex.exp_add, add_neg_cancel, Complex.exp_zero]
@@ -2459,8 +2512,6 @@ private theorem diamondPeierls_piFlux_flat (k : ℝ) :
     rw [← hConjPos, star_star]
   have hProd : Complex.exp (Complex.I * (k : ℂ)) * Complex.exp (-(Complex.I * (k : ℂ))) = 1 :=
     exp_mul_exp_neg_one _
-  have hProd2 : Complex.exp (-(Complex.I * (k : ℂ))) * Complex.exp (Complex.I * (k : ℂ)) = 1 := by
-    rw [mul_comm]; exact hProd
   constructor
   · ext i j
     fin_cases i <;> fin_cases j <;>
@@ -2469,20 +2520,12 @@ private theorem diamondPeierls_piFlux_flat (k : ℝ) :
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp only [Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_three,
-        diamondPeierlsHam, ↓reduceIte, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.cons_val_two, Fin.isValue] <;>
-      linear_combination (by ring_nf; linear_combination
-        (0 : ℂ) * hProd + (0 : ℂ) * hProd2 : _ = _) <;>
-      (try ring)
-    all_goals
-      (have hSum : (1 + Complex.exp (-(Complex.I * (k : ℂ)))) * (1 + Complex.exp (Complex.I * (k : ℂ))) +
-          (1 + -1 * Complex.exp (-(Complex.I * (k : ℂ)))) * (1 + -1 * Complex.exp (Complex.I * (k : ℂ))) = 4 := by
-          linear_combination 2 * hProd2
-       linear_combination
-         (1 + Complex.exp (-(Complex.I * (k : ℂ)))) * hSum +
-         (1 + -1 * Complex.exp (-(Complex.I * (k : ℂ)))) * hSum +
-         (1 + Complex.exp (Complex.I * (k : ℂ))) * hSum +
-         (1 + -1 * Complex.exp (Complex.I * (k : ℂ))) * hSum)
+        diamondPeierlsHam, ↓reduceIte, Matrix.of_apply, Fin.val_zero, Fin.val_one, Fin.val_two] <;>
+      ring_nf
+    · linear_combination 2 * (1 + Complex.exp (-(Complex.I * ↑k))) * hProd
+    · linear_combination 2 * (1 - Complex.exp (-(Complex.I * ↑k))) * hProd
+    · linear_combination 2 * (1 + Complex.exp (Complex.I * ↑k)) * hProd
+    · linear_combination 2 * (1 - Complex.exp (Complex.I * ↑k)) * hProd
 
 private theorem diamondPeierls_zeroFlux_dispersive (k : ℝ) :
     ((diamondPeierlsHam k false) * (diamondPeierlsHam k false)) 0 0 =
@@ -2490,17 +2533,13 @@ private theorem diamondPeierls_zeroFlux_dispersive (k : ℝ) :
   have hProd : Complex.exp (-(Complex.I * (k : ℂ))) * Complex.exp (Complex.I * (k : ℂ)) = 1 := by
     rw [mul_comm]; exact exp_mul_exp_neg_one _
   have hCos : Complex.exp (Complex.I * (k : ℂ)) + Complex.exp (-(Complex.I * (k : ℂ))) =
-      ((2 * Real.cos k : ℝ) : ℂ) := by
-    have h1 : Complex.cos (k : ℂ) =
-        (Complex.exp ((k : ℂ) * Complex.I) + Complex.exp (-((k : ℂ) * Complex.I))) / 2 :=
-      Complex.cos k
-    rw [Complex.ofReal_mul, Complex.ofReal_ofNat, Complex.ofReal_cos, h1]
+      2 * Complex.cos (k : ℂ) := by
+    rw [Complex.cos]
     have hMul : (k : ℂ) * Complex.I = Complex.I * (k : ℂ) := mul_comm _ _
     rw [hMul]
     ring
   simp only [Matrix.mul_apply, Fin.sum_univ_three, diamondPeierlsHam, Bool.false_eq_true,
-    ↓reduceIte, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Fin.isValue]
+    ↓reduceIte, Matrix.of_apply, Fin.val_zero, Fin.val_one, Fin.val_two]
   push_cast
   linear_combination 2 * hProd + 2 * hCos
 

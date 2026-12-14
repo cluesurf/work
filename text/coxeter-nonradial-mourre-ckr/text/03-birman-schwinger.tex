@@ -1,0 +1,250 @@
+\section{Birman--Schwinger Thresholds and Multi-Body Contact Scattering}\label{sec:scattering}
+
+On amenable one- and two-dimensional lattices, an arbitrarily weak attractive local potential creates a bound state outside the continuous spectrum~\cite{simon1976}. On non-amenable graphs such as the $d$-regular tree $T_d$ ($d \ge 3$) and the hyperbolic Coxeter group $W(\Gamma_{24})$, exponential volume growth drives the Kesten--McKay density of states~\cite{kesten1959,mckay1981} to vanish at the band edge fast enough that the diagonal resolvent remains strictly bounded up to the threshold. Consequently, contact perturbations below a sharp critical coupling cannot bind any $\ell^2$ state.
+
+\subsection{Rank-One Birman--Schwinger Equivalence and Exact Bethe Threshold}
+
+Let $A \in M_n(\mathbb{R})$ be an unperturbed operator, let $e \in \mathbb{R}^n$, and consider the rank-one contact perturbation $H_g = A + g |e\rangle\langle e|$ with $g \ne 0$. For any spectral parameter $\lambda \notin \sigma(A)$ with resolvent $R = (\lambda I - A)^{-1}$, the Birman--Schwinger principle~\cite{birman1961,schwinger1961} reduces the matrix eigenvalue problem to a scalar equation involving $G_0(\lambda) = \langle e, R e \rangle$. On the infinite $d$-regular tree $T_d$ ($d \ge 3$), tree self-similarity determines the branch Green's function $S(d, z)$ and root diagonal Green's function $G_0(d, z)$ in closed form for all $z \ge 2\sqrt{d - 1}$:
+\[
+S(d, z) = \frac{z - \sqrt{z^2 - 4(d - 1)}}{2(d - 1)},
+\qquad
+G_0(d, z) = \frac{2(d - 1)}{(d - 2) z + d \sqrt{z^2 - 4(d - 1)}}.
+\]
+Define the critical single-site contact coupling and the explicit supercritical bound-state energy by
+\[
+g_{\mathrm{crit}}(d) = \frac{d - 2}{\sqrt{d - 1}},
+\qquad
+z_*(d, g) = \frac{d \sqrt{g^2 + 4} - (d - 2) g}{2}.
+\]
+
+\begin{theorem}[Birman--Schwinger Equivalence and Bethe Threshold]\label{thm:birman-schwinger}
+The following finite-matrix and infinite-tree contact-scattering identities hold constructively:
+\begin{enumerate}
+\item \emph{Rank-one Birman--Schwinger and Sherman--Morrison identities.} For any $A, R \in M_n(\mathbb{R})$, $e \in \mathbb{R}^n$, and $\lambda, g \in \mathbb{R}$ with $g \ne 0$ and $(\lambda I - A) R = R (\lambda I - A) = I$, the perturbed operator $H_g = A + g |e\rangle\langle e|$ satisfies
+\[
+\bigl(\exists \psi \ne 0,\; H_g \psi = \lambda \psi\bigr) \;\Longleftrightarrow\; g\,\langle e, R e \rangle = 1.
+\]
+Moreover, whenever $1 - g\langle e, R e \rangle \ne 0$, the exact perturbed resolvent is
+\[
+R_g = R + \frac{g}{1 - g \langle e, R e \rangle}\, (R e)(R^\top e)^\top,
+\qquad
+(\lambda I - H_g) R_g = I.
+\]
+\item \emph{Exact Bethe Green's function and band-edge supremum.} For every integer $d \ge 3$ and every $z \ge 2\sqrt{d - 1}$, the branch and root Green's functions obey $(d - 1) S(d, z)^2 - z S(d, z) + 1 = 0$ and $(z - d S(d, z)) G_0(d, z) = 1$, attaining the finite band-edge value
+\[
+G_0\bigl(d, 2\sqrt{d - 1}\bigr) = \frac{\sqrt{d - 1}}{d - 2}.
+\]
+\item \emph{Exact subcritical exclusion and supercritical bound-state emergence.} For every $d \ge 3$ and every $z > 2\sqrt{d - 1}$, $0 < G_0(d, z) < \sqrt{d - 1}/(d - 2)$, so no coupling with $|g| \le g_{\mathrm{crit}}(d)$ satisfies $g G_0(d, z) = 1$. Conversely, for every $g > g_{\mathrm{crit}}(d)$, the closed-form energy $z_*(d, g)$ satisfies
+\[
+z_*(d, g) > 2\sqrt{d - 1},
+\qquad
+g\, G_0\bigl(d, z_*(d, g)\bigr) = 1.
+\]
+At $d = 24$, the critical coupling $g_{\mathrm{crit}}(24) = 22/\sqrt{23}$ obeys the exact rational enclosure
+\[
+\frac{917}{200} < g_{\mathrm{crit}}(24) < \frac{918}{200}.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For part~(1), $H_g \psi = \lambda \psi$ rearranges to $(\lambda I - A)\psi = g\langle e, \psi\rangle e$, hence $\psi = g\langle e, \psi\rangle R e$. Nonvanishing $\psi$ forces $\langle e, \psi\rangle \ne 0$, and pairing with $e$ yields $g\langle e, R e \rangle = 1$. Conversely, if $g\langle e, R e \rangle = 1$, setting $\psi = R e$ gives $\langle e, \psi\rangle = 1/g \ne 0$ and $H_g \psi = (\lambda \psi - e) + e = \lambda \psi$. Expanding $(\lambda I - A - g|e\rangle\langle e|) R_g$ cancels all rank-one terms identically. In part~(2), clearing denominators in $S(d, z)$ and $G_0(d, z)$ reduces both identities to $z^2 - 4(d - 1)$ cancellations, and substituting $z = 2\sqrt{d - 1}$ zeroes the radical. For part~(3), positivity of $(d - 2)(z - 2\sqrt{d - 1}) + d\sqrt{z^2 - 4(d - 1)}$ enforces $G_0(d, z) < \sqrt{d - 1}/(d - 2)$, ruling out $g G_0(d, z) = 1$ for $|g| \le g_{\mathrm{crit}}(d)$. When $g > g_{\mathrm{crit}}(d)$, squaring verifies
+\[
+d^2 (g^2 + 4) - \bigl((d - 2) g + 4\sqrt{d - 1}\bigr)^2 = 4\bigl(g\sqrt{d - 1} - (d - 2)\bigr)^2 > 0,
+\]
+proving $z_*(d, g) > 2\sqrt{d - 1}$. Because $d g > (d - 2)\sqrt{g^2 + 4}$ fixes the positive radical branch
+\[
+d\sqrt{z_*^2 - 4(d - 1)} = 2(d - 1) g - (d - 2) z_*,
+\]
+substitution yields $g G_0(d, z_*) = 1$. Checking $917^2 \cdot 23 < 4400^2 < 918^2 \cdot 23$ certifies the $d = 24$ bracket.
+\end{proof}
+
+\subsection{Two-Body Relative-Distance Reduction and Unitary Cayley Thresholds}
+
+The exact one-body Bethe threshold lifts directly to translation-invariant two-body contact interactions on $T_d$,
+\[
+H_2 = A_{T_d} \otimes I + I \otimes A_{T_d} + g \sum_{x \in T_d} |x, x\rangle\langle x, x|.
+\]
+Because each particle hops along the unique geodesic between $x$ and $y$, the subspace of states depending solely on relative geodesic distance $r = \dist(x, y)$ is strictly invariant under $H_2$, with pair-shell multiplicities $N_0 = 1$ and $N_{r+1} = d(d - 1)^r$ satisfying exact detailed balance:
+\[
+N_0 \cdot (2d) = N_1 \cdot 2,
+\qquad
+N_{r+1} \cdot 2(d - 1) = N_{r+2} \cdot 2.
+\]
+Symmetrizing doubles every hopping amplitude relative to the one-body radial operator $H_{\mathrm{Bethe}}$, doubling the critical contact coupling.
+
+For unitary quantum walks $U_0$ perturbed by a rank-one contact phase defect $M = I + (e^{i\theta} - 1)|e\rangle\langle e|$, the Birman--Schwinger condition $(e^{i\theta} - 1)\langle e, U_0 (z I - U_0)^{-1} e \rangle = 1$ converts via the scalar Cayley inverse
+\[
+\bigl(e^{i\theta} - 1\bigr)^{-1} = -\frac{1}{2} - \frac{i}{2}\cot\frac{\theta}{2}
+\]
+into a real scalar equation controlled by $\tan(\theta/2)$.
+
+\begin{theorem}[Two-Body Bethe Doubling and Unitary Cayley Reduction]\label{thm:twobody-cayley}
+The following multi-body and unitary contact-scattering identities hold constructively:
+\begin{enumerate}
+\item \emph{Exact two-body relative-distance doubling on $T_d$.} For every $d \ge 3$, the two-body relative-distance operator satisfies $H_2^{\mathrm{rel}} = 2 H_{\mathrm{Bethe}}(T_d)$ with exact pair-shell detailed balance and doubled critical coupling $2 g_{\mathrm{crit}}(d)$. For every $g > 2 g_{\mathrm{crit}}(d)$, the exact two-body bound state emerges at $z = 2 z_*(d, g/2) > 4\sqrt{d - 1}$ obeying $g \cdot \frac{1}{2} G_0(d, z/2) = 1$, with exact threshold and $d = 24$ bracket
+\[
+g_{\mathrm{crit}}^{(2)}(d) = 2 g_{\mathrm{crit}}(d) = \frac{2(d - 2)}{\sqrt{d - 1}},
+\qquad
+\frac{917}{100} < g_{\mathrm{crit}}^{(2)}(24) < \frac{918}{100}.
+\]
+\item \emph{Exact unitary-to-Herglotz scalar Cayley reduction.} For any finite matrices $U_0, R \in M_n(\mathbb{C})$ with $(z I - U_0) R = I$, unit vector $e \in \mathbb{C}^n$ ($\langle e, e \rangle = 1$), and angle $\theta \in \mathbb{R}$ with $\sin(\theta/2) \ne 0$ and $\cos(\theta/2) \ne 0$, setting $\zeta = e^{i\theta}$ and $K_{\mathrm{Cay}} = i(z I + U_0) R$ gives the exact equivalence
+\[
+(\zeta - 1)\,\langle e, U_0 R e \rangle = 1
+\;\Longleftrightarrow\;
+\tan\frac{\theta}{2}\,\langle e, K_{\mathrm{Cay}} e \rangle = 1.
+\]
+\item \emph{Coupling margin for $\zeta_{18} = e^{i\pi/9}$ against $T_{24}$.} At $\theta = \pi/9$, the unitary perturbation modulus $|\zeta_{18} - 1| = 2\sin(\pi/18)$ and Cayley slope $\tan(\pi/18)$ obey
+\[
+2\sin\frac{\pi}{18} < \frac{7}{20},
+\qquad
+\tan\frac{\pi}{18} < \frac{3}{17},
+\qquad
+13 \cdot \Bigl(2\sin\frac{\pi}{18}\Bigr) < g_{\mathrm{crit}}(24).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In part~(1), the detailed-balance relations yield symmetrized couplings $b_0^{(2)} = 2\sqrt{d}$ and $b_r^{(2)} = 2\sqrt{d - 1}$, so $H_2^{\mathrm{rel}} = 2 H_{\mathrm{Bethe}}(T_d)$ and Theorem~\ref{thm:birman-schwinger} at $g/2$ gives the doubled threshold and bound-state energy. For part~(2), $(z I - U_0) R = I$ implies $2 U_0 R + I = (z I + U_0) R$, whence
+\[
+\langle e, K_{\mathrm{Cay}} e \rangle = i\bigl(2\langle e, U_0 R e \rangle + 1\bigr).
+\]
+Combining this identity with $(\zeta - 1)(-\frac{1}{2} - \frac{i}{2}\cot(\theta/2)) = 1$ and $\tan(\theta/2)\cot(\theta/2) = 1$ establishes both directions. For part~(3), fourth-order Taylor bounds on $1 - \cos(\pi/18)$ with $\pi \in (3.1415, 3.1416)$ certify $\cos(\pi/18) > 9848/10000$ and $\sin(\pi/18) < 1737/10000$, yielding $\tan(\pi/18) < 3/17$ and $13 \cdot 2\sin(\pi/18) < 91/20 < 917/200 < g_{\mathrm{crit}}(24)$.
+\end{proof}
+
+\subsection{Numerical Multi-Body Thresholds and Lower-Gap Arc Audit}
+
+We audit Theorems~\ref{thm:birman-schwinger} and~\ref{thm:twobody-cayley} across $T_{24}$ and loopy $W(\Gamma_{24})$. On $N = 180$ radial Bethe-$24$ truncations, every subcritical coupling $g \in \{0.5, 1, 2, 3, 4, g_{\mathrm{crit}}\}$ keeps the top eigenvalue strictly below $2\sqrt{23} = 9.591663$, whereas supercritical couplings $g \in \{5, 6, 8, 10\}$ match exact $z_*(24, g)$ to $\le 3.73 \times 10^{-14}$ (Figure~\ref{fig:scattering}(a)). On the unlumped $481 \times 481$ Coxeter ball $B_2(W(\Gamma_{24}))$, the Sherman--Morrison resolvent identity at $z = 12, g = 3$ holds to Frobenius residual $1.27 \times 10^{-13}$. On $B_1$ ($25$ sites), exact diagonalization of the full $325 \times 325$ bosonic two-body Hamiltonian at $g = 6$ yields top eigenvalue $12.061900074202605$, matching the $25 \times 25$ Birman--Schwinger matrix $G_2(z)$ prediction to $3.55 \times 10^{-15}$.
+
+To resolve pinned $k$-body contact thresholds ($k = 2, 3$) on infinite $T_{24}$, we integrate the exact Kesten--McKay spectral measure~\cite{kesten1959,mckay1981} by Gauss--Chebyshev quadrature:
+\[
+d\mu_{\mathrm{KM}}(E) = \frac{d}{2\pi}\,\frac{\sqrt{4(d - 1) - E^2}}{d^2 - E^2}\,dE,
+\qquad
+G_k^{\mathrm{pin}}(z) = \int \cdots \int \frac{\prod_{j=1}^k d\mu_{\mathrm{KM}}(E_j)}{z - \sum_{j=1}^k E_j}.
+\]
+Because $d\mu_{\mathrm{KM}}$ vanishes as a square root at $\pm 2\sqrt{d - 1}$, the $2$-body and $3$-body convolution densities vanish as $(z_{\mathrm{edge}} - E)^2$ and $(z_{\mathrm{edge}} - E)^{7/2}$ respectively, keeping $G_2^{\mathrm{pin}}(4\sqrt{23})$ and $G_3^{\mathrm{pin}}(6\sqrt{23})$ strictly finite. Quadrature reproduces the exact walk moments $\mu_0 = 1$, $\mu_2 = 24$, and $\mu_4 = 1{,}128$ to $\le 4.55 \times 10^{-13}$.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[y=0.72cm]
+  % Left panel (a): Bethe T_24 exact bound-state emergence z_*(g) vs N=180 top eigenvalue
+  \begin{scope}[xshift=0cm, yshift=0cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.1, ystep=0.8] (5.5,4.0);
+    \draw[->, twZincInk, semithick] (0,0) -- (5.8,0) node[right, font=\footnotesize] {$g$};
+    \draw[->, twZincInk, semithick] (0,0) -- (0,4.3) node[above, font=\footnotesize] {$\lambda_{\max}(H_g)$};
+    \foreach \g/\x in {0/0.0, 2/1.1, 4/2.2, 6/3.3, 8/4.4, 10/5.5} {
+      \draw[twZincInk] (\x,0) -- (\x,-0.08) node[below, font=\scriptsize] {\g};
+    }
+    \foreach \e/\y in {9.0/0.0, 10.0/1.0, 11.0/2.0, 12.0/3.0, 13.0/4.0} {
+      \draw[twZincInk] (0,\y) -- (-0.08,\y) node[left, font=\scriptsize] {\e};
+    }
+    % Continuum band edge 2 sqrt(23) = 9.5917 -> y = 0.5917
+    \draw[twZinc, dashed, thick] (0,0.5917) -- (5.5,0.5917);
+    % Critical coupling g_crit = 4.5873 -> x = 2.5230
+    \draw[twPink, dotted, thick] (2.5230,0) -- (2.5230,4.0);
+    \node[twPink, font=\scriptsize, anchor=south west, fill=white, inner sep=1pt] at (2.57,0.08) {$g_{\mathrm{crit}}=4.587$};
+    % Analytic curve z_*(24, g) for g in [4.5873, 10]
+    \draw[twViolet, very thick, smooth] plot coordinates {
+      (2.5230, 0.5917) (2.7500, 0.6220) (3.0250, 0.7279) (3.3000, 0.8947)
+      (3.8500, 1.3676) (4.4000, 1.9545) (4.9500, 2.6339) (5.5000, 3.3765)
+    };
+    % N=180 numerical points
+    \foreach \g/\e in {0.5/9.5902, 1.0/9.5902, 2.0/9.5902, 3.0/9.5903, 4.0/9.5903, 4.5873/9.5913} {
+      \fill[twBlue] ({0.55*\g}, {\e - 9.0}) circle (2.0pt);
+    }
+    \foreach \g/\e in {5.0/9.6220, 6.0/9.8947, 8.0/10.9545, 10.0/12.3765} {
+      \draw[twEmerald, thick, fill=white] ({0.55*\g}, {\e - 9.0}) circle (2.2pt);
+    }
+    \node[anchor=north west, font=\scriptsize, fill=white, fill opacity=0.95, inner sep=2pt] at (0.10,3.92) {
+      \begin{tabular}{@{}l@{}}
+        {\color{twViolet}\rule[2pt]{10pt}{1.5pt}} Exact $z_*(24, g)$ \\
+        {\color{twEmerald}$\circ$} $N=180$ bound state \\
+        {\color{twBlue}$\bullet$} $N=180$ continuum \\
+        {\color{twZinc}\rule[2pt]{4pt}{1.0pt}\hspace{2pt}\rule[2pt]{4pt}{1.0pt}} Edge $2\sqrt{23}$
+      \end{tabular}
+    };
+    \node[font=\footnotesize\bfseries] at (2.75,-0.92) {(a) Bethe-$24$ contact threshold ($N=180$)};
+  \end{scope}
+
+  % Right panel (b): 1-, 2-, and 3-body critical coupling ladder T_24 vs W(Gamma_24) Steinberg
+  % y scale: 0..32 mapped to 0..4.0 (y = val / 8.0)
+  \begin{scope}[xshift=7.3cm, yshift=0cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.375, ystep=1.0] (5.5,4.0);
+    \draw[->, twZincInk, semithick] (0,0) -- (5.8,0) node[right, font=\footnotesize] {Channel};
+    \draw[->, twZincInk, semithick] (0,0) -- (0,4.3) node[above, font=\footnotesize] {$g_{\mathrm{crit}}$};
+    \foreach \v/\y in {0/0.0, 8/1.0, 16/2.0, 24/3.0, 32/4.0} {
+      \draw[twZincInk] (0,\y) -- (-0.08,\y) node[left, font=\scriptsize] {\v};
+    }
+    % Horizontal emerald reference line at |zeta_18 - 1| = 0.3473 -> y = 0.0434
+    \draw[twEmerald, thick, densely dashed] (0,0.0434) -- (5.5,0.0434);
+    \draw[->, twEmerald, semithick] (2.66,0.72) -- (2.66,0.09);
+    \node[twEmerald, font=\tiny, anchor=south, fill=white, inner sep=1pt] at (2.66,0.72) {$0.347$};
+
+    % Channel 1: 1-body (T_24 = 4.587 -> 0.5734; Steinberg = 6.291 -> 0.7864)
+    \fill[twBlue] (0.34,0) rectangle (0.68,0.5734);
+    \fill[twViolet] (0.74,0) rectangle (1.08,0.7864);
+    \node[font=\scriptsize] at (0.71,-0.32) {1-body};
+
+    % Channel 2: 2B TI (T_24 = 9.175 -> 1.1468)
+    \fill[twBlue] (1.90,0) rectangle (2.26,1.1468);
+    \node[font=\scriptsize] at (2.08,-0.32) {2B TI};
+
+    % Channel 3: 2B pin (T_24 = 15.667 -> 1.9584; Steinberg = 18.326 -> 2.2908)
+    \fill[twBlue] (3.08,0) rectangle (3.42,1.9584);
+    \fill[twViolet] (3.48,0) rectangle (3.82,2.2908);
+    \node[font=\scriptsize] at (3.45,-0.32) {2B pin};
+
+    % Channel 4: 3B pin (T_24 = 25.684 -> 3.2105; Steinberg = 29.271 -> 3.6589)
+    \fill[twBlue] (4.44,0) rectangle (4.78,3.2105);
+    \fill[twViolet] (4.84,0) rectangle (5.18,3.6589);
+    \node[font=\scriptsize] at (4.81,-0.32) {3B pin};
+
+    % Clean numeric annotations well separated from bars and top border
+    \node[font=\tiny, color=twBlue] at (0.46,0.74) {$4.59$};
+    \node[font=\tiny, color=twViolet] at (0.98,0.96) {$6.29$};
+    \node[font=\tiny, color=twBlue] at (2.08,1.32) {$9.17$};
+    \node[font=\tiny, color=twBlue] at (3.20,2.13) {$15.67$};
+    \node[font=\tiny, color=twViolet] at (3.70,2.46) {$18.33$};
+    \node[font=\tiny, color=twBlue] at (4.56,3.38) {$25.68$};
+    \node[font=\tiny, color=twViolet] at (5.06,3.83) {$29.27$};
+
+    % Legend in upper-left empty quadrant (x in [0.1, 2.75], y in [2.6, 3.92])
+    \node[anchor=north west, font=\scriptsize, fill=white, fill opacity=0.95, inner sep=2pt] at (0.10,3.92) {
+      \begin{tabular}{@{}l@{}}
+        {\color{twBlue}\rule{7pt}{5pt}} Bethe $T_{24}$ (exact) \\
+        {\color{twViolet}\rule{7pt}{5pt}} $W(\Gamma_{24})$ Steinberg \\
+        {\color{twEmerald}\rule[2pt]{4pt}{1.1pt}\hspace{2pt}\rule[2pt]{4pt}{1.1pt}} $|\zeta_{18} - 1| = 0.347$
+      \end{tabular}
+    };
+    \node[font=\footnotesize\bfseries] at (2.75,-0.92) {(b) Multi-body contact threshold ladder};
+  \end{scope}
+\end{tikzpicture}
+\caption{Left: exact Bethe-$24$ bound-state curve $z_*(24, g)$ (violet) versus $N = 180$ numerical top eigenvalues (blue continuum dots below $g_{\mathrm{crit}} = 4.5873$, emerald open circles matching exact $z_*$ to $\le 3.73 \times 10^{-14}$ above threshold). Right: multi-body critical couplings $g_{\mathrm{crit}}$ on $T_{24}$ versus $W(\Gamma_{24})$ Steinberg ($N = 60$), showing hyperbolic loops elevate every contact threshold above $T_{24}$ while the dashed emerald reference $|\zeta_{18} - 1| = 0.3473$ lies $13.2\times$ below $g_{\mathrm{crit}}(T_{24})$.}\label{fig:scattering}
+\end{figure}
+
+\begin{table}[htb]
+\centering
+\caption{Exact and numerical Birman--Schwinger contact thresholds on $T_{24}$ and $W(\Gamma_{24})$ together with one-body and two-body unitary $\zeta_{18}$ lower-gap pole diagnostics.}\label{tab:scattering}
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Observable / Channel & $T_{24}$ (exact / KM) & $W(\Gamma_{24})$ Steinberg & $W(\Gamma_{24})$ $B_2$ ($481$) & Verification err \\
+\midrule
+Spectral band edge $E_{\mathrm{edge}}$ & $9.591663$ & $10.644765$ & $7.416198$ (ball) & exact \\
+Diagonal Green's function $G_0(E_{\mathrm{edge}})$ & $0.217992$ & $0.158952$ & $0.114993$ ($z=11.444$) & $1.27 \times 10^{-13}$ \\
+$1$-body threshold $g_{\mathrm{crit}}^{(1)}$ & $4.587317$ & $6.291218$ & $8.696164$ ($z=11.444$) & $2.49 \times 10^{-14}$ \\
+$2$-body TI threshold $g_{\mathrm{crit}}^{(2),\mathrm{TI}}$ & $9.174634$ & n/a & $12.061900$ ($B_1, g=6$) & $3.55 \times 10^{-15}$ \\
+$2$-body pinned threshold $g_{\mathrm{crit}}^{(2),\mathrm{pin}}$ & $15.666942$ & $18.326324$ & n/a & $3.55 \times 10^{-15}$ \\
+$3$-body pinned threshold $g_{\mathrm{crit}}^{(3),\mathrm{pin}}$ & $25.684020$ & $29.271091$ & n/a & $4.55 \times 10^{-13}$ \\
+\midrule
+Unitary $\zeta_{18}$ lower-gap diagnostic & $B_1(W(\Gamma_{24}))$ & $B_2(W(\Gamma_{24}))$ & $B_2(T_{24})$ & $2$-body $U_0^{\otimes 2}$ (1D) \\
+\midrule
+Gap crossing $E_{\mathrm{pole}} \in (0, \pi/3)$ & $0.102964$ & $0.126315$ & $0.210795$ & $0.003699$ \\
+Continuous spectrum fraction on $S^1$ & $1/3$ & $1/3$ & $1/3$ & $2/3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two qualitative findings emerge from Figure~\ref{fig:scattering}(b) and Table~\ref{tab:scattering}. First, hyperbolic $4$-cycles in $W(\Gamma_{24})$ raise every $1$-, $2$-, and $3$-body contact threshold above the Bethe-$24$ benchmark ($6.2912$, $18.3263$, and $29.2711$ on $N = 60$ Steinberg versus $4.5873$, $15.6669$, and $25.6840$ on $T_{24}$) because the wider spectral radius depresses $G_0$ at the band edge. Second, for the unitary $12$-line walk $U_0$ under $M = I + (\zeta_{18} - 1) P_s$ ($\frac{1}{2}\cot(\pi/18) = 2.835641$, scalar Cayley residual $3.08 \times 10^{-16}$), the one-body lower-gap crossing shifts from $0.210795$ on $B_2(T_{24})$ down to $0.126315$ on $B_2(W(\Gamma_{24}))$ (leaving $8.68\%$ of $S^1$ below the prior $0.272615$ floor). Under the two-body tensor product $U_0^{\otimes 2}$, Minkowski addition doubles the continuous spectrum to $\Sigma_{\mathrm{cont}}^{(2)} = [-2\pi/3, 0] \cup [\pi/3, \pi]$ ($2/3$ of $S^1$), leaving only the $1/3$ gap $(0, \pi/3) \cup (-\pi, -2\pi/3)$. Inside $(0, \pi/3)$, convolution of $1\text{D}$ edge singularities produces a logarithmic divergence near $0^+$ whose crossing $h_{\mathrm{sym}}^{(2)}(E) = -2.835641$ lies at the ultra-shallow energy $E_{\mathrm{pole}}^{(2)} = 0.003699$, nearly $35\times$ closer to the band edge than the one-body $B_2$ pole.
+\FloatBarrier

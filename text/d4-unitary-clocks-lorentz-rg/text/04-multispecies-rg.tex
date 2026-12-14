@@ -1,0 +1,205 @@
+\section{Multi-Species Light-Cone Ratio Renormalization Group Flow}\label{sec:rg}
+
+A recurring hypothesis in emergent-relativity models is that even if distinct particle species begin at the ultraviolet cutoff $\Lambda = M_{\mathrm{Pl}}$ with $O(1)$ mismatches in their limiting velocities $c_i \ne c_j$, infrared renormalization group running might drive all ratios $c_i / c_j \to 1$ naturally by low energies~\cite{nielsen1978,chadha1983,anber2011}. We derive the exact one-loop anomalous dimensions from first principles, prove the closed-form running solutions together with sharp logarithmic slow-running lower bounds in Lean~4, and integrate the coupled one-loop and two-loop QED, Yukawa, and $\SU(3)$ QCD equations numerically from $M_{\mathrm{Pl}} = 1.22 \times 10^{19}\,\mathrm{GeV}$ to $1\,\mathrm{GeV}$.
+
+\subsection{First-Principles One-Loop Anomalous Dimensions and Exact Solutions}
+
+Let $\delta(\mu) = (c_f(\mu) - c_A(\mu)) / c_A(\mu)$ denote the linearized relative speed difference between a Dirac fermion and a gauge boson in a Lorentz-violating gauge theory with action
+\[
+\mathcal{L} = -\frac{1}{4}\bigl(F_{0i}^2 - c_A^2 F_{ij}^2\bigr)
++ \bar{\psi}\bigl(i\gamma^0 D_0 + i c_f \gamma^i D_i - m\bigr)\psi.
+\]
+Evaluating the ultraviolet logarithmic divergences of the fermion self-energy $\Sigma(p)$ and vacuum polarization $\Pi^{\mu\nu}(k)$ in dimensional regularization with arbitrary covariant gauge parameter $\xi$ shows that the $\xi$-dependent terms in the temporal and spatial fermion wave-function renormalizations $Z_0$ and $Z_i$ cancel identically by the Ward identity, leaving gauge-invariant differential kinetic running. For a single $\Un(1)$ gauge field coupled to $N_f$ Dirac flavors of unit charge, the fermion self-energy contributes $+\frac{16}{3}$ and the vacuum polarization contributes $+\frac{8}{3} N_f$ to the one-loop anomalous dimension of $\delta = c_f - c_A$~\cite{chadha1983,kostelecky2002,anber2011}:
+\[
+\gamma_0^{\mathrm{QED}}(N_f) = \frac{8}{3}(2 + N_f),
+\qquad
+b_0^{\mathrm{QED}}(N_f) = \frac{4}{3} N_f,
+\qquad
+\nu^{\mathrm{QED}}(N_f) = \frac{\gamma_0^{\mathrm{QED}}}{2 b_0^{\mathrm{QED}}} = \frac{2 + N_f}{N_f}.
+\]
+In a non-Abelian $\SU(N_c)$ gauge theory with $N_f$ fundamental Dirac flavors, quadratic Casimir $C_F = (N_c^2 - 1)/(2 N_c)$, and trace normalization $T_F = 1/2$, the corresponding gauge-invariant one-loop speed-difference anomalous dimension and gauge beta-function coefficient are
+\[
+\gamma_0^{\SU(N_c)}(N_f) = \frac{16}{3} C_F + \frac{4}{3} N_f = \frac{8(N_c^2 - 1)}{3 N_c} + \frac{4}{3} N_f,
+\qquad
+b_0^{\SU(N_c)}(N_f) = \frac{11}{3} N_c - \frac{2}{3} N_f.
+\]
+For $N_c = 3$, $N_f = 6$ ($\SU(3)$ QCD above the top threshold), $\gamma_0 = 136/9$, $b_0 = 7$, and the running exponent is $\nu_{\mathrm{QCD}} = \gamma_0 / (2 b_0) = 68/63$. Similarly, a Yukawa coupling $y \phi \bar{\psi} \psi$ contributes $\gamma_0^{\mathrm{Yuk}} = 14/3$ to the fermion--scalar speed difference~\cite{anber2011}.
+
+Setting $t = \ln(\mu / \Lambda) < 0$ toward the infrared, the coupled one-loop system
+\[
+\frac{d g^2}{d t} = \pm \frac{2 b_0}{16\pi^2} g^4,
+\qquad
+\frac{d \delta}{d t} = \gamma_0 \frac{g^2(t)}{16\pi^2} \delta(t)
+\]
+(with $+$ for infrared-free QED and $-$ for asymptotically free $\SU(N_c)$) integrates in closed form to an exact power of the running coupling ratio.
+
+\begin{theorem}[One-Loop Light-Cone RG Solutions and Slow-Running Wall]\label{thm:rg}
+Let $\delta_{\mathrm{UV}}, g_{\mathrm{UV}}^2, b_0, \gamma_0 > 0$, $\nu = \gamma_0 / (2 b_0)$, and $t = \ln(\mu / \Lambda) < 0$.
+\begin{enumerate}
+\item \emph{Exact infrared-free solution and attraction.} Define
+\[
+g_{\mathrm{IRF}}^2(t) = \frac{g_{\mathrm{UV}}^2}{1 - \frac{b_0 g_{\mathrm{UV}}^2}{8\pi^2} t},
+\qquad
+\delta_{\mathrm{IRF}}(t) = \delta_{\mathrm{UV}} \left(\frac{g_{\mathrm{IRF}}^2(t)}{g_{\mathrm{UV}}^2}\right)^{\!\nu}.
+\]
+Then $(g_{\mathrm{IRF}}^2, \delta_{\mathrm{IRF}})$ satisfies the infrared-free one-loop RG ODE system identically on $(-\infty, 0]$ and obeys $0 < \delta_{\mathrm{IRF}}(t) < \delta_{\mathrm{UV}}$ for every $t < 0$.
+\item \emph{Exact asymptotically free solution and attraction.} Whenever $1 + \frac{b_0 g_{\mathrm{UV}}^2}{8\pi^2} t > 0$, define
+\[
+g_{\mathrm{AF}}^2(t) = \frac{g_{\mathrm{UV}}^2}{1 + \frac{b_0 g_{\mathrm{UV}}^2}{8\pi^2} t},
+\qquad
+\delta_{\mathrm{AF}}(t) = \delta_{\mathrm{UV}} \left(\frac{g_{\mathrm{UV}}^2}{g_{\mathrm{AF}}^2(t)}\right)^{\!\nu}.
+\]
+Then $(g_{\mathrm{AF}}^2, \delta_{\mathrm{AF}})$ satisfies the asymptotically free one-loop RG ODE system identically and obeys $0 < \delta_{\mathrm{AF}}(t) < \delta_{\mathrm{UV}}$ for every $t < 0$.
+\item \emph{Exact channel exponents.} Pure QED ($N_f = 1$) obeys $\nu_{\mathrm{QED}} = 3$, $\SU(3)$ QCD ($N_f = 6$) obeys $\nu_{\mathrm{QCD}} = 68/63$, and Yukawa coupling obeys $\gamma_0^{\mathrm{Yuk}} = 14/3$.
+\item \emph{Logarithmic slow-running wall across $M_{\mathrm{Pl}} \to 1\,\mathrm{GeV}$.} For every logarithmic span $0 \le L \le 45$ in pure QED anchored at $\alpha_{\mathrm{IR}} = 1/137$, the ultraviolet inverse coupling $\alpha_{\mathrm{UV}}^{-1} = 137 - \frac{2}{3\pi} L$ remains strictly positive and enforces
+\[
+\frac{\delta_{\mathrm{IR}}}{\delta_{\mathrm{UV}}} = \left(\frac{\alpha_{\mathrm{IR}}}{\alpha_{\mathrm{UV}}}\right)^{\!3} > \frac{7}{10}.
+\]
+In matter-enhanced QED ($\sum N_c Q_f^2 = 8$, $\nu = 5/4$) whenever $\alpha_{\mathrm{IR}} / \alpha_{\mathrm{UV}} \ge 1/3$,
+\[
+\frac{\delta_{\mathrm{IR}}}{\delta_{\mathrm{UV}}} = \left(\frac{\alpha_{\mathrm{IR}}}{\alpha_{\mathrm{UV}}}\right)^{\!5/4} > \frac{1}{4}.
+\]
+In perturbative $\SU(3)$ QCD ($N_f = 6$, $\nu = 68/63$) whenever $\alpha_s(\Lambda) / \alpha_s(\mu) \ge 1/30$,
+\[
+\frac{\delta_{\mathrm{IR}}}{\delta_{\mathrm{UV}}} = \left(\frac{\alpha_s(\Lambda)}{\alpha_s(\mu)}\right)^{\!68/63} > \frac{1}{900}.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Direct differentiation of the rational denominators and real powers via the chain rule verifies the exact ODE identities in Parts~(1) and~(2). For $t < 0$, $1 - \frac{b_0 g_{\mathrm{UV}}^2}{8\pi^2} t > 1$ and $0 < 1 + \frac{b_0 g_{\mathrm{UV}}^2}{8\pi^2} t < 1$, so both ratios lie strictly in $(0, 1)$, proving strict infrared attraction whenever $\gamma_0 > 0$. Part~(3) follows by exact rational arithmetic. For Part~(4), $L \le 45$ and $\pi > 3.14$ yield $\alpha_{\mathrm{UV}}^{-1} \ge 137 - 30/3.14 > 127.4$, hence $(\alpha_{\mathrm{IR}} \alpha_{\mathrm{UV}}^{-1})^3 > (127.4 / 137)^3 > 0.7$. For matter-enhanced QED, $(1/3)^5 = 1/243 > 1/256 = (1/4)^4$ implies $(1/3)^{5/4} > 1/4$. For $\SU(3)$ QCD, $68/63 < 2$ and $r \in [1/30, 1)$ imply $r^{68/63} > r^2 \ge 1/900$.
+\end{proof}
+
+\subsection{Two-Loop Multi-Species Numerical Integration}
+
+To test whether higher-loop gauge running~\cite{caswell1974,jones1974} or inter-species Yukawa mixing alters the slow-running wall, we integrate both the four individual channels and a coupled four-species QED + Yukawa + $\SU(3)$ QCD system from $M_{\mathrm{Pl}} = 1.22 \times 10^{19}\,\mathrm{GeV}$ down to $1\,\mathrm{GeV}$ (and $m_e = 5.11 \times 10^{-4}\,\mathrm{GeV}$ for pure QED) using fourth-order Runge--Kutta with $20{,}000$ logarithmic steps (step-halving discrepancy $\le 1.39 \times 10^{-14}$). Two-loop beta coefficients $b_1^{\mathrm{QED}} = 4 N_f$ and $b_1^{\SU(3)} = 102 - \frac{38}{3} N_f = 26$ ($N_f = 6$) are combined with a conservative two-loop anomalous-dimension envelope $\gamma_1 \in [-\gamma_0^2, +\gamma_0^2]$ bracketing scheme-dependent two-loop corrections.
+
+\begin{table}[htb]
+\centering
+\caption{Audited one-loop and two-loop light-cone speed-ratio RG running from $M_{\mathrm{Pl}} = 1.22 \times 10^{19}\,\mathrm{GeV}$ to $\mu_{\mathrm{IR}}$, showing exact agreement with Theorem~\ref{thm:rg}, two-loop uncertainty bands, and maximum UV splitting $|\delta_{\mathrm{UV}}|$ compatible with the $10^{-15}$ Crab Nebula ceiling.}\label{tab:rg}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Channel / Species Mode} & $\nu$ & 1-Loop Anal. & RK4 Err. & 2-Loop Central & 2-Loop Band & Suppr. & Max $|\delta_{\mathrm{UV}}|$ \\
+\midrule
+Pure QED ($N_f = 1$, $1\,\mathrm{GeV}$) & $3.000$ & $0.80607$ & $6.88 \times 10^{-15}$ & $0.80606$ & $[0.8057, 0.8064]$ & $1.24\times$ & $1.24 \times 10^{-15}$ \\
+Pure QED ($N_f = 1$, $m_e$) & $3.000$ & $0.77922$ & $4.00 \times 10^{-15}$ & $0.77920$ & $[0.7788, 0.7796]$ & $1.28\times$ & $1.28 \times 10^{-15}$ \\
+SM-matter QED ($\sum N_c Q_f^2 = 8$) & $1.250$ & $0.36375$ & $5.72 \times 10^{-15}$ & $0.36329$ & $[0.3623, 0.3643]$ & $2.75\times$ & $2.75 \times 10^{-15}$ \\
+$\SU(3)$ QCD ($N_f = 6$, $1\,\mathrm{GeV}$) & $1.079$ & $0.05299$ & $1.46 \times 10^{-16}$ & $0.05245$ & $[0.0488, 0.0542]$ & $18.87\times$ & $1.89 \times 10^{-14}$ \\
+\midrule
+\multicolumn{8}{@{}l}{\textbf{Coupled 4-species QED + Yukawa + QCD system} ($\alpha_{\mathrm{EM}} = 0.0168 \to 0.0074$, $\alpha_s = 0.0189 \to 0.3152$, $y_t = 0.529 \to 1.385$)} \\
+\midrule
+Quark $-$ photon & -- & $0.29307$ & -- & $0.28998$ & -- & $3.45\times$ & $3.45 \times 10^{-15}$ \\
+Gluon $-$ photon & -- & $0.42864$ & -- & $0.42328$ & -- & $2.36\times$ & $2.36 \times 10^{-15}$ \\
+Lepton $-$ photon & -- & $0.64036$ & -- & $0.64060$ & -- & $1.56\times$ & $1.56 \times 10^{-15}$ \\
+Scalar $-$ photon & -- & $0.19650$ & -- & $0.19000$ & -- & $5.26\times$ & $5.26 \times 10^{-15}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:rg} and Figure~\ref{fig:rg-hessian}(a) summarize the numerical audit. Every one-loop RK4 integration matches Theorem~\ref{thm:rg} to $1.46 \times 10^{-16}$--$6.88 \times 10^{-15}$, and every channel stays strictly above its proved Lean slow-running floor. Two-loop corrections shift the infrared ratios by less than $0.1\%$ in QED and less than $8\%$ even in QCD near $1\,\mathrm{GeV}$. The physical conclusion is unambiguous: although perturbative gauge and Yukawa interactions attract species light cones toward a common speed in the infrared, logarithmic running across nineteen decades in energy provides at most an order-one to order-ten compression. Satisfying the $10^{-15}$ astrophysical ceiling requires the ultraviolet lattice state at $M_{\mathrm{Pl}}$ to be symmetry-protected to $|\delta(M_{\mathrm{Pl}})| \lesssim 1.24 \times 10^{-15}$--$1.89 \times 10^{-14}$ already before RG evolution begins.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[y=0.68cm]
+  % Left panel (a): Multi-species RG flow vs L = ln(M_Pl / mu)
+  \begin{scope}[xshift=0cm, yshift=0cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.2, ystep=1.0] (5.4,4.0);
+    \draw[->, twZincInk, semithick] (0,0) -- (5.68,0) node[right, font=\footnotesize] {$L$};
+    \draw[->, twZincInk, semithick] (0,0) -- (0,4.28) node[above, font=\footnotesize] {$\delta(\mu)/\delta(M_{\mathrm{Pl}})$};
+    \foreach \x/\lbl in {0/0, 1.2/10, 2.4/20, 3.6/30, 4.8/40} {
+      \draw[twZincInk] (\x,0) -- (\x,-0.08) node[below, font=\scriptsize] {\lbl};
+    }
+    \foreach \y/\lbl in {0.0/$10^{-2}$, 2.0/$10^{-1}$, 4.0/$10^{0}$} {
+      \draw[twZincInk] (0,\y) -- (-0.08,\y) node[left, font=\scriptsize] {\lbl};
+    }
+    % Pure QED (N_f = 1)
+    \draw[twBlue, thick]
+      (0,4.000) -- (1.2,3.956) -- (2.4,3.913) -- (3.6,3.871) -- (4.8,3.829) -- (5.274,3.813);
+    \fill[twBlue] (5.274,3.813) circle (1.6pt);
+    % Coupled lepton-photon 2-loop
+    \draw[twPink, thick, densely dashed]
+      (0,4.000) -- (1.2,3.897) -- (2.4,3.805) -- (3.6,3.721) -- (4.8,3.643) -- (5.274,3.613);
+    \fill[twPink] (5.274,3.613) circle (1.6pt);
+    % SM-matter QED
+    \draw[twViolet, very thick]
+      (0,4.000) -- (1.2,3.729) -- (2.4,3.512) -- (3.6,3.332) -- (4.8,3.177) -- (5.274,3.121);
+    \fill[twViolet] (5.274,3.121) circle (1.7pt);
+    % Coupled scalar-photon 2-loop
+    \draw[twZinc, thick, densely dashed]
+      (0,4.000) -- (1.2,3.700) -- (2.4,3.420) -- (3.6,3.110) -- (4.8,2.740) -- (5.274,2.558);
+    \fill[twZinc] (5.274,2.558) circle (1.6pt);
+    % SU(3) QCD 2-loop
+    \draw[twEmerald, very thick]
+      (0,4.000) -- (1.2,3.776) -- (2.4,3.481) -- (3.6,3.049) -- (4.2,2.723) -- (4.8,2.220) -- (5.274,1.440);
+    \fill[twEmerald] (5.274,1.440) circle (1.8pt);
+    % Slow-running wall callout strictly at bottom (y=0.22), far below all curves
+    \draw[twPink, semithick, densely dotted] (0,0.42) -- (5.4,0.42);
+    \node[anchor=south west, font=\tiny, twPink, inner sep=1pt] at (0.10,0.06) {Crab bound $10^{-15}$ lies $13$ decades below axis};
+    % Legend strictly inside wide open lower-left region (x in [0.10, 3.40], y in [0.58, 2.35])
+    \node[anchor=south west, font=\tiny, fill=white, fill opacity=0.96, inner sep=1.4pt] at (0.10,0.62) {
+      \begin{tabular}{@{}l@{}}
+        {\color{twBlue}\rule[1.8pt]{8.5pt}{1.2pt}} Pure QED ($0.806$) \\
+        {\color{twPink}\rule[1.8pt]{3.5pt}{1.1pt}\hspace{1.8pt}\rule[1.8pt]{3.5pt}{1.1pt}} Coupled $\ell - \gamma$ ($0.641$) \\
+        {\color{twViolet}\rule[1.8pt]{8.5pt}{1.4pt}} SM QED ($0.363$) \\
+        {\color{twZinc}\rule[1.8pt]{3.5pt}{1.1pt}\hspace{1.8pt}\rule[1.8pt]{3.5pt}{1.1pt}} Coupled $\phi - \gamma$ ($0.190$) \\
+        {\color{twEmerald}\rule[1.8pt]{8.5pt}{1.4pt}} $\SU(3)$ QCD ($0.0525$)
+      \end{tabular}
+    };
+    \node[font=\footnotesize\bfseries] at (2.7,-0.92) {(a) RG flow vs $L = \ln(M_{\mathrm{Pl}}/\mu)$};
+  \end{scope}
+
+  % Right panel (b): Transverse Hessian curvature D4 vs Z4
+  \begin{scope}[xshift=7.65cm, yshift=0cm]
+    % Shaded negative-curvature saddle region below lambda = 0 (y = 0.667)
+    \fill[twPink, opacity=0.08] (0,0) rectangle (5.0,0.667);
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.0, ystep=0.667] (5.0,4.0);
+    \draw[twZincInk, thin] (0,0.667) -- (5.0,0.667);
+    \draw[->, twZincInk, semithick] (0,0) -- (5.28,0) node[right, font=\footnotesize] {$a|k|$};
+    \draw[->, twZincInk, semithick] (0,0) -- (0,4.28) node[above, font=\footnotesize] {$\lambda_{\min}^{\perp}$};
+    \foreach \x/\lbl in {0/0.0, 1.0/0.5, 2.0/1.0, 3.0/1.5, 4.0/2.0, 5.0/2.5} {
+      \draw[twZincInk] (\x,0) -- (\x,-0.08) node[below, font=\scriptsize] {\lbl};
+    }
+    \foreach \y/\lbl in {0.0/-0.2, 0.667/0.0, 1.333/0.2, 2.000/0.4, 2.667/0.6, 3.333/0.8, 4.000/1.0} {
+      \draw[twZincInk] (0,\y) -- (-0.08,\y) node[left, font=\scriptsize] {\lbl};
+    }
+    % Vertical reference guides at pi/sqrt(2) = 2.221 (x=4.443) and sqrt(6) = 2.449 (x=4.899)
+    \draw[twBlue, thin, densely dotted] (4.443,0) -- (4.443,4.0);
+    \node[anchor=north east, font=\tiny, twBlue, inner sep=1pt] at (4.41,3.96) {$\pi/\sqrt{2}$};
+    \draw[twEmerald, thin, densely dotted] (4.899,0) -- (4.899,4.0);
+    \node[anchor=north west, font=\tiny, twEmerald, inner sep=1pt] at (4.92,3.96) {$\sqrt{6}$};
+    % Negative region label cleanly on bottom-left inside shaded zone
+    \node[anchor=west, font=\tiny, twPink, inner sep=1pt] at (0.10,0.32) {$\mathbb{Z}^4$ non-convex saddle ($\lambda_{\min}^{\perp} < 0$)};
+    % D4 exact numerical shell minimum
+    \draw[twViolet, very thick]
+      (0.000,4.000) -- (0.800,3.912) -- (1.600,3.651) -- (2.400,3.231) --
+      (3.200,2.676) -- (4.000,2.014) -- (4.443,1.614) -- (4.700,1.375) -- (4.800,1.280);
+    \foreach \x/\y in {0.800/3.912, 1.600/3.651, 2.400/3.231, 3.200/2.676, 4.000/2.014, 4.443/1.614, 4.700/1.375, 4.800/1.280} {
+      \fill[twViolet] (\x,\y) circle (1.7pt);
+    }
+    % D4 analytic Lean bound 1 - |x|^2 / 6
+    \draw[twEmerald, thick, densely dashed]
+      (0.000,4.000) -- (0.800,3.911) -- (1.600,3.644) -- (2.400,3.200) --
+      (3.200,2.578) -- (4.000,1.778) -- (4.443,1.258) -- (4.700,0.932) -- (4.800,0.800) -- (4.899,0.667);
+    % Z4 exact numerical shell minimum
+    \draw[twBlue, thick]
+      (0.000,4.000) -- (0.800,3.868) -- (1.600,3.481) -- (2.400,2.870) --
+      (3.200,2.085) -- (4.000,1.186) -- (4.443,0.667) -- (4.700,0.364) -- (4.800,0.247);
+    \foreach \x/\y in {0.800/3.868, 1.600/3.481, 2.400/2.870, 3.200/2.085, 4.000/1.186, 4.443/0.667, 4.700/0.364, 4.800/0.247} {
+      \fill[twBlue] (\x-0.05,\y-0.05) rectangle (\x+0.05,\y+0.05);
+    }
+    % Legend strictly inside open pocket above zero line (x in [0.10, 2.75], y in [0.80, 1.95])
+    \node[anchor=south west, font=\tiny, fill=white, fill opacity=0.96, inner sep=1.4pt] at (0.10,0.80) {
+      \begin{tabular}{@{}l@{}}
+        {\color{twViolet}\rule[1.8pt]{8.5pt}{1.4pt}} $D_4$ exact $\lambda_{\min}^{\perp}$ \\
+        {\color{twEmerald}\rule[1.8pt]{3.5pt}{1.1pt}\hspace{1.8pt}\rule[1.8pt]{3.5pt}{1.1pt}} $D_4$ bound $1 - |x|^2/6$ \\
+        {\color{twBlue}\rule[1.8pt]{8.5pt}{1.2pt}} $\mathbb{Z}^4$ exact $\lambda_{\min}^{\perp}$
+      \end{tabular}
+    };
+    \node[font=\footnotesize\bfseries] at (2.5,-0.92) {(b) Transverse Hessian curvature on $D_4$ vs $\mathbb{Z}^4$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Audited renormalization group and spectral-curvature results from Theorems~\ref{thm:rg} and~\ref{thm:hessian}. Panel~(a) shows multi-species speed-ratio flow from $M_{\mathrm{Pl}}$ to $1\,\mathrm{GeV}$ across QED, coupled four-species two-loop channels, and $\SU(3)$ QCD, remaining more than thirteen orders of magnitude above the $10^{-15}$ Crab bound. Panel~(b) compares exact transverse Hessian minimum eigenvalues across momentum shells $a|k| \in [0, 2.4]$: $\mathbb{Z}^4$ pinches to zero at $\pi/\sqrt{2}$ and turns negative, while $D_4$ stays strictly above its proved analytic lower bound $1 - a^2|k|^2/6$ throughout $a|k| < \sqrt{6}$.}\label{fig:rg-hessian}
+\end{figure}
+\FloatBarrier

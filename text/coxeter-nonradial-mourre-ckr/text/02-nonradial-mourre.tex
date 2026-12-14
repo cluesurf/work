@@ -1,0 +1,162 @@
+\section{Non-Radial Mourre Scattering on Trees and Graded Coxeter Graphs}\label{sec:mourre}
+
+Establishing absence of singular continuous spectrum and point spectrum on an infinite graph requires a skew-adjoint conjugate operator acting on the entire Hilbert space $\ell^2(V)$, not merely on the radial subspace $\ell^2(\mathbb{N})$ of functions depending only on graph distance from a fixed origin. On a homogeneous $d$-regular tree $T_d$ ($d \ge 3$), the standard half-line Mourre conjugate $B = \frac{1}{2}((S - S^*) X + X (S - S^*))$ with $0$-indexed position $(X\psi)_n = n\psi_n$ leaves a rank-one boundary projection $-2b P_0$ in $[H_b, B] = b^{-1}(4b^2 I - H_b^2) - 2b P_0$. If one copies $B$ across the infinitely many non-radial branch fibers of $\ell^2(T_d)$, the sum of boundary projections $\sum_{v, j} 2b P_{v,j,0}$ fails to be compact. Shifting the position index by one unit resolves this obstruction completely.
+
+\subsection{Zero-Defect Shifted Conjugate and Allard--Froese Exhaustion}
+
+Let $H_b$ denote the free half-line Jacobi operator with hopping $b > 0$ on $\ell^2(\mathbb{N})$, and define the $1$-shifted skew-adjoint conjugate generator $B_1 = \frac{1}{2}((S - S^*)(X + I) + (X + I)(S - S^*))$, which acts pointwise by
+\begin{align*}
+(H_b \psi)_0 &= b \psi_1,
+&
+(H_b \psi)_{n+1} &= b(\psi_n + \psi_{n+2}),
+\\
+(B_1 \psi)_0 &= -\tfrac{3}{2}\psi_1,
+&
+(B_1 \psi)_{n+1} &= \bigl(n + \tfrac{3}{2}\bigr)\psi_n - \bigl(n + \tfrac{5}{2}\bigr)\psi_{n+2}.
+\end{align*}
+Because $[S + S^*, S - S^*] = 2(S^* S - S S^*) = 2 P_0$, adding the unit shift $I$ to $X$ contributes $+2b P_0$ to $[H_b, B_1]$ and cancels the $-2b P_0$ boundary projection identically. Physically, $n + 1 = |x| - |v|$ measures the exact graph depth of a site $x$ below its branching vertex $v$ on every non-radial fiber of $T_d$.
+
+For any $d \ge 3$ and radius $R \in \mathbb{N}$, the radius-$R$ ball $B_R(T_d)$ has vertex cardinality
+\[
+|B_R(T_d)| = 1 + \sum_{k=0}^{R-1} d (d - 1)^k.
+\]
+Following the orthogonal branch decomposition of Allard--Froese~\cite{allard2000} and Breuer--Frank~\cite{breuer2009}, every vertex $v \in T_d$ with $m$ children ($m = d$ at the origin, $m = d - 1$ at $|v| \ge 1$) supports $m - 1$ orthogonal sibling-zero weight vectors $w \in \mathbb{R}^m$ obeying $\sum_{j=1}^m w_j = 0$. Propagating $w_j$ uniformly down the $(d - 1)^k$ descendants of child $c_j$ at amplitude $w_j \varphi_k / (d - 1)^{k/2}$ generates an invariant subspace isomorphic to $\ell^2(\mathbb{N})$ on which the adjacency operator $A_{T_d}$ restricts exactly to $H_{\sqrt{d-1}}$ with zero boundary defect. Summing the fiber dimensions inside $B_R(T_d)$ yields the branch count
+\[
+D_{\mathrm{branch}}(d, R) = (R + 1) + (d - 1) R + \sum_{r=0}^{R-2} d (d - 1)^r (d - 2) (R - 1 - r).
+\]
+On the single remaining radial fiber $\mathcal{H}_{\mathrm{rad}} \subset \ell^2(T_{24})$, the radial Bethe Jacobi operator $H_{\mathrm{Bethe}}$ has $b_0 = \sqrt{24}$ and $b_n = \sqrt{23}$ for $n \ge 1$, giving the radial $B_1$ defect
+\[
+K_{\mathrm{rad}}^{(1)} = [H_{\mathrm{Bethe}}, B_1] - \frac{1}{\sqrt{23}}\bigl(92 I - H_{\mathrm{Bethe}}^2\bigr).
+\]
+
+\begin{theorem}[Zero-Defect Shifted Mourre and Non-Radial Tree Exhaustion]\label{thm:shifted-branch}
+The following identities hold constructively for all $b > 0$, $d \ge 3$, and $R \in \mathbb{N}$:
+\begin{enumerate}
+\item \emph{Zero-defect commutator polynomial.} For every $b \ne 0$, sequence $\psi : \mathbb{N} \to \mathbb{R}$, and $n \in \mathbb{N}$,
+\[
+\bigl([H_b, B_1]\psi\bigr)_n = \frac{1}{b}\bigl(4b^2 \psi_n - (H_b^2 \psi)_n\bigr).
+\]
+\item \emph{Strict zero-defect Mourre positivity and virial exclusion.} For any $0 \le E_{\max} < 2b$ and finitely supported $\psi$ ($\psi_k = 0$ for $k \ge N$) satisfying $\|H_b \psi\|^2 \le E_{\max}^2 \|\psi\|^2$,
+\[
+\langle \psi, [H_b, B_1]\psi \rangle \;\ge\; \frac{4b^2 - E_{\max}^2}{b}\,\|\psi\|^2,
+\qquad
+\frac{4b^2 - E_{\max}^2}{b} > 0.
+\]
+Consequently, any finitely supported eigenfunction $H_b \psi = E \psi$ with $|E| < 2b$ vanishes identically.
+\item \emph{Allard--Froese branch decoupling and exact ball exhaustion.} For any $m$-child sibling weight $w \in \mathbb{R}^m$ with $\sum_{j=1}^m w_j = 0$, the parent amplitude $\sum_{j=1}^m w_j \varphi_0$ vanishes, and the tree amplitudes $a_j(k) = w_j \varphi_k / (d - 1)^{k/2}$ satisfy the exact unperturbed half-line equations
+\[
+(d - 1) a_j(1) = w_j (H_{\sqrt{d-1}} \varphi)_0,
+\qquad
+(d - 1) a_j(n + 2) + a_j(n) = \frac{w_j (H_{\sqrt{d-1}} \varphi)_{n+1}}{(d - 1)^{(n+1)/2}}.
+\]
+Moreover, $D_{\mathrm{branch}}(d, R) = |B_R(T_d)|$ identically for all $d \ge 3$ and $R \in \mathbb{N}$, specializing at $d = 24$ to $|B_1| = 25$, $|B_2| = 577$, and $|B_3| = 13{,}273$.
+\item \emph{Global rank-$3$ radial defect on $T_{24}$.} On the radial fiber $\mathcal{H}_{\mathrm{rad}}$, $(K_{\mathrm{rad}}^{(1)} \psi)_n = 0$ for all $n \ge 3$. Combined with part~(1) on every non-radial fiber, $B_{\mathrm{full}} = B_1|_{\mathcal{H}_{\mathrm{rad}}} \oplus \bigoplus_{v,j} B_1|_{\mathcal{H}_{v,j}}$ carries zero bulk or boundary defect across all infinitely many non-radial fibers of $\ell^2(T_{24})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) evaluates $(H_b(B_1 \psi))_n - (B_1(H_b \psi))_n$ directly at $n = 0$, $n = 1$, and $n = k + 2$, where all factors of $k$ and the $n = 0$ boundary term cancel identically. Part~(2) sums $\psi_n ([H_b, B_1]\psi)_n$ over $n < N$ via the finite-support symmetry identity
+\[
+\sum_{n < N} \psi_n (H_b^2 \psi)_n = \sum_{n < N+1} \bigl((H_b \psi)_n\bigr)^2.
+\]
+For an eigenfunction $H_b \psi = E\psi$, skew-symmetry $\sum_{n < N} \psi_n (B_1 \psi)_n = 0$ forces the virial identity $\langle \psi, [H_b, B_1]\psi \rangle = 0$, contradicting $(4b^2 - E^2)/b > 0$ unless $\psi = 0$. For part~(3), setting $q = d - 1$ and $s = \sqrt{q}$ verifies both half-line recurrences directly:
+\[
+q \cdot \frac{w_j \varphi_1}{s} = s\, w_j \varphi_1,
+\qquad
+q \cdot \frac{w_j \varphi_{n+2}}{s^{n+2}} + \frac{w_j \varphi_n}{s^n}
+= \frac{w_j s (\varphi_n + \varphi_{n+2})}{s^{n+1}}.
+\]
+Induction on $R$ with the telescoping geometric identity
+\[
+\sum_{r=0}^{m} d (d - 1)^r (d - 2) + d = d (d - 1)^{m+1}
+\]
+establishes $D_{\mathrm{branch}}(d, R) = |B_R(T_d)|$ for all $R$. Part~(4) observes that for $n = k + 3 \ge 3$, neither $H_{\mathrm{Bethe}}$, $H_{\mathrm{Bethe}}^2$, nor $[H_{\mathrm{Bethe}}, B_1]$ accesses the origin hopping $b_0 = \sqrt{24}$.
+\end{proof}
+
+Theorem~\ref{thm:shifted-branch} shows why the direct-sum operator $B_{\mathrm{full}}$ yields pure absolutely continuous spectrum across $(-2\sqrt{d-1}, 2\sqrt{d-1})$ on all of $\ell^2(T_d)$ without losing compactness of the defect. Turning to loopy hyperbolic graphs such as $W(\Gamma_{24})$, where $4$-cycles destroy the disjoint-subtree structure, requires analyzing a global height function directly on the unlumped adjacency matrix.
+
+\subsection{Universal Graded Horosphere Commutator and Cusp Invariance}
+
+Consider any finite graph on $n$ vertices equipped with a symmetric height matrix $H$ ($H^\top = H$) and a symmetric adjacency split $A = H_+ + H_0 + H_-$ obeying $H_- = H_+^\top$, $H_0^\top = H_0$, and exact step commutation relations
+\[
+[H, H_+] = H_+,
+\qquad
+[H, H_-] = -H_-,
+\qquad
+[H, H_0] = 0.
+\]
+Define the real skew-symmetric difference operator $D = H_+ - H_-$ ($D^\top = -D$) and the global non-radial graded conjugate operator
+\[
+B_{\mathrm{horo}} = \frac{1}{2}\bigl(D H + H D\bigr).
+\]
+On the Minkowski hyperboloid realization of $W(\Gamma_{24}) \subset O^+(4, 1; \mathbb{Z})$ with Lorentzian pairing and $24$ facet reflections indexed by $r_a \in D_4$,
+\[
+\langle x, y \rangle_\eta = -x_0 y_0 + \sum_{\mu=1}^{4} x_\mu y_\mu,
+\qquad
+F_a(x) = x - 2\langle x, m_a \rangle_\eta m_a,
+\qquad
+m_a = (1, r_a),
+\]
+the reflections act directly on the canonical ideal cusp $\xi_0 = (1, 1, 0, 0, 0) \in \partial \mathbb{H}^4$.
+
+\begin{theorem}[Universal Graded Commutator and Parabolic Cusp Invariance]\label{thm:graded-horosphere}
+Let $A = H_+ + H_0 + H_-$ and $H$ be real $n \times n$ matrices satisfying $H_- = H_+^\top$, $H_0^\top = H_0$, $H^\top = H$, $[H, H_\pm] = \pm H_\pm$, and $[H, H_0] = 0$.
+\begin{enumerate}
+\item \emph{Exact non-radial commutator decomposition.} The conjugate $B_{\mathrm{horo}} = \frac{1}{2}(D H + H D)$ is skew-symmetric ($B_{\mathrm{horo}}^\top = -B_{\mathrm{horo}}$) and obeys the exact matrix identity
+\[
+[A, B_{\mathrm{horo}}]
+= D^\top D + \bigl([H_-, H_+] H + H [H_-, H_+]\bigr) + \frac{1}{2}\bigl([H_0, D] H + H [H_0, D]\bigr),
+\]
+where the leading term $D^\top D$ is positive semidefinite ($\langle \psi, D^\top D \psi \rangle = \|D\psi\|^2 \ge 0$ for all $\psi \in \mathbb{R}^n$).
+\item \emph{Sibling-projection obstruction.} Whenever $H_- H_+ = c I$ and $H_+ H_- = c P_{\mathrm{sib}}$ for a scalar $c \in \mathbb{R}$ and matrix $P_{\mathrm{sib}}$, the normal commutator equals $[H_-, H_+] = c(I - P_{\mathrm{sib}})$, vanishing on radial states ($P_{\mathrm{sib}}\psi = \psi$) and acting as multiplication by $c$ on sibling-orthogonal states ($P_{\mathrm{sib}}\psi = 0$).
+\item \emph{Parabolic cusp horosphere invariance on $W(\Gamma_{24})$.} Partitioning the $24$ roots of $D_4$ by first coordinate $r_{a,0} \in \{1, 0, -1\}$ yields the exact multiplicity split $[6, 12, 6]$. Every one of the six parabolic reflections with $r_{a,0} = 1$ satisfies
+\[
+\langle F_a x, \xi_0 \rangle_\eta = \langle x, \xi_0 \rangle_\eta
+\qquad
+\text{for all } x \in \mathbb{R}^{1,4},
+\]
+so the six-reflection cusp operator $H_0^{\mathrm{cusp}} = \sum_{r_{a,0}=1} F_a$ commutes identically with the continuous Busemann height $\beta(x) = \log(-\langle x, \xi_0 \rangle_\eta)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Skew-symmetry follows from $D^\top = (H_+ - H_-)^\top = -D$ and $H^\top = H$. Writing $S = H_+ + H_-$, the grading relations give $[S, H] = -D$ and $[S, D] = 2[H_-, H_+]$. Expanding the derivation
+\[
+[S, D H + H D] = [S, D] H + H [S, D] + D [S, H] + [S, H] D
+= 2\bigl([H_-, H_+] H + H [H_-, H_+]\bigr) - 2 D^2
+\]
+and substituting $-D^2 = D^\top D$ together with $[H_0, D H + H D] = [H_0, D] H + H [H_0, D]$ (since $[H_0, H] = 0$) yields part~(1). Part~(2) follows directly from $H_- H_+ - H_+ H_- = c(I - P_{\mathrm{sib}})$. For part~(3), $r_{a,0} = 1$ implies $\langle m_a, \xi_0 \rangle_\eta = -1 + r_{a,0} = 0$, so $\langle F_a x, \xi_0 \rangle_\eta = \langle x, \xi_0 \rangle_\eta - 2\langle x, m_a \rangle_\eta \langle m_a, \xi_0 \rangle_\eta = \langle x, \xi_0 \rangle_\eta$. Enumerating the $24$ roots of $D_4$ confirms six roots each at $r_{a,0} = \pm 1$ and twelve at $r_{a,0} = 0$.
+\end{proof}
+
+Theorem~\ref{thm:graded-horosphere} pinpoints the precise mechanism separating trees from loopy hyperbolic Coxeter groups. On any graded graph, $D^\top D \ge 0$ provides a manifestly nonnegative vertical drift term, while $[H_-, H_+] H + H [H_-, H_+]$ injects a height-amplified obstruction on non-radial modes where $H_- H_+ \ne H_+ H_-$. On $T_d$, passing from $B_{\mathrm{horo}}$ to the branch-adapted $B_{\mathrm{full}}$ removes this obstruction completely. On $W(\Gamma_{24})$, which is bipartite under word-length height ($H_0^{\mathrm{shell}} = 0$ identically), $96$ vertices in shell $2$ receive two inward edges from shell $1$ (hyperbolic $4$-cycles), coupling distinct sibling branches and preventing a disjoint subtree split.
+
+\subsection{Unlumped Non-Radial Numerical Audit}
+
+We verify both theorems directly on unlumped matrices without radial projection: $B_2(T_{24})$ ($577$ sites, $551$ non-radial branches), $B_5(T_4)$ ($485$ sites, $323$ non-radial branches with multi-shell interiors), $B_1(W(\Gamma_{24}))$ ($25$ sites), and $B_2(W(\Gamma_{24}))$ ($481$ sites, shells $[1, 24, 456]$, $96$ four-cycle shell-$2$ vertices). On $B_2(T_{24})$ and $B_5(T_4)$, explicit deterministic Helmert orthogonal bases yield $Q^\top Q = I$ to $6.27 \times 10^{-15}$ and block-diagonalize $A$ to $3.31 \times 10^{-14}$ and $1.23 \times 10^{-14}$. Transforming $B_{\mathrm{full}}$ back to the vertex basis produces zero interior non-radial defect ($0.0$ on $B_2(T_{24})$ and $1.08 \times 10^{-14}$ on $B_5(T_4)$), while the unlumped $B_5(T_4)$ interior window $|E| \le 0.75 \cdot 2\sqrt{3}$ ($\dim = 457$) achieves $\lambda_{\min} = 3.4641 > c_0 = 3.0311$.
+
+\begin{table}[htb]
+\centering
+\caption{Unlumped non-radial commutator audits on $T_{24}$, $T_4$, and $W(\Gamma_{24})$ alongside $N = 60$ non-tautological $B_1$ Mourre windows on $T_{24}$ (zero left-edge subtraction on non-radial fibers, rank-$3$ on radial).}\label{tab:mourre-nonradial}
+\footnotesize
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Graph / Domain & Sites & Radial / NR & $\| [H_-, H_+] \|_{\mathrm{op}}$ & $\lambda_{\min}([A, B_{\mathrm{shell}}])$ & $\lambda_{\min}([A, B_{\beta}])$ & Identity err \\
+\midrule
+Tree $B_2(T_{24})$ & $577$ & $3$ / $574$ & $24.000000$ & $-74.598464$ & n/a & $0.00 \times 10^{0}$ \\
+Tree $B_5(T_4)$ & $485$ & $6$ / $479$ & $4.000000$ & $-27.272778$ & n/a & $0.00 \times 10^{0}$ \\
+Coxeter $B_1(W(\Gamma_{24}))$ & $25$ & $2$ / $23$ & $24.000000$ & $-24.000000$ & $-30.025130$ & $0.00 \times 10^{0}$ \\
+Coxeter $B_2(W(\Gamma_{24}))$ & $481$ & $3$ / $478$ & $31.000000$ & $-99.046495$ & $-99.184064$ & $0.00 \times 10^{0}$ \\
+\midrule
+$T_{24}$ $B_1$ window ($N=60$) & $E_{\max}/(2\sqrt{23})$ & $\dim E_I$ & Floor $c_0$ & Non-radial $\lambda_{\min}$ & Radial $\lambda_{\min}$ & Margin (NR) \\
+\midrule
+Interior window $1$ & $0.25$ & $10$ & $17.984368$ & $18.171282$ & $18.168646$ & $+0.186914$ \\
+Interior window $2$ & $0.50$ & $20$ & $14.387495$ & $14.946149$ & $14.936952$ & $+0.558654$ \\
+Interior window $3$ & $0.75$ & $32$ & $8.392705$ & $9.344698$ & $9.331027$ & $+0.951993$ \\
+Interior window $4$ & $0.90$ & $44$ & $3.644832$ & $3.834610$ & $3.825644$ & $+0.189778$ \\
+Interior window $5$ & $0.95$ & $48$ & $1.870374$ & $2.387059$ & $2.380911$ & $+0.516684$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As Table~\ref{tab:mourre-nonradial} records, on $B_2(W(\Gamma_{24}))$ ($\rho(A_{\mathrm{ball}}) = 7.416198$) the universal Theorem~\ref{thm:graded-horosphere} identity holds to exact $0.0$ Frobenius error, $D^\top D$ is positive semidefinite ($\lambda_{\min} = -2.18 \times 10^{-14}$, $\lambda_{\max} = 55.0$), the $96$ four-cycles elevate $\|[H_-, H_+]\|_{\mathrm{op}}$ from $24.0$ on $B_2(T_{24})$ to $31.0$ on $B_2(W(\Gamma_{24}))$, and the naive global conjugates $B_{\mathrm{shell}}$ and $B_\beta = \frac{1}{2}([A, \beta]\beta + \beta [A, \beta])$ exhibit negative eigenvalues $-99.0465$ and $-99.1841$ (with exact $\|[\beta, H_0^{\mathrm{cusp}}]\|_F = 0.0$ and $\|[H_0^{\mathrm{cusp}}, D_\beta]\|_{\mathrm{op}} = 17.0797$ for $D_\beta = H_+^\beta - H_-^\beta$). On $N = 60$ Bethe-$24$ fibers, the non-tautological $B_1$ audit subtracts zero left-edge defect on non-radial fibers ($\|K_{\mathrm{tail}}\|_{\mathrm{op}} = 6.46 \times 10^{-14}$) and clears $c_0(E_{\max})$ across every window. As an anti-tautology control, injecting a single $+0.5$ diagonal perturbation at site $25$ drives $\|K_{\mathrm{tail}}\|_{\mathrm{op}} = 18.4143$ and forces $\lambda_{\min} = -4.5206 < 0$.
+\FloatBarrier
