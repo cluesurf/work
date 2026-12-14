@@ -1,7 +1,7 @@
 //! Higher-perimeter `W(F_4)` vs `W(B_4)` closed non-backtracking Wilson-loop orbit enumeration
 //! (exact through perimeter `L = 8`, plus audited representative `L = 10, 12` classes) and exact
 //! arbitrary-precision `BigRational` `LDL^T` positivity dual certificates on `D_4` (`t_e = 8`)
-//! versus `Z^4` (`t_e = 6`) for both finite-`N` `SU(2)` (no factorization) and large-`N` `U(inf)`.
+//! versus `Z^4` (`t_e = 6`) for finite-`N` `SU(2)` (no factorization) and universal `U(N)` upper bounds.
 
 use crate::haar_bessel::plaquette_ratio_enclosure_rat;
 use base::d4::{d4_roots_24, dot4_i32};

@@ -65,7 +65,7 @@ producing a smooth finite-volume cusped hyperbolic four-manifold $\mathbb{H}^4 /
 
 \subsection{Closed Golden-Ring Congruence Tower Over \texorpdfstring{$\mathbb{Z}[\varphi]$}{Z[phi]}}
 
-To eliminate cusps and obtain closed (cocompact) hyperbolic four-manifolds, consider the unimodular golden-ratio Lorentz metric $\eta_\varphi = \diag(-\varphi, 1, 1, 1, 1)$ over $\mathbb{Z}[\varphi]$ with exact integral inverse $\eta_\varphi^{-1} = \diag(-(\varphi - 1), 1, 1, 1, 1)$. Its orthogonal group $\Orth^+(\eta_\varphi, \mathbb{Z}[\varphi])$ is the unimodular cocompact arithmetic lattice in the commensurability class of the compact right-angled 120-cell honeycomb $\{5, 3, 3, 4\}$ (whose native reflection form is $\diag(-\varphi, 2, 2, 2, 2)$, for which the identical proof below holds verbatim at every odd prime $p \ge 3$ because $\gcd(2, p) = 1$). Under the nontrivial Galois automorphism $\sigma(\varphi) = 1 - \varphi = (1 - \sqrt{5})/2 < 0$, the conjugate metric $\sigma(\eta_\varphi) = \diag(\varphi - 1, 1, 1, 1, 1)$ is positive definite. Hence every $\sigma(g)$ lies in the compact group $\SO(5)$, forcing $-3 \le \sigma(\Tr(g)) \le 5$ with equality $\sigma(\Tr(g)) = 5$ if and only if $g = I$. Combining the algebraic congruence $\Tr(g) - 5 \in p^2 \mathbb{Z}[\varphi]$ with the nonvanishing integer Galois norm $|N(x)| \ge 1$ doubles the logarithmic growth rate.
+To eliminate cusps and obtain closed hyperbolic four-manifolds, consider the unimodular golden-ratio metric $\eta_\varphi = \diag(-\varphi, 1, 1, 1, 1)$ over $\mathbb{Z}[\varphi]$ with integral inverse $\eta_\varphi^{-1} = \diag(-(\varphi - 1), 1, 1, 1, 1)$. Its orthogonal group $\Orth^+(\eta_\varphi, \mathbb{Z}[\varphi])$ is the unimodular cocompact lattice in the commensurability class of the compact 120-cell honeycomb $\{5, 3, 3, 4\}$ (whose native form is $\diag(-\varphi, 2, 2, 2, 2)$, where the same proof holds for every odd prime $p \ge 3$ since $\gcd(2, p) = 1$). Under $\sigma(\varphi) = 1 - \varphi < 0$, $\sigma(\eta_\varphi) = \diag(\varphi - 1, 1, 1, 1, 1)$ is positive definite, so $\sigma(g) \in \SO(5)$ and $-3 \le \sigma(\Tr(g)) \le 5$ with equality at $5$ iff $g = I$. Combining $\Tr(g) - 5 \in p^2 \mathbb{Z}[\varphi]$ with $|N(x)| \ge 1$ doubles the logarithmic growth rate.
 
 \begin{theorem}[Closed Golden-Ring Congruence Systole]\label{thm:systole-120cell}
 Let $p \ge 3$ be an odd prime and $\Gamma_\varphi(p) = \{g \in \Orth^+(\eta_\varphi, \mathbb{Z}[\varphi]) : g \equiv I \pmod{p}\}$.
@@ -95,16 +95,16 @@ For Part~(1), $4 N(x) = (2a + b)^2 - 5b^2 = 0$ has no nonzero integer solution b
 \qquad
 0 < |\sigma(d)| = 5 - \sigma(\Tr(g)) \le 8,
 \]
-hence $|d| \ge p^4/8 > 4$. Because $d = \Tr(g) - 5 > -4$ for every $\ell > 0$, we must have $d \ge p^4/8$, yielding $2\cosh\ell \ge \Tr(g) - 3 \ge 2 + p^4/8$. Finally, for every odd prime $p \ge 3$,
+hence $|d| \ge p^4/8 > 4$. Because $d = \Tr(g) - 5 > -4$ for $\ell > 0$, we obtain $d \ge p^4/8$ and $2\cosh\ell \ge 2 + p^4/8$. For every odd prime $p \ge 3$,
 \[
 \cosh(4\log p - \log 8) = \frac{p^4}{16} + \frac{4}{p^4} < \frac{p^4}{16} + 1 \le \cosh\ell,
 \]
-establishing the universal bound $\ell > 4\log p - \log 8$.
+proving $\ell > 4\log p - \log 8$.
 \end{proof}
 
 \begin{table}[htb]
 \centering
-\caption{Audited congruence witnesses for $p = 3, 5, 7$ in the cusped 24-cell tower $\Gamma_{24}(p) \subset \Orth^+(4, 1, \mathbb{Z})$ and the closed golden-ring tower $\Gamma_\varphi(p) \subset \Orth^+(\eta_\varphi, \mathbb{Z}[\varphi])$ (commensurable with the compact 120-cell). Every witness satisfies $\eta$-preservation, $g \equiv I \pmod{p}$, and exact trace divisibility modulo $p^2$.}\label{tab:systoles}
+\caption{Audited congruence witnesses for $p = 3, 5, 7$ in the cusped 24-cell tower $\Gamma_{24}(p) \subset \Orth^+(4, 1, \mathbb{Z})$ and the closed golden-ring tower $\Gamma_\varphi(p) \subset \Orth^+(\eta_\varphi, \mathbb{Z}[\varphi])$ (commensurable with the compact 120-cell). Every witness satisfies $\eta$-preservation, $g \equiv I \pmod{p}$, and exact trace divisibility modulo $p^2$, with all proved floors rounded strictly downward.}\label{tab:systoles}
 \footnotesize
 \begin{tabular}{@{}lcrrrrrr@{}}
 \toprule
@@ -112,12 +112,12 @@ establishing the universal bound $\ell > 4\log p - \log 8$.
 \midrule
 24-cell ($\mathbb{Z}$) & $3$ & Shortest $Q_3$ lox. ($L=4$) & $401$ & -- & $199.0$ & $5.9864$ & $2.3895$ ($> 2\log 3$) \\
 24-cell ($\mathbb{Z}$) & $3$ & $(F_a F_b)^2$, $r_a \cdot_\eta r_b = -3$ & $1{,}157$ & -- & $577.0$ & $7.0510$ & $2.3895$ \\
-24-cell ($\mathbb{Z}$) & $5$ & $(F_a F_b)^3$, $r_a \cdot_\eta r_b = -2$ & $2{,}705$ & -- & $1{,}351.0$ & $7.9017$ & $3.2945$ ($> 2\log 5$) \\
+24-cell ($\mathbb{Z}$) & $5$ & $(F_a F_b)^3$, $r_a \cdot_\eta r_b = -2$ & $2{,}705$ & -- & $1{,}351.0$ & $7.9017$ & $3.2944$ ($> 2\log 5$) \\
 24-cell ($\mathbb{Z}$) & $7$ & $(F_a F_b)^4$, $r_a \cdot_\eta r_b = -2$ & $37{,}637$ & -- & $18{,}817.0$ & $10.5357$ & $3.9314$ ($> 2\log 7$) \\
 \midrule
-Golden ring ($\mathbb{Z}[\varphi]$) & $3$ & $H^5$, $\mathrm{ord}_3(H) = 5$ & $40{,}652.86$ & $1.1421$ & $2.032 \times 10^{4}$ & $10.6128$ & $2.4884$ ($\cosh \ge 6.063$) \\
-Golden ring ($\mathbb{Z}[\varphi]$) & $5$ & $H^{15}$, $\mathrm{ord}_5(H) = 15$ & $6.717 \times 10^{13}$ & $2.1605$ & $3.359 \times 10^{13}$ & $31.8383$ & $4.3834$ ($\cosh \ge 40.06$) \\
-Golden ring ($\mathbb{Z}[\varphi]$) & $7$ & $H^{25}$, $\mathrm{ord}_7(H) = 25$ & $1.110 \times 10^{23}$ & $3.6391$ & $5.550 \times 10^{22}$ & $53.0638$ & $5.7108$ ($\cosh \ge 151.1$) \\
+Golden ring ($\mathbb{Z}[\varphi]$) & $3$ & $H^5$, $\mathrm{ord}_3(H) = 5$ & $40{,}652.86$ & $1.1421$ & $2.032 \times 10^{4}$ & $10.6128$ & $2.4883$ ($\cosh \ge 6.0625$) \\
+Golden ring ($\mathbb{Z}[\varphi]$) & $5$ & $H^{15}$, $\mathrm{ord}_5(H) = 15$ & $6.717 \times 10^{13}$ & $2.1605$ & $3.359 \times 10^{13}$ & $31.8383$ & $4.3834$ ($\cosh \ge 40.0625$) \\
+Golden ring ($\mathbb{Z}[\varphi]$) & $7$ & $H^{25}$, $\mathrm{ord}_7(H) = 25$ & $1.110 \times 10^{23}$ & $3.6391$ & $5.550 \times 10^{22}$ & $53.0638$ & $5.7108$ ($\cosh \ge 151.0625$) \\
 \bottomrule
 \end{tabular}
 \end{table}

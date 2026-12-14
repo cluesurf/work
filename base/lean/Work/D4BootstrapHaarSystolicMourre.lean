@@ -1550,7 +1550,7 @@ private theorem exists_max_padic_factor {m : ℕ} {p : ℕ} (hp : 2 ≤ p)
     · push Not at hQDiv
       exact ⟨1, Q, le_rfl, by simpa only [pow_one] using hAQ, hQDiv⟩
 
-/-- Prime-order core of Minkowski's torsion-freeness theorem for odd primes `p ≥ 3`. -/
+/-- Prime-order base case of Minkowski's torsion-freeness theorem for odd primes `p ≥ 3`. -/
 private theorem minkowski_prime_order_trivial {m p q : ℕ}
     (hp : Nat.Prime p) (hpOdd : p ≠ 2) (hq : Nat.Prime q)
     (g B : Matrix (Fin m) (Fin m) ℤ) (hg : g = 1 + (p : ℤ) • B) (hOrd : g ^ q = 1) :
