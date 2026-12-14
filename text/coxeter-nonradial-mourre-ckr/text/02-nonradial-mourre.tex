@@ -50,7 +50,7 @@ Consequently, any finitely supported eigenfunction $H_b \psi = E \psi$ with $|E|
 (d - 1) a_j(n + 2) + a_j(n) = \frac{w_j (H_{\sqrt{d-1}} \varphi)_{n+1}}{(d - 1)^{(n+1)/2}}.
 \]
 Moreover, $D_{\mathrm{branch}}(d, R) = |B_R(T_d)|$ identically for all $d \ge 3$ and $R \in \mathbb{N}$, specializing at $d = 24$ to $|B_1| = 25$, $|B_2| = 577$, and $|B_3| = 13{,}273$.
-\item \emph{Global rank-$3$ radial defect on $T_{24}$.} On the radial fiber $\mathcal{H}_{\mathrm{rad}}$, $(K_{\mathrm{rad}}^{(1)} \psi)_n = 0$ for all $n \ge 3$. Combined with part~(1) on every non-radial fiber, $B_{\mathrm{full}} = B_1|_{\mathcal{H}_{\mathrm{rad}}} \oplus \bigoplus_{v,j} B_1|_{\mathcal{H}_{v,j}}$ carries zero bulk or boundary defect across all infinitely many non-radial fibers of $\ell^2(T_{24})$.
+\item \emph{Global radial defect of rank at most $3$ on $T_{24}$.} On the radial fiber $\mathcal{H}_{\mathrm{rad}}$, $(K_{\mathrm{rad}}^{(1)} \psi)_n = 0$ for all $n \ge 3$. Combined with part~(1) on every non-radial fiber, $B_{\mathrm{full}} = B_1|_{\mathcal{H}_{\mathrm{rad}}} \oplus \bigoplus_{v,j} B_1|_{\mathcal{H}_{v,j}}$ carries zero bulk or boundary defect across all infinitely many non-radial fibers of $\ell^2(T_{24})$.
 \end{enumerate}
 \end{theorem}
 
@@ -125,18 +125,24 @@ Skew-symmetry follows from $D^\top = (H_+ - H_-)^\top = -D$ and $H^\top = H$. Wr
 [S, D H + H D] = [S, D] H + H [S, D] + D [S, H] + [S, H] D
 = 2\bigl([H_-, H_+] H + H [H_-, H_+]\bigr) - 2 D^2
 \]
-and substituting $-D^2 = D^\top D$ together with $[H_0, D H + H D] = [H_0, D] H + H [H_0, D]$ (since $[H_0, H] = 0$) yields part~(1). Part~(2) follows directly from $H_- H_+ - H_+ H_- = c(I - P_{\mathrm{sib}})$. For part~(3), $r_{a,0} = 1$ implies $\langle m_a, \xi_0 \rangle_\eta = -1 + r_{a,0} = 0$, so $\langle F_a x, \xi_0 \rangle_\eta = \langle x, \xi_0 \rangle_\eta - 2\langle x, m_a \rangle_\eta \langle m_a, \xi_0 \rangle_\eta = \langle x, \xi_0 \rangle_\eta$. Enumerating the $24$ roots of $D_4$ confirms six roots each at $r_{a,0} = \pm 1$ and twelve at $r_{a,0} = 0$.
+and substituting $-D^2 = D^\top D$ together with $[H_0, D H + H D] = [H_0, D] H + H [H_0, D]$ (since $[H_0, H] = 0$) yields part~(1). Part~(2) follows directly from $H_- H_+ - H_+ H_- = c(I - P_{\mathrm{sib}})$. For part~(3), $r_{a,0} = 1$ implies $\langle m_a, \xi_0 \rangle_\eta = -1 + r_{a,0} = 0$, giving
+\[
+\langle F_a x, \xi_0 \rangle_\eta
+= \langle x, \xi_0 \rangle_\eta - 2\langle x, m_a \rangle_\eta \langle m_a, \xi_0 \rangle_\eta
+= \langle x, \xi_0 \rangle_\eta.
+\]
+Enumerating the $24$ roots of $D_4$ confirms six roots each at $r_{a,0} = \pm 1$ and twelve at $r_{a,0} = 0$.
 \end{proof}
 
 Theorem~\ref{thm:graded-horosphere} pinpoints the precise mechanism separating trees from loopy hyperbolic Coxeter groups. On any graded graph, $D^\top D \ge 0$ provides a manifestly nonnegative vertical drift term, while $[H_-, H_+] H + H [H_-, H_+]$ injects a height-amplified obstruction on non-radial modes where $H_- H_+ \ne H_+ H_-$. On $T_d$, passing from $B_{\mathrm{horo}}$ to the branch-adapted $B_{\mathrm{full}}$ removes this obstruction completely. On $W(\Gamma_{24})$, which is bipartite under word-length height ($H_0^{\mathrm{shell}} = 0$ identically), $96$ vertices in shell $2$ receive two inward edges from shell $1$ (hyperbolic $4$-cycles), coupling distinct sibling branches and preventing a disjoint subtree split.
 
 \subsection{Unlumped Non-Radial Numerical Audit}
 
-We verify both theorems directly on unlumped matrices without radial projection: $B_2(T_{24})$ ($577$ sites, $551$ non-radial branches), $B_5(T_4)$ ($485$ sites, $323$ non-radial branches with multi-shell interiors), $B_1(W(\Gamma_{24}))$ ($25$ sites), and $B_2(W(\Gamma_{24}))$ ($481$ sites, shells $[1, 24, 456]$, $96$ four-cycle shell-$2$ vertices). On $B_2(T_{24})$ and $B_5(T_4)$, explicit deterministic Helmert orthogonal bases yield $Q^\top Q = I$ to $6.27 \times 10^{-15}$ and block-diagonalize $A$ to $3.31 \times 10^{-14}$ and $1.23 \times 10^{-14}$. Transforming $B_{\mathrm{full}}$ back to the vertex basis produces zero interior non-radial defect ($0.0$ on $B_2(T_{24})$ and $1.08 \times 10^{-14}$ on $B_5(T_4)$), while the unlumped $B_5(T_4)$ interior window $|E| \le 0.75 \cdot 2\sqrt{3}$ ($\dim = 457$) achieves $\lambda_{\min} = 3.4641 > c_0 = 3.0311$.
+We verify both theorems directly on unlumped matrices without radial projection: $B_2(T_{24})$ ($577$ sites, $551$ non-radial branches), $B_5(T_4)$ ($485$ sites, $323$ non-radial branches), $B_1(W(\Gamma_{24}))$ ($25$ sites), and $B_2(W(\Gamma_{24}))$ ($481$ sites, shells $[1, 24, 456]$, $96$ four-cycle shell-$2$ vertices). On $B_2(T_{24})$ and $B_5(T_4)$, explicit deterministic Helmert orthogonal bases yield $Q^\top Q = I$ to $6.27 \times 10^{-15}$ and block-diagonalize $A$ to $3.31 \times 10^{-14}$ and $1.23 \times 10^{-14}$. Because every non-radial branch of $B_2(T_{24})$ has length at most $2$ ($0$ interior matrix entries), $B_2(T_{24})$ audits exact orthonormal branch block-diagonalization and shell-height obstruction while non-vacuous multi-shell interiors require $R \ge 3$. On $B_5(T_4)$, restricting strictly to the $35$ non-radial branches of length at least $3$ (dimension $119$, $83$ genuine interior entries, excluding all length-$\le 2$ blocks) yields interior non-radial $B_1$ defect $1.08 \times 10^{-14}$ and unlumped interior window $|E| \le 0.75 \cdot 2\sqrt{3}$ ($\dim = 97$) achieving $\lambda_{\min} = 3.4641 > c_0 = 3.0311$.
 
 \begin{table}[htb]
 \centering
-\caption{Unlumped non-radial commutator audits on $T_{24}$, $T_4$, and $W(\Gamma_{24})$ alongside $N = 60$ non-tautological $B_1$ Mourre windows on $T_{24}$ (zero left-edge subtraction on non-radial fibers, rank-$3$ on radial).}\label{tab:mourre-nonradial}
+\caption{Unlumped non-radial commutator audits on $T_{24}$, $T_4$, and $W(\Gamma_{24})$ alongside $N = 60$ non-tautological $B_1$ Mourre windows on $T_{24}$ (zero left-edge subtraction on non-radial fibers, rank at most $3$ on radial).}\label{tab:mourre-nonradial}
 \footnotesize
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
@@ -144,8 +150,8 @@ Graph / Domain & Sites & Radial / NR & $\| [H_-, H_+] \|_{\mathrm{op}}$ & $\lamb
 \midrule
 Tree $B_2(T_{24})$ & $577$ & $3$ / $574$ & $24.000000$ & $-74.598464$ & n/a & $0.00 \times 10^{0}$ \\
 Tree $B_5(T_4)$ & $485$ & $6$ / $479$ & $4.000000$ & $-27.272778$ & n/a & $0.00 \times 10^{0}$ \\
-Coxeter $B_1(W(\Gamma_{24}))$ & $25$ & $2$ / $23$ & $24.000000$ & $-24.000000$ & $-30.025130$ & $0.00 \times 10^{0}$ \\
-Coxeter $B_2(W(\Gamma_{24}))$ & $481$ & $3$ / $478$ & $31.000000$ & $-99.046495$ & $-99.184064$ & $0.00 \times 10^{0}$ \\
+Coxeter $B_1(W(\Gamma_{24}))$ & $25$ & $2$ / $23$ & $24.000000$ & $-24.000000$ & $-33.625195$ & $0.00 \times 10^{0}$ \\
+Coxeter $B_2(W(\Gamma_{24}))$ & $481$ & $3$ / $478$ & $31.000000$ & $-99.046495$ & $-126.345086$ & $0.00 \times 10^{0}$ \\
 \midrule
 $T_{24}$ $B_1$ window ($N=60$) & $E_{\max}/(2\sqrt{23})$ & $\dim E_I$ & Floor $c_0$ & Non-radial $\lambda_{\min}$ & Radial $\lambda_{\min}$ & Margin (NR) \\
 \midrule
@@ -158,5 +164,5 @@ Interior window $5$ & $0.95$ & $48$ & $1.870374$ & $2.387059$ & $2.380911$ & $+0
 \end{tabular}
 \end{table}
 
-As Table~\ref{tab:mourre-nonradial} records, on $B_2(W(\Gamma_{24}))$ ($\rho(A_{\mathrm{ball}}) = 7.416198$) the universal Theorem~\ref{thm:graded-horosphere} identity holds to exact $0.0$ Frobenius error, $D^\top D$ is positive semidefinite ($\lambda_{\min} = -2.18 \times 10^{-14}$, $\lambda_{\max} = 55.0$), the $96$ four-cycles elevate $\|[H_-, H_+]\|_{\mathrm{op}}$ from $24.0$ on $B_2(T_{24})$ to $31.0$ on $B_2(W(\Gamma_{24}))$, and the naive global conjugates $B_{\mathrm{shell}}$ and $B_\beta = \frac{1}{2}([A, \beta]\beta + \beta [A, \beta])$ exhibit negative eigenvalues $-99.0465$ and $-99.1841$ (with exact $\|[\beta, H_0^{\mathrm{cusp}}]\|_F = 0.0$ and $\|[H_0^{\mathrm{cusp}}, D_\beta]\|_{\mathrm{op}} = 17.0797$ for $D_\beta = H_+^\beta - H_-^\beta$). On $N = 60$ Bethe-$24$ fibers, the non-tautological $B_1$ audit subtracts zero left-edge defect on non-radial fibers ($\|K_{\mathrm{tail}}\|_{\mathrm{op}} = 6.46 \times 10^{-14}$) and clears $c_0(E_{\max})$ across every window. As an anti-tautology control, injecting a single $+0.5$ diagonal perturbation at site $25$ drives $\|K_{\mathrm{tail}}\|_{\mathrm{op}} = 18.4143$ and forces $\lambda_{\min} = -4.5206 < 0$.
+As Table~\ref{tab:mourre-nonradial} records, on $B_2(W(\Gamma_{24}))$ ($\rho(A_{\mathrm{ball}}) = 7.416198$) the universal Theorem~\ref{thm:graded-horosphere} identity holds to exact $0.0$ Frobenius error, $D^\top D$ is positive semidefinite ($\lambda_{\min} = -2.18 \times 10^{-14}$, $\lambda_{\max} = 55.0$), the $96$ four-cycles elevate $\|[H_-, H_+]\|_{\mathrm{op}}$ from $24.0$ on $B_2(T_{24})$ to $31.0$ on $B_2(W(\Gamma_{24}))$, and the global conjugates $B_{\mathrm{shell}}$ and $B_\beta = \frac{1}{2}([\beta, A]\beta + \beta [\beta, A])$ (verified on a $6$-site $1\text{D}$ chain to give strictly positive bulk commutator diagonals $+1, +2, +2, +2, +2$) exhibit negative non-radial eigenvalues $-99.0465$ and $-126.3451$ (with exact $\|[\beta, H_0^{\mathrm{cusp}}]\|_F = 0.0$ and $\|[H_0^{\mathrm{cusp}}, D_\beta]\|_{\mathrm{op}} = 17.0797$ for $D_\beta = H_+^\beta - H_-^\beta$). On $N = 60$ Bethe-$24$ fibers, the non-tautological $B_1$ audit subtracts zero left-edge defect on non-radial fibers ($\|K_{\mathrm{tail}}\|_{\mathrm{op}} = 6.46 \times 10^{-14}$) and clears $c_0(E_{\max})$ across every window. As an anti-tautology control, injecting a single $+0.5$ diagonal perturbation at site $25$ drives $\|K_{\mathrm{tail}}\|_{\mathrm{op}} = 18.4143$ and forces $\lambda_{\min} = -4.5206 < 0$.
 \FloatBarrier

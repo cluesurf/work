@@ -1,10 +1,10 @@
 \section{Four-Dimensional One-Loop Radiative Speed Splitting}\label{sec:radiative}
 
-Even when a lattice dispersion relation matches the continuum light cone at tree level, quantum loops probe the entire four-dimensional Brillouin zone where the lattice cutoff breaks rotational symmetry~\cite{collins2004}. Here we evaluate the exact one-loop fermion polarization renormalization of the temporal and spatial kinetic coefficients on $D_4$ and $\mathbb{Z}^4$ across all four clock regimes and prove the asymptotic scaling separating smooth spatial clock domains from sharp domain walls.
+Even when a lattice dispersion relation matches the continuum light cone at tree level, quantum loops probe the entire four-dimensional Brillouin zone where the lattice cutoff breaks rotational symmetry~\cite{collins2004}. Here we evaluate the exact one-loop Euclidean pseudoscalar ($\gamma_5$) fermion polarization bubble renormalization of the temporal and spatial kinetic coefficients on $D_4$ and $\mathbb{Z}^4$ under matched synchronous Wilson foliations across all four clock regimes, and prove the asymptotic scaling separating smooth phase gradients from sharp domain walls.
 
-\subsection{Exact Integration-by-Parts Formulation on \texorpdfstring{$D_4$}{D4} and \texorpdfstring{$\mathbb{Z}^4$}{Z4}}
+\subsection{Pseudoscalar Fermion Bubble and Matched Foliations on \texorpdfstring{$D_4$}{D4} and \texorpdfstring{$\mathbb{Z}^4$}{Z4}}
 
-Consider a four-component Euclidean lattice Wilson fermion~\cite{wilson1974} coupled to an Abelian gauge field with low-energy electromagnetic coupling $\alpha_{\mathrm{EM}} = 1/137.035999$ ($e^2 = 4\pi \alpha_{\mathrm{EM}}$), bare mass $m = 0.50$, and Wilson parameter $r_W = 1.0$. Let $V(q) = (K(q), M(q)) \in \mathbb{R}^5$ collect the lattice Dirac vector $K_\mu(q)$ and momentum-dependent mass $M(q)$. On $\mathbb{Z}^4$, $K_\mu(q) = \sin q_\mu$, whereas on $D_4$ the $12$ positive nearest-neighbor roots $\Phi^+(D_4) = \{(\pm 1, \pm 1, 0, 0)\text{ and permutations}\}$ define the fourth-order isotropic Dirac vector
+Consider a four-component Euclidean lattice Wilson fermion~\cite{wilson1974} coupled to a pseudoscalar bilinear source with benchmark coupling strength $e^2 = 4\pi \alpha_{\mathrm{EM}}$ ($\alpha_{\mathrm{EM}} = 1/137.035999$), bare mass $m = 0.50$, and spatial Wilson parameter $r_s = 1.0$. Let $S(q) = \bigl(i \gamma_\mu K_\mu(q) + M(q)\bigr)^{-1}$ be the Euclidean lattice fermion propagator, and collect its kinematic vector into $V(q) = (K(q), M(q)) \in \mathbb{R}^5$. On $\mathbb{Z}^4$, $K_\mu(q) = \sin q_\mu$, whereas on $D_4$ the $12$ positive nearest-neighbor roots $\Phi^+(D_4) = \{(\pm 1, \pm 1, 0, 0)\text{ and permutations}\}$ define the fourth-order isotropic Dirac vector
 \[
 K_\mu^{D_4}(q) = \frac{1}{6} \sum_{r \in \Phi^+(D_4)} r_\mu \sin(r \cdot q) = q_\mu + O(q^3).
 \]
@@ -14,31 +14,41 @@ In the Euclidean isotropic zero-control, the Wilson Laplacian sums symmetrically
 \qquad
 \Delta_{\mathrm{iso}}^{D_4}(q) = \frac{1}{3} \sum_{r \in \Phi^+(D_4)} \bigl(1 - \cos(r \cdot q)\bigr),
 \]
-preserving exact permutation symmetry between the temporal index $\mu = 0$ and spatial indices $\mu = 1, 2, 3$. Under a fixed synchronous foliation ($O_h \times \mathbb{Z}_t$) picking out temporal normal $u = e_0$, the Wilson term acts strictly on spatial directions: on $\mathbb{Z}^4$ the temporal term $2(1 - \cos q_0)$ is omitted, while on $D_4$ each root is weighted by its spatial projection $w_r = (r_1^2 + r_2^2 + r_3^2)/2 \in \{1/2, 1\}$.
-
-Denoting $A(q) = V(q) / |V(q)|^2$, the one-loop polarization scalar takes the exact form
+preserving exact permutation symmetry between the temporal index $\mu = 0$ and spatial indices $\mu = 1, 2, 3$. To ensure a fair lattice-to-lattice comparison under a fixed synchronous foliation ($O_h \times \mathbb{Z}_t$) picking out temporal normal $u = e_0$, we impose matched Wilson parameters $r_0 = 1/2$ and $r_s = 1$ on both lattices so that both foliations share identical continuum quadratic Wilson anisotropy ($r_s - r_0 = 1/2$) and lift all fifteen fermion doublers (zero temporal doublers on either lattice):
 \[
-\Pi(k) = 4 e^2 \int_{\mathrm{BZ}_4} \frac{d^4 q}{(2\pi)^4} A(q) \cdot A(q + k),
+\begin{aligned}
+\Delta_{\mathrm{sync}}^{\mathbb{Z}^4}(q) &= (1 - \cos q_0) + 2 \sum_{j=1}^3 (1 - \cos q_j)
+= \tfrac{1}{2} q_0^2 + \sum_{j=1}^3 q_j^2 + O(q^4), \\
+\Delta_{\mathrm{sync}}^{D_4}(q) &= \frac{1}{3} \left[ \frac{1}{2} \sum_{r_0 \ne 0} \bigl(1 - \cos(r \cdot q)\bigr) + \frac{5}{4} \sum_{r_0 = 0} \bigl(1 - \cos(r \cdot q)\bigr) \right]
+= \tfrac{1}{2} q_0^2 + \sum_{j=1}^3 q_j^2 + O(q^4),
+\end{aligned}
 \]
-where the fundamental Brillouin zone $\mathrm{BZ}(D_4) = \mathbb{R}^4 / (2\pi D_4^*)$ has volume $(2\pi)^4 / 2$ because $D_4$ has index $2$ in $\mathbb{Z}^4$ (so every point of $\mathrm{BZ}(D_4)$ is covered exactly twice by $[-\pi, \pi)^4$, fixing the continuum measure identically to $\mathbb{Z}^4$ near $q = 0$ with zero double counting). Differentiating twice at $k = 0$ and integrating by parts over the periodic torus yields an exact positive-definite integrand for the kinetic renormalization tensor $Z_{\mu\mu} = \frac{1}{2} \partial_\mu^2 \Pi(0)$:
+where the sums run over $r \in \Phi^+(D_4)$.
+
+Denoting $A(q) = V(q) / |V(q)|^2$, the Euclidean pseudoscalar ($\gamma_5$) fermion polarization bubble takes the exact form
+\[
+\Pi_P(k) = e^2 \int_{\mathrm{BZ}_4} \frac{d^4 q}{(2\pi)^4} \Tr\!\bigl[S^\dagger(q) S(q + k)\bigr]
+= 4 e^2 \int_{\mathrm{BZ}_4} \frac{d^4 q}{(2\pi)^4} A(q) \cdot A(q + k),
+\]
+where the fundamental Brillouin zone $\mathrm{BZ}(D_4) = \mathbb{R}^4 / (2\pi D_4^*)$ has volume $(2\pi)^4 / 2$ because $D_4$ has index $2$ in $\mathbb{Z}^4$ (so every point of $\mathrm{BZ}(D_4)$ is covered exactly twice by $[-\pi, \pi)^4$, fixing the continuum measure identically to $\mathbb{Z}^4$ near $q = 0$). Using the pseudoscalar channel $\Pi_P(k)$ isolates the loop-induced temporal--spatial kinetic anisotropy cleanly without introducing the full Ward-identity-preserving vector vertices and tadpoles of lattice QED vacuum polarization $\Pi_{\mu\nu}(k)$. Differentiating twice at $k = 0$ and integrating by parts over the periodic torus yields an exact positive-definite integrand for the kinetic renormalization tensor $Z_{\mu\mu} = \frac{1}{2} \partial_\mu^2 \Pi_P(0)$:
 \[
 Z_{\mu\mu} = -2 e^2 \int_{\mathrm{BZ}_4} \frac{d^4 q}{(2\pi)^4} |\partial_\mu A(q)|^2
 = -2 e^2 \int_{\mathrm{BZ}_4} \frac{d^4 q}{(2\pi)^4} \frac{|\partial_\mu K(q)|^2 + (\partial_\mu M(q))^2}{\bigl(|K(q)|^2 + M(q)^2\bigr)^2},
 \]
-because the cross terms from differentiating $1/|V|^2$ cancel identically in $|\partial_\mu A|^2$. The resulting one-loop radiative speed-of-light splitting is $|\Delta c / c| = \frac{1}{2}|Z_{11} - Z_{00}|$. Evaluating $Z_{\mu\mu}$ via this analytical integration-by-parts formula eliminates finite-difference cancellation noise, agrees with direct finite differences of $\Pi(k)$ on both lattices to within $10^{-4}$ at $n_q = 12$ ($m = 0.60$), and produces machine-zero isotropic controls $|\Delta c/c|_{\mathrm{iso}}^{D_4} = 6.94 \times 10^{-18}$ and $|\Delta c/c|_{\mathrm{iso}}^{\mathbb{Z}^4} = 0$ on the full $n_q = 20$ mesh ($160{,}000$ quadrature points, $m n_q = 10$).
+because the cross terms from differentiating $1/|V|^2$ cancel identically in $|\partial_\mu A|^2$. The resulting one-loop radiative speed splitting is $|\Delta c / c| = \frac{1}{2}|Z_{11} - Z_{00}|$. Evaluating $Z_{\mu\mu}$ via this analytical integration-by-parts formula agrees with direct finite differences of $\Pi_P(k)$ on both lattices to within $10^{-4}$ at $n_q = 12$ ($m = 0.60$) and produces machine-zero isotropic controls $|\Delta c/c|_{\mathrm{iso}}^{D_4} \le 6.94 \times 10^{-18}$ and $|\Delta c/c|_{\mathrm{iso}}^{\mathbb{Z}^4} = 0$ on the full $n_q = 20$ mesh ($160{,}000$ quadrature points, $m n_q = 10$).
 
-Under a fixed synchronous clock, the radiative speed splittings are large on both lattices:
+Under the matched synchronous foliation, the radiative speed splittings are large on both lattices:
 \[
-|\Delta c/c|_{\mathrm{sync}}^{D_4} = 1.0553 \times 10^{-4} \qquad (Z_{00} = -1.9501 \times 10^{-3},\; Z_{11} = -2.1611 \times 10^{-3}),
+\begin{aligned}
+|\Delta c/c|_{\mathrm{sync}}^{D_4} &= 1.5672 \times 10^{-4} \qquad (Z_{00} = -1.5633 \times 10^{-3},\; Z_{11} = -1.8767 \times 10^{-3}), \\
+|\Delta c/c|_{\mathrm{sync}}^{\mathbb{Z}^4} &= 3.1462 \times 10^{-4} \qquad (Z_{00} = -1.6271 \times 10^{-3},\; Z_{11} = -2.2564 \times 10^{-3}).
+\end{aligned}
 \]
-\[
-|\Delta c/c|_{\mathrm{sync}}^{\mathbb{Z}^4} = 7.8659 \times 10^{-4} \qquad (Z_{00} = -2.5602 \times 10^{-3},\; Z_{11} = -4.1334 \times 10^{-3}).
-\]
-The $D_4$ geometry reduces the bare synchronous radiative splitting by a factor of $7.45$ relative to $\mathbb{Z}^4$, yet $1.055 \times 10^{-4}$ still exceeds the Crab Nebula bound $10^{-15}$~\cite{jacobson2003,maccione2007} by a factor of $1.055 \times 10^{11}$ ($7.866 \times 10^{11}$ on $\mathbb{Z}^4$). Lattice isotropy alone is therefore insufficient without dynamical foliation averaging.
+With matched continuum Wilson anisotropy and identical zero-doubler spectra, the $D_4$ geometry reduces the bare synchronous radiative splitting by a fair factor of $2.01$ relative to $\mathbb{Z}^4$. Even so, $1.567 \times 10^{-4}$ still exceeds the $10^{-15}$ Crab Nebula ceiling~\cite{jacobson2003,jacobson2003prd,jacobson2006ann,maccione2007} by a factor of $1.567 \times 10^{11}$ ($3.146 \times 10^{11}$ on $\mathbb{Z}^4$). Lattice isotropy alone is therefore insufficient without dynamical foliation averaging.
 
 \subsection{Inhomogeneous Clock Domains and Smooth Versus Sharp-Wall Leakage}
 
-In a local causal system, the unitary orientation clock need not be globally synchronized across space. If local clock phases vary smoothly over domains of spatial wavelength $L_{\mathrm{dom}}$ (wavevector $q_{\mathrm{dom}} = 2\pi / L_{\mathrm{dom}}$), parity symmetry of the one-loop self-energy cancels any linear $O(1/L_{\mathrm{dom}})$ gradient shift, leaving quadratic $O(1/L_{\mathrm{dom}}^2)$ leakage. Discontinuous piecewise-constant domains separated by one-cell domain walls, by contrast, carry a wall-bond fraction $2 / L_{\mathrm{dom}}$ that decays only linearly.
+In a local causal system, an internal orientation clock need not be globally synchronized across space. If a spatial foliation or Wilson-term modulation varies smoothly with wavelength $L_{\mathrm{dom}}$ (wavevector $q_{\mathrm{dom}} = 2\pi / L_{\mathrm{dom}}$), parity symmetry of the one-loop self-energy cancels any linear $O(1/L_{\mathrm{dom}})$ shift, leaving quadratic $O(1/L_{\mathrm{dom}}^2)$ gradient leakage. Discontinuous piecewise-constant domains separated by one-cell walls, by contrast, carry a wall-bond volume fraction $2 / L_{\mathrm{dom}}$ that decays only linearly.
 
 \needspace{5\baselineskip}
 \begin{theorem}[Inhomogeneous Clock-Domain Gradient Versus Sharp-Wall Leakage]\label{thm:domains}
@@ -64,33 +74,146 @@ Part~(1) follows from the universal fourth-order cosine enclosure $\theta^2/2 - 
 
 \begin{table}[htb]
 \centering
-\caption{Audited four-dimensional one-loop radiative speed splitting $|\Delta c/c|$ across clock regimes (top block, $n_q = 20$, $m = 0.50$, $r_W = 1.0$) and spatially inhomogeneous clock domains of size $L_{\mathrm{dom}}$ (bottom block, $n_{q,\mathrm{dom}} = 14$, slopes fitted for $L_{\mathrm{dom}} \ge 16$).}\label{tab:radiative}
+\caption{Audited four-dimensional one-loop pseudoscalar ($\gamma_5$) bubble splitting $|\Delta c/c|$ across clock regimes (top block, matched $r_0 = 1/2$, $r_s = 1$, $n_q = 20$, $m = 0.50$) and spatial modulation length $L_{\mathrm{dom}}$ contrasting analytical sharp-wall volume fractions $(2/L_{\mathrm{dom}})|\Delta c/c|_{\mathrm{sync}}$ with numerical smooth axial Wilson-term phase-gradient shifts (bottom block, $n_{q,\mathrm{dom}} = 14$, slopes fitted for $L_{\mathrm{dom}} \ge 16$).}\label{tab:radiative}
 \scriptsize
-\setlength{\tabcolsep}{3.0pt}
+\setlength{\tabcolsep}{4.4pt}
 \begin{tabular}{@{}rrrrrrr@{}}
 \toprule
-\multicolumn{7}{@{}l}{\textbf{Clock-regime evolution of 1-loop radiative splitting} ($D_4$ sync $= 1.0553 \times 10^{-4}$, $\mathbb{Z}^4$ sync $= 7.8659 \times 10^{-4}$)} \\
+\multicolumn{7}{@{}l}{\textbf{Clock-regime evolution of 1-loop splitting} ($D_4$ sync $= 1.5672 \times 10^{-4}$, $\mathbb{Z}^4$ sync $= 3.1462 \times 10^{-4}$)} \\
 \midrule
-Horizon $T$ & $D_4$ stoch. RMS & $D_4$ $A_4$/$2T$ Cayley & $\mathbb{Z}^4$ stoch. RMS & $\mathbb{Z}^4$ $A_4$/$2T$ Cayley & $D_4$ ratio (unit./sync) & Crab ratio ($D_4$ unit.) \\
+$T$ & $D_4$ stoch. & $D_4$ $A_4$/$2T$ & $\mathbb{Z}^4$ stoch. & $\mathbb{Z}^4$ $A_4$/$2T$ & $D_4$ unit./sync & Crab ($D_4$ unit.) \\
 \midrule
-$13$ & $2.9269 \times 10^{-5}$ & $8.1177 \times 10^{-6}$ & $2.1816 \times 10^{-4}$ & $6.0507 \times 10^{-5}$ & $7.692 \times 10^{-2}$ & $8.12 \times 10^{9}$ \\
-$109$ & $1.0108 \times 10^{-5}$ & $9.6817 \times 10^{-7}$ & $7.5342 \times 10^{-5}$ & $7.2164 \times 10^{-6}$ & $9.174 \times 10^{-3}$ & $9.68 \times 10^{8}$ \\
-$1{,}021$ & $3.3027 \times 10^{-6}$ & $1.0336 \times 10^{-7}$ & $2.4617 \times 10^{-5}$ & $7.7041 \times 10^{-7}$ & $9.794 \times 10^{-4}$ & $1.03 \times 10^{8}$ \\
-$10{,}021$ & $1.0542 \times 10^{-6}$ & $1.0531 \times 10^{-8}$ & $7.8576 \times 10^{-6}$ & $7.8494 \times 10^{-8}$ & $9.979 \times 10^{-5}$ & $1.05 \times 10^{7}$ \\
+$13$ & $4.3467 \times 10^{-5}$ & $1.2056 \times 10^{-5}$ & $8.7261 \times 10^{-5}$ & $2.4202 \times 10^{-5}$ & $7.692 \times 10^{-2}$ & $1.21 \times 10^{10}$ \\
+$109$ & $1.5011 \times 10^{-5}$ & $1.4378 \times 10^{-6}$ & $3.0136 \times 10^{-5}$ & $2.8865 \times 10^{-6}$ & $9.174 \times 10^{-3}$ & $1.44 \times 10^{9}$ \\
+$1{,}021$ & $4.9047 \times 10^{-6}$ & $1.5350 \times 10^{-7}$ & $9.8465 \times 10^{-6}$ & $3.0815 \times 10^{-7}$ & $9.794 \times 10^{-4}$ & $1.54 \times 10^{8}$ \\
+$10{,}021$ & $1.5656 \times 10^{-6}$ & $1.5639 \times 10^{-8}$ & $3.1429 \times 10^{-6}$ & $3.1397 \times 10^{-8}$ & $9.979 \times 10^{-5}$ & $1.56 \times 10^{7}$ \\
 Slope & $-0.5000$ & $-1.0000$ & $-0.5000$ & $-1.0000$ & $-1.0000$ & $-1.0000$ \\
 \midrule
-\multicolumn{7}{@{}l}{\textbf{Spatially inhomogeneous local clock domains} ($q_{\mathrm{dom}} = 2\pi / L_{\mathrm{dom}}$)} \\
+\multicolumn{7}{@{}l}{\textbf{Smooth axial Wilson-term phase-gradient response vs analytical sharp-wall fraction} ($q_{\mathrm{dom}} = 2\pi / L_{\mathrm{dom}}$)} \\
 \midrule
-$L_{\mathrm{dom}}$ & $q_{\mathrm{dom}}$ & $D_4$ smooth ($L^{-2}$) & $\mathbb{Z}^4$ smooth ($L^{-2}$) & $D_4$ sharp wall ($L^{-1}$) & $\mathbb{Z}^4$ sharp wall ($L^{-1}$) & Lean upper $4\pi^2/L_{\mathrm{dom}}^2$ \\
+$L_{\mathrm{dom}}$ & $q_{\mathrm{dom}}$ & $D_4$ smooth ($L^{-2}$) & $\mathbb{Z}^4$ smooth ($L^{-2}$) & $D_4$ sharp ($L^{-1}$) & $\mathbb{Z}^4$ sharp ($L^{-1}$) & Bound $4\pi^2/L_{\mathrm{dom}}^2$ \\
 \midrule
-$8$ & $0.7854$ & $3.1029 \times 10^{-5}$ & $1.2442 \times 10^{-4}$ & $2.6383 \times 10^{-5}$ & $1.9665 \times 10^{-4}$ & $6.1685 \times 10^{-1}$ \\
-$16$ & $0.3927$ & $7.7264 \times 10^{-6}$ & $3.4316 \times 10^{-5}$ & $1.3191 \times 10^{-5}$ & $9.8324 \times 10^{-5}$ & $1.5421 \times 10^{-1}$ \\
-$32$ & $0.1963$ & $1.9367 \times 10^{-6}$ & $8.8608 \times 10^{-6}$ & $6.5956 \times 10^{-6}$ & $4.9162 \times 10^{-5}$ & $3.8553 \times 10^{-2}$ \\
-$64$ & $0.0982$ & $4.8417 \times 10^{-7}$ & $2.2372 \times 10^{-6}$ & $3.2978 \times 10^{-6}$ & $2.4581 \times 10^{-5}$ & $9.6383 \times 10^{-3}$ \\
-Slope & $-1.0000$ & $-1.9983$ & $-1.9706$ & $-1.0000$ & $-1.0000$ & $-2.0000$ \\
+$8$ & $0.7854$ & $9.9499 \times 10^{-5}$ & $1.4844 \times 10^{-4}$ & $3.9180 \times 10^{-5}$ & $7.8656 \times 10^{-5}$ & $6.1685 \times 10^{-1}$ \\
+$16$ & $0.3927$ & $3.2823 \times 10^{-5}$ & $4.6861 \times 10^{-5}$ & $1.9590 \times 10^{-5}$ & $3.9328 \times 10^{-5}$ & $1.5421 \times 10^{-1}$ \\
+$32$ & $0.1963$ & $8.8575 \times 10^{-6}$ & $1.2507 \times 10^{-5}$ & $9.7951 \times 10^{-6}$ & $1.9664 \times 10^{-5}$ & $3.8553 \times 10^{-2}$ \\
+$64$ & $0.0982$ & $2.2592 \times 10^{-6}$ & $3.1809 \times 10^{-6}$ & $4.8976 \times 10^{-6}$ & $9.8320 \times 10^{-6}$ & $9.6383 \times 10^{-3}$ \\
+Slope & $-1.0000$ & $-1.9335$ & $-1.9431$ & $-1.0000$ & $-1.0000$ & $-2.0000$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:radiative} and Figure~\ref{fig:clocks-domains}(b) verify both regimes numerically. For uniform unitary orientation clocks, coupling the exact one-loop foliation amplitude into $U_{\mathrm{Cay}}(A_4)$ or $U_{\mathrm{Cay}}(2T)$ drives $|\Delta c/c|$ down from $1.055 \times 10^{-4}$ to $1.053 \times 10^{-8}$ at $T = 10{,}021$ with exact slope $-1.0000$, outperforming memoryless stochastic averaging ($1.054 \times 10^{-6}$) by two orders of magnitude already at $T = 10^4$. For inhomogeneous spatial domains, evaluating the even-symmetrized one-loop shift $\bigl|\frac{1}{2}(|\Delta c/c|(q_{\mathrm{dom}}) + |\Delta c/c|(-q_{\mathrm{dom}})) - |\Delta c/c|(0)\bigr|$ across $L_{\mathrm{dom}} \in \{8, 12, 16, 24, 32, 48, 64\}$ confirms asymptotic quadratic decay with slope $-1.9983$ on $D_4$ and $-1.9706$ on $\mathbb{Z}^4$, dropping cleanly below the linear $O(1/L_{\mathrm{dom}})$ sharp-wall leakage once $L_{\mathrm{dom}} \ge 12$ on $D_4$. In physical terms, smooth mesoscopic orientation domains of width $L_{\mathrm{dom}} \gtrsim 10^{6}\,a$ already suppress gradient leakage below the $10^{-15}$ ceiling, whereas sharp one-cell domain walls would require $L_{\mathrm{dom}} \gtrsim 10^{11}\,a$.
+Table~\ref{tab:radiative} and Figure~\ref{fig:clocks-domains} verify both scaling laws quantitatively. Coupling the matched synchronous bubble splitting into $U_{\mathrm{Cay}}(A_4)$ or $U_{\mathrm{Cay}}(2T)$ drives $|\Delta c/c|$ down from $1.567 \times 10^{-4}$ to $1.564 \times 10^{-8}$ at $T = 10{,}021$ with exact slope $-1.0000$, outperforming memoryless stochastic averaging ($1.566 \times 10^{-6}$) by two orders of magnitude already at $T = 10^4$. For the spatial gradient benchmark, rather than simulating a full inhomogeneous interacting $A_4/2T$ gauge-clock loop, we directly test the reflection-symmetry mechanism of Theorem~\ref{thm:domains}(2) by evaluating the even-symmetrized axial Wilson-term phase-gradient response $\frac{1}{2}\bigl|Z_{11}(+q_{\mathrm{dom}}) + Z_{11}(-q_{\mathrm{dom}}) - 2 Z_{11}(0)\bigr|$ on the isotropic Euclidean baseline across $L_{\mathrm{dom}} \in \{8, 12, 16, 24, 32, 48, 64\}$. The numerical response confirms asymptotic quadratic decay with slope $-1.9335$ on $D_4$ and $-1.9431$ on $\mathbb{Z}^4$, crossing cleanly below the analytical sharp-wall volume fraction $(2/L_{\mathrm{dom}})|\Delta c/c|_{\mathrm{sync}}$ once $L_{\mathrm{dom}} \ge 24$ on $\mathbb{Z}^4$ and $L_{\mathrm{dom}} \ge 32$ on $D_4$.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[y=0.64cm]
+  % Left panel (a): Cesaro trichotomy log-log plot
+  \begin{scope}[xshift=0cm, yshift=0cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.8, ystep=0.8] (5.4,4.0);
+    \draw[->, twZincInk, semithick] (0,0) -- (5.68,0) node[right, font=\footnotesize] {$T$};
+    \draw[->, twZincInk, semithick] (0,0) -- (0,4.28) node[above, font=\footnotesize] {$\|A_T(U) v\|_2$};
+    \foreach \x/\lbl in {0/$10^1$, 1.8/$10^2$, 3.6/$10^3$, 5.4/$10^4$} {
+      \draw[twZincInk] (\x,0) -- (\x,-0.08) node[below, font=\scriptsize] {\lbl};
+    }
+    \foreach \y/\lbl in {0.4/$10^{-4}$, 1.2/$10^{-3}$, 2.0/$10^{-2}$, 2.8/$10^{-1}$, 3.6/$10^{0}$} {
+      \draw[twZincInk] (0,\y) -- (-0.08,\y) node[left, font=\scriptsize] {\lbl};
+    }
+    % Fixed clock O(1)
+    \draw[twPink, thick, densely dashed] (0,3.600) -- (5.4,3.600);
+    % A4 deg-4 negative control 0.4
+    \draw[twZinc, thick, densely dotted] (0,3.282) -- (5.4,3.282);
+    % Static bias floor eps = 1e-2 (0.0200)
+    \draw[twPink, semithick, dash pattern=on 1.5pt off 1.5pt] (1.35,2.241) -- (5.4,2.241);
+    \node[anchor=north west, font=\tiny, twPink, fill=white, fill opacity=0.92, inner sep=0.8pt] at (2.55,2.17) {$\varepsilon=10^{-2}$ floor};
+    % Stochastic RMS T^{-1/2}
+    \draw[twBlue, thick, densely dashed]
+      (0.205,3.154) -- (1.023,2.973) -- (1.867,2.785) -- (2.661,2.609) --
+      (3.616,2.396) -- (4.462,2.208) -- (5.402,2.000);
+    \foreach \x/\y in {0.205/3.154, 1.023/2.973, 1.867/2.785, 2.661/2.609, 3.616/2.396, 4.462/2.208, 5.402/2.000} {
+      \fill[twBlue] (\x,\y) circle (1.5pt);
+    }
+    % Lean bosonic ceiling sqrt(2)/T
+    \draw[twZinc, semithick, dashed] (0.205,2.829) -- (5.402,0.520);
+    % 2T deg-4 Cayley
+    \draw[twEmerald, thick]
+      (0.205,2.722) -- (1.023,2.400) -- (1.867,2.017) -- (2.661,1.679) --
+      (3.616,1.252) -- (4.462,0.880) -- (5.402,0.462);
+    \foreach \x/\y in {0.205/2.722, 1.023/2.400, 1.867/2.017, 2.661/1.679, 3.616/1.252, 4.462/0.880, 5.402/0.462} {
+      \fill[twEmerald] (\x-0.05,\y-0.05) rectangle (\x+0.05,\y+0.05);
+    }
+    % A4 Cayley (and 2T deg-2)
+    \draw[twViolet, very thick]
+      (0.205,2.709) -- (1.023,2.345) -- (1.867,1.970) -- (2.661,1.617) --
+      (3.616,1.193) -- (4.462,0.817) -- (5.402,0.399);
+    \foreach \x/\y in {0.205/2.709, 1.023/2.345, 1.867/1.970, 2.661/1.617, 3.616/1.193, 4.462/0.817, 5.402/0.399} {
+      \fill[twViolet] (\x,\y) circle (1.7pt);
+    }
+    % Compact single-column legend strictly inside lower-left open triangle (x <= 1.85, y <= 1.38 vs A4 Cayley y=1.97)
+    \node[anchor=south west, font=\tiny, fill=white, fill opacity=0.96, inner sep=0.8pt] at (0.06,0.06) {
+      \renewcommand{\arraystretch}{0.78}
+      \begin{tabular}{@{}l@{}}
+        {\color{twPink}\rule[1.5pt]{3.0pt}{1.0pt}\hspace{1.4pt}\rule[1.5pt]{3.0pt}{1.0pt}} Fixed $O(1)$ \\
+        {\color{twZinc}\rule[1.5pt]{1.5pt}{1.0pt}\hspace{1.0pt}\rule[1.5pt]{1.5pt}{1.0pt}\hspace{1.0pt}\rule[1.5pt]{1.5pt}{1.0pt}} $A_4$ deg-$4$ ($2/5$) \\
+        {\color{twBlue}\rule[1.5pt]{3.0pt}{1.0pt}\hspace{1.4pt}\rule[1.5pt]{3.0pt}{1.0pt}} Stoch. $T^{-1/2}$ \\
+        {\color{twZinc}\rule[1.5pt]{3.8pt}{0.9pt}\hspace{1.8pt}\rule[1.5pt]{3.8pt}{0.9pt}} Ceiling $\sqrt{2}/T$ \\
+        {\color{twEmerald}\rule[1.5pt]{7.2pt}{1.1pt}} $2T$ deg-$4$ \\
+        {\color{twViolet}\rule[1.5pt]{7.2pt}{1.3pt}} $A_4$ Cayley ($1/T$)
+      \end{tabular}
+    };
+    \node[font=\footnotesize\bfseries] at (2.7,-0.98) {(a) Unitary Ces\`aro trichotomy ($A_4$ and $2T$)};
+  \end{scope}
+
+  % Right panel (b): Spatially inhomogeneous domain leakage vs L_dom (exact results.json coords)
+  \begin{scope}[xshift=7.35cm, yshift=0cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.667, ystep=1.333] (5.0,4.0);
+    \draw[->, twZincInk, semithick] (0,0) -- (5.28,0) node[right, font=\footnotesize] {$L_{\mathrm{dom}}$};
+    \draw[->, twZincInk, semithick] (0,0) -- (0,4.28) node[above, font=\footnotesize] {$|\Delta c/c|$};
+    \foreach \x/\lbl in {0/8, 1.667/16, 3.333/32, 5.0/64} {
+      \draw[twZincInk] (\x,0) -- (\x,-0.08) node[below, font=\scriptsize] {\lbl};
+    }
+    \foreach \y/\lbl in {0.667/$10^{-6}$, 2.000/$10^{-5}$, 3.333/$10^{-4}$} {
+      \draw[twZincInk] (0,\y) -- (-0.08,\y) node[left, font=\scriptsize] {\lbl};
+    }
+    % Z4 sharp wall O(1/L)
+    \draw[twBlue, thick, densely dashed]
+      (0.000,3.194) -- (0.975,2.960) -- (1.667,2.793) -- (2.642,2.558) --
+      (3.333,2.392) -- (4.308,2.157) -- (5.000,1.990);
+    \foreach \x/\y in {0.000/3.194, 0.975/2.960, 1.667/2.793, 2.642/2.558, 3.333/2.392, 4.308/2.157, 5.000/1.990} {
+      \fill[twBlue] (\x-0.05,\y-0.05) rectangle (\x+0.05,\y+0.05);
+    }
+    % Z4 smooth gradient O(1/L^2)
+    \draw[twBlue, thick]
+      (0.000,3.562) -- (0.975,3.191) -- (1.667,2.894) -- (2.642,2.453) --
+      (3.333,2.130) -- (4.308,1.667) -- (5.000,1.337);
+    \foreach \x/\y in {0.000/3.562, 0.975/3.191, 1.667/2.894, 2.642/2.453, 3.333/2.130, 4.308/1.667, 5.000/1.337} {
+      \fill[twBlue] (\x,\y) circle (1.5pt);
+    }
+    % D4 sharp wall O(1/L)
+    \draw[twViolet, thick, densely dashed]
+      (0.000,2.791) -- (0.975,2.556) -- (1.667,2.389) -- (2.642,2.155) --
+      (3.333,1.988) -- (4.308,1.753) -- (5.000,1.587);
+    \foreach \x/\y in {0.000/2.791, 0.975/2.556, 1.667/2.389, 2.642/2.155, 3.333/1.988, 4.308/1.753, 5.000/1.587} {
+      \fill[twViolet] (\x-0.05,\y-0.05) rectangle (\x+0.05,\y+0.05);
+    }
+    % D4 smooth gradient O(1/L^2)
+    \draw[twEmerald, very thick]
+      (0.000,3.330) -- (0.975,2.978) -- (1.667,2.688) -- (2.642,2.251) --
+      (3.333,1.930) -- (4.308,1.469) -- (5.000,1.139);
+    \foreach \x/\y in {0.000/3.330, 0.975/2.978, 1.667/2.688, 2.642/2.251, 3.333/1.930, 4.308/1.469, 5.000/1.139} {
+      \fill[twEmerald] (\x,\y) circle (1.8pt);
+    }
+    % Legend strictly inside wide open lower-left pocket (x in [0.08, 2.75], y in [0.08, 1.45])
+    \node[anchor=south west, font=\tiny, fill=white, fill opacity=0.96, inner sep=1.4pt] at (0.08,0.08) {
+      \begin{tabular}{@{}l@{}}
+        {\color{twBlue}\rule[1.8pt]{3.5pt}{1.1pt}\hspace{1.8pt}\rule[1.8pt]{3.5pt}{1.1pt}} $\mathbb{Z}^4$ sharp ($L^{-1}$) \\
+        {\color{twBlue}\rule[1.8pt]{8.5pt}{1.2pt}} $\mathbb{Z}^4$ smooth ($L^{-1.94}$) \\
+        {\color{twViolet}\rule[1.8pt]{3.5pt}{1.1pt}\hspace{1.8pt}\rule[1.8pt]{3.5pt}{1.1pt}} $D_4$ sharp ($L^{-1}$) \\
+        {\color{twEmerald}\rule[1.8pt]{8.5pt}{1.4pt}} $D_4$ smooth ($L^{-1.93}$)
+      \end{tabular}
+    };
+    \node[font=\footnotesize\bfseries] at (2.5,-0.98) {(b) Smooth gradient vs sharp-wall leakage};
+  \end{scope}
+\end{tikzpicture}
+\caption{Audited scaling laws from Theorems~\ref{thm:cesaro}--\ref{thm:domains}. Panel~(a) displays the Ces\`aro residual norm across $T \in [13, 10{,}021]$, separating fixed $O(1)$ and $A_4$ degree-$4$ ($2/5$) floors from stochastic $O(T^{-1/2})$ decay, the proved gray dashed bosonic Lean ceiling $\sqrt{2}/T$, unitary $O(1/T)$ cancellation on $A_4$ and $2T$, and the $\varepsilon = 10^{-2}$ static-bias floor. Panel~(b) contrasts smooth axial Wilson-term phase-gradient response ($O(1/L_{\mathrm{dom}}^2)$) against analytical sharp-wall volume fractions ($O(1/L_{\mathrm{dom}})$) on $D_4$ and $\mathbb{Z}^4$.}\label{fig:clocks-domains}
+\end{figure}
 \FloatBarrier

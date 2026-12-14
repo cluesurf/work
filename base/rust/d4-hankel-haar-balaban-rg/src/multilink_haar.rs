@@ -4,10 +4,12 @@
 //! deterministic 3-link `SU(2)` Haar quadrature cross-check, and exact rational Dobrushin/polymer
 //! contraction envelopes at matched continuum coupling.
 
+use base::d4::{d4_roots_24, dot4_i32};
 use num_bigint::BigInt;
 use num_rational::BigRational;
 use num_traits::{One, ToPrimitive, Zero};
 use serde::Serialize;
+use std::collections::BTreeSet;
 use std::f64::consts::PI;
 
 pub fn big_rat(n: i128, d: i128) -> BigRational {
@@ -280,6 +282,101 @@ fn direct_tetrahedron_quadrature(beta: f64, n_ang: usize, n_phi: usize) -> f64 {
     total
 }
 
+/// Dynamically computes from 4D `D_4` lattice coordinates the exact number of elementary regular
+/// tetrahedra sharing at least one undirected link with a fixed reference tetrahedron (including itself).
+pub fn compute_d4_tetrahedron_link_incompatibility_count() -> usize {
+    let roots = d4_roots_24();
+    // Canonical reference tetrahedron T_0 in D_4: all 6 pairwise squared distances equal 2.
+    let t0: [[i32; 4]; 4] = [[0, 0, 0, 0], [1, 1, 0, 0], [1, 0, 1, 0], [1, 0, 0, 1]];
+    let mut t0_edges: Vec<([i32; 4], [i32; 4])> = Vec::with_capacity(6);
+    for i in 0..4 {
+        for j in (i + 1)..4 {
+            let d = [
+                t0[j][0] - t0[i][0],
+                t0[j][1] - t0[i][1],
+                t0[j][2] - t0[i][2],
+                t0[j][3] - t0[i][3],
+            ];
+            assert_eq!(dot4_i32(d, d), 2);
+            t0_edges.push((t0[i], t0[j]));
+        }
+    }
+    let mut compat: BTreeSet<[[i32; 4]; 4]> = BTreeSet::new();
+    for &(a, b) in &t0_edges {
+        let ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2], b[3] - a[3]];
+        let incident: Vec<[i32; 4]> = roots
+            .iter()
+            .copied()
+            .filter(|&r| dot4_i32(r, ab) == 1)
+            .collect();
+        for i in 0..incident.len() {
+            for j in (i + 1)..incident.len() {
+                if dot4_i32(incident[i], incident[j]) == 1 {
+                    let c = [
+                        a[0] + incident[i][0],
+                        a[1] + incident[i][1],
+                        a[2] + incident[i][2],
+                        a[3] + incident[i][3],
+                    ];
+                    let d = [
+                        a[0] + incident[j][0],
+                        a[1] + incident[j][1],
+                        a[2] + incident[j][2],
+                        a[3] + incident[j][3],
+                    ];
+                    let mut verts = [a, b, c, d];
+                    verts.sort();
+                    compat.insert(verts);
+                }
+            }
+        }
+    }
+    compat.len()
+}
+
+/// Dynamically computes from 4D `Z^4` lattice coordinates the exact number of elementary 3-cubes
+/// sharing at least one undirected link with a fixed reference 3-cube (including itself).
+pub fn compute_z4_3cube_link_incompatibility_count() -> usize {
+    let cube_edges = |base: [i32; 4], fixed_axis: usize| -> BTreeSet<([i32; 4], [i32; 4])> {
+        let free: Vec<usize> = (0..4).filter(|&ax| ax != fixed_axis).collect();
+        let mut edges = BTreeSet::new();
+        for mask in 0..8usize {
+            let mut v = base;
+            for (bit, &ax) in free.iter().enumerate() {
+                if (mask >> bit) & 1 == 1 {
+                    v[ax] += 1;
+                }
+            }
+            for (bit, &ax) in free.iter().enumerate() {
+                if (mask >> bit) & 1 == 0 {
+                    let mut u = v;
+                    u[ax] += 1;
+                    edges.insert(if v < u { (v, u) } else { (u, v) });
+                }
+            }
+        }
+        edges
+    };
+    let c0_edges = cube_edges([0, 0, 0, 0], 3);
+    assert_eq!(c0_edges.len(), 12);
+    let mut count = 0usize;
+    for fixed_axis in 0..4usize {
+        for x0 in -1..=1i32 {
+            for x1 in -1..=1i32 {
+                for x2 in -1..=1i32 {
+                    for x3 in -1..=1i32 {
+                        let e = cube_edges([x0, x1, x2, x3], fixed_axis);
+                        if e.iter().any(|edge| c0_edges.contains(edge)) {
+                            count += 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    count
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct MultiLinkWeylRow {
     pub num_links_k: usize,
@@ -309,13 +406,16 @@ pub struct ClusterPartitionRow {
     pub z4_matched_continuum_beta: f64,
     pub z4_matched_continuum_4u1_pow6: f64,
     pub d4_beats_z4_at_matched_continuum: bool,
-    pub d4_dobrushin_cluster_ceiling: f64,
-    pub z4_dobrushin_cluster_ceiling_matched: f64,
+    pub d4_single_cell_activity_incidence_product: f64,
+    pub z4_single_cell_activity_incidence_product_matched: f64,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct MultiLinkHaarReport {
     pub quadrature_nodes_per_link: usize,
+    pub d4_tetrahedron_link_incompatibility_delta_cell: usize,
+    pub z4_3cube_link_incompatibility_delta_cell: usize,
+    pub direct_3d_grid_k3_orthogonality_max_error: f64,
     pub product_weyl_rows: Vec<MultiLinkWeylRow>,
     pub max_generalized_bessel_recurrence_err: f64,
     pub all_character_ratio_factorial_bounds_hold: bool,
@@ -409,6 +509,38 @@ pub fn run_multilink_haar_audit(smoke: bool) -> MultiLinkHaarReport {
         });
     }
 
+    // Direct 3D tensor-product grid spot-check for k = 3 character orthogonality (m, n in {0, 1}^3).
+    let mut direct_3d_k3_err = 0.0f64;
+    let spot_pairs: &[([usize; 3], [usize; 3])] = &[
+        ([0, 0, 0], [0, 0, 0]),
+        ([1, 0, 1], [1, 0, 1]),
+        ([1, 1, 1], [1, 1, 1]),
+        ([1, 0, 1], [0, 1, 1]),
+        ([0, 1, 0], [1, 1, 0]),
+    ];
+    for &(ms, ns) in spot_pairs {
+        let expected = if ms == ns { 1.0 } else { 0.0 };
+        let mut acc = 0.0;
+        for i0 in 0..m_nodes {
+            let w0 = weights[i0] * su2_char(ms[0], nodes[i0]) * su2_char(ns[0], nodes[i0]);
+            for i1 in 0..m_nodes {
+                let w01 = w0 * weights[i1] * su2_char(ms[1], nodes[i1]) * su2_char(ns[1], nodes[i1]);
+                for i2 in 0..m_nodes {
+                    acc += w01 * weights[i2] * su2_char(ms[2], nodes[i2]) * su2_char(ns[2], nodes[i2]);
+                }
+            }
+        }
+        direct_3d_k3_err = direct_3d_k3_err.max((acc - expected).abs());
+    }
+
+    // Dynamically compute exact closed-surface cell-to-cell link-incompatibility counts:
+    //   D_4 tetrahedra sharing >= 1 link with a fixed tetrahedron (incl. self) = 51;
+    //   Z^4 3-cubes sharing >= 1 link with a fixed 3-cube (incl. self) = 79.
+    let delta_cell_d4 = compute_d4_tetrahedron_link_incompatibility_count();
+    let delta_cell_z4 = compute_z4_3cube_link_incompatibility_count();
+    assert_eq!(delta_cell_d4, 51);
+    assert_eq!(delta_cell_z4, 79);
+
     // 2. Generalized Bessel recurrence I_n(beta) - I_{n+2}(beta) = (2(n+1)/beta) I_{n+1}(beta)
     //    and exact factorial upper bound u_n(beta) <= (beta/2)^n / (n+1)! for n = 0..8.
     let mut max_rec_err = 0.0f64;
@@ -494,13 +626,14 @@ pub fn run_multilink_haar_audit(smoke: bool) -> MultiLinkHaarReport {
         let u1_2b_mid = 0.5 * (big_rat_to_f64(&u1_2b_lo) + big_rat_to_f64(&u1_2b_hi));
         let z4_matched_lead = 4.0 * u1_2b_mid.powi(6);
 
-        // Certified Dobrushin/Kotecky-Preiss single-cell cluster contraction weight:
-        // D_4: 24 triangles per 24-cell / 4 triangles per tetrahedron, incidence Delta_p = 21 per triangle;
-        // Z^4: 6 squares per 3-cube, incidence Delta_p = 20 per square.
-        // Elementary single-cell activity ceiling: Delta_p * (Z_cell / c_0^F - 1).
+        // Exact leading single-cell activity-incidence product:
+        //   Delta_cell * (Z_cell / c_0^F - 1)
+        // using dynamically computed cell-to-cell link-incompatibility counts
+        // Delta_cell(D_4) = 51 and Delta_cell(Z^4) = 79 (leading single-cell indicator, not a full
+        // all-polymer strong-coupling convergence criterion).
         let (_, z4_ex_2b_hi) = cluster_excess_enclosure_rat(6, &two_beta, n_cut + 4, k_bessel + 10);
-        let d4_dobrushin = 21.0 * big_rat_to_f64(&tet_ex_hi);
-        let z4_dobrushin_matched = 20.0 * big_rat_to_f64(&z4_ex_2b_hi);
+        let d4_activity_incidence = (delta_cell_d4 as f64) * big_rat_to_f64(&tet_ex_hi);
+        let z4_activity_incidence_matched = (delta_cell_z4 as f64) * big_rat_to_f64(&z4_ex_2b_hi);
 
         cluster_rows.push(ClusterPartitionRow {
             beta: beta_f,
@@ -521,17 +654,33 @@ pub fn run_multilink_haar_audit(smoke: bool) -> MultiLinkHaarReport {
             z4_matched_continuum_beta: 2.0 * beta_f,
             z4_matched_continuum_4u1_pow6: z4_matched_lead,
             d4_beats_z4_at_matched_continuum: d4_lead < z4_matched_lead,
-            d4_dobrushin_cluster_ceiling: d4_dobrushin,
-            z4_dobrushin_cluster_ceiling_matched: z4_dobrushin_matched,
+            d4_single_cell_activity_incidence_product: d4_activity_incidence,
+            z4_single_cell_activity_incidence_product_matched: z4_activity_incidence_matched,
         });
     }
 
     MultiLinkHaarReport {
         quadrature_nodes_per_link: m_nodes,
+        d4_tetrahedron_link_incompatibility_delta_cell: delta_cell_d4,
+        z4_3cube_link_incompatibility_delta_cell: delta_cell_z4,
+        direct_3d_grid_k3_orthogonality_max_error: direct_3d_k3_err,
         product_weyl_rows,
         max_generalized_bessel_recurrence_err: max_rec_err,
         all_character_ratio_factorial_bounds_hold: all_fac_ok,
         cluster_rows,
         all_quadrature_crosschecks_pass: all_quad_ok,
+    }
+}
+
+#[cfg(test)]
+mod cell_incompatibility_tests {
+    use super::*;
+
+    /// Verifies C4: exact coordinate-derived cell-to-cell link-incompatibility counts are 51
+    /// for D_4 elementary regular tetrahedra and 79 for Z^4 elementary 3-cubes.
+    #[test]
+    fn test_exact_cell_to_cell_link_incompatibility_counts_51_and_79() {
+        assert_eq!(compute_d4_tetrahedron_link_incompatibility_count(), 51);
+        assert_eq!(compute_z4_3cube_link_incompatibility_count(), 79);
     }
 }

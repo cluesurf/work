@@ -1391,10 +1391,14 @@ pub fn run_hankel_bootstrap_audit(smoke: bool) -> HankelBootstrapReport {
     ];
     assert!(trace_prod_rat(&s_spot, &m_spot).is_positive());
 
+    // Dynamically enumerate unoriented closed non-backtracking D_4 Wilson loops through L = 6 under W(F_4).
+    let wf4_orbits = compute_d4_wf4_unoriented_loop_orbit_counts_l3_to_l6();
+    assert_eq!(wf4_orbits, [1, 4, 7, 99]);
+
     HankelBootstrapReport {
         d4_triangles_per_link: 8,
         z4_squares_per_link: 6,
-        d4_wf4_loop_orbit_counts_l3_to_l6: [1, 4, 7, 99],
+        d4_wf4_loop_orbit_counts_l3_to_l6: wf4_orbits,
         su3_fierz_audit: su3_fierz,
         su2_rows,
         su3_rows,
@@ -1405,8 +1409,233 @@ pub fn run_hankel_bootstrap_audit(smoke: bool) -> HankelBootstrapReport {
     }
 }
 
+/// Deterministically enumerates exact `W(F_4)` (`|W(F_4)| = 1152`) symmetry orbit counts of
+/// unoriented closed non-backtracking root walks on `D_4` for perimeters `L = 3, 4, 5, 6`.
+pub fn compute_d4_wf4_unoriented_loop_orbit_counts_l3_to_l6() -> [usize; 4] {
+    use std::collections::{BTreeMap, BTreeSet, VecDeque};
+
+    let roots = d4_roots_24();
+    let mut root_idx: BTreeMap<[i32; 4], u8> = BTreeMap::new();
+    for (i, &r) in roots.iter().enumerate() {
+        root_idx.insert(r, i as u8);
+    }
+    let neg_idx: [u8; 24] = std::array::from_fn(|i| {
+        let r = roots[i];
+        root_idx[&[-r[0], -r[1], -r[2], -r[3]]]
+    });
+
+    // Generate all 1152 elements of W(F_4) as permutations of 0..24 from 5 Coxeter/Hadamard generators.
+    let make_perm = |f: fn([i32; 4]) -> [i32; 4]| -> [u8; 24] {
+        std::array::from_fn(|i| root_idx[&f(roots[i])])
+    };
+    let gens = [
+        make_perm(|x| [x[1], x[0], x[2], x[3]]),
+        make_perm(|x| [x[0], x[2], x[1], x[3]]),
+        make_perm(|x| [x[0], x[1], x[3], x[2]]),
+        make_perm(|x| [-x[0], x[1], x[2], x[3]]),
+        make_perm(|x| [
+            (x[0] + x[1] + x[2] + x[3]) / 2,
+            (x[0] + x[1] - x[2] - x[3]) / 2,
+            (x[0] - x[1] + x[2] - x[3]) / 2,
+            (x[0] - x[1] - x[2] + x[3]) / 2,
+        ]),
+    ];
+    let id: [u8; 24] = std::array::from_fn(|i| i as u8);
+    let mut wf4: BTreeSet<[u8; 24]> = BTreeSet::new();
+    let mut q: VecDeque<[u8; 24]> = VecDeque::new();
+    wf4.insert(id);
+    q.push_back(id);
+    while let Some(p) = q.pop_front() {
+        for g in &gens {
+            let nxt: [u8; 24] = std::array::from_fn(|i| g[p[i] as usize]);
+            if wf4.insert(nxt) {
+                q.push_back(nxt);
+            }
+        }
+    }
+    assert_eq!(wf4.len(), 1152, "W(F_4) must have order 1152");
+
+    // Precompute coset representative mapping each root i -> 0 and stabilizer of root 0 (size 48).
+    let mut coset_to_0 = [[0u8; 24]; 24];
+    let mut seen_coset = [false; 24];
+    let mut stab_0: Vec<[u8; 24]> = Vec::with_capacity(48);
+    for &p in &wf4 {
+        if p[0] == 0 {
+            stab_0.push(p);
+        }
+        for i in 0..24 {
+            if p[i] == 0 && !seen_coset[i] {
+                coset_to_0[i] = p;
+                seen_coset[i] = true;
+            }
+        }
+    }
+    assert_eq!(stab_0.len(), 48);
+
+    let canonicalize = |walk: &[u8]| -> Vec<u8> {
+        let len = walk.len();
+        let mut best = vec![255u8; len];
+        let mut shifted = vec![0u8; len];
+        let mut mapped = vec![0u8; len];
+        for orient in 0..2 {
+            for shift in 0..len {
+                if orient == 0 {
+                    for j in 0..len {
+                        shifted[j] = walk[(shift + j) % len];
+                    }
+                } else {
+                    for j in 0..len {
+                        shifted[j] = neg_idx[walk[(shift + len - 1 - j) % len] as usize];
+                    }
+                }
+                let g0 = &coset_to_0[shifted[0] as usize];
+                for j in 0..len {
+                    mapped[j] = g0[shifted[j] as usize];
+                }
+                for h in &stab_0 {
+                    let mut better = false;
+                    let mut worse = false;
+                    for j in 0..len {
+                        let v = h[mapped[j] as usize];
+                        if v < best[j] {
+                            better = true;
+                            break;
+                        } else if v > best[j] {
+                            worse = true;
+                            break;
+                        }
+                    }
+                    if better && !worse {
+                        for j in 0..len {
+                            best[j] = h[mapped[j] as usize];
+                        }
+                    }
+                }
+            }
+        }
+        best
+    };
+
+    let mut out = [0usize; 4];
+    for (idx, &target_len) in [3usize, 4, 5, 6].iter().enumerate() {
+        let mut orbits: BTreeSet<Vec<u8>> = BTreeSet::new();
+        let mut walk = vec![0u8; target_len];
+        walk[0] = 0;
+        let pos0 = roots[0];
+
+        #[allow(clippy::too_many_arguments)]
+        fn dfs(
+            depth: usize,
+            target_len: usize,
+            pos: [i32; 4],
+            walk: &mut [u8],
+            roots: &[[i32; 4]],
+            neg_idx: &[u8; 24],
+            canonicalize: &impl Fn(&[u8]) -> Vec<u8>,
+            orbits: &mut BTreeSet<Vec<u8>>,
+        ) {
+            let rem = (target_len - depth) as i32;
+            let l1 = pos[0].abs() + pos[1].abs() + pos[2].abs() + pos[3].abs();
+            if l1 > 2 * rem {
+                return;
+            }
+            let linf = pos[0].abs().max(pos[1].abs()).max(pos[2].abs()).max(pos[3].abs());
+            if linf > rem {
+                return;
+            }
+            if depth == target_len {
+                if pos == [0, 0, 0, 0] && walk[target_len - 1] != neg_idx[walk[0] as usize] {
+                    orbits.insert(canonicalize(walk));
+                }
+                return;
+            }
+            let forbid = neg_idx[walk[depth - 1] as usize];
+            for s in 0..24u8 {
+                if s == forbid {
+                    continue;
+                }
+                let r = roots[s as usize];
+                walk[depth] = s;
+                dfs(
+                    depth + 1,
+                    target_len,
+                    [pos[0] + r[0], pos[1] + r[1], pos[2] + r[2], pos[3] + r[3]],
+                    walk,
+                    roots,
+                    neg_idx,
+                    canonicalize,
+                    orbits,
+                );
+            }
+        }
+
+        dfs(1, target_len, pos0, &mut walk, &roots, &neg_idx, &canonicalize, &mut orbits);
+        out[idx] = orbits.len();
+    }
+    out
+}
+
 #[cfg(test)]
 mod su3_oracle_tests {
+    use super::*;
+
+    /// Verifies m3: non-normal 3x3 complex matrix oracle (`[B, C] != 0`) checking Gell-Mann Fierz
+    /// completeness, second-order single-trace contraction, commutator cancellation
+    /// `sum_a Tr({T^a, C}[T^a, B]) = 0`, and anticommutator contraction
+    /// `(1/4) sum_a Tr({T^a, B}^2) = (7/12) Tr(B^2) + (1/4) Tr(B)^2`.
+    #[test]
+    fn su3_nonnormal_matrix_fierz_and_commutator_contraction_oracle() {
+        let gens = gell_mann_generators();
+        // Deterministic non-commuting Hermitian matrices B, C (so X = B + i C is strictly non-normal).
+        let b = [
+            [Complex::new(0.41, 0.0), Complex::new(0.23, -0.17), Complex::new(-0.11, 0.29)],
+            [Complex::new(0.23, 0.17), Complex::new(-0.35, 0.0), Complex::new(0.31, -0.09)],
+            [Complex::new(-0.11, -0.29), Complex::new(0.31, 0.09), Complex::new(0.18, 0.0)],
+        ];
+        let c = [
+            [Complex::new(-0.27, 0.0), Complex::new(0.19, 0.33), Complex::new(0.14, -0.22)],
+            [Complex::new(0.19, -0.33), Complex::new(0.52, 0.0), Complex::new(-0.26, 0.15)],
+            [Complex::new(0.14, 0.22), Complex::new(-0.26, -0.15), Complex::new(-0.13, 0.0)],
+        ];
+        // Confirm non-commutativity [B, C] != 0 (hence X = B + i C is strictly non-normal).
+        let bc = mat3_mul(&b, &c);
+        let cb = mat3_mul(&c, &b);
+        let comm_norm: f64 = (0..3)
+            .flat_map(|i| (0..3).map(move |j| (bc[i][j] - cb[i][j]).norm()))
+            .fold(0.0, f64::max);
+        assert!(comm_norm > 0.1, "B and C must be strictly non-commuting");
+
+        let mat_add = |x: &[[Complex<f64>; 3]; 3], y: &[[Complex<f64>; 3]; 3]| {
+            std::array::from_fn(|i| std::array::from_fn(|j| x[i][j] + y[i][j]))
+        };
+        let mat_sub = |x: &[[Complex<f64>; 3]; 3], y: &[[Complex<f64>; 3]; 3]| {
+            std::array::from_fn(|i| std::array::from_fn(|j| x[i][j] - y[i][j]))
+        };
+
+        let mut comm_sum = Complex::new(0.0, 0.0);
+        let mut anti_b_sum = Complex::new(0.0, 0.0);
+        let mut fierz_bc_sum = Complex::new(0.0, 0.0);
+        for t in &gens {
+            let tc = mat3_mul(t, &c);
+            let ct = mat3_mul(&c, t);
+            let tb = mat3_mul(t, &b);
+            let bt = mat3_mul(&b, t);
+            let anti_c = mat_add(&tc, &ct);
+            let comm_b = mat_sub(&tb, &bt);
+            comm_sum += mat3_tr(&mat3_mul(&anti_c, &comm_b));
+            let anti_b = mat_add(&tb, &bt);
+            anti_b_sum += mat3_tr(&mat3_mul(&anti_b, &anti_b)) * Complex::new(0.25, 0.0);
+            fierz_bc_sum += mat3_tr(&tb) * mat3_tr(&tc);
+        }
+        assert!(comm_sum.norm() < 1e-14, "commutator contraction must vanish: {comm_sum:?}");
+        let expected_anti_b = mat3_tr(&mat3_mul(&b, &b)) * Complex::new(7.0 / 12.0, 0.0)
+            + mat3_tr(&b) * mat3_tr(&b) * Complex::new(0.25, 0.0);
+        assert!((anti_b_sum - expected_anti_b).norm() < 1e-14);
+        let expected_fierz =
+            (mat3_tr(&bc) - mat3_tr(&b) * mat3_tr(&c) * Complex::new(1.0 / 3.0, 0.0))
+                * Complex::new(0.5, 0.0);
+        assert!((fierz_bc_sum - expected_fierz).norm() < 1e-14);
+    }
     /// Exact numerical oracle over the `SU(3)` maximal torus `(theta_1, theta_2) in [-pi, pi]^2`
     /// with identity staple `Sigma_tilde = I_3` verifying BOTH:
     /// 1. First-order identity `<phi(C^2)> - <Y^2> = (8 / c) * u`,

@@ -9,7 +9,6 @@
 use base::d4::d4_roots_24;
 use nalgebra::DMatrix;
 use serde::Serialize;
-use std::collections::BTreeSet;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct CoxeterGeometryAudit {
@@ -86,83 +85,124 @@ pub fn facet_commutation_adj() -> [[bool; 24]; 24] {
     adj
 }
 
+/// Exact Cartier-Foata / ShortLex canonicalization for a reduced word in a right-angled
+/// Coxeter group `W(Gamma)`: repeatedly moves the smallest letter that commutes with all
+/// letters to its left into the leftmost available slot.
+#[inline]
+fn canonicalize_racg_slice(buf: &mut [u8], len: usize, comm: &[[bool; 24]; 24]) {
+    for pos in 0..len {
+        let mut best_j = pos;
+        for j in (pos + 1)..len {
+            let gj = buf[j] as usize;
+            let mut can_move = true;
+            for k in pos..j {
+                if !comm[buf[k] as usize][gj] {
+                    can_move = false;
+                    break;
+                }
+            }
+            if can_move && buf[j] < buf[best_j] {
+                best_j = j;
+            }
+        }
+        if best_j != pos {
+            let val = buf[best_j];
+            for k in ((pos + 1)..=best_j).rev() {
+                buf[k] = buf[k - 1];
+            }
+            buf[pos] = val;
+        }
+    }
+}
+
+pub fn racg_multiply_public(word: &[u8], g: u8, comm: &[[bool; 24]; 24]) -> Vec<u8> {
+    racg_multiply(word, g, comm)
+}
+
 /// ShortLex normal form in a right-angled Coxeter group `W(Gamma)`:
 /// appending generator `g` to reduced word `w` cancels if `g` can commute leftward to a matching `g`,
-/// and otherwise inserts `g` at the leftmost position it can commute to with smaller index.
+/// and otherwise appends `g`, then applies exact Cartier-Foata / ShortLex canonicalization.
 fn racg_multiply(word: &[u8], g: u8, comm: &[[bool; 24]; 24]) -> Vec<u8> {
-    // Check if `g` cancels against an existing `g` in `word` (commuting across everything after it).
     for idx in (0..word.len()).rev() {
         if word[idx] == g {
             let mut out = Vec::with_capacity(word.len() - 1);
             out.extend_from_slice(&word[..idx]);
             out.extend_from_slice(&word[idx + 1..]);
+            let len = out.len();
+            canonicalize_racg_slice(&mut out, len, comm);
             return out;
         }
         if !comm[word[idx] as usize][g as usize] {
             break;
         }
     }
-    // Otherwise append `g` and bubble leftward past commuting generators with larger index
-    // to obtain the unique ShortLex normal form!
     let mut out = Vec::with_capacity(word.len() + 1);
     out.extend_from_slice(word);
     out.push(g);
-    let mut pos = out.len() - 1;
-    while pos > 0 {
-        let prev = out[pos - 1];
-        let cur = out[pos];
-        if comm[prev as usize][cur as usize] && prev > cur {
-            out.swap(pos - 1, pos);
-            pos -= 1;
-        } else {
-            break;
-        }
-    }
-    // Re-normalize any bubble swaps? Wait: pushing a new element into a ShortLex-reduced word
-    // could only move `g` past elements that commute with `g`; since the prefix was already ShortLex,
-    // wait: if `prev > g` and `prev` commutes with `g`, moving `g` left could place `g` next to an
-    // element `prev2 < g` that does NOT commute with `prev`... wait: `prev` was already after `prev2`,
-    // so `prev` stays after `prev2` and `g` is before `prev`. To be 100% canonical, run full ShortLex
-    // insertion sort on commuting swaps!
-    loop {
-        let mut swapped = false;
-        for i in 0..out.len().saturating_sub(1) {
-            if comm[out[i] as usize][out[i + 1] as usize] && out[i] > out[i + 1] {
-                out.swap(i, i + 1);
-                swapped = true;
+    let len = out.len();
+    canonicalize_racg_slice(&mut out, len, comm);
+    out
+}
+
+/// Fixed-capacity ShortLex word for allocation-free SAW DFS up to length 8.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct SmallWord {
+    len: usize,
+    buf: [u8; 8],
+}
+
+impl SmallWord {
+    const EMPTY: Self = Self {
+        len: 0,
+        buf: [0; 8],
+    };
+
+    #[inline]
+    fn multiply(&self, g: u8, comm: &[[bool; 24]; 24]) -> Self {
+        for idx in (0..self.len).rev() {
+            if self.buf[idx] == g {
+                let mut out = *self;
+                for k in idx..(self.len - 1) {
+                    out.buf[k] = out.buf[k + 1];
+                }
+                out.len -= 1;
+                out.buf[out.len] = 0;
+                canonicalize_racg_slice(&mut out.buf, out.len, comm);
+                return out;
+            }
+            if !comm[self.buf[idx] as usize][g as usize] {
+                break;
             }
         }
-        if !swapped {
-            break;
-        }
+        let mut out = *self;
+        out.buf[out.len] = g;
+        out.len += 1;
+        canonicalize_racg_slice(&mut out.buf, out.len, comm);
+        out
     }
-    out
 }
 
 /// Counts exact self-avoiding walks of lengths 1..=max_len on `W(Gamma_24)` using edge transitivity
 /// (fixing the first step to generator `0`, multiplying by `24`), and counts exact simple 4-cycles
 /// and simple 6-cycles at the origin.
-fn exact_saw_enumeration(
-    comm: &[[bool; 24]; 24],
-    max_len: usize,
-) -> (Vec<u64>, u64, u64) {
+fn exact_saw_enumeration(comm: &[[bool; 24]; 24], max_len: usize) -> (Vec<u64>, u64, u64) {
+    assert!(max_len <= 7);
     let mut counts = vec![0u64; max_len];
     let mut simple_4cycles_from_0 = 0u64;
     let mut simple_6cycles_from_0 = 0u64;
 
-    let mut visited: BTreeSet<Vec<u8>> = BTreeSet::new();
-    visited.insert(Vec::new());
-    let start = vec![0u8];
-    visited.insert(start.clone());
+    let mut path = [SmallWord::EMPTY; 8];
+    let start = SmallWord::EMPTY.multiply(0, comm);
+    path[0] = SmallWord::EMPTY;
+    path[1] = start;
     counts[0] = 1;
 
     #[allow(clippy::too_many_arguments)]
     fn dfs(
-        cur: &[u8],
         depth: usize,
         max_len: usize,
         comm: &[[bool; 24]; 24],
-        visited: &mut BTreeSet<Vec<u8>>,
+        path: &mut [SmallWord; 8],
         counts: &mut [u64],
         c4: &mut u64,
         c6: &mut u64,
@@ -170,9 +210,10 @@ fn exact_saw_enumeration(
         if depth == max_len {
             return;
         }
+        let cur = path[depth];
         for g in 0u8..24u8 {
-            let next = racg_multiply(cur, g, comm);
-            if next.is_empty() {
+            let next = cur.multiply(g, comm);
+            if next.len == 0 {
                 if depth == 3 {
                     *c4 += 1;
                 } else if depth == 5 {
@@ -180,30 +221,34 @@ fn exact_saw_enumeration(
                 }
                 continue;
             }
-            if visited.contains(&next) {
+            let mut seen = false;
+            for k in 1..=depth {
+                if path[k] == next {
+                    seen = true;
+                    break;
+                }
+            }
+            if seen {
                 continue;
             }
             counts[depth] += 1;
             if depth + 1 < max_len {
-                visited.insert(next.clone());
-                dfs(&next, depth + 1, max_len, comm, visited, counts, c4, c6);
-                visited.remove(&next);
+                path[depth + 1] = next;
+                dfs(depth + 1, max_len, comm, path, counts, c4, c6);
             }
         }
     }
 
     dfs(
-        &start,
         1,
         max_len,
         comm,
-        &mut visited,
+        &mut path,
         &mut counts,
         &mut simple_4cycles_from_0,
         &mut simple_6cycles_from_0,
     );
 
-    // Multiply by 24 using full W(F_4) transitivity on the 24 generators.
     let scaled: Vec<u64> = counts.into_iter().map(|c| c * 24).collect();
     (scaled, simple_4cycles_from_0 * 24, simple_6cycles_from_0 * 24)
 }
@@ -622,11 +667,8 @@ pub fn audit_coxeter_geometry() -> CoxeterGeometryAudit {
 
 #[derive(Debug, Clone)]
 struct KikuchiSolution {
-    p_v: Vec<f64>,
     p_e: Vec<Vec<f64>>,
-    p_sq: Vec<f64>, // length q^4
     free_energy: f64,
-    magnetization: f64,
     consistency_residual: f64,
 }
 
@@ -773,14 +815,10 @@ fn solve_kikuchi_cvm_state(
         .map(|&p| if p > 1e-300 { p * p.ln() } else { 0.0 })
         .sum();
     let free_energy = energy + (zf * tf / 8.0) * h_sq + 0.5 * zf * (1.0 - tf) * h_e + a_v * h_v;
-    let magnetization = ((q as f64) * p_v[0] - 1.0) / ((q - 1) as f64);
 
     KikuchiSolution {
-        p_v,
         p_e,
-        p_sq,
         free_energy,
-        magnetization,
         consistency_residual: residual,
     }
 }
@@ -877,8 +915,186 @@ fn find_kikuchi_ising_beta_c(z: usize, t_e: usize, lo_ising: f64, hi_ising: f64)
     (bc, res)
 }
 
+/// Evaluates one Kikuchi CVM plaquette marginalization map for S_2-symmetric 3-state Potts
+/// parameterized by `(p_v0, p_e00, p_e11)` (with `p_v1 = (1 - p_v0)/2`, `p_e01 = (p_v0 - p_e00)/2`,
+/// `p_e12 = p_v1 - p_e01 - p_e11`), returning `(new_p_v0, new_p_e00, new_p_e11, free_energy)` or
+/// `None` if probabilities leave the open simplex.
+fn potts3_kikuchi_eval(
+    z: usize,
+    t_e: usize,
+    beta_potts: f64,
+    x: [f64; 3],
+) -> Option<([f64; 3], f64)> {
+    let pv0 = x[0];
+    let pe00 = x[1];
+    let pe11 = x[2];
+    let pv1 = 0.5 * (1.0 - pv0);
+    let pe01 = 0.5 * (pv0 - pe00);
+    let pe12 = pv1 - pe01 - pe11;
+    let eps = 1e-15;
+    if pv0 <= eps || pv1 <= eps || pe00 <= eps || pe01 <= eps || pe11 <= eps || pe12 <= eps {
+        return None;
+    }
+    let p_v = [pv0, pv1, pv1];
+    let p_e = [
+        [pe00, pe01, pe01],
+        [pe01, pe11, pe12],
+        [pe01, pe12, pe11],
+    ];
+    let zf = z as f64;
+    let tf = t_e as f64;
+    let a_v = 1.0 - zf + 0.5 * zf * tf;
+    let coeff_e = (tf - 1.0) / tf;
+    let coeff_v = a_v / (zf * tf);
+
+    let mut log_psi = [[0.0; 3]; 3];
+    for a in 0..3 {
+        let lva = p_v[a].ln();
+        for b in 0..3 {
+            let lvb = p_v[b].ln();
+            let delta = if a == b { 1.0 } else { 0.0 };
+            log_psi[a][b] = (beta_potts / tf) * delta + coeff_e * p_e[a][b].ln()
+                - coeff_v * (lva + lvb);
+        }
+    }
+
+    let mut p_sq = [0.0; 81];
+    let mut max_lp = f64::NEG_INFINITY;
+    for s0 in 0..3 {
+        for s1 in 0..3 {
+            for s2 in 0..3 {
+                for s3 in 0..3 {
+                    let idx = ((s0 * 3 + s1) * 3 + s2) * 3 + s3;
+                    let lp =
+                        log_psi[s0][s1] + log_psi[s1][s2] + log_psi[s2][s3] + log_psi[s3][s0];
+                    p_sq[idx] = lp;
+                    if lp > max_lp {
+                        max_lp = lp;
+                    }
+                }
+            }
+        }
+    }
+    let mut z_sq = 0.0;
+    for v in &mut p_sq {
+        *v = (*v - max_lp).exp();
+        z_sq += *v;
+    }
+    for v in &mut p_sq {
+        *v /= z_sq;
+    }
+
+    let mut new_pe = [[0.0; 3]; 3];
+    for s0 in 0..3 {
+        for s1 in 0..3 {
+            let mut s = 0.0;
+            for s2 in 0..3 {
+                for s3 in 0..3 {
+                    s += p_sq[((s0 * 3 + s1) * 3 + s2) * 3 + s3];
+                }
+            }
+            new_pe[s0][s1] = s;
+        }
+    }
+    let new_pv0 = new_pe[0][0] + new_pe[0][1] + new_pe[0][2];
+    let new_pe00 = new_pe[0][0];
+    let new_pe11 = new_pe[1][1];
+
+    // Free energy evaluated at the consistent point `x`:
+    let energy = -beta_potts * (0.5 * zf) * (pe00 + 2.0 * pe11);
+    let h_sq: f64 = p_sq
+        .iter()
+        .map(|&p| if p > 1e-300 { p * p.ln() } else { 0.0 })
+        .sum();
+    let mut h_e = 0.0;
+    for a in 0..3 {
+        for b in 0..3 {
+            h_e += p_e[a][b] * p_e[a][b].ln();
+        }
+    }
+    let h_v = pv0 * pv0.ln() + 2.0 * pv1 * pv1.ln();
+    let free_energy = energy + (zf * tf / 8.0) * h_sq + 0.5 * zf * (1.0 - tf) * h_e + a_v * h_v;
+    Some(([new_pv0, new_pe00, new_pe11], free_energy))
+}
+
+/// Exact 3x3 Newton-Raphson solver for S_2-symmetric 3-state Potts Kikuchi CVM stationary point,
+/// seeded from a warm damped fixed-point pass and polished to `< 1e-14` consistency residual!
+fn solve_potts3_kikuchi_newton(
+    z: usize,
+    t_e: usize,
+    beta_potts: f64,
+    ordered_branch: bool,
+) -> Option<(f64, f64, f64)> {
+    // Warm-start via damped iteration:
+    let warm = solve_kikuchi_cvm_state(3, z, t_e, beta_potts, if ordered_branch { 0.62 } else { 0.0 });
+    let mut x = [
+        warm.p_e[0][0] + warm.p_e[0][1] + warm.p_e[0][2],
+        warm.p_e[0][0],
+        warm.p_e[1][1],
+    ];
+    let mut res = 1.0;
+    let mut fe = warm.free_energy;
+
+    for _step in 0..80 {
+        let (fx_new, cur_fe) = potts3_kikuchi_eval(z, t_e, beta_potts, x)?;
+        fe = cur_fe;
+        let r = [fx_new[0] - x[0], fx_new[1] - x[1], fx_new[2] - x[2]];
+        res = r[0].abs().max(r[1].abs()).max(r[2].abs());
+        if res < 1e-14 {
+            break;
+        }
+        // Central finite-difference Jacobian J of g(x) = f(x) - x:
+        let h = 1e-7;
+        let mut jac = nalgebra::Matrix3::<f64>::zeros();
+        for col in 0..3 {
+            let mut xp = x;
+            let mut xm = x;
+            xp[col] += h;
+            xm[col] -= h;
+            let (fp, _) = potts3_kikuchi_eval(z, t_e, beta_potts, xp)?;
+            let (fm, _) = potts3_kikuchi_eval(z, t_e, beta_potts, xm)?;
+            for row in 0..3 {
+                let d = ((fp[row] - xp[row]) - (fm[row] - xm[row])) / (2.0 * h);
+                jac[(row, col)] = d;
+            }
+        }
+        let rhs = nalgebra::Vector3::new(-r[0], -r[1], -r[2]);
+        let Some(delta) = jac.lu().solve(&rhs) else {
+            break;
+        };
+        // Backtracking line search keeping x inside open simplex and reducing residual:
+        let mut alpha = 1.0;
+        let mut accepted = false;
+        for _ in 0..20 {
+            let cand = [
+                x[0] + alpha * delta[0],
+                x[1] + alpha * delta[1],
+                x[2] + alpha * delta[2],
+            ];
+            if let Some((fc, _)) = potts3_kikuchi_eval(z, t_e, beta_potts, cand) {
+                let cand_res = (fc[0] - cand[0])
+                    .abs()
+                    .max((fc[1] - cand[1]).abs())
+                    .max((fc[2] - cand[2]).abs());
+                if cand_res < res || alpha < 1e-4 {
+                    x = cand;
+                    accepted = true;
+                    break;
+                }
+            }
+            alpha *= 0.5;
+        }
+        if !accepted {
+            break;
+        }
+    }
+    let m = (3.0 * x[0] - 1.0) / 2.0;
+    Some((fe, m, res))
+}
+
 /// Finds the exact first-order coexistence critical inverse temperature `beta_c^{CVM}` for
-/// 3-state Potts (`q = 3`) in Kikuchi plaquette CVM where `f_CVM(ordered) = f_CVM(paramagnetic)`.
+/// 3-state Potts (`q = 3`) in Kikuchi plaquette CVM where `f_CVM(ordered) = f_CVM(paramagnetic)`,
+/// using exact 3x3 Newton-Raphson polishing to `< 1e-14` residual!
 fn find_kikuchi_potts3_coexistence_beta_c(
     z: usize,
     t_e: usize,
@@ -886,14 +1102,13 @@ fn find_kikuchi_potts3_coexistence_beta_c(
     hi_beta: f64,
 ) -> (f64, f64) {
     let delta_f = |beta: f64| -> (f64, f64) {
-        let para = solve_kikuchi_cvm_state(3, z, t_e, beta, 0.0);
-        let ord = solve_kikuchi_cvm_state(3, z, t_e, beta, 0.60);
-        let res = para.consistency_residual.max(ord.consistency_residual);
-        if ord.magnetization < 1e-4 {
-            // Ordered branch has not yet stabilized or collapsed back to paramagnetic.
-            (1.0, res)
-        } else {
-            (ord.free_energy - para.free_energy, res)
+        let (f_para, _, r_para) = solve_potts3_kikuchi_newton(z, t_e, beta, false)
+            .expect("paramagnetic Potts-3 CVM solution must exist");
+        match solve_potts3_kikuchi_newton(z, t_e, beta, true) {
+            Some((f_ord, m_ord, r_ord)) if m_ord > 1e-3 && r_ord < 1e-11 => {
+                (f_ord - f_para, r_para.max(r_ord))
+            }
+            _ => (1.0, r_para),
         }
     };
     let mut lo = lo_beta;

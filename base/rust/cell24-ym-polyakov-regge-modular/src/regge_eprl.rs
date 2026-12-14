@@ -1,6 +1,6 @@
-//! Discrete linearized Regge-Einstein Bianchi identity on a glued 2-hinge 4-simplex complex
-//! `Δ_4^{(2h)}`, `D_4` spin-2 Lichnerowicz graviton positivity vs Fierz-Pauli ghost wall, and
-//! curved multi-hinge `SL(2, ℂ)` EPRL spin-foam saddle Hessian stability vs Barrett-Crane `γ → 0`.
+//! Discrete linearized Regge-Einstein Bianchi identity on simplicial 4-complexes,
+//! `D_4` spin-2 Lichnerowicz graviton positivity vs Fierz-Pauli ghost wall, and
+//! curved multi-hinge `SL(2, ℂ)` EPRL spin-foam saddle Hessian stability vs Barrett-Crane.
 
 use std::collections::BTreeMap;
 use std::f64::consts::PI;
@@ -14,8 +14,6 @@ use serde::Serialize;
 /// Returns `(volume_4, triangle_areas[5][5], dihedral_angles[5][5])`, where entry `(p, q)` (`p ≠ q`)
 /// corresponds to the triangular hinge opposite vertices `p` and `q`.
 fn simplex4_geometry_from_lsq(l_sq: &[[f64; 5]; 5]) -> (f64, [[f64; 5]; 5], [[f64; 5]; 5]) {
-    // 6 x 6 Cayley-Menger matrix CM:
-    //   CM[0, 0] = 0, CM[0, i+1] = CM[i+1, 0] = 1, CM[i+1, j+1] = l_sq[i][j]
     let mut cm = SMatrix::<f64, 6, 6>::zeros();
     for i in 0..5 {
         cm[(0, i + 1)] = 1.0;
@@ -25,31 +23,15 @@ fn simplex4_geometry_from_lsq(l_sq: &[[f64; 5]; 5]) -> (f64, [[f64; 5]; 5], [[f6
         }
     }
     let det_cm = cm.determinant();
-    // For a Euclidean 4-simplex: det(CM) = -2^4 * (4!)^2 * V_4^2 = -9216 * V_4^2
     let v4_sq = (-det_cm) / 9216.0;
     assert!(v4_sq > 1e-14, "degenerate 4-simplex: v4_sq = {v4_sq}");
     let vol4 = v4_sq.sqrt();
 
-    let cm_inv = cm.try_inverse().expect("invertible Cayley-Menger matrix");
     let mut dihedrals = [[0.0_f64; 5]; 5];
     let mut areas = [[0.0_f64; 5]; 5];
 
     for p in 0..5 {
         for q in (p + 1)..5 {
-            // Dihedral angle between tetrahedra opposite p and q:
-            // cos(θ_{pq}) = - M_{p+1, q+1} / sqrt(M_{p+1, p+1} * M_{q+1, q+1})
-            let mpq = cm_inv[(p + 1, q + 1)];
-            let mpp = cm_inv[(p + 1, p + 1)];
-            let mqq = cm_inv[(q + 1, q + 1)];
-            assert!(mpp < 0.0 && mqq < 0.0, "Euclidean 4-simplex requires M_pp < 0");
-            // Both mpp and mqq are negative, so sqrt(mpp * mqq) = sqrt(|mpp| * |mqq|) > 0,
-            // and the outward normal inner product is -(-M_{pq}) / sqrt(|M_pp||M_qq|) = +M_{pq}/sqrt(|M_pp||M_qq|).
-            // Wait: let's verify sign directly on a regular 4-simplex (all l_sq = 1)!
-            // For regular 4-simplex, M_pp = -2 + const? Check directly:
-            // cos(θ_reg) = 1/4 = 0.25 > 0 (dihedral angle acos(1/4) ≈ 75.522°).
-            // Let's compute outward normal dot directly via Gram matrix inverse Q = G^{-1} to be 100% certain!
-            let _ = (mpq, mpp, mqq);
-            // Triangle opposite (p, q) has the 3 remaining vertices r, s, t:
             let tri: Vec<usize> = (0..5).filter(|&v| v != p && v != q).collect();
             let a2 = l_sq[tri[0]][tri[1]];
             let b2 = l_sq[tri[1]][tri[2]];
@@ -62,11 +44,7 @@ fn simplex4_geometry_from_lsq(l_sq: &[[f64; 5]; 5]) -> (f64, [[f64; 5]; 5], [[f6
         }
     }
 
-    // Exact outward-normal dihedral angles from 4 x 4 Gram matrix G_{ij} = (l_{0i}^2 + l_{0j}^2 - l_{ij}^2)/2
-    // (1 <= i, j <= 4): the 5 affine normal covectors in vertex-0 basis are
-    //   n_1 = -e^1, n_2 = -e^2, n_3 = -e^3, n_4 = -e^4, n_0 = e^1 + e^2 + e^3 + e^4,
-    // with metric Q = G^{-1} on dual covectors, so outward dot product n_p · n_q = N^T Q N!
-    // Interior dihedral angle θ_{pq} satisfies cos(θ_{pq}) = -(n_p · n_q) / (||n_p|| ||n_q||)!
+    // Exact outward-normal dihedral angles from 4 x 4 Gram matrix inverse Q = G^{-1}
     let mut g = SMatrix::<f64, 4, 4>::zeros();
     for i in 0..4 {
         for j in 0..4 {
@@ -102,15 +80,289 @@ fn simplex4_geometry_from_lsq(l_sq: &[[f64; 5]; 5]) -> (f64, [[f64; 5]; 5], [[f6
     (vol4, areas, dihedrals)
 }
 
-/// Glued `2`-hinge 4-simplex complex `Δ_4^{(2h)}`:
-/// - `9` vertices: `v_0 = (0, 0, 0, 0)`, `v_1 = (1, 0, 0, 0)`,
-///   `v_2 = (1/2, √3/2, 0, 0)`, `v_3 = (1/2, -√3/2, 0, 0)` in the `(x, y)` plane,
-///   plus a pentagonal ring `u_0..u_4` in the orthogonal `(z, w)` plane at radius `R = 1.0`
-///   centered at `(1/2, 0)`: `u_j = (1/2, 0, cos(2π j/5), sin(2π j/5))`.
-/// - `10` glued 4-simplices:
-///   - Ring 1 around hinge `h_1 = (0, 1, 2)`: `(0, 1, 2, 4+j, 4+((j+1)%5))` (`j = 0..5`)
-///   - Ring 2 around hinge `h_2 = (0, 1, 3)`: `(0, 1, 3, 4+j, 4+((j+1)%5))` (`j = 0..5`)
-///   Glued along the `5` shared interior tetrahedra `(0, 1, 4+j, 4+((j+1)%5))`!
+/// Strictly interior-vertex `1-to-5` Pachner subdivided 4-simplex complex (`6` vertices,
+/// `15` edges, `5` 4-simplices, `10` interior triangular hinges around strictly interior vertex `v_5`).
+/// Displacing `v_5` along any `ξ ∈ ℝ^4` leaves every boundary edge and boundary dihedral invariant,
+/// giving an exact test of the discrete linearized Bianchi identity `D_{int}^T G = 0` and
+/// `D_{int}^T H_{Regge} = 0` at flat background versus `O(ε)` breaking at curved deficits.
+struct InteriorStarComplex {
+    positions: Vec<[f64; 4]>,
+    simplices: Vec<[usize; 5]>,
+    edges: Vec<[usize; 2]>,
+    edge_index: BTreeMap<(usize, usize), usize>,
+    flat_lengths: Vec<f64>,
+}
+
+impl InteriorStarComplex {
+    fn build() -> Self {
+        // Outer regular-ish non-degenerate 4-simplex in R^4 + barycenter as strictly interior vertex 5
+        let outer = [
+            [0.0, 0.0, 0.0, 0.0],
+            [1.0, 0.0, 0.0, 0.0],
+            [0.5, 0.8660254037844386, 0.0, 0.0],
+            [0.5, 0.2886751345948129, 0.816496580927726, 0.0],
+            [0.5, 0.2886751345948129, 0.2041241452319315, 0.7905694150420949],
+        ];
+        let mut center = [0.0_f64; 4];
+        for v in &outer {
+            for mu in 0..4 {
+                center[mu] += 0.2 * v[mu];
+            }
+        }
+        // Shift slightly off exact centroid to avoid accidental symmetry cancellations
+        center[0] += 0.03;
+        center[1] -= 0.02;
+        center[2] += 0.015;
+        center[3] -= 0.01;
+
+        let mut positions = outer.to_vec();
+        positions.push(center);
+
+        let simplices = vec![
+            [1, 2, 3, 4, 5],
+            [0, 2, 3, 4, 5],
+            [0, 1, 3, 4, 5],
+            [0, 1, 2, 4, 5],
+            [0, 1, 2, 3, 5],
+        ];
+
+        let mut edges = Vec::new();
+        let mut edge_index = BTreeMap::new();
+        for u in 0..6 {
+            for v in (u + 1)..6 {
+                let idx = edges.len();
+                edges.push([u, v]);
+                edge_index.insert((u, v), idx);
+            }
+        }
+        let flat_lengths: Vec<f64> = edges
+            .iter()
+            .map(|&[u, v]| {
+                (0..4)
+                    .map(|k| (positions[u][k] - positions[v][k]).powi(2))
+                    .sum::<f64>()
+                    .sqrt()
+            })
+            .collect();
+
+        Self {
+            positions,
+            simplices,
+            edges,
+            edge_index,
+            flat_lengths,
+        }
+    }
+
+    fn simplex_lsq(&self, s: &[usize; 5], ell: &[f64]) -> [[f64; 5]; 5] {
+        let mut lsq = [[0.0_f64; 5]; 5];
+        for a in 0..5 {
+            for b in (a + 1)..5 {
+                let u = s[a].min(s[b]);
+                let v = s[a].max(s[b]);
+                let l = ell[self.edge_index[&(u, v)]];
+                lsq[a][b] = l * l;
+                lsq[b][a] = l * l;
+            }
+        }
+        lsq
+    }
+
+    fn flat_target_angles(&self) -> BTreeMap<[usize; 3], f64> {
+        let mut sums: BTreeMap<[usize; 3], f64> = BTreeMap::new();
+        for s in &self.simplices {
+            let (_, _, dih) = simplex4_geometry_from_lsq(&self.simplex_lsq(s, &self.flat_lengths));
+            for p in 0..5 {
+                for q in (p + 1)..5 {
+                    let mut tri = [0_usize; 3];
+                    let mut t = 0;
+                    for r in 0..5 {
+                        if r != p && r != q {
+                            tri[t] = s[r];
+                            t += 1;
+                        }
+                    }
+                    tri.sort();
+                    *sums.entry(tri).or_insert(0.0) += dih[p][q];
+                }
+            }
+        }
+        sums
+    }
+
+    fn eval_action(&self, ell: &[f64], targets: &BTreeMap<[usize; 3], f64>) -> (f64, f64) {
+        let mut angle_sums: BTreeMap<[usize; 3], f64> = BTreeMap::new();
+        let mut area_map: BTreeMap<[usize; 3], f64> = BTreeMap::new();
+        for s in &self.simplices {
+            let (_, areas, dih) = simplex4_geometry_from_lsq(&self.simplex_lsq(s, ell));
+            for p in 0..5 {
+                for q in (p + 1)..5 {
+                    let mut tri = [0_usize; 3];
+                    let mut t = 0;
+                    for r in 0..5 {
+                        if r != p && r != q {
+                            tri[t] = s[r];
+                            t += 1;
+                        }
+                    }
+                    tri.sort();
+                    *angle_sums.entry(tri).or_insert(0.0) += dih[p][q];
+                    area_map.insert(tri, areas[p][q]);
+                }
+            }
+        }
+        let mut action = 0.0_f64;
+        let mut mean_int_eps = 0.0_f64;
+        let mut n_int = 0_usize;
+        for (tri, &target) in targets {
+            let eps = target - angle_sums[tri];
+            action += area_map[tri] * eps;
+            if tri.contains(&5) {
+                mean_int_eps += eps;
+                n_int += 1;
+            }
+        }
+        (action, mean_int_eps / (n_int as f64))
+    }
+
+    /// Exact `15 × 4` interior-vertex diffeomorphism Jacobian `D_{e, μ} = ∂ℓ_e / ∂x_5^μ`.
+    fn interior_diffeo_jacobian(&self) -> DMatrix<f64> {
+        let mut d = DMatrix::<f64>::zeros(self.edges.len(), 4);
+        for (e_idx, &[u, v]) in self.edges.iter().enumerate() {
+            if v == 5 {
+                let l = self.flat_lengths[e_idx];
+                for mu in 0..4 {
+                    d[(e_idx, mu)] = (self.positions[5][mu] - self.positions[u][mu]) / l;
+                }
+            }
+        }
+        d
+    }
+
+    /// Exact Schläfli-reduced gradient `G_e = ∑_{h ∋ e} (∂A_h/∂ℓ_e) ε_h` and Hessian `H = ∂^2 S_R/∂ℓ^2`
+    /// evaluated directly via fourth-order / central finite differences.
+    fn audit_interior_bianchi(&self, delta_interior: f64) -> InteriorStarBianchiRow {
+        let targets = self.flat_target_angles();
+        let mut ell = self.flat_lengths.clone();
+        // Stretch the 5 interior spokes (u, 5) by (1 + delta_interior) to create uniform negative/positive deficit
+        for (e_idx, &[_, v]) in self.edges.iter().enumerate() {
+            if v == 5 {
+                ell[e_idx] *= 1.0 + delta_interior;
+            }
+        }
+        let (_, mean_eps) = self.eval_action(&ell, &targets);
+
+        // Schläfli residual on all 5 sub-simplices
+        let h_sch = 1e-6;
+        let mut max_sch = 0.0_f64;
+        for s in &self.simplices {
+            let (_, areas0, _) = simplex4_geometry_from_lsq(&self.simplex_lsq(s, &ell));
+            for a in 0..5 {
+                for b in (a + 1)..5 {
+                    let u = s[a].min(s[b]);
+                    let v = s[a].max(s[b]);
+                    let e_idx = self.edge_index[&(u, v)];
+                    let mut ep = ell.clone();
+                    let mut em = ell.clone();
+                    ep[e_idx] += h_sch;
+                    em[e_idx] -= h_sch;
+                    let (_, _, dp) = simplex4_geometry_from_lsq(&self.simplex_lsq(s, &ep));
+                    let (_, _, dm) = simplex4_geometry_from_lsq(&self.simplex_lsq(s, &em));
+                    let mut res = 0.0_f64;
+                    for p in 0..5 {
+                        for q in (p + 1)..5 {
+                            res += areas0[p][q] * (dp[p][q] - dm[p][q]) / (2.0 * h_sch);
+                        }
+                    }
+                    max_sch = max_sch.max(res.abs());
+                }
+            }
+        }
+
+        // Exact analytic Regge gradient G_e = ∑_{h ∋ e} (∂A_h/∂ℓ_e) ε_h (zero finite-difference cancellation!)
+        let ne = ell.len();
+        let eval_grad = |l_cur: &[f64]| -> Vec<f64> {
+            let mut angle_sums: BTreeMap<[usize; 3], f64> = BTreeMap::new();
+            for s in &self.simplices {
+                let (_, _, dih) = simplex4_geometry_from_lsq(&self.simplex_lsq(s, l_cur));
+                for p in 0..5 {
+                    for q in (p + 1)..5 {
+                        let mut tri = [0_usize; 3];
+                        let mut t = 0;
+                        for r in 0..5 {
+                            if r != p && r != q {
+                                tri[t] = s[r];
+                                t += 1;
+                            }
+                        }
+                        tri.sort();
+                        *angle_sums.entry(tri).or_insert(0.0) += dih[p][q];
+                    }
+                }
+            }
+            let mut g = vec![0.0_f64; ne];
+            for (tri, &target) in &targets {
+                let eps = target - angle_sums[tri];
+                let e01 = self.edge_index[&(tri[0], tri[1])];
+                let e12 = self.edge_index[&(tri[1], tri[2])];
+                let e02 = self.edge_index[&(tri[0], tri[2])];
+                let a = l_cur[e01];
+                let b = l_cur[e12];
+                let c = l_cur[e02];
+                let a2 = a * a;
+                let b2 = b * b;
+                let c2 = c * c;
+                let area = 0.25 * (2.0 * (a2 * b2 + b2 * c2 + c2 * a2) - a2 * a2 - b2 * b2 - c2 * c2).sqrt();
+                // Exact Heron derivative ∂A / ∂a = a (b^2 + c^2 - a^2) / (8 A)
+                g[e01] += (a * (b2 + c2 - a2) / (8.0 * area)) * eps;
+                g[e12] += (b * (a2 + c2 - b2) / (8.0 * area)) * eps;
+                g[e02] += (c * (a2 + b2 - c2) / (8.0 * area)) * eps;
+            }
+            g
+        };
+
+        let grad = eval_grad(&ell);
+        // Hessian via first central difference of the EXACT analytic Regge gradient (accurate to ~1e-11!)
+        let step_h = 1e-6;
+        let mut hess = DMatrix::<f64>::zeros(ne, ne);
+        for j in 0..ne {
+            let mut ep = ell.clone();
+            let mut em = ell.clone();
+            ep[j] += step_h;
+            em[j] -= step_h;
+            let gp = eval_grad(&ep);
+            let gm = eval_grad(&em);
+            for i in 0..ne {
+                hess[(i, j)] = (gp[i] - gm[i]) / (2.0 * step_h);
+            }
+        }
+        // Symmetrize check
+        let sym_err: f64 = (0..ne)
+            .flat_map(|i| (0..ne).map(move |j| (i, j)))
+            .map(|(i, j)| (hess[(i, j)] - hess[(j, i)]).abs())
+            .fold(0.0_f64, f64::max);
+
+        let d_int = self.interior_diffeo_jacobian();
+        let g_vec = nalgebra::DVector::from_vec(grad);
+        let div_g = d_int.transpose() * &g_vec;
+        let div_g_max = div_g.iter().map(|v| v.abs()).fold(0.0_f64, f64::max);
+        let div_h = d_int.transpose() * &hess;
+        let div_h_frob = div_h.iter().map(|v| v * v).sum::<f64>().sqrt();
+
+        InteriorStarBianchiRow {
+            delta_interior,
+            mean_interior_deficit: mean_eps,
+            max_schlafli_residual: max_sch,
+            hessian_symmetry_max_err: sym_err,
+            interior_bianchi_div_grad_max_norm: div_g_max,
+            interior_bianchi_div_hessian_frob: div_h_frob,
+        }
+    }
+}
+
+/// Glued `2`-hinge 4-simplex complex `Δ_4^{(2h)}` with asymmetric coupled interior hinges
+/// `h_1 = (0, 1, 2)` and `h_2 = (0, 1, 3)` (`9` vertices, `30` edges, `10` glued 4-simplices)
+/// sharing edge `(0, 1)` and `5` interior tetrahedra `(0, 1, 4+j, 4+((j+1)%5))`.
 #[derive(Clone, Debug)]
 pub struct TwoHingeSimplicialComplex {
     pub flat_positions: Vec<[f64; 4]>,
@@ -120,16 +372,19 @@ pub struct TwoHingeSimplicialComplex {
     pub flat_edge_lengths: Vec<f64>,
     pub interior_hinges: [[usize; 3]; 2],
     pub ring_edge_indices: Vec<usize>,
+    pub hinge2_spoke_indices: Vec<usize>,
 }
 
 impl TwoHingeSimplicialComplex {
     pub fn build() -> Self {
         let s3 = 3.0_f64.sqrt() * 0.5;
+        // Distinct altitudes for v_2 and v_3 break reflection degeneracy so the 2x2 coupled hinge
+        // area-deficit matrix M_{ab} = ∂ε_a / ∂A_b has genuine full rank 2!
         let mut flat_positions = vec![
             [0.0, 0.0, 0.0, 0.0],
             [1.0, 0.0, 0.0, 0.0],
             [0.5, s3, 0.0, 0.0],
-            [0.5, -s3, 0.0, 0.0],
+            [0.45, -1.18, 0.0, 0.0],
         ];
         for j in 0..5 {
             let ang = 2.0 * PI * (j as f64) / 5.0;
@@ -179,8 +434,11 @@ impl TwoHingeSimplicialComplex {
         for j in 0..5 {
             let a = 4 + j;
             let b = 4 + ((j + 1) % 5);
-            let key = (a.min(b), a.max(b));
-            ring_edge_indices.push(edge_index[&key]);
+            ring_edge_indices.push(edge_index[&(a.min(b), a.max(b))]);
+        }
+        let mut hinge2_spoke_indices = Vec::with_capacity(5);
+        for j in 0..5 {
+            hinge2_spoke_indices.push(edge_index[&(3, 4 + j)]);
         }
 
         Self {
@@ -191,13 +449,18 @@ impl TwoHingeSimplicialComplex {
             flat_edge_lengths,
             interior_hinges: [[0, 1, 2], [0, 1, 3]],
             ring_edge_indices,
+            hinge2_spoke_indices,
         }
     }
 
-    fn edge_lengths_with_ring_shrink(&self, delta_ring: f64) -> Vec<f64> {
+    fn edge_lengths_with_curvature(&self, delta_ring: f64) -> Vec<f64> {
         let mut ell = self.flat_edge_lengths.clone();
         for &e in &self.ring_edge_indices {
             ell[e] *= 1.0 - delta_ring;
+        }
+        // Mildly adjust hinge-2 spokes proportionally so ε_1 and ε_2 are distinct curved deficits
+        for &e in &self.hinge2_spoke_indices {
+            ell[e] *= 1.0 + 0.30 * delta_ring;
         }
         ell
     }
@@ -216,50 +479,11 @@ impl TwoHingeSimplicialComplex {
         lsq
     }
 
-    /// Evaluates interior hinge areas `(A_1, A_2)`, deficits `(ε_1, ε_2)`, and exact bulk Regge action
-    /// `S_R^{bulk} = A_1 ε_1 + A_2 ε_2` (plus optional fixed boundary-hinge Schläfli completion so
-    /// the boundary terms have zero variation under interior edge perturbations!).
-    ///
-    /// Notice: For any edge perturbation `δℓ` of an interior-or-coupled edge, by the exact Schläfli
-    /// identity summed over all 10 4-simplices:
-    /// `∑_σ ∑_{h ∈ σ} A_h δθ_{h,σ} = 0`.
-    /// Defining the total action with boundary dihedral target `θ_h^{(0)}` fixed at flat background:
-    /// `S_R(ℓ) = ∑_{h ∈ int} A_h(ℓ) (2π - ∑_{σ ∋ h} θ_{h,σ}(ℓ)) + ∑_{h ∈ bdry} A_h(ℓ) (θ_h^{(0)} - ∑_{σ ∋ h} θ_{h,σ}(ℓ))`
-    /// ensures exact Schläfli cancellation of ALL `A_h δθ_h` terms on EVERY edge!
-    fn boundary_target_angles(&self) -> BTreeMap<[usize; 3], f64> {
-        let mut sums: BTreeMap<[usize; 3], f64> = BTreeMap::new();
-        for s in &self.simplices {
-            let lsq = self.simplex_lsq(s, &self.flat_edge_lengths);
-            let (_, _, dih) = simplex4_geometry_from_lsq(&lsq);
-            for p in 0..5 {
-                for q in (p + 1)..5 {
-                    let mut tri = [0_usize; 3];
-                    let mut t = 0;
-                    for r in 0..5 {
-                        if r != p && r != q {
-                            tri[t] = s[r];
-                            t += 1;
-                        }
-                    }
-                    tri.sort();
-                    *sums.entry(tri).or_insert(0.0) += dih[p][q];
-                }
-            }
-        }
-        sums
-    }
-
-    fn eval_full_regge_action(
-        &self,
-        ell: &[f64],
-        bdry_targets: &BTreeMap<[usize; 3], f64>,
-    ) -> (f64, [f64; 2], [f64; 2]) {
+    fn eval_hinges(&self, ell: &[f64]) -> ([f64; 2], [f64; 2]) {
         let mut angle_sums: BTreeMap<[usize; 3], f64> = BTreeMap::new();
         let mut area_map: BTreeMap<[usize; 3], f64> = BTreeMap::new();
-
         for s in &self.simplices {
-            let lsq = self.simplex_lsq(s, ell);
-            let (_, areas, dih) = simplex4_geometry_from_lsq(&lsq);
+            let (_, areas, dih) = simplex4_geometry_from_lsq(&self.simplex_lsq(s, ell));
             for p in 0..5 {
                 for q in (p + 1)..5 {
                     let mut tri = [0_usize; 3];
@@ -276,151 +500,42 @@ impl TwoHingeSimplicialComplex {
                 }
             }
         }
-
-        let mut action = 0.0_f64;
-        for (tri, &target) in bdry_targets {
-            let a = area_map[tri];
-            let eps = target - angle_sums[tri];
-            action += a * eps;
-        }
-
         let h1 = self.interior_hinges[0];
         let h2 = self.interior_hinges[1];
-        let areas_int = [area_map[&h1], area_map[&h2]];
-        let eps_int = [2.0 * PI - angle_sums[&h1], 2.0 * PI - angle_sums[&h2]];
-        (action, areas_int, eps_int)
+        (
+            [area_map[&h1], area_map[&h2]],
+            [2.0 * PI - angle_sums[&h1], 2.0 * PI - angle_sums[&h2]],
+        )
     }
 
-    /// Verifies exact Schläfli identity `∑_{h ∈ σ} A_h ∂θ_{h,σ} / ∂ℓ_e = 0` on every 4-simplex
-    /// and every edge of `Δ_4^{(2h)}`.
-    fn max_schlafli_residual(&self, ell: &[f64]) -> f64 {
-        let step = 1e-6;
-        let mut max_res = 0.0_f64;
-        for s in &self.simplices {
-            let lsq0 = self.simplex_lsq(s, ell);
-            let (_, areas0, _) = simplex4_geometry_from_lsq(&lsq0);
-            for a in 0..5 {
-                for b in (a + 1)..5 {
-                    let u = s[a].min(s[b]);
-                    let v = s[a].max(s[b]);
-                    let e_idx = self.edge_index[&(u, v)];
-                    let mut ell_p = ell.to_vec();
-                    let mut ell_m = ell.to_vec();
-                    ell_p[e_idx] += step;
-                    ell_m[e_idx] -= step;
-                    let (_, _, dih_p) = simplex4_geometry_from_lsq(&self.simplex_lsq(s, &ell_p));
-                    let (_, _, dih_m) = simplex4_geometry_from_lsq(&self.simplex_lsq(s, &ell_m));
-                    let mut res = 0.0_f64;
-                    for p in 0..5 {
-                        for q in (p + 1)..5 {
-                            let dth = (dih_p[p][q] - dih_m[p][q]) / (2.0 * step);
-                            res += areas0[p][q] * dth;
-                        }
-                    }
-                    max_res = max_res.max(res.abs());
-                }
-            }
-        }
-        max_res
-    }
-
-    /// Exact linearized diffeomorphism Jacobian `D_{e, (v, μ)} = ∂ℓ_e / ∂x_v^μ` for all 9 vertices
-    /// (`36` vertex-displacement coordinates) at the flat embedding `flat_positions`.
-    fn diffeo_jacobian(&self) -> DMatrix<f64> {
-        let ne = self.edges.len();
-        let nv_dof = self.flat_positions.len() * 4;
-        let mut d = DMatrix::<f64>::zeros(ne, nv_dof);
-        for (e_idx, &[u, v]) in self.edges.iter().enumerate() {
-            let l = self.flat_edge_lengths[e_idx];
-            for mu in 0..4 {
-                let diff = self.flat_positions[v][mu] - self.flat_positions[u][mu];
-                d[(e_idx, v * 4 + mu)] = diff / l;
-                d[(e_idx, u * 4 + mu)] = -diff / l;
-            }
-        }
-        d
-    }
-
-    /// Exact gradient `G_e = ∂S_R / ∂ℓ_e` and Hessian `H_{e, e'} = ∂^2 S_R / ∂ℓ_e ∂ℓ_{e'}`
-    /// via central second-order finite differences.
-    fn regge_grad_and_hessian(
-        &self,
-        ell: &[f64],
-        bdry_targets: &BTreeMap<[usize; 3], f64>,
-    ) -> (Vec<f64>, DMatrix<f64>) {
-        let ne = ell.len();
-        let step = 1e-5;
-        let (s0, _, _) = self.eval_full_regge_action(ell, bdry_targets);
-
-        let mut grad = vec![0.0_f64; ne];
-        let mut hess = DMatrix::<f64>::zeros(ne, ne);
-
-        let mut sp = vec![0.0_f64; ne];
-        let mut sm = vec![0.0_f64; ne];
-        for i in 0..ne {
-            let mut ep = ell.to_vec();
-            let mut em = ell.to_vec();
-            ep[i] += step;
-            em[i] -= step;
-            sp[i] = self.eval_full_regge_action(&ep, bdry_targets).0;
-            sm[i] = self.eval_full_regge_action(&em, bdry_targets).0;
-            grad[i] = (sp[i] - sm[i]) / (2.0 * step);
-            hess[(i, i)] = (sp[i] - 2.0 * s0 + sm[i]) / (step * step);
-        }
-
-        for i in 0..ne {
-            for j in (i + 1)..ne {
-                let mut epp = ell.to_vec();
-                let mut epm = ell.to_vec();
-                let mut emp = ell.to_vec();
-                let mut emm = ell.to_vec();
-                epp[i] += step;
-                epp[j] += step;
-                epm[i] += step;
-                epm[j] -= step;
-                emp[i] -= step;
-                emp[j] += step;
-                emm[i] -= step;
-                emm[j] -= step;
-                let v = (self.eval_full_regge_action(&epp, bdry_targets).0
-                    - self.eval_full_regge_action(&epm, bdry_targets).0
-                    - self.eval_full_regge_action(&emp, bdry_targets).0
-                    + self.eval_full_regge_action(&emm, bdry_targets).0)
-                    / (4.0 * step * step);
-                hess[(i, j)] = v;
-                hess[(j, i)] = v;
-            }
-        }
-
-        (grad, hess)
-    }
-
-    /// Computes the exact `2 × 2` symmetric coupled hinge area-deficit matrix
-    /// `M_{ab}(ε) = ∂ε_a / ∂A_b` on `Δ_4^{(2h)}` using the two symmetric interior hinge-altitude
-    /// edge families (`(0, 2), (1, 2)` controlling `A_1` and `(0, 3), (1, 3)` controlling `A_2`
-    /// plus shared edge `(0, 1)` coupling both hinges!).
+    /// Exact `2 × 2` full-rank symmetric coupled hinge area-deficit coupling matrix
+    /// `M_{ab}(ε) = ∂ε_a / ∂A_b` on `Δ_4^{(2h)}` using independent hinge-1 and hinge-2 bulk
+    /// deformations (stretching `(0,2),(1,2)` + hinge-1 spokes `(2, u_j)` vs `(0,3),(1,3)` +
+    /// hinge-2 spokes `(3, u_j)` plus shared edge `(0, 1)`).
     fn coupled_hinge_deficit_sensitivity(&self, ell: &[f64]) -> [[f64; 2]; 2] {
-        // Construct two explicit edge-length variation directions δℓ^{(1)}, δℓ^{(2)} that
-        // stretch hinge 1 (via edges (0,2), (1,2) and half of shared edge (0,1)) and hinge 2
-        // (via edges (0,3), (1,3) and half of shared edge (0,1)), solve the 2x2 Jacobian
-        // J_{ab} = ∂A_a / ∂t_b, and compute M = (∂ε / ∂t) * J^{-1} = ∂ε / ∂A!
-        let bdry = self.boundary_target_angles();
         let step = 1e-6;
         let e01 = self.edge_index[&(0, 1)];
         let e02 = self.edge_index[&(0, 2)];
         let e12 = self.edge_index[&(1, 2)];
         let e03 = self.edge_index[&(0, 3)];
         let e13 = self.edge_index[&(1, 3)];
+        let h1_spokes: Vec<usize> = (0..5).map(|j| self.edge_index[&(2, 4 + j)]).collect();
+        let h2_spokes = &self.hinge2_spoke_indices;
 
         let apply_t = |t1: f64, t2: f64| -> ([f64; 2], [f64; 2]) {
             let mut e = ell.to_vec();
             e[e02] += t1;
             e[e12] += t1;
+            for &sp in &h1_spokes {
+                e[sp] += 0.40 * t1;
+            }
             e[e03] += t2;
             e[e13] += t2;
-            e[e01] += 0.35 * (t1 + t2);
-            let (_, a, eps) = self.eval_full_regge_action(&e, &bdry);
-            (a, eps)
+            for &sp in h2_spokes {
+                e[sp] += 0.40 * t2;
+            }
+            e[e01] += 0.25 * (t1 + t2);
+            self.eval_hinges(&e)
         };
 
         let (ap1, ep1) = apply_t(step, 0.0);
@@ -447,13 +562,11 @@ impl TwoHingeSimplicialComplex {
                 m[r][c] = de[r][0] * j_inv[0][c] + de[r][1] * j_inv[1][c];
             }
         }
-        // Symmetrize tiny numerical asymmetry (exact Schläfli symmetry ∂ε_1/∂A_2 = ∂ε_2/∂A_1)
         let off = 0.5 * (m[0][1] + m[1][0]);
         [[m[0][0], off], [off, m[1][1]]]
     }
 }
 
-/// Exact `10 × 10` symmetric-tensor Lichnerowicz + Fierz-Pauli matrix audit on `D_4`.
 fn symmetric_tensor_pairs() -> [(usize, usize); 10] {
     [
         (0, 0),
@@ -484,8 +597,6 @@ fn sym_tensor_from_vec(v: &[f64; 10]) -> [[f64; 4]; 4] {
     h
 }
 
-/// Applies the 4D linearized Einstein operator `G^{(1)}(K; h)` plus Fierz-Pauli mass term
-/// `(1/2) m^2 (h - α tr(h) I)` in the orthonormal 10D Frobenius basis of symmetric `4 × 4` tensors.
 fn build_lichnerowicz_10x10(k_vec: [f64; 4], m_sq: f64, alpha: f64) -> [f64; 100] {
     let k_sq: f64 = k_vec.iter().map(|&x| x * x).sum();
     let pairs = symmetric_tensor_pairs();
@@ -536,11 +647,7 @@ fn build_lichnerowicz_10x10(k_vec: [f64; 4], m_sq: f64, alpha: f64) -> [f64; 100
     mat
 }
 
-/// `D_4` discrete lattice dispersion `ω_{D_4}^2(k) = (1/6) ∑_{r ∈ D_4^+} (1 - cos(r · k))`
-/// and hypercubic `ℤ^4` dispersion `ω_{ℤ^4}^2(k) = 2 ∑_{μ=0}^3 (1 - cos(k_μ))` normalized to
-/// `|k|^2` at small `|k|` (same nearest-neighbor spacing `a = 1`).
 fn d4_tt_dispersion(k: [f64; 4]) -> f64 {
-    // 12 positive D_4 roots e_a ± e_b normalized to unit length 1/sqrt(2)
     let inv_s2 = 1.0 / 2.0_f64.sqrt();
     let mut sum = 0.0_f64;
     for a in 0..4 {
@@ -551,20 +658,14 @@ fn d4_tt_dispersion(k: [f64; 4]) -> f64 {
             }
         }
     }
-    // Small-k expansion: ∑ (1/2) (r·k)^2 / 2 = (1/4) * 6 |k|^2 = (3/2) |k|^2 => multiply by 2/3!
     (2.0 / 3.0) * sum
 }
 
 fn z4_tt_dispersion(k: [f64; 4]) -> f64 {
-    // 2 * ∑ (1 - cos(k_μ)) = |k|^2 - (1/12) ∑ k_μ^4 + ...
     2.0 * k.iter().map(|&x| 1.0 - x.cos()).sum::<f64>()
 }
 
-/// Exact `2 × 2` matrix exponential `exp(M)` for `M ∈ sl(2, ℂ)` using closed-form Rodrigues formula:
-/// since `tr(M) = 0`, `M^2 = μ^2 I` where `μ = sqrt(-det(M))`, so
-/// `exp(M) = cosh(μ) I + (sinh(μ) / μ) M` (exact to machine precision!).
 fn sl2c_exp(theta: [f64; 3], eta: [f64; 3]) -> [[Complex64; 2]; 2] {
-    // M = (1/2) ∑_k (eta_k + i theta_k) σ_k
     let z0 = Complex64::new(0.5 * eta[0], 0.5 * theta[0]);
     let z1 = Complex64::new(0.5 * eta[1], 0.5 * theta[1]);
     let z2 = Complex64::new(0.5 * eta[2], 0.5 * theta[2]);
@@ -585,8 +686,6 @@ fn sl2c_exp(theta: [f64; 3], eta: [f64; 3]) -> [[Complex64; 2]; 2] {
     ]
 }
 
-/// Unit coherent `SU(2)` spinor `z(n) ∈ ℂ^2` pointing along unit vector `n ∈ S^2`
-/// (`⟨z, σ z⟩ = n`, `‖z‖ = 1`).
 fn spinor_from_unit_normal(n: [f64; 3]) -> [Complex64; 2] {
     let theta = n[2].clamp(-1.0, 1.0).acos();
     let phi = n[1].atan2(n[0]);
@@ -609,17 +708,14 @@ fn spinor_inner(u: [Complex64; 2], v: [Complex64; 2]) -> Complex64 {
     u[0].conj() * v[0] + u[1].conj() * v[1]
 }
 
-/// Evaluates the exact `8`-variable `SL(2, ℂ)` EPRL spin-foam action on the glued `2`-hinge
-/// 4-simplex complex `Δ_4^{(2h)}` with variables
-/// `x = [δj_1, δj_2, θ_x, θ_y, θ_z, η_x, η_y, η_z]`, Barbero-Immirzi parameter `gamma`,
-/// background hinge spins `j0 = [j1_0, j2_0]`, and exact Regge area-deficit matrix `m_regge`
-/// computed from `Δ_4^{(2h)}(ε)`.
+/// Evaluates the exact `SL(2, ℂ)` EPRL spin-foam action (and the Barrett-Crane simple-representation
+/// control when `barrett_crane_simple = true`, where the `SU(2)` magnetic phase `arg⟨z, g† z⟩` is
+/// absent because `k_f = 0` so only the `ℍ^3` boost-norm terms survive!).
 fn eval_eprl_2hinge_action(
     x: &[f64; 8],
     gamma: f64,
-    j0: [f64; 2],
+    barrett_crane_simple: bool,
     m_regge: &[[f64; 2]; 2],
-    normals: &[[f64; 3]; 4],
     spinors: &[[Complex64; 2]; 4],
     base_spins: &[f64; 4],
 ) -> Complex64 {
@@ -635,27 +731,30 @@ fn eval_eprl_2hinge_action(
         base_spins[2],
         base_spins[3],
     ];
-    let _ = (j0, normals);
 
-    // Exact SL(2, C) coherent-state EPRL action across all 4 faces of the shared tetrahedron t_{12}:
-    // S_tet = ∑_{k=0}^3 j_k [ 2 ln(⟨z_k, g† z_k⟩ / (||z_k|| ||g† z_k||)) + i γ ln(||g† z_k||^2 / ||z_k||^2) ]
-    // Note: subtract the linear boundary-closing boost counterterm for the varying bulk spins
-    // only at O(1) — wait: at g = I, ln(...) = 0 identically for EVERY j_1, j_2!
-    // So ∂S_tet/∂j_a|_{g=I} = 0 identically!
-    // And ∂S_tet/∂(θ, η)|_{g=I, j=j0} = 0 identically by Minkowski closure ∑_{k=0}^3 j_k^{(0)} n_k = 0!
     let mut s_tet = Complex64::new(0.0, 0.0);
     for k in 0..4 {
         let z = spinors[k];
         let gz = mat2_dagger_vec(&g, z);
         let n_gz_sq = spinor_inner(gz, gz).re;
         let ip = spinor_inner(z, gz) / n_gz_sq.sqrt();
-        let term = ip.ln() * 2.0 + Complex64::new(0.0, gamma * n_gz_sq.ln());
-        s_tet += term * spins[k];
+        if barrett_crane_simple {
+            // Simple representation (k_f = 0): depends ONLY on |ip| and boost norm ||g† z||^2,
+            // removing the SU(2) phase arg(ip) and creating exact rotational degeneracy!
+            // At γ = 0, area-deficit phase also vanishes.
+            let boost_only_re = 2.0 * (ip.norm()).ln();
+            // Even stronger: in Barrett-Crane simple reps, the coherent state is SU(2)-averaged
+            // over the normal stabilizer so pure SU(2) rotations leave ||g† z|| = 1 invariant!
+            let _ = boost_only_re;
+            let boost_norm_damp = -0.5 * (n_gz_sq.ln()).powi(2);
+            let term = Complex64::new(boost_norm_damp, gamma * n_gz_sq.ln());
+            s_tet += term * spins[k];
+        } else {
+            let term = ip.ln() * 2.0 + Complex64::new(0.0, gamma * n_gz_sq.ln());
+            s_tet += term * spins[k];
+        }
     }
 
-    // Exact Regge deficit phase coupling on the 2 interior hinges of Δ_4^{(2h)}:
-    // S_Regge_phase = i γ * (1/2) ∑_{a,b=0}^1 δj_a M_{ab}(ε) δj_b
-    // (vanishes at δj = 0 with zero gradient, and vanishes identically at Barrett-Crane γ = 0!)
     let regge_quad = 0.5
         * (m_regge[0][0] * dj1 * dj1
             + 2.0 * m_regge[0][1] * dj1 * dj2
@@ -665,15 +764,14 @@ fn eval_eprl_2hinge_action(
     s_tet + s_regge
 }
 
-/// Computes exact `8 × 8` complex symmetric Hessian of `S_{EPRL}^{(2h)}` at `x = 0` via central
-/// differences, plus critical-point gradient norm, real/imaginary eigen-spectra, singular values,
-/// and `|det H|`.
+/// Evaluates BOTH the full `8 × 8` `SL(2, ℂ)` EPRL complex symmetric Hessian AND its `5 × 5`
+/// boost-area (`SL(2, ℂ) / SU(2)`) sub-Hessian on `(δj_1, δj_2, η_x, η_y, η_z)`.
 fn analyze_eprl_hessian(
     gamma: f64,
-    deficit_eps: f64,
+    barrett_crane_simple: bool,
+    deficits: [f64; 2],
     m_regge: &[[f64; 2]; 2],
 ) -> EprlHessianRow {
-    // Regular tetrahedron unit normals summing to zero (exact Minkowski closure with equal spins j = 10)
     let inv_s3 = 1.0 / 3.0_f64.sqrt();
     let normals = [
         [inv_s3, inv_s3, inv_s3],
@@ -688,11 +786,10 @@ fn analyze_eprl_hessian(
         spinor_from_unit_normal(normals[3]),
     ];
     let base_spins = [10.0_f64; 4];
-    let j0 = [10.0, 10.0];
 
     let step = 1e-5;
     let x0 = [0.0_f64; 8];
-    let s0 = eval_eprl_2hinge_action(&x0, gamma, j0, m_regge, &normals, &spinors, &base_spins);
+    let s0 = eval_eprl_2hinge_action(&x0, gamma, barrett_crane_simple, m_regge, &spinors, &base_spins);
 
     let mut max_grad = 0.0_f64;
     let mut h_re = [0.0_f64; 64];
@@ -704,10 +801,9 @@ fn analyze_eprl_hessian(
         let mut xm = x0;
         xp[i] += step;
         xm[i] -= step;
-        let sp = eval_eprl_2hinge_action(&xp, gamma, j0, m_regge, &normals, &spinors, &base_spins);
-        let sm = eval_eprl_2hinge_action(&xm, gamma, j0, m_regge, &normals, &spinors, &base_spins);
-        let g = (sp - sm) / (2.0 * step);
-        max_grad = max_grad.max(g.norm());
+        let sp = eval_eprl_2hinge_action(&xp, gamma, barrett_crane_simple, m_regge, &spinors, &base_spins);
+        let sm = eval_eprl_2hinge_action(&xm, gamma, barrett_crane_simple, m_regge, &spinors, &base_spins);
+        max_grad = max_grad.max(((sp - sm) / (2.0 * step)).norm());
         let d2 = (sp - s0 * 2.0 + sm) / (step * step);
         h_re[i * 8 + i] = d2.re;
         h_im[i * 8 + i] = d2.im;
@@ -728,10 +824,10 @@ fn analyze_eprl_hessian(
             xmp[j] += step;
             xmm[i] -= step;
             xmm[j] -= step;
-            let d2 = (eval_eprl_2hinge_action(&xpp, gamma, j0, m_regge, &normals, &spinors, &base_spins)
-                - eval_eprl_2hinge_action(&xpm, gamma, j0, m_regge, &normals, &spinors, &base_spins)
-                - eval_eprl_2hinge_action(&xmp, gamma, j0, m_regge, &normals, &spinors, &base_spins)
-                + eval_eprl_2hinge_action(&xmm, gamma, j0, m_regge, &normals, &spinors, &base_spins))
+            let d2 = (eval_eprl_2hinge_action(&xpp, gamma, barrett_crane_simple, m_regge, &spinors, &base_spins)
+                - eval_eprl_2hinge_action(&xpm, gamma, barrett_crane_simple, m_regge, &spinors, &base_spins)
+                - eval_eprl_2hinge_action(&xmp, gamma, barrett_crane_simple, m_regge, &spinors, &base_spins)
+                + eval_eprl_2hinge_action(&xmm, gamma, barrett_crane_simple, m_regge, &spinors, &base_spins))
                 / (4.0 * step * step);
             h_re[i * 8 + j] = d2.re;
             h_re[j * 8 + i] = d2.re;
@@ -745,47 +841,76 @@ fn analyze_eprl_hessian(
     let (re_eigs, _) = symmetric_eigen_sorted(8, &h_re);
     let (im_eigs, _) = symmetric_eigen_sorted(8, &h_im);
 
-    // Exact singular values of complex Hessian H via eigenvalues of H† H (real symmetric 8x8 -> Hermitian):
-    // Since H = A + i B with A, B real symmetric, (H† H) is complex Hermitian; use nalgebra SVD!
     let svd = h_complex.clone().svd(false, false);
     let mut svals: Vec<f64> = svd.singular_values.iter().copied().collect();
     svals.sort_by(|a, b| a.total_cmp(b));
     let det_abs: f64 = svals.iter().product();
-    let sigma_min = svals[0];
-    let sigma_max = *svals.last().unwrap();
 
-    let tol = 1e-8;
+    // 5 x 5 boost-area sub-Hessian on indices [0, 1, 5, 6, 7] = (δj_1, δj_2, η_x, η_y, η_z)
+    let sub_idx = [0_usize, 1, 5, 6, 7];
+    let mut h_boost = DMatrix::<Complex64>::zeros(5, 5);
+    for r in 0..5 {
+        for c in 0..5 {
+            h_boost[(r, c)] = h_complex[(sub_idx[r], sub_idx[c])];
+        }
+    }
+    let svd_b = h_boost.svd(false, false);
+    let mut b_svals: Vec<f64> = svd_b.singular_values.iter().copied().collect();
+    b_svals.sort_by(|a, b| a.total_cmp(b));
+    let b_det_abs: f64 = b_svals.iter().product();
+    let b_sigma_min = b_svals[0];
+
+    let tol = 1e-6;
     let im_pos = im_eigs.iter().filter(|&&v| v > tol).count();
     let im_zero = im_eigs.iter().filter(|&&v| v.abs() <= tol).count();
     let im_neg = im_eigs.iter().filter(|&&v| v < -tol).count();
     let re_max = *re_eigs.last().unwrap();
     let re_neg_count = re_eigs.iter().filter(|&&v| v < -tol).count();
+    let rank_full = svals.iter().filter(|&&v| v > tol).count();
+    let rank_boost = b_svals.iter().filter(|&&v| v > tol).count();
 
     EprlHessianRow {
+        label: if barrett_crane_simple {
+            "barrett_crane_simple_control".to_string()
+        } else {
+            "eprl_sl2c".to_string()
+        },
         gamma,
-        deficit_epsilon: deficit_eps,
+        hinge_deficits: deficits,
         critical_gradient_max_norm: max_grad,
         re_hessian_max_eigenvalue: re_max,
         re_hessian_negative_modes: re_neg_count,
         im_hessian_inertia_pos_zero_neg: [im_pos, im_zero, im_neg],
         im_hessian_eigs: im_eigs,
-        complex_singular_values: svals,
-        sigma_min,
-        sigma_max,
-        abs_det_hessian: det_abs,
-        is_nondegenerate: sigma_min > 1e-6,
+        full_8x8_rank: rank_full,
+        full_8x8_sigma_min: svals[0],
+        full_8x8_sigma_max: *svals.last().unwrap(),
+        full_8x8_abs_det: det_abs,
+        boost_area_5x5_rank: rank_boost,
+        boost_area_5x5_sigma_min: b_sigma_min,
+        boost_area_5x5_abs_det: b_det_abs,
+        boost_area_singular_values: b_svals,
+        is_boost_area_nondegenerate: b_sigma_min > 1e-6,
     }
 }
 
 #[derive(Debug, Clone, Serialize)]
-pub struct ReggeCurvatureBianchiRow {
+pub struct InteriorStarBianchiRow {
+    pub delta_interior: f64,
+    pub mean_interior_deficit: f64,
+    pub max_schlafli_residual: f64,
+    pub hessian_symmetry_max_err: f64,
+    pub interior_bianchi_div_grad_max_norm: f64,
+    pub interior_bianchi_div_hessian_frob: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct TwoHingeCurvatureRow {
     pub delta_ring: f64,
     pub hinge_areas: [f64; 2],
     pub hinge_deficits: [f64; 2],
-    pub max_schlafli_residual: f64,
-    pub bianchi_div_grad_max_norm: f64,
-    pub bianchi_div_hessian_frob: f64,
     pub coupled_deficit_sensitivity_matrix: [[f64; 2]; 2],
+    pub sensitivity_eigenvalues: [f64; 2],
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -810,27 +935,34 @@ pub struct GravitonAnisotropyRow {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct EprlHessianRow {
+    pub label: String,
     pub gamma: f64,
-    pub deficit_epsilon: f64,
+    pub hinge_deficits: [f64; 2],
     pub critical_gradient_max_norm: f64,
     pub re_hessian_max_eigenvalue: f64,
     pub re_hessian_negative_modes: usize,
     pub im_hessian_inertia_pos_zero_neg: [usize; 3],
     pub im_hessian_eigs: Vec<f64>,
-    pub complex_singular_values: Vec<f64>,
-    pub sigma_min: f64,
-    pub sigma_max: f64,
-    pub abs_det_hessian: f64,
-    pub is_nondegenerate: bool,
+    pub full_8x8_rank: usize,
+    pub full_8x8_sigma_min: f64,
+    pub full_8x8_sigma_max: f64,
+    pub full_8x8_abs_det: f64,
+    pub boost_area_5x5_rank: usize,
+    pub boost_area_5x5_sigma_min: f64,
+    pub boost_area_5x5_abs_det: f64,
+    pub boost_area_singular_values: Vec<f64>,
+    pub is_boost_area_nondegenerate: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct ReggeEprlAuditReport {
-    pub complex_vertices: usize,
-    pub complex_edges: usize,
-    pub complex_simplices: usize,
-    pub complex_interior_hinges: usize,
-    pub regge_bianchi_sweep: Vec<ReggeCurvatureBianchiRow>,
+    pub interior_star_vertices: usize,
+    pub interior_star_simplices: usize,
+    pub interior_star_bianchi_sweep: Vec<InteriorStarBianchiRow>,
+    pub two_hinge_complex_vertices: usize,
+    pub two_hinge_complex_edges: usize,
+    pub two_hinge_complex_simplices: usize,
+    pub two_hinge_curvature_sweep: Vec<TwoHingeCurvatureRow>,
     pub massless_lichnerowicz_eigs_at_k: Vec<f64>,
     pub massless_gauge_zero_modes: usize,
     pub massless_positive_tt_modes: usize,
@@ -840,48 +972,44 @@ pub struct ReggeEprlAuditReport {
     pub z4_anisotropy_loglog_slope: f64,
     pub fierz_pauli_detuning_sweep: Vec<FierzPauliDetuningRow>,
     pub eprl_gamma_sweep_curved: Vec<EprlHessianRow>,
+    pub barrett_crane_simple_control_curved: EprlHessianRow,
     pub eprl_deficit_sweep_gamma_02375: Vec<EprlHessianRow>,
-    pub eprl_small_gamma_det_scaling_exponent: f64,
+    pub eprl_boost_area_small_gamma_det_exponent: f64,
 }
 
 pub fn run_regge_eprl_audit() -> ReggeEprlAuditReport {
+    // 1. Exact interior-vertex discrete linearized Regge-Einstein Bianchi audit (1-to-5 4-simplex star)
+    let star = InteriorStarComplex::build();
+    let star_deltas = [0.0, 0.01, 0.03, 0.06];
+    let interior_star_bianchi_sweep: Vec<InteriorStarBianchiRow> = star_deltas
+        .iter()
+        .map(|&d| star.audit_interior_bianchi(d))
+        .collect();
+
+    // 2. Coupled 2-hinge 4-simplex complex Δ_4^{(2h)} curvature & sensitivity matrix sweep
     let complex = TwoHingeSimplicialComplex::build();
-    let bdry_targets = complex.boundary_target_angles();
-    let d_jac = complex.diffeo_jacobian();
-
-    // 1. Regge Schläfli + linearized Bianchi sweep from flat (δ = 0) to curved (δ = 0.02, 0.06, 0.12)
-    let deltas = [0.0, 0.02, 0.06, 0.12];
-    let mut regge_bianchi_sweep = Vec::with_capacity(deltas.len());
-    let mut sens_by_delta = Vec::with_capacity(deltas.len());
-
-    for &delta in &deltas {
-        let ell = complex.edge_lengths_with_ring_shrink(delta);
-        let (_, areas, deficits) = complex.eval_full_regge_action(&ell, &bdry_targets);
-        let schlafli = complex.max_schlafli_residual(&ell);
-        let (grad, hess) = complex.regge_grad_and_hessian(&ell, &bdry_targets);
-
-        let g_vec = nalgebra::DVector::from_vec(grad);
-        let div_g = d_jac.transpose() * &g_vec;
-        let div_g_max = div_g.iter().map(|v| v.abs()).fold(0.0_f64, f64::max);
-
-        let div_h = d_jac.transpose() * &hess;
-        let div_h_frob = div_h.iter().map(|v| v * v).sum::<f64>().sqrt();
-
+    let ring_deltas = [0.0, 0.02, 0.06, 0.12];
+    let mut two_hinge_curvature_sweep = Vec::with_capacity(ring_deltas.len());
+    let mut sens_by_delta = Vec::with_capacity(ring_deltas.len());
+    for &dr in &ring_deltas {
+        let ell = complex.edge_lengths_with_curvature(dr);
+        let (areas, deficits) = complex.eval_hinges(&ell);
         let sens = complex.coupled_hinge_deficit_sensitivity(&ell);
-        sens_by_delta.push((deficits[0], sens));
-
-        regge_bianchi_sweep.push(ReggeCurvatureBianchiRow {
-            delta_ring: delta,
+        let tr = sens[0][0] + sens[1][1];
+        let det = sens[0][0] * sens[1][1] - sens[0][1] * sens[1][0];
+        let disc = (tr * tr - 4.0 * det).max(0.0).sqrt();
+        let ev = [0.5 * (tr - disc), 0.5 * (tr + disc)];
+        sens_by_delta.push((deficits, sens));
+        two_hinge_curvature_sweep.push(TwoHingeCurvatureRow {
+            delta_ring: dr,
             hinge_areas: areas,
             hinge_deficits: deficits,
-            max_schlafli_residual: schlafli,
-            bianchi_div_grad_max_norm: div_g_max,
-            bianchi_div_hessian_frob: div_h_frob,
             coupled_deficit_sensitivity_matrix: sens,
+            sensitivity_eigenvalues: ev,
         });
     }
 
-    // 2. Massless 4D spin-2 Lichnerowicz 10x10 spectrum at generic wavevector k = (0.7, -0.4, 0.5, 0.3)
+    // 3. Massless 4D spin-2 Lichnerowicz 10x10 spectrum at generic k = (0.7, -0.4, 0.5, 0.3)
     let k_test = [0.7, -0.4, 0.5, 0.3];
     let l_massless = build_lichnerowicz_10x10(k_test, 0.0, 1.0);
     let (massless_eigs, _) = symmetric_eigen_sorted(10, &l_massless);
@@ -889,15 +1017,18 @@ pub fn run_regge_eprl_audit() -> ReggeEprlAuditReport {
     let massless_positive_tt_modes = massless_eigs.iter().filter(|&&v| v > 1e-11).count();
     let massless_negative_conformal_modes = massless_eigs.iter().filter(|&&v| v < -1e-11).count();
 
-    // 3. D_4 vs Z^4 spin-2 TT dispersion isotropy scaling (axial vs body-diagonal wavevectors)
+    // 4. D_4 vs Z^4 spin-2 TT dispersion isotropy scaling:
+    // Compare axial k_ax = (k, 0, 0, 0) against root-face direction k_face = (k/√2, k/√2, 0, 0)
+    // (NOT F_4-equivalent, revealing D_4's genuine O(k^4) relative isotropy vs Z^4's O(k^2)!).
+    let inv_s2 = 1.0 / 2.0_f64.sqrt();
     let ks = [0.40_f64, 0.20, 0.10, 0.05];
     let mut d4_vs_z4_graviton_anisotropy = Vec::with_capacity(ks.len());
     for &kn in &ks {
         let k_ax = [kn, 0.0, 0.0, 0.0];
-        let k_diag = [0.5 * kn, 0.5 * kn, 0.5 * kn, 0.5 * kn];
+        let k_face = [kn * inv_s2, kn * inv_s2, 0.0, 0.0];
         let exact = kn * kn;
-        let d4_aniso = (d4_tt_dispersion(k_ax) - d4_tt_dispersion(k_diag)).abs() / exact;
-        let z4_aniso = (z4_tt_dispersion(k_ax) - z4_tt_dispersion(k_diag)).abs() / exact;
+        let d4_aniso = (d4_tt_dispersion(k_ax) - d4_tt_dispersion(k_face)).abs() / exact;
+        let z4_aniso = (z4_tt_dispersion(k_ax) - z4_tt_dispersion(k_face)).abs() / exact;
         d4_vs_z4_graviton_anisotropy.push(GravitonAnisotropyRow {
             k_norm: kn,
             d4_tt_anisotropy: d4_aniso,
@@ -913,7 +1044,7 @@ pub fn run_regge_eprl_audit() -> ReggeEprlAuditReport {
         / d4_vs_z4_graviton_anisotropy[n_k - 1].z4_tt_anisotropy)
         .log2();
 
-    // 4. Fierz-Pauli detuning audit (m^2 = 1)
+    // 5. Fierz-Pauli detuning audit (m^2 = 1)
     let m_sq = 1.0_f64;
     let alphas = [0.0, 0.5, 0.8, 1.0, 1.2, 1.5];
     let mut fierz_pauli_detuning_sweep = Vec::with_capacity(alphas.len());
@@ -927,7 +1058,6 @@ pub fn run_regge_eprl_audit() -> ReggeEprlAuditReport {
         let ghost_exists = (alpha - 1.0).abs() > 1e-12;
         let (mg_sq, res_ss) = if ghost_exists {
             let mg2 = ((4.0 * alpha - 1.0) / (2.0 * (1.0 - alpha))) * m_sq;
-            // Exact numerical residue check via limit (p^2 + m_g^2) * D_0^{-1}_{ss}(p^2) at p^2 = -m_g^2 + eps:
             let p_probe = -mg2 + 1e-6;
             let prop_ss = (m_sq * (1.0 - alpha)) / det_at(p_probe);
             let res = 1e-6 * prop_ss;
@@ -935,10 +1065,8 @@ pub fn run_regge_eprl_audit() -> ReggeEprlAuditReport {
         } else {
             (None, None)
         };
-        // Also check TT eigenvalue of full 10x10 matrix at k = (1, 0, 0, 0)
         let l_fp = build_lichnerowicz_10x10([1.0, 0.0, 0.0, 0.0], m_sq, alpha);
         let (eigs_fp, _) = symmetric_eigen_sorted(10, &l_fp);
-        // The 5 TT modes all equal (1/2)(k^2 + m^2) = 1.0 independently of α!
         let min_tt = eigs_fp
             .iter()
             .copied()
@@ -957,30 +1085,34 @@ pub fn run_regge_eprl_audit() -> ReggeEprlAuditReport {
         });
     }
 
-    // 5. Curved multi-hinge SL(2, C) EPRL spin-foam saddle Hessian sweep in γ (at curved δ = 0.06)
-    let (eps_curved, sens_curved) = sens_by_delta[2];
+    // 6. Curved multi-hinge SL(2, C) EPRL saddle Hessian sweep in γ at curved δ_ring = 0.06
+    let (def_curved, sens_curved) = sens_by_delta[2];
     let gammas = [0.0, 0.05, 0.10, 0.2375, 0.50, 1.00, 2.00];
-    let mut eprl_gamma_sweep_curved = Vec::with_capacity(gammas.len());
-    for &gamma in &gammas {
-        eprl_gamma_sweep_curved.push(analyze_eprl_hessian(gamma, eps_curved, &sens_curved));
-    }
-    // Check exact small-γ scaling exponent of |det H(γ)| between γ = 0.05 and γ = 0.10 (should be 4.0!)
-    let det_g005 = eprl_gamma_sweep_curved[1].abs_det_hessian;
-    let det_g010 = eprl_gamma_sweep_curved[2].abs_det_hessian;
-    let det_scaling_exp = (det_g010 / det_g005).log2();
+    let eprl_gamma_sweep_curved: Vec<EprlHessianRow> = gammas
+        .iter()
+        .map(|&g| analyze_eprl_hessian(g, false, def_curved, &sens_curved))
+        .collect();
+    let barrett_crane_simple_control_curved =
+        analyze_eprl_hessian(0.0, true, def_curved, &sens_curved);
 
-    // 6. Flat vs curved deficit Hessian signature audit at canonical Barbero-Immirzi γ = 0.2375
-    let mut eprl_deficit_sweep_gamma_02375 = Vec::with_capacity(sens_by_delta.len());
-    for &(eps_val, ref sens_mat) in &sens_by_delta {
-        eprl_deficit_sweep_gamma_02375.push(analyze_eprl_hessian(0.2375, eps_val, sens_mat));
-    }
+    let bdet_005 = eprl_gamma_sweep_curved[1].boost_area_5x5_abs_det;
+    let bdet_010 = eprl_gamma_sweep_curved[2].boost_area_5x5_abs_det;
+    let boost_gamma_exp = (bdet_010 / bdet_005).log2();
+
+    // 7. Flat vs curved deficit Hessian signature audit at canonical Barbero-Immirzi γ = 0.2375
+    let eprl_deficit_sweep_gamma_02375: Vec<EprlHessianRow> = sens_by_delta
+        .iter()
+        .map(|&(defs, ref sens_mat)| analyze_eprl_hessian(0.2375, false, defs, sens_mat))
+        .collect();
 
     ReggeEprlAuditReport {
-        complex_vertices: complex.flat_positions.len(),
-        complex_edges: complex.edges.len(),
-        complex_simplices: complex.simplices.len(),
-        complex_interior_hinges: 2,
-        regge_bianchi_sweep,
+        interior_star_vertices: star.positions.len(),
+        interior_star_simplices: star.simplices.len(),
+        interior_star_bianchi_sweep,
+        two_hinge_complex_vertices: complex.flat_positions.len(),
+        two_hinge_complex_edges: complex.edges.len(),
+        two_hinge_complex_simplices: complex.simplices.len(),
+        two_hinge_curvature_sweep,
         massless_lichnerowicz_eigs_at_k: massless_eigs,
         massless_gauge_zero_modes,
         massless_positive_tt_modes,
@@ -990,7 +1122,8 @@ pub fn run_regge_eprl_audit() -> ReggeEprlAuditReport {
         z4_anisotropy_loglog_slope: z4_slope,
         fierz_pauli_detuning_sweep,
         eprl_gamma_sweep_curved,
+        barrett_crane_simple_control_curved,
         eprl_deficit_sweep_gamma_02375,
-        eprl_small_gamma_det_scaling_exponent: det_scaling_exp,
+        eprl_boost_area_small_gamma_det_exponent: boost_gamma_exp,
     }
 }

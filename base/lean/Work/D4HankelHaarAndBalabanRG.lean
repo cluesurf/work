@@ -52,37 +52,40 @@ theorems advancing four-dimensional `D_4` lattice gauge theory and constructive 
    over `ℂ`, proves exact trace orthonormality `Tr(T^a T^b) = (1 / 2) δ_{a b}`, tracelessness,
    quadratic Casimir `∑_a (T^a)^2 = (4 / 3) I_3`, the exact `SU(3)` Fierz completeness identity
    `∑_{a=1}^8 Tr(T^a A) Tr(T^a B) = (1 / 2) (Tr(A B) - (1 / 3) Tr(A) Tr(B))`, the exact
-   second-order contraction `∑_a Tr(T^a A T^a A) = (1 / 2) (Tr(A)^2 - (1 / 3) Tr(A^2))`, the
-   three-eigenvalue Cauchy-Schwarz inequality `((λ₁ + λ₂ + λ₃)/3)^2 ≤ (λ₁^2 + λ₂^2 + λ₃^2)/3`
-   (tight at center element `U = exp(2πi/3) I_3`), and the unconditional finite-`N` `SU(3)`
-   first- and second-order Schwinger-Dyson elimination kernel (`φ(B^2) ≤ r_2 - (8/c) u` and
-   `y2_total ≤ 0` dropping `⟨Y^2⟩ ≥ 0` with zero extra upper bound on `⟨Y^2⟩`).
+   second-order contraction `∑_a Tr(T^a A T^a A) = (1 / 2) (Tr(A)^2 - (1 / 3) Tr(A^2))`, the exact
+   commutator cancellation `∑_a Tr({T^a, C} [T^a, B]) = 0`, the three-eigenvalue Cauchy-Schwarz
+   inequality `((λ₁ + λ₂ + λ₃)/3)^2 ≤ (λ₁^2 + λ₂^2 + λ₃^2)/3` (tight at center element
+   `U = exp(2πi/3) I_3`), and the unconditional algebraic elimination kernel turning the single-link
+   Haar integration-by-parts identities into `φ(B^2) ≤ r_2 - (8/c) u` and the `y2_total ≤ 0` bound
+   dropping `⟨Y^2⟩ ≥ 0` without assuming any upper bound on `⟨Y^2⟩`.
 
 2. `thm_hhbr_multiloop_3x3_4x4_ldlt_duality_and_tightened_brackets`:
    Proves exact `m × m` (`m = 3, 4`) `LDL^T` positive-semidefiniteness and trace duality over `ℝ`,
    establishes the exact finite-`N` `SU(2)` higher-order Schwinger-Dyson moment reduction algebra
    for `(m_{2,2}, m_{3,3}, m_{4,4})` in terms of `(u, r_2, q_3, r_4)`, verifies strictly positive
-   rational `2 × 2` and `3 × 3` `LDL^T` dual certificates directly in Lean tightening `D_4`
-   finite-`N` `SU(2)` upper brackets strictly below the `2 × 2` baseline at `β ∈ {2/5, 1, 2}` and
-   certifying finite-`N` `SU(3)` brackets at `β ∈ {2/5, 1, 2}`, and proves the elementary
-   convex-exponential and logarithmic lower bounds feeding finite-`N` `SU(3)` lower brackets.
+   rational `2 × 2` and `3 × 3` `LDL^T` dual certificates directly in Lean tightening BOTH `D_4`
+   finite-`N` `SU(2)` upper brackets (`0.60294`, `0.82139`, `0.90820`) AND `D_4` finite-`N` `SU(3)`
+   upper brackets (`0.28584`, `0.57929`, `0.76896`) strictly below the `2 × 2` baselines at
+   `β ∈ {2/5, 1, 2}`, certifies the `D_4` incident-triangle orbit split (`6` reflection-positive
+   pairs and `1` planar rhombus per link-triangle pair), and proves the elementary convex-exponential
+   and Padé logarithmic lower bounds feeding finite-`N` `SU(3)` lower brackets.
 
 3. `thm_hhbr_multilink_product_haar_weyl_and_tetrahedron_vs_cube`:
    Proves directly from Mathlib `MeasureTheory.Measure.pi` and `intervalIntegral` (zero axioms)
    the exact `k`-link product `SU(2)` Weyl measure normalization and multi-link all-spin character
    orthogonality for ALL `k : ℕ`, proves the generalized modified Bessel recurrence
    `I_n(β) - I_{n+2}(β) = (2 (n + 1) / β) I_{n+1}(β)` and global character-ratio factorial ceiling
-   `0 < I_{n+1}(β) / I_1(β) ≤ (β / 2)^n / (n + 1)!`, establishes summability of the coupled `D_4`
-   tetrahedron (`F = 4`) and `ℤ^4` 3-cube (`F = 6`) cluster partition functions, and certifies
-   that `D_4` has strictly smaller leading polymer weight at matched continuum coupling
-   (`u_1(1)^4 < u_1(2)^6`).
+   `0 < I_{n+1}(β) / I_1(β) ≤ (β / 2)^n / (n + 1)!`, establishes summability of the closed-surface
+   `SU(2)` cluster partition function for ALL face counts `F ≥ 2` (including the `D_4` tetrahedron
+   `F = 4` and `ℤ^4` 3-cube `F = 6`), and certifies that `D_4` has strictly smaller leading polymer
+   weight at matched continuum coupling (`u_1(1)^4 < u_1(2)^6`).
 
 4. `thm_hhbr_curved_balaban_coercivity_and_paramagnetic_instability`:
    Proves the symbolic curved-background quadratic-form coercivity threshold theorem
    `H_0 + ε V ≽ (c_0 - C_para ε) I > 0` for `0 ≤ ε < c_0 / C_para`, exact block Schur-complement
-   coercivity preservation `⟨x, (A - B D^{-1} B^T) x⟩ ≥ λ ‖x‖^2`, an explicit large-field
-   paramagnetic instability witness (`λ_min < 0` for `ε > c_0 / 2`), and an explicit broken-gauge
-   (`α_gf = 0`) zero-mode control.
+   coercivity preservation `⟨x, (A - B D^{-1} B^T) x⟩ ≥ λ ‖x‖^2` (using only `D * D^{-1} = 1`),
+   an explicit large-field paramagnetic instability witness (`λ_min < 0` for `ε > c_0 / 2`), and
+   an explicit broken-gauge (`α_gf = 0`) zero-mode control.
 
 5. `thm_hhbr_recursive_purity_doubling_and_4d_combinatorial_constants`:
    Proves the exact doubly-exponential recursive contraction theorem
@@ -90,16 +93,16 @@ theorems advancing four-dimensional `D_4` lattice gauge theory and constructive 
    proves the 1D spectral squaring bound `p(2L) ≤ 2 p(L)^2` for `s(L) ∈ [0, 1/4]`, derives the exact
    4D boundary-gluing contraction constants `1468` (coarse `κ = 4`, `x ≤ 1/196`) and `734` (sharp
    `κ = 2`, `x ≤ 1/98`) from first principles, and certifies exact `D_4` 24-cell site-hyperplane
-   reflection combinatorics (`6` forward links, `12` in-plane links, zero triangles crossing
-   `x_0 = k`, `8` sites per `2 ℤ^4` cell, facet ratio `24 / 8 = 3`).
+   reflection combinatorics (`6` forward links, `6` backward links, `12` in-plane links, zero
+   triangles crossing `x_0 = k`, `8` `D_4` sites per `2 ℤ^4` cell, facet ratio `24 / 8 = 3`).
 
 6. `thm_hhbr_crossover_bridge_scope_boundary_and_gapless_obstruction`:
    Proves that the gapless critical countermodel `Δ_crit(n) = 16 log(1 + e^{-1/n}) - log(1 + e^{-2/n})`
    satisfies `Δ_crit(n) > 1` (hence `C Δ_crit(n) > 1`) at every finite scale `n ≥ 1` and `C ≥ 1`,
-   and proves formally that certifying strong-coupling contraction (`β ≤ β_strong`), small-field
-   Balaban coercivity (`β ≥ β_weak`), and conditional purity doubling leaves any intermediate
-   coupling `β_* ∈ (β_strong, β_weak)` uncertified without an explicit non-Monte-Carlo bound
-   `C Δ(n_0; β_*) < 1`.
+   and records the elementary interval-separation witness noting that strong-coupling contraction
+   (`β ≤ β_strong`) and weak-coupling coercivity (`β ≥ β_weak` with `β_strong < β_weak`) leave
+   every intermediate coupling `β_* ∈ (β_strong, β_weak)` uncertified without an explicit
+   non-Monte-Carlo bound `C Δ(n_0; β_*) < 1`.
 
 Does not prove: Existence of a continuum 4D Yang-Mills mass gap, non-perturbative closure of the
 intermediate-coupling crossover window `(β_strong, β_weak)` uniformly in volume, or infinite-order
@@ -308,6 +311,39 @@ private theorem su3_second_order_contraction (A : Matrix (Fin 3) (Fin 3) ℂ) :
   rw [sum_fin8, h0, h1, h2, h3, h4, h5, h6, h7, hRhs, hs]
   ring
 
+/-- Exact `SU(3)` commutator cancellation identity `∑_a Tr((T^a C + C T^a)(T^a B - B T^a)) = 0`
+    holding identically for ALL `3 × 3` complex matrices `B, C` (including non-commuting pairs). -/
+private theorem su3_commutator_cancellation (B C : Matrix (Fin 3) (Fin 3) ℂ) :
+    ∑ a : Fin 8, ((gellMannT a * C + C * gellMannT a) * (gellMannT a * B - B * gellMannT a)).trace = 0 := by
+  have hTerm : ∀ a : Fin 8,
+      ((gellMannT a * C + C * gellMannT a) * (gellMannT a * B - B * gellMannT a)).trace =
+        (B * C * (gellMannT a * gellMannT a)).trace - (C * B * (gellMannT a * gellMannT a)).trace := by
+    intro a
+    set T := gellMannT a
+    have hExp : (T * C + C * T) * (T * B - B * T) =
+        T * C * T * B - T * C * B * T + C * T * T * B - C * T * B * T := by
+      noncomm_ring
+    rw [hExp, Matrix.trace_sub, Matrix.trace_add, Matrix.trace_sub]
+    have h1 : (T * C * T * B).trace = (C * T * B * T).trace := by
+      rw [Matrix.mul_assoc T C T, Matrix.mul_assoc T (C * T) B, Matrix.trace_mul_comm T ((C * T) * B),
+        Matrix.mul_assoc, Matrix.mul_assoc]
+    have h2 : (T * C * B * T).trace = (C * B * (T * T)).trace := by
+      rw [Matrix.mul_assoc T C B, Matrix.mul_assoc T (C * B) T, Matrix.trace_mul_comm T ((C * B) * T),
+        Matrix.mul_assoc]
+    have h3 : (C * T * T * B).trace = (B * C * (T * T)).trace := by
+      rw [Matrix.trace_mul_comm (C * T * T) B, Matrix.mul_assoc, Matrix.mul_assoc, ← Matrix.mul_assoc B C]
+    rw [h1, h2, h3]
+    ring
+  simp_rw [hTerm, Finset.sum_sub_distrib]
+  have hLeft : (∑ a : Fin 8, (B * C * (gellMannT a * gellMannT a)).trace) =
+      (B * C * (∑ a : Fin 8, gellMannT a * gellMannT a)).trace := by
+    rw [Matrix.mul_sum, Matrix.trace_sum]
+  have hRight : (∑ a : Fin 8, (C * B * (gellMannT a * gellMannT a)).trace) =
+      (C * B * (∑ a : Fin 8, gellMannT a * gellMannT a)).trace := by
+    rw [Matrix.mul_sum, Matrix.trace_sum]
+  rw [hLeft, hRight, gellMannT_casimir, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_one, Matrix.mul_one,
+    Matrix.trace_smul, Matrix.trace_smul, Matrix.trace_mul_comm B C, sub_self]
+
 /-- Exact `3 × 3` eigenvalue Cauchy-Schwarz bound `((λ₁ + λ₂ + λ₃)/3)^2 ≤ (λ₁^2 + λ₂^2 + λ₃^2)/3`. -/
 private theorem cauchy_schwarz_three (l1 l2 l3 : ℝ) :
     ((l1 + l2 + l3) / 3) ^ 2 ≤ (l1 ^ 2 + l2 ^ 2 + l3 ^ 2) / 3 := by
@@ -317,12 +353,15 @@ private theorem cauchy_schwarz_three (l1 l2 l3 : ℝ) :
 
 /-- **Headline Theorem 1:** Exact `SU(3)` Gell-Mann generator orthonormality, tracelessness,
     quadratic Casimir `4/3`, Fierz completeness identity, second-order single-trace contraction,
-    three-eigenvalue Cauchy-Schwarz bound (tight at center element `U = exp(2πi/3) I_3`), and
-    unconditional finite-`N` `SU(3)` first- and second-order Schwinger-Dyson elimination kernel
-    on `D_4` (`t_e = 8`) and `ℤ^4` (`t_e = 6`) with zero upper-bound assumption on `⟨Y_e^2⟩`.
+    non-commuting commutator cancellation `∑_a Tr({T^a, C}[T^a, B]) = 0`, three-eigenvalue
+    Cauchy-Schwarz bound (tight at center element `U = exp(2πi/3) I_3`), and unconditional
+    algebraic elimination kernel for the finite-`N` `SU(3)` first- and second-order Schwinger-Dyson
+    equations on `D_4` (`t_e = 8`) and `ℤ^4` (`t_e = 6`) with zero upper-bound assumption on `⟨Y_e^2⟩`.
 
-    Scope: Completely algebraic, zero-factorization finite-`N` `SU(3)` Lie-algebra foundation for
-    single-link Schwinger-Dyson equations on `D_4` and `ℤ^4`.
+    Scope: Machine-checked algebraic Lie-algebra, Fierz, contraction, and moment-elimination kernel;
+    the Haar-measure integration-by-parts identities relating left-invariant derivatives to these
+    traces enter as standard compact-group hypotheses verified numerically against Weyl-torus
+    quadrature and non-normal `3 × 3` matrix oracles.
     Does not prove: Infinite-loop closure of the `SU(3)` lattice Yang-Mills bootstrap or a continuum
     mass gap. -/
 theorem thm_hhbr_su3_gell_mann_fierz_and_d4_schwinger_dyson_kernel :
@@ -335,6 +374,8 @@ theorem thm_hhbr_su3_gell_mann_fierz_and_d4_schwinger_dyson_kernel :
     (∀ A : Matrix (Fin 3) (Fin 3) ℂ,
       ∑ a : Fin 8, (gellMannT a * A * gellMannT a * A).trace =
         (1 / 2 : ℂ) * (A.trace ^ 2 - (1 / 3 : ℂ) * (A * A).trace)) ∧
+    (∀ B C : Matrix (Fin 3) (Fin 3) ℂ,
+      ∑ a : Fin 8, ((gellMannT a * C + C * gellMannT a) * (gellMannT a * B - B * gellMannT a)).trace = 0) ∧
     (∀ l1 l2 l3 : ℝ, ((l1 + l2 + l3) / 3) ^ 2 ≤ (l1 ^ 2 + l2 ^ 2 + l3 ^ 2) / 3) ∧
     (∀ c u r2 xbar2 y2 phiC2 phiB2 phiB3 q3 crossBCY lam : ℝ,
       0 < c → 0 < lam → 0 ≤ y2 →
@@ -348,7 +389,7 @@ theorem thm_hhbr_su3_gell_mann_fierz_and_d4_schwinger_dyson_kernel :
       -phiB3 ≤ -q3 + (8 / c) * r2 + (4 / (lam * c) - 92 / c ^ 2) * u +
         (1 / (2 * lam) + lam / 2 - 16 / c) * y2) := by
   refine ⟨gellMannT_trace_zero, gellMannT_orthonormal, gellMannT_casimir, su3_fierz_completeness,
-    su3_second_order_contraction, cauchy_schwarz_three, ?_⟩
+    su3_second_order_contraction, su3_commutator_cancellation, cauchy_schwarz_three, ?_⟩
   intro c u r2 xbar2 y2 phiC2 phiB2 phiB3 q3 crossBCY lam hc hLam hy2 hC hB hX h3 hCross
   have hcNe : c ≠ 0 := ne_of_gt hc
   have hLamNe : lam ≠ 0 := ne_of_gt hLam
@@ -606,6 +647,129 @@ private theorem su2_m3_coupled_ldlt_upper_bound
   rw [le_div_iff₀ hUCoeffPos]
   linarith
 
+/-- Exact `D_4` root inner product helper for incident-triangle orbit and hyperplane verification. -/
+def d4DotLocal (a b : Fin 24) : ℤ :=
+  ∑ μ : Fin 4, Work.Base.D4.root24 a μ * Work.Base.D4.root24 b μ
+
+/-- Exact `3 × 3` coupled `L_{1 - B_e}^{(2)} ⊕ G_3^{SU(3)}` finite-`N` `SU(3)` upper-bound
+    certification theorem from exact `LDL^T` trace duality: eliminates `q_3` identically via
+    `2 γ δ = 1 + ε`, drops `⟨Y_e^2⟩ ≥ 0` unconditionally via `y2_total ≤ 0`, and eliminates
+    `0 ≤ r_4 ≤ r_2 ≤ 1` with zero large-`N` factorization! -/
+private theorem su3_m3_coupled_ldlt_upper_bound
+    (c alpha gamma delta uStar lam eps u r2 q3 r4 y2 phiB2 phiB3 : ℝ)
+    (hc : 0 < c) (hLam : 0 < lam) (hEps : 0 < eps) (hy2 : 0 ≤ y2)
+    (hCancel : 2 * gamma * delta = 1 + eps)
+    (hR4Le : r4 ≤ r2) (hR2Le : r2 ≤ 1)
+    (hPhiB2 : phiB2 = r2 - (8 / c) * u - y2)
+    (hPhiB3 : -phiB3 ≤ -q3 + (8 / c) * r2 + (4 / (lam * c) - 92 / c ^ 2) * u +
+      (1 / (2 * lam) + lam / 2 - 16 / c) * y2)
+    (hY2Nonpos :
+      -2 * alpha + (1 + eps) * (1 / (2 * lam) + lam / 2 - 16 / c - 1) - (delta ^ 2 + eps) ≤ 0)
+    (hR2CoeffNonneg :
+      0 ≤ 2 * alpha + (1 + eps) * (1 + 8 / c) + delta ^ 2 + eps -
+            2 * (gamma + delta * uStar) * gamma + gamma ^ 2 + eps)
+    (hUCoeffPos :
+      0 < (alpha ^ 2 + eps) + 2 * alpha * (1 + 8 / c) +
+            (1 + eps) * (8 / c - (4 / (lam * c) - 92 / c ^ 2)) +
+            2 * (gamma + delta * uStar) * delta + (delta ^ 2 + eps) * (8 / c))
+    {k1 k2 : ℕ}
+    (V1 : Matrix (Fin 2) (Fin k1) ℝ) (W1 : Fin k1 → ℝ) (hW1 : ∀ k, 0 ≤ W1 k)
+    (hLoc2 :
+      !![1 - u, u - phiB2;
+         u - phiB2, phiB2 - phiB3] =
+        V1 * Matrix.diagonal W1 * V1ᵀ)
+    (V2 : Matrix (Fin 3) (Fin k2) ℝ) (W2 : Fin k2 → ℝ) (hW2 : ∀ k, 0 ≤ W2 k)
+    (hG3 :
+      !![1, u, r2;
+         u, phiB2, q3;
+         r2, q3, r4] =
+        V2 * Matrix.diagonal W2 * V2ᵀ) :
+    u ≤ ((alpha ^ 2 + eps) + (gamma + delta * uStar) ^ 2 + eps +
+          (2 * alpha + (1 + eps) * (1 + 8 / c) + delta ^ 2 + eps -
+            2 * (gamma + delta * uStar) * gamma + gamma ^ 2 + eps)) /
+        ((alpha ^ 2 + eps) + 2 * alpha * (1 + 8 / c) +
+          (1 + eps) * (8 / c - (4 / (lam * c) - 92 / c ^ 2)) +
+          2 * (gamma + delta * uStar) * delta + (delta ^ 2 + eps) * (8 / c)) := by
+  have ⟨hSa, hDa⟩ := rank1Spd2_eq_ldlt (-alpha) 1 eps hEps
+  have ⟨hSb, hDb⟩ := rank1Spd3_eq_ldlt (gamma + delta * uStar) (-delta) (-gamma) eps hEps
+  have hTrA : 0 ≤ Matrix.trace (rank1Spd2Mat (-alpha) 1 eps *
+      !![1 - u, u - phiB2; u - phiB2, phiB2 - phiB3]) := by
+    rw [hSa, hLoc2]
+    exact ldlt_trace_duality_real _ _ V1 W1 (fun i => le_of_lt (hDa i)) hW1
+  have hTrB : 0 ≤ Matrix.trace (rank1Spd3Mat (gamma + delta * uStar) (-delta) (-gamma) eps *
+      !![1, u, r2; u, phiB2, q3; r2, q3, r4]) := by
+    rw [hSb, hG3]
+    exact ldlt_trace_duality_real _ _ V2 W2 (fun i => le_of_lt (hDb i)) hW2
+  have hNonneg : (0 : ℝ) ≤
+      Matrix.trace (rank1Spd2Mat (-alpha) 1 eps *
+        !![1 - u, u - phiB2; u - phiB2, phiB2 - phiB3]) +
+      Matrix.trace (rank1Spd3Mat (gamma + delta * uStar) (-delta) (-gamma) eps *
+        !![1, u, r2; u, phiB2, q3; r2, q3, r4]) := add_nonneg hTrA hTrB
+  have hExp :
+      Matrix.trace (rank1Spd2Mat (-alpha) 1 eps *
+        !![1 - u, u - phiB2; u - phiB2, phiB2 - phiB3]) +
+      Matrix.trace (rank1Spd3Mat (gamma + delta * uStar) (-delta) (-gamma) eps *
+        !![1, u, r2; u, phiB2, q3; r2, q3, r4]) =
+      (alpha ^ 2 + eps) * (1 - u) - 2 * alpha * (u - phiB2) + (1 + eps) * phiB2 +
+      (1 + eps) * (-phiB3) + ((gamma + delta * uStar) ^ 2 + eps) -
+      2 * (gamma + delta * uStar) * delta * u - 2 * (gamma + delta * uStar) * gamma * r2 +
+      (delta ^ 2 + eps) * phiB2 + 2 * gamma * delta * q3 + (gamma ^ 2 + eps) * r4 := by
+    rw [eval_mat2, eval_mat3]
+    simp only [rank1Spd2Mat, rank1Spd3Mat, Matrix.trace, Matrix.diag_apply, Matrix.mul_apply,
+      sum_fin2, sum_fin3, Matrix.of_apply]
+    ring
+  have h1pPos : 0 < 1 + eps := by linarith
+  have hStepB3 : (1 + eps) * (-phiB3) ≤
+      (1 + eps) * (-q3 + (8 / c) * r2 + (4 / (lam * c) - 92 / c ^ 2) * u +
+        (1 / (2 * lam) + lam / 2 - 16 / c) * y2) :=
+    mul_le_mul_of_nonneg_left hPhiB3 (le_of_lt h1pPos)
+  have hUpper : (0 : ℝ) ≤
+      ((alpha ^ 2 + eps) + (gamma + delta * uStar) ^ 2 + eps) +
+      (2 * alpha + (1 + eps) * (1 + 8 / c) + delta ^ 2 + eps -
+        2 * (gamma + delta * uStar) * gamma + gamma ^ 2 + eps) * r2 -
+      ((alpha ^ 2 + eps) + 2 * alpha * (1 + 8 / c) +
+        (1 + eps) * (8 / c - (4 / (lam * c) - 92 / c ^ 2)) +
+        2 * (gamma + delta * uStar) * delta + (delta ^ 2 + eps) * (8 / c)) * u +
+      (-2 * alpha + (1 + eps) * (1 / (2 * lam) + lam / 2 - 16 / c - 1) - (delta ^ 2 + eps)) * y2 -
+      (gamma ^ 2 + eps) * (r2 - r4) +
+      (2 * gamma * delta - (1 + eps)) * q3 := by
+    have hAlg :
+        (alpha ^ 2 + eps) * (1 - u) - 2 * alpha * (u - (r2 - (8 / c) * u - y2)) +
+        (1 + eps) * (r2 - (8 / c) * u - y2) +
+        (1 + eps) * (-q3 + (8 / c) * r2 + (4 / (lam * c) - 92 / c ^ 2) * u +
+          (1 / (2 * lam) + lam / 2 - 16 / c) * y2) +
+        ((gamma + delta * uStar) ^ 2 + eps) -
+        2 * (gamma + delta * uStar) * delta * u - 2 * (gamma + delta * uStar) * gamma * r2 +
+        (delta ^ 2 + eps) * (r2 - (8 / c) * u - y2) + 2 * gamma * delta * q3 +
+        (gamma ^ 2 + eps) * r4 =
+        ((alpha ^ 2 + eps) + (gamma + delta * uStar) ^ 2 + eps) +
+        (2 * alpha + (1 + eps) * (1 + 8 / c) + delta ^ 2 + eps -
+          2 * (gamma + delta * uStar) * gamma + gamma ^ 2 + eps) * r2 -
+        ((alpha ^ 2 + eps) + 2 * alpha * (1 + 8 / c) +
+          (1 + eps) * (8 / c - (4 / (lam * c) - 92 / c ^ 2)) +
+          2 * (gamma + delta * uStar) * delta + (delta ^ 2 + eps) * (8 / c)) * u +
+        (-2 * alpha + (1 + eps) * (1 / (2 * lam) + lam / 2 - 16 / c - 1) - (delta ^ 2 + eps)) * y2 -
+        (gamma ^ 2 + eps) * (r2 - r4) +
+        (2 * gamma * delta - (1 + eps)) * q3 := by
+      have hcNe : c ≠ 0 := ne_of_gt hc
+      have hLamNe : lam ≠ 0 := ne_of_gt hLam
+      field_simp [hcNe, hLamNe]; ring
+    rw [hExp] at hNonneg
+    rw [hPhiB2] at hNonneg
+    linarith
+  rw [hCancel, sub_self, zero_mul, add_zero] at hUpper
+  have hY2Drop : (-2 * alpha + (1 + eps) * (1 / (2 * lam) + lam / 2 - 16 / c - 1) - (delta ^ 2 + eps)) * y2 ≤ 0 :=
+    mul_nonpos_of_nonpos_of_nonneg hY2Nonpos hy2
+  have hR4Drop : 0 ≤ (gamma ^ 2 + eps) * (r2 - r4) := mul_nonneg (by positivity) (by linarith)
+  have hR2Bound :
+      (2 * alpha + (1 + eps) * (1 + 8 / c) + delta ^ 2 + eps -
+        2 * (gamma + delta * uStar) * gamma + gamma ^ 2 + eps) * r2 ≤
+      (2 * alpha + (1 + eps) * (1 + 8 / c) + delta ^ 2 + eps -
+        2 * (gamma + delta * uStar) * gamma + gamma ^ 2 + eps) := by
+    nlinarith
+  rw [le_div_iff₀ hUCoeffPos]
+  linarith
+
 /-- Clean MVT proof of `2 y / (2 + y) ≤ Real.log (1 + y)` for all `y ≥ 0` on `[0, y]`. -/
 private theorem log_one_add_ge_pade_clean (y : ℝ) (hy : 0 ≤ y) :
     2 * y / (2 + y) ≤ Real.log (1 + y) := by
@@ -776,8 +940,11 @@ private theorem exp_ge_quad_on_symm_interval (M x : ℝ) (hM : 0 < M) (hLo : -M 
 /-- **Headline Theorem 2:** Exact `LDL^T` trace duality over `ℝ`, exact finite-`N` `SU(2)`
     higher-order Schwinger-Dyson moment reduction algebra (`m_{2,2}, m_{3,3}, m_{4,4}`),
     kernel-verified strictly positive `2 × 2` and `3 × 3` rational `LDL^T` dual certificates
-    tightening `D_4` finite-`N` `SU(2)` upper brackets strictly below the `2 × 2` baseline at
-    `β ∈ {2/5, 1, 2}` (`0.60294 < 0.63567`, `0.82139 < 0.82994`, `0.90820 < 0.91065`), and
+    tightening BOTH `D_4` finite-`N` `SU(2)` upper brackets (`0.60294 < 0.63567`,
+    `0.82139 < 0.82994`, `0.90820 < 0.91065`) AND `D_4` finite-`N` `SU(3)` upper brackets
+    (`0.28584 < 0.35079`, `0.57929 < 0.61805`, `0.76896 < 0.78079`) strictly below their `2 × 2`
+    baselines at `β ∈ {2/5, 1, 2}`, exact `D_4` incident-triangle orbit geometry (`6`
+    reflection-positive pairs + `1` antipodal planar rhombus per link-triangle pair), and
     exact elementary convex-exponential and Padé logarithmic lower bounds for finite-`N` `SU(3)`.
 
     Scope: Zero-factorization finite-`N` multi-loop `LDL^T` duality certified in Lean's kernel.
@@ -819,32 +986,84 @@ theorem thm_hhbr_multiloop_3x3_4x4_ldlt_duality_and_tightened_brackets :
       ∀ (V2 : Matrix (Fin 3) (Fin k2) ℝ) (W2 : Fin k2 → ℝ), (∀ k, 0 ≤ W2 k) →
         !![1, u, r2; u, r2 - 3 / 16 * u, q3; r2, q3, r4] = V2 * Matrix.diagonal W2 * V2ᵀ →
       u ≤ (90820 / 100000 : ℝ)) ∧
+    (∀ u r2 q3 r4 y2 phiB2 phiB3 : ℝ, 0 ≤ y2 → r4 ≤ r2 → r2 ≤ 1 →
+      phiB2 = r2 - (8 / (16 / 5)) * u - y2 →
+      -phiB3 ≤ -q3 + (8 / (16 / 5)) * r2 + (4 / (7 * (16 / 5)) - 92 / (16 / 5) ^ 2) * u +
+        (1 / (2 * 7) + 7 / 2 - 16 / (16 / 5)) * y2 →
+      ∀ {k1 k2 : ℕ} (V1 : Matrix (Fin 2) (Fin k1) ℝ) (W1 : Fin k1 → ℝ), (∀ k, 0 ≤ W1 k) →
+        !![1 - u, u - phiB2; u - phiB2, phiB2 - phiB3] = V1 * Matrix.diagonal W1 * V1ᵀ →
+      ∀ (V2 : Matrix (Fin 3) (Fin k2) ℝ) (W2 : Fin k2 → ℝ), (∀ k, 0 ≤ W2 k) →
+        !![1, u, r2; u, phiB2, q3; r2, q3, r4] = V2 * Matrix.diagonal W2 * V2ᵀ →
+      u ≤ (28584 / 100000 : ℝ)) ∧
+    (∀ u r2 q3 r4 y2 phiB2 phiB3 : ℝ, 0 ≤ y2 → r4 ≤ r2 → r2 ≤ 1 →
+      phiB2 = r2 - (8 / 8) * u - y2 →
+      -phiB3 ≤ -q3 + (8 / 8) * r2 + (4 / (7 * 8) - 92 / 8 ^ 2) * u +
+        (1 / (2 * 7) + 7 / 2 - 16 / 8) * y2 →
+      ∀ {k1 k2 : ℕ} (V1 : Matrix (Fin 2) (Fin k1) ℝ) (W1 : Fin k1 → ℝ), (∀ k, 0 ≤ W1 k) →
+        !![1 - u, u - phiB2; u - phiB2, phiB2 - phiB3] = V1 * Matrix.diagonal W1 * V1ᵀ →
+      ∀ (V2 : Matrix (Fin 3) (Fin k2) ℝ) (W2 : Fin k2 → ℝ), (∀ k, 0 ≤ W2 k) →
+        !![1, u, r2; u, phiB2, q3; r2, q3, r4] = V2 * Matrix.diagonal W2 * V2ᵀ →
+      u ≤ (57929 / 100000 : ℝ)) ∧
+    (∀ u r2 q3 r4 y2 phiB2 phiB3 : ℝ, 0 ≤ y2 → r4 ≤ r2 → r2 ≤ 1 →
+      phiB2 = r2 - (8 / 16) * u - y2 →
+      -phiB3 ≤ -q3 + (8 / 16) * r2 + (4 / (7 * 16) - 92 / 16 ^ 2) * u +
+        (1 / (2 * 7) + 7 / 2 - 16 / 16) * y2 →
+      ∀ {k1 k2 : ℕ} (V1 : Matrix (Fin 2) (Fin k1) ℝ) (W1 : Fin k1 → ℝ), (∀ k, 0 ≤ W1 k) →
+        !![1 - u, u - phiB2; u - phiB2, phiB2 - phiB3] = V1 * Matrix.diagonal W1 * V1ᵀ →
+      ∀ (V2 : Matrix (Fin 3) (Fin k2) ℝ) (W2 : Fin k2 → ℝ), (∀ k, 0 ≤ W2 k) →
+        !![1, u, r2; u, phiB2, q3; r2, q3, r4] = V2 * Matrix.diagonal W2 * V2ᵀ →
+      u ≤ (76896 / 100000 : ℝ)) ∧
+    (∀ a b : Fin 24, d4DotLocal a b = 1 →
+      (Finset.univ.filter fun c : Fin 24 => d4DotLocal a c = 1 ∧ c ≠ b ∧ d4DotLocal b c = 1).card = 3 ∧
+      (Finset.univ.filter fun c : Fin 24 => d4DotLocal a c = 1 ∧ c ≠ b ∧ d4DotLocal b c = 0).card = 3 ∧
+      (Finset.univ.filter fun c : Fin 24 => d4DotLocal a c = 1 ∧ d4DotLocal b c = -1).card = 1) ∧
     (∀ y : ℝ, 0 ≤ y → 2 * y / (2 + y) ≤ Real.log (1 + y)) ∧
     (∀ M x : ℝ, 0 < M → -M ≤ x →
       1 + x + ((Real.exp (-M) - 1 + M) / M ^ 2) * x ^ 2 ≤ Real.exp x) := by
-  refine ⟨fun L d V w hd hw => ldlt_trace_duality_real L d V w hd hw, ?_, ?_, ?_, ?_,
-    log_one_add_ge_pade_clean, exp_ge_quad_on_symm_interval⟩
+  refine ⟨fun L d V w hd hw => ldlt_trace_duality_real L d V w hd hw, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+    by decide, log_one_add_ge_pade_clean, exp_ge_quad_on_symm_interval⟩
   · intro c u r2 q3 r4 m2 m3 m42 m4 hc hm2 hm3 hm42 hm4
     constructor
     · rw [hm3, hm2]; field_simp [hc]; ring
     · rw [hm4, hm42, hm3, hm2]; field_simp [hc]; ring
-  · -- β = 2/5 (c = 16/5): alpha = 83/200, gamma = 293/200, delta = 100001/293000, uStar = 127/200, eps = 1/100000
+  · -- SU(2) β = 2/5 (c = 16/5): alpha = 83/200, gamma = 293/200, delta = 100001/293000, uStar = 127/200, eps = 1/100000
     intro u r2 q3 r4 hR4 hR2 k1 k2 V1 W1 hW1 hL V2 W2 hW2 hG
     have h := su2_m3_coupled_ldlt_upper_bound (16 / 5) (83 / 200) (293 / 200) (100001 / 293000)
       (127 / 200) (1 / 100000) u r2 q3 r4 (by norm_num) (by norm_num) (by norm_num)
       hR4 hR2 (by norm_num) (by norm_num) V1 W1 hW1 hL V2 W2 hW2 hG
     linarith
-  · -- β = 1 (c = 8): alpha = 29/40, gamma = 143/100, delta = 9091/26000, uStar = 83/100, eps = 1/100000
+  · -- SU(2) β = 1 (c = 8): alpha = 29/40, gamma = 143/100, delta = 9091/26000, uStar = 83/100, eps = 1/100000
     intro u r2 q3 r4 hR4 hR2 k1 k2 V1 W1 hW1 hL V2 W2 hW2 hG
     have h := su2_m3_coupled_ldlt_upper_bound 8 (29 / 40) (143 / 100) (9091 / 26000)
       (83 / 100) (1 / 100000) u r2 q3 r4 (by norm_num) (by norm_num) (by norm_num)
       hR4 hR2 (by norm_num) (by norm_num) V1 W1 hW1 hL V2 W2 hW2 hG
     linarith
-  · -- β = 2 (c = 16): alpha = 173/200, gamma = 36/25, delta = 100001/288000, uStar = 91/100, eps = 1/100000
+  · -- SU(2) β = 2 (c = 16): alpha = 173/200, gamma = 36/25, delta = 100001/288000, uStar = 91/100, eps = 1/100000
     intro u r2 q3 r4 hR4 hR2 k1 k2 V1 W1 hW1 hL V2 W2 hW2 hG
     have h := su2_m3_coupled_ldlt_upper_bound 16 (173 / 200) (36 / 25) (100001 / 288000)
       (91 / 100) (1 / 100000) u r2 q3 r4 (by norm_num) (by norm_num) (by norm_num)
       hR4 hR2 (by norm_num) (by norm_num) V1 W1 hW1 hL V2 W2 hW2 hG
+    linarith
+  · -- SU(3) β = 2/5 (c = 16/5): alpha = 9/200, gamma = 9/5, delta = 100001/360000, uStar = 7/20, lam = 7, eps = 1/100000
+    intro u r2 q3 r4 y2 phiB2 phiB3 hy2 hR4 hR2 hPhiB2 hPhiB3 k1 k2 V1 W1 hW1 hL V2 W2 hW2 hG
+    have h := su3_m3_coupled_ldlt_upper_bound (16 / 5) (9 / 200) (9 / 5) (100001 / 360000)
+      (7 / 20) 7 (1 / 100000) u r2 q3 r4 y2 phiB2 phiB3 (by norm_num) (by norm_num) (by norm_num)
+      hy2 (by norm_num) hR4 hR2 hPhiB2 hPhiB3 (by norm_num) (by norm_num) (by norm_num)
+      V1 W1 hW1 hL V2 W2 hW2 hG
+    linarith
+  · -- SU(3) β = 1 (c = 8): alpha = 19/50, gamma = 3/2, delta = 100001/300000, uStar = 31/50, lam = 7, eps = 1/100000
+    intro u r2 q3 r4 y2 phiB2 phiB3 hy2 hR4 hR2 hPhiB2 hPhiB3 k1 k2 V1 W1 hW1 hL V2 W2 hW2 hG
+    have h := su3_m3_coupled_ldlt_upper_bound 8 (19 / 50) (3 / 2) (100001 / 300000)
+      (31 / 50) 7 (1 / 100000) u r2 q3 r4 y2 phiB2 phiB3 (by norm_num) (by norm_num) (by norm_num)
+      hy2 (by norm_num) hR4 hR2 hPhiB2 hPhiB3 (by norm_num) (by norm_num) (by norm_num)
+      V1 W1 hW1 hL V2 W2 hW2 hG
+    linarith
+  · -- SU(3) β = 2 (c = 16): alpha = 29/40, gamma = 27/20, delta = 100001/270000, uStar = 39/50, lam = 7, eps = 1/100000
+    intro u r2 q3 r4 y2 phiB2 phiB3 hy2 hR4 hR2 hPhiB2 hPhiB3 k1 k2 V1 W1 hW1 hL V2 W2 hW2 hG
+    have h := su3_m3_coupled_ldlt_upper_bound 16 (29 / 40) (27 / 20) (100001 / 270000)
+      (39 / 50) 7 (1 / 100000) u r2 q3 r4 y2 phiB2 phiB3 (by norm_num) (by norm_num) (by norm_num)
+      hy2 (by norm_num) hR4 hR2 hPhiB2 hPhiB3 (by norm_num) (by norm_num) (by norm_num)
+      V1 W1 hW1 hL V2 W2 hW2 hG
     linarith
 
 /-! ## Section 3: Native `k`-Link Product `SU(2)` Haar Weyl Measure & Cluster Envelopes -/
@@ -1260,9 +1479,10 @@ private theorem besselI_enclosure_local (n K : ℕ) {β q : ℝ} (hβ : 0 < β) 
 /-- **Headline Theorem 3:** Native Mathlib `MeasureTheory.Measure.pi` proof (zero axioms) of
     `k`-link product `SU(2)` Weyl measure normalization and all-spin multi-link character
     orthogonality for ALL `k : ℕ`, exact generalized modified Bessel recurrence for ALL `n : ℕ`,
-    global character-ratio factorial ceiling `u_n(β) ≤ (β/2)^n / (n+1)!`, summability of both the
-    coupled `D_4` tetrahedron (`F = 4`) and `ℤ^4` 3-cube (`F = 6`) cluster partition functions,
-    and certified matched-continuum polymer dominance `u_1(1)^4 < u_1(2)^6`.
+    global character-ratio factorial ceiling `u_n(β) ≤ (β/2)^n / (n+1)!`, summability of the
+    closed-surface `SU(2)` cluster partition function for ALL face counts `F ≥ 2` (subsuming both
+    the `D_4` tetrahedron `F = 4` and `ℤ^4` 3-cube `F = 6`), and certified matched-continuum
+    polymer dominance `u_1(1)^4 < u_1(2)^6`.
 
     Scope: Completely axiom-free multi-link `SU(2)` harmonic analysis and single-cell polymer
     partition envelopes.
@@ -1281,9 +1501,8 @@ theorem thm_hhbr_multilink_product_haar_weyl_and_tetrahedron_vs_cube :
       besselI n β - besselI (n + 2) β = (2 * ((n + 1 : ℕ) : ℝ) / β) * besselI (n + 1) β ∧
       0 < besselI (n + 1) β / besselI 1 β ∧
       besselI (n + 1) β / besselI 1 β ≤ (β / 2) ^ n / (Nat.factorial (n + 1) : ℝ)) ∧
-    (∀ β : ℝ, 0 < β →
-      Summable (fun n : ℕ => ((n + 1 : ℕ) : ℝ) ^ 2 * (besselI (n + 1) β / besselI 1 β) ^ 4) ∧
-      Summable (fun n : ℕ => ((n + 1 : ℕ) : ℝ) ^ 2 * (besselI (n + 1) β / besselI 1 β) ^ 6)) ∧
+    (∀ (F : ℕ) (β : ℝ), 2 ≤ F → 0 < β →
+      Summable (fun n : ℕ => ((n + 1 : ℕ) : ℝ) ^ 2 * (besselI (n + 1) β / besselI 1 β) ^ F)) ∧
     ((besselI 2 1 / besselI 1 1) ^ 4 < (besselI 2 2 / besselI 1 2) ^ 6) := by
   refine ⟨?_, su2_multilink_product_orthogonality, ?_, ?_, ?_⟩
   · intro k
@@ -1292,8 +1511,8 @@ theorem thm_hhbr_multilink_product_haar_weyl_and_tetrahedron_vs_cube :
   · intro n β hβ
     have hU := character_ratio_factorial_bound n hβ
     exact ⟨besselI_recurrence_general n hβ, hU.1, hU.2⟩
-  · intro β hβ
-    exact ⟨summable_cluster_partition 4 (by omega) hβ, summable_cluster_partition 6 (by omega) hβ⟩
+  · intro F β hF hβ
+    exact summable_cluster_partition F hF hβ
   · -- Certify u_1(1) < 1/4 and 2/5 < u_1(2), so u_1(1)^4 < (1/4)^4 = 1/256 < (2/5)^6 = 64/15625 < u_1(2)^6!
     have h1_1 := besselI_enclosure_local 1 4 (β := 1) (q := 1 / 20) (by norm_num) (by norm_num) (by norm_num)
     have h2_1 := besselI_enclosure_local 2 4 (β := 1) (q := 1 / 20) (by norm_num) (by norm_num) (by norm_num)
@@ -1349,7 +1568,7 @@ theorem thm_hhbr_curved_balaban_coercivity_and_paramagnetic_instability :
       0 < c0 - Cpara * eps) ∧
     (∀ {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (B : Matrix (Fin n) (Fin m) ℝ)
       (D Dinv : Matrix (Fin m) (Fin m) ℝ) (lam : ℝ),
-      0 ≤ lam → D * Dinv = 1 → Dinvᵀ = Dinv →
+      0 ≤ lam → D * Dinv = 1 →
       (∀ (x : Fin n → ℝ) (y : Fin m → ℝ),
         lam * (dotProduct x x + dotProduct y y) ≤
           dotProduct x (A.mulVec x) + dotProduct x (B.mulVec y) +
@@ -1377,7 +1596,7 @@ theorem thm_hhbr_curved_balaban_coercivity_and_paramagnetic_instability :
       have := mul_le_mul_of_nonneg_left hVlo hEpsNn
       linarith
     linarith [hH0 x]
-  · intro n m A B D Dinv lam hLam hDDinv hSym hBlock x
+  · intro n m A B D Dinv lam hLam hDDinv hBlock x
     let y : Fin m → ℝ := -(Dinv.mulVec (Bᵀ.mulVec x))
     have hEval := hBlock x y
     have hBy : B.mulVec y = -((B * Dinv * Bᵀ).mulVec x) := by
@@ -1521,16 +1740,12 @@ private theorem four_d_gluing_contraction_derivation
   -- At κ = 2: 367 * 2 = 734; at κ = 4: 367 * 4 = 1468!
   linarith
 
-/-- Exact `D_4` root inner product helper for hyperplane reflection verification. -/
-def d4DotLocal (a b : Fin 24) : ℤ :=
-  ∑ μ : Fin 4, Work.Base.D4.root24 a μ * Work.Base.D4.root24 b μ
-
 /-- **Headline Theorem 5:** Exact doubly-exponential recursive contraction `C Δ_k ≤ (C Δ_0)^(2^k)`
     (converging doubly-exponentially to `0` whenever `C Δ_0 ≤ 1/2`), exact 1D spectral squaring
     `p(2L) ≤ 2 p(L)^2`, first-principles 4D boundary-gluing contraction theorem unifying `734`
     (`κ = 2`, `x ≤ 1/98`) and `1468` (`κ = 4`, `x ≤ 1/196`) via `367 κ`, and exact `D_4` 24-cell
-    site-hyperplane reflection combinatorics (`6` forward links, `12` in-plane links, zero
-    elementary triangles crossing `x_0 = k`, `8` `D_4` sites per `2 ℤ^4` cell).
+    site-hyperplane reflection combinatorics (`6` forward links, `6` backward links, `12` in-plane
+    links, zero elementary triangles crossing `x_0 = k`, `8` `D_4` sites per `2 ℤ^4` cell).
 
     Scope: Complete analytic and combinatorial foundation for 4D recursive purity doubling on both
     `ℤ^4` hypercubes and `D_4` orthogonal 24-cell slabs.
@@ -1553,12 +1768,15 @@ theorem thm_hhbr_recursive_purity_doubling_and_4d_combinatorial_constants :
         q4 ≤ κ * y3 ^ 2 →
         8 * q1 + 4 * q2 + 2 * q3 + q4 ≤ 367 * κ * x ^ 2) ∧
     ((Finset.univ.filter fun a : Fin 24 => Work.Base.D4.root24 a 0 = 1).card = 6 ∧
+     (Finset.univ.filter fun a : Fin 24 => Work.Base.D4.root24 a 0 = -1).card = 6 ∧
      (Finset.univ.filter fun a : Fin 24 => Work.Base.D4.root24 a 0 = 0).card = 12 ∧
+     (Finset.univ.filter fun v : Fin 2 × Fin 2 × Fin 2 × Fin 2 =>
+       (v.1.val + v.2.1.val + v.2.2.1.val + v.2.2.2.val) % 2 = 0).card = 8 ∧
      (∀ a b : Fin 24, d4DotLocal a b = 1 →
        max 0 (max (Work.Base.D4.root24 a 0) (Work.Base.D4.root24 b 0)) -
        min 0 (min (Work.Base.D4.root24 a 0) (Work.Base.D4.root24 b 0)) ≤ 1)) := by
   refine ⟨?_, one_d_purity_squaring_kappa2, ⟨by norm_num, by norm_num, by norm_num,
-    four_d_gluing_contraction_derivation⟩, ⟨by decide, by decide, by decide⟩⟩
+    four_d_gluing_contraction_derivation⟩, ⟨by decide, by decide, by decide, by decide, by decide⟩⟩
   intro C Δ hC hNn hStep
   have hRec := recursive_doubly_exponential_contraction C hC Δ hNn hStep
   refine ⟨hRec, fun hHalf => ?_⟩
@@ -1593,17 +1811,17 @@ theorem thm_hhbr_recursive_purity_doubling_and_4d_combinatorial_constants :
 
 /-! ## Section 6: Intermediate-Coupling Crossover Scope Boundary & Gapless Obstruction -/
 
-/-- **Headline Theorem 6:** Candid scope-boundary and gapless-obstruction theorem:
+/-- **Headline Theorem 6:** All-scale gapless obstruction (with elementary scope-boundary remark):
     1. For the gapless critical countermodel `Δ_crit(n) = 16 log(1 + e^{-1/n}) - log(1 + e^{-2/n})`,
        proves `1 < Δ_crit(n)` (hence `1 < C * Δ_crit(n)`) for EVERY `n ≥ 1` and EVERY `C ≥ 1`,
        proving the purity-doubling criterion rejects gapless theories at every finite scale.
-    2. Proves that certifying strong-coupling contraction (`β ≤ β_strong`), weak-coupling Balaban
-       coercivity (`β ≥ β_weak` with `β_strong < β_weak`), and conditional purity doubling leaves
+    2. Records the elementary interval-separation witness noting that strong-coupling contraction
+       (`β ≤ β_strong`) and weak-coupling coercivity (`β ≥ β_weak` with `β_strong < β_weak`) leave
        every intermediate coupling `β_* ∈ (β_strong, β_weak)` uncertified unless an explicit
        deterministic finite-volume upper bound `C * Δ(n_0; β_*) < 1` is proved.
 
-    Scope: Explicit epistemic separation between proved strong/weak/conditional theorems and the
-    open intermediate-coupling crossover bridge.
+    Scope: Non-trivial all-scale gapless obstruction paired with an explicit epistemic scope
+    boundary (presented as a Remark in the companion preprint).
     Does not prove: A continuum 4D Yang-Mills mass gap. -/
 theorem thm_hhbr_crossover_bridge_scope_boundary_and_gapless_obstruction :
     (∀ (n : ℕ) (C : ℝ), 1 ≤ n → 1 ≤ C →

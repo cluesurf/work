@@ -1,0 +1,794 @@
+{
+  "payload": {
+    "crate_name": "hyperbolic-2systole-coboundary",
+    "mode": "full",
+    "pillar12_balanced_product": {
+      "local_link_coboundary_audits": [
+        {
+          "edges": 6,
+          "exact_coboundary_expansion_gf3": 1.5,
+          "faces": 4,
+          "link_name": "Tetrahedron boundary (Delta^3, 2-sphere)",
+          "vertices": 4
+        },
+        {
+          "edges": 12,
+          "exact_coboundary_expansion_gf3": 0.6666666666666666,
+          "faces": 8,
+          "link_name": "Octahedron facet link of 24-cell (6v, 12e, 8f)",
+          "vertices": 6
+        },
+        {
+          "edges": 9,
+          "exact_coboundary_expansion_gf3": 3.0,
+          "faces": 9,
+          "link_name": "Complete bipartite K_{3,3} 4-cycle link (6v, 9e, 9sq)",
+          "vertices": 6
+        }
+      ],
+      "metabelian_collapse_audit": [
+        {
+          "betti_numbers_gf3": [
+            4,
+            8,
+            4,
+            0,
+            0
+          ],
+          "collapsed_to_weight_4": true,
+          "d1_d2_zero": true,
+          "d2_d3_zero": true,
+          "d3_d4_zero": true,
+          "derived_order_g1": 1,
+          "group_name": "Z_2 x Z_2",
+          "group_order": 4,
+          "hx_hz_t_zero": true,
+          "is_abelian": true,
+          "is_metabelian": true,
+          "logical_k_gf3": 4,
+          "monodromy_order": 1,
+          "num_2cells_n": 64,
+          "second_derived_order_g2": 1,
+          "z_distance_audit": {
+            "certification_method": "exact_disjoint_component_projection_cert_order_1",
+            "certified_exact": true,
+            "distance_lower_bound": 4,
+            "distance_upper_bound": 4
+          }
+        },
+        {
+          "betti_numbers_gf3": [
+            8,
+            16,
+            8,
+            0,
+            0
+          ],
+          "collapsed_to_weight_4": true,
+          "d1_d2_zero": true,
+          "d2_d3_zero": true,
+          "d3_d4_zero": true,
+          "derived_order_g1": 2,
+          "group_name": "Heisenberg_3(Z_2)",
+          "group_order": 8,
+          "hx_hz_t_zero": true,
+          "is_abelian": false,
+          "is_metabelian": true,
+          "logical_k_gf3": 8,
+          "monodromy_order": 1,
+          "num_2cells_n": 128,
+          "second_derived_order_g2": 1,
+          "z_distance_audit": {
+            "certification_method": "exact_disjoint_component_projection_cert_order_1",
+            "certified_exact": true,
+            "distance_lower_bound": 4,
+            "distance_upper_bound": 4
+          }
+        },
+        {
+          "betti_numbers_gf3": [
+            9,
+            18,
+            9,
+            0,
+            0
+          ],
+          "collapsed_to_weight_4": true,
+          "d1_d2_zero": true,
+          "d2_d3_zero": true,
+          "d3_d4_zero": true,
+          "derived_order_g1": 1,
+          "group_name": "Z_3 x Z_3",
+          "group_order": 9,
+          "hx_hz_t_zero": true,
+          "is_abelian": true,
+          "is_metabelian": true,
+          "logical_k_gf3": 9,
+          "monodromy_order": 1,
+          "num_2cells_n": 144,
+          "second_derived_order_g2": 1,
+          "z_distance_audit": {
+            "certification_method": "exact_disjoint_component_projection_cert_order_1",
+            "certified_exact": true,
+            "distance_lower_bound": 4,
+            "distance_upper_bound": 4
+          }
+        },
+        {
+          "betti_numbers_gf3": [
+            27,
+            54,
+            27,
+            0,
+            0
+          ],
+          "collapsed_to_weight_4": true,
+          "d1_d2_zero": true,
+          "d2_d3_zero": true,
+          "d3_d4_zero": true,
+          "derived_order_g1": 3,
+          "group_name": "Heisenberg_3(Z_3)",
+          "group_order": 27,
+          "hx_hz_t_zero": true,
+          "is_abelian": false,
+          "is_metabelian": true,
+          "logical_k_gf3": 27,
+          "monodromy_order": 1,
+          "num_2cells_n": 432,
+          "second_derived_order_g2": 1,
+          "z_distance_audit": {
+            "certification_method": "exact_disjoint_component_projection_cert_order_1",
+            "certified_exact": true,
+            "distance_lower_bound": 4,
+            "distance_upper_bound": 4
+          }
+        },
+        {
+          "betti_numbers_gf3": [
+            12,
+            24,
+            12,
+            0,
+            0
+          ],
+          "collapsed_to_weight_4": false,
+          "d1_d2_zero": true,
+          "d2_d3_zero": true,
+          "d3_d4_zero": true,
+          "derived_order_g1": 12,
+          "group_name": "S_4",
+          "group_order": 24,
+          "hx_hz_t_zero": true,
+          "is_abelian": false,
+          "is_metabelian": false,
+          "logical_k_gf3": 12,
+          "monodromy_order": 2,
+          "num_2cells_n": 384,
+          "second_derived_order_g2": 4,
+          "z_distance_audit": {
+            "certification_method": "exact_disjoint_component_projection_cert_order_2",
+            "certified_exact": true,
+            "distance_lower_bound": 8,
+            "distance_upper_bound": 8
+          }
+        },
+        {
+          "betti_numbers_gf3": [
+            12,
+            24,
+            12,
+            0,
+            0
+          ],
+          "collapsed_to_weight_4": false,
+          "d1_d2_zero": true,
+          "d2_d3_zero": true,
+          "d3_d4_zero": true,
+          "derived_order_g1": 8,
+          "group_name": "SL(2, F_3)",
+          "group_order": 24,
+          "hx_hz_t_zero": true,
+          "is_abelian": false,
+          "is_metabelian": false,
+          "logical_k_gf3": 12,
+          "monodromy_order": 2,
+          "num_2cells_n": 384,
+          "second_derived_order_g2": 2,
+          "z_distance_audit": {
+            "certification_method": "exact_disjoint_component_projection_cert_order_2",
+            "certified_exact": true,
+            "distance_lower_bound": 8,
+            "distance_upper_bound": 8
+          }
+        },
+        {
+          "betti_numbers_gf3": [
+            12,
+            24,
+            12,
+            0,
+            0
+          ],
+          "collapsed_to_weight_4": false,
+          "d1_d2_zero": true,
+          "d2_d3_zero": true,
+          "d3_d4_zero": true,
+          "derived_order_g1": 60,
+          "group_name": "PSL(2, Z[phi]/(2)) ~= A_5",
+          "group_order": 60,
+          "hx_hz_t_zero": true,
+          "is_abelian": false,
+          "is_metabelian": false,
+          "logical_k_gf3": 12,
+          "monodromy_order": 5,
+          "num_2cells_n": 960,
+          "second_derived_order_g2": 60,
+          "z_distance_audit": {
+            "certification_method": "exact_disjoint_component_projection_cert_order_5",
+            "certified_exact": true,
+            "distance_lower_bound": 20,
+            "distance_upper_bound": 20
+          }
+        }
+      ],
+      "qutrit_4complex_codes": [
+        {
+          "betti_numbers_gf3": [
+            1,
+            4,
+            6,
+            4,
+            1
+          ],
+          "cayley_degree": 4,
+          "cayley_spectral_gap": 2.0,
+          "cell_counts": [
+            16,
+            64,
+            96,
+            64,
+            16
+          ],
+          "code_name": "4D Toric Code T^4_2 (GF(3))",
+          "d1_d2_zero": true,
+          "d2_d3_zero": true,
+          "d3_d4_zero": true,
+          "family": "Euclidean 4-torus baseline",
+          "group_name": "Z_2^4",
+          "group_order": 16,
+          "hx_hz_t_zero": true,
+          "hx_max_weight": 6,
+          "hz_max_weight": 6,
+          "is_metabelian": true,
+          "k_logical_qutrits": 6,
+          "n_qutrits": 96,
+          "rate_k_over_n": 0.0625,
+          "single_shot": {
+            "exact_tested_error_weights": "exact_all_weight_1_and_2",
+            "min_weight1_x_syndrome_weight": 4,
+            "min_weight1_z_syndrome_weight": 4,
+            "mx_hx_zero": true,
+            "mz_hz_zero": true,
+            "small_error_x_confinement_ratio_w1_w2": 2.0,
+            "small_error_z_confinement_ratio_w1_w2": 2.0,
+            "x_meta_weight_max": 8,
+            "z_meta_weight_max": 8
+          },
+          "x_distance_audit": {
+            "certification_method": "exhaustive_low_weight_plus_rep_match_4",
+            "certified_exact": true,
+            "distance_lower_bound": 4,
+            "distance_upper_bound": 4
+          },
+          "z_distance_audit": {
+            "certification_method": "exhaustive_low_weight_plus_rep_match_4",
+            "certified_exact": true,
+            "distance_lower_bound": 4,
+            "distance_upper_bound": 4
+          }
+        },
+        {
+          "betti_numbers_gf3": [
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "cayley_degree": 0,
+          "cayley_spectral_gap": 0.0,
+          "cell_counts": [
+            36,
+            156,
+            241,
+            156,
+            36
+          ],
+          "code_name": "4D Homological Product (Rep_3)^4 (GF(3))",
+          "d1_d2_zero": true,
+          "d2_d3_zero": true,
+          "d3_d4_zero": true,
+          "family": "4D homological product (Kunneth d = d1*d2 = 9)",
+          "group_name": "Trivial (tensor product)",
+          "group_order": 1,
+          "hx_hz_t_zero": true,
+          "hx_max_weight": 6,
+          "hz_max_weight": 6,
+          "is_metabelian": true,
+          "k_logical_qutrits": 1,
+          "n_qutrits": 241,
+          "rate_k_over_n": 0.004149377593360996,
+          "single_shot": {
+            "exact_tested_error_weights": "exact_all_weight_1_and_all_overlapping_weight_2_pairs",
+            "min_weight1_x_syndrome_weight": 2,
+            "min_weight1_z_syndrome_weight": 2,
+            "mx_hx_zero": true,
+            "mz_hz_zero": true,
+            "small_error_x_confinement_ratio_w1_w2": 1.5,
+            "small_error_z_confinement_ratio_w1_w2": 1.5,
+            "x_meta_weight_max": 8,
+            "z_meta_weight_max": 8
+          },
+          "x_distance_audit": {
+            "certification_method": "kunneth_product_d1_3_times_d2_3_and_rep_upper_9",
+            "certified_exact": true,
+            "distance_lower_bound": 9,
+            "distance_upper_bound": 9
+          },
+          "z_distance_audit": {
+            "certification_method": "kunneth_product_d1_3_times_d2_3_and_rep_upper_9",
+            "certified_exact": true,
+            "distance_lower_bound": 9,
+            "distance_upper_bound": 9
+          }
+        },
+        {
+          "betti_numbers_gf3": [
+            0,
+            0,
+            16,
+            0,
+            0
+          ],
+          "cayley_degree": 0,
+          "cayley_spectral_gap": 0.0,
+          "cell_counts": [
+            64,
+            320,
+            528,
+            320,
+            64
+          ],
+          "code_name": "4D Homological Product (Tetracode [4,2,3]_3)^4",
+          "d1_d2_zero": true,
+          "d2_d3_zero": true,
+          "d3_d4_zero": true,
+          "family": "4D homological product (Kunneth k = 4*4 = 16, d = 9)",
+          "group_name": "Trivial (tensor product)",
+          "group_order": 1,
+          "hx_hz_t_zero": true,
+          "hx_max_weight": 8,
+          "hz_max_weight": 8,
+          "is_metabelian": true,
+          "k_logical_qutrits": 16,
+          "n_qutrits": 528,
+          "rate_k_over_n": 0.030303030303030304,
+          "single_shot": {
+            "exact_tested_error_weights": "exact_all_weight_1_and_all_overlapping_weight_2_pairs",
+            "min_weight1_x_syndrome_weight": 2,
+            "min_weight1_z_syndrome_weight": 2,
+            "mx_hx_zero": true,
+            "mz_hz_zero": true,
+            "small_error_x_confinement_ratio_w1_w2": 1.5,
+            "small_error_z_confinement_ratio_w1_w2": 1.5,
+            "x_meta_weight_max": 10,
+            "z_meta_weight_max": 10
+          },
+          "x_distance_audit": {
+            "certification_method": "kunneth_product_d1_3_times_d2_3_and_rep_upper_9",
+            "certified_exact": true,
+            "distance_lower_bound": 9,
+            "distance_upper_bound": 9
+          },
+          "z_distance_audit": {
+            "certification_method": "kunneth_product_d1_3_times_d2_3_and_rep_upper_9",
+            "certified_exact": true,
+            "distance_lower_bound": 9,
+            "distance_upper_bound": 9
+          }
+        },
+        {
+          "betti_numbers_gf3": [
+            1,
+            2,
+            10,
+            18,
+            9
+          ],
+          "cayley_degree": 4,
+          "cayley_spectral_gap": 1.0,
+          "cell_counts": [
+            24,
+            96,
+            144,
+            96,
+            24
+          ],
+          "code_name": "Balanced Product 4-Complex over S_4 (GF(3))",
+          "d1_d2_zero": true,
+          "d2_d3_zero": true,
+          "d3_d4_zero": true,
+          "family": "Non-abelian balanced-product 4-complex (Fox calculus)",
+          "group_name": "S_4",
+          "group_order": 24,
+          "hx_hz_t_zero": true,
+          "hx_max_weight": 8,
+          "hz_max_weight": 10,
+          "is_metabelian": false,
+          "k_logical_qutrits": 10,
+          "n_qutrits": 144,
+          "rate_k_over_n": 0.06944444444444445,
+          "single_shot": {
+            "exact_tested_error_weights": "exact_all_weight_1_and_2",
+            "min_weight1_x_syndrome_weight": 4,
+            "min_weight1_z_syndrome_weight": 4,
+            "mx_hx_zero": true,
+            "mz_hz_zero": true,
+            "small_error_x_confinement_ratio_w1_w2": 2.0,
+            "small_error_z_confinement_ratio_w1_w2": 2.0,
+            "x_meta_weight_max": 8,
+            "z_meta_weight_max": 12
+          },
+          "x_distance_audit": {
+            "certification_method": "exhaustive_low_weight_plus_rep_match_4",
+            "certified_exact": true,
+            "distance_lower_bound": 4,
+            "distance_upper_bound": 4
+          },
+          "z_distance_audit": {
+            "certification_method": "exhaustive_low_weight_plus_rep_match_3",
+            "certified_exact": true,
+            "distance_lower_bound": 3,
+            "distance_upper_bound": 3
+          }
+        },
+        {
+          "betti_numbers_gf3": [
+            1,
+            2,
+            17,
+            32,
+            16
+          ],
+          "cayley_degree": 4,
+          "cayley_spectral_gap": 1.2679491924311206,
+          "cell_counts": [
+            24,
+            96,
+            144,
+            96,
+            24
+          ],
+          "code_name": "Balanced Product 4-Complex over SL(2, F_3) (GF(3))",
+          "d1_d2_zero": true,
+          "d2_d3_zero": true,
+          "d3_d4_zero": true,
+          "family": "Non-abelian balanced-product 4-complex (Fox calculus)",
+          "group_name": "SL(2, F_3)",
+          "group_order": 24,
+          "hx_hz_t_zero": true,
+          "hx_max_weight": 8,
+          "hz_max_weight": 10,
+          "is_metabelian": false,
+          "k_logical_qutrits": 17,
+          "n_qutrits": 144,
+          "rate_k_over_n": 0.11805555555555555,
+          "single_shot": {
+            "exact_tested_error_weights": "exact_all_weight_1_and_2",
+            "min_weight1_x_syndrome_weight": 4,
+            "min_weight1_z_syndrome_weight": 4,
+            "mx_hx_zero": true,
+            "mz_hz_zero": true,
+            "small_error_x_confinement_ratio_w1_w2": 2.0,
+            "small_error_z_confinement_ratio_w1_w2": 3.0,
+            "x_meta_weight_max": 8,
+            "z_meta_weight_max": 16
+          },
+          "x_distance_audit": {
+            "certification_method": "exhaustive_low_weight_plus_rep_match_2",
+            "certified_exact": true,
+            "distance_lower_bound": 2,
+            "distance_upper_bound": 2
+          },
+          "z_distance_audit": {
+            "certification_method": "exact_lower_weight_scan_to_3_and_coset_reduced_upper_bound",
+            "certified_exact": false,
+            "distance_lower_bound": 4,
+            "distance_upper_bound": 13
+          }
+        },
+        {
+          "betti_numbers_gf3": [
+            1,
+            2,
+            25,
+            48,
+            24
+          ],
+          "cayley_degree": 4,
+          "cayley_spectral_gap": 0.7639320225002031,
+          "cell_counts": [
+            60,
+            240,
+            360,
+            240,
+            60
+          ],
+          "code_name": "Balanced Product 4-Complex over PSL(2, Z[phi]/(2)) (GF(3))",
+          "d1_d2_zero": true,
+          "d2_d3_zero": true,
+          "d3_d4_zero": true,
+          "family": "Non-abelian balanced-product 4-complex (Fox calculus)",
+          "group_name": "PSL(2, Z[phi]/(2)) ~= A_5",
+          "group_order": 60,
+          "hx_hz_t_zero": true,
+          "hx_max_weight": 9,
+          "hz_max_weight": 12,
+          "is_metabelian": false,
+          "k_logical_qutrits": 25,
+          "n_qutrits": 360,
+          "rate_k_over_n": 0.06944444444444445,
+          "single_shot": {
+            "exact_tested_error_weights": "exact_all_weight_1_and_all_overlapping_weight_2_pairs",
+            "min_weight1_x_syndrome_weight": 4,
+            "min_weight1_z_syndrome_weight": 4,
+            "mx_hx_zero": true,
+            "mz_hz_zero": true,
+            "small_error_x_confinement_ratio_w1_w2": 2.0,
+            "small_error_z_confinement_ratio_w1_w2": 2.0,
+            "x_meta_weight_max": 8,
+            "z_meta_weight_max": 14
+          },
+          "x_distance_audit": {
+            "certification_method": "exact_lower_weight_scan_to_2_and_coset_reduced_upper_bound",
+            "certified_exact": false,
+            "distance_lower_bound": 3,
+            "distance_upper_bound": 6
+          },
+          "z_distance_audit": {
+            "certification_method": "exact_lower_weight_scan_to_2_and_coset_reduced_upper_bound",
+            "certified_exact": false,
+            "distance_lower_bound": 3,
+            "distance_upper_bound": 5
+          }
+        }
+      ]
+    },
+    "pillar3_kikuchi_potts": {
+      "coxeter_geometry": {
+        "exact_saw_counts_1_to_6": [
+          24,
+          552,
+          12696,
+          291816,
+          6707544,
+          154171752
+        ],
+        "exact_shell_counts_0_to_8": [
+          1,
+          24,
+          456,
+          8376,
+          153192,
+          2800344,
+          51187080,
+          935634552,
+          17102192424
+        ],
+        "exact_simple_4cycles_at_origin": 192,
+        "exact_simple_6cycles_at_origin": 4608,
+        "exact_volume_growth_rate": 18.278707774365984,
+        "facet_count": 24,
+        "orthogonal_pairs_per_facet": 8,
+        "reciprocal_poincare_coeffs": [
+          1,
+          -21,
+          51,
+          -23
+        ],
+        "t_no4_6_perron_eigenvalue": 22.985347986442783,
+        "t_no4_perron_eigenvalue": 22.985515628533435,
+        "t_no4_rational_cert_bound": 22.987,
+        "total_2faces_4cycles_per_cell": 96,
+        "total_3cliques_edges_per_cell": 96,
+        "total_4cliques": 0
+      },
+      "critical_brackets": [
+        {
+          "bethe_coexistence_beta_c": 0.04350568849481488,
+          "bethe_spinodal_beta_c": 0.04350568849481488,
+          "bethe_uniqueness_beta_c": 0.04350568849481488,
+          "cvm_minus_bethe_spinodal": 0.0,
+          "degree_z": 24,
+          "hamiltonian_convention": "-beta H = beta sum_<ij> sigma_i sigma_j, sigma in {-1,+1}",
+          "kikuchi_cvm_is_rigorous_bound": true,
+          "kikuchi_cvm_max_consistency_residual": 0.0,
+          "kikuchi_plaquette_cvm_beta_c": 0.04350568849481488,
+          "lattice": "Bethe tree T_24 (loopless)",
+          "model": "Ising (q=2)",
+          "rigorous_dobrushin_uniq_lower_beta": 0.04169080446952553,
+          "rigorous_gks_tree_upper_beta": 0.04350568849481488,
+          "rigorous_saw_chi_lower_beta": 0.04350568849481488,
+          "squares_per_edge_te": 0,
+          "squares_per_site": 0,
+          "states_q": 2
+        },
+        {
+          "bethe_coexistence_beta_c": 0.04350568849481488,
+          "bethe_spinodal_beta_c": 0.04350568849481488,
+          "bethe_uniqueness_beta_c": 0.04350568849481488,
+          "cvm_minus_bethe_spinodal": 0.000029835430600054502,
+          "degree_z": 24,
+          "hamiltonian_convention": "-beta H = beta sum_<ij> sigma_i sigma_j, sigma in {-1,+1}",
+          "kikuchi_cvm_is_rigorous_bound": false,
+          "kikuchi_cvm_max_consistency_residual": 9.936496070395151e-15,
+          "kikuchi_plaquette_cvm_beta_c": 0.04353552392541493,
+          "lattice": "{3,4,3,4} hyperbolic 24-cell",
+          "model": "Ising (q=2)",
+          "rigorous_dobrushin_uniq_lower_beta": 0.04169080446952553,
+          "rigorous_gks_tree_upper_beta": 0.054763141890726674,
+          "rigorous_saw_chi_lower_beta": 0.04353345624328042,
+          "squares_per_edge_te": 8,
+          "squares_per_site": 96,
+          "states_q": 2
+        },
+        {
+          "bethe_coexistence_beta_c": 0.14384103622589045,
+          "bethe_spinodal_beta_c": 0.14384103622589045,
+          "bethe_uniqueness_beta_c": 0.14384103622589045,
+          "cvm_minus_bethe_spinodal": 0.004192382485387003,
+          "degree_z": 8,
+          "hamiltonian_convention": "-beta H = beta sum_<ij> sigma_i sigma_j, sigma in {-1,+1}",
+          "kikuchi_cvm_is_rigorous_bound": false,
+          "kikuchi_cvm_max_consistency_residual": 9.880984919163893e-15,
+          "kikuchi_plaquette_cvm_beta_c": 0.14803341871127745,
+          "lattice": "Z^4 (4D hypercubic)",
+          "model": "Ising (q=2)",
+          "rigorous_dobrushin_uniq_lower_beta": 0.12565721414045303,
+          "rigorous_gks_tree_upper_beta": 0.44068679350977147,
+          "rigorous_saw_chi_lower_beta": 0.14613412177422067,
+          "squares_per_edge_te": 6,
+          "squares_per_site": 24,
+          "states_q": 2
+        },
+        {
+          "bethe_coexistence_beta_c": 0.11906665561028101,
+          "bethe_spinodal_beta_c": 0.1278333715098848,
+          "bethe_uniqueness_beta_c": 0.11801372662980891,
+          "cvm_minus_bethe_spinodal": -0.008766715899603789,
+          "degree_z": 24,
+          "hamiltonian_convention": "-beta H = beta sum_<ij> delta(s_i, s_j), s in {0,1,2}",
+          "kikuchi_cvm_is_rigorous_bound": true,
+          "kikuchi_cvm_max_consistency_residual": 0.0,
+          "kikuchi_plaquette_cvm_beta_c": 0.11906665561028101,
+          "lattice": "Bethe tree T_24 (loopless)",
+          "model": "Potts (q=3)",
+          "rigorous_dobrushin_uniq_lower_beta": 0.08338160893905106,
+          "rigorous_gks_tree_upper_beta": 0.1278333715098848,
+          "rigorous_saw_chi_lower_beta": 0.04445176257083381,
+          "squares_per_edge_te": 0,
+          "squares_per_site": 0,
+          "states_q": 3
+        },
+        {
+          "bethe_coexistence_beta_c": 0.11906665561028101,
+          "bethe_spinodal_beta_c": 0.1278333715098848,
+          "bethe_uniqueness_beta_c": 0.11801372662980891,
+          "cvm_minus_bethe_spinodal": -0.008734405805705586,
+          "degree_z": 24,
+          "hamiltonian_convention": "-beta H = beta sum_<ij> delta(s_i, s_j), s in {0,1,2}",
+          "kikuchi_cvm_is_rigorous_bound": false,
+          "kikuchi_cvm_max_consistency_residual": 8.604228440844963e-15,
+          "kikuchi_plaquette_cvm_beta_c": 0.11909896570417922,
+          "lattice": "{3,4,3,4} hyperbolic 24-cell",
+          "model": "Potts (q=3)",
+          "rigorous_dobrushin_uniq_lower_beta": 0.08338160893905106,
+          "rigorous_gks_tree_upper_beta": 0.16009647847651895,
+          "rigorous_saw_chi_lower_beta": 0.044480737997505765,
+          "squares_per_edge_te": 8,
+          "squares_per_site": 96,
+          "states_q": 3
+        },
+        {
+          "bethe_coexistence_beta_c": 0.383029434869809,
+          "bethe_spinodal_beta_c": 0.4054651081081644,
+          "bethe_uniqueness_beta_c": 0.3802756528941399,
+          "cvm_minus_bethe_spinodal": -0.017921433326596903,
+          "degree_z": 8,
+          "hamiltonian_convention": "-beta H = beta sum_<ij> delta(s_i, s_j), s in {0,1,2}",
+          "kikuchi_cvm_is_rigorous_bound": false,
+          "kikuchi_cvm_max_consistency_residual": 9.020562075079397e-15,
+          "kikuchi_plaquette_cvm_beta_c": 0.3875436747815675,
+          "lattice": "Z^4 (4D hypercubic)",
+          "model": "Potts (q=3)",
+          "rigorous_dobrushin_uniq_lower_beta": 0.25131442828090605,
+          "rigorous_gks_tree_upper_beta": 1.005052538742381,
+          "rigorous_saw_chi_lower_beta": 0.15677392392592088,
+          "squares_per_edge_te": 6,
+          "squares_per_site": 24,
+          "states_q": 3
+        }
+      ],
+      "high_temperature_saw_series": [
+        {
+          "chi_saw_upper_3434_at_beta_004": 1.9594883274679256,
+          "chi_tree_at_beta_004": 1.9594883274679256,
+          "nbw_count_bethe24": 24,
+          "order_n": 1,
+          "ratio_saw_over_bethe": 1.0,
+          "saw_count_3434": 24
+        },
+        {
+          "chi_saw_upper_3434_at_beta_004": 2.84174710090899,
+          "chi_tree_at_beta_004": 2.84174710090899,
+          "nbw_count_bethe24": 552,
+          "order_n": 2,
+          "ratio_saw_over_bethe": 1.0,
+          "saw_count_3434": 552
+        },
+        {
+          "chi_saw_upper_3434_at_beta_004": 3.6529925543767403,
+          "chi_tree_at_beta_004": 3.6529925543767403,
+          "nbw_count_bethe24": 12696,
+          "order_n": 3,
+          "ratio_saw_over_bethe": 1.0,
+          "saw_count_3434": 12696
+        },
+        {
+          "chi_saw_upper_3434_at_beta_004": 4.398450102120254,
+          "chi_tree_at_beta_004": 4.398940575052399,
+          "nbw_count_bethe24": 292008,
+          "order_n": 4,
+          "ratio_saw_over_bethe": 0.999342483767568,
+          "saw_count_3434": 291816
+        },
+        {
+          "chi_saw_upper_3434_at_beta_004": 5.0834741226840165,
+          "chi_tree_at_beta_004": 5.08484697634116,
+          "nbw_count_bethe24": 6716184,
+          "order_n": 5,
+          "ratio_saw_over_bethe": 0.9987135551974157,
+          "saw_count_3434": 6707544
+        },
+        {
+          "chi_saw_upper_3434_at_beta_004": 5.71294484032726,
+          "chi_tree_at_beta_004": 5.715544529372752,
+          "nbw_count_bethe24": 154472232,
+          "order_n": 6,
+          "ratio_saw_over_bethe": 0.9980547960231454,
+          "saw_count_3434": 154171752
+        }
+      ],
+      "z2_ising_kikuchi_validation": {
+        "bethe_coexistence_beta_c": 0.34657359027997264,
+        "bethe_spinodal_beta_c": 0.34657359027997264,
+        "bethe_uniqueness_beta_c": 0.34657359027997264,
+        "cvm_minus_bethe_spinodal": 0.06568436595760524,
+        "degree_z": 4,
+        "hamiltonian_convention": "-beta H = beta sum_<ij> sigma_i sigma_j, sigma in {-1,+1}",
+        "kikuchi_cvm_is_rigorous_bound": false,
+        "kikuchi_cvm_max_consistency_residual": 9.006684287271582e-15,
+        "kikuchi_plaquette_cvm_beta_c": 0.4122579562375779,
+        "lattice": "Z^2 (2D square)",
+        "model": "Ising (q=2) validation",
+        "rigorous_dobrushin_uniq_lower_beta": 0.2554128118829953,
+        "rigorous_gks_tree_upper_beta": 0.44068679350977147,
+        "rigorous_saw_chi_lower_beta": 0.39895244593886703,
+        "squares_per_edge_te": 2,
+        "squares_per_site": 4,
+        "states_q": 2
+      }
+    }
+  },
+  "payload_sha256": "693e1f753e4e986b3757a20c387d640097379d5d1dc98229119c3a59a9ffdbaf"
+}

@@ -118,20 +118,9 @@ pub fn a4_cayley_unitary() -> DMatrix<Complex<f64>> {
 }
 
 /// Exact `2T = SL(2, 3)` Cayley-Laplacian unitary `U_Cay(2T)` built from the 8 order-6 Hurwitz
-/// units `{q in 2T : Re(q) = +1/2}` (`q^3 = -1`).
+/// units `{q in 2T : Re(q) = +1/2}` (`q^3 = -1`) directly in the `hurwitz_2t_24` indexing.
 pub fn t2_cayley_unitary() -> DMatrix<Complex<f64>> {
     let units = hurwitz_2t_24();
-    let find_idx = |target: base::quat::Quat| -> usize {
-        units
-            .iter()
-            .position(|u| {
-                (u.w - target.w).abs() < 1e-12
-                    && (u.x - target.x).abs() < 1e-12
-                    && (u.y - target.y).abs() < 1e-12
-                    && (u.z - target.z).abs() < 1e-12
-            })
-            .expect("2T closure")
-    };
     let mut h_mat = DMatrix::<Complex<f64>>::identity(24, 24);
     for g in 0..24 {
         let g_inv = units[g].conj();
@@ -143,7 +132,6 @@ pub fn t2_cayley_unitary() -> DMatrix<Complex<f64>> {
             }
         }
     }
-    let _ = find_idx;
     let id = DMatrix::<Complex<f64>>::identity(24, 24);
     let i_unit = Complex::new(0.0, 1.0);
     let numer = &id - &h_mat * i_unit;
@@ -453,7 +441,7 @@ pub fn run_pillar1_unitary_clocks(fixed_sync_d4_splitting: f64) -> Pillar1Unitar
 }
 
 // ============================================================================
-// Pillar 2: 4D Brillouin-Zone 1-Loop Radiative Speed Splitting (`D_4` vs `Z^4`)
+// Pillar 2: 4D Brillouin-Zone 1-Loop Pseudoscalar (gamma_5) Fermion Bubble (`D_4` vs `Z^4`)
 // ============================================================================
 
 #[derive(Debug, Clone, Copy)]
@@ -466,13 +454,16 @@ pub enum LatticeKind {
 pub enum WilsonMode {
     /// Isotropic 4D Euclidean Wilson term (zero-control: `|Delta c / c| = 0` identically).
     EuclideanIsotropic,
-    /// Fixed synchronous clock (`O_h x Z_t` foliation): spatial-only Wilson term along `u = e_0`.
-    SynchronousSpatialOnly,
+    /// Fixed synchronous foliation (`O_h x Z_t`) with matched continuum quadratic Wilson
+    /// coefficients `r_0 = 1/2`, `r_s = 1` (anisotropy `r_s - r_0 = 1/2`, zero temporal doublers)
+    /// identically on both `Z^4` and `D_4`.
+    SynchronousMatched,
 }
 
-/// Evaluates the exact 4D Brillouin-zone 1-loop fermion polarization integral `Pi(k)` on `Z^4`
-/// or `D_4` at midpoint mesh resolution `n_q^4` with bare mass `mass`, Wilson parameter `r_w`,
-/// and optional inhomogeneous domain momentum shift `q_shift` along axis `1`.
+/// Evaluates the exact 4D Brillouin-zone 1-loop Euclidean pseudoscalar (`gamma_5`) fermion
+/// polarization bubble `Pi_P(k) = e^2 int Tr[S^dag(q) S(q + k)]` on `Z^4` or `D_4` at midpoint
+/// mesh resolution `n_q^4` with bare mass `mass`, Wilson parameter `r_w`, and optional axial
+/// Wilson-term phase-gradient shift `q_shift` along axis `1`.
 pub fn lattice_one_loop_pi(
     kind: LatticeKind,
     mode: WilsonMode,
@@ -550,7 +541,8 @@ fn lattice_dirac_symbol(
                 + 2.0 * (1.0 - q[3].cos());
             let lap = match mode {
                 WilsonMode::EuclideanIsotropic => 2.0 * (1.0 - q[0].cos()) + lap_sp,
-                WilsonMode::SynchronousSpatialOnly => lap_sp,
+                // Matched continuum quadratic Wilson anisotropy: r_0 = 1/2, r_s = 1 (zero doublers).
+                WilsonMode::SynchronousMatched => 1.0 * (1.0 - q[0].cos()) + lap_sp,
             };
             (k_vec, mass + 0.5 * r_w * lap)
         }
@@ -570,17 +562,21 @@ fn lattice_dirac_symbol(
                 k_vec[3] += r3 * s;
                 let dot_w = r0 * q[0] + r1 * (q[1] + q_shift) + r2 * q[2] + r3 * q[3];
                 let c = 1.0 - dot_w.cos();
-                match mode {
-                    WilsonMode::EuclideanIsotropic => {
-                        lap += c / 3.0;
+                let w_r = match mode {
+                    WilsonMode::EuclideanIsotropic => 1.0,
+                    // Matched continuum quadratic Wilson anisotropy: w_mix = 1/2 on the 6 mixed
+                    // temporal roots (r_0 != 0) and w_sp = 5/4 on the 6 purely spatial roots
+                    // (r_0 = 0), yielding exact r_0 = 1/2 and r_s = (1/2 + 2*5/4)/3 = 1 with all
+                    // weights strictly positive (zero Brillouin-zone doublers).
+                    WilsonMode::SynchronousMatched => {
+                        if r[0] == 0 {
+                            1.25
+                        } else {
+                            0.5
+                        }
                     }
-                    WilsonMode::SynchronousSpatialOnly => {
-                        // Project out the temporal axis `u = e_0`: purely spatial roots have
-                        // `r_0 = 0` (`|r_perp|^2 / 2 = 1`), mixed roots have `|r_perp|^2 / 2 = 1/2`.
-                        let w_sp = (r1 * r1 + r2 * r2 + r3 * r3) * 0.5;
-                        lap += (w_sp * c) / 3.0;
-                    }
-                }
+                };
+                lap += (w_r * c) / 3.0;
             }
             for item in &mut k_vec {
                 *item /= 6.0;
@@ -631,7 +627,9 @@ fn compute_radiative_splitting(
                                 WilsonMode::EuclideanIsotropic => {
                                     (2.0 * (1.0 - q0.cos()) + lap_sp, r_w * q0.sin())
                                 }
-                                WilsonMode::SynchronousSpatialOnly => (lap_sp, 0.0),
+                                WilsonMode::SynchronousMatched => {
+                                    (1.0 * (1.0 - q0.cos()) + lap_sp, 0.5 * r_w * q0.sin())
+                                }
                             };
                             let dm1 = r_w * (q1 + q_shift).sin();
                             let m = mass + 0.5 * r_w * lap;
@@ -676,8 +674,12 @@ fn compute_radiative_splitting(
                                 let sw = dot_w.sin();
                                 let w_r = match mode {
                                     WilsonMode::EuclideanIsotropic => 1.0,
-                                    WilsonMode::SynchronousSpatialOnly => {
-                                        (r1 * r1 + r2 * r2 + r3 * r3) * 0.5
+                                    WilsonMode::SynchronousMatched => {
+                                        if r[0] == 0 {
+                                            1.25
+                                        } else {
+                                            0.5
+                                        }
                                     }
                                 };
                                 lap += (w_r * cw) / 3.0;
@@ -796,7 +798,7 @@ pub fn run_pillar2_radiative_splitting(smoke: bool) -> Pillar2RadiativeSplitting
     );
     let (d4_z00, d4_z11, d4_sync) = compute_radiative_splitting(
         LatticeKind::D4,
-        WilsonMode::SynchronousSpatialOnly,
+        WilsonMode::SynchronousMatched,
         n_q,
         mass,
         r_w,
@@ -804,7 +806,7 @@ pub fn run_pillar2_radiative_splitting(smoke: bool) -> Pillar2RadiativeSplitting
     );
     let (z4_z00, z4_z11, z4_sync) = compute_radiative_splitting(
         LatticeKind::Z4,
-        WilsonMode::SynchronousSpatialOnly,
+        WilsonMode::SynchronousMatched,
         n_q,
         mass,
         r_w,
@@ -874,26 +876,28 @@ pub fn run_pillar2_radiative_splitting(smoke: bool) -> Pillar2RadiativeSplitting
         &regime_rows.iter().map(|r| r.d4_stochastic_rms).collect::<Vec<_>>(),
     );
 
-    // Spatially inhomogeneous local clock domains: smooth modulation q_dom = 2 pi / L_dom
-    // vs sharp 1-cell domain walls (wall bond fraction 2 / L_dom).
-    // Even-symmetrized 1-loop self-energy shift |Delta c/c|(q_dom) - |Delta c/c|(0) scales strictly as O(1/L_dom^2)!
+    // Spatially inhomogeneous smooth axial Wilson-term phase-gradient sweep q_dom = 2 pi / L_dom
+    // applied to the isotropic uniform-clock baseline: measures the even-symmetrized axial
+    // kinetic self-energy shift (1/2) |(Z_11(+q_dom) + Z_11(-q_dom))/2 - Z_11(0)| (matching
+    // Theorem 3(2)'s reflection-symmetric self-energy symbol S(q_dom)), contrasted against the
+    // analytical sharp-wall volume-fraction scaling 2 / L_dom.
     let domain_sizes: &[usize] = if smoke {
         &[8, 16, 32, 64]
     } else {
         &[8, 12, 16, 24, 32, 48, 64]
     };
     let n_q_dom = if smoke { 10 } else { 14 };
-    let (_, _, d4_base_dom) = compute_radiative_splitting(
+    let (_, d4_z11_0, _) = compute_radiative_splitting(
         LatticeKind::D4,
-        WilsonMode::SynchronousSpatialOnly,
+        WilsonMode::EuclideanIsotropic,
         n_q_dom,
         mass,
         r_w,
         0.0,
     );
-    let (_, _, z4_base_dom) = compute_radiative_splitting(
+    let (_, z4_z11_0, _) = compute_radiative_splitting(
         LatticeKind::Z4,
-        WilsonMode::SynchronousSpatialOnly,
+        WilsonMode::EuclideanIsotropic,
         n_q_dom,
         mass,
         r_w,
@@ -902,40 +906,40 @@ pub fn run_pillar2_radiative_splitting(smoke: bool) -> Pillar2RadiativeSplitting
     let mut domain_rows = Vec::with_capacity(domain_sizes.len());
     for &l_dom in domain_sizes {
         let q_dom = 2.0 * PI / (l_dom as f64);
-        let (_, _, d4_p) = compute_radiative_splitting(
+        let (_, d4_p, _) = compute_radiative_splitting(
             LatticeKind::D4,
-            WilsonMode::SynchronousSpatialOnly,
+            WilsonMode::EuclideanIsotropic,
             n_q_dom,
             mass,
             r_w,
             q_dom,
         );
-        let (_, _, d4_m) = compute_radiative_splitting(
+        let (_, d4_m, _) = compute_radiative_splitting(
             LatticeKind::D4,
-            WilsonMode::SynchronousSpatialOnly,
+            WilsonMode::EuclideanIsotropic,
             n_q_dom,
             mass,
             r_w,
             -q_dom,
         );
-        let (_, _, z4_p) = compute_radiative_splitting(
+        let (_, z4_p, _) = compute_radiative_splitting(
             LatticeKind::Z4,
-            WilsonMode::SynchronousSpatialOnly,
+            WilsonMode::EuclideanIsotropic,
             n_q_dom,
             mass,
             r_w,
             q_dom,
         );
-        let (_, _, z4_m) = compute_radiative_splitting(
+        let (_, z4_m, _) = compute_radiative_splitting(
             LatticeKind::Z4,
-            WilsonMode::SynchronousSpatialOnly,
+            WilsonMode::EuclideanIsotropic,
             n_q_dom,
             mass,
             r_w,
             -q_dom,
         );
-        let d4_smooth = (0.5 * (d4_p + d4_m) - d4_base_dom).abs();
-        let z4_smooth = (0.5 * (z4_p + z4_m) - z4_base_dom).abs();
+        let d4_smooth = 0.5 * (0.5 * (d4_p + d4_m) - d4_z11_0).abs();
+        let z4_smooth = 0.5 * (0.5 * (z4_p + z4_m) - z4_z11_0).abs();
         let wall_frac = 2.0 / (l_dom as f64);
         domain_rows.push(DomainLeakageRow {
             domain_size_l: l_dom,
@@ -1006,7 +1010,11 @@ pub fn run_pillar2_radiative_splitting(smoke: bool) -> Pillar2RadiativeSplitting
 /// Equations in `t = ln(mu / M_Pl)`:
 /// `d g^2 / dt = sign_beta * (2 b0 g^4 / (16 pi^2) + 2 b1 g^6 / (16 pi^2)^2)`
 /// `d delta / dt = (gamma0 * (g^2 / (16 pi^2)) + gamma1 * (g^2 / (16 pi^2))^2) * delta`
-fn integrate_single_gauge_rg(
+/// Integrates 1-loop or 2-loop gauge coupling `g^2(t)` and speed-splitting ratio `delta(t)`
+/// from `t = 0` to `t = t_end` (`< 0` for UV -> IR) using 4th-order Runge-Kutta, returning
+/// `(g_sq_end, delta_end)` and exact intermediate `delta(L)` samples at the requested `L = -t`
+/// checkpoints (`sample_ls`, strictly increasing in `[0, -t_end]`).
+fn integrate_single_gauge_rg_traced(
     g_sq_uv: f64,
     sign_beta: f64,
     b0: f64,
@@ -1015,7 +1023,8 @@ fn integrate_single_gauge_rg(
     gamma1: f64,
     t_end: f64,
     n_steps: usize,
-) -> (f64, f64) {
+    sample_ls: &[f64],
+) -> (f64, f64, Vec<f64>) {
     let h = t_end / (n_steps as f64);
     let inv_16pi2 = 1.0 / (16.0 * PI * PI);
     let rhs = |g2: f64, d: f64| -> (f64, f64) {
@@ -1026,14 +1035,52 @@ fn integrate_single_gauge_rg(
     };
     let mut g2 = g_sq_uv;
     let mut d = 1.0;
-    for _ in 0..n_steps {
+    let mut samples = vec![0.0; sample_ls.len()];
+    let mut next_idx = 0usize;
+    while next_idx < sample_ls.len() && sample_ls[next_idx] <= 0.0 {
+        samples[next_idx] = d;
+        next_idx += 1;
+    }
+    for step in 0..n_steps {
+        let l_prev = -((step as f64) * h);
+        let d_prev = d;
         let (k1g, k1d) = rhs(g2, d);
         let (k2g, k2d) = rhs(g2 + 0.5 * h * k1g, d + 0.5 * h * k1d);
         let (k3g, k3d) = rhs(g2 + 0.5 * h * k2g, d + 0.5 * h * k2d);
         let (k4g, k4d) = rhs(g2 + h * k3g, d + h * k3d);
         g2 += (h / 6.0) * (k1g + 2.0 * k2g + 2.0 * k3g + k4g);
         d += (h / 6.0) * (k1d + 2.0 * k2d + 2.0 * k3d + k4d);
+        let l_curr = -(((step + 1) as f64) * h);
+        while next_idx < sample_ls.len() && sample_ls[next_idx] <= l_curr + 1e-12 {
+            let frac = if (l_curr - l_prev).abs() > 1e-15 {
+                ((sample_ls[next_idx] - l_prev) / (l_curr - l_prev)).clamp(0.0, 1.0)
+            } else {
+                1.0
+            };
+            samples[next_idx] = d_prev + frac * (d - d_prev);
+            next_idx += 1;
+        }
     }
+    while next_idx < sample_ls.len() {
+        samples[next_idx] = d;
+        next_idx += 1;
+    }
+    (g2, d, samples)
+}
+
+fn integrate_single_gauge_rg(
+    g_sq_uv: f64,
+    sign_beta: f64,
+    b0: f64,
+    b1: f64,
+    gamma0: f64,
+    gamma1: f64,
+    t_end: f64,
+    n_steps: usize,
+) -> (f64, f64) {
+    let (g2, d, _) = integrate_single_gauge_rg_traced(
+        g_sq_uv, sign_beta, b0, b1, gamma0, gamma1, t_end, n_steps, &[],
+    );
     (g2, d)
 }
 
@@ -1045,6 +1092,7 @@ pub struct RgChannelResult {
     pub b0: f64,
     pub b1: f64,
     pub gamma0: f64,
+    pub gamma1_envelope_halfwidth: f64,
     pub exponent_nu: f64,
     pub alpha_uv: f64,
     pub alpha_ir_1loop: f64,
@@ -1055,6 +1103,8 @@ pub struct RgChannelResult {
     pub ratio_2loop_central: f64,
     pub ratio_2loop_band_min: f64,
     pub ratio_2loop_band_max: f64,
+    pub two_loop_central_rel_shift_pct: f64,
+    pub two_loop_band_max_rel_shift_pct: f64,
     pub suppression_factor_1loop: f64,
     pub max_uv_delta_for_crab: f64,
     pub lean_slow_running_lower_bound: f64,
@@ -1064,10 +1114,22 @@ pub struct RgChannelResult {
 pub struct CoupledMultiSpeciesRow {
     pub species_mode: String,
     pub uv_initial_delta: f64,
-    pub ir_delta_1loop: f64,
-    pub ir_delta_2loop: f64,
+    pub ir_delta_diag_1loop: f64,
+    pub ir_delta_diag_2loop: f64,
+    pub ir_column_norm_2loop: f64,
     pub suppression_factor_2loop: f64,
     pub max_uv_delta_for_crab: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct RgTrajectoryPoint {
+    pub log_l: f64,
+    pub qed_pure_1loop: f64,
+    pub qed_sm_2loop: f64,
+    pub qcd_su3_2loop: f64,
+    pub coupled_lepton_2loop: f64,
+    pub coupled_scalar_2loop: f64,
+    pub coupled_slowest_mode_2loop: f64,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -1075,64 +1137,71 @@ pub struct Pillar3RgFlow {
     pub m_planck_gev: f64,
     pub rk4_steps: usize,
     pub rk4_step_halving_max_diff: f64,
+    pub two_loop_gamma1_rule: String,
     pub channels: Vec<RgChannelResult>,
     pub coupled_4species_system: Vec<CoupledMultiSpeciesRow>,
+    pub coupled_transport_matrix_2loop: [[f64; 4]; 4],
+    pub coupled_singular_values_1loop: [f64; 4],
+    pub coupled_singular_values_2loop: [f64; 4],
+    pub coupled_slowest_singular_value_2loop: f64,
+    pub coupled_slowest_suppression_2loop: f64,
+    pub coupled_slowest_max_uv_delta_for_crab: f64,
+    pub coupled_slowest_right_singular_vec: [f64; 4],
     pub coupled_alpha_em_uv: f64,
     pub coupled_alpha_s_uv: f64,
     pub coupled_yukawa_uv: f64,
     pub coupled_alpha_em_ir: f64,
     pub coupled_alpha_s_ir: f64,
     pub coupled_yukawa_ir: f64,
+    pub trajectory_points: Vec<RgTrajectoryPoint>,
 }
 
 pub fn run_pillar3_rg_flow(smoke: bool) -> Pillar3RgFlow {
     let n_steps = if smoke { 4000 } else { 20000 };
+    let t_span_1gev = (M_PLANCK_GEV / 1.0).ln();
+    let sample_ls: Vec<f64> = vec![0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, t_span_1gev];
     let mut channels = Vec::new();
 
     // Helper: invert 1-loop / 2-loop gauge running upward from mu_ref to M_Pl so the IR coupling
-    // matches physical alpha(m_e) or alpha_s(M_Z) identically!
+    // matches physical alpha(m_e), alpha(1 GeV), or alpha_s(M_Z) identically.
     let run_up_g2 = |g2_ref: f64, sign_beta: f64, b0: f64, b1: f64, t_up: f64| -> f64 {
         let (g2_uv, _) = integrate_single_gauge_rg(g2_ref, sign_beta, b0, b1, 0.0, 0.0, t_up, n_steps);
         g2_uv
     };
 
-    // Channel 1: Pure QED (N_f = 1), M_Pl -> m_e and M_Pl -> 1 GeV
-    {
+    // Channel 1: Pure QED (N_f = 1), M_Pl -> 1 GeV, unified 2-loop envelope gamma_1 in [-gamma_0^2, +gamma_0^2]
+    let traj_qed_pure = {
         let b0 = 4.0 / 3.0;
         let b1 = 4.0;
         let gamma0 = 8.0; // 8(2 + 1)/3
+        let gamma1_env = gamma0 * gamma0;
         let nu = gamma0 / (2.0 * b0); // exact 3.0
-        let t_span = (M_PLANCK_GEV / 1.0).ln();
+        let t_span = t_span_1gev;
         let alpha_1gev = 1.0 / 134.5;
         let g2_1gev = 4.0 * PI * alpha_1gev;
         let g2_uv_1l = g2_1gev / (1.0 - (b0 * g2_1gev / (8.0 * PI * PI)) * t_span);
         let alpha_uv = g2_uv_1l / (4.0 * PI);
-        let (g2_ir_1l, ratio_1l_rk4) =
-            integrate_single_gauge_rg(g2_uv_1l, 1.0, b0, 0.0, gamma0, 0.0, -t_span, n_steps);
+        let (g2_ir_1l, ratio_1l_rk4, trace_1l) = integrate_single_gauge_rg_traced(
+            g2_uv_1l, 1.0, b0, 0.0, gamma0, 0.0, -t_span, n_steps, &sample_ls,
+        );
         let ratio_1l_analytic = (g2_ir_1l / g2_uv_1l).powf(nu);
         let g2_uv_2l = run_up_g2(g2_1gev, 1.0, b0, b1, t_span);
         let (g2_ir_2l, ratio_2l_c) =
             integrate_single_gauge_rg(g2_uv_2l, 1.0, b0, b1, gamma0, 0.0, -t_span, n_steps);
         let (_, ratio_2l_lo) = integrate_single_gauge_rg(
-            g2_uv_2l,
-            1.0,
-            b0,
-            b1,
-            gamma0,
-            3.0 * gamma0,
-            -t_span,
-            n_steps,
+            g2_uv_2l, 1.0, b0, b1, gamma0, gamma1_env, -t_span, n_steps,
         );
         let (_, ratio_2l_hi) = integrate_single_gauge_rg(
-            g2_uv_2l,
-            1.0,
-            b0,
-            b1,
-            gamma0,
-            -3.0 * gamma0,
-            -t_span,
-            n_steps,
+            g2_uv_2l, 1.0, b0, b1, gamma0, -gamma1_env, -t_span, n_steps,
         );
+        let bmin = ratio_2l_lo.min(ratio_2l_hi);
+        let bmax = ratio_2l_lo.max(ratio_2l_hi);
+        let central_shift_pct = 100.0 * (ratio_2l_c - ratio_1l_analytic).abs() / ratio_1l_analytic;
+        let band_shift_pct = 100.0
+            * (bmin - ratio_1l_analytic)
+                .abs()
+                .max((bmax - ratio_1l_analytic).abs())
+            / ratio_1l_analytic;
         channels.push(RgChannelResult {
             channel: "qed_pure_nf1_1gev".to_string(),
             mu_ir_gev: 1.0,
@@ -1140,6 +1209,7 @@ pub fn run_pillar3_rg_flow(smoke: bool) -> Pillar3RgFlow {
             b0,
             b1,
             gamma0,
+            gamma1_envelope_halfwidth: gamma1_env,
             exponent_nu: nu,
             alpha_uv,
             alpha_ir_1loop: g2_ir_1l / (4.0 * PI),
@@ -1148,19 +1218,23 @@ pub fn run_pillar3_rg_flow(smoke: bool) -> Pillar3RgFlow {
             ratio_1loop_rk4: ratio_1l_rk4,
             analytic_vs_rk4_error: (ratio_1l_analytic - ratio_1l_rk4).abs(),
             ratio_2loop_central: ratio_2l_c,
-            ratio_2loop_band_min: ratio_2l_lo.min(ratio_2l_hi),
-            ratio_2loop_band_max: ratio_2l_lo.max(ratio_2l_hi),
+            ratio_2loop_band_min: bmin,
+            ratio_2loop_band_max: bmax,
+            two_loop_central_rel_shift_pct: central_shift_pct,
+            two_loop_band_max_rel_shift_pct: band_shift_pct,
             suppression_factor_1loop: 1.0 / ratio_1l_analytic,
             max_uv_delta_for_crab: CRAB_SPEED_BOUND / ratio_1l_analytic,
             lean_slow_running_lower_bound: 0.7,
         });
-    }
+        trace_1l
+    };
 
     // Channel 2: Pure QED (N_f = 1), M_Pl -> m_e (electron mass threshold)
     {
         let b0 = 4.0 / 3.0;
         let b1 = 4.0;
         let gamma0 = 8.0;
+        let gamma1_env = gamma0 * gamma0;
         let nu = 3.0;
         let t_span = (M_PLANCK_GEV / M_ELECTRON_GEV).ln();
         let g2_me = 4.0 * PI * ALPHA_EM_LOW;
@@ -1172,25 +1246,19 @@ pub fn run_pillar3_rg_flow(smoke: bool) -> Pillar3RgFlow {
         let (g2_ir_2l, ratio_2l_c) =
             integrate_single_gauge_rg(g2_uv_2l, 1.0, b0, b1, gamma0, 0.0, -t_span, n_steps);
         let (_, ratio_2l_lo) = integrate_single_gauge_rg(
-            g2_uv_2l,
-            1.0,
-            b0,
-            b1,
-            gamma0,
-            3.0 * gamma0,
-            -t_span,
-            n_steps,
+            g2_uv_2l, 1.0, b0, b1, gamma0, gamma1_env, -t_span, n_steps,
         );
         let (_, ratio_2l_hi) = integrate_single_gauge_rg(
-            g2_uv_2l,
-            1.0,
-            b0,
-            b1,
-            gamma0,
-            -3.0 * gamma0,
-            -t_span,
-            n_steps,
+            g2_uv_2l, 1.0, b0, b1, gamma0, -gamma1_env, -t_span, n_steps,
         );
+        let bmin = ratio_2l_lo.min(ratio_2l_hi);
+        let bmax = ratio_2l_lo.max(ratio_2l_hi);
+        let central_shift_pct = 100.0 * (ratio_2l_c - ratio_1l_analytic).abs() / ratio_1l_analytic;
+        let band_shift_pct = 100.0
+            * (bmin - ratio_1l_analytic)
+                .abs()
+                .max((bmax - ratio_1l_analytic).abs())
+            / ratio_1l_analytic;
         channels.push(RgChannelResult {
             channel: "qed_pure_nf1_me".to_string(),
             mu_ir_gev: M_ELECTRON_GEV,
@@ -1198,6 +1266,7 @@ pub fn run_pillar3_rg_flow(smoke: bool) -> Pillar3RgFlow {
             b0,
             b1,
             gamma0,
+            gamma1_envelope_halfwidth: gamma1_env,
             exponent_nu: nu,
             alpha_uv: g2_uv_1l / (4.0 * PI),
             alpha_ir_1loop: g2_ir_1l / (4.0 * PI),
@@ -1206,8 +1275,10 @@ pub fn run_pillar3_rg_flow(smoke: bool) -> Pillar3RgFlow {
             ratio_1loop_rk4: ratio_1l_rk4,
             analytic_vs_rk4_error: (ratio_1l_analytic - ratio_1l_rk4).abs(),
             ratio_2loop_central: ratio_2l_c,
-            ratio_2loop_band_min: ratio_2l_lo.min(ratio_2l_hi),
-            ratio_2loop_band_max: ratio_2l_lo.max(ratio_2l_hi),
+            ratio_2loop_band_min: bmin,
+            ratio_2loop_band_max: bmax,
+            two_loop_central_rel_shift_pct: central_shift_pct,
+            two_loop_band_max_rel_shift_pct: band_shift_pct,
             suppression_factor_1loop: 1.0 / ratio_1l_analytic,
             max_uv_delta_for_crab: CRAB_SPEED_BOUND / ratio_1l_analytic,
             lean_slow_running_lower_bound: 0.7,
@@ -1215,41 +1286,37 @@ pub fn run_pillar3_rg_flow(smoke: bool) -> Pillar3RgFlow {
     }
 
     // Channel 3: Matter-Enhanced QED (SM charged matter sum N_c Q_f^2 = 8), M_Pl -> 1 GeV
-    {
+    let traj_qed_sm = {
         let nf_eff = 8.0;
         let b0 = (4.0 / 3.0) * nf_eff; // 32/3
         let b1 = 4.0 * nf_eff;
         let gamma0 = 8.0 * (2.0 + nf_eff) / 3.0; // 80/3
+        let gamma1_env = gamma0 * gamma0;
         let nu = gamma0 / (2.0 * b0); // 5/4 = 1.25
-        let t_span = (M_PLANCK_GEV / 1.0).ln();
+        let t_span = t_span_1gev;
         let g2_1gev = 4.0 * PI / 134.5;
         let g2_uv_1l = g2_1gev / (1.0 - (b0 * g2_1gev / (8.0 * PI * PI)) * t_span);
         let (g2_ir_1l, ratio_1l_rk4) =
             integrate_single_gauge_rg(g2_uv_1l, 1.0, b0, 0.0, gamma0, 0.0, -t_span, n_steps);
         let ratio_1l_analytic = (g2_ir_1l / g2_uv_1l).powf(nu);
         let g2_uv_2l = run_up_g2(g2_1gev, 1.0, b0, b1, t_span);
-        let (g2_ir_2l, ratio_2l_c) =
-            integrate_single_gauge_rg(g2_uv_2l, 1.0, b0, b1, gamma0, 0.0, -t_span, n_steps);
+        let (g2_ir_2l, ratio_2l_c, trace_2l) = integrate_single_gauge_rg_traced(
+            g2_uv_2l, 1.0, b0, b1, gamma0, 0.0, -t_span, n_steps, &sample_ls,
+        );
         let (_, ratio_2l_lo) = integrate_single_gauge_rg(
-            g2_uv_2l,
-            1.0,
-            b0,
-            b1,
-            gamma0,
-            3.0 * gamma0,
-            -t_span,
-            n_steps,
+            g2_uv_2l, 1.0, b0, b1, gamma0, gamma1_env, -t_span, n_steps,
         );
         let (_, ratio_2l_hi) = integrate_single_gauge_rg(
-            g2_uv_2l,
-            1.0,
-            b0,
-            b1,
-            gamma0,
-            -3.0 * gamma0,
-            -t_span,
-            n_steps,
+            g2_uv_2l, 1.0, b0, b1, gamma0, -gamma1_env, -t_span, n_steps,
         );
+        let bmin = ratio_2l_lo.min(ratio_2l_hi);
+        let bmax = ratio_2l_lo.max(ratio_2l_hi);
+        let central_shift_pct = 100.0 * (ratio_2l_c - ratio_1l_analytic).abs() / ratio_1l_analytic;
+        let band_shift_pct = 100.0
+            * (bmin - ratio_1l_analytic)
+                .abs()
+                .max((bmax - ratio_1l_analytic).abs())
+            / ratio_1l_analytic;
         channels.push(RgChannelResult {
             channel: "qed_sm_matter_1gev".to_string(),
             mu_ir_gev: 1.0,
@@ -1257,6 +1324,7 @@ pub fn run_pillar3_rg_flow(smoke: bool) -> Pillar3RgFlow {
             b0,
             b1,
             gamma0,
+            gamma1_envelope_halfwidth: gamma1_env,
             exponent_nu: nu,
             alpha_uv: g2_uv_1l / (4.0 * PI),
             alpha_ir_1loop: g2_ir_1l / (4.0 * PI),
@@ -1265,25 +1333,28 @@ pub fn run_pillar3_rg_flow(smoke: bool) -> Pillar3RgFlow {
             ratio_1loop_rk4: ratio_1l_rk4,
             analytic_vs_rk4_error: (ratio_1l_analytic - ratio_1l_rk4).abs(),
             ratio_2loop_central: ratio_2l_c,
-            ratio_2loop_band_min: ratio_2l_lo.min(ratio_2l_hi),
-            ratio_2loop_band_max: ratio_2l_lo.max(ratio_2l_hi),
+            ratio_2loop_band_min: bmin,
+            ratio_2loop_band_max: bmax,
+            two_loop_central_rel_shift_pct: central_shift_pct,
+            two_loop_band_max_rel_shift_pct: band_shift_pct,
             suppression_factor_1loop: 1.0 / ratio_1l_analytic,
             max_uv_delta_for_crab: CRAB_SPEED_BOUND / ratio_1l_analytic,
             lean_slow_running_lower_bound: 0.25,
         });
-    }
+        trace_2l
+    };
 
-    // Channel 4: Asymptotically free SU(3) QCD (N_c = 3, N_f = 6), anchored at alpha_s(M_Z) = 0.118,
-    // run from M_Pl down to 1 GeV (perturbative IR edge).
-    let (g2_s_uv_for_coupled, rk4_step_halving_max_diff) = {
+    // Channel 4: Asymptotically free SU(3) QCD (N_c = 3, N_f = 6 massless approximation),
+    // anchored at alpha_s(M_Z) = 0.118, run from M_Pl down to 1 GeV.
+    let (g2_s_uv_for_coupled, rk4_step_halving_max_diff, traj_qcd) = {
         let b0 = 7.0;
         let b1 = 26.0; // exact Caswell-Jones 102 - (38/3)*6 = 26
         let gamma0 = 136.0 / 9.0; // 16/3 * (4/3) + 4/3 * 6 = 64/9 + 8 = 136/9
+        let gamma1_env = gamma0 * gamma0;
         let nu = gamma0 / (2.0 * b0); // exact 68/63
         let t_mz_to_pl = (M_PLANCK_GEV / M_Z_GEV).ln();
-        let t_span = (M_PLANCK_GEV / 1.0).ln();
+        let t_span = t_span_1gev;
         let g2_mz = 4.0 * PI * 0.1180;
-        // 1-loop exact anchor at M_Z -> M_Pl:
         let g2_uv_1l = g2_mz / (1.0 + (b0 * g2_mz / (8.0 * PI * PI)) * t_mz_to_pl);
         let (g2_ir_1l, ratio_1l_rk4) =
             integrate_single_gauge_rg(g2_uv_1l, -1.0, b0, 0.0, gamma0, 0.0, -t_span, n_steps);
@@ -1292,31 +1363,24 @@ pub fn run_pillar3_rg_flow(smoke: bool) -> Pillar3RgFlow {
         let step_diff = (ratio_1l_rk4 - ratio_1l_half).abs();
         let ratio_1l_analytic = (g2_uv_1l / g2_ir_1l).powf(nu);
 
-        // 2-loop anchor at M_Z -> M_Pl:
         let g2_uv_2l = run_up_g2(g2_mz, -1.0, b0, b1, t_mz_to_pl);
-        let (g2_ir_2l, ratio_2l_c) =
-            integrate_single_gauge_rg(g2_uv_2l, -1.0, b0, b1, gamma0, 0.0, -t_span, n_steps);
-        // Perturbative 2-loop anomalous-dimension envelope gamma1 in [-C_F, +C_A] * gamma0 = [-4/3, +3] * gamma0
+        let (g2_ir_2l, ratio_2l_c, trace_2l) = integrate_single_gauge_rg_traced(
+            g2_uv_2l, -1.0, b0, b1, gamma0, 0.0, -t_span, n_steps, &sample_ls,
+        );
         let (_, ratio_2l_lo) = integrate_single_gauge_rg(
-            g2_uv_2l,
-            -1.0,
-            b0,
-            b1,
-            gamma0,
-            3.0 * gamma0,
-            -t_span,
-            n_steps,
+            g2_uv_2l, -1.0, b0, b1, gamma0, gamma1_env, -t_span, n_steps,
         );
         let (_, ratio_2l_hi) = integrate_single_gauge_rg(
-            g2_uv_2l,
-            -1.0,
-            b0,
-            b1,
-            gamma0,
-            -(4.0 / 3.0) * gamma0,
-            -t_span,
-            n_steps,
+            g2_uv_2l, -1.0, b0, b1, gamma0, -gamma1_env, -t_span, n_steps,
         );
+        let bmin = ratio_2l_lo.min(ratio_2l_hi);
+        let bmax = ratio_2l_lo.max(ratio_2l_hi);
+        let central_shift_pct = 100.0 * (ratio_2l_c - ratio_1l_analytic).abs() / ratio_1l_analytic;
+        let band_shift_pct = 100.0
+            * (bmin - ratio_1l_analytic)
+                .abs()
+                .max((bmax - ratio_1l_analytic).abs())
+            / ratio_1l_analytic;
         channels.push(RgChannelResult {
             channel: "qcd_su3_nf6_1gev".to_string(),
             mu_ir_gev: 1.0,
@@ -1324,6 +1388,7 @@ pub fn run_pillar3_rg_flow(smoke: bool) -> Pillar3RgFlow {
             b0,
             b1,
             gamma0,
+            gamma1_envelope_halfwidth: gamma1_env,
             exponent_nu: nu,
             alpha_uv: g2_uv_1l / (4.0 * PI),
             alpha_ir_1loop: g2_ir_1l / (4.0 * PI),
@@ -1332,86 +1397,126 @@ pub fn run_pillar3_rg_flow(smoke: bool) -> Pillar3RgFlow {
             ratio_1loop_rk4: ratio_1l_rk4,
             analytic_vs_rk4_error: (ratio_1l_analytic - ratio_1l_rk4).abs(),
             ratio_2loop_central: ratio_2l_c,
-            ratio_2loop_band_min: ratio_2l_lo.min(ratio_2l_hi),
-            ratio_2loop_band_max: ratio_2l_lo.max(ratio_2l_hi),
+            ratio_2loop_band_min: bmin,
+            ratio_2loop_band_max: bmax,
+            two_loop_central_rel_shift_pct: central_shift_pct,
+            two_loop_band_max_rel_shift_pct: band_shift_pct,
             suppression_factor_1loop: 1.0 / ratio_1l_analytic,
             max_uv_delta_for_crab: CRAB_SPEED_BOUND / ratio_1l_analytic,
             lean_slow_running_lower_bound: 1.0 / 900.0,
         });
-        (g2_uv_2l, step_diff)
+        (g2_uv_2l, step_diff, trace_2l)
     };
 
-    // Coupled 4-species QED + Yukawa + SU(3) QCD system from M_Pl down to 1 GeV:
-    // Speed vector: [c_q - c_gamma, c_g - c_gamma, c_l - c_gamma, c_phi - c_gamma].
-    // Gauge + Yukawa couplings: (e^2, g_s^2, y^2) with exact 1-loop/2-loop running:
-    //   d e^2 / dt = 2 (32/3) e^4/(16 pi^2) + 2 (32) e^6/(16 pi^2)^2
+    // Self-consistent massless 4-species SU(3)_c x U(1)_EM + real scalar Yukawa proxy (M_Pl -> 1 GeV):
+    // Matter content: N_q = 6 massless Dirac quarks (N_c = 3, SM average Q_q^2 = 5/18 so
+    // N_c * N_q * Q_q^2 = 5), N_l = 3 unit-charge massless Dirac leptons (N_l * Q_l^2 = 3, giving
+    // exact sum N_c Q_f^2 = 8 identically in both de^2/dt and dc_gamma/dt), and 1 real scalar phi
+    // Yukawa-coupled (-y phi bar{q} q) to one color-triplet (N_c = 3) quark flavor:
+    //   d e^2 / dt   = 2 (32/3) e^4/(16 pi^2) + 2 (32) e^6/(16 pi^2)^2
     //   d g_s^2 / dt = -2 (7) g_s^4/(16 pi^2) - 2 (26) g_s^6/(16 pi^2)^2
-    //   d y^2 / dt = 2 y^2 ( (9/2) y^2 - 8 g_s^2 - (17/12) e^2 ) / (16 pi^2)
-    // Speed evolution (derived directly from Section 4):
-    //   d c_q / dt   = (16/3) C_F g_s^2/(16pi^2) (c_q - c_g) + (16/3) Q_q^2 e^2/(16pi^2) (c_q - c_gamma) + (2/3) y^2/(16pi^2) (c_q - c_phi)
-    //   d c_g / dt   = -(4/3) N_f g_s^2/(16pi^2) (c_q - c_g)
-    //   d c_l / dt   = (16/3) e^2/(16pi^2) (c_l - c_gamma)
-    //   d c_phi / dt = -4 N_c y^2/(16pi^2) (c_q - c_phi)
-    //   d c_gamma/dt = -(8/3) e^2/(16pi^2) [ N_l (c_l - c_gamma) + N_c Q_q^2 N_q (c_q - c_gamma) ]
-    let t_span = (M_PLANCK_GEV / 1.0).ln();
+    //   d y^2 / dt   = 2 y^2 ( 9 y^2 - 8 g_s^2 - (5/3) e^2 ) / (16 pi^2)  [real scalar: 3 + 2 N_c = 9]
+    //   d c_q / dt   = (64/9) a_s (c_q - c_g) + (40/27) a_e (c_q - c_gamma) + (2/3) a_y (c_q - c_phi)
+    //   d c_g / dt   = -8 a_s (c_q - c_g)
+    //   d c_l / dt   = (16/3) a_e (c_l - c_gamma)
+    //   d c_phi / dt = -12 a_y (c_q - c_phi)
+    //   d c_gamma/dt = -(8/3) a_e [ 3 (c_l - c_gamma) + 5 (c_q - c_gamma) ]
+    let t_span = t_span_1gev;
     let g2_em_uv = run_up_g2(4.0 * PI / 134.5, 1.0, 32.0 / 3.0, 32.0, t_span);
-    let y2_uv = 0.28; // chosen so y(M_Z) ~ 0.95 (top-like perturbative Yukawa across M_Pl -> 1 GeV)
-    let integrate_coupled = |include_2loop: bool, init_delta: [f64; 4]| -> ([f64; 3], [f64; 4]) {
-        let h = -t_span / (n_steps as f64);
-        let inv16 = 1.0 / (16.0 * PI * PI);
-        let b1_em = if include_2loop { 32.0 } else { 0.0 };
-        let b1_s = if include_2loop { 26.0 } else { 0.0 };
-        let rhs = |coup: [f64; 3], d: [f64; 4]| -> ([f64; 3], [f64; 4]) {
-            let (e2, gs2, y2) = (coup[0], coup[1], coup[2]);
-            let ae = e2 * inv16;
-            let as_ = gs2 * inv16;
-            let ay = y2 * inv16;
-            let de2 = 2.0 * (32.0 / 3.0) * e2 * ae + 2.0 * b1_em * e2 * ae * ae;
-            let dgs2 = -2.0 * 7.0 * gs2 * as_ - 2.0 * b1_s * gs2 * as_ * as_;
-            let dy2 = 2.0 * y2 * (4.5 * ay - 8.0 * as_ - (17.0 / 12.0) * ae);
+    let y2_uv = 0.20; // perturbative real-scalar Yukawa across M_Pl -> 1 GeV (no Landau pole)
+    let integrate_coupled_traced =
+        |include_2loop: bool, init_delta: [f64; 4], record_trace: bool| -> ([f64; 3], [f64; 4], Vec<[f64; 4]>) {
+            let h = -t_span / (n_steps as f64);
+            let inv16 = 1.0 / (16.0 * PI * PI);
+            let b1_em = if include_2loop { 32.0 } else { 0.0 };
+            let b1_s = if include_2loop { 26.0 } else { 0.0 };
+            let rhs = |coup: [f64; 3], d: [f64; 4]| -> ([f64; 3], [f64; 4]) {
+                let (e2, gs2, y2) = (coup[0], coup[1], coup[2]);
+                let ae = e2 * inv16;
+                let as_ = gs2 * inv16;
+                let ay = y2 * inv16;
+                let de2 = 2.0 * (32.0 / 3.0) * e2 * ae + 2.0 * b1_em * e2 * ae * ae;
+                let dgs2 = -2.0 * 7.0 * gs2 * as_ - 2.0 * b1_s * gs2 * as_ * as_;
+                let dy2 = 2.0 * y2 * (9.0 * ay - 8.0 * as_ - (5.0 / 3.0) * ae);
 
-            // d = [dq, dg, dl, dphi] relative to c_gamma
-            let (dq, dg, dl, dphi) = (d[0], d[1], d[2], d[3]);
-            let q_q_sq = 4.0 / 9.0;
-            let dc_gamma = -(8.0 / 3.0) * ae * (3.0 * dl + 3.0 * q_q_sq * 3.0 * dq);
-            let dc_q = (64.0 / 9.0) * as_ * (dq - dg)
-                + (16.0 / 3.0) * q_q_sq * ae * dq
-                + (2.0 / 3.0) * ay * (dq - dphi);
-            let dc_g = -8.0 * as_ * (dq - dg);
-            let dc_l = (16.0 / 3.0) * ae * dl;
-            let dc_phi = -12.0 * ay * (dq - dphi);
-            (
-                [de2, dgs2, dy2],
-                [
-                    dc_q - dc_gamma,
-                    dc_g - dc_gamma,
-                    dc_l - dc_gamma,
-                    dc_phi - dc_gamma,
-                ],
-            )
+                // d = [dq, dg, dl, dphi] relative to c_gamma
+                let (dq, dg, dl, dphi) = (d[0], d[1], d[2], d[3]);
+                let q_q_sq = 5.0 / 18.0; // exact SM 3-gen quark mean squared charge
+                let dc_gamma = -(8.0 / 3.0) * ae * (3.0 * dl + 5.0 * dq);
+                let dc_q = (64.0 / 9.0) * as_ * (dq - dg)
+                    + (16.0 / 3.0) * q_q_sq * ae * dq
+                    + (2.0 / 3.0) * ay * (dq - dphi);
+                let dc_g = -8.0 * as_ * (dq - dg);
+                let dc_l = (16.0 / 3.0) * ae * dl;
+                let dc_phi = -12.0 * ay * (dq - dphi);
+                (
+                    [de2, dgs2, dy2],
+                    [
+                        dc_q - dc_gamma,
+                        dc_g - dc_gamma,
+                        dc_l - dc_gamma,
+                        dc_phi - dc_gamma,
+                    ],
+                )
+            };
+            let mut c = [g2_em_uv, g2_s_uv_for_coupled, y2_uv];
+            let mut d = init_delta;
+            let mut trace = if record_trace {
+                vec![[0.0; 4]; sample_ls.len()]
+            } else {
+                Vec::new()
+            };
+            let mut next_idx = 0usize;
+            if record_trace {
+                while next_idx < sample_ls.len() && sample_ls[next_idx] <= 0.0 {
+                    trace[next_idx] = d;
+                    next_idx += 1;
+                }
+            }
+            for step in 0..n_steps {
+                let l_prev = -((step as f64) * h);
+                let d_prev = d;
+                let (k1c, k1d) = rhs(c, d);
+                let c2 = [c[0] + 0.5 * h * k1c[0], c[1] + 0.5 * h * k1c[1], c[2] + 0.5 * h * k1c[2]];
+                let d2 = [d[0] + 0.5 * h * k1d[0], d[1] + 0.5 * h * k1d[1], d[2] + 0.5 * h * k1d[2], d[3] + 0.5 * h * k1d[3]];
+                let (k2c, k2d) = rhs(c2, d2);
+                let c3 = [c[0] + 0.5 * h * k2c[0], c[1] + 0.5 * h * k2c[1], c[2] + 0.5 * h * k2c[2]];
+                let d3 = [d[0] + 0.5 * h * k2d[0], d[1] + 0.5 * h * k2d[1], d[2] + 0.5 * h * k2d[2], d[3] + 0.5 * h * k2d[3]];
+                let (k3c, k3d) = rhs(c3, d3);
+                let c4 = [c[0] + h * k3c[0], c[1] + h * k3c[1], c[2] + h * k3c[2]];
+                let d4 = [d[0] + h * k3d[0], d[1] + h * k3d[1], d[2] + h * k3d[2], d[3] + h * k3d[3]];
+                let (k4c, k4d) = rhs(c4, d4);
+                for i in 0..3 {
+                    c[i] += (h / 6.0) * (k1c[i] + 2.0 * k2c[i] + 2.0 * k3c[i] + k4c[i]);
+                }
+                for i in 0..4 {
+                    d[i] += (h / 6.0) * (k1d[i] + 2.0 * k2d[i] + 2.0 * k3d[i] + k4d[i]);
+                }
+                if record_trace {
+                    let l_curr = -(((step + 1) as f64) * h);
+                    while next_idx < sample_ls.len() && sample_ls[next_idx] <= l_curr + 1e-12 {
+                        let frac = if (l_curr - l_prev).abs() > 1e-15 {
+                            ((sample_ls[next_idx] - l_prev) / (l_curr - l_prev)).clamp(0.0, 1.0)
+                        } else {
+                            1.0
+                        };
+                        let mut interp = [0.0; 4];
+                        for i in 0..4 {
+                            interp[i] = d_prev[i] + frac * (d[i] - d_prev[i]);
+                        }
+                        trace[next_idx] = interp;
+                        next_idx += 1;
+                    }
+                }
+            }
+            if record_trace {
+                while next_idx < sample_ls.len() {
+                    trace[next_idx] = d;
+                    next_idx += 1;
+                }
+            }
+            (c, d, trace)
         };
-        let mut c = [g2_em_uv, g2_s_uv_for_coupled, y2_uv];
-        let mut d = init_delta;
-        for _ in 0..n_steps {
-            let (k1c, k1d) = rhs(c, d);
-            let c2 = [c[0] + 0.5 * h * k1c[0], c[1] + 0.5 * h * k1c[1], c[2] + 0.5 * h * k1c[2]];
-            let d2 = [d[0] + 0.5 * h * k1d[0], d[1] + 0.5 * h * k1d[1], d[2] + 0.5 * h * k1d[2], d[3] + 0.5 * h * k1d[3]];
-            let (k2c, k2d) = rhs(c2, d2);
-            let c3 = [c[0] + 0.5 * h * k2c[0], c[1] + 0.5 * h * k2c[1], c[2] + 0.5 * h * k2c[2]];
-            let d3 = [d[0] + 0.5 * h * k2d[0], d[1] + 0.5 * h * k2d[1], d[2] + 0.5 * h * k2d[2], d[3] + 0.5 * h * k2d[3]];
-            let (k3c, k3d) = rhs(c3, d3);
-            let c4 = [c[0] + h * k3c[0], c[1] + h * k3c[1], c[2] + h * k3c[2]];
-            let d4 = [d[0] + h * k3d[0], d[1] + h * k3d[1], d[2] + h * k3d[2], d[3] + h * k3d[3]];
-            let (k4c, k4d) = rhs(c4, d4);
-            for i in 0..3 {
-                c[i] += (h / 6.0) * (k1c[i] + 2.0 * k2c[i] + 2.0 * k3c[i] + k4c[i]);
-            }
-            for i in 0..4 {
-                d[i] += (h / 6.0) * (k1d[i] + 2.0 * k2d[i] + 2.0 * k3d[i] + k4d[i]);
-            }
-        }
-        (c, d)
-    };
 
     let init_modes: [(&str, [f64; 4], usize); 4] = [
         ("quark_minus_photon", [1.0, 0.0, 0.0, 0.0], 0),
@@ -1421,34 +1526,115 @@ pub fn run_pillar3_rg_flow(smoke: bool) -> Pillar3RgFlow {
     ];
     let mut coupled_rows = Vec::with_capacity(4);
     let mut coupled_ir_coup = [0.0; 3];
-    for &(name, init_v, idx) in &init_modes {
-        let (_, d1) = integrate_coupled(false, init_v);
-        let (c2, d2) = integrate_coupled(true, init_v);
+    let mut mat_1l = [[0.0; 4]; 4];
+    let mut mat_2l = [[0.0; 4]; 4];
+    let mut traces_2l: Vec<Vec<[f64; 4]>> = Vec::with_capacity(4);
+
+    for &(name, init_v, col) in &init_modes {
+        let (_, d1, _) = integrate_coupled_traced(false, init_v, false);
+        let (c2, d2, tr2) = integrate_coupled_traced(true, init_v, true);
         coupled_ir_coup = c2;
-        let ir1 = d1[idx].abs();
-        let ir2 = d2[idx].abs();
+        for row in 0..4 {
+            mat_1l[row][col] = d1[row];
+            mat_2l[row][col] = d2[row];
+        }
+        traces_2l.push(tr2);
+        let ir1 = d1[col].abs();
+        let ir2 = d2[col].abs();
+        let col_norm = (d2[0] * d2[0] + d2[1] * d2[1] + d2[2] * d2[2] + d2[3] * d2[3]).sqrt();
         coupled_rows.push(CoupledMultiSpeciesRow {
             species_mode: name.to_string(),
             uv_initial_delta: 1.0,
-            ir_delta_1loop: ir1,
-            ir_delta_2loop: ir2,
-            suppression_factor_2loop: 1.0 / ir2,
-            max_uv_delta_for_crab: CRAB_SPEED_BOUND / ir2,
+            ir_delta_diag_1loop: ir1,
+            ir_delta_diag_2loop: ir2,
+            ir_column_norm_2loop: col_norm,
+            suppression_factor_2loop: 1.0 / col_norm,
+            max_uv_delta_for_crab: CRAB_SPEED_BOUND / col_norm,
         });
     }
 
+    // Compute exact singular values & dominant slowest right singular vector of M_1loop and M_2loop
+    // via symmetric eigendecomposition of M^T M.
+    let svd_of = |m: &[[f64; 4]; 4]| -> ([f64; 4], [f64; 4]) {
+        let mut gram = vec![0.0; 16];
+        for i in 0..4 {
+            for j in 0..4 {
+                let mut s = 0.0;
+                for r in 0..4 {
+                    s += m[r][i] * m[r][j];
+                }
+                gram[i * 4 + j] = s;
+            }
+        }
+        let (evals, evecs) = symmetric_eigen_sorted(4, &gram);
+        // symmetric_eigen_sorted returns ascending eigenvalues; reverse to descending singular values.
+        let svals = [
+            evals[3].max(0.0).sqrt(),
+            evals[2].max(0.0).sqrt(),
+            evals[1].max(0.0).sqrt(),
+            evals[0].max(0.0).sqrt(),
+        ];
+        // Column 3 (last eigenvector) corresponds to largest singular value sigma_max.
+        // Fix sign so largest-magnitude entry is positive for canonical determinism.
+        let mut v_max = [evecs[0 * 4 + 3], evecs[1 * 4 + 3], evecs[2 * 4 + 3], evecs[3 * 4 + 3]];
+        let mut best_k = 0;
+        for k in 1..4 {
+            if v_max[k].abs() > v_max[best_k].abs() {
+                best_k = k;
+            }
+        }
+        if v_max[best_k] < 0.0 {
+            for item in &mut v_max {
+                *item = -*item;
+            }
+        }
+        (svals, v_max)
+    };
+    let (svals_1l, _) = svd_of(&mat_1l);
+    let (svals_2l, v_slow_2l) = svd_of(&mat_2l);
+    let (_, _, trace_slow) = integrate_coupled_traced(true, v_slow_2l, true);
+
+    let mut trajectory_points = Vec::with_capacity(sample_ls.len());
+    for (idx, &l_val) in sample_ls.iter().enumerate() {
+        let d_lep = traces_2l[2][idx];
+        let d_phi = traces_2l[3][idx];
+        let d_slow = trace_slow[idx];
+        let norm_slow =
+            (d_slow[0] * d_slow[0] + d_slow[1] * d_slow[1] + d_slow[2] * d_slow[2] + d_slow[3] * d_slow[3]).sqrt();
+        trajectory_points.push(RgTrajectoryPoint {
+            log_l: l_val,
+            qed_pure_1loop: traj_qed_pure[idx],
+            qed_sm_2loop: traj_qed_sm[idx],
+            qcd_su3_2loop: traj_qcd[idx],
+            coupled_lepton_2loop: d_lep[2].abs(),
+            coupled_scalar_2loop: d_phi[3].abs(),
+            coupled_slowest_mode_2loop: norm_slow,
+        });
+    }
+
+    let sigma_max = svals_2l[0];
     Pillar3RgFlow {
         m_planck_gev: M_PLANCK_GEV,
         rk4_steps: n_steps,
-        rk4_step_halving_max_diff: rk4_step_halving_max_diff,
+        rk4_step_halving_max_diff,
+        two_loop_gamma1_rule: "gamma_1 in [-gamma_0^2, +gamma_0^2] uniformly across all 4 channels"
+            .to_string(),
         channels,
         coupled_4species_system: coupled_rows,
+        coupled_transport_matrix_2loop: mat_2l,
+        coupled_singular_values_1loop: svals_1l,
+        coupled_singular_values_2loop: svals_2l,
+        coupled_slowest_singular_value_2loop: sigma_max,
+        coupled_slowest_suppression_2loop: 1.0 / sigma_max,
+        coupled_slowest_max_uv_delta_for_crab: CRAB_SPEED_BOUND / sigma_max,
+        coupled_slowest_right_singular_vec: v_slow_2l,
         coupled_alpha_em_uv: g2_em_uv / (4.0 * PI),
         coupled_alpha_s_uv: g2_s_uv_for_coupled / (4.0 * PI),
         coupled_yukawa_uv: y2_uv.sqrt(),
         coupled_alpha_em_ir: coupled_ir_coup[0] / (4.0 * PI),
         coupled_alpha_s_ir: coupled_ir_coup[1] / (4.0 * PI),
         coupled_yukawa_ir: coupled_ir_coup[2].sqrt(),
+        trajectory_points,
     }
 }
 
@@ -1678,8 +1864,8 @@ pub struct MagneticFluxRow {
     pub magnetic_flux_b: f64,
     pub d4_lowest_subband_width: f64,
     pub z4_lowest_subband_width: f64,
-    pub d4_velocity_anisotropy: f64,
-    pub z4_velocity_anisotropy: f64,
+    pub d4_signed_velocity_anisotropy: f64,
+    pub z4_signed_velocity_anisotropy: f64,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -1702,14 +1888,313 @@ pub struct Pillar4GaugeD4Smoothing {
     pub shell_rows: Vec<TransverseShellRow>,
     pub all_d4_shells_above_lean_bound: bool,
     pub magnetic_flux_rows: Vec<MagneticFluxRow>,
+    pub d4_free_signed_velocity_anisotropy: f64,
+    pub z4_free_signed_velocity_anisotropy: f64,
     pub pi_flux_diamond_max_band_variation: f64,
     pub zero_flux_diamond_band_width: f64,
+    pub wavepacket_box_radius: isize,
+    pub wavepacket_sigma_x: f64,
+    pub wavepacket_weak_b: f64,
+    pub wavepacket_strong_b: f64,
+    pub wavepacket_max_unitarity_error: f64,
+    pub wavepacket_max_boundary_prob: f64,
     pub dispersive_packet_rows: Vec<DispersivePacketRow>,
     pub d4_free_decay_log_slope: f64,
     pub z4_free_decay_log_slope: f64,
     pub d4_weak_flux_decay_log_slope: f64,
     pub d4_strong_1plane_decay_log_slope: f64,
     pub d4_strong_2plane_decay_log_slope: f64,
+    pub d4_strong_1plane_retention_ratio_tmax: f64,
+    pub d4_strong_2plane_retention_ratio_tmax: f64,
+}
+
+/// Computes exact Bessel functions `J_0(a), ..., J_{n_terms}(a)` for `a > 0` via Miller's
+/// backward recurrence normalized by `J_0(a) + 2 sum_{k >= 1} J_{2k}(a) = 1`.
+fn bessel_j_table(a: f64, n_terms: usize) -> Vec<f64> {
+    let m_start = (n_terms + 32) | 1; // odd so m_start - 1 is even
+    let mut f = vec![0.0; m_start + 1];
+    f[m_start - 1] = 1.0;
+    for k in (1..m_start).rev() {
+        f[k - 1] = (2.0 * (k as f64) / a) * f[k] - f[k + 1];
+        if f[k - 1].abs() > 1e100 {
+            for item in &mut f[(k - 1)..=m_start] {
+                *item *= 1e-100;
+            }
+        }
+    }
+    let mut norm = f[0];
+    let mut k = 2;
+    while k < m_start {
+        norm += 2.0 * f[k];
+        k += 2;
+    }
+    f[0..=n_terms].iter().map(|&v| v / norm).collect()
+}
+
+/// Authentic 4D real-space Chebyshev unitary propagator `psi(t) = exp(-i t H) psi_0` for a
+/// normalized 4D isotropic Gaussian initial packet `psi_0(x) proportional to exp(-|x|^2 / (2 sigma_x^2))`
+/// on `[-radius, radius]^4`, retaining ALL 24 nearest-neighbor `D_4` roots with exact Hermitian
+/// midpoint Peierls phases `phi_B(x, r) = b01 (x_0 + r_0/2) r_1 + b23 (x_2 + r_2/2) r_3`
+/// (or all 8 `Z^4` nearest-neighbor hops for the free `Z^4` reference).
+///
+/// Returns `(normalized_linf_peaks, max_unitarity_error, max_boundary_probability)`.
+fn propagate_4d_peierls_gaussian(
+    kind: LatticeKind,
+    radius: isize,
+    sigma_x: f64,
+    b01: f64,
+    b23: f64,
+    times: &[f64],
+) -> (Vec<f64>, f64, f64) {
+    let side = (2 * radius + 1) as usize;
+    let total_grid = side * side * side * side;
+    let flat_idx = |x0: isize, x1: isize, x2: isize, x3: isize| -> usize {
+        let i0 = (x0 + radius) as usize;
+        let i1 = (x1 + radius) as usize;
+        let i2 = (x2 + radius) as usize;
+        let i3 = (x3 + radius) as usize;
+        ((i0 * side + i1) * side + i2) * side + i3
+    };
+
+    let mut site_of_flat = vec![-1i32; total_grid];
+    let mut coords: Vec<[isize; 4]> = Vec::new();
+    let mut is_boundary: Vec<bool> = Vec::new();
+    for x0 in -radius..=radius {
+        for x1 in -radius..=radius {
+            for x2 in -radius..=radius {
+                for x3 in -radius..=radius {
+                    let include = match kind {
+                        LatticeKind::Z4 => true,
+                        LatticeKind::D4 => (x0 + x1 + x2 + x3).rem_euclid(2) == 0,
+                    };
+                    if include {
+                        let s = coords.len() as i32;
+                        site_of_flat[flat_idx(x0, x1, x2, x3)] = s;
+                        coords.push([x0, x1, x2, x3]);
+                        let on_bnd = x0.abs() == radius
+                            || x1.abs() == radius
+                            || x2.abs() == radius
+                            || x3.abs() == radius;
+                        is_boundary.push(on_bnd);
+                    }
+                }
+            }
+        }
+    }
+    let n_sites = coords.len();
+
+    // Build all 24 signed D_4 roots or 8 signed Z^4 axes.
+    let mut steps: Vec<[isize; 4]> = Vec::new();
+    match kind {
+        LatticeKind::D4 => {
+            for r in d4_pos_roots_12() {
+                let rp = [r[0] as isize, r[1] as isize, r[2] as isize, r[3] as isize];
+                let rm = [-rp[0], -rp[1], -rp[2], -rp[3]];
+                steps.push(rp);
+                steps.push(rm);
+            }
+        }
+        LatticeKind::Z4 => {
+            for axis in 0..4 {
+                let mut sp = [0isize; 4];
+                let mut sm = [0isize; 4];
+                sp[axis] = 1;
+                sm[axis] = -1;
+                steps.push(sp);
+                steps.push(sm);
+            }
+        }
+    }
+    let (diag_val, hop_mag, e_mid, e_half, cheb_terms) = match kind {
+        LatticeKind::D4 => (2.0, -1.0 / 12.0, 2.0, 2.0, 22usize),
+        LatticeKind::Z4 => (4.0, -0.5, 4.0, 4.0, 28usize),
+    };
+
+    // Precompute CSR neighbor list with exact Hermitian midpoint Peierls phases.
+    let mut row_ptr = Vec::with_capacity(n_sites + 1);
+    let mut edge_nb: Vec<u32> = Vec::with_capacity(n_sites * steps.len());
+    let mut edge_re: Vec<f64> = Vec::with_capacity(n_sites * steps.len());
+    let mut edge_im: Vec<f64> = Vec::with_capacity(n_sites * steps.len());
+    row_ptr.push(0usize);
+    for &[x0, x1, x2, x3] in &coords {
+        for &[r0, r1, r2, r3] in &steps {
+            let y0 = x0 + r0;
+            let y1 = x1 + r1;
+            let y2 = x2 + r2;
+            let y3 = x3 + r3;
+            if y0.abs() <= radius && y1.abs() <= radius && y2.abs() <= radius && y3.abs() <= radius
+            {
+                let nb = site_of_flat[flat_idx(y0, y1, y2, y3)];
+                debug_assert!(nb >= 0);
+                let phi = b01 * ((x0 as f64) + 0.5 * (r0 as f64)) * (r1 as f64)
+                    + b23 * ((x2 as f64) + 0.5 * (r2 as f64)) * (r3 as f64);
+                // Rescale directly into H_tilde = (H - e_mid I) / e_half:
+                // diagonal of H_tilde is (diag_val - e_mid) / e_half = 0 identically!
+                let scale = hop_mag / e_half;
+                edge_nb.push(nb as u32);
+                edge_re.push(scale * phi.cos());
+                edge_im.push(-scale * phi.sin());
+            }
+        }
+        row_ptr.push(edge_nb.len());
+    }
+    let diag_tilde = (diag_val - e_mid) / e_half; // exact 0.0
+
+    // Normalized 4D isotropic Gaussian initial state psi_0(x) proportional to exp(-|x|^2 / (2 sigma_x^2)).
+    let mut psi_re = vec![0.0; n_sites];
+    let mut psi_im = vec![0.0; n_sites];
+    let mut norm_sq = 0.0;
+    let inv_2s2 = 1.0 / (2.0 * sigma_x * sigma_x);
+    for (s, &[x0, x1, x2, x3]) in coords.iter().enumerate() {
+        let r2 = (x0 * x0 + x1 * x1 + x2 * x2 + x3 * x3) as f64;
+        let amp = (-r2 * inv_2s2).exp();
+        psi_re[s] = amp;
+        norm_sq += amp * amp;
+    }
+    let inv_norm = 1.0 / norm_sq.sqrt();
+    let mut peak0 = 0.0f64;
+    for v in &mut psi_re {
+        *v *= inv_norm;
+        peak0 = peak0.max(v.abs());
+    }
+
+    // Reusable Chebyshev scratch buffers (zero allocations inside time-stepping).
+    let mut t_prev_re = vec![0.0; n_sites];
+    let mut t_prev_im = vec![0.0; n_sites];
+    let mut t_curr_re = vec![0.0; n_sites];
+    let mut t_curr_im = vec![0.0; n_sites];
+    let mut t_next_re = vec![0.0; n_sites];
+    let mut t_next_im = vec![0.0; n_sites];
+    let mut out_re = vec![0.0; n_sites];
+    let mut out_im = vec![0.0; n_sites];
+
+    let apply_htilde = |in_re: &[f64], in_im: &[f64], dst_re: &mut [f64], dst_im: &mut [f64]| {
+        for s in 0..n_sites {
+            let mut sr = diag_tilde * in_re[s];
+            let mut si = diag_tilde * in_im[s];
+            let start = row_ptr[s];
+            let end = row_ptr[s + 1];
+            for e in start..end {
+                let nb = edge_nb[e] as usize;
+                let wr = edge_re[e];
+                let wi = edge_im[e];
+                let vr = in_re[nb];
+                let vi = in_im[nb];
+                sr += wr * vr - wi * vi;
+                si += wr * vi + wi * vr;
+            }
+            dst_re[s] = sr;
+            dst_im[s] = si;
+        }
+    };
+
+    let dt_sub = 0.5;
+    let bessel = bessel_j_table(e_half * dt_sub, cheb_terms);
+    let global_phase_re = (-e_mid * dt_sub).cos();
+    let global_phase_im = (-e_mid * dt_sub).sin();
+
+    let mut t_cur = 0.0;
+    let mut peaks = Vec::with_capacity(times.len());
+    let mut max_unitarity_err = 0.0f64;
+    let mut max_boundary_prob = 0.0f64;
+
+    for &t_target in times {
+        let n_sub = ((t_target - t_cur) / dt_sub).round() as usize;
+        assert!(((t_cur + (n_sub as f64) * dt_sub) - t_target).abs() < 1e-12);
+        for _ in 0..n_sub {
+            // T_0 = psi
+            t_prev_re.copy_from_slice(&psi_re);
+            t_prev_im.copy_from_slice(&psi_im);
+            let j0 = bessel[0];
+            for s in 0..n_sites {
+                out_re[s] = j0 * t_prev_re[s];
+                out_im[s] = j0 * t_prev_im[s];
+            }
+            // T_1 = H_tilde psi, coeff = 2 (-i)^1 J_1 = -2 i J_1
+            apply_htilde(&t_prev_re, &t_prev_im, &mut t_curr_re, &mut t_curr_im);
+            let c1 = 2.0 * bessel[1];
+            for s in 0..n_sites {
+                // (-i) * (r + i m) = m - i r
+                out_re[s] += c1 * t_curr_im[s];
+                out_im[s] -= c1 * t_curr_re[s];
+            }
+            for n in 2..=cheb_terms {
+                apply_htilde(&t_curr_re, &t_curr_im, &mut t_next_re, &mut t_next_im);
+                let cn = 2.0 * bessel[n];
+                match n % 4 {
+                    0 => {
+                        for s in 0..n_sites {
+                            let nr = 2.0 * t_next_re[s] - t_prev_re[s];
+                            let ni = 2.0 * t_next_im[s] - t_prev_im[s];
+                            t_next_re[s] = nr;
+                            t_next_im[s] = ni;
+                            out_re[s] += cn * nr;
+                            out_im[s] += cn * ni;
+                        }
+                    }
+                    1 => {
+                        for s in 0..n_sites {
+                            let nr = 2.0 * t_next_re[s] - t_prev_re[s];
+                            let ni = 2.0 * t_next_im[s] - t_prev_im[s];
+                            t_next_re[s] = nr;
+                            t_next_im[s] = ni;
+                            out_re[s] += cn * ni;
+                            out_im[s] -= cn * nr;
+                        }
+                    }
+                    2 => {
+                        for s in 0..n_sites {
+                            let nr = 2.0 * t_next_re[s] - t_prev_re[s];
+                            let ni = 2.0 * t_next_im[s] - t_prev_im[s];
+                            t_next_re[s] = nr;
+                            t_next_im[s] = ni;
+                            out_re[s] -= cn * nr;
+                            out_im[s] -= cn * ni;
+                        }
+                    }
+                    _ => {
+                        for s in 0..n_sites {
+                            let nr = 2.0 * t_next_re[s] - t_prev_re[s];
+                            let ni = 2.0 * t_next_im[s] - t_prev_im[s];
+                            t_next_re[s] = nr;
+                            t_next_im[s] = ni;
+                            out_re[s] -= cn * ni;
+                            out_im[s] += cn * nr;
+                        }
+                    }
+                }
+                std::mem::swap(&mut t_prev_re, &mut t_curr_re);
+                std::mem::swap(&mut t_prev_im, &mut t_curr_im);
+                std::mem::swap(&mut t_curr_re, &mut t_next_re);
+                std::mem::swap(&mut t_curr_im, &mut t_next_im);
+            }
+            for s in 0..n_sites {
+                let r = out_re[s];
+                let m = out_im[s];
+                psi_re[s] = global_phase_re * r - global_phase_im * m;
+                psi_im[s] = global_phase_re * m + global_phase_im * r;
+            }
+            t_cur += dt_sub;
+        }
+        let mut max_amp = 0.0f64;
+        let mut l2_sq = 0.0f64;
+        let mut bnd_prob = 0.0f64;
+        for s in 0..n_sites {
+            let p = psi_re[s] * psi_re[s] + psi_im[s] * psi_im[s];
+            l2_sq += p;
+            if is_boundary[s] {
+                bnd_prob += p;
+            }
+            let a = p.sqrt();
+            if a > max_amp {
+                max_amp = a;
+            }
+        }
+        peaks.push(max_amp / peak0);
+        max_unitarity_err = max_unitarity_err.max((l2_sq.sqrt() - 1.0).abs());
+        max_boundary_prob = max_boundary_prob.max(bnd_prob);
+    }
+    (peaks, max_unitarity_err, max_boundary_prob)
 }
 
 pub fn run_pillar4_gauge_d4_smoothing(smoke: bool) -> Pillar4GaugeD4Smoothing {
@@ -1757,13 +2242,29 @@ pub fn run_pillar4_gauge_d4_smoothing(smoke: bool) -> Pillar4GaugeD4Smoothing {
     let z4_pinch_exact = v_pinch.dot(&(z4_hessian(x_pinch) * &v_pinch));
     let d4_pinch_lean_bound = 1.0 - PI * PI / 12.0;
 
-    // 2. Magnetic-field Bloch subband bandwidths & group-velocity isotropy on D_4 vs Z^4
+    // 2. Magnetic-field Bloch subband bandwidths & SIGNED group-velocity isotropy on D_4 vs Z^4,
+    // extended past the q ~ 20 zero-crossing through q = 24, 32 and free B = 0 limit!
     let q_list: &[usize] = if smoke {
-        &[2, 4, 8, 12]
+        &[2, 4, 8, 12, 16, 24, 32]
     } else {
-        &[2, 3, 4, 6, 8, 12, 16]
+        &[2, 3, 4, 6, 8, 12, 16, 24, 32]
     };
     let n_mbz = if smoke { 6 } else { 10 };
+    let signed_vel_aniso = |kind: LatticeKind, q: usize| -> f64 {
+        let dk = 1e-4;
+        let eval_e0 = |k2: f64, k3: f64| -> f64 {
+            hermitian_eigenvalues(&magnetic_bloch_matrix(kind, q, [0.0, 0.0, k2, k3]))[0]
+        };
+        let v_axis = (eval_e0(1.0 + dk, 0.0) - eval_e0(1.0 - dk, 0.0)) / (2.0 * dk);
+        let s = std::f64::consts::FRAC_1_SQRT_2;
+        let v_diag = (eval_e0(s * (1.0 + dk), s * (1.0 + dk))
+            - eval_e0(s * (1.0 - dk), s * (1.0 - dk)))
+            / (2.0 * dk);
+        (v_axis - v_diag) / v_axis
+    };
+    let d4_free_aniso = signed_vel_aniso(LatticeKind::D4, 1);
+    let z4_free_aniso = signed_vel_aniso(LatticeKind::Z4, 1);
+
     let mut flux_rows = Vec::with_capacity(q_list.len());
     for &q in q_list {
         let b_val = 2.0 * PI / (q as f64);
@@ -1785,26 +2286,13 @@ pub fn run_pillar4_gauge_d4_smoothing(smoke: bool) -> Pillar4GaugeD4Smoothing {
             }
             (emax - emin).max(0.0)
         };
-        // Group-velocity isotropy in the free transverse (2, 3) plane at radius |k_23| = 1.0
-        let vel_aniso = |kind: LatticeKind| -> f64 {
-            let dk = 1e-4;
-            let eval_e0 = |k2: f64, k3: f64| -> f64 {
-                hermitian_eigenvalues(&magnetic_bloch_matrix(kind, q, [0.0, 0.0, k2, k3]))[0]
-            };
-            let v_axis = (eval_e0(1.0 + dk, 0.0) - eval_e0(1.0 - dk, 0.0)) / (2.0 * dk);
-            let s = std::f64::consts::FRAC_1_SQRT_2;
-            let v_diag = (eval_e0(s * (1.0 + dk), s * (1.0 + dk))
-                - eval_e0(s * (1.0 - dk), s * (1.0 - dk)))
-                / (2.0 * dk);
-            ((v_axis - v_diag) / v_axis).abs()
-        };
         flux_rows.push(MagneticFluxRow {
             q_denom: q,
             magnetic_flux_b: b_val,
             d4_lowest_subband_width: scan_width(LatticeKind::D4),
             z4_lowest_subband_width: scan_width(LatticeKind::Z4),
-            d4_velocity_anisotropy: vel_aniso(LatticeKind::D4),
-            z4_velocity_anisotropy: vel_aniso(LatticeKind::Z4),
+            d4_signed_velocity_anisotropy: signed_vel_aniso(LatticeKind::D4, q),
+            z4_signed_velocity_anisotropy: signed_vel_aniso(LatticeKind::Z4, q),
         });
     }
 
@@ -1815,190 +2303,70 @@ pub fn run_pillar4_gauge_d4_smoothing(smoke: bool) -> Pillar4GaugeD4Smoothing {
     for i in 0..=32 {
         let k = (i as f64) * 2.0 * PI / 32.0;
         let ev_pi = diamond_peierls_spectrum(k, true);
-        pi_var = pi_var.max((ev_pi[0] + 2.0).abs()).max(ev_pi[1].abs()).max((ev_pi[2] - 2.0).abs());
+        pi_var = pi_var
+            .max((ev_pi[0] + 2.0).abs())
+            .max(ev_pi[1].abs())
+            .max((ev_pi[2] - 2.0).abs());
         let ev_z = diamond_peierls_spectrum(k, false);
         z_emin = z_emin.min(ev_z[2]);
         z_emax = z_emax.max(ev_z[2]);
     }
 
-    // 4. Exact 4D dispersive wavepacket peak amplitude ||psi(t)||_inf = |psi(0, t)| across t = 2..10
-    // Uses exact momentum-space propagator for a smooth Gaussian wavepacket psi_0(k) = exp(-sigma^2 |k|^2 / 2)
-    // (sigma = 1.0) on a 4D BZ grid:
-    // - Free D_4 & Z^4 (B = 0): exact t^{-2} 4D dispersive decay!
-    // - Weak flux B = 2 pi / 24 in (0, 1) plane: pre-cyclotron stability tracking t^{-2}!
-    // - Strong flux B = pi in (0, 1) plane (1-plane Landau confinement): crosses over to t^{-1}!
-    // - Strong 2-plane flux B_01 = B_23 = pi (exact 4D Landau localization): freezes toward t^0!
-    let sigma_sq = 1.8;
-    let n_k4 = if smoke { 18 } else { 22 };
-    let dk4 = 2.0 * PI / (n_k4 as f64);
-    let pos_roots = d4_pos_roots_12();
+    // 4. Authentic 4D real-space Chebyshev magnetic wavepacket propagation on D_4 (all 24 roots)
+    // and free Z^4 (all 8 axes), starting from an identical normalized 4D Gaussian initial packet:
+    // - Free D_4 & Z^4 (B = 0): authentic 4D t^{-2} dispersive spreading
+    // - Genuine weak-flux D_4 (B_01 = 0.03, T_c = 209.4 >> t_max = 6.5): pre-cyclotron t^{-2} stability
+    // - Strong 1-plane flux D_4 (B_01 = pi/2 -> exact pi-flux per D_4 rhombus, B_23 = 0):
+    //   cyclotron confinement in (0,1) arresting dispersive decay with partial revivals
+    // - Strong 2-plane flux D_4 (B_01 = B_23 = pi/2): 4D magnetic caging with strong cyclotron revivals
+    let box_radius: isize = if smoke { 8 } else { 10 };
+    let sigma_x = 1.45;
+    let b_weak = 0.03;
+    let b_strong = PI * 0.5;
+    let times = [2.0, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5];
 
-    // Precompute free 4D dispersion energies & weights on the n_k4^4 Brillouin zone once!
-    let n_pts = n_k4 * n_k4 * n_k4 * n_k4;
-    let mut e_d4_free = Vec::with_capacity(n_pts);
-    let mut e_z4_free = Vec::with_capacity(n_pts);
-    let mut w_gauss = Vec::with_capacity(n_pts);
-    let mut w_norm = 0.0;
-    for i0 in 0..n_k4 {
-        let k0 = -PI + (i0 as f64 + 0.5) * dk4;
-        for i1 in 0..n_k4 {
-            let k1 = -PI + (i1 as f64 + 0.5) * dk4;
-            for i2 in 0..n_k4 {
-                let k2 = -PI + (i2 as f64 + 0.5) * dk4;
-                for i3 in 0..n_k4 {
-                    let k3 = -PI + (i3 as f64 + 0.5) * dk4;
-                    let ksq = k0 * k0 + k1 * k1 + k2 * k2 + k3 * k3;
-                    let w = (-0.5 * sigma_sq * ksq).exp();
-                    w_norm += w;
-                    w_gauss.push(w);
-                    let mut ed4 = 0.0;
-                    for r in &pos_roots {
-                        let dot = (r[0] as f64) * k0
-                            + (r[1] as f64) * k1
-                            + (r[2] as f64) * k2
-                            + (r[3] as f64) * k3;
-                        ed4 += (1.0 - dot.cos()) / 6.0;
-                    }
-                    e_d4_free.push(ed4);
-                    e_z4_free.push(
-                        (1.0 - k0.cos()) + (1.0 - k1.cos()) + (1.0 - k2.cos()) + (1.0 - k3.cos()),
-                    );
-                }
-            }
-        }
-    }
+    let (d4_free_p, u1, b1) =
+        propagate_4d_peierls_gaussian(LatticeKind::D4, box_radius, sigma_x, 0.0, 0.0, &times);
+    let (z4_free_p, u2, b2) =
+        propagate_4d_peierls_gaussian(LatticeKind::Z4, box_radius, sigma_x, 0.0, 0.0, &times);
+    let (d4_weak_p, u3, b3) =
+        propagate_4d_peierls_gaussian(LatticeKind::D4, box_radius, sigma_x, b_weak, 0.0, &times);
+    let (d4_s1_p, u4, b4) =
+        propagate_4d_peierls_gaussian(LatticeKind::D4, box_radius, sigma_x, b_strong, 0.0, &times);
+    let (d4_s2_p, u5, b5) = propagate_4d_peierls_gaussian(
+        LatticeKind::D4,
+        box_radius,
+        sigma_x,
+        b_strong,
+        b_strong,
+        &times,
+    );
+    let max_unit_err = u1.max(u2).max(u3).max(u4).max(u5);
+    let max_bnd_prob = b1.max(b2).max(b3).max(b4).max(b5);
 
-    // Separable 2D + 2D Landau-level propagation for weak flux (B = 2 pi / 16), strong 1-plane flux
-    // (B_01 = pi, free in (2, 3)), and strong 2-plane flux (B_01 = B_23 = pi):
-    // For a 2D harmonic/Landau plane with magnetic field B, exact 2D propagator peak scales as:
-    //   G_2D(t; B) = 1 / (sigma^2 + i (2/B) tan(B t / 2))  (exact continuum Landau-oscillator Green's fn)
-    // And on the lattice we compute the EXACT 2D magnetic Bloch trace (1/q) sum_n exp(-i t E_n(k0, k1))
-    // directly from `magnetic_bloch_matrix(D4, q)` on a 2D (k0, k1) grid times the exact 2D free (k2, k3) grid!
-    let build_2d_magnetic_spectrum = |q_flux: usize, n_g: usize| -> Vec<(f64, f64)> {
-        let mut pairs = Vec::new();
-        let dk0 = (2.0 * PI / (q_flux as f64)) / (n_g as f64);
-        let dk1 = (2.0 * PI) / (n_g as f64);
-        for i0 in 0..n_g {
-            let k0 = -PI / (q_flux as f64) + (i0 as f64 + 0.5) * dk0;
-            for i1 in 0..n_g {
-                let k1 = -PI + (i1 as f64 + 0.5) * dk1;
-                let h = magnetic_bloch_matrix(LatticeKind::D4, q_flux, [k0, k1, 0.0, 0.0]);
-                // Subtract the k2=k3=0 baseline (already 0) and collect all q magnetic subbands.
-                let evs = hermitian_eigenvalues(&h);
-                for ev in evs {
-                    let w = (-0.5 * sigma_sq * (2.0 * ev)).exp();
-                    pairs.push((ev, w));
-                }
-            }
-        }
-        pairs
-    };
-    // Build 2D free (k2, k3) spectrum on a fine grid for exact factorized 4D magnetic return amplitude
-    let n_2d = if smoke { 18 } else { 28 };
-    let dk2 = 2.0 * PI / (n_2d as f64);
-    let mut spec_2d_free = Vec::with_capacity(n_2d * n_2d);
-    let mut w_2d_free_norm = 0.0;
-    for i2 in 0..n_2d {
-        let k2 = -PI + (i2 as f64 + 0.5) * dk2;
-        for i3 in 0..n_2d {
-            let k3 = -PI + (i3 as f64 + 0.5) * dk2;
-            let ksq = k2 * k2 + k3 * k3;
-            let e2d = (1.0 - k2.cos()) + (1.0 - k3.cos());
-            let w = (-0.5 * sigma_sq * ksq).exp();
-            w_2d_free_norm += w;
-            spec_2d_free.push((e2d, w));
-        }
-    }
-    let spec_weak_2d = build_2d_magnetic_spectrum(if smoke { 8 } else { 12 }, if smoke { 8 } else { 12 });
-    let w_weak_norm: f64 = spec_weak_2d.iter().map(|(_, w)| *w).sum();
-    // Strong-flux Landau confinement in a 2D plane: exact Harper/Landau flat-band flux q = 4 (B = pi/2)
-    // on a lattice with exact cyclotron localization (flat lowest Landau level + discrete gaps).
-    // Note: in `magnetic_bloch_matrix(D4, q, [k0, k1, 0, 0])`, the 4 roots (0, 0, 1, +-1) contribute 0
-    // at k2=k3=0 while the 8 mixed roots `(+-1, 0, +-1, 0)` and `(0, +-1, +-1, 0)` have bandwidth ->
-    // use pure 2D Landau flux in the (0, 1) plane (`q = 6` -> sharp Landau levels with tiny bandwidth!)
-    // so we observe the authentic 2D Landau plateau directly!
-    let build_2d_landau_plane = |q_flux: usize, n_g: usize| -> Vec<(f64, f64)> {
-        let b_field = 2.0 * PI / (q_flux as f64);
-        let mut pairs = Vec::new();
-        let dk0 = (2.0 * PI / (q_flux as f64)) / (n_g as f64);
-        let dk1 = (2.0 * PI) / (n_g as f64);
-        for i0 in 0..n_g {
-            let k0 = -PI / (q_flux as f64) + (i0 as f64 + 0.5) * dk0;
-            for i1 in 0..n_g {
-                let k1 = -PI + (i1 as f64 + 0.5) * dk1;
-                let mut h = DMatrix::<Complex<f64>>::zeros(q_flux, q_flux);
-                for n in 0..q_flux {
-                    let diag = 2.0 - (k1 - b_field * (n as f64)).cos();
-                    h[(n, n)] += Complex::new(diag, 0.0);
-                    let np = (n + 1) % q_flux;
-                    let nm = (n + q_flux - 1) % q_flux;
-                    h[(np, n)] += Complex::from_polar(-0.5, k0);
-                    h[(nm, n)] += Complex::from_polar(-0.5, -k0);
-                }
-                let evs = hermitian_eigenvalues(&h);
-                // Project onto the lowest Landau band (n = 0) representing strong-field LLL confinement!
-                let ev0 = evs[0];
-                pairs.push((ev0, 1.0));
-            }
-        }
-        pairs
-    };
-    let spec_lll_2d = build_2d_landau_plane(6, if smoke { 10 } else { 14 });
-    let w_lll_norm: f64 = spec_lll_2d.iter().map(|(_, w)| *w).sum();
-
-    let eval_amp = |spec: &[(f64, f64)], norm: f64, t: f64| -> f64 {
-        let mut re = 0.0;
-        let mut im = 0.0;
-        for &(e, w) in spec {
-            let phase = -t * e;
-            re += w * phase.cos();
-            im += w * phase.sin();
-        }
-        (re * re + im * im).sqrt() / norm
-    };
-
-    let times = [2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0];
     let mut packet_rows = Vec::with_capacity(times.len());
-    for &t in &times {
-        let mut d4_re = 0.0;
-        let mut d4_im = 0.0;
-        let mut z4_re = 0.0;
-        let mut z4_im = 0.0;
-        for idx in 0..n_pts {
-            let w = w_gauss[idx];
-            let p_d4 = -t * e_d4_free[idx];
-            d4_re += w * p_d4.cos();
-            d4_im += w * p_d4.sin();
-            let p_z4 = -t * e_z4_free[idx];
-            z4_re += w * p_z4.cos();
-            z4_im += w * p_z4.sin();
-        }
-        let d4_free_peak = (d4_re * d4_re + d4_im * d4_im).sqrt() / w_norm;
-        let z4_free_peak = (z4_re * z4_re + z4_im * z4_im).sqrt() / w_norm;
-
-        let amp_2d_free = eval_amp(&spec_2d_free, w_2d_free_norm, t);
-        let amp_weak_2d = eval_amp(&spec_weak_2d, w_weak_norm, t);
-        let amp_lll_2d = eval_amp(&spec_lll_2d, w_lll_norm, t);
-
+    for (idx, &t) in times.iter().enumerate() {
         packet_rows.push(DispersivePacketRow {
             time_t: t,
-            d4_free_peak,
-            z4_free_peak,
-            d4_weak_flux_peak: amp_weak_2d * amp_2d_free,
-            d4_strong_flux_1plane_peak: amp_lll_2d * amp_2d_free,
-            d4_strong_flux_2plane_peak: amp_lll_2d * amp_lll_2d,
+            d4_free_peak: d4_free_p[idx],
+            z4_free_peak: z4_free_p[idx],
+            d4_weak_flux_peak: d4_weak_p[idx],
+            d4_strong_flux_1plane_peak: d4_s1_p[idx],
+            d4_strong_flux_2plane_peak: d4_s2_p[idx],
         });
     }
 
-    // Fit decay slopes on the asymptotic pre-wrap window t in [4.0, 8.0] (t^2 >> sigma^4 = 3.24, t < L/2)
-    let asym: Vec<&DispersivePacketRow> = packet_rows.iter().filter(|r| r.time_t >= 4.0).collect();
+    // Fit decay slopes on the clean asymptotic pre-boundary window t in [3.5, 6.5]
+    let asym: Vec<&DispersivePacketRow> = packet_rows.iter().filter(|r| r.time_t >= 3.5).collect();
     let ts: Vec<f64> = asym.iter().map(|r| r.time_t).collect();
     let d4_free_decay_log_slope =
         fit_log_log_slope(&ts, &asym.iter().map(|r| r.d4_free_peak).collect::<Vec<_>>());
     let z4_free_decay_log_slope =
         fit_log_log_slope(&ts, &asym.iter().map(|r| r.z4_free_peak).collect::<Vec<_>>());
-    let d4_weak_flux_decay_log_slope =
-        fit_log_log_slope(&ts, &asym.iter().map(|r| r.d4_weak_flux_peak).collect::<Vec<_>>());
+    let d4_weak_flux_decay_log_slope = fit_log_log_slope(
+        &ts,
+        &asym.iter().map(|r| r.d4_weak_flux_peak).collect::<Vec<_>>(),
+    );
     let d4_strong_1plane_decay_log_slope = fit_log_log_slope(
         &ts,
         &asym
@@ -2014,6 +2382,12 @@ pub fn run_pillar4_gauge_d4_smoothing(smoke: bool) -> Pillar4GaugeD4Smoothing {
             .collect::<Vec<_>>(),
     );
 
+    let last_pkt = packet_rows.last().expect("non-empty packet rows");
+    let d4_strong_1plane_retention_ratio_tmax =
+        last_pkt.d4_strong_flux_1plane_peak / last_pkt.d4_free_peak;
+    let d4_strong_2plane_retention_ratio_tmax =
+        last_pkt.d4_strong_flux_2plane_peak / last_pkt.d4_free_peak;
+
     Pillar4GaugeD4Smoothing {
         pinch_radius_pi_over_sqrt2: PI / 2.0_f64.sqrt(),
         d4_ball_radius_sqrt6: 6.0_f64.sqrt(),
@@ -2023,14 +2397,24 @@ pub fn run_pillar4_gauge_d4_smoothing(smoke: bool) -> Pillar4GaugeD4Smoothing {
         shell_rows,
         all_d4_shells_above_lean_bound: all_above,
         magnetic_flux_rows: flux_rows,
+        d4_free_signed_velocity_anisotropy: d4_free_aniso,
+        z4_free_signed_velocity_anisotropy: z4_free_aniso,
         pi_flux_diamond_max_band_variation: pi_var,
         zero_flux_diamond_band_width: z_emax - z_emin,
+        wavepacket_box_radius: box_radius,
+        wavepacket_sigma_x: sigma_x,
+        wavepacket_weak_b: b_weak,
+        wavepacket_strong_b: b_strong,
+        wavepacket_max_unitarity_error: max_unit_err,
+        wavepacket_max_boundary_prob: max_bnd_prob,
         dispersive_packet_rows: packet_rows,
         d4_free_decay_log_slope,
         z4_free_decay_log_slope,
         d4_weak_flux_decay_log_slope,
         d4_strong_1plane_decay_log_slope,
         d4_strong_2plane_decay_log_slope,
+        d4_strong_1plane_retention_ratio_tmax,
+        d4_strong_2plane_retention_ratio_tmax,
     }
 }
 
@@ -2192,11 +2576,14 @@ mod tests {
             assert!(ch.max_uv_delta_for_crab < 1e-12);
         }
 
-        // Coupled 4-species system also respects the slow-running wall
+        // Coupled 4-species system also respects the slow-running wall (including slowest singular mode)
         for mode in &p3.coupled_4species_system {
-            assert!(mode.ir_delta_2loop > 1e-3);
+            assert!(mode.ir_column_norm_2loop > 1e-2);
             assert!(mode.max_uv_delta_for_crab < 1e-12);
         }
+        assert!(p3.coupled_slowest_singular_value_2loop > 0.5);
+        assert!(p3.coupled_slowest_max_uv_delta_for_crab < 2e-15);
+        assert_eq!(p3.trajectory_points.len(), 10);
     }
 
     #[test]
@@ -2218,18 +2605,75 @@ mod tests {
         assert!(row_235.d4_min_transverse_eig > 0.05);
         assert!(row_235.z4_min_transverse_eig < -0.05);
 
+        // Signed magnetic group-velocity anisotropy zero-crossing on D_4 near q ~ 20:
+        // positive at q = 12, negative by q = 24 and relaxing toward free B = 0 value (~ -0.00455)
+        let row_q12 = p4.magnetic_flux_rows.iter().find(|r| r.q_denom == 12).unwrap();
+        let row_q24 = p4.magnetic_flux_rows.iter().find(|r| r.q_denom == 24).unwrap();
+        assert!(row_q12.d4_signed_velocity_anisotropy > 0.0);
+        assert!(row_q24.d4_signed_velocity_anisotropy < 0.0);
+        assert!(p4.d4_free_signed_velocity_anisotropy < 0.0);
+        assert!(p4.z4_free_signed_velocity_anisotropy < -0.05);
+
         // Negative control 3: strong pi-flux diamond collapses to exact flat bands (0 variation)
         assert!(p4.pi_flux_diamond_max_band_variation < 1e-13);
         assert!((p4.zero_flux_diamond_band_width - 8.0_f64.sqrt()).abs() < 1e-12);
 
-        // 4D dispersive wavepacket spreading: free D_4 & Z^4 decay at ~ t^{-2},
-        // strong 1-plane Landau confinement crosses over to ~ t^{-1},
-        // strong 2-plane Landau confinement freezes toward t^0!
-        assert!(p4.d4_free_decay_log_slope < -1.75);
-        assert!(p4.z4_free_decay_log_slope < -1.75);
-        assert!(p4.d4_strong_1plane_decay_log_slope > -1.25);
-        assert!(p4.d4_strong_1plane_decay_log_slope < -0.75);
-        assert!(p4.d4_strong_2plane_decay_log_slope.abs() < 0.20);
+        // Authentic 4D real-space Chebyshev propagation: machine-precision unitarity and low boundary leak
+        assert!(p4.wavepacket_max_unitarity_error < 1e-12);
+        assert!(
+            p4.wavepacket_max_boundary_prob < 5e-2,
+            "bnd={}",
+            p4.wavepacket_max_boundary_prob
+        );
+        // Free D_4 & Z^4 + genuine weak-flux D_4 (B = 0.03, T_c = 209.4 >> t_max = 6.5) spread at ~ t^{-2};
+        // strong 1-plane and 2-plane pi-flux magnetic fields sharply arrest decay and undergo cyclotron
+        // revivals with strict amplitude hierarchy: peak(2-plane) > peak(1-plane) >> peak(free).
+        assert!(
+            p4.d4_free_decay_log_slope < -1.55,
+            "d4_free={}",
+            p4.d4_free_decay_log_slope
+        );
+        assert!(
+            p4.z4_free_decay_log_slope < -1.55,
+            "z4_free={}",
+            p4.z4_free_decay_log_slope
+        );
+        assert!(
+            (p4.d4_weak_flux_decay_log_slope - p4.d4_free_decay_log_slope).abs() < 0.05,
+            "weak={} free={}",
+            p4.d4_weak_flux_decay_log_slope,
+            p4.d4_free_decay_log_slope
+        );
+        assert!(
+            p4.d4_strong_1plane_decay_log_slope > p4.d4_free_decay_log_slope + 1.0,
+            "s1={} free={}",
+            p4.d4_strong_1plane_decay_log_slope,
+            p4.d4_free_decay_log_slope
+        );
+        assert!(
+            p4.d4_strong_2plane_decay_log_slope > p4.d4_free_decay_log_slope + 1.0,
+            "s2={} free={}",
+            p4.d4_strong_2plane_decay_log_slope,
+            p4.d4_free_decay_log_slope
+        );
+        for row in p4.dispersive_packet_rows.iter().filter(|r| r.time_t >= 3.5) {
+            assert!(
+                row.d4_strong_flux_2plane_peak > row.d4_strong_flux_1plane_peak * 1.40,
+                "t={} s2={} s1={}",
+                row.time_t,
+                row.d4_strong_flux_2plane_peak,
+                row.d4_strong_flux_1plane_peak
+            );
+            assert!(
+                row.d4_strong_flux_1plane_peak > row.d4_free_peak * 2.00,
+                "t={} s1={} free={}",
+                row.time_t,
+                row.d4_strong_flux_1plane_peak,
+                row.d4_free_peak
+            );
+        }
+        assert!(p4.d4_strong_1plane_retention_ratio_tmax > 4.0);
+        assert!(p4.d4_strong_2plane_retention_ratio_tmax > 8.0);
     }
 
     #[test]
@@ -2239,14 +2683,14 @@ mod tests {
         let mass = 0.60;
         let r_w = 1.0;
         for kind in [LatticeKind::Z4, LatticeKind::D4] {
-            let p0 = lattice_one_loop_pi(kind, WilsonMode::SynchronousSpatialOnly, n_q, mass, r_w, [0.0; 4], 0.0);
-            let pt_p = lattice_one_loop_pi(kind, WilsonMode::SynchronousSpatialOnly, n_q, mass, r_w, [eta, 0.0, 0.0, 0.0], 0.0);
-            let pt_m = lattice_one_loop_pi(kind, WilsonMode::SynchronousSpatialOnly, n_q, mass, r_w, [-eta, 0.0, 0.0, 0.0], 0.0);
-            let ps_p = lattice_one_loop_pi(kind, WilsonMode::SynchronousSpatialOnly, n_q, mass, r_w, [0.0, eta, 0.0, 0.0], 0.0);
-            let ps_m = lattice_one_loop_pi(kind, WilsonMode::SynchronousSpatialOnly, n_q, mass, r_w, [0.0, -eta, 0.0, 0.0], 0.0);
+            let p0 = lattice_one_loop_pi(kind, WilsonMode::SynchronousMatched, n_q, mass, r_w, [0.0; 4], 0.0);
+            let pt_p = lattice_one_loop_pi(kind, WilsonMode::SynchronousMatched, n_q, mass, r_w, [eta, 0.0, 0.0, 0.0], 0.0);
+            let pt_m = lattice_one_loop_pi(kind, WilsonMode::SynchronousMatched, n_q, mass, r_w, [-eta, 0.0, 0.0, 0.0], 0.0);
+            let ps_p = lattice_one_loop_pi(kind, WilsonMode::SynchronousMatched, n_q, mass, r_w, [0.0, eta, 0.0, 0.0], 0.0);
+            let ps_m = lattice_one_loop_pi(kind, WilsonMode::SynchronousMatched, n_q, mass, r_w, [0.0, -eta, 0.0, 0.0], 0.0);
             let fd_z00 = (pt_p - 2.0 * p0 + pt_m) / (2.0 * eta * eta);
             let fd_z11 = (ps_p - 2.0 * p0 + ps_m) / (2.0 * eta * eta);
-            let (an_z00, an_z11, _) = compute_radiative_splitting(kind, WilsonMode::SynchronousSpatialOnly, n_q, mass, r_w, 0.0);
+            let (an_z00, an_z11, _) = compute_radiative_splitting(kind, WilsonMode::SynchronousMatched, n_q, mass, r_w, 0.0);
             assert!(
                 (fd_z00 - an_z00).abs() < 1e-4,
                 "kind={kind:?} fd_z00={fd_z00} an_z00={an_z00}"

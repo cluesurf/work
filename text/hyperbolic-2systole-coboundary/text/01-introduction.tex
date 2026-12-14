@@ -1,0 +1,41 @@
+\section{Introduction}\label{sec:intro}
+
+Four-dimensional hyperbolic and cellular complexes sit at the junction of systolic geometry, quantum error correction, and non-amenable statistical mechanics. In arithmetic hyperbolic four-manifolds such as congruence towers of the ideal right-angled 24-cell honeycomb $\{3,4,3,4\}$ and the compact golden-ring 120-cell commensurability class, trace congruences modulo $p^2$ force logarithmic growth of the one-dimensional geodesic systole $\ell_{\mathrm{sys}} = \Omega(\log p)$~\cite{ratcliffe2000,belolipetsky2013}. Yet passive quantum memory, single-shot fault tolerance, and finite-temperature topological order in four dimensions depend not on one-dimensional geodesics alone, but on the two-dimensional homology systole $\sys_2$, higher-dimensional coboundary and cosystolic expansion, and the survival of macroscopic energy barriers against thermal fluctuations~\cite{dennis2002,alicki2010,guth2014,kaufman2016}. Moving simultaneously from binary qubits over $\mathbb{F}_2$ to ternary qutrits over $\mathbb{F}_3$ introduces non-trivial Koszul signs ($-1 \not\equiv 1 \pmod 3$) across every cellular differential, while replacing loopless Bethe trees by the loopy 24-regular $\{3,4,3,4\}$ honeycomb forces sharp statistical-mechanical distinctions between fixed-degree loop suppression and fixed-vertex-set bond addition.
+
+This paper proves six constructive theorems across three interconnected pillars and pairs every theorem with deterministic computational verification over $\mathbb{F}_3$, finite groups, right-angled Coxeter words, and self-consistent cluster-variational equations. All six algebraic, homological, combinatorial, and real-analytic foundations are formally verified in Lean~4 without axioms, placeholders, or unchecked tactics, while all finite chain complexes, exact distances, local-link coboundary ratios, self-avoiding walk counts, and Kikuchi equilibria are reproduced by an independent deterministic Rust suite.
+
+The first pillar develops cellular $\mathbb{F}_3$ chain-complex homology, the metabelian two-systole collapse obstruction, and four-dimensional thermal energy-barrier scaling. Section~\ref{sec:kunneth} establishes exact five-term CSS commutation, single-shot metacheck annihilation, Koszul-signed four-complex tensor products over arbitrary commutative rings (including $\mathbb{F}_3$), and multiplicative tensor-product distance and K\"unneth dimension bounds certified on the $[4, 2, 3]_3$ ternary tetracode~\cite{bravyi2014,zeng2019}. Section~\ref{sec:metabelian} proves a structural obstruction showing why abelian and metabelian covers fail to grow two-systoles: any metabelian deck group $Q$ ($Q'' = 1$), including non-abelian finite Heisenberg towers $H_3(\mathbb{Z}_m)$ of arbitrarily large order $m^3$, pins a double-commutator logical two-cycle to exact Hamming weight $4$ independent of volume, whereas non-metabelian covers ($S_4$, $\SL(2, \mathbb{F}_3)$, and the golden-ring quotient $\PSL(2, \mathbb{Z}[\varphi]/(2)) \cong A_5$) break single-sheet closure and lift the certified cycle weight to $8$ and $20$.
+
+The second pillar (Section~\ref{sec:balanced}) combines Sipser--Spielman expander distance~\cite{sipser1996} and single-shot metacheck confinement~\cite{bombin2015,campbell2019} with explicit four-complex qutrit qLDPC constructions via non-abelian Fox calculus~\cite{fox1953,breuckmann2021,panteleev2022} and four-dimensional homological products, audited alongside exact $\mathbb{F}_3$ local-link coboundary expansion on the tetrahedron boundary, the octahedral facet link of the 24-cell, and the complete bipartite four-cycle link $K_{3,3}$~\cite{kaufman2016,evra2016}. Section~\ref{sec:balanced} also proves via a discrete intermediate-value theorem the exact energy-barrier separation between two-dimensional toric codes ($E_{\mathrm{bar}} \le 2$)~\cite{bravyi2009} and expanding four-dimensional homological codes, together with the Peierls geometric-tail decay and Arrhenius lifetime amplification below the critical inverse temperature~\cite{dennis2002,alicki2010}.
+
+The third pillar (Sections~\ref{sec:coxeter} and~\ref{sec:kikuchi}) turns to ferromagnetic Ising ($q = 2$) and three-state Potts ($q = 3$) spin models on the dual 24-regular $\{3,4,3,4\}$ honeycomb. Section~\ref{sec:coxeter} certifies the exact facet commutation clique polynomial of the 24-cell ($\omega(\Gamma) = 3$, zero $4$-cliques)~\cite{charney1995}, isolates the exact volume growth rate $\lambda_{\mathrm{vol}} \in (18.27, 18.28)$, enumerates exact self-avoiding walks through length $6$ (cross-checked against exact $5 \times 5$ Lorentz reflection matrices), and proves via an explicit integer Collatz--Wielandt vector that the connective constant satisfies $\mu_{\mathrm{SAW}}(\{3,4,3,4\}) \le 22.987 < 23$. Section~\ref{sec:kikuchi} proves an exact algebraic sum-of-squares Dobrushin uniqueness ceiling for general $q$-state Potts models~\cite{dobrushin1968} and exact four-cycle GKS bond-addition monotonicity~\cite{griffiths1967,kelly1968}, carefully separating fixed-vertex-set bond addition (which lowers $\beta_c$) from fixed-degree loop closure (which raises $\beta_c$ above the Bethe tree $T_{24}$). Solving the self-consistent Kikuchi plaquette cluster-variational equations~\cite{kikuchi1951,pelizzola2005} by Newton--Raphson to residual below $10^{-14}$ places the non-rigorous CVM thresholds cleanly inside the proved rigorous brackets for both Ising and three-state Potts models, validated against Kikuchi's classic two-dimensional $\mathbb{Z}^2$ benchmark.
+
+\begin{table}[htb]
+\centering
+\caption{Summary of the six proved theorems and their audited deterministic computational witnesses.}\label{tab:overview}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Section} & \textbf{Primary Proved Theorem} & \textbf{Audited Quantitative Witness} \\
+\midrule
+Sec.~\ref{sec:kunneth} &
+Five-term $\mathbb{F}_3$ CSS commutation, metachecks, Koszul 4-complex signs, and K\"unneth floor $\wt(M) \ge d_1 d_2$ &
+Certified $[4,2,3]_3$ ternary tetracode 4D product $[[528, 16, 9]]_3$ and $(\mathrm{Rep}_3)^4$ product $[[241, 1, 9]]_3$ \\
+Sec.~\ref{sec:metabelian} &
+Metabelian two-systole collapse obstruction ($\sys_2 \le 4$ for all $Q'' = 1$, including $H_3(\mathbb{Z}_m)$) vs non-metabelian failure to close &
+Seven-group audit: $\mathbb{Z}_2^2, H_3(\mathbb{Z}_2), \mathbb{Z}_3^2, H_3(\mathbb{Z}_3)$ pinned at $d_Z = 4$ ($n \le 432$) vs $S_4, \SL(2,\mathbb{F}_3)$ ($d_Z = 8$) and $\PSL(2,\mathbb{Z}[\varphi]/(2))$ ($d_Z = 20$) \\
+Sec.~\ref{sec:balanced} &
+Sipser--Spielman expander distance, linear single-shot soundness $\alpha d_r \le 2\wt(\sigma)$, and 2D vs 4D thermal energy-barrier / Peierls separation &
+Non-abelian balanced-product 4-complexes over $S_4$, $\SL(2,\mathbb{F}_3)$, $\PSL(2,\mathbb{Z}[\varphi]/(2))$ and link coboundary ratios $h_1 \in \{2/3, 3/2, 3\}$ \\
+Sec.~\ref{sec:coxeter} &
+Exact $\{3,4,3,4\}$ facet clique polynomial ($96$ triangles, $0$ $4$-cliques), $\lambda_{\mathrm{vol}} \in (18.27, 18.28)$, and $\mu_{\mathrm{SAW}} \le 22.987 < 23$ &
+Exact shells $(1, 24, 456, 8376, \dots)$, exact SAW counts through $L = 6$ ($154{,}171{,}752$), $192$ $4$-cycles, $4{,}608$ $6$-cycles, and $\lambda_{\text{no-4,6}} = 22.9853$ \\
+Sec.~\ref{sec:kikuchi} &
+Algebraic SOS Dobrushin bound for $q$-state Potts, exact $4$-cycle GKS monotonicity, and strict $\{3,4,3,4\}$ critical bracket chains &
+$\mathbb{Z}^2$ Kikuchi validation ($0.412258$), $\{3,4,3,4\}$ Ising CVM $0.043536 \in [0.043533, 0.054764]$ and Potts-3 CVM $0.119099 \in [0.083381, 0.160097]$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:overview} summarizes the six theorems and their computational audits. Throughout, we maintain strict epistemic discipline: exact certified distances are distinguished from coset upper bounds on larger balanced-product complexes, and rigorous Dobrushin, Fisher-SAW, and GKS/Fortuin--Kasteleyn bounds are separated explicitly from non-rigorous Kikuchi cluster-variational estimates. Section~\ref{sec:discussion} consolidates the open boundaries.
+\FloatBarrier

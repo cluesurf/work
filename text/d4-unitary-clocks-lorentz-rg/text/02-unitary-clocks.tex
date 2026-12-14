@@ -44,17 +44,25 @@ with $\|A_T(U_\varepsilon) v_{\mathrm{aniso}}\|_2^2 \ge \varepsilon^2$ whenever 
 \end{theorem}
 
 \begin{proof}
-Part~(1) follows by induction on $T$ for the telescoping identity, followed by the parallelogram bound $\|U^T w - w\|_2^2 \le 2\|U^T w\|_2^2 + 2\|w\|_2^2 = 4\|w\|_2^2$ using unitarity $\|U^T w\|_2 = \|w\|_2$. For Part~(2), set $w = \sum_{c_k \ne 0} (c_k / (\lambda_k - 1)) e_k$. Then $(U - I) w = v$ and by orthonormality
+Part~(1) follows by induction on $T$ for the telescoping identity, followed by the parallelogram inequality and unitarity $\|U^T w\|_2 = \|w\|_2$:
+\[
+\|U^T w - w\|_2^2 \le 2\|U^T w\|_2^2 + 2\|w\|_2^2 = 4\|w\|_2^2.
+\]
+For Part~(2), set $w = \sum_{c_k \ne 0} (c_k / (\lambda_k - 1)) e_k$. Then $(U - I) w = v$ and by orthonormality
 \[
 \|w\|_2^2 = \sum_{c_k \ne 0} \frac{|c_k|^2}{|\lambda_k - 1|^2} \le \frac{1}{\delta^2} \sum_{k=1}^d |c_k|^2 = \frac{\|v\|_2^2}{\delta^2},
 \]
-so Part~(1) gives the stated bound. Part~(3) evaluates $A_T(U) v_0 = v_0$ directly and expands the stochastic second moment into diagonal terms $\sigma^2$ and vanishing cross terms. For Part~(4), rational simplification verifies $U_\varepsilon^\top U_\varepsilon = I$ and $U_\varepsilon u_+ = u_+$, $U_\varepsilon u_- = -u_-$ for the orthonormal eigenvectors
+so Part~(1) gives the stated bound. Part~(3) evaluates $A_T(U) v_0 = v_0$ directly and expands the stochastic second moment into diagonal terms $\sigma^2$ and vanishing cross terms (an algebraic identity holding for any finite real weight function $p$, in particular any finite probability distribution). For Part~(4), rational simplification verifies $U_\varepsilon^\top U_\varepsilon = I$ and $U_\varepsilon u_+ = u_+$, $U_\varepsilon u_- = -u_-$ for the orthonormal eigenvectors
 \[
 u_+ = \frac{1}{1 + \varepsilon^2}\begin{pmatrix} 1 - \varepsilon^2 \\ 2\varepsilon \end{pmatrix},
 \qquad
 u_- = \frac{1}{1 + \varepsilon^2}\begin{pmatrix} -2\varepsilon \\ 1 - \varepsilon^2 \end{pmatrix}.
 \]
-Decomposing $v_{\mathrm{aniso}} = \frac{2\varepsilon}{1 + \varepsilon^2} u_+ + \frac{1 - \varepsilon^2}{1 + \varepsilon^2} u_-$ yields orthogonal $u_+$ and $u_-$ components in $A_T(U_\varepsilon) v_{\mathrm{aniso}}$, so Pythagoras gives the exact lower floor $(2\varepsilon / (1 + \varepsilon^2))^2$. When $|\varepsilon| \le 1$, $(1 + \varepsilon^2)^2 \le 4$ implies $(2\varepsilon/(1+\varepsilon^2))^2 \ge \varepsilon^2$. The ceiling $|\varepsilon| \le B/(c_1 \alpha_{\mathrm{rad}})$ follows by dividing by $c_1 \alpha_{\mathrm{rad}} > 0$.
+Expanding the anisotropic observable in this eigenbasis,
+\[
+v_{\mathrm{aniso}} = \frac{2\varepsilon}{1 + \varepsilon^2} u_+ + \frac{1 - \varepsilon^2}{1 + \varepsilon^2} u_-,
+\]
+yields orthogonal $u_+$ and $u_-$ components in $A_T(U_\varepsilon) v_{\mathrm{aniso}}$, so Pythagoras gives the exact lower floor $(2\varepsilon / (1 + \varepsilon^2))^2$. When $|\varepsilon| \le 1$, $(1 + \varepsilon^2)^2 \le 4$ implies $(2\varepsilon/(1+\varepsilon^2))^2 \ge \varepsilon^2$. The ceiling $|\varepsilon| \le B/(c_1 \alpha_{\mathrm{rad}})$ follows by dividing by $c_1 \alpha_{\mathrm{rad}} > 0$.
 \end{proof}
 
 Theorem~\ref{thm:cesaro} clarifies the physical role of unitary negative temporal correlations. A random clock only reduces an $O(10^{-4})$ bare radiative anisotropy by $T^{-1/2}$, requiring $T \sim 10^{22}$ coherent steps to reach $10^{-15}$, whereas a gapped unitary clock achieves the same suppression in $T \sim 10^{11}$ steps because consecutive phase steps interfere destructively rather than adding incoherently. At the same time, Part~(4) quantifies why symmetry protection of the clock generator cannot be relaxed: an uncompensated static mixing angle $\varepsilon$ into $\kerOp(U - I)$ halts cancellation permanently at $O(|\varepsilon|)$.
@@ -78,9 +86,17 @@ On $2T$ ($d = 24$), taking the $8$ order-$6$ Hurwitz units $S = \{q \in 2T : \ma
 Every spectral projector of $H_{2T}$ is an explicit rational linear combination of the identity, the all-ones matrix, the adjacency matrix $A_S$, and the central inversion $q \mapsto -q$. On the full orthogonal complement $\mathbf{1}^\perp \subset \mathbb{C}^{24}$, the minimal Cayley spectral gap occurs on the $4$-dimensional spinorial $\lambda = 1/2$ sector where $|(3 - 4i)/5 - 1| = 2/\sqrt{5}$, while on all bosonic observables (invariant under $q \mapsto -q$, where the spinorial sectors $\lambda = 1/2, 5/4$ vanish identically) the gap sharpens to $\sqrt{2}$.
 
 \begin{theorem}[Concrete $A_4$ and $2T$ Unitary Clock Cancellation]\label{thm:a4-2t}
-Consider the cyclic shifts $S_{12} \in \Un(12)$ and $S_{24} \in \Un(24)$ together with the Cayley--Laplacian unitaries $U_{\mathrm{Cay}}(A_4) \in \Un(12)$ and $U_{\mathrm{Cay}}(2T) \in \Un(24)$ defined above.
+Consider the cyclic shifts $S_{12} \in \Un(12)$ and $S_{24} \in \Un(24)$ together with the Cayley--Laplacian unitaries $U_{\mathrm{Cay}}(A_4) \in \Un(12)$ and $U_{\mathrm{Cay}}(2T) \in \Un(24)$ defined directly on the $A_4$ and unit-Hurwitz $2T$ adjacency graphs above.
 \begin{enumerate}
-\item \emph{Exact unitarity.} All four operators are strictly unitary: $S_{12}^\dagger S_{12} = I$, $S_{24}^\dagger S_{24} = I$, $U_{\mathrm{Cay}}(A_4)^\dagger U_{\mathrm{Cay}}(A_4) = I$, and $U_{\mathrm{Cay}}(2T)^\dagger U_{\mathrm{Cay}}(2T) = I$.
+\item \emph{Exact Cayley identities, projector traces, and unitarity.} All four operators are strictly unitary ($S_d^\dagger S_d = I$, $U_{\mathrm{Cay}}(G)^\dagger U_{\mathrm{Cay}}(G) = I$), and both Cayley operators satisfy
+\[
+(I + i H_G) U_{\mathrm{Cay}}(G) = I - i H_G,
+\qquad
+H_{A_4} = P_3^{(A_4)} + \tfrac{3}{2} P_A^{(A_4)},
+\qquad
+H_{2T} = \tfrac{1}{2} P_2 + P_3 + \tfrac{5}{4} P_{2'} + \tfrac{3}{2} P_A,
+\]
+with proved projector traces $\Tr(P_\lambda) \in \{1, 9, 2\}$ on $A_4$ and $\{1, 4, 9, 8, 2\}$ on $2T$.
 \item \emph{Degree-$2$ traceless stress cancellation on $A_4$.} For every $3 \times 3$ real matrix $M$ with $\Tr(M) = 0$, every $k \in \mathbb{R}^3$, and every $T \ge 1$, the rotated stress observable $v_M(g) = (R_g k)^\top M (R_g k)$ ($g \in A_4$) satisfies $\sum_{g \in A_4} v_M(g) = 0$ and
 \[
 \bigl\| A_T(U_{\mathrm{Cay}}(A_4)) v_M \bigr\|_2^2 \le \frac{2 \|v_M\|_2^2}{T^2},
@@ -88,17 +104,17 @@ Consider the cyclic shifts $S_{12} \in \Un(12)$ and $S_{24} \in \Un(24)$ togethe
 \bigl\| A_T(S_{12}) v_M \bigr\|_2^2 \le \frac{4 \|w_M\|_2^2}{T^2},
 \]
 where $w_M$ is the exact discrete antiderivative satisfying $(S_{12} - I) w_M = v_M$.
-\item \emph{Degree-$2$ and degree-$4$ cancellation on $2T$.} Let $L_q \in \SO(4)$ denote left quaternion multiplication by $q \in 2T$. For every traceless $4 \times 4$ matrix $M$, every $k \in \mathbb{R}^4$, and every $T \ge 1$, both the degree-$2$ stress observable $v_M^{(4)}(q) = (L_q k)^\top M (L_q k)$ and the degree-$4$ hypercubic harmonic
+\item \emph{Degree-$2$ and degree-$4$ bosonic cancellation on $2T$.} Let $L_q \in \SO(4)$ denote left quaternion multiplication by $q \in 2T$ in the Hurwitz quaternion indexing. For every traceless $4 \times 4$ matrix $M$, every $k \in \mathbb{R}^4$, and every $T \ge 1$, both the degree-$2$ stress observable $v_M^{(4)}(q) = (L_q k)^\top M (L_q k)$ and the degree-$4$ hypercubic harmonic
 \[
 v_{\mathrm{quart}}(q) = \sum_{\mu=0}^3 (L_q k)_\mu^4 - \frac{1}{2} |k|^4
 \]
-have exact zero group average over $2T$ and obey
+have exact zero group average over $2T$, satisfy bosonic evenness $v(-q) = v(q)$ for every $q \in 2T$ (so their projections onto the spinorial $\lambda \in \{1/2, 5/4\}$ sectors vanish identically), and obey the sharpened bosonic bound
 \[
-\bigl\| A_T(U_{\mathrm{Cay}}(2T)) v \bigr\|_2^2 \le \frac{5 \|v\|_2^2}{T^2}
+\bigl\| A_T(U_{\mathrm{Cay}}(2T)) v \bigr\|_2^2 \le \frac{2 \|v\|_2^2}{T^2}
 \qquad
 \bigl(v \in \{v_M^{(4)}, v_{\mathrm{quart}}\}\bigr),
 \]
-sharpening to $2 \|v\|_2^2 / T^2$ because both observables are bosonic ($v(-q) = v(q)$), together with the corresponding $4\|w\|_2^2 / T^2$ bound under $S_{24}$.
+alongside the generic $\mathbf{1}^\perp$ bound $5\|v\|_2^2 / T^2$ and the cyclic-shift bound $4\|w\|_2^2 / T^2$ under $S_{24}$.
 \item \emph{Degree-$4$ negative control on $A_4$.} On three-dimensional $A_4 \subset \SO(3)$, the degree-$4$ cubic harmonic $k_0^4 + k_1^4 + k_2^4 - \frac{3}{5}|k|^4$ evaluated along $k = (1, 0, 0)^\top$ fails to vanish under $A_4$ averaging and retains the exact permanent floor
 \[
 \frac{1}{12} \sum_{g \in A_4} \left( \sum_{\mu=0}^2 (R_g e_0)_\mu^4 - \frac{3}{5} \right) = \frac{2}{5}.
@@ -107,7 +123,7 @@ sharpening to $2 \|v\|_2^2 / T^2$ because both observables are bosonic ($v(-q) =
 \end{theorem}
 
 \begin{proof}
-Exact matrix multiplication over the integer-scaled $A_4$ and $2T$ spectral projectors verifies unitarity of $U_{\mathrm{Cay}}(A_4)$ and $U_{\mathrm{Cay}}(2T)$, while permutation index reindexing establishes unitarity of $S_d$ and the discrete coboundary identity $(S_d - I) w = v$ whenever $\sum_j v_j = 0$. Exhaustive integer moment sums over $A_4$ yield
+Explicit matrix identities over the rational-scaled $A_4$ and Hurwitz-$2T$ Cayley adjacency matrices verify the spectral decompositions $H_G = \sum_\lambda \lambda P_\lambda$, mutual orthogonality and completeness of the projectors, exact traces $\Tr(P_\lambda) \in \{1, 9, 2\}$ ($A_4$) and $\{1, 4, 9, 8, 2\}$ ($2T$), the Cayley transform relation $(I + i H_G) U_{\mathrm{Cay}}(G) = I - i H_G$, and unitarity of $U_{\mathrm{Cay}}(A_4)$ and $U_{\mathrm{Cay}}(2T)$. Permutation reindexing establishes unitarity of $S_d$ and the discrete coboundary identity $(S_d - I) w = v$ whenever $\sum_j v_j = 0$. Exhaustive integer moment sums over $A_4$ yield
 \[
 \sum_{g \in A_4} (R_g)_{ac}(R_g)_{bd} = 4 \delta_{ab} \delta_{cd},
 \]
@@ -119,7 +135,7 @@ forcing $\sum_{g \in A_4} v_M(g) = 4 \Tr(M) |k|^2 = 0$. Over $2T$, exhaustive in
 \sum_{q \in 2T} (2 L_q)_{\mu c_1}(2 L_q)_{\mu c_2}(2 L_q)_{\mu c_3}(2 L_q)_{\mu c_4}
 = 16 \bigl(\delta_{c_1 c_2}\delta_{c_3 c_4} + \delta_{c_1 c_3}\delta_{c_2 c_4} + \delta_{c_1 c_4}\delta_{c_2 c_3}\bigr),
 \]
-which force $\sum_{q \in 2T} v_M^{(4)}(q) = 0$ and $\sum_{q \in 2T} v_{\mathrm{quart}}(q) = 0$. Applying the spectral projectors of $H_{A_4}$ and $H_{2T}$ to any vector orthogonal to $\mathbf{1}$ gives the explicit prefactors $4/(\sqrt{2})^2 = 2$ and $4/(2/\sqrt{5})^2 = 5$ (tightening to $2$ on the bosonic subspace). For Part~(4), every column of $R_g \in A_4$ is a signed coordinate basis vector, so $\sum_{\mu=0}^2 (R_g e_0)_\mu^4 = 1$ for every $g \in A_4$, leaving average $1 - 3/5 = 2/5$.
+which force $\sum_{q \in 2T} v_M^{(4)}(q) = 0$ and $\sum_{q \in 2T} v_{\mathrm{quart}}(q) = 0$. Because $L_{-q} = -L_q$ on the Hurwitz basis, both quadratic and quartic observables satisfy $v(-q) = v(q)$, annihilating the odd spinorial projectors $P_2$ and $P_{2'}$ and restricting $v$ to $\mathrm{im}(P_3) \oplus \mathrm{im}(P_A)$ where every eigenvalue satisfies $|\lambda - 1|^2 \ge 2$, yielding the sharpened prefactor $4/2 = 2$ (versus $4/(4/5) = 5$ on general $\mathbf{1}^\perp$ vectors). For Part~(4), every column of $R_g \in A_4$ is a signed coordinate basis vector, so $\sum_{\mu=0}^2 (R_g e_0)_\mu^4 = 1$ for every $g \in A_4$, leaving average $1 - 3/5 = 2/5$.
 \end{proof}
 
 \begin{table}[htb]
@@ -144,120 +160,11 @@ Slope & $0.0000$ & $0.0000$ & $-0.5000$ & $-1.0000$ & $-1.0000$ & $-0.9835$ & $-
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:clocks} and Figure~\ref{fig:clocks-domains}(a) confirm every quantitative prediction of Theorems~\ref{thm:cesaro} and~\ref{thm:a4-2t}. All four clock unitaries satisfy unitarity to machine precision ($\le 5.01 \times 10^{-15}$), trivial-irrep projections vanish to $\le 2.87 \times 10^{-16}$, and every horizon from $T = 13$ to $T = 10{,}021$ lies strictly beneath the proved bosonic ceiling $\sqrt{2}/T$. Meanwhile, the $A_4$ degree-$4$ negative control remains pinned at $0.40000$ across all horizons while $2T$ cancels the corresponding four-dimensional quartic anisotropy with slope $-0.9835$ (and exact $-1.0000$ under $S_{24}$). Testing the static-bias witness $U_\varepsilon$ across $\varepsilon \in [10^{-12}, 10^{-1}]$ at $T = 10{,}001$ reproduces the exact floor $2|\varepsilon|/(1 + \varepsilon^2)$ to relative error $1.22 \times 10^{-7}$ at $\varepsilon = 0.1$ ($0.19801983$ vs $0.19801980$) and $1.25 \times 10^{-5}$ at $\varepsilon = 0.01$ ($0.01999825$ vs $0.01999800$). Coupling this floor to the exact $D_4$ one-loop radiative amplitude $|\Delta c/c|_{\mathrm{sync}} = 1.0553 \times 10^{-4}$ computed in Section~\ref{sec:radiative} yields the sharp Crab Nebula static-bias ceiling
+Table~\ref{tab:clocks} and Figure~\ref{fig:clocks-domains}(a) (Section~\ref{sec:radiative}) confirm every quantitative prediction of Theorems~\ref{thm:cesaro} and~\ref{thm:a4-2t}. All four clock unitaries satisfy unitarity to machine precision ($\le 5.02 \times 10^{-15}$), trivial-irrep projections vanish to $\le 2.87 \times 10^{-16}$, and every horizon from $T = 13$ to $T = 10{,}021$ lies strictly beneath the proved bosonic ceiling $\sqrt{2}/T$. Meanwhile, the $A_4$ degree-$4$ negative control remains pinned at $0.40000$ across all horizons while $2T$ cancels the corresponding four-dimensional quartic anisotropy with slope $-0.9835$ (and exact $-1.0000$ under $S_{24}$). Testing the static-bias witness $U_\varepsilon$ across $\varepsilon \in [10^{-12}, 10^{-1}]$ at $T = 10{,}001$ reproduces the exact floor $2|\varepsilon|/(1 + \varepsilon^2)$ to relative error $1.23 \times 10^{-7}$ at $\varepsilon = 0.1$ ($0.19801983$ vs $0.19801980$) and $1.25 \times 10^{-5}$ at $\varepsilon = 0.01$ ($0.01999825$ vs $0.01999800$). Coupling this floor to the matched $D_4$ one-loop pseudoscalar bubble splitting $|\Delta c/c|_{\mathrm{sync}}^{D_4} = 1.5672 \times 10^{-4}$ computed in Section~\ref{sec:radiative} yields the conservative Crab Nebula static-bias ceiling
 \[
-|\varepsilon| < \frac{10^{-15}}{2 \, |\Delta c/c|_{\mathrm{sync}}^{D_4}} = 4.74 \times 10^{-12},
+|\varepsilon| \le \frac{10^{-15}}{2 \, |\Delta c/c|_{\mathrm{sync}}^{D_4}} \approx 3.1904 \times 10^{-12}
+\qquad
+\bigl(\text{conservatively } |\varepsilon| \le 3.19 \times 10^{-12}\bigr),
 \]
-confirmed numerically by $\varepsilon = 10^{-12}$ yielding $|\Delta c/c| = 2.11 \times 10^{-16} \le 10^{-15}$ whereas $\varepsilon = 10^{-11}$ already violates the bound at $2.11 \times 10^{-15}$.
-
-\begin{figure}[htb]
-\centering
-\begin{tikzpicture}[y=0.72cm]
-  % Left panel (a): Cesaro trichotomy log-log plot
-  \begin{scope}[xshift=0cm, yshift=0cm]
-    \draw[twZincRule, very thin] (0,0) grid[xstep=1.8, ystep=0.8] (5.4,4.0);
-    \draw[->, twZincInk, semithick] (0,0) -- (5.68,0) node[right, font=\footnotesize] {$T$};
-    \draw[->, twZincInk, semithick] (0,0) -- (0,4.28) node[above, font=\footnotesize] {$\|A_T(U) v\|_2$};
-    \foreach \x/\lbl in {0/$10^1$, 1.8/$10^2$, 3.6/$10^3$, 5.4/$10^4$} {
-      \draw[twZincInk] (\x,0) -- (\x,-0.08) node[below, font=\scriptsize] {\lbl};
-    }
-    \foreach \y/\lbl in {0.4/$10^{-4}$, 1.2/$10^{-3}$, 2.0/$10^{-2}$, 2.8/$10^{-1}$, 3.6/$10^{0}$} {
-      \draw[twZincInk] (0,\y) -- (-0.08,\y) node[left, font=\scriptsize] {\lbl};
-    }
-    % Fixed clock O(1)
-    \draw[twPink, thick, densely dashed] (0,3.600) -- (5.4,3.600);
-    % A4 deg-4 negative control 0.4
-    \draw[twZinc, thick, densely dotted] (0,3.282) -- (5.4,3.282);
-    % Static bias floor eps = 1e-2 (0.0200)
-    \draw[twPink, semithick, dash pattern=on 1.5pt off 1.5pt] (1.35,2.241) -- (5.4,2.241);
-    \node[anchor=north west, font=\tiny, twPink, fill=white, fill opacity=0.92, inner sep=0.8pt] at (2.55,2.17) {$\varepsilon=10^{-2}$ floor};
-    % Stochastic RMS T^{-1/2}
-    \draw[twBlue, thick, densely dashed]
-      (0.205,3.154) -- (1.023,2.973) -- (1.867,2.785) -- (2.661,2.609) --
-      (3.616,2.396) -- (4.462,2.208) -- (5.402,2.000);
-    \foreach \x/\y in {0.205/3.154, 1.023/2.973, 1.867/2.785, 2.661/2.609, 3.616/2.396, 4.462/2.208, 5.402/2.000} {
-      \fill[twBlue] (\x,\y) circle (1.5pt);
-    }
-    % Lean ceiling sqrt(2)/T
-    \draw[twZinc, semithick, dashed] (0.205,2.829) -- (5.402,0.520);
-    % 2T deg-4 Cayley
-    \draw[twEmerald, thick]
-      (0.205,2.722) -- (1.023,2.400) -- (1.867,2.017) -- (2.661,1.679) --
-      (3.616,1.252) -- (4.462,0.880) -- (5.402,0.462);
-    \foreach \x/\y in {0.205/2.722, 1.023/2.400, 1.867/2.017, 2.661/1.679, 3.616/1.252, 4.462/0.880, 5.402/0.462} {
-      \fill[twEmerald] (\x-0.05,\y-0.05) rectangle (\x+0.05,\y+0.05);
-    }
-    % A4 Cayley (and 2T deg-2)
-    \draw[twViolet, very thick]
-      (0.205,2.709) -- (1.023,2.345) -- (1.867,1.970) -- (2.661,1.617) --
-      (3.616,1.193) -- (4.462,0.817) -- (5.402,0.399);
-    \foreach \x/\y in {0.205/2.709, 1.023/2.345, 1.867/1.970, 2.661/1.617, 3.616/1.193, 4.462/0.817, 5.402/0.399} {
-      \fill[twViolet] (\x,\y) circle (1.7pt);
-    }
-    % Legend strictly inside open lower-left pocket (x in [0.08, 2.55], y in [0.08, 1.55])
-    \node[anchor=south west, font=\tiny, fill=white, fill opacity=0.96, inner sep=1.4pt] at (0.08,0.08) {
-      \begin{tabular}{@{}l@{}}
-        {\color{twPink}\rule[1.8pt]{3.5pt}{1.1pt}\hspace{1.8pt}\rule[1.8pt]{3.5pt}{1.1pt}} Fixed $O(1)$ \\
-        {\color{twZinc}\rule[1.8pt]{1.8pt}{1.1pt}\hspace{1.2pt}\rule[1.8pt]{1.8pt}{1.1pt}\hspace{1.2pt}\rule[1.8pt]{1.8pt}{1.1pt}} $A_4$ deg-$4$ ($2/5$) \\
-        {\color{twBlue}\rule[1.8pt]{3.5pt}{1.1pt}\hspace{1.8pt}\rule[1.8pt]{3.5pt}{1.1pt}} Stoch. $T^{-1/2}$ \\
-        {\color{twEmerald}\rule[1.8pt]{8.5pt}{1.2pt}} $2T$ deg-$4$ Cayley \\
-        {\color{twViolet}\rule[1.8pt]{8.5pt}{1.4pt}} $A_4$ Cayley ($1/T$)
-      \end{tabular}
-    };
-    \node[font=\footnotesize\bfseries] at (2.7,-0.92) {(a) Unitary Ces\`aro trichotomy ($A_4$ and $2T$)};
-  \end{scope}
-
-  % Right panel (b): Spatially inhomogeneous domain leakage vs L_dom
-  \begin{scope}[xshift=7.35cm, yshift=0cm]
-    \draw[twZincRule, very thin] (0,0) grid[xstep=1.667, ystep=1.333] (5.0,4.0);
-    \draw[->, twZincInk, semithick] (0,0) -- (5.28,0) node[right, font=\footnotesize] {$L_{\mathrm{dom}}$};
-    \draw[->, twZincInk, semithick] (0,0) -- (0,4.28) node[above, font=\footnotesize] {$|\Delta c/c|$};
-    \foreach \x/\lbl in {0/8, 1.667/16, 3.333/32, 5.0/64} {
-      \draw[twZincInk] (\x,0) -- (\x,-0.08) node[below, font=\scriptsize] {\lbl};
-    }
-    \foreach \y/\lbl in {0.667/$10^{-6}$, 2.000/$10^{-5}$, 3.333/$10^{-4}$} {
-      \draw[twZincInk] (0,\y) -- (-0.08,\y) node[left, font=\scriptsize] {\lbl};
-    }
-    % Z4 sharp wall O(1/L)
-    \draw[twBlue, thick, densely dashed]
-      (0.000,3.725) -- (0.975,3.490) -- (1.667,3.324) -- (2.642,3.089) --
-      (3.333,2.922) -- (4.308,2.687) -- (5.000,2.521);
-    \foreach \x/\y in {0.000/3.725, 0.975/3.490, 1.667/3.324, 2.642/3.089, 3.333/2.922, 4.308/2.687, 5.000/2.521} {
-      \fill[twBlue] (\x-0.05,\y-0.05) rectangle (\x+0.05,\y+0.05);
-    }
-    % Z4 smooth gradient O(1/L^2)
-    \draw[twBlue, thick]
-      (0.000,3.460) -- (0.975,3.032) -- (1.667,2.714) -- (2.642,2.258) --
-      (3.333,1.930) -- (4.308,1.465) -- (5.000,1.133);
-    \foreach \x/\y in {0.000/3.460, 0.975/3.032, 1.667/2.714, 2.642/2.258, 3.333/1.930, 4.308/1.465, 5.000/1.133} {
-      \fill[twBlue] (\x,\y) circle (1.5pt);
-    }
-    % D4 sharp wall O(1/L)
-    \draw[twViolet, thick, densely dashed]
-      (0.000,2.562) -- (0.975,2.327) -- (1.667,2.160) -- (2.642,1.926) --
-      (3.333,1.759) -- (4.308,1.524) -- (5.000,1.358);
-    \foreach \x/\y in {0.000/2.562, 0.975/2.327, 1.667/2.160, 2.642/1.926, 3.333/1.759, 4.308/1.524, 5.000/1.358} {
-      \fill[twViolet] (\x-0.05,\y-0.05) rectangle (\x+0.05,\y+0.05);
-    }
-    % D4 smooth gradient O(1/L^2)
-    \draw[twEmerald, very thick]
-      (0.000,2.656) -- (0.975,2.182) -- (1.667,1.851) -- (2.642,1.382) --
-      (3.333,1.049) -- (4.308,0.580) -- (5.000,0.247);
-    \foreach \x/\y in {0.000/2.656, 0.975/2.182, 1.667/1.851, 2.642/1.382, 3.333/1.049, 4.308/0.580, 5.000/0.247} {
-      \fill[twEmerald] (\x,\y) circle (1.8pt);
-    }
-    % Legend strictly inside open lower-left pocket (x in [0.08, 2.45], y in [0.08, 1.25])
-    \node[anchor=south west, font=\tiny, fill=white, fill opacity=0.96, inner sep=1.4pt] at (0.08,0.08) {
-      \begin{tabular}{@{}l@{}}
-        {\color{twBlue}\rule[1.8pt]{3.5pt}{1.1pt}\hspace{1.8pt}\rule[1.8pt]{3.5pt}{1.1pt}} $\mathbb{Z}^4$ sharp ($L^{-1}$) \\
-        {\color{twBlue}\rule[1.8pt]{8.5pt}{1.2pt}} $\mathbb{Z}^4$ smooth ($L^{-1.97}$) \\
-        {\color{twViolet}\rule[1.8pt]{3.5pt}{1.1pt}\hspace{1.8pt}\rule[1.8pt]{3.5pt}{1.1pt}} $D_4$ sharp ($L^{-1}$) \\
-        {\color{twEmerald}\rule[1.8pt]{8.5pt}{1.4pt}} $D_4$ smooth ($L^{-2.00}$)
-      \end{tabular}
-    };
-    \node[font=\footnotesize\bfseries] at (2.5,-0.92) {(b) Domain gradient vs sharp-wall leakage};
-  \end{scope}
-\end{tikzpicture}
-\caption{Audited scaling laws from Theorems~\ref{thm:cesaro}--\ref{thm:domains}. Panel~(a) displays the Ces\`aro residual norm across $T \in [13, 10{,}021]$, separating fixed $O(1)$ and $A_4$ degree-$4$ ($2/5$) floors from stochastic $O(T^{-1/2})$ decay, unitary $O(1/T)$ cancellation on $A_4$ and $2T$, and the $\varepsilon = 10^{-2}$ static-bias floor. Panel~(b) contrasts smooth spatial clock-phase gradient leakage ($O(1/L_{\mathrm{dom}}^2)$) against discontinuous wall leakage ($O(1/L_{\mathrm{dom}})$) on $D_4$ and $\mathbb{Z}^4$.}\label{fig:clocks-domains}
-\end{figure}
+confirmed numerically by $\varepsilon = 10^{-12}$ yielding $|\Delta c/c| = 3.13 \times 10^{-16} \le 10^{-15}$ whereas $\varepsilon = 10^{-11}$ already violates the bound at $3.13 \times 10^{-15}$.
 \FloatBarrier

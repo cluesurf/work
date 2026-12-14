@@ -1,0 +1,91 @@
+\section{Two-Loop Pure Yang-Mills Polyakov Benchmarks on \texorpdfstring{$\partial C_{24}$}{dC24}}
+\label{sec:ym-polyakov-benchmarks}
+
+To evaluate the interacting two-loop thermal Polyakov potential without guessing any spectral multiplicity or vertex contraction, our deterministic Rust suite builds the full cellular complex of $\partial C_{24}$ directly from the $24$ integer $D_4$ roots, verifies exact integer nilpotency $d_1 d_0 = 0$ and $d_2 d_1 = 0$ (zero nonzero entries), and diagonalizes the $96 \times 96$ symmetrized exact and coexact $1$-form Laplacians from scratch.
+
+\subsection{Exact One-Form Spectrum and Hagedorn Temperature Comparison}
+
+Direct diagonalization of the combinatorial coexact operator $d_1^T d_1$ on $\partial C_{24}$ yields $23$ zero eigenvalues (the exact longitudinal subspace) and $73$ strictly positive eigenvalues partitioned across exactly eight distinct multiplets:
+\begin{equation}
+  \Spec\!\bigl(d_1^T d_1\big|_{\mathrm{coex}}\bigr)
+  = \left\{1^{(\times 6)},\, 2^{(\times 16)},\, \frac{9-\sqrt{17}}{2}^{(\times 9)},\, 4^{(\times 12)},\, 5^{(\times 16)},\, \frac{9+\sqrt{17}}{2}^{(\times 9)},\, 8^{(\times 4)},\, 9^{(\times 1)}\right\}.
+  \label{eq:coexact-comb-spec}
+\end{equation}
+Remarkably, the two lowest coexact multiplets carry exact multiplicities $6$ and $16$, matching the continuum round $S^3$ transverse vector spherical harmonics $2\ell(\ell+2)$ at $\ell = 1$ and $\ell = 2$ before the discrete $24$-cell symmetry splits higher angular-momentum shells.
+
+To compare quantitatively against unit-radius continuum $S^3$ (volume $2\pi^2$, single-particle vector partition function $z_V^{S^3}(\beta) = (6x^2 - 2x^3)/(1-x)^3$ with $x = e^{-\beta}$ and Hagedorn point $\beta_H^{S^3} = \ln(2 + \sqrt{3}) = 1.316958$, $T_H^{S^3} = 0.759326$ \cite{sundborg2000,aharony2004}), we examine three discrete gauge actions normalized to $\Vol_3 = 2\pi^2$:
+\begin{enumerate}
+  \item \emph{Wilson self-dual $S^3$} ($c_2 = 0$): Hodge stars $\star_0 = \pi^2/12$, $\star_1 = \pi^2/16$, $\star_2 = 16/\pi^2$, $\star_3 = 12/\pi^2$, satisfying exact Poincar{\'e} self-duality $\star_0 \star_3 = \star_1 \star_2 = 1$ and matching the exact lowest scalar $S^3$ eigenvalue $\lambda_1(\Delta_0) = 3$.
+  \item \emph{Symanzik self-dual $S^3$} ($c_2 = 1/12$): tree-level Symanzik improvement $L_1^{\mathrm{Sym}} = L_1^{\mathrm{co}} + \frac{1}{12}(L_1^{\mathrm{co}})^2$ on the identical self-dual Hodge stars.
+  \item \emph{Wilson piecewise-Euclidean} ($c_2 = 0$): volume-matched barycentric Euclidean stars with scale factor $s = (2\pi^2/32)^{1/3}$, carrying the piecewise-Euclidean octahedral packing ratio $\star_1 \star_2 = 2/3$.
+\end{enumerate}
+Across all three actions, mutual exact-coexact orthogonality holds to $\|L_1^{\mathrm{ex}} L_1^{\mathrm{co}}\|_F < 6.7 \times 10^{-15}$. As a negative control for Theorem~\ref{thm:hodge-symanzik}, choosing $c_2 = -1.5/\lambda_{\max} = -0.063417$ on the self-dual complex drives the minimum coexact eigenvalue to $-11.8264$, confirming the ghost boundary \eqref{eq:symanzik-ghost-bound}.
+
+\begin{table}[tb]
+\centering
+\caption{Exact one-loop Hagedorn thresholds and two-loop pure $\mathrm{SU}(N)$ Yang-Mills Polyakov coefficients on $\partial C_{24}$ at matched volume $\Vol_3 = 2\pi^2$, comparing unimproved Wilson and tree-level Symanzik ($c_2 = 1/12$) actions against continuum $S^3$ ($\beta_H^{S^3} = 1.316958$, $T_H^{S^3} = 0.759326$).}
+\label{tab:ym-actions}
+\footnotesize
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Discrete action & $c_2$ & $\omega_{\min}$ & $\beta_H$ & $T_H$ & $a_{\mathrm{2loop}}^{\mathrm{YM}}(\beta_H)$ & $c_{112}^{\mathrm{YM}}(\beta_H)$ & $b_{\mathrm{2loop,ind}}^{\mathrm{YM}}(\beta_H)$ \\
+\midrule
+Wilson self-dual $S^3$       & $0$      & $1.6211$ & $1.66134$ & $0.60192$ & $+0.18863$ & $+6.345\!\times\!10^{-4}$ & $+8.366\!\times\!10^{-7}$ \\
+Symanzik self-dual $S^3$     & $1/12$   & $1.7899$ & $1.39048$ & $0.71918$ & $+0.10985$ & $+3.220\!\times\!10^{-4}$ & $+2.184\!\times\!10^{-7}$ \\
+Wilson Euclidean vol.-match  & $0$      & $1.9183$ & $1.40396$ & $0.71227$ & $+0.23102$ & $+7.771\!\times\!10^{-4}$ & $+1.255\!\times\!10^{-6}$ \\
+\midrule
+Continuum $S^3$ (1-loop ref.) & $\cdot$  & $2.0000$ & $1.31696$ & $0.75933$ & $\cdot$    & $\cdot$                   & $> 0$ (AMMPV \cite{aharony2005}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:ym-actions} reveals a clean discretization diagnostic. Because the unimproved Wilson self-dual action softens the lowest coexact frequency to $\omega_{\min} = 1.6211$ (versus $2.0000$ on smooth $S^3$), its Hagedorn inverse temperature sits $26.2\%$ above continuum $S^3$ ($\beta_H = 1.66134$ versus $1.31696$). Turning on tree-level Symanzik improvement $c_2 = 1/12$ lifts $\omega_{\min}$ to $1.7899$ and pulls $\beta_H$ down to $1.39048$, cutting the Hagedorn discrepancy from $26.2\%$ to $5.6\%$ without changing the underlying $24$-cell topology.
+
+\subsection{Exact Two-Loop Coulomb-Gauge Contractions and \texorpdfstring{Finite-$N$}{Finite-N} Scaling}
+
+From the $73$ canonically normalized coexact eigenvectors $\{\psi_\mu\}$ and $23$ non-constant scalar eigenvectors $\{\phi_r\}$, we construct the exact discrete Yang-Mills interaction tensors directly on the $96$ triangular plaquettes and $96$ edges of $\partial C_{24}$: the magnetic quartic plaquette contraction $V^{(4B)}_{\mu\nu} = \sum_f \star_{2,f} C_f(\psi_\mu, \psi_\nu)^2$, the magnetic three-gluon curl-commutator vertex $V^{(3B)}_{\mu\nu\rho}$ on each triangle, and the instantaneous electric Coulomb-exchange vertex $V^{(3E)}_{r\mu\nu}$ weighted by $\lambda_r^{-1}$. Contracting modes within each degenerate eigenspace yields exact bucket tensors $(W^{(4B)}_{IJ}, W^{(3B)}_{IJK}, W^{(3E)}_{IJ})$. All thermal Matsubara sums $S^T(\beta, \omega, \alpha)$, odd frequency currents $J^T(\beta, \omega, \alpha)$, and two-loop sunset integrals $I_{\mathrm{sun}}(\beta; \omega_1, \omega_2, \omega_3; \alpha_1, \alpha_2, \alpha_3)$ are evaluated in exact closed form (cross-checked by unit test against direct truncated Matsubara sums to $< 10^{-6}$), subtracting only the $\alpha$-independent zero-temperature vacuum energy.
+
+\begin{table}[htb]
+\centering
+\caption{Temperature dependence of the exact two-loop pure $\mathrm{SU}(N)$ Yang-Mills quadratic Polyakov stiffness $a_{\mathrm{2loop}}^{\mathrm{YM}}(\beta)$ and cubic-induced quartic coefficient $b_{\mathrm{2loop,ind}}^{\mathrm{YM}}(\beta)$ on $\partial C_{24}$ across Wilson self-dual and Symanzik-improved ($c_2 = 1/12$) actions. At $\beta = 0.60$, $z_V(2\beta) > 1$ puts the second winding mode $u_2$ into the deconfined unstable regime.}
+\label{tab:ym-temp-sweep}
+\footnotesize
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$\beta$ & $z_V^{S^3}(\beta)$ & $z_V^{\mathrm{Wil}}(\beta)$ & $a_{\mathrm{2loop}}^{\mathrm{Wil}}$ & $b_{\mathrm{2loop,ind}}^{\mathrm{Wil}}$ & $z_V^{\mathrm{Sym}}(\beta)$ & $a_{\mathrm{2loop}}^{\mathrm{Sym}}$ & $b_{\mathrm{2loop,ind}}^{\mathrm{Sym}}$ \\
+\midrule
+$0.60$  & $16.076$ & $12.870$ & $+0.85444$ & $-3.073\!\times\!10^{-3}$ & $8.251$ & $+0.36980$ & $-6.947\!\times\!10^{-4}$ \\
+$0.85$  & $5.007$  & $6.696$  & $+0.62242$ & $+8.292\!\times\!10^{-3}$ & $3.987$ & $+0.25596$ & $+6.876\!\times\!10^{-5}$ \\
+$1.05$  & $2.363$  & $4.073$  & $+0.46919$ & $+2.024\!\times\!10^{-4}$ & $2.332$ & $+0.18791$ & $+6.506\!\times\!10^{-6}$ \\
+$1.317$ & $1.000$  & $2.164$  & $+0.31660$ & $+1.532\!\times\!10^{-5}$ & $1.194$ & $+0.12343$ & $+4.454\!\times\!10^{-7}$ \\
+$1.60$  & $0.449$  & $1.144$  & $+0.20694$ & $+1.384\!\times\!10^{-6}$ & $0.612$ & $+0.07874$ & $+2.898\!\times\!10^{-8}$ \\
+$1.661$ & $0.381$  & $1.000$  & $+0.18863$ & $+8.366\!\times\!10^{-7}$ & $0.532$ & $+0.07141$ & $+1.601\!\times\!10^{-8}$ \\
+$2.00$  & $0.162$  & $0.487$  & $+0.11304$ & $+5.498\!\times\!10^{-8}$ & $0.252$ & $+0.04166$ & $+5.615\!\times\!10^{-10}$ \\
+$2.60$  & $0.041$  & $0.146$  & $+0.04575$ & $+4.944\!\times\!10^{-10}$ & $0.072$ & $+0.01609$ & $+4.743\!\times\!10^{-13}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:ym-temp-sweep} and Figure~\ref{fig:ym-eprl}(a) document three robust physical features across the full thermal sweep $\beta \in [0.60, 2.60]$. First, the two-loop quadratic stiffness $a_{\mathrm{2loop}}^{\mathrm{YM}}(\beta)$ is strictly positive at every temperature for all three actions: at $\beta_H^{\mathrm{Wil}} = 1.66134$, the positive magnetic quartic ($+0.16902$) and electric Coulomb ($+0.04078$) contributions outweigh the negative magnetic three-gluon sunset ($-0.02118$), summing to $+0.18863$ ($+0.10985$ for Symanzik at $\beta_H^{\mathrm{Sym}} = 1.39048$). A positive quadratic shift stabilizes the confined saddle at $\beta_H^{(0)}$, raising the perturbative deconfinement temperature $T_H(\lambda) > T_H^{(0)}$ in agreement with continuum perturbation theory \cite{aharony2005}. Second, throughout the entire regime $z_V(2\beta) < 1$ surrounding the deconfinement transition ($\beta \ge 0.85$), $c_{112}^{\mathrm{YM}}(\beta) > 0$ induces a strictly positive quartic coefficient $b_{\mathrm{2loop,ind}}^{\mathrm{YM}}(\beta) > 0$, reinforcing the first-order Hawking-Page sign established on smooth $S^3$ \cite{aharony2005}. Only deep in the deconfined high-temperature phase ($\beta = 0.60$), where $z_V(2\beta) > 1$ destabilizes $u_2$, does the naive elimination formula \eqref{eq:b-induced} invert sign.
+
+\begin{table}[htb]
+\centering
+\caption{Exact finite-$N$ scaling of the two-loop Polyakov potential difference $\Delta S_{\mathrm{2loop}} / (g^2 N^3)$ between the deconfined ($\alpha_a = 0$) and $\mathbb{Z}_N$-symmetric confined ($\alpha_a = 2\pi(a - (N-1)/2)/N$, $u_1 = 0$) holonomies on $\partial C_{24}$ (Wilson self-dual action at $\beta_H = 1.66134$), paired with exact Abelian $\mathrm{U}(1)$ and free-theory ($g = 0$) zero controls.}
+\label{tab:ym-finite-n}
+\footnotesize
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+Gauge group & $N(N^2-1)/N^3$ & $u_1(\text{conf})$ & $S_{\mathrm{conf}}/(g^2 N^3)$ & $S_{\mathrm{deconf}}/(g^2 N^3)$ & $\Delta S / (g^2 N^3)$ & Ratio to $N \to \infty$ \\
+\midrule
+$\mathrm{U}(1)$ ($N=1$) & $0$      & $1.0000$ & $0.00000$  & $0.00000$ & $0.00000$ & $0$ (exact control) \\
+$\mathrm{SU}(2)$        & $0.7500$ & $0.0000$ & $-0.04176$ & $+0.14867$ & $+0.19043$ & $0.96068$ \\
+$\mathrm{SU}(3)$        & $0.8889$ & $0.0000$ & $-0.02158$ & $+0.17620$ & $+0.19778$ & $0.99777$ \\
+$\mathrm{SU}(4)$        & $0.9375$ & $0.0000$ & $-0.01236$ & $+0.18584$ & $+0.19820$ & $0.99986$ \\
+$\mathrm{SU}(5)$        & $0.9600$ & $0.0000$ & $-0.00793$ & $+0.19030$ & $+0.19822$ & $0.99999$ \\
+$\mathrm{SU}(\infty)$   & $1.0000$ & $0.0000$ & $0.00000$  & $+0.19823$ & $+0.19823$ & $1.00000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:ym-finite-n} verifies exact finite-$N$ convergence and both zero-interaction negative controls. Evaluating \eqref{eq:double-index-sum} at $N = 1$ (Abelian $\mathrm{U}(1)$) and at $g = 0$ (free theory) yields exact $0.00000$. Across $N = 2, 3, 4, 5$, the normalized deconfined-minus-confined potential barrier $\Delta S/(g^2 N^3)$ approaches the $N \to \infty$ limit $+0.19823$ monotonically, already reaching $99.78\%$ at $\mathrm{SU}(3)$ and $99.999\%$ at $\mathrm{SU}(5)$. We emphasize two honest discretization limits. First, the $73$ coexact modes of a single $24$-cell represent a finite ultraviolet cutoff rather than the infinite continuum $S^3$ Kaluza-Klein tower. Second, verifying the complete continuum $O(\lambda^2)$ Hawking-Page magnitude requires adding genuine three-loop one-particle-irreducible diagrams beyond the two-loop sector computed here \cite{aharony2005}.
+\FloatBarrier

@@ -1,15 +1,16 @@
 \section{Four-Dimensional Recursive Purity Doubling}\label{sec:purity}
 
-While strong-coupling cluster expansions certify exponential decay for small $\beta$ and Balaban's small-field step controls fluctuations for large $\beta$, closing a non-perturbative mass gap from finite-volume data requires a scale-doubling criterion: a finite-volume observable $\Delta^{(4)}(n)$ whose smallness at a single accessible scale $n_0$ forces doubly-exponential decay $\Delta^{(4)}(2^k n_0) \to 0$ across all larger volumes. Here we prove the exact doubly-exponential contraction recursion, derive the four-dimensional boundary-gluing constants $734$ (sharp $\kappa = 2$) and $1468$ (coarse $\kappa = 4$) alongside exact $D_4$ 24-cell hyperplane reflection combinatorics from first principles, audit massive versus gapless transfer matrices in four dimensions, and formalize the exact intermediate-coupling crossover boundary.
+While strong-coupling cluster expansions~\cite{dobrushin1968,osterwalder1978} certify exponential decay for small $\beta$ and Balaban's small-field step controls fluctuations for large $\beta$, closing a non-perturbative mass gap from finite-volume data requires a scale-doubling criterion: a finite-volume observable $\Delta^{(4)}(n)$ whose smallness at a single accessible scale $n_0$ forces doubly-exponential decay $\Delta^{(4)}(2^k n_0) \to 0$ across all larger volumes. Here we prove the exact doubly-exponential contraction recursion, derive the four-dimensional boundary-gluing constants $734$ (sharp $\kappa = 2$) and $1468$ (coarse $\kappa = 4$) alongside exact $D_4$ 24-cell hyperplane reflection combinatorics from first principles, audit massive versus gapless four-dimensional transfer-dispersion benchmarks, and prove an all-scale gapless obstruction.
 
 \subsection{Doubly-Exponential Contraction and First-Principles \texorpdfstring{$367\kappa$}{367 kappa} Combinatorics}
 
-Consider a reflection-positive lattice field theory with positive transfer matrix $T_L$ across a slab of thickness $L$, normalized by its largest eigenvalue $\mu_0 = 1$ with subleading spectral sum $s(L) = \sum_{j \ge 1} \mu_j^L \ge 0$. Under doubling $L \mapsto 2L$, the spectral sum squares subadditively ($s(2L) \le s(L)^2$), and the one-dimensional purity defect
+Consider a reflection-positive lattice field theory~\cite{osterwalder1978} with positive transfer matrix $T_L$ across a slab of thickness $L$, normalized by its largest eigenvalue $\mu_0 = 1$ with subleading spectral sum $s(L) = \sum_{j \ge 1} \mu_j^L \ge 0$. Under doubling $L \mapsto 2L$, the spectral sum squares subadditively ($s(2L) \le s(L)^2$), and the one-dimensional purity defect
 \[
 p(L) = 2\log(1 + s(L)) - \log(1 + s(2L))
 \]
 measures the deviation of the slab from a rank-one vacuum projector. In four dimensions, doubling a hypercube or orthogonal $D_4$ slab of side $n$ to side $2n$ glues $16$ blocks along four sequential coordinate doublings (eight pairs along axis $0$, four pairs along axis $1$, two pairs along axis $2$, and one final pair along axis $3$). If each one-dimensional gluing step obeys $q_j \le \kappa y_{j-1}^2$ with cumulative boundary defect $y_j \le 2 y_{j-1} + q_j$ ($y_0 = x = \Delta^{(4)}(n)$), the total four-dimensional defect $\Delta^{(4)}(2n) \le 8 q_1 + 4 q_2 + 2 q_3 + q_4$ contracts quadratically whenever $49\kappa x \le 1$.
 
+\needspace{4\baselineskip}
 \begin{theorem}[Recursive Purity Doubling and Gluing Constants]\label{thm:purity}
 The following analytic and combinatorial theorems hold unconditionally:
 \begin{enumerate}
@@ -26,12 +27,16 @@ s \le p_1,
 \qquad
 p_2 \le 2 p_1^2.
 \]
-\item \emph{Unified four-dimensional boundary-gluing derivation ($367\kappa$).} For any $\kappa > 0$ and $x \ge 0$ satisfying $49\kappa x \le 1$, any four-stage gluing cascade $q_1 \le \kappa x^2$, $y_1 \le 2x + q_1$, $q_2 \le \kappa y_1^2$, $y_2 \le 2y_1 + q_2$, $q_3 \le \kappa y_2^2$, $y_3 \le 2y_2 + q_3$, $q_4 \le \kappa y_3^2$ (with $y_j \ge 0$) satisfies
+\item \emph{Unified four-dimensional boundary-gluing derivation ($367\kappa$).} For any $\kappa > 0$ and $x \ge 0$ satisfying $49\kappa x \le 1$, any four-stage gluing cascade obeying
+\[
+q_1 \le \kappa x^2, \qquad y_1 \le 2x + q_1, \qquad q_j \le \kappa y_{j-1}^2, \qquad y_j \le 2 y_{j-1} + q_j \quad (j \in \{2, 3\}), \qquad q_4 \le \kappa y_3^2
+\]
+with $y_1, y_2, y_3 \ge 0$ satisfies
 \[
 8 q_1 + 4 q_2 + 2 q_3 + q_4 \le (8 \cdot 1 + 4 \cdot 9 + 2 \cdot 49 + 1 \cdot 225)\,\kappa x^2 = 367\,\kappa\, x^2.
 \]
 Setting $\kappa = 2$ (Part~(2)) yields the sharp constant $C_{\mathrm{sharp}} = 734$ on $x \le 1/98$, whereas setting $\kappa = 4$ yields the coarse constant $C_{\mathrm{coarse}} = 1468$ on $x \le 1/196$.
-\item \emph{Exact $D_4$ 24-cell site-hyperplane reflection combinatorics.} Exhaustive verification over the $24$ roots $\Phi(D_4)$ establishes that every $D_4$ site on the reflection hyperplane $x_0 = k$ has exactly $6$ forward links ($r_0 = +1$), $6$ backward links ($r_0 = -1$), and $12$ in-plane links ($r_0 = 0$), and that zero elementary triangles cross $x_0 = k$: for every pair $a, b \in \Phi(D_4)$ with $a \cdot b = 1$,
+\item \emph{Exact $D_4$ 24-cell site-hyperplane reflection combinatorics.} Exhaustive verification over the $24$ roots $\Phi(D_4)$ and the $2\mathbb{Z}^4$ parity cell establishes that every $D_4$ site on the reflection hyperplane $x_0 = k$ has exactly $6$ forward links ($r_0 = +1$), $6$ backward links ($r_0 = -1$), and $12$ in-plane links ($r_0 = 0$), that a $2\mathbb{Z}^4$ orthogonal cell holds exactly $8$ $D_4$ sites, and that zero elementary triangles cross $x_0 = k$: for every pair $a, b \in \Phi(D_4)$ with $a \cdot b = 1$,
 \[
 \max(0, a_0, b_0) - \min(0, a_0, b_0) \le 1.
 \]
@@ -40,59 +45,140 @@ Consequently, orthogonal four-axis slab doubling on $D_4$ inherits the exact sam
 \end{theorem}
 
 \begin{proof}
-Part~(1) proceeds by induction on $k$: $C\Delta_{m+1} \le (C\Delta_m)^2 \le ((C\Delta_0)^{2^m})^2 = (C\Delta_0)^{2^{m+1}}$, and for $C\Delta_0 \le 1/2$, choosing $K > 1/(C\varepsilon)$ gives $k < 2^k < 2^{2^k}$ and $\Delta_k \le (C \cdot 2^{2^k})^{-1} < \varepsilon$ for all $k \ge K$. For Part~(2), $f(t) = 2\log(1+t) - \log(1+t^2) - t$ satisfies $f(0) = 0$ and
+Part~(1) proceeds by induction on $k$:
+\[
+C\Delta_{m+1} \le (C\Delta_m)^2 \le \bigl((C\Delta_0)^{2^m}\bigr)^2 = (C\Delta_0)^{2^{m+1}}.
+\]
+When $C\Delta_0 \le 1/2$, choosing $K > 1/(C\varepsilon)$ gives $k < 2^k < 2^{2^k}$ and hence $\Delta_k \le (C \cdot 2^{2^k})^{-1} < \varepsilon$ for all $k \ge K$. For Part~(2), $f(t) = 2\log(1+t) - \log(1+t^2) - t$ satisfies $f(0) = 0$ and
 \[
 f'(t) = \frac{1 - 3t - t^2 - t^3}{(1 + t)(1 + t^2)} \ge \frac{11/64}{(1+t)(1+t^2)} > 0
 \qquad
 \text{for all } t \in [0, 1/4],
 \]
-giving $s \le 2\log(1+s) - \log(1+s^2) \le p_1$ and $p_2 \le 2\log(1+s_2) \le 2 s_2 \le 2 s^2 \le 2 p_1^2$. (Note that $f(1) = \log 2 - 1 < 0$, so the sharp interval $s \le 1/4$ is strictly tighter than $s \le 1$ yet contains the entire 4D contraction domain $x \le 1/98$.) For Part~(3), $49\kappa x \le 1$ yields sequentially $q_1 \le x \Rightarrow y_1 \le 3x$, $q_2 \le 9\kappa x^2 \le x \Rightarrow y_2 \le 7x$, $q_3 \le 49\kappa x^2 \le x \Rightarrow y_3 \le 15x$, and $q_4 \le 225\kappa x^2$, summing to $(8 + 36 + 98 + 225)\kappa x^2 = 367\kappa x^2$. Part~(4) is checked exhaustively over all $24$ roots and all $24 \times 24$ pairs in Lean~4.
+establishing the chain
+\[
+s \le 2\log(1+s) - \log(1+s^2) \le p_1,
+\qquad
+p_2 \le 2\log(1+s_2) \le 2 s_2 \le 2 s^2 \le 2 p_1^2.
+\]
+Because $f(1) = \log 2 - 1 < 0$, the sharp domain $s \le 1/4$ is strictly tighter than $s \le 1$ yet contains the entire four-dimensional contraction domain $x \le 1/98$. For Part~(3), $49\kappa x \le 1$ implies
+\[
+q_1 \le x \implies y_1 \le 3x, \qquad
+q_2 \le 9\kappa x^2 \le x \implies y_2 \le 7x, \qquad
+q_3 \le 49\kappa x^2 \le x \implies y_3 \le 15x, \qquad
+q_4 \le 225\kappa x^2,
+\]
+summing to $(8 + 36 + 98 + 225)\kappa x^2 = 367\kappa x^2$. Part~(4) is verified exhaustively over all $24$ roots, all $16$ parity vertices of $(\mathbb{Z}/2\mathbb{Z})^4$, and all $24 \times 24$ root pairs in Lean~4.
 \end{proof}
 
-\subsection{Live Four-Dimensional Transfer-Matrix Audit and Intermediate-Coupling Scope Boundary}
+\subsection{Transfer-Dispersion Audit and Gapless Obstruction}
 
-We audit the four-dimensional purity defect $\Delta^{(4)}(n)$ across $n \in \{2, 4, 8, 16\}$ directly on massive reflection-positive scalar transfer matrices on $D_4$ and $\mathbb{Z}^4$ at bare mass $m = 2.60$ (exact one-particle gap $\omega_0 = 2.15690$), paired against two gapless negative controls: the scale-invariant critical model $\Delta_{\mathrm{crit}}(n) = 16\log(1 + e^{-1/n}) - \log(1 + e^{-2/n})$ and a regulated massless $D_4$ lattice transfer matrix.
+Because a single time step across the $6$ forward links of a four-dimensional $D_4$ scalar slice is not positivity-preserving at large transverse momentum without multi-step blocking, we benchmark four-dimensional purity contraction on the exact reflection-positive $D_3$-slice $\times$ $\mathbb{Z}$-time transfer dispersion
+\[
+\omega_{D_3}(q) = 2\operatorname{asinh}\!\left(\frac{1}{2}\sqrt{m^2 + k_{D_3}^2(q)}\right),
+\qquad
+k_{D_3}^2(q) = \frac{1}{2}\sum_{\mu < \nu \in \{1,2,3\}} \Bigl(2 - \cos(q_\mu + q_\nu) - \cos(q_\mu - q_\nu)\Bigr),
+\]
+summed strictly over the fundamental body-centered cubic (BCC) Brillouin zone of $D_3$ (size $\frac{1}{2} L_2 L_3 L_4$, verified by unit test to carry exactly one zero mode at $q = 0$ without the spurious $(\pi, \pi, \pi)$ image), in direct comparison with the $\mathbb{Z}^4$ hypercubic scalar transfer matrix at $m = 2.60$ ($\omega_0 = 2.15690$). Both massive benchmarks are paired against two gapless controls: the scale-invariant critical model
+\[
+\Delta_{\mathrm{crit}}(n) = 16\log(1 + e^{-1/n}) - \log(1 + e^{-2/n})
+\]
+and a regulated massless $D_3 \times \mathbb{Z}$ transfer dispersion over the same fundamental BCC Brillouin zone.
 
 \begin{table}[htb]
 \centering
-\caption{Live four-dimensional transfer-matrix purity $\Delta^{(4)}(n)$ across $n \in \{2, 4, 8, 16\}$ for massive $D_4$ and $\mathbb{Z}^4$ ($m = 2.60$, $\omega_0 = 2.15690$) versus gapless critical and regulated massless $D_4$ negative controls.}\label{tab:purity}
+\caption{Four-dimensional transfer-dispersion purity $\Delta^{(4)}(n)$ across $n \in \{2, 4, 8, 16\}$ for massive $D_3 \times \mathbb{Z}$ (fundamental BCC Brillouin zone) and $\mathbb{Z}^4$ ($m = 2.60$, $\omega_0 = 2.15690$) versus gapless critical and regulated massless negative controls.}\label{tab:purity}
 \scriptsize
-\setlength{\tabcolsep}{4.0pt}
+\setlength{\tabcolsep}{3.6pt}
 \begin{tabular}{@{}rrrrrrr@{}}
 \toprule
-Scale $n$ & $D_4$ $\Delta^{(4)}(n)$ & $\mathbb{Z}^4$ $\Delta^{(4)}(n)$ & $D_4$ Ratio $/ 734\Delta^2$ & $\mathbb{Z}^4$ Ratio $/ 734\Delta^2$ & Gapless $\Delta_{\mathrm{crit}}(n)$ & Massless $D_4$ $\Delta(n)$ \\
+Scale $n$ & $D_3{\times}\mathbb{Z}$ $\Delta^{(4)}(n)$ & $\mathbb{Z}^4$ $\Delta^{(4)}(n)$ & $D_3{\times}\mathbb{Z}$ $/ 734\Delta^2$ & $\mathbb{Z}^4$ $/ 734\Delta^2$ & Gapless $\Delta_{\mathrm{crit}}(n)$ & Massless $D_3{\times}\mathbb{Z}$ \\
 \midrule
-$2$  & $3.94748$ & $2.74028$ & \text{--} & \text{--} & $7.27197$ & $39.92697$ \\
-$4$  & $0.23666$ & $0.12108$ & \text{--} & \text{--} & $8.74095$ & $36.04985$ \\
-$8$  & $1.2607 \times 10^{-4}$ & $4.8570 \times 10^{-5}$ & \text{--} & \text{--} & $9.54565$ & $29.67390$ \\
-$16$ & $7.7704 \times 10^{-12}$ & $3.1156 \times 10^{-12}$ & $6.66 \times 10^{-7}$ & $1.80 \times 10^{-6}$ & $9.96557$ & $28.75775$ \\
+$2$  & $1.97374$ & $2.74028$ & \text{--} & \text{--} & $7.27197$ & $19.96348$ \\
+$4$  & $0.11833$ & $0.12108$ & \text{--} & \text{--} & $8.74095$ & $18.02493$ \\
+$8$  & $6.3033 \times 10^{-5}$ & $4.8570 \times 10^{-5}$ & \text{--} & \text{--} & $9.54565$ & $14.83695$ \\
+$16$ & $3.8852 \times 10^{-12}$ & $3.1156 \times 10^{-12}$ & $1.33 \times 10^{-6}$ & $1.80 \times 10^{-6}$ & $9.96557$ & $14.37887$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:purity} and Figure~\ref{fig:balaban-purity}(b) confirm that once the massive systems enter the contraction basin at $n = 8$ ($\Delta^{(4)}(8) < 1/734 \approx 1.36 \times 10^{-3}$), doubling to $n = 16$ collapses $\Delta^{(4)}(16)$ to $7.77 \times 10^{-12}$ on $D_4$ (below the $734\,\Delta(8)^2 = 1.17 \times 10^{-5}$ ceiling by factor $6.66 \times 10^{-7}$) and $3.12 \times 10^{-12}$ on $\mathbb{Z}^4$ (ratio $1.80 \times 10^{-6}$). Conversely, both gapless controls remain strictly above unity across all tested scales ($734\,\Delta_{\mathrm{crit}}(n) \ge 5337.6 \gg 1$), which we now promote to an exact all-scale obstruction and scope-boundary theorem.
+Table~\ref{tab:purity} and Figure~\ref{fig:purity} confirm that once the massive systems enter the contraction basin at $n = 8$ ($\Delta^{(4)}(8) < 1/734 \approx 1.36 \times 10^{-3}$), doubling to $n = 16$ collapses $\Delta^{(4)}(16)$ to $3.89 \times 10^{-12}$ on $D_3 \times \mathbb{Z}$ (below the $734\,\Delta(8)^2 = 2.92 \times 10^{-6}$ ceiling by factor $1.33 \times 10^{-6}$) and $3.12 \times 10^{-12}$ on $\mathbb{Z}^4$ (ratio $1.80 \times 10^{-6}$). Conversely, both gapless controls stay strictly above unity across all scales ($734\,\Delta_{\mathrm{crit}}(n) \ge 5337.6 \gg 1$), which we certify at every finite scale in Theorem~\ref{thm:scope}.
 
-\begin{theorem}[Gapless Obstruction and Crossover Boundary]\label{thm:scope}
-The following negative control and scope separation hold unconditionally:
-\begin{enumerate}
-\item \emph{All-scale gapless obstruction.} For every scale $n \ge 1$ and every contraction constant $C \ge 1$, setting $r = e^{-1/n}$ yields
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=0.90cm, y=0.52cm]
+  \draw[twZincRule, very thin] (0,0) grid[xstep=1.5, ystep=0.5] (7.5,3.5);
+  \draw[twZinc, semithick, densely dashed] (0,2.284) -- (7.5,2.284);
+  \node[anchor=south east, font=\tiny, twZinc, fill=white, fill opacity=0.9, inner sep=1pt] at (7.42,2.34) {Contraction threshold $\Delta = 1/734$};
+  \draw[->, twZincInk, semithick] (0,0) -- (7.8,0) node[right, font=\footnotesize] {Scale $n$};
+  \draw[->, twZincInk, semithick] (0,0) -- (0,3.8) node[above, font=\footnotesize] {$\log_{10}\Delta^{(4)}(n)$};
+  \foreach \x/\lbl in {1.5/2, 3.0/4, 4.5/8, 6.0/16} {
+    \draw[twZincInk] (\x,0) -- (\x,-0.08) node[below, font=\scriptsize] {\lbl};
+  }
+  \foreach \y/\lbl in {0.0/-12, 0.5/-10, 1.0/-8, 1.5/-6, 2.0/-4, 2.5/-2, 3.0/0, 3.5/+2} {
+    \draw[twZincInk] (0,\y) -- (-0.08,\y) node[left, font=\scriptsize] {\lbl};
+  }
+  % Massless regulated D3 x Z
+  \draw[twZinc, thick, densely dotted] (1.5,3.325) -- (3.0,3.314) -- (4.5,3.293) -- (6.0,3.289);
+  \foreach \x/\y in {1.5/3.325, 3.0/3.314, 4.5/3.293, 6.0/3.289} {
+    \fill[twZinc] (\x,\y) circle (1.6pt);
+  }
+  % Gapless critical Delta_crit(n)
+  \draw[twPink, thick, densely dashed] (1.5,3.215) -- (3.0,3.235) -- (4.5,3.245) -- (6.0,3.250);
+  \foreach \x/\y in {1.5/3.215, 3.0/3.235, 4.5/3.245, 6.0/3.250} {
+    \fill[twPink] (\x,\y) circle (1.8pt);
+  }
+  % Massive D3 x Z (fundamental BCC BZ)
+  \draw[twViolet, very thick] (1.5,3.074) -- (3.0,2.768) -- (4.5,1.950) -- (6.0,0.147);
+  \foreach \x/\y in {1.5/3.074, 3.0/2.768, 4.5/1.950, 6.0/0.147} {
+    \fill[twViolet] (\x,\y) circle (2.0pt);
+  }
+  % Massive Z^4
+  \draw[twBlue, thick, densely dashed] (1.5,3.109) -- (3.0,2.771) -- (4.5,1.922) -- (6.0,0.123);
+  \foreach \x/\y in {1.5/3.109, 3.0/2.771, 4.5/1.922, 6.0/0.123} {
+    \fill[twBlue] (\x,\y) circle (1.7pt);
+  }
+  % Doubly-exponential ceiling 734 Delta(8)^2 from n=8 to n=16
+  \draw[twEmerald, very thick, densely dotted] (4.5,1.950) -- (6.0,1.616);
+  \fill[twEmerald] (6.0,1.616) circle (1.9pt);
+  % Legend strictly inside open lower-left quadrant (x <= 3.5, y <= 1.6)
+  \node[anchor=south west, font=\tiny, fill=white, fill opacity=0.95, inner sep=1.2pt] at (0.12,0.08) {
+    \renewcommand{\arraystretch}{0.86}%
+    \begin{tabular}{@{}l@{}}
+      {\color{twZinc}\rule[1.8pt]{2pt}{1.2pt}\hspace{1.2pt}\rule[1.8pt]{2pt}{1.2pt}\hspace{1.2pt}\rule[1.8pt]{2pt}{1.2pt}} Massless $D_3{\times}\mathbb{Z}$ \\
+      {\color{twPink}\rule[1.8pt]{3.5pt}{1.1pt}\hspace{2pt}\rule[1.8pt]{3.5pt}{1.1pt}} Gapless $\Delta_{\mathrm{crit}}$ \\
+      {\color{twViolet}\rule[1.8pt]{9pt}{1.5pt}} Massive $D_3{\times}\mathbb{Z}$ (BCC BZ) \\
+      {\color{twBlue}\rule[1.8pt]{3.5pt}{1.1pt}\hspace{2pt}\rule[1.8pt]{3.5pt}{1.1pt}} Massive $\mathbb{Z}^4$ \\
+      {\color{twEmerald}\rule[1.8pt]{2pt}{1.2pt}\hspace{1.2pt}\rule[1.8pt]{2pt}{1.2pt}\hspace{1.2pt}\rule[1.8pt]{2pt}{1.2pt}} $D_3{\times}\mathbb{Z}$ ceiling $734\Delta(8)^2$
+    \end{tabular}
+  };
+\end{tikzpicture}
+\caption{Four-dimensional transfer-dispersion purity $\log_{10}\Delta^{(4)}(n)$ across $n \in \{2, 4, 8, 16\}$ ($m = 2.60$), contrasting doubly-exponential collapse below $1/734$ for massive $D_3 \times \mathbb{Z}$ (fundamental BCC Brillouin zone) and $\mathbb{Z}^4$ against both gapless negative controls ($\Delta_{\mathrm{crit}}(n) > 1$ and regulated massless $D_3 \times \mathbb{Z}$).}\label{fig:purity}
+\end{figure}
+
+\FloatBarrier
+\needspace{5\baselineskip}
+\begin{theorem}[All-Scale Gapless Obstruction]\label{thm:scope}
+For every scale $n \ge 1$ and every contraction constant $C \ge 1$, setting $r = e^{-1/n}$ yields
 \[
 \Delta_{\mathrm{crit}}(n) = 16\log(1 + r) - \log(1 + r^2) > 1,
 \qquad
 C\,\Delta_{\mathrm{crit}}(n) > 1.
 \]
 Hence the recursive purity-doubling criterion rejects the gapless critical model at every finite scale.
-\item \emph{Intermediate-coupling crossover scope boundary.} For any certified strong-coupling radius $\beta_{\mathrm{strong}}$ and any certified weak-coupling Balaban threshold $\beta_{\mathrm{weak}}$ satisfying $\beta_{\mathrm{strong}} < \beta_{\mathrm{weak}}$, there exists an intermediate coupling $\beta_* \in (\beta_{\mathrm{strong}}, \beta_{\mathrm{weak}})$ lying strictly outside both certified regimes. Consequently, proving strong-coupling cluster convergence ($\beta \le \beta_{\mathrm{strong}}$), small-field Balaban coercivity ($\beta \ge \beta_{\mathrm{weak}}$), and conditional purity doubling (Theorem~\ref{thm:purity}) does not certify $C\,\Delta^{(4)}(n_0, \beta_*) < 1$ at intermediate coupling without an explicit deterministic non-Monte-Carlo bound bridging $(\beta_{\mathrm{strong}}, \beta_{\mathrm{weak}})$.
-\end{enumerate}
 \end{theorem}
 
 \begin{proof}
-For Part~(1), $n \ge 1$ implies $r = e^{-1/n} \in (1/3, 1]$ since $e < 3$. Applying Theorem~\ref{thm:multiloop-ldlt}(4) alongside $\log(1 + r^2) \le r^2 \le 1$ gives
+Since $n \ge 1$ and $e < 3$, we have $r = e^{-1/n} \in (1/3, 1]$. Applying Theorem~\ref{thm:multiloop-ldlt}(4) alongside $\log(1 + r^2) \le r^2 \le 1$ gives
 \[
 \log(1 + r) \ge \frac{2r}{2 + r} > \frac{2}{7},
 \qquad
 16\log(1 + r) - \log(1 + r^2) > \frac{32}{7} - 1 = \frac{25}{7} > 1,
 \]
-and hence $C\,\Delta_{\mathrm{crit}}(n) > 1$ for all $C \ge 1$. For Part~(2), the midpoint $\beta_* = (\beta_{\mathrm{strong}} + \beta_{\mathrm{weak}})/2$ strictly satisfies $\beta_{\mathrm{strong}} < \beta_* < \beta_{\mathrm{weak}}$.
+and hence $C\,\Delta_{\mathrm{crit}}(n) > 1$ for all $C \ge 1$.
 \end{proof}
+
+\begin{remark}[Intermediate-Coupling Scope Boundary]\label{rem:scope}
+If a certified strong-coupling radius $\beta_{\mathrm{strong}}$ and a certified weak-coupling Balaban threshold $\beta_{\mathrm{weak}}$ satisfy $\beta_{\mathrm{strong}} < \beta_{\mathrm{weak}}$, every intermediate coupling $\beta_* \in (\beta_{\mathrm{strong}}, \beta_{\mathrm{weak}})$ lies strictly outside both regimes. Proving strong-coupling cluster convergence ($\beta \le \beta_{\mathrm{strong}}$), small-field Balaban coercivity ($\beta \ge \beta_{\mathrm{weak}}$), and conditional purity doubling (Theorem~\ref{thm:purity}) therefore does not certify $734\,\Delta^{(4)}(n_0, \beta_*) < 1$ at intermediate coupling without an explicit deterministic non-Monte-Carlo bound bridging $(\beta_{\mathrm{strong}}, \beta_{\mathrm{weak}})$.
+\end{remark}
 \FloatBarrier

@@ -1,0 +1,245 @@
+\section{Geometric Simplicial Topological Charge on \texorpdfstring{$D_4$}{D4} and \texorpdfstring{$\mathbb{Z}^4$}{Z4}}
+\label{sec:phillips-stone}
+
+Field-theoretic discretizations of the second Chern density suffer from multiplicative renormalization and $O(a^2)$ suppression on finite lattices, never returning an exact integer except in the continuum limit. By contrast, geometric bundle constructions lift an admissible lattice gauge field to a continuous principal bundle whose second Chern class is strictly quantized in $\mathbb{Z}$ \cite{Luscher1982,Woit1983,Woit1985,PhillipsStone1986}. On $16$-cell-subdivided $D_4$ complexes, where every coarse cell divides into sixteen oriented $4$-simplices without boundary defects, the $\SU(2) \cong S^3$ geodesic transition construction takes an elementary quaternion form with an explicit admissibility bound and an explicit cut-locus failure mode.
+
+\subsection{Geodesic Midpoint Uniqueness and Spherical-Tetrahedron Positivity}
+
+Identify a unit quaternion $q = (q_0, q_1, q_2, q_3) \in S^3 \subset \mathbb{R}^4$ with the special unitary matrix
+\begin{equation}
+  U(q) = q_0 I_2 - i (q_1 \sigma_1 + q_2 \sigma_2 + q_3 \sigma_3) \in \SU(2),
+  \label{eq:quat-su2}
+\end{equation}
+and write $p \cdot q = \sum_{\mu=0}^{3} p_\mu q_\mu$ for the Euclidean inner product on $\mathbb{R}^4$. Under left multiplication $q \mapsto g q$ by a unit quaternion $g \in S^3$, the induced linear map $L_g \in \Orth(4)$ preserves orientation and spherical volume. For four unit quaternions $q_0, q_1, q_2, q_3 \in S^3$, the radial projection of the Euclidean simplex onto $S^3$ defines the signed spherical-tetrahedron volume
+\begin{equation}
+  V_{S^3}(q_0, q_1, q_2, q_3)
+  = \det[q_0, q_1, q_2, q_3]
+    \int_{\Delta^3} \frac{dt_1\, dt_2\, dt_3}{\left\|\sum_{i=0}^{3} t_i q_i\right\|^{4}},
+  \label{eq:s3-tet-vol}
+\end{equation}
+which stays smooth and nonsingular precisely as long as the convex hull of $\{q_0, q_1, q_2, q_3\}$ avoids the origin in $\mathbb{R}^4$.
+
+\begin{theorem}[$\SU(2) \cong S^3$ geodesic cocycle stability and cut-locus obstruction]
+\label{thm:su2-geodesic}
+Let $p, q \in S^3$ be unit quaternions.
+\begin{enumerate}
+  \item Every unit quaternion satisfies $U(q)^{\dagger} U(q) = I_2$, $\det U(q) = 1$, $\det(L_q) = 1$, and exact trace and chordal Frobenius relations
+  \begin{equation}
+    \RePart\Tr U(q) = 2 q_0,
+    \qquad
+    \|U(q) - I_2\|_{F}^{2} = 4 (1 - q_0).
+    \label{eq:su2-frob-tr}
+  \end{equation}
+  \item Whenever $p \cdot q > -1$ (strictly below the antipodal cut $U_{\triangle} = -I_2$), the normalized geodesic midpoint
+  \begin{equation}
+    m(p, q) = \frac{p + q}{\sqrt{2 (1 + p \cdot q)}}
+    \label{eq:s3-midpoint}
+  \end{equation}
+  is unit-norm, equidistant from $p$ and $q$ with $p \cdot m = q \cdot m = \sqrt{(1 + p \cdot q)/2}$, and is the unique global maximizer of $w \mapsto p \cdot w + q \cdot w$ over $w \in S^3$.
+  \item If four vertices $q_0, \dots, q_3 \in S^3$ satisfy the pairwise admissibility bound $q_i \cdot q_j \ge 1 - \varepsilon$ with $\varepsilon < 4/3$, then across every barycentric coordinate $t \in \Delta^3$ the integrand denominator in \eqref{eq:s3-tet-vol} obeys the uniform strictly positive lower bound
+  \begin{equation}
+    \left\|\sum_{i=0}^{3} t_i q_i\right\|^{2}
+    \ge 1 - \frac{3}{4}\varepsilon
+    > 0.
+    \label{eq:s3-denom-bound}
+  \end{equation}
+  \item Unitary local sections $s_\alpha$ generate gauge-covariant transition functions $v_{\alpha\beta} = s_\alpha s_\beta^{\dagger}$ satisfying the exact \v{C}ech cocycle law
+  \begin{equation}
+    v_{\alpha\beta} v_{\beta\gamma} v_{\gamma\alpha} = I,
+    \qquad
+    v_{\alpha\beta} v_{\beta\alpha} = I,
+    \qquad
+    (g s_\alpha)(g s_\beta)^{\dagger} = g v_{\alpha\beta} g^{\dagger},
+    \label{eq:cech-cocycle}
+  \end{equation}
+  and any integer-valued degree $Q \in \mathbb{Z}$ varying by less than $1$ along a continuous admissible deformation is identically constant ($Q_1 = Q_0$).
+  \item On the rough-orbit antipodal path $q(t) = (\cos \pi t, 0, 0, \sin \pi t)$ reaching $-I_2$ at $t = 1$, we have $1 + q(0) \cdot q(1) = 0$, $\|q(0) + q(1)\|^2 = 0$, and two distinct equatorial midpoints $(0, \pm 1, 0, 0) \in S^3$ at squared Euclidean separation $4$ both bisect $q(0)$ and $q(1)$, destroying section uniqueness at the cut locus.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Matrix multiplication and the $4 \times 4$ determinant expansion of $L_q$ give $\det(L_q) = \|q\|^4 = 1$ and \eqref{eq:su2-frob-tr} directly. For $p \cdot q > -1$, setting $r = \sqrt{2(1 + p \cdot q)} > 0$ gives $\|p + q\|^2 = r^2$, so $m = (p + q)/r \in S^3$ satisfies $p \cdot w + q \cdot w = r (m \cdot w) \le r$ for all $w \in S^3$, with equality iff $\|w - m\|^2 = 2 - 2(m \cdot w) = 0$, proving uniqueness. For \eqref{eq:s3-denom-bound}, expanding the squared norm and applying Cauchy--Schwarz $\sum_i t_i^2 \ge 1/4$ on $\Delta^3$ gives
+\begin{equation}
+  \left\|\sum_{i=0}^{3} t_i q_i\right\|^{2}
+  \ge \sum_{i=0}^{3} t_i^2 + (1 - \varepsilon)\left(1 - \sum_{i=0}^{3} t_i^2\right)
+  = 1 - \varepsilon\left(1 - \sum_{i=0}^{3} t_i^2\right)
+  \ge 1 - \frac{3}{4}\varepsilon.
+\end{equation}
+Associativity of unitary multiplication yields \eqref{eq:cech-cocycle}, integer discreteness forces $|Q_1 - Q_0| < 1 \implies Q_1 = Q_0$, and direct evaluation at $t = 0, 1$ establishes the antipodal obstruction.
+\end{proof}
+
+Notice why bound \eqref{eq:s3-denom-bound} matters physically. The threshold $\varepsilon < 4/3$ corresponds to the regular spherical tetrahedron inscribed in $S^3$ (where all six pairwise dot products equal $-1/3$), which is the exact geometric boundary where the Euclidean convex hull of four vertices first touches the origin and allows a topological sector jump.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >=Stealth]
+  % ===== PANEL (a): Study 1 AW scaling =====
+  \begin{scope}[xshift=0cm, yshift=0cm]
+    \node[anchor=west, font=\footnotesize\bfseries, twZincInk] at (-0.1, 4.18) {(a) Simplicial $\Delta^4$ transgression scaling};
+    % Axes box: x in [0, 5.6], y in [0, 3.85]
+    % x-axis: log2(1/a) from 0 (a=1) to 5 (a=1/32), scale 1.05 cm per unit, x0 = 0.25
+    % y-axis: log10(residual) from -12 to 0, scale 0.30 cm per decade, y(v) = 3.70 + 0.30 * v
+    \draw[twZincRule, very thin] (0.25, 0.10) grid[xstep=1.05, ystep=0.60] (5.50, 3.70);
+    \draw[twZincInk, thick] (0.25, 0.10) -- (5.50, 0.10);
+    \draw[twZincInk, thick] (0.25, 0.10) -- (0.25, 3.70);
+    % X ticks
+    \foreach \k/\lbl in {0/$1$, 1/$2^{-1}$, 2/$2^{-2}$, 3/$2^{-3}$, 4/$2^{-4}$, 5/$2^{-5}$} {
+      \pgfmathsetmacro{\xx}{0.25 + 1.05*\k}
+      \draw[twZincInk] (\xx, 0.10) -- (\xx, 0.02);
+      \node[anchor=north, twZinc] at (\xx, -0.02) {\lbl};
+    }
+    \node[anchor=north, twZincInk] at (2.88, -0.42) {Simplex spacing $a$};
+    % Y ticks
+    \foreach \p in {0, -2, -4, -6, -8, -10, -12} {
+      \pgfmathsetmacro{\yy}{3.70 + 0.30*\p}
+      \draw[twZincInk] (0.25, \yy) -- (0.17, \yy);
+      \node[anchor=east, twZinc] at (0.14, \yy) {$10^{\p}$};
+    }
+    \node[rotate=90, anchor=south, twZincInk] at (-0.58, 1.90) {$|\Tr(\mathcal{R}_{\mathrm{AW}})|$};
+    % Data: Single-order c=2/3 (twPink): log10 = -0.9129, -2.3085, -3.6010, -4.8470, -6.0715, -7.2857
+    \draw[twPink, very thick]
+      (0.25, 3.426) -- (1.30, 3.007) -- (2.35, 2.620) -- (3.40, 2.246) -- (4.45, 1.879) -- (5.50, 1.514);
+    \foreach \x/\y in {0.25/3.426, 1.30/3.007, 2.35/2.620, 3.40/2.246, 4.45/1.879, 5.50/1.514} {
+      \fill[twPink] (\x, \y) circle (1.8pt);
+    }
+    % Data: S5 control c=0 (twBlue, dashed): log10 = -1.2956, -2.6127, -3.8725, -5.1038, -6.3213, -7.5321
+    \draw[twBlue, very thick, densely dashed]
+      (0.25, 3.311) -- (1.30, 2.916) -- (2.35, 2.538) -- (3.40, 2.169) -- (4.45, 1.804) -- (5.50, 1.440);
+    \foreach \x/\y in {0.25/3.311, 1.30/2.916, 2.35/2.538, 3.40/2.169, 4.45/1.804, 5.50/1.440} {
+      \draw[twBlue, fill=white, thick] (\x-0.04, \y-0.04) rectangle ++(0.08, 0.08);
+    }
+    % Data: S5 cubic c=2/3 curved (twViolet): log10 = -2.6769, -4.5359, -6.2069, -7.7900, -9.3326, -10.8560
+    \draw[twViolet, very thick]
+      (0.25, 2.897) -- (1.30, 2.339) -- (2.35, 1.838) -- (3.40, 1.363) -- (4.45, 0.900) -- (5.50, 0.443);
+    \foreach \x/\y in {0.25/2.897, 1.30/2.339, 2.35/1.838, 3.40/1.363, 4.45/0.900, 5.50/0.443} {
+      \fill[twViolet] (\x, \y) circle (1.9pt);
+    }
+    % Reference slope annotations 100% clear of all curves and legend box
+    \node[twPink, anchor=south west] at (3.55, 2.35) {$O(a^4)$ (4.03)};
+    \node[twViolet, anchor=west] at (3.42, 0.42) {$O(a^5)$ (5.06)};
+    % Legend in bottom-left empty triangle (x in [0.36, 3.12], y in [0.20, 1.18])
+    \fill[white, draw=twZincRule, very thin] (0.36, 0.20) rectangle (3.12, 1.18);
+    \draw[twPink, very thick] (0.48, 0.98) -- (0.90, 0.98);
+    \fill[twPink] (0.69, 0.98) circle (1.6pt);
+    \node[anchor=west, twZincInk] at (0.96, 0.98) {Single-order ($c{=}2/3$)};
+    \draw[twBlue, very thick, densely dashed] (0.48, 0.69) -- (0.90, 0.69);
+    \draw[twBlue, fill=white, thick] (0.65, 0.65) rectangle ++(0.08, 0.08);
+    \node[anchor=west, twZincInk] at (0.96, 0.69) {$S_5$ control ($c{=}0$)};
+    \draw[twViolet, very thick] (0.48, 0.40) -- (0.90, 0.40);
+    \fill[twViolet] (0.69, 0.40) circle (1.6pt);
+    \node[anchor=west, twZincInk] at (0.96, 0.40) {$S_5$ cubic ($c{=}2/3$)};
+  \end{scope}
+
+  % ===== PANEL (b): Study 2 Rough-noise Q_geom vs Q_ft =====
+  \begin{scope}[xshift=7.55cm, yshift=0cm]
+    \node[anchor=west, font=\footnotesize\bfseries, twZincInk] at (-0.1, 4.18) {(b) Rough-noise $Q_{\mathrm{geom}}$ vs $Q_{\mathrm{ft}}$ on $Q=1$};
+    % x: sigma in [0.00, 0.45], scale 11.667 cm per 1.0 -> 0.45 maps to 5.25 cm, x0 = 0.25 -> [0.25, 5.50]
+    % y: Q in [-2.2, 2.3], span 4.5 mapped to [0.10, 3.70] (0.80 cm per unit): y(Q) = 1.86 + 0.80 * Q
+    % Check: Q=-2 -> 0.26, Q=-1 -> 1.06, Q=0 -> 1.86, Q=1 -> 2.66, Q=2 -> 3.46
+    \draw[twZincRule, very thin] (0.25, 0.26) -- (5.50, 0.26);
+    \draw[twZincRule, very thin] (0.25, 1.06) -- (5.50, 1.06);
+    \draw[twZincRule, thin] (0.25, 1.86) -- (5.50, 1.86);
+    \draw[twZincRule, very thin] (0.25, 2.66) -- (5.50, 2.66);
+    \draw[twZincRule, very thin] (0.25, 3.46) -- (5.50, 3.46);
+    % Admissible window shading (sigma <= 0.15 where both stay locked at Q=1)
+    \fill[twEmerald!10] (0.25, 0.10) rectangle (2.00, 3.70);
+    \draw[twEmerald, thin, densely dotted] (2.00, 0.10) -- (2.00, 3.70);
+    \node[twEmerald, anchor=north west, font=\tiny] at (0.32, 3.64) {Admissible};
+    \draw[twZincInk, thick] (0.25, 0.10) -- (5.50, 0.10);
+    \draw[twZincInk, thick] (0.25, 0.10) -- (0.25, 3.70);
+    % X ticks: 0.00, 0.10, 0.20, 0.30, 0.40
+    \foreach \s in {0.00, 0.10, 0.20, 0.30, 0.40} {
+      \pgfmathsetmacro{\xx}{0.25 + 11.667*\s}
+      \draw[twZincInk] (\xx, 0.10) -- (\xx, 0.02);
+      \node[anchor=north, twZinc] at (\xx, -0.02) {\s};
+    }
+    \node[anchor=north, twZincInk] at (2.88, -0.42) {Noise amplitude $\sigma$};
+    % Y ticks
+    \foreach \q in {-2, -1, 0, 1, 2} {
+      \pgfmathsetmacro{\yy}{1.86 + 0.80*\q}
+      \draw[twZincInk] (0.25, \yy) -- (0.17, \yy);
+      \node[anchor=east, twZinc] at (0.14, \yy) {$\q$};
+    }
+    \node[rotate=90, anchor=south, twZincInk] at (-0.42, 1.90) {Topological charge $Q$};
+    % D4 Q_geom (twViolet, solid): 1, 1, 1, 1, 0, 0, 0, 0, -1, 0
+    % x positions: 0.25, 0.833, 1.417, 2.000, 2.583, 3.167, 3.750, 4.333, 4.917, 5.500
+    \draw[twViolet, very thick]
+      (0.250, 2.660) -- (0.833, 2.660) -- (1.417, 2.660) -- (2.000, 2.660)
+      -- (2.583, 1.860) -- (3.167, 1.860) -- (3.750, 1.860) -- (4.333, 1.860)
+      -- (4.917, 1.060) -- (5.500, 1.860);
+    \foreach \x/\y in {0.250/2.660, 0.833/2.660, 1.417/2.660, 2.000/2.660, 2.583/1.860, 3.167/1.860, 3.750/1.860, 4.333/1.860, 4.917/1.060, 5.500/1.860} {
+      \fill[twViolet] (\x, \y) circle (1.8pt);
+    }
+    % Z4 Q_geom (twBlue, dashed): 1, 1, 1, 1, 1, 0, 1, 2, -1, -2
+    \draw[twBlue, thick, densely dashed]
+      (0.250, 2.700) -- (0.833, 2.700) -- (1.417, 2.700) -- (2.000, 2.700) -- (2.583, 2.660)
+      -- (3.167, 1.860) -- (3.750, 2.660) -- (4.333, 3.460) -- (4.917, 1.060) -- (5.500, 0.260);
+    \foreach \x/\y in {2.583/2.660, 3.167/1.860, 3.750/2.660, 4.333/3.460, 4.917/1.060, 5.500/0.260} {
+      \draw[twBlue, fill=white, thick] (\x, \y) circle (1.6pt);
+    }
+    % D4 Q_ft (twPink, solid): 0.7869, 0.7805, 0.7644, 0.7387, 0.7025, 0.6550, 0.5949, 0.5207, 0.4307, 0.3218
+    % y = 1.86 + 0.80 * Q: 2.490, 2.484, 2.472, 2.451, 2.422, 2.384, 2.336, 2.277, 2.205, 2.117
+    \draw[twPink, very thick]
+      (0.250, 2.490) -- (0.833, 2.484) -- (1.417, 2.472) -- (2.000, 2.451) -- (2.583, 2.422)
+      -- (3.167, 2.384) -- (3.750, 2.336) -- (4.333, 2.277) -- (4.917, 2.205) -- (5.500, 2.117);
+    % Z4 Q_ft (twEmerald, dashdotted): 0.8285, 0.8221, 0.8027, 0.7723, 0.7343, 0.6948, 0.6634, 0.6536, 0.6841, 0.7777
+    % y = 1.86 + 0.80 * Q: 2.523, 2.518, 2.502, 2.478, 2.447, 2.416, 2.391, 2.383, 2.407, 2.482
+    \draw[twEmerald, thick, dash pattern=on 4pt off 1.5pt on 1pt off 1.5pt]
+      (0.250, 2.523) -- (0.833, 2.518) -- (1.417, 2.502) -- (2.000, 2.478) -- (2.583, 2.447)
+      -- (3.167, 2.416) -- (3.750, 2.391) -- (4.333, 2.383) -- (4.917, 2.407) -- (5.500, 2.482);
+    % Legend placed in bottom-left empty quadrant (x in [0.35, 3.25], y in [0.22, 1.48]) - 100% clear of all curves!
+    \fill[white, draw=twZincRule, very thin] (0.36, 0.22) rectangle (3.30, 1.48);
+    \draw[twViolet, very thick] (0.48, 1.29) -- (0.90, 1.29);
+    \fill[twViolet] (0.69, 1.29) circle (1.6pt);
+    \node[anchor=west, twZincInk] at (0.96, 1.29) {$D_4$ geometric $Q_{\mathrm{geom}}$};
+    \draw[twBlue, thick, densely dashed] (0.48, 1.00) -- (0.90, 1.00);
+    \node[anchor=west, twZincInk] at (0.96, 1.00) {$\mathbb{Z}^4$ geometric $Q_{\mathrm{geom}}$};
+    \draw[twPink, very thick] (0.48, 0.71) -- (0.90, 0.71);
+    \node[anchor=west, twZincInk] at (0.96, 0.71) {$D_4$ field-theoretic $Q_{\mathrm{ft}}$};
+    \draw[twEmerald, thick, dash pattern=on 4pt off 1.5pt on 1pt off 1.5pt] (0.48, 0.42) -- (0.90, 0.42);
+    \node[anchor=west, twZincInk] at (0.96, 0.42) {$\mathbb{Z}^4$ field-theoretic $Q_{\mathrm{ft}}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Non-Abelian simplicial transgression and geometric charge quantization. (a) On $\Delta^4$, retaining both $S_5$ vertex-order antisymmetrization and the cubic $2/3$ coefficient gives $O(a^5)$ convergence (slope $5.061$), whereas omitting either stalls at $O(a^4)$ (slopes $4.033$ and $4.022$). (b) Across rough-noise perturbations of a $Q = 1$ $\SU(2)$ instanton on $D_4$ ($L = 6$) and $\mathbb{Z}^4$ ($L = 5$), the Phillips--Stone solid-angle charge $Q_{\mathrm{geom}}$ locks to exact $1$ throughout the admissible window ($\max \|U_\triangle - I\|_F < 1.84$) before jumping by integers, while the gauge-invariant field-theoretic estimator $Q_{\mathrm{ft}}$ drifts smoothly without quantization.}
+\label{fig:cs-and-qgeom}
+\end{figure}
+
+\subsection{Phillips--Stone Solid-Angle Charge on Subdivided \texorpdfstring{$D_4$}{D4} vs \texorpdfstring{$\mathbb{Z}^4$}{Z4}}
+
+To evaluate the geometric charge numerically on closed four-tori, we construct two matched boundary-free simplicial four-manifolds: a $16$-cell-subdivided $D_4$ torus of side $L = 6$ ($648$ vertices, $7{,}776$ oriented $4$-simplices, $0$ nonzero boundary faces) and a Freudenthal-triangulated $\mathbb{Z}^4$ torus of side $L = 5$ ($625$ vertices, $15{,}000$ oriented $4$-simplices, $0$ nonzero boundary faces). After canonical spanning-tree gauge fixing inside the non-wrapping interior $[0, L)^4$, the temporal Polyakov loops $W_0(y) \in \SU(2)$ across $x_0 = 0$ define a strictly gauge-invariant clutching map $W_0 : T^3 \to S^3$ on the closed triangulated spatial slice ($24$ tetrahedra per $2^3$ face-centered cubic cell on $D_4$, and $6$ Kuhn tetrahedra per cube on $\mathbb{Z}^4$). We evaluate $Q_{\mathrm{geom}}$ by two completely independent methods: adaptive geodesic-bisected $7^3$-point Duffy--Gauss--Legendre integration of \eqref{eq:s3-tet-vol} divided by $2\pi^2$, and exact combinatorial $4 \times 4$ positive-cone preimage counting at three generic target points $p_0, p_1, p_2 \in S^3$. We benchmark $Q_{\mathrm{geom}}$ head-to-head against the strictly gauge-invariant shared-basepoint simplicial field-theoretic estimator
+\begin{equation}
+  Q_{\mathrm{ft}}
+  = \frac{1}{60\pi^2} \sum_{\sigma} \sum_{c=0}^{4} (-1)^{c}
+    \Bigl(
+      v_{c, u_0, u_1} \cdot v_{c, u_2, u_3}
+      - v_{c, u_0, u_2} \cdot v_{c, u_1, u_3}
+      + v_{c, u_0, u_3} \cdot v_{c, u_1, u_2}
+    \Bigr),
+  \label{eq:qft-simplicial}
+\end{equation}
+where $v_{c, a, b} = \log(U_{ca} U_{ab} U_{bc}) \in \mathbb{R}^3$ transforms homogeneously at the shared vertex $c$ and $(u_0, u_1, u_2, u_3)$ orders the remaining four vertices of $\sigma$ (exact normalization verified to $< 10^{-12}$ on constant Abelian $\SU(2)$ flux and exact local gauge invariance verified to $< 10^{-14}$).
+
+\begin{table}[tb]
+\centering
+\caption{Head-to-head audit of Phillips--Stone geometric charge $Q_{\mathrm{geom}}$ (continuous $S^3$ solid-angle volume and three independent cone-degree counts) versus gauge-invariant field-theoretic $Q_{\mathrm{ft}}$ across smooth $\SU(2)$ instanton bundles on $D_4$ ($L = 6$, $7{,}776$ simplices) and $\mathbb{Z}^4$ ($L = 5$, $15{,}000$ simplices).}
+\label{tab:study2-instantons}
+\footnotesize
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Lattice & Target $Q$ & $Q_{\mathrm{geom}}$ (vol) & Integer err. & Gauge err. & $Q_{\mathrm{ft}}$ & $\max \|U_\triangle - I\|_F$ & $\min \RePart\Tr U_\triangle$ \\
+\midrule
+$D_4$ ($16$-cell) & $0$  & $0.000000$  & $0.00 \times 10^{0}$   & $0.00 \times 10^{0}$   & $0.0000$  & $0.0000$ & $2.0000$ \\
+$D_4$ ($16$-cell) & $+1$ & $+1.000000$ & $2.57 \times 10^{-13}$ & $0.00 \times 10^{0}$   & $+0.7869$ & $1.0967$ & $1.3986$ \\
+$D_4$ ($16$-cell) & $-1$ & $-1.000000$ & $2.58 \times 10^{-13}$ & $0.00 \times 10^{0}$   & $-0.7869$ & $1.0967$ & $1.3986$ \\
+$D_4$ ($16$-cell) & $+2$ & $+2.000000$ & $4.73 \times 10^{-13}$ & $2.22 \times 10^{-16}$ & $+1.4998$ & $1.2435$ & $1.2269$ \\
+\midrule
+$\mathbb{Z}^4$ (Freud.) & $0$  & $0.000000$  & $0.00 \times 10^{0}$   & $0.00 \times 10^{0}$   & $0.0000$  & $0.0000$ & $2.0000$ \\
+$\mathbb{Z}^4$ (Freud.) & $+1$ & $+1.000000$ & $2.35 \times 10^{-13}$ & $1.11 \times 10^{-16}$ & $+0.8285$ & $0.9301$ & $1.5675$ \\
+$\mathbb{Z}^4$ (Freud.) & $-1$ & $-1.000000$ & $2.35 \times 10^{-13}$ & $3.33 \times 10^{-16}$ & $-0.8285$ & $0.9308$ & $1.5668$ \\
+$\mathbb{Z}^4$ (Freud.) & $+2$ & $+2.000000$ & $4.63 \times 10^{-13}$ & $2.22 \times 10^{-16}$ & $+1.6151$ & $1.0515$ & $1.4472$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:study2-instantons} and Figure~\ref{fig:cs-and-qgeom}(b) summarize the smooth bundles, rough-noise sweep, and cut-locus witness. On all eight smooth bundles ($Q \in \{0, +1, -1, +2\}$ across $D_4$ and $\mathbb{Z}^4$), $Q_{\mathrm{geom}}$ locks to the exact integer to within $4.73 \times 10^{-13}$, agrees unanimously across all three independent preimage target counts $(p_0, p_1, p_2)$, and stays invariant under arbitrary local $\SU(2)$ gauge transformations to $\le 3.33 \times 10^{-16}$, whereas $Q_{\mathrm{ft}}$ exhibits expected finite-spacing suppression ($0.7869$ on $D_4$ and $0.8285$ on $\mathbb{Z}^4$ at $Q = 1$, and $1.4998$ versus $1.6151$ at $Q = 2$). Under deterministic rough perturbations $\sigma \in [0, 0.45]$ applied to the $Q = 1$ instanton, $Q_{\mathrm{geom}}$ remains rigidly locked to $1$ on both lattices throughout the admissible window ($\sigma \le 0.15$ on $D_4$, $\sigma \le 0.20$ on $\mathbb{Z}^4$) and suffers its first integer jump at the same local plaquette Frobenius threshold $\max \|U_\triangle - I\|_F \approx 1.84$ ($1.8335$ on $D_4$ at $\sigma = 0.20$, $1.8459$ on $\mathbb{Z}^4$ at $\sigma = 0.25$). Finally, scaling the radial angle of the $D_4$ clutching bundle from $\theta_{\max} = 0.35\pi$ ($\min \RePart\Tr U_\triangle = +0.0020$, $Q_{\mathrm{geom}} = 0$) through the near-antipodal cut $\theta_{\max} = 0.65\pi$ ($\min \RePart\Tr U_\triangle = -1.9305$, approaching $-2$) to $\theta_{\max} = 1.00\pi$ ($\min \RePart\Tr U_\triangle = -1.6356$, $Q_{\mathrm{geom}} = 1$) directly witnesses the exact integer jump $\Delta Q_{\mathrm{geom}} = +1$ predicted by Theorem~\ref{thm:su2-geodesic}(5).
+\FloatBarrier

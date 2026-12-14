@@ -127,6 +127,7 @@ mod tests {
         let rep = hankel_bootstrap::run_hankel_bootstrap_audit(true);
         assert_eq!(rep.d4_triangles_per_link, 8);
         assert_eq!(rep.z4_squares_per_link, 6);
+        assert_eq!(rep.d4_wf4_loop_orbit_counts_l3_to_l6, [1, 4, 7, 99]);
         assert!(rep.su3_fierz_audit.max_fierz_completeness_error < 1e-13);
         assert!(rep.su3_fierz_audit.max_casimir_4_over_3_error < 1e-14);
         assert!(rep.all_ldlt_certificates_verified_exact_rational);
@@ -159,6 +160,9 @@ mod tests {
             assert!(row.product_normalization_error < 1e-13);
             assert!(row.max_orthogonality_error < 1e-12);
         }
+        assert_eq!(rep.d4_tetrahedron_link_incompatibility_delta_cell, 51);
+        assert_eq!(rep.z4_3cube_link_incompatibility_delta_cell, 79);
+        assert!(rep.direct_3d_grid_k3_orthogonality_max_error < 1e-13);
         assert!(rep.max_generalized_bessel_recurrence_err < 1e-10);
         assert!(rep.all_character_ratio_factorial_bounds_hold);
         assert!(rep.all_quadrature_crosschecks_pass);

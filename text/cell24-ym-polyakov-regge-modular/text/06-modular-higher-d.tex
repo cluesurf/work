@@ -1,0 +1,221 @@
+\section{Higher-Dimensional Interacting Many-Body Modular Locality}
+\label{sec:modular-higher-d}
+
+The Bisognano-Wichmann theorem identifies the relativistic vacuum modular Hamiltonian of a half-space with a local boost-weighted energy density \cite{bisognano1975}. On discrete lattices in higher spatial dimensions, however, non-commuting interactions generate higher-body commutator corrections through the Baker-Campbell-Hausdorff expansion \cite{kliesch2014,dalmonte2018,kuwahara2020}:
+\begin{equation}
+  K_A = -\ln \rho_A = K_{\mathrm{local}} + \Delta K_{\ge 3},
+  \qquad
+  f_w = \frac{\sum_{|P| = w} c_P^2}{\sum_{P \neq I} c_P^2},
+  \qquad
+  f_1 + f_2 + f_{\ge 3} = 1,
+  \label{eq:pauli-decomp}
+\end{equation}
+where $c_P = 2^{-n_A} \Tr(P \widetilde{K}_A)$ expands the traceless modular operator $\widetilde{K}_A$ in the $4^{n_A} - 1$ non-identity Pauli strings on an $n_A$-qubit subsystem $A$. We prove exact linked-cluster suppression bounds alongside the dimensional coordination hierarchy and the multi-qubit scrambling wall, then verify every scaling law by exact dense diagonalization across $2\mathrm{D}$ $A_2$, $3\mathrm{D}$ $D_3$, and $4\mathrm{D}$ $D_4$ clusters.
+
+\subsection{Linked-Cluster Tail Bounds and the Multi-Qubit Scrambling Wall}
+
+\begin{theorem}[Baker-Campbell-Hausdorff modular tail bound and coordination scaling]
+\label{thm:bch-cluster}
+For rational constants $C_0 \ge 0$, $0 \le \eta < 1$, $M_0 > 0$, $\delta \ge 0$, and integers $r \ge 3$, $M \ge 0$ (certified in Lean~4 over $\mathbb{Q}$), the following bounds hold.
+\begin{enumerate}
+  \item If $k$-body modular terms obey $\|\Delta K^{(k)}\| \le C_0 \eta^{k-2}$ ($k \ge 3$), every finite partial tail of body weights $k \in [r, r + M - 1]$ obeys the uniform geometric ceiling
+  \begin{equation}
+    \sum_{j=0}^{M-1} C_0 \eta^{r - 2 + j} \le \frac{C_0 \eta^{r-2}}{1 - \eta},
+    \qquad
+    \sum_{j=0}^{M-1} C_0 \eta^{1 + j} \le \frac{C_0 \eta}{1 - \eta} \quad (r = 3).
+    \label{eq:bch-tail}
+  \end{equation}
+  \item Whenever $\|K_{\mathrm{local}}\|_F \ge M_0 > 0$ and $\|\Delta K_{\ge 3}\|_F \le \delta$, the $\ge 3$-body Frobenius fraction $f_{\ge 3} = \delta^2 / (M_0^2 + \delta^2)$ is monotone in $\delta$ and satisfies strict quadratic gap suppression:
+  \begin{equation}
+    0 \le f_{\ge 3} < 1,
+    \qquad
+    f_{\ge 3} \le \left(\frac{\delta}{M_0}\right)^2.
+    \label{eq:f3-quad}
+  \end{equation}
+  \item Across the root-lattice hierarchy $2\mathrm{D}$ $A_2$ ($z = 6$), $3\mathrm{D}$ $D_3$ ($z = 12$), and $4\mathrm{D}$ $D_4$ ($z = 24$), the linked-cluster parameter $\eta_d = z_d g / \Delta$ obeys exact doubling ratios $\eta_{D_3} = 2\eta_{A_2}$ and $\eta_{D_4} = 2\eta_{D_3} = 4\eta_{A_2}$ for every coupling $g$ and gap $\Delta$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Factoring $C_0 \eta^{r-2}$ from the partial geometric sum and applying $(1 - \eta)\sum_{j=0}^{M-1} \eta^j = 1 - \eta^M \le 1$ proves \eqref{eq:bch-tail}. Cross-multiplying $\delta^2 / (M_0^2 + \delta^2) \le \delta^2 / M_0^2$ gives \eqref{eq:f3-quad}, and direct substitution of $(6, 12, 24)$ yields the coordination ratios.
+\end{proof}
+
+When the spectral gap closes or in mid-spectrum eigenstates satisfying eigenstate thermalization, linked-cluster protection fails and operator weight floods the exponentially larger high-weight Pauli sector.
+
+\begin{theorem}[Multi-qubit Pauli-weight scrambling wall and pure-nonlocal witness]
+\label{thm:pauli-wall}
+Let $N_{\mathrm{loc}}(n) = 3n + 9n(n-1)/2$ count $1$- and $2$-body Pauli strings among the $4^n - 1$ non-identity $n$-qubit Pauli operators, and let $f_{\ge 3}^{\mathrm{Haar}}(n) = 1 - N_{\mathrm{loc}}(n)/(4^n - 1)$ be the isotropic unitary scrambling fraction (certified in Lean~4).
+\begin{enumerate}
+  \item At $n \in \{4, 5, 6, 7\}$, the isotropic scrambling fraction takes the exact reduced values
+  \begin{equation}
+    f_{\ge 3}^{\mathrm{Haar}}(4) = \frac{63}{85},
+    \qquad
+    f_{\ge 3}^{\mathrm{Haar}}(5) = \frac{306}{341},
+    \qquad
+    f_{\ge 3}^{\mathrm{Haar}}(6) = \frac{438}{455},
+    \qquad
+    f_{\ge 3}^{\mathrm{Haar}}(7) = \frac{5391}{5461}.
+    \label{eq:haar-exact}
+  \end{equation}
+  \item For every integer $n \ge 4$, $f_{\ge 3}^{\mathrm{Haar}}(n) \ge 63/85 > 1/2$.
+  \item For any $\alpha \neq 0$ and $n \ge 3$, the pure $n$-body modular operator $K = \alpha Z^{\otimes n}$ realizes $f_1 = 0$, $f_2 = 0$, and $f_{\ge 3} = 1$, proving $O(1)$ nonlocal dominance without gap protection.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Direct rational evaluation establishes \eqref{eq:haar-exact}. Proving $85\, N_{\mathrm{loc}}(n) \le 22 (4^n - 1)$ by induction on $n \ge 4$ (with step bound $85(3 + 9k) \le 66 \cdot 4^k$) yields $f_{\ge 3}^{\mathrm{Haar}}(n) \ge 63/85$. For $K = \alpha Z^{\otimes n}$, all Frobenius weight $\alpha^2 > 0$ lies strictly in the single weight-$n$ string.
+\end{proof}
+
+For real time-reversal-invariant Hamiltonians whose modular operators lie in the even-$Y$ real symmetric (GOE) Pauli subspace, the analogous exact isotropic ceilings are $f_{\ge 3}^{\mathrm{GOE}}(4) = 97/135 = 0.7185$ (versus $63/85 = 0.7412$ for GUE) and $f_{\ge 3}^{\mathrm{GOE}}(5) = 467/527 = 0.8861$ (versus $306/341 = 0.8974$ for GUE).
+
+\subsection{Exact Dense Many-Body Benchmarks Across Root Lattices}
+
+We construct matched $N = 9$ ($n_A = 4$, $255$ Pauli strings) and $N = 10$ ($n_A = 5$, $1023$ Pauli strings) clusters directly from integer coordinates of $2\mathrm{D}$ $A_2$ ($16$ edges, mean degree $3.56$ at $N = 9$), $3\mathrm{D}$ $D_3$ ($20$ edges, mean degree $4.44$), and $4\mathrm{D}$ $D_4$ ($25$ edges, mean degree $5.56$), and diagonalize the interacting non-commuting spin Hamiltonian
+\begin{equation}
+  H(J) = -h_x \sum_{i=1}^{N} X_i - h_z \sum_{i=1}^{N} Z_i - J \sum_{(i,j)\in E} \Bigl(Z_i Z_j + \eta_{XY}(X_i X_j + Y_i Y_j)\Bigr)
+  \label{eq:spin-ham}
+\end{equation}
+at $h_x = 1.0$, $h_z = 0.08$, $\eta_{XY} = 0.20$ for both exact thermal Gibbs states $\rho_A(\beta) = \Tr_B(e^{-\beta H}/Z)$ ($\beta = 1$, zero eigenvalue clipping) and $T = 0$ ground states across $J \in [0, 0.85]$. We compare these against two negative controls: a nearly gapless antiferromagnetic XXZ point ($J = -1$, $\eta_{XY} = 1$, $h_x = 0.02$, $h_z = 0.01$, $\Delta = 0.0447$) and an $11$-state mid-spectrum chaotic microcanonical average in the non-integrable tilted-field regime ($h_x = 0.90$, deterministic site-broken $h_z(i) = 0.80 + 0.13\sin(i+1)$, $J = 0.70$, $\eta_{XY} = 0.35$). Every Pauli expansion verifies Parseval completeness to $< 5.7 \times 10^{-14}$ and odd-$Y$ vanishing to $< 4.5 \times 10^{-16}$.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[font=\scriptsize, scale=0.86, transform shape]
+  % ===== LEFT PANEL: D_4 vs Z^4 Spin-2 TT Graviton Anisotropy =====
+  \begin{scope}[shift={(0,0)}]
+    \foreach \y in {0.281, 1.406, 2.531, 3.656} {
+      \draw[twZincRule, very thin] (0,\y) -- (5.6,\y);
+    }
+    \foreach \x in {0.600, 2.067, 3.533, 5.000} {
+      \draw[twZincRule, very thin] (\x,0) -- (\x,4.5);
+    }
+    \draw[twZincInk, semithick] (0,0) rectangle (5.6,4.5);
+    \foreach \y/\lbl in {0.281/$10^{-9}$, 1.406/$10^{-7}$, 2.531/$10^{-5}$, 3.656/$10^{-3}$, 4.219/$10^{-2}$} {
+      \draw[twZincInk, thin] (-0.08,\y) -- (0,\y);
+      \node[left, twZinc] at (-0.10,\y) {\lbl};
+    }
+    \foreach \x/\lbl in {0.600/$0.05$, 2.067/$0.10$, 3.533/$0.20$, 5.000/$0.40$} {
+      \draw[twZincInk, thin] (\x,0) -- (\x,-0.08);
+      \node[below, twZinc] at (\x,-0.10) {\lbl};
+    }
+    \node[below, twZincInk] at (2.80,-0.48) {Wavevector norm $|k|$ (log$_2$ scale)};
+    \node[rotate=90, above, twZincInk] at (-0.82,2.25) {Spin-2 TT anisotropy (log scale)};
+    \node[above, twZincInk, font=\scriptsize\bfseries] at (2.80,4.60) {(a) $D_4$ vs $\mathbb{Z}^4$ Spin-2 Graviton Isotropy};
+
+    % Z^4 TT anisotropy (twPink, thick, slope +2.000)
+    \draw[twPink, thick]
+      (0.600,3.104) -- (2.067,3.442) -- (3.533,3.781) -- (5.000,4.118);
+    \foreach \pt in {(0.600,3.104),(2.067,3.442),(3.533,3.781),(5.000,4.118)} {
+      \fill[twPink] \pt +(-0.048,-0.048) rectangle +(0.048,0.048);
+    }
+    \node[twPink, font=\tiny, fill=white, inner sep=1pt] at (2.05,3.88) {$\mathbb{Z}^4$ slope $2.000$ ($O(k^2)$)};
+
+    % D_4 TT anisotropy (twViolet, very thick, slope +4.000)
+    \draw[twViolet, very thick]
+      (0.600,0.470) -- (2.067,1.148) -- (3.533,1.825) -- (5.000,2.501);
+    \foreach \pt in {(0.600,0.470),(2.067,1.148),(3.533,1.825),(5.000,2.501)} {
+      \fill[twViolet] \pt circle (0.055);
+    }
+    \node[twViolet, font=\tiny, fill=white, inner sep=1pt] at (1.82,1.88) {$D_4$ slope $4.000$ ($O(k^4)$)};
+
+    % Legend cleanly in lower-right open area
+    \draw[twZincRule, fill=white] (2.48,0.18) rectangle (5.46,1.02);
+    \draw[twPink, thick] (2.62,0.78) -- (3.00,0.78);
+    \node[right, twZincInk, font=\tiny] at (3.06,0.78) {Hypercubic $\mathbb{Z}^4$ TT};
+    \draw[twViolet, very thick] (2.62,0.42) -- (3.00,0.42);
+    \node[right, twZincInk, font=\tiny] at (3.06,0.42) {Root lattice $D_4$ TT};
+  \end{scope}
+
+  % ===== RIGHT PANEL: Higher-D Modular Locality f_{>=3} vs Scrambling Wall =====
+  \begin{scope}[shift={(7.4,0)}]
+    \foreach \y in {0.857, 1.714, 2.571, 3.429, 4.286} {
+      \draw[twZincRule, very thin] (0,\y) -- (5.6,\y);
+    }
+    \foreach \x in {0.856, 1.967, 3.078, 4.189, 5.300} {
+      \draw[twZincRule, very thin] (\x,0) -- (\x,4.5);
+    }
+    % Shaded chaotic scrambling band (n_A=4..5: 0.55..0.90 => y in [4.17, 4.27])
+    \fill[twPink, opacity=0.14] (0,4.16) rectangle (5.6,4.28);
+    \draw[twPink, semithick, dashed] (0,4.23) -- (5.6,4.23);
+    \draw[twZincInk, semithick] (0,0) rectangle (5.6,4.5);
+    \foreach \y/\lbl in {0.000/$10^{-10}$, 0.857/$10^{-8}$, 1.714/$10^{-6}$, 2.571/$10^{-4}$, 3.429/$10^{-2}$, 4.286/$10^{0}$} {
+      \draw[twZincInk, thin] (-0.08,\y) -- (0,\y);
+      \node[left, twZinc] at (-0.10,\y) {\lbl};
+    }
+    \foreach \x/\lbl in {0.856/$0.1$, 1.967/$0.3$, 3.078/$0.5$, 4.189/$0.7$, 5.300/$0.9$} {
+      \draw[twZincInk, thin] (\x,0) -- (\x,-0.08);
+      \node[below, twZinc] at (\x,-0.10) {\lbl};
+    }
+    \node[below, twZincInk] at (2.80,-0.48) {Interaction coupling $J$};
+    \node[rotate=90, above, twZincInk] at (-0.86,2.25) {Nonlocal Pauli weight $f_{\ge 3}$ (log scale)};
+    \node[above, twZincInk, font=\scriptsize\bfseries] at (2.80,4.60) {(b) Modular Locality Across Root Lattices};
+
+    \node[twPink, font=\tiny, fill=white, inner sep=1pt] at (2.65,3.92) {Chaotic eigenstates ($0.55$--$0.83$) and Haar wall};
+
+    % 2D A_2 Gibbs (twEmerald, thick)
+    \draw[twEmerald, thick]
+      (0.578,0.266) -- (0.856,1.060) -- (1.411,1.855) --
+      (2.244,2.454) -- (3.356,2.854) -- (5.022,3.191);
+    \foreach \pt in {(0.578,0.266),(0.856,1.060),(1.411,1.855),(2.244,2.454),(3.356,2.854),(5.022,3.191)} {
+      \fill[twEmerald] \pt +(0,0.052) -- +(0.052,0) -- +(0,-0.052) -- +(-0.052,0) -- cycle;
+    }
+    % 3D D_3 Gibbs (twBlue, thick)
+    \draw[twBlue, thick]
+      (0.578,0.446) -- (0.856,1.250) -- (1.411,2.036) --
+      (2.244,2.553) -- (3.356,2.915) -- (5.022,3.307);
+    \foreach \pt in {(0.578,0.446),(0.856,1.250),(1.411,2.036),(2.244,2.553),(3.356,2.915),(5.022,3.307)} {
+      \fill[twBlue] \pt +(-0.045,-0.045) rectangle +(0.045,0.045);
+    }
+    % 4D D_4 Gibbs (twViolet, very thick)
+    \draw[twViolet, very thick]
+      (0.578,0.780) -- (0.856,1.569) -- (1.411,2.289) --
+      (2.244,2.751) -- (3.356,3.162) -- (5.022,3.444);
+    \foreach \pt in {(0.578,0.780),(0.856,1.569),(1.411,2.289),(2.244,2.751),(3.356,3.162),(5.022,3.444)} {
+      \fill[twViolet] \pt circle (0.055);
+    }
+
+    % Legend cleanly in wide-open lower-right space
+    \draw[twZincRule, fill=white] (2.15,0.16) rectangle (5.46,1.48);
+    \draw[twViolet, very thick] (2.28,1.25) -- (2.66,1.25);
+    \node[right, twZincInk, font=\tiny] at (2.72,1.25) {$4\mathrm{D}$ $D_4$ Gibbs ($\beta=1$)};
+    \draw[twBlue, thick] (2.28,0.96) -- (2.66,0.96);
+    \node[right, twZincInk, font=\tiny] at (2.72,0.96) {$3\mathrm{D}$ $D_3$ Gibbs ($\beta=1$)};
+    \draw[twEmerald, thick] (2.28,0.67) -- (2.66,0.67);
+    \node[right, twZincInk, font=\tiny] at (2.72,0.67) {$2\mathrm{D}$ $A_2$ Gibbs ($\beta=1$)};
+    \draw[twPink, semithick, dashed] (2.28,0.38) -- (2.66,0.38);
+    \node[right, twZincInk, font=\tiny] at (2.72,0.38) {GOE / Haar wall};
+  \end{scope}
+\end{tikzpicture}
+\caption{Spin-2 graviton dispersion isotropy and higher-dimensional modular Hamiltonian locality. Panel (a) contrasts exact $O(|k|^4)$ transverse-traceless dispersion isotropy on $D_4$ against $O(|k|^2)$ anisotropy on $\mathbb{Z}^4$. Panel (b) displays exact $\ge 3$-body modular Pauli weight $f_{\ge 3}$ from Table~\ref{tab:modular-higher-d} across $2\mathrm{D}$ $A_2$, $3\mathrm{D}$ $D_3$, and $4\mathrm{D}$ $D_4$ clusters, confirming six-order-of-magnitude gapped suppression with strict dimensional coordination ordering $A_2 < D_3 < D_4$, separated by a vast gulf from chaotic mid-spectrum eigenstates near the proved multi-qubit scrambling wall.}
+\label{fig:aniso-modular}
+\end{figure}
+
+\begin{table}[tb]
+\centering
+\caption{Exact dense many-body modular Hamiltonian locality across $2\mathrm{D}$ $A_2$, $3\mathrm{D}$ $D_3$, and $4\mathrm{D}$ $D_4$ clusters at $N = 9$ ($n_A = 4$) and $N = 10$ ($n_A = 5$). Reported are the spectral gap $\Delta$, nonlocal Pauli weight $f_{\ge 3}$, and Bisognano-Wichmann local-Hamiltonian alignment $\cos\theta_{\mathrm{BW}}$ for thermal Gibbs ($\beta = 1$), gapless XXZ, and mid-spectrum chaotic regimes.}
+\label{tab:modular-higher-d}
+\footnotesize
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{$2\mathrm{D}$ $A_2$ ($z=6$, $\bar{d}=3.56$)} & \multicolumn{3}{c}{$3\mathrm{D}$ $D_3$ ($z=12$, $\bar{d}=4.44$)} & \multicolumn{3}{c}{$4\mathrm{D}$ $D_4$ ($z=24$, $\bar{d}=5.56$)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Regime & $\Delta$ & $f_{\ge 3}$ & $\cos\theta_{\mathrm{BW}}$ & $\Delta$ & $f_{\ge 3}$ & $\cos\theta_{\mathrm{BW}}$ & $\Delta$ & $f_{\ge 3}$ & $\cos\theta_{\mathrm{BW}}$ \\
+\midrule
+Gibbs $J=0.00$  & $2.006$ & $< 3\!\times\!10^{-26}$ & $1.0000$ & $2.006$ & $< 3\!\times\!10^{-26}$ & $1.0000$ & $2.006$ & $< 3\!\times\!10^{-26}$ & $1.0000$ \\
+Gibbs $J=0.05$  & $1.855$ & $4.18\!\times\!10^{-10}$ & $1.0000$ & $1.820$ & $1.10\!\times\!10^{-9}$  & $1.0000$ & $1.776$ & $6.61\!\times\!10^{-9}$  & $1.0000$ \\
+Gibbs $J=0.10$  & $1.701$ & $2.98\!\times\!10^{-8}$  & $0.9999$ & $1.627$ & $8.26\!\times\!10^{-8}$  & $0.9999$ & $1.534$ & $4.58\!\times\!10^{-7}$  & $0.9998$ \\
+Gibbs $J=0.20$  & $1.389$ & $2.13\!\times\!10^{-6}$  & $0.9997$ & $1.243$ & $5.62\!\times\!10^{-6}$  & $0.9994$ & $1.081$ & $2.19\!\times\!10^{-5}$  & $0.9990$ \\
+Gibbs $J=0.35$  & $1.005$ & $5.31\!\times\!10^{-5}$  & $0.9989$ & $0.938$ & $9.06\!\times\!10^{-5}$  & $0.9981$ & $1.050$ & $2.62\!\times\!10^{-4}$  & $0.9973$ \\
+Gibbs $J=0.55$  & $1.024$ & $4.56\!\times\!10^{-4}$  & $0.9974$ & $1.192$ & $6.34\!\times\!10^{-4}$  & $0.9967$ & $1.297$ & $2.39\!\times\!10^{-3}$  & $0.9954$ \\
+Gibbs $J=0.85$  & $1.274$ & $2.79\!\times\!10^{-3}$  & $0.9933$ & $1.344$ & $5.21\!\times\!10^{-3}$  & $0.9940$ & $1.383$ & $1.08\!\times\!10^{-2}$  & $0.9909$ \\
+\midrule
+Gapless XXZ     & $0.045$ & $0.0420$ & $0.9769$ & $0.045$ & $0.0508$ & $0.9698$ & $0.045$ & $0.2323$ & $0.8433$ \\
+Chaotic ($n_A\!=\!4$) & $\cdot$ & $0.5898$ & $0.4101$ & $\cdot$ & $0.5544$ & $0.4938$ & $\cdot$ & $0.5820$ & $0.4493$ \\
+\midrule
+$10\mathrm{q}$ Gibbs ($J\!=\!0.1$) & $1.692$ & $3.49\!\times\!10^{-8}$ & $0.9999$ & $1.597$ & $1.41\!\times\!10^{-7}$ & $0.9999$ & $1.494$ & $5.74\!\times\!10^{-7}$ & $0.9998$ \\
+$10\mathrm{q}$ Chaotic ($n_A\!=\!5$) & $\cdot$ & $0.7782$ & $\cdot$ & $\cdot$ & $0.8064$ & $\cdot$ & $\cdot$ & $0.8262$ & $\cdot$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:modular-higher-d} and Figure~\ref{fig:aniso-modular}(b) verify every prediction of Theorems~\ref{thm:bch-cluster} and~\ref{thm:pauli-wall} while exposing an important diagnostic distinction between thermal and pure $T = 0$ modular operators. In exact thermal Gibbs states ($\beta = 1$, zero eigenvalue clipping), $f_{\ge 3}$ vanishes to $< 3 \times 10^{-26}$ at $J = 0$, grows monotonically across six orders of magnitude from $10^{-10}$ to $10^{-2}$ while maintaining local alignment $\cos\theta_{\mathrm{BW}} > 0.990$, and strictly obeys $f_{\ge 3}(A_2) < f_{\ge 3}(D_3) < f_{\ge 3}(D_4)$ at every coupling $J > 0$ (as well as in the $10$-qubit $n_A = 5$ cross-check, where $f_{\ge 3}$ jumps by roughly $4\times$ per spatial dimension from $3.49 \times 10^{-8}$ to $1.41 \times 10^{-7}$ to $5.74 \times 10^{-7}$). Simultaneously, the finite-size spectral-gap minimum shifts downward in bare $J$ from $2\mathrm{D}$ $A_2$ ($J \approx 0.35$, $\Delta = 1.005$) to $4\mathrm{D}$ $D_4$ ($J \approx 0.25$, $\Delta \approx 1.05$), directly reflecting the higher coordination number $z_d$. By contrast, in pure $T = 0$ ground states at tiny $J$, $\rho_A$ approaches rank-$1$ ($\lambda_{\min} < 10^{-13}$), so the unweighted Frobenius norm of $-\ln\rho_A$ amplifies exponentially suppressed Schmidt tails into $O(10^{-2})$--$O(10^{-1})$ three-body artifacts on $D_3$ and $D_4$ even while entanglement entropy remains $S_A < 0.05$. Finally, both negative controls break modular locality cleanly: the nearly gapless antiferromagnetic XXZ state elevates $f_{\ge 3}$ to $0.2323$ on $4\mathrm{D}$ $D_4$, and mid-spectrum chaotic eigenstates drive $f_{\ge 3}$ to $0.554$--$0.590$ at $n_A = 4$ ($S_A \approx 2.44$) and $0.778$--$0.826$ at $n_A = 5$ ($S_A \approx 2.86$), approaching the proved GOE/GUE walls $0.719 / 0.741$ and $0.886 / 0.897$.
+\FloatBarrier

@@ -1,0 +1,106 @@
+\section{Discrete Regge-Einstein Bianchi Conservation and Spin-2 Positivity}
+\label{sec:regge-bianchi-lichnerowicz}
+
+Consistent discrete four-dimensional gravity requires two complementary algebraic guarantees: linearized diffeomorphism conservation (the contracted Bianchi identity) so gauge redundancies decouple from physical metric waves \cite{regge1961,rocek1984,christiansen2011}, and strictly positive kinetic energy in the physical transverse-traceless spin-$2$ sector without activating a conformal ghost mode \cite{fierz1939}. We formalize both in Lean~4 before auditing curved simplicial complexes and $\mathrm{SL}(2, \mathbb{C})$ spin-foam Hessians in Section~\ref{sec:regge-eprl-benchmarks}.
+
+\subsection{Discrete Schl{\"a}fli-Bianchi Conservation}
+
+In four-dimensional Regge calculus on a simplicial complex with edge lengths $\{\ell_e\}$, triangular hinge areas $A_h(\ell)$, and hinge deficits $\varepsilon_h(\ell) = 2\pi - \sum_{\sigma \ni h} \theta_{h,\sigma}(\ell)$, the Regge action is $S_R(\ell) = \sum_h A_h(\ell)\varepsilon_h(\ell)$. Because the Schl{\"a}fli identity $\sum_{h \in \sigma} A_h\, \delta\theta_{h,\sigma} = 0$ holds identically on every $4$-simplex $\sigma$, the first variation reduces purely to hinge-area derivatives weighted by deficits:
+\begin{equation}
+  \delta S_R = \sum_{e} G_e\, \delta\ell_e,
+  \qquad
+  G_e = \sum_{h \ni e} \frac{\partial A_h}{\partial \ell_e}\, \varepsilon_h.
+  \label{eq:regge-variation}
+\end{equation}
+Under an infinitesimal vertex displacement $\xi$ with linearized edge-length Jacobian $D_{e,v} = \partial \ell_e / \partial x_v$, the diffeomorphism pairing $\langle G, D\xi \rangle = \sum_e G_e (D\xi)_e$ dualizes directly to the discrete contracted Bianchi divergence $(D^T G)_v = \sum_e D_{e,v} G_e$.
+
+On a translation-invariant four-dimensional lattice, passing to Fourier or difference-operator symbol $K \in \mathbb{Q}^4$ defines the linearized Einstein tensor acting on any symmetric $4 \times 4$ metric perturbation $h_{\mu\nu} = h_{\nu\mu}$:
+\begin{equation}
+  G^{(1)}_{\mu\nu}(K; h)
+  = \frac{1}{2}\Bigl(
+      |K|^2 h_{\mu\nu}
+      - K_\mu K^\alpha h_{\alpha\nu}
+      - K_\nu K^\alpha h_{\mu\alpha}
+      + K_\mu K_\nu h^\alpha{}_\alpha
+      + \delta_{\mu\nu}\bigl(K^\alpha K^\beta h_{\alpha\beta} - |K|^2 h^\alpha{}_\alpha\bigr)
+    \Bigr).
+  \label{eq:lin-einstein}
+\end{equation}
+
+\begin{theorem}[Discrete Schl{\"a}fli-Bianchi duality and linearized Einstein conservation]
+\label{thm:regge-bianchi}
+The following variational and algebraic identities hold (certified in Lean~4 over $\mathbb{Q}$ and $\mathbb{Z}$).
+\begin{enumerate}
+  \item For every finite simplicial complex with edge-length Jacobian $D \in \mathbb{Q}^{n_E \times n_V}$ and Regge gradient $G \in \mathbb{Q}^{n_E}$, exact diffeomorphism invariance is equivalent to the discrete contracted Bianchi identity:
+  \begin{equation}
+    \bigl(\forall \xi \in \mathbb{Q}^{n_V},\; \langle G, D\xi \rangle = 0\bigr)
+    \iff
+    \bigl(\forall v,\; (D^T G)_v = 0\bigr).
+    \label{eq:bianchi-equiv}
+  \end{equation}
+  \item For every four-vector symbol $K \in \mathbb{Q}^4$ (continuum wavevector or discrete $D_4$ difference symbol) and every symmetric perturbation $h_{\mu\nu} = h_{\nu\mu}$, the linearized Einstein tensor \eqref{eq:lin-einstein} is symmetric, annihilates every linearized diffeomorphism $h^{(\xi)}_{\mu\nu} = K_\mu \xi_\nu + K_\nu \xi_\mu$, and obeys the exact contracted Bianchi identity:
+  \begin{equation}
+    G^{(1)}\!\bigl(K; K_\mu \xi_\nu + K_\nu \xi_\mu\bigr) = 0,
+    \qquad
+    \sum_{\mu=0}^{3} K_\mu\, G^{(1)}_{\mu\nu}(K; h) = 0 \quad (\forall \nu).
+    \label{eq:einstein-bianchi}
+  \end{equation}
+  \item On the oriented $4$-simplex $\Delta^4$, the explicit signed integer coboundary matrices satisfy exact adjoint conservation $d_0^T d_1^T = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Interchanging the finite sums in $\sum_e G_e \sum_v D_{e,v} \xi_v = \sum_v (D^T G)_v \xi_v$ and testing on coordinate basis vectors $\xi = e_v$ yields \eqref{eq:bianchi-equiv}. Substituting $h^{(\xi)}$ and contracting $K_\mu$ into \eqref{eq:lin-einstein} cancels all terms identically over $\mathbb{Q}$ once $h_{\mu\nu} = h_{\nu\mu}$, proving \eqref{eq:einstein-bianchi}. Transposing $d_1 d_0 = 0$ on $\Delta^4$ gives $d_0^T d_1^T = 0$.
+\end{proof}
+
+\subsection{\texorpdfstring{$D_4$}{D4} Spin-2 Lichnerowicz Positivity and the Fierz-Pauli Ghost Wall}
+
+Contracting $h_{\mu\nu}$ with \eqref{eq:lin-einstein} produces the quadratic Einstein-Hilbert Lichnerowicz energy density $\mathcal{E}_{\mathrm{EH}}(K; h) = \sum_{\mu,\nu} h_{\mu\nu} G^{(1)}_{\mu\nu}(K; h)$. When a Lorentz-invariant mass term $\frac{1}{2} m^2 (h_{\mu\nu} h^{\mu\nu} - \alpha h^2)$ with detuning parameter $\alpha$ is added \cite{fierz1939}, projecting onto the two-dimensional Barnes-Rivers spin-$0$ subspace spanned by the unit transverse projector $e_s = \theta/\sqrt{3}$ ($\theta_{\mu\nu} = \eta_{\mu\nu} - p_\mu p_\nu/p^2$) and longitudinal projector $e_w = p_\mu p_\nu / p^2$ yields the $2 \times 2$ spin-$0$ inverse propagator matrix
+\begin{equation}
+  2 D_0(p^2; m^2, \alpha)
+  = \begin{pmatrix}
+      -2 p^2 + m^2 (1 - 3\alpha) & -\sqrt{3}\,\alpha m^2 \\
+      -\sqrt{3}\,\alpha m^2 & m^2(1 - \alpha)
+    \end{pmatrix}.
+  \label{eq:barnes-rivers}
+\end{equation}
+
+\begin{theorem}[Spin-2 Lichnerowicz positivity and Fierz-Pauli ghost wall]
+\label{thm:lichnerowicz-fp}
+For every $K \in \mathbb{Q}^4$, symmetric $h \in \mathbb{Q}^{4\times 4}$, $\varphi, p^2, m^2, \alpha \in \mathbb{Q}$ (certified in Lean~4 over $\mathbb{Q}$), the following statements hold.
+\begin{enumerate}
+  \item Every transverse-traceless perturbation ($\sum_\alpha K_\alpha h_{\alpha\nu} = 0$ and $\sum_\alpha h_{\alpha\alpha} = 0$) satisfies
+  \begin{equation}
+    \mathcal{E}_{\mathrm{EH}}(K; h) = \frac{1}{2} |K|^2 \|h\|_F^2 \ge 0,
+    \label{eq:tt-positivity}
+  \end{equation}
+  with strict positivity whenever $|K|^2 > 0$ and $\|h\|_F^2 > 0$.
+  \item Over the $24$ integer $D_4$ roots $r \in D_4$, the quadratic and quartic lattice dispersion moments are strictly $\mathrm{O}(4)$-isotropic:
+  \begin{equation}
+    \frac{1}{12} \sum_{r \in D_4} (r \cdot K)^2 = |K|^2,
+    \qquad
+    \frac{1}{12} \sum_{r \in D_4} (r \cdot K)^4 = |K|^4.
+    \label{eq:d4-spin2-iso}
+  \end{equation}
+  \item For a pure conformal mode $h_{\mu\nu} = \varphi \delta_{\mu\nu}$, the Einstein-Hilbert quadratic energy carries the exact negative conformal sign $\mathcal{E}_{\mathrm{EH}}(K; \varphi I_4) = -3 |K|^2 \varphi^2$.
+  \item The Barnes-Rivers spin-$0$ determinant \eqref{eq:barnes-rivers} simplifies identically to
+  \begin{equation}
+    \det\!\bigl(2 D_0(p^2; m^2, \alpha)\bigr)
+    = m^2 \Bigl(2(\alpha - 1)\, p^2 + (1 - 4\alpha)\, m^2\Bigr).
+    \label{eq:fp-det}
+  \end{equation}
+  At exact Fierz-Pauli tuning $\alpha = 1$, the lapse-squared coefficient $1 - \alpha$ vanishes and $\det(2 D_0) = -3 m^4$ is strictly $p^2$-independent, eliminating the sixth scalar pole completely. For every detuning $\alpha \neq 1$ with $m^2 > 0$, the $(e_s, e_s)$ propagator acquires a propagating sixth scalar ghost pole at $p^2 = -m_{\mathrm{ghost}}^2$ with exact negative residue $-1/2$:
+  \begin{equation}
+    \bigl(2 D_0(p^2; m^2, \alpha)\bigr)^{-1}_{ss}
+    = \frac{-1/2}{p^2 + m_{\mathrm{ghost}}^2},
+    \qquad
+    m_{\mathrm{ghost}}^2 = \frac{4\alpha - 1}{2(1 - \alpha)}\, m^2.
+    \label{eq:fp-ghost-res}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Under transversality and tracelessness, all divergence and trace terms in \eqref{eq:lin-einstein} vanish, reducing $G^{(1)}(K; h)$ to $\frac{1}{2}|K|^2 h$ and giving \eqref{eq:tt-positivity}. Contracting the exact rank-$2$ and rank-$4$ $D_4$ root tensor identities yields \eqref{eq:d4-spin2-iso}. Direct evaluation of \eqref{eq:lin-einstein} on $\varphi I_4$ gives $-3|K|^2\varphi^2$. Expanding \eqref{eq:barnes-rivers} cancels the $\pm 3\alpha^2 m^4$ terms identically, proving \eqref{eq:fp-det}, and dividing $m^2(1-\alpha)$ by \eqref{eq:fp-det} cancels $(1 - \alpha)$ whenever $\alpha \neq 1$, isolating the universal ghost residue $-1/2$ in \eqref{eq:fp-ghost-res}.
+\end{proof}
+\FloatBarrier

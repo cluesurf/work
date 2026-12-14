@@ -1,6 +1,7 @@
 //! Higher-dimensional (`2D A_2`, `3D D_3`, `4D D_4`) exact dense many-body modular Hamiltonian
-//! locality (`K_A = -ln ρ_A`), Pauli-weight decomposition (`f_1, f_2, f_{≥3}`), Bisognano-Wichmann
-//! local-Hamiltonian alignment, critical/gapless breakdown, and mid-spectrum chaotic scrambling.
+//! locality (`K_A = -ln ρ_A`) for thermal Gibbs states, `T = 0` gapped-to-critical ground states,
+//! and mid-spectrum chaotic eigenstates with exact Pauli-weight decomposition (`f_1, f_2, f_{≥3}`)
+//! and Bisognano-Wichmann / local-Hamiltonian alignment.
 
 use base::linalg::symmetric_eigen_sorted;
 use serde::Serialize;
@@ -64,18 +65,17 @@ fn build_cluster_from_coords(
 
 /// `2D A_2` triangular lattice cluster (`x + y + z = 0`, `w = 0`, nearest-neighbor `d^2 = 2`).
 fn cluster_a2(num_sites: usize, n_a: usize) -> LatticeCluster {
-    // Origin + 6 nearest neighbors + 3 outer shell sites forming contiguous triangles
     let all_coords: [[i64; 4]; 10] = [
-        [0, 0, 0, 0],   // 0: center (degree 6)
-        [1, -1, 0, 0],  // 1
-        [1, 0, -1, 0],  // 2
-        [0, 1, -1, 0],  // 3
-        [-1, 1, 0, 0],  // 4
-        [-1, 0, 1, 0],  // 5
-        [0, -1, 1, 0],  // 6
-        [2, -1, -1, 0], // 7: outer triangle touching 1, 2
-        [1, 1, -2, 0],  // 8: outer triangle touching 2, 3
-        [-1, 2, -1, 0], // 9: outer triangle touching 3, 4
+        [0, 0, 0, 0],
+        [1, -1, 0, 0],
+        [1, 0, -1, 0],
+        [0, 1, -1, 0],
+        [-1, 1, 0, 0],
+        [-1, 0, 1, 0],
+        [0, -1, 1, 0],
+        [2, -1, -1, 0],
+        [1, 1, -2, 0],
+        [-1, 2, -1, 0],
     ];
     let sub_a: Vec<usize> = (0..n_a).collect();
     build_cluster_from_coords("2d_a2_triangular", 2, 6, &all_coords[..num_sites], 2, sub_a)
@@ -83,18 +83,17 @@ fn cluster_a2(num_sites: usize, n_a: usize) -> LatticeCluster {
 
 /// `3D D_3` FCC root lattice cluster (`x + y + z ≡ 0 mod 2`, `w = 0`, nearest-neighbor `d^2 = 2`).
 fn cluster_d3(num_sites: usize, n_a: usize) -> LatticeCluster {
-    // Origin + 9 FCC nearest neighbors from {±e_i ± e_j}
     let all_coords: [[i64; 4]; 10] = [
-        [0, 0, 0, 0],  // 0: center
-        [1, 1, 0, 0],  // 1
-        [1, 0, 1, 0],  // 2
-        [0, 1, 1, 0],  // 3
-        [1, -1, 0, 0], // 4
-        [1, 0, -1, 0], // 5
-        [0, 1, -1, 0], // 6
-        [-1, 1, 0, 0], // 7
-        [-1, 0, 1, 0], // 8
-        [0, -1, 1, 0], // 9
+        [0, 0, 0, 0],
+        [1, 1, 0, 0],
+        [1, 0, 1, 0],
+        [0, 1, 1, 0],
+        [1, -1, 0, 0],
+        [1, 0, -1, 0],
+        [0, 1, -1, 0],
+        [-1, 1, 0, 0],
+        [-1, 0, 1, 0],
+        [0, -1, 1, 0],
     ];
     let sub_a: Vec<usize> = (0..n_a).collect();
     build_cluster_from_coords("3d_d3_fcc", 3, 12, &all_coords[..num_sites], 2, sub_a)
@@ -102,31 +101,30 @@ fn cluster_d3(num_sites: usize, n_a: usize) -> LatticeCluster {
 
 /// `4D D_4` root lattice cluster (`∑ x_μ ≡ 0 mod 2`, nearest-neighbor `d^2 = 2`).
 fn cluster_d4(num_sites: usize, n_a: usize) -> LatticeCluster {
-    // Origin + 6 octahedral facet roots (1, ±1, 0, 0), (1, 0, ±1, 0), (1, 0, 0, ±1)
-    // + 3 mutually adjacent roots (0, 1, 1, 0), (0, 1, 0, 1), (0, 0, 1, 1)
     let all_coords: [[i64; 4]; 10] = [
-        [0, 0, 0, 0],  // 0: center
-        [1, 1, 0, 0],  // 1
-        [1, 0, 1, 0],  // 2
-        [1, 0, 0, 1],  // 3
-        [1, -1, 0, 0], // 4
-        [1, 0, -1, 0], // 5
-        [1, 0, 0, -1], // 6
-        [0, 1, 1, 0],  // 7
-        [0, 1, 0, 1],  // 8
-        [0, 0, 1, 1],  // 9
+        [0, 0, 0, 0],
+        [1, 1, 0, 0],
+        [1, 0, 1, 0],
+        [1, 0, 0, 1],
+        [1, -1, 0, 0],
+        [1, 0, -1, 0],
+        [1, 0, 0, -1],
+        [0, 1, 1, 0],
+        [0, 1, 0, 1],
+        [0, 0, 1, 1],
     ];
     let sub_a: Vec<usize> = (0..n_a).collect();
     build_cluster_from_coords("4d_d4_root", 4, 24, &all_coords[..num_sites], 2, sub_a)
 }
 
-/// Builds exact dense real symmetric `2^N × 2^N` Hamiltonian:
-/// `H = -h_x ∑ X_i - h_z ∑ Z_i - J ∑_{(i,j)∈E} (Z_i Z_j + η_{XY} (X_i X_j + Y_i Y_j))`.
-fn build_dense_hamiltonian(
+/// Builds exact dense real symmetric `2^N × 2^N` Hamiltonian with optional deterministic
+/// site-dependent longitudinal field `h_z_site[i]` (used to break cluster reflection degeneracy
+/// in the mid-spectrum chaotic eigenstate negative control; zero PRNG).
+fn build_dense_hamiltonian_sites(
     cluster: &LatticeCluster,
     j_coupling: f64,
     h_x: f64,
-    h_z: f64,
+    h_z_sites: &[f64],
     eta_xy: f64,
 ) -> Vec<f64> {
     let n = cluster.num_sites;
@@ -134,11 +132,10 @@ fn build_dense_hamiltonian(
     let mut h = vec![0.0_f64; dim * dim];
 
     for s in 0..dim {
-        // Diagonal terms: -h_z ∑ Z_i - J ∑ Z_i Z_j
         let mut diag = 0.0_f64;
         for i in 0..n {
             let zi = if (s >> i) & 1 == 0 { 1.0 } else { -1.0 };
-            diag -= h_z * zi;
+            diag -= h_z_sites[i] * zi;
         }
         for &[u, v] in &cluster.edges {
             let zu = if (s >> u) & 1 == 0 { 1.0 } else { -1.0 };
@@ -147,7 +144,6 @@ fn build_dense_hamiltonian(
         }
         h[s * dim + s] += diag;
 
-        // Transverse field: -h_x ∑ X_i
         if h_x != 0.0 {
             for i in 0..n {
                 let t = s ^ (1_usize << i);
@@ -155,7 +151,6 @@ fn build_dense_hamiltonian(
             }
         }
 
-        // Spin-flip XX + YY = 2 (σ^+ σ^- + σ^- σ^+) on opposite spins
         if j_coupling != 0.0 && eta_xy != 0.0 {
             let flip_amp = -2.0 * j_coupling * eta_xy;
             for &[u, v] in &cluster.edges {
@@ -171,9 +166,20 @@ fn build_dense_hamiltonian(
     h
 }
 
-/// Computes exact reduced density matrix `ρ_A = Tr_B |ψ⟩⟨ψ|` for a normalized real state `psi`
-/// (`subsystem_a` assumed to be `0..n_a`).
-fn reduced_density_matrix(n: usize, n_a: usize, psi: &[f64]) -> Vec<f64> {
+/// Uniform-field wrapper for `build_dense_hamiltonian_sites`.
+fn build_dense_hamiltonian(
+    cluster: &LatticeCluster,
+    j_coupling: f64,
+    h_x: f64,
+    h_z: f64,
+    eta_xy: f64,
+) -> Vec<f64> {
+    let hz_vec = vec![h_z; cluster.num_sites];
+    build_dense_hamiltonian_sites(cluster, j_coupling, h_x, &hz_vec, eta_xy)
+}
+
+/// Pure-state reduced density matrix `ρ_A = Tr_B |ψ⟩⟨ψ|`.
+fn reduced_density_matrix_pure(n: usize, n_a: usize, psi: &[f64]) -> Vec<f64> {
     let dim_a = 1_usize << n_a;
     let dim_b = 1_usize << (n - n_a);
     let mut rho = vec![0.0_f64; dim_a * dim_a];
@@ -185,6 +191,56 @@ fn reduced_density_matrix(n: usize, n_a: usize, psi: &[f64]) -> Vec<f64> {
             for a2 in 0..dim_a {
                 rho[a1 * dim_a + a2] += v1 * psi[base_b | a2];
             }
+        }
+    }
+    rho
+}
+
+/// Exact thermal Gibbs reduced density matrix `ρ_A(β) = Tr_B(e^{-β H} / Z)` from full spectrum
+/// `(eigs, vecs)` (exact over all `2^N` eigenstates, zero clipping!).
+fn reduced_density_matrix_gibbs(
+    n: usize,
+    n_a: usize,
+    beta: f64,
+    eigs: &[f64],
+    vecs: &[f64],
+) -> Vec<f64> {
+    let dim = 1_usize << n;
+    let dim_a = 1_usize << n_a;
+    let dim_b = 1_usize << (n - n_a);
+    let e0 = eigs[0];
+
+    let mut weights = Vec::with_capacity(dim);
+    let mut z_part = 0.0_f64;
+    for &e in eigs {
+        let w = (-beta * (e - e0)).exp();
+        weights.push(w);
+        z_part += w;
+    }
+    for w in &mut weights {
+        *w /= z_part;
+    }
+
+    // ρ_A[a1, a2] = ∑_k w_k ∑_b vecs[(b<<n_a)|a1, k] * vecs[(b<<n_a)|a2, k]
+    let mut rho = vec![0.0_f64; dim_a * dim_a];
+    for k in 0..dim {
+        let wk = weights[k];
+        if wk < 1e-18 {
+            continue;
+        }
+        for b in 0..dim_b {
+            let base_b = b << n_a;
+            for a1 in 0..dim_a {
+                let v1 = wk * vecs[(base_b | a1) * dim + k];
+                for a2 in a1..dim_a {
+                    rho[a1 * dim_a + a2] += v1 * vecs[(base_b | a2) * dim + k];
+                }
+            }
+        }
+    }
+    for a1 in 0..dim_a {
+        for a2 in (a1 + 1)..dim_a {
+            rho[a2 * dim_a + a1] = rho[a1 * dim_a + a2];
         }
     }
     rho
@@ -205,8 +261,6 @@ pub struct ModularLocalityMetrics {
     pub traceless_modular_frob_norm: f64,
 }
 
-/// Computes exact `K_A = -ln ρ_A`, full Pauli-weight fractions `(f_1, f_2, f_{≥3})`, Parseval
-/// completeness residual, and Bisognano-Wichmann local-Hamiltonian alignment.
 fn analyze_modular_hamiltonian(
     cluster: &LatticeCluster,
     rho_a: &[f64],
@@ -234,7 +288,6 @@ fn analyze_modular_hamiltonian(
         }
     }
 
-    // Reconstruct K_A = ∑_m (-ln λ_m) |u_m⟩⟨u_m|
     let mut k_mat = vec![0.0_f64; dim_a * dim_a];
     for m in 0..dim_a {
         let km = k_eigs[m];
@@ -246,7 +299,6 @@ fn analyze_modular_hamiltonian(
         }
     }
 
-    // Traceless part K̃_A = K_A - (Tr K_A / dim_a) I
     let trace_k: f64 = (0..dim_a).map(|i| k_mat[i * dim_a + i]).sum();
     let shift = trace_k / (dim_a as f64);
     for i in 0..dim_a {
@@ -255,18 +307,12 @@ fn analyze_modular_hamiltonian(
 
     let frob_sq_norm: f64 = k_mat.iter().map(|v| v * v).sum::<f64>() / (dim_a as f64);
 
-    // Exact full Pauli decomposition over all 4^{n_a} - 1 non-identity Pauli strings!
-    // Encode Pauli string p ∈ 1..(1 << (2 * n_a)) with 2 bits per qubit:
-    //   0 => I, 1 => X, 2 => Y, 3 => Z
     let total_paulis = 1_usize << (2 * n_a);
     let mut w1_sq = 0.0_f64;
     let mut w2_sq = 0.0_f64;
     let mut w3p_sq = 0.0_f64;
     let mut odd_y_max = 0.0_f64;
 
-    // Also record coefficients of local Hamiltonian basis terms inside A for BW alignment:
-    //   Single-site h_i = -h_x X_i - h_z Z_i
-    //   Edge term h_{ij} = -Z_i Z_j - eta_xy (X_i X_j + Y_i Y_j)
     let mut coeff_x = vec![0.0_f64; n_a];
     let mut coeff_z = vec![0.0_f64; n_a];
     let mut coeff_xx = vec![vec![0.0_f64; n_a]; n_a];
@@ -276,9 +322,8 @@ fn analyze_modular_hamiltonian(
     for p in 1..total_paulis {
         let mut weight = 0_usize;
         let mut y_count = 0_usize;
-        let mut x_mask = 0_usize; // bits flipped (X or Y)
-        let mut z_mask = 0_usize; // bits carrying Z phase (Y or Z)
-        let mut y_mask = 0_usize; // bits carrying Y
+        let mut x_mask = 0_usize;
+        let mut z_mask = 0_usize;
 
         for q in 0..n_a {
             let code = (p >> (2 * q)) & 3;
@@ -292,23 +337,10 @@ fn analyze_modular_hamiltonian(
                 z_mask |= 1_usize << q;
             }
             if code == 2 {
-                y_mask |= 1_usize << q;
                 y_count += 1;
             }
         }
 
-        // Action of P on basis state |s⟩:
-        //   P |s⟩ = i^{y_count} (-1)^{popcount(s & z_mask)} |s ^ x_mask⟩
-        // Wait: check Y |0⟩ = i |1⟩ (bit 0 => +i), Y |1⟩ = -i |0⟩ (bit 1 => -i = i * (-1))!
-        // And Z |0⟩ = |0⟩, Z |1⟩ = -|1⟩!
-        // YES! So for every qubit:
-        //   code 0 (I): factor 1
-        //   code 1 (X): flips bit, factor 1
-        //   code 2 (Y): flips bit, factor i * (-1)^{bit}
-        //   code 3 (Z): keeps bit, factor (-1)^{bit}
-        // Therefore Tr(P K̃) = ∑_s ⟨s| P |s^x_mask⟩ K̃[s^x_mask, s]
-        //   = i^{y_count} ∑_s (-1)^{popcount((s ^ x_mask) & z_mask)} K̃[s ^ x_mask, s]
-        // (and since K̃ is real symmetric, odd y_count gives 0 identically!).
         let mut raw_sum = 0.0_f64;
         for s in 0..dim_a {
             let t = s ^ x_mask;
@@ -321,7 +353,6 @@ fn analyze_modular_hamiltonian(
             odd_y_max = odd_y_max.max(coeff.abs());
             continue;
         }
-        // i^{2 m} = (-1)^m
         let phase_sign = if (y_count / 2) % 2 == 0 { 1.0 } else { -1.0 };
         let c_real = phase_sign * coeff;
         let c2 = c_real * c_real;
@@ -329,7 +360,6 @@ fn analyze_modular_hamiltonian(
         match weight {
             1 => {
                 w1_sq += c2;
-                // Identify site & Pauli type
                 for q in 0..n_a {
                     let code = (p >> (2 * q)) & 3;
                     if code == 1 {
@@ -364,18 +394,11 @@ fn analyze_modular_hamiltonian(
                 w3p_sq += c2;
             }
         }
-        let _ = y_mask;
     }
 
     let sum_sq = w1_sq + w2_sq + w3p_sq;
     let parseval_res = (sum_sq - frob_sq_norm).abs();
 
-    // Exact Bisognano-Wichmann local-Hamiltonian projection weight:
-    // Each local operator h_i = -h_x X_i - h_z Z_i has HS norm^2 = h_x^2 + h_z^2,
-    // and inner product with K̃_A is -h_x c_{X_i} - h_z c_{Z_i}.
-    // Each edge operator h_{ij} = -Z_i Z_j - eta_xy (X_i X_j + Y_i Y_j) on (i,j) ⊂ A has
-    // HS norm^2 = 1 + 2 eta_xy^2, and inner product -c_{Z_i Z_j} - eta_xy (c_{X_i X_j} + c_{Y_i Y_j}).
-    // All these operators are mutually HS-orthogonal!
     let mut bw_proj_sq = 0.0_f64;
     let site_norm_sq = h_x * h_x + h_z * h_z;
     if site_norm_sq > 1e-14 {
@@ -420,7 +443,8 @@ pub struct CouplingSweepRow {
     pub spectral_gap_delta: f64,
     pub ratio_j_over_delta: f64,
     pub effective_cluster_param_z_j_over_delta: f64,
-    pub ground_state: ModularLocalityMetrics,
+    pub thermal_gibbs_beta1: ModularLocalityMetrics,
+    pub ground_state_t0: ModularLocalityMetrics,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -447,9 +471,9 @@ pub struct TenQubitCrossCheckRow {
     pub dimension: usize,
     pub num_sites: usize,
     pub subsystem_a_size: usize,
-    pub gapped_j008_delta: f64,
-    pub gapped_j008_f_ge_3: f64,
-    pub gapped_j008_bw_alignment: f64,
+    pub gibbs_j010_f_ge_3: f64,
+    pub gibbs_j010_bw_alignment: f64,
+    pub gapped_j010_delta: f64,
     pub mid_spectrum_chaotic_f_ge_3: f64,
     pub mid_spectrum_chaotic_s_a: f64,
 }
@@ -459,6 +483,7 @@ pub struct HigherDModularAuditReport {
     pub h_x: f64,
     pub h_z: f64,
     pub eta_xy: f64,
+    pub gibbs_beta: f64,
     pub exact_haar_gue_f_ge_3_n4: f64,
     pub exact_haar_goe_f_ge_3_n4: f64,
     pub exact_haar_gue_f_ge_3_n5: f64,
@@ -472,23 +497,27 @@ fn audit_single_lattice_9q(
     h_x: f64,
     h_z: f64,
     eta_xy: f64,
+    gibbs_beta: f64,
 ) -> LatticeModularReport {
     let n = cluster.num_sites;
     let n_a = cluster.subsystem_a.len();
     let dim = 1_usize << n;
 
-    let js = [0.04, 0.08, 0.15, 0.25, 0.40, 0.65, 1.00];
+    let js = [0.00, 0.05, 0.10, 0.20, 0.35, 0.55, 0.85];
     let mut sweep = Vec::with_capacity(js.len());
-
-    let mut mid_eig_val = 0.0_f64;
-    let mut mid_metrics: Option<ModularLocalityMetrics> = None;
 
     for &j_val in &js {
         let h_mat = build_dense_hamiltonian(cluster, j_val, h_x, h_z, eta_xy);
         let (eigs, vecs) = symmetric_eigen_sorted(dim, &h_mat);
         let delta = eigs[1] - eigs[0];
+
+        // Exact thermal Gibbs modular Hamiltonian at β = gibbs_beta (strictly full-rank, zero clipping!)
+        let rho_gibbs = reduced_density_matrix_gibbs(n, n_a, gibbs_beta, &eigs, &vecs);
+        let m_gibbs = analyze_modular_hamiltonian(cluster, &rho_gibbs, h_x, h_z, eta_xy);
+
+        // Exact T = 0 ground-state modular Hamiltonian
         let psi0: Vec<f64> = (0..dim).map(|r| vecs[r * dim]).collect();
-        let rho0 = reduced_density_matrix(n, n_a, &psi0);
+        let rho0 = reduced_density_matrix_pure(n, n_a, &psi0);
         let m0 = analyze_modular_hamiltonian(cluster, &rho0, h_x, h_z, eta_xy);
 
         sweep.push(CouplingSweepRow {
@@ -496,26 +525,71 @@ fn audit_single_lattice_9q(
             spectral_gap_delta: delta,
             ratio_j_over_delta: j_val / delta,
             effective_cluster_param_z_j_over_delta: cluster.mean_degree * j_val / delta,
-            ground_state: m0,
+            thermal_gibbs_beta1: m_gibbs,
+            ground_state_t0: m0,
         });
-
-        // At J = 0.65 (strongly interacting non-integrable regime), audit mid-spectrum chaotic eigenstate
-        if (j_val - 0.65).abs() < 1e-9 {
-            let mid_idx = dim / 2;
-            mid_eig_val = eigs[mid_idx];
-            let psi_mid: Vec<f64> = (0..dim).map(|r| vecs[r * dim + mid_idx]).collect();
-            let rho_mid = reduced_density_matrix(n, n_a, &psi_mid);
-            mid_metrics = Some(analyze_modular_hamiltonian(cluster, &rho_mid, h_x, h_z, eta_xy));
-        }
     }
 
-    // Gapless / critical negative control: antiferromagnetic Heisenberg/XXZ (J = -1.0, eta_xy = 1.0,
-    // tiny symmetry-breaking h_x = 0.02, h_z = 0.01 so ground state is unique with near-vanishing gap!)
+    // Mid-spectrum chaotic eigenstate negative control in the strongly non-integrable tilted-field
+    // chaotic regime (h_x = 0.90, deterministic site-broken h_z(i) = 0.80 + 0.13 sin(i + 1),
+    // J = 0.70, η_XY = 0.35), averaged over the 11 central microcanonical eigenstates [dim/2-5..=dim/2+5]
+    let hz_chaos: Vec<f64> = (0..n)
+        .map(|i| 0.80 + 0.13 * ((i + 1) as f64).sin())
+        .collect();
+    let h_chaos = build_dense_hamiltonian_sites(cluster, 0.70, 0.90, &hz_chaos, 0.35);
+    let (eigs_c, vecs_c) = symmetric_eigen_sorted(dim, &h_chaos);
+    let mid_idx = dim / 2;
+    let mid_eig_val = eigs_c[mid_idx];
+    let window = 11_usize;
+    let start_idx = mid_idx - window / 2;
+    let mut sum_s_a = 0.0;
+    let mut sum_f1 = 0.0;
+    let mut sum_f2 = 0.0;
+    let mut sum_f3 = 0.0;
+    let mut sum_bw = 0.0;
+    let mut sum_frob = 0.0;
+    let mut max_parseval = 0.0_f64;
+    let mut max_odd_y = 0.0_f64;
+    let mut min_rho = f64::INFINITY;
+    let mut max_rho = 0.0_f64;
+    let mut tot_clipped = 0_usize;
+    for k in start_idx..(start_idx + window) {
+        let psi_k: Vec<f64> = (0..dim).map(|r| vecs_c[r * dim + k]).collect();
+        let rho_k = reduced_density_matrix_pure(n, n_a, &psi_k);
+        let mk = analyze_modular_hamiltonian(cluster, &rho_k, 0.90, 0.80, 0.35);
+        sum_s_a += mk.entanglement_entropy_s_a;
+        sum_f1 += mk.f_1_body;
+        sum_f2 += mk.f_2_body;
+        sum_f3 += mk.f_ge_3_body;
+        sum_bw += mk.bisognano_wichmann_local_alignment;
+        sum_frob += mk.traceless_modular_frob_norm;
+        max_parseval = max_parseval.max(mk.parseval_residual);
+        max_odd_y = max_odd_y.max(mk.odd_y_max_coeff);
+        min_rho = min_rho.min(mk.rho_min_eigenvalue);
+        max_rho = max_rho.max(mk.rho_max_eigenvalue);
+        tot_clipped += mk.clipped_schmidt_count;
+    }
+    let wf = window as f64;
+    let mid_metrics = ModularLocalityMetrics {
+        entanglement_entropy_s_a: sum_s_a / wf,
+        rho_min_eigenvalue: min_rho,
+        rho_max_eigenvalue: max_rho,
+        clipped_schmidt_count: tot_clipped,
+        f_1_body: sum_f1 / wf,
+        f_2_body: sum_f2 / wf,
+        f_ge_3_body: sum_f3 / wf,
+        parseval_residual: max_parseval,
+        odd_y_max_coeff: max_odd_y,
+        bisognano_wichmann_local_alignment: sum_bw / wf,
+        traceless_modular_frob_norm: sum_frob / wf,
+    };
+
+    // Gapless / critical negative control: antiferromagnetic Heisenberg/XXZ
     let h_gapless = build_dense_hamiltonian(cluster, -1.0, 0.02, 0.01, 1.0);
     let (eigs_g, vecs_g) = symmetric_eigen_sorted(dim, &h_gapless);
     let delta_gapless = eigs_g[1] - eigs_g[0];
     let psi_g: Vec<f64> = (0..dim).map(|r| vecs_g[r * dim]).collect();
-    let rho_g = reduced_density_matrix(n, n_a, &psi_g);
+    let rho_g = reduced_density_matrix_pure(n, n_a, &psi_g);
     let m_gapless = analyze_modular_hamiltonian(cluster, &rho_g, 0.02, 0.01, 1.0);
 
     LatticeModularReport {
@@ -532,52 +606,58 @@ fn audit_single_lattice_9q(
         critical_xxz_gapless_delta: delta_gapless,
         critical_xxz_gapless_control: m_gapless,
         mid_spectrum_chaotic_eigenvalue: mid_eig_val,
-        mid_spectrum_chaotic_control: mid_metrics.expect("mid-spectrum chaotic state"),
+        mid_spectrum_chaotic_control: mid_metrics,
     }
 }
 
 pub fn run_higher_d_modular_audit(smoke: bool) -> HigherDModularAuditReport {
     let h_x = 1.0_f64;
-    let h_z = 0.25_f64;
+    let h_z = 0.08_f64; // Weak longitudinal breaking keeps ground state unique while allowing sharp gap dip
     let eta_xy = 0.20_f64;
+    let gibbs_beta = 1.0_f64;
 
     let clusters_9 = [cluster_a2(9, 4), cluster_d3(9, 4), cluster_d4(9, 4)];
     let mut lattices_9q_na4 = Vec::with_capacity(3);
     for c in &clusters_9 {
-        lattices_9q_na4.push(audit_single_lattice_9q(c, h_x, h_z, eta_xy));
+        lattices_9q_na4.push(audit_single_lattice_9q(c, h_x, h_z, eta_xy, gibbs_beta));
     }
 
-    // 10-qubit (dim = 1024, n_A = 5, 1023 Pauli strings) cross-check in full mode
     let mut ten_qubit_na5_crosscheck = Vec::new();
     if !smoke {
         let clusters_10 = [cluster_a2(10, 5), cluster_d3(10, 5), cluster_d4(10, 5)];
         for c in &clusters_10 {
             let dim = 1_usize << 10;
-            // Gapped point J = 0.08
-            let h_gap = build_dense_hamiltonian(c, 0.08, h_x, h_z, eta_xy);
+            let h_gap = build_dense_hamiltonian(c, 0.10, h_x, h_z, eta_xy);
             let (eg, vg) = symmetric_eigen_sorted(dim, &h_gap);
-            let psi_g: Vec<f64> = (0..dim).map(|r| vg[r * dim]).collect();
-            let rho_g = reduced_density_matrix(10, 5, &psi_g);
-            let mg = analyze_modular_hamiltonian(c, &rho_g, h_x, h_z, eta_xy);
+            let rho_gibbs = reduced_density_matrix_gibbs(10, 5, gibbs_beta, &eg, &vg);
+            let mg = analyze_modular_hamiltonian(c, &rho_gibbs, h_x, h_z, eta_xy);
 
-            // Mid-spectrum chaotic point J = 0.65
-            let h_ch = build_dense_hamiltonian(c, 0.65, h_x, h_z, eta_xy);
+            let hz_ch: Vec<f64> = (0..10)
+                .map(|i| 0.80 + 0.13 * ((i + 1) as f64).sin())
+                .collect();
+            let h_ch = build_dense_hamiltonian_sites(c, 0.70, 0.90, &hz_ch, 0.35);
             let (_ec, vc) = symmetric_eigen_sorted(dim, &h_ch);
             let mid_idx = dim / 2;
-            let psi_m: Vec<f64> = (0..dim).map(|r| vc[r * dim + mid_idx]).collect();
-            let rho_m = reduced_density_matrix(10, 5, &psi_m);
-            let mm = analyze_modular_hamiltonian(c, &rho_m, h_x, h_z, eta_xy);
+            let mut sum_f3 = 0.0;
+            let mut sum_sa = 0.0;
+            for k in (mid_idx - 2)..=(mid_idx + 2) {
+                let psi_m: Vec<f64> = (0..dim).map(|r| vc[r * dim + k]).collect();
+                let rho_m = reduced_density_matrix_pure(10, 5, &psi_m);
+                let mm = analyze_modular_hamiltonian(c, &rho_m, 0.90, 0.80, 0.35);
+                sum_f3 += mm.f_ge_3_body;
+                sum_sa += mm.entanglement_entropy_s_a;
+            }
 
             ten_qubit_na5_crosscheck.push(TenQubitCrossCheckRow {
                 lattice_name: c.name.clone(),
                 dimension: c.dimension,
                 num_sites: 10,
                 subsystem_a_size: 5,
-                gapped_j008_delta: eg[1] - eg[0],
-                gapped_j008_f_ge_3: mg.f_ge_3_body,
-                gapped_j008_bw_alignment: mg.bisognano_wichmann_local_alignment,
-                mid_spectrum_chaotic_f_ge_3: mm.f_ge_3_body,
-                mid_spectrum_chaotic_s_a: mm.entanglement_entropy_s_a,
+                gibbs_j010_f_ge_3: mg.f_ge_3_body,
+                gibbs_j010_bw_alignment: mg.bisognano_wichmann_local_alignment,
+                gapped_j010_delta: eg[1] - eg[0],
+                mid_spectrum_chaotic_f_ge_3: sum_f3 / 5.0,
+                mid_spectrum_chaotic_s_a: sum_sa / 5.0,
             });
         }
     }
@@ -586,6 +666,7 @@ pub fn run_higher_d_modular_audit(smoke: bool) -> HigherDModularAuditReport {
         h_x,
         h_z,
         eta_xy,
+        gibbs_beta,
         exact_haar_gue_f_ge_3_n4: 63.0 / 85.0,
         exact_haar_goe_f_ge_3_n4: 97.0 / 135.0,
         exact_haar_gue_f_ge_3_n5: 306.0 / 341.0,

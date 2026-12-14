@@ -1,0 +1,80 @@
+\section{Finite-Volume \texorpdfstring{$\Spin(7)$}{Spin(7)} Symmetric Mass Generation and Scope Boundary}
+\label{sec:spin7-smg}
+
+In domain-wall and mirror-fermion proposals for lattice chiral gauge theory, anomaly-free mirror modes must acquire a mass gap without breaking the target chiral gauge symmetry through fermion bilinear condensates \cite{FidkowskiKitaev2010,YouBenTovXu2014,WangWen2019,WangYou2022,Tong2022}. The minimal four-dimensional realization pairs eight Majorana degrees of freedom (equivalently sixteen Weyl modes) with the fourteen-term $\Spin(7)$-invariant Cayley $4$-form quartic interaction. Here we prove the exact finite-volume symmetry protection and stabilizer spectrum of this Hamiltonian, verify both one-site and two-site exact diagonalizations against symmetry-breaking and free controls, and state an explicit scope boundary separating finite-volume symmetric mass generation from the open infinite-volume continuum problem \cite{GoltermanShamir2024}.
+
+\subsection{Affine-Plane Combinatorics and Symmetry-Protected Bilinear Vanishing}
+
+Label eight Hermitian Majorana operators $\chi_x$ ($\chi_x^{\dagger} = \chi_x$, $\{\chi_x, \chi_y\} = 2 \delta_{xy}$) by the vector space $x \in \mathbb{F}_2^3 \cong \{0, \dots, 7\}$. The fourteen quartic terms of the $\Spin(7)$-invariant Cayley $4$-form correspond bijectively to the fourteen affine $2$-planes $P_q \subset \mathbb{F}_2^3$ ($q = 0, \dots, 13$), which coincide with the fourteen weight-$4$ codewords of the extended $[8, 4, 4]$ Hamming code. Writing $Q_q = \prod_{x \in P_q} \chi_x$ in canonical ascending index order defines the single-site quartic Hamiltonian
+\begin{equation}
+  H_{\mathrm{Cayley}}(g) = -g \sum_{q=0}^{13} Q_q,
+  \qquad
+  S_v(\chi_x) = (-1)^{v \cdot x}\, \chi_x
+  \quad (v \in \mathbb{F}_2^3),
+  \label{eq:cayley-ham}
+\end{equation}
+where $S_v$ generates an elementary Abelian sign-flip subgroup $\mathbb{Z}_2^3 \subset \SO(8) \cap \Spin(7)$.
+
+\begin{theorem}[$\Spin(7)$ Cayley $4$-form symmetry protection and scope boundary]
+\label{thm:spin7-smg}
+Let $P_0, \dots, P_{13} \subset \mathbb{F}_2^3$ be the fourteen affine $2$-planes and $S_v$ ($v \in \mathbb{F}_2^3$) the eight sign-flip automorphisms in \eqref{eq:cayley-ham}.
+\begin{enumerate}
+  \item Every block $P_q$ has exact cardinality $|P_q| = 4$, any two distinct blocks $P_{q_1} \neq P_{q_2}$ intersect in $|P_{q_1} \cap P_{q_2}| \in \{0, 2\}$ indices (so all fourteen quartic terms $Q_q$ commute pairwise), every $Q_q$ is invariant under all eight automorphisms $S_v$, and every nontrivial $S_v$ ($v \neq 0$) lies in $\SO(8)$ with $\sum_x (-1)^{v \cdot x} = 0$ and $\prod_x (-1)^{v \cdot x} = +1$.
+  \item For every distinct pair $a \neq b$ among the $\binom{8}{2} = 28$ Majorana bilinears, there exists $v \in \mathbb{F}_2^3$ with $(-1)^{v \cdot a}(-1)^{v \cdot b} = -1$. Consequently, every $\mathbb{Z}_2^3$-invariant expectation table $E_{ab}$ satisfies
+  \begin{equation}
+    E_{ab} = 0
+    \qquad \text{for all } a \neq b,
+    \label{eq:28-zero-bilinears}
+  \end{equation}
+  forcing all $28$ Majorana bilinear condensates $\langle i \chi_a \chi_b \rangle$ to vanish identically. By contrast, adding the bilinear mass term $i m \chi_0 \chi_1$ breaks $4$ of the $7$ nontrivial $\mathbb{Z}_2^3$ symmetries.
+  \item On the $16$-dimensional single-site Fock space ($\dim = 2^4 = 16$), the eigenvalues of $H_{\mathrm{Cayley}}(g)$ for $g > 0$ are given exactly by the $[8, 4, 4]$ stabilizer character sum
+  \begin{equation}
+    E(\alpha) = -g \sum_{c=1}^{14} (-1)^{\alpha \cdot c}
+    \qquad (\alpha \in \mathbb{F}_2^4),
+    \label{eq:cayley-spec}
+  \end{equation}
+  yielding a unique even-parity symmetric ground state $E_0 = -14g$ ($\times 1$), an $8$-fold odd-parity spinor manifold $E_1 = 0$ (exact gap $\Delta(g) = 14g > 0$), a $7$-fold even-parity vector manifold $E_2 = +2g$, and exact tracelessness $\sum_\alpha E(\alpha) = 0$.
+  \item \textup{(Continuum Scope Boundary.)} For every $g > 0$, the two volume-indexed gap families
+  \begin{equation}
+    \Delta_{\mathrm{maint}}(g, L) = 14g,
+    \qquad
+    \Delta_{\mathrm{coll}}(g, L) = \frac{14g}{L + 1}
+    \label{eq:scope-boundary-models}
+  \end{equation}
+  coincide identically at finite single-site volume $L = 0$ (both equal $14g > 0$), yet $\Delta_{\mathrm{maint}}(g, L) \ge 14g$ uniformly in $L$ whereas $\inf_L \Delta_{\mathrm{coll}}(g, L) = 0$. Finite-volume mirror gapping and gapped-orbit $D_4$ overlap phase locality therefore do not by themselves imply a uniform infinite-volume bulk gap or non-perturbative continuum $3+1\mathrm{D}$ chiral gauge theory existence.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Each affine $2$-plane $v \cdot x = b$ ($v \neq 0$) contains four points of $\mathbb{F}_2^3$. Distinct planes are either parallel (disjoint, intersection $0$) or meet in an affine line of $2$ points, so every pair of quartic products exchanges an even number of anticommuting Majorana operators and commutes. For any $w \in \mathbb{F}_2^3$, the restriction of $x \mapsto w \cdot x$ to an affine $2$-plane is either constant or balanced ($2 + 2$), giving product $+1$ and hence $S_w(Q_q) = Q_q$. If $a \neq b$, then $a \oplus b \neq 0$, so choosing $v \in \mathbb{F}_2^3$ with $v \cdot (a \oplus b) = 1$ flips $E_{ab} \mapsto -E_{ab}$ and forces $E_{ab} = 0$, whereas $a = 0, b = 1$ has $v \cdot 1 = 1$ for exactly $4$ of the $7$ nonzero vectors $v$. Because the fourteen $Q_q$ form the non-identity non-full elements of an isotropic $\mathbb{F}_2^4$ stabilizer group with total parity $\Gamma_9 = \prod_{x=0}^{7} \chi_x$ ($c = 15$), each simultaneous eigenspace $\alpha \in \mathbb{F}_2^4$ is one-dimensional and obeys \eqref{eq:cayley-spec}, summing to $+14$ at $\alpha = 0$, $0$ on the $8$ odd-parity characters, and $-2$ on the $7$ nontrivial even-parity characters. Part~(4) follows immediately from \eqref{eq:scope-boundary-models} by choosing $L > 14g / \varepsilon$ for any $\varepsilon > 0$.
+\end{proof}
+
+Part~(4) of Theorem~\ref{thm:spin7-smg} is intentionally elementary yet structurally load-bearing: it prevents conflating an exact finite-volume algebraic gap with a non-perturbative thermodynamic phase proof, keeping the boundary between proved finite-volume invariants and open continuum physics sharp.
+
+\subsection{One-Site and Two-Site Exact Diagonalization and Control Sweeps}
+
+We implement the exact $16$-dimensional one-site Clifford representation and the exact $256$-dimensional two-site Fock space decomposed into its $16$ exact $16 \times 16$ $(\mathbb{Z}_2^3 \times \Gamma_9^{\mathrm{tot}})$ symmetry sectors. At $g = 1$ on one site, all fourteen quartic operators commute to $0.0$, the exact spectrum reproduces $E_0 = -14.0$ ($\times 1$), $E_1 = 0.0$ ($\times 8$, gap $14.0$), and $E_2 = +2.0$ ($\times 7$), and all $28 / 28$ Majorana bilinear condensates vanish to $2.22 \times 10^{-16}$. Turning off the interaction ($g = 0$ free negative control) collapses the gap to $0.0$ with $16$-fold ground degeneracy, while adding the symmetry-breaking mass term $i m \chi_0 \chi_1$ at $g = 1$ immediately drives a large bilinear condensate $|\langle i \chi_0 \chi_1 \rangle|$ rising from $2.22 \times 10^{-16}$ at $m = 0$ through $0.1240$ ($m = 1$), $0.4472$ ($m = 4$), and $0.7809$ ($m = 10$) to $0.9285$ at $m = 20$.
+
+\begin{table}[tb]
+\centering
+\caption{Exact two-site ($\dim = 256$) $\Spin(7)$ Cayley $4$-form symmetric mass generation audit at $g = 1.0$: pure quartic inter-site coupling ($g_{\mathrm{inter}} = 0.25$) and $\SO(8)$-symmetric inter-site hopping sweep $t_{\mathrm{hop}} \in [0, 8]$, contrasted with one-site controls.}
+\label{tab:study4-smg}
+\footnotesize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Two-site Hamiltonian ($g = 1$) & $E_0$ & $\Delta_{1f}$ (odd) & $\Delta_{\mathrm{even}}$ & $\max$ intra-site $|\langle i\chi_a\chi_b\rangle|$ & Inter-site $|\langle i\chi_a^{(1)}\chi_a^{(2)}\rangle|$ \\
+\midrule
+Pure quartic ($g_{\mathrm{inter}} = 0.25$) & $-31.5000$ & $17.5000$ & $17.5000$ & $7.44 \times 10^{-15}$ & $7.44 \times 10^{-15}$ \\
+\midrule
+Hopping $t_{\mathrm{hop}} = 0.0$ & $-28.0000$ & $14.0000$ & $16.0000$ & $7.49 \times 10^{-15}$ & $3.81 \times 10^{-33}$ \\
+Hopping $t_{\mathrm{hop}} = 0.5$ & $-28.0724$ & $13.4807$ & $15.7478$ & $7.44 \times 10^{-15}$ & $0.0367$ \\
+Hopping $t_{\mathrm{hop}} = 1.0$ & $-28.3011$ & $12.9874$ & $15.0900$ & $7.41 \times 10^{-15}$ & $0.0792$ \\
+Hopping $t_{\mathrm{hop}} = 2.0$ & $-29.4094$ & $12.4428$ & $13.4094$ & $7.00 \times 10^{-15}$ & $0.2124$ \\
+Hopping $t_{\mathrm{hop}} = 4.0$ & $-36.7085$ & $11.3948$ & $13.6205$ & $3.79 \times 10^{-15}$ & $0.7106$ \\
+Hopping $t_{\mathrm{hop}} = 8.0$ & $-65.3680$ & $16.8350$ & $26.8104$ & $9.71 \times 10^{-16}$ & $0.9674$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:study4-smg} extends the check to two coupled sites ($\dim = 256$). Under pure quartic inter-site Cayley coupling ($g_{\mathrm{inter}} = 0.25$), the unique symmetric ground state has a large bulk-like gap $\Delta = 17.5000$ while every single one of the $\binom{16}{2} = 120$ intra-site and inter-site Majorana bilinears vanishes to $\le 7.44 \times 10^{-15}$. Adding $\SO(8)$-symmetric inter-site hopping $H_{\mathrm{hop}} = i t_{\mathrm{hop}} \sum_{a=0}^{7} \chi_a^{(1)} \chi_a^{(2)}$ across $t_{\mathrm{hop}} \in [0, 8]$ maintains a large nonvanishing odd-fermion gap $\Delta_{1f} \ge 11.3948$ and even-sector gap $\Delta_{\mathrm{even}} \ge 13.4094$ throughout the entire crossover from the quartic SMG limit ($t_{\mathrm{hop}} = 0$, inter-site pairing $3.81 \times 10^{-33}$) to the strong dimer limit ($t_{\mathrm{hop}} = 8$, inter-site pairing $0.9674$), while all $28$ intra-site symmetry-breaking bilinears remain locked at machine zero ($\le 7.49 \times 10^{-15}$). Notice how the two-site dimer crossover reinforces Theorem~\ref{thm:spin7-smg}(4): preserving a finite-volume gap on two sites does not determine whether a multi-site lattice retains a symmetric mass gap or undergoes a phase transition in the infinite-volume limit.
+\FloatBarrier

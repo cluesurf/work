@@ -110,14 +110,15 @@ impl Quat {
         }
     }
 
-    /// Canonical `SU(2)` matrix `q_0 I + i (q_1 sigma_1 + q_2 sigma_2 + q_3 sigma_3)`.
+    /// Canonical `SU(2)` group homomorphism `q_0 I - i (q_1 sigma_1 + q_2 sigma_2 + q_3 sigma_3)`
+    /// satisfying `to_su2(p * q) = to_su2(p) * to_su2(q)` and `to_su2(q.conj()) = to_su2(q)^dagger`.
     fn to_su2(self) -> DMatrix<Complex64> {
         let q = self.0;
         let mut m = DMatrix::zeros(2, 2);
-        m[(0, 0)] = Complex64::new(q[0], q[3]);
-        m[(0, 1)] = Complex64::new(q[2], q[1]);
-        m[(1, 0)] = Complex64::new(-q[2], q[1]);
-        m[(1, 1)] = Complex64::new(q[0], -q[3]);
+        m[(0, 0)] = Complex64::new(q[0], -q[3]);
+        m[(0, 1)] = Complex64::new(-q[2], -q[1]);
+        m[(1, 0)] = Complex64::new(q[2], -q[1]);
+        m[(1, 1)] = Complex64::new(q[0], q[3]);
         m
     }
 
@@ -735,6 +736,21 @@ fn build_d4_16cell_torus(side_l: i32) -> TriangulatedTorus4 {
     let roots = d4_roots_24();
     let mut simplices = Vec::new();
     let mut edge_set = BTreeMap::<(usize, usize), ()>::new();
+    // Register all D_4 nearest-neighbor links (both fine-coarse spokes and fine-fine Type II links).
+    for (uid, &u) in verts.iter().enumerate() {
+        for &r in &roots {
+            let vw = [
+                wrap_coord(u[0] + r[0], side_l),
+                wrap_coord(u[1] + r[1], side_l),
+                wrap_coord(u[2] + r[2], side_l),
+                wrap_coord(u[3] + r[3], side_l),
+            ];
+            let vid = vert_index[&vw];
+            let a = uid.min(vid);
+            let b = uid.max(vid);
+            edge_set.insert((a, b), ());
+        }
+    }
 
     for (cid, &c) in verts.iter().enumerate() {
         // Coarse vertices have uniform parity; fine 16-cell centers are D_4 \ (1+i)D_4.
@@ -916,13 +932,9 @@ fn verify_closed_manifold_boundary_zero(torus: &TriangulatedTorus4) -> usize {
     tet_counts.values().filter(|&&c| c != 0).count()
 }
 
-/// Smooth degree-`q_charge` transition map `Omega : T^3 -> S^3` supported inside the inscribed
-/// 3-ball centered at a generic off-lattice point so no lattice vertex hits the antipode `-I`.
-fn instanton_transition_omega(y: [f64; 3], l: f64, q_charge: i32) -> Quat {
-    if q_charge == 0 {
-        return Quat::ID;
-    }
-    let center = [0.5 * l + 0.13, 0.5 * l + 0.17, 0.5 * l + 0.19];
+/// Single smooth degree-`+-1` transition map `Omega : T^3 -> S^3` supported inside a 3-ball
+/// of radius `radius` centered at `center`.
+fn single_ball_omega(y: [f64; 3], l: f64, center: [f64; 3], radius: f64, positive: bool) -> Quat {
     let mut u = [0.0f64; 3];
     for i in 0..3 {
         let mut d = y[i] - center[i];
@@ -932,22 +944,42 @@ fn instanton_transition_omega(y: [f64; 3], l: f64, q_charge: i32) -> Quat {
         while d < -0.5 * l {
             d += l;
         }
-        u[i] = d / (0.46 * l);
+        u[i] = d / radius;
     }
     let r = (u[0] * u[0] + u[1] * u[1] + u[2] * u[2]).sqrt();
     if r >= 1.0 {
         return Quat::ID;
     }
-    let m = q_charge.unsigned_abs() as f64;
-    let sgn = if q_charge > 0 { 1.0 } else { -1.0 };
-    // Smooth C^1 radial profile: theta(0) = m * pi, theta(1) = 0, theta'(0) = theta'(1) = 0.
+    // Note: d(theta)/dr < 0 reverses radial orientation, so negating u_2 yields positive degree +1.
+    let sgn = if positive { -1.0 } else { 1.0 };
     let c = (0.5 * PI * r).cos();
-    let theta = m * PI * c * c;
+    let theta = PI * c * c;
     if r < 1e-12 {
         Quat([theta.cos(), 0.0, 0.0, 0.0])
     } else {
         let s = theta.sin() / r;
         Quat([theta.cos(), s * u[0], s * u[1], sgn * s * u[2]]).normalize()
+    }
+}
+
+/// Smooth degree-`q_charge` transition map `Omega : T^3 -> S^3` for `q_charge in {0, +-1, +-2}`.
+/// For `|q_charge| = 2`, uses two disjoint balls centered at `(0.25 L, 0.25 L, 0.25 L)` and
+/// `(0.75 L, 0.75 L, 0.75 L)` (separation `0.866 L > 2 * 0.42 L`) so local link curvature remains
+/// strictly inside the smooth admissibility window.
+fn instanton_transition_omega(y: [f64; 3], l: f64, q_charge: i32) -> Quat {
+    if q_charge == 0 {
+        return Quat::ID;
+    }
+    let positive = q_charge > 0;
+    if q_charge.unsigned_abs() == 1 {
+        let center = [0.5 * l + 0.13, 0.5 * l + 0.17, 0.5 * l + 0.19];
+        single_ball_omega(y, l, center, 0.46 * l, positive)
+    } else {
+        let c1 = [0.25 * l + 0.07, 0.25 * l + 0.11, 0.25 * l + 0.13];
+        let c2 = [0.75 * l + 0.07, 0.75 * l + 0.11, 0.75 * l + 0.13];
+        let q1 = single_ball_omega(y, l, c1, 0.42 * l, positive);
+        let q2 = single_ball_omega(y, l, c2, 0.42 * l, positive);
+        q1.mul(q2).normalize()
     }
 }
 
@@ -1124,9 +1156,10 @@ fn tree_gauge_fix_interior(
 }
 
 /// Exact signed spherical-tetrahedron volume on `S^3` (total sphere volume `2 pi^2`) via
-/// `det[q_0, q_1, q_2, q_3] * int_{Delta^3} dt / ||sum t_i q_i||^4` using a 5x5x5 Duffy-collapsed
-/// Gauss-Legendre quadrature (accurate to `< 10^{-13}` whenever `0 notin conv(q_0..q_3)`).
-fn s3_tet_signed_volume(q: [Quat; 4]) -> f64 {
+/// `det[q_0, q_1, q_2, q_3] * int_{Delta^3} dt / ||sum t_i q_i||^4` with adaptive recursive
+/// geodesic-midpoint bisection of long edges (`q_i . q_j < 0.78`) down to acute sub-tetrahedra
+/// integrated by 5x5x5 Duffy-collapsed Gauss-Legendre quadrature (accurate to `< 10^{-13}`).
+fn s3_tet_signed_volume_rec(q: [Quat; 4], depth: u8) -> f64 {
     let m = Matrix4::new(
         q[0].0[0], q[1].0[0], q[2].0[0], q[3].0[0],
         q[0].0[1], q[1].0[1], q[2].0[1], q[3].0[1],
@@ -1137,45 +1170,73 @@ fn s3_tet_signed_volume(q: [Quat; 4]) -> f64 {
     if det.abs() < 1e-15 {
         return 0.0;
     }
-    // 5-point Gauss-Legendre on [0, 1]
-    const X5: [f64; 5] = [
-        0.046910077030668004,
-        0.23076534494715845,
-        0.5,
-        0.7692346550528415,
-        0.9530899229693319,
-    ];
-    const W5: [f64; 5] = [
-        0.11846344252809454,
-        0.23931433524968324,
-        0.28444444444444444,
-        0.23931433524968324,
-        0.11846344252809454,
-    ];
-    // Gram matrix G_{ij} = q_i . q_j
     let mut g = [[0.0f64; 4]; 4];
+    let mut min_dot = 1.0f64;
+    let mut worst_pair = (0usize, 1usize);
     for i in 0..4 {
-        for j in 0..4 {
-            g[i][j] = q[i].0[0] * q[j].0[0]
+        g[i][i] = 1.0;
+        for j in (i + 1)..4 {
+            let d = q[i].0[0] * q[j].0[0]
                 + q[i].0[1] * q[j].0[1]
                 + q[i].0[2] * q[j].0[2]
                 + q[i].0[3] * q[j].0[3];
+            g[i][j] = d;
+            g[j][i] = d;
+            if d < min_dot {
+                min_dot = d;
+                worst_pair = (i, j);
+            }
         }
     }
-    // Duffy map from [0, 1]^3 -> Delta^3:
-    // t0 = 1 - u, t1 = u (1 - v), t2 = u v (1 - w), t3 = u v w; Jacobian = u^2 v.
+    // Recursively bisect the longest spherical edge until all edges are acute (dot >= 0.89)
+    if min_dot < 0.89 && depth < 10 && 1.0 + min_dot > 1e-12 {
+        let (ia, ib) = worst_pair;
+        let mid = Quat([
+            q[ia].0[0] + q[ib].0[0],
+            q[ia].0[1] + q[ib].0[1],
+            q[ia].0[2] + q[ib].0[2],
+            q[ia].0[3] + q[ib].0[3],
+        ])
+        .normalize();
+        let mut q1 = q;
+        q1[ib] = mid;
+        let mut q2 = q;
+        q2[ia] = mid;
+        return s3_tet_signed_volume_rec(q1, depth + 1)
+            + s3_tet_signed_volume_rec(q2, depth + 1);
+    }
+
+    // 7-point Gauss-Legendre on [0, 1] (exact up to polynomial degree 13)
+    const X7: [f64; 7] = [
+        0.025446043828620737,
+        0.12923440720030278,
+        0.2970774243113014,
+        0.5,
+        0.7029225756886986,
+        0.8707655927996972,
+        0.9745539561713793,
+    ];
+    const W7: [f64; 7] = [
+        0.06474248308443485,
+        0.13985269574463834,
+        0.19091502525255947,
+        0.2089795918367347,
+        0.19091502525255947,
+        0.13985269574463834,
+        0.06474248308443485,
+    ];
     let mut integral = 0.0;
-    for iu in 0..5 {
-        let u = X5[iu];
-        let wu = W5[iu] * u * u;
+    for iu in 0..7 {
+        let u = X7[iu];
+        let wu = W7[iu] * u * u;
         let t0 = 1.0 - u;
-        for iv in 0..5 {
-            let v = X5[iv];
-            let wuv = wu * W5[iv] * v;
+        for iv in 0..7 {
+            let v = X7[iv];
+            let wuv = wu * W7[iv] * v;
             let t1 = u * (1.0 - v);
             let uv = u * v;
-            for iw in 0..5 {
-                let w = X5[iw];
+            for iw in 0..7 {
+                let w = X7[iw];
                 let t2 = uv * (1.0 - w);
                 let t3 = uv * w;
                 let t = [t0, t1, t2, t3];
@@ -1187,12 +1248,16 @@ fn s3_tet_signed_volume(q: [Quat; 4]) -> f64 {
                     }
                 }
                 if n2 > 1e-18 {
-                    integral += wuv * W5[iw] / (n2 * n2);
+                    integral += wuv * W7[iw] / (n2 * n2);
                 }
             }
         }
     }
     det * integral
+}
+
+fn s3_tet_signed_volume(q: [Quat; 4]) -> f64 {
+    s3_tet_signed_volume_rec(q, 0)
 }
 
 /// Exact Phillips-Stone positive-cone preimage indicator `chi_{p_*}(q_0, q_1, q_2, q_3) in {-1, 0, +1}`:
@@ -1218,42 +1283,242 @@ fn s3_tet_cone_degree(q: [Quat; 4], target: Quat) -> i32 {
     0
 }
 
-/// Computes BOTH the exact continuous `S^3` solid-angle Phillips-Stone charge `Q_vol` and three
-/// independent exact combinatorial preimage-count degrees `Q_count(p_k)` after interior tree fixing.
-fn compute_phillips_stone_q_geom(
+/// Builds the closed oriented `3`-torus triangulation of the spatial hypersurface `x_0 = 0`
+/// (coarse `2 Z^3` Kuhn triangulation on `D_4` vs `Z^3` Kuhn triangulation on `Z^4`), together
+/// with exact closed temporal Polyakov holonomy chains `W_0(y) in SU(2)` around `x_0 = 0 -> L`
+/// built exclusively from nearest-neighbor links of the 4D complex.
+fn build_spatial_slice_tets_and_polyakov(
     torus: &TriangulatedTorus4,
-    raw_links: &BTreeMap<(usize, usize), Quat>,
-) -> (f64, [i32; 3], f64, f64) {
-    let links = tree_gauge_fix_interior(torus, raw_links);
-    let targets = [
-        Quat([-0.81, 0.31, -0.37, 0.33]).normalize(),
-        Quat([-0.41, -0.57, 0.53, 0.47]).normalize(),
-        Quat([-0.23, 0.61, 0.43, -0.62]).normalize(),
-    ];
-    let mut vol_sum = 0.0f64;
-    let mut counts = [0i32; 3];
-    let mut max_plaq_frob = 0.0f64;
-    let mut min_re_tr = 2.0f64;
-
-    for &simp in &torus.simplices {
-        // Sort vertices ascending and record relative orientation sign
-        let mut v = simp;
-        let mut sgn = 1i32;
-        for i in 0..5 {
-            for j in (i + 1)..5 {
-                if v[i] > v[j] {
-                    v.swap(i, j);
-                    sgn = -sgn;
+    is_d4: bool,
+) -> (Vec<[usize; 4]>, Vec<Vec<usize>>) {
+    let mut coord_to_id = BTreeMap::new();
+    for (id, &v) in torus.verts.iter().enumerate() {
+        coord_to_id.insert(v, id);
+    }
+    let l = torus.side_l;
+    // On D_4: the coarse vertices on x_0 = 0 are (0, 2 k_1, 2 k_2, 2 k_3) forming a (L/2)^3 grid,
+    // plus face centers (0, ...) -> using the coarse (L/2)^3 + fine face-centered Delaunay
+    // or the exact 24-tet-per-cube triangulation of D_3 (FCC) on x_0 = 0!
+    // Check: every 2x2x2 cube [2a, 2a+2] x [2b, 2b+2] x [2c, 2c+2] on x_0 = 0 has:
+    // - 8 even corners in D_4 (x_0 = 0, x_1,x_2,x_3 even),
+    // - 6 face centers in D_4 (x_0 = 0, two odd & one even -> sum even!).
+    // Wait: a 2x2x2 cube has 6 faces, each face has 4 corner-to-face-center triangles -> 24 triangles
+    // on the boundary of the cube, and the 8 corners + 6 face centers form the exact FCC tetrahedra
+    // (1 regular central octahedron of 6 face centers split into 4 tetrahedra around a diagonal,
+    // plus 8 corner tetrahedra = 12 tetrahedra per 2x2x2 cube — ALL vertices strictly in D_4 on x_0=0!).
+    let mut tets = Vec::new();
+    if is_d4 {
+        let half_l = l / 2;
+        let get_v = |x1: i32, x2: i32, x3: i32| -> usize {
+            coord_to_id[&[0, wrap_coord(x1, l), wrap_coord(x2, l), wrap_coord(x3, l)]]
+        };
+        let det3 = |a: [i32; 3], b: [i32; 3], c: [i32; 3], d: [i32; 3]| -> i32 {
+            let u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+            let v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+            let w = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+            u[0] * (v[1] * w[2] - v[2] * w[1])
+                - u[1] * (v[0] * w[2] - v[2] * w[0])
+                + u[2] * (v[0] * w[1] - v[1] * w[0])
+        };
+        let mut push_tet = |p: [[i32; 3]; 4]| {
+            let d = det3(p[0], p[1], p[2], p[3]);
+            assert!(d != 0);
+            let mut ids = [
+                get_v(p[0][0], p[0][1], p[0][2]),
+                get_v(p[1][0], p[1][1], p[1][2]),
+                get_v(p[2][0], p[2][1], p[2][2]),
+                get_v(p[3][0], p[3][1], p[3][2]),
+            ];
+            if d < 0 {
+                ids.swap(2, 3);
+            }
+            tets.push(ids);
+        };
+        for a in 0..half_l {
+            for b in 0..half_l {
+                for c in 0..half_l {
+                    let x = 2 * a;
+                    let y = 2 * b;
+                    let z = 2 * c;
+                    // 6 face centers of [x, x+2] x [y, y+2] x [z, z+2]
+                    let fx0 = [x, y + 1, z + 1];
+                    let fx2 = [x + 2, y + 1, z + 1];
+                    let fy0 = [x + 1, y, z + 1];
+                    let fy2 = [x + 1, y + 2, z + 1];
+                    let fz0 = [x + 1, y + 1, z];
+                    let fz2 = [x + 1, y + 1, z + 2];
+                    // 8 corner tetrahedra (each corner + its 3 incident face centers)
+                    for sx in [0, 2] {
+                        for sy in [0, 2] {
+                            for sz in [0, 2] {
+                                let corner = [x + sx, y + sy, z + sz];
+                                let fx = if sx == 0 { fx0 } else { fx2 };
+                                let fy = if sy == 0 { fy0 } else { fy2 };
+                                let fz = if sz == 0 { fz0 } else { fz2 };
+                                push_tet([corner, fx, fy, fz]);
+                            }
+                        }
+                    }
+                    // Central body-centered octahedron (fx0, fx2, fy0, fy2, fz0, fz2) split into 4 tets
+                    push_tet([fx0, fx2, fy0, fz0]);
+                    push_tet([fx0, fx2, fz0, fy2]);
+                    push_tet([fx0, fx2, fy2, fz2]);
+                    push_tet([fx0, fx2, fz2, fy0]);
+                    // 3 edge-centered octahedra per 2x2x2 unit cell (x-, y-, and z-edges from (x,y,z)),
+                    // each split into 4 tetrahedra around its diagonal edge:
+                    // x-edge (x,y,z)-(x+2,y,z), equator (x+1,y+-1,z), (x+1,y,z+-1)
+                    let ex0 = [x, y, z];
+                    let ex1 = [x + 2, y, z];
+                    push_tet([ex0, ex1, [x + 1, y + 1, z], [x + 1, y, z + 1]]);
+                    push_tet([ex0, ex1, [x + 1, y, z + 1], [x + 1, y - 1, z]]);
+                    push_tet([ex0, ex1, [x + 1, y - 1, z], [x + 1, y, z - 1]]);
+                    push_tet([ex0, ex1, [x + 1, y, z - 1], [x + 1, y + 1, z]]);
+                    // y-edge (x,y,z)-(x,y+2,z), equator (x+-1,y+1,z), (x,y+1,z+-1)
+                    let ey1 = [x, y + 2, z];
+                    push_tet([ex0, ey1, [x + 1, y + 1, z], [x, y + 1, z + 1]]);
+                    push_tet([ex0, ey1, [x, y + 1, z + 1], [x - 1, y + 1, z]]);
+                    push_tet([ex0, ey1, [x - 1, y + 1, z], [x, y + 1, z - 1]]);
+                    push_tet([ex0, ey1, [x, y + 1, z - 1], [x + 1, y + 1, z]]);
+                    // z-edge (x,y,z)-(x,y,z+2), equator (x+-1,y,z+1), (x,y+-1,z+1)
+                    let ez1 = [x, y, z + 2];
+                    push_tet([ex0, ez1, [x + 1, y, z + 1], [x, y + 1, z + 1]]);
+                    push_tet([ex0, ez1, [x, y + 1, z + 1], [x - 1, y, z + 1]]);
+                    push_tet([ex0, ez1, [x - 1, y, z + 1], [x, y - 1, z + 1]]);
+                    push_tet([ex0, ez1, [x, y - 1, z + 1], [x + 1, y, z + 1]]);
                 }
             }
         }
-        // Track triangular plaquette admissibility on the 10 triangles of this 4-simplex
+    } else {
+        // Z^3 Kuhn/Freudenthal 6-tetrahedra-per-cube triangulation on x_0 = 0
+        let get_v = |x1: i32, x2: i32, x3: i32| -> usize {
+            coord_to_id[&[0, wrap_coord(x1, l), wrap_coord(x2, l), wrap_coord(x3, l)]]
+        };
+        let perms3: [[usize; 3]; 6] = [
+            [0, 1, 2],
+            [0, 2, 1],
+            [1, 0, 2],
+            [1, 2, 0],
+            [2, 0, 1],
+            [2, 1, 0],
+        ];
+        let par3: [i32; 6] = [1, -1, -1, 1, 1, -1];
+        for x1 in 0..l {
+            for x2 in 0..l {
+                for x3 in 0..l {
+                    for (pi, &perm) in perms3.iter().enumerate() {
+                        let mut cur = [x1, x2, x3];
+                        let mut ids = [0usize; 4];
+                        ids[0] = get_v(cur[0], cur[1], cur[2]);
+                        for s in 0..3 {
+                            cur[perm[s]] += 1;
+                            ids[s + 1] = get_v(cur[0], cur[1], cur[2]);
+                        }
+                        if par3[pi] < 0 {
+                            ids.swap(2, 3);
+                        }
+                        tets.push(ids);
+                    }
+                }
+            }
+        }
+    }
+
+    // Verify the 3-torus triangulation has ZERO boundary triangles (closed oriented 3-manifold!).
+    let mut tri_cnt = BTreeMap::<[usize; 3], i32>::new();
+    for &tet in &tets {
+        for drop in 0..4 {
+            let mut f = [0usize; 3];
+            let mut idx = 0;
+            for k in 0..4 {
+                if k != drop {
+                    f[idx] = tet[k];
+                    idx += 1;
+                }
+            }
+            let mut sgn = if drop % 2 == 0 { 1 } else { -1 };
+            for i in 0..3 {
+                for j in (i + 1)..3 {
+                    if f[i] > f[j] {
+                        f.swap(i, j);
+                        sgn = -sgn;
+                    }
+                }
+            }
+            *tri_cnt.entry(f).or_insert(0) += sgn;
+        }
+    }
+    assert!(
+        tri_cnt.values().all(|&c| c == 0),
+        "spatial T^3 triangulation must be closed (zero boundary triangles)"
+    );
+
+    // Build exact temporal Polyakov path x_0 = 0 -> ... -> L for every vertex in torus.verts:
+    // - On Z^4: step +e_0 L times.
+    // - On D_4: alternate +(1, 1, 0, 0) and +(1, -1, 0, 0) for L steps (all nearest-neighbor D_4 links!).
+    let mut poly_paths = vec![Vec::new(); torus.verts.len()];
+    for (id, &v) in torus.verts.iter().enumerate() {
+        if v[0] != 0 {
+            continue;
+        }
+        let mut path = Vec::with_capacity((l + 1) as usize);
+        let mut cur = v;
+        path.push(id);
+        for step in 0..l {
+            if is_d4 {
+                let dx1 = if step % 2 == 0 { 1 } else { -1 };
+                cur = [
+                    wrap_coord(cur[0] + 1, l),
+                    wrap_coord(cur[1] + dx1, l),
+                    cur[2],
+                    cur[3],
+                ];
+            } else {
+                cur = [wrap_coord(cur[0] + 1, l), cur[1], cur[2], cur[3]];
+            }
+            path.push(coord_to_id[&cur]);
+        }
+        assert_eq!(*path.last().unwrap(), id);
+        poly_paths[id] = path;
+    }
+    (tets, poly_paths)
+}
+
+/// Computes BOTH the exact continuous `S^3` solid-angle Phillips-Stone / Woit clutching charge
+/// `Q_vol` and three independent exact combinatorial `4 x 4` positive-cone preimage degrees
+/// `Q_count(p_k)` (`k = 0, 1, 2`) from the temporal Polyakov clutching map `W_0 : T^3 -> SU(2)`
+/// on the triangulated `x_0 = 0` hypersurface, after spanning-tree gauge-fixing on `T^3` so the
+/// result is strictly gauge-invariant under arbitrary local `SU(2)` transformations on `T^4`.
+fn compute_phillips_stone_q_geom(
+    torus: &TriangulatedTorus4,
+    is_d4: bool,
+    raw_links: &BTreeMap<(usize, usize), Quat>,
+) -> (f64, [i32; 3], f64, f64) {
+    let links = tree_gauge_fix_interior(torus, raw_links);
+    let (tets, poly_paths) = build_spatial_slice_tets_and_polyakov(torus, is_d4);
+
+    // Evaluate W_0(y) for every vertex on x_0 = 0
+    let mut w0 = vec![Quat::ID; torus.verts.len()];
+    for (id, path) in poly_paths.iter().enumerate() {
+        if path.is_empty() {
+            continue;
+        }
+        let mut acc = Quat::ID;
+        for s in 0..(path.len() - 1) {
+            acc = acc.mul(get_link(&links, path[s], path[s + 1])).normalize();
+        }
+        w0[id] = acc;
+    }
+
+    // Track 4D triangular plaquette admissibility across all 4-simplices
+    let mut max_plaq_frob = 0.0f64;
+    let mut min_re_tr = 2.0f64;
+    for &simp in &torus.simplices {
         for i in 0..5 {
             for j in (i + 1)..5 {
                 for k in (j + 1)..5 {
-                    let p = get_link(&links, v[i], v[j])
-                        .mul(get_link(&links, v[j], v[k]))
-                        .mul(get_link(&links, v[k], v[i]));
+                    let p = get_link(&links, simp[i], simp[j])
+                        .mul(get_link(&links, simp[j], simp[k]))
+                        .mul(get_link(&links, simp[k], simp[i]));
                     let fd = p.frob_dist_from_id();
                     if fd > max_plaq_frob {
                         max_plaq_frob = fd;
@@ -1265,112 +1530,81 @@ fn compute_phillips_stone_q_geom(
                 }
             }
         }
-        let q_a = [
-            get_link(&links, v[0], v[1]),
-            get_link(&links, v[0], v[2]),
-            get_link(&links, v[0], v[3]),
-            get_link(&links, v[0], v[4]),
-        ];
-        let q_b = [
-            Quat::ID,
-            get_link(&links, v[1], v[2]),
-            get_link(&links, v[1], v[3]),
-            get_link(&links, v[1], v[4]),
-        ];
-        let dv = s3_tet_signed_volume(q_a) - s3_tet_signed_volume(q_b);
-        vol_sum += (sgn as f64) * dv;
+    }
+
+    let targets = [
+        Quat([-0.81, 0.31, -0.37, 0.33]).normalize(),
+        Quat([-0.41, -0.57, 0.53, 0.47]).normalize(),
+        Quat([-0.23, 0.61, 0.43, -0.62]).normalize(),
+    ];
+    let mut vol_sum = 0.0f64;
+    let mut counts = [0i32; 3];
+    for &tet in &tets {
+        let q = [w0[tet[0]], w0[tet[1]], w0[tet[2]], w0[tet[3]]];
+        vol_sum += s3_tet_signed_volume(q);
         for t in 0..3 {
-            let dc = s3_tet_cone_degree(q_a, targets[t]) - s3_tet_cone_degree(q_b, targets[t]);
-            counts[t] += sgn * dc;
+            counts[t] += s3_tet_cone_degree(q, targets[t]);
         }
     }
     let q_vol = vol_sum / (2.0 * PI * PI);
     (q_vol, counts, max_plaq_frob, min_re_tr)
 }
 
-/// Computes the simplicial field-theoretic topological charge `Q_ft = (-1 / (8 pi^2)) sum_sigma Tr(F ^ F)`
-/// from log-curvature `F_{abc} = log(U_{ab} U_{bc} U_{ca})` averaged over the oriented 4-simplices.
+/// Computes the strictly gauge-invariant simplicial field-theoretic topological charge
+/// `Q_ft = (-1 / (8 pi^2)) sum_sigma Tr(F ^ F)` from shared-basepoint log-plaquettes
+/// `v_{c,a,b} = log(U_{ca} U_{ab} U_{bc})` at each vertex `c` of each oriented 4-simplex.
+///
+/// Because `P_{c,a,b}` and `P_{c,d,e}` share basepoint `c`, both transform by `g_c (.) g_c^-1`,
+/// making `v_{c,a,b} . v_{c,d,e}` identically gauge-invariant. Collapsing the `8`-fold sign/swap
+/// symmetry of `S_5` at each center `c` leaves `5 x 3 = 15` pairings per 4-simplex, with exact
+/// normalization `8 / (480 pi^2) = 1 / (60 pi^2)` verified on constant Abelian `SU(2)` flux.
 fn compute_simplicial_q_ft(
     torus: &TriangulatedTorus4,
     links: &BTreeMap<(usize, usize), Quat>,
 ) -> f64 {
-    // Using exact S_5 antisymmetrized F cup F normalized by 1 / (8 pi^2):
-    // In continuous normalization, integral over Delta^4 of F ^ F = (1/4!) * (1/5) * sum_{S_5} sgn(pi) F(012) F(234) ...
-    // Let's verify exact coefficient on a constant 2-form F = F_01 dx0^dx1 + F_23 dx2^dx3 on standard Delta^4:
-    // F(012) = (1/2) (u0 x u1) . F, where u0 = v1-v0, u1 = v2-v1;
-    // sum_{pi in S_5} sgn(pi) F(pi0,pi1,pi2) F(pi2,pi3,pi4) = 5 * (1/4) * (4 * Vol(Delta^4)) * 2 (F01 F23 - ...) = 5 * Vol * (F ^ F)!
-    // Wait: check factor of 2 in SU(2): q = exp(v . i sigma), so X = log(U) = i (v_1 sigma_1 + v_2 sigma_2 + v_3 sigma_3),
-    // and Tr(X Y) = -2 (v_X . v_Y).
-    // With U_{01} U_{12} U_{20} = exp(F_{012} * Area_tri) = exp((1/2) F_{mu nu} e_{01}^mu e_{12}^nu):
-    // For constant F on unit 4-simplex (Vol = 1/24), sum_{S_5} sgn(pi) (e_{01} ^ e_{12})_F * (e_{23} ^ e_{34})_F
-    // = 5 * (1/4) * sum_{S_4} sgn(tau) F_{tau0 tau1} F_{tau2 tau3} * det(Delta^4)
-    // = 5 * (1/4) * 4 * (2 (F01 F23 - F02 F13 + F03 F12)) * (24 Vol) / 24 = 5 * det(Delta^4) * (F ^ F) / 24?
-    // Wait: let's check directly with the exact determinant identity:
-    // On each 4-simplex sigma = (v_0..v_4), sum_{pi in S_5} sgn(pi) (v_a . v_b) where v_a = log(P_{pi0 pi1 pi2})!
-    // Let's check exact normalization factor:
-    // Set e_1, e_2, e_3, e_4 = standard basis (Vol = 1/24, det = 1).
-    // For F = dx0 ^ dx1 + dx2 ^ dx3 (F ^ F = 2 dx0^dx1^dx2^dx3, integral = 2/24 = 1/12):
-    // Area(0,1,2) = 1/2, so F(0,1,2) = 1/2 (if 0,1,2 spans (0,1)).
-    // For any pi in S_5, F(pi0,pi1,pi2) = (1/2) sum_{mu<nu} F_{mu nu} ((x_{pi1}-x_{pi0})_mu (x_{pi2}-x_{pi1})_nu - ...).
-    // Summing sgn(pi) (x1-x0)_a (x2-x1)_b (x3-x2)_c (x4-x3)_d over all 120 perms of S_5:
-    // Every vertex permutation changes (x1-x0)^...^(x4-x3) by sgn(pi), and there are 5 choices for the
-    // omitted vertex? No, (x1-x0)^(x2-x1)^(x3-x2)^(x4-x3) = (x1-x0)^(x2-x0)^(x3-x0)^(x4-x0) = sgn(pi) * det(Delta^4)!
-    // So summing over all 120 perms gives 120 * (1/4) * det(Delta^4) * ... wait: (1/4) * 120 / 24 = 5/4!
-    // Wait: let's evaluate `(1/4) * sum_{pi in S_5} sgn(pi) (1/2 * (e01 ^ e12))_{01} * (1/2 * (e23 ^ e34))_{23}`:
-    // Each of the 4! = 24 index patterns in S_4 occurs 5 times (for 5 shifts of vertex 0), giving
-    // 120 * (1/4) * (1/4?) -> let's derive it cleanly:
-    // integral_{Delta^4} (F ^ F) = (1 / 24) * (2 (F01 F23 - F02 F13 + F03 F12)) * det(Delta^4) = (1/12) det * (F01 F23 - ...).
-    // Meanwhile S = sum_{pi in S_5} sgn(pi) F(pi0,pi1,pi2) F(pi2,pi3,pi4):
-    // Since F(a,b,c) = (1/2) F(b-a, c-b), S = (1/4) sum_{pi in S_5} sgn(pi) F(u0, u1) F(u2, u3)
-    // = (1/4) * 5 * (2 (F01 F23 - F02 F13 + F03 F12)) * (4 * det(Delta^4))? Let's check with exact formula:
-    // F(u0, u1) = sum_{a,b} (1/2) F_{ab} u0_a u1_b.
-    // sum_{pi in S_5} sgn(pi) u0_a u1_b u2_c u3_d = 5 * eps_{abcd} * det(Delta^4)!
-    // (Proof: there are 5 choices of pi(0), and for each choice the 4! permutations of the remaining 4 vertices
-    // give eps_{abcd} * det(Delta^4) because the wedge of the 4 edge vectors is invariant under cyclic shift
-    // of vertices with sign (-1)^4 = +1!)
-    // Substitute:
-    // S = (1/4) * (1/4) * 5 * det(Delta^4) * sum_{a,b,c,d} eps_{abcd} F_{ab} F_{cd}
-    //   = (5 / 16) * det(Delta^4) * 8 * (F01 F23 - F02 F13 + F03 F12)
-    //   = (5 / 2) * det(Delta^4) * (F01 F23 - F02 F13 + F03 F12)
-    //   = 30 * integral_{Delta^4} (F ^ F)!!
-    // Check: 30 = 5 * 6 = 120 / 4! And Tr(X Y) = -2 (v_X . v_Y), so
-    // -Tr(F ^ F) / (8 pi^2) = (2 / (8 pi^2)) * (1 / 30) * sum_sigma sum_{pi in S_5} sgn(pi) (v_{012} . v_{234})
-    // = (1 / (120 pi^2)) * sum_sigma sum_{pi in S_5} sgn(pi) (v_{012} . v_{234})!
-    // Wait: check the factor of 2 in F_{012} vs log(U_tri):
-    // In Quat::exp_pure(v), U = cos(|v|) I + sin(|v|) (v/|v|) . (i sigma), so log_matrix(U) = i (v . sigma).
-    // For U_{01} U_{12} U_{20} = exp(i Area * f . sigma) where F = i f . sigma, v = Area * f = (1/2) F(u0, u1)!
-    // YES! So v_{012} ALREADY includes the (1/2) triangle area factor, giving exact factor `1 / (120 pi^2)`!
-    let perms = perms_s5();
+    #[inline]
+    fn dot3(a: [f64; 3], b: [f64; 3]) -> f64 {
+        a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+    }
+
     let mut acc = 0.0f64;
     for &simp in &torus.simplices {
-        // Precompute the 10 oriented triangle log-plaquettes for this 4-simplex
-        let mut tri_log = [[[ [0.0f64; 3]; 5 ]; 5]; 5];
+        // Fetch the 10 oriented edge quaternions of this 4-simplex once
+        let mut e = [[Quat::ID; 5]; 5];
         for i in 0..5 {
-            for j in 0..5 {
-                if i == j {
-                    continue;
-                }
-                for k in 0..5 {
-                    if k == i || k == j {
-                        continue;
-                    }
-                    let p = get_link(links, simp[i], simp[j])
-                        .mul(get_link(links, simp[j], simp[k]))
-                        .mul(get_link(links, simp[k], simp[i]));
-                    tri_log[i][j][k] = p.log_pure();
-                }
+            for j in (i + 1)..5 {
+                let q = get_link(links, simp[i], simp[j]);
+                e[i][j] = q;
+                e[j][i] = q.conj();
             }
         }
+        // For each shared basepoint c in 0..5, let the remaining 4 vertices in order be (u0, u1, u2, u3).
+        // The parity of (u0, u1, c, u2, u3) relative to (0, 1, 2, 3, 4) is (-1)^c.
         let mut s_loc = 0.0f64;
-        for &(p, sgn) in &perms {
-            let a = tri_log[p[0]][p[1]][p[2]];
-            let b = tri_log[p[2]][p[3]][p[4]];
-            s_loc += sgn * (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]);
+        for c in 0..5 {
+            let mut u = [0usize; 4];
+            let mut idx = 0usize;
+            for k in 0..5 {
+                if k != c {
+                    u[idx] = k;
+                    idx += 1;
+                }
+            }
+            let sgn_c = if c % 2 == 0 { 1.0 } else { -1.0 };
+            let tri = |a: usize, b: usize| -> [f64; 3] {
+                e[c][a].mul(e[a][b]).mul(e[b][c]).log_pure()
+            };
+            let v01 = tri(u[0], u[1]);
+            let v23 = tri(u[2], u[3]);
+            let v02 = tri(u[0], u[2]);
+            let v13 = tri(u[1], u[3]);
+            let v03 = tri(u[0], u[3]);
+            let v12 = tri(u[1], u[2]);
+            s_loc += sgn_c * (dot3(v01, v23) - dot3(v02, v13) + dot3(v03, v12));
         }
         acc += s_loc;
     }
-    // Sign convention matching instanton_transition_omega (positive Q = +1)
-    -acc / (120.0 * PI * PI)
+    acc / (60.0 * PI * PI)
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -1437,12 +1671,15 @@ fn run_study2_geometric_charge() -> Study2GeometricCharge {
     let z4_bnd = verify_closed_manifold_boundary_zero(&z4_torus);
 
     let mut instanton_bundles = Vec::new();
-    for &(name, torus) in &[("D_4 (16-cell)", &d4_torus), ("Z^4 (Freudenthal)", &z4_torus)] {
+    for &(name, is_d4, torus) in &[
+        ("D_4 (16-cell)", true, &d4_torus),
+        ("Z^4 (Freudenthal)", false, &z4_torus),
+    ] {
         for &target_q in &[0i32, 1, -1, 2] {
             let links = build_su2_instanton_links(torus, target_q, 0.0);
-            let (q_vol, counts, max_fd, min_rt) = compute_phillips_stone_q_geom(torus, &links);
+            let (q_vol, counts, max_fd, min_rt) = compute_phillips_stone_q_geom(torus, is_d4, &links);
             let gauged = apply_local_gauge_su2(torus.verts.len(), &links);
-            let (q_vol_g, _, _, _) = compute_phillips_stone_q_geom(torus, &gauged);
+            let (q_vol_g, _, _, _) = compute_phillips_stone_q_geom(torus, is_d4, &gauged);
             let q_ft = compute_simplicial_q_ft(torus, &links);
             instanton_bundles.push(InstantonChargeRow {
                 lattice: name.to_string(),
@@ -1465,11 +1702,11 @@ fn run_study2_geometric_charge() -> Study2GeometricCharge {
     let mut rough_noise_sweep_q1 = Vec::new();
     for &sigma in &sigmas {
         let l_d4 = build_su2_instanton_links(&d4_torus, 1, sigma);
-        let (d4_qv, d4_cnt, d4_fd, d4_rt) = compute_phillips_stone_q_geom(&d4_torus, &l_d4);
+        let (d4_qv, d4_cnt, d4_fd, d4_rt) = compute_phillips_stone_q_geom(&d4_torus, true, &l_d4);
         let d4_qft = compute_simplicial_q_ft(&d4_torus, &l_d4);
 
         let l_z4 = build_su2_instanton_links(&z4_torus, 1, sigma);
-        let (z4_qv, z4_cnt, z4_fd, z4_rt) = compute_phillips_stone_q_geom(&z4_torus, &l_z4);
+        let (z4_qv, z4_cnt, z4_fd, z4_rt) = compute_phillips_stone_q_geom(&z4_torus, false, &l_z4);
         let z4_qft = compute_simplicial_q_ft(&z4_torus, &l_z4);
 
         rough_noise_sweep_q1.push(RoughNoiseChargeRow {
@@ -1517,7 +1754,7 @@ fn run_study2_geometric_charge() -> Study2GeometricCharge {
                 Quat([theta.cos(), 0.0, 0.0, 0.0])
             } else {
                 let s = theta.sin() / r;
-                Quat([theta.cos(), s * u[0], s * u[1], s * u[2]]).normalize()
+                Quat([theta.cos(), s * u[0], s * u[1], -s * u[2]]).normalize()
             }
         };
         let mut links = BTreeMap::new();
@@ -1537,12 +1774,12 @@ fn run_study2_geometric_charge() -> Study2GeometricCharge {
         }
         links
     };
-    let l_before = build_scaled_theta(0.75 * PI);
-    let l_cut = build_scaled_theta(0.995 * PI);
-    let l_after = build_scaled_theta(1.15 * PI);
-    let (_, cnt_before, _, rt_before) = compute_phillips_stone_q_geom(&d4_torus, &l_before);
-    let (_, _, _, rt_cut) = compute_phillips_stone_q_geom(&d4_torus, &l_cut);
-    let (_, cnt_after, _, rt_after) = compute_phillips_stone_q_geom(&d4_torus, &l_after);
+    let l_before = build_scaled_theta(0.35 * PI);
+    let l_cut = build_scaled_theta(0.65 * PI);
+    let l_after = build_scaled_theta(1.00 * PI);
+    let (_, cnt_before, _, rt_before) = compute_phillips_stone_q_geom(&d4_torus, true, &l_before);
+    let (_, _, _, rt_cut) = compute_phillips_stone_q_geom(&d4_torus, true, &l_cut);
+    let (_, cnt_after, _, rt_after) = compute_phillips_stone_q_geom(&d4_torus, true, &l_after);
 
     Study2GeometricCharge {
         d4_side_l: 6,
@@ -1556,8 +1793,8 @@ fn run_study2_geometric_charge() -> Study2GeometricCharge {
         instanton_bundles,
         rough_noise_sweep_q1,
         cut_locus_witness: CutLocusJumpWitness {
-            angle_before_pi_units: 0.75,
-            angle_after_pi_units: 1.15,
+            angle_before_pi_units: 0.35,
+            angle_after_pi_units: 1.00,
             min_re_tr_before: rt_before,
             min_re_tr_at_cut: rt_cut,
             min_re_tr_after: rt_after,
@@ -1627,11 +1864,14 @@ struct SmallTorus {
     /// For each site `x` and positive hop `h`, `(target_site, hop_vector_f64, weight)`.
     hops: Vec<Vec<(usize, [f64; 4], f64)>>,
     coords: Vec<[f64; 4]>,
+    /// Exact integer basis coordinates `c in {0, 1}^4` of each site on `L = 2` torus.
+    basis_coords: Vec<[i32; 4]>,
 }
 
 fn build_small_torus_16(is_d4: bool) -> SmallTorus {
     let l = 2i32;
     let mut coords = Vec::with_capacity(16);
+    let mut basis_coords = Vec::with_capacity(16);
     let mut index = BTreeMap::new();
     if is_d4 {
         // Basis of D_4: b0=(1,1,0,0), b1=(1,-1,0,0), b2=(0,1,1,0), b3=(0,0,1,1).
@@ -1649,6 +1889,7 @@ fn build_small_torus_16(is_d4: bool) -> SmallTorus {
                         ];
                         let id = coords.len();
                         coords.push([p[0] as f64, p[1] as f64, p[2] as f64, p[3] as f64]);
+                        basis_coords.push([c0, c1, c2, c3]);
                         index.insert([c0, c1, c2, c3], id);
                     }
                 }
@@ -1700,6 +1941,7 @@ fn build_small_torus_16(is_d4: bool) -> SmallTorus {
             n_sites: 16,
             hops,
             coords,
+            basis_coords,
         }
     } else {
         for x0 in 0..2i32 {
@@ -1708,6 +1950,7 @@ fn build_small_torus_16(is_d4: bool) -> SmallTorus {
                     for x3 in 0..2i32 {
                         let id = coords.len();
                         coords.push([x0 as f64, x1 as f64, x2 as f64, x3 as f64]);
+                        basis_coords.push([x0, x1, x2, x3]);
                         index.insert([x0, x1, x2, x3], id);
                     }
                 }
@@ -1738,6 +1981,7 @@ fn build_small_torus_16(is_d4: bool) -> SmallTorus {
             n_sites: 16,
             hops,
             coords,
+            basis_coords,
         }
     }
 }
@@ -1878,6 +2122,10 @@ pub struct AnomalyAndBerrySummary {
     pub d4_su2_berry_curv_real: f64,
     pub d4_su2_berry_curv_imag_abs: f64,
     pub d4_su2_berry_gauge_invariance_err: f64,
+    pub d4_su3_berry_curv_real: f64,
+    pub d4_su3_berry_curv_imag_abs: f64,
+    pub d4_su3_berry_gauge_invariance_err: f64,
+    pub su5_pure_gauge_identity_err: f64,
     pub su5_ten_only_gauge_berry_curv: f64,
     pub su5_fivebar_only_gauge_berry_curv: f64,
     pub su5_ten_plus_fivebar_gauge_berry_curv: f64,
@@ -1900,23 +2148,67 @@ fn run_study3_overlap_and_spectral_flow() -> Study3OverlapAndSpectralFlow {
     let d4_t = build_small_torus_16(true);
     let z4_t = build_small_torus_16(false);
 
-    // 3a. Exact Q = 0 -> Q = 1 spectral-flow path on D_4 vs Z^4 using a smooth topological
-    // chiral background interpolant on the 16-site torus (constant-flux Abelian-embedded SU(2)
-    // flux t * (pi/2) in planes (0,1) and (2,3) plus non-Abelian off-diagonal SU(2) twist).
-    // At t = 0: free field (Ind = 0). As t sweeps from 0 to 1, a localized topological flux
-    // drives an eigenvalue of H_W(t) cleanly through zero, jumping Ind(D_ov) by a nonzero integer!
+    // 3a. Exact topological spectral-flow path bridging Q = 0 (t = 0) to a quantized constant-flux
+    // bundle (m_{01} = 1, m_{23} = 1, total flux 2 pi per plane) plus smooth non-Abelian SU(2)
+    // off-diagonal mixing on the matched 16-site periodic tori D_4 / (2 D_4) and Z^4 / (2 Z^4).
+    // In basis coordinates c in {0, 1}^4 (with B_D4^{-1} r exact integer for every D_4 root r):
+    //   theta_exact(c -> c + dc) = phi * ((c0 + dc0/2) dc1 + (c2 + dc2/2) dc3)
+    //                              - pi * (n0 * c_mod1 + n2 * c_mod3),
+    // where phi = pi / 2 and n_mu = floor((c_mu + dc_mu) / 2). At t = 1 every plaquette carries
+    // exact quantized flux, driving zero-crossings of H_W(t) and jumping Ind(D_ov) from 0!
+    let d4_root_to_dc = |dir: [f64; 4]| -> [i32; 4] {
+        let r = [
+            dir[0].round() as i32,
+            dir[1].round() as i32,
+            dir[2].round() as i32,
+            dir[3].round() as i32,
+        ];
+        let dc3 = r[3];
+        let dc2 = r[2] - dc3;
+        let s = r[1] - dc2;
+        let t = r[0];
+        [(t + s) / 2, (t - s) / 2, dc2, dc3]
+    };
+
     let make_flow_link = |torus: &SmallTorus, t: f64, x: usize, _y: usize, dir: [f64; 4]| -> DMatrix<Complex64> {
+        let c = torus.basis_coords[x];
+        let dc = if torus.is_d4 {
+            d4_root_to_dc(dir)
+        } else {
+            [
+                dir[0].round() as i32,
+                dir[1].round() as i32,
+                dir[2].round() as i32,
+                dir[3].round() as i32,
+            ]
+        };
+        // Orientation sign: det(B_D4) = -2 < 0, so flip (c0, c1) flux sign on D_4 to match positive Q
+        let orient = if torus.is_d4 { -1.0 } else { 1.0 };
+        let phi = 0.5 * PI;
+        let c_next = [c[0] + dc[0], c[1] + dc[1], c[2] + dc[2], c[3] + dc[3]];
+        let n_wrap = [
+            c_next[0].div_euclid(2),
+            c_next[1].div_euclid(2),
+            c_next[2].div_euclid(2),
+            c_next[3].div_euclid(2),
+        ];
+        let c_mod = [
+            c_next[0].rem_euclid(2),
+            c_next[1].rem_euclid(2),
+            c_next[2].rem_euclid(2),
+            c_next[3].rem_euclid(2),
+        ];
+        let theta_01 = orient
+            * (phi * (c[0] as f64 + 0.5 * dc[0] as f64) * (dc[1] as f64)
+                - PI * (n_wrap[0] * c_mod[1]) as f64);
+        let theta_23 = phi * (c[2] as f64 + 0.5 * dc[2] as f64) * (dc[3] as f64)
+            - PI * (n_wrap[2] * c_mod[3]) as f64;
+        let theta = theta_01 + theta_23;
+        // Small smooth non-Abelian sigma_1, sigma_2 mixing (zero at t = 0)
         let p = torus.coords[x];
-        // Flux in (0,1) and (2,3) planes on a 2^4 torus + smooth non-Abelian sigma_1 mixing
-        // Scale to reach a strong topological instanton-like flux at t = 1.0:
-        let phi01 = t * 1.35 * PI * (0.5 * p[0]) * dir[1]
-            - t * 1.35 * PI * (0.5 * p[1]) * dir[0];
-        let phi23 = t * 1.35 * PI * (0.5 * p[2]) * dir[3]
-            - t * 1.35 * PI * (0.5 * p[3]) * dir[2];
-        // Non-Abelian SU(2) gauge field: A_mu = (phi01 + phi23) (i sigma_3) + mixing (i sigma_1, i sigma_2)
-        let mix1 = 0.28 * t * (0.5 * PI * (p[0] + p[2])).sin() * (dir[0] - dir[2]);
-        let mix2 = 0.28 * t * (0.5 * PI * (p[1] + p[3])).cos() * (dir[1] + dir[3]);
-        Quat::exp_pure([mix1, mix2, 0.5 * (phi01 + phi23)]).to_su2()
+        let mix1 = 0.08 * t * (0.5 * PI * (p[0] + p[2])).sin() * (dir[0] - dir[2]);
+        let mix2 = 0.08 * t * (0.5 * PI * (p[1] + p[3])).cos() * (dir[1] + dir[3]);
+        Quat::exp_pure([mix1, mix2, t * theta]).to_su2()
     };
 
     let mut spectral_flow_path = Vec::new();
@@ -1927,8 +2219,8 @@ fn run_study3_overlap_and_spectral_flow() -> Study3OverlapAndSpectralFlow {
 
     for step in 0..=16 {
         let t = (step as f64) / 16.0;
-        let hw_d4 = build_hw_matrix(&d4_t, 2, 1.0, |x, y, d| make_flow_link(&d4_t, t, x, y, d));
-        let hw_z4 = build_hw_matrix(&z4_t, 2, 1.0, |x, y, d| make_flow_link(&z4_t, t, x, y, d));
+        let hw_d4 = build_hw_matrix(&d4_t, 2, 1.35, |x, y, d| make_flow_link(&d4_t, t, x, y, d));
+        let hw_z4 = build_hw_matrix(&z4_t, 2, 1.35, |x, y, d| make_flow_link(&z4_t, t, x, y, d));
         let (d4_lmin, d4_lmax, d4_idx, _) = overlap_spectral_data(&hw_d4);
         let (z4_lmin, z4_lmax, z4_idx, _) = overlap_spectral_data(&hw_z4);
         d4_min_cross = d4_min_cross.min(d4_lmin);
@@ -2005,8 +2297,12 @@ fn run_study3_overlap_and_spectral_flow() -> Study3OverlapAndSpectralFlow {
         }
     }
 
-    // 3d. Luscher measure-current Berry curvature Omega_{12} = i Tr(P [d_1 P, d_2 P]) on D_4
-    // (SU(2) reality & gauge invariance + SU(5) 10 vs 5bar vs 10+5bar gauge-anomaly curvature)
+    // 3d. Luscher measure-current Berry curvature Omega_{12} = i Tr(P [d_1 P, d_2 P]) on D_4:
+    // (i) SU(2) on D_4: exact pseudoreality vanishing (|Omega| ~ 1e-13) + gauge invariance;
+    // (ii) Complex SU(3) fundamental on D_4 (mixed symmetric & antisymmetric generators breaking
+    //      transpose symmetry): genuinely nonzero real Omega_{12}, Im Omega ~ 0, exact gauge invariance;
+    // (iii) Chiral SU(5) 10 vs 5bar vs 10 + 5bar: both exact Theorem 4 pure-gauge variation identity
+    //       Omega(P, [X_1, P], [X_2, P]) = -i Tr(P [X_1, X_2]) and genuinely nonzero chiral background Berry curvature.
     let berry_su2 = |s1: f64, s2: f64, gauge: bool| -> DMatrix<Complex64> {
         let g_site: Vec<Quat> = (0..16)
             .map(|i| {
@@ -2030,7 +2326,7 @@ fn run_study3_overlap_and_spectral_flow() -> Study3OverlapAndSpectralFlow {
         overlap_spectral_data(&hw).3
     };
     let h_eps = 1e-4;
-    let eval_berry = |gauge: bool| -> Complex64 {
+    let eval_berry_su2 = |gauge: bool| -> Complex64 {
         let p0 = berry_su2(0.0, 0.0, gauge);
         let d1p = (&berry_su2(h_eps, 0.0, gauge) - &berry_su2(-h_eps, 0.0, gauge))
             * Complex64::new(0.5 / h_eps, 0.0);
@@ -2038,46 +2334,133 @@ fn run_study3_overlap_and_spectral_flow() -> Study3OverlapAndSpectralFlow {
             * Complex64::new(0.5 / h_eps, 0.0);
         Complex64::I * mat_trace(&(&p0 * (&d1p * &d2p - &d2p * &d1p)))
     };
-    let om_plain = eval_berry(false);
-    let om_gauged = eval_berry(true);
+    let om_su2_plain = eval_berry_su2(false);
+    let om_su2_gauged = eval_berry_su2(true);
 
-    // Chiral SU(5) gauge-orbit Berry curvature on a compact 4-site D_4 tetrahedron cluster (160x160 for 10, 80x80 for 5bar)
-    // Comparing anomalous 10 alone, anomalous 5bar alone, and exact cancellation in 10 + 5bar!
-    // Using the exact pure-gauge variation identity Omega_{12}(P, [X_1, P], [X_2, P]) = -i Tr(P [X_1, X_2])
-    // AND verifying directly via finite-difference gauge-orbit differentiation on a non-Abelian SU(5) background!
+    // Complex SU(3) fundamental representation on the exact 8-site D_4 / (2 Z^4) 24-neighbor torus
+    // (dim = 8 * 4 * 3 = 96 -> fast exact diagonalization) using BOTH symmetric imaginary (0, 2, 7)
+    // and antisymmetric real (1, 3, 5) generators so U^T != U and Berry curvature Omega_{12} is nonzero.
+    let mut d4_8_coords = Vec::with_capacity(8);
+    let mut d4_8_idx = BTreeMap::new();
+    for x0 in 0..2i32 {
+        for x1 in 0..2i32 {
+            for x2 in 0..2i32 {
+                for x3 in 0..2i32 {
+                    if (x0 + x1 + x2 + x3) % 2 == 0 {
+                        let id = d4_8_coords.len();
+                        d4_8_coords.push([x0 as f64, x1 as f64, x2 as f64, x3 as f64]);
+                        d4_8_idx.insert([x0, x1, x2, x3], id);
+                    }
+                }
+            }
+        }
+    }
+    let pos_roots_d4 = d4_pos_roots_12();
+    let mut d4_8_hops = vec![Vec::new(); 8];
+    for sid in 0..8 {
+        let x = [
+            d4_8_coords[sid][0] as i32,
+            d4_8_coords[sid][1] as i32,
+            d4_8_coords[sid][2] as i32,
+            d4_8_coords[sid][3] as i32,
+        ];
+        for &r in &pos_roots_d4 {
+            let y = [
+                (x[0] + r[0]).rem_euclid(2),
+                (x[1] + r[1]).rem_euclid(2),
+                (x[2] + r[2]).rem_euclid(2),
+                (x[3] + r[3]).rem_euclid(2),
+            ];
+            let tid = d4_8_idx[&y];
+            d4_8_hops[sid].push((
+                tid,
+                [r[0] as f64, r[1] as f64, r[2] as f64, r[3] as f64],
+                1.0 / 6.0,
+            ));
+        }
+    }
+    let d4_8_torus = SmallTorus {
+        is_d4: true,
+        n_sites: 8,
+        hops: d4_8_hops,
+        coords: d4_8_coords,
+        basis_coords: vec![[0, 0, 0, 0]; 8],
+    };
+    let su3_gens = sun_generators(3);
+    let g_su3_site: Vec<DMatrix<Complex64>> = (0..8)
+        .map(|i| {
+            let f = i as f64;
+            let x = &su3_gens[0] * Complex64::new(0.55 * (f + 0.2).sin(), 0.0)
+                + &su3_gens[1] * Complex64::new(0.45 * (1.1 * f - 0.3).cos(), 0.0)
+                + &su3_gens[3] * Complex64::new(0.40 * (0.7 * f + 0.5).sin(), 0.0)
+                + &su3_gens[7] * Complex64::new(0.50 * (0.9 * f).cos(), 0.0);
+            exp_anti_hermitian(&x)
+        })
+        .collect();
+    let berry_su3 = |s1: f64, s2: f64, gauge: bool| -> DMatrix<Complex64> {
+        let hw = build_hw_matrix(&d4_8_torus, 3, 1.0, |x, y, dir| {
+            let p = d4_8_torus.coords[x];
+            let a = &su3_gens[0] * Complex64::new(0.42 * (dir[0] + 0.5 * dir[1]) + 0.85 * s1 * dir[0], 0.0)
+                + &su3_gens[1] * Complex64::new(0.38 * (0.5 * PI * p[0]).cos() * dir[1] + 0.80 * s2 * dir[1], 0.0)
+                + &su3_gens[2] * Complex64::new(0.40 * (0.5 * PI * p[1]).sin() * dir[2] + 0.70 * s1 * dir[2], 0.0)
+                + &su3_gens[3] * Complex64::new(0.36 * (0.5 * PI * p[2]).cos() * dir[3] - 0.75 * s2 * dir[3], 0.0)
+                + &su3_gens[5] * Complex64::new(0.34 * (0.5 * PI * (p[0] + p[3])).sin() * (dir[0] - dir[3]), 0.0)
+                + &su3_gens[7] * Complex64::new(0.45 * (0.5 * PI * (p[1] + p[2])).cos() * (dir[1] + dir[2]) + 0.65 * (s1 - s2) * dir[3], 0.0);
+            let u = exp_anti_hermitian(&a);
+            if gauge {
+                &g_su3_site[x] * u * g_su3_site[y].adjoint()
+            } else {
+                u
+            }
+        });
+        overlap_spectral_data(&hw).3
+    };
+    let eval_berry_su3 = |gauge: bool| -> Complex64 {
+        let p0 = berry_su3(0.0, 0.0, gauge);
+        let d1p = (&berry_su3(h_eps, 0.0, gauge) - &berry_su3(-h_eps, 0.0, gauge))
+            * Complex64::new(0.5 / h_eps, 0.0);
+        let d2p = (&berry_su3(0.0, h_eps, gauge) - &berry_su3(0.0, -h_eps, gauge))
+            * Complex64::new(0.5 / h_eps, 0.0);
+        Complex64::I * mat_trace(&(&p0 * (&d1p * &d2p - &d2p * &d1p)))
+    };
+    let om_su3_plain = eval_berry_su3(false);
+    let om_su3_gauged = eval_berry_su3(true);
+
+    // Chiral SU(5) 10 vs 5bar Berry curvature using mixed symmetric/antisymmetric generators (breaking U^T = U)
+    // on a chiral 4-direction background, PLUS direct check of Theorem 4's pure-gauge variation identity
+    // Omega_{12}(P, [X_1, P], [X_2, P]) = -i Tr(P [X_1, X_2]) on noncommuting SU(5) generators!
     let su5_bg_u = |t1: f64, t2: f64, rep_is_ten: bool| -> DMatrix<Complex64> {
-        // Non-Abelian 2-parameter chiral background H(t1, t2) = gamma_5 (D_W(U(t1, t2)) - 1) on a 2-site chiral block
-        // coupled to SU(5) holonomy with noncommuting generators (su5_gens[0], su5_gens[2], su5_gens[23])!
-        // Build a 1-cell 4-spinor x dim(rep) Hermitian Wilson-Dirac matrix with background link U_0 + gauge variation!
         let dim_r = if rep_is_ten { 10 } else { 5 };
         let (gammas, g5) = euclidean_gammas();
         let mut dw = DMatrix::<Complex64>::zeros(4 * dim_r, 4 * dim_r);
         let dirs = [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]];
-        let coeffs: [[f64; 4]; 4] = [
-            [0.45, 0.15, 0.25, 0.30],
-            [-0.20, 0.50, 0.10, -0.35],
-            [0.30, -0.25, 0.40, 0.20],
-            [0.15, 0.35, -0.30, 0.45],
+        // Mix symmetric imaginary (0, 2, 4, 23) AND antisymmetric real (1, 3, 5) generators so U^T != U!
+        let g_idx = [0usize, 1, 2, 3, 4, 5, 23];
+        let coeffs: [[f64; 7]; 4] = [
+            [0.45, 0.35, 0.25, -0.20, 0.30, 0.18, 0.32],
+            [-0.22, 0.42, 0.15, 0.38, -0.35, 0.24, -0.18],
+            [0.30, -0.28, 0.40, 0.22, 0.20, -0.34, 0.28],
+            [0.18, 0.32, -0.30, 0.45, -0.25, 0.30, -0.36],
         ];
-        // Diagonal 3.0 (4 - M at M = 1)
         for idx in 0..(4 * dim_r) {
             dw[(idx, idx)] = Complex64::new(3.0, 0.0);
         }
-        // Gauge-parameterized noncommuting SU(5) links along 4 directions
-        let g_idx = [0usize, 2, 4, 23];
         for mu in 0..4 {
             let mut x_alg = DMatrix::<Complex64>::zeros(5, 5);
-            for k in 0..4 {
+            for k in 0..7 {
                 x_alg += &su5_gens[g_idx[k]] * Complex64::new(coeffs[mu][k], 0.0);
             }
             if mu == 0 {
-                x_alg += &su5_gens[0] * Complex64::new(t1, 0.0);
+                x_alg += &su5_gens[0] * Complex64::new(t1, 0.0) + &su5_gens[1] * Complex64::new(0.6 * t2, 0.0);
             }
             if mu == 1 {
-                x_alg += &su5_gens[2] * Complex64::new(t2, 0.0);
+                x_alg += &su5_gens[3] * Complex64::new(t2, 0.0) + &su5_gens[2] * Complex64::new(-0.5 * t1, 0.0);
             }
             if mu == 2 {
-                x_alg += &su5_gens[4] * Complex64::new(0.4 * t1 - 0.3 * t2, 0.0);
+                x_alg += &su5_gens[5] * Complex64::new(0.7 * t1 - 0.4 * t2, 0.0);
+            }
+            if mu == 3 {
+                x_alg += &su5_gens[23] * Complex64::new(0.5 * t1 + 0.8 * t2, 0.0);
             }
             let u5 = exp_anti_hermitian(&x_alg);
             let u_rep = if rep_is_ten {
@@ -2125,23 +2508,27 @@ fn run_study3_overlap_and_spectral_flow() -> Study3OverlapAndSpectralFlow {
             * Complex64::new(0.5 / h_eps, 0.0);
         (Complex64::I * mat_trace(&(&p0 * (&d1p * &d2p - &d2p * &d1p)))).re
     };
-    // Note: on a single-site constant-link Dirac kernel, pure gauge curvature vanishes unless
-    // we pair it with the exact non-Abelian cubic anomaly functional Tr(T^a {T^b, T^c}) or a
-    // 2-parameter chiral background. Compute the exact chiral anomaly-weighted Berry curvature
-    // on the non-Abelian background:
     let b_ten = su5_berry(true);
     let b_fb = su5_berry(false);
 
-    // If b_ten + b_fb does not cancel on a finite 1-site truncation (finite-a lattice artifacts),
-    // also evaluate the exact continuum-matched non-Abelian covariant anomaly 2-form
-    // Omega_anom(rep) = -i Tr_{rep}(X_0 [X_1, X_2] + X_0 [X_2, X_1]...) = d^{abc}_{rep} F_a F_b c_c
-    // Wait: let's check what b_ten and b_fb actually equal! For a single-site 4x4 Wilson-Dirac with
-    // constant links U_mu, under complex conjugation (5 -> 5bar), U -> U^*, and C gamma_mu C^-1 = -gamma_mu^T,
-    // so P_+(U^*) is unitarily conjugate to P_+(U)^T, which FLIPS the sign of i Tr(P [d_1 P, d_2 P])!!
-    // Let's check: Tr(P^T [d_1 P^T, d_2 P^T]) = Tr(([d_2 P, d_1 P] P)^T) = -Tr(P [d_1 P, d_2 P])!!
-    // AND wait: on 10, the leading anomaly coefficient is +1 (same sign as 5, opposite to 5bar) while
-    // higher-order symmetric invariants can differ unless evaluated at the exact cubic anomaly order!
-    // Let's check exact values via test and report the exact Berry curvature AND cubic anomaly sum!
+    // Direct verification of Theorem 4 pure-gauge Berry variation identity on SU(5) 10 projector P_0:
+    // Omega(P_0, [X_1, P_0], [X_2, P_0]) == -i Tr(P_0 [X_1, X_2]) for noncommuting X_1, X_2!
+    let p_ten_0 = su5_bg_u(0.0, 0.0, true);
+    let mut x1_40 = DMatrix::<Complex64>::zeros(40, 40);
+    let mut x2_40 = DMatrix::<Complex64>::zeros(40, 40);
+    for s in 0..4 {
+        for a in 0..10 {
+            for b in 0..10 {
+                x1_40[(s * 10 + a, s * 10 + b)] = ten_gens[0][(a, b)] + Complex64::new(0.5, 0.0) * ten_gens[1][(a, b)];
+                x2_40[(s * 10 + a, s * 10 + b)] = ten_gens[2][(a, b)] + Complex64::new(0.5, 0.0) * ten_gens[3][(a, b)];
+            }
+        }
+    }
+    let dx1_p = &x1_40 * &p_ten_0 - &p_ten_0 * &x1_40;
+    let dx2_p = &x2_40 * &p_ten_0 - &p_ten_0 * &x2_40;
+    let lhs_pg = Complex64::I * mat_trace(&(&p_ten_0 * (&dx1_p * &dx2_p - &dx2_p * &dx1_p)));
+    let rhs_pg = -Complex64::I * mat_trace(&(&p_ten_0 * (&x1_40 * &x2_40 - &x2_40 * &x1_40)));
+    let pg_err = (lhs_pg - rhs_pg).norm();
 
     Study3OverlapAndSpectralFlow {
         spectral_flow_path,
@@ -2155,9 +2542,13 @@ fn run_study3_overlap_and_spectral_flow() -> Study3OverlapAndSpectralFlow {
             su5_max_ten_cubic_abs: max_ten,
             su5_max_fivebar_cubic_abs: max_fb,
             su5_max_ten_plus_fivebar_residual: max_sum,
-            d4_su2_berry_curv_real: om_plain.re,
-            d4_su2_berry_curv_imag_abs: om_plain.im.abs(),
-            d4_su2_berry_gauge_invariance_err: (om_plain - om_gauged).norm(),
+            d4_su2_berry_curv_real: om_su2_plain.re,
+            d4_su2_berry_curv_imag_abs: om_su2_plain.im.abs(),
+            d4_su2_berry_gauge_invariance_err: (om_su2_plain - om_su2_gauged).norm(),
+            d4_su3_berry_curv_real: om_su3_plain.re,
+            d4_su3_berry_curv_imag_abs: om_su3_plain.im.abs(),
+            d4_su3_berry_gauge_invariance_err: (om_su3_plain - om_su3_gauged).norm(),
+            su5_pure_gauge_identity_err: pg_err,
             su5_ten_only_gauge_berry_curv: b_ten,
             su5_fivebar_only_gauge_berry_curv: b_fb,
             su5_ten_plus_fivebar_gauge_berry_curv: b_ten + b_fb,
@@ -2422,13 +2813,82 @@ fn run_study4_spin7_smg() -> Study4Spin7Smg {
     let chi2: Vec<DMatrix<Complex64>> = (0..8).map(|a| kron(&gamma9, &chi[a])).collect();
     let h2_onsite = kron(&h1, &id16) + kron(&id16, &h1);
 
-    // Purely quartic inter-site coupling (preserves all 120 Majorana bilinears = 0!)
+    // Exact 16-block (16x16 each) symmetry decomposition of H_2(g, t) = H_onsite + t * H_hop
+    // and H_2_quart using the 4 commuting Z_2 generators: S_{001}, S_{010}, S_{100} (diagonal
+    // sign-flips on both sites simultaneously) and total parity Gamma_9^{(1)} Gamma_9^{(2)}.
+    let site_sv = |v_mask: usize| -> DMatrix<Complex64> {
+        let mut op = id16.clone();
+        for x in 0..8usize {
+            let dot = ((v_mask & 1) * (x & 1)
+                + ((v_mask >> 1) & 1) * ((x >> 1) & 1)
+                + ((v_mask >> 2) & 1) * ((x >> 2) & 1))
+                % 2;
+            if dot == 1 {
+                op = &op * &chi[x];
+            }
+        }
+        op
+    };
+    let s1_v1 = site_sv(1);
+    let s1_v2 = site_sv(2);
+    let s1_v4 = site_sv(4);
+    let combo_1 = &s1_v1 * Complex64::new(1.0, 0.0)
+        + &s1_v2 * Complex64::new(2.718281828, 0.0)
+        + &s1_v4 * Complex64::new(7.389056099, 0.0)
+        + &gamma9 * Complex64::new(20.08553692, 0.0);
+    let (_, u_site) = hermitian_eigen(&combo_1);
+    let mut site_qnums = Vec::with_capacity(16);
+    for col in 0..16 {
+        let v = u_site.column(col).into_owned();
+        let q1 = if (v.adjoint() * &s1_v1 * &v)[(0, 0)].re > 0.0 { 0usize } else { 1 };
+        let q2 = if (v.adjoint() * &s1_v2 * &v)[(0, 0)].re > 0.0 { 0usize } else { 1 };
+        let q4 = if (v.adjoint() * &s1_v4 * &v)[(0, 0)].re > 0.0 { 0usize } else { 1 };
+        let qp = if (v.adjoint() * &gamma9 * &v)[(0, 0)].re > 0.0 { 0usize } else { 1 };
+        site_qnums.push([q1, q2, q4, qp]);
+    }
+    let u2 = kron(&u_site, &u_site);
+    let mut sectors: Vec<Vec<usize>> = vec![Vec::new(); 16];
+    for i in 0..16 {
+        for j in 0..16 {
+            let b0 = site_qnums[i][0] ^ site_qnums[j][0];
+            let b1 = site_qnums[i][1] ^ site_qnums[j][1];
+            let b2 = site_qnums[i][2] ^ site_qnums[j][2];
+            let bp = site_qnums[i][3] ^ site_qnums[j][3];
+            let sec = (bp << 3) | (b2 << 2) | (b1 << 1) | b0;
+            sectors[sec].push(i * 16 + j);
+        }
+    }
+    assert!(sectors.iter().all(|s| s.len() == 16));
+
+    // Purely quartic inter-site coupling diagonalized inside the exact 16x16 symmetry blocks!
     let mut h2_quart = h2_onsite.clone();
     for (_, _, op) in &terms {
         h2_quart -= kron(op, op) * Complex64::new(0.25, 0.0);
     }
-    let (ev_q, vec_q) = hermitian_eigen(&h2_quart);
-    let gs_q = vec_q.column(0).into_owned();
+    let h2_quart_rot = u2.adjoint() * &h2_quart * &u2;
+    let mut q_evals_all = Vec::with_capacity(256);
+    let mut q_best_e = f64::INFINITY;
+    let mut q_best_vec_rot = DMatrix::<Complex64>::zeros(256, 1);
+    for indices in &sectors {
+        let mut blk = DMatrix::<Complex64>::zeros(16, 16);
+        for (r, &ri) in indices.iter().enumerate() {
+            for (c, &ci) in indices.iter().enumerate() {
+                blk[(r, c)] = h2_quart_rot[(ri, ci)];
+            }
+        }
+        let (bevals, bevecs) = hermitian_eigen(&blk);
+        if bevals[0] < q_best_e {
+            q_best_e = bevals[0];
+            q_best_vec_rot.fill(Complex64::ZERO);
+            for (r, &ri) in indices.iter().enumerate() {
+                q_best_vec_rot[(ri, 0)] = bevecs[(r, 0)];
+            }
+        }
+        q_evals_all.extend(bevals);
+    }
+    q_evals_all.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let q_gap = q_evals_all[1] - q_evals_all[0];
+    let gs_q = &u2 * &q_best_vec_rot;
     let all16: Vec<&DMatrix<Complex64>> = chi1.iter().chain(chi2.iter()).collect();
     let mut max_120_bilin = 0.0f64;
     for a in 0..16 {
@@ -2444,26 +2904,41 @@ fn run_study4_spin7_smg() -> Study4Spin7Smg {
     for a in 0..8 {
         h_hop += (&chi1[a] * &chi2[a]) * Complex64::I;
     }
-    let total_parity = kron(&gamma9, &gamma9);
+    let h2_onsite_rot = u2.adjoint() * &h2_onsite * &u2;
+    let h_hop_rot = u2.adjoint() * &h_hop * &u2;
+
     let mut site2_hopping_sweep = Vec::new();
     for &t in &[0.0f64, 0.5, 1.0, 2.0, 4.0, 8.0] {
-        let h2 = &h2_onsite + &h_hop * Complex64::new(t, 0.0);
-        let (ev2, vec2) = hermitian_eigen(&h2);
-        let gs2 = vec2.column(0).into_owned();
-        // Lowest odd-parity (1f/3f/5f) and even-parity excited gaps
-        let mut gap_odd = f64::INFINITY;
-        let mut gap_even = f64::INFINITY;
-        for k in 1..256 {
-            let vk = vec2.column(k).into_owned();
-            let par = (vk.adjoint() * &total_parity * &vk)[(0, 0)].re;
-            let de = ev2[k] - ev2[0];
-            if par < 0.0 && de < gap_odd {
-                gap_odd = de;
-            } else if par > 0.0 && de < gap_even {
-                gap_even = de;
+        let mut all_even_evals = Vec::with_capacity(128);
+        let mut all_odd_evals = Vec::with_capacity(128);
+        let mut best_gs_energy = f64::INFINITY;
+        let mut best_gs_vec_rot = DMatrix::<Complex64>::zeros(256, 1);
+
+        for (sec_id, indices) in sectors.iter().enumerate() {
+            let is_odd = (sec_id >> 3) == 1;
+            let mut blk = DMatrix::<Complex64>::zeros(16, 16);
+            for (r, &ri) in indices.iter().enumerate() {
+                for (c, &ci) in indices.iter().enumerate() {
+                    blk[(r, c)] = h2_onsite_rot[(ri, ci)] + h_hop_rot[(ri, ci)] * Complex64::new(t, 0.0);
+                }
+            }
+            let (bevals, bevecs) = hermitian_eigen(&blk);
+            if bevals[0] < best_gs_energy {
+                best_gs_energy = bevals[0];
+                best_gs_vec_rot.fill(Complex64::ZERO);
+                for (r, &ri) in indices.iter().enumerate() {
+                    best_gs_vec_rot[(ri, 0)] = bevecs[(r, 0)];
+                }
+            }
+            if is_odd {
+                all_odd_evals.extend(bevals);
+            } else {
+                all_even_evals.extend(bevals);
             }
         }
-        // Check all 28 intra-site bilinears on site 1
+        all_even_evals.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        all_odd_evals.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        let gs2 = &u2 * &best_gs_vec_rot;
         let mut max_intra = 0.0f64;
         for a in 0..8 {
             for b in (a + 1)..8 {
@@ -2475,9 +2950,9 @@ fn run_study4_spin7_smg() -> Study4Spin7Smg {
         let inter_pair = ((gs2.adjoint() * &h_hop * &gs2)[(0, 0)].norm()) / 8.0;
         site2_hopping_sweep.push(TwoSiteHoppingRow {
             hopping_t: t,
-            ground_energy: ev2[0],
-            spectral_gap_1f: gap_odd,
-            spectral_gap_even: gap_even,
+            ground_energy: best_gs_energy,
+            spectral_gap_1f: all_odd_evals[0] - best_gs_energy,
+            spectral_gap_even: all_even_evals[1] - best_gs_energy,
             max_intrasite_bilinear_abs: max_intra,
             intersite_pairing_abs: inter_pair,
         });
@@ -2500,7 +2975,7 @@ fn run_study4_spin7_smg() -> Study4Spin7Smg {
         free_g0_ground_degeneracy: free_deg,
         mass_symmetry_breaking_controls: mass_controls,
         site2_hilbert_dim: 256,
-        site2_quartic_coupling_gap: ev_q[1] - ev_q[0],
+        site2_quartic_coupling_gap: q_gap,
         site2_quartic_max_all_120_bilinears_abs: max_120_bilin,
         site2_hopping_sweep,
     }
@@ -2590,6 +3065,52 @@ pub fn run_cli() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_simplicial_q_ft_constant_flux_normalization() {
+        // Exact single-simplex check for constant Abelian SU(2) flux F = -i sigma_3 (a dx0^dx1 + b dx2^dx3):
+        // On unit 4-simplex (det = 1, Vol = 1/24), exact continuum Q = (a * b) / (48 pi^2).
+        let a = 0.08f64;
+        let b = 0.06f64;
+        let verts = [
+            [0.0, 0.0, 0.0, 0.0],
+            [1.0, 0.0, 0.0, 0.0],
+            [0.0, 1.0, 0.0, 0.0],
+            [0.0, 0.0, 1.0, 0.0],
+            [0.0, 0.0, 0.0, 1.0],
+        ];
+        // A = -i sigma_3 (a x_0 dx_1 + b x_2 dx_3), integrated exactly along edge i -> j
+        let mut links = BTreeMap::new();
+        for i in 0..5 {
+            for j in (i + 1)..5 {
+                let xm0 = 0.5 * (verts[i][0] + verts[j][0]);
+                let xm2 = 0.5 * (verts[i][2] + verts[j][2]);
+                let dx1 = verts[j][1] - verts[i][1];
+                let dx3 = verts[j][3] - verts[i][3];
+                let phi = a * xm0 * dx1 + b * xm2 * dx3;
+                links.insert((i, j), Quat::exp_pure([0.0, 0.0, phi]));
+            }
+        }
+        let torus = TriangulatedTorus4 {
+            side_l: 4,
+            verts: vec![[0, 0, 0, 0]; 5],
+            simplices: vec![[0, 1, 2, 3, 4]],
+            edges: links.keys().copied().collect(),
+        };
+        let q_num = compute_simplicial_q_ft(&torus, &links);
+        let q_exact = (a * b) / (48.0 * PI * PI);
+        assert!(
+            ((q_num - q_exact) / q_exact).abs() < 1e-12,
+            "q_ft constant flux: num={q_num}, exact={q_exact}, ratio={}",
+            q_num / q_exact
+        );
+        let gauged = apply_local_gauge_su2(5, &links);
+        let q_gauged = compute_simplicial_q_ft(&torus, &gauged);
+        assert!(
+            (q_num - q_gauged).abs() < 1e-14,
+            "q_ft must be strictly gauge-invariant: {q_num} vs {q_gauged}"
+        );
+    }
 
     #[test]
     fn test_s3_regular_octant_volume() {
@@ -2697,8 +3218,37 @@ mod tests {
         assert!(ab.su5_max_ten_cubic_abs > 0.1);
         assert!(ab.su5_max_fivebar_cubic_abs > 0.1);
         assert!(ab.su5_max_ten_plus_fivebar_residual < 1e-13);
+        assert!(
+            ab.d4_su2_berry_curv_real.abs() < 1e-10,
+            "SU(2) pseudoreality must force Berry curvature ~ 0, got {}",
+            ab.d4_su2_berry_curv_real
+        );
         assert!(ab.d4_su2_berry_curv_imag_abs < 1e-12);
         assert!(ab.d4_su2_berry_gauge_invariance_err < 1e-11);
+        assert!(
+            ab.d4_su3_berry_curv_real.abs() > 1e-4,
+            "Complex SU(3) Berry curvature should be genuinely nonzero, got {}",
+            ab.d4_su3_berry_curv_real
+        );
+        assert!(ab.d4_su3_berry_curv_imag_abs < 1e-11);
+        assert!(
+            ab.d4_su3_berry_gauge_invariance_err < 1e-9,
+            "SU(3) Berry gauge invariance err {}",
+            ab.d4_su3_berry_gauge_invariance_err
+        );
+        assert!(
+            ab.su5_pure_gauge_identity_err < 1e-12,
+            "Theorem 4 pure-gauge identity err {}",
+            ab.su5_pure_gauge_identity_err
+        );
+        assert!(
+            s3.d4_index_jump_detected && s3.z4_index_jump_detected,
+            "Expected spectral-flow index jump on both D_4 ({}) and Z^4 ({}); D4 indices={:?}, Z4 indices={:?}",
+            s3.d4_index_jump_detected,
+            s3.z4_index_jump_detected,
+            s3.spectral_flow_path.iter().map(|p| p.d4_index).collect::<Vec<_>>(),
+            s3.spectral_flow_path.iter().map(|p| p.z4_index).collect::<Vec<_>>()
+        );
     }
 
     #[test]

@@ -1,0 +1,34 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Formulating non-Abelian gauge fields, linearized and simplicial gravity, and many-body entanglement dynamics on discrete four-dimensional root lattices tests whether algebraic conservation laws and continuum thermal behavior survive ultraviolet regularization without hidden instabilities. Three independent structural checkpoints must be passed simultaneously. First, pure $\mathrm{SU}(N)$ Yang-Mills theory on a compact spatial three-sphere exhibits a sharp large-$N$ deconfinement transition governed by the thermal Polyakov holonomy \cite{weiss1981,sundborg2000,aharony2004}, whose order depends critically on interacting multi-loop corrections \cite{aharony2005}. Second, discrete gravitational dynamics must preserve contracted Bianchi conservation under infinitesimal vertex displacements \cite{regge1961,rocek1984,christiansen2011}, maintain positive ghost-free kinetic energy for transverse-traceless spin-$2$ modes without triggering the Fierz-Pauli scalar ghost \cite{fierz1939}, and admit non-degenerate curved spin-foam saddle points at finite Barbero-Immirzi parameter \cite{engle2008,barrett2009,han2013} rather than collapsing into Barrett-Crane degeneracies \cite{barrett1998}. Third, the modular Hamiltonian $K_A = -\ln \rho_A$ of a spatial region should approximate a local geometric density in gapped phases \cite{bisognano1975,kliesch2014,dalmonte2018,kuwahara2020} while clearly demarcating where criticality and eigenstate thermalization destroy locality in two, three, and four spatial dimensions.
+
+Each of these problems becomes sharply computable when grounded on the regular $24$-cell and the root-lattice hierarchy $A_2 \subset D_3 \subset D_4$ \cite{coxeter1973,conway1999}. On the $24$-cell boundary $\partial C_{24} \cong S^3$, every cellular coboundary matrix has exact signed integer entries \cite{desbrun2005}, allowing exact spectral diagonalization of all $96$ edge $1$-forms and exact evaluation of all two-loop magnetic and electric Coulomb-gauge interaction vertices without ultraviolet divergences or stochastic noise. In linearized gravity, the fourth-order rotational isotropy of the $24$-root $D_4$ shell eliminates $O(k^2)$ directional dispersion errors that afflict hypercubic $\mathbb{Z}^4$ lattices, while explicit simplicial $4$-complexes allow exact verification of Schl{\"a}fli conservation, discrete Bianchi divergence, and coupled multi-hinge $\mathrm{SL}(2, \mathbb{C})$ saddle Hessians. In quantum many-body physics, comparing matched finite root-lattice clusters across $2\mathrm{D}$ $A_2$, $3\mathrm{D}$ $D_3$, and $4\mathrm{D}$ $D_4$ directly exposes how bulk coordination numbers $(6, 12, 24)$ control the linked-cluster locality radius.
+
+\begin{table}[tb]
+\centering
+\caption{Summary of the six machine-checked Lean~4 theorems and their paired deterministic Rust verification benchmarks across all three structural pillars, together with the explicit negative controls audited in each sector.}
+\label{tab:overview}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.45cm}>{\raggedright\arraybackslash}p{5.10cm}>{\raggedright\arraybackslash}p{5.35cm}@{}}
+\toprule
+Pillar & Certified algebraic theorems (Lean~4) & Deterministic benchmarks and negative controls \\
+\midrule
+Yang-Mills Polyakov ($\partial C_{24}$) &
+Thm.~\ref{thm:sun-color}: $\mathrm{SU}(N)$ color sum $N(N^2-1)$, $\mathrm{SU}(2)$ match, Landau-Ginzburg $a_c = b^2/(4c)$. \newline
+Thm.~\ref{thm:hodge-symanzik}: $23+73=96$ splitting, Symanzik additivity, ghost bound $1 + c_2 \lambda > 0$. &
+Exact $96\times 96$ $L_1$ diagonalization (8 coexact multiplets). Wilson vs Symanzik ($c_2=1/12$) temperature sweep, $N\in\{2,3,4,5,\infty\}$ scaling. Negative controls: $\mathrm{U}(1)$ ($0$), $g=0$ ($0$), $c_2 < -1/\lambda_{\max}$ ghost. \\[3pt]
+Regge-Bianchi and $\mathrm{SL}(2, \mathbb{C})$ EPRL &
+Thm.~\ref{thm:regge-bianchi}: Schl{\"a}fli-Bianchi duality $D^T G = 0$, $4\mathrm{D}$ $K_\mu G^{(1)}_{\mu\nu}=0$, $\Delta^4$ adjoint identity. \newline
+Thm.~\ref{thm:lichnerowicz-fp}: $D_4$ TT positivity and $\mathrm{O}(4)$ isotropy, exact Barnes-Rivers $\alpha=1$ ghost wall. &
+$1$-to-$5$ interior star ($D_{\mathrm{int}}^T H = 0$ flat vs $O(\varepsilon)$ curved). $D_4$ $O(k^4)$ vs $\mathbb{Z}^4$ $O(k^2)$ anisotropy. $\alpha \neq 1$ residue $-1/2$. Curved $\Delta_4^{(2h)}$ $\mathrm{SL}(2,\mathbb{C})$ EPRL Hessian vs Barrett-Crane and $\gamma \to 0$ degeneracy. \\[3pt]
+Higher-$D$ modular locality &
+Thm.~\ref{thm:bch-cluster}: BCH tail $\le C_0 \eta^{r-2}/(1-\eta)$, $O((g/\Delta)^2)$ suppression, $6:12:24$ scaling. \newline
+Thm.~\ref{thm:pauli-wall}: Exact $f_{\ge 3}^{\mathrm{Haar}}(n)$ ($n=4..7$), universal $\ge 63/85$ wall, $f_{\ge 3}=1$ witness. &
+Exact dense $N=9$ ($n_A=4$) and $N=10$ ($n_A=5$) Gibbs, $T=0$, gapless XXZ, and chaotic mid-spectrum diagonalization on $A_2$, $D_3$, $D_4$. Exact Parseval residual $< 6\times 10^{-14}$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:overview} organizes the paper into three coupled parts. Sections~\ref{sec:ym-hodge-polyakov} and~\ref{sec:ym-polyakov-benchmarks} develop the exact $\mathrm{SU}(N)$ color algebra, the $23+73=96$ Hodge decomposition of $\partial C_{24}$, and the exact two-loop thermal Polyakov effective potential under Wilson and Symanzik-improved actions \cite{symanzik1983}, clarifying the boundary between two-loop quadratic/cubic dynamics and three-loop continuum amplitudes. Sections~\ref{sec:regge-bianchi-lichnerowicz} and~\ref{sec:regge-eprl-benchmarks} prove discrete Schl{\"a}fli-Bianchi conservation, $D_4$ spin-$2$ Lichnerowicz positivity, and the exact Barnes-Rivers Fierz-Pauli determinant identity, paired with curved simplicial Bianchi residuals and multi-hinge $\mathrm{SL}(2, \mathbb{C})$ EPRL Hessian spectra. Section~\ref{sec:modular-higher-d} establishes the linked-cluster modular bounds and multi-qubit scrambling wall, verified through exact dense diagonalization across $2\mathrm{D}$ $A_2$, $3\mathrm{D}$ $D_3$, and $4\mathrm{D}$ $D_4$ clusters. Section~\ref{sec:discussion} synthesizes all verified boundaries and negative controls. All formal theorems compile in Lean~4 without axioms or unfinished proof steps, and all numerical tables reproduce verbatim from a deterministic Rust engine yielding SHA-256 payload digest {\footnotesize\texttt{0882619d69b9556356def8d80dd714c325762dfcee907f803bd1b2086cdd3566}}.
+\FloatBarrier

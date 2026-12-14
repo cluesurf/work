@@ -1,0 +1,180 @@
+\section{Non-Abelian Chern--Simons Transgression on the Four-Simplex}
+\label{sec:nonabelian-cs}
+
+Moving from Abelian to non-Abelian lattice gauge connections changes the algebraic mechanism of discrete Chern--Simons transgression in two distinct ways. First, the continuum curvature $F$ acquires a quadratic commutator term that forces a cubic Chern--Simons contribution with exact rational coefficient $2/3$ \cite{ChernSimons1974}. Second, on a triangulated four-manifold whose elementary cells are oriented $4$-simplices $\Delta^4 = [0, 1, 2, 3, 4]$, the Alexander--Whitney cup product is associative but fails graded commutativity at the cochain level \cite{Steenrod1947}. Establishing both the continuum transgression mechanism and the exact simplicial defect law isolates which cancellations survive discretization and which require vertex-order antisymmetrization.
+
+\subsection{Graded-Cyclic Differential Algebra and Cubic Necessity}
+
+Let $\Omega^{\bullet} = \bigoplus_{k=1}^{4} \Omega^{k}$ be a differential graded associative algebra over a commutative ring $R$ of characteristic zero, equipped with an associative wedge product $\wedge$, a differential $d$ of degree $+1$ satisfying $d^2 = 0$ and the graded Leibniz rule, and an $R$-linear scalar trace $\Tr : \Omega^{4} \to R$ obeying graded cyclicity
+\begin{equation}
+  \Tr(\alpha \wedge \beta) = (-1)^{pq} \Tr(\beta \wedge \alpha)
+  \qquad (\alpha \in \Omega^{p},\; \beta \in \Omega^{q},\; p + q = 4).
+  \label{eq:graded-cyclic}
+\end{equation}
+This axiomatization models matrix-valued differential forms $\Lambda^{\bullet}(M) \otimes M_n(\mathbb{C})$ without invoking any commutativity of the matrix algebra. For any connection $1$-form $A \in \Omega^{1}$, define its non-Abelian curvature $2$-form $F \in \Omega^{2}$ and one-parameter Chern--Simons $3$-form $\mathrm{CS}_c(A) \in \Omega^{3}$ by
+\begin{equation}
+  F = dA + A \wedge A,
+  \qquad
+  \mathrm{CS}_c(A) = A \wedge dA + c\, A \wedge A \wedge A.
+  \label{eq:curv-and-cs}
+\end{equation}
+
+\begin{theorem}[Non-Abelian Chern--Simons transgression and cubic necessity]
+\label{thm:nonabelian-cs}
+Let $(\Omega^{\bullet}, d, \wedge, \Tr)$ be a graded-cyclic differential graded associative algebra over a field $K$ of characteristic zero, and let $A \in \Omega^{1}$ have curvature $F = dA + A \wedge A$.
+\begin{enumerate}
+  \item The curvature satisfies the exact non-Abelian Bianchi identity
+  \begin{equation}
+    dF + A \wedge F - F \wedge A = 0.
+    \label{eq:bianchi}
+  \end{equation}
+  \item Graded cyclicity forces exact quartic vanishing and exact cubic differential reduction:
+  \begin{equation}
+    \Tr(A \wedge A \wedge A \wedge A) = 0,
+    \qquad
+    \Tr\!\bigl(d(A \wedge A \wedge A)\bigr) = 3 \Tr(dA \wedge A \wedge A).
+    \label{eq:quartic-and-cubic}
+  \end{equation}
+  \item For every parameter $c \in K$, the transgression defect satisfies
+  \begin{equation}
+    \Tr\!\bigl(d\,\mathrm{CS}_c(A)\bigr) - \Tr(F \wedge F)
+    = (3c - 2) \Tr(dA \wedge A \wedge A).
+    \label{eq:cs-defect-law}
+  \end{equation}
+  In particular, the unique parameter enforcing identical transgression for all connections is $c = 2/3$, giving both standard forms
+  \begin{equation}
+    \Tr\!\left(d\!\left(A \wedge dA + \frac{2}{3} A \wedge A \wedge A\right)\right)
+    = \Tr\!\left(d\!\left(A \wedge F - \frac{1}{3} A \wedge A \wedge A\right)\right)
+    = \Tr(F \wedge F).
+    \label{eq:cs-two-thirds}
+  \end{equation}
+  \item On the concrete $\mathfrak{su}(2)$ Pauli basis $T_a = -i \sigma_a / 2$ ($a = 1, 2, 3$) with $A = T_1\, dx_1 + T_2\, dx_2 + T_3\, dx_3$ and $dA = T_3\, dx_0 \wedge dx_3$, the $4$-form coefficient evaluates to
+  \begin{equation}
+    \Tr(T_1 T_2 T_3 - T_2 T_1 T_3) = -\frac{1}{2} \neq 0,
+    \qquad
+    \bigl(\Tr(d\,\mathrm{CS}_0(A)) - \Tr(F \wedge F)\bigr)_{0123} = +1 \neq 0,
+    \label{eq:pauli-cubic-necessity}
+  \end{equation}
+  proving that omitting the cubic term leaves a strictly nonvanishing non-Abelian defect.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Applying the graded Leibniz rule to $F = dA + A \wedge A$ gives
+\begin{equation}
+  dF = d^2 A + dA \wedge A - A \wedge dA = (F - A \wedge A) \wedge A - A \wedge (F - A \wedge A) = F \wedge A - A \wedge F,
+\end{equation}
+establishing \eqref{eq:bianchi}. Moving one factor of $A$ cyclically across the remaining three odd factors flips sign under \eqref{eq:graded-cyclic}, yielding $\Tr(A^4) = -\Tr(A^4)$ and hence $\Tr(A^4) = 0$ in characteristic zero. Likewise, applying the graded Leibniz rule to $A^3$ yields
+\begin{equation}
+  d(A \wedge A \wedge A) = dA \wedge A \wedge A - A \wedge dA \wedge A + A \wedge A \wedge dA,
+\end{equation}
+and moving $A$ cyclically past an odd $3$-form reverses the middle minus sign while moving $A \wedge A$ past an even $2$-form preserves the final plus sign, giving \eqref{eq:quartic-and-cubic}. Expanding $\Tr(F \wedge F)$ with $\Tr(A^4) = 0$ and $\Tr(A^2 \wedge dA) = \Tr(dA \wedge A^2)$ yields
+\begin{equation}
+  \Tr(F \wedge F) = \Tr(dA \wedge dA) + 2 \Tr(dA \wedge A \wedge A).
+\end{equation}
+Subtracting this from $\Tr(d\,\mathrm{CS}_c(A)) = \Tr(dA \wedge dA) + 3c \Tr(dA \wedge A \wedge A)$ gives \eqref{eq:cs-defect-law}, which vanishes identically at $c = 2/3$ and rewrites via $dA = F - A \wedge A$ into \eqref{eq:cs-two-thirds}. Direct trace evaluation on $T_a = -i\sigma_a / 2$ yields $[T_1, T_2] = T_3$ and $\Tr(T_3^2) = -1/2$, confirming \eqref{eq:pauli-cubic-necessity}.
+\end{proof}
+
+Equation~\eqref{eq:cs-defect-law} makes clear why Abelian lattice transgression identities cannot simply be copied into a non-Abelian gauge theory without modifying the $3$-cochain: every deviation from $c = 2/3$ leaves an $O(1)$ defect proportional to the Cartan $3$-form $\Tr(dA \wedge A^2)$.
+
+\subsection{Noncommutative Alexander--Whitney Cup Defect on \texorpdfstring{$\Delta^4$}{Delta4}}
+
+We now replace continuum differential forms by matrix-valued simplicial cochains on the oriented $4$-simplex $\Delta^4 = [0, 1, 2, 3, 4]$ arising from the barycentric subdivision of a regular $D_4$ $16$-cell. Let $A \in C^1(\Delta^4; M_n(\mathbb{C}))$ assign an $n \times n$ matrix $A_{ij}$ to each ordered edge $(i, j)$ ($0 \le i < j \le 4$), and denote the standard simplicial coboundary by $\delta_k$. The noncommutative Alexander--Whitney cup products evaluate on ordered sub-simplices via
+\begin{align}
+  (A \smile B)_{ijk} &= A_{ij} B_{jk},
+  &
+  (A \smile F)_{ijkl} &= A_{ij} F_{jkl},
+  \label{eq:nc-aw-1} \\
+  (A \smile A \smile A)_{ijkl} &= A_{ij} A_{jk} A_{kl},
+  &
+  (X \smile Y)_{01234} &= X_{012} Y_{234}.
+  \label{eq:nc-aw-2}
+\end{align}
+Setting the discrete non-Abelian curvature and Chern--Simons $3$-cochain to
+\begin{equation}
+  F_{\mathrm{disc}} = \delta_1 A + A \smile A,
+  \qquad
+  \mathrm{CS}_{\mathrm{disc}}(A) = A \smile \delta_1 A + \frac{2}{3}\, A \smile A \smile A,
+  \label{eq:disc-curv-cs}
+\end{equation}
+exposes an exact algebraic discrepancy with no Abelian counterpart.
+
+\begin{theorem}[Simplicial noncommutative Alexander--Whitney cup defect on $\Delta^4$]
+\label{thm:simplicial-aw}
+Let $n \ge 1$ and let $A \in C^1(\Delta^4; M_n(\mathbb{C}))$ be an arbitrary matrix-valued $1$-cochain.
+\begin{enumerate}
+  \item Even without commutativity, the Abelian-looking cup term obeys exact transgression while the cubic cochain expands into three distinct vertex positions:
+  \begin{align}
+    \delta_3(A \smile \delta_1 A)_{01234}
+    &= (\delta_1 A)_{012} (\delta_1 A)_{234},
+    \label{eq:aw-abelian-nc} \\
+    \delta_3(A \smile A \smile A)_{01234}
+    &= (\delta_1 A)_{012} A_{23} A_{34}
+       - A_{01} (\delta_1 A)_{123} A_{34}
+       + A_{01} A_{12} (\delta_1 A)_{234}.
+    \label{eq:aw-cubic-nc}
+  \end{align}
+  \item The exact matrix-valued transgression residual on $\Delta^4$ is
+  \begin{align}
+    \mathcal{R}_{\mathrm{AW}}(A)
+    &= \bigl(\delta_3\,\mathrm{CS}_{\mathrm{disc}}(A) - F_{\mathrm{disc}} \smile F_{\mathrm{disc}}\bigr)_{01234}
+    \nonumber \\
+    &= -\frac{1}{3} \Bigl(
+         (\delta_1 A)_{012} A_{23} A_{34}
+         + 2 A_{01} (\delta_1 A)_{123} A_{34}
+         + A_{01} A_{12} (\delta_1 A)_{234}
+       \Bigr)
+       - A_{01} A_{12} A_{23} A_{34}.
+    \label{eq:aw-exact-residual}
+  \end{align}
+  \item Under full $S_5$ vertex-order antisymmetrization of $\Tr(\mathcal{R}_{\mathrm{AW}}(A))$, the three $dA \wedge A^2$ positions carry graded-cyclic permutation weights $(+1, -1, +1)$ while the symmetrized quartic trace vanishes, canceling the leading $O(a^4)$ volume term identically:
+  \begin{equation}
+    \left(-\frac{1}{3}\right)(+1) + \left(-\frac{2}{3}\right)(-1) + \left(-\frac{1}{3}\right)(+1) = 0.
+    \label{eq:s5-cancel}
+  \end{equation}
+  \item Without $S_5$ antisymmetrization, the explicit $\mathfrak{su}(2)$ cochain assigning $(T_1, T_2, T_1, T_2)$ to the spine edges $(0,1)$, $(1,2)$, $(2,3)$, $(3,4)$ and $0$ to all six chords satisfies
+  \begin{equation}
+    \Tr\bigl(\mathcal{R}_{\mathrm{AW}}(A_{\mathrm{Pauli}})\bigr) = \frac{1}{8} \neq 0.
+    \label{eq:pauli-aw-witness}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Expanding $\delta_3$ over the five boundary tetrahedra of $\Delta^4$ cancels all interior chords pairwise in both \eqref{eq:aw-abelian-nc} and \eqref{eq:aw-cubic-nc} by noncommutative ring expansion without swapping matrix factors. Expanding the squared curvature gives
+\begin{equation}
+  (F_{\mathrm{disc}} \smile F_{\mathrm{disc}})_{01234}
+  = (\delta_1 A)_{012} (\delta_1 A)_{234}
+    + (\delta_1 A)_{012} A_{23} A_{34}
+    + A_{01} A_{12} (\delta_1 A)_{234}
+    + A_{01} A_{12} A_{23} A_{34}.
+\end{equation}
+Subtracting this from \eqref{eq:aw-abelian-nc} plus $\frac{2}{3}$ times \eqref{eq:aw-cubic-nc} yields \eqref{eq:aw-exact-residual} directly. For a smooth connection $A(x)$ at scale $a$, the three terms inside the parenthesis evaluate on triangles sharing different vertices of $\Delta^4$ and agree up to $O(a^5)$ gradients. Summing $\sgn(\pi)$ over $\pi \in S_5$ assigns relative signs $(+1, -1, +1)$ to the three placements of the $2$-cochain, yielding \eqref{eq:s5-cancel}. Finally, substituting $A_{\mathrm{Pauli}}$ gives $(\delta_1 A)_{012} = (\delta_1 A)_{123} = (\delta_1 A)_{234} = T_1 + T_2$, and evaluating the $2 \times 2$ trace yields \eqref{eq:pauli-aw-witness}.
+\end{proof}
+
+Theorem~\ref{thm:simplicial-aw} resolves a practical subtlety in simplicial gauge theory. On a single vertex ordering, the noncommutative Alexander--Whitney cup product cannot reproduce graded cyclicity, so even with the exact $2/3$ factor the residual remains $O(a^4)$ (matching the $4$-simplex volume) and is strictly nonzero on $A_{\mathrm{Pauli}}$. Summing with orientation signs over $S_5$ restores graded cyclicity at leading order and pushes the transgression residual down to $O(a^5)$ gradient corrections, provided the cubic $2/3$ coefficient is retained.
+
+\begin{table}[tb]
+\centering
+\caption{Simplicial non-Abelian Chern--Simons transgression residuals on $\Delta^4$ across spacings $a = 2^{-k}$ and rough scale $a = 1$ for canonical $\mathfrak{su}(2) \subset \mathfrak{su}(3) \subset \mathfrak{su}(5)$ embeddings, matching the exact $1/8 = 0.125$ Pauli witness and separating $O(a^5)$ $S_5$-symmetrized $c = 2/3$ scaling from both $O(a^4)$ controls.}
+\label{tab:study1-cs}
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Spacing $a$ & Single-order ($c = 2/3$) & $S_5$ control ($c = 0$) & $S_5$ cubic ($c = 2/3$) & $S_5$ affine ($c = 2/3$) \\
+\midrule
+$1.00000$ & $1.2221 \times 10^{-1}$ & $5.0628 \times 10^{-2}$ & $2.1042 \times 10^{-3}$ & $1.3333 \times 10^{-3}$ \\
+$0.50000$ & $4.9143 \times 10^{-3}$ & $2.4396 \times 10^{-3}$ & $2.9114 \times 10^{-5}$ & $2.4036 \times 10^{-5}$ \\
+$0.25000$ & $2.5061 \times 10^{-4}$ & $1.3413 \times 10^{-4}$ & $6.2107 \times 10^{-7}$ & $5.6789 \times 10^{-7}$ \\
+$0.12500$ & $1.4222 \times 10^{-5}$ & $7.8739 \times 10^{-6}$ & $1.6218 \times 10^{-8}$ & $1.5521 \times 10^{-8}$ \\
+$0.06250$ & $8.4812 \times 10^{-7}$ & $4.7717 \times 10^{-7}$ & $4.6497 \times 10^{-10}$ & $4.5490 \times 10^{-10}$ \\
+$0.03125$ & $5.1796 \times 10^{-8}$ & $2.9371 \times 10^{-8}$ & $1.3932 \times 10^{-11}$ & $1.3780 \times 10^{-11}$ \\
+\midrule
+Fitted slope ($a \le 0.25$) & $4.033$ & $4.022$ & $5.061$ & $5.045$ \\
+Rough $a = 1$ residual & $4.8847 \times 10^{-1}$ & $1.6938 \times 10^{-1}$ & $8.5884 \times 10^{-3}$ & n/a \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Numerical audits across $\SU(2)$, $\SU(3)$, and $\SU(5)$ confirm every prediction of Theorems~\ref{thm:nonabelian-cs} and \ref{thm:simplicial-aw}. At the continuum differential-algebra level, the non-Abelian Bianchi Frobenius residual, quartic trace $|\Tr(A^4)|$, and transgression defect at $c = 2/3$ all vanish identically ($0.0$), whereas $c = 0$, $c = 1/3$, and $c = 1$ yield exact defects $+1.0$, $+0.5$, and $-0.5$ matching $(3c - 2)\Tr(dA \wedge A^2)$ with $\Tr(dA \wedge A^2) = -0.5$. On the $4$-simplex, the Pauli cochain evaluates to $0.125$ with zero discrepancy against \eqref{eq:pauli-aw-witness}. Table~\ref{tab:study1-cs} lists the smooth spacing sweep $a = 2^{-k}$ ($k = 0, \dots, 5$) on a curved non-Abelian connection embedded consistently across $\SU(2)$, $\SU(3)$, and $\SU(5)$ (yielding identical trace residuals across the three groups under the canonical $\mathfrak{su}(2)$ embedding). Removing either $S_5$ antisymmetrization (fitted slope $4.033$) or the cubic $2/3$ term (fitted slope $4.022$) stalls the residual at $O(a^4)$, whereas keeping both yields clean $O(a^5)$ convergence (slope $5.061$ on curved fields and $5.045$ on affine fields) and reduces the residual at $a = 1/32$ by more than three orders of magnitude ($1.3932 \times 10^{-11}$ versus $5.1796 \times 10^{-8}$). Even on a rough $a = 1$ field, $S_5$-symmetrized $c = 2/3$ cuts the defect to $8.5884 \times 10^{-3}$, a $56.9\times$ reduction relative to single-ordering AW ($4.8847 \times 10^{-1}$) and a $19.7\times$ reduction relative to $c = 0$ ($1.6938 \times 10^{-1}$).
+\FloatBarrier

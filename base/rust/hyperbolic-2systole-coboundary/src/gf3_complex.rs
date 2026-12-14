@@ -393,20 +393,31 @@ pub fn audit_homology_distance_gf3(
         }
     }
 
-    // Exhaustive weight-w scan up to min(max_weight_scan, upper - 1).
+    // Exhaustive weight-w scan up to min(max_weight_scan, upper - 1) using incremental sparse columns!
     let scan_cap = max_weight_scan.min(upper.saturating_sub(1));
+    let mut sparse_cols: Vec<Vec<(usize, u8)>> = vec![Vec::new(); n];
+    for c in 0..n {
+        for r in 0..check_matrix.rows {
+            let val = check_matrix.get(r, c);
+            if val != 0 {
+                sparse_cols[c].push((r, val));
+            }
+        }
+    }
     let mut found_exact_at: Option<usize> = None;
     let mut v = vec![0u8; n];
+    let mut syn = vec![0u8; check_matrix.rows];
     'weight_loop: for target_w in 1..=scan_cap {
-        // Recursive DFS over subsets of size target_w with first nonzero entry = 1.
-        if search_nontrivial_cycle_weight(
-            check_matrix,
+        if search_nontrivial_cycle_weight_sparse(
+            &sparse_cols,
             &stab_rref,
             &stab_pivots,
             target_w,
             0,
             0,
+            0,
             &mut v,
+            &mut syn,
         ) {
             found_exact_at = Some(target_w);
             break 'weight_loop;
@@ -439,21 +450,20 @@ pub fn audit_homology_distance_gf3(
     }
 }
 
-fn search_nontrivial_cycle_weight(
-    check_matrix: &MatGf3,
+#[allow(clippy::too_many_arguments)]
+fn search_nontrivial_cycle_weight_sparse(
+    sparse_cols: &[Vec<(usize, u8)>],
     stab_rref: &MatGf3,
     stab_pivots: &[usize],
     target_w: usize,
     start_idx: usize,
     placed: usize,
+    syn_nz: usize,
     v: &mut [u8],
+    syn: &mut [u8],
 ) -> bool {
     if placed == target_w {
-        let syn = check_matrix.mul_vec(v);
-        if syn.iter().all(|&x| x == 0) && !in_row_space_rref(stab_rref, stab_pivots, v) {
-            return true;
-        }
-        return false;
+        return syn_nz == 0 && !in_row_space_rref(stab_rref, stab_pivots, v);
     }
     let n = v.len();
     let remaining = target_w - placed;
@@ -462,19 +472,44 @@ fn search_nontrivial_cycle_weight(
     }
     let vals: &[u8] = if placed == 0 { &[1] } else { &[1, 2] };
     for idx in start_idx..=(n - remaining) {
+        let col = &sparse_cols[idx];
+        // Quick pruning when 1 step remains: if remaining single column can't cancel `syn_nz`, skip!
+        if remaining == 1 && col.len() != syn_nz {
+            continue;
+        }
         for &val in vals {
             v[idx] = val;
-            if search_nontrivial_cycle_weight(
-                check_matrix,
+            let mut next_nz = syn_nz;
+            for &(r, cv) in col {
+                let old = syn[r];
+                let nv = (old + val * cv) % 3;
+                if old == 0 && nv != 0 {
+                    next_nz += 1;
+                } else if old != 0 && nv == 0 {
+                    next_nz -= 1;
+                }
+                syn[r] = nv;
+            }
+            if search_nontrivial_cycle_weight_sparse(
+                sparse_cols,
                 stab_rref,
                 stab_pivots,
                 target_w,
                 idx + 1,
                 placed + 1,
+                next_nz,
                 v,
+                syn,
             ) {
+                // Restore before returning
+                for &(r, cv) in col {
+                    syn[r] = (syn[r] + (3 - val) * cv) % 3;
+                }
                 v[idx] = 0;
                 return true;
+            }
+            for &(r, cv) in col {
+                syn[r] = (syn[r] + (3 - val) * cv) % 3;
             }
         }
         v[idx] = 0;

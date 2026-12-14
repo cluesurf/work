@@ -425,11 +425,13 @@ fn build_d4_magnetic_strip_hessian(
     assert_eq!(canon_tris.len(), 32, "D_4 must have exactly 32 unique triangles per site");
 
     let mut h = vec![C64::new(0.0, 0.0); n_dof * n_dof];
-    // Exact continuum-matched normalizations on D_4 matching |q|^2 dispersion of Z^4 in BOTH sectors:
-    //   - Transverse plaquette curl C^* C has sum_{Delta} |det|^2 / sum_d (e . r_d)^2 = 16 / 6 = 8 / 3,
-    //     so norm_d4_plaq = 3 / 8 matches 1.0 * |q|^2 exactly!
-    //   - Longitudinal gauge divergence G^* G has sum_d (q . r_d)^2 = 6 |q|^2, so norm_d4_gf = 1 / 6!
-    let norm_d4_plaq = 3.0 / 8.0;
+    // Exact continuum-matched normalizations on D_4 matching 1.0 * |q|^2 dispersion of Z^4 in BOTH sectors:
+    //   - Each of the 16 (0,1)-active D_4 triangles has projected area 1/2, so
+    //     sum_{Delta} |curl_Delta(psi)|^2 = 16 * (1/4) |q|^2 = 4 |q|^2, divided by ||psi||^2 = 6 -> (2/3) |q|^2;
+    //     therefore norm_d4_plaq = 3 / 2 matches 1.0 * |q|^2 and continuum spin-1 Landau ratio -B exactly!
+    //   - Longitudinal gauge divergence G^* G has |G psi|^2 / ||psi||^2 = 36 / 6 |q|^2 = 6 |q|^2,
+    //     so norm_d4_gf = 1 / 6 matches 1.0 * |q|^2 exactly!
+    let norm_d4_plaq = 3.0 / 2.0;
     let norm_d4_gf = 1.0 / 6.0;
 
     // Also verify exact nonlinear SU(2) Wilson EOM residual D_cov^* F_bg = 0 at every link (s, d)!
@@ -728,7 +730,7 @@ fn build_d4_2pow4_cell_hessian(eps: f64, k: [f64; 4], alpha_gf: f64) -> Vec<C64>
     }
 
     let mut h = vec![C64::new(0.0, 0.0); n_dof * n_dof];
-    let norm_d4_plaq = 3.0 / 8.0;
+    let norm_d4_plaq = 3.0 / 2.0;
     let norm_d4_gf = 1.0 / 6.0;
 
     for s in 0..n_sites {
@@ -927,18 +929,21 @@ pub struct BlockedCellCoercivityRow {
     pub field_strength_eps: f64,
     pub d4_fluct_min_eig_over_bz: f64,
     pub d4_fluct_min_eig_k0: f64,
-    pub d4_schur_acoustic_eig_nonzero_k: Option<f64>,
-    pub d4_analytic_lower_bound: f64,
+    pub d4_schur_acoustic_eig_matched_q: Option<f64>,
+    pub d4_empirical_12pt_lower_bound: f64,
     pub d4_strictly_coercive: bool,
     pub z4_fluct_min_eig_over_bz: f64,
     pub z4_fluct_min_eig_k0: f64,
-    pub z4_schur_acoustic_eig_nonzero_k: Option<f64>,
-    pub z4_analytic_lower_bound: f64,
+    pub z4_schur_acoustic_eig_matched_q: Option<f64>,
+    pub z4_empirical_12pt_lower_bound: f64,
     pub z4_strictly_coercive: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct BalabanCoercivityReport {
+    pub blocked_cell_background_type: String,
+    pub matched_acoustic_probe_q: [f64; 4],
+    pub matched_acoustic_probe_q_norm_sq: f64,
     pub d4_2pow4_dof: usize,
     pub d4_2pow4_fluct_dof: usize,
     pub z4_2pow4_dof: usize,
@@ -946,10 +951,10 @@ pub struct BalabanCoercivityReport {
     pub bz_momentum_points_tested: usize,
     pub d4_flat_coercivity_floor_c0: f64,
     pub z4_flat_coercivity_floor_c0: f64,
-    pub d4_perturbation_slope_c_bg: f64,
-    pub z4_perturbation_slope_c_bg: f64,
-    pub d4_certified_analytic_eps_threshold: f64,
-    pub z4_certified_analytic_eps_threshold: f64,
+    pub d4_empirical_perturbation_slope_c_bg: f64,
+    pub z4_empirical_perturbation_slope_c_bg: f64,
+    pub d4_empirical_12pt_eps_threshold: f64,
+    pub z4_empirical_12pt_eps_threshold: f64,
     pub d4_broken_gauge_alpha0_min_eig: f64,
     pub z4_broken_gauge_alpha0_min_eig: f64,
     pub d4_large_field_instability_eps: f64,
@@ -961,9 +966,23 @@ pub struct BalabanCoercivityReport {
     pub all_small_field_coercive_and_controls_verified: bool,
 }
 
+/// Converts a physical Euclidean momentum `q in R^4` into the exact `2^4`-cell Bloch phase vector
+/// `k_mu = 2 * (q . b_mu)` on `D_4` (`b_mu` = `D4_BASIS[mu]`) and `k_mu = 2 * q_mu` on `Z^4`.
+pub fn euclidean_q_to_d4_2cell_bloch(q: [f64; 4]) -> [f64; 4] {
+    let mut k = [0.0f64; 4];
+    for mu in 0..4 {
+        let mut dot = 0.0;
+        for a in 0..4 {
+            dot += q[a] * (D4_BASIS[mu][a] as f64);
+        }
+        k[mu] = 2.0 * dot;
+    }
+    k
+}
+
 pub fn run_balaban_coercivity_audit(smoke: bool) -> BalabanCoercivityReport {
-    // Canonical 4D Brillouin zone sampling grid covering k = 0, acoustic, edge, face,
-    // body-diagonal, and generic non-symmetric interior Bloch modes.
+    // Canonical 4D Brillouin zone sampling grid (12 points in full mode, including k = 0,
+    // acoustic, edge, face, body-diagonal, and generic non-symmetric interior Bloch modes).
     let bz_points: Vec<[f64; 4]> = if smoke {
         vec![
             [0.0, 0.0, 0.0, 0.0],
@@ -989,7 +1008,11 @@ pub fn run_balaban_coercivity_audit(smoke: bool) -> BalabanCoercivityReport {
             [0.7, 1.3, 2.1, 2.7],
         ]
     };
-    let acoustic_probe_k = [0.5, 0.3, 0.2, 0.1];
+    // Physical Euclidean momentum q matched identically between D_4 and Z^4 for the acoustic Schur probe!
+    let probe_q = [0.25f64, 0.15, 0.10, 0.05];
+    let probe_q_sq = probe_q.iter().map(|x| x * x).sum::<f64>();
+    let probe_k_z4 = [2.0 * probe_q[0], 2.0 * probe_q[1], 2.0 * probe_q[2], 2.0 * probe_q[3]];
+    let probe_k_d4 = euclidean_q_to_d4_2cell_bloch(probe_q);
     let single_block: Vec<Vec<usize>> = vec![(0..16).collect()];
 
     // 1. Flat background (eps = 0) coercivity floors c_0 and broken-gauge (alpha_gf = 0) zero modes.
@@ -1009,12 +1032,12 @@ pub fn run_balaban_coercivity_audit(smoke: bool) -> BalabanCoercivityReport {
         z4_h0_cache.push(h_z4);
     }
 
-    let d4_broken_h = build_d4_2pow4_cell_hessian(0.0, [0.5, 0.3, 0.2, 0.1], 0.0);
+    let d4_broken_h = build_d4_2pow4_cell_hessian(0.0, probe_k_d4, 0.0);
     let d4_broken_min = hermitian_eigenvalues(192, &d4_broken_h)[0];
-    let z4_broken_h = build_z4_2pow4_cell_hessian(0.0, [0.5, 0.3, 0.2, 0.1], 0.0);
+    let z4_broken_h = build_z4_2pow4_cell_hessian(0.0, probe_k_z4, 0.0);
     let z4_broken_min = hermitian_eigenvalues(64, &z4_broken_h)[0];
 
-    // Measure worst-case perturbation operator slope C_bg = max_{k, eps in [0.05, 0.60]} ||Delta H_ff|| / eps.
+    // Empirical 12-point BZ perturbation operator slope C_bg = max_{k in grid, eps in [0.05, 0.60]} ||Delta H_ff|| / eps.
     let mut d4_c_bg = 0.0f64;
     let mut z4_c_bg = 0.0f64;
     for &eps in &[0.05f64, 0.20, 0.40, 0.60] {
@@ -1028,7 +1051,8 @@ pub fn run_balaban_coercivity_audit(smoke: bool) -> BalabanCoercivityReport {
     let d4_eps_cert = d4_c0 / d4_c_bg;
     let z4_eps_cert = z4_c0 / z4_c_bg;
 
-    // 2. Continuous eps scan across [0.00, 0.60] + large-field paramagnetic instability controls.
+    // 2. Continuous eps scan across [0.00, 0.60] + large-field paramagnetic instability controls
+    //    on the periodic staggered zero-net-flux (+eps, -eps) 2^4 blocked cell.
     let eps_list: &[f64] = &[0.00, 0.05, 0.10, 0.20, 0.30, 0.45, 0.60, 1.20, 2.20];
     let mut blocked_rows = Vec::with_capacity(eps_list.len());
     for &eps in eps_list {
@@ -1048,28 +1072,27 @@ pub fn run_balaban_coercivity_audit(smoke: bool) -> BalabanCoercivityReport {
             d4_min_bz = d4_min_bz.min(ff_d4);
             z4_min_bz = z4_min_bz.min(ff_z4);
         }
-        let h_d4_ac = build_d4_2pow4_cell_hessian(eps, acoustic_probe_k, 1.0);
+        let h_d4_ac = build_d4_2pow4_cell_hessian(eps, probe_k_d4, 1.0);
         let (ff_d4_ac, schur_d4_ac, _) = balaban_block_schur_audit(&h_d4_ac, 16, 12, &single_block);
-        let h_z4_ac = build_z4_2pow4_cell_hessian(eps, acoustic_probe_k, 1.0);
+        let h_z4_ac = build_z4_2pow4_cell_hessian(eps, probe_k_z4, 1.0);
         let (ff_z4_ac, schur_z4_ac, _) = balaban_block_schur_audit(&h_z4_ac, 16, 4, &single_block);
 
         blocked_rows.push(BlockedCellCoercivityRow {
             field_strength_eps: eps,
             d4_fluct_min_eig_over_bz: d4_min_bz,
             d4_fluct_min_eig_k0: d4_k0,
-            d4_schur_acoustic_eig_nonzero_k: if ff_d4_ac > 1e-9 { Some(schur_d4_ac) } else { None },
-            d4_analytic_lower_bound: d4_c0 - d4_c_bg * eps,
+            d4_schur_acoustic_eig_matched_q: if ff_d4_ac > 1e-9 { Some(schur_d4_ac) } else { None },
+            d4_empirical_12pt_lower_bound: d4_c0 - d4_c_bg * eps,
             d4_strictly_coercive: d4_min_bz > 0.0,
             z4_fluct_min_eig_over_bz: z4_min_bz,
             z4_fluct_min_eig_k0: z4_k0,
-            z4_schur_acoustic_eig_nonzero_k: if ff_z4_ac > 1e-9 { Some(schur_z4_ac) } else { None },
-            z4_analytic_lower_bound: z4_c0 - z4_c_bg * eps,
+            z4_schur_acoustic_eig_matched_q: if ff_z4_ac > 1e-9 { Some(schur_z4_ac) } else { None },
+            z4_empirical_12pt_lower_bound: z4_c0 - z4_c_bg * eps,
             z4_strictly_coercive: z4_min_bz > 0.0,
         });
     }
 
-    // Dedicated large-field paramagnetic instability witness where cos(Phi/2) flips negative /
-    // paramagnetic curvature overcomes lattice kinetic floor: eps = 2.6 on D_4 and eps = 2.6 on Z^4.
+    // Dedicated large-field paramagnetic instability witness: eps = 2.6 on D_4 and Z^4.
     let d4_instab_eps = 2.60f64;
     let h_d4_instab = build_d4_2pow4_cell_hessian(d4_instab_eps, [0.0; 4], 1.0);
     let (d4_instab_min, _, _) = balaban_block_schur_audit(&h_d4_instab, 16, 12, &single_block);
@@ -1079,12 +1102,12 @@ pub fn run_balaban_coercivity_audit(smoke: bool) -> BalabanCoercivityReport {
     let (z4_instab_min, _, _) = balaban_block_schur_audit(&h_z4_instab, 16, 4, &single_block);
 
     // 3. Exact nonlinear SU(2) Wilson EOM Magnetic-Bloch Torus audit (D_cov^* F_bg = 0 to 1e-14!).
-    // Compare L_0 in {4, 6, 8, 12, 16} (eps = 2 pi / L_0 from 1.57 down to 0.39) plus flat eps = 0.
     let strip_specs: &[(usize, f64)] = if smoke {
         &[(8, 0.0), (12, 2.0 * PI / 12.0), (8, 2.0 * PI / 8.0), (4, 2.0 * PI / 4.0)]
     } else {
         &[
             (12, 0.0),
+            (24, 2.0 * PI / 24.0),
             (16, 2.0 * PI / 16.0),
             (12, 2.0 * PI / 12.0),
             (10, 2.0 * PI / 10.0),
@@ -1102,8 +1125,6 @@ pub fn run_balaban_coercivity_audit(smoke: bool) -> BalabanCoercivityReport {
     let mut strip_rows = Vec::new();
     for &(l0, eps) in strip_specs {
         let blocks: Vec<Vec<usize>> = (0..(l0 / 2)).map(|b| vec![2 * b, 2 * b + 1]).collect();
-        // D_4 strip: at alpha_gf = 0, count exact gauge zero modes (|eig| < 1e-10) while noting
-        // that for eps > 0 the lowest eigenvalue is the negative Nielsen-Olesen tachyon below 0!
         let (h_d4_a0, nd_d4, eom_d4) = build_d4_magnetic_strip_hessian(l0, eps, [0.0; 4], 0.0);
         let eigs_d4_a0 = hermitian_eigenvalues(nd_d4, &h_d4_a0);
         let broken_d4 = eigs_d4_a0.iter().map(|x| x.abs()).fold(f64::INFINITY, f64::min);
@@ -1133,7 +1154,6 @@ pub fn run_balaban_coercivity_audit(smoke: bool) -> BalabanCoercivityReport {
             strictly_coercive_on_fluct_subspace: min_ff_d4 > 0.0,
         });
 
-        // Z^4 strip
         let (h_z4_a0, nd_z4, eom_z4) = build_z4_magnetic_strip_hessian(l0, eps, [0.0; 4], 0.0);
         let eigs_z4_a0 = hermitian_eigenvalues(nd_z4, &h_z4_a0);
         let broken_z4 = eigs_z4_a0.iter().map(|x| x.abs()).fold(f64::INFINITY, f64::min);
@@ -1170,8 +1190,8 @@ pub fn run_balaban_coercivity_audit(smoke: bool) -> BalabanCoercivityReport {
         .all(|r| {
             r.d4_strictly_coercive
                 && r.z4_strictly_coercive
-                && r.d4_fluct_min_eig_over_bz + 1e-9 >= r.d4_analytic_lower_bound
-                && r.z4_fluct_min_eig_over_bz + 1e-9 >= r.z4_analytic_lower_bound
+                && r.d4_fluct_min_eig_over_bz + 1e-9 >= r.d4_empirical_12pt_lower_bound
+                && r.z4_fluct_min_eig_over_bz + 1e-9 >= r.z4_empirical_12pt_lower_bound
         });
     let controls_ok = d4_broken_min.abs() < 1e-11
         && z4_broken_min.abs() < 1e-11
@@ -1180,6 +1200,11 @@ pub fn run_balaban_coercivity_audit(smoke: bool) -> BalabanCoercivityReport {
         && strip_rows.iter().all(|r| r.max_nonlinear_eom_residual < 1e-12);
 
     BalabanCoercivityReport {
+        blocked_cell_background_type:
+            "periodic staggered zero-net-flux (+eps, -eps) dipole curvature probe on 2^4 cell"
+                .to_string(),
+        matched_acoustic_probe_q: probe_q,
+        matched_acoustic_probe_q_norm_sq: probe_q_sq,
         d4_2pow4_dof: 192,
         d4_2pow4_fluct_dof: 180,
         z4_2pow4_dof: 64,
@@ -1187,10 +1212,10 @@ pub fn run_balaban_coercivity_audit(smoke: bool) -> BalabanCoercivityReport {
         bz_momentum_points_tested: bz_points.len(),
         d4_flat_coercivity_floor_c0: d4_c0,
         z4_flat_coercivity_floor_c0: z4_c0,
-        d4_perturbation_slope_c_bg: d4_c_bg,
-        z4_perturbation_slope_c_bg: z4_c_bg,
-        d4_certified_analytic_eps_threshold: d4_eps_cert,
-        z4_certified_analytic_eps_threshold: z4_eps_cert,
+        d4_empirical_perturbation_slope_c_bg: d4_c_bg,
+        z4_empirical_perturbation_slope_c_bg: z4_c_bg,
+        d4_empirical_12pt_eps_threshold: d4_eps_cert,
+        z4_empirical_12pt_eps_threshold: z4_eps_cert,
         d4_broken_gauge_alpha0_min_eig: d4_broken_min,
         z4_broken_gauge_alpha0_min_eig: z4_broken_min,
         d4_large_field_instability_eps: d4_instab_eps,
@@ -1200,5 +1225,77 @@ pub fn run_balaban_coercivity_audit(smoke: bool) -> BalabanCoercivityReport {
         blocked_cell_rows: blocked_rows,
         magnetic_strip_eom_rows: strip_rows,
         all_small_field_coercive_and_controls_verified: small_ok && controls_ok,
+    }
+}
+
+#[cfg(test)]
+mod continuum_normalization_tests {
+    use super::*;
+
+    /// Verifies C1: at small Euclidean momentum `q = (1e-3, 0, 0, 0)`, BOTH transverse AND
+    /// longitudinal `D_4` acoustic eigenvalues match `1.0 * |q|^2 + O(|q|^4)` identically to `Z^4`
+    /// (fixing the 4x normalization error `norm_d4_plaq = 3/2`), AND as `L_0 -> infinity` the
+    /// lowest spin-1 Landau level ratio `lambda_min / (-eps)` converges to `1.0` on BOTH `D_4` and `Z^4`.
+    #[test]
+    fn test_d4_continuum_dispersion_and_universal_nielsen_olesen_landau_limit() {
+        let q = [1e-3f64, 0.0, 0.0, 0.0];
+        let q2 = q[0] * q[0];
+        let k_d4 = euclidean_q_to_d4_2cell_bloch(q);
+        let k_z4 = [2.0 * q[0], 0.0, 0.0, 0.0];
+
+        // 1. Feynman gauge (alpha_gf = 1.0): all 4 acoustic polarizations must equal 1.0 * |q|^2!
+        let h_d4_1 = build_d4_2pow4_cell_hessian(0.0, k_d4, 1.0);
+        let eigs_d4_1 = hermitian_eigenvalues(192, &h_d4_1);
+        let h_z4_1 = build_z4_2pow4_cell_hessian(0.0, k_z4, 1.0);
+        let eigs_z4_1 = hermitian_eigenvalues(64, &h_z4_1);
+        for mode in 0..4 {
+            assert!(
+                (eigs_d4_1[mode] / q2 - 1.0).abs() < 1e-4,
+                "D_4 Feynman acoustic mode {mode} mismatch: ratio={}",
+                eigs_d4_1[mode] / q2
+            );
+            assert!(
+                (eigs_z4_1[mode] / q2 - 1.0).abs() < 1e-4,
+                "Z^4 Feynman acoustic mode {mode} mismatch: ratio={}",
+                eigs_z4_1[mode] / q2
+            );
+        }
+
+        // 2. Separate transverse vs longitudinal check (alpha_gf = 2.0): 3 transverse at 1.0 |q|^2,
+        //    1 longitudinal at 2.0 |q|^2!
+        let h_d4_2 = build_d4_2pow4_cell_hessian(0.0, k_d4, 2.0);
+        let eigs_d4_2 = hermitian_eigenvalues(192, &h_d4_2);
+        for mode in 0..3 {
+            assert!(
+                (eigs_d4_2[mode] / q2 - 1.0).abs() < 1e-4,
+                "D_4 transverse mode {mode} must stay 1.0*|q|^2 at alpha_gf=2: ratio={}",
+                eigs_d4_2[mode] / q2
+            );
+        }
+        assert!(
+            (eigs_d4_2[3] / q2 - 2.0).abs() < 1e-4,
+            "D_4 longitudinal mode must scale to 2.0*|q|^2 at alpha_gf=2: ratio={}",
+            eigs_d4_2[3] / q2
+        );
+
+        // 3. Universal continuum spin-1 Nielsen-Olesen lowest Landau level ratio lambda_min / (-eps) -> 1.0!
+        let mut prev_d4_err = f64::INFINITY;
+        let mut prev_z4_err = f64::INFINITY;
+        for &l0 in &[12usize, 16, 24, 32] {
+            let eps = 2.0 * PI / (l0 as f64);
+            let (hd, nd, eom_d) = build_d4_magnetic_strip_hessian(l0, eps, [0.0; 4], 1.0);
+            let (hz, nz, eom_z) = build_z4_magnetic_strip_hessian(l0, eps, [0.0; 4], 1.0);
+            assert!(eom_d < 1e-12 && eom_z < 1e-12);
+            let ratio_d4 = hermitian_eigenvalues(nd, &hd)[0] / (-eps);
+            let ratio_z4 = hermitian_eigenvalues(nz, &hz)[0] / (-eps);
+            let err_d4 = (ratio_d4 - 1.0).abs();
+            let err_z4 = (ratio_z4 - 1.0).abs();
+            assert!(err_d4 < prev_d4_err, "D_4 Landau ratio must converge to 1.0 as L_0 grows: {ratio_d4}");
+            assert!(err_z4 < prev_z4_err, "Z^4 Landau ratio must converge to 1.0 as L_0 grows: {ratio_z4}");
+            prev_d4_err = err_d4;
+            prev_z4_err = err_z4;
+        }
+        assert!(prev_d4_err < 0.025, "D_4 L_0=32 Landau ratio error too large: {prev_d4_err}");
+        assert!(prev_z4_err < 0.025, "Z^4 L_0=32 Landau ratio error too large: {prev_z4_err}");
     }
 }

@@ -25,19 +25,18 @@ c_n(\beta) = (n+1)\,\frac{I_{n+1}(\beta)}{\beta/2},
 \]
 so that the normalized character coefficient is simply $c_n(\beta) / c_0(\beta) = (n+1)\, u_n(\beta)$ with $u_0(\beta) = 1$.
 
+\needspace{4\baselineskip}
 \begin{theorem}[Product $\SU(2)$ Haar Orthogonality and Envelopes]\label{thm:multilink-haar}
 The following integration and analytic results hold without axioms:
 \begin{enumerate}
 \item \emph{Exact $k$-link product Weyl normalization and all-spin character orthogonality.} For every $k \in \mathbb{N}$ and all multi-indices $m, n \in \mathbb{N}^k$,
-\[
-\left(\frac{2}{\pi}\right)^k \int_{(0,\pi]^k} \left(\prod_{j=1}^{k} \sin^2\theta_j\right) d\lambda_{(0,\pi]}^{\otimes k}(\theta) = 1,
-\]
-\[
+\begin{align*}
+\left(\frac{2}{\pi}\right)^k \int_{(0,\pi]^k} \left(\textstyle\prod_{j=1}^{k} \sin^2\theta_j\right) d\lambda_{(0,\pi]}^{\otimes k}(\theta) &= 1, \\
 \left(\frac{2}{\pi}\right)^k \int_{(0,\pi]^k}
-  \left(\prod_{j=1}^{k} \chi_{m_j/2}(\theta_j)\,\chi_{n_j/2}(\theta_j)\,\sin^2\theta_j\right)
+  \left(\textstyle\prod_{j=1}^{k} \chi_{m_j/2}(\theta_j)\,\chi_{n_j/2}(\theta_j)\,\sin^2\theta_j\right)
   d\lambda_{(0,\pi]}^{\otimes k}(\theta)
-  = \prod_{j=1}^{k} \delta_{m_j, n_j}.
-\]
+  &= \textstyle\prod_{j=1}^{k} \delta_{m_j, n_j}.
+\end{align*}
 \item \emph{Generalized modified Bessel recurrence and global factorial character-ratio ceiling.} For all $n \in \mathbb{N}$ and all $\beta > 0$,
 \[
 I_n(\beta) - I_{n+2}(\beta) = \frac{2(n+1)}{\beta}\, I_{n+1}(\beta),
@@ -74,27 +73,44 @@ u_1(1)^4 < \frac{1}{256} < \frac{64}{15625} < u_1(2)^6.
 
 \subsection{Coupled \texorpdfstring{$D_4$}{D4} Tetrahedron Versus \texorpdfstring{$\mathbb{Z}^4$}{Z4} Three-Cube Partition Envelopes}
 
-Integrating a closed surface of $F$ plaquettes over its $E_{\mathrm{ind}}$ independent gauge-fixed $\SU(2)$ links leaves only diagonal spin-$n/2$ terms because each shared link projects the two incident faces onto equal representations via $\int_{\SU(2)} \chi_j(A U)\chi_{j'}(U^{-1} B)\,dU = \frac{\delta_{j j'}}{2j+1}\chi_j(AB)$. For a $D_4$ tetrahedron ($4$ vertices, $6$ links, $4$ triangular faces), fixing a $3$-link spanning tree leaves $3$ independent links $(U_1, U_2, U_3)$ with face holonomies $U_1, U_2, U_3, U_1 U_2^{-1} U_3$, producing exact factor $(n+1)^{2 - F} c_n(\beta)^F = (n+1)^2 c_0(\beta)^4 u_n(\beta)^4$. For a $\mathbb{Z}^4$ three-cube ($8$ vertices, $12$ links, $6$ square faces), fixing a $7$-link spanning tree leaves $5$ independent links and yields $(n+1)^2 c_0(\beta)^6 u_n(\beta)^6$.
+Integrating a closed surface of $F$ plaquettes over its $E_{\mathrm{ind}}$ independent gauge-fixed $\SU(2)$ links leaves only diagonal spin-$n/2$ terms because each shared link projects the two incident faces onto equal representations via
+\[
+\int_{\SU(2)} \chi_j(A U)\,\chi_{j'}(U^{-1} B)\,dU
+  = \frac{\delta_{j j'}}{2j + 1}\,\chi_j(AB).
+\]
+For a $D_4$ tetrahedron ($4$ vertices, $6$ links, $4$ triangular faces), fixing a $3$-link spanning tree leaves $3$ independent links $(U_1, U_2, U_3)$ with face holonomies $U_1$, $U_2$, $U_3$, and $U_1 U_2^{-1} U_3$, producing
+\[
+Z_{\mathrm{tet}}^{\SU(2)}(\beta)
+  = \sum_{n=0}^{\infty} (n + 1)^{-2} c_n(\beta)^4
+  = c_0(\beta)^4 \sum_{n=0}^{\infty} (n + 1)^2 u_n(\beta)^4.
+\]
+For a $\mathbb{Z}^4$ three-cube ($8$ vertices, $12$ links, $6$ square faces), fixing a $7$-link spanning tree leaves $5$ independent links and yields the exact series $c_0(\beta)^6 \sum_{n=0}^{\infty} (n+1)^2 u_n(\beta)^6$. To measure leading single-cell overlap on the four-dimensional lattice, we compute dynamically from lattice coordinates the exact cell-to-cell link-incompatibility counts $\Delta_{\mathrm{cell}}$ (the number of elementary closed cells sharing at least one link with a fixed cell, including itself):
+\[
+\Delta_{\mathrm{cell}}(D_4) = 1 + 4\cdot 2 + 6\cdot 7 = 51,
+\qquad
+\Delta_{\mathrm{cell}}(\mathbb{Z}^4) = 1 + 6\cdot 3 + 12\cdot 5 = 79.
+\]
+The leading single-cell activity-incidence product $\Delta_{\mathrm{cell}}\bigl(Z_{\mathrm{cell}} / c_0^F - 1\bigr)$ provides a concrete single-cell indicator comparing the two lattices at matched continuum coupling $\beta_{\mathbb{Z}^4} = 2\beta_{D_4}$, without claiming a full all-polymer strong-coupling convergence radius.
 
 \begin{table}[htb]
 \centering
-\caption{Exact outward-rounded $D_4$ tetrahedron ($F=4$) versus $\mathbb{Z}^4$ three-cube ($F=6$) normalized partition envelopes, direct $3$-link $\SU(2)$ Haar quadrature cross-check, and matched-continuum Dobrushin polymer ceilings ($\beta_{\mathbb{Z}^4} = 2\beta_{D_4}$).}\label{tab:haar}
+\caption{Exact outward-rounded $D_4$ tetrahedron ($F=4$) versus $\mathbb{Z}^4$ three-cube ($F=6$) normalized partition envelopes, conjugation-reduced $4$D deterministic $3$-link $\SU(2)$ Haar quadrature cross-check, and leading single-cell activity-incidence products $\Delta_{\mathrm{cell}}(Z_{\mathrm{cell}}/c_0^F - 1)$ ($\Delta_{\mathrm{cell}} = 51$ on $D_4$ versus $79$ on $\mathbb{Z}^4$, matched $\beta_{\mathbb{Z}^4} = 2\beta_{D_4}$).}\label{tab:haar}
 \scriptsize
-\setlength{\tabcolsep}{3.6pt}
+\setlength{\tabcolsep}{3.0pt}
 \begin{tabular}{@{}rrrrrrrr@{}}
 \toprule
-$\beta$ & $Z_{\mathrm{tet}} / c_0^4$ ($D_4$) & $3$-Link Quad. Err. & $Z_{\mathrm{cube}} / c_0^6$ ($\mathbb{Z}^4$, same $\beta$) & $4 u_1(\beta)^4$ ($D_4$) & $4 u_1(2\beta)^6$ ($\mathbb{Z}^4$) & Dobr. $D_4$ & Dobr. $\mathbb{Z}^4$ (matched) \\
+$\beta$ & $Z_{\mathrm{tet}} / c_0^4$ ($D_4$) & $3$-Link Quad. Err. & $Z_{\mathrm{cube}} / c_0^6$ ($\mathbb{Z}^4$, same $\beta$) & $4 u_1(\beta)^4$ ($D_4$) & $4 u_1(2\beta)^6$ ($\mathbb{Z}^4$) & $\Delta_{51}\,a_{\mathrm{tet}}$ ($D_4$) & $\Delta_{79}\,a_{\mathrm{cube}}$ ($\mathbb{Z}^4$) \\
 \midrule
-$0.4$ & $[1.00038, 1.00039]$ & $6.04 \times 10^{-8}$ & $[1.00000, 1.00001]$ & $0.00039$ & $0.00022$ & $0.00818$ & $0.00438$ \\
-$0.8$ & $[1.00577, 1.00578]$ & $8.74 \times 10^{-7}$ & $[1.00021, 1.00022]$ & $0.00577$ & $0.00918$ & $0.12122$ & $0.18365$ \\
-$1.0$ & $[1.01333, 1.01334]$ & $1.98 \times 10^{-6}$ & $[1.00076, 1.00077]$ & $0.01331$ & $0.02641$ & $0.28004$ & $0.52921$ \\
-$1.5$ & $[1.05652, 1.05653]$ & $7.73 \times 10^{-6}$ & $[1.00664, 1.00665]$ & $0.05611$ & $0.13421$ & $1.18694$ & $2.72124$ \\
-$2.0$ & $[1.14367, 1.14368]$ & $1.74 \times 10^{-5}$ & $[1.02646, 1.02647]$ & $0.14077$ & $0.32479$ & $3.01708$ & $6.78658$ \\
-$3.0$ & $[1.44812, 1.44813]$ & $4.00 \times 10^{-5}$ & $[1.13606, 1.13607]$ & $0.41612$ & $0.78754$ & $9.41067$ & $18.41857$ \\
-$4.0$ & $[1.88038, 1.88039]$ & $5.82 \times 10^{-5}$ & $[1.33932, 1.33933]$ & $0.75005$ & $1.20936$ & $18.48800$ & $32.76891$ \\
+$0.4$ & $[1.00038, 1.00039]$ & $6.04 \times 10^{-8}$ & $[1.00000, 1.00001]$ & $0.00039$ & $0.00022$ & $0.01987$ & $0.01731$ \\
+$0.8$ & $[1.00577, 1.00578]$ & $8.74 \times 10^{-7}$ & $[1.00021, 1.00022]$ & $0.00577$ & $0.00918$ & $0.29438$ & $0.72541$ \\
+$1.0$ & $[1.01333, 1.01334]$ & $1.98 \times 10^{-6}$ & $[1.00076, 1.00077]$ & $0.01331$ & $0.02641$ & $0.68010$ & $2.09039$ \\
+$1.5$ & $[1.05652, 1.05653]$ & $7.73 \times 10^{-6}$ & $[1.00664, 1.00665]$ & $0.05611$ & $0.13421$ & $2.88256$ & $10.74890$ \\
+$2.0$ & $[1.14367, 1.14368]$ & $1.74 \times 10^{-5}$ & $[1.02646, 1.02647]$ & $0.14077$ & $0.32479$ & $7.32719$ & $26.80700$ \\
+$3.0$ & $[1.44812, 1.44813]$ & $4.00 \times 10^{-5}$ & $[1.13606, 1.13607]$ & $0.41612$ & $0.78754$ & $22.85448$ & $72.75334$ \\
+$4.0$ & $[1.88038, 1.88039]$ & $5.82 \times 10^{-5}$ & $[1.33932, 1.33933]$ & $0.75005$ & $1.20936$ & $44.89943$ & $129.43721$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:haar} documents two independent findings across $\beta \in [0.4, 4.0]$. First, our product Weyl quadrature confirms $k$-link normalization and orthogonality across $k = 1, 2, 3, 4$ to error $\le 3.66 \times 10^{-15}$ and verifies the generalized Bessel recurrence to $8.88 \times 10^{-16}$, while direct three-link Haar quadrature over $U_1, U_2, U_3 \in \SU(2)$ matches the exact character-expansion tetrahedron envelope to relative error $\le 5.82 \times 10^{-5}$ across all couplings. Second, comparing raw versus continuum-matched couplings clarifies an important geometric trade-off: at identical bare $\beta$, a $D_4$ tetrahedron has fewer faces than a $\mathbb{Z}^4$ cube ($4 < 6$) so its single-cell deviation is larger, whereas at matched continuum coupling $\beta_{\mathbb{Z}^4} = 2\beta_{D_4}$ (for $\beta \ge 0.8$), $D_4$ carries strictly smaller leading polymer weight and strictly smaller Dobrushin contraction ceiling ($0.28004 < 0.52921$ at $\beta = 1.0$), entering the convergent strong-coupling window ($< 1$) over a wider physical coupling range. At very strong bare coupling ($\beta = 0.4$, matched $\beta_{\mathbb{Z}^4} = 0.8$), the extra two plaquette powers in $\mathbb{Z}^4$ still win ($0.00438 < 0.00818$), showing cleanly where the geometric crossover lies.
+Table~\ref{tab:haar} documents two independent findings across $\beta \in [0.4, 4.0]$. First, our product Weyl quadrature confirms $k$-link normalization and orthogonality across $k \in \{1, 2, 3, 4\}$ (including a direct three-dimensional tensor-product $k = 3$ grid spot-check) to error $\le 3.66 \times 10^{-15}$ and verifies the generalized Bessel recurrence to $8.88 \times 10^{-16}$, while conjugation-reduced four-dimensional deterministic quadrature over $(U_1, U_2, U_3) \in \SU(2)^3$ matches the exact character-expansion tetrahedron envelope to relative error $\le 5.82 \times 10^{-5}$ across all couplings. Second, comparing raw versus continuum-matched couplings clarifies an important geometric trade-off: at identical bare $\beta$, a $D_4$ tetrahedron has fewer faces than a $\mathbb{Z}^4$ cube ($4 < 6$) so its single-cell deviation is larger, whereas at matched continuum coupling $\beta_{\mathbb{Z}^4} = 2\beta_{D_4}$ (for $\beta \ge 0.8$), $D_4$ carries both smaller leading polymer weight and smaller single-cell activity-incidence product ($0.68010 < 1 < 2.09039$ at $\beta = 1.0$). At very strong bare coupling ($\beta = 0.4$, matched $\beta_{\mathbb{Z}^4} = 0.8$), the extra two plaquette powers in $\mathbb{Z}^4$ still win ($0.01731 < 0.01987$), marking where the single-cell geometric crossover lies.
 \FloatBarrier

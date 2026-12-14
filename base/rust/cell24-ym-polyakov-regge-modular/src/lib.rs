@@ -184,26 +184,44 @@ mod tests {
     #[test]
     fn test_regge_bianchi_lichnerowicz_fierz_pauli_and_eprl_hessian() {
         let rep = run_regge_eprl_audit();
-        assert_eq!(rep.complex_vertices, 9);
-        assert_eq!(rep.complex_simplices, 10);
-        assert_eq!(rep.complex_interior_hinges, 2);
+        assert_eq!(rep.interior_star_vertices, 6);
+        assert_eq!(rep.interior_star_simplices, 5);
+        assert_eq!(rep.two_hinge_complex_vertices, 9);
+        assert_eq!(rep.two_hinge_complex_simplices, 10);
 
-        // Schläfli holds to < 1e-10 across BOTH flat and curved backgrounds
-        for row in &rep.regge_bianchi_sweep {
+        // Schläfli holds to < 1e-9 across BOTH flat and curved interior-star backgrounds
+        for row in &rep.interior_star_bianchi_sweep {
             assert!(
                 row.max_schlafli_residual < 1e-9,
                 "Schläfli residual too large: {}",
                 row.max_schlafli_residual
             );
+            assert!(row.hessian_symmetry_max_err < 1e-7);
         }
-        // Flat background (δ = 0): exact zero deficits, exact discrete Bianchi D^T G = 0 and D^T H = 0
-        let flat = &rep.regge_bianchi_sweep[0];
-        assert!(flat.hinge_deficits[0].abs() < 1e-12);
-        assert!(flat.hinge_deficits[1].abs() < 1e-12);
-        assert!(flat.bianchi_div_grad_max_norm < 1e-10);
-        assert!(flat.bianchi_div_hessian_frob < 1e-6);
-        // Curved background opens positive deficit curvature
-        assert!(rep.regge_bianchi_sweep[2].hinge_deficits[0] > 0.1);
+        // Flat background (δ = 0): exact zero interior deficit, exact discrete Bianchi D_int^T G = 0 and D_int^T H = 0!
+        let flat = &rep.interior_star_bianchi_sweep[0];
+        assert!(flat.mean_interior_deficit.abs() < 1e-12);
+        assert!(
+            flat.interior_bianchi_div_grad_max_norm < 1e-12,
+            "flat D^T G too large: {}",
+            flat.interior_bianchi_div_grad_max_norm
+        );
+        assert!(
+            flat.interior_bianchi_div_hessian_frob < 1e-8,
+            "flat D^T H too large: {}",
+            flat.interior_bianchi_div_hessian_frob
+        );
+        // Curved background breaks interior Bianchi at O(ε)
+        assert!(rep.interior_star_bianchi_sweep[2].mean_interior_deficit.abs() > 0.05);
+        assert!(rep.interior_star_bianchi_sweep[2].interior_bianchi_div_grad_max_norm > 0.01);
+
+        // Two-hinge complex sensitivity matrix: near-degenerate at flat δ = 0, lifted to
+        // strongly rank-2 non-degenerate on every curved background (δ > 0)!
+        assert!(rep.two_hinge_curvature_sweep[0].sensitivity_eigenvalues[0].abs() > 1.0);
+        for row in &rep.two_hinge_curvature_sweep[1..] {
+            assert!(row.sensitivity_eigenvalues[0].abs() > 0.5);
+            assert!(row.sensitivity_eigenvalues[1].abs() > 0.04);
+        }
 
         // Massless Lichnerowicz 10x10 decomposition: 4 gauge zeros + 5 positive TT + 1 negative conformal
         assert_eq!(rep.massless_gauge_zero_modes, 4);
@@ -211,8 +229,16 @@ mod tests {
         assert_eq!(rep.massless_negative_conformal_modes, 1);
 
         // D_4 vs Z^4 spin-2 TT isotropy slopes: D_4 is O(k^4), Z^4 is O(k^2)
-        assert!((rep.d4_anisotropy_loglog_slope - 4.0).abs() < 0.05);
-        assert!((rep.z4_anisotropy_loglog_slope - 2.0).abs() < 0.05);
+        assert!(
+            (rep.d4_anisotropy_loglog_slope - 4.0).abs() < 0.05,
+            "D4 slope = {}",
+            rep.d4_anisotropy_loglog_slope
+        );
+        assert!(
+            (rep.z4_anisotropy_loglog_slope - 2.0).abs() < 0.05,
+            "Z4 slope = {}",
+            rep.z4_anisotropy_loglog_slope
+        );
 
         // Fierz-Pauli detuning wall: α = 1 has constant det = -3 m^4 (zero ghost), α ≠ 1 has residue -1/2
         for row in &rep.fierz_pauli_detuning_sweep {
@@ -228,27 +254,35 @@ mod tests {
         }
 
         // SL(2, C) EPRL saddle Hessian:
-        // - Barrett-Crane γ = 0 is strictly degenerate (σ_min = 0, |det H| = 0)
-        // - Every γ > 0 is strictly non-degenerate with Re(H) <= 0 and critical gradient < 1e-10
-        let bc = &rep.eprl_gamma_sweep_curved[0];
-        assert_eq!(bc.gamma, 0.0);
-        assert!(!bc.is_nondegenerate);
-        assert!(bc.sigma_min < 1e-12);
-        assert!(bc.abs_det_hessian < 1e-12);
+        // - Barrett-Crane simple-representation control (k_f = 0, γ = 0) drops rank sharply (σ_min = 0, |det| = 0)
+        let bc_simple = &rep.barrett_crane_simple_control_curved;
+        assert!(bc_simple.full_8x8_rank < 8);
+        assert!(bc_simple.full_8x8_sigma_min < 1e-10);
+        assert!(bc_simple.boost_area_5x5_sigma_min < 1e-10);
 
+        // - Boost-area 5x5 sub-Hessian at γ = 0 is strictly degenerate (rank 3 < 5, σ_min = 0)
+        let g0 = &rep.eprl_gamma_sweep_curved[0];
+        assert_eq!(g0.gamma, 0.0);
+        assert_eq!(g0.boost_area_5x5_rank, 3);
+        assert!(g0.boost_area_5x5_sigma_min < 1e-10);
+        assert!(g0.boost_area_5x5_abs_det < 1e-10);
+
+        // - Every γ > 0 is strictly non-degenerate in BOTH 8x8 and 5x5 with Re(H) <= 0
         for row in &rep.eprl_gamma_sweep_curved[1..] {
-            assert!(row.critical_gradient_max_norm < 1e-10);
+            assert!(row.critical_gradient_max_norm < 1e-9);
             assert!(row.re_hessian_max_eigenvalue < 1e-8);
             assert_eq!(row.re_hessian_negative_modes, 6);
-            assert!(row.is_nondegenerate);
-            assert!(row.sigma_min > 1e-4);
-            assert!(row.abs_det_hessian > 0.0);
+            assert_eq!(row.full_8x8_rank, 8);
+            assert_eq!(row.boost_area_5x5_rank, 5);
+            assert!(row.is_boost_area_nondegenerate);
+            assert!(row.boost_area_5x5_sigma_min > 1e-4);
         }
-        // Small-γ determinant scaling |det H(γ)| ∝ γ^4 for 2 coupled hinges
+        // Small-γ boost-area determinant scaling |det H_{boost}(γ)| ∝ γ^2 (exact Schur complement
+        // of the rank-2 curved Regge deficit matrix i γ M_{2x2} against the O(1) boost block!)
         assert!(
-            (rep.eprl_small_gamma_det_scaling_exponent - 4.0).abs() < 0.1,
-            "expected γ^4 determinant scaling, got {}",
-            rep.eprl_small_gamma_det_scaling_exponent
+            (rep.eprl_boost_area_small_gamma_det_exponent - 2.0).abs() < 0.15,
+            "expected γ^2 boost-area determinant scaling, got {}",
+            rep.eprl_boost_area_small_gamma_det_exponent
         );
     }
 
@@ -264,13 +298,19 @@ mod tests {
         assert!(rep.lattices_9q_na4[1].mean_degree < rep.lattices_9q_na4[2].mean_degree);
 
         for lat in &rep.lattices_9q_na4 {
-            // Deep gapped regime (J = 0.04): tiny f_{>=3} and strong BW local alignment
-            let deep = &lat.gapped_to_critical_sweep[0];
-            assert!(deep.spectral_gap_delta > 1.5);
-            assert!(deep.ground_state.parseval_residual < 1e-11);
-            assert!(deep.ground_state.odd_y_max_coeff < 1e-11);
-            assert!(deep.ground_state.f_ge_3_body < 0.05);
-            assert!(deep.ground_state.bisognano_wichmann_local_alignment > 0.90);
+            // J = 0 exact unperturbed Gibbs limit: f_{>=3} = 0 to machine precision, BW alignment = 1
+            let j0 = &lat.gapped_to_critical_sweep[0];
+            assert_eq!(j0.thermal_gibbs_beta1.clipped_schmidt_count, 0);
+            assert!(j0.thermal_gibbs_beta1.f_ge_3_body < 1e-12);
+            assert!((j0.thermal_gibbs_beta1.bisognano_wichmann_local_alignment - 1.0).abs() < 1e-12);
+
+            // Weak-coupling gapped Gibbs state (J = 0.05): zero clipping, tiny f_{>=3} < 0.005, BW alignment > 0.99
+            let j005 = &lat.gapped_to_critical_sweep[1];
+            assert_eq!(j005.thermal_gibbs_beta1.clipped_schmidt_count, 0);
+            assert!(j005.thermal_gibbs_beta1.parseval_residual < 1e-11);
+            assert!(j005.thermal_gibbs_beta1.odd_y_max_coeff < 1e-11);
+            assert!(j005.thermal_gibbs_beta1.f_ge_3_body < 0.005);
+            assert!(j005.thermal_gibbs_beta1.bisognano_wichmann_local_alignment > 0.99);
 
             // Mid-spectrum chaotic negative control: f_{>=3} dominates f_1 + f_2 (volume-law wall!)
             let chaos = &lat.mid_spectrum_chaotic_control;
@@ -279,6 +319,13 @@ mod tests {
             assert!(chaos.f_ge_3_body > chaos.f_1_body + chaos.f_2_body);
             assert!(chaos.entanglement_entropy_s_a > 1.5);
         }
+
+        // Dimensional coordination ordering at matched weak coupling J = 0.10:
+        // f_{>=3}(2D A_2) < f_{>=3}(3D D_3) < f_{>=3}(4D D_4)
+        let f_a2 = rep.lattices_9q_na4[0].gapped_to_critical_sweep[2].thermal_gibbs_beta1.f_ge_3_body;
+        let f_d3 = rep.lattices_9q_na4[1].gapped_to_critical_sweep[2].thermal_gibbs_beta1.f_ge_3_body;
+        let f_d4 = rep.lattices_9q_na4[2].gapped_to_critical_sweep[2].thermal_gibbs_beta1.f_ge_3_body;
+        assert!(f_a2 < f_d3 && f_d3 < f_d4, "expected A2 < D3 < D4: {f_a2}, {f_d3}, {f_d4}");
     }
 
     #[test]

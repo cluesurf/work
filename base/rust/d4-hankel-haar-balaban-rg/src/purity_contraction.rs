@@ -56,19 +56,22 @@ fn exact_z4_axis_purity(mass: f64, l_axis: usize, l2: usize, l3: usize, l4: usiz
     sum
 }
 
-/// Exact 4D `D_4` orthogonal-slab purity `p_{D_4}(l_axis; l2, l3, l4)` for a massive positive
-/// transfer matrix across `x_0 = k` site reflection hyperplanes (each `2 Z^4` orthogonal period
-/// contains 2 `D_4` slabs and `D_3` FCC transverse slices with dispersion `k_hat_{D_3}^2`).
-fn exact_d4_axis_purity(mass: f64, l_axis: usize, l2: usize, l3: usize, l4: usize) -> f64 {
+/// Exact positive `D_3`-slice x `Z`-time transfer-matrix purity `p_{D_3 x Z}(l_axis; l2, l3, l4)`
+/// over the fundamental BCC Brillouin zone of the FCC slice `D_3` (size `(1/2) l2 l3 l4` for even
+/// `l2, l3, l4`): quotienting out the reciprocal translation `(pi, pi, pi)` by restricting
+/// `k2 in 0..(l2 / 2)` eliminates the spurious `(pi, pi, pi)` zero mode so `k_hat_{D_3}^2(q) = 0`
+/// occurs ONLY at `q = (0, 0, 0)`.
+fn exact_d3_x_z_axis_purity(mass: f64, l_axis: usize, l2: usize, l3: usize, l4: usize) -> f64 {
+    assert!(l2 % 2 == 0 && l3 % 2 == 0 && l4 % 2 == 0);
     let mass_sq = mass * mass;
-    let c_tab = |len: usize| -> Vec<f64> {
-        (0..len)
+    let c_tab = |len: usize, limit: usize| -> Vec<f64> {
+        (0..limit)
             .map(|k| (2.0 * PI * (k as f64) / (len as f64)).cos())
             .collect()
     };
-    let t2 = c_tab(l2);
-    let t3 = c_tab(l3);
-    let t4 = c_tab(l4);
+    let t2 = c_tab(l2, l2 / 2);
+    let t3 = c_tab(l3, l3);
+    let t4 = c_tab(l4, l4);
     let lf = l_axis as f64;
     let mut sum = 0.0;
     for &c2 in &t2 {
@@ -233,10 +236,10 @@ pub fn run_purity_contraction_audit(smoke: bool) -> PurityContractionReport {
         let z_p4 = exact_z4_axis_purity(mass, n, 2 * n, 2 * n, 2 * n);
         let z_delta = 8.0 * z_p1 + 4.0 * z_p2 + 2.0 * z_p3 + z_p4;
 
-        let d_p1 = exact_d4_axis_purity(mass, n, n, n, n);
-        let d_p2 = exact_d4_axis_purity(mass, n, 2 * n, n, n);
-        let d_p3 = exact_d4_axis_purity(mass, n, 2 * n, 2 * n, n);
-        let d_p4 = exact_d4_axis_purity(mass, n, 2 * n, 2 * n, 2 * n);
+        let d_p1 = exact_d3_x_z_axis_purity(mass, n, n, n, n);
+        let d_p2 = exact_d3_x_z_axis_purity(mass, n, 2 * n, n, n);
+        let d_p3 = exact_d3_x_z_axis_purity(mass, n, 2 * n, 2 * n, n);
+        let d_p4 = exact_d3_x_z_axis_purity(mass, n, 2 * n, 2 * n, 2 * n);
         let d_delta = 8.0 * d_p1 + 4.0 * d_p2 + 2.0 * d_p3 + d_p4;
 
         let (z_r734, z_r1468, z_ok734) = if let Some(pz) = prev_z4 {
@@ -322,10 +325,10 @@ pub fn run_purity_contraction_audit(smoke: bool) -> PurityContractionReport {
         let r = (-1.0 / nf).exp();
         let delta_crit = 16.0 * r.ln_1p() - (r * r).ln_1p();
         let m_ir = 1.0 / nf;
-        let d_p1 = exact_d4_axis_purity(m_ir, n, n, n, n);
-        let d_p2 = exact_d4_axis_purity(m_ir, n, 2 * n, n, n);
-        let d_p3 = exact_d4_axis_purity(m_ir, n, 2 * n, 2 * n, n);
-        let d_p4 = exact_d4_axis_purity(m_ir, n, 2 * n, 2 * n, 2 * n);
+        let d_p1 = exact_d3_x_z_axis_purity(m_ir, n, n, n, n);
+        let d_p2 = exact_d3_x_z_axis_purity(m_ir, n, 2 * n, n, n);
+        let d_p3 = exact_d3_x_z_axis_purity(m_ir, n, 2 * n, 2 * n, n);
+        let d_p4 = exact_d3_x_z_axis_purity(m_ir, n, 2 * n, 2 * n, 2 * n);
         let d_massless = 8.0 * d_p1 + 4.0 * d_p2 + 2.0 * d_p3 + d_p4;
 
         let rejected = 734.0 * delta_crit > 1.0 && 734.0 * d_massless > 1.0;
@@ -353,5 +356,39 @@ pub fn run_purity_contraction_audit(smoke: bool) -> PurityContractionReport {
         intermediate_crossover_bridge_status:
             "OPEN: certifying C * Delta^(4)(n_0; beta_*) < 1 deterministically at intermediate coupling beta_* without Monte Carlo remains an unclosed bridge to the UV Balaban small-field basin."
                 .to_string(),
+    }
+}
+
+#[cfg(test)]
+mod bcc_brillouin_zone_tests {
+    use super::*;
+
+    /// Verifies C3: the fundamental BCC Brillouin zone of `D_3` (size `(1/2) L^3`, restricting
+    /// `k2 in 0..(L/2)`) has EXACTLY ONE zero mode (`k_hat_{D_3}^2(q) = 0` only at `q = 0`) and
+    /// eliminates the spurious `(pi, pi, pi)` mode from the doubled cubic grid.
+    #[test]
+    fn test_d3_fundamental_bcc_brillouin_zone_has_exactly_one_zero_mode() {
+        for &l in &[2usize, 4, 8, 16] {
+            let mut zero_count = 0usize;
+            let mut mode_count = 0usize;
+            for k2 in 0..(l / 2) {
+                let c2 = (2.0 * PI * (k2 as f64) / (l as f64)).cos();
+                for k3 in 0..l {
+                    let c3 = (2.0 * PI * (k3 as f64) / (l as f64)).cos();
+                    for k4 in 0..l {
+                        let c4 = (2.0 * PI * (k4 as f64) / (l as f64)).cos();
+                        let k_sq = (1.0 - c2 * c3) + (1.0 - c2 * c4) + (1.0 - c3 * c4);
+                        assert!(k_sq >= -1e-15);
+                        if k_sq < 1e-12 {
+                            assert_eq!((k2, k3, k4), (0, 0, 0));
+                            zero_count += 1;
+                        }
+                        mode_count += 1;
+                    }
+                }
+            }
+            assert_eq!(mode_count, l * l * l / 2);
+            assert_eq!(zero_count, 1, "D_3 BCC fundamental BZ at L={l} must have exactly 1 zero mode");
+        }
     }
 }

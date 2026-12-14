@@ -189,7 +189,7 @@ mod tests {
         let h24 = &r.bethe_t24_two_body_hierarchy;
         assert!(h24.g_crit_rel_linf < h24.g_crit_ti_l2);
         assert!(h24.g_crit_ti_l2 < h24.g_crit_pinned);
-        assert!((h24.g_crit_ti_l2 - 13.960882).abs() < 1e-4);
+        assert!((h24.g_crit_ti_l2 - 13.960881).abs() < 1e-4);
         assert!(h24.l2_spherical_conv_err < 1e-7);
         assert!(h24.linf_identity_check_err < 1e-11);
 

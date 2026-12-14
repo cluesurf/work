@@ -1,0 +1,70 @@
+\section{Cellular \texorpdfstring{$\mathbb{F}_3$}{F3} Chain Complexes and Koszul Products}\label{sec:kunneth}
+
+A four-dimensional cellular CSS quantum code over the ternary field $\mathbb{F}_3 = \mathbb{Z}/3\mathbb{Z}$ (or any finite commutative ring $R$) is encoded by a five-term chain complex of free finite-dimensional modules
+\[
+C_4 \xrightarrow{\;\partial_4\;} C_3 \xrightarrow{\;\partial_3\;} C_2 \xrightarrow{\;\partial_2\;} C_1 \xrightarrow{\;\partial_1\;} C_0,
+\qquad
+\partial_1 \partial_2 = 0,
+\quad
+\partial_2 \partial_3 = 0,
+\quad
+\partial_3 \partial_4 = 0.
+\]
+Physical qutrits occupy the $n = \dim C_2$ two-cells. Assigning $X$-parity checks to one-cells via $H_X = \partial_2$ and $Z$-parity checks to three-cells via $H_Z = \partial_3^\top$ ensures symplectic commutativity of all stabilizer generators over $\mathbb{F}_3$ whenever $H_X H_Z^\top = \partial_2 \partial_3 = 0$. The remaining two differentials furnish single-shot metachecks~\cite{bombin2015,campbell2019}: setting $M_X = \partial_1$ and $M_Z = \partial_4^\top$ yields $M_X H_X = \partial_1 \partial_2 = 0$ and $M_Z H_Z = (\partial_3 \partial_4)^\top = 0$, so every noiseless $X$-syndrome or $Z$-syndrome lies inside the kernel of a sparse linear metacheck operator. Logical qutrits correspond to the middle homology and cohomology spaces
+\[
+H_2(C; \mathbb{F}_3) = \frac{\ker \partial_2}{\im \partial_3},
+\qquad
+H^2(C; \mathbb{F}_3) = \frac{\ker \partial_3^\top}{\im \partial_2^\top},
+\qquad
+k = \dim_{\mathbb{F}_3} H_2(C; \mathbb{F}_3) = n - \rank(\partial_2) - \rank(\partial_3),
+\]
+with $Z$-distance (two-systole) and $X$-distance (two-cosystole) defined by the minimum Hamming weight over non-trivial classes:
+\[
+d_Z = \sys_2(C; \mathbb{F}_3) = \min_{z \in \ker \partial_2 \setminus \im \partial_3} \wt(z),
+\qquad
+d_X = \sys^2(C; \mathbb{F}_3) = \min_{x \in \ker \partial_3^\top \setminus \im \partial_2^\top} \wt(x).
+\]
+
+Unlike binary qubit codes over $\mathbb{F}_2$, ternary chain complexes cannot suppress signs. Forming a four-dimensional homological product $C_\bullet = A_\bullet \otimes B_\bullet$ from two cellular two-complexes $A = (A_2 \xrightarrow{d_2^A} A_1 \xrightarrow{d_1^A} A_0)$ and $B = (B_2 \xrightarrow{d_2^B} B_1 \xrightarrow{d_1^B} B_0)$ requires the Koszul sign rule
+\[
+\partial(a \otimes b) = (\partial^A a) \otimes b + (-1)^{\deg a}\, a \otimes (\partial^B b),
+\]
+which produces the five graded summands $C_0 = A_0 \otimes B_0$, $C_1 = (A_1 \otimes B_0) \oplus (A_0 \otimes B_1)$, $C_2 = (A_2 \otimes B_0) \oplus (A_1 \otimes B_1) \oplus (A_0 \otimes B_2)$, $C_3 = (A_2 \otimes B_1) \oplus (A_1 \otimes B_2)$, and $C_4 = A_2 \otimes B_2$. In matrix form, using block Kronecker factors $M \otimes I_q$ and $I_p \otimes N$, the minus signs on $A_1 \otimes B_1 \to A_1 \otimes B_0$ and $A_1 \otimes B_2 \to A_1 \otimes B_1$ enforce exact cancellation over $\mathbb{F}_3$ where $-1 \equiv 2 \not\equiv 1 \pmod 3$.
+
+The algebraic mechanism controlling two-systole multiplication in homological products is the exact tensor-code distance floor for bipartite cycle matrices $M \in \ker(H_A) \otimes \ker(H_B)$, which also governs the middle summand $H_1(A) \otimes H_1(B)$ inside K\"unneth decompositions~\cite{bravyi2014,zeng2019}.
+
+\begin{theorem}[Cellular $\mathbb{F}_3$ Homology and Koszul Product Bounds]\label{thm:kunneth}
+The following identities and bounds hold unconditionally:
+\begin{enumerate}
+\item \emph{Exact CSS commutation and single-shot metachecks.} For every five-term chain complex $C_\bullet$ over any commutative ring $R$, setting $H_X = \partial_2$, $H_Z = \partial_3^\top$, $M_X = \partial_1$, and $M_Z = \partial_4^\top$ yields
+\[
+H_X H_Z^\top = 0,
+\qquad
+M_X H_X = 0,
+\qquad
+M_Z H_Z = 0.
+\]
+\item \emph{Exact Koszul-signed four-complex differential closure over $\mathbb{F}_3$.} For any two cellular two-complexes $A_\bullet, B_\bullet$ over $\mathbb{F}_3$, the Koszul tensor product $A_\bullet \otimes B_\bullet$ satisfies $\partial_1 \partial_2 = 0$, $\partial_2 \partial_3 = 0$, and $\partial_3 \partial_4 = 0$ identically across all block summands.
+\item \emph{Multiplicative tensor-product distance and K\"unneth rank.} Let $H_A \in \mathbb{F}_3^{r_A \times m}$ and $H_B \in \mathbb{F}_3^{r_B \times n}$ define ternary linear codes of minimum Hamming weights $d_1$ and $d_2$, with linearly independent code bases $\{u_a\}_{a=1}^{k_1}$ and $\{v_b\}_{b=1}^{k_2}$. Then every nonzero matrix $M \in \mathbb{F}_3^{m \times n}$ obeying $H_A M = 0$ and $M H_B^\top = 0$ satisfies
+\[
+\wt(M) \;\ge\; d_1 d_2,
+\]
+and the $k_1 k_2$ outer products $\{u_a \otimes v_b\}$ are linearly independent in $\mathbb{F}_3^{m \times n}$.
+\item \emph{Certified $[4, 2, 3]_3$ ternary tetracode product.} The self-dual $[4, 2, 3]_3$ ternary tetracode
+\[
+H_{\mathrm{tetra}} = \begin{pmatrix} 1 & 1 & 1 & 0 \\ 1 & 2 & 0 & 1 \end{pmatrix} \in \mathbb{F}_3^{2 \times 4}
+\]
+has exact kernel dimension $k_1 = 2$ and minimum Hamming weight $d_1 = 3$. Consequently every nonzero $M \in \ker(H_{\mathrm{tetra}}) \otimes \ker(H_{\mathrm{tetra}})$ satisfies $\wt(M) \ge 9$, and its outer-product logical space has dimension $k = 4$ (lifting to $k = 16$ on the four-fold homological product $X_{\mathrm{tetra}} \otimes X_{\mathrm{tetra}}$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows immediately from $(\partial_3^\top)^\top = \partial_3$, $\partial_2 \partial_3 = 0$, and $\partial_4^\top \partial_3^\top = (\partial_3 \partial_4)^\top = 0$. Part~(2) uses the universal Kronecker functoriality $(A \otimes I)(B \otimes I) = (AB) \otimes I$, $(I \otimes C)(I \otimes D) = I \otimes (CD)$, and the commutation law $(A \otimes I)(I \otimes B) = (I \otimes B)(A \otimes I)$ valid over every commutative ring $R$, so every cross-term pairs $+1$ against $-1$ and vanishes identically. For Part~(3), since $M \ne 0$, pick $(i_0, j_0)$ with $M_{i_0 j_0} \ne 0$. Row $i_0$ of $M$ is a nonzero vector in $\ker(H_B)$, so its support $J = \{j : M_{i_0 j} \ne 0\}$ has cardinality $|J| \ge d_2$. For each $j \in J$, column $j$ of $M$ is nonzero (as $M_{i_0 j} \ne 0$) and lies in $\ker(H_A)$, so $\wt(M_{\cdot, j}) \ge d_1$. Summing over columns gives
+\[
+\wt(M) = \sum_{j=1}^n \wt(M_{\cdot, j}) \ge \sum_{j \in J} \wt(M_{\cdot, j}) \ge |J|\, d_1 \ge d_1 d_2.
+\]
+For linear independence, $\sum_{a,b} c_{ab} u_a(i) v_b(j) = 0$ for all $(i, j)$ forces $\sum_a c_{ab} u_a(i) = 0$ for each $(i, b)$ by linear independence of $\{v_b\}$, and hence $c_{ab} = 0$ by linear independence of $\{u_a\}$. For Part~(4), finite exhaustive inspection over all $3^4 = 81$ vectors in $\mathbb{F}_3^4$ certifies that every nonzero $u \in \ker(H_{\mathrm{tetra}})$ has $\wt(u) \ge 3$, while $u_0 = (1, 0, 2, 2)$ and $u_1 = (0, 1, 2, 1)$ form an independent basis with pivots on coordinates $0$ and $1$, substituting directly into Part~(3).
+\end{proof}
+
+Applying Part~(4) to the two-complex $X_{\mathrm{tetra}} = (\mathbb{F}_3^4 \xrightarrow{H_{\mathrm{tetra}}} \mathbb{F}_3^2) \otimes (\mathbb{F}_3^2 \xrightarrow{H_{\mathrm{tetra}}^\top} \mathbb{F}_3^4)$ concentrates all homology in degree $1$ with Betti vector $(0, 4, 0)$ and exhaustively certified distances $d_1 = d^1 = 3$. Taking the four-dimensional Koszul product $X_{\mathrm{tetra}} \otimes X_{\mathrm{tetra}}$ yields a five-term ternary complex with cell vector $(64, 320, 528, 320, 64)$, Betti vector $(0, 0, 16, 0, 0)$, zero spurious boundary homology ($b_0 = b_1 = b_3 = b_4 = 0$), and exact K\"unneth distances $d_X = d_Z = 9$ (audited in Section~\ref{sec:balanced}). While pure tensor products of fixed-size classical codes scale distance polynomially ($d \sim n^{1/2}$), pushing past the square-root barrier via covering spaces requires understanding why abelian and metabelian deck groups fail to lift two-cycles.
+\FloatBarrier

@@ -1144,7 +1144,7 @@ private theorem treeGroundSpherical_strict_anti {d : ℕ} (hd : 3 ≤ d) (r : �
     defects to scalar Cayley-Herglotz equations.
     Does not prove: The closed-form value of the strictly larger true `ℓ^2(T_d × T_d)` TI two-body
     threshold `g_crit^{(2),TI,ℓ^2}(T_d)` (since `1 ∉ ℓ^2(T_d)` on non-amenable trees; computed
-    via spherical Plancherel transform in the companion Rust suite, giving `13.960882` at `d = 24`),
+    via spherical Plancherel transform in the companion Rust suite, giving `13.960881` at `d = 24`),
     or infinite-volume two-body thresholds on loopy `W(Γ_24)`. -/
 theorem thm_nmc_two_body_relative_bethe_and_unitary_cayley_contact :
     (∀ (d : ℕ), 3 ≤ d →

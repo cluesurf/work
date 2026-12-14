@@ -21,6 +21,7 @@ public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Work.Base.BinaryTetrahedral
 public import Work.Base.D4Roots
 public import Work.Base.RealAnalysis
@@ -327,9 +328,10 @@ private theorem innerC_fixed_coboundary_zero {d : ℕ} (U : Matrix (Fin d) (Fin 
     ring
   rw [hSub, hEq, sub_self]
 
-/-- Uncorrelated zero-mean stochastic clock variance: for pairwise uncorrelated centered variables
-    `X_0, ..., X_{T-1}` on a finite sample space with probability weights `p` and equal variance
-    `σ^2`, the Cesàro average has exact second moment `σ^2 / T` (`O(T^{-1/2})` RMS). -/
+/-- Uncorrelated zero-mean stochastic clock variance: holds algebraically for any real weight
+    function `p : Ω → ℝ` (in particular any finite probability distribution) and pairwise
+    uncorrelated centered variables `X_0, ..., X_{T-1}` of equal second moment `σ^2`, yielding
+    exact Cesàro second moment `σ^2 / T` (`O(T^{-1/2})` RMS). -/
 theorem stochastic_clock_cesaro_variance {Ω : Type*} [Fintype Ω]
     (p : Ω → ℝ) (T : ℕ) (hT : 0 < T) (X : Fin T → Ω → ℝ) (σSq : ℝ)
     (hVar : ∀ t : Fin T, (∑ ω : Ω, p ω * (X t ω) ^ 2) = σSq)
@@ -824,12 +826,20 @@ private theorem cyclicShiftC_coboundary_eq {d : ℕ} (hd : 0 < d) (v : Fin d →
       exact Finset.sum_congr rfl fun r _ => hAll r
     linear_combination -hSplit - hZero
 
+/-- Exact `A_4` Cayley adjacency indicator for the 8 order-3 generators (complete tripartite
+    graph `K_{4,4,4}` across the 3 Klein-4 cosets `g.val / 4` of `a4Rot3`). -/
+def a4AdjInt (g h : Fin 12) : ℤ := if g.val / 4 ≠ h.val / 4 then 1 else 0
+
+/-- Normalized `A_4` Cayley-graph Laplacian `H_{A_4} = I - (1/8) A_{A_4}` on `ℂ^{12}`. -/
+noncomputable def a4Laplacian : Matrix (Fin 12) (Fin 12) ℂ :=
+  (1 : Matrix (Fin 12) (Fin 12) ℂ) - (1 / 8 : ℂ) • Matrix.of fun g h => (a4AdjInt g h : ℂ)
+
 /-- Exact `A_4` Cayley-graph projector onto the trivial irrep `1` (`(P_1)_{gh} = 1 / 12`). -/
 noncomputable def a4ProjTriv : Matrix (Fin 12) (Fin 12) ℂ :=
   Matrix.of fun _ _ => (1 / 12 : ℂ)
 
 /-- Exact `A_4` Cayley-graph projector onto `1' ⊕ 1''` via the tripartite Klein-4 coset partition
-    `g.val / 4` (`P_{1'⊕1''} = 2 (P_1 - A_{A_4})`). -/
+    `g.val / 4` (`P_{1'⊕1''} = 2 (P_1 - A_{A_4} / 8)`). -/
 noncomputable def a4ProjAbelian : Matrix (Fin 12) (Fin 12) ℂ :=
   Matrix.of fun g h => if g.val / 4 = h.val / 4 then (1 / 6 : ℂ) else (-1 / 12 : ℂ)
 
@@ -842,6 +852,28 @@ noncomputable def a4ProjStress : Matrix (Fin 12) (Fin 12) ℂ :=
 noncomputable def a4CayleyUnitary : Matrix (Fin 12) (Fin 12) ℂ :=
   a4ProjTriv + (-Complex.I) • a4ProjStress +
     (((-5 : ℂ) - 12 * Complex.I) / 13) • a4ProjAbelian
+
+private theorem a4Laplacian_spectral :
+    a4Laplacian = a4ProjStress + (3 / 2 : ℂ) • a4ProjAbelian := by
+  ext g h
+  simp only [a4Laplacian, a4AdjInt, a4ProjStress, a4ProjTriv, a4ProjAbelian,
+    Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, Matrix.of_apply,
+    smul_eq_mul]
+  by_cases hCos : g.val / 4 = h.val / 4
+  · by_cases hEq : g = h
+    · simp [hEq]; ring
+    · simp [hCos, hEq]; ring
+  · have hEq : g ≠ h := fun he => hCos (by rw [he])
+    simp [hCos, hEq]; ring
+
+private theorem a4Proj_traces :
+    Matrix.trace a4ProjTriv = 1 ∧
+    Matrix.trace a4ProjStress = 9 ∧
+    Matrix.trace a4ProjAbelian = 2 := by
+  refine ⟨?_, ?_, ?_⟩
+  · simp [Matrix.trace, Matrix.diag, a4ProjTriv]
+  · simp [Matrix.trace, Matrix.diag, a4ProjStress, a4ProjTriv, a4ProjAbelian]; norm_num
+  · simp [Matrix.trace, Matrix.diag, a4ProjAbelian]; norm_num
 
 /-- Exact integer-scaled `A_4` spectral projector entries (`12 P_a`). -/
 private def a4P1Int (_ _ : Fin 12) : ℤ := 1
@@ -947,6 +979,33 @@ private theorem a4Proj_herm_and_orth :
     have h := congrArg Matrix.conjTranspose hPAS
     simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_zero, hSymA, hSymS] using h
   exact ⟨hSym1, hSymA, hSymS, hP11, hPAA, hPSS, hP1A, hP1S, hPAS, hPA1, hPS1, hPSA⟩
+
+private theorem a4CayleyUnitary_eq_cayley :
+    ((1 : Matrix (Fin 12) (Fin 12) ℂ) + Complex.I • a4Laplacian) * a4CayleyUnitary =
+    (1 : Matrix (Fin 12) (Fin 12) ℂ) - Complex.I • a4Laplacian := by
+  obtain ⟨_, _, _, h11, hAA, hSS2, h1A, h1S, hAS, hA1, hS1m, hSA2⟩ := a4Proj_herm_and_orth
+  have h1Decomp : (1 : Matrix (Fin 12) (Fin 12) ℂ) = a4ProjTriv + a4ProjStress + a4ProjAbelian := by
+    simp only [a4ProjStress]; abel
+  have hL : (1 : Matrix (Fin 12) (Fin 12) ℂ) + Complex.I • a4Laplacian =
+      a4ProjTriv + (1 + Complex.I) • a4ProjStress + (1 + (3 / 2 : ℂ) * Complex.I) • a4ProjAbelian := by
+    rw [a4Laplacian_spectral, h1Decomp]
+    ext g h
+    simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+    ring
+  have hR : (1 : Matrix (Fin 12) (Fin 12) ℂ) - Complex.I • a4Laplacian =
+      a4ProjTriv + (1 - Complex.I) • a4ProjStress + (1 - (3 / 2 : ℂ) * Complex.I) • a4ProjAbelian := by
+    rw [a4Laplacian_spectral, h1Decomp]
+    ext g h
+    simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+    ring
+  have hS : (-Complex.I) * (1 + Complex.I) = 1 - Complex.I := by
+    ring_nf; rw [Complex.I_sq]; ring
+  have hA : (((-5 : ℂ) - 12 * Complex.I) / 13) * (1 + (3 / 2 : ℂ) * Complex.I) =
+      1 - (3 / 2 : ℂ) * Complex.I := by
+    ring_nf; rw [Complex.I_sq]; ring
+  rw [hL, hR, a4CayleyUnitary]
+  simp only [add_mul, mul_add, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
+    h11, hAA, hSS2, h1A, h1S, hAS, hA1, hS1m, hSA2, smul_zero, add_zero, zero_add, hS, hA]
 
 private theorem a4CayleyUnitary_unitary :
     a4CayleyUnitaryᴴ * a4CayleyUnitary = 1 := by
@@ -1081,17 +1140,25 @@ private theorem a4CayleyUnitary_cesaro_bound (v : Fin 12 → ℂ)
         div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hWLe (by norm_num)) (le_of_lt hT2)
     _ = 2 * normSqC v / (T : ℝ) ^ 2 := by ring
 
-/-- Exact `2T = SL(2, 3)` Cayley adjacency predicate for the 8 order-6 generators
-    `C_{-T} ∪ C_{-T^2}` (`sl23ClassOf ∈ {5, 6}`). -/
+/-- Exact `2T` Hurwitz-unit Cayley adjacency predicate for the 8 order-6 generators
+    `S = {q ∈ 2T : Re(q) = +1/2}` directly in the `hurwitz2T` indexing: `Re(g⁻¹ h) = +1/2`
+    iff `quat2Dot (hurwitz2T g) (hurwitz2T h) = 2`. -/
 def is2TGenStep (g h : Fin 24) : Bool :=
-  let s := sl23Mul (sl23Inv g) h
-  decide ((sl23ClassOf s).val = 5 ∨ (sl23ClassOf s).val = 6)
+  decide (quat2Dot (hurwitz2T g) (hurwitz2T h) = 2)
 
-/-- Central involution `-I` acting by left multiplication on `2T = SL(2, 3)`. -/
-def t2NegIdx (g : Fin 24) : Fin 24 := sl23Mul ⟨1, by decide⟩ g
+/-- Exact central involution `q ↦ -q` directly on the `hurwitz2T` indexing (`Fin 24`). -/
+def t2NegIdx (g : Fin 24) : Fin 24 :=
+  if h : g.val < 8 then
+    if hEven : g.val % 2 = 0 then ⟨g.val + 1, by omega⟩ else ⟨g.val - 1, by omega⟩
+  else
+    ⟨31 - g.val, by omega⟩
 
 /-- Integer-scaled `2T` Cayley adjacency and exact spectral projector tables (`24 P_m`). -/
 def t2AInt (g h : Fin 24) : ℤ := if is2TGenStep g h then 1 else 0
+
+/-- Normalized `2T` Cayley-graph Laplacian `H_{2T} = I - (1/8) A_{2T}` directly on `hurwitz2T`. -/
+noncomputable def t2Laplacian : Matrix (Fin 24) (Fin 24) ℂ :=
+  (1 : Matrix (Fin 24) (Fin 24) ℂ) - (1 / 8 : ℂ) • Matrix.of fun g h => (t2AInt g h : ℂ)
 def t2JInt (g h : Fin 24) : ℤ := if h = t2NegIdx g then 1 else 0
 def t2P1Int (_ _ : Fin 24) : ℤ := 1
 def t2PPlusInt (g h : Fin 24) : ℤ := (if g = h then 12 else 0) + 12 * t2JInt g h
@@ -1223,6 +1290,141 @@ private theorem t2ProjOf_complete :
     push_cast; ring
   rw [hFactor, hC]
   split_ifs <;> norm_num
+
+private theorem t2ProjInt_laplacian_exact :
+    ∀ g h : Fin 24,
+      2 * t2PSpin2Int g h + 4 * t2P3Int g h + 5 * t2PSpin2pInt g h + 6 * t2PAbInt g h =
+      (if g = h then 96 else 0) - 12 * t2AInt g h := by
+  decide
+
+private theorem t2ProjInt_traces :
+    (∑ g : Fin 24, t2P1Int g g) = 24 ∧
+    (∑ g : Fin 24, t2PSpin2Int g g) = 96 ∧
+    (∑ g : Fin 24, t2P3Int g g) = 216 ∧
+    (∑ g : Fin 24, t2PSpin2pInt g g) = 192 ∧
+    (∑ g : Fin 24, t2PAbInt g g) = 48 := by
+  decide
+
+private theorem t2Laplacian_spectral :
+    t2Laplacian =
+      (1 / 2 : ℂ) • t2ProjOf t2PSpin2Int +
+      t2ProjOf t2P3Int +
+      (5 / 4 : ℂ) • t2ProjOf t2PSpin2pInt +
+      (3 / 2 : ℂ) • t2ProjOf t2PAbInt := by
+  ext g h
+  simp only [t2Laplacian, t2ProjOf, Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply,
+    Matrix.one_apply, Matrix.of_apply, smul_eq_mul]
+  have hInt := congrArg (Int.cast : ℤ → ℂ) (t2ProjInt_laplacian_exact g h)
+  simp only [Int.cast_add, Int.cast_sub, Int.cast_mul, Int.cast_ofNat] at hInt
+  by_cases hEq : g = h
+  · simp only [hEq, ↓reduceIte] at hInt ⊢
+    linear_combination -(1 / 96 : ℂ) * hInt
+  · simp only [hEq, ↓reduceIte, Int.cast_zero] at hInt ⊢
+    linear_combination -(1 / 96 : ℂ) * hInt
+
+private theorem t2Proj_traces :
+    Matrix.trace (t2ProjOf t2P1Int) = 1 ∧
+    Matrix.trace (t2ProjOf t2PSpin2Int) = 4 ∧
+    Matrix.trace (t2ProjOf t2P3Int) = 9 ∧
+    Matrix.trace (t2ProjOf t2PSpin2pInt) = 8 ∧
+    Matrix.trace (t2ProjOf t2PAbInt) = 2 := by
+  obtain ⟨h1, h2, h3, h2p, hA⟩ := t2ProjInt_traces
+  have trOf : ∀ (p : Fin 24 → Fin 24 → ℤ) (m : ℤ),
+      (∑ g : Fin 24, p g g) = 24 * m → Matrix.trace (t2ProjOf p) = (m : ℂ) := by
+    intro p m hSum
+    simp only [Matrix.trace, Matrix.diag, t2ProjOf, Matrix.of_apply, ← Finset.mul_sum]
+    have hC := congrArg (Int.cast : ℤ → ℂ) hSum
+    simp only [Int.cast_sum, Int.cast_mul, Int.cast_ofNat] at hC
+    rw [hC]
+    ring
+  refine ⟨by simpa using trOf _ 1 (by simpa using h1),
+    by simpa using trOf _ 4 (by simpa using h2),
+    by simpa using trOf _ 9 (by simpa using h3),
+    by simpa using trOf _ 8 (by simpa using h2p),
+    by simpa using trOf _ 2 (by simpa using hA)⟩
+
+private theorem t2CayleyUnitary_eq_cayley :
+    ((1 : Matrix (Fin 24) (Fin 24) ℂ) + Complex.I • t2Laplacian) * t2CayleyUnitary =
+    (1 : Matrix (Fin 24) (Fin 24) ℂ) - Complex.I • t2Laplacian := by
+  obtain ⟨hS1, hSA, hS3, hS2, hS2p⟩ := t2ProjInt_sym
+  obtain ⟨hI1, hIA, hI3, hI2, hI2p⟩ := t2ProjInt_idemp
+  obtain ⟨h1A, h13, h12, h12p, hA3, hA2, hA2p, h32, h32p, h22p⟩ := t2ProjInt_orth
+  let P1 := t2ProjOf t2P1Int
+  let PA := t2ProjOf t2PAbInt
+  let P3 := t2ProjOf t2P3Int
+  let P2 := t2ProjOf t2PSpin2Int
+  let P2p := t2ProjOf t2PSpin2pInt
+  have hH1 : P1ᴴ = P1 := t2ProjOf_herm _ hS1
+  have hHA : PAᴴ = PA := t2ProjOf_herm _ hSA
+  have hH3 : P3ᴴ = P3 := t2ProjOf_herm _ hS3
+  have hH2 : P2ᴴ = P2 := t2ProjOf_herm _ hS2
+  have hH2p : P2pᴴ = P2p := t2ProjOf_herm _ hS2p
+  have hM11 : P1 * P1 = P1 := t2ProjOf_mul_idemp _ hI1
+  have hMAA : PA * PA = PA := t2ProjOf_mul_idemp _ hIA
+  have hM33 : P3 * P3 = P3 := t2ProjOf_mul_idemp _ hI3
+  have hM22 : P2 * P2 = P2 := t2ProjOf_mul_idemp _ hI2
+  have hM2p2p : P2p * P2p = P2p := t2ProjOf_mul_idemp _ hI2p
+  have hZ1A : P1 * PA = 0 := t2ProjOf_mul_zero _ _ h1A
+  have hZ13 : P1 * P3 = 0 := t2ProjOf_mul_zero _ _ h13
+  have hZ12 : P1 * P2 = 0 := t2ProjOf_mul_zero _ _ h12
+  have hZ12p : P1 * P2p = 0 := t2ProjOf_mul_zero _ _ h12p
+  have hZA3 : PA * P3 = 0 := t2ProjOf_mul_zero _ _ hA3
+  have hZA2 : PA * P2 = 0 := t2ProjOf_mul_zero _ _ hA2
+  have hZA2p : PA * P2p = 0 := t2ProjOf_mul_zero _ _ hA2p
+  have hZ32 : P3 * P2 = 0 := t2ProjOf_mul_zero _ _ h32
+  have hZ32p : P3 * P2p = 0 := t2ProjOf_mul_zero _ _ h32p
+  have hZ22p : P2 * P2p = 0 := t2ProjOf_mul_zero _ _ h22p
+  have rev : ∀ (A B : Matrix (Fin 24) (Fin 24) ℂ), Aᴴ = A → Bᴴ = B → A * B = 0 → B * A = 0 := by
+    intro A B hA hB hAB
+    have h := congrArg Matrix.conjTranspose hAB
+    simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_zero, hA, hB] using h
+  have hZA1 := rev _ _ hH1 hHA hZ1A
+  have hZ31 := rev _ _ hH1 hH3 hZ13
+  have hZ21 := rev _ _ hH1 hH2 hZ12
+  have hZ2p1 := rev _ _ hH1 hH2p hZ12p
+  have hZ3A := rev _ _ hHA hH3 hZA3
+  have hZ2A := rev _ _ hHA hH2 hZA2
+  have hZ2pA := rev _ _ hHA hH2p hZA2p
+  have hZ23 := rev _ _ hH3 hH2 hZ32
+  have hZ2p3 := rev _ _ hH3 hH2p hZ32p
+  have hZ2p2 := rev _ _ hH2 hH2p hZ22p
+  have h1Decomp : (1 : Matrix (Fin 24) (Fin 24) ℂ) = P1 + P3 + PA + P2 + P2p := by
+    calc (1 : Matrix (Fin 24) (Fin 24) ℂ) = P1 + PA + P3 + P2 + P2p := t2ProjOf_complete.symm
+      _ = P1 + P3 + PA + P2 + P2p := by abel
+  have hL : (1 : Matrix (Fin 24) (Fin 24) ℂ) + Complex.I • t2Laplacian =
+      P1 + (1 + Complex.I) • P3 + (1 + (3 / 2 : ℂ) * Complex.I) • PA +
+      (1 + (1 / 2 : ℂ) * Complex.I) • P2 + (1 + (5 / 4 : ℂ) * Complex.I) • P2p := by
+    rw [t2Laplacian_spectral, h1Decomp]
+    ext g h
+    simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, P1, P3, PA, P2, P2p]
+    ring
+  have hR : (1 : Matrix (Fin 24) (Fin 24) ℂ) - Complex.I • t2Laplacian =
+      P1 + (1 - Complex.I) • P3 + (1 - (3 / 2 : ℂ) * Complex.I) • PA +
+      (1 - (1 / 2 : ℂ) * Complex.I) • P2 + (1 - (5 / 4 : ℂ) * Complex.I) • P2p := by
+    rw [t2Laplacian_spectral, h1Decomp]
+    ext g h
+    simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, P1, P3, PA, P2, P2p]
+    ring
+  have hC3 : (-Complex.I) * (1 + Complex.I) = 1 - Complex.I := by
+    ring_nf; rw [Complex.I_sq]; ring
+  have hCA : (((-5 : ℂ) - 12 * Complex.I) / 13) * (1 + (3 / 2 : ℂ) * Complex.I) =
+      1 - (3 / 2 : ℂ) * Complex.I := by
+    ring_nf; rw [Complex.I_sq]; ring
+  have hC2 : (((3 : ℂ) - 4 * Complex.I) / 5) * (1 + (1 / 2 : ℂ) * Complex.I) =
+      1 - (1 / 2 : ℂ) * Complex.I := by
+    ring_nf; rw [Complex.I_sq]; ring
+  have hC2p : (((-9 : ℂ) - 40 * Complex.I) / 41) * (1 + (5 / 4 : ℂ) * Complex.I) =
+      1 - (5 / 4 : ℂ) * Complex.I := by
+    ring_nf; rw [Complex.I_sq]; ring
+  have hU : t2CayleyUnitary =
+      P1 + (-Complex.I) • P3 + (((-5 : ℂ) - 12 * Complex.I) / 13) • PA +
+      (((3 : ℂ) - 4 * Complex.I) / 5) • P2 + (((-9 : ℂ) - 40 * Complex.I) / 41) • P2p := rfl
+  rw [hL, hR, hU]
+  simp only [add_mul, mul_add, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
+    hM11, hMAA, hM33, hM22, hM2p2p,
+    hZ1A, hZ13, hZ12, hZ12p, hZA3, hZA2, hZA2p, hZ32, hZ32p, hZ22p,
+    hZA1, hZ31, hZ21, hZ2p1, hZ3A, hZ2A, hZ2pA, hZ23, hZ2p3, hZ2p2,
+    smul_zero, add_zero, zero_add, hC3, hCA, hC2, hC2p]
 
 private theorem t2CayleyUnitary_unitary :
     t2CayleyUnitaryᴴ * t2CayleyUnitary = 1 := by
@@ -1730,26 +1932,81 @@ private theorem t2QuarticAnisoObs_sum_zero (k : Fin 4 → ℝ) :
   unfold t2QuarticAnisoObs
   rw [← Complex.ofReal_sum, hReal, Complex.ofReal_zero]
 
+private theorem hurwitz2T_neg_leftMat :
+    ∀ (g : Fin 24) (a b : Fin 4),
+      quat2LeftMat (hurwitz2T (t2NegIdx g)) a b = -quat2LeftMat (hurwitz2T g) a b := by
+  intro g a b
+  fin_cases g <;> fin_cases a <;> fin_cases b <;> decide
+
+private theorem t2StressObs_even (M : Matrix (Fin 4) (Fin 4) ℝ) (k : Fin 4 → ℝ) :
+    ∀ g : Fin 24, t2StressObs M k (t2NegIdx g) = t2StressObs M k g := by
+  intro g
+  unfold t2StressObs
+  dsimp only
+  congr 1
+  refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+  have hLk : ∀ c : Fin 4,
+      (1 / 2 : ℝ) * ∑ d : Fin 4, (quat2LeftMat (hurwitz2T (t2NegIdx g)) c d : ℝ) * k d =
+      -((1 / 2 : ℝ) * ∑ d : Fin 4, (quat2LeftMat (hurwitz2T g) c d : ℝ) * k d) := by
+    intro c
+    simp_rw [hurwitz2T_neg_leftMat, Int.cast_neg, neg_mul, Finset.sum_neg_distrib, mul_neg]
+  rw [hLk a, hLk b]
+  ring
+
+private theorem t2QuarticAnisoObs_even (k : Fin 4 → ℝ) :
+    ∀ g : Fin 24, t2QuarticAnisoObs k (t2NegIdx g) = t2QuarticAnisoObs k g := by
+  intro g
+  unfold t2QuarticAnisoObs
+  dsimp only
+  congr 1
+  have hSum :
+      (∑ μ : Fin 4, ((1 / 2 : ℝ) * ∑ b : Fin 4,
+          (quat2LeftMat (hurwitz2T (t2NegIdx g)) μ b : ℝ) * k b) ^ 4) =
+      (∑ μ : Fin 4, ((1 / 2 : ℝ) * ∑ b : Fin 4,
+          (quat2LeftMat (hurwitz2T g) μ b : ℝ) * k b) ^ 4) := by
+    refine Finset.sum_congr rfl fun μ _ => ?_
+    have hLk :
+        (1 / 2 : ℝ) * ∑ b : Fin 4, (quat2LeftMat (hurwitz2T (t2NegIdx g)) μ b : ℝ) * k b =
+        -((1 / 2 : ℝ) * ∑ b : Fin 4, (quat2LeftMat (hurwitz2T g) μ b : ℝ) * k b) := by
+      simp_rw [hurwitz2T_neg_leftMat, Int.cast_neg, neg_mul, Finset.sum_neg_distrib, mul_neg]
+    rw [hLk]
+    ring
+  rw [hSum]
+
 /-- **Headline Theorem 2 (`A_4` and `2T` Counter-Free Unitary Orientation-Register Clocks).**
 
 Scope: Constructs concrete counter-free unitary orientation-register clocks on `A_4` (`d = 12`) and
-`2T` (`d = 24`) via both cyclic permutation shifts `cyclicShiftC` and group-equivariant
-Cayley-Laplacian unitaries `a4CayleyUnitary`, `t2CayleyUnitary`; verifies exact unitarity and exact
-trivial-irrep annihilation (`P_1 v = 0`) for every degree-2 traceless symmetric stress observable on
-`A_4` and every degree-2 traceless stress observable plus degree-4 hypercubic anisotropy on `2T`,
-delivering exact `O(1/T)` cancellation (`≤ 2 ‖v‖_2^2 / T^2` on `A_4` and bosonic `2T`, `≤ 5 ‖v‖_2^2 / T^2`
-on all of `1^⊥ ⊂ ℂ^{24}`); and proves the candid 3D degree-4 negative control showing that `A_4 ⊂ SO(3)`
-leaves the cubic harmonic `k_0^4 + k_1^4 + k_2^4 - (3/5) |k|^4` invariant with exact residual `2/5`
-at `(1, 0, 0)`.
+`2T` (`d = 24`, directly on the `hurwitz2T` indexing) via both cyclic permutation shifts
+`cyclicShiftC` and group-equivariant Cayley-Laplacian unitaries `a4CayleyUnitary`, `t2CayleyUnitary`;
+explicitly defines `a4Laplacian = I - (1/8) A_{A_4}` and `t2Laplacian = I - (1/8) A_{2T}` and proves
+their exact spectral decompositions, projector traces (`1, 9, 2` on `A_4` and `1, 4, 9, 8, 2` on `2T`),
+and Cayley identities `(1 + i H_G) U_Cay(G) = 1 - i H_G`; verifies exact unitarity, exact bosonic
+evenness `v(t2NegIdx g) = v g`, and exact trivial-irrep annihilation (`P_1 v = 0`) for every degree-2
+traceless stress observable on `A_4` and every degree-2 traceless stress observable plus degree-4
+hypercubic anisotropy on `2T`, exporting the sharpened bosonic `O(1/T)` bound `≤ 2 ‖v‖_2^2 / T^2`
+(alongside the generic `≤ 5 ‖v‖_2^2 / T^2` bound on all of `1^⊥ ⊂ ℂ^{24}`); and proves the candid 3D
+degree-4 negative control showing that `A_4 ⊂ SO(3)` leaves the cubic harmonic
+`k_0^4 + k_1^4 + k_2^4 - (3/5) |k|^4` invariant with exact residual `2/5` at `(1, 0, 0)`.
 
 Does not prove: Cancellation of degree-6 `W(F_4)`-invariant harmonics on `S^3` (which requires
 non-Abelian Hurwitz Hecke walks beyond finite `2T`). -/
 theorem thm_uclr_a4_and_2t_unitary_clock_register_anisotropy_cancellation :
-    -- (1) Exact unitarity of cyclic shifts (`d = 12, 24`) and Cayley-Laplacian clocks (`A_4, 2T`)
+    -- (1) Exact unitarity, Laplacian spectral decompositions, projector traces, and Cayley identities
     ((cyclicShiftC 12 (by decide))ᴴ * cyclicShiftC 12 (by decide) = 1 ∧
      (cyclicShiftC 24 (by decide))ᴴ * cyclicShiftC 24 (by decide) = 1 ∧
      a4CayleyUnitaryᴴ * a4CayleyUnitary = 1 ∧
-     t2CayleyUnitaryᴴ * t2CayleyUnitary = 1) ∧
+     t2CayleyUnitaryᴴ * t2CayleyUnitary = 1 ∧
+     a4Laplacian = a4ProjStress + (3 / 2 : ℂ) • a4ProjAbelian ∧
+     ((1 : Matrix (Fin 12) (Fin 12) ℂ) + Complex.I • a4Laplacian) * a4CayleyUnitary =
+       (1 : Matrix (Fin 12) (Fin 12) ℂ) - Complex.I • a4Laplacian ∧
+     Matrix.trace a4ProjTriv = 1 ∧ Matrix.trace a4ProjStress = 9 ∧ Matrix.trace a4ProjAbelian = 2 ∧
+     t2Laplacian = (1 / 2 : ℂ) • t2ProjOf t2PSpin2Int + t2ProjOf t2P3Int +
+       (5 / 4 : ℂ) • t2ProjOf t2PSpin2pInt + (3 / 2 : ℂ) • t2ProjOf t2PAbInt ∧
+     ((1 : Matrix (Fin 24) (Fin 24) ℂ) + Complex.I • t2Laplacian) * t2CayleyUnitary =
+       (1 : Matrix (Fin 24) (Fin 24) ℂ) - Complex.I • t2Laplacian ∧
+     Matrix.trace (t2ProjOf t2P1Int) = 1 ∧ Matrix.trace (t2ProjOf t2PSpin2Int) = 4 ∧
+     Matrix.trace (t2ProjOf t2P3Int) = 9 ∧ Matrix.trace (t2ProjOf t2PSpin2pInt) = 8 ∧
+     Matrix.trace (t2ProjOf t2PAbInt) = 2) ∧
     -- (2) `A_4` degree-2 traceless stress observables: `P_1 v = 0` and exact `O(1/T)` decay
     (∀ (M : Matrix (Fin 3) (Fin 3) ℝ), M 0 0 + M 1 1 + M 2 2 = 0 →
       ∀ (k : Fin 3 → ℝ) (T : ℕ), 0 < T →
@@ -1758,23 +2015,33 @@ theorem thm_uclr_a4_and_2t_unitary_clock_register_anisotropy_cancellation :
           2 * normSqC (a4StressObs M k) / (T : ℝ) ^ 2 ∧
         normSqC (cesaroAvgC (cyclicShiftC 12 (by decide)) T (a4StressObs M k)) ≤
           4 * normSqC (cyclicCoboundary (a4StressObs M k)) / (T : ℝ) ^ 2) ∧
-    -- (3) `2T` degree-2 traceless stress & degree-4 hypercubic anisotropy: `P_1 v = 0` & `O(1/T)`
+    -- (3) `2T` degree-2 traceless stress & degree-4 hypercubic anisotropy: bosonic evenness,
+    -- `P_1 v = 0`, and sharpened bosonic `≤ 2 ‖v‖_2^2 / T^2` bound (plus generic `≤ 5/T^2` on `1^⊥`)
     (∀ (M : Matrix (Fin 4) (Fin 4) ℝ), M 0 0 + M 1 1 + M 2 2 + M 3 3 = 0 →
       ∀ (k : Fin 4 → ℝ) (T : ℕ), 0 < T →
+        (∀ g : Fin 24, t2StressObs M k (t2NegIdx g) = t2StressObs M k g) ∧
+        (∀ g : Fin 24, t2QuarticAnisoObs k (t2NegIdx g) = t2QuarticAnisoObs k g) ∧
         (∑ i : Fin 24, t2StressObs M k i) = 0 ∧
         (∑ i : Fin 24, t2QuarticAnisoObs k i) = 0 ∧
         normSqC (cesaroAvgC t2CayleyUnitary T (t2StressObs M k)) ≤
-          5 * normSqC (t2StressObs M k) / (T : ℝ) ^ 2 ∧
+          2 * normSqC (t2StressObs M k) / (T : ℝ) ^ 2 ∧
         normSqC (cesaroAvgC t2CayleyUnitary T (t2QuarticAnisoObs k)) ≤
-          5 * normSqC (t2QuarticAnisoObs k) / (T : ℝ) ^ 2 ∧
+          2 * normSqC (t2QuarticAnisoObs k) / (T : ℝ) ^ 2 ∧
         normSqC (cesaroAvgC (cyclicShiftC 24 (by decide)) T (t2QuarticAnisoObs k)) ≤
           4 * normSqC (cyclicCoboundary (t2QuarticAnisoObs k)) / (T : ℝ) ^ 2) ∧
+    (∀ (v : Fin 24 → ℂ) (T : ℕ), (∑ g : Fin 24, v g) = 0 → 0 < T →
+      normSqC (cesaroAvgC t2CayleyUnitary T v) ≤ 5 * normSqC v / (T : ℝ) ^ 2) ∧
     -- (4) Candid negative control: 3D `A_4` does NOT annihilate the degree-4 cubic harmonic
     ((1 / 12 : ℝ) * ∑ g : Fin 12,
       (((a4Rot3 g 0 0 : ℝ) ^ 4 + (a4Rot3 g 1 0 : ℝ) ^ 4 + (a4Rot3 g 2 0 : ℝ) ^ 4) -
         (3 / 5 : ℝ)) = 2 / 5) := by
+  obtain ⟨hTrA1, hTrAS, hTrAA⟩ := a4Proj_traces
+  obtain ⟨hTrT1, hTrT2, hTrT3, hTrT2p, hTrTA⟩ := t2Proj_traces
   refine ⟨⟨cyclicShiftC_unitary 12 (by decide), cyclicShiftC_unitary 24 (by decide),
-      a4CayleyUnitary_unitary, t2CayleyUnitary_unitary⟩, ?_, ?_, ?_⟩
+      a4CayleyUnitary_unitary, t2CayleyUnitary_unitary,
+      a4Laplacian_spectral, a4CayleyUnitary_eq_cayley, hTrA1, hTrAS, hTrAA,
+      t2Laplacian_spectral, t2CayleyUnitary_eq_cayley, hTrT1, hTrT2, hTrT3, hTrT2p, hTrTA⟩,
+      ?_, ?_, ?_, ?_⟩
   · intro M hTr k T hT
     have hZ := a4StressObs_sum_zero M hTr k
     refine ⟨hZ, a4CayleyUnitary_cesaro_bound _ hZ T hT, ?_⟩
@@ -1784,11 +2051,15 @@ theorem thm_uclr_a4_and_2t_unitary_clock_register_anisotropy_cancellation :
   · intro M hTr k T hT
     have hZ2 := t2StressObs_sum_zero M hTr k
     have hZ4 := t2QuarticAnisoObs_sum_zero k
-    refine ⟨hZ2, hZ4, (t2CayleyUnitary_cesaro_bound _ hZ2 T hT).1,
-      (t2CayleyUnitary_cesaro_bound _ hZ4 T hT).1, ?_⟩
+    have hE2 := t2StressObs_even M k
+    have hE4 := t2QuarticAnisoObs_even k
+    refine ⟨hE2, hE4, hZ2, hZ4, (t2CayleyUnitary_cesaro_bound _ hZ2 T hT).2 hE2,
+      (t2CayleyUnitary_cesaro_bound _ hZ4 T hT).2 hE4, ?_⟩
     have hB := cesaroAvgC_coboundary_bound (cyclicShiftC 24 (by decide))
       (cyclicShiftC_unitary 24 (by decide)) (cyclicCoboundary (t2QuarticAnisoObs k)) T hT
     rwa [cyclicShiftC_coboundary_eq (by decide) _ hZ4] at hB
+  · intro v T hZ hT
+    exact (t2CayleyUnitary_cesaro_bound v hZ T hT).1
   · have hSum : (∑ g : Fin 12,
         ((a4Rot3 g 0 0 : ℤ) ^ 4 + (a4Rot3 g 1 0 : ℤ) ^ 4 + (a4Rot3 g 2 0 : ℤ) ^ 4)) = 12 := by
       decide
@@ -2543,19 +2814,22 @@ private theorem diamondPeierls_zeroFlux_dispersive (k : ℝ) :
   push_cast
   linear_combination 2 * hProd + 2 * hCos
 
-/-- **Headline Theorem 6 (Gauge-Curvature Perturbation Stability & Strong `π`-Flux Breakdown).**
+/-- **Headline Theorem 6 (Conditional Gauge-Curvature Coercivity Stability & Strong `π`-Flux Breakdown).**
 
-Scope: Proves that any Hermitian discrete local-smoothing / Mourre commutator form `C_0` obeying
-the lower coercivity bound `Re ⟨ψ, C_0 ψ⟩ ≥ c_0 ‖ψ‖_2^2` (`c_0 > 0`, instantiated on the transverse
-`D_4` ball `|x| < √6` with `c_0(x) = 1 - |x|^2 / 6 > 0`) retains strict positivity
-`Re ⟨ψ, (C_0 + C_F) ψ⟩ ≥ (c_0 - κ_F ε_F) ‖ψ‖_2^2 > 0` for all weak magnetic/non-Abelian curvatures
-`‖F‖ ≤ ε_F < c_0 / κ_F`, contrasted non-perturbatively against strong `π`-flux (`ε_F = O(1)`) on the
-`D_4` rhombic diamond where `H_π(k)^3 = 4 H_π(k)` collapses all bands to exact `k`-independent flat
-levels `{-2, 0, +2}` (zero dispersion) whereas `Φ = 0` exhibits dispersive squared energy
-`4 + 4 cos k` (`8` at `k = 0` vs `0` at `k = π`).
+Scope: Parts (1)--(2) prove a conditional coercivity-stability lemma: given ANY Hermitian discrete
+commutator form `C_0` obeying `Re ⟨ψ, C_0 ψ⟩ ≥ c_0 ‖ψ‖_2^2` (`c_0 > 0`, instantiated on the transverse
+`D_4` ball `|x| < √6` with `c_0(x) = 1 - |x|^2 / 6 > 0`) and an external uniform-in-`a` magnetic
+commutator perturbation bound `|Re ⟨ψ, C_F ψ⟩| ≤ κ_F ε_F ‖ψ‖_2^2`, strict positivity
+`Re ⟨ψ, (C_0 + C_F) ψ⟩ ≥ (c_0 - κ_F ε_F) ‖ψ‖_2^2 > 0` survives for all curvatures `ε_F < c_0 / κ_F`.
+Part (3) unconditionally contrasts this against strong `π`-flux (`ε_F = O(1)`) on the `D_4` rhombic
+diamond where `H_π(k)^3 = 4 H_π(k)` collapses all bands to exact `k`-independent flat levels
+`{-2, 0, +2}` (zero dispersion) whereas `Φ = 0` exhibits dispersive squared energy `4 + 4 cos k`
+(`8` at `k = 0` vs `0` at `k = π`).
 
-Does not prove: Global dispersive estimates at strong non-Abelian flux `ε_F ≥ c_0 / κ_F`, where
-Landau-level flattening and Aharonov-Bohm caging genuinely obstruct uniform free local smoothing. -/
+Does not prove: Construction of a uniform-in-`a` magnetic commutator operator bound
+`‖i [H_A - H_0, A]‖ ≤ κ_F ‖F‖` on the full 4D lattice, or global dispersive estimates at strong
+non-Abelian flux `ε_F ≥ c_0 / κ_F` where Landau-level flattening and Aharonov-Bohm caging genuinely
+obstruct uniform free local smoothing. -/
 theorem thm_uclr_gauge_curvature_stability_and_strong_flux_breakdown :
     -- (1) General Hermitian commutator stability under bounded gauge-curvature perturbation
     (∀ (d : ℕ) (C0 CF : Matrix (Fin d) (Fin d) ℂ) (c0 κF εF : ℝ),

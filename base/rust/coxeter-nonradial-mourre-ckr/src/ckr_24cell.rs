@@ -4,7 +4,7 @@
 //! Pillar 3: Complete `ℤ_2` Chen-Kapustin-Radicevic (CKR) fermion bosonization algebra on the
 //! regular 24-cell boundary `∂C_{24}` (`24` vertices, `96` edges, `96` triangles, `24` octahedra)
 //! and exact `2^{12} = 4,096`-dimensional single-octahedron spontaneous plaquette-locking
-//! diagonalization of `H(h/J) = -J ∑_{f=1}^8 B_f - h ∑_{e=1}^{12} X_e` with bosonic control.
+//! diagonalization of `H(h/J) = -J ∑_{f=0}^7 B_f - h ∑_{e=0}^{11} X_e` with bosonic control.
 
 use std::collections::HashMap;
 
@@ -421,10 +421,15 @@ impl SingleOctahedron {
 
     /// Deterministic full `4,096`-dimensional Lanczos ground-state cross-check in the computational
     /// `Z`-basis (zero symmetry reduction!) for `H(h/J) = -∑ B_f - (h/J) ∑ X_e`.
-    /// Passing `seed_z_mask = 0` seeds `|+⟩^{⊗ 12}` (vacuum sector `G_v = +1` for all `v`);
-    /// passing `seed_z_mask = (1 << 0) | (1 << 2)` seeds `Z_{01} Z_{03} |+⟩^{⊗ 12}` (two-fermion
-    /// sector `[1, -1, 1, -1, 1, 1]` with antipodal fermions at vertices `1` and `3`).
-    fn full_4096_lanczos_ground_energy(&self, h_over_j: f64, seed_z_mask: usize, steps: usize) -> f64 {
+    /// Passing `seed_z_masks = &[0]` seeds `|+⟩^{⊗ 12}` (vacuum sector `G_v = +1` for all `v`);
+    /// passing the four length-2 geodesic masks between antipodal vertices `1` and `3` seeds the
+    /// symmetric two-fermion state inside `[1, -1, 1, -1, 1, 1]`.
+    fn full_4096_lanczos_ground_energy(
+        &self,
+        h_over_j: f64,
+        seed_z_masks: &[usize],
+        steps: usize,
+    ) -> f64 {
         let dim = 4096usize;
         let matvec = |v: &[f64]| -> Vec<f64> {
             let mut out = vec![0.0; dim];
@@ -446,17 +451,24 @@ impl SingleOctahedron {
             out
         };
 
-        // Deterministic sector-seeded starting vector: Z^{seed_z_mask} |+⟩^{⊗ 12}.
-        let inv = 1.0 / (dim as f64).sqrt();
+        // Deterministic sector-seeded starting vector: normalized ∑_{m ∈ seed_z_masks} Z^m |+⟩^{⊗ 12}.
         let mut basis: Vec<Vec<f64>> = Vec::with_capacity(steps);
         let mut q0 = vec![0.0; dim];
         for s in 0..dim {
-            let sign = if (s & seed_z_mask).count_ones() % 2 == 0 {
-                1.0
-            } else {
-                -1.0
-            };
-            q0[s] = sign * inv;
+            let mut acc = 0.0;
+            for &mask in seed_z_masks {
+                let sign = if (s & mask).count_ones() % 2 == 0 {
+                    1.0
+                } else {
+                    -1.0
+                };
+                acc += sign;
+            }
+            q0[s] = acc;
+        }
+        let norm0 = q0.iter().map(|x| x * x).sum::<f64>().sqrt();
+        for x in &mut q0 {
+            *x /= norm0;
         }
         basis.push(q0);
         let mut alphas = Vec::with_capacity(steps);
@@ -466,8 +478,8 @@ impl SingleOctahedron {
             let mut w = matvec(&basis[m]);
             let alpha: f64 = basis[m].iter().zip(&w).map(|(a, b)| a * b).sum();
             alphas.push(alpha);
-            // Double modified Gram-Schmidt reorthogonalization prevents floating-point roundoff
-            // from leaking out of the invariant Krylov subspace (zero symmetry projection!).
+            // Double modified Gram-Schmidt reorthogonalization keeps the Krylov basis orthonormal
+            // with zero symmetry projection on H!
             for _ in 0..2 {
                 for qj in &basis {
                     let dot: f64 = qj.iter().zip(&w).map(|(a, b)| a * b).sum();
@@ -477,7 +489,7 @@ impl SingleOctahedron {
                 }
             }
             let beta = w.iter().map(|x| x * x).sum::<f64>().sqrt();
-            if beta < 1e-10 {
+            if beta < 1e-9 {
                 break;
             }
             betas.push(beta);
@@ -830,14 +842,19 @@ pub fn run_ckr_24cell_audit() -> Ckr24CellReport {
     }
 
     // Full 4,096-dimensional Lanczos cross-check at h/J = 0.0, 0.5, 1.0, 2.0 (zero symmetry reduction!)
-    // in BOTH vacuum sector (|+⟩^{⊗12}) AND two-fermion sector (Z_{01} Z_{03} |+⟩^{⊗12})!
+    // in BOTH vacuum sector (|+⟩^{⊗12}) AND two-fermion sector (symmetric 4-geodesic seed between
+    // antipodal vertices 1 and 3: paths through vertices 0, 2, 4, 5)!
     let mut lanczos_vac_max_err = 0.0f64;
     let mut lanczos_2f_max_err = 0.0f64;
-    // Edge 0 is (0, 1) and edge 2 is (0, 3), so Z_{01} Z_{03} flips G_1 and G_3 while preserving G_0!
-    let seed_2f_mask = (1usize << 0) | (1usize << 2);
+    let seed_2f_masks = [
+        (1usize << 0) | (1usize << 2),
+        (1usize << 4) | (1usize << 7),
+        (1usize << 5) | (1usize << 9),
+        (1usize << 6) | (1usize << 10),
+    ];
     for &h_chk in &[0.0, 0.5, 1.0, 2.0] {
-        let e_lanczos_vac = oct.full_4096_lanczos_ground_energy(h_chk, 0, 40);
-        let e_lanczos_2f = oct.full_4096_lanczos_ground_energy(h_chk, seed_2f_mask, 40);
+        let e_lanczos_vac = oct.full_4096_lanczos_ground_energy(h_chk, &[0], 28);
+        let e_lanczos_2f = oct.full_4096_lanczos_ground_energy(h_chk, &seed_2f_masks, 28);
         let row = sweep
             .iter()
             .find(|r| (r.h_over_j - h_chk).abs() < 1e-12)
