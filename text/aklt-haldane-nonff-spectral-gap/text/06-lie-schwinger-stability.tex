@@ -11,7 +11,7 @@ Measure the exponential decay of an interaction $W = \sum_I W_I$ over contiguous
 \end{equation}
 For translation-invariant chains,~\eqref{eq:ck-norm} equals the right-endpoint norm ($\max(I) = x$) and removes any spurious multiplicity factor under interval broadening: extending each interval $I$ by $b$ sites on each side maps $\min(I) \mapsto \min(I) - b$ bijectively, so the broadened norm picks up only the exact length factor $e^{2 \kappa b}$ rather than $(b + 1) e^{2 \kappa b}$. Furthermore, for intervals $I, J$ of lengths $k, m \ge 2$, the number of overlapping translations $I \cap J \neq \emptyset$ with fixed $\min(I \cup J) = x$ is at most $k + m - 1$ (since $I$ can start at $x$ with $J$ at any of the $k$ sites of $I$, or $J$ can start at $x$ with $I$ at any of the $m - 1$ strictly interior sites of $J$), and the number of intervals of length $n$ straddling a fixed bond is exactly $n - 1$.
 
-\begin{theorem}[Zero-Hidden-Constant 1D Cauchy-Kovalevskaya Stirling-BCH Stability]
+\begin{theorem}[Zero-Hidden-Constant Cauchy-Kovalevskaya Stability]
 \label{thm:ck-ls}
 The following three universal inequalities hold without hidden constants:
 \begin{enumerate}
@@ -126,16 +126,26 @@ Placing all $p \ge 1$ BCH commutators of $e^{\ad_{S^{(j)}}}$ into $V^{(j+1)}$ yi
 
 \subsection{Complete Step-1 BCH Remainder and Certified Haldane Intervals}
 
-To sharpen the stability radius without sacrificing rigor, we perform the explicit finite-cluster Step-1 ($|I| = 6$, $b = 2$) unitary rotation $e^{\ad_{\lambda S_1}}(H_0 + \lambda V)$ and bound \emph{every} order $p \ge 1$ of the BCH expansion directly in the left-endpoint norm~\eqref{eq:ck-norm}. Expanding $e^{\ad_{\lambda S_1}}(H_0 + \lambda V)$ using $[H_0, S_1] + V^{\mathrm{off}} = B_1$ (where $B_1 = \sum_x (b_{L,x} + b_{R,x})$ has support length $7$) leaves: (i)~strictly finite-range $Q$-diagonal terms $D^{(1)} = \lambda \sum_x (d_{0,x} + b_{L,x}^{QQ} + b_{R,x}^{QQ})$ on supports $6$ and $7$ with exact relative-form weight $\alpha_{\mathrm{step1}}(\lambda) = \lambda (5 \|d_{0,6}\| + 12 \|b_L^{QQ}\|) / \gamma_{\mathrm{open}}$, (ii)~first-order off-diagonal terms $\lambda (\Delta_0 + B_1^{\mathrm{off}})$, (iii)~second-order terms $\frac{\lambda^2}{2}([S_1, V] + [S_1, D_0] + [S_1, B_1])$ retaining all $7$ overlaps of $[S_1, V]$ (length $7$), all $11 = 6 + 6 - 1$ overlaps of $[S_1, D_0]$ (length $11$), and all $24 = 2(6 + 7 - 1)$ overlaps of $[S_1, B_1]$ at true merged support length $12$, and (iv)~all higher-order terms $\sum_{p \ge 2} \frac{\lambda^p}{p!} \ad_{S_1}^p(V) + \sum_{p \ge 3} \frac{\lambda^p}{p!} \ad_{S_1}^p(H_0)$ bounded via Cauchy-Kovalevskaya slice $\delta \kappa_{s1} > 0$:
+To sharpen the stability radius without sacrificing rigor, we perform the explicit finite-cluster Step-1 ($|I| = 6$, $b = 2$) unitary rotation $e^{\ad_{\lambda S_1}}(H_0 + \lambda V)$ and bound \emph{every} order $p \ge 1$ of the BCH expansion directly in the left-endpoint norm~\eqref{eq:ck-norm}. Expanding $e^{\ad_{\lambda S_1}}(H_0 + \lambda V)$ using $[H_0, S_1] + V^{\mathrm{off}} = B_1$ (where $B_1 = \sum_x (b_{L,x} + b_{R,x})$ has support length $7$) yields strictly finite-range $Q$-diagonal terms $D^{(1)} = \lambda \sum_x (d_{0,x} + b_{L,x}^{QQ} + b_{R,x}^{QQ})$ on supports $6$ and $7$ with exact relative-form weight
+\[
+  \alpha_{\mathrm{step1}}(\lambda) = \frac{\lambda \bigl(5 \|d_{0,6}\|_{\mathrm{op}} + 12 \|b_L^{QQ}\|_{\mathrm{op}}\bigr)}{\gamma_{\mathrm{open}}},
+\]
+together with first-order off-diagonal terms $\lambda (\Delta_0 + B_1^{\mathrm{off}})$, second-order terms retaining all $7$ overlaps of $[S_1, V]$ (length $7$), all $11$ overlaps of $[S_1, D_0]$ (length $11$), and all $24 = 2(6 + 7 - 1)$ overlaps of $[S_1, B_1]$ at true merged support length $12$, plus all higher-order terms ($p \ge 2$ on $V$, $p \ge 3$ on $H_0$) bounded via Cauchy-Kovalevskaya slice $\delta \kappa_{s1} > 0$:
 \begin{equation}
   r_{s1}(\lambda) = \frac{2 e^{-\kappa_1} \lambda \|s_{1,6}\| e^{6(\kappa_1 + \delta\kappa_{s1})}}{\delta\kappa_{s1}},
   \qquad
   E_1(\lambda) = \lambda E_1^{(1)} + \lambda^2 E_1^{(2)} + \lambda W_{\mathrm{pre}}(\kappa_1 + \delta\kappa_{s1}) \frac{r_{s1}(\lambda)^2}{1 - r_{s1}(\lambda)},
   \label{eq:complete-step1-e1}
 \end{equation}
-where $E_1^{(1)} = \|\Delta_{0,6}\| e^{6\kappa_1} + 2 \|b_L^{\mathrm{off}}\| e^{7\kappa_1}$, $E_1^{(2)} = \frac{1}{2} \Sigma_V e^{7\kappa_1} + 11 \|s_{1,6}\| \|D_{0,\mathrm{full}}\| e^{11\kappa_1} + 24 \|s_{1,6}\| \|b_L\| e^{12\kappa_1}$, and $W_{\mathrm{pre}}(\kappa) = \frac{2}{3} e^{2\kappa} + \frac{1}{3}(\frac{2}{3} e^{6\kappa} + 2 \|b_L\| e^{7\kappa})$.
+with explicit finite-cluster coefficients
+\[
+  E_1^{(1)} = \|\Delta_{0,6}\| e^{6\kappa_1} + 2 \|b_L^{\mathrm{off}}\| e^{7\kappa_1},
+  \qquad
+  E_1^{(2)} = \frac{1}{2} \Sigma_V e^{7\kappa_1} + 11 \|s_{1,6}\| \|D_{0,\mathrm{full}}\| e^{11\kappa_1} + 24 \|s_{1,6}\| \|b_L\| e^{12\kappa_1},
+\]
+and pre-decay weight $W_{\mathrm{pre}}(\kappa) = \frac{2}{3} e^{2\kappa} + \frac{1}{3}(\frac{2}{3} e^{6\kappa} + 2 \|b_L\| e^{7\kappa})$.
 
-\begin{theorem}[Certified Unconditional and Conditional Haldane Stability Intervals]
+\begin{theorem}[Certified Haldane Stability Intervals]
 \label{thm:certified-interval}
 Instantiate Theorem~\ref{thm:ck-ls} with the outward-rounded AKLT gap certificates $\Delta_0 = 69952 / 100000$, $\gamma_{\mathrm{open}} = 2/5$, and the complete Step-1 BCH remainder~\eqref{eq:complete-step1-e1} built from the exact $|I| = 6$ matrix bounds~\eqref{eq:step1-certs-a}--\eqref{eq:step1-certs-b}.
 \begin{enumerate}
@@ -154,9 +164,9 @@ Instantiate Theorem~\ref{thm:ck-ls} with the outward-rounded AKLT gap certificat
 In Part~(A), elementary Taylor bounds establish $e^{68/1000} \le 1071/1000$, $e^{69/1000} \le 1072/1000$, $e^{-169 \cdot 2401 / 781250} \le 596/1000$, $e^{-2} \le 1372/10000$, $\sqrt{2/\pi} \le 4/5$, $e^{52/5} \le 34500$, and $(52/5)^{35} / 35! \le 4 \times 10^{-5}$, certifying $\eta_{\mathrm{bare}} \le 757/1000$ and $M_S \le 223/100$. On $(0, 3 \times 10^{-7}]$,~\eqref{eq:complete-step1-e1} obeys $r_{s1} \le 10^{-5}$ and $E_1(\lambda) \le 235 \times 10^{-10}$, whence~\eqref{eq:eta-dress} and~\eqref{eq:eta-ext} yield $\eta_{\mathrm{dress}} \le 0.047$, $\eta_{\mathrm{ext}} \le 0.037$, and $\eta_{\mathrm{tot}} \le 0.843 < 17/20$. Consequently $r_1 \le 2 \times 10^{-3}$, $\eta_{\mathrm{tot}} + C_{\mathrm{BCH}} r_1 / (1 - r_1) \le 17/20$, and $\alpha_{\mathrm{tot}} \le 2 \times 10^{-3}$, giving $(1 - \alpha_{\mathrm{tot}}) \Delta_0 \ge 69/100$. In Part~(B), exact cubic-inverse exponential bounds at $\kappa_0 = 2/25$ and $\delta\kappa_{s1} = 3/20$ certify $r_{s1} \le 2/100$, $E_1(\lambda) \le 338 \times 10^{-6}$, $M_S \le 4.594$, $r_1 \le 0.146$, and $\alpha_{\mathrm{tot}} \le 0.165$ across $(0, 23/10000]$, yielding $(1 - \alpha_{\mathrm{tot}})\Delta_0 \ge 58/100$. All rational inequalities in both parts are machine-checked in Lean~4, while the operator-algebraic conjugation bridge is given in Sections~6.1--6.2 and the Step-1 matrix norms are audited in deterministic Rust.
 \end{proof}
 
-\begin{table}[htb]
+\begin{table}[!htb]
   \centering
-  \small
+  \footnotesize
   \caption{Certified infinite-chain stability radii $\lambda_*$ along the AKLT-to-Heisenberg path, separating unconditional assumption-free Gaussian-LR proofs from conditional buffered ($b_{\mathrm{eff}} = 2$, $\eta_{\mathrm{lin}} = 0.10$) benchmarks. All $\alpha_{\mathrm{tot}}$ are rounded upward and all $\gamma_{\mathrm{open}}$, $\lambda_*$, and $\Delta_{\infty}$ downward, with failing negative controls above each $\lambda_*$.}
   \label{tab:stability-regimes}
   \begin{tabular}{@{}lrrrrrc@{}}

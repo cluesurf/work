@@ -2,12 +2,12 @@
 
 The six theorems proved in this paper draw a sharp structural map of the spin-1 Haldane path $h(\lambda) = 2 P^{(2)} - \lambda P^{(0)}$ across $\lambda \in [0, 1]$, separating methods that fail for exact algebraic reasons from those that survive non-frustration-free interactions.
 
-\begin{table}[htb]
+\begin{table}[!htb]
   \centering
-  \small
+  \footnotesize
   \caption{Structural comparison of proof architectures along the spin-1 AKLT-to-Heisenberg path $\lambda \in [0, 1]$.}
   \label{tab:architecture-map}
-  \begin{tabularx}{\textwidth}{@{}l l X l@{}}
+  \begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X l@{}}
     \toprule
     Proof architecture & Status on $(0, 1)$ & Exact mechanism & Controlling bound \\
     \midrule
@@ -20,7 +20,7 @@ The six theorems proved in this paper draw a sharp structural map of the spin-1 
   \end{tabularx}
 \end{table}
 
-Table~\ref{tab:architecture-map} summarizes the structural dichotomy. Theorems~\ref{thm:brauer-rp} and~\ref{thm:mps-nogo} rule out Euclidean reflection positivity, Marshall stoquasticity, and higher-bond-dimension MPS parents across $\lambda \in (0, 1)$. Anchoring local unitary flows to the fixed four-dimensional AKLT kernel combines doubled Super-LTQO decay ($3^{-L}$), the half-weighted martingale gap ($\gamma_{\mathrm{open}} \ge 2/5$), and $21\times$/site singlet localization to prove an unconditional, assumption-free infinite-chain gap $\Delta_{\infty}(\lambda) \ge 0.6984$ on $\lambda \in (0, 3.697 \times 10^{-7}]$ ($\Delta_{\infty} \ge 0.69$ on $\lambda \in (0, 3 \times 10^{-7}]$ in Lean~4), with conditional buffered Step-1 benchmarks reaching $\lambda_* = 2.649 \times 10^{-3}$ ($\Delta_{\infty} \ge 0.5403$; $2.3 \times 10^{-3}$ in Lean~4).
+Table~\ref{tab:architecture-map} summarizes the structural dichotomy: Euclidean reflection positivity, Marshall stoquasticity, and $D > 2$ MPS parents fail algebraically on $(0, 1)$, whereas local unitary flows anchored to the 4D AKLT kernel unconditionally prove $\Delta_{\infty}(\lambda) \ge 0.6984$ on $(0, 3.697 \times 10^{-7}]$ ($\ge 0.69$ on $(0, 3 \times 10^{-7}]$ in Lean~4) and reach $\lambda_* = 2.649 \times 10^{-3}$ ($\Delta_{\infty} \ge 0.5403$) conditionally under the buffered Step-1 benchmark.
 
 \subsection{The Open Interval Toward the Heisenberg Point}
 

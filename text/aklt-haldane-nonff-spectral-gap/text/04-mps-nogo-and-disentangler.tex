@@ -99,7 +99,7 @@ The diagnosis in Theorem~\ref{thm:mps-nogo} immediately points to the constructi
 
 \begin{figure}[htb]
   \centering
-  \begin{tikzpicture}[x=1cm, y=0.90cm]
+  \begin{tikzpicture}[x=1cm, y=0.78cm]
     % Left panel: Consistent k=5 block error norms at lambda = 1 plus error-to-gap inset
     \begin{scope}[shift={(0,0)}]
       % y in [0, 3.0] maps [0, 1.0] (scale 3.0 per unit)
@@ -128,10 +128,10 @@ The diagnosis in Theorem~\ref{thm:mps-nogo} immediately points to the constructi
       \node[below, font=\scriptsize, align=center, twZincInk] at (3.90,-0.08) {SW1\\$r{=}3$};
       \node[below, font=\scriptsize, align=center, twZincInk] at (5.00,-0.08) {SW1\\$r{=}4$};
       % Clean callout box in open whitespace highlighting the 52x error-to-parent-gap collapse
-      \fill[white, draw=twZincRule, thick, rounded corners=2pt] (1.35,1.58) rectangle (5.38,2.86);
-      \node[anchor=north west, font=\scriptsize\bfseries, twZincInk] at (1.45,2.80) {Perturbative ratio $\varepsilon_{\mathrm{FULL}} / \Delta_{\mathrm{FF}}$ ($\lambda{=}1$):};
+      \fill[white, draw=twZincRule, thick, rounded corners=2pt] (1.35,1.52) rectangle (5.42,2.88);
+      \node[anchor=north west, font=\scriptsize\bfseries, twZincInk] at (1.45,2.82) {Ratio $\varepsilon_{\mathrm{FULL}} / \Delta_{\mathrm{FF}}$ ($\lambda{=}1$):};
       \node[anchor=north west, font=\scriptsize, twEmerald] at (1.45,2.38) {$D{=}2$ ($k{=}3$): $\mathbf{0.373}$ ($\Delta_{\mathrm{FF}} = 0.894$)};
-      \node[anchor=north west, font=\scriptsize, twPink]    at (1.45,1.98) {$D{=}6$ ($k{=}4$): $\mathbf{19.39}$ ($\mathbf{52\times}$ worse)};
+      \node[anchor=north west, font=\scriptsize, twPink]    at (1.45,1.94) {$D{=}6$ ($k{=}4$): $\mathbf{19.39}$ ($\mathbf{52\times}$ worse)};
       \foreach \y/\lbl in {0/0.00, 0.75/0.25, 1.5/0.50, 2.25/0.75, 3.0/1.00} {
         \draw[twZincInk] (0,\y) -- (-0.08,\y);
         \node[left, font=\scriptsize, twZincInk] at (-0.08,\y) {\lbl};
@@ -176,6 +176,6 @@ The diagnosis in Theorem~\ref{thm:mps-nogo} immediately points to the constructi
 
 Solving the joint convex SDP over the local telescoping gauge and antisymmetric $\mathrm{SU}(2)$-invariant generator $S_r$ on $k = 5$ sites reduces the raw AKLT leakage norm from $0.25405$ down to $0.16795$ ($1.513\times$ drop) at $r = 3$ and to $0.11166$ ($2.275\times$ drop, with $\|k_4\|_{\mathrm{op}} = 0.1237$) at $r = 4$. Crucially, testing this generator on the exact $L = 8$ periodic chain shows that the strictly finite-depth 4-layer brick-wall unitary circuit
 \[
-  U_{\mathrm{BW4}}(\lambda) = \prod_{\ell=0}^3 \prod_{x \equiv \ell \pmod 4} e^{\lambda k_{4,x}}
+  U_{\mathrm{BW4}}(\lambda) = \prod_{\ell=0}^3 \prod_{x \equiv \ell \, (\mathrm{mod}\, 4)} e^{\lambda k_{4,x}}
 \]
 matches the continuous exponential $e^{\lambda S_4}$ almost identically: at $\lambda = 0.05$, both reduce variance by $4.82\times$ and energy residual by $3.73\times$, while even all the way at the Heisenberg point $\lambda = 1.0$, the continuous flow cuts variance by $3.01\times$ and energy residual by $4.18\times$, and the 4-layer brick-wall circuit cuts variance by $2.98\times$ and energy residual by $4.13\times$. This validates local Lie-Schwinger unitary block-diagonalization around the 4D AKLT kernel as the structurally faithful path beyond frustration-free spin chains.
