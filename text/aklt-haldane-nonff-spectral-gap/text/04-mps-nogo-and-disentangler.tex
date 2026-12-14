@@ -1,0 +1,160 @@
+\section{Matrix-Product Parent No-Go and Local Unitary Disentangling}
+
+Because finite-cluster LTI-SDPs certify $99.9\%$ of the AKLT gap at $n = 6$, an enticing proposal for proving the Haldane gap at finite coupling $\lambda \in (0, 1]$ is to approximate the ground state of $H(\lambda)$ by an $\mathrm{SU}(2)$-invariant injective matrix-product state (MPS) of bond dimension $D > 2$, build its exact frustration-free $k$-site parent Hamiltonian $H_{\mathrm{FF}} = \sum_i A_i$ satisfying $A_i \Pi_k = 0$ on the $D^2$-dimensional virtual boundary subspace $\mathcal{S}_k$, and shift $H(\lambda)$ by a local telescoping gauge $g_L - g_R$ so that $\|h_k(\lambda) - e_0 I + (g_L - g_R) - A\|_{\mathrm{op}}$ becomes smaller than the parent gap $\Delta_{\mathrm{FF}}$. We prove that this strategy hits an exact algebraic wall, and that keeping the kernel fixed at the four-dimensional AKLT space via a local unitary disentangler bypasses it cleanly.
+
+\subsection{Reflection-Symmetry Floor and \texorpdfstring{$D = 4$}{D=4} Non-Injectivity}
+
+On any $k$-site open block, a frustration-free parent interaction $A$ with virtual bond dimension $D$ must annihilate all $D^2$ virtual boundary states in $\mathcal{S}_k$. When $D > 2$, the $\mathrm{SU}(2)$-invariant virtual space necessarily contains higher-spin boundary irreps beyond the physical spin-$1/2$ edge modes of the Haldane phase (for example, spin-$3/2$ virtual states at $D = 6$ with $1/2 \oplus 3/2$). Physically, those extra virtual edge states carry strictly positive excess boundary energy $\Delta E_{\mathrm{edge}} > 0$ under the true block Hamiltonian $\bar{h}_k(\lambda) = \frac{1}{k - 1} \sum_{i=1}^{k-1} h_{i,i+1}(\lambda)$. One might hope that a clever choice of local telescoping gauge $g_L - g_R = g \otimes I - I \otimes g$ can cancel this boundary energy difference across the block. The next theorem proves that spatial reflection symmetry forbids any such cancellation.
+
+\begin{theorem}[MPS Parent Reflection Floor and $D = 4$ Structural Non-Injectivity]
+\label{thm:mps-nogo}
+Let $R \in \mathbb{R}^{N \times N}$ be a symmetric involution ($R^\top = R$, $R^2 = I$), and let $g_L, g_R \in \mathbb{R}^{N \times N}$ satisfy the reflection-symmetry relation $R g_L R = g_R$.
+\begin{enumerate}
+  \item For every reflection eigenstate $R v = \sigma v$ ($\sigma = \pm 1$), the telescoping expectation vanishes identically:
+  \begin{equation}
+    \langle v, (g_L - g_R) v \rangle = 0.
+    \label{eq:refl-vanish}
+  \end{equation}
+  \item Consequently, if two unit-normalized reflection eigenstates $v_0, v_1 \in \mathcal{S}_k$ satisfy the boundary energy splitting
+  \begin{equation}
+    \langle v_1, \bar{h}_k v_1 \rangle - \langle v_0, \bar{h}_k v_0 \rangle = \frac{2 \Delta E_{\mathrm{edge}}}{k - 1}
+    \qquad (\Delta E_{\mathrm{edge}} > 0),
+    \label{eq:edge-split}
+  \end{equation}
+  then for every reflection-symmetric gauge $(g_L, g_R)$ and every constant energy shift $e_0 \in \mathbb{R}$,
+  \begin{equation}
+    \bigl|\langle v_1, (\bar{h}_k - e_{\mathrm{bulk}} I + g_L - g_R) v_1 \rangle\bigr| = \frac{2 \Delta E_{\mathrm{edge}}}{k - 1},
+    \qquad
+    \max_{j \in \{0, 1\}} \bigl|\langle v_j, (\bar{h}_k - e_0 I + g_L - g_R) v_j \rangle\bigr| \ge \frac{\Delta E_{\mathrm{edge}}}{k - 1},
+    \label{eq:edge-floor}
+  \end{equation}
+  where $e_{\mathrm{bulk}} = \langle v_0, \bar{h}_k v_0 \rangle$. (Moreover, for any locally translation-invariant density matrix $\rho$ with identical left and right marginals, $\Tr[\rho (g \otimes I - I \otimes g)] = 0$ for every gauge $g$, without assuming reflection symmetry.)
+  \item \textbf{Structural $D = 4$ Non-Injectivity.} Every $\mathrm{SU}(2)$-intertwining spin-1 MPS tensor on the virtual space $1/2 \oplus 1/2$ has the Wigner-Eckart factorized form $A^s = C \otimes \sigma^s$ for a $2 \times 2$ multiplicity matrix $C$ and Pauli matrices $\{\sigma^s\}_{s=1}^3$. For every block length $k \ge 1$ and every $C \in M_2(\mathbb{C})$, the state map $\Gamma_k : M_4(\mathbb{C}) \to (\mathbb{C}^3)^{\otimes k}$ factors through the $D = 2$ AKLT map:
+  \begin{equation}
+    \im(\Gamma_k) \subseteq \im(\Gamma_k^{\mathrm{AKLT}}),
+    \qquad
+    \dim \im(\Gamma_k) \le 4 < 16 = D^2,
+    \label{eq:d4-noninj}
+  \end{equation}
+  with an explicit nonzero matrix $X \in \ker(\Gamma_k)$, so no $D = 4$ ($1/2 \oplus 1/2$) parent Hamiltonian is injective.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Using $R g_L R = g_R$, $R^\top = R$, and $R v = \sigma v$ with $\sigma^2 = 1$,
+\[
+  \langle v, g_R v \rangle = \langle v, R g_L R v \rangle = \langle R v, g_L R v \rangle = \sigma^2 \langle v, g_L v \rangle = \langle v, g_L v \rangle,
+\]
+proving~\eqref{eq:refl-vanish}. Substituting~\eqref{eq:refl-vanish} into the shifted operator $\bar{h}_k - e_0 I + g_L - g_R$ drops the gauge term on both $v_0$ and $v_1$. Setting $x_j = \langle v_j, \bar{h}_k v_j \rangle - e_0$ gives $x_1 - x_0 = 2 \Delta E_{\mathrm{edge}} / (k - 1)$, whence $2 \max(|x_0|, |x_1|) \ge |x_1| + |x_0| \ge |x_1 - x_0|$, proving~\eqref{eq:edge-floor}. For part~(3), the word product factorizes as $A^{w_1} \cdots A^{w_k} = C^k \otimes (\sigma^{w_1} \cdots \sigma^{w_k})$. Tracing against $X \in M_4(\mathbb{C})$ contracts the multiplicity indices first via $\Phi_{k, C}(X)_{\beta \delta} = \sum_{\alpha, \gamma} X_{(\alpha, \beta), (\gamma, \delta)} (C^k)_{\gamma \alpha} \in M_2(\mathbb{C})$, yielding $\Gamma_k = \Gamma_k^{\mathrm{AKLT}} \circ \Phi_{k, C}$. If $(C^k)_{00} = 0$, the single nonzero entry $X_{(0,0),(0,0)} = 1$ lies in $\ker(\Gamma_k)$. If $(C^k)_{00} \neq 0$, setting $X_{(0,0),(0,0)} = -(C^k)_{10}$ and $X_{(0,0),(1,0)} = (C^k)_{00}$ produces a nonzero matrix in $\ker(\Gamma_k)$.
+\end{proof}
+
+\subsection{Quantitative Failure of Higher-Bond-Dimension Parents}
+
+To measure the impact of Theorem~\ref{thm:mps-nogo} along the Haldane path, we optimize $\mathrm{SU}(2)$-invariant MPS tensors on $D = 2$ ($1/2$), $D = 6$ ($1/2 \oplus 3/2$), and $D = 8$ ($1/2 \oplus 1/2 \oplus 3/2$) for minimal infinite-chain energy $e_{\mathrm{MPS}}$, then solve the exact convex SDP minimizing the diagonal error $\varepsilon_{\mathrm{diag}}$, the block-projected error $\varepsilon_{\mathrm{proj}}$, and the full operator-norm error $\varepsilon_{\mathrm{FULL}}$ over all local $(k - 1)$-site telescoping gauges and shifts $e_0$, and compare $\varepsilon_{\mathrm{FULL}}$ against the open parent gap $\Delta_{\mathrm{FF}}$ on $k + 2$ sites.
+
+\begin{table}[htb]
+  \centering
+  \small
+  \caption{Convex-optimal telescoping-gauge errors and parent-Hamiltonian open gaps $\Delta_{\mathrm{FF}}$ (on $k + 2$ sites) for variational $\mathrm{SU}(2)$-invariant MPS parents across $D = 2, 6, 8$ ($D = 4$ has $\dim \mathcal{S}_4 = 4 < 16$).}
+  \label{tab:mps-nogo}
+  \begin{tabular}{@{}lrrrrrrr@{}}
+    \toprule
+    MPS family & $\lambda$ & $k$ & $\sigma_{\min}(\Gamma_k)$ & $\varepsilon_{\mathrm{diag}}$ & $\varepsilon_{\mathrm{FULL}}$ & $\Delta_{\mathrm{FF}}(k{+}2)$ & $\varepsilon_{\mathrm{FULL}} / \Delta_{\mathrm{FF}}$ \\
+    \midrule
+    $D = 2$ ($1/2$)             & $0.25$ & $3$ & $0.9258$ & $0.0536$ & $0.0833$ & $0.6693$ & $0.125$ \\
+    $D = 2$ ($1/2$)             & $1.00$ & $3$ & $0.9258$ & $0.2143$ & $0.3333$ & $0.8940$ & $0.373$ \\
+    $D = 2$ ($1/2$)             & $1.00$ & $5$ & $0.9918$ & $0.0221$ & $0.2541^*$ & --     & -- \\
+    \midrule
+    $D = 6$ ($1/2 \oplus 3/2$)  & $0.25$ & $4$ & $0.0243$ & $0.1533$ & $0.4962$ & $0.0702$ & $7.07$ \\
+    $D = 6$ ($1/2 \oplus 3/2$)  & $0.50$ & $4$ & $0.0430$ & $0.2598$ & $0.4698$ & $0.0363$ & $12.95$ \\
+    $D = 6$ ($1/2 \oplus 3/2$)  & $1.00$ & $4$ & $0.0757$ & $0.4051$ & $0.5378$ & $0.0277$ & $19.39$ \\
+    $D = 6$ ($1/2 \oplus 3/2$)  & $1.00$ & $5$ & $0.0838$ & $0.0707$ & $0.1649$ & --     & -- \\
+    \midrule
+    $D = 8$ ($1/2{\oplus}1/2{\oplus}3/2$) & $1.00$ & $4$ & $0.0127$ & $0.9068$ & $0.9068$ & -- & -- \\
+    $D = 8$ ($1/2{\oplus}1/2{\oplus}3/2$) & $1.00$ & $5$ & $2.65\times 10^{-4}$ & $0.8712$ & $0.8712$ & -- & -- \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{2pt}
+  {\scriptsize $^*$Entry for $D = 2$, $k = 5$ reports $\varepsilon_{\mathrm{proj}} = \|\Pi_5 (\bar{h}_5 - e_0 I + g_L - g_R) \Pi_5^{\perp}\|_{\mathrm{op}}$, which lower-bounds $\varepsilon_{\mathrm{FULL}}$.}
+\end{table}
+
+Table~\ref{tab:mps-nogo} exhibits the exact catastrophe predicted by Theorem~\ref{thm:mps-nogo}. Moving from $D = 2$ to $D = 6$ lowers the variational bulk energy from $-0.3333$ to $-0.3997$ at $\lambda = 1.0$, yet introduces high-energy spin-$3/2$ virtual boundary states. The reflection floor pushes $\varepsilon_{\mathrm{diag}}$ up to $0.4051$ and $\varepsilon_{\mathrm{FULL}}$ up to $0.5378$ at $k = 4$, while simultaneously collapsing the parent injectivity singular value to $\sigma_{\min} = 0.0757$ and collapsing the parent open gap $\Delta_{\mathrm{FF}}$ by more than $32\times$, from $0.8940$ down to $0.0277$. The perturbative error-to-gap ratio $\varepsilon_{\mathrm{FULL}} / \Delta_{\mathrm{FF}}$ explodes from $0.373$ ($D = 2$) to $19.39$ ($D = 6$), and at $D = 8$ ($k = 5$) the singular value collapses further to $2.65 \times 10^{-4}$ with $\varepsilon_{\mathrm{FULL}} = 0.8712$. Increasing MPS bond dimension therefore moves strictly in the wrong direction for rigorous gap certification.
+
+\subsection{Local Unitary Disentangling Back to the 4D AKLT Kernel}
+
+The diagnosis in Theorem~\ref{thm:mps-nogo} immediately points to the constructive remedy: never enlarge the virtual kernel dimension $D^2$ beyond the physical four-dimensional Haldane edge space. Instead, apply a local translation-invariant unitary transformation $U = e^{\lambda S_r}$ (with antisymmetric $\mathrm{SU}(2)$-invariant $r$-site generator $S_r$) to dress the Hamiltonian itself while mapping the physical ground sector back onto the exact four-dimensional AKLT kernel $\mathcal{S}_{\mathrm{AKLT}}$. Because $U$ is unitary, it preserves the entire spectrum identically, avoids introducing spurious spin-$3/2$ virtual boundary states, and leaves the large unperturbed AKLT gap untouched.
+
+\begin{figure}[htb]
+  \centering
+  \begin{tikzpicture}[x=1cm, y=0.90cm]
+    % Left panel: Comparison of k=5 error norms at lambda = 1
+    \begin{scope}[shift={(0,0)}]
+      % y in [0, 3.0] maps [0, 1.0] (scale 3.0 per unit)
+      \draw[twZincRule, very thin] (0,0) grid[xstep=1.1, ystep=0.75] (5.5,3.0);
+      \draw[twZincInk, thick] (0,0) -- (5.5,0);
+      \draw[twZincInk, thick] (0,0) -- (0,3.0);
+      % Bars:
+      % 1. D=8 MPS k=5: 0.8712 -> 2.614
+      % 2. D=6 MPS k=4: 0.5378 -> 1.613
+      % 3. Raw AKLT k=5: 0.2541 -> 0.762
+      % 4. SW1 r=3 -> AKLT: 0.1680 -> 0.504
+      % 5. SW1 r=4 -> AKLT: 0.1117 -> 0.335
+      \fill[twPink!85]    (0.25,0) rectangle (0.95,2.614);
+      \fill[twPink!55]    (1.35,0) rectangle (2.05,1.613);
+      \fill[twZinc!65]    (2.45,0) rectangle (3.15,0.762);
+      \fill[twBlue!80]    (3.55,0) rectangle (4.25,0.504);
+      \fill[twEmerald!85] (4.65,0) rectangle (5.35,0.335);
+      \node[above, font=\scriptsize, twPink]    at (0.60,2.63) {$0.871$};
+      \node[above, font=\scriptsize, twPink]    at (1.70,1.63) {$0.538$};
+      \node[above, font=\scriptsize, twZincInk] at (2.80,0.78) {$0.254$};
+      \node[above, font=\scriptsize, twBlue]    at (3.90,0.52) {$0.168$};
+      \node[above, font=\scriptsize, twEmerald] at (5.00,0.35) {$0.112$};
+      \node[below, font=\scriptsize, align=center, twZincInk] at (0.60,-0.08) {$D{=}8$\\$k{=}5$};
+      \node[below, font=\scriptsize, align=center, twZincInk] at (1.70,-0.08) {$D{=}6$\\$k{=}4$};
+      \node[below, font=\scriptsize, align=center, twZincInk] at (2.80,-0.08) {AKLT\\raw};
+      \node[below, font=\scriptsize, align=center, twZincInk] at (3.90,-0.08) {SW1\\$r{=}3$};
+      \node[below, font=\scriptsize, align=center, twZincInk] at (5.00,-0.08) {SW1\\$r{=}4$};
+      \foreach \y/\lbl in {0/0.00, 0.75/0.25, 1.5/0.50, 2.25/0.75, 3.0/1.00} {
+        \draw[twZincInk] (0,\y) -- (-0.08,\y);
+        \node[left, font=\scriptsize, twZincInk] at (-0.08,\y) {\lbl};
+      }
+      \node[above, font=\footnotesize\bfseries, twZincInk] at (2.75,3.06) {Off-Diagonal Block Error at $\lambda = 1$};
+    \end{scope}
+
+    % Right panel: L=8 finite-chain variance reduction factors (continuous vs 4-layer brick-wall)
+    \begin{scope}[shift={(7.3,0)}]
+      % y in [0, 3.0] maps [0, 6.0] (scale 0.5 per unit)
+      \draw[twZincRule, very thin] (0,0) grid[xstep=1.375, ystep=0.75] (5.5,3.0);
+      \draw[twZincInk, thick] (0,0) -- (5.5,0);
+      \draw[twZincInk, thick] (0,0) -- (0,3.0);
+      % Pairs at lambda = 0.05 and lambda = 1.0
+      % Cont lam=0.05: 4.820 -> 2.410, BW4 lam=0.05: 4.820 -> 2.410
+      % Cont lam=1.00: 3.014 -> 1.507, BW4 lam=1.00: 2.979 -> 1.490
+      \fill[twBlue!80]    (0.55,0) rectangle (1.35,2.410);
+      \fill[twEmerald!85] (1.45,0) rectangle (2.25,2.410);
+      \fill[twBlue!80]    (3.25,0) rectangle (4.05,1.507);
+      \fill[twEmerald!85] (4.15,0) rectangle (4.95,1.490);
+      \node[above, font=\scriptsize, twBlue]    at (0.95,2.43) {$4.82\times$};
+      \node[above, font=\scriptsize, twEmerald] at (1.85,2.43) {$4.82\times$};
+      \node[above, font=\scriptsize, twBlue]    at (3.65,1.53) {$3.01\times$};
+      \node[above, font=\scriptsize, twEmerald] at (4.55,1.51) {$2.98\times$};
+      \node[below, font=\scriptsize, twZincInk] at (1.40,-0.10) {$\lambda = 0.05$};
+      \node[below, font=\scriptsize, twZincInk] at (4.10,-0.10) {$\lambda = 1.00$};
+      \foreach \y/\lbl in {0/0.0, 0.75/1.5, 1.5/3.0, 2.25/4.5, 3.0/6.0} {
+        \draw[twZincInk] (0,\y) -- (-0.08,\y);
+        \node[left, font=\scriptsize, twZincInk] at (-0.08,\y) {\lbl};
+      }
+      % Legend inside top right
+      \fill[twBlue!80]    (3.20,2.62) rectangle (3.50,2.80);
+      \node[right, font=\scriptsize, twZincInk] at (3.55,2.71) {$e^{\lambda S_4}$ cont.};
+      \fill[twEmerald!85] (3.20,2.30) rectangle (3.50,2.48);
+      \node[right, font=\scriptsize, twZincInk] at (3.55,2.39) {4-layer BW};
+      \node[above, font=\footnotesize\bfseries, twZincInk] at (2.75,3.06) {$L = 8$ Variance Suppression Factor};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Left: MPS parent error explodes for $D = 6, 8$ due to the reflection floor of Theorem~\ref{thm:mps-nogo}, whereas convex-optimized local unitary disentangling onto the fixed 4D AKLT kernel reduces the five-site leakage norm by $2.275\times$ (from $0.2541$ to $0.1117$). Right: exact $L = 8$ variance suppression of $e^{\lambda S_4}$ versus its strictly finite-depth 4-layer brick-wall quantum circuit.}
+  \label{fig:mps-vs-sw}
+\end{figure}
+
+Solving the joint convex SDP over the local telescoping gauge and antisymmetric $\mathrm{SU}(2)$-invariant generator $S_r$ on $k = 5$ sites reduces the raw AKLT leakage norm from $0.25405$ down to $0.16795$ ($1.513\times$ drop) at $r = 3$ and to $0.11166$ ($2.275\times$ drop, with $\|k_4\|_{\mathrm{op}} = 0.1237$) at $r = 4$. Crucially, testing this generator on the exact $L = 8$ periodic chain shows that a strictly finite-depth 4-layer brick-wall unitary circuit $\prod_{\ell=0}^3 \prod_{x \equiv \ell \pmod 4} e^{\lambda k_{4,x}}$ matches the continuous exponential $e^{\lambda S_4}$ almost identically: variance drops by $4.82\times$ at $\lambda = 0.05$ (energy residual drop $3.73\times$) and by $2.98\times$ even all the way at the Heisenberg point $\lambda = 1.0$ (energy drop $4.18\times$). This validates local Lie-Schwinger unitary block-diagonalization around the 4D AKLT kernel as the structurally faithful path beyond frustration-free spin chains.

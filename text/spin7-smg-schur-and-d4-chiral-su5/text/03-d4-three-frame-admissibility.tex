@@ -1,0 +1,223 @@
+\section{Three-Frame \texorpdfstring{$D_4$}{D4} Decomposition and Spectral Admissibility}
+\label{sec:d4-admissibility}
+
+Overlap fermions define exact lattice chiral symmetry through the sign function $\sgn(H_W)$ of the Hermitian Wilson--Dirac kernel $H_W = \gamma_5(D_W - M)$, whose locality and topological stability depend on a uniform positive lower bound on $H_W^2$ below a plaquette admissibility threshold \cite{Neuberger1998,Luscher1998,HernandezJansenLuscher1999,Neuberger2000}. On the four-dimensional checkerboard lattice $D_4$, the $24$ minimal nonzero vectors are the root shell $\{\pm r_k\}_{k=1}^{12}$ with coordinates $(\pm 1, \pm 1, 0, 0)$ and permutations, forming an exact spherical $5$-design of squared norm $|r_k|^2 = 2$ \cite{Celmaster1982,ConwaySloane1999}.
+
+A natural question is whether replacing hypercubic Wilson hopping with directional projectors along the $D_4$ root shell enlarges the spectral-gap admissibility window in physical units. We prove that the projector-stabilized $D_4$ Wilson--Dirac operator decomposes identically into an average of three mutually orthogonal hypercubic frames, yet satisfies a universal Brillouin-zone free-gap cap $\min_p H_{W,\mathrm{free}}^2(p) \le 1$ and an explicit negative inter-frame cross-term obstruction at $p = (\pi, \pi, 0, 0)$. Four-dimensional numerical sweeps on $L = 4$ ($256$-site) tori confirm that $D_4$ yields modestly stronger local defect resilience at fixed link lattice spacing, while equal-site-density physical admissibility matches rather than multiplies $\mathbb{Z}^4$.
+
+\subsection{Directional Projectors and the Universal Free-Gap Cap}
+
+Let $\gamma_0, \gamma_1, \gamma_2, \gamma_3 \in M_4(\mathbb{C})$ denote Euclidean Hermitian Dirac matrices satisfying $\{\gamma_\mu, \gamma_\nu\} = 2\delta_{\mu\nu} I_4$. For each positive $D_4$ root $r_k$ ($k = 1, \dots, 12$), define the normalized Clifford slash and directional operators
+\begin{equation}
+  \hat{\gamma}_k = \frac{1}{\sqrt{2}} \sum_{\mu=0}^{3} (r_k)_\mu \gamma_\mu,
+  \qquad
+  P_k^{\pm} = \frac{1}{2}\bigl(I_4 \pm \hat{\gamma}_k\bigr).
+  \label{eq:d4-proj-def}
+\end{equation}
+The twelve positive roots partition into three disjoint four-root frames $F_1, F_2, F_3$:
+\begin{align}
+  F_1 &= \bigl\{(1,1,0,0),\, (1,-1,0,0),\, (0,0,1,1),\, (0,0,1,-1)\bigr\}, \nonumber \\
+  F_2 &= \bigl\{(1,0,1,0),\, (1,0,-1,0),\, (0,1,0,1),\, (0,1,0,-1)\bigr\}, \nonumber \\
+  F_3 &= \bigl\{(1,0,0,1),\, (1,0,0,-1),\, (0,1,1,0),\, (0,1,-1,0)\bigr\}.
+  \label{eq:d4-three-frames}
+\end{align}
+For Wilson parameter $r_W > 0$ and bare mass $M \in \mathbb{R}$, the free momentum-space $D_4$ Wilson--Dirac operator normalized to match the continuum Dirac slope $D_W(p) = i \sum_\mu p_\mu \gamma_\mu + O(p^2)$ is
+\begin{equation}
+  D_W^{D_4}(p, r_W, M)
+  = \left[\frac{r_W}{6}\sum_{k=1}^{12} \bigl(1 - \cos(r_k \cdot p)\bigr) - M\right] I_4
+  + \frac{i}{6} \sum_{k=1}^{12} \sin(r_k \cdot p)\, (r_k \cdot \gamma).
+  \label{eq:d4-dw-free}
+\end{equation}
+At the projector-stabilized point $r_W = \sqrt{2}$, the forward and backward hoppings along every root $r_k$ reduce exactly to directional projectors, matching the average of three standard hypercubic Wilson operators $D_{F_\alpha}(p, M)$ rotated onto the frames \eqref{eq:d4-three-frames}. Define the free squared Hermitian kernel by
+\begin{equation}
+  H_{W,\mathrm{free}}^2(p, r_W, M) = D_W^{D_4}(p, r_W, M)^{\dagger} D_W^{D_4}(p, r_W, M).
+  \label{eq:d4-hw2-def}
+\end{equation}
+
+\begin{theorem}[Three-frame $D_4$ decomposition and free-gap cap]
+\label{thm:d4-three-frame}
+Let $P_k^{\pm}$, $F_1, F_2, F_3$, $D_W^{D_4}$, and $H_{W,\mathrm{free}}^2$ be defined by \eqref{eq:d4-proj-def}--\eqref{eq:d4-hw2-def}.
+\begin{enumerate}
+  \item For every $k \in \{1, \dots, 12\}$, $P_k^{\pm}$ are exact orthogonal Hermitian projectors:
+  \begin{equation}
+    (P_k^{\pm})^2 = P_k^{\pm},
+    \qquad
+    P_k^{+} P_k^{-} = 0,
+    \qquad
+    P_k^{+} + P_k^{-} = I_4,
+    \qquad
+    (P_k^{\pm})^{\dagger} = P_k^{\pm}.
+    \label{eq:d4-proj-laws}
+  \end{equation}
+  \item Distinct roots within each frame $F_\alpha$ ($\alpha \in \{1, 2, 3\}$) are mutually orthogonal ($r \cdot s = 0$, $\{\hat{\gamma}_r, \hat{\gamma}_s\} = 0$), and the projector-stabilized operator decomposes identically as the three-frame average
+  \begin{equation}
+    D_W^{D_4}(p, \sqrt{2}, M)
+    = \frac{1}{3} \sum_{\alpha=1}^{3} D_{F_\alpha}(p, M).
+    \label{eq:d4-three-frame-avg}
+  \end{equation}
+  \item For every $r_W > 0$ and every bare mass $M \in [0, 2 r_W]$, setting $t = \arcsin\sqrt{M/(2 r_W)}$ on the Brillouin-zone diagonal $p_t = (t, t, t, t)$ yields
+  \begin{equation}
+    H_{W,\mathrm{free}}^2(p_t, r_W, M)
+    = 4\,\frac{M}{2 r_W}\!\left(1 - \frac{M}{2 r_W}\right) I_4
+    \le I_4.
+    \label{eq:d4-bz-gap-cap}
+  \end{equation}
+  Thus the free spectral gap over $\mathrm{BZ}(D_4)$ is universally capped at $\min_p H_{W,\mathrm{free}}^2(p) \le 1$, attaining $1$ at $M = r_W$ and $p_* = (\pi/4, \pi/4, \pi/4, \pi/4)$ for every $r_W \ge 1$.
+  \item At the Brillouin-zone point $p_{\mathrm{obs}} = (\pi, \pi, 0, 0)$, the inter-frame cross term between $F_1$ and $F_2$ satisfies
+  \begin{equation}
+    \RePart\bigl(D_{F_1}^{\dagger} D_{F_2}\bigr)(p_{\mathrm{obs}})
+    = M\bigl(M - 4\sqrt{2}\bigr) < 0
+    \qquad
+    \text{for all } M \in (0, 4\sqrt{2}),
+    \label{eq:d4-cross-obstruction}
+  \end{equation}
+  taking the exact value $-6$ at $M = \sqrt{2}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Using the Euclidean Clifford algebra together with $|r_k|^2 = 2$ yields
+\begin{equation}
+  \{\hat{\gamma}_k, \hat{\gamma}_l\} = (r_k \cdot r_l) I_4,
+  \qquad
+  \hat{\gamma}_k^2 = I_4,
+\end{equation}
+which directly proves \eqref{eq:d4-proj-laws} and intra-frame Clifford anticommutation. Summing the three four-root frames \eqref{eq:d4-three-frames} covers all twelve positive roots once, establishing \eqref{eq:d4-three-frame-avg}. Along the diagonal $p_t = (t, t, t, t)$, six positive roots give $r_k \cdot p_t = 2t$ while the remaining six give $0$. The scalar Wilson mass and four-vector Dirac norm therefore reduce to
+\begin{equation}
+  B(p_t) = 2 r_W \sin^2 t - M = 0,
+  \qquad
+  \sum_{\mu=0}^{3} S_\mu(p_t)^2 = 4 \cdot \frac{1}{4}\sin^2(2t) = 4\sin^2 t(1 - \sin^2 t),
+\end{equation}
+proving \eqref{eq:d4-bz-gap-cap}. At $p_{\mathrm{obs}} = (\pi, \pi, 0, 0)$, all sine factors vanish, $F_1$ gives scalar factor $B_{F_1} = -M$, and every root in $F_2$ gives $r \cdot p_{\mathrm{obs}} = \pi$ with scalar factor $B_{F_2} = 4\sqrt{2} - M$, yielding \eqref{eq:d4-cross-obstruction}.
+\end{proof}
+
+Theorem~\ref{thm:d4-three-frame} delivers an essential structural bound. Even though $D_4$ averages three orthogonal hypercubic Wilson operators, one cannot obtain a free spectral-gap lower bound greater than $1$ by increasing $r_W$ or averaging frame bounds $H_{W,\alpha}^2$, because the diagonal curve $p_t = (t, t, t, t)$ cancels the Wilson mass cleanly while holding the four-vector sine norm at or below $1$, and the cross terms $D_{F_\alpha}^{\dagger} D_{F_\beta}$ turn strongly negative ($-6$ at $M = \sqrt{2}$) inside the Brillouin zone.
+
+\subsection{Four-Dimensional \texorpdfstring{$L = 4$}{L = 4} Admissibility Audit against \texorpdfstring{$\mathbb{Z}^4$}{Z4}}
+
+To measure how Theorem~\ref{thm:d4-three-frame} translates into interacting gauge backgrounds, we construct the sparse $4\mathrm{D}$ Hermitian Wilson--Dirac operator $H_W$ on matched $256$-site tori ($\dim = 1024$): $\mathbb{Z}^4 / (4\mathbb{Z})^4$ (with standard $M = 1$) versus $D_4 / (4 D_4)$ with both root-normalized $D_4^{\mathrm{root}}$ ($r_W = M = 1$) and projector-stabilized $D_4^{\mathrm{proj}}$ ($r_W = M = \sqrt{2}$). Across the $66$ pairs of positive $D_4$ roots, $48$ meet at $60^{\circ}$ or $120^{\circ}$ (spanning $2$-triangle rhombi) and $18$ meet at $90^{\circ}$ (spanning $4$-triangle octahedron equators), yielding commutator triangle-plaquette norm constants $C_1 = 8.6188$, $C_2^{\mathrm{root}} = 13.1993$, and $C_2^{\mathrm{proj}} = 18.6667$ (with single-pair Harper ratio $0.9433$).
+
+\begin{table}[tb]
+\centering
+\caption{Four-dimensional $L = 4$ ($256$-site, $\dim = 1024$) spectral gap $\lambda_{\min}(H_W^2)$ comparison between $\mathbb{Z}^4$ ($M = 1$), $D_4^{\mathrm{root}}$ ($r_W = M = 1$), and $D_4^{\mathrm{proj}}$ ($r_W = M = \sqrt{2}$). Equal-density physical flux scales by $1/\sqrt{2}$ since $\det D_4 = 2$.}
+\label{tab:d4-admissibility}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrrrr@{}}
+\toprule
+Constant self-dual flux $F_{01} = F_{23} = m\pi/8$ & $B$ & $B / \sqrt{2}$ & $\lambda_{\min}(\mathbb{Z}^4)$ & $\lambda_{\min}(D_4^{\mathrm{root}})$ & $\lambda_{\min}(D_4^{\mathrm{proj}})$ \\
+\midrule
+$m = 0$ (free) & $0.000$ & $0.000$ & $1.0000$ & $1.0000$ & $1.0000$ \\
+$m = 1$ & $0.393$ & $0.278$ & $0.3834$ & $0.4140$ & $0.5358$ \\
+$m = 2$ & $0.785$ & $0.555$ & $0.0749$ & $0.1229$ & $0.2280$ \\
+$m = 3$ & $1.178$ & $0.833$ & $0.0010$ & $0.0117$ & $0.0234$ \\
+$m = 4$ & $1.571$ & $1.111$ & $0.0294$ & $0.0033$ & $0.0065$ \\
+\midrule
+Single-link dislocation $U(0, \ell_0) = e^{i\theta}$ & $\theta/\pi$ & $|1 - e^{i\theta}|$ & $\lambda_{\min}(\mathbb{Z}^4)$ & $\lambda_{\min}(D_4^{\mathrm{root}})$ & $\lambda_{\min}(D_4^{\mathrm{proj}})$ \\
+\midrule
+Quarter-turn & $0.25$ & $0.765$ & $0.9560$ & $0.9682$ & $0.9796$ \\
+Half-turn & $0.50$ & $1.414$ & $0.9068$ & $0.9183$ & $0.9527$ \\
+Three-quarter turn & $0.75$ & $1.848$ & $0.8640$ & $0.8700$ & $0.9276$ \\
+Maximal dislocation ($\theta = \pi$) & $1.00$ & $2.000$ & $0.8464$ & $0.8502$ & $0.9170$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >=Stealth]
+  % ===== PANEL (a): Constant self-dual flux lambda_min(H_W^2) =====
+  \begin{scope}[xshift=0cm, yshift=0cm]
+    \node[anchor=west, font=\footnotesize\bfseries, twZincInk] at (-0.1, 4.15) {(a) Constant self-dual flux ($L = 4$)};
+    % x: B in [0, 1.6] -> [0.45, 5.45] (scale 3.125 cm per unit)
+    % y: lambda_min in [0, 1.0] -> [0.45, 3.65] (scale 3.20 cm per unit)
+    \draw[twZincRule, very thin] (0.45, 0.45) rectangle (5.45, 3.65);
+    \foreach \yv/\yl in {0.0/0.0, 0.25/0.25, 0.50/0.50, 0.75/0.75, 1.00/1.00} {
+      \pgfmathsetmacro{\yy}{0.45 + 3.20*\yv}
+      \draw[twZincRule, ultra thin] (0.45, \yy) -- (5.45, \yy);
+      \node[anchor=east, twZinc] at (0.39, \yy) {$\yl$};
+    }
+    \foreach \xv/\xl in {0.0/0.0, 0.4/0.4, 0.8/0.8, 1.2/1.2, 1.6/1.6} {
+      \pgfmathsetmacro{\xx}{0.45 + 3.125*\xv}
+      \draw[twZincRule, ultra thin] (\xx, 0.45) -- (\xx, 3.65);
+      \node[anchor=north, twZinc] at (\xx, 0.39) {$\xl$};
+    }
+    % Z4 curve (twBlue) exact from results.json: 1.000, 0.3834, 0.0749, 0.0010, 0.0294
+    \draw[twBlue, line width=1.2pt] plot coordinates {
+      (0.450, 3.650) (1.677, 1.677) (2.904, 0.690) (4.132, 0.453) (5.359, 0.544)
+    };
+    \foreach \px/\py in {0.450/3.650, 1.677/1.677, 2.904/0.690, 4.132/0.453, 5.359/0.544} {
+      \fill[twBlue] (\px, \py) circle (1.5pt);
+    }
+    % D4_root curve (twViolet) exact: 1.000, 0.4140, 0.1229, 0.0117, 0.0033
+    \draw[twViolet, line width=1.1pt] plot coordinates {
+      (0.450, 3.650) (1.677, 1.775) (2.904, 0.843) (4.132, 0.487) (5.359, 0.460)
+    };
+    % D4_proj raw B curve (twEmerald) exact: 1.000, 0.5358, 0.2280, 0.0234, 0.0065
+    \draw[twEmerald, line width=1.25pt] plot coordinates {
+      (0.450, 3.650) (1.677, 2.165) (2.904, 1.180) (4.132, 0.525) (5.359, 0.471)
+    };
+    \foreach \px/\py in {0.450/3.650, 1.677/2.165, 2.904/1.180, 4.132/0.525, 5.359/0.471} {
+      \fill[twEmerald] (\px, \py) circle (1.5pt);
+    }
+    % D4_proj equal-density rescaled B_phys = B/sqrt(2) (dashed twPink)
+    \draw[twPink, dashed, line width=1.15pt] plot coordinates {
+      (0.450, 3.650) (1.318, 2.165) (2.185, 1.180) (3.053, 0.525) (3.921, 0.471)
+    };
+    % Legend (generous 0.36 cm line spacing)
+    \draw[twEmerald, line width=1.2pt] (2.95, 3.42) -- (3.30, 3.42);
+    \node[anchor=west, twZincInk] at (3.35, 3.42) {$D_4^{\mathrm{proj}}$ (raw $B$)};
+    \draw[twViolet, line width=1.1pt] (2.95, 3.06) -- (3.30, 3.06);
+    \node[anchor=west, twZincInk] at (3.35, 3.06) {$D_4^{\mathrm{root}}$ (raw $B$)};
+    \draw[twBlue, line width=1.2pt] (2.95, 2.70) -- (3.30, 2.70);
+    \node[anchor=west, twZincInk] at (3.35, 2.70) {$\mathbb{Z}^4$ standard};
+    \draw[twPink, dashed, line width=1.15pt] (2.95, 2.34) -- (3.30, 2.34);
+    \node[anchor=west, twZincInk] at (3.35, 2.34) {$D_4^{\mathrm{proj}}$ ($B/\sqrt{2}$)};
+    \node[anchor=north, twZincInk] at (2.95, 0.05) {Continuum flux strength $B$};
+  \end{scope}
+
+  % ===== PANEL (b): Single-link dislocation lambda_min(H_W^2) =====
+  \begin{scope}[xshift=6.75cm, yshift=0cm]
+    \node[anchor=west, font=\footnotesize\bfseries, twZincInk] at (-0.1, 4.15) {(b) Single-link dislocation $U(0, \ell_0) = e^{i\theta}$};
+    % x: theta/pi in [0, 1] -> [0.55, 5.55] (scale 5.00 cm)
+    % y: lambda_min in [0.80, 1.00] -> [0.45, 3.65] (span 0.20 -> 16.00 cm per unit)
+    \draw[twZincRule, very thin] (0.55, 0.45) rectangle (5.55, 3.65);
+    \foreach \yv/\yl in {0.80/0.80, 0.85/0.85, 0.90/0.90, 0.95/0.95, 1.00/1.00} {
+      \pgfmathsetmacro{\yy}{0.45 + (\yv - 0.80)*16.00}
+      \draw[twZincRule, ultra thin] (0.55, \yy) -- (5.55, \yy);
+      \node[anchor=east, twZinc] at (0.49, \yy) {$\yl$};
+    }
+    \foreach \xv/\xl in {0.0/0.0, 0.25/0.25, 0.50/0.50, 0.75/0.75, 1.00/1.00} {
+      \pgfmathsetmacro{\xx}{0.55 + 5.00*\xv}
+      \draw[twZincRule, ultra thin] (\xx, 0.45) -- (\xx, 3.65);
+      \node[anchor=north, twZinc] at (\xx, 0.39) {$\xl$};
+    }
+    % D4_proj exact (twEmerald): 1.000, 0.9908, 0.9796, 0.9666, 0.9527, 0.9391, 0.9276, 0.9198, 0.9170
+    \draw[twEmerald, line width=1.25pt] plot coordinates {
+      (0.550, 3.650) (1.175, 3.504) (1.800, 3.324) (2.425, 3.116)
+      (3.050, 2.893) (3.675, 2.676) (4.300, 2.491) (4.925, 2.366) (5.550, 2.322)
+    };
+    % D4_root exact (twViolet): 1.000, 0.9866, 0.9682, 0.9448, 0.9183, 0.8921, 0.8700, 0.8553, 0.8502
+    \draw[twViolet, line width=1.1pt] plot coordinates {
+      (0.550, 3.650) (1.175, 3.435) (1.800, 3.141) (2.425, 2.767)
+      (3.050, 2.343) (3.675, 1.923) (4.300, 1.570) (4.925, 1.335) (5.550, 1.254)
+    };
+    % Z4 exact (twBlue): 1.000, 0.9790, 0.9560, 0.9316, 0.9068, 0.8835, 0.8640, 0.8510, 0.8464
+    \draw[twBlue, line width=1.2pt] plot coordinates {
+      (0.550, 3.650) (1.175, 3.314) (1.800, 2.946) (2.425, 2.555)
+      (3.050, 2.159) (3.675, 1.786) (4.300, 1.474) (4.925, 1.266) (5.550, 1.192)
+    };
+    % Legend (generous 0.36 cm spacing)
+    \draw[twEmerald, line width=1.25pt] (0.72, 1.32) -- (1.07, 1.32);
+    \node[anchor=west, twZincInk] at (1.12, 1.32) {$D_4^{\mathrm{proj}}$ ($0.917$ at $\pi$)};
+    \draw[twViolet, line width=1.1pt] (0.72, 0.96) -- (1.07, 0.96);
+    \node[anchor=west, twZincInk] at (1.12, 0.96) {$D_4^{\mathrm{root}}$ ($0.850$ at $\pi$)};
+    \draw[twBlue, line width=1.2pt] (0.72, 0.60) -- (1.07, 0.60);
+    \node[anchor=west, twZincInk] at (1.12, 0.60) {$\mathbb{Z}^4$ ($0.846$ at $\pi$)};
+    \node[anchor=north, twZincInk] at (3.05, 0.05) {Dislocation angle $\theta / \pi$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Four-dimensional $L = 4$ ($256$-site) spectral-gap admissibility comparison on $D_4$ versus $\mathbb{Z}^4$. (a) Under quantized constant self-dual flux $F_{01} = F_{23} = B$, $D_4^{\mathrm{proj}}$ delays gap closure in raw coordinate units ($B \approx 1.57$ vs $1.18$ on $\mathbb{Z}^4$), but after rescaling to equal site density ($B/\sqrt{2}$, dashed curve) its physical closure threshold ($1.11$) tracks $\mathbb{Z}^4$ closely rather than multiplying it. (b) Under an adversarial single-link dislocation $e^{i\theta}$, the $24$-neighbor coordination of $D_4^{\mathrm{proj}}$ retains a higher gap ($0.9170$ vs $0.8464$ at $\theta = \pi$).}
+\label{fig:d4-admissibility}
+\end{figure}
+
+Table~\ref{tab:d4-admissibility} and Figure~\ref{fig:d4-admissibility} report the full $4\mathrm{D}$ sweep (with exact quantized $D_4$ triangle holonomy verified to $\le 1.8 \times 10^{-15}$). In raw Cartesian coordinate units, $D_4^{\mathrm{proj}}$ holds a wider gap across $m = 1, 2, 3$ ($\lambda_{\min} = 0.0234$ at $B = 1.178$ where $\mathbb{Z}^4$ drops to $0.0010$), and sustains a higher single-link dislocation gap at $\theta = \pi$ ($0.9170$ versus $0.8464$ on $\mathbb{Z}^4$, because a single defective link disturbs $1/24$ rather than $1/8$ of a site's neighbors). However, because the unit cell of $D_4$ has volume $\det D_4 = 2$, matching lattice site density to $\mathbb{Z}^4$ rescales continuum lengths by $2^{-1/4}$ and two-form field strengths by $2^{-1/2}$. In equal-site-density physical units, the $D_4^{\mathrm{proj}}$ closure flux $B_{\mathrm{crit}}/\sqrt{2} \approx 1.11$ tracks $\mathbb{Z}^4$ ($1.18$) closely rather than multiplying it. The real lattice advantage of $D_4$ therefore lies in its exact spherical $5$-design rotational isotropy and higher coordination resilience to localized defects, not in a multiplicative expansion of the physical continuum admissibility window.

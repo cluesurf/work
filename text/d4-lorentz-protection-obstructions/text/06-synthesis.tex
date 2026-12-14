@@ -1,0 +1,44 @@
+\section{Synthesis and the Double-Lock Protection Dichotomy}\label{sec:synthesis}
+
+Uniting the six machine-checked theorems and deterministic numerical audits across Sections~\ref{sec:cellular-qed}--\ref{sec:conformal} produces a clean classification of every proposed mechanism for reconciling Planck-scale four-dimensional $D_4$ lattice discreteness with the Crab Nebula constraint $|c_e - c_\gamma| < 10^{-15}$. Table~\ref{tab:master-dichotomy} summarizes the audited status of all eight regimes.
+
+\begin{table}[htb]
+\centering
+\caption{Master classification of Lorentz-protection mechanisms on the four-dimensional $D_4$ lattice and in four-dimensional conformal RG windows. Audited splittings reflect $e^2 = y^2 = 4\pi \alpha_{\mathrm{EM}} = 0.091701$, with exact theorem references and quantitative margins relative to the Crab Nebula bound $|c_e - c_\gamma| < 10^{-15}$.}\label{tab:master-dichotomy}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Mechanism / Regime & Exact Theorem & Splitting / $\gamma_{\mathrm{NS}}$ & vs.\ Crab $10^{-15}$ & Status \\
+\midrule
+Foliated $D_4$ cellular QED ($\xi = 0.90$) & Thm.~\ref{thm:cellular-qed} & $1.54 \times 10^{-3}$ & $1.54 \times 10^{12}\times$ & Fails (tadpole) \\
+Matched synchronous $D_4$-sync QED & Thm.~\ref{thm:cellular-qed} & $1.45 \times 10^{-3}$ & $1.45 \times 10^{12}\times$ & Fails (sunset) \\
+Pure $12$-root Null-Cone QCA ($\xi = 1/\sqrt{3}$) & Thm.~\ref{thm:null-cone} & $3.13 \times 10^{-4}$ & $3.13 \times 10^{11}\times$ & Fails (quartic) \\
+Local anisotropic $D_4$ lattice SUSY (2B--2D) & Thm.~\ref{thm:lattice-susy-nogo} & $8.3 \times 10^{-6}\text{--}1.0 \times 10^{-2}$ & $10^{10}\text{--}10^{13}\times$ & Fails (Leibniz / $Q$) \\
+Caswell--Banks--Zaks conformal window & Thm.~\ref{thm:cbz-ceiling} & $\gamma_{\mathrm{NS}} < 2/3 < 15/19$ & Fails $O(1)$ UV & Ceiling blocked \\
+Large-$N_f$ UV fixed point ($K \in (1, 3/2)$) & Thm.~\ref{thm:large-nf-nogo} & $F(K) < 0$ (IR unstable) & Amplifies LV & Sign-reversed \\
+\midrule
+Isotropic Euclidean $D_4$ with $W(F_4)$ + OS & Thm.~\ref{thm:cellular-qed} & $0$ (all loop orders) & Exact $0$ & Protects \\
+Continuum soft $\mathcal{N}=1$ SUSY ($1\,\mathrm{TeV}$) & Thm.~\ref{thm:euler-susy} & $2.09 \times 10^{-34}$ ($\delta c_\psi \equiv 0$) & $< 10^{-18}\times$ & Protects \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The pattern in Table~\ref{tab:master-dichotomy} defines a sharp \emph{Double-Lock Protection Dichotomy}. Every purely kinematic or weak-to-moderate dynamical workaround that breaks four-dimensional $W(F_4)$ symmetry down to a spatial foliation $O_h \times \mathbb{Z}_t$ fails by nine to thirteen orders of magnitude, locked down by four exact algebraic obstructions:
+
+\begin{enumerate}
+\item \emph{Gauge covariance worsens foliated $D_4$ splitting.} Exact Ward-conserved cellular QED raises matched synchronous $D_4$ splitting to $1.452 \times 10^{-3}$ (above $\mathbb{Z}^4$-sync at $1.263 \times 10^{-3}$), while aspect-ratio drift activates a diamagnetic electron tadpole slope $132\times$ steeper than vacuum polarization.
+\item \emph{Causal null-cone restriction cancels the tadpole but not the sunset.} At $\xi = 1/\sqrt{3}$, transitive $O_h$ symmetry eliminates the electron tadpole, yet two linear dependencies force inter-axis diamonds and the $3{:}1$ quartic anisotropy leaves $|c_e - c_\gamma| = 3.135 \times 10^{-4}$.
+\item \emph{Local lattice supersymmetry requires unbroken $W(F_4)$.} Continuum soft $\mathcal{N}=1$ supersymmetry forces $\delta c_\psi \equiv 0$ and suppresses scalar splitting to $2.09 \times 10^{-34}$ at $1\,\mathrm{TeV}$, whereas anisotropic lattices break both the Leibniz rule and the symmetry tying the four $Q$-exact marginal operators, restoring $O(y^2)$ splitting even under exact $Q^2 = 0$ Nicolai dynamics.
+\item \emph{Perturbative and large-$N_f$ conformal windows hit universal spin-$2$ ceilings.} Up to the chiral wall $\gamma_m \le 1$, Caswell--Banks--Zaks fixed points obey $\gamma_{\mathrm{NS}} < 2/3 < 15/19$, while all-orders large-$N_f$ reverses sign ($F(K) < 0$) across $(1, 3/2)$.
+\end{enumerate}
+
+Two fine-tuning-free paths survive this dichotomy, alongside one sharply delimited non-perturbative frontier. First, preserving exact $W(F_4)$ symmetry on the isotropic Euclidean $D_4$ lattice guarantees $|c_e - c_\gamma| = 0$ to all orders while satisfying nearest-slice Osterwalder--Schrader reflection closure ($|r_0| \le 1$ on all $24$ roots), enabling direct reconstruction of a Lorentz-invariant continuum theory. Second, an emergent continuum $\mathcal{N}=1$ supersymmetric effective theory above a TeV soft threshold with dimension-six Lorentz violation suppresses all radiative splittings below $10^{-31}$ by Theorem~\ref{thm:euler-susy}. Third, for a non-supersymmetric real-time $O_h \times \mathbb{Z}_t$ lattice, Theorems~\ref{thm:cbz-ceiling} and~\ref{thm:large-nf-nogo} show that emergent Lorentz invariance via conformal RG attraction requires a genuinely non-perturbative strongly coupled CFT (such as a large-$N_c$ holographic sector with a large higher-spin gap~\cite{sundrum2008,bednik2013}) achieving $\gamma_{\mathrm{NS}} \ge 15/19$ without triggering chiral symmetry breaking.
+
+\paragraph{Formal Verification and Reproducibility.}
+All six theorems (Theorems~\ref{thm:cellular-qed}--\ref{thm:large-nf-nogo}) are machine-checked in Lean~4 with zero axioms, zero placeholders, and zero compiler warnings. Every numerical entry in Tables~\ref{tab:cellular-qed}--\ref{tab:master-dichotomy} and Figures~\ref{fig:qed-nullcone}--\ref{fig:conformal-ceilings} is generated by a deterministic, zero-randomness Rust verification suite whose full-resolution output carries the invariant SHA-256 digest:
+\begin{center}
+\vspace{0pt}
+\footnotesize\texttt{592c8c4187383ddcb7c9d18b2fb7ba0efa2e36b853d82a9e70751efe25c2958c}
+\vspace{0pt}
+\end{center}

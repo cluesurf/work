@@ -158,8 +158,10 @@ mod tests {
         assert!(p2.exact_susy_m0_control_diff < 1e-7);
         assert!(p2.soft_susy_max_abs_dc_psi < 1e-14);
 
-        // Scalar soft-breaking law approaches exact GNP prefactor y^2 (kappa_0 - kappa_s) / (8 pi^2).
+        // Scalar soft-breaking law approaches exact GNP prefactor y^2 (kappa_0 - kappa_s) / (8 pi^2)
+        // with unified Euclidean sign dc_phi < 0 for kappa_0 > kappa_s.
         let last = p2.soft_susy_rows.last().unwrap();
+        assert!(last.dc_phi < 0.0, "unified Euclidean convention requires dc_phi < 0 for kappa_0 > kappa_s");
         assert!((last.normalized_prefactor - p2.exact_gnp_prefactor).abs() / p2.exact_gnp_prefactor < 0.15);
         assert!(p2.extrapolation_1tev_exact_law < 1.0e-33);
 
@@ -182,12 +184,19 @@ mod tests {
             }
         }
 
-        // Mass-scaling diagnostic: Golterman-Petcher & Nicolai do NOT vanish like O(m^2 a^2)
-        // as m decreases from 0.60 -> 0.40; both grow or remain O(y^2) UV-flat!
+        // Mass-scaling diagnostic: Golterman-Petcher and dimensionally exact [B] = M^2 Nicolai
+        // remain O(y^2 a^0) UV-finite (zero 1/m^2 IR blow-up and zero O(m^2 a^2) suppression)
+        // as m decreases from 0.60 -> 0.40!
         let m_hi = &p2.mass_scaling_xi09[0];
         let m_lo = p2.mass_scaling_xi09.last().unwrap();
         assert!(m_lo.golterman_petcher_diff.abs() > m_hi.golterman_petcher_diff.abs());
-        assert!(m_lo.exact_nicolai_diff.abs() > 1.0e-5);
+        assert!(m_lo.exact_nicolai_diff.abs() > 3.0e-6);
+        assert!(
+            m_lo.exact_nicolai_diff.abs() < 3.0 * m_hi.exact_nicolai_diff.abs(),
+            "Nicolai residual must be IR-finite (no 1/m^2 blow-up): hi={}, lo={}",
+            m_hi.exact_nicolai_diff,
+            m_lo.exact_nicolai_diff
+        );
     }
 
     #[test]

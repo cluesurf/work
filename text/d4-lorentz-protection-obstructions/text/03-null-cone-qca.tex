@@ -1,0 +1,157 @@
+\section{Pure Null-Cone Quantum Cellular Automaton on \texorpdfstring{$D_4$}{D4}}\label{sec:null-cone}
+
+A natural geometric question follows directly from Section~\ref{sec:cellular-qed}. In a real-time quantum cellular automaton (QCA) on the four-dimensional $D_4$ lattice, every causal step advances time by one slice ($r_0 = \pm 1$) and space by one unit along a coordinate axis ($r = (\pm 1, \pm e_j)$). Deleting the six purely spatial links $(0, e_j \pm e_k)$ removes all instantaneous equal-time hopping and leaves a twelve-root pure null-cone stencil with six positive links $r_a = (1, \pm e_j)$ ($a \in \{0, \dots, 5\}$). Does this strictly causal restriction suppress radiative speed splitting, or does the absence of $W(F_4)$ symmetry still trigger an $O(\alpha_{\mathrm{EM}})$ violation?
+
+\subsection{Geometric Unification and Single-Orbit Tadpole Cancellation}
+
+Because the six positive null-cone links form a single orbit under the $48$-element spatial octahedral group $O_h$, any $O_h$-invariant action assigns a single common kinetic weight $w$ to all six links and a single uniform diagonal element $D_0$ to the lattice photon propagator on every link. Evaluating the second-moment tensor
+\[
+M_{\mu\nu}(\xi, w) = \sum_{a=0}^{5} w\, r^{\mathrm{phys}}_{a,\mu}\, r^{\mathrm{phys}}_{a,\nu},
+\qquad
+r^{\mathrm{phys}}_a = (\xi, r_{a,1}, r_{a,2}, r_{a,3}),
+\]
+reveals a sharp algebraic constraint: temporal components accumulate six equal contributions $6 w \xi^2$, whereas each spatial axis accumulates two equal contributions $2 w$. Tree-level isotropy $M_{\mu\nu} = \delta_{\mu\nu}$ therefore fixes both parameters uniquely without extra tuning.
+
+\needspace{5\baselineskip}
+\begin{theorem}[Null-Cone QCA Unification and Gauge Obstruction]\label{thm:null-cone}
+On the six-link (twelve-root) pure null-cone $D_4$ lattice with positive links $r_a = (1, \pm e_j)$ ($j \in \{1,2,3\}$) and physical displacements $r^{\mathrm{phys}}_a = (\xi, r_{a,1}, r_{a,2}, r_{a,3})$ ($\xi > 0$), the following four structural laws hold identically:
+\begin{enumerate}
+\item \emph{Unique tree-level unification.} The second-moment isotropy identity $M_{\mu\nu}(\xi, w) = \delta_{\mu\nu}$, unifying classical scalar, photon, and fermion speeds at $c_s = c_\gamma = c_e = 1$, holds if and only if
+\[
+\xi = \frac{1}{\sqrt{3}},
+\qquad
+w = \frac{1}{2}.
+\]
+\item \emph{Exact single-orbit $O_h$ tadpole cancellation.} The octahedral group $O_h$ acts transitively on the six links $r_a$. Consequently, every $O_h$-invariant photon propagator obeys $D_{aa}(q) = D_0(q)$ uniformly across all six links, forcing the entire one-loop electron diamagnetic tadpole speed splitting to vanish identically at $\xi^2 = 1/3$:
+\[
+\sigma_1^{\mathrm{tad}} - \sigma_0^{\mathrm{tad}}
+= -\frac{1}{2} \sum_{a=0}^{5} D_0 w \bigl((r^{\mathrm{phys}}_{a,1})^2 - (r^{\mathrm{phys}}_{a,0})^2\bigr)
+= 0.
+\]
+\item \emph{Exact two-mode linear-dependence gauge obstruction.} The six positive links satisfy two exact linear relations
+\[
+r_0 + r_1 = r_2 + r_3 = r_4 + r_5 = (2, 0, 0, 0),
+\]
+producing two linearly independent internal link vectors
+\[
+\eta^{(1)} = (1, 1, -1, -1, 0, 0),
+\qquad
+\eta^{(2)} = (1, 1, 0, 0, -1, -1),
+\]
+that are orthogonal to the entire four-dimensional continuum subspace $\mathrm{span}\{r^{\mathrm{phys}}_\mu\}$. The momentum-space lattice curl $2 \sin(k \cdot r_b / 2) A_a - 2 \sin(k \cdot r_a / 2) A_b$ of every four-link parallelogram $\{0, r_a, r_a + r_b, r_b\}$ (covering all mixed parallelograms and intra-axis diamonds) vanishes identically at $k = 0$ on every link field $A$, leaving both $\eta^{(1)}$ and $\eta^{(2)}$ gapless at $q = 0$ (yielding six zero modes instead of four). Adding the twelve $O_h$-symmetric inter-axis vertical diamonds $\{0, r_{2j}, r_{2j}+r_{2j+1}, r_{2k}\}$ with coupling $\beta_C > 0$ yields the $q = 0$ quadratic form
+\[
+Q_{\mathrm{vert}}(A) = 4 \beta_C \Bigl[(S_0 - S_1)^2 + (S_0 - S_2)^2 + (S_1 - S_2)^2\Bigr],
+\qquad
+S_j = A_{2j} + A_{2j+1},
+\]
+which vanishes identically on every continuum gauge field $A_a = r^{\mathrm{phys}}_a \cdot A_{\mathrm{cont}}$ while gapping both redundant modes with exact eigenvalue $24 \beta_C > 0$.
+\item \emph{Quartic $O(q^4)$ anisotropy.} At the unique unification ratio $\xi^2 = 1/3$, the fourth-moment spatial and temporal sums obey an exact $3{:}1$ mismatch:
+\[
+\sum_{a=0}^{5} (r^{\mathrm{phys}}_{a,0})^4 = \frac{2}{3},
+\qquad
+\sum_{a=0}^{5} (r^{\mathrm{phys}}_{a,1})^4 = 2 \ne \frac{2}{3}.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Direct summation over the six roots $r_a = (1, \pm e_j)$ gives $\sum_a r_{a,0}^2 = 6$, $\sum_a r_{a,j}^2 = 2$, and zero off-diagonal sums, so $M_{\mu\nu} = \delta_{\mu\nu}$ is equivalent to $6 w \xi^2 = 1$ and $2 w = 1$, proving~(1). Transitivity of signed axis permutations on $\{r_a\}$ forces equal diagonal propagators $D_{aa} = D_0$ and collapses the tadpole difference to $-D_0 (M_{11} - M_{00})/2 = 0$, proving~(2). For~(3), orthogonality $\sum_a r^{\mathrm{phys}}_{a,\mu} \eta^{(i)}_a = 0$ follows from $r_0 + r_1 = r_2 + r_3 = r_4 + r_5$, which also implies $S_0 = S_1 = S_2 = 2 \xi A_{\mathrm{cont}, 0}$ and hence $Q_{\mathrm{vert}} = 0$ on continuum fields, whereas evaluating $Q_{\mathrm{vert}}$ on $\eta^{(1)}$ and $\eta^{(2)}$ gives $96 \beta_C = 24 \beta_C \|\eta^{(i)}\|^2$. For~(4), $\sum_a (r^{\mathrm{phys}}_{a,0})^4 = 6 \xi^4 = 2/3$ while $\sum_a (r^{\mathrm{phys}}_{a,1})^4 = 2$. All four parts are machine-checked in Lean~4.
+\end{proof}
+
+\subsection{Residual Sunset Splitting and Plaquette Parameter Dependence}
+
+Because the six null-cone links contain zero lattice triangles, the minimal closed loops are four-link plaquettes falling into three $O_h$ orbits: Class~A consists of twelve mixed-axis parallelograms spanning $(0, j)$ and $(j, k)$ planes ($\sum B_{01}^2 = 8/3$, $\sum B_{12}^2 = 4$, fixed weight $\beta_A = 1/4$ enforcing $G_B = 1$); Class~B consists of three intra-axis diamonds of area $2\xi$ in $(0, j)$ electric planes ($\sum B_{01}^2 = 4/3$, $\sum B_{12}^2 = 0$, weight $\beta_B = (1 - \lambda_{\mathrm{vert}})/4$); and Class~C consists of twelve inter-axis vertical diamonds with bivectors $\pm \xi e_0 \wedge (e_j - e_k)$ lying purely in electric $(0, j)$ and $(0, k)$ planes with zero spatial $(j, k)$ magnetic area ($\sum B_{12}^2 = 0$, $\sum B_{01}^2 = 8/3$, weight $\beta_C = \lambda_{\mathrm{vert}}/8$). Exact tree-level Maxwell matching ($G_E = G_B = 1$) holds for every $\lambda_{\mathrm{vert}} \in (0, 1]$, and the zero-momentum Hessian spectrum confirms Theorem~\ref{thm:null-cone}: at $\lambda_{\mathrm{vert}} = 0$ all six eigenvalues vanish, whereas at $\lambda_{\mathrm{vert}} = 0.50$ the six eigenvalues are $\{0, 0, 0, 0, 1.5, 1.5\}$ with the exact gap $24 \beta_C = 3 \lambda_{\mathrm{vert}} = 1.5000$ (compared to full twelve-link $D_4$, which has four zero modes and eight gapped redundant modes with minimum eigenvalue $3.0$).
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+% Left panel: Anisotropic D4 QED scan vs xi
+\begin{scope}[xshift=0cm]
+  \draw[twZincRule, very thin] (0.0, 0.0) grid[xstep=1.1, ystep=0.85] (5.5, 3.4);
+  % Axes
+  \draw[twZincInk, thin] (0.0, 0.0) -- (5.5, 0.0);
+  \draw[twZincInk, thin] (0.0, 0.0) -- (0.0, 3.4);
+  % Zero line y = 1.70 (mapping [-4, +4] x 10^-3 -> [0, 3.4], scale 0.425 cm per 10^-3)
+  \draw[twZinc, dashed, thin] (0.0, 1.70) -- (5.5, 1.70);
+  % Vertical line at xi = 1.00: mapping [0.75, 1.25] -> [0, 5.5], x = (xi - 0.75) * 11
+  \draw[twEmerald, dotted, thick] (2.75, 0.0) -- (2.75, 3.4);
+  \node[twEmerald, anchor=north west, font=\tiny] at (2.78, 3.35) {$W(F_4)$ iso};
+  % X ticks: 0.75, 0.85, 0.95, 1.05, 1.15, 1.25 (step 0.10 = 1.1 cm)
+  \foreach \xi/\lab/\xpos in {0.75/0.75/0.0, 0.85/0.85/1.1, 0.95/0.95/2.2, 1.05/1.05/3.3, 1.15/1.15/4.4, 1.25/1.25/5.5} {
+    \draw[twZincInk, thin] (\xpos, 0.0) -- (\xpos, -0.07);
+    \node[twZincInk, anchor=north, font=\tiny] at (\xpos, -0.09) {\lab};
+  }
+  \node[twZincInk, anchor=north] at (2.75, -0.42) {Aspect ratio $\xi = a_t / a_s$};
+  % Y ticks: -4, -2, 0, +2, +4 (x 10^-3): y = 1.70 + 0.425 * val (exact alignment with ystep=0.85)
+  \foreach \val/\lab/\ypos in {-4/{$-4$}/0.0, -2/{$-2$}/0.85, 0/{$0$}/1.70, 2/{$+2$}/2.55, 4/{$+4$}/3.40} {
+    \draw[twZincInk, thin] (0.0, \ypos) -- (-0.07, \ypos);
+    \node[twZincInk, anchor=east, font=\tiny] at (-0.09, \ypos) {\lab};
+  }
+  \node[twZincInk, rotate=90, anchor=south] at (-0.58, 1.70) {Speed shift ($\times 10^{-3}$)};
+  \draw[twPink, thick, dashed] (0.00,0.220) -- (0.55,0.387) -- (1.65,0.958) -- (2.20,1.314) -- (2.75,1.700) -- (3.30,2.106) -- (3.85,2.526) -- (4.95,3.393);
+  \draw[twBlue, very thick] (0.00,0.416) -- (0.55,0.554) -- (1.65,1.044) -- (2.20,1.357) -- (2.75,1.700) -- (3.30,2.065) -- (3.85,2.447) -- (4.95,3.245);
+  \foreach \px/\py in {0.00/0.416, 0.55/0.554, 1.65/1.044, 2.20/1.357, 2.75/1.700, 3.30/2.065, 3.85/2.447, 4.95/3.245} {
+    \fill[twBlue] (\px,\py) circle (1.4pt);
+  }
+  \draw[twViolet, thick] (0.00,1.888) -- (0.55,1.859) -- (1.65,1.781) -- (2.20,1.740) -- (2.75,1.700) -- (3.30,1.662) -- (3.85,1.626) -- (4.95,1.564);
+  \draw[twEmerald, thick] (0.00,1.692) -- (0.55,1.692) -- (1.65,1.695) -- (2.20,1.697) -- (2.75,1.700) -- (3.30,1.703) -- (3.85,1.706) -- (4.95,1.712);
+  % Compact legend top-left with exact 147x tadpole-to-photon slope label
+  \fill[white, fill opacity=0.94] (0.10, 2.06) rectangle (2.38, 3.32);
+  \draw[twZincRule, thin] (0.10, 2.06) rectangle (2.38, 3.32);
+  \draw[twBlue, very thick] (0.20, 3.12) -- (0.58, 3.12);
+  \node[twZincInk, anchor=west, font=\tiny] at (0.62, 3.12) {$c_e - c_\gamma$ (total)};
+  \draw[twPink, thick, dashed] (0.20, 2.82) -- (0.58, 2.82);
+  \node[twZincInk, anchor=west, font=\tiny] at (0.62, 2.82) {$\delta c_e^{\mathrm{tad}}$ ($147\times\gamma$)};
+  \draw[twViolet, thick] (0.20, 2.52) -- (0.58, 2.52);
+  \node[twZincInk, anchor=west, font=\tiny] at (0.62, 2.52) {$\delta c_e^{\mathrm{sun}}$ (sunset)};
+  \draw[twEmerald, thick] (0.20, 2.22) -- (0.58, 2.22);
+  \node[twZincInk, anchor=west, font=\tiny] at (0.62, 2.22) {$\delta c_\gamma$ (photon)};
+  \node[twZincInk, anchor=south west, font=\scriptsize\bfseries] at (0.0, 3.48) {(a) Anisotropic $D_4$ cellular QED vs $\xi$};
+\end{scope}
+
+% Right panel: Log10 |c_e - c_gamma| horizontal comparison vs Crab bound (vertical-only gridlines)
+\begin{scope}[xshift=7.1cm]
+  \foreach \xpos in {0.8, 1.6, 2.4, 3.2, 4.0, 4.8, 5.6} {
+    \draw[twZincRule, very thin] (\xpos, 0.0) -- (\xpos, 3.4);
+  }
+  \draw[twZincInk, thin] (0.0, 0.0) -- (5.6, 0.0);
+  \draw[twZincInk, thin] (0.0, 0.0) -- (0.0, 3.4);
+  % Crab bound at log10 = -15 -> x = 0.40
+  \draw[twPink, very thick, dashed] (0.40, 0.0) -- (0.40, 3.4);
+  \node[twPink, anchor=south west, font=\tiny] at (0.44, 0.06) {Crab $10^{-15}$};
+  % X ticks: -16, -14, -12, -10, -8, -6, -4, -2
+  \foreach \expv/\xpos in {-16/0.0, -14/0.8, -12/1.6, -10/2.4, -8/3.2, -6/4.0, -4/4.8, -2/5.6} {
+    \draw[twZincInk, thin] (\xpos, 0.0) -- (\xpos, -0.07);
+    \node[twZincInk, anchor=north, font=\tiny] at (\xpos, -0.09) {$10^{\expv}$};
+  }
+  \node[twZincInk, anchor=north] at (2.8, -0.42) {Radiative splitting $|c_e - c_\gamma|$ (log scale)};
+  \fill[twBlue!80] (0.0, 2.86) rectangle (5.276, 3.18);
+  \node[twZincInk, anchor=east, font=\tiny] at (-0.06, 3.02) {$D_4$ ($\xi\!=\!0.9$)};
+  \node[white, anchor=east, font=\tiny] at (5.20, 3.02) {$1.54\!\times\!10^{-3}$};
+  \fill[twViolet!85] (0.0, 2.30) rectangle (5.265, 2.62);
+  \node[twZincInk, anchor=east, font=\tiny] at (-0.06, 2.46) {$D_4$-sync};
+  \node[white, anchor=east, font=\tiny] at (5.19, 2.46) {$1.45\!\times\!10^{-3}$};
+  \fill[twZinc!75] (0.0, 1.74) rectangle (5.240, 2.06);
+  \node[twZincInk, anchor=east, font=\tiny] at (-0.06, 1.90) {$\mathbb{Z}^4$-sync};
+  \node[white, anchor=east, font=\tiny] at (5.16, 1.90) {$1.26\!\times\!10^{-3}$};
+  \fill[twPink!80] (0.0, 1.18) rectangle (4.998, 1.50);
+  \node[twZincInk, anchor=east, font=\tiny] at (-0.06, 1.34) {NullQCA};
+  \node[white, anchor=east, font=\tiny] at (4.92, 1.34) {$3.13\!\times\!10^{-4}$};
+  \fill[twEmerald] (0.0, 0.62) rectangle (0.14, 0.94);
+  \node[twZincInk, anchor=east, font=\tiny] at (-0.06, 0.78) {$D_4$-iso};
+  \node[twEmerald, anchor=west, font=\tiny\bfseries] at (0.50, 0.78) {$0$ (all-order $W(F_4)$)};
+  \node[twZincInk, anchor=south west, font=\scriptsize\bfseries] at (0.0, 3.48) {(b) Radiative gap vs Crab bound};
+\end{scope}
+\end{tikzpicture}
+\caption{Audited exact Ward-conserved lattice QED results on $D_4$ and the pure null-cone QCA ($e^2 = 0.091701$, $m = 0.50$). (a) Aspect-ratio scan across $\xi \in [0.75, 1.20]$ showing that the anisotropic electron diamagnetic tadpole ($\delta c_e^{\mathrm{tad}}$, dashed rose, slope $147\times$ photon) dominates the photon shift ($\delta c_\gamma$, emerald) and drives the total electron slope ($132\times$ photon) and net splitting slope $+1.666 \times 10^{-2}$ around the $W(F_4)$-protected isotropic point $\xi = 1$. (b) Logarithmic comparison showing that every foliated or causal-stencil variant leaves a radiative splitting $11$ to $12$ orders of magnitude above the Crab Nebula bound $|c_e - c_\gamma| < 10^{-15}$, whereas exact $W(F_4)$ symmetry enforces $|c_e - c_\gamma| = 0$ to all orders.}\label{fig:qed-nullcone}
+\end{figure}
+
+Evaluating exact Ward-conserved one-loop QED on the pure null-cone QCA confirms every prediction of Theorem~\ref{thm:null-cone}. Across every choice of $\lambda_{\mathrm{vert}} \in \{0.25, 0.50, 0.75, 1.00\}$ and resolution $n_q \in \{16, 20, 24\}$, the $n_q = 8$ on-grid torus Ward residual remains $1.65 \times 10^{-16}$ and the electron tadpole splitting vanishes to machine precision ($|\delta c_e^{\mathrm{tad}}| \le 9.3 \times 10^{-15}$). Because the $3{:}1$ quartic $O(q^4)$ anisotropy persists, however, the sunset diagram and photon vacuum polarization do not cancel: at $n_q = 16$, varying $\lambda_{\mathrm{vert}} = 0.25, 0.50, 0.75, 1.00$ produces $c_e - c_\gamma = -8.46 \times 10^{-5}$, $-2.24 \times 10^{-4}$, $-3.32 \times 10^{-4}$, and $-4.21 \times 10^{-4}$. Increasing the Brillouin-zone resolution at $\lambda_{\mathrm{vert}} = 0.50$ from $n_q = 16$ through $n_q = 20$ to $n_q = 24$ ($331{,}776$ loop momenta) converges monotonically toward a nonzero finite-volume limit:
+\[
+c_e - c_\gamma = -2.235 \times 10^{-4} \;\;(n_q = 16)
+\;\longrightarrow\;
+-2.810 \times 10^{-4} \;\;(n_q = 20)
+\;\longrightarrow\;
+-3.135 \times 10^{-4} \;\;(n_q = 24),
+\]
+with $\delta c_\gamma = +2.185 \times 10^{-5}$ and $\delta c_e = -2.916 \times 10^{-4}$ at $n_q = 24$. Even though $O_h$ single-orbit transitivity eliminates the entire tadpole and reduces the total splitting by a factor of $4.6$ relative to $D_4$-sync, the surviving quartic sunset splitting still exceeds the Crab Nebula bound by $3.13 \times 10^{11}$ (Figure~\ref{fig:qed-nullcone}). Causal null-cone restriction alone therefore cannot substitute for four-dimensional $W(F_4)$ symmetry.

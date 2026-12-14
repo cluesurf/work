@@ -1,0 +1,35 @@
+\section{Discussion and Open Obstructions}
+
+The six theorems proved in this paper draw a sharp structural map of the spin-1 Haldane path $h(\lambda) = 2 P^{(2)} - \lambda P^{(0)}$ across $\lambda \in [0, 1]$, separating methods that fail for exact algebraic reasons from those that survive non-frustration-free interactions.
+
+\begin{table}[htb]
+  \centering
+  \small
+  \caption{Structural comparison of proof architectures along the spin-1 AKLT-to-Heisenberg path $\lambda \in [0, 1]$.}
+  \label{tab:architecture-map}
+  \begin{tabularx}{\textwidth}{@{}l l X l@{}}
+    \toprule
+    Proof architecture & Status on $(0, 1)$ & Exact mechanism & Controlling bound \\
+    \midrule
+    Spatial reflection positivity & Obstructed (Thm.~\ref{thm:brauer-rp}) & $\lambda_{L=2}(\lambda, \Delta t) < 0$ and $\#\mathrm{cplx}(T_2) > 0$ & Flip at $\lambda = 1$ \\
+    Marshall stoquasticity        & Obstructed (Thm.~\ref{thm:brauer-rp}) & Off-diagonal entry $-(1-\lambda)/3 < 0$ & Flip at $\lambda = 1$ \\
+    $D > 2$ MPS parents           & Obstructed (Thm.~\ref{thm:mps-nogo}) & $\langle v | g_L - g_R | v \rangle = 0$ and $\Delta_{\mathrm{FF}} \downarrow 32\times$ & $\ge \Delta E_{\mathrm{edge}} / (k-1)$ \\
+    Local unitary + Lie-Schwinger & Certified on $(0, \lambda_*]$ & 4D AKLT kernel and Super-LTQO & $\Delta_{\infty} \ge 0.65$ ($\lambda \le 0.0044$) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Table~\ref{tab:architecture-map} summarizes the structural dichotomy. Theorems~\ref{thm:brauer-rp} and~\ref{thm:mps-nogo} rule out Euclidean reflection positivity, Marshall stoquasticity, and higher-bond-dimension MPS parents across $\lambda \in (0, 1)$, whereas local unitary flows anchored to the four-dimensional AKLT kernel combine doubled Super-LTQO decay ($3^{-L}$), the half-weighted martingale gap ($\gamma_{\mathrm{open}} \ge 2/5$), and $21\times$/site singlet localization to certify $\Delta_{\infty}(\lambda) \ge 0.65$ on $\lambda \in (0, 0.0044]$ in Lean~4 (up to $0.00600$ under optimized buffered parameters, and $1.325 \times 10^{-5}$ assumption-free).
+
+\subsection{The Open Interval Toward the Heisenberg Point}
+
+Closing the gap between $\lambda_* \sim 6 \times 10^{-3}$ and the pure spin-1 Heisenberg point $\lambda = 1$ remains open, governed by three concrete bottlenecks:
+\begin{enumerate}
+  \item \textbf{Higher-order finite-cluster disentangling.} Step-1 at $|I| = 6$ cut the off-diagonal norm by $19.25\times$ and lifted $\lambda_*$ by $2.43\times$. Chaining finite-depth brick-wall flows $U = \prod_\ell e^{\lambda S^{(\ell)}}$ (already cutting $L = 8$ variance by $2.98\times$ at $\lambda = 1$) directly into an LTI-SDP on $U^\dagger H(\lambda) U$ avoids paying the full global BCH penalty at low order.
+  \item \textbf{Tighter non-commuting boundary contraction.} Bridging the assumption-free Gaussian-Lieb-Robinson radius ($1.325 \times 10^{-5}$ at $b = 80$) to the measured AKLT boundary decay ($0.0519$ at $b = 2$) requires an AKLT-specific Combes-Thomas resolvent bound in the two-magnon singlet sector ($E_{\mathrm{harm}} = 3.01$ rather than $\gamma_{\mathrm{open}} = 0.40$).
+  \item \textbf{Non-perturbative continuation.} Because the $L = 8$ brick-wall disentangler maintains a large dressed gap past $\lambda = 0.05$, chaining local unitary normal forms with LTI-SDP re-anchoring provides a continuation path toward $\lambda = 1$.
+\end{enumerate}
+
+\subsection{Formalization and Reproducibility}
+
+Theorems~\ref{thm:brauer-rp} through~\ref{thm:certified-interval} are machine-checked in Lean~4 without axioms or placeholders. All spectra, exact rational $LDL^\top$ factorizations, $M = 3$ checkerboard Schur spectra, $D = 2, 4, 6, 8$ parent SDPs, $L = 10$ localization solves, and Step-1 norm certificates are reproduced deterministically without pseudo-randomness by a self-contained Rust suite producing a SHA-256-hashed audit payload.

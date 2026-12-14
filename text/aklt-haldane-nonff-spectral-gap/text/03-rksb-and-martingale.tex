@@ -1,0 +1,123 @@
+\section{Finite-Cluster Spectral Gap Duality and Martingale Bounds}
+
+Any perturbative stability theorem anchored at the AKLT point $\lambda = 0$ requires two distinct unperturbed spectral inputs: a sharp lower bound $\Delta_0$ on the periodic infinite-chain gap (controlling the bulk excitation threshold) and a uniform lower bound $\gamma_{\mathrm{open}}$ on the open-chain spectral gap across every finite subinterval $I$ of length $|I| \ge 2$ (controlling the local Lie-Schwinger resolvent norm). We establish both bounds constructively by pairing periodic LTI-SDP duality~\cite{knabe1988energy,gosset2016local,rai2026hierarchy} with a weighted half-overlap formulation of Nachtergaele's martingale method~\cite{nachtergaele1996spectral}.
+
+\subsection{Periodic LTI-SDP and Weighted Martingale Duality}
+
+Let $H_N = \sum_{x \in \mathbb{Z}_N} h_x$ be a periodic translation-invariant frustration-free Hamiltonian with positive semidefinite local interactions $h_x \succeq 0$ supported on contiguous intervals. A finite-cluster LTI-SDP certificate decomposes $H_N^2 - \delta H_N$ into translated local positive semidefinite cluster operators $S_{n,x} \succeq 0$, a telescoping boundary gauge $G_x - G_{x+1}$ that cancels identically on the ring $\mathbb{Z}_N$, and a tail of products of commuting local projections. For open intervals, a martingale partition covers $H_L$ with overlapping subblocks $\{B_n\}$ whose local ground-state projections $g_n$ obey nearest-block increment locality and overlap contraction $\varepsilon$.
+
+\begin{theorem}[Periodic LTI-SDP and Weighted Martingale Gap Duality]
+\label{thm:lti-martingale}
+Let $D \ge 1$.
+\begin{enumerate}
+  \item \textbf{Periodic LTI-SDP Duality.} Let $N \ge 1$ and suppose $H = \sum_{x \in \mathbb{Z}_N} h_x$ satisfies
+  \begin{equation}
+    H^2 - \delta H = \sum_{x \in \mathbb{Z}_N} \bigl(S_x - (G_x - G_{x+1})\bigr) + R,
+    \label{eq:lti-decomp}
+  \end{equation}
+  where each $S_x \succeq 0$ and $R \succeq 0$ are positive semidefinite (in particular, any finite nonnegative sum of rank-one Gram matrices $\sum_k w_k u_k u_k^\top$ or any product $P Q$ of commuting orthogonal projectors is positive semidefinite). Then every strictly positive eigenvalue $E > 0$ of $H$ obeys $E \ge \delta$.
+  \item \textbf{Weighted Nachtergaele Martingale Criterion.} Let $H \in \mathbb{R}^{D \times D}$ be symmetric, let $v \in \mathbb{R}^D$ satisfy $v = \sum_{n=0}^{K-1} E_n v$ with pairwise orthogonal martingale increments $\langle E_m v, E_n v \rangle = 0$ ($m \neq n$), and let $\{g_n\}_{n=0}^{K-1}$ be symmetric orthogonal projections satisfying nearest-block locality
+  \begin{equation}
+    \langle E_n v, (I - g_n) v \rangle
+    = \langle E_n v, (I - g_n) E_n v \rangle
+    + \mathbf{1}_{n > 0} \, \langle E_n v, (I - g_n) E_{n-1} v \rangle,
+    \label{eq:mart-loc}
+  \end{equation}
+  uniform overlap contraction $\|g_n E_n v\| \le \varepsilon \|E_n v\|$ with $\sqrt{2}\,\varepsilon \le 1$, and weighted block coverage
+  \begin{equation}
+    \gamma_{\mathrm{blk}} \sum_{n=0}^{K-1} \|(I - g_n) v\|^2 \le c_{\mathrm{ov}} \langle v, H v \rangle
+    \label{eq:mart-cov}
+  \end{equation}
+  with $c_{\mathrm{ov}} > 0$ and $\gamma_{\mathrm{blk}} > 0$. Then
+  \begin{equation}
+    \langle v, H v \rangle \ge \frac{\gamma_{\mathrm{blk}}}{c_{\mathrm{ov}}} (1 - \sqrt{2}\,\varepsilon)^2 \|v\|^2.
+    \label{eq:mart-gap}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+On $\mathbb{Z}_N$, translation invariance of the cyclic sum gives $\sum_{x \in \mathbb{Z}_N} (G_x - G_{x+1}) = 0$. Evaluating~\eqref{eq:lti-decomp} on an eigenvector $H v = E v$ with $\|v\| > 0$ and $E > 0$ yields
+\[
+  (E^2 - \delta E) \|v\|^2 = \sum_{x \in \mathbb{Z}_N} \langle v, S_x v \rangle + \langle v, R v \rangle \ge 0,
+\]
+whence $E \ge \delta$. For part~(2), set $a_n = \|E_n v\|$ and $b_n = \|(I - g_n) v\|$, with $a_{-1} = 0$. Parseval orthogonality yields $\sum_n a_n^2 = \|v\|^2$. Applying Cauchy-Schwarz to $\langle E_n v, (I - g_n) v \rangle \le a_n b_n$ together with~\eqref{eq:mart-loc} and $\langle E_n v, E_{n-1} v \rangle = 0$ gives
+\[
+  a_n^2 - \langle g_n E_n v, E_n v + \mathbf{1}_{n>0} E_{n-1} v \rangle \le a_n b_n.
+\]
+Using orthogonality $\|E_n v + \mathbf{1}_{n>0} E_{n-1} v\|^2 = a_n^2 + a_{n-1}^2$ and the overlap bound $\|g_n E_n v\| \le \varepsilon a_n$ produces the pointwise inequality $a_n^2 - \varepsilon a_n \sqrt{a_n^2 + a_{n-1}^2} \le a_n b_n$. Summing over $n$ and applying Cauchy-Schwarz to both sums gives
+\[
+  \|v\|^2 - \varepsilon \sqrt{2} \|v\|^2
+  \le \sum_{n=0}^{K-1} a_n b_n
+  \le \|v\| \sqrt{\sum_{n=0}^{K-1} b_n^2}.
+\]
+Squaring (since $1 - \sqrt{2}\,\varepsilon \ge 0$) and combining with~\eqref{eq:mart-cov} proves~\eqref{eq:mart-gap}.
+\end{proof}
+
+\subsection{Certified \texorpdfstring{$\mathrm{SU}(2)$}{SU(2)}-Reduced RKSB Hierarchy at AKLT}
+
+To instantiate Part~(1) of Theorem~\ref{thm:lti-martingale} at the AKLT point $H_0 = 2 \sum_i P^{(2)}_{i,i+1}$, we exploit global $\mathrm{SU}(2)$ symmetry to block-diagonalize the $n$-site cluster operator into irreducible total-spin sectors $J \in \{0, 1, \dots, n\}$ and apply facial reduction onto the orthogonal complement of the exact four-dimensional AKLT kernel. The resulting semidefinite program maximizes $\delta$ over cluster gauges $G_{n-1}$ subject to $S_n(\delta, G_{n-1}) \succeq 0$ on the excited complement, solved deterministically by a log-barrier Newton method.
+
+\begin{table}[htb]
+  \centering
+  \small
+  \caption{Infinite-chain periodic AKLT spectral gap lower bounds in $2 P^{(2)}$ units (exact bulk gap $\approx 0.70024$) comparing Knabe, Gosset-Mozgunov (quadratic and sine weights), and our $\mathrm{SU}(2)$-reduced RKSB LTI-SDP certificates.}
+  \label{tab:rksb-hierarchy}
+  \begin{tabular}{@{}rrrrrrcc@{}}
+    \toprule
+    $n$ & Knabe & GM quad & GM sine & RKSB raw & RKSB cert.\ $\Delta_0$ & Rational $LDL^\top$ & Weyl residual \\
+    \midrule
+    $3$ & $0.00000$ & $0.00000$ & $0.00000$ & $0.00000$ & $0.00000$ & -- & $0.0$ \\
+    $4$ & $0.34686$ & $0.45493$ & $0.44540$ & $0.587898$ & $0.58788$ & exact verified & $9.16 \times 10^{-16}$ \\
+    $5$ & $0.43530$ & $0.52722$ & $0.50551$ & $0.696048$ & $0.69604$ & exact verified & $2.20 \times 10^{-15}$ \\
+    $6$ & $0.49612$ & $0.56422$ & $0.53333$ & $0.699524$ & $0.69952$ & Weyl verified & $4.63 \times 10^{-15}$ \\
+    $7$ & $0.52782$ & $0.56243$ & $0.52234$ & --         & --        & --            & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:rksb-hierarchy} demonstrates the rapid convergence of the RKSB LTI-SDP hierarchy~\cite{rai2026hierarchy} relative to Knabe~\cite{knabe1988energy} and Gosset-Mozgunov~\cite{gosset2016local}. Already at $n = 5$ ($47$ scalar variables), the certified periodic gap reaches $0.69604$, and at $n = 6$ ($307$ variables) it reaches
+\begin{equation}
+  \Delta_{\infty}(0) \ge \Delta_0 = \frac{69952}{100000} = 0.69952,
+  \label{eq:certified-pbc-gap}
+\end{equation}
+capturing $99.9\%$ of the exact thermodynamic AKLT gap ($0.70024$). At $n = 4$ and $n = 5$, rounding the dual variables to rational fractions of denominator $10^{12}$ and executing exact arbitrary-precision rational $LDL^\top$ factorization verifies strict positive definiteness with zero floating-point rounding error. At $n = 6$, full-space eigenvalue verification confirms $\lambda_{\min}(S_6) = +9.71 \times 10^{-19}$ with kernel projection error $2.42 \times 10^{-15}$ and Weyl Cholesky residual $4.63 \times 10^{-15}$ against an excited minimum eigenvalue $1.26 \times 10^{-12}$, rigorously certifying the outward-rounded bound~\eqref{eq:certified-pbc-gap}.
+
+\subsection{Weighted Half-Overlap Martingale Open-Chain AKLT Gap}
+
+In standard unweighted martingale partitions of an open chain, overlapping adjacent blocks count every bond in the overlap twice, incurring a covering multiplicity $c_{\mathrm{ov}} = 2$ that halves the certified open-chain gap. By weighting the bonds inside each $m$-site left and right overlap window by $1/2$ while retaining weight $1$ on interior bonds, we preserve the exact four-dimensional AKLT kernel on every block while reducing the covering multiplicity to $c_{\mathrm{ov}} = 1$.
+
+Moreover, for the open AKLT chain, the virtual matrix-product overlap parameter $\varepsilon(l, m, r)$ across a middle overlap window of $m$ sites flanked by left and right segments of arbitrary lengths $l, r \ge 1$ admits an exact closed form~\cite{nachtergaele1996spectral}. Direct evaluation in the four-dimensional virtual basis proves that $\varepsilon(l, m, r)$ is uniformly maximized at finite endpoints and obeys exact rational upper bounds across all $l, r \ge 1$:
+\begin{equation}
+  \sup_{l, r \ge 1} \varepsilon_{\mathrm{AKLT}}(l, 2, r) = \frac{1}{7},
+  \qquad
+  \sup_{l, r \ge 1} \varepsilon_{\mathrm{AKLT}}(l, 3, r) = \frac{1}{20}.
+  \label{eq:aklt-mart-eps}
+\end{equation}
+
+\begin{table}[htb]
+  \centering
+  \small
+  \caption{Uniform open-chain AKLT spectral gap lower bounds $\gamma_{\mathrm{open}}$ across all chain lengths $L \ge 2$ (including terminal remainder blocks) from unweighted ($c_{\mathrm{ov}} = 2$) versus half-weighted ($c_{\mathrm{ov}} = 1$) Nachtergaele martingale blocks.}
+  \label{tab:martingale-open}
+  \begin{tabular}{@{}ccccrrr@{}}
+    \toprule
+    Overlap $m$ & Step $s$ & Block size & Weighting & $\sup_{l,r \ge 1} \varepsilon$ & $\gamma_{\mathrm{blk}}$ ($2 P^{(2)}$) & Certified $\gamma_{\mathrm{open}}$ \\
+    \midrule
+    $2$ & $2$ & $4$ & unweighted ($c_{\mathrm{ov}}=2$) & $1/7$  & $0.897912$ & $0.28587$ \\
+    $2$ & $2$ & $4$ & half-weighted ($c_{\mathrm{ov}}=1$) & $1/7$  & $0.589537$ & $0.37539$ \\
+    $2$ & $4$ & $6$ & half-weighted ($c_{\mathrm{ov}}=1$) & $1/7$  & $0.615705$ & $0.39205$ \\
+    $2$ & $5$ & $7$ & half-weighted ($c_{\mathrm{ov}}=1$) & $1/7$  & $0.622119$ & $0.39613$ \\
+    $3$ & $3$ & $6$ & unweighted ($c_{\mathrm{ov}}=2$) & $1/20$ & $0.796902$ & $0.34409$ \\
+    $3$ & $3$ & $6$ & half-weighted ($c_{\mathrm{ov}}=1$) & $1/20$ & $0.447954$ & $0.38684$ \\
+    $3$ & $4$ & $7$ & half-weighted ($c_{\mathrm{ov}}=1$) & $1/20$ & $0.467099$ & $0.40337$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:martingale-open} records the resulting uniform lower bounds over all open chain lengths $L \ge 2$ (checking every short block up to length $s + 2 m - 1$ to cover arbitrary terminal remainders). Half-weighting at $m = 3$, $s = 4$ (7-site blocks) improves the classic $m = 2$ unweighted bound by $41.1\%$, yielding the clean rational lower bound
+\begin{equation}
+  \gamma_{\mathrm{open}} \ge \frac{2}{5} = 0.40 < 0.403376
+  \label{eq:certified-open-gap}
+\end{equation}
+uniformly for every finite open subinterval of the AKLT chain. This direct gain in $\gamma_{\mathrm{open}}$ enters linearly into every subsequent Lie-Schwinger resolvent bound and directly widens the certified stability radius along the Haldane path.

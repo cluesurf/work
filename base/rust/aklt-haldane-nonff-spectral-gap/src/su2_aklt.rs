@@ -296,7 +296,8 @@ pub fn reduce_bond_su2(
     out
 }
 
-/// Fast contiguous `k`-site operator reduction onto `SU(2)` highest-weight blocks.
+/// Fast contiguous `k`-site operator reduction onto `SU(2)` highest-weight blocks
+/// using dense matrix multiplication (`op_k * U_reshaped`).
 pub fn reduce_contiguous_su2(
     op_k: &DMatrix<f64>,
     start: usize,
@@ -311,30 +312,31 @@ pub fn reduce_contiguous_su2(
     let d_right = 3usize.pow((basis.n_sites - start - k) as u32);
     let stride_mid = d_k * d_right;
 
-    // Collect nonzero entries of op_k for fast sparse application
-    let mut nz: Vec<(usize, usize, f64)> = Vec::new();
-    for a in 0..d_k {
-        for b in 0..d_k {
-            let v = op_k[(a, b)];
-            if v.abs() > 1e-15 {
-                nz.push((a, b, v));
-            }
-        }
-    }
-
     let mut out = BTreeMap::new();
     for (&j, u) in &basis.hw {
         let mult = u.ncols();
+        let n_cols_flat = d_left * d_right * mult;
+        let mut u_flat = DMatrix::<f64>::zeros(d_k, n_cols_flat);
+        for col in 0..mult {
+            for l in 0..d_left {
+                let base_l = l * stride_mid;
+                for r in 0..d_right {
+                    let c_idx = (col * d_left + l) * d_right + r;
+                    for b in 0..d_k {
+                        u_flat[(b, c_idx)] = u[(base_l + b * d_right + r, col)];
+                    }
+                }
+            }
+        }
+        let op_u_flat = op_k * u_flat;
         let mut op_u = DMatrix::<f64>::zeros(u.nrows(), mult);
         for col in 0..mult {
             for l in 0..d_left {
                 let base_l = l * stride_mid;
                 for r in 0..d_right {
-                    for &(a, b, val) in &nz {
-                        let x = u[(base_l + b * d_right + r, col)];
-                        if x != 0.0 {
-                            op_u[(base_l + a * d_right + r, col)] += val * x;
-                        }
+                    let c_idx = (col * d_left + l) * d_right + r;
+                    for a in 0..d_k {
+                        op_u[(base_l + a * d_right + r, col)] = op_u_flat[(a, c_idx)];
                     }
                 }
             }
@@ -370,6 +372,14 @@ pub fn eigh_matrix(mat: &DMatrix<f64>) -> (Vec<f64>, DMatrix<f64>) {
     let (vals, vecs_rm) = symmetric_eigen_sorted(n, &row_major);
     let vecs = DMatrix::from_row_slice(n, n, &vecs_rm);
     (vals, vecs)
+}
+
+/// Zero-allocation in-place matrix accumulation `dst += alpha * src`.
+pub fn mat_axpy(dst: &mut DMatrix<f64>, alpha: f64, src: &DMatrix<f64>) {
+    assert_eq!(dst.shape(), src.shape());
+    for (d, &s) in dst.as_mut_slice().iter_mut().zip(src.as_slice().iter()) {
+        *d += alpha * s;
+    }
 }
 
 /// Spectral (operator) norm `||A||_op` of any rectangular real matrix via SVD / `A^T A`.
@@ -429,6 +439,28 @@ pub fn run_reflection_positivity_obstruction(lambdas: &[f64], dt: f64) -> Vec<Re
         perm[new_idx] = idx;
     }
 
+    // Group 729 basis states by exact conserved staggered charge
+    // Q_alt = (m0 - m1) + (m2 - m3) + (m4 - m5) where digit d in {0,1,2} -> m = 1 - d.
+    let mut charge_buckets: BTreeMap<i32, Vec<usize>> = BTreeMap::new();
+    for idx in 0..d6 {
+        let mut t = idx;
+        let mut digs = [0i32; 6];
+        for k in (0..6).rev() {
+            digs[k] = (t % 3) as i32;
+            t /= 3;
+        }
+        let m: [i32; 6] = [
+            1 - digs[0],
+            1 - digs[1],
+            1 - digs[2],
+            1 - digs[3],
+            1 - digs[4],
+            1 - digs[5],
+        ];
+        let q_alt = (m[0] - m[1]) + (m[2] - m[3]) + (m[4] - m[5]);
+        charge_buckets.entry(q_alt).or_default().push(idx);
+    }
+
     let mut rows = Vec::with_capacity(lambdas.len());
     for &lambda in lambdas {
         let mu = (1.0 - lambda) / 3.0;
@@ -457,6 +489,9 @@ pub fn run_reflection_positivity_obstruction(lambdas: &[f64], dt: f64) -> Vec<Re
             }
         }
 
+        // Apply T_even = T1 x T1 x T1 and T_odd = P T_even P^T strictly per conserved Q_alt block!
+        // Note: T_even maps Q_alt -> -Q_alt, and T_odd maps Q_alt -> -Q_alt, so T_2 = T_even T_odd
+        // preserves Q_alt exactly (max block size 141x141 instead of 729x729!).
         let t_even = t1.kronecker(&t1).kronecker(&t1);
         let mut t_odd = DMatrix::<f64>::zeros(d6, d6);
         for r in 0..d6 {
@@ -466,22 +501,32 @@ pub fn run_reflection_positivity_obstruction(lambdas: &[f64], dt: f64) -> Vec<Re
             }
         }
         let t2 = &t_even * &t_odd;
-        let evs = t2.complex_eigenvalues();
 
         let mut min_r = f64::INFINITY;
         let mut max_i = 0.0f64;
         let mut min_r2 = f64::INFINITY;
         let mut max_i2 = 0.0f64;
         let mut n_cplx = 0usize;
-        for z in evs.iter() {
-            min_r = min_r.min(z.re);
-            max_i = max_i.max(z.im.abs());
-            if z.im.abs() > 1e-11 {
-                n_cplx += 1;
+
+        for (&_q, bucket) in &charge_buckets {
+            let bdim = bucket.len();
+            let mut blk = DMatrix::<f64>::zeros(bdim, bdim);
+            for (ri, &r) in bucket.iter().enumerate() {
+                for (ci, &c) in bucket.iter().enumerate() {
+                    blk[(ri, ci)] = t2[(r, c)];
+                }
             }
-            let z2 = z * z;
-            min_r2 = min_r2.min(z2.re);
-            max_i2 = max_i2.max(z2.im.abs());
+            let evs = blk.complex_eigenvalues();
+            for z in evs.iter() {
+                min_r = min_r.min(z.re);
+                max_i = max_i.max(z.im.abs());
+                if z.im.abs() > 1e-11 {
+                    n_cplx += 1;
+                }
+                let z2 = z * z;
+                min_r2 = min_r2.min(z2.re);
+                max_i2 = max_i2.max(z2.im.abs());
+            }
         }
 
         rows.push(ReflectionObstructionRow {

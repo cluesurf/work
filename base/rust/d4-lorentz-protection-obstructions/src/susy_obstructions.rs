@@ -70,7 +70,9 @@ pub fn regime_2a_soft_susy(
     }
 
     let dc_psi = clean_zero(2.0 * y2 * sig_diff_int);
-    let dc_phi = clean_zero(0.5 * (-y2 * m2 * zphi_diff_int));
+    // Unified Euclidean convention G_phi^{-1}(p) = p^2 + Pi_phi(p) matching regime_2a_exact_susy_control
+    // and Regimes 2B-2C: dc_phi = +(1/2)(Z_{phi,1} - Z_{phi,0}) = +(1/2) y^2 M_soft^2 * zphi_diff_int (< 0 for kappa_0 > kappa_s).
+    let dc_phi = clean_zero(0.5 * y2 * m2 * zphi_diff_int);
     (dc_phi, dc_psi, clean_zero(dc_phi - dc_psi))
 }
 
@@ -299,8 +301,22 @@ impl D4FermionSpec {
                                     sig_1[ip] += fac * kqp[1];
                                 }
                                 LatticeSusyMode::ExactNicolaiQ2 => {
+                                    // Dimensionally exact [B(p)] = M^2 Nicolai boson-fermion kinetic residual
+                                    // B(p) = 2 y^2 int [ (K(p) - (K(q+p) - K(q))) . (K(q+p) - K(q)) ] / (D_F(q) D_F(q+p)):
+                                    // identically 0 in the continuum (K(q) = q), strictly even in p, vanishes at p = 0,
+                                    // strictly IR-finite as m -> 0 (O(q^2 a^2 / q^4) = O(a^2 / q^2)), and vanishes under W(F_4),
+                                    // while isolating the genuine O(y^2 a^0) UV Leibniz residual under O_h x Z_t.
+                                    let (kp, _) = self.k_and_m(pq);
+                                    let dk0 = kqp[0] - kq[0];
+                                    let dk1 = kqp[1] - kq[1];
+                                    let dk2 = kqp[2] - kq[2];
+                                    let dk3 = kqp[3] - kq[3];
+                                    let b_num = (kp[0] - dk0) * dk0
+                                        + (kp[1] - dk1) * dk1
+                                        + (kp[2] - dk2) * dk2
+                                        + (kp[3] - dk3) * dk3;
                                     let fac = 2.0 * y2 / (df_q * df_qp);
-                                    pi_b[ip] += fac;
+                                    pi_b[ip] += fac * b_num;
                                     sig_0[ip] += fac * kqp[0];
                                     sig_1[ip] += fac * kqp[1];
                                 }
