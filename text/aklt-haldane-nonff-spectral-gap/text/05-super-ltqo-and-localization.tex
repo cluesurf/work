@@ -1,6 +1,6 @@
 \section{Exact Super-LTQO and First-Order Resolvent Super-Localization}
 
-The classical stability frameworks of Bravyi, Hastings, and Michalakis~\cite{bhm2010topological}, Michalakis and Zwolak~\cite{michalakis2013stability}, and Nachtergaele, Sims, and Young~\cite{nachtergaele2024stability} control how perturbations split degenerate open-chain ground states through local topological quantum order (LTQO). In a generic injective matrix-product state with transfer-matrix spectral gap $\eta_2$, a local perturbation centered in the bulk of a chain of length $L$ feels the open boundaries at distance $L/2$, yielding generic LTQO decay $\sim \eta_2^{L/2}$. For the AKLT chain, where $\eta_2 = 1/3$, this generic bound decays as $3^{-L/2}$. We prove that for the $\mathrm{SU}(2)$-invariant singlet perturbation $P^{(0)}_{i,i+1}$ along the Haldane path, an exact representation-theoretic cancellation completely eliminates all $3^{-L/2}$ terms and replaces them with an exact position-independent closed form decaying at the doubled exponential rate $3^{-L}$, even on the boundary bonds themselves.
+Classical stability frameworks~\cite{bhm2010topological,michalakis2013stability,nachtergaele2024stability} control open-chain ground-state splittings via local topological quantum order (LTQO). In a generic injective MPS with transfer-matrix ratio $\eta_2$, bulk perturbations feel open boundaries at distance $L/2$, decaying as $\eta_2^{L/2}$ ($3^{-L/2}$ at AKLT). For the $\mathrm{SU}(2)$-invariant singlet perturbation $P^{(0)}_{i,i+1}$, an exact representation-theoretic cancellation eliminates all $3^{-L/2}$ terms and replaces them with a position-independent closed form decaying at the doubled rate $3^{-L}$, even on the boundary bonds.
 
 \subsection{Position-Independent \texorpdfstring{$\mathrm{SU}(2)$}{SU(2)}-AKLT Super-LTQO}
 
@@ -75,9 +75,9 @@ For $X = I_2$ and $Y = \sigma^b$, or for $X = \sigma^a$ and $Y = \sigma^b$ with 
 holding with equality at $L = 3$ and $L = 2$ respectively and strictly for all larger $L$.
 \end{proof}
 
-\begin{table}[htb]
+\begin{table}[!htb]
   \centering
-  \small
+  \footnotesize
   \caption{Exact numerical verification of Theorem~\ref{thm:super-ltqo} across open chains $L = 2 \dots 10$ and all bonds $0 \le i \le L - 2$, confirming machine-precision agreement and position independence.}
   \label{tab:super-ltqo}
   \begin{tabular}{@{}rrrrrr@{}}
@@ -180,7 +180,7 @@ The same $\mathrm{SU}(2)$ protection that doubles the static LTQO exponent also 
   \label{fig:super-ltqo-sw1}
 \end{figure}
 
-To translate this localization into exact operator-norm inputs for multi-scale Lie-Schwinger stability, we construct the exact finite-interval Step-1 generator $s_{1, I}$ on buffered intervals $I$ of length $|I| = 2 + 2 b$ ($b = 0, 1, 2$) satisfying $[H_{0, I}, s_{1, I}] + V_I^{\mathrm{off}} = 0$, decompose $P_I V_I P_I = c_0 P_I + \Delta_0$ (with $c_0 = \frac{1}{2}(\lambda_{\max} + \lambda_{\min})$ on $P_I$ and LTQO residual $\Delta_0$), and define the $Q$-diagonal part $d_{0,I} = Q_I(V_I - c_0 I)Q_I$ (so that $d_{0,I} P_I = 0$ and $V_I - c_0 I = d_{0,I} + \Delta_0 + V_I^{\mathrm{off}}$). At buffer $b = 2$ ($|I| = 6$, $|I^+| = 7$, $\dim = 2187$), exact matrix diagonalization certifies the strict outward-rounded operator-norm bounds
+To translate this localization into exact operator-norm inputs for multi-scale Lie-Schwinger stability, we construct the exact finite-interval Step-1 generator $s_{1, I}$ on buffered intervals $I$ of length $|I| = 2 + 2 b$ ($b = 0, 1, 2$) satisfying $[s_{1, I}, H_{0, I}] + V_I^{\mathrm{off}} = 0$, decompose $P_I V_I P_I = c_0 P_I + \Delta_0$ (with $c_0 = \frac{1}{2}(\lambda_{\max} + \lambda_{\min})$ on $P_I$ and LTQO residual $\Delta_0$), and define the $Q$-diagonal part $d_{0,I} = Q_I(V_I - c_0 I)Q_I$ (so that $d_{0,I} P_I = 0$ and $V_I - c_0 I = d_{0,I} + \Delta_0 + V_I^{\mathrm{off}}$). At buffer $b = 2$ ($|I| = 6$, $|I^+| = 7$, $\dim = 2187$), exact matrix diagonalization certifies the strict outward-rounded operator-norm bounds
 \begin{equation}
   \|s_{1,6}\|_{\mathrm{op}} \le \frac{1681}{10000},
   \qquad

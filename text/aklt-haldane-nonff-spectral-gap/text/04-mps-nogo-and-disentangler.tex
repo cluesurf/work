@@ -1,6 +1,6 @@
 \section{Matrix-Product Parent No-Go and Local Unitary Disentangling}
 
-Because finite-cluster LTI-SDPs certify $99.9\%$ of the AKLT gap at $n = 6$, an enticing proposal for proving the Haldane gap at finite coupling $\lambda \in (0, 1]$ is to approximate the ground state of $H(\lambda)$ by an $\mathrm{SU}(2)$-invariant injective matrix-product state (MPS) of bond dimension $D > 2$, build its exact frustration-free $k$-site parent Hamiltonian $H_{\mathrm{FF}} = \sum_i A_i$ satisfying $A_i \Pi_k = 0$ on the $D^2$-dimensional virtual boundary subspace $\mathcal{S}_k$, and shift $H(\lambda)$ by a local telescoping gauge $g_L - g_R$ so that $\|h_k(\lambda) - e_0 I + (g_L - g_R) - A\|_{\mathrm{op}}$ becomes smaller than the parent gap $\Delta_{\mathrm{FF}}$. We prove that this strategy hits an exact algebraic wall, and that keeping the kernel fixed at the four-dimensional AKLT space via a local unitary disentangler bypasses it cleanly.
+Because finite-cluster LTI-SDPs certify $99.9\%$ of the AKLT gap at $n = 6$, a natural proposal at $\lambda \in (0, 1]$ is to approximate the ground state by an $\mathrm{SU}(2)$-invariant injective MPS of bond dimension $D > 2$, build its frustration-free $k$-site parent $H_{\mathrm{FF}} = \sum_i A_i$ ($A_i \Pi_k = 0$ on the $D^2$-dimensional virtual space $\mathcal{S}_k$), and shift $H(\lambda)$ by a local telescoping gauge $g_L - g_R$ to beat the parent gap $\Delta_{\mathrm{FF}}$. We prove that this strategy hits an exact algebraic wall, bypassed by fixing the kernel to the 4D AKLT space via a local unitary disentangler.
 
 \subsection{Reflection-Symmetry Floor and \texorpdfstring{$D = 4$}{D=4} Non-Injectivity}
 
@@ -64,9 +64,9 @@ If $(C^k)_{00} = 0$, the single nonzero entry $X_{(0,0),(0,0)} = 1$ lies in $\ke
 
 To measure the impact of Theorem~\ref{thm:mps-nogo} along the Haldane path, we optimize $\mathrm{SU}(2)$-invariant MPS tensors on $D = 2$ ($1/2$), $D = 6$ ($1/2 \oplus 3/2$), and $D = 8$ ($1/2 \oplus 1/2 \oplus 3/2$) for minimal infinite-chain energy $e_{\mathrm{MPS}}$, then solve the exact convex SDP minimizing the diagonal error $\varepsilon_{\mathrm{diag}}$, the block-projected error $\varepsilon_{\mathrm{proj}}$, and the full operator-norm error $\varepsilon_{\mathrm{FULL}}$ over all local $(k - 1)$-site telescoping gauges and shifts $e_0$, and compare $\varepsilon_{\mathrm{FULL}}$ against the open parent gap $\Delta_{\mathrm{FF}}$ on $k + 2$ sites.
 
-\begin{table}[htb]
+\begin{table}[!htb]
   \centering
-  \small
+  \footnotesize
   \caption{Convex-optimal telescoping-gauge errors and parent-Hamiltonian open gaps $\Delta_{\mathrm{FF}}$ (on $k + 2$ sites) for variational $\mathrm{SU}(2)$-invariant MPS parents across $D = 2, 6, 8$ ($D = 4$ has $\dim \mathcal{S}_4 = 4 < 16$).}
   \label{tab:mps-nogo}
   \begin{tabular}{@{}lrrrrrrr@{}}
@@ -128,10 +128,10 @@ The diagnosis in Theorem~\ref{thm:mps-nogo} immediately points to the constructi
       \node[below, font=\scriptsize, align=center, twZincInk] at (3.90,-0.08) {SW1\\$r{=}3$};
       \node[below, font=\scriptsize, align=center, twZincInk] at (5.00,-0.08) {SW1\\$r{=}4$};
       % Clean callout box in open whitespace highlighting the 52x error-to-parent-gap collapse
-      \fill[white, draw=twZincRule, thick, rounded corners=2pt] (1.35,1.52) rectangle (5.42,2.88);
-      \node[anchor=north west, font=\scriptsize\bfseries, twZincInk] at (1.45,2.82) {Ratio $\varepsilon_{\mathrm{FULL}} / \Delta_{\mathrm{FF}}$ ($\lambda{=}1$):};
-      \node[anchor=north west, font=\scriptsize, twEmerald] at (1.45,2.38) {$D{=}2$ ($k{=}3$): $\mathbf{0.373}$ ($\Delta_{\mathrm{FF}} = 0.894$)};
-      \node[anchor=north west, font=\scriptsize, twPink]    at (1.45,1.94) {$D{=}6$ ($k{=}4$): $\mathbf{19.39}$ ($\mathbf{52\times}$ worse)};
+      \fill[white, draw=twZincRule, thick, rounded corners=2pt] (1.12,1.48) rectangle (5.52,2.90);
+      \node[anchor=north west, font=\scriptsize\bfseries, twZincInk] at (1.22,2.84) {Ratio $\varepsilon_{\mathrm{FULL}} / \Delta_{\mathrm{FF}}$ ($\lambda{=}1$):};
+      \node[anchor=north west, font=\scriptsize, twEmerald] at (1.22,2.38) {$D{=}2$ ($k{=}3$): $\mathbf{0.373}$ (healthy)};
+      \node[anchor=north west, font=\scriptsize, twPink]    at (1.22,1.94) {$D{=}6$ ($k{=}4$): $\mathbf{19.39}$ ($\mathbf{52\times}$ worse)};
       \foreach \y/\lbl in {0/0.00, 0.75/0.25, 1.5/0.50, 2.25/0.75, 3.0/1.00} {
         \draw[twZincInk] (0,\y) -- (-0.08,\y);
         \node[left, font=\scriptsize, twZincInk] at (-0.08,\y) {\lbl};

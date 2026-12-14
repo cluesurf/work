@@ -62,9 +62,9 @@ Squaring (since $1 - \sqrt{2}\,\varepsilon \ge 0$) and combining with~\eqref{eq:
 
 To instantiate Part~(1) of Theorem~\ref{thm:lti-martingale} at the AKLT point $H_0 = 2 \sum_i P^{(2)}_{i,i+1}$, we exploit global $\mathrm{SU}(2)$ symmetry to block-diagonalize the $n$-site cluster operator into irreducible total-spin sectors $J \in \{0, 1, \dots, n\}$ and apply facial reduction onto the orthogonal complement of the exact four-dimensional AKLT kernel. The resulting semidefinite program maximizes $\delta$ over cluster gauges $G_{n-1}$ subject to $S_n(\delta, G_{n-1}) \succeq 0$ on the excited complement, solved deterministically by a log-barrier Newton method.
 
-\begin{table}[htb]
+\begin{table}[!htb]
   \centering
-  \small
+  \footnotesize
   \caption{Infinite-chain periodic AKLT spectral gap lower bounds in $2 P^{(2)}$ units (exact bulk gap $\approx 0.70024$) comparing Knabe, Gosset-Mozgunov (quadratic and sine weights), and our $\mathrm{SU}(2)$-reduced RKSB LTI-SDP certificates (Weyl residuals outward-rounded up).}
   \label{tab:rksb-hierarchy}
   \begin{tabular}{@{}rrrrrrcc@{}}
@@ -85,7 +85,7 @@ Table~\ref{tab:rksb-hierarchy} demonstrates the rapid convergence of the RKSB LT
   \Delta_{\infty}(0) \ge \Delta_0 = \frac{69952}{100000} = 0.69952,
   \label{eq:certified-pbc-gap}
 \end{equation}
-capturing $99.9\%$ of the exact thermodynamic AKLT gap ($0.70024$). At $n = 4$ and $n = 5$, the floating-point-reduced excited blocks are outwardly converted to arbitrary-precision rationals of denominator $10^{12}$ with a conservative diagonal shift $-(d + 2) / 10^{12}$ (exceeding the projection and kernel errors $\le 1.95 \times 10^{-15}$ by more than four orders of magnitude) and certified strictly positive definite by exact rational $LDL^\top$ factorization. At $n = 6$, full-space verification confirms $\lambda_{\min}(S_6) = +9.71 \times 10^{-19}$, kernel projection error $\le 2.43 \times 10^{-15}$, and outward-rounded Weyl Cholesky residual $\le 4.64 \times 10^{-15}$ against an excited minimum eigenvalue $1.26 \times 10^{-12}$, certifying~\eqref{eq:certified-pbc-gap}.
+capturing $99.9\%$ of the exact thermodynamic AKLT gap ($0.70024$). At $n = 4$ and $n = 5$, the floating-point-reduced excited blocks are outwardly converted to arbitrary-precision rationals of denominator $10^{12}$ with a conservative diagonal shift $-(d + 2) / 10^{12}$ (exceeding the projection and kernel errors $\le 1.95 \times 10^{-15}$ by more than four orders of magnitude) and certified strictly positive definite by exact rational $LDL^\top$ factorization. At $n = 6$, full-space verification confirms $\lambda_{\min}(S_6) = +9.71 \times 10^{-19}$, kernel projection error $\le 2.43 \times 10^{-15}$, and outward-rounded Weyl Cholesky residual $\le 4.64 \times 10^{-15}$ against an excited minimum eigenvalue $\ge 1.25 \times 10^{-12}$, certifying~\eqref{eq:certified-pbc-gap}.
 
 \subsection{Weighted Half-Overlap Martingale Open-Chain AKLT Gap}
 
@@ -99,9 +99,9 @@ Moreover, for the open AKLT chain, the virtual matrix-product overlap operator $
   \label{eq:aklt-mart-eps}
 \end{equation}
 
-\begin{table}[htb]
+\begin{table}[!htb]
   \centering
-  \small
+  \footnotesize
   \caption{Uniform open-chain AKLT spectral gap lower bounds $\gamma_{\mathrm{open}}$ across all chain lengths $L \ge 2$ (including terminal remainder blocks and short chains $L < s + m$) from unweighted ($c_{\mathrm{ov}} = 2$) versus half-weighted ($c_{\mathrm{ov}} = 1$) martingale blocks.}
   \label{tab:martingale-open}
   \begin{tabular}{@{}ccccrrr@{}}

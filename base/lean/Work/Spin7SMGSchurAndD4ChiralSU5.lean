@@ -2184,7 +2184,7 @@ theorem thm_su5_representation_halving_and_mixed_zero_mode_cancellation :
     · linarith
     · linarith
 
-/-! ## Section 6: Quillen-Bismut-Freed Quadratic Curvature vs Lüscher Local/Mixed Gauge Anomaly -/
+/-! ## Section 6: Quadratic Dynkin Trace vs Cubic Anomaly Polynomial and Lüscher Gauge-Anomaly Identities -/
 
 /-- Exact quadratic Dynkin-index trace on `Λ²(ℂ^n)`:
     `Tr_{Λ²}(ρ(X) ρ(Y)) = (1/2) Tr_{V⊗V}((I - S) ρ_{V⊗V}(X) ρ_{V⊗V}(Y))`. -/
