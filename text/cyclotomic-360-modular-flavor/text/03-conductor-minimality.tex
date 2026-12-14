@@ -1,0 +1,74 @@
+\section{Unconditional Cyclotomic Conductor Minimality}
+\label{sec:minimality}
+
+Degree $\varphi(360) = 96$ is four times larger than the conductor-$72$ cyclotomic ring ($\varphi(72) = 24$) that already contains $\zeta_9$, $i$, and $\sqrt{2}$. It is therefore essential to determine whether a smaller cyclotomic conductor $n < 360$ can accommodate $\zeta_9$, $i$, $\sqrt{2}$, and $\sqrt{5}$ simultaneously, or whether $360$ is an unavoidable arithmetic floor. Classical Galois theory of abelian extensions via the Kronecker-Weber theorem suggests that the compositum of $\mathbb{Q}(\zeta_9)$, $\mathbb{Q}(\sqrt{2})$, and $\mathbb{Q}(\sqrt{5})$ has conductor $\lcm(9, 8, 5) = 360$ \cite{washington1997}, because the discriminants of $\mathbb{Q}(\sqrt{2})$ and $\mathbb{Q}(\sqrt{5})$ are $8$ and $5$ respectively. Rather than assuming ramification theory as a black box, we prove conductor minimality unconditionally over all positive integers $n \ge 1$ directly from elementary polynomial reduction modulo Dirichlet primes, quadratic reciprocity, and the cyclicity of finite-field unit groups.
+
+\begin{lemma}[Finite-field specialization]
+\label{lem:zmod-spec}
+Let $n \ge 1$ and $Q \in \mathbb{Z}[x]$ satisfy $Q(\zeta_n) = 0$. Then there exists a positive integer $D$ such that for every prime $p > D$ with $n \mid (p - 1)$, the reduced polynomial $\bar{Q} \in \mathbb{F}_p[x]$ admits a root $\xi \in \mathbb{F}_p$ of exact multiplicative order $n$.
+\end{lemma}
+
+\begin{proof}[Outline]
+Because $\Phi_n(x)$ is the minimal polynomial of $\zeta_n$ over $\mathbb{Q}$, we have $Q(x) = \Phi_n(x) H(x)$ for some $H \in \mathbb{Q}[x]$. Clearing denominators of $H$ produces $D \ge 1$ and $H_{\mathbb{Z}} \in \mathbb{Z}[x]$ with $D\,Q(x) = \Phi_n(x) H_{\mathbb{Z}}(x)$ in $\mathbb{Z}[x]$. For any prime $p > D$ with $n \mid (p - 1)$, the cyclic group $\mathbb{F}_p^\times$ of order $p - 1$ contains an element $\xi$ of exact order $n$. Then $\xi$ is a primitive $n$th root of unity in $\mathbb{F}_p$, so $\Phi_n(\xi) = 0$ in $\mathbb{F}_p$, while $D \not\equiv 0 \pmod{p}$ forces $\bar{Q}(\xi) = 0$.
+\end{proof}
+
+Applying Lemma~\ref{lem:zmod-spec} to the minimal defining relations of $\sqrt{2}$, $\sqrt{5}$, and $\zeta_9$ turns field membership in $\mathbb{Q}(\zeta_n)$ into a prime-congruence requirement on every sufficiently large prime $p \equiv 1 \pmod{n}$. Choosing a contradictory congruence class via the Chinese Remainder Theorem and invoking Dirichlet's theorem on primes in arithmetic progressions closes all three prime-power obstructions unconditionally.
+
+\begin{theorem}[Unconditional conductor minimality obstruction]
+\label{thm:minimality}
+Let $n \ge 1$ be any positive integer, and suppose the cyclotomic field $\mathbb{Q}(\zeta_n) \subset \mathbb{C}$ simultaneously contains elements $\alpha_9$, $\alpha_2$, and $\alpha_5$ satisfying
+\[
+  \alpha_9^6 + \alpha_9^3 + 1 = 0, \qquad
+  \alpha_2^2 = 2, \qquad
+  \alpha_5^2 = 5.
+\]
+Then:
+\begin{enumerate}
+  \item $9 \mid n$, $8 \mid n$, and $5 \mid n$, and consequently $360 \mid n$ and $\varphi(n) \ge \varphi(360) = 96$.
+  \item The three maximal proper divisors of $360$ are ruled out by explicit finite-field prime witnesses:
+  \begin{align*}
+    p &= 73: & 72 &\mid (73 - 1), & \left(\frac{5}{73}\right) &= -1 \quad\Longrightarrow\quad \sqrt{5} \notin \mathbb{Q}(\zeta_{72}), \\
+    p &= 181: & 180 &\mid (181 - 1), & \left(\frac{2}{181}\right) &= -1 \quad\Longrightarrow\quad \sqrt{2} \notin \mathbb{Q}(\zeta_{180}), \\
+    p &= 241: & 120 &\mid (241 - 1), & 9 &\nmid (241 - 1) \quad\Longrightarrow\quad \zeta_9 \notin \mathbb{Q}(\zeta_{120}).
+  \end{align*}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Outline]
+If $\alpha \in \mathbb{Q}(\zeta_n)$ obeys $\alpha^2 = k \in \mathbb{Z}$, clearing denominators of $f \in \mathbb{Q}[x]$ with $f(\zeta_n) = \alpha$ yields $d \ge 1$ and $g \in \mathbb{Z}[x]$ such that $Q(x) = g(x)^2 - k d^2$ vanishes at $\zeta_n$. By Lemma~\ref{lem:zmod-spec}, $k$ is a quadratic residue modulo every prime $p > \max(d, D)$ satisfying $n \mid (p - 1)$.
+
+\emph{Obstruction $8 \mid n$.} Suppose $8 \nmid n$, and write $n = 2^a m$ with $m$ odd and $a \in \{0, 1, 2\}$, so $n \mid 4m$. Since $\gcd(8, m) = 1$, the Chinese Remainder Theorem provides a residue $r$ with $r \equiv 5 \pmod{8}$ and $r \equiv 1 \pmod{m}$, hence $\gcd(r, 8m) = 1$. By Dirichlet's theorem, there exists a prime $p > \max(d, D, 2)$ with $p \equiv r \pmod{8m}$. Then $4m \mid (p - 1)$, so $n \mid (p - 1)$ and $2$ must be a square in $\mathbb{F}_p$. Yet $p \equiv 5 \pmod{8}$ implies $\left(\frac{2}{p}\right) = -1$ by the second supplement to quadratic reciprocity, a contradiction.
+
+\emph{Obstruction $5 \mid n$.} Suppose $5 \nmid n$, so $\gcd(5, n) = 1$. Choose $r$ with $r \equiv 2 \pmod{5}$ and $r \equiv 1 \pmod{n}$, giving $\gcd(r, 5n) = 1$, and pick a Dirichlet prime $p > \max(d, D, 5)$ with $p \equiv r \pmod{5n}$. Then $n \mid (p - 1)$ forces $\left(\frac{5}{p}\right) = +1$, while quadratic reciprocity yields $\left(\frac{5}{p}\right) = \left(\frac{p}{5}\right) = \left(\frac{2}{5}\right) = -1$, a contradiction.
+
+\emph{Obstruction $9 \mid n$.} Write $\alpha_9 = g(\zeta_n)/d$ and set $Q(x) = g(x)^6 + d^3 g(x)^3 + d^6$. If $9 \nmid n$, write $n = 3^b m$ with $3 \nmid m$ and $b \in \{0, 1\}$, so $n \mid 3m$ and $\gcd(9, m) = 1$. Pick a Dirichlet prime $p > \max(d, D, 3)$ with $p \equiv 4 \pmod{9}$ and $p \equiv 1 \pmod{m}$. Then $n \mid 3m \mid (p - 1)$, so Lemma~\ref{lem:zmod-spec} gives $\beta = \bar{g}(\xi)/d \in \mathbb{F}_p$ satisfying $\beta^6 + \beta^3 + 1 = 0$. Since $p > 3$, $\beta^3 \neq 1$ while $\beta^9 = 1$, forcing $\beta \in \mathbb{F}_p^\times$ to have exact multiplicative order $9$. By Lagrange's theorem $9 \mid (p - 1)$, contradicting $p \equiv 4 \pmod{9}$.
+
+Because $9$, $8$, and $5$ are pairwise coprime, $360 \mid n$, and multiplicativity of the totient function gives $\varphi(360) \mid \varphi(n)$, hence $\varphi(n) \ge 96$. Finally, the three concrete witnesses verify directly: $73 \equiv 3 \pmod{5}$ gives $\left(\frac{5}{73}\right) = \left(\frac{3}{5}\right) = -1$, $181 \equiv 5 \pmod{8}$ gives $\left(\frac{2}{181}\right) = -1$, and $241 - 1 = 240$ is divisible by $120$ but not by $9$.
+\end{proof}
+
+\begin{table}[tb]
+\centering
+\caption{Cyclotomic conductor audit across all divisors of $360$ meeting at least one algebraic sector. Only $n = 360$ ($\varphi(360) = 96$) satisfies all four sector requirements simultaneously.}
+\label{tab:conductor-table}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}rrccccX@{}}
+\toprule
+Conductor $n$ & $\varphi(n)$ & $\zeta_9$ & $i$ & $\sqrt{2}$ & $\sqrt{5}$ & First divisibility obstruction \\
+\midrule
+$9$ & $6$ & yes & no & no & no & $4 \nmid 9$, $8 \nmid 9$, $5 \nmid 9$ \\
+$24$ & $8$ & no & yes & yes & no & $9 \nmid 24$, $5 \nmid 24$ \\
+$36$ & $12$ & yes & yes & no & no & $8 \nmid 36$, $5 \nmid 36$ \\
+$40$ & $16$ & no & yes & yes & yes & $9 \nmid 40$ (missing $\zeta_9$) \\
+$45$ & $24$ & yes & no & no & yes & $4 \nmid 45$, $8 \nmid 45$ \\
+$72$ & $24$ & yes & yes & yes & no & $5 \nmid 72$ (witness $p = 73$, $\left(\frac{5}{73}\right) = -1$) \\
+$90$ & $24$ & yes & no & no & yes & $4 \nmid 90$, $8 \nmid 90$ \\
+$120$ & $32$ & no & yes & yes & yes & $9 \nmid 120$ (witness $p = 241$, $9 \nmid 240$) \\
+$180$ & $48$ & yes & yes & no & yes & $8 \nmid 180$ (witness $p = 181$, $\left(\frac{2}{181}\right) = -1$) \\
+$360$ & $96$ & yes & yes & yes & yes & Minimal unified conductor $\lcm(9, 8, 5) = 360$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:conductor-table} records the complete divisibility audit from the Rust verification suite across candidate conductors dividing $360$. Note that $i \in \mathbb{Q}(\zeta_n)$ requires only $4 \mid n$, which is automatically subsumed by the stronger hyperbolic condition $8 \mid n$. Thus the four-fold increase in algebraic degree from $\varphi(72) = 24$ to $\varphi(360) = 96$ is not an artifact of an oversized basis choice: adjoining golden-ratio icosahedral or norm-$5$ Ramanujan links to a $\zeta_9$-plus-$\sqrt{2}$ hyperbolic lattice unconditionally forces degree at least $96$ inside any cyclotomic ring.
+
+\FloatBarrier

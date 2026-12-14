@@ -79,7 +79,7 @@ Because a single time step across the $6$ forward links of a four-dimensional $D
 \qquad
 k_{D_3}^2(q) = \frac{1}{2}\sum_{\mu < \nu \in \{1,2,3\}} \Bigl(2 - \cos(q_\mu + q_\nu) - \cos(q_\mu - q_\nu)\Bigr),
 \]
-summed strictly over the fundamental body-centered cubic (BCC) Brillouin zone of $D_3$ (size $\frac{1}{2} L_2 L_3 L_4$, verified by unit test to carry exactly one zero mode at $q = 0$ without the spurious $(\pi, \pi, \pi)$ image), in direct comparison with the $\mathbb{Z}^4$ hypercubic scalar transfer matrix at $m = 2.60$ ($\omega_0 = 2.15690$). Both massive benchmarks are paired against two gapless controls: the scale-invariant critical model
+summed strictly over the fundamental BCC Brillouin zone of $D_3$ (size $\frac{1}{2} L_2 L_3 L_4$, verified by unit test to carry a single zero mode at $q = 0$ without the spurious $(\pi, \pi, \pi)$ image), alongside $\mathbb{Z}^4$ at $m = 2.60$ ($\omega_0 = 2.15690$). Both massive benchmarks are paired against two gapless controls:
 \[
 \Delta_{\mathrm{crit}}(n) = 16\log(1 + e^{-1/n}) - \log(1 + e^{-2/n})
 \]
@@ -102,14 +102,14 @@ $16$ & $3.8852 \times 10^{-12}$ & $3.1156 \times 10^{-12}$ & $1.33 \times 10^{-6
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:purity} and Figure~\ref{fig:purity} confirm that once the massive systems enter the contraction basin at $n = 8$ ($\Delta^{(4)}(8) < 1/734 \approx 1.36 \times 10^{-3}$), doubling to $n = 16$ collapses $\Delta^{(4)}(16)$ to $3.89 \times 10^{-12}$ on $D_3 \times \mathbb{Z}$ (below the $734\,\Delta(8)^2 = 2.92 \times 10^{-6}$ ceiling by factor $1.33 \times 10^{-6}$) and $3.12 \times 10^{-12}$ on $\mathbb{Z}^4$ (ratio $1.80 \times 10^{-6}$). Conversely, both gapless controls stay strictly above unity across all scales ($734\,\Delta_{\mathrm{crit}}(n) \ge 5337.6 \gg 1$), which we certify at every finite scale in Theorem~\ref{thm:scope}.
+Table~\ref{tab:purity} and Figure~\ref{fig:purity} confirm that once the massive systems enter the contraction basin at $n = 8$ ($\Delta^{(4)}(8) < 1/734 \approx 1.36 \times 10^{-3}$), doubling to $n = 16$ collapses $\Delta^{(4)}(16)$ to $3.89 \times 10^{-12}$ on $D_3 \times \mathbb{Z}$ (factor $1.33 \times 10^{-6}$ below $734\,\Delta(8)^2 = 2.92 \times 10^{-6}$) and $3.12 \times 10^{-12}$ on $\mathbb{Z}^4$ (ratio $1.80 \times 10^{-6}$). Both gapless controls stay above unity across all scales ($734\,\Delta_{\mathrm{crit}}(n) \ge 5337.6 \gg 1$), as proved in Theorem~\ref{thm:scope}.
 
 \begin{figure}[htb]
 \centering
-\begin{tikzpicture}[x=0.90cm, y=0.52cm]
+\begin{tikzpicture}[x=0.90cm, y=0.50cm]
   \draw[twZincRule, very thin] (0,0) grid[xstep=1.5, ystep=0.5] (7.5,3.5);
   \draw[twZinc, semithick, densely dashed] (0,2.284) -- (7.5,2.284);
-  \node[anchor=south east, font=\tiny, twZinc, fill=white, fill opacity=0.9, inner sep=1pt] at (7.42,2.34) {Contraction threshold $\Delta = 1/734$};
+  \node[anchor=south east, font=\tiny, twZinc, fill=white, fill opacity=0.95, inner sep=1pt] at (7.42,2.34) {Threshold $\Delta = 1/734$};
   \draw[->, twZincInk, semithick] (0,0) -- (7.8,0) node[right, font=\footnotesize] {Scale $n$};
   \draw[->, twZincInk, semithick] (0,0) -- (0,3.8) node[above, font=\footnotesize] {$\log_{10}\Delta^{(4)}(n)$};
   \foreach \x/\lbl in {1.5/2, 3.0/4, 4.5/8, 6.0/16} {
@@ -142,8 +142,8 @@ Table~\ref{tab:purity} and Figure~\ref{fig:purity} confirm that once the massive
   \draw[twEmerald, very thick, densely dotted] (4.5,1.950) -- (6.0,1.616);
   \fill[twEmerald] (6.0,1.616) circle (1.9pt);
   % Legend strictly inside open lower-left quadrant (x <= 3.5, y <= 1.6)
-  \node[anchor=south west, font=\tiny, fill=white, fill opacity=0.95, inner sep=1.2pt] at (0.12,0.08) {
-    \renewcommand{\arraystretch}{0.86}%
+  \node[anchor=south west, font=\tiny, fill=white, fill opacity=0.95, inner sep=1.1pt] at (0.12,0.08) {
+    \renewcommand{\arraystretch}{0.82}%
     \begin{tabular}{@{}l@{}}
       {\color{twZinc}\rule[1.8pt]{2pt}{1.2pt}\hspace{1.2pt}\rule[1.8pt]{2pt}{1.2pt}\hspace{1.2pt}\rule[1.8pt]{2pt}{1.2pt}} Massless $D_3{\times}\mathbb{Z}$ \\
       {\color{twPink}\rule[1.8pt]{3.5pt}{1.1pt}\hspace{2pt}\rule[1.8pt]{3.5pt}{1.1pt}} Gapless $\Delta_{\mathrm{crit}}$ \\
@@ -153,7 +153,7 @@ Table~\ref{tab:purity} and Figure~\ref{fig:purity} confirm that once the massive
     \end{tabular}
   };
 \end{tikzpicture}
-\caption{Four-dimensional transfer-dispersion purity $\log_{10}\Delta^{(4)}(n)$ across $n \in \{2, 4, 8, 16\}$ ($m = 2.60$), contrasting doubly-exponential collapse below $1/734$ for massive $D_3 \times \mathbb{Z}$ (fundamental BCC Brillouin zone) and $\mathbb{Z}^4$ against both gapless negative controls ($\Delta_{\mathrm{crit}}(n) > 1$ and regulated massless $D_3 \times \mathbb{Z}$).}\label{fig:purity}
+\caption{Four-dimensional purity $\log_{10}\Delta^{(4)}(n)$ across $n \in \{2, 4, 8, 16\}$ ($m = 2.60$): doubly-exponential collapse below $1/734$ on massive $D_3 \times \mathbb{Z}$ (BCC BZ) and $\mathbb{Z}^4$ versus gapless controls.}\label{fig:purity}
 \end{figure}
 
 \FloatBarrier
@@ -169,7 +169,7 @@ Hence the recursive purity-doubling criterion rejects the gapless critical model
 \end{theorem}
 
 \begin{proof}
-Since $n \ge 1$ and $e < 3$, we have $r = e^{-1/n} \in (1/3, 1]$. Applying Theorem~\ref{thm:multiloop-ldlt}(4) alongside $\log(1 + r^2) \le r^2 \le 1$ gives
+Since $n \ge 1$ and $e < 3$, we have $r \in (1/3, 1]$. Theorem~\ref{thm:multiloop-ldlt}(4) and $\log(1 + r^2) \le r^2 \le 1$ give
 \[
 \log(1 + r) \ge \frac{2r}{2 + r} > \frac{2}{7},
 \qquad
@@ -179,6 +179,6 @@ and hence $C\,\Delta_{\mathrm{crit}}(n) > 1$ for all $C \ge 1$.
 \end{proof}
 
 \begin{remark}[Intermediate-Coupling Scope Boundary]\label{rem:scope}
-If a certified strong-coupling radius $\beta_{\mathrm{strong}}$ and a certified weak-coupling Balaban threshold $\beta_{\mathrm{weak}}$ satisfy $\beta_{\mathrm{strong}} < \beta_{\mathrm{weak}}$, every intermediate coupling $\beta_* \in (\beta_{\mathrm{strong}}, \beta_{\mathrm{weak}})$ lies strictly outside both regimes. Proving strong-coupling cluster convergence ($\beta \le \beta_{\mathrm{strong}}$), small-field Balaban coercivity ($\beta \ge \beta_{\mathrm{weak}}$), and conditional purity doubling (Theorem~\ref{thm:purity}) therefore does not certify $734\,\Delta^{(4)}(n_0, \beta_*) < 1$ at intermediate coupling without an explicit deterministic non-Monte-Carlo bound bridging $(\beta_{\mathrm{strong}}, \beta_{\mathrm{weak}})$.
+If a strong-coupling radius $\beta_{\mathrm{strong}}$ and weak-coupling Balaban threshold $\beta_{\mathrm{weak}}$ satisfy $\beta_{\mathrm{strong}} < \beta_{\mathrm{weak}}$, every $\beta_* \in (\beta_{\mathrm{strong}}, \beta_{\mathrm{weak}})$ lies strictly outside both regimes. Strong-coupling convergence ($\beta \le \beta_{\mathrm{strong}}$), small-field coercivity ($\beta \ge \beta_{\mathrm{weak}}$), and Theorem~\ref{thm:purity} therefore do not certify $734\,\Delta^{(4)}(n_0, \beta_*) < 1$ without an explicit deterministic bound bridging $(\beta_{\mathrm{strong}}, \beta_{\mathrm{weak}})$.
 \end{remark}
 \FloatBarrier

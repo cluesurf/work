@@ -45,54 +45,64 @@ Ising and 3-state Potts critical brackets:
 2. `thm_htsc_metabelian_two_systole_collapse_obstruction`:
    Defines `Metabelian G` (`∀ a b c d : G, [[a, b], [c, d]] = 1`), proves every abelian group and
    the concrete non-abelian class-2 nilpotent Heisenberg group `Heisenberg3 m` (order `m^3`,
-   non-abelian for `m ≥ 2`) are metabelian, constructs the exact twisted `Q`-cover of the `2 × 2`
-   square 2-torus over `ZMod 3` (`∂_1^Q ∂_2^Q = 0` for every finite group `Q` and monodromy `w : Q`),
-   proves unconditionally that for every metabelian cover `Q` with double-commutator monodromy
-   `w = [[a, b], [c, d]]`, the single-sheet weight-4 lift `z̃` closes (`∂_2^Q z̃ = 0`), has exact
-   Hamming weight `4` independent of cover volume `|Q|`, and is homologically nontrivial
-   (`z̃ ∉ im(∂_3^Q)`) via pullback Kronecker pairing `⟨π^* α, z̃⟩ = 1 ≠ 0`, and contrasts this with
-   an explicit non-metabelian witness in `S_4 = Equiv.Perm (Fin 4)` where `[[a, b], [c, d]] ≠ 1`
-   and the single-sheet weight-4 lift fails to close (`∂_2^Q z̃ ≠ 0`).
+   non-abelian for `m ≥ 2`) are metabelian, constructs the exact twisted `Q`-cover `A_Q(w)` of
+   the `2 × 2` square 2-torus and its explicit 4-complex product `X_Q(w) = A_Q(w) ⊗ D^2_CW` over
+   `ZMod 3` (`∂_1^Q ∂_2^Q = 0`, `∂_2^{X_Q} ∂_3^{X_Q} = 0`, and `π(im ∂_3^{X_Q}) = 0`), proves that
+   every 2-cycle `z ∈ ker(∂_2^Q)` is constant on each `⟨w⟩`-orbit of base faces so every nonzero
+   homologically nontrivial 2-cycle of `X_Q(w)` has weight `≥ 4 r` whenever `1, w, ..., w^(r-1)`
+   are distinct (`≥ 4 ord(w)`), proves unconditionally that for every metabelian cover `Q` with
+   double-commutator monodromy `w = [[a, b], [c, d]]`, the single-sheet weight-4 lift `z̃` closes
+   (`∂_2^Q z̃ = 0`), has exact Hamming weight `4` independent of cover volume `|Q|`, and is
+   homologically nontrivial (`z̃ ∉ im(∂_3^{X_Q})`), and contrasts this with the explicit
+   non-metabelian witness in `S_4 = Equiv.Perm (Fin 4)` (`[a, b] = (0 2 1)`, `[c, d] = (1 3 2)`,
+   `[[a, b], [c, d]] = (0 3)(1 2) ≠ 1` under Mathlib left-action composition) where the
+   single-sheet weight-4 lift fails to close (`∂_2^Q z̃ ≠ 0`).
 
 3. `thm_htsc_cosystolic_expansion_and_single_shot_soundness`:
    Proves the Sipser-Spielman / Expander Mixing Lemma linear minimum-distance lower bound over any
    field (`ZMod 3` and `ZMod 2`): on a `Δ`-regular `N`-vertex graph obeying `2 |F| ≤ (Δ/N) |T|^2 + λ |T|`,
    any local code of distance `d_0 > λ` forces every nonzero codeword `c` to satisfy
    `|c| ≥ (d_0 * (d_0 - λ) / (2 * Δ)) * N`. Proves the exact single-shot metacheck residual-error
-   soundness theorem: under small-set boundary expansion `α · dist(e, ker H_X) ≤ |H_X e|` up to `w_*`,
-   minimal-weight metacheck syndrome repair (`|σ̂| ≤ |σ|`) bounds post-correction residual error
-   linearly in measurement error: `α · dist(e - ê, ker H_X) ≤ 2 |σ|`.
+   soundness theorem: under small-set boundary expansion `α · dist(v, ker H_X) ≤ |H_X v|` via
+   `hammingDistSub`, minimal-weight metacheck syndrome repair (`|σ̂| ≤ |σ|`) bounds post-correction
+   residual error linearly in measurement error: `α · dr ≤ 2 |σ|`.
 
 4. `thm_htsc_four_dimensional_energy_barrier_and_peierls_separation`:
-   Constructs an explicit `L`-step single-site path on the `L × L` 2D toric complex over `ZMod 3`
-   (`L ≥ 2`) to a homologically nontrivial logical 1-cycle whose syndrome energy obeys `|H_X e_t| ≤ 2`
-   at every step (`E_bar ≤ 2`, constant in `L`). Proves the discrete intermediate-value 4D
-   energy-barrier theorem: along ANY single-site path `e_0 = 0, ..., e_T = L̄` (`|e_{t+1} - e_t| ≤ 1`)
-   to a nontrivial logical 2-cycle (`d = sys_2 ≥ 2`), every radius `r ≤ d / 2` is hit with exact
-   cycle distance `dist(e_{t*}, Z_2) = r`, forcing `max_t |H_X e_t| ≥ α · min(w_*, d / 2)` under
-   linear confinement and `≥ c_iso · √(min(w_*, d / 2))` under isoperimetric confinement. Proves
-   exact Peierls geometric-tail exponential decay below threshold (`β > log μ`), exponential
-   Arrhenius lifetime amplification `exp(β E_bar) / exp(2 β) = exp(β (E_bar - 2))`, and breakdown
-   of Peierls decay for `β ≤ log μ`.
+   Constructs the full `L × L` 2D toric complex over `ZMod 3` (`L ≥ 2`) with exact vertex-star
+   boundary `∂_1` and plaquette boundary `∂_2` (`∂_1 ∂_2 = 0`), builds an explicit `L`-step
+   single-site string path `e_t` keeping syndrome energy `|∂_1 e_t| ≤ 2` at every step
+   (`E_bar ≤ 2`, constant in `L`) and terminating at a closed 1-cycle `e_L` proved homologically
+   nontrivial (`e_L ∉ im ∂_2`) via an explicit vertical dual 1-cocycle annihilating `im ∂_2`.
+   Proves the discrete intermediate-value 4D energy-barrier theorem: along ANY single-site path
+   `e_0 = 0, ..., e_T = L̄` (`|e_{t+1} - e_t| ≤ 1`) to a nontrivial logical 2-cycle (`d = sys_2`),
+   every radius `r ≤ d / 2` is hit with exact cycle distance `hammingDistSub (e_{t*}) Z r`, forcing
+   `max_t |H_X e_t| ≥ α · min(w_*, d / 2)` under linear confinement and `≥ c_iso · √(min(w_*, d / 2))`
+   under isoperimetric confinement. Proves exact Peierls geometric-tail exponential decay below
+   threshold (`β > log μ`), exponential Arrhenius lifetime amplification `exp(β (E_bar - 2))`, and
+   breakdown of Peierls decay for `β ≤ log μ`.
 
 5. `thm_htsc_hyperbolic_3434_saw_bound_and_clique_growth`:
    Certifies directly from `Work.Base.D4.root24` the exact commutation graph `Γ` of the 24
    octahedral facets of the regular 24-cell (`8`-regular, `96` undirected orthogonal pairs /
    2-faces, `96` 3-cliques / edges, `0` 4-cliques), proves the exact right-angled Coxeter
    reciprocal Poincaré cubic `Q(t) = 1 - 21 t + 51 t^2 - 23 t^3`, shell recurrence values
-   `(1, 24, 456, 8376)`, and sharp root isolation `Q(100/1828) > 0 > Q(100/1827)` (`18.27 < λ_vol < 18.28`),
-   and proves by an explicit positive integer Collatz-Wielandt vector `v = (552, 551, 528)` that the
-   exact 4-cycle-avoiding transfer matrix `T_no4` satisfies `(T_no4 ^ n) v ≤ (22987/1000)^n v` for
-   all `n : ℕ`, strictly tightening `μ_SAW({3,4,3,4}) ≤ 22.987 < 23`.
+   `(1, 24, 456, 8376)`, strict positivity `Q(t) > 0` for all `0 ≤ t ≤ 1000000 / 18278708` (ruling
+   out any smaller root), and sharp root isolation `Q(1000000 / 18278708) > 0 > Q(1000000 / 18278707)`
+   (`18.278707 < λ_vol < 18.278708`), and proves by an explicit positive integer Collatz-Wielandt
+   vector `v = (1000000, 998190, 956574)` that the exact 4-cycle-avoiding transfer matrix `T_no4`
+   satisfies `(T_no4 ^ n) v ≤ (2298552 / 100000)^n v` for all `n : ℕ`, strictly tightening
+   `μ_SAW({3,4,3,4}) ≤ 22.98552 < 23`.
 
 6. `thm_htsc_gks_dobrushin_potts_and_bethe_critical_brackets`:
    Proves the exact algebraic sum-of-squares Dobrushin total-variation ceiling for the general
    `q`-state ferromagnetic Potts model `d_TV(P, Q) ≤ (r - 1)/(r + 1) = tanh(β_Potts / 2)` for all
-   `r > 1, a ≥ b > 0, c ≥ 0`, proves exact GKS-II ferromagnetic 4-cycle bond-addition correlation
-   and susceptibility monotonicity on a 4-spin plaquette vs open 3-bond path (`J_4 > 0` strictly
-   increases every two-point correlation and `χ_4`), and certifies the exact strict critical-bracket
-   ordering for `{3,4,3,4}` Ising (`atanh(1/24) < atanh(1/23) < atanh(1000/22987) < atanh(100/1828) < atanh(1/18)`)
-   and 3-state Potts (`2 atanh(1/24) < log(25/22) < log(1 + 3/(1827/100 - 1)) < log(20/17)`).
+   `r > 1, a > 0, b > 0, c ≥ 0`, proves exact GKS-II ferromagnetic 4-cycle bond-addition correlation
+   and susceptibility monotonicity on a 4-spin plaquette vs open 3-bond path (`u = tanh J_4 > 0`
+   strictly increases every two-point correlation and `χ_4`), and certifies the exact valid outward
+   critical-bracket chains for `{3,4,3,4}` Ising
+   (`atanh(1/24) < atanh(1/23) < 43533/1000000 < atanh(100000/2298552) < atanh(1000000/18278707) < 54764/1000000 < atanh(1/18)`)
+   and 3-state Potts
+   (`2 atanh(1/24) < log(25/22) < log(1 + 3/(18278707/1000000 - 1)) < 160097/1000000 < log(20/17)`).
 
 Does not prove: Existence of an asymptotically good 4D qLDPC code family from hyperbolic
 24-cell congruence manifolds alone, rigorous exactness of the non-rigorous Kikuchi CVM variational

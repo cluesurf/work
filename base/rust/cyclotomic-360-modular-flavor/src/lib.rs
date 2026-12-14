@@ -232,4 +232,58 @@ mod tests {
                 < 0.05
         );
     }
+
+    #[test]
+    fn test_a4_group_relations_and_exact_omega_eigenvector() {
+        use crate::modular_forms::{a4_rho3_s, a4_rho3_t, feruglio_y_weight2, mat3_vec, omega_c64, omega_sq_c64};
+
+        let s = a4_rho3_s();
+        let t = a4_rho3_t();
+        let mul3 = |a: &[[Complex64; 3]; 3], b: &[[Complex64; 3]; 3]| -> [[Complex64; 3]; 3] {
+            let mut out = [[Complex64::new(0.0, 0.0); 3]; 3];
+            for i in 0..3 {
+                for j in 0..3 {
+                    out[i][j] = a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j];
+                }
+            }
+            out
+        };
+        let is_id = |m: &[[Complex64; 3]; 3]| -> bool {
+            for i in 0..3 {
+                for j in 0..3 {
+                    let target = if i == j { 1.0 } else { 0.0 };
+                    if (m[i][j] - Complex64::new(target, 0.0)).norm() > 1e-14 {
+                        return false;
+                    }
+                }
+            }
+            true
+        };
+        assert!(is_id(&mul3(&s, &s)));
+        assert!(is_id(&mul3(&mul3(&t, &t), &t)));
+        let st = mul3(&s, &t);
+        assert!(is_id(&mul3(&mul3(&st, &st), &st)));
+
+        // Verify rho(ST) Y(omega) = omega^2 Y(omega)
+        let yw = feruglio_y_weight2(omega_c64());
+        let st_yw = mat3_vec(&st, yw);
+        let w2 = omega_sq_c64();
+        for k in 0..3 {
+            assert!((st_yw[k] - w2 * yw[k]).norm() < 1e-14);
+        }
+    }
+
+    #[test]
+    fn test_pure_sugra_neg_c_quartic_saturation_and_first_order_jump() {
+        let rep = flavor_and_moduli::run_moduli_stabilization_audit(true);
+        assert!(rep.vf_modular_s_max_rel_err < 1e-13);
+        assert!(rep.vf_modular_t_max_rel_err < 1e-13);
+        assert!(rep.vf_modular_st_max_rel_err < 1e-13);
+        assert!(rep.first_order_jump_c05_at_a1999.u_star_abs > 0.09);
+        assert!(rep.cubic_cancel_c3_residual_at_a2 < 1e-3);
+        assert!((rep.pure_sugra_neg_c_asymptotic_log_sensitivity + 1.0).abs() < 0.02);
+        for pt in &rep.pure_sugra_neg_c_sweep_m1_n0 {
+            assert!((pt.tuning_bound_m_u_sq_ratio - 1.0).abs() < 0.01);
+        }
+    }
 }

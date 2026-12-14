@@ -2807,7 +2807,8 @@ private theorem diamondPeierls_zeroFlux_dispersive (k : ℝ) :
       2 * Complex.cos (k : ℂ) := by
     rw [Complex.cos]
     have hMul : (k : ℂ) * Complex.I = Complex.I * (k : ℂ) := mul_comm _ _
-    rw [hMul]
+    have hNeg : -(k : ℂ) * Complex.I = -(Complex.I * (k : ℂ)) := by ring
+    rw [hMul, hNeg]
     ring
   simp only [Matrix.mul_apply, Fin.sum_univ_three, diamondPeierlsHam, Bool.false_eq_true,
     ↓reduceIte, Matrix.of_apply, Fin.val_zero, Fin.val_one, Fin.val_two]

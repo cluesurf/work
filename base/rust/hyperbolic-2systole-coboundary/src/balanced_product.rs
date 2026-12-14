@@ -1029,20 +1029,6 @@ pub fn run_balanced_product_audit() -> BalancedProductReport {
     // CHECK THAT!! That is SO clean, exact, and zero-artifact!!
     // ----------------------------------------------------------------------------------------
 
-    // Triangle disk 2-complex D^2: 3 vertices, 3 edges, 1 triangle face (b_0 = 1, b_1 = 0, b_2 = 0).
-    let mut disk_d1 = MatGf3::zeros(3, 3);
-    disk_d1.add_assign(1, 0, 1);
-    disk_d1.add_assign(0, 0, -1);
-    disk_d1.add_assign(2, 1, 1);
-    disk_d1.add_assign(1, 1, -1);
-    disk_d1.add_assign(0, 2, 1);
-    disk_d1.add_assign(2, 2, -1);
-    let mut disk_d2 = MatGf3::zeros(3, 1);
-    disk_d2.add_assign(0, 0, 1);
-    disk_d2.add_assign(1, 0, 1);
-    disk_d2.add_assign(2, 0, 1);
-    assert!(disk_d1.mul(&disk_d2).is_zero());
-
     let groups_collapse = vec![
         group_zm_sq(2),
         group_heisenberg_mod(2),
@@ -1053,53 +1039,21 @@ pub fn run_balanced_product_audit() -> BalancedProductReport {
         group_psl2_golden_mod2(),
     ];
 
+    // Minimal contractible CW 2-disk `D^2_CW = (e^2 -> e^1 -> e^0)` with `d_1 = [0]`, `d_2 = [1]`
+    // (`b_0 = 1, b_1 = 0, b_2 = 0`), giving `n_2(A x D^2_CW) = 16 |Q|` and exact `H_2(A x D^2_CW) ~= H_2(A)`.
+    let cw_disk_d1 = MatGf3::zeros(1, 1);
+    let mut cw_disk_d2 = MatGf3::zeros(1, 1);
+    cw_disk_d2.set(0, 0, 1);
+
     let mut metabelian_collapse_audit = Vec::new();
     for g in &groups_collapse {
         let (g1_ord, g2_ord, is_ab, is_meta) = g.derived_series_orders();
         let w = match g.find_double_commutator_witness() {
-            Some((_, _, _, _, elem)) => {
-                // For A_5, pick an order-5 element in G'' = A_5 if available (all elements of A_5 lie in G'' = A_5!),
-                // specifically let's verify the witness element `elem` itself directly!
-                elem
-            }
+            Some((_, _, _, _, elem)) => elem,
             None => 0usize,
         };
         let w_ord = g.elem_order(w);
         let (a_d1, a_d2) = twisted_2torus_cover_gf3(g, w);
-        // Check directly on the 4-complex `A (x) D^2` for groups up to order 27 (and for A_5 order 60,
-        // `A (x) D^2` has `n_2 = 4*60*3 + 8*60*3 + 4*60*1 = 2400`? Wait: let's check sizes!
-        // With `disk` (3, 3, 1):
-        //   n_2 = 4*|Q|*3 + 8*|Q|*3 + 4*|Q|*1 = 40 * |Q|!
-        //   For |Q| = 4 -> n = 160; |Q| = 8 -> n = 320; |Q| = 9 -> n = 360; |Q| = 24 -> n = 960;
-        //   WAIT: 2400x2400 RREF takes ~2 seconds, whereas a 1-edge/2-vertex segment or 2-cell B=(1,1,0)?
-        //   NO! Even smaller contractible 2-complex: a 2-gon disk (2 vertices, 2 edges, 1 face: (2, 2, 1))!
-        //   Wait: check 2-gon disk: 2 vertices (0, 1), 2 edges e0: 0->1, e1: 1->0, 1 face f0 with d2(f0) = e0 + e1!
-        //   Check d1*d2: d1(e0 + e1) = (1 - 0) + (0 - 1) = 0!
-        //   Check Betti numbers of 2-gon disk:
-        //     r1 = 1, r2 = 1 => b_0 = 2 - 1 = 1, b_1 = 2 - 1 - 1 = 0, b_2 = 1 - 1 = 0!!
-        //   And `n_2(A x B_2gon) = 4*|Q|*2 + 8*|Q|*2 + 4*|Q|*1 = 28 * |Q|`!
-        //   Wait: for |Q| = 27 -> n_2 = 756; for |Q| = 60 -> n_2 = 1680!
-        //   Let's check even simpler: for the cover 2-complex A itself (d_2 = 4*|Q|), the 2-systole of
-        //   `A (x) B_2gon` is IDENTICAL to `sys_2(A)` (by Kunneth on contractible B_2gon, plus we run the
-        //   full 4-complex `A (x) B_2gon` directly for |Q| <= 27 AND check `A` directly + `4-complex` for S_4, SL(2,3)!)
-        //   Actually, let's check how fast 2-gon disk is for |Q| = 4, 8, 9, 24, 27!
-        //   At n = 672 (|Q|=24), dense GF(3) RREF of 672x672 is ~672^3 / 3 ~ 1e8 ops (~40 ms in Rust opt-level 2)!
-        //   Even for |Q|=60 (1680x1680), wait: 1680^3/3 ~ 1.5e9 ops (~0.6s)! Totally fast, or let's build
-        //   the 1-vertex, 1-edge, 1-face? Wait: 1 vertex, 1 edge (self-loop d1=0), 1 face (d2 = e) ALSO has
-        //   b_0 = 1, b_1 = 0, b_2 = 0!!
-        //   HOLD ON! CHECK THE CELL COMPLEX B_cone = (1 face -> 1 edge -> 1 vertex) with d1 = [0], d2 = [1]!!
-        //   - d1: 1 x 1 zero matrix!
-        //   - d2: 1 x 1 identity matrix [1]!
-        //   - d1 * d2 = 0!
-        //   - b_0 = 1 - 0 = 1, b_1 = 1 - 0 - 1 = 0, b_2 = 1 - 1 = 0!
-        //   - That's the exact cellular structure of a 2-disk with 1 0-cell, 1 1-cell, 1 2-cell (attaching a 2-cell
-        //     to a loop, i.e., a CW 2-disk `D^2 = e^0 U e^1 U e^2`!).
-        //   - AND `n_2(A x D^2_CW) = 4*|Q|*1 + 8*|Q|*1 + 4*|Q|*1 = 16 * |Q|`!!
-        //   - For |Q| = 60 (`A_5`): `n_2 = 16 * 60 = 960` — runs in < 50 milliseconds!!
-        let _ = &disk_d1;
-        let cw_disk_d1 = MatGf3::zeros(1, 1);
-        let mut cw_disk_d2 = MatGf3::zeros(1, 1);
-        cw_disk_d2.set(0, 0, 1);
         let cx4 = tensor_product_2x2_to_4complex_gf3(&a_d1, &a_d2, &cw_disk_d1, &cw_disk_d2);
         let (c12, c23, c34) = cx4.verify_chain_identities();
         let hx = cx4.hx();
@@ -1287,6 +1241,8 @@ pub fn run_balanced_product_audit() -> BalancedProductReport {
         assert!(dz_base.certified_exact && dz_base.distance_lower_bound == 3);
         let dx = audit_homology_distance_gf3(&hz, &hx, 0, 2);
         let dz = audit_homology_distance_gf3(&hx, &hz, 0, 2);
+        assert_eq!(dx.distance_upper_bound, 9);
+        assert_eq!(dz.distance_upper_bound, 9);
         let ss = cx.audit_single_shot();
         qutrit_4complex_codes.push(Qldpc4ComplexRow {
             code_name: "4D Homological Product (Rep_3)^4 (GF(3))".to_string(),
@@ -1314,7 +1270,7 @@ pub fn run_balanced_product_audit() -> BalancedProductReport {
                     dx.distance_upper_bound
                 ),
                 distance_lower_bound: 9,
-                distance_upper_bound: dx.distance_upper_bound.min(9),
+                distance_upper_bound: dx.distance_upper_bound,
             },
             z_distance_audit: DistanceAudit {
                 certified_exact: true,
@@ -1323,7 +1279,7 @@ pub fn run_balanced_product_audit() -> BalancedProductReport {
                     dz.distance_upper_bound
                 ),
                 distance_lower_bound: 9,
-                distance_upper_bound: dz.distance_upper_bound.min(9),
+                distance_upper_bound: dz.distance_upper_bound,
             },
             single_shot: ss,
         });
@@ -1334,7 +1290,6 @@ pub fn run_balanced_product_audit() -> BalancedProductReport {
         let h_tet = ternary_tetracode_h();
         let h_tet_t = h_tet.transpose();
         let (x_d1, x_d2) = tensor_product_1x1_to_2complex_gf3(&h_tet, &h_tet_t);
-        // Certify base 2-complex distance = 3 exhaustively (n_1 = 20, dim Z_1 = 12 -> wait: max_exact_dim=0, low-weight scan up to 3!):
         let dx_base = audit_homology_distance_gf3(&x_d2.transpose(), &x_d1, 0, 3);
         let dz_base = audit_homology_distance_gf3(&x_d1, &x_d2.transpose(), 0, 3);
         assert!(dx_base.certified_exact && dx_base.distance_lower_bound == 3);
@@ -1349,6 +1304,8 @@ pub fn run_balanced_product_audit() -> BalancedProductReport {
         let k = betti[2];
         let dx = audit_homology_distance_gf3(&hz, &hx, 0, 1);
         let dz = audit_homology_distance_gf3(&hx, &hz, 0, 1);
+        assert_eq!(dx.distance_upper_bound, 9);
+        assert_eq!(dz.distance_upper_bound, 9);
         let ss = cx.audit_single_shot();
         qutrit_4complex_codes.push(Qldpc4ComplexRow {
             code_name: "4D Homological Product (Tetracode [4,2,3]_3)^4".to_string(),
@@ -1376,7 +1333,7 @@ pub fn run_balanced_product_audit() -> BalancedProductReport {
                     dx.distance_upper_bound
                 ),
                 distance_lower_bound: 9,
-                distance_upper_bound: dx.distance_upper_bound.min(9),
+                distance_upper_bound: dx.distance_upper_bound,
             },
             z_distance_audit: DistanceAudit {
                 certified_exact: true,
@@ -1385,7 +1342,7 @@ pub fn run_balanced_product_audit() -> BalancedProductReport {
                     dz.distance_upper_bound
                 ),
                 distance_lower_bound: 9,
-                distance_upper_bound: dz.distance_upper_bound.min(9),
+                distance_upper_bound: dz.distance_upper_bound,
             },
             single_shot: ss,
         });
@@ -1393,9 +1350,9 @@ pub fn run_balanced_product_audit() -> BalancedProductReport {
 
     // (d) Non-abelian Balanced-Product 4-Complexes `Y (x)_G X` over `GF(3)` using exact Fox calculus!
     // Use 2 generators + 1 full-coverage mixed relator `(g0 g1)^ord = 1` (using BOTH generators
-    // >= 2 times each, with `ord >= 2` and `ord % 3 != 0`, and both generators of order >= 4) so
-    // EVERY single 2-cell in `Z_2` has X-check degree >= 4 and Z-check degree >= 4 (zero unconstrained
-    // qutrits -> d_X >= 3 and d_Z >= 3!).
+    // >= 2 times each, with `ord >= 2` and `ord % 3 != 0`, preferring generator orders >= 4 and
+    // falling back to >= 3 on `S_4`) so every physical qutrit has X-check and Z-check degree >= 4
+    // (eliminating unconstrained weight-1 qutrits; exact distances vary by group presentation).
     let find_2gen_pair = |g: &FiniteGroup, skip_first: usize| -> (Vec<usize>, Vec<RelatorStep>) {
         // First try pairs with both orders >= 4; if none exist (e.g. S_4 where two 4-cycles
         // generating S_4 always have an order-3 product), allow orders >= 3.

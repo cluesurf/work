@@ -1,0 +1,30 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Discrete spacetime lattices, binary polyhedral spinor covers, and modular-invariant flavor models share an unexpected algebraic bottleneck: each depends on sharp arithmetic or symmetry obstructions that separate exact structure from numerical or phenomenological artifacts. On the discrete geometric side, exact lattice gauge and hyperbolic evolution simultaneously combines ninth roots of unity from triality phases, binary tetrahedral Hurwitz spinors over the Gaussian integers, hyperbolic Lorentz boosts in $\Ogrp^{+}(4,1)$ generated over $\mathbb{Z}[\sqrt{2}]$ by regular four-dimensional honeycombs \cite{coxeter1973,conway2003}, and golden-ratio or norm-five color links associated with icosahedral covers and Ramanujan expanders \cite{lubotzky1988}. Floating-point arithmetic destroys hyperbolic orthogonality exponentially along non-commuting boost sequences because the Minkowski form $\eta = \diag(-1, 1, 1, 1, 1)$ amplifies rounding errors at the spectral radius of each hyperbolic generator. Working directly inside a single exact cyclotomic ring eliminates arithmetic drift altogether, provided one identifies the minimal conductor that unifies every required algebraic sector without unnecessary field-degree overhead.
+
+On the flavor-symmetry side, modular invariance under the inhomogeneous finite modular group $\Gamma_3 \simeq A_4$ (the quotient of the binary tetrahedral cover $2T = \SL(2,3)$ by its center) organizes charged-lepton Yukawa couplings and neutrino Majorana mass matrices into holomorphic vector-valued modular forms of the complex modulus $\tau$ in the upper half-plane $\mathbb{H}$ \cite{feruglio2019,zagier2008}. Empirically viable charged-lepton mass hierarchies $m_e \ll m_\mu \ll m_\tau$ emerge naturally in these constructions when $\tau$ sits at a tiny but strictly nonzero displacement from the order-three elliptic fixed point $\tau = \omega = e^{2\pi i/3}$ \cite{novichkov2021}, where the residual $\mathbb{Z}_3^{ST}$ symmetry acts as an effective Froggatt-Nielsen expansion parameter. Yet stabilizing $\tau$ dynamically through an $\SL(2,\mathbb{Z})$-invariant K\"{a}hler supergravity scalar potential \cite{ferrara1990,cvetic1991,novichkov2022} encounters a rigid symmetry obstruction: the very elliptic invariance that protects fixed-point flavor textures also enforces stationarity and isotropic curvature at $\tau = \omega$, creating a sharp fine-tuning wall against obtaining small off-fixed-point displacements naturally.
+
+\begin{table}[tb]
+\centering
+\caption{Constructive theorems, exact obstructions, and verification boundaries across sections.}
+\label{tab:scope}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lXXl@{}}
+\toprule
+Section & Constructive Result & Exact Obstruction & Verification \\
+\midrule
+Sec.~\ref{sec:ring-360} & Sparse $7$-term $\Phi_{360}(x)$, universal subrings, exact $\Ogrp^+(4,1)$ & IEEE-754 drift $0.244$ (reversible) and $5.52\times 10^5$ (ladder) & Lean~4, Rust $\mathbb{Z}[\zeta_{360}]$ \\
+Sec.~\ref{sec:minimality} & Minimal conductor $360 = \lcm(9,8,5)$ ($\varphi = 96$) & Prime witnesses $p = 73, 181, 241$ rule out $72, 180, 120$ & Lean~4, Rust audit \\
+Sec.~\ref{sec:fixed-point} & Elliptic stationarity and Cayley map $u(ST\tau) = \omega^2 u$ & Unique degree-$4$ normal form, pure cubic unbounded & Lean~4 \\
+Sec.~\ref{sec:bifurcation} & Tachyonic branch $r_*(\mu^2)$ and exact sensitivity $1/2$ & Small $|u_*|$ forces $|c_3| \le \frac{8}{3} c_4 |u_*|$, $|m_u^2| \le 2 c_4 |u_*|^2$ & Lean~4 \\
+Sec.~\ref{sec:a4-sugra} & $A_4$ hierarchy $1 : |u| : |u|^2$ and SUGRA phase map & $\tau = \omega$ rank-$1$ collapse, $A > 2$ lock, first-order jump & Lean~4, Rust $q$-series \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+This paper establishes both pillars through six machine-checked Lean~4 theorems paired with a deterministic, zero-randomness Rust verification suite \cite{pollard2026work} (Table~\ref{tab:scope}). Section~\ref{sec:ring-360} constructs the conductor-$360$ cyclotomic ring $\mathbb{Z}[\zeta_{360}][1/30]$, proves that $\Phi_{360}(x)$ is a sparse seven-term monic polynomial of degree $\varphi(360) = 96$ that embeds $\zeta_9$, $i$, $\sqrt{2}$, $\sqrt{3}$, $\sqrt{5}$, and the golden ratio $\varphi$ simultaneously, and contrasts exact arbitrary-precision $\SU(2)$ and $\Ogrp^+(4,1)$ word evolution against IEEE-754 double-precision breakdown. Section~\ref{sec:minimality} proves unconditionally over all positive integers $n \ge 1$ that any cyclotomic field $\mathbb{Q}(\zeta_n)$ containing $\zeta_9$, $\sqrt{2}$, and $\sqrt{5}$ must satisfy $360 \mid n$ and $\varphi(n) \ge 96$, closing every proper divisor via Dirichlet primes, quadratic reciprocity, and finite-field unit orders \cite{washington1997}.
+
+Sections~\ref{sec:fixed-point} through~\ref{sec:a4-sugra} turn to modular flavor and moduli stabilization. Section~\ref{sec:fixed-point} proves elliptic fixed-point stationarity at $\tau = i$ and $\tau = \omega$ directly from real Fr\'{e}chet differentiation, introduces the exact Poincar\'{e}-disk Cayley coordinate $u(\tau) = (\tau - \omega)/(\tau - \bar{\omega})$ that linearizes the order-three transformation $ST$ to all orders, and establishes uniqueness of the $\mathbb{Z}_3$-invariant degree-$4$ normal form together with global unboundedness of any pure cubic term. Section~\ref{sec:bifurcation} proves the complete bifurcation dichotomy and a universal fine-tuning wall valid for both signs of the quadratic curvature $m_u^2$. Section~\ref{sec:a4-sugra} proves the exact algebraic degeneracies of the $A_4$ charged-lepton and Weinberg neutrino mass matrices at $\tau = \omega$ and audits both off-fixed-point flavor observables and $\SL(2,\mathbb{Z})$-invariant K\"{a}hler supergravity potentials across AdS, Minkowski-uplift, cubic-canceled pitchfork, and generic first-order regimes. Section~\ref{sec:discussion} synthesizes the two obstructions and states open ultraviolet questions candidly.
+
+\FloatBarrier

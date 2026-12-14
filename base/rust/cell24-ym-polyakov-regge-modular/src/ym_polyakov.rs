@@ -486,8 +486,12 @@ impl ContractedYMVertices {
             }
         }
 
-        // Exact bucket-summed magnetic 4-gluon vertex W4B[I][J] (with Symanzik enhancement factor
-        // 1 + 2 c_sym * (λ_I + λ_J)/2 on the quartic field-strength contraction when Symanzik is active)
+        // Exact bucket-summed magnetic 4-gluon vertex W4B[I][J] derived from the tree-level
+        // spectral L_2-improved magnetic action S_B = (1/2) ⟨F, (1 + c_2 L_2) F⟩_{★2}, where
+        // L_2 = d_1 ★_1^{-1} d_1^T ★_2 is the ordinary exterior 2-form Laplacian on ∂C_{24}:
+        //   ⟨C, (1 + c_2 L_2) C⟩_{★2} = ★2 ∑_f C_f^2 + c_2 (★2^2 / ★1) ∑_e ((d_1^T C)_e)^2.
+        // Applying (1 + c_2 L_2) identically across quadratic, cubic (W3B), and quartic (W4B) terms
+        // guarantees variational consistency of the improved magnetic action.
         let mut w4b = vec![vec![0.0_f64; nb]; nb];
         let mut mode_to_bucket = vec![0_usize; 73];
         for (b_idx, (_, members)) in bucket_ranges.iter().enumerate() {
@@ -495,16 +499,29 @@ impl ContractedYMVertices {
                 mode_to_bucket[m] = b_idx;
             }
         }
+        let sym_w4b_coeff = c_symanzik * (star2 * star2 / star1);
         for mu in 0..73 {
             let bi = mode_to_bucket[mu];
-            for nu in 0..73 {
+            for nu in (mu + 1)..73 {
                 let bj = mode_to_bucket[nu];
                 let mut sum_f = 0.0_f64;
+                let mut d1t_c = [0.0_f64; 96];
                 for f in 0..96 {
                     let c = c_face[f][mu * 73 + nu];
                     sum_f += star2 * c * c;
+                    if c_symanzik.abs() > 1e-15 {
+                        let [e_ij, e_jk, e_ik] = complex.face_edges[f];
+                        d1t_c[e_ij] += c;
+                        d1t_c[e_jk] += c;
+                        d1t_c[e_ik] -= c;
+                    }
+                }
+                if c_symanzik.abs() > 1e-15 {
+                    let norm_d1tc_sq: f64 = d1t_c.iter().map(|&v| v * v).sum();
+                    sum_f += sym_w4b_coeff * norm_d1tc_sq;
                 }
                 w4b[bi][bj] += sum_f;
+                w4b[bj][bi] += sum_f;
             }
         }
 
@@ -624,16 +641,17 @@ impl ContractedYMVertices {
     }
 
     /// Exact thermal 2-loop pure Yang-Mills kernel `K_{2loop}(β; α_1, α_2, α_3)` (with
-    /// `α_1 + α_2 + α_3 = 0`) per color triple `(a, b, c)`, normalized as `S_{2loop} =
-    /// (g^2 / 2) ∑_{¬(a=b=c)} K_{2loop}(β; α_{ab}, α_{bc}, α_{ca})`, subtracting the
-    /// `α`-independent zero-temperature vacuum energy so only the physical Polyakov thermal
-    /// contribution (vanishing as `β → ∞`) is retained.
+    /// `α_1 + α_2 + α_3 = 0`) per color triple `(a, b, c)` under standard `Tr(T^A T^B) = (1/2) δ^{AB}`
+    /// normalization (`f^{ABC} = ε_{ABC}` for `SU(2)`, `∑_{A,B,C} (f^{ABC})^2 = N(N^2 - 1)`),
+    /// `F^A = d_1 A^A + (g/2) f^{ABC} C(A^B, A^C)`, and `S_B = (1/2) ⟨F, (1 + c_2 L_2) F⟩_{★2}`.
+    /// In this canonical normalization, `S_{2loop} = g^2 ∑_{¬(a=b=c)} K_{2loop}(β; α_{ab}, α_{bc}, α_{ca})`
+    /// (with exact unit color prefactor, matching `∑_{A,B,C} (f^{ABC})^2 K_{2loop}`), subtracting only
+    /// the `α`-independent zero-temperature vacuum energy.
     ///
-    /// Sign conventions in Euclidean Coulomb gauge (`Z = ∫ e^{-S}`):
-    /// - Magnetic quartic `AAAA`: `+ (1/4) β ∑ W4B_{IJ} S_I(α_1) S_J(α_2)`
-    /// - Magnetic cubic sunset `AAA`: `- (1/12) β ∑ W3B_{IJK} I_sun(ω_I, ω_J, ω_K; α_1, α_2, α_3)`
-    /// - Electric Coulomb exchange `AAa_0`: `- (1/4) β ∑ W3E_{IJ} [ - (ω_I^2 + ω_J^2) S_I(α_1) S_J(α_2) - 2 J_I(α_1) J_J(α_2) ]`
-    ///   (positive electric repulsion `+ (1/4) β (ω_I^2 + ω_J^2) S_I S_J + (1/2) β J_I J_J`).
+    /// Exact Euclidean Coulomb-gauge Wick prefactors (`Z = ∫ e^{-S}`):
+    /// - Magnetic quartic `AAAA`: `+ (1/4) β ∑ W4B_{IJ} Δ(S_I(α_1) S_J(α_2))`
+    /// - Magnetic cubic sunset `AAA`: `- (1/12) β ∑ W3B_{IJK} Δ I_sun(ω_I, ω_J, ω_K; α_1, α_2, α_3)`
+    /// - Electric Coulomb exchange `AAa_0`: `+ (1/4) β ∑ W3E_{IJ} [(ω_I^2 + ω_J^2) Δ(S_I S_J) + 2 J_I J_J]`
     fn thermal_kernel(&self, beta: f64, a1: f64, a2: f64, a3: f64) -> (f64, f64, f64, f64) {
         let nb = self.coexact_omegas.len();
         let mut s_full = vec![0.0_f64; nb];
@@ -773,10 +791,11 @@ impl ContractedYMVertices {
             }
         }
 
-        // Factor 1/2 from S_{2loop} = (g^2 / 2) ∑ K
-        let f0 = 0.5 * k00 * norm;
-        let a_2loop = 0.5 * a_quad * norm;
-        let c_112 = 0.5 * c112 * norm;
+        // Exact canonical normalization S_{2loop} = g^2 ∑_{¬(a=b=c)} K_{2loop} = λ N^2 ∑ K̂_{n,m} u_n u_{m-n} u_{-m}
+        // (no spurious extra 0.5 factor; all symmetry factors 1/4, -1/12, +1/4 are exact Wick prefactors).
+        let f0 = k00 * norm;
+        let a_2loop = a_quad * norm;
+        let c_112 = c112 * norm;
         let zv_2beta = self.z_v(2.0 * beta);
         let b_ind = if (1.0 - zv_2beta).abs() > 1e-12 {
             2.0 * c_112 * c_112 / (1.0 - zv_2beta)
@@ -784,20 +803,16 @@ impl ContractedYMVertices {
             0.0
         };
 
-        // Also compute Weiss single-parameter holonomy curvature:
-        // On uniform-arc holonomy ρ(α) = (1/(2π)) (1 + 2 u1 cos(α) + 2 u2 cos(2α)) along
-        // the saddle u2*(u1) = -2 λ c112 u1^2 / (1 - z_V(2β)), and direct finite-N Weiss potential
-        // on the center-breaking arc α_a(φ) = φ * (2a - (N-1)) / (2 N).
         LargeNPolyakovCoeffs {
             f0_thermal_vacuum: f0,
             a_2loop_ym: a_2loop,
-            a_2loop_mag4: 0.5 * a_quad_mag4 * norm,
-            a_2loop_mag3: 0.5 * a_quad_mag3 * norm,
-            a_2loop_elec: 0.5 * a_quad_elec * norm,
+            a_2loop_mag4: a_quad_mag4 * norm,
+            a_2loop_mag3: a_quad_mag3 * norm,
+            a_2loop_elec: a_quad_elec * norm,
             c_112_ym: c_112,
-            c_112_mag4: 0.5 * c112_mag4 * norm,
-            c_112_mag3: 0.5 * c112_mag3 * norm,
-            c_112_elec: 0.5 * c112_elec * norm,
+            c_112_mag4: c112_mag4 * norm,
+            c_112_mag3: c112_mag3 * norm,
+            c_112_elec: c112_elec * norm,
             z_v_beta: self.z_v(beta),
             z_v_2beta: zv_2beta,
             b_2loop_induced_ym: b_ind,
@@ -805,7 +820,8 @@ impl ContractedYMVertices {
     }
 
     /// Exact finite-`N` `SU(N)` double-index 2-loop effective action `S_{2loop}(β, α) / (g^2 N^3)`
-    /// excluding `a = b = c`, matching Lean Theorem 1 (`polyakovDoubleIndexSum`).
+    /// excluding `a = b = c`, matching Lean Theorem 1 (`polyakovDoubleIndexSum`) and exact
+    /// structure-constant contraction `∑_{A,B,C} (f^{ABC})^2 K_{2loop} / N^3`.
     fn finite_n_action_per_n3(&self, beta: f64, alphas: &[f64]) -> f64 {
         let n = alphas.len();
         if n <= 1 {
@@ -825,7 +841,7 @@ impl ContractedYMVertices {
                 }
             }
         }
-        0.5 * total / ((n * n * n) as f64)
+        total / ((n * n * n) as f64)
     }
 }
 
@@ -1020,11 +1036,11 @@ pub fn run_ym_polyakov_audit() -> YMPolyakovAuditReport {
     }
 
     // Large-N deconfined (all α_a = 0, u_n = 1) vs confined (uniform circle, u_n = 0 for n >= 1)
-    // at β = bh_ws:
-    // - Confined large-N limit = f0_thermal_vacuum = (1/2) K̂_{0,0}
-    // - Deconfined large-N limit (α_a = 0 for all a) = (1/2) K(0, 0, 0)
+    // at β = bh_ws under canonical Tr(T^A T^B) = (1/2) δ^{AB} normalization:
+    // - Confined large-N limit = f0_thermal_vacuum = K̂_{0,0}
+    // - Deconfined large-N limit (α_a = 0 for all a) = K(0, 0, 0)
     let large_n_conf = v_wilson_sph.extract_large_n_coefficients(bh_ws, grid_m).f0_thermal_vacuum;
-    let large_n_deconf = 0.5 * v_wilson_sph.thermal_kernel(bh_ws, 0.0, 0.0, 0.0).0;
+    let large_n_deconf = v_wilson_sph.thermal_kernel(bh_ws, 0.0, 0.0, 0.0).0;
     let large_n_delta = large_n_deconf - large_n_conf;
 
     // Exact finite-N scaling for N = 2, 3, 4, 5 using exact Z_N center-symmetric confined holonomy
@@ -1058,7 +1074,7 @@ pub fn run_ym_polyakov_audit() -> YMPolyakovAuditReport {
     let abelian_u1_val = v_wilson_sph.finite_n_action_per_n3(bh_ws, &[0.7]);
     let free_g0_val = 0.0 * large_n_deconf;
 
-    let discretization_honesty_note = "On the 96-edge 24-cell boundary ∂C_24, the 73 coexact transverse gauge modes form a UV-finite lattice cutoff rather than an infinite continuum Kaluza-Klein tower. Every direct 2-loop (O(λ)) diagram carries three color indices (a,b,c) and therefore generates exact quadratic Polyakov stiffness a_{2loop}^{YM}(β) |u_1|^2 and cubic mode-mixing c_{112}^{YM}(β) (u_1^2 u_{-2} + c.c.), inducing a strictly positive Hawking-Page quartic coefficient b_{2loop,ind}^{YM}(β) = 2 c_{112}^2 / (1 - z_V(2β)) > 0 via tree-level u_2 elimination, while the complete O(λ^2) continuum AMMPV quartic coefficient also includes genuine 3-loop 1PI diagrams not computed here.".to_string();
+    let discretization_honesty_note = "On the 96-edge 24-cell boundary ∂C_24, the 73 coexact transverse gauge modes form a UV-finite lattice cutoff rather than an infinite continuum Kaluza-Klein tower. The improved action uses the tree-level spectral L_2-improved magnetic form S_B = (1/2) ⟨F, (1 + c_2 L_2) F⟩_{★2} with ordinary exterior 2-form Laplacian L_2 = d_1 ★_1^{-1} d_1^T ★_2 applied consistently across quadratic, cubic (W3B), and quartic (W4B) vertices (not covariant D^2 improvement). Under canonical Tr(T^A T^B) = (1/2) δ^{AB} normalization (exact Wick prefactors +1/4, -1/12, +1/4), every direct 2-loop (O(λ)) diagram carries three color indices (a,b,c) and generates exact quadratic Polyakov stiffness a_{2loop}^{YM}(β) |u_1|^2 and cubic mode-mixing c_{112}^{YM}(β) (u_1^2 u_{-2} + c.c.), inducing a strictly positive Hawking-Page quartic coefficient b_{2loop,ind}^{YM}(β) = 2 c_{112}^2 / (1 - z_V(2β)) > 0 via tree-level u_2 elimination, while the complete O(λ^2) continuum AMMPV quartic coefficient also includes genuine 3-loop 1PI diagrams not computed here.".to_string();
 
     YMPolyakovAuditReport {
         cell24_f_vector: [24, 96, 96, 24],
@@ -1078,4 +1094,73 @@ pub fn run_ym_polyakov_audit() -> YMPolyakovAuditReport {
         free_g0_negative_control_value: free_g0_val,
         discretization_honesty_note,
     }
+}
+
+/// Independent verification helper checking that the double-index color trace matches explicit
+/// `SU(2)` (`ε_{ABC}`) and `SU(3)` (Cartan-Weyl root + Cartan structure constants under
+/// `Tr(T^A T^B) = (1/2) δ^{AB}`) sums verbatim, and that spectral `L_2` Symanzik improvement
+/// consistently elevates `W4B` alongside `W3B`.
+pub fn verify_sun_wick_and_symanzik_consistency() -> (f64, f64, f64, f64) {
+    let complex = Cell24BoundaryComplex::build();
+    let star0 = PI * PI / 12.0;
+    let star1 = PI * PI / 16.0;
+    let star2 = 16.0 / (PI * PI);
+    let (v_wil, ..) = ContractedYMVertices::build(&complex, star0, star1, star2, 0.0, "wilson");
+    let (v_sym, ..) = ContractedYMVertices::build(&complex, star0, star1, star2, 1.0 / 12.0, "symanzik");
+
+    let beta = 1.5_f64;
+
+    // 1. SU(2): explicit sum over (A, B, C) ∈ {0, 1, 2}^3 of (ε_{ABC})^2 K(φ_A, φ_B, φ_C)
+    //    with φ = (2θ, -2θ, 0) versus double-index sum at α = (θ, -θ).
+    let theta = 0.73_f64;
+    let alphas_su2 = [theta, -theta];
+    let su2_double = v_wil.finite_n_action_per_n3(beta, &alphas_su2) * 8.0;
+    let phi_su2 = [2.0 * theta, -2.0 * theta, 0.0];
+    let mut su2_explicit = 0.0_f64;
+    for a in 0..3 {
+        for b in 0..3 {
+            for c in 0..3 {
+                if a != b && b != c && a != c {
+                    su2_explicit += v_wil.thermal_kernel(beta, phi_su2[a], phi_su2[b], phi_su2[c]).0;
+                }
+            }
+        }
+    }
+    let su2_err = (su2_double - su2_explicit).abs();
+
+    // 2. SU(3): explicit Cartan-Weyl sum under Tr(T^A T^B) = (1/2) δ^{AB} over all 8 generators
+    //    (2 Cartan generators with phase 0, 6 root generators E_{ab} with phase α_a - α_b).
+    //    Squared structure constants:
+    //    - (Cartan, E_{ab}, E_{ba}) and all 6 permutations: ∑_{k=1}^2 |f^{H_k, E_{ab}, E_{ba}}|^2 = 1
+    //    - (E_{ab}, E_{bc}, E_{ca}) for distinct (a,b,c) plus swapped (E_{ab}, E_{ca}, E_{bc}): each 1/2
+    let alphas_su3 = [0.61_f64, -0.19_f64, -0.42_f64];
+    let su3_double = v_wil.finite_n_action_per_n3(beta, &alphas_su3) * 27.0;
+    let mut su3_explicit = 0.0_f64;
+    for a in 0..3 {
+        for b in 0..3 {
+            if a == b {
+                continue;
+            }
+            let pab = alphas_su3[a] - alphas_su3[b];
+            // 3 positions for the Cartan generator (phase 0) with root pair (pab, -pab)
+            su3_explicit += v_wil.thermal_kernel(beta, 0.0, pab, -pab).0;
+            su3_explicit += v_wil.thermal_kernel(beta, pab, 0.0, -pab).0;
+            su3_explicit += v_wil.thermal_kernel(beta, pab, -pab, 0.0).0;
+            for c in 0..3 {
+                if c == a || c == b {
+                    continue;
+                }
+                let pbc = alphas_su3[b] - alphas_su3[c];
+                let pca = alphas_su3[c] - alphas_su3[a];
+                su3_explicit += 0.5 * v_wil.thermal_kernel(beta, pab, pbc, pca).0;
+                su3_explicit += 0.5 * v_wil.thermal_kernel(beta, pab, pca, pbc).0;
+            }
+        }
+    }
+    let su3_err = (su3_double - su3_explicit).abs();
+
+    // 3. Total W4B trace sum under Wilson vs Symanzik (must strictly increase for c_2 > 0)
+    let w4b_wil_sum: f64 = v_wil.w4b.iter().flat_map(|r| r.iter()).sum();
+    let w4b_sym_sum: f64 = v_sym.w4b.iter().flat_map(|r| r.iter()).sum();
+    (su2_err, su3_err, w4b_wil_sum, w4b_sym_sum)
 }

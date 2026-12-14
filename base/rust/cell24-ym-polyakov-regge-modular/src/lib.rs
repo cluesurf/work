@@ -89,6 +89,7 @@ mod tests {
     use super::*;
     use crate::ym_polyakov::{
         thermal_bubble_delta_s, thermal_bubble_s, thermal_current_j, thermal_sunset_exact,
+        verify_sun_wick_and_symanzik_consistency,
     };
     use std::f64::consts::PI;
 
@@ -179,6 +180,15 @@ mod tests {
         assert!((rep.finite_n_scaling_at_beta_h[1].casimir_factor_over_n3 - 8.0 / 9.0).abs() < 1e-14);
         assert!((rep.finite_n_scaling_at_beta_h[2].casimir_factor_over_n3 - 15.0 / 16.0).abs() < 1e-14);
         assert!((rep.finite_n_scaling_at_beta_h[3].casimir_factor_over_n3 - 0.96).abs() < 1e-14);
+
+        // Explicit SU(2) / SU(3) structure-constant Wick normalization & spectral L_2 Symanzik W4B check
+        let (su2_err, su3_err, w4b_wil, w4b_sym) = verify_sun_wick_and_symanzik_consistency();
+        assert!(su2_err < 1e-12, "SU(2) Wick color-trace mismatch: {su2_err}");
+        assert!(su3_err < 1e-12, "SU(3) Wick color-trace mismatch: {su3_err}");
+        assert!(
+            w4b_sym > w4b_wil * 1.1,
+            "Symanzik (1 + c_2 L_2) must strictly elevate W4B: wil={w4b_wil}, sym={w4b_sym}"
+        );
     }
 
     #[test]
@@ -215,13 +225,28 @@ mod tests {
         assert!(rep.interior_star_bianchi_sweep[2].mean_interior_deficit.abs() > 0.05);
         assert!(rep.interior_star_bianchi_sweep[2].interior_bianchi_div_grad_max_norm > 0.01);
 
-        // Two-hinge complex sensitivity matrix: near-degenerate at flat δ = 0, lifted to
-        // strongly rank-2 non-degenerate on every curved background (δ > 0)!
-        assert!(rep.two_hinge_curvature_sweep[0].sensitivity_eigenvalues[0].abs() > 1.0);
-        for row in &rep.two_hinge_curvature_sweep[1..] {
-            assert!(row.sensitivity_eigenvalues[0].abs() > 0.5);
-            assert!(row.sensitivity_eigenvalues[1].abs() > 0.04);
+        // Two-hinge complex true symmetric Hartle-Sorkin Regge Hessian:
+        // exact Clairaut symmetry BEFORE any symmetrization (zero forced averaging!).
+        for row in &rep.two_hinge_curvature_sweep {
+            assert!(
+                row.regge_hessian_pre_sym_asymmetry < 1e-10,
+                "pre-symmetrization H_ab asymmetry too large: {}",
+                row.regge_hessian_pre_sym_asymmetry
+            );
+            assert!(
+                row.area_pullback_pre_sym_asymmetry < 1e-10,
+                "pre-symmetrization M_ab asymmetry too large: {}",
+                row.area_pullback_pre_sym_asymmetry
+            );
         }
+        // True symmetric Regge area Hessian is full-rank across all backgrounds and transitions
+        // smoothly from (+, +) at flat space to indefinite (-, +) at strong curvature δ = 0.12!
+        for row in &rep.two_hinge_curvature_sweep {
+            assert!(row.regge_hessian_eigenvalues[0].abs() > 0.05);
+            assert!(row.regge_hessian_eigenvalues[1].abs() > 1.0);
+        }
+        assert!(rep.two_hinge_curvature_sweep[0].regge_hessian_eigenvalues[0] > 0.0);
+        assert!(rep.two_hinge_curvature_sweep[3].regge_hessian_eigenvalues[0] < 0.0);
 
         // Massless Lichnerowicz 10x10 decomposition: 4 gauge zeros + 5 positive TT + 1 negative conformal
         assert_eq!(rep.massless_gauge_zero_modes, 4);
@@ -312,8 +337,20 @@ mod tests {
             assert!(j005.thermal_gibbs_beta1.f_ge_3_body < 0.005);
             assert!(j005.thermal_gibbs_beta1.bisognano_wichmann_local_alignment > 0.99);
 
+            // Gapless antiferromagnetic XXZ negative control (full-rank β_XXZ Gibbs: ZERO clipping!)
+            let xxz = &lat.critical_xxz_gapless_control;
+            assert_eq!(
+                xxz.clipped_schmidt_count, 0,
+                "XXZ control on {} must have zero clipped Schmidt eigenvalues",
+                lat.lattice_name
+            );
+            assert!(xxz.rho_min_eigenvalue > 1e-12);
+            assert!(xxz.parseval_residual < 1e-11);
+            assert!(xxz.odd_y_max_coeff < 1e-11);
+
             // Mid-spectrum chaotic negative control: f_{>=3} dominates f_1 + f_2 (volume-law wall!)
             let chaos = &lat.mid_spectrum_chaotic_control;
+            assert_eq!(chaos.clipped_schmidt_count, 0);
             assert!(chaos.parseval_residual < 1e-11);
             assert!(chaos.f_ge_3_body > 0.55);
             assert!(chaos.f_ge_3_body > chaos.f_1_body + chaos.f_2_body);

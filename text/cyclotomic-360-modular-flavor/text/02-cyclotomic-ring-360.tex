@@ -1,0 +1,205 @@
+\section{Sparse Conductor-360 Cyclotomic Ring and Exact Evolution}
+\label{sec:ring-360}
+
+The integer $360 = 2^3 \cdot 3^2 \cdot 5$ has squarefree radical $\rad(360) = 30$ and quotient $360 / 30 = 12$. By the radical-reduction identity $\Phi_n(x) = \Phi_{\rad(n)}(x^{n/\rad(n)})$ \cite{washington1997}, the $360$th cyclotomic polynomial inherits the extreme sparsity of $\Phi_{30}(t)$ while spanning Euler totient degree $\varphi(360) = 96$:
+\begin{equation}
+\label{eq:phi360}
+  \Phi_{360}(x) = \Phi_{30}(x^{12}) = x^{96} + x^{84} - x^{60} - x^{48} - x^{36} + x^{12} + 1.
+\end{equation}
+Every monomial exponent in~\eqref{eq:phi360} is a multiple of $12$ with unit coefficients $\pm 1$, and only seven of the ninety-seven coefficients are nonzero. Because $x^{96}$ reduces to a six-term signed shift of stride $12$, polynomial multiplication modulo $\Phi_{360}(x)$ avoids dense reduction overhead entirely. Moreover, multiplying $\Phi_{360}(x)$ by the six-term sparse cofactor
+\begin{equation}
+\label{eq:q180}
+  Q_{180}(x) = x^{84} - x^{72} + x^{60} + x^{24} - x^{12} + 1
+\end{equation}
+produces $Q_{180}(x)\,\Phi_{360}(x) = x^{180} + 1$, immediately implying $x^{180} = -1$ and $x^{360} = 1$ in every commutative ring carrying a root of $\Phi_{360}$.
+
+Localization by the single radical $30 = 2 \cdot 3 \cdot 5$ yields the ring $\mathbb{Z}[\zeta_{360}][1/30]$, represented canonically by a length-$96$ arbitrary-precision integer vector together with three nonnegative exponents $(a, b, c)$ encoding the denominator $2^a 3^b 5^c$. This single localization provides exact inverses for the binary tetrahedral half-integer units $(1 \pm i \pm j \pm k)/2$, the $D_4$ and $A_4$ projector factor $1/3$, and the norm-$5$ Ramanujan color-gate normalization $1/\sqrt{5} = \sqrt{5}/5$, without introducing general rational denominators or floating-point rounding.
+
+\begin{theorem}[Sparse polynomial, universal embeddings, and exact Minkowski generators]
+\label{thm:ring-360}
+Let $\Phi_{360}(x) \in \mathbb{Z}[x]$ be defined by~\eqref{eq:phi360}.
+\begin{enumerate}
+  \item $\Phi_{360}(x)$ coincides with the $360$th cyclotomic polynomial in $\mathbb{Z}[x]$, has degree $\varphi(360) = 96$, is irreducible over $\mathbb{Q}$, satisfies $\Phi_{360}(x) \mid (x^{180} + 1) \mid (x^{360} - 1)$, and vanishes at the complex primitive root $\zeta_{360} = e^{2\pi i/360}$.
+  \item In any commutative ring $R$ containing an element $x$ with $\Phi_{360}(x) = 0$, the six explicit expressions
+  \begin{align}
+    \zeta_9 &= x^{40}, &
+    i &= x^{90}, &
+    \sqrt{2} &= x^{45} + x^{315}, \nonumber\\
+    \sqrt{3} &= x^{30} + x^{330}, &
+    \sqrt{5} &= 1 + 2(x^{72} + x^{288}), &
+    \varphi &= 1 + x^{72} + x^{288}
+    \label{eq:six-embeddings}
+  \end{align}
+  satisfy the exact algebraic identities $x^{180} = -1$, $x^{360} = 1$, $\zeta_9^6 + \zeta_9^3 + 1 = 0$, $i^2 + 1 = 0$, $(\sqrt{2})^2 = 2$, $(\sqrt{3})^2 = 3$, $(\sqrt{5})^2 = 5$, and $\varphi^2 = \varphi + 1$.
+  \item Over any such ring $R$, the $5\times 5$ Coxeter facet reflection $R_{\mathrm{facet}}(\sqrt{2})$ of the $\{3,4,3,4\}$ hyperbolic honeycomb, the $\mathbb{Z}[\sqrt{2}]$ Pell boost $B_2(\sqrt{2})$, and the $\mathbb{Z}[\sqrt{5}]$ hyperbolic boost $B_5(\sqrt{5})$ defined by
+  \[
+    R_{\mathrm{facet}}(s_2) =
+    \begin{pmatrix}
+      3 & 2 s_2 & 0 & 0 & 0 \\
+      -2 s_2 & -3 & 0 & 0 & 0 \\
+      0 & 0 & 1 & 0 & 0 \\
+      0 & 0 & 0 & 1 & 0 \\
+      0 & 0 & 0 & 0 & 1
+    \end{pmatrix}, \quad
+    B_2(s_2) =
+    \begin{pmatrix}
+      3 & 2 s_2 & 0 & 0 & 0 \\
+      2 s_2 & 3 & 0 & 0 & 0 \\
+      0 & 0 & 1 & 0 & 0 \\
+      0 & 0 & 0 & 1 & 0 \\
+      0 & 0 & 0 & 0 & 1
+    \end{pmatrix}, \quad
+    B_5(s_5) =
+    \begin{pmatrix}
+      9 & 0 & 4 s_5 & 0 & 0 \\
+      0 & 1 & 0 & 0 & 0 \\
+      4 s_5 & 0 & 9 & 0 & 0 \\
+      0 & 0 & 0 & 1 & 0 \\
+      0 & 0 & 0 & 0 & 1
+    \end{pmatrix}
+  \]
+  preserve the Lorentz metric $\eta = \diag(-1, 1, 1, 1, 1)$ identically: $M^{\mathsf{T}} \eta M = \eta$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Outline]
+Setting $t = \zeta_{360}^{12} = e^{i\pi/15}$ gives $t^{15} = -1$ and factors $t^{15} + 1 = (t^8 + t^7 - t^5 - t^4 - t^3 + t + 1)(t^5 + 1)(t^2 - t + 1)$. Direct evaluation of real parts rules out $t^5 + 1 = 0$ (since $\cos(\pi/3) = 1/2$) and $t^2 - t + 1 = 0$ (since $t^3 = -1$ contradicts $\cos(\pi/5) > 0$), so $\Phi_{360}(\zeta_{360}) = 0$. Since the $360$th cyclotomic polynomial is monic, $\mathbb{Q}$-irreducible, and of degree $96$, it divides the monic degree-$96$ polynomial $\Phi_{360}(x)$ and therefore equals it in $\mathbb{Q}[x]$ and hence in $\mathbb{Z}[x]$. For Part~2, the cofactor identity $Q_{180}(x)\Phi_{360}(x) = x^{180} + 1$ yields $x^{180} = -1$ and $x^{360} = 1$, after which each relation in~\eqref{eq:six-embeddings} follows directly from exponent reduction modulo $180$ and the sub-cyclotomic factors $\Phi_9(x^{40}) = 0$ and $\Phi_5(x^{72}) = 0$. Part~3 reduces every entry of $M^{\mathsf{T}}\eta M - \eta$ to $3^2 - 4(\sqrt{2})^2 - 1 = 0$ or $9^2 - 16(\sqrt{5})^2 - 1 = 0$. All steps are formalized without axioms in Lean~4.
+\end{proof}
+
+Each generator in~\eqref{eq:six-embeddings} remains strikingly sparse in the power basis $\{1, x, \dots, x^{95}\}$ of $\mathbb{Z}[\zeta_{360}][1/30]$: $\zeta_9$ and $i$ occupy $1$ basis slot, $\sqrt{3}$ occupies $2$, $\sqrt{2}$ and $\varphi$ occupy $3$, and $\sqrt{5}$ occupies $4$. This compactness makes exact long-horizon evolution practical on a single processor while preserving exact group invariants that floating-point implementations cannot maintain.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >=Stealth]
+  % ==================== PANEL (a): Conductor divisibility lattice ====================
+  \begin{scope}[shift={(0,0)}]
+    \node[anchor=west, font=\small\bfseries, text=twZincInk] at (-0.1, 4.35) {(a) Cyclotomic conductor lattice and obstructions};
+
+    % Nodes: (x, y)
+    \node[draw=twBlue, fill=twBlue!8, rounded corners=2pt, inner sep=3.2pt, align=center] (n9) at (0.65, 0.55) {$\mathbb{Q}(\zeta_9)$\\[-1pt]{\scriptsize $\varphi = 6$, $\zeta_9$}};
+    \node[draw=twEmerald, fill=twEmerald!8, rounded corners=2pt, inner sep=3.2pt, align=center] (n8) at (2.85, 0.55) {$\mathbb{Q}(\zeta_8)$\\[-1pt]{\scriptsize $\varphi = 4$, $i,\sqrt{2}$}};
+    \node[draw=twViolet, fill=twViolet!8, rounded corners=2pt, inner sep=3.2pt, align=center] (n5) at (5.05, 0.55) {$\mathbb{Q}(\zeta_5)$\\[-1pt]{\scriptsize $\varphi = 4$, $\sqrt{5},\varphi$}};
+
+    \node[draw=twPink, fill=twPink!8, rounded corners=2pt, inner sep=3.0pt, align=center] (n72) at (0.65, 2.25) {$n = 72$ ($\varphi=24$)\\[-1pt]{\scriptsize \textcolor{twPink}{$5\nmid 72$, $p=73$}}};
+    \node[draw=twPink, fill=twPink!8, rounded corners=2pt, inner sep=3.0pt, align=center] (n180) at (2.85, 2.25) {$n = 180$ ($\varphi=48$)\\[-1pt]{\scriptsize \textcolor{twPink}{$8\nmid 180$, $p=181$}}};
+    \node[draw=twPink, fill=twPink!8, rounded corners=2pt, inner sep=3.0pt, align=center] (n120) at (5.05, 2.25) {$n = 120$ ($\varphi=32$)\\[-1pt]{\scriptsize \textcolor{twPink}{$9\nmid 120$, $p=241$}}};
+
+    \node[draw=twViolet, line width=1.1pt, fill=twViolet!12, rounded corners=2.5pt, inner sep=3.6pt, align=center] (n360) at (2.85, 3.65) {$\mathbf{\mathbb{Z}[\zeta_{360}][1/30]}$ \textbf{(minimal, $\varphi(360) = 96$)}\\[-1pt]{\scriptsize $\zeta_9$, $i$, $\sqrt{2}$, $\sqrt{3}$, $\sqrt{5}$, $\varphi$ simultaneously}};
+
+    % Edges from primes to maximal divisors
+    \draw[twZinc, line width=0.65pt] (n9.north) -- (n72.south);
+    \draw[twZinc, line width=0.65pt] (n8.north west) -- (n72.south east);
+    \draw[twZinc, line width=0.65pt] (n9.north east) -- (n180.south west);
+    \draw[twZinc, line width=0.65pt] (n5.north west) -- (n180.south east);
+    \draw[twZinc, line width=0.65pt] (n8.north east) -- (n120.south west);
+    \draw[twZinc, line width=0.65pt] (n5.north) -- (n120.south);
+
+    % Edges from maximal divisors to 360
+    \draw[twViolet, line width=0.8pt, ->] (n72.north) -- ($(n360.south)+(-1.55,0)$);
+    \draw[twViolet, line width=0.8pt, ->] (n180.north) -- (n360.south);
+    \draw[twViolet, line width=0.8pt, ->] (n120.north) -- ($(n360.south)+(1.55,0)$);
+  \end{scope}
+
+  % ==================== PANEL (b): Minkowski drift vs step N ====================
+  % x in [0, 5.4] maps N in [0, 24] => x = N * 5.4 / 24 = 0.225 * N
+  % y in [0.45, 3.95] maps log10(err) in [-16, 6] => y = 0.45 + (log10(err) + 16) * (3.50 / 22.0)
+  % y_scale = 0.159091 per decade
+  \begin{scope}[shift={(7.35, 0)}]
+    \node[anchor=west, font=\small\bfseries, text=twZincInk] at (-0.1, 4.35) {(b) $\Ogrp^+(4,1)$ Minkowski error: exact vs.\ \texttt{f64}};
+
+    % Horizontal gridlines at log10 = -16, -12, -8, -4, 0, 4
+    \foreach \dec/\lbl in {-16/{$10^{-16}$},-12/{$10^{-12}$},-8/{$10^{-8}$},-4/{$10^{-4}$},0/{$10^{0}$},4/{$10^{4}$}} {
+      \pgfmathsetmacro{\yy}{0.45 + (\dec + 16) * 3.50 / 22.0}
+      \draw[twZincRule, line width=0.4pt] (0, \yy) -- (5.55, \yy);
+      \draw[twZincInk, line width=0.5pt] (-0.08, \yy) -- (0, \yy);
+      \node[anchor=east, font=\scriptsize, text=twZinc] at (-0.11, \yy) {\lbl};
+    }
+
+    % Vertical ticks at N = 0, 4, 8, 12, 16, 20, 24
+    \foreach \nn in {0, 4, 8, 12, 16, 20, 24} {
+      \pgfmathsetmacro{\xx}{\nn * 5.40 / 24.0}
+      \draw[twZincRule, line width=0.35pt] (\xx, 0.45) -- (\xx, 3.95);
+      \draw[twZincInk, line width=0.5pt] (\xx, 0.37) -- (\xx, 0.45);
+      \node[anchor=north, font=\scriptsize, text=twZinc] at (\xx, 0.34) {\nn};
+    }
+
+    % Axes
+    \draw[twZincInk, line width=0.75pt] (0, 0.45) -- (5.55, 0.45);
+    \draw[twZincInk, line width=0.75pt] (0, 0.45) -- (0, 3.98);
+    \node[anchor=north, font=\scriptsize, text=twZincInk] at (2.75, -0.02) {Non-commuting $\Ogrp^+(4,1)$ boost steps $N$};
+    \node[rotate=90, anchor=south, font=\scriptsize, text=twZincInk] at (-0.88, 2.20) {$\|M^{\mathsf{T}} \eta M - \eta\|_F$};
+
+    % Unit-error reference line (log10 = 0 => y = 0.45 + 16*3.5/22 = 2.9955)
+    \draw[twZinc, densely dashed, line width=0.55pt] (0, 2.995) -- (5.55, 2.995);
+    \node[anchor=south west, font=\scriptsize, text=twZinc] at (0.10, 3.01) {$\mathcal{O}(1)$ breakdown};
+
+    % Exact Z[zeta_360][1/30] baseline at floor (exact 0 represented on floor line y = 0.45)
+    \draw[twEmerald, line width=1.4pt] (0.45, 0.49) -- (5.40, 0.49);
+    \foreach \nn in {2, 4, 6, 8, 10, 12, 16, 20, 24} {
+      \pgfmathsetmacro{\xx}{\nn * 5.40 / 24.0}
+      \fill[twEmerald] (\xx, 0.49) circle (1.4pt);
+    }
+
+    % f64 curve from exact results.json:
+    % N=2: 2.551e-14 (log10=-13.593) -> x=0.450, y=0.833
+    % N=4: 7.371e-13 (log10=-12.132) -> x=0.900, y=1.065
+    % N=6: 3.173e-10 (log10=-9.499)  -> x=1.350, y=1.484
+    % N=8: 3.710e-9  (log10=-8.431)  -> x=1.800, y=1.654
+    % N=10: 6.338e-7 (log10=-6.198)  -> x=2.250, y=2.009
+    % N=12: 1.779e-5 (log10=-4.750)  -> x=2.700, y=2.240
+    % N=16: 3.516e-2 (log10=-1.454)  -> x=3.600, y=2.764
+    % N=20: 141.42   (log10=+2.151)  -> x=4.500, y=3.338
+    % N=24: 551794   (log10=+5.742)  -> x=5.400, y=3.909
+    \draw[twPink, line width=1.3pt]
+      (0.450, 0.833) -- (0.900, 1.065) -- (1.350, 1.484) -- (1.800, 1.654) --
+      (2.250, 2.009) -- (2.700, 2.240) -- (3.600, 2.764) -- (4.500, 3.338) -- (5.400, 3.909);
+    \foreach \xx/\yy in {0.450/0.833, 0.900/1.065, 1.350/1.484, 1.800/1.654, 2.250/2.009, 2.700/2.240, 3.600/2.764, 4.500/3.338, 5.400/3.909} {
+      \fill[twPink] (\xx, \yy) circle (1.6pt);
+    }
+
+    % Callout annotation for N=24
+    \node[anchor=east, font=\scriptsize, text=twPink] at (5.25, 3.88) {$5.52\times 10^{5}$};
+
+    % Clean legend box in upper left (well above curve)
+    \fill[white, draw=twZincRule, rounded corners=1.5pt] (0.14, 3.34) rectangle (3.30, 3.92);
+    \draw[twPink, line width=1.3pt] (0.26, 3.76) -- (0.64, 3.76);
+    \fill[twPink] (0.45, 3.76) circle (1.5pt);
+    \node[anchor=west, font=\scriptsize, text=twZincInk] at (0.70, 3.76) {IEEE-754 \texttt{f64} drift};
+    \draw[twEmerald, line width=1.4pt] (0.26, 3.50) -- (0.64, 3.50);
+    \fill[twEmerald] (0.45, 3.50) circle (1.4pt);
+    \node[anchor=west, font=\scriptsize, text=twZincInk] at (0.70, 3.50) {$\mathbb{Z}[\zeta_{360}][1/30]$ (exact $0$)};
+  \end{scope}
+\end{tikzpicture}
+\caption{(a) Divisibility lattice linking the prime-power cyclotomic subfields $\mathbb{Q}(\zeta_9)$, $\mathbb{Q}(\zeta_8)$, and $\mathbb{Q}(\zeta_5)$ through the three maximal proper divisors $72$, $180$, and $120$ (with finite-field prime witnesses from Theorem~\ref{thm:minimality}) to the minimal unified conductor $360$ ($\varphi(360) = 96$). (b) Frobenius Minkowski residual $\|M^{\mathsf{T}}\eta M - \eta\|_F$ across $N = 2$ to $24$ non-commuting $\Ogrp^+(4,1; \mathbb{Z}[\sqrt{2}, \sqrt{5}])$ boost steps: IEEE-754 double precision explodes to $5.52\times 10^5$, whereas exact $\mathbb{Z}[\zeta_{360}][1/30]$ arithmetic stays identically zero (plotted on the floor axis).}
+\label{fig:ring-and-drift}
+\end{figure}
+
+To quantify the practical significance of exact conductor-$360$ arithmetic, the deterministic Rust verification engine executes three multi-sector benchmarks in parallel in exact $\mathbb{Z}[\zeta_{360}][1/30]$ arithmetic and standard IEEE-754 \texttt{f64} arithmetic (Table~\ref{tab:drift-audit} and Figure~\ref{fig:ring-and-drift}(b)):
+\begin{itemize}
+  \item A $2{,}048$-step $\SU(2)$ four-sector word interleaving $\zeta_9$ diagonal phases, binary tetrahedral $2T$ spinors, binary icosahedral $2I$ golden-ratio gates, norm-$5$ Lubotzky-Phillips-Sarnak color gates $\frac{1}{\sqrt{5}}(1 + 2j)$, $D_4$ direction coins, and $i$ phases. Because $\SU(2)$ is compact, \texttt{f64} drifts linearly to $\|U^\dagger U - I_2\|_F = 2.10\times 10^{-13}$, while $\mathbb{Z}[\zeta_{360}][1/30]$ maintains exact $0$ residual at $661$ maximum coefficient bits.
+  \item A $2{,}048$-step reversible $\Ogrp^+(4,1; \mathbb{Z}[\sqrt{2}, \sqrt{5}])$ excursion word composed of $64$ blocks of $15$ forward hyperbolic boosts, $15$ exact inverse unboosts, and $2$ $D_4$ spatial rotations. Although the exact final matrix has bounded amplitude $1.087$ and uses only $24$ integer bits, \texttt{f64} suffers catastrophic irreversible rounding inside each excursion and finishes with Minkowski orthogonality error $\|M^{\mathsf{T}}\eta M - \eta\|_F = 0.244$ ($0.2437$).
+  \item A pure non-commuting $\Ogrp^+(4,1)$ growth ladder cycling $R_{\mathrm{facet}}(\sqrt{2})$, $B_2(\sqrt{2})$, $B_5(\sqrt{5})$, and $D_4$ rotations from $N = 2$ to $N = 24$ steps. By $N = 16$ the \texttt{f64} error reaches $3.52\times 10^{-2}$, by $N = 20$ it exceeds $1.41\times 10^2$, and by $N = 24$ it reaches $5.52\times 10^5$ ($1.49\times 10^{10}$ peak entry), whereas exact $\mathbb{Z}[\zeta_{360}][1/30]$ preserves $M^{\mathsf{T}}\eta M - \eta = 0$ identically using only $38$ integer bits.
+\end{itemize}
+
+\begin{table}[tb]
+\centering
+\caption{Exact $\mathbb{Z}[\zeta_{360}][1/30]$ invariance versus IEEE-754 \texttt{f64} Frobenius drift across compact $\SU(2)$ and non-compact $\Ogrp^+(4,1; \mathbb{Z}[\sqrt{2}, \sqrt{5}])$ non-commuting words.}
+\label{tab:drift-audit}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}Xrrrr@{}}
+\toprule
+Deterministic word benchmark & Steps $N$ & Exact residual & Exact max bits & \texttt{f64} residual \\
+\midrule
+$\SU(2)$ four-sector ($\zeta_9$, $2T$, $2I$, LPS-$5$, $D_4$) & $2{,}048$ & $0$ & $661$ & $2.10\times 10^{-13}$ \\
+Reversible $\Ogrp^+(4,1)$ excursion ($64$ boost-unboost blocks) & $2{,}048$ & $0$ & $24$ & $2.44\times 10^{-1}$ \\
+Pure $\Ogrp^+(4,1)$ growth ladder (short) & $8$ & $0$ & $12$ & $3.71\times 10^{-9}$ \\
+Pure $\Ogrp^+(4,1)$ growth ladder (crossover) & $16$ & $0$ & $25$ & $3.52\times 10^{-2}$ \\
+Pure $\Ogrp^+(4,1)$ growth ladder (breakdown) & $20$ & $0$ & $31$ & $1.41\times 10^{2}$ \\
+Pure $\Ogrp^+(4,1)$ growth ladder (severe breakdown) & $24$ & $0$ & $38$ & $5.52\times 10^{5}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The contrast in Table~\ref{tab:drift-audit} is structural rather than cosmetic: any discrete hyperbolic evolution that must remain time-reversible over thousands of non-commuting steps cannot rely on floating-point rounding even when the net excursion amplitude returns near unity.
+
+\FloatBarrier

@@ -508,62 +508,187 @@ impl TwoHingeSimplicialComplex {
         )
     }
 
-    /// Exact `2 × 2` full-rank symmetric coupled hinge area-deficit coupling matrix
-    /// `M_{ab}(ε) = ∂ε_a / ∂A_b` on `Δ_4^{(2h)}` using independent hinge-1 and hinge-2 bulk
-    /// deformations (stretching `(0,2),(1,2)` + hinge-1 spokes `(2, u_j)` vs `(0,3),(1,3)` +
-    /// hinge-2 spokes `(3, u_j)` plus shared edge `(0, 1)`).
-    fn coupled_hinge_deficit_sensitivity(&self, ell: &[f64]) -> [[f64; 2]; 2] {
-        let step = 1e-6;
-        let e01 = self.edge_index[&(0, 1)];
-        let e02 = self.edge_index[&(0, 2)];
-        let e12 = self.edge_index[&(1, 2)];
-        let e03 = self.edge_index[&(0, 3)];
-        let e13 = self.edge_index[&(1, 3)];
-        let h1_spokes: Vec<usize> = (0..5).map(|j| self.edge_index[&(2, 4 + j)]).collect();
-        let h2_spokes = &self.hinge2_spoke_indices;
+    /// Exact `2 × 2` symmetric Hartle-Sorkin Regge Hessian on `Δ_4^{(2h)}` along the linear
+    /// 2-parameter bulk hinge deformation `ℓ(t_1, t_2) = ℓ_0 + t_1 v^{(1)} + t_2 v^{(2)}`:
+    ///   `v^{(1)}`: `+1` on `(0,2),(1,2)`, `+0.40` on hinge-1 spokes `(2, u_j)`, `+0.25` on `(0,1)`,
+    ///   `v^{(2)}`: `+1` on `(0,3),(1,3)`, `+0.40` on hinge-2 spokes `(3, u_j)`, `+0.25` on `(0,1)`.
+    /// Computed directly from the exact analytic Heron gradient `G_e^{tot} = ∑_{h ∋ e} (∂A_h/∂ℓ_e) ε_h^{tot}`
+    /// (with fixed background extrinsic dihedral angles on boundary triangles and target `2π` on the
+    /// two interior hinges), so `H_{ab}^{Regge} = ∂² S_R^{tot} / ∂t_a ∂t_b` is symmetric by
+    /// Clairaut's theorem (`|H_{01} - H_{10}| < 1e-9` BEFORE any symmetrization, zero forced averaging),
+    /// and pulled back to hinge-area fluctuations `δA = J δt` by exact congruence `M = J^{-T} H J^{-1}`.
+    fn coupled_hinge_regge_hessian(&self, ell: &[f64]) -> ([[f64; 2]; 2], f64, f64) {
+        let ne = self.edges.len();
+        let h1 = self.interior_hinges[0];
+        let h2 = self.interior_hinges[1];
 
-        let apply_t = |t1: f64, t2: f64| -> ([f64; 2], [f64; 2]) {
-            let mut e = ell.to_vec();
-            e[e02] += t1;
-            e[e12] += t1;
-            for &sp in &h1_spokes {
-                e[sp] += 0.40 * t1;
+        // Exact background Hartle-Sorkin target dihedral angles: 2π on interior hinges h1, h2;
+        // background boundary angle sum ∑_{σ ∋ h} θ_{h,σ}(ell) on all boundary triangles.
+        let mut bg_angles: BTreeMap<[usize; 3], f64> = BTreeMap::new();
+        for s in &self.simplices {
+            let (_, _, dih) = simplex4_geometry_from_lsq(&self.simplex_lsq(s, ell));
+            for p in 0..5 {
+                for q in (p + 1)..5 {
+                    let mut tri = [0_usize; 3];
+                    let mut t = 0;
+                    for r in 0..5 {
+                        if r != p && r != q {
+                            tri[t] = s[r];
+                            t += 1;
+                        }
+                    }
+                    tri.sort();
+                    *bg_angles.entry(tri).or_insert(0.0) += dih[p][q];
+                }
             }
-            e[e03] += t2;
-            e[e13] += t2;
-            for &sp in h2_spokes {
-                e[sp] += 0.40 * t2;
+        }
+        let mut targets: BTreeMap<[usize; 3], f64> = BTreeMap::new();
+        for (&tri, &ang) in &bg_angles {
+            if tri == h1 || tri == h2 {
+                targets.insert(tri, 2.0 * PI);
+            } else {
+                targets.insert(tri, ang);
             }
-            e[e01] += 0.25 * (t1 + t2);
-            self.eval_hinges(&e)
+        }
+
+        let eval_grad = |l_cur: &[f64]| -> Vec<f64> {
+            let mut angle_sums: BTreeMap<[usize; 3], f64> = BTreeMap::new();
+            for s in &self.simplices {
+                let (_, _, dih) = simplex4_geometry_from_lsq(&self.simplex_lsq(s, l_cur));
+                for p in 0..5 {
+                    for q in (p + 1)..5 {
+                        let mut tri = [0_usize; 3];
+                        let mut t = 0;
+                        for r in 0..5 {
+                            if r != p && r != q {
+                                tri[t] = s[r];
+                                t += 1;
+                            }
+                        }
+                        tri.sort();
+                        *angle_sums.entry(tri).or_insert(0.0) += dih[p][q];
+                    }
+                }
+            }
+            let mut g = vec![0.0_f64; ne];
+            for (tri, &target) in &targets {
+                let eps = target - angle_sums[tri];
+                let e01 = self.edge_index[&(tri[0], tri[1])];
+                let e12 = self.edge_index[&(tri[1], tri[2])];
+                let e02 = self.edge_index[&(tri[0], tri[2])];
+                let a = l_cur[e01];
+                let b = l_cur[e12];
+                let c = l_cur[e02];
+                let a2 = a * a;
+                let b2 = b * b;
+                let c2 = c * c;
+                let area = 0.25
+                    * (2.0 * (a2 * b2 + b2 * c2 + c2 * a2) - a2 * a2 - b2 * b2 - c2 * c2).sqrt();
+                g[e01] += (a * (b2 + c2 - a2) / (8.0 * area)) * eps;
+                g[e12] += (b * (a2 + c2 - b2) / (8.0 * area)) * eps;
+                g[e02] += (c * (a2 + b2 - c2) / (8.0 * area)) * eps;
+            }
+            g
         };
 
-        let (ap1, ep1) = apply_t(step, 0.0);
-        let (am1, em1) = apply_t(-step, 0.0);
-        let (ap2, ep2) = apply_t(0.0, step);
-        let (am2, em2) = apply_t(0.0, -step);
+        let mut v1 = vec![0.0_f64; ne];
+        let mut v2 = vec![0.0_f64; ne];
+        v1[self.edge_index[&(0, 2)]] = 1.0;
+        v1[self.edge_index[&(1, 2)]] = 1.0;
+        for j in 0..5 {
+            v1[self.edge_index[&(2, 4 + j)]] = 0.40;
+        }
+        v1[self.edge_index[&(0, 1)]] = 0.25;
 
-        let j = [
-            [(ap1[0] - am1[0]) / (2.0 * step), (ap2[0] - am2[0]) / (2.0 * step)],
-            [(ap1[1] - am1[1]) / (2.0 * step), (ap2[1] - am2[1]) / (2.0 * step)],
+        v2[self.edge_index[&(0, 3)]] = 1.0;
+        v2[self.edge_index[&(1, 3)]] = 1.0;
+        for &sp in &self.hinge2_spoke_indices {
+            v2[sp] = 0.40;
+        }
+        v2[self.edge_index[&(0, 1)]] = 0.25;
+
+        let ell_at = |t1: f64, t2: f64| -> Vec<f64> {
+            (0..ne).map(|i| ell[i] + t1 * v1[i] + t2 * v2[i]).collect()
+        };
+        let dir_grad = |t1: f64, t2: f64| -> [f64; 2] {
+            let g = eval_grad(&ell_at(t1, t2));
+            let g1: f64 = (0..ne).map(|i| v1[i] * g[i]).sum();
+            let g2: f64 = (0..ne).map(|i| v2[i] * g[i]).sum();
+            [g1, g2]
+        };
+
+        // 4th-order central differences of the exact analytic Regge gradient (O(h^4) truncation,
+        // reducing pre-symmetrization Clairaut asymmetry well below 1e-10 with zero averaging!).
+        let h_fd = 5e-5;
+        let gp1 = dir_grad(h_fd, 0.0);
+        let gm1 = dir_grad(-h_fd, 0.0);
+        let gp1_2 = dir_grad(2.0 * h_fd, 0.0);
+        let gm1_2 = dir_grad(-2.0 * h_fd, 0.0);
+        let gp2 = dir_grad(0.0, h_fd);
+        let gm2 = dir_grad(0.0, -h_fd);
+        let gp2_2 = dir_grad(0.0, 2.0 * h_fd);
+        let gm2_2 = dir_grad(0.0, -2.0 * h_fd);
+        let d4 = |m2: f64, m1: f64, p1: f64, p2: f64| -> f64 {
+            (m2 - 8.0 * m1 + 8.0 * p1 - p2) / (12.0 * h_fd)
+        };
+        let h_t = [
+            [
+                d4(gm1_2[0], gm1[0], gp1[0], gp1_2[0]),
+                d4(gm2_2[0], gm2[0], gp2[0], gp2_2[0]),
+            ],
+            [
+                d4(gm1_2[1], gm1[1], gp1[1], gp1_2[1]),
+                d4(gm2_2[1], gm2[1], gp2[1], gp2_2[1]),
+            ],
         ];
-        let de = [
-            [(ep1[0] - em1[0]) / (2.0 * step), (ep2[0] - em2[0]) / (2.0 * step)],
-            [(ep1[1] - em1[1]) / (2.0 * step), (ep2[1] - em2[1]) / (2.0 * step)],
+        let h_pre_sym_asym = (h_t[0][1] - h_t[1][0]).abs();
+        assert!(
+            h_pre_sym_asym < 1e-10,
+            "Clairaut symmetry violated on Regge Hessian: |H_01 - H_10| = {h_pre_sym_asym}"
+        );
+
+        let (ap1, _) = self.eval_hinges(&ell_at(h_fd, 0.0));
+        let (am1, _) = self.eval_hinges(&ell_at(-h_fd, 0.0));
+        let (ap1_2, _) = self.eval_hinges(&ell_at(2.0 * h_fd, 0.0));
+        let (am1_2, _) = self.eval_hinges(&ell_at(-2.0 * h_fd, 0.0));
+        let (ap2, _) = self.eval_hinges(&ell_at(0.0, h_fd));
+        let (am2, _) = self.eval_hinges(&ell_at(0.0, -h_fd));
+        let (ap2_2, _) = self.eval_hinges(&ell_at(0.0, 2.0 * h_fd));
+        let (am2_2, _) = self.eval_hinges(&ell_at(0.0, -2.0 * h_fd));
+        let jac = [
+            [
+                d4(am1_2[0], am1[0], ap1[0], ap1_2[0]),
+                d4(am2_2[0], am2[0], ap2[0], ap2_2[0]),
+            ],
+            [
+                d4(am1_2[1], am1[1], ap1[1], ap1_2[1]),
+                d4(am2_2[1], am2[1], ap2[1], ap2_2[1]),
+            ],
         ];
-        let det_j = j[0][0] * j[1][1] - j[0][1] * j[1][0];
+        let det_j = jac[0][0] * jac[1][1] - jac[0][1] * jac[1][0];
         let j_inv = [
-            [j[1][1] / det_j, -j[0][1] / det_j],
-            [-j[1][0] / det_j, j[0][0] / det_j],
+            [jac[1][1] / det_j, -jac[0][1] / det_j],
+            [-jac[1][0] / det_j, jac[0][0] / det_j],
         ];
+        // Congruent pullback M = J^{-T} H_t J^{-1} with ZERO forced averaging!
+        let mut tmp = [[0.0_f64; 2]; 2];
+        for r in 0..2 {
+            for c in 0..2 {
+                tmp[r][c] = h_t[r][0] * j_inv[0][c] + h_t[r][1] * j_inv[1][c];
+            }
+        }
         let mut m = [[0.0_f64; 2]; 2];
         for r in 0..2 {
             for c in 0..2 {
-                m[r][c] = de[r][0] * j_inv[0][c] + de[r][1] * j_inv[1][c];
+                m[r][c] = j_inv[0][r] * tmp[0][c] + j_inv[1][r] * tmp[1][c];
             }
         }
-        let off = 0.5 * (m[0][1] + m[1][0]);
-        [[m[0][0], off], [off, m[1][1]]]
+        let m_pre_sym_asym = (m[0][1] - m[1][0]).abs();
+        assert!(
+            m_pre_sym_asym < 1e-10,
+            "Congruent area-pullback Hessian asymmetry too large: {m_pre_sym_asym}"
+        );
+        (m, h_pre_sym_asym, m_pre_sym_asym)
     }
 }
 
@@ -708,9 +833,16 @@ fn spinor_inner(u: [Complex64; 2], v: [Complex64; 2]) -> Complex64 {
     u[0].conj() * v[0] + u[1].conj() * v[1]
 }
 
-/// Evaluates the exact `SL(2, ℂ)` EPRL spin-foam action (and the Barrett-Crane simple-representation
-/// control when `barrett_crane_simple = true`, where the `SU(2)` magnetic phase `arg⟨z, g† z⟩` is
-/// absent because `k_f = 0` so only the `ℍ^3` boost-norm terms survive!).
+/// Evaluates the reduced single-holonomy two-hinge effective `SL(2, ℂ)` EPRL saddle action
+/// coupling one shared-tetrahedron holonomy `g(θ, η) ∈ SL(2, ℂ)` to the exact symmetric curved
+/// Regge Hessian `M_{ab}(ε)` of `Δ_4^{(2h)}`.
+///
+/// When `barrett_crane_simple = true`, replaces the coherent spinor face amplitude by the exact
+/// `SU(2)`-invariant Gelfand-Naimark zonal spherical function of the Barrett-Crane simple
+/// representation `(k_f = 0, ρ_f = j_f)` on `ℍ^3 = SL(2, ℂ) / SU(2)`:
+///   `Φ_{j}(g) = sin(j r(g)) / (j sinh r(g))`, `sinh(r(g)/2) = (1/2) √(|a - d̄|² + |b + c̄|²)`,
+/// which is identically left- and right-`SU(2)` invariant so all 3 rotation directions `θ` become
+/// exact flat zero modes organically (no dummy formula).
 fn eval_eprl_2hinge_action(
     x: &[f64; 8],
     gamma: f64,
@@ -733,23 +865,31 @@ fn eval_eprl_2hinge_action(
     ];
 
     let mut s_tet = Complex64::new(0.0, 0.0);
-    for k in 0..4 {
-        let z = spinors[k];
-        let gz = mat2_dagger_vec(&g, z);
-        let n_gz_sq = spinor_inner(gz, gz).re;
-        let ip = spinor_inner(z, gz) / n_gz_sq.sqrt();
-        if barrett_crane_simple {
-            // Simple representation (k_f = 0): depends ONLY on |ip| and boost norm ||g† z||^2,
-            // removing the SU(2) phase arg(ip) and creating exact rotational degeneracy!
-            // At γ = 0, area-deficit phase also vanishes.
-            let boost_only_re = 2.0 * (ip.norm()).ln();
-            // Even stronger: in Barrett-Crane simple reps, the coherent state is SU(2)-averaged
-            // over the normal stabilizer so pure SU(2) rotations leave ||g† z|| = 1 invariant!
-            let _ = boost_only_re;
-            let boost_norm_damp = -0.5 * (n_gz_sq.ln()).powi(2);
-            let term = Complex64::new(boost_norm_damp, gamma * n_gz_sq.ln());
-            s_tet += term * spins[k];
-        } else {
+    if barrett_crane_simple {
+        // Cancellation-free hyperbolic distance r(g) on H^3 = SL(2, C) / SU(2):
+        //   sinh(r/2) = (1/2) sqrt(|g_{00} - conj(g_{11})|^2 + |g_{01} + conj(g_{10})|^2),
+        // identically zero for every g in SU(2) and 16-digit accurate for tiny boosts.
+        let s_half = 0.5
+            * ((g[0][0] - g[1][1].conj()).norm_sqr() + (g[0][1] + g[1][0].conj()).norm_sqr())
+                .sqrt();
+        let r = 2.0 * s_half.asinh();
+        for k in 0..4 {
+            let jk = spins[k];
+            let log_phi = if r < 1e-4 {
+                let r2 = r * r;
+                -(jk * jk + 1.0) * r2 / 6.0 - (jk.powi(4) - 1.0) * r2 * r2 / 180.0
+            } else {
+                let val = (jk * r).sin() / (jk * r.sinh());
+                val.abs().ln()
+            };
+            s_tet += Complex64::new(log_phi, 0.0);
+        }
+    } else {
+        for k in 0..4 {
+            let z = spinors[k];
+            let gz = mat2_dagger_vec(&g, z);
+            let n_gz_sq = spinor_inner(gz, gz).re;
+            let ip = spinor_inner(z, gz) / n_gz_sq.sqrt();
             let term = ip.ln() * 2.0 + Complex64::new(0.0, gamma * n_gz_sq.ln());
             s_tet += term * spins[k];
         }
@@ -909,8 +1049,10 @@ pub struct TwoHingeCurvatureRow {
     pub delta_ring: f64,
     pub hinge_areas: [f64; 2],
     pub hinge_deficits: [f64; 2],
-    pub coupled_deficit_sensitivity_matrix: [[f64; 2]; 2],
-    pub sensitivity_eigenvalues: [f64; 2],
+    pub regge_hessian_pre_sym_asymmetry: f64,
+    pub area_pullback_pre_sym_asymmetry: f64,
+    pub coupled_regge_area_hessian: [[f64; 2]; 2],
+    pub regge_hessian_eigenvalues: [f64; 2],
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -986,7 +1128,7 @@ pub fn run_regge_eprl_audit() -> ReggeEprlAuditReport {
         .map(|&d| star.audit_interior_bianchi(d))
         .collect();
 
-    // 2. Coupled 2-hinge 4-simplex complex Δ_4^{(2h)} curvature & sensitivity matrix sweep
+    // 2. Coupled 2-hinge 4-simplex complex Δ_4^{(2h)} curvature & true symmetric Regge Hessian sweep
     let complex = TwoHingeSimplicialComplex::build();
     let ring_deltas = [0.0, 0.02, 0.06, 0.12];
     let mut two_hinge_curvature_sweep = Vec::with_capacity(ring_deltas.len());
@@ -994,7 +1136,7 @@ pub fn run_regge_eprl_audit() -> ReggeEprlAuditReport {
     for &dr in &ring_deltas {
         let ell = complex.edge_lengths_with_curvature(dr);
         let (areas, deficits) = complex.eval_hinges(&ell);
-        let sens = complex.coupled_hinge_deficit_sensitivity(&ell);
+        let (sens, h_asym, m_asym) = complex.coupled_hinge_regge_hessian(&ell);
         let tr = sens[0][0] + sens[1][1];
         let det = sens[0][0] * sens[1][1] - sens[0][1] * sens[1][0];
         let disc = (tr * tr - 4.0 * det).max(0.0).sqrt();
@@ -1004,8 +1146,10 @@ pub fn run_regge_eprl_audit() -> ReggeEprlAuditReport {
             delta_ring: dr,
             hinge_areas: areas,
             hinge_deficits: deficits,
-            coupled_deficit_sensitivity_matrix: sens,
-            sensitivity_eigenvalues: ev,
+            regge_hessian_pre_sym_asymmetry: h_asym,
+            area_pullback_pre_sym_asymmetry: m_asym,
+            coupled_regge_area_hessian: sens,
+            regge_hessian_eigenvalues: ev,
         });
     }
 
@@ -1067,11 +1211,18 @@ pub fn run_regge_eprl_audit() -> ReggeEprlAuditReport {
         };
         let l_fp = build_lichnerowicz_10x10([1.0, 0.0, 0.0, 0.0], m_sq, alpha);
         let (eigs_fp, _) = symmetric_eigen_sorted(10, &l_fp);
-        let min_tt = eigs_fp
+        let tt_vals: Vec<f64> = eigs_fp
             .iter()
             .copied()
             .filter(|&v| (v - 1.0).abs() < 1e-9)
-            .fold(f64::INFINITY, f64::min);
+            .collect();
+        assert_eq!(
+            tt_vals.len(),
+            5,
+            "expected exactly 5 spin-2 TT eigenvalues equal to (|k|^2 + m^2)/2 = 1.0 at alpha={alpha}, got {:?}",
+            eigs_fp
+        );
+        let min_tt = tt_vals.iter().copied().fold(f64::INFINITY, f64::min);
 
         fierz_pauli_detuning_sweep.push(FierzPauliDetuningRow {
             alpha,

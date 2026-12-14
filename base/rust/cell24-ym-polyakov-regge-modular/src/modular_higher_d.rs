@@ -473,9 +473,15 @@ pub struct TenQubitCrossCheckRow {
     pub subsystem_a_size: usize,
     pub gibbs_j010_f_ge_3: f64,
     pub gibbs_j010_bw_alignment: f64,
+    pub gibbs_j010_parseval_residual: f64,
+    pub gibbs_j010_odd_y_max_coeff: f64,
+    pub gibbs_j010_clipped_schmidt_count: usize,
     pub gapped_j010_delta: f64,
     pub mid_spectrum_chaotic_f_ge_3: f64,
     pub mid_spectrum_chaotic_s_a: f64,
+    pub mid_spectrum_chaotic_max_parseval_residual: f64,
+    pub mid_spectrum_chaotic_max_odd_y_coeff: f64,
+    pub mid_spectrum_chaotic_clipped_schmidt_count: usize,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -484,6 +490,7 @@ pub struct HigherDModularAuditReport {
     pub h_z: f64,
     pub eta_xy: f64,
     pub gibbs_beta: f64,
+    pub xxz_gapless_gibbs_beta: f64,
     pub exact_haar_gue_f_ge_3_n4: f64,
     pub exact_haar_goe_f_ge_3_n4: f64,
     pub exact_haar_gue_f_ge_3_n5: f64,
@@ -584,12 +591,14 @@ fn audit_single_lattice_9q(
         traceless_modular_frob_norm: sum_frob / wf,
     };
 
-    // Gapless / critical negative control: antiferromagnetic Heisenberg/XXZ
+    // Gapless / critical negative control: antiferromagnetic Heisenberg/XXZ evaluated in the
+    // strictly full-rank low-temperature Gibbs state (β_XXZ = 8.0) so clipped_schmidt_count == 0
+    // across ALL three lattices (2D A_2, 3D D_3, 4D D_4) with zero Schmidt-tail artifacts!
+    let xxz_beta = 8.0_f64;
     let h_gapless = build_dense_hamiltonian(cluster, -1.0, 0.02, 0.01, 1.0);
     let (eigs_g, vecs_g) = symmetric_eigen_sorted(dim, &h_gapless);
     let delta_gapless = eigs_g[1] - eigs_g[0];
-    let psi_g: Vec<f64> = (0..dim).map(|r| vecs_g[r * dim]).collect();
-    let rho_g = reduced_density_matrix_pure(n, n_a, &psi_g);
+    let rho_g = reduced_density_matrix_gibbs(n, n_a, xxz_beta, &eigs_g, &vecs_g);
     let m_gapless = analyze_modular_hamiltonian(cluster, &rho_g, 0.02, 0.01, 1.0);
 
     LatticeModularReport {
@@ -640,12 +649,18 @@ pub fn run_higher_d_modular_audit(smoke: bool) -> HigherDModularAuditReport {
             let mid_idx = dim / 2;
             let mut sum_f3 = 0.0;
             let mut sum_sa = 0.0;
+            let mut max_parseval_c = 0.0_f64;
+            let mut max_odd_y_c = 0.0_f64;
+            let mut tot_clipped_c = 0_usize;
             for k in (mid_idx - 2)..=(mid_idx + 2) {
                 let psi_m: Vec<f64> = (0..dim).map(|r| vc[r * dim + k]).collect();
                 let rho_m = reduced_density_matrix_pure(10, 5, &psi_m);
                 let mm = analyze_modular_hamiltonian(c, &rho_m, 0.90, 0.80, 0.35);
                 sum_f3 += mm.f_ge_3_body;
                 sum_sa += mm.entanglement_entropy_s_a;
+                max_parseval_c = max_parseval_c.max(mm.parseval_residual);
+                max_odd_y_c = max_odd_y_c.max(mm.odd_y_max_coeff);
+                tot_clipped_c += mm.clipped_schmidt_count;
             }
 
             ten_qubit_na5_crosscheck.push(TenQubitCrossCheckRow {
@@ -655,9 +670,15 @@ pub fn run_higher_d_modular_audit(smoke: bool) -> HigherDModularAuditReport {
                 subsystem_a_size: 5,
                 gibbs_j010_f_ge_3: mg.f_ge_3_body,
                 gibbs_j010_bw_alignment: mg.bisognano_wichmann_local_alignment,
+                gibbs_j010_parseval_residual: mg.parseval_residual,
+                gibbs_j010_odd_y_max_coeff: mg.odd_y_max_coeff,
+                gibbs_j010_clipped_schmidt_count: mg.clipped_schmidt_count,
                 gapped_j010_delta: eg[1] - eg[0],
                 mid_spectrum_chaotic_f_ge_3: sum_f3 / 5.0,
                 mid_spectrum_chaotic_s_a: sum_sa / 5.0,
+                mid_spectrum_chaotic_max_parseval_residual: max_parseval_c,
+                mid_spectrum_chaotic_max_odd_y_coeff: max_odd_y_c,
+                mid_spectrum_chaotic_clipped_schmidt_count: tot_clipped_c,
             });
         }
     }
@@ -667,6 +688,7 @@ pub fn run_higher_d_modular_audit(smoke: bool) -> HigherDModularAuditReport {
         h_z,
         eta_xy,
         gibbs_beta,
+        xxz_gapless_gibbs_beta: 8.0,
         exact_haar_gue_f_ge_3_n4: 63.0 / 85.0,
         exact_haar_goe_f_ge_3_n4: 97.0 / 135.0,
         exact_haar_gue_f_ge_3_n5: 306.0 / 341.0,

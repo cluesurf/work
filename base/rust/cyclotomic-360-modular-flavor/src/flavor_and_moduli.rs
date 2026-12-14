@@ -632,20 +632,21 @@ pub fn run_moduli_stabilization_audit(smoke: bool) -> ModuliStabilizationReport 
         });
     }
 
-    // 3. Solve exactly for the cubic-canceling coupling c_0 at A_crit = 2 (where c3_re(2, c_0) = 0,
-    //    and c3_im = 0 by CP symmetry for real c):
-    //    At generic c = 0.5, c3 != 0 triggers a discontinuous first-order jump to |u_*| ~ 0.0982;
-    //    at c = c_0 (cubic-canceled), crossing A = 2 yields a continuous supercritical pitchfork
-    //    |u_*(A)| = sqrt(-m_u^2 / (2 c_4)) ~ (2 - A)^{1/2} with exact log sensitivity 1/2!
-    let (_, _, c3_at_0, c3_im_0, _, _) = extract_z3_normal_form_signed(1, 0, 0.0, 2.0);
-    let (_, _, c3_at_1, _, _, _) = extract_z3_normal_form_signed(1, 0, 1.0, 2.0);
-    let _ = c3_im_0;
+    // 3. Solve exactly for the cubic-canceling coupling c_0 at A_crit = 2 for H = 1 + c * j / 1728
+    //    (m = 0, n = 0), where c3(2, c_0) = 0 and c4 > 0 with zero (1-x)^{1/2} negative O(x^2) term:
+    //    - At generic c = 0.5 (m = 1, n = 0), c3 != 0 triggers a discontinuous first-order jump
+    //      to |u_*| ~ 0.0982 even at A = 1.999.
+    //    - At cubic-canceled (m = 0, n = 0, c = c_0), crossing A = 2 yields a continuous
+    //      supercritical pitchfork |u_*(A)| = sqrt(-m_u^2 / (2 c_4)) ~ (2 - A)^{1/2} with exact
+    //      logarithmic sensitivity d log|u_*| / d log|A - 2| -> 0.5!
+    let (_, _, c3_at_0, _, _, _) = extract_z3_normal_form_signed(0, 0, 0.0, 2.0);
+    let (_, _, c3_at_1, _, _, _) = extract_z3_normal_form_signed(0, 0, 1.0, 2.0);
     let cubic_cancel_c_at_a2 = -c3_at_0 / (c3_at_1 - c3_at_0);
     let (_, _, c3_res_re, c3_res_im, _, _) =
-        extract_z3_normal_form_signed(1, 0, cubic_cancel_c_at_a2, 2.0);
+        extract_z3_normal_form_signed(0, 0, cubic_cancel_c_at_a2, 2.0);
     let cubic_cancel_c3_residual_at_a2 = c3_res_re.hypot(c3_res_im);
 
-    // First-order jump control at c = 0.5, A = 1.999
+    // First-order jump control at m = 1, n = 0, c = 0.5, A = 1.999
     let first_order_jump_c05_at_a1999 = {
         let a_val = 1.999;
         let (_, m_u_sq, c3_abs, c4, _) = extract_z3_normal_form_at_omega(1, 0, 0.5, a_val);
@@ -667,35 +668,35 @@ pub fn run_moduli_stabilization_audit(smoke: bool) -> ModuliStabilizationReport 
         }
     };
 
-    // Supercritical pitchfork sweep at cubic-canceled c = c_0(A) crossing A_crit = 2:
-    // Because c3(A, c) depends linearly on c and gently on A, solving c_0(A) where c3(A, c_0) = 0
-    // (or fixing c = cubic_cancel_c_at_a2 inside the inner pitchfork basin r <= 2.5 * r_pred)
-    // tracks the genuine local pitchfork minimum |u_*(A)| = sqrt(-m_u^2(A) / (2 c4)) ~ (2 - A)^{1/2}
-    // with exact logarithmic sensitivity d log|u_*| / d log|A - 2| -> 0.5!
+    // Supercritical pitchfork sweep at cubic-canceled (m = 0, n = 0, c = c_0) crossing A_crit = 2:
+    // At c = c_0, the O(u^2) term of D_tau W cancels identically, reducing V_F near u = 0 to
+    //   V_F(u) = phi(omega)^{-3} [ -(1 + delta) - 3 delta |u|^2 + 3 |u|^4 + O(|u|^6) ]
+    // with exact pitchfork branch |u_*(delta)| = sqrt(delta / 2) and log sensitivity 1/2!
     let deltas: &[f64] = if smoke {
-        &[1e-4, 1e-3, 1e-2, 5e-2]
+        &[1e-6, 1e-5, 1e-4, 3e-4]
     } else {
-        &[1e-5, 3e-5, 1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 3e-2, 5e-2]
+        &[1e-6, 3e-6, 1e-5, 3e-5, 1e-4, 2e-4, 3e-4]
     };
     let mut uplift_pitchfork_sweep_c_cancel: Vec<BifurcationSweepPoint> = Vec::new();
     for &delta in deltas {
         let a_val = 2.0 - delta;
-        let (_, m_u_sq, c3_abs, c4, _) =
-            extract_z3_normal_form_at_omega(1, 0, cubic_cancel_c_at_a2, a_val);
+        // Re-solve exact c_0(A) at each A so c_3(A, c_0(A)) = 0 identically along the pitchfork curve
+        let (_, _, c3_0, _, _, _) = extract_z3_normal_form_signed(0, 0, 0.0, a_val);
+        let (_, _, c3_1, _, _, _) = extract_z3_normal_form_signed(0, 0, 1.0, a_val);
+        let c_opt = -c3_0 / (c3_1 - c3_0);
+        let (_, m_u_sq, c3_abs, c4, _) = extract_z3_normal_form_at_omega(0, 0, c_opt, a_val);
         let r_pred = if c4 > 0.0 && m_u_sq < 0.0 {
             (-m_u_sq / (2.0 * c4)).sqrt()
         } else {
-            0.02
+            0.01
         };
-        let r_cap = (2.2 * r_pred).min(0.055);
-        let (u_star, v_star) =
-            find_local_minimum_near_omega(1, 0, cubic_cancel_c_at_a2, a_val, r_cap);
+        let r_cap = (1.8 * r_pred).min(0.03);
+        let (u_star, v_star) = find_local_minimum_near_omega(0, 0, c_opt, a_val, r_cap);
         let tau_star = tau_from_poincare_u(u_star);
         let r_star = u_star.norm();
-        // Verify u_star is strictly in the interior of the pitchfork basin (not stuck on r_cap)
         assert!(
             r_star < 0.95 * r_cap,
-            "pitchfork minimum hit cap r_cap={r_cap} at delta={delta} (r_star={r_star})"
+            "pitchfork minimum hit cap r_cap={r_cap} at delta={delta} (r_star={r_star}, c4={c4}, m_u_sq={m_u_sq})"
         );
         let tuning_ratio = if c4 > 0.0 && r_star > 0.0 {
             m_u_sq.abs() / (2.0 * c4 * r_star * r_star)

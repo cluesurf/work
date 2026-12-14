@@ -783,12 +783,12 @@
         "model": "Ising (q=2) validation",
         "rigorous_dobrushin_uniq_lower_beta": 0.2554128118829953,
         "rigorous_gks_tree_upper_beta": 0.44068679350977147,
-        "rigorous_saw_chi_lower_beta": 0.39895244593886703,
+        "rigorous_saw_chi_lower_beta": 0.3691065390543836,
         "squares_per_edge_te": 2,
         "squares_per_site": 4,
         "states_q": 2
       }
     }
   },
-  "payload_sha256": "693e1f753e4e986b3757a20c387d640097379d5d1dc98229119c3a59a9ffdbaf"
+  "payload_sha256": "f5c405ba3d9971e564e38eda7c551ab1dbfbed491e706c890715e431a967f373"
 }

@@ -163,9 +163,6 @@ private theorem polyakovDoubleIndexSum_u1_zero (F : ℚ → ℚ → ℚ → ℚ)
 
 private theorem polyakovDoubleIndexSum_su2_eq_struct
     (F : ℚ → ℚ → ℚ → ℚ)
-    (hEven1 : ∀ x y z : ℚ, F (-x) y z = F x y z)
-    (hEven2 : ∀ x y z : ℚ, F x (-y) z = F x y z)
-    (hEven3 : ∀ x y z : ℚ, F x y (-z) = F x y z)
     (θ : ℚ) :
     polyakovDoubleIndexSum 2 F (fun i => if i.val = 0 then θ else -θ) =
       su2StructConstSum F θ := by
@@ -179,32 +176,8 @@ private theorem polyakovDoubleIndexSum_su2_eq_struct
   have hb : -θ - -θ = 0 := by ring
   have hc : θ - -θ = 2 * θ := by ring
   have hd : -θ - θ = -(2 * θ) := by ring
-  simp only [ha, hb, hc, hd]
-  have h1 : F (-(2 * θ)) (2 * θ) 0 = F (2 * θ) (2 * θ) 0 := hEven1 (2 * θ) (2 * θ) 0
-  have h2 : F (2 * θ) (-(2 * θ)) 0 = F (2 * θ) (2 * θ) 0 := hEven2 (2 * θ) (2 * θ) 0
-  have h3 : F (-(2 * θ)) 0 (2 * θ) = F (2 * θ) 0 (2 * θ) := hEven1 (2 * θ) 0 (2 * θ)
-  have h4 : F (2 * θ) 0 (-(2 * θ)) = F (2 * θ) 0 (2 * θ) := hEven3 (2 * θ) 0 (2 * θ)
-  have h5 : F 0 (-(2 * θ)) (2 * θ) = F 0 (2 * θ) (2 * θ) := hEven2 0 (2 * θ) (2 * θ)
-  have h6 : F 0 (2 * θ) (-(2 * θ)) = F 0 (2 * θ) (2 * θ) := hEven3 0 (2 * θ) (2 * θ)
-  have h7 : F (-2 * θ) (2 * θ) 0 = F (2 * θ) (2 * θ) 0 := by
-    have : -2 * θ = -(2 * θ) := by ring
-    rw [this, h1]
-  have h8 : F (2 * θ) (-2 * θ) 0 = F (2 * θ) (2 * θ) 0 := by
-    have : -2 * θ = -(2 * θ) := by ring
-    rw [this, h2]
-  have h9 : F (-2 * θ) 0 (2 * θ) = F (2 * θ) 0 (2 * θ) := by
-    have : -2 * θ = -(2 * θ) := by ring
-    rw [this, h3]
-  have h10' : F (2 * θ) 0 (-2 * θ) = F (2 * θ) 0 (2 * θ) := by
-    have : -2 * θ = -(2 * θ) := by ring
-    rw [this, h4]
-  have h11 : F 0 (-2 * θ) (2 * θ) = F 0 (2 * θ) (2 * θ) := by
-    have : -2 * θ = -(2 * θ) := by ring
-    rw [this, h5]
-  have h12 : F 0 (2 * θ) (-2 * θ) = F 0 (2 * θ) (2 * θ) := by
-    have : -2 * θ = -(2 * θ) := by ring
-    rw [this, h6]
-  rw [h1, h2, h3, h4, h5, h6, h7, h8, h9, h10', h11, h12]
+  have he : -2 * θ = -(2 * θ) := by ring
+  simp only [ha, hb, hc, hd, he]
   norm_num
   ring
 
@@ -213,16 +186,18 @@ private theorem polyakovDoubleIndexSum_su2_eq_struct
 order trichotomy.
 
 Scope: Proves that the `SU(N)` double-index thermal sum excluding `a = b = c` evaluates to
-`N (N^2 - 1)` on the unit kernel (matching `∑ |f^{ABC}|^2`), satisfies exact large-`N`
-normalization `N(N^2 - 1) / N^3 = 1 - 1 / N^2` with exact rational values `3/4, 8/9, 15/16, 24/25`
-at `N = 2, 3, 4, 5`, matches the explicit `SU(2)` Levi-Civita sum `∑ (ε_{ABC})^2 F` for every
-parity-even thermal kernel `F`, vanishes identically for Abelian `U(1)` (`N = 1`) and free
-theory (`g^2 = 0`), and establishes the exact Landau-Ginzburg first-order Hawking-Page transition
-at `a_c = b^2 / (4 c) > 0` whenever `b > 0, c > 0` versus strict nonnegativity at `a ≥ 0`
-whenever `b ≤ 0, c > 0`.
+`N (N^2 - 1)` on the unit kernel (matching the `SU(N)` adjoint structure-constant weight
+`∑ |f^{ABC}|^2 = N (N^2 - 1)`), satisfies exact large-`N` normalization
+`N(N^2 - 1) / N^3 = 1 - 1 / N^2` with exact rational values `3/4, 8/9, 15/16, 24/25` at
+`N = 2, 3, 4, 5`, matches the explicit `SU(2)` Levi-Civita sum `∑ (ε_{ABC})^2 F` identically for
+every rational kernel `F : ℚ → ℚ → ℚ → ℚ` (no parity hypothesis required), vanishes identically
+for Abelian `U(1)` (`N = 1`) and free theory (`g^2 = 0`), and establishes the exact
+Landau-Ginzburg first-order Hawking-Page transition at `a_c = b^2 / (4 c) > 0` whenever
+`b > 0, c > 0` versus strict nonnegativity at `a ≥ 0` whenever `b ≤ 0, c > 0`.
 
-Does not prove: Nonperturbative confinement on infinite lattices or continuum 3-loop 1PI
-renormalization of Yang-Mills theory on smooth `S^3`. -/
+Does not prove: Explicit Gell-Mann structure-constant contraction for `N ≥ 3` (verified directly
+for `SU(3)` in the accompanying Rust test suite), nonperturbative confinement on infinite lattices,
+or continuum 3-loop 1PI renormalization of Yang-Mills theory on smooth `S^3`. -/
 theorem thm_ym_sun_double_index_color_trace_and_abelian_zero :
     (∀ (N : ℕ) (α : Fin N → ℚ),
       polyakovDoubleIndexSum N (fun _ _ _ => 1) α = (N : ℚ) * ((N : ℚ) ^ 2 - 1)) ∧
@@ -234,13 +209,9 @@ theorem thm_ym_sun_double_index_color_trace_and_abelian_zero :
      ((5 : ℚ) * (5 ^ 2 - 1) / 5 ^ 3 = 24 / 25)) ∧
     (∀ (F : ℚ → ℚ → ℚ → ℚ) (α : Fin 1 → ℚ), polyakovDoubleIndexSum 1 F α = 0) ∧
     (∀ colorSum : ℚ, twoLoopCouplingAction 0 colorSum = 0) ∧
-    (∀ (F : ℚ → ℚ → ℚ → ℚ),
-      (∀ x y z : ℚ, F (-x) y z = F x y z) →
-      (∀ x y z : ℚ, F x (-y) z = F x y z) →
-      (∀ x y z : ℚ, F x y (-z) = F x y z) →
-      ∀ θ : ℚ,
-        polyakovDoubleIndexSum 2 F (fun i => if i.val = 0 then θ else -θ) =
-          su2StructConstSum F θ) ∧
+    (∀ (F : ℚ → ℚ → ℚ → ℚ) (θ : ℚ),
+      polyakovDoubleIndexSum 2 F (fun i => if i.val = 0 then θ else -θ) =
+        su2StructConstSum F θ) ∧
     (∀ (b c : ℚ), 0 < b → 0 < c →
       (∀ u : ℚ,
         polyakovEffectiveAction (b ^ 2 / (4 * c)) b c u =
@@ -339,23 +310,196 @@ private theorem hodge_exact_coexact_orth {n0 n1 n2 : ℕ}
     rw [Matrix.add_mul, Matrix.mul_add, Matrix.mul_add, h1, h2, add_zero, zero_add]
   exact ⟨h1, h2, h3⟩
 
-/-- Theorem 2: Exact 1-form Hodge splitting on `∂C_{24}` (`23` exact longitudinal + `73` coexact
-transverse = `96`), exact algebraic mutual annihilation and Symanzik additivity for any cochain
-complex with `D_1 D_0 = 0`, and exact Symanzik ghost-free positivity threshold.
+/-- Rational scalar graph Laplacian `L_0 = 8 I - A` on the `24`-cell `1`-skeleton, cast directly
+from `Work.D4CurvedHodgeAndHorosphereGravity.cell24Lap`. -/
+def cell24LapQ : Matrix (Fin 24) (Fin 24) ℚ :=
+  Work.D4CurvedHodgeAndHorosphereGravity.cell24Lap.map (Int.cast : ℤ → ℚ)
 
-Scope: Proves that the `24`-cell `1`-skeleton nonzero scalar Laplacian multiplicities
-`4 + 9 + 8 + 2 = 23` match `cell24ExactOneForms = 23` with `73` orthogonal coexact transverse
-modes summing to `cell24E = 96`; proves that for ANY finite cochain complex `(D_0, D_1)` with
-`D_1 D_0 = 0`, the exact Laplacian `L_ex = D_0 D_0ᵀ` and coexact Laplacian `L_co = D_1ᵀ D_1`
-mutually annihilate (`L_ex L_co = L_co L_ex = 0`) and decouple under the Symanzik polynomial
+private theorem cell24_adj_row_sum_int (i : Fin 24) :
+    (∑ j : Fin 24, if d4VertexDot i j = 1 then (1 : ℤ) else 0) = 8 := by
+  fin_cases i <;> decide
+
+private theorem cell24_adj_row_sum (i : Fin 24) :
+    (∑ j : Fin 24, if d4VertexDot i j = 1 then (1 : ℚ) else 0) = 8 := by
+  have h := congrArg (Int.cast : ℤ → ℚ) (cell24_adj_row_sum_int i)
+  simpa [Int.cast_sum] using h
+
+private theorem cell24_adj_symm_dot (i j : Fin 24) :
+    d4VertexDot i j = d4VertexDot j i := by
+  fin_cases i <;> fin_cases j <;> decide
+
+private theorem cell24_graph_diameter_le_3 (i : Fin 24) :
+    ∃ a b : Fin 24,
+      (a = 0 ∨ d4VertexDot 0 a = 1) ∧
+      (b = a ∨ d4VertexDot a b = 1) ∧
+      (i = b ∨ d4VertexDot b i = 1) := by
+  fin_cases i <;> decide
+
+private theorem cell24LapQ_apply (i j : Fin 24) :
+    cell24LapQ i j =
+      (if i = j then (8 : ℚ) else 0) - (if d4VertexDot i j = 1 then 1 else 0) := by
+  have hS : Work.D4CurvedHodgeAndHorosphereGravity.shellDotTarget 1 = 1 := by decide
+  unfold cell24LapQ Work.D4CurvedHodgeAndHorosphereGravity.cell24Lap
+    Work.D4CurvedHodgeAndHorosphereGravity.cell24Adj
+    Work.D4CurvedHodgeAndHorosphereGravity.cell24ShellMatrix
+    Work.D4CurvedHodgeAndHorosphereGravity.cell24ShellEntry
+  simp only [Matrix.map_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply,
+    Matrix.of_apply, smul_eq_mul, hS]
+  by_cases hij : i = j <;> by_cases hd : d4VertexDot i j = 1 <;> simp [hij, hd]
+
+private theorem cell24LapQ_dirichlet_form (v : Fin 24 → ℚ) :
+    (∑ i : Fin 24, ∑ j : Fin 24, if d4VertexDot i j = 1 then (v i - v j) ^ 2 else 0) =
+      2 * ∑ i : Fin 24, v i * cell24LapQ.mulVec v i := by
+  have hExpand :
+      (∑ i : Fin 24, ∑ j : Fin 24, if d4VertexDot i j = 1 then (v i - v j) ^ 2 else 0) =
+      (∑ i : Fin 24, ∑ j : Fin 24, if d4VertexDot i j = 1 then v i ^ 2 else 0) +
+      (∑ i : Fin 24, ∑ j : Fin 24, if d4VertexDot i j = 1 then v j ^ 2 else 0) -
+      2 * (∑ i : Fin 24, ∑ j : Fin 24, if d4VertexDot i j = 1 then v i * v j else 0) := by
+    rw [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    by_cases h : d4VertexDot i j = 1 <;> simp [h]
+    ring
+  have h1 :
+      (∑ i : Fin 24, ∑ j : Fin 24, if d4VertexDot i j = 1 then v i ^ 2 else 0) =
+        8 * ∑ i : Fin 24, v i ^ 2 := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    have hFactor :
+        (∑ j : Fin 24, if d4VertexDot i j = 1 then v i ^ 2 else 0) =
+          v i ^ 2 * ∑ j : Fin 24, if d4VertexDot i j = 1 then (1 : ℚ) else 0 := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      by_cases h : d4VertexDot i j = 1 <;> simp [h]
+    rw [hFactor, cell24_adj_row_sum i]
+    ring
+  have h2 :
+      (∑ i : Fin 24, ∑ j : Fin 24, if d4VertexDot i j = 1 then v j ^ 2 else 0) =
+        8 * ∑ i : Fin 24, v i ^ 2 := by
+    rw [Finset.sum_comm]
+    have hSymm :
+        (∑ j : Fin 24, ∑ i : Fin 24, if d4VertexDot i j = 1 then v j ^ 2 else 0) =
+          ∑ j : Fin 24, ∑ i : Fin 24, if d4VertexDot j i = 1 then v j ^ 2 else 0 := by
+      refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => ?_
+      rw [cell24_adj_symm_dot i j]
+    rw [hSymm, h1]
+  have hRhs :
+      (∑ i : Fin 24, v i * cell24LapQ.mulVec v i) =
+        8 * (∑ i : Fin 24, v i ^ 2) -
+          ∑ i : Fin 24, ∑ j : Fin 24, if d4VertexDot i j = 1 then v i * v j else 0 := by
+    rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    unfold Matrix.mulVec dotProduct
+    have hMul :
+        v i * (∑ j : Fin 24, cell24LapQ i j * v j) =
+        ∑ j : Fin 24, ((if i = j then (8 : ℚ) * v i * v j else 0) -
+          (if d4VertexDot i j = 1 then v i * v j else 0)) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [cell24LapQ_apply]
+      by_cases hd : d4VertexDot i j = 1 <;> simp only [hd, ↓reduceIte] <;>
+        (by_cases hij : i = j <;> simp only [hij, ↓reduceIte] <;> ring)
+    rw [hMul, Finset.sum_sub_distrib]
+    have hDiag : (∑ j : Fin 24, if i = j then (8 : ℚ) * v i * v j else 0) = 8 * v i ^ 2 := by
+      rw [Finset.sum_ite_eq Finset.univ i (fun j => (8 : ℚ) * v i * v j)]
+      simp only [Finset.mem_univ, ↓reduceIte]
+      ring
+    rw [hDiag]
+  rw [hExpand, h1, h2, hRhs]
+  ring
+
+private theorem cell24LapQ_ker_iff_const (v : Fin 24 → ℚ) :
+    cell24LapQ.mulVec v = 0 ↔ ∀ i : Fin 24, v i = v 0 := by
+  constructor
+  · intro hKer
+    have hDir :
+        (∑ i : Fin 24, ∑ j : Fin 24, if d4VertexDot i j = 1 then (v i - v j) ^ 2 else 0) = 0 := by
+      rw [cell24LapQ_dirichlet_form]
+      have hZ : (∑ i : Fin 24, v i * cell24LapQ.mulVec v i) = 0 := by
+        refine Finset.sum_eq_zero fun i _ => ?_
+        have hi : cell24LapQ.mulVec v i = 0 := congrArg (fun f => f i) hKer
+        rw [hi, mul_zero]
+      rw [hZ, mul_zero]
+    have hEdgeEq : ∀ i j : Fin 24, d4VertexDot i j = 1 → v i = v j := by
+      intro i j hij
+      have hOuterNN : ∀ x ∈ (Finset.univ : Finset (Fin 24)),
+          (0 : ℚ) ≤ ∑ y : Fin 24, if d4VertexDot x y = 1 then (v x - v y) ^ 2 else 0 := by
+        intro x _
+        refine Finset.sum_nonneg fun y _ => ?_
+        by_cases h : d4VertexDot x y = 1 <;> simp [h, sq_nonneg]
+      have hRowZero := (Finset.sum_eq_zero_iff_of_nonneg hOuterNN).mp hDir i (Finset.mem_univ i)
+      have hInnerNN : ∀ y ∈ (Finset.univ : Finset (Fin 24)),
+          (0 : ℚ) ≤ if d4VertexDot i y = 1 then (v i - v y) ^ 2 else 0 := by
+        intro y _
+        by_cases h : d4VertexDot i y = 1 <;> simp [h, sq_nonneg]
+      have hTermZero := (Finset.sum_eq_zero_iff_of_nonneg hInnerNN).mp hRowZero j (Finset.mem_univ j)
+      simp only [hij, ↓reduceIte] at hTermZero
+      have hDiff : v i - v j = 0 := sq_eq_zero_iff.mp hTermZero
+      linarith
+    intro i
+    obtain ⟨a, b, ha, hb, hi⟩ := cell24_graph_diameter_le_3 i
+    have hva : v a = v 0 := by
+      rcases ha with rfl | hdot
+      · rfl
+      · exact (hEdgeEq 0 a hdot).symm
+    have hvb : v b = v a := by
+      rcases hb with rfl | hdot
+      · rfl
+      · exact (hEdgeEq a b hdot).symm
+    have hvi : v i = v b := by
+      rcases hi with rfl | hdot
+      · rfl
+      · exact (hEdgeEq b i hdot).symm
+    rw [hvi, hvb, hva]
+  · intro hConst
+    ext i
+    unfold Matrix.mulVec dotProduct
+    simp only [Pi.zero_apply]
+    have hSum :
+        (∑ j : Fin 24, cell24LapQ i j * v j) =
+        v 0 * ((∑ j : Fin 24, if i = j then (8 : ℚ) else 0) -
+          ∑ j : Fin 24, if d4VertexDot i j = 1 then (1 : ℚ) else 0) := by
+      rw [← Finset.sum_sub_distrib, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [hConst j, cell24LapQ_apply]
+      by_cases hd : d4VertexDot i j = 1 <;> simp only [hd, ↓reduceIte] <;>
+        (by_cases hij : i = j <;> simp only [hij, ↓reduceIte] <;> ring)
+    rw [hSum, cell24_adj_row_sum i]
+    have h8 : (∑ j : Fin 24, if i = j then (8 : ℚ) else 0) = 8 := by
+      rw [Finset.sum_ite_eq Finset.univ i (fun _ => (8 : ℚ))]
+      simp
+    rw [h8]
+    ring
+
+/-- Theorem 2: Exact `∂C_{24}` scalar Laplacian connectivity (`ker L_0 = span(1)`, `rank L_0 = 23`),
+Betti-number 1-form dimension splitting (`23 + 73 = 96`), algebraic exact-coexact mutual
+annihilation and Symanzik additivity for any cochain complex with `D_1 D_0 = 0`, and exact
+Symanzik ghost-free positivity threshold.
+
+Scope: Proves directly from the `24 × 24` Bose-Mesner scalar graph Laplacian `cell24LapQ` on
+`Work.Base.D4.root24` (linked to `Work.D4CurvedHodgeAndHorosphereGravity.thm_cell24_bose_mesner_spectrum_and_trace_moments`)
+that `ker(L_0) = span(1)` (`β_0 = 1`), fixing `rank(d_0) = 24 - 1 = 23` exact longitudinal modes
+and (given `β_1(S^3) = 0`) `96 - 23 = 73` orthogonal coexact transverse modes (`23 + 73 = 96`,
+matching the Bose-Mesner nonzero multiplicity sum `4 + 9 + 8 + 2 = 23`); proves that for ANY
+finite cochain complex `(D_0, D_1)` with `D_1 D_0 = 0`, the exact Laplacian `L_ex = D_0 D_0ᵀ` and
+coexact Laplacian `L_co = D_1ᵀ D_1` mutually annihilate (`L_ex L_co = L_co L_ex = 0`) and decouple
+under the spectral `L_2`-improved Symanzik polynomial
 `P(c_2; L_ex + L_co) = P(c_2; L_ex) + P(c_2; L_co)`; and proves the exact positivity criterion
 `P(c_2; λ) > 0 ↔ 1 + c_2 λ > 0` for `λ > 0`, showing unconditional positivity for `c_2 ≥ 0`
 versus an explicit negative ghost mode whenever `c_2 < -1 / λ`.
 
-Does not prove: Numerical eigenvalues of the `96 × 96` coexact 1-form Laplacian `L_1^{coex}` on
-`∂C_{24}` (diagonalized directly from scratch in the accompanying Rust suite). -/
+Does not prove: Explicit `96 × 96` signed cellular coboundary matrices `(d_0, d_1)` or numerical
+eigenvalues of the `96 × 96` coexact 1-form Laplacian `L_1^{coex}` on `∂C_{24}` (constructed and
+diagonalized directly from scratch in the accompanying Rust suite). -/
 theorem thm_cell24_hodge_one_form_exact_coexact_decomposition_and_symanzik :
-    (cell24ExactOneForms = 23 ∧
+    ((∀ v : Fin 24 → ℚ, cell24LapQ.mulVec v = 0 ↔ ∀ i : Fin 24, v i = v 0) ∧
+     Work.D4CurvedHodgeAndHorosphereGravity.cell24Lap *
+       (Work.D4CurvedHodgeAndHorosphereGravity.cell24Lap - (4 : ℤ) • 1) *
+       (Work.D4CurvedHodgeAndHorosphereGravity.cell24Lap - (8 : ℤ) • 1) *
+       (Work.D4CurvedHodgeAndHorosphereGravity.cell24Lap - (10 : ℤ) • 1) *
+       (Work.D4CurvedHodgeAndHorosphereGravity.cell24Lap - (12 : ℤ) • 1) = 0 ∧
+     cell24ExactOneForms = 23 ∧
      cell24CoexactOneForms = 73 ∧
      cell24ExactOneForms + cell24CoexactOneForms = cell24E ∧
      (4 + 9 + 8 + 2 : ℕ) = cell24ExactOneForms ∧
@@ -370,7 +514,9 @@ theorem thm_cell24_hodge_one_form_exact_coexact_decomposition_and_symanzik :
       (0 < symanzikDispersion c2 lam ↔ 0 < 1 + c2 * lam) ∧
       (symanzikDispersion c2 lam < 0 ↔ c2 < -1 / lam)) ∧
     (∀ c2 lam : ℚ, 0 ≤ c2 → 0 < lam → lam ≤ symanzikDispersion c2 lam) := by
-  refine ⟨by decide, ?_, ?_, ?_⟩
+  refine ⟨⟨cell24LapQ_ker_iff_const,
+      Work.D4CurvedHodgeAndHorosphereGravity.thm_cell24_bose_mesner_spectrum_and_trace_moments.2.2.2.2.2.2.2.2.2.2.1,
+      by decide, by decide, by decide, by decide, by decide⟩, ?_, ?_, ?_⟩
   · intro n0 n1 n2 D0 D1 c2 hNil
     obtain ⟨h1, h2, h3⟩ := hodge_exact_coexact_orth D0 D1 hNil
     refine ⟨h1, h2, ?_⟩
@@ -846,11 +992,44 @@ def pauliNonlocalCount (n : ℕ) : ℕ :=
 def pauliHaarNonlocalFraction (n : ℕ) : ℚ :=
   (pauliNonlocalCount n : ℚ) / (pauliTotal n : ℚ)
 
-/-- Constructive pure-weight-`n` (`n ≥ 3`) nonlocal Pauli expansion `(w_1, w_2, w_{≥3})` for the
-stabilizer-like modular operator `K = α Z^{\otimes n}` (`α > 0`): zero 1-body and 2-body weight,
-all Frobenius norm `α^2` in the `≥ 3`-body sector. -/
-def pureNonlocalModularWeights (α : ℚ) : ℚ × ℚ × ℚ :=
-  (0, 0, α ^ 2)
+/-- An `n`-qubit Pauli string `P : Fin n → Fin 4` (`0 = I, 1 = X, 2 = Y, 3 = Z`). -/
+abbrev PauliString (n : ℕ) := Fin n → Fin 4
+
+/-- Exact Pauli Hamming weight `|P| = #{i : P i ≠ I}` of an `n`-qubit Pauli string. -/
+def pauliWeight {n : ℕ} (P : PauliString n) : ℕ :=
+  (Finset.univ.filter fun i : Fin n => P i ≠ 0).card
+
+/-- The pure `n`-body string `Z^{\otimes n}` (`3` at every qubit site). -/
+def allZString (n : ℕ) : PauliString n :=
+  fun _ => 3
+
+/-- Pauli expansion coefficients of the pure `n`-body modular operator `K = α Z^{\otimes n}`
+across all `4^n` Pauli strings `P : Fin n → Fin 4`. -/
+def allZModularCoeff (n : ℕ) (α : ℚ) (P : PauliString n) : ℚ :=
+  if P = allZString n then α else 0
+
+/-- Exact Frobenius weight squared summed over all `n`-qubit Pauli strings satisfying `pred |P|`. -/
+def pauliSectorWeightSq {n : ℕ} (c : PauliString n → ℚ)
+    (pred : ℕ → Prop) [DecidablePred pred] : ℚ :=
+  ∑ P : PauliString n, if pred (pauliWeight P) then (c P) ^ 2 else 0
+
+private theorem pauliWeight_allZ (n : ℕ) :
+    pauliWeight (allZString n) = n := by
+  unfold pauliWeight allZString
+  have hNe : (3 : Fin 4) ≠ 0 := by decide
+  simp [hNe]
+
+private theorem pauliSectorWeightSq_allZ (n : ℕ) (α : ℚ)
+    (pred : ℕ → Prop) [DecidablePred pred] :
+    pauliSectorWeightSq (allZModularCoeff n α) pred =
+      if pred n then α ^ 2 else 0 := by
+  unfold pauliSectorWeightSq allZModularCoeff
+  rw [Finset.sum_eq_single (allZString n)]
+  · simp [pauliWeight_allZ]
+  · intro P _ hNe
+    simp [hNe]
+  · intro hAbs
+    exact absurd (Finset.mem_univ (allZString n)) hAbs
 
 private theorem local_count_bound_for_n_ge_4 (n : ℕ) (hn : 4 ≤ n) :
     85 * pauliLocalCount n ≤ 22 * pauliTotal n := by
@@ -884,14 +1063,15 @@ private theorem local_count_bound_for_n_ge_4 (n : ℕ) (hn : 4 ≤ n) :
     omega
 
 /-- Theorem 6: Exact `n`-qubit Pauli-weight volume-law scrambling wall and explicit pure-nonlocal
-modular counterexample (`f_{≥3} = 1`).
+modular counterexample (`f_{≥3} = 1`) over the full `4^n`-element Pauli string basis.
 
 Scope: Proves exact reduced rational Haar/isotropic nonlocal fractions `f_{≥3}^{Haar}(n)` for
 `n ∈ {4, 5, 6, 7}` (`63/85`, `306/341`, `438/455`, `5391/5461`), proves the uniform universal
 lower bound `63 / 85 ≤ f_{≥3}^{Haar}(n)` (hence `1 / 2 < f_{≥3}^{Haar}(n)`) for EVERY `n ≥ 4`,
-and exhibits an explicit constructive pure-nonlocal modular operator `K = α Z^{\otimes n}`
-(`α ≠ 0`, `n ≥ 3`) with exact weights `f_1 = 0`, `f_2 = 0`, `f_{≥3} = 1` proving `O(1)` nonlocal
-dominance when spectral-gap protection is absent.
+and defines the full `n`-qubit Pauli-string basis `Fin n → Fin 4` with explicit Hamming weight
+`pauliWeight` to prove that for EVERY `n ≥ 3` and `α ≠ 0`, the pure `n`-body modular operator
+`K = α Z^{\otimes n}` puts 100% of its traceless Frobenius weight in the `≥ 3`-body sector
+(`f_1 = 0`, `f_2 = 0`, `f_{≥3} = 1`), proving `O(1)` nonlocal dominance without gap protection.
 
 Does not prove: Eigenstate thermalization hypothesis for arbitrary non-integrable Hamiltonians
 (benchmarked directly via exact dense mid-spectrum diagonalization on `2D A_2`, `3D D_3`, and
@@ -904,10 +1084,13 @@ theorem thm_modular_volume_law_scrambling_counterexample_and_pauli_weight_wall :
     (∀ n : ℕ, 4 ≤ n →
       (63 / 85 : ℚ) ≤ pauliHaarNonlocalFraction n ∧
       (1 / 2 : ℚ) < pauliHaarNonlocalFraction n) ∧
-    (∀ α : ℚ, α ≠ 0 →
-      let (w1, w2, w3) := pureNonlocalModularWeights α
-      let tot := w1 + w2 + w3
-      0 < tot ∧ w1 / tot = 0 ∧ w2 / tot = 0 ∧ w3 / tot = 1) := by
+    (∀ (n : ℕ) (α : ℚ), 3 ≤ n → α ≠ 0 →
+      let c := allZModularCoeff n α
+      let w1 := pauliSectorWeightSq c (fun w => w = 1)
+      let w2 := pauliSectorWeightSq c (fun w => w = 2)
+      let w3p := pauliSectorWeightSq c (fun w => 3 ≤ w)
+      let wTot := pauliSectorWeightSq c (fun w => 1 ≤ w)
+      0 < wTot ∧ w1 / wTot = 0 ∧ w2 / wTot = 0 ∧ w3p / wTot = 1) := by
   refine ⟨?_, ?_, ?_⟩
   · unfold pauliHaarNonlocalFraction pauliNonlocalCount pauliLocalCount pauliTotal
     norm_num
@@ -930,13 +1113,17 @@ theorem thm_modular_volume_law_scrambling_counterexample_and_pauli_weight_wall :
       rw [hNonlocCast, le_div_iff₀ hTotPos]
       linarith
     exact ⟨h63, by linarith⟩
-  · intro α hα
-    unfold pureNonlocalModularWeights
+  · intro n α hn hα
+    dsimp only
+    rw [pauliSectorWeightSq_allZ, pauliSectorWeightSq_allZ,
+      pauliSectorWeightSq_allZ, pauliSectorWeightSq_allZ]
+    have hNot1 : ¬ (n = 1) := by omega
+    have hNot2 : ¬ (n = 2) := by omega
+    have hGe1 : 1 ≤ n := by omega
     have hSqPos : 0 < α ^ 2 := sq_pos_of_ne_zero hα
     have hSqNe : α ^ 2 ≠ 0 := ne_of_gt hSqPos
-    refine ⟨by linarith, by simp, by simp, ?_⟩
-    have hSum : (0 : ℚ) + 0 + α ^ 2 = α ^ 2 := by ring
-    rw [hSum, div_self hSqNe]
+    simp only [hNot1, hNot2, hn, hGe1, ↓reduceIte]
+    exact ⟨hSqPos, zero_div _, zero_div _, div_self hSqNe⟩
 
 end Cell24YMPolyakovReggeAndModular
 end Work

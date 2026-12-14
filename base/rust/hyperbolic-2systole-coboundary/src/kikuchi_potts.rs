@@ -279,9 +279,9 @@ fn perron_eigenvalue_power(m: &DMatrix<f64>) -> f64 {
     lambda
 }
 
-/// Builds the exact 6-cycle-avoiding transfer matrix on `{3,4,3,4}` (refining `T_no4` by tracking
-/// 3-clique prefixes `(a, b, c)` where `a, b, c` are mutually commuting, so simple 6-cycles
-/// `a b c a b c` and `a b c b a c` on the 96 3-cubes are also excluded!).
+/// Builds an 8-state transfer matrix on `{3,4,3,4}` refining `T_no4` by tracking 3-clique
+/// prefixes `(a, b, c)` where `{a, b, c}` mutually commute, excluding all `192` simple 4-cycles
+/// plus the `1,152` 3-cube 6-cycles of forms `a b c a b c` (`576`) and `a b c b a c` (`576`).
 fn build_t_no4_6(comm: &[[bool; 24]; 24]) -> f64 {
     // Every directed 2-step pair (a, b) with b != a has 1 of 2 orbits under W(F_4):
     //   O: comm[a][b] = true (8 choices)
@@ -305,9 +305,9 @@ fn build_t_no4_6(comm: &[[bool; 24]; 24]) -> f64 {
     let k_tri = tri_per_edge.expect("commuting edge exists");
     assert_eq!(k_tri, 3, "Each orthogonal pair lies in exactly 3 triangles (3-cliques)");
 
-    // Build exact 8-state deterministic Markov/transfer automaton over canonical recent-step patterns
-    // that forbids backtracking, 4-cycles (a,b,a,b), and all 3-cube simple 6-cycles
-    // (a,b,c,a,b,c) and (a,b,c,b,a,c) where {a,b,c} is a 3-clique!
+    // Build an 8-state deterministic Markov/transfer automaton over canonical recent-step patterns
+    // that forbids backtracking, all 192 simple 4-cycles (a,b,a,b), and the 1,152 3-cube simple
+    // 6-cycles of forms (a,b,c,a,b,c) (576) and (a,b,c,b,a,c) (576) where {a,b,c} is a 3-clique.
     // States:
     // 0: N (last 2 steps non-commuting)
     // 1: O (last 2 steps commuting (a,b), not extending a 3-clique or 4-cycle danger)
@@ -1228,6 +1228,12 @@ pub fn run_kikuchi_potts_audit() -> KikuchiPottsReport {
 
     // 1. Validation benchmark on 2D square lattice Z^2 (z = 4, t_e = 2):
     // Kikuchi (1951) classic square-cluster CVM gives beta_c^{CVM}(Z^2) = 0.4122577... (vs Bethe 0.346574, exact Onsager 0.440687).
+    // Rigorous SAW lower bound from the exact 4-cycle-avoiding transfer matrix on Z^2:
+    //   N (parallel last 2 steps): 1 parallel -> N, 2 orthogonal -> O
+    //   O (orthogonal pair (+e_i, +e_j)): 1 parallel -> N, 1 orthogonal -> O, 1 anti-parallel (-e_i) -> D
+    //   D ((+e_i, +e_j, -e_i), -e_j forbidden): 1 parallel -> N, 1 orthogonal -> O
+    let t_no4_z2 = DMatrix::from_row_slice(3, 3, &[1.0, 2.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0]);
+    let mu_saw_z2_upper = perron_eigenvalue_power(&t_no4_z2);
     let (z2_cvm_bc, z2_res) = find_kikuchi_ising_beta_c(4, 2, 0.34, 0.45);
     let z2_bethe = (1.0 / 3.0_f64).atanh();
     let z2_ising_kikuchi_validation = SpinCriticalAudit {
@@ -1245,7 +1251,7 @@ pub fn run_kikuchi_potts_audit() -> KikuchiPottsReport {
         kikuchi_cvm_is_rigorous_bound: false,
         kikuchi_cvm_max_consistency_residual: z2_res,
         rigorous_dobrushin_uniq_lower_beta: (1.0 / 4.0_f64).atanh(),
-        rigorous_saw_chi_lower_beta: (1.0 / 2.63815853_f64).atanh(),
+        rigorous_saw_chi_lower_beta: (1.0 / mu_saw_z2_upper).atanh(),
         rigorous_gks_tree_upper_beta: 0.5 * (1.0 + 2.0_f64.sqrt()).ln(), // Onsager exact
         cvm_minus_bethe_spinodal: z2_cvm_bc - z2_bethe,
     };

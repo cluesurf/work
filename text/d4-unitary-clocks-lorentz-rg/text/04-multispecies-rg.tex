@@ -68,31 +68,6 @@ Direct differentiation of the rational denominators and real powers via the chai
 
 \subsection{Two-Loop Multi-Species Numerical Integration}
 
-\begin{table}[t]
-\centering
-\caption{Audited one-loop and two-loop light-cone speed-ratio RG running from $M_{\mathrm{Pl}} = 1.22 \times 10^{19}\,\mathrm{GeV}$ to $\mu_{\mathrm{IR}}$, showing Theorem~\ref{thm:rg} agreement, $\gamma_1 \in [-\gamma_0^2, +\gamma_0^2]$ bands, coupled transport norms and slowest singular mode ($\sigma_{\max}$), and conservative UV ceilings $|\delta_{\mathrm{UV}}|$ against the $10^{-15}$ Crab bound.}\label{tab:rg}
-\scriptsize
-\setlength{\tabcolsep}{3.4pt}
-\begin{tabular}{@{}lrrrrrrr@{}}
-\toprule
-\textbf{Channel / Species Mode} & $\nu$ & 1-Loop & RK4 Err. & 2-Loop & 2-Loop Band / Norm & Suppr. & Max $|\delta_{\mathrm{UV}}|$ \\
-\midrule
-Pure QED ($N_f = 1$, $1\,\mathrm{GeV}$) & $3.000$ & $0.80607$ & $\le 6.89 \times 10^{-15}$ & $0.80606$ & $[0.8052, 0.8069]$ & $1.24\times$ & $\le 1.24 \times 10^{-15}$ \\
-Pure QED ($N_f = 1$, $m_e$) & $3.000$ & $0.77922$ & $\le 4.00 \times 10^{-15}$ & $0.77920$ & $[0.7783, 0.7801]$ & $1.28\times$ & $\le 1.28 \times 10^{-15}$ \\
-SM-matter QED ($\sum N_c Q_f^2 = 8$) & $1.250$ & $0.36375$ & $\le 5.72 \times 10^{-15}$ & $0.36329$ & $[0.3544, 0.3724]$ & $2.75\times$ & $\le 2.74 \times 10^{-15}$ \\
-$\SU(3)$ QCD ($N_f = 6$, $1\,\mathrm{GeV}$) & $1.079$ & $0.05299$ & $\le 1.46 \times 10^{-16}$ & $0.05245$ & $[0.0363, 0.0757]$ & $18.87\times$ & $\le 1.88 \times 10^{-14}$ \\
-\midrule
-\multicolumn{8}{@{}l}{\textbf{Coupled 4-species massless proxy} ($\alpha_{\mathrm{EM}} = 0.0168 \to 0.0074$, $\alpha_s = 0.0189 \to 0.3152$, $y = 0.447 \to 1.026$)} \\
-\midrule
-Quark $-$ photon (diag. / $\|M e_q\|_2$) & -- & $0.26239$ & -- & $0.25911$ & $\|M e_q\|_2 = 0.4387$ & $2.28\times$ & $\le 2.27 \times 10^{-15}$ \\
-Gluon $-$ photon (diag. / $\|M e_g\|_2$) & -- & $0.41802$ & -- & $0.41278$ & $\|M e_g\|_2 = 0.5630$ & $1.78\times$ & $\le 1.77 \times 10^{-15}$ \\
-Lepton $-$ photon (diag. / $\|M e_\ell\|_2$) & -- & $0.64878$ & -- & $0.64900$ & $\|M e_\ell\|_2 = 0.7244$ & $1.38\times$ & $\le 1.38 \times 10^{-15}$ \\
-Scalar $-$ photon (diag. / $\|M e_\phi\|_2$) & -- & $0.36061$ & -- & $0.35358$ & $\|M e_\phi\|_2 = 0.3542$ & $2.82\times$ & $\le 2.82 \times 10^{-15}$ \\
-Slowest singular mode ($\sigma_{\max}$) & -- & $0.92436$ & -- & $0.92515$ & $\sigma_{\max}(M_{\mathrm{2L}})$ & $1.08\times$ & $\le 1.08 \times 10^{-15}$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
 To test whether higher-loop gauge running~\cite{caswell1974,jones1974} or inter-species Yukawa mixing alters the slow-running wall, we integrate both the four individual channels and a self-consistent coupled four-species massless ($N_f = 6$, no heavy-quark threshold decoupling) $\SU(3)_c \times \Un(1)_{\mathrm{EM}}$ plus real-scalar Yukawa system ($\mathcal{L}_Y = -y \phi \bar{q} q$) from $M_{\mathrm{Pl}} = 1.22 \times 10^{19}\,\mathrm{GeV}$ down to $1\,\mathrm{GeV}$ (and $m_e = 5.11 \times 10^{-4}\,\mathrm{GeV}$ for pure QED) using fourth-order Runge--Kutta with $20{,}000$ logarithmic steps (step-halving discrepancy $\le 1.39 \times 10^{-14}$). Two-loop beta coefficients $b_1^{\mathrm{QED}} = 4 N_f$ and $b_1^{\SU(3)} = 102 - \frac{38}{3} N_f = 26$ ($N_f = 6$) are combined uniformly across all four single-channel flows with the conservative two-loop anomalous-dimension envelope $\gamma_1 \in [-\gamma_0^2, +\gamma_0^2]$.
 
 In the coupled four-species system with $N_q = 6$ massless Dirac quarks ($N_c = 3$, three-generation mean squared charge $Q_q^2 = 5/18$ so $N_c N_q Q_q^2 = 5$), $N_\ell = 3$ unit-charge massless leptons ($N_\ell Q_\ell^2 = 3$, giving exact charge sum $\sum N_c Q_f^2 = 8$ identically in both $de^2/dt$ and $dc_\gamma/dt$), and one real scalar $\phi$ coupled to a color-triplet quark flavor, writing $a_e = e^2 / (16\pi^2)$, $a_s = g_s^2 / (16\pi^2)$, $a_y = y^2 / (16\pi^2)$, and $\delta_i = c_i - c_\gamma$ for $i \in \{q, g, \ell, \phi\}$ yields the coupled RG flow
@@ -117,5 +92,30 @@ In the coupled four-species system with $N_q = 6$ massless Dirac quarks ($N_c = 
 \]
 with $d\delta_i/dt = dc_i/dt - dc_\gamma/dt$ integrated across all four linearly independent basis initial states to assemble the exact $4 \times 4$ linear transport matrix $M_{\mathrm{IR}} : \delta(M_{\mathrm{Pl}}) \mapsto \delta(1\,\mathrm{GeV})$.
 
-Table~\ref{tab:rg} and Figure~\ref{fig:rg-hessian}(a) (Section~\ref{sec:gauge}) summarize the numerical audit. Every one-loop RK4 integration matches Theorem~\ref{thm:rg} to $\le 6.89 \times 10^{-15}$, and every channel stays strictly above its proved Lean slow-running floor. Two-loop gauge running shifts the central infrared ratios by $0.0014\%$--$0.13\%$ across the QED channels and $1.02\%$ in QCD, while the full conservative $\gamma_1 \in [-\gamma_0^2, +\gamma_0^2]$ uncertainty envelope spans $\le 0.12\%$ in pure QED, $\le 2.56\%$ in matter-enhanced QED, and up to $42.8\%$ in $\SU(3)$ QCD near $1\,\mathrm{GeV}$. Crucially, singular-value decomposition of the full $4 \times 4$ coupled transport matrix $M_{\mathrm{2L}}$ yields singular values $\{0.9251, 0.4383, 0.3311, 0.0439\}$ (compared with $\{0.9244, 0.4386, 0.3386, 0.0512\}$ at one loop). Its dominant slow right-singular vector $v_{\max} = (-0.466, -0.488, +0.723, -0.151)$ aligns the lepton--photon splitting oppositely to the colored sector and survives running with $\sigma_{\max} = 0.9251$, providing only $1.08\times$ compression across nineteen energy decades. Satisfying the $10^{-15}$ astrophysical ceiling therefore requires the ultraviolet lattice state at $M_{\mathrm{Pl}}$ to be symmetry-protected to $|\delta(M_{\mathrm{Pl}})| \le 1.08 \times 10^{-15}$ along the slowest coupled mode (and $\le 1.24 \times 10^{-15}$--$1.88 \times 10^{-14}$ across isolated gauge channels) before perturbative RG evolution begins.
+Table~\ref{tab:rg} and Figure~\ref{fig:rg-hessian}(a) (Section~\ref{sec:gauge}) summarize the numerical audit. Every one-loop RK4 integration matches Theorem~\ref{thm:rg} to $\le 6.89 \times 10^{-15}$, and every channel stays strictly above its proved Lean slow-running floor. Two-loop gauge running shifts the central infrared ratios by $0.0014\%$--$0.13\%$ across the QED channels and $1.02\%$ in QCD, while the full conservative $\gamma_1 \in [-\gamma_0^2, +\gamma_0^2]$ uncertainty envelope spans $\le 0.13\%$ in pure QED, $\le 2.56\%$ in matter-enhanced QED, and up to $42.9\%$ in $\SU(3)$ QCD near $1\,\mathrm{GeV}$. Crucially, singular-value decomposition of the full $4 \times 4$ coupled transport matrix $M_{\mathrm{2L}}$ yields singular values $\{0.9251, 0.4383, 0.3311, 0.0439\}$ (compared with $\{0.9244, 0.4386, 0.3386, 0.0512\}$ at one loop). Its dominant slow right-singular vector $v_{\max} = (-0.466, -0.488, +0.723, -0.151)$ aligns the lepton--photon splitting oppositely to the colored sector and survives running with $\sigma_{\max} = 0.9251$, providing only $1.08\times$ compression across nineteen energy decades. Satisfying the $10^{-15}$ astrophysical ceiling therefore requires the ultraviolet lattice state at $M_{\mathrm{Pl}}$ to be symmetry-protected to $|\delta(M_{\mathrm{Pl}})| \le 1.08 \times 10^{-15}$ along the slowest coupled mode (and $\le 1.24 \times 10^{-15}$--$1.88 \times 10^{-14}$ across isolated gauge channels) before perturbative RG evolution begins.
+
+\begin{table}[htb]
+\centering
+\caption{Audited one-loop and two-loop light-cone speed-ratio RG running from $M_{\mathrm{Pl}} = 1.22 \times 10^{19}\,\mathrm{GeV}$ to $\mu_{\mathrm{IR}}$, showing Theorem~\ref{thm:rg} agreement, $\gamma_1 \in [-\gamma_0^2, +\gamma_0^2]$ bands, coupled transport norms and slowest singular mode ($\sigma_{\max}$), and conservative UV ceilings $|\delta_{\mathrm{UV}}|$ against the $10^{-15}$ Crab bound.}\label{tab:rg}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Channel / Species Mode} & $\nu$ & 1-Loop & RK4 Err. & 2-Loop & 2-Loop Band / Norm & Suppr. & Max $|\delta_{\mathrm{UV}}|$ \\
+\midrule
+Pure QED ($N_f = 1$, $1\,\mathrm{GeV}$) & $3.000$ & $0.80607$ & $\le 6.89 \times 10^{-15}$ & $0.80606$ & $[0.8052, 0.8069]$ & $1.24\times$ & $\le 1.24 \times 10^{-15}$ \\
+Pure QED ($N_f = 1$, $m_e$) & $3.000$ & $0.77922$ & $\le 4.00 \times 10^{-15}$ & $0.77920$ & $[0.7783, 0.7801]$ & $1.28\times$ & $\le 1.28 \times 10^{-15}$ \\
+SM-matter QED ($\sum N_c Q_f^2 = 8$) & $1.250$ & $0.36375$ & $\le 5.72 \times 10^{-15}$ & $0.36329$ & $[0.3544, 0.3724]$ & $2.75\times$ & $\le 2.74 \times 10^{-15}$ \\
+$\SU(3)$ QCD ($N_f = 6$, $1\,\mathrm{GeV}$) & $1.079$ & $0.05299$ & $\le 1.46 \times 10^{-16}$ & $0.05245$ & $[0.0363, 0.0757]$ & $18.87\times$ & $\le 1.88 \times 10^{-14}$ \\
+\midrule
+\multicolumn{8}{@{}l}{\textbf{Coupled 4-species massless proxy} ($\alpha_{\mathrm{EM}} = 0.0168 \to 0.0074$, $\alpha_s = 0.0189 \to 0.3152$, $y = 0.447 \to 1.026$)} \\
+\midrule
+Quark $-$ photon (diag. / $\|M e_q\|_2$) & -- & $0.26239$ & -- & $0.25911$ & $\|M e_q\|_2 = 0.4387$ & $2.28\times$ & $\le 2.27 \times 10^{-15}$ \\
+Gluon $-$ photon (diag. / $\|M e_g\|_2$) & -- & $0.41802$ & -- & $0.41278$ & $\|M e_g\|_2 = 0.5630$ & $1.78\times$ & $\le 1.77 \times 10^{-15}$ \\
+Lepton $-$ photon (diag. / $\|M e_\ell\|_2$) & -- & $0.64878$ & -- & $0.64900$ & $\|M e_\ell\|_2 = 0.7244$ & $1.38\times$ & $\le 1.38 \times 10^{-15}$ \\
+Scalar $-$ photon (diag. / $\|M e_\phi\|_2$) & -- & $0.36061$ & -- & $0.35358$ & $\|M e_\phi\|_2 = 0.3542$ & $2.82\times$ & $\le 2.82 \times 10^{-15}$ \\
+Slowest singular mode ($\sigma_{\max}$) & -- & $0.92436$ & -- & $0.92515$ & $\sigma_{\max}(M_{\mathrm{2L}})$ & $1.08\times$ & $\le 1.08 \times 10^{-15}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 \FloatBarrier

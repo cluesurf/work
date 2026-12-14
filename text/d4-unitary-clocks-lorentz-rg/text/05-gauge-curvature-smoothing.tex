@@ -4,12 +4,10 @@ Dispersive spreading and Mourre-type local smoothing estimates~\cite{mourre1981}
 
 \subsection{Global Transverse Hessian Lower Bound on \texorpdfstring{$D_4$}{D4}}
 
-Set dimensionless lattice momentum $x = a k \in \mathbb{R}^4$ and normalize the nearest-neighbor $D_4$ squared dispersion so that $\omega_{D_4}^2(x) = \frac{1}{2}|x|^2 + O(|x|^4)$ identically to $\omega_{\mathbb{Z}^4}^2(x)$ near $x = 0$:
+Set dimensionless lattice momentum $x = a k \in \mathbb{R}^4$ and normalize the nearest-neighbor $D_4$ squared dispersion so that $\omega_{D_4}^2(x) = \frac{1}{2}|x|^2 + O(|x|^4)$ identically to $\omega_{\mathbb{Z}^4}^2(x)$ near $x = 0$, with Hessian quadratic form along $v \in \mathbb{R}^4$ given by
 \[
-\omega_{D_4}^2(x) = \frac{1}{6} \sum_{r \in \Phi^+(D_4)} \bigl(1 - \cos(r \cdot x)\bigr).
-\]
-Its Hessian quadratic form along any direction $v \in \mathbb{R}^4$ is
-\[
+\omega_{D_4}^2(x) = \frac{1}{6} \sum_{r \in \Phi^+(D_4)} \bigl(1 - \cos(r \cdot x)\bigr),
+\qquad
 v^\top H_{D_4}(x) v = \frac{1}{6} \sum_{r \in \Phi^+(D_4)} (r \cdot v)^2 \cos(r \cdot x),
 \]
 compared with $v^\top H_{\mathbb{Z}^4}(x) v = \sum_{\mu=0}^3 v_\mu^2 \cos x_\mu$ on $\mathbb{Z}^4$. Because $\Phi^+(D_4)$ forms a spherical $4$-design in $\mathbb{R}^4$, contracting the universal inequality $\cos\theta \ge 1 - \theta^2/2$ against the exact quartic cross-moment tensor of $D_4$ produces a closed-form global lower bound holding at every point of momentum space.
@@ -18,13 +16,11 @@ compared with $v^\top H_{\mathbb{Z}^4}(x) v = \sum_{\mu=0}^3 v_\mu^2 \cos x_\mu$
 Let $x, v \in \mathbb{R}^4$.
 \begin{enumerate}
 \item \emph{Exact directional derivatives.} The first and second directional derivatives of $s \mapsto \omega_{D_4}^2(x + s v)$ at $s = 0$ equal $\nabla \omega_{D_4}^2(x) \cdot v$ and $v^\top H_{D_4}(x) v$ identically.
-\item \emph{Global Hessian lower bound and transverse convexity ball.} For all $x, v \in \mathbb{R}^4$,
+\item \emph{Global Hessian lower bound and transverse convexity ball.} For all $x, v \in \mathbb{R}^4$ (and strictly positive for every nonzero $v \perp x$ inside the open ball $|x| < \sqrt{6}$),
 \[
-v^\top H_{D_4}(x) v \;\ge\; \left(1 - \frac{|x|^2}{6}\right) |v|^2 - \frac{(v \cdot x)^2}{3}.
-\]
-In particular, for every nonzero transverse vector $v \perp x$ ($v \cdot x = 0$) and every momentum vector in the open ball $|x| < \sqrt{6}$,
-\[
-v^\top H_{D_4}(x) v \;\ge\; \left(1 - \frac{|x|^2}{6}\right) |v|^2 > 0.
+v^\top H_{D_4}(x) v \;\ge\; \left(1 - \frac{|x|^2}{6}\right) |v|^2 - \frac{(v \cdot x)^2}{3},
+\qquad
+v \perp x,\; |x| < \sqrt{6} \;\Longrightarrow\; v^\top H_{D_4}(x) v \;\ge\; \left(1 - \frac{|x|^2}{6}\right)|v|^2 > 0.
 \]
 \item \emph{Strict enclosure of the $\mathbb{Z}^4$ transverse pinch.} The $D_4$ ball strictly encloses the $\mathbb{Z}^4$ pinch radius ($\pi/\sqrt{2} < \sqrt{6}$). At the explicit wavevector $x_* = (\pi/2, \pi/2, 0, 0)$ ($|x_*| = \pi/\sqrt{2}$) and unit transverse vector $v_* = (1/\sqrt{2}, -1/\sqrt{2}, 0, 0)$, the $\mathbb{Z}^4$ transverse Hessian pinches identically to zero while $D_4$ retains strict positivity:
 \[
@@ -52,7 +48,7 @@ Setting $v \cdot x = 0$ gives strict positivity across $|x| < \sqrt{6}$. For Par
 
 \begin{figure}[htb]
 \centering
-\begin{tikzpicture}[y=0.62cm]
+\begin{tikzpicture}[y=0.58cm]
   % Left panel (a): Multi-species RG flow vs L = ln(M_Pl / mu) from exact results.json trajectory_points
   \begin{scope}[xshift=0cm, yshift=0cm]
     \draw[twZincRule, very thin] (0,0) grid[xstep=1.2, ystep=1.0] (5.4,4.0);
