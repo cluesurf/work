@@ -1,0 +1,225 @@
+\section{Non-Amenable Growth Versus Amenable Cavity Revival}
+\label{sec:nonamenable-growth}
+
+Even when a local unitary interaction selects a sharp commutative pointer algebra $\mathcal{A}_{\mathrm{ptr}}(K)$ as in Regime~A, sustaining Spectrum Broadcast Structure over time depends on how rapidly the surrounding bath supplies fresh, independent degrees of freedom and absorbs outgoing phase information. Here the geometric distinction between amenable Euclidean lattices and non-amenable hyperbolic graphs \cite{kesten1959} enters directly.
+
+\subsection{Super-Polynomial Domination of Non-Amenable Shells}
+
+In the dual $24$-cell adjacency graph of the four-dimensional regular hyperbolic honeycomb $\{3, 4, 3, 4\}$ (whose vertices represent $24$-cells rather than the infinite-degree ideal vertices of the honeycomb), outward shells at graph depth $D \ge 1$ grow exponentially at a rate bounded below by $18^D$ ($18, 324, 5832, 104976$ for $D = 1, 2, 3, 4$), which we adopt as our concrete exponential shell-growth benchmark. By contrast, any $d$-dimensional Euclidean lattice $\mathbb{Z}^d$ has $\ell_\infty$-ball volume bounded above by
+\begin{equation}
+  V_{\mathrm{amen}}(d, D) = (2 D + 1)^d,
+\end{equation}
+which strictly upper-bounds every $\ell_1$ ball and surface shell of radius $D$ in $\mathbb{Z}^d$. Because polynomial growth loses to exponential growth in every fixed dimension, non-amenable branching dominates every Euclidean bath beyond an explicit constructive depth threshold.
+
+\begin{theorem}[Non-Amenable Growth and Macro-Observer Dominance]
+\label{thm:nonamenable}
+Let $V_{\mathrm{amen}}(d, D) = (2D + 1)^d$.
+\begin{enumerate}
+  \item \emph{Tight low-dimensional thresholds.} Strict volume domination $V_{\mathrm{amen}}(d, D) < 18^D$ holds for all $D \ge 1$ in $d \in \{1, 2\}$, for all $D \ge 2$ in $d = 3$, and for all $D \ge 3$ in $d = 4$.
+  \item \emph{Universal arbitrary-dimension domination.} For every dimension $d \in \mathbb{N}$ and every depth $D \ge d(d + 2) + 1$,
+  \begin{equation}
+    (2 D + 1)^d < 18^D.
+    \label{eq:nonamenable-dom}
+  \end{equation}
+  \item \emph{Strict SBS and decoherence suppression.} For every single-unit overlap $0 < \varepsilon < 1$, every dimension $d \in \mathbb{N}$, and every depth $D \ge d(d + 2) + 1$,
+  \begin{equation}
+    \varepsilon^{18^D} < \varepsilon^{(2 D + 1)^d}.
+  \end{equation}
+  \item \emph{Simultaneous macro-fragment allocation.} For any number of independent macro-observers $K \ge 1$, macro-fragment size $m \ge 1$, and shell depth $D$ obeying $2 K m \le 18^D$, allocating $M_{\mathrm{unobs}} = 18^D - K m$ unobserved spins guarantees $M_{\mathrm{unobs}} \ge K m \ge m$, so the multipartite SBS ceiling \eqref{eq:sbs-macro-bound} obeys
+  \begin{equation}
+    \varepsilon^{18^D - K m} + K \varepsilon^m \le (1 + K) \, \varepsilon^m
+  \end{equation}
+  for all $0 \le \varepsilon \le 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Outline]
+For $d \in \{1, 2, 3, 4\}$, direct arithmetic checks the base depth ($3 < 18$, $9 < 18$, $125 < 324$, and $2401 < 5832$, noting that at $d = 4, D = 2$ one has $5^4 = 625 > 324$). Since $2(D+1) + 1 \le 2(2D + 1)$, advancing $D \mapsto D + 1$ multiplies $(2D+1)^d$ by at most $2^d \le 16 < 18$, closing the induction. For general $d \ge 1$, set $k = \lfloor D / d \rfloor \ge d + 2$. Because $D < d(k + 1)$, $d < 2^d \le 3^k$, and $2(k + 1) \le 6^k$ for all $k \ge 1$, we obtain
+\[
+  2 D + 1 \le d \cdot 2(k + 1) < 3^k \cdot 6^k = 18^k,
+\]
+and raising to the $d$-th power yields $(2D + 1)^d < 18^{kd} \le 18^D$. Exponentiating $0 < \varepsilon < 1$ gives part~(3), and $2Km \le 18^D$ implies $m \le 18^D - Km$, yielding part~(4) by antitonicity of $x \mapsto \varepsilon^x$.
+\end{proof}
+
+\begin{table}[tb]
+\centering
+\caption{Non-amenable $18^D$ shell scaling versus amenable $\mathbb{Z}^d$ ball volumes across depths $D = 1, \dots, 4$ and overlaps $\varepsilon \in \{0.28, 0.85, 0.95\}$ ($K = 4$ macro-observers, equal priors $p_0 = p_1 = 1/2$, with $\delta_{\mathrm{SBS}}^{\mathrm{ub}}$ denoting the certified upper bound \eqref{eq:sbs-macro-bound}).}
+\label{tab:scaling}
+\footnotesize
+\begin{tabular}{@{}ccccccccc@{}}
+\toprule
+$\varepsilon$ & $D$ & $18^D$ & $(2D\!+\!1)^3$ & $m$ & $\log_{10}\varepsilon^{18^D}$ & $\log_{10}\varepsilon^{(2D+1)^3}$ & $\chi(S\!:\!F_r)$ & $\log_{10}\delta_{\mathrm{SBS}}^{\mathrm{ub}}$ \\
+\midrule
+$0.28$ & $1$ & $18$ & $27$ & $2$ & $-9.95$ & $-14.93$ & $0.9956$ & $-0.50$ \\
+$0.28$ & $2$ & $324$ & $125$ & $40$ & $-179.12$ & $-69.11$ & $1.0000$ & $-21.51$ \\
+$0.28$ & $3$ & $5832$ & $343$ & $729$ & $-3224.17$ & $-189.62$ & $1.0000$ & $-402.42$ \\
+$0.28$ & $4$ & $104976$ & $729$ & $13122$ & $-58035.14$ & $-403.02$ & $1.0000$ & $-7253.79$ \\
+\midrule
+$0.85$ & $1$ & $18$ & $27$ & $2$ & $-1.27$ & $-1.91$ & $0.5810$ & $+0.49$ \\
+$0.85$ & $2$ & $324$ & $125$ & $40$ & $-22.87$ & $-8.82$ & $1.0000$ & $-2.22$ \\
+$0.85$ & $3$ & $5832$ & $343$ & $729$ & $-411.63$ & $-24.21$ & $1.0000$ & $-50.85$ \\
+$0.85$ & $4$ & $104976$ & $729$ & $13122$ & $-7409.32$ & $-51.45$ & $1.0000$ & $-925.56$ \\
+\midrule
+$0.95$ & $2$ & $324$ & $125$ & $40$ & $-7.22$ & $-2.78$ & $0.9881$ & $-0.29$ \\
+$0.95$ & $3$ & $5832$ & $343$ & $729$ & $-129.92$ & $-7.64$ & $1.0000$ & $-15.64$ \\
+$0.95$ & $4$ & $104976$ & $729$ & $13122$ & $-2338.49$ & $-16.24$ & $1.0000$ & $-291.71$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:scaling} quantifies this separation using exact log-space arithmetic and the closed-form binary pure-state Holevo capacity
+\begin{equation}
+  \chi(S : F_r) = h_2\!\left(\frac{1 + \sqrt{1 - 4 p_0 p_1 (1 - \eta^2)}}{2}\right),
+  \qquad \eta = \varepsilon^m,
+\end{equation}
+verified to $10^{-12}$ against direct $2^m \times 2^m$ density-matrix diagonalization for $m \in \{1, 2, 3\}$. Even for very weak per-spin distinguishability ($\varepsilon = 0.95$, where a single spin carries little pointer information), by depth $D = 3$ a non-amenable $18^D$ shell provides $K = 4$ independent macro-observers with $m = 729$ spins each alongside $M_{\mathrm{unobs}} = 2916$ unobserved spins, driving the certified multipartite SBS trace-norm error below $10^{-15.64}$ and saturating both Holevo capacity ($1.0000$ bit) and pairwise Helstrom agreement probability ($1.0000$). At the exact same depth $D = 3$ and overlap $\varepsilon = 0.95$, the entire three-dimensional Euclidean ball $(2D+1)^3 = 343$ yields only $7.64$ decades of total off-diagonal suppression before carving out any observed fragments.
+
+\subsection{Finite Amenable Spin-Cavity Coherence Revival}
+
+Polynomial growth is not the only limitation of finite amenable environments. In a closed, finite-volume amenable spin cavity, excitations propagating away from the central system reflect off the cavity boundary and return, producing non-Markovian coherence backflow and repeated breakdown of broadcast structure \cite{bocchieri1957}. To exhibit this contrast directly, we simulate exact closed unitary evolution $|\Psi(t)\rangle = \exp(-i t H_{\mathrm{cav}}) |+\rangle_S \otimes |+\cdots+\rangle_B$ for two six-spin amenable bath geometries ($128$-dimensional total Hilbert space): a one-dimensional open spin chain ($L = 6$) and a two-dimensional $2 \times 3$ rectangular grid, governed by
+\begin{equation}
+  H_{\mathrm{cav}} = J_S Z_0 Z_1 + J_b \sum_{\langle u, v \rangle \in E_{\mathrm{bath}}} (X_u X_v + Y_u Y_v) + h_z \sum_{q=1}^{6} Z_q,
+\end{equation}
+with $J_S = 1.0$, $J_b = 0.75$, and $h_z = 0.20$.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=1cm, y=0.88cm, font=\small]
+  % ==================== LEFT PANEL: LOG10 DECADES OF SUPPRESSION ====================
+  \begin{scope}[shift={(0,0)}]
+    \foreach \x in {0.6,2.2,3.8,5.4} {
+      \draw[twZincRule, very thin] (\x,0) -- (\x,3.85);
+    }
+    \foreach \y in {0.0,0.77,1.54,2.31,3.08,3.85} {
+      \draw[twZincRule, very thin] (0,\y) -- (5.8,\y);
+    }
+    \draw[twZincInk, thick] (0,0) -- (6.0,0);
+    \draw[twZincInk, thick] (0,0) -- (0,4.05);
+
+    \foreach \lbl/\x in {1/0.6, 2/2.2, 3/3.8, 4/5.4} {
+      \draw[twZincInk] (\x,0) -- (\x,-0.09);
+      \node[below, font=\scriptsize, twZincInk] at (\x,-0.09) {$D = \lbl$};
+    }
+    \foreach \lbl/\y in {10^{-1}/0.00, 10^0/0.77, 10^1/1.54, 10^2/2.31, 10^3/3.08, 10^4/3.85} {
+      \draw[twZincInk] (0,\y) -- (-0.09,\y);
+      \node[left, font=\scriptsize, twZincInk] at (-0.09,\y) {$\lbl$};
+    }
+
+    \node[below, font=\footnotesize, twZincInk] at (2.9,-0.46) {Shell depth $D$ ($\varepsilon = 0.85$)};
+    \node[rotate=90, above, font=\footnotesize, twZincInk] at (-0.82,1.95) {Decades of suppression ($-\log_{10}$)};
+    \node[above, font=\footnotesize\bfseries, twZincInk] at (2.9,4.15) {(a) Non-amenable $18^D$ vs amenable $\mathbb{Z}^d$};
+
+    % Z^1 (twZinc dashed)
+    \draw[twZinc, thick, dashed] (0.6,0.251) -- (2.2,0.422) -- (3.8,0.534) -- (5.4,0.618);
+    \foreach \p in {(0.6,0.251),(2.2,0.422),(3.8,0.534),(5.4,0.618)} {
+      \fill[twZinc] \p circle (1.6pt);
+    }
+    % Z^2 (twBlue)
+    \draw[twBlue, thick] (0.6,0.618) -- (2.2,0.960) -- (3.8,1.185) -- (5.4,1.353);
+    \foreach \p in {(0.6,0.618),(2.2,0.960),(3.8,1.185),(5.4,1.353)} {
+      \fill[twBlue] \p circle (1.7pt);
+    }
+    % Z^3 (twEmerald)
+    \draw[twEmerald, thick] (0.6,0.986) -- (2.2,1.498) -- (3.8,1.836) -- (5.4,2.088);
+    \foreach \p in {(0.6,0.986),(2.2,1.498),(3.8,1.836),(5.4,2.088)} {
+      \fill[twEmerald] \p circle (1.7pt);
+    }
+    % Certified K=4 macro-SBS bound (twPink dashed, D=2..4)
+    \draw[twPink, thick, dashed] (2.2,1.037) -- (3.8,2.084) -- (5.4,3.054);
+    \foreach \p in {(2.2,1.037),(3.8,2.084),(5.4,3.054)} {
+      \fill[twPink] \p circle (1.8pt);
+    }
+    % Non-amenable 18^D (twViolet very thick)
+    \draw[twViolet, very thick] (0.6,0.850) -- (2.2,1.817) -- (3.8,2.783) -- (5.4,3.750);
+    \foreach \p in {(0.6,0.850),(2.2,1.817),(3.8,2.783),(5.4,3.750)} {
+      \fill[twViolet] \p circle (2.1pt);
+    }
+
+    % Compact legend box in top-left clear space (wide clearance above violet 18^D curve)
+    \draw[twZincRule, fill=white] (0.14,2.52) rectangle (3.16,3.96);
+    \draw[twViolet, very thick] (0.24,3.78) -- (0.58,3.78);
+    \node[right, font=\scriptsize, twZincInk] at (0.62,3.78) {Non-amenable $18^D$};
+    \draw[twPink, thick, dashed] (0.24,3.50) -- (0.58,3.50);
+    \node[right, font=\scriptsize, twZincInk] at (0.62,3.50) {$K\!=\!4$ SBS bound};
+    \draw[twEmerald, thick] (0.24,3.22) -- (0.58,3.22);
+    \node[right, font=\scriptsize, twZincInk] at (0.62,3.22) {Amenable $\mathbb{Z}^3$};
+    \draw[twBlue, thick] (0.24,2.94) -- (0.58,2.94);
+    \node[right, font=\scriptsize, twZincInk] at (0.62,2.94) {Amenable $\mathbb{Z}^2$};
+    \draw[twZinc, thick, dashed] (0.24,2.66) -- (0.58,2.66);
+    \node[right, font=\scriptsize, twZincInk] at (0.62,2.66) {Amenable $\mathbb{Z}^1$};
+  \end{scope}
+
+  % ==================== RIGHT PANEL: CAVITY COHERENCE REVIVAL ====================
+  \begin{scope}[shift={(7.8,0)}]
+    \foreach \x in {0.0,1.45,2.90,4.35,5.80} {
+      \draw[twZincRule, very thin] (\x,0) -- (\x,3.85);
+    }
+    \foreach \y in {0.0,0.70,1.40,2.10,2.80,3.50} {
+      \draw[twZincRule, very thin] (0,\y) -- (5.80,\y);
+    }
+    \draw[twZincInk, thick] (0,0) -- (6.00,0);
+    \draw[twZincInk, thick] (0,0) -- (0,4.05);
+
+    \foreach \lbl/\x in {0/0.0, 10/1.45, 20/2.90, 30/4.35, 40/5.80} {
+      \draw[twZincInk] (\x,0) -- (\x,-0.09);
+      \node[below, font=\scriptsize, twZincInk] at (\x,-0.09) {$\lbl$};
+    }
+    \foreach \lbl/\y in {0.0/0.00, 0.1/0.70, 0.2/1.40, 0.3/2.10, 0.4/2.80, 0.5/3.50} {
+      \draw[twZincInk] (0,\y) -- (-0.09,\y);
+      \node[left, font=\scriptsize, twZincInk] at (-0.09,\y) {$\lbl$};
+    }
+
+    \node[below, font=\footnotesize, twZincInk] at (2.9,-0.46) {Evolution time $t$ (cavity) / depth $D$ (branching)};
+    \node[rotate=90, above, font=\footnotesize, twZincInk] at (-0.75,1.95) {System coherence $|\rho_{01}(t)|$};
+    \node[above, font=\footnotesize\bfseries, twZincInk] at (2.9,4.15) {(b) Amenable cavity revival vs monotone decay};
+
+    % 2D 2x3 amenable grid cavity (twBlue, y = 7.00 * |rho_01|)
+    \draw[twBlue, thick]
+      (0.000,3.500) -- (0.145,1.498) -- (0.290,0.519) -- (0.435,0.190) -- (0.580,0.197) --
+      (0.725,0.232) -- (0.870,0.132) -- (1.015,0.389) -- (1.160,1.557) -- (1.305,2.720) --
+      (1.450,2.545) -- (1.595,0.667) -- (1.740,0.297) -- (1.885,0.458) -- (2.030,0.246) --
+      (2.175,0.633) -- (2.320,0.189) -- (2.465,1.364) -- (2.610,2.190) -- (2.719,2.755) --
+      (2.755,2.593) -- (2.900,1.157) -- (3.045,0.742) -- (3.190,0.305) -- (3.335,0.203) --
+      (3.480,0.593) -- (3.625,0.408) -- (3.770,1.118) -- (3.915,2.289) -- (4.060,2.115) --
+      (4.205,1.724) -- (4.350,0.528) -- (4.495,0.933) -- (4.640,0.052) -- (4.785,0.407) --
+      (4.930,0.497) -- (5.075,0.646) -- (5.220,2.040) -- (5.365,2.450) -- (5.510,1.413) --
+      (5.655,1.174) -- (5.800,1.240);
+
+    % 1D L=6 amenable chain cavity (twEmerald, y = 7.00 * |rho_01|)
+    \draw[twEmerald, thick]
+      (0.000,3.500) -- (0.145,0.079) -- (0.290,0.489) -- (0.435,0.142) -- (0.580,0.234) --
+      (0.725,0.000) -- (0.870,0.411) -- (1.015,1.131) -- (1.160,1.102) -- (1.305,1.312) --
+      (1.450,0.820) -- (1.595,0.134) -- (1.740,0.027) -- (1.885,0.943) -- (2.030,0.788) --
+      (2.175,0.676) -- (2.320,1.687) -- (2.465,0.184) -- (2.610,0.589) -- (2.755,0.373) --
+      (2.900,0.353) -- (3.045,0.682) -- (3.190,1.984) -- (3.335,0.044) -- (3.480,1.133) --
+      (3.625,0.101) -- (3.770,0.622) -- (3.915,0.284) -- (4.060,0.963) -- (4.205,1.627) --
+      (4.350,0.915) -- (4.495,0.877) -- (4.640,0.376) -- (4.785,0.377) -- (4.930,0.537) --
+      (5.075,0.452) -- (5.220,1.209) -- (5.365,1.364) -- (5.510,1.673) -- (5.655,0.378) --
+      (5.800,0.358);
+
+    % Non-amenable 18^D open fresh-collision bath (twViolet very thick, plotted at D=0,1,2,3..40)
+    \draw[twViolet, very thick]
+      (0.000,3.500) -- (0.145,0.188) -- (0.290,0.000) -- (5.800,0.000);
+    \foreach \p in {(0.000,3.500),(0.145,0.188),(0.290,0.000)} {
+      \fill[twViolet] \p circle (1.9pt);
+    }
+
+    % Peak revival markers (100% clear below legend box!)
+    \fill[twBlue] (2.719,2.755) circle (2.0pt);
+    \fill[twEmerald] (3.190,1.984) circle (2.0pt);
+
+    % Compact legend box placed strictly above y = 2.96 (clear of t=18.75 peak at y=2.755)
+    \draw[twZincRule, fill=white] (2.18,2.96) rectangle (5.78,3.98);
+    \draw[twBlue, thick] (2.32,3.78) -- (2.66,3.78);
+    \node[right, font=\scriptsize, twZincInk] at (2.70,3.78) {$2{\times}3$ cavity (peak $0.394$)};
+    \draw[twEmerald, thick] (2.32,3.48) -- (2.66,3.48);
+    \node[right, font=\scriptsize, twZincInk] at (2.70,3.48) {1D chain (peak $0.283$)};
+    \draw[twViolet, very thick] (2.32,3.14) -- (2.66,3.14);
+    \node[right, font=\scriptsize, twZincInk] at (2.70,3.14) {$18^D$ bath ($0.5\,\varepsilon^{18^D}$)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Geometric contrast between non-amenable and amenable environments. (a)~Decades of off-diagonal suppression $-\log_{10}(\varepsilon^M)$ at $\varepsilon = 0.85$ on a logarithmic decade axis: the non-amenable $18^D$ bath reaches $7409$ decades ($925.6$ decades for the certified $K = 4$ macro-fragment SBS bound) at $D = 4$, outpacing $\mathbb{Z}^1, \mathbb{Z}^2, \mathbb{Z}^3$ super-polynomially. (b)~Exact unitary coherence $|\rho_{01}(t)|$ in closed six-spin amenable cavities drops near zero by $t \approx 5$ and then rebounds sharply ($0.394$ at $t = 18.75$ in the $2\times 3$ grid, $0.283$ at $t = 22.0$ in the 1D chain) while global purity remains $1$ to $4.9 \times 10^{-15}$, contrasted against the open fresh-collision $18^D$ shell decay curve $0.5\,\varepsilon^{18^D}$ plotted against integer shell depth $D$.}
+\label{fig:scaling}
+\end{figure}
+
+Figure~\ref{fig:scaling}(b) illustrates this contrast between closed finite-cavity dynamics and open outward collision shells. In the closed 1D chain cavity, off-diagonal coherence $|\rho_{01}(t)|$ plunges from $0.5000$ to $4.43 \times 10^{-5}$ at $t = 5.0$, mimicking complete decoherence ($S(\rho_S) = 1.0000$ bit), before rebounding sharply to $0.2834$ at $t = 22.0$ (backflow amplitude $0.2834$, pulling system entropy back down to $0.7539$ bits). In the closed $2 \times 3$ lattice cavity, coherence drops to $1.67 \times 10^{-3}$ at $t = 5.75$, rebounds to $0.3886$ at $t = 9.0$ (system entropy $0.5041$ bits), and reaches its peak revival $0.3936$ at $t = 18.75$ (backflow amplitude $0.3920$, pulling system entropy back down to $0.4889$ bits). Throughout both closed evolutions, global purity remains unity within $4.9 \times 10^{-15}$. By contrast, the open fresh-collision shell decay formula $0.5\,\varepsilon^{18^D}$ ($\varepsilon = 0.85$), where every outward depth step supplies fresh uncorrelated ancillas, falls monotonically from $0.5000$ to $0.0268$ ($D = 1$) and $6.77 \times 10^{-24}$ ($D = 2$) with identically zero backflow.

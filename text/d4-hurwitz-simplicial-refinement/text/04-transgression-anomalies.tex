@@ -1,0 +1,91 @@
+\section{Simplicial Transgression and Chiral Anomalies}
+\label{sec:transgression-anomalies}
+
+Gauge-covariant simplicial refinement preserves the coboundary algebra needed to transport topological densities and chiral anomaly polynomials across scales. On the oriented $4$-simplex $\Delta^4 = [0, 1, 2, 3, 4]$ arising from the barycentric subdivision of each coarse Delaunay $16$-cell (Theorem~\ref{thm:diamonds-and-16cell}), discrete differential forms obey an exact cup-product transgression identity over any commutative ring, while the chiral fermion content of $\SU(5)$ and $\Spin(10)$ satisfies exact algebraic cancellation of all four-dimensional gauge and mixed gravitational anomalies \cite{georgi1974,witten1982,luscher2000}.
+
+\subsection{Discrete Four-Simplex Chern-Simons Transgression}
+
+Let $C^k(\Delta^4; R)$ denote the module of $R$-valued $k$-cochains on the oriented $4$-simplex $\Delta^4$, with signed coboundary operators $\delta_k : C^k(\Delta^4; R) \to C^{k+1}(\Delta^4; R)$ defined on canonical ordered simplices. For a $1$-cochain $A \in C^1(\Delta^4; R)$ (discrete Abelian connection) and $2$-cochains $\alpha, \beta \in C^2(\Delta^4; R)$ (discrete curvatures), the Alexander-Whitney cup products evaluate on boundary tetrahedra $(a, b, c, d)$ and on the top $4$-simplex $(0, 1, 2, 3, 4)$ as
+\begin{equation}
+  (A \smile F)(a, b, c, d) = A(a, b)\, F(b, c, d),
+  \qquad
+  (\alpha \smile \beta)(0, 1, 2, 3, 4) = \alpha(0, 1, 2)\, \beta(2, 3, 4).
+  \label{eq:aw-cup}
+\end{equation}
+Evaluating the discrete coboundary $\delta_3$ on the $3$-cochain $A \smile F$ recovers the discrete analogue of the continuum Chern-Simons transgression $d(A \wedge F) = F \wedge F$ with zero approximation error.
+
+\begin{theorem}[Discrete $4$-simplex Chern-Simons transgression and anomaly polynomials]
+\label{thm:transgression-anomalies}
+Let $R$ be any commutative ring.
+\begin{enumerate}
+  \item For every $2$-cochain $\eta \in C^2(\Delta^4; R)$, every $3$-cochain $\omega \in C^3(\Delta^4; R)$, and every $1$-cochain $A \in C^1(\Delta^4; R)$ with curvature $F = \delta_1 A$:
+  \begin{equation}
+    \delta_3(\delta_2 \eta) = 0,
+    \qquad
+    \delta_3(\omega + \delta_2 \eta) = \delta_3(\omega),
+    \qquad
+    \delta_3(A \smile \delta_1 A) = (\delta_1 A) \smile (\delta_1 A).
+    \label{eq:cs-transgression}
+  \end{equation}
+  Moreover, across any shared interior tetrahedron glued with opposite orientation between two adjacent $4$-simplices, boundary contributions cancel identically.
+  \item For the two chiral half-spinor representations $\mathbf{16}_+$ and $\mathbf{16}_-$ of $\Spin(10)$, define the ordered chirality trace polynomial on arbitrary Cartan coordinates $h = (h_0, \dots, h_4) \in R^5$ by
+  \begin{equation}
+    \Delta_k(h) = \sum_{\varepsilon \in \{\pm 1\}^5} \left(\prod_{a=0}^{4} \varepsilon_a\right) \left(\sum_{a=0}^{4} \varepsilon_a h_a\right)^{\!k}
+    = 2^k \bigl(\Tr_{\mathbf{16}_+}(H^k) - \Tr_{\mathbf{16}_-}(H^k)\bigr).
+    \label{eq:spin10-delta}
+  \end{equation}
+  Then $\Delta_1(h) = \Delta_2(h) = \Delta_3(h) = \Delta_4(h) = 0$ identically for all $h \in R^5$, whereas the fifth-degree Euler-class polynomial does not vanish:
+  \begin{equation}
+    \Delta_5(h) = 3840\, h_0 h_1 h_2 h_3 h_4,
+    \qquad
+    \Delta_5(1, 1, 1, 1, 1) = 3840 \ne 0.
+    \label{eq:spin10-delta5}
+  \end{equation}
+  \item Restricting to the traceless $\mathfrak{su}(5)$ Cartan slice $h_0 + h_1 + h_2 + h_3 + h_4 = 0$, the chiral multiplet $\mathbf{10} \oplus \bar{\mathbf{5}}$ satisfies
+  \begin{equation}
+    \Tr_{\mathbf{10} \oplus \bar{\mathbf{5}}}(H) = 0,
+    \qquad
+    \Tr_{\mathbf{10}}(H^2) = 3 \Tr_{\bar{\mathbf{5}}}(H^2),
+    \qquad
+    \Tr_{\mathbf{10} \oplus \bar{\mathbf{5}}}(H^3) = 0
+    \label{eq:su5-anomalies}
+  \end{equation}
+  identically over $R$, whereas the individual sectors remain anomalous on $H = \diag(1, 1, 1, -1, -2)$ with $\Tr_{\mathbf{10}}(H^3) = -6$ and $\Tr_{\bar{\mathbf{5}}}(H^3) = +6$. On the embedded one-generation Standard Model weight table inside $\mathbf{16}_+$, all five local gauge and mixed gravitational anomaly sums ($\Ugrp(1)_Y^3$, $\SU(2)_L^2 \Ugrp(1)_Y$, $\SU(3)_c^2 \Ugrp(1)_Y$, $\mathrm{grav}^2 \Ugrp(1)_Y$, and $\SU(3)_c^3$) vanish identically while the Witten $\SU(2)_L$ doublet count is $4$ ($8$ left-handed Weyl doublet components, even).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Expanding $\delta_3(\delta_2 \eta)$ over the five boundary tetrahedra and ten triangles of $\Delta^4$ cancels every face pair with opposite sign. Expanding $\delta_3(A \smile \delta_1 A)$ yields
+\begin{align}
+  \delta_3(A \smile F)(0,1,2,3,4)
+  &= \bigl(A(1,2) - A(0,2) + A(0,1)\bigr)\, F(2,3,4) \nonumber \\
+  &\quad - A(0,1)\, \bigl(F(2,3,4) - F(1,3,4) + F(1,2,4) - F(1,2,3)\bigr),
+\end{align}
+where the first factor equals $(\delta_1 A)(0,1,2) = F(0,1,2)$ and the second equals $(\delta_2 \delta_1 A)(1,2,3,4) = 0$, proving \eqref{eq:cs-transgression}. For \eqref{eq:spin10-delta}, expanding $(\sum_a \varepsilon_a h_a)^k$ weights each monomial $\prod_a h_a^{m_a}$ by $\prod_{a=0}^4 (1 + (-1)^{m_a + 1})$, which vanishes unless every exponent $m_a$ is odd (hence $\ge 1$). For $k \le 4$ no five positive odd integers sum to $k$, forcing $\Delta_1 = \Delta_2 = \Delta_3 = \Delta_4 = 0$, whereas $k = 5$ leaves the unique balanced monomial with coefficient $2^5 \cdot 5! = 3840$. For $\SU(5)$, substituting $h_4 = -(h_0 + h_1 + h_2 + h_3)$ into $\sum_{a < b} (h_a + h_b)^k$ and $\sum_a (-h_a)^k$ gives $\Tr_{\mathbf{10}}(H^3) = \sum_a h_a^3 = -\Tr_{\bar{\mathbf{5}}}(H^3)$ and $\Tr_{\mathbf{10}}(H^2) = 3 \sum_a h_a^2 = 3 \Tr_{\bar{\mathbf{5}}}(H^2)$ identically by ring expansion.
+\end{proof}
+
+Equation~\eqref{eq:cs-transgression} guarantees that any simplicial Chern-Simons $3$-cochain shifted by an exact coboundary leaves the four-simplex topological density invariant, while opposite orientations cancel across shared tetrahedral facets of the $16$-cell subdivision. Notice an explicit algebraic boundary on Theorem~\ref{thm:transgression-anomalies}(1): because $R$ is commutative, equation~\eqref{eq:cs-transgression} captures strictly the Abelian (or Cartan-projected) simplicial transgression, whereas full non-Abelian Chern-Simons cochains require additional commutator and cubic $A^3$ terms that are not formalized here. Together with $\Delta_1 = \dots = \Delta_4 = 0$ and $\Tr_{\mathbf{10} \oplus \bar{\mathbf{5}}}(H^3) = 0$, these identities establish the exact algebraic layer before turning to numerical checks.
+
+\subsection{Closed Gauge-Orbit Determinant-Line Audit for \texorpdfstring{$\SU(5)$}{SU(5)}}
+
+To complement Theorem~\ref{thm:transgression-anomalies} with numerical checks, we perform two distinct $\SU(5)$ audits using explicit representations $\mathbf{10} = \Lambda^2 \mathbb{C}^5$ and $\bar{\mathbf{5}}$ \cite{pollard2026work}. First, at the single-site Lie-algebra level, we draw random $\mathfrak{su}(5)$ elements $\alpha, A_{01}, A_{23}$ and evaluate the symmetrized consistent-anomaly trace $\mathrm{Im}\Tr_R(\alpha \{A_{01}, A_{23}\})$ in $\mathbf{10}$ and $\bar{\mathbf{5}}$. Second, on a compact $4$-site $24$-neighbor $\SU(5)$ test cell with random background links lifted into $\mathbf{10}$ and $\bar{\mathbf{5}}$ ($M = 1$), we transport the negative spectral band of $H_W$ around a $24$-step closed non-Abelian gauge orbit $g_0(s) \in \SU(5)$ at site $0$ and measure its discrete Pancharatnam-Berry holonomy.
+
+\begin{table}[htb]
+\centering
+\caption{Two $\SU(5)$ $\mathbf{10} \oplus \bar{\mathbf{5}}$ numerical audits: single-site Lie-algebra consistent-anomaly traces (top two rows) and $24$-step closed gauge-orbit spectral gap and Berry holonomy on a compact $4$-site $24$-neighbor test cell at $M = 1$ (bottom two rows, where combined Berry phase gives signed sum $\phi_{\mathbf{10}} + \phi_{\bar{\mathbf{5}}}$ with magnitude $|\phi_{\mathbf{10}} + \phi_{\bar{\mathbf{5}}}| = 5.61 \times 10^{-9}$).}
+\label{tab:su5-audit}
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Observable & $\mathbf{10}$ sector & $\bar{\mathbf{5}}$ sector & Combined $\mathbf{10} \oplus \bar{\mathbf{5}}$ \\
+\midrule
+Cartan cubic trace $\Tr_R(H^3)$ on $\diag(1,1,1,-1,-2)$ & $-6$ & $+6$ & $0$ \\
+Single-site anomaly $\mathrm{Im}\Tr_R\!\bigl(\alpha\{A_{01}, A_{23}\}\bigr)$ & $+3.6890 \times 10^{-3}$ & $-3.6890 \times 10^{-3}$ & $8.67 \times 10^{-19}$ \\
+Minimum gap $\lambda_{\min}^{1/2}(H_W^2)$ on $4$-site test cell & $0.9779$ & $0.9857$ & $\ge 0.9779$ \\
+Closed-orbit Berry phase ($24$ steps, rad) & $-2.48 \times 10^{-9}$ & $-3.13 \times 10^{-9}$ & $-5.61 \times 10^{-9}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:su5-audit} separates the two checks clearly. For the single-site Lie-algebra consistent anomaly, the individual sectors take opposite $O(10^{-3})$ values ($+3.6890 \times 10^{-3}$ in $\mathbf{10}$ and $-3.6890 \times 10^{-3}$ in $\bar{\mathbf{5}}$) that cancel to $8.67 \times 10^{-19}$ (double-precision machine floor). On the compact $4$-site $24$-neighbor test cell, the Hermitian Wilson-Dirac gaps remain well separated from zero along the entire $24$-step orbit ($0.9779$ in $\mathbf{10}$ and $0.9857$ in $\bar{\mathbf{5}}$), while the individual Berry phases are $-2.48 \times 10^{-9}\text{ rad}$ and $-3.13 \times 10^{-9}\text{ rad}$ (signed sum $-5.61 \times 10^{-9}\text{ rad}$, magnitude $|\phi_{\mathbf{10}} + \phi_{\bar{\mathbf{5}}}| = 5.61 \times 10^{-9}\text{ rad}$). Because this $4$-site test cell carries zero four-dimensional topological winding, both $O(10^{-9})\text{ rad}$ values are purely small discretization residuals of the $24$-step gauge loop rather than opposite-sign continuum anomaly cancellation. This check confirms finite-lattice bundle stability and exact Lie-algebra anomaly cancellation without replacing a large-volume continuum construction of the non-Abelian overlap measure phase \cite{luscher2000}.
+\FloatBarrier

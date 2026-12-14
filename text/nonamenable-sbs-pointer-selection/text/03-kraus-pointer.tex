@@ -1,0 +1,101 @@
+\section{Non-Circular Kraus Pointer Selection}
+\label{sec:kraus-pointer}
+
+Theorem~\ref{thm:sbs-algebra} characterizes the structure of an already-formed broadcast state, but leaves open how a physical interaction determines the pointer basis $\{|i\rangle\}$ without smuggling that basis into the coupling by assumption. In an open quantum collision model, a system $S$ of dimension $d$ interacts with a fresh environment unit $E$ via an arbitrary joint unitary $U \in U(\mathcal{H}_S \otimes \mathcal{H}_E)$. Tracing out the environment produces a completely positive trace-preserving (CPTP) channel $\Phi(\rho) = \sum_{\alpha=1}^m K_\alpha \rho K_\alpha^\dagger$ \cite{nielsen2010} whose Kraus operators obey
+\begin{equation}
+  \sum_{\alpha=1}^{m} K_\alpha^\dagger K_\alpha = I_d,
+  \label{eq:cptp}
+\end{equation}
+and whose Heisenberg dual acting on system observables $A \in M_d(\mathbb{C})$ is
+\begin{equation}
+  \Phi^*(A) = \sum_{\alpha=1}^{m} K_\alpha^\dagger A K_\alpha.
+\end{equation}
+A channel is additionally called unital when $\sum_{\alpha=1}^m K_\alpha K_\alpha^\dagger = I_d$, which holds for random-unitary channels and maximally mixed ancillas but fails generically for pure-state ancilla collisions (including amplitude damping and partial-SWAP exchange).
+
+An observable $A$ survives a collision channel without decoherence or variance loss if both its expectation value and its second moment are preserved identically, meaning $\Phi^*(A) = A$ and $\Phi^*(A^\dagger A) = A^\dagger A$ (a condition rooted in Choi's multiplicative domain \cite{choi1974}). Requiring the same condition for $A^\dagger$ selects the symmetric noiseless algebra. Remarkably, for arbitrary finite-dimensional CPTP maps, this dynamical invariance condition is algebraically equivalent to commuting with every Kraus operator, with no unitality hypothesis required.
+
+\begin{definition}[Kraus Pointer Commutant]
+For any finite family of complex matrices $\{K_\alpha\}_{\alpha=1}^m \subset M_d(\mathbb{C})$, define its symmetric commutant algebra by
+\begin{equation}
+  \mathcal{A}_{\mathrm{ptr}}(K)
+  = \{K_\alpha, K_\alpha^\dagger\}'
+  = \bigl\{ A \in M_d(\mathbb{C}) : \forall \alpha,\; K_\alpha A = A K_\alpha \text{ and } K_\alpha^\dagger A = A K_\alpha^\dagger \bigr\}.
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Non-Unital Kraus Pointer Selection]
+\label{thm:kraus-pointer}
+Let $\{K_\alpha\}_{\alpha=1}^m \subset M_d(\mathbb{C})$ be any finite Kraus family satisfying the CPTP completeness condition \eqref{eq:cptp}, with no unitality or diagonal-coupling assumption.
+\begin{enumerate}
+  \item \emph{Exact Heisenberg commutator remainder identity.} For every operator $A \in M_d(\mathbb{C})$,
+  \begin{equation}
+    \sum_{\alpha=1}^{m} [A, K_\alpha]^\dagger [A, K_\alpha]
+    = \Phi^*(A^\dagger A) - \Phi^*(A^\dagger) A - A^\dagger \Phi^*(A) + A^\dagger A.
+    \label{eq:comm-remainder}
+  \end{equation}
+  \item \emph{Exact Frobenius trace identity.} Taking the real part of the trace in \eqref{eq:comm-remainder} yields
+  \begin{equation}
+    \sum_{\alpha=1}^{m} \|[A, K_\alpha]\|_F^2
+    = \operatorname{Re} \Tr\Bigl(\Phi^*(A^\dagger A) - \Phi^*(A^\dagger) A - A^\dagger \Phi^*(A) + A^\dagger A\Bigr).
+    \label{eq:frob-remainder}
+  \end{equation}
+  \item \emph{General non-unital noiseless-observable equivalence.} For every $A \in M_d(\mathbb{C})$,
+  \begin{equation}
+    \bigl(\Phi^*(A) = A \;\wedge\; \Phi^*(A^\dagger A) = A^\dagger A\bigr)
+    \;\Longleftrightarrow\;
+    \bigl(\forall \alpha,\; K_\alpha A = A K_\alpha\bigr).
+    \label{eq:noiseless-iff}
+  \end{equation}
+  \item \emph{Symmetric noiseless algebra equals Kraus commutant.} Requiring zero variance loss for both $A$ and $A^\dagger$ characterizes the exact pointer commutant:
+  \begin{equation}
+    \bigl(\Phi^*(A) = A \;\wedge\; \Phi^*(A^\dagger A) = A^\dagger A \;\wedge\; \Phi^*(A A^\dagger) = A A^\dagger\bigr)
+    \;\Longleftrightarrow\;
+    A \in \mathcal{A}_{\mathrm{ptr}}(K).
+    \label{eq:symm-iff}
+  \end{equation}
+  \item \emph{Unital Lindblad-Kribs reduction.} If $\Phi$ is additionally unital ($\sum_{\alpha=1}^m K_\alpha K_\alpha^\dagger = I_d$), then variance preservation follows automatically from fixed-point invariance:
+  \begin{equation}
+    \Phi^*(A) = A \;\Longleftrightarrow\; A \in \mathcal{A}_{\mathrm{ptr}}(K).
+    \label{eq:unital-iff}
+  \end{equation}
+  \item \emph{Unital $*$-subalgebra closure.} The set $\mathcal{A}_{\mathrm{ptr}}(K)$ contains $I_d$ and is closed under addition, complex scalar multiplication, operator multiplication, and Hermitian adjoint.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Outline]
+Expanding each squared commutator directly yields
+\[
+  [A, K_\alpha]^\dagger [A, K_\alpha]
+  = K_\alpha^\dagger A^\dagger A K_\alpha
+    - K_\alpha^\dagger A^\dagger K_\alpha A
+    - A^\dagger K_\alpha^\dagger A K_\alpha
+    + A^\dagger K_\alpha^\dagger K_\alpha A.
+\]
+Summing over $\alpha$ and applying the CPTP completeness relation \eqref{eq:cptp} to the fourth term proves \eqref{eq:comm-remainder}, and taking traces with $\Tr(X^\dagger X) = \|X\|_F^2$ gives \eqref{eq:frob-remainder}. If $\Phi^*(A) = A$ and $\Phi^*(A^\dagger A) = A^\dagger A$, then $\Phi^*(A^\dagger) = A^\dagger$ and the right-hand side of \eqref{eq:frob-remainder} vanishes identically, forcing every commutator $[A, K_\alpha]$ to vanish by nonnegativity of the Frobenius norm. Conversely, if $K_\alpha A = A K_\alpha$ for every $\alpha$, then completeness \eqref{eq:cptp} gives
+\begin{align*}
+  \Phi^*(A)
+  &= \left(\sum_{\alpha=1}^{m} K_\alpha^\dagger K_\alpha\right) A
+   = A, \\
+  \Phi^*(A^\dagger A)
+  &= \sum_{\alpha=1}^{m} (A K_\alpha)^\dagger (A K_\alpha)
+   = \sum_{\alpha=1}^{m} (K_\alpha A)^\dagger (K_\alpha A)
+   = A^\dagger \left(\sum_{\alpha=1}^{m} K_\alpha^\dagger K_\alpha\right) A
+   = A^\dagger A,
+\end{align*}
+proving \eqref{eq:noiseless-iff}. Applying \eqref{eq:noiseless-iff} to both $A$ and $A^\dagger$ yields \eqref{eq:symm-iff}. Under unitality, trace cyclicity gives
+\[
+  \Tr\bigl(\Phi^*(B^\dagger B)\bigr)
+  = \Tr\!\left(B^\dagger B \sum_{\alpha=1}^{m} K_\alpha K_\alpha^\dagger\right)
+  = \Tr(B^\dagger B),
+\]
+so $\Phi^*(B) = B$ alone annihilates the trace in \eqref{eq:frob-remainder} for $B = A$ and $B = A^\dagger$, establishing \eqref{eq:unital-iff} \cite{lindblad1999,kribs2003}. Standard associativity and adjoint identities verify closure of $\mathcal{A}_{\mathrm{ptr}}(K)$ under all $*$-algebra operations.
+\end{proof}
+
+Theorem~\ref{thm:kraus-pointer} removes any ambiguity about how pointer observables arise from microscopic unitaries. Given any joint unitary $U \in U(\mathcal{H}_S \otimes \mathcal{H}_E)$ and any initial environment state $|e_0\rangle \in \mathcal{H}_E$, the extracted operators
+\begin{equation}
+  (K_\alpha)_{ij} = \langle i, \alpha | U | j, e_0 \rangle
+  \label{eq:kraus-extract}
+\end{equation}
+automatically obey $\sum_\alpha K_\alpha^\dagger K_\alpha = I_d$ by unitarity of $U$ (proved directly in our formal module). The algebra $\mathcal{A}_{\mathrm{ptr}}(K)$ is therefore fixed wholly by the microscopic unitary $U$ and bath preparation $|e_0\rangle$. Because every finite-dimensional unital $*$-subalgebra of $M_d(\mathbb{C})$ decomposes via the Wedderburn-Artin theorem into a direct sum of full matrix blocks $\bigoplus_q (I_{n_q} \otimes M_{m_q}(\mathbb{C}))$, classical pointer selection corresponds to the special algebraic case in which every block has size $m_q = 1$ (strict commutativity) and at least two blocks appear ($\dim \mathcal{A}_{\mathrm{ptr}}(K) \ge 2$).
+
+Notice why the non-unital formulation in \eqref{eq:comm-remainder}--\eqref{eq:symm-iff} matters physically. Pure-ancilla collisions that transfer energy or spin into a polarized bath (such as amplitude damping or partial-SWAP exchange) fail unitality badly. In such channels, checking only $\Phi^*(A) = A$ can admit fixed points that lose variance and lie outside the Kraus commutant, whereas \eqref{eq:comm-remainder} remains exact to machine precision on every non-unital channel. In our Rust audit across generic non-Hermitian test operators and strongly non-unital channels (unitality defect exceeding $0.90$), the Frobenius discrepancy of \eqref{eq:comm-remainder} remains below $8.8 \times 10^{-15}$.

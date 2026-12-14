@@ -1,0 +1,157 @@
+\section{Twenty-State Rishon SU(3) Links}
+\label{sec:su3-rishon}
+
+Extending quantum links from $\Ugroup(1)$ to non-Abelian $\SU(N)$ requires replacing the $\SU(2)$ spin algebra by an embedding algebra $\SU(2N)$ that carries independent left and right color rotations $(L^a, R^a)$ alongside an $N \times N$ matrix of non-commuting link operators $U_{ij}$ \cite{brower1999}. For $\SU(3)$, the minimal faithful realization embeds into $\SU(6)$ through six fermionic rishon modes per link at half filling, yielding an exact twenty-dimensional link Hilbert space.
+
+\subsection{Six-Mode Fermionic Realization}
+
+Associate to each oriented link six fermionic creation and annihilation operators: three left color modes $c_{L,i}^\dagger, c_{L,i}$ ($i \in \{0, 1, 2\}$) sitting at the tail endpoint and three right color modes $c_{R,j}^\dagger, c_{R,j}$ ($j \in \{0, 1, 2\}$) sitting at the head endpoint, labeled collectively by $p \in \{0, \dots, 5\}$ with $p = i$ for left modes and $p = 3 + j$ for right modes. On the $2^6 = 64$-dimensional Fock space with occupation states $|n_0, \dots, n_5\rangle$ ($n_p \in \{0, 1\}$), standard Jordan-Wigner parity signs implement exact canonical anticommutation relations:
+\begin{equation}
+  \{c_p, c_q\} = 0,
+  \qquad
+  \{c_p^\dagger, c_q^\dagger\} = 0,
+  \qquad
+  \{c_p, c_q^\dagger\} = \delta_{p,q} I_{64}.
+  \label{eq:car-6}
+\end{equation}
+Let $T^a = \lambda^a / 2$ ($a \in \{1, \dots, 8\}$) denote the eight standard Gell-Mann fundamental generators of $\SU(3)$, normalized to $\Tr(T^a T^b) = \frac{1}{2}\delta_{ab}$ with structure constants $[T^a, T^b] = i \sum_c f^{abc} T^c$. On each link, define the left and right color-electric flux operators and the fundamental $3 \times 3$ quantum link matrix as same-sign fermionic bilinears \cite{brower1999}:
+\begin{equation}
+  L^a = \sum_{i,j=0}^{2} c_{L,i}^\dagger T^a_{ij} c_{L,j},
+  \qquad
+  R^a = \sum_{i,j=0}^{2} c_{R,i}^\dagger T^a_{ij} c_{R,j},
+  \qquad
+  U_{ij} = c_{L,i}\, c_{R,j}^\dagger.
+  \label{eq:su3-rishon-ops}
+\end{equation}
+Every operator in \eqref{eq:su3-rishon-ops} is a sum of number-conserving bilinears $c_p^\dagger c_q$ (since $U_{ij} = -c_{R,j}^\dagger c_{L,i}$ for distinct left and right modes). Consequently, the total rishon number operator $N_r = N_L + N_R$, built from $N_L = \sum_{p=0}^{2} c_{L,p}^\dagger c_{L,p}$ and $N_R = \sum_{p=0}^{2} c_{R,p}^\dagger c_{R,p}$, commutes with $L^a$, $R^a$, $U_{ij}$, and $U_{ij}^\dagger$. Restricting to the half-filled sector $N_r = 3$ isolates the twenty-dimensional link Hilbert space
+\begin{equation}
+  \mathcal{H}_{\text{link}} = \mathcal{F}_{N_r = 3},
+  \qquad
+  \dim \mathcal{H}_{\text{link}} = \binom{6}{3} = 20.
+  \label{eq:su3-dim20}
+\end{equation}
+Partitioning $N_r = n_L + n_R = 3$ into $(n_L, n_R) \in \{(0,3), (1,2), (2,1), (3,0)\}$ splits $\mathcal{H}_{\text{link}}$ under $\SU(3)_L \times \SU(3)_R$ into four irreducible sectors:
+\begin{equation}
+  \mathcal{H}_{\text{link}}
+  \cong
+  (\mathbf{1} \otimes \mathbf{1})
+  \oplus
+  (\mathbf{3} \otimes \bar{\mathbf{3}})
+  \oplus
+  (\bar{\mathbf{3}} \otimes \mathbf{3})
+  \oplus
+  (\mathbf{1} \otimes \mathbf{1}),
+  \qquad
+  1 + 9 + 9 + 1 = 20.
+  \label{eq:su3-irrep-split}
+\end{equation}
+Accordingly, the left quadratic Casimir $C_2(L) = \sum_{a=1}^{8} (L^a)^2$ has exact spectrum $0$ with multiplicity $2$ (the two singlets) and $4/3$ with multiplicity $18$ (the two fundamental-antifundamental blocks).
+
+\subsection{Exact Covariance and Triangular Invariance}
+
+On a $D_4$ triangular plaquette with vertices $v \in \{0, 1, 2\}$ and cyclic links $e_0 = (0,1)$, $e_1 = (1,2)$, and $e_2 = (2,0)$, the plaquette Hilbert space is $\mathcal{H}_\triangle = \mathcal{H}_{\text{link}}^{\otimes 3}$ of dimension $20^3 = 8000$. The color-traced triangular plaquette operator and local $\SU(3)$ vertex Gauss generators are
+\begin{equation}
+  P_\triangle = \Tr\!\bigl(U^{(0)} U^{(1)} U^{(2)}\bigr)
+  = \sum_{i,j,k=0}^{2} U^{(0)}_{ij} \otimes U^{(1)}_{jk} \otimes U^{(2)}_{ki},
+  \qquad
+  G_v^a = L^{a,(v)} + R^{a,(v-1 \bmod 3)}.
+  \label{eq:su3-triangle-ops}
+\end{equation}
+The same-sign bilinear form in \eqref{eq:su3-rishon-ops} produces the opposite-sign gauge shifts automatically because $U_{ij} = c_{L,i} c_{R,j}^\dagger$ annihilates a left rishon while creating a right rishon: $L^a$ shifts the annihilation factor as $[L^a, c_{L,i}] = -\sum_m T^a_{im} c_{L,m}$, whereas $R^a$ shifts the creation factor as $[R^a, c_{R,j}^\dagger] = \sum_m c_{R,m}^\dagger T^a_{mj}$. Adding outgoing $L^{a,(v)}$ and incoming $R^{a,(v-1)}$ at every vertex therefore leaves $P_\triangle$ strictly invariant.
+
+\begin{theorem}[Twenty-state $\SU(3)$ rishon algebra and Gauss invariance]
+\label{thm:su3-rishon}
+On the half-filled twenty-dimensional link space $\mathcal{H}_{\text{link}}$ of \eqref{eq:su3-dim20}, the restricted $20 \times 20$ operators $(L^a, R^a, U_{ij}, N_L, N_R)$ satisfy the following exact identities for all $a, b \in \{1, \dots, 8\}$ and $i, j, k, l \in \{0, 1, 2\}$.
+\begin{enumerate}
+  \item Left and right color generators commute with each other and obey two independent copies of the $\mathfrak{su}(3)$ Lie algebra:
+  \begin{equation}
+    [L^a, R^b] = 0,
+    \qquad
+    [L^a, L^b] = i \sum_{c=1}^{8} f^{abc} L^c,
+    \qquad
+    [R^a, R^b] = i \sum_{c=1}^{8} f^{abc} R^c.
+    \label{eq:su3-lr-alg}
+  \end{equation}
+  \item The link matrix $U_{ij}$ transforms covariantly on the left and right, commutes across entries, and closes the Brower-Chandrasekharan-Wiese link-adjoint commutator \cite{brower1999}:
+  \begin{align}
+    [L^a, U_{ij}] &= -\sum_{m=0}^{2} T^a_{im} U_{mj},
+    \qquad
+    [R^a, U_{ij}] = \sum_{m=0}^{2} U_{im} T^a_{mj},
+    \qquad
+    [U_{ij}, U_{kl}] = 0,
+    \label{eq:su3-cov} \\
+    \bigl[U_{ij}, U_{kl}^\dagger\bigr]
+    &= \delta_{ik}\, c_{R,j}^\dagger c_{R,l} - \delta_{jl}\, c_{L,k}^\dagger c_{L,i} \nonumber \\
+    &= 2\delta_{ik}\sum_{a=1}^{8} T^a_{lj}\, R^a
+       - 2\delta_{jl}\sum_{a=1}^{8} T^a_{ik}\, L^a
+       + \frac{1}{3}\delta_{ik}\delta_{jl}(N_R - N_L).
+    \label{eq:bcw-u-udag}
+  \end{align}
+  \item On the $8000$-dimensional $D_4$ triangular plaquette space $\mathcal{H}_\triangle = \mathcal{H}_{\text{link}}^{\otimes 3}$, all twenty-four vertex Gauss operators $G_v^a$ ($v \in \{0, 1, 2\}$, $a \in \{1, \dots, 8\}$) close the local $\mathfrak{su}(3)^3$ gauge algebra and leave the triangular plaquette trace strictly invariant:
+  \begin{equation}
+    [G_v^a, G_w^b] = i\,\delta_{vw} \sum_{c=1}^{8} f^{abc} G_v^c,
+    \qquad
+    \bigl[G_v^a,\, \Tr(U^{(0)} U^{(1)} U^{(2)})\bigr] = 0.
+    \label{eq:su3-gauss-triangle}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For any two fermionic bilinears $B(A) = \sum_{p,q} A_{pq} c_p^\dagger c_q$ and $B(B') = \sum_{r,s} B'_{rs} c_r^\dagger c_s$, the canonical anticommutation relations \eqref{eq:car-6} yield the fundamental Lie homomorphism identity
+\begin{equation}
+  \bigl[c_p^\dagger c_q,\, c_r^\dagger c_s\bigr]
+  = \delta_{qr}\, c_p^\dagger c_s - \delta_{ps}\, c_r^\dagger c_q,
+  \qquad
+  \bigl[B(A), B(B')\bigr] = B\bigl([A, B']\bigr).
+  \label{eq:bilinear-hom}
+\end{equation}
+Because $L^a = B(T^a \oplus 0)$ and $R^b = B(0 \oplus T^b)$ act on disjoint $3 \times 3$ blocks of $\mathbb{C}^6$, their $6 \times 6$ matrices commute identically, giving $[L^a, R^b] = 0$, while $[T^a, T^b] = i \sum_c f^{abc} T^c$ transfers verbatim to both $[L^a, L^b] = i \sum_c f^{abc} L^c$ and $[R^a, R^b] = i \sum_c f^{abc} R^c$. Rewriting $U_{ij} = -c_{R,j}^\dagger c_{L,i} = B(-E_{3+j, i})$ applies \eqref{eq:bilinear-hom} to both blocks:
+\begin{align}
+  \bigl[T^a \oplus 0,\, -E_{3+j, i}\bigr] = \sum_{m=0}^{2} E_{3+j, m} T^a_{im}
+  &\implies [L^a, U_{ij}] = -\sum_{m=0}^{2} T^a_{im} U_{mj}, \nonumber \\
+  \bigl[0 \oplus T^a,\, -E_{3+j, i}\bigr] = -\sum_{m=0}^{2} T^a_{mj} E_{3+m, i} = \sum_{m=0}^{2} T^a_{mj}(-E_{3+m, i})
+  &\implies [R^a, U_{ij}] = \sum_{m=0}^{2} U_{im} T^a_{mj}.
+  \label{eq:su3-cov-proof}
+\end{align}
+Since $E_{3+j,i} E_{3+l,k} = 0$, every pair of link components commutes: $[U_{ij}, U_{kl}] = 0$. For the link-adjoint commutator, $U_{kl}^\dagger = (c_{L,k} c_{R,l}^\dagger)^\dagger = c_{R,l} c_{L,k}^\dagger = -c_{L,k}^\dagger c_{R,l} = B(-E_{k, 3+l})$. Evaluating $[B(-E_{3+j,i}), B(-E_{k,3+l})]$ via \eqref{eq:bilinear-hom} gives the bilinear form $\delta_{ik}\, c_{R,j}^\dagger c_{R,l} - \delta_{jl}\, c_{L,k}^\dagger c_{L,i}$. Applying the exact $\SU(3)$ Fierz completeness identity
+\begin{equation}
+  2 \sum_{a=1}^{8} T^a_{lj}\, T^a_{pq} = \delta_{lq}\delta_{jp} - \frac{1}{3}\delta_{lj}\delta_{pq}
+  \label{eq:su3-fierz}
+\end{equation}
+converts $c_{R,j}^\dagger c_{R,l} = 2\sum_a T^a_{lj} R^a + \frac{1}{3}\delta_{lj} N_R$ and $c_{L,k}^\dagger c_{L,i} = 2\sum_a T^a_{ik} L^a + \frac{1}{3}\delta_{ik} N_L$, yielding \eqref{eq:bcw-u-udag}. All identities restrict verbatim to the invariant half-filled subspace $\mathcal{F}_{N_r = 3}$ of dimension $20$.
+
+Finally, on the triangular plaquette $\mathcal{H}_\triangle$, operators on distinct edges commute, so \eqref{eq:su3-lr-alg} gives $[G_v^a, G_w^b] = i \delta_{vw} \sum_c f^{abc} G_v^c$. For the plaquette trace at vertex $v = 0$ (and identically at $v = 1, 2$ by cyclic permutation), the Leibniz rule combines the outgoing link $e_0$ and incoming link $e_2$:
+\begin{align}
+  \bigl[G_0^a,\, P_\triangle\bigr]
+  &= \sum_{i,j,k} \bigl([L^a, U_{ij}] \otimes U_{jk} \otimes U_{ki}
+     + U_{ij} \otimes U_{jk} \otimes [R^a, U_{ki}]\bigr) \nonumber \\
+  &= \sum_{i,j,k,m} \bigl(-T^a_{im}\, U_{mj} \otimes U_{jk} \otimes U_{ki}
+     + U_{ij} \otimes U_{jk} \otimes U_{km}\, T^a_{mi}\bigr) = 0,
+  \label{eq:su3-gauss-cancel}
+\end{align}
+where the second sum cancels the first identically upon relabeling the dummy indices $i \leftrightarrow m$.
+\end{proof}
+
+Equation~\eqref{eq:bcw-u-udag} replaces classical unitarity $U^\dagger U = I_3$ by an exact finite-dimensional $\SU(6)$ closure without breaking continuous $\SU(3)$ gauge invariance. Our deterministic Rust suite constructs the explicit $20 \times 20$ matrices over $\mathbb{C}$, verifies the Casimir multiplicity decomposition $\{0^{(2)}, (4/3)^{(18)}\}$, checks every algebra commutator across all $a, b \in \{1, \dots, 8\}$ and $i, j, k, l \in \{0, 1, 2\}$, and performs an exhaustive column-by-column check of $[G_v^a, P_\triangle] = 0$ on all $8000$ basis vectors of $\mathcal{H}_\triangle$ across all $24$ pairs $(v, a)$. Table~\ref{tab:su3-rishon} displays the measured residuals: every covariance commutator and the entire $8000$-dimensional triangular Gauss commutator vanish to exact zero.
+
+\begin{table}[tb]
+\centering
+\caption{Exhaustive Rust verification of the half-filled twenty-state $\SU(3)$ rishon algebra and $8000$-dimensional $D_4$ triangular plaquette Gauss invariance (Frobenius norm).}
+\label{tab:su3-rishon}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lXl@{}}
+\toprule
+Identity Checked & Scope & Max Residual \\
+\midrule
+$[L^a, R^b] = 0$ & All $64$ pairs $(a, b)$, $20 \times 20$ & $0$ (exact) \\
+$[L^a, L^b] = i f^{abc} L^c$,\; $[R^a, R^b] = i f^{abc} R^c$ & All $64$ pairs each, $20 \times 20$ & $3.85 \times 10^{-16}$ \\
+$[L^a, U_{ij}] = -(T^a U)_{ij}$,\; $[R^a, U_{ij}] = (U T^a)_{ij}$ & All $72$ triples $(a, i, j)$ each & $0$ (exact) \\
+$[U_{ij}, U_{kl}] = 0$ & All $81$ quadruples $(i, j, k, l)$ & $0$ (exact) \\
+$[U_{ij}, U_{kl}^\dagger]$ Brower-Chandrasekharan-Wiese identity \eqref{eq:bcw-u-udag} & All $81$ quadruples $(i, j, k, l)$ & $9.42 \times 10^{-16}$ \\
+$[G_v^a, \Tr(U^{(0)} U^{(1)} U^{(2)})] = 0$ on $\mathcal{H}_\triangle$ & All $24$ pairs $(v, a)$, all $8000$ columns & $0$ (exact) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Replacing a single $20$-state rishon link by a continuous $\SU(3)$ group element would require an infinite-dimensional link Hilbert space, whereas replacing $\SU(3)$ by a finite subgroup such as $\Delta(27)$ sacrifices continuous local gauge transformations and triggers a freezing phase transition. The next section quantifies that freezing barrier directly.

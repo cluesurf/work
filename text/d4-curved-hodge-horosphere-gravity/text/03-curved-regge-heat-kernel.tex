@@ -1,0 +1,117 @@
+\section{Curved Regge Deformations and Heat-Kernel Response}
+\label{sec:curved-regge-heat-kernel}
+
+To probe curvature response without conflating metric curvature with overall volume rescaling, we deform the vertices of $\partial C_{24} \subset \mathbb{R}^4$ through a one-parameter volume-preserving affine stretch $T_\varepsilon \in \mathrm{SL}(4, \mathbb{R})$ followed by a uniform scale factor $s(\varepsilon)$ keeping total piecewise-Euclidean three-volume locked at $\Vol_3(\varepsilon) = 32$:
+\begin{equation}
+  T_\varepsilon = \diag\!\left(e^\varepsilon, e^\varepsilon, e^{-\varepsilon}, e^{-\varepsilon}\right),
+  \qquad
+  p_i(\varepsilon) = s(\varepsilon)\, T_\varepsilon v_i,
+  \qquad
+  s(\varepsilon) = \left(\frac{32}{\sum_{c=1}^{24} V_c(T_\varepsilon v)}\right)^{\!1/3}.
+  \label{eq:regge-def}
+\end{equation}
+Because $T_\varepsilon$ is linear on $\mathbb{R}^4$, every deformed octahedral facet remains strictly planar and convex for all $\varepsilon \in \mathbb{R}$, avoiding non-planarity ambiguity while preserving exact $\varepsilon \mapsto -\varepsilon$ reflection symmetry. Consequently, every global scalar invariant is an even function of $\varepsilon$ with well-defined curvature variation at $O(\varepsilon^2)$.
+
+\subsection{Barycentric Hodge Stars and Local Regge Scalar Curvature}
+
+For $\varepsilon \neq 0$, affine-deformed octahedra cease to admit a single circumsphere, whereas exact barycentric subdivision into $48$ non-degenerate tetrahedra $(b_c, b_f, m_e, p_v)$ per cell yields strictly positive dual volumes $|\star v(\varepsilon)|$, $|\star e(\varepsilon)|$, and $|\star f(\varepsilon)|$ for every $\varepsilon$, reducing identically to the circumcentric stars \eqref{eq:euc-stars} at $\varepsilon = 0$ to within $10^{-12}$. Inside each cell $c$, the dihedral angle $\theta_{e,c}(\varepsilon)$ along an edge $e$ equals the angle between the two face-transverse vectors projected orthogonally to $e$. Summing over the three cells incident to $e$ yields the Regge deficit angle $\varepsilon_e(\varepsilon)$, the integrated three-dimensional Regge scalar curvature \cite{regge1961,cheeger1984}, and the exact volume-weighted local vertex scalar curvature density $R_v(\varepsilon)$:
+\begin{align}
+  \varepsilon_e(\varepsilon) &= 2\pi - \sum_{c \ni e} \theta_{e,c}(\varepsilon),
+  \qquad
+  \int_{\partial C_{24}(\varepsilon)} R\, dV = 2 \sum_{e \in E} \ell_e(\varepsilon)\, \varepsilon_e(\varepsilon) = \sum_{v \in V} |\star v(\varepsilon)|\, R_v(\varepsilon), \nonumber \\
+  \bar{R}(\varepsilon) &= \frac{1}{\Vol_3} \int_{\partial C_{24}(\varepsilon)} R\, dV,
+  \qquad
+  R_v(\varepsilon) = \frac{1}{|\star v(\varepsilon)|} \sum_{e \ni v} \ell_e(\varepsilon)\, \varepsilon_e(\varepsilon).
+  \label{eq:regge-curv}
+\end{align}
+Because every edge connects two vertices, the global sum rule in \eqref{eq:regge-curv} holds identically (verified numerically to $10^{-11}$ at every $\varepsilon$). At $\varepsilon = 0$, every vertex carries uniform curvature $R_v(0) = \bar{R}(0) = 4.677813$, within $7.6\%$ of the smooth round $S^3$ scalar curvature $4.348$ at matched volume $32$. Deforming away from the symmetric $24$-cell raises the mean scalar curvature smoothly at fixed volume, with exact Richardson second derivative
+\begin{equation}
+  \bar{R}''(0) = 5.197571,
+  \qquad
+  \Delta \bar{R}(\varepsilon) = \bar{R}(\varepsilon) - \bar{R}(0) > 0 \quad (\varepsilon \in (0, 0.12]).
+  \label{eq:rbar-d2}
+\end{equation}
+Across the full deformation curve $\varepsilon \in \{0, 0.02, 0.04, 0.06, 0.08, 0.10, 0.12\}$, every Hodge star remains strictly positive ($\min \star_p \ge 0.4122$), total volume stays locked to $32.0$ to $10^{-10}$, and the curved McKean-Singer supertrace \eqref{eq:mckean-singer} vanishes to below $2.71 \times 10^{-14}$ across all tested proper times \cite{pollard2026hodge}.
+
+\subsection{Discrete Heat-Kernel Curvature Response and Finite-Size Audit}
+
+In a smooth $d$-dimensional manifold at fixed total volume, the heat trace of a Laplace-type operator $\mathcal{O}$ expands at small proper time as
+\begin{equation}
+  K_{\mathcal{O}}(t) = \Tr\!\left(e^{-t \mathcal{O}}\right)
+  \sim \frac{\Vol}{(4\pi t)^{d/2}} \left(\mathrm{rk}(\mathcal{O}) + t\, \alpha_1(\mathcal{O})\, \bar{R} + O(t^2)\right),
+  \label{eq:sdw-continuum}
+\end{equation}
+with continuum Seeley-DeWitt coefficients for minimal/nonminimal scalars, three-dimensional Hodge $1$-forms, per-component Dirac spinors, and four-dimensional gauge vectors \cite{kabat1995,vassilevich2003}:
+\begin{equation}
+  \alpha_1(\Delta_0 + \xi R) = \frac{1}{6} - \xi,
+  \qquad
+  \alpha_1(\Delta_1) = -\frac{1}{2},
+  \qquad
+  \alpha_1(\Delta_{1/2}) = -\frac{1}{12},
+  \qquad
+  \alpha_1(\Delta_1^{(4\mathrm{D})} - 2\Delta_0^{(4\mathrm{D})}) = -\frac{2}{3}.
+  \label{eq:sdw-benchmarks}
+\end{equation}
+Here the four-dimensional gauge vector includes the Kabat contact shift (versus $+1/3$ for the bulk transverse sector alone).
+
+To test this response honestly on $\partial C_{24}(\varepsilon)$ and on the four-dimensional product complex $\partial C_{24}(\varepsilon) \times S^1_{16}$, K{\"u}nneth factorization yields the scalar and two-ghost gauge-vector product traces
+\begin{equation}
+  K_0^{(4\mathrm{D})}(t; \varepsilon) = K_0^{(3\mathrm{D})}(t; \varepsilon)\, K_0^{S^1}(t),
+  \qquad
+  K_{\mathrm{vec}}^{(4\mathrm{D})}(t; \varepsilon) = \bigl(K_1^{(3\mathrm{D})}(t; \varepsilon) - K_0^{(3\mathrm{D})}(t; \varepsilon)\bigr)\, K_0^{S^1}(t).
+  \label{eq:kunneth-4d}
+\end{equation}
+We extract the dimensionless curvature derivative via Richardson extrapolation in $\varepsilon^2$ from $\varepsilon \in \{0, 0.02, 0.04\}$:
+\begin{equation}
+  c_1^{\mathrm{disc}}(\mathcal{O}; t)
+  = \frac{1}{t\, K_{\mathrm{ref}}(t; 0)} \left.\frac{\partial K_{\mathcal{O}}(t; \varepsilon)}{\partial \bar{R}(\varepsilon)}\right|_{\varepsilon = 0}
+  = \frac{K_{\mathcal{O}}''(t; 0)}{t\, K_{\mathrm{ref}}(t; 0)\, \bar{R}''(0)},
+  \label{eq:c1-disc-def}
+\end{equation}
+taking $K_{\mathrm{ref}} = K_{\mathcal{O}}(t; 0)$ for the nonminimal scalar $\Delta_0 + \xi R_v$ and the scalar Lichnerowicz-shifted proxy $\Delta_0 + R_v/4$ (matching the per-component continuum value $\alpha_1 = -1/12$ without introducing a discrete spin connection), and $K_{\mathrm{ref}} = K_0(t; 0)$ (or $K_0^{(4\mathrm{D})}(t; 0)$) for $p$-form bundles.
+
+\begin{table}[tb]
+\centering
+\caption{Curved $24$-cell discrete heat-kernel curvature response $c_1^{\mathrm{disc}}(\mathcal{O}; t)$ from \eqref{eq:c1-disc-def} on $\partial C_{24}(\varepsilon)$ and $\partial C_{24}(\varepsilon) \times S^1_{16}$ compared honestly against continuum Seeley-DeWitt benchmarks \eqref{eq:sdw-benchmarks}. Column $\Delta_0 + \frac{1}{4}R_v$ denotes the scalar Lichnerowicz-shifted proxy without a discrete spin connection. On $\partial C_{24} \times S^1_{16}$, K{\"u}nneth factorization yields $c_1^{\mathrm{disc}}(\Delta_0^{(4\mathrm{D})}) = c_1^{\mathrm{disc}}(\Delta_0)$ and $c_1^{\mathrm{disc}}(\text{4D vec}) = c_1^{\mathrm{disc}}(\Delta_1^{\mathrm{coexact}})$ identically.}
+\label{tab:regge-heat-kernel}
+\footnotesize
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$t$ & $K_0(t; 0)$ & $\Delta_0$ ($\xi=0$) & $\Delta_0 + \frac{1}{6}R_v$ & $\Delta_0 + \frac{1}{4}R_v$ & $\Delta_1$ (3D) & $\Delta_1^{\mathrm{coex}}$ / 4D vec & $\Delta_2$ (3D) \\
+\midrule
+$0.05$ & $20.6866$ & $-0.6190$ & $-0.8455$ & $-0.9527$ & $-4.6035$ & $-3.9845$ & $-4.6659$ \\
+$0.10$ & $17.8838$ & $-0.5961$ & $-0.8142$ & $-0.9111$ & $-2.8114$ & $-2.2153$ & $-2.8183$ \\
+$0.20$ & $13.4946$ & $-0.5487$ & $-0.7498$ & $-0.8261$ & $-1.0820$ & $-0.5333$ & $-1.0044$ \\
+$0.35$ & $9.0828$  & $-0.4749$ & $-0.6503$ & $-0.6963$ & $-0.1589$ & $+0.3160$ & $-0.0082$ \\
+$0.50$ & $6.3353$  & $-0.4000$ & $-0.5506$ & $-0.5685$ & $+0.1431$ & $+0.5431$ & $+0.3200$ \\
+$0.75$ & $3.7961$  & $-0.2808$ & $-0.3968$ & $-0.3759$ & $+0.2328$ & $+0.5137$ & $+0.3921$ \\
+$1.00$ & $2.5510$  & $-0.1812$ & $-0.2737$ & $-0.2276$ & $+0.1761$ & $+0.3573$ & $+0.2881$ \\
+$1.50$ & $1.5528$  & $-0.0615$ & $-0.1362$ & $-0.0739$ & $+0.0614$ & $+0.1229$ & $+0.0977$ \\
+\midrule
+Cont. ref. & $\cdot$ & $+0.1667$ & $0.0000$ & $-0.0833$ & $-0.5000$ & $-0.6667$ / $+0.3333$ & $-0.5000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:regge-heat-kernel} exhibits an essential finite-size phenomenon that must be stated plainly rather than hidden behind continuum extrapolations. Because a single $24$-cell has only $24$ vertices and $\bar{R}(0) \approx 4.68$ at edge length $\sqrt{2}$, there is no asymptotic window $a^2 \ll t \ll R^{-1}$. On any finite $N$-vertex complex, expanding $K_0(t; \varepsilon)$ in powers of $t$ enforces the exact ultraviolet trace limit
+\begin{equation}
+  K_0(t; \varepsilon) = N - t\Tr\bigl(\Delta_0(\varepsilon)\bigr) + O(t^2),
+  \qquad
+  \lim_{t \to 0^+} c_1^{\mathrm{disc}}(\Delta_0; t)
+  = -\frac{\Tr(\Delta_0)''(0)}{24\,\bar{R}''(0)}
+  = -0.6413.
+  \label{eq:uv-trace-limit}
+\end{equation}
+Deforming the round $24$-cell into a volume-matched ellipsoid increases both $\bar{R}(\varepsilon)$ and the average discrete Dirichlet stiffness $\Tr(\Delta_0(\varepsilon))$, making $c_1^{\mathrm{disc}}(\Delta_0; t)$ strictly negative across all $t \in [0.05, 1.50]$ rather than matching the continuum minimal-scalar value $+1/6$.
+
+Two further discrete diagnostics in Table~\ref{tab:regge-heat-kernel} confirm internal consistency. First, because $R_v(0) = \bar{R}(0)$ is uniform at $\varepsilon = 0$ and the $O(t\xi)$ cross-term $\Tr(\Delta_0'(0) R'(0))$ vanishes identically under the $T_\varepsilon$ edge-length symmetry, Duhamel's expansion yields the exact small-$t$ nonminimal response
+\begin{equation}
+  c_1^{\mathrm{disc}}(\xi; t)
+  = c_1^{\mathrm{disc}}(0; t)
+  - \xi\,\frac{\frac{1}{24}\sum_{v} R_v''(0)}{\bar{R}''(0)}
+  + t\,\xi^2\,\frac{\Var(R_v')}{\bar{R}''(0)}
+  + O(t^2).
+  \label{eq:xi-small-t}
+\end{equation}
+At $t \to 0^+$, local covariance $\Cov(|\star v|', R_v')$ enhances the initial slope by $41\%$ past $-1$ to $-1.4087$, while the positive quadratic curvature-variance term (with $\Var(R_v') / \bar{R}''(0) = 5.8604$, analogous to a continuum $\alpha_2 \sim R^2$ shift) makes $c_1^{\mathrm{disc}}(\xi; t)$ nonlinear in $\xi$. At $t = 0.05$, the finite secant slope $(c_1(1/2) - c_1(0))/0.5$ evaluates to $-1.2617$ (matching $-1.4087 + 0.05 \cdot 0.5 \cdot 5.8604 = -1.2622$ up to $O(t^2)$), and the same quadratic variance term bends the secant slope upward to reverse sign for $t \ge 0.50$. Second, the Hodge $1$-form response decomposes cleanly into exact scalar modes plus coexact transverse modes: on $\partial C_{24} \times S^1_{16}$, subtracting two scalar ghosts cancels the exact $1$-form sector identically, leaving $c_1^{\mathrm{disc}}(\text{4D vec}) = c_1^{\mathrm{disc}}(\Delta_1^{\mathrm{coexact}})$ to $10^{-9}$ at every $t$, crossing from strongly negative UV values ($-3.9845$ at $t = 0.05$) to positive intermediate values ($+0.5431$ at $t = 0.50$) as high coexact eigenvalues damp out. Recovering the asymptotic continuum Seeley-DeWitt coefficients $+1/6$ and $-2/3$ quantitatively therefore requires refined triangulations with $a^2 \ll R^{-1}$, not a single minimal $24$-cell.
+\FloatBarrier

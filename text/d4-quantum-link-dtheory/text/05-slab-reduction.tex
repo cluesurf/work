@@ -1,0 +1,273 @@
+\section{Five-Dimensional Slab Reduction}
+\label{sec:slab-reduction}
+
+In D-theory \cite{brower1999,wiese2013}, a four-dimensional continuous Yang-Mills theory is realized from finite-dimensional quantum links by placing the model on a five-dimensional slab $D_4 \times \{1, \dots, L_5\}$ of finite fifth-dimensional thickness $L_5$ with open or periodic boundaries along the extra direction. Because the four-dimensional spatial slices carry $D_4$ geometry rather than $\mathbb{Z}^4$, the slab combines exponential one-loop dimensional reduction with fourth-order rotational protection on every slice and exact cyclotomic matrix arithmetic.
+
+\subsection{Asymptotic-Freedom Correlation Scaling}
+
+Assume the five-dimensional $\SU(N)$ ($N \ge 2$) quantum link model lies in a massless five-dimensional Coulomb phase governed by a five-dimensional bare coupling $e_5^2$ (with dimension of length). Integrating out the finite fifth dimension of extent $L_5$ yields an effective four-dimensional Yang-Mills coupling at the slab scale $\mu \sim L_5^{-1}$ given by exact dimensional matching:
+\begin{equation}
+  \frac{1}{g_4^2(L_5)} = \frac{L_5}{e_5^2}.
+  \label{eq:dtheory-matching}
+\end{equation}
+Below the scale $L_5^{-1}$, four-dimensional pure $\SU(N)$ Yang-Mills theory obeys the universal one-loop renormalization-group equation $\mu\,dg/d\mu = -\beta_0 g^3$ with $\beta_0 = 11 N / (48 \pi^2)$, equivalently $\mu\,d(g^2)/d\mu = -(11 N / (24 \pi^2)) g^4$ \cite{gross1973,politzer1973}. Integrating this one-loop flow from $\mu = L_5^{-1}$ using \eqref{eq:dtheory-matching} produces the one-loop exponential correlation-length scaling law ($1/(2\beta_0) = 24\pi^2/(11N)$):
+\begin{equation}
+  \frac{\xi_{\text{1-loop}}(L_5)}{L_5} = c \exp\!\left(\frac{24\pi^2}{11 N}\,\frac{L_5}{e_5^2}\right),
+  \qquad
+  \frac{24\pi^2}{11 N} =
+  \begin{cases}
+    10.766841 & (N = 2), \\
+    7.177894  & (N = 3),
+  \end{cases}
+  \label{eq:dtheory-xi}
+\end{equation}
+where $c > 0$ is a dimensionless matching constant. Including universal two-loop running multiplies \eqref{eq:dtheory-xi} by the algebraic prefactor $(\beta_0 e_5^2 / L_5)^{51/121}$ (which decays slowly as $L_5 \to \infty$), so a fixed-constant bound $\ge c \exp(\dots)$ is strictly a one-loop law, though the exponential factor in $L_5$ still dominates any algebraic prefactor. Whenever $\xi(L_5) \gg L_5$, the extra dimension becomes parametrically smaller than the physical confinement scale, and low-energy physics reduces to four-dimensional continuum $\SU(N)$ Yang-Mills theory even at modest slab thickness $L_5 \in \{4, \dots, 8\}$.
+
+On each four-dimensional spatial slice, compare the $D_4$ Laplacian symbol built from the twenty-four unnormalized integer roots $\Phi(D_4)$ ($|r| = \sqrt{2}$) against the standard $\mathbb{Z}^4$ hypercubic Laplacian symbol ($|e| = 1$):
+\begin{equation}
+  L_{D_4}(a, k) = \frac{1}{12} \sum_{r \in \Phi(D_4)} \bigl(1 - \cos(a\, r \cdot k)\bigr),
+  \qquad
+  L_{\mathbb{Z}^4}(a, k) = \frac{1}{2} \sum_{e \in \{\pm e_\mu\}} \bigl(1 - \cos(a\, e \cdot k)\bigr).
+  \label{eq:slice-symbols}
+\end{equation}
+Both symbols share the exact continuum limit $\frac{1}{2} a^2 |k|^2$ as $a|k| \to 0$. Because $|r| = \sqrt{2}$ is larger than unit nearest-neighbor spacing $|r| = 1$, evaluating $L_{D_4}$ at integer root length is $4\times$ conservative against $D_4$ at $O(a^4)$ relative order.
+
+\needspace{7\baselineskip}
+\begin{theorem}[D-theory one-loop reduction, $D_4$ slice isotropy, and scope boundary]
+\label{thm:dtheory-slab}
+Let $N \ge 2$, $e_5^2 > 0$, $c > 0$, and $L_5 > 0$.
+\begin{enumerate}
+  \item \emph{One-loop exponential dimensional reduction.} The one-loop exponents obey exact bounds $24\pi^2 / 22 > 10.7$ for $\SU(2)$ and $24\pi^2 / 33 > 7.1$ for $\SU(3)$. For any target aspect ratio $R > 0$, choosing slab thickness
+  \begin{equation}
+    L_5 \ge \frac{11 N e_5^2}{24 \pi^2} \ln\!\left(\frac{R}{c}\right)
+    \label{eq:l5-threshold}
+  \end{equation}
+  guarantees $\xi_{\text{1-loop}}(L_5) / L_5 \ge R$ in \eqref{eq:dtheory-xi}.
+  \item \emph{Fourth-order $D_4$ slice isotropy.} On every four-dimensional $D_4$ slice, the quartic moment is isotropic ($\sum_{r \in \Phi(D_4)} (r \cdot k)^4 = 12 |k|^4$), locking $L_{D_4}(a, k)$ of \eqref{eq:slice-symbols} to an isotropic $O(a^4)$ polynomial with explicit $O(a^6)$ remainder:
+  \begin{equation}
+    0 \le L_{D_4}(a, k) - \left(\frac{a^2}{2}|k|^2 - \frac{a^4}{24}|k|^4\right)
+      \le \frac{a^6}{8640} \sum_{r \in \Phi(D_4)} (r \cdot k)^6.
+    \label{eq:d4-slice-isotropy}
+  \end{equation}
+  By contrast, the $\mathbb{Z}^4$ quartic moment $\sum_{e \in \{\pm e_\mu\}} (e \cdot k)^4 = 2 \sum_\mu k_\mu^4$ splits the axis vector $(1,0,0,0)$ and body diagonal $(1,1,1,1)$ at normalized values $2$ versus $1/2$ (an exact $4:1$ ratio), inducing $O(a^2)$ relative anisotropy.
+  \item \emph{Five-dimensional Coulomb-phase scope boundary.} If the five-dimensional bulk develops a nonzero confining mass gap $m_5 > 0$ so that $\xi(L_5) \le 1/m_5$ uniformly for all $L_5 > 0$, then $\xi(L_5) / L_5 < \xi_{\text{1-loop}}(L_5) / L_5$ at sufficiently large $L_5$ and $\xi(L_5)/L_5 \to 0$, blocking exponential dimensional reduction.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The certified bound $\pi > 3.14$ implies $\pi^2 > 9.8596$, so $24\pi^2 / 22 > 10.7$ and $24\pi^2 / 33 > 7.1$. Monotonicity of $\exp$ applied to \eqref{eq:l5-threshold} directly gives $\xi_{\text{1-loop}}(L_5)/L_5 \ge R$. For part~2, expanding over the twenty-four roots $\Phi(D_4) = \{\pm e_\mu \pm e_\nu : \mu < \nu\}$ gives
+\begin{equation}
+  \sum_{r \in \Phi(D_4)} (r \cdot k)^2 = 12 |k|^2,
+  \qquad
+  \sum_{r \in \Phi(D_4)} (r \cdot k)^4 = 12 \sum_{\mu=0}^{3} k_\mu^4 + 24 \sum_{\mu < \nu} k_\mu^2 k_\nu^2 = 12 |k|^4.
+\end{equation}
+Applying the elementary Taylor enclosure $0 \le (1 - \cos u) - (\frac{1}{2}u^2 - \frac{1}{24}u^4) \le \frac{1}{720} u^6$ termwise to $u = a(r \cdot k)$ and dividing by $12$ proves \eqref{eq:d4-slice-isotropy}. On $\mathbb{Z}^4$, evaluating $2\sum_\mu k_\mu^4 / |k|^4$ gives $2$ on $(1,0,0,0)$ and $8/16 = 1/2$ on $(1,1,1,1)$, ratio $4$. For part~3, selecting $L_5 = \max(L_5^\star(2/m_5), 1)$ yields $\xi(L_5)/L_5 \le 1/m_5 < 2/m_5 \le \xi_{\text{1-loop}}(L_5)/L_5$.
+\end{proof}
+
+\subsection{Fourth-Order Slice Isotropy}
+
+To quantify directional dispersion spread across shells of fixed momentum norm $a|k| \in \{0.05, 0.1, 0.2, 0.4\}$, we evaluate \eqref{eq:slice-symbols} along the four canonical four-dimensional directions $(1,0,0,0)$, $(1,1,0,0)/\sqrt{2}$, $(1,1,1,0)/\sqrt{3}$, and $(1,1,1,1)/2$, and define the normalized shell anisotropy
+\begin{equation}
+  \mathcal{A}(a|k|) = \frac{L_{\max}(a|k|) - L_{\min}(a|k|)}{(a|k|)^2}.
+  \label{eq:anisotropy-metric}
+\end{equation}
+Since $L(a,k) = \frac{1}{2}(a|k|)^2 + O(a^4)$, $\mathcal{A}(a|k|)$ equals one-half of the fractional dispersion spread and preserves the $\mathbb{Z}^4 / D_4$ comparison ratio identically. Figure~\ref{fig:slab-isotropy} and Table~\ref{tab:slab-scaling} present the deterministic Rust audit of both effects in Theorem~\ref{thm:dtheory-slab}. Even at moderate coupling $e_5^2 = 2.0$, raising $L_5$ from $1$ to $4$ pushes the one-loop ratio $\xi_{\text{1-loop}}(L_5)/L_5$ from $217.8$ to $2.25 \times 10^9$ for $\SU(2)$ and from $36.2$ to $1.72 \times 10^6$ for $\SU(3)$, reaching $5.06 \times 10^{18}$ and $2.95 \times 10^{12}$ by $L_5 = 8$. Simultaneously, doubling $a|k|$ multiplies $\mathcal{A}_{D_4}$ by $16$ ($O(a^4)$) and $\mathcal{A}_{\mathbb{Z}^4}$ by $4$ ($O(a^2)$), leaving $D_4$ more isotropic by a factor of $18{,}001$ at $a|k| = 0.05$ ($4.340 \times 10^{-9}$ versus $7.812 \times 10^{-5}$).
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[font=\scriptsize, scale=0.93, transform shape]
+  % ===== LEFT PANEL: D_4 x L_5 log10(xi/L_5) vs L_5 =====
+  \begin{scope}[shift={(0,0)}]
+    \foreach \y in {0.75, 1.50, 2.25, 3.00, 3.75} {
+      \draw[twZincRule, very thin] (0,\y) -- (5.7,\y);
+    }
+    \foreach \l in {1, 2, 3, 4, 5, 6, 7, 8} {
+      \pgfmathsetmacro{\xpos}{0.45 + (\l - 1) * 0.6857}
+      \draw[twZincRule, very thin] (\xpos,0) -- (\xpos,4.5);
+    }
+    \draw[twZincInk, semithick] (0,0) rectangle (5.7,4.5);
+    \foreach \val/\ypos in {0/0.0, 5/0.75, 10/1.50, 15/2.25, 20/3.00, 25/3.75, 30/4.50} {
+      \draw[twZincInk, thin] (-0.08,\ypos) -- (0,\ypos);
+      \node[left, twZinc] at (-0.10,\ypos) {\val};
+    }
+    \foreach \l in {1, 2, 3, 4, 5, 6, 7, 8} {
+      \pgfmathsetmacro{\xpos}{0.45 + (\l - 1) * 0.6857}
+      \draw[twZincInk, thin] (\xpos,0) -- (\xpos,-0.08);
+      \node[below, twZinc] at (\xpos,-0.10) {\l};
+    }
+    \node[below, twZincInk] at (2.85,-0.48) {Fifth-dimensional slab thickness $L_5$};
+    \node[rotate=90, above, twZincInk] at (-0.64,2.25) {$\log_{10}(\xi_{\text{1-loop}}(L_5) / L_5)$};
+    \node[above, twZincInk, font=\scriptsize\bfseries] at (2.85,4.60) {(a) One-Loop Dimensional Reduction};
+
+    % SU(2), e5^2 = 1.0 (stops at L5=6)
+    \draw[twBlue, very thick]
+      (0.450,0.701) -- (1.136,1.403) -- (1.821,2.104) -- (2.507,2.806) -- (3.193,3.507) -- (3.879,4.208);
+    \foreach \pt in {(0.450,0.701),(1.136,1.403),(1.821,2.104),(2.507,2.806),(3.193,3.507),(3.879,4.208)} {
+      \fill[twBlue] \pt +(-0.048,-0.048) rectangle +(0.048,0.048);
+    }
+
+    % SU(3), e5^2 = 1.0
+    \draw[twViolet, very thick]
+      (0.450,0.468) -- (1.136,0.935) -- (1.821,1.403) -- (2.507,1.870) --
+      (3.193,2.338) -- (3.879,2.806) -- (4.564,3.273) -- (5.250,3.741);
+    \foreach \pt in {(0.450,0.468),(1.821,1.403),(3.193,2.338),(4.564,3.273),(5.250,3.741)} {
+      \fill[twViolet] \pt circle (0.055);
+    }
+
+    % SU(2), e5^2 = 2.0
+    \draw[twBlue, thick, dashed]
+      (0.450,0.351) -- (1.136,0.701) -- (1.821,1.052) -- (2.507,1.403) --
+      (3.193,1.753) -- (3.879,2.104) -- (4.564,2.455) -- (5.250,2.806);
+    \foreach \pt in {(1.136,0.701),(2.507,1.403),(3.879,2.104),(5.250,2.806)} {
+      \draw[twBlue, fill=white, semithick] \pt +(-0.048,-0.048) rectangle +(0.048,0.048);
+    }
+
+    % SU(3), e5^2 = 2.0
+    \draw[twViolet, thick, dashed]
+      (0.450,0.234) -- (1.136,0.468) -- (1.821,0.701) -- (2.507,0.935) --
+      (3.193,1.169) -- (3.879,1.403) -- (4.564,1.637) -- (5.250,1.870);
+    \foreach \pt in {(1.136,0.468),(2.507,0.935),(3.879,1.403),(5.250,1.870)} {
+      \draw[twViolet, fill=white, semithick] \pt circle (0.055);
+    }
+
+    % SU(3), e5^2 = 4.0
+    \draw[twEmerald, thick]
+      (0.450,0.117) -- (1.136,0.234) -- (1.821,0.351) -- (2.507,0.468) --
+      (3.193,0.584) -- (3.879,0.701) -- (4.564,0.818) -- (5.250,0.935);
+    \foreach \pt in {(1.821,0.351),(3.879,0.701),(5.250,0.935)} {
+      \fill[twEmerald] \pt +(0,0.06) -- +(0.06,0) -- +(0,-0.06) -- +(-0.06,0) -- cycle;
+    }
+
+    % Legend cleanly in empty upper-left space (x = 0.14..2.18, y = 3.04..4.38)
+    \draw[twZincRule, fill=white] (0.14,3.04) rectangle (2.18,4.38);
+    \draw[twBlue, very thick] (0.24,4.20) -- (0.56,4.20);
+    \node[right, twZincInk, font=\tiny] at (0.60,4.20) {$\SU(2)\; e_5^2\!=\!1$};
+    \draw[twViolet, very thick] (0.24,3.96) -- (0.56,3.96);
+    \node[right, twZincInk, font=\tiny] at (0.60,3.96) {$\SU(3)\; e_5^2\!=\!1$};
+    \draw[twBlue, thick, dashed] (0.24,3.72) -- (0.56,3.72);
+    \node[right, twZincInk, font=\tiny] at (0.60,3.72) {$\SU(2)\; e_5^2\!=\!2$};
+    \draw[twViolet, thick, dashed] (0.24,3.48) -- (0.56,3.48);
+    \node[right, twZincInk, font=\tiny] at (0.60,3.48) {$\SU(3)\; e_5^2\!=\!2$};
+    \draw[twEmerald, thick] (0.24,3.24) -- (0.56,3.24);
+    \node[right, twZincInk, font=\tiny] at (0.60,3.24) {$\SU(3)\; e_5^2\!=\!4$};
+  \end{scope}
+
+  % ===== RIGHT PANEL: 4D Slice Anisotropy D_4 vs Z^4 =====
+  \begin{scope}[shift={(7.5,0)}]
+    \foreach \ypos in {0.643, 1.286, 1.929, 2.571, 3.214, 3.857} {
+      \draw[twZincRule, very thin] (0,\ypos) -- (5.7,\ypos);
+    }
+    \foreach \xpos in {0.75, 2.15, 3.55, 4.95} {
+      \draw[twZincRule, very thin] (\xpos,0) -- (\xpos,4.5);
+    }
+    \draw[twZincInk, semithick] (0,0) rectangle (5.7,4.5);
+    \foreach \ypos/\lbl in {0.000/$10^{-9}$, 0.643/$10^{-8}$, 1.286/$10^{-7}$, 1.929/$10^{-6}$, 2.571/$10^{-5}$, 3.214/$10^{-4}$, 3.857/$10^{-3}$, 4.500/$10^{-2}$} {
+      \draw[twZincInk, thin] (-0.08,\ypos) -- (0,\ypos);
+      \node[left, twZinc] at (-0.10,\ypos) {\lbl};
+    }
+    \foreach \xpos/\lbl in {0.75/0.05, 2.15/0.10, 3.55/0.20, 4.95/0.40} {
+      \draw[twZincInk, thin] (\xpos,0) -- (\xpos,-0.08);
+      \node[below, twZinc] at (\xpos,-0.10) {\lbl};
+    }
+    \node[below, twZincInk] at (2.85,-0.48) {Dimensionless momentum $a |k|$ (log scale)};
+    \node[rotate=90, above, twZincInk] at (-0.96,2.25) {Shell anisotropy $\mathcal{A}(a|k|)$};
+    \node[above, twZincInk, font=\scriptsize\bfseries] at (2.85,4.60) {(b) Four-Dimensional Slice Isotropy};
+
+    % Z^4 O(a^2) (twPink)
+    \draw[twPink, very thick] (0.75,3.145) -- (2.15,3.532) -- (3.55,3.919) -- (4.95,4.305);
+    \foreach \pt in {(0.75,3.145),(2.15,3.532),(3.55,3.919),(4.95,4.305)} {
+      \fill[twPink] \pt +(-0.055,-0.055) rectangle +(0.055,0.055);
+    }
+
+    % D_4 O(a^4) (twEmerald)
+    \draw[twEmerald, very thick] (0.75,0.410) -- (2.15,1.184) -- (3.55,1.957) -- (4.95,2.729);
+    \foreach \pt in {(0.75,0.410),(2.15,1.184),(3.55,1.957),(4.95,2.729)} {
+      \fill[twEmerald] \pt circle (0.06);
+    }
+
+    % Vertical comparison arrow at a|k| = 0.05
+    \draw[twZincInk, semithick, {<->}] (0.98,0.45) -- (0.98,3.10);
+    \node[right, twZincInk, font=\tiny, fill=white, inner sep=1.5pt] at (1.06,1.78) {$18{,}001\times$ smaller};
+
+    \node[above left, twPink, font=\tiny, fill=white, inner sep=1pt] at (4.80,3.98) {$\mathbb{Z}^4$ slope $O(a^2)$};
+    \node[below right, twEmerald, font=\tiny, fill=white, inner sep=1pt] at (2.58,1.32) {$D_4$ slope $O(a^4)$};
+
+    % Legend cleanly in lower-right white space (x = 2.66..5.54, y = 0.18..0.96)
+    \draw[twZincRule, fill=white] (2.66,0.18) rectangle (5.54,0.96);
+    \draw[twPink, very thick] (2.80,0.74) -- (3.20,0.74);
+    \node[right, twZincInk, font=\tiny] at (3.26,0.74) {$\mathbb{Z}^4$ hypercubic};
+    \draw[twEmerald, very thick] (2.80,0.40) -- (3.20,0.40);
+    \node[right, twZincInk, font=\tiny] at (3.26,0.40) {$D_4$ ($W(F_4)$ slice)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Five-dimensional $D_4 \times L_5$ D-theory slab scaling and four-dimensional slice rotational protection. Panel (a) plots the one-loop correlation-length ratio $\log_{10}(\xi_{\text{1-loop}}(L_5)/L_5)$ from \eqref{eq:dtheory-xi} across slab thicknesses $L_5 = 1, \dots, 8$ for $\SU(2)$ and $\SU(3)$ at $e_5^2 \in \{1, 2, 4\}$. Panel (b) compares the normalized shell anisotropy $\mathcal{A}(a|k|)$ of \eqref{eq:anisotropy-metric} for a $D_4$ slice against $\mathbb{Z}^4$, confirming fourth-order $O(a^4)$ suppression and an $18{,}001\times$ reduction at $a|k| = 0.05$.}
+\label{fig:slab-isotropy}
+\end{figure}
+
+\begin{table}[tb]
+\centering
+\caption{Representative one-loop $D_4 \times L_5$ D-theory correlation-length ratios at $e_5^2 = 2.0$ (left) and four-dimensional slice shell anisotropy $\mathcal{A}(a|k|)$ of \eqref{eq:anisotropy-metric} across momentum shells $a|k|$ (right).}
+\label{tab:slab-scaling}
+\footnotesize
+\begin{tabular}{@{}rrrr@{\hspace{1.4em}}rrrr@{}}
+\toprule
+$L_5$ & $1/g_4^2$ & $\SU(2)$ $\xi/L_5$ & $\SU(3)$ $\xi/L_5$ & $a|k|$ & $\mathcal{A}_{D_4}(a|k|)$ & $\mathcal{A}_{\mathbb{Z}^4}(a|k|)$ & Ratio $\mathbb{Z}^4 / D_4$ \\
+\midrule
+$1$ & $0.5$ & $2.18\!\times\!10^{2}$  & $3.62\!\times\!10^{1}$  & $0.05$ & $4.340\!\times\!10^{-9}$ & $7.812\!\times\!10^{-5}$ & $18{,}001$ \\
+$2$ & $1.0$ & $4.74\!\times\!10^{4}$  & $1.31\!\times\!10^{3}$  & $0.10$ & $6.940\!\times\!10^{-8}$ & $3.124\!\times\!10^{-4}$ & $4{,}501$  \\
+$4$ & $2.0$ & $2.25\!\times\!10^{9}$  & $1.72\!\times\!10^{6}$  & $0.20$ & $1.108\!\times\!10^{-6}$ & $1.248\!\times\!10^{-3}$ & $1{,}126$  \\
+$6$ & $3.0$ & $1.07\!\times\!10^{14}$ & $2.25\!\times\!10^{9}$  & $0.40$ & $1.760\!\times\!10^{-5}$ & $4.967\!\times\!10^{-3}$ & $282$      \\
+$8$ & $4.0$ & $5.06\!\times\!10^{18}$ & $2.95\!\times\!10^{12}$ & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\needspace{4\baselineskip}
+\subsection{Cyclotomic Conductor Tower}
+
+Every exact finite-dimensional quantum link operator constructed in Sections~\ref{sec:u1-qlm} and~\ref{sec:su3-rishon} resides over an explicit localized cyclotomic integer ring with bounded conductor, eliminating floating-point drift in exact symbolic verification.
+
+\needspace{7\baselineskip}
+\begin{theorem}[Cyclotomic conductor tower for $D_4$ quantum links]
+\label{thm:cyclotomic-tower}
+Let $\zeta_n = e^{2\pi i / n}$ and denote by $\varphi(n)$ the Euler totient degree of $\mathbb{Q}(\zeta_n)/\mathbb{Q}$.
+\begin{enumerate}
+  \item The tower $\mathbb{Z}[\zeta_9][1/6] \subset \mathbb{Z}[\zeta_{72}][1/6] \subset \mathbb{Z}[\zeta_{360}][1/30]$ has exact degrees $\varphi(9) = 6$, $\varphi(72) = 24$, and $\varphi(360) = 96$.
+  \item Inside $\mathbb{Z}[\zeta_{72}][1/6]$ ($\zeta_{72}^{72} = 1$), explicit polynomials in $\zeta_{72}$ realize
+  \begin{equation}
+    i = \zeta_{72}^{18},
+    \qquad
+    \zeta_9 = \zeta_{72}^8,
+    \qquad
+    \sqrt{2} = \zeta_{72}^9 + \zeta_{72}^{63},
+    \qquad
+    \sqrt{3} = \zeta_{72}^6 + \zeta_{72}^{66},
+    \qquad
+    \frac{1}{2\sqrt{3}} = \frac{\zeta_{72}^6 + \zeta_{72}^{66}}{6},
+    \label{eq:z72-radicals}
+  \end{equation}
+  together with $\sqrt{6} = \sqrt{2}\sqrt{3}$. Consequently, all spin-$S$ $\Ugroup(1)$ quantum link entries for $S \in \{1/2, 1, 3/2, 2\}$ and all $20 \times 20$ $\SU(3)$ rishon matrices $(L^a, R^a, U_{ij})$ lie strictly inside $\mathbb{Z}[\zeta_{72}][1/6]$.
+  \item Lifting to $\mathbb{Z}[\zeta_{360}][1/30]$ embeds $\zeta_{72} = \zeta_{360}^5$ and adjoins $\sqrt{5}$ with positive sign via the quadratic Gauss sum
+  \begin{equation}
+    w_5 = \zeta_{360}^{72},
+    \qquad
+    w_5 + w_5^4 - w_5^2 - w_5^3 = \sqrt{5},
+    \qquad
+    \frac{1}{\sqrt{5}} = \frac{\sqrt{5}}{5},
+    \label{eq:sqrt5-gauss}
+  \end{equation}
+  covering $S = 5/2$ links and norm-$5$ Hurwitz rotations.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Direct arithmetic gives $\varphi(9) = 6$, $\varphi(72) = 24$, and $\varphi(360) = 96$. Evaluating $\zeta_{72}^m + \zeta_{72}^{72 - m} = 2\cos(2\pi m / 72)$ at $m = 9$ and $m = 6$ directly establishes \eqref{eq:z72-radicals} via $\cos(\pi/4) = \sqrt{2}/2$ and $\cos(\pi/6) = \sqrt{3}/2$, and dividing $\sqrt{3}$ by $6$ covers $T^8$ and every matrix entry of $L^a, R^a, U_{ij}$. For conductor $360$, the fifth root $w_5 = \zeta_{360}^{72} = e^{2\pi i / 5}$ satisfies $1 + w_5 + w_5^2 + w_5^3 + w_5^4 = 0$, yielding
+\begin{equation}
+  (w_5 + w_5^4 - w_5^2 - w_5^3)^2 = 5,
+  \qquad
+  w_5 + w_5^4 - w_5^2 - w_5^3 = 2\cos\!\left(\frac{2\pi}{5}\right) - 2\cos\!\left(\frac{4\pi}{5}\right) > 0,
+\end{equation}
+since $\cos(2\pi/5) > 0$ and $\cos(4\pi/5) < 0$. Taking the positive real square root proves \eqref{eq:sqrt5-gauss}, and inverting $30$ supplies $1/\sqrt{5} = \sqrt{5}/5$.
+\end{proof}
+
+Numerically in Rust, all cyclotomic radical witnesses satisfy their algebraic equations to $4.00 \times 10^{-16}$ at conductor $9$, $5.24 \times 10^{-16}$ at conductor $72$, and $2.32 \times 10^{-15}$ at conductor $360$, and every nonzero entry across all twenty-five $20 \times 20$ $\SU(3)$ rishon matrices is independently certified to lie in $\mathbb{Z}[\zeta_{72}][1/6]$.

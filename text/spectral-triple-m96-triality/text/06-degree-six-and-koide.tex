@@ -1,0 +1,163 @@
+\section{Sharpness at Degree Six and the Koide Triality Circle}
+\label{sec:degree-six}
+
+The obstruction in Theorem~\ref{thm:deg-lt-6} is strictly sharp: degree $6$ is the first degree containing $e_3^2$, which introduces $\cos^2(3\theta)$ along the triality circle and immediately breaks both the flat-circle degeneracy and the $2+1$ lock. Given target circle parameters $(\mu, r, c) \in \mathbb{R}^3$, define the explicit degree-$6$ $S_3$-invariant polynomial
+\begin{equation}
+  V_6(\mu, r, c; x)
+  = \bigl(T_1(x) - 3\mu\bigr)^2
+  + \Bigl(T_2(x) - \bigl(3\mu^2 + \tfrac{3}{2} r^2\bigr)\Bigr)^2
+  + \bigl(e_3(x) - c\bigr)^2.
+\end{equation}
+Also define the scale-invariant Koide ratio \cite{koide1982,koide1983} for any triple $x \in \mathbb{R}^3$ with $T_1(x) \neq 0$:
+\begin{equation}
+  Q(x) = \frac{T_2(x)}{T_1(x)^2}
+  = \frac{x_0^2 + x_1^2 + x_2^2}{(x_0 + x_1 + x_2)^2}.
+\end{equation}
+
+\begin{theorem}[Degree-Six Sharpness and Exact Koide Circle Equivalence]
+\label{thm:deg-6-koide}
+The degree-$6$ potential $V_6(\mu, r, c; x)$ is $S_3$-invariant and globally nonnegative.
+\begin{enumerate}
+  \item \textbf{Isolated Three-Distinct Global Minimum.} Fix any $\mu \in \mathbb{R}$, $r > 0$, and $\theta_* \in \mathbb{R}$ with $\sin(3\theta_*) \neq 0$, and set
+  \begin{equation}
+    c = \mu^3 - \frac{3}{4}\mu r^2 + \frac{1}{4} r^3 \cos(3\theta_*),
+  \end{equation}
+  which satisfies $|c - (\mu^3 - \frac{3}{4}\mu r^2)| < r^3/4$. Then $x_* = x(\mu, r, \theta_*)$ has three pairwise distinct coordinates and achieves $V_6(\mu, r, c; x_*) = 0$. Along the triality circle, $g(\theta) = V_6(\mu, r, c; x(\mu, r, \theta))$ obeys
+  \begin{equation}
+    g(\theta) = \frac{1}{16} r^6 \bigl(\cos(3\theta) - \cos(3\theta_*)\bigr)^2,
+  \end{equation}
+  with $g'(\theta_*) = 0$ and strictly positive tangential curvature
+  \begin{equation}
+    g''(\theta_*) = \frac{9}{8} r^6 \sin^2(3\theta_*) > 0.
+  \end{equation}
+  Moreover, every global zero $y \in \mathbb{R}^3$ of $V_6(\mu, r, c; y) = 0$ is an $S_3$-permutation of $x_*$.
+  \item \textbf{Explicit Ordered Koide Witness.} At $\mu = 1$, $r = \sqrt{2}$, and $\theta_* = \pi/6$, the witness $x_* = (1 + \sqrt{6}/2,\; 1 - \sqrt{6}/2,\; 1)$ satisfies $x_1 < x_2 < x_0$, $Q(x_*) = 2/3$, and $g''(\pi/6) = 9$.
+  \item \textbf{Exact Koide Circle Equivalence.} For every $\mu > 0$ and every $\theta \in \mathbb{R}$, the triality circle of radius $r = \sqrt{2}\mu$ satisfies
+  \begin{equation}
+    Q\bigl(x(\mu, \sqrt{2}\mu, \theta)\bigr)
+    = \frac{3\mu^2 + \frac{3}{2}(2\mu^2)}{(3\mu)^2}
+    = \frac{6\mu^2}{9\mu^2}
+    = \frac{2}{3}.
+  \end{equation}
+  Conversely, for every $x \in \mathbb{R}^3$ with $T_1(x) = 3\mu > 0$, one has $Q(x) = 2/3$ if and only if $\frac{2}{3}(T_2(x) - 3\mu^2) = 2\mu^2$. Thus the fixed-trace Koide locus $Q = 2/3$ is literally the exact triality circle $r = \sqrt{2}\mu$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Sketch]
+Invariance and nonnegativity follow from $S_3$-invariance of $(T_1, T_2, e_3)$ and sum-of-squares positivity. Substituting \eqref{eq:circle-const}--\eqref{eq:circle-harm} into $V_6$ cancels the first two squares identically and leaves
+\[
+  g(\theta) = \frac{1}{16} r^6 \bigl(\cos(3\theta) - \cos(3\theta_*)\bigr)^2,
+\]
+whose first two derivatives at $\theta_*$ yield $g'(\theta_*) = 0$ and $g''(\theta_*) = \frac{9}{8} r^6 \sin^2(3\theta_*) > 0$. If $V_6(y) = 0$, then $(T_1, T_2, e_3)(y) = (T_1, T_2, e_3)(x_*)$, so $y$ and $x_*$ share the identical monic cubic polynomial
+\[
+  (t - y_0)(t - y_1)(t - y_2) = (t - x_{*,0})(t - x_{*,1})(t - x_{*,2}).
+\]
+Since $x_*$ has three distinct coordinates, $y = x_* \circ \sigma$ for a unique $\sigma \in S_3$. The Koide equivalence follows directly from $T_2 = 3\mu^2 + \frac{3}{2} r^2$.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[scale=0.89]
+  % Left panel: Triality circle in the fixed-(T1, T2) plane (u, v)
+  \begin{scope}[shift={(0,0)}]
+    \draw[draw=twZincRule, line width=0.6pt, ->] (-2.35,0) -- (2.55,0) node[right, font=\scriptsize, text=twZinc] {$u$};
+    \draw[draw=twZincRule, line width=0.6pt, ->] (0,-2.35) -- (0,2.45) node[above, font=\scriptsize, text=twZinc] {$v$};
+
+    % Koide circle r = sqrt(2) mu (scaled to radius 1.75)
+    \draw[draw=twBlue, line width=1.1pt] (0,0) circle (1.75);
+    \node[font=\scriptsize, text=twBlue, fill=white, inner sep=1pt] at (0.0, -2.14) {$Q = 2/3$ ($r = \sqrt{2}\mu$)};
+
+    % Six 2+1 degeneracy axes at multiples of 60 deg
+    \foreach \ang in {0, 60, 120, 180, 240, 300} {
+      \draw[draw=twPink!55, dashed, line width=0.65pt] (0,0) -- (\ang:2.00);
+      \fill[twPink] (\ang:1.75) circle (2.3pt);
+    }
+    \node[font=\scriptsize, text=twPink, fill=white, inner sep=1pt] at (2.10, -0.38) {$2+1$ lock};
+    \node[font=\scriptsize, text=twPink, fill=white, inner sep=1pt] at (-1.52, 1.82) {$\sin(3\theta) = 0$};
+
+    % Distinct-eigenvalue witnesses: theta_lep = 12.73 deg and pi/6 = 30 deg
+    \fill[twEmerald] (12.73:1.75) circle (2.8pt);
+    \draw[draw=twEmerald, line width=0.9pt] (0,0) -- (12.73:1.75);
+    \node[font=\scriptsize\bfseries, text=twEmerald, anchor=west] at (12.73:1.86) {$\theta_{\mathrm{lep}}$};
+
+    \fill[twViolet] (30:1.75) circle (2.8pt);
+    \draw[draw=twViolet, line width=0.9pt] (0,0) -- (30:1.75);
+    \node[font=\scriptsize\bfseries, text=twViolet, anchor=south west] at (30:1.84) {$\theta = \pi/6$};
+
+    \node[font=\footnotesize\bfseries, text=twZincInk] at (0, -2.72) {(a) Fixed-$(T_1, T_2)$ Koide Triality Circle};
+  \end{scope}
+
+  % Right panel: Angular potential slices along Q = 2/3 circle (theta in [0, 2pi/3])
+  \begin{scope}[shift={(6.05,-1.75)}]
+    \draw[draw=twZincRule, line width=0.7pt, ->] (0,0) -- (5.25,0) node[right, font=\scriptsize, text=twZinc] {$\theta$};
+    \draw[draw=twZincRule, line width=0.7pt, ->] (0,0) -- (0,3.55) node[above, font=\scriptsize, text=twZinc] {Normalized $V(\theta)$};
+
+    % Grid ticks at 0, pi/6, pi/3, pi/2, 2pi/3
+    \foreach \x/\lab in {0/$0$, 1.25/$\frac{\pi}{6}$, 2.50/$\frac{\pi}{3}$, 3.75/$\frac{\pi}{2}$, 5.00/$\frac{2\pi}{3}$} {
+      \draw[draw=twZincRule, line width=0.5pt] (\x, -0.08) -- (\x, 3.30);
+      \node[font=\scriptsize, text=twZinc] at (\x, -0.34) {\lab};
+    }
+
+    % Flat (T1, T2)-only curve
+    \draw[draw=twZinc, line width=1.0pt, densely dashed] (0, 2.80) -- (5.0, 2.80);
+    \node[font=\scriptsize, text=twZinc, anchor=west] at (5.06, 2.80) {$(T_1, T_2)$-only (flat)};
+
+    % Degree-3, 4, 5 affine e3 curve: 1.55 + 0.95 * cos(3 theta)
+    \draw[draw=twPink, line width=1.1pt, domain=0:5.0, samples=90]
+      plot (\x, {1.55 + 0.95*cos(deg(3*\x*3.14159265/7.5))});
+    \node[font=\scriptsize, text=twPink, anchor=west] at (5.06, 2.40) {deg $3, 4, 5$ ($2+1$)};
+
+    % Degree-6 V6 curve targeting theta_lep = 0.22222 rad -> x = 0.22222 / (2pi/3) * 5 = 0.5305
+    \draw[draw=twEmerald, line width=1.25pt, domain=0:5.0, samples=110]
+      plot (\x, {0.38 + 0.90*(cos(deg(3*\x*3.14159265/7.5)) - 0.7859)^2});
+    \node[font=\scriptsize\bfseries, text=twEmerald, anchor=west] at (5.06, 0.56) {deg $6$ ($V_6$)};
+
+    % Mark isolated minimum at theta_lep (x = 0.5305)
+    \fill[twEmerald] (0.5305, 0.38) circle (2.6pt);
+    \draw[draw=twEmerald, dotted, line width=0.8pt] (0.5305, 0) -- (0.5305, 0.38);
+    \node[font=\scriptsize, text=twEmerald, fill=white, inner sep=1pt] at (0.82, 0.19) {$\theta_{\mathrm{lep}}$};
+
+    % Mark 2+1 minimum of deg 3,4,5 at pi/3 (x = 2.50)
+    \fill[twPink] (2.50, 0.60) circle (2.4pt);
+
+    \node[font=\footnotesize\bfseries, text=twZincInk] at (2.55, -0.97) {(b) Angular Potential Profiles Along $r = \sqrt{2}\mu$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Geometric anatomy of the degree-six flavor threshold. (a) Every fixed-$(T_1, T_2)$ slice of $\mathbb{R}^3$ is a circle in $(u, v) = (x_0 - \mu,\; (x_2 - x_1)/\sqrt{3})$ coordinates, where the Koide locus $Q = 2/3$ is the exact circle $r = \sqrt{2}\mu$, punctured by six $2+1$ degenerate points at $\sin(3\theta) = 0$ (rose) and carrying the charged-lepton angle $\theta_{\mathrm{lep}} \approx 0.2222\text{ rad}$ (emerald) and maximal-discriminant point $\theta = \pi/6$ (violet). (b) Along the traceful circle, $(T_1, T_2)$-only potentials are flat (zinc dashed), degree-$3, 4, 5$ $e_3$-affine potentials lock minima onto $2+1$ points (rose), and degree-$6$ $V_6$ creates an isolated positive-curvature minimum at $\theta_{\mathrm{lep}}$ (emerald).}
+\label{fig:triality-circle}
+\end{figure}
+
+Comparing the Koide circle against the 2024 Particle Data Group charged-lepton masses \cite{pdg2024} ($m_e = 0.51099895\text{ MeV}$, $m_\mu = 105.6583755\text{ MeV}$, and $m_\tau = 1776.93\text{ MeV}$) places the square-root mass vector $x_{\mathrm{lep}} = (\sqrt{m_\tau}, \sqrt{m_e}, \sqrt{m_\mu})$ on the triality circle with parameters
+\begin{align}
+  \mu_{\mathrm{lep}} &= 17.71583848\text{ MeV}^{1/2}, &
+  r_{\mathrm{lep}} &= 25.05389624\text{ MeV}^{1/2}, &
+  \frac{r_{\mathrm{lep}}}{\sqrt{2}\mu_{\mathrm{lep}}} &= 0.99999670, \\
+  Q_{\mathrm{lep}} &= 0.66666446, &
+  \bigl|Q_{\mathrm{lep}} - \tfrac{2}{3}\bigr| &= 2.20\times 10^{-6}, &
+  \theta_{\mathrm{lep}} &= 0.22222476\text{ rad},
+\end{align}
+with third-harmonic coordinates $\cos(3\theta_{\mathrm{lep}}) = 0.78588255$ and $\sin(3\theta_{\mathrm{lep}}) = 0.61837579$ (and circle reconstruction residual $9.34\times 10^{-15}$). Table~\ref{tab:flavor-hessian} records the exact analytic three-dimensional gradient norms $\|\nabla V\|$, tangential circle derivatives $f'(\theta), f''(\theta)$, and extreme 3D Hessian eigenvalues $\lambda_1, \lambda_3$ audited by the Rust suite across degrees $2$ through $6$ on the unit Koide circle $(\mu = 1, r = \sqrt{2})$ at $\theta_{\mathrm{lep}}$ and $\pi/6$, plus the traceless quartic slice $(\mu = 0, r = 1.2, \theta = \pi/6)$.
+
+\begin{table}[tb]
+\centering
+\caption{Exact analytic gradient norms $\|\nabla V\|$, tangential circle derivatives $f'(\theta)$ and $f''(\theta)$, and extreme 3D Hessian eigenvalues $\lambda_1 \le \lambda_2 \le \lambda_3$ across polynomial degrees $2$ to $6$ \cite{pollard2026work}. Only degree-$6$ $V_6$ achieves a positive-definite three-distinct-eigenvalue minimum.}
+\label{tab:flavor-hessian}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabularx}{\textwidth}{@{}Xcrrrrrl@{}}
+\toprule
+Potential Family & Deg & $\|\nabla V\|$ & $f'(\theta)$ & $f''(\theta)$ & $\lambda_1(\nabla^2 V)$ & $\lambda_3(\nabla^2 V)$ & Behavior \\
+\midrule
+$(T_1, T_2)$ quad. at $\theta_{\mathrm{lep}}$ & $2$ & $4.8990$ & $0.0000$ & $0.0000$ & $2.0000$ & $8.0000$ & Flat circle \\
+$(T_1, T_2)$ quart. at $\theta_{\mathrm{lep}}$ & $4$ & $8.70\times 10^{-15}$ & $0.0000$ & $0.0000$ & $1.89\times 10^{-15}$ & $51.1868$ & Goldstone zero mode \\
+$p_4$ traceless ($\mu = 0, \pi/6$) & $4$ & $6.3491$ & $0.0000$ & $0.0000$ & $5.83\times 10^{-31}$ & $12.9600$ & Flat traceless circle \\
+Affine $e_3$ cubic at $\theta_{\mathrm{lep}}$ & $3$ & $1.3841$ & $-1.3118$ & $-5.0013$ & $-2.4248$ & $8.1259$ & $2+1$ locked \\
+$p_4$ traceful ($\mu = 1, \theta_{\mathrm{lep}}$) & $4$ & $53.8925$ & $-15.7413$ & $-60.0159$ & $0.0195$ & $67.9407$ & $2+1$ locked ($T_1 e_3$) \\
+$T_2 e_3$ quintic at $\theta_{\mathrm{lep}}$ & $5$ & $8.3226$ & $-7.8706$ & $-30.0080$ & $-14.4360$ & $57.5372$ & $2+1$ locked \\
+$V_6$ at Koide $\theta_{\mathrm{lep}}$ & $6$ & $8.70\times 10^{-15}$ & $0.0000$ & $3.4415$ & $0.5311$ & $51.2292$ & Isolated 3-distinct min \\
+$V_6$ at Koide $\pi/6$ & $6$ & $1.69\times 10^{-14}$ & $0.0000$ & $9.0000$ & $0.6949$ & $51.8051$ & Isolated 3-distinct min \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Figure~\ref{fig:triality-circle} illustrates both the geometry of the Koide circle in $(u, v)$ coordinates and the sharp transition from flat or $2+1$-locked profiles at degrees $\le 5$ to the isolated positive-curvature minimum of $V_6$ at $\theta_{\mathrm{lep}}$, where the exact gradient norm vanishes to $8.70\times 10^{-15}$ while $f''(\theta_{\mathrm{lep}}) = 3.441498$ and $\lambda_{\min}(\nabla^2 V_6) = 0.531122 > 0$. Notice how the traceful quartic $p_4$ confirms the subtlety proved in Section~\ref{sec:triality}: its $4 T_1 e_3$ component breaks circle flatness when $\mu = 1$ ($f'(\theta_{\mathrm{lep}}) = -15.7413$), yet drives the state strictly toward the $2+1$ degenerate axis rather than toward three distinct masses.

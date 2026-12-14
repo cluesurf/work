@@ -1,0 +1,29 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Formulating lattice gauge theories with finite-dimensional local Hilbert spaces is central both to Hamiltonian digitization for quantum simulation and to discrete structural formulations of Yang-Mills dynamics \cite{wilson1974,kogut1975,wiese2013,zohar2015,alexandru2019}. In the canonical Kogut-Susskind framework, each lattice link carries the infinite-dimensional Hilbert space $L^2(G)$ of square-integrable wavefunctions on a compact Lie group $G$ such as $\Ugroup(1)$, $\SU(2)$, or $\SU(3)$. Any finite-dimensional truncation therefore faces an immediate architectural choice: replace the gauge group $G$ by a finite subgroup $\Gamma \subset G$, or retain the full continuous Lie algebra of local gauge transformations while restricting the link representation to a finite-dimensional multiplet.
+
+The two strategies behave very differently as the gauge coupling decreases toward the continuum regime. Replacing $G$ by a finite subgroup $\Gamma$ introduces a strictly positive minimal non-identity Wilson plaquette action gap $\Delta_{\min}(\Gamma) > 0$. Once the inverse coupling $\beta$ exceeds the scale $1 / \Delta_{\min}(\Gamma)$, thermal fluctuations freeze onto the identity element, driving a spurious transition well before asymptotic scaling sets in \cite{rebbi1980,petcher1980,bhanot1981,creutz1979}. Quantum link models (QLMs), introduced by Horn \cite{horn1981}, Orland and Rohrlich \cite{orland1990}, and Chandrasekharan and Wiese \cite{chandrasekharan1997}, resolve this obstruction at its algebraic root. Instead of discretizing the group manifold, a quantum link replaces classical parallel transporters with non-commuting operators acting on a finite-dimensional Hilbert space while preserving exact continuous local Gauss-law symmetry at every link dimension. In the D-theory framework \cite{brower1999}, four-dimensional continuous Yang-Mills dynamics then re-emerges dynamically through dimensional reduction of a five-dimensional slab of finite thickness $L_5$.
+
+This work carries out a constructive algebraic, spectral, and thermodynamic analysis of quantum links and D-theory slabs on the four-dimensional $D_4$ root lattice, whose minimal plaquettes are equilateral triangles rather than squares and whose point symmetry is the $1152$-element Weyl group $W(F_4)$ \cite{conway1999}. Every structural theorem is formally proved in Lean~4 without axioms or unverified escapes, and every matrix residual, spectral convergence curve, thermodynamic freezing profile, and dimensional-reduction table is independently audited by a deterministic Rust verification suite \cite{pollard2026work} (Table~\ref{tab:scope}).
+
+\begin{table}[tb]
+\centering
+\caption{Constructive theorems, exact obstructions, and verification boundaries across sections.}
+\label{tab:scope}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+Section & Constructive Result & Exact Obstruction & Verification \\
+\midrule
+Sec.~\ref{sec:u1-qlm} & Spin-$S$ $\Ugroup(1)$ algebra, $D_4$ triangle Gauss invariance, $3:4$ matched-stiffness ratio & Bare vs matched coupling delocalization & Lean~4, Rust ($S \le 16$) \\
+Sec.~\ref{sec:su3-rishon} & Half-filled $20$-state $\SU(3)$ rishon algebra and $8000$-dim triangle Gauss law & Non-commuting $[U, U^\dagger]$ link entries & Lean~4, Rust ($20^3$ full) \\
+Sec.~\ref{sec:anti-freezing} & Minimal gaps $\Delta_{\min}(\mathbb{Z}_N, 2T, \Delta(27))$ and Bessel Peter-Weyl tails & Exponential $C_v$ collapse past $\beta \sim 1/\Delta_{\min}$ & Lean~4, Rust ($\beta \le 20$) \\
+Sec.~\ref{sec:slab-reduction} & $D_4 \times L_5$ one-loop reduction, $O(a^4)$ slice isotropy, $\mathbb{Z}[\zeta_{72}][1/6]$ tower & Five-dimensional confining gap blocks reduction & Lean~4, Rust ($L_5 \le 8$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Section~\ref{sec:u1-qlm} establishes the general spin-$S$ Abelian quantum link algebra for every $2S \in \mathbb{N}$, proves exact continuous finite-angle $\Ugroup(1)$ Gauss invariance on $D_4$ triangular plaquettes, and isolates a subtle distinction in the $O(1/(S(S+1)))$ continuum approach: at fixed bare coupling a triangular plaquette has a softer electric barrier than a square plaquette, whereas matching the continuum electric stiffness exposes the exact $3:4$ geometric hopping error ratio. Section~\ref{sec:su3-rishon} constructs the half-filled six-mode fermionic rishon realization of $\SU(3)$ inside $\SU(6)$ of dimension $\binom{6}{3} = 20$, proving every generator and covariance commutator alongside exact local $\SU(3)$ Gauss invariance on the $8000$-dimensional triangular plaquette Hilbert space. Section~\ref{sec:anti-freezing} proves exact minimal plaquette gaps for $\mathbb{Z}_N$, the binary tetrahedral group $2T \subset \SU(2)$, and the twenty-seven-element group $\Delta(27) \subset \SU(3)$, contrasting their exponential specific-heat collapse on single plaquettes and coupled $D_4$ tetrahedra against continuous Haar equipartition plateaus and modified Bessel truncation bounds. Section~\ref{sec:slab-reduction} analyzes the $D_4 \times L_5$ D-theory slab, combining one-loop asymptotic-freedom scaling with fourth-order $W(F_4)$ slice isotropy and an exact cyclotomic conductor tower $\mathbb{Z}[\zeta_9][1/6] \subset \mathbb{Z}[\zeta_{72}][1/6] \subset \mathbb{Z}[\zeta_{360}][1/30]$.
+
+All machine-checked results operate on explicit finite-dimensional operator algebras, single-plaquette and few-plaquette Hamiltonians, finite-group Boltzmann ensembles, and one-loop renormalization-group matching identities. As formalized explicitly in Section~\ref{sec:slab-reduction} and discussed in Section~\ref{sec:discussion}, they neither prove non-perturbative existence of a five-dimensional Coulomb phase in the $\SU(3)$ quantum link model nor construct the infinite-volume four-dimensional Yang-Mills continuum limit.

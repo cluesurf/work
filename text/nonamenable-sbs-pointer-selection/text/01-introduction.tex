@@ -1,0 +1,32 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Explaining how classical objectivity emerges from unitary quantum mechanics requires separating three questions that are often blended together. The first question is structural: what multipartite density-matrix form guarantees that independent observers reading disjoint environment fragments obtain the same system label without disturbing either the system or one another. The second question is dynamical and algebraic: when does an unmodified local system-environment interaction dynamically select a commutative classical pointer subalgebra, rather than preserving a non-Abelian coherent subspace or scrambling every nontrivial observable. The third question is geometric and thermodynamic: what environment connectivity suppresses coherence backflow and amplifies redundant records rapidly enough to keep broadcast structure stable, and what remains outside unitary evolution even when exact broadcast structure is achieved.
+
+Spectrum Broadcast Structure (SBS), introduced by Horodecki, Korbicz, and Horodecki \cite{horodecki2015,korbicz2014,korbicz2021} as an operational strengthening of Zurek's quantum Darwinism and einselection program \cite{zurek2003,zurek2009}, answers the first question sharply at the level of multipartite states. Section~\ref{sec:sbs-algebra} establishes the exact finite-dimensional algebraic consequences of SBS (Theorem~\ref{thm:sbs-algebra}), proving mutual fragment orthogonality, exact L\"uders zero-disturbance invariance on single and paired fragments, vanishing bipartite quantum discord \cite{ollivier2001,henderson2001}, and unit pairwise consensus across arbitrary fragments. Because laboratory and lattice interactions produce finite fragment overlaps rather than exact orthogonality, Theorem~\ref{thm:sbs-stability} establishes an explicit finite-overlap stability ceiling separating unobserved-bath decoherence from macro-fragment Gram-Schmidt orthogonalization.
+
+A persistent criticism of decoherence models is circularity: if one assumes a controlled-copy interaction aligned with a preferred basis, the pointer basis is inserted by hand rather than selected by the dynamics. Section~\ref{sec:kraus-pointer} eliminates that assumption by proving an exact non-unital Heisenberg commutator remainder identity for any finite-dimensional completely positive trace-preserving (CPTP) channel (Theorem~\ref{thm:kraus-pointer}), extending the Lindblad-Kribs fixed-point characterization \cite{lindblad1999,kribs2003,blume2010} to arbitrary pure-ancilla collision channels without presupposing unitality or diagonal couplings. The noiseless observable algebra is fixed unconditionally by the Kraus commutant, which automatically forms a unital $*$-subalgebra of system operators.
+
+\begin{table}[tb]
+\centering
+\caption{Constructive theorems, exact obstructions, and verification boundaries across sections.}
+\label{tab:scope}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lXXl@{}}
+\toprule
+Section & Constructive Result & Exact Obstruction & Verification \\
+\midrule
+Sec.~\ref{sec:sbs-algebra} & Exact SBS invariants and finite-overlap bound & Macro-fragment orthogonalization cost & Lean~4, Rust \\
+Sec.~\ref{sec:kraus-pointer} & Non-unital CPTP commutator remainder identity & Variance loss outside Kraus commutant & Lean~4, Rust \\
+Sec.~\ref{sec:collision-trichotomy} & Three-regime unitary witnesses and XXZ sweep & Non-Abelian DFS and trivial scrambling & Lean~4, Rust \\
+Sec.~\ref{sec:nonamenable-growth} & Universal $18^D > (2D+1)^d$ dominance bound & Finite amenable cavity coherence revival & Lean~4, Rust \\
+Sec.~\ref{sec:measurement-boundary} & Strict SBS purity deficit and unitary conservation & No single-branch collapse from SBS alone & Lean~4, Rust \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Section~\ref{sec:collision-trichotomy} applies this criterion directly to unmodified local unitary collisions. Three concrete unitary matrices with rational collision angles realize an exhaustive algebraic trichotomy (Theorem~\ref{thm:trichotomy}): anisotropic Ising coupling selects a unique commutative pointer algebra, collective multi-qubit coupling preserves a non-Abelian decoherence-free subsystem \cite{zanardi1997,lidar1998,knill2000} that refutes universal pointer commutativity, and isotropic partial-SWAP exchange yields a strictly non-unital scrambling channel with trivial scalar commutant. Sweeping physical two-body spin Hamiltonians across anisotropy and transverse fields reveals a wide metastable quasi-SBS objectivity plateau whenever symmetry-breaking perturbations stay small relative to the decohering coupling, alongside an exact asymmetric quantum discord analysis of single-spin versus macro-fragment readouts.
+
+Section~\ref{sec:nonamenable-growth} turns to bath geometry. On finite amenable lattice cavities, unitary recurrence \cite{bocchieri1957} drives strong coherence backflow that repeatedly breaks broadcast structure, which we exhibit directly in closed one-dimensional and two-dimensional spin cavities. By contrast, on exponentially expanding non-amenable graphs \cite{kesten1959} with outward shell growth $18^D$, Theorem~\ref{thm:nonamenable} proves strict volume domination over every Euclidean lattice $\mathbb{Z}^d$ beyond explicit depth thresholds, suppressing both decoherence and macro-fragment SBS error doubly exponentially. Section~\ref{sec:measurement-boundary} proves the complementary negative boundary (Theorem~\ref{thm:boundary}): every nontrivial SBS state has strictly sub-unit purity and cannot equal any rank-one outcome branch, separating multi-observer consensus from single-shot outcome actualization.
+
+All finite-dimensional matrix operator-algebra identities (Theorems~\ref{thm:sbs-algebra}, \ref{thm:kraus-pointer}, \ref{thm:trichotomy}, and~\ref{thm:boundary}) together with the entrywise $\ell^1$, Gram-Schmidt overlap, algebraic broadcast-ceiling, and $18^D$ volume-domination bounds (Theorems~\ref{thm:sbs-stability} and~\ref{thm:nonamenable}) are machine-checked in Lean~4 without unproved assumptions. Standard matrix Schatten-1 trace-norm and entropic links follow via \cite{nielsen2010}, and all channel spectra, commutant SVDs, quantum discord values, and cavity evolutions are reproduced by a deterministic Rust suite \cite{pollard2026work} (Table~\ref{tab:scope}). All results remain finite-dimensional and neither construct continuum von Neumann algebras nor derive single-shot collapse from linear unitary dynamics.

@@ -1,0 +1,181 @@
+\section{Bose-Mesner Algebra and Discrete Hodge Complexes}
+\label{sec:bose-mesner-hodge}
+
+The vertices of the regular $24$-cell $C_{24} \subset \mathbb{R}^4$ are the $24$ minimal integer roots of the $D_4$ lattice, consisting of all permutations and sign choices of $(\pm 1, \pm 1, 0, 0)$ \cite{coxeter1973,conway1999}. Every vertex satisfies $\|v\|^2 = 2$, and distinct vertices meet along an edge whenever $u \cdot v = 1$, corresponding to squared edge length $\|u - v\|^2 = 2$. Each vertex has $8$ nearest neighbors forming a three-cube vertex figure, each triangular $2$-face is an equilateral $3$-clique, and the boundary $\partial C_{24} \cong S^3$ consists of $24$ regular octahedral $3$-cells giving the self-dual face vector
+\begin{equation}
+  (V, E, F, C) = (24, 96, 96, 24),
+  \qquad
+  \chi(\partial C_{24}) = V - E + F - C = 0.
+  \label{eq:fvector}
+\end{equation}
+
+\subsection{Five-Shell Bose-Mesner Algebra}
+
+Around any fixed vertex $u$, the Euclidean inner product $u \cdot v$ takes exactly five integer values $2 - s$ for $s \in \{0, 1, 2, 3, 4\}$. Define the five $24 \times 24$ integer shell indicator matrices $M_s$ by
+\begin{equation}
+  (M_s)_{ij} =
+  \begin{cases}
+    1 & \text{if } v_i \cdot v_j = 2 - s, \\
+    0 & \text{otherwise},
+  \end{cases}
+  \qquad s \in \{0, 1, 2, 3, 4\}.
+  \label{eq:shell-matrices}
+\end{equation}
+Here $M_0 = I_{24}$ is the identity, $A = M_1$ is the $1$-skeleton adjacency matrix, $M_4$ swaps antipodal vertices, and $L_0 = 8 I_{24} - A$ is the combinatorial scalar graph Laplacian. Notice that shells $s = 2$ ($u \cdot v = 0$, $6$ vertices) and $s = 3$ ($u \cdot v = -1$, $8$ vertices) both sit at graph distance two from $u$ while having $4$ and $1$ common neighbors with $u$ respectively, so the five inner-product orbits form the minimal closed association scheme \cite{brouwer1989} containing $A$.
+
+\begin{theorem}[Bose-Mesner algebra and minimal polynomial of $\partial C_{24}$]
+\label{thm:bose-mesner}
+Let $M_0, \dots, M_4$ be the shell matrices \eqref{eq:shell-matrices} on the $24$ roots of $D_4$, with $A = M_1$ and $L_0 = 8 I_{24} - A$.
+\begin{enumerate}
+  \item Around every vertex, the five inner-product shells have exact cardinalities $(1, 8, 6, 8, 1)$ and satisfy $M_0 + M_1 + M_2 + M_3 + M_4 = J_{24}$.
+  \item Left multiplication by $A$ closes identically on the five-dimensional integer algebra $\Span_{\mathbb{Z}}\{M_0, \dots, M_4\}$:
+  \begin{align}
+    A M_1 &= 8 M_0 + 3 M_1 + 4 M_2 + M_3, & A M_2 &= 3 M_1 + 3 M_3, \nonumber \\
+    A M_3 &= M_1 + 4 M_2 + 3 M_3 + 8 M_4, & A M_4 &= M_3.
+    \label{eq:bose-mesner-table}
+  \end{align}
+  \item The adjacency matrix is symmetric with exact integer trace moments
+  \begin{equation}
+    \Tr(A) = 0, \qquad \Tr(A^2) = 192, \qquad \Tr(A^3) = 576 = 6 F, \qquad \Tr(A^4) = 5760,
+    \label{eq:trace-moments}
+  \end{equation}
+  and $\Tr(L_0) = 192$.
+  \item The matrices $A$ and $L_0$ satisfy the exact degree-five matrix minimal polynomials
+  \begin{align}
+    (A - 8 I)(A - 4 I) A (A + 2 I)(A + 4 I) &= 0, \label{eq:minpoly-a} \\
+    L_0 (L_0 - 4 I)(L_0 - 8 I)(L_0 - 10 I)(L_0 - 12 I) &= 0, \label{eq:minpoly-l0}
+  \end{align}
+  fixing the exact $L_0$ spectrum $\{0^{(\times 1)},\; 4^{(\times 4)},\; 8^{(\times 9)},\; 10^{(\times 8)},\; 12^{(\times 2)}\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Direct evaluation of inner products over all $24 \times 24$ root pairs certifies the shell cardinalities $(1, 8, 6, 8, 1)$, symmetry of $A$, partition of unity, and the four nontrivial matrix products \eqref{eq:bose-mesner-table}. Iterating \eqref{eq:bose-mesner-table} expresses the powers of $A$ explicitly in the shell basis:
+\begin{align}
+  A^2 &= 8 M_0 + 3 M_1 + 4 M_2 + M_3, \nonumber \\
+  A^3 &= 24 M_0 + 30 M_1 + 16 M_2 + 18 M_3 + 8 M_4, \nonumber \\
+  A^4 &= 240 M_0 + 180 M_1 + 192 M_2 + 140 M_3 + 144 M_4, \nonumber \\
+  A^5 &= 1440 M_0 + 1496 M_1 + 1280 M_2 + 1320 M_3 + 1120 M_4.
+  \label{eq:a-powers}
+\end{align}
+Since $\Tr(M_0) = 24$ and $\Tr(M_s) = 0$ for $s \ge 1$, reading off the $M_0$ coefficients in \eqref{eq:a-powers} yields $\Tr(A^2) = 192$, $\Tr(A^3) = 576$ (matching $6$ oriented walks per triangle across $F = 96$ triangles), and $\Tr(A^4) = 5760$. Expanding \eqref{eq:minpoly-a} gives
+\begin{equation}
+  A^5 - 6 A^4 - 32 A^3 + 96 A^2 + 256 A = 0,
+\end{equation}
+whose coefficient on every basis matrix $M_0, \dots, M_4$ vanishes identically upon substituting \eqref{eq:a-powers}. Substituting $A = 8 I - L_0$ gives \eqref{eq:minpoly-l0}, and the five moment sums $\sum m_\mu \lambda_\mu^k$ ($k \le 4$) fix the multiplicities $(1, 4, 9, 8, 2)$.
+\end{proof}
+
+Closing the algebra on five shells is not merely a combinatorial curiosity. As Section~\ref{sec:two-loop-greens-function} demonstrates, the exact multiplication table \eqref{eq:bose-mesner-table} reduces the inversion of the $24 \times 24$ shifted Laplacian $L_0 + m^2 I$ to an explicit rational $5 \times 5$ system solvable in closed form for every $m^2 > 0$.
+
+\subsection{Oriented Coboundaries and Packing Defect}
+
+Equipping the $96$ edges with canonical orientation $(i < j)$, the $96$ triangular faces with $(i < j < k)$, and the $24$ octahedral facets ($8$ axial hyperplanes $\pm e_\mu \cdot x = 1$ and $16$ diagonal hyperplanes $(\pm 1, \pm 1, \pm 1, \pm 1) \cdot x = 2$) with outward orientation fixed by the exact integer $4 \times 4$ determinant $\det(n_c, v_i, v_j, v_k)$ yields explicit integer coboundary matrices
+\begin{equation}
+  d_0 \in \mathbb{Z}^{96 \times 24},
+  \qquad
+  d_1 \in \mathbb{Z}^{96 \times 96},
+  \qquad
+  d_2 \in \mathbb{Z}^{24 \times 96},
+\end{equation}
+verified in exact integer arithmetic to satisfy $d_1 d_0 = 0$ and $d_2 d_1 = 0$ with zero nonzero residual entries \cite{pollard2026hodge}.
+
+Given any strictly positive diagonal discrete Hodge star matrices $\star_p$ ($p \in \{0, 1, 2, 3\}$) \cite{desbrun2005}, the cochain inner product, formal codifferential adjoint $\delta_p$, and metric discrete Hodge Laplacian $\Delta_p$ take the form
+\begin{equation}
+  \langle \alpha, \beta \rangle_p = \alpha^\top \star_p \beta,
+  \qquad
+  \delta_p = \star_p^{-1} d_p^\top \star_{p+1},
+  \qquad
+  \Delta_p = \delta_p d_p + d_{p-1} \delta_{p-1}.
+  \label{eq:hodge-ops}
+\end{equation}
+Each $\Delta_p$ is spectrally identical to the symmetric operator
+\begin{equation}
+  S_p = A_p^\top A_p + A_{p-1} A_{p-1}^\top,
+  \qquad
+  A_p = \star_{p+1}^{1/2}\, d_p\, \star_p^{-1/2},
+  \label{eq:sym-hodge}
+\end{equation}
+with $A_{-1} = 0$ and $A_3 = 0$. Because $A_{p+1} A_p = 0$ holds for every choice of positive stars, the nonzero spectrum of the exact summand $A_{p-1} A_{p-1}^\top$ on $p$-cochains matches the nonzero spectrum of the coexact summand $A_{p-1}^\top A_{p-1}$ on $(p-1)$-cochains identically.
+
+Three natural geometric Hodge-star conventions arise on $\partial C_{24}$:
+\begin{enumerate}
+  \item \emph{Combinatorial unit stars}: $\star_p = 1$ for all $p \in \{0, 1, 2, 3\}$.
+  \item \emph{Spherical self-dual $S^3$ stars}: embedding $\partial C_{24}$ on the unit round three-sphere fixes exact geodesic simplex measures and self-dual ratios $|\star \sigma_p| = |\sigma_{3-p}|$,
+  \begin{equation}
+    |e| = \frac{\pi}{3}, \quad
+    |f| = 3\arccos\!\left(\tfrac{1}{3}\right) - \pi \approx 0.55129, \quad
+    |c| = \frac{\pi^2}{12} \approx 0.82247, \quad
+    (\star_0, \star_1, \star_2, \star_3) = \!\left(|c|,\, \frac{|f|}{|e|},\, \frac{|e|}{|f|},\, \frac{1}{|c|}\right).
+    \label{eq:sph-stars}
+  \end{equation}
+  \item \emph{Piecewise-Euclidean circumcentric/barycentric stars}: gluing $24$ flat regular Euclidean octahedra of edge length $\ell = \sqrt{2}$ fixes primal and dual measures
+  \begin{equation}
+    A_f = \frac{\sqrt{3}}{2}, \quad
+    V_c = |\star v| = \frac{4}{3}, \quad
+    |\star e| = \frac{1}{\sqrt{2}}, \quad
+    |\star f| = \frac{2}{\sqrt{3}}, \qquad
+    (\star_0^{\mathrm{Euc}},\, \star_1^{\mathrm{Euc}},\, \star_2^{\mathrm{Euc}},\, \star_3^{\mathrm{Euc}})
+    = \left(\frac{4}{3},\, \frac{1}{2},\, \frac{4}{3},\, \frac{3}{4}\right).
+    \label{eq:euc-stars}
+  \end{equation}
+\end{enumerate}
+
+\begin{theorem}[McKean-Singer cancellation and packing defect]
+\label{thm:hodge-defect}
+Let a finite three-dimensional cochain complex have harmonic counts $(\beta_0, \beta_1, \beta_2, \beta_3)$ and paired nonzero coboundary heat traces $E_p(t) = \Tr_{\neq 0}(e^{-t A_p^\top A_p})$ for $p \in \{0, 1, 2\}$.
+\begin{enumerate}
+  \item The alternating Hodge heat-kernel supertrace cancels all nonzero modes identically for every $t > 0$ and every choice of positive Hodge stars:
+  \begin{align}
+    \sum_{p=0}^{3} (-1)^p \Tr\!\left(e^{-t \Delta_p}\right)
+    &= (\beta_0 + E_0) - (\beta_1 + E_0 + E_1) + (\beta_2 + E_1 + E_2) - (\beta_3 + E_2) \nonumber \\
+    &= \beta_0 - \beta_1 + \beta_2 - \beta_3,
+    \label{eq:mckean-singer}
+  \end{align}
+  which vanishes identically to $\chi(\partial C_{24}) = 0$ for $\beta = (1, 0, 0, 1)$.
+  \item Any self-dual star tuple $(v, r, 1/r, 1/v)$ ($v, r > 0$) satisfies $\star_0 \star_3 = \star_1 \star_2 = 1$ and matches primal and dual Laplacian scalings identically, $\star_1/\star_0 = \star_3/\star_2$.
+  \item The piecewise-Euclidean $24$-cell stars \eqref{eq:euc-stars} preserve $\star_0^{\mathrm{Euc}} \star_3^{\mathrm{Euc}} = 1$ while breaking middle-degree duality to $\star_1^{\mathrm{Euc}} \star_2^{\mathrm{Euc}} = 2/3$, inducing the exact primal-to-dual scaling ratio
+  \begin{equation}
+    \frac{\star_3^{\mathrm{Euc}} / \star_2^{\mathrm{Euc}}}{\star_1^{\mathrm{Euc}} / \star_0^{\mathrm{Euc}}} = \frac{9/16}{3/8} = \frac{3}{2}.
+    \label{eq:packing-defect}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~1 follows directly from cancellation of $E_0$, $E_1$, and $E_2$ in \eqref{eq:mckean-singer}, substituting $\beta = (1, 0, 0, 1)$ and \eqref{eq:fvector}. Parts~2 and~3 follow by exact rational algebra from $(v, r, 1/r, 1/v)$ and \eqref{eq:euc-stars}.
+\end{proof}
+
+\begin{table}[tb]
+\centering
+\caption{Exact spectral audit of the regular $24$-cell discrete Hodge-de Rham complex across three Hodge-star conventions. Both combinatorial and spherical self-dual metrics satisfy Poincaré duality to machine precision, whereas the piecewise-Euclidean metric preserves McKean-Singer cancellation identically while exposing the $3/2$ octahedral deficit ratio between $\Delta_0$ and $\Delta_3$.}
+\label{tab:hodge-conventions}
+\footnotesize
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Convention & $(\star_0, \star_1, \star_2, \star_3)$ & $\star_1\star_2$ & $\beta$ & PD $(0,3)$ & PD $(1,2)$ & $\max|\text{MS}(t)|$ \\
+\midrule
+Combinatorial & $(1,\, 1,\, 1,\, 1)$ & $1.0000$ & $(1,0,0,1)$ & $1.42\!\times\!10^{-14}$ & $2.66\!\times\!10^{-14}$ & $1.53\!\times\!10^{-14}$ \\
+Spherical $S^3$ & $(0.8225,\, 0.5264,\, 1.8996,\, 1.2159)$ & $1.0000$ & $(1,0,0,1)$ & $6.22\!\times\!10^{-15}$ & $5.33\!\times\!10^{-14}$ & $1.51\!\times\!10^{-14}$ \\
+Piecewise-Euc. & $(4/3,\, 1/2,\, 4/3,\, 3/4)$ & $2/3$ & $(1,0,0,1)$ & $2.2500$ & $1.5833$ & $2.80\!\times\!10^{-14}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:hodge-conventions} confirms Theorem~\ref{thm:hodge-defect} numerically across all $240$ eigenvalues of $(\Delta_0, \Delta_1, \Delta_2, \Delta_3)$. In the combinatorial complex, $\Delta_1$ decomposes orthogonally into $23$ exact scalar modes matching $\Spec(\Delta_0 \setminus \{0\})$ to $1.42 \times 10^{-14}$ and $73$ coexact transverse modes with spectrum
+\begin{equation}
+  \Spec(\Delta_1^{\mathrm{coexact}} \setminus \{0\})
+  = \left\{1^{(\times 6)},\; 2^{(\times 16)},\; \frac{9 - \sqrt{17}}{2}^{(\times 9)},\; 4^{(\times 12)},\; 5^{(\times 16)},\; \frac{9 + \sqrt{17}}{2}^{(\times 9)},\; 8^{(\times 4)},\; 9^{(\times 1)}\right\}.
+  \label{eq:coexact-spec}
+\end{equation}
+In the piecewise-Euclidean metric, $\Delta_0$ and $\Delta_3$ rescale by distinct rational factors $\star_1/\star_0 = 3/8$ and $\star_3/\star_2 = 9/16$,
+\begin{equation}
+  \Spec(\Delta_0^{\mathrm{Euc}}) = \{0, 1.5, 3.0, 3.75, 4.5\},
+  \qquad
+  \Spec(\Delta_3^{\mathrm{Euc}}) = \{0, 2.25, 4.5, 5.625, 6.75\},
+  \label{eq:euc-spec-split}
+\end{equation}
+giving the exact $3/2$ ratio and maximum gap $2.25$. Geometrically, this mismatch measures the positive Regge deficit angle surrounding every edge where three flat Euclidean octahedra meet instead of spherical octahedra of dihedral angle $2\pi/3$:
+\begin{equation}
+  \varepsilon_e = 2\pi - 3\arccos\!\left(-\tfrac{1}{3}\right) = 3\arccos\!\left(\tfrac{1}{3}\right) - \pi \approx 0.55129\text{ rad}.
+  \label{eq:euc-deficit}
+\end{equation}

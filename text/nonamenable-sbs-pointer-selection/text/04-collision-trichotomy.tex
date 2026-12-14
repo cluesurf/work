@@ -1,0 +1,248 @@
+\section{Unitary Collision Trichotomy and Physical Phase Diagram}
+\label{sec:collision-trichotomy}
+
+Because $\mathcal{A}_{\mathrm{ptr}}(K)$ is a finite-dimensional $*$-subalgebra, an unmodified local unitary collision need not select a classical pointer basis at all. Depending on the symmetry and anisotropy of the system-environment interaction, the noiseless algebra falls into one of three qualitatively distinct algebraic regimes: a nontrivial commutative classical pointer algebra, a non-Abelian decoherence-free subsystem, or a trivial scalar algebra admitting no preserved observables.
+
+\subsection{Three-Regime Algebraic Trichotomy}
+
+To show that all three regimes arise directly from concrete, unmodified local unitary matrices without special copy flags, fix the rational collision angle $\cos\theta = 3/5$, $\sin\theta = 4/5$ ($\cos^2\theta + \sin^2\theta = 1$), and define three explicit system-environment unitaries acting on initial ancilla $|e_0\rangle = |0\rangle$:
+\begin{align}
+  U_A &= \frac{3}{5} (I_2 \otimes I_2) - i \frac{4}{5} (Z \otimes X)
+       = \exp\bigl(-i \theta \, Z \otimes X\bigr), \label{eq:ua} \\
+  U_B &= \exp\Bigl(-i \theta \, \tfrac{Z_1 + Z_2}{2} \otimes X_E\Bigr)
+       = \diag\bigl(V_+, I_2, I_2, V_-\bigr), \label{eq:ub} \\
+  U_C &= \frac{3}{5} I_4 - i \frac{4}{5} \mathrm{SWAP}
+       = \exp\bigl(-i \theta \, \mathrm{SWAP}\bigr), \label{eq:uc}
+\end{align}
+where $V_\pm = \frac{3}{5} I_2 \mp i \frac{4}{5} X$ act on the $d_E = 2$ ancilla in the $|00\rangle$ and $|11\rangle$ sectors of a two-qubit system ($d_S = 4$), while $U_A$ and $U_C$ act on a single qubit ($d_S = 2$). On the zero-magnetization subspace $\Span\{|01\rangle, |10\rangle\}$ of $U_B$, define the logical Pauli operators $X_L = |01\rangle\langle 10| + |10\rangle\langle 01|$ and $Z_L = |01\rangle\langle 01| - |10\rangle\langle 10|$.
+
+\begin{theorem}[Three-Regime Local Unitary Collision Trichotomy]
+\label{thm:trichotomy}
+Each matrix $U_A, U_B, U_C$ in \eqref{eq:ua}--\eqref{eq:uc} is strictly unitary ($U^\dagger U = U U^\dagger = I$) and generates an exact CPTP Kraus family $K_\alpha = \langle \alpha | U | 0 \rangle$:
+\begin{enumerate}
+  \item \emph{Regime A (unique commutative classical pointer).} For $U_A$, the Kraus operators are $K_0 = \frac{3}{5} I_2$ and $K_1 = -i \frac{4}{5} Z$. The pointer algebra $\mathcal{A}_{\mathrm{ptr}}(K_A)$ contains the non-scalar observable $Z$, is strictly commutative ($AB = BA$ for all $A, B \in \mathcal{A}_{\mathrm{ptr}}(K_A)$, isomorphic to $\mathbb{C} \oplus \mathbb{C}$), and produces exact single-collision environment overlap $|\langle \phi^{(0)} | \phi^{(1)} \rangle| = 7/25 = 0.28 < 1$.
+  \item \emph{Regime B (non-Abelian decoherence-free subsystem).} For $U_B$, both $X_L$ and $Z_L$ belong to $\mathcal{A}_{\mathrm{ptr}}(K_B)$ while $X_L Z_L \neq Z_L X_L$, so $\mathcal{A}_{\mathrm{ptr}}(K_B) \cong \mathbb{C} \oplus M_2(\mathbb{C}) \oplus \mathbb{C}$ is strictly non-Abelian and preserves an entire coherent logical qubit rather than selecting a classical basis.
+  \item \emph{Regime C (irreducible non-unital scrambling).} For $U_C$, the induced channel is strictly non-unital ($\sum_\alpha K_\alpha K_\alpha^\dagger \neq I_2$) and its commutant is trivial:
+  \begin{equation}
+    A \in \mathcal{A}_{\mathrm{ptr}}(K_C) \;\Longrightarrow\; \exists c \in \mathbb{C},\; A = c I_2.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Outline]
+Because $Z \otimes X$, $X$, and $\mathrm{SWAP}$ are Hermitian involutions ($H^\dagger = H$, $H^2 = I$), direct expansion gives
+\[
+  \left(\frac{3}{5} I + i \frac{4}{5} H\right)\!\left(\frac{3}{5} I - i \frac{4}{5} H\right)
+  = \left(\frac{9}{25} + \frac{16}{25}\right) I
+  = I,
+\]
+proving unitarity for $U_A$, each $2 \times 2$ block of $U_B$, and $U_C$. Unitarity implies CPTP completeness via \eqref{eq:kraus-extract}. For $U_A$, commuting with $K_1 = -i \frac{4}{5} Z$ forces $A_{01} = A_{10} = 0$, making every commutant element diagonal, while the conditional ancilla states $|\phi^{(0)}\rangle$ and $|\phi^{(1)}\rangle$ have inner product
+\[
+  \langle \phi^{(0)} | \phi^{(1)} \rangle
+  = \frac{9}{25} - \frac{16}{25}
+  = -\frac{7}{25}.
+\]
+For $U_B$, the extracted Kraus operators take the diagonal form
+\begin{align*}
+  K_0 &= \diag\bigl(\tfrac{3}{5}, 1, 1, \tfrac{3}{5}\bigr), &
+  K_1 &= \diag\bigl(-i\tfrac{4}{5}, 0, 0, i\tfrac{4}{5}\bigr),
+\end{align*}
+which act as scalars on $\Span\{|01\rangle, |10\rangle\}$. Hence both $X_L$ and $Z_L$ belong to $\mathcal{A}_{\mathrm{ptr}}(K_B)$ while $(X_L Z_L)_{12} = -1 \neq 1 = (Z_L X_L)_{12}$. For $U_C$, the off-diagonal Kraus operator and its adjoint are
+\begin{align*}
+  K_1 &= -i\frac{4}{5} |0\rangle\langle 1|, &
+  K_1^\dagger &= i\frac{4}{5} |1\rangle\langle 0|.
+\end{align*}
+Commuting with both $K_1$ and $K_1^\dagger$ forces $A_{10} = A_{01} = 0$ and $A_{11} = A_{00}$, while the $(0,0)$ diagonal entry of $\sum_\alpha K_\alpha K_\alpha^\dagger$ equals $41/25 \neq 1$.
+\end{proof}
+
+Notice that witness $U_A$ is a $Z$-aligned Ising coupling. Circularity is eliminated not by pretending $U_A$ lacks an interaction axis, but because Theorem~\ref{thm:kraus-pointer} extracts $\mathcal{A}_{\mathrm{ptr}}(K)$ from any unitary matrix $U$ without presupposing a preferred basis across $(U_A, U_B, U_C)$, and the Hamiltonian sweep below quantifies stability away from exact alignment whenever $h_x, J_\perp \neq 0$.
+
+\begin{table}[tb]
+\centering
+\caption{Exact operator-algebra audit of the three formal witnesses plus a three-qubit $\SU(2)$-isotropic collective Heisenberg noiseless subsystem.}
+\label{tab:trichotomy}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}Xccccccc@{}}
+\toprule
+Collision Witness & $d_S \!\times\! d_E$ & Ancilla & Unitality Def. & Rem. Err. & $\dim \mathcal{A}_{\mathrm{ptr}}$ & Abelian & $\sigma_{\min}^\perp$ \\
+\midrule
+$U_A$: Ising $Z \otimes X$ & $2 \times 2$ & $|0\rangle$ & $0.000$ & $4.71 \times 10^{-16}$ & $2$ & Yes & $2.263$ \\
+$U_B$: Collective $(Z_1\!+\!Z_2)/2 \otimes X_E$ & $4 \times 2$ & $|0\rangle$ & $0.000$ & $8.93 \times 10^{-16}$ & $6$ & No & $1.265$ \\
+$U_{\SU(2)}$: 3-qubit $\mathbf{J}\cdot\boldsymbol{\sigma}_E$ & $8 \times 2$ & $I_2/2$ & $2.85 \times 10^{-15}$ & $8.70 \times 10^{-15}$ & $5$ & No & $0.985$ \\
+$U_C$: Partial-SWAP & $2 \times 2$ & $|0\rangle$ & $0.905$ & $3.66 \times 10^{-16}$ & $1$ & Trivial & $1.600$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:trichotomy} pairs these three formal witnesses with a fourth physical example: a three-qubit system coupled isotropically to a maximally mixed environment qubit via
+\begin{equation}
+  H_{SE}
+  = \mathbf{J} \cdot \boldsymbol{\sigma}_E
+  = \frac{1}{2}(\boldsymbol{\sigma}_1 + \boldsymbol{\sigma}_2 + \boldsymbol{\sigma}_3) \cdot \boldsymbol{\sigma}_E
+\end{equation}
+at $\tau = 0.7$, where $\mathbf{J} = \frac{1}{2}\sum_{k=1}^3 \boldsymbol{\sigma}_k$ is the collective spin-$1/2$ angular momentum. Because $(\mathbb{C}^2)^{\otimes 3}$ decomposes under collective $\SU(2)$ as $V_{3/2} \oplus (V_{1/2} \otimes \mathbb{C}^2)$, the Kraus commutant is $\mathbb{C} I_{V_{3/2}} \oplus (I_{V_{1/2}} \otimes M_2(\mathbb{C}))$, of exact dimension $5$ and strictly non-Abelian (maximum basis commutator norm $0.8781$), reproducing the classic $\SU(2)$-invariant noiseless subsystem \cite{knill2000} directly from our commutant nullspace solver.
+
+\subsection{Two-Body Spin Hamiltonian Phase Diagram and Metastable Quasi-SBS}
+
+Exact commutativity ($\dim \mathcal{A}_{\mathrm{ptr}} = 2$) is a measure-zero submanifold inside the space of physical two-body Hamiltonians (codimension two in the $(J_\perp, J_z, h_x)$ family and higher codimension in general two-qubit Hamiltonians). To understand what happens away from exact symmetry, consider the general anisotropic two-body spin Hamiltonian with transverse symmetry-breaking field $h_x$,
+\begin{equation}
+  H_{SE} = J_\perp (X \otimes X + Y \otimes Y) + J_z (Z \otimes Z) + h_x (X \otimes I),
+  \label{eq:xxz-ham}
+\end{equation}
+yielding unitary collision $U(\tau) = \exp(-i \tau H_{SE})$ on fresh ancillas $|+\rangle$. We extract exact CPTP Kraus operators, construct the real $4 \times 4$ Pauli transfer matrix $T_{ab} = \Tr(B_a \Phi(B_b))$, and compute its exact ordered eigenvalue moduli $1 = |\lambda_1| \ge |\lambda_2| \ge |\lambda_3| \ge |\lambda_4|$.
+
+\begin{table}[tb]
+\centering
+\caption{Physical two-body spin Hamiltonian sweep ($\tau = 0.6$, pure $|+\rangle$ ancilla, $J_z = 1.0$ except $\Delta = 0$ where $J_\perp = 1.0, J_z = 0.0$): commutant dimension, transfer eigenvalues, timescale separation ratio $R = (-\ln|\lambda_3|)/(-\ln|\lambda_2|)$, and single-collision $Z$-pointer Holevo capacity $\chi_Z$.}
+\label{tab:phase}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}Xcccccccl@{}}
+\toprule
+Parameter Point & $\dim \mathcal{A}_{\mathrm{ptr}}$ & $\sigma_{\min}^\perp$ & $|\lambda_2|$ & $|\lambda_3|$ & Gap $1\!-\!|\lambda_2|$ & Ratio $R$ & $\chi_Z$ (bits) & Regime \\
+\midrule
+$J_\perp = 0,\; h_x = 0.00$ & $2$ & $1.597$ & $1.0000$ & $0.3624$ & $0.0000$ & $\infty$ & $0.9031$ & Exact pointer \\
+$J_\perp = 0,\; h_x = 0.02$ & $1$ & $0.032$ & $0.9992$ & $0.3627$ & $0.0008$ & $1266.7$ & $0.9024$ & Quasi-SBS \\
+$J_\perp = 0,\; h_x = 0.05$ & $1$ & $0.080$ & $0.9950$ & $0.3644$ & $0.0050$ & $200.8$ & $0.8996$ & Quasi-SBS \\
+$J_\perp = 0,\; h_x = 0.10$ & $1$ & $0.160$ & $0.9798$ & $0.3706$ & $0.0202$ & $48.54$ & $0.8911$ & Quasi-SBS \\
+$J_\perp = 0,\; h_x = 0.25$ & $1$ & $0.398$ & $0.8622$ & $0.4259$ & $0.1378$ & $5.76$ & $0.8453$ & Quasi-SBS \\
+$J_\perp = 0,\; h_x = 0.50$ & $1$ & $0.786$ & $0.6178$ & $0.6178$ & $0.3822$ & $1.00$ & $0.7262$ & Scrambling \\
+$J_\perp = 0,\; h_x = 1.00$ & $1$ & $1.501$ & $0.6611$ & $0.6611$ & $0.3389$ & $1.00$ & $0.4319$ & Scrambling \\
+\midrule
+$h_x = 0,\; \Delta = 0.0$ & $1$ & $1.318$ & $0.6020$ & $0.6020$ & $0.3980$ & $1.00$ & $0.7118$ & Scrambling \\
+$h_x = 0,\; \Delta = 1.0$ & $1$ & $1.864$ & $0.3624$ & $0.3624$ & $0.6376$ & $1.00$ & $0.7963$ & Scrambling \\
+$h_x = 0,\; \Delta = 3.0$ & $1$ & $0.720$ & $0.7159$ & $0.4662$ & $0.2841$ & $2.28$ & $0.7076$ & Scrambling \\
+$h_x = 0,\; \Delta = 5.0$ & $1$ & $0.437$ & $0.9077$ & $0.3878$ & $0.0923$ & $9.78$ & $0.8054$ & Quasi-SBS \\
+$h_x = 0,\; \Delta = 10.0$ & $1$ & $0.220$ & $0.9773$ & $0.3681$ & $0.0227$ & $43.57$ & $0.8706$ & Quasi-SBS \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:phase} and Figure~\ref{fig:phase} expose a clean physical separation between algebraic exactness and operational metastability. Any nonzero transverse field $h_x > 0$ or finite spin-exchange coupling $J_\perp > 0$ breaks the exact commutant immediately from dimension $2$ down to dimension $1$. Yet when $h_x \ll J_z$ or $\Delta = J_z / J_\perp \gg 1$, the slow pointer-drift rate $1 - |\lambda_2|$ scales quadratically in the symmetry-breaking perturbation ($O(h_x^2 / J_z^2)$ or $O(1/\Delta^2)$), while the fast dephasing eigenvalue $|\lambda_3|$ stays anchored near $|\cos(2 J_z \tau)| \approx 0.3624$. The resulting spectral timescale ratio
+\begin{equation}
+  R = \frac{\tau_{\mathrm{drift}}}{\tau_{\mathrm{dec}}} = \frac{-\ln |\lambda_3|}{-\ln |\lambda_2|}
+\end{equation}
+reaches $R = 1266.7$ at $h_x = 0.02$ ($\tau = 0.6$) and $R = 43.57$ at $\Delta = 10$, creating a broad operational window in which off-diagonal coherences collapse in a handful of collisions while pointer populations remain frozen over hundreds to thousands of collisions. At larger perturbation ($h_x \ge 0.35$ at $\tau = 0.5$ or $h_x \ge 0.50$ at $\tau = 0.6$), the two real modes $\lambda_2, \lambda_3$ collide into a complex-conjugate pair ($|\lambda_2| = |\lambda_3|$, $R = 1.00$), extinguishing the quasi-SBS plateau completely.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=1cm, y=0.88cm, font=\small]
+  % ==================== LEFT PANEL: QUASI-SBS TIMESCALE SEPARATION ====================
+  \begin{scope}[shift={(0,0)}]
+    \foreach \x in {0,1.2,2.4,3.6,4.8,6.0} {
+      \draw[twZincRule, very thin] (\x,0) -- (\x,3.85);
+    }
+    \foreach \y in {0.0,1.10,2.20,3.30} {
+      \draw[twZincRule, very thin] (0,\y) -- (6.0,\y);
+    }
+    % Flat shaded quasi-SBS plateau window (zero gradient)
+    \fill[twViolet!10]
+      (0.24,3.406) -- (0.60,2.527) -- (1.20,1.852) -- (2.40,1.124) -- (4.20,0.570)
+      -- (2.40,0.315) -- (1.20,0.249) -- (0.60,0.236) -- (0.24,0.232) -- cycle;
+
+    \draw[twZincInk, thick] (0,0) -- (6.15,0);
+    \draw[twZincInk, thick] (0,0) -- (0,4.05);
+
+    \foreach \lbl/\x in {0.0/0.0, 0.1/1.2, 0.2/2.4, 0.3/3.6, 0.4/4.8, 0.5/6.0} {
+      \draw[twZincInk] (\x,0) -- (\x,-0.09);
+      \node[below, font=\scriptsize, twZincInk] at (\x,-0.09) {$\lbl$};
+    }
+    \foreach \lbl/\y in {1/0.00, 10/1.10, 10^2/2.20, 10^3/3.30} {
+      \draw[twZincInk] (0,\y) -- (-0.09,\y);
+      \node[left, font=\scriptsize, twZincInk] at (-0.09,\y) {$\lbl$};
+    }
+
+    \node[below, font=\footnotesize, twZincInk] at (3.0,-0.46) {Transverse field $h_x$ ($J_z = 1,\; \tau = 0.5$)};
+    \node[rotate=90, above, font=\footnotesize, twZincInk] at (-0.75,1.95) {Collision steps ($\log_{10}$ scale)};
+    \node[above, font=\footnotesize\bfseries, twZincInk] at (3.0,4.10) {(a) Metastable quasi-SBS timescale separation};
+
+    % tau_drift curve (twViolet)
+    \draw[twViolet, very thick]
+      (0.24,3.406) -- (0.60,2.527) -- (1.20,1.852) -- (2.40,1.124) -- (4.20,0.570) -- (6.00,0.577);
+    \foreach \p in {(0.24,3.406),(0.60,2.527),(1.20,1.852),(2.40,1.124),(4.20,0.570),(6.00,0.577)} {
+      \fill[twViolet] \p circle (2.0pt);
+    }
+
+    % tau_dec curve (twBlue)
+    \draw[twBlue, very thick]
+      (0.24,0.232) -- (0.60,0.236) -- (1.20,0.249) -- (2.40,0.315) -- (4.20,0.570) -- (6.00,0.577);
+    \foreach \p in {(0.24,0.232),(0.60,0.236),(1.20,0.249),(2.40,0.315),(4.20,0.570),(6.00,0.577)} {
+      \fill[twBlue] \p circle (1.9pt);
+    }
+
+    % Merger marker
+    \draw[twPink, thick, dashed] (4.20,0.0) -- (4.20,1.70);
+    \node[above, font=\scriptsize, twPink] at (4.20,1.72) {Mode merger ($R=1$)};
+    \node[font=\scriptsize, twViolet] at (1.35,1.02) {Quasi-SBS};
+    \node[font=\scriptsize, twViolet] at (1.35,0.72) {plateau};
+
+    % Compact legend box (generous right margin, zero overflow)
+    \draw[twZincRule, fill=white] (2.25,2.78) rectangle (5.90,3.80);
+    \draw[twViolet, very thick] (2.42,3.50) -- (2.86,3.50);
+    \fill[twViolet] (2.64,3.50) circle (1.8pt);
+    \node[right, font=\scriptsize, twZincInk] at (2.92,3.50) {Drift $\tau_{\mathrm{drift}}$ (slow $|\lambda_2|$)};
+    \draw[twBlue, very thick] (2.42,3.06) -- (2.86,3.06);
+    \fill[twBlue] (2.64,3.06) circle (1.8pt);
+    \node[right, font=\scriptsize, twZincInk] at (2.92,3.06) {Decoh. $\tau_{\mathrm{dec}}$ (fast $|\lambda_3|$)};
+  \end{scope}
+
+  % ==================== RIGHT PANEL: XXZ ANISOTROPY SPECTRAL SPLITTING ====================
+  \begin{scope}[shift={(7.8,0)}]
+    \foreach \x in {0.0,0.8,1.6,2.4,3.2,4.0,4.8,5.6} {
+      \draw[twZincRule, very thin] (\x,0) -- (\x,3.85);
+    }
+    \foreach \y in {0.0,0.77,1.54,2.31,3.08,3.85} {
+      \draw[twZincRule, very thin] (0,\y) -- (5.6,\y);
+    }
+    % Highlight quasi-SBS anisotropy region
+    \fill[twEmerald!10] (3.6,0) rectangle (5.6,3.85);
+
+    \draw[twZincInk, thick] (0,0) -- (5.85,0);
+    \draw[twZincInk, thick] (0,0) -- (0,4.05);
+
+    \foreach \lbl/\x in {0/0.0, 0.5/0.8, 1/1.6, 2/2.4, 3/3.2, 5/4.0, 10/4.8, \infty/5.6} {
+      \draw[twZincInk] (\x,0) -- (\x,-0.09);
+      \node[below, font=\scriptsize, twZincInk] at (\x,-0.09) {$\lbl$};
+    }
+    \foreach \lbl/\y in {0.0/0.00, 0.2/0.77, 0.4/1.54, 0.6/2.31, 0.8/3.08, 1.0/3.85} {
+      \draw[twZincInk] (0,\y) -- (-0.09,\y);
+      \node[left, font=\scriptsize, twZincInk] at (-0.09,\y) {$\lbl$};
+    }
+
+    \node[below, font=\footnotesize, twZincInk] at (2.8,-0.46) {Anisotropy $\Delta = J_z / J_\perp$ ($h_x = 0,\; \tau = 0.6$)};
+    \node[rotate=90, above, font=\footnotesize, twZincInk] at (-0.75,1.95) {Transfer eigenvalue modulus $|\lambda|$};
+    \node[above, font=\footnotesize\bfseries, twZincInk] at (2.8,4.10) {(b) XXZ anisotropy spectral splitting};
+
+    % |lambda_2| curve (twViolet)
+    \draw[twViolet, very thick]
+      (0.0,2.318) -- (0.8,2.592) -- (1.6,1.395) -- (2.4,2.105)
+      -- (3.2,2.756) -- (4.0,3.495) -- (4.8,3.763) -- (5.6,3.850);
+    \foreach \p in {(0.0,2.318),(0.8,2.592),(1.6,1.395),(2.4,2.105),(3.2,2.756),(4.0,3.495),(4.8,3.763),(5.6,3.850)} {
+      \fill[twViolet] \p circle (2.0pt);
+    }
+
+    % |lambda_3| curve (twBlue)
+    \draw[twBlue, very thick]
+      (0.0,2.318) -- (0.8,1.528) -- (1.6,1.395) -- (2.4,2.105)
+      -- (3.2,1.795) -- (4.0,1.493) -- (4.8,1.417) -- (5.6,1.395);
+    \foreach \p in {(0.0,2.318),(0.8,1.528),(1.6,1.395),(2.4,2.105),(3.2,1.795),(4.0,1.493),(4.8,1.417),(5.6,1.395)} {
+      \fill[twBlue] \p circle (1.9pt);
+    }
+
+    \node[font=\scriptsize, twEmerald] at (4.60,0.42) {Quasi-SBS /};
+    \node[font=\scriptsize, twEmerald] at (4.60,0.16) {exact at $\infty$};
+
+    % Legend box (generous padding, zero overflow)
+    \draw[twZincRule, fill=white] (0.18,2.85) rectangle (3.15,3.78);
+    \draw[twViolet, very thick] (0.32,3.50) -- (0.74,3.50);
+    \fill[twViolet] (0.53,3.50) circle (1.8pt);
+    \node[right, font=\scriptsize, twZincInk] at (0.80,3.50) {$|\lambda_2|$ (pointer mode)};
+    \draw[twBlue, very thick] (0.32,3.10) -- (0.74,3.10);
+    \fill[twBlue] (0.53,3.10) circle (1.8pt);
+    \node[right, font=\scriptsize, twZincInk] at (0.80,3.10) {$|\lambda_3|$ (dephasing)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Exact spectral structure of the physical two-body spin collision model \eqref{eq:xxz-ham}. (a)~For weak transverse field $h_x \ll J_z$ ($\tau = 0.5$), the slow pointer-drift scale $\tau_{\mathrm{drift}}$ separates quadratically from the fast dephasing scale $\tau_{\mathrm{dec}}$ ($R = 767.5$ at $h_x = 0.02$, $R = 121.0$ at $h_x = 0.05$, $R = 28.7$ at $h_x = 0.10$) before collapsing at the complex-conjugate mode merger $h_x = 0.35$. (b)~Increasing Ising anisotropy $\Delta = J_z / J_\perp$ ($\tau = 0.6$, plotted on an evenly spaced categorical grid) lifts $|\lambda_2|$ toward $1$ ($R = 43.6$ at $\Delta = 10$) and restores exact $\dim \mathcal{A}_{\mathrm{ptr}} = 2$ at $\Delta = \infty$.}
+\label{fig:phase}
+\end{figure}
+
+Tracking asymmetric quantum discord along the collision trajectory starting from $|\psi_0\rangle = \sqrt{0.8}|0\rangle + \sqrt{0.2}|1\rangle$ at $\tau = 0.5$ exposes a genuine competition between macro-fragment amplification and transverse-field mixing. Single-spin discord is minimized over all rank-one projective measurements via singularity-free Bloch tangent-plane refinement (converged below $10^{-12}$ and verified against exact Koashi-Winter POVM discord \cite{koashi2004} to $10^{-9}$ on rank-two bipartite states). At collision $n = 1$ ($h_x = 0.02$), the pure entangled state yields $D(E_1 | S) = D(S | E_1) = 0.5582$ bits. By collision $n = 10$, unobserved-bath decoherence suppresses system-side discord $D(E_{10} | S)$ by three orders of magnitude down to $4.77 \times 10^{-4}$ bits at $h_x = 0.02$ ($5.81 \times 10^{-6}$ bits at $h_x = 0$, $8.89 \times 10^{-3}$ bits at $h_x = 0.10$), confirming convergence to a classical-quantum state, while single-spin fragment discord $D(S | E_{10})$ remains $0.1200$ bits ($0.1189$ bits at $h_x = 0$) because one ancilla retains overlap $\cos 1 \approx 0.5403$. Evolving the purification of $\rho_S^{(9)}$ explicitly across $m = 8$ sequential collisions under $U(h_x)$ (all $2^8 = 256$ ancilla branches, marginal error $< 6 \times 10^{-15}$) and evaluating exact POVM discord $D_{\mathrm{POVM}}(S | F_8)$ via Koashi-Winter monogamy \cite{koashi2004} gives $1.34 \times 10^{-4}$ bits at $h_x = 0$, completing full broadcast convergence. For nonzero transverse field, $D_{\mathrm{POVM}}(S | F_8)$ drops $5.6\times$ to $2.13 \times 10^{-2}$ bits at $h_x = 0.02$, rises to $9.96 \times 10^{-2}$ bits at $h_x = 0.05$, and reaches $0.9845$ bits at $h_x = 0.50$: coherent $h_x$ rotation accumulated across the $m$ observed collisions imposes an $O(h_x m \tau)$ floor that limits macro-fragment orthogonalization whenever $h_x > 0$.

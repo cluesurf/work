@@ -1,0 +1,161 @@
+\section{Gauge-Covariant Simplicial Interpolation}
+\label{sec:simplicial-interpolation}
+
+A lattice refinement map is useful for non-Abelian gauge dynamics only if it lifts link variables from the coarse lattice $\Lambda_c = (1 + i) D_4$ to the fine lattice $\Lambda_f = D_4$ with exact local gauge covariance, bounded curvature distortion, and topological charge stability \cite{luscher1982,phillips1986,goeckeler1987}. On the $16$-cell subdivision established by Theorem~\ref{thm:diamonds-and-16cell}, every fine link is either a spoke connecting a fine barycenter $c$ to one of the eight vertices of its enclosing coarse $16$-cell $\beta_4(c)$ or a facet-dual edge connecting two adjacent fine centers $c, c'$ across their shared coarse tetrahedron $T(c, c')$. This geometry determines a two-stage Riemannian Karcher-mean lift for any compact unitary gauge group $\Ugrp(N)$ or $\SU(N)$.
+
+\subsection{Harmonic \texorpdfstring{$16$}{16}-Cell Frame Lifting and Facet-Dual Links}
+
+Let $U_c(x, y) \in \Ugrp(N)$ denote a coarse gauge field on nearest-neighbor coarse edges $y - x \in \pi_2 R_{24}$, obeying $U_c(y, x) = U_c(x, y)^\dagger$ and transforming under a coarse gauge transformation $g : \Lambda_c \to \Ugrp(N)$ as
+\begin{equation}
+  U_c'(x, y) = g(x)\, U_c(x, y)\, g(y)^\dagger.
+  \label{eq:coarse-gauge-cov}
+\end{equation}
+Fix a fine center $c \in \Lambda_f \setminus \Lambda_c$ surrounded by the eight vertices $x_0, \dots, x_7$ of its coarse $16$-cell $\beta_4(c)$. To define the eight fine spoke links $S_a = U_f(c, x_a)$ ($a = 0, \dots, 7$), we minimize the discrete $16$-cell geodesic Dirichlet energy
+\begin{equation}
+  E_{\beta_4}(c) = \sum_{\substack{0 \le a < b \le 7 \\ \|x_b - x_a\|^2 = 4}} d_{\Ugrp(N)}\!\bigl(S_a\, U_c(x_a, x_b),\; S_b\bigr)^2,
+  \label{eq:16cell-dirichlet}
+\end{equation}
+where $d_{\Ugrp(N)}(A, B) = \|\log(A^\dagger B)\|_F$ is the bi-invariant Riemannian geodesic distance on $\Ugrp(N)$. For small plaquette defects, \eqref{eq:16cell-dirichlet} agrees to $O(d^4)$ with the chordal Frobenius Dirichlet energy $\sum_{a < b} \|S_a^\dagger S_b - U_c(x_a, x_b)\|_F^2$ proved exactly gauge-invariant in Theorem~\ref{thm:gauge-admissibility}(1).
+
+In the implementation \cite{pollard2026work}, we solve for $\{S_a\}_{a=0}^7$ via an $x_0$-anchored synchronous Jacobi Karcher-mean iteration \cite{karcher1977}. We initialize $S_0^{(0)} = I_N$, set $S_a^{(0)} = U_c(x_0, x_a)$ for the six vertices adjacent to $x_0$ on $\partial\beta_4(c)$, and set the antipodal vertex $x_{\mathrm{opp}(0)}$ to the bi-invariant Karcher mean of the six two-hop coarse paths $U_c(x_0, x_k)\, U_c(x_k, x_{\mathrm{opp}(0)})$. We then apply up to $24$ synchronous Jacobi updates
+\begin{equation}
+  S_a^{(t+1)} = \mathrm{Karcher}\!\Bigl(\bigl\{S_b^{(t)}\, U_c(x_a, x_b)^\dagger \;\big|\; b \sim a\bigr\}\Bigr),
+  \qquad a \in \{0, \dots, 7\},
+  \label{eq:jacobi-karcher}
+\end{equation}
+halting when $\max_a \|S_a^{(t+1)} - S_a^{(t)}\|_F < 10^{-13}$. Because every initial iterate transforms as $(S_a^{(0)})' = g(x_0) S_a^{(0)} g(x_a)^\dagger$ and the Karcher mean is bi-invariant under left and right unitary multiplication, every iterate preserves exact gauge covariance with induced center frame $g(c) = g(x_0)$:
+\begin{equation}
+  U_f'(c, x_a) = g(c)\, U_f(c, x_a)\, g(x_a)^\dagger.
+  \label{eq:spoke-gauge-cov}
+\end{equation}
+Crucially, anchoring at another vertex $x_m$ of $\beta_4(c)$ only multiplies all eight converged spokes on the left by a single unitary frame at $c$, so every fine plaquette trace and every gauge-invariant observable is independent of the choice of anchor $x_0$.
+
+For the second class of fine edges, let $c$ and $c'$ be adjacent fine centers ($\|c' - c\|^2 = 2$). By Theorem~\ref{thm:diamonds-and-16cell}(3), they share four coarse vertices $T(c, c') = \{x_0, x_1, x_2, x_3\}$ forming a regular coarse tetrahedron, yielding four covariant two-hop spoke paths
+\begin{equation}
+  W_m(c, c') = U_f(c, x_m)\, U_f(x_m, c'),
+  \qquad
+  m \in \{0, 1, 2, 3\}.
+  \label{eq:tet-spoke-paths}
+\end{equation}
+Setting the facet-dual fine link to their intrinsic Karcher mean,
+\begin{equation}
+  U_f(c, c') = \mathrm{Karcher}\!\bigl(\{W_m(c, c')\}_{m=0}^3\bigr),
+  \label{eq:type2-karcher}
+\end{equation}
+completes all $24$ fine links incident on every fine site while inheriting exact gauge covariance $U_f'(c, c') = g(c)\, U_f(c, c')\, g(c')^\dagger$ from \eqref{eq:spoke-gauge-cov}. Along any coarse edge $w = r_1 + r_2$ with $U_c(0, w) = \exp(X)$, direct geodesic midpoint splitting $U_{\mathrm{mid}} = \exp(X/2)$ likewise gives $U_{\mathrm{mid}}^2 = U_c(0, w)$ across all six octahedral paths of Theorem~\ref{thm:diamonds-and-16cell}(1).
+
+\subsection{Plaquette Curvature Contraction and Admissibility Stability}
+
+To align the analytic guarantees strictly with what is machine-checked in Lean 4, we state the exact unitary covariance, Banach submultiplicativity, geodesic half-angle, and conditional HJL admissibility stability bounds together with the explicit rough-orbit breakdown threshold.
+
+\begin{theorem}[Unitary covariance and admissibility stability]
+\label{thm:gauge-admissibility}
+The following exact identities and bounds hold.
+\begin{enumerate}
+  \item For any $n \in \mathbb{N}$, any $n \times n$ complex matrices $U_1, U_2, U_3, S_a, S_b, U_{ab}$, and any unitary local frames $g_x, g_y, g_z, h_c \in \Ugrp(n)$ ($g^\dagger g = g g^\dagger = I_n$), two-hop composition is covariant, triangular plaquette traces are invariant, and every edge term of the $16$-cell chordal Frobenius Dirichlet energy is invariant:
+  \begin{align}
+    (g_x U_1 h_c^\dagger)(h_c U_2 g_y^\dagger) &= g_x (U_1 U_2) g_y^\dagger, \label{eq:exact-two-hop-cov} \\
+    \Tr\!\bigl((g_x U_1 g_y^\dagger)(g_y U_2 g_z^\dagger)(g_z U_3 g_x^\dagger)\bigr) &= \Tr(U_1 U_2 U_3), \label{eq:tri-trace-inv} \\
+    \bigl\| (h_c S_a g_x^\dagger)^\dagger (h_c S_b g_y^\dagger) - g_x U_{ab} g_y^\dagger \bigr\|_F^2 &= \| S_a^\dagger S_b - U_{ab} \|_F^2. \label{eq:chordal-dirichlet-inv}
+  \end{align}
+  \item In any normed unital $\mathbb{R}$-algebra $\mathcal{A}$, every $A, B, U_1, U_2, U_3 \in \mathcal{A}$ obey the two-link and three-link Banach submultiplicativity bounds
+  \begin{align}
+    \|AB - 1\| &\le \|A - 1\| + \|B - 1\| + \|A - 1\|\,\|B - 1\|, \label{eq:banach-submult} \\
+    \|U_1 U_2 U_3 - 1\| &\le (1 + \|U_1 - 1\|)(1 + \|U_2 - 1\|)(1 + \|U_3 - 1\|) - 1. \label{eq:banach-3link}
+  \end{align}
+  Whenever $U = V^2$ with $\|V - 1\| \le r < 2$, the reverse square-root bound holds:
+  \begin{equation}
+    \|V - 1\| \le \frac{1}{2 - r}\, \|U - 1\|.
+    \label{eq:reverse-sqrt-bound}
+  \end{equation}
+  \item For every angle $\theta \in [-\pi, \pi]$, writing $s = |e^{i\theta/2} - 1|$, the complex geodesic midpoint obeys the exact identity $|e^{i\theta} - 1|^2 = s^2 (4 - s^2)$ and the sharp two-sided bounds
+  \begin{equation}
+    \frac{1}{2}\, |e^{i\theta} - 1| \le |e^{i\theta/2} - 1| \le \frac{1}{\sqrt{2}}\, |e^{i\theta} - 1|.
+    \label{eq:unitary-chord-contraction}
+  \end{equation}
+  \item Conditional on a small-curvature quadratic contraction estimate $\varepsilon_f \le \frac{1}{2}\varepsilon_c + C\varepsilon_c^2$ ($C > 0$, tested numerically in Subsection~\ref{subsec:numerical-refinement}), if $0 < \eta < \frac{1}{2}$, $0 < \varepsilon_c \le (\frac{1}{2} - \eta)/C$, and $\varepsilon_c < \varepsilon_{\mathrm{HJL}}$, then
+  \begin{equation}
+    \varepsilon_f \le (1 - \eta)\varepsilon_c < \varepsilon_c < \varepsilon_{\mathrm{HJL}},
+    \qquad
+    1 - \kappa \varepsilon_c < 1 - \kappa \varepsilon_f
+    \label{eq:admissibility-stability}
+  \end{equation}
+  for every $\kappa > 0$, strictly raising the linear HJL gap floor. Conversely, whenever $C \varepsilon_c > 1/2$, the quadratic bound exceeds $\varepsilon_c$: $\frac{1}{2}\varepsilon_c + C\varepsilon_c^2 > \varepsilon_c$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Cancelling interior unitary factors $h_c^\dagger h_c = g_y^\dagger g_y = g_z^\dagger g_z = I_n$ and applying cyclicity of the trace proves \eqref{eq:exact-two-hop-cov}--\eqref{eq:chordal-dirichlet-inv}, since $(h_c S_a g_x^\dagger)^\dagger (h_c S_b g_y^\dagger) - g_x U_{ab} g_y^\dagger = g_x (S_a^\dagger S_b - U_{ab}) g_y^\dagger$. Expanding $AB - 1 = (A - 1) + (B - 1) + (A - 1)(B - 1)$ and iterating once gives \eqref{eq:banach-submult}--\eqref{eq:banach-3link}, while $V^2 - 1 = 2(V - 1) + (V - 1)^2$ yields $(2 - r)\|V - 1\| \le \|U - 1\|$. For \eqref{eq:unitary-chord-contraction}, $s^2 = 4\sin^2(\theta/4)$ gives $|e^{i\theta} - 1|^2 = 4\sin^2(\theta/2) = 16\sin^2(\theta/4)\cos^2(\theta/4) = s^2(4 - s^2)$, and $|\theta| \le \pi$ forces $s^2 \in [0, 2]$, hence $2 \le 4 - s^2 \le 4$. Finally, $C\varepsilon_c \le \frac{1}{2} - \eta$ gives $\frac{1}{2}\varepsilon_c + C\varepsilon_c^2 \le (1 - \eta)\varepsilon_c < \varepsilon_c$, whereas $C\varepsilon_c > 1/2$ reverses the inequality directly.
+\end{proof}
+
+\subsection{Numerical Verification of Gauge Refinement}
+\label{subsec:numerical-refinement}
+
+We test the complete $x_0$-anchored Jacobi Karcher-mean $16$-cell interpolation for $\SU(2)$ and $\SU(5)$ in the deterministic Rust suite \cite{pollard2026work} across three checks: local gauge covariance on periodic $D_4$ tori, curvature contraction across smooth and rough regimes, and topological charge stability across two consecutive Hurwitz steps $2 D_4 \to (1 + i) D_4 \to D_4$.
+
+\begin{table}[tb]
+\centering
+\caption{Local gauge covariance and plaquette contraction under Hurwitz $(1+i)$ $16$-cell interpolation for $\SU(2)$ and $\SU(5)$. Top block: maximum link covariance error and plaquette trace error on periodic $L^4$ coarse tori ($L^4 \to 4 L^4$ sites). Bottom block: curvature contraction ratio $\max\|I - P_f\| / \max\|I - P_c\|$ across smooth periodic ($8^4$ box) and rough disordered ($L = 3$) gauge backgrounds.}
+\label{tab:covariance-contraction}
+\footnotesize
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\multicolumn{6}{@{}l}{\textbf{Gauge covariance on periodic $D_4$ tori (random local $g \in \SU(N)$)}} \\
+\midrule
+Group & Lattice $L$ & Coarse sites & Fine sites & Max link cov.\ err & Max plaq.\ trace err \\
+\midrule
+$\SU(2)$ & $L = 2$ & $16$ & $64$ & $1.74 \times 10^{-15}$ & $2.00 \times 10^{-15}$ \\
+$\SU(2)$ & $L = 3$ & $81$ & $324$ & $1.01 \times 10^{-14}$ & $2.66 \times 10^{-15}$ \\
+$\SU(2)$ & $L = 4$ & $256$ & $1024$ & $1.12 \times 10^{-14}$ & $2.44 \times 10^{-15}$ \\
+$\SU(5)$ & $L = 2$ & $16$ & $64$ & $7.30 \times 10^{-15}$ & $2.78 \times 10^{-15}$ \\
+$\SU(5)$ & $L = 3$ & $81$ & $324$ & $7.05 \times 10^{-15}$ & $3.11 \times 10^{-15}$ \\
+$\SU(5)$ & $L = 4$ & $256$ & $1024$ & $8.03 \times 10^{-15}$ & $7.77 \times 10^{-15}$ \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Curvature contraction sweep across smooth and rough regimes}} \\
+\midrule
+Group & Field regime & Target $\varepsilon$ & $\max\|I - P_c\|$ & $\max\|I - P_f\|$ & Ratio $c_{\mathrm{ref}}$ \\
+\midrule
+$\SU(2)$ & Smooth periodic & $0.001$ & $1.913 \times 10^{-4}$ & $1.007 \times 10^{-4}$ & $0.5261$ \\
+$\SU(2)$ & Smooth periodic & $0.300$ & $5.739 \times 10^{-2}$ & $3.020 \times 10^{-2}$ & $0.5261$ \\
+$\SU(5)$ & Smooth periodic & $0.001$ & $1.913 \times 10^{-4}$ & $1.007 \times 10^{-4}$ & $0.5261$ \\
+$\SU(5)$ & Smooth periodic & $0.300$ & $5.739 \times 10^{-2}$ & $3.020 \times 10^{-2}$ & $0.5261$ \\
+$\SU(2)$ & Rough disordered & $0.0001$ & $9.599 \times 10^{-5}$ & $2.496 \times 10^{-5}$ & $0.2601$ \\
+$\SU(2)$ & Rough disordered & $0.120$ & $1.139 \times 10^{-1}$ & $3.410 \times 10^{-2}$ & $0.2993$ \\
+$\SU(2)$ & Rough disordered & $0.400$ & $3.767 \times 10^{-1}$ & $9.467 \times 10^{-2}$ & $0.2513$ \\
+$\SU(5)$ & Rough disordered & $0.0001$ & $8.312 \times 10^{-5}$ & $1.575 \times 10^{-5}$ & $0.1895$ \\
+$\SU(5)$ & Rough disordered & $0.120$ & $9.962 \times 10^{-2}$ & $1.795 \times 10^{-2}$ & $0.1802$ \\
+$\SU(5)$ & Rough disordered & $0.400$ & $3.087 \times 10^{-1}$ & $6.079 \times 10^{-2}$ & $0.1969$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:covariance-contraction} confirms gauge covariance to machine precision across every tested lattice size and group, with overall maximum link covariance error $1.12 \times 10^{-14}$ on $L = 4$ ($1024$ fine sites). Across the full contraction sweep, direct diamond geodesic midpoint reconstruction $U_{\mathrm{mid}}^2 = U_c$ holds to $\le 6.82 \times 10^{-16}$. On smooth periodic sinusoidal fields, the single-step contraction ratio holds tightly at $0.5261$ across three decades of amplitude ($\varepsilon \in [10^{-3}, 0.30]$) for both $\SU(2)$ and $\SU(5)$, reflecting the exact $1/2$ area scaling plus a small $5\%$ finite-wavelength gradient on the $8^4$ box. On disordered rough fields up to $\max\|I - P_c\| = 0.377$, the ratio drops to $0.245$--$0.299$ for $\SU(2)$ and $0.180$--$0.198$ for $\SU(5)$ because the $16$-cell Jacobi Karcher mean averages out uncorrelated ultraviolet link noise across neighboring vertices.
+
+To evaluate topological charge across iterated refinement, we define the $W(F_4)$-isotropic field-theoretic star-plaquette estimator from all oriented equilateral triangles $t = (v_a, v_b)$ incident at site $x$ with bivector area $\Sigma_{\mu\nu}(t) = \frac{1}{2}(v_{a,\mu} v_{b,\nu} - v_{a,\nu} v_{b,\mu})$ and normalization $C_\triangle = \sum_t \Sigma_{01}(t)^2$:
+\begin{equation}
+  F_{\mu\nu}(x) = \frac{1}{C_\triangle} \sum_t \Sigma_{\mu\nu}(t)\, \log P_\triangle(x, t),
+  \qquad
+  Q_{\mathrm{top}} = -\frac{V_{\mathrm{site}}}{4\pi^2} \sum_x \Tr\!\bigl(F_{01} F_{23} - F_{02} F_{13} + F_{03} F_{12}\bigr),
+  \label{eq:qtop-estimator}
+\end{equation}
+where $V_{\mathrm{site}} = (\ell_{\mathrm{edge}}^2)^2 / 2$. Note plainly that \eqref{eq:qtop-estimator} is a field-theoretic $\log P_\triangle$ topological charge estimator rather than a strictly integer L\"uscher transition-function charge \cite{luscher1982,phillips1986}, and away from the unitary logarithm cut locus it converges to the exact integer Chern number with $O(a^2)$ lattice discretization error.
+
+\begin{table}[htb]
+\centering
+\caption{Two-step topological charge stability via \eqref{eq:qtop-estimator} across $2 D_4 \to (1 + i) D_4 \to D_4$ ($128 \to 512 \to 2048$ sites on an $8^4$ periodic box) for constant-curvature and non-Abelian modulated $\SU(2)$ and $\SU(5)$ instanton bundles \cite{thooft1979}.}
+\label{tab:qtop-invariance}
+\footnotesize
+\begin{tabular}{@{}lcrrrrrr@{}}
+\toprule
+Bundle & Target $Q$ & $Q_{2D_4}$ & $Q_{(1+i)D_4}$ & $Q_{D_4}$ & $\max\|I - P_{2D_4}\|$ & Ratio $(1+i)$ & Ratio $2\times$ \\
+\midrule
+$\SU(2)$ constant ($\mu = 0$) & $2$ & $2.0000$ & $2.0000$ & $2.0000$ & $0.1960$ & $0.5006$ & $0.2504$ \\
+$\SU(2)$ non-Abelian ($\mu = 0.08$) & $2$ & $1.9952$ & $1.9984$ & $1.9992$ & $0.2368$ & $0.4410$ & $0.2204$ \\
+$\SU(5)$ constant ($\mu = 0$) & $1$ & $1.0000$ & $1.0000$ & $1.0000$ & $0.1960$ & $0.5006$ & $0.2504$ \\
+$\SU(5)$ non-Abelian ($\mu = 0.08$) & $1$ & $0.9989$ & $0.9997$ & $0.9998$ & $0.2750$ & $0.4044$ & $0.2042$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We construct 't~Hooft constant-curvature instanton bundles \cite{thooft1979} on the coarse $2 D_4$ periodic torus ($128$ sites inside an $8^4$ box) with $Q = 2$ for $\SU(2)$ and $Q = 1$ for $\SU(5)$, both unperturbed ($\mu = 0$) and deformed by a smooth non-Abelian gauge modulation ($\mu = 0.08$), and apply two consecutive Hurwitz $(1 + i)$ lifts ($128 \to 512 \to 2048$ sites). As Table~\ref{tab:qtop-invariance} records, the constant-curvature bundles preserve $Q_{\mathrm{top}}$ to fourteen digits ($|Q - Q_{\mathrm{exact}}| \le 2.8 \times 10^{-14}$) while contracting maximum plaquette defect by $0.5006$ in one step and $0.2504$ in two steps. On the non-Abelian modulated bundles, the $O(a^2)$ discretization residual of \eqref{eq:qtop-estimator} shrinks monotonically toward the exact integer across both steps ($1.9952 \to 1.9984 \to 1.9992$ for $\SU(2)$ and $0.9989 \to 0.9997 \to 0.9998$ for $\SU(5)$) while plaquette curvature drops by nearly a factor of five.
+\FloatBarrier

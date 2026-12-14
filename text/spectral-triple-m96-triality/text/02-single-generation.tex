@@ -1,0 +1,97 @@
+\section{Single-Generation KO-Dimension Six Baseline}
+\label{sec:single-generation}
+
+We first fix conventions on one complete fermion generation with right-handed neutrinos so that every multi-generation calculation rests on an explicit matrix basis. Let $\mathcal{H}_{32} = \mathbb{C}^{16} \oplus \mathbb{C}^{16*}$ be indexed by triples $(p, w, c) \in \{0, 1\} \times \{0, 1, 2, 3\} \times \{0, 1, 2, 3\}$, where $p = 0$ labels particles $\mathcal{H}_P$, $p = 1$ labels antiparticles $\mathcal{H}_{\bar{P}}$, $w \in \{0, 1\}$ indexes right-handed electroweak states $(\nu_R, e_R)$ or $(u_R, d_R)$, $w \in \{2, 3\}$ indexes left-handed weak doublets $(\nu_L, e_L)$ or $(u_L, d_L)$, $c = 0$ labels leptons, and $c \in \{1, 2, 3\}$ labels the three quark colors.
+
+The chirality grading $\gamma_{32}$ and charge-conjugation swap $C_{32}$ act diagonally and by particle-antiparticle exchange respectively:
+\begin{align}
+  (\gamma_{32})_{(p,w,c),(p',w',c')} &= \delta_{p p'}\,\delta_{w w'}\,\delta_{c c'}\,s(p, w), \\
+  (C_{32})_{(p,w,c),(p',w',c')} &= \delta_{p, 1-p'}\,\delta_{w w'}\,\delta_{c c'},
+\end{align}
+where $s(0, w) = -1$ for right-handed states $w \in \{0, 1\}$, $s(0, w) = +1$ for left-handed doublets $w \in \{2, 3\}$, and $s(1, w) = -s(0, w)$. Setting $J_{32} = C_{32} \circ \mathrm{conj}$ yields an antiunitary real structure with the KO-dimension $6$ sign table \cite{connes2006,barrett2007}:
+\begin{equation}
+  \gamma_{32}^2 = I_{32}, \qquad
+  \gamma_{32}^\dagger = \gamma_{32}, \qquad
+  J_{32}^2 = +I_{32}, \qquad
+  J_{32}\,\gamma_{32}\,J_{32}^{-1} = -\gamma_{32}.
+\end{equation}
+For any linear operator $b \in M_{32}(\mathbb{C})$, its opposite action is $b^\circ = J_{32} b^\dagger J_{32}^{-1} = C_{32} b^{\mathsf{T}} C_{32}$. A single-generation finite Dirac operator $D_{32} = D_{\mathrm{Dirac}} + D_{\mathrm{Maj}}(m_R)$ combines Dirac Yukawa couplings $y_\nu, y_e, y_u, y_d \in \mathbb{C}$ linking $w \in \{0, 1\}$ with $w \in \{2, 3\}$ on $\mathcal{H}_P$ (and their conjugates on $\mathcal{H}_{\bar{P}}$) with a Majorana mass $m_R \in \mathbb{C}$ coupling the right-handed neutrino $(0, 0, 0)$ to its charge conjugate $(1, 0, 0)$:
+\begin{equation}
+  D_{32}^\dagger = D_{32}, \qquad
+  D_{32}\,\gamma_{32} = -\gamma_{32}\,D_{32}, \qquad
+  J_{32}\,D_{32}\,J_{32}^{-1} = +D_{32}.
+\end{equation}
+
+The even Pati-Salam algebra $\mathcal{A}_{\mathrm{PS}} = \mathbb{H}_R \oplus \mathbb{H}_L \oplus M_4(\mathbb{C})$ has real dimension $4 + 4 + 32 = 40$ and embeds into $M_{32}(\mathbb{C})$ by acting as $\diag(q_R, q_L) \otimes I_4$ on $\mathcal{H}_P$ and as $I_4 \otimes m_4$ on $\mathcal{H}_{\bar{P}}$, where quaternions $q = (a, b) \in \mathbb{H}$ act via their standard complex $2\times 2$ representation
+\begin{equation}
+  \rho(a, b) = \begin{pmatrix} a & b \\ -\bar{b} & \bar{a} \end{pmatrix}.
+\end{equation}
+Inside $M_{32}(\mathbb{C})$ (real dimension $2{,}048$), the even subalgebra $[\cdot, \gamma_{32}] = 0$ is $M_{16}(\mathbb{C})^{\oplus 2}$ of real dimension $1{,}024$, and restricting further to particle-preserving operators ($[\cdot, P_P] = 0$, where $P_P$ projects onto $\mathcal{H}_P$) yields $M_8(\mathbb{C})^{\oplus 4}$ of real dimension $512$. Within this $512$-dimensional space, the order-zero commutant of $\mathcal{A}_{\mathrm{PS}}^\circ$ is $M_2(\mathbb{C})_R \oplus M_2(\mathbb{C})_L \oplus M_4(\mathbb{C})_R \oplus M_4(\mathbb{C})_L$ of real dimension $8 + 8 + 32 + 32 = 80$ (whose three-generation extension has dimension $9 \cdot 80 = 720$ in Section~\ref{sec:decoupling}). Identifying the two antiparticle $M_4(\mathbb{C})$ blocks yields dimension $48$, and imposing symplectic reality $M_2(\mathbb{C}) \to \mathbb{H}$ on $\mathcal{H}_P$ gives $\mathcal{A}_{\mathrm{PS}}$ of dimension $40$:
+\begin{equation}
+  2048
+  \to 1024\text{ (even)}
+  \to 512\text{ (even, } P_P\text{)}
+  \to 80\text{ (ord-0 comm.)}
+  \to 40\,(\mathcal{A}_{\mathrm{PS}})
+  \to 24\,(\mathcal{A}_{\mathrm{SM}}).
+\end{equation}
+The Standard Model subalgebra $\mathcal{A}_{\mathrm{SM}} \subset \mathcal{A}_{\mathrm{PS}}$ consists of triples $(\lambda, q_L, m_3) \in \mathbb{C} \oplus \mathbb{H}_L \oplus M_3(\mathbb{C})$ embedded by setting $q_R = (\lambda, 0)$ and $m_4 = \diag(\lambda, m_3)$.
+
+\begin{theorem}[Single-Generation Majorana Reduction and Unimodularity]
+\label{thm:single-gen}
+Let $D_{\mathrm{Maj}}(m_R)$ be the single-generation Majorana operator with $m_R \neq 0$, and let $\pi_{32}: \mathcal{A}_{\mathrm{PS}} \to M_{32}(\mathbb{C})$ be the Pati-Salam representation.
+\begin{enumerate}
+  \item Every $a, b \in \mathcal{A}_{\mathrm{PS}}$ satisfies the grading condition $[\pi_{32}(a), \gamma_{32}] = 0$ and the order-zero condition $[\pi_{32}(a), \pi_{32}(b)^\circ] = 0$.
+  \item The quadratic diagonal Majorana order-one condition
+  \begin{equation}
+    \bigl[[D_{\mathrm{Maj}}(m_R), \pi_{32}(a)],\, \pi_{32}(a)^\circ\bigr] = 0
+  \end{equation}
+  holds if and only if $q_{R,b} = 0$, $(m_4)_{00} = q_{R,a}$, and $(m_4)_{c 0} = (m_4)_{0 c} = 0$ for all $c \in \{1, 2, 3\}$, which is equivalent to $a \in \mathcal{A}_{\mathrm{SM}}$.
+  \item Every $a, b \in \mathcal{A}_{\mathrm{SM}}$ satisfies the full order-one condition $[[D_{32}, \pi_{32}(a)], \pi_{32}(b)^\circ] = 0$ for arbitrary complex Yukawa and Majorana parameters $(y_\nu, y_e, y_u, y_d, m_R)$.
+  \item On the unimodular hypercharge assignment derived from $\det\diag(\lambda, u_3) = 1$ on $\Ugrp(1) \times \SU(2) \times \Ugrp(3)$, the left-handed Weyl states $(Q_L, u_R^c, d_R^c, L_L, e_R^c, \nu_R^c)$ carry $6Y \in \{+1, -4, +2, -3, +6, 0\}$, with exact $6$-element $\mathbb{Z}_6$ central kernel cardinality inside $\mu_6 \times \mathbb{Z}_2 \times \mathbb{Z}_3$, vanishing gravitational, mixed, and cubic anomalies, an even count of $8$ left-handed $\SU(2)$ doublet components, and
+  \begin{equation}
+    \sum_{f=1}^{16} T_3(f)^2 = 2, \qquad
+    \sum_{f=1}^{16} Y(f)^2 = \frac{10}{3}, \qquad
+    \sin^2\theta_W = \frac{\sum T_3^2}{\sum Q^2} = \frac{3}{8}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Sketch]
+Grading and order-zero follow by direct block evaluation of $\pi_{32}(a)$ on $\mathcal{H}_P$ and $\mathcal{H}_{\bar{P}}$, where $\pi_{32}(b)^\circ$ acts as $I_4 \otimes b_{m_4}^{\mathsf{T}}$ on $\mathcal{H}_P$ and as $\diag(b_{q_R}, b_{q_L})^{\mathsf{T}} \otimes I_4$ on $\mathcal{H}_{\bar{P}}$. Evaluating four explicit entries of the quadratic Majorana double commutator $[[D_{\mathrm{Maj}}(m_R), \pi_{32}(a)], \pi_{32}(a)^\circ] = 0$ isolates pure squares proportional to $m_R$ or $\bar{m}_R$:
+\begin{align*}
+  ((1,0,0),(0,0,0)) &\implies -m_R\bigl((m_4)_{00} - q_{R,a}\bigr)^2 = 0 \implies (m_4)_{00} = q_{R,a}, \\
+  ((1,1,0),(0,1,0)) &\implies -m_R\, q_{R,b}^2 = 0 \implies q_{R,b} = 0, \\
+  ((1,0,c),(0,0,c)) &\implies -m_R\, (m_4)_{c0}^2 = 0 \implies (m_4)_{c0} = 0, \\
+  ((0,0,c),(1,0,c)) &\implies -\bar{m}_R\, (m_4)_{0c}^2 = 0 \implies (m_4)_{0c} = 0,
+\end{align*}
+for every quark color $c \in \{1, 2, 3\}$. Conversely, every $a \in \mathcal{A}_{\mathrm{SM}}$ commutes directly with $D_{\mathrm{Maj}}(m_R)$, while $[D_{\mathrm{Dirac}}, \pi_{32}(a)]$ vanishes identically on $\mathcal{H}_{\bar{P}}$ and commutes with $I_4 \otimes b_{m_4}^{\mathsf{T}}$ on $\mathcal{H}_P$. The $\mathbb{Z}_6$ kernel count, anomaly cancellations, and rational charge sums follow by finite verification over all $16$ Weyl states.
+\end{proof}
+
+Notice a subtle algebraic feature of Part~(2): it is not necessary to quantify the Majorana order-one condition over all external elements $b \in \mathcal{A}_{\mathrm{PS}}$. Even the single diagonal quadratic equation
+\[
+  \bigl[[D_{\mathrm{Maj}}(m_R), \pi_{32}(a)],\, \pi_{32}(a)^\circ\bigr] = 0
+\]
+already rigidifies $\mathcal{A}_{\mathrm{PS}}$ down to $\mathcal{A}_{\mathrm{SM}}$. Table~\ref{tab:unimodularity} records the exact unimodular fermion quantum numbers and rational anomaly sums certified by Theorem~\ref{thm:single-gen}. This clean single-generation rigidity makes the three-generation contrast in the next section all the more striking.
+
+\begin{table}[tb]
+\centering
+\caption{Exact unimodular fermion quantum numbers per left-handed generation derived from $\det\diag(\lambda, u_3) = 1$ on $\Ugrp(1) \times \SU(2) \times \Ugrp(3)$, confirming exact $6$-element $\mathbb{Z}_6$ central kernel, anomaly cancellation, and $\sin^2\theta_W = 3/8$ \cite{pollard2026work}.}
+\label{tab:unimodularity}
+\footnotesize
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}Xcccccc@{}}
+\toprule
+Left-Handed Multiplet & States & $\SU(3)_c$ & $\SU(2)_L$ & $6Y$ & $T_3$ & $Q = T_3 + Y$ \\
+\midrule
+$Q_L = (u_L, d_L)$ & $6$ & $\mathbf{3}$ & $\mathbf{2}$ & $+1$ & $\pm\tfrac{1}{2}$ & $+\tfrac{2}{3},\, -\tfrac{1}{3}$ \\
+$u_R^c$ & $3$ & $\bar{\mathbf{3}}$ & $\mathbf{1}$ & $-4$ & $0$ & $-\tfrac{2}{3}$ \\
+$d_R^c$ & $3$ & $\bar{\mathbf{3}}$ & $\mathbf{1}$ & $+2$ & $0$ & $+\tfrac{1}{3}$ \\
+$L_L = (\nu_L, e_L)$ & $2$ & $\mathbf{1}$ & $\mathbf{2}$ & $-3$ & $\pm\tfrac{1}{2}$ & $0,\, -1$ \\
+$e_R^c$ & $1$ & $\mathbf{1}$ & $\mathbf{1}$ & $+6$ & $0$ & $+1$ \\
+$\nu_R^c$ & $1$ & $\mathbf{1}$ & $\mathbf{1}$ & $0$ & $0$ & $0$ \\
+\midrule
+\multicolumn{7}{@{}p{\textwidth}@{}}{Exact sums ($16$ Weyl states, $8$ $\SU(2)_L$ doublet components): $\sum Y = \sum Y^3 = \sum_{\mathrm{dbl}} Y = \sum_{\mathrm{col}} Y = 0$, $\sum T_3^2 = 2$, $\sum Y^2 = \tfrac{10}{3}$, $\sum Q^2 = \tfrac{16}{3}$, and $\sin^2\theta_W = \tfrac{3}{8}$.} \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,48 @@
+\section{Non-Replicated Three-Generation Algebras and the Weak-Sector Obstruction}
+\label{sec:decoupling}
+
+We now pass to the three-generation Hilbert space $\mathcal{H}_{96} = (\mathbb{C}^{16} \oplus \mathbb{C}^{16*}) \otimes \mathbb{C}^3$ indexed by $(p, g, w, c) \in \{0, 1\} \times \{0, 1, 2\} \times \{0, 1, 2, 3\} \times \{0, 1, 2, 3\}$, whose full complex endomorphism algebra $M_{96}(\mathbb{C})$ has real dimension $2 \cdot 96^2 = 18{,}432$. The chirality grading $\gamma_{96} = I_3 \otimes \gamma_{32}$ and real structure $J_{96} = C_{96} \circ \mathrm{conj}$ with $C_{96} = I_3 \otimes C_{32}$ preserve KO-dimension $6$. A general three-generation finite Dirac operator $D_{96}(Y) = D_{\mathrm{Dirac}}(Y) + D_{\mathrm{Maj}}(Y_R)$ is specified by four arbitrary complex $3\times 3$ Dirac Yukawa matrices $Y_\nu, Y_e, Y_u, Y_d \in M_3(\mathbb{C})$ and one complex symmetric $3\times 3$ Majorana matrix $Y_R = Y_R^{\mathsf{T}} \in M_3(\mathbb{C})$.
+
+Without assuming generation replication $a = I_3 \otimes a_1$, the natural three-generation Pati-Salam ambient space inside $M_{96}(\mathbb{C})$ comes in two nested levels:
+\begin{enumerate}
+  \item The generation-diagonal Pati-Salam sum $\mathcal{A}_{\mathrm{PS}}^{\oplus 3} = \bigoplus_{g=0}^2 (\mathbb{H}_{R,g} \oplus \mathbb{H}_{L,g} \oplus M_4(\mathbb{C})_g)$ of real dimension $3 \cdot 40 = 120$.
+  \item The unrestricted three-generation Pati-Salam algebra
+  \begin{equation}
+    \mathcal{A}_{360} = M_3(\mathbb{H}_R) \oplus M_3(\mathbb{H}_L) \oplus M_{12}(\mathbb{C}),
+  \end{equation}
+  acting as $\diag(Q_R, Q_L) \otimes I_4$ on $\mathcal{H}_P$ and $I_4 \otimes M_{12}$ on $\mathcal{H}_{\bar{P}}$, of real dimension $36 + 36 + 288 = 360$.
+\end{enumerate}
+Inside $M_{96}(\mathbb{C})$ (real dimension $18{,}432$), the even subalgebra $[\cdot, \gamma_{96}] = 0$ is $M_{48}(\mathbb{C})^{\oplus 2}$ of real dimension $9{,}216$, and its even particle-preserving subalgebra ($[\cdot, \gamma_{96}] = [\cdot, P_P] = 0$, isomorphic to $M_{24}(\mathbb{C})^{\oplus 4}$) has real dimension $4{,}608$. Within this $4{,}608$-dimensional space, the entire order-zero commutant of $(I_3 \otimes \mathcal{A}_{\mathrm{PS}})^\circ$ is $M_6(\mathbb{C})_R \oplus M_6(\mathbb{C})_L \oplus M_{12}(\mathbb{C})_R \oplus M_{12}(\mathbb{C})_L$ of real dimension $72 + 72 + 288 + 288 = 720 = 9 \cdot 80$, where antiparticle actions may differ on right-handed and left-handed indices before symplectic reality and order-one projection.
+
+Our first non-replicated theorem establishes two exact obstructions against naive generation locking. First, if $D_{96}(Y)$ is generation-diagonal, the spectral-triple axioms never couple distinct generations and admit a $72$-dimensional solution space $\mathcal{A}_{\mathrm{SM}}^{\oplus 3}$. Second, and far less obvious, turning on completely arbitrary connected three-generation Yukawa and Majorana matrices still fails to reduce the algebra to dimension $24$. Define the $56$-dimensional real subalgebra
+\begin{equation}
+  \mathcal{A}_{56} = \mathbb{C} \oplus M_3(\mathbb{H}_L) \oplus M_3(\mathbb{C}) \subset \mathcal{A}_{360},
+\end{equation}
+whose representation $\pi_{56}(\lambda, Q_L, m_3)$ sets $Q_R = I_3 \otimes \rho(\lambda, 0)$ and $M_{12} = I_3 \otimes \diag(\lambda, m_3)$ while letting $Q_L \in M_3(\mathbb{H}_L)$ vary freely across all nine $2\times 2$ generation blocks (real dimension $2 + 36 + 18 = 56$). Its generation-diagonal intersection $\mathcal{A}_{32} = \mathbb{C} \oplus \mathbb{H}_L^{\oplus 3} \oplus M_3(\mathbb{C})$ has real dimension $2 + 12 + 18 = 32$.
+
+\begin{theorem}[Decoupled $72$-Dim and Weak-Free $56$-Dim Algebras]
+\label{thm:decoupled-and-weak}
+Let $Y = (Y_\nu, Y_e, Y_u, Y_d, Y_R)$ be three-generation Yukawa and symmetric Majorana data on $\mathcal{H}_{96}$.
+\begin{enumerate}
+  \item If $Y$ is strictly generation-diagonal ($Y_{\alpha, g_1 g_2} = 0$ for $g_1 \neq g_2$), then every independent triple $a = (a_0, a_1, a_2) \in \mathcal{A}_{\mathrm{SM}}^{\oplus 3}$ and $b = (b_0, b_1, b_2) \in \mathcal{A}_{\mathrm{SM}}^{\oplus 3}$ (real dimension $72$) satisfies KO-dimension $6$ grading, order-zero, and order-one:
+  \begin{equation}
+    [\pi_{\mathrm{diag}}(a), \gamma_{96}] = 0, \qquad
+    [\pi_{\mathrm{diag}}(a), \pi_{\mathrm{diag}}(b)^\circ] = 0, \qquad
+    \bigl[[D_{96}(Y), \pi_{\mathrm{diag}}(a)], \pi_{\mathrm{diag}}(b)^\circ\bigr] = 0.
+  \end{equation}
+  If in addition $Y_{R, g g} \neq 0$ for all $g \in \{0, 1, 2\}$, then an element $a \in \mathcal{A}_{\mathrm{PS}}^{\oplus 3}$ satisfies the Majorana self-order-one condition if and only if $a \in \mathcal{A}_{\mathrm{SM}}^{\oplus 3}$.
+  \item For \emph{arbitrary} (including fully connected and nondegenerate) three-generation Yukawa and Majorana matrices $Y$, every $a, b \in \mathcal{A}_{56}$ satisfies grading, order-zero, and full order-one simultaneously:
+  \begin{equation}
+    [\pi_{56}(a), \gamma_{96}] = 0, \qquad
+    [\pi_{56}(a), \pi_{56}(b)^\circ] = 0, \qquad
+    \bigl[[D_{96}(Y), \pi_{56}(a)], \pi_{56}(b)^\circ\bigr] = 0.
+  \end{equation}
+  In particular, the full order-one axiom on $M_{96}(\mathbb{C})$ leaves the entire $36$-dimensional left-handed weak algebra $M_3(\mathbb{H}_L)$ (and its $12$-dimensional diagonal subalgebra $\mathbb{H}_L^{\oplus 3}$) strictly unconstrained.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Sketch]
+For Part~(1), when $Y$ is generation-diagonal, $D_{96}(Y)$, $\gamma_{96}$, $\pi_{\mathrm{diag}}(a)$, and $\pi_{\mathrm{diag}}(b)^\circ$ are all block-diagonal over $g \in \{0, 1, 2\}$, so every commutator splits into three independent copies of Theorem~\ref{thm:single-gen}. For Part~(2), examine the four particle-antiparticle blocks of $[[D_{96}(Y), \pi_{56}(a)], \pi_{56}(b)^\circ]$. Because $Q_R = I_3 \otimes \rho(\lambda, 0)$ and $M_{12} = I_3 \otimes \diag(\lambda, m_3)$ are generation-replicated and block-diagonal in color, $\pi_{56}(a)$ commutes identically with $D_{\mathrm{Maj}}(Y_R)$, so $[D_{96}(Y), \pi_{56}(a)] = [D_{\mathrm{Dirac}}(Y), \pi_{56}(a)]$. On $\mathcal{H}_{\bar{P}}$, the operator $\pi_{56}(a)$ acts as $I_3 \otimes I_4 \otimes \diag(\lambda_a, m_{3,a})$, which commutes with every generation-mixing Dirac block of $D_{\mathrm{Dirac}}(Y)$ because Yukawa couplings preserve color and lepton identity. On $\mathcal{H}_P$, the opposite element $\pi_{56}(b)^\circ$ acts as $I_3 \otimes I_4 \otimes \diag(\lambda_b, m_{3,b}^{\mathsf{T}})$, which likewise commutes with $D_{\mathrm{Dirac}}(Y)|_{\mathcal{H}_P}$ and with $\pi_{56}(a)|_{\mathcal{H}_P}$. Hence the double commutator vanishes identically on all four blocks regardless of $Q_L \in M_3(\mathbb{H}_L)$.
+\end{proof}
+
+The physical meaning of Part~(2) is sharp and worth highlighting. In a three-generation finite spectral triple with right-handed neutrinos, the Majorana mass matrix $Y_R$ couples $\nu_R \leftrightarrow \nu_R^c$ and thereby links the right-handed singlet sector to the antiparticle lepton sector. By contrast, no gauge-invariant Majorana term couples left-handed doublets $L_L$ or $Q_L$ directly to their charge conjugates in $D_{96}(Y)$, and the Dirac Yukawa operators $Y_u, Y_d, Y_\nu, Y_e$ always map left-handed states to right-handed states within $\mathcal{H}_P$ (and conjugates within $\mathcal{H}_{\bar{P}}$). Consequently, once the color and right-handed lepton blocks are locked to $I_3 \otimes \mathbb{C}$ and $I_3 \otimes M_3(\mathbb{C})$, the order-one condition becomes blind to generation dependence in the left-handed weak algebra $M_3(\mathbb{H}_L)$. Locking $\mathbb{H}_L$ across generations therefore requires an explicit additional physical or symmetry principle, which we formulate next.

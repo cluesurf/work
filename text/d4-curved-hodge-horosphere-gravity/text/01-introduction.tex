@@ -1,0 +1,28 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Evaluating induced gravitational couplings and embedded spatial stability on discrete four-dimensional geometries requires separating exact finite-complex identities from continuum asymptotic limits. In continuum semiclassical gravity, the one-loop effective action expands in local Seeley-DeWitt curvature invariants whose coefficients depend on field spin, nonminimal scalar curvature coupling, and gauge contact terms \cite{sakharov1967,kabat1995,visser2002,vassilevich2003}. Translating these calculations onto a concrete Regge polytope raises three sharp mathematical questions: how discrete $p$-form Hodge complexes behave under metric curvature deformations \cite{regge1961,cheeger1984,desbrun2005}, how interacting two-loop quartic diagrams modify the one-loop curvature response \cite{brown1980,hathrell1982,buchbinder1992}, and whether gently curved three-dimensional spatial slices embedded as horospheres in hyperbolic four-space remain linearly stable without tachyonic normal modes \cite{barbosa1984,chavel2006}.
+
+The regular $24$-cell $\{3, 4, 3\}$ provides an unusually rigid laboratory for the first two questions because its vertices coincide with the $24$ minimal roots of the four-dimensional $D_4$ lattice and its boundary $\partial C_{24} \cong S^3$ is self-dual \cite{coxeter1973,conway1999}. Section~\ref{sec:bose-mesner-hodge} proves directly on the $24$ integer $D_4$ roots that the five inner-product shells form a closed Bose-Mesner association scheme \cite{brouwer1989}, fixing exact integer trace moments $(0, 192, 576, 5760)$, the exact degree-five minimal polynomial of the adjacency and Laplacian matrices, and the unique scalar spectrum. Explicit oriented coboundaries $(d_0, d_1, d_2)$ then establish exact discrete McKean-Singer supertrace cancellation \cite{mckean1967} across three geometric Hodge-star conventions and uncover an exact $2/3$ primal-dual star product defect specific to the piecewise-Euclidean octahedral packing.
+
+\begin{table}[tb]
+\centering
+\caption{Constructive theorems, discrete obstructions, and verification boundaries across sections.}
+\label{tab:scope}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lXXl@{}}
+\toprule
+Section & Constructive Result & Exact Boundary or Finding & Verification \\
+\midrule
+Sec.~\ref{sec:bose-mesner-hodge} & $24$-cell Bose-Mesner algebra, $\Tr(A^k)$, $\star_p$ & $\star_1\star_2 = 2/3$ Euclidean defect & Lean~4, exact $\mathbb{Z}$ \\
+Sec.~\ref{sec:curved-regge-heat-kernel} & Constant-volume $\partial C_{24}(\varepsilon)$ Hodge spectra & Finite-size UV stiffness shift & Rust exact $\mathrm{eig}$ \\
+Sec.~\ref{sec:two-loop-greens-function} & Exact $24\times 24$ rational $G(m^2)$ and $\Gamma^{(2)}$ & $b_{2\mathrm{loop}}$ opposes $c_{1\mathrm{loop}}$, $\lambda_{\mathrm{crit}} \ge 8.23$ & Lean~4, Rust $\mathbb{Q}$ \\
+Sec.~\ref{sec:horosphere-gauss-codazzi} & Umbilical Gauss-Codazzi and Jacobi $J$ & $q_J = 0$ horosphere, $l \ge 2$ sphere gap & Lean~4, exact $\mathbb{Q}$ \\
+Sec.~\ref{sec:discrete-horosphere-benchmarks} & Nonlinear normal graphs and $18$-pt $D_3$ stencil & $O((a/R)^4)$ isotropy vs. $1/4$ $12$-NN & Lean~4, Rust 3D \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Section~\ref{sec:curved-regge-heat-kernel} deforms $\partial C_{24}$ through an affine constant-volume Regge family $T_\varepsilon = \diag(e^\varepsilon, e^\varepsilon, e^{-\varepsilon}, e^{-\varepsilon})$ rescaled to fixed three-volume $\Vol_3 = 32$, verifying exact curved McKean-Singer cancellation at every $\varepsilon$ while candidly documenting why a single $24$-vertex polytope lacks scale separation $a^2 \ll t \ll R^{-1}$ and exhibits a negative minimal-scalar response governed by rising Dirichlet trace stiffness. Section~\ref{sec:two-loop-greens-function} turns to interacting $\lambda\phi^4$ theory, proving an exact $24 \times 24$ rational matrix inverse for the shifted scalar Laplacian and exact closed-form shell propagators at every positive squared mass, then measuring the curved one-loop, two-loop figure-eight, sunset, and three-loop one-particle-irreducible curvature derivatives across $m^2 \in [0.05, 10.0]$. Sections~\ref{sec:horosphere-gauss-codazzi} and~\ref{sec:discrete-horosphere-benchmarks} analyze umbilical and normal-graph hypersurfaces in $\mathbb{H}^{d+1}$, proving exact Gauss-Codazzi trichotomy, horosphere constant-mean-curvature Jacobi cancellation, geodesic-sphere mode stability, linearized conformal Weyl equivalence, and exact fourth-order $O(3)$ rotational isotropy of the eighteen-point $D_3$ horosphere stencil, backed by nonlinear normal-graph and periodic Bloch benchmarks.
+
+Every algebraic, combinatorial, and spectral theorem is machine-checked in Lean~4, and every rational diagram, curved Regge spectrum, and discrete horosphere scaling measurement is independently audited by a deterministic Rust verification suite \cite{pollard2026hodge} (Table~\ref{tab:scope}). Throughout this study we draw a strict line between exact finite-complex theorems and continuum gravitational limits: the calculations here neither prove convergence of Regge triangulations to smooth four-dimensional Einstein dynamics nor establish nonperturbative Borel summability of interacting scalar fields on curved lattices.

@@ -1,0 +1,306 @@
+\section{Anti-Freezing Dichotomy}
+\label{sec:anti-freezing}
+
+The most direct way to obtain a finite-dimensional link space in lattice gauge theory is to replace a continuous Lie group $G$ by a finite subgroup $\Gamma \subset G$ such as $\mathbb{Z}_N \subset \Ugroup(1)$, the binary tetrahedral group $2T \subset \SU(2)$, or the twenty-seven-element subgroup $\Delta(27) \subset \SU(3)$ \cite{rebbi1980,petcher1980,bhanot1981,fairbairn1964}. Although computationally economical at strong coupling, every nontrivial finite subgroup carries a rigid spectral gap in its Wilson plaquette action that kills continuous fluctuations at weak coupling.
+
+\subsection{Minimal Action Gaps of Finite Subgroups}
+
+For any matrix subgroup $\Gamma \subset \Ugroup(N)$ with normalized fundamental trace $\frac{1}{N} \operatorname{Re}\Tr(g)$, the Wilson plaquette action is
+\begin{equation}
+  S_p(g) = 1 - \frac{1}{N}\operatorname{Re}\Tr(g),
+  \qquad
+  \Delta_{\min}(\Gamma) = \min_{g \in \Gamma \setminus \{I\}} S_p(g).
+  \label{eq:wilson-gap}
+\end{equation}
+On a continuous Lie group, elements arbitrarily close to the identity yield $\Delta_{\min}(G) = 0$. On any nontrivial finite subgroup $\Gamma$, finiteness forces a strictly positive gap $\Delta_{\min}(\Gamma) > 0$.
+
+\begin{theorem}[Minimal plaquette action gaps and freezing bound]
+\label{thm:anti-freezing}
+Let $S_p(g)$ and $\Delta_{\min}(\Gamma)$ be defined by \eqref{eq:wilson-gap}.
+\begin{enumerate}
+  \item For every integer $N \ge 2$ and every $k \in \{1, \dots, N - 1\}$, the cyclic subgroup $\mathbb{Z}_N \subset \Ugroup(1)$ satisfies the exact minimal gap and quadratic lower bound
+  \begin{equation}
+    \frac{8}{N^2} \le \Delta_{\min}(\mathbb{Z}_N) = 1 - \cos\!\left(\frac{2\pi}{N}\right) \le 1 - \cos\!\left(\frac{2\pi k}{N}\right),
+    \label{eq:zn-gap}
+  \end{equation}
+  with exact values $\Delta_{\min}(\mathbb{Z}_2) = 2$, $\Delta_{\min}(\mathbb{Z}_3) = 3/2$, $\Delta_{\min}(\mathbb{Z}_4) = 1$, and $\Delta_{\min}(\mathbb{Z}_6) = 1/2$.
+  \item The twenty-four-element binary tetrahedral group $2T \subset \SU(2)$ of unit Hurwitz quaternions satisfies exact $\Delta_{\min}(2T) = 1/2$.
+  \item The twenty-seven-element subgroup $\Delta(27) = (\mathbb{Z}_3 \times \mathbb{Z}_3) \rtimes \mathbb{Z}_3 \subset \SU(3)$, parametrized injectively as $\omega^c D^a C^b$ ($a, b, c \in \{0, 1, 2\}$) with cyclic shift $C$, diagonal phase $D = \diag(1, \omega, \omega^2)$, and $\omega = e^{2\pi i/3}$, is closed under matrix multiplication, satisfies $g^\dagger g = I_3$ and $\det g = 1$ for every $g \in \Delta(27)$, and carries exact minimal gap
+  \begin{equation}
+    \Delta_{\min}\bigl(\Delta(27)\bigr) = 1.
+    \label{eq:delta27-gap}
+  \end{equation}
+  Specifically, the twenty-four non-central elements all satisfy $\Tr(g) = 0$ ($S_p(g) = 1$), while the two non-identity center elements $\omega I_3$ and $\omega^2 I_3$ satisfy $S_p = 3/2$.
+  \item For any finite subgroup $\Gamma$ satisfying $S_p(I) = 0$ and $\Delta_{\min}(\Gamma) \le S_p(g) \le 2$ for every $g \in \Gamma \setminus \{I\}$, the single-plaquette expectation
+  \begin{equation}
+    \langle S_p \rangle_\Gamma(\beta) = \frac{\sum_{g \in \Gamma} S_p(g)\, e^{-\beta S_p(g)}}{\sum_{g \in \Gamma} e^{-\beta S_p(g)}}
+    \label{eq:single-plaq-exp}
+  \end{equation}
+  obeys the exponential freezing ceiling
+  \begin{equation}
+    \langle S_p \rangle_\Gamma(\beta) \le 2(|\Gamma| - 1)\, e^{-\beta \Delta_{\min}(\Gamma)}
+    \qquad
+    \forall\,\beta > 0.
+    \label{eq:freezing-exp-bound}
+  \end{equation}
+  In particular, $\langle S_p \rangle_{2T}(\beta) \le 46\,e^{-\beta/2}$ and $\langle S_p \rangle_{\Delta(27)}(\beta) \le 52\,e^{-\beta}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For $\mathbb{Z}_N$ ($N \ge 2$), cosine monotonicity on $[0, \pi]$ and reflection symmetry $\cos(2\pi - \theta) = \cos\theta$ give $\cos(2\pi k/N) \le \cos(2\pi/N)$ for all $1 \le k < N$. Jordan's inequality $\sin x \ge 2x/\pi$ on $[0, \pi/2]$ then yields
+\begin{equation}
+  1 - \cos\!\left(\frac{2\pi}{N}\right) = 2\sin^2\!\left(\frac{\pi}{N}\right) \ge 2\!\left(\frac{2}{N}\right)^{\!2} = \frac{8}{N^2} > 0,
+\end{equation}
+and direct evaluation gives $2, 3/2, 1, 1/2$ for $N = 2, 3, 4, 6$. For $2T$, every unit Hurwitz quaternion has real component $w \in \{-1, -1/2, 0, 1/2, 1\}$, so $S_p(q) = 1 - w$ takes minimum positive value $1/2$ on the eight elements with $w = 1/2$.
+
+For $\Delta(27)$, the shift commutation relation $C D = \omega D C$ implies exact multiplicative closure modulo $3$:
+\begin{equation}
+  (\omega^{c_1} D^{a_1} C^{b_1})(\omega^{c_2} D^{a_2} C^{b_2})
+  = \omega^{c_1 + c_2 + b_1 a_2} D^{a_1 + a_2} C^{b_1 + b_2},
+\end{equation}
+while exact Eisenstein-integer arithmetic certifies injectivity, unitarity, and $\det g = 1$. Whenever $b \ne 0$, every diagonal entry of $\omega^c D^a C^b$ vanishes, giving $\Tr(g) = 0$ and $S_p(g) = 1$. Whenever $b = 0$ and $a \ne 0$, the trace equals $\omega^c(1 + \omega + \omega^2) = 0$, again giving $S_p(g) = 1$. On the three central elements ($a = b = 0$), $c = 0$ yields $S_p(I_3) = 0$, whereas $c \in \{1, 2\}$ yields $1 - \operatorname{Re}(\omega) = 3/2$. Thus $\Delta_{\min}(\Delta(27)) = \min(1, 3/2) = 1$.
+
+Finally, in the partition sum $Z_\Gamma(\beta) = \sum_{g \in \Gamma} e^{-\beta S_p(g)}$, the identity term equals $1$ and every remaining term is positive, giving $Z_\Gamma(\beta) \ge 1$. Bounding each non-identity numerator term by $S_p(g) e^{-\beta S_p(g)} \le 2 e^{-\beta \Delta_{\min}(\Gamma)}$ and summing over all $|\Gamma| - 1$ non-identity elements proves \eqref{eq:freezing-exp-bound}.
+\end{proof}
+
+\subsection{Specific-Heat Collapse Versus Continuous Plateaus}
+
+To test how the minimal gap controls coupled lattice dynamics on $D_4$, we compute exact Boltzmann partition functions across $\beta \in [0.25, 20]$ both for a single plaquette and for an elementary $D_4$ tetrahedron (four triangular plaquettes sharing six links, where gauge fixing a maximal three-link spanning tree leaves three independent loop variables in $\Gamma^3$ and exact summation over $|\Gamma|^3 \le 27^3 = 19{,}683$ configurations). We compare the finite subgroups $\mathbb{Z}_3$, $\mathbb{Z}_6$, $2T$, and $\Delta(27)$ directly against exact continuous Haar integrals for $\Ugroup(1)$ (modified Bessel ratios), $\SU(2)$ (Weyl measure on $[0, \pi]$), and $\SU(3)$ (Weyl character integration on the maximal torus).
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[font=\scriptsize, scale=0.93, transform shape]
+  % ===== LEFT PANEL: Single-plaquette C_v vs beta =====
+  \begin{scope}[shift={(0,0)}]
+    \foreach \y in {0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0} {
+      \draw[twZincRule, very thin] (0,\y) -- (5.7,\y);
+    }
+    \foreach \b in {4, 8, 12, 16} {
+      \pgfmathsetmacro{\xpos}{0.285 * \b}
+      \draw[twZincRule, very thin] (\xpos,0) -- (\xpos,4.5);
+    }
+    % Equipartition asymptotes d_G / 2 = 4.0, 1.5, 0.5
+    \draw[twViolet, dotted, thin] (0,4.0) -- (5.7,4.0);
+    \draw[twBlue, dotted, thin] (0,1.5) -- (5.7,1.5);
+    \draw[twEmerald, dotted, thin] (0,0.5) -- (5.7,0.5);
+    \draw[twZincInk, semithick] (0,0) rectangle (5.7,4.5);
+    \foreach \val in {0, 1, 2, 3, 4} {
+      \draw[twZincInk, thin] (-0.08,\val) -- (0,\val);
+      \node[left, twZinc] at (-0.10,\val) {\val};
+    }
+    \foreach \b in {0, 4, 8, 12, 16, 20} {
+      \pgfmathsetmacro{\xpos}{0.285 * \b}
+      \draw[twZincInk, thin] (\xpos,0) -- (\xpos,-0.08);
+      \node[below, twZinc] at (\xpos,-0.10) {\b};
+    }
+    \node[below, twZincInk] at (2.85,-0.48) {Inverse coupling $\beta$};
+    \node[rotate=90, above, twZincInk] at (-0.64,2.25) {Specific heat $C_v(\beta)$};
+    \node[above, twZincInk, font=\scriptsize\bfseries] at (2.85,4.60) {(a) Single-Plaquette Specific Heat};
+
+    % SU(3) Haar (solid twViolet)
+    \draw[twViolet, very thick]
+      (0.071,0.004) -- (0.143,0.015) -- (0.285,0.065) -- (0.428,0.154) -- (0.570,0.288) --
+      (0.855,0.686) -- (1.140,1.218) -- (1.710,2.336) -- (2.280,3.097) -- (2.850,3.476) --
+      (4.275,3.772) -- (5.700,3.854);
+    \foreach \pt in {(0.570,0.288),(1.140,1.218),(1.710,2.336),(2.850,3.476),(4.275,3.772),(5.700,3.854)} {
+      \fill[twViolet] \pt circle (0.055);
+    }
+
+    % Delta(27) (dashed twViolet)
+    \draw[twViolet, thick, dashed]
+      (0.071,0.004) -- (0.143,0.018) -- (0.285,0.102) -- (0.428,0.319) -- (0.570,0.752) --
+      (0.855,2.291) -- (1.140,3.460) -- (1.710,1.925) -- (2.280,0.509) -- (2.850,0.109) --
+      (4.275,0.002) -- (5.700,0.000);
+    \foreach \pt in {(0.855,2.291),(1.140,3.460),(1.710,1.925),(2.280,0.509),(2.850,0.109)} {
+      \draw[twViolet, fill=white, semithick] \pt circle (0.055);
+    }
+
+    % SU(2) Haar (solid twBlue)
+    \draw[twBlue, very thick]
+      (0.071,0.016) -- (0.143,0.061) -- (0.285,0.222) -- (0.428,0.435) -- (0.570,0.651) --
+      (0.855,0.986) -- (1.140,1.175) -- (1.710,1.328) -- (2.280,1.383) -- (2.850,1.411) --
+      (4.275,1.444) -- (5.700,1.459);
+    \foreach \pt in {(0.570,0.651),(1.140,1.175),(2.280,1.383),(4.275,1.444),(5.700,1.459)} {
+      \fill[twBlue] \pt +(-0.048,-0.048) rectangle +(0.048,0.048);
+    }
+
+    % 2T (dashed twBlue)
+    \draw[twBlue, thick, dashed]
+      (0.071,0.016) -- (0.143,0.061) -- (0.285,0.222) -- (0.428,0.440) -- (0.570,0.674) --
+      (0.855,1.129) -- (1.140,1.566) -- (1.710,2.135) -- (2.280,1.884) -- (2.850,1.238) --
+      (4.275,0.247) -- (5.700,0.036);
+    \foreach \pt in {(1.140,1.566),(1.710,2.135),(2.280,1.884),(2.850,1.238),(4.275,0.247)} {
+      \draw[twBlue, fill=white, semithick] \pt +(-0.048,-0.048) rectangle +(0.048,0.048);
+    }
+
+    % U(1) Haar (solid twEmerald)
+    \draw[twEmerald, thick]
+      (0.071,0.031) -- (0.143,0.114) -- (0.285,0.354) -- (0.428,0.556) -- (0.570,0.657) --
+      (0.855,0.665) -- (1.140,0.615) -- (1.710,0.559) -- (2.280,0.540) -- (2.850,0.530) --
+      (4.275,0.519) -- (5.700,0.514);
+
+    % Z_6 (dashed twPink)
+    \draw[twPink, thick, dashed]
+      (0.071,0.031) -- (0.143,0.114) -- (0.285,0.355) -- (0.428,0.563) -- (0.570,0.681) --
+      (0.855,0.765) -- (1.140,0.803) -- (1.710,0.759) -- (2.280,0.547) -- (2.850,0.328) --
+      (4.275,0.062) -- (5.700,0.009);
+
+    \node[above right, twViolet, font=\tiny, fill=white, inner sep=1pt] at (3.65,4.04) {$\SU(3) \to 4$};
+    \node[below right, twBlue, font=\tiny, fill=white, inner sep=1pt] at (4.12,1.32) {$\SU(2) \to 3/2$};
+    \node[above right, twEmerald, font=\tiny, fill=white, inner sep=1pt] at (4.12,0.62) {$\Ugroup(1) \to 1/2$};
+
+    % Legend cleanly in empty middle-right space (x = 3.12..5.56, y = 1.72..3.34)
+    \draw[twZincRule, fill=white] (3.12,1.72) rectangle (5.56,3.34);
+    \draw[twViolet, very thick] (3.24,3.14) -- (3.64,3.14);
+    \node[right, twZincInk, font=\tiny] at (3.69,3.14) {$\SU(3)$ Haar};
+    \draw[twViolet, thick, dashed] (3.24,2.88) -- (3.64,2.88);
+    \node[right, twZincInk, font=\tiny] at (3.69,2.88) {$\Delta(27)$ ($\Delta\!=\!1$)};
+    \draw[twBlue, very thick] (3.24,2.62) -- (3.64,2.62);
+    \node[right, twZincInk, font=\tiny] at (3.69,2.62) {$\SU(2)$ Haar};
+    \draw[twBlue, thick, dashed] (3.24,2.36) -- (3.64,2.36);
+    \node[right, twZincInk, font=\tiny] at (3.69,2.36) {$2T$ ($\Delta\!=\!1/2$)};
+    \draw[twEmerald, thick] (3.24,2.10) -- (3.64,2.10);
+    \node[right, twZincInk, font=\tiny] at (3.69,2.10) {$\Ugroup(1)$ Haar};
+    \draw[twPink, thick, dashed] (3.24,1.84) -- (3.64,1.84);
+    \node[right, twZincInk, font=\tiny] at (3.69,1.84) {$\mathbb{Z}_6$ ($\Delta\!=\!1/2$)};
+  \end{scope}
+
+  % ===== RIGHT PANEL: Coupled D_4 Tetrahedron log10 C_v =====
+  \begin{scope}[shift={(7.5,0)}]
+    \foreach \y in {0.9, 1.8, 2.7, 3.6} {
+      \draw[twZincRule, very thin] (0,\y) -- (5.7,\y);
+    }
+    \foreach \b in {4, 8, 12, 16} {
+      \pgfmathsetmacro{\xpos}{0.285 * \b}
+      \draw[twZincRule, very thin] (\xpos,0) -- (\xpos,4.5);
+    }
+    % Continuous SU(3) tetrahedron equipartition plateau (3/8)*d_G = 3.0 -> y = 0.30*(14 + 0.4771) = 4.343
+    \draw[twZinc, dotted, semithick] (0,4.343) -- (5.7,4.343);
+    \draw[twZincInk, semithick] (0,0) rectangle (5.7,4.5);
+    \foreach \ypos/\lbl in {0.0/$10^{-14}$, 0.9/$10^{-11}$, 1.8/$10^{-8}$, 2.7/$10^{-5}$, 3.6/$10^{-2}$, 4.5/$10^{1}$} {
+      \draw[twZincInk, thin] (-0.08,\ypos) -- (0,\ypos);
+      \node[left, twZinc] at (-0.10,\ypos) {\lbl};
+    }
+    \foreach \b in {0, 4, 8, 12, 16, 20} {
+      \pgfmathsetmacro{\xpos}{0.285 * \b}
+      \draw[twZincInk, thin] (\xpos,0) -- (\xpos,-0.08);
+      \node[below, twZinc] at (\xpos,-0.10) {\b};
+    }
+    \node[below, twZincInk] at (2.85,-0.48) {Inverse coupling $\beta$};
+    \node[rotate=90, above, twZincInk] at (-0.98,2.25) {$D_4$ Tetrahedron $C_v(\beta)$ (log scale)};
+    \node[above, twZincInk, font=\scriptsize\bfseries] at (2.85,4.60) {(b) Coupled $D_4$ Tetrahedron Collapse};
+
+    % 2T tetrahedron (Delta = 1/2, twBlue)
+    \draw[twBlue, very thick]
+      (0.285,4.021) -- (0.570,4.177) -- (0.855,4.250) -- (1.140,4.293) --
+      (1.710,4.216) -- (2.280,4.031) -- (2.850,3.824) -- (4.275,3.275) -- (5.700,2.699);
+    \foreach \pt in {(1.140,4.293),(2.280,4.031),(2.850,3.824),(4.275,3.275),(5.700,2.699)} {
+      \fill[twBlue] \pt +(-0.048,-0.048) rectangle +(0.048,0.048);
+    }
+
+    % Z_6 tetrahedron (Delta = 1/2, twEmerald dashed)
+    \draw[twEmerald, thick, dashed]
+      (0.285,4.095) -- (0.570,4.140) -- (0.855,4.150) -- (1.140,4.140) --
+      (1.710,4.022) -- (2.280,3.842) -- (2.850,3.640) -- (4.275,3.095) -- (5.700,2.518);
+    \foreach \pt in {(0.855,4.150),(2.850,3.640),(4.275,3.095),(5.700,2.518)} {
+      \draw[twEmerald, fill=white, semithick] \pt circle (0.05);
+    }
+
+    % Delta(27) tetrahedron (Delta = 1, twViolet)
+    \draw[twViolet, very thick]
+      (0.285,3.908) -- (0.570,4.228) -- (0.855,4.388) -- (1.140,4.223) --
+      (1.710,3.761) -- (2.280,3.306) -- (2.850,2.842) -- (4.275,1.645) -- (5.700,0.417);
+    \foreach \pt in {(0.855,4.388),(1.710,3.761),(2.850,2.842),(4.275,1.645),(5.700,0.417)} {
+      \fill[twViolet] \pt circle (0.055);
+    }
+
+    % Z_3 tetrahedron (Delta = 3/2, twPink)
+    \draw[twPink, very thick]
+      (0.285,4.151) -- (0.570,4.031) -- (0.855,3.745) -- (1.140,3.428) --
+      (1.710,2.751) -- (2.280,2.044) -- (2.850,1.321) -- (3.868,0.000);
+    \foreach \pt in {(0.855,3.745),(1.710,2.751),(2.280,2.044),(2.850,1.321)} {
+      \fill[twPink] \pt +(0,0.06) -- +(0.06,0) -- +(0,-0.06) -- +(-0.06,0) -- cycle;
+    }
+
+    \node[below left, twZinc, font=\tiny, fill=white, inner sep=1pt] at (5.58,4.28) {$\SU(3)$ tet Haar $\frac{3}{8} d_G\!=\!3$};
+
+    % Legend cleanly in empty lower-left space (x = 0.14..2.22, y = 0.16..1.48)
+    \draw[twZincRule, fill=white] (0.14,0.16) rectangle (2.22,1.48);
+    \draw[twBlue, very thick] (0.24,1.28) -- (0.58,1.28);
+    \node[right, twZincInk, font=\tiny] at (0.63,1.28) {$2T$ ($\Delta\!=\!1/2$)};
+    \draw[twEmerald, thick, dashed] (0.24,0.98) -- (0.58,0.98);
+    \node[right, twZincInk, font=\tiny] at (0.63,0.98) {$\mathbb{Z}_6$ ($\Delta\!=\!1/2$)};
+    \draw[twViolet, very thick] (0.24,0.68) -- (0.58,0.68);
+    \node[right, twZincInk, font=\tiny] at (0.63,0.68) {$\Delta(27)$ ($\Delta\!=\!1$)};
+    \draw[twPink, very thick] (0.24,0.38) -- (0.58,0.38);
+    \node[right, twZincInk, font=\tiny] at (0.63,0.38) {$\mathbb{Z}_3$ ($\Delta\!=\!3/2$)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Exact anti-freezing dichotomy between finite gauge subgroups and continuous gauge groups. Panel (a) shows single-plaquette specific heats $C_v(\beta)$: continuous Haar ensembles approach their exact equipartition ceilings $d_G/2 \in \{1/2, 3/2, 4\}$ smoothly, whereas $\mathbb{Z}_6$, $2T$, and $\Delta(27)$ peak near $\beta \sim 1/\Delta_{\min}$ and freeze exponentially to zero. Panel (b) displays the coupled $D_4$ tetrahedron ($4$ triangles, $3$ independent gauge-fixed links, where continuous Haar equipartition per plaquette approaches $\frac{3}{8} d_G$, marked at $3$ for $\SU(3)$) on a logarithmic scale, confirming straight exponential collapse with slopes governed directly by $\Delta_{\min}(\Gamma)$.}
+\label{fig:anti-freezing}
+\end{figure}
+
+Figure~\ref{fig:anti-freezing} and Table~\ref{tab:anti-freezing} expose the freezing dichotomy quantitatively. Every finite subgroup verifies the universal bound \eqref{eq:freezing-exp-bound} at all twelve $\beta$ values. On the coupled $D_4$ tetrahedron, freezing sharpens dramatically because four plaquettes reinforce each discrete barrier: $\Delta(27)$ peaks at $C_v = 4.220$ ($\beta = 3$) and collapses thirteen orders of magnitude to $2.45 \times 10^{-13}$ at $\beta = 20$, while $\mathbb{Z}_3$ drops to $9.46 \times 10^{-23}$. Continuous Haar ensembles experience no such barrier, approaching their asymptotic equipartition ceilings $C_v = d_G / 2$ smoothly ($0.5136$ for $\Ugroup(1)$ after peaking at $0.665$, $1.4594$ for $\SU(2)$, and $3.8543$ for $\SU(3)$ at $\beta = 20$).
+
+\begin{table}[tb]
+\centering
+\caption{Exact minimal action gaps $\Delta_{\min}$, specific-heat peaks, and $\beta = 20$ values for finite subgroups versus continuous Haar groups on a single plaquette and coupled $D_4$ tetrahedron.}
+\label{tab:anti-freezing}
+\footnotesize
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Group & $|\Gamma|$ & $\Delta_{\min}$ & 1-Plaq Peak $C_v$ ($\beta$) & 1-Plaq $C_v(20)$ & $D_4$ Tet Peak $C_v$ ($\beta$) & $D_4$ Tet $C_v(20)$ \\
+\midrule
+$\mathbb{Z}_3 \subset \Ugroup(1)$ & $3$  & $3/2$ & $0.741$ ($2$) & $1.68\!\times\!10^{-10}$ & $0.684$ ($1$) & $9.46\!\times\!10^{-23}$ \\
+$\mathbb{Z}_6 \subset \Ugroup(1)$ & $6$  & $1/2$ & $0.803$ ($4$) & $9.08\!\times\!10^{-3}$  & $0.679$ ($3$) & $2.47\!\times\!10^{-6}$  \\
+$2T \subset \SU(2)$               & $24$ & $1/2$ & $2.135$ ($6$) & $3.63\!\times\!10^{-2}$  & $2.040$ ($4$) & $9.90\!\times\!10^{-6}$  \\
+$\Delta(27) \subset \SU(3)$       & $27$ & $1$   & $3.460$ ($4$) & $1.98\!\times\!10^{-5}$  & $4.220$ ($3$) & $2.45\!\times\!10^{-13}$ \\
+\addlinespace[2pt]
+$\Ugroup(1)$ Haar                 & $\infty$ & $0$ & $0.665$ ($3$)  & $0.5136$ & $-$ & $-$ \\
+$\SU(2)$ Haar                     & $\infty$ & $0$ & $1.459$ ($20$) & $1.4594$ & $-$ & $-$ \\
+$\SU(3)$ Haar                     & $\infty$ & $0$ & $3.854$ ($20$) & $3.8543$ & $-$ & $-$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Modified Bessel Truncation Bounds}
+
+Finite-dimensional representations that preserve continuous Gauss symmetry truncate the dual electric-flux (Peter-Weyl) basis rather than the group manifold. On $\Ugroup(1)$, the Boltzmann weight $e^{\beta \cos\theta} = \sum_{m \in \mathbb{Z}} I_m(\beta) e^{i m \theta}$ is controlled by the modified Bessel partial sums
+\begin{equation}
+  I_m^{(R)}(\beta) = \sum_{k=0}^{R} \frac{(\beta / 2)^{2k + m}}{k!\,(k + m)!},
+  \qquad
+  \beta \ge 0,\; m, R \in \mathbb{N}.
+  \label{eq:bessel-partial}
+\end{equation}
+
+\begin{theorem}[Modified Bessel Peter-Weyl truncation tail bounds]
+\label{thm:bessel-tail}
+For every $\beta \ge 0$, every $m, R \in \mathbb{N}$, and every cutoff $M \in \mathbb{N}$, the partial sums \eqref{eq:bessel-partial} satisfy
+\begin{equation}
+  I_m^{(R)}(\beta) \le \frac{(\beta / 2)^m}{m!}\, I_0^{(R)}(\beta),
+  \qquad
+  I_{m+1}^{(R)}(\beta) \le \frac{\beta}{2(m + 1)}\, I_m^{(R)}(\beta).
+  \label{eq:bessel-step}
+\end{equation}
+Whenever $\beta < 2(M + 1)$, the finite tail sum over $K$ modes above $M$ satisfies the geometric bound
+\begin{equation}
+  \sum_{j=0}^{K-1} I_{M+1+j}^{(R)}(\beta)
+  \le \frac{1}{1 - \beta / (2(M + 1))}\, I_{M+1}^{(R)}(\beta).
+  \label{eq:bessel-tail-sum}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For every $k \in \mathbb{N}$, expanding factorials gives $m!\,k! \le (k + m)!$ and $(m + 1)(k + m)! \le (k + m + 1)!$. Dividing $(\beta/2)^{2k+m}$ term by term yields
+\begin{equation}
+  \frac{(\beta / 2)^{2k+m}}{k!\,(k+m)!}
+  \le \frac{(\beta/2)^m}{m!}\,\frac{(\beta/2)^{2k}}{(k!)^2},
+  \qquad
+  \frac{(\beta / 2)^{2k+m+1}}{k!\,(k+m+1)!}
+  \le \frac{\beta}{2(m+1)}\,\frac{(\beta/2)^{2k+m}}{k!\,(k+m)!}.
+\end{equation}
+Summing over $k = 0, \dots, R$ proves both inequalities in \eqref{eq:bessel-step}. Setting $r = \beta / (2(M + 1)) \in [0, 1)$, induction on $j$ using $m + 1 \ge M + 1$ yields $I_{M+1+j}^{(R)}(\beta) \le r^j I_{M+1}^{(R)}(\beta)$, and summing $\sum_{j=0}^{K-1} r^j = (1 - r^K)/(1 - r) \le 1/(1 - r)$ establishes \eqref{eq:bessel-tail-sum}.
+\end{proof}
+
+Whereas a fixed finite subgroup $\Gamma$ breaks continuous local gauge symmetry and locks in an irreducible freezing scale $\beta_f \sim 1/\Delta_{\min}(\Gamma)$, electric-flux truncation preserves exact continuous Gauss invariance at every cutoff $M$ with super-exponential dual-basis tail decay once $2(M + 1) > \beta$. Note that an isolated single-plaquette quantum link model at fixed finite spin $S$ still possesses a discrete quantum energy spectrum with a finite excitation gap (and hence thermal Schottky decay at low temperature). Recovering gapless continuum four-dimensional gauge dynamics therefore requires either taking $S \to \infty$ locally or lifting fixed-dimension links into a five-dimensional slab in D-theory.

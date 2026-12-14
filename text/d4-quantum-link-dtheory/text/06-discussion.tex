@@ -1,0 +1,23 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Related Work}
+
+Quantum link models were initiated by Horn \cite{horn1981} and Orland and Rohrlich \cite{orland1990} and developed into a general discrete framework for Abelian and non-Abelian gauge theories by Chandrasekharan and Wiese \cite{chandrasekharan1997} and Brower, Chandrasekharan, and Wiese \cite{brower1999}, with subsequent applications to ultracold-atom and digital quantum simulation \cite{wiese2013,zohar2015,alexandru2019}. Finite-subgroup lattice gauge theories were studied extensively by Rebbi \cite{rebbi1980}, Petcher and Weingarten \cite{petcher1980}, Creutz \cite{creutz1979}, and Bhanot and Rebbi \cite{bhanot1981}, who observed freezing transitions blocking access to the weak-coupling scaling regime for $\mathbb{Z}_N$, $2T$, and small crystallographic subgroups of $\SU(3)$ classified by Fairbairn, Fulton, and Klink \cite{fairbairn1964}.
+
+The present analysis unites these threads constructively on the four-dimensional $D_4$ lattice \cite{conway1999} with machine-checked Lean~4 proofs and deterministic Rust audits \cite{pollard2026work}. Theorem~\ref{thm:u1-qlm} and Proposition~\ref{prop:spin-s-hopping} certify continuous finite-angle $\Ugroup(1)$ Gauss invariance on triangular plaquettes for all spins $S$ and isolate the exact $3:4$ matched-stiffness triangular-to-square convergence advantage alongside the bare-coupling electric-barrier offset. Theorem~\ref{thm:su3-rishon} carries the twenty-state half-filled six-mode $\SU(3)$ rishon algebra completely through $8000$-dimensional triangular plaquette Gauss invariance without approximation. Theorems~\ref{thm:anti-freezing} and~\ref{thm:bessel-tail} formalize the exact freezing obstruction for $\mathbb{Z}_N$, $2T$, and $\Delta(27)$ alongside modified Bessel Peter-Weyl truncation tails, while Theorems~\ref{thm:dtheory-slab} and~\ref{thm:cyclotomic-tower} connect $D_4 \times L_5$ one-loop dimensional reduction \cite{gross1973,politzer1973} with fourth-order $W(F_4)$ spatial isotropy and exact cyclotomic arithmetic over $\mathbb{Z}[\zeta_{72}][1/6]$.
+
+\subsection{Open Problems}
+
+\paragraph{Five-dimensional Coulomb phase of $\SU(3)$ quantum links.}
+Theorem~\ref{thm:dtheory-slab} demonstrates that exponential dimensional reduction $\xi(L_5)/L_5 \propto \exp((24\pi^2/(11N)) L_5 / e_5^2)$ holds inside a massless five-dimensional Coulomb phase, while a bulk five-dimensional mass gap $m_5 > 0$ blocks reduction. Proving rigorously or establishing non-perturbatively on large $D_4 \times L_5$ volumes that the twenty-state half-filled $\SU(3)$ rishon model possesses a five-dimensional Coulomb window (or determining what minimal representation or multi-rishon coupling opens one) remains open \cite{brower1999}.
+
+\paragraph{Infinite-volume continuum limit and mass gap.}
+All operator-algebra, spectral, and thermodynamic certifications here live on finite clusters (one and two plaquettes, the four-triangle $D_4$ tetrahedron, and finite slabs with one-loop matching). Constructing the infinite-volume four-dimensional continuum Yang-Mills limit from $D_4 \times L_5$ quantum links, controlling multi-loop and non-perturbative corrections to the bare-to-renormalized matching $1/g_4^2 = L_5 / e_5^2$, and verifying deconfinement thermodynamics \cite{celik1984} on large slabs remain open problems.
+
+\paragraph{Triangular non-Abelian Hamiltonian spectra.}
+While our $\SU(3)$ verification establishes exact algebra closure and triangular Gauss invariance on the full $8000$-dimensional single-triangle space, exact diagonalization of multi-triangle $\SU(3)$ quantum link Hamiltonians on $D_4$ tetrahedra and $24$-cell clusters requires symmetry-sector reduction into gauge-invariant rishon singlet bases, which is a natural target for future numerical work.
+
+\section*{Acknowledgments}
+
+The author thanks Claude Opus 5.5 for assistance during earlier exploratory modeling and initial proof drafting, and Gemini 4 Neon for assistance with Lean~4 formalization, Rust verification, adversarial audits, and manuscript revision. The author takes full responsibility for all claims, mathematical statements, and any remaining errors.

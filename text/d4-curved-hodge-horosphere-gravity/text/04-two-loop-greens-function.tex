@@ -1,0 +1,320 @@
+\section{Exact Two-Loop Green's Functions and Quartic Effective Action}
+\label{sec:two-loop-greens-function}
+
+While one-loop heat-kernel expansions probe free fields on a fixed background, interacting scalar matter introduces two-loop vacuum graphs whose curvature derivatives can either reinforce or oppose the one-loop induced gravitational coupling \cite{brown1980,hathrell1982,buchbinder1992}. On the bare regular $24$-cell, the Bose-Mesner algebra of Theorem~\ref{thm:bose-mesner} yields an exact closed-form rational Green's function for $L_0 + m^2 I$, allowing exact rational benchmarks for the one-loop tadpole, two-loop figure-eight, two-loop sunset, and three-loop watermelon diagrams before turning on the curved Regge deformation $\varepsilon$.
+
+\subsection{Exact Rational Matrix Inverse on the Bare 24-Cell}
+
+By vertex transitivity and invariance under the stabilizer of a base vertex, the resolvent $G(m^2) = (L_0 + m^2 I_{24})^{-1}$ lies inside the five-dimensional Bose-Mesner algebra $\Span_{\mathbb{Q}}\{M_0, \dots, M_4\}$, taking only five distinct values $G_s(m^2)$ indexed by the inner-product shell $s \in \{0, 1, 2, 3, 4\}$:
+\begin{equation}
+  G(m^2) = \sum_{s=0}^{4} G_s(m^2)\, M_s.
+  \label{eq:green-expansion}
+\end{equation}
+Projecting onto the five eigenspaces of $L_0$ with eigenvalues $\{0, 4, 8, 10, 12\}$ and multiplicities $\{1, 4, 9, 8, 2\}$ produces explicit partial-fraction formulas exploiting antipodal parity between shells $(0, 4)$ and $(1, 3)$:
+\begin{align}
+  G_{0,4}(m^2) &= \frac{1}{24}\left(\frac{1}{m^2} \pm \frac{4}{m^2 + 4} + \frac{9}{m^2 + 8} \pm \frac{8}{m^2 + 10} + \frac{2}{m^2 + 12}\right), \nonumber \\
+  G_{1,3}(m^2) &= \frac{1}{24}\left(\frac{1}{m^2} \pm \frac{2}{m^2 + 4} \mp \frac{2}{m^2 + 10} - \frac{1}{m^2 + 12}\right), \nonumber \\
+  G_2(m^2) &= \frac{1}{24}\left(\frac{1}{m^2} - \frac{3}{m^2 + 8} + \frac{2}{m^2 + 12}\right).
+  \label{eq:green-shells-pf}
+\end{align}
+From these five shell values, the bare one-loop tadpole $I_1(m^2)$, two-loop figure-eight diagram $D_8(m^2)$, two-loop sunset diagram $S_2(m^2)$, and three-loop watermelon diagram $W_3(m^2)$ per vertex reduce to exact rational functions of $m^2$:
+\begin{equation}
+  I_1(m^2) = G_0(m^2),
+  \qquad
+  D_8(m^2) = G_0(m^2)^2,
+  \qquad
+  S_2(m^2) = \frac{1}{24} \sum_{x, y} G(x, y)^3 = \sum_{s=0}^{4} n_s\, G_s(m^2)^3,
+  \label{eq:bare-diagrams}
+\end{equation}
+with shell multiplicities $(n_0, n_1, n_2, n_3, n_4) = (1, 8, 6, 8, 1)$, and analogously $W_3(m^2) = \sum_{s=0}^4 n_s G_s(m^2)^4$.
+
+\begin{theorem}[Rational $24 \times 24$ Green's inverse and diagram positivity]
+\label{thm:green-inverse}
+For every rational $m^2 > 0$, let $G(m^2) = \sum_{s=0}^4 G_s(m^2) M_s$ be defined by \eqref{eq:green-shells-pf}.
+\begin{enumerate}
+  \item $G(m^2)$ is the exact $24 \times 24$ matrix inverse of the shifted scalar Laplacian:
+  \begin{equation}
+    (L_0 + m^2 I_{24})\, G(m^2) = I_{24},
+    \qquad
+    \frac{1}{24}\Tr\!\left(G(m^2)\right) = G_0(m^2) = I_1(m^2).
+    \label{eq:matrix-inverse-id}
+  \end{equation}
+  \item The off-diagonal shell propagators simplify identically to strictly positive reduced rational functions:
+  \begin{align}
+    G_1(m^2) &= \frac{m^4 + 13 m^2 + 20}{m^2(m^2+4)(m^2+10)(m^2+12)}, &
+    G_2(m^2) &= \frac{4}{m^2(m^2+8)(m^2+12)}, \nonumber \\
+    G_3(m^2) &= \frac{m^2 + 20}{m^2(m^2+4)(m^2+10)(m^2+12)}, &
+    G_4(m^2) &= \frac{8(m^2 + 20)}{m^2(m^2+4)(m^2+8)(m^2+10)(m^2+12)}.
+    \label{eq:green-factored}
+  \end{align}
+  \item Every shell satisfies $G_s(m^2) > 0$ for all $m^2 > 0$, enforcing $D_8(m^2) > 0$ and the strict sunset bound $S_2(m^2) > I_1(m^2)^3 > 0$. At $m^2 = 1$,
+  \begin{align}
+    G_0(1) &= \frac{329}{2145}, &
+    G_1(1) &= \frac{34}{715}, &
+    G_2(1) &= \frac{4}{117}, \nonumber \\
+    G_3(1) &= \frac{21}{715}, &
+    G_4(1) &= \frac{56}{2145}, &
+    D_8(1) &= \frac{108241}{4601025}.
+    \label{eq:m1-exact}
+  \end{align}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Writing $L_0 + m^2 I = (m^2 + 8) M_0 - M_1$ and applying the Bose-Mesner multiplication table \eqref{eq:bose-mesner-table} to $G(m^2) = \sum_s G_s M_s$ produces five linear coefficients on $M_0, \dots, M_4$:
+\begin{align}
+  (m^2 + 8) G_0 - 8 G_1 &= 1, \nonumber \\
+  -G_0 + (m^2 + 5) G_1 - 3 G_2 - G_3 &= 0, &
+  -4 G_1 + (m^2 + 8) G_2 - 4 G_3 &= 0, \nonumber \\
+  -G_1 - 3 G_2 + (m^2 + 5) G_3 - G_4 &= 0, &
+  -8 G_3 + (m^2 + 8) G_4 &= 0.
+  \label{eq:five-shell-system}
+\end{align}
+Clearing denominators over $m^2 > 0$ verifies all five identities in \eqref{eq:five-shell-system} and the reduced factorizations \eqref{eq:green-factored} identically, whence $(L_0 + m^2 I) G(m^2) = M_0 = I_{24}$. Strict positivity of every numerator and denominator implies $G_s(m^2) > 0$ for all $s$, forcing $D_8 > 0$ and $S_2 > G_0^3$ because all four off-diagonal shell cubes are strictly positive. Substituting $m^2 = 1$ yields \eqref{eq:m1-exact}.
+\end{proof}
+
+\begin{table}[tb]
+\centering
+\caption{Exact arbitrary-precision rational evaluations on the bare regular $24$-cell across four masses, independently verifying $(L_0 + m^2 I) G(m^2) = I_{24}$ entry-by-entry and exact equality between shell and full $24 \times 24$ sunset sums.}
+\label{tab:bare-rational}
+\footnotesize
+\begin{tabular}{@{}lllllr@{}}
+\toprule
+$m^2$ & Exact $I_1(m^2) = G_0$ & Exact $G_2(m^2)$ & Exact $D_8(m^2)$ & Exact $S_2(m^2)$ & $S_2 / I_1^3$ \\
+\midrule
+$1/2$ & $16298/80325$ & $32/425$ & $265624804/6452105625$ & $18112042456/914048296875$ & $2.3722$ \\
+$1$   & $329/2145$    & $4/117$  & $108241/4601025$       & $7959791/1614959775$       & $1.3659$ \\
+$2$   & $151/1260$    & $1/70$   & $22801/1587600$        & $277349/148176000$         & $1.0875$ \\
+$4$   & $41/448$      & $1/192$  & $1681/200704$          & $45229/57802752$           & $1.0208$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:bare-rational} lists the exact reduced rational outputs certified by our arbitrary-precision Rust solver across $m^2 \in \{1/2, 1, 2, 4\}$. As $m^2$ grows, off-diagonal propagators decay rapidly ($G_2 \sim 4/m^6$, $G_4 \sim 8/m^8$), driving $S_2(m^2)/I_1(m^2)^3$ monotonically downward from $2.3722$ at $m^2 = 1/2$ toward unity ($1.0208$ at $m^2 = 4$).
+
+\subsection{Curved Two-Loop \texorpdfstring{$\lambda\phi^4$}{lambda phi4} Effective Action}
+
+On the volume-fixed curved $24$-cell $\partial C_{24}(\varepsilon)$ of Section~\ref{sec:curved-regge-heat-kernel}, consider the Euclidean scalar action
+\begin{equation}
+  S[\phi; \varepsilon]
+  = \frac{1}{2} \sum_{x \in V} |\star x(\varepsilon)|\, \phi_x \bigl((\Delta_0(\varepsilon) + m^2)\phi\bigr)_x
+  + \frac{\lambda}{4!} \sum_{x \in V} |\star x(\varepsilon)|\, \phi_x^4.
+  \label{eq:phi4-action}
+\end{equation}
+With the canonically normalized symmetric operator $S_0(\varepsilon)$, the exact metric propagator takes the form
+\begin{equation}
+  S_0(\varepsilon) = \star_0^{1/2} \Delta_0(\varepsilon) \star_0^{-1/2},
+  \qquad
+  G_\phi(x, y; m^2, \varepsilon)
+  = |\star x(\varepsilon)|^{-1/2} \bigl[(S_0(\varepsilon) + m^2 I)^{-1}\bigr]_{x,y}\, |\star y(\varepsilon)|^{-1/2}.
+  \label{eq:metric-prop}
+\end{equation}
+Expanding the one-particle-irreducible vacuum effective action in powers of $\lambda$,
+\begin{equation}
+  \Gamma(m^2, \lambda, \varepsilon)
+  = \Gamma^{(1)}(m^2, \varepsilon)
+  + \lambda\, \Gamma^{(2)}_{\mathrm{fig\text{-}8}}(m^2, \varepsilon)
+  + \lambda^2\, \Gamma^{(3)}_{\mathrm{1PI}}(m^2, \varepsilon)
+  + O(\lambda^3),
+  \label{eq:gamma-series}
+\end{equation}
+gives the exact curved loop functionals together with the volume-weighted cubic sunset functional $\mathcal{S}_2(m^2, \varepsilon)$ (distinct from the bare per-vertex $S_2(m^2)$ in \eqref{eq:bare-diagrams}, entering $\Gamma^{(2)}_{\phi^3} = -(g^2/12)\mathcal{S}_2$):
+\begin{align}
+  \Gamma^{(1)}(m^2, \varepsilon) &= \frac{1}{2} \sum_{k=0}^{23} \log\bigl(\lambda_k(\varepsilon) + m^2\bigr),
+  \qquad
+  \Gamma^{(2)}_{\mathrm{fig\text{-}8}}(m^2, \varepsilon) = \frac{1}{8} \sum_{x \in V} |\star x|\, G_\phi(x, x)^2, \label{eq:gamma-12} \\
+  \Gamma^{(3)}_{\mathrm{1PI}}(m^2, \varepsilon) &= -\frac{1}{48} \sum_{x, y} |\star x| |\star y|\, G_\phi(x, y)^4
+  - \frac{1}{16} \sum_{x, y} |\star x| |\star y|\, G_\phi(x, x) G_\phi(x, y)^2 G_\phi(y, y), \nonumber \\
+  \mathcal{S}_2(m^2, \varepsilon) &= \sum_{x, y} |\star x|\, |\star y|\, G_\phi(x, y)^3.
+  \label{eq:gamma-3}
+\end{align}
+Adopting the Euclidean Einstein-Hilbert convention where induced inverse Newton coupling enters with a minus sign in front of $\int R\, dV$, we extract the loop curvature derivatives per unit volume at $\varepsilon = 0$:
+\begin{align}
+  c_{1\mathrm{loop}}(m^2) &= -\frac{1}{\Vol_3}\left.\frac{\partial \Gamma^{(1)}}{\partial \bar{R}}\right|_{\varepsilon=0},
+  &
+  b_{2\mathrm{loop}}(m^2) &= -\frac{1}{\Vol_3}\left.\frac{\partial \Gamma^{(2)}_{\mathrm{fig\text{-}8}}}{\partial \bar{R}}\right|_{\varepsilon=0}, \nonumber \\
+  b_{3\mathrm{loop}}(m^2) &= -\frac{1}{\Vol_3}\left.\frac{\partial \Gamma^{(3)}_{\mathrm{1PI}}}{\partial \bar{R}}\right|_{\varepsilon=0},
+  &
+  b_{\mathrm{sunset}}(m^2) &= \frac{1}{12\,\Vol_3}\left.\frac{\partial \mathcal{S}_2}{\partial \bar{R}}\right|_{\varepsilon=0}.
+  \label{eq:loop-derivs}
+\end{align}
+Whenever $c_{1\mathrm{loop}}$ and $b_{2\mathrm{loop}}$ carry opposite signs, the two-loop sum $c_{1\mathrm{loop}} + \lambda b_{2\mathrm{loop}}$ reverses sign at the exact threshold
+\begin{equation}
+  \lambda_{\mathrm{crit}}(m^2) = -\frac{c_{1\mathrm{loop}}(m^2)}{b_{2\mathrm{loop}}(m^2)},
+  \label{eq:lambda-crit}
+\end{equation}
+certified algebraically in our Lean~4 formalization for both the realized $c_{1\mathrm{loop}} < 0$, $b_{2\mathrm{loop}} > 0$ regime and the sign-preserving regime where $b_{2\mathrm{loop}}$ shares the sign of $c_{1\mathrm{loop}}$.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[font=\scriptsize, scale=0.86, transform shape]
+  % ===== LEFT PANEL: c1_disc vs t =====
+  \begin{scope}[shift={(0,0)}]
+    \foreach \y in {0.75, 1.5, 2.25, 3.0, 3.75} {
+      \draw[twZincRule, very thin] (0,\y) -- (5.6,\y);
+    }
+    \foreach \x in {1.05, 2.10, 3.15, 4.20, 5.25} {
+      \draw[twZincRule, very thin] (\x,0) -- (\x,4.5);
+    }
+    \draw[twZinc, thin, dashed] (0,3.75) -- (5.6,3.75);
+    \draw[twZinc, semithick, dotted] (0,3.875) -- (5.6,3.875);
+    \draw[twZincInk, semithick] (0,0) rectangle (5.6,4.5);
+    % y ticks: -5 to +1, y = 0.75 * (val + 5)
+    \foreach \y/\lbl in {0/$-5$, 0.75/$-4$, 1.5/$-3$, 2.25/$-2$, 3.0/$-1$, 3.75/$0$, 4.5/$+1$} {
+      \draw[twZincInk, thin] (-0.08,\y) -- (0,\y);
+      \node[left, twZinc] at (-0.10,\y) {\lbl};
+    }
+    % x ticks: t = 0, 0.3, 0.6, 0.9, 1.2, 1.5 (x = 3.5 * t)
+    \foreach \x/\lbl in {0.0/0.0, 1.05/0.3, 2.10/0.6, 3.15/0.9, 4.20/1.2, 5.25/1.5} {
+      \draw[twZincInk, thin] (\x,0) -- (\x,-0.08);
+      \node[below, twZinc] at (\x,-0.10) {\lbl};
+    }
+    \node[below, twZincInk] at (2.80,-0.48) {Heat-kernel proper time $t$};
+    \node[rotate=90, above, twZincInk] at (-0.72,2.25) {Discrete response $c_1^{\mathrm{disc}}(\mathcal{O}; t)$};
+    \node[above, twZincInk, font=\scriptsize\bfseries] at (2.80,4.60) {(a) Curved $24$-Cell Hodge Heat-Kernel Response};
+
+    % Delta_0 minimal scalar (twViolet)
+    \draw[twViolet, very thick]
+      (0.175,3.286) -- (0.350,3.303) -- (0.700,3.338) -- (1.225,3.394) --
+      (1.750,3.450) -- (2.625,3.539) -- (3.500,3.614) -- (5.250,3.704);
+    \foreach \pt in {(0.175,3.286),(0.350,3.303),(0.700,3.338),(1.225,3.394),(1.750,3.450),(2.625,3.539),(3.500,3.614),(5.250,3.704)} {
+      \fill[twViolet] \pt circle (0.055);
+    }
+
+    % Lichnerowicz spinor (twBlue, dashed)
+    \draw[twBlue, thick, dashed]
+      (0.175,3.035) -- (0.350,3.067) -- (0.700,3.130) -- (1.225,3.228) --
+      (1.750,3.324) -- (2.625,3.468) -- (3.500,3.579) -- (5.250,3.695);
+    \foreach \pt in {(0.175,3.035),(0.350,3.067),(0.700,3.130),(1.225,3.228),(1.750,3.324),(2.625,3.468),(3.500,3.579),(5.250,3.695)} {
+      \fill[twBlue] \pt +(-0.045,-0.045) rectangle +(0.045,0.045);
+    }
+
+    % 3D Hodge 1-form Delta_1 (twPink)
+    \draw[twPink, thick]
+      (0.175,0.297) -- (0.350,1.641) -- (0.700,2.938) -- (1.225,3.631) --
+      (1.750,3.857) -- (2.625,3.925) -- (3.500,3.882) -- (5.250,3.796);
+    \foreach \pt in {(0.175,0.297),(0.350,1.641),(0.700,2.938),(1.225,3.631),(1.750,3.857),(2.625,3.925),(3.500,3.882),(5.250,3.796)} {
+      \fill[twPink] \pt +(0,0.06) -- +(0.055,-0.045) -- +(-0.055,-0.045) -- cycle;
+    }
+
+    % Coexact 1-form / 4D gauge vector (twEmerald)
+    \draw[twEmerald, very thick]
+      (0.175,0.762) -- (0.350,2.089) -- (0.700,3.350) -- (1.225,3.987) --
+      (1.750,4.157) -- (2.625,4.135) -- (3.500,4.018) -- (5.250,3.842);
+    \foreach \pt in {(0.175,0.762),(0.350,2.089),(0.700,3.350),(1.225,3.987),(1.750,4.157),(2.625,4.135),(3.500,4.018),(5.250,3.842)} {
+      \fill[twEmerald] \pt +(0,0.06) -- +(0.06,0) -- +(0,-0.06) -- +(-0.06,0) -- cycle;
+    }
+
+    \node[left, twZinc, font=\tiny, fill=white, inner sep=1pt] at (5.48,4.30) {Cont. $\alpha_1(\Delta_0)=+1/6$ (dotted)};
+
+    % Legend cleanly inside open lower-right area
+    \draw[twZincRule, fill=white] (1.82,0.22) rectangle (5.46,1.88);
+    \draw[twViolet, very thick] (1.96,1.64) -- (2.34,1.64);
+    \node[right, twZincInk, font=\tiny] at (2.40,1.64) {Minimal scalar $\Delta_0$};
+    \draw[twBlue, thick, dashed] (1.96,1.32) -- (2.34,1.32);
+    \node[right, twZincInk, font=\tiny] at (2.40,1.32) {Lichnerowicz proxy ($\frac{1}{4}R_v$)};
+    \draw[twPink, thick] (1.96,1.00) -- (2.34,1.00);
+    \node[right, twZincInk, font=\tiny] at (2.40,1.00) {3D Hodge $1$-form $\Delta_1$};
+    \draw[twEmerald, very thick] (1.96,0.68) -- (2.34,0.68);
+    \node[right, twZincInk, font=\tiny] at (2.40,0.68) {$\Delta_1^{\mathrm{coex}}$ / 4D gauge vec.};
+    \draw[twZinc, thin, dashed] (1.96,0.38) -- (2.34,0.38);
+    \node[right, twZincInk, font=\tiny] at (2.40,0.38) {Zero response axis};
+  \end{scope}
+
+  % ===== RIGHT PANEL: Two-loop magnitudes & lambda_crit vs m^2 (log-log) =====
+  \begin{scope}[shift={(7.4,0)}]
+    \foreach \y in {0.45, 0.90, 1.35, 1.80, 2.25, 2.70, 3.15, 3.60, 4.05} {
+      \draw[twZincRule, very thin] (0,\y) -- (5.6,\y);
+    }
+    \foreach \x in {1.037, 3.111, 5.185} {
+      \draw[twZincRule, very thin] (\x,0) -- (\x,4.5);
+    }
+    \draw[twZinc, semithick, dotted] (0,3.15) -- (5.6,3.15);
+    \draw[twZincInk, semithick] (0,0) rectangle (5.6,4.5);
+    % y ticks: 10^-7 (0) to 10^3 (4.5), step 0.90 per 2 decades
+    \foreach \y/\lbl in {0/$10^{-7}$, 0.90/$10^{-5}$, 1.80/$10^{-3}$, 2.70/$10^{-1}$, 3.60/$10^{1}$, 4.50/$10^{3}$} {
+      \draw[twZincInk, thin] (-0.08,\y) -- (0,\y);
+      \node[left, twZinc] at (-0.10,\y) {\lbl};
+    }
+    % x ticks: m^2 = 0.1, 1, 10
+    \foreach \x/\lbl in {1.037/$10^{-1}$, 3.111/$10^{0}$, 5.185/$10^{1}$} {
+      \draw[twZincInk, thin] (\x,0) -- (\x,-0.08);
+      \node[below, twZinc] at (\x,-0.10) {\lbl};
+    }
+    \node[below, twZincInk] at (2.80,-0.48) {Squared mass $m^2$ (log scale)};
+    \node[rotate=90, above, twZincInk] at (-0.86,2.25) {Magnitude / $\lambda_{\mathrm{crit}}$ (log scale)};
+    \node[above, twZincInk, font=\scriptsize\bfseries] at (2.80,4.60) {(b) Curved Two-Loop $\lambda\phi^4$ Response};
+
+    % lambda_crit (twPink, very thick)
+    \draw[twPink, very thick]
+      (0.413,3.562) -- (1.037,3.654) -- (1.862,3.752) -- (2.487,3.817) -- (3.111,3.892) --
+      (3.735,3.992) -- (4.360,4.131) -- (4.725,4.234) -- (5.185,4.386);
+    \foreach \pt in {(0.413,3.562),(1.037,3.654),(1.862,3.752),(2.487,3.817),(3.111,3.892),(3.735,3.992),(4.360,4.131),(4.725,4.234),(5.185,4.386)} {
+      \fill[twPink] \pt circle (0.055);
+    }
+
+    % |c_1loop| (twViolet, very thick)
+    \draw[twViolet, very thick]
+      (0.413,2.619) -- (1.037,2.616) -- (1.862,2.608) -- (2.487,2.596) -- (3.111,2.573) --
+      (3.735,2.534) -- (4.360,2.474) -- (4.725,2.428) -- (5.185,2.360);
+    \foreach \pt in {(0.413,2.619),(1.037,2.616),(1.862,2.608),(2.487,2.596),(3.111,2.573),(3.735,2.534),(4.360,2.474),(4.725,2.428),(5.185,2.360)} {
+      \fill[twViolet] \pt +(-0.048,-0.048) rectangle +(0.048,0.048);
+    }
+
+    % b_2loop (twEmerald, thick)
+    \draw[twEmerald, thick]
+      (0.413,2.207) -- (1.037,2.112) -- (1.862,2.006) -- (2.487,1.928) -- (3.111,1.831) --
+      (3.735,1.692) -- (4.360,1.493) -- (4.725,1.344) -- (5.185,1.125);
+    \foreach \pt in {(0.413,2.207),(1.037,2.112),(1.862,2.006),(2.487,1.928),(3.111,1.831),(3.735,1.692),(4.360,1.493),(4.725,1.344),(5.185,1.125)} {
+      \fill[twEmerald] \pt +(0,0.06) -- +(0.06,0) -- +(0,-0.06) -- +(-0.06,0) -- cycle;
+    }
+
+    % |b_3loop| (twBlue, thick dashed)
+    \draw[twBlue, thick, dashed]
+      (0.413,2.579) -- (1.037,2.230) -- (1.862,1.826) -- (2.487,1.575) -- (3.111,1.345) --
+      (3.735,1.079) -- (4.360,0.728) -- (4.725,0.474) -- (5.185,0.101);
+    \foreach \pt in {(0.413,2.579),(1.037,2.230),(1.862,1.826),(2.487,1.575),(3.111,1.345),(3.735,1.079),(4.360,0.728),(4.725,0.474),(5.185,0.101)} {
+      \fill[twBlue] \pt +(0,0.055) -- +(0.05,-0.045) -- +(-0.05,-0.045) -- cycle;
+    }
+
+    \node[right, twZinc, font=\tiny, fill=white, inner sep=1pt] at (0.20,3.26) {Weak-coupling ceiling $\lambda = 1$};
+
+    % Compact legend cleanly clear below the |b_3loop| curve
+    \draw[twZincRule, fill=white] (0.16,0.16) rectangle (2.40,1.36);
+    \draw[twPink, very thick] (0.26,1.19) -- (0.60,1.19);
+    \node[right, twZincInk, font=\tiny] at (0.65,1.19) {$\lambda_{\mathrm{crit}} = -c_{1}/b_{2}$};
+    \draw[twViolet, very thick] (0.26,0.93) -- (0.60,0.93);
+    \node[right, twZincInk, font=\tiny] at (0.65,0.93) {$|c_{1\mathrm{loop}}|$ (neg.)};
+    \draw[twEmerald, thick] (0.26,0.67) -- (0.60,0.67);
+    \node[right, twZincInk, font=\tiny] at (0.65,0.67) {$b_{2\mathrm{loop}}$ (pos.)};
+    \draw[twBlue, thick, dashed] (0.26,0.41) -- (0.60,0.41);
+    \node[right, twZincInk, font=\tiny] at (0.65,0.41) {$|b_{3\mathrm{loop}}|$ (neg.)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Curved $24$-cell Hodge heat-kernel response and interacting $\lambda\phi^4$ loop hierarchy. Panel (a) displays $c_1^{\mathrm{disc}}(\mathcal{O}; t)$ from Table~\ref{tab:regge-heat-kernel}, highlighting the finite-size UV stiffness shift below the continuum $+1/6$ scalar line and exact coincidence of the $4\mathrm{D}$ product gauge vector with $\Delta_1^{\mathrm{coexact}}$. Panel (b) plots the curved loop curvature derivatives across $m^2 \in [0.05, 10.0]$ from Table~\ref{tab:two-loop-sweep}, showing that $b_{2\mathrm{loop}}$ opposes $c_{1\mathrm{loop}}$ across every mass while keeping the crossing coupling $\lambda_{\mathrm{crit}} \in [8.23, 557.90]$ strictly outside the weak-coupling regime.}
+\label{fig:hodge-and-twoloop}
+\end{figure}
+
+\begin{table}[tb]
+\centering
+\caption{Curved $24$-cell interacting scalar loop curvature derivatives \eqref{eq:loop-derivs} across $m^2 \in [0.05, 10.0]$. At every mass, $b_{2\mathrm{loop}} > 0$ opposes $c_{1\mathrm{loop}} < 0$ while $b_{3\mathrm{loop}} < 0$ and $b_{\mathrm{sunset}} < 0$ align with $c_{1\mathrm{loop}}$.}
+\label{tab:two-loop-sweep}
+\footnotesize
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$m^2$ & $c_{1\mathrm{loop}}$ & $b_{2\mathrm{loop}}$ ($\phi^4$) & $b_{\mathrm{sunset}}$ ($\phi^3$) & $b_{3\mathrm{loop}}$ ($\lambda^2$) & $b_{2\mathrm{loop}} / c_{1\mathrm{loop}}$ & $\lambda_{\mathrm{crit}}$ \\
+\midrule
+$0.05$  & $-6.604\!\times\!10^{-2}$ & $+8.027\!\times\!10^{-3}$ & $-4.013\!\times\!10^{-3}$ & $-5.395\!\times\!10^{-2}$ & $-0.1216$ & $8.23$ \\
+$0.10$  & $-6.512\!\times\!10^{-2}$ & $+4.932\!\times\!10^{-3}$ & $-2.264\!\times\!10^{-3}$ & $-9.025\!\times\!10^{-3}$ & $-0.0757$ & $13.20$ \\
+$0.25$  & $-6.251\!\times\!10^{-2}$ & $+2.871\!\times\!10^{-3}$ & $-1.128\!\times\!10^{-3}$ & $-1.141\!\times\!10^{-3}$ & $-0.0459$ & $21.78$ \\
+$0.50$  & $-5.861\!\times\!10^{-2}$ & $+1.926\!\times\!10^{-3}$ & $-6.509\!\times\!10^{-4}$ & $-3.161\!\times\!10^{-4}$ & $-0.0329$ & $30.43$ \\
+$1.00$  & $-5.212\!\times\!10^{-2}$ & $+1.171\!\times\!10^{-3}$ & $-3.263\!\times\!10^{-4}$ & $-9.764\!\times\!10^{-5}$ & $-0.0225$ & $44.51$ \\
+$2.00$  & $-4.272\!\times\!10^{-2}$ & $+5.750\!\times\!10^{-4}$ & $-1.233\!\times\!10^{-4}$ & $-2.502\!\times\!10^{-5}$ & $-0.0135$ & $74.29$ \\
+$4.00$  & $-3.145\!\times\!10^{-2}$ & $+2.075\!\times\!10^{-4}$ & $-3.125\!\times\!10^{-5}$ & $-4.155\!\times\!10^{-6}$ & $-0.0066$ & $151.58$ \\
+$6.00$  & $-2.491\!\times\!10^{-2}$ & $+9.719\!\times\!10^{-5}$ & $-1.139\!\times\!10^{-5}$ & $-1.132\!\times\!10^{-6}$ & $-0.0039$ & $256.26$ \\
+$10.00$ & $-1.760\!\times\!10^{-2}$ & $+3.154\!\times\!10^{-5}$ & $-2.593\!\times\!10^{-6}$ & $-1.680\!\times\!10^{-7}$ & $-0.0018$ & $557.90$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:two-loop-sweep} and Figure~\ref{fig:hodge-and-twoloop}(b) establish a clean, consistent loop hierarchy across two decades of squared mass. First, $c_{1\mathrm{loop}}(m^2)$ is negative at every mass because rising $\Delta_0(\varepsilon)$ eigenvalues increase $\Gamma^{(1)}$ in \eqref{eq:gamma-12} as $\bar{R}$ rises, directly mirroring the finite-size UV trace mechanism \eqref{eq:uv-trace-limit}. Second, raising $\lambda_k(\varepsilon)$ decreases the propagator $G_\phi$, so the positive two-loop figure-eight energy $\Gamma^{(2)}_{\mathrm{fig\text{-}8}}$ decreases with curvature, giving $b_{2\mathrm{loop}}(m^2) > 0$ strictly opposite in sign to $c_{1\mathrm{loop}}(m^2)$ across all nine mass points. Third, the perturbation series alternates cleanly in sign ($c_{1\mathrm{loop}} < 0$, $b_{2\mathrm{loop}} > 0$, $b_{3\mathrm{loop}} < 0$) and the crossing threshold \eqref{eq:lambda-crit} rises monotonically from $8.23$ at $m^2 = 0.05$ to $557.90$ at $m^2 = 10.0$. Thus, while two-loop quartic self-interaction systematically suppresses the magnitude of the one-loop scalar curvature response, it never overturns the one-loop sign inside the perturbative weak-coupling regime $\lambda \lesssim 1$, and by $\lambda \sim \lambda_{\mathrm{crit}}$ the three-loop term already dominates the expansion.

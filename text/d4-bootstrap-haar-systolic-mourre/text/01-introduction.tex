@@ -1,0 +1,38 @@
+\section{Introduction}\label{sec:intro}
+
+The four-dimensional root lattice $D_4$ sits at a rare geometric intersection. Its Voronoi cell is the regular self-dual 24-cell, its kissing number $z = 24$ achieves the unique densest lattice sphere packing in four dimensions~\cite{conway1999}, and its automorphism group $W(F_4)$ of order $1{,}152$ enforces fourth-order rotational isotropy that suppresses leading lattice artifacts compared with the hypercubic lattice $\mathbb{Z}^4$. In Euclidean lattice gauge theory~\cite{wilson1974,osterwalder1978}, simplicial quantum many-body systems~\cite{knabe1988,gosset2016,anshu2020}, hyperbolic four-manifold geometry~\cite{ratcliffe2000,belolipetsky2013}, and discrete spectral theory~\cite{mourre1981,amrein1996}, replacing hypercubic cells by simplicial or 24-cell geometry sharpens analytic control across every scale while exposing new structural phenomena.
+
+This paper establishes five rigorous, self-contained results that connect positivity bootstraps, compact-group harmonic analysis, local-to-global spectral-gap criteria, arithmetic systolic geometry, and commutator scattering theory in a single unified framework. Every theorem stated below is proved completely in Lean~4 with zero axioms and zero placeholders, and every finite combinatoric, rational dual certificate, congruence quotient, and finite-shell spectral audit is independently verified by a deterministic Rust computation producing an exact cryptographic digest.
+
+The five contributions reinforce one another both structurally and methodologically. First, modern lattice Yang--Mills bootstrap methods~\cite{anderson2017,kazakov2022} rely on floating-point semidefinite solvers whose feasibility tolerances can obscure the boundary between exact finite-$N$ positivity and large-$N$ planar factorization~\cite{makeenko1979,gross1980,wadia1980}. By combining exact $W(F_4)$ orbit enumeration with rational $LDL^\top$ dual factorization over $\mathbb{Q}$, we turn two-sided plaquette brackets into elementary algebraic certificates verified in exact arithmetic. Second, evaluating conditional link averages in finite-$N$ $\SU(2)$ gauge theory requires rigorous control of the single-plaquette ratio $u_1(\beta) = I_2(\beta)/I_1(\beta)$, which we ground directly in $\SU(2)$ Weyl Haar integration~\cite{weyl1939} and explicit power-series remainder bounds.
+
+Third, extending the one-dimensional Knabe spectral-gap bootstrap~\cite{knabe1988,lemm2019} to higher-dimensional vertex-transitive simplicial lattices reveals an unexpected dimensional collapse: the four-dimensional $D_4$ graph-distance ball volume factors as the exact square of the two-dimensional $\mathbb{Z}^2$ ball volume via Ehrhart--Macdonald reciprocity~\cite{ehrhart1962}, forcing unweighted four-dimensional $D_4$ Knabe thresholds to match two-dimensional $\mathbb{Z}^2$ exactly while beating $\mathbb{Z}^4$ at every radius. Fourth, passing from Euclidean 24-cells to the right-angled ideal hyperbolic 24-cell honeycomb $\{3,4,3,4\}$ and the compact golden-ratio 120-cell honeycomb yields smooth congruence towers whose systolic growth follows from exact trace divisibility modulo $p^2$ and Galois norm bounds~\cite{minkowski1887,buser1994}. Fifth, radial spectral analysis on the 24-regular Bethe tree and the $\{3,4,3,4\}$ Coxeter shell escalator yields an exact algebraic discrete Mourre commutator polynomial with explicit rank-one boundary defect and strict positivity throughout the continuous band interior~\cite{mourre1981}.
+
+\begin{table}[t]
+\centering
+\caption{Summary of the five mathematical pillars, their primary proved identities or bounds, and verified computational outputs.}\label{tab:overview}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{4.7cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Section} & \textbf{Core Proved Theorem} & \textbf{Audited Quantitative Witness} \\
+\midrule
+Sec.~\ref{sec:bootstrap} &
+Exact $LDL^\top$ trace duality and $\SU(2)$ Pauli--Mandelstam Schwinger--Dyson kernel on $D_4$ ($8$ triangles/link) &
+$W(F_4)$ orbits $1, 4, 7, 99, 755, 10{,}887$ ($L=3$ to $8$) and exact $\mathbb{Q}$ $LDL^\top$ brackets across $\beta \in [0.4, 6.0]$ \\
+Sec.~\ref{sec:haar} &
+All-spin $\SU(2)$ Haar orthogonality, Clebsch--Gordan rule, and $0 < I_2/I_1 < \min(1, \beta/4)$ &
+Exact rational enclosures for $u_1(\beta)$ at $\beta = 1, 2, 4$ and $64$-node quadrature error $\le 2.39 \times 10^{-15}$ \\
+Sec.~\ref{sec:knabe} &
+General $d$-dimensional Knabe bootstrap, $D_4$ star threshold $3/5 < 7/9$, and $|S_n|/|B_n| \le 4/n$ &
+Exact collapse $\gamma_{\mathrm{crit}}^{D_4}(n) = \gamma_{\mathrm{crit}}^{\mathbb{Z}^2}(n) = \frac{2n+1}{2n^2+2n+1}$ with linear $D_4$ thresholds $4/13, 9/65, 16/205$ \\
+Sec.~\ref{sec:systoles} &
+Minkowski torsion-freeness ($p \ge 3$), $p^2 \mid (\Tr g - 5)$, $\ell > 2\log p$ (24-cell), $\cosh \ell \ge 1 + p^4/16$ (120-cell) &
+Exact quotient $|Q_3| = 51{,}840$ (index $2$ in $|\Orth(5,\mathbb{F}_3)|$) with $243$ kernel words and $p=3,5,7$ witnesses \\
+Sec.~\ref{sec:mourre} &
+Exact $[H_b, B] = b^{-1}(4b^2 I - H_b^2) - 2b P_0$ and rank-$3$ Bethe-24 compact defect &
+Steinberg escalator $2 b_\infty = 10.6448 < 11$, tail norm $5.89 \times 10^{-11}$ at site $16$, all $N \le 60$ windows verified \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:overview} maps the five sections of the paper. Throughout, we maintain strict scope discipline: large-$N$ planar factorization is explicitly separated from exact finite-$N$ positivity, cusped finite-volume 24-cell congruence manifolds are separated from compact 120-cell manifolds over $\mathbb{Z}[\varphi]$, and radial half-line Mourre estimates are separated from the open non-radial Cayley operator problem above $10.645$. Section~\ref{sec:discussion} consolidates these boundaries and outlines the sharp open mathematical questions directly exposed by our theorems.

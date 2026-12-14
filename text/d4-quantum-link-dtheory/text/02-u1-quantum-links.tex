@@ -1,0 +1,163 @@
+\section{Abelian Spin Quantum Links}
+\label{sec:u1-qlm}
+
+In Kogut-Susskind $\Ugroup(1)$ lattice electrodynamics, each oriented link carries an integer electric flux operator $E$ and a unitary parallel transporter $U$ obeying $[E, U] = U$, $[E, U^\dagger] = -U^\dagger$, and $[U, U^\dagger] = 0$ on the infinite-dimensional space $\ell^2(\mathbb{Z})$ \cite{kogut1975}. A spin-$S$ quantum link replaces $L^2(\Ugroup(1))$ by the $(2S+1)$-dimensional irreducible representation of $\SU(2)$, relaxing commutativity between $U$ and $U^\dagger$ while keeping the gauge-transformation commutators intact \cite{horn1981,chandrasekharan1997}.
+
+\subsection{Exact Algebra and Nilpotency}
+
+Fix a non-negative integer $k = 2S \in \mathbb{N}$ and set $d = k + 1$. On the basis $\{|j\rangle : j = 0, \dots, k\}$ with magnetic quantum number $m_j = j - S$, define the diagonal electric flux matrix $E$ and the spin-raising and lowering link matrices $U$ and $U^\dagger$ by
+\begin{equation}
+  E_{i,j} = \left(i - \frac{k}{2}\right)\delta_{i,j},
+  \qquad
+  U_{i,j} = \sqrt{(k - j)(j + 1)}\,\delta_{i, j+1},
+  \qquad
+  U^\dagger_{i,j} = \sqrt{(k - i)(i + 1)}\,\delta_{i+1, j}.
+  \label{eq:u1-qlm-def}
+\end{equation}
+Here $U$ maps $|j\rangle \mapsto \sqrt{(k - j)(j + 1)}\,|j+1\rangle$ for $j < k$ and annihilates $|k\rangle$, matching the standard $\SU(2)$ ladder operators $S^z = E$, $S^+ = U$, and $S^- = U^\dagger$. On a $D_4$ triangular plaquette with vertices $v \in \{0, 1, 2\}$ and cyclically oriented edges $e_0 = (0,1)$, $e_1 = (1,2)$, and $e_2 = (2,0)$, the plaquette space is $\mathcal{H}_\triangle = (\mathbb{C}^d)^{\otimes 3}$. The triangular plaquette operator and vertex Gauss generators act as
+\begin{equation}
+  P_\triangle = U^{(0)} \otimes U^{(1)} \otimes U^{(2)},
+  \qquad
+  G_v = E^{(v)} - E^{(v-1 \bmod 3)},
+  \qquad
+  V_v(\theta) = \exp(i \theta G_v),
+  \label{eq:u1-triangle-def}
+\end{equation}
+where superscripts index the three tensor factors.
+
+\begin{theorem}[General spin-$S$ $\Ugroup(1)$ quantum link algebra and $D_4$ Gauss invariance]
+\label{thm:u1-qlm}
+For every integer $k = 2S \ge 0$, the $(k+1) \times (k+1)$ matrices $(E, U, U^\dagger)$ of \eqref{eq:u1-qlm-def} satisfy the following exact identities.
+\begin{enumerate}
+  \item The canonical gauge and non-commuting link commutators hold identically:
+  \begin{equation}
+    [E, U] = U,
+    \qquad
+    [E, U^\dagger] = -U^\dagger,
+    \qquad
+    [U, U^\dagger] = 2E.
+    \label{eq:u1-comm}
+  \end{equation}
+  \item The quadratic Casimir and $(k+1)$-step nilpotency identities hold identically:
+  \begin{equation}
+    E^2 + \frac{1}{2}\bigl(U U^\dagger + U^\dagger U\bigr) = \frac{k}{2}\left(\frac{k}{2} + 1\right) I_{k+1},
+    \qquad
+    U^{k+1} = 0,
+    \qquad
+    (U^\dagger)^{k+1} = 0.
+    \label{eq:u1-casimir}
+  \end{equation}
+  In particular, the unique nonzero raising entry is $1$ at $S = 1/2$ ($d = 2$) and $\sqrt{2}$ at $S = 1$ ($d = 3$).
+  \item On the $D_4$ triangular plaquette $\mathcal{H}_\triangle = (\mathbb{C}^{k+1})^{\otimes 3}$, every vertex Gauss generator commutes with the plaquette operator and its adjoint, and every finite-angle continuous $\Ugroup(1)$ gauge transformation leaves $P_\triangle$ strictly invariant:
+  \begin{equation}
+    [G_v, P_\triangle] = 0,
+    \qquad
+    [G_v, P_\triangle^\dagger] = 0,
+    \qquad
+    V_v(\theta)\, P_\triangle\, V_v(-\theta) = P_\triangle
+    \qquad
+    \forall\, v \in \{0, 1, 2\},\; \theta \in \mathbb{R}.
+    \label{eq:u1-gauss-triangle}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Matrix multiplication on the basis $\{|j\rangle\}$ evaluates each diagonal and off-diagonal entry directly. Because $E$ is diagonal with $E_{i,i} - E_{j,j} = i - j$ and $U_{i,j}$ is supported exclusively on $i = j + 1$, the commutator entry $([E, U])_{i,j} = (i - j) U_{i,j}$ equals $U_{i,j}$, while $([E, U^\dagger])_{i,j} = -U^\dagger_{i,j}$ since $U^\dagger$ is supported on $j = i + 1$. For the quadratic products,
+\begin{equation}
+  (U U^\dagger)_{i,j} = (k + 1 - i) i\,\delta_{i,j},
+  \qquad
+  (U^\dagger U)_{i,j} = (k - i)(i + 1)\,\delta_{i,j}.
+  \label{eq:u1-products}
+\end{equation}
+Subtracting the two diagonal entries gives $(k + 1 - i) i - (k - i)(i + 1) = 2i - k = 2 E_{i,i}$, proving $[U, U^\dagger] = 2E$. Averaging them and adding $(i - k/2)^2$ cancels every linear and quadratic $i$ term, leaving $k(k+2)/4 = S(S+1)$. By induction on $n$, $(U^n)_{i,j}$ is supported strictly on $i = j + n$. For $n = k + 1$, any indices $i, j \in \{0, \dots, k\}$ satisfy $i \le k < j + k + 1$, so $U^{k+1} = 0$, and transposition gives $(U^\dagger)^{k+1} = 0$.
+
+On the triangular plaquette, $P_\triangle$ increments every edge index by $1$: $(P_\triangle)_{(i_0,i_1,i_2),(j_0,j_1,j_2)}$ vanishes unless $i_e = j_e + 1$ for all $e \in \{0, 1, 2\}$. Because $G_v$ is diagonal with eigenvalue $m_{i_v} - m_{i_{v-1}} = i_v - i_{v-1}$, the difference of eigenvalues across any nonzero matrix element of $P_\triangle$ is
+\begin{equation}
+  (i_v - i_{v-1}) - (j_v - j_{v-1}) = (j_v + 1 - (j_{v-1} + 1)) - (j_v - j_{v-1}) = 0.
+  \label{eq:u1-gauss-cancel}
+\end{equation}
+Thus $[G_v, P_\triangle] = 0$, and conjugation with $V_v(\theta) = \diag(e^{i\theta (i_v - i_{v-1})})$ multiplies each nonzero entry by $e^{i\theta(0)} = 1$, proving exact finite-angle continuous $\Ugroup(1)$ invariance for every $\theta \in \mathbb{R}$ and every $k \in \mathbb{N}$.
+\end{proof}
+
+\subsection{Triangular Plaquette Gauss Invariance}
+
+Theorem~\ref{thm:u1-qlm} highlights why quantum links preserve continuous gauge symmetry even at the minimal qubit dimension $d = 2$ ($S = 1/2$). In any $\mathbb{Z}_N$ subgroup truncation, the local gauge group collapses to $N$ discrete angles $\theta \in (2\pi/N)\mathbb{Z}$. By contrast, the diagonal flux difference $G_v = E^{(v)} - E^{(v-1)}$ takes integer eigenvalues at every half-integer or integer spin $S$, so the continuous one-parameter family $V_v(\theta) = e^{i\theta G_v}$ acts as an exact unitary symmetry of the plaquette Hamiltonian for all $\theta \in \mathbb{R}$.
+
+\begin{table}[tb]
+\centering
+\caption{Deterministic Rust audit of spin-$S$ $\Ugroup(1)$ quantum link operator residuals across $S \in \{1/2, 1, 3/2, 2, 3\}$ on a $D_4$ triangular plaquette. Columns 4--6 report matrix Frobenius norms $\|\cdot\|_F$, and columns 7--8 report max-entry norms $\|\cdot\|_\infty$ over all $d_{\text{link}}^3$ basis states (finite-angle gauge check at $\theta = \sqrt{2}$, with $[G_v, P_\triangle] = 0$ also vanishing in dense Frobenius norm for $S \le 2$).}
+\label{tab:u1-algebra}
+\footnotesize
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$S$ & $d_{\text{link}}$ & $S(S+1)$ & $\|[E,U]-U\|_F$ & $\|[U,U^\dagger]-2E\|_F$ & $\|C_2 - S(S+1)I\|_F$ & $\|[G_v, P_\triangle]\|_\infty$ & $\|V_v P_\triangle V_v^\dagger - P_\triangle\|_\infty$ \\
+\midrule
+$1/2$ & $2$ & $3/4$  & $0$                     & $0$                     & $0$                     & $0$ & $0$ \\
+$1$   & $3$ & $2$    & $0$                     & $6.28\!\times\!10^{-16}$ & $4.44\!\times\!10^{-16}$ & $0$ & $5.55\!\times\!10^{-17}$ \\
+$3/2$ & $4$ & $15/4$ & $3.14\!\times\!10^{-16}$ & $8.88\!\times\!10^{-16}$ & $0$                     & $0$ & $9.16\!\times\!10^{-16}$ \\
+$2$   & $5$ & $6$    & $0$                     & $1.26\!\times\!10^{-15}$ & $8.88\!\times\!10^{-16}$ & $0$ & $1.83\!\times\!10^{-15}$ \\
+$3$   & $7$ & $12$   & $0$                     & $6.40\!\times\!10^{-15}$ & $1.78\!\times\!10^{-15}$ & $0$ & $7.16\!\times\!10^{-15}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:u1-algebra} summarizes the independent Rust verification across $S \in \{1/2, 1, 3/2, 2, 3\}$ (link dimensions $d \in \{2, 3, 4, 5, 7\}$, triangular plaquette spaces up to dimension $7^3 = 343$). Nilpotency $U^{2S+1} = 0$ and the Gauss commutator $[G_v, P_\triangle] = 0$ hold to exact floating-point zero across all five spins, while every algebra commutator, Casimir identity, and finite-angle unitary gauge test at the irrational angle $\theta = \sqrt{2}$ stays below $7.17 \times 10^{-15}$.
+
+\subsection{Continuum Convergence and Matched Stiffness}
+
+To recover the Kogut-Susskind limit as $S \to \infty$, we rescale the link operators by the Casimir radius $r_S = \sqrt{S(S+1)}$ and set $\tilde{U} = U / r_S$. On an isolated $p$-edge plaquette ($p = 3$ for a $D_4$ triangle and $p = 4$ for a $\mathbb{Z}^4$ square), the gauge-invariant zero-charge sector is spanned by loop-flux states $|m\rangle$ with $m \in \{-S, \dots, S\}$ (for integer $S$), on which the Kogut-Susskind quantum link Hamiltonian acts as a tridiagonal matrix:
+\begin{equation}
+  H_p^{(S)} = \frac{p g^2}{2}\, m^2 - J \bigl(\tilde{P}_p + \tilde{P}_p^\dagger\bigr),
+  \qquad
+  \langle m + 1 | \tilde{P}_p | m \rangle = \left(1 - \frac{m(m+1)}{S(S+1)}\right)^{\!p/2}.
+  \label{eq:u1-plaq-ham}
+\end{equation}
+As $S \to \infty$, the off-diagonal hopping factor converges to $1$, recovering the continuum Mathieu-type plaquette Hamiltonian $H_p^{(\infty)}$. Comparing the hopping distortion on a triangular plaquette ($p = 3$) against a square plaquette ($p = 4$) yields a clean exact inequality.
+
+\begin{proposition}[Triangular versus square normalized spin-$S$ hopping bounds]
+\label{prop:spin-s-hopping}
+Let $x = m(m+1)/(S(S+1)) \in [0, 1]$ denote the normalized flux ratio in \eqref{eq:u1-plaq-ham}. Then
+\begin{equation}
+  0 \le 1 - (1 - x)^{3/2} \le \frac{3}{2} x,
+  \qquad
+  0 \le 1 - (1 - x)^2 \le 2 x,
+  \label{eq:hopping-bounds}
+\end{equation}
+with strict inequality $1 - (1 - x)^{3/2} < 1 - (1 - x)^2$ for every $x \in (0, 1)$, and leading small-$x$ ratio $3/4$.
+\end{proposition}
+
+\begin{proof}
+Set $u = \sqrt{1 - x} \in [0, 1]$, so $x = 1 - u^2$. Elementary factorization gives
+\begin{equation}
+  \frac{3}{2}(1 - u^2) - (1 - u^3) = \frac{1}{2}(1 - u)^2(2u + 1) \ge 0,
+  \qquad
+  2(1 - u^2) - (1 - u^4) = (1 - u^2)^2 \ge 0,
+\end{equation}
+establishing both upper bounds in \eqref{eq:hopping-bounds}. Moreover, $(1 - x)^{3/2} - (1 - x)^2 = u^3(1 - u) > 0$ for $u \in (0, 1)$, so $1 - (1 - x)^{3/2} < 1 - (1 - x)^2$, and dividing the linear terms yields $(3/2)/2 = 3/4$.
+\end{proof}
+
+A subtle physical effect emerges when testing Proposition~\ref{prop:spin-s-hopping} numerically. At fixed bare coupling $g^2 = 1$ and $J = 1$, a $D_4$ triangle has three links instead of four, so its electric potential $\frac{3}{2} m^2$ is softer than the $\mathbb{Z}^4$ square potential $2 m^2$. Consequently, the continuum ground-state wavefunction on a single $D_4$ triangle has a larger mean squared flux $\langle m^2 \rangle_\infty$, which amplifies the $O(1/(S(S+1)))$ perturbation despite the smaller hopping exponent $p/2 = 3/2$. Table~\ref{tab:u1-convergence} reports both the fixed-bare-coupling spectra and the matched-stiffness control ($p g^2 = 2$, giving identical continuum wavefunctions and shared $E_0(\infty) = -1.070130$). On a full four-dimensional lattice, matching continuum Maxwell electrodynamics across $D_4$ and $\mathbb{Z}^4$ additionally incorporates Voronoi dual-cell geometry beyond the isolated-plaquette bare coupling.
+
+\begin{table}[tb]
+\centering
+\caption{Single-plaquette ($g^2 = 1, J = 1$, continuum $E_0^{D_4} = -0.891076$, $E_0^{\mathbb{Z}^4} = -0.756978$) and matched-stiffness ($p g^2 = 2$, shared $E_0(\infty) = -1.070130$) spin-$S$ $\Ugroup(1)$ QLM convergence. At matched stiffness the $D_4 / \mathbb{Z}^4$ error ratio converges monotonically to the exact theorem limit $3/4 = 0.7500$.}
+\label{tab:u1-convergence}
+\footnotesize
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$S$ & $[S(S+1)]^{-1}$ & $E_0^{D_4}(S)$ & $|E_0^{D_4} - E_0^{D_4}(\infty)|$ & $E_0^{\mathbb{Z}^4}(S)$ & $|E_0^{\mathbb{Z}^4} - E_0^{\mathbb{Z}^4}(\infty)|$ & Bare Ratio & Matched Ratio ($p g^2\!=\!2$) \\
+\midrule
+$1$  & $0.50000$ & $-0.850781$ & $4.029\!\times\!10^{-2}$ & $-0.732051$ & $2.493\!\times\!10^{-2}$ & $1.6165$ & $-$ \\
+$2$  & $0.16667$ & $-0.862369$ & $2.871\!\times\!10^{-2}$ & $-0.736853$ & $2.013\!\times\!10^{-2}$ & $1.4264$ & $0.8825$ \\
+$3$  & $0.08333$ & $-0.873621$ & $1.745\!\times\!10^{-2}$ & $-0.743858$ & $1.312\!\times\!10^{-2}$ & $1.3304$ & $0.8212$ \\
+$4$  & $0.05000$ & $-0.879737$ & $1.134\!\times\!10^{-2}$ & $-0.748198$ & $8.781\!\times\!10^{-3}$ & $1.2913$ & $0.7946$ \\
+$6$  & $0.02381$ & $-0.885324$ & $5.752\!\times\!10^{-3}$ & $-0.752415$ & $4.563\!\times\!10^{-3}$ & $1.2604$ & $0.7721$ \\
+$8$  & $0.01389$ & $-0.887638$ & $3.437\!\times\!10^{-3}$ & $-0.754225$ & $2.753\!\times\!10^{-3}$ & $1.2486$ & $0.7632$ \\
+$12$ & $0.00641$ & $-0.889460$ & $1.616\!\times\!10^{-3}$ & $-0.755675$ & $1.303\!\times\!10^{-3}$ & $1.2397$ & $0.7562$ \\
+$16$ & $0.00368$ & $-0.890143$ & $9.330\!\times\!10^{-4}$ & $-0.756224$ & $7.546\!\times\!10^{-4}$ & $1.2364$ & $0.7536$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the asymptotic tail $S \in \{6, 8, 12, 16\}$, linear regression of $|E_0(S) - E_0(\infty)|$ against $[S(S+1)]^{-1}$ achieves $R^2 = 0.999824$ on $D_4$ and $R^2 = 0.999656$ on $\mathbb{Z}^4$, confirming pure $O(1/(S(S+1)))$ convergence. On coupled two-plaquette clusters sharing one link (five links for two $D_4$ triangles, seven links for two $\mathbb{Z}^4$ squares, $S = 1, \dots, 6$), exact diagonalization of the two-loop gauge-invariant sector gives continuum limits $E_0^{D_4}(\infty) = -1.805087$ ($\Delta E = 1.796312$) and $E_0^{\mathbb{Z}^4}(\infty) = -1.524913$ ($\Delta E = 2.301454$), with tail regression over $S \in \{3, 4, 5, 6\}$ achieving $R^2 = 0.999189$ ($D_4$) and $R^2 = 0.998570$ ($\mathbb{Z}^4$). Separating bare coupling from matched continuum stiffness confirms both the $O(1/S^2)$ convergence law and the exact $3:4$ geometric hopping reduction ($0.7536$ at $S = 16$).

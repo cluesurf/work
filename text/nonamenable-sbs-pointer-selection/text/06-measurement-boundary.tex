@@ -1,0 +1,55 @@
+\section{Spectrum Broadcast Mixedness and Measurement Boundaries}
+\label{sec:measurement-boundary}
+
+Because exact Spectrum Broadcast Structure yields zero measurement disturbance, zero quantum discord, and probability-one consensus across arbitrarily many observers, it is tempting to treat SBS convergence as a complete derivation of single-shot measurement collapse. Finite-dimensional matrix algebra draws a clean, unyielding line between the two phenomena.
+
+Given a closed finite-dimensional system evolving under any unitary matrix $U \in U(n)$, define discrete unitary evolution by
+\begin{equation}
+  \mathcal{E}_U^t(\rho) = U^t \rho (U^t)^\dagger,
+  \qquad t \in \mathbb{N}.
+\end{equation}
+Any pure rank-one state $P \in M_N(\mathbb{C})$ satisfies $P^2 = P$ and $\Tr(P) = 1$, hence has exact purity $\Tr(P^2) = 1$. Comparing that purity invariant against an SBS bipartite state $\rho_{S E_k} = \sum_{i=1}^d p_i P_i \otimes \sigma_k^{(i)}$ isolates two complementary algebraic obstructions simultaneously.
+
+\begin{theorem}[SBS Purity Deficit and Unitary Recurrence Boundary]
+\label{thm:boundary}
+Let $\rho_{S E_k} = \sum_{i=1}^d p_i P_i \otimes \sigma_k^{(i)}$ be any finite-dimensional SBS state obeying \eqref{eq:sbs-support}--\eqref{eq:sbs-states} with fragment purities $\operatorname{Re} \Tr\bigl((\sigma_k^{(i)})^2\bigr) \le 1$, and suppose at least two distinct pointer branches carry strictly positive weight: $p_{i_0} > 0$ and $p_{i_1} > 0$ for some $i_0 \neq i_1$.
+\begin{enumerate}
+  \item \emph{Exact SBS purity formula and strict purity deficit.} The bipartite purity satisfies
+  \begin{equation}
+    \operatorname{Re} \Tr\bigl(\rho_{S E_k}^2\bigr)
+    = \sum_{i=1}^{d} p_i^2 \operatorname{Re} \Tr\Bigl(\bigl(\sigma_k^{(i)}\bigr)^2\Bigr)
+    \le \sum_{i=1}^{d} p_i^2
+    \le 1 - 2 p_{i_0} p_{i_1}
+    < 1.
+    \label{eq:sbs-purity-deficit}
+  \end{equation}
+  \item \emph{Separation from every pure outcome branch.} No pure rank-one projector $P$ ($P^2 = P$, $\Tr(P) = 1$) can equal $\rho_{S E_k}$:
+  \begin{equation}
+    \forall P \in M_{d d_E}(\mathbb{C}), \qquad
+    \bigl(P^2 = P \;\wedge\; \Tr(P) = 1\bigr) \;\Longrightarrow\; \rho_{S E_k} \neq P.
+    \label{eq:sbs-not-pure}
+  \end{equation}
+  \item \emph{Global unitary purity conservation.} For every unitary $U \in U(n)$, every state $\rho \in M_n(\mathbb{C})$, and every step $t \in \mathbb{N}$,
+  \begin{equation}
+    \Tr\Bigl(\bigl(\mathcal{E}_U^t(\rho)\bigr)^2\Bigr) = \Tr(\rho^2).
+    \label{eq:unitary-purity}
+  \end{equation}
+  \item \emph{Exact revival in finite-order closed cavities.} Whenever $U^T = I_n$ for some period $T \ge 1$, every initial state $\rho$ undergoes exact full recurrence:
+  \begin{equation}
+    \forall t \in \mathbb{N}, \qquad \mathcal{E}_U^{t + T}(\rho) = \mathcal{E}_U^t(\rho).
+    \label{eq:cavity-revival}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Outline]
+Because $P_i P_j = \delta_{ij} P_i$ and $\Tr(P_i) = 1$, expanding $\Tr(\rho_{S E_k}^2)$ removes all cross terms and yields the equality in \eqref{eq:sbs-purity-deficit}. Each fragment obeys $\operatorname{Re} \Tr((\sigma_k^{(i)})^2) \le 1$, so the purity is bounded by $\sum_i p_i^2$. Expanding the normalized probability square gives
+\[
+  1 = \left(\sum_{i=1}^{d} p_i\right)^{\!2}
+    = \sum_{i=1}^{d} p_i^2 + \sum_{i \neq j} p_i p_j
+    \ge \sum_{i=1}^{d} p_i^2 + 2 p_{i_0} p_{i_1},
+\]
+so $\sum_i p_i^2 \le 1 - 2 p_{i_0} p_{i_1} < 1$. If $\rho_{S E_k} = P$ for a rank-one projector $P$, then $\operatorname{Re} \Tr(\rho_{S E_k}^2) = \operatorname{Re} \Tr(P) = 1$, contradicting \eqref{eq:sbs-purity-deficit}. Induction on $t$ yields $(U^t)^\dagger U^t = U^t (U^t)^\dagger = I_n$, whence cyclicity of trace establishes \eqref{eq:unitary-purity}, and $U^T = I_n$ yields $U^{t+T} = U^t U^T = U^t$, proving \eqref{eq:cavity-revival}.
+\end{proof}
+
+Theorem~\ref{thm:boundary} clarifies exactly what unitary broadcast dynamics achieves and what it cannot achieve. Comparing \eqref{eq:sbs-purity-deficit} with \eqref{eq:unitary-purity} shows first that an initially pure global state ($\Tr(\rho^2) = 1$) can never become a mixed SBS state globally: broadcast structure is strictly a property of reduced marginals obtained by discarding an unobserved sector $M_{\mathrm{unobs}}$ of the bath. Second, comparing \eqref{eq:sbs-purity-deficit} with \eqref{eq:sbs-not-pure} shows that even on the reduced system-plus-observer marginals, exact SBS guarantees classical inter-observer consensus across every branch of the convex mixture while keeping all nonzero-weight branches coexisting with purity at most $1 - 2 p_{i_0} p_{i_1}$ (verified numerically at $0.5800 = 1 - 2(0.7)(0.3)$ in our exact SBS state audit). Explaining why a single experimental run actualizes one pure branch $i$ rather than another requires an additional sampling, collapse, or branch-actualization postulate beyond unitary SBS convergence.

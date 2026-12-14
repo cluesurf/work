@@ -1,0 +1,1526 @@
+{
+  "payload": {
+    "all_verifications_passed": true,
+    "cavity_vs_nonamenable": {
+      "all_cavities_show_revival": true,
+      "all_global_purities_conserved": true,
+      "amenable_cavities": [
+        {
+          "bath_spins": 6,
+          "coherence_backflow_amplitude": 0.28337696490861575,
+          "geometry": "amenable_1d_chain_L6",
+          "hilbert_dimension": 128,
+          "initial_coherence": 0.5000000000000003,
+          "max_global_purity_error": 3.552713678800501e-15,
+          "max_revival_coherence": 0.28342127714280796,
+          "min_coherence": 0.000044312234192224985,
+          "sampled_trajectory": [
+            {
+              "coherence_abs": 0.5000000000000003,
+              "sbs_diag_trace_norm": 1.0000000000000007,
+              "system_entropy_bits": 0.0,
+              "time": 0.0
+            },
+            {
+              "coherence_abs": 0.011231879806291553,
+              "sbs_diag_trace_norm": 0.022463759612583106,
+              "system_entropy_bits": 0.9996359626361019,
+              "time": 1.0
+            },
+            {
+              "coherence_abs": 0.06984786835631555,
+              "sbs_diag_trace_norm": 0.1396957367126311,
+              "system_entropy_bits": 0.9858768296353555,
+              "time": 2.0
+            },
+            {
+              "coherence_abs": 0.02025211749341599,
+              "sbs_diag_trace_norm": 0.04050423498683198,
+              "system_entropy_bits": 0.9988162384674844,
+              "time": 3.0
+            },
+            {
+              "coherence_abs": 0.03343329013667157,
+              "sbs_diag_trace_norm": 0.06686658027334313,
+              "system_entropy_bits": 0.9967723468375285,
+              "time": 4.0
+            },
+            {
+              "coherence_abs": 0.000044312234192224985,
+              "sbs_diag_trace_norm": 0.00008862446838444997,
+              "system_entropy_bits": 0.9999999943343224,
+              "time": 5.0
+            },
+            {
+              "coherence_abs": 0.0587346803193228,
+              "sbs_diag_trace_norm": 0.1174693606386456,
+              "system_entropy_bits": 0.9900230692810614,
+              "time": 6.0
+            },
+            {
+              "coherence_abs": 0.1615131698911573,
+              "sbs_diag_trace_norm": 0.3230263397823146,
+              "system_entropy_bits": 0.9233633397363541,
+              "time": 7.0
+            },
+            {
+              "coherence_abs": 0.15742550004050376,
+              "sbs_diag_trace_norm": 0.3148510000810075,
+              "system_entropy_bits": 0.9272610441593734,
+              "time": 8.0
+            },
+            {
+              "coherence_abs": 0.18736061928684597,
+              "sbs_diag_trace_norm": 0.37472123857369194,
+              "system_entropy_bits": 0.8961967133652338,
+              "time": 9.0
+            },
+            {
+              "coherence_abs": 0.11714393207551999,
+              "sbs_diag_trace_norm": 0.23428786415103997,
+              "system_entropy_bits": 0.9600342228779954,
+              "time": 10.0
+            },
+            {
+              "coherence_abs": 0.01907440910202372,
+              "sbs_diag_trace_norm": 0.03814881820404744,
+              "system_entropy_bits": 0.9989499448489849,
+              "time": 11.0
+            },
+            {
+              "coherence_abs": 0.003922428051150341,
+              "sbs_diag_trace_norm": 0.007844856102300683,
+              "system_entropy_bits": 0.9999556065434301,
+              "time": 12.0
+            },
+            {
+              "coherence_abs": 0.13476323784378377,
+              "sbs_diag_trace_norm": 0.26952647568756755,
+              "system_entropy_bits": 0.9469444150829431,
+              "time": 13.0
+            },
+            {
+              "coherence_abs": 0.11261942766466375,
+              "sbs_diag_trace_norm": 0.2252388553293275,
+              "system_entropy_bits": 0.9630883181526801,
+              "time": 14.0
+            },
+            {
+              "coherence_abs": 0.09658533907367124,
+              "sbs_diag_trace_norm": 0.19317067814734248,
+              "system_entropy_bits": 0.9729130307659379,
+              "time": 15.0
+            },
+            {
+              "coherence_abs": 0.2409586881974547,
+              "sbs_diag_trace_norm": 0.4819173763949094,
+              "system_entropy_bits": 0.8252962503326662,
+              "time": 16.0
+            },
+            {
+              "coherence_abs": 0.02635318182214029,
+              "sbs_diag_trace_norm": 0.05270636364428058,
+              "system_entropy_bits": 0.9979951960741286,
+              "time": 17.0
+            },
+            {
+              "coherence_abs": 0.08416845211316804,
+              "sbs_diag_trace_norm": 0.16833690422633607,
+              "system_entropy_bits": 0.9794612973614658,
+              "time": 18.0
+            },
+            {
+              "coherence_abs": 0.05327965534968682,
+              "sbs_diag_trace_norm": 0.10655931069937365,
+              "system_entropy_bits": 0.9917936088293902,
+              "time": 19.0
+            },
+            {
+              "coherence_abs": 0.05046995266826988,
+              "sbs_diag_trace_norm": 0.10093990533653976,
+              "system_entropy_bits": 0.9926377558485231,
+              "time": 20.0
+            },
+            {
+              "coherence_abs": 0.09744445346897329,
+              "sbs_diag_trace_norm": 0.19488890693794658,
+              "system_entropy_bits": 0.97242587805216,
+              "time": 21.0
+            },
+            {
+              "coherence_abs": 0.28342127714280796,
+              "sbs_diag_trace_norm": 0.5668425542856159,
+              "system_entropy_bits": 0.7538709623845148,
+              "time": 22.0
+            },
+            {
+              "coherence_abs": 0.006314547086328132,
+              "sbs_diag_trace_norm": 0.012629094172656265,
+              "system_entropy_bits": 0.9998849463259103,
+              "time": 23.0
+            },
+            {
+              "coherence_abs": 0.16192357409779723,
+              "sbs_diag_trace_norm": 0.32384714819559446,
+              "system_entropy_bits": 0.9229660715121061,
+              "time": 24.0
+            },
+            {
+              "coherence_abs": 0.014375661498095396,
+              "sbs_diag_trace_norm": 0.028751322996190792,
+              "system_entropy_bits": 0.999403624133915,
+              "time": 25.0
+            },
+            {
+              "coherence_abs": 0.08878708838807103,
+              "sbs_diag_trace_norm": 0.17757417677614207,
+              "system_entropy_bits": 0.9771329721046705,
+              "time": 26.0
+            },
+            {
+              "coherence_abs": 0.04057852703206772,
+              "sbs_diag_trace_norm": 0.08115705406413544,
+              "system_entropy_bits": 0.9952436387361963,
+              "time": 27.0
+            },
+            {
+              "coherence_abs": 0.13753947045398904,
+              "sbs_diag_trace_norm": 0.2750789409079781,
+              "system_entropy_bits": 0.944706677295635,
+              "time": 28.0
+            },
+            {
+              "coherence_abs": 0.23236943448634195,
+              "sbs_diag_trace_norm": 0.4647388689726839,
+              "system_entropy_bits": 0.8380440618345693,
+              "time": 29.0
+            },
+            {
+              "coherence_abs": 0.13069828395533997,
+              "sbs_diag_trace_norm": 0.26139656791067994,
+              "system_entropy_bits": 0.9501344224081618,
+              "time": 30.0
+            },
+            {
+              "coherence_abs": 0.1253154176513378,
+              "sbs_diag_trace_norm": 0.2506308353026756,
+              "system_entropy_bits": 0.9542012447337269,
+              "time": 31.0
+            },
+            {
+              "coherence_abs": 0.053645061948211295,
+              "sbs_diag_trace_norm": 0.10729012389642259,
+              "system_entropy_bits": 0.9916804411554843,
+              "time": 32.0
+            },
+            {
+              "coherence_abs": 0.05383700688243568,
+              "sbs_diag_trace_norm": 0.10767401376487136,
+              "system_entropy_bits": 0.9916206828843663,
+              "time": 33.0
+            },
+            {
+              "coherence_abs": 0.07670115189331307,
+              "sbs_diag_trace_norm": 0.15340230378662614,
+              "system_entropy_bits": 0.9829578465137023,
+              "time": 34.0
+            },
+            {
+              "coherence_abs": 0.06455077593090093,
+              "sbs_diag_trace_norm": 0.12910155186180186,
+              "system_entropy_bits": 0.9879435263261533,
+              "time": 35.0
+            },
+            {
+              "coherence_abs": 0.17272915405376627,
+              "sbs_diag_trace_norm": 0.34545830810753253,
+              "system_entropy_bits": 0.9121136750165785,
+              "time": 36.0
+            },
+            {
+              "coherence_abs": 0.19484713312547672,
+              "sbs_diag_trace_norm": 0.38969426625095344,
+              "system_entropy_bits": 0.8874988137520639,
+              "time": 37.0
+            },
+            {
+              "coherence_abs": 0.23899325012567868,
+              "sbs_diag_trace_norm": 0.47798650025135736,
+              "system_entropy_bits": 0.8282617749750036,
+              "time": 38.0
+            },
+            {
+              "coherence_abs": 0.05405289803030038,
+              "sbs_diag_trace_norm": 0.10810579606060076,
+              "system_entropy_bits": 0.9915532123974561,
+              "time": 39.0
+            },
+            {
+              "coherence_abs": 0.05110744311385372,
+              "sbs_diag_trace_norm": 0.10221488622770744,
+              "system_entropy_bits": 0.9924502668675474,
+              "time": 40.0
+            }
+          ],
+          "system_entropy_at_max_revival": 0.7538709623845148,
+          "time_of_max_revival": 22.0,
+          "time_of_min_coherence": 5.0
+        },
+        {
+          "bath_spins": 6,
+          "coherence_backflow_amplitude": 0.3919522485076591,
+          "geometry": "amenable_2d_grid_2x3",
+          "hilbert_dimension": 128,
+          "initial_coherence": 0.5000000000000008,
+          "max_global_purity_error": 4.884981308350689e-15,
+          "max_revival_coherence": 0.3936253148155473,
+          "min_coherence": 0.0016730663078882045,
+          "sampled_trajectory": [
+            {
+              "coherence_abs": 0.5000000000000008,
+              "sbs_diag_trace_norm": 1.0000000000000016,
+              "system_entropy_bits": 0.0,
+              "time": 0.0
+            },
+            {
+              "coherence_abs": 0.21402852003654158,
+              "sbs_diag_trace_norm": 0.42805704007308315,
+              "system_entropy_bits": 0.8634603271024994,
+              "time": 1.0
+            },
+            {
+              "coherence_abs": 0.07408315973883856,
+              "sbs_diag_trace_norm": 0.1481663194776771,
+              "system_entropy_bits": 0.9841056150371408,
+              "time": 2.0
+            },
+            {
+              "coherence_abs": 0.027074212291469592,
+              "sbs_diag_trace_norm": 0.054148424582939184,
+              "system_entropy_bits": 0.9978839368668365,
+              "time": 3.0
+            },
+            {
+              "coherence_abs": 0.02808165551893865,
+              "sbs_diag_trace_norm": 0.0561633110378773,
+              "system_entropy_bits": 0.9977234431751385,
+              "time": 4.0
+            },
+            {
+              "coherence_abs": 0.03311186783123522,
+              "sbs_diag_trace_norm": 0.06622373566247045,
+              "system_entropy_bits": 0.9968341540719343,
+              "time": 5.0
+            },
+            {
+              "coherence_abs": 0.018851937494130753,
+              "sbs_diag_trace_norm": 0.037703874988261506,
+              "system_entropy_bits": 0.9989743021131241,
+              "time": 6.0
+            },
+            {
+              "coherence_abs": 0.05556929811638732,
+              "sbs_diag_trace_norm": 0.11113859623277464,
+              "system_entropy_bits": 0.9910716351700524,
+              "time": 7.0
+            },
+            {
+              "coherence_abs": 0.2224353362636499,
+              "sbs_diag_trace_norm": 0.4448706725272998,
+              "system_entropy_bits": 0.8521112351352611,
+              "time": 8.0
+            },
+            {
+              "coherence_abs": 0.3886132546211098,
+              "sbs_diag_trace_norm": 0.7772265092422196,
+              "system_entropy_bits": 0.5040846830911164,
+              "time": 9.0
+            },
+            {
+              "coherence_abs": 0.3635022129894473,
+              "sbs_diag_trace_norm": 0.7270044259788946,
+              "system_entropy_bits": 0.574992826117077,
+              "time": 10.0
+            },
+            {
+              "coherence_abs": 0.09525073968839193,
+              "sbs_diag_trace_norm": 0.19050147937678386,
+              "system_entropy_bits": 0.9736610287828873,
+              "time": 11.0
+            },
+            {
+              "coherence_abs": 0.042394634914182314,
+              "sbs_diag_trace_norm": 0.08478926982836463,
+              "system_entropy_bits": 0.9948078420461264,
+              "time": 12.0
+            },
+            {
+              "coherence_abs": 0.06547836669293514,
+              "sbs_diag_trace_norm": 0.13095673338587027,
+              "system_entropy_bits": 0.9875935267487246,
+              "time": 13.0
+            },
+            {
+              "coherence_abs": 0.035193556512056426,
+              "sbs_diag_trace_norm": 0.07038711302411285,
+              "system_entropy_bits": 0.9964232381872294,
+              "time": 14.0
+            },
+            {
+              "coherence_abs": 0.09043797433576914,
+              "sbs_diag_trace_norm": 0.18087594867153828,
+              "system_entropy_bits": 0.9762699202809244,
+              "time": 15.0
+            },
+            {
+              "coherence_abs": 0.026999646823626378,
+              "sbs_diag_trace_norm": 0.053999293647252755,
+              "system_entropy_bits": 0.9978955822417477,
+              "time": 16.0
+            },
+            {
+              "coherence_abs": 0.19482061426231384,
+              "sbs_diag_trace_norm": 0.3896412285246277,
+              "system_entropy_bits": 0.8875302935853551,
+              "time": 17.0
+            },
+            {
+              "coherence_abs": 0.31279654824997105,
+              "sbs_diag_trace_norm": 0.6255930964999421,
+              "system_entropy_bits": 0.6955845024895427,
+              "time": 18.0
+            },
+            {
+              "coherence_abs": 0.37044804007380866,
+              "sbs_diag_trace_norm": 0.7408960801476173,
+              "system_entropy_bits": 0.5562081518681854,
+              "time": 19.0
+            },
+            {
+              "coherence_abs": 0.16532420356919517,
+              "sbs_diag_trace_norm": 0.33064840713839033,
+              "system_entropy_bits": 0.9196324509873572,
+              "time": 20.0
+            },
+            {
+              "coherence_abs": 0.1059883367758225,
+              "sbs_diag_trace_norm": 0.211976673551645,
+              "system_entropy_bits": 0.967339677687735,
+              "time": 21.0
+            },
+            {
+              "coherence_abs": 0.04351235344429755,
+              "sbs_diag_trace_norm": 0.0870247068885951,
+              "system_entropy_bits": 0.9945301026665336,
+              "time": 22.0
+            },
+            {
+              "coherence_abs": 0.029016032777091673,
+              "sbs_diag_trace_norm": 0.058032065554183346,
+              "system_entropy_bits": 0.9975693376998563,
+              "time": 23.0
+            },
+            {
+              "coherence_abs": 0.08473715888868948,
+              "sbs_diag_trace_norm": 0.16947431777737895,
+              "system_entropy_bits": 0.979181451400464,
+              "time": 24.0
+            },
+            {
+              "coherence_abs": 0.058352960548897485,
+              "sbs_diag_trace_norm": 0.11670592109779497,
+              "system_entropy_bits": 0.9901526250666322,
+              "time": 25.0
+            },
+            {
+              "coherence_abs": 0.15964523590508922,
+              "sbs_diag_trace_norm": 0.31929047181017844,
+              "system_entropy_bits": 0.9251577853231379,
+              "time": 26.0
+            },
+            {
+              "coherence_abs": 0.3269315719315958,
+              "sbs_diag_trace_norm": 0.6538631438631916,
+              "system_entropy_bits": 0.6646761373601909,
+              "time": 27.0
+            },
+            {
+              "coherence_abs": 0.3021161429862422,
+              "sbs_diag_trace_norm": 0.6042322859724844,
+              "system_entropy_bits": 0.7176755662140408,
+              "time": 28.0
+            },
+            {
+              "coherence_abs": 0.24633086081179353,
+              "sbs_diag_trace_norm": 0.49266172162358707,
+              "system_entropy_bits": 0.8170419469001504,
+              "time": 29.0
+            },
+            {
+              "coherence_abs": 0.0754162383629446,
+              "sbs_diag_trace_norm": 0.1508324767258892,
+              "system_entropy_bits": 0.9835262299846835,
+              "time": 30.0
+            },
+            {
+              "coherence_abs": 0.13331277137201322,
+              "sbs_diag_trace_norm": 0.26662554274402644,
+              "system_entropy_bits": 0.9480944553026873,
+              "time": 31.0
+            },
+            {
+              "coherence_abs": 0.0074162840449728765,
+              "sbs_diag_trace_norm": 0.014832568089945753,
+              "system_entropy_bits": 0.9998412940641879,
+              "time": 32.0
+            },
+            {
+              "coherence_abs": 0.058167696675613716,
+              "sbs_diag_trace_norm": 0.11633539335122743,
+              "system_entropy_bits": 0.9902151963909567,
+              "time": 33.0
+            },
+            {
+              "coherence_abs": 0.07106373379854372,
+              "sbs_diag_trace_norm": 0.14212746759708744,
+              "system_entropy_bits": 0.9853791652941343,
+              "time": 34.0
+            },
+            {
+              "coherence_abs": 0.09223827352261643,
+              "sbs_diag_trace_norm": 0.18447654704523286,
+              "system_entropy_bits": 0.9753102235597484,
+              "time": 35.0
+            },
+            {
+              "coherence_abs": 0.2914328841583345,
+              "sbs_diag_trace_norm": 0.582865768316669,
+              "system_entropy_bits": 0.7387348921461325,
+              "time": 36.0
+            },
+            {
+              "coherence_abs": 0.3499909664618274,
+              "sbs_diag_trace_norm": 0.6999819329236548,
+              "system_entropy_bits": 0.6098629106870714,
+              "time": 37.0
+            },
+            {
+              "coherence_abs": 0.20191553239157234,
+              "sbs_diag_trace_norm": 0.4038310647831447,
+              "system_entropy_bits": 0.8789367476788461,
+              "time": 38.0
+            },
+            {
+              "coherence_abs": 0.1677007996597512,
+              "sbs_diag_trace_norm": 0.3354015993195024,
+              "system_entropy_bits": 0.9172582278208008,
+              "time": 39.0
+            },
+            {
+              "coherence_abs": 0.17713197420634264,
+              "sbs_diag_trace_norm": 0.35426394841268527,
+              "system_entropy_bits": 0.9074731041536764,
+              "time": 40.0
+            }
+          ],
+          "system_entropy_at_max_revival": 0.48888312652510013,
+          "time_of_max_revival": 18.75,
+          "time_of_min_coherence": 5.75
+        }
+      ],
+      "nonamenable_monotone_coherence_by_depth": [
+        [
+          0,
+          0.5
+        ],
+        [
+          1,
+          0.026823204902778088
+        ],
+        [
+          2,
+          6.771765894294485e-24
+        ],
+        [
+          3,
+          0.0
+        ]
+      ],
+      "nonamenable_strictly_monotone_zero_backflow": true
+    },
+    "crate_name": "nonamenable-sbs-pointer-selection",
+    "deterministic_zero_prng": true,
+    "exact_sbs_state_audit": {
+      "bipartite_accessible_info_bits": 0.8812908992306927,
+      "bipartite_mutual_info_bits": 0.8812908992306927,
+      "bipartite_quantum_discord_bits": 0.0,
+      "exact_sbs_checks_passed": true,
+      "luders_single_fragment_defect": 2.482534153247273e-16,
+      "luders_two_fragment_defect": 7.021666937153402e-16,
+      "purity_deficit_upper_bound": 0.5800000000000001,
+      "sbs_purity": 0.5799999999999996
+    },
+    "mode": "full",
+    "nonamenable_scaling": {
+      "doubly_exponential_dominance_verified": true,
+      "exact_micro_macro_holevo_checks_passed": true,
+      "rows": [
+        {
+          "amenable_z1_volume": 3,
+          "amenable_z2_volume": 9,
+          "amenable_z3_volume": 27,
+          "amenable_z4_volume": 81,
+          "depth": 1,
+          "log10_coherence_nonamenable": -9.951155435840054,
+          "log10_coherence_z1": -1.6585259059733424,
+          "log10_coherence_z2": -4.975577717920027,
+          "log10_coherence_z3": -14.92673315376008,
+          "log10_sbs_trace_norm_bound": -0.5036198440738924,
+          "macro_fragment_holevo_bits": 0.9955616408715737,
+          "macro_fragment_size": 2,
+          "macro_observer_count": 4,
+          "nonamenable_shell_volume": 18,
+          "overlap_epsilon": 0.28,
+          "two_observer_agreement_prob": 0.99692672,
+          "unobserved_bath_size": 10
+        },
+        {
+          "amenable_z1_volume": 5,
+          "amenable_z2_volume": 25,
+          "amenable_z3_volume": 125,
+          "amenable_z4_volume": 625,
+          "depth": 2,
+          "log10_coherence_nonamenable": -179.120797845121,
+          "log10_coherence_z1": -2.7642098432889037,
+          "log10_coherence_z2": -13.82104921644452,
+          "log10_coherence_z3": -69.10524608222259,
+          "log10_sbs_trace_norm_bound": -21.511618754983267,
+          "macro_fragment_holevo_bits": 1.0,
+          "macro_fragment_size": 40,
+          "macro_observer_count": 4,
+          "nonamenable_shell_volume": 324,
+          "overlap_epsilon": 0.28,
+          "two_observer_agreement_prob": 1.0,
+          "unobserved_bath_size": 164
+        },
+        {
+          "amenable_z1_volume": 7,
+          "amenable_z2_volume": 49,
+          "amenable_z3_volume": 343,
+          "amenable_z4_volume": 2401,
+          "depth": 3,
+          "log10_coherence_nonamenable": -3224.1743612121777,
+          "log10_coherence_z1": -3.8698937806044658,
+          "log10_coherence_z2": -27.08925646423126,
+          "log10_coherence_z3": -189.6247952496188,
+          "log10_sbs_trace_norm_bound": -402.41973516019425,
+          "macro_fragment_holevo_bits": 1.0,
+          "macro_fragment_size": 729,
+          "macro_observer_count": 4,
+          "nonamenable_shell_volume": 5832,
+          "overlap_epsilon": 0.28,
+          "two_observer_agreement_prob": 1.0,
+          "unobserved_bath_size": 2916
+        },
+        {
+          "amenable_z1_volume": 9,
+          "amenable_z2_volume": 81,
+          "amenable_z3_volume": 729,
+          "amenable_z4_volume": 6561,
+          "depth": 4,
+          "log10_coherence_nonamenable": -58035.138501819194,
+          "log10_coherence_z1": -4.975577717920027,
+          "log10_coherence_z2": -44.78019946128025,
+          "log10_coherence_z3": -403.0217951515222,
+          "log10_sbs_trace_norm_bound": -7253.790252736071,
+          "macro_fragment_holevo_bits": 1.0,
+          "macro_fragment_size": 13122,
+          "macro_observer_count": 4,
+          "nonamenable_shell_volume": 104976,
+          "overlap_epsilon": 0.28,
+          "two_observer_agreement_prob": 1.0,
+          "unobserved_bath_size": 52488
+        },
+        {
+          "amenable_z1_volume": 3,
+          "amenable_z2_volume": 9,
+          "amenable_z3_volume": 27,
+          "amenable_z4_volume": 81,
+          "depth": 1,
+          "log10_coherence_nonamenable": -3.993277493094415,
+          "log10_coherence_z1": -0.6655462488490692,
+          "log10_coherence_z2": -1.9966387465472075,
+          "log10_coherence_z3": -5.989916239641623,
+          "log10_sbs_trace_norm_bound": 0.16018229395442823,
+          "macro_fragment_holevo_bits": 0.9043814577244939,
+          "macro_fragment_size": 2,
+          "macro_observer_count": 4,
+          "nonamenable_shell_volume": 18,
+          "overlap_epsilon": 0.6,
+          "two_observer_agreement_prob": 0.9352,
+          "unobserved_bath_size": 10
+        },
+        {
+          "amenable_z1_volume": 5,
+          "amenable_z2_volume": 25,
+          "amenable_z3_volume": 125,
+          "amenable_z4_volume": 625,
+          "depth": 2,
+          "log10_coherence_nonamenable": -71.87899487569948,
+          "log10_coherence_z1": -1.109243748081782,
+          "log10_coherence_z2": -5.54621874040891,
+          "log10_coherence_z3": -27.73109370204455,
+          "log10_sbs_trace_norm_bound": -8.271889993326294,
+          "macro_fragment_holevo_bits": 1.0,
+          "macro_fragment_size": 40,
+          "macro_observer_count": 4,
+          "nonamenable_shell_volume": 324,
+          "overlap_epsilon": 0.6,
+          "two_observer_agreement_prob": 1.0,
+          "unobserved_bath_size": 164
+        },
+        {
+          "amenable_z1_volume": 7,
+          "amenable_z2_volume": 49,
+          "amenable_z3_volume": 343,
+          "amenable_z4_volume": 2401,
+          "depth": 3,
+          "log10_coherence_nonamenable": -1293.8219077625904,
+          "log10_coherence_z1": -1.5529412473144948,
+          "log10_coherence_z2": -10.870588731201464,
+          "log10_coherence_z3": -76.09412111841024,
+          "log10_sbs_trace_norm_bound": -161.12567847899584,
+          "macro_fragment_holevo_bits": 1.0,
+          "macro_fragment_size": 729,
+          "macro_observer_count": 4,
+          "nonamenable_shell_volume": 5832,
+          "overlap_epsilon": 0.6,
+          "two_observer_agreement_prob": 1.0,
+          "unobserved_bath_size": 2916
+        },
+        {
+          "amenable_z1_volume": 9,
+          "amenable_z2_volume": 81,
+          "amenable_z3_volume": 729,
+          "amenable_z4_volume": 6561,
+          "depth": 4,
+          "log10_coherence_nonamenable": -23288.794339726628,
+          "log10_coherence_z1": -1.9966387465472075,
+          "log10_coherence_z2": -17.96974871892487,
+          "log10_coherence_z3": -161.7277384703238,
+          "log10_sbs_trace_norm_bound": -2910.4972324745004,
+          "macro_fragment_holevo_bits": 1.0,
+          "macro_fragment_size": 13122,
+          "macro_observer_count": 4,
+          "nonamenable_shell_volume": 104976,
+          "overlap_epsilon": 0.6,
+          "two_observer_agreement_prob": 1.0,
+          "unobserved_bath_size": 52488
+        },
+        {
+          "amenable_z1_volume": 3,
+          "amenable_z2_volume": 9,
+          "amenable_z3_volume": 27,
+          "amenable_z4_volume": 81,
+          "depth": 1,
+          "log10_coherence_nonamenable": -1.270459337142731,
+          "log10_coherence_z1": -0.21174322285712185,
+          "log10_coherence_z2": -0.6352296685713655,
+          "log10_coherence_z3": -1.9056890057140967,
+          "log10_sbs_trace_norm_bound": 0.4895189597019183,
+          "macro_fragment_holevo_bits": 0.5809557895770767,
+          "macro_fragment_size": 2,
+          "macro_observer_count": 4,
+          "nonamenable_shell_volume": 18,
+          "overlap_epsilon": 0.85,
+          "two_observer_agreement_prob": 0.738996875,
+          "unobserved_bath_size": 10
+        },
+        {
+          "amenable_z1_volume": 5,
+          "amenable_z2_volume": 25,
+          "amenable_z3_volume": 125,
+          "amenable_z4_volume": 625,
+          "depth": 2,
+          "log10_coherence_nonamenable": -22.86826806856916,
+          "log10_coherence_z1": -0.3529053714285364,
+          "log10_coherence_z2": -1.7645268571426822,
+          "log10_coherence_z3": -8.822634285713411,
+          "log10_sbs_trace_norm_bound": -2.221182979908165,
+          "macro_fragment_holevo_bits": 0.9999983719836438,
+          "macro_fragment_size": 40,
+          "macro_observer_count": 4,
+          "nonamenable_shell_volume": 324,
+          "overlap_epsilon": 0.85,
+          "two_observer_agreement_prob": 0.9999988715454773,
+          "unobserved_bath_size": 164
+        },
+        {
+          "amenable_z1_volume": 7,
+          "amenable_z2_volume": 49,
+          "amenable_z3_volume": 343,
+          "amenable_z4_volume": 2401,
+          "depth": 3,
+          "log10_coherence_nonamenable": -411.62882523424486,
+          "log10_coherence_z1": -0.494067519999951,
+          "log10_coherence_z2": -3.458472639999657,
+          "log10_coherence_z3": -24.2093084799976,
+          "log10_sbs_trace_norm_bound": -50.851543162952645,
+          "macro_fragment_holevo_bits": 1.0,
+          "macro_fragment_size": 729,
+          "macro_observer_count": 4,
+          "nonamenable_shell_volume": 5832,
+          "overlap_epsilon": 0.85,
+          "two_observer_agreement_prob": 1.0,
+          "unobserved_bath_size": 2916
+        },
+        {
+          "amenable_z1_volume": 9,
+          "amenable_z2_volume": 81,
+          "amenable_z3_volume": 729,
+          "amenable_z4_volume": 6561,
+          "depth": 4,
+          "log10_coherence_nonamenable": -7409.318854216408,
+          "log10_coherence_z1": -0.6352296685713655,
+          "log10_coherence_z2": -5.71706701714229,
+          "log10_coherence_z3": -51.45360315428061,
+          "log10_sbs_trace_norm_bound": -925.5627967857231,
+          "macro_fragment_holevo_bits": 1.0,
+          "macro_fragment_size": 13122,
+          "macro_observer_count": 4,
+          "nonamenable_shell_volume": 104976,
+          "overlap_epsilon": 0.85,
+          "two_observer_agreement_prob": 1.0,
+          "unobserved_bath_size": 52488
+        },
+        {
+          "amenable_z1_volume": 3,
+          "amenable_z2_volume": 9,
+          "amenable_z3_volume": 27,
+          "amenable_z4_volume": 81,
+          "depth": 1,
+          "log10_coherence_nonamenable": -0.40097510480074056,
+          "log10_coherence_z1": -0.06682918413345676,
+          "log10_coherence_z2": -0.20048755240037028,
+          "log10_coherence_z3": -0.6014626572011108,
+          "log10_sbs_trace_norm_bound": 0.6241517816740179,
+          "macro_fragment_holevo_bits": 0.2810631294724428,
+          "macro_fragment_size": 2,
+          "macro_observer_count": 4,
+          "nonamenable_shell_volume": 18,
+          "overlap_epsilon": 0.95,
+          "two_observer_agreement_prob": 0.592746875,
+          "unobserved_bath_size": 10
+        },
+        {
+          "amenable_z1_volume": 5,
+          "amenable_z2_volume": 25,
+          "amenable_z3_volume": 125,
+          "amenable_z4_volume": 625,
+          "depth": 2,
+          "log10_coherence_nonamenable": -7.21755188641333,
+          "log10_coherence_z1": -0.11138197355576127,
+          "log10_coherence_z2": -0.5569098677788064,
+          "log10_coherence_z3": -2.7845493388940317,
+          "log10_sbs_trace_norm_bound": -0.28880814323942444,
+          "macro_fragment_holevo_bits": 0.9880536649029548,
+          "macro_fragment_size": 40,
+          "macro_observer_count": 4,
+          "nonamenable_shell_volume": 324,
+          "overlap_epsilon": 0.95,
+          "two_observer_agreement_prob": 0.9917423128074933,
+          "unobserved_bath_size": 164
+        },
+        {
+          "amenable_z1_volume": 7,
+          "amenable_z2_volume": 49,
+          "amenable_z3_volume": 343,
+          "amenable_z4_volume": 2401,
+          "depth": 3,
+          "log10_coherence_nonamenable": -129.91593395543995,
+          "log10_coherence_z1": -0.15593476297806577,
+          "log10_coherence_z2": -1.0915433408464603,
+          "log10_coherence_z3": -7.6408033859252225,
+          "log10_sbs_trace_norm_bound": -15.637431753102032,
+          "macro_fragment_holevo_bits": 1.0,
+          "macro_fragment_size": 729,
+          "macro_observer_count": 4,
+          "nonamenable_shell_volume": 5832,
+          "overlap_epsilon": 0.95,
+          "two_observer_agreement_prob": 1.0,
+          "unobserved_bath_size": 2916
+        },
+        {
+          "amenable_z1_volume": 9,
+          "amenable_z2_volume": 81,
+          "amenable_z3_volume": 729,
+          "amenable_z4_volume": 6561,
+          "depth": 4,
+          "log10_coherence_nonamenable": -2338.486811197919,
+          "log10_coherence_z1": -0.20048755240037028,
+          "log10_coherence_z2": -1.8043879716033324,
+          "log10_coherence_z3": -16.239491744429994,
+          "log10_sbs_trace_norm_bound": -291.7087914084119,
+          "macro_fragment_holevo_bits": 1.0,
+          "macro_fragment_size": 13122,
+          "macro_observer_count": 4,
+          "nonamenable_shell_volume": 104976,
+          "overlap_epsilon": 0.95,
+          "two_observer_agreement_prob": 1.0,
+          "unobserved_bath_size": 52488
+        }
+      ]
+    },
+    "phase_diagram": {
+      "all_cptp_exact": true,
+      "anisotropy_recovers_metastable_hierarchy": true,
+      "anisotropy_sweep": [
+        {
+          "ancilla_kind": "pure_plus",
+          "anisotropy_delta": 0.0,
+          "commutant_dimension": 1,
+          "commutant_gap": 1.3181023160366743,
+          "cptp_defect": 6.280369834735101e-16,
+          "j_perp": 1.0,
+          "j_z": 0.0,
+          "lambda2_modulus": 0.6019615888714774,
+          "lambda3_modulus": 0.6019615888714774,
+          "regime": "full_scrambling",
+          "single_collision_accessible_information_bits": 0.9030948624816014,
+          "single_collision_holevo_z_pointer_bits": 0.7118280794149516,
+          "single_collision_mutual_information_bits": 1.8061897249632022,
+          "single_collision_quantum_discord_bits": 0.9030948624816008,
+          "spectral_gap": 0.39803841112852256,
+          "sweep_family": "xxz_anisotropy_pure_plus",
+          "tau": 0.6,
+          "timescale_separation_ratio": 1.0,
+          "transverse_field_hx": 0.0,
+          "unitality_defect": 6.280369834735101e-16
+        },
+        {
+          "ancilla_kind": "pure_plus",
+          "anisotropy_delta": 0.5,
+          "commutant_dimension": 1,
+          "commutant_gap": 1.1168700633386988,
+          "cptp_defect": 6.292624226552987e-16,
+          "j_perp": 2.0,
+          "j_z": 1.0,
+          "lambda2_modulus": 0.6733635360956521,
+          "lambda3_modulus": 0.39681437530466523,
+          "regime": "full_scrambling",
+          "single_collision_accessible_information_bits": 0.9030948624816011,
+          "single_collision_holevo_z_pointer_bits": 0.5953904909899537,
+          "single_collision_mutual_information_bits": 1.8061897249632013,
+          "single_collision_quantum_discord_bits": 0.9030948624816002,
+          "spectral_gap": 0.32663646390434786,
+          "sweep_family": "xxz_anisotropy_pure_plus",
+          "tau": 0.6,
+          "timescale_separation_ratio": 2.3371857710268094,
+          "transverse_field_hx": 0.0,
+          "unitality_defect": 0.8903295826819703
+        },
+        {
+          "ancilla_kind": "pure_plus",
+          "anisotropy_delta": 1.0,
+          "commutant_dimension": 1,
+          "commutant_gap": 1.8640781719344521,
+          "cptp_defect": 3.1401849173675503e-16,
+          "j_perp": 1.0,
+          "j_z": 1.0,
+          "lambda2_modulus": 0.3623577544766745,
+          "lambda3_modulus": 0.3623577544766745,
+          "regime": "full_scrambling",
+          "single_collision_accessible_information_bits": 8.008566259537292e-16,
+          "single_collision_holevo_z_pointer_bits": 0.7962608303366208,
+          "single_collision_mutual_information_bits": 4.805139755722374e-16,
+          "single_collision_quantum_discord_bits": 0.0,
+          "spectral_gap": 0.6376422455233255,
+          "sweep_family": "xxz_anisotropy_pure_plus",
+          "tau": 0.6,
+          "timescale_separation_ratio": 1.0,
+          "transverse_field_hx": 0.0,
+          "unitality_defect": 1.2285228778501058
+        },
+        {
+          "ancilla_kind": "pure_plus",
+          "anisotropy_delta": 2.0,
+          "commutant_dimension": 1,
+          "commutant_gap": 1.0552502094009386,
+          "cptp_defect": 4.726604209672303e-16,
+          "j_perp": 0.5,
+          "j_z": 1.0,
+          "lambda2_modulus": 0.5468699663615617,
+          "lambda3_modulus": 0.5468699663615617,
+          "regime": "full_scrambling",
+          "single_collision_accessible_information_bits": 0.42750177105602205,
+          "single_collision_holevo_z_pointer_bits": 0.6165893316162007,
+          "single_collision_mutual_information_bits": 0.8550035421120441,
+          "single_collision_quantum_discord_bits": 0.42750177105602205,
+          "spectral_gap": 0.4531300336384383,
+          "sweep_family": "xxz_anisotropy_pure_plus",
+          "tau": 0.6,
+          "timescale_separation_ratio": 1.0,
+          "transverse_field_hx": 0.0,
+          "unitality_defect": 0.7442565519146723
+        },
+        {
+          "ancilla_kind": "pure_plus",
+          "anisotropy_delta": 3.0,
+          "commutant_dimension": 1,
+          "commutant_gap": 0.7199858502460553,
+          "cptp_defect": 3.3537189618722464e-16,
+          "j_perp": 0.3333333333333333,
+          "j_z": 1.0,
+          "lambda2_modulus": 0.7159158612317977,
+          "lambda3_modulus": 0.46619108696472483,
+          "regime": "full_scrambling",
+          "single_collision_accessible_information_bits": 0.6139457408499397,
+          "single_collision_holevo_z_pointer_bits": 0.7075542613803804,
+          "single_collision_mutual_information_bits": 1.2278914816998787,
+          "single_collision_quantum_discord_bits": 0.613945740849939,
+          "spectral_gap": 0.28408413876820227,
+          "sweep_family": "xxz_anisotropy_pure_plus",
+          "tau": 0.6,
+          "timescale_separation_ratio": 2.283592155712953,
+          "transverse_field_hx": 0.0,
+          "unitality_defect": 0.5132932189041945
+        },
+        {
+          "ancilla_kind": "pure_plus",
+          "anisotropy_delta": 5.0,
+          "commutant_dimension": 1,
+          "commutant_gap": 0.4371509369307145,
+          "cptp_defect": 4.746933783963145e-16,
+          "j_perp": 0.2,
+          "j_z": 1.0,
+          "lambda2_modulus": 0.9077122209337241,
+          "lambda3_modulus": 0.38775708786122015,
+          "regime": "metastable_quasi_sbs",
+          "single_collision_accessible_information_bits": 0.7476304206490361,
+          "single_collision_holevo_z_pointer_bits": 0.8054398529951995,
+          "single_collision_mutual_information_bits": 1.495260841298072,
+          "single_collision_quantum_discord_bits": 0.7476304206490358,
+          "spectral_gap": 0.09228777906627594,
+          "sweep_family": "xxz_anisotropy_pure_plus",
+          "tau": 0.6,
+          "timescale_separation_ratio": 9.78412540067931,
+          "transverse_field_hx": 0.0,
+          "unitality_defect": 0.31331638242160637
+        },
+        {
+          "ancilla_kind": "pure_plus",
+          "anisotropy_delta": 10.0,
+          "commutant_dimension": 1,
+          "commutant_gap": 0.21967349992084162,
+          "cptp_defect": 4.010476586150816e-16,
+          "j_perp": 0.1,
+          "j_z": 1.0,
+          "lambda2_modulus": 0.9773207536191074,
+          "lambda3_modulus": 0.3681001417199656,
+          "regime": "metastable_quasi_sbs",
+          "single_collision_accessible_information_bits": 0.833218949994617,
+          "single_collision_holevo_z_pointer_bits": 0.8705631213030556,
+          "single_collision_mutual_information_bits": 1.666437899989234,
+          "single_collision_quantum_discord_bits": 0.833218949994617,
+          "spectral_gap": 0.02267924638089258,
+          "sweep_family": "xxz_anisotropy_pure_plus",
+          "tau": 0.6,
+          "timescale_separation_ratio": 43.56512051677971,
+          "transverse_field_hx": 0.0,
+          "unitality_defect": 0.157792937685387
+        },
+        {
+          "ancilla_kind": "pure_plus",
+          "anisotropy_delta": null,
+          "commutant_dimension": 2,
+          "commutant_gap": 1.5970500875342966,
+          "cptp_defect": 1.5700924586837752e-16,
+          "j_perp": 0.0,
+          "j_z": 1.0,
+          "lambda2_modulus": 0.9999999999999999,
+          "lambda3_modulus": 0.3623577544766734,
+          "regime": "exact_commutative_pointer",
+          "single_collision_accessible_information_bits": 0.9030948624816012,
+          "single_collision_holevo_z_pointer_bits": 0.9030948624816008,
+          "single_collision_mutual_information_bits": 1.8061897249632022,
+          "single_collision_quantum_discord_bits": 0.903094862481601,
+          "spectral_gap": 1.1102230246251565e-16,
+          "sweep_family": "xxz_anisotropy_pure_plus",
+          "tau": 0.6,
+          "timescale_separation_ratio": null,
+          "transverse_field_hx": 0.0,
+          "unitality_defect": 1.5700924586837752e-16
+        }
+      ],
+      "exact_ising_commutant_dim_two": true,
+      "transverse_field_breaks_commutant_to_one": true,
+      "transverse_field_sweep": [
+        {
+          "ancilla_kind": "pure_plus",
+          "anisotropy_delta": null,
+          "commutant_dimension": 2,
+          "commutant_gap": 1.5970500875342966,
+          "cptp_defect": 1.5700924586837752e-16,
+          "j_perp": 0.0,
+          "j_z": 1.0,
+          "lambda2_modulus": 0.9999999999999999,
+          "lambda3_modulus": 0.3623577544766734,
+          "regime": "exact_commutative_pointer",
+          "single_collision_accessible_information_bits": 0.9030948624816012,
+          "single_collision_holevo_z_pointer_bits": 0.9030948624816008,
+          "single_collision_mutual_information_bits": 1.8061897249632022,
+          "single_collision_quantum_discord_bits": 0.903094862481601,
+          "spectral_gap": 1.1102230246251565e-16,
+          "sweep_family": "transverse_field_pure_plus",
+          "tau": 0.6,
+          "timescale_separation_ratio": null,
+          "transverse_field_hx": 0.0,
+          "unitality_defect": 1.5700924586837752e-16
+        },
+        {
+          "ancilla_kind": "pure_plus",
+          "anisotropy_delta": null,
+          "commutant_dimension": 1,
+          "commutant_gap": 0.03194021611998788,
+          "cptp_defect": 1.0601594733768607e-15,
+          "j_perp": 0.0,
+          "j_z": 1.0,
+          "lambda2_modulus": 0.9991996356299608,
+          "lambda3_modulus": 0.36267939704742996,
+          "regime": "metastable_quasi_sbs",
+          "single_collision_accessible_information_bits": 0.9030776837918117,
+          "single_collision_holevo_z_pointer_bits": 0.9024260092871501,
+          "single_collision_mutual_information_bits": 1.8061553675836237,
+          "single_collision_quantum_discord_bits": 0.903077683791812,
+          "spectral_gap": 0.0008003643700391638,
+          "sweep_family": "transverse_field_pure_plus",
+          "tau": 0.6,
+          "timescale_separation_ratio": 1266.7106923941808,
+          "transverse_field_hx": 0.02,
+          "unitality_defect": 9.295593077429141e-16
+        },
+        {
+          "ancilla_kind": "pure_plus",
+          "anisotropy_delta": null,
+          "commutant_dimension": 1,
+          "commutant_gap": 0.0798402293659154,
+          "cptp_defect": 9.05465834433109e-16,
+          "j_perp": 0.0,
+          "j_z": 1.0,
+          "lambda2_modulus": 0.994985627069156,
+          "lambda3_modulus": 0.3643809192980457,
+          "regime": "metastable_quasi_sbs",
+          "single_collision_accessible_information_bits": 0.9029874798995934,
+          "single_collision_holevo_z_pointer_bits": 0.8995872838703796,
+          "single_collision_mutual_information_bits": 1.8059749597991868,
+          "single_collision_quantum_discord_bits": 0.9029874798995934,
+          "spectral_gap": 0.005014372930843947,
+          "sweep_family": "transverse_field_pure_plus",
+          "tau": 0.6,
+          "timescale_separation_ratio": 200.82714754720485,
+          "transverse_field_hx": 0.05,
+          "unitality_defect": 7.4847639216998e-16
+        },
+        {
+          "ancilla_kind": "pure_plus",
+          "anisotropy_delta": null,
+          "commutant_dimension": 1,
+          "commutant_gap": 0.15960682206178994,
+          "cptp_defect": 9.346924472909043e-16,
+          "j_perp": 0.0,
+          "j_z": 1.0,
+          "lambda2_modulus": 0.9797616232062454,
+          "lambda3_modulus": 0.37064276675282704,
+          "regime": "metastable_quasi_sbs",
+          "single_collision_accessible_information_bits": 0.902665107096068,
+          "single_collision_holevo_z_pointer_bits": 0.8911080268726087,
+          "single_collision_mutual_information_bits": 1.8053302141921361,
+          "single_collision_quantum_discord_bits": 0.9026651070960682,
+          "spectral_gap": 0.02023837679375462,
+          "sweep_family": "transverse_field_pure_plus",
+          "tau": 0.6,
+          "timescale_separation_ratio": 48.54336375036388,
+          "transverse_field_hx": 0.1,
+          "unitality_defect": 7.815116976820002e-16
+        },
+        {
+          "ancilla_kind": "pure_plus",
+          "anisotropy_delta": null,
+          "commutant_dimension": 1,
+          "commutant_gap": 0.397729819120462,
+          "cptp_defect": 8.026353882040901e-16,
+          "j_perp": 0.0,
+          "j_z": 1.0,
+          "lambda2_modulus": 0.86222214207627,
+          "lambda3_modulus": 0.42592731734455075,
+          "regime": "metastable_quasi_sbs",
+          "single_collision_accessible_information_bits": 0.9003991104797202,
+          "single_collision_holevo_z_pointer_bits": 0.8453154091000157,
+          "single_collision_mutual_information_bits": 1.8007982209594404,
+          "single_collision_quantum_discord_bits": 0.9003991104797202,
+          "spectral_gap": 0.13777785792372998,
+          "sweep_family": "transverse_field_pure_plus",
+          "tau": 0.6,
+          "timescale_separation_ratio": 5.757373948094265,
+          "transverse_field_hx": 0.25,
+          "unitality_defect": 6.474400762973218e-16
+        },
+        {
+          "ancilla_kind": "pure_plus",
+          "anisotropy_delta": null,
+          "commutant_dimension": 1,
+          "commutant_gap": 0.786305172151644,
+          "cptp_defect": 1.202332323551629e-15,
+          "j_perp": 0.0,
+          "j_z": 1.0,
+          "lambda2_modulus": 0.6178383091453423,
+          "lambda3_modulus": 0.6178383091453423,
+          "regime": "full_scrambling",
+          "single_collision_accessible_information_bits": 0.8921758181867123,
+          "single_collision_holevo_z_pointer_bits": 0.726210799839212,
+          "single_collision_mutual_information_bits": 1.7843516363734246,
+          "single_collision_quantum_discord_bits": 0.8921758181867123,
+          "spectral_gap": 0.3821616908546577,
+          "sweep_family": "transverse_field_pure_plus",
+          "tau": 0.6,
+          "timescale_separation_ratio": 1.0,
+          "transverse_field_hx": 0.5,
+          "unitality_defect": 1.2142866076107682e-15
+        },
+        {
+          "ancilla_kind": "pure_plus",
+          "anisotropy_delta": null,
+          "commutant_dimension": 1,
+          "commutant_gap": 1.5006163744373038,
+          "cptp_defect": 1.1356067500511315e-15,
+          "j_perp": 0.0,
+          "j_z": 1.0,
+          "lambda2_modulus": 0.6610882121114112,
+          "lambda3_modulus": 0.6610882121114112,
+          "regime": "full_scrambling",
+          "single_collision_accessible_information_bits": 0.8574611912264611,
+          "single_collision_holevo_z_pointer_bits": 0.4319038360823423,
+          "single_collision_mutual_information_bits": 1.7149223824529223,
+          "single_collision_quantum_discord_bits": 0.8574611912264611,
+          "spectral_gap": 0.3389117878885888,
+          "sweep_family": "transverse_field_pure_plus",
+          "tau": 0.6,
+          "timescale_separation_ratio": 1.0,
+          "transverse_field_hx": 1.0,
+          "unitality_defect": 1.047382306668854e-15
+        },
+        {
+          "ancilla_kind": "maximally_mixed",
+          "anisotropy_delta": null,
+          "commutant_dimension": 2,
+          "commutant_gap": 1.5970500875342966,
+          "cptp_defect": 1.5700924586837752e-16,
+          "j_perp": 0.0,
+          "j_z": 1.0,
+          "lambda2_modulus": 0.9999999999999999,
+          "lambda3_modulus": 0.3623577544766734,
+          "regime": "exact_commutative_pointer",
+          "single_collision_accessible_information_bits": 0.9030948624816011,
+          "single_collision_holevo_z_pointer_bits": 0.0,
+          "single_collision_mutual_information_bits": 0.9030948624816011,
+          "single_collision_quantum_discord_bits": 0.0,
+          "spectral_gap": 1.1102230246251565e-16,
+          "sweep_family": "transverse_field_mixed",
+          "tau": 0.6,
+          "timescale_separation_ratio": null,
+          "transverse_field_hx": 0.0,
+          "unitality_defect": 1.5700924586837752e-16
+        },
+        {
+          "ancilla_kind": "maximally_mixed",
+          "anisotropy_delta": null,
+          "commutant_dimension": 1,
+          "commutant_gap": 0.15960682206179014,
+          "cptp_defect": 7.061667018845232e-16,
+          "j_perp": 0.0,
+          "j_z": 1.0,
+          "lambda2_modulus": 0.979761623206245,
+          "lambda3_modulus": 0.37064276675282715,
+          "regime": "metastable_quasi_sbs",
+          "single_collision_accessible_information_bits": 0.9026651070960683,
+          "single_collision_holevo_z_pointer_bits": 0.0,
+          "single_collision_mutual_information_bits": 0.9026651070960684,
+          "single_collision_quantum_discord_bits": 1.1102230246251565e-16,
+          "spectral_gap": 0.020238376793754953,
+          "sweep_family": "transverse_field_mixed",
+          "tau": 0.6,
+          "timescale_separation_ratio": 48.543363750363056,
+          "transverse_field_hx": 0.1,
+          "unitality_defect": 7.061667018845232e-16
+        }
+      ]
+    },
+    "quasi_sbs_timescales": {
+      "quadratic_scaling_verified": true,
+      "rows": [
+        {
+          "coherence_at_n10": 0.0008480631668519919,
+          "empirical_n_dec": 5,
+          "empirical_n_drift": null,
+          "empirical_plateau_ratio": null,
+          "fragment_accessible_info_at_n10": 0.4392772814394947,
+          "fragment_side_discord_single_spin_at_n1": 0.5581486363749458,
+          "fragment_side_discord_single_spin_at_n10": 0.11887716982072433,
+          "fragment_side_povm_discord_macro_m8_at_n10": 0.00013449574724737215,
+          "lambda2_modulus": 0.9999999999999998,
+          "lambda3_modulus": 0.5403023058681395,
+          "macro_m8_purification_marginal_error": 5.271002312962346e-15,
+          "pointer_bias_at_n10": 0.2999999999999978,
+          "sbs_diag_trace_distance_at_n10": 0.0008480631668519919,
+          "spectral_decoherence_steps": 1.624361602536312,
+          "spectral_drift_steps": null,
+          "spectral_plateau_ratio": null,
+          "system_side_discord_at_n1": 0.558148636374946,
+          "system_side_discord_at_n10": 5.8148852701833675e-6,
+          "tau": 0.5,
+          "transverse_field_hx": 0.0
+        },
+        {
+          "coherence_at_n10": 0.010933622423347566,
+          "empirical_n_dec": 6,
+          "empirical_n_drift": 230,
+          "empirical_plateau_ratio": 38.333333333333336,
+          "fragment_accessible_info_at_n10": 0.4415507431629174,
+          "fragment_side_discord_single_spin_at_n1": 0.5581668332138479,
+          "fragment_side_discord_single_spin_at_n10": 0.12003121821468177,
+          "fragment_side_povm_discord_macro_m8_at_n10": 0.021287024427294476,
+          "lambda2_modulus": 0.9991992457102699,
+          "lambda3_modulus": 0.5407508991404194,
+          "macro_m8_purification_marginal_error": 7.47844689273479e-16,
+          "pointer_bias_at_n10": 0.2980059668060133,
+          "sbs_diag_trace_distance_at_n10": 0.010933622423347566,
+          "spectral_decoherence_steps": 1.62655434183453,
+          "spectral_drift_steps": 1248.3224657299627,
+          "spectral_plateau_ratio": 767.4643469470724,
+          "system_side_discord_at_n1": 0.5581668332138483,
+          "system_side_discord_at_n10": 0.00047726823422367115,
+          "tau": 0.5,
+          "transverse_field_hx": 0.02
+        },
+        {
+          "coherence_at_n10": 0.026500553541121043,
+          "empirical_n_dec": 67,
+          "empirical_n_drift": 38,
+          "empirical_plateau_ratio": 0.5671641791044776,
+          "fragment_accessible_info_at_n10": 0.45299098717282227,
+          "fragment_side_discord_single_spin_at_n1": 0.5582622997871851,
+          "fragment_side_discord_single_spin_at_n10": 0.1257961701201048,
+          "fragment_side_povm_discord_macro_m8_at_n10": 0.09955368798674391,
+          "lambda2_modulus": 0.9949701019310718,
+          "lambda3_modulus": 0.5431315997317665,
+          "macro_m8_purification_marginal_error": 5.399633720440266e-16,
+          "pointer_bias_at_n10": 0.2876915817697301,
+          "sbs_diag_trace_distance_at_n10": 0.02650055354112104,
+          "spectral_decoherence_steps": 1.6382602399125132,
+          "spectral_drift_steps": 198.31076567639715,
+          "spectral_plateau_ratio": 121.04961156048527,
+          "system_side_discord_at_n1": 0.5582622997871851,
+          "system_side_discord_at_n10": 0.002774608887854968,
+          "tau": 0.5,
+          "transverse_field_hx": 0.05
+        },
+        {
+          "coherence_at_n10": 0.047769170257133245,
+          "empirical_n_dec": 53,
+          "empirical_n_drift": 11,
+          "empirical_plateau_ratio": 0.20754716981132076,
+          "fragment_accessible_info_at_n10": 0.48781214081640034,
+          "fragment_side_discord_single_spin_at_n1": 0.5586023362839372,
+          "fragment_side_discord_single_spin_at_n10": 0.14284172242554993,
+          "fragment_side_povm_discord_macro_m8_at_n10": 0.2867109006131836,
+          "lambda2_modulus": 0.9794946676184856,
+          "lambda3_modulus": 0.5520109646049156,
+          "macro_m8_purification_marginal_error": 4.184101170983881e-16,
+          "pointer_bias_at_n10": 0.2529087200200826,
+          "sbs_diag_trace_distance_at_n10": 0.047769170257133245,
+          "spectral_decoherence_steps": 1.6829708124935907,
+          "spectral_drift_steps": 48.26607598268534,
+          "spectral_plateau_ratio": 28.67909272364113,
+          "system_side_discord_at_n1": 0.5586023362839373,
+          "system_side_discord_at_n10": 0.008892574289881883,
+          "tau": 0.5,
+          "transverse_field_hx": 0.1
+        },
+        {
+          "coherence_at_n10": 0.06091315653758051,
+          "empirical_n_dec": 22,
+          "empirical_n_drift": 4,
+          "empirical_plateau_ratio": 0.18181818181818182,
+          "fragment_accessible_info_at_n10": 0.5645053772122208,
+          "fragment_side_discord_single_spin_at_n1": 0.5599482376040873,
+          "fragment_side_discord_single_spin_at_n10": 0.17570664712195838,
+          "fragment_side_povm_discord_macro_m8_at_n10": 0.659319849450756,
+          "lambda2_modulus": 0.9092996661319418,
+          "lambda3_modulus": 0.5959077187091496,
+          "macro_m8_purification_marginal_error": 2.318349816665678e-16,
+          "pointer_bias_at_n10": 0.1423102423062539,
+          "sbs_diag_trace_distance_at_n10": 0.06091315653758052,
+          "spectral_decoherence_steps": 1.9317345924018394,
+          "spectral_drift_steps": 10.517395552241608,
+          "spectral_plateau_ratio": 5.444534458103123,
+          "system_side_discord_at_n1": 0.5599482376040871,
+          "system_side_discord_at_n10": 0.01461059996918257,
+          "tau": 0.5,
+          "transverse_field_hx": 0.2
+        },
+        {
+          "coherence_at_n10": 0.015593876521769749,
+          "empirical_n_dec": 10,
+          "empirical_n_drift": 2,
+          "empirical_plateau_ratio": 0.2,
+          "fragment_accessible_info_at_n10": 0.5952701209000871,
+          "fragment_side_discord_single_spin_at_n1": 0.5635334480540743,
+          "fragment_side_discord_single_spin_at_n10": 0.17980825155748537,
+          "fragment_side_povm_discord_macro_m8_at_n10": 0.955893149716351,
+          "lambda2_modulus": 0.7382787205013047,
+          "lambda3_modulus": 0.7382787205013047,
+          "macro_m8_purification_marginal_error": 2.6716551554757195e-16,
+          "pointer_bias_at_n10": 0.0014726617896101413,
+          "sbs_diag_trace_distance_at_n10": 0.015593876521769749,
+          "spectral_decoherence_steps": 3.2956111569685516,
+          "spectral_drift_steps": 3.2956111569685516,
+          "spectral_plateau_ratio": 1.0,
+          "system_side_discord_at_n1": 0.5635334480540743,
+          "system_side_discord_at_n10": 0.0015436551046434932,
+          "tau": 0.5,
+          "transverse_field_hx": 0.35
+        },
+        {
+          "coherence_at_n10": 0.01821530179014814,
+          "empirical_n_dec": 7,
+          "empirical_n_drift": 2,
+          "empirical_plateau_ratio": 0.2857142857142857,
+          "fragment_accessible_info_at_n10": 0.5892884138791382,
+          "fragment_side_discord_single_spin_at_n1": 0.5687479624628244,
+          "fragment_side_discord_single_spin_at_n10": 0.18081967455295855,
+          "fragment_side_povm_discord_macro_m8_at_n10": 0.9845329085125603,
+          "lambda2_modulus": 0.7415935332687862,
+          "lambda3_modulus": 0.7415935332687862,
+          "macro_m8_purification_marginal_error": 4.029481438203441e-16,
+          "pointer_bias_at_n10": 0.010944705795130405,
+          "sbs_diag_trace_distance_at_n10": 0.01821530179014815,
+          "spectral_decoherence_steps": 3.3449963908930225,
+          "spectral_drift_steps": 3.3449963908930225,
+          "spectral_plateau_ratio": 1.0,
+          "system_side_discord_at_n1": 0.5687479624628246,
+          "system_side_discord_at_n10": 0.0014199782032872088,
+          "tau": 0.5,
+          "transverse_field_hx": 0.5
+        }
+      ],
+      "two_stage_discord_collapse_verified": true
+    },
+    "trichotomy_audit": {
+      "all_remainder_identities_exact": true,
+      "all_unitary_and_cptp": true,
+      "regime_a_unique_commutative_pointer": true,
+      "regime_b_collective_dfs_nonabelian": true,
+      "regime_b_su2_three_qubit_dfs_nonabelian": true,
+      "regime_c_partial_swap_trivial_nonunital": true,
+      "witnesses": [
+        {
+          "ancilla_kind": "pure_0",
+          "commutant_dimension": 2,
+          "commutant_gap": 2.262741699796952,
+          "commutant_is_commutative": true,
+          "cptp_defect": 0.0,
+          "environment_dimension": 2,
+          "leading_eigenvalue_moduli": [
+            1.0,
+            1.0,
+            0.2800000000000001,
+            0.2800000000000001
+          ],
+          "max_commutant_basis_commutator": 0.0,
+          "max_remainder_identity_error": 4.710277376051325e-16,
+          "name": "anisotropic_ising_zx_rational",
+          "regime": "commutative_pointer",
+          "single_collision_overlap": 0.28000000000000014,
+          "spectral_gap": 0.0,
+          "system_dimension": 2,
+          "unitality_defect": 0.0,
+          "unitary_defect": 0.0
+        },
+        {
+          "ancilla_kind": "pure_0",
+          "commutant_dimension": 6,
+          "commutant_gap": 1.2649110640673518,
+          "commutant_is_commutative": false,
+          "cptp_defect": 0.0,
+          "environment_dimension": 2,
+          "leading_eigenvalue_moduli": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.9999999999999998,
+            0.9999999999999998
+          ],
+          "max_commutant_basis_commutator": 1.4142135623730947,
+          "max_remainder_identity_error": 8.934347987265745e-16,
+          "name": "collective_dephasing_two_qubit_dfs",
+          "regime": "nonabelian_dfs",
+          "single_collision_overlap": null,
+          "spectral_gap": 0.0,
+          "system_dimension": 4,
+          "unitality_defect": 0.0,
+          "unitary_defect": 0.0
+        },
+        {
+          "ancilla_kind": "maximally_mixed",
+          "commutant_dimension": 5,
+          "commutant_gap": 0.9854497299884604,
+          "commutant_is_commutative": false,
+          "cptp_defect": 2.7669542723311094e-15,
+          "environment_dimension": 2,
+          "leading_eigenvalue_moduli": [
+            1.0000000000000013,
+            1.0000000000000007,
+            1.0,
+            1.0,
+            0.9999999999999994,
+            0.7572222074164185
+          ],
+          "max_commutant_basis_commutator": 0.8780837840865553,
+          "max_remainder_identity_error": 8.702383435502348e-15,
+          "name": "su2_isotropic_three_qubit_collective_heisenberg",
+          "regime": "nonabelian_dfs",
+          "single_collision_overlap": null,
+          "spectral_gap": 0.0,
+          "system_dimension": 8,
+          "unitality_defect": 2.853201957384787e-15,
+          "unitary_defect": 5.620924256700452e-15
+        },
+        {
+          "ancilla_kind": "pure_0",
+          "commutant_dimension": 1,
+          "commutant_gap": 1.6,
+          "commutant_is_commutative": true,
+          "cptp_defect": 0.0,
+          "environment_dimension": 2,
+          "leading_eigenvalue_moduli": [
+            1.0,
+            0.5999999999999999,
+            0.5999999999999999,
+            0.36
+          ],
+          "max_commutant_basis_commutator": 0.0,
+          "max_remainder_identity_error": 3.66121187763494e-16,
+          "name": "isotropic_partial_swap_heisenberg",
+          "regime": "trivial_scrambling",
+          "single_collision_overlap": null,
+          "spectral_gap": 0.40000000000000013,
+          "system_dimension": 2,
+          "unitality_defect": 0.905096679918781,
+          "unitary_defect": 0.0
+        }
+      ]
+    }
+  },
+  "payload_sha256": "290d9a350b0d0524fdad7b7b73307f7b9e502b3ada06c047497ce7984ea44af9"
+}

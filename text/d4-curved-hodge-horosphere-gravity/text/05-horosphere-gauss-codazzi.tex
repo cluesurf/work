@@ -1,0 +1,165 @@
+\section{Horosphere Gauss-Codazzi Geometry and Jacobi Stability}
+\label{sec:horosphere-gauss-codazzi}
+
+Discrete four-dimensional models built on regular hyperbolic honeycombs naturally realize flat or gently curved three-dimensional spatial slices as horospheres embedded inside ambient hyperbolic space $\mathbb{H}^{d+1}$ ($d = 3$) of constant sectional curvature $-1/L^2$ ($L > 0$). Before discretizing normal-graph dynamics on a three-dimensional lattice, we establish exact continuum algebraic identities governing intrinsic curvature, normal stability, and conformal variations of umbilical hypersurfaces in $\mathbb{H}^{d+1}$ \cite{barbosa1984,chavel2006}.
+
+\subsection{Exact Umbilical Gauss-Codazzi Classification}
+
+In ambient hyperbolic space $\mathbb{H}^{d+1}$ of curvature radius $L > 0$, the ambient Riemann and Ricci tensors satisfy
+\begin{equation}
+  R^{\mathrm{amb}}_{abcd} = -\frac{1}{L^2}\bigl(g_{ac} g_{bd} - g_{ad} g_{bc}\bigr),
+  \qquad
+  \Ric^{\mathrm{amb}}(\nu, \nu) = -\frac{d}{L^2},
+  \label{eq:ambient-hyp}
+\end{equation}
+for every unit normal vector $\nu$. On any smooth hypersurface $\Sigma \subset \mathbb{H}^{d+1}$ with induced metric $h_{ij}$, second fundamental form $K_{ij}$, and mean curvature $H = \Tr_h(K)$, the Gauss-Codazzi equations express the intrinsic Riemann tensor and intrinsic scalar curvature as
+\begin{equation}
+  R^{(d)}_{ijkl} = -\frac{1}{L^2}(h_{ik} h_{jl} - h_{il} h_{jk}) + K_{ik} K_{jl} - K_{il} K_{jk},
+  \qquad
+  R^{(d)} = -\frac{d(d-1)}{L^2} + H^2 - |K|^2.
+  \label{eq:gauss-codazzi-general}
+\end{equation}
+Consider the one-parameter family of umbilical hypersurfaces parameterized by extrinsic curvature shift $\kappa \in \mathbb{R}$,
+\begin{equation}
+  K_{ij} = \left(\frac{1}{L} + \kappa\right) h_{ij},
+  \qquad
+  H = d\left(\frac{1}{L} + \kappa\right),
+  \qquad
+  |K|^2 = d\left(\frac{1}{L} + \kappa\right)^2.
+  \label{eq:umbilical-k}
+\end{equation}
+
+\begin{theorem}[Exact Gauss-Codazzi curvature trichotomy in $\mathbb{H}^{d+1}$]
+\label{thm:horosphere-gc}
+Let $\Sigma \subset \mathbb{H}^{d+1}$ ($d \ge 2$, $L > 0$) be an umbilical hypersurface satisfying \eqref{eq:umbilical-k}.
+\begin{enumerate}
+  \item Its intrinsic sectional curvature $K_0$ and intrinsic scalar curvature $R^{(d)}$ equal identically
+  \begin{equation}
+    K_0 = \left(\frac{1}{L} + \kappa\right)^2 - \frac{1}{L^2} = \kappa^2 + \frac{2\kappa}{L},
+    \qquad
+    R^{(d)} = d(d-1)\left(\kappa^2 + \frac{2\kappa}{L}\right),
+    \label{eq:umbilical-r}
+  \end{equation}
+  specializing at $d = 3$ to $R^{(3)} = 6(\kappa^2 + 2\kappa/L)$ and vanishing identically on the horosphere $\kappa = 0$ ($R^{(d)}_{ijkl} = 0$).
+  \item The intrinsic scalar curvature obeys the exact sign trichotomy
+  \begin{align}
+    R^{(d)} = 0 &\iff \kappa = 0 \;\lor\; \kappa = -\frac{2}{L}, \nonumber \\
+    R^{(d)} > 0 &\iff \kappa > 0 \;\lor\; \kappa < -\frac{2}{L}, \nonumber \\
+    R^{(d)} < 0 &\iff -\frac{2}{L} < \kappa < 0.
+    \label{eq:gc-trichotomy}
+  \end{align}
+  \item At the midpoint $\kappa = -1/L$ ($K_{ij} = 0$, totally geodesic $\mathbb{H}^d \subset \mathbb{H}^{d+1}$), $R^{(d)} = -d(d-1)/L^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Substituting \eqref{eq:umbilical-k} into \eqref{eq:gauss-codazzi-general} gives
+\begin{equation}
+  R^{(d)} = -\frac{d(d-1)}{L^2} + d^2\left(\frac{1}{L} + \kappa\right)^2 - d\left(\frac{1}{L} + \kappa\right)^2
+  = d(d-1)\,\kappa\!\left(\kappa + \frac{2}{L}\right).
+\end{equation}
+Since $d(d-1) > 0$ for $d \ge 2$ and $L > 0$, the sign of $R^{(d)}$ coincides with the sign of the quadratic factor $\kappa(\kappa + 2/L)$, whose roots are $\kappa = 0$ (horosphere) and $\kappa = -2/L$ (orientation-reversed horosphere) and whose minimum occurs at $\kappa = -1/L$ with value $-1/L^2$.
+\end{proof}
+
+\subsection{Constant-Mean-Curvature Jacobi Stability Cancellation}
+
+Normal variations $u \nu$ of a constant-mean-curvature hypersurface $\Sigma \subset \mathbb{H}^{d+1}$ are governed by the second-variation Jacobi stability operator \cite{barbosa1984}
+\begin{equation}
+  J u = -\Delta_h u - q_J\, u,
+  \qquad
+  q_J = |K|^2 + \Ric^{\mathrm{amb}}(\nu, \nu),
+  \qquad
+  E_{\mathrm{Dir}}(u) = \int_\Sigma |\nabla u|^2\, dV,
+  \label{eq:jacobi-def}
+\end{equation}
+where $-\Delta_h \ge 0$ is the nonnegative Laplace-Beltrami operator on $\Sigma$. A negative eigenvalue of $J$ signals a tachyonic normal instability. On an umbilical hypersurface \eqref{eq:umbilical-k}, the ambient hyperbolic Ricci term $-d/L^2$ competes directly against the extrinsic squared norm $|K|^2$.
+
+\begin{theorem}[Horosphere Jacobi stability and sphere mode gap]
+\label{thm:jacobi-stability}
+Let $q_J(d, L, \kappa) = d(1/L + \kappa)^2 - d/L^2$ be the umbilical Jacobi potential in $\mathbb{H}^{d+1}$ ($L > 0$).
+\begin{enumerate}
+  \item On every horosphere ($\kappa = 0$), the ambient Ricci curvature and extrinsic curvature cancel identically:
+  \begin{equation}
+    q_J(d, L, 0) = \frac{d}{L^2} - \frac{d}{L^2} = 0,
+    \qquad
+    \langle u, J u \rangle = E_{\mathrm{Dir}}(u) \ge 0.
+    \label{eq:jacobi-cancel}
+  \end{equation}
+  Consequently, a horosphere carries zero tachyonic normal modes, and its exact zero-mode kernel consists of constant horosphere translations ($E_{\mathrm{Dir}}(u) = 0$).
+  \item For general $\kappa$, the Jacobi potential locks proportionally to the intrinsic scalar curvature:
+  \begin{equation}
+    q_J(d, L, \kappa) = d\left(\kappa^2 + \frac{2\kappa}{L}\right),
+    \qquad
+    (d - 1)\, q_J(d, L, \kappa) = R^{(d)}(d, L, \kappa).
+    \label{eq:jacobi-r-rel}
+  \end{equation}
+  \item On every equidistant hypersurface ($-2/L < \kappa < 0$, $d > 0$), $q_J < 0$ identically, endowing $J$ with a strictly positive mass gap $|q_J| > 0$:
+  \begin{equation}
+    \langle u, J u \rangle = E_{\mathrm{Dir}}(u) + |q_J|\,\|u\|_{L^2}^2 > 0
+    \qquad (u \neq 0).
+    \label{eq:equidistant-gap}
+  \end{equation}
+  \item On a compact geodesic sphere ($\kappa > 0$, $d \ge 2$) of intrinsic sectional curvature $K_0 = \kappa^2 + 2\kappa/L$, the degree-$l$ spherical-harmonic eigenvalue $\lambda_l(-\Delta_{S^d}) = l(l + d - 1) K_0$ yields
+  \begin{equation}
+    \lambda_l(J) = l(l + d - 1) K_0 - q_J = (l - 1)(l + d)\,\kappa\!\left(\kappa + \frac{2}{L}\right),
+    \label{eq:sphere-jacobi}
+  \end{equation}
+  which vanishes identically at $l = 1$ (the $d + 1$ ambient hyperbolic translation zero modes) and satisfies $\lambda_l(J) > 0$ strictly for every $l \ge 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Expanding the umbilical potential and factoring the spherical-harmonic eigenvalue difference gives
+\begin{equation}
+  q_J = d\!\left(\frac{1}{L} + \kappa\right)^2 - \frac{d}{L^2} = d\!\left(\kappa^2 + \frac{2\kappa}{L}\right) = d K_0,
+  \qquad
+  \lambda_l(J) = \bigl(l(l + d - 1) - d\bigr) K_0 = (l - 1)(l + d)\,\kappa\!\left(\kappa + \frac{2}{L}\right).
+\end{equation}
+Hence $q_J$ vanishes at $\kappa = 0$, satisfies $(d-1) q_J = R^{(d)}$ by \eqref{eq:umbilical-r}, and is strictly negative on $(-2/L, 0)$ by the sign of $\kappa(\kappa + 2/L)$, yielding \eqref{eq:equidistant-gap}. The factored spectrum \eqref{eq:sphere-jacobi} vanishes at $l = 1$ and is strictly positive for all $l \ge 2$, $d \ge 2$, $\kappa > 0$, and $L > 0$.
+\end{proof}
+
+Theorem~\ref{thm:jacobi-stability} explains why gently curved horospheres ($R_{\mathrm{curv}} \gg a$) are structurally robust spatial slices in hyperbolic four-space: flat horospheres sit precisely on the marginal stability boundary $q_J = 0$ with zero tachyons, negative-curvature equidistant perturbations open a protective mass gap $|q_J|$, and positive-curvature geodesic spheres exhibit only the rigid $l = 0$ radial scaling mode beneath the exact $l = 1$ Killing translation kernel while remaining strictly stable across every higher multipole $l \ge 2$.
+
+\subsection{Exact Nonlinear Normal Graphs and Conformal Weyl Equivalence}
+
+Write the ambient metric of $\mathbb{H}^{d+1}$ in horospherical coordinates $(x, s') \in \mathbb{R}^d \times \mathbb{R}$ centered on the horosphere $s' = 0$:
+\begin{equation}
+  ds^2 = (ds')^2 + e^{2 s' / L}\, |dx|^2,
+  \qquad
+  \Gamma^{s'}_{ij} = -\frac{1}{L} e^{2 s' / L}\,\delta_{ij},
+  \qquad
+  \Gamma^{k}_{s' j} = \frac{1}{L}\,\delta^{k}_{j}.
+  \label{eq:horo-metric}
+\end{equation}
+With unit normal $\nu = \partial_{s'}$ at $s' = 0$, the flat horosphere satisfies $K_{ij} = (1/L) h_{ij}$. For a general smooth normal graph $s'(x) = u(x)$ over the horosphere, direct evaluation from \eqref{eq:horo-metric} gives the exact all-orders induced metric $h_{ij}$ and second fundamental form $K_{ij}$:
+\begin{equation}
+  h_{ij} = e^{2 u / L}\, \delta_{ij} + u_i u_j,
+  \qquad
+  K_{ij} = \frac{1}{W}\left(\frac{1}{L} e^{2 u / L}\, \delta_{ij} + \frac{2}{L} u_i u_j - u_{ij}\right),
+  \qquad
+  W = \sqrt{1 + e^{-2 u / L} |\nabla u|^2}.
+  \label{eq:exact-graph-k}
+\end{equation}
+As an exact nonlinear check, the totally geodesic $\mathbb{H}^d$ hemisphere profile obeys
+\begin{equation}
+  e^{-2 u / L} = \frac{R_0^2 - |x|^2}{L^2},
+  \qquad
+  u_{ij} = \frac{1}{L} e^{2 u / L}\,\delta_{ij} + \frac{2}{L} u_i u_j,
+  \label{eq:tot-geod-profile}
+\end{equation}
+making $K_{ij} = 0$ and $R^{(d)} = -d(d-1)/L^2$ identically in \eqref{eq:exact-graph-k}.
+
+Linearizing \eqref{eq:exact-graph-k} for a gentle normal perturbation $u \mapsto \varepsilon u$ shows two complementary views of the same scalar curvature response. From Gauss-Codazzi, $\delta H = -\Delta u$ (because $q_J = 0$) yields
+\begin{equation}
+  \delta R^{(d)} = 2 H\, \delta H - \frac{2}{L}\, \delta H = -\frac{2(d - 1)}{L}\, \Delta u.
+  \label{eq:lin-gc}
+\end{equation}
+Equivalently, the linearized induced metric is purely conformal to first order, $h_{ij}(\varepsilon) = e^{2\varepsilon u/L}\delta_{ij} + O(\varepsilon^2)$. Substituting $\phi = \varepsilon u / L$ into the exact $d$-dimensional conformal Weyl curvature identity for $h_{ij} = e^{2\phi}\delta_{ij}$,
+\begin{align}
+  R[e^{2\phi}\delta] &= e^{-2\phi}\Bigl(-2(d-1)\,\Delta \phi - (d-1)(d-2)\,|\nabla \phi|^2\Bigr), \label{eq:conformal-weyl} \\
+  R[e^{2\phi}\delta]\big|_{d=3} &= e^{-2\phi}\bigl(-4\,\Delta\phi - 2\,|\nabla\phi|^2\bigr),
+  \qquad
+  \delta R^{(3)} = -\frac{4}{L}\,\Delta u,
+  \label{eq:conformal-weyl-d3}
+\end{align}
+reproduces \eqref{eq:lin-gc} identically. Both exact equivalences are certified in Lean~4 together with the discrete stencil isotropy identities of Section~\ref{sec:discrete-horosphere-benchmarks}.

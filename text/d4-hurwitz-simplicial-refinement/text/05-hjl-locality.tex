@@ -1,0 +1,212 @@
+\section{Overlap Spectral Gap and Locality on \texorpdfstring{$D_4$}{D4} Versus \texorpdfstring{$\mathbb{Z}^4$}{Z4}}
+\label{sec:hjl-locality}
+
+The practical payoff of isotropic $D_4$ geometry for chiral lattice fermions lies in the spectrum of the Hermitian Wilson-Dirac kernel $H_W = \gamma_5 (D_W - M)$ inside Neuberger's overlap operator $D_{\mathrm{ov}} = 1 + \gamma_5 \sgn(H_W)$ \cite{neuberger1998,hjl1999}. By the Hern\'andez-Jansen-L\"uscher theorem, the exponential locality decay of $D_{\mathrm{ov}}(x, y)$ and of its gauge-link derivative $\partial_U D_{\mathrm{ov}}$ is controlled directly by the spectral condition number $\kappa = \lambda_{\max}(H_W^2) / \lambda_{\min}(H_W^2)$ through the Chebyshev rational-approximation ratio
+\begin{equation}
+  \rho(\kappa) = \frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1}.
+  \label{eq:chebyshev-rho}
+\end{equation}
+Reducing the upper edge $\lambda_{\max}(H_W^2)$ without shrinking the physical gap $\lambda_{\min}(H_W^2)$ immediately compresses $\kappa$, shortens the locality decay length $\xi_{\mathrm{loc}}$, and widens the margin against rough gauge fields.
+
+\subsection{Exact Two-Sided Free Hermitian Wilson-Dirac Bounds}
+
+On the unit hypercubic lattice $\mathbb{Z}^4$ with Wilson parameter $r = 1$ and domain-wall mass $M = 1$, the free momentum-space squared Hermitian Wilson-Dirac kernel reads
+\begin{equation}
+  H_{W,\mathbb{Z}^4}^2(p) = \sum_{\mu=0}^{3} \sin^2 p_\mu + \left( -1 + \sum_{\mu=0}^{3} (1 - \cos p_\mu) \right)^{\!2}.
+  \label{eq:hw2-z4}
+\end{equation}
+On the $24$-neighbor $D_4$ lattice in standard integer coordinates ($a_{\mathrm{nn}} = \sqrt{2}$, positive roots $R_{12}^+ = \{e_\mu \pm e_\nu \mid 0 \le \mu < \nu \le 3\}$), matching the continuum Dirac derivative $p_\mu$ and Wilson Laplacian $\frac{1}{2} p^2$ at $r = 1$, $M = 1$ sets directional weight $1/6$ \cite{celmaster1984}, giving
+\begin{equation}
+  H_{W,D_4}^2(p) = \sum_{\mu=0}^{3} \left( \frac{1}{6} \sum_{v \in R_{12}^+} v_\mu \sin(v \cdot p) \right)^{\!2}
+  + \left( -1 + \frac{1}{6} \sum_{v \in R_{12}^+} \bigl(1 - \cos(v \cdot p)\bigr) \right)^{\!2}.
+  \label{eq:hw2-d4}
+\end{equation}
+Writing $c_\mu = \cos p_\mu$, $s_\mu = \sin p_\mu$, $\sigma_1 = \sum_\mu c_\mu$, and $\sigma_2 = \sum_{\mu < \nu} c_\mu c_\nu$, trigonometric expansion collapses \eqref{eq:hw2-d4} to
+\begin{equation}
+  H_{W,D_4}^2(p) = \frac{1}{9} \sum_{\mu=0}^{3} s_\mu^2 (\sigma_1 - c_\mu)^2 + \left( 1 - \frac{1}{3} \sigma_2 \right)^{\!2},
+  \label{eq:hw2-d4-closed}
+\end{equation}
+with Wilson term $W_{D_4}(p) = 2 - \frac{1}{3}\sigma_2 \in [0, 8/3]$. To compare $D_4$ and $\mathbb{Z}^4$ transparently across lattice-spacing conventions, rescaling to unit nearest-neighbor spacing ($a_{\mathrm{nn}} = 1$, $r_{\mathrm{nn}} = 1$) multiplies the kinetic vector by $\sqrt{2}$ and the Wilson Laplacian by $2$ ($W_{D_4}^{\mathrm{nn}} = 2 W_{D_4} \in [0, 16/3]$), yielding
+\begin{equation}
+  H_{W,D_4}^{\mathrm{nn},\tilde{M}}(p)^2 = \frac{2}{9} \sum_{\mu=0}^{3} s_\mu^2 (\sigma_1 - c_\mu)^2 + \bigl(2 W_{D_4}(p) - \tilde{M}\bigr)^2
+  \label{eq:hw2-d4-nn}
+\end{equation}
+for bare mass $\tilde{M} \in \{1, 2\}$.
+
+\begin{theorem}[Exact $D_4$ versus $\mathbb{Z}^4$ Wilson-Dirac bounds and gap-collapse witness]
+\label{thm:hjl-bounds}
+At $r = 1$ and $M = 1$ (and unit-edge $r_{\mathrm{nn}} = 1$ for \eqref{eq:hw2-d4-nn}), the following hold globally for all $p \in \mathbb{R}^4$.
+\begin{enumerate}
+  \item On $\mathbb{Z}^4$, $1 \le H_{W,\mathbb{Z}^4}^2(p) \le 49$, attaining $1$ at $p = 0$ and $49$ at $p = (\pi, \pi, \pi, \pi)$.
+  \item Across all three $D_4$ lattice-spacing normalizations, the free squared spectrum satisfies sharp two-sided bounds:
+  \begin{align}
+    1 &\le H_{W,D_4}^2(p) \le \frac{25}{9} && (\text{coordinate-unit } r = 1, M = 1,\; \kappa = 25/9), \label{eq:hw2-d4-coord} \\
+    2 &\le H_{W,D_4}^{\mathrm{nn},\tilde{M}=2}(p)^2 \le \frac{100}{9} && (\text{unit-edge } a_{\mathrm{nn}} = 1, \tilde{M} = 2,\; \kappa = 50/9), \label{eq:hw2-d4-nn2} \\
+    1 &\le H_{W,D_4}^{\mathrm{nn},\tilde{M}=1}(p)^2 \le \frac{169}{9} && (\text{unit-edge } a_{\mathrm{nn}} = 1, \tilde{M} = 1,\; \kappa = 169/9 < 49), \label{eq:hw2-d4-nn1}
+  \end{align}
+  where \eqref{eq:hw2-d4-coord} attains $1$ at $0$ and $25/9$ at $(\pi, \pi, 0, 0)$, \eqref{eq:hw2-d4-nn2} attains $2$ at $(\pi/2, 0, 0, 0)$ and $100/9$ at $(\pi, \pi, 0, 0)$ (sharing lower bound $2$ with uniform rescaling $2 H_{W,D_4}^2 \in [2, 50/9]$, which preserves $\kappa = 25/9$), and \eqref{eq:hw2-d4-nn1} attains $1$ at $0$ and $169/9$ at $(\pi, \pi, 0, 0)$. The Wilson doubler-band width compresses by $(8 - 2)/((8/3) - 2) = 9\times$ in coordinate units and by $(8 - 2)/((16/3) - 4) = 4.5\times$ in unit-edge $\tilde{M} = 2$ units.
+  \item The Chebyshev locality factor $\rho(\kappa)$ in \eqref{eq:chebyshev-rho} is strictly increasing for $\kappa > 0$, giving
+  \begin{equation}
+    \rho\!\left(\frac{25}{9}\right) = \frac{1}{4} < \rho\!\left(\frac{50}{9}\right) < \rho\!\left(\frac{169}{9}\right) = \frac{5}{8} < \frac{3}{4} = \rho(49).
+    \label{eq:chebyshev-ordering}
+  \end{equation}
+  \item On the two-level Hermitian spectral-flow family $H(t) = \diag(1 - 2t, 2t - 1)$ connecting $t = 0$ ($H(0)^2 = I_2$) to $t = 1$ ($H(1)^2 = I_2$), the operator vanishes identically at $t = 1/2$. Consequently, the free upper-spectrum advantage does not eliminate the finite-$\varepsilon$ admissibility requirement on arbitrarily rough non-perturbative $Q \ne 0$ gauge orbits capable of driving an eigenvalue of $H_W$ through zero.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+On $\mathbb{Z}^4$, setting $u_\mu = 1 - \cos p_\mu \in [0, 2]$ gives $\sin^2 p_\mu = 2 u_\mu - u_\mu^2$, so expanding \eqref{eq:hw2-z4} leaves $H_{W,\mathbb{Z}^4}^2(p) = 1 + 2 \sum_{\mu < \nu} u_\mu u_\nu \in [1, 49]$. On $D_4$, set $q_2 = \sum_\mu c_\mu^2 \le 4$ and $a_\mu = c_\mu (\sigma_1 - c_\mu)$. For the global lower bound in \eqref{eq:hw2-d4-coord}, direct polynomial expansion yields the exact identity
+\begin{equation}
+  9\bigl(H_{W,D_4}^2(p) - 1\bigr) = \sum_{0 \le \mu < \nu \le 3} (c_\mu - c_\nu)^2 \left(1 - \frac{(c_\rho + c_\sigma)^2}{4}\right) \ge 0,
+  \label{eq:d4-lower-id}
+\end{equation}
+where $\{\rho, \sigma\} = \{0, 1, 2, 3\} \setminus \{\mu, \nu\}$ and $|c_\rho + c_\sigma| \le 2$ makes every term non-negative, proving $H_{W,D_4}^2(p) \ge 1$. For the upper bound, expanding $9 H_{W,D_4}^2(p)$ yields
+\begin{equation}
+  9 H_{W,D_4}^2(p) = 9 + 4 q_2 - \sigma_1^2 + \left( \sigma_2^2 - \sum_{\mu=0}^{3} a_\mu^2 \right) \le 9 + 16 = 25,
+  \label{eq:d4-exact-poly-id}
+\end{equation}
+since $\sum_\mu a_\mu = 2\sigma_2$ implies $4\sigma_2^2 \le 4 \sum_\mu a_\mu^2$ by Cauchy-Schwarz. For \eqref{eq:hw2-d4-nn2}, $H_{W,D_4}^{\mathrm{nn},\tilde{M}=2}(p)^2 = 2 H_{W,D_4}^2(p) + 2(W_{D_4}(p) - 1)^2$ satisfies $2 \le 2 H_{W,D_4}^2(p) \le H_{W,D_4}^{\mathrm{nn},\tilde{M}=2}(p)^2 \le \frac{50}{9} + 2(\frac{5}{3})^2 = \frac{100}{9}$ because $\sigma_2 \in [-2, 6]$. For \eqref{eq:hw2-d4-nn1}, the exact identities
+\begin{align}
+  H_{W,D_4}^{\mathrm{nn},\tilde{M}=1}(p)^2 - 1 &= 2\bigl(H_{W,D_4}^2(p) - 1\bigr) + \frac{2}{9}(\sigma_2 - 6)^2 \ge 0, \\
+  169 - 9 H_{W,D_4}^{\mathrm{nn},\tilde{M}=1}(p)^2 &= 20(4 - q_2) + \frac{16 - q_2^2}{2} + \frac{\sigma_1^2(28 - \sigma_1^2)}{2} + q_2 \sigma_1^2 + 2\left(\sum_{\mu=0}^3 a_\mu^2 - \sigma_2^2\right) \ge 0
+\end{align}
+establish $1 \le H_{W,D_4}^{\mathrm{nn},\tilde{M}=1}(p)^2 \le 169/9$ globally. Evaluating the stated momenta confirms sharpness of all extrema, strict monotonicity of $\rho(\kappa) = 1 - 2/(\sqrt{\kappa} + 1)$ yields \eqref{eq:chebyshev-ordering}, and $H(1/2) = 0$ gives the gap-collapse witness.
+\end{proof}
+
+\subsection{Head-to-Head Rough-Background Locality Comparison}
+
+To measure how this spectral compression performs away from the free limit, we compare $H_W^2$ (in coordinate-unit normalization $r = 1$, $M = 1$) and Neuberger's overlap sign function $\sgn(H_W) = H_W (H_W^2)^{-1/2}$ head-to-head on matched $3^4 = 81$-site periodic tori ($324 \times 324$ dense Hermitian matrices) for $D_4 / (3 D_4)$ and $\mathbb{Z}^4 / (3 \mathbb{Z}^4)$ across eight $\Ugrp(1)$ Gaussian link-noise amplitudes $\sigma \in [0, 0.40]$ \cite{pollard2026work}. At each amplitude we compute the exact spectrum of $H_W^2$ via dense eigendecomposition and evaluate the single-link Fr\'echet derivative of the overlap sign function,
+\begin{equation}
+  \Delta_{\mathrm{ov}}(x) = \left\|\frac{1}{2}\,\partial_{U(0, \delta_0)} \sgn(H_W)(x, 0)\right\|_F,
+  \label{eq:frechet-locality}
+\end{equation}
+where $\delta_0$ denotes the first positive nearest-neighbor link from the origin ($r_0 = (1, 1, 0, 0)$ on $D_4$ and $e_0 = (1, 0, 0, 0)$ on $\mathbb{Z}^4$), taking the maximum over sites at each BFS graph hop distance $d(x, 0)$ and extracting an effective short-distance decay length $\xi_{\mathrm{loc}} = (d_{\max} - 1) / \ln(\max_{d=1}\Delta_{\mathrm{ov}} / \max_{d=d_{\max}}\Delta_{\mathrm{ov}})$ in lattice hops. Because a $24$-neighbor $3^4$ torus has graph diameter $d_{\max} = 2$ on $D_4 / (3 D_4)$ versus $d_{\max} = 4$ on $\mathbb{Z}^4 / (3 \mathbb{Z}^4)$, Table~\ref{tab:hjl-head-to-head} should be read candidly as an effective short-distance locality comparison on matched $81$-site volumes rather than an asymptotic infinite-volume fit.
+
+\begin{table}[tb]
+\centering
+\caption{Head-to-head HJL Hermitian Wilson-Dirac spectrum and effective short-distance single-link Fr\'echet derivative decay $\xi_{\mathrm{loc}}$ (in graph hops, over torus diameter $d_{\max} = 2$ on $D_4$ vs $d_{\max} = 4$ on $\mathbb{Z}^4$) on matched $3^4 = 81$-site periodic tori ($r = 1$, $M = 1$) across $\Ugrp(1)$ rough-field amplitudes $\sigma$.}
+\label{tab:hjl-head-to-head}
+\footnotesize
+\begin{tabular}{@{}rrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{$D_4$ ($24$-neighbor, $d_{\max} = 2$)} & \multicolumn{4}{c}{$\mathbb{Z}^4$ ($8$-neighbor, $d_{\max} = 4$)} & \\
+\cmidrule(lr){2-5} \cmidrule(lr){6-9}
+$\sigma$ & $\max\|I{-}P\|$ & $\lambda_{\min}$ & $\kappa(H_W^2)$ & $\xi_{\mathrm{loc}}$ & $\max\|I{-}P\|$ & $\lambda_{\min}$ & $\kappa(H_W^2)$ & $\xi_{\mathrm{loc}}$ & $\kappa_{\mathbb{Z}^4}/\kappa_{D_4}$ \\
+\midrule
+$0.00$ & $0.000$ & $1.000$ & $1.938$ & $0.378$ & $0.000$ & $1.000$ & $28.000$ & $0.870$ & $14.45\times$ \\
+$0.02$ & $0.130$ & $0.979$ & $2.003$ & $0.378$ & $0.123$ & $0.966$ & $29.195$ & $0.870$ & $14.58\times$ \\
+$0.05$ & $0.338$ & $0.942$ & $2.124$ & $0.378$ & $0.360$ & $0.918$ & $30.955$ & $0.870$ & $14.58\times$ \\
+$0.10$ & $0.650$ & $0.886$ & $2.331$ & $0.378$ & $0.690$ & $0.835$ & $34.415$ & $0.871$ & $14.77\times$ \\
+$0.15$ & $0.866$ & $0.832$ & $2.577$ & $0.378$ & $0.926$ & $0.740$ & $40.081$ & $0.876$ & $15.55\times$ \\
+$0.20$ & $1.135$ & $0.758$ & $2.931$ & $0.379$ & $1.088$ & $0.710$ & $41.907$ & $0.877$ & $14.30\times$ \\
+$0.30$ & $1.696$ & $0.639$ & $3.798$ & $0.377$ & $1.549$ & $0.515$ & $58.409$ & $0.875$ & $15.38\times$ \\
+$0.40$ & $1.998$ & $0.476$ & $5.433$ & $0.385$ & $1.967$ & $0.344$ & $90.933$ & $0.890$ & $16.74\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[font=\scriptsize, scale=0.96, transform shape]
+  % ===== LEFT PANEL: H_W^2 spectral gap lambda_min vs roughness sigma =====
+  \begin{scope}[shift={(0,0)}]
+    \draw[twZincRule, very thin] (0,-0.22) rectangle (6.0,3.62);
+    \node[above, twZincInk, font=\scriptsize\bfseries] at (3.0,3.67) {(a) Overlap Gap $\lambda_{\min}(H_W^2)$ vs Roughness $\sigma$};
+
+    % Horizontal grid lines for y in [0.0, 1.1] mapped to [0.42, 3.36]
+    \foreach \val/\ypos in {0.2/0.955, 0.4/1.489, 0.6/2.024, 0.8/2.558, 1.0/3.093} {
+      \draw[twZincRule, dotted] (0.58,\ypos) -- (5.75,\ypos);
+      \node[left, twZinc, font=\tiny] at (0.55,\ypos) {\val};
+    }
+    % X axis ticks for sigma in [0.0, 0.4] mapped to [0.72, 5.52]
+    \foreach \sval/\xpos in {0.0/0.72, 0.1/1.92, 0.2/3.12, 0.3/4.32, 0.4/5.52} {
+      \draw[twZincRule, thin] (\xpos,0.42) -- (\xpos,0.51);
+      \node[below, twZinc, font=\tiny] at (\xpos,0.39) {\sval};
+    }
+    \draw[twZincInk, thin] (0.58,0.42) -- (5.75,0.42);
+    \draw[twZincInk, thin] (0.58,0.42) -- (0.58,3.42);
+    \node[twZincInk, font=\tiny] at (3.15,-0.04) {Link noise amplitude $\sigma$};
+
+    % D_4 curve (twEmerald)
+    \draw[twEmerald, very thick]
+      (0.72,3.093) -- (0.96,3.037) -- (1.32,2.938) -- (1.92,2.788) --
+      (2.52,2.644) -- (3.12,2.446) -- (4.32,2.128) -- (5.52,1.692);
+    \foreach \pt in {(0.72,3.093),(0.96,3.037),(1.32,2.938),(1.92,2.788),(2.52,2.644),(3.12,2.446),(4.32,2.128),(5.52,1.692)} {
+      \fill[twEmerald] \pt circle (0.058);
+    }
+
+    % Z^4 curve (twPink)
+    \draw[twPink, very thick, dashed]
+      (0.72,3.093) -- (0.96,3.002) -- (1.32,2.874) -- (1.92,2.652) --
+      (2.52,2.398) -- (3.12,2.318) -- (4.32,1.796) -- (5.52,1.340);
+    \foreach \pt in {(0.72,3.093),(0.96,3.002),(1.32,2.874),(1.92,2.652),(2.52,2.398),(3.12,2.318),(4.32,1.796),(5.52,1.340)} {
+      \fill[twPink] \pt circle (0.055);
+    }
+
+    % Clean flat legend and endpoint annotations
+    \node[above right, twEmerald, font=\tiny\bfseries] at (3.72,2.28) {$D_4$ ($\kappa = 5.4$)};
+    \node[below left, twPink, font=\tiny\bfseries] at (5.45,1.25) {$\mathbb{Z}^4$ ($\kappa = 90.9$)};
+    \draw[twEmerald, very thick] (0.92,1.02) -- (1.42,1.02);
+    \node[right, twZincInk, font=\tiny] at (1.47,1.02) {$D_4$ ($\xi_{\mathrm{loc}} \le 0.39$)};
+    \draw[twPink, very thick, dashed] (0.92,0.70) -- (1.42,0.70);
+    \node[right, twZincInk, font=\tiny] at (1.47,0.70) {$\mathbb{Z}^4$ ($\xi_{\mathrm{loc}} \approx 0.87$--$0.89$)};
+  \end{scope}
+
+  % ===== RIGHT PANEL: Two-step curvature contraction across 2 D_4 -> (1+i) D_4 -> D_4 =====
+  \begin{scope}[shift={(6.75,0)}]
+    \draw[twZincRule, very thin] (0,-0.22) rectangle (6.0,3.62);
+    \node[above, twZincInk, font=\scriptsize\bfseries] at (3.0,3.67) {(b) Curvature Contraction Across Refinement};
+
+    % Horizontal grid lines for ratio in [0.0, 1.0] mapped to [0.42, 3.18]
+    \foreach \val/\ypos in {0.25/1.11, 0.50/1.80, 0.75/2.49, 1.00/3.18} {
+      \draw[twZincRule, dotted] (0.65,\ypos) -- (5.65,\ypos);
+      \node[left, twZinc, font=\tiny] at (0.62,\ypos) {\val};
+    }
+    \draw[twZincInk, thin] (0.65,0.42) -- (5.65,0.42);
+    \draw[twZincInk, thin] (0.65,0.42) -- (0.65,3.42);
+    \node[twZincInk, font=\tiny] at (3.15,-0.04) {Refinement tower level};
+
+    % X levels: 2 D_4 (1.15), (1+i) D_4 (3.00), D_4 (4.85)
+    \foreach \lbl/\xpos in {$2D_4$/1.15, $(1{+}i)D_4$/3.00, $D_4$/4.85} {
+      \draw[twZincRule, thin] (\xpos,0.42) -- (\xpos,0.51);
+      \node[below, twZincInk, font=\tiny] at (\xpos,0.39) {\lbl};
+    }
+
+    % Ideal (1/2)^n reference curve (twZinc dotted)
+    \draw[twZinc, semithick, dotted] (1.15,3.18) -- (3.00,1.80) -- (4.85,1.11);
+
+    % Constant-curvature SU(2)/SU(5): 1.000 -> 0.5006 -> 0.2504 (twBlue)
+    \draw[twBlue, very thick] (1.15,3.18) -- (3.00,1.802) -- (4.85,1.111);
+    \foreach \pt in {(1.15,3.18),(3.00,1.802),(4.85,1.111)} {
+      \fill[twBlue] \pt circle (0.062);
+    }
+
+    % Non-Abelian SU(2) Q=2: 1.000 -> 0.4410 -> 0.2204 (twViolet)
+    \draw[twViolet, very thick] (1.15,3.18) -- (3.00,1.637) -- (4.85,1.028);
+    \foreach \pt in {(1.15,3.18),(3.00,1.637),(4.85,1.028)} {
+      \fill[twViolet] \pt circle (0.058);
+    }
+
+    % Non-Abelian SU(5) Q=1: 1.000 -> 0.4044 -> 0.2042 (twEmerald)
+    \draw[twEmerald, very thick] (1.15,3.18) -- (3.00,1.536) -- (4.85,0.984);
+    \foreach \pt in {(1.15,3.18),(3.00,1.536),(4.85,0.984)} {
+      \fill[twEmerald] \pt circle (0.058);
+    }
+
+    % Clean flat legend inside upper-right corner
+    \draw[twBlue, very thick] (3.20,3.02) -- (3.65,3.02);
+    \node[right, twZincInk, font=\tiny] at (3.70,3.02) {Const.\ ($Q=1,2$)};
+    \draw[twViolet, very thick] (3.20,2.70) -- (3.65,2.70);
+    \node[right, twZincInk, font=\tiny] at (3.70,2.70) {$\SU(2)$ ($\mu=0.08$)};
+    \draw[twEmerald, very thick] (3.20,2.38) -- (3.65,2.38);
+    \node[right, twZincInk, font=\tiny] at (3.70,2.38) {$\SU(5)$ ($\mu=0.08$)};
+
+    \node[right, twBlue, font=\tiny\bfseries] at (4.94,1.21) {$0.250$};
+    \node[right, twEmerald, font=\tiny\bfseries] at (4.94,0.88) {$0.204$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Spectral and curvature advantages of Hurwitz-refined $D_4$ geometry. Panel (a) plots the minimum eigenvalue $\lambda_{\min}(H_W^2)$ on matched $3^4 = 81$-site periodic tori across $\Ugrp(1)$ link-noise amplitudes $\sigma \in [0, 0.40]$ ($r = 1$, $M = 1$, Fr\'echet-derivative short-distance decay $\xi_{\mathrm{loc}}$ over $d_{\max} = 2$ on $D_4$ vs $d_{\max} = 4$ on $\mathbb{Z}^4$): $D_4$ preserves a larger gap ($0.476$ vs $0.344$ at $\sigma = 0.40$) and $16.7\times$ tighter condition number than $\mathbb{Z}^4$. Panel (b) plots the normalized maximum plaquette defect across $2 D_4 \to (1 + i) D_4 \to D_4$ for constant-curvature and non-Abelian modulated $\SU(2)$ and $\SU(5)$ instanton bundles.}
+\label{fig:hjl-and-contraction}
+\end{figure}
+
+Table~\ref{tab:hjl-head-to-head} and Figure~\ref{fig:hjl-and-contraction}(a) show that the free spectral advantage persists and widens under strong disorder. At every tested amplitude from $\sigma = 0$ to $\sigma = 0.40$ (where maximum plaquette defects reach $1.998$ on $D_4$ and $1.967$ on $\mathbb{Z}^4$), $D_4$ maintains a strictly larger spectral gap $\lambda_{\min}(H_W^2)$ ($0.476$ versus $0.344$ at $\sigma = 0.40$, a $1.38\times$ margin) and a $14.3\times$ to $16.7\times$ lower spectral condition number $\kappa(H_W^2)$ ($5.433$ versus $90.933$ at $\sigma = 0.40$). Across the short-distance torus radii ($d_{\max} = 2$ versus $d_{\max} = 4$), the effective Fr\'echet-derivative decay length stays at most $0.386$ hops on $D_4$ compared to $0.870$ to $0.890$ hops on $\mathbb{Z}^4$ (a $2.31\times$ factor), remaining $1.63\times$ to $1.64\times$ shorter ($0.545$ versus $0.890$ at $\sigma = 0.40$) even after rescaling hops to physical Euclidean edge lengths ($a_{\mathrm{nn}} = \sqrt{2}$ versus $1$).

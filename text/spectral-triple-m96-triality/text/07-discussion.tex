@@ -1,0 +1,36 @@
+\section{Discussion and Verification Summary}
+\label{sec:discussion}
+
+Both halves of this investigation separate genuine structural consequences of finite symmetries from hidden extra hypotheses. On the noncommutative-geometry side, dropping the standard generation-replication ansatz $I_3 \otimes \mathcal{A}_{32} \subset M_{96}(\mathbb{C})$ exposes a clean hierarchy of algebraic layers:
+\begin{enumerate}
+  \item Without inter-generation couplings or generation symmetry, the KO-dimension $6$ spectral-triple axioms permit three completely independent copies of the Standard Model gauge algebra ($\dim_{\mathbb{R}} = 72$), while generically coupling only two generations leaves $52$ real dimensions under linearized order-one testing and $48$ with left-handed weak covariance.
+  \item Even with generic connected quark and lepton Yukawa matrices and an invertible symmetric Majorana matrix, chirally asymmetric linearized order-one testing against $\{e_{\mathbb{C}1}, P_R\}$ inside the Pati-Salam ambient space locks $\mathbb{C}$ and $M_3(\mathbb{C})$ across generations while leaving the entire left-handed weak algebra $M_3(\mathbb{H}_L)$ untouched ($\dim_{\mathbb{R}} = 56$ unrestricted, $32$ diagonal), whereas dropping chiral asymmetry admits a $163$-dimensional vector-like counterexample.
+  \item Achieving the unique $24$-dimensional Standard Model algebra $I_3 \otimes \mathcal{A}_{\mathrm{SM}}$ (codimension $18{,}408$ in $M_{96}(\mathbb{C})$) follows from either connected Yukawas with chirally asymmetric order-one testing and left-handed weak flavor covariance (Route (a)) or irreducible $A_4 = 2T/\{\pm 1\}$ generation equivariance together with antiparticle-block identification, symplectic reality on particles, and single-generation Majorana order-one (Route (b)), since $S_3$ alone is reducible on $\mathbb{C}^3$ and leaves $28$ unrestricted dimensions under generic connected Yukawas and linearized order-one testing ($48$ under $S_3$-symmetric Yukawas).
+\end{enumerate}
+
+On the flavor-potential side, the same three-generation structure places an exact degree ceiling on symmetric scalar potentials. Because the invariant ring $\mathbb{R}[x_0, x_1, x_2]^{S_3}$ contains no $e_3^2$ monomial below degree $6$, every $S_3$-invariant potential of degree less than $6$ is strictly affine in $e_3$. Restricted to any fixed-$(T_1, T_2)$ triality circle, including the exact Koide circle $r = \sqrt{2}\mu$ ($Q = 2/3$), sub-sextic potentials either possess an exact flat Goldstone mode or lock every critical point onto a $2+1$ eigenvalue degeneracy, ruling out any strict (isolated) local minimum or nonzero tangential circle curvature at three distinct masses. Degree $6$ is therefore the unique minimal threshold for stabilizing three strictly distinct fermion masses under $S_3$ symmetry, realized explicitly by $V_6$ with positive-definite three-dimensional Hessian and strictly positive tangential curvature $\frac{9}{8} r^6 \sin^2(3\theta_*)$.
+
+\subsection{Formalization and Numerical Verification Summary}
+\label{sec:verification-summary}
+
+Every structural theorem in Sections~\ref{sec:single-generation} through~\ref{sec:degree-six} is formally proved symbolically over $\mathbb{C}$, $\mathbb{R}$, or $\mathbb{Q}$ in Lean~4.35.0 with zero \texttt{sorry} placeholders, zero custom axioms, and zero unverified reflection, while our deterministic Rust suite \cite{pollard2026work} independently exercises the explicit $96\times 96$ operators, exact rational sums, and analytic three-dimensional Hessians (Table~\ref{tab:audit-summary}).
+
+\begin{table}[htb]
+\centering
+\caption{Cross-verification summary pairing kernel-checked Lean~4 theorems with deterministic Rust matrix, rational, and analytic-Hessian audits \cite{pollard2026work}.}
+\label{tab:audit-summary}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}XlX@{}}
+\toprule
+Audit Component & Formal Theorem & Quantitative Rust Audit Bound \\
+\midrule
+Single-gen KO-dim 6 and unimodularity & Theorem~\ref{thm:single-gen} & Exact $\mathbb{Q}$ sums: $\sum T_3^2 = 2$, $\sum Y^2 = 10/3$, $\sin^2\theta_W = 3/8$, $6$-element $\mathbb{Z}_6$ kernel \\
+Three-gen $96\times 96$ KO-dim 6 operators & Theorem~\ref{thm:decoupled-and-weak} & $0.0$ residuals across decoupled, $2$-of-$3$, and connected $D_{96}(Y)$ \\
+Eleven non-replicated QR-SVD spectra & Theorems~\ref{thm:decoupled-and-weak} and~\ref{thm:generation-locking} & $\sigma_{\max}(\ker) \le 2.93\times 10^{-15}$, $\sigma_{\min}(\ker^\perp) \ge 0.5194$, gap $\ge 4.01\times 10^{14}$ \\
+Five triality circle identities & Theorem~\ref{thm:deg-lt-6} & Max invariant residual $\le 4.00\times 10^{-15}$, $2+1$ lock $\le 2.66\times 10^{-14}$ \\
+Eight degree-$2\dots 6$ Hessian audits & Theorems~\ref{thm:deg-lt-6} and~\ref{thm:deg-6-koide} & Degree-$6$ $V_6$: $\lambda_{\min} = 0.5311$ ($\theta_{\mathrm{lep}}$) and $0.6949$ ($\pi/6$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Two substantive physical problems remain open beyond these finite-dimensional algebraic results: deriving the number of generations $N_g = 3$ and the irreducible $A_4$ or CKM covariance condition from a dynamical principle, and determining which microscopic mechanism selects the Koide relation $Q = 2/3$ and the charged-lepton angle $\theta_{\mathrm{lep}} \approx 0.22222\text{ rad}$ on the degree-$6$ landscape (neither of which is derived dynamically here).

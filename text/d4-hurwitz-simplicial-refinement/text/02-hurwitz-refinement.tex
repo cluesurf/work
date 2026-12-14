@@ -1,0 +1,221 @@
+\section{Hurwitz Self-Dual Refinement}
+\label{sec:hurwitz-refinement}
+
+A four-dimensional lattice supports isotropic multiscale blocking only when its refinement map preserves both the underlying Bravais group and the spherical design order of its minimal shell. On the hypercubic lattice $\mathbb{Z}^4$, coordinate doubling $x \mapsto 2x$ keeps the axes intact because nearest neighbors point along $\pm e_\mu$. On the four-dimensional checkerboard lattice
+\begin{equation}
+  D_4 = \bigl\{\, v \in \mathbb{Z}^4 \;\big|\; v_0 + v_1 + v_2 + v_3 \equiv 0 \pmod{2} \,\bigr\},
+  \label{eq:d4-def}
+\end{equation}
+single-axis refinement immediately fails because every link crossing a coordinate slab couples to a transverse axis. Identifying $\mathbb{R}^4$ with Hamilton's quaternions $\mathbb{H}$ via $(v_0, v_1, v_2, v_3) \mapsto v_0 + v_1 i + v_2 j + v_3 k$ resolves this obstruction through left multiplication by the Hurwitz prime $\pi_2 = 1 + i$ of norm $N(\pi_2) = 2$ \cite{hurwitz1896,conway1999}.
+
+\subsection{The Refinement Tower \texorpdfstring{$2 D_4 \subset (1 + i) D_4 \subset D_4$}{2 D4 inside (1+i) D4 inside D4}}
+
+Left multiplication by $\pi_2 = 1 + i$ acts on $\mathbb{Z}^4$ through the integer block matrix
+\begin{equation}
+  M_{\pi_2} =
+  \begin{pmatrix}
+    1 & -1 & 0 & 0 \\
+    1 &  1 & 0 & 0 \\
+    0 &  0 & 1 & -1 \\
+    0 &  0 & 1 & 1
+  \end{pmatrix},
+  \qquad
+  M_{\pi_2}^\top M_{\pi_2} = 2 I_4,
+  \qquad
+  \det M_{\pi_2} = 4.
+  \label{eq:mpi2-def}
+\end{equation}
+Its square factors into scalar doubling times the signed-permutation matrix $M_i$ representing left multiplication by $i$, namely
+\begin{equation}
+  M_{\pi_2}^2 = 2 M_i,
+  \qquad
+  M_i =
+  \begin{pmatrix}
+    0 & -1 & 0 & 0 \\
+    1 &  0 & 0 & 0 \\
+    0 &  0 & 0 & -1 \\
+    0 &  0 & 1 & 0
+  \end{pmatrix} \in W(D_4).
+  \label{eq:mpi2-sq}
+\end{equation}
+Because $M_{\pi_2} / \sqrt{2} \in \SO(4)$, $M_{\pi_2}$ is a strict similarity with uniform scale factor $\sqrt{2}$, so the image $(1 + i) D_4$ coincides with the doubled dual lattice $2 D_4^* = 2\mathcal{H}$ of uniform-parity integer vectors, producing a canonical two-step isotropic refinement tower.
+
+\begin{theorem}[Hurwitz $(1 + i)$ self-dual refinement]
+\label{thm:hurwitz-refinement}
+Let $M_{\pi_2}$ be defined by \eqref{eq:mpi2-def} and let $R_{24} = \{ \pm e_\mu \pm e_\nu \mid 0 \le \mu < \nu \le 3 \}$ be the $24$ minimal roots of $D_4$.
+\begin{enumerate}
+  \item Over any commutative ring $R$ and every $v \in R^4$, $\|M_{\pi_2} v\|^2 = 2 \|v\|^2$.
+  \item For every $x \in D_4$, membership in the sublattice $M_{\pi_2} D_4$ is equivalent both to uniform coordinate parity $x_0 \equiv x_1 \equiv x_2 \equiv x_3 \pmod 2$ and to the vanishing of the linear homomorphism
+  \begin{equation}
+    \phi(x) = \bigl((x_0 + x_1) \bmod 2,\; (x_1 + x_3) \bmod 2\bigr) \in (\mathbb{Z}/2\mathbb{Z})^2.
+    \label{eq:coset-map}
+  \end{equation}
+  The four lattice vectors $c_0 = (0,0,0,0)$, $c_1 = (1,0,1,0)$, $c_2 = (0,1,1,0)$, and $c_3 = (1,1,0,0)$ all lie in $D_4$ and map bijectively onto $(\mathbb{Z}/2\mathbb{Z})^2$, yielding exact index $[D_4 : \pi_2 D_4] = 4$ and a unique coset decomposition $x = c_r + M_{\pi_2} y$ ($y \in D_4$) for every $x \in D_4$.
+  \item Under two steps, $M_{\pi_2}^2 D_4 = 2 D_4$ with exact index $[D_4 : 2 D_4] = 16$, witnessed by an explicit $16$-element bijection onto $(\mathbb{Z}/2\mathbb{Z})^4$.
+  \item The $24$ coarse minimal vectors $\pi_2 R_{24}$ have squared norm $4$ and preserve exact quadratic and quartic $\Orth(4)$ isotropy over every commutative ring $R$ and every $k \in R^4$:
+  \begin{equation}
+    \sum_{w \in \pi_2 R_{24}} (w \cdot k)^2 = 24 \sum_{\mu=0}^{3} k_\mu^2,
+    \qquad
+    \sum_{w \in \pi_2 R_{24}} (w \cdot k)^4 = 48 \left( \sum_{\mu=0}^{3} k_\mu^2 \right)^{\!2}.
+    \label{eq:pi2-moments}
+  \end{equation}
+  Rescaling by the orthogonal similarity $Q_{\pi_2} = M_{\pi_2} / \sqrt{2}$ yields
+  \begin{equation}
+    \sum_{v \in R_{24}} \bigl((Q_{\pi_2} v) \cdot k\bigr)^4 = 12 \left( \sum_{\mu=0}^{3} k_\mu^2 \right)^{\!2} = \sum_{v \in R_{24}} (v \cdot k)^4
+    \label{eq:qpi2-invariance}
+  \end{equation}
+  identically for every $k \in \mathbb{R}^4$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Direct expansion verifies $M_{\pi_2}^\top M_{\pi_2} = 2 I_4$, $\det M_{\pi_2} = 4$, and $\|M_{\pi_2} v\|^2 = 2\|v\|^2$. Writing $w = M_{\pi_2} y$ gives $2 y = M_{\pi_2}^\top w$, so $y \in \mathbb{Z}^4$ holds if and only if $w_0 \equiv w_1 \pmod 2$ and $w_2 \equiv w_3 \pmod 2$, while $y_0 + y_1 + y_2 + y_3 = w_1 + w_3$ is even if and only if $w_1 \equiv w_3 \pmod 2$. Together with $w \in D_4$, this reduces to uniform mod-$2$ parity and $\phi(w) = (0, 0)$. Evaluating $\phi$ on $\{c_0, c_1, c_2, c_3\}$ hits all four elements of $(\mathbb{Z}/2\mathbb{Z})^2$ bijectively, proving uniqueness of the coset decomposition. For two steps, $M_i$ preserves $D_4$ bijectively ($M_i^\top M_i = I_4$), so $M_{\pi_2}^2 D_4 = 2 M_i D_4 = 2 D_4$, whose kernel characterization $x_\mu$ even and $(x_0 + x_1 + x_2 + x_3)/2$ even yields index $16$. Finally, setting $k' = M_{\pi_2}^\top k$ satisfies $\|k'\|^2 = 2 \|k\|^2$ and $(M_{\pi_2} v) \cdot k = v \cdot k'$. Substituting into the $D_4$ spherical $5$-design identities $\sum_{v \in R_{24}} (v \cdot k')^2 = 12 \|k'\|^2$ and $\sum_{v \in R_{24}} (v \cdot k')^4 = 12 (\|k'\|^2)^2$ produces \eqref{eq:pi2-moments} and \eqref{eq:qpi2-invariance}.
+\end{proof}
+
+Each $(1 + i)$ step refines lattice spacing by $1/\sqrt{2}$ and multiplies site density by $4$ rather than $16$, providing an intermediate scale between $D_4$ and $2 D_4$ without breaking fourth-order rotational symmetry. In lattice field theory, this intermediate self-dual scale lowers the discretization step of renormalization-group blocking and gauge-field interpolation while retaining the $O(a^4)$ lattice-artifact cancellation of the $24$-cell stencil \cite{celmaster1982}.
+
+\subsection{Coordinate-Slab Obstruction Against Rectangular Refinement}
+
+Why can one not refine $D_4$ along a single coordinate axis, as in rectangular bisection or trisection on $\mathbb{Z}^4$? The obstruction is combinatorial and exact: $D_4$ contains no purely axial nearest-neighbor vectors.
+
+\begin{theorem}[Coordinate-slab cross-coupling obstruction]
+\label{thm:slab-obstruction}
+For any coordinate-axis slab $x_0 = \mathrm{const}$ in $\mathbb{R}^4$, the following hold.
+\begin{enumerate}
+  \item Every vector $v \in D_4$ with $\|v\|^2 = 2$ and $v_0 \ne 0$ satisfies $|v_0| = 1$ and $v_1^2 + v_2^2 + v_3^2 = 1$. Across the $24$-root shell $R_{24}$, exactly $12$ roots cross $x_0 = \mathrm{const}$ and all $12/12$ ($100\%$) displace a transverse coordinate by $\pm 1$. By contrast, both slab-crossing neighbors $\pm e_0$ of $\mathbb{Z}^4$ ($2/2$) have zero transverse displacement.
+  \item Rescaling the $x_0$ axis by an integer factor $s$ through $\diag(s, 1, 1, 1)$ produces directional moments
+  \begin{equation}
+    \sum_{v \in R_{24}} (s v_0)^2 = 12 s^2,
+    \qquad
+    \sum_{v \in R_{24}} v_1^2 = 12,
+    \label{eq:rect-anisotropy}
+  \end{equation}
+  so even rank-$2$ $\Orth(4)$ isotropy holds if and only if $s^2 = 1$. For single-axis trisection ($s = 3$), the quadratic moments split as $108 \ne 12$ and the quartic axial moments split as $972 \ne 12$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+If $v \in D_4$ satisfies $\sum_{\mu=0}^3 v_\mu^2 = 2$ and $v_0 \ne 0$, then $v_0^2 \le 2$ forces $v_0 = \pm 1$, hence $v_0^2 = 1$ and $v_1^2 + v_2^2 + v_3^2 = 1$. Direct enumeration over $R_{24}$ confirms $12$ in-slab and $12$ slab-crossing roots, all with unit transverse shift, whereas $\mathbb{Z}^4$ has two axial crossing steps $\pm e_0$ with zero transverse shift. Factoring $s^2$ from the $v_0^2$ sum gives $\sum_{v \in R_{24}} (s v_0)^2 = 12 s^2$, matching $\sum_{v \in R_{24}} v_1^2 = 12$ if and only if $s^2 = 1$, and evaluating $s = 3$ yields $12 \cdot 9 = 108$ and $12 \cdot 81 = 972$.
+\end{proof}
+
+\subsection{Octahedral Two-Hop Diamonds and \texorpdfstring{$16$}{16}-Cell Subdivision}
+
+Passing from coarse sites $\Lambda_c = (1 + i) D_4$ to fine sites $\Lambda_f = D_4$ inserts the three nontrivial cosets $c_1, c_2, c_3$ of $D_4 / (1 + i) D_4$. Geometrically, these inserted sites are precisely the barycenters of the coarse Delaunay $16$-cells $\beta_4$ tiling $\Lambda_c$.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[font=\scriptsize, scale=0.96, transform shape]
+  % ===== LEFT PANEL: 6-path (1+i) octahedral diamond decomposition =====
+  \begin{scope}[shift={(0,0)}]
+    \draw[twZincRule, very thin] (-0.3,-2.05) rectangle (6.15,2.25);
+    \node[above, twZincInk, font=\scriptsize\bfseries] at (2.92,2.30) {(a) Six Orthogonal Two-Hop $(1+i)$ Paths};
+
+    % Coarse endpoints 0 and w = pi_2 v
+    \coordinate (O) at (0.55,0.10);
+    \coordinate (W) at (5.30,0.10);
+
+    % 6 fine intermediate vertices in 3 coset pairs (octahedron cross-section)
+    \coordinate (C1a) at (2.92,1.55);
+    \coordinate (C1b) at (2.92,-1.35);
+    \coordinate (C2a) at (2.22,0.85);
+    \coordinate (C2b) at (3.62,-0.65);
+    \coordinate (C3a) at (3.62,0.85);
+    \coordinate (C3b) at (2.22,-0.65);
+
+    % Coarse edge w (dashed)
+    \draw[twZinc, thick, dashed] (O) -- (W);
+    \node[twZinc, fill=white, inner sep=1.2pt] at (2.92,0.10) {$w \in \pi_2 R_{24}$ ($\|w\|^2=4$)};
+
+    % 3 orthogonal diamonds colored by nontrivial coset
+    \draw[twViolet, thick] (O) -- (C1a) -- (W);
+    \draw[twViolet, thick] (O) -- (C1b) -- (W);
+    \draw[twBlue, thick] (O) -- (C2a) -- (W);
+    \draw[twBlue, thick] (O) -- (C2b) -- (W);
+    \draw[twEmerald, thick] (O) -- (C3a) -- (W);
+    \draw[twEmerald, thick] (O) -- (C3b) -- (W);
+
+    % Nodes
+    \fill[twZincInk] (O) circle (0.085);
+    \fill[twZincInk] (W) circle (0.085);
+    \node[below left, twZincInk] at (0.65,-0.02) {$0$};
+    \node[below right, twZincInk] at (5.20,-0.02) {$w$};
+
+    \fill[twViolet] (C1a) circle (0.075);
+    \fill[twViolet] (C1b) circle (0.075);
+    \fill[twBlue] (C2a) circle (0.075);
+    \fill[twBlue] (C2b) circle (0.075);
+    \fill[twEmerald] (C3a) circle (0.075);
+    \fill[twEmerald] (C3b) circle (0.075);
+
+    \node[above, twViolet, fill=white, inner sep=0.7pt] at (2.92,1.64) {$c_1$ ($2$ paths)};
+    \node[below, twViolet, fill=white, inner sep=0.7pt] at (2.92,-1.44) {$c_1$};
+    \node[above left, twBlue, fill=white, inner sep=0.7pt] at (2.17,0.89) {$c_2$};
+    \node[below right, twBlue, fill=white, inner sep=0.7pt] at (3.67,-0.69) {$c_2$};
+    \node[above right, twEmerald, fill=white, inner sep=0.7pt] at (3.67,0.89) {$c_3$};
+    \node[below left, twEmerald, fill=white, inner sep=0.7pt] at (2.17,-0.69) {$c_3$};
+
+    \node[twZinc, font=\tiny] at (2.92,-1.84) {$r_1 + r_2 = w,\; r_1 \cdot r_2 = 0,\; 2+2+2 = 6$ paths};
+  \end{scope}
+
+  % ===== RIGHT PANEL: Adjacent 16-cell centers sharing regular coarse tetrahedron =====
+  \begin{scope}[shift={(6.85,0)}]
+    \draw[twZincRule, very thin] (-0.3,-2.05) rectangle (6.15,2.25);
+    \node[above, twZincInk, font=\scriptsize\bfseries] at (2.92,2.30) {(b) Shared Coarse Tetrahedron $T(c, c')$};
+
+    \coordinate (C) at (0.70,0.10);
+    \coordinate (Cp) at (5.15,0.10);
+
+    % 4 shared coarse vertices forming regular tetrahedron
+    \coordinate (X0) at (2.92,1.55);
+    \coordinate (X1) at (2.92,-1.35);
+    \coordinate (X2) at (2.15,0.45);
+    \coordinate (X3) at (3.70,-0.25);
+
+    % Tetrahedron coarse edges (all norm^2 = 4)
+    \draw[twZincRule, semithick] (X0) -- (X1);
+    \draw[twZincRule, semithick] (X0) -- (X2) -- (X1) -- (X3) -- (X0);
+    \draw[twZincRule, semithick] (X2) -- (X3);
+
+    % Fine spoke links c -> x_m and x_m -> c'
+    \foreach \v in {X0, X1, X2, X3} {
+      \draw[twBlue, thick] (C) -- (\v);
+      \draw[twEmerald, thick] (\v) -- (Cp);
+    }
+
+    % Type II facet-dual fine link c -> c'
+    \draw[twPink, very thick, -{Stealth[length=4.5pt]}] (C) -- (Cp);
+    \node[twPink, fill=white, inner sep=1pt, font=\tiny\bfseries] at (2.92,0.14) {$U_f(c, c')$};
+
+    \fill[twViolet] (C) circle (0.09);
+    \fill[twViolet] (Cp) circle (0.09);
+    \node[left, twViolet, font=\scriptsize\bfseries] at (0.58,0.10) {$c$};
+    \node[right, twViolet, font=\scriptsize\bfseries] at (5.27,0.10) {$c'$};
+
+    \foreach \v/\lbl/\pos in {X0/$x_0$/above, X1/$x_1$/below, X2/$x_2$/above left, X3/$x_3$/below right} {
+      \fill[twZincInk] (\v) circle (0.07);
+      \node[\pos, twZincInk, font=\tiny] at (\v) {\lbl};
+    }
+
+    \node[twZinc, font=\tiny] at (2.92,-1.84) {4 spoke-pair paths $U_f(c,x_m)U_f(x_m,c') \mapsto U_f(c,c')$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Combinatorial structure of the Hurwitz $(1+i)$ refinement $(1+i)D_4 \subset D_4$. Panel (a) shows the six orthogonal fine two-hop paths joining $0$ to any coarse root $w \in \pi_2 R_{24}$, partitioning $2+2+2$ across the three nontrivial cosets $c_1, c_2, c_3$. Panel (b) shows two adjacent fine $16$-cell barycenters $c, c'$ linked by a facet-dual edge $U_f(c, c')$ determined by the Karcher mean over the four vertices $x_0, \dots, x_3$ of their shared coarse tetrahedron $T(c, c')$.}
+\label{fig:hurwitz-diamonds}
+\end{figure}
+
+\begin{theorem}[Six-path octahedral diamonds, $16$-cell subdivision, and $\partial^2 = 0$]
+\label{thm:diamonds-and-16cell}
+For the refinement $\Lambda_c = (1 + i) D_4 \subset D_4 = \Lambda_f$:
+\begin{enumerate}
+  \item Every coarse minimal vector $w \in \pi_2 R_{24}$ admits exactly $6$ ordered fine two-hop decompositions $r_1 + r_2 = w$ with $r_1, r_2 \in R_{24}$. Every such pair is strictly orthogonal ($r_1 \cdot r_2 = 0$), never enters coset $0$, and splits exactly $2 + 2 + 2$ across the three nontrivial cosets of $D_4 / (1 + i) D_4$, forming three orthogonal norm-$2$ diamonds whose midpoints span a regular octahedron around $w / 2$.
+  \item Every fine center $c \in D_4 \setminus (1 + i) D_4$ is surrounded by exactly $8$ coarse vertices forming a regular Delaunay $16$-cell $\beta_4$ with boundary $f$-vector $(8, 24, 32, 16)$ ($\chi(\partial\beta_4) = 0$) and $16$ adjacent fine centers $c' = c + r \in D_4 \setminus (1 + i) D_4$. Coning $\beta_4$ from $c$ subdivides $\beta_4$ into $16$ oriented $4$-simplices $\Delta^4$ with closed $f$-vector $(9, 32, 56, 48, 16)$ and Euler characteristic $\chi = 1$.
+  \item Every pair of adjacent fine centers $c, c'$ shares exactly $4$ coarse vertices forming a regular coarse tetrahedron $T(c, c')$ with all six pairwise squared edge lengths equal to $4$.
+  \item On each oriented $4$-simplex $\Delta^4$, the explicit signed integer coboundary matrices $\delta_k$ and dual boundary matrices $\partial_k = \delta_k^\top$ satisfy $\delta_1 \delta_0 = 0$, $\delta_2 \delta_1 = 0$, $\delta_3 \delta_2 = 0$ and $\partial_0 \partial_1 = 0$, $\partial_1 \partial_2 = 0$, $\partial_2 \partial_3 = 0$ identically over $\mathbb{Z}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Exhaustive kernel-checked enumeration over all $24$ coarse roots $w \in \pi_2 R_{24}$ and all $24^2$ pairs $(r_1, r_2) \in R_{24}^2$ certifies exact multiplicity $6$, orthogonality $r_1 \cdot r_2 = 0$ (forced algebraically by $4 = \|r_1 + r_2\|^2 = 2 + 2 + 2 r_1 \cdot r_2$), and the $2 + 2 + 2$ coset split. Across all three nontrivial coset representatives $c_1 = (1, 0, 1, 0)$, $c_2 = (0, 1, 1, 0)$, and $c_3 = (1, 1, 0, 0)$, direct enumeration over $c_k + R_{24}$ constructively counts $8$ coarse vertices, $24$ coarse edges ($\|x_a - x_b\|^2 = 4$), $32$ coarse triangles, $16$ coarse tetrahedra, and $16$ adjacent fine centers, with every adjacent pair intersecting the coarse neighborhood in $4$ vertices at pairwise squared distance $4$. By $(1 + i) D_4$ translation invariance (and $W(D_4)$ transitivity across cosets $c_1, c_2, c_3$), the same regular $16$-cell geometry holds at every fine center $c \in D_4 \setminus (1 + i) D_4$. The Euler characteristic identities $8 - 24 + 32 - 16 = 0$ and $9 - 32 + 56 - 48 + 16 = 1$ follow from these constructive counts, and dual boundary nilpotency follows by transposition from $\delta_{k+1}\delta_k = 0$ on $\Delta^4$.
+\end{proof}
+
+Notice a geometric distinction specific to four dimensions: the orthogonal complement of a coarse root $w$ is three-dimensional, so the intermediate fine vertices of $w$ form a $6$-vertex regular octahedron ($3$ orthogonal diamonds across the $3$ nontrivial cosets, Figure~\ref{fig:hurwitz-diamonds}(a)) rather than a $4$-vertex square. Simultaneously, every fine link of $D_4$ falls into one of two disjoint geometric classes: $8$ spoke links per fine center connecting $c$ to the vertices of its coarse $16$-cell, and $16$ facet-dual links connecting $c$ to adjacent centers $c'$ through the $16$ shared coarse tetrahedra $T(c, c')$ (Figure~\ref{fig:hurwitz-diamonds}(b)), accounting for all $8 + 16 = 24$ nearest neighbors of every fine site.

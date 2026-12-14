@@ -227,21 +227,22 @@ private theorem spinU_mul_spinUdag_entry (k : ℕ) (i j : Fin (k + 1)) :
     rw [Finset.sum_eq_single prev]
     · simp only [spinU, spinUdag, Matrix.of_apply, hPrevVal]
       have hiEq : i.val = i.val - 1 + 1 := by omega
-      simp only [hiEq, ↓reduceIte]
       by_cases hij : i = j
       · subst hij
         simp only [↓reduceIte]
         have hSub : k - (i.val - 1) = k + 1 - i.val := by omega
-        rw [hSub, ← Complex.ofReal_mul, Real.mul_self_sqrt (Nat.cast_nonneg _)]
         have hNat : (i.val - 1 + 1) * (k + 1 - i.val) = i.val * (k + 1 - i.val) := by
           rw [← hiEq]
-        rw [hNat]
+        split_ifs
+        rw [hSub, ← Complex.ofReal_mul, Real.mul_self_sqrt (Nat.cast_nonneg _), hNat]
       · have hjNe : j.val ≠ i.val - 1 + 1 := by
           intro hEq
           apply hij
           ext
           omega
-        simp only [hjNe, hij, ↓reduceIte, mul_zero]
+        simp only [hij, ↓reduceIte]
+        split_ifs
+        simp
     · intro l _ hl
       simp only [spinU, Matrix.of_apply]
       have hne : i.val ≠ l.val + 1 := by
@@ -380,6 +381,18 @@ theorem spin_nilpotent (k : ℕ) : (spinU k) ^ (k + 1) = 0 := by
   rw [Matrix.zero_apply]
   exact spinU_pow_support k (k + 1) i j (by omega)
 
+/-- Exact conjugate nilpotency `(U†)^{2S+1} = 0` for every finite spin `S = k / 2`. -/
+-- [helper]
+theorem spinUdag_nilpotent (k : ℕ) : (spinUdag k) ^ (k + 1) = 0 := by
+  have hPowDag : ∀ n : ℕ, (spinUdag k) ^ n = ((spinU k) ^ n)ᴴ := by
+    intro n
+    induction n with
+    | zero =>
+      rw [pow_zero, pow_zero, Matrix.conjTranspose_one]
+    | succ m ih =>
+      rw [pow_succ', pow_succ, Matrix.conjTranspose_mul, spinU_conjTranspose, ih]
+  rw [hPowDag, spin_nilpotent k, Matrix.conjTranspose_zero]
+
 /-- `D_4` triangular plaquette operator `P_△ = U_{12} ⊗ U_{23} ⊗ U_{31}` for spin `S = k / 2`. -/
 noncomputable def u1TriPlaq (k : ℕ) :
     Matrix (Fin (k + 1) × Fin (k + 1) × Fin (k + 1))
@@ -462,15 +475,14 @@ private theorem phaseC_zero : phaseC 0 = 1 := by
 -- [helper]
 theorem u1TriGaugeUni_mul_neg (k : ℕ) (v : Fin 3) (θ : ℝ) :
     u1TriGaugeUni k v θ * u1TriGaugeUni k v (-θ) = 1 := by
+  have hPair : ∀ a : ℝ, phaseC (θ * a) * phaseC (-θ * a) = 1 := by
+    intro a
+    rw [phaseC_mul_phaseC, show θ * a + -θ * a = 0 by ring, phaseC_zero]
   ext s t
   fin_cases v <;>
     simp only [u1TriGaugeUni, Matrix.diagonal_mul_diagonal, Matrix.diagonal_apply, Matrix.one_apply] <;>
-    by_cases hst : s = t
-  all_goals first
-    | (subst hst; simp only [↓reduceIte]; rw [phaseC_mul_phaseC];
-        have hZ : ∀ a : ℝ, θ * a + -θ * a = 0 := fun a => by ring
-        rw [hZ, phaseC_zero])
-    | simp [hst]
+    split_ifs <;>
+    first | rfl | exact hPair _
 
 /-- Exact continuous finite-angle `U(1)` gauge invariance `V_v(θ) P_△ V_v(-θ) = P_△` for ALL
     `θ ∈ ℝ`, ALL vertices `v ∈ Fin 3`, and ALL finite link dimensions `d = k + 1`. -/
@@ -509,6 +521,7 @@ theorem thm_dqld_u1_spin_s_qlm_algebra_and_d4_triangle_gauss_invariance :
       spinE k * spinE k + (1 / 2 : ℂ) • (spinU k * spinUdag k + spinUdag k * spinU k) =
         (((k : ℂ) / 2) * ((k : ℂ) / 2 + 1)) • (1 : Matrix (Fin (k + 1)) (Fin (k + 1)) ℂ) ∧
       (spinU k) ^ (k + 1) = 0 ∧
+      (spinUdag k) ^ (k + 1) = 0 ∧
       (∀ v : Fin 3, matComm (u1TriGauss k v) (u1TriPlaq k) = 0) ∧
       (∀ v : Fin 3, matComm (u1TriGauss k v) (u1TriPlaq k)ᴴ = 0) ∧
       (∀ (v : Fin 3) (θ : ℝ),
@@ -518,7 +531,8 @@ theorem thm_dqld_u1_spin_s_qlm_algebra_and_d4_triangle_gauss_invariance :
      spinU 2 ⟨1, by omega⟩ ⟨0, by omega⟩ = (Real.sqrt 2 : ℂ) ∧
      spinU 2 ⟨2, by omega⟩ ⟨1, by omega⟩ = (Real.sqrt 2 : ℂ)) := by
   refine ⟨fun k => ⟨spin_comm_E_U k, spin_comm_E_Udag k, spin_comm_U_Udag k,
-    spin_casimir k, spin_nilpotent k, u1TriGauss_comm_plaq k, u1TriGauss_comm_plaq_dag k,
+    spin_casimir k, spin_nilpotent k, spinUdag_nilpotent k, u1TriGauss_comm_plaq k,
+    u1TriGauss_comm_plaq_dag k,
     fun v θ => ⟨u1TriGaugeUni_mul_neg k v θ, u1TriGaugeUni_conj_plaq k v θ⟩⟩, ?_⟩
   refine ⟨?_, ?_, ?_⟩
   · simp [spinU]
@@ -526,52 +540,6 @@ theorem thm_dqld_u1_spin_s_qlm_algebra_and_d4_triangle_gauss_invariance :
   · simp [spinU]; norm_num
 
 /-! ## Section 2: Exact `SU(3)` Fundamental-Rishon (`dim = 20`) Algebra and `D_4` Gauss Law -/
-
-/-- Exact `3 × 3` Gell-Mann fundamental generators `T^a = λ^a / 2` (`a ∈ Fin 8`) over `ℂ`. -/
-noncomputable def su3Gen (a : Fin 8) : Matrix (Fin 3) (Fin 3) ℂ :=
-  Matrix.of fun i j =>
-    match a.val, i.val, j.val with
-    | 0, 0, 1 => (1 / 2 : ℂ)
-    | 0, 1, 0 => (1 / 2 : ℂ)
-    | 1, 0, 1 => -(Complex.I / 2)
-    | 1, 1, 0 => Complex.I / 2
-    | 2, 0, 0 => (1 / 2 : ℂ)
-    | 2, 1, 1 => -(1 / 2 : ℂ)
-    | 3, 0, 2 => (1 / 2 : ℂ)
-    | 3, 2, 0 => (1 / 2 : ℂ)
-    | 4, 0, 2 => -(Complex.I / 2)
-    | 4, 2, 0 => Complex.I / 2
-    | 5, 1, 2 => (1 / 2 : ℂ)
-    | 5, 2, 1 => (1 / 2 : ℂ)
-    | 6, 1, 2 => -(Complex.I / 2)
-    | 6, 2, 1 => Complex.I / 2
-    | 7, 0, 0 => (1 / (2 * Real.sqrt 3) : ℝ)
-    | 7, 1, 1 => (1 / (2 * Real.sqrt 3) : ℝ)
-    | 7, 2, 2 => -(1 / Real.sqrt 3 : ℝ)
-    | _, _, _ => 0
-
-/-- Exact totally antisymmetric `SU(3)` structure constants `f^{abc}` (`a, b, c ∈ Fin 8`). -/
-noncomputable def su3F (a b c : Fin 8) : ℝ :=
-  match a.val, b.val, c.val with
-  | 0, 1, 2 | 1, 2, 0 | 2, 0, 1 => 1
-  | 0, 2, 1 | 2, 1, 0 | 1, 0, 2 => -1
-  | 0, 3, 6 | 3, 6, 0 | 6, 0, 3 => 1 / 2
-  | 0, 6, 3 | 6, 3, 0 | 3, 0, 6 => -(1 / 2)
-  | 0, 4, 5 | 4, 5, 0 | 5, 0, 4 => -(1 / 2)
-  | 0, 5, 4 | 5, 4, 0 | 4, 0, 5 => 1 / 2
-  | 1, 3, 5 | 3, 5, 1 | 5, 1, 3 => 1 / 2
-  | 1, 5, 3 | 5, 3, 1 | 3, 1, 5 => -(1 / 2)
-  | 1, 4, 6 | 4, 6, 1 | 6, 1, 4 => 1 / 2
-  | 1, 6, 4 | 6, 4, 1 | 4, 1, 6 => -(1 / 2)
-  | 2, 3, 4 | 3, 4, 2 | 4, 2, 3 => 1 / 2
-  | 2, 4, 3 | 4, 3, 2 | 3, 2, 4 => -(1 / 2)
-  | 2, 5, 6 | 5, 6, 2 | 6, 2, 5 => -(1 / 2)
-  | 2, 6, 5 | 6, 5, 2 | 5, 2, 6 => 1 / 2
-  | 3, 4, 7 | 4, 7, 3 | 7, 3, 4 => Real.sqrt 3 / 2
-  | 3, 7, 4 | 7, 4, 3 | 4, 3, 7 => -(Real.sqrt 3 / 2)
-  | 5, 6, 7 | 6, 7, 5 | 7, 5, 6 => Real.sqrt 3 / 2
-  | 5, 7, 6 | 7, 6, 5 | 6, 5, 7 => -(Real.sqrt 3 / 2)
-  | _, _, _ => 0
 
 private theorem sqrt3_sq_complex : ((Real.sqrt 3 : ℝ) : ℂ) * ((Real.sqrt 3 : ℝ) : ℂ) = 3 := by
   rw [← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]
@@ -583,60 +551,223 @@ private theorem sqrt3_ne_zero_complex : ((Real.sqrt 3 : ℝ) : ℂ) ≠ 0 := by
   rw [h, zero_mul] at h3
   norm_num at h3
 
+/-- Exact integer arithmetic in `ℤ[i, √3]` represented as `(a, b, c, d) ↦ a + b i + c √3 + d i √3`. -/
+abbrev Z12Int : Type := ℤ × ℤ × ℤ × ℤ
+
+private def z12Add (x y : Z12Int) : Z12Int :=
+  (x.1 + y.1, x.2.1 + y.2.1, x.2.2.1 + y.2.2.1, x.2.2.2 + y.2.2.2)
+
+private def z12Sub (x y : Z12Int) : Z12Int :=
+  (x.1 - y.1, x.2.1 - y.2.1, x.2.2.1 - y.2.2.1, x.2.2.2 - y.2.2.2)
+
+private def z12Conj (x : Z12Int) : Z12Int :=
+  (x.1, -x.2.1, x.2.2.1, -x.2.2.2)
+
+private def z12Mul (x y : Z12Int) : Z12Int :=
+  (x.1 * y.1 - x.2.1 * y.2.1 + 3 * x.2.2.1 * y.2.2.1 - 3 * x.2.2.2 * y.2.2.2,
+   x.1 * y.2.1 + x.2.1 * y.1 + 3 * x.2.2.1 * y.2.2.2 + 3 * x.2.2.2 * y.2.2.1,
+   x.1 * y.2.2.1 - x.2.1 * y.2.2.2 + x.2.2.1 * y.1 - x.2.2.2 * y.2.1,
+   x.1 * y.2.2.2 + x.2.1 * y.2.2.1 + x.2.2.1 * y.2.1 + x.2.2.2 * y.1)
+
+/-- Canonical embedding `ℤ[i, √3] ↪ ℂ`. -/
+noncomputable def z12ToC (x : Z12Int) : ℂ :=
+  (x.1 : ℂ) + (x.2.1 : ℂ) * Complex.I +
+    (x.2.2.1 : ℂ) * ((Real.sqrt 3 : ℝ) : ℂ) +
+    (x.2.2.2 : ℂ) * (Complex.I * ((Real.sqrt 3 : ℝ) : ℂ))
+
+private theorem z12ToC_add (x y : Z12Int) : z12ToC (z12Add x y) = z12ToC x + z12ToC y := by
+  simp only [z12ToC, z12Add, Int.cast_add]; ring
+
+private theorem z12ToC_sub (x y : Z12Int) : z12ToC (z12Sub x y) = z12ToC x - z12ToC y := by
+  simp only [z12ToC, z12Sub, Int.cast_sub]; ring
+
+private theorem z12ToC_conj (x : Z12Int) : z12ToC (z12Conj x) = star (z12ToC x) := by
+  simp only [z12ToC, z12Conj, star_add, star_mul', Complex.star_def, map_intCast,
+    Complex.conj_I, Complex.conj_ofReal, Int.cast_neg]
+  ring
+
+private theorem z12ToC_mul (x y : Z12Int) : z12ToC (z12Mul x y) = z12ToC x * z12ToC y := by
+  have hS3 := sqrt3_sq_complex
+  have hI2 : Complex.I * Complex.I = -1 := Complex.I_mul_I
+  simp only [z12ToC, z12Mul, Int.cast_add, Int.cast_sub, Int.cast_mul, Int.cast_ofNat]
+  linear_combination
+    (-(x.2.1 : ℂ) * (y.2.1 : ℂ) - 3 * (x.2.2.2 : ℂ) * (y.2.2.2 : ℂ) -
+     ((x.2.1 : ℂ) * (y.2.2.2 : ℂ) + (x.2.2.2 : ℂ) * (y.2.1 : ℂ)) * ((Real.sqrt 3 : ℝ) : ℂ)) * hI2 +
+    (-((x.2.2.1 : ℂ) * (y.2.2.1 : ℂ)) - (x.2.2.2 : ℂ) * (y.2.2.2 : ℂ) * (Complex.I * Complex.I) -
+     ((x.2.2.1 : ℂ) * (y.2.2.2 : ℂ) + (x.2.2.2 : ℂ) * (y.2.2.1 : ℂ)) * Complex.I) * hS3
+
+/-- Scaled `6 T^a` Gell-Mann fundamental generators in `ℤ[i, √3] ⊂ ℤ[ζ_{72}]`. -/
+def su3Gen6 (a : Fin 8) (i j : Fin 3) : Z12Int :=
+  match a.val, i.val, j.val with
+  | 0, 0, 1 => (3, 0, 0, 0) | 0, 1, 0 => (3, 0, 0, 0)
+  | 1, 0, 1 => (0, -3, 0, 0) | 1, 1, 0 => (0, 3, 0, 0)
+  | 2, 0, 0 => (3, 0, 0, 0) | 2, 1, 1 => (-3, 0, 0, 0)
+  | 3, 0, 2 => (3, 0, 0, 0) | 3, 2, 0 => (3, 0, 0, 0)
+  | 4, 0, 2 => (0, -3, 0, 0) | 4, 2, 0 => (0, 3, 0, 0)
+  | 5, 1, 2 => (3, 0, 0, 0) | 5, 2, 1 => (3, 0, 0, 0)
+  | 6, 1, 2 => (0, -3, 0, 0) | 6, 2, 1 => (0, 3, 0, 0)
+  | 7, 0, 0 => (0, 0, 1, 0) | 7, 1, 1 => (0, 0, 1, 0) | 7, 2, 2 => (0, 0, -2, 0)
+  | _, _, _ => (0, 0, 0, 0)
+
+/-- Scaled `6 f^{abc}` `SU(3)` structure constants as `(p, q) ↦ (p + q √3) / 6`. -/
+def su3F6 (a b c : Fin 8) : ℤ × ℤ :=
+  match a.val, b.val, c.val with
+  | 0, 1, 2 | 1, 2, 0 | 2, 0, 1 => (6, 0)
+  | 0, 2, 1 | 2, 1, 0 | 1, 0, 2 => (-6, 0)
+  | 0, 3, 6 | 3, 6, 0 | 6, 0, 3 => (3, 0)
+  | 0, 6, 3 | 6, 3, 0 | 3, 0, 6 => (-3, 0)
+  | 0, 4, 5 | 4, 5, 0 | 5, 0, 4 => (-3, 0)
+  | 0, 5, 4 | 5, 4, 0 | 4, 0, 5 => (3, 0)
+  | 1, 3, 5 | 3, 5, 1 | 5, 1, 3 => (3, 0)
+  | 1, 5, 3 | 5, 3, 1 | 3, 1, 5 => (-3, 0)
+  | 1, 4, 6 | 4, 6, 1 | 6, 1, 4 => (3, 0)
+  | 1, 6, 4 | 6, 4, 1 | 4, 1, 6 => (-3, 0)
+  | 2, 3, 4 | 3, 4, 2 | 4, 2, 3 => (3, 0)
+  | 2, 4, 3 | 4, 3, 2 | 3, 2, 4 => (-3, 0)
+  | 2, 5, 6 | 5, 6, 2 | 6, 2, 5 => (-3, 0)
+  | 2, 6, 5 | 6, 5, 2 | 5, 2, 6 => (3, 0)
+  | 3, 4, 7 | 4, 7, 3 | 7, 3, 4 => (0, 3)
+  | 3, 7, 4 | 7, 4, 3 | 4, 3, 7 => (0, -3)
+  | 5, 6, 7 | 6, 7, 5 | 7, 5, 6 => (0, 3)
+  | 5, 7, 6 | 7, 6, 5 | 6, 5, 7 => (0, -3)
+  | _, _, _ => (0, 0)
+
+/-- Exact `3 × 3` Gell-Mann fundamental generators `T^a = λ^a / 2` (`a ∈ Fin 8`) over `ℂ`. -/
+noncomputable def su3Gen (a : Fin 8) : Matrix (Fin 3) (Fin 3) ℂ :=
+  Matrix.of fun i j => z12ToC (su3Gen6 a i j) / 6
+
+/-- Exact totally antisymmetric `SU(3)` structure constants `f^{abc}` (`a, b, c ∈ Fin 8`). -/
+noncomputable def su3F (a b c : Fin 8) : ℝ :=
+  (((su3F6 a b c).1 : ℝ) + ((su3F6 a b c).2 : ℝ) * Real.sqrt 3) / 6
+
+private def su3IF6 (a b c : Fin 8) : Z12Int :=
+  (0, (su3F6 a b c).1, 0, (su3F6 a b c).2)
+
+private def z12Sum3 (f : Fin 3 → Z12Int) : Z12Int :=
+  z12Add (z12Add (f 0) (f 1)) (f 2)
+
+private def z12Sum8 (f : Fin 8 → Z12Int) : Z12Int :=
+  z12Add (z12Add (z12Add (f 0) (f 1)) (z12Add (f 2) (f 3)))
+    (z12Add (z12Add (f 4) (f 5)) (z12Add (f 6) (f 7)))
+
+private theorem z12ToC_sum3 (f : Fin 3 → Z12Int) :
+    z12ToC (z12Sum3 f) = ∑ k : Fin 3, z12ToC (f k) := by
+  simp only [z12Sum3, z12ToC_add, Fin.sum_univ_three]
+
+private theorem z12ToC_sum8 (f : Fin 8 → Z12Int) :
+    z12ToC (z12Sum8 f) = ∑ k : Fin 8, z12ToC (f k) := by
+  simp only [z12Sum8, z12ToC_add, Fin.sum_univ_eight]
+  ring
+
+private theorem su3Gen6_toC (a : Fin 8) (i j : Fin 3) :
+    z12ToC (su3Gen6 a i j) = 6 * su3Gen a i j := by
+  simp only [su3Gen, Matrix.of_apply]
+  ring
+
+private theorem su3IF6_toC (a b c : Fin 8) :
+    z12ToC (su3IF6 a b c) = 6 * (Complex.I * (su3F a b c : ℂ)) := by
+  simp only [su3IF6, su3F, z12ToC, Int.cast_zero, Complex.ofReal_div, Complex.ofReal_add,
+    Complex.ofReal_mul, Complex.ofReal_intCast, Complex.ofReal_ofNat, zero_mul, zero_add, add_zero]
+  ring
+
+private theorem su3Gen6_comm_dec :
+    ∀ a b : Fin 8, ∀ i j : Fin 3,
+      z12Sub (z12Sum3 fun k => z12Mul (su3Gen6 a i k) (su3Gen6 b k j))
+        (z12Sum3 fun k => z12Mul (su3Gen6 b i k) (su3Gen6 a k j)) =
+      z12Sum8 fun c => z12Mul (su3IF6 a b c) (su3Gen6 c i j) := by
+  decide
+
+private theorem su3Gen6_trace_dec :
+    ∀ a b : Fin 8,
+      z12Sum3 (fun i => z12Sum3 fun k => z12Mul (su3Gen6 a i k) (su3Gen6 b k i)) =
+      if a = b then (18, 0, 0, 0) else (0, 0, 0, 0) := by
+  decide
+
+private theorem su3Gen6_herm_dec :
+    ∀ a : Fin 8, ∀ i j : Fin 3, z12Conj (su3Gen6 a j i) = su3Gen6 a i j := by
+  decide
+
+private theorem su3Gen6_fierz_dec :
+    ∀ l j p q : Fin 3,
+      (z12Sum8 fun a => z12Mul (su3Gen6 a l j) (su3Gen6 a p q)) =
+      z12Sub (if l = q ∧ j = p then (18, 0, 0, 0) else (0, 0, 0, 0))
+        (if l = j ∧ p = q then (6, 0, 0, 0) else (0, 0, 0, 0)) := by
+  decide
+
+/-- Exact `SU(3)` fundamental Fierz completeness identity
+    `2 ∑_a T^a_{lj} T^a_{pq} = δ_{lq} δ_{jp} - (1/3) δ_{lj} δ_{pq}`. -/
+-- [helper]
+theorem su3Gen_fierz (l j p q : Fin 3) :
+    2 * ∑ a : Fin 8, su3Gen a l j * su3Gen a p q =
+      (if l = q ∧ j = p then (1 : ℂ) else 0) -
+      (if l = j ∧ p = q then (1 / 3 : ℂ) else 0) := by
+  have hDec := congrArg z12ToC (su3Gen6_fierz_dec l j p q)
+  simp only [z12ToC_sum8, z12ToC_mul, z12ToC_sub, su3Gen6_toC] at hDec
+  have hL :
+      (∑ a : Fin 8, 6 * su3Gen a l j * (6 * su3Gen a p q)) =
+      18 * (2 * ∑ a : Fin 8, su3Gen a l j * su3Gen a p q) := by
+    rw [Finset.mul_sum, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun a _ => by ring
+  rw [hL] at hDec
+  have h18 : (18 : ℂ) ≠ 0 := by norm_num
+  apply mul_left_cancel₀ h18
+  rw [hDec]
+  split_ifs <;> simp [z12ToC] <;> norm_num
+
 /-- Exact `3 × 3` Gell-Mann Lie algebra `[T^a, T^b] = i ∑_c f^{abc} T^c`. -/
 -- [helper]
 theorem su3Gen_comm (a b : Fin 8) :
     matComm (su3Gen a) (su3Gen b) = ∑ c : Fin 8, (Complex.I * (su3F a b c : ℂ)) • su3Gen c := by
-  have hS3 := sqrt3_sq_complex
-  have hS3ne := sqrt3_ne_zero_complex
-  have hI2 : Complex.I * Complex.I = -1 := Complex.I_mul_I
   ext i j
+  have hDec := congrArg z12ToC (su3Gen6_comm_dec a b i j)
+  simp only [z12ToC_sub, z12ToC_sum3, z12ToC_sum8, z12ToC_mul, su3Gen6_toC, su3IF6_toC] at hDec
   simp only [matComm, Matrix.sub_apply, Matrix.mul_apply, Matrix.sum_apply, Matrix.smul_apply,
-    smul_eq_mul, Fin.sum_univ_three, Fin.sum_univ_eight]
-  fin_cases a <;> fin_cases b <;> fin_cases i <;> fin_cases j <;>
-    simp only [su3Gen, su3F, Matrix.of_apply, Complex.ofReal_zero, Complex.ofReal_one,
-      Complex.ofReal_neg, Complex.ofReal_div, Complex.ofReal_mul, Complex.ofReal_ofNat,
-      mul_zero, zero_mul, add_zero, zero_add, sub_zero, zero_sub, neg_zero] <;>
-    first
-      | ring
-      | (field_simp [hS3ne]; linear_combination (by ring : (0 : ℂ) = 0))
-      | (field_simp [hS3ne];
-          first
-            | linear_combination (Complex.I / 4) * hS3
-            | linear_combination -(Complex.I / 4) * hS3
-            | linear_combination (Complex.I / 2) * hS3
-            | linear_combination -(Complex.I / 2) * hS3
-            | linear_combination (1 / 4 : ℂ) * hI2
-            | linear_combination -(1 / 4 : ℂ) * hI2
-            | linear_combination (1 / 2 : ℂ) * hI2
-            | linear_combination -(1 / 2 : ℂ) * hI2
-            | linear_combination (Complex.I / 4) * hS3 + (1 / 4 : ℂ) * hI2
-            | linear_combination -(Complex.I / 4) * hS3 - (1 / 4 : ℂ) * hI2)
+    smul_eq_mul]
+  have hL :
+      (∑ k : Fin 3, 6 * su3Gen a i k * (6 * su3Gen b k j)) -
+        (∑ k : Fin 3, 6 * su3Gen b i k * (6 * su3Gen a k j)) =
+      36 * ((∑ k : Fin 3, su3Gen a i k * su3Gen b k j) -
+        ∑ k : Fin 3, su3Gen b i k * su3Gen a k j) := by
+    rw [mul_sub, Finset.mul_sum, Finset.mul_sum]
+    congr 1 <;> refine Finset.sum_congr rfl fun k _ => by ring
+  have hR :
+      (∑ c : Fin 8, 6 * (Complex.I * (su3F a b c : ℂ)) * (6 * su3Gen c i j)) =
+      36 * ∑ c : Fin 8, Complex.I * (su3F a b c : ℂ) * su3Gen c i j := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun c _ => by ring
+  rw [hL, hR] at hDec
+  have h36 : (36 : ℂ) ≠ 0 := by norm_num
+  exact mul_left_cancel₀ h36 hDec
 
 /-- Exact trace orthogonality `Tr(T^a T^b) = (1/2) δ^{ab}` for the `SU(3)` generators. -/
 -- [helper]
 theorem su3Gen_trace_orth (a b : Fin 8) :
     (su3Gen a * su3Gen b).trace = if a = b then (1 / 2 : ℂ) else 0 := by
-  have hS3 := sqrt3_sq_complex
-  have hS3ne := sqrt3_ne_zero_complex
-  have hI2 : Complex.I * Complex.I = -1 := Complex.I_mul_I
-  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_three]
-  fin_cases a <;> fin_cases b <;>
-    simp only [su3Gen, Matrix.of_apply, Complex.ofReal_div, Complex.ofReal_mul, Complex.ofReal_one,
-      Complex.ofReal_ofNat, mul_zero, zero_mul, add_zero, zero_add, ↓reduceIte,
-      Fin.reduceEq] <;>
-    first
-      | ring
-      | (linear_combination -(1 / 2 : ℂ) * hI2)
-      | (field_simp [hS3ne]; linear_combination -(1 / 2 : ℂ) * hS3)
+  have hDec := congrArg z12ToC (su3Gen6_trace_dec a b)
+  simp only [z12ToC_sum3, z12ToC_mul, su3Gen6_toC] at hDec
+  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply]
+  have hL :
+      (∑ i : Fin 3, ∑ k : Fin 3, 6 * su3Gen a i k * (6 * su3Gen b k i)) =
+      36 * ∑ i : Fin 3, ∑ k : Fin 3, su3Gen a i k * su3Gen b k i := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ => by ring
+  rw [hL] at hDec
+  have h36 : (36 : ℂ) ≠ 0 := by norm_num
+  apply mul_left_cancel₀ h36
+  rw [hDec]
+  by_cases hab : a = b
+  · simp [hab, z12ToC]; norm_num
+  · simp [hab, z12ToC]
 
 /-- Exact Hermiticity `(T^a)ᴴ = T^a` for every `SU(3)` generator. -/
 -- [helper]
 theorem su3Gen_herm (a : Fin 8) : (su3Gen a)ᴴ = su3Gen a := by
   ext i j
-  simp only [Matrix.conjTranspose_apply]
-  fin_cases a <;> fin_cases i <;> fin_cases j <;>
-    simp [su3Gen]
+  simp only [Matrix.conjTranspose_apply, su3Gen, Matrix.of_apply, star_div₀]
+  have h6 : star (6 : ℂ) = 6 := by simp
+  rw [h6, ← z12ToC_conj, su3Gen6_herm_dec]
 
 /-- 6-mode fermionic Fock basis `Fin 6 → Bool` (`0,1,2` left colors; `3,4,5` right colors). -/
 abbrev Fock6 : Type := Fin 6 → Bool
@@ -673,29 +804,37 @@ private theorem jwSign_sq (p : Fin 6) (s : Fock6) : jwSign p s * jwSign p s = 1 
 
 private theorem jwSign_update_self (p : Fin 6) (s : Fock6) (b : Bool) :
     jwSign p (Function.update s p b) = jwSign p s := by
+  have hF :
+      (Finset.univ.filter fun q : Fin 6 => q < p ∧ Function.update s p b q = true) =
+      (Finset.univ.filter fun q : Fin 6 => q < p ∧ s q = true) := by
+    ext q
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    constructor
+    · rintro ⟨hlt, hsq⟩
+      rw [Function.update_of_ne (ne_of_lt hlt)] at hsq
+      exact ⟨hlt, hsq⟩
+    · rintro ⟨hlt, hsq⟩
+      exact ⟨hlt, by rw [Function.update_of_ne (ne_of_lt hlt)]; exact hsq⟩
   unfold jwSign
-  congr 2
-  refine Finset.filter_congr fun q _ => ?_
-  have hne : q ≠ p → Function.update s p b q = s q := fun h => Function.update_of_ne h b s
-  constructor
-  · rintro ⟨hlt, hsq⟩
-    exact ⟨hlt, by rw [← hne (ne_of_lt hlt)]; exact hsq⟩
-  · rintro ⟨hlt, hsq⟩
-    exact ⟨hlt, by rw [hne (ne_of_lt hlt)]; exact hsq⟩
+  rw [hF]
 
 private theorem jwSign_update_gt {p q : Fin 6} (hpq : p < q) (s : Fock6) (b : Bool) :
     jwSign p (Function.update s q b) = jwSign p s := by
+  have hF :
+      (Finset.univ.filter fun r : Fin 6 => r < p ∧ Function.update s q b r = true) =
+      (Finset.univ.filter fun r : Fin 6 => r < p ∧ s r = true) := by
+    ext r
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    constructor
+    · rintro ⟨hlt, hsr⟩
+      have hne : r ≠ q := ne_of_lt (lt_trans hlt hpq)
+      rw [Function.update_of_ne hne] at hsr
+      exact ⟨hlt, hsr⟩
+    · rintro ⟨hlt, hsr⟩
+      have hne : r ≠ q := ne_of_lt (lt_trans hlt hpq)
+      exact ⟨hlt, by rw [Function.update_of_ne hne]; exact hsr⟩
   unfold jwSign
-  congr 2
-  refine Finset.filter_congr fun r _ => ?_
-  constructor
-  · rintro ⟨hlt, hsr⟩
-    have hne : r ≠ q := ne_of_lt (lt_trans hlt hpq)
-    rw [Function.update_of_ne hne] at hsr
-    exact ⟨hlt, hsr⟩
-  · rintro ⟨hlt, hsr⟩
-    have hne : r ≠ q := ne_of_lt (lt_trans hlt hpq)
-    exact ⟨hlt, by rw [Function.update_of_ne hne]; exact hsr⟩
+  rw [hF]
 
 private theorem jwSign_update_lt_flip {p q : Fin 6} (hpq : p < q) (s : Fock6) (b : Bool)
     (hs : s p = !b) :
@@ -713,7 +852,7 @@ private theorem jwSign_update_lt_flip {p q : Fin 6} (hpq : p < q) (s : Fock6) (b
         by_cases hrp : r = p
         · subst hrp
           simp [hpq, hsp]
-        · simp [hrp, Function.update_of_ne hrp]
+        · simp [hrp]
       have hpNotT : p ∉ T := by simp [T]
       rw [hEq, Finset.card_insert_of_notMem hpNotT]
       omega
@@ -726,7 +865,7 @@ private theorem jwSign_update_lt_flip {p q : Fin 6} (hpq : p < q) (s : Fock6) (b
         by_cases hrp : r = p
         · subst hrp
           simp [hpq]
-        · simp [hrp, Function.update_of_ne hrp]
+        · simp [hrp]
       rw [hEq, Finset.card_insert_of_notMem hpNotS]
       omega
   unfold jwSign
@@ -794,14 +933,14 @@ theorem car_annih_creat (p q : Fin 6) :
     simp only [↓reduceIte, Matrix.one_apply, Function.update_self, Function.update_idem, true_and]
     cases hsp : s p with
     | false =>
-      have hUpd : Function.update s p false = s := Function.update_eq_self_iff.mpr hsp
+      have hUpd : Function.update s p false = s := Function.update_eq_self_iff.mpr hsp.symm
       simp only [hUpd, Bool.false_eq_true, false_and, ↓reduceIte, add_zero, true_and]
       by_cases hs' : s' = s
       · subst hs'
         simp only [↓reduceIte, jwSign_update_self, jwSign_sq]
       · simp [hs']
     | true =>
-      have hUpd : Function.update s p true = s := Function.update_eq_self_iff.mpr hsp
+      have hUpd : Function.update s p true = s := Function.update_eq_self_iff.mpr hsp.symm
       simp only [hUpd, Bool.true_eq_false, false_and, ↓reduceIte, zero_add, true_and]
       by_cases hs' : s' = s
       · subst hs'
@@ -884,13 +1023,17 @@ theorem annihMat_conjTranspose (p : Fin 6) : (annihMat p)ᴴ = creatMat p := by
   · obtain ⟨hsp, hs'⟩ := h
     have hsp' : s' p = true := by rw [hs', Function.update_self]
     have hBack : s = Function.update s' p false := by
-      rw [hs', Function.update_idem, Function.update_eq_self_iff.mpr hsp]
-    simp only [hsp, hs', hsp', hBack, and_self, ↓reduceIte, hStarSign, jwSign_update_self]
+      rw [hs', Function.update_idem, Function.update_eq_self_iff.mpr hsp.symm]
+    split_ifs with h1 h2
+    · rw [hStarSign, hs', jwSign_update_self]
+    · exact absurd ⟨hsp, hs'⟩ h2
+    · exact absurd ⟨hsp', hBack⟩ h1
+    · exact star_zero ℂ
   · have hRev : ¬ (s' p = true ∧ s = Function.update s' p false) := by
       rintro ⟨hsp', hBack⟩
       apply h
       refine ⟨by rw [hBack, Function.update_self], ?_⟩
-      rw [hBack, Function.update_idem, Function.update_eq_self_iff.mpr hsp']
+      rw [hBack, Function.update_idem, Function.update_eq_self_iff.mpr hsp'.symm]
     simp [h, hRev]
 
 /-- Exact canonical anticommutation relation `{c_p†, c_q†} = 0` on `Fock6`. -/
@@ -947,19 +1090,14 @@ theorem bilinear_comm (p q r s : Fin 6) :
         (creatMat p * creatMat r) * (annihMat q * annihMat s) -
         ((if p = s then creatMat r * annihMat q else 0) -
          (creatMat r * creatMat p) * (annihMat s * annihMat q)) := by
-          by_cases h1 : q = r <;> by_cases h2 : p = s
-          · have h2' : s = p := h2.symm
-            simp only [h1, h2, h2', ↓reduceIte, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one,
-              Matrix.mul_assoc]
-          · have h2' : s ≠ p := fun h => h2 h.symm
-            simp only [h1, h2, h2', ↓reduceIte, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one,
+          have hPSif :
+              (if s = p then (1 : Matrix Fock6 Fock6 ℂ) else 0) =
+                if p = s then (1 : Matrix Fock6 Fock6 ℂ) else 0 := by
+            simp only [eq_comm]
+          rw [hPSif]
+          by_cases h1 : q = r <;> by_cases h2 : p = s <;>
+            simp only [h1, h2, ↓reduceIte, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one,
               Matrix.mul_zero, Matrix.zero_mul, Matrix.mul_assoc]
-          · have h2' : s = p := h2.symm
-            simp only [h1, h2, h2', ↓reduceIte, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one,
-              Matrix.mul_zero, Matrix.zero_mul, Matrix.mul_assoc]
-          · have h2' : s ≠ p := fun h => h2 h.symm
-            simp only [h1, h2, h2', ↓reduceIte, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_zero,
-              Matrix.zero_mul, Matrix.mul_assoc]
     _ = (if q = r then creatMat p * annihMat s else 0) -
         (if p = s then creatMat r * annihMat q else 0) := by
           rw [hPR, hQS, neg_mul, mul_neg, neg_neg]
@@ -991,14 +1129,14 @@ theorem bilinear_comm_annih (p q i : Fin 6) :
           annihMat q := by
           rw [hQI, hIP]
     _ = if p = i then -annihMat q else 0 := by
-          by_cases hpi : p = i
-          · have hip : i = p := hpi.symm
-            simp only [hpi, hip, ↓reduceIte, Matrix.sub_mul, Matrix.one_mul, Matrix.mul_neg,
-              Matrix.mul_assoc]
-            abel
-          · have hip : i ≠ p := fun h => hpi h.symm
-            simp only [hpi, hip, ↓reduceIte, Matrix.sub_mul, Matrix.zero_mul, Matrix.mul_neg,
-              Matrix.mul_assoc]
+          have hIPif :
+              (if i = p then (1 : Matrix Fock6 Fock6 ℂ) else 0) =
+                if p = i then (1 : Matrix Fock6 Fock6 ℂ) else 0 := by
+            simp only [eq_comm]
+          rw [hIPif]
+          by_cases h1 : p = i <;>
+            simp only [h1, ↓reduceIte, Matrix.sub_mul, Matrix.one_mul, Matrix.zero_mul,
+              Matrix.mul_neg, Matrix.mul_assoc] <;>
             abel
 
 /-- Fermionic bilinear commutator with a creation operator `[c_p† c_q, c_j†] = δ_{qj} c_p†`. -/
@@ -1047,8 +1185,8 @@ private theorem leftMode_ne_rightMode (i j : Fin 3) : leftMode i ≠ rightMode j
   omega
 
 private theorem leftMode_inj {i j : Fin 3} (h : leftMode i = leftMode j) : i = j := by
-  ext
-  exact congrArg Fin.val h
+  have hv := congrArg Fin.val h
+  exact Fin.ext hv
 
 private theorem rightMode_inj {i j : Fin 3} (h : rightMode i = rightMode j) : i = j := by
   ext
@@ -1067,6 +1205,14 @@ noncomputable def rishonRFull (a : Fin 8) : Matrix Fock6 Fock6 ℂ :=
 /-- Full 64-state `SU(3)` rishon link operator `U_{ij} = c_{L,i} c_{R,j}†`. -/
 def rishonUFull (i j : Fin 3) : Matrix Fock6 Fock6 ℂ :=
   annihMat (leftMode i) * creatMat (rightMode j)
+
+/-- Full 64-state left rishon number operator `N_L = ∑_p c_{L,p}† c_{L,p}`. -/
+def rishonNLFull : Matrix Fock6 Fock6 ℂ :=
+  ∑ p : Fin 3, creatMat (leftMode p) * annihMat (leftMode p)
+
+/-- Full 64-state right rishon number operator `N_R = ∑_p c_{R,p}† c_{R,p}`. -/
+def rishonNRFull : Matrix Fock6 Fock6 ℂ :=
+  ∑ p : Fin 3, creatMat (rightMode p) * annihMat (rightMode p)
 
 /-- Predicate asserting that a matrix on `Fock6` preserves the half-filled `N_r = 3` subspace. -/
 def PreservesHalfFilled (A : Matrix Fock6 Fock6 ℂ) : Prop :=
@@ -1092,7 +1238,6 @@ theorem restrictHalf_mul (A B : Matrix Fock6 Fock6 ℂ) (hB : PreservesHalfFille
     · simp [ht]
     · simp [ht, hB t s.val s.property ht]
   rw [hSplit]
-  symm
   refine Finset.sum_subtype (Finset.univ.filter (fun t : Fock6 => popcount6 t = 3)) ?_
     (fun t => A s'.val t * B t s.val)
   intro t
@@ -1138,7 +1283,7 @@ private theorem popcount6_update_false (p : Fin 6) (s : Fock6) (hsp : s p = true
     simp only [S, T, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert]
     by_cases hrp : r = p
     · subst hrp; simp [hsp]
-    · simp [hrp, Function.update_of_ne hrp]
+    · simp [hrp]
   have hpNotT : p ∉ T := by simp [T]
   change T.card + 1 = S.card
   rw [hEq, Finset.card_insert_of_notMem hpNotT]
@@ -1153,7 +1298,7 @@ private theorem popcount6_update_true (p : Fin 6) (s : Fock6) (hsp : s p = false
     simp only [S, T, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert]
     by_cases hrp : r = p
     · subst hrp; simp
-    · simp [hrp, Function.update_of_ne hrp]
+    · simp [hrp]
   have hpNotS : p ∉ S := by simp [S, hsp]
   change T.card = S.card + 1
   rw [hEq, Finset.card_insert_of_notMem hpNotS]
@@ -1230,6 +1375,14 @@ noncomputable def rishonR20 (a : Fin 8) : Matrix HalfFilled6 HalfFilled6 ℂ :=
 /-- Exact `20 × 20` `SU(3)` rishon quantum link operator `U_{ij}`. -/
 def rishonU20 (i j : Fin 3) : Matrix HalfFilled6 HalfFilled6 ℂ :=
   restrictHalf (rishonUFull i j)
+
+/-- Exact `20 × 20` left rishon number operator `N_L`. -/
+def rishonNL20 : Matrix HalfFilled6 HalfFilled6 ℂ :=
+  restrictHalf rishonNLFull
+
+/-- Exact `20 × 20` right rishon number operator `N_R`. -/
+def rishonNR20 : Matrix HalfFilled6 HalfFilled6 ℂ :=
+  restrictHalf rishonNRFull
 
 private theorem matComm_sum_left {n : Type*} [Fintype n] [DecidableEq n] {ι : Type*}
     (S : Finset ι) (f : ι → Matrix n n ℂ) (B : Matrix n n ℂ) :
@@ -1349,12 +1502,21 @@ theorem rishon20_comm_L_L (a b : Fin 8) :
       ∑ c : Fin 8, (Complex.I * (su3F a b c : ℂ)) • rishonLFull c := by
     unfold rishonLFull
     rw [bilinear_hom_comm leftMode (fun _ _ h => leftMode_inj h), su3Gen_comm]
-    simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Finset.sum_smul, Finset.smul_sum,
-      smul_smul]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun p _ => ?_
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun c _ => rfl
+    ext s' s
+    simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Finset.sum_mul, Finset.mul_sum]
+    calc (∑ p : Fin 3, ∑ q : Fin 3, ∑ c : Fin 8,
+            Complex.I * (su3F a b c : ℂ) * su3Gen c p q *
+              (creatMat (leftMode p) * annihMat (leftMode q)) s' s)
+        = ∑ p : Fin 3, ∑ c : Fin 8, ∑ q : Fin 3,
+            Complex.I * (su3F a b c : ℂ) * su3Gen c p q *
+              (creatMat (leftMode p) * annihMat (leftMode q)) s' s := by
+          refine Finset.sum_congr rfl fun p _ => Finset.sum_comm
+      _ = ∑ c : Fin 8, ∑ p : Fin 3, ∑ q : Fin 3,
+            Complex.I * (su3F a b c : ℂ) * (su3Gen c p q *
+              (creatMat (leftMode p) * annihMat (leftMode q)) s' s) := by
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun p _ =>
+            Finset.sum_congr rfl fun q _ => by ring
   unfold rishonL20 matComm
   rw [← restrictHalf_mul _ _ (preservesHalfFilled_L b),
       ← restrictHalf_mul _ _ (preservesHalfFilled_L a),
@@ -1372,12 +1534,21 @@ theorem rishon20_comm_R_R (a b : Fin 8) :
       ∑ c : Fin 8, (Complex.I * (su3F a b c : ℂ)) • rishonRFull c := by
     unfold rishonRFull
     rw [bilinear_hom_comm rightMode (fun _ _ h => rightMode_inj h), su3Gen_comm]
-    simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Finset.sum_smul, Finset.smul_sum,
-      smul_smul]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun p _ => ?_
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun c _ => rfl
+    ext s' s
+    simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Finset.sum_mul, Finset.mul_sum]
+    calc (∑ p : Fin 3, ∑ q : Fin 3, ∑ c : Fin 8,
+            Complex.I * (su3F a b c : ℂ) * su3Gen c p q *
+              (creatMat (rightMode p) * annihMat (rightMode q)) s' s)
+        = ∑ p : Fin 3, ∑ c : Fin 8, ∑ q : Fin 3,
+            Complex.I * (su3F a b c : ℂ) * su3Gen c p q *
+              (creatMat (rightMode p) * annihMat (rightMode q)) s' s := by
+          refine Finset.sum_congr rfl fun p _ => Finset.sum_comm
+      _ = ∑ c : Fin 8, ∑ p : Fin 3, ∑ q : Fin 3,
+            Complex.I * (su3F a b c : ℂ) * (su3Gen c p q *
+              (creatMat (rightMode p) * annihMat (rightMode q)) s' s) := by
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun p _ =>
+            Finset.sum_congr rfl fun q _ => by ring
   unfold rishonR20 matComm
   rw [← restrictHalf_mul _ _ (preservesHalfFilled_R b),
       ← restrictHalf_mul _ _ (preservesHalfFilled_R a),
@@ -1418,8 +1589,20 @@ theorem rishon20_comm_L_U (a : Fin 8) (i j : Fin 3) :
           = ((creatMat (leftMode p) * annihMat (leftMode q)) * annihMat (leftMode i) -
               annihMat (leftMode i) * (creatMat (leftMode p) * annihMat (leftMode q))) *
               creatMat (rightMode j) := by
-            rw [Matrix.sub_mul, Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mul_assoc,
-              ← hRcomm', Matrix.mul_assoc]
+            rw [Matrix.sub_mul]
+            congr 1
+            · simp only [Matrix.mul_assoc]
+            · calc (annihMat (leftMode i) * creatMat (rightMode j)) *
+                    (creatMat (leftMode p) * annihMat (leftMode q))
+                  = annihMat (leftMode i) *
+                      (creatMat (rightMode j) * (creatMat (leftMode p) * annihMat (leftMode q))) := by
+                    simp only [Matrix.mul_assoc]
+                _ = annihMat (leftMode i) *
+                      ((creatMat (leftMode p) * annihMat (leftMode q)) * creatMat (rightMode j)) := by
+                    rw [← hRcomm']
+                _ = annihMat (leftMode i) * (creatMat (leftMode p) * annihMat (leftMode q)) *
+                      creatMat (rightMode j) := by
+                    simp only [Matrix.mul_assoc]
         _ = (if leftMode p = leftMode i then -annihMat (leftMode q) else 0) *
               creatMat (rightMode j) := by
             rw [hLcomm]
@@ -1443,8 +1626,7 @@ theorem rishon20_comm_L_U (a : Fin 8) (i j : Fin 3) :
   rw [hFull]
   have hNeg : ∀ M : Matrix Fock6 Fock6 ℂ, restrictHalf (-M) = -restrictHalf M := fun _ => rfl
   rw [hNeg, restrictHalf_sum]
-  congr 1
-  refine Finset.sum_congr rfl fun k _ => restrictHalf_smul _ _
+  refine congrArg Neg.neg (Finset.sum_congr rfl fun k _ => restrictHalf_smul _ _)
 
 /-- Exact `20 × 20` right link covariance `[R^a, U_{ij}] = ∑_k U_{ik} (T^a)_{kj}`. -/
 -- [helper]
@@ -1478,7 +1660,18 @@ theorem rishon20_comm_R_U (a : Fin 8) (i j : Fin 3) :
           = annihMat (leftMode i) *
               ((creatMat (rightMode p) * annihMat (rightMode q)) * creatMat (rightMode j) -
                creatMat (rightMode j) * (creatMat (rightMode p) * annihMat (rightMode q))) := by
-            rw [Matrix.mul_sub, ← Matrix.mul_assoc, hLcomm', Matrix.mul_assoc, Matrix.mul_assoc]
+            rw [Matrix.mul_sub]
+            congr 1
+            · calc (creatMat (rightMode p) * annihMat (rightMode q)) *
+                    (annihMat (leftMode i) * creatMat (rightMode j))
+                  = ((creatMat (rightMode p) * annihMat (rightMode q)) * annihMat (leftMode i)) *
+                      creatMat (rightMode j) := by simp only [Matrix.mul_assoc]
+                _ = (annihMat (leftMode i) * (creatMat (rightMode p) * annihMat (rightMode q))) *
+                      creatMat (rightMode j) := by rw [hLcomm']
+                _ = annihMat (leftMode i) *
+                      ((creatMat (rightMode p) * annihMat (rightMode q)) * creatMat (rightMode j)) := by
+                    simp only [Matrix.mul_assoc]
+            · simp only [Matrix.mul_assoc]
         _ = annihMat (leftMode i) *
               (if rightMode q = rightMode j then creatMat (rightMode p) else 0) := by
             rw [hRcomm]
@@ -1522,20 +1715,26 @@ noncomputable def su3TriGauss (v : Fin 3) (a : Fin 8) :
 
 private theorem kron3_comm_first (A X Y Z : Matrix HalfFilled6 HalfFilled6 ℂ) :
     matComm (kron3 A 1 1) (kron3 X Y Z) = kron3 (matComm A X) Y Z := by
+  unfold matComm
+  simp only [kron3_mul, one_mul, mul_one]
   ext ⟨i1, i2, i3⟩ ⟨j1, j2, j3⟩
-  simp only [matComm, kron3_mul, one_mul, mul_one, Matrix.sub_apply, kron3, Matrix.of_apply]
+  simp only [Matrix.sub_apply, kron3, Matrix.of_apply]
   ring
 
 private theorem kron3_comm_second (B X Y Z : Matrix HalfFilled6 HalfFilled6 ℂ) :
     matComm (kron3 1 B 1) (kron3 X Y Z) = kron3 X (matComm B Y) Z := by
+  unfold matComm
+  simp only [kron3_mul, one_mul, mul_one]
   ext ⟨i1, i2, i3⟩ ⟨j1, j2, j3⟩
-  simp only [matComm, kron3_mul, one_mul, mul_one, Matrix.sub_apply, kron3, Matrix.of_apply]
+  simp only [Matrix.sub_apply, kron3, Matrix.of_apply]
   ring
 
 private theorem kron3_comm_third (C X Y Z : Matrix HalfFilled6 HalfFilled6 ℂ) :
     matComm (kron3 1 1 C) (kron3 X Y Z) = kron3 X Y (matComm C Z) := by
+  unfold matComm
+  simp only [kron3_mul, one_mul, mul_one]
   ext ⟨i1, i2, i3⟩ ⟨j1, j2, j3⟩
-  simp only [matComm, kron3_mul, one_mul, mul_one, Matrix.sub_apply, kron3, Matrix.of_apply]
+  simp only [Matrix.sub_apply, kron3, Matrix.of_apply]
   ring
 
 private theorem kron3_sum_first {ι : Type*} (S : Finset ι)
@@ -1724,16 +1923,238 @@ theorem su3TriGauss_alg (v w : Fin 3) (a b : Fin 8) :
     intro X Y
     refine ⟨?_, ?_, ?_⟩ <;> (ext ⟨i1, i2, i3⟩ ⟨j1, j2, j3⟩; simp [kron3])
   fin_cases v <;> fin_cases w <;>
-    simp only [su3TriGauss, matComm_add_left, matComm_add_right, Fin.reduceEq, ↓reduceIte,
+    simp only [su3TriGauss, matComm_add_left, matComm_add_right, ↓reduceIte,
       kron3_comm_first, kron3_comm_second, kron3_comm_third,
       hS12, hS13, hS21, hS23, hS31, hS32,
       rishon20_comm_L_R, hRL, rishon20_comm_L_L, rishon20_comm_R_R,
       kron3_sum_first, kron3_sum_second, kron3_sum_third,
       kron3_smul_first, kron3_smul_second, kron3_smul_third,
-      hK0, add_zero, zero_add, smul_add, Finset.sum_add_distrib]
+      hK0, add_zero, zero_add, smul_add, Finset.sum_add_distrib] <;>
+    (split_ifs with hEq
+     · exact absurd (congrArg Fin.val hEq) (by decide)
+     · rfl)
+
+private theorem rishonUFull_eq_neg_creat_annih (i j : Fin 3) :
+    rishonUFull i j = -(creatMat (rightMode j) * annihMat (leftMode i)) := by
+  unfold rishonUFull
+  have hCar := car_annih_creat (leftMode i) (rightMode j)
+  have hNe : leftMode i ≠ rightMode j := leftMode_ne_rightMode i j
+  simp only [hNe, ↓reduceIte] at hCar
+  calc annihMat (leftMode i) * creatMat (rightMode j)
+      = (annihMat (leftMode i) * creatMat (rightMode j) +
+          creatMat (rightMode j) * annihMat (leftMode i)) -
+        creatMat (rightMode j) * annihMat (leftMode i) := by abel
+    _ = 0 - creatMat (rightMode j) * annihMat (leftMode i) := by rw [hCar]
+    _ = -(creatMat (rightMode j) * annihMat (leftMode i)) := by abel
+
+private theorem rishonUFull_conjTranspose_eq (k l : Fin 3) :
+    (rishonUFull k l)ᴴ = -(creatMat (leftMode k) * annihMat (rightMode l)) := by
+  unfold rishonUFull
+  have hCreatDag : (creatMat (rightMode l))ᴴ = annihMat (rightMode l) := by
+    rw [← annihMat_conjTranspose, Matrix.conjTranspose_conjTranspose]
+  rw [Matrix.conjTranspose_mul, annihMat_conjTranspose, hCreatDag]
+  have hCar := car_annih_creat (rightMode l) (leftMode k)
+  have hNe : rightMode l ≠ leftMode k := (leftMode_ne_rightMode k l).symm
+  simp only [hNe, ↓reduceIte] at hCar
+  calc annihMat (rightMode l) * creatMat (leftMode k)
+      = (annihMat (rightMode l) * creatMat (leftMode k) +
+          creatMat (leftMode k) * annihMat (rightMode l)) -
+        creatMat (leftMode k) * annihMat (rightMode l) := by abel
+    _ = 0 - creatMat (leftMode k) * annihMat (rightMode l) := by rw [hCar]
+    _ = -(creatMat (leftMode k) * annihMat (rightMode l)) := by abel
+
+private theorem restrictHalf_conjTranspose (A : Matrix Fock6 Fock6 ℂ) :
+    restrictHalf Aᴴ = (restrictHalf A)ᴴ := by
+  ext s' s
+  rfl
+
+private theorem preservesHalfFilled_Udag (k l : Fin 3) :
+    PreservesHalfFilled (rishonUFull k l)ᴴ := by
+  rw [rishonUFull_conjTranspose_eq]
+  intro s' s hs hs'
+  simp only [Matrix.neg_apply, preservesHalfFilled_creat_annih (leftMode k) (rightMode l) s' s hs hs',
+    neg_zero]
+
+/-- Exact `20 × 20` link-entry commutativity `[U_{ij}, U_{kl}] = 0`. -/
+-- [helper]
+theorem rishon20_comm_U_U (i j k l : Fin 3) :
+    matComm (rishonU20 i j) (rishonU20 k l) = 0 := by
+  have hFull : matComm (rishonUFull i j) (rishonUFull k l) = 0 := by
+    rw [rishonUFull_eq_neg_creat_annih i j, rishonUFull_eq_neg_creat_annih k l]
+    have hNeg : ∀ A B : Matrix Fock6 Fock6 ℂ, matComm (-A) (-B) = matComm A B := fun A B => by
+      unfold matComm; simp only [Matrix.neg_mul, Matrix.mul_neg, neg_neg]
+    rw [hNeg, bilinear_comm]
+    have h1 : leftMode i ≠ rightMode l := leftMode_ne_rightMode i l
+    have h2 : rightMode j ≠ leftMode k := (leftMode_ne_rightMode k j).symm
+    simp [h1, h2]
+  unfold rishonU20 matComm
+  rw [← restrictHalf_mul _ _ (preservesHalfFilled_U k l),
+      ← restrictHalf_mul _ _ (preservesHalfFilled_U i j),
+      ← restrictHalf_sub]
+  change restrictHalf (matComm (rishonUFull i j) (rishonUFull k l)) = 0
+  rw [hFull, restrictHalf_zero]
+
+/-- Exact `20 × 20` Brower-Chandrasekharan-Wiese link-adjoint commutator
+    `[U_{ij}, U_{kl}†] = 2 δ_{ik} ∑_a T^a_{lj} R^a - 2 δ_{jl} ∑_a T^a_{ik} L^a + (1/3) δ_{ik} δ_{jl} (N_R - N_L)`. -/
+-- [helper]
+theorem rishon20_comm_U_Udag_bcw (i j k l : Fin 3) :
+    matComm (rishonU20 i j) (rishonU20 k l)ᴴ =
+      (if i = k then (2 : ℂ) • ∑ a : Fin 8, su3Gen a l j • rishonR20 a else 0) -
+      (if j = l then (2 : ℂ) • ∑ a : Fin 8, su3Gen a i k • rishonL20 a else 0) +
+      (if i = k ∧ j = l then (1 / 3 : ℂ) • (rishonNR20 - rishonNL20) else 0) := by
+  have hSumR :
+      (2 : ℂ) • ∑ a : Fin 8, su3Gen a l j • rishonRFull a =
+        creatMat (rightMode j) * annihMat (rightMode l) -
+        (if l = j then (1 / 3 : ℂ) • rishonNRFull else 0) := by
+    ext s' s
+    unfold rishonRFull rishonNRFull
+    simp only [Matrix.smul_apply, Matrix.sum_apply, Matrix.sub_apply, smul_eq_mul]
+    calc (2 * ∑ a : Fin 8, su3Gen a l j *
+            ∑ p : Fin 3, ∑ q : Fin 3, su3Gen a p q *
+              (creatMat (rightMode p) * annihMat (rightMode q)) s' s)
+        = ∑ p : Fin 3, ∑ q : Fin 3,
+            (2 * ∑ a : Fin 8, su3Gen a l j * su3Gen a p q) *
+              (creatMat (rightMode p) * annihMat (rightMode q)) s' s := by
+          simp_rw [Finset.mul_sum]
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun p _ => ?_
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun q _ => ?_
+          rw [Finset.sum_mul]
+          refine Finset.sum_congr rfl fun a _ => by ring
+      _ = ∑ p : Fin 3, ∑ q : Fin 3,
+            ((if l = q ∧ j = p then (1 : ℂ) else 0) -
+             (if l = j ∧ p = q then (1 / 3 : ℂ) else 0)) *
+              (creatMat (rightMode p) * annihMat (rightMode q)) s' s := by
+          refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
+          rw [su3Gen_fierz]
+      _ = (creatMat (rightMode j) * annihMat (rightMode l)) s' s -
+            (if l = j then (1 / 3 : ℂ) • ∑ p : Fin 3, (creatMat (rightMode p) * annihMat (rightMode p))
+             else 0) s' s := by
+          simp_rw [sub_mul, Finset.sum_sub_distrib]
+          congr 1
+          · rw [Finset.sum_eq_single j]
+            · rw [Finset.sum_eq_single l]
+              · simp
+              · intro q _ hql; simp [Ne.symm hql]
+              · intro h; exact absurd (Finset.mem_univ l) h
+            · intro p _ hpj
+              refine Finset.sum_eq_zero fun q _ => ?_
+              simp [Ne.symm hpj]
+            · intro h; exact absurd (Finset.mem_univ j) h
+          · by_cases hlj : l = j
+            · subst hlj
+              simp only [↓reduceIte, true_and, Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul,
+                Finset.mul_sum]
+              refine Finset.sum_congr rfl fun p _ => ?_
+              rw [Finset.sum_eq_single p]
+              · simp
+              · intro q _ hqp; simp [Ne.symm hqp]
+              · intro h; exact absurd (Finset.mem_univ p) h
+            · simp [hlj]
+  have hSumL :
+      (2 : ℂ) • ∑ a : Fin 8, su3Gen a i k • rishonLFull a =
+        creatMat (leftMode k) * annihMat (leftMode i) -
+        (if i = k then (1 / 3 : ℂ) • rishonNLFull else 0) := by
+    ext s' s
+    unfold rishonLFull rishonNLFull
+    simp only [Matrix.smul_apply, Matrix.sum_apply, Matrix.sub_apply, smul_eq_mul]
+    calc (2 * ∑ a : Fin 8, su3Gen a i k *
+            ∑ p : Fin 3, ∑ q : Fin 3, su3Gen a p q *
+              (creatMat (leftMode p) * annihMat (leftMode q)) s' s)
+        = ∑ p : Fin 3, ∑ q : Fin 3,
+            (2 * ∑ a : Fin 8, su3Gen a i k * su3Gen a p q) *
+              (creatMat (leftMode p) * annihMat (leftMode q)) s' s := by
+          simp_rw [Finset.mul_sum]
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun p _ => ?_
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun q _ => ?_
+          rw [Finset.sum_mul]
+          refine Finset.sum_congr rfl fun a _ => by ring
+      _ = ∑ p : Fin 3, ∑ q : Fin 3,
+            ((if i = q ∧ k = p then (1 : ℂ) else 0) -
+             (if i = k ∧ p = q then (1 / 3 : ℂ) else 0)) *
+              (creatMat (leftMode p) * annihMat (leftMode q)) s' s := by
+          refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
+          rw [su3Gen_fierz]
+      _ = (creatMat (leftMode k) * annihMat (leftMode i)) s' s -
+            (if i = k then (1 / 3 : ℂ) • ∑ p : Fin 3, (creatMat (leftMode p) * annihMat (leftMode p))
+             else 0) s' s := by
+          simp_rw [sub_mul, Finset.sum_sub_distrib]
+          congr 1
+          · rw [Finset.sum_eq_single k]
+            · rw [Finset.sum_eq_single i]
+              · simp
+              · intro q _ hqi; simp [Ne.symm hqi]
+              · intro h; exact absurd (Finset.mem_univ i) h
+            · intro p _ hpk
+              refine Finset.sum_eq_zero fun q _ => ?_
+              simp [Ne.symm hpk]
+            · intro h; exact absurd (Finset.mem_univ k) h
+          · by_cases hik : i = k
+            · subst hik
+              simp only [↓reduceIte, true_and, Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul,
+                Finset.mul_sum]
+              refine Finset.sum_congr rfl fun p _ => ?_
+              rw [Finset.sum_eq_single p]
+              · simp
+              · intro q _ hqp; simp [Ne.symm hqp]
+              · intro h; exact absurd (Finset.mem_univ p) h
+            · simp [hik]
+  have hFull :
+      matComm (rishonUFull i j) (rishonUFull k l)ᴴ =
+        (if i = k then (2 : ℂ) • ∑ a : Fin 8, su3Gen a l j • rishonRFull a else 0) -
+        (if j = l then (2 : ℂ) • ∑ a : Fin 8, su3Gen a i k • rishonLFull a else 0) +
+        (if i = k ∧ j = l then (1 / 3 : ℂ) • (rishonNRFull - rishonNLFull) else 0) := by
+    rw [rishonUFull_eq_neg_creat_annih i j, rishonUFull_conjTranspose_eq k l]
+    have hNeg : ∀ A B : Matrix Fock6 Fock6 ℂ, matComm (-A) (-B) = matComm A B := fun A B => by
+      unfold matComm; simp only [Matrix.neg_mul, Matrix.mul_neg, neg_neg]
+    rw [hNeg, bilinear_comm, hSumR, hSumL]
+    by_cases hik : i = k <;> by_cases hjl : j = l
+    · subst hik; subst hjl
+      simp only [↓reduceIte, and_self, smul_sub]
+      abel
+    · subst hik
+      have hlj : l ≠ j := Ne.symm hjl
+      have hRne : rightMode j ≠ rightMode l := fun h => hjl (rightMode_inj h)
+      simp only [↓reduceIte, hjl, hlj, hRne, and_false, sub_zero, add_zero]
+    · subst hjl
+      have hLne : leftMode i ≠ leftMode k := fun h => hik (leftMode_inj h)
+      simp only [hik, hLne, ↓reduceIte, false_and, sub_zero, add_zero]
+    · have hLne : leftMode i ≠ leftMode k := fun h => hik (leftMode_inj h)
+      have hRne : rightMode j ≠ rightMode l := fun h => hjl (rightMode_inj h)
+      simp [hik, hjl, hLne, hRne]
+  unfold rishonU20 rishonL20 rishonR20 rishonNL20 rishonNR20 matComm
+  rw [← restrictHalf_conjTranspose,
+      ← restrictHalf_mul _ _ (preservesHalfFilled_Udag k l),
+      ← restrictHalf_mul _ _ (preservesHalfFilled_U i j),
+      ← restrictHalf_sub]
+  change restrictHalf (matComm (rishonUFull i j) (rishonUFull k l)ᴴ) = _
+  rw [hFull, restrictHalf_add, restrictHalf_sub]
+  have hIf1 :
+      restrictHalf (if i = k then (2 : ℂ) • ∑ a : Fin 8, su3Gen a l j • rishonRFull a else 0) =
+      if i = k then (2 : ℂ) • ∑ a : Fin 8, su3Gen a l j • restrictHalf (rishonRFull a) else 0 := by
+    by_cases hik : i = k
+    · simp only [hik, ↓reduceIte, restrictHalf_smul, restrictHalf_sum]
+    · simp only [hik, ↓reduceIte, restrictHalf_zero]
+  have hIf2 :
+      restrictHalf (if j = l then (2 : ℂ) • ∑ a : Fin 8, su3Gen a i k • rishonLFull a else 0) =
+      if j = l then (2 : ℂ) • ∑ a : Fin 8, su3Gen a i k • restrictHalf (rishonLFull a) else 0 := by
+    by_cases hjl : j = l
+    · simp only [hjl, ↓reduceIte, restrictHalf_smul, restrictHalf_sum]
+    · simp only [hjl, ↓reduceIte, restrictHalf_zero]
+  have hIf3 :
+      restrictHalf (if i = k ∧ j = l then (1 / 3 : ℂ) • (rishonNRFull - rishonNLFull) else 0) =
+      if i = k ∧ j = l then (1 / 3 : ℂ) • (restrictHalf rishonNRFull - restrictHalf rishonNLFull) else 0 := by
+    split_ifs
+    · rw [restrictHalf_smul, restrictHalf_sub]
+    · exact restrictHalf_zero
+  rw [hIf1, hIf2, hIf3]
 
 /-- Headline Theorem 2: Exact `SU(3)` fundamental-rishon (`SU(6)` half-filling `dim = C(6,3) = 20`)
-    quantum link algebra and exact `D_4` triangular plaquette Gauss-law invariance. -/
+    quantum link algebra, Brower-Chandrasekharan-Wiese link-adjoint commutator, and exact `D_4`
+    triangular plaquette Gauss-law invariance. -/
 theorem thm_dqld_su3_rishon_20_algebra_and_d4_triangle_gauss_invariance :
     Fintype.card HalfFilled6 = 20 ∧
     (∀ a b : Fin 8, matComm (rishonL20 a) (rishonR20 b) = 0) ∧
@@ -1747,12 +2168,19 @@ theorem thm_dqld_su3_rishon_20_algebra_and_d4_triangle_gauss_invariance :
       matComm (rishonL20 a) (rishonU20 i j) = -∑ k : Fin 3, su3Gen a i k • rishonU20 k j) ∧
     (∀ (a : Fin 8) (i j : Fin 3),
       matComm (rishonR20 a) (rishonU20 i j) = ∑ k : Fin 3, su3Gen a k j • rishonU20 i k) ∧
+    (∀ i j k l : Fin 3, matComm (rishonU20 i j) (rishonU20 k l) = 0) ∧
+    (∀ i j k l : Fin 3,
+      matComm (rishonU20 i j) (rishonU20 k l)ᴴ =
+        (if i = k then (2 : ℂ) • ∑ a : Fin 8, su3Gen a l j • rishonR20 a else 0) -
+        (if j = l then (2 : ℂ) • ∑ a : Fin 8, su3Gen a i k • rishonL20 a else 0) +
+        (if i = k ∧ j = l then (1 / 3 : ℂ) • (rishonNR20 - rishonNL20) else 0)) ∧
     (∀ (v : Fin 3) (a : Fin 8), matComm (su3TriGauss v a) su3TriPlaq = 0) ∧
     (∀ (v w : Fin 3) (a b : Fin 8),
       matComm (su3TriGauss v a) (su3TriGauss w b) =
         if v = w then ∑ c : Fin 8, (Complex.I * (su3F a b c : ℂ)) • su3TriGauss v c else 0) :=
   ⟨halfFilled6_card, rishon20_comm_L_R, rishon20_comm_L_L, rishon20_comm_R_R,
-   rishon20_comm_L_U, rishon20_comm_R_U, su3TriGauss_comm_plaq, su3TriGauss_alg⟩
+   rishon20_comm_L_U, rishon20_comm_R_U, rishon20_comm_U_U, rishon20_comm_U_Udag_bcw,
+   su3TriGauss_comm_plaq, su3TriGauss_alg⟩
 
 /-! ## Section 3: Exact Anti-Freezing Dichotomy (`ℤ_N`, `2T`, `Δ(27)`) and Freezing Bounds -/
 
@@ -1782,23 +2210,68 @@ theorem znMinGap_lower_bound (N : ℕ) (hN : 2 ≤ N) :
   have hPos : 0 < 8 / (N : ℝ) ^ 2 := by positivity
   exact ⟨hJ, lt_of_lt_of_le hPos hJ⟩
 
+/-- Exact minimality of `Δ_min(ℤ_N)` over ALL non-identity elements `1 ≤ k < N` of `ℤ_N ⊂ U(1)`. -/
+-- [helper]
+theorem znMinGap_is_min (N k : ℕ) (hN : 2 ≤ N) (hk1 : 1 ≤ k) (hkN : k < N) :
+    znMinGap N ≤ 1 - Real.cos (2 * Real.pi * (k : ℝ) / (N : ℝ)) := by
+  unfold znMinGap
+  have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast (by omega : 0 < N)
+  have hPiPos : (0 : ℝ) < Real.pi := Real.pi_pos
+  have hBaseNonneg : 0 ≤ 2 * Real.pi / (N : ℝ) := by positivity
+  have hBaseLePi : 2 * Real.pi / (N : ℝ) ≤ Real.pi := by
+    rw [div_le_iff₀ hNpos]
+    have : (2 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+    nlinarith
+  suffices hCos : Real.cos (2 * Real.pi * (k : ℝ) / (N : ℝ)) ≤ Real.cos (2 * Real.pi / (N : ℝ)) by
+    linarith
+  by_cases hHalf : 2 * k ≤ N
+  · have hKge1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk1
+    have h2kLeN : 2 * (k : ℝ) ≤ (N : ℝ) := by exact_mod_cast hHalf
+    have hLe : 2 * Real.pi / (N : ℝ) ≤ 2 * Real.pi * (k : ℝ) / (N : ℝ) := by
+      rw [div_le_div_iff_of_pos_right hNpos]; nlinarith
+    have hLePi : 2 * Real.pi * (k : ℝ) / (N : ℝ) ≤ Real.pi := by
+      rw [div_le_iff₀ hNpos]; nlinarith
+    exact Real.strictAntiOn_cos.antitoneOn ⟨hBaseNonneg, hBaseLePi⟩
+      ⟨le_trans hBaseNonneg hLe, hLePi⟩ hLe
+  · let k' : ℕ := N - k
+    have hk'1 : 1 ≤ k' := by omega
+    have h2k'LeN : 2 * k' ≤ N := by omega
+    have hk'Cast : (k' : ℝ) = (N : ℝ) - (k : ℝ) := by
+      exact Nat.cast_sub (le_of_lt hkN)
+    have hSym : 2 * Real.pi * (k : ℝ) / (N : ℝ) = 2 * Real.pi - 2 * Real.pi * (k' : ℝ) / (N : ℝ) := by
+      rw [hk'Cast]
+      field_simp [ne_of_gt hNpos]
+      ring
+    rw [hSym, Real.cos_two_pi_sub]
+    have hK'ge1 : (1 : ℝ) ≤ (k' : ℝ) := by exact_mod_cast hk'1
+    have h2k'R : 2 * (k' : ℝ) ≤ (N : ℝ) := by exact_mod_cast h2k'LeN
+    have hLe : 2 * Real.pi / (N : ℝ) ≤ 2 * Real.pi * (k' : ℝ) / (N : ℝ) := by
+      rw [div_le_div_iff_of_pos_right hNpos]; nlinarith
+    have hLePi : 2 * Real.pi * (k' : ℝ) / (N : ℝ) ≤ Real.pi := by
+      rw [div_le_iff₀ hNpos]; nlinarith
+    exact Real.strictAntiOn_cos.antitoneOn ⟨hBaseNonneg, hBaseLePi⟩
+      ⟨le_trans hBaseNonneg hLe, hLePi⟩ hLe
+
 /-- Exact rational minimal non-identity gaps for `ℤ_2, ℤ_3, ℤ_4, ℤ_6`. -/
 -- [helper]
 theorem znMinGap_exact_small :
     znMinGap 2 = 2 ∧ znMinGap 3 = 3 / 2 ∧ znMinGap 4 = 1 ∧ znMinGap 6 = 1 / 2 := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · unfold znMinGap
-    rw [show 2 * Real.pi / ((2 : ℕ) : ℝ) = Real.pi by norm_num; ring, Real.cos_pi]
+    have h2 : 2 * Real.pi / ((2 : ℕ) : ℝ) = Real.pi := by push_cast; ring
+    rw [h2, Real.cos_pi]
     norm_num
   · unfold znMinGap
-    have h23 : 2 * Real.pi / ((3 : ℕ) : ℝ) = Real.pi - Real.pi / 3 := by norm_num; ring
+    have h23 : 2 * Real.pi / ((3 : ℕ) : ℝ) = Real.pi - Real.pi / 3 := by push_cast; ring
     rw [h23, Real.cos_pi_sub, Real.cos_pi_div_three]
     norm_num
   · unfold znMinGap
-    rw [show 2 * Real.pi / ((4 : ℕ) : ℝ) = Real.pi / 2 by norm_num; ring, Real.cos_pi_div_two]
+    have h4 : 2 * Real.pi / ((4 : ℕ) : ℝ) = Real.pi / 2 := by push_cast; ring
+    rw [h4, Real.cos_pi_div_two]
     norm_num
   · unfold znMinGap
-    rw [show 2 * Real.pi / ((6 : ℕ) : ℝ) = Real.pi / 3 by norm_num; ring, Real.cos_pi_div_three]
+    have h6 : 2 * Real.pi / ((6 : ℕ) : ℝ) = Real.pi / 3 := by push_cast; ring
+    rw [h6, Real.cos_pi_div_three]
     norm_num
 
 /-- Exact rational Wilson plaquette action `1 - (1/2) Re Tr(ρ_2(q)) = 1 - a / 2` on `2T ⊂ SU(2)`. -/
@@ -1811,7 +2284,9 @@ theorem action2T_min_gap :
     action2T ⟨0, by omega⟩ = 0 ∧
     (∀ i : Fin 24, i ≠ ⟨0, by omega⟩ → (1 / 2 : ℚ) ≤ action2T i ∧ action2T i ≤ 2) ∧
     action2T ⟨8, by omega⟩ = 1 / 2 := by
-  decide
+  refine ⟨by norm_num [action2T, hurwitz2T], ?_, by norm_num [action2T, hurwitz2T]⟩
+  intro i hi
+  fin_cases i <;> simp [action2T, hurwitz2T] at hi ⊢ <;> norm_num
 
 /-- Cyclic shift permutation matrix `E` (`(0,1,2) ↦ (1,2,0)`) in `SU(3)`. -/
 def shiftMat3 (n : Fin 3) : Matrix (Fin 3) (Fin 3) ℂ :=
@@ -1829,53 +2304,140 @@ noncomputable def delta27Mat (g : Fin 3 × Fin 3 × Fin 3) : Matrix (Fin 3) (Fin
 noncomputable def actionDelta27 (g : Fin 3 × Fin 3 × Fin 3) : ℝ :=
   1 - ((delta27Mat g).trace).re / 3
 
-private theorem omegaC_re_val : omegaC.re = -(1 / 2 : ℝ) := rfl
-private theorem omegaC2_re_val : omegaC2.re = -(1 / 2 : ℝ) := rfl
+private def eisOmegaPow (r : ℕ) : ℤ × ℤ :=
+  match r % 3 with
+  | 0 => (1, 0)
+  | 1 => (0, 1)
+  | _ => (-1, -1)
 
-private theorem omegaC_star_mul : star omegaC * omegaC = 1 := by
-  rw [star_omegaC, ← omegaC_sq, ← pow_succ, omegaC_cube]
+private theorem eisToC_omegaPow (r : ℕ) : eisToC (eisOmegaPow r) = omegaC ^ (r % 3) := by
+  unfold eisOmegaPow
+  have hMod : r % 3 = 0 ∨ r % 3 = 1 ∨ r % 3 = 2 := by omega
+  rcases hMod with h | h | h
+  · simp [h, eisToC]
+  · simp [h, eisToC]
+  · simp only [h, eisToC, Int.cast_neg, Int.cast_one, omegaC_sq, omegaC2_eq]
+    ring
+
+private def delta27Eis (g : Fin 3 × Fin 3 × Fin 3) (i j : Fin 3) : ℤ × ℤ :=
+  if (i.val + g.2.2.val) % 3 = j.val then
+    eisOmegaPow (g.1.val + g.2.1.val * i.val)
+  else (0, 0)
+
+private theorem delta27Eis_toC (g : Fin 3 × Fin 3 × Fin 3) (i j : Fin 3) :
+    eisToC (delta27Eis g i j) = delta27Mat g i j := by
+  rcases g with ⟨k, m, n⟩
+  have hW3 : omegaC ^ 3 = 1 := omegaC_cube
+  have hPowMod : ∀ r : ℕ, omegaC ^ r = omegaC ^ (r % 3) := by
+    intro r
+    have hDiv : r = 3 * (r / 3) + r % 3 := (Nat.div_add_mod r 3).symm
+    conv_lhs => rw [hDiv]
+    rw [pow_add, pow_mul, hW3, one_pow, one_mul]
+  unfold delta27Eis delta27Mat diagOmega3 shiftMat3
+  simp only [Matrix.smul_apply, smul_eq_mul, Matrix.diagonal_mul, Matrix.of_apply]
+  by_cases h : (i.val + n.val) % 3 = j.val
+  · simp only [h, ↓reduceIte, mul_one, eisToC_omegaPow]
+    rw [← pow_add, hPowMod (k.val + m.val * i.val % 3)]
+    congr 1
+    omega
+  · simp [h, eisToC]
+
+private def eisSum3 (f : Fin 3 → ℤ × ℤ) : ℤ × ℤ :=
+  eisAdd (eisAdd (f 0) (f 1)) (f 2)
+
+private theorem eisToC_sum3 (f : Fin 3 → ℤ × ℤ) :
+    eisToC (eisSum3 f) = ∑ i : Fin 3, eisToC (f i) := by
+  simp only [eisSum3, eisToC_add, Fin.sum_univ_three]
+
+private theorem delta27Eis_unitary_dec :
+    ∀ g : Fin 3 × Fin 3 × Fin 3, ∀ i j : Fin 3,
+      eisSum3 (fun r => eisMul (eisConj (delta27Eis g r i)) (delta27Eis g r j)) =
+      if i = j then (1, 0) else (0, 0) := by
+  decide
+
+private theorem delta27Eis_det_dec :
+    ∀ g : Fin 3 × Fin 3 × Fin 3,
+      let a := delta27Eis g
+      eisAdd
+        (eisSub
+          (eisAdd
+            (eisMul (a 0 0) (eisMul (a 1 1) (a 2 2)))
+            (eisMul (a 0 1) (eisMul (a 1 2) (a 2 0))))
+          (eisAdd
+            (eisMul (a 0 0) (eisMul (a 1 2) (a 2 1)))
+            (eisMul (a 0 1) (eisMul (a 1 0) (a 2 2)))))
+        (eisSub
+          (eisMul (a 0 2) (eisMul (a 1 0) (a 2 1)))
+          (eisMul (a 0 2) (eisMul (a 1 1) (a 2 0)))) = (1, 0) := by
+  decide
+
+private theorem delta27Eis_inj_dec :
+    ∀ g1 g2 : Fin 3 × Fin 3 × Fin 3,
+      (∀ i j : Fin 3, delta27Eis g1 i j = delta27Eis g2 i j) → g1 = g2 := by
+  decide
+
+private theorem eisToC_inj : Function.Injective eisToC := by
+  intro x y h
+  have hRe := congrArg Complex.re h
+  have hIm := congrArg Complex.im h
+  simp only [eisToC, omegaC, Complex.add_re, Complex.add_im, Complex.intCast_re, Complex.intCast_im,
+    Complex.mul_re, Complex.mul_im, zero_mul, sub_zero, add_zero] at hRe hIm
+  have hS3Pos : (0 : ℝ) < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
+  have h2 : (x.2 : ℝ) = (y.2 : ℝ) := by nlinarith
+  have hx2 : x.2 = y.2 := Int.cast_injective h2
+  have h1 : (x.1 : ℝ) = (y.1 : ℝ) := by linarith
+  have hx1 : x.1 = y.1 := Int.cast_injective h1
+  exact Prod.ext hx1 hx2
+
+private theorem delta27Eis_trace_twice_re_dec :
+    ∀ g : Fin 3 × Fin 3 × Fin 3,
+      let t := eisSum3 (fun i => delta27Eis g i i)
+      2 * t.1 - t.2 =
+        if g = (0, 0, 0) then 6
+        else if g.2.1 = 0 ∧ g.2.2 = 0 then -3
+        else 0 := by
+  decide
 
 /-- Every element of `Δ(27)` is unitary (`gᴴ g = I_3`) and has determinant `+1` (`g ∈ SU(3)`). -/
 -- [helper]
 theorem delta27_in_su3 (g : Fin 3 × Fin 3 × Fin 3) :
     (delta27Mat g)ᴴ * delta27Mat g = 1 ∧ (delta27Mat g).det = 1 := by
-  rcases g with ⟨k, m, n⟩
-  have hW3 : omegaC ^ 3 = 1 := omegaC_cube
-  have hWS : star omegaC = omegaC ^ 2 := by rw [star_omegaC, omegaC_sq]
-  have hWpow : ∀ r : ℕ, star (omegaC ^ r) * omegaC ^ r = 1 := by
-    intro r
-    rw [star_pow, ← mul_pow, omegaC_star_mul, one_pow]
   constructor
   · ext i j
-    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, delta27Mat, Matrix.smul_apply,
-      smul_eq_mul, diagOmega3, shiftMat3, Matrix.diagonal_mul, Matrix.of_apply, Matrix.one_apply,
-      Fin.sum_univ_three]
-    fin_cases k <;> fin_cases m <;> fin_cases n <;> fin_cases i <;> fin_cases j <;>
-      simp only [pow_zero, pow_one, mul_zero, zero_mul, one_mul, mul_one, add_zero, zero_add,
-        star_mul', star_one, star_zero, star_pow, hWS, ↓reduceIte, Fin.reduceEq] <;>
-      (try ring) <;>
-      (calc _ = omegaC ^ 3 := by ring
-            _ = 1 := hW3) <;>
-      skip
-  · rw [Matrix.det_fin_three]
-    simp only [delta27Mat, Matrix.smul_apply, smul_eq_mul, diagOmega3, shiftMat3,
-      Matrix.diagonal_mul, Matrix.of_apply]
-    fin_cases k <;> fin_cases m <;> fin_cases n <;>
-      simp only [pow_zero, pow_one, mul_zero, zero_mul, one_mul, mul_one, add_zero, zero_add,
-        sub_zero, zero_sub, ↓reduceIte] <;>
-      first
-        | ring
-        | (have h6 : omegaC ^ 6 = 1 := by
-              rw [show (6 : ℕ) = 3 * 2 by rfl, pow_mul, hW3, one_pow]
-           have h9 : omegaC ^ 9 = 1 := by
-              rw [show (9 : ℕ) = 3 * 3 by rfl, pow_mul, hW3, one_pow]
-           first
-             | (calc _ = omegaC ^ 3 := by ring
-                     _ = 1 := hW3)
-             | (calc _ = omegaC ^ 6 := by ring
-                     _ = 1 := h6)
-             | (calc _ = omegaC ^ 9 := by ring
-                     _ = 1 := h9))
+    have hDec := congrArg eisToC (delta27Eis_unitary_dec g i j)
+    simp only [eisToC_sum3, eisToC_mul, eisToC_conj, delta27Eis_toC] at hDec
+    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply]
+    rw [hDec]
+    by_cases hij : i = j <;> simp [hij, eisToC]
+  · have hDec := congrArg eisToC (delta27Eis_det_dec g)
+    simp only [eisToC_add, eisToC_sub, eisToC_mul, delta27Eis_toC] at hDec
+    rw [Matrix.det_fin_three]
+    have h1 : eisToC (1, 0) = 1 := by simp [eisToC]
+    rw [h1] at hDec
+    linear_combination hDec
+
+private def delta27Mul (g1 g2 : Fin 3 × Fin 3 × Fin 3) : Fin 3 × Fin 3 × Fin 3 :=
+  (⟨(g1.1.val + g2.1.val + g1.2.2.val * g2.2.1.val) % 3, by omega⟩,
+   ⟨(g1.2.1.val + g2.2.1.val) % 3, by omega⟩,
+   ⟨(g1.2.2.val + g2.2.2.val) % 3, by omega⟩)
+
+private theorem delta27Eis_mul_dec :
+    ∀ g1 g2 : Fin 3 × Fin 3 × Fin 3, ∀ i j : Fin 3,
+      eisSum3 (fun r => eisMul (delta27Eis g1 i r) (delta27Eis g2 r j)) =
+      delta27Eis (delta27Mul g1 g2) i j := by
+  decide
+
+/-- Exact multiplicative closure of `Δ(27) ⊂ SU(3)` under `3 × 3` matrix multiplication. -/
+-- [helper]
+theorem delta27_mul_closure :
+    ∀ g1 g2 : Fin 3 × Fin 3 × Fin 3,
+      ∃ g3 : Fin 3 × Fin 3 × Fin 3, delta27Mat g1 * delta27Mat g2 = delta27Mat g3 := by
+  intro g1 g2
+  refine ⟨delta27Mul g1 g2, ?_⟩
+  ext i j
+  have hDec := congrArg eisToC (delta27Eis_mul_dec g1 g2 i j)
+  simp only [eisToC_sum3, eisToC_mul, delta27Eis_toC] at hDec
+  simpa only [Matrix.mul_apply] using hDec
 
 /-- Exact cardinality `27` and injectivity of the `Δ(27) ⊂ SU(3)` parametrization. -/
 -- [helper]
@@ -1883,114 +2445,10 @@ theorem delta27_card_and_inj :
     Fintype.card (Fin 3 × Fin 3 × Fin 3) = 27 ∧ Function.Injective delta27Mat := by
   refine ⟨by decide, ?_⟩
   intro g1 g2 hEq
-  have h1NeW : (1 : ℂ) ≠ omegaC := by
-    intro h; have := congrArg Complex.re h; simp [omegaC] at this; norm_num at this
-  have h1NeW2 : (1 : ℂ) ≠ omegaC ^ 2 := by
-    rw [omegaC_sq]; intro h; have := congrArg Complex.re h; simp [omegaC2] at this; norm_num at this
-  have hWNeW2 : omegaC ≠ omegaC ^ 2 := by
-    rw [omegaC_sq]; intro h; have := congrArg Complex.im h
-    simp [omegaC, omegaC2] at this
-    have hPos : (0 : ℝ) < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
-    linarith
-  have h1Ne0 : (1 : ℂ) ≠ 0 := one_ne_zero
-  have hWNe0 : omegaC ≠ 0 := by
-    intro h; have := congrArg Complex.re h; simp [omegaC] at this; norm_num at this
-  have hW2Ne0 : omegaC ^ 2 ≠ 0 := by
-    rw [omegaC_sq]; intro h; have := congrArg Complex.re h; simp [omegaC2] at this; norm_num at this
-  rcases g1 with ⟨k1, m1, n1⟩
-  rcases g2 with ⟨k2, m2, n2⟩
-  have h00 := congrArg (fun M => M 0 0) hEq
-  have h01 := congrArg (fun M => M 0 1) hEq
-  have h02 := congrArg (fun M => M 0 2) hEq
-  have h10 := congrArg (fun M => M 1 0) hEq
-  have h11 := congrArg (fun M => M 1 1) hEq
-  have h12 := congrArg (fun M => M 1 2) hEq
-  fin_cases k1 <;> fin_cases m1 <;> fin_cases n1 <;>
-    fin_cases k2 <;> fin_cases m2 <;> fin_cases n2 <;>
-    simp only [delta27Mat, Matrix.smul_apply, smul_eq_mul, diagOmega3, shiftMat3,
-      Matrix.diagonal_mul, Matrix.of_apply, pow_zero, pow_one, one_mul, mul_one,
-      mul_zero, zero_mul, ↓reduceIte] at h00 h01 h02 h10 h11 h12 <;>
-    first
-      | rfl
-      | exact absurd h00 h1Ne0
-      | exact absurd h00.symm h1Ne0
-      | exact absurd h00 hWNe0
-      | exact absurd h00.symm hWNe0
-      | exact absurd h00 hW2Ne0
-      | exact absurd h00.symm hW2Ne0
-      | exact absurd h01 h1Ne0
-      | exact absurd h01.symm h1Ne0
-      | exact absurd h01 hWNe0
-      | exact absurd h01.symm hWNe0
-      | exact absurd h01 hW2Ne0
-      | exact absurd h01.symm hW2Ne0
-      | exact absurd h02 h1Ne0
-      | exact absurd h02.symm h1Ne0
-      | exact absurd h02 hWNe0
-      | exact absurd h02.symm hWNe0
-      | exact absurd h02 hW2Ne0
-      | exact absurd h02.symm hW2Ne0
-      | exact absurd h00 h1NeW
-      | exact absurd h00.symm h1NeW
-      | exact absurd h00 h1NeW2
-      | exact absurd h00.symm h1NeW2
-      | exact absurd h00 hWNeW2
-      | exact absurd h00.symm hWNeW2
-      | exact absurd h01 h1NeW
-      | exact absurd h01.symm h1NeW
-      | exact absurd h01 h1NeW2
-      | exact absurd h01.symm h1NeW2
-      | exact absurd h01 hWNeW2
-      | exact absurd h01.symm hWNeW2
-      | exact absurd h02 h1NeW
-      | exact absurd h02.symm h1NeW
-      | exact absurd h02 h1NeW2
-      | exact absurd h02.symm h1NeW2
-      | exact absurd h02 hWNeW2
-      | exact absurd h02.symm hWNeW2
-      | exact absurd h10 h1NeW
-      | exact absurd h10.symm h1NeW
-      | exact absurd h10 h1NeW2
-      | exact absurd h10.symm h1NeW2
-      | exact absurd h10 hWNeW2
-      | exact absurd h10.symm hWNeW2
-      | exact absurd h11 h1NeW
-      | exact absurd h11.symm h1NeW
-      | exact absurd h11 h1NeW2
-      | exact absurd h11.symm h1NeW2
-      | exact absurd h11 hWNeW2
-      | exact absurd h11.symm hWNeW2
-      | exact absurd h12 h1NeW
-      | exact absurd h12.symm h1NeW
-      | exact absurd h12 h1NeW2
-      | exact absurd h12.symm h1NeW2
-      | exact absurd h12 hWNeW2
-      | exact absurd h12.symm hWNeW2
-      | (exfalso; rw [show omegaC * omegaC = omegaC ^ 2 by ring] at h10 h11 h12;
-          first | exact h1NeW h10 | exact h1NeW h10.symm | exact h1NeW2 h10 | exact h1NeW2 h10.symm
-                | exact hWNeW2 h10 | exact hWNeW2 h10.symm
-                | exact h1NeW h11 | exact h1NeW h11.symm | exact h1NeW2 h11 | exact h1NeW2 h11.symm
-                | exact hWNeW2 h11 | exact hWNeW2 h11.symm
-                | exact h1NeW h12 | exact h1NeW h12.symm | exact h1NeW2 h12 | exact h1NeW2 h12.symm
-                | exact hWNeW2 h12 | exact hWNeW2 h12.symm)
-      | (exfalso;
-          have hW3 : omegaC ^ 3 = 1 := omegaC_cube
-          have h4 : omegaC ^ 2 * omegaC ^ 2 = omegaC := by
-            calc omegaC ^ 2 * omegaC ^ 2 = omegaC ^ 3 * omegaC := by ring
-              _ = omegaC := by rw [hW3, one_mul]
-          have h3a : omegaC * omegaC ^ 2 = 1 := by
-            calc omegaC * omegaC ^ 2 = omegaC ^ 3 := by ring
-              _ = 1 := hW3
-          have h3b : omegaC ^ 2 * omegaC = 1 := by
-            calc omegaC ^ 2 * omegaC = omegaC ^ 3 := by ring
-              _ = 1 := hW3
-          simp only [h4, h3a, h3b, show omegaC * omegaC = omegaC ^ 2 by ring] at h10 h11 h12
-          first | exact h1NeW h10 | exact h1NeW h10.symm | exact h1NeW2 h10 | exact h1NeW2 h10.symm
-                | exact hWNeW2 h10 | exact hWNeW2 h10.symm
-                | exact h1NeW h11 | exact h1NeW h11.symm | exact h1NeW2 h11 | exact h1NeW2 h11.symm
-                | exact hWNeW2 h11 | exact hWNeW2 h11.symm
-                | exact h1NeW h12 | exact h1NeW h12.symm | exact h1NeW2 h12 | exact h1NeW2 h12.symm
-                | exact hWNeW2 h12 | exact hWNeW2 h12.symm)
+  apply delta27Eis_inj_dec g1 g2
+  intro i j
+  apply eisToC_inj
+  rw [delta27Eis_toC, delta27Eis_toC, hEq]
 
 /-- Exact minimal non-identity plaquette action gap `Δ_min(Δ(27)) = 1` (with center `ℤ_3` gap
     `3/2`) over all 27 elements of `Δ(27) ⊂ SU(3)`. -/
@@ -2000,37 +2458,30 @@ theorem actionDelta27_min_gap :
     (∀ g : Fin 3 × Fin 3 × Fin 3, g ≠ (0, 0, 0) → 1 ≤ actionDelta27 g ∧ actionDelta27 g ≤ 2) ∧
     actionDelta27 (0, 1, 0) = 1 ∧
     actionDelta27 (1, 0, 0) = 3 / 2 := by
-  have hW3 : omegaC ^ 3 = 1 := omegaC_cube
-  have hWSum : omegaC + omegaC ^ 2 + 1 = 0 := by rw [omegaC_sq]; exact omegaC_sum
-  have hReW : omegaC.re = -(1 / 2 : ℝ) := rfl
-  have hReW2 : (omegaC ^ 2).re = -(1 / 2 : ℝ) := by rw [omegaC_sq]; rfl
   have hEval : ∀ g : Fin 3 × Fin 3 × Fin 3,
       actionDelta27 g =
         if g = (0, 0, 0) then 0
         else if g.2.1 = 0 ∧ g.2.2 = 0 then 3 / 2
         else 1 := by
-    rintro ⟨k, m, n⟩
+    intro g
     unfold actionDelta27
-    simp only [Matrix.trace, Matrix.diag, delta27Mat, Matrix.smul_apply, smul_eq_mul, diagOmega3,
-      shiftMat3, Matrix.diagonal_mul, Matrix.of_apply, Fin.sum_univ_three]
-    fin_cases k <;> fin_cases m <;> fin_cases n <;>
-      simp only [pow_zero, pow_one, mul_zero, zero_mul, one_mul, mul_one, add_zero, zero_add,
-        ↓reduceIte, Prod.mk.injEq, Fin.reduceEq, and_false, false_and, and_true, true_and,
-        Complex.add_re, Complex.one_re, Complex.zero_re, hReW, hReW2]
-    all_goals first
-      | norm_num
-      | (have h3a : omegaC * omegaC ^ 2 = 1 := by
-            calc omegaC * omegaC ^ 2 = omegaC ^ 3 := by ring
-              _ = 1 := hW3
-         have h3b : omegaC ^ 2 * omegaC = 1 := by
-            calc omegaC ^ 2 * omegaC = omegaC ^ 3 := by ring
-              _ = 1 := hW3
-         have h4 : omegaC ^ 2 * omegaC ^ 2 = omegaC := by
-            calc omegaC ^ 2 * omegaC ^ 2 = omegaC ^ 3 * omegaC := by ring
-              _ = omegaC := by rw [hW3, one_mul]
-         have h2 : omegaC * omegaC = omegaC ^ 2 := by ring
-         simp only [h3a, h3b, h4, h2, Complex.add_re, Complex.one_re, hReW, hReW2];
-         norm_num)
+    have hTr : (delta27Mat g).trace = eisToC (eisSum3 fun i => delta27Eis g i i) := by
+      rw [eisToC_sum3]
+      simp only [Matrix.trace, Matrix.diag, delta27Eis_toC]
+    rw [hTr]
+    let t := eisSum3 fun i => delta27Eis g i i
+    have hRe : (eisToC t).re = (t.1 : ℝ) - (t.2 : ℝ) / 2 := by
+      simp only [eisToC, omegaC, Complex.add_re, Complex.intCast_re, Complex.mul_re,
+        Complex.intCast_im, zero_mul, sub_zero]
+      ring
+    have hInt := delta27Eis_trace_twice_re_dec g
+    have hCast : (2 * (t.1 : ℝ) - (t.2 : ℝ)) =
+        if g = (0, 0, 0) then 6
+        else if g.2.1 = 0 ∧ g.2.2 = 0 then -3
+        else 0 := by
+      split_ifs at hInt ⊢ <;> exact_mod_cast hInt
+    rw [hRe]
+    split_ifs at hCast ⊢ <;> linarith
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [hEval]; simp
   · intro g hg
@@ -2123,11 +2574,16 @@ theorem finiteGroup_exponential_freezing {ι : Type*} [Fintype ι] [DecidableEq 
     low-temperature suppression versus continuous finite-dimensional quantum links. -/
 theorem thm_dqld_finite_subgroup_anti_freezing_dichotomy :
     (∀ N : ℕ, 2 ≤ N → 8 / ((N : ℝ) ^ 2) ≤ znMinGap N ∧ 0 < znMinGap N) ∧
+    (∀ N k : ℕ, 2 ≤ N → 1 ≤ k → k < N →
+      znMinGap N ≤ 1 - Real.cos (2 * Real.pi * (k : ℝ) / (N : ℝ))) ∧
     (znMinGap 2 = 2 ∧ znMinGap 3 = 3 / 2 ∧ znMinGap 4 = 1 ∧ znMinGap 6 = 1 / 2) ∧
     (action2T ⟨0, by omega⟩ = 0 ∧
      (∀ i : Fin 24, i ≠ ⟨0, by omega⟩ → (1 / 2 : ℚ) ≤ action2T i ∧ action2T i ≤ 2) ∧
      action2T ⟨8, by omega⟩ = 1 / 2) ∧
     (Fintype.card (Fin 3 × Fin 3 × Fin 3) = 27 ∧
+     Function.Injective delta27Mat ∧
+     (∀ g1 g2 : Fin 3 × Fin 3 × Fin 3, ∃ g3 : Fin 3 × Fin 3 × Fin 3,
+       delta27Mat g1 * delta27Mat g2 = delta27Mat g3) ∧
      (∀ g : Fin 3 × Fin 3 × Fin 3, (delta27Mat g)ᴴ * delta27Mat g = 1 ∧ (delta27Mat g).det = 1) ∧
      actionDelta27 (0, 0, 0) = 0 ∧
      (∀ g : Fin 3 × Fin 3 × Fin 3, g ≠ (0, 0, 0) → 1 ≤ actionDelta27 g ∧ actionDelta27 g ≤ 2) ∧
@@ -2137,16 +2593,22 @@ theorem thm_dqld_finite_subgroup_anti_freezing_dichotomy :
       finiteGroupMeanAction (fun i : Fin 24 => (action2T i : ℝ)) β ≤
         46 * Real.exp (-(β / 2)) ∧
       finiteGroupMeanAction actionDelta27 β ≤ 52 * Real.exp (-β)) := by
-  refine ⟨znMinGap_lower_bound, znMinGap_exact_small, action2T_min_gap,
-    ⟨delta27_card_and_inj.1, delta27_in_su3, actionDelta27_min_gap.1,
-     actionDelta27_min_gap.2.1, actionDelta27_min_gap.2.2.1, actionDelta27_min_gap.2.2.2⟩, ?_⟩
+  refine ⟨znMinGap_lower_bound, znMinGap_is_min, znMinGap_exact_small, action2T_min_gap,
+    ⟨delta27_card_and_inj.1, delta27_card_and_inj.2, delta27_mul_closure, delta27_in_su3,
+     actionDelta27_min_gap.1, actionDelta27_min_gap.2.1, actionDelta27_min_gap.2.2.1,
+     actionDelta27_min_gap.2.2.2⟩, ?_⟩
   intro β hβ
   have h2T := finiteGroup_exponential_freezing (ι := Fin 24) ⟨0, by omega⟩
     (fun i => (action2T i : ℝ)) (1 / 2 : ℝ) (by decide) (by norm_num)
-    (by simp [action2T_min_gap.1])
+    (by
+      have h0 : action2T ⟨0, by omega⟩ = 0 := action2T_min_gap.1
+      rw [h0]; norm_num)
     (fun i hi => by
       have ⟨h1, h2⟩ := action2T_min_gap.2.1 i hi
-      exact ⟨by exact_mod_cast h1, by exact_mod_cast h2⟩)
+      have h1r : ((1 / 2 : ℚ) : ℝ) ≤ (action2T i : ℝ) := Rat.cast_le.mpr h1
+      have h2r : (action2T i : ℝ) ≤ ((2 : ℚ) : ℝ) := Rat.cast_le.mpr h2
+      norm_num at h1r h2r
+      exact ⟨h1r, h2r⟩)
     β hβ
   have hD27 := finiteGroup_exponential_freezing (ι := Fin 3 × Fin 3 × Fin 3) (0, 0, 0)
     actionDelta27 1 (by decide) (by norm_num) actionDelta27_min_gap.1 actionDelta27_min_gap.2.1 β hβ
@@ -2168,9 +2630,10 @@ theorem thm_dqld_finite_subgroup_anti_freezing_dichotomy :
 noncomputable def besselITerm (m : ℕ) (β : ℝ) (r : ℕ) : ℝ :=
   (β / 2) ^ (m + 2 * r) / ((Nat.factorial r : ℝ) * (Nat.factorial (m + r) : ℝ))
 
-/-- Exact `R`-term partial sum of the modified Bessel function `I_m(β)`. -/
+/-- Exact partial sum `I_m^{(R)}(β) = ∑_{r=0}^R (β/2)^{m+2r} / (r! (m+r)!)` of the modified
+    Bessel function `I_m(β)`. -/
 noncomputable def besselIPartial (m : ℕ) (β : ℝ) (R : ℕ) : ℝ :=
-  ∑ r ∈ Finset.range R, besselITerm m β r
+  ∑ r ∈ Finset.range (R + 1), besselITerm m β r
 
 /-- Nonnegativity `0 ≤ I_m^{(R)}(β)` for `0 ≤ β`. -/
 -- [helper]
@@ -2206,7 +2669,7 @@ theorem besselIPartial_le_zero_scaled (m R : ℕ) {β : ℝ} (hβ : 0 ≤ β) :
         ((β / 2) ^ (0 + 2 * r) / ((Nat.factorial r : ℝ) * (Nat.factorial (0 + r) : ℝ))) =
       (β / 2) ^ (m + 2 * r) /
         ((Nat.factorial r : ℝ) * ((Nat.factorial m : ℝ) * (Nat.factorial r : ℝ))) := by
-    rw [hPow, zero_add]
+    rw [hPow, zero_add, zero_add]
     field_simp [ne_of_gt hmPos, ne_of_gt hrPos]
   rw [hRhs]
   have hDenPos : (0 : ℝ) < (Nat.factorial r : ℝ) * ((Nat.factorial m : ℝ) * (Nat.factorial r : ℝ)) := by
@@ -2227,7 +2690,6 @@ theorem besselIPartial_succ_le (m R : ℕ) {β : ℝ} (hβ : 0 ≤ β) :
   unfold besselITerm
   have hStepFac : Nat.factorial (m + 1 + r) = (m + 1 + r) * Nat.factorial (m + r) := by
     rw [show m + 1 + r = (m + r) + 1 by omega, Nat.factorial_succ]
-    ring
   have hFacGe : ((m + 1 : ℕ) : ℝ) * (Nat.factorial (m + r) : ℝ) ≤
       (Nat.factorial (m + 1 + r) : ℝ) := by
     rw [hStepFac]
@@ -2319,8 +2781,8 @@ theorem spin_plaquette_hopping_error_bounds (x : ℝ) (hx0 : 0 ≤ x) (hx1 : x �
   have h1mxLe1 : 1 - x ≤ 1 := by linarith
   have hCubeLe1 : (1 - x) ^ 3 ≤ 1 := by nlinarith [sq_nonneg (1 - x)]
   have hSqrtLe1 : Real.sqrt ((1 - x) ^ 3) ≤ 1 := by
-    rw [← Real.sqrt_one]
-    exact Real.sqrt_le_sqrt hCubeLe1
+    calc Real.sqrt ((1 - x) ^ 3) ≤ Real.sqrt 1 := Real.sqrt_le_sqrt hCubeLe1
+      _ = 1 := Real.sqrt_one
   have hTriUp : 1 - Real.sqrt ((1 - x) ^ 3) ≤ (3 / 2 : ℝ) * x := by
     by_cases hCut : (3 / 2 : ℝ) * x ≤ 1
     · have hNonneg : 0 ≤ 1 - (3 / 2 : ℝ) * x := by linarith
@@ -2382,11 +2844,14 @@ theorem thm_dqld_u1_peter_weyl_tail_and_spin_s_convergence :
 noncomputable def slabInvG4Sq (L5 e5 : ℝ) : ℝ :=
   L5 / (e5 ^ 2)
 
-/-- 1-loop asymptotic-freedom D-theory exponent `24 π^2 / (11 N)` for pure `SU(N)` Yang-Mills. -/
+/-- One-loop asymptotic-freedom D-theory exponent `1 / (2 β_0) = 24 π^2 / (11 N)` for pure
+    `SU(N)` Yang-Mills (`β_0 = 11 N / (48 π^2)`, `μ dg/dμ = -β_0 g^3`). -/
 noncomputable def ym1LoopExponent (N : ℕ) : ℝ :=
   24 * Real.pi ^ 2 / (11 * (N : ℝ))
 
-/-- 1-loop D-theory correlation-length ratio `ξ(L_5) / L_5 = c · exp((24 π^2 / (11 N)) (L_5 / e_5^2))`. -/
+/-- One-loop D-theory correlation-length scaling law
+    `ξ_{1-loop}(L_5) / L_5 = c · exp((24 π^2 / (11 N)) (L_5 / e_5^2))`
+    (universal two-loop running multiplies this by `(β_0 e_5^2 / L_5)^{51/121}`). -/
 noncomputable def dtheoryXiOverL5 (N : ℕ) (c L5 e5 : ℝ) : ℝ :=
   c * Real.exp (ym1LoopExponent N * slabInvG4Sq L5 e5)
 
@@ -2468,13 +2933,26 @@ theorem d4SliceSymbol_o_a4_isotropy (a : ℝ) (k : Fin 4 → ℝ) :
       d4SliceSymbol a k - (a ^ 2 / 2 * k2 - a ^ 4 / 24 * k2 ^ 2) =
         (1 / 12 : ℝ) * ∑ r : Fin 24,
           ((1 - Real.cos (a * dotR r)) - ((a * dotR r) ^ 2 / 2 - (a * dotR r) ^ 4 / 24)) := by
+    have hDiv2 : (∑ r : Fin 24, (a * dotR r) ^ 2 / 2) = (∑ r : Fin 24, (a * dotR r) ^ 2) / 2 := by
+      simp_rw [div_eq_mul_inv]
+      rw [← Finset.sum_mul]
+    have hDiv24 : (∑ r : Fin 24, (a * dotR r) ^ 4 / 24) = (∑ r : Fin 24, (a * dotR r) ^ 4) / 24 := by
+      simp_rw [div_eq_mul_inv]
+      rw [← Finset.sum_mul]
+    have hSumSplit :
+        (∑ r : Fin 24,
+          ((1 - Real.cos (a * dotR r)) - ((a * dotR r) ^ 2 / 2 - (a * dotR r) ^ 4 / 24))) =
+        (∑ r : Fin 24, (1 - Real.cos (a * dotR r))) -
+          ((∑ r : Fin 24, (a * dotR r) ^ 2 / 2) - (∑ r : Fin 24, (a * dotR r) ^ 4 / 24)) := by
+      rw [Finset.sum_sub_distrib]
+      congr 1
+      exact Finset.sum_sub_distrib _ _
+    rw [hSumSplit, hDiv2, hDiv24, hM2, hM4]
     unfold d4SliceSymbol
-    simp only [Finset.sum_sub_distrib, ← Finset.sum_div]
     change (1 / 12 : ℝ) * ∑ r : Fin 24, (1 - Real.cos (a * dotR r)) -
         (a ^ 2 / 2 * k2 - a ^ 4 / 24 * k2 ^ 2) =
       (1 / 12 : ℝ) * ((∑ r : Fin 24, (1 - Real.cos (a * dotR r))) -
-        ((∑ r : Fin 24, (a * dotR r) ^ 2) / 2 - (∑ r : Fin 24, (a * dotR r) ^ 4) / 24))
-    rw [hM2, hM4]
+        (12 * a ^ 2 * k2 / 2 - 12 * a ^ 4 * k2 ^ 2 / 24))
     ring
   rw [hSumDiff]
   constructor
@@ -2509,7 +2987,9 @@ theorem z4Slice_quartic_anisotropy_witness :
     norm_num
     ring
   refine ⟨hFormula, ?_⟩
-  simp only [hFormula, Fin.sum_univ_four]
+  dsimp only
+  rw [hFormula, hFormula]
+  simp only [Fin.sum_univ_four]
   norm_num
 
 /-- Formal Coulomb-phase boundary honesty lemma: if a 5D bulk confining mass gap `m_5 > 0`
@@ -2536,13 +3016,12 @@ theorem dtheory_coulomb_phase_scope_honesty (N : ℕ) (hN : 2 ≤ N)
     linarith
   exact ⟨L5, hL5Gt0, lt_of_le_of_lt hXiLe (lt_of_lt_of_le hStrict hExp)⟩
 
-/-- Headline Theorem 5: Exact `D_4 × L_5` slab D-theory coupling matching, 1-loop exponential
-    dimensional reduction, `D_4` `O(a^4)` slice isotropy versus `ℤ^4` `O(a^2)` anisotropy, and
-    the Coulomb-phase epistemic scope boundary. -/
+/-- Headline Theorem 5: Exact `D_4 × L_5` slab D-theory one-loop exponential dimensional reduction,
+    `D_4` `O(a^4)` slice isotropy versus `ℤ^4` `O(a^2)` `4 : 1` quartic anisotropy, and the
+    five-dimensional Coulomb-phase epistemic scope boundary. -/
 theorem thm_dqld_d4_slab_dtheory_reduction_and_o_a4_isotropy :
-    (∀ L5 e5 : ℝ, slabInvG4Sq L5 e5 = L5 / e5 ^ 2) ∧
     ((107 / 10 : ℝ) < ym1LoopExponent 2 ∧ (71 / 10 : ℝ) < ym1LoopExponent 3) ∧
-    (∀ (N : ℕ) (hN : 2 ≤ N) (c e5 R : ℝ), 0 < c → 0 < e5 → 0 < R →
+    (∀ (N : ℕ), 2 ≤ N → ∀ (c e5 R : ℝ), 0 < c → 0 < e5 → 0 < R →
       ∃ L5Star : ℝ, 0 < L5Star ∧
         ∀ L5 : ℝ, L5Star ≤ L5 → R ≤ dtheoryXiOverL5 N c L5 e5) ∧
     (∀ (a : ℝ) (k : Fin 4 → ℝ),
@@ -2550,16 +3029,22 @@ theorem thm_dqld_d4_slab_dtheory_reduction_and_o_a4_isotropy :
       0 ≤ d4SliceSymbol a k - (a ^ 2 / 2 * k2 - a ^ 4 / 24 * k2 ^ 2) ∧
       d4SliceSymbol a k - (a ^ 2 / 2 * k2 - a ^ 4 / 24 * k2 ^ 2) ≤
         (a ^ 6 / 8640) * ∑ r : Fin 24, (∑ μ : Fin 4, (root24 r μ : ℝ) * k μ) ^ 6) ∧
-    (∀ k : Fin 4 → ℝ,
+    ((∀ k : Fin 4 → ℝ,
       (∑ i : Fin 8, (∑ μ : Fin 4, (z4Neighbor i μ : ℝ) * k μ) ^ 4) =
         2 * ∑ μ : Fin 4, k μ ^ 4) ∧
-    (∀ (N : ℕ) (hN : 2 ≤ N) (c e5 m5 : ℝ) (xi : ℝ → ℝ),
+     (let kAxis : Fin 4 → ℝ := fun μ => if μ.val = 0 then 1 else 0
+      let kDiag : Fin 4 → ℝ := fun _ => 1
+      (∑ i : Fin 8, (∑ μ : Fin 4, (z4Neighbor i μ : ℝ) * kAxis μ) ^ 4) /
+        ((∑ μ : Fin 4, kAxis μ ^ 2) ^ 2) = 2 ∧
+      (∑ i : Fin 8, (∑ μ : Fin 4, (z4Neighbor i μ : ℝ) * kDiag μ) ^ 4) /
+        ((∑ μ : Fin 4, kDiag μ ^ 2) ^ 2) = 1 / 2)) ∧
+    (∀ (N : ℕ), 2 ≤ N → ∀ (c e5 m5 : ℝ) (xi : ℝ → ℝ),
       0 < c → 0 < e5 → 0 < m5 → (∀ L5 : ℝ, 0 < L5 → xi L5 ≤ 1 / m5) →
       ∃ L5 : ℝ, 0 < L5 ∧ xi L5 / L5 < dtheoryXiOverL5 N c L5 e5) :=
-  ⟨fun _ _ => rfl, ym1LoopExponent_su2_su3_bounds,
-   fun N hN c e5 R hc he5 hR => dtheory_exponential_reduction_threshold N hN hc he5 hR,
-   d4SliceSymbol_o_a4_isotropy, z4Slice_quartic_anisotropy_witness.1,
-   fun N hN c e5 m5 xi hc he5 hm5 hCap => dtheory_coulomb_phase_scope_honesty N hN hc he5 hm5 xi hCap⟩
+  ⟨ym1LoopExponent_su2_su3_bounds,
+   fun N hN _ _ _ hc he5 hR => dtheory_exponential_reduction_threshold N hN hc he5 hR,
+   d4SliceSymbol_o_a4_isotropy, z4Slice_quartic_anisotropy_witness,
+   fun N hN _ _ _ xi hc he5 hm5 hCap => dtheory_coulomb_phase_scope_honesty N hN hc he5 hm5 xi hCap⟩
 
 /-! ## Section 6: Cyclotomic Conductor Tower `ℤ[ζ_9][1/6] ⊂ ℤ[ζ_{72}][1/6] ⊂ ℤ[ζ_{360}][1/30]` -/
 
@@ -2662,6 +3147,7 @@ theorem zeta360_adjoins_sqrt5 :
     w5 ^ 5 = 1 ∧
     1 + w5 + w5 ^ 2 + w5 ^ 3 + w5 ^ 4 = 0 ∧
     (w5 + w5 ^ 4 - w5 ^ 2 - w5 ^ 3) ^ 2 = 5 ∧
+    w5 + w5 ^ 4 - w5 ^ 2 - w5 ^ 3 = (Real.sqrt 5 : ℂ) ∧
     (1 : ℂ) / (Real.sqrt 5 : ℂ) = (Real.sqrt 5 : ℂ) / 5 := by
   have h5 : zeta360C ^ 5 = zeta72C := by
     unfold zeta360C zeta72C
@@ -2671,22 +3157,22 @@ theorem zeta360_adjoins_sqrt5 :
     ring
   refine ⟨h5, ?_⟩
   intro w5
-  have hw5_pow : w5 ^ 5 = 1 := by
-    change (zeta360C ^ 72) ^ 5 = 1
-    rw [← pow_mul, show 72 * 5 = 360 by rfl]
+  have hw5_eq : w5 = phaseC (2 * Real.pi / 5) := by
+    change zeta360C ^ 72 = phaseC (2 * Real.pi / 5)
     unfold zeta360C
-    rw [phaseC_pow, show ((360 : ℕ) : ℝ) * (2 * Real.pi / 360) = 2 * Real.pi by norm_num; ring]
+    rw [phaseC_pow]
+    congr 1
+    norm_num
+    ring
+  have hw5_pow : w5 ^ 5 = 1 := by
+    rw [hw5_eq, phaseC_pow, show ((5 : ℕ) : ℝ) * (2 * Real.pi / 5) = 2 * Real.pi by norm_num; ring]
     exact phaseC_two_pi
   have hw5_ne1 : w5 ≠ 1 := by
     intro h
     have hRe := congrArg Complex.re h
-    change (zeta360C ^ 72).re = 1 at hRe
-    unfold zeta360C at hRe
-    rw [phaseC_pow,
-      show ((72 : ℕ) : ℝ) * (2 * Real.pi / 360) = 2 * Real.pi / 5 by norm_num; ring,
-      phaseC_eq] at hRe
+    rw [hw5_eq, phaseC_eq] at hRe
     simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, mul_zero,
-      Complex.ofReal_im, Complex.I_im, zero_mul, sub_zero, add_zero] at hRe
+      Complex.ofReal_im, Complex.I_im, zero_mul, sub_zero, add_zero, Complex.one_re] at hRe
     have hLt : Real.cos (2 * Real.pi / 5) < 1 := by
       have hPos : 0 < 2 * Real.pi / 5 := by positivity
       have hPi : 2 * Real.pi / 5 < Real.pi := by linarith [Real.pi_pos]
@@ -2701,11 +3187,45 @@ theorem zeta360_adjoins_sqrt5 :
     · exact absurd (sub_eq_zero.mp h0) hw5_ne1
     · exact h0
   have hGauss5 : (w5 + w5 ^ 4 - w5 ^ 2 - w5 ^ 3) ^ 2 = 5 := by
-    have hExpand :
-        (w5 + w5 ^ 4 - w5 ^ 2 - w5 ^ 3) ^ 2 - 5 =
-          (w5 ^ 5 - 1) * (w5 ^ 3 - 2 * w5 ^ 2 + w5 - 2) -
-            (1 + w5 + w5 ^ 2 + w5 ^ 3 + w5 ^ 4) := by ring
-    linear_combination hExpand + (w5 ^ 3 - 2 * w5 ^ 2 + w5 - 2) * (by rw [hw5_pow]; ring : w5 ^ 5 - 1 = 0) - hPhi5
+    have hPow5 : w5 ^ 5 - 1 = 0 := by rw [hw5_pow]; ring
+    linear_combination (w5 ^ 3 - 2 * w5 ^ 2 - w5 + 4) * hPow5 - hPhi5
+  have hGauss5Pos : w5 + w5 ^ 4 - w5 ^ 2 - w5 ^ 3 = (Real.sqrt 5 : ℂ) := by
+    have h14 : w5 + w5 ^ 4 = ((2 * Real.cos (2 * Real.pi / 5) : ℝ) : ℂ) := by
+      rw [hw5_eq, phaseC_pow,
+        show ((4 : ℕ) : ℝ) * (2 * Real.pi / 5) = 2 * Real.pi - 2 * Real.pi / 5 by norm_num; ring,
+        phaseC_eq, phaseC_eq, Real.cos_two_pi_sub, Real.sin_two_pi_sub]
+      push_cast
+      ring
+    have h23 : w5 ^ 2 + w5 ^ 3 = ((2 * Real.cos (4 * Real.pi / 5) : ℝ) : ℂ) := by
+      rw [hw5_eq, phaseC_pow, phaseC_pow,
+        show ((2 : ℕ) : ℝ) * (2 * Real.pi / 5) = 4 * Real.pi / 5 by norm_num; ring,
+        show ((3 : ℕ) : ℝ) * (2 * Real.pi / 5) = 2 * Real.pi - 4 * Real.pi / 5 by norm_num; ring,
+        phaseC_eq, phaseC_eq, Real.cos_two_pi_sub, Real.sin_two_pi_sub]
+      push_cast
+      ring
+    let g5R : ℝ := 2 * Real.cos (2 * Real.pi / 5) - 2 * Real.cos (4 * Real.pi / 5)
+    have hRealForm : w5 + w5 ^ 4 - w5 ^ 2 - w5 ^ 3 = (g5R : ℂ) := by
+      have hSplit : w5 + w5 ^ 4 - w5 ^ 2 - w5 ^ 3 = (w5 + w5 ^ 4) - (w5 ^ 2 + w5 ^ 3) := by ring
+      rw [hSplit, h14, h23]
+      simp only [g5R, Complex.ofReal_sub]
+    have hCos1Pos : 0 < Real.cos (2 * Real.pi / 5) :=
+      Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩
+    have hCos2Neg : Real.cos (4 * Real.pi / 5) < 0 := by
+      have hShift : 4 * Real.pi / 5 = Real.pi - Real.pi / 5 := by ring
+      rw [hShift, Real.cos_pi_sub]
+      have hPos : 0 < Real.cos (Real.pi / 5) :=
+        Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩
+      linarith
+    have hg5Pos : 0 < g5R := by
+      simp only [g5R]
+      linarith
+    have hg5SqC : ((g5R ^ 2 : ℝ) : ℂ) = ((5 : ℝ) : ℂ) := by
+      rw [Complex.ofReal_pow, ← hRealForm, hGauss5]
+      norm_num
+    have hg5Sq : g5R ^ 2 = 5 := Complex.ofReal_injective hg5SqC
+    have hg5Eq : Real.sqrt 5 = g5R :=
+      (Real.sqrt_eq_iff_eq_sq (by norm_num) (le_of_lt hg5Pos)).mpr hg5Sq.symm
+    rw [hRealForm, hg5Eq]
   have hInvS5 : (1 : ℂ) / (Real.sqrt 5 : ℂ) = (Real.sqrt 5 : ℂ) / 5 := by
     have hS5 : ((Real.sqrt 5 : ℝ) : ℂ) * ((Real.sqrt 5 : ℝ) : ℂ) = 5 := by
       rw [← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]; norm_num
@@ -2713,7 +3233,7 @@ theorem zeta360_adjoins_sqrt5 :
       intro h; rw [h, zero_mul] at hS5; norm_num at hS5
     field_simp [hS5ne]
     linear_combination -hS5
-  exact ⟨hw5_pow, hPhi5, hGauss5, hInvS5⟩
+  exact ⟨hw5_pow, hPhi5, hGauss5, hGauss5Pos, hInvS5⟩
 
 /-- Headline Theorem 6: Exact cyclotomic conductor tower
     `ℤ[ζ_9][1/6] ⊂ ℤ[ζ_{72}][1/6] ⊂ ℤ[ζ_{360}][1/30]` with exact totient degrees `6, 24, 96`
@@ -2731,6 +3251,7 @@ theorem thm_dqld_cyclotomic_conductor_tower_72_and_360 :
      (zeta360C ^ 72) ^ 5 = 1 ∧
      1 + zeta360C ^ 72 + (zeta360C ^ 72) ^ 2 + (zeta360C ^ 72) ^ 3 + (zeta360C ^ 72) ^ 4 = 0 ∧
      (zeta360C ^ 72 + (zeta360C ^ 72) ^ 4 - (zeta360C ^ 72) ^ 2 - (zeta360C ^ 72) ^ 3) ^ 2 = 5 ∧
+     zeta360C ^ 72 + (zeta360C ^ 72) ^ 4 - (zeta360C ^ 72) ^ 2 - (zeta360C ^ 72) ^ 3 = (Real.sqrt 5 : ℂ) ∧
      (1 : ℂ) / (Real.sqrt 5 : ℂ) = (Real.sqrt 5 : ℂ) / 5) :=
   ⟨⟨by decide, by decide, by decide⟩, zeta72_contains_qlm_and_su3_radicals, zeta360_adjoins_sqrt5⟩
 
