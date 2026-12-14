@@ -584,7 +584,7 @@ private lemma exists_zmod_root_of_eval_zetaC_eq_zero {n : ℕ} (hn : 0 < n) (Q :
   · exact absurd h1 hDne
   · exact ⟨(u : ZMod p), h2⟩
 
-/-- Core prime-reduction obstruction for quadratic square roots: if `α ∈ ℚ(ζ_n)` satisfies `α² = k`
+/-- Base prime-reduction obstruction for quadratic square roots: if `α ∈ ℚ(ζ_n)` satisfies `α² = k`
     (`k : ℤ`), then there exists `B > 0` such that for EVERY prime `p > B` with `n ∣ (p - 1)`,
     `(k : ZMod p)` is a square in `ZMod p`. -/
 private lemma isSquare_zmod_of_inCycField_sq {n : ℕ} (hn : 0 < n) {α : ℂ} {k : ℤ}

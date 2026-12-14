@@ -48,14 +48,14 @@ Let $(\Omega^{\bullet}, d, \wedge, \Tr)$ be a graded-cyclic differential graded 
     = \Tr(F \wedge F).
     \label{eq:cs-two-thirds}
   \end{equation}
-  \item On the concrete $\mathfrak{su}(2)$ Pauli basis $T_a = -i \sigma_a / 2$ ($a = 1, 2, 3$) with $A = T_1\, dx_1 + T_2\, dx_2 + T_3\, dx_3$ and $dA = T_3\, dx_0 \wedge dx_3$, the $4$-form coefficient evaluates to
+  \item On the concrete four-dimensional graded-cyclic differential algebra $\Lambda^{\bullet}(\mathfrak{aff}(1)^* \oplus \mathbb{R}^2) \otimes M_2(\mathbb{C})$ with $d(e^0) = e^0 \wedge e^1$ ($d(e^k) = 0$ for $k = 1, 2, 3$) and $\mathfrak{su}(2)$ connection $A = T_3\, e^0 + (T_1 + T_2)\, e^1 + T_1\, e^2 + T_2\, e^3$ ($T_a = -i \sigma_a / 2$, $dA = T_3\, e^0 \wedge e^1$), direct evaluation inside the algebra gives
   \begin{equation}
-    \Tr(T_1 T_2 T_3 - T_2 T_1 T_3) = -\frac{1}{2} \neq 0,
+    \Tr(dA \wedge A \wedge A) = -\frac{1}{2} \neq 0,
     \qquad
-    \bigl(\Tr(d\,\mathrm{CS}_0(A)) - \Tr(F \wedge F)\bigr)_{0123} = +1 \neq 0,
+    \Tr\!\bigl(d\,\mathrm{CS}_0(A)\bigr) - \Tr(F \wedge F) = +1 \neq 0,
     \label{eq:pauli-cubic-necessity}
   \end{equation}
-  proving that omitting the cubic term leaves a strictly nonvanishing non-Abelian defect.
+  while $\Tr(d\,\mathrm{CS}_{2/3}(A)) = \Tr(F \wedge F)$, proving that omitting the cubic term leaves a strictly nonvanishing non-Abelian defect.
 \end{enumerate}
 \end{theorem}
 
@@ -70,9 +70,11 @@ establishing \eqref{eq:bianchi}. Moving one factor of $A$ cyclically across the 
 \end{equation}
 and moving $A$ cyclically past an odd $3$-form reverses the middle minus sign while moving $A \wedge A$ past an even $2$-form preserves the final plus sign, giving \eqref{eq:quartic-and-cubic}. Expanding $\Tr(F \wedge F)$ with $\Tr(A^4) = 0$ and $\Tr(A^2 \wedge dA) = \Tr(dA \wedge A^2)$ yields
 \begin{equation}
-  \Tr(F \wedge F) = \Tr(dA \wedge dA) + 2 \Tr(dA \wedge A \wedge A).
+  \Tr(F \wedge F) = \Tr(dA \wedge dA) + 2 \Tr(dA \wedge A \wedge A),
+  \qquad
+  \Tr\!\bigl(d\,\mathrm{CS}_c(A)\bigr) = \Tr(dA \wedge dA) + 3c \Tr(dA \wedge A \wedge A).
 \end{equation}
-Subtracting this from $\Tr(d\,\mathrm{CS}_c(A)) = \Tr(dA \wedge dA) + 3c \Tr(dA \wedge A \wedge A)$ gives \eqref{eq:cs-defect-law}, which vanishes identically at $c = 2/3$ and rewrites via $dA = F - A \wedge A$ into \eqref{eq:cs-two-thirds}. Direct trace evaluation on $T_a = -i\sigma_a / 2$ yields $[T_1, T_2] = T_3$ and $\Tr(T_3^2) = -1/2$, confirming \eqref{eq:pauli-cubic-necessity}.
+Subtracting the first identity from the second gives \eqref{eq:cs-defect-law}, which vanishes identically at $c = 2/3$ and rewrites via $dA = F - A \wedge A$ into \eqref{eq:cs-two-thirds}. On $\Lambda^{\bullet}(\mathfrak{aff}(1)^* \oplus \mathbb{R}^2) \otimes M_2(\mathbb{C})$, $d^2 = 0$ holds identically, $[T_1, T_2] = T_3$ gives $\Tr(dA \wedge A^2) = \Tr(T_3[T_1, T_2]) = \Tr(T_3^2) = -1/2$, and substituting into \eqref{eq:cs-defect-law} yields \eqref{eq:pauli-cubic-necessity}.
 \end{proof}
 
 Equation~\eqref{eq:cs-defect-law} makes clear why Abelian lattice transgression identities cannot simply be copied into a non-Abelian gauge theory without modifying the $3$-cochain: every deviation from $c = 2/3$ leaves an $O(1)$ defect proportional to the Cartan $3$-form $\Tr(dA \wedge A^2)$.
@@ -127,8 +129,22 @@ Let $n \ge 1$ and let $A \in C^1(\Delta^4; M_n(\mathbb{C}))$ be an arbitrary mat
        - A_{01} A_{12} A_{23} A_{34}.
     \label{eq:aw-exact-residual}
   \end{align}
-  \item Under full $S_5$ vertex-order antisymmetrization of $\Tr(\mathcal{R}_{\mathrm{AW}}(A))$, the three $dA \wedge A^2$ positions carry graded-cyclic permutation weights $(+1, -1, +1)$ while the symmetrized quartic trace vanishes, canceling the leading $O(a^4)$ volume term identically:
+  \item For arbitrary $n \ge 1$, arbitrary simplex vertices $v_0, \dots, v_4 \in \mathbb{C}^4$, and any constant-jet matrix fields $A_\mu, F_{\mu\nu} \in M_n(\mathbb{C})$, the $120$-term $S_5$-antisymmetrized edge tensor equals five times the augmented $5 \times 5$ simplex determinant,
+  \begin{align}
+    T_{abcd}(v)
+    &= \sum_{\pi \in S_5} \sgn(\pi)
+       (v_{\pi(1)} - v_{\pi(0)})_a
+       (v_{\pi(2)} - v_{\pi(1)})_b
+       (v_{\pi(3)} - v_{\pi(2)})_c
+       (v_{\pi(4)} - v_{\pi(3)})_d
+    \nonumber \\
+    &= 5 \det\!\bigl[\mathbf{1},\, v_{\cdot, a},\, v_{\cdot, b},\, v_{\cdot, c},\, v_{\cdot, d}\bigr],
+    \label{eq:s5-edge-det}
+  \end{align}
+  obeys cyclic sign rules $T_{bcda} = -T_{abcd}$ and $T_{cdab} = +T_{abcd}$, and annihilates the leading $O(a^4)$ constant-jet transgression residual identically:
   \begin{equation}
+    \sum_{\pi \in S_5} \sgn(\pi) \Tr\!\bigl(\mathcal{R}_{\mathrm{AW}}^{\mathrm{lead}}(A \circ \pi)\bigr) = 0,
+    \qquad
     \left(-\frac{1}{3}\right)(+1) + \left(-\frac{2}{3}\right)(-1) + \left(-\frac{1}{3}\right)(+1) = 0.
     \label{eq:s5-cancel}
   \end{equation}
@@ -149,32 +165,43 @@ Expanding $\delta_3$ over the five boundary tetrahedra of $\Delta^4$ cancels all
     + A_{01} A_{12} (\delta_1 A)_{234}
     + A_{01} A_{12} A_{23} A_{34}.
 \end{equation}
-Subtracting this from \eqref{eq:aw-abelian-nc} plus $\frac{2}{3}$ times \eqref{eq:aw-cubic-nc} yields \eqref{eq:aw-exact-residual} directly. For a smooth connection $A(x)$ at scale $a$, the three terms inside the parenthesis evaluate on triangles sharing different vertices of $\Delta^4$ and agree up to $O(a^5)$ gradients. Summing $\sgn(\pi)$ over $\pi \in S_5$ assigns relative signs $(+1, -1, +1)$ to the three placements of the $2$-cochain, yielding \eqref{eq:s5-cancel}. Finally, substituting $A_{\mathrm{Pauli}}$ gives $(\delta_1 A)_{012} = (\delta_1 A)_{123} = (\delta_1 A)_{234} = T_1 + T_2$, and evaluating the $2 \times 2$ trace yields \eqref{eq:pauli-aw-witness}.
+Subtracting this expression from \eqref{eq:aw-abelian-nc} plus $\frac{2}{3}$ times \eqref{eq:aw-cubic-nc} yields \eqref{eq:aw-exact-residual} directly. Expanding the four edge differences in \eqref{eq:s5-edge-det} produces $16$ vertex monomials: the $11$ monomials with a repeated vertex vanish identically under the odd transposition swapping that pair, while the $5$ vertex-distinct monomials each equal the determinant of the augmented $5 \times 5$ matrix $[\mathbf{1}, v_{\cdot, a}, v_{\cdot, b}, v_{\cdot, c}, v_{\cdot, d}]$ after permuting its $1$-column. A cyclic $4$-column permutation flips the determinant sign once, so $T_{bcda} = -T_{abcd}$ and $T_{cdab} = +T_{abcd}$. Re-indexing and applying matrix trace cyclicity folds the three $F A^2$ sums into $(-1/3)(+1 - 2 + 1) = 0$ and cancels the $A^4$ sum against its negated $1$-step cyclic rotation, proving \eqref{eq:s5-cancel}. Finally, substituting $A_{\mathrm{Pauli}}$ gives
+\begin{equation}
+  (\delta_1 A_{\mathrm{Pauli}})_{012}
+  = (\delta_1 A_{\mathrm{Pauli}})_{123}
+  = (\delta_1 A_{\mathrm{Pauli}})_{234}
+  = T_1 + T_2,
+\end{equation}
+and evaluating the $2 \times 2$ matrix trace yields \eqref{eq:pauli-aw-witness}.
 \end{proof}
 
 Theorem~\ref{thm:simplicial-aw} resolves a practical subtlety in simplicial gauge theory. On a single vertex ordering, the noncommutative Alexander--Whitney cup product cannot reproduce graded cyclicity, so even with the exact $2/3$ factor the residual remains $O(a^4)$ (matching the $4$-simplex volume) and is strictly nonzero on $A_{\mathrm{Pauli}}$. Summing with orientation signs over $S_5$ restores graded cyclicity at leading order and pushes the transgression residual down to $O(a^5)$ gradient corrections, provided the cubic $2/3$ coefficient is retained.
 
-\begin{table}[tb]
+\begin{table}[htb]
 \centering
-\caption{Simplicial non-Abelian Chern--Simons transgression residuals on $\Delta^4$ across spacings $a = 2^{-k}$ and rough scale $a = 1$ for canonical $\mathfrak{su}(2) \subset \mathfrak{su}(3) \subset \mathfrak{su}(5)$ embeddings, matching the exact $1/8 = 0.125$ Pauli witness and separating $O(a^5)$ $S_5$-symmetrized $c = 2/3$ scaling from both $O(a^4)$ controls.}
+\caption{Simplicial non-Abelian Chern--Simons transgression residuals on $\Delta^4$ for $\SU(2)$ across spacings $a = 2^{-k}$, together with $4$-point log-log OLS slopes ($a \in [1/32, 1/4]$), finest-pair slopes ($a \in \{1/32, 1/16\}$), and rough $a = 1$ residuals across distinct non-block-reducible $\SU(2)$, $\SU(3)$, and $\SU(5)$ connections.}
 \label{tab:study1-cs}
 \footnotesize
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
-Spacing $a$ & Single-order ($c = 2/3$) & $S_5$ control ($c = 0$) & $S_5$ cubic ($c = 2/3$) & $S_5$ affine ($c = 2/3$) \\
+Group / spacing $a$ & Single-order ($c = 2/3$) & $S_5$ control ($c = 0$) & $S_5$ cubic ($c = 2/3$) & $S_5$ affine ($c = 2/3$) \\
 \midrule
-$1.00000$ & $1.2221 \times 10^{-1}$ & $5.0628 \times 10^{-2}$ & $2.1042 \times 10^{-3}$ & $1.3333 \times 10^{-3}$ \\
-$0.50000$ & $4.9143 \times 10^{-3}$ & $2.4396 \times 10^{-3}$ & $2.9114 \times 10^{-5}$ & $2.4036 \times 10^{-5}$ \\
-$0.25000$ & $2.5061 \times 10^{-4}$ & $1.3413 \times 10^{-4}$ & $6.2107 \times 10^{-7}$ & $5.6789 \times 10^{-7}$ \\
-$0.12500$ & $1.4222 \times 10^{-5}$ & $7.8739 \times 10^{-6}$ & $1.6218 \times 10^{-8}$ & $1.5521 \times 10^{-8}$ \\
-$0.06250$ & $8.4812 \times 10^{-7}$ & $4.7717 \times 10^{-7}$ & $4.6497 \times 10^{-10}$ & $4.5490 \times 10^{-10}$ \\
-$0.03125$ & $5.1796 \times 10^{-8}$ & $2.9371 \times 10^{-8}$ & $1.3932 \times 10^{-11}$ & $1.3780 \times 10^{-11}$ \\
+$\SU(2)$, $a = 1.00000$ & $1.2221 \times 10^{-1}$ & $5.0628 \times 10^{-2}$ & $2.1042 \times 10^{-3}$ & $1.3333 \times 10^{-3}$ \\
+$\SU(2)$, $a = 0.50000$ & $4.9143 \times 10^{-3}$ & $2.4396 \times 10^{-3}$ & $2.9114 \times 10^{-5}$ & $2.4036 \times 10^{-5}$ \\
+$\SU(2)$, $a = 0.25000$ & $2.5061 \times 10^{-4}$ & $1.3413 \times 10^{-4}$ & $6.2107 \times 10^{-7}$ & $5.6789 \times 10^{-7}$ \\
+$\SU(2)$, $a = 0.12500$ & $1.4222 \times 10^{-5}$ & $7.8739 \times 10^{-6}$ & $1.6218 \times 10^{-8}$ & $1.5521 \times 10^{-8}$ \\
+$\SU(2)$, $a = 0.06250$ & $8.4812 \times 10^{-7}$ & $4.7717 \times 10^{-7}$ & $4.6497 \times 10^{-10}$ & $4.5490 \times 10^{-10}$ \\
+$\SU(2)$, $a = 0.03125$ & $5.1796 \times 10^{-8}$ & $2.9371 \times 10^{-8}$ & $1.3932 \times 10^{-11}$ & $1.3780 \times 10^{-11}$ \\
 \midrule
-Fitted slope ($a \le 0.25$) & $4.033$ & $4.022$ & $5.061$ & $5.045$ \\
-Rough $a = 1$ residual & $4.8847 \times 10^{-1}$ & $1.6938 \times 10^{-1}$ & $8.5884 \times 10^{-3}$ & n/a \\
+$\SU(2)$ $4$-pt OLS / pair & $4.079$ / $4.033$ & $4.052$ / $4.022$ & $5.146$ / $5.061$ & $5.108$ / $5.045$ \\
+$\SU(3)$ $4$-pt OLS / pair & $4.080$ / $4.034$ & $4.050$ / $4.021$ & $5.108$ / $5.043$ & $5.094$ / $5.039$ \\
+$\SU(5)$ $4$-pt OLS / pair & $4.084$ / $4.036$ & $4.050$ / $4.021$ & $5.096$ / $5.038$ & $5.085$ / $5.036$ \\
+\midrule
+$\SU(3)$, $a = 1/32$ / rough & $7.09 \times 10^{-8}$ / $0.6861$ & $4.01 \times 10^{-8}$ / $0.2234$ & $3.74 \times 10^{-11}$ / $0.0198$ & $3.73 \times 10^{-11}$ / n/a \\
+$\SU(5)$, $a = 1/32$ / rough & $6.36 \times 10^{-8}$ / $0.6324$ & $3.59 \times 10^{-8}$ / $0.2002$ & $3.66 \times 10^{-11}$ / $0.0172$ & $3.65 \times 10^{-11}$ / n/a \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Numerical audits across $\SU(2)$, $\SU(3)$, and $\SU(5)$ confirm every prediction of Theorems~\ref{thm:nonabelian-cs} and \ref{thm:simplicial-aw}. At the continuum differential-algebra level, the non-Abelian Bianchi Frobenius residual, quartic trace $|\Tr(A^4)|$, and transgression defect at $c = 2/3$ all vanish identically ($0.0$), whereas $c = 0$, $c = 1/3$, and $c = 1$ yield exact defects $+1.0$, $+0.5$, and $-0.5$ matching $(3c - 2)\Tr(dA \wedge A^2)$ with $\Tr(dA \wedge A^2) = -0.5$. On the $4$-simplex, the Pauli cochain evaluates to $0.125$ with zero discrepancy against \eqref{eq:pauli-aw-witness}. Table~\ref{tab:study1-cs} lists the smooth spacing sweep $a = 2^{-k}$ ($k = 0, \dots, 5$) on a curved non-Abelian connection embedded consistently across $\SU(2)$, $\SU(3)$, and $\SU(5)$ (yielding identical trace residuals across the three groups under the canonical $\mathfrak{su}(2)$ embedding). Removing either $S_5$ antisymmetrization (fitted slope $4.033$) or the cubic $2/3$ term (fitted slope $4.022$) stalls the residual at $O(a^4)$, whereas keeping both yields clean $O(a^5)$ convergence (slope $5.061$ on curved fields and $5.045$ on affine fields) and reduces the residual at $a = 1/32$ by more than three orders of magnitude ($1.3932 \times 10^{-11}$ versus $5.1796 \times 10^{-8}$). Even on a rough $a = 1$ field, $S_5$-symmetrized $c = 2/3$ cuts the defect to $8.5884 \times 10^{-3}$, a $56.9\times$ reduction relative to single-ordering AW ($4.8847 \times 10^{-1}$) and a $19.7\times$ reduction relative to $c = 0$ ($1.6938 \times 10^{-1}$).
+Numerical audits across genuinely non-block-reducible $\SU(2)$, $\SU(3)$, and $\SU(5)$ connections (exciting all $3$ and $5$ color indices respectively rather than a top-left $\mathfrak{su}(2)$ corner) confirm every prediction of Theorems~\ref{thm:nonabelian-cs} and \ref{thm:simplicial-aw}. At the continuum differential-algebra level, the four-component jet aligned with Theorem~\ref{thm:nonabelian-cs}(4) produces strictly nonzero canceling Jacobi summands ($\max \|[A_i, [A_j, A_k]]\|_F = 1.0000$, $1.3010$, and $1.1887$ for $\SU(2)$, $\SU(3)$, and $\SU(5)$) whose Bianchi residual vanishes to $\le 1.74 \times 10^{-16}$, while $\Tr(A^4)$ and the $c = 2/3$ transgression defect vanish to $\le 2.23 \times 10^{-16}$ and $\Tr(dA \wedge A^2)$ takes distinct values $-0.5000$, $-0.6832$, and $-0.6107$ (giving $c = 0$ defects $+1.0000$, $+1.3664$, and $+1.2215$). On the $4$-simplex, the Pauli cochain evaluates to $0.125$ with zero discrepancy against \eqref{eq:pauli-aw-witness}. Table~\ref{tab:study1-cs} lists the $\SU(2)$ spacing sweep alongside the $4$-point log-log OLS slopes ($a \in \{1/4, 1/8, 1/16, 1/32\}$), finest-pair slopes, and distinct $\SU(3)$ and $\SU(5)$ residuals. Removing either $S_5$ antisymmetrization (OLS slopes $4.079$--$4.084$) or the cubic $2/3$ term (OLS slopes $4.050$--$4.052$) stalls the residual at $O(a^4)$, whereas keeping both yields clean $O(a^5)$ convergence across all three groups (OLS slopes $5.096$--$5.146$, finest-pair slopes $5.038$--$5.061$) and reduces the $a = 1/32$ residual by more than three orders of magnitude ($1.39 \times 10^{-11}$ versus $5.18 \times 10^{-8}$ in $\SU(2)$, and $3.66 \times 10^{-11}$ versus $6.36 \times 10^{-8}$ in $\SU(5)$). Even on a rough $a = 1$ field, $S_5$-symmetrized $c = 2/3$ reduces the residual by $56.9\times$ in $\SU(2)$ ($8.59 \times 10^{-3}$ versus $4.88 \times 10^{-1}$) and $36.7\times$ in $\SU(5)$ ($1.72 \times 10^{-2}$ versus $6.32 \times 10^{-1}$).
 \FloatBarrier

@@ -42,7 +42,12 @@ Applying the real chain rule to $V \circ S = V$ at $\tau = i$ yields $L \circ (-
 \[
   3 L(v) = L(v) + L(\omega v) + L(\omega^2 v) = L\!\left((1 + \omega + \omega^2) v\right) = L(0) = 0.
 \]
-For~\eqref{eq:cayley-lin}, using $1 + \omega + \omega^2 = 0$ and $\omega^3 = 1$ gives $-1/(\tau+1) - \omega = -\omega(\tau - \omega)/(\tau + 1)$ and $-1/(\tau+1) - \bar{\omega} = -\bar{\omega}(\tau - \bar{\omega})/(\tau + 1)$, whose ratio is $(\omega/\bar{\omega})\,u(\tau) = \omega^2 u(\tau)$.
+For~\eqref{eq:cayley-lin}, using $1 + \omega + \omega^2 = 0$ and $\omega^3 = 1$ yields
+\[
+  -\frac{1}{\tau + 1} - \omega = -\frac{\omega(\tau - \omega)}{\tau + 1}, \qquad
+  -\frac{1}{\tau + 1} - \bar{\omega} = -\frac{\bar{\omega}(\tau - \bar{\omega})}{\tau + 1},
+\]
+whose ratio is $(\omega/\bar{\omega})\,u(\tau) = \omega^2 u(\tau)$.
 \end{proof}
 
 Theorem~\ref{thm:fixed-point} explains why the corners of the modular fundamental domain always carry extremal points of any smooth modular-invariant potential, regardless of the specific superpotential or K\"{a}hler metric chosen. Furthermore, because~\eqref{eq:cayley-lin} turns the nonlinear elliptic stabilizer at $\tau = \omega$ into an exact Euclidean $2\pi/3$ rotation $u \mapsto \omega^2 u$ (with inverse $u \mapsto \omega u$) in the Poincar\'{e} disk, the Taylor jet of $V(\tau(u))$ up to quartic order is completely governed by real polynomial invariants of the cyclic group $\mathbb{Z}_3$ acting on $\mathbb{R}^2$.
@@ -57,12 +62,12 @@ Invariance $P(R_{\omega}(x, y)) = P(x, y)$ cuts the $15$-dimensional space of qu
 \label{thm:normal-form}
 Let $P(x, y)$ be any real polynomial of total degree at most $4$ satisfying $P(R_{\omega}(x, y)) = P(x, y)$ for all $(x, y) \in \mathbb{R}^2$.
 \begin{enumerate}
-  \item Every linear term vanishes ($a_1 = b_1 = 0$), the quadratic Hessian is strictly isotropic ($a_{20} = a_{02}$ and $a_{11} = 0$, killing all harmonic $\operatorname{Re}(\alpha u^2)$ terms), the cubic part is pure third harmonic ($a_{12} = -3 a_{30}$ and $a_{21} = -3 a_{03}$), and the quartic part is strictly isotropic ($a_{40} = a_{04}$, $a_{22} = 2 a_{40}$, $a_{31} = a_{13} = 0$). Equivalently, with $m_u^2 = a_{20}$, $c_3 = a_{30} + i a_{03}$, and $c_4 = a_{40}$,
+  \item Every linear term vanishes ($a_1 = b_1 = 0$), the quadratic Hessian is strictly isotropic ($a_{20} = a_{02}$ and $a_{11} = 0$, killing all harmonic $\operatorname{Re}(\alpha u^2)$ terms), the cubic part is pure third harmonic ($a_{12} = -3 a_{30}$ and $a_{21} = -3 a_{03}$), and the quartic part is strictly isotropic ($a_{40} = a_{04}$, $a_{22} = 2 a_{40}$, $a_{31} = a_{13} = 0$). Equivalently, setting $m_u^2 = a_{20}$, $c_4 = a_{40}$, and $c_3 = c_{3r} - i c_{3i} = a_{30} + i a_{03}$ (so $c_{3r} = a_{30}$ and $c_{3i} = -a_{03}$),
   \begin{equation}
   \label{eq:z3-normal-form}
     P(x, y) = V_0 + m_u^2 (x^2 + y^2) + c_{3r} (x^3 - 3 x y^2) + c_{3i} (3 x^2 y - y^3) + c_4 (x^2 + y^2)^2,
   \end{equation}
-  where $c_{3r} = a_{30}$ and $c_{3i} = -a_{03}$, i.e.\ $V_0 + m_u^2 |u|^2 + \operatorname{Re}\!\left((c_{3r} - i c_{3i}) u^3\right) + c_4 |u|^4$.
+  which reads $P(u) = V_0 + m_u^2 |u|^2 + \operatorname{Re}(c_3 u^3) + c_4 |u|^4$ in complex form.
   \item Conversely, every polynomial of the form~\eqref{eq:z3-normal-form} is identically invariant under $R_{\omega}$. In polar coordinates $u = r e^{i\phi}$ ($r \ge 0$), with cubic amplitude $\gamma = \sqrt{c_{3r}^2 + c_{3i}^2} = |c_3| \ge 0$, it satisfies the tight radial lower envelope
   \begin{equation}
   \label{eq:radial-envelope}
@@ -74,7 +79,14 @@ Let $P(x, y)$ be any real polynomial of total degree at most $4$ satisfying $P(R
 \end{theorem}
 
 \begin{proof}[Outline]
-Scaling $(x, y) \mapsto (t x, t y)$ at $t \in \{-2, -1, 1, 2\}$ separates the invariance equation into four independent homogeneous degree-$d$ conditions ($d = 1, 2, 3, 4$). Evaluating the degree-$1$ condition at $(1, 0)$ and $(0, 1)$, the degree-$2$ condition at $(1, 0)$ and $(1, 1)$, the degree-$3$ condition at $(1, 0)$ and $(0, 1)$, and the degree-$4$ condition at $(1, 0)$, $(0, 1)$, $(1, 1)$, $(1, -1)$, and $(2, 1)$ yields explicit invertible linear systems over $\mathbb{Q}(\sqrt{3})$ whose unique solutions force the ten relations listed in Part~1. Conversely, $r^2 = x^2 + y^2$, $\operatorname{Re}(u^3) = x^3 - 3 x y^2$, and $\operatorname{Im}(u^3) = 3 x^2 y - y^3$ are each invariant under $R_{\omega}$. Writing $P(r\cos\phi, r\sin\phi) = V_0 + m_u^2 r^2 + (c_{3r}\cos 3\phi + c_{3i}\sin 3\phi) r^3 + c_4 r^4$ and applying Cauchy-Schwarz yields~\eqref{eq:radial-envelope}. When $c_4 = 0$ and $\gamma > 0$, choosing $\phi = \tfrac{1}{3}\arg((-c_{3r} - i c_{3i})/\gamma)$ realizes $P = V_0 + m_u^2 r^2 - \gamma r^3$, which drops below any $M \in \mathbb{R}$ for $r > \max(1, (|V_0| + |m_u^2| + |M| + 1)/\gamma) + 1$.
+Scaling $(x, y) \mapsto (t x, t y)$ at $t \in \{-2, -1, 1, 2\}$ separates the invariance equation into four independent homogeneous degree-$d$ conditions ($d = 1, 2, 3, 4$). Evaluating the degree-$1$ condition at $(1, 0)$ and $(0, 1)$, the degree-$2$ condition at $(1, 0)$ and $(1, 1)$, the degree-$3$ condition at $(1, 0)$ and $(0, 1)$, and the degree-$4$ condition at $(1, 0)$, $(0, 1)$, $(1, 1)$, $(1, -1)$, and $(2, 1)$ yields explicit invertible linear systems over $\mathbb{Q}(\sqrt{3})$ whose unique solutions force the ten relations listed in Part~1. Conversely, $r^2 = x^2 + y^2$, $\operatorname{Re}(u^3) = x^3 - 3 x y^2$, and $\operatorname{Im}(u^3) = 3 x^2 y - y^3$ are each invariant under $R_{\omega}$. Writing~\eqref{eq:z3-normal-form} in polar form,
+\[
+  P(r\cos\phi, r\sin\phi) = V_0 + m_u^2 r^2 + \bigl(c_{3r}\cos(3\phi) + c_{3i}\sin(3\phi)\bigr) r^3 + c_4 r^4,
+\]
+and applying Cauchy-Schwarz yields~\eqref{eq:radial-envelope}. When $c_4 = 0$ and $\gamma > 0$, choosing $\phi = \tfrac{1}{3}\arg((-c_{3r} - i c_{3i})/\gamma)$ realizes $P = V_0 + m_u^2 r^2 - \gamma r^3$, which falls below any $M \in \mathbb{R}$ for every radius satisfying
+\[
+  r > \max\!\left(1,\; \frac{|V_0| + |m_u^2| + |M| + 1}{\gamma}\right) + 1.
+\]
 \end{proof}
 
 Part~1 and Part~3 together carry an immediate structural consequence for modular moduli stabilization. Because $\mathbb{Z}_3$ forbids any anisotropic quadratic splitting $\operatorname{Re}(\alpha u^2)$, $\tau = \omega$ can \emph{never} be a saddle point of a smooth modular-invariant potential: it is either an isotropic local minimum ($m_u^2 > 0$) or an isotropic local maximum ($m_u^2 < 0$), except on the codimension-one wall $m_u^2 = 0$. At the same time, any nonzero cubic harmonic $\gamma = |c_3| > 0$ automatically destabilizes the potential along three valley rays unless balanced by a strictly positive quartic coefficient $c_4 > 0$, forcing the quartic stabilization structure analyzed next.

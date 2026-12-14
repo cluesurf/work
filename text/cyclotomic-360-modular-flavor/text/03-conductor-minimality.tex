@@ -25,11 +25,11 @@ Let $n \ge 1$ be any positive integer, and suppose the cyclotomic field $\mathbb
 Then:
 \begin{enumerate}
   \item $9 \mid n$, $8 \mid n$, and $5 \mid n$, and consequently $360 \mid n$ and $\varphi(n) \ge \varphi(360) = 96$.
-  \item The three maximal proper divisors of $360$ are ruled out by explicit finite-field prime witnesses:
+  \item The three maximal proper divisors of $360$ admit explicit finite-field prime witnesses in the Dirichlet obstruction classes of Part~1:
   \begin{align*}
-    p &= 73: & 72 &\mid (73 - 1), & \left(\frac{5}{73}\right) &= -1 \quad\Longrightarrow\quad \sqrt{5} \notin \mathbb{Q}(\zeta_{72}), \\
-    p &= 181: & 180 &\mid (181 - 1), & \left(\frac{2}{181}\right) &= -1 \quad\Longrightarrow\quad \sqrt{2} \notin \mathbb{Q}(\zeta_{180}), \\
-    p &= 241: & 120 &\mid (241 - 1), & 9 &\nmid (241 - 1) \quad\Longrightarrow\quad \zeta_9 \notin \mathbb{Q}(\zeta_{120}).
+    p &= 73: & 72 &\mid (73 - 1), & \left(\frac{5}{73}\right) &= -1, \\
+    p &= 181: & 180 &\mid (181 - 1), & \left(\frac{2}{181}\right) &= -1, \\
+    p &= 241: & 120 &\mid (241 - 1), & 9 &\nmid (241 - 1).
   \end{align*}
 \end{enumerate}
 \end{theorem}
@@ -43,17 +43,17 @@ If $\alpha \in \mathbb{Q}(\zeta_n)$ obeys $\alpha^2 = k \in \mathbb{Z}$, clearin
 
 \emph{Obstruction $9 \mid n$.} Write $\alpha_9 = g(\zeta_n)/d$ and set $Q(x) = g(x)^6 + d^3 g(x)^3 + d^6$. If $9 \nmid n$, write $n = 3^b m$ with $3 \nmid m$ and $b \in \{0, 1\}$, so $n \mid 3m$ and $\gcd(9, m) = 1$. Pick a Dirichlet prime $p > \max(d, D, 3)$ with $p \equiv 4 \pmod{9}$ and $p \equiv 1 \pmod{m}$. Then $n \mid 3m \mid (p - 1)$, so Lemma~\ref{lem:zmod-spec} gives $\beta = \bar{g}(\xi)/d \in \mathbb{F}_p$ satisfying $\beta^6 + \beta^3 + 1 = 0$. Since $p > 3$, $\beta^3 \neq 1$ while $\beta^9 = 1$, forcing $\beta \in \mathbb{F}_p^\times$ to have exact multiplicative order $9$. By Lagrange's theorem $9 \mid (p - 1)$, contradicting $p \equiv 4 \pmod{9}$.
 
-Because $9$, $8$, and $5$ are pairwise coprime, $360 \mid n$, and multiplicativity of the totient function gives $\varphi(360) \mid \varphi(n)$, hence $\varphi(n) \ge 96$. Finally, the three concrete witnesses verify directly: $73 \equiv 3 \pmod{5}$ gives $\left(\frac{5}{73}\right) = \left(\frac{3}{5}\right) = -1$, $181 \equiv 5 \pmod{8}$ gives $\left(\frac{2}{181}\right) = -1$, and $241 - 1 = 240$ is divisible by $120$ but not by $9$.
+Because $9$, $8$, and $5$ are pairwise coprime, $360 \mid n$, and multiplicativity of the totient function gives $\varphi(360) \mid \varphi(n)$, hence $\varphi(n) \ge 96$. Finally, the three concrete finite-field witnesses verify directly: $73 \equiv 3 \pmod{5}$ gives $\left(\frac{5}{73}\right) = \left(\frac{3}{5}\right) = -1$, $181 \equiv 5 \pmod{8}$ gives $\left(\frac{2}{181}\right) = -1$, and $241 - 1 = 240$ is divisible by $120$ but not by $9$. Because the ring of integers of $\mathbb{Q}(\zeta_n)$ is $\mathcal{O}_{\mathbb{Q}(\zeta_n)} = \mathbb{Z}[\zeta_n]$ \cite[Theorem~2.6]{washington1997}, every algebraic integer in $\mathbb{Q}(\zeta_n)$ has $d = D = 1$ in Lemma~\ref{lem:zmod-spec}, so each single prime already obstructs integrality in $\mathbb{Z}[\zeta_{72}]$, $\mathbb{Z}[\zeta_{180}]$, and $\mathbb{Z}[\zeta_{120}]$, while Part~1 proves non-membership unconditionally via Dirichlet's theorem.
 \end{proof}
 
 \begin{table}[htb]
 \centering
-\caption{Cyclotomic conductor audit across all divisors of $360$ meeting at least one algebraic sector. Only $n = 360$ ($\varphi(360) = 96$) satisfies all four sector requirements simultaneously.}
+\caption{Cyclotomic conductor audit across selected candidate divisors of $360$ meeting at least one algebraic sector. Only $n = 360$ ($\varphi(360) = 96$) satisfies all four sector requirements simultaneously.}
 \label{tab:conductor-table}
 \footnotesize
 \begin{tabularx}{\textwidth}{@{}rrccccX@{}}
 \toprule
-Conductor $n$ & $\varphi(n)$ & $\zeta_9$ & $i$ & $\sqrt{2}$ & $\sqrt{5}$ & First divisibility obstruction \\
+Conductor $n$ & $\varphi(n)$ & $\zeta_9$ & $i$ & $\sqrt{2}$ & $\sqrt{5}$ & Divisibility obstruction(s) \\
 \midrule
 $9$ & $6$ & yes & no & no & no & $4 \nmid 9$, $8 \nmid 9$, $5 \nmid 9$ \\
 $24$ & $8$ & no & yes & yes & no & $9 \nmid 24$, $5 \nmid 24$ \\

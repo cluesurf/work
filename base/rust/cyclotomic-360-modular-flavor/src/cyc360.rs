@@ -637,8 +637,8 @@ fn build_su2_four_sector_generators() -> Vec<(&'static str, Mat2Cyc)> {
         [neg_x_plus_iy, w_icosa],
     ]);
 
-    // 4. Exact LPS norm-5 Ramanujan gate (1 + 2i) / sqrt(5) -> [[(1 + 2i)/sqrt(5), 0], [0, (1 - 2i)/sqrt(5)]]
-    //    mixed with (1 + 2j) / sqrt(5) = [[1/sqrt(5), 2i/sqrt(5)], [2i/sqrt(5), 1/sqrt(5)]]
+    // 4. Exact LPS norm-5 Ramanujan gate (1 + 2k) / sqrt(5) = [[1/sqrt(5), 2i/sqrt(5)], [2i/sqrt(5), 1/sqrt(5)]]
+    //    (in standard SU(2) Pauli-quaternion convention k = i sigma_1 = [[0, i], [i, 0]]).
     //    Using 1/sqrt(5) = sqrt(5)/5:
     let inv_sqrt5 = Cyc360Loc::new(Cyc360Int::sqrt5(), 0, 0, 1);
     let two_inv_sqrt5 = Cyc360Loc::new(Cyc360Int::sqrt5().scale_i64(2), 0, 0, 1);

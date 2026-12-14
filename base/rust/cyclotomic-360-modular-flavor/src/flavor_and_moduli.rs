@@ -12,7 +12,7 @@ use serde::Serialize;
 use std::f64::consts::PI;
 
 /// Exact `Z_3^{ST}`-hierarchical `A_4` charged-lepton mass matrix `M_e(tau)` with
-/// `L ~ 3` (weight 0) and `(e^c, mu^c, tau^c) ~ (1'', 1, 1')` of modular weights `(2, 4, 6)`:
+/// `L ~ 3` (weight 0) and `(tau^c, mu^c, e^c) ~ (1'', 1, 1')` of modular weights `(2, 4, 6)` in rows `(0, 1, 2)`:
 /// - Row 0 (weight 2, `1'` contraction): `g1 * (Y^{(2)}_2, Y^{(2)}_1, Y^{(2)}_3)`
 /// - Row 1 (weight 4, `1`  contraction): `g2 * (Y^{(4)}_1, Y^{(4)}_3, Y^{(4)}_2)`
 /// - Row 2 (weight 6, `1''` contraction): `g3 * (Y^{(6)}_{3,2,3}, Y^{(6)}_{3,2,2}, Y^{(6)}_{3,2,1})

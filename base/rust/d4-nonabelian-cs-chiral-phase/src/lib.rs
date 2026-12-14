@@ -1423,44 +1423,79 @@ fn apply_local_gauge_su2(
     out
 }
 
-/// Gauge-fixes `links` onto a canonical BFS spanning tree inside the non-wrapping interior
-/// `[0, L)^4` (avoiding edges wrapping across `x_0 = L -> 0`), making Phillips-Stone `Q_geom`
-/// strictly gauge-invariant under arbitrary local `SU(2)` transformations.
-fn tree_gauge_fix_interior(
+/// Canonical gauge-fixing on the spatial `x_0 = 0` hypersurface:
+/// (1) BFS spanning tree restricted strictly to `x_0 = 0` edges removes arbitrary local `SU(2)`
+///     gauge transformations up to a single global conjugation by `g(0)`, placing every gauge orbit
+///     into the exact same smooth basin;
+/// (2) 30 sweeps of deterministic 3D Landau/Coulomb relaxation maximizing
+///     `sum_{(u,v) subset {x_0=0}} Re Tr(U_{uv})` smooths out the spanning-tree seam across curved
+///     spatial slices while preserving exact global-conjugation equivariance (so `Q_geom` remains
+///     identically invariant under arbitrary local `SU(2)` gauge transformations!).
+fn coulomb_gauge_fix_spatial_slice(
     torus: &TriangulatedTorus4,
     links: &BTreeMap<(usize, usize), Quat>,
 ) -> BTreeMap<(usize, usize), Quat> {
     let n = torus.verts.len();
-    let mut adj: Vec<Vec<usize>> = vec![Vec::new(); n];
-    for &(u, v) in &torus.edges {
-        let a = torus.verts[u];
-        let b = torus.verts[v];
-        let d = unwrap_delta(a, b, torus.side_l);
-        // Only interior edges (no x_0 wrap) enter the spanning tree so the instanton transition
-        // remains localized smoothly on the x_0 wrap hypersurface.
-        let b0 = a[0] + d[0];
-        if b0 >= 0 && b0 < torus.side_l {
-            adj[u].push(v);
-            adj[v].push(u);
+    let mut adj_x0: Vec<Vec<usize>> = vec![Vec::new(); n];
+    let mut x0_verts: Vec<usize> = Vec::new();
+    for (id, &v) in torus.verts.iter().enumerate() {
+        if v[0] == 0 {
+            x0_verts.push(id);
         }
     }
+    for &(u, v) in &torus.edges {
+        if torus.verts[u][0] == 0 && torus.verts[v][0] == 0 {
+            adj_x0[u].push(v);
+            adj_x0[v].push(u);
+        }
+    }
+    // Step 1: Canonical BFS spanning tree strictly on x_0 = 0 starting at root x0_verts[0]
     let mut g = vec![Quat::ID; n];
     let mut visited = vec![false; n];
     let mut queue = std::collections::VecDeque::new();
-    visited[0] = true;
-    queue.push_back(0usize);
+    let root = x0_verts[0];
+    visited[root] = true;
+    queue.push_back(root);
     while let Some(u) = queue.pop_front() {
-        for &v in &adj[u] {
+        for &v in &adj_x0[u] {
             if !visited[v] {
                 visited[v] = true;
-                // Choose g[v] so that g[u] * U_{uv} * g[v]^-1 = I => g[v] = g[u] * U_{uv}.
                 let q_uv = get_link(links, u, v);
                 g[v] = g[u].mul(q_uv).normalize();
                 queue.push_back(v);
             }
         }
     }
-    assert!(visited.iter().all(|&b| b), "interior spanning tree must visit all vertices");
+    assert!(
+        x0_verts.iter().all(|&u| visited[u]),
+        "spatial x_0 = 0 slice must be connected"
+    );
+
+    // Step 2: 30 deterministic sweeps of 3D Landau relaxation on x_0 = 0 (fixing g[root] = I)
+    // Maximize sum_{(u,v) subset x_0=0} Re Tr(g[u] U_{uv} g[v]^-1) via exact SU(2) polar projection.
+    for _sweep in 0..30 {
+        for &u in &x0_verts {
+            if u == root {
+                continue;
+            }
+            let mut s = [0.0f64; 4];
+            for &v in &adj_x0[u] {
+                // Current link in gauge g is q_cur = g[u] * U_{uv} * g[v]^-1;
+                // replacing g[u] -> r * g[u] maximizes sum_v Re(r * q_cur) at r = normalize(sum q_cur^dag).
+                let q_cur = g[u].mul(get_link(links, u, v)).mul(g[v].conj());
+                let q_dag = q_cur.conj();
+                for c in 0..4 {
+                    s[c] += q_dag.0[c];
+                }
+            }
+            let sn = (s[0] * s[0] + s[1] * s[1] + s[2] * s[2] + s[3] * s[3]).sqrt();
+            if sn > 1e-12 {
+                let r = Quat([s[0] / sn, s[1] / sn, s[2] / sn, s[3] / sn]);
+                g[u] = r.mul(g[u]).normalize();
+            }
+        }
+    }
+
     let mut fixed = BTreeMap::new();
     for (&(u, v), &q) in links {
         fixed.insert((u, v), g[u].mul(q).mul(g[v].conj()).normalize());
@@ -1806,7 +1841,7 @@ fn compute_phillips_stone_q_geom(
     is_d4: bool,
     raw_links: &BTreeMap<(usize, usize), Quat>,
 ) -> (f64, [i32; 3], f64, f64) {
-    let links = tree_gauge_fix_interior(torus, raw_links);
+    let links = coulomb_gauge_fix_spatial_slice(torus, raw_links);
     let (tets, poly_paths) = build_spatial_slice_tets_and_polyakov(torus, is_d4);
 
     // Evaluate W_0(y) for every vertex on x_0 = 0
