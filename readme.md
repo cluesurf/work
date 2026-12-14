@@ -1,6 +1,6 @@
 # ClueSurf Work
 
-[![Verification](https://github.com/cluesurf/work/actions/workflows/verify.yml/badge.svg?branch=make)](https://github.com/cluesurf/work/actions/workflows/verify.yml)
+<!--[![Verification](https://github.com/cluesurf/work/actions/workflows/verify.yml/badge.svg?branch=make)](https://github.com/cluesurf/work/actions/workflows/verify.yml)-->
 
 Open mathematical proofs, independent audits of public research, standalone engineering benchmarks, interactive simulations, preprints, and cross-domain reference notes.
 
