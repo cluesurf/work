@@ -332,6 +332,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "d4-bootstrap-haar-systolic-mourre"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "d4-chiral-su5-pfaffian"
 version = "0.1.0"
 dependencies = [
@@ -344,6 +360,22 @@ dependencies = [
  "rand_chacha",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "d4-curved-hodge-horosphere-gravity"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]
@@ -391,6 +423,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "d4-hurwitz-simplicial-refinement"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "d4-loop-bootstrap-sdp"
 version = "0.1.0"
 dependencies = [
@@ -428,6 +476,22 @@ dependencies = [
  "num-complex",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "d4-quantum-link-dtheory"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]
@@ -1042,6 +1106,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonamenable-sbs-pointer-selection"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "npyz"
 version = "0.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1479,6 +1559,22 @@ dependencies = [
  "num-complex",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "spectral-triple-m96-triality"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]
