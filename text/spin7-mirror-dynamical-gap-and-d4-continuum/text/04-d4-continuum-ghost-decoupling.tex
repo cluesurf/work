@@ -1,0 +1,177 @@
+\section{Continuum Reflection-Positivity Recovery and \texorpdfstring{$O(a^4)$}{O(a4)} Isotropy on \texorpdfstring{$D_4$}{D4}}\label{sec:d4-continuum}
+
+On the four-dimensional $D_4$ root lattice~\cite{celmaster1982,conway1999}, every temporal nearest-neighbor hop couples simultaneously to a spatial neighbor, producing a strictly positive $\cos^2 p_0$ dispersion coefficient $a_2(\mathbf{q}) = (r_W^2 - 1) C_1(\mathbf{q})^2 + \tfrac{1}{9} \sum_{j=1}^3 \sin^2 q_j$ that inserts an ultraviolet ghost pole $c_2 = \cosh E_2 > c_1 = \cosh E_1$ into the lattice Wilson propagator and breaks finite-spacing Osterwalder--Seiler reflection positivity~\cite{osterwalder1978,menotti1987,lu2026}. Here we determine the exact two-pole residue structure as $a \to 0$, resolving whether finite-spacing positivity violation survives in the continuum limit and exposing a sharp operational distinction between the projected ($r_W = \sqrt{2}$) and root ($r_W = 1$) normalizations.
+
+\subsection{Exact Two-Pole Residue Decomposition and Dichotomy Between \texorpdfstring{$D_4^{\mathrm{proj}}$}{D4proj} and \texorpdfstring{$D_4^{\mathrm{root}}$}{D4root}}
+
+Because $|D_{W,D_4}(p_0, \mathbf{q})|^2 = a_2(\mathbf{q}) \cos^2 p_0 + a_1(\mathbf{q}) \cos p_0 + a_0(\mathbf{q})$ is strictly quadratic in $c = \cos p_0$ whenever $a_2(\mathbf{q}) > 0$, closing the $p_0 \in [-\pi, \pi]$ contour in the upper half-plane yields an exact two-pole representation for every integer time separation $t \ge 1$,
+\[
+G_{D_4}(t, \mathbf{q})\, \gamma_0 = R_1(\mathbf{q})\, e^{-E_1 t} + R_2(\mathbf{q})\, e^{-E_2 t},
+\]
+where $R_1(\mathbf{q}) \succeq 0$ (rank $2$) is the physical transfer residue and $R_2(\mathbf{q}) \preceq 0$ (rank $2$) is the negative-norm ghost residue. Evaluating the exact roots and residues yields a stark contrast between fixed lattice distance $t_{\min} = 1$ and fixed physical separation $\tau_0 = t a > 0$.
+
+\needspace{5\baselineskip}
+\begin{theorem}[$D_4$ Two-Pole Residues, Continuum RP, and $O(a^4)$ Isotropy]\label{thm:d4-continuum}
+For the four-dimensional $D_4$ Wilson--Dirac operator with bare mass $\mu = m a > 0$, spatial momentum $\mathbf{q} = a \mathbf{p}$, and Wilson parameter $r_W \in \{1, \sqrt{2}\}$, the following exact statements hold:
+\begin{enumerate}
+\item \emph{Exact $O(1)$ ghost residue and exponential continuum recovery on $D_4^{\mathrm{proj}}$ ($r_W = \sqrt{2}$).} At $\mathbf{q} = \mathbf{0}$, the temporal dispersion polynomial factors identically as $(c - c_1(\mu))(c - c_2(\mu))$ with roots
+\[
+c_{1,2}(\mu) = 2 + \sqrt{2}\,\mu \mp \sqrt{1 + 2\sqrt{2}\,\mu + \mu^2}
+\]
+and exact opposite-sign residues
+\[
+R_{1,+}(\mu) = +\frac{1}{\sqrt{1 + 2\sqrt{2}\,\mu + \mu^2}} \xrightarrow{\mu \to 0} +1,
+\qquad
+R_{2,-}(\mu) = -\frac{1}{\sqrt{1 + 2\sqrt{2}\,\mu + \mu^2}} \xrightarrow{\mu \to 0} -1.
+\]
+Consequently $|R_{2,-}(\mu)| < 1$ remains $O(1)$ (not $O(a^2)$), preventing fixed-$t_{\min}=1$ reflection positivity as $a \to 0$. However, $c_2(\mu) > 3$ for all $\mu > 0$, forcing $e^{-E_2} = c_2 - \sqrt{c_2^2 - 1} < 3 - 2\sqrt{2} < 1/5$. At any fixed physical separation $\tau_0 > 0$ ($t = \tau_0/a$), the negative ghost contribution obeys
+\[
+\bigl|R_{2,-}(\mu)\bigr|\, e^{-2 E_2 t} \le (3 - 2\sqrt{2})^{2 \tau_0 / a} \xrightarrow{a \to 0} 0 \qquad \text{(exponentially in $1/a$)}.
+\]
+\item \emph{Exact $O(a^4)$ and super-exponential recovery on $D_4^{\mathrm{root}}$ ($r_W = 1$).} Whenever $0 < a_2 \le \tfrac{1}{9} a^2 P^2$, $a_1 < 0$, $a_0 > 0$, and $4 a_2 a_0 < a_1^2$, the larger root $c_2 = (-a_1 + \sqrt{a_1^2 - 4 a_2 a_0})/(2 a_2) > 1$ satisfies
+\[
+e^{-E_2} = c_2 - \sqrt{c_2^2 - 1} < \frac{2 a^2 P^2}{9 (-a_1)},
+\qquad
+e^{-2 E_2} < \frac{4 a^4 P^4}{81 a_1^2},
+\]
+so even at lattice distance $t_{\min} = 1$ the ghost Hankel contribution vanishes as $O(a^4 P^4)$, and at any fixed physical separation $\tau_0 > 0$ it vanishes super-exponentially as $O((a^2 P^2)^{2\tau_0/a})$.
+\item \emph{Exact fourth-order rotational isotropy on $D_4$ versus $O(a^2)$ anisotropy on $\mathbb{Z}^4$.} Expanding $|D_W(p)|^2$ through fourth order in $p \in \mathbb{R}^4$ yields identically
+\[
+\bigl|D_{W,D_4}(p)\bigr|_4^2 = \|p\|^2 + \Bigl(\frac{r_W^2}{4} - \frac{1}{3}\Bigr) \|p\|^4,
+\qquad
+\bigl|D_{W,\mathbb{Z}^4}(p)\bigr|_4^2 = \|p\|^2 + \frac{1}{4}\|p\|^4 - \frac{1}{3}\sum_{\mu=0}^3 p_\mu^4.
+\]
+Thus $D_4$ removes the leading $O(a^2)$ rotational anisotropy identically for every $r_W$, leaving $O(a^4)$ dispersion anisotropy (and $O(a^6)$ error along coordinate axes).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The partial-fraction identity $[a_2 (c - c_1)(c - c_2)]^{-1} = [a_2 (c_2 - c_1)]^{-1} [(c - c_2)^{-1} - (c - c_1)^{-1}]$ directly yields the exact residues $R_{1,+} = 2/(c_2 - c_1)$ and $R_{2,-} = -2/(c_2 - c_1)$ at $\mathbf{q} = \mathbf{0}$ and $r_W = \sqrt{2}$, where $c_2 - c_1 = 2\sqrt{1 + 2\sqrt{2}\mu + \mu^2} > 2$ and $c_2 > 3$ for all $\mu > 0$. Because $f(c) = c - \sqrt{c^2 - 1} = (c + \sqrt{c^2 - 1})^{-1}$ is strictly decreasing on $(1, \infty)$ and satisfies $f(c) < 1/c$, we obtain $e^{-E_2} < f(3) = 3 - 2\sqrt{2} < 1/5$ on $D_4^{\mathrm{proj}}$, while on $D_4^{\mathrm{root}}$ the lower bound $c_2 > (-a_1)/(2 a_2)$ gives $e^{-E_2} < 1/c_2 < 2 a_2/(-a_1) \le 2 a^2 P^2/(9(-a_1))$. Part~(3) follows from $s_{D_4,\mu}(p) = p_\mu - \frac{1}{6} p_\mu \|p\|^2 + O(p^5)$, which collapses $\sum_\mu s_{D_4,\mu}(p)^2$ to $\|p\|^2 - \frac{1}{3}\|p\|^4 + O(p^6)$. All partial-fraction, root, decay, and polynomial isotropy identities are machine-checked in Lean~4.
+\end{proof}
+
+\subsection{Numerical Continuum Recovery for Wilson and Overlap Propagators}
+
+Direct comparison against $T = 256$ antiperiodic Fourier transforms across $t = 1, \dots, 12$ verifies the two-pole decomposition to $\le 3.82 \times 10^{-15}$ on $D_4^{\mathrm{proj}}$ and $\le 8.52 \times 10^{-14}$ on $D_4^{\mathrm{root}}$. Figure~\ref{fig:d4-continuum} and Table~\ref{tab:d4-continuum} track the continuum limit $a = 1/N \to 0$ ($N \in \{8, 16, 32, 64, 128\}$) at physical mass $m_{\mathrm{phys}} = 1.0$, physical momentum $\mathbf{p}_{\mathrm{phys}} = (1.5, 0.8, 0.5)$ ($E_{\mathrm{cont}} = 2.03469899$), and physical separation $\tau_0 = 0.25$ for both Wilson and Neuberger overlap ($M_0 = 1.0$) propagators~\cite{neuberger1998}.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=0.94]
+  % Panel A (left): Log10(|lambda_min(Hankel)|) vs N = 8, 16, 32, 64, 128
+  % x in [0, 5.5] maps k = log2(N) - 3 in [0, 4] -> x = 1.375 * k (ticks 8, 16, 32, 64, 128)
+  % y in [0, 3.0] maps log10(|lambda|) in [-16, 0] -> y = 0.1875 * (log10(|lambda|) + 16), ystep=0.75 (ticks 10^-16, 10^-12, 10^-8, 10^-4, 10^0)
+  \begin{scope}[xshift=0cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.375, ystep=0.75] (5.5,3.0);
+    \draw[twZincInk, thick] (0,0) rectangle (5.5,3.0);
+
+    % D4^proj Wilson t=1 (saturates O(1)): -1.671e-2 (-1.777, 2.667), -2.188e-2 (-1.660, 2.689), -2.500e-2 (-1.602, 2.700), -2.671e-2 (-1.573, 2.705), -2.760e-2 (-1.559, 2.708)
+    \draw[twPink, very thick] (0.000,2.667) -- (1.375,2.689) -- (2.750,2.700) -- (4.125,2.705) -- (5.500,2.708);
+    \foreach \x/\y in {0.000/2.667, 1.375/2.689, 2.750/2.700, 4.125/2.705, 5.500/2.708}
+      \fill[twPink] (\x,\y) circle (1.7pt);
+
+    % D4^root Wilson t=1 (exact O(a^4)): -1.135e-6 (-5.945, 1.885), -8.362e-8 (-7.078, 1.673), -5.648e-9 (-8.248, 1.453), -3.657e-10 (-9.437, 1.231), -2.324e-11 (-10.634, 1.006)
+    \draw[twBlue, very thick] (0.000,1.885) -- (1.375,1.673) -- (2.750,1.453) -- (4.125,1.231) -- (5.500,1.006);
+    \foreach \x/\y in {0.000/1.885, 1.375/1.673, 2.750/1.453, 4.125/1.231, 5.500/1.006}
+      \fill[twBlue] (\x,\y) circle (1.7pt);
+
+    % D4^proj Wilson tau0=0.25 (exponential): -3.822e-4 (-3.418, 2.359), -3.508e-7 (-6.455, 1.790), -2.670e-13 (-12.573, 0.642), -9.17e-16 (-15.038, 0.180), -1.97e-15 (-14.706, 0.243)
+    \draw[twViolet, very thick] (0.000,2.359) -- (1.375,1.790) -- (2.750,0.642) -- (4.125,0.180) -- (5.500,0.243);
+    \foreach \x/\y in {0.000/2.359, 1.375/1.790, 2.750/0.642, 4.125/0.180, 5.500/0.243}
+      \fill[twViolet] (\x,\y) circle (1.7pt);
+
+    % D4^root Wilson tau0=0.25 (super-exponential): -1.640e-12 (-11.785, 0.790), -8.08e-16 (-15.093, 0.170), -6.91e-16 (-15.161, 0.157), -8.36e-16 (-15.078, 0.173), -1.99e-15 (-14.701, 0.244)
+    \draw[twEmerald, very thick] (0.000,0.790) -- (1.375,0.170) -- (2.750,0.157) -- (4.125,0.173) -- (5.500,0.244);
+    \foreach \x/\y in {0.000/0.790, 1.375/0.170, 2.750/0.157, 4.125/0.173, 5.500/0.244}
+      \fill[twEmerald] (\x,\y) circle (1.7pt);
+
+    \foreach \y/\lbl in {0.00/$10^{-16}$, 0.75/$10^{-12}$, 1.50/$10^{-8}$, 2.25/$10^{-4}$, 3.00/$10^{0}$} {
+      \draw[twZincInk] (0,\y) -- (-0.08,\y);
+      \node[font=\scriptsize, anchor=east, twZincInk] at (-0.10,\y) {\lbl};
+    }
+    \foreach \x/\lbl in {0.000/$8$, 1.375/$16$, 2.750/$32$, 4.125/$64$, 5.500/$128$} {
+      \draw[twZincInk] (\x,0) -- (\x,-0.08);
+      \node[font=\scriptsize, anchor=north, twZincInk] at (\x,-0.10) {\lbl};
+    }
+    \node[font=\scriptsize\bfseries, twZincInk] at (2.75,-0.64) {Inverse lattice spacing $N = 1/a$};
+    \node[font=\scriptsize\bfseries, twZincInk, rotate=90] at (-1.04,1.50) {$|\lambda_{\min}(M_{\mathrm{Hankel}})|$};
+    \node[font=\scriptsize\bfseries, twZincInk] at (2.75,3.26) {(a) Continuum OS-RP Ghost Decoupling};
+
+    \fill[white, fill opacity=0.95] (2.22,1.38) rectangle (5.40,2.60);
+    \draw[twZincRule] (2.22,1.38) rectangle (5.40,2.60);
+    \draw[twPink, very thick] (2.30,2.42) -- (2.62,2.42);
+    \node[font=\tiny, anchor=west, twZincInk] at (2.67,2.42) {$D_4^{\mathrm{proj}}, t{=}1$ ($O(1)$)};
+    \draw[twBlue, very thick] (2.30,2.13) -- (2.62,2.13);
+    \node[font=\tiny, anchor=west, twZincInk] at (2.67,2.13) {$D_4^{\mathrm{root}}, t{=}1$ ($O(a^4)$)};
+    \draw[twViolet, very thick] (2.30,1.84) -- (2.62,1.84);
+    \node[font=\tiny, anchor=west, twZincInk] at (2.67,1.84) {$D_4^{\mathrm{proj}}, \tau_0{=}0.25$};
+    \draw[twEmerald, very thick] (2.30,1.55) -- (2.62,1.55);
+    \node[font=\tiny, anchor=west, twZincInk] at (2.67,1.55) {$D_4^{\mathrm{root}}, \tau_0{=}0.25$};
+  \end{scope}
+
+  % Panel B (right): Dispersion anisotropy |E_ax - E_dg|/E vs spacing a in {0.025, 0.05, 0.1, 0.2, 0.4}
+  % x in [0, 5.5] maps k = log2(a / 0.025) in [0, 4] -> x = 1.375 * k (ticks 0.025, 0.05, 0.10, 0.20, 0.40)
+  % y in [0, 3.0] maps log10(aniso) in [-9, -1] -> y = 0.375 * (log10(aniso) + 9), ystep=0.75 (ticks 10^-9, 10^-7, 10^-5, 10^-3, 10^-1)
+  \begin{scope}[xshift=7.2cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.375, ystep=0.75] (5.5,3.0);
+    \draw[twZincInk, thick] (0,0) rectangle (5.5,3.0);
+
+    % Z^4 O(a^2): 0.025: 6.942e-5 (-4.159, 1.816), 0.05: 2.774e-4 (-3.557, 2.041), 0.1: 1.105e-3 (-2.957, 2.266), 0.2: 4.346e-3 (-2.362, 2.489), 0.4: 1.632e-2 (-1.787, 2.705)
+    \draw[twPink, very thick] (0.000,1.816) -- (1.375,2.041) -- (2.750,2.266) -- (4.125,2.489) -- (5.500,2.705);
+    \foreach \x/\y in {0.000/1.816, 1.375/2.041, 2.750/2.266, 4.125/2.489, 5.500/2.705}
+      \fill[twPink] (\x,\y) circle (1.7pt);
+
+    % D4^proj O(a^4): 0.025: 1.157e-8 (-7.937, 0.399), 0.05: 1.852e-7 (-6.732, 0.850), 0.1: 2.964e-6 (-5.528, 1.302), 0.2: 4.750e-5 (-4.323, 1.754), 0.4: 7.654e-4 (-3.116, 2.206)
+    \draw[twEmerald, very thick] (0.000,0.399) -- (1.375,0.850) -- (2.750,1.302) -- (4.125,1.754) -- (5.500,2.206);
+    \foreach \x/\y in {0.000/0.399, 1.375/0.850, 2.750/1.302, 4.125/1.754, 5.500/2.206}
+      \fill[twEmerald] (\x,\y) circle (1.7pt);
+
+    % D4^root O(a^4) (dashed overlay): 0.025: 9.375e-9 (-8.028, 0.364)
+    \draw[twBlue, very thick, densely dashed] (0.000,0.364) -- (1.375,0.850) -- (2.750,1.302) -- (4.125,1.754) -- (5.500,2.206);
+
+    % 5,997x advantage arrow at a=0.025 (x=0.22)
+    \draw[twZincInk, <->, >=Stealth, semithick] (0.28,0.48) -- (0.28,1.74);
+    \node[font=\tiny\bfseries, twZincInk, anchor=west] at (0.36,1.22) {$5{,}997\times$};
+
+    \foreach \y/\lbl in {0.00/$10^{-9}$, 0.75/$10^{-7}$, 1.50/$10^{-5}$, 2.25/$10^{-3}$, 3.00/$10^{-1}$} {
+      \draw[twZincInk] (0,\y) -- (-0.08,\y);
+      \node[font=\scriptsize, anchor=east, twZincInk] at (-0.10,\y) {\lbl};
+    }
+    \foreach \x/\lbl in {0.000/$0.025$, 1.375/$0.05$, 2.750/$0.10$, 4.125/$0.20$, 5.500/$0.40$} {
+      \draw[twZincInk] (\x,0) -- (\x,-0.08);
+      \node[font=\scriptsize, anchor=north, twZincInk] at (\x,-0.10) {\lbl};
+    }
+    \node[font=\scriptsize\bfseries, twZincInk] at (2.75,-0.64) {Lattice spacing $a$};
+    \node[font=\scriptsize\bfseries, twZincInk, rotate=90] at (-0.98,1.50) {$|E_{\mathrm{ax}} - E_{\mathrm{dg}}| / E$};
+    \node[font=\scriptsize\bfseries, twZincInk] at (2.75,3.26) {(b) Massless Dispersion Isotropy};
+
+    \fill[white, fill opacity=0.95] (1.92,0.14) rectangle (5.40,0.96);
+    \draw[twZincRule] (1.92,0.14) rectangle (5.40,0.96);
+    \draw[twPink, very thick] (2.02,0.74) -- (2.36,0.74);
+    \node[font=\tiny, anchor=west, twZincInk] at (2.42,0.74) {$\mathbb{Z}^4$: $O(a^2)$ (slope $2.00$)};
+    \draw[twEmerald, very thick] (2.02,0.38) -- (2.36,0.38);
+    \node[font=\tiny, anchor=west, twZincInk] at (2.42,0.38) {$D_4$: $O(a^4)$ (slope $4.00$)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Left: continuum ($a = 1/N \to 0$) decay of the negative reflection-positivity Hankel eigenvalue on $D_4$ ($m_{\mathrm{phys}} = 1.0$, $\mathbf{p}_{\mathrm{phys}} = (1.5, 0.8, 0.5)$), showing $O(1)$ saturation at $t = 1$ on $D_4^{\mathrm{proj}}$ alongside exponential ($\tau_0 = 0.25$) and $O(a^4)$ / super-exponential ($D_4^{\mathrm{root}}$) recovery to machine zero. Right: massless dispersion rotational anisotropy versus spacing $a$, confirming exact $O(a^4)$ isotropy on $D_4$ ($5{,}997\times$ smaller than $\mathbb{Z}^4$ at $a = 0.025$ for $D_4^{\mathrm{proj}}$).}\label{fig:d4-continuum}
+\end{figure}
+
+\begin{table}[htb]
+\centering
+\caption{Continuum OS-RP recovery ($T = 256$, $m_{\mathrm{phys}} = 1.0$, $\mathbf{p}_{\mathrm{phys}} = (1.5, 0.8, 0.5)$, $\tau_0 = 0.25$) contrasting fixed-$t = 1$ and fixed-$\tau_0$ Hankel minimum eigenvalues for $D_4^{\mathrm{proj}}$ and $D_4^{\mathrm{root}}$ Wilson and overlap ($M_0 = 1.0$) propagators.}\label{tab:d4-continuum}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+$N = 1/a$ & $t_{\min}$ & $D_4^{\mathrm{proj}}$ $E_2 a$ & $D_4^{\mathrm{proj}}$ Wil.\ ($t=1$) & $D_4^{\mathrm{proj}}$ Wil.\ ($\tau_0$) & $D_4^{\mathrm{proj}}$ Ov.\ ($\tau_0$) & $D_4^{\mathrm{root}}$ Wil.\ ($t=1$) & $D_4^{\mathrm{root}}$ Wil.\ ($\tau_0$) \\
+\midrule
+$8$   & $2$  & $1.8876$ & $-1.67 \times 10^{-2}$ & $-3.82 \times 10^{-4}$ & $-7.47 \times 10^{-5}$ & $-1.14 \times 10^{-6}$ & $-1.64 \times 10^{-12}$ \\
+$16$  & $4$  & $1.8252$ & $-2.19 \times 10^{-2}$ & $-3.51 \times 10^{-7}$ & $-6.35 \times 10^{-6}$ & $-8.36 \times 10^{-8}$ & $-8.08 \times 10^{-16}$ \\
+$32$  & $8$  & $1.7940$ & $-2.50 \times 10^{-2}$ & $-2.67 \times 10^{-13}$ & $-5.03 \times 10^{-10}$ & $-5.65 \times 10^{-9}$ & $-6.91 \times 10^{-16}$ \\
+$64$  & $16$ & $1.7784$ & $-2.67 \times 10^{-2}$ & $-9.17 \times 10^{-16}$ & $-9.55 \times 10^{-16}$ & $-3.66 \times 10^{-10}$ & $-8.36 \times 10^{-16}$ \\
+$128$ & $32$ & $1.7706$ & $-2.76 \times 10^{-2}$ & $-1.97 \times 10^{-15}$ & n/a & $-2.32 \times 10^{-11}$ & $-1.99 \times 10^{-15}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Thus finite-spacing reflection-positivity breaking on $D_4$ is strictly an ultraviolet lattice artifact: at fixed physical separation $\tau_0 > 0$, Euclidean reflection positivity recovers exponentially on $D_4^{\mathrm{proj}}$ and super-exponentially on $D_4^{\mathrm{root}}$, while $D_4^{\mathrm{root}}$ simultaneously suppresses even the nearest-slice $t = 1$ ghost contribution at $O(a^4)$ and achieves $O(a^4)$ continuum dispersion isotropy ($O(a^6)$ along coordinate axes).
+
+\FloatBarrier

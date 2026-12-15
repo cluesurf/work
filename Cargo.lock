@@ -363,6 +363,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "curved-d4-induced-gravity-and-modular-sign"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "cyclotomic-360-modular-flavor"
 version = "0.1.0"
 dependencies = [
@@ -1031,6 +1047,22 @@ dependencies = [
 
 [[package]]
 name = "haldane-gap-interval-closure-and-sdp"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "haldane-homotopy-disentangler-gap-closure"
 version = "0.1.0"
 dependencies = [
  "base",
@@ -1748,6 +1780,22 @@ dependencies = [
 
 [[package]]
 name = "spectral-triple-m96-triality"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "spin7-mirror-dynamical-gap-and-d4-continuum"
 version = "0.1.0"
 dependencies = [
  "base",

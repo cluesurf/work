@@ -1,0 +1,216 @@
+\section{Simultaneous Curvature Obstruction and the Spin-Two Ghost Wall}\label{sec:ghost}
+
+Integrating the proper-time heat trace between a sharp ultraviolet cutoff scale $\Lambda = \varepsilon^{-1}$ and an infrared renormalization scale $\mu$ (purely matter-induced couplings $M_{\mathrm{Pl,bare}}^2 = 0$, $\gamma_{R^2,\mathrm{bare}} = 0$, cutoff moment $c_1 = 1$) produces the one-loop Euclidean effective action
+\[
+\Gamma_E[g] = -\frac{1}{2} \int_{\Lambda^{-2}}^{\mu^{-2}} \frac{dt}{t}\, \STr\bigl(e^{-t D}\bigr) = \int_M \sqrt{g}\, \left( \Lambda_{\mathrm{vac}} - \frac{M_{\mathrm{Pl}}^2}{2} R - \alpha_W C^2 - \gamma_{R^2} R^2 + \alpha_{\mathrm{GB}} E_4 \right) d^4 x,
+\]
+up to higher-order $O(\Lambda^{-2})$ operators and finite threshold terms. Reading off the leading cutoff divergences from Theorem~\ref{thm:seeley-dewitt} fixes all three induced gravitational couplings simultaneously in terms of $L = \ln(\Lambda/\mu) > 0$:
+\[
+M_{\mathrm{Pl}}^2 = \frac{W_{\mathrm{spin}}\, \Lambda^2}{96\pi^2},
+\qquad
+\alpha_W = \frac{c_{\mathrm{tot}}}{16\pi^2}\, L > 0,
+\qquad
+\gamma_{R^2} = \frac{b_{R^2}}{16\pi^2}\, L \ge 0.
+\]
+Retaining the finite infrared subtraction $-\mu^2 = -\Lambda^2 e^{-2L}$ multiplies $M_{\mathrm{Pl}}^2$ by $1 - e^{-2L} < 1$ and strictly tightens the upper bounds below at small $L$, while smooth proper-time regulator profiles rescale the numerical constants by an $O(1)$ cutoff moment without altering the $O(1/L)$ and $O(1/L^2)$ obstructions. Crucially, the overall minus sign in $\Gamma_E$ makes the induced Einstein--Hilbert coupling attractive ($-\frac{1}{2} M_{\mathrm{Pl}}^2 R$) when $W_{\mathrm{spin}} > 0$ while simultaneously locking the induced Weyl-squared term to $-\alpha_W C^2$ with $\alpha_W > 0$ and the induced $R^2$ term to $-\gamma_{R^2} R^2$ with $\gamma_{R^2} \ge 0$.
+
+\subsection{Propagator Partial-Fraction Dichotomy and Universal Sub-Cutoff Bounds}
+
+Expanding the metric around flat Euclidean space into transverse-traceless spin-$2$ fluctuations ($g_{\mu\nu} = \delta_{\mu\nu} + h_{\mu\nu}^{\mathrm{TT}}$) and the conformal spin-$0$ mode ($g_{\mu\nu} = e^{2\phi}\delta_{\mu\nu}$, for which $R^{(1)} = -6\partial^2 \phi$), and writing $\Gamma_E^{(2)} = \frac{1}{2}\int \Phi\, K_E(-\partial^2)\,\Phi$, reveals an exact sign dichotomy between the two induced higher-derivative terms~\cite{stelle1977,starobinsky1980}:
+\begin{itemize}
+\item \emph{Spin-$2$ Weyl channel:} $-\frac{1}{2} M_{\mathrm{Pl}}^2 R$ contributes $+\frac{1}{8} M_{\mathrm{Pl}}^2 h^{\mathrm{TT}} (-\partial^2) h^{\mathrm{TT}}$, whereas $-\alpha_W C^2$ contributes $-\frac{1}{2} \alpha_W h^{\mathrm{TT}} (-\partial^2)^2 h^{\mathrm{TT}}$. Their opposite signs produce a Euclidean kinetic operator $K_E^{(2)}(p^2) = \frac{1}{4} M_{\mathrm{Pl}}^2 p^2 (1 - p^2 / m_T^2)$ with a tachyonic negative-residue ghost pole at $p_E^2 = +m_T^2$ where
+\[
+\frac{m_T^2}{\Lambda^2} = \frac{M_{\mathrm{Pl}}^2}{4\,\alpha_W\,\Lambda^2} = \frac{W_{\mathrm{spin}}}{24\, c_{\mathrm{tot}}\, L} = \frac{5\bigl(N_0(1 - 6\xi) + N_{\mathrm{Weyl}} - 4 N_1\bigr)}{(N_0 + 3 N_{\mathrm{Weyl}} + 12 N_1)\, L}.
+\]
+Adding a bare positive counterterm $+\alpha_{\mathrm{bare}} C^2$ with $\alpha_{\mathrm{bare}} > \alpha_W$ merely moves the pole to $p_E^2 = -m_2^2$ (a non-tachyonic Stelle ghost whose residue remains $-1$), while fine-tuning $\alpha_{\mathrm{eff}}(\mu_*) = 0$ at one scale is immediately broken at all $\mu \ne \mu_*$ because $c_{\mathrm{tot}} > 0$.
+\item \emph{Spin-$0$ Starobinsky channel:} $-\frac{1}{2} M_{\mathrm{Pl}}^2 \sqrt{g} R$ contributes $-3 M_{\mathrm{Pl}}^2 \phi (-\partial^2) \phi$ and $-\gamma_{R^2} \sqrt{g} R^2$ contributes $-36 \gamma_{R^2} \phi (-\partial^2)^2 \phi$. Because both carry the same negative sign in $\Gamma_E$, the inverse propagator $K_E^{(0)}(p^2) = -6 M_{\mathrm{Pl}}^2 p^2 (1 + p^2 / m_0^2)$ yields a healthy, non-tachyonic, positive-residue Starobinsky scalaron~\cite{starobinsky1980} at $p_E^2 = -m_0^2$ with
+\[
+\frac{m_0^2}{\Lambda^2} = \frac{M_{\mathrm{Pl}}^2}{12\,\gamma_{R^2}\,\Lambda^2} = \frac{W_{\mathrm{spin}}}{72\, b_{R^2}\, L} = \frac{N_0(1 - 6\xi) + N_{\mathrm{Weyl}} - 4 N_1}{N_0 (1 - 6\xi)^2\, L}.
+\]
+\end{itemize}
+
+\needspace{5\baselineskip}
+\begin{theorem}[Simultaneous Obstruction and Higgs--Scalaron Seesaw Wall]\label{thm:ghost-wall}
+Let $(N_0, N_{\mathrm{Weyl}}, N_1) \in \mathbb{N}^3$ be any nonempty unitary matter spectrum and let $L = \ln(\Lambda/\mu) > 0$ under purely matter-induced couplings in the sharp proper-time cutoff scheme ($c_1 = 1$).
+\begin{enumerate}
+\item \emph{Propagator partial-fraction dichotomy.} For all $p^2 \ne 0$ and $m_T^2, m_2^2, m_0^2, M_{\mathrm{Pl}}^2 > 0$,
+\[
+\frac{1}{p^2(1 - p^2/m_T^2)} = \frac{1}{p^2} - \frac{1}{p^2 - m_T^2},
+\qquad
+\frac{1}{p^2(1 + p^2/m_2^2)} = \frac{1}{p^2} - \frac{1}{p^2 + m_2^2},
+\]
+\[
+\frac{1}{-6 M_{\mathrm{Pl}}^2 p^2(1 + p^2/m_0^2)} = \frac{1}{6 M_{\mathrm{Pl}}^2}\left(-\frac{1}{p^2} + \frac{1}{p^2 + m_0^2}\right).
+\]
+Thus both the induced tachyonic pole ($p_E^2 = +m_T^2$) and the counterterm-shifted Stelle pole ($p_E^2 = -m_2^2$) carry negative residue $-1$, whereas the induced spin-$0$ Starobinsky scalaron carries healthy positive residue $+1/(6 M_{\mathrm{Pl}}^2)$ at $p_E^2 = -m_0^2$.
+\item \emph{Universal sub-cutoff ghost bounds for $\xi \ge 0$.} Every nonempty unitary spectrum with $\xi \ge 0$ obeys
+\[
+\frac{W_{\mathrm{spin}}}{24\, c_{\mathrm{tot}}} \le 5,
+\]
+tightening under quartic vacuum-energy cancellation $a_0 = 0$ to
+\[
+\frac{W_{\mathrm{spin}}}{24\, c_{\mathrm{tot}}} \le 3 \quad (\xi \ge 0),
+\qquad
+\frac{W_{\mathrm{spin}}}{24\, c_{\mathrm{tot}}} \le 1 \quad (\xi = 1/6).
+\]
+Moreover, if $a_0 = 0$, $N_0 = 0$, and $N_1 > 0$, then $W_{\mathrm{spin}} < 0$ strictly (repulsive gravity).
+\item \emph{Exact $\xi < 0$ Higgs--scalaron seesaw identity and ceiling.} For every spectrum with $N_0 > 0$, $\xi < 1/6$, and $L > 0$, writing $D = N_0 + 3 N_{\mathrm{Weyl}} + 12 N_1$ and $u = 1 - 6\xi > 0$,
+\[
+\left(\frac{m_T^2}{\Lambda^2}\right)\!\left(\frac{m_0^2}{\Lambda^2}\right) = \frac{5 N_0}{D\, L^2}\left(1 + \frac{N_{\mathrm{Weyl}} - 4 N_1}{N_0\, u}\right)^2,
+\qquad
+\frac{5 N_0}{D\, L^2} \le \frac{5}{L^2}.
+\]
+In particular, whenever $N_{\mathrm{Weyl}} \le 4 N_1$ (covering the Minimal Standard Model, Standard Model plus $3\nu_R$, and two-Higgs-doublet model) and $W_{\mathrm{spin}} > 0$, the exact non-asymptotic product satisfies $(m_T^2 / \Lambda^2)(m_0^2 / \Lambda^2) \le 5 N_0 / (D L^2)$ at every finite $\xi < 1/6$, while for every $N_0 > 0$ the limit $\xi \to -\infty$ saturates $5 N_0 / (D L^2) \le 5 / L^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows by clearing denominators in each rational identity. For Part~(2), since $24 c_{\mathrm{tot}} = (N_0 + 3 N_{\mathrm{Weyl}} + 12 N_1)/5 > 0$, we obtain
+\[
+5(24 c_{\mathrm{tot}}) - W_{\mathrm{spin}} = 6\xi N_0 + 2 N_{\mathrm{Weyl}} + 16 N_1 \ge 0 \qquad (\xi \ge 0).
+\]
+When $a_0 = 0$, substituting $2 N_{\mathrm{Weyl}} = N_0 + 2 N_1$ gives $24 c_{\mathrm{tot}} = (N_0 + 6 N_1)/2$ and $W_{\mathrm{spin}} = 3 N_0(1/2 - 2\xi) - 3 N_1$, so that
+\[
+3(24 c_{\mathrm{tot}}) - W_{\mathrm{spin}} = 6\xi N_0 + 12 N_1 \ge 0,
+\qquad
+\bigl[24 c_{\mathrm{tot}} - W_{\mathrm{spin}}\bigr]_{\xi = 1/6} = 6 N_1 \ge 0.
+\]
+If $a_0 = 0$ and $N_0 = 0$, then $N_{\mathrm{Weyl}} = N_1 > 0$ gives $W_{\mathrm{spin}} = -3 N_1 < 0$. For Part~(3), rewriting $(\xi - 1/6)^2 = u^2/36$ in $72 b_{R^2} = N_0 u^2$ yields the exact product identity, $D \ge N_0$ gives $5 N_0 / (D L^2) \le 5 / L^2$, and $N_{\mathrm{Weyl}} \le 4 N_1$ with $W_{\mathrm{spin}} > 0$ implies $0 < 1 + (N_{\mathrm{Weyl}} - 4 N_1)/(N_0 u) \le 1$, proving the non-asymptotic bound. All three parts plus all twelve rational spectrum rows in Table~\ref{tab:spectra} are machine-checked in Lean~4.
+\end{proof}
+
+Theorem~\ref{thm:ghost-wall} sharpens the classical Stelle ghost problem into a quantitative cutoff-scale no-go wall for induced gravity. Because a realistic renormalization-group hierarchy spans many decades ($L = \ln(\Lambda/\mu) \approx 20$ between Planck and electroweak scales), the bound $W_{\mathrm{spin}} / (24 c_{\mathrm{tot}}) \le 5$ forces the spin-$2$ ghost far below $\Lambda$ for every $\xi \ge 0$ spectrum, while the seesaw identity rules out escaping to large negative $\xi$ without introducing a light sub-cutoff Starobinsky scalaron. This theorem does not exclude nonperturbative ultraviolet completions above $\Lambda$.
+
+\subsection{Benchmark Matter Spectra and the Negative-Coupling Seesaw Curve}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=0.95]
+% Panel (a): Universal sub-cutoff ghost ratio W_spin / (24 c_tot) at xi = 0
+\begin{scope}[xshift=0cm]
+  \foreach \ypos in {0.618, 1.236, 1.855, 2.473, 3.091} {
+    \draw[twZincRule, very thin] (0.0, \ypos) -- (5.4, \ypos);
+  }
+  \draw[twZincInk, thin] (0.0, 0.0) -- (5.4, 0.0);
+  \draw[twZincInk, thin] (0.0, 0.0) -- (0.0, 3.40);
+  % Ceilings
+  \draw[twPink, thin, dashed] (0.0, 3.091) -- (5.4, 3.091);
+  \draw[twViolet, thin, dashed] (0.0, 1.855) -- (5.4, 1.855);
+  \draw[twEmerald, thin, dashed] (0.0, 0.618) -- (5.4, 0.618);
+  % Y ticks: 0..5
+  \foreach \lab/\ypos in {0/0.0, 1/0.618, 2/1.236, 3/1.855, 4/2.473, 5/3.091} {
+    \draw[twZincInk, thin] (0.0, \ypos) -- (-0.07, \ypos);
+    \node[twZincInk, anchor=east, font=\tiny] at (-0.09, \ypos) {\lab};
+  }
+  \node[twZincInk, rotate=90, anchor=south, font=\scriptsize] at (-0.48, 1.70) {Ratio $W_{\mathrm{spin}} / (24\, c_{\mathrm{tot}})$ at $\xi = 0$};
+  % 7 bars (true to scale: height = ratio * 3.091 / 5): SM(0.011), +3nuR(0.042), 2HDM(0.054), N=4(0.618), MSSM(0.807), Chiral(1.855), Scalar(3.091)
+  \fill[twBlue] (0.23, 0.0) rectangle (0.67, 0.011);
+  \node[twBlue, anchor=south, font=\tiny] at (0.45, 0.03) {0.02};
+  \fill[twBlue] (0.96, 0.0) rectangle (1.40, 0.042);
+  \node[twBlue, anchor=south, font=\tiny] at (1.18, 0.06) {0.07};
+  \fill[twBlue] (1.69, 0.0) rectangle (2.13, 0.054);
+  \node[twBlue, anchor=south, font=\tiny] at (1.91, 0.07) {0.09};
+  \fill[twEmerald] (2.42, 0.0) rectangle (2.86, 0.618);
+  \node[twEmerald, anchor=south, font=\tiny] at (2.64, 0.64) {1.00};
+  \fill[twViolet] (3.15, 0.0) rectangle (3.59, 0.807);
+  \node[twViolet, anchor=south, font=\tiny] at (3.37, 0.83) {1.31};
+  \fill[twViolet] (3.88, 0.0) rectangle (4.32, 1.855);
+  \node[twViolet, anchor=south, font=\tiny] at (4.10, 1.88) {3.00};
+  \fill[twPink] (4.61, 0.0) rectangle (5.05, 3.091);
+  \node[twPink, anchor=south, font=\tiny] at (4.83, 3.11) {5.00};
+  % X labels
+  \foreach \lab/\xpos in {SM/0.45, $+3\nu_R$/1.18, 2HDM/1.91, $\mathcal{N}{=}4$/2.64, MSSM/3.37, Chiral/4.10, Scalar/4.83} {
+    \node[twZincInk, anchor=north, font=\tiny] at (\xpos, -0.06) {\lab};
+  }
+  \node[twZincInk, anchor=north, font=\scriptsize] at (2.7, -0.38) {Unitary matter spectrum};
+  % Compact ceiling key in open top-left whitespace
+  \fill[white, fill opacity=0.96] (0.12, 2.04) rectangle (3.40, 2.98);
+  \draw[twZincRule, thin] (0.12, 2.04) rectangle (3.40, 2.98);
+  \draw[twPink, thin, dashed] (0.20, 2.80) -- (0.55, 2.80);
+  \node[twZincInk, anchor=west, font=\tiny] at (0.60, 2.80) {General $\xi \ge 0$ ceiling ($5$)};
+  \draw[twViolet, thin, dashed] (0.20, 2.51) -- (0.55, 2.51);
+  \node[twZincInk, anchor=west, font=\tiny] at (0.60, 2.51) {$a_0 = 0$, $\xi \ge 0$ ceiling ($3$)};
+  \draw[twEmerald, thin, dashed] (0.20, 2.22) -- (0.55, 2.22);
+  \node[twZincInk, anchor=west, font=\tiny] at (0.60, 2.22) {$a_0 = 0$, $\xi = 1/6$ ceiling ($1$)};
+  \node[twZincInk, anchor=south west, font=\scriptsize\bfseries] at (0.0, 3.48) {(a) Universal ghost-scale ceilings ($\xi \ge 0$)};
+\end{scope}
+
+% Panel (b): Exact xi < 0 Higgs-scalaron seesaw at L = 20 (log10(m/Lambda) in [-2.8, +1.4])
+\begin{scope}[xshift=7.1cm]
+  \foreach \ypos in {0.648, 1.457, 2.267, 3.076} {
+    \draw[twZincRule, very thin] (0.0, \ypos) -- (5.4, \ypos);
+  }
+  \draw[twZincInk, thin] (0.0, 0.0) -- (5.4, 0.0);
+  \draw[twZincInk, thin] (0.0, 0.0) -- (0.0, 3.40);
+  % Cutoff line m / Lambda = 1 at y = 2.267
+  \draw[twZincInk, thin, dashed] (0.0, 2.267) -- (5.4, 2.267);
+  \node[twZincInk, anchor=north east, font=\tiny] at (5.36, 2.24) {$m = \Lambda$};
+  % X ticks: log10(1 - 6 xi) = 0, 1, 2, 3, 4 -> x = 0, 1.35, 2.70, 4.05, 5.40
+  \foreach \lab/\xpos in {$1$/0.0, $10$/1.35, $10^2$/2.70, $10^3$/4.05, $10^4$/5.40} {
+    \draw[twZincInk, thin] (\xpos, 0.0) -- (\xpos, -0.07);
+    \node[twZincInk, anchor=north, font=\tiny] at (\xpos, -0.09) {\lab};
+  }
+  \node[twZincInk, anchor=north, font=\scriptsize] at (2.7, -0.38) {Nonminimal factor $u = 1 - 6\xi$ ($\xi \le 0$)};
+  % Y ticks: 10^-2, 10^-1, 1, 10
+  \foreach \lab/\ypos in {$10^{-2}$/0.648, $10^{-1}$/1.457, $1$/2.267, $10$/3.076} {
+    \draw[twZincInk, thin] (0.0, \ypos) -- (-0.07, \ypos);
+    \node[twZincInk, anchor=east, font=\tiny] at (-0.09, \ypos) {\lab};
+  }
+  \node[twZincInk, rotate=90, anchor=south, font=\scriptsize] at (-0.64, 1.70) {Mass ratio $m / \Lambda$ ($L = 20$)};
+  % MSSM m_T / Lambda (twViolet solid)
+  \draw[twViolet, very thick] (0.000, 1.787) -- (1.141, 2.110) -- (2.013, 2.369) -- (2.812, 2.608) -- (3.751, 2.890) -- (4.694, 3.173) -- (5.101, 3.294);
+  \foreach \px/\py in {0.000/1.787, 1.141/2.110, 2.013/2.369, 2.812/2.608, 3.751/2.890, 4.694/3.173, 5.101/3.294} {\fill[twViolet] (\px,\py) circle (1.5pt);}
+  % SM m_T / Lambda (twBlue solid)
+  \draw[twBlue, very thick] (0.000, 1.031) -- (1.141, 1.596) -- (2.013, 1.874) -- (2.812, 2.116) -- (3.751, 2.399) -- (4.694, 2.682) -- (5.101, 2.804);
+  \foreach \px/\py in {0.000/1.031, 1.141/1.596, 2.013/1.874, 2.812/2.116, 3.751/2.399, 4.694/2.682, 5.101/2.804} {\fill[twBlue] (\px,\py) circle (1.5pt);}
+  % MSSM m_0 / Lambda (twPink dashed, exact M_Pl^2 / (12 gamma_R2))
+  \draw[twPink, very thick, dashed] (0.000, 1.762) -- (1.141, 1.401) -- (2.013, 1.137) -- (2.812, 0.897) -- (3.751, 0.615) -- (4.694, 0.333) -- (5.101, 0.211);
+  \foreach \px/\py in {0.000/1.762, 1.141/1.401, 2.013/1.137, 2.812/0.897, 3.751/0.615, 4.694/0.333, 5.101/0.211} {\fill[twPink] (\px,\py) circle (1.4pt);}
+  % SM m_0 / Lambda (twEmerald dotted, exact M_Pl^2 / (12 gamma_R2))
+  \draw[twEmerald, very thick, dotted] (0.000, 1.496) -- (1.141, 1.378) -- (2.013, 1.132) -- (2.812, 0.896) -- (3.751, 0.615) -- (4.694, 0.333) -- (5.101, 0.211);
+  \foreach \px/\py in {0.000/1.496, 1.141/1.378, 2.013/1.132, 2.812/0.896, 3.751/0.615, 4.694/0.333, 5.101/0.211} {\fill[twEmerald] (\px,\py) circle (1.4pt);}
+  % Legend top-left (strictly clear above MSSM m_T <= 2.44 for x <= 2.26, generous right margin)
+  \fill[white, fill opacity=0.96] (0.10, 2.54) rectangle (2.26, 3.40);
+  \draw[twZincRule, thin] (0.10, 2.54) rectangle (2.26, 3.40);
+  \draw[twViolet, very thick] (0.18, 3.27) -- (0.46, 3.27);
+  \node[twZincInk, anchor=west, font=\tiny] at (0.50, 3.27) {MSSM $m_T/\Lambda$};
+  \draw[twBlue, very thick] (0.18, 3.06) -- (0.46, 3.06);
+  \node[twZincInk, anchor=west, font=\tiny] at (0.50, 3.06) {SM $m_T/\Lambda$};
+  \draw[twPink, very thick, dashed] (0.18, 2.85) -- (0.46, 2.85);
+  \node[twZincInk, anchor=west, font=\tiny] at (0.50, 2.85) {MSSM $m_0/\Lambda$};
+  \draw[twEmerald, very thick, dotted] (0.18, 2.64) -- (0.46, 2.64);
+  \node[twZincInk, anchor=west, font=\tiny] at (0.50, 2.64) {SM $m_0/\Lambda$};
+  \node[twZincInk, anchor=south west, font=\scriptsize\bfseries] at (0.0, 3.48) {(b) Negative-$\xi$ Higgs--scalaron seesaw};
+\end{scope}
+\end{tikzpicture}
+\caption{Quantitative ghost-wall and Higgs--scalaron seesaw bounds from Theorem~\ref{thm:ghost-wall}. (a) Exact ratio $W_{\mathrm{spin}}/(24 c_{\mathrm{tot}})$ at $\xi = 0$ across benchmark matter spectra drawn strictly to scale against the proved universal ceilings $5$ (general $\xi \ge 0$), $3$ ($a_0 = 0$), and $1$ ($a_0 = 0, \xi = 1/6$). (b) Exact $\xi \le 0$ trajectories of the spin-$2$ Weyl ghost $m_T/\Lambda$ and healthy Starobinsky scalaron $m_0/\Lambda$ ($m_0^2 = M_{\mathrm{Pl}}^2 / (12 \gamma_{R^2})$) at $L = 20$: raising $m_T$ above $\Lambda$ forces $m_0$ below $0.041\,\Lambda$ (MSSM at $\xi = -5$) and $0.010\,\Lambda$ (Minimal SM at $\xi = -100$).}\label{fig:ghost-seesaw}
+\end{figure}
+
+Table~\ref{tab:spectra} and Figure~\ref{fig:ghost-seesaw} summarize the exact rational audit across twelve benchmark field-theory spectra. Minimal $\SU(5)$ and $\SO(10)$ grand-unified spectra and the $\mathcal{N}=1$ vector multiplet yield repulsive gravity ($W_{\mathrm{spin}} < 0$) at $\xi = 0$. Among attractive spectra at $\xi = 0$, the Minimal Standard Model sits at $m_T/\Lambda = 0.0297$ ($L = 20$), the unbroken MSSM reaches $0.2555$, and even the optimal $a_0 = 0$ saturating chiral multiplet reaches only $0.3873$. Along the negative-$\xi$ seesaw at $L = 20$, the Minimal Standard Model attains $m_T / \Lambda = 1.4564$ at $\xi = -100$ only at the cost of $m_0 / \Lambda = 0.00912$ (product squared $1.762 \times 10^{-4}$ vs ceiling $1.767 \times 10^{-4}$), while unbroken MSSM attains $m_T / \Lambda = 1.3397$ at $\xi = -5$ with $m_0 / \Lambda = 0.04025$ and converges to $1.00004\times$ its exact ceiling $0.002882$ by $\xi = -1000$.
+
+\begin{table}[htb]
+\centering
+\caption{Exact rational $(a_0, a_1, a_2)$ obstruction audit across twelve unitary four-dimensional matter spectra (exact arithmetic verified in Lean~4 and Rust). Entries with $W_{\mathrm{spin}} \le 0$ yield repulsive or vanishing induced gravity at $\xi = 0$.}\label{tab:spectra}
+\scriptsize
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{@{}lrrrrrrrc@{}}
+\toprule
+Spectrum $(N_0, N_{\mathrm{Weyl}}, N_1)$ & $a_0$ & $W_{\mathrm{spin}}(0)$ & $W_{\mathrm{spin}}(1/6)$ & $\xi_c$ & $c_{\mathrm{tot}}$ & $a_{\mathrm{tot}}/c_{\mathrm{tot}}$ & $\frac{m_T^2}{\Lambda^2}\,(L{=}1)$ & $\frac{m_T}{\Lambda}\,(L{=}20)$ \\
+\midrule
+Minimal SM $(4, 45, 12)$ & $-62$ & $+1$ & $-3$ & $1/24$ & $283/120$ & $1.173$ & $5/283 = 0.01767$ & $0.0297$ \\
+SM $+ 3\nu_R$ $(4, 48, 12)$ & $-68$ & $+4$ & $0$ & $1/6$ & $73/30$ & $1.155$ & $5/73 = 0.06849$ & $0.0585$ \\
+2HDM SM $(8, 45, 12)$ & $-58$ & $+5$ & $-3$ & $5/48$ & $287/120$ & $1.161$ & $25/287 = 0.08711$ & $0.0660$ \\
+Scalar-aug.\ SM $(16, 45, 12)$ & $-50$ & $+13$ & $-3$ & $13/96$ & $59/24$ & $1.138$ & $13/59 = 0.22034$ & $0.1050$ \\
+Minimal $\SU(5)$ $(34, 45, 24)$ & $-8$ & $-17$ & $-51$ & $-1/12$ & $457/120$ & $1.291$ & repulsive & -- \\
+Minimal $\SO(10)$ $(87, 48, 45)$ & $+81$ & $-45$ & $-132$ & $-5/58$ & $257/40$ & $1.358$ & repulsive & -- \\
+\midrule
+Unbroken MSSM $(98, 61, 12)$ & $0$ & $+111$ & $+13$ & $37/196$ & $85/24$ & $0.924$ & $111/85 = 1.30588$ & $0.2555$ \\
+$\mathcal{N}=1$ chiral $(2, 1, 0)$ & $0$ & $+3$ & $+1$ & $1/4$ & $1/24$ & $0.500$ & $3.00000$ & $0.3873$ \\
+$\mathcal{N}=1$ vector $(0, 1, 1)$ & $0$ & $-3$ & $-3$ & none & $1/8$ & $1.500$ & repulsive & -- \\
+$\mathcal{N}=2$ hyper $(4, 2, 0)$ & $0$ & $+6$ & $+2$ & $1/4$ & $1/12$ & $0.500$ & $3.00000$ & $0.3873$ \\
+$\mathcal{N}=2$ vector $(2, 2, 1)$ & $0$ & $0$ & $-2$ & $0$ & $1/6$ & $1.250$ & $0.00000$ & -- \\
+$\mathcal{N}=4$ SYM $(6, 4, 1)$ & $0$ & $+6$ & $0$ & $1/6$ & $1/4$ & $1.000$ & $1.00000$ & $0.2236$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier

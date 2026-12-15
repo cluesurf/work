@@ -1,0 +1,253 @@
+\section{Chiral \texorpdfstring{$\SU(5)$}{SU(5)} Overlap Curvature Scaling and Oblique versus Orthogonal \texorpdfstring{$D_4$}{D4} Flux}
+\label{sec:su5-curvature}
+
+The L\"uscher measure-term construction for non-Abelian lattice chiral gauge theories requires the variation of the fermion measure to satisfy an integrability condition determined by the Berry-like curvature two-form $\Omega(\delta_1 U, \delta_2 U)$ of the chiral projector $\hat{P}_+$~\cite{luscher1999,luscher2000,kikukawa2019}.
+In an anomaly-free chiral $\SU(5)$ generation in $\mathbf{10} \oplus \bar{\mathbf{5}}$, the continuum gauge anomaly cancels identically between the antisymmetric tensor and the antifundamental representation.
+On a finite lattice in a nonzero topological sector $Q \neq 0$, however, finite-spacing discretization artifacts can prevent exact cancellation between $\Omega_{\mathbf{10}}$ and $\Omega_{\bar{\mathbf{5}}}$.
+Coarse-torus checks at side length $L = 2$ yield an unfavorable $D_4$ curvature mismatch with ratio $\Omega_{\mathbf{10}}^{(1)} / \Omega_{\bar{\mathbf{5}}}^{(1)} \approx -0.692$, whereas hypercubic $\mathbb{Z}^4$ at the same $L$ achieves near-cancellation.
+We resolve this discrepancy completely by establishing an exact all-lattice $\mathcal{O}(\lambda^0)$ cancellation theorem, computing the exact Euclidean Hodge decomposition of the oblique simple-root $D_4$ flux, and performing both an $L = 2 \to 3 \to 4$ continuum-scaling sweep and an apples-to-apples orthogonal Euclidean box comparison on $[0, 4)^4$.
+
+\subsection{All-Lattice \texorpdfstring{$\mathcal{O}(\lambda^0)$}{O(lambda0)} Cancellation and Oblique \texorpdfstring{$D_4$}{D4} Hodge Excess}
+
+Consider a $\Un(1) \subset \SU(2)_{01} \subset \SU(5)$ constant-flux background $U_{\mathrm{bg}}$ on an arbitrary finite four-dimensional lattice, parameterized by an Abelian block operator $H_+$ (charge $+1$), its charge conjugate $H_- = (\gamma_5 C)^\dagger H_+^* (\gamma_5 C)$ (charge $-1$), and the neutral operator $H_0$ (charge $0$).
+Under the embedding $\Un(1) \subset \SU(2)_{01}$, the representations decompose by $\Un(1)$ charge as
+\[
+\mathbf{10} = 3(+1) \oplus 3(-1) \oplus 4(0),
+\qquad
+\bar{\mathbf{5}} = 1(+1) \oplus 1(-1) \oplus 3(0).
+\]
+Introducing non-Abelian tangent perturbations $\delta_1 U, \delta_2 U$ parameterized by traceless generators $X, Y \in \mathfrak{su}(5)$ ($\Tr X = \Tr Y = 0$) along a small non-Abelian deformation parameter $\lambda$ around $U_{\mathrm{bg}}$ yields an expansion $\Omega_R = \Omega_R^{(0)} + \lambda \Omega_R^{(1)} + \mathcal{O}(\lambda^2)$.
+Let $S_R(q_1, q_2) = \sum_{q(a)=q_1, q(b)=q_2} R(X)_{ab} R(Y)_{ba}$ denote the charge-resolved representation trace sums, and let $K_{++}, K_{+0}, K_{0+}$ denote the lattice spectral kernels determined by $H_\pm, H_0$ on the given finite graph.
+
+To diagnose the coarse $D_4$ torus flux, note that placing constant unit-flux phases along the four oblique simple-root directions $(c_0, c_1, c_2, c_3)$ of $D_4$ induces a Euclidean coordinate transformation with Jacobian $J = \partial c / \partial x$,
+\[
+c_0 = \frac{x_0 + x_1 - x_2 + x_3}{2},
+\qquad
+c_1 = \frac{x_0 - x_1 + x_2 - x_3}{2},
+\qquad
+c_2 = x_2 - x_3,
+\qquad
+c_3 = x_3.
+\]
+Pulling back the coordinate two-form $F_{\mathrm{obl}} = -dc_0 \wedge dc_1 + dc_2 \wedge dc_3$ into orthonormal Euclidean coordinates $x_\mu$ determines its six field-strength components and its self-dual ($F_+$) and anti-self-dual ($F_-$) decomposition.
+
+\needspace{5\baselineskip}
+\begin{theorem}[All-Lattice $\mathcal{O}(\lambda^0)$ Cancellation and Oblique $D_4$ Non-Self-Duality]
+\label{thm:su5-oblique}
+Let $X, Y \in \mathfrak{su}(5)$ be arbitrary traceless matrices ($\Tr X = \Tr Y = 0$), let $K_{++}, K_{+0}, K_{0+} \in \mathbb{C}$ be arbitrary finite-lattice spectral kernels, and let $P(s)$ be any smooth finite-dimensional projector family ($P^2 = P$) with tangent variations $P_k$ ($k \in \{0, 1, 2\}$) satisfying $P P_k + P_k P = P_k$. Then:
+\begin{enumerate}
+\item The unperturbed $\mathcal{O}(\lambda^0)$ overlap curvature cancels identically on every finite lattice and every $\Un(1) \subset \SU(2)_{01}$ flux background,
+\[
+\Omega_{\mathbf{10}}^{(0)}(X, Y) + \Omega_{\bar{\mathbf{5}}}^{(0)}(X, Y) = 0.
+\]
+\item The direct derivative of the projector drops out identically from the third-order curvature variation,
+\[
+\Tr\bigl(P_0' [P_1, P_2]\bigr) = 0,
+\]
+isolating the leading non-Abelian overlap curvature $\Omega_R^{(1)}$ strictly to commutator variations with strictly positive Fr\'echet denominators $|\lambda_m| + |\lambda_n| \ge 2 \min|H_+| > 0$.
+\item On the oblique simple-root $D_4$ torus, the coordinate two-form $F_{\mathrm{obl}} = -dc_0 \wedge dc_1 + dc_2 \wedge dc_3$ has exact Euclidean components
+\[
+(F_{01}, F_{23}, F_{02}, F_{13}, F_{03}, F_{12}) = \Bigl(\frac{1}{2},\, 1,\, -\frac{1}{2},\, 0,\, \frac{1}{2},\, 0\Bigr),
+\]
+giving exact Hodge norms
+\[
+\|F_+\|^2 = \frac{11}{8},
+\qquad
+\|F_-\|^2 = \frac{3}{8},
+\qquad
+\|F\|^2 = \frac{7}{4},
+\qquad
+\|F_+\|^2 - \|F_-\|^2 = +1,
+\]
+a $75\%$ Bogomol'nyi excess above the topological lower bound $|Q_{\mathrm{dens}}| = 1$ with opposite orientation to the orthogonal anti-self-dual (ASD) flux $F_{\mathrm{ortho}} = -dx_0 \wedge dx_1 + dx_2 \wedge dx_3$ ($\|F_+\|^2 = 0$, $\|F_-\|^2 = 2$, $\|F_+\|^2 - \|F_-\|^2 = -2$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In Part~(1), expanding the charge-resolved representation sums $S_{\mathbf{10}}(q_1, q_2)$ and $S_{\bar{\mathbf{5}}}(q_1, q_2)$ explicitly in matrix entries of $X, Y$ and invoking $\Tr X = \Tr Y = 0$ yields $S_{\mathbf{10}}(1,1) - S_{\mathbf{10}}(-1,-1) = -(S_{\bar{\mathbf{5}}}(1,1) - S_{\bar{\mathbf{5}}}(-1,-1))$ together with exact cancellation in both off-diagonal channels $(1,0)-(0,-1)$ and $(0,1)-(-1,0)$, independently of $K_{++}, K_{+0}, K_{0+}$. In Part~(2), multiplying $P P_k + P_k P = P_k$ on both sides by $P$ yields $P P_k P = 0$ (each $P_k$ is purely off-diagonal between $\operatorname{im} P$ and $\ker P$), so $[P_1, P_2]$ is purely block-diagonal and its product with $P_0'$ is strictly traceless. Part~(3) follows by contracting the Jacobian $J = \partial c / \partial x$ with the coordinate two-form $F_{\mathrm{obl}}$. All three parts are machine-checked in Lean~4.
+\end{proof}
+
+Part~(3) exposes the origin of the coarse-torus mismatch: the $L = 2$ comparison had inadvertently compared a heavily non-self-dual (NSD) oblique $D_4$ background ($\|F_+\|^2 = 11/8$, $\|F_-\|^2 = 3/8$, tiny Hermitian gap $\min|H_+| = 0.0717$ at $L = 2$) against an exact orthogonal ASD background on $\mathbb{Z}^4$ ($\|F_+\|^2 = 0$, $\min|H_+| = 0.2284$).
+
+\subsection{Continuum Scaling (\texorpdfstring{$L = 2 \to 3 \to 4$}{L = 2 to 4}) and Orthogonal \texorpdfstring{$[0, 4)^4$}{[0, 4)4} Benchmark}
+
+Using exact sparse block-split Fr\'echet differentiation of the overlap sign function on both torus geometries, we compute $\Omega_{\mathbf{10}}^{(1)}$, $\Omega_{\bar{\mathbf{5}}}^{(1)}$, the ratio $r = \Omega_{\mathbf{10}}^{(1)} / \Omega_{\bar{\mathbf{5}}}^{(1)}$, the relative residual $|\Omega_{\mathbf{10}}^{(1)} + \Omega_{\bar{\mathbf{5}}}^{(1)}| / |\Omega_{\mathbf{10}}^{(1)}|$, and the effective mixing parameter $\alpha = (-1 - r) / (3 - r)$.
+Across every tested lattice and flux configuration, the $\mathcal{O}(\lambda^0)$ cancellation of Theorem~\ref{thm:su5-oblique} holds numerically to $\le 6.13 \times 10^{-15}$.
+
+\begin{table}[htb]
+\centering
+\caption{Exact $\mathcal{O}(\lambda^3)$ non-Abelian $\SU(5)$ overlap curvature scaling across $L = 2, 3, 4$ on the oblique simple-root $D_4$ torus (NSD, $\|F_+\|^2 = 11/8, \|F_-\|^2 = 3/8$, index $(+6, +2)$) and the orthogonal $\mathbb{Z}^4$ torus (ASD, $\|F_+\|^2 = 0, \|F_-\|^2 = 2$, index $(-6, -2)$). Even on the unfavorable oblique NSD geometry, the $D_4$ relative mismatch drops by $42.4\times$ ($|\alpha|$ by $32.0\times$) from $L = 2$ to $L = 4$.}
+\label{tab:su5-torus-scaling}
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Lattice, Geometry, $M_0$ & $L$ & $V$ & $\min|H_+|$ & $\Omega_{\mathbf{10}}^{(1)}$ & $\Omega_{\mathbf{10}}^{(1)}/\Omega_{\bar{\mathbf{5}}}^{(1)}$ & $\alpha$ & $|\mathrm{sum}/\Omega_{\mathbf{10}}^{(1)}|$ \\
+\midrule
+$D_4$ oblique NSD ($1.0$) & 2 & 16 & 0.0717 & $-8.051\times 10^{-4}$ & $-0.691940$ & $-8.344\times 10^{-2}$ & $4.452\times 10^{-1}$ \\
+$D_4$ oblique NSD ($1.0$) & 3 & 81 & 0.5024 & $-4.420\times 10^{-3}$ & $-0.922080$ & $-1.987\times 10^{-2}$ & $8.451\times 10^{-2}$ \\
+$D_4$ oblique NSD ($1.0$) & 4 & 256 & 0.7015 & $-8.116\times 10^{-3}$ & $-0.989603$ & $-2.606\times 10^{-3}$ & $1.051\times 10^{-2}$ \\
+\addlinespace[2pt]
+$D_4$ oblique NSD ($0.8$) & 3 & 81 & 0.3026 & $-4.025\times 10^{-3}$ & $-0.864362$ & $-3.510\times 10^{-2}$ & $1.569\times 10^{-1}$ \\
+$D_4$ oblique NSD ($0.8$) & 4 & 256 & 0.5015 & $-7.443\times 10^{-3}$ & $-0.976353$ & $-5.947\times 10^{-3}$ & $2.422\times 10^{-2}$ \\
+\addlinespace[2pt]
+$\mathbb{Z}^4$ ortho ASD ($1.4$) & 2 & 16 & 0.2284 & $-6.213\times 10^{-3}$ & $-1.000000$ & $+4.83\times 10^{-15}$ & $1.927\times 10^{-14}$ \\
+$\mathbb{Z}^4$ ortho ASD ($1.4$) & 3 & 81 & 0.6307 & $-3.247\times 10^{-3}$ & $-1.000182$ & $+4.562\times 10^{-5}$ & $1.825\times 10^{-4}$ \\
+$\mathbb{Z}^4$ ortho ASD ($1.4$) & 4 & 256 & 0.6849 & $-4.920\times 10^{-3}$ & $-1.000001$ & $+1.320\times 10^{-7}$ & $5.281\times 10^{-7}$ \\
+\addlinespace[2pt]
+$\mathbb{Z}^4$ ortho ASD ($1.0$) & 3 & 81 & 0.3455 & $-2.739\times 10^{-3}$ & $-1.012945$ & $+3.226\times 10^{-3}$ & $1.278\times 10^{-2}$ \\
+$\mathbb{Z}^4$ ortho ASD ($1.0$) & 4 & 256 & 0.6192 & $-2.780\times 10^{-3}$ & $-1.000021$ & $+5.365\times 10^{-6}$ & $2.146\times 10^{-5}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:su5-torus-scaling} shows two decisive facts.
+First, even on the unfavorable oblique NSD $D_4$ torus, refining $L = 2 \to 3 \to 4$ drives the Hermitian gap $\min|H_+|$ from $0.0717$ to $0.7015$ and suppresses the curvature mismatch $|\Omega_{\mathbf{10}}^{(1)} + \Omega_{\bar{\mathbf{5}}}^{(1)}| / |\Omega_{\mathbf{10}}^{(1)}|$ by a factor of $42.4\times$ (from $4.452 \times 10^{-1}$ down to $1.051 \times 10^{-2}$, and $|\alpha|$ by $32.0\times$ from $8.344 \times 10^{-2}$ to $2.606 \times 10^{-3}$).
+The coarse $L = 2$ ratio $-0.692$ was therefore not a permanent topological obstruction on $D_4$, but a finite-spacing artifact amplified by the $75\%$ NSD action excess of the oblique basis.
+
+Second, placing the $D_4$ checkerboard lattice (sites $x \in \{0, 1, 2, 3\}^4$ with $\sum_\mu x_\mu \equiv 0 \pmod 2$, volume $V = 128$, exactly half the $V = 256$ sites of $\mathbb{Z}^4$) inside the identical orthogonal Euclidean box $[0, 4)^4$ with the identical continuum flux $F = (2\pi / L^2)(-m_{01}\, dx_0 \wedge dx_1 + m_{23}\, dx_2 \wedge dx_3)$ enables a strictly apples-to-apples benchmark across three topological sectors: ASD $(m_{01}, m_{23}) = (1, 1)$ ($Q = -2$), NSD $(2, 1)$ ($Q = -4$), and zero-topology magnetic $(1, 0)$ ($Q = 0$).
+
+\begin{table}[htb]
+\centering
+\caption{Apples-to-apples orthogonal Euclidean box $[0, 4)^4$ comparison between $D_4$ ($V = 128$ sites) and $\mathbb{Z}^4$ ($V = 256$ sites) under identical Euclidean gauge fluxes $F = (2\pi/16)(-m_{01} dx_0 \wedge dx_1 + m_{23} dx_2 \wedge dx_3)$. With half the lattice sites, $D_4$ beats $\mathbb{Z}^4$ in every sector.}
+\label{tab:su5-ortho-box}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Sector $(m_{01}, m_{23})$ & Lattice ($M_0$) & $V$ & $\mathrm{Ind}_{\bar{\mathbf{5}}}$ & $\min|H_+|$ & $\Omega_{\mathbf{10}}^{(1)}/\Omega_{\bar{\mathbf{5}}}^{(1)}$ & $|\mathrm{sum}/\Omega_{\mathbf{10}}^{(1)}|$ & $D_4$ Gain \\
+\midrule
+ASD $(1,1)$, $Q=-2$ & $D_4$ ($0.8$) & 128 & $-2$ & 0.4434 & $-1.000000013$ & $1.307\times 10^{-8}$ & $40.4\times$ vs $\mathbb{Z}^4_{1.4}$ \\
+ASD $(1,1)$, $Q=-2$ & $D_4$ ($1.0$) & 128 & $-2$ & 0.6434 & $-1.000000067$ & $6.693\times 10^{-8}$ & $7.89\times$ vs $\mathbb{Z}^4_{1.4}$ \\
+ASD $(1,1)$, $Q=-2$ & $\mathbb{Z}^4$ ($1.4$) & 256 & $-2$ & 0.6849 & $-1.000000528$ & $5.281\times 10^{-7}$ & baseline ($2\times$ sites) \\
+ASD $(1,1)$, $Q=-2$ & $\mathbb{Z}^4$ ($1.0$) & 256 & $-2$ & 0.6192 & $-1.000021462$ & $2.146\times 10^{-5}$ & $1642\times$ worse than $D_{4,0.8}$ \\
+\addlinespace[2pt]
+NSD $(2,1)$, $Q=-4$ & $D_4$ ($1.0$) & 128 & $-4$ & 0.4921 & $-1.001430812$ & $1.429\times 10^{-3}$ & $1.85\times$ vs $\mathbb{Z}^4_{1.4}$ \\
+NSD $(2,1)$, $Q=-4$ & $\mathbb{Z}^4$ ($1.4$) & 256 & $-4$ & 0.5518 & $-0.997367615$ & $2.639\times 10^{-3}$ & baseline ($2\times$ sites) \\
+\addlinespace[2pt]
+$Q=0$ $(1,0)$ & $D_4$ ($1.0$) & 128 & $0$ & 0.8158 & $-0.995220067$ & $4.803\times 10^{-3}$ & $227\times$ vs $\mathbb{Z}^4_{1.4}$ \\
+$Q=0$ $(1,0)$ & $\mathbb{Z}^4$ ($1.4$) & 256 & $0$ & 0.5304 & $+11.000000000$ & $1.091\times 10^{0}$ & axial decoupling artifact \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:su5-ortho-box} and Figure~\ref{fig:su5-curvature} display the complete reversal once the oblique geometry bias is removed.
+On the orthogonal ASD $[0, 4)^4$ box, $D_4$ at $M_0 = 0.8$ ($V = 128$) achieves $|\Omega_{\mathbf{10}}^{(1)} + \Omega_{\bar{\mathbf{5}}}^{(1)}| / |\Omega_{\mathbf{10}}^{(1)}| = 1.307 \times 10^{-8}$ ($|\alpha| = 3.27 \times 10^{-9}$), beating $\mathbb{Z}^4$ at $M_0 = 1.4$ ($V = 256$) by $40.4\times$ and $\mathbb{Z}^4$ at $M_0 = 1.0$ by $1642\times$, while using half as many sites.
+On the NSD $(2, 1)$ flux sector ($Q = -4$), $D_4$ still outperforms $\mathbb{Z}^4$ by $1.85\times$ ($1.429 \times 10^{-3}$ vs $2.639 \times 10^{-3}$).
+Most strikingly, on the single-plane $Q = 0$ magnetic flux $(1, 0)$, the $\mathbb{Z}^4$ operator factorizes along the unfluxed $(2, 3)$ plane and produces a pure lattice artifact ratio $\Omega_{\mathbf{10}}^{(1)} / \Omega_{\bar{\mathbf{5}}}^{(1)} = +11.000$ (relative residual $1.091$), whereas the non-separable nearest-neighbor connectivity of $D_4$ prevents axial decoupling and maintains cancellation to $4.803 \times 10^{-3}$ ($227\times$ smaller).
+The $D_4$ lattice's $\mathcal{O}(a^4)$ rotational symmetry thus delivers a direct quantitative advantage in chiral overlap measure cancellation once fluxes are embedded in an orthogonal Euclidean torus.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=0.90, font=\footnotesize]
+  % Left panel: L = 2, 3, 4 scaling of log10(|sum/Omega10|)
+  \begin{scope}[xshift=0cm, yshift=0cm]
+    \draw[twZincRule, line width=0.5pt] (0,0) rectangle (6.0,3.8);
+    % y in [-9, 0] -> Y = (y + 9) * 3.8 / 9
+    % x in [1.7, 4.3] -> X = (L - 1.7) * 6.0 / 2.6
+    \foreach \p/\lbl in {0/$10^{0}$, -2/$10^{-2}$, -4/$10^{-4}$, -6/$10^{-6}$, -8/$10^{-8}$} {
+      \pgfmathsetmacro{\yy}{(\p + 9.0) * 3.8 / 9.0}
+      \draw[twZincRule, dashed, line width=0.35pt] (0,\yy) -- (6.0,\yy);
+      \draw[twZincInk, line width=0.4pt] (0,\yy) -- (-0.08,\yy);
+      \node[anchor=east, text=twZincInk, font=\scriptsize] at (-0.10,\yy) {\lbl};
+    }
+    \foreach \L in {2, 3, 4} {
+      \pgfmathsetmacro{\xx}{(\L - 1.7) * 6.0 / 2.6}
+      \draw[twZincRule, dashed, line width=0.35pt] (\xx,0) -- (\xx,3.8);
+      \draw[twZincInk, line width=0.4pt] (\xx,0) -- (\xx,-0.08);
+      \node[anchor=north, text=twZincInk, font=\scriptsize] at (\xx,-0.10) {$L=\L$};
+    }
+    \node[anchor=south, text=twZincInk, font=\scriptsize\bfseries] at (3.0,3.88) {(a) Curvature Mismatch Scaling $L = 2 \to 4$};
+    \node[anchor=north, text=twZincInk, font=\scriptsize] at (3.0,-0.46) {Torus side length $L$};
+    \node[rotate=90, anchor=south, text=twZincInk, font=\scriptsize] at (-0.90,1.90) {$|\Omega_{\mathbf{10}}^{(1)} + \Omega_{\bar{\mathbf{5}}}^{(1)}| / |\Omega_{\mathbf{10}}^{(1)}|$};
+
+    % Exact log10 coordinates from results.json scaled to (6.0, 3.8):
+    % X(2)=0.6923, X(3)=3.0000, X(4)=5.3077
+    % D4 oblique M=1.0: -0.3514 -> 3.652, -1.0731 -> 3.347, -1.9786 -> 2.965
+    \draw[twViolet, line width=1.15pt] (0.6923,3.652) -- (3.0000,3.347) -- (5.3077,2.965);
+    \fill[twViolet] (0.6923,3.652) circle (1.7pt) (3.0000,3.347) circle (1.7pt) (5.3077,2.965) circle (1.7pt);
+
+    % D4 oblique M=0.8: -0.8043 -> 3.460, -1.6158 -> 3.118
+    \draw[twViolet, dashed, line width=0.95pt] (3.0000,3.460) -- (5.3077,3.118);
+    \fill[twViolet] (3.0000,3.460) circle (1.3pt) (5.3077,3.118) circle (1.3pt);
+
+    % Z4 ortho ASD M=1.0: -1.8935 -> 3.001, -4.6683 -> 1.829
+    \draw[twBlue, line width=1.15pt] (3.0000,3.001) -- (5.3077,1.829);
+    \fill[twBlue] (3.0000,3.001) circle (1.7pt) (5.3077,1.829) circle (1.7pt);
+
+    % Z4 ortho ASD M=1.4: -3.7388 -> 2.221, -6.2773 -> 1.150
+    \draw[twPink, line width=1.15pt] (3.0000,2.221) -- (5.3077,1.150);
+    \fill[twPink] (3.0000,2.221) circle (1.7pt) (5.3077,1.150) circle (1.7pt);
+
+    % D4 ortho ASD [0,4)^4 markers at L=4:
+    % M=1.0: -7.1744 -> 0.771; M=0.8: -7.8838 -> 0.471
+    \fill[twEmerald] (5.3077,0.771) ++(0,2.4pt) -- ++(2.2pt,-2.4pt) -- ++(-2.2pt,-2.4pt) -- ++(-2.2pt,2.4pt) -- cycle;
+    \fill[twEmerald] (5.3077,0.471) circle (2.0pt);
+    \node[anchor=east, text=twEmerald, font=\tiny\bfseries] at (5.14,0.43) {$D_4$ ortho $M_0{=}0.8$ ($1.31{\times}10^{-8}$)};
+    \node[anchor=east, text=twEmerald, font=\tiny] at (5.14,0.80) {$D_4$ ortho $M_0{=}1.0$ ($6.69{\times}10^{-8}$)};
+
+    % Legend box cleanly left of x=2.84 so zero curve collision
+    \fill[white, fill opacity=0.94] (0.12,1.18) rectangle (2.82,2.42);
+    \draw[twZincRule, line width=0.4pt] (0.12,1.18) rectangle (2.82,2.42);
+    \draw[twViolet, line width=1.1pt] (0.20,2.22) -- (0.50,2.22);
+    \node[anchor=west, text=twZincInk, font=\tiny] at (0.54,2.22) {$D_4$ obl.\ NSD ($1.0$)};
+    \draw[twBlue, line width=1.1pt] (0.20,1.93) -- (0.50,1.93);
+    \node[anchor=west, text=twZincInk, font=\tiny] at (0.54,1.93) {$\mathbb{Z}^4$ ortho ASD ($1.0$)};
+    \draw[twPink, line width=1.1pt] (0.20,1.64) -- (0.50,1.64);
+    \node[anchor=west, text=twZincInk, font=\tiny] at (0.54,1.64) {$\mathbb{Z}^4$ ortho ASD ($1.4$)};
+    \fill[twEmerald] (0.35,1.35) circle (1.7pt);
+    \node[anchor=west, text=twZincInk, font=\tiny] at (0.54,1.35) {$D_4$ ortho ASD ($128$)};
+  \end{scope}
+
+  % Right panel: Grouped bar chart on identical orthogonal [0,4)^4 box
+  \begin{scope}[xshift=7.7cm, yshift=0cm]
+    \draw[twZincRule, line width=0.5pt] (0,0) rectangle (6.0,3.8);
+    % Bar chart: y-axis is -log10(residual) in [0, 9] -> Y = d * 3.8 / 9
+    \foreach \d/\lbl in {0/$10^{0}$, 2/$10^{-2}$, 4/$10^{-4}$, 6/$10^{-6}$, 8/$10^{-8}$} {
+      \pgfmathsetmacro{\yy}{\d * 3.8 / 9.0}
+      \draw[twZincRule, dashed, line width=0.35pt] (0,\yy) -- (6.0,\yy);
+      \draw[twZincInk, line width=0.4pt] (0,\yy) -- (-0.08,\yy);
+      \node[anchor=east, text=twZincInk, font=\scriptsize] at (-0.10,\yy) {\lbl};
+    }
+    \node[anchor=south, text=twZincInk, font=\scriptsize\bfseries] at (3.0,3.88) {(b) Orthogonal $[0,4)^4$: $D_4$ ($V{=}128$) vs $\mathbb{Z}^4$ ($V{=}256$)};
+    \node[anchor=north, text=twZincInk, font=\scriptsize] at (3.0,-0.46) {Euclidean flux sector on $[0, 4)^4$};
+    \node[rotate=90, anchor=south, text=twZincInk, font=\scriptsize] at (-0.90,1.90) {Residual $|\mathrm{sum}/\Omega_{\mathbf{10}}^{(1)}|$};
+
+    % Sector 1: ASD (1,1): d=7.884->3.329, 7.174->3.029, 6.277->2.650, 4.668->1.971
+    \fill[twEmerald] (0.42,0) rectangle (0.78,3.329);
+    \fill[twViolet]  (0.82,0) rectangle (1.18,3.029);
+    \fill[twPink]    (1.22,0) rectangle (1.58,2.650);
+    \fill[twBlue]    (1.62,0) rectangle (1.98,1.971);
+    \node[anchor=south, text=twEmerald, font=\tiny\bfseries] at (0.60,3.36) {$40\times$};
+    \node[anchor=north, text=twZincInk, font=\scriptsize] at (1.20,-0.08) {ASD $(1,1)$};
+
+    % Sector 2: NSD (2,1): d=2.845->1.201, 2.579->1.089
+    \fill[twViolet] (2.82,0) rectangle (3.22,1.201);
+    \fill[twPink]   (3.26,0) rectangle (3.66,1.089);
+    \node[anchor=south, text=twViolet, font=\tiny\bfseries] at (3.02,1.23) {$1.85\times$};
+    \node[anchor=north, text=twZincInk, font=\scriptsize] at (3.24,-0.08) {NSD $(2,1)$};
+
+    % Sector 3: Q=0 (1,0): d=2.318->0.979, artifact 1.091 stub
+    \fill[twViolet] (4.56,0) rectangle (4.96,0.979);
+    \fill[twPink]   (5.00,0) rectangle (5.40,0.07);
+    \node[anchor=south, text=twViolet, font=\tiny\bfseries] at (4.76,1.01) {$227\times$};
+    \node[anchor=south, text=twPink, font=\tiny] at (5.22,0.10) {$1.09$};
+    \node[anchor=north, text=twZincInk, font=\scriptsize] at (4.98,-0.08) {$Q{=}0\,(1,0)$};
+
+    % Legend cleanly in upper right with generous padding
+    \fill[white, fill opacity=0.94] (2.78,2.38) rectangle (5.88,3.66);
+    \draw[twZincRule, line width=0.4pt] (2.78,2.38) rectangle (5.88,3.66);
+    \fill[twEmerald] (2.90,3.40) rectangle (3.16,3.53);
+    \node[anchor=west, text=twZincInk, font=\tiny] at (3.22,3.47) {$D_4$ ($M_0{=}0.8, V{=}128$)};
+    \fill[twViolet]  (2.90,3.10) rectangle (3.16,3.23);
+    \node[anchor=west, text=twZincInk, font=\tiny] at (3.22,3.17) {$D_4$ ($M_0{=}1.0, V{=}128$)};
+    \fill[twPink]    (2.90,2.80) rectangle (3.16,2.93);
+    \node[anchor=west, text=twZincInk, font=\tiny] at (3.22,2.87) {$\mathbb{Z}^4$ ($M_0{=}1.4, V{=}256$)};
+    \fill[twBlue]    (2.90,2.50) rectangle (3.16,2.63);
+    \node[anchor=west, text=twZincInk, font=\tiny] at (3.22,2.57) {$\mathbb{Z}^4$ ($M_0{=}1.0, V{=}256$)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Resolution of the $Q \neq 0$ $\SU(5)$ overlap curvature puzzle. (a)~On the oblique simple-root $D_4$ torus (NSD, $75\%$ Bogomol'nyi excess), refining $L = 2 \to 3 \to 4$ cuts the relative curvature residual by $42.4\times$. Switching to the orthogonal Euclidean box $[0, 4)^4$ drops $D_4$ ($V = 128$, emerald points) below $\mathbb{Z}^4$ ($V = 256$). (b)~Suppression $-\log_{10}|\Omega_{\mathbf{10}}^{(1)} + \Omega_{\bar{\mathbf{5}}}^{(1)}| / |\Omega_{\mathbf{10}}^{(1)}|$ on $[0, 4)^4$ (higher bars indicate stronger cancellation): $D_4$ outperforms $\mathbb{Z}^4$ across ASD $(1,1)$ ($40.4\times$), NSD $(2,1)$ ($1.85\times$), and $Q = 0$ $(1,0)$ ($227\times$).}
+\label{fig:su5-curvature}
+\end{figure}
+\FloatBarrier

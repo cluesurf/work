@@ -1,0 +1,120 @@
+\section{Pauli--Villars-Free Bulk Decoupling and the \texorpdfstring{$\SU(5)$}{SU(5)} Scaling Window}
+\label{sec:bulk-window}
+
+In the five-dimensional chiral domain-wall architecture without bulk Pauli--Villars cancellation fields~\cite{kaplan2024,kaplan2024sen,golterman2024prl,golterman2024prd}, $L_5$ five-dimensional bulk fermion layers couple to the four-dimensional gauge field.
+A natural concern is whether the $L_5 - 1$ heavy bulk modes contribute an $L_5$-dependent infrared running to the four-dimensional gauge beta function, which would destroy asymptotic freedom once $L_5$ grows logarithmically with $1/a$ to suppress cross-wall chiral mixing.
+Using exact fifth-dimension Bloch diagonalization and an algebraic global lower bound on the bulk operator, we show that every bulk mode carries an $\mathcal{O}(1/a)$ cutoff-scale mass gap, that the infrared bulk beta-function contribution vanishes identically ($b_0^{\mathrm{bulk}} = 0$), and that the combined quartic chiral protection of Section~\ref{sec:quartic-gap} and one-loop $\SU(5)$ asymptotic freedom carve out a wide simultaneous continuum scaling window on both $D_4$ and $\mathbb{Z}^4$.
+
+\subsection{Exact Bloch Factorization and Uniform Global Bulk Mass Gap}
+
+Consider the five-dimensional Shamir Pauli--Villars operator $D_{\mathrm{PV}}(L_5)$ with antiperiodic fifth-dimension boundary conditions on $s \in \{0, \dots, L_5 - 1\}$:
+\[
+(D_{\mathrm{PV}} \psi)_s = D_W \psi_s + \psi_s - P_L \psi_{s+1} - P_R \psi_{s-1},
+\qquad
+\psi_{s+L_5} = -\psi_s,
+\]
+where $D_W$ is the four-dimensional Wilson operator with negative domain-wall height $-M_0$ ($M_0 \in (0, 2)$) and $P_{L,R} = (1 \mp \gamma_5)/2$.
+Introducing the discrete half-integer Bloch momenta $p_{5,k} = (2k + 1)\pi / L_5$ ($k \in \{0, \dots, L_5 - 1\}$) and orthonormal plane waves $v_k(s) = L_5^{-1/2} e^{-i s p_{5,k}}$ diagonalizes the fifth-dimension hopping operator exactly into $L_5$ decoupled four-dimensional twisted-mass Wilson operators
+\[
+D_k = D_W + \bigl(1 - \cos p_{5,k}\bigr) I - i \gamma_5 \sin p_{5,k}.
+\]
+On the hypercubic lattice $\mathbb{Z}^4$ ($r_W = 1$), the Hermitian square $D_k^\dagger D_k(p, p_5)$ is proportional to the scalar modulus squared
+\[
+\mathcal{M}_{\mathbb{Z}^4}(M_0; p, p_5)
+= \sum_{\mu=0}^3 \sin^2 p_\mu + \Bigl(\sum_{\mu=0}^3 (1 - \cos p_\mu) - M_0 + 1 - \cos p_5\Bigr)^2 + \sin^2 p_5.
+\]
+
+\needspace{5\baselineskip}
+\begin{theorem}[Shamir Bloch Factorization and Uniform Global Bulk Mass Gap]
+\label{thm:bloch-gap}
+For every $L_5 \ge 1$, the antiperiodic five-dimensional hopping operator $D_{\mathrm{PV}}(L_5)$ is unitarily diagonalized by the Bloch basis $\{v_k\}_{k=0}^{L_5-1}$ into the $L_5$ orthogonal twisted-mass modes $D_k = D_W + (1 - \cos p_{5,k}) I - i \gamma_5 \sin p_{5,k}$.
+Moreover, for every $M_0 \in (0, 2)$ and every $(p, p_5) \in \mathbb{R}^5$,
+\[
+\mathcal{M}_{\mathbb{Z}^4}(M_0; p, p_5) \ge \min\bigl(M_0^2,\, (2 - M_0)^2\bigr) > 0,
+\qquad
+\|D_k(p, p_5)^{-1}\|^2 \le \frac{1}{\min\bigl(M_0^2,\, (2 - M_0)^2\bigr)}.
+\]
+\end{theorem}
+
+\begin{proof}
+Orthogonality $\sum_{s=0}^{L_5-1} v_j^*(s) v_k(s) = \delta_{jk}$ follows from the finite geometric sum $\sum_{s=0}^{L_5-1} \omega^s = 0$ for $\omega = e^{2\pi i (j-k)/L_5} \ne 1$, while the antiperiodic wraparound $e^{-i L_5 p_{5,k}} = e^{-i (2k+1)\pi} = -1$ matches the sign flip at $s = 0$ and $s = L_5 - 1$.
+For the global lower bound, write $u_\mu = 1 - \cos p_\mu \in [0, 2]$, $b = \sum_\mu u_\mu \ge 0$, and $t = 1 - \cos p_5 \in [0, 2]$.
+If $b \ge 2$, then $b - M_0 + t \ge 2 - M_0 > 0$, so the middle square alone exceeds $(2 - M_0)^2$.
+If $b \in [0, 2]$, then $\sum_\mu \sin^2 p_\mu = 2b - \sum_\mu u_\mu^2 \ge b(2 - b)$ (since $u_\mu \ge 0$ implies $\sum u_\mu^2 \le b^2$) and $\sin^2 p_5 = t(2 - t)$, yielding the exact convex-combination identity
+\[
+b(2 - b) + (b + t - M_0)^2 + t(2 - t)
+= \Bigl(1 - \frac{b}{2}\Bigr)\Bigl(1 - \frac{t}{2}\Bigr) M_0^2
++ \Bigl[\frac{b}{2}\Bigl(1 - \frac{t}{2}\Bigr) + \Bigl(1 - \frac{b}{2}\Bigr)\frac{t}{2}\Bigr](2 - M_0)^2
++ \frac{b t}{4}(4 - M_0)^2.
+\]
+All three weights are nonnegative on $(b, t) \in [0, 2]^2$ and sum identically to $1$, while $(4 - M_0)^2 > (2 - M_0)^2$, proving the bound over all of $\mathbb{R}^5$. Every step is machine-checked in Lean~4.
+\end{proof}
+
+Because $D_k^\dagger D_k$ is uniformly bounded away from zero throughout the five-dimensional Brillouin zone $T^4 \times S^1$, the Ward-subtracted vacuum polarization $\Pi_{\mathrm{PV}}(q; L_5)$ is real-analytic in the external gluon momentum $q$ near $q = 0$.
+Consequently, the infrared logarithmic coefficient vanishes identically ($b_0^{\mathrm{bulk}} = 0$), and the heavy bulk layers produce strictly a finite, local, additive shift of the bare inverse gauge coupling,
+\[
+\Delta\Bigl(\frac{1}{g_0^2}\Bigr)(L_5) = (L_5 - 1)\, c_{\mathrm{bulk}}(M_0) + \mathcal{O}(e^{-\eta L_5}),
+\]
+plus irrelevant dimension-six $\mathcal{O}(a^2 L_5)$ artifacts governed by the quadratic $q^2$ slope $c_4^{\mathrm{bulk}}$.
+Direct numerical cross-checks confirm exact agreement between the full $4 L_5 \times 4 L_5$ five-dimensional Ward-subtracted polarization and the analytic Bloch sum to $\le 6.08 \times 10^{-17}$ across $\mathbb{Z}^4$ ($L_5 = 2, 4$) and $D_4^{\mathrm{root}}$ ($L_5 = 2$).
+Global five-dimensional Brillouin-zone scans confirm exact saturation of the analytic lower bound on $\mathbb{Z}^4$ ($0.25, 1.00, 0.36, 0.04$ at $M_0 = 0.5, 1.0, 1.4, 1.8$) and strictly positive uniform bulk gaps on $D_4^{\mathrm{root}}$ ($0.25, 0.64, 1.00$ at $M_0 = 0.5, 0.8, 1.0$) and $D_4^{\mathrm{proj}}$ ($0.8289, 0.3600$ at $M_0 = 1.0, 1.4$).
+As a positive-running negative control, evaluating the identical vacuum-polarization quadrature on a single massive four-dimensional Wilson fermion ($m = 0.06 \to 0.12$, $N = 48$) reproduces the continuum one-loop beta coefficient $b_0 = 1 / (12 \pi^2) = 0.0084434$ to $96.4\%$ on $\mathbb{Z}^4$ ($0.008136$) and $94.7\%$ on $D_4$ ($0.007993$), confirming that the quadrature faithfully detects infrared logarithmic running whenever light modes are present.
+
+\subsection{Certified Simultaneous Scaling Window for One-Generation \texorpdfstring{$\SU(5)$}{SU(5)}}
+
+For one generation of chiral $\SU(5)$ ($\mathbf{10} \oplus \bar{\mathbf{5}}$) regularized with one five-dimensional Shamir bulk flavor per chiral Weyl multiplet, the total Dynkin index is $T_{\mathrm{bulk}} = T(\mathbf{10}) + T(\bar{\mathbf{5}}) = 3/2 + 1/2 = 2$, and the one-loop continuum gauge beta-function coefficient is
+\[
+\beta_0 = \frac{11}{3}(5) - \frac{2}{3} T_{\mathrm{bulk}} = 17.
+\]
+The one-loop matching relation between the physical renormalized coupling $g(\mu)$ and the bare lattice coupling $g_0(a)$ reads
+\[
+\frac{1}{g_0^2(a)} = \frac{1}{g^2(\mu)} + \frac{\beta_0}{8 \pi^2} \ln\Bigl(\frac{1}{\mu a}\Bigr) - T_{\mathrm{bulk}}\, L_5(a)\, c_{\mathrm{bulk}}(M_0) + \mathcal{O}(1).
+\]
+As $a \to 0$, maintaining asymptotic freedom ($1/g_0^2(a) \to +\infty$) requires $L_5(a) / \ln(1/a) < \beta_0 / (8 \pi^2 T_{\mathrm{bulk}} c_{\mathrm{bulk}}) = 17 / (16 \pi^2 c_{\mathrm{bulk}})$.
+Simultaneously, Theorem~\ref{thm:quartic-gap} establishes that the $\Spin(7)$ mirror wall suppresses physical-wall chiral mixing quartically as $e^{-4 m_{\mathrm{dw}} L_5}$, so achieving $\mathcal{O}(a^p)$ chiral accuracy ($e^{-4 m_{\mathrm{dw}} L_5(a)} \le a^p$) requires only $L_5(a) / \ln(1/a) \ge p / (4 m_{\mathrm{dw}})$.
+
+\needspace{5\baselineskip}
+\begin{theorem}[Simultaneous Quartic Scaling Window for $\SU(5)$]
+\label{thm:su5-window}
+For one-generation chiral $\SU(5)$ ($\beta_0 = 17$, $T_{\mathrm{bulk}} = 2$), any logarithmic fifth-dimension scaling $L_5(a) = \kappa \ln(1/a)$ with slope $\kappa$ satisfying
+\[
+\frac{p}{4\, m_{\mathrm{dw}}} \;\le\; \kappa \;<\; \frac{17}{16 \pi^2\, c_{\mathrm{bulk}}(M_0)}
+\]
+simultaneously enforces (i) quartic cross-wall chiral protection $e^{-4 m_{\mathrm{dw}} L_5(a)} \le a^p$, (ii) strict asymptotic freedom $1 / g_0^2(a) \to +\infty$ as $a \to 0$, and (iii) vanishing dimension-six bulk artifacts $a^2 L_5(a) = \kappa\, a^2 \ln(1/a) \to 0$.
+In particular, at $\mathcal{O}(a^4)$ chiral accuracy ($p = 4$), certified non-empty scaling windows exist on both $D_4^{\mathrm{root}}$ ($M_0 = 0.8$, $m_{\mathrm{dw}} = \ln 5 > 1.609$, $c_{\mathrm{bulk}} < 0.0153$, certified window $[0.622, 7.03]$) and $\mathbb{Z}^4$ ($M_0 = 1.4$, $m_{\mathrm{dw}} = \ln(5/2) > 0.916$, $c_{\mathrm{bulk}} < 0.0373$, certified window $[1.092, 2.88]$).
+\end{theorem}
+
+\begin{proof}
+Substituting $L_5(a) = \kappa \ln(1/a)$ gives $e^{-4 m_{\mathrm{dw}} L_5(a)} = a^{4 m_{\mathrm{dw}} \kappa} \le a^p$ for $0 < a < 1$ whenever $\kappa \ge p / (4 m_{\mathrm{dw}})$. Meanwhile, the bare inverse coupling slope $\beta_0 / (8 \pi^2) - T_{\mathrm{bulk}} c_{\mathrm{bulk}} \kappa$ is strictly positive whenever $\kappa < 17 / (16 \pi^2 c_{\mathrm{bulk}})$, and $a^2 \ln(1/a) \to 0$ as $a \to 0^+$ follows from $\ln(1/a) \le a^{-1/2}$ on $(0, 1)$. Using the proved Taylor lower bounds $\ln 5 > 1.609$ and $\ln(5/2) > 0.916$ together with $\pi < 3.1416$ certifies both explicit $\mathcal{O}(a^4)$ intervals directly in Lean~4.
+\end{proof}
+
+\begin{table}[htb]
+\centering
+\caption{Ward-subtracted bulk coupling shift $c_{\mathrm{bulk}}(M_0)$ ($N = 28$ four-dimensional Brillouin-zone quadrature with Richardson $q \to 0$ extrapolation), exponential convergence residual $|\mathrm{dev}|$ at $L_5 = 24$, dimension-six coefficient $c_4^{\mathrm{bulk}}$ along axes, rank-6 rotational anisotropy $|c_{4,\mathrm{ax}} - c_{4,\mathrm{dg}}|$, free zero-mode decay rate $m_{\mathrm{dw}}(p=0) = -\ln|1 - M_0|$, and resulting $\mathcal{O}(a^4)$ ($p = 4$) simultaneous $\SU(5)$ scaling windows $L_5 / \ln(1/a)$.}
+\label{tab:bulk-decoupling}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Kernel & $c_{\mathrm{bulk}}(M_0)$ & $|\mathrm{dev}|_{L_5=24}$ & $c_4^{\mathrm{bulk}}$ (ax) & $|c_{4,\mathrm{ax}} - c_{4,\mathrm{dg}}|$ & $m_{\mathrm{dw}}$ & $\SU(5)$ Window ($p=4$) \\
+\midrule
+$\mathbb{Z}^4$ ($r_W{=}1, M_0{=}0.5$) & $+0.0179520$ & $8.75\times 10^{-10}$ & n/a & n/a & $0.6931$ & $[1.443,\, 5.997)$ \\
+$\mathbb{Z}^4$ ($r_W{=}1, M_0{=}1.0$) & $+0.0267781$ & $1.28\times 10^{-10}$ & $-0.005293$ & $1.526\times 10^{-3}$ & $\infty$ & $(0,\, 4.020)$ \\
+$\mathbb{Z}^4$ ($r_W{=}1, M_0{=}1.4$) & $+0.0372462$ & $2.19\times 10^{-8}$ & $-0.007939$ & $2.132\times 10^{-3}$ & $0.9163$ & $[1.091,\, 2.890)$ \\
+\addlinespace[2pt]
+$D_4^{\mathrm{root}}$ ($r_W{=}1, M_0{=}0.5$) & $+0.0129805$ & $1.18\times 10^{-9}$ & n/a & n/a & $0.6931$ & $[1.443,\, 8.294)$ \\
+$D_4^{\mathrm{root}}$ ($r_W{=}1, M_0{=}0.8$) & $+0.0152531$ & $1.50\times 10^{-10}$ & $-0.001930$ & $2.695\times 10^{-5}$ & $1.6094$ & $[0.621,\, 7.058)$ \\
+$D_4^{\mathrm{root}}$ ($r_W{=}1, M_0{=}1.0$) & $+0.0166236$ & $5.84\times 10^{-10}$ & $-0.001757$ & $3.294\times 10^{-5}$ & $\infty$ & $(0,\, 6.476)$ \\
+\addlinespace[2pt]
+$D_4^{\mathrm{proj}}$ ($r_W{=}\sqrt{2}, M_0{=}1.0$) & $+0.0183992$ & $8.99\times 10^{-11}$ & $-0.003188$ & $2.383\times 10^{-5}$ & $\infty$ & $(0,\, 5.851)$ \\
+$D_4^{\mathrm{proj}}$ ($r_W{=}\sqrt{2}, M_0{=}1.4$) & $+0.0226483$ & $1.38\times 10^{-10}$ & n/a & n/a & $0.9163$ & $[1.091,\, 4.753)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:bulk-decoupling} compiles the ten-digit quadrature results for $c_{\mathrm{bulk}}(M_0)$ and the dimension-six rotational anisotropy $|c_{4,\mathrm{ax}} - c_{4,\mathrm{dg}}|$ across eight domain-wall kernels.
+Because the $D_4$ Brillouin zone has a larger effective heavy-mode mass per layer, $c_{\mathrm{bulk}}(M_0)$ on $D_4^{\mathrm{root}}$ ($M_0 = 0.8$) is $2.44\times$ smaller than on $\mathbb{Z}^4$ ($M_0 = 1.4$), widening the upper asymptotic-freedom bound from $2.890$ to $7.058$ while the steeper domain-wall decay rate $m_{\mathrm{dw}} = \ln 5$ lowers the $\mathcal{O}(a^4)$ floor from $1.091$ to $0.621$.
+The net width of the certified $\mathcal{O}(a^4)$ window expands by a factor of $3.58\times$ on $D_4^{\mathrm{root}}$ ($M_0 = 0.8$) relative to $\mathbb{Z}^4$ ($M_0 = 1.4$).
+At the same time, the dimension-six bulk anisotropy $|c_{4,\mathrm{ax}} - c_{4,\mathrm{dg}}|$ is $79.1\times$ smaller on $D_4^{\mathrm{root}}$ ($M_0 = 0.8$, $2.695 \times 10^{-5}$) than on $\mathbb{Z}^4$ ($M_0 = 1.4$, $2.132 \times 10^{-3}$), and $89.5\times$ smaller on $D_4^{\mathrm{proj}}$ ($M_0 = 1.0$, $2.383 \times 10^{-5}$), reflecting the absence of rank-four lattice rotational breaking on $D_4$.
+In practical lattice simulations, the bare coupling renormalization follows $\beta_{\mathrm{bare}}(L_5) = \beta_{\mathrm{phys}} - 2 N_c T_{\mathrm{bulk}} L_5 c_{\mathrm{bulk}}(M_0)$ (with $2 N_c T_{\mathrm{bulk}} = 20$ for one-generation $\SU(5)$), requiring only a linear, strictly local shift in the bare gauge coupling.
+\FloatBarrier

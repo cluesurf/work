@@ -1,0 +1,95 @@
+\section{Four-Dimensional Simplicial Bipyramid Geometry and Ghost Cancellation}\label{sec:regge}
+
+Moving from smooth symmetric test manifolds to a genuine discrete four-dimensional Regge geometry~\cite{regge1961} requires a closed simplicial $4$-manifold with nontrivial four-dimensional Euler characteristic $\chi \ne 0$, explicit triangular $2$-face hinges, and a full five-degree discrete de~Rham cochain complex $(d_0, d_1, d_2, d_3)$. We construct this complex by triangulating the $24$ octahedral cells of the regular $24$-cell boundary $\partial C_{24} \cong S^3$ from their dual centers into $192$ equatorial tetrahedra ($f = (48, 240, 384, 192)$, $\chi = 0$) and suspending over two poles $(0,0,0,0, \pm \sqrt{2}) \in \mathbb{R}^5$ to obtain the closed simplicial four-sphere $\Sigma(C_{24}^{F_4}) \cong S^4$.
+
+\subsection{Exact Four-Dimensional McKean--Singer and Longitudinal Ghost Cancellation}
+
+On $\Sigma(C_{24}^{F_4})$, suspending every equatorial $p$-simplex to the north and south poles determines the exact five-component $f$-vector
+\[
+(V_4, E_4, F_4, T_4, S_4) = (50, 336, 864, 960, 384),
+\qquad
+\chi\bigl(\Sigma(C_{24}^{F_4})\bigr) = 50 - 336 + 864 - 960 + 384 = +2,
+\]
+with exact closed-pseudomanifold incidence $5 S_4 = 2 T_4 = 1920$. Endowing the complex with positive barycentric diagonal Hodge stars $\star_p$ defines weighted coboundaries $A_p = \star_{p+1}^{1/2} d_p \star_p^{-1/2}$ ($p = 0,1,2,3$) satisfying $A_{p+1} A_p = 0$ identically whenever $d_{p+1} d_p = 0$, and symmetric positive-semidefinite Hodge Laplacians
+\[
+L_0 = A_0^T A_0,
+\qquad
+L_p = A_{p-1} A_{p-1}^T + A_p^T A_p \quad (p = 1, 2, 3),
+\qquad
+L_4 = A_3 A_3^T.
+\]
+Crucially, the exact matrix nilpotency $A_{p+1} A_p = 0$ forces both the discrete McKean--Singer topological supertrace theorem~\cite{mckean1967} and exact longitudinal Faddeev--Popov gauge-ghost cancellation at every order in proper time, while simultaneously exposing a clean finite-complex ultraviolet sign inversion on a single coarse polytope.
+
+\needspace{5\baselineskip}
+\begin{theorem}[Four-Dimensional Simplicial Bipyramid McKean--Singer and Ghost Cancellation]\label{thm:regge-4d}
+For the simplicial $F_4$-bipyramid $\Sigma(C_{24}^{F_4})$ and any finite real four-dimensional cochain complex $(A_0, A_1, A_2, A_3)$ satisfying $A_{p+1} A_p = 0$:
+\begin{enumerate}
+\item \emph{Exact combinatorial topology.} The $F_4$-triangulated $24$-cell boundary has $f = (48, 240, 384, 192)$ with $\chi = 0$, and its four-dimensional suspension $\Sigma(C_{24}^{F_4})$ has $f = (50, 336, 864, 960, 384)$, $\chi = +2$, $5 S_4 = 2 T_4$, $V_4 = 1 + 49$, and $E_4 = 49 + 287$.
+\item \emph{Matrix-power four-dimensional McKean--Singer vanishing.} Because $U_p = A_p^T A_p$ and $D_p = A_{p-1} A_{p-1}^T$ satisfy $U_p D_p = D_p U_p = 0$ and $\Tr((A_p^T A_p)^k) = \Tr((A_p A_p^T)^k)$ for every integer $k \ge 1$, the alternating power supertrace vanishes identically:
+\[
+\sum_{p=0}^4 (-1)^p \Tr(L_p^k) = 0 \qquad (\forall k \ge 1),
+\]
+so every proper-time heat-kernel alternating supertrace collapses to the Betti Euler characteristic,
+\[
+\sum_{p=0}^4 (-1)^p \Tr\bigl(e^{-t L_p}\bigr) = b_0 - b_1 + b_2 - b_3 + b_4,
+\]
+which equals $+2$ on the four-sphere $S^4$.
+\item \emph{Exact longitudinal gauge-ghost cancellation.} At every positive integer power $k \ge 1$,
+\[
+\Tr(L_1^k) - 2\,\Tr(L_0^k) = \Tr\bigl((A_1^T A_1)^k\bigr) - \Tr\bigl((A_0^T A_0)^k\bigr),
+\]
+canceling the exact longitudinal $1$-form spectrum $\Spec(A_0 A_0^T|_{\mathrm{im}\,A_0})$ identically against one scalar ghost copy and leaving $(E_0 + E_1) - 2(1 + E_0) = E_1 - E_0 - 2$ in the heat trace.
+\item \emph{Coarse-polytope short-time curvature sign inversion.} On any finite graph or simplicial complex of $V > 0$ vertices whose symmetric reference configuration $\varepsilon = 0$ simultaneously minimizes both $\Tr(L_0(\varepsilon))$ and the mean Regge curvature $\bar{R}(\varepsilon)$ (so $\Tr(L_0)''(0) > 0$ and $\bar{R}''(0) > 0$), the short-time normalized curvature response is strictly negative:
+\[
+c_1^{\mathrm{disc}}(t \to 0^+) = -\frac{1}{V} \frac{\Tr(L_0)''(0)}{\bar{R}''(0)} < 0.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows by direct integer evaluation of the suspension counts. For Parts~(2) and~(3), $A_p A_{p-1} = 0$ and its transpose $A_{p-1}^T A_p^T = 0$ give $D_p U_p = U_p D_p = 0$, whence induction yields $L_p^k = D_p^k + U_p^k$ for all $k \ge 1$. Cyclicity of the matrix trace together with the shift identity $A_p (A_p^T A_p)^r = (A_p A_p^T)^r A_p$ proves $\Tr(U_p^k) = \Tr(D_{p+1}^k)$ for all $k \ge 1$, so the alternating supertrace telescopes to zero and
+\[
+\Tr(L_1^k) - 2\,\Tr(L_0^k) = \Tr(U_1^k) + \Tr(D_1^k) - 2\,\Tr(U_0^k) = \Tr(U_1^k) - \Tr(U_0^k).
+\]
+Part~(4) follows immediately from positivity of $V$, $\Tr(L_0)''(0)$, and $\bar{R}''(0)$. All four parts are machine-checked in Lean~4 for arbitrary finite dimensions, while the explicit $384 \times 960$ integer coboundary products and curved Regge spectra of $\Sigma(C_{24}^{F_4})$ are verified in deterministic Rust below.
+\end{proof}
+
+Part~(4) of Theorem~\ref{thm:regge-4d} delivers a vital caution for discrete induced-gravity simulations: on any finite complex without scale separation between the lattice spacing $a$ and the curvature radius $R^{-1/2}$, taking $t \to 0^+$ probes the lattice trace $\Tr(e^{-t L_0}) = V - t\,\Tr(L_0) + O(t^2)$ rather than the continuum Weyl asymptote $(4\pi t)^{-2}\mathrm{Vol}_4(1 + \frac{1}{6} t \bar{R})$. Recovering Sakharov's positive continuum $+1/6$ therefore strictly requires the intermediate scaling window $a^2 \ll t \ll R^{-1}$. This theorem does not prove continuum convergence of simplicial four-dimensional Regge calculus to smooth Einstein manifolds.
+
+\subsection{Exact Four-Dimensional Regge--Schl{\"a}fli and Spectral Audit}
+
+We deform $\Sigma(C_{24}^{F_4})$ along the constant-four-volume ($\mathrm{Vol}_4 = 100.000$) shear $(e^\varepsilon x_1, e^\varepsilon x_2, e^{-\varepsilon} x_3, e^{-\varepsilon} x_4, h x_5)$ in $\mathbb{R}^5$, computing exact triangular-hinge dihedral angles across all $864$ triangles inside all $384$ four-simplices, exact four-dimensional barycentric Hodge stars $(\star_0, \dots, \star_4)$, and full five-degree Hodge spectra (Table~\ref{tab:regge-4d}). Exact integer multiplication confirms zero nonzero entries in $d_1 d_0$, $d_2 d_1$, and $d_3 d_2$. Central-difference derivatives confirm four-dimensional Schl{\"a}fli conservation:
+\[
+\left|\sum_{h=1}^{864} A_h \frac{\partial \varepsilon_h}{\partial \varepsilon}\right| = 4.213 \times 10^{-10} \le 4.22 \times 10^{-10},
+\qquad
+\left|\sum_{h=1}^{864} A_h \frac{\partial \varepsilon_h}{\partial h}\right| = 1.325 \times 10^{-8} \le 1.33 \times 10^{-8}.
+\]
+Across all five deformations $\varepsilon \in [0, 0.12]$, all $49$ nonzero eigenvalues of $L_1^{\mathrm{exact}}$ match all $49$ nonzero eigenvalues of $L_0$ to $\le 1.96 \times 10^{-14}$, the full five-degree Betti numbers equal $[1, 0, 0, 0, 1]$ at both $\varepsilon = 0$ and $\varepsilon = 0.08$, and the four-dimensional McKean--Singer supertrace holds to $\le 7.22 \times 10^{-13}$ (and $\le 4.45 \times 10^{-14}$ at $\varepsilon = 0.08$). Extracting the Richardson second variation at $t = 0.05$ confirms Part~(4) directly: $c_1^{\mathrm{disc}}(\xi = 0) = -0.2505 < 0$, dropping monotonically to $-0.4848$ ($\xi = 1/6$) and $-0.8859$ ($\xi = 1/2$), with physical $4$D gauge-vector response $-2.1841$ at $t = 0.05$.
+
+\begin{table}[htb]
+\centering
+\caption{Exact four-dimensional simplicial $F_4$-bipyramid $\Sigma(C_{24}^{F_4})$ deformation audit ($\mathrm{Vol}_4 = 100.000$, $f = (50, 336, 864, 960, 384)$, integer nilpotency $[0,0,0]$) and short-time curvature-response spectrum, where $\xi_0^{\mathrm{disc}} = -c_1^{\mathrm{disc}}(0) / [2(c_1^{\mathrm{disc}}(1/2) - c_1^{\mathrm{disc}}(0))]$ is the linear secant zero-crossing between $\xi = 0$ and $\xi = 1/2$.}\label{tab:regge-4d}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}rrrrrrc@{}}
+\toprule
+Shear $\varepsilon$ & $\int R_{\mathrm{Regge}}$ & Mean $\bar{R}$ & Ghost $\max|\Delta\lambda|$ & Betti $[b_0,\dots,b_4]$ & $|\STr_{t=0.25} - 2|$ & $\Tr_{\mathrm{vec,phys}}(0.25)$ \\
+\midrule
+$0.00$ & $711.1561$ & $7.1116$ & $1.60 \times 10^{-14}$ & $[1,0,0,0,1]$ & $7.21 \times 10^{-13}$ & $14.7691$ \\
+$0.03$ & $711.6861$ & $7.1169$ & $1.42 \times 10^{-14}$ & -- & -- & $14.7625$ \\
+$0.06$ & $713.2789$ & $7.1328$ & $1.95 \times 10^{-14}$ & -- & -- & $14.7430$ \\
+$0.08$ & $714.9349$ & $7.1493$ & $1.07 \times 10^{-14}$ & $[1,0,0,0,1]$ & $4.44 \times 10^{-14}$ & $14.7228$ \\
+$0.12$ & $719.6907$ & $7.1969$ & $1.69 \times 10^{-14}$ & -- & -- & $14.6665$ \\
+\midrule
+Probe $t$ & $c_1^{\mathrm{disc}}(\xi = 0)$ & $c_1^{\mathrm{disc}}(\xi = 1/6)$ & $c_1^{\mathrm{disc}}(\xi = 1/2)$ & $c_1^{\mathrm{disc}}(\text{vec, phys})$ & $c_1^{\mathrm{disc}}(\text{coex})$ & $\xi_0^{\mathrm{disc}}$ \\
+\midrule
+$0.05$ & $-0.2505$ & $-0.4848$ & $-0.8859$ & $-2.1841$ & $-2.4346$ & $-0.1971$ \\
+$0.10$ & $-0.2429$ & $-0.4603$ & $-0.7738$ & $-1.3131$ & $-1.5560$ & $-0.2288$ \\
+$0.25$ & $-0.2194$ & $-0.3936$ & $-0.5346$ & $-0.2137$ & $-0.4330$ & $-0.3479$ \\
+$0.50$ & $-0.1786$ & $-0.3076$ & $-0.3495$ & $+0.1166$ & $-0.0619$ & $-0.5223$ \\
+$1.00$ & $-0.1026$ & $-0.2112$ & $-0.1972$ & $+0.1013$ & $-0.0013$ & $-0.5429$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier

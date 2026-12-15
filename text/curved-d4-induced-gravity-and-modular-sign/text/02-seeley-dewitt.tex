@@ -1,0 +1,117 @@
+\section{First-Principles Four-Dimensional Heat-Kernel Coefficients}\label{sec:seeley-dewitt}
+
+Let $(M, g)$ be a closed smooth Riemannian four-manifold and let $D = -\nabla^2 - E$ be a Laplace-type operator acting on smooth sections of a vector bundle $V \to M$ of rank $\dim V$, with connection curvature $\Omega_{\mu\nu} = [\nabla_\mu, \nabla_\nu]$. As proper time $t \to 0^+$, the heat trace admits the Gilkey--Vassilevich asymptotic expansion~\cite{gilkey1975,vassilevich2003,birrell1982}
+\[
+\Tr\bigl(e^{-t D}\bigr) \sim \frac{1}{(4\pi t)^2} \sum_{k=0}^\infty t^k \int_M \sqrt{g}\, \tr\bigl(b_{2k}(D)\bigr)\, d^4 x.
+\]
+On a closed four-manifold without boundary, total-derivative terms $\Box R$ and $\Box E$ integrate identically to zero, leaving local curvature invariants spanned by the three-dimensional basis $(\mathrm{Riem}^2, \mathrm{Ric}^2, R^2)$ or equivalently by the conformal-topological basis $(C^2, E_4, R^2)$, where $C^2 = C_{\mu\nu\rho\sigma} C^{\mu\nu\rho\sigma}$ is the squared Weyl tensor and $E_4$ is the four-dimensional Gauss--Bonnet Euler density.
+
+\subsection{Curvature Basis Inversion and Conformal Vanishing}
+
+In four dimensions, the transformation between $(\mathrm{Riem}^2, \mathrm{Ric}^2, R^2)$ and $(C^2, E_4, R^2)$ is rational and invertible:
+\[
+C^2 = \mathrm{Riem}^2 - 2\,\mathrm{Ric}^2 + \frac{1}{3} R^2,
+\qquad
+E_4 = \mathrm{Riem}^2 - 4\,\mathrm{Ric}^2 + R^2,
+\]
+with exact inverse
+\[
+\mathrm{Riem}^2 = 2 C^2 - E_4 + \frac{1}{3} R^2,
+\qquad
+\mathrm{Ric}^2 = \frac{1}{2}(C^2 - E_4) + \frac{1}{3} R^2.
+\]
+For any Laplace-type operator $D = -\nabla^2 - E$, the integrated heat-kernel densities through order $t^2$ are given by $b_0 = I_V$, $b_2 = \frac{1}{6} R\, I_V + E$, and
+\[
+360\, \tr(b_4) = (\dim V)\bigl(5 R^2 - 2\,\mathrm{Ric}^2 + 2\,\mathrm{Riem}^2\bigr) + 60 R\,\tr(E) + 180\,\tr(E^2) + 30\,\tr(\Omega_{\mu\nu}\Omega^{\mu\nu}).
+\]
+Evaluating this functional for the three fundamental matter species entering the one-loop supertrace $\STr(e^{-t D}) = \Tr_B(e^{-t D}) - \Tr_F(e^{-t D})$ fixes every coefficient from first principles. Taking $\dim V = 1$, $E = -\xi R$, and $\Omega = 0$ (boson sign $+1$) for a real scalar, $\dim V = 2$, $E = -\frac{1}{4} R I_2$, and $\tr(\Omega^2) = -\frac{1}{4}\mathrm{Riem}^2$ in the parity-even half-Dirac trace (Grassmann sign $-1$) for a Weyl fermion, and $\Delta_1 = -\nabla^2 + \mathrm{Ric}$ with $\dim V = 4$, $E = -\mathrm{Ric}$, and $\tr(\Omega^2) = -\mathrm{Riem}^2$ minus two minimal real scalar ghosts for a massless gauge vector yields:
+\begin{align*}
+\text{Real scalar ($\xi$):} \qquad & a_0 = +1, & a_1 &= \Bigl(\tfrac{1}{6} - \xi\Bigr) R, & 360\, a_2 &= 3 C^2 - E_4 + 180\Bigl(\xi - \tfrac{1}{6}\Bigr)^2 R^2, \\
+\text{Weyl fermion (signed):} \qquad & a_0 = -2, & a_1 &= +\tfrac{1}{6} R, & 360\, a_2 &= +9 C^2 - \tfrac{11}{2} E_4 + 0\, R^2, \\
+\text{Gauge vector $- 2$ ghosts:} \qquad & a_0 = +2, & a_1 &= -\tfrac{2}{3} R, & 360\, a_2 &= +36 C^2 - 62 E_4 + 0\, R^2.
+\end{align*}
+Summing over $N_0$ real scalars (at common nonminimal coupling $\xi$), $N_{\mathrm{Weyl}}$ Weyl fermions, and $N_1$ gauge vectors yields the exact spectrum invariants
+\[
+a_0 = N_0 + 2 N_1 - 2 N_{\mathrm{Weyl}},
+\qquad
+W_{\mathrm{spin}} = N_0(1 - 6\xi) + N_{\mathrm{Weyl}} - 4 N_1,
+\]
+together with the total Weyl-squared and Euler central charges~\cite{hofman2008}
+\[
+c_{\mathrm{tot}} = \frac{N_0 + 3 N_{\mathrm{Weyl}} + 12 N_1}{120},
+\qquad
+a_{\mathrm{tot}} = \frac{2 N_0 + 11 N_{\mathrm{Weyl}} + 124 N_1}{720}.
+\]
+
+\needspace{5\baselineskip}
+\begin{theorem}[Seeley--DeWitt Basis Inversion and Sign-Flip Thresholds]\label{thm:seeley-dewitt}
+Consider four-dimensional Laplace-type operators on closed Riemannian four-manifolds and unitary matter spectra $(N_0, N_{\mathrm{Weyl}}, N_1) \in \mathbb{N}^3$.
+\begin{enumerate}
+\item \emph{Rational basis invertibility and three-manifold independence.} The transformations between $(\mathrm{Riem}^2, \mathrm{Ric}^2, R^2)$ and $(C^2, E_4, R^2)$ are exact mutual inverses over $\mathbb{Q}$. Evaluating $(C^2, E_4, R^2)$ on the three unit-radius product and round spaces $S^3 \times S^1$ $(0, 0, 36)$, $S^4$ $(0, 24, 144)$, and $S^2 \times S^2$ $(16/3, 8, 16)$ forms a $3 \times 3$ matrix of determinant $-4608 \ne 0$, uniquely determining all three $a_2$ coefficients.
+\item \emph{Conformal $R^2$ vanishing.} First-principles evaluation of $360\,\tr(b_4)$ gives exact cancellation of the $R^2$ coefficient for conformal scalars ($\xi = 1/6$), Weyl fermions, and massless gauge vectors minus two ghosts, leaving $b_{R^2} = \frac{1}{2} N_0 (\xi - 1/6)^2$.
+\item \emph{Central-charge positivity and Hofman--Maldacena bounds.} For every nonempty unitary spectrum $(N_0, N_{\mathrm{Weyl}}, N_1) \ne (0,0,0)$, both $c_{\mathrm{tot}} > 0$ and $a_{\mathrm{tot}} > 0$ strictly, with
+\[
+\frac{1}{3} \le \frac{a_{\mathrm{tot}}}{c_{\mathrm{tot}}} \le \frac{31}{18}.
+\]
+Under exact quartic vacuum-energy cancellation $a_0 = 0$ (so $2 N_{\mathrm{Weyl}} = N_0 + 2 N_1$), these bounds tighten sharply to
+\[
+\frac{1}{2} \le \frac{a_{\mathrm{tot}}}{c_{\mathrm{tot}}} \le \frac{3}{2}.
+\]
+\item \emph{Standard Model sign-flip thresholds.} The Sakharov spin-sign sum $W_{\mathrm{spin}}(\xi)$ vanishes and flips from attractive ($W_{\mathrm{spin}} > 0$) to repulsive ($W_{\mathrm{spin}} < 0$) at $\xi_c = 1/24$ for the Minimal Standard Model $(4, 45, 12)$ ($W_{\mathrm{spin}}(0) = +1$, $W_{\mathrm{spin}}(1/6) = -3$), at $\xi_c = 1/6$ for the Standard Model plus three right-handed neutrinos $(4, 48, 12)$ ($W_{\mathrm{spin}}(0) = +4$), and at $\xi_c = 5/48$ for the two-Higgs-doublet Standard Model $(8, 45, 12)$ ($W_{\mathrm{spin}}(0) = +5$, $W_{\mathrm{spin}}(1/6) = -3$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Parts~(1) and~(2) follow by direct rational substitution of $\mathrm{Riem}^2$ and $\mathrm{Ric}^2$ into $360\,\tr(b_4)$ and Laplace expansion of the $3 \times 3$ manifold determinant,
+\[
+36\bigl(0 \cdot 8 - 24 \cdot \tfrac{16}{3}\bigr) = -4608 \ne 0.
+\]
+For Part~(3), nonemptiness gives $N_0 + 3 N_{\mathrm{Weyl}} + 12 N_1 \ge 1$ and $2 N_0 + 11 N_{\mathrm{Weyl}} + 124 N_1 \ge 2$, while clearing the common denominator $720$ yields
+\[
+3 a_{\mathrm{tot}} - c_{\mathrm{tot}} = \frac{15 N_{\mathrm{Weyl}} + 300 N_1}{720} \ge 0,
+\qquad
+31 c_{\mathrm{tot}} - 18 a_{\mathrm{tot}} = \frac{150 N_0 + 360 N_{\mathrm{Weyl}}}{720} \ge 0.
+\]
+Substituting $2 N_{\mathrm{Weyl}} = N_0 + 2 N_1$ simplifies the central charges to $c_{\mathrm{tot}} = (N_0 + 6 N_1)/48$ and $a_{\mathrm{tot}} = (N_0 + 18 N_1)/96$, whence
+\[
+2 a_{\mathrm{tot}} - c_{\mathrm{tot}} = \frac{N_1}{4} \ge 0,
+\qquad
+3 c_{\mathrm{tot}} - 2 a_{\mathrm{tot}} = \frac{N_0}{24} \ge 0.
+\]
+Part~(4) follows by direct rational evaluation of $W_{\mathrm{spin}}$. All four parts are machine-checked in Lean~4, while the analytic spectral heat-trace checks on the three curved four-manifolds are verified numerically below.
+\end{proof}
+
+Theorem~\ref{thm:seeley-dewitt} isolates why the Standard Model sits on a razor's edge for induced gravity~\cite{visser2002}: the twelve gauge bosons contribute $-48$ to $W_{\mathrm{spin}}$, almost completely canceling the $+45$ from the forty-five Weyl fermions and leaving only the Higgs doublet to tip the balance at small $\xi < 1/24$. Even more importantly, while the $a_0$ and $a_1$ coefficients carry opposing signs across spins and can cancel or reverse, every spin enters $c_{\mathrm{tot}}$ with a strictly positive weight, locking in the sign of the induced Weyl-squared action for every unitary theory. This theorem does not evaluate higher-loop gravitational beta functions or establish continuum convergence of heat traces on arbitrary irregular meshes.
+
+\subsection{Twelve-Case Analytic Spectral Oracle Verification}
+
+To verify every rational sign and factor in Theorem~\ref{thm:seeley-dewitt} against exact operator spectra rather than symbolic formulas alone, we sum the exact analytic Laplacian, Dirac, and coexact $1$-form eigenvalues and degeneracies on unit $S^3 \times S^1$, round $S^4(1)$, and product $S^2(1) \times S^2(1)$, and extract $(a_0, a_1, a_2)$ via four-point cubic Newton--Lagrange extrapolation at probe time $t_0 = 5 \times 10^{-4}$ (Table~\ref{tab:spectral-oracle}). Every single one of the twelve manifold--field combinations matches the Gilkey--Vassilevich prediction to $|a_2^{\mathrm{num}} - a_2^{\mathrm{exact}}| \le 5.11 \times 10^{-6}$, and all three conformal fields on $S^3 \times S^1$ (where $C^2 = E_4 = 0$ and $R^2 = 36$) vanish to $\le 3.29 \times 10^{-8}$ against the $+0.50000$ control of the minimal scalar.
+
+\begin{table}[htb]
+\centering
+\caption{Exact spectral heat-trace oracle across three curvature-independent closed four-manifolds ($t_0 = 5 \times 10^{-4}$, four-point cubic Richardson extraction). Signed entries match $\STr(e^{-t D}) = \Tr_B - \Tr_F$, with worst-case $|a_2^{\mathrm{num}} - a_2^{\mathrm{exact}}| \le 5.11 \times 10^{-6}$.}\label{tab:spectral-oracle}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+Manifold $(C^2, E_4, R^2)$ & Field (in $\STr$) & Exact $a_0$ & Num.\ $a_0$ & Exact $a_1$ & Num.\ $a_1$ & Exact $a_2$ & Num.\ $a_2$ & $|a_2\text{ err}|$ \\
+\midrule
+$S^3 \times S^1$ $(0, 0, 36)$ & Scalar ($\xi = 0$) & $+1$ & $+1.00000$ & $+1$ & $+1.00000$ & $+0.50000$ & $+0.50000$ & $3.79 \times 10^{-7}$ \\
+$S^3 \times S^1$ $(0, 0, 36)$ & Scalar ($\xi = 1/6$) & $+1$ & $+1.00000$ & $0$ & $0.00000$ & $0.00000$ & $0.00000$ & $1.53 \times 10^{-8}$ \\
+$S^3 \times S^1$ $(0, 0, 36)$ & Weyl ($-1$) & $-2$ & $-2.00000$ & $+1$ & $+1.00000$ & $0.00000$ & $0.00000$ & $1.95 \times 10^{-8}$ \\
+$S^3 \times S^1$ $(0, 0, 36)$ & Vector $- 2$ gh & $+2$ & $+2.00000$ & $-4$ & $-4.00000$ & $0.00000$ & $0.00000$ & $3.29 \times 10^{-8}$ \\
+\midrule
+$S^4$ $(0, 24, 144)$ & Scalar ($\xi = 0$) & $+1$ & $+1.00000$ & $+2$ & $+2.00000$ & $+1.93333$ & $+1.93333$ & $4.15 \times 10^{-6}$ \\
+$S^4$ $(0, 24, 144)$ & Scalar ($\xi = 1/6$) & $+1$ & $+1.00000$ & $0$ & $0.00000$ & $-0.06667$ & $-0.06667$ & $8.24 \times 10^{-8}$ \\
+$S^4$ $(0, 24, 144)$ & Weyl ($-1$) & $-2$ & $-2.00000$ & $+2$ & $+2.00000$ & $-0.36667$ & $-0.36667$ & $1.84 \times 10^{-7}$ \\
+$S^4$ $(0, 24, 144)$ & Vector $- 2$ gh & $+2$ & $+2.00000$ & $-8$ & $-8.00000$ & $-4.13333$ & $-4.13333$ & $5.11 \times 10^{-6}$ \\
+\midrule
+$S^2 \times S^2$ $(16/3, 8, 16)$ & Scalar ($\xi = 0$) & $+1$ & $+1.00000$ & $+2/3$ & $+0.66667$ & $+0.24444$ & $+0.24444$ & $1.68 \times 10^{-7}$ \\
+$S^2 \times S^2$ $(16/3, 8, 16)$ & Scalar ($\xi = 1/6$) & $+1$ & $+1.00000$ & $0$ & $0.00000$ & $+0.02222$ & $+0.02222$ & $2.30 \times 10^{-8}$ \\
+$S^2 \times S^2$ $(16/3, 8, 16)$ & Weyl ($-1$) & $-2$ & $-2.00000$ & $+2/3$ & $+0.66667$ & $+0.01111$ & $+0.01111$ & $1.12 \times 10^{-7}$ \\
+$S^2 \times S^2$ $(16/3, 8, 16)$ & Vector $- 2$ gh & $+2$ & $+2.00000$ & $-8/3$ & $-2.66667$ & $-0.84444$ & $-0.84444$ & $1.06 \times 10^{-7}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier

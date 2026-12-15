@@ -1,0 +1,71 @@
+\section{Hamming \texorpdfstring{$[8,4,4]$}{[8,4,4]} \texorpdfstring{$\Spin(7)$}{Spin(7)} Cayley Singlet and the \texorpdfstring{$N_d$}{Nd} Obstruction}\label{sec:spin7-cayley}
+
+In a unit-topological-charge ($Q = 1$) $\SU(2)_{01} \subset \SU(5)$ background, the $\mathbf{10} \oplus \bar{\mathbf{5}}$ chiral representation decomposes under $\SU(2)_{01} \times \SU(3)_{234} \times \Un(1)_Y$ into three color-triplet doublets from $\mathbf{10}$ plus one color-singlet doublet from $\bar{\mathbf{5}}$, yielding $N_d = 4$ complex left-handed zero modes ($8$ real Majorana modes) on each domain wall~\cite{witten1982,wang2020,tong2022}. By contrast, $\bar{\mathbf{5}}$ alone carries $N_d = 1$ doublet, an intermediate two-doublet system has $N_d = 2$, and $\mathbf{10}$ alone carries $N_d = 3$ doublets. Here we establish both the exact gapped singlet construction at $N_d = 4$ and the exact algebraic obstruction preventing any unique symmetric ground state for $N_d \in \{1, 2, 3\}$.
+
+\subsection{Exact Extended Hamming \texorpdfstring{$[8,4,4]$}{[8,4,4]} Stabilizer Operator}
+
+Let $\chi_0, \dots, \chi_7$ be Hermitian Majorana operators acting on the $16$-dimensional Fock space $\mathcal{H}_4 = (\mathbb{C}^2)^{\otimes 4}$ via the Jordan--Wigner representation of $c_q = (\chi_{2q} + i \chi_{2q+1})/2$ ($q \in \{0, 1, 2, 3\}$), satisfying the Clifford algebra
+\[
+\{\chi_a, \chi_b\} = 2 \delta_{ab} I_{16}, \qquad \chi_a^\dagger = \chi_a.
+\]
+The self-dual extended Hamming $[8,4,4]$ binary code contains $14$ weight-$4$ codewords, forming the exact stabilizer support of the $\Spin(7)$-invariant Cayley $4$-form $\Phi_{\mathrm{Cayley}}$~\cite{fidkowski2010,fidkowski2011,you2014}. Assigning the six intra-pair codewords $(0,1,2,3)$, $(0,1,4,5)$, $(0,1,6,7)$, $(2,3,4,5)$, $(2,3,6,7)$, $(4,5,6,7)$ sign $s_q = -1$, the two pure-real/pure-imaginary codewords $(0,2,4,6)$ and $(1,3,5,7)$ sign $s_q = +1$, and the six mixed codewords $(0,2,5,7)$, $(0,3,4,7)$, $(0,3,5,6)$, $(1,2,4,7)$, $(1,2,5,6)$, $(1,3,4,6)$ sign $s_q = -1$, we define the quartic interaction
+\[
+V_{\mathrm{Cayley}} = -\sum_{q=1}^{14} s_q\, \chi_{a_q} \chi_{b_q} \chi_{c_q} \chi_{d_q}.
+\]
+Because the $14$ signed monomials $s_q Q_q$ pairwise commute and generate a rank-$4$ abelian stabilizer subgroup fixing the parity-even maximally entangled state
+\[
+|\Omega\rangle = \frac{|0000\rangle + |1111\rangle}{\sqrt{2}},
+\]
+the interaction collapses in the computational Fock basis to a sparse integer matrix with entries $-6$ at $(0,0)$ and $(15,15)$, $-8$ at $(0,15)$ and $(15,0)$, $+2$ on the six weight-$2$ diagonals $\{3, 5, 6, 9, 10, 12\}$, and $0$ on all eight odd-parity states.
+
+For general $N_d \ge 1$ complex zero modes on $\mathcal{H}_{N_d} = (\mathbb{C}^2)^{\otimes N_d}$, define the fermion-parity operator $P_{F,N_d} = (-i)^{N_d} \chi_0 \chi_1 \cdots \chi_{2 N_d - 1}$ and the antiunitary time-reversal operator $T_{N_d} = U_{N_d} K$ (with $K$ complex conjugation in the Fock basis), where $U_{N_d} = \prod_{j=0}^{N_d-1} \chi_{2j+1}$ for even $N_d$ and $U_{N_d} = \prod_{j=0}^{N_d-1} \chi_{2j}$ for odd $N_d$~\cite{fidkowski2010,fidkowski2011}.
+
+\needspace{5\baselineskip}
+\begin{theorem}[$\Spin(7)$ Cayley Singlet, Zero Bilinears, and $N_d$ Obstruction]\label{thm:spin7-cayley}
+For the $N_d = 4$ Cayley four-fermion operator $V_{\mathrm{Cayley}}$ on $\mathcal{H}_4$ and the antiunitary symmetry algebra $(T_{N_d}, P_{F,N_d})$ on $\mathcal{H}_{N_d}$ ($N_d \in \{1,2,3,4\}$), the following exact statements hold:
+\begin{enumerate}
+\item \emph{Exact spectrum and unique singlet.} $V_{\mathrm{Cayley}}$ satisfies the cubic minimal polynomial
+\[
+(V_{\mathrm{Cayley}} + 14 I_{16})\, V_{\mathrm{Cayley}}\, (V_{\mathrm{Cayley}} - 2 I_{16}) = 0
+\]
+with exact trace moments $(\Tr I,\, \Tr V,\, \Tr V^2,\, \Tr V^3) = (16,\, 0,\, 224,\, -2688)$, uniquely fixing the spectrum $\{-14\,(\times 1),\, 0\,(\times 8),\, +2\,(\times 7)\}$ (decomposition $\mathbf{1} \oplus \mathbf{8}_s \oplus \mathbf{7}$ under $\Spin(7)$) and spectral gap $\Delta_1 = 14$. The unique ground state is $|\Omega\rangle = (|0000\rangle + |1111\rangle)/\sqrt{2}$, satisfying $V_{\mathrm{Cayley}} |\Omega\rangle = -14 |\Omega\rangle$.
+\item \emph{Exact $\SU(4)$ invariance, zero bilinears, and 't~Hooft condensate.} Every one of the $15$ Hermitian generators $T_A$ of $\SU(4) = \Spin(6) \subset \Spin(7)$ (including $\SU(3)_{234} \times \Un(1)_Y$) satisfies $[V_{\mathrm{Cayley}}, T_A] = 0$ and $T_A |\Omega\rangle = 0$. All $28$ Majorana bilinears vanish identically in $|\Omega\rangle$,
+\[
+\langle \Omega | i \chi_a \chi_b | \Omega \rangle = 0 \qquad (0 \le a < b \le 7),
+\]
+whereas the gauge-invariant four-fermion 't~Hooft operator acquires the exact nonvanishing condensate
+\[
+\langle \Omega | c_0 c_1 c_2 c_3 | \Omega \rangle = +\frac{1}{2}.
+\]
+\item \emph{Exact $N_d \in \{1,2,3\}$ degeneracy obstruction versus $N_d = 4$ resolution.} The unitary matrices $U_{N_d}$ satisfy $U_{N_d}^\dagger U_{N_d} = I$ with exact algebraic signs $(T^2, T P_F T^{-1} P_F^{-1}) = (+1, -1)$ for $N_d = 1$, $(-1, +1)$ for $N_d = 2$, $(-1, -1)$ for $N_d = 3$, and $(+1, +1)$ for $N_d = 4$. Whenever $T^2 = -1$ (Kramers skew-symmetry $U^T = -U$) or $T P_F = -P_F T$ (antiunitary parity flip), every normalized simultaneous eigenstate $v$ of any $T$- and $P_F$-invariant Hermitian Hamiltonian $H$ possesses an orthogonal degenerate partner $w = U v^*$ with $H w = E w$, $\|w\| = \|v\|$, and $\langle v, w \rangle = 0$, enforcing ground-state degeneracy $\ge 2$ for every $N_d \in \{1, 2, 3\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+All matrix identities on $\mathcal{H}_4$ and $\mathcal{H}_{N_d}$ lift via the canonical ring homomorphism $\mathbb{Z}[i] \to \mathbb{C}$ from exact Gaussian-integer Clifford matrices. In Part~(1), summing the $14$ signed weight-$4$ codewords equals the sparse closed-form matrix, whose minimal polynomial and trace moments give the Vandermonde system $n_{-14} + n_0 + n_2 = 16$, $-14 n_{-14} + 2 n_2 = 0$, and $196 n_{-14} + 4 n_2 = 224$, uniquely forcing $(n_{-14}, n_0, n_2) = (1, 8, 7)$. In Part~(2), vanishing of all $28$ bilinears follows directly from the minimum Hamming distance $d = 4 > 2$ of the $[8,4,4]$ code (no product $\chi_a \chi_b$ maps $|0000\rangle$ to $|0000\rangle$ or $|1111\rangle$ with nonzero trace on $|\Omega\rangle$), while $c_0 c_1 c_2 c_3$ maps $|1111\rangle$ to $|0000\rangle$ with coefficient $+1$, giving $\langle \Omega | c_0 c_1 c_2 c_3 | \Omega \rangle = \tfrac{1}{2}$. In Part~(3), $U^\dagger U = I$ and $U U^* = -I$ imply $U^* = -U^\dagger$ and hence $U^T = -U$, so $\langle v, U v^* \rangle = \sum_{i,j} v_i^* U_{ij} v_j^* = 0$ by skew-symmetry. When $U P_F^* = -P_F U$ and $P_F v = s v$ ($s = \pm 1 \ne 0$), we obtain $P_F w = -s w$, forcing $\langle v, w \rangle = 0$ by Hermiticity of $P_F$. Every identity and both abstract degeneracy theorems are machine-checked in Lean~4.
+\end{proof}
+
+\subsection{Negative-Control Verification Across \texorpdfstring{$N_d \in \{1, 2, 3, 4\}$}{Nd in 1, 2, 3, 4}}
+
+The deterministic verification suite independently diagonalizes the full symmetry-preserving interactions across $N_d = 1, 2, 3, 4$ (Table~\ref{tab:nd-obstruction}), confirming that both isolated $\bar{\mathbf{5}}$ ($N_d = 1$) and isolated $\mathbf{10}$ ($N_d = 3$) exhibit exact ground-state degeneracy $\ge 2$ under arbitrary $\SU(N_d)$- and $T$-invariant quartic interactions, and that only the anomaly-free $\SU(5)$ combination $\mathbf{10} \oplus \bar{\mathbf{5}}$ ($N_d = 4$, $8$ Majorana modes) lands in the trivial element of the Fidkowski--Kitaev $\mathbb{Z}_8$ classification~\cite{fidkowski2010,fidkowski2011,you2014} with a unique symmetric ground state and zero bilinear condensates.
+
+\begin{table}[htb]
+\centering
+\caption{Exact algebraic obstruction table across $N_d \in \{1, 2, 3, 4\}$ complex mirror doublets (realizing $\bar{\mathbf{5}}$, two doublets, $\mathbf{10}$, and $\mathbf{10} \oplus \bar{\mathbf{5}}$ in a $Q = 1$ $\SU(2)_{01}$ background), contrasting symmetry signs, minimum allowed ground-state degeneracy, and observed bilinear and 't~Hooft condensates.}\label{tab:nd-obstruction}
+\scriptsize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$N_d$ & $\SU(5)$ Content & $\dim(\mathcal{H}_{N_d})$ & $(T^2,\, T P_F T^{-1} P_F^{-1})$ & Obstruction Mechanism & Min.\ Deg. & $|\langle i\chi_a\chi_b \rangle|_{\max}$ / $\langle c_0 c_1 c_2 c_3 \rangle$ \\
+\midrule
+$1$ & $\bar{\mathbf{5}}$ alone & $2$ & $(+1,\, -1)$ & Parity flip $T P_F = -P_F T$ & $2$ & Obstructed ($d_0 = 2$) \\
+$2$ & $2$ doublets & $4$ & $(-1,\, +1)$ & Kramers $T^2 = -1$ & $2$ & Obstructed ($d_0 = 2$) \\
+$3$ & $\mathbf{10}$ alone & $8$ & $(-1,\, -1)$ & Both $T^2 = -1$ and $T P_F = -P_F T$ & $2$ & Obstructed ($d_0 = 2$) \\
+$4$ & $\mathbf{10} \oplus \bar{\mathbf{5}}$ & $16$ & $(+1,\, +1)$ & None (trivial in $\mathbb{Z}_8$) & $1$ & $0$ ($\le 10^{-16}$) / $+1/2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This algebraic separation explains why $\Spin(7)$ mirror gapping cannot be applied piecemeal to $\mathbf{10}$ or $\bar{\mathbf{5}}$ individually, and why anomaly cancellation in $\mathbf{10} \oplus \bar{\mathbf{5}}$ is directly mirrored in the existence of a unique bilinear-free four-fermion vacuum~\cite{wang2020,razamat2021,tong2022}.
+
+\FloatBarrier

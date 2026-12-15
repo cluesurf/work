@@ -1,0 +1,47 @@
+\section{Five-Constraint Induced-Gravity Compatibility Synthesis}\label{sec:synthesis}
+
+Uniting Theorems~\ref{thm:seeley-dewitt}--\ref{thm:modular} delivers a complete structural verdict on the five simultaneous induced-gravity requirements (C1)--(C5) introduced in Section~\ref{sec:intro}. Even when entanglement area positivity (C2) and controlled modular nonlocality (C5) hold cleanly on curved complexes, the simultaneous one-loop curvature structure of $(a_0, a_1, a_2)$ enforces an exact compatibility obstruction across every unitary perturbative four-dimensional matter spectrum.
+
+\needspace{5\baselineskip}
+\begin{theorem}[Unified Five-Constraint Induced-Gravity Compatibility Theorem]\label{thm:unified}
+Let $(N_0, N_{\mathrm{Weyl}}, N_1) \in \mathbb{N}^3$ be any nonempty unitary matter spectrum, let $L = \ln(\Lambda/\mu) > 0$ under purely matter-induced couplings ($M_{\mathrm{Pl,bare}}^2 = 0$, $\gamma_{R^2,\mathrm{bare}} = 0$) in the sharp proper-time cutoff scheme ($c_1 = 1$), and enforce the five simultaneous conditions (C1) $W_{\mathrm{spin}} > 0$, (C2) $s_{\mathrm{area}} > 0$, (C3) $a_0 = 0$, (C4) $m_T^2 \ge \Lambda^2$ ($24 c_{\mathrm{tot}} L \le W_{\mathrm{spin}}$), and (C5) $0 \le f_{\mathrm{nl}} \le \varepsilon$.
+\begin{enumerate}
+\item \emph{Universal perturbative no-go for $\xi \ge 0$.} Even when (C2) and (C5) hold, no nonempty unitary spectrum with $\xi \ge 0$ satisfies (C1) $\wedge$ (C4) for any $L > 5$, no such spectrum satisfies (C1) $\wedge$ (C3) $\wedge$ (C4) for any $L > 3$, and no conformal-scalar spectrum ($\xi = 1/6$) satisfies (C1) $\wedge$ (C3) $\wedge$ (C4) for any $L > 1$.
+\item \emph{Certified benchmark spectrum failure witnesses at $\xi = 0$.} The Minimal Standard Model fails (C3) ($a_0 = -62$) and fails (C4) for all $L > 5/283$, Standard Model plus $3\nu_R$ fails (C3) ($a_0 = -68$) and fails (C4) for all $L > 5/73$, and two-Higgs-doublet SM fails (C3) ($a_0 = -58$) and fails (C4) for all $L > 25/287$. Unbroken MSSM satisfies (C3) yet fails (C4) for all $L > 111/85$, while $\mathcal{N}=4$ SYM satisfies (C3) yet fails (C4) for all $L > 1$.
+\item \emph{Exact $\xi < 0$ Higgs--scalaron seesaw tradeoff.} Whenever $N_0 > 0$, $\xi < 0$, and $L^2 > 5$ ($\Lambda/\mu > e^{\sqrt{5}} \approx 9.36$), satisfying (C1) $\wedge$ (C4) forces the healthy Starobinsky scalaron strictly below the cutoff ($m_0^2 < \Lambda^2$) at every finite $\xi < 0$ whenever $N_{\mathrm{Weyl}} \le 4 N_1$, and for arbitrary unitary spectra whenever $(1 + (N_{\mathrm{Weyl}} - 4 N_1)/(N_0(1 - 6\xi)))^2 \cdot 5 < L^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) combines the universal ceilings of Theorem~\ref{thm:ghost-wall}(2) directly with $24 c_{\mathrm{tot}} L \le W_{\mathrm{spin}}$: dividing by $24 c_{\mathrm{tot}} > 0$ yields $L \le 5$ (general $\xi \ge 0$), $L \le 3$ ($a_0 = 0, \xi \ge 0$), and $L \le 1$ ($a_0 = 0, \xi = 1/6$), contradicting the strict lower bounds on $L$. Part~(2) evaluates $a_0$ and tests (C4) at explicit rational witnesses $L = 6/283$, $6/73$, $26/287$, $112/85$, and $2$. For Part~(3), (C4) gives $m_T^2/\Lambda^2 \ge 1$ while $N_0 > 0$, $\xi < 0$, and (C1) ensure $m_0^2/\Lambda^2 > 0$. By Theorem~\ref{thm:ghost-wall}(3), the hypothesis implies $(m_T^2/\Lambda^2)(m_0^2/\Lambda^2) < 1$, whence $m_0^2/\Lambda^2 < 1$ strictly. All three parts are machine-checked in Lean~4.
+\end{proof}
+
+Table~\ref{tab:master-ledger} synthesizes the entire six-theorem investigation into one unified ledger separating exact discrete and continuum mechanisms that work cleanly from the irreducible perturbative obstructions that require ultraviolet completion.
+
+\begin{table}[htb]
+\centering
+\caption{Master compatibility ledger uniting Theorems~\ref{thm:seeley-dewitt}--\ref{thm:unified} and the full-resolution deterministic Rust audit.}\label{tab:master-ledger}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lllrl@{}}
+\toprule
+Mechanism or Constraint & Thm. & Exact Analytic Result & Verified Audit Metric & Verdict \\
+\midrule
+$(a_0, a_1, a_2)$ 3-manifold basis & \ref{thm:seeley-dewitt} & $\det = -4608 \ne 0$, $a/c \in [\frac{1}{3}, \frac{31}{18}]$ & $\max |a_2\text{ err}| \le 5.11{\times}10^{-6}$ & Exact oracle lock \\
+SM sign-flip thresholds & \ref{thm:seeley-dewitt} & $\xi_c = \frac{1}{24}$ (SM), $\frac{1}{6}$ ($+3\nu_R$), $\frac{5}{48}$ (2HDM) & Exact rational & Delicate sign window \\
+Spin-$2$ Weyl ghost ($\xi \ge 0$) & \ref{thm:ghost-wall} & $W_{\mathrm{spin}}/(24 c_{\mathrm{tot}}) \le 5$ ($\le 3$ if $a_0{=}0$) & $m_T/\Lambda = 0.0297$ (SM, $L{=}20$) & Sub-cutoff ghost wall \\
+Negative-$\xi$ seesaw wall & \ref{thm:ghost-wall} & $\lim (m_T^2 m_0^2 / \Lambda^4) \le 5 / L^2$ & $0.99975{\times}$ / $1.00004{\times}$ ceil. & Trades ghost for $m_0{<}\Lambda$ \\
+4D bipyramid $\Sigma(C_{24}^{F_4})$ & \ref{thm:regge-4d} & $f=(50,336,864,960,384)$, $\chi=+2$ & MS ${\le}7.22{\times}10^{-13}$, gh.\ ${\le}1.96{\times}10^{-14}$ & Exact 4D Regge--Hodge \\
+Coarse-polytope UV sign & \ref{thm:regge-4d} & $c_1^{\mathrm{disc}}(0^+) = -\Tr(L_0)''/(V\bar{R}'') < 0$ & $c_1 = -0.2505$ ($t = 0.05$) & Needs $a^2 \ll t \ll R^{-1}$ \\
+Donnelly--Wall \& Kabat & \ref{thm:donnelly-wall} & $-1/(8\pi) / (+1/(48\pi)) = -6$, $2{-}6=-4$ & Elliptic ${\le}2.75{\times}10^{-12}$, MI $1.046{\times}$ & Exact gauge edge bridge \\
+Hankel--Rindler \& $\lambda\phi^4$ & \ref{thm:modular} & $\beta_r/\beta_0 \to 2r+1$, $D(q'\Vert q) \ge 0$ & $\beta_1/\beta_0 = 3.000$, $\Delta_\rho(0) = 4.33{\times}10^{-4}$ & Local IR, $O(\lambda)$ defect \\
+Five-constraint (C1)--(C5) & \ref{thm:unified} & No $\xi \ge 0$ solution for $L > 3$ ($L > 5$ gen.) & All 12 benchmark spectra & Needs UV completion \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three clear architectural lessons emerge for any future theory of emergent or induced gravity~\cite{sakharov1968,adler1982,visser2002,jacobson2016}. First, the spin-$2$ Weyl-squared obstruction is strictly stronger than the classic sign-of-$G_N$ problem: even after arranging $a_0 = 0$ and $W_{\mathrm{spin}} > 0$ (as in unbroken MSSM or $\mathcal{N}=4$ SYM), strict positivity of $c_{\mathrm{tot}}$ pins the Weyl ghost below $\Lambda$ whenever $\ln(\Lambda/\mu) > 3$, and escaping via $\xi < 0$ replaces it with a sub-cutoff scalaron whenever $\ln(\Lambda/\mu) > \sqrt{5}$. Second, genuine discrete four-dimensional complexes preserve topological McKean--Singer invariants, Schl{\"a}fli conservation, and gauge-ghost cancellation to machine precision, yet extracting continuum Sakharov signs requires separating the lattice scale from the curvature radius ($a^2 \ll t \ll R^{-1}$). Third, exact lattice gauge edge modes and Gaussian modular Hamiltonians cleanly satisfy area-law positivity, Mutual Information two-polarization restoration, and the modular first law, while quartic self-interactions immediately introduce $O(\lambda)$ non-Gaussian modular defects whose gravitational backreaction must be controlled by an ultraviolet completion beyond one-loop local effective field theory.
+
+\paragraph{Formal Verification and Reproducibility.}
+All six headline theorems (Theorems~\ref{thm:seeley-dewitt}--\ref{thm:unified}) are machine-checked in Lean~4 with zero custom axioms (strictly \texttt{[propext, Classical.choice, Quot.sound]}), zero placeholders, and zero compiler warnings. Every numerical value in Tables~\ref{tab:spectral-oracle}--\ref{tab:master-ledger} and Figures~\ref{fig:ghost-seesaw}--\ref{fig:modular-jacobson} is generated by a deterministic, zero-randomness Rust verification suite ($13/13$ unit and negative-control tests passing, byte-identical across repeated full runs) whose canonical JSON payload carries the invariant SHA-256 digest:
+\par\vspace{2pt}{\centering\footnotesize\texttt{460dcf0483a9dfbe0d7b44c9ca1aad9681f70303850fbd2d2533e9c5606b2a12}\par}

@@ -1,0 +1,170 @@
+\section{Multi-Site Strong-Coupling Gap and Quartic Cross-Wall Chiral Protection}\label{sec:quartic-gap}
+
+A local mirror interaction is useful for five-dimensional domain-wall chiral fermions only if it satisfies two additional dynamical requirements: the mirror gap must survive nearest-neighbor hopping across the three-dimensional mirror boundary without closing prematurely or condensing bilinears, and residual cross-wall tunneling $\varepsilon \sim e^{-m_{\mathrm{dw}} L_5}$ between the free physical boundary ($s = 0$) and the gapped mirror boundary ($s = L_5 - 1$) must not transmit an $O(\varepsilon)$ or $O(\varepsilon^2)$ bilinear mass back onto the physical chiral modes~\cite{kaplan1992,shamir1993,golterman2024prd,golterman2026}. Here we establish an exact quartic tunneling theorem and a certified three-dimensional strong-coupling gap window.
+
+\subsection{Exact Quartic Cross-Wall Tunneling and \texorpdfstring{$4\times$}{4x} Exponential Protection}
+
+Consider the $256$-dimensional two-wall Fock space $\mathcal{H}_{\mathrm{phys}} \otimes \mathcal{H}_{\mathrm{mir}}$ with unperturbed Hamiltonian $H_0 = I_{\mathrm{phys}} \otimes (g\, V_{\mathrm{Cayley}})$ ($g > 0$, ground-state projector $P_0 = I_{\mathrm{phys}} \otimes |\Omega\rangle\langle\Omega|$ at $E_0 = -14 g$) and linear cross-wall hopping
+\[
+V = i \varepsilon \sum_{a=0}^7 \chi_{0,a} \otimes \chi_{1,a}.
+\]
+Let $R_0 = (I - P_0)(H_0 - E_0)^{-1}(I - P_0)$ denote the reduced mirror resolvent, which decomposes explicitly into the $\mathbf{8}_s$ and $\mathbf{7}$ excited mirror eigenspaces as
+\[
+R_0 = \frac{1}{14 g}\, P_{\mathbf{8}_s} + \frac{1}{16 g}\, P_{\mathbf{7}}.
+\]
+By Kato--Rayleigh--Schr\"odinger perturbation theory~\cite{kato1949,schrieffer1966}, we expand the effective physical-wall Hamiltonian $H_{\mathrm{eff}}(\varepsilon) = \sum_{n=0}^\infty H_{\mathrm{eff}}^{(n)}$ through fourth order in $\varepsilon$ and compare directly against a gap-matched bilinear mirror Hamiltonian $H_{\mathrm{mir}}^{\mathrm{bilin}} = -7 g \sum_{j=0}^3 i \chi_{1,2j} \chi_{1,2j+1}$ sharing the identical mirror gap $\Delta_{\mathrm{mir}} = 14 g$.
+
+For the three-dimensional coupled mirror wall on a $z$-regular graph ($z = 6$ on $\mathbb{Z}^3$) with site interaction $g V_{\mathrm{Cayley}}(x)$ and nearest-neighbor bond hopping $t T_e = i t \sum_{a=0}^7 \chi_{x,a} \chi_{y,a}$ ($t > 0$), each bond term $B_a = i \chi_{x,a} \chi_{y,a}$ is a Hermitian involution ($B_a^\dagger = B_a$, $B_a^2 = I$), giving an exact operator-norm bound and a local-norm-dominance stability threshold~\cite{datta1996,yarotsky2006,bravyi2010}.
+
+\needspace{5\baselineskip}
+\begin{theorem}[Quartic Cross-Wall Tunneling and Three-Dimensional Strong-Coupling Gap]\label{thm:quartic-gap}
+For the two-wall $\Spin(7)$ model $(H_0, V)$ and the $z$-regular three-dimensional mirror wall with bond hopping $t T_e$, the following exact identities and bounds hold:
+\begin{enumerate}
+\item \emph{Exact vanishing of physical-wall splitting through $O(\varepsilon^3)$.} The mirror-wall resolvent contractions satisfy $P_0 V P_0 = 0$, $P_0 V R_0 V R_0 V P_0 = 0$, and at second order
+\[
+H_{\mathrm{eff}}^{(2)} = -P_0 V R_0 V P_0 = -\frac{4 \varepsilon^2}{7 g}\, I_{\mathrm{phys}},
+\]
+which is strictly proportional to the identity on $\mathcal{H}_{\mathrm{phys}}$ and induces zero energy splitting and zero bilinear mass.
+\item \emph{Exact quartic effective Hamiltonian and $4\times$ exponential protection.} At fourth order in $\varepsilon$, the Rayleigh--Schr\"odinger effective Hamiltonian on $\mathcal{H}_{\mathrm{phys}}$ equals identically
+\[
+H_{\mathrm{eff}}^{(4)} = -\frac{17 \varepsilon^4}{1372 g^3}\, I_{\mathrm{phys}} + \frac{3 \varepsilon^4}{392 g^3}\, V_{\mathrm{Cayley}}(\mathrm{phys}),
+\]
+inducing exact $(1, 8, 7)$ multiplet splittings $\Delta_1 = \tfrac{3}{28}\, \varepsilon^4/g^3$ and $\Delta_2 = \tfrac{6}{49}\, \varepsilon^4/g^3$, ground-state shift $E_0^{(4)} = -\tfrac{41}{343}\, \varepsilon^4/g^3$, and identically zero induced bilinear mass. For $\varepsilon = e^{-m_{\mathrm{dw}} L_5}$, physical-wall chiral violation scales as $e^{-4 m_{\mathrm{dw}} L_5}$, whereas the gap-matched bilinear mirror control ($\Delta_{\mathrm{mir}} = 14 g$) generates an $O(\varepsilon^2)$ bilinear mass $\Delta_1^{\mathrm{bilin}} = \tfrac{2}{7}\, \varepsilon^2/g$.
+\item \emph{Exact bond norm, Schrieffer--Wolff shifts, and three-dimensional gap threshold.} The bond operator $T_e = \sum_{a=0}^7 B_a$ satisfies $\|T_e v\|^2 \le 64 \|v\|^2$ for every vector $v$ ($\|T_e\| = 8$). Second-order Schrieffer--Wolff perturbation on a two-site bond yields exact ground-state shift $E_0^{(2)} = -\tfrac{2}{7}\, t^2/g$ and exact gap shift $\Delta_1(t, g) = 14 g - t - \tfrac{17}{112}\, t^2/g + O(t^3/g^2)$. On the cubic three-dimensional lattice ($z = 6$), local-norm dominance $2 z t \|T_e\| < \Delta_0$ certifies a strictly positive symmetric gap for $t/g < 7/48$ ($g/t > 48/7$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because every single Majorana operator $\chi_{1,a}$ maps $|\Omega\rangle$ into the odd-parity $\mathbf{8}_s$ eigenspace ($E = 0$), we obtain $R_0 \chi_{1,a} |\Omega\rangle = (14 g)^{-1} \chi_{1,a} |\Omega\rangle$ and $\langle \Omega | \chi_{1,a} |\Omega\rangle = 0$. Similarly, any distinct pair $\chi_{1,b} \chi_{1,a} |\Omega\rangle$ ($a \ne b$) is parity-even and orthogonal to $|\Omega\rangle$ by Theorem~\ref{thm:spin7-cayley}, hence lies wholly inside the $\mathbf{7}$ eigenspace ($E = +2 g$) with $R_0 \chi_{1,b} \chi_{1,a} |\Omega\rangle = (16 g)^{-1} \chi_{1,b} \chi_{1,a} |\Omega\rangle$, while $\chi_{1,a}^2 |\Omega\rangle = |\Omega\rangle$ is annihilated by $R_0$. Thus $\langle \Omega | \chi_{1,a} R_0 \chi_{1,b} |\Omega\rangle = \delta_{ab}/(14 g)$, collapsing $-P_0 V R_0 V P_0$ to $-\frac{\varepsilon^2}{14 g} \sum_{a=0}^7 \chi_{0,a}^2 = -\frac{4 \varepsilon^2}{7 g} I_{\mathrm{phys}}$. All odd orders vanish by mirror fermion parity. At fourth order, inserting the exact resolution $2 P_{\mathbf{7}} = \sum_{k=0}^6 w_k |e_k\rangle\langle e_k|$ factorizes the $8^4$-term sum into seven rank-$1$ channel products whose matrix sum evaluates over $\mathbb{Z}[i]$ to $-\frac{1}{28} I_{\mathrm{phys}} + \frac{3}{392} V_{\mathrm{Cayley}}(\mathrm{phys})$. Adding the renormalization term $(P_0 V R_0^2 V P_0)(P_0 V R_0 V P_0) = \frac{8}{343} I_{\mathrm{phys}}$ gives $-\frac{1}{28} + \frac{8}{343} = -\frac{17}{1372}$. For Part~(3), Cauchy--Schwarz on eight unit-norm operators $B_a$ gives $\|(\sum_{a=0}^7 B_a) v\|^2 \le 64 \|v\|^2$, and $2 \cdot 6 \cdot 8\, t < 14 g \iff t/g < 7/48$. Every resolvent identity, the full $8^4$-term contraction, and the norm-dominance equivalence are machine-checked in Lean~4.
+\end{proof}
+
+\subsection{Cluster Lanczos Crossover and Five-Dimensional SSH Verification}
+
+To bridge the rigorous strong-coupling threshold $t/g < 7/48 \approx 0.1458$ toward intermediate coupling, we perform exact reorthogonalized Lanczos diagonalizations on $\dim = 65{,}536$ four-site mirror clusters ($2 \times 2$ plaquette with $z = 2$ and $K_4$ tetrahedron with $z = 3$, Figure~\ref{fig:quartic-cluster}a) and exact $\dim = 256$ diagonalizations of the two-wall system plus a four-slice five-dimensional Su--Schrieffer--Heeger (SSH) domain-wall chain ($\dim = 65{,}536$, bonds $(w, 1, w)$, Figure~\ref{fig:quartic-cluster}b and Table~\ref{tab:tunneling}).
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=0.94]
+  % Panel A (left): Cluster Lanczos gap Delta_1 vs t/g in [0, 4.0]
+  % x in [0, 5.5] maps t/g in [0, 4.0] -> x = 1.375 * (t/g), grid xstep=1.375 (ticks 0,1,2,3,4)
+  % y in [0, 3.0] maps Delta_1 in [0, 15.0] -> y = 0.2 * Delta_1, grid ystep=0.6 (ticks 0,3,6,9,12,15)
+  \begin{scope}[xshift=0cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.375, ystep=0.6] (5.5,3.0);
+    \draw[twZincInk, thick] (0,0) rectangle (5.5,3.0);
+    % Shaded rigorous threshold t/g < 7/48 = 0.1458 -> x = 0.2005
+    \fill[twEmerald, fill opacity=0.18] (0,0) rectangle (0.2005,3.0);
+    \draw[twEmerald, dashed, semithick] (0.2005,0) -- (0.2005,3.0);
+    % 1st-order 3D scale t/g = 7/3 = 2.3333 -> x = 3.208
+    \draw[twZinc, dashed, semithick] (3.208,0) -- (3.208,3.0);
+    \node[font=\tiny, twZinc, anchor=west] at (3.24,2.80) {$7/3$};
+
+    % 2x2 plaquette (z=2): (0,14), (0.5,13.243), (1,12.465), (1.5,11.775), (2,10.814), (2.5,9.985), (3,10.354), (4,11.959)
+    \draw[twBlue, very thick] (0.000,2.800) -- (0.688,2.649) -- (1.375,2.493) -- (2.063,2.355) -- (2.750,2.163) -- (3.438,1.997) -- (4.125,2.071) -- (5.500,2.392);
+    \foreach \x/\y in {0.000/2.800, 0.688/2.649, 1.375/2.493, 2.063/2.355, 2.750/2.163, 3.438/1.997, 4.125/2.071, 5.500/2.392}
+      \fill[twBlue] (\x,\y) circle (1.7pt);
+
+    % K4 tetrahedron (z=3): (0,14), (0.5,13.049), (1,11.960), (1.5,10.494), (2,3.694), (2.5,3.525), (3,9.866), (4,13.676)
+    \draw[twViolet, very thick] (0.000,2.800) -- (0.688,2.610) -- (1.375,2.392) -- (2.063,2.099) -- (2.750,0.739) -- (3.438,0.705) -- (4.125,1.973) -- (5.500,2.735);
+    \foreach \x/\y in {0.000/2.800, 0.688/2.610, 1.375/2.392, 2.063/2.099, 2.750/0.739, 3.438/0.705, 4.125/1.973, 5.500/2.735}
+      \fill[twViolet] (\x,\y) circle (1.7pt);
+
+    \foreach \y/\lbl in {0.0/$0$, 0.6/$3$, 1.2/$6$, 1.8/$9$, 2.4/$12$, 3.0/$15$} {
+      \draw[twZincInk] (0,\y) -- (-0.08,\y);
+      \node[font=\scriptsize, anchor=east, twZincInk] at (-0.10,\y) {\lbl};
+    }
+    \foreach \x/\lbl in {0.000/$0$, 1.375/$1$, 2.750/$2$, 4.125/$3$, 5.500/$4$} {
+      \draw[twZincInk] (\x,0) -- (\x,-0.08);
+      \node[font=\scriptsize, anchor=north, twZincInk] at (\x,-0.10) {\lbl};
+    }
+    \node[font=\scriptsize\bfseries, twZincInk] at (2.75,-0.64) {Hopping ratio $t / g$};
+    \node[font=\scriptsize\bfseries, twZincInk, rotate=90] at (-0.78,1.50) {Cluster gap $\Delta_1 / g$};
+    \node[font=\scriptsize\bfseries, twZincInk] at (2.75,3.26) {(a) $\dim = 65{,}536$ Cluster Mirror Gap};
+
+    \fill[white, fill opacity=0.94] (0.34,0.14) rectangle (2.68,1.16);
+    \draw[twZincRule] (0.34,0.14) rectangle (2.68,1.16);
+    \draw[twBlue, very thick] (0.44,0.96) -- (0.80,0.96);
+    \node[font=\tiny, anchor=west, twZincInk] at (0.86,0.96) {$2 \times 2$ ($z = 2$)};
+    \draw[twViolet, very thick] (0.44,0.65) -- (0.80,0.65);
+    \node[font=\tiny, anchor=west, twZincInk] at (0.86,0.65) {$K_4$ ($z = 3$)};
+    \draw[twEmerald, dashed, semithick] (0.44,0.34) -- (0.80,0.34);
+    \node[font=\tiny, anchor=west, twZincInk] at (0.86,0.34) {Cert.\ $t/g < 7/48$};
+  \end{scope}
+
+  % Panel B (right): Log-log cross-wall physical splitting Delta_1 vs epsilon in [0.01, 1.0]
+  % x in [0, 5.5] maps log10(eps) in [-2.0, 0.0] -> x = 2.75 * (log10(eps) + 2.0), grid xstep=1.375 (ticks 1e-2, 3e-2, 1e-1, 3e-1, 1)
+  % Actually cleaner ticks: log10(eps) in [-2.0, 0.0] at -2.0, -1.5, -1.0, -0.5, 0.0 -> x = 0, 1.375, 2.75, 4.125, 5.5
+  % y in [0, 3.0] maps log10(Delta_1) in [-8.0, 0.0] -> y = 0.375 * (log10(Delta_1) + 8.0), grid ystep=0.75 (ticks 10^-8, 10^-6, 10^-4, 10^-2, 10^0)
+  \begin{scope}[xshift=7.2cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.375, ystep=0.75] (5.5,3.0);
+    \draw[twZincInk, thick] (0,0) rectangle (5.5,3.0);
+
+    % Bilinear control (m=7, same gap 14): Delta_1 ~ (2/7) eps^2
+    % eps=0.02 (log=-1.6990, x=0.828): Delta_1=1.143e-4 (log=-3.942, y=1.522)
+    % eps=0.05 (log=-1.3010, x=1.922): Delta_1=7.142e-4 (log=-3.146, y=1.820)
+    % eps=0.10 (log=-1.0000, x=2.750): Delta_1=2.857e-3 (log=-2.544, y=2.046)
+    % eps=0.20 (log=-0.6990, x=3.578): Delta_1=1.142e-2 (log=-1.942, y=2.272)
+    % eps=0.50 (log=-0.3010, x=4.672): Delta_1=7.108e-2 (log=-1.148, y=2.569)
+    \draw[twPink, very thick] (0.828,1.522) -- (1.922,1.820) -- (2.750,2.046) -- (3.578,2.272) -- (4.672,2.569);
+    \foreach \x/\y in {0.828/1.522, 1.922/1.820, 2.750/2.046, 3.578/2.272, 4.672/2.569}
+      \fill[twPink] (\x,\y) circle (1.7pt);
+
+    % Spin(7) Cayley mirror: Delta_1 ~ (3/28) eps^4
+    % eps=0.02 (x=0.828): Delta_1=1.714e-8 (log=-7.766, y=0.088)
+    % eps=0.05 (x=1.922): Delta_1=6.699e-7 (log=-6.174, y=0.685)
+    % eps=0.10 (x=2.750): Delta_1=1.073e-5 (log=-4.969, y=1.136)
+    % eps=0.20 (x=3.578): Delta_1=1.723e-4 (log=-3.764, y=1.589)
+    % eps=0.50 (x=4.672): Delta_1=6.921e-3 (log=-2.160, y=2.190)
+    \draw[twEmerald, very thick] (0.828,0.088) -- (1.922,0.685) -- (2.750,1.136) -- (3.578,1.589) -- (4.672,2.190);
+    \foreach \x/\y in {0.828/0.088, 1.922/0.685, 2.750/1.136, 3.578/1.589, 4.672/2.190}
+      \fill[twEmerald] (\x,\y) circle (1.7pt);
+
+    % Protection gap arrow at eps=0.02 (x=0.828)
+    \draw[twZincInk, <->, >=Stealth, semithick] (0.828,0.19) -- (0.828,1.42);
+    \node[font=\tiny\bfseries, twZincInk, anchor=west] at (0.92,0.92) {$6{,}666\times$};
+
+    \foreach \y/\lbl in {0.0/$10^{-8}$, 0.75/$10^{-6}$, 1.50/$10^{-4}$, 2.25/$10^{-2}$, 3.00/$10^{0}$} {
+      \draw[twZincInk] (0,\y) -- (-0.08,\y);
+      \node[font=\scriptsize, anchor=east, twZincInk] at (-0.10,\y) {\lbl};
+    }
+    \foreach \x/\lbl in {0.000/$10^{-2}$, 1.375/$10^{-1.5}$, 2.750/$10^{-1}$, 4.125/$10^{-0.5}$, 5.500/$10^{0}$} {
+      \draw[twZincInk] (\x,0) -- (\x,-0.08);
+      \node[font=\scriptsize, anchor=north, twZincInk] at (\x,-0.10) {\lbl};
+    }
+    \node[font=\scriptsize\bfseries, twZincInk] at (2.75,-0.64) {Cross-wall hopping $\varepsilon$};
+    \node[font=\scriptsize\bfseries, twZincInk, rotate=90] at (-0.98,1.50) {Physical-wall gap $\Delta_1$};
+    \node[font=\scriptsize\bfseries, twZincInk] at (2.75,3.26) {(b) Quartic vs.\ Bilinear Chiral Protection};
+
+    \fill[white, fill opacity=0.94] (1.96,0.14) rectangle (5.40,0.96);
+    \draw[twZincRule] (1.96,0.14) rectangle (5.40,0.96);
+    \draw[twPink, very thick] (2.06,0.74) -- (2.42,0.74);
+    \node[font=\tiny, anchor=west, twZincInk] at (2.48,0.74) {Bilinear $\tfrac{2}{7}\varepsilon^2$ ($\Delta_{\mathrm{mir}}{=}14$)};
+    \draw[twEmerald, very thick] (2.06,0.38) -- (2.42,0.38);
+    \node[font=\tiny, anchor=west, twZincInk] at (2.48,0.38) {$\Spin(7)$ $\tfrac{3}{28}\varepsilon^4$ ($0$ bilin.)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Left: exact $\dim = 65{,}536$ Lanczos mirror-wall spectral gap $\Delta_1/g$ on $2 \times 2$ ($z = 2$) and $K_4$ ($z = 3$) clusters with the certified three-dimensional threshold $t/g < 7/48$ (green band) and first-order band-closing scale $t/g = 7/3$ (dashed line). Right: exact $\dim = 256$ physical-wall splitting $\Delta_1$ versus cross-wall hopping $\varepsilon$, contrasting quartic $\Spin(7)$ protection $(3/28)\,\varepsilon^4$ against the gap-matched bilinear mirror control $(2/7)\,\varepsilon^2$.}\label{fig:quartic-cluster}
+\end{figure}
+
+Across all tested cluster couplings up to $t/g = 4.0$, the $K_4$ cluster retains a strictly positive symmetric gap with minimum $\Delta_1 = 3.5248$ at $t/g = 2.5$ (right near the first-order cubic band-closing scale $7/3 \approx 2.333$) and all on-site Majorana bilinears remain $\le 2.2 \times 10^{-10}$. On the two-wall system (Table~\ref{tab:tunneling}), the observed quartic coefficients converge to $3/28 = 0.10714286$ and $6/49 = 0.12244898$ with exact $(1,8,7)$ degeneracy, yielding a $6{,}666\times$ chiral-protection advantage over the gap-matched bilinear control at $\varepsilon = 0.02$. In the four-slice five-dimensional SSH model ($\dim = 65{,}536$, bonds $(w, 1, w)$), where cross-wall hybridization scales quadratically as $O(w^2)$, the induced physical gap scales cleanly as $O(w^8)$ with $\Delta_1 / w^8 = 0.10787$ at $w = 0.05$ and $0.10515$ at $w = 0.10$.
+
+\begin{table}[htb]
+\centering
+\caption{Exact $\dim = 256$ cross-wall physical-wall splitting $\Delta_1$ and $\Delta_2$ for a $\Spin(7)$-gapped mirror wall ($\Delta_{\mathrm{mir}} = 14 g$) compared against a gap-matched bilinear mirror control ($m = 7 g$, $\Delta_{\mathrm{mir}} = 14 g$), verifying Theorem~\ref{thm:quartic-gap} ($3/28 = 0.10714286$, $6/49 = 0.12244898$, $2/7 = 0.28571429$).}\label{tab:tunneling}
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$\varepsilon$ & $\Spin(7)$ $\Delta_1 / \varepsilon^4$ & $\Spin(7)$ $\Delta_2 / \varepsilon^4$ & Multiplet & Bilinear $\Delta_1 / \varepsilon^2$ & Ratio $\Delta_1^{\mathrm{bilin}} / \Delta_1^{\Spin(7)}$ & $\Spin(7)$ Mirror Gap \\
+\midrule
+$0.020$ & $0.10714817$ & $0.12245516$ & $(1, 8, 7)$ & $0.28571195$ & $6{,}666\times$ & $13.989$ \\
+$0.050$ & $0.10717701$ & $0.12248802$ & $(1, 8, 7)$ & $0.28569971$ & $1{,}066\times$ & $13.935$ \\
+$0.100$ & $0.10727948$ & $0.12260511$ & $(1, 8, 7)$ & $0.28565600$ & $266.3\times$ & $13.762$ \\
+$0.200$ & $0.10768887$ & $0.12307287$ & $(1, 8, 7)$ & $0.28548143$ & $66.3\times$ & $13.242$ \\
+$0.500$ & $0.11052486$ & $0.12631045$ & $(1, 8, 7)$ & $0.28427125$ & $10.3\times$ & $11.389$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This quartic suppression carries direct structural consequences for domain-wall chiral gauge theories~\cite{wang2020,golterman2024prd,golterman2026}. Any fifth-dimensional extent $L_5$ that controls ordinary bilinear mixing at $O(e^{-m_{\mathrm{dw}} L_5})$ suppresses $\Spin(7)$-induced mirror-to-physical feedback at $O(e^{-4 m_{\mathrm{dw}} L_5})$, shrinking the logarithmic depth coefficient $\kappa = L_5/\ln(1/a)$ required for $O(a^p)$ chiral precision by a factor of four (Section~\ref{sec:bulk-window}).
+
+\FloatBarrier
