@@ -1,0 +1,40 @@
+\section{Free-Parameter Ledger and Falsifiable Experimental Roadmap}\label{sec:synthesis}
+
+Bringing Theorems~\ref{thm:spin10} through~\ref{thm:dm} together narrows non-supersymmetric $\Spin(10)$ phenomenology to a concrete, tightly constrained architecture while exposing equally concrete open problems. Rather than treating any single sector as solved in isolation, Table~\ref{tab:ledger} records the complete parameter accounting, proved constraints, and experimental falsification channels across all four sectors.
+
+\begin{table}[htb]
+\centering
+\caption{Coupled free-parameter ledger, proved structural bounds, open ultraviolet walls, and near-term experimental tests across the four $\Spin(10)$ sectors.}\label{tab:ledger}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.8cm}@{}}
+\toprule
+Sector & Continuous Inputs & Proved Structural Wall & Experimental Test \\
+\midrule
+Gauge unification (Sec.~\ref{sec:spin10}) & Three UV inputs $(\alpha_U, M_I, M_U)$ fitting $(\alpha_1, \alpha_2, \alpha_3)$ & $D(\tilde{b}) > 0$ kills $G_{3211}$ and flipped $\SU(5)$, SK kills $D$-parity chains, $T_{\mathrm{reheat}} < M_I$ for monopoles & Hyper-Kamiokande ($\tau_p \sim 10^{35}\text{ yr}$), DUNE, monopole bounds \\
+Modular flavor (Secs.~\ref{sec:flavor}--\ref{sec:neutrino}) & Complex $\tau$, $\mathcal{O}(1)$ real $G_{u,d,e}$, and seesaw scale $\Lambda_\nu$ (3 real inputs for 9 $\nu$ observables) & Syzygy lock $c_2 c_0/c_1^2 = -1/2$, $J_{\mathrm{CP}} = O(|u|^7\sin 3\phi)$, Type-I seesaw flips IO to NO ($\sum m_\nu = 76.2\text{ meV}$) & JUNO/DUNE ordering, CMB-S4/DESI $\sum m_\nu$, LEGEND-1000 ($|m_{\beta\beta}| \le 12.7\text{ meV}$) \\
+Strong CP and Higgs (Secs.~\ref{sec:nelson-barr}--\ref{sec:higgs}) & Heavy $(M_D, m_\Sigma)$, $g$, phase $\alpha$, sequestered $\lambda_{H\Sigma}$, distinct $S$ portal $\lambda_{HS}/\sqrt{\lambda_S}$ & $|\lambda_{H\Sigma}| < 7.37 \times 10^{-8}$, $g < 0.185$, $1.01 \times 10^{11}\times$ gap forbids $S = \Sigma$, $G_{3221}$ sits below $\mu_{\mathrm{inst}}$ & Next-gen nEDM ($10^{-27}\text{ e\,cm}$), precision $m_t$ and $\alpha_s$ sharpening $\mu_{\mathrm{inst}}$ \\
+$2T$ dark matter (Sec.~\ref{sec:dm}) & Mass $m_\chi$ ($1104.3\text{ GeV}$ pure doublet, or gap $\Delta m$ plus $y_{\mathrm{eff}}$), splitting $\delta m$ & $z = -1 \in Z(2T)$ stability, $\delta m > 375\text{ keV}$ kills Dirac $Z$-exchange excluded by LZ 2024--2025 & XLZD ($3.9\text{--}5.7\times$ signal in coannihilation window), collider disappearing tracks \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Candid Scope Walls and Open Ultraviolet Problems}
+
+Four open theoretical boundaries remain strictly outside what the algebraic and renormalization-group theorems of this paper establish:
+\begin{enumerate}
+\item \emph{Electroweak couplings and scale hierarchy.} Exact group theory and two-loop running reduce the three low-energy gauge couplings to $(M_I, M_U, \alpha_U)$ subject to proton-decay and vacuum-stability walls, but do not derive $\alpha_{\mathrm{em}}(M_Z) = 1/127.951$, $\sin^2\theta_W = 0.23122$, $\alpha_s(M_Z) = 0.1180$, or the electroweak expectation value $v = 246.22\text{ GeV}$ from zero inputs. The gauge hierarchy $v \ll M_I \ll M_U$ remains an open fine-tuning problem in any non-supersymmetric unification chain.
+\item \emph{Modulus stabilization and K{\"a}hler normalization.} Level-$3$ modular invariance restricts Yukawa textures to finite-dimensional spaces of modular forms and yields sharp structural relations (Theorems~\ref{thm:flavor} and~\ref{thm:neutrino}), but does not dynamically stabilize $\tau$ near $\omega$ or $i$ without an explicit ultraviolet scalar potential, nor does it predict the $\mathcal{O}(1)$ real superpotential matrices $G_{u,d,e}$ or non-canonical K{\"a}hler metric corrections.
+\item \emph{Origin of Nelson--Barr sequestration.} Theorem~\ref{thm:higgs} proves that the CP-breaking scalar $\Sigma$ must be decoupled from the Higgs at $|\lambda_{H\Sigma}| < 7.37 \times 10^{-8}$ and $g < 0.1848$, and must be distinct from the intermediate vacuum-stabilizing field $S$. Explaining dynamically why $\lambda_{H\Sigma}$ vanishes at the ultraviolet cutoff (for example through extra-dimensional locality, compositeness, or a high-scale supersymmetric sector above $M_I$) remains an open ultraviolet requirement.
+\item \emph{Heavy threshold splittings and topological defects.} Our two-loop $\Spin(10)$ classification assumes degenerate heavy multiplets at $M_I$ and $M_U$ with exact one-loop $\overline{\mathrm{MS}}$ gauge matching. Engineered $\mathcal{O}(10)$ mass splittings among the heavy $\mathbf{210}_H$, $\mathbf{126}_H$, and $\mathbf{45}_H$ multiplets at $M_U$ can shift $\log_{10} M_U$ by $\pm 0.2\text{--}0.4$ (shifting $\tau_p$ by roughly one order of magnitude), which represents the sole loophole capable of rescuing borderline $G_{3221D}$ ($\tau_p = 1.14 \times 10^{34}\text{ yr}$). In addition, every surviving chain ($G_{422}$ and $G_{3221}$) produces intermediate-scale monopoles at $M_I$ ($\pi_2(G_I/G_{\mathrm{SM}}) \cong \mathbb{Z}$), requiring cosmological inflation or dilution to leave $T_{\mathrm{reheat}} < M_I$.
+\end{enumerate}
+
+\subsection{Falsifiable Experimental Convergence}
+
+Despite these open ultraviolet walls, the surviving broken-$D$-parity Left--Right $G_{3221}$ branch ($M_I \approx 10^{9.0}\text{--}10^{9.5}\text{ GeV}$, $M_U \approx 10^{16.2}\text{--}10^{16.5}\text{ GeV}$) links four independent experimental programs directly:
+\begin{itemize}
+\item \emph{Neutrino mass ordering and neutrinoless double-beta decay.} JUNO and DUNE will establish the mass ordering decisively: a confirmed Inverted Ordering falsifies the minimal $\Spin(10)$ Type-I seesaw near $\tau = i$, while confirmed Normal Ordering paired with cosmological sensitivity near $\sum m_\nu \approx 76\text{ meV}$ and LEGEND-1000 sensitivity down to $|m_{\beta\beta}| \approx 9\text{ meV}$ probes the predicted vertical seesaw band directly.
+\item \emph{Proton decay and precision electroweak inputs.} Improved determinations of $m_t$ and $\alpha_s$ tighten $\mu_{\mathrm{inst}}$ sharply, testing whether Pati--Salam $G_{422}$ requires an auxiliary sub-$10^{10.2}\text{ GeV}$ scalar, while Hyper-Kamiokande pushes $\tau_p(p \to e^+ \pi^0)$ past $10^{35}\text{ yr}$ toward the complex-$10_H$ $G_{422}$ band ($3.7\text{--}7.1 \times 10^{35}\text{ yr}$).
+\item \emph{Neutron EDM and XLZD direct detection.} Next-generation neutron EDM experiments probing $\bar{\theta} \sim 10^{-11}$ tighten the Nelson--Barr portal ceiling below $10^{-8}$ and squeeze the two-loop Yukawa bound below $g \approx 0.10$, while XLZD covers the entire inelastic singlet--doublet coannihilation window ($m_\chi \in [500, 1104]\text{ GeV}$, $y_{\mathrm{eff}} \approx 0.004\text{--}0.005$) and pushes down toward the irreducible $1.0 \times 10^{-48}\text{ cm}^2$ one-loop floor of the pure $1.1\text{ TeV}$ inelastic $2T$-doublet.
+\end{itemize}
+Together, the six machine-checked theorems and deterministic numerical verifiers establish exact algebraic boundaries separating viable non-supersymmetric $\Spin(10)$ completions from structurally excluded parameter regions.

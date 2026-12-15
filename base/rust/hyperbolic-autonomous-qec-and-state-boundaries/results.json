@@ -1,0 +1,875 @@
+{
+  "payload": {
+    "ballistic": {
+      "grover_quantum_walk_survival": [
+        {
+          "origin_survival_probability": 1.0,
+          "step": 0
+        },
+        {
+          "origin_survival_probability": 0.8402777777777777,
+          "step": 2
+        },
+        {
+          "origin_survival_probability": 0.4814496661736968,
+          "step": 4
+        },
+        {
+          "origin_survival_probability": 0.16175762985915054,
+          "step": 6
+        },
+        {
+          "origin_survival_probability": 0.0162780018454401,
+          "step": 8
+        },
+        {
+          "origin_survival_probability": 0.0037514264026890193,
+          "step": 10
+        },
+        {
+          "origin_survival_probability": 0.018474483946765458,
+          "step": 12
+        },
+        {
+          "origin_survival_probability": 0.012734612127153263,
+          "step": 14
+        },
+        {
+          "origin_survival_probability": 0.0015237358438909422,
+          "step": 16
+        },
+        {
+          "origin_survival_probability": 0.001063172825620068,
+          "step": 18
+        },
+        {
+          "origin_survival_probability": 0.004392235941397092,
+          "step": 20
+        }
+      ],
+      "hyperbolic_effective_rho_24": 0.37580884356257727,
+      "hyperbolic_rho_ceiling": 0.4970833333333333,
+      "return_comparison": [
+        {
+          "euclidean_to_hyperbolic_ratio": 1.0,
+          "euclidean_z4_return_probability": 1.0,
+          "hyperbolic_return_probability": 1.0,
+          "step": 0
+        },
+        {
+          "euclidean_to_hyperbolic_ratio": 3.0,
+          "euclidean_z4_return_probability": 0.125,
+          "hyperbolic_return_probability": 0.041666666666666664,
+          "step": 2
+        },
+        {
+          "euclidean_to_hyperbolic_ratio": 10.30909090909091,
+          "euclidean_z4_return_probability": 0.041015625,
+          "hyperbolic_return_probability": 0.003978587962962962,
+          "step": 4
+        },
+        {
+          "euclidean_to_hyperbolic_ratio": 39.08843212382837,
+          "euclidean_z4_return_probability": 0.01953125,
+          "hyperbolic_return_probability": 0.0004996682890254306,
+          "step": 6
+        },
+        {
+          "euclidean_to_hyperbolic_ratio": 157.76195610635375,
+          "euclidean_z4_return_probability": 0.011332035064697266,
+          "hyperbolic_return_probability": 0.00007182996043138486,
+          "step": 8
+        },
+        {
+          "euclidean_to_hyperbolic_ratio": 660.7288948380532,
+          "euclidean_z4_return_probability": 0.007393777370452881,
+          "hyperbolic_return_probability": 0.000011190334535415043,
+          "step": 10
+        },
+        {
+          "euclidean_to_hyperbolic_ratio": 2830.613022081146,
+          "euclidean_z4_return_probability": 0.005205418914556504,
+          "hyperbolic_return_probability": 1.838972291143257e-6,
+          "step": 12
+        },
+        {
+          "euclidean_to_hyperbolic_ratio": 12308.01454849849,
+          "euclidean_z4_return_probability": 0.0038639260455966,
+          "hyperbolic_return_probability": 3.139357717177851e-7,
+          "step": 14
+        },
+        {
+          "euclidean_to_hyperbolic_ratio": 54078.53091398865,
+          "euclidean_z4_return_probability": 0.002981999662239332,
+          "hyperbolic_return_probability": 5.5142024234759105e-8,
+          "step": 16
+        },
+        {
+          "euclidean_to_hyperbolic_ratio": 239455.16053910676,
+          "euclidean_z4_return_probability": 0.002371128330285188,
+          "hyperbolic_return_probability": 9.902180955076749e-9,
+          "step": 18
+        },
+        {
+          "euclidean_to_hyperbolic_ratio": 1066663.6732860901,
+          "euclidean_z4_return_probability": 0.0019305230921632939,
+          "hyperbolic_return_probability": 1.8098704779322767e-9,
+          "step": 20
+        },
+        {
+          "euclidean_to_hyperbolic_ratio": 4774335.999431226,
+          "euclidean_z4_return_probability": 0.001602277324777662,
+          "hyperbolic_return_probability": 3.3560212875016415e-10,
+          "step": 22
+        },
+        {
+          "euclidean_to_hyperbolic_ratio": 21453837.11999925,
+          "euclidean_z4_return_probability": 0.001351178968663159,
+          "hyperbolic_return_probability": 6.29807600899324e-11,
+          "step": 24
+        }
+      ],
+      "shell_counts_depth_0_to_8": [
+        1,
+        24,
+        456,
+        8376,
+        153192,
+        2800344,
+        51187080,
+        935634552,
+        17102192424
+      ]
+    },
+    "boundaries_rg": {
+      "cheeger_rg_maximum_drift": 0.0,
+      "cut_rg_maximum_drift": 0.0,
+      "gaussian_cluster_cheeger": 0.0013880332669217888,
+      "gaussian_gomory_hu_recovers_cluster": true,
+      "gaussian_ssa_minimum_margin": 0.000028269334687913705,
+      "grain_control_cheeger_coarse": 0.06976744186046512,
+      "grain_control_cheeger_fine": 0.06976744186046512,
+      "naive_cardinality_coarse_minimum": 2.2,
+      "naive_cardinality_coarse_recovers_cluster": false,
+      "naive_cardinality_fine_minimum": 1.5,
+      "naive_cardinality_fine_recovers_cluster": true,
+      "rg_scales": [
+        {
+          "cluster_size": 16,
+          "exact_cheeger_cluster": 0.0028328611898017,
+          "exact_cut_cluster": 2.0,
+          "exact_volume_cluster": 706.0,
+          "gomory_hu_minimum_cheeger": 0.0028328611898017,
+          "gomory_hu_recovers_exact_cluster": true,
+          "node_count": 64,
+          "scale_label": "1:1_fine",
+          "submodularity_violations": 0
+        },
+        {
+          "cluster_size": 8,
+          "exact_cheeger_cluster": 0.0028328611898017,
+          "exact_cut_cluster": 2.0,
+          "exact_volume_cluster": 706.0,
+          "gomory_hu_minimum_cheeger": 0.0028328611898017,
+          "gomory_hu_recovers_exact_cluster": true,
+          "node_count": 32,
+          "scale_label": "2:1_block",
+          "submodularity_violations": 0
+        },
+        {
+          "cluster_size": 4,
+          "exact_cheeger_cluster": 0.0028328611898017,
+          "exact_cut_cluster": 2.0,
+          "exact_volume_cluster": 706.0,
+          "gomory_hu_minimum_cheeger": 0.0028328611898017,
+          "gomory_hu_recovers_exact_cluster": true,
+          "node_count": 16,
+          "scale_label": "4:1_block",
+          "submodularity_violations": 0
+        },
+        {
+          "cluster_size": 2,
+          "exact_cheeger_cluster": 0.0028328611898017,
+          "exact_cut_cluster": 2.0,
+          "exact_volume_cluster": 706.0,
+          "gomory_hu_minimum_cheeger": 0.0028328611898017,
+          "gomory_hu_recovers_exact_cluster": true,
+          "node_count": 8,
+          "scale_label": "8:1_block",
+          "submodularity_violations": 0
+        }
+      ]
+    },
+    "crate_name": "hyperbolic-autonomous-qec-and-state-boundaries",
+    "entropy_sink": {
+      "asymptotic_surface_to_volume": 0.9452915366952028,
+      "floor_17_over_18": 0.9444444444444444,
+      "kl_divergence_trace": [
+        {
+          "kl_divergence": 0.7234890729228428,
+          "step": 0
+        },
+        {
+          "kl_divergence": 0.38232247060349944,
+          "step": 1
+        },
+        {
+          "kl_divergence": 0.21294695905994945,
+          "step": 2
+        },
+        {
+          "kl_divergence": 0.12034137473109605,
+          "step": 3
+        },
+        {
+          "kl_divergence": 0.0683350293915541,
+          "step": 4
+        },
+        {
+          "kl_divergence": 0.03884116130499779,
+          "step": 5
+        },
+        {
+          "kl_divergence": 0.022062444045125543,
+          "step": 6
+        },
+        {
+          "kl_divergence": 0.012515674223481967,
+          "step": 7
+        },
+        {
+          "kl_divergence": 0.007089738529134408,
+          "step": 8
+        },
+        {
+          "kl_divergence": 0.004010662877889735,
+          "step": 9
+        },
+        {
+          "kl_divergence": 0.0022661435929066318,
+          "step": 10
+        },
+        {
+          "kl_divergence": 0.0012791755839778197,
+          "step": 11
+        },
+        {
+          "kl_divergence": 0.0007214838876177677,
+          "step": 12
+        }
+      ],
+      "kl_strictly_monotone": true,
+      "rows": [
+        {
+          "depth": 1,
+          "euclidean_z4_cumulative_volume": 9.0,
+          "euclidean_z4_shell": 8.0,
+          "euclidean_z4_surface_to_volume": 0.8888888888888888,
+          "hyperbolic_cumulative_volume": 25.0,
+          "hyperbolic_shell": 24.0,
+          "hyperbolic_surface_to_volume": 0.96,
+          "log10_phase_space_ratio_q3": 11.450910113271899
+        },
+        {
+          "depth": 2,
+          "euclidean_z4_cumulative_volume": 41.0,
+          "euclidean_z4_shell": 32.0,
+          "euclidean_z4_surface_to_volume": 0.7804878048780488,
+          "hyperbolic_cumulative_volume": 481.0,
+          "hyperbolic_shell": 456.0,
+          "hyperbolic_surface_to_volume": 0.9480249480249481,
+          "log10_phase_space_ratio_q3": 229.01820226543796
+        },
+        {
+          "depth": 3,
+          "euclidean_z4_cumulative_volume": 129.0,
+          "euclidean_z4_shell": 88.0,
+          "euclidean_z4_surface_to_volume": 0.6821705426356589,
+          "hyperbolic_cumulative_volume": 8857.0,
+          "hyperbolic_shell": 8376.0,
+          "hyperbolic_surface_to_volume": 0.945692672462459,
+          "log10_phase_space_ratio_q3": 4225.385831797331
+        },
+        {
+          "depth": 4,
+          "euclidean_z4_cumulative_volume": 321.0,
+          "euclidean_z4_shell": 192.0,
+          "euclidean_z4_surface_to_volume": 0.5981308411214953,
+          "hyperbolic_cumulative_volume": 162049.0,
+          "hyperbolic_shell": 153192.0,
+          "hyperbolic_surface_to_volume": 0.9453436923399713,
+          "log10_phase_space_ratio_q3": 77316.54508481186
+        },
+        {
+          "depth": 5,
+          "euclidean_z4_cumulative_volume": 681.0,
+          "euclidean_z4_shell": 359.99999999999994,
+          "euclidean_z4_surface_to_volume": 0.5286343612334801,
+          "hyperbolic_cumulative_volume": 2962393.0,
+          "hyperbolic_shell": 2800344.0,
+          "hyperbolic_surface_to_volume": 0.9452979398749592,
+          "log10_phase_space_ratio_q3": 1413420.1880114903
+        },
+        {
+          "depth": 6,
+          "euclidean_z4_cumulative_volume": 1289.0,
+          "euclidean_z4_shell": 608.0,
+          "euclidean_z4_surface_to_volume": 0.4716834755624515,
+          "hyperbolic_cumulative_volume": 54149473.0,
+          "hyperbolic_shell": 51187080.0,
+          "hyperbolic_surface_to_volume": 0.9452923022907351,
+          "log10_phase_space_ratio_q3": 25835864.023047227
+        },
+        {
+          "depth": 7,
+          "euclidean_z4_cumulative_volume": 2241.0,
+          "euclidean_z4_shell": 951.9999999999999,
+          "euclidean_z4_surface_to_volume": 0.42481035252119587,
+          "hyperbolic_cumulative_volume": 989784025.0,
+          "hyperbolic_shell": 935634552.0,
+          "hyperbolic_surface_to_volume": 0.9452916276356349,
+          "log10_phase_space_ratio_q3": 472246995.4323565
+        },
+        {
+          "depth": 8,
+          "euclidean_z4_cumulative_volume": 3649.0,
+          "euclidean_z4_shell": 1408.0,
+          "euclidean_z4_surface_to_volume": 0.3858591394902713,
+          "hyperbolic_cumulative_volume": 18091976449.0,
+          "hyperbolic_shell": 17102192424.0,
+          "hyperbolic_surface_to_volume": 0.9452915480080283,
+          "log10_phase_space_ratio_q3": 8632066503.228342
+        },
+        {
+          "depth": 9,
+          "euclidean_z4_cumulative_volume": 5641.0,
+          "euclidean_z4_shell": 1992.0,
+          "euclidean_z4_surface_to_volume": 0.3531288778585357,
+          "hyperbolic_cumulative_volume": 330697958041.0,
+          "hyperbolic_shell": 312605981592.0,
+          "hyperbolic_surface_to_volume": 0.9452915386711975,
+          "log10_phase_space_ratio_q3": 157783024673.2751
+        },
+        {
+          "depth": 10,
+          "euclidean_z4_cumulative_volume": 8361.0,
+          "euclidean_z4_shell": 2719.9999999999995,
+          "euclidean_z4_surface_to_volume": 0.32531993780648244,
+          "hyperbolic_cumulative_volume": 6044731352545.0,
+          "hyperbolic_shell": 5714033394504.0,
+          "hyperbolic_surface_to_volume": 0.9452915375797856,
+          "log10_phase_space_ratio_q3": 2884069807369.0757
+        },
+        {
+          "depth": 11,
+          "euclidean_z4_cumulative_volume": 11969.0,
+          "euclidean_z4_shell": 3608.0,
+          "euclidean_z4_surface_to_volume": 0.30144540061826386,
+          "hyperbolic_cumulative_volume": 110489878001689.0,
+          "hyperbolic_shell": 104445146649144.0,
+          "hyperbolic_surface_to_volume": 0.9452915374523936,
+          "log10_phase_space_ratio_q3": 52717069225987.805
+        },
+        {
+          "depth": 12,
+          "euclidean_z4_cumulative_volume": 16641.0,
+          "euclidean_z4_shell": 4672.0,
+          "euclidean_z4_surface_to_volume": 0.28075235863229375,
+          "hyperbolic_cumulative_volume": 2019612192090625.0,
+          "hyperbolic_shell": 1909122314088936.0,
+          "hyperbolic_surface_to_volume": 0.9452915374375345,
+          "log10_phase_space_ratio_q3": 963599903137406.4
+        },
+        {
+          "depth": 13,
+          "euclidean_z4_cumulative_volume": 22569.0,
+          "euclidean_z4_shell": 5928.0,
+          "euclidean_z4_surface_to_volume": 0.26266117240462583,
+          "hyperbolic_cumulative_volume": 3.691590107692553e+16,
+          "hyperbolic_shell": 3.4896288884834904e+16,
+          "hyperbolic_surface_to_volume": 0.9452915374358019,
+          "log10_phase_space_ratio_q3": 1.7613361040929646e+16
+        },
+        {
+          "depth": 14,
+          "euclidean_z4_cumulative_volume": 29961.0,
+          "euclidean_z4_shell": 7391.999999999999,
+          "euclidean_z4_surface_to_volume": 0.24672073695804542,
+          "hyperbolic_cumulative_volume": 6.747749680128531e+17,
+          "hyperbolic_shell": 6.378590669359276e+17,
+          "hyperbolic_surface_to_volume": 0.9452915374355997,
+          "log10_phase_space_ratio_q3": 3.219494793917126e+17
+        },
+        {
+          "depth": 15,
+          "euclidean_z4_cumulative_volume": 39041.0,
+          "euclidean_z4_shell": 9080.0,
+          "euclidean_z4_surface_to_volume": 0.23257600983581364,
+          "hyperbolic_cumulative_volume": 1.2334014453764798e+19,
+          "hyperbolic_shell": 1.1659239485751945e+19,
+          "hyperbolic_surface_to_volume": 0.9452915374355763,
+          "log10_phase_space_ratio_q3": 5.884820451910712e+18
+        },
+        {
+          "depth": 16,
+          "euclidean_z4_cumulative_volume": 50049.0,
+          "euclidean_z4_shell": 11008.0,
+          "euclidean_z4_surface_to_volume": 0.21994445443465405,
+          "hyperbolic_cumulative_volume": 2.2544984588517455e+20,
+          "hyperbolic_shell": 2.1311583143140976e+20,
+          "hyperbolic_surface_to_volume": 0.9452915374355736,
+          "log10_phase_space_ratio_q3": 1.0756691334508901e+20
+        }
+      ]
+    },
+    "log_periodic_cmb": {
+      "cmb_limber_visibility_fundamental": 0.6391738031018157,
+      "cmb_limber_visibility_half_step": 0.4648562685984022,
+      "cmb_limber_visibility_two_cell": 0.8217738221078419,
+      "cmbs4_m_lat_over_h_p1": 250.0,
+      "cmbs4_m_lat_over_h_p2": 15.811388300841896,
+      "facet_count_verified": 24,
+      "lambda_geo_exact": 5.82842712474619,
+      "limber_curve_samples": [
+        {
+          "limber_visibility": 1.0000000002570182,
+          "omega_log": 0.0
+        },
+        {
+          "limber_visibility": 0.9788274671338626,
+          "omega_log": 0.5
+        },
+        {
+          "limber_visibility": 0.9253887220927199,
+          "omega_log": 1.0
+        },
+        {
+          "limber_visibility": 0.8591428612687254,
+          "omega_log": 1.5
+        },
+        {
+          "limber_visibility": 0.8217738221078419,
+          "omega_log": 1.782213978191369
+        },
+        {
+          "limber_visibility": 0.7941471012828851,
+          "omega_log": 2.0
+        },
+        {
+          "limber_visibility": 0.7362571660960426,
+          "omega_log": 2.5
+        },
+        {
+          "limber_visibility": 0.686523826442841,
+          "omega_log": 3.0
+        },
+        {
+          "limber_visibility": 0.6391738031018157,
+          "omega_log": 3.564427956382738
+        },
+        {
+          "limber_visibility": 0.607948771610956,
+          "omega_log": 4.0
+        },
+        {
+          "limber_visibility": 0.549614695582175,
+          "omega_log": 5.0
+        },
+        {
+          "limber_visibility": 0.5047016207265576,
+          "omega_log": 6.0
+        },
+        {
+          "limber_visibility": 0.4648562685984022,
+          "omega_log": 7.128855912765477
+        },
+        {
+          "limber_visibility": 0.43969167998995373,
+          "omega_log": 8.0
+        },
+        {
+          "limber_visibility": 0.39436579936755484,
+          "omega_log": 10.0
+        },
+        {
+          "limber_visibility": 0.360550882318272,
+          "omega_log": 12.0
+        }
+      ],
+      "maximum_facet_inner_product_error": 0.0,
+      "omega_log_fundamental": 3.564427956382738,
+      "omega_log_half_step": 7.128855912765477,
+      "omega_log_two_cell": 1.782213978191369,
+      "opposite_translation_trace": 37.0,
+      "planck_m_lat_over_h_p1": 40.0,
+      "planck_m_lat_over_h_p2": 6.324555320336759,
+      "single_step_geodesic_length": 1.762747174039086
+    },
+    "mode": "full",
+    "pless_ternary_code": {
+      "coupled_24_1_commutes": true,
+      "coupled_24_1_dx": 6,
+      "coupled_24_1_dz": 9,
+      "min_distance_24_12": 9,
+      "punctured_23_1_commutes": true,
+      "punctured_23_1_distance": 8,
+      "self_dual_exact": true,
+      "symmetric_24_2_commutes": true,
+      "symmetric_24_2_distance": 6,
+      "total_codewords_enumerated": 531441,
+      "weight_enumerator": [
+        {
+          "count": 1,
+          "weight": 0
+        },
+        {
+          "count": 4048,
+          "weight": 9
+        },
+        {
+          "count": 61824,
+          "weight": 12
+        },
+        {
+          "count": 242880,
+          "weight": 15
+        },
+        {
+          "count": 198352,
+          "weight": 18
+        },
+        {
+          "count": 24288,
+          "weight": 21
+        },
+        {
+          "count": 48,
+          "weight": 24
+        }
+      ]
+    },
+    "swap_test": {
+      "classical_blanket_swap_invariance_ok": true,
+      "classical_global_bijection_ok": true,
+      "classical_open_divergence_witness": true,
+      "quantum_ab_match_trace_distance": 0.0,
+      "quantum_bare_a_match_trace_distance": 0.0,
+      "quantum_future_a_trace_distance_with_blanket": 5.551115123125783e-17,
+      "quantum_future_a_trace_distance_without_blanket": 0.13949230719220812
+    },
+    "thermal_persistence": {
+      "max_poisson_relative_residual": 1.156477939862621e-16,
+      "rows": [
+        {
+          "gamma_4d_ratio": 1.6600584613682734,
+          "inverse_temperature": 0.6,
+          "linear_size": 4,
+          "margin_b_int_minus_e_ext": 0.4583615257455792,
+          "poisson_max_relative_residual": 5.536518408015692e-17,
+          "tau_2d_toric_control": 7.080029230684136,
+          "tau_4d_qldpc_active": 13.125864417784808,
+          "tau_4d_toric_active": 2.1895068732828635,
+          "tau_supercritical_control": 3.771454137097028
+        },
+        {
+          "gamma_4d_ratio": 1.6600584613682734,
+          "inverse_temperature": 0.6,
+          "linear_size": 6,
+          "margin_b_int_minus_e_ext": 0.4583615257455792,
+          "poisson_max_relative_residual": 5.236893036598421e-17,
+          "tau_2d_toric_control": 15.720019487122759,
+          "tau_4d_qldpc_active": 52.81324545018682,
+          "tau_4d_toric_active": 9.715003389315449,
+          "tau_supercritical_control": 7.7473780266515755
+        },
+        {
+          "gamma_4d_ratio": 1.6600584613682734,
+          "inverse_temperature": 0.6,
+          "linear_size": 8,
+          "margin_b_int_minus_e_ext": 0.4583615257455792,
+          "poisson_max_relative_residual": 1.156477939862621e-16,
+          "tau_2d_toric_control": 28.54001461534207,
+          "tau_4d_qldpc_active": 169.9037325161397,
+          "tau_4d_toric_active": 30.644419929176017,
+          "tau_supercritical_control": 12.183938343172384
+        },
+        {
+          "gamma_4d_ratio": 1.6600584613682734,
+          "inverse_temperature": 0.6,
+          "linear_size": 10,
+          "margin_b_int_minus_e_ext": 0.4583615257455792,
+          "poisson_max_relative_residual": 5.883091424684371e-17,
+          "tau_2d_toric_control": 45.43201169227366,
+          "tau_4d_qldpc_active": 500.25571250395836,
+          "tau_4d_toric_active": 84.9282592120382,
+          "tau_supercritical_control": 16.829005472638308
+        },
+        {
+          "gamma_4d_ratio": 1.6600584613682734,
+          "inverse_temperature": 0.6,
+          "linear_size": 12,
+          "margin_b_int_minus_e_ext": 0.4583615257455792,
+          "poisson_max_relative_residual": 1.131419949388309e-16,
+          "tau_2d_toric_control": 66.36000974356138,
+          "tau_4d_qldpc_active": 1418.298676686268,
+          "tau_4d_toric_active": 222.26150433109325,
+          "tau_supercritical_control": 21.568897677557217
+        },
+        {
+          "gamma_4d_ratio": 1.6600584613682734,
+          "inverse_temperature": 0.6,
+          "linear_size": 16,
+          "margin_b_int_minus_e_ext": 0.4583615257455792,
+          "poisson_max_relative_residual": 7.709892023161355e-17,
+          "tau_2d_toric_control": 120.27000730767101,
+          "tau_4d_qldpc_active": 10956.603002678417,
+          "tau_4d_toric_active": 1425.4632093529635,
+          "tau_supercritical_control": 31.154683899107308
+        },
+        {
+          "gamma_4d_ratio": 5.511588190320801,
+          "inverse_temperature": 1.2,
+          "linear_size": 4,
+          "margin_b_int_minus_e_ext": 1.1257228657773495,
+          "poisson_max_relative_residual": 5.551115123125783e-17,
+          "tau_2d_toric_control": 9.0057940951604,
+          "tau_4d_qldpc_active": 181.14477467587236,
+          "tau_4d_toric_active": 6.22921196337778,
+          "tau_supercritical_control": 3.771454137097028
+        },
+        {
+          "gamma_4d_ratio": 5.511588190320801,
+          "inverse_temperature": 1.2,
+          "linear_size": 6,
+          "margin_b_int_minus_e_ext": 1.1257228657773495,
+          "poisson_max_relative_residual": 5.551115123125783e-17,
+          "tau_2d_toric_control": 17.00386273010693,
+          "tau_4d_qldpc_active": 5533.1853762378105,
+          "tau_4d_toric_active": 62.08330603219455,
+          "tau_supercritical_control": 7.7473780266515755
+        },
+        {
+          "gamma_4d_ratio": 5.511588190320801,
+          "inverse_temperature": 1.2,
+          "linear_size": 8,
+          "margin_b_int_minus_e_ext": 1.1257228657773495,
+          "poisson_max_relative_residual": 1.156477939862621e-16,
+          "tau_2d_toric_control": 29.502897047580202,
+          "tau_4d_qldpc_active": 167846.52203639946,
+          "tau_4d_toric_active": 529.2679251433514,
+          "tau_supercritical_control": 12.183938343172384
+        },
+        {
+          "gamma_4d_ratio": 5.511588190320801,
+          "inverse_temperature": 1.2,
+          "linear_size": 10,
+          "margin_b_int_minus_e_ext": 1.1257228657773495,
+          "poisson_max_relative_residual": 5.5465295950737623e-17,
+          "tau_2d_toric_control": 46.20231763806416,
+          "tau_4d_qldpc_active": 5095675.784887546,
+          "tau_4d_toric_active": 4395.103122565281,
+          "tau_supercritical_control": 16.829005472638308
+        },
+        {
+          "gamma_4d_ratio": 5.511588190320801,
+          "inverse_temperature": 1.2,
+          "linear_size": 12,
+          "margin_b_int_minus_e_ext": 1.1257228657773495,
+          "poisson_max_relative_residual": 1.131419949388309e-16,
+          "tau_2d_toric_control": 67.00193136505347,
+          "tau_4d_qldpc_active": 154758546.43514338,
+          "tau_4d_toric_active": 36352.38098352862,
+          "tau_supercritical_control": 21.568897677557217
+        },
+        {
+          "gamma_4d_ratio": 5.511588190320801,
+          "inverse_temperature": 1.2,
+          "linear_size": 16,
+          "margin_b_int_minus_e_ext": 1.1257228657773495,
+          "poisson_max_relative_residual": 7.709892023161355e-17,
+          "tau_2d_toric_control": 120.75144852379005,
+          "tau_4d_qldpc_active": 142789782492.5646,
+          "tau_4d_toric_active": 2484416.189123933,
+          "tau_supercritical_control": 31.154683899107308
+        },
+        {
+          "gamma_4d_ratio": 27.299075016572115,
+          "inverse_temperature": 2.0,
+          "linear_size": 4,
+          "margin_b_int_minus_e_ext": 1.419062055170588,
+          "poisson_max_relative_residual": 5.691596750310035e-17,
+          "tau_2d_toric_control": 19.89953750828606,
+          "tau_4d_qldpc_active": 16407.558840969374,
+          "tau_4d_toric_active": 32.35428058852387,
+          "tau_supercritical_control": 3.771454137097028
+        },
+        {
+          "gamma_4d_ratio": 27.299075016572115,
+          "inverse_temperature": 2.0,
+          "linear_size": 6,
+          "margin_b_int_minus_e_ext": 1.419062055170588,
+          "poisson_max_relative_residual": 8.21580468254506e-17,
+          "tau_2d_toric_control": 24.26635833885737,
+          "tau_4d_qldpc_active": 11315409.08651569,
+          "tau_4d_toric_active": 1230.7984546359667,
+          "tau_supercritical_control": 7.7473780266515755
+        },
+        {
+          "gamma_4d_ratio": 27.299075016572115,
+          "inverse_temperature": 2.0,
+          "linear_size": 8,
+          "margin_b_int_minus_e_ext": 1.419062055170588,
+          "poisson_max_relative_residual": 1.156477939862621e-16,
+          "tau_2d_toric_control": 34.94976875414302,
+          "tau_4d_qldpc_active": 8318042650.969167,
+          "tau_4d_toric_active": 49450.910923228425,
+          "tau_supercritical_control": 12.183938343172384
+        },
+        {
+          "gamma_4d_ratio": 27.299075016572115,
+          "inverse_temperature": 2.0,
+          "linear_size": 10,
+          "margin_b_int_minus_e_ext": 1.419062055170588,
+          "poisson_max_relative_residual": 6.260597541796928e-17,
+          "tau_2d_toric_control": 50.55981500331441,
+          "tau_4d_qldpc_active": 6175585135939.828,
+          "tau_4d_toric_active": 2013509.2812144896,
+          "tau_supercritical_control": 16.829005472638308
+        },
+        {
+          "gamma_4d_ratio": 27.299075016572115,
+          "inverse_temperature": 2.0,
+          "linear_size": 12,
+          "margin_b_int_minus_e_ext": 1.419062055170588,
+          "poisson_max_relative_residual": 1.131419949388309e-16,
+          "tau_2d_toric_control": 70.63317916942869,
+          "tau_4d_qldpc_active": 4596039796331877.0,
+          "tau_4d_toric_active": 82280694.2065898,
+          "tau_supercritical_control": 21.568897677557217
+        },
+        {
+          "gamma_4d_ratio": 27.299075016572115,
+          "inverse_temperature": 2.0,
+          "linear_size": 16,
+          "margin_b_int_minus_e_ext": 1.419062055170588,
+          "poisson_max_relative_residual": 7.709892023161355e-17,
+          "tau_2d_toric_control": 123.47488437707149,
+          "tau_4d_qldpc_active": 2.550347113308033e+21,
+          "tau_4d_toric_active": 137786010052.95505,
+          "tau_supercritical_control": 31.154683899107308
+        }
+      ]
+    },
+    "toom_ca": {
+      "majority_contraction_margins": [
+        {
+          "contraction_margin": 0.009702,
+          "input_error_rate": 0.01,
+          "output_error_rate": 0.000298
+        },
+        {
+          "contraction_margin": 0.04275,
+          "input_error_rate": 0.05,
+          "output_error_rate": 0.007250000000000001
+        },
+        {
+          "contraction_margin": 0.07200000000000001,
+          "input_error_rate": 0.1,
+          "output_error_rate": 0.028000000000000004
+        },
+        {
+          "contraction_margin": 0.09599999999999999,
+          "input_error_rate": 0.2,
+          "output_error_rate": 0.10400000000000002
+        },
+        {
+          "contraction_margin": 0.08400000000000002,
+          "input_error_rate": 0.3,
+          "output_error_rate": 0.21599999999999997
+        },
+        {
+          "contraction_margin": 0.024749999999999994,
+          "input_error_rate": 0.45,
+          "output_error_rate": 0.42525
+        },
+        {
+          "contraction_margin": 0.0,
+          "input_error_rate": 0.5,
+          "output_error_rate": 0.5
+        },
+        {
+          "contraction_margin": -0.02475000000000005,
+          "input_error_rate": 0.55,
+          "output_error_rate": 0.5747500000000001
+        }
+      ],
+      "one_dimensional_fixed_points": [
+        {
+          "strictly_fixed": true,
+          "string_length": 2,
+          "weight_after_100_steps": 2
+        },
+        {
+          "strictly_fixed": true,
+          "string_length": 3,
+          "weight_after_100_steps": 3
+        },
+        {
+          "strictly_fixed": true,
+          "string_length": 5,
+          "weight_after_100_steps": 5
+        },
+        {
+          "strictly_fixed": true,
+          "string_length": 8,
+          "weight_after_100_steps": 8
+        }
+      ],
+      "two_dimensional_shapes": [
+        {
+          "initial_triangle_diameter": 4,
+          "initial_weight": 9,
+          "monotone_triangle_contraction": true,
+          "shape_name": "square_3x3",
+          "steps_to_zero": 5
+        },
+        {
+          "initial_triangle_diameter": 8,
+          "initial_weight": 25,
+          "monotone_triangle_contraction": true,
+          "shape_name": "square_5x5",
+          "steps_to_zero": 9
+        },
+        {
+          "initial_triangle_diameter": 14,
+          "initial_weight": 64,
+          "monotone_triangle_contraction": true,
+          "shape_name": "square_8x8",
+          "steps_to_zero": 15
+        },
+        {
+          "initial_triangle_diameter": 7,
+          "initial_weight": 24,
+          "monotone_triangle_contraction": true,
+          "shape_name": "L_shape_7x7",
+          "steps_to_zero": 8
+        },
+        {
+          "initial_triangle_diameter": 13,
+          "initial_weight": 32,
+          "monotone_triangle_contraction": true,
+          "shape_name": "thick_cross_9",
+          "steps_to_zero": 14
+        }
+      ]
+    },
+    "weinberg_unimodular": {
+      "kaloper_padilla_sequestering_residual": 0.0,
+      "unimodular_lambda_int_invariance_maximum_error": 3.5339496460705744e-16,
+      "unimodular_shift_invariance_maximum_error": 2.885220951043266e-16,
+      "weinberg_minimum_grad_nonzero_shift": 0.000010797311948750731,
+      "weinberg_pde_maximum_error": 3.999026154309652e-16
+    }
+  },
+  "payload_sha256": "c1d12f734cb3c2e9da8473fe604a525d3179fd3fab688b4c885ba12eebeabb1d"
+}

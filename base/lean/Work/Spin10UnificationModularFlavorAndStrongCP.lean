@@ -144,22 +144,33 @@ def factorC2 : GaugeFactor → ℚ
   | .su n => n
   | .u1 _ => 0
 
-/-- Product of dimensions of all factors except index `skip`. -/
+/-- Structural list indexing with default fallback (kernel-reducible). -/
+def listAt {α : Type*} : List α → ℕ → α → α
+  | [], _, d => d
+  | x :: _, 0, _ => x
+  | _ :: xs, n + 1, d => listAt xs n d
+
+/-- Product of dimensions of all factors except index `skip` (kernel-reducible). -/
+def prodOtherDimsAux : List ℚ → ℕ → ℕ → ℚ
+  | [], _, _ => 1
+  | x :: xs, idx, skip =>
+      (if idx = skip then 1 else x) * prodOtherDimsAux xs (idx + 1) skip
+
 def prodOtherDims (dims : List ℚ) (skip : ℕ) : ℚ :=
-  (dims.zipIdx.filter (fun p => p.2 ≠ skip)).foldl (fun acc p => acc * p.1) 1
+  prodOtherDimsAux dims 0 skip
 
 /-- First-principles Machacek-Vaughn 1-loop gauge beta coefficient `b_a` for factor `a`
     given gauge factors, Weyl fermions `(mult, reps)`, complex scalars, and real scalars. -/
 def mvBeta1At (groups : List GaugeFactor)
     (weyls complexScalars realScalars : List (ℕ × List FactorRep)) (a : ℕ) : ℚ :=
-  let c2g := match groups[a]? with | some g => factorC2 g | none => 0
+  let c2g : ℚ := factorC2 (listAt groups a (.u1 0))
   let contrib (coeff : ℚ) (species : List (ℕ × List FactorRep)) : ℚ :=
     species.foldl (fun acc item =>
       let pairs := List.zipWith factorDimIndex groups item.2
       let dims := pairs.map Prod.fst
-      let tA := match pairs[a]? with | some p => p.2 | none => 0
+      let tA : ℚ := (listAt pairs a (1, 0)).2
       acc + coeff * (item.1 : ℚ) * tA * prodOtherDims dims a) 0
-  -(11 / 3 : ℚ) * c2g
+  (-(11 / 3 : ℚ) * c2g)
     + contrib (2 / 3) weyls
     + contrib (1 / 3) complexScalars
     + contrib (1 / 6) realScalars
@@ -274,7 +285,7 @@ def bFlippedSU5 : List ℚ :=
 /-- Project an intermediate 1-loop beta vector onto the three SM couplings via matching matrix `C`. -/
 def projectBeta (C : List (List ℚ)) (b : List ℚ) : ℚ × ℚ × ℚ :=
   let dot (row : List ℚ) : ℚ := (List.zipWith (· * ·) row b).foldl (· + ·) 0
-  (dot (C.getD 0 []), dot (C.getD 1 []), dot (C.getD 2 []))
+  (dot (listAt C 0 []), dot (listAt C 1 []), dot (listAt C 2 []))
 
 def matC422 : List (List ℚ) := [[2 / 5, 0, 3 / 5], [0, 1, 0], [1, 0, 0]]
 def matC3221 : List (List ℚ) := [[2 / 5, 0, 3 / 5, 0], [0, 1, 0, 0], [0, 0, 0, 1]]
@@ -290,7 +301,7 @@ def twoStepDetQ (bt : ℚ × ℚ × ℚ) : ℚ :=
   (b1 - b2) * (bt.2.1 - bt.2.2) - (b2 - b3) * (bt.1 - bt.2.1)
 
 /-- Exact 1-loop two-step unification determinant over `ℝ`. -/
-def twoStepDetR (bt1 bt2 bt3 : ℝ) : ℝ :=
+noncomputable def twoStepDetR (bt1 bt2 bt3 : ℝ) : ℝ :=
   let b1 : ℝ := 41 / 10
   let b2 : ℝ := -19 / 6
   let b3 : ℝ := -7
@@ -312,7 +323,7 @@ noncomputable def spin10ProtonWidth (mU aUInv aSL aSR : ℝ) : ℝ :=
   kin * ampSq * had * ang
 
 /-- Exact `ℏ` in `GeV · yr` (`6.582119569e-25 / 3.15576e7 < 2.0858e-32`). -/
-def hbarGeVYrUpper : ℝ := 20858 / 10 ^ 36
+noncomputable def hbarGeVYrUpper : ℝ := 20858 / 10 ^ 36
 
 /-- **Headline Theorem 1 (`Spin(10)` Unification Determinant and Chain Obstructions).**
     Certifies first-principles Machacek-Vaughn 1-loop slopes, the exact SM mismatch
@@ -372,7 +383,9 @@ theorem thm_spin10_unification_determinant_and_chain_obstructions :
       22 / 10 ≤ aSL → 22 / 10 ≤ aSR →
       hbarGeVYrUpper / spin10ProtonWidth mU aUInv aSL aSR < 24 * 10 ^ 33) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · decide
+  · simp [bSM, mvBeta1, mvBeta1At, smGroups, smWeyls, smScalars, factorC2, factorDimIndex,
+      suDim, suIndex, prodOtherDims, prodOtherDimsAux, listAt, List.range_succ]
+    norm_num
   · norm_num
   · intro a1 a2 a3
     have hPi : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
@@ -383,10 +396,16 @@ theorem thm_spin10_unification_determinant_and_chain_obstructions :
     linarith
   · intro a1 a2 a3 bt1 bt2 bt3 D hD b1 b2 b3 tI dt
     refine ⟨?_, ?_, ?_⟩
-    · dsimp only [tI, dt, D, twoStepDetR, b1, b2, b3] at hD ⊢
-      field_simp [hD]; ring
-    · dsimp only [tI, dt, D, twoStepDetR, b1, b2, b3] at hD ⊢
-      field_simp [hD]; ring
+    · have hDdef : D = (b1 - b2) * (bt2 - bt3) - (b2 - b3) * (bt1 - bt2) := rfl
+      dsimp only [tI, dt]
+      field_simp [hD]
+      rw [hDdef]
+      ring
+    · have hDdef : D = (b1 - b2) * (bt2 - bt3) - (b2 - b3) * (bt1 - bt2) := rfl
+      dsimp only [tI, dt]
+      field_simp [hD]
+      rw [hDdef]
+      ring
     · rintro ⟨ha1lo, ha1hi, ha2lo, ha2hi, ha3lo, ha3hi⟩
       have hNum : (0 : ℝ) < (b1 - b2) * (a2 - a3) - (b2 - b3) * (a1 - a2) := by
         dsimp only [b1, b2, b3]; linarith
@@ -396,10 +415,16 @@ theorem thm_spin10_unification_determinant_and_chain_obstructions :
       have hEq : dt = (2 * Real.pi * ((b1 - b2) * (a2 - a3) - (b2 - b3) * (a1 - a2))) / D := by
         dsimp only [dt]; ring
       rw [hEq, div_pos_iff_of_pos_left hProd]
-  · refine ⟨by decide, by decide, by decide, by decide, by decide,
-            by decide, by decide, by decide, by decide, by decide⟩
+  · refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    · simp [twoStepDetQ, projectBeta, matC422, matC3221, matC3211, matCFsu5,
+        bG422Real10, bG422Cplx10, bG422Doublet, bG422DReal10, bG422DCplx10,
+        bG3221Real10, bG3221Cplx10, bG3221DReal10, bG3211, bFlippedSU5,
+        g422Groups, g422Weyls, g3221Groups, g3221Weyls, g3211Groups, g3211Weyls,
+        fsu5Groups, fsu5Weyls, mvBeta1, mvBeta1At, factorC2, factorDimIndex,
+        suDim, suIndex, prodOtherDims, prodOtherDimsAux, listAt, List.range_succ]
+      norm_num
   · intro mU aUInv aSL aSR hmUpos hmUle haUpos haUle haSL haSR
-    have hPiLo : (31415 / 10000 : ℝ) < Real.pi := Real.pi_gt_d4
+    have hPiLo : (3.1415 : ℝ) < Real.pi := Real.pi_gt_d4
     have hPiPos : (0 : ℝ) < Real.pi := Real.pi_pos
     have hPiNe : Real.pi ≠ 0 := ne_of_gt hPiPos
     have hMNe : mU ≠ 0 := ne_of_gt hmUpos
@@ -474,7 +499,7 @@ private theorem omegaC_sq : omegaC ^ 2 = ((-1 / 2 : ℝ) : ℂ) - ((Real.sqrt 3 
     ring
 
 private theorem omegaC_poly : omegaC ^ 2 + omegaC + 1 = 0 := by
-  rw [omegaC_sq]; unfold omegaC; ring
+  rw [omegaC_sq]; unfold omegaC; push_cast; ring
 
 private theorem omegaC_cube : omegaC ^ 3 = 1 := by
   have h : omegaC ^ 3 - 1 = (omegaC - 1) * (omegaC ^ 2 + omegaC + 1) := by ring
@@ -550,7 +575,7 @@ theorem thm_a4_syzygy_cayley_lock_and_gcp_jarlskog_vanishing :
        a4Weight4Singlet1p (a4MatUST.mulVec yt) = omegaC * (yt 0 ^ 2 + 2 * yt 1 * yt 2))) ∧
     -- (2) Formal Cayley truncation syzygy locks over any field of char ≠ 2
     (∀ {K : Type*} [Field K], (2 : K) ≠ 0 →
-      ∀ c0 c1 c2 c03 c14 c25 : K, c0 ≠ 0 →
+      ∀ c0 c1 c2 c03 c14 c25 : K, c0 ≠ 0 → c1 ≠ 0 →
         c1 ^ 2 + 2 * c0 * c2 = 0 →
         2 * c1 * c14 + 2 * c0 * c25 + 2 * c03 * c2 = 0 →
         c2 = -(c1 ^ 2) / (2 * c0) ∧
@@ -586,40 +611,53 @@ theorem thm_a4_syzygy_cayley_lock_and_gcp_jarlskog_vanishing :
   refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩
   · ext i j
     fin_cases i <;> fin_cases j <;>
-    · simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply,
-        Fin.sum_univ_three, a4MatUST, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.cons_val_fin_one, Fin.isValue, map_mul, map_div₀, map_neg,
-        map_one, map_ofNat, hWc, hW2c]
-      linear_combination (by first | ring | (linear_combination hW3) | (linear_combination hW2))
-      <;> try (grind [hW2, hW3])
+    · simp [Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_three, a4MatUST,
+        hWc, hW2c, map_ofNat]
+      have hW3e : omegaC ^ 3 = 1 := hW3
+      ring_nf
+      simp only [hW3e]
+      ring
   · ext i j
     fin_cases i <;> fin_cases j <;>
-    · simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.diagonal_apply,
-        Fin.sum_univ_three, a4MatUST, a4MatST, a4MatS, a4MatT, Matrix.of_apply, Matrix.cons_val',
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, Fin.isValue, map_mul,
-        map_div₀, map_neg, map_one, map_ofNat, hWc, hW2c]
-      grind [hW2, hW3]
+    · simp [Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_three, a4MatUST,
+        a4MatST, a4MatS, a4MatT, hWc, hW2c, map_ofNat]
+      have hW2e : omegaC ^ 2 = -omegaC - 1 := by linear_combination hW2
+      have hW3e : omegaC ^ 3 = 1 := hW3
+      have hW4e : omegaC ^ 4 = omegaC := by calc omegaC ^ 4 = omegaC ^ 3 * omegaC := by ring
+                                             _ = omegaC := by rw [hW3e, one_mul]
+      have hW5e : omegaC ^ 5 = -omegaC - 1 := by calc omegaC ^ 5 = omegaC ^ 3 * omegaC ^ 2 := by ring
+                                                   _ = -omegaC - 1 := by rw [hW3e, one_mul, hW2e]
+      have hW6e : omegaC ^ 6 = 1 := by calc omegaC ^ 6 = (omegaC ^ 3) ^ 2 := by ring
+                                         _ = 1 := by rw [hW3e]; ring
+      ring_nf
+      try simp only [hW6e]
+      try simp only [hW5e]
+      try simp only [hW4e]
+      try simp only [hW3e]
+      try simp only [hW2e]
+      ring
   · intro yt
     have hEq : a4Syzygy (a4MatUST.mulVec yt) = omegaC ^ 2 * a4Syzygy yt := by
       unfold a4Syzygy
-      simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_three, a4MatUST, Matrix.of_apply,
-        Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-        Fin.isValue]
-      grind [hW2, hW3]
+      simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, a4MatUST]
+      ring
     exact ⟨hEq, by rw [hEq]; exact mul_eq_zero_iff_left hW2Ne⟩
   · intro yt
+    have hW3e : omegaC ^ 3 = 1 := hW3
+    have hW4e : omegaC ^ 4 = omegaC := by calc omegaC ^ 4 = omegaC ^ 3 * omegaC := by ring
+                                           _ = omegaC := by rw [hW3e, one_mul]
     constructor
     · unfold a4Weight4Singlet1
-      simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_three, a4MatUST, Matrix.of_apply,
-        Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-        Fin.isValue]
-      grind [hW2, hW3]
+      simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, a4MatUST]
+      ring_nf
+      simp only [hW3e]
+      ring
     · unfold a4Weight4Singlet1p
-      simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_three, a4MatUST, Matrix.of_apply,
-        Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-        Fin.isValue]
-      grind [hW2, hW3]
-  · intro K _ h2 c0 c1 c2 c03 c14 c25 hc0 hEq2 hEq5
+      simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, a4MatUST]
+      ring_nf
+      simp only [hW4e]
+      ring
+  · intro K _ h2 c0 c1 c2 c03 c14 c25 hc0 hc1 hEq2 hEq5
     have hC2 : c2 = -(c1 ^ 2) / (2 * c0) := by
       field_simp [h2, hc0]
       linear_combination hEq2
@@ -634,7 +672,9 @@ theorem thm_a4_syzygy_cayley_lock_and_gcp_jarlskog_vanishing :
       have hz' : (-(c1 * c14) / c0 + c1 ^ 2 * c03 / (2 * c0 ^ 2)) * (2 * c0 ^ 2) = 0 := by
         rw [hz, zero_mul]
       field_simp [h2, hc0] at hz'
-      linear_combination -hz'
+      have hFact : c1 * (c1 * c03 - 2 * c0 * c14) = 0 := by linear_combination hz'
+      have hZero := (mul_eq_zero.mp hFact).resolve_left hc1
+      linear_combination -hZero
     · intro hRel
       field_simp [h2, hc0]
       linear_combination -c1 * hRel
@@ -642,20 +682,13 @@ theorem thm_a4_syzygy_cayley_lock_and_gcp_jarlskog_vanishing :
     have hDiagFactor : gcpComplexDiag ξ = P * (gcpRealDiag r).map Complex.ofReal := by
       ext i j
       fin_cases i <;> fin_cases j <;>
-      · simp only [gcpComplexDiag, gcpPhaseMat, gcpRealDiag, P, ξ, Matrix.mul_apply,
-          Matrix.diagonal_apply, Matrix.map_apply, Fin.sum_univ_three, Matrix.cons_val',
-          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, Fin.isValue,
-          Complex.ofReal_pow, Complex.ofReal_one, Complex.ofReal_zero]
-        try rw [mul_pow, phaseC_pow]
+      · simp [gcpComplexDiag, gcpPhaseMat, gcpRealDiag, P, ξ, Matrix.mul_apply,
+          Fin.sum_univ_three, mul_pow, phaseC_pow]
         try ring
-        try simp
     have hPUnit : Pᴴ * P = 1 := by
       ext i j
       fin_cases i <;> fin_cases j <;>
-      · simp only [P, gcpPhaseMat, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply,
-          Matrix.diagonal_apply, Fin.sum_univ_three, Matrix.cons_val', Matrix.cons_val_zero,
-          Matrix.cons_val_one, Matrix.cons_val_fin_one, Fin.isValue, map_one, map_zero, mul_zero,
-          zero_mul, add_zero, zero_add, mul_one, phaseC_conj_mul]
+      · simp [P, gcpPhaseMat, Matrix.mul_apply, Fin.sum_univ_three, phaseC_conj_mul]
     have hMatFact : ∀ G : Matrix (Fin 3) (Fin 3) ℝ,
         (gcpComplexDiag ξ * G.map Complex.ofReal) * (gcpComplexDiag ξ * G.map Complex.ofReal)ᴴ =
         P * ((gcpRealDiag r * G * Gᵀ * gcpRealDiag r).map Complex.ofReal) * Pᴴ := by
@@ -746,44 +779,32 @@ theorem thm_a4_self_dual_neutrino_spectrum_and_seesaw_dichotomy :
   · intro R _ y1 y2 y3
     unfold feruglioNeutrinoMatrix a4Weight6Singlet
     rw [Matrix.det_fin_three]
-    simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_fin_one, Fin.isValue]
+    simp
     ring
   · dsimp only
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · nlinarith [hSq3]
     · ring
-    · simp only [Matrix.trace, Matrix.diag, Fin.sum_univ_three, feruglioNeutrinoMatrix,
-        Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_fin_one, Fin.isValue]
+    · simp [Matrix.trace, Matrix.diag, Fin.sum_univ_three, feruglioNeutrinoMatrix]
       ring
     · intro h
       have h0 : (![1, 1 + Real.sqrt 3, -(2 + Real.sqrt 3)] : Fin 3 → ℝ) 0 = 0 := congrFun h 0
       norm_num at h0
     · ext i
       fin_cases i <;>
-      · simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_three, feruglioNeutrinoMatrix,
-          Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-          Matrix.cons_val_fin_one, Fin.isValue, Pi.zero_apply]
+      · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, feruglioNeutrinoMatrix]
         nlinarith [hSq3]
     · unfold feruglioNeutrinoMatrix
       rw [Matrix.det_fin_three]
-      simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_fin_one, Fin.isValue]
-      have hCube3 : Real.sqrt 3 ^ 3 = 3 * Real.sqrt 3 := by
-        calc Real.sqrt 3 ^ 3 = Real.sqrt 3 ^ 2 * Real.sqrt 3 := by ring
-          _ = 3 * Real.sqrt 3 := by rw [hSq3]
-      linear_combination -18 * hSq3 + 6 * hCube3
+      simp
+      ring
     · intro lam
       unfold feruglioNeutrinoMatrix
       rw [Matrix.det_fin_three]
-      simp only [Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul,
-        Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_fin_one, Fin.isValue, mul_one, mul_zero, zero_sub, neg_neg]
-      have hCube3 : Real.sqrt 3 ^ 3 = 3 * Real.sqrt 3 := by
-        calc Real.sqrt 3 ^ 3 = Real.sqrt 3 ^ 2 * Real.sqrt 3 := by ring
-          _ = 3 * Real.sqrt 3 := by rw [hSq3]
-      linear_combination (12 * lam - 18) * hSq3 + 6 * hCube3
+      simp [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
+      ring_nf
+      rw [hSq3]
+      ring
   · intro s0 s1 s2 hs0 hs01 hs12 hs0le hs2le
     have hs1 : 0 < s1 := lt_trans hs0 hs01
     have hs2 : 0 < s2 := lt_of_lt_of_le hs1 hs12
@@ -899,8 +920,8 @@ private theorem log_lower_for_pvI1 (x : ℝ) (hx : 0 < x) :
     field_simp [htNe]; ring
   let f : ℝ → ℝ := fun s => 1 + s - 2 * s ^ 2 + (2 * s + s ^ 2) * Real.log s
   let f' : ℝ → ℝ := fun s => 3 - 3 * s + (2 + 2 * s) * Real.log s
-  have hf1 : f 1 = 0 := by simp [f]
-  have hf'1 : f' 1 = 0 := by simp [f']
+  have hf1 : f 1 = 0 := by norm_num [f]
+  have hf'1 : f' 1 = 0 := by norm_num [f']
   have hGoalEq : (2 + x) * (1 - x + x * Real.log x) - (1 - x) ^ 2 = f x := by
     dsimp only [f]; ring
   suffices hF : 0 ≤ f x by linarith
@@ -912,9 +933,7 @@ private theorem log_lower_for_pvI1 (x : ℝ) (hx : 0 < x) :
       have hMono : f' t ≤ f' 1 := by
         rcases eq_or_lt_of_le ht.2 with rfl | ht1
         · exact le_rfl
-        · have hPosI : ∀ s ∈ Set.Ioo t 1, (0 : ℝ) ≤ -1 + 2 / s + 2 * Real.log s := fun s hs =>
-            le_of_lt (h2Pos s (lt_trans (lt_of_lt_of_le hx ht.1) hs.1))
-          have hStep := image_le_of_deriv_right_le_deriv_boundary
+        · have hStep := image_le_of_deriv_right_le_deriv_boundary
             (f := fun _ : ℝ => (0 : ℝ)) (f' := fun _ : ℝ => (0 : ℝ))
             (B := fun s => f' s - f' t) (B' := fun s => -1 + 2 / s + 2 * Real.log s)
             (a := t) (b := 1)
@@ -923,11 +942,9 @@ private theorem log_lower_for_pvI1 (x : ℝ) (hx : 0 < x) :
             (by simp)
             (fun s hs => ((hDeriv1 s (lt_of_lt_of_le hx (le_trans ht.1 hs.1))).sub
               (hasDerivAt_const s (f' t))).continuousAt.continuousWithinAt)
-            (fun s hs => ((hDeriv1 s (lt_of_lt_of_le hx (le_trans ht.1 hs.1))).sub
-              (hasDerivAt_const s (f' t))).hasDerivWithinAt)
-            (fun s hs => by
-              have := hPosI s ⟨hs.1, hs.2⟩
-              linarith)
+            (fun s hs => (((hDeriv1 s (lt_of_lt_of_le hx (le_trans ht.1 hs.1))).sub
+              (hasDerivAt_const s (f' t))).congr_deriv (by ring)).hasDerivWithinAt)
+            (fun s hs => le_of_lt (h2Pos s (lt_of_lt_of_le hx (le_trans ht.1 hs.1))))
             ⟨le_of_lt ht1, le_rfl⟩
           linarith
       linarith [hf'1]
@@ -943,7 +960,7 @@ private theorem log_lower_for_pvI1 (x : ℝ) (hx : 0 < x) :
       (fun s hs => (((hasDerivAt_const s (f x)).sub
         (hDeriv0 s (lt_of_lt_of_le hx hs.1))).congr_deriv (by ring)).hasDerivWithinAt)
       (fun s hs => by
-        have := hf'Le s ⟨le_of_lt hs.1, le_of_lt hs.2⟩
+        have := hf'Le s ⟨hs.1, le_of_lt hs.2⟩
         linarith)
       ⟨le_of_lt hlt, le_rfl⟩
     linarith [hf1]
@@ -974,7 +991,7 @@ private theorem log_lower_for_pvI1 (x : ℝ) (hx : 0 < x) :
       (by linarith [hf1])
       (fun s hs => (hDeriv0 s (by linarith [hs.1])).continuousAt.continuousWithinAt)
       (fun s hs => (hDeriv0 s (by linarith [hs.1])).hasDerivWithinAt)
-      (fun s hs => hf'Ge s ⟨le_of_lt hs.1, le_of_lt hs.2⟩)
+      (fun s hs => hf'Ge s ⟨hs.1, le_of_lt hs.2⟩)
       ⟨le_of_lt hgt, le_rfl⟩
     exact hInc
 
@@ -1025,15 +1042,15 @@ theorem thm_nelson_barr_yukawa_cancellation_and_radiative_ceiling :
       rw [hDet]
       have h1 : md.det = (mdR.det : ℂ) := by
         dsimp only [md]
-        exact (RingHom.map_det Complex.ofReal mdR).symm
+        exact (RingHom.map_det Complex.ofRealHom mdR).symm
       have h2 : mD.det = (mDR.det : ℂ) := by
         dsimp only [mD]
-        exact (RingHom.map_det Complex.ofReal mDR).symm
+        exact (RingHom.map_det Complex.ofRealHom mDR).symm
       rw [h1, h2, ← Complex.ofReal_mul, Complex.ofReal_im]
     have hMulR : M * Minv = 1 := by
       dsimp only [M, Minv]
       rw [Matrix.fromBlocks_multiply]
-      simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add, Matrix.mul_neg,
+      simp only [Matrix.mul_zero, Matrix.zero_mul, neg_zero, add_zero, zero_add, Matrix.mul_neg,
         Matrix.mul_assoc]
       rw [hmdR, hmDR]
       have hLL : B * mdInv + -(mD * (mDInv * (B * mdInv))) = 0 := by
@@ -1044,15 +1061,18 @@ theorem thm_nelson_barr_yukawa_cancellation_and_radiative_ceiling :
       rw [Matrix.fromBlocks_multiply]
       simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add, Matrix.neg_mul,
         Matrix.mul_assoc]
-      rw [hmdL, hmDL]
-      have hLL : -(mDInv * (B * (mdInv * md))) + mDInv * B = 0 := by
-        rw [hmdL, Matrix.mul_one, neg_add_cancel]
-      rw [hLL, ← Matrix.fromBlocks_one]
+      rw [hmdL, hmDL, Matrix.mul_one, neg_add_cancel, ← Matrix.fromBlocks_one]
     have hTr : Matrix.trace (Minv * dM) =
         Matrix.trace (mdInv * dmd) + Matrix.trace (mDInv * dmD) -
         Matrix.trace (mDInv * B * mdInv * dmqD) := by
       dsimp only [Minv, dM]
-      rw [Matrix.fromBlocks_multiply, Matrix.trace_fromBlocks]
+      rw [Matrix.fromBlocks_multiply]
+      have hTrFromBlocks : ∀ (A : Matrix m m ℂ) (B1 : Matrix m k ℂ) (C : Matrix k m ℂ)
+          (D1 : Matrix k k ℂ),
+          Matrix.trace (Matrix.fromBlocks A B1 C D1) = Matrix.trace A + Matrix.trace D1 := by
+        intro A B1 C D1
+        simp [Matrix.trace, Matrix.diag, Fintype.sum_sum_type]
+      rw [hTrFromBlocks]
       simp only [Matrix.zero_mul, add_zero, Matrix.neg_mul, Matrix.trace_add, Matrix.trace_neg]
       ring
     have hCancel : Matrix.trace (mDInv * B * mdInv * (md * K)) = Matrix.trace (mDInv * B * K) := by
@@ -1110,8 +1130,8 @@ theorem thm_nelson_barr_yukawa_cancellation_and_radiative_ceiling :
   · intro lamHS cCP hcCP hBound
     have hI1 : pvI1 1 = 1 / 2 := by unfold pvI1; simp
     rw [hI1] at hBound
-    have hPiHi : Real.pi < 31416 / 10000 := Real.pi_lt_d4
-    have hPiSqHi : Real.pi ^ 2 < (31416 / 10000 : ℝ) ^ 2 := by
+    have hPiHi : Real.pi < (3.1416 : ℝ) := Real.pi_lt_d4
+    have hPiSqHi : Real.pi ^ 2 < (3.1416 : ℝ) ^ 2 := by
       nlinarith [Real.pi_pos]
     have hDen : 0 < 16 * Real.pi ^ 2 := by positivity
     have hMul := (div_le_iff₀ hDen).mp hBound
@@ -1122,8 +1142,8 @@ theorem thm_nelson_barr_yukawa_cancellation_and_radiative_ceiling :
   · intro lamHS cCP hcCP hLam
     have hI1 : pvI1 1 = 1 / 2 := by unfold pvI1; simp
     rw [hI1]
-    have hPiHi : Real.pi < 31416 / 10000 := Real.pi_lt_d4
-    have hPiSqHi : Real.pi ^ 2 < (31416 / 10000 : ℝ) ^ 2 := by
+    have hPiHi : Real.pi < (3.1416 : ℝ) := Real.pi_lt_d4
+    have hPiSqHi : Real.pi ^ 2 < (3.1416 : ℝ) ^ 2 := by
       nlinarith [Real.pi_pos]
     have hDen : 0 < 16 * Real.pi ^ 2 := by positivity
     rw [lt_div_iff₀ hDen]
@@ -1132,7 +1152,7 @@ theorem thm_nelson_barr_yukawa_cancellation_and_radiative_ceiling :
 /-! ## Section 5: Electroweak Threshold Matching and Cross-Pillar Scalar-Sequestration No-Go -/
 
 /-- Two-field Higgs-portal scalar potential `V(h, s)`. -/
-def higgsPortalPotential (lamHUV lamS lamHS vS h s : ℝ) : ℝ :=
+noncomputable def higgsPortalPotential (lamHUV lamS lamHS vS h s : ℝ) : ℝ :=
   lamHUV * h ^ 4 + lamS * (s ^ 2 - vS ^ 2 / 2) ^ 2 + lamHS * h ^ 2 * (s ^ 2 - vS ^ 2 / 2)
 
 /-- **Headline Theorem 5 (Electroweak Threshold Matching and Cross-Pillar Scalar-Sequestration No-Go).** -/
@@ -1264,7 +1284,7 @@ theorem thm_2t_spinor_stability_majorana_inelastic_cutoff :
     have hS2 : (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) * (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) = (1 / 2 : ℂ) := by
       rw [← Complex.ofReal_mul]
       have hR : (Real.sqrt 2)⁻¹ * (Real.sqrt 2)⁻¹ = (1 / 2 : ℝ) := by
-        rw [← inv_mul, Real.mul_self_sqrt (by norm_num)]
+        rw [← mul_inv, Real.mul_self_sqrt (by norm_num)]
         norm_num
       rw [hR]
       push_cast

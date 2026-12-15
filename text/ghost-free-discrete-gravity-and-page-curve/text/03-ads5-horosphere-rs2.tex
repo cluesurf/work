@@ -1,0 +1,173 @@
+\section{Discrete \texorpdfstring{$\AdS_5$}{AdS5} Horosphere Graviton Localization}\label{sec:rs2}
+
+A complementary ghost-free pathway to four-dimensional gravity localizes a normalizable massless spin-$2$ zero mode on a four-dimensional ultraviolet brane bounding a warped five-dimensional anti-de~Sitter throat~\cite{randall1999,garriga2000}. On discrete hyperbolic complexes whose radial slices are horospheres separated by proper spacing $\ell > 0$ in curvature radius $L > 0$, the discrete warp factor is $q = e^{-\ell / L} \in (0, 1)$. Here we establish rigorously that the resulting discrete transverse-traceless Sturm--Liouville operator is strictly free of ghosts and tachyons, admits an exact closed-form normalizable zero mode, obeys a sharp Miclo--Muckenhoupt weighted-Hardy Kaluza--Klein mass gap on every finite-depth cusp~\cite{miclo1999}, and scales cleanly onto the gapless continuum Bessel spectrum as the throat depth tends to infinity.
+
+\subsection{Generalized Weighted Sturm--Liouville Operator and Hardy Gap}
+
+On discrete horosphere layers $n \in \{0, 1, \dots, N\}$, define the layer kinetic weights and inter-layer conductances
+\begin{equation}\label{eq:rs2-weights}
+w_n = \ell q^{2n} > 0, \qquad c_n = \frac{q^{4n+2}}{\ell} > 0,
+\end{equation}
+together with the bulk energy quadratic form and four-dimensional brane inner-product norm
+\begin{equation}\label{eq:rs2-forms}
+\mathcal{E}_N(h) = \sum_{n=0}^{N-1} c_n (h_{n+1} - h_n)^2, \qquad \mathcal{M}_N(h) = \sum_{n=0}^{N} w_n h_n^2.
+\end{equation}
+Stationary variations of the Rayleigh quotient $\mathcal{E}_N(h)/\mathcal{M}_N(h)$ yield the discrete Neumann Sturm--Liouville eigenvalue problem for transverse-traceless spin-$2$ fluctuations of four-dimensional mass squared $m^2$.
+
+\begin{theorem}[Discrete $\AdS_5$ Horosphere Localization and Weighted-Hardy Gap]\label{thm:rs2-hardy}
+Let $L, \ell > 0$ and $q = e^{-\ell/L} \in (0, 1)$. Then:
+\begin{enumerate}
+\item For every $N \in \mathbb{N}$ and every profile $h : \{0, \dots, N\} \to \mathbb{R}$, $\mathcal{E}_N(h) \ge 0$ and $\mathcal{M}_N(h) \ge 0$, with $\mathcal{E}_N(h) = 0$ if and only if $h$ is constant across all layers $0 \le n \le N$. In particular, every Kaluza--Klein eigenvalue satisfies $m^2 \ge 0$.
+\item The constant massless graviton mode $h^{(0)}_n = 1$ has exact finite norm
+\begin{equation}\label{eq:rs2-zero-norm}
+\mathcal{M}_N(1) = \ell \frac{1 - q^{2(N+1)}}{1 - q^2}, \qquad \lim_{N \to \infty} \mathcal{M}_N(1) = \frac{\ell}{1 - q^2} < \infty,
+\end{equation}
+and recovers the continuum Randall--Sundrum-II zero-mode norm in the fine-slice limit,
+\begin{equation}\label{eq:rs2-cont-limit}
+\lim_{\ell \to 0^+} \frac{\ell}{1 - e^{-2\ell/L}} = \frac{L}{2}.
+\end{equation}
+\item For every finite cusp depth $N \ge 1$ and every mode $h$ orthogonal to the zero mode ($\sum_{n=0}^N w_n h_n = 0$), the discrete weighted Hardy--Poincar{\'e} inequality gives the explicit positive Kaluza--Klein mass-squared lower bound
+\begin{equation}\label{eq:rs2-hardy-lb}
+\mathcal{E}_N(h) \ge \frac{1}{4 B_N} \mathcal{M}_N(h) \ge \frac{(1 - q^2)(1 - q^4)}{4 \ell^2}\, q^{2N - 2}\, \mathcal{M}_N(h),
+\end{equation}
+where the exact Hardy constant is
+\begin{equation}\label{eq:rs2-hardy-B}
+B_N = \max_{1 \le k \le N} \Biggl(\sum_{n=k}^N w_n\Biggr)\Biggl(\sum_{j=0}^{k-1} \frac{1}{c_j}\Biggr) \le \frac{\ell^2}{(1 - q^2)(1 - q^4) q^{2N - 2}}.
+\end{equation}
+\item Conversely, for every $N \ge 1$ there exists a nonzero mode $h \perp_w 1$ satisfying the matching exponential upper bound
+\begin{equation}\label{eq:rs2-upper}
+\frac{\mathcal{E}_N(h)}{\mathcal{M}_N(h)} \le \frac{2}{\ell^2}\, q^{2N - 2},
+\end{equation}
+establishing that the infinite-throat limit $N \to \infty$ has a gapless non-negative Kaluza--Klein continuum starting at $m^2 = 0^+$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Positivity of $w_n$ and $c_n$ makes $\mathcal{E}_N$ and $\mathcal{M}_N$ sums of non-negative squares. Vanishing of $\mathcal{E}_N(h)$ forces $h_{n+1} = h_n$ for every $0 \le n < N$, hence constancy by induction. Summing the finite geometric series in $q^2$ yields~\eqref{eq:rs2-zero-norm}, and differentiating $1 - e^{-2\ell/L}$ at $\ell = 0$ gives~\eqref{eq:rs2-cont-limit}.
+
+To establish~\eqref{eq:rs2-hardy-lb}, observe first that whenever $\sum_{n=0}^N w_n h_n = 0$, shifting by the ultraviolet brane amplitude $h_0$ satisfies
+\[
+\sum_{n=0}^{N} w_n (h_n - h_0)^2 = \mathcal{M}_N(h) + h_0^2 \sum_{n=0}^{N} w_n \ge \mathcal{M}_N(h),
+\]
+which reduces the Neumann problem to the Dirichlet-at-$0$ vector $f_n = h_n - h_0$ ($f_0 = 0$) with zero loss of constant. Define cumulative resistances $R_k = \sum_{j=0}^{k-1} c_j^{-1}$, tail weights $T_k = \sum_{n=k}^N w_n$, and telescoping increments $\delta_j = \sqrt{R_{j+1}} - \sqrt{R_j} > 0$. Applying Cauchy--Schwarz to $f_n = \sum_{j=0}^{n-1}(f_{j+1} - f_j)$ gives
+\begin{equation}\label{eq:hardy-cs}
+f_n^2 \le \sqrt{R_n} \sum_{j=0}^{n-1} \frac{(f_{j+1} - f_j)^2}{\delta_j}, \qquad \frac{1}{\delta_j} = c_j\bigl(\sqrt{R_{j+1}} + \sqrt{R_j}\bigr) \le 2 c_j \sqrt{R_{j+1}}.
+\end{equation}
+Multiplying by $w_n$, summing over $1 \le n \le N$, exchanging the order of summation, and bounding each inner tail sum via $\sqrt{R_n} \le \sqrt{B_N / T_n}$ together with $(T_n - T_{n+1})/\sqrt{T_n} \le 2(\sqrt{T_n} - \sqrt{T_{n+1}})$ telescopes cleanly to
+\begin{equation}\label{eq:hardy-tail}
+\sum_{n=j+1}^{N} w_n \sqrt{R_n} \le 2 \sqrt{B_N T_{j+1}},
+\end{equation}
+so the coefficient of $c_j (f_{j+1} - f_j)^2$ is at most $4 \sqrt{B_N R_{j+1} T_{j+1}} \le 4 B_N$. Bounding the geometric sums in $T_k$ and $R_k$ yields~\eqref{eq:rs2-hardy-B} and~\eqref{eq:rs2-hardy-lb}. Finally, setting $h_N = 1$ and $h_n = -w_N / W_{N-1}$ for $n < N$ (where $W_{N-1} = \sum_{n=0}^{N-1} w_n \ge \ell \ge w_N$) satisfies $h \perp_w 1$ and produces the Rayleigh quotient
+\[
+\frac{\mathcal{E}_N(h)}{\mathcal{M}_N(h)} = \Bigl(1 + \frac{w_N}{W_{N-1}}\Bigr)\frac{c_{N-1}}{w_N} \le \frac{2}{\ell^2}\, q^{2N - 2},
+\]
+proving~\eqref{eq:rs2-upper}.
+\end{proof}
+
+Notice how clean the structural picture is: the exact same exponential warp factor $q = e^{-\ell/L}$ simultaneously guarantees a normalizable four-dimensional graviton zero mode on the ultraviolet brane and squeezes the first Kaluza--Klein mode exponentially like $q^N$ toward the bottom of a deep throat.
+
+\subsection{Spectral Verification and Brane Coupling Suppression}
+
+Diagonalizing the normalized symmetric operator $W^{-1/2} L W^{-1/2}$ via deterministic cyclic Jacobi rotations for $L = 1.0$, $\ell = 0.15$ ($q = 0.860708$) across cusp depths $N \in \{8, 12, 16, 20, 28, 36\}$ confirms the massless zero mode to $|m_0^2| \le 6.6 \times 10^{-16}$ and infinite-throat norm $\ell/(1 - q^2) = 0.578744$ (continuum $L/2 = 0.500000$). Table~\ref{tab:rs2-spectrum} and Figure~\ref{fig:rs2-spectrum} show the exact first Kaluza--Klein mass $m_1(N)$ sandwiched cleanly between the weighted-Hardy lower bound $1/\sqrt{4 B_N}$ and the orthogonalized upper bound across the entire sweep.
+
+\begin{table}[t]
+\centering
+\caption{Discrete $\AdS_5$ horosphere Randall--Sundrum-II graviton spectrum ($L = 1.0$, $\ell = 0.15$, $q = e^{-0.15} = 0.860708$) verifying the massless zero mode, Bessel $j_{1,1} q^N/L$ scaling, weighted-Hardy lower bounds, and orthogonalized upper bounds.}
+\label{tab:rs2-spectrum}
+\footnotesize
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+Depth $N$ & $|m_0^2|$ & Exact $m_1$ & Bessel $j_{1,1} q^N/L$ & Ratio & Hardy LB & Closed-Form LB & Upper Bnd. \\
+\midrule
+$8$ & $3.80 \times 10^{-16}$ & $1.247679$ & $1.154088$ & $1.08110$ & $0.695179$ & $0.398888$ & $3.299245$ \\
+$12$ & $6.59 \times 10^{-16}$ & $0.618038$ & $0.633377$ & $0.97578$ & $0.378909$ & $0.218914$ & $1.810664$ \\
+$16$ & $6.54 \times 10^{-16}$ & $0.327246$ & $0.347605$ & $0.94143$ & $0.207821$ & $0.120143$ & $0.993713$ \\
+$20$ & $6.36 \times 10^{-16}$ & $0.177478$ & $0.190769$ & $0.93033$ & $0.114048$ & $0.065936$ & $0.545361$ \\
+$28$ & $6.33 \times 10^{-16}$ & $0.053194$ & $0.057459$ & $0.92578$ & $0.034350$ & $0.019859$ & $0.164260$ \\
+$36$ & $6.32 \times 10^{-16}$ & $0.016014$ & $0.017306$ & $0.92535$ & $0.010346$ & $0.005982$ & $0.049474$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Across two orders of magnitude in mass scale, the ratio $m_1 / (j_{1,1} q^N / L)$ ($j_{1,1} \approx 3.831706$, the first positive zero of $J_1$) stabilizes at $0.9254$, reflecting the finite inter-horosphere spacing $\ell / L = 0.15$, while the exact Hardy lower bound $1/\sqrt{4 B_N}$ captures approximately $65\%$ of the true mass gap. At $N = 36$, measuring the normalized ultraviolet-brane coupling slope $(|h_j(0)|^2 / \Delta m)/(w_0 m_j)$ for modes $j = 1, 2, 3, 4$ yields $0.4394$, $0.4401$, $0.4440$, and $0.4389$, approaching the continuum transverse-traceless Randall--Sundrum-II slope $1/2$ and confirming linear-$m$ suppression of Kaluza--Klein modes on the brane.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  % Left panel: log10(m_1) vs depth N
+  \begin{scope}[xshift=0cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.1, ystep=0.65] (5.5, 3.25);
+    \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (5.8,0) node[right, font=\footnotesize] {Depth $N$};
+    \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (0,3.55) node[above, font=\footnotesize] {$\log_{10} m_1(N)$};
+    % X ticks: N from 8 to 36 mapped to [0.55, 4.95], x = 0.55 + (N - 8) * 4.4 / 28
+    \foreach \n/\x in {8/0.55, 16/1.807, 24/3.064, 32/4.321, 36/4.95} {
+      \draw[twZinc] (\x, 0) -- (\x, -0.08) node[below, font=\scriptsize] {\n};
+    }
+    % Y ticks: log10 from -2.5 to +0.8 -> map [-2.5, +0.8] to [0, 3.25] => y = (val + 2.5) * 3.25 / 3.3
+    \foreach \v/\y in {-2.5/0, -2.0/0.492, -1.5/0.985, -1.0/1.477, -0.5/1.970, 0.0/2.462, 0.5/2.955} {
+      \draw[twZinc] (0, \y) -- (-0.08, \y) node[left, font=\scriptsize] {\v};
+    }
+    % Upper trial bound: N=8: log10(3.299)=0.518 (y=2.973), N=16: log10(0.994)=-0.003 (y=2.459), N=28: log10(0.164)=-0.785 (y=1.689), N=36: log10(0.0495)=-1.306 (y=1.176)
+    \draw[twPink, thick, dashed] (0.55, 2.973) -- (1.179, 2.716) -- (1.807, 2.459) -- (2.436, 2.203) -- (3.693, 1.689) -- (4.95, 1.176);
+    % Exact m_1: N=8: 0.096 (y=2.557), N=12: -0.209 (y=2.256), N=16: -0.485 (y=1.984), N=20: -0.751 (y=1.723), N=28: -1.274 (y=1.207), N=36: -1.796 (y=0.694)
+    \draw[twBlue, very thick] (0.55, 2.557) -- (1.179, 2.256) -- (1.807, 1.984) -- (2.436, 1.723) -- (3.693, 1.207) -- (4.95, 0.694);
+    \foreach \x/\y in {0.55/2.557, 1.179/2.256, 1.807/1.984, 2.436/1.723, 3.693/1.207, 4.95/0.694} {
+      \fill[twBlue] (\x, \y) circle (1.6pt);
+    }
+    % Hardy LB: N=8: -0.158 (y=2.307), N=12: -0.421 (y=2.047), N=16: -0.682 (y=1.790), N=20: -0.943 (y=1.533), N=28: -1.464 (y=1.020), N=36: -1.985 (y=0.507)
+    \draw[twEmerald, thick] (0.55, 2.307) -- (1.179, 2.047) -- (1.807, 1.790) -- (2.436, 1.533) -- (3.693, 1.020) -- (4.95, 0.507);
+    % Algebraic LB: N=8: -0.399 (y=2.069), N=16: -0.920 (y=1.556), N=28: -1.702 (y=0.786), N=36: -2.223 (y=0.273)
+    \draw[twViolet, thick, dash dot] (0.55, 2.069) -- (1.179, 1.812) -- (1.807, 1.556) -- (2.436, 1.299) -- (3.693, 0.786) -- (4.95, 0.273);
+    % Legend strictly inside bottom left
+    \fill[white, opacity=0.92] (0.12, 0.12) rectangle (2.60, 1.44);
+    \draw[twZincRule] (0.12, 0.12) rectangle (2.60, 1.44);
+    \draw[twPink, thick, dashed] (0.22, 1.24) -- (0.64, 1.24);
+    \node[right, font=\scriptsize, twZincInk] at (0.68, 1.24) {Upper bound $\sqrt{2} q^{N-1}/\ell$};
+    \draw[twBlue, very thick] (0.22, 0.92) -- (0.64, 0.92);
+    \node[right, font=\scriptsize, twZincInk] at (0.68, 0.92) {Exact $m_1(N)$};
+    \draw[twEmerald, thick] (0.22, 0.60) -- (0.64, 0.60);
+    \node[right, font=\scriptsize, twZincInk] at (0.68, 0.60) {Hardy LB $1/\sqrt{4 B_N}$};
+    \draw[twViolet, thick, dash dot] (0.22, 0.28) -- (0.64, 0.28);
+    \node[right, font=\scriptsize, twZincInk] at (0.68, 0.28) {Closed-form LB};
+    \node[font=\footnotesize\bfseries, twZincInk] at (2.75, -0.55) {(a) Finite-Depth Kaluza--Klein Gap};
+  \end{scope}
+
+  % Right panel: UV-brane KK coupling density vs m_j at N=36
+  \begin{scope}[xshift=7.4cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.1, ystep=0.65] (5.5, 3.25);
+    \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (5.8,0) node[right, font=\footnotesize] {$m_j L$};
+    \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (0,3.55) node[above, font=\footnotesize] {$(|h_j(0)|^2/\Delta m)/w_0$};
+    % X ticks: m_j from 0 to 0.08 -> x = m_j * 5.5 / 0.08
+    \foreach \m/\x in {0/0, 0.02/1.375, 0.04/2.75, 0.06/4.125, 0.08/5.5} {
+      \draw[twZinc] (\x, 0) -- (\x, -0.08) node[below, font=\scriptsize] {\m};
+    }
+    % Y ticks: 0 to 0.04 -> y = val * 3.25 / 0.04
+    \foreach \v/\y in {0/0, 0.01/0.8125, 0.02/1.625, 0.03/2.4375, 0.04/3.25} {
+      \draw[twZinc] (0, \y) -- (-0.08, \y) node[left, font=\scriptsize] {\v};
+    }
+    % Continuum RS-II line: y = 0.5 * m_j (at m=0.08, y=0.04 -> (5.5, 3.25))
+    \draw[twZinc, thick, dashed] (0, 0) -- (5.5, 3.25);
+    % Discrete N=36 data: (m_j, coup/w0) where w0 = 1.727905
+    % j=1: (0.01601, 0.007036) -> (1.101, 0.572)
+    % j=2: (0.02900, 0.012766) -> (1.994, 1.037)
+    % j=3: (0.04131, 0.018343) -> (2.840, 1.490)
+    % j=4: (0.05273, 0.023147) -> (3.625, 1.881)
+    % j=5: (0.06333, 0.026107) -> (4.354, 2.121)
+    % j=6: (0.07404, 0.029157) -> (5.090, 2.369)
+    \draw[twViolet, very thick] (1.101, 0.572) -- (1.994, 1.037) -- (2.840, 1.490) -- (3.625, 1.881) -- (4.354, 2.121) -- (5.090, 2.369);
+    \foreach \x/\y in {1.101/0.572, 1.994/1.037, 2.840/1.490, 3.625/1.881, 4.354/2.121, 5.090/2.369} {
+      \fill[twViolet] (\x, \y) circle (1.8pt);
+    }
+    % Legend strictly inside top left
+    \fill[white, opacity=0.92] (0.14, 2.28) rectangle (3.35, 3.16);
+    \draw[twZincRule] (0.14, 2.28) rectangle (3.35, 3.16);
+    \draw[twZinc, thick, dashed] (0.24, 2.92) -- (0.68, 2.92);
+    \node[right, font=\scriptsize, twZincInk] at (0.72, 2.92) {Continuum RS-II ($\tfrac{1}{2} L^2 m$)};
+    \draw[twViolet, very thick] (0.24, 2.54) -- (0.68, 2.54);
+    \node[right, font=\scriptsize, twZincInk] at (0.72, 2.54) {Discrete horosphere ($N=36$)};
+    \node[font=\footnotesize\bfseries, twZincInk] at (2.75, -0.55) {(b) UV-Brane KK Coupling Density};
+  \end{scope}
+\end{tikzpicture}
+\caption{Spectral verification of discrete $\AdS_5$ horosphere Randall--Sundrum-II gravity ($L = 1.0$, $\ell = 0.15$). Panel~(a) shows the exact first Kaluza--Klein mass $m_1(N)$ bounded tightly from below by the weighted-Hardy bound $1/\sqrt{4 B_N}$ and from above by the orthogonalized IR trial bound. Panel~(b) shows the normalized ultraviolet-brane coupling density for the lowest six modes at $N = 36$, reproducing linear-$m$ suppression near the continuum slope $1/2$.}
+\label{fig:rs2-spectrum}
+\end{figure}

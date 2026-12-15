@@ -1,0 +1,54 @@
+\section{Two-Loop Higgs Vacuum Stability and Scalar Sequestration}\label{sec:higgs}
+
+For current PDG 2024 central inputs ($m_t = 172.57 \pm 0.29\text{ GeV}$, $m_h = 125.20\text{ GeV}$, $\alpha_s(M_Z) = 0.1180 \pm 0.0009$)~\cite{pdg2024}, the Standard Model Higgs quartic coupling $\lambda_H(\mu)$ turns negative around $\mu_{\mathrm{inst}} \sim 10^{10}\text{ GeV}$, rendering the electroweak vacuum metastable~\cite{buttazzo2013}. In non-supersymmetric $\Spin(10)$, a heavy intermediate scalar $S$ acquiring a vacuum expectation value $v_S \sim M_I$ below $\mu_{\mathrm{inst}}$ couples to the Standard Model Higgs through $V(h, s) = \lambda_H^{\mathrm{UV}} h^4 + \lambda_S (s^2 - v_S^2 / 2)^2 + \lambda_{HS} h^2 (s^2 - v_S^2 / 2)$ and induces a tree-level threshold shift $\Delta\lambda_H = \lambda_{HS}^2 / (4\lambda_S)$ upon integrating out the radial mode~\cite{eliasmiro2012}. Combining this exact threshold matching with Theorem~\ref{thm:nelson-barr} yields a sharp cross-pillar obstruction.
+
+\needspace{5\baselineskip}
+\begin{theorem}[Higgs Threshold Matching and Scalar-Sequestration Incompatibility]\label{thm:higgs}
+Consider real quartic couplings $\lambda_H^{\mathrm{UV}}, \lambda_S, \lambda_{HS} \in \mathbb{R}$ with $\lambda_S > 0$ and the two-field scalar potential $V(h, s)$ above.
+\begin{enumerate}
+\item \emph{Exact completing-the-square matching.} For all $h, s, v_S \in \mathbb{R}$, setting $\Delta\lambda_H = \lambda_{HS}^2 / (4\lambda_S) \ge 0$ and $\lambda_H^{\mathrm{IR}} = \lambda_H^{\mathrm{UV}} - \Delta\lambda_H$, one has the exact algebraic identity
+\[
+V(h, s) = \lambda_H^{\mathrm{IR}} h^4 + \lambda_S \left(s^2 - \frac{v_S^2}{2} + \frac{\lambda_{HS}}{2\lambda_S} h^2\right)^{\!2}.
+\]
+Consequently $V(h, s) \ge \lambda_H^{\mathrm{IR}} h^4$ everywhere, the matching jump is strictly nonnegative ($\lambda_H^{\mathrm{UV}} = \lambda_H^{\mathrm{IR}} + \Delta\lambda_H$), and $V(h, s) \ge 0$ globally whenever $\lambda_H^{\mathrm{IR}} \ge 0$.
+\item \emph{Cross-pillar scalar-sequestration no-go.} No single scalar field $S = \Sigma$ can simultaneously satisfy the Nelson--Barr one-loop portal ceiling $|\lambda_{H\Sigma}| \le 10^{-7}$, perturbative vacuum boundedness $\lambda_\Sigma \ge 10^{-4}$, and an electroweak stabilization jump $\Delta\lambda_H = \lambda_{H\Sigma}^2 / (4\lambda_\Sigma) \ge 10^{-2}$ (since $\lambda_{H\Sigma}^2 \le 10^{-14}$ contradicts $\lambda_{H\Sigma}^2 \ge 4 \times 10^{-6}$ by a factor of $4 \times 10^8$).
+\item \emph{Quantitative eleven-order-of-magnitude gap.} At the $G_{3221}$ threshold requirement $\Delta\lambda_H \ge 0.01376$, the benchmark Nelson--Barr ceiling $|\lambda_{H\Sigma}| \le 7.37 \times 10^{-8}$, and $\lambda_\Sigma \ge 10^{-2}$, the maximum Nelson--Barr threshold shift obeys
+\[
+\Delta\lambda_H^{\mathrm{NB}} = \frac{\lambda_{H\Sigma}^2}{4\lambda_\Sigma} \le 1.36 \times 10^{-13},
+\qquad
+\frac{\Delta\lambda_H}{\Delta\lambda_H^{\mathrm{NB}}} > 10^{11}.
+\]
+Hence the vacuum-stabilizing intermediate Higgs $S$ (e.g.\ $\Delta_R$) and the CP-breaking Nelson--Barr mediator $\Sigma$ must be physically distinct fields.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows by expanding the square and dividing by $4\lambda_S > 0$. Parts~(2) and~(3) follow directly by squaring the upper bound on $|\lambda_{H\Sigma}|$ and comparing against $4\lambda_\Sigma \Delta\lambda_H$. All three parts are machine-checked in Lean~4.
+\end{proof}
+
+\subsection{Two-Loop Standard Model Quartic Running and Chain Selection}
+
+Implementing the exact two-loop Standard Model beta functions and top-pole matching of Buttazzo et al.~\cite{buttazzo2013} in our Rust verifier (2000-step fourth-order Runge--Kutta from $m_t$ to $M_{\mathrm{Pl}} = 1.22 \times 10^{19}\text{ GeV}$) gives the instability scales and minimal stabilizing jumps in Table~\ref{tab:higgs} (and plotted in Figure~\ref{fig:synthesis}(a) below).
+
+\begin{table}[htb]
+\centering
+\caption{Exact two-loop Standard Model Higgs quartic running ($\mu_{\mathrm{inst}}$, $\lambda_{\min}$, and $y_b(10^{10}\text{ GeV})$) across PDG 2024 uncertainties, together with the minimal positive threshold jump $\Delta\lambda_{H,\min}(M_I)$ restoring absolute stability to $M_{\mathrm{Pl}}$.}\label{tab:higgs}
+\scriptsize
+\setlength{\tabcolsep}{2.9pt}
+\begin{tabular}{@{}lcccc@{\hspace{0.7em}}lcc@{}}
+\toprule
+SM Input Set & $\log_{10}\mu_{\mathrm{inst}}$ & $\lambda_{\min}$ & $\lambda_H(M_{\mathrm{Pl}})$ & $y_b(10^{10})$ & Intermediate Threshold $M_I$ & $\Delta\lambda_{H,\min}$ & $|\lambda_{HS}|/\sqrt{\lambda_S}$ \\
+\midrule
+PDG 2024 central & $10.210$ & $-0.01272$ & $-0.01240$ & $0.00844$ & $M_I = 10^{8.000}\text{ GeV}$ (central) & $0.01340$ & $\ge 0.2316$ \\
+$m_t + 1\sigma$ ($172.86$) & $9.853$ & $-0.01463$ & $-0.01428$ & $0.00845$ & $G_{3221}$ real $10_H$ ($10^{8.992}$) & $0.01367$ & $\ge 0.2338$ \\
+$m_t - 1\sigma$ ($172.28$) & $10.615$ & $-0.01082$ & $-0.01052$ & $0.00844$ & $G_{3221}$ cplx $10_H$ ($10^{9.485}$) & $0.01376$ & $\ge 0.2346$ \\
+$m_t - 2\sigma$ ($171.99$) & $11.086$ & $-0.00892$ & $-0.00864$ & $0.00844$ & $M_I = 10^{10.000}\text{ GeV}$ (central) & $0.01382$ & $\ge 0.2351$ \\
+$\alpha_s + 1\sigma$ ($0.1189$) & $10.667$ & $-0.01037$ & $-0.01005$ & $0.00842$ & $G_{422}$ real $10_H$ (central) & Unstable & $M_I > \mu_{\mathrm{inst}}$ \\
+$\alpha_s - 1\sigma$ ($0.1171$) & $9.820$ & $-0.01509$ & $-0.01478$ & $0.00847$ & $G_{422}$ real $10_H$ ($m_t - 2\sigma$) & $0.00967$ & $\ge 0.1966$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:higgs} exposes an unexpected link back to Section~\ref{sec:spin10}. Both surviving Left--Right $G_{3221}$ scales ($10^{8.992}\text{ GeV}$ and $10^{9.485}\text{ GeV}$) lie comfortably below the central instability scale $\mu_{\mathrm{inst}} = 10^{10.210}\text{ GeV}$ and stabilize the electroweak vacuum cleanly with $|\lambda_{HS}| / \sqrt{\lambda_S} \ge 0.2346$. By contrast, both surviving Pati--Salam $G_{422}$ scales ($10^{10.986}\text{ GeV}$ and $10^{11.183}\text{ GeV}$) sit above $\mu_{\mathrm{inst}}$ at PDG central $m_t = 172.57\text{ GeV}$ and cannot stabilize the Higgs vacuum without either pushing $m_t$ down by $2\sigma$ ($171.99\text{ GeV}$) or introducing an additional scalar threshold below $10^{10.2}\text{ GeV}$. Meanwhile, the exact incompatibility gap at $G_{3221}$ is $0.01376 / (1.356 \times 10^{-13}) = 1.014 \times 10^{11}$, enforcing strict sector separation between $S$ and $\Sigma$.
+
+\FloatBarrier

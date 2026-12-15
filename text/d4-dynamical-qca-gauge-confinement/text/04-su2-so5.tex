@@ -1,0 +1,130 @@
+\section{Minimal Five-State $\SO(5)$ $\SU(2)$ QL-QCA and Odd-Plaquette Hermiticity}\label{sec:su2-so5}
+
+We now instantiate non-Abelian $\SU(2)$ gauge fields on $D_4$ triangular plaquettes using the minimal five-state $\SO(5)$ quantum-link representation~\cite{BrowerChandrasekharanWiese1999,Wiese2013}. Starting from four fermionic rishon modes $(c_{L,0}, c_{L,1}, c_{R,0}, c_{R,1})$ at half filling ($N_r = 2$, six states), the coupled singlet $|0\rangle = (|2,0\rangle - |0,2\rangle)/\sqrt{2}$ and the four $(1/2, 1/2)$ flux states $\{|1\rangle, |2\rangle, |3\rangle, |4\rangle\}$ form an exact five-dimensional invariant subspace under the left and right $\SU(2)$ generators and quantum-link operators, while the orthogonal singlet decouples identically.
+
+A critical structural subtlety arises when moving from even-sided $\mathbb{Z}^4$ square plaquettes to odd-sided $D_4$ triangular plaquettes. In the unphased real rishon construction $U_{ij}^{\mathrm{real}}$, pseudoreality of the $\SU(2)$ doublet introduces a minus sign under Hermitian conjugation, which squares to $+1$ around a four-link square but cubes to $-1$ around a three-link triangle, annihilating the standard Hermitian plaquette sum identically. Canonical $i$-phasing resolves this dichotomy completely.
+
+\begin{theorem}[Minimal Five-State $\SO(5)$ Link Algebra and Odd-Plaquette Hermiticity]\label{thm:su2-so5}
+Define the five-dimensional left and right $\SU(2)$ generators $L^a = 0 \oplus (\frac{\sigma^a}{2} \otimes I_2)$ and $R^a = 0 \oplus (I_2 \otimes \frac{\sigma^a}{2})$ for $a \in \{0,1,2\}$, and the canonical $i$-phased quantum-link matrices
+\begin{align}
+  U_{00} &= i(|0\rangle\langle 2| + |3\rangle\langle 0|), &
+  U_{01} &= i(-|0\rangle\langle 1| + |4\rangle\langle 0|), \\
+  U_{10} &= i(|0\rangle\langle 4| - |1\rangle\langle 0|), &
+  U_{11} &= i(-|0\rangle\langle 3| - |2\rangle\langle 0|),
+\end{align}
+together with the unphased real pairing $U_{ij}^{\mathrm{real}} = -i U_{ij}$. On the three-link $D_4$ triangle space $(\mathbb{C}^5)^{\otimes 3}$ ($\dim = 125$), define
+\begin{equation}
+  P_\triangle = \sum_{i,j,k=0}^{1} U_{ij} \otimes U_{jk} \otimes U_{ki}, \qquad
+  P_\triangle^{\mathrm{real}} = \sum_{i,j,k=0}^{1} U_{ij}^{\mathrm{real}} \otimes U_{jk}^{\mathrm{real}} \otimes U_{ki}^{\mathrm{real}},
+\end{equation}
+the chromoelectric Casimir $E^2 = \frac{1}{2}\sum_a ((L^a)^2 + (R^a)^2)$, the triangle electric operator $H_{\mathrm{elec}} = E_0^2 + E_1^2 + E_2^2$, and the non-Abelian Gauss generators $G_0^a = L_0^a + R_2^a$, $G_1^a = L_1^a + R_0^a$, $G_2^a = L_2^a + R_1^a$. Then:
+\begin{enumerate}
+  \item \textbf{Exact $\SO(5)$ link algebra and Casimir.} For all $a, b \in \{0,1,2\}$ and $i, j \in \{0,1\}$, with $T^a = \sigma^a/2$,
+  \begin{align}
+    [L^a, R^b] &= 0, & [L^a, L^b] &= i\sum_c \epsilon^{abc} L^c, & [R^a, R^b] &= i\sum_c \epsilon^{abc} R^c, \\
+    [L^a, U_{ij}] &= -\sum_k T^a_{ik} U_{kj}, & [R^a, U_{ij}] &= \sum_k U_{ik} T^a_{kj}, & E^2 &= \diag(0, 3/4, 3/4, 3/4, 3/4).
+  \end{align}
+  \item \textbf{Odd-plaquette Hermiticity dichotomy.} On every link, $U_{ij}^\dagger = \sum_{p,q} \varepsilon_{ip}\varepsilon_{jq} U_{pq}$ whereas $(U_{ij}^{\mathrm{real}})^\dagger = -\sum_{p,q} \varepsilon_{ip}\varepsilon_{jq} U_{pq}^{\mathrm{real}}$. Consequently, on a three-link $D_4$ triangle,
+  \begin{equation}
+    P_\triangle^\dagger = P_\triangle, \qquad
+    (P_\triangle^{\mathrm{real}})^\dagger = -P_\triangle^{\mathrm{real}}, \qquad
+    P_\triangle^{\mathrm{real}} + (P_\triangle^{\mathrm{real}})^\dagger = 0,
+  \end{equation}
+  so canonical $i$-phasing is strictly necessary for non-vanishing Hermitian magnetic dynamics on odd-sided plaquettes.
+  \item \textbf{Exact $125$-state non-Abelian Gauss invariance.} For all vertices $v \in \{0,1,2\}$ and color indices $a \in \{0,1,2\}$,
+  \begin{equation}
+    [G_v^a, P_\triangle] = 0, \qquad [G_v^a, H_{\mathrm{elec}}] = 0.
+  \end{equation}
+  \item \textbf{Closed two-state gauge-invariant triangle block.} Setting $|0\rangle = |0,0,0\rangle$ and $|\mathrm{loop}\rangle = \frac{1}{2\sqrt{2}} P_\triangle |0\rangle$, we have
+  \begin{equation}
+    \|P_\triangle |0\rangle\|_2^2 = 8, \qquad
+    H_{\mathrm{elec}} |\mathrm{loop}\rangle = \frac{9}{4} |\mathrm{loop}\rangle, \qquad
+    P_\triangle |\mathrm{loop}\rangle = 2\sqrt{2}\, |0\rangle,
+  \end{equation}
+  closing an exact two-state gauge-invariant subspace. Moreover, coupling fundamental $\SU(2)$ fermion doublets $(\psi_{0,i}, \psi_{1,j})$ through $H_{\mathrm{hop}}^{\SU(2)} = \sum_{i,j}(\psi_{0,i}^\dagger U_{ij} \psi_{1,j} + \mathrm{h.c.})$ commutes identically with $G_0^a = L^a + Q_0^a$ and $G_1^a = R^a + Q_1^a$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Multiplying $L^a$ and $R^a$ by $2$ places all link generators and $U_{ij}$ inside exact $5 \times 5$ matrices over the Gaussian integers $\mathbb{Z}[i]$. All identities in part~(1) and the single-link pseudoreality identity $U_{ij}^\dagger = \sum_{p,q}\varepsilon_{ip}\varepsilon_{jq} U_{pq}$ hold entrywise over $\mathbb{Z}[i]$ and lift homomorphically to $\mathbb{C}$.
+
+For part~(2), taking the Hermitian conjugate of $P_\triangle$ applies the single-link identity to each tensor factor, producing three pairs of $\varepsilon$ contractions around the cyclic trace. Since $\sum_i \varepsilon_{ip}\varepsilon_{ip'} = \delta_{pp'}$ in each contracted index, $P_\triangle^\dagger = P_\triangle$ identically. Because $U_{ij}^{\mathrm{real}} = -i U_{ij}$ and $(-i)^3 = i$, we have $P_\triangle^{\mathrm{real}} = i P_\triangle$, whence $(P_\triangle^{\mathrm{real}})^\dagger = -i P_\triangle^\dagger = -P_\triangle^{\mathrm{real}}$ and $P_\triangle^{\mathrm{real}} + (P_\triangle^{\mathrm{real}})^\dagger = 0$. By contrast, on an even four-link square $(-i)^4 = +1$, so the unphased sum remains nonzero.
+
+For part~(3), expanding $[G_0^a, P_\triangle]$ yields terms containing $[L^a, U_{ij}] \otimes U_{jk} \otimes U_{ki} + U_{ij} \otimes U_{jk} \otimes [R^a, U_{ki}]$. Substituting part~(1) transforms the first term into $-\sum_m T^a_{im} U_{mj} \otimes U_{jk} \otimes U_{ki}$ and the second into $+\sum_m U_{ij} \otimes U_{jk} \otimes U_{km} T^a_{mi}$. Relabeling dummy indices $(i, m)$ cancels the sum identically; vertices $1$ and $2$ follow by cyclic permutation. Since $E^2$ is diagonal with equal value $3/4$ on the four $(1/2, 1/2)$ states and $0$ on $|0\rangle$, it commutes with $L^a$ and $R^a$, giving $[G_v^a, H_{\mathrm{elec}}] = 0$.
+
+For part~(4), direct evaluation of $P_\triangle |0,0,0\rangle$ yields exactly $8$ nonzero basis amplitudes of magnitude $1$ in the $(1/2,1/2)^{\otimes 3}$ sector, so $\|P_\triangle |0\rangle\|_2^2 = 8$ and $H_{\mathrm{elec}} P_\triangle |0\rangle = 3 \times (3/4) P_\triangle |0\rangle = (9/4) P_\triangle |0\rangle$. Applying $P_\triangle$ a second time maps every nonzero component exclusively back to $|0,0,0\rangle$ with total amplitude $8$, yielding $P_\triangle^2 |0\rangle = 8|0\rangle$. Finally, for dynamical matter, the fundamental commutator $[Q_0^a, \psi_{0,i}^\dagger] = \sum_k T^a_{ki}\psi_{0,k}^\dagger$ cancels $[L^a, U_{ij}] = -\sum_k T^a_{ik} U_{kj}$ in $[G_0^a, H_{\mathrm{hop}}^{\SU(2)}]$ and similarly at vertex $1$.
+\end{proof}
+
+\subsection{Numerical Verification: Glueball Oscillation, Two-Triangle Diamond, and Backreaction}
+
+Exact double-precision computations in the deterministic verification crate corroborate every part of Theorem~\ref{thm:su2-so5} and extend the analysis to multi-plaquette and dynamical-matter systems.
+\begin{itemize}
+  \item \textbf{Odd-plaquette dichotomy check.} On the $125$-state $D_4$ triangle, $\|P_\triangle^{\mathrm{real}} + (P_\triangle^{\mathrm{real}})^\dagger\|_F = 0$ while $\|P_\triangle^{\mathrm{real}} - (P_\triangle^{\mathrm{real}})^\dagger\|_F = 16.0000$. On a four-link square, the unphased vacuum norm is $\|(P_\square^{\mathrm{real}} + (P_\square^{\mathrm{real}})^\dagger)|0,0,0,0\rangle\|_2 = 8.0000 > 0$. With canonical $i$-phasing, $\|P_\triangle - P_\triangle^\dagger\|_F = 0$ and $\|P_\triangle + P_\triangle^\dagger\|_F = 16.0000$.
+  \item \textbf{Finite-step $125$-state QL-QCA and real-time glueball oscillation.} For $g^2 = 2.0$ and $\kappa = 0.7$, diagonalizing the Gauss Casimir $\sum_{v,a} (G_v^a)^2$ confirms exact gauge-invariant dimension $2$. Across $\Delta t \in \{0.10, 0.50, 1.00, 1.50, \Delta t_*\}$, the discrete-time unitary $U_{\mathrm{dyn}}(\Delta t) = e^{-i\Delta t\kappa H_{\mathrm{plaq}}} e^{-i\Delta t(g^2/2) H_{\mathrm{elec}}}$ satisfies $\max_{v,a}\|[U_{\mathrm{dyn}}, G_v^a]\|_F \le 2.95 \times 10^{-14}$ and $\|U_{\mathrm{dyn}}^\dagger U_{\mathrm{dyn}} - I_{125}\|_F \le 4.17 \times 10^{-13}$. Evolving $|0,0,0\rangle$ at $\Delta t = 0.15$ drives coherent glueball loop oscillations peaking at $P_{\max}(\mathrm{loop}) = 0.7554$ ($\langle E_{\mathrm{tot}}^2 \rangle = 1.6997$ out of $2.25$) at step $t = 5$ before returning to $0.0047$ at step $t = 9$ (Figure~\ref{fig:su2-dynamics}a).
+  \item \textbf{$3125$-state two-triangle $D_4$ diamond.} Coupling two $D_4$ triangles along a shared edge ($5$ links, $5^5 = 3125$ states) produces an exact $4$-dimensional gauge-invariant vacuum sector with $\max \|G_v^a |b\rangle\|_2 = 0$ and Casimir expectations $(0, 2.25, 2.25, 3.00)$. At $(g^2, \kappa) = (4.0, 0.5)$ and $(2.0, 0.7)$, the exact two-triangle spectral gaps are $5.2794$ and $4.2705$, closely tracking the single-triangle gaps ($5.3151$ and $4.5544$) and staying strictly above the bare Casimir gap $9g^2/8$ ($4.5000$ and $2.2500$).
+  \item \textbf{$80$-state dynamical $\SU(2)$ matter-link backreaction.} Coupling one five-state link to two fundamental fermion doublets ($5 \times 16 = 80$ states) with $g^2 = 2.0$, $J = 1.0$, $m = 0.5$, $\Delta t = 0.20$ yields $\|U^\dagger U - I_{80}\|_F \le 1.06 \times 10^{-14}$ and $\max_{v,a}\|[U, G_v^a]\|_F \le 2.82 \times 10^{-15}$, contrasted against the bare-hopping negative control $\|[U_{\mathrm{bad}}, G_v^a]\|_F = 0.8885$. Launching the color-singlet bare meson $|E^2 = 0, n_0 = 2, n_1 = 0\rangle$ ($\|G_v^a |\psi_0\rangle\|_2 = 0$) drives a real-time surge of link chromoelectric flux to $\langle E^2 \rangle = 0.3871$ at $t = 3$ ($\langle n_1 \rangle = 1.1086$) as one quark crosses the link, followed by partial screening to $\langle E^2 \rangle = 0.1695$ at $t = 5$ as $\langle n_1 \rangle$ peaks at $1.7531$ and a subsequent flux peak of $0.4885$ at $t = 13$ (Figure~\ref{fig:su2-dynamics}b).
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.92, every node/.style={font=\footnotesize}]
+  % Panel (a): SU(2) D4 triangle glueball oscillation (steps 0..12)
+  \begin{scope}
+    \node[anchor=west, font=\footnotesize\bfseries, text=twZincInk] at (0, 3.55) {(a) $\SU(2)$ $D_4$ Triangle Glueball Oscillation ($\Delta t = 0.15$)};
+    \draw[twZincRule, thin] (0.55, 0.45) rectangle (6.15, 3.20);
+    % Gridlines
+    \foreach \y/\lbl in {0.45/0.0, 1.37/0.3, 2.28/0.6, 3.20/0.9} {
+      \draw[twZincRule!55, very thin] (0.55, \y) -- (6.15, \y);
+      \node[anchor=east, text=twZinc] at (0.50, \y) {\scriptsize \lbl};
+    }
+    \foreach \x/\lbl in {0.55/0, 1.95/3, 3.35/6, 4.75/9, 6.15/12} {
+      \node[anchor=north, text=twZinc] at (\x, 0.40) {\scriptsize \lbl};
+    }
+    \node[anchor=north, text=twZincInk] at (3.35, 0.08) {\scriptsize Discrete Step $t$};
+    \node[rotate=90, anchor=south, text=twZincInk] at (0.04, 1.82) {\scriptsize $P(\mathrm{loop})$};
+    % Data points: x = 0.55 + (5.60/12)*t, y = 0.45 + (2.75/0.9)*P
+    \draw[twViolet, very thick]
+      (0.55, 0.45) -- (1.02, 0.71) -- (1.48, 1.38) -- (1.95, 2.16) --
+      (2.42, 2.70) -- (2.88, 2.76) -- (3.35, 2.31) -- (3.82, 1.56) --
+      (4.28, 0.84) -- (4.75, 0.46) -- (5.22, 0.61) -- (5.68, 1.20) -- (6.15, 1.99);
+    \foreach \px/\py in {0.55/0.45, 1.02/0.71, 1.48/1.38, 1.95/2.16, 2.42/2.70, 2.88/2.76, 3.35/2.31, 3.82/1.56, 4.28/0.84, 4.75/0.46, 5.22/0.61, 5.68/1.20, 6.15/1.99} {
+      \fill[twViolet] (\px, \py) circle (1.5pt);
+    }
+    \node[anchor=west, text=twViolet] at (3.08, 2.88) {\scriptsize Peak $0.7554$ ($t=5$)};
+  \end{scope}
+
+  % Panel (b): 80-state SU(2) dynamical matter-link backreaction (steps 0..15)
+  \begin{scope}[xshift=7.15cm]
+    \node[anchor=west, font=\footnotesize\bfseries, text=twZincInk] at (0, 3.55) {(b) $80$-State $\SU(2)$ Matter-Link Backreaction ($\Delta t = 0.20$)};
+    \draw[twZincRule, thin] (0.55, 0.45) rectangle (6.15, 3.20);
+    \foreach \y/\lbl in {0.45/0.0, 1.14/0.5, 1.83/1.0, 2.51/1.5, 3.20/2.0} {
+      \draw[twZincRule!55, very thin] (0.55, \y) -- (6.15, \y);
+      \node[anchor=east, text=twZinc] at (0.50, \y) {\scriptsize \lbl};
+    }
+    \foreach \x/\lbl in {0.55/0, 2.42/5, 4.28/10, 6.15/15} {
+      \node[anchor=north, text=twZinc] at (\x, 0.40) {\scriptsize \lbl};
+    }
+    \node[anchor=north, text=twZincInk] at (3.35, 0.08) {\scriptsize Discrete Step $t$};
+    \node[rotate=90, anchor=south, text=twZincInk] at (0.04, 1.82) {\scriptsize $\langle n_1\rangle,\; 2\langle E^2\rangle$};
+    % <n1>: x = 0.55 + (5.60/15)*t, y = 0.45 + (2.75/2.0)*val
+    \draw[twBlue, very thick]
+      (0.55, 0.45) -- (0.92, 0.66) -- (1.30, 1.24) -- (1.67, 1.97) --
+      (2.04, 2.60) -- (2.42, 2.86) -- (2.79, 2.65) -- (3.16, 2.07) --
+      (3.54, 1.37) -- (3.91, 0.81) -- (4.28, 0.60) -- (4.66, 0.77) --
+      (5.03, 1.24) -- (5.40, 1.84) -- (5.78, 2.35) -- (6.15, 2.57);
+    % 2*<E^2> (scaled by 2 for clear comparison on [0, 2] axis):
+    \draw[twEmerald, very thick, dashed]
+      (0.55, 0.45) -- (0.92, 0.75) -- (1.30, 1.30) -- (1.67, 1.51) --
+      (2.04, 1.24) -- (2.42, 0.92) -- (2.79, 0.93) -- (3.16, 1.16) --
+      (3.54, 1.13) -- (3.91, 0.75) -- (4.28, 0.45) -- (4.66, 0.71) --
+      (5.03, 1.36) -- (5.40, 1.79) -- (5.78, 1.60) -- (6.15, 1.07);
+    % Legend strictly inside upper-right plot frame
+    \draw[twBlue, very thick] (3.65, 2.95) -- (4.10, 2.95);
+    \node[anchor=west, text=twBlue] at (4.16, 2.95) {\scriptsize $\langle n_1(t)\rangle$};
+    \draw[twEmerald, very thick, dashed] (3.65, 2.68) -- (4.10, 2.68);
+    \node[anchor=west, text=twEmerald] at (4.16, 2.68) {\scriptsize $2\langle E^2(t)\rangle$};
+  \end{scope}
+\end{tikzpicture}
+\caption{(a) Real-time non-Abelian $\SU(2)$ $D_4$ triangle glueball oscillation ($125$ states, $g^2 = 2.0$, $\kappa = 0.7$) launched from vacuum $|0,0,0\rangle$, peaking at $P_{\max}(\mathrm{loop}) = 0.7554$. (b) Real-time chromoelectric backreaction in the $80$-state $\SU(2)$ matter-link system ($g^2 = 2.0$, $J = 1.0$, $m = 0.5$): single-quark crossing excites link flux $\langle E^2 \rangle$ (plotted as $2\langle E^2 \rangle$) to $0.3871$ at $t=3$ and $0.4885$ at $t=13$, while two-quark crossing partially neutralizes the link at $t=5$ ($\langle n_1\rangle = 1.7531$).}
+\label{fig:su2-dynamics}
+\end{figure}

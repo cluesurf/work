@@ -1,0 +1,189 @@
+\section{Bounded-Curvature Regge Geometry and Cosmological Bounce}\label{sec:regge-bounce}
+
+Removing linear spin-$2$ ghosts does not by itself guarantee the absence of strong-field curvature singularities in collapsing matter or contracting universes. On a four-dimensional simplicial complex with a positive edge-length floor, however, curvature is concentrated on triangular hinges as deficit angles~\cite{regge1961}, so purely geometric bounds place a finite ceiling on discrete Kretschmann curvature everywhere. We pair this simplicial bound with two closed-form continuum benchmarks: Hayward's regular static black hole~\cite{hayward2006} and the exact bounded-holonomy Friedmann--Lema{\^i}tre--Robertson--Walker (FLRW) cosmological bounce~\cite{ashtekar2006}.
+
+\subsection{Simplicial Curvature Ceilings and Regular Black-Hole Interiors}
+
+Let $\mathcal{T}$ be a four-dimensional simplicial complex with edge lengths bounded below by $\ell_{\min} > 0$, hinge valences $k_h \le k_{\max}$ ($k_{\max} \ge 2$), dihedral angles $0 < \theta_{h,\sigma} < \pi$, dual hinge areas $A_h^* \ge c_* \ell_{\min}^2 > 0$, and at most $N_{\mathrm{hinge}}$ hinges incident to any vertex $v$. Define the hinge deficit angle $\delta_h = 2\pi - \sum_{\sigma \supset h} \theta_{h,\sigma}$, discrete sectional curvature $\kappa_h = \delta_h / A_h^*$, and vertex Kretschmann sum $K_{\mathrm{disc}}(v) = \sum_{h \ni v} \kappa_h^2$.
+
+In the static spherically symmetric sector with $G, M, \ell > 0$, define the Hayward metric function
+\begin{equation}\label{eq:hayward-f}
+f(r) = 1 - \frac{2 G M r^2}{r^3 + 2 G M \ell^2},
+\end{equation}
+whose closed-form Kretschmann scalar $K(r) = (f'')^2 + \frac{4}{r^2}(f')^2 + \frac{4}{r^4}(1 - f)^2$ takes the manifestly regular rational form (with $a_H = 2 G M \ell^2$ and $D = r^3 + a_H$)
+\begin{equation}\label{eq:hayward-K}
+K_{\mathrm{Hay}}(r) = \frac{48 G^2 M^2 \bigl(r^{12} - 4 a_H r^9 + 18 a_H^2 r^6 - 2 a_H^3 r^3 + 2 a_H^4\bigr)}{D^6}.
+\end{equation}
+In homogeneous flat cosmology, replacing the classical connection $b$ by a compact holonomy variable with parameter $\lambda \neq 0$ and Barbero--Immirzi parameter $\gamma \neq 0$ yields the Hamiltonian constraint $\sin^2(\lambda b)/(\gamma^2 \lambda^2) = \frac{8\pi G}{3}\rho$ and Hubble rate $H = \sin(\lambda b)\cos(\lambda b)/(\gamma\lambda)$, with critical density $\rho_c = 3 / (8\pi G \gamma^2 \lambda^2) > 0$.
+
+\begin{theorem}[Bounded Regge Curvature and Exact Holonomy FLRW Bounce]\label{thm:regge-bounce}
+Let $G, M, \ell, \rho_c, a_{\min} > 0$ and $w \ge 0$. Then:
+\begin{enumerate}
+\item On any bounded-geometry four-dimensional Regge complex $\mathcal{T}$ as above, every hinge and vertex satisfies
+\begin{equation}\label{eq:regge-bounds}
+|\delta_h| \le \max(2, k_{\max} - 2)\pi, \qquad |\kappa_h| \le \kappa_{\max} = \frac{\max(2, k_{\max} - 2)\pi}{c_* \ell_{\min}^2}, \qquad K_{\mathrm{disc}}(v) \le N_{\mathrm{hinge}}\, \kappa_{\max}^2 < \infty,
+\end{equation}
+whereas continuum Schwarzschild curvature $K_{\mathrm{Schw}}(r) = 48 G^2 M^2 / r^6$ exceeds any finite ceiling $B > 0$ at sufficiently small $r > 0$.
+\item The Hayward metric~\eqref{eq:hayward-f} satisfies the mass-independent de Sitter curvature ceiling $K_{\mathrm{Hay}}(0) = 24 / \ell^4$ and attains its exact extremal horizon at $M_{\mathrm{crit}} = \frac{3\sqrt{3}}{4 G}\ell$, $r_{\mathrm{ext}} = \sqrt{3}\,\ell$, where the horizon cubic factors identically as
+\begin{equation}\label{eq:hayward-ext}
+r^3 - 2 G M_{\mathrm{crit}} r^2 + 2 G M_{\mathrm{crit}} \ell^2 = \bigl(r - r_{\mathrm{ext}}\bigr)^2 \Bigl(r + \frac{\sqrt{3}}{2}\ell\Bigr).
+\end{equation}
+\item The compact-holonomy constraint implies the exact bounce Friedmann identity, density ceiling, and global Hubble bound
+\begin{equation}\label{eq:bounce-friedmann}
+H^2 = \frac{8\pi G}{3}\rho\Bigl(1 - \frac{\rho}{\rho_c}\Bigr), \qquad 0 \le \rho \le \rho_c, \qquad |H| \le \sqrt{\frac{2\pi G \rho_c}{3}}.
+\end{equation}
+\item Setting $\alpha = 6\pi G (1 + w)^2 \rho_c > 0$, the smooth global barotropic solution ($P = w\rho$)
+\begin{equation}\label{eq:bounce-exact}
+a(t) = a_{\min}\bigl(1 + \alpha t^2\bigr)^{\frac{1}{3(1+w)}}, \qquad \rho(t) = \frac{\rho_c}{1 + \alpha t^2}, \qquad H(t) = \frac{2 \alpha t}{3(1 + w)(1 + \alpha t^2)}
+\end{equation}
+satisfies $\dot{a} = a H$, $\dot{\rho} = -3 H (1 + w)\rho$, the bounce Friedmann equation~\eqref{eq:bounce-friedmann}, and the modified Raychaudhuri equation
+\begin{equation}\label{eq:bounce-raychaudhuri}
+\dot{H} = -4\pi G (1 + w)\rho\Bigl(1 - \frac{2\rho}{\rho_c}\Bigr)
+\end{equation}
+identically for all $t \in \mathbb{R}$, with nonsingular bounce turning point $H(0) = 0$, $\dot{H}(0) = 4\pi G (1 + w)\rho_c > 0$, scale-factor floor $a(t) \ge a_{\min}$, and global Kretschmann ceiling
+\begin{equation}\label{eq:bounce-K-ceiling}
+K(t) = 12\Bigl((\dot{H} + H^2)^2 + H^4\Bigr) \le K(0) = 192 \pi^2 G^2 (1 + w)^2 \rho_c^2 \qquad \forall t \in \mathbb{R}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $0 < \theta_{h,\sigma} < \pi$ across $k \le k_{\max}$ simplices, $-(k_{\max} - 2)\pi \le \delta_h \le 2\pi$, giving~\eqref{eq:regge-bounds}. For Schwarzschild, picking $r = \min(1, 24 G^2 M^2 / B)$ achieves $48 G^2 M^2 / r^6 > B$. Setting $r = 0$ in~\eqref{eq:hayward-K} yields $96 G^2 M^2 a_H^4 / a_H^6 = 24 / \ell^4$, while substituting $2 G M_{\mathrm{crit}} = (3\sqrt{3}/2)\ell$ gives~\eqref{eq:hayward-ext} directly. For~\eqref{eq:bounce-friedmann}, $\cos^2(\lambda b) = 1 - \sin^2(\lambda b) = 1 - \rho/\rho_c$ yields the Friedmann equation and $x(1-x) \le 1/4$ gives the Hubble bound.
+
+For~\eqref{eq:bounce-exact}, elementary differentiation verifies $\dot{a} = a H$, $\dot{\rho} = -3 H (1 + w)\rho$, and~\eqref{eq:bounce-raychaudhuri}. Writing $u = \alpha t^2 \ge 0$, $\beta = 4\pi G(1 + w)\rho_c$, and $c = 2/(3(1+w)) \in (0, 2/3]$ for $w \ge 0$, the Kretschmann ratio takes the rational form
+\[
+\frac{K(t)}{12 \beta^2} = \frac{\bigl(1 + (c - 1)u\bigr)^2 + c^2 u^2}{(1 + u)^4}.
+\]
+Expanding the difference between denominator and numerator gives
+\[
+(1 + u)^4 - \bigl(1 + (c - 1)u\bigr)^2 - c^2 u^2 = (6 - 2c) u + (5 + 2c - 2c^2) u^2 + 4 u^3 + u^4.
+\]
+For every $c \le 2/3$ and $u \ge 0$, every coefficient on the right-hand side is strictly positive, establishing~\eqref{eq:bounce-K-ceiling} globally.
+\end{proof}
+
+Notice a subtle algebraic boundary uncovered by the proof: for every standard non-negative-pressure fluid ($w \ge 0$, and in fact all $w \ge -1/2$), the global Kretschmann peak occurs strictly at the bounce instant $t = 0$, whereas extreme phantom-adjacent equations of state ($-1 < w < -7/9$) shift the peak slightly off $t = 0$ while keeping $K(t)$ uniformly finite.
+
+\subsection{Numerical Black-Hole Profiles and Fourth-Order Runge--Kutta Cross-Check}
+
+For an equilateral four-simplex of unit edge length, $V_4 = \sqrt{5}/96 = 0.023292$, $A_2 = \sqrt{3}/4 = 0.433013$, and $\theta_{\mathrm{eq}} = \arccos(1/4) = 1.318116\text{ rad}$, giving positive curvature deficit $+1.010721\text{ rad}$ at valence $4$ and negative deficit $-0.307395\text{ rad}$ at valence $5$. With $\ell_{\min} = 1$, $k_{\max} = 6$, $c_* = 0.25$, and $N_{\mathrm{hinge}} = 24$, the universal bounds~\eqref{eq:regge-bounds} certify $|\delta_h| \le 4\pi = 12.566371\text{ rad}$, $|\kappa_h| \le 50.265482$, and $K_{\mathrm{disc}}(v) \le 60638.85$.
+
+Table~\ref{tab:regge-bounce} compares the Schwarzschild Kretschmann blowup against Hayward's regular metric and the Gaussian IDG-smeared black hole ($M = 10$, $\ell = 1$, $G = 1$), alongside our deterministic fourth-order Runge--Kutta (RK4) integration ($12000$ steps on $t \in [0, 2]$) of the bounce acceleration equation $\ddot{a} = a(\dot{H} + H^2)$ across dust ($w = 0$), radiation ($w = 1/3$), and a stiff scalar ($w = 1$). Across all three fluids, analytic Friedmann and Raychaudhuri residuals stay below $7.2 \times 10^{-15}$, RK4 trajectories match~\eqref{eq:bounce-exact} to error $\le 5.47 \times 10^{-12}$, and every sampled curvature respects~\eqref{eq:bounce-K-ceiling}. Figure~\ref{fig:bounce-dynamics} plots the exact bounce trajectories against classical singular expansion.
+
+\begin{table}[t]
+\centering
+\caption{Regular black-hole Kretschmann profiles ($M = 10$, $\ell = 1$, $G = 1$) and exact FLRW bounce RK4 verification ($G = \rho_c = a_{\min} = 1$, $t \in [-5, 5]$).}
+\label{tab:regge-bounce}
+\footnotesize
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+\multicolumn{6}{c}{\emph{Panel A: Static Regular Black Hole vs.\ Schwarzschild Control}} \\
+\midrule
+Radius $r$ & $K_{\mathrm{Schw}} = 48 M^2/r^6$ & $K_{\mathrm{Hayward}}$ & $K_{\mathrm{IDG}}$ & $K_{\mathrm{Hay}}/K_{\mathrm{Schw}}$ & $K_{\mathrm{IDG}}/K_{\mathrm{Schw}}$ \\
+\midrule
+$0.00$ & $+\infty$ & $24.000000$ & $5432.4887$ & $0.000000$ & $0.000000$ \\
+$0.10$ & $4.800 \times 10^{+9}$ & $23.991602$ & $5272.2970$ & $5.00 \times 10^{-9}$ & $1.10 \times 10^{-6}$ \\
+$1.00$ & $4.800 \times 10^{+3}$ & $17.412246$ & $811.2712$ & $0.003628$ & $0.169015$ \\
+$10.00$ & $4.800 \times 10^{-3}$ & $3.952 \times 10^{-3}$ & $4.800 \times 10^{-3}$ & $0.823313$ & $1.000000$ \\
+$50.00$ & $3.072 \times 10^{-7}$ & $3.067 \times 10^{-7}$ & $3.072 \times 10^{-7}$ & $0.998402$ & $1.000000$ \\
+\midrule
+\multicolumn{6}{c}{\emph{Panel B: Bounded-Holonomy FLRW Bounce Across Barotropic Fluids}} \\
+\midrule
+Matter Fluid & Friedmann Res. & Raychaudhuri Res. & RK4 $a(t)$ Err. & Peak $K(0)$ & $\max |R(t)|$ \\
+\midrule
+Dust ($w = 0$) & $\le 1.34 \times 10^{-15}$ & $\le 3.56 \times 10^{-15}$ & $\le 5.64 \times 10^{-13}$ & $1894.9640$ & $75.3982$ \\
+Radiation ($w = 1/3$) & $\le 1.06 \times 10^{-15}$ & $\le 3.56 \times 10^{-15}$ & $\le 1.12 \times 10^{-12}$ & $3368.8250$ & $100.5310$ \\
+Stiff scalar ($w = 1$) & $\le 1.34 \times 10^{-15}$ & $\le 7.11 \times 10^{-15}$ & $\le 5.47 \times 10^{-12}$ & $7579.8562$ & $150.7964$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  % Left panel: Scale factor a(t) across bounce vs classical singular FLRW
+  \begin{scope}[xshift=0cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.1, ystep=0.65] (5.5, 3.25);
+    \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (5.8,0) node[right, font=\footnotesize] {$t$};
+    \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (0,3.55) node[above, font=\footnotesize] {$a(t) / a_{\min}$};
+    % X: t from -1.0 to +1.0 -> [0.55, 4.95], t=0 at 2.75 (2.2 cm per unit)
+    \foreach \t/\x in {-1.0/0.55, -0.5/1.65, 0/2.75, 0.5/3.85, 1.0/4.95} {
+      \draw[twZinc] (\x, 0) -- (\x, -0.08) node[below, font=\scriptsize] {\t};
+    }
+    % Y: a from 0 to 3.0 -> [0, 3.25], y = a * 3.25 / 3.0
+    \foreach \a/\y in {0/0, 1/1.083, 2/2.167, 3/3.25} {
+      \draw[twZinc] (0, \y) -- (-0.08, \y) node[left, font=\scriptsize] {\a};
+    }
+    % Classical singular dust a(t) = (alpha t^2)^(1/3) = (18.85 t^2)^(1/3) -> at t=0: 0, t=0.25: 1.056 (y=1.14), t=0.5: 1.677 (y=1.82), t=1.0: 2.661 (y=2.88)
+    \draw[twPink, thick, dashed] plot[smooth] coordinates {
+      (2.75, 0.0) (2.97, 0.61) (3.30, 1.14) (3.85, 1.82) (4.40, 2.38) (4.95, 2.88)
+    };
+    \draw[twPink, thick, dashed] plot[smooth] coordinates {
+      (0.55, 2.88) (1.10, 2.38) (1.65, 1.82) (2.20, 1.14) (2.53, 0.61) (2.75, 0.0)
+    };
+    % Dust w=0 bounce: a(t) = (1 + 18.85 t^2)^(1/3) -> t=0: 1.0 (1.083), t=0.25: 1.296 (1.404), t=0.5: 1.788 (1.937), t=1.0: 2.708 (2.933)
+    \draw[twBlue, very thick] plot[smooth] coordinates {
+      (0.55, 2.933) (1.10, 2.456) (1.65, 1.937) (2.20, 1.404) (2.53, 1.160) (2.75, 1.083)
+      (2.97, 1.160) (3.30, 1.404) (3.85, 1.937) (4.40, 2.456) (4.95, 2.933)
+    };
+    % Radiation w=1/3 bounce: alpha = 33.51, exp = 1/4 -> t=0: 1.0 (1.083), t=0.25: 1.326 (1.436), t=0.5: 1.750 (1.896), t=1.0: 2.424 (2.626)
+    \draw[twEmerald, thick] plot[smooth] coordinates {
+      (0.55, 2.626) (1.10, 2.286) (1.65, 1.896) (2.20, 1.436) (2.53, 1.178) (2.75, 1.083)
+      (2.97, 1.178) (3.30, 1.436) (3.85, 1.896) (4.40, 2.286) (4.95, 2.626)
+    };
+    % Stiff scalar w=1 bounce: alpha = 75.40, exp = 1/6 -> t=0: 1.0 (1.083), t=0.25: 1.341 (1.453), t=0.5: 1.646 (1.783), t=1.0: 2.059 (2.230)
+    \draw[twViolet, thick] plot[smooth] coordinates {
+      (0.55, 2.230) (1.10, 2.035) (1.65, 1.783) (2.20, 1.453) (2.53, 1.201) (2.75, 1.083)
+      (2.97, 1.201) (3.30, 1.453) (3.85, 1.783) (4.40, 2.035) (4.95, 2.230)
+    };
+    % Legend strictly inside top center
+    \fill[white, opacity=0.92] (1.65, 2.26) rectangle (3.88, 3.18);
+    \draw[twZincRule] (1.65, 2.26) rectangle (3.88, 3.18);
+    \draw[twBlue, very thick] (1.75, 2.98) -- (2.15, 2.98);
+    \node[right, font=\scriptsize, twZincInk] at (2.18, 2.98) {Dust ($w = 0$)};
+    \draw[twEmerald, thick] (1.75, 2.74) -- (2.15, 2.74);
+    \node[right, font=\scriptsize, twZincInk] at (2.18, 2.74) {Radiation ($w = 1/3$)};
+    \draw[twViolet, thick] (1.75, 2.50) -- (2.15, 2.50);
+    \node[right, font=\scriptsize, twZincInk] at (2.18, 2.50) {Stiff ($w = 1$)};
+    \draw[twPink, thick, dashed] (1.75, 2.34) -- (2.15, 2.34);
+    \node[right, font=\scriptsize, twZincInk] at (2.18, 2.34) {Classical FLRW};
+    \node[font=\footnotesize\bfseries, twZincInk] at (2.75, -0.55) {(a) Nonsingular Scale Factor $a(t)$};
+  \end{scope}
+
+  % Right panel: Normalized Kretschmann K(t)/K(0) and Hubble H(t)/H_max
+  \begin{scope}[xshift=7.4cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.1, ystep=0.65] (5.5, 3.25);
+    \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (5.8,0) node[right, font=\footnotesize] {$\sqrt{\alpha}\, t$};
+    \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (0,3.55) node[above, font=\footnotesize] {Normalized Amplitude};
+    % X: sqrt(alpha)*t from -3 to +3 -> [0.55, 4.95], center at 2.75 (0.733 cm per unit)
+    \foreach \u/\x in {-3/0.55, -2/1.283, -1/2.017, 0/2.75, 1/3.483, 2/4.217, 3/4.95} {
+      \draw[twZinc] (\x, 0) -- (\x, -0.08) node[below, font=\scriptsize] {\u};
+    }
+    % Y: from -1.0 to +1.0 -> [0.325, 2.925], center 0 at y = 1.625 (1.3 cm per unit)
+    \foreach \v/\y in {-1.0/0.325, -0.5/0.975, 0.0/1.625, 0.5/2.275, 1.0/2.925} {
+      \draw[twZinc] (0, \y) -- (-0.08, \y) node[left, font=\scriptsize] {\v};
+    }
+    \draw[twZincRule, dotted] (0, 1.625) -- (5.5, 1.625);
+    % H(t)/H_max = 2 s / (1 + s^2) -> s=-3: -0.6 (y=0.845), s=-2: -0.8 (y=0.585), s=-1: -1.0 (y=0.325), s=0: 0 (y=1.625), s=1: +1.0 (y=2.925), s=2: 0.8 (y=2.665), s=3: 0.6 (y=2.405)
+    \draw[twBlue, very thick] plot[smooth] coordinates {
+      (0.55, 0.845) (1.283, 0.585) (2.017, 0.325) (2.383, 0.585) (2.75, 1.625)
+      (3.117, 2.665) (3.483, 2.925) (4.217, 2.665) (4.95, 2.405)
+    };
+    % K(t)/K(0) for dust (c = 2/3): ((1 - u/3)^2 + (4/9) u^2)/(1+u)^4 where u = s^2
+    % s=0: 1.0 (2.925), s=+-0.5 (u=0.25): 0.362 (2.096), s=+-1 (u=1): 0.0556 (1.697), s=+-2 (u=4): 0.0114 (1.640), s=+-3: 0.004 (1.630)
+    \draw[twEmerald, very thick] plot[smooth] coordinates {
+      (0.55, 1.630) (1.283, 1.640) (2.017, 1.697) (2.383, 2.096) (2.567, 2.570)
+      (2.75, 2.925) (2.933, 2.570) (3.117, 2.096) (3.483, 1.697) (4.217, 1.640) (4.95, 1.630)
+    };
+    % Legend strictly inside top left
+    \fill[white, opacity=0.92] (0.14, 2.38) rectangle (2.38, 3.16);
+    \draw[twZincRule] (0.14, 2.38) rectangle (2.38, 3.16);
+    \draw[twBlue, very thick] (0.24, 2.94) -- (0.66, 2.94);
+    \node[right, font=\scriptsize, twZincInk] at (0.70, 2.94) {$H(t) / H_{\max}$};
+    \draw[twEmerald, very thick] (0.24, 2.58) -- (0.66, 2.58);
+    \node[right, font=\scriptsize, twZincInk] at (0.70, 2.58) {$K(t) / K(0)$ (dust)};
+    \node[font=\footnotesize\bfseries, twZincInk] at (2.75, -0.55) {(b) Bounded Hubble and Curvature};
+  \end{scope}
+\end{tikzpicture}
+\caption{Exact bounded-holonomy FLRW cosmological bounce dynamics ($G = \rho_c = a_{\min} = 1$). Panel~(a) contrasts smooth bounce scale factors $a(t)$ across dust, radiation, and stiff scalar fluids against the classical singular dust trajectory (dashed). Panel~(b) shows the universal Hubble envelope $H(t)/H_{\max} \in [-1, 1]$ and bounded Kretschmann scalar $K(t)/K(0) \le 1$ peaking strictly at the bounce $t = 0$.}
+\label{fig:bounce-dynamics}
+\end{figure}

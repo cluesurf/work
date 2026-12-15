@@ -1,0 +1,39 @@
+\section{Scope Walls and Formal Verification Summary}
+\label{sec:scope}
+
+A rigorous boundary between proven theorems and open physical questions is as valuable as the theorems themselves. We record five explicit scope walls that our current results do not resolve, followed by a concise summary of the machine-checked and deterministic numerical verification artifacts.
+
+\subsection{Five Candid Scope Walls}
+
+\begin{enumerate}
+  \item \textbf{Unfixed Unimodular Integration Constant.} Theorem~\ref{thm:weinberg} proves that four-dimensional trace-free unimodular dynamics decouple arbitrary constant radiative shifts $\delta V$ from local curvature identically, yet leaves the Bianchi integration constant $\Lambda_{\mathrm{int}} \in \mathbb{R}$ completely unconstrained by local conservation laws. Explaining why the observed late-time value satisfies $\Lambda_{\mathrm{obs}} \sim 10^{-122} M_{\mathrm{Pl}}^2$ remains an open initial-condition or global boundary-value problem. Likewise, Kaloper-Padilla global sequestering cancels $\delta V$ against $\Lambda_{\mathrm{bare}}$ only on finite-four-volume spacetimes and breaks down on eternal infinite-four-volume de~Sitter space~\cite{KaloperPadilla2014}.
+  \item \textbf{Dynamical Dark Energy Equation of State.} Neither trace-free unimodular gravity (which enforces an exact $w = -1$ equation of state from constant $\Lambda_{\mathrm{int}}$) nor primordial discrete scale-invariance modulation on $\{3,4,3,4\}$ derives a late-time evolving dark-energy equation of state $w(z) = w_0 + w_a z / (1 + z)$. Accounting for any confirmed late-time $w \neq -1$ signal would require an additional dynamical sector beyond unimodular vacuum-energy decoupling.
+  \item \textbf{Hardware Connectivity and Non-Markovian Noise.} Theorems~\ref{thm:persistence} and~\ref{thm:toom-pless} establish exponential memory lifetimes under Markovian local birth-death rates and bounded two-dimensional Toom cellular-automaton sweeps in four-dimensional connectivity~\cite{Alicki2010,Pastawski2011,Breuckmann2017}. Embedding four-dimensional hyperbolic or qLDPC stabilizer checks into three-dimensional physical hardware entails nonlocal routing overhead, and strongly correlated non-Markovian bath noise or coherent systematic over-rotations can violate the Markovian birth-death hypothesis unless kept below threshold.
+  \item \textbf{Ternary Pless Covering-Radius Wall.} Exhaustive enumeration over all $531{,}441$ codewords of $[24, 12, 9]_3$ proves that puncturing one coordinate achieves symmetric distance $d_X = d_Z = 8$ on $[[23, 1, 8]]_3$ (and $[[24, 1, 8]]_3$ with one stabilized ancilla), whereas a coupled codimension-$1$ subcode directly on all $24$ coordinates is bounded above by the covering radius of $[24, 12, 9]_3$, capping $d_X \le 6$ while $d_Z = 9$. Attaining symmetric distance above $6$ on $24$ coupled qutrits without puncturing requires leaving the Pless self-dual subcode family.
+  \item \textbf{Full Boltzmann CMB Transfer Physics.} Our Planck~2018 and CMB-S4 scale-separation bounds invert the leading-order effective-field-theory scaling $|A_{\log}| = c_p (H / M_{\mathrm{lat}})^p$ within the high-$\ell$ Sachs-Wolfe Limber approximation. Full Boltzmann-code transfer functions incorporating acoustic peak phase shifts, Silk damping, reionization optical depth, and $EE/TE$ polarization likelihoods will refine the $O(1)$ prefactor $c_p$ and exact frequency-dependent visibility envelope.
+\end{enumerate}
+
+\subsection{Machine-Checked Proofs and Deterministic Audits}
+
+All six theorems (Theorems~\ref{thm:persistence}--\ref{thm:cmb-sink}) are formally verified in Lean~4.35.0 against Mathlib with zero unproven obligations, zero custom axioms, and zero native-evaluation bypasses. Inspection of kernel axiom dependencies confirms that every headline theorem depends solely on the standard triple of propositional extensionality, classical choice, and quotient soundness. Table~\ref{tab:verification} maps each theorem to its deterministic numerical control and explicit scope boundary.
+
+\begin{table}[t]
+\centering
+\caption{Traceability map linking Theorems~\ref{thm:persistence}--\ref{thm:cmb-sink} to their Lean~4 foundational axiom audit, deterministic numerical negative controls, and explicit scope boundaries.}
+\label{tab:verification}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Theorem & Formal Scope & Numerical Control / Oracle & Primary Open Boundary \\
+\midrule
+Theorem~\ref{thm:persistence} & Ballistic decay \& Karlin-McGregor & $\rho_{\mathrm{eff}}(24) = 0.376$, 2D control & Non-Markovian noise / 3D routing \\
+Theorem~\ref{thm:toom-pless} & Toom-NEC erosion \& Pless $GG^T=0$ & $531{,}441$ words, 1D fixed pts & $24$-site covering radius $d_X \le 6$ \\
+Theorem~\ref{thm:swap} & $\eval_T$ bijection \& Swap Test & $6$-qubit: $5.6\times 10^{-17}$ vs $0.139$ & Finite-horizon blanket closure \\
+Theorem~\ref{thm:boundaries} & Submodularity \& Cheeger RG & $64 \to 8$ zero drift, $6\to 5$ flip & Boundary-respecting blocking \\
+Theorem~\ref{thm:weinberg} & Weinberg PDE \& unimodular $\mathcal{P}_g$ & $\le 3.6\times 10^{-16}$ on sheared $g$ & Unfixed $\Lambda_{\mathrm{int}}$, DESI $w_0$--$w_a$ \\
+Theorem~\ref{thm:cmb-sink} & $\lambda_{\mathrm{geo}}$, $\omega_{\log}$ bracket, $a_D/V > 17/18$ & Limber $0.639$, KL monotone & Full Boltzmann CMB transfer \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All numerical curves, exhaustive enumerations, and negative controls reported in Figures~\ref{fig:persistence}--\ref{fig:cmb-sink} and Tables~\ref{tab:persistence}--\ref{tab:cmb-sink} are reproduced by a strictly deterministic, zero-randomness Rust verification suite compiled with unsafe code forbidden and all compiler warnings denied. Two independent release runs produce byte-identical output verified by cryptographic SHA-256 hashing. Taken together, the formal proofs and deterministic audits establish a single geometric principle: on four-dimensional hyperbolic honeycombs, exponential outward branching destroys unshielded local states rapidly while simultaneously providing the thermodynamic sink that enables active four-dimensional memories, scale-invariant Cheeger boundaries, and falsifiable primordial log-periodic bounds.

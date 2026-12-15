@@ -1,0 +1,167 @@
+\section{Ghost-Free Nonlocal Gravity on the Four-Dimensional \texorpdfstring{$D_4$}{D4} Lattice}\label{sec:d4-idg}
+
+In local four-derivative gravity, adding a Weyl-squared counterterm improves ultraviolet power counting from $1/p^2$ to $1/p^4$, yet the algebraic splitting of a quadratic denominator inevitably introduces a second pole with opposite residue~\cite{stelle1977}. Removing that pole without losing ultraviolet softening requires passing from polynomials in the d'Alembertian to entire exponential form factors~\cite{tomboulis2015,modesto2012,biswas2012}. When placed on a discrete four-dimensional lattice, the choice of root geometry matters directly for rotational symmetry: the hypercubic lattice $\mathbb{Z}^4$ breaks $O(4)$ invariance already at quartic momentum order $O(a^2 k^4)$, which matches the leading order of curvature-squared gravitational operators. The four-dimensional $D_4$ root lattice eliminates this quartic lattice artifact identically.
+
+\subsection{\texorpdfstring{$W(F_4)$}{W(F4)} Spherical Five-Design Isotropy and Brillouin-Zone Spectrum}
+
+Let $\Phi_+(D_4) = \{e_\mu \pm e_\nu : 0 \le \mu < \nu \le 3\}$ denote the $12$ positive roots of the $D_4$ root system, and let $a > 0$ be the lattice spacing. Define the normalized Brillouin-zone Laplacian symbol
+\begin{equation}\label{eq:kd4-symbol}
+\hat{K}_{D_4}(k) = \frac{1}{3 a^2} \sum_{j=1}^{12} \bigl(1 - \cos(a\, v_j \cdot k)\bigr).
+\end{equation}
+For comparison, the hypercubic Laplacian symbol is
+\begin{equation}\label{eq:kz4-symbol}
+\hat{K}_{\mathbb{Z}^4}(k) = \frac{2}{a^2} \sum_{\mu=0}^{3} \bigl(1 - \cos(a k_\mu)\bigr).
+\end{equation}
+Because the $24$ roots $\pm \Phi_+(D_4)$ form a spherical $5$-design under the Weyl group $W(F_4)$, both the quadratic and quartic directional sums are strictly invariant under all four-dimensional rotations.
+
+\begin{theorem}[Ghost-Free $D_4$ Nonlocal Propagator and Finite Static Potential]\label{thm:d4-nonlocal}
+Let $a, G, m, M_s > 0$, and let $\gamma : \mathbb{C} \to \mathbb{C}$ be continuous at $0$ with $\gamma(0) = 0$. Define the nonlocal kinetic operator
+\begin{equation}\label{eq:nonlocal-kinetic}
+\mathcal{P}_\gamma(z) = z \exp\!\bigl(\gamma(z / M_s^2)\bigr).
+\end{equation}
+Then the following statements hold:
+\begin{enumerate}
+\item For every $k \in \mathbb{R}^4$, the $12$ positive roots satisfy exact quadratic and quartic isotropy,
+\begin{equation}\label{eq:wf4-moments}
+\sum_{j=1}^{12} (v_j \cdot k)^2 = 6 |k|^2, \qquad \sum_{j=1}^{12} (v_j \cdot k)^4 = 6 |k|^4,
+\end{equation}
+and the $D_4$ symbol obeys $0 \le \hat{K}_{D_4}(k) \le 8/a^2$ everywhere, attaining $\hat{K}_{D_4}(\pi/a, \pi/a, 0, 0) = 16/(3 a^2)$ and vanishing at both $(0,0,0,0)$ and $(\pi/a, \pi/a, \pi/a, \pi/a)$.
+\item For every $m_2 \in \mathbb{C} \setminus \{0\}$ and $z \notin \{0, m_2^2\}$, Stelle's local four-derivative propagator splits identically as
+\begin{equation}\label{eq:stelle-pf}
+\frac{1}{z(1 - z / m_2^2)} = \frac{1}{z} - \frac{1}{z - m_2^2},
+\end{equation}
+exhibiting a healthy massless pole of residue $+1$ at $z = 0$ and a spin-$2$ Weyl ghost of residue $-1$ at $z = m_2^2$ (and symmetrically residue $-1$ at $z = -m_2^2$ for $z(1 + z/m_2^2)$).
+\item Across the entire complex plane, $\mathcal{P}_\gamma(z) = 0$ if and only if $z = 0$, with exact unit positive residue
+\begin{equation}\label{eq:unit-res}
+\lim_{z \to 0} \frac{z}{\mathcal{P}_\gamma(z)} = 1.
+\end{equation}
+For the Gaussian exponent $\gamma_1(w) = w$, the quartic expansion of $\mathcal{P}_{\gamma_1}(\hat{K}_{D_4}(k))$ remains strictly $O(4)$-isotropic with coefficient $M_s^{-2} - a^2/12$. For the quartic Tomboulis--Modesto exponent $\gamma_2(w) = w^2$, the damping factor obeys $0 < \exp(-z^2/M_s^4) \le 1$ on both spacelike ($z > 0$) and timelike ($z < 0$) real momenta.
+\item For every $r > 0$, the Gaussian nonlocal static potential $\Phi_{\mathrm{IDG1}}(r) = -(G m / r)\erf(M_s r / 2)$ obeys the uniform nonsingular lower bound
+\begin{equation}\label{eq:phi-bound}
+-\frac{G m M_s}{\sqrt{\pi}} \le \Phi_{\mathrm{IDG1}}(r) < 0.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The moment identities~\eqref{eq:wf4-moments} hold over any commutative ring by direct expansion over the $12$ root vectors. Since $-1 \le \cos\theta \le 1$, each summand in~\eqref{eq:kd4-symbol} lies in $[0, 2]$, yielding $0 \le \hat{K}_{D_4}(k) \le 8/a^2$. Evaluating at $(\pi/a, \pi/a, 0, 0)$ yields $8$ summands with $\cos(\pm \pi) = -1$ and $4$ summands with $\cos(0) = \cos(2\pi) = 1$, giving $16/(3 a^2)$, while $(\pi/a, \pi/a, \pi/a, \pi/a)$ produces exclusively $0$ and $2\pi$ phases and vanishes. Identity~\eqref{eq:stelle-pf} follows by clearing denominators.
+
+For~\eqref{eq:nonlocal-kinetic}, the non-vanishing of the complex exponential across $\mathbb{C}$ implies $\mathcal{P}_\gamma(z) = 0$ if and only if $z = 0$, while continuity at $0$ and $\gamma(0) = 0$ give~\eqref{eq:unit-res}. For $\gamma_2(w) = w^2$, real $z$ satisfies $-(z/M_s^2)^2 \le 0$, so $0 < \exp(-z^2/M_s^4) \le 1$ regardless of the sign of $z$. Finally, since $0 < e^{-t^2} \le 1$ on $[0, x]$ for every $x > 0$, monotonicity of the integral yields
+\[
+0 < \int_0^x e^{-t^2}\,dt \le x.
+\]
+Substituting $x = M_s r / 2$ implies $0 < \erf(M_s r/2)/r \le M_s/\sqrt{\pi}$ and therefore~\eqref{eq:phi-bound}.
+\end{proof}
+
+The significance of the quartic exponent $\gamma_2(w) = w^2$ relative to the simpler Gaussian $\gamma_1(w) = w$ is immediate in Lorentzian signature. Under $\gamma_1$, the propagator decays rapidly at spacelike momentum $z > 0$ but grows exponentially at timelike momentum $z < 0$. By squaring the argument, $\gamma_2$ suppresses both spacelike and timelike real momenta symmetrically without introducing any finite complex zeros, preserving real-axis UV softness across signature continuation.
+
+\subsection{Deterministic Propagator Pole and Static Potential Verification}
+
+Evaluating $\hat{K}_{D_4}(k)$ at $|k| = 0.05$ ($a = 1$) across five inequivalent unit directions confirms exact quartic root moments $\sum_j (v_j \cdot \hat{n})^4 = 6.000000$ and deviations from $|k|^2 - a^2 |k|^4 / 12$ between $4.34 \times 10^{-11}$ and $6.51 \times 10^{-11}$, matching $O(k^6)$ scaling. The directional spread across all five directions is $2.170 \times 10^{-11}$ on $D_4$ versus $3.906 \times 10^{-7}$ on $\mathbb{Z}^4$, an anisotropy suppression ratio of $18000.8\times$ ($\ge 18000\times$). A dense $12^4 = 20736$-point scan over $[0, 2\pi)^4$ locates exactly $2$ reciprocal-lattice zeros, strict positivity ($\ge 0.2679$) on all remaining points, and exact maximum $16/3$ with zero numerical discrepancy.
+
+Contour integration around $z = 0$ and $z = m_2^2$ ($m_2 = 0.5$, $M_s = 1.0$) confirms the Stelle negative control residues $+1.000000$ and $-1.000000$ alongside argument-principle zero counts of $2.000000$ inside disks of radius $R \in \{0.5, 1.5, 3.0, 5.0\}$, whereas both $\mathrm{IDG1}$ ($\gamma_1$) and $\mathrm{IDG2}$ ($\gamma_2$) register exactly $1.000000$ zero with residue $+1.000000$. At $z = \pm 10$, $|z G_{\mathrm{IDG1}}(-10)| = 2.203 \times 10^4$ reveals the timelike blowup of the Gaussian factor, while $\mathrm{IDG2}$ yields $3.720 \times 10^{-44}$ on both sides.
+
+In three spatial dimensions ($G m = 1, M_s = 1$), deterministic quadrature agrees with the exact center values $\Phi_{\mathrm{IDG1}}(0) = -1/\sqrt{\pi} = -0.564190$ (error $\le 1.3 \times 10^{-15}$) and $\Phi_{\mathrm{IDG2}}(0) = -\Gamma(1/4)/(2\pi) = -0.577034$, and converges to $-1/r$ by $r = 10$ ($-0.100000$ for $\mathrm{IDG1}$ and $-0.100148$ for $\mathrm{IDG2}$). On the discrete three-dimensional $D_4$ spatial slice ($k_0 = 0$, side $L = 24$), the lattice center potentials remain strictly finite at $-0.550508$ ($\mathrm{IDG1}$) and $-0.507167$ ($\mathrm{IDG2}$). Figure~\ref{fig:idg-potential} and Table~\ref{tab:uv-comparison} summarize these comparisons alongside the discrete $\AdS_5$ horosphere completion of Section~\ref{sec:rs2}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  % Left panel: 3D static potential Phi(r)
+  \begin{scope}[xshift=0cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.1, ystep=0.65] (5.5, 3.25);
+    \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (5.8,0) node[right, font=\footnotesize] {$r M_s$};
+    \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (0,3.55) node[above, font=\footnotesize] {$-\Phi(r)/(G m M_s)$};
+    % X ticks (r = 0, 2, 4, 6, 8, 10)
+    \foreach \x/\lab in {0/0, 1.1/2, 2.2/4, 3.3/6, 4.4/8, 5.5/10} {
+      \draw[twZinc] (\x, 0) -- (\x, -0.08) node[below, font=\scriptsize] {\lab};
+    }
+    % Y ticks (0 to 2.5 -> 0 to 3.25, scale 1.3 cm per unit)
+    \foreach \y/\lab in {0/0, 0.65/0.5, 1.30/1.0, 1.95/1.5, 2.60/2.0, 3.25/2.5} {
+      \draw[twZinc] (0, \y) -- (-0.08, \y) node[left, font=\scriptsize] {\lab};
+    }
+    % Newtonian 1/r clipped at y=3.25 (r >= 0.4 -> x >= 0.22)
+    \draw[twPink, thick, dashed] plot[smooth] coordinates {
+      (0.22, 3.25) (0.275, 2.60) (0.367, 1.95) (0.55, 1.30) (0.825, 0.867) (1.1, 0.65)
+      (1.65, 0.433) (2.2, 0.325) (3.3, 0.217) (4.4, 0.1625) (5.5, 0.13)
+    };
+    % IDG1 erf(r/2)/r
+    \draw[twBlue, very thick] plot[smooth] coordinates {
+      (0.0, 0.7334) (0.1375, 0.7296) (0.275, 0.7184) (0.55, 0.6766) (1.1, 0.5478)
+      (1.65, 0.419) (2.2, 0.323) (2.75, 0.2599) (3.3, 0.2167) (4.4, 0.1625) (5.5, 0.130)
+    };
+    % IDG2 quadrature
+    \draw[twEmerald, thick] plot[smooth] coordinates {
+      (0.0, 0.7501) (0.1375, 0.7475) (0.275, 0.7397) (0.55, 0.7094) (1.1, 0.6039)
+      (1.65, 0.468) (2.2, 0.352) (2.75, 0.2689) (3.3, 0.220) (4.4, 0.163) (5.5, 0.1302)
+    };
+    % Legend box strictly inside top right
+    \fill[white, opacity=0.92] (2.45, 2.02) rectangle (5.42, 3.18);
+    \draw[twZincRule] (2.45, 2.02) rectangle (5.42, 3.18);
+    \draw[twPink, thick, dashed] (2.58, 2.95) -- (3.08, 2.95);
+    \node[right, font=\scriptsize, twZincInk] at (3.12, 2.95) {Newtonian $1/r$ (singular)};
+    \draw[twBlue, very thick] (2.58, 2.60) -- (3.08, 2.60);
+    \node[right, font=\scriptsize, twZincInk] at (3.12, 2.60) {IDG1 $\erf(r/2)/r$};
+    \draw[twEmerald, thick] (2.58, 2.25) -- (3.08, 2.25);
+    \node[right, font=\scriptsize, twZincInk] at (3.12, 2.25) {IDG2 $\gamma_2(w)=w^2$};
+    \node[font=\footnotesize\bfseries, twZincInk] at (2.75, -0.55) {(a) Regularized 3D Static Potential};
+  \end{scope}
+
+  % Right panel: Propagator pole plane & real-axis |z G(z)|
+  \begin{scope}[xshift=7.4cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.1, ystep=0.65] (5.5, 3.25);
+    \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (5.8,0) node[right, font=\footnotesize] {$z / M_s^2$};
+    \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (0,3.55) node[above, font=\footnotesize] {$\log_{10}|z G(z)|$};
+    % X ticks: z from -4 to +4 mapped to [0.55, 4.95], center at 2.75
+    \foreach \x/\lab in {0.55/-4, 1.65/-2, 2.75/0, 3.85/+2, 4.95/+4} {
+      \draw[twZinc] (\x, 0) -- (\x, -0.08) node[below, font=\scriptsize] {\lab};
+    }
+    % Y ticks: log10 from -6 to +4 mapped to [0, 3.25], y = (val + 6) * 0.325
+    \foreach \y/\lab in {0/-6, 0.65/-4, 1.30/-2, 1.95/0, 2.60/+2, 3.25/+4} {
+      \draw[twZinc] (0, \y) -- (-0.08, \y) node[left, font=\scriptsize] {\lab};
+    }
+    % Zero reference line log10 = 0 at y = 1.95
+    \draw[twZincRule, dotted] (0, 1.95) -- (5.5, 1.95);
+    % IDG1: log10(exp(-z)) = -0.4343 * z -> at z=-4: +1.737 (y=2.515), z=0: 0 (y=1.95), z=+4: -1.737 (y=1.385)
+    \draw[twBlue, very thick] (0.55, 2.515) -- (2.75, 1.95) -- (4.95, 1.385);
+    % IDG2: log10(exp(-z^2)) = -0.4343 * z^2 -> clipped at y=0 (z = +-3.71 -> x = 2.75 +- 2.04)
+    \draw[twEmerald, very thick] plot[smooth] coordinates {
+      (0.71, 0.0) (1.10, 0.68) (1.65, 1.385) (2.20, 1.809) (2.75, 1.95)
+      (3.30, 1.809) (3.85, 1.385) (4.40, 0.68) (4.79, 0.0)
+    };
+    % Stelle pole spike at z = +0.25 (x = 2.8875)
+    \draw[twPink, thick, dashed] (0.55, 1.55) -- (2.20, 1.72) -- (2.75, 1.95) -- (2.86, 3.25);
+    \draw[twPink, thick, dashed] (2.92, 3.25) -- (3.10, 2.04) -- (3.85, 1.67) -- (4.95, 1.57);
+    \fill[twPink] (2.888, 3.12) circle (1.8pt);
+    \node[right, font=\scriptsize, twPink] at (2.98, 3.05) {Stelle ghost ($-1$)};
+    % Legend box strictly inside bottom left/right
+    \fill[white, opacity=0.92] (0.12, 0.12) rectangle (2.68, 1.15);
+    \draw[twZincRule] (0.12, 0.12) rectangle (2.68, 1.15);
+    \draw[twBlue, very thick] (0.22, 0.92) -- (0.64, 0.92);
+    \node[right, font=\scriptsize, twZincInk] at (0.68, 0.92) {IDG1 (timelike blowup)};
+    \draw[twEmerald, very thick] (0.22, 0.60) -- (0.64, 0.60);
+    \node[right, font=\scriptsize, twZincInk] at (0.68, 0.60) {IDG2 (both signs decay)};
+    \draw[twPink, thick, dashed] (0.22, 0.28) -- (0.64, 0.28);
+    \node[right, font=\scriptsize, twZincInk] at (0.68, 0.28) {Stelle ($m_2 = 0.5 M_s$)};
+    \node[font=\footnotesize\bfseries, twZincInk] at (2.75, -0.55) {(b) Real-Axis Propagator Envelope};
+  \end{scope}
+\end{tikzpicture}
+\caption{Comparison of local Stelle gravity and entire nonlocal $D_4$ gravity. Panel~(a) plots the three-dimensional static potential $-\Phi(r)/(G m M_s)$ for Newtonian gravity (dashed), Gaussian $\mathrm{IDG1}$, and quartic $\mathrm{IDG2}$, showing finite centers and rapid Newtonian recovery. Panel~(b) shows $\log_{10}|z G(z)|$ along the real momentum axis, contrasting Stelle's negative-residue pole at $z = m_2^2$ and $\mathrm{IDG1}$'s timelike blowup against $\mathrm{IDG2}$'s symmetric super-exponential decay.}
+\label{fig:idg-potential}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Comparison of gravitational ultraviolet completions audited by the deterministic verification suite ($m_2 = 0.5$, $M_s = 1.0$, $L_{\mathrm{AdS}} = 1.0$, $\ell = 0.15$).}
+\label{tab:uv-comparison}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Completion & Res.\ at $z=0$ & Ghost Pole & Zeros ($|z|\le 5$) & $|z G(+10)|$ / $|z G(-10)|$ & Static Center $\Phi(0)$ \\
+\midrule
+Stelle (control) & $+1.000000$ & $-1.000000$ ($z=0.25$) & $2.000000$ & $2.56 \times 10^{-2}$ / $2.44 \times 10^{-2}$ & Finite (ghost-unstable) \\
+$D_4$ IDG1 ($\gamma_1 = w$) & $+1.000000$ & None & $1.000000$ & $4.54 \times 10^{-5}$ / $2.20 \times 10^{+4}$ & $-0.564190$ (lat.\ $-0.550508$) \\
+$D_4$ IDG2 ($\gamma_2 = w^2$) & $+1.000000$ & None & $1.000000$ & $3.72 \times 10^{-44}$ / $3.72 \times 10^{-44}$ & $-0.577034$ (lat.\ $-0.507167$) \\
+Discrete $\AdS_5$ RS-II & $+1$ ($m_0^2 = 0$) & None ($m^2 \ge 0$) & Non-neg.\ $\Spec$ & Linear KK slope $\approx 0.44$ & $1 + O(L^2/r^2)$ brane law \\
+\bottomrule
+\end{tabular}
+\end{table}

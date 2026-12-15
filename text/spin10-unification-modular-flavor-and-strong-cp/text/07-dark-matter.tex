@@ -1,0 +1,173 @@
+\section{Inelastic \texorpdfstring{$\mathbb{Z}_3 \times 2T$}{Z3 x 2T} Dark Matter After LUX-ZEPLIN 2024--2025}\label{sec:dm}
+
+Extending the modular flavor symmetry $A_4$ to its binary double cover $2T \cong \mathrm{SL}(2, 3)$ (within $\mathbb{Z}_3 \times 2T$) introduces a unique central spinor involution $z = -1 \in Z(2T)$ satisfying $z^2 = 1$ with $2T / \{1, z\} \cong A_4$. All Standard Model fermions and gauge-Higgs fields reside in single-valued $A_4$ representations ($z = +1$), whereas dark-sector multiplets assigned to the spinorial doublets $\mathbf{2}, \mathbf{2}', \mathbf{2}''$ carry $z = -1$. Exact conservation of $z$ stabilizes the lightest spinorial multiplet to all operator dimensions without introducing an ad hoc $\mathbb{Z}_2$.
+
+Yet stability alone is no longer sufficient after the $4.2\text{ tonne-year}$ LUX-ZEPLIN (LZ) 2024--2025 result~\cite{lz2025}. Any unsplit Dirac $\SU(2)_L$ doublet ($Y = 1/2$) scatters elastically off nuclei via tree-level $Z$-boson vector exchange, exceeding LZ by more than seven orders of magnitude. In $\Spin(10)$ with an intermediate scale $M_I$, the dimension-$5$ Weinberg-type operator $(\bar{\chi} H)^2 / \Lambda$ splits the neutral Dirac state $\chi = \frac{1}{\sqrt{2}}(\chi_1 + i\chi_2)$ into two Majorana mass eigenstates separated by $\delta m = v^2 / \Lambda$. The exact algebraic and kinematic requirements for survival are established below.
+
+\needspace{5\baselineskip}
+\begin{theorem}[Spinor-Parity Stability and Inelastic Majorana Cutoff]\label{thm:dm}
+Let $G$ be a symmetry group with central involution $z \in G$ ($z^2 = 1$).
+\begin{enumerate}
+\item \emph{All-orders spinor-parity stability.} Let $T : V \to W$ be any $G$-equivariant complex-linear decay map from a spinorial space ($z \cdot v = -v$) into any Standard Model final-state space ($z \cdot w = w$). Then $T(v) = 0$ identically for all $v \in V$.
+\item \emph{Majorana vector-current vanishing and off-diagonal inelastic form.} Let $B : V \times V \to \mathbb{C}$ be any sesquilinear current satisfying Majorana antisymmetry $B(x, y) = -B(y, x)$. Then diagonal vector currents vanish identically ($B(\chi_1, \chi_1) = B(\chi_2, \chi_2) = 0$), and for $\chi = \frac{1}{\sqrt{2}}(\chi_1 + i\chi_2)$,
+\[
+B(\chi, \chi) = i\, B(\chi_1, \chi_2),
+\]
+so tree-level vector $Z$-exchange is strictly inelastic ($\chi_1 \to \chi_2$). For an equal-mixture Majorana doublet ($|N_1|^2 = |N_2|^2$), the diagonal axial $Z$-coupling $|N_1|^2 - |N_2|^2$ also vanishes identically.
+\item \emph{Exact Xenon-$131$ inelastic kinematic cutoff.} In two-body inelastic scattering $\chi_1 + N \to \chi_2 + N$ with reduced mass $\mu = m_\chi m_N / (m_\chi + m_N) > 0$ and relative speed $v \in [0, v_{\max}]$, center-of-mass energy conservation $\frac{1}{2}\mu v^2 = E_{\mathrm{final}}^{\mathrm{CM}} + \delta m$ ($E_{\mathrm{final}}^{\mathrm{CM}} \ge 0$) admits no solution whenever $\delta m > \delta m_{\mathrm{kin}} \equiv \frac{1}{2}\mu v_{\max}^2$. For Xenon-$131$ ($m_N = 122.3\text{ GeV}$), Galactic escape plus Earth speed $v_{\max} = 782\text{ km/s}$, and every $m_\chi \in (0, 1150]\text{ GeV}$,
+\[
+\delta m_{\mathrm{kin}} < 377\text{ keV},
+\]
+so any mass splitting $\delta m \ge 400\text{ keV}$ eliminates tree-level $Z$-exchange across the entire Galactic halo.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows from $T(v) = z \cdot T(v) = T(z \cdot v) = -T(v)$, so $2 T(v) = 0$. Part~(2) uses $2 B(x, x) = 0$ and expands $B(\chi, \chi)$ by sesquilinearity. Part~(3) bounds $\mu \le 1150 m_N / (1150 + m_N)$ and $v_{\max}^2 < 6.81 \times 10^{-6}$, giving $\delta m_{\mathrm{kin}} < 377\text{ keV} < 400\text{ keV}$. All three parts are machine-checked in Lean~4.
+\end{proof}
+
+\subsection{Boltzmann Coannihilation Freeze-Out and Direct-Detection Survival}
+
+We solve the exact stiff Boltzmann coannihilation equation $dY / dx = -(\lambda(x)/x^2)(Y^2 - Y_{\mathrm{eq}}(x)^2)$ using unconditional implicit backward-Euler quadrature (1500 logarithmic steps from $x = 12$ to $x = 600$, exact modified Bessel $K_2(x)$, and smooth Standard Model $g_*(T)$) for an $\SU(2)_L$ doublet ($Y = 1/2$) multiplet with radiative charged--neutral splitting $\Delta m_{\pm} = 355\text{ MeV}$~\cite{cirelli2006} and neutral Majorana splitting $\delta m = 500\text{ keV}$. Because $\delta m / T_{\mathrm{fo}} \approx 1.1 \times 10^{-5}$, coannihilation remains completely intact and hits Planck~2018 $\Omega_c h^2 = 0.1200$~\cite{planck2020} at $m_\chi = 1104.3\text{ GeV}$, where $\delta m_{\mathrm{kin}} = 374.6\text{ keV}$ (corresponding to $\Lambda_{\max} = v^2 / \delta m_{\mathrm{kin}} = 1.62 \times 10^8\text{ GeV}$, realized naturally at $G_{3221}$ $M_I \sim 10^9\text{ GeV}$ with Wilson coefficient $c_5 \sim \mathcal{O}(5)$).
+
+\begin{table}[htb]
+\centering
+\caption{Exact Boltzmann relic masses and direct-detection cross sections comparing four excluded pure-Dirac negative controls ($\delta m = 0$) against surviving inelastic Majorana ($\delta m = 500\text{ keV}$) benchmarks relative to LUX-ZEPLIN 2024--2025 ($4.2\text{ tonne-years}$) and projected XLZD reach.}\label{tab:dm}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Dark Matter Benchmark & $m_\chi$ [GeV] & $\delta m$ & Channel & Cross Section [$\text{cm}^2$] & LZ Limit [$\text{cm}^2$] & Verdict \\
+\midrule
+Pure Dirac $Y = 1/2$ doublet ($c_V = 1/2$, neg.\ ctrl.) & $1104.3$ & $0$ & $\sigma_{\mathrm{SI}}^Z$ & $5.75 \times 10^{-40}$ & $3.98 \times 10^{-47}$ & Excluded ($1.45 \times 10^7\times$) \\
+Pure Dirac axial $Z$-portal ($c_A = 1/3$, neg.\ ctrl.) & $1104.3$ & $0$ & $\sigma_{\mathrm{SD}}^n$ & $3.47 \times 10^{-39}$ & $7.53 \times 10^{-42}$ & Excluded ($460.5\times$) \\
+Pure Dirac $c_A = 1/3$ Higgs-admixed ($\sin\theta = 0.12$) & $1104.3$ & $0$ & $\sigma_{\mathrm{SI}}^h$ & $2.54 \times 10^{-46}$ & $3.98 \times 10^{-47}$ & Excluded ($6.40\times$) \\
+Pure Dirac Higgs-portal ($y_{\mathrm{eff}} = 0.015$, neg.\ ctrl.) & $1000.0$ & $0$ & $\sigma_{\mathrm{SI}}^h$ & $1.39 \times 10^{-46}$ & $3.60 \times 10^{-47}$ & Excluded ($3.85\times$) \\
+\midrule
+Inelastic Majorana $2T$-doublet (1-loop EW~\cite{hisano2015}) & $1104.3$ & $500\text{ keV}$ & $\sigma_{\mathrm{SI}}^{\text{1-loop}}$ & $1.00 \times 10^{-48}$ & $3.98 \times 10^{-47}$ & Pass LZ ($39.8\times$ below) \\
+Inelastic singlet--doublet ($\Delta m/m = 0.0258$, $y = 0.004$) & $500.0$ & $500\text{ keV}$ & $\sigma_{\mathrm{SI}}$ & $1.08 \times 10^{-47}$ & $1.80 \times 10^{-47}$ & Pass LZ ($5.67\times$ XLZD) \\
+Inelastic singlet--doublet ($\Delta m/m = 0.0081$, $y = 0.005$) & $750.0$ & $500\text{ keV}$ & $\sigma_{\mathrm{SI}}$ & $1.63 \times 10^{-47}$ & $2.70 \times 10^{-47}$ & Pass LZ ($5.72\times$ XLZD) \\
+Inelastic singlet--doublet ($m = 1104.3$, $y = 0.005$) & $1104.3$ & $500\text{ keV}$ & $\sigma_{\mathrm{SI}}$ & $1.63 \times 10^{-47}$ & $3.98 \times 10^{-47}$ & Pass LZ ($3.87\times$ XLZD) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As Table~\ref{tab:dm} and Figure~\ref{fig:synthesis}(b) show, all four unsplit Dirac controls are decisively excluded by LZ 2024--2025. By contrast, the pure inelastic $2T$-doublet sits cleanly $39.8\times$ below LZ at the irreducible one-loop electroweak cross section $\sigma_{\mathrm{SI}}^{\text{1-loop}} \approx 1.00 \times 10^{-48}\text{ cm}^2$~\cite{hisano2015}, while admixing a $2T$-singlet Majorana partner opens a coannihilation window across $m_\chi \in [500, 1104]\text{ GeV}$ ($y_{\mathrm{eff}} \in [0.004, 0.005]$) that clears LZ by $1.7\text{--}2.4\times$ and lies $3.9\text{--}5.7\times$ above projected XLZD sensitivity.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=0.94]
+% Panel (a): Two-loop Higgs quartic lambda_H(mu) with G_3221 jump vs NB ceiling
+\begin{scope}[xshift=0cm]
+  \foreach \ypos in {0.4, 1.0, 1.6, 2.2, 2.8} {
+    \draw[twZincRule, very thin] (0.0, \ypos) -- (6.2, \ypos);
+  }
+  \draw[twZincInk, thin] (0.0, 0.0) -- (6.2, 0.0);
+  \draw[twZincInk, thin] (0.0, 0.0) -- (0.0, 3.25);
+  % X: log10(mu) from 2 to 19 -> x = (log10 - 2) * 6.0 / 17
+  % Y: lambda_H from -0.025 to +0.135 -> y = (lam + 0.025) * 3.2 / 0.16 = (lam + 0.025) * 20
+  % Zero line: lam = 0 -> y = 0.50
+  \draw[twPink, thin, dashed] (0.0, 0.50) -- (6.2, 0.50);
+  \foreach \lab/\xpos in {2/0.0, 6/1.41, 10/2.82, 14/4.24, 18/5.65} {
+    \draw[twZincInk, thin] (\xpos, 0.0) -- (\xpos, -0.07);
+    \node[twZincInk, anchor=north, font=\tiny] at (\xpos, -0.09) {$10^{\lab}$};
+  }
+  \foreach \lab/\ypos in {-0.02/0.10, 0.00/0.50, 0.04/1.30, 0.08/2.10, 0.12/2.90} {
+    \draw[twZincInk, thin] (0.0, \ypos) -- (-0.07, \ypos);
+    \node[twZincInk, anchor=east, font=\tiny] at (-0.09, \ypos) {\lab};
+  }
+  \node[twZincInk, anchor=north, font=\scriptsize] at (3.1, -0.34) {Renormalization scale $\mu$ [GeV]};
+  \node[twZincInk, rotate=90, anchor=south, font=\scriptsize] at (-0.62, 1.65) {Higgs quartic $\lambda_H(\mu)$};
+
+  % SM curve (dashed pink): (2.24, 0.126)->(0.08, 3.02), (6, 0.036)->(1.41, 1.22), (9.485, 0.004)->(2.64, 0.58), (10.21, 0)->(2.90, 0.50), (14, -0.010)->(4.24, 0.30), (17.54, -0.0127)->(5.48, 0.246), (19.09, -0.0124)->(6.03, 0.252)
+  \draw[twPink, thick, dashed] plot[smooth] coordinates {(0.08, 3.02) (0.70, 1.92) (1.41, 1.22) (2.10, 0.78) (2.64, 0.58) (2.90, 0.50) (3.60, 0.37) (4.24, 0.30) (5.48, 0.246) (6.03, 0.252)};
+
+  % Stabilized G_3221 curve (solid blue): follows SM to x=2.64, jumps by +0.01376 (dy=+0.275 -> y=0.855), stays > 0 to M_Pl (y ~ 0.51)
+  \draw[twBlue, thick] plot[smooth] coordinates {(0.08, 3.02) (0.70, 1.92) (1.41, 1.22) (2.10, 0.78) (2.64, 0.58)};
+  \draw[twEmerald, line width=1.6pt, -{Latex[length=3.5pt]}] (2.64, 0.58) -- (2.64, 0.865);
+  \draw[twBlue, thick] plot[smooth] coordinates {(2.64, 0.865) (3.40, 0.72) (4.24, 0.61) (5.48, 0.52) (6.03, 0.53)};
+
+  \node[twEmerald, anchor=west, font=\tiny, align=left] at (2.78, 1.15) {$\Delta\lambda_H = 0.01376$\\($G_{3221}$ threshold)};
+  \node[twPink, anchor=west, font=\tiny] at (3.25, 0.16) {Pure SM ($\mu_{\mathrm{inst}} = 10^{10.21}$)};
+  \node[twViolet, anchor=north east, font=\tiny, align=right] at (6.10, 3.15) {NB max jump:\\$\le 1.36 \times 10^{-13}$\\($1.01 \times 10^{11}\times$ gap)};
+  \node[twZincInk, anchor=north, font=\scriptsize\bfseries] at (3.1, 3.60) {(a) Higgs Stability vs Strong-CP Sequestration};
+\end{scope}
+
+% Panel (b): Dark matter (m_chi, sigma_SI) plane vs LZ 2024-2025 and XLZD
+\begin{scope}[xshift=7.4cm]
+  \foreach \ypos in {0.64, 1.28, 1.92, 2.56} {
+    \draw[twZincRule, very thin] (0.0, \ypos) -- (6.6, \ypos);
+  }
+  \draw[twZincInk, thin] (0.0, 0.0) -- (6.6, 0.0);
+  \draw[twZincInk, thin] (0.0, 0.0) -- (0.0, 3.25);
+  % X: m_chi from 100 to 1300 GeV -> x = (m - 100) * 6.4 / 1200
+  % Y: log10(sigma_SI / cm^2) from -49 to -44 -> y = (log10 + 49) * 3.2 / 5 = (log10 + 49) * 0.64
+  \foreach \lab/\xpos in {100/0.0, 400/1.60, 700/3.20, 1000/4.80, 1300/6.40} {
+    \draw[twZincInk, thin] (\xpos, 0.0) -- (\xpos, -0.07);
+    \node[twZincInk, anchor=north, font=\tiny] at (\xpos, -0.09) {\lab};
+  }
+  \foreach \lab/\ypos in {-49/0.0, -48/0.64, -47/1.28, -46/1.92, -45/2.56, -44/3.20} {
+    \draw[twZincInk, thin] (0.0, \ypos) -- (-0.07, \ypos);
+    \node[twZincInk, anchor=east, font=\tiny] at (-0.09, \ypos) {$10^{\lab}$};
+  }
+  \node[twZincInk, anchor=north, font=\scriptsize] at (3.3, -0.34) {Dark matter mass $m_\chi$ [GeV]};
+  \node[twZincInk, rotate=90, anchor=south, font=\scriptsize] at (-0.64, 1.65) {$\sigma_{\mathrm{SI}}$ [$\text{cm}^2$]};
+
+  % LZ 2024-2025 curve: (100, -47.35)->(0,1.06), (300,-46.94)->(1.07,1.32), (500,-46.74)->(2.13,1.44), (1000,-46.44)->(4.80,1.64), (1300,-46.33)->(6.40,1.71)
+  \fill[twPink, opacity=0.08] (0.0, 1.06) -- (1.07, 1.32) -- (2.13, 1.44) -- (4.80, 1.64) -- (6.40, 1.71) -- (6.40, 3.20) -- (0.0, 3.20) -- cycle;
+  \draw[twPink, thick, dashed] (0.0, 1.06) -- (1.07, 1.32) -- (2.13, 1.44) -- (4.80, 1.64) -- (6.40, 1.71);
+  \node[twPink, anchor=south west, font=\tiny] at (0.15, 1.46) {LZ 2024--2025 excluded};
+
+  % XLZD projected curve: (100,-48.26)->(0,0.47), (500,-47.72)->(2.13,0.82), (1000,-47.42)->(4.80,1.01), (1300,-47.31)->(6.40,1.08)
+  \draw[twViolet, thick, densely dotted] (0.0, 0.47) -- (2.13, 0.82) -- (4.80, 1.01) -- (6.40, 1.08);
+  \node[twViolet, anchor=north west, font=\tiny] at (0.15, 0.44) {XLZD reach};
+
+  % Negative controls above LZ:
+  % Dirac Higgs-admixed (1104.3, 2.54e-46 -> -45.595 -> y=2.18) at x=5.36
+  \draw[twPink, thick] (5.28, 2.10) -- (5.44, 2.26);
+  \draw[twPink, thick] (5.28, 2.26) -- (5.44, 2.10);
+  % Dirac Higgs-portal (1000, 1.39e-46 -> -45.857 -> y=2.01) at x=4.80
+  \draw[twPink, thick] (4.72, 1.93) -- (4.88, 2.09);
+  \draw[twPink, thick] (4.72, 2.09) -- (4.88, 1.93);
+  \node[twPink, anchor=east, font=\tiny, align=right] at (4.68, 2.28) {Dirac Higgs controls\\(Dirac $Z$: $5.8 \times 10^{-40}$)};
+
+  % Surviving inelastic benchmarks:
+  % Coann window 500 (x=2.13, -46.97->y=1.30), 750 (x=3.47, -46.79->y=1.41), 1104.3 (x=5.36, -46.79->y=1.41)
+  \draw[twBlue, thick] (2.13, 1.30) -- (3.47, 1.41) -- (5.36, 1.41);
+  \fill[twBlue] (2.13, 1.30) circle (2.2pt);
+  \fill[twBlue] (3.47, 1.41) circle (2.2pt);
+  \fill[twBlue] (5.36, 1.41) circle (2.2pt);
+  \node[twBlue, anchor=north, font=\tiny] at (3.65, 1.35) {Inelastic coann. ($y \approx 0.005$)};
+
+  % Pure inelastic 2T-doublet: (1104.3, 1e-48 -> -48.0 -> y=0.64) at x=5.36
+  \fill[twEmerald] (5.36, 0.64) circle (2.5pt);
+  \node[twEmerald, anchor=east, font=\tiny] at (5.22, 0.64) {Pure $2T$-doublet ($1.1\text{ TeV}$)};
+  \node[twZincInk, anchor=north, font=\scriptsize\bfseries] at (3.3, 3.60) {(b) Direct Detection vs LZ 2024--2025 and XLZD};
+\end{scope}
+\end{tikzpicture}
+\caption{Coupled scalar-sector and dark-matter constraints. Panel~(a) contrasts the $G_{3221}$ threshold jump $\Delta\lambda_H = 0.01376$ stabilizing the two-loop Standard Model Higgs vacuum against the $1.01 \times 10^{11}\times$ smaller Nelson--Barr strong-CP ceiling. Panel~(b) separates excluded pure-Dirac negative controls above LUX-ZEPLIN 2024--2025 from the surviving inelastic Majorana $2T$-doublet and singlet--doublet coannihilation window inside XLZD reach.}\label{fig:synthesis}
+\end{figure}
+
+\subsection{Singlet--Doublet Coannihilation Window and Kinematic Scale}
+
+Extending the pure $2T$-doublet by a $2T$-spinorial singlet Majorana partner $S$ of mass $m_\chi$ coannihilating with the doublet at $m_D = m_\chi(1 + \Delta m / m_\chi)$ reproduces Planck $\Omega_c h^2 = 0.1200$ across the full sub-TeV window recorded in Table~\ref{tab:coann}. Below $m_\chi \approx 400\text{ GeV}$, a benchmark Yukawa $y_{\mathrm{eff}} = 0.005$ already touches LZ 2024--2025 ($y_{\mathrm{eff,max}} = 0.00367$ at $200\text{ GeV}$ and $0.00464$ at $350\text{ GeV}$), whereas for $m_\chi \in [500, 950]\text{ GeV}$ the same coupling clears LZ by $1.2\text{--}2.2\times$ and sits $4.2\text{--}8.0\times$ above XLZD sensitivity. Across this entire mass range, the Xenon-$131$ kinematic threshold rises smoothly from $187.2\text{ keV}$ at $100\text{ GeV}$ to $374.6\text{ keV}$ at $1104.3\text{ GeV}$, keeping a $500\text{ keV}$ $\Spin(10)$-induced splitting safely above the Galactic escape cutoff everywhere.
+
+\begin{table}[htb]
+\centering
+\caption{Exact Boltzmann singlet--doublet coannihilation window hitting $\Omega_c h^2 = 0.1200$, showing the required fractional mass gap $\Delta m / m_\chi$, maximum Higgs-portal Yukawa allowed by LZ 2024--2025, benchmark cross section at $y_{\mathrm{eff}} = 0.005$, LZ clearance margin, and projected XLZD signal ratio.}\label{tab:coann}
+\scriptsize
+\setlength{\tabcolsep}{4.6pt}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$m_\chi$ [GeV] & $\Delta m / m_\chi$ & $\Delta m$ [GeV] & $y_{\mathrm{eff,max}}^{\mathrm{LZ}}$ & $\sigma_{\mathrm{SI}}(y = 0.005)$ [$\text{cm}^2$] & LZ Margin & XLZD Ratio \\
+\midrule
+$200.0$ & $0.0277$ & $5.53$  & $0.00367$ & $1.52 \times 10^{-47}$ & $0.54\times$ (needs smaller $y$) & $16.9\times$ \\
+$350.0$ & $0.0264$ & $9.24$  & $0.00464$ & $1.53 \times 10^{-47}$ & $0.86\times$ (needs smaller $y$) & $11.1\times$ \\
+$500.0$ & $0.0258$ & $12.90$ & $0.00543$ & $1.53 \times 10^{-47}$ & $1.18\times$ below LZ & $8.04\times$ \\
+$750.0$ & $0.0081$ & $6.05$  & $0.00664$ & $1.53 \times 10^{-47}$ & $1.76\times$ below LZ & $5.37\times$ \\
+$950.0$ & $0.0010$ & $0.95$  & $0.00747$ & $1.53 \times 10^{-47}$ & $2.23\times$ below LZ & $4.24\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier

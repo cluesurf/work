@@ -1,0 +1,36 @@
+\section{Candid Scope Walls and Concluding Remarks}\label{sec:scope}
+
+The six theorems proved in Lean~4 and verified deterministically in Rust establish a mathematically airtight algebraic, spectral, and quantum-information foundation for ghost-free discrete gravity, singularity avoidance, and unitary black-hole evaporation. To preserve strict scientific precision and avoid scope inflation, we record five explicit boundaries that remain open beyond the scope of the present proofs:
+
+\begin{enumerate}
+\item \emph{All-orders multiloop Cutkosky unitarity and non-perturbative graviton scattering.} Theorem~\ref{thm:d4-nonlocal} proves complex-plane pole exclusion, unit positive residue at zero momentum, real-axis positivity on the punctured $D_4$ Brillouin zone, and symmetric spacelike/timelike decay for entire nonlocal form factors. It does not prove all-orders perturbative Cutkosky cutting rules, Lorentzian contour prescriptions at arbitrary loop order, or background-independent non-perturbative four-dimensional graviton scattering amplitudes.
+\item \emph{Continuum diffeomorphism invariance on inhomogeneous Regge complexes.} Theorem~\ref{thm:regge-bounce} establishes universal geometric curvature ceilings on bounded-edge-length four-dimensional simplicial complexes, regular static Hayward centers, and exact homogeneous FLRW holonomy bounces. Recovering full continuum diffeomorphism invariance on inhomogeneous dynamical four-dimensional Regge triangulations and proving singularity avoidance in non-spherical $3+1$-dimensional gravitational collapse remain open problems.
+\item \emph{Dynamical gravitational backreaction and Lorentzian replica wormholes.} Theorems~\ref{thm:page-curve},~\ref{thm:hayden-preskill}, and~\ref{thm:petz-codes} establish exact unitary Page curves, Hayden--Preskill decoupling, rotated-Petz reconstruction, ternary holographic codes, and non-isometric interior overlap bounds on fixed finite-dimensional qudit circuits and stabilizer codes. Deriving those finite-dimensional channels directly from a dynamical four-dimensional Lorentzian gravitational path integral with backreacting Regge geometry remains open.
+\item \emph{Infinite-throat Randall--Sundrum-II Kaluza--Klein gaplessness.} Theorem~\ref{thm:rs2-hardy} proves that while every finite cusp depth $N < \infty$ admits a strictly positive weighted-Hardy Kaluza--Klein mass gap $m_1(N) = \Theta(q^N / \ell)$, the infinite-throat limit $N \to \infty$ possesses a gapless non-negative continuum starting at $m^2 = 0^+$ with linear-$m$ coupling suppression on the ultraviolet brane. Obtaining a hard mass gap in an infinite extra dimension requires an additional infrared confining mechanism or soft-wall bulk potential.
+\item \emph{Asymptotic $2$-design complexity of fixed-angle deterministic circuits.} Our deterministic unitary scrambler verifications operate at finite Hilbert-space dimensions ($\dim \le 1024$) and demonstrate empirical agreement with exact unitary $2$-design formulas on explicit zero-PRNG circuits. Proving unconditionally that a fixed-angle deterministic local gate family converges to an $\varepsilon$-approximate unitary $2$-design at arbitrary system size $N$ belongs to a separate branch of quantum circuit complexity.
+\end{enumerate}
+
+\subsection{Cross-Pillar Formal Verification Synthesis}
+
+All six headline theorems (Theorems~\ref{thm:d4-nonlocal}--\ref{thm:petz-codes}) are formalized in a self-contained Lean~4.35 module compiling with zero errors, zero warnings, zero placeholders, and strictly standard axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}). Every numerical measurement, spectral diagonalization, RK4 trajectory, unitary circuit audit, and exhaustive $531441$-codeword ternary weight check is reproduced by a single deterministic, unsafe-forbidding, zero-PRNG Rust verification binary producing an identical canonical JSON certificate across independent runs. Table~\ref{tab:synthesis} maps each theorem to its primary mathematical invariant, deterministic numerical certificate, and explicit negative control.
+
+\begin{table}[t]
+\centering
+\caption{Summary of the six machine-checked theorems, their primary verified quantitative certificates, and the explicit negative controls audited in the deterministic verification suite.}
+\label{tab:synthesis}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Theorem & Formal Invariant (Lean 4) & Quantitative Certificate & Explicit Negative Control \\
+\midrule
+Thm.~\ref{thm:d4-nonlocal} & $W(F_4)$ isotropy, pole exclusion & $18000.8\times$ spread cut, $\Phi(0) = -0.5642$ & Stelle $-1$ ghost, $\mathrm{IDG1}$ timelike blowup \\
+Thm.~\ref{thm:rs2-hardy} & Weighted-Hardy KK gap $1/(4 B_N)$ & $|m_0^2| \le 6.6\times 10^{-16}$, slope $\approx 0.44$ & Infinite-throat $O(q^{2N}) \to 0$ continuum \\
+Thm.~\ref{thm:regge-bounce} & Regge ceiling, exact FLRW bounce & RK4 err $\le 5.47\times 10^{-12}$, $K_{\mathrm{Hay}}(0) = 24/\ell^4$ & Schwarzschild $48 G^2 M^2/r^6 \to \infty$ \\
+Thm.~\ref{thm:page-curve} & Schmidt traces, $2$-design Page curve & $|S(R)-S(B)| \le 1.78\times 10^{-14}$ & Monotonic Hawking $t \ln q$ growth \\
+Thm.~\ref{thm:hayden-preskill} & Weingarten bound, rotated-Petz $F_e$ & Direct vs.\ Frob.\ err $\le 3.49\times 10^{-14}$ & Blind-guess $s=0$ floor $1/d_M^2$ \\
+Thm.~\ref{thm:petz-codes} & KL rotated-Petz, $\Sym(24)$, rank-nullity & $531441$ codewords, $\mathrm{RMS}\sqrt{d_{\mathrm{BH}}} = 0.8659$ & $24$-leg $d_Z \le 6$, $3$-erasure failure \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Together, these results show how discrete four-dimensional $D_4$ root geometry, warped five-dimensional horosphere slices, simplicial curvature ceilings, and finite-dimensional holographic codes fit into one coherent framework: entire nonlocal form factors remove the spin-$2$ Weyl ghost while preserving quartic rotational isotropy, geometric and holonomy bounds cap curvature uniformly across black-hole centers and cosmological bounces, and unitary scrambling paired with rotated-Petz recovery and non-isometric encodings reconciles Page-curve unitarity with smooth interior operator reconstruction.

@@ -1,0 +1,72 @@
+\section{Radiative Strong-CP Stability in Nelson--Barr Models}\label{sec:nelson-barr}
+
+Spontaneous CP-breaking solutions to the strong-CP problem~\cite{nelson1984,barr1984,bento1991} set $\bar{\theta}_{\mathrm{tree}} = 0$ by enforcing microscopic CP invariance above a heavy scale $M_D$ and transmitting the CKM phase into the Standard Model through vector-like down-type quarks $(D, D^c)$ coupled to complex CP-breaking scalars $\Sigma$. In the minimal Bento--Branco--Parada realization~\cite{bento1991}, the extended $(3 + k) \times (3 + k)$ down-quark mass matrix takes the block-triangular form
+\[
+\mathcal{M}_d = \begin{pmatrix} m_d & 0 \\ B & M_D \end{pmatrix},
+\]
+where $m_d$ ($3 \times 3$) and $M_D$ ($k \times k$) are real by CP invariance while $B$ ($k \times 3$) acquires $\mathcal{O}(1)$ complex phases from $\langle \Sigma \rangle$. At tree level $\det \mathcal{M}_d = \det m_d \det M_D \in \mathbb{R}$, keeping $\bar{\theta}_{\mathrm{tree}} = 0$ identically while generating an $\mathcal{O}(1)$ CKM phase whenever $|B| \sim M_D$.
+
+At one loop, however, any renormalizable Higgs-portal interaction $\lambda_{H\Sigma} |H|^2 |\Sigma|^2$ (or $\lambda_{H\Sigma} |H|^2 \Sigma^2$) induces a nonzero upper-right radiative self-energy block $\delta m_{qD}$ proportional to $m_d$, shifting $\bar{\theta}$ by $\delta\bar{\theta}^{(1)} = \operatorname{Im}\Tr(\mathcal{M}_d^{-1} \delta\mathcal{M}_d)$~\cite{dine2015,valenti2021}. The exact algebraic mechanism governing this shift is proved in full generality below.
+
+\needspace{5\baselineskip}
+\begin{theorem}[Nelson--Barr Yukawa Cancellation and Radiative Strong-CP Ceiling]\label{thm:nelson-barr}
+Consider arbitrary finite dimensions $n, k \ge 1$ and the block-triangular matrix $\mathcal{M}_d$ over $\mathbb{C}$ with invertible real blocks $m_d \in \mathrm{Mat}_{n \times n}(\mathbb{R})$ and $M_D \in \mathrm{Mat}_{k \times k}(\mathbb{R})$ and arbitrary complex $B \in \mathrm{Mat}_{k \times n}(\mathbb{C})$.
+\begin{enumerate}
+\item \emph{Block-inverse cancellation of light quark Yukawas.} One has $\det \mathcal{M}_d = \det m_d \det M_D$ with $\operatorname{Im}\det \mathcal{M}_d = 0$, exact two-sided inverse
+\[
+\mathcal{M}_d^{-1} = \begin{pmatrix} m_d^{-1} & 0 \\ -M_D^{-1} B m_d^{-1} & M_D^{-1} \end{pmatrix},
+\]
+and exact first-order radiative shift for any perturbation $\delta\mathcal{M}_d = \begin{pmatrix} \delta m_d & \delta m_{qD} \\ \delta B & \delta M_D \end{pmatrix}$,
+\[
+\Tr\bigl(\mathcal{M}_d^{-1} \delta\mathcal{M}_d\bigr) = \Tr\bigl(m_d^{-1} \delta m_d\bigr) + \Tr\bigl(M_D^{-1} \delta M_D\bigr) - \Tr\bigl(M_D^{-1} B m_d^{-1} \delta m_{qD}\bigr).
+\]
+Whenever the one-loop Higgs--$\Sigma$ portal generates $\delta m_{qD} = m_d K$, the small down-quark mass matrix cancels identically:
+\[
+\Tr\bigl(M_D^{-1} B m_d^{-1} (m_d K)\bigr) = \Tr\bigl(M_D^{-1} B K\bigr).
+\]
+\item \emph{Exact Passarino--Veltman loop bounds.} Define the one-loop function $\mathcal{I}_1(x) = (1 - x + x\ln x)/(1 - x)^2$ for $x > 0$, $x \ne 1$, extended continuously by $\mathcal{I}_1(1) = 1/2$. Then for every $x > 0$,
+\[
+\frac{1}{2 + x} \le \mathcal{I}_1(x) < 1, \qquad \mathcal{I}_1(x) > 0.
+\]
+\item \emph{Universal one-loop portal ceiling.} For any CP-violating invariant $|\mathcal{C}_{\mathrm{CP}}| > 0$ and neutron electric dipole moment ceiling $\bar{\theta}_{\max} = 10^{-10}$~\cite{abel2020}, radiative stability $|\delta\bar{\theta}^{(1)}| = |\lambda_{H\Sigma}| |\mathcal{C}_{\mathrm{CP}}| \mathcal{I}_1(x) / (16\pi^2) \le \bar{\theta}_{\max}$ enforces
+\[
+|\lambda_{H\Sigma}| \le \frac{16\pi^2 \bar{\theta}_{\max}}{|\mathcal{C}_{\mathrm{CP}}| \mathcal{I}_1(x)} \le \frac{16\pi^2 (2 + x)\bar{\theta}_{\max}}{|\mathcal{C}_{\mathrm{CP}}|}.
+\]
+At $x = m_\Sigma^2 / M_D^2 = 1$ and $|\mathcal{C}_{\mathrm{CP}}| \ge 2/5$, this forces $|\lambda_{H\Sigma}| < 8.0 \times 10^{-8}$, whereas any unsequestered portal $|\lambda_{H\Sigma}| \ge 10^{-3}$ exceeds the neutron EDM bound by more than $10^4\times$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows directly from block-matrix determinant factorization, block multiplication, block trace linearity, and associativity $(m_d^{-1} m_d) K = K$. For Part~(2), the upper bound $\mathcal{I}_1(x) < 1$ is equivalent to $\ln x < x - 1$ for $x > 0$, $x \ne 1$. For the lower bound, set $h(x) = (2 + x)(1 - x + x\ln x) - (1 - x)^2 = 1 + x - 2x^2 + (2x + x^2)\ln x$. Then $h(1) = 0$, $h'(1) = 0$, and $h''(x) = -1 + 2/x + 2\ln x \ge 1 > 0$ for every $x > 0$ (since $\ln(1/x) \le 1/x - 1$). Thus $h$ decreases on $(0, 1]$ and increases on $[1, \infty)$, proving $h(x) \ge 0$ everywhere. Part~(3) follows from Part~(2) and $\pi < 3.1416$. All three parts are machine-checked in Lean~4.
+\end{proof}
+
+Theorem~\ref{thm:nelson-barr} shows why Nelson--Barr protection is far more fragile than naive spurion counting suggests. Because $m_d^{-1}$ in the lower-left block of $\mathcal{M}_d^{-1}$ cancels the external Higgs Yukawa $m_d$ in $\delta m_{qD}$ identically, there is zero suppression by $y_d$, $y_s$, or $y_b$ at one loop. Even if the Higgs portal is set to zero at a high cutoff $\Lambda$, the irreducible two-loop quark--scalar box diagram~\cite{dine2015,valenti2021} regenerates $\lambda_{H\Sigma}$ logarithmically and contributes
+\[
+|\delta\bar{\theta}^{(2)}| \simeq \frac{3}{(16\pi^2)^2}\, y_b(M_D)^2\, g^4\, \ln\!\left(\frac{\Lambda}{M_D}\right).
+\]
+
+\subsection{Numerical Benchmark and Negative Controls}
+
+Using our explicit $4 \times 4$ benchmark ($M_D = V_\Sigma = 10^{10}\text{ GeV}$, $\alpha = 1.15$, $g_1 = (0.42, -0.31, 0.55)$, $g_2 = (0.27, 0.48, -0.19)$), the Rust verifier confirms $\bar{\theta}_{\mathrm{tree}} = 1.60 \times 10^{-16}$, verifies the block inverse to relative error $1.28 \times 10^{-15}$, generates an effective down-quark CP invariant $\sin\arg(H_{12} H_{23} H_{31}) = +0.0477$, and evaluates $|\mathcal{C}_{\mathrm{CP}}| = 0.4288$. At $x = 1$ ($\mathcal{I}_1(1) = 1/2$), the universal product bound is $|\lambda_{H\Sigma}| |\mathcal{C}_{\mathrm{CP}}| \mathcal{I}_1(x) < 1.579 \times 10^{-8}$, enforcing $|\lambda_{H\Sigma}| < 7.366 \times 10^{-8}$ at benchmark. Evaluating the irreducible two-loop box at the self-consistent two-loop bottom Yukawa $y_b(10^{10}\text{ GeV}) = 0.00844$ (computed in Section~\ref{sec:higgs}) with $\ln(\Lambda / M_D) = 10$ gives $|\delta\bar{\theta}^{(2)}| = 8.58 \times 10^{-8}$ at $g = 1$ ($858\times$ over the PSI limit~\cite{abel2020}), enforcing $g < 0.1848$.
+
+\begin{table}[htb]
+\centering
+\caption{Radiative strong-CP stability audit across one-loop Higgs-portal strengths ($x = 1$, $|\mathcal{C}_{\mathrm{CP}}| = 0.4288$) and the irreducible two-loop Yukawa-box ceiling ($y_b(10^{10}\text{ GeV}) = 0.00844$, $\ln(\Lambda/M_D) = 10$) against PSI nEDM ($\bar{\theta}_{\max} = 1.0 \times 10^{-10}$).}\label{tab:nelson-barr}
+\scriptsize
+\setlength{\tabcolsep}{5.2pt}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Radiative Benchmark & Parameter Value & $|\delta\bar{\theta}|$ & Ratio to nEDM & Verdict \\
+\midrule
+1-loop unsequestered portal (neg.\ ctrl.) & $\lambda_{H\Sigma} = 1.0 \times 10^{-1}$ & $1.36 \times 10^{-4}$ & $1.36 \times 10^6\times$ & Excluded \\
+1-loop mild portal (neg.\ ctrl.) & $\lambda_{H\Sigma} = 1.0 \times 10^{-3}$ & $1.36 \times 10^{-6}$ & $1.36 \times 10^4\times$ & Excluded \\
+1-loop borderline portal (neg.\ ctrl.) & $\lambda_{H\Sigma} = 1.0 \times 10^{-7}$ & $1.36 \times 10^{-10}$ & $1.36\times$ & Excluded \\
+1-loop sequestered survival ceiling & $|\lambda_{H\Sigma}| < 7.37 \times 10^{-8}$ & $< 1.00 \times 10^{-10}$ & $< 1.00\times$ & Survives nEDM \\
+\midrule
+2-loop Yukawa box ($\lambda_{H\Sigma}(\Lambda) = 0$) & $g = 1.00$ & $8.58 \times 10^{-8}$ & $858\times$ & Excluded \\
+2-loop Yukawa box survival ceiling & $g < 0.1848$ & $< 1.00 \times 10^{-10}$ & $< 1.00\times$ & Survives nEDM \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier

@@ -55,19 +55,19 @@ open scoped Matrix BigOperators
 /-! ## Section 1: Autonomous Persistence Margin, Karlin-McGregor MFPT, and Ballistic Controls -/
 
 /-- Certified `{3,4,3,4}` random-walk spectral-radius ceiling `1193 / 2400 < 1 / 2`. -/
-def hyperbolicRhoCeiling : ℝ := 1193 / 2400
+noncomputable def hyperbolicRhoCeiling : ℝ := 1193 / 2400
 
 /-- Step-difference recurrence `δ_n = h_n - h_{n+1}` for a discrete birth-death chain. -/
-def kmDelta (lam mu : ℕ → ℝ) : ℕ → ℝ
+noncomputable def kmDelta (lam mu : ℕ → ℝ) : ℕ → ℝ
   | 0 => 1 / lam 0
   | n + 1 => (1 + mu (n + 1) * kmDelta lam mu n) / lam (n + 1)
 
 /-- Mean first-passage time `h_k` from state `k` to absorbing boundary `M`. -/
-def kmH (lam mu : ℕ → ℝ) (M k : ℕ) : ℝ :=
+noncomputable def kmH (lam mu : ℕ → ℝ) (M k : ℕ) : ℝ :=
   ∑ n ∈ Finset.Ico k M, kmDelta lam mu n
 
 /-- Stationary balance weights `π_0 = 1`, `π_{k+1} = π_k (λ_k / μ_{k+1})`. -/
-def kmPi (lam mu : ℕ → ℝ) : ℕ → ℝ
+noncomputable def kmPi (lam mu : ℕ → ℝ) : ℕ → ℝ
   | 0 => 1
   | k + 1 => kmPi lam mu k * (lam k / mu (k + 1))
 
@@ -150,7 +150,8 @@ private lemma kmDelta_eq_stationary (lam mu : ℕ → ℝ)
     have hlk1 : lam (k + 1) ≠ 0 := ne_of_gt (hlam (k + 1))
     have hmk1 : mu (k + 1) ≠ 0 := ne_of_gt (hmu k)
     have hpik : kmPi lam mu k ≠ 0 := ne_of_gt (kmPi_pos lam mu hlam hmu k)
-    rw [kmDelta, ih, Finset.sum_range_succ]
+    rw [kmDelta, ih]
+    conv_rhs => rw [Finset.sum_range_succ]
     simp only [kmPi]
     field_simp [hlk, hlk1, hmk1, hpik]
     ring
@@ -206,7 +207,8 @@ private lemma kmH_geom_lower (lam mu : ℕ → ℝ) {M : ℕ} {γ : ℝ}
     exact kmDelta_ge_geom lam mu (by linarith) hlam0 hlam hratio n (Finset.mem_range.mp hn)
   have hgeom : ∑ n ∈ Finset.range M, (γ ^ n / lam 0) = (γ ^ M - 1) / (lam 0 * (γ - 1)) := by
     have hpull : ∑ n ∈ Finset.range M, (γ ^ n / lam 0) = (∑ n ∈ Finset.range M, γ ^ n) / lam 0 := by
-      rw [Finset.sum_div]
+      simp_rw [div_eq_mul_inv]
+      rw [← Finset.sum_mul]
     rw [hpull, geom_sum_eq (ne_of_gt hγ)]
     field_simp [ne_of_gt hlam0, ne_of_gt (sub_pos.mpr hγ)]
   linarith
@@ -683,7 +685,7 @@ theorem thm_hqb_global_reversibility_state_history_equivalence_and_swap_obstruct
     constructor
     · rintro ⟨F, hno⟩
       by_contra hnone
-      push_neg at hnone
+      push Not at hnone
       have h_eq : ∀ h1 h2 : ValidHistory U T,
           πA (h1.val (Fin.last T)) = πA (h2.val (Fin.last T)) →
           (fun k => πA (h1.val k)) = (fun k => πA (h2.val k)) := by
@@ -699,7 +701,7 @@ theorem thm_hqb_global_reversibility_state_history_equivalence_and_swap_obstruct
       refine ⟨G, fun h => ?_⟩
       have hex : ∃ h' : ValidHistory U T, πA (h'.val (Fin.last T)) = πA (h.val (Fin.last T)) :=
         ⟨h, rfl⟩
-      simp only [G, dif_pos hex]
+      simp only [G, hex, ↓reduceDIte]
       have hspec := Classical.choose_spec hex
       exact congrArg F (h_eq h (Classical.choose hex) hspec.symm)
     · rintro ⟨h1, h2, hlast, k0, hne⟩
@@ -757,27 +759,28 @@ def preimageSet {V Vc : Type*} [Fintype V] [DecidableEq Vc]
     (π : V → Vc) (Sc : Finset Vc) : Finset V :=
   Finset.univ.filter (fun x => π x ∈ Sc)
 
+private lemma sum_finset_eq_univ_ite {V : Type*} [Fintype V] [DecidableEq V]
+    (S : Finset V) (f : V → ℝ) :
+    ∑ u ∈ S, f u = ∑ u : V, (if u ∈ S then f u else 0) := by
+  have hS : S = Finset.univ.filter (fun u => u ∈ S) := by
+    ext x; simp
+  conv_lhs => rw [hS]
+  rw [Finset.sum_filter]
+
 private lemma cutCap_eq_univ_sum {V : Type*} [Fintype V] [DecidableEq V]
     (W : V → V → ℝ) (S : Finset V) :
     cutCap W S = ∑ u : V, ∑ v : V, (if u ∈ S ∧ v ∉ S then W u v else 0) := by
   unfold cutCap
-  rw [← Finset.sum_filter]
-  have h1 : ∀ u : V,
-      (if u ∈ S then ∑ v ∈ Sᶜ, W u v else 0) =
-      ∑ v : V, (if u ∈ S ∧ v ∉ S then W u v else 0) := by
-    intro u
-    by_cases hu : u ∈ S
-    · simp only [hu, ↓reduceIte, true_and]
-      rw [← Finset.sum_filter]
-      congr 1
-      ext v
-      simp
-    · simp [hu]
-  trans (∑ u : V, if u ∈ S then ∑ v ∈ Sᶜ, W u v else 0)
-  · simp [Finset.sum_filter]
-  · apply Finset.sum_congr rfl
-    intro u _
-    exact h1 u
+  rw [sum_finset_eq_univ_ite S]
+  apply Finset.sum_congr rfl
+  intro u _
+  by_cases hu : u ∈ S
+  · simp only [hu, ↓reduceIte, true_and]
+    rw [sum_finset_eq_univ_ite Sᶜ]
+    apply Finset.sum_congr rfl
+    intro v _
+    simp
+  · simp [hu]
 
 private lemma cutCap_compl {V : Type*} [Fintype V] [DecidableEq V]
     (W : V → V → ℝ) (hSym : ∀ u v, W u v = W v u) (S : Finset V) :
@@ -796,22 +799,18 @@ private lemma cutCap_submod_exact {V : Type*} [Fintype V] [DecidableEq V]
   have h_rhs :
       ∑ u ∈ A \ B, ∑ v ∈ B \ A, W u v =
         ∑ u : V, ∑ v : V, (if (u ∈ A ∧ u ∉ B) ∧ (v ∈ B ∧ v ∉ A) then W u v else 0) := by
-    have h1 : ∀ u : V,
-        (if u ∈ A \ B then ∑ v ∈ B \ A, W u v else 0) =
-        ∑ v : V, (if (u ∈ A ∧ u ∉ B) ∧ (v ∈ B ∧ v ∉ A) then W u v else 0) := by
-      intro u
-      by_cases hu : u ∈ A \ B
-      · have hu' : u ∈ A ∧ u ∉ B := Finset.mem_sdiff.mp hu
-        simp only [hu, hu', ↓reduceIte, true_and]
-        rw [← Finset.sum_filter]
-        congr 1
-        ext v
-        simp [Finset.mem_sdiff]
-      · have hu' : ¬ (u ∈ A ∧ u ∉ B) := fun h => hu (Finset.mem_sdiff.mpr h)
-        simp [hu, hu']
-    trans (∑ u : V, if u ∈ A \ B then ∑ v ∈ B \ A, W u v else 0)
-    · simp [Finset.sum_filter]
-    · apply Finset.sum_congr rfl; intro u _; exact h1 u
+    rw [sum_finset_eq_univ_ite (A \ B)]
+    apply Finset.sum_congr rfl
+    intro u _
+    by_cases hu : u ∈ A \ B
+    · have hu' : u ∈ A ∧ u ∉ B := Finset.mem_sdiff.mp hu
+      simp only [hu, hu', ↓reduceIte, true_and]
+      rw [sum_finset_eq_univ_ite (B \ A)]
+      apply Finset.sum_congr rfl
+      intro v _
+      simp [Finset.mem_sdiff]
+    · have hu' : ¬ (u ∈ A ∧ u ∉ B) := fun h => hu (Finset.mem_sdiff.mpr h)
+      simp [hu, hu']
   have h_swap :
       ∑ u : V, ∑ v : V, (if (u ∈ B ∧ u ∉ A) ∧ (v ∈ A ∧ v ∉ B) then W u v else 0) =
       ∑ u : V, ∑ v : V, (if (u ∈ A ∧ u ∉ B) ∧ (v ∈ B ∧ v ∉ A) then W u v else 0) := by
@@ -841,8 +840,8 @@ private lemma cutCap_submod_exact {V : Type*} [Fintype V] [DecidableEq V]
     by_cases huA : u ∈ A <;> by_cases hvA : v ∈ A <;>
       by_cases huB : u ∈ B <;> by_cases hvB : v ∈ B <;>
       simp [huA, hvA, huB, hvB]
-  rw [hcomb, Finset.sum_add_distrib]
-  simp only [Finset.sum_add_distrib]
+  rw [hcomb]
+  simp_rw [Finset.sum_add_distrib]
   rw [h_swap]
   ring
 
@@ -859,7 +858,7 @@ private lemma cutCap_posimod_exact {V : Type*} [Fintype V] [DecidableEq V]
   have h4 : A \ Bᶜ = A ∩ B := by ext x; simp
   have h5 : Bᶜ \ A = (A ∪ B)ᶜ := by ext x; simp; tauto
   rw [h1, h3, h4, h5] at h
-  exact h
+  linarith
 
 private lemma gomory_hu_uncrossing {V : Type*} [Fintype V] [DecidableEq V]
     (W : V → V → ℝ) (hSym : ∀ u v, W u v = W v u) (hNN : ∀ u v, 0 ≤ W u v)
@@ -903,19 +902,28 @@ private lemma gomory_hu_uncrossing {V : Type*} [Fintype V] [DecidableEq V]
     refine ⟨A ∩ B, Finset.inter_subset_left, Or.inl ⟨hu_AnB, hv_AnB⟩, ?_⟩
     linarith
 
+private lemma sum_fiberwise_filter {V Vc : Type*} [Fintype V] [Fintype Vc] [DecidableEq Vc]
+    (π : V → Vc) (Q : Finset Vc) (f : V → ℝ) :
+    ∑ b ∈ Q, ∑ v ∈ Finset.univ.filter (fun x => π x = b), f v =
+      ∑ v ∈ Finset.univ.filter (fun x => π x ∈ Q), f v := by
+  have h := Finset.sum_fiberwise_of_maps_to
+    (s := Finset.univ.filter (fun x => π x ∈ Q)) (t := Q) (g := π) (f := f)
+    (fun x hx => (Finset.mem_filter.mp hx).2)
+  rw [← h]
+  apply Finset.sum_congr rfl
+  intro b hb
+  apply Finset.sum_congr _ (fun _ _ => rfl)
+  ext x
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  constructor
+  · intro hx; exact ⟨hx ▸ hb, hx⟩
+  · intro hx; exact hx.2
+
 private lemma sum_fiberwise_pair {V Vc : Type*} [Fintype V] [Fintype Vc] [DecidableEq Vc]
     (W : V → V → ℝ) (π : V → Vc) (P Q : Finset Vc) :
     ∑ b1 ∈ P, ∑ b2 ∈ Q, coarseWeight W π b1 b2 =
       ∑ u ∈ preimageSet π P, ∑ v ∈ preimageSet π Q, W u v := by
   unfold coarseWeight preimageSet
-  have hinner : ∀ u : V,
-      ∑ b2 ∈ Q, ∑ v ∈ Finset.univ.filter (fun x => π x = b2), W u v =
-      ∑ v ∈ Finset.univ.filter (fun x => π x ∈ Q), W u v := by
-    intro u
-    simpa [Finset.filter_filter] using
-      (Finset.sum_fiberwise_of_maps_to (s := Finset.univ.filter (fun x => π x ∈ Q))
-        (t := Q) (g := π) (f := fun v => W u v)
-        (fun x hx => (Finset.mem_filter.mp hx).2))
   calc
     ∑ b1 ∈ P, ∑ b2 ∈ Q,
         ∑ u ∈ Finset.univ.filter (fun x => π x = b1),
@@ -931,14 +939,10 @@ private lemma sum_fiberwise_pair {V Vc : Type*} [Fintype V] [Fintype Vc] [Decida
           intro b1 _
           apply Finset.sum_congr rfl
           intro u _
-          exact hinner u
+          exact sum_fiberwise_filter π Q (fun v => W u v)
     _ = ∑ u ∈ Finset.univ.filter (fun x => π x ∈ P),
-            ∑ v ∈ Finset.univ.filter (fun x => π x ∈ Q), W u v := by
-          simpa [Finset.filter_filter] using
-            (Finset.sum_fiberwise_of_maps_to (s := Finset.univ.filter (fun x => π x ∈ P))
-              (t := P) (g := π)
-              (f := fun u => ∑ v ∈ Finset.univ.filter (fun x => π x ∈ Q), W u v)
-              (fun x hx => (Finset.mem_filter.mp hx).2))
+            ∑ v ∈ Finset.univ.filter (fun x => π x ∈ Q), W u v :=
+          sum_fiberwise_filter π P (fun u => ∑ v ∈ Finset.univ.filter (fun x => π x ∈ Q), W u v)
 
 private lemma preimageSet_compl {V Vc : Type*} [Fintype V] [DecidableEq V] [Fintype Vc] [DecidableEq Vc]
     (π : V → Vc) (Sc : Finset Vc) :
@@ -970,19 +974,27 @@ private lemma rg_coarse_invariance {V Vc : Type*} [Fintype V] [DecidableEq V] [F
   unfold cheegerPhi
   rw [hc, hv, hvc]
 
+/-- Exact 10x-scaled integer weights for the 6-node grain-failure control graph. -/
+def grainW6Nat (i j : Fin 6) : ℕ :=
+  match i.val, j.val with
+  | 1, 2 | 2, 1 | 2, 3 | 3, 2 | 1, 3 | 3, 1 => 100
+  | 0, 1 | 1, 0 | 0, 2 | 2, 0 => 7
+  | 0, 3 | 3, 0 => 8
+  | 4, 5 | 5, 4 => 200
+  | 2, 4 | 4, 2 | 3, 5 | 5, 3 => 15
+  | _, _ => 0
+
 /-- Explicit 6-node rational graph witnessing cardinality-cut failure under 2:1 blocking of `{4, 5}`. -/
 def grainW6 (i j : Fin 6) : ℚ :=
-  match i.val, j.val with
-  | 1, 2 | 2, 1 | 2, 3 | 3, 2 | 1, 3 | 3, 1 => 10
-  | 0, 1 | 1, 0 | 0, 2 | 2, 0 => 7 / 10
-  | 0, 3 | 3, 0 => 8 / 10
-  | 4, 5 | 5, 4 => 20
-  | 2, 4 | 4, 2 | 3, 5 | 5, 3 => 3 / 2
-  | _, _ => 0
+  (grainW6Nat i j : ℚ) / 10
 
 /-- 2:1 block contraction merging cluster `B = {4, 5}` into coarse node `4`. -/
 def grainBlock65 (i : Fin 6) : Fin 5 :=
   if h : i.val < 5 then ⟨i.val, h⟩ else ⟨4, by decide⟩
+
+/-- Exact 10x-scaled integer coarse weights under `grainBlock65`. -/
+def grainW5Nat (b1 b2 : Fin 5) : ℕ :=
+  ∑ u : Fin 6, ∑ v : Fin 6, if grainBlock65 u = b1 ∧ grainBlock65 v = b2 then grainW6Nat u v else 0
 
 /-- Exact rational coarse weights under `grainBlock65`. -/
 def grainW5 (b1 b2 : Fin 5) : ℚ :=
@@ -1011,6 +1023,205 @@ def grainClusterFine : Finset (Fin 6) := {0, 1, 2, 3}
 /-- True cluster `Ã = {0, 1, 2, 3}` on the coarse 5-node graph. -/
 def grainClusterCoarse : Finset (Fin 5) := {0, 1, 2, 3}
 
+private def bitCutNat {n : ℕ} (W : Fin n → Fin n → ℕ) (mask : ℕ) : ℕ :=
+  ∑ u : Fin n, ∑ v : Fin n, if mask.testBit u.val && !(mask.testBit v.val) then W u v else 0
+
+private def bitVolNat {n : ℕ} (W : Fin n → Fin n → ℕ) (mask : ℕ) : ℕ :=
+  ∑ u : Fin n, ∑ v : Fin n, if mask.testBit u.val then W u v else 0
+
+private def bitVolComplNat {n : ℕ} (W : Fin n → Fin n → ℕ) (mask : ℕ) : ℕ :=
+  ∑ u : Fin n, ∑ v : Fin n, if !(mask.testBit u.val) then W u v else 0
+
+private def bitCardNat (n mask : ℕ) : ℕ :=
+  ∑ u : Fin n, if mask.testBit u.val then 1 else 0
+
+private def maskOfBool6 (b0 b1 b2 b3 b4 b5 : Bool) : ℕ :=
+  (if b0 then 1 else 0) + (if b1 then 2 else 0) + (if b2 then 4 else 0) +
+  (if b3 then 8 else 0) + (if b4 then 16 else 0) + (if b5 then 32 else 0)
+
+private def maskOfBool5 (b0 b1 b2 b3 b4 : Bool) : ℕ :=
+  (if b0 then 1 else 0) + (if b1 then 2 else 0) + (if b2 then 4 else 0) +
+  (if b3 then 8 else 0) + (if b4 then 16 else 0)
+
+private def finsetMask6 (S : Finset (Fin 6)) : ℕ :=
+  maskOfBool6 (decide (0 ∈ S)) (decide (1 ∈ S)) (decide (2 ∈ S))
+    (decide (3 ∈ S)) (decide (4 ∈ S)) (decide (5 ∈ S))
+
+private def finsetMask5 (S : Finset (Fin 5)) : ℕ :=
+  maskOfBool5 (decide (0 ∈ S)) (decide (1 ∈ S)) (decide (2 ∈ S))
+    (decide (3 ∈ S)) (decide (4 ∈ S))
+
+private lemma mask6_props :
+    (∀ b0 b1 b2 b3 b4 b5 : Bool, ∀ i : Fin 6,
+      (maskOfBool6 b0 b1 b2 b3 b4 b5).testBit i.val = ![b0, b1, b2, b3, b4, b5] i) ∧
+    (∀ b0 b1 b2 b3 b4 b5 : Bool, maskOfBool6 b0 b1 b2 b3 b4 b5 < 64) ∧
+    (∀ b0 b1 b2 b3 b4 b5 : Bool, maskOfBool6 b0 b1 b2 b3 b4 b5 = 0 →
+      ∀ i : Fin 6, ![b0, b1, b2, b3, b4, b5] i = false) ∧
+    (∀ b0 b1 b2 b3 b4 b5 : Bool, maskOfBool6 b0 b1 b2 b3 b4 b5 = 63 →
+      ∀ i : Fin 6, ![b0, b1, b2, b3, b4, b5] i = true) := by
+  decide
+
+private lemma mask5_props :
+    (∀ b0 b1 b2 b3 b4 : Bool, ∀ i : Fin 5,
+      (maskOfBool5 b0 b1 b2 b3 b4).testBit i.val = ![b0, b1, b2, b3, b4] i) ∧
+    (∀ b0 b1 b2 b3 b4 : Bool, maskOfBool5 b0 b1 b2 b3 b4 < 32) ∧
+    (∀ b0 b1 b2 b3 b4 : Bool, maskOfBool5 b0 b1 b2 b3 b4 = 0 →
+      ∀ i : Fin 5, ![b0, b1, b2, b3, b4] i = false) ∧
+    (∀ b0 b1 b2 b3 b4 : Bool, maskOfBool5 b0 b1 b2 b3 b4 = 31 →
+      ∀ i : Fin 5, ![b0, b1, b2, b3, b4] i = true) := by
+  decide
+
+private lemma testBit_finsetMask6 (S : Finset (Fin 6)) (i : Fin 6) :
+    (finsetMask6 S).testBit i.val = decide (i ∈ S) := by
+  unfold finsetMask6
+  rw [mask6_props.1]
+  fin_cases i <;> rfl
+
+private lemma testBit_finsetMask5 (S : Finset (Fin 5)) (i : Fin 5) :
+    (finsetMask5 S).testBit i.val = decide (i ∈ S) := by
+  unfold finsetMask5
+  rw [mask5_props.1]
+  fin_cases i <;> rfl
+
+private lemma grainW5_eq_nat (b1 b2 : Fin 5) :
+    grainW5 b1 b2 = (grainW5Nat b1 b2 : ℚ) / 10 := by
+  unfold grainW5 grainW5Nat grainW6
+  have h1 : ∀ u : Fin 6,
+      (if grainBlock65 u = b1 then
+        ∑ v ∈ Finset.univ.filter (fun x : Fin 6 => grainBlock65 x = b2), (grainW6Nat u v : ℚ) / 10
+       else 0) =
+      ∑ v : Fin 6, if grainBlock65 u = b1 ∧ grainBlock65 v = b2 then (grainW6Nat u v : ℚ) / 10 else 0 := by
+    intro u
+    by_cases hu : grainBlock65 u = b1
+    · simp only [hu, ↓reduceIte, true_and]
+      rw [Finset.sum_filter]
+    · simp [hu]
+  rw [Finset.sum_filter]
+  have h2 :
+      (∑ u : Fin 6, if grainBlock65 u = b1 then
+        ∑ v ∈ Finset.univ.filter (fun x : Fin 6 => grainBlock65 x = b2), (grainW6Nat u v : ℚ) / 10
+       else 0) =
+      ∑ u : Fin 6, ∑ v : Fin 6,
+        if grainBlock65 u = b1 ∧ grainBlock65 v = b2 then (grainW6Nat u v : ℚ) / 10 else 0 :=
+    Finset.sum_congr rfl (fun u _ => h1 u)
+  rw [h2]
+  have hpull :
+      (∑ u : Fin 6, ∑ v : Fin 6,
+        if grainBlock65 u = b1 ∧ grainBlock65 v = b2 then (grainW6Nat u v : ℚ) / 10 else 0) =
+      (∑ u : Fin 6, ∑ v : Fin 6,
+        if grainBlock65 u = b1 ∧ grainBlock65 v = b2 then (grainW6Nat u v : ℚ) else 0) / 10 := by
+    simp_rw [div_eq_mul_inv]
+    rw [Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro u _
+    rw [Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro v _
+    split_ifs <;> ring
+  rw [hpull]
+  congr 1
+  push_cast
+  rfl
+
+private lemma cutCapQ_eq_bit_general {n : ℕ} (W : Fin n → Fin n → ℕ)
+    (S : Finset (Fin n)) (m : ℕ) (hm : ∀ i : Fin n, m.testBit i.val = decide (i ∈ S)) :
+    cutCapQ (fun i j => (W i j : ℚ) / 10) S = (bitCutNat W m : ℚ) / 10 := by
+  unfold cutCapQ bitCutNat
+  have hS : S = Finset.univ.filter (fun u => u ∈ S) := by ext x; simp
+  conv_lhs => rw [hS, Finset.sum_filter]
+  push_cast
+  simp_rw [div_eq_mul_inv]
+  rw [Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro u _
+  rw [Finset.sum_mul]
+  by_cases hu : u ∈ S
+  · have hSc : (Finset.univ.filter (fun x => x ∈ S))ᶜ = Finset.univ.filter (fun v => v ∉ S) := by ext x; simp
+    simp only [hu, ↓reduceIte]
+    rw [hSc, Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro v _
+    rw [hm u, hm v]
+    by_cases hv : v ∈ S <;> simp [hu, hv]
+  · simp only [hu, ↓reduceIte]
+    symm
+    apply Finset.sum_eq_zero
+    intro v _
+    rw [hm u]
+    simp [hu]
+
+private lemma volOfQ_eq_bit_general {n : ℕ} (W : Fin n → Fin n → ℕ)
+    (S : Finset (Fin n)) (m : ℕ) (hm : ∀ i : Fin n, m.testBit i.val = decide (i ∈ S)) :
+    volOfQ (fun i j => (W i j : ℚ) / 10) S = (bitVolNat W m : ℚ) / 10 := by
+  unfold volOfQ bitVolNat
+  have hS : S = Finset.univ.filter (fun u => u ∈ S) := by ext x; simp
+  conv_lhs => rw [hS, Finset.sum_filter]
+  push_cast
+  simp_rw [div_eq_mul_inv]
+  rw [Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro u _
+  rw [Finset.sum_mul, hm u]
+  by_cases hu : u ∈ S <;> simp [hu]
+
+private lemma volOfQ_compl_eq_bit_general {n : ℕ} (W : Fin n → Fin n → ℕ)
+    (S : Finset (Fin n)) (m : ℕ) (hm : ∀ i : Fin n, m.testBit i.val = decide (i ∈ S)) :
+    volOfQ (fun i j => (W i j : ℚ) / 10) Sᶜ = (bitVolComplNat W m : ℚ) / 10 := by
+  unfold volOfQ bitVolComplNat
+  have hSc : Sᶜ = Finset.univ.filter (fun u => u ∉ S) := by ext x; simp
+  conv_lhs => rw [hSc, Finset.sum_filter]
+  push_cast
+  simp_rw [div_eq_mul_inv]
+  rw [Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro u _
+  rw [Finset.sum_mul, hm u]
+  by_cases hu : u ∈ S <;> simp [hu]
+
+private lemma card_eq_bitCard_general {n : ℕ} (S : Finset (Fin n)) (m : ℕ)
+    (hm : ∀ i : Fin n, m.testBit i.val = decide (i ∈ S)) :
+    S.card = bitCardNat n m := by
+  unfold bitCardNat
+  have h1 : S.card = ∑ u : Fin n, if u ∈ S then 1 else 0 := by
+    rw [← Finset.sum_filter, Finset.sum_const, smul_eq_mul, mul_one]
+    congr 1
+    ext x; simp
+  rw [h1]
+  apply Finset.sum_congr rfl
+  intro u _
+  rw [hm u]
+  by_cases hu : u ∈ S <;> simp [hu]
+
+private lemma card_compl_eq_general {n : ℕ} (S : Finset (Fin n)) (m : ℕ)
+    (hm : ∀ i : Fin n, m.testBit i.val = decide (i ∈ S)) :
+    Sᶜ.card = n - bitCardNat n m := by
+  rw [← card_eq_bitCard_general S m hm, Finset.card_compl, Fintype.card_fin]
+
+private lemma grain_bit_checks :
+    bitCutNat grainW6Nat 15 = 30 ∧
+    bitCardNat 6 15 = 4 ∧
+    bitCutNat grainW6Nat 1 = 22 ∧
+    bitCardNat 6 1 = 1 ∧
+    bitCutNat grainW5Nat 15 = 30 ∧
+    bitCardNat 5 15 = 4 ∧
+    bitCutNat grainW5Nat 1 = 22 ∧
+    bitCardNat 5 1 = 1 ∧
+    bitVolNat grainW6Nat 15 = 674 ∧
+    bitVolComplNat grainW6Nat 15 = 430 ∧
+    bitVolNat grainW5Nat 15 = 674 ∧
+    bitVolComplNat grainW5Nat 15 = 430 ∧
+    (∀ m : Fin 64, 0 < m.val → m.val < 63 →
+      30 * min (bitCardNat 6 m.val) (6 - bitCardNat 6 m.val) ≤ 2 * bitCutNat grainW6Nat m.val) ∧
+    (∀ m : Fin 64, 0 < m.val → m.val < 63 →
+      0 < min (bitVolNat grainW6Nat m.val) (bitVolComplNat grainW6Nat m.val) ∧
+      3 * min (bitVolNat grainW6Nat m.val) (bitVolComplNat grainW6Nat m.val) ≤
+        43 * bitCutNat grainW6Nat m.val) ∧
+    (∀ m : Fin 32, 0 < m.val → m.val < 31 →
+      0 < min (bitVolNat grainW5Nat m.val) (bitVolComplNat grainW5Nat m.val) ∧
+      3 * min (bitVolNat grainW5Nat m.val) (bitVolComplNat grainW5Nat m.val) ≤
+        43 * bitCutNat grainW5Nat m.val) := by
+  decide
+
 private lemma grain_control_verified :
     cardNormQ grainW6 grainClusterFine = 3 / 2 ∧
     cardNormQ grainW6 {0} = 11 / 5 ∧
@@ -1024,10 +1235,168 @@ private lemma grain_control_verified :
       cheegerPhiQ grainW6 grainClusterFine ≤ cheegerPhiQ grainW6 S) ∧
     (∀ S : Finset (Fin 5), S.Nonempty → Sᶜ.Nonempty →
       cheegerPhiQ grainW5 grainClusterCoarse ≤ cheegerPhiQ grainW5 S) := by
-  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, ?_, ?_, ?_⟩
-  · decide
-  · decide
-  · decide
+  have hc := grain_bit_checks
+  have hw6 : grainW6 = fun i j => (grainW6Nat i j : ℚ) / 10 := rfl
+  have hw5 : grainW5 = fun i j => (grainW5Nat i j : ℚ) / 10 := by
+    funext i j; exact grainW5_eq_nat i j
+  have hm_f : finsetMask6 grainClusterFine = 15 := by decide
+  have hm_f0 : finsetMask6 ({0} : Finset (Fin 6)) = 1 := by decide
+  have hm_c : finsetMask5 grainClusterCoarse = 15 := by decide
+  have hm_c0 : finsetMask5 ({0} : Finset (Fin 5)) = 1 := by decide
+  have h1 : cardNormQ grainW6 grainClusterFine = 3 / 2 := by
+    unfold cardNormQ
+    rw [hw6, cutCapQ_eq_bit_general grainW6Nat grainClusterFine _ (testBit_finsetMask6 _),
+        card_eq_bitCard_general grainClusterFine _ (testBit_finsetMask6 _),
+        card_compl_eq_general grainClusterFine _ (testBit_finsetMask6 _), hm_f, hc.1, hc.2.1]
+    norm_num
+  have h2 : cardNormQ grainW6 {0} = 11 / 5 := by
+    unfold cardNormQ
+    rw [hw6, cutCapQ_eq_bit_general grainW6Nat {0} _ (testBit_finsetMask6 _),
+        card_eq_bitCard_general {0} _ (testBit_finsetMask6 _),
+        card_compl_eq_general {0} _ (testBit_finsetMask6 _), hm_f0, hc.2.2.1, hc.2.2.2.1]
+    norm_num
+  have h3 : cardNormQ grainW5 grainClusterCoarse = 3 := by
+    unfold cardNormQ
+    rw [hw5, cutCapQ_eq_bit_general grainW5Nat grainClusterCoarse _ (testBit_finsetMask5 _),
+        card_eq_bitCard_general grainClusterCoarse _ (testBit_finsetMask5 _),
+        card_compl_eq_general grainClusterCoarse _ (testBit_finsetMask5 _), hm_c, hc.2.2.2.2.1, hc.2.2.2.2.2.1]
+    norm_num
+  have h4 : cardNormQ grainW5 {0} = 11 / 5 := by
+    unfold cardNormQ
+    rw [hw5, cutCapQ_eq_bit_general grainW5Nat {0} _ (testBit_finsetMask5 _),
+        card_eq_bitCard_general {0} _ (testBit_finsetMask5 _),
+        card_compl_eq_general {0} _ (testBit_finsetMask5 _), hm_c0, hc.2.2.2.2.2.2.1, hc.2.2.2.2.2.2.2.1]
+    norm_num
+  have h5 : cheegerPhiQ grainW6 grainClusterFine = 3 / 43 := by
+    unfold cheegerPhiQ
+    rw [hw6, cutCapQ_eq_bit_general grainW6Nat grainClusterFine _ (testBit_finsetMask6 _),
+        volOfQ_eq_bit_general grainW6Nat grainClusterFine _ (testBit_finsetMask6 _),
+        volOfQ_compl_eq_bit_general grainW6Nat grainClusterFine _ (testBit_finsetMask6 _),
+        hm_f, hc.1, hc.2.2.2.2.2.2.2.2.1, hc.2.2.2.2.2.2.2.2.2.1]
+    norm_num
+  have h6 : cheegerPhiQ grainW5 grainClusterCoarse = 3 / 43 := by
+    unfold cheegerPhiQ
+    rw [hw5, cutCapQ_eq_bit_general grainW5Nat grainClusterCoarse _ (testBit_finsetMask5 _),
+        volOfQ_eq_bit_general grainW5Nat grainClusterCoarse _ (testBit_finsetMask5 _),
+        volOfQ_compl_eq_bit_general grainW5Nat grainClusterCoarse _ (testBit_finsetMask5 _),
+        hm_c, hc.2.2.2.2.1, hc.2.2.2.2.2.2.2.2.2.2.1, hc.2.2.2.2.2.2.2.2.2.2.2.1]
+    norm_num
+  have hmask6_pos : ∀ S : Finset (Fin 6), S.Nonempty → 0 < finsetMask6 S := by
+    intro S ⟨u, hu⟩
+    by_contra h0
+    have heq : finsetMask6 S = 0 := by omega
+    have hall := mask6_props.2.2.1 _ _ _ _ _ _ heq u
+    have hbit := testBit_finsetMask6 S u
+    unfold finsetMask6 at hbit
+    rw [mask6_props.1] at hbit
+    rw [hall] at hbit
+    simp [hu] at hbit
+  have hmask6_lt63 : ∀ S : Finset (Fin 6), Sᶜ.Nonempty → finsetMask6 S < 63 := by
+    intro S ⟨u, hu⟩
+    have hlt64 : finsetMask6 S < 64 := mask6_props.2.1 _ _ _ _ _ _
+    have hne : finsetMask6 S ≠ 63 := by
+      intro heq
+      have hall := mask6_props.2.2.2 _ _ _ _ _ _ heq u
+      have hbit := testBit_finsetMask6 S u
+      unfold finsetMask6 at hbit
+      rw [mask6_props.1] at hbit
+      rw [hall] at hbit
+      have huS : u ∉ S := Finset.mem_compl.mp hu
+      simp [huS] at hbit
+    omega
+  have hmask5_pos : ∀ S : Finset (Fin 5), S.Nonempty → 0 < finsetMask5 S := by
+    intro S ⟨u, hu⟩
+    by_contra h0
+    have heq : finsetMask5 S = 0 := by omega
+    have hall := mask5_props.2.2.1 _ _ _ _ _ heq u
+    have hbit := testBit_finsetMask5 S u
+    unfold finsetMask5 at hbit
+    rw [mask5_props.1] at hbit
+    rw [hall] at hbit
+    simp [hu] at hbit
+  have hmask5_lt31 : ∀ S : Finset (Fin 5), Sᶜ.Nonempty → finsetMask5 S < 31 := by
+    intro S ⟨u, hu⟩
+    have hlt32 : finsetMask5 S < 32 := mask5_props.2.1 _ _ _ _ _
+    have hne : finsetMask5 S ≠ 31 := by
+      intro heq
+      have hall := mask5_props.2.2.2 _ _ _ _ _ heq u
+      have hbit := testBit_finsetMask5 S u
+      unfold finsetMask5 at hbit
+      rw [mask5_props.1] at hbit
+      rw [hall] at hbit
+      have huS : u ∉ S := Finset.mem_compl.mp hu
+      simp [huS] at hbit
+    omega
+  refine ⟨h1, h2, h3, h4, h5, h6, ?_, ?_, ?_⟩
+  · intro S hSne hScne
+    rw [h1]
+    unfold cardNormQ
+    rw [hw6, cutCapQ_eq_bit_general grainW6Nat S _ (testBit_finsetMask6 _),
+        card_eq_bitCard_general S _ (testBit_finsetMask6 _),
+        card_compl_eq_general S _ (testBit_finsetMask6 _)]
+    have hlt : finsetMask6 S < 64 := mask6_props.2.1 _ _ _ _ _ _
+    have hgt : 0 < finsetMask6 S := hmask6_pos S hSne
+    have htop : finsetMask6 S < 63 := hmask6_lt63 S hScne
+    have hchk := hc.2.2.2.2.2.2.2.2.2.2.2.2.1 ⟨finsetMask6 S, hlt⟩ hgt htop
+    have hcard_pos : 0 < min (bitCardNat 6 (finsetMask6 S)) (6 - bitCardNat 6 (finsetMask6 S)) := by
+      have hca : S.card = bitCardNat 6 (finsetMask6 S) := card_eq_bitCard_general S _ (testBit_finsetMask6 _)
+      have hcb : Sᶜ.card = 6 - bitCardNat 6 (finsetMask6 S) := card_compl_eq_general S _ (testBit_finsetMask6 _)
+      rw [← hcb, ← hca]
+      exact lt_min hSne.card_pos hScne.card_pos
+    have hden_pos : (0 : ℚ) < ((min (bitCardNat 6 (finsetMask6 S)) (6 - bitCardNat 6 (finsetMask6 S)) : ℕ) : ℚ) :=
+      Nat.cast_pos.mpr hcard_pos
+    rw [← Nat.cast_min, div_le_div_iff₀ (by norm_num) hden_pos]
+    have hchkQ : (30 : ℚ) * ((min (bitCardNat 6 (finsetMask6 S)) (6 - bitCardNat 6 (finsetMask6 S)) : ℕ) : ℚ) ≤
+        2 * (bitCutNat grainW6Nat (finsetMask6 S) : ℚ) := by exact_mod_cast hchk
+    linarith
+  · intro S hSne hScne
+    rw [h5]
+    unfold cheegerPhiQ
+    rw [hw6, cutCapQ_eq_bit_general grainW6Nat S _ (testBit_finsetMask6 _),
+        volOfQ_eq_bit_general grainW6Nat S _ (testBit_finsetMask6 _),
+        volOfQ_compl_eq_bit_general grainW6Nat S _ (testBit_finsetMask6 _)]
+    have hlt : finsetMask6 S < 64 := mask6_props.2.1 _ _ _ _ _ _
+    have hgt : 0 < finsetMask6 S := hmask6_pos S hSne
+    have htop : finsetMask6 S < 63 := hmask6_lt63 S hScne
+    have hchk := hc.2.2.2.2.2.2.2.2.2.2.2.2.2.1 ⟨finsetMask6 S, hlt⟩ hgt htop
+    have hmin_eq :
+        min ((bitVolNat grainW6Nat (finsetMask6 S) : ℚ) / 10)
+            ((bitVolComplNat grainW6Nat (finsetMask6 S) : ℚ) / 10) =
+        ((min (bitVolNat grainW6Nat (finsetMask6 S)) (bitVolComplNat grainW6Nat (finsetMask6 S)) : ℕ) : ℚ) / 10 := by
+      rw [Nat.cast_min, min_div_div_right (by norm_num : (0 : ℚ) ≤ 10)]
+    rw [hmin_eq]
+    have hden_pos : (0 : ℚ) < ((min (bitVolNat grainW6Nat (finsetMask6 S)) (bitVolComplNat grainW6Nat (finsetMask6 S)) : ℕ) : ℚ) / 10 := by
+      have hp : (0 : ℚ) < ((min (bitVolNat grainW6Nat (finsetMask6 S)) (bitVolComplNat grainW6Nat (finsetMask6 S)) : ℕ) : ℚ) :=
+        Nat.cast_pos.mpr hchk.1
+      linarith
+    rw [div_le_div_iff₀ (by norm_num) hden_pos]
+    have hchkQ : (3 : ℚ) * ((min (bitVolNat grainW6Nat (finsetMask6 S)) (bitVolComplNat grainW6Nat (finsetMask6 S)) : ℕ) : ℚ) ≤
+        43 * (bitCutNat grainW6Nat (finsetMask6 S) : ℚ) := by exact_mod_cast hchk.2
+    linarith
+  · intro S hSne hScne
+    rw [h6]
+    unfold cheegerPhiQ
+    rw [hw5, cutCapQ_eq_bit_general grainW5Nat S _ (testBit_finsetMask5 _),
+        volOfQ_eq_bit_general grainW5Nat S _ (testBit_finsetMask5 _),
+        volOfQ_compl_eq_bit_general grainW5Nat S _ (testBit_finsetMask5 _)]
+    have hlt : finsetMask5 S < 32 := mask5_props.2.1 _ _ _ _ _
+    have hgt : 0 < finsetMask5 S := hmask5_pos S hSne
+    have htop : finsetMask5 S < 31 := hmask5_lt31 S hScne
+    have hchk := hc.2.2.2.2.2.2.2.2.2.2.2.2.2.2 ⟨finsetMask5 S, hlt⟩ hgt htop
+    have hmin_eq :
+        min ((bitVolNat grainW5Nat (finsetMask5 S) : ℚ) / 10)
+            ((bitVolComplNat grainW5Nat (finsetMask5 S) : ℚ) / 10) =
+        ((min (bitVolNat grainW5Nat (finsetMask5 S)) (bitVolComplNat grainW5Nat (finsetMask5 S)) : ℕ) : ℚ) / 10 := by
+      rw [Nat.cast_min, min_div_div_right (by norm_num : (0 : ℚ) ≤ 10)]
+    rw [hmin_eq]
+    have hden_pos : (0 : ℚ) < ((min (bitVolNat grainW5Nat (finsetMask5 S)) (bitVolComplNat grainW5Nat (finsetMask5 S)) : ℕ) : ℚ) / 10 := by
+      have hp : (0 : ℚ) < ((min (bitVolNat grainW5Nat (finsetMask5 S)) (bitVolComplNat grainW5Nat (finsetMask5 S)) : ℕ) : ℚ) :=
+        Nat.cast_pos.mpr hchk.1
+      linarith
+    rw [div_le_div_iff₀ (by norm_num) hden_pos]
+    have hchkQ : (3 : ℚ) * ((min (bitVolNat grainW5Nat (finsetMask5 S)) (bitVolComplNat grainW5Nat (finsetMask5 S)) : ℕ) : ℚ) ≤
+        43 * (bitCutNat grainW5Nat (finsetMask5 S) : ℚ) := by exact_mod_cast hchk.2
+    linarith
 
 /-- **Headline Theorem 4 (`thm_hqb_submodular_laminar_boundary_uniqueness_and_rg_stability`).**
     Certifies:
@@ -1094,7 +1463,7 @@ noncomputable def weinbergDLdphi (c v0 dv a phi : ℝ) : ℝ :=
   (4 / c) * a ^ 4 * Real.exp (4 * phi / c) * (v0 + dv)
 
 /-- Trace-free 4D unimodular projection `P_g(T) = T - (1 / 4) tr(g^{-1} T) g`. -/
-def traceFree4 (g gInv T : Matrix (Fin 4) (Fin 4) ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+noncomputable def traceFree4 (g gInv T : Matrix (Fin 4) (Fin 4) ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   T - ((1 / 4 : ℝ) * Matrix.trace (gInv * T)) • g
 
 private lemma weinberg_hasDeriv_a (c v0 dv a phi : ℝ) :
@@ -1241,11 +1610,11 @@ def cumVol (a : ℕ → ℝ) (D : ℕ) : ℝ :=
   ∑ r ∈ Finset.range (D + 1), a r
 
 /-- Exact Euclidean `ℤ^4` `L^1` shell cardinality `S_4(D) = (8 / 3) D (D^2 + 2)` for `D ≥ 1`. -/
-def eucShell4 (D : ℕ) : ℝ :=
+noncomputable def eucShell4 (D : ℕ) : ℝ :=
   if D = 0 then 1 else (8 / 3 : ℝ) * (D : ℝ) * ((D : ℝ) ^ 2 + 2)
 
 /-- Exact closed-form cumulative `L^1` ball volume in `ℤ^4`. -/
-def eucVol4 (D : ℕ) : ℝ :=
+noncomputable def eucVol4 (D : ℕ) : ℝ :=
   (1 / 3 : ℝ) * (2 * (D : ℝ) ^ 4 + 4 * (D : ℝ) ^ 3 + 10 * (D : ℝ) ^ 2 + 8 * (D : ℝ) + 3)
 
 private lemma sqrt2_bounds : (1414213 / 1000000 : ℝ) < Real.sqrt 2 ∧ Real.sqrt 2 < (1414214 / 1000000 : ℝ) := by

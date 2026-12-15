@@ -4,6 +4,8 @@
 //! Deterministic double-precision complex linear algebra for discrete-time
 //! Quantum-Link Quantum Cellular Automata verification.
 
+use std::ops::{Add, Mul, Sub};
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct C {
     pub re: f64,
@@ -34,27 +36,6 @@ impl C {
         self.norm2().sqrt()
     }
 
-    pub fn add(self, other: C) -> C {
-        C {
-            re: self.re + other.re,
-            im: self.im + other.im,
-        }
-    }
-
-    pub fn sub(self, other: C) -> C {
-        C {
-            re: self.re - other.re,
-            im: self.im - other.im,
-        }
-    }
-
-    pub fn mul(self, other: C) -> C {
-        C {
-            re: self.re * other.re - self.im * other.im,
-            im: self.re * other.im + self.im * other.re,
-        }
-    }
-
     pub fn scale(self, s: f64) -> C {
         C {
             re: self.re * s,
@@ -66,6 +47,39 @@ impl C {
         C {
             re: theta.cos(),
             im: theta.sin(),
+        }
+    }
+}
+
+impl Add for C {
+    type Output = C;
+
+    fn add(self, other: C) -> C {
+        C {
+            re: self.re + other.re,
+            im: self.im + other.im,
+        }
+    }
+}
+
+impl Sub for C {
+    type Output = C;
+
+    fn sub(self, other: C) -> C {
+        C {
+            re: self.re - other.re,
+            im: self.im - other.im,
+        }
+    }
+}
+
+impl Mul for C {
+    type Output = C;
+
+    fn mul(self, other: C) -> C {
+        C {
+            re: self.re * other.re - self.im * other.im,
+            im: self.re * other.im + self.im * other.re,
         }
     }
 }
@@ -260,8 +274,8 @@ impl Mat {
         let mut v = vec![vec![0.0f64; n]; n];
         for i in 0..n {
             v[i][i] = 1.0;
-            for j in 0..n {
-                a[i][j] = 0.5 * (self.get(i, j).re + self.get(j, i).re);
+            for (j, cell) in a[i].iter_mut().enumerate() {
+                *cell = 0.5 * (self.get(i, j).re + self.get(j, i).re);
             }
         }
         jacobi_symmetric_with_vecs(&mut a, &mut v);
@@ -344,17 +358,17 @@ pub fn jacobi_symmetric_vals(mut a: Vec<Vec<f64>>) -> Vec<f64> {
                 a[q][q] = aqq + t * apq;
                 a[p][q] = 0.0;
                 a[q][p] = 0.0;
-                for r in 0..n {
+                for (r, ar) in a.iter_mut().enumerate().take(n) {
                     if r != p && r != q {
-                        let arp = a[r][p];
-                        let arq = a[r][q];
-                        let nrp = c * arp - s * arq;
-                        let nrq = s * arp + c * arq;
-                        a[r][p] = nrp;
-                        a[p][r] = nrp;
-                        a[r][q] = nrq;
-                        a[q][r] = nrq;
+                        let arp = ar[p];
+                        let arq = ar[q];
+                        ar[p] = c * arp - s * arq;
+                        ar[q] = s * arp + c * arq;
                     }
+                }
+                for r in (0..n).filter(|&r| r != p && r != q) {
+                    a[p][r] = a[r][p];
+                    a[q][r] = a[r][q];
                 }
             }
         }
@@ -390,7 +404,7 @@ fn jacobi_symmetric_with_vecs(a: &mut [Vec<f64>], v: &mut [Vec<f64>]) {
                 a[q][q] += t * apq;
                 a[p][q] = 0.0;
                 a[q][p] = 0.0;
-                for r in 0..n {
+                for (r, vr) in v.iter_mut().enumerate() {
                     if r != p && r != q {
                         let arp = a[r][p];
                         let arq = a[r][q];
@@ -399,10 +413,10 @@ fn jacobi_symmetric_with_vecs(a: &mut [Vec<f64>], v: &mut [Vec<f64>]) {
                         a[r][q] = s * arp + c * arq;
                         a[q][r] = a[r][q];
                     }
-                    let vrp = v[r][p];
-                    let vrq = v[r][q];
-                    v[r][p] = c * vrp - s * vrq;
-                    v[r][q] = s * vrp + c * vrq;
+                    let vrp = vr[p];
+                    let vrq = vr[q];
+                    vr[p] = c * vrp - s * vrq;
+                    vr[q] = s * vrp + c * vrq;
                 }
             }
         }
