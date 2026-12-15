@@ -1,0 +1,80 @@
+\section{All-Scales \texorpdfstring{$\mathrm{SU}(2)$}{SU(2)} Super-LTQO via Choi Complete Positivity}\label{sec:super-ltqo}
+
+In a multi-scale Lie--Schwinger iteration, Step~$1$ starts from the two-site perturbation $V_i = -P^{(0)}_{i,i+1}$, whereas scale $j \ge 2$ acts on arbitrary finite-support $\mathrm{SU}(2)$-invariant Hermitian operators $O_I$ supported on intervals $I$ of length $k = |I| \ge 2$. Generic AKLT MPS correlation bounds yield only $O(3^{-b})$ suppression across a two-sided buffer of width $b$~\cite{michalakis2013stability,lucia2024stability}, because arbitrary operators couple the $J = 0$ singlet and $J = 1$ triplet boundary states of the four-dimensional AKLT kernel $\ker H_{I_b}^{(0)}$. When $O_I$ commutes with the global $\mathrm{SU}(2)$ action, that cross-coupling vanishes identically and the residual splitting contracts as $9^{-b}$ at every scale with an exact, sharp universal constant.
+
+\subsection{Schur decomposition and Choi positivity}\label{subsec:choi}
+
+On an open interval $I_b$ of total length $L = k + 2b$ containing an interior interval $I$ of length $k \ge 2$ flanked by $b \ge 1$ buffer sites on each side, the four unnormalized AKLT ground states are parameterized by $2 \times 2$ virtual boundary matrices $X \in M_2(\mathbb{C})$~\cite{aklt1988valence,fnw1992finitely}:
+\begin{equation}\label{eq:aklt-mps}
+|\psi_L(X)\rangle = \sum_{s_1, \dots, s_L \in \{1,2,3\}} \operatorname{Tr}\!\left(X \sigma^{s_1} \cdots \sigma^{s_L}\right) |s_1, \dots, s_L\rangle.
+\end{equation}
+The normalized single-site AKLT transfer channel $\Phi_3(Y) = \frac{1}{3} \sum_{s=1}^{3} \sigma^s Y \sigma^s$ acts on $M_2(\mathbb{C}) = V_0 \oplus V_1 = \mathbb{C} I_2 \oplus \operatorname{span}\{\sigma^1, \sigma^2, \sigma^3\}$ with exact eigenvalues $1$ on $V_0$ and $-1/3$ on $V_1$. Consequently, its $b$-fold power satisfies $\Phi_3^b(I_2) = I_2$ and $\Phi_3^b(\sigma^a) = (-1/3)^b \sigma^a$.
+
+Now let $O_I$ be any Hermitian $\mathrm{SU}(2)$-invariant operator supported on $I$ with operator norm $\lVert O_I \rVert \le M$. Its normalized $k$-site transfer map $\Phi_{O_I} : M_2(\mathbb{C}) \to M_2(\mathbb{C})$ commutes with $\mathrm{SU}(2)$ conjugation, and since $V_0$ (spin $0$) and $V_1$ (spin $1$) are inequivalent irreducibles, Schur's lemma forces
+\begin{equation}\label{eq:schur-map}
+\Phi_{O_I}(I_2) = \alpha I_2, \qquad \Phi_{O_I}(\sigma^a) = \beta \sigma^a \quad (a \in \{1,2,3\}),
+\end{equation}
+with real eigenvalues $\alpha, \beta \in \mathbb{R}$. Because $\operatorname{Tr}(I_2 \sigma^a) = 0$ and $\operatorname{Tr}(\sigma^a \sigma^c) = 2 \delta_{ac}$, the projected operator $P_{I_b} O_I P_{I_b}$ is strictly diagonal in the spin basis $\{J = 0, J = 1\}$ with identically zero $3^{-b}$ off-diagonal matrix element. Writing $q_n = (-1/3)^n$ so that $q_L = 9^{-b} q_k$, the exact normalized expectations in the singlet ($J = 0$) and triplet ($J = 1$) sectors are
+\begin{equation}\label{eq:super-ltqo-e0-e1}
+e_0(O_I) = \frac{\alpha + 3 \cdot 9^{-b} \beta}{1 + 3 q_L} = \alpha + \frac{3 \cdot 9^{-b} (\beta - q_k \alpha)}{1 + 3 q_L},
+\qquad
+e_1(O_I) = \frac{\alpha - 9^{-b} \beta}{1 - q_L} = \alpha - \frac{9^{-b} (\beta - q_k \alpha)}{1 - q_L}.
+\end{equation}
+
+To bound $|\beta - q_k \alpha|$ uniformly over all $k \ge 2$ without any $k$-dependent Hilbert-space dimension blowup, observe that $M I_I \pm O_I \succeq 0$ implies that the maps $\Phi_{M I_I \pm O_I} = M \Phi_3^k \pm \Phi_{O_I}$ are completely positive on $M_2(\mathbb{C})$. For any $\mathrm{SU}(2)$-covariant map $\Phi_{a,b}(Y) = a \frac{\operatorname{Tr} Y}{2} I_2 + b \bigl(Y - \frac{\operatorname{Tr} Y}{2} I_2\bigr)$, its $4 \times 4$ Choi matrix $C_{a,b} = \frac{a - b}{2} I_4 + 2 b |\Phi^+\rangle\langle\Phi^+|$ admits the exact Bell-basis quadratic form
+\begin{equation}\label{eq:choi-quad}
+\langle v, C_{a,b} v \rangle = \frac{a + 3b}{4} (v_{00} + v_{11})^2 + \frac{a - b}{4} (v_{00} - v_{11})^2 + \frac{a - b}{2} (v_{01}^2 + v_{10}^2).
+\end{equation}
+Hence $C_{a,b} \succeq 0$ holds if and only if $a - b \ge 0$ and $a + 3b \ge 0$. Applying this to $M I_I \pm O_I$ gives $|\alpha - \beta| \le (1 - q_k) M$ and $|\alpha + 3\beta| \le (1 + 3 q_k) M$.
+
+\begin{theorem}[All-scales $\mathrm{SU}(2)$ Super-LTQO and sharp Choi saturation]\label{thm:super-ltqo}
+Let $O_I$ be any Hermitian $\mathrm{SU}(2)$-invariant operator supported on an interval $I$ of length $k \ge 2$ with $\lVert O_I \rVert \le M$, embedded centrally inside an interval $I_b$ of length $L = k + 2b$ ($b \ge 1$). Then:
+\begin{enumerate}
+  \item The singlet-triplet cross-coupling vanishes identically: $\langle \psi_L(I_2) | O_I | \psi_L(\sigma^a) \rangle = 0$ for every $a \in \{1,2,3\}$.
+  \item The Schur transfer eigenvalues $(\alpha, \beta)$ satisfy the sharp Choi inequality
+  \begin{equation}\label{eq:choi-sharp}
+  |\beta - q_k \alpha| \le \frac{3}{2}(1 - q_k)\!\left(\frac{1}{3} + q_k\right) M \le \frac{16}{27} M.
+  \end{equation}
+  \item Writing $c_\infty = \alpha$ (the thermodynamic expectation) and $c_{\mathrm{mid}} = \frac{1}{2}(e_0 + e_1)$, the exact boundary splittings obey
+  \begin{align}
+  \lVert P_{I_b} (O_I - c_\infty I) P_{I_b} \rVert &\le \frac{16}{9(1 - 3^{1-L})}\, 9^{-b} M \le 2 \cdot 9^{-b} M, \label{eq:ltqo-inf} \\
+  \lVert P_{I_b} (O_I - c_{\mathrm{mid}} I) P_{I_b} \rVert &\le \frac{32}{27(1 - 3^{1-L})(1 + 3^{-L})}\, 9^{-b} M \le \frac{4}{3} \cdot 9^{-b} M. \label{eq:ltqo-mid}
+  \end{align}
+  \item For every $k \ge 2$, the centered $k$-site AKLT singlet witness $O_I = 2 P_{k,\mathrm{AKLT}}^{(J=0)} - I_k$ ($M = 1$, reducing to $2 P^{(0)}_{i,i+1} - I$ at $k = 2$) saturates the $k$-dependent Choi bound $|\beta - q_k \alpha| = \frac{1}{2}(1 - q_k)(1 + 3 q_k)$ with exact equality for every $b \ge 1$. At $k = 2$ ($q_2 = 1/9$, $\alpha = -1/3$, $\beta = 5/9$), this attains the global constant $|\beta - q_2 \alpha| = 16/27$ and $|e_0 - \alpha| = \frac{16}{9(1 + 3 \cdot 9^{-(b+1)})} 9^{-b}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Using the exact linear identity
+\begin{equation}\label{eq:beta-q-alpha-id}
+\beta - q_k \alpha = -\frac{1 + 3 q_k}{4}(\alpha - \beta) + \frac{1 - q_k}{4}(\alpha + 3 \beta)
+\end{equation}
+together with $1 + 3 q_k \ge 8/9 > 0$ and $1 - q_k \ge 8/9 > 0$ for all $k \ge 2$ ($q_k \in [-1/27, 1/9]$), the triangle inequality yields
+\begin{equation}
+|\beta - q_k \alpha| \le \frac{1 + 3 q_k}{4}(1 - q_k) M + \frac{1 - q_k}{4}(1 + 3 q_k) M = \frac{1}{2}(1 - q_k)(1 + 3 q_k) M.
+\end{equation}
+Since $\frac{16}{27} - \frac{1}{2}(1 - q_k)(1 + 3 q_k) = \frac{1}{2}\bigl(\frac{1}{9} - q_k\bigr)\bigl(\frac{5}{3} - 3 q_k\bigr) \ge 0$ for all $q_k \le 1/9$, \eqref{eq:choi-sharp} follows. Substituting \eqref{eq:choi-sharp} into \eqref{eq:super-ltqo-e0-e1} and using $1 + 3 q_L \ge 1 - 3^{1-L} \ge 26/27$ (for $L \ge 4$) gives $|e_0 - \alpha| \le \frac{16}{9(1 - 3^{1-L})} 9^{-b} M \le \frac{24}{13} 9^{-b} M < 2 \cdot 9^{-b} M$, while $|e_1 - \alpha| \le \frac{16}{27(1 - 3^{-L})} 9^{-b} M$ is strictly smaller. Taking the midpoint $c_{\mathrm{mid}} = (e_0 + e_1)/2$ yields $|e_0 - c_{\mathrm{mid}}| = |e_1 - c_{\mathrm{mid}}| = \frac{2 \cdot 9^{-b} |\beta - q_k \alpha|}{(1 + 3 q_L)(1 - q_L)}$, establishing \eqref{eq:ltqo-mid}. For any $k \ge 2$, the normalized $k$-site AKLT singlet projector $P_0 = P_{k,\mathrm{AKLT}}^{(J=0)}$ has Kraus operator $\frac{\sqrt{1 + 3 q_k}}{2} I_2$ and hence scalar transfer map $\Phi_{P_0}(Y) = \frac{1 + 3 q_k}{4} Y$ ($\alpha_{P_0} = \beta_{P_0} = \frac{1 + 3 q_k}{4}$), so $2 P_0 - I_k$ has transfer eigenvalues $\alpha = \frac{3 q_k - 1}{2}$ and $\beta = \frac{1 + q_k}{2}$, giving $\alpha - \beta = -(1 - q_k)$ and $\alpha + 3\beta = 1 + 3 q_k$ and saturating both Choi faces simultaneously.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact global worst-case $\mathrm{SU}(2)$-invariant Super-LTQO ratios on $L = k + 2b$ sites computed directly from the trace norm of the exact $k$-site reduced-density-matrix differences $(\rho_0 - \rho_\infty)$ and $\frac{1}{2}(\rho_0 - \rho_1)$ in the fusion basis. Every entry matches both the centered $k$-site AKLT singlet witness $2 P_{k,\mathrm{AKLT}}^{(J=0)} - I_k$ and the exact $k$-dependent Choi formula of Theorem~\ref{thm:super-ltqo} to $< 10^{-10}$, lying strictly below the universal $k$-independent bound $16 / (9(1 - 3^{1-L}))$.}
+\label{tab:super-ltqo}
+\small
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$k$ & $b$ & $L$ & $\max \lVert \Delta_\infty \rVert / 3^{-b}$ & $\max \lVert \Delta_\infty \rVert / 9^{-b}$ & Universal Choi$/9^{-b}$ & $\max \lVert \Delta_{\mathrm{mid}} \rVert / 9^{-b}$ \\
+\midrule
+$2$ & $1$ & $4$ & $0.571429$ & $1.714286$ ($= 12/7$) & $1.846154$ & $1.157143$ \\
+$2$ & $2$ & $6$ & $0.196721$ & $1.770492$ & $1.785124$ & $1.181949$ \\
+$2$ & $3$ & $8$ & $0.065814$ & $1.776965$ & $1.778591$ & $1.184824$ \\
+$3$ & $1$ & $5$ & $0.466667$ & $1.400000$ ($= 7/5$) & $1.800000$ & $0.929508$ \\
+$3$ & $2$ & $7$ & $0.153846$ & $1.384615$ ($= 18/13$) & $1.780220$ & $0.922655$ \\
+$4$ & $1$ & $6$ & $0.510018$ & $1.530055$ ($= 280/183$) & $1.785124$ & $1.021438$ \\
+$4$ & $2$ & $8$ & $0.170628$ & $1.535649$ ($= 840/547$) & $1.778591$ & $1.023922$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:super-ltqo} confirms Theorem~\ref{thm:super-ltqo} directly across $k \in \{2, 3, 4\}$ and $b \in \{1, 2, 3\}$: the $3^{-b}$-scaled global supremum collapses by an exact factor of $3$ at every increment of $b$, whereas the $9^{-b}$-scaled supremum remains flat, attains the exact $k$-dependent Choi value $\frac{3(1-q_k)(1+3q_k)}{2(1+3q_L)}$ via $2 P_{k,\mathrm{AKLT}}^{(J=0)} - I_k$, and converges toward $16/9 \approx 1.7778$ at $k = 2$ (and strictly below $16/9$ for all $k \ge 3$). Crucially for multi-scale stability, replacing $8 \cdot 3^{-b}$ by $2 \cdot 9^{-b}$ makes the LTQO error negligible at moderate buffers ($2 \cdot 9^{-35} < 10^{-33}$), removing LTQO entirely as a constraint on the filter cutoff $T$.
+\FloatBarrier

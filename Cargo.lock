@@ -425,6 +425,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "d4-chiral-su5-qnonzero-rp-and-measure"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "d4-curved-hodge-horosphere-gravity"
 version = "0.1.0"
 dependencies = [
@@ -660,6 +676,22 @@ dependencies = [
  "rand",
  "rand_chacha",
  "rayon",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "d4-ym-mass-gap-and-crossover-bridge"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
+ "num-rational",
+ "num-traits",
  "serde",
  "serde_json",
  "sha2",
@@ -995,6 +1027,22 @@ dependencies = [
  "cfg-if",
  "libc",
  "wasi",
+]
+
+[[package]]
+name = "haldane-gap-interval-closure-and-sdp"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]

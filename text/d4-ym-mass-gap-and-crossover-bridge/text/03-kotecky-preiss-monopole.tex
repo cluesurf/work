@@ -1,0 +1,103 @@
+\section{Strong-Coupling Polymer Expansion and Monopole Topology}\label{sec:kp}
+
+Any quantitative comparison between four-dimensional Yang--Mills theories on $D_4$ and $\mathbb{Z}^4$ must be performed in matched continuum bare-coupling units ($4/g_0^2$ for $\SU(2)$ and $6/g_0^2$ for $\SU(3)$) rather than raw plaquette coupling $\beta$, because the two lattices carry different plaquette densities, plaquette areas, and unit-cell four-volumes~\cite{celmaster1982}. We derive the exact cellular incidence vector, continuum normalization, strong-coupling Koteck{\'y}--Preiss convergence threshold~\cite{kotecky1986}, and closed-3-cell $\mathbb{Z}_2$-monopole suppression ratios~\cite{mack1979,halliday1981}.
+
+\subsection{The \texorpdfstring{$\{3,3,4,3\}$}{\{3,3,4,3\}} Cellular Complex and Matched Continuum Couplings}
+
+The Delaunay decomposition of $D_4$ in integer coordinates (root length $\sqrt{2}$, unit-cell four-volume $\mathrm{Vol}(D_4) = 2$) is the regular $16$-cell honeycomb $\{3,3,4,3\}$. Direct enumeration over the $24$ roots at the origin gives $96$ origin-incident elementary triangles ($32$ per site) and $96$ origin-incident elementary tetrahedra ($24$ per site), with exactly $3$ tetrahedra sharing each triangle and $3$ four-dimensional $16$-cells per site (centered on the odd-parity integer coset and the two half-integer hole cosets), yielding the exact per-site $f$-vector
+\[
+(V, E, F, T, C_4) = (1, 12, 32, 24, 3),
+\qquad
+\chi = 1 - 12 + 32 - 24 + 3 = 0.
+\]
+For a smooth constant field strength $F_{\mu\nu}$, the magnetic flux through an origin-incident triangle $\{0, r_i, r_j\}$ ($r_i \cdot r_j = 1$) is $\Phi_{ij} = \sum_{\mu < \nu} \Sigma_{\mu\nu}(i,j) F_{\mu\nu}$, where $\Sigma_{\mu\nu}(i,j) = \frac{1}{2}(r_{i,\mu} r_{j,\nu} - r_{i,\nu} r_{j,\mu})$. Dividing the origin sum by $3$ vertices per triangle and by $\mathrm{Vol}(D_4) = 2$ produces the exact continuum flux-squared density per $(\mu < \nu)$ plane:
+\[
+\frac{1}{3 \cdot 2} \sum_{\substack{0 \le i < j < 24 \\ r_i \cdot r_j = 1}} \Sigma_{\mu\nu}(i, j)^2 = 2
+\qquad
+(0 \le \mu < \nu < 4),
+\]
+versus $1$ on $\mathbb{Z}^4$ (which has $6$ unit-area squares per site and $\mathrm{Vol}(\mathbb{Z}^4) = 1$). Matching $S_{\mathrm{lat}} = \beta \sum_p (1 - \frac{1}{N} \operatorname{Re}\Tr U_p)$ to the continuum Yang--Mills action $(1/g_0^2)\int \frac{1}{4}(F_{\mu\nu}^a)^2\,d^4x$ therefore locks the exact coupling correspondence
+\[
+\frac{4}{g_0^2} = 2\beta_{D_4} = \beta_{\mathbb{Z}^4} \quad \text{for } \SU(2),
+\qquad
+\frac{6}{g_0^2} = 2\beta_{D_4} = \beta_{\mathbb{Z}^4} \quad \text{for } \SU(3).
+\]
+
+\subsection{Sharp Koteck{\'y}--Preiss Strong-Coupling Mass-Gap Radius}
+
+Writing the Wilson Boltzmann factor as $\exp(S) = Z_0 \prod_p (1 + \rho_p(U_p))$ with $\rho_p(U_p) = \sum_{\rho \ne 0} d_\rho u_\rho(\beta) \chi_\rho(U_p)$, nonnegativity of the Wilson character coefficients for $\SU(2)$ and $\SU(3)$ implies that the sup-norm polymer activity ceiling is attained at $U_p = I$:
+\[
+M(\beta) := \sup_{U \in G} |\rho_p(U)| = \sum_{\rho \ne 0} d_\rho^2 u_\rho(\beta) = \frac{e^\beta}{Z_1(\beta)} - 1.
+\]
+For $\SU(2)$, the normalization integral $Z_1(\beta) = (2/\beta) I_1(\beta)$ gives the closed form $M_{\SU(2)}(\beta) = \beta e^\beta / (2 I_1(\beta)) - 1$. By Haar orthogonality, every non-vanishing connected polymer $\gamma$ must cover every edge at least twice, fixing the minimal polymer face count to $F_{\min}(D_4) = 4$ (a closed tetrahedron, since $3$ triangles have $9$ odd half-edges) versus $F_{\min}(\mathbb{Z}^4) = 6$ (a closed $3$-cube). Each plaquette shares edges with $\Delta_p(D_4) = 3(8-1) = 21$ neighboring triangles on $D_4$ versus $\Delta_p(\mathbb{Z}^4) = 4(6-1) = 20$ neighboring squares on $\mathbb{Z}^4$.
+
+Applying the Koteck{\'y}--Preiss convergence criterion~\cite{kotecky1986} with tree-graph animal bound $(e \Delta_p)^{n-1}$ and exponential weight $a > 0$ per plaquette requires
+\[
+(\Delta_p + 1) \sum_{n = F_{\min}}^\infty (e \Delta_p)^{n-1} \bigl(M(\beta) e^a\bigr)^n \le a.
+\]
+Setting $r = e \Delta_p M(\beta) e^a \in (0, 1)$ gives the exact parameterized radius
+\[
+a(r) = \frac{\Delta_p + 1}{e \Delta_p}\,\frac{r^{F_{\min}}}{1 - r},
+\qquad
+M_{\mathrm{KP}}(\Delta_p, F_{\min}; r) = \frac{r\,e^{-a(r)}}{e \Delta_p}.
+\]
+Any $\beta$ with $M(\beta) < \sup_{r \in (0,1)} M_{\mathrm{KP}}(\Delta_p, F_{\min}; r)$ lies rigorously inside the convergent strong-coupling polymer phase with exponential clustering and a positive glueball mass gap~\cite{osterwalder1978,seiler1982}.
+
+\needspace{5\baselineskip}
+\begin{theorem}[$D_4$ Continuum Koteck{\'y}--Preiss Extension and Monopole Twist]\label{thm:kp-monopole}
+On the four-dimensional $D_4$ Delaunay honeycomb $\{3,3,4,3\}$ versus hypercubic $\mathbb{Z}^4$:
+\begin{enumerate}
+\item \emph{Cellular incidence and isotropy.} $D_4$ has $96$ origin-incident triangles ($32$ per site), $96$ origin-incident tetrahedra ($24$ per site), $3$ tetrahedra per triangle, Euler characteristic $1 - 12 + 32 - 24 + 3 = 0$, and exact $W(F_4)$-isotropic flux-squared density $2$ across all $6$ coordinate planes $(\mu < \nu)$.
+\item \emph{Certified continuum Koteck{\'y}--Preiss extension.} For $D_4$ ($\Delta_p = 21, F_{\min} = 4$) and $\mathbb{Z}^4$ ($\Delta_p = 20, F_{\min} = 6$),
+\[
+M_{\mathrm{KP}}(21, 4; 0.636) > \frac{936}{100000},
+\qquad
+M_{\mathrm{KP}}(20, 6; r) < \frac{115}{10000}
+\quad \forall\, r \in (0, 1).
+\]
+In matched continuum coupling units ($4/g_0^2 = 2\beta_{D_4} = \beta_{\mathbb{Z}^4}$), the certified $D_4$ Koteck{\'y}--Preiss radius strictly exceeds $8/5 = 1.60$ times the $\mathbb{Z}^4$ optimum.
+\item \emph{Closed-3-cell $\mathbb{Z}_2$-monopole twist identity.} On any closed $F$-face $2$-sphere boundary ($F = 4$ tetrahedron on $D_4$, $F = 6$ $3$-cube on $\mathbb{Z}^4$), inserting a $\mathbb{Z}_2$ center twist multiplies spin $j = n/2$ by $(-1)^n$, yielding
+\[
+\rho_{\mathrm{mon}}(F; \beta_F, \beta_A) = \frac{Z_{\mathrm{mon}}}{Z_{\mathrm{triv}}} = \frac{Z_{\mathrm{even}} - Z_{\mathrm{odd}}}{Z_{\mathrm{even}} + Z_{\mathrm{odd}}},
+\]
+which equals $1$ if and only if $Z_{\mathrm{odd}} = 0$ (pure $\SO(3)$ monopole condensation at $\beta_F = 0$) and lies strictly inside $(-1, 1)$ whenever $Z_{\mathrm{even}} > 0$ and $Z_{\mathrm{odd}} > 0$.
+\item \emph{Variational mean-field stationarity.} Differentiating the single-link variational free-energy lower bound $f_{\mathrm{MF}}(h) = g(h) - h g'(h) + (t_e/p)\beta (g'(h))^p$ (where $g(h) = \ln z(h)$ and $v = g'(h)$) yields $f_{\mathrm{MF}}'(h) = (t_e \beta v^{p-1} - h) g''(h)$, giving $h = 8 \beta v^2$ on $D_4$ ($p = 3, t_e = 8$) versus $h = 6 \beta v^3$ on $\mathbb{Z}^4$ ($p = 4, t_e = 6$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) is verified directly on all $24$ roots of $\Phi(D_4)$. For Part~(2), combining third-order alternating Taylor bounds on $e^{-a}$ with standard rational brackets on $e$ certifies $M_{\mathrm{KP}}(21,4; 0.636) > 0.00936$, while monotonicity of $a(r)$ and $e^a \ge 1 + a + a^2/2$ across a seven-piece partition of $(0, 1)$ certifies $M_{\mathrm{KP}}(20, 6; r) < 0.0115$ uniformly on $(0, 1)$, so $2 \cdot 0.00936 / 0.0115 = 1872/1150 > 8/5$. Part~(3) splits finite character sums by $n \bmod 2$ using $(-1)^{2k} = 1$ and $(-1)^{2k+1} = -1$. Part~(4) follows by the product and chain rules. All four parts are machine-checked in Lean~4, while lifting the certified activity ratio $M_{\mathrm{KP}}$ to matched bare couplings $\beta_{\mathrm{KP}}$ uses analytic monotonicity of $M(\beta)/\beta$ (audited in Table~\ref{tab:kp-monopole}).
+\end{proof}
+
+\subsection{Numerical Koteck{\'y}--Preiss and Variational Audit}
+
+Maximizing $M_{\mathrm{KP}}(\Delta_p, F_{\min}; r)$ over $r \in (0, 1)$ and inverting $M_{\SU(2)}(\beta)$ (sup-norm series check residual $4.44 \times 10^{-16}$) and two-dimensional $80 \times 80$ Weyl-torus quadrature for $\SU(3)$ (Haar normalization residual $1.33 \times 10^{-15}$) yields the sharp matched-continuum thresholds in Table~\ref{tab:kp-monopole}. Although the raw threshold $M_{\mathrm{KP}}(D_4) = 9.3693 \times 10^{-3}$ is $0.844\times$ that of $\mathbb{Z}^4$ ($1.1101 \times 10^{-2}$) because $F_{\min} = 4 < 6$, the continuum matching factor $2\beta_{D_4} = \beta_{\mathbb{Z}^4}$ produces a net $1.689\times$ extension of the rigorous mass-gap radius on $D_4$ for both $\SU(2)$ ($1.6890\times$) and $\SU(3)$ ($1.6893\times$).
+
+On the opposite side of the crossover window, Table~\ref{tab:kp-monopole} reports the exact closed-3-cell $\mathbb{Z}_2$-monopole twist ratio $\rho_{\mathrm{mon}}$ and the Drouffe--Zuber single-link and axial-gauge variational transitions~\cite{drouffe1983,bhanot1981}. Because $D_4$ has four-face tetrahedral 3-cells ($F = 4$) and half the bare coupling per plaquette ($\beta_{D_4} = \beta_{\mathbb{Z}^4}/2$), its single-cell monopole ratio $\rho_{\mathrm{mon}}(D_4)$ remains $2.7\%$ to $4.4\%$ closer to unity across the crossover region $4/g_0^2 \in [2.0, 2.2]$ ($0.9737$ versus $0.9485$ at $4/g_0^2 = 2.0$, and $0.9629$ versus $0.9228$ at $4/g_0^2 = 2.2$). In mean-field theory, $D_4$ shifts the pure-fundamental variational transition down from $4/g_0^2 = 2.8262$ to $2.6331$ (single-link) and from $4.0500$ to $2.2225$ (axial-gauge), while keeping the pure-adjoint $\SO(3)$ single-link transition nearly matched ($9.4249$ versus $9.5527$). Thus $D_4$ genuinely enlarges the rigorous strong-coupling domain while leaving a non-trivial crossover gap to weak coupling ($4/g_0^2 \sim 2$).
+
+\begin{table}[htb]
+\centering
+\caption{Audited strong-coupling Koteck{\'y}--Preiss thresholds, closed-3-cell $\mathbb{Z}_2$-monopole twist ratios $\rho_{\mathrm{mon}}$, and variational $(\beta_F, \beta_A)$ transitions on $D_4$ versus $\mathbb{Z}^4$ in matched continuum units ($4/g_0^2 = 2\beta_{D_4} = \beta_{\mathbb{Z}^4}$ for $\SU(2)$, $6/g_0^2 = 2\beta_{D_4} = \beta_{\mathbb{Z}^4}$ for $\SU(3)$).}\label{tab:kp-monopole}
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Observable or Threshold & $D_4$ ($\Delta_p = 21, F_{\min} = 4$) & $\mathbb{Z}^4$ ($\Delta_p = 20, F_{\min} = 6$) & Ratio $D_4 / \mathbb{Z}^4$ \\
+\midrule
+Optimal $M_{\mathrm{KP}}$ ($r_{\mathrm{opt}}, a_{\mathrm{opt}}$) & $9.3693 \times 10^{-3}$ ($0.6364, 0.1739$) & $1.1101 \times 10^{-2}$ ($0.6823, 0.1227$) & $0.8440\times$ \\
+$\SU(2)$ $\beta_{\mathrm{KP}}$ (matched $4/g_0^2$) & $0.009337$ ($0.018673$) & $0.011055$ ($0.011055$) & $1.6890\times$ \\
+$\SU(3)$ $\beta_{\mathrm{KP}}$ (matched $6/g_0^2$) & $0.009328$ ($0.018656$) & $0.011044$ ($0.011044$) & $1.6893\times$ \\
+\midrule
+$\rho_{\mathrm{mon}}$ at matched $(2.0, 0.0)$ & $0.973723$ ($F = 4$, $\beta_F = 1.0$) & $0.948543$ ($F = 6$, $\beta_F = 2.0$) & $1.0265\times$ \\
+$\rho_{\mathrm{mon}}$ at matched $(2.2, 0.0)$ & $0.962944$ ($F = 4$, $\beta_F = 1.1$) & $0.922780$ ($F = 6$, $\beta_F = 2.2$) & $1.0435\times$ \\
+$\rho_{\mathrm{mon}}$ at matched $(1.5, 0.9)$ & $0.984209$ ($F = 4$) & $0.945822$ ($F = 6$) & $1.0406\times$ \\
+$\rho_{\mathrm{mon}}$ at pure $\SO(3)$ $(0.0, 2.0)$ & $1.000000$ (exact condensation) & $1.000000$ (exact condensation) & $1.0000\times$ \\
+\midrule
+Single-link MF fund.\ $4/g_0^2$ ($\beta_F^c$) & $2.6331$ ($1.3166$) & $2.8262$ ($2.8262$) & $0.9317\times$ \\
+Single-link MF adj.\ $4/g_0^2$ ($\beta_A^c$) & $9.4249$ ($1.7672$) & $9.5527$ ($3.5823$) & $0.9866\times$ \\
+Axial-gauge MF fund.\ $4/g_0^2$ ($\beta_F^c$) & $2.2225$ ($1.1113$) & $4.0500$ ($4.0500$) & $0.5488\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier

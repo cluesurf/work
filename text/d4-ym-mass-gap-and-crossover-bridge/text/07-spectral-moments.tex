@@ -1,0 +1,175 @@
+\section{Spectral-Moment Bounds and the Gapless-Atom Obstruction}\label{sec:moments}
+
+A rapidly growing direction in non-perturbative lattice gauge theory applies semidefinite positivity hierarchies to Schwinger--Dyson or Makeenko--Migdal loop equations and temporal correlator moments~\cite{schmudgen2017,kazakov2023}. Because Theorem~\ref{thm:rp-dichotomy} guarantees unconditional two-slice transfer-matrix positivity $T_{0 \to 2} \succeq 0$ along Orbit~I on $D_4$, any vacuum-subtracted glueball observable $O$ supported on a single $x_0$-slice generates a reflection-positive Hausdorff moment sequence
+\[
+C(t) = \langle O,\, T_{0 \to 2}^t\, O \rangle = \int_0^1 \lambda^t\, d\mu(\lambda),
+\qquad
+d\mu \ge 0,
+\qquad
+t = 0, 1, 2, \dots
+\]
+where the spectral gap $m_{0^{++}} = -\frac{1}{2}\ln \Lambda$ is determined by the supremum $\Lambda = \sup \mathrm{supp}(\mu) \le 1$ (factor $1/2$ because $T_{0 \to 2}$ advances Euclidean time by two slices). While these positivity cones yield sharp monotone upper bounds on $m_{0^{++}}$, we prove an unconditional Schur-complement obstruction showing that no finite-order temporal Hausdorff moment cone can ever certify a strictly positive lower bound $m_{0^{++}} > 0$.
+
+\subsection{Hankel Ceilings and the Schur Gapless-Atom No-Go Theorem}
+
+At finite moment order $K \ge 1$ (accessing the $2K$ moments $C(0), \dots, C(2K-1)$), the Hausdorff positivity conditions on $[0, 1]$ take the form of three $K \times K$ Hankel matrices:
+\[
+(H_0)_{ij} = C(i + j),
+\qquad
+(H_1)_{ij} = C(i + j + 1),
+\qquad
+H_0 \succeq 0,
+\quad
+H_1 \succeq 0,
+\quad
+H_0 - H_1 \succeq 0.
+\]
+The maximal generalized eigenvalue $\lambda_{\max}(H_1, H_0)$ bounds $\Lambda$ from below, yielding a decreasing sequence of rigorous upper ceilings $m_{\mathrm{upper}}(K) = -\frac{1}{2}\ln \lambda_{\max}(H_1, H_0) \ge m_{0^{++}}$. Conversely, if the connected susceptibility $\chi_{\mathrm{conn}} = \sum_{t=0}^\infty C(t) = \int_0^1 (1 - \lambda)^{-1}\,d\mu(\lambda)$ is finite, Stieltjes concavity bounds the zero-time effective mass $m_{\mathrm{eff}}(0) = -\frac{1}{2}\ln(C(1)/C(0))$ from below, yet still fails to bound the asymptotic mass gap $m_{0^{++}}$ away from zero. More decisively, adding a gapless atom $\varepsilon\,\delta(\lambda - 1)$ shifts every moment $C(t)$ by the constant $+\varepsilon$, leaving $H_0 - H_1$ strictly unchanged.
+
+\needspace{5\baselineskip}
+\begin{theorem}[Hausdorff Ceilings and Gapless-Atom Obstruction]\label{thm:spectral-moments}
+Let $C(t) = \sum_r w_r \lambda_r^t$ be any finite positive spectral representation with $w_r \ge 0$ and $\lambda_r \in [0, \Lambda]$ ($0 < \Lambda \le 1$).
+\begin{enumerate}
+\item \emph{Hausdorff log-convexity and monotone spectral ceiling.} For all $t \in \mathbb{N}$, $C(t+1)^2 \le C(t) C(t+2)$ and $C(t+1) \le \Lambda C(t)$, yielding the rigorous upper ceiling
+\[
+m_{0^{++}} = -\frac{1}{2}\ln \Lambda \le -\frac{1}{2}\ln\!\left(\frac{C(t+1)}{C(t)}\right).
+\]
+\item \emph{Susceptibility lower bound on $m_{\mathrm{eff}}(0)$ versus finite-susceptibility gapless countermodel.} Whenever $\lambda_r \in [0, 1)$ and $\chi = \sum_r w_r / (1 - \lambda_r)$, Cauchy--Schwarz gives $C(0)^2 \le \chi (C(0) - C(1))$, equivalently $m_{\mathrm{eff}}(0) \ge -\frac{1}{2}\ln(1 - C(0)/\chi)$. Conversely, for every $\chi_0 > 1$ and every $\delta \in (0, 1/\chi_0)$, the explicit two-atom measure $w_0 = 1 - \varepsilon$ at $\lambda_0 = 0$ and $w_1 = \varepsilon := (\chi_0 - 1)\delta / (1 - \delta)$ at $\lambda_1 = 1 - \delta$ obeys $C(0) = 1$, exact susceptibility $\chi = \chi_0 < \infty$, and maximal eigenvalue $1 - \delta \to 1$ ($m_{0^{++}} \to 0$).
+\item \emph{Unconditional Schur-complement gapless-atom obstruction.} For every $K \ge 1$, every pair of symmetric positive-semidefinite matrices $H_0, H_1 \in \mathbb{R}^{K \times K}$ with $H_0 - H_1 \succeq 0$, and every pair of inverse-ones solutions $H_0 u_0 = \mathbf{1}$, $H_1 u_1 = \mathbf{1}$ with $q_0 = \mathbf{1}^T u_0 > 0$ and $q_1 = \mathbf{1}^T u_1 > 0$, define
+\[
+\varepsilon_{\max}(K) := \min\!\left(\frac{1}{q_0},\; \frac{1}{q_1}\right) > 0.
+\]
+Then for every $0 < \varepsilon \le \varepsilon_{\max}(K)$ and every $v \in \mathbb{R}^K$,
+\[
+v^T (H_0 - \varepsilon\mathbf{1}\mathbf{1}^T) v \ge 0,
+\qquad
+v^T (H_1 - \varepsilon\mathbf{1}\mathbf{1}^T) v \ge 0,
+\qquad
+(H_0 - \varepsilon\mathbf{1}\mathbf{1}^T) - (H_1 - \varepsilon\mathbf{1}\mathbf{1}^T) = H_0 - H_1 \succeq 0.
+\]
+Consequently, every interior $2K$-moment sequence admits an exact Hausdorff representation $\mu = \tilde{\mu} + \varepsilon\,\delta(\lambda - 1)$ carrying a strictly positive gapless ($m = 0$) atom.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows from the double-sum identity $\sum_{r,s} w_r w_s \lambda_r^t \lambda_s^t (\lambda_r - \lambda_s)^2 = 2(C(t)C(t+2) - C(t+1)^2) \ge 0$ and $\lambda_r \le \Lambda$. For Part~(2), writing $\sum_{r,s} w_r w_s ((1 - \lambda_s)/(1 - \lambda_r) + (1 - \lambda_r)/(1 - \lambda_s) - 2) = 2(\chi(C(0) - C(1)) - C(0)^2) \ge 0$ proves the Stieltjes bound, while direct substitution verifies $w_0 + w_1 = 1$ and $w_0 + \varepsilon / \delta = \chi_0$. For Part~(3), given any symmetric $H \succeq 0$ with $H u = \mathbf{1}$ and $q = \mathbf{1}^T u > 0$, setting $\alpha = (\mathbf{1}^T v)/q$ gives
+\[
+0 \le (v - \alpha u)^T H (v - \alpha u) = v^T H v - 2\alpha (\mathbf{1}^T v) + \alpha^2 q = v^T H v - \frac{(\mathbf{1}^T v)^2}{q},
+\]
+so $v^T H v - \varepsilon(\mathbf{1}^T v)^2 \ge 0$ for all $\varepsilon \le 1/q$, while the constant shift $-\varepsilon\mathbf{1}\mathbf{1}^T$ cancels identically inside $(H_0 - \varepsilon\mathbf{1}\mathbf{1}^T) - (H_1 - \varepsilon\mathbf{1}\mathbf{1}^T) = H_0 - H_1$. Parts~(1), (2), and the three finite Hankel cone inequalities of Part~(3) are machine-checked in Lean~4, while existence of a representing measure $\tilde{\mu}$ on $[0, 1]$ for the shifted sequence follows from the classical truncated Hausdorff moment theorem~\cite{schmudgen2017}.
+\end{proof}
+
+\subsection{Numerical Hankel Convergence and Exact Rational Schur Verification}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=0.95]
+% Left panel: Monotone Hankel upper ceiling m_upper(K) vs order K
+\begin{scope}[xshift=0cm]
+  \foreach \ypos in {0.85, 1.70, 2.55, 3.40} {
+    \draw[twZincRule, very thin] (0.0, \ypos) -- (5.4, \ypos);
+  }
+  \draw[twZincInk, thin] (0.0, 0.0) -- (5.4, 0.0);
+  \draw[twZincInk, thin] (0.0, 0.0) -- (0.0, 3.40);
+  % True gap dashed lines: m0=0.50 -> y=0.425, m0=1.00 -> y=2.550
+  \draw[twEmerald, thin, dashed] (0.0, 0.425) -- (5.4, 0.425);
+  \draw[twViolet, thin, dashed] (0.0, 2.550) -- (5.4, 2.550);
+  % X ticks: K = 1, 2, 3, 4 -> x = 0.6, 2.0, 3.4, 4.8
+  \foreach \lab/\xpos in {1/0.6, 2/2.0, 3/3.4, 4/4.8} {
+    \draw[twZincInk, thin] (\xpos, 0.0) -- (\xpos, -0.07);
+    \node[twZincInk, anchor=north, font=\tiny] at (\xpos, -0.09) {$K=\lab$};
+  }
+  \node[twZincInk, anchor=north, font=\scriptsize] at (2.7, -0.40) {Hankel order $K$ ($2K$ moments)};
+  % Y ticks: 0.4, 0.6, 0.8, 1.0, 1.2 -> y = 0.0, 0.85, 1.70, 2.55, 3.40
+  \foreach \lab/\ypos in {0.4/0.0, 0.6/0.85, 0.8/1.70, 1.0/2.55, 1.2/3.40} {
+    \draw[twZincInk, thin] (0.0, \ypos) -- (-0.07, \ypos);
+    \node[twZincInk, anchor=east, font=\tiny] at (-0.09, \ypos) {\lab};
+  }
+  \node[twZincInk, rotate=90, anchor=south, font=\scriptsize] at (-0.58, 1.70) {Mass ceiling $m_{\mathrm{upper}}(K)$};
+  % Model A (m0=0.50, m1=1.20)
+  \draw[twBlue, very thick] (0.6, 0.978) -- (2.0, 0.428) -- (3.4, 0.425) -- (4.8, 0.425);
+  \foreach \px/\py in {0.6/0.978, 2.0/0.428, 3.4/0.425, 4.8/0.425} {\fill[twBlue] (\px,\py) circle (1.6pt);}
+  % Model B (m0=1.00, m1=2.00)
+  \draw[twPink, very thick] (0.6, 3.198) -- (2.0, 2.551) -- (3.4, 2.550) -- (4.8, 2.550);
+  \foreach \px/\py in {0.6/3.198, 2.0/2.551, 3.4/2.550, 4.8/2.550} {\fill[twPink] (\px,\py) circle (1.6pt);}
+  % Stieltjes lower bounds on m_eff(0) at K=1 (hollow circle markers)
+  \draw[twEmerald, thick, fill=white] (0.6, 0.833) circle (2.2pt);
+  \draw[twViolet, thick, fill=white] (0.6, 3.132) circle (2.2pt);
+  % Legend in open central band y in [1.22, 2.24]
+  \fill[white, fill opacity=0.95] (1.60, 1.22) rectangle (5.36, 2.24);
+  \draw[twZincRule, thin] (1.60, 1.22) rectangle (5.36, 2.24);
+  \draw[twPink, very thick] (1.70, 2.04) -- (2.04, 2.04);
+  \node[twZincInk, anchor=west, font=\tiny] at (2.08, 2.04) {$m_0=1.00$ Hankel ceiling};
+  \draw[twBlue, very thick] (1.70, 1.73) -- (2.04, 1.73);
+  \node[twZincInk, anchor=west, font=\tiny] at (2.08, 1.73) {$m_0=0.50$ Hankel ceiling};
+  \draw[twEmerald, thick, fill=white] (1.87, 1.42) circle (2.0pt);
+  \node[twZincInk, anchor=west, font=\tiny] at (2.08, 1.42) {Stieltjes bound on $m_{\mathrm{eff}}(0)$};
+  \node[twZincInk, anchor=south west, font=\scriptsize\bfseries] at (0.0, 3.48) {(a) Monotone Hankel upper ceilings};
+\end{scope}
+
+% Right panel: Log10 epsilon_max(K) gapless-atom ceiling vs K
+\begin{scope}[xshift=7.1cm]
+  \foreach \ypos in {0.85, 1.70, 2.55, 3.40} {
+    \draw[twZincRule, very thin] (0.0, \ypos) -- (5.4, \ypos);
+  }
+  \draw[twZincInk, thin] (0.0, 0.0) -- (5.4, 0.0);
+  \draw[twZincInk, thin] (0.0, 0.0) -- (0.0, 3.40);
+  % X ticks: K = 1, 2, 3, 4 -> x = 0.6, 2.0, 3.4, 4.8
+  \foreach \lab/\xpos in {1/0.6, 2/2.0, 3/3.4, 4/4.8} {
+    \draw[twZincInk, thin] (\xpos, 0.0) -- (\xpos, -0.07);
+    \node[twZincInk, anchor=north, font=\tiny] at (\xpos, -0.09) {$K=\lab$};
+  }
+  \node[twZincInk, anchor=north, font=\scriptsize] at (2.7, -0.40) {Hankel order $K$ ($2K$ moments)};
+  % Y ticks: 10^-16, 10^-12, 10^-8, 10^-4, 10^0 -> y = 0.0, 0.85, 1.70, 2.55, 3.40
+  \foreach \expv/\ypos in {-16/0.0, -12/0.85, -8/1.70, -4/2.55, 0/3.40} {
+    \draw[twZincInk, thin] (0.0, \ypos) -- (-0.07, \ypos);
+    \node[twZincInk, anchor=east, font=\tiny] at (-0.09, \ypos) {$10^{\expv}$};
+  }
+  \node[twZincInk, rotate=90, anchor=south, font=\scriptsize] at (-0.72, 1.70) {Gapless-atom weight $\varepsilon_{\max}(K)$};
+  % Model A (m0=0.50)
+  \draw[twBlue, very thick] (0.6, 3.284) -- (2.0, 2.894) -- (3.4, 2.118) -- (4.8, 1.542);
+  \foreach \px/\py in {0.6/3.284, 2.0/2.894, 3.4/2.118, 4.8/1.542} {\fill[twBlue] (\px,\py) circle (1.6pt);}
+  % Model B (m0=1.00)
+  \draw[twPink, very thick, dashed] (0.6, 3.187) -- (2.0, 2.537) -- (3.4, 1.431) -- (4.8, 0.400);
+  \foreach \px/\py in {0.6/3.187, 2.0/2.537, 3.4/1.431, 4.8/0.400} {\fill[twPink] (\px,\py) circle (1.6pt);}
+  % Endpoint value tags placed cleanly in open whitespace
+  \node[twBlue, anchor=south west, font=\tiny] at (4.48, 1.72) {$1.81\!\times\!10^{-9}$};
+  \node[twPink, anchor=east, font=\tiny] at (4.56, 0.30) {$7.65\!\times\!10^{-15}$};
+  % Legend bottom-left (completely clear region x in [0.12, 2.22], y in [0.14, 0.94])
+  \fill[white, fill opacity=0.95] (0.12, 0.14) rectangle (2.22, 0.94);
+  \draw[twZincRule, thin] (0.12, 0.14) rectangle (2.22, 0.94);
+  \draw[twBlue, very thick] (0.22, 0.72) -- (0.58, 0.72);
+  \node[twZincInk, anchor=west, font=\tiny] at (0.62, 0.72) {$m_0=0.50$};
+  \draw[twPink, very thick, dashed] (0.22, 0.36) -- (0.58, 0.36);
+  \node[twZincInk, anchor=west, font=\tiny] at (0.62, 0.36) {$m_0=1.00$};
+  \node[twZincInk, anchor=south west, font=\scriptsize\bfseries] at (0.0, 3.48) {(b) Permitted gapless atom $\varepsilon_{\max}(K)$};
+\end{scope}
+\end{tikzpicture}
+\caption{Spectral-moment bounds and the Schur-complement gapless-atom obstruction for two gapped reflection-positive correlator models ($d\mu = 0.7\delta_{e^{-2m_0}} + 0.25\delta_{e^{-2m_1}} + 0.05\,\mathrm{Unif}[0, e^{-4m_0}]$). (a) Generalized Hankel upper bounds $m_{\mathrm{upper}}(K)$ converge rapidly from above to the true gap $m_0$, while the Stieltjes bound brackets $m_{\mathrm{eff}}(0)$. (b) At every finite order $K \in \{1, 2, 3, 4\}$, $\varepsilon_{\max}(K) > 0$ remains strictly positive with Cholesky-verified strict positive-definiteness of $H_0 - \frac{1}{2}\varepsilon_{\max}\mathbf{1}\mathbf{1}^T$, $H_1 - \frac{1}{2}\varepsilon_{\max}\mathbf{1}\mathbf{1}^T$, and $H_0 - H_1$.}\label{fig:spectral-moments}
+\end{figure}
+
+Figure~\ref{fig:spectral-moments} and Table~\ref{tab:spectral-moments} exhibit the sharp contrast between upper bounds and lower bounds in finite-order moment hierarchies. For the gapped glueball model with $m_0 = 0.50$ and $m_1 = 1.20$ ($\chi_{\mathrm{conn}} = 1.43605$), the Hankel ceiling $m_{\mathrm{upper}}(K)$ tightens from $0.630133$ at $K = 1$ to $0.500783$ ($K = 2$), $0.500008$ ($K = 3$), and $0.500000$ ($K = 4$), while the Stieltjes susceptibility lower bound gives $0.595947 \le m_{\mathrm{eff}}(0) = 0.630133$. Yet at every order $K = 1, 2, 3, 4$, $\varepsilon_{\max}(K)$ stays strictly positive ($2.836 \times 10^{-1}$ down to $1.809 \times 10^{-9}$), and explicit Cholesky factorization confirms strictly positive minimal pivots for $H_0 - (\varepsilon_{\max}/2)\mathbf{1}\mathbf{1}^T$, $H_1 - (\varepsilon_{\max}/2)\mathbf{1}\mathbf{1}^T$, and $H_0 - H_1$. As a zero-rounding exact-rational check at $K = 2$ for the two-atom gapped sequence $(c_0, c_1, c_2, c_3) = (1, 7/16, 13/64, 25/256)$ ($3/4$ at $\lambda = 1/2$, $1/4$ at $\lambda = 1/4$), exact arithmetic gives $\varepsilon_{\max} = 1/88 > 0$, with $\det(H_0 - \frac{1}{176}\mathbf{1}\mathbf{1}^T) = 111/11264 > 0$, $\det(H_1 - \frac{1}{176}\mathbf{1}\mathbf{1}^T) = 3/4096 > 0$, and $\det(H_0 - H_1) = 9/2048 > 0$. Likewise, the explicit two-atom countermodel at fixed $\chi_0 = 2.0$ achieves $m_{\mathrm{gap}} = 5.000 \times 10^{-7}$ at $\delta = 10^{-6}$ while keeping $m_{\mathrm{eff}}(0) = 6.908$. Certifying a positive mass gap therefore requires additional non-local or spatial-separation contraction input beyond finite-order temporal positivity cones.
+
+\begin{table}[htb]
+\centering
+\caption{Audited Hankel upper bounds $m_{\mathrm{upper}}(K)$, Schur-complement gapless-atom ceilings $\varepsilon_{\max}(K)$, and finite-susceptibility two-atom countermodels ($\chi_0 = 2.0$). Every shifted Hankel cone passes Cholesky strict positive-definiteness.}\label{tab:spectral-moments}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}lcrr|rrrr@{}}
+\toprule
+Model ($m_0, m_1$) & Order $K$ & $m_{\mathrm{upper}}(K)$ & $\varepsilon_{\max}(K)$ & Countermodel $\delta$ & Atom $\varepsilon$ & Realized $\chi$ & Realized $m_{\mathrm{gap}}$ \\
+\midrule
+$(0.50, 1.20)$ & $1$ & $0.630133$ & $2.8358 \times 10^{-1}$ & $10^{-1}$ & $1.1111 \times 10^{-1}$ & $2.000000$ & $5.2680 \times 10^{-2}$ \\
+$(0.50, 1.20)$ & $2$ & $0.500783$ & $4.1525 \times 10^{-3}$ & $10^{-2}$ & $1.0101 \times 10^{-2}$ & $2.000000$ & $5.0252 \times 10^{-3}$ \\
+$(0.50, 1.20)$ & $3$ & $0.500008$ & $9.3000 \times 10^{-7}$ & $10^{-4}$ & $1.0001 \times 10^{-4}$ & $2.000000$ & $5.0003 \times 10^{-5}$ \\
+$(0.50, 1.20)$ & $4$ & $0.500000$ & $1.8089 \times 10^{-9}$ & $10^{-6}$ & $1.0000 \times 10^{-6}$ & $2.000000$ & $5.0000 \times 10^{-7}$ \\
+\midrule
+$(1.00, 2.00)$ & $1$ & $1.152436$ & $9.9771 \times 10^{-2}$ & \multicolumn{4}{l}{Exact rational $K = 2$ check ($3/4$ at $1/2$, $1/4$ at $1/4$):} \\
+$(1.00, 2.00)$ & $2$ & $1.000237$ & $8.7182 \times 10^{-5}$ & \multicolumn{4}{l}{$\varepsilon_{\max} = 1/88$, $\det(H_0 - \tfrac{\varepsilon_{\max}}{2}\mathbf{1}\mathbf{1}^T) = 111/11264 > 0$,} \\
+$(1.00, 2.00)$ & $3$ & $1.000000$ & $5.4243 \times 10^{-10}$ & \multicolumn{4}{l}{$\det(H_1 - \tfrac{\varepsilon_{\max}}{2}\mathbf{1}\mathbf{1}^T) = 3/4096 > 0$, $\det(H_0 - H_1) = 9/2048 > 0$.} \\
+$(1.00, 2.00)$ & $4$ & $1.000000$ & $7.6474 \times 10^{-15}$ & \multicolumn{4}{l}{Stieltjes bound: $0.5959 \le m_{\mathrm{eff}}(0)$ ($m_0=0.5$), $1.1370 \le m_{\mathrm{eff}}(0)$ ($m_0=1.0$).} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier

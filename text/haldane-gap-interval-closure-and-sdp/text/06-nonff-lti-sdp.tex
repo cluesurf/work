@@ -1,0 +1,133 @@
+\section{Even--odd LTI--SDP plateaus and the extensive-floor gap obstruction}\label{sec:nonff-lti-sdp}
+
+With the perturbative Lie--Schwinger corridor pushed to $\lambda_* \approx 3.69 \times 10^{-4}$ (and $1.50 \times 10^{-4}$ in Lean~$4$), we turn to the opposite endpoint $\lambda \in (0, 1]$ and ask whether semidefinite local-translation-invariant (LTI) hierarchies~\cite{kull2024lower,rai2026hierarchy} can certify a thermodynamic spectral gap at the non-frustration-free Heisenberg point $\lambda = 1$ without requiring frustration-freeness. We establish two exact structural theorems explaining both the quantitative plateaus observed in energy lower bounds and the sharp failure of naive quadratic gap SDPs away from frustration-free points.
+
+\subsection{Even--odd LTI--SDP energy plateau theorem}\label{subsec:even-odd}
+
+For a translation-invariant nearest-neighbor chain $H_L = \sum_{x=0}^{L-1} h_{x,x+1}$ on a finite Hilbert space $\mathcal{H}_0^{\otimes L}$, the $n$-site LTI ground-state energy lower bound is
+\begin{equation}\label{eq:lti-sdp-primal}
+e_0^{\mathrm{LB}}(n)
+\;=\;
+\inf\Bigl\{\operatorname{Tr}\bigl(h_{1,2}\,\rho_n\bigr)
+\;\Big|\;
+\rho_n \succeq 0,\;\;
+\operatorname{Tr}(\rho_n) = 1,\;\;
+\operatorname{Tr}_1(\rho_n) = \operatorname{Tr}_n(\rho_n)\Bigr\},
+\end{equation}
+whose dual maximizes $e \in \mathbb{R}$ over local gauge operators $B$ on $n - 1$ sites satisfying
+\begin{equation}\label{eq:lti-sdp-dual}
+\tilde{h}_n(e, B)
+\;=\;
+h_{1,2} - e\,I_n + (B \otimes I_1 - I_1 \otimes B) \;\succeq\; 0.
+\end{equation}
+Notice that summing $\tilde{h}_n(e, B)$ over a periodic ring of length $L \ge n$ telescopes the gauge term $(B \otimes I - I \otimes B)$ identically to zero, so $H_L - L e\, I \succeq 0$ follows directly from a single finite $n$-site positive-semidefinite certificate.
+
+\begin{theorem}[Even--odd LTI--SDP plateau]\label{thm:lti-plateau}
+For any translation-invariant nearest-neighbor Hamiltonian $H$ on a finite local Hilbert space, let $e_0^{\mathrm{PBC}}(L) = \lambda_{\min}(H_L^{\mathrm{PBC}}) / L$ denote the exact ground-state energy density on a periodic ring of length $L$. For every integer $k \ge 2$:
+\begin{enumerate}
+  \item The periodic $2k$-site ground state $\rho_{2k}^{\mathrm{PBC}}$ satisfies $\operatorname{Tr}_1(\rho_{2k}^{\mathrm{PBC}}) = \operatorname{Tr}_{2k}(\rho_{2k}^{\mathrm{PBC}})$ and is therefore strictly LTI-feasible at size $2k$, yielding
+  \begin{equation}\label{eq:pbc-even-ceiling}
+  e_0^{\mathrm{LB}}(2k) \;\le\; e_0^{\mathrm{PBC}}(2k).
+  \end{equation}
+  \item Its $(2k - 1)$-site marginal $\sigma_{2k-1} = \operatorname{Tr}_{2k}(\rho_{2k}^{\mathrm{PBC}})$ also satisfies $\operatorname{Tr}_1(\sigma_{2k-1}) = \operatorname{Tr}_{2k-1}(\sigma_{2k-1})$ and is strictly LTI-feasible at size $2k - 1$, forcing the pair ceiling
+  \begin{equation}\label{eq:pbc-odd-ceiling}
+  e_0^{\mathrm{LB}}(2k - 1) \;\le\; e_0^{\mathrm{LB}}(2k) \;\le\; e_0^{\mathrm{PBC}}(2k).
+  \end{equation}
+  \item At the spin-$1$ Heisenberg point $\lambda = 1$, exact Casimir diagonalization on the $4$-site ring $H_4^{\mathrm{PBC}} = \mathbf{S}_{02}\!\cdot\!\mathbf{S}_{13} = \tfrac{1}{2}\mathbf{S}_{\mathrm{tot}}^2 - \tfrac{1}{2}(\mathbf{S}_{02}^2 + \mathbf{S}_{13}^2)$ yields $e_0^{\mathrm{PBC}}(4) = -3/2$ in $\mathbf{S}_i \!\cdot\! \mathbf{S}_{i+1}$ units ($-1/2$ in $2 P^{(2)} - P^{(0)}$ units), attained by the singlet pair $(S_{02}, S_{13}) = (2, 2)$ with $S_{\mathrm{tot}} = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $T$ be the cyclic shift on $\mathcal{H}_0^{\otimes 2k}$ and let $\rho_{2k}^{\mathrm{PBC}} = |\psi\rangle\langle\psi|$ (or the uniform mixture over the ground subspace) be translation-invariant: $T \rho_{2k}^{\mathrm{PBC}} T^\dagger = \rho_{2k}^{\mathrm{PBC}}$. Tracing out site $1$ and shifting gives $\operatorname{Tr}_1(\rho_{2k}^{\mathrm{PBC}}) = \operatorname{Tr}_{2k}(T \rho_{2k}^{\mathrm{PBC}} T^\dagger) = \operatorname{Tr}_{2k}(\rho_{2k}^{\mathrm{PBC}})$, proving \eqref{eq:pbc-even-ceiling}. Taking one further partial trace over the right-most site yields $\sigma_{2k-1} = \operatorname{Tr}_{2k}(\rho_{2k}^{\mathrm{PBC}})$. By cyclic invariance of the $(2k - 2)$-site marginal,
+\begin{equation*}
+\operatorname{Tr}_1(\sigma_{2k-1})
+= \operatorname{Tr}_{1,2k}(\rho_{2k}^{\mathrm{PBC}})
+= \operatorname{Tr}_{2k-1,2k}\bigl(T \rho_{2k}^{\mathrm{PBC}} T^\dagger\bigr)
+= \operatorname{Tr}_{2k-1,2k}(\rho_{2k}^{\mathrm{PBC}})
+= \operatorname{Tr}_{2k-1}(\sigma_{2k-1}),
+\end{equation*}
+while $\operatorname{Tr}(h_{1,2}\,\sigma_{2k-1}) = \operatorname{Tr}(h_{1,2}\,\rho_{2k}^{\mathrm{PBC}}) = e_0^{\mathrm{PBC}}(2k)$, establishing \eqref{eq:pbc-odd-ceiling}. At $\lambda = 1$ on $L = 4$, pairing opposite sites $\mathbf{S}_{02} = \mathbf{S}_0 + \mathbf{S}_2$ and $\mathbf{S}_{13} = \mathbf{S}_1 + \mathbf{S}_3$ gives $H_4^{\mathrm{PBC}} = \mathbf{S}_{02}\!\cdot\!\mathbf{S}_{13}$ with minimum eigenvalue $-\tfrac{1}{2}(6 + 6) = -6$, which yields $e_0^{\mathrm{PBC}}(4) = -6/4 = -3/2$ and completes the proof.
+\end{proof}
+
+Solving the dual LTI--SDP~\eqref{eq:lti-sdp-dual} in exact $\mathrm{SU}(2)$-invariant fusion bases for $n \in \{3, 4, 5, 6\}$ (Table~\ref{tab:lti-sdp-bounds}) shows that inequality~\eqref{eq:pbc-odd-ceiling} is \emph{saturated} across the entire path $\lambda \in (0, 1]$: both $n = 3$ and $n = 4$ lock identically onto $e_0^{\mathrm{PBC}}(4)$, while both $n = 5$ and $n = 6$ lock identically onto $e_0^{\mathrm{PBC}}(6)$. Every even increment $2k - 1 \to 2k$ gains zero energy density because the $2k$-site ring ground state already satisfies the $(2k - 1)$-site LTI constraint. For $n \in \{3, 4, 5\}$ at $\lambda \in \{0.5, 1.0\}$, we further quantize the floating-point fusion-reduced dual matrices $\tilde{h}_n(e, B)$ to exact arbitrary-precision rationals (at grid scale $10^{12}$ with conservative Gershgorin diagonal subtraction $-(d + 2)/10^{12}$ on every spin-$J$ block of dimension $d$ after the $10^{-9}$ outward energy-bound shift, given the floating-point recoupling inputs) and verify strict positive definiteness via exact rational $\mathrm{LDL}^{\mathsf{T}}$ factorization in every $\mathrm{SU}(2)$ total-spin sector.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact $\mathrm{SU}(2)$-reduced dual LTI--SDP energy lower bounds $e_0^{\mathrm{LB}}(n)$ (in $2 P^{(2)} - P^{(0)}$ units, where $e_0^{\mathrm{AKLT}} = 0$ and $e_0^{2P^{(2)}-P^{(0)}} = e_0^{\mathbf{S}\cdot\mathbf{S}} + 1$) alongside periodic-ring ceilings $e_0^{\mathrm{PBC}}(L)$ across $\lambda \in [0, 1]$. Checkmarks denote exact rational $\mathrm{LDL}^{\mathsf{T}}$ positivity verification of the quantized fusion-reduced dual blocks across all $\mathrm{SU}(2)$ sectors.}
+\label{tab:lti-sdp-bounds}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+$\lambda$ & $e_0^{\mathrm{LB}}(3)$ & $e_0^{\mathrm{LB}}(4)$ & $e_0^{\mathrm{PBC}}(4)$ & $e_0^{\mathrm{LB}}(5)$ & $e_0^{\mathrm{LB}}(6)$ & $e_0^{\mathrm{PBC}}(6)$ & $e_0^{\mathrm{PBC}}(12)$ \\
+\midrule
+$0.00$ & $0.000000$ & $0.000000$ & $0.000000$ & $0.000000$ & $0.000000$ & $0.000000$ & $0.000000$ \\
+$0.10$ & $-0.043717$ & $-0.043717$ & $-0.043717$ & $-0.035693$ & $-0.035693$ & $-0.035693$ & $-0.034154$ \\
+$0.25$ & $-0.112372$ & $-0.112372$ & $-0.112372$ & $-0.093519$ & $-0.093519$ & $-0.093519$ & $-0.088363$ \\
+$0.50$ & $-0.234187^{\checkmark}$ & $-0.234187^{\checkmark}$ & $-0.234187$ & $-0.199247^{\checkmark}$ & $-0.199247$ & $-0.199247$ & $-0.186156$ \\
+$0.75$ & $-0.363883$ & $-0.363883$ & $-0.363883$ & $-0.314160$ & $-$ & $-0.314160$ & $-0.292358$ \\
+$1.00$ & $-0.500000^{\checkmark}$ & $-0.500000^{\checkmark}$ & $-0.500000$ & $-0.436237^{\checkmark}$ & $-0.436237$ & $-0.436237$ & $-0.405796$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Extensive-floor gap obstruction theorem}\label{subsec:extensive-floor}
+
+Because the dual LTI--SDP produces a local positive-semidefinite decomposition $\tilde{H}_L = H_L - L e_0^{\mathrm{LB}} I = \sum_{x=0}^{L-1} \tilde{h}_x$ with $\tilde{h}_x \succeq 0$ even when $H_L$ is frustrated, it is tempting to feed $\tilde{h}_x$ directly into the Knabe or Rai--Kull--Emonts--Tura--Schuch--Baccari quadratic spectral-gap SDP hierarchy~\cite{knabe1988energy,rai2026hierarchy}: search for $\gamma > 0$ and a local gauge/sum-of-squares certificate proving
+\begin{equation}\label{eq:quad-sdp}
+\tilde{H}_L^2 - \gamma \tilde{H}_L \;\succeq\; -L c_0\, I
+\end{equation}
+uniformly in $L$. We prove that whenever the local energy defect $\delta e = e_0^{\mathrm{exact}} - e_0^{\mathrm{LB}}$ is strictly positive, \eqref{eq:quad-sdp} can \emph{never} certify a positive thermodynamic gap.
+
+\begin{theorem}[Extensive-floor gap obstruction]\label{thm:extensive-floor}
+Consider the shifted operator $\tilde{H}_L = H_L - L e_0^{\mathrm{LB}} I = \sum_{x=0}^{L-1} \tilde{h}_x$ with ground-state energy $\tilde{E}_0(L) = L\,\delta e_L$ ($\delta e_L = e_0^{\mathrm{exact}}(L) - e_0^{\mathrm{LB}} > 0$) and first excited energy $\tilde{E}_1(L) = \tilde{E}_0(L) + \Delta_L$.
+\begin{enumerate}
+  \item \emph{Mandatory defect floor:} Any operator inequality $\tilde{H}_L^2 - \gamma \tilde{H}_L \succeq -L c_0\,I$ with $\gamma > 0$ evaluated on the true ground state $|\Omega_L\rangle$ forces
+  \begin{equation}\label{eq:c0-lower}
+  c_0 \;\ge\; \delta e_L\,\bigl(\gamma - L\,\delta e_L\bigr)
+  \qquad\text{whenever } L\,\delta e_L < \gamma.
+  \end{equation}
+  In particular, for any fixed $c_0 > 0$ and $\gamma > 0$, the quadratic inequality $\tilde{H}_L^2 - \gamma \tilde{H}_L + L c_0 I \succeq 0$ only excludes eigenvalues inside the open interval
+  \begin{equation}\label{eq:discriminant-interval}
+  \Bigl(\frac{\gamma - \sqrt{\gamma^2 - 4 L c_0}}{2},\;\;
+        \frac{\gamma + \sqrt{\gamma^2 - 4 L c_0}}{2}\Bigr),
+  \end{equation}
+  whose discriminant $\gamma^2 - 4 L c_0$ turns nonpositive for every chain length
+  \begin{equation}\label{eq:lmax-collapse}
+  L \;\ge\; L_{\max}(\gamma, c_0) \;=\; \frac{\gamma^2}{4 c_0}.
+  \end{equation}
+  Thus no $L$-independent positive pair $(\gamma, c_0)$ can certify any positive lower bound on $\Delta_L$ in the thermodynamic limit $L \to \infty$.
+  \item \emph{Exact-reference collapse to frustration-freeness:} Attempting to avoid the $L \delta e$ shift by setting $e_{\mathrm{ref}} = e_0^{\mathrm{exact}}$ in a translation-invariant decomposition $H_L - L e_0^{\mathrm{exact}} I = \sum_x A_x$ with $A_x \succeq 0$ immediately forces $\langle \Omega_L | A_x | \Omega_L \rangle = 0$ and hence $A_x |\Omega_L\rangle = 0$ for every $x$: the representation exists if and only if $H_L$ is already strictly frustration-free with respect to $\{A_x\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Evaluating $\tilde{H}_L^2 - \gamma \tilde{H}_L \succeq -L c_0 I$ on the normalized ground state $|\Omega_L\rangle$ with $\tilde{H}_L |\Omega_L\rangle = L\,\delta e_L |\Omega_L\rangle$ gives $(L \delta e_L)^2 - \gamma (L \delta e_L) \ge -L c_0$. Dividing by $L > 0$ yields $c_0 \ge \delta e_L (\gamma - L \delta e_L)$, proving \eqref{eq:c0-lower}. For any eigenvalue $E$ of $\tilde{H}_L$, the inequality $E^2 - \gamma E + L c_0 \ge 0$ completes the square to $(E - \gamma/2)^2 \ge (\gamma^2 - 4 L c_0)/4$. Whenever $4 L c_0 \ge \gamma^2$, this inequality holds identically for \emph{all} real $E \in \mathbb{R}$ and yields zero spectral exclusion. For Part~2, summing $0 \le \langle \Omega_L | A_x | \Omega_L \rangle$ over $x = 0, \dots, L - 1$ gives $\sum_x \langle \Omega_L | A_x | \Omega_L \rangle = \langle \Omega_L | H_L - L e_0^{\mathrm{exact}} I | \Omega_L \rangle = 0$. Since each term is nonnegative, $\langle \Omega_L | A_x | \Omega_L \rangle = 0$, and $A_x \succeq 0$ forces $\|A_x^{1/2} |\Omega_L\rangle\|^2 = 0$, hence $A_x |\Omega_L\rangle = 0$.
+\end{proof}
+
+Table~\ref{tab:extensive-floor} evaluates both mechanisms of Theorem~\ref{thm:extensive-floor} quantitatively along the Haldane path using our certified $n = 4$ and $n = 5$ PSD gauges $\tilde{h}_x$ at target $\gamma = \tfrac{1}{2}\Delta_{L=10}(\lambda)$ (comparing against the infinite-chain DMRG reference $e_0^{\mathrm{DMRG}}(1) = -0.401484$ in shifted units at $\lambda = 1$, where $\Delta_{L=10}(1) = 0.5248$ vs.\ $\Delta_\infty(1) \approx 0.4105$, and exact $L = 10$ periodic Lanczos energies $e_0^{L=10}(\lambda)$ for $\lambda < 1$). Two distinct ceilings operate in tandem. Under Obstruction~A (ground-state exit), the shifted ground-state energy $\tilde{E}_0(L) = L\,\delta e$ exits $(0, \gamma)$ at $L_{\mathrm{exit}} = \gamma / \delta e$ and overtakes $\Delta_{L=10}$ at $L_{\mathrm{cross}} = \Delta_{L=10} / \delta e$ ($L_{\mathrm{exit}} = 7.55$ and $L_{\mathrm{cross}} = 15.10$ at $\lambda = 1$, $n = 5$). Under Obstruction~B (local floor and discriminant collapse), the unclamped two-translate local cluster floor $c_0^{\mathrm{loc}} = \max(0, -\lambda_{\min}(M))$ already collapses the quadratic discriminant below $L_{\max}^{\mathrm{loc}} = 1.01$ at $\lambda = 1$, $n = 5$ (and $L_{\max}^{\mathrm{loc}} \le 1.95$ across Table~\ref{tab:extensive-floor}, $\le 2.22$ across all evaluated couplings), while the valid finite-length ground-state floor \eqref{eq:c0-lower} evaluated at $L = n$ collapses at $L_{\max}(n) = 5.59$ (and is already inapplicable at $n = 4, \lambda = 1$ because $4 \delta e > \gamma$). Theorem~\ref{thm:extensive-floor} therefore draws a sharp theoretical line: extending finite-size SDP gap certificates to frustrated models like the spin-$1$ Heisenberg chain requires either higher-order variance/commutator hierarchies that cancel the extensive energy shift $(H_L - E_0)^2$ directly, or a local unitary preconditioning map that pulls the frustrated target back into a frustration-free (or perturbative Lie--Schwinger) basin.
+
+\begin{table}[htbp]
+\centering
+\caption{Quantitative evaluation of Obstructions~A and~B (Theorem~\ref{thm:extensive-floor}) for PSD-gauged $\tilde{h}_x$ ($n \in \{4, 5\}$) at target $\gamma = \tfrac{1}{2}\Delta_{L=10}(\lambda)$. Energy defects $\delta e$ use the infinite-chain DMRG value $e_0^{\mathrm{DMRG}}(1) = -0.401484$ at $\lambda = 1$ ($\Delta_{L=10}(1) = 0.5248$, vs.\ $\Delta_\infty(1) \approx 0.4105$) and $e_0^{L=10}(\lambda)$ for $\lambda < 1$. Shown are the ground-state exit $L_{\mathrm{exit}} = \gamma / \delta e$, gap crossing $L_{\mathrm{cross}} = \Delta_{L=10}/\delta e$, the unclamped local cluster floor $c_0^{\mathrm{loc}}$ and discriminant collapse $L_{\max}^{\mathrm{loc}} = \gamma^2/(4 c_0^{\mathrm{loc}})$, and the valid finite-length floor \eqref{eq:c0-lower} at $L = n$ ($c_0(n)$, $L_{\max}(n)$, marked ``$-$'' whenever $n \delta e \ge \gamma$).}
+\label{tab:extensive-floor}
+\small
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}ccccccccc@{}}
+\toprule
+$n$ & $\lambda$ & $\gamma$ & $\delta e$ & $L_{\mathrm{exit}}$ & $c_0^{\mathrm{loc}}$ & $L_{\max}^{\mathrm{loc}}$ & $c_0(n)$ / $L_{\max}(n)$ & $L_{\mathrm{cross}}$ \\
+\midrule
+$4$ & $0.10$ & $0.3341$ & $0.009518$ & $35.11$ & $0.014328$ & $1.95$ & $0.002818$ / $9.91$ & $70.21$ \\
+$4$ & $0.50$ & $0.2840$ & $0.046935$ & $6.05$ & $0.011698$ & $1.72$ & $0.004518$ / $4.46$ & $12.10$ \\
+$4$ & $1.00$ & $0.2624$ & $0.098516$ & $2.66$ & $0.020639$ & $0.83$ & $-$ ($4\delta e \ge \gamma$) & $5.33$ \\
+\midrule
+$5$ & $0.10$ & $0.3341$ & $0.001494$ & $223.72$ & $0.018525$ & $1.51$ & $0.000488$ / $57.21$ & $447.45$ \\
+$5$ & $0.25$ & $0.3123$ & $0.004884$ & $63.94$ & $0.014429$ & $1.69$ & $0.001406$ / $17.34$ & $127.87$ \\
+$5$ & $0.50$ & $0.2840$ & $0.011995$ & $23.68$ & $0.013245$ & $1.52$ & $0.002687$ / $7.50$ & $47.36$ \\
+$5$ & $0.75$ & $0.2675$ & $0.019509$ & $13.71$ & $0.014583$ & $1.23$ & $0.003316$ / $5.40$ & $27.43$ \\
+$5$ & $1.00$ & $0.2624$ & $0.034753$ & $7.55$ & $0.017045$ & $1.01$ & $0.003080$ / $5.59$ & $15.10$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier

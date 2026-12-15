@@ -1,0 +1,90 @@
+\section{Continuous Brillouin-Zone Balaban Fluctuation Coercivity}\label{sec:balaban}
+
+Whereas Sections~\ref{sec:kp}--\ref{sec:tomboulis} examined strong-coupling expansions and real-space decimation, the weak-coupling side of constructive four-dimensional Yang--Mills theory relies on Ba{\l}aban's multiscale block-averaging RG~\cite{balaban1984,balaban1987}. At every blocking step, the gauge field decomposes into a coarse background field on the rescaled lattice and high-frequency fluctuation modes carrying aliased momenta $k + s_\alpha$ with $k$ in the coarse Brillouin zone and $s_\alpha$ ranging over the nonzero reciprocal coset representatives. The efficiency of Gaussian fluctuation integration and small-field polymer contraction is governed directly by the spectral enclosure $[\lambda_{\min}^{\mathrm{fluct}}, \lambda_{\max}^{\mathrm{fluct}}]$ and the scale-invariant condition number $\kappa_{\mathrm{fluct}} = \lambda_{\max}^{\mathrm{fluct}} / \lambda_{\min}^{\mathrm{fluct}}$ of the fluctuation Laplacian.
+
+\subsection{Hurwitz \texorpdfstring{$(1+i)$}{(1+i)} Alias Structure and the Continuous 24-Cell Coarse Brillouin Zone}
+
+In integer coordinates on $D_4$ (root length $\sqrt{2}$, $\mathrm{Vol}(D_4) = 2$), the continuum-normalized lattice Laplacian satisfying $-\Delta_{D_4}(k) = |k|^2 + O(|k|^4)$ is
+\[
+-\Delta_{D_4}(k) = \frac{1}{6} \sum_{r \in \Phi(D_4)} \bigl(1 - \cos(k \cdot r)\bigr) = \frac{2}{3} \sum_{0 \le i < j < 4} \bigl(1 - \cos k_i \cos k_j\bigr).
+\]
+Its reciprocal dual lattice is $D_4^* = 2\pi D_4^\vee$ with $D_4^\vee = \mathbb{Z}^4 \cup (\mathbb{Z}^4 + (\tfrac{1}{2}, \tfrac{1}{2}, \tfrac{1}{2}, \tfrac{1}{2}))$. Under Hurwitz $(1+i)$ coarsening onto $\Lambda_c = (1 + i) D_4 = 2\mathbb{Z}^4 \cup (2\mathbb{Z}^4 + (1,1,1,1)) = 2 D_4^\vee$ (index $4$, $b = \sqrt{2}$), the coarse dual quotient $\Lambda_c^* / D_4^*$ has only $3$ nonzero alias cosets (versus $15$ nonzero aliases in \mbox{$\{0, \pi\}^4 \setminus \{0\}$} for factor-$2$ coarsening $2\mathbb{Z}^4 \subset \mathbb{Z}^4$):
+\[
+s_1 = (\pi, \pi, 0, 0),
+\qquad
+s_2 = (\pi, 0, \pi, 0),
+\qquad
+s_3 = (\pi, 0, 0, \pi).
+\]
+All three nonzero aliases belong to a single $W(F_4)$ orbit of length $\sqrt{2}\,\pi$. Because the $24$ shortest nonzero vectors of $\Lambda_c^*$ are $(\pm \pi, \pm \pi, 0, 0)$ and permutations, the exact Voronoi coarse Brillouin zone of $(1 + i) D_4$ is the four-dimensional $24$-cell polytope
+\[
+\mathrm{BZ}_{\mathrm{coarse}}\bigl((1 + i) D_4\bigr) = \left\{ k \in \mathbb{R}^4 : |k_i| + |k_j| \le \pi \;\;\forall\, i \ne j \right\}.
+\]
+
+\subsection{Exact One-Line Sum-of-Products Proof of \texorpdfstring{$5\times$}{5x} Condition-Number Compression}
+
+A striking algebraic simplification occurs when $-\Delta_{D_4}(k + s_\alpha)$ is rewritten in terms of $x_\mu = \cos k_\mu \in [-1, 1]$. By monotonicity of cosine on $[0, \pi]$, the $24$-cell Brillouin-zone inequality $|k_i| + |k_j| \le \pi$ is equivalent to $x_i + x_j \ge 0$ for all $i \ne j$. Substituting $c_0 = -x_0, c_1 = -x_1, c_2 = x_2, c_3 = x_3$ for $s_1 = (\pi, \pi, 0, 0)$ reduces the continuous four-dimensional minimization problem to a single polynomial identity requiring zero grid discretization or numerical approximation.
+
+\needspace{5\baselineskip}
+\begin{theorem}[Continuous 24-Cell Balaban Fluctuation Coercivity and $5\times$ Compression]\label{thm:balaban-coercivity}
+Let $-\Delta_{D_4}(k) = \frac{2}{3}\sum_{i < j}(1 - \cos k_i \cos k_j)$ and $-\Delta_{\mathbb{Z}^4}(k) = \sum_{\mu=0}^3 4\sin^2(k_\mu/2)$ denote the continuum-normalized Laplacians on $D_4$ and $\mathbb{Z}^4$.
+\begin{enumerate}
+\item \emph{Exact continuous $D_4$ fluctuation enclosure.} For every $k \in \mathrm{BZ}_{\mathrm{coarse}}((1 + i) D_4)$ and every nonzero Hurwitz alias $s_\alpha \in \{s_1, s_2, s_3\}$,
+\[
+\frac{10}{3} \le -\Delta_{D_4}(k + s_\alpha) \le \frac{16}{3},
+\]
+with both bounds attained exactly: $-\Delta_{D_4}((-\pi/2, -\pi/2, 0, 0) + s_1) = 10/3$ and $-\Delta_{D_4}(0 + s_1) = 16/3$.
+\item \emph{Exact continuous $\mathbb{Z}^4$ fluctuation enclosure.} For every $k \in [-\pi/2, \pi/2]^4$ and every nonzero factor-$2$ alias $s \in \mbox{$\{0, \pi\}^4 \setminus \{0\}$}$,
+\[
+2 \le -\Delta_{\mathbb{Z}^4}(k + s) \le 16,
+\]
+with both bounds attained at $(-\pi/2, 0, 0, 0) + (\pi, 0, 0, 0)$ and $(\pi, \pi, \pi, \pi)$.
+\item \emph{Exact scale-invariant $5\times$ condition-number compression.} The normalization-independent fluctuation condition numbers satisfy
+\[
+\kappa_{\mathrm{fluct}}(D_4, \pi_2) = \frac{16/3}{10/3} = \frac{8}{5},
+\qquad
+\kappa_{\mathrm{fluct}}(\mathbb{Z}^4, 2) = \frac{16}{2} = 8,
+\qquad
+\frac{\kappa_{\mathrm{fluct}}(\mathbb{Z}^4, 2)}{\kappa_{\mathrm{fluct}}(D_4, \pi_2)} = 5.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For the global upper bound on $D_4$, writing $c_\mu = \cos(k_\mu + s_{\alpha,\mu}) \in [-1, 1]$ gives
+\[
+\sum_{0 \le i < j < 4} (1 - c_i c_j) = 6 + \frac{1}{2}\sum_{\mu=0}^3 c_\mu^2 - \frac{1}{2}\left(\sum_{\mu=0}^3 c_\mu\right)^2 \le 6 + \frac{4}{2} = 8,
+\]
+so $-\Delta_{D_4}(k + s_\alpha) \le (2/3) \cdot 8 = 16/3$. For the lower bound at $s_1 = (\pi, \pi, 0, 0)$ (with $s_2, s_3$ identical by coordinate permutation), setting $x_\mu = \cos k_\mu \in [-1, 1]$ turns $|k_i| + |k_j| \le \pi$ into $x_i + x_j \ge 0$ for all $i \ne j$, and
+\[
+-\Delta_{D_4}(k + s_1) = \frac{2}{3}\Bigl(5 + \bigl(1 - x_0 x_1 - x_2 x_3 + (x_0 + x_1)(x_2 + x_3)\bigr)\Bigr).
+\]
+If all four $x_\mu \ge 0$, the exact sum-of-products identity
+\[
+1 - a b - c d + (a + b)(c + d) = (1 - a b)(1 - c d) + a c (1 - b d) + a d + b c + b d \ge 0
+\]
+proves nonnegativity immediately. If one coordinate is negative (at most one can be negative since $x_i + x_j \ge 0$), say $x_0 < 0$, then $x_1, x_2, x_3 \ge -x_0 > 0$, so $-x_0 x_1 > 0$, $1 - x_2 x_3 \ge 0$, and $(x_0 + x_1)(x_2 + x_3) \ge 0$, again yielding $1 - x_0 x_1 - x_2 x_3 + (x_0 + x_1)(x_2 + x_3) \ge 0$. Thus $-\Delta_{D_4}(k + s_\alpha) \ge (2/3) \cdot 5 = 10/3$. On $\mathbb{Z}^4$, any nonzero alias has some $s_{\mu_0} = \pi$, giving $4\sin^2((k_{\mu_0} + \pi)/2) = 4\cos^2(k_{\mu_0}/2) \ge 4\cos^2(\pi/4) = 2$, while every term obeys $4\sin^2(\cdot) \le 4$. Part~(3) follows by arithmetic. All three parts are machine-checked in Lean~4.
+\end{proof}
+
+Because the fluctuation condition number $\kappa_{\mathrm{fluct}}$ is dimensionless and invariant under arbitrary lattice-spacing rescalings, the $5\times$ compression on $D_4$ reflects pure four-dimensional reciprocal geometry rather than a convention choice. Table~\ref{tab:balaban-coercivity} confirms that the lower coercivity floor $\lambda_{\min}^{\mathrm{fluct}}$ itself also improves across all three standard physical normalizations (integer coordinates, matched unit four-volume, and matched nearest-neighbor edge length), alongside our deterministic four-dimensional Brillouin-zone grid sweep ($N_g = 24$ on $D_4$ across all $3$ aliases and $N_z = 8$ across all $15$ aliases on $\mathbb{Z}^4$, with algebraic identity residual $0.0$). Extending this free-field coercivity improvement to all-scale curved-background large-field Balaban polymer expansions~\cite{balaban1987} remains an open constructive problem.
+
+\begin{table}[htb]
+\centering
+\caption{Audited continuous Balaban high-frequency fluctuation enclosures across all three Hurwitz $(1+i)$ aliases on $D_4$ versus all fifteen factor-$2$ aliases on $\mathbb{Z}^4$, together with matched-normalization coercivity floors.}\label{tab:balaban-coercivity}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Metric & $D_4$ ($b = \sqrt{2}$, $3$ aliases) & $\mathbb{Z}^4$ ($b = 2$, $15$ aliases) & Ratio $D_4 / \mathbb{Z}^4$ & Exact Form \\
+\midrule
+Enclosure $[\lambda_{\min}, \lambda_{\max}]$ (int.\ coords) & $[3.333333,\; 5.333333]$ & $[2.000000,\; 16.000000]$ & $1.6667\times$ ($\lambda_{\min}$) & $[10/3,\, 16/3]$ vs $[2,\, 16]$ \\
+Origin alias $-\Delta(s_\alpha)$ & $5.333333$ (all $3$) & $4.000000$ (min of $15$) & $1.3333\times$ & $16/3$ vs $4$ \\
+Unit $4$-volume $\lambda_{\min}$ ($\mathrm{Vol} = 1$) & $4.714045$ & $2.000000$ & $2.3570\times$ & $(10/3)\sqrt{2}$ vs $2$ \\
+Unit edge $\lambda_{\min}$ ($a_{\mathrm{nn}} = 1$) & $6.666667$ & $2.000000$ & $3.3333\times$ & $20/3$ vs $2$ \\
+\midrule
+Condition number $\kappa_{\mathrm{fluct}}$ & $1.600000$ ($8/5$) & $8.000000$ ($8$) & $5.0000\times$ tighter & Exact scale-invariant \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier

@@ -1,0 +1,81 @@
+\section{Finite-Spacing \texorpdfstring{$\SU(2)$}{SU(2)} Real Structure and Witten \texorpdfstring{$\SU(5)$}{SU(5)} Cancellation}\label{sec:witten}
+
+We now turn from Euclidean reflection positivity to the second foundational obstacle of chiral lattice gauge theory: the integrability and anomaly structure of L\"uscher's chiral fermion measure~\cite{luscher1999,luscher2000} across nonzero topological sectors $Q \ne 0$. Before tackling full complex $\SU(5)$ directions, it is essential to test whether the global $\mathbb{Z}_2$ Witten anomaly~\cite{witten1982,bar2000,suzuki2000} of the $\SU(2) \subset \SU(5)$ subgroup exhibits any finite-spacing drift or $O(a^2)$ leakage at finite lattice spacing $a > 0$, particularly in odd topological sectors $Q = \pm 1$ where the single-doublet overlap projector changes rank parity.
+
+\subsection{Site-Local Real Structure and Exact Realification of \texorpdfstring{$H_W(U)$}{HW(U)}}
+
+Consider any four-dimensional lattice ($\mathbb{Z}^4$ or $D_4$) with $V$ sites and an arbitrary $\SU(2)$ gauge field $U_\ell \in \SU(2)$ on every link $\ell$. Each $\SU(2)$ link matrix satisfies the pseudoreality identity $\varepsilon U_\ell^* \varepsilon = -U_\ell$, where $\varepsilon = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$ satisfies $\varepsilon^T = -\varepsilon$ and $\varepsilon^2 = -I_2$. In the chiral Euclidean Dirac representation, the Hermitian chirality matrix $\gamma_5$ and real antisymmetric charge-conjugation matrix $C = \gamma_0 \gamma_2$ satisfy $(\gamma_5 C)^* = \gamma_5 C$, $(\gamma_5 C)^T = -\gamma_5 C$, and $(\gamma_5 C)^2 = -I_4$. Combining the spinor and $\SU(2)$ antisymmetric factors defines a site-local real structure on $\mathbb{C}^4 \otimes \mathbb{C}^2$ (extended diagonally over all $V$ lattice sites):
+\[
+W_5 = (\gamma_5 C) \otimes \varepsilon,
+\qquad
+S = \frac{1}{2}(I + W_5) + \frac{i}{2}(I - W_5).
+\]
+
+\needspace{5\baselineskip}
+\begin{theorem}[$\SU(2)$ Real Structure and Exact $\mathbb{Z}_2$ Witten $\SU(5)$ Cancellation]\label{thm:witten-su5}
+Let $W_5$ and $S$ be defined as above, and let $H_W(U) = \gamma_5 D_W(U)$ be the Hermitian Wilson--Dirac operator on any finite four-dimensional lattice of $V$ sites ($\mathbb{Z}^4$ or $D_4$) coupled to an arbitrary $\SU(2)$ link field $U$ with $\ker H_W(U) = \{0\}$ and overlap topological charge $Q = -\frac{1}{2}\Tr(\sgn H_W(U)) \in \mathbb{Z}$.
+\begin{enumerate}
+\item \emph{Exact realification of $H_W(U)$ and $\hat P_+(U)$.} The operator $W_5$ is real, symmetric, and involutive ($W_5^* = W_5$, $W_5^T = W_5$, $W_5^2 = I$), and $S$ is unitary with $S W_5 = S^*$. Every mass block $\gamma_5 \otimes U$ and Dirac hopping block $(\gamma_5 \gamma_\mu) \otimes U$ obeys $W_5 B^* W_5 = B$. Consequently, the unitarily rotated operators
+\[
+\widetilde H_W(U) = S H_W(U) S^\dagger,
+\qquad
+\widetilde P_+(U) = S \hat P_+(U) S^\dagger = \frac{1}{2}\Bigl(I - \sgn\bigl(\widetilde H_W(U)\bigr)\Bigr)
+\]
+are exact real symmetric matrices at every finite lattice spacing $a > 0$.
+\item \emph{Exact vanishing of the $\SU(2)$ Berry curvature.} For any two smooth tangent variations $(\delta_1, \delta_2)$ inside the space of $\SU(2)$ gauge configurations, the Berry curvature of the chiral projector $\hat P_+$ vanishes identically:
+\[
+\Omega_{\SU(2)}(\delta_1, \delta_2) = i \Tr\!\Bigl(\widetilde P_+ \bigl[\delta_1 \widetilde P_+,\, \delta_2 \widetilde P_+\bigr]\Bigr) \equiv 0.
+\]
+\item \emph{Exact $\mathbb{Z}_2$-quantized Witten holonomy and $\SU(5)$ cancellation.} Along the $\SU(2)$ center gauge loop $g(\theta) = \exp(i \theta \sigma_3) \in \SU(2)$ ($\theta \in [0, \pi]$, connecting $+I_2$ to $-I_2$), the parallel-transport holonomy of the real symmetric projector bundle $\widetilde P_+$ equals $(-1)^{\rank \hat P_+}$. Since $\rank \hat P_+ = \Tr\bigl(\frac{1}{2}(I - \sgn H_W)\bigr) = 4V + Q$, every single $\SU(2)$ doublet acquires the exact $\mathbb{Z}_2$ phase
+\[
+h_{\mathbf{2}}(Q) = (-1)^{4V + Q} = (-1)^Q.
+\]
+Under the subgroup $\SU(2) \subset \SU(5)$, the irreducible representations branch as $\bar{\mathbf{5}} \to \mathbf{2} \oplus 3(\mathbf{1})$ (one doublet) and $\mathbf{10} \to 3(\mathbf{2}) \oplus 4(\mathbf{1})$ (three doublets), yielding exact cancellation at every finite spacing $a > 0$ and every $Q \in \mathbb{Z}$:
+\[
+h_{\mathbf{10} \oplus \bar{\mathbf{5}}}(Q) = \bigl((-1)^Q\bigr)^3 \cdot \bigl((-1)^Q\bigr)^1 = (-1)^{4Q} = +1.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because both $\gamma_5 C$ and $\varepsilon$ are real, antisymmetric, and square to $-I$, their Kronecker product $W_5 = (\gamma_5 C) \otimes \varepsilon$ is real, symmetric, and squares to $+I$. Expanding $S^\dagger S$ and $S S^\dagger$ with $(I \pm W_5)(I \mp W_5) = 0$ and $(I \pm W_5)^2 = 2(I \pm W_5)$ gives $S^\dagger S = S S^\dagger = I$, while $S W_5 = \frac{1}{2}(W_5 + I) + \frac{i}{2}(W_5 - I) = S^*$. Direct verification on the four Euclidean Dirac matrices shows $(\gamma_5 C)\gamma_5^*(\gamma_5 C) = -\gamma_5$ and $(\gamma_5 C)(\gamma_5 \gamma_\mu)^*(\gamma_5 C) = -\gamma_5 \gamma_\mu$ for all $\mu \in \{0, 1, 2, 3\}$. Pairing these minus signs with $\varepsilon U^* \varepsilon = -U$ cancels the sign on every block of $H_W(U)$, so $W_5 H_W(U)^* W_5 = H_W(U)$. Conjugating by $S$ yields
+\[
+\bigl(S H_W S^\dagger\bigr)^* = (S W_5) H_W^* (W_5 S^\dagger) = S H_W S^\dagger,
+\]
+and Hermiticity of $S H_W S^\dagger$ then implies real symmetry. Because real symmetry is preserved by the matrix sign function, $\widetilde P_+$ and its tangent derivatives $\delta_1 \widetilde P_+$, $\delta_2 \widetilde P_+$ are real symmetric. Taking the transpose of the trace in Part~(2) yields
+\[
+\Tr\!\bigl(\widetilde P_+ [\delta_1 \widetilde P_+, \delta_2 \widetilde P_+]\bigr)
+= \Tr\!\bigl(([\delta_1 \widetilde P_+, \delta_2 \widetilde P_+])^T \widetilde P_+^T\bigr)
+= -\Tr\!\bigl(\widetilde P_+ [\delta_1 \widetilde P_+, \delta_2 \widetilde P_+]\bigr),
+\]
+forcing $\Omega_{\SU(2)} \equiv 0$. Since the overlap bundle reduces to a real orthogonal bundle over the center loop where $g(\pi) = -I_2$ acts by $-1$ on the $\rank(\hat P_+)$-dimensional fiber, the holonomy is strictly $(-1)^{\rank \hat P_+} = (-1)^{4V + Q} = (-1)^Q$, and multiplying the three doublets of $\mathbf{10}$ by the single doublet of $\bar{\mathbf{5}}$ yields $(-1)^{4Q} = +1$. Lean~4 formally verifies the $W_5$ and $S$ matrix identities, block realification, $\Omega_{\SU(2)} \equiv 0$ for real symmetric projectors, and the sign-parity laws $(-1)^{4V+Q} = (-1)^Q$ and $(-1)^{4Q} = +1$, while the $\SU(2) \subset \SU(5)$ branching decomposition is standard representation theory and the $648 \times 648$ discrete Kato holonomies are verified numerically in Rust.
+\end{proof}
+
+Two structural subtleties deserve explicit statement. First, Theorem~\ref{thm:witten-su5} shows that there is zero finite-spacing $O(a^2)$ contamination of the $\SU(2)$ Witten anomaly: the real structure $W_5$ is exact on the discrete lattice for both $\mathbb{Z}^4$ and $D_4$, protecting exact $\mathbb{Z}_2$ quantization at arbitrary lattice spacing. Second, the center-loop mechanism in $Q = \pm 1$ is distinct from Witten's five-dimensional spectral-flow loop in $Q = 0$: within the single connected topological sector $Q = 0$, every smooth $\SU(2)$ loop avoiding $\ker H_W = 0$ walls carries even rank $\rank \hat P_+ = 4V$ and trivial holonomy $+1$ (matching B\"ar and Campos~\cite{bar2000} and Suzuki~\cite{suzuki2000}), whereas realizing a nontrivial $Q = 0$ global anomaly on the lattice requires five-dimensional spectral flow across a single zero crossing.
+
+\subsection{Numerical Verification on \texorpdfstring{$L = 3$}{L = 3} Four-Dimensional \texorpdfstring{$\mathbb{Z}^4$}{Z4} and \texorpdfstring{$D_4$}{D4} Tori}
+
+We test Theorem~\ref{thm:witten-su5} directly on four-dimensional $L = 3$ tori ($V = 81$ sites, single-doublet $H_W$ dimension $648 \times 648$) for both $\mathbb{Z}^4$ (Wilson mass $M_0 = 1.4$, instanton parameter $m_{\mathrm{inst}} = 2.2$, $Q = -1$) and $D_4$ ($M_0 = 1.0$, $m_{\mathrm{inst}} = 1.7$, $Q = +1$), paired with matched $Q = 0$ smooth-loop negative controls $\Sigma_h$ on both lattices at the same masses $M_0 = 1.4$ and $M_0 = 1.0$ (Table~\ref{tab:witten}). Along each discretized loop we verify the realification residuals $\|\operatorname{Im}(S H_W S^\dagger)\|_F$ and $\|\operatorname{Im}(S \hat P_+ S^\dagger)\|_F$, the spectral gap $\min |\lambda(H_W)| > 0$, the projector rank $\rank(\hat P_+)$, and the exact discrete Kato parallel-transport holonomy of the single doublet
+\[
+h_{\mathbf{2}} = \det\!\Bigl(V_0^\dagger \Bigl[\prod_{k=0}^{N-1} P_k\Bigr] V_0\Bigr) \Big/ \Bigl|\det\!\Bigl(V_0^\dagger \Bigl[\prod_{k=0}^{N-1} P_k\Bigr] V_0\Bigr)\Bigr|
+\]
+where $V_0$ is an orthonormal frame for $\operatorname{im} \hat P_+(U_0)$. From this numerically computed $648 \times 648$ doublet holonomy $h_{\mathbf{2}}$, the Rust suite derives $h_{\mathbf{10}} = h_{\mathbf{2}}^3$, $h_{\bar{\mathbf{5}}} = h_{\mathbf{2}}$, and $h_{\mathbf{10} \oplus \bar{\mathbf{5}}} = h_{\mathbf{10}} h_{\bar{\mathbf{5}}}$ via the exact $\SU(2) \subset \SU(5)$ branching rules (singlet fibers carry trivial holonomy $+1$). On both $\mathbb{Z}^4$ ($Q = -1, \rank = 323$) and $D_4$ ($Q = +1, \rank = 325$), realification holds to $\le 3.5 \times 10^{-15}$, each single doublet locks to $-1.000000000000$ (imaginary residual $\le 2.3 \times 10^{-14}$), both $\mathbf{10}$ and $\bar{\mathbf{5}}$ acquire $-1$, and their product $\mathbf{10} \oplus \bar{\mathbf{5}}$ cancels identically to $+1.000000000000$ (imaginary residual $\le 9.0 \times 10^{-14}$). Both $Q = 0$ controls remain in $Q = 0$ everywhere along the loop with even rank $324$, realification residual $\le 1.3 \times 10^{-15}$, and holonomy $+1.000000000000$.
+
+\begin{table}[htb]
+\centering
+\caption{Exact four-dimensional $L = 3$ ($V = 81$ sites, $648 \times 648$ doublet $H_W$) $\SU(2) \subset \SU(5)$ realification and Kato parallel-transport holonomy audit across odd-charge sectors ($Q = \pm 1$) and $Q = 0$ controls on both $\mathbb{Z}^4$ and $D_4$.}\label{tab:witten}
+\scriptsize
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Lattice / Sector & $Q$ & $\rank \hat P_+$ & $\min|\lambda(H_W)|$ & $\|\operatorname{Im}(S \hat P_+ S^\dagger)\|_F$ & $\operatorname{Re} h_{\mathbf{2}}$ & $|\operatorname{Im} h_{\mathbf{2}}|$ & $h_{\mathbf{10} \oplus \bar{\mathbf{5}}}$ \\
+\midrule
+$\mathbb{Z}^4$ ($M_0 = 1.4, m_{\mathrm{inst}} = 2.2$) & $-1$ & $323$ & $0.3211$ & $2.68 \times 10^{-15}$ & $-1.000000$ & $3.68 \times 10^{-15}$ & $+1.000000$ \\
+$D_4$ ($M_0 = 1.0, m_{\mathrm{inst}} = 1.7$) & $+1$ & $325$ & $3.10 \times 10^{-3}$ & $3.42 \times 10^{-15}$ & $-1.000000$ & $2.23 \times 10^{-14}$ & $+1.000000$ \\
+$\mathbb{Z}^4$ ($M_0 = 1.4$, $Q = 0$ control $\Sigma_h$) & $0$ & $324$ & $0.3392$ & $1.27 \times 10^{-15}$ & $+1.000000$ & $1.78 \times 10^{-14}$ & $+1.000000$ \\
+$D_4$ ($M_0 = 1.0$, $Q = 0$ control $\Sigma_h$) & $0$ & $324$ & $0.5232$ & $7.61 \times 10^{-16}$ & $+1.000000$ & $7.46 \times 10^{-14}$ & $+1.000000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier

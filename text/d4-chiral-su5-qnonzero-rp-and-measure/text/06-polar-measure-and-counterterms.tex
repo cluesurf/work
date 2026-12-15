@@ -1,0 +1,225 @@
+\section{Polar Projector Trivialization and Cartan Counterterm Obstructions}\label{sec:polar}
+
+Section~\ref{sec:witten} proved that global $\mathbb{Z}_2$ Witten holonomies cancel identically in $\mathbf{10} \oplus \bar{\mathbf{5}}$ at arbitrary finite lattice spacing. What governs the remaining full-$\SU(5)$ measure integrability problem across nonzero topological sectors $Q \ne 0$? In L\"uscher's framework~\cite{luscher1999,luscher2000}, constructing a smooth, gauge-invariant, local chiral fermion measure in a topological sector $Q$ requires finding a local $1$-form measure current $\mathfrak{L}_\eta$ whose exterior derivative matches the overlap Berry curvature $\Omega(\delta_1, \delta_2) = i \Tr(\hat P_+ [\delta_1 \hat P_+, \delta_2 \hat P_+])$ and whose gauge-orbit contraction reproduces the lattice gauge anomaly $A(\omega) = -i \Tr(\hat P_+ X_\omega)$. Two sharpest open questions arise for $\SU(5)$ in $Q \ne 0$: first, where does the topological obstruction $c_1(\det \hat P_+)$ live inside the enormous lattice Hilbert space of dimension $\rank \hat P_+ = 2 d_R V + \ind(D_{\mathrm{ov}})$, and second, can either purely gauge-invariant local counterterms or the enhanced $W(F_4)$ isotropy of $D_4$ suppress the finite-spacing $\mathbf{10} \oplus \bar{\mathbf{5}}$ curvature residual? We answer both questions decisively.
+
+\subsection{Orthogonal Projector Additivity and Global Polar Co-Isometry Trivialization}
+
+In any topological sector with index $Q = \ind(D_{\mathrm{ov}}) > 0$ (and symmetrically for $Q < 0$ by switching $\hat P_+ \leftrightarrow \hat P_-$), restrict to the open dense minimal-kernel stratum $\mathcal{U}_Q^{\mathrm{min}} = \{U \in \mathcal{U}_Q : \dim \ker D_{\mathrm{ov}}(U) = |Q|\}$ where no accidental opposite-chirality zero-mode pairs occur. On $\mathcal{U}_Q^{\mathrm{min}}$, the Ginsparg--Wilson chiral projector $\hat P_+ = \frac{1}{2}(I + \hat\gamma_5)$ splits smoothly and orthogonally into the finite-dimensional zero-mode projector $P_{\mathrm{ZM}} = \Pi_{\ker D_{\mathrm{ov}}^\dagger D_{\mathrm{ov}}}$ (of constant rank $Q$) and its orthogonal bulk complement $P_\perp = \hat P_+ - P_{\mathrm{ZM}}$:
+\[
+\hat P_+ = P_{\mathrm{ZM}} + P_\perp,
+\qquad
+P_{\mathrm{ZM}} P_\perp = P_\perp P_{\mathrm{ZM}} = 0.
+\]
+On the bulk complement $\operatorname{im} P_\perp$, the overlap Dirac operator $D_{\mathrm{ov}}$ is invertible and maps $\operatorname{im} P_\perp$ bijectively onto the constant, gauge-independent chirality subspace $\operatorname{im} P_{5,-}$ ($P_{5,-} = \frac{1}{2}(I - \gamma_5)$). Defining the polar partial isometry
+\[
+W(U) = P_{5,-}\, D_{\mathrm{ov}}(U)\, \bigl(D_{\mathrm{ov}}(U)^\dagger D_{\mathrm{ov}}(U)\bigr)^{-1/2},
+\]
+we obtain an exact algebraic trivialization of the entire bulk bundle.
+
+\needspace{3\baselineskip}
+\begin{theorem}[Projector Additivity and Polar Trivialization]\label{thm:polar}
+Let $P_1, P_2$ be smooth families of orthogonal projectors with $P_1 P_2 = P_2 P_1 = 0$ and $P = P_1 + P_2$, and let $W$ be a smooth family of co-isometries satisfying $W W^\dagger = C$ for a constant orthogonal projector $C$ (with $C W = W$ and $C \delta_k W = \delta_k W$).
+\begin{enumerate}
+\item \emph{Exact Berry curvature additivity.} Cross-curvature between orthogonal sub-bundles vanishes identically by trace cyclicity:
+\[
+\Omega(P_1 + P_2)(\delta_1, \delta_2) = \Omega(P_1)(\delta_1, \delta_2) + \Omega(P_2)(\delta_1, \delta_2).
+\]
+\penalty0
+\item \emph{Global polar co-isometry trivialization.} For $P_\perp = W^\dagger W$, the Berry curvature is globally exact across the entire minimal-kernel stratum $\mathcal{U}_Q^{\mathrm{min}}$:
+\[
+\Omega(P_\perp)(\delta_1, \delta_2)
+= i \Tr\!\bigl((\delta_1 W)(\delta_2 W^\dagger) - (\delta_2 W)(\delta_1 W^\dagger)\bigr)
+= (d \alpha_{\mathrm{pol}})(\delta_1, \delta_2),
+\]
+where $\alpha_{\mathrm{pol}}(\delta) = i \Tr(W \delta W^\dagger)$ is a globally defined, smooth $1$-form on $\mathcal{U}_Q^{\mathrm{min}}$.
+\item \emph{Exact zero-mode localization of $c_1(\det \hat P_+)$.} Combining Parts~(1) and~(2), the entire first Chern class of the determinant line bundle $\det \hat P_+$ over any closed $2$-cycle $\Sigma \subset \mathcal{U}_Q^{\mathrm{min}}$ is localized $100\%$ inside the rank-$|Q|$ zero-mode bundle $P_{\mathrm{ZM}}$:
+\[
+\frac{1}{2\pi} \int_\Sigma \Omega(\hat P_+) = \frac{1}{2\pi} \int_\Sigma \Omega(P_{\mathrm{ZM}}),
+\qquad
+\int_\Sigma \Omega(P_\perp) = 0.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For Part~(1), differentiating $P_a^2 = P_a$ and $P_1 P_2 = 0$ gives the sandwich identities $P_a (\delta_k P_a) P_a = 0$, $P_1 (\delta_k P_2) P_1 = 0$, and $P_1 (\delta_k P_1) P_2 = -P_1 (\delta_k P_2) P_2$. Expanding $\Tr((P_1 + P_2)[\delta_1 P_1 + \delta_1 P_2, \delta_2 P_1 + \delta_2 P_2])$ produces four cross-curvature trace combinations that cancel pairwise identically under cyclic permutation of factors inside $\Tr$. For Part~(2), since $P_\perp = W^\dagger W$ and $W W^\dagger = C$ is constant, differentiating $W W^\dagger = C$ gives $(\delta_k W) W^\dagger = -W (\delta_k W^\dagger)$ while $W^\dagger C = W^\dagger$. Substituting $\delta_k P_\perp = (\delta_k W^\dagger) W + W^\dagger (\delta_k W)$ into $\Tr(P_\perp [\delta_1 P_\perp, \delta_2 P_\perp])$ collapses all four-factor products through $W W^\dagger = C$ and cancels every term containing $W \delta_1 W^\dagger$ by trace cyclicity under $1 \leftrightarrow 2$ antisymmetrization, leaving $\Tr(P_\perp [\delta_1 P_\perp, \delta_2 P_\perp]) = \Tr((\delta_1 W)(\delta_2 W^\dagger) - (\delta_2 W)(\delta_1 W^\dagger))$. Since $d(i \Tr(W \delta W^\dagger))(\delta_1, \delta_2) = i \Tr((\delta_1 W)(\delta_2 W^\dagger) - (\delta_2 W)(\delta_1 W^\dagger))$, $\Omega(P_\perp) = d \alpha_{\mathrm{pol}}$ is globally exact on $\mathcal{U}_Q^{\mathrm{min}}$, and Stokes's theorem forces $\int_\Sigma \Omega(P_\perp) = 0$ on every closed $2$-cycle $\Sigma \subset \mathcal{U}_Q^{\mathrm{min}}$. The algebraic trace identities of Parts~(1) and~(2) are machine-checked in Lean~4, while the global Stokes corollary on $\mathcal{U}_Q^{\mathrm{min}}$ follows from classical de~Rham cohomology and is cross-checked by explicit curl integration in Rust.
+\end{proof}
+
+Theorem~\ref{thm:polar} carries immediate practical and conceptual significance. Even though $\hat P_+$ acts on an $O(V)$-dimensional lattice Hilbert space, its bulk complement $P_\perp$ carries identically zero cohomology class in every topological sector $Q$: the entire topological integrability problem reduces strictly to the tiny rank-$|Q|$ zero-mode bundle $P_{\mathrm{ZM}}$. Even more strikingly, because $\Omega(P_{\mathrm{ZM}})$ and $\Omega(P_\perp)$ can individually be $O(1)$ on smooth four-dimensional $Q \ne 0$ backgrounds while their sum $\Omega(\hat P_+)$ must cancel down to $O(a^2 \lambda^4)$, the polar co-isometry exactness explains why large $O(1)$ local curvatures in $P_{\mathrm{ZM}}$ and $P_\perp$ cancel by more than six orders of magnitude.
+
+\subsection{Cartan Mixed-Plane Counterterm Obstruction and \texorpdfstring{$T(R)$}{T(R)}-Mixing Formula}
+
+Turning from cohomology to local counterterms, consider any smooth gauge-invariant local $1$-form $c_U(\eta)$ on the space of lattice gauge fields (such as linear combinations of local field-strength contractions built from plaquettes and covariant derivatives) and a mixed tangent plane $(\delta_\omega, \delta_{\mathrm{phys}})$ spanned by an infinitesimal gauge transformation $\delta_\omega$ (acting on $\hat P_+$ by $\delta_\omega \hat P_+ = [X_\omega, \hat P_+]$) and a physical link variation $\delta_{\mathrm{phys}}$.
+
+\needspace{5\baselineskip}
+\begin{theorem}[Cartan Mixed-Plane Obstruction and $T(R)$ Mixing]\label{thm:cartan-counterterm}
+Let $\hat P_+$ be a smooth family of Hermitian projectors with local gauge anomaly $A(\omega) = -i \Tr(\hat P_+ X_\omega)$ along an infinitesimal gauge direction $\delta_\omega \hat P_+ = [X_\omega, \hat P_+]$, and let $c$ be any smooth gauge-invariant $1$-form satisfying $c(\delta_\omega) \equiv 0$ and $\mathcal{L}_{\delta_\omega} c \equiv 0$.
+\begin{enumerate}
+\item \emph{Exact L\"uscher mixed-plane identity.} On any mixed gauge--physical tangent plane $(\delta_\omega, \delta_{\mathrm{phys}})$ where $\delta_{\mathrm{phys}} X_\omega = 0$, the overlap Berry curvature equals the physical variation of the local gauge anomaly identically:
+\[
+\Omega(\hat P_+)(\delta_\omega, \delta_{\mathrm{phys}})
+= i \Tr\!\Bigl(\hat P_+ \bigl[[X_\omega, \hat P_+],\, \delta_{\mathrm{phys}} \hat P_+\bigr]\Bigr)
+= \delta_{\mathrm{phys}} A(\omega).
+\]
+\item \emph{Cartan obstruction for gauge-invariant local counterterms.} By Cartan's magic formula $d(\iota_{\delta_\omega} c) + \iota_{\delta_\omega}(d c) = \mathcal{L}_{\delta_\omega} c$, gauge invariance forces
+\[
+(d c)(\delta_\omega, \delta_{\mathrm{phys}}) = 0.
+\]
+Consequently, whenever the finite-spacing anomaly sum $A_{\mathbf{10}}(\omega) + A_{\bar{\mathbf{5}}}(\omega)$ has nonzero variation $\delta_{\mathrm{phys}}(A_{\mathbf{10}}(\omega) + A_{\bar{\mathbf{5}}}(\omega)) \ne 0$, no purely gauge-invariant local counterterm $c$ can cancel $\Omega_{\mathbf{10}} + \Omega_{\bar{\mathbf{5}}}$ on mixed planes.
+\item \emph{Exact $T(R)$-mixing ratio formula for $\SU(5)$ $\mathbf{10} \oplus \bar{\mathbf{5}}$.} For $\SU(5)$, the cubic anomaly coefficients satisfy $A(\mathbf{10}) = +1$, $A(\bar{\mathbf{5}}) = -1$ while the quadratic Dynkin indices satisfy $T(\mathbf{10}) = \tfrac{3}{2}$, $T(\bar{\mathbf{5}}) = \tfrac{1}{2}$ (ratio $3:1$). If an artifact mixes an anomaly-proportional term $1$ with a $T(R)$-proportional term of relative weight $\alpha \ne 1$, the curvature ratio $\Omega_{\mathbf{10}} / \Omega_{\bar{\mathbf{5}}}$ shifts away from $-1$ according to
+\[
+r(\alpha) = \frac{1 + 3\alpha}{-1 + \alpha},
+\qquad
+r\!\left(-\frac{1}{11}\right) = -\frac{2}{3},
+\]
+with $r(\alpha) = -1$ if and only if $\alpha = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For Part~(1), using $\hat P_+^2 = \hat P_+$ and $\hat P_+ (\delta_{\mathrm{phys}} \hat P_+) \hat P_+ = 0$, expanding the commutator yields
+\[
+\Tr\!\bigl(\hat P_+ [[X_\omega, \hat P_+], \delta_{\mathrm{phys}} \hat P_+]\bigr)
+= -\Tr\!\bigl(X_\omega (\hat P_+ (\delta_{\mathrm{phys}} \hat P_+) + (\delta_{\mathrm{phys}} \hat P_+) \hat P_+)\bigr)
+= -\Tr\!\bigl((\delta_{\mathrm{phys}} \hat P_+) X_\omega\bigr),
+\]
+and multiplying by $i$ gives $\delta_{\mathrm{phys}}(-i \Tr(\hat P_+ X_\omega)) = \delta_{\mathrm{phys}} A(\omega)$. Part~(2) follows directly from Cartan's identity $\iota_{\delta_\omega}(d c) = \mathcal{L}_{\delta_\omega} c - d(\iota_{\delta_\omega} c) = 0$. Part~(3) follows by substituting $A(\mathbf{10}) + 2\alpha T(\mathbf{10}) = 1 + 3\alpha$ and $A(\bar{\mathbf{5}}) + 2\alpha T(\bar{\mathbf{5}}) = -1 + \alpha$, noting that $(1 + 3\alpha)/(-1 + \alpha) = -1 \iff 4\alpha = 0$. All three parts are machine-checked in Lean~4.
+\end{proof}
+
+\subsection{Numerical Audits of Zero-Mode Cancellation and Counterterms}
+
+We verify Theorems~\ref{thm:polar} and~\ref{thm:cartan-counterterm} through three deterministic audits:
+
+First, on a two-dimensional $Q = 1$ $\Un(1)$ torus ($L = 4$, Dirac dimension $32$), we construct $P_{\mathrm{ZM}}$, $P_\perp$, and the polar co-isometry $W$ directly. Both co-isometry identities hold to machine precision ($\|W W^\dagger - P_{5,-}\|_F = 1.28 \times 10^{-14}$, $\|W^\dagger W - P_\perp\|_F = 1.72 \times 10^{-14}$), Berry additivity $\Omega(\hat P_+) = \Omega(P_{\mathrm{ZM}}) + \Omega(P_\perp)$ holds to $1.03 \times 10^{-11}$, and both the trace formula $i \Tr((\delta_1 W)(\delta_2 W^\dagger) - (\delta_2 W)(\delta_1 W^\dagger))$ and the explicit finite-difference curl of $\alpha_{\mathrm{pol}}$ match $\Omega(P_\perp) = -1.94507 \times 10^{-3}$ to $\le 3.4 \times 10^{-11}$.
+
+Second, on matched four-dimensional $L = 2$ tori ($V = 16$, $H_W$ dimension $640$ for $\mathbf{10}$ and $320$ for $\bar{\mathbf{5}}$) for both $D_4$ ($M_0 = 1.0$) and $\mathbb{Z}^4$ ($M_0 = 1.4$) across $Q = 0$ and $Q = 2$ and field-strength scales $\lambda \in \{0.5, 0.25, 0.125\}$, we evaluate the exact zero-mode/bulk split $\Omega = \Omega_{\mathrm{ZM}} + \Omega_\perp$ and compare the anomaly-free sum $\Omega_{\mathbf{10}} + \Omega_{\bar{\mathbf{5}}}$ on $D_4$ versus $\mathbb{Z}^4$ (Table~\ref{tab:polar} and Figure~\ref{fig:polar}). In $Q = 2$ on $D_4$ at $\lambda = 0.125$, the rank-$6$ zero-mode bundle of $\mathbf{10}$ carries $\Omega_{\mathrm{ZM}} = -3.302080$ while the rank-$320$ bulk bundle ($\rank P_\perp = 326 - 6 = \rank P_{5,-}$) carries $\Omega_\perp = +3.302078$, canceling by a factor of $2{,}199{,}634 : 1$ ($2.20 \times 10^6$) down to $\Omega_{\mathbf{10}} = -1.501 \times 10^{-6}$ (with additivity error $3.79 \times 10^{-9}$). Simultaneously, the matched $D_4$-versus-$\mathbb{Z}^4$ comparison refutes the hypothesis that $D_4$ isotropy suppresses nonzero-topology measure curvature: in $Q = 2$ at $\lambda = 0.125$, $|\Omega_{\mathrm{sum}}^{D_4}| = 7.474 \times 10^{-7}$ is $5.92\times$ \emph{larger} than $|\Omega_{\mathrm{sum}}^{\mathbb{Z}^4}| = 1.263 \times 10^{-7}$ ($|\Omega_{\mathrm{sum}}^{\mathbb{Z}^4}| / |\Omega_{\mathrm{sum}}^{D_4}| = 0.169$). The exact cause is revealed by the ratio $\Omega_{\mathbf{10}} / \Omega_{\bar{\mathbf{5}}}$: on $\mathbb{Z}^4$ it approaches $-1.0109$ ($\alpha = +0.0027$), whereas on $D_4$ it locks to $-0.6676$, matching Part~(3) of Theorem~\ref{thm:cartan-counterterm} at $\alpha = -0.0906 \approx -1/11$ ($r(-1/11) = -2/3 = -0.6667$).
+
+\begin{table}[htb]
+\centering
+\caption{Matched four-dimensional $L = 2$ ($V = 16$) $D_4$ versus $\mathbb{Z}^4$ $\SU(5)$ $\mathbf{10} \oplus \bar{\mathbf{5}}$ Berry curvature and zero-mode/bulk split across $Q \in \{0, 2\}$ and $\lambda \in \{0.5, 0.25, 0.125\}$. Additivity residuals satisfy $|\Omega - (\Omega_{\mathrm{ZM}} + \Omega_\perp)| \le 6.2 \times 10^{-8}$ everywhere.}\label{tab:polar}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lcrrrrrrr@{}}
+\toprule
+Lattice & $(Q, \lambda)$ & $\Omega_{\mathbf{10}}^{\mathrm{ZM}}$ & $\Omega_{\mathbf{10}}^{\perp}$ & $\Omega_{\mathbf{10}}^{\mathrm{tot}}$ & $\Omega_{\bar{\mathbf{5}}}^{\mathrm{tot}}$ & $\Omega_{\mathbf{10}+\bar{\mathbf{5}}}$ & $\Omega_{\mathbf{10}}/\Omega_{\bar{\mathbf{5}}}$ & $|\Omega_{\mathrm{ZM}}/\Omega_{\mathrm{tot}}|$ \\
+\midrule
+$D_4$ & $(0, 0.500)$ & $0$ & $-2.33 \times 10^{-5}$ & $-2.33 \times 10^{-5}$ & $+2.42 \times 10^{-5}$ & $+8.84 \times 10^{-7}$ & $-0.9635$ & $0$ \\
+$\mathbb{Z}^4$ & $(0, 0.500)$ & $0$ & $+8.34 \times 10^{-5}$ & $+8.34 \times 10^{-5}$ & $-8.25 \times 10^{-5}$ & $+9.51 \times 10^{-7}$ & $-1.0115$ & $0$ \\
+$D_4$ & $(0, 0.125)$ & $0$ & $-1.10 \times 10^{-7}$ & $-1.10 \times 10^{-7}$ & $+1.11 \times 10^{-7}$ & $+6.35 \times 10^{-10}$ & $-0.9943$ & $0$ \\
+$\mathbb{Z}^4$ & $(0, 0.125)$ & $0$ & $+8.83 \times 10^{-8}$ & $+8.83 \times 10^{-8}$ & $-8.78 \times 10^{-8}$ & $+4.72 \times 10^{-10}$ & $-1.0054$ & $0$ \\
+\midrule
+$D_4$ & $(2, 0.500)$ & $-3.1753$ & $+3.1752$ & $-8.13 \times 10^{-5}$ & $+1.38 \times 10^{-4}$ & $+5.68 \times 10^{-5}$ & $-0.5887$ & $3.91 \times 10^4$ \\
+$\mathbb{Z}^4$ & $(2, 0.500)$ & $+0.0155$ & $-0.0161$ & $-6.14 \times 10^{-4}$ & $+5.53 \times 10^{-4}$ & $-6.07 \times 10^{-5}$ & $-1.1098$ & $25.2$ \\
+$D_4$ & $(2, 0.250)$ & $-3.2647$ & $+3.2647$ & $-1.14 \times 10^{-5}$ & $+1.78 \times 10^{-5}$ & $+6.36 \times 10^{-6}$ & $-0.6423$ & $2.86 \times 10^5$ \\
+$\mathbb{Z}^4$ & $(2, 0.250)$ & $+0.0175$ & $-0.0176$ & $-8.93 \times 10^{-5}$ & $+8.66 \times 10^{-5}$ & $-2.65 \times 10^{-6}$ & $-1.0306$ & $196$ \\
+$D_4$ & $(2, 0.125)$ & $-3.3021$ & $+3.3021$ & $-1.50 \times 10^{-6}$ & $+2.25 \times 10^{-6}$ & $+7.47 \times 10^{-7}$ & $-0.6676$ & $2.20 \times 10^6$ \\
+$\mathbb{Z}^4$ & $(2, 0.125)$ & $+0.0206$ & $-0.0206$ & $-1.17 \times 10^{-5}$ & $+1.16 \times 10^{-5}$ & $-1.26 \times 10^{-7}$ & $-1.0109$ & $1.75 \times 10^3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Third, on the four-dimensional $\mathbb{Z}^4$ ($L = 2$) torus in both $Q = 0$ and $Q = 2$, we project $\Omega_{\mathbf{10}} + \Omega_{\bar{\mathbf{5}}}$ across $6$ linearly independent physical tangent planes onto the exterior derivatives $d c_k$ of $4$ explicit gauge-invariant local $1$-forms (Bianchi covariant derivative, commutator and anticommutator $\varepsilon_{\mu\nu\rho\sigma} F_{\nu\rho} D_\sigma F$, and non-Levi-Civita $[F_{\mu\nu}, D_\nu F]$), and independently verify the exact L\"uscher mixed-plane identity of Theorem~\ref{thm:cartan-counterterm} (Table~\ref{tab:counterterm}). While this specific $4$-operator local basis absorbs $78.0\%$ ($Q = 0$) and $86.8\%$ ($Q = 2$) of the physical-plane variance at $L = 2$, least-squares residuals of $22.0\%$ ($Q = 0$, $L^2$ ratio $0.469$) and $13.2\%$ ($Q = 2$, $L^2$ ratio $0.363$) remain within that truncated basis (leaving higher-dimension physical-plane counterterms open, whereas mixed planes are strictly obstructed for every gauge-invariant local $1$-form). On the mixed gauge--physical plane, $\Omega(\delta_\omega, \delta_{\mathrm{phys}})$ matches $\delta_{\mathrm{phys}}(A_{\mathbf{10}}(\omega) + A_{\bar{\mathbf{5}}}(\omega))$ to $3.82 \times 10^{-12}$ ($Q = 0$) and $1.00 \times 10^{-11}$ ($Q = 2$), directly confirming a non-vanishing finite-spacing mixed-plane obstruction ($+2.93 \times 10^{-5}$ in $Q = 0$, $+2.27 \times 10^{-5}$ in $Q = 2$) invisible to every gauge-invariant counterterm.
+
+\begin{table}[htb]
+\centering
+\caption{Four-dimensional $\mathbb{Z}^4$ ($L = 2$) audit of $4$-basis gauge-invariant local counterterm subtraction over $6$ physical tangent planes and direct verification of the L\"uscher mixed-plane identity $\Omega(\delta_\omega, \delta_{\mathrm{phys}}) = \delta_{\mathrm{phys}} A(\omega)$ in $Q = 0$ and $Q = 2$.}\label{tab:counterterm}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Sector ($\mathbb{Z}^4$, $L = 2$) & $L^2$ Rel. Res. & Var. Explained & Var. Residual & $A_{\mathbf{10}} + A_{\bar{\mathbf{5}}}$ & $\Omega_{\mathrm{mix}}$ & $\delta_{\mathrm{phys}} A_{\mathrm{sum}}$ & $|\Omega_{\mathrm{mix}} - \delta_{\mathrm{phys}} A|$ \\
+\midrule
+$Q = 0$ ($6$ planes, $4$ basis) & $0.4686$ & $78.04\%$ & $21.96\%$ & $+4.76 \times 10^{-8}$ & $+2.9333 \times 10^{-5}$ & $+2.9333 \times 10^{-5}$ & $3.82 \times 10^{-12}$ \\
+$Q = 2$ ($6$ planes, $4$ basis) & $0.3630$ & $86.82\%$ & $13.18\%$ & $-1.04 \times 10^{-3}$ & $+2.2721 \times 10^{-5}$ & $+2.2721 \times 10^{-5}$ & $1.00 \times 10^{-11}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=0.90]
+  % Left panel: log10 |Omega_sum| in Q=2 vs lambda = 0.5, 0.25, 0.125 (x = 0, 2.5, 5.0)
+  % y in [0, 3.0] maps log10|Omega| in [-7.5, -3.5] -> y = (val + 7.5) * 0.75
+  % Grid ystep=0.75: 0.0:10^-7.5, 0.75:10^-6.5, 1.50:10^-5.5, 2.25:10^-4.5, 3.00:10^-3.5
+  % Better clean integer decades! y in [0, 3.0] maps log10|Omega| in [-7, -4] -> y = (val + 7.0) * 1.0 (ystep=0.5 -> half-decades, ticks at 0:-7, 1:-6, 2:-5, 3:-4)
+  \begin{scope}[xshift=0cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.25, ystep=0.5] (5.0,3.0);
+    \draw[twZincInk, thick] (0,0) rectangle (5.0,3.0);
+
+    % x = 0.5 (lambda=0.5), 2.5 (lambda=0.25), 4.5 (lambda=0.125) -> Wait align to grid! x=0.0: lam=0.5, x=2.5: lam=0.25, x=5.0: lam=0.125!
+    % D4 Q=2 sum: 5.678e-5 (log=-4.246 -> y=2.754), 6.358e-6 (log=-5.197 -> y=1.803), 7.474e-7 (log=-6.126 -> y=0.874)
+    \draw[twPink, very thick] (0.0,2.754) -- (2.5,1.803) -- (5.0,0.874);
+    \foreach \x/\y in {0.0/2.754, 2.5/1.803, 5.0/0.874}
+      \fill[twPink] (\x,\y) circle (2.0pt);
+
+    % Z4 Q=2 sum: 6.071e-5 (log=-4.217 -> y=2.783), 2.654e-6 (log=-5.576 -> y=1.424), 1.263e-7 (log=-6.898 -> y=0.102)
+    \draw[twBlue, very thick] (0.0,2.783) -- (2.5,1.424) -- (5.0,0.102);
+    \foreach \x/\y in {0.0/2.783, 2.5/1.424, 5.0/0.102}
+      \fill[twBlue] (\x,\y) circle (2.0pt);
+
+    % Annotate 5.92x gap at lambda = 0.125 cleanly below the blue curve
+    \draw[twZincInk, <->, >=Stealth, semithick] (4.76,0.14) -- (4.76,0.83);
+    \draw[twZinc, densely dotted, thin] (3.40,0.34) -- (4.70,0.48);
+    \node[font=\tiny\bfseries, twZincInk, anchor=east, fill=white, inner sep=1pt] at (3.36,0.32) {$5.92\times$ larger on $D_4$};
+
+    \foreach \y/\lbl in {0.0/$10^{-7}$, 1.0/$10^{-6}$, 2.0/$10^{-5}$, 3.0/$10^{-4}$} {
+      \draw[twZincInk] (0,\y) -- (-0.08,\y);
+      \node[font=\scriptsize, anchor=east, twZincInk] at (-0.10,\y) {\lbl};
+    }
+    \foreach \x/\lbl in {0.0/$0.5$, 2.5/$0.25$, 5.0/$0.125$} {
+      \draw[twZincInk] (\x,0) -- (\x,-0.08);
+      \node[font=\scriptsize, anchor=north, twZincInk] at (\x,-0.10) {\lbl};
+    }
+    \node[font=\scriptsize\bfseries, twZincInk] at (2.50,-0.64) {Field-strength scale $\lambda$ ($Q = 2$)};
+    \node[font=\scriptsize\bfseries, twZincInk, rotate=90] at (-1.02,1.50) {$|\Omega_{\mathbf{10}} + \Omega_{\bar{\mathbf{5}}}|$};
+    \node[font=\scriptsize\bfseries, twZincInk] at (2.50,3.26) {(a) $Q = 2$ Curvature: $D_4$ Versus $\mathbb{Z}^4$};
+
+    \fill[white, fill opacity=0.95] (2.10,2.16) rectangle (4.92,2.86);
+    \draw[twZincRule] (2.10,2.16) rectangle (4.92,2.86);
+    \draw[twPink, very thick] (2.22,2.66) -- (2.56,2.66);
+    \node[font=\tiny, anchor=west, twZincInk] at (2.62,2.66) {$D_4$ ($L = 2, Q = 2$)};
+    \draw[twBlue, very thick] (2.22,2.36) -- (2.56,2.36);
+    \node[font=\tiny, anchor=west, twZincInk] at (2.62,2.36) {$\mathbb{Z}^4$ ($L = 2, Q = 2$)};
+  \end{scope}
+
+  % Right panel: T(R)-mixing curve r(alpha) = (1 + 3 alpha)/(-1 + alpha) for alpha in [-0.15, +0.05]
+  \begin{scope}[xshift=7.0cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.4, ystep=0.6] (5.6,3.0);
+    \draw[twZinc, dashed, thin] (0,0.90) -- (5.6,0.90);
+    \draw[twZinc, dashed, thin] (4.2,0) -- (4.2,3.0);
+    \draw[twZincInk, thick] (0,0) rectangle (5.6,3.0);
+
+    \draw[twViolet, very thick, smooth] plot coordinates {
+      (0.0,2.465) (0.84,2.186) (1.655,1.900) (2.8,1.471) (4.2,0.900) (5.6,0.268)
+    };
+
+    % Data points: D4 Q=2 lam=0.125: alpha=-0.0906 -> x=1.662, r=-0.6676 -> y=1.897
+    \fill[twPink] (1.662,1.897) circle (2.6pt);
+    \draw[twPink, ->, >=Stealth, semithick] (1.96,2.40) -- (1.72,1.96);
+    \node[font=\tiny\bfseries, twPink, anchor=west, fill=white, inner sep=1.2pt] at (1.96,2.52) {$D_4$: $\alpha \approx -1/11$, $r = -0.668$};
+
+    % Z4 Q=2 lam=0.125: alpha=+0.0027 -> x=4.276, r=-1.0109 -> y=0.867
+    \fill[twBlue] (4.276,0.867) circle (2.6pt);
+    \draw[twBlue, ->, >=Stealth, semithick] (3.68,0.40) -- (4.20,0.80);
+    \node[font=\tiny\bfseries, twBlue, anchor=east, fill=white, inner sep=1.2pt] at (3.65,0.34) {$\mathbb{Z}^4$: $\alpha = +0.003$, $r = -1.011$};
+
+    % Pure anomaly cancellation point (0, -1)
+    \draw[twEmerald, thick] (4.2,0.900) circle (3.4pt);
+
+    \foreach \y/\lbl in {0.0/$-1.3$, 0.6/$-1.1$, 1.2/$-0.9$, 1.8/$-0.7$, 2.4/$-0.5$, 3.0/$-0.3$} {
+      \draw[twZincInk] (0,\y) -- (-0.08,\y);
+      \node[font=\scriptsize, anchor=east, twZincInk] at (-0.10,\y) {\lbl};
+    }
+    \foreach \x/\lbl in {0.0/$-0.15$, 1.4/$-0.10$, 2.8/$-0.05$, 4.2/$0.00$, 5.6/$+0.05$} {
+      \draw[twZincInk] (\x,0) -- (\x,-0.08);
+      \node[font=\scriptsize, anchor=north, twZincInk] at (\x,-0.10) {\lbl};
+    }
+    \node[font=\scriptsize\bfseries, twZincInk] at (2.80,-0.64) {$T(R)$-mixing weight $\alpha$};
+    \node[font=\scriptsize\bfseries, twZincInk, rotate=90] at (-0.98,1.50) {Ratio $\Omega_{\mathbf{10}} / \Omega_{\bar{\mathbf{5}}}$};
+    \node[font=\scriptsize\bfseries, twZincInk] at (2.80,3.26) {(b) $T(R)$-Mixing $r(\alpha) = (1+3\alpha)/(-1+\alpha)$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Panel~(a): matched four-dimensional $Q = 2$ curvature residual $|\Omega_{\mathbf{10}} + \Omega_{\bar{\mathbf{5}}}|$ versus field-strength scale $\lambda$ on $D_4$ and $\mathbb{Z}^4$ ($L = 2$), refuting $D_4$ curvature suppression ($5.92\times$ larger on $D_4$ at $\lambda = 0.125$). Panel~(b): exact $T(R)$-mixing curve $r(\alpha) = (1 + 3\alpha)/(-1 + \alpha)$ showing why $D_4$ deviates from $-1$ to $-0.668$ ($\alpha = -0.0906 \approx -1/11$) while $\mathbb{Z}^4$ stays near pure anomaly cancellation ($r = -1.011$, $\alpha = +0.0027$).}\label{fig:polar}
+\end{figure}
+
+\FloatBarrier

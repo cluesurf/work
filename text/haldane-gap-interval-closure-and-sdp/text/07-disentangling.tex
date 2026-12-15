@@ -1,0 +1,166 @@
+\section{Local unitary disentangling along the Haldane path}\label{sec:disentangling}
+
+Theorem~\ref{thm:extensive-floor} shows why direct quadratic SDPs cannot bridge the gap to $\lambda = 1$, while Section~\ref{sec:closure} demonstrates that pure perturbative expansion around the unrotated AKLT point encounters the finite-range Lieb--Robinson ceiling near $\lambda \sim 3.7 \times 10^{-4}$. A natural route toward closing $(\lambda_*, 1]$ is therefore \emph{finite-range local unitary disentangling}~\cite{bachmann2012automorphic,fnw1992finitely}: conjugate $H(\lambda)$ by an explicit translation-invariant $\mathrm{SU}(2)$-invariant local unitary $U(\theta) = \exp(-i \frac{1}{L} \sum_x G_x(\theta))$ so that the conjugated Hamiltonian $\tilde{H}(\lambda) = U(\theta)^\dagger H(\lambda) U(\theta)$ lies substantially closer to the frustration-free AKLT parent Hamiltonian (or to a gapped finite-bond-dimension MPS parent Hamiltonian).
+
+\subsection{Explicit range-\texorpdfstring{$3$}{3}/range-\texorpdfstring{$4$}{4} \texorpdfstring{$\mathrm{SU}(2)$}{SU(2)}-invariant disentangler homotopy}\label{subsec:disentangler}
+
+Because the AKLT ground state $|\psi_{\mathrm{AKLT}}\rangle$ is time-reversal invariant, reflection symmetric, and an $\mathrm{SU}(2)$ singlet, any local Hermitian generator $G_x$ producing a real orthogonal rotation $U(\theta) = \exp(-i \frac{1}{L} \sum_x G_x(\theta))$ between $|\psi_{\mathrm{AKLT}}\rangle$ and excited parity-even $J = 0$ states must be $\mathrm{SU}(2)$-invariant, reflection-even, and time-reversal-odd. Every two-site $\mathrm{SU}(2)$-invariant Hermitian operator is a real combination of $P^{(0)}, P^{(1)}, P^{(2)}$ and is therefore time-reversal-even. On three spin-$1$ sites ($1^{\otimes 3} = 0 \oplus 1^{\oplus 3} \oplus 2^{\oplus 2} \oplus 3$), the $4$-dimensional time-reversal-odd $\mathrm{SU}(2)$-invariant Hermitian space splits into $1$ parity-even direction ($G^{(1)}_x$) and $3$ parity-odd directions (including scalar spin chirality). The leading parity-even generators therefore appear at range~$3$ ($G^{(1)}_x$, with the nested commutator $G^{(2)}_x = -\frac{1}{6} G^{(1)}_x$ collinear with $G^{(1)}_x$) and extend at range~$4$ ($G^{(3)}_x, G^{(4)}_x$) via reflection-symmetrized imaginary commutators of bond projectors~\cite{tasaki2020physics}:
+\begin{equation}\label{eq:disentangler-gens}
+\begin{aligned}
+G^{(1)}_x &= i\bigl[P^{(2)}_{x,x+1},\, P^{(0)}_{x+1,x+2}\bigr] + i\bigl[P^{(2)}_{x+1,x+2},\, P^{(0)}_{x,x+1}\bigr], \\
+G^{(2)}_x &= i\bigl[\{P^{(2)}_{x,x+1},\, P^{(0)}_{x+1,x+2}\},\, P^{(2)}_{x+1,x+2}\bigr] + i\bigl[\{P^{(2)}_{x+1,x+2},\, P^{(0)}_{x,x+1}\},\, P^{(2)}_{x,x+1}\bigr], \\
+G^{(3)}_x &= i\bigl[P^{(2)}_{x,x+1},\, \{P^{(0)}_{x+1,x+2},\, P^{(2)}_{x+2,x+3}\}\bigr] + i\bigl[P^{(2)}_{x+2,x+3},\, \{P^{(0)}_{x+1,x+2},\, P^{(2)}_{x,x+1}\}\bigr], \\
+G^{(4)}_x &= i\bigl[P^{(2)}_{x,x+1},\, \{P^{(2)}_{x+1,x+2},\, P^{(0)}_{x+2,x+3}\}\bigr] + i\bigl[P^{(2)}_{x+2,x+3},\, \{P^{(2)}_{x+1,x+2},\, P^{(0)}_{x,x+1}\}\bigr].
+\end{aligned}
+\end{equation}
+Each $G^{(a)}_x$ is Hermitian, reflection-even, and $\mathrm{SU}(2)$-invariant, so $-i G^{(a)}_x$ is real skew-symmetric in the $\mathrm{SU}(2)$ fusion basis and preserves translation, reflection, time-reversal, and $\mathrm{SU}(2)$ symmetries identically. Because $G^{(2)}_x = -\frac{1}{6} G^{(1)}_x$, the $4$-parameter ansatz in \eqref{eq:disentangler-gens} spans the $3$-dimensional generator subspace $\operatorname{span}\{G^{(1)}, G^{(3)}, G^{(4)}\}$.
+
+We benchmark the single-exponential ansatz in two configurations on the periodic $L = 8$ chain in the exact $J = 0$ singlet sector across $\lambda \in [0.01, 1.00]$: the $1$-parameter range-$3$ unitary $U_{(1)}(\theta_1) = \exp(-i \frac{\theta_1}{L} \sum_x G^{(1)}_x)$ and the $4$-parameter range-$3$/range-$4$ unitary $U_{(4)}(\theta) = \exp(-i \frac{1}{L} \sum_{a=1}^4 \theta_a \sum_x G^{(a)}_x)$. Table~\ref{tab:disentangler} summarizes the variational energy excess $\Delta e = \langle \psi_{\mathrm{AKLT}} | \tilde{H}(\lambda) | \psi_{\mathrm{AKLT}} \rangle / L - e_0(\lambda)$, energy variance per site $\operatorname{Var}(\tilde{H})/L$, and squared ground-state fidelity $|\langle \psi_0(\lambda) | U(\theta) | \psi_{\mathrm{AKLT}} \rangle|^2$. Across the entire path up to the pure Heisenberg point $\lambda = 1$, the single-exponential $4$-parameter $\mathrm{SU}(2)$ unitary reduces the energy excess by $3.23\times$ to $3.44\times$, cuts the energy variance per site by $2.32\times$ to $2.93\times$, and lifts the exact $L = 8$ ground-state squared overlap at $\lambda = 1$ from $0.7912$ (raw AKLT) to $0.8779$ ($1$-parameter range~$3$) and $0.9465$ ($4$-parameter range~$3$/$4$).
+
+\begin{table}[htbp]
+\centering
+\caption{Benchmark of the single-exponential $\mathrm{SU}(2)$-invariant local unitary disentangler homotopy \eqref{eq:disentangler-gens} on the $L = 8$ periodic ring ($J = 0$ sector) along the AKLT--Heisenberg path. Shown are raw AKLT vs.\ $1$-parameter range-$3$ ($U_{(1)}$) and $4$-parameter range-$3$/range-$4$ ($U_{(4)}$) energy excess per site $\Delta e$, reduction factors for $U_{(4)}$, and squared ground-state overlap $|\langle \psi_0(\lambda) | U | \psi_{\mathrm{AKLT}} \rangle|^2$.}
+\label{tab:disentangler}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}ccccccccc@{}}
+\toprule
+$\lambda$ & $\Delta e_{\mathrm{raw}}$ & $\Delta e_{1\mathrm{p}}$ & $\Delta e_{4\mathrm{p}}$ & $\Delta e$ gain & $\mathrm{Var}$ gain & $|\langle \psi_0|\psi_{\mathrm{AKLT}}\rangle|^2$ & $F_{1\mathrm{p}}$ & $F_{4\mathrm{p}}$ \\
+\midrule
+$0.01$ & $9.77 \times 10^{-6}$ & $5.58 \times 10^{-6}$ & $2.97 \times 10^{-6}$ & $3.29\times$ & $2.93\times$ & $0.999960$ & $0.999974$ & $0.999988$ \\
+$0.05$ & $2.44 \times 10^{-4}$ & $1.40 \times 10^{-4}$ & $7.45 \times 10^{-5}$ & $3.27\times$ & $2.89\times$ & $0.999019$ & $0.999362$ & $0.999704$ \\
+$0.10$ & $9.72 \times 10^{-4}$ & $5.58 \times 10^{-4}$ & $2.99 \times 10^{-4}$ & $3.25\times$ & $2.82\times$ & $0.996142$ & $0.997500$ & $0.998842$ \\
+$0.25$ & $5.97 \times 10^{-3}$ & $3.45 \times 10^{-3}$ & $1.85 \times 10^{-3}$ & $3.23\times$ & $2.68\times$ & $0.977503$ & $0.985630$ & $0.993347$ \\
+$0.50$ & $2.29 \times 10^{-2}$ & $1.32 \times 10^{-2}$ & $7.08 \times 10^{-3}$ & $3.24\times$ & $2.47\times$ & $0.923450$ & $0.952513$ & $0.978322$ \\
+$0.75$ & $4.91 \times 10^{-2}$ & $2.81 \times 10^{-2}$ & $1.49 \times 10^{-2}$ & $3.28\times$ & $2.34\times$ & $0.857414$ & $0.914217$ & $0.961175$ \\
+$1.00$ & $8.26 \times 10^{-2}$ & $4.70 \times 10^{-2}$ & $2.40 \times 10^{-2}$ & $3.44\times$ & $2.32\times$ & $0.791162$ & $0.877860$ & $0.946458$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Exact finite-chain spectral and correlation map across \texorpdfstring{$\lambda \in [0, 1]$}{lambda in [0, 1]}}\label{subsec:haldane-map}
+
+To ground the open interval $(\lambda_*, 1]$ quantitatively, we also compute deterministic Lanczos spectra (with residual verification $\|\,H v - E v\,\| < 10^{-10}$) on periodic rings up to $L = 12$ and open chains at $L = 8$, tracking the singlet--triplet bulk gap $\Delta_L(\lambda)$, the open-chain Kennedy-triplet edge splitting $\delta E_{\mathrm{edge}}$, and the spin--spin correlation length $\xi_{\mathrm{est}}(\lambda)$ extracted from $|C(r)| = |\langle S_0^z S_r^z \rangle|$ on $L = 10$ (Figure~\ref{fig:haldane-disentangler}). Along the entire path, the periodic gap decreases smoothly from $\Delta_{12}(0) = 0.7002$ to $\Delta_{12}(1) = 0.4842$ (approaching the celebrated White--Huse DMRG value $\Delta_\infty(1) \approx 0.4105$~\cite{white1993numerical} as $L \to \infty$), while the correlation length grows smoothly from $\xi(0) = 1/\ln 3 \approx 0.910$ ($\xi_{L=10} = 0.955$) to $\xi_{L=10}(1) = 5.612$ (vs.\ $\xi_\infty(1) \approx 6.03$~\cite{white1993numerical}). Meanwhile, the open-chain $L = 8$ edge splitting rises from $0$ at $\lambda = 0$ to $0.2019$ at $\lambda = 1$ (exponentially suppressed as $e^{-L/\xi}$ with $\xi \approx 6$), while the open-chain bulk excitation gap stays above $0.758$ across all $\lambda \in [0, 1]$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.94]
+  % ===== Left panel (a): Haldane path gap & correlation length =====
+  \begin{scope}[xshift=0cm]
+    \node[above, font=\footnotesize\bfseries, twZincInk] at (2.50, 3.74) {(a) Bulk gap $\Delta_L$ and correlation length $\xi$};
+    % Axes: x in [0, 5.0] -> lambda in [0, 1]; y in [0, 3.6] -> gap in [0, 0.9] (4.0 per unit), xi in [0, 6.75] (8/15 per unit)
+    \draw[twZincRule, very thin] (0, 0) grid[xstep=1.0, ystep=0.80] (5.0, 3.6);
+    \draw[twZincInk, thick] (0, 0) -- (5.0, 0);
+    \draw[twZincInk, thick] (0, 0) -- (0, 3.6);
+    \draw[twEmerald, thick] (5.0, 0) -- (5.0, 3.6);
+
+    % X ticks: 0.0, 0.2, 0.4, 0.6, 0.8, 1.0
+    \foreach \xl/\lbl in {0/0.0, 1.0/0.2, 2.0/0.4, 3.0/0.6, 4.0/0.8, 5.0/1.0}{
+      \draw[twZincInk] (\xl, 0) -- (\xl, -0.09) node[below, font=\scriptsize, twZincInk] {\lbl};
+    }
+    % Left Y ticks: 0.0, 0.2, 0.4, 0.6, 0.8
+    \foreach \yl/\lbl in {0/0.0, 0.8/0.2, 1.6/0.4, 2.4/0.6, 3.2/0.8}{
+      \draw[twZincInk] (0, \yl) -- (-0.09, \yl) node[left, font=\scriptsize, twZincInk] {\lbl};
+    }
+    % Right Y ticks aligned exactly to horizontal gridlines y = 0, 0.8, 1.6, 2.4, 3.2 -> xi = 0.0, 1.5, 3.0, 4.5, 6.0
+    \foreach \yr/\lbl in {0/0.0, 0.8/1.5, 1.6/3.0, 2.4/4.5, 3.2/6.0}{
+      \draw[twEmerald] (5.0, \yr) -- (5.09, \yr) node[right, font=\scriptsize, twEmerald] {\lbl};
+    }
+    \node[below, font=\footnotesize, twZincInk] at (2.50, -0.44) {Path parameter $\lambda$};
+    \node[rotate=90, above, font=\footnotesize, twZincInk] at (-0.68, 1.80) {Bulk gap $\Delta_L(\lambda)$};
+    \node[rotate=90, below, font=\footnotesize, twEmerald] at (5.56, 1.80) {Correlation length $\xi_{L=10}$};
+
+    % DMRG infinite-chain Haldane gap reference (0.4105 -> y = 1.642)
+    \draw[twZinc, thin, dotted] (0, 1.642) -- (5.0, 1.642);
+    \node[above right, font=\scriptsize, twZinc] at (0.08, 1.67) {DMRG $0.4105$};
+
+    % PBC L=8 gap: x = 5.0 * lam
+    \draw[twViolet, thick, dashed]
+      (0.0, 2.799) -- (0.50, 2.676) -- (1.25, 2.525) -- (2.50, 2.368) -- (3.75, 2.323) -- (5.00, 2.374);
+    % PBC L=10 gap
+    \draw[twBlue, very thick]
+      (0.0, 2.801) -- (0.50, 2.673) -- (1.25, 2.498) -- (2.50, 2.272) -- (3.75, 2.140) -- (5.00, 2.099);
+    % PBC L=12 gap
+    \draw[twPink, very thick]
+      (0.0, 2.801) -- (0.50, 2.672) -- (1.25, 2.489) -- (2.50, 2.227) -- (3.75, 2.040) -- (5.00, 1.937);
+
+    % Correlation length xi on L=10 (y = (3.2 / 6.0) * xi = (8/15) * xi):
+    \draw[twEmerald, very thick]
+      (0.0, 0.510) -- (0.25, 0.618) -- (0.50, 0.725) -- (1.25, 1.055)
+      -- (2.50, 1.672) -- (3.75, 2.344) -- (5.00, 2.993);
+    \foreach \px/\py in {0.0/0.510, 0.50/0.725, 1.25/1.055, 2.50/1.672, 3.75/2.344, 5.00/2.993}{
+      \fill[twEmerald] (\px, \py) circle (1.6pt);
+    }
+
+    % Legend strictly inside bottom-right pure white space
+    \fill[white, fill opacity=0.94] (2.42, 0.12) rectangle (4.86, 1.28);
+    \draw[twZincRule, thin] (2.42, 0.12) rectangle (4.86, 1.28);
+    \draw[twViolet, thick, dashed] (2.52, 1.10) -- (2.94, 1.10);
+    \node[right, font=\scriptsize, twZincInk] at (2.98, 1.10) {$\Delta_{L=8}$ PBC};
+    \draw[twBlue, very thick] (2.52, 0.84) -- (2.94, 0.84);
+    \node[right, font=\scriptsize, twZincInk] at (2.98, 0.84) {$\Delta_{L=10}$ PBC};
+    \draw[twPink, very thick] (2.52, 0.58) -- (2.94, 0.58);
+    \node[right, font=\scriptsize, twZincInk] at (2.98, 0.58) {$\Delta_{L=12}$ PBC};
+    \draw[twEmerald, very thick] (2.52, 0.32) -- (2.94, 0.32);
+    \node[right, font=\scriptsize, twEmerald] at (2.98, 0.32) {$\xi_{L=10}$ (right)};
+  \end{scope}
+
+  % ===== Right panel (b): Range-3/4 SU(2) single-exponential disentangler fidelity =====
+  \begin{scope}[xshift=7.7cm]
+    \node[above, font=\footnotesize\bfseries, twZincInk] at (2.50, 3.74) {(b) Range-$3$/$4$ $\mathrm{SU}(2)$ disentangler ($L = 8$)};
+    % Axes: x in [0, 5.0] -> lambda in [0, 1]; y in [0, 3.6] -> F in [0.75, 1.00] (14.4 per unit)
+    \draw[twZincRule, very thin] (0, 0) grid[xstep=1.0, ystep=0.72] (5.0, 3.6);
+    \draw[twZincInk, thick] (0, 0) -- (5.0, 0);
+    \draw[twZincInk, thick] (0, 0) -- (0, 3.6);
+
+    \foreach \xl/\lbl in {0/0.0, 1.0/0.2, 2.0/0.4, 3.0/0.6, 4.0/0.8, 5.0/1.0}{
+      \draw[twZincInk] (\xl, 0) -- (\xl, -0.09) node[below, font=\scriptsize, twZincInk] {\lbl};
+    }
+    \foreach \yl/\lbl in {0/0.75, 0.72/0.80, 1.44/0.85, 2.16/0.90, 2.88/0.95, 3.60/1.00}{
+      \draw[twZincInk] (0, \yl) -- (-0.09, \yl) node[left, font=\scriptsize, twZincInk] {\lbl};
+    }
+    \node[below, font=\footnotesize, twZincInk] at (2.50, -0.44) {Path parameter $\lambda$};
+    \node[rotate=90, above, font=\footnotesize, twZincInk] at (-0.78, 1.80) {Squared overlap $F(\lambda)$};
+
+    % Raw AKLT
+    \draw[twPink, very thick, dashed]
+      (0.0, 3.600) -- (0.50, 3.544) -- (1.25, 3.276) -- (2.50, 2.498) -- (3.75, 1.547) -- (5.00, 0.593);
+    \foreach \px/\py in {0.50/3.544, 1.25/3.276, 2.50/2.498, 3.75/1.547, 5.00/0.593}{
+      \fill[twPink] (\px, \py) circle (1.6pt);
+    }
+
+    % 1-parameter range-3
+    \draw[twBlue, very thick]
+      (0.0, 3.600) -- (0.50, 3.564) -- (1.25, 3.393) -- (2.50, 2.916) -- (3.75, 2.365) -- (5.00, 1.841);
+    \foreach \px/\py in {0.50/3.564, 1.25/3.393, 2.50/2.916, 3.75/2.365, 5.00/1.841}{
+      \fill[twBlue] (\px, \py) circle (1.6pt);
+    }
+
+    % 4-parameter range-3/4
+    \draw[twEmerald, very thick]
+      (0.0, 3.600) -- (0.50, 3.583) -- (1.25, 3.504) -- (2.50, 3.288) -- (3.75, 3.041) -- (5.00, 2.829);
+    \foreach \px/\py in {0.50/3.583, 1.25/3.504, 2.50/3.288, 3.75/3.041, 5.00/2.829}{
+      \fill[twEmerald] (\px, \py) circle (1.6pt);
+    }
+
+    % Endpoint callouts at lambda=1.0 cleanly placed in pure white space
+    \node[above left, font=\scriptsize\bfseries, twEmerald] at (4.94, 2.94) {$0.9465$};
+    \node[below left, font=\scriptsize\bfseries, twBlue] at (4.94, 1.72) {$0.8779$};
+    \node[left, font=\scriptsize\bfseries, twPink] at (4.90, 0.36) {$0.7912$};
+
+    % Legend strictly inside bottom-left pure white space (well clear of pink curve and 0.7912 label)
+    \fill[white, fill opacity=0.94] (0.14, 0.14) rectangle (3.08, 1.18);
+    \draw[twZincRule, thin] (0.14, 0.14) rectangle (3.08, 1.18);
+    \draw[twEmerald, very thick] (0.24, 0.96) -- (0.64, 0.96);
+    \node[right, font=\scriptsize, twZincInk] at (0.70, 0.96) {$4$-param range-$3$/$4$};
+    \draw[twBlue, very thick] (0.24, 0.64) -- (0.64, 0.64);
+    \node[right, font=\scriptsize, twZincInk] at (0.70, 0.64) {$1$-param range-$3$};
+    \draw[twPink, very thick, dashed] (0.24, 0.32) -- (0.64, 0.32);
+    \node[right, font=\scriptsize, twZincInk] at (0.70, 0.32) {Unrotated AKLT};
+  \end{scope}
+\end{tikzpicture}
+\caption{Quantitative profile of the Haldane path $\lambda \in [0, 1]$. (a)~Periodic-ring singlet--triplet bulk gaps $\Delta_L(\lambda)$ ($L \in \{8, 10, 12\}$) smoothly approach the White--Huse DMRG gap $\Delta_\infty(1) \approx 0.4105$ while the correlation length $\xi_{L=10}(\lambda)$ grows smoothly from $0.955$ to $5.612$. (b)~Conjugating by the single-exponential $\mathrm{SU}(2)$-invariant disentangler \eqref{eq:disentangler-gens} raises the exact $L = 8$ squared overlap at $\lambda = 1$ from $0.7912$ to $0.8779$ ($1$-parameter range~$3$) and $0.9465$ ($4$-parameter range~$3$/$4$, lowering the variational energy excess by $3.44\times$).}
+\label{fig:haldane-disentangler}
+\end{figure}
+
+\FloatBarrier

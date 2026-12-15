@@ -1,0 +1,67 @@
+\section{Asymmetric-Ramp Martingale Open Gap and Sparse-CG Step-\texorpdfstring{$1$}{1} Preconditioning}\label{sec:martingale}
+
+Every Lie--Schwinger contraction exponent $\beta = \gamma_{\mathrm{eff}} T = (1 - \alpha_{\mathrm{cap}}) \gamma_{\mathrm{open}} T$ depends linearly on the uniform open-chain AKLT spectral gap $\gamma_{\mathrm{open}} = \inf_{L \ge 2} \Delta(H_L^{(0), \mathrm{open}})$, while the initial error $E_1(\lambda)$ entering scale $j = 2$ scales exponentially with the Step-$1$ buffer width $b_1$. We sharpen both inputs simultaneously.
+
+\subsection{Exact \texorpdfstring{$m = 4$}{m = 4} AKLT overlap and complementary-ramp martingale theorem}\label{subsec:martingale-ramp}
+
+In Nachtergaele's martingale method~\cite{nachtergaele1996spectral}, an open frustration-free chain is partitioned into overlapping blocks $B_n$ of length $L_{\mathrm{blk}} = s + m$ sharing $m$-site overlaps ($m - 1$ shared bonds). Writing $q_n = (-1/3)^n$, the exact Bell-basis squared eigenvalues of the AKLT ground-space overlap operator $P_A P_B P_A - P_{AB}$ on an $(l, m, r)$ partition are rational functions of $(q_l, q_m, q_r)$:
+\begin{equation}\label{eq:aklt-overlap-j2-j0}
+\lambda_{J=2} = \frac{q_m^2 (1 - q_l)(1 - q_r)}{(1 - q_l q_m)(1 - q_m q_r)},
+\qquad
+\lambda_{J=0} = \frac{q_m^2 (1 + 3 q_l)(1 - q_l)(1 + 3 q_r)(1 - q_r)}{(1 + 3 q_l q_m)(1 - q_l q_m)(1 + 3 q_m q_r)(1 - q_m q_r)},
+\end{equation}
+while the two $J = 1$ eigenvalues satisfy $t^2 - s_1 t + \lambda_{J=0} \lambda_{J=2} = 0$. Uniform unweighted blocks double-count overlap bonds ($c_{\mathrm{ov}} = 2$), capping $\gamma_{\mathrm{open}}$ near $0.4095$. Instead, we assign complementary weights $w_k \in (0, 1)$ to the left overlap bonds of each block and $1 - w_k$ to the right overlap bonds of the preceding block, so that every interior bond carries exact total weight $w_k + (1 - w_k) = 1$ ($c_{\mathrm{ov}} = 1$) while every weighted block preserves the exact $4$-dimensional AKLT kernel.
+
+\begin{theorem}[Exact $m = 4$ AKLT overlap and asymmetric-ramp martingale bound]\label{thm:martingale}
+For the open AKLT spin-$1$ chain $H_L^{(0)} = \sum_{i=1}^{L-1} 2 P^{(2)}_{i,i+1}$:
+\begin{enumerate}
+  \item At overlap width $m = 4$ ($q_m = 1/81$), every partition $l, r \ge 1$ satisfies
+  \begin{equation}\label{eq:m4-overlap}
+  \varepsilon_{\mathrm{AKLT}}(l, 4, r) = \lVert P_A P_B - P_{AB} \rVert \le \frac{1}{61},
+  \end{equation}
+  proved analytically across all $q_l, q_r \in [-1/3, 1/9]$ via $29$ exact nonnegative bivariate Bernstein coefficients, with exact saturation $\varepsilon_{\mathrm{AKLT}}(1, 4, 1) = 1/61$ in the $J = 2$ sector.
+  \item Partitioning overlap bonds by complementary weights $w_k + (1 - w_k) = 1$ sets $c_{\mathrm{ov}} = 1$ in the Cauchy--Schwarz martingale inequality $\gamma_{\mathrm{open}} \ge \gamma_{\mathrm{blk}}(w)\,(1 - \sqrt{2}\,\varepsilon)^2$.
+  \item For $m = 3$ ($\varepsilon = 1/20$), step $s = 6$, block length $L_{\mathrm{blk}} = 9$, and asymmetric ramp $(w_1, w_2) = (0.45, 0.55)$, exact $\mathrm{SU}(2)$ fusion-basis diagonalization of interior, left-edge, right-edge, and all terminal remainder blocks ($\mathrm{rem} \in \{4, \dots, 8\}$) gives $\gamma_{\mathrm{blk}} = 0.48951705$, certifying
+  \begin{equation}\label{eq:gamma-open-4227}
+  \gamma_{\mathrm{open}} = \inf_{L \ge 2} \Delta\!\left(H_L^{(0), \mathrm{open}}\right) \ge 0.422736 > \frac{422}{1000}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Selected complementary-ramp weighted Nachtergaele martingale open-chain AKLT gap certificates (with exact overlap bounds $\varepsilon_{\mathrm{AKLT}}(m)$ for $m \in \{2, 3, 4\}$) and Rank-$2$/Rank-$8$ sparse-CG Step-$1$ operator norms up to $b_1 = 6$ ($|I| = 14$, $|I^+| = 15$).}
+\label{tab:martingale-step1}
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+\multicolumn{6}{c}{\emph{Panel A: Complementary-ramp martingale open-chain gap ($c_{\mathrm{ov}} = 1$, $L_{\mathrm{blk}} \le 9$)}} \\
+\midrule
+$(m, s, L_{\mathrm{blk}})$ & Ramp $(w_k)$ & Exact $\varepsilon$ & Worst $\gamma_{\mathrm{blk}}$ & Short-chain min & Certified $\gamma_{\mathrm{open}}$ \\
+\midrule
+$(2, 7, 9)$ & $(0.50)$ & $1/7$ & $0.632784$ & $0.758698$ & $0.402928$ \\
+$(3, 4, 7)$ & $(0.45, 0.55)$ & $1/20$ & $0.474205$ & $0.796902$ & $0.409513$ \\
+$(3, 5, 8)$ & $(0.45, 0.55)$ & $1/20$ & $0.484101$ & $0.773191$ & $0.418059$ \\
+$(3, 6, 9)$ & $(0.45, 0.55)$ & $1/20$ & $0.489517$ & $0.758698$ & $\mathbf{0.422736}$ \\
+$(4, 5, 9)$ & $(0.50, 0.50, 0.50)$ & $1/61$ & $0.426585$ & $0.758698$ & $0.407034$ \\
+\midrule
+\multicolumn{6}{c}{\emph{Panel B: Sparse-CG Step-$1$ buffered certificates ($b_1 = 1 \dots 6$, max CG residual $< 4.5 \times 10^{-14}$)}} \\
+\midrule
+$b_1$ ($|I|, |I^+|$) & $\lVert s_{1,I} \rVert$ & $\lVert \Delta_{\mathrm{LTQO}} \rVert$ & $\lVert b_{\mathrm{leak}}^{\mathrm{off}} \rVert$ & $\lVert b_L^{\mathrm{full}} \rVert$ & $\sum \lVert [V, S] \rVert$ \\
+\midrule
+$1$ ($4, 5$) & $0.198182$ & $6.4286 \times 10^{-2}$ & $1.5297 \times 10^{-1}$ & $0.216991$ & $0.717795$ \\
+$2$ ($6, 7$) & $0.167996$ & $7.2960 \times 10^{-3}$ & $3.4624 \times 10^{-2}$ & $0.139466$ & $0.739541$ \\
+$3$ ($8, 9$) & $0.165425$ & $8.1264 \times 10^{-4}$ & $7.6149 \times 10^{-3}$ & $0.125669$ & $0.838584$ \\
+$4$ ($10, 11$) & $0.165119$ & $9.0317 \times 10^{-5}$ & $1.6404 \times 10^{-3}$ & $0.123423$ & $0.978074$ \\
+$5$ ($12, 13$) & $0.165089$ & $1.0036 \times 10^{-5}$ & $3.5504 \times 10^{-4}$ & $0.123099$ & $1.130469$ \\
+$6$ ($14, 15$) & $0.165086$ & $1.1151 \times 10^{-6}$ & $7.7514 \times 10^{-5}$ & $0.123055$ & $1.285541$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Rank-\texorpdfstring{$2$}{2}/Rank-\texorpdfstring{$8$}{8} sparse-CG Step-\texorpdfstring{$1$}{1} preconditioning up to \texorpdfstring{$b_1 = 6$}{b1 = 6}}\label{subsec:sparse-step1}
+
+On an interval $I$ of length $L_1 = 2 + 2 b_1$ centered around bond $i$, the exact Step-$1$ Lie--Schwinger generator $s_{1,I} = Q_I (H_I^{(0)})^{-1} Q_I V_i P_I - P_I V_i Q_I (H_I^{(0)})^{-1} Q_I$ acts exclusively inside the $J = 0$ and $J = 1$ sectors because $\ker H_I^{(0)}$ has total spin $0 \oplus 1$ (one state in $J = 0$, one multiplet in $J = 1$). Every Step-$1$ commutator norm is therefore determined by a rank-$2$ operator on $I$ (and a rank-$8$ operator on the extended $(L_1 + 1)$-site cluster $I^+$ via the $3$ fusion transitions $J \to J' \in \{J-1, J, J+1\}$). Instead of dense diagonalization of $3^{15}$-dimensional spaces, we solve the projected linear system $H_I^{(0)} |u_J\rangle = Q_I V_i |\psi_J\rangle$ directly in the sparse $\mathrm{SU}(2)$ fusion-tree basis using conjugate gradients (CG) on the positive-definite subspace $Q_I$, achieving residuals below $4.5 \times 10^{-14}$ up to $b_1 = 6$ ($L_1 = 14$, $L_1^+ = 15$), and compute all singular values via $8 \times 8$ Gram matrices.
+
+Cross-checking the sparse-CG engine against dense $\mathrm{SU}(2)$ diagonalization at $b_1 = 2$ ($|I| = 6$, $|I^+| = 7$) yields a maximum discrepancy of $5.55 \times 10^{-16}$ across all six norms. Panel~B of Table~\ref{tab:martingale-step1} reveals why $b_1 = 5, 6$ delivers a dramatic leap: $\lVert \Delta_{\mathrm{LTQO}} \rVert$ contracts by an exact factor of $9$ per step ($7.30 \times 10^{-3} \to 1.12 \times 10^{-6}$), the off-diagonal boundary leak $\lVert b_{\mathrm{leak}}^{\mathrm{off}} \rVert$ contracts by $\approx 4.5\times$ per step ($3.46 \times 10^{-2} \to 7.75 \times 10^{-5}$), while $\lVert s_{1,I} \rVert \to 0.165086$ and $\lVert b_L^{\mathrm{full}} \rVert \to 0.123055$ remain strictly bounded.
+\FloatBarrier

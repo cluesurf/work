@@ -21,6 +21,7 @@ public import Work.CurvedD4InducedGravitySign
 public import Work.Cyclotomic360AndModularFlavor
 public import Work.D4BootstrapHaarSystolicMourre
 public import Work.D4ChiralSU5PfaffianAndGrassmannBlocking
+public import Work.D4ChiralSU5QNonZeroRPAndMeasure
 public import Work.D4CurvedHodgeAndHorosphereGravity
 public import Work.D4DynamicalLorentzLocking
 public import Work.D4HankelHaarAndBalabanRG
@@ -30,6 +31,8 @@ public import Work.D4NonAbelianCSAndChiralPhase
 public import Work.D4QuantumLinkDTheory
 public import Work.D4UnitaryClocksAndLorentzRG
 public import Work.D4YangMillsCrossoverBridge
+public import Work.D4YMMassGapAndCrossoverBridge
+public import Work.HaldaneGapIntervalClosureAndSDP
 public import Work.HurwitzPrimeOrbitDecomposition
 public import Work.HyperbolicTwoSystoleAndCoboundary
 public import Work.HyperbolicTypicalityBoundary

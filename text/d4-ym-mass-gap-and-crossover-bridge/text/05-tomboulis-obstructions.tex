@@ -1,0 +1,179 @@
+\section{Fractional-Power and Extensive Overlap Obstructions}\label{sec:tomboulis}
+
+To promote Migdal--Kadanoff inequalities into an exact representation of the four-dimensional lattice partition function, Tomboulis's decimation-interpolation strategy~\cite{tomboulis1983} brackets each blocking step between an upper bound ($r = b^2$) and a lower bound ($r = 1$) and invokes an intermediate real interpolation exponent $r_* \in (1, b^2)$ at every scale $k \ge 1$. Because $b^2 = 2$ on $D_4$ and $b^2 = 4$ on $\mathbb{Z}^4$, any interior interpolation parameter $r_* \in (1, 2)$ requires raising the already decimated plaquette weight $F_k(U)$ to a non-integer power $F_k(U)^{r_*}$. We prove two independent exact obstructions showing why this step encounters fundamental structural barriers on both $D_4$ and $\mathbb{Z}^4$.
+
+\subsection{Breakdown of Pointwise Infinite Divisibility Under Fractional Powers}
+
+The bare $\SU(2)$ Wilson weight $F_0(U) = \exp(\beta \cos\theta)$ is pointwise infinitely divisible: for every real $r > 0$, $F_0(U)^r = \exp(r\beta \cos\theta)$ remains a bare Wilson weight with strictly positive character coefficients $c_j \ge 0$. That property is destroyed immediately after a single $n$-face decimation step ($n \ge 2$). At leading order in small coupling $\beta$, the normalized $\SU(2)$ Wilson character ratios behave as $u_{k/2}(\beta) = (2^k/(k+1)!)\,(\beta/4)^k (1 + O(\beta^2))$. Setting $\varepsilon = u_{1/2}(\beta)^n = (\beta/4)^n (1 + O(\beta^2))$, the decimated weight $F_1 = \mathrm{Dec}_n(F_0)$ has leading character expansion
+\[
+F_1(U) = 1 + \sum_{k \ge 1} (k + 1) \left(\frac{2^k}{(k + 1)!}\right)^n \varepsilon^k \bigl(1 + O(\varepsilon^{2/n})\bigr)\, \chi_{k/2}(U).
+\]
+Because the Clebsch--Gordan product $\chi_{k_1/2} \chi_{k_2/2} = \chi_{(k_1+k_2)/2} + \text{lower spins}$ contributes to spin $m/2$ at leading order $\varepsilon^m$ strictly through the top channel with unit coefficient, the exact leading $\varepsilon^m$ coefficient of $(m+1)\chi_{m/2}$ in $F_1(U)^r$ reduces identically to the ordinary scalar power-series coefficient $[z^m]\, b(z)^r$, where $b_k = (k+1)(2^k/(k+1)!)^n$. Computing $g(z) = b(z)^r$ via the exact J.~C.~P.\ Miller recurrence
+\[
+m\, g_m = \sum_{k = 1}^m \bigl(k(r + 1) - m\bigr)\, b_k\, g_{m - k}
+\qquad
+(g_0 = 1)
+\]
+gives the exact rational character coefficient $c_{m/2}(F_1^r) = g_m / (m + 1)$ for every spin $m/2$ and every rational power $r \in \mathbb{Q}$.
+
+\needspace{5\baselineskip}
+\begin{theorem}[Fractional-$r$ Breakdown and Overlap Gap]\label{thm:tomboulis-obstruction}
+Let $F_1 = \mathrm{Dec}_n(F_0)$ be the once-decimated $\SU(2)$ Wilson weight ($n = 2$ on $D_4$, $n = 4$ on $\mathbb{Z}^4$).
+\begin{enumerate}
+\item \emph{Spin-$1$ logarithm negativity.} The leading spin-$1$ coefficient of $\ln F_1$ is
+\[
+a_1(n) = 3 \left(\frac{2}{3}\right)^n - 2,
+\]
+which vanishes at $n = 1$ (bare Wilson) and is strictly negative for every $n \ge 2$: $a_1(2) = -2/3$ on $D_4$ and $a_1(4) = -38/27$ on $\mathbb{Z}^4$.
+\item \emph{Exact rational negative-character witnesses.} The Miller series $g_m$ satisfies the exact formal power-series differential identity $b(z) g'(z) = r b'(z) g(z)$ for all $n, m \in \mathbb{N}$ and $r \in \mathbb{Q}$, and exits the positive-character cone for fractional powers with exact witnesses:
+\[
+c_1\!\left(F_1^{1/4}\right)\Big|_{D_4} = -\frac{1}{72},
+\qquad
+c_1\!\left(F_1^{1/2}\right)\Big|_{\mathbb{Z}^4} = -\frac{11}{162},
+\qquad
+c_{5/2}\!\left(F_1^{3/2}\right)\Big|_{\mathbb{Z}^4} = -\frac{273107}{21870000},
+\]
+\[
+c_{7/2}\!\left(F_1^{5/4}\right)\Big|_{D_4} = -\frac{3805}{65028096},
+\qquad
+c_{9/2}\!\left(F_1^{3/2}\right)\Big|_{D_4} = -\frac{159703}{2449440000},
+\]
+whereas integer $r = 2$ satisfies $c_{m/2}(F_1^2) > 0$ for all $m \le 10$.
+\item \emph{Strict extensive overlap-convexity gap.} For every finite probability space with positive weights $w_i > 0$ ($\sum_i w_i = 1$), every non-constant positive observable $F_i > 0$, and every real exponent $r > 1$,
+\[
+\Delta f_{\mathrm{overlap}}(F; r) := \frac{1}{r}\ln\!\left(\sum_i w_i F_i^r\right) - \ln\!\left(\sum_i w_i F_i\right) > 0.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For Part~(1), $a_1(1) = 0$ directly, and for $n \ge 2$ monotonicity gives $(2/3)^n \le 4/9$ so $a_1(n) \le -2/3 < 0$. For Part~(2), separating the $j = 0$ term ($b_0 = 1$) from $\sum_{j=0}^m b_j (m + 1 - j) g_{m+1-j}$ and applying the Miller recurrence directly yields $r \sum_{k=0}^m (k+1) b_{k+1} g_{m-k}$, and exact rational evaluation verifies every listed negative witness and the positive $r = 2$ control. For Part~(3), strict convexity of $x \mapsto x^r$ on $[0, \infty)$ for $r > 1$ gives $(\sum_i w_i F_i)^r < \sum_i w_i F_i^r$ whenever $F$ is non-constant, and taking logarithms and dividing by $r > 0$ yields $\Delta f_{\mathrm{overlap}}(F; r) > 0$. All three parts are machine-checked in Lean~4.
+\end{proof}
+
+Theorem~\ref{thm:tomboulis-obstruction} uncovers an unexpected structural duality on compact non-Abelian groups: while the heat kernel and decimated weights are convolution-infinitely divisible ($c_j \mapsto c_j^s$ stays positive for all real $s > 0$), they fail \emph{pointwise} infinite divisibility ($F \mapsto F^r$ develops negative characters for non-integer $r$). By Theorem~\ref{thm:rp-dichotomy}, exiting the positive-character cone breaks guaranteed Orbit~II (and $\mathbb{Z}^4$ bond-reflection) positivity, and also breaks the sign-preserving hypotheses needed for repeated upper/lower decimation steps. Theorem~\ref{thm:tomboulis-obstruction} does not rule out linear-cone or localized-twist interpolations that avoid taking fractional powers $F_k(U)^r$.
+
+\subsection{Finite-Coupling Quadrature and Overlap Compression}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=0.91]
+% Left panel: Overlap gap per unit 4-volume vs matched continuum coupling
+\begin{scope}[xshift=0cm]
+  \foreach \ypos in {0.85, 1.70, 2.55, 3.40} {
+    \draw[twZincRule, very thin] (0.0, \ypos) -- (5.4, \ypos);
+  }
+  \draw[twZincInk, thin] (0.0, 0.0) -- (5.4, 0.0);
+  \draw[twZincInk, thin] (0.0, 0.0) -- (0.0, 3.40);
+  % X ticks: 0, 2, 4, 6, 8 -> x = 0.0, 1.35, 2.70, 4.05, 5.40
+  \foreach \lab/\xpos in {0/0.0, 2/1.35, 4/2.70, 6/4.05, 8/5.40} {
+    \draw[twZincInk, thin] (\xpos, 0.0) -- (\xpos, -0.07);
+    \node[twZincInk, anchor=north, font=\tiny] at (\xpos, -0.09) {\lab};
+  }
+  \node[twZincInk, anchor=north, font=\scriptsize] at (2.7, -0.40) {Matched coupling $2N/g_0^2$};
+  % Y ticks: 0, 4, 8, 12, 16 -> y = 0.0, 0.85, 1.70, 2.55, 3.40
+  \foreach \lab/\ypos in {0/0.0, 4/0.85, 8/1.70, 12/2.55, 16/3.40} {
+    \draw[twZincInk, thin] (0.0, \ypos) -- (-0.07, \ypos);
+    \node[twZincInk, anchor=east, font=\tiny] at (-0.09, \ypos) {\lab};
+  }
+  \node[twZincInk, rotate=90, anchor=south, font=\scriptsize] at (-0.58, 1.70) {Overlap gap $\Delta f_{\mathrm{vol}}$ / $4$-vol};
+  % SU(3) Z4
+  \draw[twPink, very thick, dashed] (0.675, 0.132) -- (1.350, 0.544) -- (2.700, 1.727) -- (4.050, 2.868);
+  \foreach \px/\py in {0.675/0.132, 1.350/0.544, 2.700/1.727, 4.050/2.868} {\fill[twPink] (\px,\py) circle (1.5pt);}
+  % SU(3) D4
+  \draw[twViolet, very thick] (0.675, 0.026) -- (1.350, 0.110) -- (2.700, 0.482) -- (4.050, 1.120);
+  \foreach \px/\py in {0.675/0.026, 1.350/0.110, 2.700/0.482, 4.050/1.120} {\fill[twViolet] (\px,\py) circle (1.5pt);}
+  % SU(2) Z4
+  \draw[twZinc, very thick, dashed] (0.338, 0.108) -- (0.675, 0.349) -- (1.350, 0.876) -- (2.025, 1.319) -- (2.700, 1.674) -- (5.400, 2.596);
+  \foreach \px/\py in {0.338/0.108, 0.675/0.349, 1.350/0.876, 2.025/1.319, 2.700/1.674, 5.400/2.596} {\fill[twZinc] (\px,\py) circle (1.4pt);}
+  % SU(2) D4
+  \draw[twBlue, very thick] (0.338, 0.026) -- (0.675, 0.103) -- (1.350, 0.373) -- (2.025, 0.732) -- (2.700, 1.117) -- (5.400, 2.439);
+  \foreach \px/\py in {0.338/0.026, 0.675/0.103, 1.350/0.373, 2.025/0.732, 2.700/1.117, 5.400/2.439} {\fill[twBlue] (\px,\py) circle (1.4pt);}
+  % Legend top-left (completely clear region)
+  \fill[white, fill opacity=0.95] (0.10, 2.06) rectangle (2.36, 3.32);
+  \draw[twZincRule, thin] (0.10, 2.06) rectangle (2.36, 3.32);
+  \draw[twPink, very thick, dashed] (0.20, 3.12) -- (0.54, 3.12);
+  \node[twZincInk, anchor=west, font=\tiny] at (0.58, 3.12) {$\SU(3)\,\mathbb{Z}^4$ ($r=4$)};
+  \draw[twViolet, very thick] (0.20, 2.82) -- (0.54, 2.82);
+  \node[twZincInk, anchor=west, font=\tiny] at (0.58, 2.82) {$\SU(3)\,D_4$ ($r=2$)};
+  \draw[twZinc, very thick, dashed] (0.20, 2.52) -- (0.54, 2.52);
+  \node[twZincInk, anchor=west, font=\tiny] at (0.58, 2.52) {$\SU(2)\,\mathbb{Z}^4$ ($r=4$)};
+  \draw[twBlue, very thick] (0.20, 2.22) -- (0.54, 2.22);
+  \node[twZincInk, anchor=west, font=\tiny] at (0.58, 2.22) {$\SU(2)\,D_4$ ($r=2$)};
+  \node[twZincInk, anchor=south west, font=\scriptsize\bfseries] at (0.0, 3.48) {(a) Extensive overlap gap per $4$-volume};
+\end{scope}
+
+% Right panel: Log10 |negative character witness| for fractional r vs r=2 positive control
+\begin{scope}[xshift=8.45cm]
+  \foreach \xpos in {1.25, 2.50, 3.75, 5.00} {
+    \draw[twZincRule, very thin] (\xpos, 0.0) -- (\xpos, 3.40);
+  }
+  \draw[twZincInk, thin] (0.0, 0.0) -- (5.00, 0.0);
+  \draw[twZincInk, thin] (0.0, 0.0) -- (0.0, 3.40);
+  % X ticks: 10^-12, 10^-9, 10^-6, 10^-3, 10^0 -> x = 0.0, 1.25, 2.50, 3.75, 5.00  [x = (log10 + 12) * 5/12]
+  \foreach \expv/\xpos in {-12/0.0, -9/1.25, -6/2.50, -3/3.75, 0/5.00} {
+    \draw[twZincInk, thin] (\xpos, 0.0) -- (\xpos, -0.07);
+    \node[twZincInk, anchor=north, font=\tiny] at (\xpos, -0.09) {$10^{\expv}$};
+  }
+  \node[twZincInk, anchor=north, font=\scriptsize] at (2.50, -0.40) {Negative character magnitude $|c_j|$ (log scale)};
+  % Bars (6 negative witnesses + 1 positive control)
+  \fill[twPink!85] (0.0, 2.94) rectangle (4.513, 3.24);
+  \node[twZincInk, anchor=east, font=\tiny] at (-0.06, 3.09) {$\mathbb{Z}^4,\,r\!=\!\tfrac{1}{2},\,j\!=\!1$};
+  \node[white, anchor=east, font=\tiny] at (4.45, 3.09) {$-6.79\!\times\!10^{-2}$};
+
+  \fill[twPink!75] (0.0, 2.48) rectangle (4.207, 2.78);
+  \node[twZincInk, anchor=east, font=\tiny] at (-0.06, 2.63) {$\mathbb{Z}^4,\,r\!=\!\tfrac{3}{2},\,j\!=\!\tfrac{5}{2}$};
+  \node[white, anchor=east, font=\tiny] at (4.14, 2.63) {$-1.25\!\times\!10^{-2}$};
+
+  \fill[twViolet!85] (0.0, 2.02) rectangle (3.256, 2.32);
+  \node[twZincInk, anchor=east, font=\tiny] at (-0.06, 2.17) {$D_4,\,r\!=\!\tfrac{3}{2},\,j\!=\!\tfrac{9}{2}$};
+  \node[white, anchor=east, font=\tiny] at (3.19, 2.17) {$-6.52\!\times\!10^{-5}$};
+
+  \fill[twViolet!75] (0.0, 1.56) rectangle (3.236, 1.86);
+  \node[twZincInk, anchor=east, font=\tiny] at (-0.06, 1.71) {$D_4,\,r\!=\!\tfrac{5}{4},\,j\!=\!\tfrac{7}{2}$};
+  \node[white, anchor=east, font=\tiny] at (3.17, 1.71) {$-5.85\!\times\!10^{-5}$};
+
+  \fill[twBlue!85] (0.0, 1.10) rectangle (2.570, 1.40);
+  \node[twZincInk, anchor=east, font=\tiny] at (-0.06, 1.25) {$\mathrm{HK},\,r\!=\!\tfrac{5}{4},\,j\!=\!\tfrac{3}{2}$};
+  \node[twBlue, anchor=west, font=\tiny] at (2.63, 1.25) {$-1.48\!\times\!10^{-6}$};
+
+  \fill[twBlue!70] (0.0, 0.64) rectangle (0.595, 0.94);
+  \node[twZincInk, anchor=east, font=\tiny] at (-0.06, 0.79) {$D_4\,\beta_0\!=\!2,\,r\!=\!1.1$};
+  \node[twBlue, anchor=west, font=\tiny] at (0.65, 0.79) {$-2.67\!\times\!10^{-11}$};
+
+  \draw[twEmerald, thick, fill=white] (0.0, 0.33) circle (2.2pt);
+  \fill[twEmerald] (0.0, 0.33) circle (1.0pt);
+  \node[twZincInk, anchor=east, font=\tiny] at (-0.10, 0.33) {Integer $r\!=\!2$};
+  \node[twEmerald, anchor=west, font=\tiny\bfseries] at (0.14, 0.33) {All $c_j > 0$ (exact control, zero negative)};
+  \node[twZincInk, anchor=south west, font=\scriptsize\bfseries] at (0.0, 3.48) {(b) Fractional-$r$ negative-character witnesses};
+\end{scope}
+\end{tikzpicture}
+\caption{Two-fold exact obstruction to Tomboulis fractional-$r$ decimation. (a) Single-step extensive overlap-convexity gap per unit four-volume $\Delta f_{\mathrm{vol}}$ across matched continuum couplings ($16\,\Delta f_{\mathrm{plaq}}$ on $D_4$ versus $6\,\Delta f_{\mathrm{plaq}}$ on $\mathbb{Z}^4$): $D_4$ compresses the strong-to-crossover gap by $2.35\times$ to $5.15\times$, yet $\Delta f_{\mathrm{vol}} > 0$ everywhere and narrows at weak coupling. (b) Logarithmic magnitude of strictly negative fractional-$r$ character witnesses (all verified by exact rational arithmetic or converged Weyl quadrature, where the $\beta_0 = 2, r = 1.1$ entry follows one full $D_4$ Hurwitz bond-move and decimation step $F_1 = \mathrm{Dec}_2(F_0^2)$) contrasted against the zero-violation integer $r = 2$ positive control.}\label{fig:tomboulis-obstructions}
+\end{figure}
+
+Deterministic numerical checks confirm that the small-$\beta$ rational breakdown persists at finite intermediate coupling and for the heat-kernel action itself (Figure~\ref{fig:tomboulis-obstructions} and Table~\ref{tab:tomboulis-audit}). After one full $D_4$ Hurwitz bond-move and decimation step $F_1 = \mathrm{Dec}_2(F_0^2)$ from bare Wilson coupling $\beta_0 = 2.0$ (bond-moved coupling $2\beta_0 = 4.0$) and fractional power $r = 1.10$, midpoint Weyl quadrature across $N_Q = 400, 800, 1600$ stabilizes to seven significant digits at $u_{11/2} = -2.674710 \times 10^{-11} < 0$ and $u_{13/2} = -3.37448 \times 10^{-12} < 0$. Likewise, raising the pure $\SU(2)$ heat kernel $F_{\mathrm{HK}}(U; \beta)$ directly to non-integer $r \in \{0.5, 1.25, 1.5\}$ produces strictly negative characters at every tested coupling $\beta \in \{0.5, 1.0, 2.0\}$ (such as $u_{3/2} = -1.4761 \times 10^{-6}$ at $\beta = 0.5, r = 1.25$), whereas integer $r = 2.0$ remains nonnegative to floating-point floor ($>-5 \times 10^{-18}$).
+
+Table~\ref{tab:tomboulis-audit} also quantifies the single-step H{\"o}lder overlap-convexity gap $\Delta f_{\mathrm{plaq}}(\beta; r) = \frac{1}{r}\ln Z_1(r\beta) - \ln Z_1(\beta)$ per unit four-volume ($16\,\Delta f_{\mathrm{plaq}}$ on $D_4$ versus $6\,\Delta f_{\mathrm{plaq}}$ on $\mathbb{Z}^4$). Across the strong-to-crossover window, Hurwitz $(1+i)$ coarsening reduces the extensive overlap gap by $4.11\times$ to $2.35\times$ for $\SU(2)$ ($4/g_0^2 \in [0.5, 2.0]$) and by $5.15\times$ to $2.56\times$ for $\SU(3)$ ($6/g_0^2 \in [1.0, 6.0]$). At weaker coupling ($4/g_0^2 = 8.0$ for $\SU(2)$), the compression narrows to $1.064\times$ because the large-$\beta$ Gaussian asymptotics scale with plaquette density times $(r-1)/r$ ($16 \cdot \frac{1}{2} = 8$ on $D_4$ versus $6 \cdot \frac{3}{4} = 4.5$ on $\mathbb{Z}^4$). Regardless of lattice, $\Delta f_{\mathrm{vol}} > 0$ enforces an extensive $\exp(+\Delta f_{\mathrm{vol}}|\Lambda|)$ divergence in separate upper/lower partition-function bounds unless any interpolation mismatch $r_+ - r_-$ is localized to $O(A / |\Lambda|)$.
+
+\begin{table}[htb]
+\centering
+\caption{Exact rational fractional-$r$ negative-character witnesses (exact rational Miller verifier) and matched-continuum single-step overlap-convexity gaps per unit four-volume on $D_4$ versus $\mathbb{Z}^4$.}\label{tab:tomboulis-audit}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}lcrr|lrrr@{}}
+\toprule
+Fractional-$r$ Witness & Spin $j$ & Exact Rational & Decimal & Group, $2N/g_0^2$ & $\Delta f_{\mathrm{vol}}(D_4)$ & $\Delta f_{\mathrm{vol}}(\mathbb{Z}^4)$ & $\mathbb{Z}^4 / D_4$ \\
+\midrule
+$D_4$ ($n=2$), $r = 1/4$ & $1$ & $-1 / 72$ & $-1.389 \times 10^{-2}$ & $\SU(2)$, $0.5$ & $0.1239$ & $0.5097$ & $4.114\times$ \\
+$\mathbb{Z}^4$ ($n=4$), $r = 1/2$ & $1$ & $-11 / 162$ & $-6.790 \times 10^{-2}$ & $\SU(2)$, $1.0$ & $0.4826$ & $1.6426$ & $3.404\times$ \\
+$\mathbb{Z}^4$ ($n=4$), $r = 3/2$ & $5/2$ & $-273107 / 21870000$ & $-1.249 \times 10^{-2}$ & $\SU(2)$, $2.0$ & $1.7531$ & $4.1225$ & $2.352\times$ \\
+$D_4$ ($n=2$), $r = 5/4$ & $7/2$ & $-3805 / 65028096$ & $-5.851 \times 10^{-5}$ & $\SU(2)$, $4.0$ & $5.2546$ & $7.8761$ & $1.499\times$ \\
+$D_4$ ($n=2$), $r = 3/2$ & $9/2$ & $-159703 / 2449440000$ & $-6.520 \times 10^{-5}$ & $\SU(2)$, $8.0$ & $11.4774$ & $12.2164$ & $1.064\times$ \\
+$\mathrm{HK}$ ($\beta=0.5$), $r = 5/4$ & $3/2$ & ($N_Q = 600$) & $-1.476 \times 10^{-6}$ & $\SU(3)$, $1.0$ & $0.1203$ & $0.6190$ & $5.146\times$ \\
+$D_4$ $\mathrm{Dec}_2(F_0^2)$ ($\beta_0\!=\!2$), $r\!=\!1.1$ & $11/2$ & ($N_Q = 1600$) & $-2.675 \times 10^{-11}$ & $\SU(3)$, $2.0$ & $0.5156$ & $2.5612$ & $4.968\times$ \\
+$D_4$ ($n=2$), $r = 2$ (ctrl) & $\le 5$ & All $> 0$ & $> 0$ & $\SU(3)$, $4.0$ & $2.2703$ & $8.1262$ & $3.579\times$ \\
+$\mathbb{Z}^4$ ($n=4$), $r = 2$ (ctrl) & $\le 5$ & All $> 0$ & $> 0$ & $\SU(3)$, $6.0$ & $5.2701$ & $13.4980$ & $2.561\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier

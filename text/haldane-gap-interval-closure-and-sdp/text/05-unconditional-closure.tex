@@ -1,0 +1,132 @@
+\section{Unconditional Infinite-Chain Spectral-Gap Closure}\label{sec:closure}
+
+We now assemble Theorems~\ref{thm:super-ltqo}--\ref{thm:martingale} into the complete infinite-chain Lie--Schwinger block-diagonalization hierarchy~\cite{frohlich2020lie,delvecchio2020analyticity,delvecchio2026boundary} and prove unconditional spectral-gap stability across three orders of magnitude above the Gaussian--Duhamel baseline.
+
+\subsection{Operator-algebraic conjugation bridge and multi-scale contraction}\label{subsec:bridge}
+
+On a finite periodic ring $\Lambda_L = \mathbb{Z} / L \mathbb{Z}$ ($L \ge 2 n_{\max}$), let $\lVert W \rVert_\kappa = \sup_{x \in \Lambda_L} \sum_{I \ni x,\, \min I = x} e^{\kappa |I|} \lVert W_I \rVert$ be the translation-invariant left-endpoint interaction norm at exponential decay rate $\kappa > 0$. Applying the finite-range Step-$1$ unitary $U_1 = \exp(\lambda \sum_x s_{1, I_x})$ ($|I_x| = L_1 = 2 + 2 b_1$) maps $H_L(\lambda)$ to
+\begin{equation}\label{eq:step1-conj}
+U_1 H_L(\lambda) U_1^\dagger = H_L^{(0)} + D^{(1)}(\lambda) + \mathcal{R}_1(\lambda) + L\, c_1(\lambda) I,
+\end{equation}
+where $D^{(1)}(\lambda)$ is strictly block-diagonal with respect to the local AKLT kernels ($[D^{(1)}_K, P_K] = 0$, support length $\le L_1 + 1$, relative-form weight $\alpha_{\mathrm{step1}}(\lambda) = \lambda \bigl((L_1 - 1) \lVert d_0^Q \rVert + 2 L_1 \lVert b^{\mathrm{QQ}} \rVert\bigr) / \gamma_{\mathrm{open}}$), and $\mathcal{R}_1(\lambda)$ gathers the exact linear LTQO and boundary-leak remainders together with the all-orders Baker--Campbell--Hausdorff (BCH) commutators at decay rate $\kappa_1$:
+\begin{equation}\label{eq:e1-complete}
+\lVert \mathcal{R}_1(\lambda) \rVert_{\kappa_1} \le E_1(\lambda) = E_1^{\mathrm{lin}}(\lambda) + E_1^{\mathrm{quad}}(\lambda) + E_1^{\mathrm{cubic}}(\lambda) + \lambda \bigl(v(\kappa_{\mathrm{pre}}) + \tfrac{1}{4} r_1(\kappa_{\mathrm{pre}})\bigr) \frac{r_{s1}^3}{1 - r_{s1}},
+\end{equation}
+where $r_{s1} = 2 e^{-\kappa_1} \lambda \lVert s_{1,I} \rVert e^{L_1 (\kappa_1 + \delta\kappa_{s1})} / \delta\kappa_{s1} < 1$ via the 1D left-endpoint Cauchy--Kovalevskaya commutator inequality $\lVert [A, B] \rVert_{\kappa'} \le \frac{2 e^{-\kappa}}{e (\kappa - \kappa')} \lVert A \rVert_\kappa \lVert B \rVert_\kappa$ and Stirling domination $p^p / (p! e^p) \le 1$.
+
+At every higher scale $j \ge 1$ (initializing $\mathcal{V}_1 = \mathcal{R}_1$ with $\lVert \mathcal{V}_1 \rVert_{\kappa_1} \le E_1$), we conjugate by $U_{j+1} = \exp(S_j)$ where $S_j = \sum_I S_{I_b}$ uses the compact-support Kaiser--Bessel generator \eqref{eq:ls-generator} on buffered intervals $I_b$ of width $b$. By \eqref{eq:ls-identity}, the off-diagonal projection of $[S_j, H^{(0)} + D_j] + \mathcal{V}_j$ splits into four additive linear pieces controlled by $\eta_{\mathrm{lin}}^{\mathrm{tot}} = \eta_{\mathrm{bare}} + \eta_{\mathrm{dress}} + \eta_{\mathrm{ext}}^{(1)} + \eta_{\mathrm{ext}}^{(\ge 2)}$:
+\begin{enumerate}
+  \item \emph{Bare spectral, Super-LTQO, and bare LR leakage:} $\eta_{\mathrm{bare}} = e^{2 \kappa_1 b}\bigl(\beta / \sinh \beta + 2 \cdot 9^{-b}\bigr) + e^{\kappa_1 (2b+1)} \psi_b^{\mathrm{bare}}$, using Theorem~\ref{thm:super-ltqo} for the $2 \cdot 9^{-b}$ all-scales Super-LTQO term and $\eta_{\mathrm{cut}} = 0$ from Theorem~\ref{thm:kaiser-volterra}.
+  \item \emph{Interior dressed Volterra leakage:} $\eta_{\mathrm{dress}} = e^{\kappa_1 (2b+1)} \psi_b^{\mathrm{dress}}$ from the exact Toeplitz--Volterra ODE \eqref{eq:volterra-ode} (or its elementary Chernoff upper bound).
+  \item \emph{Finite-range $D^{(1)}$ exterior straddling:} $\eta_{\mathrm{ext}}^{(1)}$ governed by the exact inhomogeneous penetration ODE \eqref{eq:inhom-ode} at penetration depths $p \in \{1, \dots, L_1 - 1\}$.
+  \item \emph{Infinite-range $D^{(\ge 2)}$ exterior straddling:} $\eta_{\mathrm{ext}}^{(\ge 2)} = 4 e^{-\kappa_\infty} M_S \cdot \frac{B_D E_1}{e\,\delta\kappa_1 (1 - \rho / \tau)}$, uniformly bounded across all scales $j \ge 1$ because $E_j \le E_1 \rho^{j-1}$ contracts faster than the decay slices $\delta\kappa_j = (1 - \tau)(\kappa_1 - \kappa_\infty) \tau^{j-1}$ ($\rho < \tau < 1$).
+\end{enumerate}
+
+Whenever $r_1 = 2 e^{-\kappa_\infty} M_S E_1 / \delta\kappa_1 < 1/2$, $\eta_{\mathrm{lin}}^{\mathrm{tot}} + C_{\mathrm{BCH}} r_1 / (1 - r_1) \le \rho$, and the cumulative relative-form weight $\alpha_{\mathrm{tot}} = \alpha_{\mathrm{step1}} + e^{-\kappa_\infty} B_D (1 + C_{\mathrm{BCH}} r_1 / (1 - r_1)) E_1 / \bigl(e \kappa_\infty \gamma_{\mathrm{open}} (1 - \rho)\bigr)$ satisfies $\alpha_{\mathrm{tot}} \le \alpha_{\mathrm{cap}} < 1$, every scale $j \ge 1$ contracts geometrically ($E_j \le E_1 \rho^{j-1} \to 0$) and the infinite-volume GNS Hamiltonian retains a uniform spectral gap
+\begin{equation}\label{eq:gap-retention}
+\Delta_\infty(\lambda) \ge (1 - \alpha_{\mathrm{tot}})\, \Delta_0,
+\qquad
+\Delta_0 \ge 0.69952.
+\end{equation}
+
+\subsection{Two-stage exact Volterra preconditioning and \texorpdfstring{$500\times$}{500x} Lean~\texorpdfstring{$4$}{4} certificate}\label{subsec:two-stage}
+
+In single-stage iteration, choosing a short cutoff $T \approx 5$ keeps $b \approx 35$ small while yielding $\beta / \sinh \beta \approx 0.55$, so $E_1(\lambda)$ must already be $\sim 10^{-7}$. Adding a single finite-range Stage-$1$ Kaiser--Bessel preconditioning step with a longer cutoff $T_{\mathrm{pre}} \in [14, 18]$ and buffer $b_{\mathrm{pre}} \approx 106$ contracts the finite-range $O(\lambda^1\text{--}\lambda^3)$ remainder $\mathcal{R}_1$ by $\eta_{\mathrm{pre}}(\kappa_1) \approx 0.044$ (keeping $\eta_{\mathrm{pre}}(\kappa_{\mathrm{pre}})$ strictly inside $C_{\mathrm{BCH}}^{\mathrm{pre}}$ for the $p \ge 1$ BCH slice) before handing the resulting much smaller error $E_{\mathrm{start}} \approx 5.2 \times 10^{-8}$ into the infinite-scale loop at $T_{\mathrm{all}} = 6.0$. This single preconditioning pass more than doubles the certified radius over single-stage Volterra.
+
+\begin{theorem}[Unconditional infinite-chain spectral-gap closure]\label{thm:closure}
+Along the spin-$1$ AKLT-to-Heisenberg path \eqref{eq:path} with $\Delta_0 \ge 0.69952$ and $\gamma_{\mathrm{open}} \ge 0.422736$:
+\begin{enumerate}
+  \item \emph{Lean~$4$ elementary Chernoff--Volterra certificate ($500\times$ formal leap).} With outward-rounded $b_1 = 6$ ($|I| = 14$) Step-$1$ norms, single-stage cutoff $T = 5$, buffer $b = 46$, $\kappa_1 = 1/625$, $\kappa_\infty = 3/20000$, $\rho = 39/50$, $\tau = 221/250$, $\alpha_{\mathrm{cap}} = 27/2000$, and purely elementary Chernoff--Volterra bounds (zero Bessel evaluations), every $\lambda \in (0, 1.500 \times 10^{-4}]$ satisfies $r_1 < 1/2$, $\eta_{\mathrm{lin}}^{\mathrm{tot}} + C_{\mathrm{BCH}} r_1 / (1 - r_1) \le 39/50$, $\alpha_{\mathrm{tot}} \le 27/2000$, and
+  \begin{equation}\label{eq:lean-500x}
+  \Delta_\infty(\lambda) \ge \frac{69}{100} \qquad \text{for all } \lambda \in \left(0,\, \frac{15}{100000}\right].
+  \end{equation}
+  \item \emph{Exact Volterra single-stage and two-stage certificates ($998.7\times$ unconditional leap).} Using exact Toeplitz--Volterra propagation with inhomogeneous penetration ODE \eqref{eq:inhom-ode}, single-stage closure at $b_1 = 6$ ($T = 5.0$, $b = 35$) certifies $\Delta_\infty(\lambda) \ge 0.6935$ on $\lambda \in (0, 1.7793 \times 10^{-4}]$ ($481.2\times$ over the Gaussian baseline $3.697 \times 10^{-7}$), and two-stage Volterra preconditioning at $b_1 = 5$ ($T_{\mathrm{pre}} = 16.0$, $b_{\mathrm{pre}} = 106$, $T_{\mathrm{all}} = 6.0$, $b_{\mathrm{all}} = 281$) certifies $\Delta_\infty(\lambda) \ge 0.6893$ unconditionally on $\lambda \in (0, 3.6924 \times 10^{-4}]$ ($998.7\times$).
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Progression of unconditional infinite-chain spectral-gap radii $\lambda_*$ along \eqref{eq:path} (all numbers strictly outward-rounded from deterministic verification against the $3.697 \times 10^{-7}$ Gaussian + global Duhamel baseline at $b_1 = 2$: upper bounds $\eta_{\mathrm{tot}}$ rounded up, lower bounds $\lambda_*$, Gain, and $\Delta_\infty$ rounded down). Every entry passes its negative-control check (contraction fails at $1.15\,\lambda_*$).}
+\label{tab:closure-progression}
+\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Method & $b_1$ ($|I|$) & $T$ / $(T_{\mathrm{pre}}, T_{\mathrm{all}})$ & $b$ / $(b_{\mathrm{pre}}, b_{\mathrm{all}})$ & $\eta_{\mathrm{tot}}$ & $\lambda_*$ & Gain & $\Delta_\infty(\lambda_*)$ \\
+\midrule
+Gaussian + Duhamel ($b_1 = 2$, baseline) & $2$ ($6$) & $5.2$ & $34$ & $0.840$ & $3.697 \times 10^{-7}$ & $1.0\times$ & $\ge 0.690$ \\
+Lean~$4$ Gaussian baseline & $2$ ($6$) & $5.2$ & $34$ & $0.844$ & $3.000 \times 10^{-7}$ & $0.8\times$ & $\ge 0.690$ \\
+Single-stage KB + exact Volterra & $2$ ($6$) & $5.0$ & $27$ & $0.738$ & $3.120 \times 10^{-6}$ & $8.4\times$ & $\ge 0.696$ \\
+Single-stage KB + exact Volterra & $4$ ($10$) & $5.0$ & $29$ & $0.742$ & $6.270 \times 10^{-5}$ & $169.6\times$ & $\ge 0.696$ \\
+Single-stage KB + exact Volterra & $6$ ($14$) & $5.0$ & $35$ & $0.758$ & $1.779 \times 10^{-4}$ & $481.2\times$ & $\ge 0.693$ \\
+Lean~$4$ elementary Chernoff--Volterra & $6$ ($14$) & $5.0$ & $46$ & $0.767$ & $1.500 \times 10^{-4}$ & $500.0\times^{\dagger}$ & $\ge 0.690$ \\
+Two-stage closed-form Chernoff & $4$ ($10$) & $(18, 5.0)$ & $(115, 287)$ & $0.757$ & $1.386 \times 10^{-4}$ & $375.1\times$ & $\ge 0.693$ \\
+Two-stage KB + exact Volterra & $4$ ($10$) & $(18, 6.0)$ & $(115, 293)$ & $0.628$ & $2.789 \times 10^{-4}$ & $754.4\times$ & $\ge 0.690$ \\
+Two-stage KB + exact Volterra & $5$ ($12$) & $(16, 6.0)$ & $(106, 281)$ & $0.657$ & $\mathbf{3.692 \times 10^{-4}}$ & $\mathbf{998.7\times}$ & $\ge 0.689$ \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+{\footnotesize $^{\dagger}$Gain over the $3.000 \times 10^{-7}$ prior Lean~$4$ radius ($405.7\times$ over the $3.697 \times 10^{-7}$ numerical Gaussian baseline).}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\small]
+  % Log10(lambda_star) vs Step-1 buffer b_1 = 2, 3, 4, 5, 6
+  \draw[twZincRule, very thin] (0,0) grid[xstep=2.5, ystep=0.9] (10.0,3.6);
+  \draw[twZincInk, thick] (0,0) -- (10.0,0);
+  \draw[twZincInk, thick] (0,0) -- (0,3.6);
+
+  % X ticks: b_1 = 2, 3, 4, 5, 6 -> x = 0, 2.5, 5.0, 7.5, 10.0
+  \foreach \x/\lbl in {0/{$b_1=2$ ($L_1=6$)}, 2.5/{$b_1=3$ ($L_1=8$)}, 5.0/{$b_1=4$ ($L_1=10$)}, 7.5/{$b_1=5$ ($L_1=12$)}, 10.0/{$b_1=6$ ($L_1=14$)}} {
+    \draw[twZincInk] (\x, 0) -- (\x, -0.10) node[below, font=\scriptsize, twZincInk] {\lbl};
+  }
+  % Y ticks: log10(lambda_star) from -7 to -3 -> 4 decades across 3.6cm (0.9cm per decade)
+  \foreach \y/\lbl in {0/{$10^{-7}$}, 0.9/{$10^{-6}$}, 1.8/{$10^{-5}$}, 2.7/{$10^{-4}$}, 3.6/{$10^{-3}$}} {
+    \draw[twZincInk] (0, \y) -- (-0.10, \y) node[left, font=\scriptsize, twZincInk] {\lbl};
+  }
+  \node[below, font=\footnotesize, twZincInk] at (5.0, -0.50) {Step-$1$ sparse-CG buffer width $b_1$ (interval length $L_1 = 2 + 2 b_1$)};
+  \node[rotate=90, above, font=\footnotesize, twZincInk] at (-0.82, 1.8) {Certified unconditional $\lambda_*$};
+
+  % Baseline line: Gaussian-Duhamel 3.697e-7 -> log10 = -6.432 -> y = 0.568 * 0.9 = 0.511
+  \draw[twPink, thick, dashed] (0, 0.511) -- (10.0, 0.511);
+  \node[above right, font=\scriptsize, twPink] at (0.15, 0.54) {Baseline $3.697 \times 10^{-7}$};
+
+  % Single-stage exact Volterra:
+  % b2: 3.120e-6 -> y=1.345, b3: 1.475e-5 -> y=1.952, b4: 6.271e-5 -> y=2.517, b5: 1.505e-4 -> y=2.860, b6: 1.779e-4 -> y=2.925
+  \draw[twBlue, very thick] (0, 1.345) -- (2.5, 1.952) -- (5.0, 2.517) -- (7.5, 2.860) -- (10.0, 2.925);
+  \foreach \pt in {(0,1.345),(2.5,1.952),(5.0,2.517),(7.5,2.860),(10.0,2.925)} {
+    \fill[twBlue] \pt circle (2.4pt);
+  }
+
+  % Two-stage exact Volterra:
+  % b2: 1.659e-5 -> y=1.998, b3: 7.615e-5 -> y=2.594, b4: 2.789e-4 -> y=3.101, b5: 3.692e-4 -> y=3.210, b6: 2.809e-4 -> y=3.104
+  \draw[twViolet, very thick] (0, 1.998) -- (2.5, 2.594) -- (5.0, 3.101) -- (7.5, 3.210) -- (10.0, 3.104);
+  \foreach \pt in {(0,1.998),(2.5,2.594),(5.0,3.101),(7.5,3.210),(10.0,3.104)} {
+    \fill[twViolet] \pt circle (2.4pt);
+  }
+  % Peak callout cleanly in open white space well clear of the 10^-3 top gridline (y = 3.60)
+  \node[left, font=\scriptsize\bfseries, twViolet] at (4.85, 3.35) {$3.6924 \times 10^{-4}$ ($998.7\times$)};
+  \draw[twViolet, thin, -{Stealth[length=4pt]}] (4.92, 3.35) -- (7.36, 3.22);
+
+  % Lean 4 single-stage elementary Chernoff-Volterra marker at b1 = 6: 1.500e-4 -> y=2.858
+  \fill[twEmerald] (10.0, 2.858) ++(-2.6pt,-2.6pt) rectangle ++(5.2pt,5.2pt);
+  \node[below left, font=\scriptsize\bfseries, twEmerald] at (9.90, 2.80) {Lean~$4$: $1.500 \times 10^{-4}$};
+
+  % Legend in bottom-right clear area
+  \fill[white, fill opacity=0.94] (5.35, 0.72) rectangle (9.85, 2.02);
+  \draw[twZincRule, thin] (5.35, 0.72) rectangle (9.85, 2.02);
+  \draw[twViolet, very thick] (5.50, 1.76) -- (6.05, 1.76);
+  \fill[twViolet] (5.775, 1.76) circle (2.2pt);
+  \node[right, font=\scriptsize, twZincInk] at (6.12, 1.76) {Two-stage exact Volterra};
+  \draw[twBlue, very thick] (5.50, 1.38) -- (6.05, 1.38);
+  \fill[twBlue] (5.775, 1.38) circle (2.2pt);
+  \node[right, font=\scriptsize, twZincInk] at (6.12, 1.38) {Single-stage exact Volterra};
+  \fill[twEmerald] (5.775, 1.00) ++(-2.4pt,-2.4pt) rectangle ++(4.8pt,4.8pt);
+  \node[right, font=\scriptsize, twZincInk] at (6.12, 1.00) {Lean~$4$ elementary Chernoff};
+\end{tikzpicture}
+\caption{Unconditional infinite-chain stability radius $\lambda_*$ as a function of Step-$1$ buffer width $b_1$. Single-stage Kaiser--Bessel + exact Volterra rises monotonically to $1.7793 \times 10^{-4}$ at $b_1 = 6$ (with Lean~$4$ elementary Chernoff--Volterra certifying $1.500 \times 10^{-4}$), while two-stage exact Volterra preconditioning peaks at $b_1 = 5$ ($3.6924 \times 10^{-4}$, $998.7\times$ above baseline) before finite-range Step-$1$ $O(\lambda^2)$ overlap growth turns the optimal trade-off slightly down at $b_1 = 6$.}
+\label{fig:closure-leap}
+\end{figure}
+
+Figure~\ref{fig:closure-leap} and Table~\ref{tab:closure-progression} also reveal the exact analytic ceiling of fixed-point AKLT Lie--Schwinger perturbation theory: as $b_1$ grows past $5$, the linear leak vanishes exponentially ($7.8 \times 10^{-5}$) while the quadratic Step-$1$ commutator term $E_1^{\mathrm{quad}} \propto \lambda^2 (2 L_1) \lVert s_1 \rVert \lVert b_L \rVert$ grows linearly in $L_1$, capping single-anchor Lie--Schwinger closure near $\lambda_* \sim 10^{-3}$. Crossing the remaining macroscopic interval $(\lambda_*, 1]$ therefore requires either non-perturbative spectral certificates or finite-range unitary disentangling, which we analyze next.
+\FloatBarrier

@@ -1,0 +1,45 @@
+\section{Synthesis and the Crossover-Bridge Landscape}\label{sec:synthesis}
+
+Uniting Theorems~\ref{thm:rp-dichotomy}--\ref{thm:spectral-moments} and the full-resolution deterministic verification audit establishes a clear ledger distinguishing genuine constructive gains of the four-dimensional $D_4$ root lattice from universal obstructions that persist across both $D_4$ and $\mathbb{Z}^4$ (Table~\ref{tab:master-ledger}).
+
+\begin{table}[htb]
+\centering
+\caption{Master ledger separating constructive $D_4$ advantages from universal obstructions across Theorems~\ref{thm:rp-dichotomy}--\ref{thm:spectral-moments} (row~4 shows $\SU(2)$ $\beta_0 = 64$: $1.335\times/\ln b$, approaching exact asymptotic $4/3 \approx 1.333\times/\ln b$).}\label{tab:master-ledger}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lllrl@{}}
+\toprule
+Regime or Mechanism & Theorem & $D_4$ Result & vs.\ $\mathbb{Z}^4$ & Structural Verdict \\
+\midrule
+Orbit~I reflection positivity ($x_0 = k$) & Thm.~\ref{thm:rp-dichotomy} & $0$ crossing tris, $T_{0\to 2} \succeq 0$ & Unconditional & Genuine $D_4$ gain \\
+Orbit~II reflection positivity ($x_0 + x_1 = k$) & Thm.~\ref{thm:rp-dichotomy} & Self-reflected and fails if $c_1 < 0$ & Matches bond RP & Conditional on $c_\rho \ge 0$ \\
+Koteck{\'y}--Preiss mass-gap radius & Thm.~\ref{thm:kp-monopole} & $4/g_0^2 \le 0.01867$ ($\SU(2)$) & $1.689\times$ larger & Genuine $D_4$ gain \\
+Hurwitz $(1+i)$ integer decimation & Thm.~\ref{thm:hurwitz-decimation} & $\Delta\beta_{\mathrm{HK}} = N^2 / 24$, $c_j \ge 0$ & $1.335\times$/$\ln b$ ($\to 4/3$) & Genuine $D_4$ gain \\
+Balaban continuous BZ coercivity & Thm.~\ref{thm:balaban-coercivity} & $\lambda \in [10/3, 16/3]$, $\kappa = 8/5$ & $5.000\times$ tighter & Genuine $D_4$ gain \\
+\midrule
+Tomboulis fractional-$r$ powers ($r \in (1,2)$) & Thm.~\ref{thm:tomboulis-obstruction} & $c_{7/2}(F_1^{5/4}) = -3805/65028096$ & Universal fail & Structural obstruction \\
+Extensive H{\"o}lder overlap gap & Thm.~\ref{thm:tomboulis-obstruction} & $\Delta f_{\mathrm{vol}} > 0$ ($\exp(\Delta f|\Lambda|)$) & $2.35\text{--}5.15\times$ smaller & Universal obstruction \\
+Finite-order Hausdorff moment cones & Thm.~\ref{thm:spectral-moments} & $\varepsilon_{\max}(K) > 0$ at all $K \ge 1$ & Universal fail & Structural obstruction \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The constructive advantages of $D_4$ organize into three quantitatively substantial mechanisms:
+\begin{enumerate}[parsep=0pt,topsep=1pt,itemsep=0.1pt]
+\item \emph{Stronger unconditional reflection positivity along Orbit~I.} Deleting all crossing plaquettes across the twelve long-root planes guarantees $T_{0 \to 2} \succeq 0$ for every real class-function triangle action, including the Manton and strict positive-plaquette actions that fail Orbit~II and $\mathbb{Z}^4$ bond-reflection character positivity.
+\item \emph{Larger strong-coupling mass-gap radius.} Matched continuum normalization ($4/g_0^2 = 2\beta_{D_4}$) overcomes the smaller minimal polymer size ($F_{\min} = 4$ versus $6$) to extend the rigorous Koteck{\'y}--Preiss strong-coupling mass-gap radius by $1.689\times$ for both $\SU(2)$ and $\SU(3)$.
+\item \emph{Cleaner hierarchical decimation and $5\times$ tighter Balaban fluctuation conditioning.} Hurwitz $(1+i)$ scaling ($b = \sqrt{2}$, $r = n = 2$) halves the blocking exponent, reduces the strong-to-crossover overlap gap by $2.35\times$ to $5.15\times$, leaves only $3$ nonzero reciprocal aliases (versus $15$ on $\mathbb{Z}^4$), and compresses the continuous four-dimensional Balaban fluctuation condition number by exactly $5\times$ ($\kappa_{\mathrm{fluct}} = 8/5$ versus $8$).
+\end{enumerate}
+
+At the same time, Theorems~\ref{thm:tomboulis-obstruction} and~\ref{thm:spectral-moments} sharpen precisely what $D_4$ geometry alone cannot resolve and where any future non-perturbative proof of the four-dimensional Yang--Mills mass gap~\cite{jaffe2006} must supply genuinely new analysis:
+\begin{enumerate}[parsep=0pt,topsep=1pt,itemsep=0.1pt]
+\item \emph{Avoiding pointwise fractional powers in exact decimation.} Raising a decimated non-Abelian weight (or even the $\SU(2)$ heat kernel) to any non-integer power $r \in (1, 2)$ breaks character positivity and Orbit~II reflection positivity. Any exact decimation interpolation must therefore act within a convex linear cone or employ localized cluster expansions rather than pointwise powers $F_k(U)^r$.
+\item \emph{Controlling extensive overlap drift.} Because $\Delta f_{\mathrm{overlap}}(F; r) > 0$ strictly for every $r > 1$, separate upper and lower global decimation bounds diverge exponentially in four-volume $|\Lambda|$. Bridging weak and strong coupling without volume collapse requires keeping twisted and untwisted measures coupled at $O(A/|\Lambda|)$ precision across scales.
+\item \emph{Going beyond finite-order temporal moment positivity.} Because the Schur-complement ceiling $\varepsilon_{\max}(K)$ remains strictly positive for every finite $K \ge 1$ and leaves $H_0 - H_1$ untouched, certifying $m_{0^{++}} > 0$ requires uniform infinite-volume spatial-separation decay or multiscale contraction inequalities rather than finite-order static or temporal Hankel positivity alone.
+\end{enumerate}
+
+Combining $D_4$'s $5\times$ tighter Balaban coercivity and unconditional Orbit~I reflection positivity with multiscale control of large-field center-vortex configurations defines the sharpest remaining route across the crossover window.
+
+\paragraph{Formal Verification and Reproducibility.}
+All six headline theorems (Theorems~\ref{thm:rp-dichotomy}--\ref{thm:spectral-moments}) are machine-checked in Lean~4 with zero custom axioms (strictly \texttt{[propext, Classical.choice, Quot.sound]}), zero placeholders, and zero compiler warnings. Every numerical value in Tables~\ref{tab:rp-audit}--\ref{tab:master-ledger} and Figures~\ref{fig:hurwitz-decimation}--\ref{fig:spectral-moments} is generated by a deterministic, zero-randomness Rust verification suite whose full-resolution JSON payload carries the invariant SHA-256 digest:
+\par\vspace{2pt}{\centering\footnotesize\texttt{7be45104d0270612be6ea0738f692fa90438b98f8f18c46709c3233721bbae56}\par}

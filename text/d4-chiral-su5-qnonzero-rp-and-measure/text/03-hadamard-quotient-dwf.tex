@@ -1,0 +1,173 @@
+\section{Hadamard-Quotient Obstruction to Dynamical Overlap Positivity}\label{sec:hadamard}
+
+On the hypercubic lattice $\mathbb{Z}^4$, free Dirac overlap fermions satisfy exact reflection positivity across $M_0 \in (0, 2)$~\cite{lu2026}, and our Section~\ref{sec:d4-rp} control extends this Link-RP verification to admissible ($\ker H_W = \{0\}$) curved $\Theta_{\mathrm{link}}$-symmetric backgrounds. In a lattice gauge theory, however, Osterwalder--Seiler reflection positivity~\cite{osterwalder1978} requires positivity not merely of a single fixed-background propagator, but of the gauge-averaged reflection kernel weighted by the fermion determinant $\det D_{\mathrm{ov}}[U]$ (or, at finite fifth-dimensional extent $L_5$, the domain-wall ratio $\det D_{5D}[U] / \det D_{\mathrm{PV}}[U]$~\cite{shamir1993,furman1995}). We prove that dividing by the bosonic Pauli--Villars determinant converts a Schur-positive Hadamard product into a Hadamard quotient that generically violates positive semidefiniteness at finite spacing.
+
+\subsection{Schur Product Positivity Versus Hadamard-Quotient Indefiniteness}
+
+Let $\{U_1, \dots, U_k\}$ be $k$ gauge-field configurations on the positive Euclidean half-space $t > 0$, and let $U_{a,b} = (\Theta U_a, U_b)$ denote the reflection-paired full-lattice configuration built by gluing the link-reflected history $\Theta U_a$ on $t < 0$ to $U_b$ on $t > 0$. By standard transfer-matrix factorization for local nearest-slice lattice operators~\cite{osterwalder1978,menotti1987}, any reflection-positive unsubtracted five-dimensional Shamir fermion action has a Hermitian positive semidefinite reflection matrix
+\[
+W^{\mathrm{5D}}_{a,b}(L_5) = \det D_{5D}\bigl(U_{a,b}; m_f\bigr) = \sum_{r=1}^{m_1} u_{r,a} u_{r,b}^* \succeq 0,
+\]
+and the corresponding heavy-mass Pauli--Villars fermion determinant ($m_{\mathrm{PV}} = 1$) independently forms a second positive semidefinite Gram matrix
+\[
+W^{\mathrm{PV}}_{a,b}(L_5) = \det D_{5D}\bigl(U_{a,b}; 1\bigr) = \sum_{s=1}^{m_2} v_{s,a} v_{s,b}^* \succeq 0.
+\]
+If two independent physical fermion flavors are multiplied, their combined determinant matrix is the entrywise Hadamard product $(W^{(1)} \circ W^{(2)})_{a,b} = W^{(1)}_{a,b} W^{(2)}_{a,b}$, which stays positive semidefinite by Schur's product theorem~\cite{schur1911}. By contrast, canceling bulk fifth-dimensional modes to recover the four-dimensional overlap determinant~\cite{neuberger1998} divides by $\det D_{\mathrm{PV}}$, replacing the Hadamard product by the entrywise Hadamard quotient
+\[
+\bigl(W^{\mathrm{5D}}(L_5) \oslash W^{\mathrm{PV}}(L_5)\bigr)_{a,b}
+= \frac{\det D_{5D}(U_{a,b}; m_f)}{\det D_{5D}(U_{a,b}; 1)}.
+\]
+
+\needspace{5\baselineskip}
+\begin{theorem}[Hadamard-Quotient Pauli--Villars and Dynamical Overlap Obstruction]\label{thm:hadamard}
+Let $W^{(1)}, W^{(2)} \in \mathbb{C}^{k \times k}$ be Hermitian positive semidefinite Gram matrices, and let $H_T = \gamma_5 D_W (2 + D_W)^{-1}$ denote the Shamir transfer kernel on a four-dimensional lattice with $\gamma_5$-Hermitian Wilson--Dirac operator $D_W$.
+\begin{enumerate}
+\item \emph{Schur product preservation versus Hadamard quotient indefiniteness.} The Hadamard product $W^{(1)} \circ W^{(2)}$ is always positive semidefinite. Conversely, for any two normalized positive-definite $2 \times 2$ Hermitian matrices
+\[
+M_1 = \begin{pmatrix} 1 & c_1 \\ c_1^* & 1 \end{pmatrix},
+\qquad
+M_2 = \begin{pmatrix} 1 & c_2 \\ c_2^* & 1 \end{pmatrix}
+\qquad
+\text{with } 0 < |c_2| < |c_1| < 1,
+\]
+both $M_1 \succ 0$ and $M_2 \succ 0$, yet their entrywise Hadamard quotient $Q = M_1 \oslash M_2$ has strictly negative minimum eigenvalue and determinant:
+\[
+\lambda_{\min}(Q) = 1 - \frac{|c_1|}{|c_2|} < 0,
+\qquad
+\det(Q) = 1 - \frac{|c_1|^2}{|c_2|^2} < 0.
+\]
+\item \emph{Exact Shamir--PV transfer bridge.} Whenever $2 + D_W$ is invertible, $H_T = \gamma_5 D_W (2 + D_W)^{-1}$ is Hermitian, and for every $L_5 \in \mathbb{N}$ and every nonzero real eigenvalue $\lambda \ne 0$ of $H_T$ with $1 + \lambda \ne 0$, the Cayley transfer factor satisfies the exact algebraic identity
+\[
+\frac{1 - \bigl((1 - \lambda)/(1 + \lambda)\bigr)^{L_5}}{1 + \bigl((1 - \lambda)/(1 + \lambda)\bigr)^{L_5}}
+= \frac{(1 + \lambda)^{L_5} - (1 - \lambda)^{L_5}}{(1 + \lambda)^{L_5} + (1 - \lambda)^{L_5}}.
+\]
+Because $|(1 - \lambda)/(1 + \lambda)| < 1$ for $\lambda > 0$ and $|(1 + \lambda)/(1 - \lambda)| < 1$ for $\lambda < 0$, this factor converges exponentially to $\sgn(\lambda)$ as $L_5 \to \infty$ at rate $|(1 - |\lambda|)/(1 + |\lambda|)|^{L_5}$ (monotonically for $0 < |\lambda| \le 1$, and with alternating sign corrections for $|\lambda| > 1$), matching the finite-$L_5$ ratio $\det D_{5D}(L_5) / \det D_{\mathrm{PV}}(L_5) = \det D_{\mathrm{eff}}(L_5)$.
+\item \emph{Outward-rounded $L_5 = 6$ witness certificate.} For any normalized $2 \times 2$ pair satisfying $|c_1| \in [0.5370, 0.5371]$ and $|c_2| \in [0.5264, 0.5265]$, both $M_1$ and $M_2$ have strictly positive minimum eigenvalues ($\ge 0.4629$ and $\ge 0.4735$), while their Hadamard quotient satisfies $\lambda_{\min}(Q) < -0.0199 < 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For Part~(1), expanding $x^\dagger (W^{(1)} \circ W^{(2)}) x = \sum_{r,s} |\sum_a x_a^* u_{r,a} v_{s,a}|^2 \ge 0$ establishes Schur's theorem~\cite{schur1911}. For $Q = \begin{pmatrix} 1 & q \\ q^* & 1 \end{pmatrix}$ with $q = c_1 / c_2$, evaluating the Rayleigh quotient on the unit vector $v = (1, -q^*/|q|)^T / \sqrt{2}$ yields $v^\dagger Q v = 1 - |q| = 1 - |c_1|/|c_2| < 0$ and $\det Q = 1 - |q|^2 < 0$. For Part~(2), since $(2 + D_W)$ commutes with its inverse, $D_W$ commutes with $(2 + D_W)^{-1}$, and $\gamma_5$-Hermiticity $\gamma_5 D_W^\dagger \gamma_5 = D_W$ implies $(2 + D_W^\dagger)^{-1} \gamma_5 = \gamma_5 (2 + D_W)^{-1}$, giving $H_T^\dagger = (2 + D_W^\dagger)^{-1} D_W^\dagger \gamma_5 = \gamma_5 (2 + D_W)^{-1} D_W = H_T$. Multiplying numerator and denominator of the Cayley transfer quotient by $(1 + \lambda)^{L_5}$ yields Part~(2). Part~(3) follows by exact rational arithmetic on $5370/10000$ and $5265/10000$, since $5370 / 5265 > 10199 / 10000$. Parts~(1), (3), $H_T$ Hermiticity, and the exact Cayley transfer identity are machine-checked in Lean~4, while the five-dimensional determinant bridge $\det D_{5D}(L_5)/\det D_{\mathrm{PV}}(L_5) = \det D_{\mathrm{eff}}(L_5)$ is cross-checked numerically to $1.2 \times 10^{-12}$ in Rust.
+\end{proof}
+
+Physically, the unsubtracted numerator $\det D_{5D}(U; m_f)$ combines heavy bulk modes with the light boundary mode ($m_f \ll 1$), whereas the Pauli--Villars denominator $\det D_{5D}(U; 1)$ contains only heavy modes ($m_{\mathrm{PV}} = 1$). Across two gauge histories separated by a flux shift, the heavy Pauli--Villars determinant can experience stronger relative phase cancellation than the physical numerator, driving $|c_{\mathrm{PV}}| < |c_{\mathrm{5D}}|$. Equivalently, the bosonic Pauli--Villars action $(\det D_{\mathrm{PV}})^{-1}$ is directly indefinite: on our four-dimensional $\mathbb{Z}^4$ test lattice at $M_0 = 1.4$, its off-diagonal reflection matrix $K_{\mathrm{bos}}$ has symmetric eigenvalues $\pm 0.600$ and its bosonic propagator reflection matrix has $\lambda_{\min}(M_{\mathrm{bos}}) = -0.1449 < 0$.
+
+\subsection{Finite-\texorpdfstring{$L_5$}{L5} Crossing Sweep and Direct Dense \texorpdfstring{$768 \times 768$}{768 x 768} Witness}
+
+We verify Theorem~\ref{thm:hadamard} in two independent ways on a four-dimensional $\mathbb{Z}^4$ torus ($T = 4, L_s = 2$, four-dimensional Dirac dimension $128$). First, we verify the exact Shamir--PV determinant bridge $\det D_{5D}(L_5) / \det D_{\mathrm{PV}}(L_5) = \det D_{\mathrm{eff}}(L_5)$ at $L_5 = 2, 4$ to $|\Delta \ln|\det|| \le 1.2 \times 10^{-12}$ and $|\Delta \arg \det| \le 5 \times 10^{-16}$ (with $H_T$ Hermiticity error $\le 3.4 \times 10^{-15}$). We then sweep $L_5 \in [1, 48]$ and $L_5 = \infty$ (Shamir overlap) together with exact Neuberger overlap across four four-dimensional $\Un(1)$ parameter pairs $(\phi, M_0)$ spanning six $\Theta$-paired gauge configurations (Table~\ref{tab:hadamard} and Figure~\ref{fig:hadamard}).
+
+\begin{table}[htb]
+\centering
+\caption{Four-dimensional $\mathbb{Z}^4$ ($T = 4, L_s = 2$, $6$ gauge histories) dynamical $\Un(1)$ Hadamard-quotient reflection kernel $W^{\mathrm{5D}}(L_5) \oslash W^{\mathrm{PV}}(L_5)$ across $L_5$, showing finite-$L_5^*$ sign-crossing thresholds, persistent negativity at $L_5 = \infty$ (Shamir overlap), and exact Neuberger overlap negativity.}\label{tab:hadamard}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+4D $\Un(1)$ Regime $(\phi, M_0)$ & First $L_5^*$ & $\lambda_{\min}(L_5=2)$ & $\lambda_{\min}(L_5=6)$ & $\lambda_{\min}(L_5=16)$ & $\lambda_{\min}(L_5=\infty)$ & $\lambda_{\min}(\text{Neuberger})$ \\
+\midrule
+$(\phi = 0.4, M_0 = 0.5)$ & $6$ & $+6.21 \times 10^{-3}$ & $-6.96 \times 10^{-4}$ & $-8.06 \times 10^{-3}$ & $-8.19 \times 10^{-3}$ & $-4.47 \times 10^{-2}$ \\
+$(\phi = 0.8, M_0 = 0.5)$ & $4$ & $+1.58 \times 10^{-2}$ & $-3.15 \times 10^{-2}$ & $-1.54 \times 10^{-1}$ & $-1.62 \times 10^{-1}$ & $-5.06 \times 10^{-1}$ \\
+$(\phi = 1.3, M_0 = 1.4)$ & $48$ & $+2.76 \times 10^{-1}$ & $+3.95 \times 10^{-1}$ & $+1.90 \times 10^{-1}$ & $-1.13 \times 10^{-1}$ & $-8.83 \times 10^{-1}$ \\
+$(\phi = 1.8, M_0 = 1.4)$ & $8$ & $+2.57 \times 10^{-1}$ & $+3.43 \times 10^{-2}$ & $-7.36 \times 10^{-1}$ & $-1.09$ & $-2.81$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Second, to eliminate any reliance on the four-dimensional transfer identity, we assemble the explicit dense $768 \times 768$ five-dimensional Shamir matrices $D_{5D}$ and $D_{\mathrm{PV}}$ at $L_5 = 6$, $\phi = 0.8$, $M_0 = 0.5$ on configuration pair $(1, 4)$ and evaluate their exact complex LU determinants directly. Both individual normalized $2 \times 2$ kernels are strictly positive definite with $|c_{\mathrm{5D}}| = 0.537017$ ($\lambda_{\min} = +0.462983$) and $|c_{\mathrm{PV}}| = 0.526416$ ($\lambda_{\min} = +0.473584$), and their phases vanish to $4.5 \times 10^{-16}$. Their ratio $|c_{\mathrm{5D}}|/|c_{\mathrm{PV}}| = 1.020138 > 1$ drives the entrywise Hadamard quotient strictly negative with $\lambda_{\min}(Q) = -0.020138 < -0.0199$ and $\det(Q) = -0.040681$, matching Part~(3) of Theorem~\ref{thm:hadamard}.
+
+\newpage
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=0.94]
+  % Left panel: L_5 discrete grid x = 0..7 mapping L_5 = 1, 2, 4, 6, 8, 16, 48, inf (step 0.9 -> width 6.3)
+  % y in [0, 3.0] mapping lambda_min in [-1.20, +0.60] -> y = 2.0 + (5/3)*val
+  % Exact grid ticks at ystep=0.5: 0.0:-1.20, 0.5:-0.90, 1.0:-0.60, 1.5:-0.30, 2.0:0.00, 2.5:+0.30, 3.0:+0.60
+  \begin{scope}[xshift=0cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=0.9, ystep=0.5] (6.3,3.0);
+    \draw[twZincInk, semithick] (0,2.0) -- (6.3,2.0);
+    \draw[twZincInk, thick] (0,0) rectangle (6.3,3.0);
+
+    % Curve 1: (0.4, 0.5) emerald: L5=1:0.0038(2.006), 2:0.0062(2.010), 4:0.0038(2.006), 6:-0.0007(1.999), 8:-0.0039(1.994), 16:-0.0081(1.987), 48:-0.0082(1.986), inf:-0.0082(1.986)
+    \draw[twEmerald, very thick] (0.0,2.006) -- (0.9,2.010) -- (1.8,2.006) -- (2.7,1.999) -- (3.6,1.994) -- (4.5,1.987) -- (5.4,1.986) -- (6.3,1.986);
+    \foreach \x/\y in {0.0/2.006, 0.9/2.010, 1.8/2.006, 2.7/1.999, 3.6/1.994, 4.5/1.987, 5.4/1.986, 6.3/1.986}
+      \fill[twEmerald] (\x,\y) circle (1.5pt);
+
+    % Curve 2: (0.8, 0.5) blue: L5=1:0.011(2.018), 2:0.016(2.026), 4:-0.004(1.993), 6:-0.0315(1.947), 8:-0.0653(1.891), 16:-0.1538(1.744), 48:-0.1622(1.730), inf:-0.1622(1.730)
+    \draw[twBlue, very thick] (0.0,2.018) -- (0.9,2.026) -- (1.8,1.993) -- (2.7,1.947) -- (3.6,1.891) -- (4.5,1.744) -- (5.4,1.730) -- (6.3,1.730);
+    \foreach \x/\y in {0.0/2.018, 0.9/2.026, 1.8/1.993, 2.7/1.947, 3.6/1.891, 4.5/1.744, 5.4/1.730, 6.3/1.730}
+      \fill[twBlue] (\x,\y) circle (1.7pt);
+
+    % Curve 3: (1.3, 1.4) violet: L5=1:0.123(2.205), 2:0.276(2.459), 4:0.382(2.636), 6:0.395(2.658), 8:0.375(2.625), 16:0.190(2.316), 48:-0.081(1.865), inf:-0.113(1.812)
+    \draw[twViolet, very thick, densely dashed] (0.0,2.205) -- (0.9,2.459) -- (1.8,2.636) -- (2.7,2.658) -- (3.6,2.625) -- (4.5,2.316) -- (5.4,1.865) -- (6.3,1.812);
+    \foreach \x/\y in {0.0/2.205, 0.9/2.459, 1.8/2.636, 2.7/2.658, 3.6/2.625, 4.5/2.316, 5.4/1.865, 6.3/1.812}
+      \fill[twViolet] (\x,\y) circle (1.7pt);
+
+    % Curve 4: (1.8, 1.4) pink: L5=1:0.145(2.241), 2:0.257(2.428), 4:0.230(2.383), 6:0.034(2.057), 8:-0.155(1.742), 16:-0.736(0.773), 48:-1.086(0.189), inf:-1.086(0.190)
+    \draw[twPink, very thick] (0.0,2.241) -- (0.9,2.428) -- (1.8,2.383) -- (2.7,2.057) -- (3.6,1.742) -- (4.5,0.773) -- (5.4,0.189) -- (6.3,0.190);
+    \foreach \x/\y in {0.0/2.241, 0.9/2.428, 1.8/2.383, 2.7/2.057, 3.6/1.742, 4.5/0.773, 5.4/0.189, 6.3/0.190}
+      \fill[twPink] (\x,\y) circle (1.7pt);
+
+    \foreach \y/\lbl in {0.0/$-1.2$, 0.5/$-0.9$, 1.0/$-0.6$, 1.5/$-0.3$, 2.0/$0.0$, 2.5/$+0.3$, 3.0/$+0.6$} {
+      \draw[twZincInk] (0,\y) -- (-0.08,\y);
+      \node[font=\scriptsize, anchor=east, twZincInk] at (-0.10,\y) {\lbl};
+    }
+    \foreach \x/\lbl in {0.0/$1$, 0.9/$2$, 1.8/$4$, 2.7/$6$, 3.6/$8$, 4.5/$16$, 5.4/$48$, 6.3/$\infty$} {
+      \draw[twZincInk] (\x,0) -- (\x,-0.08);
+      \node[font=\scriptsize, anchor=north, twZincInk] at (\x,-0.10) {\lbl};
+    }
+    \node[font=\scriptsize\bfseries, twZincInk] at (3.15,-0.64) {Fifth-dimensional extent $L_5$};
+    \node[font=\scriptsize\bfseries, twZincInk, rotate=90] at (-0.98,1.50) {$\lambda_{\min}(W^{\mathrm{5D}} \oslash W^{\mathrm{PV}})$};
+    \node[font=\scriptsize\bfseries, twZincInk] at (3.15,3.26) {(a) Finite-$L_5$ Hadamard-Quotient Crossing};
+
+    \fill[white, fill opacity=0.94] (0.14,0.12) rectangle (3.16,1.38);
+    \draw[twZincRule] (0.14,0.12) rectangle (3.16,1.38);
+    \draw[twEmerald, very thick] (0.24,1.20) -- (0.60,1.20);
+    \node[font=\tiny, anchor=west, twZincInk] at (0.66,1.20) {$(0.4, 0.5)$, $L_5^* = 6$};
+    \draw[twBlue, very thick] (0.24,0.90) -- (0.60,0.90);
+    \node[font=\tiny, anchor=west, twZincInk] at (0.66,0.90) {$(0.8, 0.5)$, $L_5^* = 4$};
+    \draw[twViolet, very thick, densely dashed] (0.24,0.60) -- (0.60,0.60);
+    \node[font=\tiny, anchor=west, twZincInk] at (0.66,0.60) {$(1.3, 1.4)$, $L_5^* = 48$};
+    \draw[twPink, very thick] (0.24,0.30) -- (0.60,0.30);
+    \node[font=\tiny, anchor=west, twZincInk] at (0.66,0.30) {$(1.8, 1.4)$, $L_5^* = 8$};
+  \end{scope}
+
+  % Right panel: Direct dense 768x768 L_5=6 bar comparison: lambda_min(W^5D), lambda_min(W^PV), lambda_min(W^5D / W^PV)
+  \begin{scope}[xshift=7.8cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.6, ystep=0.6] (4.8,3.0);
+    % y in [0, 3.0] maps val in [-0.15, +0.60] -> y = 0.6 + 4.0 * val
+    % Grid ticks at ystep=0.6: 0.0:-0.15, 0.6:0.00, 1.2:+0.15, 1.8:+0.30, 2.4:+0.45, 3.0:+0.60
+    \draw[twZincInk, semithick] (0,0.6) -- (4.8,0.6);
+    \draw[twZincInk, thick] (0,0) rectangle (4.8,3.0);
+
+    % Bar 1: W^5D lambda_min = +0.4630 -> y = 0.6 + 1.852 = 2.452
+    \fill[twEmerald, fill opacity=0.85] (0.40,0.60) rectangle (1.20,2.452);
+    \draw[twEmerald, thick] (0.40,0.60) rectangle (1.20,2.452);
+    \node[font=\tiny\bfseries, twEmerald, anchor=south] at (0.80,2.48) {$+0.463$};
+
+    % Bar 2: W^PV lambda_min = +0.4736 -> y = 0.6 + 1.894 = 2.494
+    \fill[twBlue, fill opacity=0.85] (2.00,0.60) rectangle (2.80,2.494);
+    \draw[twBlue, thick] (2.00,0.60) rectangle (2.80,2.494);
+    \node[font=\tiny\bfseries, twBlue, anchor=south] at (2.40,2.52) {$+0.474$};
+
+    % Bar 3: Quotient lambda_min = -0.0201 -> y = 0.6 - 0.0806 = 0.519
+    \fill[twPink, fill opacity=0.88] (3.60,0.519) rectangle (4.40,0.60);
+    \draw[twPink, thick] (3.60,0.519) rectangle (4.40,0.60);
+    \node[font=\tiny\bfseries, twPink, anchor=north] at (4.00,0.48) {$-0.0201$};
+
+    \foreach \y/\lbl in {0.0/$-0.15$, 0.6/$0.00$, 1.2/$+0.15$, 1.8/$+0.30$, 2.4/$+0.45$, 3.0/$+0.60$} {
+      \draw[twZincInk] (0,\y) -- (-0.08,\y);
+      \node[font=\scriptsize, anchor=east, twZincInk] at (-0.10,\y) {\lbl};
+    }
+    \node[font=\scriptsize, anchor=north, twZincInk] at (0.80,-0.08) {$W^{\mathrm{5D}}$};
+    \node[font=\scriptsize, anchor=north, twZincInk] at (2.40,-0.08) {$W^{\mathrm{PV}}$};
+    \node[font=\scriptsize, anchor=north, twZincInk] at (4.00,-0.08) {$W^{\mathrm{5D}} \oslash W^{\mathrm{PV}}$};
+    \node[font=\scriptsize\bfseries, twZincInk] at (2.40,-0.64) {Direct $768 \times 768$ kernels ($L_5 = 6$)};
+    \node[font=\scriptsize\bfseries, twZincInk] at (2.40,3.26) {(b) Dense $2 \times 2$ Sign Flip};
+  \end{scope}
+\end{tikzpicture}
+\caption{Panel~(a): minimum eigenvalue of the $6 \times 6$ dynamical $\Un(1)$ reflection matrix $W^{\mathrm{5D}}(L_5) \oslash W^{\mathrm{PV}}(L_5)$ on $4 \times 2^3$ $\mathbb{Z}^4$ across $L_5$, crossing permanently below zero at $L_5^* \in \{4, 6, 8, 48\}$ even for $M_0 = 0.5 < 1$. Panel~(b): direct dense $768 \times 768$ $L_5 = 6$ witness at $(\phi = 0.8, M_0 = 0.5)$ confirming that two strictly positive-definite kernels ($+0.463, +0.474$) produce a strictly indefinite Hadamard quotient ($\lambda_{\min} = -0.0201$, $\det = -0.0407$).}\label{fig:hadamard}
+\end{figure}
+
+Notice how this result complements Lu and Shao~\cite{lu2026}: even for \emph{Dirac} overlap fermions (whose free and fixed-background propagators are strictly Link-RP positive), dynamical gauge integration over the Pauli--Villars-subtracted determinant breaks finite-spacing reflection positivity across both $M_0 < 1$ and $M_0 > 1$. This does not prove breakdown of continuum Osterwalder--Schrader positivity in the $a \to 0$ limit, where non-local Pauli--Villars modes decouple exponentially at the cutoff scale~\cite{hernandez1999}, but it rules out exact finite-spacing reflection positivity for Pauli--Villars-divided domain-wall and overlap gauge theories.
+
+\FloatBarrier

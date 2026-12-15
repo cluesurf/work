@@ -1,0 +1,195 @@
+\section{Compact Kaiser--Bessel Filtering and Factored Volterra Propagation}\label{sec:kaiser}
+
+A central reason earlier Lie--Schwinger stability proofs saturate around $\lambda_* \sim 10^{-7}$ is the mismatch between infinite-support Gaussian energy filters and global Duhamel Lieb--Robinson bounds~\cite{frohlich2020lie,delvecchio2026boundary}. Truncating a Gaussian filter $\frac{1}{\sqrt{2\pi}\sigma} e^{-t^2/(2\sigma^2)}$ at $|t| = T$ leaves a sharp cutoff tail $\eta_{\mathrm{cut}} = O(\frac{\sigma}{T} e^{-T^2/(2\sigma^2)})$, forcing $T \ge 2\sigma$ and wasting half of the spectral exponent. Simultaneously, bounding dressed Heisenberg evolution $\tau_t^{H_b}$ by a global Duhamel factor $e^{2 J_c T}$ penalizes finite-range diagonal blocks $D^{(1)}$ at every distance $b$, regardless of how small the perturbation weight $w_d$ is. We resolve both limitations simultaneously.
+
+\subsection{Compact-support Kaiser--Bessel spectral filter}\label{subsec:kb-filter}
+
+Fix a finite cutoff $T > 0$ and a target gap parameter $\gamma_{\mathrm{eff}} > 0$, and set $\beta = \gamma_{\mathrm{eff}} T$. Following Kaiser and Schafer~\cite{kaiser1980use}, define the even, nonnegative, compactly supported $I_0$-$\sinh$ density on $[-T, T]$:
+\begin{equation}\label{eq:kb-density}
+\varphi_\beta(t) =
+\begin{cases}
+\dfrac{\beta}{2 T \sinh \beta}\, I_0\!\left(\beta \sqrt{1 - t^2/T^2}\right), & |t| \le T, \\[8pt]
+0, & |t| > T,
+\end{cases}
+\end{equation}
+where $I_0(u) = \sum_{k=0}^\infty \frac{(u/2)^{2k}}{(k!)^2}$ is the modified Bessel function of the first kind. Its exact Fourier transform satisfies $\widehat{\varphi}_\beta(0) = 1$, and for every energy transfer $|\omega| \ge \gamma_{\mathrm{eff}}$ (so $|\omega T| \ge \beta$),
+\begin{equation}\label{eq:kb-fourier}
+\widehat{\varphi}_\beta(\omega) = \frac{\beta}{\sinh \beta}\,\frac{\sin\!\left(\sqrt{\omega^2 T^2 - \beta^2}\right)}{\sqrt{\omega^2 T^2 - \beta^2}},
+\qquad
+\sup_{|\omega| \ge \gamma_{\mathrm{eff}}} |\widehat{\varphi}_\beta(\omega)| \le \frac{\beta}{\sinh \beta} = \frac{2\beta}{e^\beta - e^{-\beta}}.
+\end{equation}
+Because $\varphi_\beta$ vanishes identically outside $[-T, T]$, the truncation tail is identically zero ($\eta_{\mathrm{cut}} = 0$). Furthermore, $\varphi_\beta$ attains asymptotic exponential decay $2\beta e^{-\beta}$ rather than a Gaussian's $e^{-\beta^2/(8\sigma^2)}$ at matched $T$, doubling the spectral decay rate per unit filter time.
+
+For any local interaction term $V_I$ supported on $I$ inside a buffered interval $I_b$ with local Hamiltonian $H_b = H_{I_b}^{(0)} + D_{I_b}$, define the odd integrated kernel $W_\varphi(t) = \operatorname{sgn}(t) \int_{|t|}^T \varphi_\beta(s)\,ds$ for $|t| \le T$ ($0$ otherwise), and set the anti-Hermitian Lie--Schwinger generator to
+\begin{equation}\label{eq:ls-generator}
+S_{I_b} = -i \int_{-T}^{T} W_\varphi(t)\, e^{i t H_b} V_I e^{-i t H_b}\,dt,
+\qquad
+S_{I_b}^\dagger = -S_{I_b}.
+\end{equation}
+Integrating by parts against $\frac{d}{dt}(e^{i t H_b} V_I e^{-i t H_b}) = i [H_b, e^{i t H_b} V_I e^{-i t H_b}]$ using $W_\varphi(\pm T) = 0$ and the jump discontinuity $W_\varphi(0^+) - W_\varphi(0^-) = 1$ gives the exact filtered commutator identity
+\begin{equation}\label{eq:ls-identity}
+[S_{I_b}, H_b] + V_I = \int_{-T}^{T} \varphi_\beta(t)\, e^{i t H_b} V_I e^{-i t H_b}\,dt.
+\end{equation}
+Passing to raw local $V_I$ inside \eqref{eq:ls-generator} preserves strict locality $[w_L, V_I] = 0$ at $t = 0$, keeps the diagonal broadening constant fixed at $B_D = 2 e^{2 \kappa_1 b}$, and eliminates any ground-sector $(P, P)$ distortion.
+
+\subsection{Exact \texorpdfstring{$3$}{3}-site AKLT commutators and factored Toeplitz--Volterra ODE}\label{subsec:volterra}
+
+Let $\tau_t^{H_b}(V_I) = e^{i t H_b} V_I e^{-i t H_b}$ evolve under $H_b = H_{I_b}^{(0)} + D_{I_b}$. In the $3$-site total-spin fusion basis ($J \in \{1, 2\}$), the orthogonal recoupling unitaries
+\begin{equation}\label{eq:recoupling}
+U_{J=2} = \begin{pmatrix} \tfrac{1}{2} & \tfrac{\sqrt{3}}{2} \\ \tfrac{\sqrt{3}}{2} & -\tfrac{1}{2} \end{pmatrix},
+\qquad
+U_{J=1} = \begin{pmatrix} \tfrac{1}{3} & \tfrac{1}{\sqrt{3}} & \tfrac{\sqrt{5}}{3} \\ \tfrac{1}{\sqrt{3}} & \tfrac{1}{2} & -\tfrac{\sqrt{5}}{2\sqrt{3}} \\ \tfrac{\sqrt{5}}{3} & -\tfrac{\sqrt{5}}{2\sqrt{3}} & \tfrac{1}{6} \end{pmatrix}
+\end{equation}
+yield exact single-bond commutator norms on adjacent AKLT bonds:
+\begin{equation}\label{eq:comm-norms}
+\bigl\lVert [P^{(2)}_0, P^{(2)}_1] \bigr\rVert = \frac{\sqrt{3}}{4}, \qquad
+\bigl\lVert [2 P^{(2)}_0, 2 P^{(2)}_1] \bigr\rVert = \sqrt{3}, \qquad
+\bigl\lVert [2 P^{(2)}_0, P^{(0)}_1] \bigr\rVert = \frac{4\sqrt{5}}{9}, \qquad
+\bigl\lVert [P^{(0)}_0, P^{(0)}_1] \bigr\rVert = \frac{2\sqrt{2}}{9}.
+\end{equation}
+On a single cut separating $I$ from a complement at distance $k \ge 1$, the bare AKLT bond crossing the cut is $h^{(0)} = 2 P^{(2)}$ with operator norm $2$ and half-amplitude $J_c = \frac{1}{2}\lVert h^{(0)} \rVert = 1$ (since $\lVert [2 P^{(2)}, X] \rVert \le 2 \lVert X \rVert$ for every operator $X$ via $2 P^{(2)} - I$ having norm $1$).
+
+To track dressed propagation across all distances $k \ge 0$ without global $e^{2 J_c T}$ inflation, let $B = h^{(0)}_{x_0, x_0 + 1}$ be the right boundary AKLT bond touching $I_b = [c_L - b, c_R + b]$ solely at $x_0 = c_R + b$, with centered norm $\lVert B - I \rVert = J_c = 1$. By unitary invariance of the operator norm, $\lVert [B, \tau_t^{H_b}(V_I)] \rVert = \lVert [\tau_{-t}^{H_b}(B), V_I] \rVert$, transferring evolution onto the backward Heisenberg trajectory of the single-site-footprint boundary operator $B$. Group the dressed diagonal interactions $D_K$ of $H_b$ by cut-crossing reach $d \ge 1$ with cumulative weights $w_d = \sum_{|K| - 1 \ge d} \lVert D_K \rVert$ (with $w_1$ augmented by the bare bond $J_c = 1$, finite-range $D^{(1)}$ contributing for $1 \le d \le R_1$, and the infinite-range tail contributing uniform $w_{\mathrm{tail}}$). Applying the interaction-picture commutator differential inequality across the inward cut sequence $X_k = [x_0 - k, x_0]$ ($0 \le k \le b$) bounds $C_k(t) = \sup_{\lVert Y \rVert = 1,\,\supp Y \subset (-\infty, x_0 - k]} \lVert [\tau_{-t}^{H_b}(B), Y] \rVert$ by the exact nonnegative Toeplitz--Volterra ODE
+\begin{equation}\label{eq:volterra-ode}
+u_0(t) = 2, \qquad
+\frac{d u_k}{dt}(t) = 2 \sum_{d=1}^{k} w_d\, u_{k-d}(t), \qquad
+u_k(0) = 0 \quad (k \ge 1),
+\end{equation}
+whose generating function $U(t, z) = \sum_{k=0}^{\infty} u_k(t) z^k$ solves $\partial_t U = P(z) U$ with $P(z) = 2 \sum_{d \ge 1} w_d z^d$ and therefore equals $U(t, z) = 2 \exp(t P(z))$. Integrating \eqref{eq:volterra-ode} against $2 W_\varphi(t)$ yields the single-boundary bound $\lVert [B, S_{I_b}] \rVert \le (2 \int_0^T W_\varphi(t)\,u_b(t)\,dt)\lVert V_I \rVert$. Summing both left and right boundaries of $I_b$ gives the exact two-sided leakage vector
+\begin{equation}\label{eq:volterra-moments}
+\psi_b = 4 \int_0^T W_\varphi(t)\, u_b(t)\,dt = 4 \sum_{n=1}^{b} \frac{T^{n+1} \mu_{n+1}(\beta)}{(n+1)!}\, [z^b]\!\left(P(z)^n\right),
+\qquad
+\mu_m(\beta) = 2 \int_0^T \varphi_\beta(s)\,\!\left(\frac{s}{T}\right)^{\!m}\!ds.
+\end{equation}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm, font=\small]
+  % Left panel: Filter spectral attenuation (log10 scale) vs beta = gamma_eff * T
+  \begin{scope}[shift={(0,0)}]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.1, ystep=0.9] (5.5,3.6);
+    \draw[twZincInk, thick] (0,0) -- (5.5,0);
+    \draw[twZincInk, thick] (0,0) -- (0,3.6);
+    % Ticks X: beta = 0, 2, 4, 6, 8, 10
+    \foreach \x/\lbl in {0/0, 1.1/2, 2.2/4, 3.3/6, 4.4/8, 5.5/10} {
+      \draw[twZincInk] (\x, 0) -- (\x, -0.10) node[below, font=\scriptsize, twZincInk] {\lbl};
+    }
+    % Ticks Y: log10(eta_spec + eta_cut) from -4 to 0
+    \foreach \y/\lbl in {0/{$10^{-4}$}, 0.9/{$10^{-3}$}, 1.8/{$10^{-2}$}, 2.7/{$10^{-1}$}, 3.6/{$10^{0}$}} {
+      \draw[twZincInk] (0, \y) -- (-0.10, \y) node[left, font=\scriptsize, twZincInk] {\lbl};
+    }
+    \node[below, font=\footnotesize, twZincInk] at (2.75, -0.48) {Filter parameter $\beta = \gamma_{\mathrm{eff}} T$};
+    \node[rotate=90, above, font=\footnotesize, twZincInk] at (-0.78, 1.8) {Spectral + cutoff tail};
+    \node[above, font=\footnotesize\bfseries, twZincInk] at (2.75, 3.70) {(a) Kaiser--Bessel vs.\ truncated Gaussian};
+
+    % Exact optimal truncated Gaussian: min_{s>0} (exp(-(beta*s)^2/2) + erfc(1/(sqrt(2)*s)))
+    \draw[twPink, very thick, dashed]
+      (0.000, 3.600) -- (0.550, 3.489) -- (1.100, 3.289) -- (1.650, 3.076) -- (2.200, 2.863)
+      -- (2.750, 2.652) -- (3.300, 2.443) -- (3.850, 2.236) -- (4.400, 2.031) -- (4.950, 1.826) -- (5.500, 1.622);
+
+    % Exact Kaiser-Bessel beta/sinh(beta), eta_cut = 0
+    \draw[twViolet, very thick]
+      (0.000, 3.600) -- (0.550, 3.537) -- (1.100, 3.367) -- (1.650, 3.129) -- (2.200, 2.849)
+      -- (2.750, 2.546) -- (3.300, 2.226) -- (3.850, 1.895) -- (4.400, 1.557) -- (4.950, 1.212) -- (5.500, 0.862);
+
+    % Operating point markers: T=5 (beta=2.008) and Stage-1 T_pre=16 (beta=6.426)
+    \fill[twEmerald] (1.104, 3.366) circle (2.2pt);
+    \node[font=\scriptsize, twEmerald, above right] at (1.14, 3.34) {$T=5$};
+    \fill[twBlue] (3.534, 2.087) circle (2.2pt);
+    \node[font=\scriptsize, twBlue, below left] at (3.48, 2.04) {$T_{\mathrm{pre}}=16$};
+
+    % Legend box in bottom-left empty region
+    \fill[white, fill opacity=0.92] (0.16, 0.14) rectangle (3.35, 1.04);
+    \draw[twZincRule, thin] (0.16, 0.14) rectangle (3.35, 1.04);
+    \draw[twViolet, very thick] (0.28, 0.79) -- (0.78, 0.79);
+    \node[right, font=\scriptsize, twZincInk] at (0.84, 0.79) {Kaiser--Bessel ($\eta_{\mathrm{cut}}=0$)};
+    \draw[twPink, very thick, dashed] (0.28, 0.41) -- (0.78, 0.41);
+    \node[right, font=\scriptsize, twZincInk] at (0.84, 0.41) {Opt.\ truncated Gaussian};
+  \end{scope}
+
+  % Right panel: Exact dressed LR tail eta_dress(b) at T=5, lambda=1.5e-4 vs buffer b (log10 in [-3, 3])
+  \begin{scope}[shift={(7.2,0)}]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.1, ystep=0.6] (5.5,3.6);
+    \draw[twZincInk, thick] (0,0) -- (5.5,0);
+    \draw[twZincInk, thick] (0,0) -- (0,3.6);
+    % Ticks X: buffer b = 10, 20, 30, 40, 50, 60 (x = (b - 10)/50 * 5.5)
+    \foreach \x/\lbl in {0/10, 1.1/20, 2.2/30, 3.3/40, 4.4/50, 5.5/60} {
+      \draw[twZincInk] (\x, 0) -- (\x, -0.10) node[below, font=\scriptsize, twZincInk] {\lbl};
+    }
+    % Ticks Y: log10(eta_dress) from -3 to +3 (6 decades across 3.6cm, 0.6cm per decade)
+    \foreach \y/\lbl in {0/{$10^{-3}$}, 0.6/{$10^{-2}$}, 1.2/{$10^{-1}$}, 1.8/{$10^{0}$}, 2.4/{$10^{1}$}, 3.0/{$10^{2}$}, 3.6/{$10^{3}$}} {
+      \draw[twZincInk] (0, \y) -- (-0.10, \y) node[left, font=\scriptsize, twZincInk] {\lbl};
+    }
+    \node[below, font=\footnotesize, twZincInk] at (2.75, -0.48) {Buffer width $b$ (sites, $T = 5$, $\lambda = 1.5 \times 10^{-4}$)};
+    \node[rotate=90, above, font=\footnotesize, twZincInk] at (-0.78, 1.8) {Dressed LR tail $\eta_{\mathrm{dress}}$};
+    \node[above, font=\footnotesize\bfseries, twZincInk] at (2.75, 3.70) {(b) Volterra vs.\ global Duhamel bound};
+
+    % Exact Curve 1: Global Duhamel z=1 bound 2*(14*w1)*exp(2*T)*exp(k1*(2b+1)) (87.3 -> 102.5)
+    \draw[twPink, very thick, dashed] (0.000, 2.965) -- (5.500, 3.006);
+
+    % Exact Curve 2: Elementary Chernoff-Volterra (exact Lean formula, clipped cleanly at top frame 10^3 at b=20.29)
+    \draw[twBlue, very thick]
+      (1.132, 3.600) -- (1.210, 3.478) -- (1.650, 2.815) -- (2.200, 2.089)
+      -- (2.750, 1.524) -- (3.300, 1.196) -- (3.960, 1.101) -- (4.400, 1.096) -- (5.500, 1.104);
+
+    % Exact Curve 3: Exact factored Toeplitz-Volterra ODE exp(k1*(2b+1))*(psi_full - psi_bare)
+    \draw[twEmerald, very thick]
+      (0.000, 2.002) -- (0.550, 2.097) -- (1.100, 2.050) -- (1.650, 1.728)
+      -- (2.200, 1.184) -- (2.750, 0.944) -- (3.300, 0.907) -- (3.960, 0.906) -- (4.400, 0.910) -- (5.500, 0.918);
+
+    % Contraction ceiling line eta = 1 (y = 1.80)
+    \draw[twZinc, thin, dotted] (0, 1.80) -- (5.5, 1.80);
+    \node[above left, font=\scriptsize, twZinc] at (5.45, 1.83) {$\eta = 1$ threshold};
+
+    % Legend strictly inside bottom-left pure white space (below y = 0.906)
+    \fill[white, fill opacity=0.94] (0.14, 0.06) rectangle (4.05, 0.85);
+    \draw[twZincRule, thin] (0.14, 0.06) rectangle (4.05, 0.85);
+    \draw[twPink, very thick, dashed] (0.24, 0.69) -- (0.72, 0.69);
+    \node[right, font=\scriptsize, twZincInk] at (0.78, 0.69) {Global Duhamel ($e^{2 J_c T}$)};
+    \draw[twBlue, very thick] (0.24, 0.45) -- (0.72, 0.45);
+    \node[right, font=\scriptsize, twZincInk] at (0.78, 0.45) {Chernoff--Volterra (Lean~$4$)};
+    \draw[twEmerald, very thick] (0.24, 0.21) -- (0.72, 0.21);
+    \node[right, font=\scriptsize, twZincInk] at (0.78, 0.21) {Exact Toeplitz--Volterra};
+  \end{scope}
+\end{tikzpicture}
+\caption{Exact comparison of spectral filtering and dressed Lieb--Robinson propagation. (a)~The compact-support Kaiser--Bessel density ($\eta_{\mathrm{cut}} = 0$) overtakes the optimal truncated Gaussian $\min_{\sigma>0}(e^{-\sigma^2\gamma_{\mathrm{eff}}^2/2} + \operatorname{erfc}(T/\sqrt{2}\sigma))$ for $\beta \ge 4$ and doubles the asymptotic spectral decay exponent at fixed cutoff $T$, with operating points $T = 5$ and $T_{\mathrm{pre}} = 16$ marked. (b)~Exact $\eta_{\mathrm{dress}}(b)$ curves at $\lambda = 1.5 \times 10^{-4}$ and $T = 5$ ($b_1 = 6$, $\kappa_1 = 1/625$): global Duhamel stays above $87$ for all $b$, whereas elementary Chernoff--Volterra (clipped at $10^3$ for $b < 20.3$) drops to $0.068$ at $b = 46$ and exact Toeplitz--Volterra reaches $0.037$ at $b = 35$.}
+\label{fig:kaiser-volterra}
+\end{figure}
+
+\subsection{Exact inhomogeneous penetration ODE for exterior straddling blocks}\label{subsec:inhom-ode}
+
+A subtle obstruction arises when bounding the exterior boundary-straddling commutator $[D_K^{\mathrm{ext}}, S_{I_b}]$ for a finite-range diagonal operator $D_K^{\mathrm{ext}} \in D^{(1)}$ (diameter $\le R_1$) whose intersection $K \cap I_b$ occupies $p + 1$ sites $[x_0, x_0 + p]$ at the edge of $I_b$, where $p = |K \cap I_b| - 1 \in \{0, \dots, R_1 - 1\}$ leaves distance $m = b - p$ between $K \cap I_b$ and the interior $I$. When $p = 0$ (single-site footprint), the homogeneous solution \eqref{eq:volterra-ode} applies directly. When $p \ge 1$, interior diagonal terms $D_{K'}$ starting at any of the $p$ sites $x_0, \dots, x_0 + p - 1$ also cross the inward cut at distance $k$ past $x_0 + p$ and feed directly into $v_0(t) = 2$ at total source rate $q_k^{(p)} = 4 \sum_{d=k+1}^{k+p} w_d$ (already incorporating the factor $v_0(t) = 2$). Rather than inflating the exponent weights $w_d$ by $(p+1)$ (which degrades the stability radius), we track the exact inhomogeneous ODE
+\begin{equation}\label{eq:inhom-ode}
+\frac{d v_k}{dt}(t) = 2 \sum_{d=1}^{k} w_d\, v_{k-d}(t) + q_k^{(p)},
+\qquad
+v_k(0) = 0 \quad (k \ge 1), \qquad v_0(t) = 2.
+\end{equation}
+Solving \eqref{eq:inhom-ode} in generating-function form yields the exact closed solution
+\begin{equation}\label{eq:inhom-sol}
+V(t, z) = 2 e^{t P(z)} + Q^{(p)}(z) \int_0^t e^{s P(z)}\,ds,
+\qquad
+Q^{(p)}(z) = \sum_{k=1}^{m} q_k^{(p)} z^k.
+\end{equation}
+Because $\varphi_\beta$ is nonincreasing on $[0, T]$, its tail $W_\varphi(t) = \int_t^T \varphi_\beta(s)\,ds$ is convex and nonincreasing with $W_\varphi(T) = 0$, so on $[s, T]$ the graph of $W_\varphi$ lies below the secant to $(T, 0)$ and satisfies $\int_s^T W_\varphi(t)\,dt \le \frac{T - s}{2} W_\varphi(s) \le \frac{T}{2} W_\varphi(s)$. Swapping the order of integration on $0 \le s \le t \le T$ in the two-sided integral $4 \int_0^T W_\varphi(t) V_m(t)\,dt$ and using $[z^r] e^{s P(z)} = \frac{1}{2} u_r(s)$ therefore bounds every $r = m - k \ge 1$ source term by $\frac{T}{4} q_k^{(p)} \psi_r$, while the $r = 0$ constant term integrates identically to $4 q_m^{(p)} \int_0^T W_\varphi(t)\,t\,dt = q_m^{(p)} T^2 \mu_2(\beta)$ (and under the elementary triangle bound $W_\varphi(t) \le \frac{1}{2}(1 - t/T)$, $4 \int_0^T W_\varphi(t) (\int_0^t e^{a s}\,ds)\,dt \le 2 e^{a T} / a^2$), yielding an airtight bound from the un-inflated solution $\psi$ plus a single linear convolution in $q_k^{(p)}$. For Lean~$4$ formalization without Bessel functions, we pair \eqref{eq:inhom-sol} with the sequential finite-range split
+\begin{equation}\label{eq:chernoff-split}
+e^{t(A + B)} - e^{t A} = e^{t A}(t B) + e^{t A}\bigl(e^{t B} - 1 - t B\bigr),
+\end{equation}
+separating bare propagation $A(z) = 2 J_c z$ from finite-range dressing $B(z) = 2 w_1 \sum_{d=1}^{R_1} z^d$ at independent Chernoff bases $z_1, z_2 > 1$, and bounding the inhomogeneous remainder by $0 \le e^{s(A + \Delta)} - e^{s A} \le s \Delta e^{s(A + \Delta)}$.
+
+\begin{theorem}[Kaiser--Bessel filter bounds, AKLT commutators, and Chernoff--Volterra LR]\label{thm:kaiser-volterra}
+For every $T > 0$, $a > 0$, and even nonincreasing compactly supported density $\varphi$ on $[-T, T]$ normalized to $\int_{-T}^T \varphi = 1$:
+\begin{enumerate}
+  \item The tail satisfies $W_\varphi(t) \le \frac{1}{2}(1 - t/T)$ for all $t \in [0, T]$, and the Kaiser--Bessel $L^1$ norm satisfies $2 \int_0^T W_{\varphi_\beta}(t)\,dt = T I_1(\beta)/\sinh \beta \le T/2$ via the exact factorial inequality $(2k+1)! \le 2^{2k} k! (k+1)!$ for all $k \ge 0$.
+  \item The elementary triangle-weighted Laplace integrals obey exact closed-form bounds:
+  \begin{equation}\label{eq:elem-ints}
+  \int_0^T \!\left(1 - \frac{t}{T}\right) e^{a t}\,dt \le \frac{e^{a T}}{a^2 T},
+  \qquad
+  \int_0^T \!\left(1 - \frac{t}{T}\right) t\, e^{a t}\,dt \le \frac{e^{a T}}{a^2},
+  \qquad
+  \int_0^T \!\left(1 - \frac{t}{T}\right) \!\left(\int_0^t e^{a s}\,ds\right) dt \le \frac{e^{a T}}{a^2}.
+  \end{equation}
+  \item The recoupling unitaries \eqref{eq:recoupling} satisfy $U_{J=2}^{\mathsf{T}} U_{J=2} = I_2$ and $U_{J=1}^{\mathsf{T}} U_{J=1} = I_3$, yielding the exact $3$-site AKLT commutator norms \eqref{eq:comm-norms}.
+  \item For every nonnegative generating series $U(t, z) = \sum_{k \ge 0} u_k(t) z^k$ and $z > 0$, $u_k(t) \le z^{-k} U(t, z)$, and the sequential split \eqref{eq:chernoff-split} together with \eqref{eq:inhom-sol} bounds both interior dressed leakage and exterior $p$-site straddling penetration without global $e^{2 J_c T}$ factors on finite-range $D^{(1)}$.
+\end{enumerate}
+\end{theorem}
+\FloatBarrier

@@ -1,0 +1,174 @@
+\section{Hurwitz Decimation and Lie-Group Curvature Flow}\label{sec:hurwitz}
+
+A natural geometric feature of $D_4$ is its self-similar Hurwitz coarsening sublattice $(1 + i) D_4 \subset D_4$ of index $4$ and linear scale factor $b = \sqrt{2}$, versus the standard hypercubic factor-$2$ coarsening $2\mathbb{Z}^4 \subset \mathbb{Z}^4$ of index $16$ and linear scale factor $b = 2$. In four dimensions, Migdal--Kadanoff bond-moving and decimation~\cite{migdal1975,kadanoff1976} raises each plaquette weight to the power $r = b^{d-2} = b^2$ and convolves $n = b^2$ plaquettes into one coarse plaquette, giving $r = n = 2$ on $D_4$ versus $r = n = 4$ on $\mathbb{Z}^4$:
+\[
+F_{k+1}(U) = \mathrm{Dec}_n\bigl(F_k^r\bigr)(U),
+\qquad
+u_\rho^{(k+1)} = \left(u_\rho^{(k,\mathrm{bm})}\right)^n.
+\]
+We prove that integer Hurwitz coarsening preserves character positivity identically for all steps $k \ge 0$ and obeys an exact Lie-group curvature formula that cleanly separates non-Abelian asymptotic freedom from Abelian Coulomb freezing.
+
+\subsection{Exact Clebsch--Gordan Positivity and Weyl-Denominator Curvature}
+
+For $\SU(2)$, expanding a normalized class function $F(U) = \sum_{m \ge 0} (m + 1) u_m \chi_{m/2}(U)$ ($u_0 = 1$) and squaring via the $\SU(2)$ Clebsch--Gordan product rule $\chi_{m_1/2} \chi_{m_2/2} = \sum_{m = |m_1 - m_2|, \text{ step } 2}^{m_1 + m_2} \chi_{m/2}$ produces the zero-subtraction squaring map
+\[
+\bigl(\mathrm{CG}_2(u)\bigr)_m = \frac{1}{(m + 1) C_0} \sum_{\substack{|m_1 - m_2| \le m \le m_1 + m_2 \\ 2 \mid (m_1 + m_2 + m)}} (m_1 + 1)(m_2 + 1)\, u_{m_1} u_{m_2},
+\]
+where $C_0 = \sum\nolimits_{m_1} (m_1 + 1)^2 u_{m_1}^2$. Iterating $\mathrm{CG}_2$ once ($r = 2$) or twice ($r = 4$) followed by $u_m \mapsto u_m^n$ involves only sums and products of nonnegative numbers.
+
+To explain why this purely algebraic recursion flows to strong coupling for $\SU(N)$ ($N \ge 2$) yet freezes for $\Un(1)$, consider the heat-kernel weight~\cite{menotti1981} on $\SU(N)$ at large inverse coupling $\beta \gg 1$. By Poisson summation on the maximal torus with traceless Cartan angles $\sum_{i=1}^N \theta_i = 0$ and positive roots $\alpha_{ij} = e_i - e_j$ ($1 \le i < j \le N$), the heat kernel behaves near the identity as
+\[
+F_{\mathrm{HK}}^{\SU(N)}(\theta; \beta) \propto \left(\prod_{\alpha > 0} \frac{\alpha \cdot \theta / 2}{\sin(\alpha \cdot \theta / 2)}\right) \exp\!\left(-\frac{\beta}{2N} \sum_{i=1}^N \theta_i^2\right) \bigl(1 + O(e^{-\pi^2 \beta})\bigr).
+\]
+Raising $F_{\mathrm{HK}}$ to the power $r$ multiplies the quadratic exponent by $r$ while raising the curved Weyl-denominator Jacobian to the power $r$, leaving an excess factor of $(r - 1)$ relative to a single heat kernel:
+\[
+\left(\prod_{\alpha > 0} \frac{\alpha \cdot \theta / 2}{\sin(\alpha \cdot \theta / 2)}\right)^{r - 1} = \exp\!\left(\frac{r - 1}{24} \sum_{1 \le i < j \le N} (\theta_i - \theta_j)^2 + O(\theta^4)\right).
+\]
+Applying the exact root-sum identity $\sum_{i < j} (\theta_i - \theta_j)^2 = N \sum_{i=1}^N \theta_i^2$ shifts the bond-moved coupling down to $\beta_{\mathrm{bm}} = r \beta - N^2(r - 1)/12 + O(\beta^{-1})$, and $n = r$ decimation divides by $r$, yielding a strictly positive curvature-driven asymptotic-freedom shift.
+
+\needspace{5\baselineskip}
+\begin{theorem}[Hurwitz Decimation Positivity and Curvature Flow]\label{thm:hurwitz-decimation}
+Under hierarchical bond-moving and decimation with $r = n = b^2$:
+\begin{enumerate}
+\item \emph{Exact Clebsch--Gordan positivity preservation.} For every truncation $M \ge 0$, every $r \in \{1, 2, 4\}$ (including $D_4$ Hurwitz $r = n = 2$ and $\mathbb{Z}^4$ factor-$2$ $r = n = 4$), every decimation order $n \ge 1$, and every initial sequence satisfying $u_0 = 1$ and $u_m \ge 0$, the iterated decimation map preserves $u_0^{(k)} = 1$ and $u_m^{(k)} \ge 0$ for all $k \ge 0$ and all $m$.
+\item \emph{Universal Lie-group Weyl-curvature asymptotic-freedom shift.} For every $N \ge 1$ and every traceless vector $\theta \in \mathbb{R}^N$ ($\sum_{i=1}^N \theta_i = 0$),
+\[
+\sum_{1 \le i < j \le N} (\theta_i - \theta_j)^2 = N \sum_{i=1}^N \theta_i^2,
+\]
+implying the exact leading one-step heat-kernel coupling decrement
+\[
+\Delta\beta_{\mathrm{HK}}^{\SU(N)}(r) = \frac{N^2 (r - 1)}{12 r}.
+\]
+In particular, $\Delta\beta_{\mathrm{HK}}$ vanishes identically for flat Abelian $\Un(1)$ (zero roots), equals $1/6$ ($D_4$) versus $1/4$ ($\mathbb{Z}^4$) for $\SU(2)$, and equals $3/8$ ($D_4$) versus $9/16$ ($\mathbb{Z}^4$) for $\SU(3)$.
+\item \emph{Finite-step mass-gap basin entry.} Any RG trajectory $\{\beta_k\}_{k \ge 0}$ obeying uniform drift $\beta_{k+1} \le \beta_k - \delta$ ($\delta > 0$) whenever $\beta_k > \beta_{\mathrm{crit}}$ enters $\beta_k \le \beta_{\mathrm{crit}}$ in at most $\lceil \max(0, (\beta_0 - \beta_{\mathrm{crit}})/\delta) \rceil$ steps.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For Part~(1), every summand in $\mathrm{CG}_2(u)_m$ is a product of nonnegative terms and the $(0,0)$ diagonal term ensures $C_0 \ge u_0^2 > 0$, so induction on $k$ preserves $u_0^{(k)} = 1$ and $u_m^{(k)} \ge 0$. For Part~(2), expanding $\sum_{i,j} (\theta_i - \theta_j)^2 = 2N\sum_i \theta_i^2 - 2(\sum_i \theta_i)^2 = 2N\sum_i \theta_i^2$ and dividing by $2$ gives the root-sum identity, and comparing $((r-1)/24) N S$ against $(r \Delta\beta_{\mathrm{HK}})(S / (2N))$ yields $\Delta\beta_{\mathrm{HK}} = N^2(r-1)/(12r)$. Part~(3) follows by induction up to $K = \lceil \max(0, (\beta_0 - \beta_{\mathrm{crit}})/\delta) \rceil$, since $\beta_k > \beta_{\mathrm{crit}}$ for all $k \le K$ would force $\beta_K \le \beta_0 - K\delta \le \beta_{\mathrm{crit}}$. Clebsch--Gordan positivity, the root-sum and quadratic-exponent shift identities, and the exact ceiling bound are machine-checked in Lean~4, while the large-$\beta$ Poisson summation asymptotic of the $\SU(N)$ heat kernel is analytic (verified numerically in Table~\ref{tab:hurwitz-decimation}).
+\end{proof}
+
+Theorem~\ref{thm:hurwitz-decimation} isolates the exact geometric origin of asymptotic freedom inside hierarchical decimation: the positive scalar curvature of the compact non-Abelian group manifold $\SU(N)$ enters exclusively through the Weyl-denominator factor $(\alpha \cdot \theta / 2)/\sin(\alpha \cdot \theta / 2)$, whereas the flat circle $\Un(1)$ has zero roots and freezes exponentially into a massless Coulomb phase. This theorem does not prove that the exact non-decimated four-dimensional lattice measure obeys the hierarchical recursion.
+
+\subsection{Numerical Verification Across Non-Abelian and Abelian Groups}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=0.95]
+% Left panel: Delta beta_HK vs log2(beta_0) for SU(2), SU(3), and U(1)
+\begin{scope}[xshift=0cm]
+  \foreach \ypos in {0.85, 1.70, 2.55, 3.40} {
+    \draw[twZincRule, very thin] (0.0, \ypos) -- (5.4, \ypos);
+  }
+  \draw[twZincInk, thin] (0.0, 0.0) -- (5.4, 0.0);
+  \draw[twZincInk, thin] (0.0, 0.0) -- (0.0, 3.40);
+  % Asymptotic analytic limits (horizontal dashed lines)
+  \draw[twPink, thin, dashed] (0.0, 3.188) -- (5.4, 3.188);
+  \draw[twViolet, thin, dashed] (0.0, 2.125) -- (5.4, 2.125);
+  \draw[twZinc, thin, dashed] (0.0, 1.417) -- (5.4, 1.417);
+  \draw[twBlue, thin, dashed] (0.0, 0.944) -- (5.4, 0.944);
+  % X ticks: beta_0 = 1, 2, 4, 8, 16, 32, 64 -> x = 0.0, 0.9, 1.8, 2.7, 3.6, 4.5, 5.4
+  \foreach \lab/\xpos in {1/0.0, 2/0.9, 4/1.8, 8/2.7, 16/3.6, 32/4.5, 64/5.4} {
+    \draw[twZincInk, thin] (\xpos, 0.0) -- (\xpos, -0.07);
+    \node[twZincInk, anchor=north, font=\tiny] at (\xpos, -0.09) {\lab};
+  }
+  \node[twZincInk, anchor=north, font=\scriptsize] at (2.7, -0.40) {Bare coupling $\beta_0$ (log$_2$ scale)};
+  % Y ticks: 0.00, 0.15, 0.30, 0.45, 0.60 -> y = 0.0, 0.85, 1.70, 2.55, 3.40
+  \foreach \lab/\ypos in {0.00/0.0, 0.15/0.85, 0.30/1.70, 0.45/2.55, 0.60/3.40} {
+    \draw[twZincInk, thin] (0.0, \ypos) -- (-0.07, \ypos);
+    \node[twZincInk, anchor=east, font=\tiny] at (-0.09, \ypos) {\lab};
+  }
+  \node[twZincInk, rotate=90, anchor=south, font=\scriptsize] at (-0.62, 1.70) {One-step shift $\Delta\beta_{\mathrm{HK}}$};
+  % SU(3) Z4 (r=4, limit 9/16=0.5625)
+  \draw[twPink, very thick] (2.700, 3.269) -- (3.226, 3.240) -- (3.890, 3.219);
+  \foreach \px/\py in {2.700/3.269, 3.226/3.240, 3.890/3.219} {\fill[twPink] (\px,\py) circle (1.5pt);}
+  % SU(3) D4 (r=2, limit 3/8=0.375)
+  \draw[twViolet, very thick] (2.700, 2.233) -- (3.226, 2.195) -- (3.890, 2.166);
+  \foreach \px/\py in {2.700/2.233, 3.226/2.195, 3.890/2.166} {\fill[twViolet] (\px,\py) circle (1.5pt);}
+  % SU(2) Z4 (r=4, limit 1/4=0.25)
+  \draw[twZinc, very thick] (0.0, 1.590) -- (0.9, 1.486) -- (1.8, 1.449) -- (2.7, 1.432) -- (3.6, 1.424) -- (4.5, 1.420) -- (5.4, 1.419);
+  \foreach \px/\py in {0.0/1.590, 0.9/1.486, 1.8/1.449, 2.7/1.432, 3.6/1.424, 4.5/1.420, 5.4/1.419} {\fill[twZinc] (\px,\py) circle (1.4pt);}
+  % SU(2) D4 (r=2, limit 1/6=0.1667)
+  \draw[twBlue, very thick] (0.0, 1.132) -- (0.9, 1.035) -- (1.8, 0.986) -- (2.7, 0.965) -- (3.6, 0.954) -- (4.5, 0.949) -- (5.4, 0.947);
+  \foreach \px/\py in {0.0/1.132, 0.9/1.035, 1.8/0.986, 2.7/0.965, 3.6/0.954, 4.5/0.949, 5.4/0.947} {\fill[twBlue] (\px,\py) circle (1.4pt);}
+  % U(1) control
+  \draw[twEmerald, very thick] (0.0, 0.005) -- (0.9, 0.000) -- (1.8, 0.000) -- (2.7, 0.000);
+  \foreach \px/\py in {0.0/0.005, 0.9/0.000, 1.8/0.000, 2.7/0.000} {\fill[twEmerald] (\px,\py) circle (1.4pt);}
+  % Compact legend top-left (completely clear region x in [0.10, 2.34], y in [1.82, 3.34])
+  \fill[white, fill opacity=1.0] (0.10, 1.82) rectangle (2.34, 3.34);
+  \draw[twZincRule, thin] (0.10, 1.82) rectangle (2.34, 3.34);
+  \draw[twPink, very thick] (0.18, 3.16) -- (0.48, 3.16);
+  \node[twZincInk, anchor=west, font=\tiny] at (0.52, 3.16) {$\SU(3)\,\mathbb{Z}^4$ ($9/16$)};
+  \draw[twViolet, very thick] (0.18, 2.86) -- (0.48, 2.86);
+  \node[twZincInk, anchor=west, font=\tiny] at (0.52, 2.86) {$\SU(3)\,D_4$ ($3/8$)};
+  \draw[twZinc, very thick] (0.18, 2.56) -- (0.48, 2.56);
+  \node[twZincInk, anchor=west, font=\tiny] at (0.52, 2.56) {$\SU(2)\,\mathbb{Z}^4$ ($1/4$)};
+  \draw[twBlue, very thick] (0.18, 2.26) -- (0.48, 2.26);
+  \node[twZincInk, anchor=west, font=\tiny] at (0.52, 2.26) {$\SU(2)\,D_4$ ($1/6$)};
+  \draw[twEmerald, very thick] (0.18, 1.96) -- (0.48, 1.96);
+  \node[twZincInk, anchor=west, font=\tiny] at (0.52, 1.96) {$\Un(1)$ control ($0$)};
+  \node[twZincInk, anchor=south west, font=\scriptsize\bfseries] at (0.0, 3.48) {(a) Weyl-curvature RG shift $\Delta\beta_{\mathrm{HK}}$};
+\end{scope}
+
+% Right panel: Bare-Wilson RG steps k_KP(beta_0) to enter Kotecky-Preiss basin
+\begin{scope}[xshift=7.1cm]
+  \foreach \ypos in {0.85, 1.70, 2.55, 3.40} {
+    \draw[twZincRule, very thin] (0.0, \ypos) -- (5.4, \ypos);
+  }
+  \draw[twZincInk, thin] (0.0, 0.0) -- (5.4, 0.0);
+  \draw[twZincInk, thin] (0.0, 0.0) -- (0.0, 3.40);
+  % X ticks: 0, 8, 16, 24, 32 -> x = 0.0, 1.35, 2.70, 4.05, 5.40
+  \foreach \lab/\xpos in {0/0.0, 8/1.35, 16/2.70, 24/4.05, 32/5.40} {
+    \draw[twZincInk, thin] (\xpos, 0.0) -- (\xpos, -0.07);
+    \node[twZincInk, anchor=north, font=\tiny] at (\xpos, -0.09) {\lab};
+  }
+  \node[twZincInk, anchor=north, font=\scriptsize] at (2.7, -0.40) {Initial Wilson coupling $\beta_0$};
+  % Y ticks: 0, 50, 100, 150, 200 -> y = 0.0, 0.85, 1.70, 2.55, 3.40
+  \foreach \lab/\ypos in {0/0.0, 50/0.85, 100/1.70, 150/2.55, 200/3.40} {
+    \draw[twZincInk, thin] (0.0, \ypos) -- (-0.07, \ypos);
+    \node[twZincInk, anchor=east, font=\tiny] at (-0.09, \ypos) {\lab};
+  }
+  \node[twZincInk, rotate=90, anchor=south, font=\scriptsize] at (-0.62, 1.70) {Steps $k_{\mathrm{KP}}(\beta_0)$ to mass-gap basin};
+  % D4 curve: (1,5), (2,10), (4,22), (8,45), (16,93), (32,188)
+  \draw[twBlue, very thick] (0.169, 0.085) -- (0.338, 0.170) -- (0.675, 0.374) -- (1.350, 0.765) -- (2.700, 1.581) -- (5.400, 3.196);
+  \foreach \px/\py in {0.169/0.085, 0.338/0.170, 0.675/0.374, 1.350/0.765, 2.700/1.581, 5.400/3.196} {\fill[twBlue] (\px,\py) circle (1.6pt);}
+  % Z4 curve: (1,4), (2,8), (4,15), (8,31), (16,63), (32,127)
+  \draw[twViolet, very thick, dashed] (0.169, 0.068) -- (0.338, 0.136) -- (0.675, 0.255) -- (1.350, 0.527) -- (2.700, 1.071) -- (5.400, 2.159);
+  \foreach \px/\py in {0.169/0.068, 0.338/0.136, 0.675/0.255, 1.350/0.527, 2.700/1.071, 5.400/2.159} {\fill[twViolet] (\px,\py) circle (1.6pt);}
+  % Endpoint annotations placed cleanly in open whitespace away from curves
+  \node[twBlue, anchor=east, font=\tiny\bfseries] at (5.18, 3.24) {$188$ ($\sim 6\beta_0$)};
+  \node[twViolet, anchor=east, font=\tiny\bfseries] at (5.36, 1.36) {$127$ ($\sim 4\beta_0$)};
+  % Legend top-left (completely clear of blue curve, which stays below y=2.12 for x<=3.58)
+  \fill[white, fill opacity=0.95] (0.12, 2.44) rectangle (3.58, 3.32);
+  \draw[twZincRule, thin] (0.12, 2.44) rectangle (3.58, 3.32);
+  \draw[twBlue, very thick] (0.22, 3.08) -- (0.56, 3.08);
+  \node[twZincInk, anchor=west, font=\tiny] at (0.60, 3.08) {$D_4$ Hurwitz ($r=n=2$)};
+  \draw[twViolet, very thick, dashed] (0.22, 2.68) -- (0.56, 2.68);
+  \node[twZincInk, anchor=west, font=\tiny] at (0.60, 2.68) {$\mathbb{Z}^4$ factor-$2$ ($r=n=4$)};
+  \node[twZincInk, anchor=south west, font=\scriptsize\bfseries] at (0.0, 3.48) {(b) $\SU(2)$ Wilson basin entry ($c_j \ge 0$)};
+\end{scope}
+\end{tikzpicture}
+\caption{Audited hierarchical decimation results across $\SU(2)$, $\SU(3)$, and Abelian $\Un(1)$. (a) Exact one-step heat-kernel coupling shift $\Delta\beta_{\mathrm{HK}}(\beta_0)$ converging monotonically to the Weyl-curvature theorem limits $N^2(r-1)/(12r)$ (dashed lines) while flat $\Un(1)$ freezes exponentially to zero. (b) Exact zero-cancellation Clebsch--Gordan Wilson trajectory steps $k_{\mathrm{KP}}(\beta_0)$ required to enter the Koteck{\'y}--Preiss mass-gap basin ($u_{1/2} < 0.00233$), preserving $c_j^{(k)} \ge 0$ at every step.}\label{fig:hurwitz-decimation}
+\end{figure}
+
+Figure~\ref{fig:hurwitz-decimation} and Table~\ref{tab:hurwitz-decimation} confirm Theorem~\ref{thm:hurwitz-decimation} numerically across $\SU(2)$, $\SU(3)$, and $\Un(1)$. For $\SU(2)$ at $\beta_0 = 64$, exact zero-cancellation Clebsch--Gordan squaring ($M = 111$ on $D_4$ and $M = 140$ on $\mathbb{Z}^4$, truncation tail $\le 2.78 \times 10^{-43}$) yields $\Delta\beta_{\mathrm{HK}} = 0.167102$ on $D_4$ (versus analytic limit $1/6 = 0.166667$) and $0.250327$ on $\mathbb{Z}^4$ (versus $1/4 = 0.250000$). Normalizing per logarithmic scale factor $\ln b$ shows that Hurwitz $(1+i)$ coarsening runs $33.5\%$ faster per scale decade at $\beta_0 = 64$ ($0.4822$ versus $0.3611$, approaching the exact asymptotic ratio $4/3 \approx 1.333\times$ of Theorem~\ref{thm:hurwitz-decimation}) because $b = \sqrt{2}$ lies closer to the infinitesimal Migdal--Kadanoff limit $2/3$. For $\SU(3)$ at $\beta_0 = 20$ ($48 \times 48$ Weyl quadrature, $p + q \le 18$), the measured shifts $0.382260$ ($D_4$) and $0.568048$ ($\mathbb{Z}^4$) track $3/8 = 0.375$ and $9/16 = 0.5625$ within $2\%$. In sharp contrast, the Abelian $\Un(1)$ control collapses from $8.27 \times 10^{-4}$ at $\beta_0 = 1$ to $1.71 \times 10^{-7}$ at $\beta_0 = 2$ and floating-point zero ($\le 1.4 \times 10^{-13}$) for $\beta_0 \ge 4$. Starting from bare $\SU(2)$ Wilson weights, every tested coupling $\beta_0 \in \{1, 2, 4, 8, 16, 32\}$ enters the Koteck{\'y}--Preiss mass-gap basin in $k_{\mathrm{KP}} = 5, 10, 22, 45, 93, 188$ Hurwitz steps on $D_4$ (and $4, 8, 15, 31, 63, 127$ steps on $\mathbb{Z}^4$), and mixed $(\beta_F, \beta_A)$ couplings up to $(0.0, 4.0)$ likewise enter strong coupling in at most $45$ Hurwitz steps with $\min c_j^{(k)} \ge 0$ everywhere.
+
+\begin{table}[htb]
+\centering
+\caption{Audited exact hierarchical decimation coupling shifts $\Delta\beta_{\mathrm{HK}}$ and bare-Wilson Koteck{\'y}--Preiss basin-entry counts across $\SU(2)$, $\SU(3)$, and the flat $\Un(1)$ control.}\label{tab:hurwitz-decimation}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}lrrrrrc@{}}
+\toprule
+Group and Lattice & Analytic $\Delta\beta_{\mathrm{HK}}(\infty)$ & Measured ($\beta_0 = 16$ / $20$) & Measured ($\beta_0 = 64$) & $\Delta\beta / \ln b$ & Wilson $k_{\mathrm{KP}}(32)$ & $\min c_j$ \\
+\midrule
+$\SU(2)$ $D_4$ ($r = n = 2$) & $1/6 = 0.166667$ & $0.168430$ ($\beta_0 = 16$) & $0.167102$ & $0.4822$ & $188$ steps & $\ge 0$ exact \\
+$\SU(2)$ $\mathbb{Z}^4$ ($r = n = 4$) & $1/4 = 0.250000$ & $0.251326$ ($\beta_0 = 16$) & $0.250327$ & $0.3611$ & $127$ steps & $\ge 0$ exact \\
+$\SU(3)$ $D_4$ ($r = n = 2$) & $3/8 = 0.375000$ & $0.382260$ ($\beta_0 = 20$) & -- & $1.1030$ & -- & $\ge 0$ \\
+$\SU(3)$ $\mathbb{Z}^4$ ($r = n = 4$) & $9/16 = 0.562500$ & $0.568048$ ($\beta_0 = 20$) & -- & $0.8195$ & -- & $\ge 0$ \\
+$\Un(1)$ $D_4$ (flat $S^1$ control) & $0$ (exact) & $1.71 \times 10^{-7}$ ($\beta_0 = 2$) & $|\Delta\beta| < 10^{-13}$ ($\beta_0 = 8$) & $0$ & Never (Coulomb) & $\ge 0$ exact \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier

@@ -1,0 +1,100 @@
+\section{Five-Dimensional Shamir Reflection Positivity and \texorpdfstring{$\Spin(7)$}{Spin(7)} Selection}\label{sec:spin7}
+
+Section~\ref{sec:hadamard} established that dividing a five-dimensional domain-wall fermion by a bosonic Pauli--Villars determinant obstructs dynamical reflection positivity. A natural question follows immediately: what survives if Pauli--Villars subtraction is omitted and mirror modes are instead decoupled through strong four-dimensional boundary interactions, as in symmetric mass generation proposals~\cite{wang2020,tong2022}? We answer this question sharply across three distinct ingredients on $\mathbb{Z}^4$: unsubtracted five-dimensional Shamir domain-wall fermions~\cite{shamir1993,furman1995}, standard Brower--Neff--Orginos M\"obius domain-wall fermions~\cite{brower2017}, and $\Spin(7)$ Majorana Yukawa couplings localized on the mirror wall.
+
+\subsection{Shamir Link Reflection Positivity Versus M\"obius Asymmetry}
+
+Let $D_W$ denote the four-dimensional $\mathbb{Z}^4$ Wilson--Dirac operator in a $\Theta_{\mathrm{link}}$-symmetric gauge background, so that
+\[
+\Gamma_L D_W^\dagger \Gamma_L = D_W,
+\qquad
+\Gamma_L^2 = I,
+\qquad
+\Gamma_L^\dagger = \Gamma_L,
+\qquad
+\Gamma_L \gamma_5 = -\gamma_5 \Gamma_L,
+\]
+where $\Gamma_L = \gamma_0 R_{\mathrm{link}}$ acts on the four-dimensional space-time indices. Standard Brower--Neff--Orginos M\"obius domain-wall fermions~\cite{brower2017} place a four-dimensional Wilson operator $b_5 D_W + 1$ on each fifth-dimensional slice $s \in \{0, \dots, L_5 - 1\}$ and couple adjacent slices $s \to s \pm 1$ through the operators
+\[
+D_- P_L = \bigl(c_5 D_W - 1\bigr) P_L,
+\qquad
+D_- P_R = \bigl(c_5 D_W - 1\bigr) P_R,
+\]
+with $P_{R,L} = \frac{1}{2}(I \pm \gamma_5)$. Shamir's original action corresponds to $b_5 = 1$ and $c_5 = 0$, whereas generic M\"obius kernels take $c_5 \ne 0$ to improve the approximation to $\sgn(H_T)$ at smaller $L_5$.
+
+\needspace{5\baselineskip}
+\begin{theorem}[Shamir Link Positivity Versus M\"obius Asymmetry and $\Spin(7)$ Selection]\label{thm:spin7-rp}
+Let $\Gamma_L$, $\gamma_5$, and $D_W$ satisfy the link-reflection relations above, and in the chiral Euclidean basis let $C = \gamma_0 \gamma_2$ satisfy $C^T = -C$, $C^\dagger C = I$, $C \gamma_5 = \gamma_5 C$, and $\gamma_0 C^\dagger \gamma_0 = -C^\dagger$.
+\begin{enumerate}
+\item \emph{Five-dimensional Shamir link reflection symmetry.} At $c_5 = 0$, the off-diagonal fifth-dimensional hopping blocks $-P_L$ and $-P_R$ satisfy
+\[
+\Gamma_L P_L^\dagger \Gamma_L = P_R,
+\qquad
+\Gamma_L P_R^\dagger \Gamma_L = P_L,
+\]
+so the full unsubtracted five-dimensional Shamir operator satisfies $\Gamma_L D_{5D}^\dagger \Gamma_L = D_{5D}$ at every $M_0$ and every $L_5$.
+\item \emph{Standard M\"obius $c_5 \ne 0$ asymmetry obstruction.} For any real $c_5 \ne 0$ and any $D_W$ with $[D_W, \gamma_5] \ne 0$, the M\"obius off-diagonal hopping block $c_5 D_W P_R$ transforms under link reflection as
+\[
+\Gamma_L \bigl(c_5 D_W P_R\bigr)^\dagger \Gamma_L = c_5 P_L D_W \ne c_5 D_W P_L.
+\]
+Thus standard M\"obius domain-wall fermions break exact link reflection symmetry $\Gamma_L D_{5D}^\dagger \Gamma_L = D_{5D}$ whenever $c_5 \ne 0$.
+\item \emph{$\Spin(7)$ Nambu--Gorkov Majorana Yukawa parity selection rule.} Couple a scalar field $\phi(t)$ to the mirror-wall fermion block in the Nambu--Gorkov basis $\Psi = (\psi, \bar\psi^T)^T$ via off-diagonal Majorana blocks
+\[
+A_{11}(t) = 2 \alpha \phi(t)\, C P_R,
+\qquad
+A_{22}(t) = 2 \beta \phi(t)^*\, P_L C^\dagger.
+\]
+Exact Nambu--Gorkov link reflection symmetry holds if and only if
+\[
+\alpha\, \phi(\theta t) = -\beta^*\, \phi(t)
+\]
+for all $t$ (which automatically forces $|\alpha| = |\beta|$ whenever $\phi \not\equiv 0$). In particular, for real Yukawa coupling $\alpha = \beta = y \in \mathbb{R} \setminus \{0\}$ (Case~A, attractive four-fermion channel), link reflection symmetry forces odd scalar reflection $\phi(\theta t) = -\phi(t)$, which violates cross-cut scalar kinetic reflection positivity via $\det\!\begin{pmatrix} 1 & 1 \\ 1 & e^{-2} \end{pmatrix} = e^{-2} - 1 < 0$. For purely imaginary Yukawa coupling $\alpha = \beta = i y$ with $y \in \mathbb{R} \setminus \{0\}$ (Case~B, repulsive four-fermion channel), link reflection symmetry forces even scalar reflection $\phi(\theta t) = +\phi(t)$, which is directly compatible with a propagating reflection-positive scalar kinetic term.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because $\Gamma_L \gamma_5 = -\gamma_5 \Gamma_L$ and $\Gamma_L^2 = I$, conjugating $P_L = \frac{1}{2}(I - \gamma_5)$ by $\Gamma_L$ flips the sign of $\gamma_5$ and maps $P_L$ to $P_R$ (and vice versa), establishing Part~(1). For Part~(2), taking the adjoint reverses operator order:
+\[
+\Gamma_L (c_5 D_W P_R)^\dagger \Gamma_L = c_5 (\Gamma_L P_R \Gamma_L)(\Gamma_L D_W^\dagger \Gamma_L) = c_5 P_L D_W.
+\]
+Equality with $c_5 D_W P_L$ for $c_5 \ne 0$ would force $P_L D_W = D_W P_L$, contradicting $[D_W, \gamma_5] \ne 0$. For Part~(3), using the chiral Euclidean identities $\gamma_0 C^\dagger \gamma_0 = -C^\dagger$, $\gamma_0 C \gamma_0 = -C$, $\gamma_0 P_R \gamma_0 = P_L$, and $\gamma_0 P_L \gamma_0 = P_R$, conjugating the adjoints of the mirror-wall blocks yields
+\[
+\gamma_0 A_{11}(\theta t)^\dagger \gamma_0 = -2 \alpha^* \phi(\theta t)^*\, P_L C^\dagger,
+\qquad
+\gamma_0 A_{22}(t)^\dagger \gamma_0 = -2 \beta^* \phi(t)\, C P_R.
+\]
+Matching $\gamma_0 A_{11}(\theta t)^\dagger \gamma_0 = A_{22}(t)$ and $\gamma_0 A_{22}(t)^\dagger \gamma_0 = A_{11}(\theta t)$ for all $t$ therefore holds if and only if $\alpha \phi(\theta t) = -\beta^* \phi(t)$ for all $t$ (applying $\theta^2 = \mathrm{id}$ forces $|\alpha| = |\beta|$ whenever $\phi \not\equiv 0$). Substituting $\alpha = \beta = y \in \mathbb{R} \setminus \{0\}$ gives $\phi(\theta t) = -\phi(t)$, which flips the sign of the cross-cut scalar hopping term and yields a $2 \times 2$ reflection matrix on $\phi \in \{0, 1\}$ with determinant $e^{-2} - 1 < 0$. Substituting $\alpha = \beta = i y$ yields $-\beta^* = +i y = \alpha$, forcing $\phi(\theta t) = +\phi(t)$. All three parts are machine-checked in Lean~4.
+\end{proof}
+
+Notice the direct algebraic sharpness of Part~(3): the relative minus sign between Case~A and Case~B is forced entirely by the Euclidean Clifford identity $\gamma_0 C^\dagger \gamma_0 = -C^\dagger$ and cannot be removed by field redefinitions that preserve the free kinetic term. Case~A remains reflection positive only when $\phi$ is an ultra-local, non-propagating auxiliary Hubbard--Stratonovich field whose single-site potential $V(\phi)$ is even under $\phi \mapsto -\phi$, whereas Case~B supports a dynamical propagating scalar field with standard reflection-positive hopping across the cut.
+
+\subsection{Numerical Verification of Five-Dimensional and \texorpdfstring{$\Spin(7)$}{Spin(7)} Kernels}
+
+We verify every branch of Theorem~\ref{thm:spin7-rp} on two complementary systems (Table~\ref{tab:spin7}). First, in momentum space on $\mathbb{Z}^4$ and $D_4^{\mathrm{root}}$ at $T_{\mathrm{FFT}} = 64$ (Hankel depth $5$), $L_5 = 6$, and $M_0 = 1.40$, the unsubtracted five-dimensional Shamir propagator passes exact Link-RP ($\lambda_{\min} \ge -3 \times 10^{-16}$) at both $\mathbf{p} = \mathbf{0}$ and $\mathbf{p} = (\pi/4)^3$, while $D_4^{\mathrm{root}}$ Shamir fails Site-RP ($\lambda_{\min} = -0.2587$ at $\mathbf{p} = \mathbf{0}$, $-0.0723$ at $(\pi/4)^3$). The standard M\"obius operator at $b_5 = 1.5, c_5 = 0.5$ breaks $\Gamma_L$-Hermiticity with depth-$5$ propagator Hankel Frobenius residual $\max(\|M_{\mathrm{link}}(G) - M_{\mathrm{link}}(G)^\dagger\|_F, \|M_{\mathrm{site}}(G) - M_{\mathrm{site}}(G)^\dagger\|_F) = 0.4720$ at $\mathbf{p} = \mathbf{0}$ ($0.2262$ at $(\pi/4)^3$) and drives the minimum eigenvalue of the Hermitianized part $\frac{1}{2}(K_+ + K_+^\dagger)$ to $-0.0342 < 0$. Subtracting boundary Pauli--Villars propagators immediately drives the boundary Link-RP Hankel eigenvalue negative ($-0.0997$ at $\mathbf{p} = \mathbf{0}$, $-0.0397$ at $(\pi/4)^3$).
+
+Second, on a temporal--fifth-dimensional $\mathbb{Z}^4$ slab of length $T = 6$ and depth $L_5 = 4$ at spatial momentum $\mathbf{p} = \mathbf{0}$ (spatial volume $1^3$, a $1+1$-dimensional $(t, s)$ slice giving a $192 \times 192$ Nambu--Gorkov matrix) with a single-flavor complex scalar $\phi(t)$ testing the Dirac and Majorana spinor structure on mirror slice $s = L_5 - 1$ rather than an eight-component $\Spin(7)$ multiplet, we audit single-background propagator positivity and exact $4 \times 4$ multi-configuration Pfaffian and determinant reflection kernels over four $\Theta$-paired scalar histories. Both Case~A (real $y$, odd $\phi$) and Case~B (imaginary $i y$, even $\phi$) achieve exact zero $\Theta$-symmetry error, non-negative Nambu--Gorkov reflection matrices ($\lambda_{\min} \ge -3 \times 10^{-16}$), strong mirror-wall suppression (in Case~B, physical wall norm $0.6523$ versus mirror wall norm $0.1406$, a $4.64\times$ ratio), and strictly positive-definite $4 \times 4$ Pfaffian ($\ge +0.0924$) and determinant ($\ge +0.1990$) reflection kernels with Hermiticity errors $\le 10^{-12}$. By contrast, the negative control pairing real $y$ with constant $\phi$ violates $\Theta$-symmetry with Frobenius error $19.60$ and produces $\lambda_{\min}(M_{\mathrm{NG}}) = -1.143$.
+
+\begin{table}[htb]
+\centering
+\caption{Verification of Theorem~\ref{thm:spin7-rp}: five-dimensional Shamir versus standard M\"obius ($b_5 = 1.5, c_5 = 0.5$, with $\mathrm{H}(K_+) = \frac{1}{2}(K_+ + K_+^\dagger)$) and boundary Pauli--Villars subtraction at $T_{\mathrm{FFT}} = 64$ (depth $5$), $L_5 = 6, M_0 = 1.40$ (top), followed by exact $192 \times 192$ ($T = 6, L_5 = 4, \mathbf{p} = \mathbf{0}$) Nambu--Gorkov mirror-wall Majorana Yukawa single-background and $4 \times 4$ Pfaffian/determinant kernel audits (bottom).}\label{tab:spin7}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+System / Configuration & $\Theta$-Err. / Herm. & $\lambda_{\min}(M_{\mathrm{link}})$ & $\lambda_{\min}(\Pf\text{ kern.})$ & $\lambda_{\min}(\det\text{ kern.})$ & Status \\
+\midrule
+5D Shamir ($c_5 = 0$, $\mathbf{p} = \mathbf{0}$) & $\le 2.49 \times 10^{-14}$ & $-2.83 \times 10^{-16}$ & -- & -- & Exact Link-RP \\
+5D Shamir ($c_5 = 0$, $\mathbf{p} = (\pi/4)^3$) & $\le 2.77 \times 10^{-15}$ & $-9.16 \times 10^{-17}$ & -- & -- & Exact Link-RP \\
+5D M\"obius ($b_5 = 1.5, c_5 = 0.5$, $\mathbf{p} = \mathbf{0}$) & $0.4720$ & $-3.42 \times 10^{-2}$ ($\mathrm{H}(K_+)$) & -- & -- & Breaks $\Theta$-sym. \\
+Boundary PV-subtracted ($\mathbf{p} = \mathbf{0}$) & $\le 1.48 \times 10^{-14}$ & $-9.97 \times 10^{-2}$ & -- & -- & Violates Link-RP \\
+\midrule
+$\Spin(7)$ Case~A ($y \in \mathbb{R}$, $\phi(\theta t) = -\phi(t)$) & $0.00$ & $-2.50 \times 10^{-16}$ & $+0.3993$ & $+0.7069$ & Exact Link-RP (on-site $\phi$) \\
+$\Spin(7)$ Case~B ($i y$, $\phi(\theta t) = +\phi(t)$) & $0.00$ & $-7.07 \times 10^{-17}$ & $+0.09246$ & $+0.1990$ & Exact Link-RP (kinetic $\phi$) \\
+Negative control ($y \in \mathbb{R}$, constant $\phi$) & $19.60$ & $-1.143$ & N/A & N/A & Breaks $\Theta$-sym. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Theorem~\ref{thm:spin7-rp} identifies unsubtracted five-dimensional Shamir fermions with reflection-compatible mirror couplings as a genuine finite-spacing reflection-positive architecture on $\mathbb{Z}^4$, while remaining strictly honest about what it does not establish: omitting Pauli--Villars subtraction leaves $(L_5 - 1)$ heavy bulk Dirac flavors inducing an $O(L_5)$ additive bare-gauge-coupling shift $\beta(L_5)$ that must be tuned as $L_5$ grows, and finite-volume reflection positivity neither proves that the mirror sector develops a nonperturbative symmetric mass gap in the infinite-volume continuum limit~\cite{golterman2024} nor resolves the Monte Carlo sign problem for complex chiral representations.
+
+\FloatBarrier

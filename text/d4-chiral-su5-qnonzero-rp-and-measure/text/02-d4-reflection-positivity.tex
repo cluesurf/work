@@ -1,0 +1,170 @@
+\section{Crystallographic Obstructions to Reflection Positivity on \texorpdfstring{$D_4$}{D4}}\label{sec:d4-rp}
+
+The four-dimensional $D_4$ root lattice~\cite{celmaster1982,conway1999} consists of all integer vectors $x \in \mathbb{Z}^4$ with even coordinate sum $\sum_{\mu=0}^3 x_\mu \in 2\mathbb{Z}$. Its $24$ nearest neighbors are the roots $\Phi(D_4) = \{\pm e_\mu \pm e_\nu : 0 \le \mu < \nu \le 3\}$, whose symmetry group $W(F_4)$ of order $1{,}152$ removes the leading $O(a^2)$ rotational anisotropy present on the hypercubic lattice $\mathbb{Z}^4$. Because every root has $|r_0| \le 1$, nearest-neighbor $D_4$ couplings connect only adjacent time slices, raising the question whether $D_4$ admits Osterwalder--Seiler reflection positivity~\cite{osterwalder1978,menotti1987} for lattice fermions at finite lattice spacing. We prove that the answer is negative for both link reflection and site reflection, for an elementary crystallographic and spectral reason.
+
+\subsection{Hyperplane Classification and the Diagonal-Hopping Ghost Pole}
+
+A Euclidean reflection across a hyperplane $H_{n,c} = \{x \in \mathbb{R}^4 : n \cdot x = c\}$ with primitive normal $n \in \mathbb{Z}^4 \setminus \{0\}$ acts by
+\[
+\theta_{n,c}(x) = x - \frac{2(n \cdot x - c)}{\|n\|^2}\, n.
+\]
+Such a reflection is a \emph{site reflection} of a lattice $\Lambda$ if $\theta_{n,c}(\Lambda) = \Lambda$ and $H_{n,c} \cap \Lambda \ne \emptyset$, and a \emph{link reflection} if $\theta_{n,c}(\Lambda) = \Lambda$ and $H_{n,c} \cap \Lambda = \emptyset$. For any finite-spacing lattice Dirac operator $D(p_0, \mathbf{p}) = b(p_0, \mathbf{p}) I + i \sum_{\mu=0}^3 \gamma_\mu s_\mu(p_0, \mathbf{p})$ with temporal dispersion polynomial
+\[
+\bigl|D(p_0, \mathbf{p})\bigr|^2 = b(p_0, \mathbf{p})^2 + \sum_{\mu=0}^3 s_\mu(p_0, \mathbf{p})^2 = a_2(\mathbf{p}) \cos^2 p_0 + a_1(\mathbf{p}) \cos p_0 + a_0(\mathbf{p}),
+\]
+Osterwalder--Seiler reflection positivity requires the transfer operator to avoid negative-norm ghost poles in the complex $p_0$ plane. On $\mathbb{Z}^4$ at $r_W = 1$, $b_{\mathbb{Z}^4}(p_0, \mathbf{p}) = 1 - \cos p_0 + B(\mathbf{p})$ and $s_0 = \sin p_0$, so the $\cos^2 p_0$ terms cancel identically: $a_2^{\mathbb{Z}^4}(\mathbf{p}) \equiv 0$, leaving a single linear pole in $\cos p_0$. On $D_4$, however, the six temporal roots $(1, \pm e_j)$ ($j \in \{1, 2, 3\}$) multiply $\cos p_0$ and $\sin p_0$ by the spatial cosine sum $C_1(\mathbf{p}) = \frac{1}{3}(\cos p_1 + \cos p_2 + \cos p_3)$, yielding
+\[
+b_{D_4}(p_0, \mathbf{p}) = r_W \Bigl(2 - C_1(\mathbf{p}) \cos p_0 - \frac{1}{3} C_2(\mathbf{p})\Bigr) + m,
+\qquad
+s_{D_4, 0}(p_0, \mathbf{p}) = C_1(\mathbf{p}) \sin p_0,
+\]
+and spatial components $s_{D_4, j}(p_0, \mathbf{p}) = \frac{1}{3} \sin p_j (\cos p_0 + \sum_{k \ne j} \cos p_k)$, where $C_2(\mathbf{p}) = \cos p_1 \cos p_2 + \cos p_1 \cos p_3 + \cos p_2 \cos p_3$.
+
+\needspace{5\baselineskip}
+\begin{theorem}[No-Link-Reflection and Ghost Pole on $D_4$]\label{thm:d4-rp}
+For the four-dimensional $D_4$ root lattice and its Wilson--Dirac operator $D_{W,D_4}$ with Wilson parameter $r_W \ge 1$ and bare mass $m = -M_0$, the following exact statements hold:
+\begin{enumerate}
+\item \emph{Zero link-reflection hyperplanes across $W(F_4)$.} Across all $24$ primitive reflection normals of $W(F_4)$ ($4$ coordinate axes $e_\mu$, $12$ positive $D_4$ roots $e_\mu \pm e_\nu$, and $8$ body diagonals $(1, \pm 1, \pm 1, \pm 1)$), every reflection hyperplane $H_{n,c}$ that maps the origin into $D_4$ intersects $D_4$ in at least one lattice site. Consequently, in the normal-period shift range $c \in [0, \|n\|^2)$, $D_4$ admits $44$ site-reflection hyperplanes ($24$ lattice-translation orbits) and $0$ link-reflection hyperplanes, whereas $\mathbb{Z}^4$ admits $28$ site-reflection hyperplanes ($16$ translation orbits) and $4$ coordinate link-reflection hyperplanes $x_\mu = \tfrac{1}{2}$.
+\item \emph{Strictly positive quadratic dispersion coefficient.} For every spatial momentum $\mathbf{p} \in \mathbb{R}^3$, the $\cos^2 p_0$ coefficient of $|D_{W,D_4}(p_0, \mathbf{p})|^2$ equals
+\[
+a_2^{D_4}(\mathbf{p}) = (r_W^2 - 1)\, C_1(\mathbf{p})^2 + \frac{1}{9} \sum_{j=1}^3 \sin^2 p_j,
+\]
+whereas $a_2^{\mathbb{Z}^4}(\mathbf{p}) \equiv 0$ at $r_W = 1$. On $D_4^{\mathrm{root}}$ ($r_W = 1$), $a_2^{D_4}(\mathbf{p}) > 0$ whenever $\sin p_j \ne 0$ for any $j \in \{1,2,3\}$. On $D_4^{\mathrm{proj}}$ ($r_W = \sqrt{2}$), $a_2^{D_4}(\mathbf{p}) > 0$ strictly for every $\mathbf{p} \in \mathbb{R}^3$.
+\item \emph{Exact ultraviolet ghost pole at $\cosh E_2 = 3$.} For $D_4^{\mathrm{proj}}$ at $r_W = \sqrt{2}$, $m = 0$, and $\mathbf{p} = \mathbf{0}$, the denominator factors identically as
+\[
+\bigl|D_{W,D_4^{\mathrm{proj}}}(p_0, \mathbf{0})\bigr|^2 = (\cos p_0 - 1)(\cos p_0 - 3),
+\]
+producing a physical massless pole at $E_1 = 0$ ($\cos p_0 = 1$) alongside a second ultraviolet ghost pole at $\cosh E_2 = 3$ ($E_2 = \operatorname{arccosh} 3 \approx 1.7627$) with opposite residue sign.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In Part~(1), reflection $\theta_{n,c}(0) = (2c/\|n\|^2) n \in D_4$ forces $2c/\|n\|^2 = k \in \mathbb{Z}$ for each of the three $W(F_4)$ orbits. For coordinate normals ($\|n\|^2 = 1$), even parity of $k e_\mu \in D_4$ forces $k = 2m$, so $c = m$ and $m e_\mu + m e_\nu \in D_4 \cap H_{n,c}$ (with $\nu \ne \mu$). For root normals ($\|n\|^2 = 2$), $c = k \in \mathbb{Z}$, and the integer vector with $x_\mu = k$, $x_\nu = 0$, and one spectator coordinate equal to $k \bmod 2$ lies in $D_4 \cap H_{n,c}$. For body diagonals ($\|n\|^2 = 4$), $c = 2k$ and $(k, \pm k, 0, 0) \in D_4 \cap H_{n,c}$. By contrast, on $\mathbb{Z}^4$ the hyperplane $x_\mu = \frac{1}{2}$ preserves $\mathbb{Z}^4$ and contains no integer point. In Part~(2), expanding $b_{D_4}^2 + \sum_{\mu=0}^3 s_{D_4,\mu}^2$ and substituting $\sin^2 p_0 = 1 - \cos^2 p_0$ yields the exact coefficient $a_2^{D_4}(\mathbf{p})$ above. At $r_W = \sqrt{2}$, vanishing of $a_2^{D_4}(\mathbf{p})$ would require $\sin p_j = 0$ for all $j$ (forcing $\cos p_j \in \{\pm 1\}$) together with $\cos p_1 + \cos p_2 + \cos p_3 = 0$, which is impossible because the sum of three odd integers is odd. Setting $r_W = \sqrt{2}$, $m = 0$, and $\mathbf{p} = \mathbf{0}$ gives $C_1 = 1$, $C_2 = 3$, $b = \sqrt{2}(1 - \cos p_0)$, and $s_0 = \sin p_0$, so $b^2 + s_0^2 = 2(1 - \cos p_0)^2 + (1 - \cos^2 p_0) = (\cos p_0 - 1)(\cos p_0 - 3)$. The exhaustive $24$-normal no-link-reflection proof, the $a_2^{D_4}(\mathbf{p})$ positivity bounds, and the $(\cos p_0 - 1)(\cos p_0 - 3)$ factorization are machine-checked in Lean~4, while the explicit shift-range counts ($44$ versus $28 + 4$) are verified by exhaustive finite enumeration in Rust.
+\end{proof}
+
+\subsection{Exact \texorpdfstring{$T = 128$}{T = 128} Fourier Hankel Spectrum and Curved \texorpdfstring{$\mathbb{Z}^4$}{Z4} Background Control}
+
+To quantify the spectral impact of Theorem~\ref{thm:d4-rp}, we evaluate the exact thermodynamic-time ($T_{\mathrm{FFT}} = 128$, antiperiodic temporal frequencies $p_0 = (2m+1)\pi/T_{\mathrm{FFT}}$) Hankel Link-RP matrix $M_{\mathrm{link}}(t, t') = G(t + t' + 1)\gamma_0$ and Site-RP matrix $M_{\mathrm{site}}(t, t') = G(t + t' + 2)\gamma_0$ ($t, t' \in \{0, \dots, 7\}$) across $M_0 \in \{-0.20, 0.50, 1.00, 1.40, 1.50\}$ and six spatial momenta on $\mathbb{Z}^4$, $D_4^{\mathrm{root}}$, and $D_4^{\mathrm{proj}}$ for both Wilson and Neuberger overlap Dirac operators~\cite{neuberger1998} (Table~\ref{tab:d4-rp} and Figure~\ref{fig:d4-rp}). The factorization identity of Part~(3) holds across $64$ discrete $p_0$ values to $\le 3.6 \times 10^{-15}$.
+
+\begin{table}[htb]
+\centering
+\caption{Exact $T = 128$ APBC Hankel minimum eigenvalues (depth $8$, Hermiticity error $\le 2.0 \times 10^{-13}$) comparing $\mathbb{Z}^4$, $D_4^{\mathrm{root}}$ ($r_W = 1$), and $D_4^{\mathrm{proj}}$ ($r_W = \sqrt{2}$) for free Wilson and Dirac overlap propagators across positive bare mass ($M_0 = -0.20$) and the topological mass window ($M_0 \in \{0.50, 1.00, 1.40, 1.50\}$). Entries of magnitude $\le 10^{-14}$ are numerically zero.}\label{tab:d4-rp}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}clrrrrrrr@{}}
+\toprule
+$M_0$ & $\mathbf{p}$ & $\mathbb{Z}^4$ Wil. Link & $\mathbb{Z}^4$ Ov. Link & $\mathbb{Z}^4$ Ov. Site & $D_4^{\mathrm{root}}$ Wil. Site & $D_4^{\mathrm{proj}}$ Wil. Site & $D_4^{\mathrm{root}}$ Ov. Site & $D_4^{\mathrm{proj}}$ Ov. Site \\
+\midrule
+$-0.20$ & $(0,0,0)$ & $-8.19 \times 10^{-17}$ & $+1.28 \times 10^{-12}$ & $+2.33 \times 10^{-13}$ & $-1.79 \times 10^{-16}$ & $-1.67 \times 10^{-2}$ & $+2.33 \times 10^{-13}$ & $+1.48 \times 10^{-14}$ \\
+$-0.20$ & $(\pi/4)^3$ & $-2.41 \times 10^{-17}$ & $+1.55 \times 10^{-16}$ & $-1.13 \times 10^{-17}$ & $-7.24 \times 10^{-4}$ & $-3.19 \times 10^{-3}$ & $-1.71 \times 10^{-17}$ & $-1.56 \times 10^{-17}$ \\
+$+0.50$ & $(0,0,0)$ & $-9.02 \times 10^{-17}$ & $+1.78 \times 10^{-14}$ & $+2.21 \times 10^{-15}$ & $-2.07 \times 10^{-16}$ & $-4.44 \times 10^{-2}$ & $+2.12 \times 10^{-15}$ & $-5.40 \times 10^{-3}$ \\
+$+0.50$ & $(\pi/4)^3$ & $-4.16 \times 10^{-17}$ & $+6.24 \times 10^{-16}$ & $+2.27 \times 10^{-16}$ & $-2.95 \times 10^{-3}$ & $-8.86 \times 10^{-3}$ & $-4.65 \times 10^{-4}$ & $-1.40 \times 10^{-3}$ \\
+$+1.00$ & $(0,0,0)$ & $-5.81 \times 10^{-17}$ & $-1.44 \times 10^{-15}$ & $-1.44 \times 10^{-15}$ & $-1.06 \times 10^{-16}$ & $-7.72 \times 10^{-2}$ & $-1.61 \times 10^{-15}$ & $-1.25 \times 10^{-2}$ \\
+$+1.40$ & $(0,0,0)$ & $-3.33 \times 10^{-16}$ & $+1.65 \times 10^{-14}$ & $-4.04 \times 10^{-3}$ & $-4.76 \times 10^{-1}$ & $-1.43 \times 10^{-1}$ & $-4.04 \times 10^{-3}$ & $-4.35 \times 10^{-3}$ \\
+$+1.50$ & $(0,0,0)$ & $-1.11 \times 10^{-16}$ & $+3.34 \times 10^{-13}$ & $-8.44 \times 10^{-3}$ & $-6.67 \times 10^{-1}$ & $-1.70 \times 10^{-1}$ & $-8.44 \times 10^{-3}$ & $-2.84 \times 10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[scale=0.94]
+  % Panel A (left): x in [0, 5.5] maps M_0 in [-0.5, 1.5] -> x = (M_0 + 0.5) * 2.75
+  % Exact grid xstep=1.375 aligns strictly with ticks: 0.0:-0.5, 1.375:0.0, 2.75:0.5, 4.125:1.0, 5.5:1.5
+  % Data x: M0=-0.2:0.825, 0.5:2.750, 1.0:4.125, 1.4:5.225, 1.5:5.500
+  % y in [0, 3.0] maps val in [-0.20, +0.04], ystep=0.5 -> y = 2.5 + 12.5 * val
+  \begin{scope}[xshift=0cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.375, ystep=0.5] (5.5,3.0);
+    \draw[twZincInk, semithick] (0,2.5) -- (5.5,2.5);
+    \draw[twZincInk, thick] (0,0) rectangle (5.5,3.0);
+    \draw[twZinc, dashed, semithick] (4.125,0) -- (4.125,3.0);
+    \node[font=\tiny, twZinc, anchor=west] at (4.19,2.80) {$M_0 = 1$};
+
+    % Z^4 Overlap Link-RP: strictly >= 0 everywhere (drawn with +0.002 baseline offset for visibility)
+    \draw[twEmerald, very thick] (0.825,2.525) -- (2.750,2.525) -- (4.125,2.525) -- (5.225,2.525) -- (5.500,2.525);
+    \foreach \x/\y in {0.825/2.525, 2.750/2.525, 4.125/2.525, 5.225/2.525, 5.500/2.525}
+      \fill[twEmerald] (\x,\y) circle (1.7pt);
+
+    % Z^4 Overlap Site-RP at p=0: 0 for M0 <= 1, -0.00404 at 1.4 (y=2.45), -0.00844 at 1.5 (y=2.39)
+    \draw[twBlue, very thick] (0.825,2.50) -- (2.750,2.50) -- (4.125,2.50) -- (5.225,2.45) -- (5.500,2.39);
+    \foreach \x/\y in {0.825/2.50, 2.750/2.50, 4.125/2.50, 5.225/2.45, 5.500/2.39}
+      \fill[twBlue] (\x,\y) circle (1.7pt);
+
+    % D4^proj Wilson Site at p=0: -0.0167 (2.29), -0.0444 (1.945), -0.0772 (1.535), -0.1429 (0.714), -0.1698 (0.377)
+    \draw[twPink, very thick] (0.825,2.29) -- (2.750,1.945) -- (4.125,1.535) -- (5.225,0.714) -- (5.500,0.377);
+    \foreach \x/\y in {0.825/2.29, 2.750/1.945, 4.125/1.535, 5.225/0.714, 5.500/0.377}
+      \fill[twPink] (\x,\y) circle (1.7pt);
+
+    % D4^proj Overlap Site at p=0 (violet dashed): 0 at -0.2, -0.0054 at 0.5, -0.0125 at 1.0, -0.00435 at 1.4, -0.00284 at 1.5
+    \draw[twViolet, very thick, densely dashed] (0.825,2.50) -- (2.750,2.43) -- (4.125,2.34) -- (5.225,2.44) -- (5.500,2.46);
+    \foreach \x/\y in {0.825/2.50, 2.750/2.43, 4.125/2.34, 5.225/2.44, 5.500/2.46}
+      \fill[twViolet] (\x,\y) circle (1.7pt);
+
+    \foreach \y/\lbl in {0.0/$-0.20$, 0.5/$-0.16$, 1.0/$-0.12$, 1.5/$-0.08$, 2.0/$-0.04$, 2.5/$0.00$, 3.0/$+0.04$} {
+      \draw[twZincInk] (0,\y) -- (-0.08,\y);
+      \node[font=\scriptsize, anchor=east, twZincInk] at (-0.10,\y) {\lbl};
+    }
+    \foreach \x/\lbl in {0.0/$-0.5$, 1.375/$0.0$, 2.750/$0.5$, 4.125/$1.0$, 5.500/$1.5$} {
+      \draw[twZincInk] (\x,0) -- (\x,-0.08);
+      \node[font=\scriptsize, anchor=north, twZincInk] at (\x,-0.10) {\lbl};
+    }
+    \node[font=\scriptsize\bfseries, twZincInk] at (2.75,-0.64) {Mass parameter $M_0 = -m$};
+    \node[font=\scriptsize\bfseries, twZincInk, rotate=90] at (-1.04,1.50) {$\lambda_{\min}(M_{\mathrm{Hankel}})$};
+    \node[font=\scriptsize\bfseries, twZincInk] at (2.75,3.26) {(a) Free 4D Hankel Positivity ($\mathbf{p} = \mathbf{0}$)};
+
+    \fill[white, fill opacity=0.95] (0.14,0.12) rectangle (3.32,1.38);
+    \draw[twZincRule] (0.14,0.12) rectangle (3.32,1.38);
+    \draw[twEmerald, very thick] (0.24,1.20) -- (0.60,1.20);
+    \node[font=\tiny, anchor=west, twZincInk] at (0.66,1.20) {$\mathbb{Z}^4$ Ov. Link ($\ge 0$)};
+    \draw[twBlue, very thick] (0.24,0.90) -- (0.60,0.90);
+    \node[font=\tiny, anchor=west, twZincInk] at (0.66,0.90) {$\mathbb{Z}^4$ Ov. Site ($M_0 > 1$)};
+    \draw[twViolet, very thick, densely dashed] (0.24,0.60) -- (0.60,0.60);
+    \node[font=\tiny, anchor=west, twZincInk] at (0.66,0.60) {$D_4^{\mathrm{proj}}$ Ov. Site};
+    \draw[twPink, very thick] (0.24,0.30) -- (0.60,0.30);
+    \node[font=\tiny, anchor=west, twZincInk] at (0.66,0.30) {$D_4^{\mathrm{proj}}$ Wil. Site};
+  \end{scope}
+
+  % Panel B (right): Dispersion |D_W(p_0, 0)|^2 vs u = cos(p_0) in [-1, 4]
+  \begin{scope}[xshift=7.2cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.1, ystep=0.6] (5.5,3.0);
+    \draw[twZincInk, semithick] (0,0.6) -- (5.5,0.6);
+    \draw[twZincInk, thick] (0,0) rectangle (5.5,3.0);
+
+    \draw[twBlue, very thick] (0.0,1.80) -- (2.2,0.60) -- (3.3,0.00);
+    \draw[twPink, very thick, smooth] plot coordinates {
+      (0.0,3.00) (0.55,2.175) (1.1,1.50) (1.65,0.975) (2.2,0.60) (2.75,0.375) (3.3,0.30) (3.85,0.375) (4.4,0.60) (4.95,0.975) (5.5,1.50)
+    };
+    \fill[twEmerald] (2.2,0.60) circle (2.4pt);
+    \draw[twEmerald, ->, >=Stealth, semithick] (1.72,0.28) -- (2.12,0.54);
+    \node[font=\tiny\bfseries, twEmerald, anchor=west] at (0.14,0.22) {Physical $E_1 = 0$};
+
+    \fill[twPink] (4.4,0.60) circle (2.4pt);
+    \draw[twPink, ->, >=Stealth, semithick] (4.12,1.32) -- (4.36,0.70);
+    \node[font=\tiny\bfseries, twPink, anchor=south] at (4.05,1.34) {Ghost $\cosh E_2 = 3$};
+
+    \foreach \y/\lbl in {0.0/$-2$, 0.6/$0$, 1.2/$2$, 1.8/$4$, 2.4/$6$, 3.0/$8$} {
+      \draw[twZincInk] (0,\y) -- (-0.08,\y);
+      \node[font=\scriptsize, anchor=east, twZincInk] at (-0.10,\y) {\lbl};
+    }
+    \foreach \x/\lbl in {0.0/$-1$, 1.1/$0$, 2.2/$1$, 3.3/$2$, 4.4/$3$, 5.5/$4$} {
+      \draw[twZincInk] (\x,0) -- (\x,-0.08);
+      \node[font=\scriptsize, anchor=north, twZincInk] at (\x,-0.10) {\lbl};
+    }
+    \node[font=\scriptsize\bfseries, twZincInk] at (2.75,-0.64) {$u = \cos p_0$ (analytic continuation $\cosh E$)};
+    \node[font=\scriptsize\bfseries, twZincInk, rotate=90] at (-0.78,1.50) {$|D_W(p_0,\mathbf{0})|^2$};
+    \node[font=\scriptsize\bfseries, twZincInk] at (2.75,3.26) {(b) $D_4^{\mathrm{proj}}$ Ghost Pole Factorization};
+
+    \fill[white, fill opacity=0.94] (2.14,2.24) rectangle (5.40,2.90);
+    \draw[twZincRule] (2.14,2.24) rectangle (5.40,2.90);
+    \draw[twBlue, very thick] (2.24,2.70) -- (2.60,2.70);
+    \node[font=\tiny, anchor=west, twZincInk] at (2.66,2.70) {$\mathbb{Z}^4$: $2(1-u)$ (linear)};
+    \draw[twPink, very thick] (2.24,2.42) -- (2.60,2.42);
+    \node[font=\tiny, anchor=west, twZincInk] at (2.66,2.42) {$D_4^{\mathrm{proj}}$: $(u-1)(u-3)$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Panel~(a): exact $T = 128$ Hankel minimum eigenvalues at $\mathbf{p} = \mathbf{0}$ versus $M_0$, contrasting exact Link-RP for free Dirac overlap on $\mathbb{Z}^4$ (drawn with a $+0.002$ visual baseline offset from $0$ for visibility) and the exact $M_0 = 1$ Site-RP threshold on $\mathbb{Z}^4$ against finite-spacing Site-RP failure on $D_4^{\mathrm{proj}}$ already at positive bare mass $M_0 = -0.20$ (Wilson) and $M_0 = +0.50$ (overlap). Panel~(b): analytic continuation of $|D_W(p_0, \mathbf{0})|^2$ at $m = 0$, contrasting the single linear pole on $\mathbb{Z}^4$ against the quadratic $(\cos p_0 - 1)(\cos p_0 - 3)$ factorization on $D_4^{\mathrm{proj}}$ placing a negative-norm ghost pole at $\cosh E_2 = 3$.}\label{fig:d4-rp}
+\end{figure}
+
+Three qualitative features emerge from Table~\ref{tab:d4-rp} and Figure~\ref{fig:d4-rp}. First, on $\mathbb{Z}^4$, the free Dirac overlap propagator passes Link-RP across every tested mass $M_0 \in [-0.20, 1.50]$ (consistent with Lu and Shao's result that free overlap Dirac fermions are reflection positive while free overlap Weyl fermions violate reflection positivity~\cite{lu2026}), whereas its Site-RP Hankel matrix crosses zero at the exact Menotti--Pelissetto Wilson threshold $b_0 = 1 - M_0 = 0$ ($M_0 = 1$)~\cite{menotti1987}. Second, on $D_4^{\mathrm{proj}}$ ($r_W = \sqrt{2}$), the ghost pole at $\cosh E_2 = 3$ produces $\lambda_{\min} = -1.67 \times 10^{-2}$ for Wilson fermions at $\mathbf{p} = \mathbf{0}$ and positive bare mass $m = +0.20$ and $\lambda_{\min} = -5.40 \times 10^{-3}$ for overlap fermions at $M_0 = +0.50$. On $D_4^{\mathrm{root}}$ ($r_W = 1$), the ghost enters at any non-zero spatial momentum such as $\mathbf{p} = (\pi/4)^3$, yielding $-7.24 \times 10^{-4}$ (Wilson, $M_0 = -0.20$) and $-4.65 \times 10^{-4}$ (overlap, $M_0 = +0.50$). Third, an independent curved-background control on a $4 \times 2^3$ $\mathbb{Z}^4$ torus with a nontrivial $\Theta_{\mathrm{link}}$-symmetric $\Un(1)$ gauge field confirms that fixed-background Dirac overlap propagators remain strictly Link-RP positive definite at $M_0 \in \{0.5, 1.0, 1.4\}$ ($\lambda_{\min}(M_{\mathrm{link}}) = +1.32 \times 10^{-2}, +1.10 \times 10^{-2}, +7.71 \times 10^{-3}$, $\lambda_{\min}(K_+) \ge +2.19 \times 10^{-2}$, $\Theta$-error $\le 1.2 \times 10^{-13}$), while unsubtracted five-dimensional Shamir propagators ($L_5 = 2, 4$) remain positive semidefinite to $5 \times 10^{-17}$. Thus the failure established next in Section~\ref{sec:hadamard} arises specifically from dynamical gauge integration over a Pauli--Villars quotient rather than from fixed curved gauge backgrounds.
+
+\FloatBarrier
