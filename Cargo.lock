@@ -502,6 +502,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "d4-dynamical-qca-gauge-confinement"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "d4-hankel-haar-balaban-rg"
 version = "0.1.0"
 dependencies = [
@@ -1046,6 +1062,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "ghost-free-discrete-gravity-and-page-curve"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "haldane-gap-interval-closure-and-sdp"
 version = "0.1.0"
 dependencies = [
@@ -1115,6 +1147,22 @@ dependencies = [
  "clap",
  "nalgebra",
  "num-bigint",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "hyperbolic-autonomous-qec-and-state-boundaries"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
  "num-rational",
  "num-traits",
  "serde",
@@ -1780,6 +1828,22 @@ dependencies = [
 
 [[package]]
 name = "spectral-triple-m96-triality"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "spin10-unification-modular-flavor-and-strong-cp"
 version = "0.1.0"
 dependencies = [
  "base",
