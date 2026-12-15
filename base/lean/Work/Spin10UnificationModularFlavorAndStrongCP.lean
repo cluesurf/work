@@ -516,6 +516,12 @@ private theorem omegaC_sq_conj : starRingEnd ℂ (omegaC ^ 2) = omegaC := by
   calc (omegaC ^ 2) ^ 2 = omegaC ^ 3 * omegaC := by ring
     _ = omegaC := by rw [omegaC_cube, one_mul]
 
+private theorem norm_omegaC : ‖omegaC‖ = 1 := by
+  have hPow : ‖omegaC‖ ^ 3 = 1 := by
+    rw [← norm_pow, omegaC_cube, norm_one]
+  have hNonneg : 0 ≤ ‖omegaC‖ := norm_nonneg omegaC
+  nlinarith [sq_nonneg (‖omegaC‖ - 1)]
+
 /-- Standard Altarelli-Feruglio `A_4` triplet generators `S`, `T`, and `ST`. -/
 noncomputable def a4MatS : Matrix (Fin 3) (Fin 3) ℂ :=
   !![(-1 / 3 : ℂ), (2 / 3 : ℂ), (2 / 3 : ℂ);
@@ -574,13 +580,16 @@ theorem thm_a4_syzygy_cayley_lock_and_gcp_jarlskog_vanishing :
        a4Weight4Singlet1 (a4MatUST.mulVec yt) = yt 2 ^ 2 + 2 * yt 0 * yt 1 ∧
        a4Weight4Singlet1p (a4MatUST.mulVec yt) = omegaC * (yt 0 ^ 2 + 2 * yt 1 * yt 2))) ∧
     -- (2) Formal Cayley truncation syzygy locks over any field of char ≠ 2
-    (∀ {K : Type*} [Field K], (2 : K) ≠ 0 →
+    --     plus exact leading weight-4 ratio magnitude |κ_4| = 2 |c_1 / c_0|
+    ((∀ {K : Type*} [Field K], (2 : K) ≠ 0 →
       ∀ c0 c1 c2 c03 c14 c25 : K, c0 ≠ 0 → c1 ≠ 0 →
         c1 ^ 2 + 2 * c0 * c2 = 0 →
         2 * c1 * c14 + 2 * c0 * c25 + 2 * c03 * c2 = 0 →
         c2 = -(c1 ^ 2) / (2 * c0) ∧
         c25 = -(c1 * c14) / c0 + c1 ^ 2 * c03 / (2 * c0 ^ 2) ∧
         (c25 = 0 ↔ 2 * c0 * c14 = c1 * c03)) ∧
+     (∀ c0 c1 : ℂ, c0 ≠ 0 →
+       ‖(2 * c0 * c1) / (omegaC * c0 ^ 2)‖ = 2 * ‖c1 / c0‖)) ∧
     -- (3) Exact leading-order generalized-CP phase factorization and Jarlskog vanishing J_CP = 0
     (∀ (r θ : ℝ) (Gu Gd Ou Od : Matrix (Fin 3) (Fin 3) ℝ),
       let ξ : ℂ := (r : ℂ) * phaseC θ
@@ -657,27 +666,39 @@ theorem thm_a4_syzygy_cayley_lock_and_gcp_jarlskog_vanishing :
       ring_nf
       simp only [hW4e]
       ring
-  · intro K _ h2 c0 c1 c2 c03 c14 c25 hc0 hc1 hEq2 hEq5
-    have hC2 : c2 = -(c1 ^ 2) / (2 * c0) := by
-      field_simp [h2, hc0]
-      linear_combination hEq2
-    have hC25 : c25 = -(c1 * c14) / c0 + c1 ^ 2 * c03 / (2 * c0 ^ 2) := by
-      rw [hC2] at hEq5
-      field_simp [h2, hc0] at hEq5 ⊢
-      linear_combination hEq5
-    refine ⟨hC2, hC25, ?_⟩
-    rw [hC25]
-    constructor
-    · intro hz
-      have hz' : (-(c1 * c14) / c0 + c1 ^ 2 * c03 / (2 * c0 ^ 2)) * (2 * c0 ^ 2) = 0 := by
-        rw [hz, zero_mul]
-      field_simp [h2, hc0] at hz'
-      have hFact : c1 * (c1 * c03 - 2 * c0 * c14) = 0 := by linear_combination hz'
-      have hZero := (mul_eq_zero.mp hFact).resolve_left hc1
-      linear_combination -hZero
-    · intro hRel
-      field_simp [h2, hc0]
-      linear_combination -c1 * hRel
+  · constructor
+    · intro K _ h2 c0 c1 c2 c03 c14 c25 hc0 hc1 hEq2 hEq5
+      have hC2 : c2 = -(c1 ^ 2) / (2 * c0) := by
+        field_simp [h2, hc0]
+        linear_combination hEq2
+      have hC25 : c25 = -(c1 * c14) / c0 + c1 ^ 2 * c03 / (2 * c0 ^ 2) := by
+        rw [hC2] at hEq5
+        field_simp [h2, hc0] at hEq5 ⊢
+        linear_combination hEq5
+      refine ⟨hC2, hC25, ?_⟩
+      rw [hC25]
+      constructor
+      · intro hz
+        have hz' : (-(c1 * c14) / c0 + c1 ^ 2 * c03 / (2 * c0 ^ 2)) * (2 * c0 ^ 2) = 0 := by
+          rw [hz, zero_mul]
+        field_simp [h2, hc0] at hz'
+        have hFact : c1 * (c1 * c03 - 2 * c0 * c14) = 0 := by linear_combination hz'
+        have hZero := (mul_eq_zero.mp hFact).resolve_left hc1
+        linear_combination -hZero
+      · intro hRel
+        field_simp [h2, hc0]
+        linear_combination -c1 * hRel
+    · intro c0 c1 hc0
+      have hWNe : omegaC ≠ 0 := by
+        intro h
+        have h1 : omegaC ^ 3 = 0 := by rw [h]; ring
+        rw [omegaC_cube] at h1
+        exact one_ne_zero h1
+      have hEq : (2 * c0 * c1) / (omegaC * c0 ^ 2) = ((2 : ℂ) / omegaC) * (c1 / c0) := by
+        field_simp [hWNe, hc0]
+      rw [hEq, norm_mul, norm_div, norm_omegaC, div_one]
+      have hTwo : ‖(2 : ℂ)‖ = 2 := by norm_num
+      rw [hTwo]
   · intro r θ Gu Gd Ou Od ξ Mu Md P Uu Ud
     have hDiagFactor : gcpComplexDiag ξ = P * (gcpRealDiag r).map Complex.ofReal := by
       ext i j
@@ -1173,11 +1194,11 @@ theorem thm_higgs_threshold_matching_and_scalar_sequestration_no_go :
       (1 : ℝ) / 10 ^ 4 ≤ lamSig →
       lamHSig ^ 2 / (4 * lamSig) ≥ (1 : ℝ) / 100 →
       False) ∧
-    -- (3) Exact > 10^{11}× incompatibility gap at G_3221 threshold (Δλ_H ≥ 0.01376, λ_Σ ≥ 0.01)
+    -- (3) Exact > 10^{11}× incompatibility gap at G_3221 thresholds (Δλ_H ≥ 0.0136, λ_Σ ≥ 0.01)
     (∀ lamHSig lamSig deltaReq : ℝ,
       |lamHSig| ≤ 737 / 10 ^ 10 →
       (1 : ℝ) / 100 ≤ lamSig →
-      1376 / 100000 ≤ deltaReq →
+      136 / 10000 ≤ deltaReq →
       lamHSig ^ 2 / (4 * lamSig) ≤ 136 / 10 ^ 15 ∧
       10 ^ 11 * (lamHSig ^ 2 / (4 * lamSig)) < deltaReq) := by
   refine ⟨?_, ?_, ?_⟩
@@ -1209,9 +1230,10 @@ theorem thm_higgs_threshold_matching_and_scalar_sequestration_no_go :
     have hSqUp : lamHSig ^ 2 ≤ (737 / 10 ^ 10 : ℝ) ^ 2 := by
       rw [← sq_abs lamHSig]
       nlinarith [abs_nonneg lamHSig]
-    have hBound : lamHSig ^ 2 / (4 * lamSig) ≤ 136 / 10 ^ 15 := by
+    have hBoundTight : lamHSig ^ 2 / (4 * lamSig) ≤ 1358 / 10 ^ 16 := by
       rw [div_le_iff₀ (by linarith)]
       nlinarith
+    have hBound : lamHSig ^ 2 / (4 * lamSig) ≤ 136 / 10 ^ 15 := by linarith
     exact ⟨hBound, by linarith⟩
 
 /-! ## Section 6: `Z_3 × 2T` Spinor-Parity Stability, Majorana Currents, and Inelastic Cutoff -/

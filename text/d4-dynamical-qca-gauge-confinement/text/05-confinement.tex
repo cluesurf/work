@@ -1,0 +1,90 @@
+\section{Strict Causal Light Cone and Dynamical String Breaking}\label{sec:confinement}
+
+Continuous-time lattice Hamiltonians obey Lieb-Robinson bounds with an exponentially small signaling tail outside an effective velocity cone~\cite{LiebRobinson1972}. Partitioned discrete-time QL-QCAs replace that exponential tail with exact algebraic vanishing outside a hard causal horizon, while simultaneously supporting strong-coupling area-law confinement and real-time dynamical string breaking~\cite{Wilson1974,Hebenstreit2013,Surace2020,Magnifico2020}.
+
+\begin{theorem}[Zero-Leakage Causal Light Cone and String-Breaking Crossover]\label{thm:confinement}
+The following statements hold unconditionally.
+\begin{enumerate}
+  \item \textbf{Disjoint-layer cancellation and strict brickwall light cone.} Let $W_{\mathrm{in}}, W_{\mathrm{out}}, O$ be finite-dimensional complex matrices such that $W_{\mathrm{out}}^\dagger W_{\mathrm{out}} = I$, $[W_{\mathrm{out}}, O] = 0$, and $[W_{\mathrm{in}}, W_{\mathrm{out}}] = 0$. Then exterior gates cancel identically under Heisenberg evolution:
+  \begin{equation}
+    (W_{\mathrm{in}} W_{\mathrm{out}})^\dagger O (W_{\mathrm{in}} W_{\mathrm{out}}) = W_{\mathrm{in}}^\dagger O W_{\mathrm{in}}.
+  \end{equation}
+  In particular, for the four-site partitioned brickwall QCA $U(\theta) = U_{\mathrm{odd}}(\theta) U_{\mathrm{even}}(\theta)$ built from two-site XY swap gates $G_{ij}(\theta) = \exp(-i\theta(|01\rangle\langle 10| + |10\rangle\langle 01|))$, the Heisenberg-evolved site-$0$ observable $Z_0(1) = U(\theta)^\dagger Z_0 U(\theta)$ satisfies
+  \begin{equation}
+    [Z_0(1),\, Z_3] = 0
+  \end{equation}
+  identically for every mixing angle $\theta \in \mathbb{R}$.
+  \item \textbf{Strong-coupling Wilson-loop area law and sharp string-breaking boundary.} Consider an $L$-link $\Un(1)$ spin-$1$ gauge-matter chain ($L \ge 1$) with static boundary charges $(+1, -1)$, electric energy $H_{\mathrm{elec}} = \frac{g^2}{2}\sum_{e=0}^{L-1} E_e^2$ ($g^2 > 0$), and dynamical staggered fermion mass $H_{\mathrm{mass}} = 2m \hat{N}_{\mathrm{pair}}$ ($m > 0$). The unique zero-pair Gauss-compliant string state ($E_e = +1$ on all $L$ links) carries exact energy $E_{\mathrm{string}}(L) = \sigma_0 L$ with bare string tension $\sigma_0 = g^2/2 > 0$ and exact Euclidean temporal-spatial Wilson loop
+  \begin{equation}
+    W_0(L, T) = \exp(-E_{\mathrm{string}}(L) T) = \exp(-\sigma_0 L T),
+  \end{equation}
+  whereas the fully screened one-pair state ($E_e = 0$ on all links) carries energy $E_{\mathrm{broken}} = 2m$. Hence $E_{\mathrm{string}}(L) < E_{\mathrm{broken}}$ whenever $2m > \sigma_0 L$ (equivalently $L < L_{\mathrm{sb}} = 4m/g^2$) and $E_{\mathrm{broken}} < E_{\mathrm{string}}(L)$ whenever $2m < \sigma_0 L$.
+  \item \textbf{Exact $L = 3$ five-state gauge-invariant ordering.} For $L = 3$, the five Gauss-compliant states with static charges $(+1, -1)$ carry unperturbed energies
+  \begin{equation}
+    E_0 = \frac{3}{2}g^2, \qquad
+    E_1 = E_2 = g^2 + 2m, \qquad
+    E_3 = \frac{1}{2}g^2 + 4m, \qquad
+    E_4 = 2m,
+  \end{equation}
+  so the unbroken flux tube $E_0$ is the unique global ground state whenever $2m > 3g^2/2$ and the completely screened broken string $E_4$ is the unique global ground state whenever $2m < 3g^2/2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For part~(1), using $[W_{\mathrm{in}}, W_{\mathrm{out}}] = 0$ and $[W_{\mathrm{out}}, O] = 0$, we rewrite
+\begin{equation}
+  (W_{\mathrm{in}} W_{\mathrm{out}})^\dagger O (W_{\mathrm{in}} W_{\mathrm{out}})
+  = W_{\mathrm{in}}^\dagger W_{\mathrm{out}}^\dagger O W_{\mathrm{out}} W_{\mathrm{in}}
+  = W_{\mathrm{in}}^\dagger (W_{\mathrm{out}}^\dagger W_{\mathrm{out}}) O W_{\mathrm{in}}
+  = W_{\mathrm{in}}^\dagger O W_{\mathrm{in}}.
+\end{equation}
+On the four-site brickwall circuit, $U_{\mathrm{odd}}(\theta) = I_0 \otimes G_{12}(\theta) \otimes I_3$ is unitary and commutes with $Z_0$, reducing $U^\dagger Z_0 U$ to $U_{\mathrm{even}}^\dagger Z_0 U_{\mathrm{even}}$. Because $U_{\mathrm{even}} = G_{01} \otimes G_{23}$, the exterior gate $G_{23}$ cancels identically by unitarity, leaving an operator supported exclusively on sites $\{0, 1\}$ that commutes identically with $Z_3$. Parts~(2) and~(3) follow directly by linear arithmetic from $g^2 > 0$, $m > 0$, and $L \ge 1$.
+\end{proof}
+
+\subsection{Numerical Verification of Light-Cone Horizons and String Breaking}
+
+Exact simulations across three complementary benchmarks confirm the sharp causal horizon, the area-law string tension, and dynamical string breaking in discrete time.
+
+\begin{itemize}
+  \item \textbf{Six-site partitioned brickwall light cone.} Evolving $O_0 = Z_0$ on $6$ sites ($\dim = 64$, $\theta = 0.73$) under $U = U_{\mathrm{odd}} U_{\mathrm{even}}$ gives at step $t = 1$ nonzero commutator norms $\| [Z_0(1), Z_x] \|_F = 11.2443$ on sites $x \in \{0, 1\}$ and $\le 9.14 \times 10^{-15}$ on all exterior sites $x \in \{2, 3, 4, 5\}$. At step $t = 2$, the support expands strictly to $x \in \{0, 1, 2, 3\}$ (norms $4.9375, 9.7704, 7.0748, 6.4087$) while remaining $\le 9.53 \times 10^{-15}$ at $x \in \{4, 5\}$.
+  \item \textbf{Static quark potential $V(L)$ and Euclidean Wilson loop $W(L, T)$ area law.} On a four-plaquette $\Un(1)$ spin-$1$ ladder ($13$ links, exact gauge-invariant loop basis, Table~\ref{tab:wilson-ladder}), strong coupling ($g^2 = 4.0$, $\kappa = 0.4$) produces a linear static potential $V(1..4) = (2.0030, 3.9940, 5.9825, 7.9698)$ with linear slope $\sigma_{\mathrm{fit}} = 1.9889$, matching the effective Wilson-loop area-law tension $-\ln W(4, 4)/16 = 1.9982$ ($W(4, 4) = 1.3027 \times 10^{-14}$). At intermediate coupling ($g^2 = 2.0$, $\kappa = 0.5$), $\sigma_{\mathrm{fit}} = 0.9062$ and $-\ln W(4,4)/16 = 0.9738$. By contrast, the weak-coupling negative control ($g^2 = 0.1$, $\kappa = 1.0$) collapses to $\sigma_{\mathrm{fit}} = 0.2330$ and $-\ln W(4, 4)/16 = 0.3901$ ($W(4, 4) = 1.9458 \times 10^{-3}$, eleven orders of magnitude larger than the confined loop).
+  \item \textbf{Equilibrium and real-time quench string-breaking crossover ($L = 3$).} On the full $162$-state four-site three-link Hilbert space ($N_f = 2$ staggered fermions plus three spin-$1$ links), the partitioned QL-QCA $U_{\mathrm{dyn}} = U_{\mathrm{hop},\mathrm{odd}} U_{\mathrm{hop},\mathrm{even}} U_{\mathrm{mass}} U_{\mathrm{elec}}$ ($\Delta t = 0.25$) satisfies $\|U_{\mathrm{dyn}}^\dagger U_{\mathrm{dyn}} - I_{162}\|_F \le 5.51 \times 10^{-14}$ and exact zero Gauss-law commutator across all four vertices ($\max_v \|[U_{\mathrm{dyn}}, G_v]\|_F = 0$). Table~\ref{tab:string-breaking} records the exact five-state gauge-invariant crossover at $g^2 = 2.0$, $J = 0.5$ ($\sigma_0 L = 3.0$, $m_c = 1.5$): the ground-state mid-link electric field drops sharply from $\langle E_{\mathrm{mid}} \rangle = 1.0000$ at $m = 3.00$ to $0.1345$ at $m = 1.00$ as $\langle n_{\mathrm{pair}} \rangle$ surges from $0.0378$ to $1.0447$, with a sharp spectral-gap minimum $\Delta E = 0.2139$ at $m = 1.40$ where real-time QL-QCA quenches ($\Delta t = 0.20$) drive the deepest resonant flux depletion ($\min \langle E_{\mathrm{mid}}(t) \rangle = 0.5256$).
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Static quark potential $V(L)$, Euclidean temporal-spatial Wilson loop $W(L, 4)$, effective area-law tension $\sigma_{\mathrm{eff}}(4,4) = -\ln W(4,4)/16$, and linear potential slope $\sigma_{\mathrm{fit}}$ on the four-plaquette $\Un(1)$ spin-$1$ ladder ($13$ links) across confined, intermediate, and weak-coupling regimes.}
+\label{tab:wilson-ladder}
+\footnotesize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Regime $(g^2, \kappa)$ & $V(1)$ & $V(2)$ & $V(4)$ & $W(4, 4)$ & $-\ln W(4,4)/16$ & Slope $\sigma_{\mathrm{fit}}$ \\
+\midrule
+Confined $(4.0, 0.4)$        & $2.0030$ & $3.9940$ & $7.9698$ & $1.3027 \times 10^{-14}$ & $1.9982$ & $1.9889$ \\
+Intermediate $(2.0, 0.5)$    & $1.0345$ & $1.9744$ & $3.7532$ & $1.7123 \times 10^{-7}$  & $0.9738$ & $0.9062$ \\
+Weak control $(0.1, 1.0)$    & $0.6576$ & $0.8734$ & $1.3566$ & $1.9458 \times 10^{-3}$  & $0.3901$ & $0.2330$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Exact $L = 3$ $\Un(1)$ spin-$1$ string-breaking crossover ($g^2 = 2.0$, $\sigma_0 L = 3.0$, $m_c = 1.5$, $J = 0.5$) in the five-state gauge-invariant sector, comparing equilibrium ground-state observables with real-time discrete-time QL-QCA quenches ($\Delta t = 0.20$, $80$ steps) launched from the unbroken string state $|E = (+1, +1, +1)\rangle$.}
+\label{tab:string-breaking}
+\footnotesize
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+Mass $m$ & $2m / (\sigma_0 L)$ & Regime & GS $\langle E_{\mathrm{mid}} \rangle$ & GS $\langle n_{\mathrm{pair}} \rangle$ & Gap $\Delta E$ & Quench $\min \langle E_{\mathrm{mid}} \rangle$ / $\max \langle n_{\mathrm{pair}} \rangle$ \\
+\midrule
+$3.00$ & $2.000$ & Confined string   & $1.0000$ & $0.0378$ & $3.1211$ & $0.9990 \; / \; 0.1615$ \\
+$2.00$ & $1.333$ & Confined string   & $0.9993$ & $0.0972$ & $1.2132$ & $0.9891 \; / \; 0.3821$ \\
+$1.60$ & $1.067$ & Near threshold    & $0.9882$ & $0.1778$ & $0.5038$ & $0.9272 \; / \; 0.6472$ \\
+$1.50$ & $1.000$ & Bare crossover    & $0.9657$ & $0.2307$ & $0.3447$ & $0.8329 \; / \; 0.8094$ \\
+$1.40$ & $0.933$ & Resonant minimum  & $0.8657$ & $0.3668$ & $0.2139$ & $0.5256 \; / \; 1.0855$ \\
+$1.00$ & $0.667$ & Broken string     & $0.1345$ & $1.0447$ & $0.5146$ & $0.7475 \; / \; 1.2216$ \\
+$0.30$ & $0.200$ & Deep broken       & $0.2364$ & $1.1773$ & $1.0896$ & $0.8098 \; / \; 1.8123$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This crossover carries an immediate consequence for long-distance quantum transport in any dynamical gauge automaton: electric confinement stabilizes a flux tube only below the string-breaking length ceiling $L < 2m / \sigma$. We next analyze how strongly confined flux tubes below that ceiling overcome the severe geometric dilution of high-coordination four-dimensional lattices to violate loophole-free Bell inequalities.

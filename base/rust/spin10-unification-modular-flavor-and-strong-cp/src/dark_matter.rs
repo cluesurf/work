@@ -211,7 +211,8 @@ pub struct CoannihilationWindowRow {
     pub delta_m_over_m: f64,
     pub delta_m_gev: f64,
     pub y_eff_max_lz: f64,
-    pub sigma_si_y0p005_cm2: f64,
+    pub sigma_si_higgs_y0p005_cm2: f64,
+    pub sigma_si_total_y0p005_cm2: f64,
     pub lz_margin_factor: f64,
     pub xlzd_ratio: f64,
 }
@@ -405,17 +406,19 @@ pub fn run_dark_matter_audit() -> DarkMatterAudit {
         let d_opt = 0.5 * (lo_d + hi_d);
         let lz_l = interp_log(&LZ2024_SI_TABLE, m_s);
         let xlzd_l = interp_log(&XLZD_SI_TABLE, m_s);
-        let (_, _, s_unit, _) = direct_detection_cross_sections(m_s, 0.0, 0.0, 1.0);
-        let y_max = (lz_l / s_unit).sqrt();
-        let s_bench = s_unit * (0.005 * 0.005);
+        let (_, _, s_unit, s_1l) = direct_detection_cross_sections(m_s, 0.0, 0.0, 1.0);
+        let y_max = ((lz_l - s_1l).max(0.0) / s_unit).sqrt();
+        let s_h = s_unit * (0.005 * 0.005);
+        let s_tot = s_h + s_1l;
         coannihilation_window.push(CoannihilationWindowRow {
             m_chi_gev: m_s,
             delta_m_over_m: d_opt,
             delta_m_gev: m_s * d_opt,
             y_eff_max_lz: y_max,
-            sigma_si_y0p005_cm2: s_bench,
-            lz_margin_factor: lz_l / s_bench,
-            xlzd_ratio: s_bench / xlzd_l,
+            sigma_si_higgs_y0p005_cm2: s_h,
+            sigma_si_total_y0p005_cm2: s_tot,
+            lz_margin_factor: lz_l / s_tot,
+            xlzd_ratio: s_tot / xlzd_l,
         });
     }
 

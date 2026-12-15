@@ -208,8 +208,8 @@ mod tests {
         // 2-loop SM Higgs instability at PDG central
         let central = &scp.higgs_sensitivity_rows[0];
         assert!(!central.stable);
-        assert!((central.log10_inst.unwrap() - 10.210).abs() < 0.01);
-        assert!((central.lam_min - (-0.01272)).abs() < 0.0005);
+        assert!((central.log10_inst.unwrap() - 10.2177).abs() < 0.01);
+        assert!((central.lam_min - (-0.012695)).abs() < 0.0005);
 
         // Pati-Salam central fails below M_I; G_3221 stabilizes; > 10^11x incompatibility gap
         assert!(scp.threshold_rows[4].delta_lam_min.is_none());

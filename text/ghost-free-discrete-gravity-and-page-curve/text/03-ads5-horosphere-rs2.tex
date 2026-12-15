@@ -89,83 +89,77 @@ $36$ & $6.32 \times 10^{-16}$ & $0.016014$ & $0.017306$ & $0.92535$ & $0.010346$
 \end{tabular}
 \end{table}
 
-Across two orders of magnitude in mass scale, the ratio $m_1 / (j_{1,1} q^N / L)$ ($j_{1,1} \approx 3.831706$, the first positive zero of $J_1$) stabilizes at $0.9254$, reflecting the finite inter-horosphere spacing $\ell / L = 0.15$, while the exact Hardy lower bound $1/\sqrt{4 B_N}$ captures approximately $65\%$ of the true mass gap. At $N = 36$, measuring the normalized ultraviolet-brane coupling slope $(|h_j(0)|^2 / \Delta m)/(w_0 m_j)$ for modes $j = 1, 2, 3, 4$ yields $0.4394$, $0.4401$, $0.4440$, and $0.4389$, approaching the continuum transverse-traceless Randall--Sundrum-II slope $1/2$ and confirming linear-$m$ suppression of Kaluza--Klein modes on the brane.
+Across two orders of magnitude in mass scale, the ratio $m_1 / (j_{1,1} q^N / L)$ ($j_{1,1} \approx 3.831706$, the first positive zero of $J_1$) stabilizes at $0.9254$, reflecting the finite inter-horosphere spacing $\ell / L = 0.15$, while the exact Hardy lower bound $1/\sqrt{4 B_N}$ captures approximately $65\%$ of the true mass gap. Denoting the normalized massless zero-mode ultraviolet-brane weight by $|h_0(0)|^2 = \mathcal{M}_N(1)^{-1}$, measuring the normalized coupling slope $(|h_j(0)|^2 / \Delta m)/(|h_0(0)|^2 m_j)$ at $N = 36$ for modes $j = 1, 2, 3, 4$ yields $0.4394$, $0.4401$, $0.4440$, and $0.4389$, approaching the continuum transverse-traceless Randall--Sundrum-II slope $1/2$ and confirming linear-$m$ suppression of Kaluza--Klein modes on the brane.
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[scale=1.0]
+\begin{tikzpicture}[scale=0.96]
   % Left panel: log10(m_1) vs depth N
   \begin{scope}[xshift=0cm]
-    \draw[twZincRule, very thin] (0,0) grid[xstep=1.1, ystep=0.65] (5.5, 3.25);
-    \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (5.8,0) node[right, font=\footnotesize] {Depth $N$};
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.04, ystep=0.65] (5.2, 3.25);
+    \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (5.45,0) node[right, font=\footnotesize] {$N$};
     \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (0,3.55) node[above, font=\footnotesize] {$\log_{10} m_1(N)$};
-    % X ticks: N from 8 to 36 mapped to [0.55, 4.95], x = 0.55 + (N - 8) * 4.4 / 28
-    \foreach \n/\x in {8/0.55, 16/1.807, 24/3.064, 32/4.321, 36/4.95} {
+    % X ticks: N from 8 to 36 mapped to [0.5, 4.7], x = 0.5 + (N - 8) * 4.2 / 28
+    \foreach \n/\x in {8/0.50, 16/1.70, 24/2.90, 32/4.10, 36/4.70} {
       \draw[twZinc] (\x, 0) -- (\x, -0.08) node[below, font=\scriptsize] {\n};
     }
-    % Y ticks: log10 from -2.5 to +0.8 -> map [-2.5, +0.8] to [0, 3.25] => y = (val + 2.5) * 3.25 / 3.3
-    \foreach \v/\y in {-2.5/0, -2.0/0.492, -1.5/0.985, -1.0/1.477, -0.5/1.970, 0.0/2.462, 0.5/2.955} {
+    % Y ticks: log10 from -2.5 to +1.2 -> map [-2.5, +1.2] to [0, 3.25], y = (val + 2.5) * 3.25 / 3.7
+    \foreach \v/\y in {-2.5/0, -2.0/0.439, -1.5/0.878, -1.0/1.318, -0.5/1.757, 0.0/2.196, 0.5/2.635, 1.0/3.074} {
       \draw[twZinc] (0, \y) -- (-0.08, \y) node[left, font=\scriptsize] {\v};
     }
-    % Upper trial bound: N=8: log10(3.299)=0.518 (y=2.973), N=16: log10(0.994)=-0.003 (y=2.459), N=28: log10(0.164)=-0.785 (y=1.689), N=36: log10(0.0495)=-1.306 (y=1.176)
-    \draw[twPink, thick, dashed] (0.55, 2.973) -- (1.179, 2.716) -- (1.807, 2.459) -- (2.436, 2.203) -- (3.693, 1.689) -- (4.95, 1.176);
-    % Exact m_1: N=8: 0.096 (y=2.557), N=12: -0.209 (y=2.256), N=16: -0.485 (y=1.984), N=20: -0.751 (y=1.723), N=28: -1.274 (y=1.207), N=36: -1.796 (y=0.694)
-    \draw[twBlue, very thick] (0.55, 2.557) -- (1.179, 2.256) -- (1.807, 1.984) -- (2.436, 1.723) -- (3.693, 1.207) -- (4.95, 0.694);
-    \foreach \x/\y in {0.55/2.557, 1.179/2.256, 1.807/1.984, 2.436/1.723, 3.693/1.207, 4.95/0.694} {
+    % Upper trial bound: log10 = 0.5184, 0.2578, -0.0027, -0.2633, -0.7845, -1.3056
+    \draw[twPink, thick, dashed] (0.50, 2.651) -- (1.10, 2.422) -- (1.70, 2.194) -- (2.30, 1.965) -- (3.50, 1.507) -- (4.70, 1.049);
+    % Exact m_1: log10 = 0.0961, -0.2090, -0.4851, -0.7509, -1.2741, -1.7955
+    \draw[twBlue, very thick] (0.50, 2.280) -- (1.10, 2.012) -- (1.70, 1.770) -- (2.30, 1.536) -- (3.50, 1.077) -- (4.70, 0.619);
+    \foreach \x/\y in {0.50/2.280, 1.10/2.012, 1.70/1.770, 2.30/1.536, 3.50/1.077, 4.70/0.619} {
       \fill[twBlue] (\x, \y) circle (1.6pt);
     }
-    % Hardy LB: N=8: -0.158 (y=2.307), N=12: -0.421 (y=2.047), N=16: -0.682 (y=1.790), N=20: -0.943 (y=1.533), N=28: -1.464 (y=1.020), N=36: -1.985 (y=0.507)
-    \draw[twEmerald, thick] (0.55, 2.307) -- (1.179, 2.047) -- (1.807, 1.790) -- (2.436, 1.533) -- (3.693, 1.020) -- (4.95, 0.507);
-    % Algebraic LB: N=8: -0.399 (y=2.069), N=16: -0.920 (y=1.556), N=28: -1.702 (y=0.786), N=36: -2.223 (y=0.273)
-    \draw[twViolet, thick, dash dot] (0.55, 2.069) -- (1.179, 1.812) -- (1.807, 1.556) -- (2.436, 1.299) -- (3.693, 0.786) -- (4.95, 0.273);
-    % Legend strictly inside bottom left
-    \fill[white, opacity=0.92] (0.12, 0.12) rectangle (2.60, 1.44);
-    \draw[twZincRule] (0.12, 0.12) rectangle (2.60, 1.44);
-    \draw[twPink, thick, dashed] (0.22, 1.24) -- (0.64, 1.24);
-    \node[right, font=\scriptsize, twZincInk] at (0.68, 1.24) {Upper bound $\sqrt{2} q^{N-1}/\ell$};
-    \draw[twBlue, very thick] (0.22, 0.92) -- (0.64, 0.92);
-    \node[right, font=\scriptsize, twZincInk] at (0.68, 0.92) {Exact $m_1(N)$};
-    \draw[twEmerald, thick] (0.22, 0.60) -- (0.64, 0.60);
-    \node[right, font=\scriptsize, twZincInk] at (0.68, 0.60) {Hardy LB $1/\sqrt{4 B_N}$};
-    \draw[twViolet, thick, dash dot] (0.22, 0.28) -- (0.64, 0.28);
-    \node[right, font=\scriptsize, twZincInk] at (0.68, 0.28) {Closed-form LB};
-    \node[font=\footnotesize\bfseries, twZincInk] at (2.75, -0.55) {(a) Finite-Depth Kaluza--Klein Gap};
+    % Hardy LB: log10 = -0.1579, -0.4215, -0.6823, -0.9429, -1.4641, -1.9852
+    \draw[twEmerald, thick] (0.50, 2.057) -- (1.10, 1.826) -- (1.70, 1.597) -- (2.30, 1.368) -- (3.50, 0.910) -- (4.70, 0.452);
+    % Algebraic LB: log10 = -0.3991, -0.6597, -0.9203, -1.1809, -1.7020, -2.2232
+    \draw[twViolet, thick, dash dot] (0.50, 1.845) -- (1.10, 1.616) -- (1.70, 1.388) -- (2.30, 1.159) -- (3.50, 0.701) -- (4.70, 0.243);
+    % Legend strictly inside empty top-right corner completely above Upper curve (y_Upper(2.10) = 2.04 < 2.15)
+    \fill[white, opacity=0.96] (2.10, 2.15) rectangle (5.16, 3.20);
+    \draw[twZincRule] (2.10, 2.15) rectangle (5.16, 3.20);
+    \draw[twPink, thick, dashed] (2.18, 3.04) -- (2.44, 3.04);
+    \node[right, font=\scriptsize, twZincInk] at (2.47, 3.04) {Upper $\sqrt{2}\,q^{N-1}/\ell$};
+    \draw[twBlue, very thick] (2.18, 2.79) -- (2.44, 2.79);
+    \node[right, font=\scriptsize, twZincInk] at (2.47, 2.79) {Exact $m_1(N)$};
+    \draw[twEmerald, thick] (2.18, 2.54) -- (2.44, 2.54);
+    \node[right, font=\scriptsize, twZincInk] at (2.47, 2.54) {Hardy LB $1/\sqrt{4 B_N}$};
+    \draw[twViolet, thick, dash dot] (2.18, 2.29) -- (2.44, 2.29);
+    \node[right, font=\scriptsize, twZincInk] at (2.47, 2.29) {Closed-form LB};
+    \node[font=\footnotesize\bfseries, twZincInk] at (2.60, -0.55) {(a) Finite-Depth Kaluza--Klein Gap};
   \end{scope}
 
   % Right panel: UV-brane KK coupling density vs m_j at N=36
-  \begin{scope}[xshift=7.4cm]
-    \draw[twZincRule, very thin] (0,0) grid[xstep=1.1, ystep=0.65] (5.5, 3.25);
-    \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (5.8,0) node[right, font=\footnotesize] {$m_j L$};
-    \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (0,3.55) node[above, font=\footnotesize] {$(|h_j(0)|^2/\Delta m)/w_0$};
-    % X ticks: m_j from 0 to 0.08 -> x = m_j * 5.5 / 0.08
-    \foreach \m/\x in {0/0, 0.02/1.375, 0.04/2.75, 0.06/4.125, 0.08/5.5} {
+  \begin{scope}[xshift=7.55cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.04, ystep=0.65] (5.2, 3.25);
+    \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (5.45,0) node[right, font=\footnotesize] {$m_j L$};
+    \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (0,3.55) node[above, font=\footnotesize] {$(|h_j(0)|^2/\Delta m)/|h_0(0)|^2$};
+    % X ticks: m_j from 0 to 0.08 -> x = m_j * 5.2 / 0.08
+    \foreach \m/\x in {0/0, 0.02/1.30, 0.04/2.60, 0.06/3.90, 0.08/5.20} {
       \draw[twZinc] (\x, 0) -- (\x, -0.08) node[below, font=\scriptsize] {\m};
     }
     % Y ticks: 0 to 0.04 -> y = val * 3.25 / 0.04
     \foreach \v/\y in {0/0, 0.01/0.8125, 0.02/1.625, 0.03/2.4375, 0.04/3.25} {
       \draw[twZinc] (0, \y) -- (-0.08, \y) node[left, font=\scriptsize] {\v};
     }
-    % Continuum RS-II line: y = 0.5 * m_j (at m=0.08, y=0.04 -> (5.5, 3.25))
-    \draw[twZinc, thick, dashed] (0, 0) -- (5.5, 3.25);
-    % Discrete N=36 data: (m_j, coup/w0) where w0 = 1.727905
-    % j=1: (0.01601, 0.007036) -> (1.101, 0.572)
-    % j=2: (0.02900, 0.012766) -> (1.994, 1.037)
-    % j=3: (0.04131, 0.018343) -> (2.840, 1.490)
-    % j=4: (0.05273, 0.023147) -> (3.625, 1.881)
-    % j=5: (0.06333, 0.026107) -> (4.354, 2.121)
-    % j=6: (0.07404, 0.029157) -> (5.090, 2.369)
-    \draw[twViolet, very thick] (1.101, 0.572) -- (1.994, 1.037) -- (2.840, 1.490) -- (3.625, 1.881) -- (4.354, 2.121) -- (5.090, 2.369);
-    \foreach \x/\y in {1.101/0.572, 1.994/1.037, 2.840/1.490, 3.625/1.881, 4.354/2.121, 5.090/2.369} {
+    % Continuum RS-II line
+    \draw[twZinc, thick, dashed] (0, 0) -- (5.20, 3.25);
+    % Discrete N=36 data
+    \draw[twViolet, very thick] (1.041, 0.572) -- (1.885, 1.037) -- (2.685, 1.490) -- (3.428, 1.881) -- (4.116, 2.121) -- (4.812, 2.369);
+    \foreach \x/\y in {1.041/0.572, 1.885/1.037, 2.685/1.490, 3.428/1.881, 4.116/2.121, 4.812/2.369} {
       \fill[twViolet] (\x, \y) circle (1.8pt);
     }
-    % Legend strictly inside top left
-    \fill[white, opacity=0.92] (0.14, 2.28) rectangle (3.35, 3.16);
-    \draw[twZincRule] (0.14, 2.28) rectangle (3.35, 3.16);
-    \draw[twZinc, thick, dashed] (0.24, 2.92) -- (0.68, 2.92);
-    \node[right, font=\scriptsize, twZincInk] at (0.72, 2.92) {Continuum RS-II ($\tfrac{1}{2} L^2 m$)};
-    \draw[twViolet, very thick] (0.24, 2.54) -- (0.68, 2.54);
-    \node[right, font=\scriptsize, twZincInk] at (0.72, 2.54) {Discrete horosphere ($N=36$)};
-    \node[font=\footnotesize\bfseries, twZincInk] at (2.75, -0.55) {(b) UV-Brane KK Coupling Density};
+    % Legend strictly inside top-left white space (clear of dashed continuum line at x = 3.81)
+    \fill[white, opacity=0.96] (0.14, 2.38) rectangle (3.52, 3.18);
+    \draw[twZincRule] (0.14, 2.38) rectangle (3.52, 3.18);
+    \draw[twZinc, thick, dashed] (0.22, 2.94) -- (0.48, 2.94);
+    \node[right, font=\scriptsize, twZincInk] at (0.51, 2.94) {Continuum ($\tfrac{1}{2} L^2 m$)};
+    \draw[twViolet, very thick] (0.22, 2.58) -- (0.48, 2.58);
+    \node[right, font=\scriptsize, twZincInk] at (0.51, 2.58) {Discrete ($N = 36$)};
+    \node[font=\footnotesize\bfseries, twZincInk] at (2.60, -0.55) {(b) UV-Brane KK Coupling Density};
   \end{scope}
 \end{tikzpicture}
 \caption{Spectral verification of discrete $\AdS_5$ horosphere Randall--Sundrum-II gravity ($L = 1.0$, $\ell = 0.15$). Panel~(a) shows the exact first Kaluza--Klein mass $m_1(N)$ bounded tightly from below by the weighted-Hardy bound $1/\sqrt{4 B_N}$ and from above by the orthogonalized IR trial bound. Panel~(b) shows the normalized ultraviolet-brane coupling density for the lowest six modes at $N = 36$, reproducing linear-$m$ suppression near the continuum slope $1/2$.}

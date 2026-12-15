@@ -1,6 +1,34 @@
+use nalgebra::DMatrix;
 use num_complex::Complex64;
 use serde::Serialize;
 use std::f64::consts::PI;
+
+/// Deterministic Hermitian eigensolver via nalgebra Householder tridiagonalization + QR:
+/// `H = V * diag(evals) * V^dagger`, returning eigenvalues and row-major `V`.
+pub fn hermitian_eigh(n: usize, h_in: &[Complex64]) -> (Vec<f64>, Vec<Complex64>) {
+    if n == 0 {
+        return (Vec::new(), Vec::new());
+    }
+    if n == 1 {
+        return (vec![h_in[0].re], vec![Complex64::new(1.0, 0.0)]);
+    }
+    let mat = DMatrix::from_fn(n, n, |r, c| {
+        if r == c {
+            Complex64::new(h_in[r * n + c].re, 0.0)
+        } else {
+            0.5 * (h_in[r * n + c] + h_in[c * n + r].conj())
+        }
+    });
+    let eig = mat.symmetric_eigen();
+    let evals: Vec<f64> = (0..n).map(|i| eig.eigenvalues[i]).collect();
+    let mut v = vec![Complex64::new(0.0, 0.0); n * n];
+    for r in 0..n {
+        for c in 0..n {
+            v[r * n + c] = eig.eigenvectors[(r, c)];
+        }
+    }
+    (evals, v)
+}
 
 /// Deterministic Hermitian Jacobi eigensolver: `H = V * diag(evals) * V^dagger`.
 pub fn hermitian_jacobi_eigh(n: usize, h_in: &[Complex64]) -> (Vec<f64>, Vec<Complex64>) {
@@ -240,7 +268,7 @@ fn bipartition_entropies(state: &[Complex64], dim_left: usize, dim_right: usize)
                 rho[j * dim_left + i] = acc.conj();
             }
         }
-        let (evals, _) = hermitian_jacobi_eigh(dim_left, &rho);
+        let (evals, _) = hermitian_eigh(dim_left, &rho);
         vn_and_renyi2(&evals)
     } else {
         let mut rho = vec![Complex64::new(0.0, 0.0); dim_right * dim_right];
@@ -254,7 +282,7 @@ fn bipartition_entropies(state: &[Complex64], dim_left: usize, dim_right: usize)
                 rho[r2 * dim_right + r1] = acc.conj();
             }
         }
-        let (evals, _) = hermitian_jacobi_eigh(dim_right, &rho);
+        let (evals, _) = hermitian_eigh(dim_right, &rho);
         vn_and_renyi2(&evals)
     }
 }
@@ -267,7 +295,8 @@ pub struct PageCurveStep {
     pub s_renyi2_page_exact: f64,
     pub s_qes: f64,
     pub s_hawking: f64,
-    pub complementarity_error: f64,
+    pub state_norm_error: f64,
+    pub complementarity_error: Option<f64>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -276,6 +305,8 @@ pub struct PageCurveRun {
     pub local_dim: usize,
     pub total_qudits: usize,
     pub hilbert_dim: usize,
+    pub max_state_norm_error: f64,
+    pub direct_complementarity_steps: usize,
     pub max_complementarity_error: f64,
     pub steps: Vec<PageCurveStep>,
 }
@@ -284,14 +315,16 @@ pub struct PageCurveRun {
 pub struct HaydenPreskillStep {
     pub emitted_late: usize,
     pub mutual_info_radiation: f64,
+    pub direct_mutual_info_radiation: Option<f64>,
     pub mutual_info_black_hole: f64,
-    pub conservation_error: f64,
+    pub conservation_error: Option<f64>,
     pub trace_distance_decoupling: f64,
     pub exact_weingarten_trace_bound: f64,
     pub hp_exponential_bound: f64,
     pub petz_fidelity: f64,
     pub rotated_petz_fidelity: f64,
     pub direct_radiation_petz_fidelity: Option<f64>,
+    pub direct_radiation_rotated_petz_t05_fidelity: Option<f64>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -300,7 +333,10 @@ pub struct HaydenPreskillRun {
     pub local_dim: usize,
     pub bh_qudits: usize,
     pub scrambler_unitarity_error: f64,
+    pub direct_conservation_steps: usize,
+    pub max_direct_conservation_error: f64,
     pub max_direct_vs_frobenius_error: f64,
+    pub max_direct_rotated_petz_t05_error: f64,
     pub steps: Vec<HaydenPreskillStep>,
 }
 
@@ -335,8 +371,10 @@ pub struct TernaryCodeAudit {
     pub five_qutrit_stabilizers_commute: bool,
     pub five_qutrit_two_erasure_patterns: usize,
     pub five_qutrit_max_two_erasure_decoupling_error: f64,
+    pub five_qutrit_two_erasure_min_petz_fidelity: f64,
     pub five_qutrit_three_erasure_decoupling_error: f64,
     pub five_qutrit_three_erasure_purity: f64,
+    pub five_qutrit_three_erasure_petz_fidelity: f64,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -356,6 +394,8 @@ fn run_page_curve(q: usize, n_total: usize, depth: usize, label: &str) -> PageCu
 
     let log_q = (q as f64).ln();
     let mut steps = Vec::with_capacity(n_total + 1);
+    let mut max_state_norm_error = 0.0f64;
+    let mut direct_complementarity_steps = 0usize;
     let mut max_complementarity_error = 0.0f64;
 
     for t in 0..=n_total {
@@ -363,11 +403,17 @@ fn run_page_curve(q: usize, n_total: usize, depth: usize, label: &str) -> PageCu
             let m_active = n_total - t + 1;
             apply_scrambler_on_prefix(&mut state, n_total, m_active, q, depth, t);
         }
+        let norm_sq: f64 = state.iter().map(|z| z.norm_sqr()).sum();
+        let state_norm_error = (1.0 - norm_sq).abs();
+        max_state_norm_error = max_state_norm_error.max(state_norm_error);
+
         let dim_b = q.pow((n_total - t) as u32);
         let dim_r = q.pow(t as u32);
         let (s_vn, s_r2) = bipartition_entropies(&state, dim_b, dim_r);
 
-        let comp_err = if dim_b <= 64 && dim_r <= 64 {
+        // Independently diagonalize BOTH rho_B and rho_R on every nontrivial bipartition
+        // with dim_b <= 256 and dim_r <= 256 (zero hardcoded 0.0 placeholders).
+        let comp_err = if dim_b > 1 && dim_r > 1 && dim_b <= 256 && dim_r <= 256 {
             let (s_opp, _) = if dim_b <= dim_r {
                 let mut rho = vec![Complex64::new(0.0, 0.0); dim_r * dim_r];
                 for r1 in 0..dim_r {
@@ -380,7 +426,7 @@ fn run_page_curve(q: usize, n_total: usize, depth: usize, label: &str) -> PageCu
                         rho[r2 * dim_r + r1] = acc.conj();
                     }
                 }
-                let (ev, _) = hermitian_jacobi_eigh(dim_r, &rho);
+                let (ev, _) = hermitian_eigh(dim_r, &rho);
                 vn_and_renyi2(&ev)
             } else {
                 let mut rho = vec![Complex64::new(0.0, 0.0); dim_b * dim_b];
@@ -394,14 +440,16 @@ fn run_page_curve(q: usize, n_total: usize, depth: usize, label: &str) -> PageCu
                         rho[j * dim_b + i] = acc.conj();
                     }
                 }
-                let (ev, _) = hermitian_jacobi_eigh(dim_b, &rho);
+                let (ev, _) = hermitian_eigh(dim_b, &rho);
                 vn_and_renyi2(&ev)
             };
-            (s_vn - s_opp).abs()
+            let err = (s_vn - s_opp).abs();
+            direct_complementarity_steps += 1;
+            max_complementarity_error = max_complementarity_error.max(err);
+            Some(err)
         } else {
-            0.0
+            None
         };
-        max_complementarity_error = max_complementarity_error.max(comp_err);
 
         let s2_page = -(((dim_r as f64) + (dim_b as f64)) / ((dim as f64) + 1.0)).ln();
         let s_qes = (t.min(n_total - t) as f64) * log_q;
@@ -414,6 +462,7 @@ fn run_page_curve(q: usize, n_total: usize, depth: usize, label: &str) -> PageCu
             s_renyi2_page_exact: s2_page,
             s_qes,
             s_hawking: s_hawk,
+            state_norm_error,
             complementarity_error: comp_err,
         });
     }
@@ -423,6 +472,8 @@ fn run_page_curve(q: usize, n_total: usize, depth: usize, label: &str) -> PageCu
         local_dim: q,
         total_qudits: n_total,
         hilbert_dim: dim,
+        max_state_norm_error,
+        direct_complementarity_steps,
         max_complementarity_error,
         steps,
     }
@@ -450,7 +501,10 @@ fn run_hayden_preskill(q: usize, n_bh: usize, depth: usize, label: &str) -> Hayd
 
     let two_log_dm = 2.0 * (d_m as f64).ln();
     let mut steps = Vec::with_capacity(n_tot + 1);
+    let mut direct_conservation_steps = 0usize;
+    let mut max_direct_conservation_error = 0.0f64;
     let mut max_direct_vs_frobenius_error = 0.0f64;
+    let mut max_direct_rotated_petz_t05_error = 0.0f64;
 
     for s in 0..=n_tot {
         let d_late = q.pow(s as u32);
@@ -497,14 +551,90 @@ fn run_hayden_preskill(q: usize, n_bh: usize, depth: usize, label: &str) -> Hayd
             }
         }
 
-        let (ev_abp, vec_abp) = hermitian_jacobi_eigh(d_abp, &rho_abp);
-        let (ev_bp, _) = hermitian_jacobi_eigh(d_bp, &rho_bp);
+        let (ev_abp, vec_abp) = hermitian_eigh(d_abp, &rho_abp);
+        let (ev_bp, _) = hermitian_eigh(d_bp, &rho_bp);
         let (s_abp, _) = vn_and_renyi2(&ev_abp);
         let (s_bp, _) = vn_and_renyi2(&ev_bp);
         let s_a = (d_m as f64).ln();
         let i_a_bp = (s_a + s_bp - s_abp).max(0.0);
-        let i_a_r = (two_log_dm - i_a_bp).max(0.0);
-        let conservation_error = (i_a_r + i_a_bp - two_log_dm).abs();
+        let i_a_r_purity = (two_log_dm - i_a_bp).max(0.0);
+
+        let d_r = d_b * d_late;
+        let d_ar = d_m * d_r;
+
+        // Non-tautological direct radiation-side conservation check on all steps where d_AR <= 256:
+        // independently construct and diagonalize rho_R and rho_{AR} rather than inferring I(A:R)
+        // from global purity.
+        let (direct_mutual_info_radiation, conservation_error, cached_n_im) = if d_ar <= 256 {
+            let mut n_im = vec![Complex64::new(0.0, 0.0); d_r * d_r];
+            let mut rho_r = vec![Complex64::new(0.0, 0.0); d_r * d_r];
+            for r1_e in 0..d_b {
+                for r1_l in 0..d_late {
+                    let i1 = r1_e * d_late + r1_l;
+                    for r2_e in 0..d_b {
+                        for r2_l in 0..d_late {
+                            let i2 = r2_e * d_late + r2_l;
+                            if i2 < i1 {
+                                continue;
+                            }
+                            let mut acc = Complex64::new(0.0, 0.0);
+                            for bp in 0..d_bp {
+                                for a in 0..d_m {
+                                    let k1 = u[(bp * d_late + r1_l) * dim + (a * d_b + r1_e)];
+                                    let k2 = u[(bp * d_late + r2_l) * dim + (a * d_b + r2_e)];
+                                    acc += k1 * k2.conj();
+                                }
+                            }
+                            let val_nim = acc / (d_b as f64);
+                            n_im[i1 * d_r + i2] = val_nim;
+                            n_im[i2 * d_r + i1] = val_nim.conj();
+                            let val_r = acc * norm;
+                            rho_r[i1 * d_r + i2] = val_r;
+                            rho_r[i2 * d_r + i1] = val_r.conj();
+                        }
+                    }
+                }
+            }
+            let mut rho_ar = vec![Complex64::new(0.0, 0.0); d_ar * d_ar];
+            for a1 in 0..d_m {
+                for i1 in 0..d_r {
+                    let e1 = i1 / d_late;
+                    let l1 = i1 % d_late;
+                    let idx1 = a1 * d_r + i1;
+                    for a2 in 0..d_m {
+                        for i2 in 0..d_r {
+                            let idx2 = a2 * d_r + i2;
+                            if idx2 < idx1 {
+                                continue;
+                            }
+                            let e2 = i2 / d_late;
+                            let l2 = i2 % d_late;
+                            let mut acc = Complex64::new(0.0, 0.0);
+                            for bp in 0..d_bp {
+                                let k1 = u[(bp * d_late + l1) * dim + (a1 * d_b + e1)];
+                                let k2 = u[(bp * d_late + l2) * dim + (a2 * d_b + e2)];
+                                acc += k1 * k2.conj();
+                            }
+                            let val = acc * norm;
+                            rho_ar[idx1 * d_ar + idx2] = val;
+                            rho_ar[idx2 * d_ar + idx1] = val.conj();
+                        }
+                    }
+                }
+            }
+            let (ev_r, _) = hermitian_eigh(d_r, &rho_r);
+            let (ev_ar, _) = hermitian_eigh(d_ar, &rho_ar);
+            let (s_r_direct, _) = vn_and_renyi2(&ev_r);
+            let (s_ar_direct, _) = vn_and_renyi2(&ev_ar);
+            let i_a_r_direct = (s_a + s_r_direct - s_ar_direct).max(0.0);
+            let err = (i_a_r_direct + i_a_bp - two_log_dm).abs();
+            direct_conservation_steps += 1;
+            max_direct_conservation_error = max_direct_conservation_error.max(err);
+            (Some(i_a_r_direct), Some(err), Some(n_im))
+        } else {
+            (None, None, None)
+        };
+        let i_a_r = direct_mutual_info_radiation.unwrap_or(i_a_r_purity);
 
         let mut diff = rho_abp.clone();
         for a in 0..d_m {
@@ -516,7 +646,7 @@ fn run_hayden_preskill(q: usize, n_bh: usize, depth: usize, label: &str) -> Hayd
                 }
             }
         }
-        let (ev_diff, _) = hermitian_jacobi_eigh(d_abp, &diff);
+        let (ev_diff, _) = hermitian_eigh(d_abp, &diff);
         let trace_dist: f64 = ev_diff.iter().map(|x| x.abs()).sum();
 
         let petz_fidelity_at_t = |t_rot: f64| -> f64 {
@@ -548,6 +678,7 @@ fn run_hayden_preskill(q: usize, n_bh: usize, depth: usize, label: &str) -> Hayd
         };
 
         let f_petz = petz_fidelity_at_t(0.0);
+        let f_petz_t05 = petz_fidelity_at_t(0.5);
 
         let n_quad = 81usize;
         let t_max = 4.0;
@@ -567,74 +698,109 @@ fn run_hayden_preskill(q: usize, n_bh: usize, depth: usize, label: &str) -> Hayd
         }
         f_rot /= w_sum;
 
-        let d_r = d_b * d_late;
-        let direct_radiation_petz_fidelity = if d_r <= 64 {
-            let mut n_im = vec![Complex64::new(0.0, 0.0); d_r * d_r];
-            for r1_e in 0..d_b {
-                for r1_l in 0..d_late {
-                    let i1 = r1_e * d_late + r1_l;
-                    for r2_e in 0..d_b {
-                        for r2_l in 0..d_late {
-                            let i2 = r2_e * d_late + r2_l;
-                            if i2 < i1 {
-                                continue;
-                            }
-                            let mut acc = Complex64::new(0.0, 0.0);
-                            for bp in 0..d_bp {
-                                for a in 0..d_m {
-                                    let k1 = u[(bp * d_late + r1_l) * dim + (a * d_b + r1_e)];
-                                    let k2 = u[(bp * d_late + r2_l) * dim + (a * d_b + r2_e)];
-                                    acc += k1 * k2.conj();
+        // Direct radiation-space Kraus verification at BOTH t = 0.0 and nonzero rotation t = 0.5
+        // for all steps with d_r <= 81 (covering s = 0, 1 for both qutrits and qubits).
+        let (direct_radiation_petz_fidelity, direct_radiation_rotated_petz_t05_fidelity) =
+            if d_r <= 81 {
+                let n_im = cached_n_im.unwrap_or_else(|| {
+                    let mut m = vec![Complex64::new(0.0, 0.0); d_r * d_r];
+                    for r1_e in 0..d_b {
+                        for r1_l in 0..d_late {
+                            let i1 = r1_e * d_late + r1_l;
+                            for r2_e in 0..d_b {
+                                for r2_l in 0..d_late {
+                                    let i2 = r2_e * d_late + r2_l;
+                                    if i2 < i1 {
+                                        continue;
+                                    }
+                                    let mut acc = Complex64::new(0.0, 0.0);
+                                    for bp in 0..d_bp {
+                                        for a in 0..d_m {
+                                            let k1 =
+                                                u[(bp * d_late + r1_l) * dim + (a * d_b + r1_e)];
+                                            let k2 =
+                                                u[(bp * d_late + r2_l) * dim + (a * d_b + r2_e)];
+                                            acc += k1 * k2.conj();
+                                        }
+                                    }
+                                    let val = acc / (d_b as f64);
+                                    m[i1 * d_r + i2] = val;
+                                    m[i2 * d_r + i1] = val.conj();
                                 }
                             }
-                            let val = acc / (d_b as f64);
-                            n_im[i1 * d_r + i2] = val;
-                            n_im[i2 * d_r + i1] = val.conj();
                         }
                     }
-                }
-            }
-            let (ev_r, vec_r) = hermitian_jacobi_eigh(d_r, &n_im);
-            let mut inv_sqrt = vec![Complex64::new(0.0, 0.0); d_r * d_r];
-            for i in 0..d_r {
-                for j in 0..d_r {
-                    let mut acc = Complex64::new(0.0, 0.0);
+                    m
+                });
+                let (ev_r, vec_r) = hermitian_eigh(d_r, &n_im);
+
+                let eval_direct_kraus = |t_rot: f64| -> f64 {
+                    let mut pow_inv = vec![Complex64::new(0.0, 0.0); d_r];
                     for k in 0..d_r {
                         if ev_r[k] > 1e-12 {
-                            let inv_s = 1.0 / ev_r[k].sqrt();
-                            acc += vec_r[i * d_r + k] * vec_r[j * d_r + k].conj() * inv_s;
+                            pow_inv[k] =
+                                Complex64::from_polar(1.0 / ev_r[k].sqrt(), -t_rot * ev_r[k].ln());
                         }
                     }
-                    inv_sqrt[i * d_r + j] = acc;
-                }
-            }
-            let mut sum_sq = 0.0;
-            for bp in 0..d_bp {
-                for cp in 0..d_bp {
-                    let mut tr = Complex64::new(0.0, 0.0);
-                    for a in 0..d_m {
-                        for i1 in 0..d_r {
-                            let e1 = i1 / d_late;
-                            let l1 = i1 % d_late;
-                            let k_cp_c = u[(cp * d_late + l1) * dim + (a * d_b + e1)].conj();
-                            for i2 in 0..d_r {
-                                let e2 = i2 / d_late;
-                                let l2 = i2 % d_late;
-                                let k_bp = u[(bp * d_late + l2) * dim + (a * d_b + e2)];
-                                tr += k_cp_c * inv_sqrt[i1 * d_r + i2] * k_bp;
+                    let mut op = vec![Complex64::new(0.0, 0.0); d_r * d_r];
+                    for i in 0..d_r {
+                        for j in 0..d_r {
+                            let mut acc = Complex64::new(0.0, 0.0);
+                            for k in 0..d_r {
+                                if pow_inv[k].norm_sqr() == 0.0 {
+                                    continue;
+                                }
+                                acc += vec_r[i * d_r + k] * pow_inv[k] * vec_r[j * d_r + k].conj();
+                            }
+                            op[i * d_r + j] = acc;
+                        }
+                    }
+                    // Precompute W[bp, a, i1] = sum_{i2} op[i1, i2] * K_bp[i2, a] (unnormalized by sqrt(d_b))
+                    let mut w_buf = vec![Complex64::new(0.0, 0.0); d_bp * d_m * d_r];
+                    for bp in 0..d_bp {
+                        for a in 0..d_m {
+                            for i1 in 0..d_r {
+                                let mut acc = Complex64::new(0.0, 0.0);
+                                for i2 in 0..d_r {
+                                    let e2 = i2 / d_late;
+                                    let l2 = i2 % d_late;
+                                    let k_bp = u[(bp * d_late + l2) * dim + (a * d_b + e2)];
+                                    acc += op[i1 * d_r + i2] * k_bp;
+                                }
+                                w_buf[(bp * d_m + a) * d_r + i1] = acc;
                             }
                         }
                     }
-                    tr /= d_b as f64;
-                    sum_sq += tr.norm_sqr();
-                }
-            }
-            let f_dir = sum_sq / ((d_m * d_m) as f64);
-            max_direct_vs_frobenius_error = max_direct_vs_frobenius_error.max((f_dir - f_petz).abs());
-            Some(f_dir)
-        } else {
-            None
-        };
+                    let mut sum_sq = 0.0;
+                    for bp in 0..d_bp {
+                        for cp in 0..d_bp {
+                            let mut tr = Complex64::new(0.0, 0.0);
+                            for a in 0..d_m {
+                                for i1 in 0..d_r {
+                                    let e1 = i1 / d_late;
+                                    let l1 = i1 % d_late;
+                                    let k_cp_c =
+                                        u[(cp * d_late + l1) * dim + (a * d_b + e1)].conj();
+                                    tr += k_cp_c * w_buf[(bp * d_m + a) * d_r + i1];
+                                }
+                            }
+                            tr /= d_b as f64;
+                            sum_sq += tr.norm_sqr();
+                        }
+                    }
+                    sum_sq / ((d_m * d_m) as f64)
+                };
+
+                let f_dir_0 = eval_direct_kraus(0.0);
+                let f_dir_05 = eval_direct_kraus(0.5);
+                max_direct_vs_frobenius_error =
+                    max_direct_vs_frobenius_error.max((f_dir_0 - f_petz).abs());
+                max_direct_rotated_petz_t05_error =
+                    max_direct_rotated_petz_t05_error.max((f_dir_05 - f_petz_t05).abs());
+                (Some(f_dir_0), Some(f_dir_05))
+            } else {
+                (None, None)
+            };
 
         let exact_weingarten_trace_bound = ((((d_m * d_m - 1) as f64) * ((d_bp * d_bp - 1) as f64))
             / ((dim * dim - 1) as f64))
@@ -644,6 +810,7 @@ fn run_hayden_preskill(q: usize, n_bh: usize, depth: usize, label: &str) -> Hayd
         steps.push(HaydenPreskillStep {
             emitted_late: s,
             mutual_info_radiation: i_a_r,
+            direct_mutual_info_radiation,
             mutual_info_black_hole: i_a_bp,
             conservation_error,
             trace_distance_decoupling: trace_dist,
@@ -652,6 +819,7 @@ fn run_hayden_preskill(q: usize, n_bh: usize, depth: usize, label: &str) -> Hayd
             petz_fidelity: f_petz,
             rotated_petz_fidelity: f_rot,
             direct_radiation_petz_fidelity,
+            direct_radiation_rotated_petz_t05_fidelity,
         });
     }
 
@@ -660,7 +828,10 @@ fn run_hayden_preskill(q: usize, n_bh: usize, depth: usize, label: &str) -> Hayd
         local_dim: q,
         bh_qudits: n_bh,
         scrambler_unitarity_error: max_u_err,
+        direct_conservation_steps,
+        max_direct_conservation_error,
         max_direct_vs_frobenius_error,
+        max_direct_rotated_petz_t05_error,
         steps,
     }
 }
@@ -906,7 +1077,7 @@ fn run_ternary_code_audit() -> TernaryCodeAudit {
         code_basis.push(proj);
     }
 
-    let check_erasure = |erased: &[usize]| -> (f64, f64) {
+    let check_erasure = |erased: &[usize]| -> (f64, f64, f64) {
         let kept: Vec<usize> = (0..5).filter(|s| !erased.contains(s)).collect();
         let d_bp = 3usize.pow(erased.len() as u32);
         let d_r = 3usize.pow(kept.len() as u32);
@@ -982,19 +1153,50 @@ fn run_ternary_code_audit() -> TernaryCodeAudit {
                 }
             }
         }
-        (frob_sq.sqrt(), purity)
+
+        // Exact Petz entanglement fidelity F_e = (1/9) ||Tr_A[(3 rho_{AB'})^{1/2}]||_F^2.
+        let (ev_abp, vec_abp) = hermitian_eigh(d_abp, &rho_abp);
+        let mut sqrt_ev = vec![0.0f64; d_abp];
+        for k in 0..d_abp {
+            let x = 3.0 * ev_abp[k];
+            if x > 1e-13 {
+                sqrt_ev[k] = x.sqrt();
+            }
+        }
+        let mut petz_frob_sq = 0.0;
+        for b1 in 0..d_bp {
+            for b2 in 0..d_bp {
+                let mut entry = Complex64::new(0.0, 0.0);
+                for a in 0..3 {
+                    let r1 = a * d_bp + b1;
+                    let r2 = a * d_bp + b2;
+                    for k in 0..d_abp {
+                        if sqrt_ev[k] == 0.0 {
+                            continue;
+                        }
+                        entry += vec_abp[r1 * d_abp + k] * sqrt_ev[k] * vec_abp[r2 * d_abp + k].conj();
+                    }
+                }
+                petz_frob_sq += entry.norm_sqr();
+            }
+        }
+        let f_petz = petz_frob_sq / 9.0;
+
+        (frob_sq.sqrt(), purity, f_petz)
     };
 
     let mut max_2_err = 0.0f64;
+    let mut min_2_petz = 1.0f64;
     let mut n_pairs = 0usize;
     for i in 0..5 {
         for j in (i + 1)..5 {
-            let (fd, _) = check_erasure(&[i, j]);
+            let (fd, _, fp) = check_erasure(&[i, j]);
             max_2_err = max_2_err.max(fd);
+            min_2_petz = min_2_petz.min(fp);
             n_pairs += 1;
         }
     }
-    let (fd3, pur3) = check_erasure(&[0, 1, 2]);
+    let (fd3, pur3, fp3) = check_erasure(&[0, 1, 2]);
 
     TernaryCodeAudit {
         pless_self_orthogonal_mod3,
@@ -1006,8 +1208,10 @@ fn run_ternary_code_audit() -> TernaryCodeAudit {
         five_qutrit_stabilizers_commute,
         five_qutrit_two_erasure_patterns: n_pairs,
         five_qutrit_max_two_erasure_decoupling_error: max_2_err,
+        five_qutrit_two_erasure_min_petz_fidelity: min_2_petz,
         five_qutrit_three_erasure_decoupling_error: fd3,
         five_qutrit_three_erasure_purity: pur3,
+        five_qutrit_three_erasure_petz_fidelity: fp3,
     }
 }
 

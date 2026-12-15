@@ -25,6 +25,7 @@ public import Work.D4ChiralSU5PfaffianAndGrassmannBlocking
 public import Work.D4ChiralSU5QNonZeroRPAndMeasure
 public import Work.D4CurvedHodgeAndHorosphereGravity
 public import Work.D4DynamicalLorentzLocking
+public import Work.D4DynamicalQCAGaugeConfinement
 public import Work.D4HankelHaarAndBalabanRG
 public import Work.D4HurwitzSimplicialRefinement
 public import Work.D4LorentzProtectionAndObstructions
@@ -33,9 +34,11 @@ public import Work.D4QuantumLinkDTheory
 public import Work.D4UnitaryClocksAndLorentzRG
 public import Work.D4YangMillsCrossoverBridge
 public import Work.D4YMMassGapAndCrossoverBridge
+public import Work.GhostFreeDiscreteGravityAndPageCurve
 public import Work.HaldaneGapIntervalClosureAndSDP
 public import Work.HaldaneHomotopyDisentanglerGapClosure
 public import Work.HurwitzPrimeOrbitDecomposition
+public import Work.HyperbolicAutonomousQECAndStateBoundaries
 public import Work.HyperbolicTwoSystoleAndCoboundary
 public import Work.HyperbolicTypicalityBoundary
 public import Work.ModularLocalityAndGapBootstrap
@@ -44,5 +47,6 @@ public import Work.QutritZxAndSpinor2T
 public import Work.ReggeDec24Cell
 public import Work.SO4DiscrepancyAndLorentzCones
 public import Work.SpectralTripleM96AndTriality
+public import Work.Spin10UnificationModularFlavorAndStrongCP
 public import Work.Spin7MirrorDynamicalGapAndD4Continuum
 public import Work.Spin7SMGSchurAndD4ChiralSU5

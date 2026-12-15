@@ -147,8 +147,11 @@
       "gaussian_cluster_cheeger": 0.0013880332669217888,
       "gaussian_gomory_hu_recovers_cluster": true,
       "gaussian_ssa_minimum_margin": 0.000028269334687913705,
+      "gaussian_submod_violations": 0,
       "grain_control_cheeger_coarse": 0.06976744186046512,
       "grain_control_cheeger_fine": 0.06976744186046512,
+      "grain_control_coarse_submod_violations": 0,
+      "grain_control_fine_submod_violations": 0,
       "naive_cardinality_coarse_minimum": 2.2,
       "naive_cardinality_coarse_recovers_cluster": false,
       "naive_cardinality_fine_minimum": 1.5,
@@ -163,6 +166,7 @@
           "gomory_hu_recovers_exact_cluster": true,
           "node_count": 64,
           "scale_label": "1:1_fine",
+          "submodularity_checks": 400,
           "submodularity_violations": 0
         },
         {
@@ -174,6 +178,7 @@
           "gomory_hu_recovers_exact_cluster": true,
           "node_count": 32,
           "scale_label": "2:1_block",
+          "submodularity_checks": 400,
           "submodularity_violations": 0
         },
         {
@@ -185,6 +190,7 @@
           "gomory_hu_recovers_exact_cluster": true,
           "node_count": 16,
           "scale_label": "4:1_block",
+          "submodularity_checks": 400,
           "submodularity_violations": 0
         },
         {
@@ -196,13 +202,14 @@
           "gomory_hu_recovers_exact_cluster": true,
           "node_count": 8,
           "scale_label": "8:1_block",
+          "submodularity_checks": 400,
           "submodularity_violations": 0
         }
       ]
     },
     "crate_name": "hyperbolic-autonomous-qec-and-state-boundaries",
     "entropy_sink": {
-      "asymptotic_surface_to_volume": 0.9452915366952028,
+      "asymptotic_surface_to_volume": 0.9452915374355731,
       "floor_17_over_18": 0.9444444444444444,
       "kl_divergence_trace": [
         {
@@ -259,6 +266,8 @@
         }
       ],
       "kl_strictly_monotone": true,
+      "lambda_vol_cubic_residual": 5.684341886080801e-13,
+      "lambda_vol_exact": 18.278707774365987,
       "rows": [
         {
           "depth": 1,
@@ -871,5 +880,5 @@
       "weinberg_pde_maximum_error": 3.999026154309652e-16
     }
   },
-  "payload_sha256": "c1d12f734cb3c2e9da8473fe604a525d3179fd3fab688b4c885ba12eebeabb1d"
+  "payload_sha256": "2e15a2f8754386d8122295b5db4808edab8176a3caca44c7234902c2a9df2211"
 }

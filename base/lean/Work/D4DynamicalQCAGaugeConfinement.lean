@@ -61,12 +61,11 @@ noncomputable def frobNormSq {n : Type*} [Fintype n] (A : Matrix n n ℂ) : ℝ 
   ∑ i : n, ∑ j : n, Complex.normSq (A i j)
 
 /-- Explicit `2 × 2` matrix constructor reducing definitionally on `Fin 2` numerals. -/
-def mat2 {R : Type*} (a b c d : R) : Matrix (Fin 2) (Fin 2) R :=
-  fun i j => match i.val, j.val with
-    | 0, 0 => a
-    | 0, _ => b
-    | _, 0 => c
-    | _, _ => d
+def mat2 {R : Type*} (a b c d : R) : Matrix (Fin 2) (Fin 2) R
+  | 0, 0 => a
+  | 0, 1 => b
+  | 1, 0 => c
+  | 1, 1 => d
 
 /-- Unit-modulus complex phase product `star (exp (-i * φ)) * exp (-i * φ) = 1`. -/
 theorem star_exp_neg_I_mul (φ : ℝ) :
@@ -106,7 +105,8 @@ theorem unitary_comm_heisenberg_invariant {ι : Type*} [Fintype ι] [DecidableEq
       calc
         (Uᴴ) ^ (t + 1) * D * U ^ (t + 1)
             = (Uᴴ) ^ t * (Uᴴ * (D * U)) * U ^ t := by
-                simp only [pow_succ, pow_succ', Matrix.mul_assoc]
+                rw [pow_succ (Uᴴ) t, pow_succ' U t]
+                simp only [Matrix.mul_assoc]
         _ = (Uᴴ) ^ t * (Uᴴ * (U * D)) * U ^ t := by rw [← hcomm]
         _ = (Uᴴ) ^ t * ((Uᴴ * U) * D) * U ^ t := by simp only [Matrix.mul_assoc]
         _ = (Uᴴ) ^ t * D * U ^ t := by rw [hunit, Matrix.one_mul]
@@ -161,35 +161,107 @@ noncomputable def uBadMin (θ : ℝ) : Matrix (Fin 8) (Fin 8) ℂ :=
     else 0
 
 theorem uHopMin_unitary (θ : ℝ) : (uHopMin θ)ᴴ * uHopMin θ = 1 := by
-  ext i j
-  rw [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_eight]
   have htrig : ((Real.cos θ : ℂ) * (Real.cos θ : ℂ) + (Real.sin θ : ℂ) * (Real.sin θ : ℂ)) = 1 := by
     exact_mod_cast (by nlinarith [Real.cos_sq_add_sin_sq θ] :
       Real.cos θ * Real.cos θ + Real.sin θ * Real.sin θ = 1)
-  fin_cases i <;> fin_cases j <;>
-    simp [uHopMin, Matrix.conjTranspose_apply, Complex.conj_ofReal] <;>
-    linear_combination htrig
+  have hcos : star (Real.cos θ : ℂ) = (Real.cos θ : ℂ) := by
+    rw [Complex.star_def, Complex.conj_ofReal]
+  have hsin : star (-Complex.I * (Real.sin θ : ℂ)) = Complex.I * (Real.sin θ : ℂ) := by
+    rw [Complex.star_def, map_mul, map_neg, Complex.conj_I, Complex.conj_ofReal]; ring
+  have hdiag : (Real.cos θ : ℂ) * (Real.cos θ : ℂ) +
+      Complex.I * (Real.sin θ : ℂ) * (-Complex.I * (Real.sin θ : ℂ)) = 1 := by
+    ring_nf; simp only [Complex.I_sq]; linear_combination htrig
+  have hoff : (Real.cos θ : ℂ) * (-Complex.I * (Real.sin θ : ℂ)) +
+      Complex.I * (Real.sin θ : ℂ) * (Real.cos θ : ℂ) = 0 := by ring
+  have h22 : uHopMin θ 2 2 = (Real.cos θ : ℂ) := by
+    simp only [uHopMin, and_self, true_or, ↓reduceIte]
+  have h55 : uHopMin θ 5 5 = (Real.cos θ : ℂ) := by
+    simp only [uHopMin, and_self, or_true, ↓reduceIte]
+  have h25 : uHopMin θ 2 5 = -Complex.I * (Real.sin θ : ℂ) := by
+    simp only [uHopMin, Fin.reduceEq, and_false, false_and, or_self, and_self, true_or, ↓reduceIte]
+  have h52 : uHopMin θ 5 2 = -Complex.I * (Real.sin θ : ℂ) := by
+    simp only [uHopMin, Fin.reduceEq, and_false, false_and, or_self, and_self, or_true, ↓reduceIte]
+  have hcol_other : ∀ {x : Fin 8}, x ≠ 2 → x ≠ 5 →
+      ∀ k : Fin 8, uHopMin θ k x = if k = x then 1 else 0 := by
+    intro x hx2 hx5 k
+    simp [uHopMin, hx2, hx5]
+  have hrow_other : ∀ {x : Fin 8}, x ≠ 2 → x ≠ 5 →
+      ∀ k : Fin 8, uHopMin θ x k = if x = k then 1 else 0 := by
+    intro x hx2 hx5 k
+    simp [uHopMin, hx2, hx5]
+  ext i j
+  rw [Matrix.mul_apply, Matrix.one_apply]
+  by_cases hi2 : i = 2
+  · subst hi2
+    have h2 : ∀ k : Fin 8, star (uHopMin θ k 2) * uHopMin θ k j =
+        if k = 2 then (Real.cos θ : ℂ) * uHopMin θ 2 j
+        else if k = 5 then Complex.I * (Real.sin θ : ℂ) * uHopMin θ 5 j
+        else 0 := by
+      intro k
+      by_cases hk2 : k = 2
+      · subst hk2; rw [h22, hcos]; simp
+      · by_cases hk5 : k = 5
+        · subst hk5; rw [h52, hsin]; simp
+        · simp [uHopMin, hk2, hk5]
+    simp only [Matrix.conjTranspose_apply, h2, Fin.sum_univ_eight]
+    simp only [Fin.reduceEq, ↓reduceIte, add_zero, zero_add]
+    by_cases hj2 : j = 2
+    · subst hj2; rw [h22, h52]; simp only [↓reduceIte]; exact hdiag
+    · by_cases hj5 : j = 5
+      · subst hj5; rw [h25, h55]; simp only [Fin.reduceEq, ↓reduceIte]; exact hoff
+      · rw [hcol_other hj2 hj5 2, hcol_other hj2 hj5 5]
+        simp [Ne.symm hj2, Ne.symm hj5]
+  · by_cases hi5 : i = 5
+    · subst hi5
+      have h5 : ∀ k : Fin 8, star (uHopMin θ k 5) * uHopMin θ k j =
+          if k = 2 then Complex.I * (Real.sin θ : ℂ) * uHopMin θ 2 j
+          else if k = 5 then (Real.cos θ : ℂ) * uHopMin θ 5 j
+          else 0 := by
+        intro k
+        by_cases hk2 : k = 2
+        · subst hk2; rw [h25, hsin]; simp
+        · by_cases hk5 : k = 5
+          · subst hk5; rw [h55, hcos]; simp
+          · simp [uHopMin, hk2, hk5]
+      simp only [Matrix.conjTranspose_apply, h5, Fin.sum_univ_eight]
+      simp only [Fin.reduceEq, ↓reduceIte, add_zero, zero_add]
+      by_cases hj2 : j = 2
+      · subst hj2; rw [h22, h52]; simp only [Fin.reduceEq, ↓reduceIte]; linear_combination hoff
+      · by_cases hj5 : j = 5
+        · subst hj5; rw [h25, h55]; simp only [↓reduceIte]; linear_combination hdiag
+        · rw [hcol_other hj2 hj5 2, hcol_other hj2 hj5 5]
+          simp [Ne.symm hj2, Ne.symm hj5]
+    · simp only [Matrix.conjTranspose_apply, hcol_other hi2 hi5, apply_ite star, star_one,
+        star_zero, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte,
+        hrow_other hi2 hi5]
 
 theorem uHopMin_comm_g0 (θ : ℝ) : matComm (uHopMin θ) g0Min = 0 := by
   ext i j
   simp only [matComm, Matrix.sub_apply, Matrix.zero_apply, g0Min,
     Matrix.mul_diagonal, Matrix.diagonal_mul]
-  fin_cases i <;> fin_cases j <;> simp [uHopMin, g0MinDiag]
+  fin_cases i <;> fin_cases j <;> simp [uHopMin, g0MinDiag] <;> ring
 
 theorem uHopMin_comm_g1 (θ : ℝ) : matComm (uHopMin θ) g1Min = 0 := by
   ext i j
   simp only [matComm, Matrix.sub_apply, Matrix.zero_apply, g1Min,
     Matrix.mul_diagonal, Matrix.diagonal_mul]
-  fin_cases i <;> fin_cases j <;> simp [uHopMin, g1MinDiag]
+  fin_cases i <;> fin_cases j <;> simp [uHopMin, g1MinDiag] <;> ring
 
 theorem uHopMin_transfer_prob (θ : ℝ) :
     Complex.normSq (uHopMin θ 5 2) = (Real.sin θ) ^ 2 := by
-  simp [uHopMin, Complex.normSq_mul, Complex.normSq_neg, Complex.normSq_I, sq]
+  simp only [uHopMin, Fin.reduceEq, Fin.isValue, and_self, and_false, false_and,
+    or_self, false_or, ↓reduceIte, Complex.normSq_mul, Complex.normSq_neg,
+    Complex.normSq_I, Complex.normSq_ofReal, one_mul, sq]
 
 theorem uBadMin_comm_g0_frobSq (θ : ℝ) :
     frobNormSq (matComm (uBadMin θ) g0Min) = 4 * (Real.sin θ) ^ 2 := by
   have hsin : Complex.normSq (Complex.sin (θ : ℂ)) = (Real.sin θ) ^ 2 := by
     rw [← Complex.ofReal_sin, Complex.normSq_ofReal, sq]
+  have hns : ∀ a : ℂ,
+      (a = Complex.I * Complex.sin (θ : ℂ) ∨ a = -(Complex.I * Complex.sin (θ : ℂ))) →
+      Complex.normSq a = (Real.sin θ) ^ 2 := by
+    rintro a (rfl | rfl) <;>
+      simp [Complex.normSq_neg, Complex.normSq_mul, Complex.normSq_I, hsin]
   have hentry : ∀ i j : Fin 8,
       Complex.normSq (matComm (uBadMin θ) g0Min i j) =
         if (i = 2 ∧ j = 4) ∨ (i = 4 ∧ j = 2) ∨ (i = 3 ∧ j = 5) ∨ (i = 5 ∧ j = 3)
@@ -199,13 +271,8 @@ theorem uBadMin_comm_g0_frobSq (θ : ℝ) :
     fin_cases i <;> fin_cases j <;> simp [uBadMin, g0MinDiag]
     all_goals
       first
-      | (ring_nf; simp [hsin])
-      | (have h1 : ∀ z : ℂ, -Complex.I * z * (-(3 / 2) : ℂ) - (-(1 / 2) : ℂ) * (-Complex.I * z) = Complex.I * z := fun z => by ring
-         have h2 : ∀ z : ℂ, -Complex.I * z * (-(1 / 2) : ℂ) - (-(3 / 2) : ℂ) * (-Complex.I * z) = -(Complex.I * z) := fun z => by ring
-         have h3 : ∀ z : ℂ, -Complex.I * z * (-(1 / 2) : ℂ) - (1 / 2 : ℂ) * (-Complex.I * z) = Complex.I * z := fun z => by ring
-         have h4 : ∀ z : ℂ, -Complex.I * z * (1 / 2 : ℂ) - (-(1 / 2) : ℂ) * (-Complex.I * z) = -(Complex.I * z) := fun z => by ring
-         try rw [h1]; try rw [h2]; try rw [h3]; try rw [h4]
-         simp [Complex.normSq_neg, Complex.normSq_mul, Complex.normSq_I, hsin])
+      | ring1
+      | (apply hns; first | (left; ring1) | (right; ring1))
   unfold frobNormSq
   simp only [hentry, Fin.sum_univ_eight]
   norm_num
@@ -819,7 +886,7 @@ theorem pTriSu2Real_skew_hermitian :
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
       Finset.sum_congr rfl fun k _ => ?_
     ring_nf
-    simp [Complex.I_sq]
+    simp
   have hdag : pTriSu2Realᴴ = -pTriSu2Real := by
     rw [hrel, Matrix.conjTranspose_smul, pTriSu2_hermitian]
     ext r c
@@ -933,7 +1000,7 @@ theorem pTriVacGI_eq_sparse (r1 r2 r3 : Fin 5) :
 
 theorem pTriVacGI_normSq :
     (∑ r1 : Fin 5, ∑ r2 : Fin 5, ∑ r3 : Fin 5,
-      (pTriVacSparse r1 r2 r3).1 ^ 2 + (pTriVacSparse r1 r2 r3).2 ^ 2) = 8 := by
+      ((pTriVacSparse r1 r2 r3).1 ^ 2 + (pTriVacSparse r1 r2 r3).2 ^ 2)) = 8 := by
   decide
 
 theorem pTriVacGI_support_nonzero (r1 r2 r3 : Fin 5) :
@@ -1016,18 +1083,20 @@ theorem pTriSu2_sq_vac : pTriSu2.mulVec pTriVac = (8 : ℂ) • vacTriSu2 := by
   simp only [pTriEntryGI, pTriSupport8, giToC_sum, giToC_mul, Fin.sum_univ_eight] at h8
   simp only [Matrix.mulVec, dotProduct, pTriSu2, pTriVac, Matrix.sum_apply, kron3M, so5U,
     Pi.smul_apply, vacTriSu2, smul_eq_mul, Fintype.sum_prod_type]
-  have hcollapse : ∀ f : Fin 5 × Fin 5 × Fin 5 → ℂ,
-      (∑ c1 : Fin 5, ∑ c2 : Fin 5, ∑ c3 : Fin 5, f (c1, c2, c3) * giToC (pTriVacSparse c1 c2 c3)) =
-      f (3, 3, 3) * giToC (0, -1) + f (3, 4, 1) * giToC (0, 1) +
-      f (4, 1, 3) * giToC (0, 1) + f (4, 2, 1) * giToC (0, -1) +
-      f (1, 3, 4) * giToC (0, 1) + f (1, 4, 2) * giToC (0, -1) +
-      f (2, 1, 4) * giToC (0, -1) + f (2, 2, 2) * giToC (0, 1) := by
+  have hcollapse : ∀ f : Fin 5 → Fin 5 → Fin 5 → ℂ,
+      (∑ c1 : Fin 5, ∑ c2 : Fin 5, ∑ c3 : Fin 5, f c1 c2 c3 * giToC (pTriVacSparse c1 c2 c3)) =
+      f 3 3 3 * giToC (0, -1) + f 3 4 1 * giToC (0, 1) +
+      f 4 1 3 * giToC (0, 1) + f 4 2 1 * giToC (0, -1) +
+      f 1 3 4 * giToC (0, 1) + f 1 4 2 * giToC (0, -1) +
+      f 2 1 4 * giToC (0, -1) + f 2 2 2 * giToC (0, 1) := by
     intro f
     have h0 : giToC (0, 0) = 0 := by simp [giToC]
     simp only [Fin.sum_univ_five, pTriVacSparse, h0, mul_zero, add_zero, zero_add,
       Fin.isValue, Fin.reduceEq, and_self, and_false, false_and, ↓reduceIte]
     ring
-  rw [hcollapse]
+  rw [hcollapse (fun c1 c2 c3 =>
+    ∑ i : Fin 2, ∑ j : Fin 2, ∑ k : Fin 2,
+      giToC (so5U1 i j r1 c1) * giToC (so5U1 j k r2 c2) * giToC (so5U1 k i r3 c3))]
   have hmatch :
       (∑ i : Fin 2, ∑ j : Fin 2, ∑ k : Fin 2, giToC (so5U1 i j r1 3) * giToC (so5U1 j k r2 3) * giToC (so5U1 k i r3 3)) * giToC (0, -1) +
       (∑ i : Fin 2, ∑ j : Fin 2, ∑ k : Fin 2, giToC (so5U1 i j r1 3) * giToC (so5U1 j k r2 4) * giToC (so5U1 k i r3 1)) * giToC (0, 1) +
@@ -1184,14 +1253,20 @@ theorem unitary_disjoint_layer_cancellation {n : Type*} [Fintype n] [DecidableEq
     _ = W_inᴴ * O * W_in := by rw [hunit, Matrix.one_mul]
 
 /-- Concrete 4-qubit (`16 × 16`) two-site XY gate `exp(-i θ (|01⟩⟨10| + |10⟩⟨01|))`. -/
-noncomputable def xyGate2 (θ : ℝ) : Matrix (Fin 4) (Fin 4) ℂ :=
-  fun i j =>
-    if (i = 1 ∧ j = 1) ∨ (i = 2 ∧ j = 2) then (Real.cos θ : ℂ)
-    else if (i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 1) then -Complex.I * (Real.sin θ : ℂ)
-    else if i = j then 1
-    else 0
+noncomputable def xyGate2 (θ : ℝ) : Matrix (Fin 4) (Fin 4) ℂ
+  | 0, 0 => 1
+  | 1, 1 => (Real.cos θ : ℂ)
+  | 1, 2 => -Complex.I * (Real.sin θ : ℂ)
+  | 2, 1 => -Complex.I * (Real.sin θ : ℂ)
+  | 2, 2 => (Real.cos θ : ℂ)
+  | 3, 3 => 1
+  | _, _ => 0
 
-def pairIdx (a b : Fin 2) : Fin 4 := ⟨2 * a.val + b.val, by omega⟩
+def pairIdx : Fin 2 → Fin 2 → Fin 4
+  | 0, 0 => 0
+  | 0, 1 => 1
+  | 1, 0 => 2
+  | 1, 1 => 3
 
 theorem xyGate2_unitary_pair (θ : ℝ) (r1 r2 c1 c2 : Fin 2) :
     (∑ k1 : Fin 2, ∑ k2 : Fin 2,
@@ -1205,16 +1280,21 @@ theorem xyGate2_unitary_pair (θ : ℝ) (r1 r2 c1 c2 : Fin 2) :
     rw [Complex.star_def, Complex.conj_ofReal]
   have hsin : star (-Complex.I * (Real.sin θ : ℂ)) = Complex.I * (Real.sin θ : ℂ) := by
     rw [Complex.star_def, map_mul, map_neg, Complex.conj_I, Complex.conj_ofReal]; ring
+  have hdiag1 : (Real.cos θ : ℂ) * (Real.cos θ : ℂ) +
+      Complex.I * (Real.sin θ : ℂ) * (-Complex.I * (Real.sin θ : ℂ)) = 1 := by
+    ring_nf; simp only [Complex.I_sq]; linear_combination htrig
+  have hdiag2 : Complex.I * (Real.sin θ : ℂ) * (-Complex.I * (Real.sin θ : ℂ)) +
+      (Real.cos θ : ℂ) * (Real.cos θ : ℂ) = 1 := by
+    ring_nf; simp only [Complex.I_sq]; linear_combination htrig
+  have hoff1 : (Real.cos θ : ℂ) * (-Complex.I * (Real.sin θ : ℂ)) +
+      Complex.I * (Real.sin θ : ℂ) * (Real.cos θ : ℂ) = 0 := by ring
+  have hoff2 : Complex.I * (Real.sin θ : ℂ) * (Real.cos θ : ℂ) +
+      (Real.cos θ : ℂ) * (-Complex.I * (Real.sin θ : ℂ)) = 0 := by ring
   fin_cases r1 <;> fin_cases r2 <;> fin_cases c1 <;> fin_cases c2 <;>
-    simp only [Fin.sum_univ_two, xyGate2, pairIdx, Fin.isValue, Fin.val_zero, Fin.val_one,
-      Fin.mk_eq_mk, Fin.reduceEq, and_self, and_false, false_and, or_self, or_false, false_or,
-      ↓reduceIte, star_zero, star_one, zero_mul, mul_zero, one_mul, mul_one, add_zero, zero_add,
-      hcos, hsin]
-  all_goals
-    first
-    | rfl
-    | ring
-    | (ring_nf; simp [Complex.I_sq]; linear_combination htrig)
+    simp only [Fin.sum_univ_two, pairIdx, xyGate2, Fin.isValue, star_zero, star_one,
+      zero_mul, mul_zero, mul_one, add_zero, zero_add, hcos, hsin,
+      hdiag1, hdiag2, hoff1, hoff2] <;>
+    simp
 
 noncomputable def uEven4 (θ : ℝ) :
     Matrix (Fin 2 × Fin 2 × Fin 2 × Fin 2) (Fin 2 × Fin 2 × Fin 2 × Fin 2) ℂ :=
@@ -1331,14 +1411,15 @@ theorem brickwall4_strict_light_cone (θ : ℝ) :
             (∑ k2 : Fin 2, ∑ k3 : Fin 2,
               star (xyGate2 θ (pairIdx k2 k3) (pairIdx r2 r3)) *
               xyGate2 θ (pairIdx k2 k3) (pairIdx c2 c3)) := by
-              rw [← Finset.sum_mul, ← Finset.sum_mul]
+              simp_rw [← Finset.sum_mul]
     rw [hfac, xyGate2_unitary_pair θ r2 r3 c2 c3]
   ext ⟨r0, r1, r2, r3⟩ ⟨c0, c1, c2, c3⟩
   simp only [matComm, Matrix.sub_apply, Matrix.zero_apply]
   change (((uEven4 θ)ᴴ * zSite4 0 * uEven4 θ) * zSite4 3) (r0, r1, r2, r3) (c0, c1, c2, c3) -
       (zSite4 3 * ((uEven4 θ)ᴴ * zSite4 0 * uEven4 θ)) (r0, r1, r2, r3) (c0, c1, c2, c3) = 0
-  simp only [zSite4, Matrix.mul_diagonal, Matrix.diagonal_mul]
-  rw [heven_entry]
+  have hz3 : zSite4 3 = Matrix.diagonal (fun q : Fin 2 × Fin 2 × Fin 2 × Fin 2 =>
+      if q.2.2.2 = 0 then (1 : ℂ) else -1) := rfl
+  rw [hz3, Matrix.mul_diagonal, Matrix.diagonal_mul, heven_entry]
   by_cases h3 : r3 = c3
   · subst h3; ring
   · simp [h3]
@@ -1517,7 +1598,7 @@ theorem uStarBright_unitary_and_retention (g2 J zPerp t : ℝ)
     rw [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_two]
     fin_cases i <;> fin_cases j <;>
       simp only [uStarBright, mat2, Matrix.conjTranspose_apply, Matrix.smul_apply, smul_eq_mul,
-        star_mul', star_add, star_sub, star_neg, Complex.star_def, Complex.conj_I,
+        star_mul', star_add, star_sub, star_neg, neg_neg, Complex.star_def, Complex.conj_I,
         Complex.conj_ofReal]
     · have halg :
           ((starRingEnd ℂ) (Complex.exp (-Complex.I * ((t * Δ / 2 : ℝ) : ℂ))) *
@@ -1535,9 +1616,9 @@ theorem uStarBright_unitary_and_retention (g2 J zPerp t : ℝ)
       change _ = 1
       rw [halg, ← Complex.star_def, hph_mul, hnorm_sumC, one_mul]
     · change _ = 0
-      ring_nf; simp [Complex.I_sq]
+      ring
     · change _ = 0
-      ring_nf; simp [Complex.I_sq]
+      ring
     · have halg :
           ((starRingEnd ℂ) (Complex.exp (-Complex.I * ((t * Δ / 2 : ℝ) : ℂ))) *
             (Complex.I * (((2 * vEff / Ω) * s : ℝ) : ℂ))) *
@@ -1568,7 +1649,8 @@ theorem uStarBright_unitary_and_retention (g2 J zPerp t : ℝ)
     rw [hsub]
     have hd : Δ ^ 2 + 4 * zPerp * J ^ 2 ≠ 0 := ne_of_gt hΩ2_pos
     field_simp [hΩ_ne, hd]
-    nlinarith [hΩ_sq, hvEff_sq]
+    rw [hΩ_sq, hvEff_sq]
+    ring
   have hbound : g2 ^ 2 / (g2 ^ 2 + 16 * zPerp * J ^ 2) ≤
       Complex.normSq (uStarBright g2 J zPerp t 0 0) := by
     rw [hret]
@@ -1738,8 +1820,7 @@ theorem hTriU1_exact_spectrum (g2 κ : ℝ) (hg2 : 0 < g2) :
       nlinarith [hR_sq, hs2]
   · ext i
     fin_cases i <;>
-      simp [hTriU1, Matrix.mulVec, dotProduct, Fin.sum_univ_three] <;>
-      ring
+      simp [hTriU1, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
   · ext i
     fin_cases i <;>
       simp [hTriU1, Matrix.mulVec, dotProduct, Fin.sum_univ_three] <;>
@@ -1797,7 +1878,7 @@ theorem uFloquetSu2_unitary_and_trace (g2 κ Δt : ℝ) :
       have h1 : (Real.cos θ : ℂ) * (Real.cos θ : ℂ) +
           (-Complex.I * (Real.sin θ : ℂ)) * (Complex.I * (Real.sin θ : ℂ)) =
           (Real.cos θ : ℂ) * (Real.cos θ : ℂ) + (Real.sin θ : ℂ) * (Real.sin θ : ℂ) := by
-        ring_nf; simp [Complex.I_sq]; ring
+        ring_nf; simp only [Complex.I_sq]; ring
       rw [h1, htrig]
     · change _ = 0
       ring
@@ -1815,7 +1896,7 @@ theorem uFloquetSu2_unitary_and_trace (g2 κ Δt : ℝ) :
           ((starRingEnd ℂ) (Complex.exp (-Complex.I * (((9 / 8) * g2 * Δt : ℝ) : ℂ))) *
             Complex.exp (-Complex.I * (((9 / 8) * g2 * Δt : ℝ) : ℂ))) *
           ((Real.cos θ : ℂ) * (Real.cos θ : ℂ) + (Real.sin θ : ℂ) * (Real.sin θ : ℂ)) := by
-        ring_nf; simp [Complex.I_sq]; ring
+        ring_nf; simp only [Complex.I_sq]; ring
       rw [h4, ← Complex.star_def, hexp_norm, htrig, one_mul]
   · rw [hU_entry]
     simp only [mat2]

@@ -1,0 +1,133 @@
+\section{Self-Confined Flux-Tube Bell Channeling Past Eberhard and CHSH Thresholds}\label{sec:flux-tube}
+
+On a translation-invariant high-coordination lattice such as $D_4$ ($z = 24$), an unconfined single-step ballistic excitation splits isotropically across all $24$ outgoing ports, yielding single-port capture probability $\eta_{D_4} = 1/24 \approx 0.0417$. In any loophole-free Bell test without the fair-sampling assumption, detector and channel efficiency $\eta$ must exceed the Eberhard threshold $\eta > 2/3$ for non-maximally entangled states~\cite{ClauserHorne1974,Eberhard1993} and the Garg-Mermin threshold $\eta > 2(\sqrt{2} - 1) \approx 0.8284$ for maximally entangled states tested with CHSH~\cite{CHSH1969,GargMermin1987}. Without external carved waveguides, bare $24$-port propagation therefore falls far inside the local hidden-variable regime.
+
+Dynamical gauge confinement transforms this picture on a completely uniform lattice. Along a background electric flux tube oriented along a $D_4$ root axis $\pm r_0$, longitudinal propagation along the tube preserves the electric energy ($\Delta E_\parallel = 0$), whereas any excursion into the $z_\perp = 22$ transverse bulk ports nucleates transverse electric flux at energy penalty $\Delta E_\perp = g^2/2 > 0$. We prove that this intrinsic energetic detuning channels bipartite entanglement past both the Eberhard and Garg-Mermin thresholds without breaking lattice translation symmetry of the underlying dynamics.
+
+\begin{theorem}[Self-Confined Flux-Tube Bell Channeling]\label{thm:flux-tube}
+The following five algebraic, quantum-information, and dynamical retention bounds hold unconditionally across all coupling ratios and lattice dimensions.
+\begin{enumerate}
+  \item \textbf{Clauser-Horne local hidden-variable bound.} For all $16$ deterministic assignments $a_1, a_2, b_1, b_2 \in \{0, 1\}$,
+  \begin{equation}
+    a_1 b_1 + a_1 b_2 + a_2 b_1 - a_2 b_2 - a_1 - b_1 \le 0,
+  \end{equation}
+  so every convex mixture of local deterministic models satisfies $\mathrm{CH}_{\mathrm{LHV}} \le 0$.
+  \item \textbf{One-line rational Eberhard Bell violation ($\eta > 2/3$).} For the normalized two-qubit state $|\psi_r\rangle = (|00\rangle + r|11\rangle)/\sqrt{1 + r^2}$ ($r > 0$) and algebraic projector vectors $|u\rangle = (u|0\rangle + |1\rangle)/\sqrt{1 + u^2}$ with $(u_1, v_1, u_2, v_2) = (0, 0, \sqrt{r}, -\sqrt{r})$ at efficiency $\eta \in [0, 1]$, the loophole-free Clauser-Horne functional satisfies the exact rational identity
+  \begin{equation}
+    \mathrm{CH}(\eta, r) = \frac{\eta r^2}{(1 + r^2)(1 + r)}\Big((3\eta - 2) - (2 - \eta)r\Big).
+  \end{equation}
+  Consequently, for every $\eta \in (2/3, 1]$, choosing $r_*(\eta) = (3\eta - 2)/(2(2 - \eta)) > 0$ yields strictly positive loophole-free Bell violation $\mathrm{CH}(\eta, r_*(\eta)) > 0$.
+  \item \textbf{Garg-Mermin maximally-entangled CHSH threshold.} For $|\Phi^+\rangle$ with undetected outcomes assigned $+1$, the loophole-free CHSH value $S_{\mathrm{GM}}(\eta) = 2\sqrt{2}\,\eta^2 + 2(1 - \eta)^2$ satisfies for all $\eta > 0$:
+  \begin{equation}
+    S_{\mathrm{GM}}(\eta) > 2 \iff \eta > 2(\sqrt{2} - 1), \qquad S_{\mathrm{GM}}(1) = 2\sqrt{2}.
+  \end{equation}
+  \item \textbf{Unconfined bare $24$-port $D_4$ negative control.} Isotropic $24$-port splitting yields $\eta_{D_4} = 1/24 < 1/16 < 2/3$, with $S_{\mathrm{GM}}(1/24) < 2$ and $S_{\mathrm{GM}}(1/16) < 2$, ruling out loophole-free Bell violation.
+  \item \textbf{Exact self-confined flux-tube retention on $24$-port $D_4$ ($z_\perp = 22$).} Consider a flux-tube site coupled with uniform hopping $J > 0$ to $z_\perp > 0$ transverse bulk ports at electric detuning $\Delta E_\perp = g^2/2 > 0$. Under exact reduction to the symmetric bright transverse mode ($V_{\mathrm{eff}} = \sqrt{z_\perp}\, J$, Rabi frequency $\Omega = \sqrt{\Delta E_\perp^2 + 4 z_\perp J^2}$), the unitary evolution operator $U_{\mathrm{bright}}(t)$ yields exact tube survival probability
+  \begin{equation}
+    \eta_{\mathrm{tube}}(t) = 1 - \frac{4 z_\perp J^2}{\Delta E_\perp^2 + 4 z_\perp J^2}\sin^2\!\left(\frac{t\Omega}{2}\right) \ge \frac{g^4}{g^4 + 16 z_\perp J^2}
+  \end{equation}
+  for all $t \in \mathbb{R}$. Instantiated in the local $24$-port $D_4$ transverse-star reduction ($z_\perp = 22$, $16 z_\perp = 352$), for all $t \in \mathbb{R}$:
+  \begin{itemize}
+    \item whenever $g^2 / J > \sqrt{704} \approx 26.533$, we have $\eta_{\mathrm{tube}}(t) > 2/3$ and strictly positive Eberhard Bell violation $\mathrm{CH}(\eta_{\mathrm{tube}}(t), r_*) > 0$, and
+    \item whenever $g^2 / J \ge 50$, we have $\eta_{\mathrm{tube}}(t) \ge 2500/2852 > 2(\sqrt{2}-1)$ and strict loophole-free CHSH violation $S_{\mathrm{GM}}(\eta_{\mathrm{tube}}(t)) > 2.20 > 2$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) holds by exhaustive evaluation of the $16$ Boolean combinations. For part~(2), substituting $p_1(0) = \eta r^2/(1 + r^2)$, $p_2(0,0) = \eta^2 r^2/(1 + r^2)$, $p_2(0, -\sqrt{r}) = p_2(\sqrt{r}, 0) = \eta^2 r^2/((1+r^2)(1+r))$, and $p_2(\sqrt{r}, -\sqrt{r}) = 0$ (since $u_2 v_2 + r = -r + r = 0$) into $\mathrm{CH} = p_2(u_1,v_1) + p_2(u_1,v_2) + p_2(u_2,v_1) - p_2(u_2,v_2) - p_1(u_1) - p_1(v_1)$ simplifies algebraically to the rational identity. Evaluating at $r_*(\eta) = (3\eta - 2)/(2(2 - \eta)) > 0$ reduces the parenthetical factor to $(3\eta - 2)/2 > 0$, proving $\mathrm{CH}(\eta, r_*(\eta)) > 0$.
+
+For part~(3), factoring $S_{\mathrm{GM}}(\eta) - 2 = 2\eta((\sqrt{2}+1)\eta - 2)$ and using $(\sqrt{2}+1)\cdot 2(\sqrt{2}-1) = 2$ gives the equivalence immediately. Part~(4) follows from $1.414 < \sqrt{2} < 1.415$. For part~(5), the symmetric transverse state $|\mathrm{bright}\rangle = z_\perp^{-1/2}\sum_{k=1}^{z_\perp} |k\rangle$ decouples completely from the $z_\perp - 1$ dark modes and closes a $2 \times 2$ Rabi Hamiltonian with detuning $\Delta E_\perp = g^2/2$ and off-diagonal coupling $V_{\mathrm{eff}} = \sqrt{z_\perp} J$. Its exact unitary matrix $e^{-i t \Delta E_\perp / 2}\bigl(\cos(t\Omega/2) I + i \frac{\Delta E_\perp}{\Omega}\sin(t\Omega/2)\sigma_z - i\frac{2 V_{\mathrm{eff}}}{\Omega}\sin(t\Omega/2)\sigma_x\bigr)$ yields survival probability $\eta_{\mathrm{tube}}(t) = 1 - (4 z_\perp J^2/\Omega^2)\sin^2(t\Omega/2)$. Bounding $\sin^2 \le 1$ gives $\eta_{\mathrm{tube}}(t) \ge \Delta E_\perp^2/\Omega^2 = g^4/(g^4 + 16 z_\perp J^2)$. Setting $z_\perp = 22$ gives $g^4/(g^4 + 352 J^2) > 2/3 \iff g^4 > 704 J^2$, and $g^2 \ge 50 J$ yields $\eta_{\mathrm{tube}} \ge 2500/2852 > 0.8765$, whence $S_{\mathrm{GM}}(\eta_{\mathrm{tube}}) > 2.20$.
+\end{proof}
+
+\subsection{Numerical Comparison Across Four-Dimensional \texorpdfstring{$D_4$}{D4} and Two-Dimensional Lattices}
+
+Table~\ref{tab:flux-tube-bell} and Figure~\ref{fig:flux-tube-bell} compare direct unitary simulations of the $23$-state four-dimensional $D_4$ transverse-star reduction ($z_\perp = 22$, $200$ steps at $\Delta t = 0.05$), the full $15$-site uniform two-dimensional partitioned QL-QCA ($5 \times 3$ lattice, $z_\perp = 2$, $\Delta t = 0.15$, $40$ steps with conservative flat bulk penalty $g^2/2$), the deconfined $g^2 = 0$ limits, and the bare $24$-port $D_4$ negative control. All rational Eberhard checks agree with direct quantum projector evaluation to within $1.4 \times 10^{-17}$. The $23$-state continuous-time $D_4$ transverse-star rows obey the exact single-site star bound $g^4/(g^4 + 16 z_\perp J^2)$ strictly at every coupling. In the discrete-time multi-site two-dimensional partitioned QL-QCA, $\eta_{\min}$ sits slightly below the single-site star bound ($0.8032 < 0.8182$, $0.9093 < 0.9259$, $0.9556 < 0.9804$) because multi-site longitudinal hopping introduces a $\pm 2J$ dispersion bandwidth that reduces the effective transverse detuning alongside finite-step Trotter splitting at $\Delta t = 0.15$. Even with these multi-site and finite-step corrections, turning off confinement ($g^2 = 0$) drops $\eta_{\min}$ below $2 \times 10^{-4}$ (zero Bell violation), while increasing $g^2/J$ smoothly drives $\eta_{\min}$ across both $\eta = 2/3$ and $\eta = 2(\sqrt{2}-1)$ toward $S_{\mathrm{GM}} \to 2\sqrt{2}$.
+
+\begin{table}[t]
+\centering
+\caption{Self-confined flux-tube retention $\eta_{\min}$, single-site continuous-time star lower bound $g^4/(g^4 + 16 z_\perp J^2)$, loophole-free Garg-Mermin CHSH value $S_{\mathrm{GM}}(\eta_{\min})$, exact rational Eberhard witness $\mathrm{CH}_{\mathrm{rat}}$, and grid-optimized Eberhard $\mathrm{CH}_{\max}$ across multi-site uniform two-dimensional partitioned QL-QCAs ($z_\perp = 2$, where $\pm 2J$ longitudinal bandwidth and $\Delta t = 0.15$ Trotter splitting shift $\eta_{\min}$ slightly below the single-site star bound) and the $23$-state four-dimensional $D_4$ transverse-star reduction ($z_\perp = 22$, obeying the bound strictly) versus deconfined and bare $24$-port negative controls.}
+\label{tab:flux-tube-bell}
+\footnotesize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Geometry and Coupling ($J = 1$) & $\eta_{\min}$ & Analytic Bound & $S_{\mathrm{GM}}(\eta_{\min})$ & $\mathrm{CH}_{\mathrm{rat}}$ & $\mathrm{CH}_{\max}$ & Bell Verdict \\
+\midrule
+Neg. control: bare $24$-port $D_4$ & $0.0417$ & N/A & $1.8417$ & $0.0000$ & $0.0000$ & LHV (no violation) \\
+Neg. control: $2$D QL-QCA ($g^2 = 0$) & $0.00003$ & $0.0000$ & $1.9999$ & $0.0000$ & $0.0000$ & LHV (deconfined) \\
+$2$D uniform QL-QCA ($g^2 = 12$) & $0.8032$ & $0.8182$ & $1.9022$ & $+0.0040$ & $+0.0227$ & Beats Eberhard \\
+$2$D uniform QL-QCA ($g^2 = 20$) & $0.9093$ & $0.9259$ & $2.3550$ & $+0.0249$ & $+0.0968$ & Beats CHSH + Eberhard \\
+$2$D uniform QL-QCA ($g^2 = 40$) & $0.9556$ & $0.9804$ & $2.5866$ & $+0.0430$ & $+0.1462$ & Approaches $2\sqrt{2}$ \\
+\midrule
+Neg. control: $4$D $D_4$ ($g^2 = 0$) & $0.00015$ & $0.0000$ & $1.9994$ & $0.0000$ & $0.0000$ & LHV (deconfined) \\
+$4$D $D_4$ flux tube ($g^2 = 35$) & $0.7768$ & $0.7768$ & $1.8065$ & $+0.0020$ & $+0.0121$ & Beats Eberhard \\
+$4$D $D_4$ flux tube ($g^2 = 50$) & $0.8766$ & $0.8766$ & $2.2038$ & $+0.0157$ & $+0.0687$ & Beats CHSH + Eberhard \\
+$4$D $D_4$ flux tube ($g^2 = 80$) & $0.9479$ & $0.9479$ & $2.5466$ & $+0.0395$ & $+0.1373$ & Strong Bell violation \\
+$4$D $D_4$ flux tube ($g^2 = 120$) & $0.9761$ & $0.9761$ & $2.6962$ & $+0.0532$ & $+0.1717$ & Approaches $2\sqrt{2}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.94, every node/.style={font=\footnotesize}]
+  % Panel (a): 4D D4 (z_perp=22) flux-tube efficiency eta_min vs g^2/J
+  \begin{scope}
+    \node[anchor=south, font=\footnotesize\bfseries, text=twZincInk] at (3.35, 3.30) {(a) $4$D $D_4$ Flux-Tube Efficiency ($z_\perp = 22$)};
+    \draw[twZincRule, thin] (0.55, 0.45) rectangle (6.15, 3.20);
+    \foreach \y/\lbl in {0.45/0.0, 1.14/0.25, 1.83/0.50, 2.51/0.75, 3.20/1.00} {
+      \draw[twZincRule!55, very thin] (0.55, \y) -- (6.15, \y);
+      \node[anchor=east, text=twZinc] at (0.50, \y) {\scriptsize \lbl};
+    }
+    \foreach \x/\lbl in {0.55/0, 1.95/30, 3.35/60, 4.75/90, 6.15/120} {
+      \node[anchor=north, text=twZinc] at (\x, 0.40) {\scriptsize \lbl};
+    }
+    \node[anchor=north, text=twZincInk] at (3.35, 0.08) {\scriptsize Confinement Ratio $g^2 / J$};
+    \node[rotate=90, anchor=south, text=twZincInk] at (-0.12, 1.82) {\scriptsize Efficiency $\eta_{\min}$};
+    % Threshold lines: Eberhard 2/3 -> y = 2.28; GM 0.8284 -> y = 2.73
+    \draw[twEmerald, thick, dashed] (0.55, 2.28) -- (6.15, 2.28);
+    \node[anchor=north east, text=twEmerald] at (6.08, 2.25) {\scriptsize Eberhard $2/3$};
+    \draw[twPink, thick, dotted] (0.55, 2.73) -- (6.15, 2.73);
+    \node[anchor=north east, text=twPink] at (6.08, 2.71) {\scriptsize CHSH $2(\sqrt{2}-1)$};
+    % Bare 24-port D4 point at (0, 1/24=0.0417 -> y=0.56)
+    \fill[twPink] (0.55, 0.56) circle (2.2pt);
+    \node[anchor=west, text=twPink] at (0.72, 0.64) {\scriptsize Bare $D_4$ ($1/24$)};
+    % 4D D4 curve
+    \draw[twBlue, very thick]
+      (0.55, 0.45) -- (1.48, 1.91) -- (2.18, 2.59) -- (2.88, 2.86) -- (4.28, 3.06) -- (6.15, 3.13);
+    \foreach \px/\py in {0.55/0.45, 1.48/1.91, 2.18/2.59, 2.88/2.86, 4.28/3.06, 6.15/3.13} {
+      \fill[twBlue] (\px, \py) circle (1.8pt);
+    }
+  \end{scope}
+
+  % Panel (b): Loophole-free Garg-Mermin CHSH S_GM vs g^2/J (4D D4)
+  \begin{scope}[xshift=7.75cm]
+    \node[anchor=south, font=\footnotesize\bfseries, text=twZincInk] at (3.35, 3.30) {(b) Loophole-Free CHSH $S_{\mathrm{GM}}(\eta_{\min})$};
+    \draw[twZincRule, thin] (0.55, 0.45) rectangle (6.15, 3.20);
+    % y range [1.0, 3.0]: y = 0.45 + (2.75/2.0)*(S - 1.0)
+    \foreach \y/\lbl in {0.45/1.0, 1.14/1.5, 1.83/2.0, 2.51/2.5, 3.20/3.0} {
+      \draw[twZincRule!55, very thin] (0.55, \y) -- (6.15, \y);
+      \node[anchor=east, text=twZinc] at (0.50, \y) {\scriptsize \lbl};
+    }
+    \foreach \x/\lbl in {0.55/0, 1.95/30, 3.35/60, 4.75/90, 6.15/120} {
+      \node[anchor=north, text=twZinc] at (\x, 0.40) {\scriptsize \lbl};
+    }
+    \node[anchor=north, text=twZincInk] at (3.35, 0.08) {\scriptsize Confinement Ratio $g^2 / J$};
+    \node[rotate=90, anchor=south, text=twZincInk] at (0.04, 1.82) {\scriptsize $S_{\mathrm{GM}}(\eta_{\min})$};
+    % Classical LHV ceiling S = 2.0 (y = 1.83) and Tsirelson bound 2*sqrt(2) = 2.8284 (y = 2.96)
+    \draw[twPink, thick, dashed] (0.55, 1.83) -- (6.15, 1.83);
+    \node[anchor=north east, text=twPink] at (6.08, 1.79) {\scriptsize LHV ceiling $S = 2$};
+    \draw[twViolet, thick, dotted] (0.55, 2.96) -- (6.15, 2.96);
+    \node[anchor=north west, text=twViolet] at (0.65, 2.94) {\scriptsize Tsirelson $2\sqrt{2}$};
+    % Data curve
+    \draw[twViolet, very thick]
+      (0.55, 1.82) -- (1.48, 0.78) -- (2.18, 1.56) -- (2.88, 2.11) -- (4.28, 2.58) -- (6.15, 2.78);
+    \foreach \px/\py in {0.55/1.82, 1.48/0.78, 2.18/1.56, 2.88/2.11, 4.28/2.58, 6.15/2.78} {
+      \fill[twViolet] (\px, \py) circle (1.8pt);
+    }
+    \node[anchor=south east, text=twViolet] at (2.84, 2.18) {\scriptsize $2.204 > 2$};
+  \end{scope}
+\end{tikzpicture}
+\caption{(a) Self-confined flux-tube survival efficiency $\eta_{\min}$ in the $23$-state local $24$-port $D_4$ transverse-star reduction ($z_\perp = 22$) versus $g^2/J$, crossing the Eberhard threshold $2/3$ above $g^2/J = \sqrt{704}$ and the Garg-Mermin CHSH threshold $2(\sqrt{2}-1)$ before $g^2/J = 50$, contrasted with the unconfined bare $24$-port negative control ($\eta = 1/24$). (b) Corresponding loophole-free Garg-Mermin CHSH parameter $S_{\mathrm{GM}}(\eta_{\min})$, surpassing the classical ceiling $S = 2$ at $g^2/J = 50$ ($2.2038$) and climbing to $2.6962$ at $g^2/J = 120$.}
+\label{fig:flux-tube-bell}
+\end{figure}

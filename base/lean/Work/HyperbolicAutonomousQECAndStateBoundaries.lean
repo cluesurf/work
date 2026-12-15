@@ -57,6 +57,109 @@ open scoped Matrix BigOperators
 /-- Certified `{3,4,3,4}` random-walk spectral-radius ceiling `1193 / 2400 < 1 / 2`. -/
 noncomputable def hyperbolicRhoCeiling : ℝ := 1193 / 2400
 
+/-- Exact rational Reciprocal-Schur weights `(w_1, w_2, w_3)` on the 4 right-descent Steinberg strata
+    (`|D_R| = 0, 1, 2, 3`) of the 24-regular `{3,4,3,4}` Cayley graph. -/
+def schur3434Weight (k : Fin 3) : ℚ :=
+  match k.val with
+  | 0 => 1394 / 10000
+  | 1 => 3325 / 10000
+  | _ => 5723 / 10000
+
+/-- Standalone Gabber-Galil / Reciprocal-Schur quadratic-form spectral bound over `ℚ` on any finite
+    symmetric graph: if positive reciprocal edge weights `c x y * c y x = 1` satisfy row-sum ceiling
+    `∑_{y ~ x} c x y ≤ U` at every vertex, then `|∑_{x ~ y} ψ x * ψ y| ≤ U * ∑_x (ψ x)^2`. -/
+private lemma gabber_galil_schur_bound_rat {N : ℕ}
+    (adj : Fin N → Fin N → Bool) (hSymm : ∀ x y, adj x y = adj y x)
+    (c : Fin N → Fin N → ℚ)
+    (hPos : ∀ x y, adj x y = true → 0 < c x y)
+    (hRecip : ∀ x y, adj x y = true → c x y * c y x = 1)
+    (U : ℚ) (hRow : ∀ x, (∑ y : Fin N, if adj x y = true then c x y else 0) ≤ U)
+    (ψ : Fin N → ℚ) :
+    |∑ x : Fin N, ∑ y : Fin N, if adj x y = true then ψ x * ψ y else 0| ≤
+      U * ∑ x : Fin N, ψ x ^ 2 := by
+  have hPt : ∀ x y : Fin N,
+      (if adj x y = true then |ψ x * ψ y| else 0) ≤
+        ((if adj x y = true then c x y else 0) * ψ x ^ 2 +
+         (if adj y x = true then c y x else 0) * ψ y ^ 2) / 2 := by
+    intro x y
+    by_cases hA : adj x y = true
+    · have hAy : adj y x = true := by rw [← hSymm]; exact hA
+      have hr : c x y * c y x = 1 := hRecip x y hA
+      simp only [hA, hAy, ↓reduceIte]
+      have hMul : 0 ≤ (c x y * |ψ x| - |ψ y|) ^ 2 * c y x :=
+        mul_nonneg (sq_nonneg _) (le_of_lt (hPos y x hAy))
+      have hAlg : (c x y * |ψ x| - |ψ y|) ^ 2 * c y x =
+          c x y * ψ x ^ 2 - 2 * |ψ x * ψ y| + c y x * ψ y ^ 2 := by
+        rw [abs_mul]
+        have hx2 : |ψ x| ^ 2 = ψ x ^ 2 := sq_abs (ψ x)
+        have hy2 : |ψ y| ^ 2 = ψ y ^ 2 := sq_abs (ψ y)
+        calc
+          (c x y * |ψ x| - |ψ y|) ^ 2 * c y x
+              = (c x y * c y x) * c x y * |ψ x| ^ 2 - 2 * (c x y * c y x) * (|ψ x| * |ψ y|) +
+                  c y x * |ψ y| ^ 2 := by ring
+          _ = 1 * c x y * ψ x ^ 2 - 2 * 1 * (|ψ x| * |ψ y|) + c y x * ψ y ^ 2 := by
+                rw [hr, hx2, hy2]
+          _ = c x y * ψ x ^ 2 - 2 * (|ψ x| * |ψ y|) + c y x * ψ y ^ 2 := by ring
+      linarith
+    · have hAf : adj x y = false := Bool.eq_false_iff.mpr hA
+      have hAyf : adj y x = false := by rw [← hSymm]; exact hAf
+      simp [hAf, hAyf]
+  have hTri :
+      |∑ x : Fin N, ∑ y : Fin N, if adj x y = true then ψ x * ψ y else 0| ≤
+        ∑ x : Fin N, ∑ y : Fin N, if adj x y = true then |ψ x * ψ y| else 0 := by
+    calc
+      |∑ x : Fin N, ∑ y : Fin N, if adj x y = true then ψ x * ψ y else 0|
+          ≤ ∑ x : Fin N, |∑ y : Fin N, if adj x y = true then ψ x * ψ y else 0| :=
+            Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ x : Fin N, ∑ y : Fin N, |if adj x y = true then ψ x * ψ y else 0| :=
+            Finset.sum_le_sum fun x _ => Finset.abs_sum_le_sum_abs _ _
+      _ = ∑ x : Fin N, ∑ y : Fin N, if adj x y = true then |ψ x * ψ y| else 0 := by
+            refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
+            split_ifs <;> simp
+  have hSum :
+      (∑ x : Fin N, ∑ y : Fin N, if adj x y = true then |ψ x * ψ y| else 0) ≤
+        ∑ x : Fin N, (∑ y : Fin N, if adj x y = true then c x y else 0) * ψ x ^ 2 := by
+    have h1 := Finset.sum_le_sum fun x (_ : x ∈ Finset.univ) =>
+      Finset.sum_le_sum fun y (_ : y ∈ Finset.univ) => hPt x y
+    have hSwap :
+        (∑ x : Fin N, ∑ y : Fin N,
+          ((if adj x y = true then c x y else 0) * ψ x ^ 2 +
+           (if adj y x = true then c y x else 0) * ψ y ^ 2) / 2) =
+        ∑ x : Fin N, (∑ y : Fin N, if adj x y = true then c x y else 0) * ψ x ^ 2 := by
+      simp_rw [add_div, Finset.sum_add_distrib]
+      have hLeft :
+          (∑ x : Fin N, ∑ y : Fin N, (if adj x y = true then c x y else 0) * ψ x ^ 2 / 2) =
+            (∑ x : Fin N, (∑ y : Fin N, if adj x y = true then c x y else 0) * ψ x ^ 2) / 2 := by
+        simp_rw [div_eq_mul_inv, ← Finset.sum_mul]
+      have hRight :
+          (∑ x : Fin N, ∑ y : Fin N, (if adj y x = true then c y x else 0) * ψ y ^ 2 / 2) =
+            (∑ x : Fin N, (∑ y : Fin N, if adj x y = true then c x y else 0) * ψ x ^ 2) / 2 := by
+        rw [Finset.sum_comm]
+        simp_rw [div_eq_mul_inv, ← Finset.sum_mul]
+      rw [hLeft, hRight]
+      ring
+    linarith
+  have hU :
+      (∑ x : Fin N, (∑ y : Fin N, if adj x y = true then c x y else 0) * ψ x ^ 2) ≤
+        U * ∑ x : Fin N, ψ x ^ 2 := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_le_sum fun x _ => mul_le_mul_of_nonneg_right (hRow x) (sq_nonneg (ψ x))
+  exact le_trans hTri (le_trans hSum hU)
+
+/-- Exact 4-row rational Schur-test certificate for the 24-regular `{3,4,3,4}` Steinberg automaton:
+    certifies `‖P‖ ≤ 1193 / 2400 < 1 / 2` across all four right-descent strata (`|D_R| = 0, 1, 2, 3`). -/
+private lemma schur3434_four_row_cert :
+    0 < schur3434Weight 0 ∧ 0 < schur3434Weight 1 ∧ 0 < schur3434Weight 2 ∧
+    (24 * schur3434Weight 0) / 24 ≤ (1193 / 2400 : ℚ) ∧
+    (1 / schur3434Weight 0 + 15 * schur3434Weight 0 + 8 * schur3434Weight 1) / 24 ≤ (1193 / 2400 : ℚ) ∧
+    (2 / schur3434Weight 1 + 11 * schur3434Weight 0 + 8 * schur3434Weight 1 + 3 * schur3434Weight 2) / 24 ≤
+      (1193 / 2400 : ℚ) ∧
+    (3 / schur3434Weight 2 + 9 * schur3434Weight 0 + 6 * schur3434Weight 1 + 6 * schur3434Weight 2) / 24 ≤
+      (1193 / 2400 : ℚ) ∧
+    (1193 / 2400 : ℚ) < 1 / 2 := by
+  unfold schur3434Weight
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
+
 /-- Step-difference recurrence `δ_n = h_n - h_{n+1}` for a discrete birth-death chain. -/
 noncomputable def kmDelta (lam mu : ℕ → ℝ) : ℕ → ℝ
   | 0 => 1 / lam 0
@@ -303,7 +406,9 @@ private lemma kmDelta_supercritical (lam mu : ℕ → ℝ) {M : ℕ} {γ lmin : 
 
 /-- **Headline Theorem 1 (`thm_hqb_autonomous_persistence_and_ballistic_negative_control`).**
     Unifies five certified bounds:
-    1. Non-amenable ballistic dispersal floor under `‖T‖ ≤ ρ ≤ 1193/2400 < 1/2`.
+    1. Self-contained Gabber-Galil / Reciprocal-Schur spectral bound and 4-row `{3,4,3,4}`
+       Steinberg rational certificate proving `‖P‖ ≤ 1193/2400 < 1/2`, plus exponential
+       ballistic dispersal `N(T^[t] v) ≤ ρ^t N(v)` and `ρ^(2t) < 2^(-2t)`.
     2. Exact discrete Karlin-McGregor birth-death Poisson generator equation and stationary-weight
        closed form `h_0 = ∑_{n<M} (λ_n π_n)^{-1} ∑_{j≤n} π_j`.
     3. 4D exponential persistence lower bound `h_0 ≥ (γ^M - 1) / (λ_0 (γ - 1)) ≥ γ^{M-1} / λ_0`
@@ -311,9 +416,26 @@ private lemma kmDelta_supercritical (lam mu : ℕ → ℝ) {M : ℕ} {γ lmin : 
     4. Exact 2D toric zero-barrier control `h_0 = M / λ_0 + M (M - 1) / (2 r)` (quadratic ceiling).
     5. Supercritical thermal collapse upper bound `h_0 ≤ M / (λ_min (1 - γ))` when `μ_k / λ_k ≤ γ < 1`. -/
 theorem thm_hqb_autonomous_persistence_and_ballistic_negative_control :
-    (∀ {V : Type} (T : V → V) (N : V → ℝ) (ρ : ℝ),
-      0 ≤ ρ → ρ ≤ hyperbolicRhoCeiling → (∀ v, N (T v) ≤ ρ * N v) →
-      (∀ t v, N (T^[t] v) ≤ ρ ^ t * N v) ∧ (∀ t, 1 ≤ t → ρ ^ (2 * t) < (1 / 2 : ℝ) ^ (2 * t))) ∧
+    ((∀ {N : ℕ} (adj : Fin N → Fin N → Bool), (∀ x y, adj x y = adj y x) →
+        ∀ (c : Fin N → Fin N → ℚ),
+          (∀ x y, adj x y = true → 0 < c x y) →
+          (∀ x y, adj x y = true → c x y * c y x = 1) →
+          ∀ U : ℚ, (∀ x, (∑ y : Fin N, if adj x y = true then c x y else 0) ≤ U) →
+          ∀ ψ : Fin N → ℚ,
+            |∑ x : Fin N, ∑ y : Fin N, if adj x y = true then ψ x * ψ y else 0| ≤
+              U * ∑ x : Fin N, ψ x ^ 2) ∧
+      (0 < schur3434Weight 0 ∧ 0 < schur3434Weight 1 ∧ 0 < schur3434Weight 2 ∧
+        (24 * schur3434Weight 0) / 24 ≤ (1193 / 2400 : ℚ) ∧
+        (1 / schur3434Weight 0 + 15 * schur3434Weight 0 + 8 * schur3434Weight 1) / 24 ≤
+          (1193 / 2400 : ℚ) ∧
+        (2 / schur3434Weight 1 + 11 * schur3434Weight 0 + 8 * schur3434Weight 1 + 3 * schur3434Weight 2) / 24 ≤
+          (1193 / 2400 : ℚ) ∧
+        (3 / schur3434Weight 2 + 9 * schur3434Weight 0 + 6 * schur3434Weight 1 + 6 * schur3434Weight 2) / 24 ≤
+          (1193 / 2400 : ℚ) ∧
+        (1193 / 2400 : ℚ) < 1 / 2) ∧
+      (∀ {V : Type} (T : V → V) (N : V → ℝ) (ρ : ℝ),
+        0 ≤ ρ → ρ ≤ hyperbolicRhoCeiling → (∀ v, N (T v) ≤ ρ * N v) →
+        (∀ t v, N (T^[t] v) ≤ ρ ^ t * N v) ∧ (∀ t, 1 ≤ t → ρ ^ (2 * t) < (1 / 2 : ℝ) ^ (2 * t)))) ∧
     (∀ (lam mu : ℕ → ℝ) (M : ℕ),
       (∀ k, 0 < lam k) → (∀ k, 0 < mu (k + 1)) →
       (∀ k < M,
@@ -334,9 +456,12 @@ theorem thm_hqb_autonomous_persistence_and_ballistic_negative_control :
       0 ≤ γ → γ < 1 → 0 < lmin → (∀ k < M, lmin ≤ lam k) →
       (∀ k, 1 ≤ k → k < M → 0 ≤ mu k ∧ mu k / lam k ≤ γ) →
       kmH lam mu M 0 ≤ (M : ℝ) / (lmin * (1 - γ))) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · intro V T N ρ hρ0 hρ hT
-    exact ⟨contraction_iter_bound T N ρ hρ0 hT, fun t ht => rho_ceiling_pow_lt_half hρ0 hρ ht⟩
+  refine ⟨⟨fun adj hSymm c hPos hRecip U hRow ψ =>
+      gabber_galil_schur_bound_rat adj hSymm c hPos hRecip U hRow ψ,
+      schur3434_four_row_cert,
+      fun T N ρ hρ0 hρ hT =>
+        ⟨contraction_iter_bound T N ρ hρ0 hT, fun t ht => rho_ceiling_pow_lt_half hρ0 hρ ht⟩⟩,
+    ?_, ?_, ?_, ?_⟩
   · intro lam mu M hlam hmu
     refine ⟨fun k hk => kmH_poisson_eq lam mu hk (ne_of_gt (hlam k)), ?_⟩
     unfold kmH

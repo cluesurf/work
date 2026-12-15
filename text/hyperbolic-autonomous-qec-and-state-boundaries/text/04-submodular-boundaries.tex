@@ -46,7 +46,9 @@ For Part~1, rewriting $c(S)$ as a double sum over $V \times V$ weighted by indic
 \begin{tikzpicture}[scale=0.95]
   % Left Panel: Multi-scale RG stability vs 6->5 grain failure
   \begin{scope}[shift={(0,0)}]
-    \draw[twZincRule, very thin] (0,0) grid[xstep=1.65, ystep=0.72] (6.6,3.6);
+    \foreach \yl in {1.029, 2.057, 3.086} {
+      \draw[twZincRule, very thin] (0,\yl) -- (6.6,\yl);
+    }
     \draw[twZincInk, thick] (0,0) rectangle (6.6,3.6);
     \node[font=\footnotesize\bfseries, twZincInk] at (3.3,3.88) {Grain-Failure Flip vs Cheeger RG Invariance};
     \node[font=\scriptsize, twZincInk] at (3.3,-0.60) {Coarse-graining scale ($6$-node $\to$ $5$-node control)};
@@ -64,7 +66,7 @@ For Part~1, rewriting $c(S)$ as a double sum over $V \times V$ weighted by indic
 
     % Threshold line for wrong singleton cut {0}: Psi_card({0}) = 2.2 -> y = 2.263
     \draw[twZinc, thick, dashed] (0.3,2.263) -- (6.3,2.263);
-    \node[font=\tiny, twZinc, below left] at (6.35,2.21) {Wrong cut $\Psi_{\mathrm{card}}(\{0\}) = 2.20$};
+    \node[font=\tiny, twZinc, align=center] at (5.05,1.88) {Wrong cut\\$\Psi_{\mathrm{card}}(\{0\}) = 2.20$};
 
     % Naive Psi_card(A): jumps from 1.50 (y=1.543) to 3.00 (y=3.086)
     \draw[twPink, very thick] (1.8,1.543) -- (4.8,3.086);
@@ -89,10 +91,12 @@ For Part~1, rewriting $c(S)$ as a double sum over $V \times V$ weighted by indic
 
   % Right Panel: 6-Qubit Swap Test & 4-Scale RG Drift Bar Comparison (log10 scale)
   \begin{scope}[shift={(8.0,0)}]
-    \draw[twZincRule, very thin] (0,0) grid[xstep=1.65, ystep=0.72] (6.6,3.6);
+    \foreach \yl in {1.2, 2.4} {
+      \draw[twZincRule, very thin] (0,\yl) -- (6.6,\yl);
+    }
     \draw[twZincInk, thick] (0,0) rectangle (6.6,3.6);
     \node[font=\footnotesize\bfseries, twZincInk] at (3.3,3.88) {6-Qubit Swap Test and Gaussian MI Audit};
-    \node[font=\scriptsize, twZincInk] at (3.3,-0.52) {Diagnostic observable};
+    \node[font=\scriptsize, twZincInk] at (3.3,-0.60) {Diagnostic observable};
     \node[font=\scriptsize, twZincInk, rotate=90] at (-0.72,1.8) {$\log_{10}(\text{value})$};
     % Y range: -18 to 0 -> y = (val + 18)/18 * 3.6
     \foreach \yv/\yl in {-18/0.0, -12/1.2, -6/2.4, 0/3.6} {
@@ -127,7 +131,7 @@ For Part~1, rewriting $c(S)$ as a double sum over $V \times V$ weighted by indic
 
 \subsection{Multi-Scale Block Contraction and Quantum Gaussian Audit}
 
-Theorem~\ref{thm:boundaries} guarantees that Gusfield's deterministic $(N-1)$-flow Gomory-Hu cut tree~\cite{GomoryHu1961,Gusfield1990} extracts a canonical laminar hierarchy of minimum cuts with zero free parameters. We test this construction across four consecutive block-contraction scales ($N = 64 \to 32 \to 16 \to 8$) on a $16$-node four-dimensional hypercube cluster $A^*$ coupled by eight weak bridges (total cut capacity $2.0$) to a $48$-node expander bath. As reported in Table~\ref{tab:boundaries}, all $400$ deterministic submodularity and posimodularity checks pass with zero violations, the Gomory-Hu tree recovers $A^*$ identically at every scale, and both cut capacity ($2.0000$) and Cheeger conductance ($\phi(A^*) = 0.00283286$) exhibit exactly zero drift across all four scales.
+Theorem~\ref{thm:boundaries} guarantees that Gusfield's deterministic $(N-1)$-flow Gomory-Hu cut tree~\cite{GomoryHu1961,Gusfield1990} extracts a canonical laminar hierarchy of minimum cuts with zero free parameters. We test this construction across four consecutive block-contraction scales ($N = 64 \to 32 \to 16 \to 8$) on a $16$-node four-dimensional hypercube cluster $A^*$ coupled by eight weak bridges (total cut capacity $2.0$) to a $48$-node expander bath. As reported in Table~\ref{tab:boundaries}, all $400$ deterministic submodularity and posimodularity checks pass at every coarse-graining scale (as well as on both $W_g$ control graphs and the $12$-mode Gaussian mutual-information graph) with zero violations, the Gomory-Hu tree recovers $A^*$ identically at every scale, and both cut capacity ($2.0000$) and Cheeger conductance ($\phi(A^*) = 0.00283286$) exhibit exactly zero drift across all four scales.
 
 \begin{table}[t]
 \centering
@@ -139,13 +143,13 @@ Theorem~\ref{thm:boundaries} guarantees that Gusfield's deterministic $(N-1)$-fl
 Scale / Audit System & Nodes $N$ & $|A^*|$ & Cut $c(A^*)$ & Vol. $\vol(A^*)$ & Cheeger $\phi(A^*)$ & GH Exact & Submod. Viol. \\
 \midrule
 $1:1$ fine snapshot ($Q_4$ in bath) & $64$ & $16$ & $2.0000$ & $706.0$ & $0.00283286$ & Yes & $0 / 400$ \\
-$2:1$ block contraction & $32$ & $8$ & $2.0000$ & $706.0$ & $0.00283286$ & Yes & $0$ \\
-$4:1$ block contraction & $16$ & $4$ & $2.0000$ & $706.0$ & $0.00283286$ & Yes & $0$ \\
-$8:1$ block contraction & $8$  & $2$ & $2.0000$ & $706.0$ & $0.00283286$ & Yes & $0$ \\
+$2:1$ block contraction & $32$ & $8$ & $2.0000$ & $706.0$ & $0.00283286$ & Yes & $0 / 400$ \\
+$4:1$ block contraction & $16$ & $4$ & $2.0000$ & $706.0$ & $0.00283286$ & Yes & $0 / 400$ \\
+$8:1$ block contraction & $8$  & $2$ & $2.0000$ & $706.0$ & $0.00283286$ & Yes & $0 / 400$ \\
 \midrule
-Grain control $W_g$ (fine $6$-node) & $6$ & $4$ & $3.0000$ & $43.0$ (min) & $0.06976744$ & $\Psi_{\mathrm{card}}$ OK ($1.50$) & $0$ \\
-Grain control $W_g$ ($2:1$ $5$-node) & $5$ & $4$ & $3.0000$ & $43.0$ (min) & $0.06976744$ & $\Psi_{\mathrm{card}}$ flips ($2.20$) & $0$ \\
-$12$-mode Gaussian MI snapshot & $12$ & $4$ & $\cdot$ & $\cdot$ & $0.00138803$ & Yes (SSA $\ge 2.82\times 10^{-5}$) & $0$ \\
+Grain control $W_g$ (fine $6$-node) & $6$ & $4$ & $3.0000$ & $43.0$ (min) & $0.06976744$ & $\Psi_{\mathrm{card}}$ OK ($1.50$) & $0 / 400$ \\
+Grain control $W_g$ ($2:1$ $5$-node) & $5$ & $4$ & $3.0000$ & $43.0$ (min) & $0.06976744$ & $\Psi_{\mathrm{card}}$ flips ($2.20$) & $0 / 400$ \\
+$12$-mode Gaussian MI snapshot & $12$ & $4$ & $\cdot$ & $\cdot$ & $0.00138803$ & Yes (SSA $\ge 2.82\times 10^{-5}$) & $0 / 400$ \\
 \bottomrule
 \end{tabular}
 \end{table}

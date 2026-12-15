@@ -47,7 +47,7 @@ Theorem~\ref{thm:nelson-barr} shows why Nelson--Barr protection is far more frag
 
 \subsection{Numerical Benchmark and Negative Controls}
 
-Using our explicit $4 \times 4$ benchmark ($M_D = V_\Sigma = 10^{10}\text{ GeV}$, $\alpha = 1.15$, $g_1 = (0.42, -0.31, 0.55)$, $g_2 = (0.27, 0.48, -0.19)$), the Rust verifier confirms $\bar{\theta}_{\mathrm{tree}} = 1.60 \times 10^{-16}$, verifies the block inverse to relative error $1.28 \times 10^{-15}$, generates an effective down-quark CP invariant $\sin\arg(H_{12} H_{23} H_{31}) = +0.0477$, and evaluates $|\mathcal{C}_{\mathrm{CP}}| = 0.4288$. At $x = 1$ ($\mathcal{I}_1(1) = 1/2$), the universal product bound is $|\lambda_{H\Sigma}| |\mathcal{C}_{\mathrm{CP}}| \mathcal{I}_1(x) < 1.579 \times 10^{-8}$, enforcing $|\lambda_{H\Sigma}| < 7.366 \times 10^{-8}$ at benchmark. Evaluating the irreducible two-loop box at the self-consistent two-loop bottom Yukawa $y_b(10^{10}\text{ GeV}) = 0.00844$ (computed in Section~\ref{sec:higgs}) with $\ln(\Lambda / M_D) = 10$ gives $|\delta\bar{\theta}^{(2)}| = 8.58 \times 10^{-8}$ at $g = 1$ ($858\times$ over the PSI limit~\cite{abel2020}), enforcing $g < 0.1848$.
+Using our explicit $4 \times 4$ benchmark ($M_D = V_\Sigma = 10^{10}\text{ GeV}$, $\alpha = 1.15$, $g_1 = (0.42, -0.31, 0.55)$, $g_2 = (0.27, 0.48, -0.19)$), the Rust verifier confirms $\bar{\theta}_{\mathrm{tree}} = 1.60 \times 10^{-16}$, verifies the block inverse to relative error $1.28 \times 10^{-15}$, generates an effective down-quark CP invariant $\sin\arg(H_{12} H_{23} H_{31}) = +0.0477$, and evaluates $|\mathcal{C}_{\mathrm{CP}}| = 0.4288$. At $x = 1$ ($\mathcal{I}_1(1) = 1/2$), the universal product bound is $|\lambda_{H\Sigma}| |\mathcal{C}_{\mathrm{CP}}| \mathcal{I}_1(x) < 1.579 \times 10^{-8}$, enforcing $|\lambda_{H\Sigma}| < 7.366 \times 10^{-8}$ at benchmark. Evaluating the irreducible two-loop box at the one-loop-evolved bottom Yukawa $y_b(10^{10}\text{ GeV}) = 0.00844$ (computed in Section~\ref{sec:higgs}) with $\ln(\Lambda / M_D) = 10$ gives $|\delta\bar{\theta}^{(2)}| = 8.58 \times 10^{-8}$ at $g = 1$ ($858\times$ over the PSI limit~\cite{abel2020}), enforcing $g < 0.1848$.
 
 \begin{table}[htb]
 \centering
@@ -61,10 +61,10 @@ Radiative Benchmark & Parameter Value & $|\delta\bar{\theta}|$ & Ratio to nEDM &
 1-loop unsequestered portal (neg.\ ctrl.) & $\lambda_{H\Sigma} = 1.0 \times 10^{-1}$ & $1.36 \times 10^{-4}$ & $1.36 \times 10^6\times$ & Excluded \\
 1-loop mild portal (neg.\ ctrl.) & $\lambda_{H\Sigma} = 1.0 \times 10^{-3}$ & $1.36 \times 10^{-6}$ & $1.36 \times 10^4\times$ & Excluded \\
 1-loop borderline portal (neg.\ ctrl.) & $\lambda_{H\Sigma} = 1.0 \times 10^{-7}$ & $1.36 \times 10^{-10}$ & $1.36\times$ & Excluded \\
-1-loop sequestered survival ceiling & $|\lambda_{H\Sigma}| < 7.37 \times 10^{-8}$ & $< 1.00 \times 10^{-10}$ & $< 1.00\times$ & Survives nEDM \\
+1-loop sequestered survival ceiling & $|\lambda_{H\Sigma}| \le 7.36 \times 10^{-8}$ & $< 1.00 \times 10^{-10}$ & $< 1.00\times$ & Survives nEDM \\
 \midrule
 2-loop Yukawa box ($\lambda_{H\Sigma}(\Lambda) = 0$) & $g = 1.00$ & $8.58 \times 10^{-8}$ & $858\times$ & Excluded \\
-2-loop Yukawa box survival ceiling & $g < 0.1848$ & $< 1.00 \times 10^{-10}$ & $< 1.00\times$ & Survives nEDM \\
+2-loop Yukawa box survival ceiling & $g \le 0.1847$ & $< 1.00 \times 10^{-10}$ & $< 1.00\times$ & Survives nEDM \\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -49,7 +49,7 @@ Part~1 follows from $(\sqrt{2})^2 = 2$ and direct evaluation of the $5 \times 5$
 \]
 while summing $a_r \ge 18^r$ gives the cumulative volume lower bound. On $\mathbb{Z}^4$, induction confirms $V_{\mathrm{Euc}}(D) = 1 + \sum_{r=1}^D S_4(r)$, and $D \cdot S_4(D) \le 4 V_{\mathrm{Euc}}(D)$ holds identically because
 \[
-  4 V_{\mathrm{Euc}}(D) - D\, S_4(D) = \frac{1}{3}\bigl(16 D^3 + 32 D^2 + 32 D + 12\bigr) > 0.
+  4 V_{\mathrm{Euc}}(D) - D\, S_4(D) = \frac{1}{3}\bigl(16 D^3 + 24 D^2 + 32 D + 12\bigr) > 0.
 \]
 \end{proof}
 
@@ -58,7 +58,12 @@ while summing $a_r \ge 18^r$ gives the cumulative volume lower bound. On $\mathb
 \begin{tikzpicture}[scale=0.95]
   % Left Panel: Surface-to-volume ratio a_D / V(D) on {3,4,3,4} vs Z^4
   \begin{scope}[shift={(0,0)}]
-    \draw[twZincRule, very thin] (0,0) grid[xstep=1.1, ystep=0.72] (6.6,3.6);
+    \foreach \xv in {0.3, 1.5, 3.1, 4.7, 6.3} {
+      \draw[twZincRule, very thin] (\xv,0) -- (\xv,3.6);
+    }
+    \foreach \yl in {0.9, 1.8, 2.7} {
+      \draw[twZincRule, very thin] (0,\yl) -- (6.6,\yl);
+    }
     \draw[twZincInk, thick] (0,0) rectangle (6.6,3.6);
     \node[font=\footnotesize\bfseries, twZincInk] at (3.3,3.88) {Surface-to-Volume Ratio on $\{3,4,3,4\}$ vs $\mathbb{Z}^4$};
     \node[font=\scriptsize, twZincInk] at (3.3,-0.58) {Geodesic depth $D$};
@@ -85,19 +90,24 @@ while summing $a_r \ge 18^r$ gives the cumulative volume lower bound. On $\mathb
     \foreach \px/\py in {0.3/3.200, 0.7/2.810, 1.5/2.153, 3.1/1.389, 4.7/1.011, 6.3/0.792} {
       \fill[twBlue] (\px,\py) circle (1.7pt);
     }
-    % Legend bottom-left
-    \fill[white, draw=twZincRule] (0.22,0.22) rectangle (3.55,1.22);
-    \draw[twViolet, very thick] (0.34,1.02) -- (0.76,1.02);
-    \node[font=\tiny, twZincInk, right] at (0.80,1.02) {$\{3,4,3,4\}$ exact ($0.9453$)};
-    \draw[twEmerald, thick, dashed] (0.34,0.72) -- (0.76,0.72);
-    \node[font=\tiny, twZincInk, right] at (0.80,0.72) {Theorem floor $17/18$};
-    \draw[twBlue, very thick] (0.34,0.42) -- (0.76,0.42);
-    \node[font=\tiny, twZincInk, right] at (0.80,0.42) {Euclidean $\mathbb{Z}^4$ ($\le 4/D$)};
+    % Legend placed in wide open band between hyperbolic ceiling and Euclidean decay
+    \fill[white, draw=twZincRule] (2.75,1.98) rectangle (6.35,3.04);
+    \draw[twViolet, very thick] (2.88,2.83) -- (3.30,2.83);
+    \node[font=\tiny, twZincInk, right] at (3.34,2.83) {$\{3,4,3,4\}$ exact ($0.9453$)};
+    \draw[twEmerald, thick, dashed] (2.88,2.51) -- (3.30,2.51);
+    \node[font=\tiny, twZincInk, right] at (3.34,2.51) {Theorem floor $17/18$};
+    \draw[twBlue, very thick] (2.88,2.19) -- (3.30,2.19);
+    \node[font=\tiny, twZincInk, right] at (3.34,2.19) {Euclidean $\mathbb{Z}^4$ ($\le 4/D$)};
   \end{scope}
 
   % Right Panel: High-l Limber-Bessel CMB Visibility |T(omega_log)|
   \begin{scope}[shift={(8.2,0)}]
-    \draw[twZincRule, very thin] (0,0) grid[xstep=1.1, ystep=0.72] (6.6,3.6);
+    \foreach \xv in {0.3, 1.3, 2.3, 3.3, 4.3, 5.3, 6.3} {
+      \draw[twZincRule, very thin] (\xv,0) -- (\xv,3.6);
+    }
+    \foreach \yl in {0.9, 1.8, 2.7} {
+      \draw[twZincRule, very thin] (0,\yl) -- (6.6,\yl);
+    }
     \draw[twZincInk, thick] (0,0) rectangle (6.6,3.6);
     \node[font=\footnotesize\bfseries, twZincInk] at (3.3,3.88) {High-$\ell$ CMB Limber Visibility $|T(\omega_{\log})|$};
     \node[font=\scriptsize, twZincInk] at (3.3,-0.58) {Log-periodic frequency $\omega_{\log}$};

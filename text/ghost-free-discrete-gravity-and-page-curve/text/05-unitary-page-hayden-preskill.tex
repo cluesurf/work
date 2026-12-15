@@ -37,13 +37,14 @@ establishing~\eqref{eq:schmidt-trace}. Symmetry and endpoint vanishing of~\eqref
 \[
 q^{-m} \le \frac{q^m + q^{N - m}}{q^N + 1} < 2 q^{-m}.
 \]
-Taking negative logarithms yields~\eqref{eq:page-sandwich}. Piecewise comparison of $t$ and $N - t$ gives~\eqref{eq:hawking-violation}, and induction proves $D < 18^D$.
+Taking negative logarithms yields~\eqref{eq:page-sandwich}. Piecewise comparison gives~\eqref{eq:hawking-violation}, and induction gives $D < 18^D$.
 \end{proof}
 
 \subsection{Hayden--Preskill Information Mirror and Rotated-Petz Identity}
 
 Now let an old black hole $B$ of dimension $d_B = q^n$ maximally entangled with early radiation $E$ absorb a $k$-qudit secret $M$ ($d_M = q^k$) maximally entangled with a reference $A$. A unitary scrambler $U$ acts on $M B$ (total dimension $d = d_M d_B$), after which $s$ late-radiation qudits $R_{\mathrm{late}}$ ($d_{\mathrm{late}} = q^s$) are emitted, leaving the remaining black hole $B'$ of dimension $d_{B'} = d / d_{\mathrm{late}}$. Set $R = E \otimes R_{\mathrm{late}}$.
 
+\needspace{7\baselineskip}
 \begin{theorem}[Hayden--Preskill Decoupling and Rotated-Petz Identity]\label{thm:hayden-preskill}
 Under the setup above, the following identities and bounds hold:
 \begin{enumerate}
@@ -73,114 +74,114 @@ Identity~\eqref{eq:hp-conservation} follows by adding $I(A:R) = S(A) + S(R) - S(
 \[
 d_M^2 d_{B'}^2 (d^2 - 1) - (d_M^2 - 1)(d_{B'}^2 - 1) d^2 = d_M^2 (d^2 - d_{B'}^2) + d^2 (d_{B'}^2 - 1) \ge 0.
 \]
-At exact decoupling, the eigenvalues of $d_M \rho_{A B'}$ equal those of $\rho_{B'}$ with multiplicity $d_M$. Tracing over $A$ multiplies each eigenmode by $d_M$, and since $|\lambda_i^{1/2 - it}|^2 = \lambda_i$ for every real $t$ and $\sum_i \lambda_i = 1$,~\eqref{eq:rot-petz-frob} evaluates identically to $1$. At $s = 0$, $\rho_{A B'} = |\Phi^+\rangle\langle\Phi^+|_{AM} \otimes (I_B / d_B)$ yields $F_e = 1 / d_M^2$.
+To derive~\eqref{eq:rot-petz-frob}, write $\mathcal{N}(\rho_M) = \sum_{b'} K_{b'} \rho_M K_{b'}^\dagger$ and stack the Kraus operators into $X \in \mathbb{C}^{d_R \times (d_M d_{B'})}$ with entries $X_{r,(a,b')} = (K_{b'})_{r,a}$, so that $\mathcal{N}(I_M) = X X^\dagger$ and $(d_M \rho_{A B'})^T = X^\dagger X$. From a compact singular-value decomposition $X = W \Sigma V^\dagger$ ($\Sigma > 0$), substituting $\mathcal{N}(I_M)^{-1/2 - it} = W \Sigma^{-1 - 2it} W^\dagger$ on $\mathrm{supp}(X X^\dagger)$ yields $X^\dagger \mathcal{N}(I_M)^{-1/2 - it} X = V \Sigma^{1 - 2it} V^\dagger = ((d_M \rho_{A B'})^{1/2 - it})^T$. Summing diagonal blocks over $a$ gives $\Tr(K_{c'}^\dagger \mathcal{N}(I_M)^{-1/2 - it} K_{b'}) = (\Tr_A[(d_M \rho_{A B'})^{1/2 - it}])_{b', c'}$, and summing squared moduli over $b', c'$ cancels the $d_M^{\pm(1/2+it)}$ reference factors to produce~\eqref{eq:rot-petz-frob}. At exact decoupling, the eigenvalues of $d_M \rho_{A B'}$ equal those of $\rho_{B'}$ with multiplicity $d_M$, so $|\lambda_i^{1/2 - it}|^2 = \lambda_i$ and $\sum_i \lambda_i = 1$ give $F_e = 1$ for every $t \in \mathbb{R}$, while $s = 0$ ($\rho_{A B'} = |\Phi^+\rangle\langle\Phi^+|_{AM} \otimes I_B/d_B$) gives $F_e = 1 / d_M^2$.
 \end{proof}
 
 Notice how~\eqref{eq:hp-weingarten} vanishes cleanly both when $d_M = 1$ and when $d_{B'} = 1$ (complete evaporation), while matching the exact $s = 0$ purity excess $(1 - d_M^{-2})/d_B$ at zero late emission.
 
 \subsection{Deterministic Zero-PRNG Unitary Circuit Verification}
 
-Our deterministic Rust verifier constructs depth-$6$ irrational-angle non-Clifford two-qudit scrambling circuits with zero pseudorandom numbers, confirming scrambler unitarity error $\le 1.38 \times 10^{-14}$ and exact Schmidt complementarity across both qutrit ($q = 3, N = 6, \dim = 729$, error $0.00 \times 10^0$) and qubit ($q = 2, N = 10, \dim = 1024$, error $\le 1.78 \times 10^{-14}$) evaporation trajectories. Table~\ref{tab:page-qutrit} records the complete qutrit evaporation profile step by step: $S_{\mathrm{vN}}(R)$ rises from $0$ to $2.78480$ at the Page time $t = 3$ (with $S_2 = 2.58230$ tracking the exact $2$-design value $2.60406$) and returns cleanly to $0.00000$ at $t = 6$, whereas the Hawking negative control climbs monotonically to $6.59167$. In the parallel qubit sweep ($q = 2, N = 10$), $S_{\mathrm{vN}}(R)$ peaks at $2.87859$ at $t = 5$ ($S_2 = 2.64712$ versus $S_2^{\mathrm{Page}} = 2.77356$) and returns to $0.00000$ at $t = 10$ against Hawking entropy $6.93147$.
+Our deterministic Rust verifier constructs depth-$6$ irrational-angle non-Clifford two-qudit scrambling circuits with zero pseudorandom numbers, confirming scrambler unitarity error $\le 1.38 \times 10^{-14}$ and independent Hermitian eigensolver complementarity $|S(R) - S(B)|$ across every interior bipartition with $\max(d_B, d_R) \le 256$: all $5$ interior qutrit steps ($q = 3, N = 6, \dim = 729$, up to $243 \times 243$, max error $\le 1.34 \times 10^{-15}$) and $7$ interior qubit steps ($q = 2, N = 10, \dim = 1024$, up to $256 \times 256$, max error $\le 1.34 \times 10^{-15}$), with pure-state norm error $\le 1.12 \times 10^{-13}$ at the endpoints. Table~\ref{tab:page-qutrit} records the complete qutrit evaporation profile step by step: $S_{\mathrm{vN}}(R)$ rises from $0$ to $2.78480$ at the Page time $t = 3$ (with $S_2 = 2.58230$ tracking the exact $2$-design value $2.60406$) and returns cleanly to $0.00000$ at $t = 6$, whereas the Hawking negative control climbs monotonically to $6.59167$. In the parallel qubit sweep ($q = 2, N = 10$), $S_{\mathrm{vN}}(R)$ peaks at $2.87859$ at $t = 5$ ($S_2 = 2.64712$ versus $S_2^{\mathrm{Page}} = 2.77356$) and returns to $0.00000$ at $t = 10$ against Hawking entropy $6.93147$.
 
 \begin{table}[t]
 \centering
-\caption{Exact deterministic zero-PRNG unitary evaporation trajectory for six qutrits ($q = 3, N = 6, \dim = 729$), verifying Page-curve turnover, $2$-design R{\'e}nyi-$2$ agreement, QES envelope satisfaction, and Schmidt complementarity against the monotonic Hawking negative control.}
+\caption{Exact deterministic zero-PRNG unitary evaporation trajectory for six qutrits ($q = 3, N = 6, \dim = 729$). Every interior step $t \in \{1, \dots, 5\}$ independently diagonalizes both $\rho_R$ and $\rho_B$ (up to $243 \times 243$), while pure endpoints $t \in \{0, 6\}$ verify $|1 - \|\Psi\|^2| \le 6.16 \times 10^{-14}$.}
 \label{tab:page-qutrit}
 \footnotesize
 \begin{tabular}{@{}ccccccc@{}}
 \toprule
 Step $t$ & $S_{\mathrm{vN}}(R)$ & $S_2(R)$ & $S_2^{\mathrm{Page}}(t)$ & $S_{\mathrm{QES}}(t)$ & $S_{\mathrm{Hawking}}(t)$ & $|S(R) - S(B)|$ \\
 \midrule
-$0$ & $0.00000$ & $0.00000$ & $0.00000$ & $0.00000$ & $0.00000$ & $0.00 \times 10^0$ \\
-$1$ & $1.08667$ & $1.07585$ & $1.08771$ & $1.09861$ & $1.09861$ & $0.00 \times 10^0$ \\
-$2$ & $2.11576$ & $2.05138$ & $2.09323$ & $2.19722$ & $2.19722$ & $0.00 \times 10^0$ \\
-$3$ (Page) & $2.78480$ & $2.58230$ & $2.60406$ & $3.29584$ & $3.29584$ & $0.00 \times 10^0$ \\
-$4$ & $2.13082$ & $2.07257$ & $2.09323$ & $2.19722$ & $4.39445$ & $0.00 \times 10^0$ \\
-$5$ & $1.08203$ & $1.06603$ & $1.08771$ & $1.09861$ & $5.49306$ & $0.00 \times 10^0$ \\
-$6$ & $0.00000$ & $0.00000$ & $0.00000$ & $0.00000$ & $6.59167$ & $0.00 \times 10^0$ \\
+$0$ & $0.00000$ & $0.00000$ & $0.00000$ & $0.00000$ & $0.00000$ & pure ($0.00$) \\
+$1$ & $1.08667$ & $1.07585$ & $1.08771$ & $1.09861$ & $1.09861$ & $0.00 \times 10^{0}$ \\
+$2$ & $2.11576$ & $2.05138$ & $2.09323$ & $2.19722$ & $2.19722$ & $4.44 \times 10^{-16}$ \\
+$3$ (Page) & $2.78480$ & $2.58230$ & $2.60406$ & $3.29584$ & $3.29584$ & $1.33 \times 10^{-15}$ \\
+$4$ & $2.13082$ & $2.07257$ & $2.09323$ & $2.19722$ & $4.39445$ & $1.33 \times 10^{-15}$ \\
+$5$ & $1.08203$ & $1.06603$ & $1.08771$ & $1.09861$ & $5.49306$ & $0.00 \times 10^{0}$ \\
+$6$ & $0.00000$ & $0.00000$ & $0.00000$ & $0.00000$ & $6.59167$ & pure ($6.15 \times 10^{-14}$) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-In the qutrit Hayden--Preskill mirror ($q = 3, n_{\mathrm{BH}} = 3, k = 1$), emitting $s = 0, 1, 2, 3, 4$ late qutrits drives $I(A : R)$ from $0.00000$ through $1.73766$, $2.14638$, $2.19088$ to $2.19722 = 2 \ln 3$ with zero conservation error, while trace-distance decoupling drops from $1.777778$ through $0.788900$, $0.270153$, $0.094252$ to $9.44 \times 10^{-16}$, staying strictly inside both the Weingarten bound~\eqref{eq:hp-trace-bound} and $3^{1-s}$ at every step. Across all directly checkable radiation dimensions ($\dim \mathcal{H}_R \le 64$, including qubit $q = 2, n_{\mathrm{BH}} = 5, s = 1$ where $F_{\mathrm{Petz}} = 0.783154$), full radiation-space Kraus evaluation matches the reduced complementary Frobenius identity~\eqref{eq:rot-petz-frob} to error $\le 3.49 \times 10^{-14}$. Figure~\ref{fig:page-hp} displays both the unitary Page curve and the Hayden--Preskill Petz fidelity jump.
+In the qutrit Hayden--Preskill mirror ($q = 3, n_{\mathrm{BH}} = 3, k = 1$), emitting $s = 0, 1, 2, 3, 4$ late qutrits drives $I(A : R)$ from $0.00000$ through $1.73766$, $2.14638$, $2.19088$ to $2.19722 = 2 \ln 3$. On all directly tractable radiation dimensions ($d_{AR} \le 256$, covering $s \in \{0, 1\}$ for qutrits and $s \in \{0, 1, 2\}$ for qubits), independently constructing and diagonalizing $\rho_R$ and $\rho_{AR}$ verifies the conservation law~\eqref{eq:hp-conservation} directly to residual $\le 1.51 \times 10^{-14}$ (qutrits) and $\le 1.56 \times 10^{-15}$ (qubits), while larger-$d_R$ values of $I(A:R)$ follow from global purity. Trace-distance decoupling drops from $1.777778$ through $0.788900$, $0.270153$, $0.094252$ to $1.21 \times 10^{-15}$, staying strictly inside both~\eqref{eq:hp-trace-bound} and $3^{1-s}$. Across every step with $d_R \le 81$ ($s \in \{0, 1\}$ for both qutrits and qubits), direct radiation-space Kraus evaluation matches~\eqref{eq:rot-petz-frob} at both $t = 0$ (error $\le 1.56 \times 10^{-15}$) and nonzero rotation $t = 0.5$ (where $F_e(0.5) = 0.588134$ for qutrits and $0.657666$ for qubits at $s = 1$, error $\le 1.45 \times 10^{-15}$). Figure~\ref{fig:page-hp} displays both the unitary Page curve and the Hayden--Preskill Petz fidelity jump.
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[scale=1.0]
+\begin{tikzpicture}[scale=0.96]
   % Left panel: Qutrit N=6 Unitary Page Curve vs Hawking & QES
   \begin{scope}[xshift=0cm]
-    \draw[twZincRule, very thin] (0,0) grid[xstep=0.9167, ystep=0.65] (5.5, 3.25);
-    \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (5.8,0) node[right, font=\footnotesize] {Step $t$};
+    \draw[twZincRule, very thin] (0,0) grid[xstep=0.8667, ystep=0.65] (5.2, 3.25);
+    \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (5.45,0) node[right, font=\footnotesize] {$t$};
     \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (0,3.55) node[above, font=\footnotesize] {Entropy (nats)};
-    % X ticks: t = 0..6 mapped to [0, 5.5]
-    \foreach \t/\x in {0/0, 1/0.9167, 2/1.8333, 3/2.75, 4/3.6667, 5/4.5833, 6/5.5} {
+    % X ticks: t = 0..6 mapped to [0, 5.2]
+    \foreach \t/\x in {0/0, 1/0.8667, 2/1.7333, 3/2.60, 4/3.4667, 5/4.3333, 6/5.20} {
       \draw[twZinc] (\x, 0) -- (\x, -0.08) node[below, font=\scriptsize] {\t};
     }
     % Y ticks: 0 to 7.0 -> y = val * 3.25 / 7.0
     \foreach \v/\y in {0/0, 2/0.929, 4/1.857, 6/2.786} {
       \draw[twZinc] (0, \y) -- (-0.08, \y) node[left, font=\scriptsize] {\v};
     }
-    % Hawking control: t * ln 3 -> (0,0) to (5.5, 6.592 * 3.25 / 7 = 3.060)
-    \draw[twPink, thick, dashed] (0, 0) -- (5.5, 3.060);
-    % QES saddle min: (0,0) -> (2.75, 3.296*3.25/7 = 1.530) -> (5.5, 0)
-    \draw[twZinc, thick, dotted] (0, 0) -- (2.75, 1.530) -- (5.5, 0);
-    % Measured S_vN(R): 0, 1.0867 (0.505), 2.1158 (0.982), 2.7848 (1.293), 2.1308 (0.989), 1.0820 (0.502), 0
-    \draw[twBlue, very thick] (0, 0) -- (0.917, 0.505) -- (1.833, 0.982) -- (2.75, 1.293) -- (3.667, 0.989) -- (4.583, 0.502) -- (5.5, 0);
-    \foreach \x/\y in {0/0, 0.917/0.505, 1.833/0.982, 2.75/1.293, 3.667/0.989, 4.583/0.502, 5.5/0} {
+    % Hawking control
+    \draw[twPink, thick, dashed] (0, 0) -- (5.20, 3.060);
+    % QES saddle min
+    \draw[twZinc, thick, dotted] (0, 0) -- (2.60, 1.530) -- (5.20, 0);
+    % Measured S_vN(R)
+    \draw[twBlue, very thick] (0, 0) -- (0.867, 0.505) -- (1.733, 0.982) -- (2.60, 1.293) -- (3.467, 0.989) -- (4.333, 0.502) -- (5.20, 0);
+    \foreach \x/\y in {0/0, 0.867/0.505, 1.733/0.982, 2.60/1.293, 3.467/0.989, 4.333/0.502, 5.20/0} {
       \fill[twBlue] (\x, \y) circle (1.7pt);
     }
-    % Exact 2-design S_2^Page: 0, 1.0877 (0.505), 2.0932 (0.972), 2.6041 (1.209), 2.0932 (0.972), 1.0877 (0.505), 0
-    \draw[twEmerald, thick] (0, 0) -- (0.917, 0.505) -- (1.833, 0.972) -- (2.75, 1.209) -- (3.667, 0.972) -- (4.583, 0.505) -- (5.5, 0);
-    % Legend strictly inside top left
-    \fill[white, opacity=0.92] (0.14, 1.92) rectangle (2.68, 3.16);
-    \draw[twZincRule] (0.14, 1.92) rectangle (2.68, 3.16);
-    \draw[twPink, thick, dashed] (0.24, 2.96) -- (0.66, 2.96);
-    \node[right, font=\scriptsize, twZincInk] at (0.70, 2.96) {Hawking control $t \ln 3$};
-    \draw[twZinc, thick, dotted] (0.24, 2.66) -- (0.66, 2.66);
-    \node[right, font=\scriptsize, twZincInk] at (0.70, 2.66) {QES envelope};
-    \draw[twBlue, very thick] (0.24, 2.36) -- (0.66, 2.36);
-    \node[right, font=\scriptsize, twZincInk] at (0.70, 2.36) {Circuit $S_{\mathrm{vN}}(R)$};
-    \draw[twEmerald, thick] (0.24, 2.06) -- (0.66, 2.06);
-    \node[right, font=\scriptsize, twZincInk] at (0.70, 2.06) {$2$-design $S_2^{\mathrm{Page}}(t)$};
-    \node[font=\footnotesize\bfseries, twZincInk] at (2.75, -0.55) {(a) Qutrit ($q=3, N=6$) Page Curve};
+    % Exact 2-design S_2^Page
+    \draw[twEmerald, thick] (0, 0) -- (0.867, 0.505) -- (1.733, 0.972) -- (2.60, 1.209) -- (3.467, 0.972) -- (4.333, 0.505) -- (5.20, 0);
+    % Legend strictly inside top left with generous right padding and clear of Hawking dashed line (y_Hawking(3.50) = 2.060)
+    \fill[white, opacity=0.96] (0.12, 2.16) rectangle (3.50, 3.20);
+    \draw[twZincRule] (0.12, 2.16) rectangle (3.50, 3.20);
+    \draw[twPink, thick, dashed] (0.18, 3.05) -- (0.38, 3.05);
+    \node[right, font=\scriptsize, twZincInk] at (0.41, 3.05) {Hawking control $t \ln 3$};
+    \draw[twZinc, thick, dotted] (0.18, 2.80) -- (0.38, 2.80);
+    \node[right, font=\scriptsize, twZincInk] at (0.41, 2.80) {QES envelope};
+    \draw[twBlue, very thick] (0.18, 2.55) -- (0.38, 2.55);
+    \node[right, font=\scriptsize, twZincInk] at (0.41, 2.55) {Circuit $S_{\mathrm{vN}}(R)$};
+    \draw[twEmerald, thick] (0.18, 2.30) -- (0.38, 2.30);
+    \node[right, font=\scriptsize, twZincInk] at (0.41, 2.30) {$2$-design $S_2^{\mathrm{Page}}(t)$};
+    \node[font=\footnotesize\bfseries, twZincInk] at (2.60, -0.55) {(a) Qutrit ($q=3, N=6$) Page Curve};
   \end{scope}
 
   % Right panel: Qutrit Hayden-Preskill Petz fidelity & I(A:R)/(2 ln 3) vs s
-  \begin{scope}[xshift=7.4cm]
-    \draw[twZincRule, very thin] (0,0) grid[xstep=1.375, ystep=0.65] (5.5, 3.25);
-    \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (5.8,0) node[right, font=\footnotesize] {Late qutrits $s$};
+  \begin{scope}[xshift=7.55cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.30, ystep=0.65] (5.2, 3.25);
+    \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (5.45,0) node[right, font=\footnotesize] {$s$};
     \draw[-{Latex[length=2mm]}, twZincInk, thick] (0,0) -- (0,3.55) node[above, font=\footnotesize] {Normalized Recovery};
-    % X ticks: s = 0..4 mapped to [0, 5.5]
-    \foreach \s/\x in {0/0, 1/1.375, 2/2.75, 3/4.125, 4/5.5} {
+    % X ticks: s = 0..4 mapped to [0, 5.2]
+    \foreach \s/\x in {0/0, 1/1.30, 2/2.60, 3/3.90, 4/5.20} {
       \draw[twZinc] (\x, 0) -- (\x, -0.08) node[below, font=\scriptsize] {\s};
     }
     % Y ticks: 0.0 to 1.0 -> [0, 3.25]
     \foreach \v/\y in {0.0/0, 0.2/0.65, 0.4/1.30, 0.6/1.95, 0.8/2.60, 1.0/3.25} {
       \draw[twZinc] (0, \y) -- (-0.08, \y) node[left, font=\scriptsize] {\v};
     }
-    % I(A:R)/(2 ln 3): 0, 0.7908 (2.570), 0.9769 (3.175), 0.9971 (3.241), 1.0000 (3.250)
-    \draw[twViolet, very thick] (0, 0) -- (1.375, 2.570) -- (2.75, 3.175) -- (4.125, 3.241) -- (5.5, 3.250);
-    % F_Petz: 0.1111 (0.361), 0.7414 (2.410), 0.9744 (3.167), 0.9968 (3.240), 1.0000 (3.250)
-    \draw[twBlue, very thick] (0, 0.361) -- (1.375, 2.410) -- (2.75, 3.167) -- (4.125, 3.240) -- (5.5, 3.250);
-    \foreach \x/\y in {0/0.361, 1.375/2.410, 2.75/3.167, 4.125/3.240, 5.5/3.250} {
+    % I(A:R)/(2 ln 3)
+    \draw[twViolet, very thick] (0, 0) -- (1.30, 2.570) -- (2.60, 3.175) -- (3.90, 3.241) -- (5.20, 3.250);
+    % F_Petz
+    \draw[twBlue, very thick] (0, 0.361) -- (1.30, 2.410) -- (2.60, 3.167) -- (3.90, 3.240) -- (5.20, 3.250);
+    \foreach \x/\y in {0/0.361, 1.30/2.410, 2.60/3.167, 3.90/3.240, 5.20/3.250} {
       \fill[twBlue] (\x, \y) circle (1.7pt);
     }
-    % F_RotPetz: 0.1111 (0.361), 0.6079 (1.976), 0.9428 (3.064), 0.9926 (3.226), 1.0000 (3.250)
-    \draw[twEmerald, thick] (0, 0.361) -- (1.375, 1.976) -- (2.75, 3.064) -- (4.125, 3.226) -- (5.5, 3.250);
-    % Decoupling ||Delta||_1 / 2: 0.8889 (2.889), 0.3945 (1.282), 0.1351 (0.439), 0.0471 (0.153), 0 (0)
-    \draw[twPink, thick, dashed] (0, 2.889) -- (1.375, 1.282) -- (2.75, 0.439) -- (4.125, 0.153) -- (5.5, 0.0);
-    % Legend strictly inside center right
-    \fill[white, opacity=0.92] (2.48, 0.82) rectangle (5.40, 2.08);
-    \draw[twZincRule] (2.48, 0.82) rectangle (5.40, 2.08);
-    \draw[twViolet, very thick] (2.58, 1.88) -- (3.00, 1.88);
-    \node[right, font=\scriptsize, twZincInk] at (3.04, 1.88) {$I(A:R)/(2\ln 3)$};
-    \draw[twBlue, very thick] (2.58, 1.58) -- (3.00, 1.58);
-    \node[right, font=\scriptsize, twZincInk] at (3.04, 1.58) {Petz fidelity $F_e$};
-    \draw[twEmerald, thick] (2.58, 1.28) -- (3.00, 1.28);
-    \node[right, font=\scriptsize, twZincInk] at (3.04, 1.28) {Rotated-Petz $F_e$};
-    \draw[twPink, thick, dashed] (2.58, 0.98) -- (3.00, 0.98);
-    \node[right, font=\scriptsize, twZincInk] at (3.04, 0.98) {$\tfrac{1}{2}\|\rho_{AB'} - \tfrac{I_A}{3}\otimes\rho_{B'}\|_1$};
-    \node[font=\footnotesize\bfseries, twZincInk] at (2.75, -0.55) {(b) Hayden--Preskill Mirror ($q=3$)};
+    % F_RotPetz
+    \draw[twEmerald, thick] (0, 0.361) -- (1.30, 1.976) -- (2.60, 3.064) -- (3.90, 3.226) -- (5.20, 3.250);
+    % Decoupling ||Delta||_1 / 2
+    \draw[twPink, thick, dashed] (0, 2.889) -- (1.30, 1.282) -- (2.60, 0.439) -- (3.90, 0.153) -- (5.20, 0.0);
+    % Legend strictly inside center right, well clear of pink dashed below (0.763) and green above (2.64)
+    \fill[white, opacity=0.96] (2.10, 0.96) rectangle (5.16, 2.22);
+    \draw[twZincRule] (2.10, 0.96) rectangle (5.16, 2.22);
+    \draw[twViolet, very thick] (2.18, 2.02) -- (2.52, 2.02);
+    \node[right, font=\scriptsize, twZincInk] at (2.56, 2.02) {$I(A:R)/(2\ln 3)$};
+    \draw[twBlue, very thick] (2.18, 1.72) -- (2.52, 1.72);
+    \node[right, font=\scriptsize, twZincInk] at (2.56, 1.72) {Petz fidelity $F_e$};
+    \draw[twEmerald, thick] (2.18, 1.42) -- (2.52, 1.42);
+    \node[right, font=\scriptsize, twZincInk] at (2.56, 1.42) {Rotated-Petz $F_e$};
+    \draw[twPink, thick, dashed] (2.18, 1.12) -- (2.52, 1.12);
+    \node[right, font=\scriptsize, twZincInk] at (2.56, 1.12) {$\tfrac{1}{2}\|\Delta\|_1$ trace dist.};
+    \node[font=\footnotesize\bfseries, twZincInk] at (2.60, -0.55) {(b) Hayden--Preskill Mirror ($q=3$)};
   \end{scope}
 \end{tikzpicture}
 \caption{Deterministic zero-PRNG unitary evaporation and information mirroring. Panel~(a) shows the qutrit ($q = 3, N = 6, \dim = 729$) radiation entropy $S_{\mathrm{vN}}(R)$ turning over cleanly at $t = 3$ alongside $S_2^{\mathrm{Page}}(t)$ and the QES envelope, contrasting with monotonic Hawking growth. Panel~(b) shows the qutrit Hayden--Preskill jump in mutual information and Petz/rotated-Petz recovery fidelities as late-radiation qutrits $s$ are emitted.}

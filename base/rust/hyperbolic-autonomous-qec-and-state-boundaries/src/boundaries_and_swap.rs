@@ -24,6 +24,7 @@ pub struct RgScaleRow {
     pub exact_cheeger_cluster: f64,
     pub gomory_hu_recovers_exact_cluster: bool,
     pub gomory_hu_minimum_cheeger: f64,
+    pub submodularity_checks: usize,
     pub submodularity_violations: usize,
 }
 
@@ -38,9 +39,12 @@ pub struct BoundaryRgAudit {
     pub naive_cardinality_coarse_minimum: f64,
     pub grain_control_cheeger_fine: f64,
     pub grain_control_cheeger_coarse: f64,
+    pub grain_control_fine_submod_violations: usize,
+    pub grain_control_coarse_submod_violations: usize,
     pub gaussian_ssa_minimum_margin: f64,
     pub gaussian_gomory_hu_recovers_cluster: bool,
     pub gaussian_cluster_cheeger: f64,
+    pub gaussian_submod_violations: usize,
 }
 
 fn apply_two_qubit_gate(
@@ -499,6 +503,27 @@ fn coarse_grain_graph(
     coarse
 }
 
+fn count_submodularity_violations(weights: &[Vec<f64>], pair_count: usize) -> (usize, usize) {
+    let n = weights.len();
+    let mut violations = 0usize;
+    for seed in 0..pair_count {
+        let a: Vec<bool> = (0..n).map(|i| ((seed * 17 + i * 31) % 7) < 3).collect();
+        let b: Vec<bool> = (0..n).map(|i| ((seed * 23 + i * 13) % 5) < 2).collect();
+        let a_union_b: Vec<bool> = (0..n).map(|i| a[i] || b[i]).collect();
+        let a_inter_b: Vec<bool> = (0..n).map(|i| a[i] && b[i]).collect();
+        let a_minus_b: Vec<bool> = (0..n).map(|i| a[i] && !b[i]).collect();
+        let b_minus_a: Vec<bool> = (0..n).map(|i| b[i] && !a[i]).collect();
+        let lhs = cut_capacity(weights, &a) + cut_capacity(weights, &b);
+        if lhs + 1e-10 < cut_capacity(weights, &a_union_b) + cut_capacity(weights, &a_inter_b) {
+            violations += 1;
+        }
+        if lhs + 1e-10 < cut_capacity(weights, &a_minus_b) + cut_capacity(weights, &b_minus_a) {
+            violations += 1;
+        }
+    }
+    (2 * pair_count, violations)
+}
+
 /// Multi-scale `64 -> 32 -> 16 -> 8` Gomory-Hu & Cheeger RG audit, 6-to-5 cardinality grain-failure
 /// negative control, and 12-mode quantum Gaussian mutual-information SSA snapshot.
 pub fn run_boundary_rg_audit() -> BoundaryRgAudit {
@@ -527,23 +552,6 @@ pub fn run_boundary_rg_audit() -> BoundaryRgAudit {
         weights[v][u] += 0.25;
     }
 
-    let mut submod_violations = 0usize;
-    for seed in 0..200usize {
-        let a: Vec<bool> = (0..n).map(|i| ((seed * 17 + i * 31) % 7) < 3).collect();
-        let b: Vec<bool> = (0..n).map(|i| ((seed * 23 + i * 13) % 5) < 2).collect();
-        let a_union_b: Vec<bool> = (0..n).map(|i| a[i] || b[i]).collect();
-        let a_inter_b: Vec<bool> = (0..n).map(|i| a[i] && b[i]).collect();
-        let a_minus_b: Vec<bool> = (0..n).map(|i| a[i] && !b[i]).collect();
-        let b_minus_a: Vec<bool> = (0..n).map(|i| b[i] && !a[i]).collect();
-        let lhs = cut_capacity(&weights, &a) + cut_capacity(&weights, &b);
-        if lhs + 1e-10 < cut_capacity(&weights, &a_union_b) + cut_capacity(&weights, &a_inter_b) {
-            submod_violations += 1;
-        }
-        if lhs + 1e-10 < cut_capacity(&weights, &a_minus_b) + cut_capacity(&weights, &b_minus_a) {
-            submod_violations += 1;
-        }
-    }
-
     let mut rg_scales = Vec::new();
     for &(scale_label, factor) in &[
         ("1:1_fine", 1usize),
@@ -556,6 +564,8 @@ pub fn run_boundary_rg_audit() -> BoundaryRgAudit {
         let coarse = coarse_grain_graph(&weights, &block_of, node_count);
         let cluster_size = 16 / factor;
         let true_cluster: Vec<bool> = (0..node_count).map(|i| i < cluster_size).collect();
+
+        let (submod_checks, submod_violations) = count_submodularity_violations(&coarse, 200);
 
         let exact_cut = cut_capacity(&coarse, &true_cluster);
         let exact_volume = volume_of(&coarse, &true_cluster);
@@ -590,7 +600,8 @@ pub fn run_boundary_rg_audit() -> BoundaryRgAudit {
             exact_cheeger_cluster: exact_cheeger,
             gomory_hu_recovers_exact_cluster: found_exact,
             gomory_hu_minimum_cheeger: best_phi,
-            submodularity_violations: if factor == 1 { submod_violations } else { 0 },
+            submodularity_checks: submod_checks,
+            submodularity_violations: submod_violations,
         });
     }
 
@@ -825,6 +836,10 @@ pub fn run_boundary_rg_audit() -> BoundaryRgAudit {
     }
     let gauss_phi = cheeger_conductance(&w_mi, &target_mi);
 
+    let (_, grain_fine_submod_violations) = count_submodularity_violations(&wg, 200);
+    let (_, grain_coarse_submod_violations) = count_submodularity_violations(&wg_coarse, 200);
+    let (_, gaussian_submod_violations) = count_submodularity_violations(&w_mi, 200);
+
     BoundaryRgAudit {
         rg_scales,
         cheeger_rg_maximum_drift: cheeger_drift,
@@ -835,8 +850,11 @@ pub fn run_boundary_rg_audit() -> BoundaryRgAudit {
         naive_cardinality_coarse_minimum: coarse_card_val,
         grain_control_cheeger_fine: phi_fine,
         grain_control_cheeger_coarse: phi_coarse,
+        grain_control_fine_submod_violations: grain_fine_submod_violations,
+        grain_control_coarse_submod_violations: grain_coarse_submod_violations,
         gaussian_ssa_minimum_margin: min_ssa,
         gaussian_gomory_hu_recovers_cluster: gauss_gh_ok,
         gaussian_cluster_cheeger: gauss_phi,
+        gaussian_submod_violations,
     }
 }

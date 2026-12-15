@@ -12,7 +12,7 @@ The six theorems proved in Lean~4 and verified deterministically in Rust establi
 
 \subsection{Cross-Pillar Formal Verification Synthesis}
 
-All six headline theorems (Theorems~\ref{thm:d4-nonlocal}--\ref{thm:petz-codes}) are formalized in a self-contained Lean~4.35 module compiling with zero errors, zero warnings, zero placeholders, and strictly standard axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}). Every numerical measurement, spectral diagonalization, RK4 trajectory, unitary circuit audit, and exhaustive $531441$-codeword ternary weight check is reproduced by a single deterministic, unsafe-forbidding, zero-PRNG Rust verification binary producing an identical canonical JSON certificate across independent runs. Table~\ref{tab:synthesis} maps each theorem to its primary mathematical invariant, deterministic numerical certificate, and explicit negative control.
+All six headline theorems (Theorems~\ref{thm:d4-nonlocal}--\ref{thm:petz-codes}) and their supporting lemmas (including quartic nonlocal cancellation, simplicial curvature bounds, rank-nullity kernel bounds, and post-selected trace normalization) are formalized in a self-contained Lean~4.35 module compiling with zero errors, zero warnings, zero placeholders, and strictly standard axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}). In Theorem~\ref{thm:hayden-preskill}, Lean certifies the mutual-information conservation law, the Weingarten decoupling ceiling, and the decoupled ($F_e = 1$) and blind-guess ($F_e = 1/d_M^2$) evaluations of~\eqref{eq:rot-petz-frob}, while the general SVD reduction~\eqref{eq:rot-petz-frob} is proved analytically in Section~\ref{sec:page-hp} and verified directly in radiation space at both $t = 0$ and $t = 0.5$ in Rust. Every numerical measurement, spectral diagonalization, RK4 trajectory, unitary circuit audit, and exhaustive $531441$-codeword ternary weight check is reproduced by a single deterministic, unsafe-forbidding, zero-PRNG Rust verification binary producing an identical canonical JSON certificate across independent runs. Table~\ref{tab:synthesis} maps each theorem to its primary formal invariant, deterministic numerical certificate, and explicit negative control.
 
 \begin{table}[t]
 \centering
@@ -26,8 +26,8 @@ Theorem & Formal Invariant (Lean 4) & Quantitative Certificate & Explicit Negati
 Thm.~\ref{thm:d4-nonlocal} & $W(F_4)$ isotropy, pole exclusion & $18000.8\times$ spread cut, $\Phi(0) = -0.5642$ & Stelle $-1$ ghost, $\mathrm{IDG1}$ timelike blowup \\
 Thm.~\ref{thm:rs2-hardy} & Weighted-Hardy KK gap $1/(4 B_N)$ & $|m_0^2| \le 6.6\times 10^{-16}$, slope $\approx 0.44$ & Infinite-throat $O(q^{2N}) \to 0$ continuum \\
 Thm.~\ref{thm:regge-bounce} & Regge ceiling, exact FLRW bounce & RK4 err $\le 5.47\times 10^{-12}$, $K_{\mathrm{Hay}}(0) = 24/\ell^4$ & Schwarzschild $48 G^2 M^2/r^6 \to \infty$ \\
-Thm.~\ref{thm:page-curve} & Schmidt traces, $2$-design Page curve & $|S(R)-S(B)| \le 1.78\times 10^{-14}$ & Monotonic Hawking $t \ln q$ growth \\
-Thm.~\ref{thm:hayden-preskill} & Weingarten bound, rotated-Petz $F_e$ & Direct vs.\ Frob.\ err $\le 3.49\times 10^{-14}$ & Blind-guess $s=0$ floor $1/d_M^2$ \\
+Thm.~\ref{thm:page-curve} & Schmidt traces, $2$-design Page curve & $|S(R)-S(B)| \le 1.34\times 10^{-15}$ & Monotonic Hawking $t \ln q$ growth \\
+Thm.~\ref{thm:hayden-preskill} & Conservation, Weingarten, $F_e$ limits & Kraus err $\le 1.56\times 10^{-15}$ ($t = 0, 0.5$) & Blind-guess $s=0$ floor $1/d_M^2$ \\
 Thm.~\ref{thm:petz-codes} & KL rotated-Petz, $\Sym(24)$, rank-nullity & $531441$ codewords, $\mathrm{RMS}\sqrt{d_{\mathrm{BH}}} = 0.8659$ & $24$-leg $d_Z \le 6$, $3$-erasure failure \\
 \bottomrule
 \end{tabular}

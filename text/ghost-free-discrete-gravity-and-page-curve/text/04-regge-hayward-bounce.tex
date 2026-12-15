@@ -16,6 +16,7 @@ K_{\mathrm{Hay}}(r) = \frac{48 G^2 M^2 \bigl(r^{12} - 4 a_H r^9 + 18 a_H^2 r^6 -
 \end{equation}
 In homogeneous flat cosmology, replacing the classical connection $b$ by a compact holonomy variable with parameter $\lambda \neq 0$ and Barbero--Immirzi parameter $\gamma \neq 0$ yields the Hamiltonian constraint $\sin^2(\lambda b)/(\gamma^2 \lambda^2) = \frac{8\pi G}{3}\rho$ and Hubble rate $H = \sin(\lambda b)\cos(\lambda b)/(\gamma\lambda)$, with critical density $\rho_c = 3 / (8\pi G \gamma^2 \lambda^2) > 0$.
 
+\needspace{7\baselineskip}
 \begin{theorem}[Bounded Regge Curvature and Exact Holonomy FLRW Bounce]\label{thm:regge-bounce}
 Let $G, M, \ell, \rho_c, a_{\min} > 0$ and $w \ge 0$. Then:
 \begin{enumerate}
@@ -61,17 +62,17 @@ Expanding the difference between denominator and numerator gives
 For every $c \le 2/3$ and $u \ge 0$, every coefficient on the right-hand side is strictly positive, establishing~\eqref{eq:bounce-K-ceiling} globally.
 \end{proof}
 
-Notice a subtle algebraic boundary uncovered by the proof: for every standard non-negative-pressure fluid ($w \ge 0$, and in fact all $w \ge -1/2$), the global Kretschmann peak occurs strictly at the bounce instant $t = 0$, whereas extreme phantom-adjacent equations of state ($-1 < w < -7/9$) shift the peak slightly off $t = 0$ while keeping $K(t)$ uniformly finite.
+Notice a subtle algebraic boundary uncovered by the proof: for every standard non-negative-pressure fluid ($w \ge 0$, and in fact all $w \ge -1/2$), the global Kretschmann peak occurs strictly at the bounce instant $t = 0$. Local maximality at $t = 0$ flips at $w = -7/9$, while the global peak shifts slightly off $t = 0$ below $w_* \approx -0.747$, keeping $K(t)$ uniformly finite throughout.
 
 \subsection{Numerical Black-Hole Profiles and Fourth-Order Runge--Kutta Cross-Check}
 
-For an equilateral four-simplex of unit edge length, $V_4 = \sqrt{5}/96 = 0.023292$, $A_2 = \sqrt{3}/4 = 0.433013$, and $\theta_{\mathrm{eq}} = \arccos(1/4) = 1.318116\text{ rad}$, giving positive curvature deficit $+1.010721\text{ rad}$ at valence $4$ and negative deficit $-0.307395\text{ rad}$ at valence $5$. With $\ell_{\min} = 1$, $k_{\max} = 6$, $c_* = 0.25$, and $N_{\mathrm{hinge}} = 24$, the universal bounds~\eqref{eq:regge-bounds} certify $|\delta_h| \le 4\pi = 12.566371\text{ rad}$, $|\kappa_h| \le 50.265482$, and $K_{\mathrm{disc}}(v) \le 60638.85$.
+For an equilateral four-simplex of unit edge length, $V_4 = \sqrt{5}/96 = 0.023292$, $A_2 = \sqrt{3}/4 = 0.433013$, and $\theta_{\mathrm{eq}} = \arccos(1/4) = 1.318116\text{ rad}$, giving positive curvature deficit $+1.010721\text{ rad}$ at valence $4$ and negative deficit $-0.307395\text{ rad}$ at valence $5$. With $\ell_{\min} = 1$, $k_{\max} = 6$, $c_* = 0.25$, and $N_{\mathrm{hinge}} = 24$, the universal bounds~\eqref{eq:regge-bounds} certify $|\delta_h| \le 4\pi = 12.566371\text{ rad}$, $|\kappa_h| \le 50.265483$, and $K_{\mathrm{disc}}(v) \le 60638.85$.
 
 Table~\ref{tab:regge-bounce} compares the Schwarzschild Kretschmann blowup against Hayward's regular metric and the Gaussian IDG-smeared black hole ($M = 10$, $\ell = 1$, $G = 1$), alongside our deterministic fourth-order Runge--Kutta (RK4) integration ($12000$ steps on $t \in [0, 2]$) of the bounce acceleration equation $\ddot{a} = a(\dot{H} + H^2)$ across dust ($w = 0$), radiation ($w = 1/3$), and a stiff scalar ($w = 1$). Across all three fluids, analytic Friedmann and Raychaudhuri residuals stay below $7.2 \times 10^{-15}$, RK4 trajectories match~\eqref{eq:bounce-exact} to error $\le 5.47 \times 10^{-12}$, and every sampled curvature respects~\eqref{eq:bounce-K-ceiling}. Figure~\ref{fig:bounce-dynamics} plots the exact bounce trajectories against classical singular expansion.
 
 \begin{table}[t]
 \centering
-\caption{Regular black-hole Kretschmann profiles ($M = 10$, $\ell = 1$, $G = 1$) and exact FLRW bounce RK4 verification ($G = \rho_c = a_{\min} = 1$, $t \in [-5, 5]$).}
+\caption{Regular black-hole Kretschmann profiles ($M = 10$, $\ell = 1$, $G = 1$) and exact FLRW bounce verification ($G = \rho_c = a_{\min} = 1$): analytic residuals over $t \in [-5, 5]$ and RK4 integration over $t \in [0, 2]$ ($12000$ steps).}
 \label{tab:regge-bounce}
 \footnotesize
 \begin{tabular}{@{}cccccc@{}}
@@ -135,17 +136,17 @@ Stiff scalar ($w = 1$) & $\le 1.34 \times 10^{-15}$ & $\le 7.11 \times 10^{-15}$
       (0.55, 2.230) (1.10, 2.035) (1.65, 1.783) (2.20, 1.453) (2.53, 1.201) (2.75, 1.083)
       (2.97, 1.201) (3.30, 1.453) (3.85, 1.783) (4.40, 2.035) (4.95, 2.230)
     };
-    % Legend strictly inside top center
-    \fill[white, opacity=0.92] (1.65, 2.26) rectangle (3.88, 3.18);
-    \draw[twZincRule] (1.65, 2.26) rectangle (3.88, 3.18);
-    \draw[twBlue, very thick] (1.75, 2.98) -- (2.15, 2.98);
-    \node[right, font=\scriptsize, twZincInk] at (2.18, 2.98) {Dust ($w = 0$)};
-    \draw[twEmerald, thick] (1.75, 2.74) -- (2.15, 2.74);
-    \node[right, font=\scriptsize, twZincInk] at (2.18, 2.74) {Radiation ($w = 1/3$)};
-    \draw[twViolet, thick] (1.75, 2.50) -- (2.15, 2.50);
-    \node[right, font=\scriptsize, twZincInk] at (2.18, 2.50) {Stiff ($w = 1$)};
-    \draw[twPink, thick, dashed] (1.75, 2.34) -- (2.15, 2.34);
-    \node[right, font=\scriptsize, twZincInk] at (2.18, 2.34) {Classical FLRW};
+    % Legend strictly inside open top-center valley above all four curves (Dust(1.45) = 2.128 < 2.22)
+    \fill[white, opacity=0.96] (1.45, 2.22) rectangle (4.05, 3.20);
+    \draw[twZincRule] (1.45, 2.22) rectangle (4.05, 3.20);
+    \draw[twBlue, very thick] (1.54, 3.05) -- (1.84, 3.05);
+    \node[right, font=\scriptsize, twZincInk] at (1.88, 3.05) {Dust ($w = 0$)};
+    \draw[twEmerald, thick] (1.54, 2.82) -- (1.84, 2.82);
+    \node[right, font=\scriptsize, twZincInk] at (1.88, 2.82) {Radiation ($1/3$)};
+    \draw[twViolet, thick] (1.54, 2.59) -- (1.84, 2.59);
+    \node[right, font=\scriptsize, twZincInk] at (1.88, 2.59) {Stiff ($w = 1$)};
+    \draw[twPink, thick, dashed] (1.54, 2.36) -- (1.84, 2.36);
+    \node[right, font=\scriptsize, twZincInk] at (1.88, 2.36) {Singular FLRW};
     \node[font=\footnotesize\bfseries, twZincInk] at (2.75, -0.55) {(a) Nonsingular Scale Factor $a(t)$};
   \end{scope}
 
@@ -163,24 +164,23 @@ Stiff scalar ($w = 1$) & $\le 1.34 \times 10^{-15}$ & $\le 7.11 \times 10^{-15}$
       \draw[twZinc] (0, \y) -- (-0.08, \y) node[left, font=\scriptsize] {\v};
     }
     \draw[twZincRule, dotted] (0, 1.625) -- (5.5, 1.625);
-    % H(t)/H_max = 2 s / (1 + s^2) -> s=-3: -0.6 (y=0.845), s=-2: -0.8 (y=0.585), s=-1: -1.0 (y=0.325), s=0: 0 (y=1.625), s=1: +1.0 (y=2.925), s=2: 0.8 (y=2.665), s=3: 0.6 (y=2.405)
+    % H(t)/H_max = 2 s / (1 + s^2)
     \draw[twBlue, very thick] plot[smooth] coordinates {
       (0.55, 0.845) (1.283, 0.585) (2.017, 0.325) (2.383, 0.585) (2.75, 1.625)
       (3.117, 2.665) (3.483, 2.925) (4.217, 2.665) (4.95, 2.405)
     };
-    % K(t)/K(0) for dust (c = 2/3): ((1 - u/3)^2 + (4/9) u^2)/(1+u)^4 where u = s^2
-    % s=0: 1.0 (2.925), s=+-0.5 (u=0.25): 0.362 (2.096), s=+-1 (u=1): 0.0556 (1.697), s=+-2 (u=4): 0.0114 (1.640), s=+-3: 0.004 (1.630)
+    % K(t)/K(0) for dust
     \draw[twEmerald, very thick] plot[smooth] coordinates {
       (0.55, 1.630) (1.283, 1.640) (2.017, 1.697) (2.383, 2.096) (2.567, 2.570)
       (2.75, 2.925) (2.933, 2.570) (3.117, 2.096) (3.483, 1.697) (4.217, 1.640) (4.95, 1.630)
     };
-    % Legend strictly inside top left
-    \fill[white, opacity=0.92] (0.14, 2.38) rectangle (2.38, 3.16);
-    \draw[twZincRule] (0.14, 2.38) rectangle (2.38, 3.16);
-    \draw[twBlue, very thick] (0.24, 2.94) -- (0.66, 2.94);
-    \node[right, font=\scriptsize, twZincInk] at (0.70, 2.94) {$H(t) / H_{\max}$};
-    \draw[twEmerald, very thick] (0.24, 2.58) -- (0.66, 2.58);
-    \node[right, font=\scriptsize, twZincInk] at (0.70, 2.58) {$K(t) / K(0)$ (dust)};
+    % Legend strictly inside empty bottom-right quadrant
+    \fill[white, opacity=0.96] (2.60, 0.16) rectangle (5.42, 0.96);
+    \draw[twZincRule] (2.60, 0.16) rectangle (5.42, 0.96);
+    \draw[twBlue, very thick] (2.68, 0.74) -- (2.94, 0.74);
+    \node[right, font=\scriptsize, twZincInk] at (2.97, 0.74) {$H(t) / H_{\max}$};
+    \draw[twEmerald, very thick] (2.68, 0.38) -- (2.94, 0.38);
+    \node[right, font=\scriptsize, twZincInk] at (2.97, 0.38) {$K(t) / K(0)$ (dust)};
     \node[font=\footnotesize\bfseries, twZincInk] at (2.75, -0.55) {(b) Bounded Hubble and Curvature};
   \end{scope}
 \end{tikzpicture}

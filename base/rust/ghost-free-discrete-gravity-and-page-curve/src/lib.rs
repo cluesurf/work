@@ -175,10 +175,18 @@ mod tests {
     #[test]
     fn test_unitary_page_curve_vs_hawking_control() {
         let audit = run_page_curve_and_petz_audit(true);
+        assert_eq!(audit.qutrit_page_curve.direct_complementarity_steps, 5);
         assert!(audit.qutrit_page_curve.max_complementarity_error < 1e-12);
+        assert!(audit.qutrit_page_curve.max_state_norm_error < 1e-12);
         let q_steps = &audit.qutrit_page_curve.steps;
         assert!(q_steps[0].s_vn_radiation.abs() < 1e-12);
+        assert!(q_steps[0].complementarity_error.is_none());
         assert!(q_steps[6].s_vn_radiation.abs() < 1e-12);
+        assert!(q_steps[6].complementarity_error.is_none());
+        for st in &q_steps[1..=5] {
+            assert!(st.complementarity_error.is_some());
+            assert!(st.complementarity_error.unwrap() < 1e-12);
+        }
         assert!(q_steps[3].s_vn_radiation > 2.7);
         // Hawking negative control violates unitarity after Page time
         assert!(q_steps[6].s_hawking > 6.5);
@@ -192,14 +200,23 @@ mod tests {
         let audit = run_page_curve_and_petz_audit(true);
         let qhp = &audit.qutrit_hayden_preskill;
         assert!(qhp.scrambler_unitarity_error < 1e-10);
-        assert!(qhp.max_direct_vs_frobenius_error < 1e-9);
+        assert_eq!(qhp.direct_conservation_steps, 2);
+        assert!(qhp.max_direct_conservation_error < 1e-12);
+        assert!(qhp.max_direct_vs_frobenius_error < 1e-11);
+        assert!(qhp.max_direct_rotated_petz_t05_error < 1e-11);
+        assert!(qhp.steps[0].direct_radiation_petz_fidelity.is_some());
+        assert!(qhp.steps[1].direct_radiation_petz_fidelity.is_some());
+        assert!(qhp.steps[0].direct_radiation_rotated_petz_t05_fidelity.is_some());
+        assert!(qhp.steps[1].direct_radiation_rotated_petz_t05_fidelity.is_some());
         // Blind-guess floor at s = 0
         assert!((qhp.steps[0].petz_fidelity - 1.0 / 9.0).abs() < 1e-12);
         // Exact full recovery at s = 4
         assert!((qhp.steps[4].petz_fidelity - 1.0).abs() < 1e-10);
         assert!((qhp.steps[4].rotated_petz_fidelity - 1.0).abs() < 1e-10);
         for st in &qhp.steps {
-            assert!(st.conservation_error < 1e-12);
+            if let Some(err) = st.conservation_error {
+                assert!(err < 1e-12);
+            }
             assert!(st.trace_distance_decoupling <= st.hp_exponential_bound + 1e-10);
         }
     }
@@ -216,9 +233,11 @@ mod tests {
         assert!(tc.five_qutrit_stabilizers_commute);
         assert_eq!(tc.five_qutrit_two_erasure_patterns, 10);
         assert!(tc.five_qutrit_max_two_erasure_decoupling_error < 1e-13);
+        assert!((tc.five_qutrit_two_erasure_min_petz_fidelity - 1.0).abs() < 1e-12);
         // Negative control: 3-qutrit erasure exceeds d - 1 = 2
         assert!(tc.five_qutrit_three_erasure_decoupling_error > 0.1);
         assert!((tc.five_qutrit_three_erasure_purity - 1.0 / 9.0).abs() < 1e-12);
+        assert!((tc.five_qutrit_three_erasure_petz_fidelity - 1.0 / 9.0).abs() < 1e-12);
 
         for row in &audit.non_isometric_scaling {
             assert_eq!(row.kernel_dim_lower_bound, row.d_eff - row.d_bh);

@@ -1,4 +1,4 @@
-\section{Optimal Eight-Layer Partition of the Four-Dimensional $D_4$ Lattice}\label{sec:d4-partition}
+\section{Optimal Eight-Layer Partition of the Four-Dimensional \texorpdfstring{$D_4$}{D4} Lattice}\label{sec:d4-partition}
 
 Constructing a strictly local, discrete-time partitioned quantum cellular automaton on a high-coordination lattice requires decomposing both the edge-hopping terms and the magnetic plaquette terms into finite collections of mutually disjoint local gates~\cite{Arrighi2019,Farrelly2020}. On the four-dimensional $D_4$ root lattice,
 \begin{equation}
@@ -8,7 +8,7 @@ each site has coordination number $z = 24$, corresponding to the $24$ minimal-no
 
 A naive greedy coloring of the triangle-conflict graph on a periodic $4^4$ $D_4$ torus ($128$ vertices, $1536$ undirected edges, $4096$ triangles) confronts a regular conflict degree of $21 = 3(8 - 1)$, since every $D_4$ edge belongs to $8$ triangles. A striking geometric property of $D_4$ eliminates graph-coloring heuristics entirely and achieves the exact combinatorial lower bound $\chi_P(D_4) = 8$ on the entire infinite four-dimensional lattice.
 
-\begin{theorem}[Constructive 24-Matching Edge Coloring and Optimal 8-Layer $D_4$ Plaquette Partition]\label{thm:d4-partition}
+\begin{theorem}[Optimal 24-Matching Edge Coloring and 8-Layer $D_4$ Partition]\label{thm:d4-partition}
 Let $\Phi^+(D_4) = \{r_0, \dots, r_{11}\}$ be the twelve positive roots of $D_4$, and let $\mu(a) \in \{0,1,2,3\}$ be the first nonzero coordinate index of $r_a$ (so $r_a(\mu(a)) = 1$).
 \begin{enumerate}
   \item \textbf{Infinite-lattice $24$-matching edge coloring ($\chi'(D_4) = 24$).} Assigning color $c(x, a) = (a,\, x_{\mu(a)} \bmod 2)$ to each undirected edge $\{x, x + r_a\}$ partitions all edges of infinite $D_4$ into $24$ vertex-disjoint matchings. Specifically, whenever $c(x, a) = c(y, a)$ and $\{x, x + r_a\} \cap \{y, y + r_a\} \neq \emptyset$, we have $x = y$.
@@ -27,7 +27,7 @@ For part~(1), since $r_a(\mu(a)) = 1$, the endpoints $x$ and $x + r_a$ have oppo
 
 For parts~(2) and~(3), enumerating all pairs $(a, b)$ with $0 \le a < b < 12$ and $\|r_b - r_a\|^2 = 2$ yields exactly $32$ distinct triples $(a, b, c)$ with $a, b, c$ pairwise distinct and $r_b - r_a = \pm r_c$. Direct finite verification (discharged by kernel computation in Lean~4) confirms that each of the $12$ positive roots appears in exactly $8$ of the $32$ triples, that Table~\ref{tab:d4-partition} visits every index $0,\dots,31$ exactly once, and that the $4 \times 3 = 12$ root indices in each layer $p \in \{0,\dots,7\}$ are pairwise distinct and exhaust $\{0,\dots,11\}$.
 
-For part~(4), suppose edge $k_1$ of $T_{\Pi(p,s_1)}(x)$ equals edge $k_2$ of $T_{\Pi(p,s_2)}(y)$. Equal canonical edges have equal positive-root directions. Because the map $(s, k) \mapsto \mathrm{root}(\Pi(p,s), k)$ is a bijection from $\{0,1,2,3\} \times \{0,1,2\}$ onto $\{0,\dots,11\}$, equality of root directions forces both $s_1 = s_2$ and $k_1 = k_2$. Equal canonical basepoints then read $x + \delta(\Pi(p,s_1), k_1) = y + \delta(\Pi(p,s_1), k_1)$, whence $x = y$. Because every triangle gate acts solely on its three constituent links and distinct triangles in layer $p$ share zero links, all local exponentials in $U_{\mathrm{plaq},p}(\Delta t)$ commute identically. Composing the single diagonal electric layer $U_{\mathrm{elec}}(\Delta t)$ with the $8$ plaquette layers gives depth $9$ for pure gauge evolution; inserting one diagonal mass layer and $24$ edge-matching hopping layers yields depth $34$.
+For part~(4), suppose edge $k_1$ of $T_{\Pi(p,s_1)}(x)$ equals edge $k_2$ of $T_{\Pi(p,s_2)}(y)$. Equal canonical edges have equal positive-root directions. Because the map $(s, k) \mapsto \mathrm{root}(\Pi(p,s), k)$ is a bijection from $\{0,1,2,3\} \times \{0,1,2\}$ onto $\{0,\dots,11\}$, equality of root directions forces both $s_1 = s_2$ and $k_1 = k_2$. Equal canonical basepoints then read $x + \delta(\Pi(p,s_1), k_1) = y + \delta(\Pi(p,s_1), k_1)$, whence $x = y$. Because every triangle gate acts solely on its three constituent links and distinct triangles in layer $p$ share zero links, all local exponentials in $U_{\mathrm{plaq},p}(\Delta t)$ commute identically. Composing the single diagonal electric layer $U_{\mathrm{elec}}(\Delta t)$ with the $8$ plaquette layers gives depth $9$ for pure gauge evolution. Inserting one diagonal mass layer and $24$ edge-matching hopping layers yields depth $34$.
 \end{proof}
 
 \begin{table}[t]
@@ -53,9 +53,9 @@ $7$ & $\{11,\, 17,\, 23,\, 30\}$ & $(1,9,4),\; (3,7,0),\; (5,11,2),\; (8,10,6)$ 
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[scale=0.92, every node/.style={font=\footnotesize}]
+\begin{tikzpicture}[scale=0.94, every node/.style={font=\footnotesize}]
   % Left panel: 8 x 12 root-assignment incidence matrix (each cell colored by slot 0..3)
-  \node[anchor=west, font=\footnotesize\bfseries, text=twZincInk] at (0, 3.85) {(a) Optimal $8 \times 4$ Plaquette Partition of $\Phi^+(D_4)$};
+  \node[anchor=south, font=\footnotesize\bfseries, text=twZincInk] at (3.10, 3.66) {(a) $8 \times 4$ Partition of $\Phi^+(D_4)$};
   \foreach \r in {0,...,11} {
     \node[anchor=south, text=twZinc] at (0.65 + 0.44*\r, 3.22) {\scriptsize $r_{\r}$};
   }
@@ -106,33 +106,33 @@ $7$ & $\{11,\, 17,\, 23,\, 30\}$ & $(1,9,4),\; (3,7,0),\; (5,11,2),\; (8,10,6)$ 
   \node[anchor=west, text=twZinc] at (4.73, -0.08) {\scriptsize Slot $3$};
 
   % Right panel: Partitioned QL-QCA circuit depth schedule
-  \begin{scope}[xshift=6.55cm]
-    \node[anchor=west, font=\footnotesize\bfseries, text=twZincInk] at (0, 3.85) {(b) Exact Finite-Step $D_4$ QL-QCA Circuit Depth};
+  \begin{scope}[xshift=7.10cm]
+    \node[anchor=south, font=\footnotesize\bfseries, text=twZincInk] at (3.40, 3.66) {(b) Finite-Step $D_4$ QL-QCA Depth};
     % Pure gauge bar (depth 9)
-    \node[anchor=west, text=twZincInk] at (0, 3.05) {Pure Gauge (Depth $9$)};
-    \fill[twZinc!35] (0.0, 2.38) rectangle +(0.95, 0.48);
-    \node[text=twZincInk] at (0.475, 2.62) {\scriptsize $U_{\mathrm{el}}$ ($1$)};
-    \fill[twViolet!75] (1.03, 2.38) rectangle +(5.20, 0.48);
-    \node[text=white] at (3.63, 2.62) {\scriptsize $U_{\mathrm{plaq},0}\cdots U_{\mathrm{plaq},7}$ ($8$ optimal triangle layers)};
+    \node[anchor=west, text=twZincInk] at (0, 3.06) {\footnotesize Pure Gauge (Depth $9$)};
+    \fill[twZinc!35] (0.0, 2.38) rectangle +(1.20, 0.48);
+    \node[text=twZincInk] at (0.60, 2.62) {\scriptsize $U_{\mathrm{el}}$ ($1$)};
+    \fill[twViolet!75] (1.28, 2.38) rectangle +(5.52, 0.48);
+    \node[text=white] at (4.04, 2.62) {\scriptsize $U_{\mathrm{plaq},0}\cdots U_{\mathrm{plaq},7}$ ($8$ triangle layers)};
 
     % Gauge + matter bar (depth 34)
-    \node[anchor=west, text=twZincInk] at (0, 1.82) {Gauge + Dynamical Matter (Depth $34$)};
-    \fill[twZinc!35] (0.0, 1.15) rectangle +(0.60, 0.48);
-    \node[text=twZincInk] at (0.30, 1.39) {\scriptsize $E$ ($1$)};
-    \fill[twEmerald!75] (0.66, 1.15) rectangle +(0.60, 0.48);
-    \node[text=white] at (0.96, 1.39) {\scriptsize $M$ ($1$)};
-    \fill[twBlue!75] (1.32, 1.15) rectangle +(3.32, 0.48);
-    \node[text=white] at (2.98, 1.39) {\scriptsize $24$ edge matchings};
-    \fill[twViolet!75] (4.70, 1.15) rectangle +(1.53, 0.48);
-    \node[text=white] at (5.465, 1.39) {\scriptsize $8$ plaq.};
+    \node[anchor=west, text=twZincInk] at (0, 1.84) {\footnotesize Gauge + Dynamical Matter (Depth $34$)};
+    \fill[twZinc!35] (0.0, 1.15) rectangle +(0.76, 0.48);
+    \node[text=twZincInk] at (0.38, 1.39) {\scriptsize $E$ ($1$)};
+    \fill[twEmerald!75] (0.82, 1.15) rectangle +(0.80, 0.48);
+    \node[text=white] at (1.22, 1.39) {\scriptsize $M$ ($1$)};
+    \fill[twBlue!75] (1.68, 1.15) rectangle +(3.34, 0.48);
+    \node[text=white] at (3.35, 1.39) {\scriptsize $24$ edge matchings};
+    \fill[twViolet!75] (5.08, 1.15) rectangle +(1.72, 0.48);
+    \node[text=white] at (5.94, 1.39) {\scriptsize $8$ plaq.};
 
     % Exact invariant box
-    \draw[twZincRule, thick, rounded corners=2pt] (0.0, 0.12) rectangle (6.23, 0.88);
-    \node[anchor=west, text=twZincInk] at (0.18, 0.64) {\scriptsize Exact local invariance at every finite $\Delta t \in \mathbb{R}$:};
-    \node[anchor=west, text=twViolet] at (0.18, 0.34) {\scriptsize $[U_{\mathrm{dyn}}(\Delta t),\, G_v^a] = 0,\quad \text{zero } O(\Delta t^2)\text{ Gauss drift}$};
+    \draw[twZincRule, thick, rounded corners=2pt] (0.0, 0.08) rectangle (6.80, 0.88);
+    \node[text=twZincInk] at (3.40, 0.64) {\scriptsize Exact invariance at every finite $\Delta t \in \mathbb{R}$:};
+    \node[text=twViolet] at (3.40, 0.32) {\scriptsize $[U_{\mathrm{dyn}}(\Delta t),\, G_v^a] = 0\quad$ (zero $O(\Delta t^2)$ drift)};
   \end{scope}
 \end{tikzpicture}
-\caption{(a) Exact $8 \times 4$ resolvable partition of the $32$ canonical $D_4$ triangular plaquettes across all $12$ positive roots $r_0,\dots,r_{11}$; each row uses four colors (slots $0$ to $3$) appearing three times each, so every positive root is covered exactly once per layer. (b) Resulting exact finite-step discrete-time QL-QCA schedules of depth $9$ (pure gauge) and depth $34$ (gauge plus matter), verified conflict-free on the $128$-site, $1536$-edge, $4096$-triangle $4^4$ $D_4$ torus.}
+\caption{(a) Exact $8 \times 4$ resolvable partition of the $32$ canonical $D_4$ triangular plaquettes across all $12$ positive roots $r_0,\dots,r_{11}$. Each row uses four colors (slots $0$ to $3$) appearing three times each, so every positive root is covered exactly once per layer. (b) Resulting exact finite-step discrete-time QL-QCA schedules of depth $9$ (pure gauge) and depth $34$ (gauge plus matter), verified conflict-free on the $128$-site, $1536$-edge, $4096$-triangle $4^4$ $D_4$ torus.}
 \label{fig:d4-partition}
 \end{figure}
 

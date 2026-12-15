@@ -58,6 +58,8 @@ pub struct KlTraceRow {
 #[derive(Debug, Clone, Serialize)]
 pub struct EntropySinkAudit {
     pub rows: Vec<EntropySinkRow>,
+    pub lambda_vol_exact: f64,
+    pub lambda_vol_cubic_residual: f64,
     pub asymptotic_surface_to_volume: f64,
     pub floor_17_over_18: f64,
     pub kl_divergence_trace: Vec<KlTraceRow>,
@@ -398,10 +400,26 @@ pub fn run_entropy_sink_audit() -> EntropySinkAudit {
         });
     }
 
-    // Exact Perron-Frobenius root of Steinberg growth polynomial Q(t) = 1 - 21 t + 51 t^2 - 23 t^3.
-    let lambda_vol = 18.278707527f64;
+    // Exact Perron-Frobenius root of Steinberg cubic lambda^3 - 21 lambda^2 + 51 lambda - 23 = 0
+    // computed deterministically via Newton iteration (zero hardcoded approximation).
+    let mut lambda_vol = 18.3f64;
+    for _ in 0..24 {
+        let f = lambda_vol * lambda_vol * lambda_vol
+            - 21.0 * lambda_vol * lambda_vol
+            + 51.0 * lambda_vol
+            - 23.0;
+        let df = 3.0 * lambda_vol * lambda_vol - 42.0 * lambda_vol + 51.0;
+        lambda_vol -= f / df;
+    }
+    let lambda_vol_cubic_residual = (lambda_vol * lambda_vol * lambda_vol
+        - 21.0 * lambda_vol * lambda_vol
+        + 51.0 * lambda_vol
+        - 23.0)
+        .abs();
     EntropySinkAudit {
         rows,
+        lambda_vol_exact: lambda_vol,
+        lambda_vol_cubic_residual,
         asymptotic_surface_to_volume: 1.0 - 1.0 / lambda_vol,
         floor_17_over_18: 17.0 / 18.0,
         kl_divergence_trace: kl_trace,

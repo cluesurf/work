@@ -129,10 +129,14 @@ fn test_gomory_hu_cheeger_rg_stability_and_grain_failure_control() {
     assert!(audit.cut_rg_maximum_drift < 1e-15);
     for row in &audit.rg_scales {
         assert!(row.gomory_hu_recovers_exact_cluster);
+        assert_eq!(row.submodularity_checks, 400);
         assert_eq!(row.submodularity_violations, 0);
         assert!((row.exact_cut_cluster - 2.0).abs() < 1e-12);
         assert!((row.exact_volume_cluster - 706.0).abs() < 1e-12);
     }
+    assert_eq!(audit.grain_control_fine_submod_violations, 0);
+    assert_eq!(audit.grain_control_coarse_submod_violations, 0);
+    assert_eq!(audit.gaussian_submod_violations, 0);
     assert!(audit.naive_cardinality_fine_recovers_cluster);
     assert!(!audit.naive_cardinality_coarse_recovers_cluster);
     assert!((audit.naive_cardinality_fine_minimum - 1.5).abs() < 1e-12);
@@ -170,6 +174,8 @@ fn test_hyperbolic_3434_log_periodic_cmb_bounds_and_entropy_sink() {
 
     let sink = run_entropy_sink_audit();
     assert_eq!(sink.rows.len(), 16);
+    assert!(sink.lambda_vol_cubic_residual < 1e-11);
+    assert!((sink.lambda_vol_exact - 18.278707774365984).abs() < 1e-12);
     assert!(sink.asymptotic_surface_to_volume > sink.floor_17_over_18);
     for row in &sink.rows {
         assert!(row.hyperbolic_surface_to_volume > 17.0 / 18.0);
