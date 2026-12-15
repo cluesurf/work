@@ -51,7 +51,7 @@ The partial-fraction identity $[a_2 (c - c_1)(c - c_2)]^{-1} = [a_2 (c_2 - c_1)]
 
 \subsection{Numerical Continuum Recovery for Wilson and Overlap Propagators}
 
-Direct comparison against $T = 256$ antiperiodic Fourier transforms across $t = 1, \dots, 12$ verifies the two-pole decomposition to $\le 3.82 \times 10^{-15}$ on $D_4^{\mathrm{proj}}$ and $\le 8.52 \times 10^{-14}$ on $D_4^{\mathrm{root}}$. Figure~\ref{fig:d4-continuum} and Table~\ref{tab:d4-continuum} track the continuum limit $a = 1/N \to 0$ ($N \in \{8, 16, 32, 64, 128\}$) at physical mass $m_{\mathrm{phys}} = 1.0$, physical momentum $\mathbf{p}_{\mathrm{phys}} = (1.5, 0.8, 0.5)$ ($E_{\mathrm{cont}} = 2.03469899$), and physical separation $\tau_0 = 0.25$ for both Wilson and Neuberger overlap ($M_0 = 1.0$) propagators~\cite{neuberger1998}.
+Direct comparison against $T = 256$ antiperiodic Fourier transforms across $t = 1, \dots, 12$ verifies the two-pole decomposition to $\le 3.82 \times 10^{-15}$ on $D_4^{\mathrm{proj}}$ and $\le 8.52 \times 10^{-14}$ on $D_4^{\mathrm{root}}$. Figure~\ref{fig:d4-continuum} and Table~\ref{tab:d4-continuum} track the continuum limit $a = 1/N \to 0$ ($N \in \{8, 16, 32, 64, 128\}$) using adaptive temporal extents $T = \max(8N, 128)$ for Wilson (up to $T = 1024$ at $N = 128$) and $T = \max(8N, 256)$ for Neuberger overlap ($M_0 = 1.0$, up to $T = 512$ at $N = 64$)~\cite{neuberger1998} at physical mass $m_{\mathrm{phys}} = 1.0$, physical momentum $\mathbf{p}_{\mathrm{phys}} = (1.5, 0.8, 0.5)$ ($E_{\mathrm{cont}} = 2.03469899$), and physical separation $\tau_0 = 0.25$.
 
 \begin{figure}[htb]
 \centering
@@ -124,8 +124,8 @@ Direct comparison against $T = 256$ antiperiodic Fourier transforms across $t = 
     \foreach \x/\y in {0.000/0.399, 1.375/0.850, 2.750/1.302, 4.125/1.754, 5.500/2.206}
       \fill[twEmerald] (\x,\y) circle (1.7pt);
 
-    % D4^root O(a^4) (dashed overlay): 0.025: 9.375e-9 (-8.028, 0.364)
-    \draw[twBlue, very thick, densely dashed] (0.000,0.364) -- (1.375,0.850) -- (2.750,1.302) -- (4.125,1.754) -- (5.500,2.206);
+    % D4^root O(a^4) (dashed overlay, Citardauq root formula removes subtractive cancellation): 0.025: 1.1575e-8 (-7.937, 0.399)
+    \draw[twBlue, very thick, densely dashed] (0.000,0.399) -- (1.375,0.850) -- (2.750,1.302) -- (4.125,1.754) -- (5.500,2.206);
 
     % 5,997x advantage arrow at a=0.025 (x=0.22)
     \draw[twZincInk, <->, >=Stealth, semithick] (0.28,0.48) -- (0.28,1.74);
@@ -143,20 +143,22 @@ Direct comparison against $T = 256$ antiperiodic Fourier transforms across $t = 
     \node[font=\scriptsize\bfseries, twZincInk, rotate=90] at (-0.98,1.50) {$|E_{\mathrm{ax}} - E_{\mathrm{dg}}| / E$};
     \node[font=\scriptsize\bfseries, twZincInk] at (2.75,3.26) {(b) Massless Dispersion Isotropy};
 
-    \fill[white, fill opacity=0.95] (1.92,0.14) rectangle (5.40,0.96);
-    \draw[twZincRule] (1.92,0.14) rectangle (5.40,0.96);
-    \draw[twPink, very thick] (2.02,0.74) -- (2.36,0.74);
-    \node[font=\tiny, anchor=west, twZincInk] at (2.42,0.74) {$\mathbb{Z}^4$: $O(a^2)$ (slope $2.00$)};
-    \draw[twEmerald, very thick] (2.02,0.38) -- (2.36,0.38);
-    \node[font=\tiny, anchor=west, twZincInk] at (2.42,0.38) {$D_4$: $O(a^4)$ (slope $4.00$)};
+    \fill[white, fill opacity=0.95] (1.82,0.14) rectangle (5.42,1.22);
+    \draw[twZincRule] (1.82,0.14) rectangle (5.42,1.22);
+    \draw[twPink, very thick] (1.92,1.02) -- (2.26,1.02);
+    \node[font=\tiny, anchor=west, twZincInk] at (2.32,1.02) {$\mathbb{Z}^4$: $O(a^2)$ (slope $2.00$)};
+    \draw[twEmerald, very thick] (1.92,0.68) -- (2.26,0.68);
+    \node[font=\tiny, anchor=west, twZincInk] at (2.32,0.68) {$D_4^{\mathrm{proj}}$: $O(a^4)$ (slope $4.00$)};
+    \draw[twBlue, very thick, densely dashed] (1.92,0.34) -- (2.26,0.34);
+    \node[font=\tiny, anchor=west, twZincInk] at (2.32,0.34) {$D_4^{\mathrm{root}}$: $O(a^4)$ (slope $4.00$)};
   \end{scope}
 \end{tikzpicture}
-\caption{Left: continuum ($a = 1/N \to 0$) decay of the negative reflection-positivity Hankel eigenvalue on $D_4$ ($m_{\mathrm{phys}} = 1.0$, $\mathbf{p}_{\mathrm{phys}} = (1.5, 0.8, 0.5)$), showing $O(1)$ saturation at $t = 1$ on $D_4^{\mathrm{proj}}$ alongside exponential ($\tau_0 = 0.25$) and $O(a^4)$ / super-exponential ($D_4^{\mathrm{root}}$) recovery to machine zero. Right: massless dispersion rotational anisotropy versus spacing $a$, confirming exact $O(a^4)$ isotropy on $D_4$ ($5{,}997\times$ smaller than $\mathbb{Z}^4$ at $a = 0.025$ for $D_4^{\mathrm{proj}}$).}\label{fig:d4-continuum}
+\caption{Left: continuum ($a = 1/N \to 0$) decay of the negative reflection-positivity Hankel eigenvalue on $D_4$ ($m_{\mathrm{phys}} = 1.0$, $\mathbf{p}_{\mathrm{phys}} = (1.5, 0.8, 0.5)$), showing $O(1)$ saturation at $t = 1$ on $D_4^{\mathrm{proj}}$ alongside exponential ($\tau_0 = 0.25$) and $O(a^4)$ / super-exponential ($D_4^{\mathrm{root}}$) recovery to machine zero. Right: massless dispersion rotational anisotropy versus spacing $a$, confirming exact $O(a^4)$ isotropy on both $D_4^{\mathrm{proj}}$ and $D_4^{\mathrm{root}}$ ($5{,}997\times$ smaller than $\mathbb{Z}^4$ at $a = 0.025$).}\label{fig:d4-continuum}
 \end{figure}
 
 \begin{table}[htb]
 \centering
-\caption{Continuum OS-RP recovery ($T = 256$, $m_{\mathrm{phys}} = 1.0$, $\mathbf{p}_{\mathrm{phys}} = (1.5, 0.8, 0.5)$, $\tau_0 = 0.25$) contrasting fixed-$t = 1$ and fixed-$\tau_0$ Hankel minimum eigenvalues for $D_4^{\mathrm{proj}}$ and $D_4^{\mathrm{root}}$ Wilson and overlap ($M_0 = 1.0$) propagators.}\label{tab:d4-continuum}
+\caption{Continuum OS-RP recovery (adaptive $T = \max(8N, 128)$ for Wilson up to $1024$ at $N = 128$, $T = \max(8N, 256)$ for overlap up to $512$ at $N = 64$, with $m_{\mathrm{phys}} = 1.0$, $\mathbf{p}_{\mathrm{phys}} = (1.5, 0.8, 0.5)$, $\tau_0 = 0.25$) contrasting fixed-$t = 1$ and fixed-$\tau_0$ Hankel minimum eigenvalues for $D_4^{\mathrm{proj}}$ and $D_4^{\mathrm{root}}$ Wilson and overlap ($M_0 = 1.0$) propagators.}\label{tab:d4-continuum}
 \scriptsize
 \setlength{\tabcolsep}{3.4pt}
 \begin{tabular}{@{}cccccccc@{}}

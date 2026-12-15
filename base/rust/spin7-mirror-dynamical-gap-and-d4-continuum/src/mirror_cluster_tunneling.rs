@@ -109,9 +109,13 @@ pub struct MirrorClusterTunnelingReport {
     pub bond_hopping_max_eig: f64,
     pub exact_sw2_ground_coeff: f64,
     pub exact_sw2_gap_coeff: f64,
+    /// First-order 3D cubic band-closing scale `14 / (2 z) = 7/3`.
     pub cubic_3d_first_order_closing_t_over_g: f64,
-    pub cubic_3d_rigorous_norm_dominance_t_over_g: f64,
-    pub cubic_3d_rigorous_norm_dominance_g_over_t: f64,
+    /// Single-site local-star Weyl norm-dominance scale `2 z t ||T_e|| < 14 g` (`7/48` for `z = 6`).
+    /// Does not prove a uniform `L = infinity` gap at `7/48` (polymer expansions tighten the bound).
+    pub cubic_3d_single_site_weyl_norm_dominance_t_over_g: f64,
+    /// Reciprocal single-site local-star Weyl norm-dominance scale `g/t > 48/7` for `z = 6`.
+    pub cubic_3d_single_site_weyl_norm_dominance_g_over_t: f64,
     pub exact_quartic_delta1_coeff: f64,
     pub exact_quartic_delta2_coeff: f64,
     pub exact_quartic_e0_coeff: f64,
@@ -382,8 +386,8 @@ pub fn run_mirror_cluster_tunneling_audit(smoke: bool) -> MirrorClusterTunneling
         exact_sw2_ground_coeff: -2.0 / 7.0,
         exact_sw2_gap_coeff: -17.0 / 112.0,
         cubic_3d_first_order_closing_t_over_g: 7.0 / 3.0,
-        cubic_3d_rigorous_norm_dominance_t_over_g: 7.0 / 48.0,
-        cubic_3d_rigorous_norm_dominance_g_over_t: 48.0 / 7.0,
+        cubic_3d_single_site_weyl_norm_dominance_t_over_g: 7.0 / 48.0,
+        cubic_3d_single_site_weyl_norm_dominance_g_over_t: 48.0 / 7.0,
         exact_quartic_delta1_coeff: 3.0 / 28.0,
         exact_quartic_delta2_coeff: 6.0 / 49.0,
         exact_quartic_e0_coeff: -41.0 / 343.0,

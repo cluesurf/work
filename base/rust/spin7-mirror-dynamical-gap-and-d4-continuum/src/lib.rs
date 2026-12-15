@@ -216,15 +216,18 @@ mod tests {
         assert!(n64.d4_root_wilson_hankel_t1.abs() < 1e-9);
         assert!(n64.d4_root_wilson_hankel_tau0.abs() < 1e-14);
 
-        // Massless dispersion isotropy slope ~4 on D_4 vs ~2 on Z^4.
-        let a005 = r3
+        // Massless dispersion isotropy slope ~4 on both D_4 normalizations vs ~2 on Z^4,
+        // including a = 0.025 via the Citardauq root formula (zero subtractive cancellation).
+        let a0025 = r3
             .dispersion_isotropy_rows
             .iter()
-            .find(|r| (r.spacing_a - 0.05).abs() < 1e-9)
-            .expect("a=0.05 row");
-        assert!((a005.z4_slope - 2.0).abs() < 0.02);
-        assert!((a005.d4_proj_slope - 4.0).abs() < 0.02);
-        assert!(a005.d4_proj_axis_rel_error.abs() < 1e-10);
+            .find(|r| (r.spacing_a - 0.025).abs() < 1e-9)
+            .expect("a=0.025 row");
+        assert!((a0025.z4_slope - 2.0).abs() < 0.005);
+        assert!((a0025.d4_proj_slope - 4.0).abs() < 0.005);
+        assert!((a0025.d4_root_slope - 4.0).abs() < 0.005);
+        assert!(a0025.d4_proj_axis_rel_error.abs() < 1e-12);
+        assert!(a0025.d4_root_axis_rel_error.abs() < 1e-12);
     }
 
     #[test]

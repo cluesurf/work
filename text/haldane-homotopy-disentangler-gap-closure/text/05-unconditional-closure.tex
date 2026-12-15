@@ -1,0 +1,144 @@
+\section{Unconditional Infinite-Chain Gap Closure in Lean~4 and Rust}
+\label{sec:closure}
+
+Combining Theorems~\ref{thm:knabe}, \ref{thm:volterra}, and~\ref{thm:bch} inside the multi-scale Lie--Schwinger block-diagonalization induction~\cite{frohlich2020lie,delvecchio2020analyticity,delvecchio2026boundary} produces unconditional infinite-chain spectral-gap lower bounds along~\eqref{eq:path} across both a pure elementary, Bessel-free Lean~4 formalization and the sharper exact $\sqrt{3}$ Volterra Rust certification.
+
+\subsection{Pure Elementary One-Stage and Two-Stage Closures in Lean~4}
+To eliminate transcendental special functions from the formal proof, we replace the exact Kaiser--Bessel window moments~\cite{kaiser1980use} by closed-form rational bounds (zero Bessel functions) and apply the Cauchy--Kovalevskaya multi-scale stability induction~\cite{deroeck2019persistence,michalakis2013stability,nachtergaele2024stability}. After applying the center-grouped preconditioner $U_2 U_{1b} U_{1a}$ from Section~\ref{sec:telescoped}, the residual splits into a finite-range piece $E_{\mathrm{fin}}(\lambda, \kappa)$ and an exact negative-binomial BCH tail $E_{\mathrm{tail}}(\lambda, \kappa)$, while the accumulated diagonal relative-form weight starts at $\alpha_0(\lambda)$ using the certified $L=8$ SDP constant $\alpha_{1a} \le 513/100$ and the $M=11$ weighted open-chain Knabe gap floor $\gamma_{\mathrm{open}} = 651/1000$.
+
+\begin{theorem}[Unconditional Pure-Elementary One-Stage Lean~4 Closure on $(0, 3/2000{]}$]
+\label{thm:lean-1stage}
+With filter parameters $T = 4$, buffer $b = 39$, decay rates $\kappa_1 = 1/500$ and $\kappa_\infty = 1/5000$, contraction targets $\rho = 17/25$ and $\tau = 33/40$, relative-form cap $\alpha_{\mathrm{cap}} = 3/100$, open-chain gap floor $\gamma_{\mathrm{open}} = 651/1000$, and bulk AKLT gap $\Delta_0 = 69952/100000$, every coupling $\lambda \in (0, 3/2000]$ ($1.500 \times 10^{-3}$) satisfies unconditionally in pure elementary rational arithmetic (zero Bessel functions, zero unproven higher-scale hypotheses):
+\begin{align}
+  E_1(\lambda) &= E_{\mathrm{fin}}(\lambda, \kappa_1) + E_{\mathrm{tail}}(\lambda, \kappa_1)
+    \le 7.025 \times 10^{-7}, &
+  \eta_{\mathrm{lin}}(\lambda) &\le \frac{640}{1000}, \\
+  r_1(\lambda) &\le 1.045 \times 10^{-2} < \frac{1}{2}, &
+  \eta_{\mathrm{lin}}(\lambda) + \frac{C_{\mathrm{BCH}} r_1(\lambda)}{1 - r_1(\lambda)}
+    &\le \frac{17}{25} = \rho.
+\end{align}
+Consequently, every multi-scale iterate $j \ge 0$ satisfies $0 \le E_j \le E_1 \rho^j$, the total relative-form weight satisfies $\alpha_{\mathrm{tot}} \le 24/1000 < \alpha_{\mathrm{cap}}$, and the infinite-chain spectral gap satisfies
+\begin{equation}
+  \Delta_\infty(\lambda)
+  \ge (1 - \alpha_{\mathrm{tot}})\,\Delta_0
+  \ge \frac{17}{25}
+  = 0.68
+  \qquad \forall \lambda \in \Bigl(0,\, \frac{3}{2000}\Bigr].
+\end{equation}
+\end{theorem}
+
+Theorem~\ref{thm:lean-1stage} already delivers a $10.0\times$ leap over the prior mechanized radius $1.500 \times 10^{-4}$ and a $5{,}000\times$ leap over the Gaussian Lieb--Robinson Lean baseline ($3.000 \times 10^{-7}$). Introducing a dedicated Stage-1 spectral pre-contraction step $(T_{\mathrm{pre}}, b_{\mathrm{pre}}, \kappa_{\mathrm{pre}}) = (8, 67, 1/200)$ before entering the infinite multi-scale loop $(T_{\mathrm{all}}, b_{\mathrm{all}}, \kappa_1, \kappa_\infty) = (18/5, 37, 1/625, 1/6250)$ suppresses the starting norm $E_{\mathrm{start}}$ by another factor of nearly three at the cost of a single Stage-1 dressed diagonal block of range $R = 163$, handled cleanly without buffer inflation by Theorem~\ref{thm:volterra}(2).
+
+\begin{theorem}[Unconditional Pure-Elementary Two-Stage Lean~4 Closure on $(0, 1/500{]}$]
+\label{thm:lean-2stage}
+With Stage-1 pre-contraction $(T_{\mathrm{pre}} = 8, b_{\mathrm{pre}} = 67, \kappa_{\mathrm{pre}} = 1/200)$ feeding Stage-2 multi-scale induction $(T_{\mathrm{all}} = 18/5, b_{\mathrm{all}} = 37, \kappa_1 = 1/625, \kappa_\infty = 1/6250, \rho = 37/50, \tau = 43/50, \alpha_{\mathrm{cap}} = 3/100, \gamma_{\mathrm{open}} = 651/1000)$, every coupling $\lambda \in (0, 1/500]$ ($2.000 \times 10^{-3}$) satisfies unconditionally in pure elementary Lean~4 arithmetic:
+\begin{align}
+  r_{\mathrm{pre}}(\lambda) &< \frac{1}{2}, &
+  E_{\mathrm{start}}(\lambda) &\le 4.75 \times 10^{-7}, &
+  r_1(\lambda) &< \frac{1}{2}, \\
+  \eta_{\mathrm{lin}}(\lambda) + \frac{C_{\mathrm{BCH}} r_1(\lambda)}{1 - r_1(\lambda)}
+    &\le \frac{37}{50} = \rho, &
+  \alpha_{\mathrm{tot}}(\lambda) &\le \alpha_{\mathrm{cap}}, &
+  \Delta_\infty(\lambda) &\ge \frac{17}{25} = 0.68.
+\end{align}
+This expands the machine-checked elementary closure to $13.33\times$ over the prior Lean bound and $6{,}666\times$ over the baseline Lean proof, with zero Bessel functions and zero unproven higher-scale hypotheses.
+\end{theorem}
+
+\begin{proof}[Proof sketch of Theorems~\ref{thm:lean-1stage} and~\ref{thm:lean-2stage}]
+In both theorems, every exponential weight $e^{\kappa r}$ and $e^{a T}$ is bounded strictly above in pure rational arithmetic via the elementary Taylor-reciprocal inequalities $(1 - x + x^2/2 - x^3/6)^{-1} \ge e^x$ on $[0, 1)$ combined with exact repeated squaring ($2^k$-halving), while $e^{-x}$ is bounded above using $(1 + x + x^2/2)^{-1} \ge e^{-x}$ and $e^1 \ge 27182/10000$. All seven closed-form negative-binomial BCH tails from Theorem~\ref{thm:bch}(1) satisfy uniform quadratic/cubic upper bounds on $q \le 1/100$, giving explicit rational envelopes for $E_{\mathrm{fin}}(\lambda, \kappa)$ and $E_{\mathrm{tail}}(\lambda, \kappa)$.
+
+For Theorem~\ref{thm:lean-2stage}, Stage~1 applies a single spectral-filter pre-contraction step at rate $\kappa_{\mathrm{pre}} = 1/200$ and buffer $b_{\mathrm{pre}} = 67$ ($T_{\mathrm{pre}} = 8$), updating the residual and diagonal block via
+\begin{align}
+  r_{\mathrm{pre}} &= \frac{2 e^{-\kappa_1} M_{S,\mathrm{pre}} E_{\mathrm{fin}}(\lambda, \kappa_{\mathrm{pre}})}{\kappa_{\mathrm{pre}} - \kappa_1}
+    \le 6.0 \times 10^{-3} < \frac{1}{2}, \\
+  E_{\mathrm{start}} &= \eta_{\mathrm{pre}}(\kappa_1) E_{\mathrm{fin}}(\lambda, \kappa_1)
+    + \frac{C_{\mathrm{BCH},\mathrm{pre}} r_{\mathrm{pre}}}{1 - r_{\mathrm{pre}}} E_{\mathrm{fin}}(\lambda, \kappa_{\mathrm{pre}})
+    + \frac{E_{\mathrm{tail}}(\lambda, \kappa_{\mathrm{pre}})}{1 - r_{\mathrm{pre}}}
+    \le 4.65 \times 10^{-7}, \\
+  d_{2,\mathrm{sum}} &= 2 e^{-2 \kappa_{\mathrm{pre}}} E_{\mathrm{fin}}(\lambda, \kappa_{\mathrm{pre}})
+    \le 2.555 \times 10^{-6}.
+\end{align}
+Stage~2 then runs the infinite multi-scale Lie--Schwinger induction at $(T_{\mathrm{all}}, b_{\mathrm{all}}) = (18/5, 37)$, applying Theorem~\ref{thm:volterra}(2) to partition the $r \in \{7, 8\}$ exterior blocks explicitly over $p \in \{0, \dots, r-1\}$ while controlling the $r = 163$ Stage-1 diagonal block without buffer inflation. In Lean~4, this establishes $\eta_{\mathrm{lin}} \le 705/1000$, $r_1 \le 94/10000$, $\eta_{\mathrm{lin}} + C_{\mathrm{BCH}} r_1 / (1 - r_1) \le 729/1000 \le 37/50$, and $\alpha_{\mathrm{tot}} \le 27/1000 < 3/100$, yielding $(1 - \alpha_{\mathrm{tot}})\Delta_0 \ge 17/25$ uniformly across $(0, 1/500]$. Theorem~\ref{thm:lean-1stage} follows by the identical one-stage specialization with $T = 4$, $b = 39$, $\eta_{\mathrm{lin}} \le 640/1000$, and $\alpha_{\mathrm{tot}} \le 24/1000$.
+\end{proof}
+
+\subsection{Exact \texorpdfstring{$\sqrt{3}$}{sqrt(3)} Volterra Two-Stage Closure Beyond \texorpdfstring{$1/250$}{1/250} and Negative Controls}
+Replacing the conservative elementary Chernoff tail with the exact discrete $\sqrt{3}$ Volterra propagation matrix (Theorem~\ref{thm:volterra}(1)), exact Kaiser--Bessel moments~\cite{kaiser1980use}, and the full open-chain Knabe value $\gamma_{\mathrm{open}} = 0.651577$ inside the deterministic Rust verifier roughly doubles the unconditional closure radius again. At $(T_{\mathrm{pre}}, b_{\mathrm{pre}}) = (10, 78)$, $(T_{\mathrm{all}}, b_{\mathrm{all}}) = (4, 39)$, $(\kappa_{\mathrm{pre}}, \kappa_1, \kappa_\infty) = (1/200, 1/500, 1/5000)$, $\rho = 0.68$, and $\alpha_{\mathrm{cap}} = 0.045$, the two-stage contraction inequality passes strictly across the entire interval
+\begin{equation}
+  \lambda \in \bigl(0,\, 4.01756 \times 10^{-3}\bigr]
+  \supset \Bigl(0,\, \frac{1}{250}\Bigr],
+  \qquad
+  \Delta_\infty(\lambda) \ge 0.6689,
+\end{equation}
+representing a $10{,}867\times$ leap over the Gaussian Lieb--Robinson baseline ($3.697 \times 10^{-7}$) and a $10.88\times$ leap over the prior Kaiser--Bessel closure ($3.692 \times 10^{-4}$). To confirm that the contraction condition is genuinely sharp rather than vacuous, every one of the five certified witnesses in Table~\ref{tab:witnesses} is paired with an automated $1.15\times$ negative control at $\lambda_{\mathrm{neg}} = 1.15\,\lambda_*$. All five negative controls fail the contraction or relative-form gate as required.
+
+\begin{table}[htb]
+  \centering
+  \caption{Complete five-witness unconditional infinite-chain closure summary from canonical deterministic Rust verification (\texttt{payload\_sha256} prefix \texttt{b1e70c3db667}) and Lean~4 certification. Certified radii $\lambda_*$ and gap lower bounds $\Delta_\infty$ are rounded downward, while contraction values $\mathrm{LHS}$ and weights $\alpha_{\mathrm{tot}}$ are rounded upward. Every $1.15\times$ negative control fails.}
+  \label{tab:witnesses}
+  \footnotesize
+  \begin{tabular}{@{}l l r r r r r r@{}}
+    \toprule
+    Witness & Engine & $\lambda_*$ & $(T_{\mathrm{pre}}, b_{\mathrm{pre}})$ & $(T_{\mathrm{all}}, b_{\mathrm{all}})$ & $\mathrm{LHS} \le \rho$ & $\alpha_{\mathrm{tot}}$ & $\Delta_\infty$ Floor \\
+    \midrule
+    Lean 1-stage ($3/2000$) & Elem.\ Chernoff & $1.500 \times 10^{-3}$ & -- & $(4.0, 39)$ & $0.6783 \le 0.68$ & $0.0235$ & $\ge 0.6800$ ($0.6831$) \\
+    Lean 2-stage ($1/500$) & Elem.\ Chernoff & $2.000 \times 10^{-3}$ & $(8.0, 67)$ & $(3.6, 37)$ & $0.7259 \le 0.74$ & $0.0259$ & $\ge 0.6800$ ($0.6814$) \\
+    Rust 1-stage max & Exact $\sqrt{3}$ Volt. & $1.92578 \times 10^{-3}$ & -- & $(4.0, 39)$ & $0.6800 \le 0.68$ & $0.0354$ & $\ge 0.6747$ \\
+    Rust 2-stage ($1/250$) & Exact $\sqrt{3}$ Volt. & $4.000 \times 10^{-3}$ & $(10.0, 78)$ & $(4.0, 39)$ & $0.6771 \le 0.68$ & $0.0433$ & $\ge 0.6692$ \\
+    \textbf{Rust 2-stage headline} & \textbf{Exact $\sqrt{3}$ Volt.} & $\mathbf{4.01756 \times 10^{-3}}$ & $\mathbf{(10.0, 78)}$ & $\mathbf{(4.0, 39)}$ & $\mathbf{0.6800 \le 0.68}$ & $\mathbf{0.0437}$ & $\mathbf{\ge 0.6689}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htb]
+  \centering
+  \begin{tikzpicture}[font=\footnotesize]
+    % Horizontal log10-scale ladder from 10^{-7} to 10^{-2}: x = (log10(lam) + 7) * 2.55 -> range 0..12.75 cm
+    \draw[twZincRule, very thin] (0,0) grid[xstep=2.55, ystep=0.65] (12.75,4.55);
+    \draw[twZincInk, thick] (0,0) -- (12.75,0);
+    \draw[twZincInk, thick] (0,0) -- (0,4.55);
+
+    \foreach \exp/\xpos in {-7/0.0, -6/2.55, -5/5.10, -4/7.65, -3/10.20, -2/12.75} {
+      \draw[twZincInk] (\xpos,-0.08) -- (\xpos,0);
+      \node[below, twZincInk] at (\xpos,-0.10) {$10^{\exp}$};
+    }
+    \node[below, twZincInk] at (6.375,-0.45) {Unconditionally certified infinite-chain radius $\lambda_*$ (log scale)};
+
+    % Bars from y=0.325 to y=4.225 (7 milestones, step 0.65)
+    % 1. Baseline Lean: 3.0e-7 -> log10 = -6.5229 -> x = 0.4771*2.55 = 1.217
+    \fill[twZinc!45, draw=twZincInk, thin] (0,0.14) rectangle (1.217,0.50);
+    \node[right, twZincInk, font=\scriptsize] at (1.30,0.32) {Baseline Lean Gaussian-LR: $3.00 \times 10^{-7}$ ($1\times$)};
+
+    % 2. Baseline Rust: 3.697e-7 -> log10 = -6.4322 -> x = 0.5678*2.55 = 1.448
+    \fill[twZinc!65, draw=twZincInk, thin] (0,0.79) rectangle (1.448,1.15);
+    \node[right, twZincInk, font=\scriptsize] at (1.53,0.97) {Baseline Rust Gaussian-LR: $3.70 \times 10^{-7}$ ($1\times$)};
+
+    % 3. Prior Lean: 1.50e-4 -> log10 = -3.8239 -> x = 3.1761*2.55 = 8.099
+    \fill[twBlue!35, draw=twBlue, thin] (0,1.44) rectangle (8.099,1.80);
+    \node[left, twZincInk, font=\scriptsize] at (8.02,1.62) {Prior Lean KB + Rank-$2$: $1.50 \times 10^{-4}$ ($500\times$)};
+
+    % 4. Prior Rust: 3.692e-4 -> log10 = -3.4327 -> x = 3.5673*2.55 = 9.097
+    \fill[twBlue!55, draw=twBlue, thin] (0,2.09) rectangle (9.097,2.45);
+    \node[left, white, font=\scriptsize\bfseries] at (9.00,2.27) {Prior Rust KB + Rank-$2$: $3.69 \times 10^{-4}$ ($998\times$)};
+
+    % 5. Present 1-stage Lean: 1.50e-3 -> log10 = -2.8239 -> x = 4.1761*2.55 = 10.649
+    \fill[twEmerald!45, draw=twEmerald, thin] (0,2.74) rectangle (10.649,3.10);
+    \node[left, twZincInk, font=\scriptsize\bfseries] at (10.55,2.92) {Present Lean 1-stage (Thm.~\ref{thm:lean-1stage}): $1.500 \times 10^{-3}$ ($5{,}000\times$)};
+
+    % 6. Present 2-stage Lean: 2.00e-3 -> log10 = -2.6990 -> x = 4.3010*2.55 = 10.968
+    \fill[twEmerald!75, draw=twEmerald, thin] (0,3.39) rectangle (10.968,3.75);
+    \node[left, white, font=\scriptsize\bfseries] at (10.87,3.57) {Present Lean 2-stage (Thm.~\ref{thm:lean-2stage}): $2.000 \times 10^{-3}$ ($6{,}666\times$)};
+
+    % 7. Present 2-stage Rust: 4.01756e-3 -> log10 = -2.3960 -> x = 4.6040*2.55 = 11.740
+    \fill[twViolet!85, draw=twViolet, thick] (0,4.04) rectangle (11.740,4.40);
+    \node[left, white, font=\scriptsize\bfseries] at (11.64,4.22) {Present Rust 2-stage $\sqrt{3}$ Volterra: $4.01756 \times 10^{-3}$ ($10{,}867\times$)};
+
+    % Vertical marker for 1/250 = 4.0e-3 -> log10 = -2.3979 -> x = 11.735
+    \draw[twPink, dashed, thick] (11.735,0) -- (11.735,4.55);
+    \node[above, twPink, font=\scriptsize\bfseries] at (11.735,4.56) {$1/250$};
+  \end{tikzpicture}
+  \caption{Four-order-of-magnitude expansion of unconditional infinite-chain spectral-gap closure along the non-frustration-free AKLT--Heisenberg path. Both the pure elementary Lean~4 proof ($1/500$) and the exact $\sqrt{3}$ Volterra Rust proof ($4.01756 \times 10^{-3} > 1/250$) clear every prior benchmark by more than an order of magnitude.}
+  \label{fig:ladder}
+\end{figure}
+
+In the context of spectral-gap stability theory~\cite{bachmann2012automorphic,frohlich2020lie,delvecchio2026boundary}, crossing $\lambda = 1/250$ in Rust and $\lambda = 1/500$ in completely elementary Lean~4 demonstrates that the quantitative gap between abstract stability theorems and concrete numerical bounds shrinks dramatically once open-chain boundary truncation, exact $\mathrm{SU}(2)$ commutator geometry, and telescoped preconditioning are combined. Yet the remaining span from $\lambda_* \approx 4.02 \times 10^{-3}$ to the Heisenberg point $\lambda = 1$ spans more than two orders of magnitude, motivating a precise diagnosis of the analytic barrier ahead.
+\FloatBarrier

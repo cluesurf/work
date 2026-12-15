@@ -1,0 +1,201 @@
+\section{Homotopy-Disentangler Unification and the Complex Kato Analyticity Wall}
+\label{sec:analyticity}
+
+A natural question is whether constructing a finite-range unitary disentangler $U(\lambda)$ that maps the ground state $|\Omega(\lambda)\rangle$ of $H(\lambda)$ directly back to the AKLT ground space can leapfrog multi-scale perturbation theory and close $(0, 1]$ directly. In this section we answer that question algebraically and spectrally: finite-range unitary disentangling back to the AKLT kernel is algebraically identical to multi-order unitary preconditioning, while the raw Taylor expansion around $\lambda = 0$ hits complex Kato branch points strictly inside the unit disk $|\lambda| < 1$.
+
+\subsection{Algebraic Unification of Disentanglers and Multi-Order Preconditioners}
+Suppose $U(\lambda) = \prod_{k} e^{S_k(\lambda)}$ is any finite-depth product of local anti-Hermitian generators mapping the AKLT ground space $P_0$ approximately to the ground space of $H(\lambda)$. Because orthogonal conjugation preserves the full spectrum and quadratic form of every Hermitian operator, the conjugated Hamiltonian $H_{\mathrm{eff}}(\lambda) = U(\lambda)^\dagger H(\lambda) U(\lambda)$ decomposes cleanly relative to the frustration-free AKLT projector $P_0$ as
+\begin{equation}
+  H_{\mathrm{eff}}(\lambda)
+  = E_0(\lambda) I + H_0 + D_Q(\lambda) + R_{\mathrm{off}}(\lambda),
+  \qquad P_0 D_Q(\lambda) = D_Q(\lambda) P_0 = 0,
+  \quad H_0 P_0 = 0.
+  \label{eq:unification}
+\end{equation}
+Attempting to apply a finite-size Knabe or martingale inequality directly to a non-frustration-free Hamiltonian $H(\lambda)$ without first restoring the AKLT kernel fails because every bond energy shift contributes an extensive $O(L\,\delta e)$ ground-energy floor that destroys local positivity in the thermodynamic limit. By contrast, disentangling $H(\lambda)$ back into the AKLT kernel $P_0$ eliminates $R_{\mathrm{off}}(\lambda)$ order by order, which is literally the multi-order Schrieffer--Wolff preconditioning equation~\cite{bravyi2011schrieffer,bachmann2012automorphic}.
+
+Direct exact diagonalization on periodic $L = 8$ chains confirms both the strength and the finite-order ceiling of this equivalence. Table~\ref{tab:disentangler} compares the bare AKLT state, an optimal single-layer nearest-neighbor disentangler $G^{(1)}$, and third-order multi-scale Schrieffer--Wolff preconditioning $U_3 U_2 U_1$ across $\lambda \in [10^{-3}, 1]$. At $\lambda = 0.50$, $U_3 U_2 U_1$ achieves $99.9905\%$ ground-state fidelity (cutting the off-diagonal residual per site by $22.6\times$, from $0.08625$ down to $0.003821$). Even at the Heisenberg point $\lambda = 1.00$, $U_3 U_2 U_1$ maintains $98.047\%$ fidelity, yet the off-diagonal residual turns upward from $0.05940$ at second order ($U_2 U_1$) to $0.06606$ at third order ($U_3 U_2 U_1$). This turnaround is not numerical noise: it is the finite-order signature of a nearby complex singularity.
+
+\begin{table}[htb]
+  \centering
+  \caption{Exact $L = 8$ periodic-chain comparison between bare AKLT, optimal single-layer disentangler $G^{(1)}$, and multi-order unitary preconditioners $U_1$, $U_2 U_1$, and $U_3 U_2 U_1$. Third-order residual turns upward at $\lambda = 1.00$ due to complex Kato branch points at $|\lambda_c| < 1$.}
+  \label{tab:disentangler}
+  \footnotesize
+  \begin{tabular}{@{}r r r r r r r@{}}
+    \toprule
+    $\lambda$ & Bare Fidelity & $G^{(1)}$ Fidelity & $U_3 U_2 U_1$ Fidelity & Bare Off-Diag/Site & $U_2 U_1$ Off-Diag/Site & $U_3 U_2 U_1$ Off-Diag/Site \\
+    \midrule
+    $0.001$ & $0.9999996$ & $0.9999997$ & $1.0000000$ & $1.725 \times 10^{-4}$ & $6.458 \times 10^{-11}$ & $1.314 \times 10^{-12}$ \\
+    $0.010$ & $0.9999604$ & $0.9999725$ & $1.0000000$ & $1.725 \times 10^{-3}$ & $6.452 \times 10^{-8}$ & $5.526 \times 10^{-10}$ \\
+    $0.100$ & $0.9961421$ & $0.9973380$ & $0.9999999$ & $1.725 \times 10^{-2}$ & $6.405 \times 10^{-5}$ & $5.608 \times 10^{-6}$ \\
+    $0.250$ & $0.9775030$ & $0.9846189$ & $0.9999996$ & $4.313 \times 10^{-2}$ & $9.881 \times 10^{-4}$ & $2.258 \times 10^{-4}$ \\
+    $0.500$ & $0.9234505$ & $0.9486463$ & $0.9999051$ & $8.625 \times 10^{-2}$ & $7.742 \times 10^{-3}$ & $3.821 \times 10^{-3}$ \\
+    $0.750$ & $0.8574135$ & $0.9061926$ & $0.9977401$ & $1.294 \times 10^{-1}$ & $2.560 \times 10^{-2}$ & $2.033 \times 10^{-2}$ \\
+    $1.000$ & $0.7911621$ & $0.8649353$ & $0.9804715$ & $1.725 \times 10^{-1}$ & $5.940 \times 10^{-2}$ & $6.606 \times 10^{-2}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Complex Kato Branch Points and Sharp M\"obius--Euler Continuation}
+Computing the exact $24$-th order Rayleigh--Schr\"odinger ground-state energy series in the translation-invariant $J = 0$ sector on periodic chains $L \in \{4, 6, 8\}$ and applying the Mercer--Roberts Darboux estimator~\cite{mercer1990centre} at order $n = 22$ pinpoints the dominant conjugate pair of complex Kato branch points~\cite{kato1995perturbation} where the ground state collides with an excited $J = 0$ level in the complex $\lambda$-plane:
+\begin{align}
+  L = 4: \quad \lambda_c &= -0.5389 \pm 1.8041\, i, & |\lambda_c| &= 1.8829, & \theta &= 106.63^\circ, \\
+  L = 6: \quad \lambda_c &= -0.4164 \pm 0.7212\, i, & |\lambda_c| &= 0.8328 < 1, & \theta &= 120.00^\circ, \\
+  L = 8: \quad \lambda_c &= -0.1371 \pm 0.9591\, i, & |\lambda_c| &= 0.9689 < 1, & \theta &= 98.14^\circ.
+\end{align}
+Because $|\lambda_c| < 1$ on $L = 6$ and $L = 8$, the raw Taylor series in $\lambda$ necessarily diverges at $\lambda = 1$ (reaching absolute errors $1.436$ on $L = 6$ and $3.88 \times 10^{-2}$ on $L = 8$ at order $24$) even though the physical spectrum along the entire real segment $[-1, 1]$ stays cleanly gapped (with the real Takhtajan--Babujian critical point at $\lambda = -1$~\cite{takhtajan1982picture,babujian1982exact} and finite-chain $L=8$ triplet gap $\Delta_{J=1} \ge 0.592$ across $[0, 1]$). Every dominant complex branch point lies strictly in the left half-plane $\mathrm{Re}(\lambda_c) < 0$. A M\"obius--Euler conformal map pushes all such left-half-plane singularities strictly outside the transformed convergence disk containing $w(1)$.
+
+\begin{theorem}[Disentangler Unification and Sharp M\"obius--Euler Continuation]
+\label{thm:euler}
+The following three algebraic and conformal continuation statements hold along the AKLT--Heisenberg homotopy.
+\begin{enumerate}
+  \item \emph{Orthogonal isospectrality and kernel preservation.} For any finite-dimensional real orthogonal operator $U$ ($U^{\mathsf{T}} U = I$), symmetric $H$, and symmetric AKLT ground projector $P_0$, conjugation preserves the quadratic form $\langle U v, (U H U^{\mathsf{T}})(U v) \rangle = \langle v, H v \rangle$ identically, and writing $H_{\mathrm{eff}} = H_0 + D_Q + R$ with $H_0 P_0 = 0$ and $D_Q P_0 = P_0 D_Q = 0$ isolates the AKLT kernel cleanly without introducing an $O(L\,\delta e)$ extensive-floor obstruction.
+  \item \emph{Exact sharp M\"obius--Euler inequality.} For $c > 0$ and any complex singularity $\lambda_c = x + i y \in \mathbb{C} \setminus \{0\}$ with $r^2 = x^2 + y^2 > 0$ and $1 + 2 c x + c^2 r^2 > 0$, define the conformal variable $w(\lambda) = \lambda / (1 + c \lambda)$. Then $\lambda_c$ maps strictly outside the closed disk $|w| \le |w(1)| = 1 / (1 + c)$ if and only if
+  \begin{equation}
+    |w(\lambda_c)|^2 > |w(1)|^2
+    \iff
+    2 c (r^2 - x) > 1 - r^2.
+    \label{eq:euler-sharp}
+  \end{equation}
+  In particular, whenever $\mathrm{Re}(\lambda_c) = x < 0$, we have $r^2 - x > 0$, so EVERY conformal parameter $c > (1 - r^2) / (2(r^2 - x))$ maps $\lambda_c$ strictly outside $|w| \le |w(1)|$.
+  \item \emph{Exact inverse and negative-binomial re-expansion.} On $\{w : c w < 1\}$, the inverse map is $\lambda = w / (1 - c w)$, and for every integer $k \ge 1$ and $0 \le c w < 1$ the exact Euler re-expansion converges absolutely with sum
+  \begin{equation}
+    \sum_{m=0}^{\infty} \binom{m + k - 1}{k - 1} c^m w^{m + k}
+    = \left(\frac{w}{1 - c w}\right)^k
+    = \lambda^k.
+    \label{eq:euler-has-sum}
+  \end{equation}
+  At $c = 3/5$, the Takhtajan--Babujian critical point $\lambda_{\mathrm{TB}} = -1$ and both complex branch points on $L = 6$ and $L = 8$ satisfy $|w(1)|^2 < \frac{1}{2} |w(\lambda_c)|^2$, guaranteeing exponential convergence at $\lambda = 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows immediately from $(U H U^{\mathsf{T}}) U v = U (H v)$ and $U^{\mathsf{T}} U = I$. For part~(2), multiplying both sides of
+\begin{equation}
+  \frac{r^2}{1 + 2 c x + c^2 r^2} > \frac{1}{(1 + c)^2}
+\end{equation}
+by the strictly positive denominators $(1 + 2 c x + c^2 r^2)(1 + c)^2$ gives $r^2(1 + 2 c + c^2) > 1 + 2 c x + c^2 r^2$. Canceling the identical $c^2 r^2$ term on both sides yields the exact linear equivalence $2 c (r^2 - x) > 1 - r^2$. For part~(3), multiplying the negative-binomial identity $\sum_{m=0}^{\infty} \binom{m+k-1}{k-1} (cw)^m = (1 - cw)^{-k}$ from Theorem~\ref{thm:bch}(1) by $w^k$ gives~\eqref{eq:euler-has-sum}. Direct rational evaluation at $c = 3/5$ confirms $|w(1)|^2 / |w(\lambda_c)|^2 < 1/2$ for $\lambda_{\mathrm{TB}} = -1$ ($1/16$), $L = 6$ ($0.264$), and $L = 8$ ($0.335$).
+\end{proof}
+
+\begin{figure}[htb]
+  \centering
+  \begin{tikzpicture}[font=\footnotesize]
+    % Left panel: Complex lambda-plane vs w-plane migration (c = 0.6)
+    % Coordinates: center (2.6, 1.55), scale 1.45 cm per unit
+    \begin{scope}[xshift=0cm]
+      \draw[twZincRule, very thin] (0.0,0.0) grid[xstep=0.725, ystep=0.775] (5.8,3.1);
+      \draw[twZincInk, thick] (0.0,1.55) -- (5.8,1.55);
+      \draw[twZincInk, thick] (2.90,0.0) -- (2.90,3.1);
+      % Unit circle |lambda| = 1 around (2.90, 1.55) with radius 1.15
+      \draw[twZinc, dashed, thick] (2.90,1.55) circle (1.15);
+      % Conformal disk |w| <= |w(1)| = 1/1.6 = 0.625 -> radius 0.625*1.15 = 0.719
+      \draw[twEmerald, thick] (2.90,1.55) circle (0.719);
+
+      % lambda = 1 at (2.90 + 1.15, 1.55) = (4.05, 1.55), w(1) = 0.625 at (3.619, 1.55)
+      \fill[twZincInk] (4.05,1.55) circle (2.0pt);
+      \node[below right, twZincInk, font=\scriptsize] at (4.05,1.53) {$\lambda = 1$};
+      \fill[twEmerald] (3.619,1.55) circle (2.2pt);
+      \node[above right, twEmerald, font=\scriptsize\bfseries] at (3.60,1.57) {$w(1)$};
+
+      % lambda_TB = -1 at (1.75, 1.55) -> w(-1) = -1/0.4 = -2.5 (outside left border, show arrow)
+      \fill[twPink] (1.75,1.55) circle (2.2pt);
+      \node[below left, twPink, font=\scriptsize] at (1.77,1.50) {$\lambda_{\mathrm{TB}} = -1$};
+      \draw[twPink, -{Latex[length=4pt]}, thick] (1.70,1.55) -- (0.20,1.55);
+      \node[above, twPink, font=\scriptsize] at (0.85,1.60) {$w(-1)=-2.5$};
+
+      % L=6 branch point: lambda_c = -0.4164 + 0.7212i -> (2.90 - 0.479, 1.55 + 0.829) = (2.421, 2.379)
+      % w(lambda_c) = (-0.4164 + 0.7212i) / (0.75016 + 0.43272i) = (0.0 + 0.7212*...) let's use exact:
+      % den = 0.75016^2 + 0.43272^2 = 0.56274 + 0.18725 = 0.74999; num_re = -0.31237 + 0.31208 = -0.0003, num_im = 0.5410 + 0.1802 = 0.7212 -> w = (0.00, 0.962) -> (2.90, 2.656)
+      \fill[twViolet] (2.421,2.379) circle (2.2pt);
+      \fill[twViolet] (2.421,0.721) circle (2.2pt);
+      \fill[twBlue] (2.90,2.656) circle (2.2pt);
+      \fill[twBlue] (2.90,0.444) circle (2.2pt);
+      \draw[twBlue, -{Latex[length=4pt]}, thick] (2.46,2.41) -- (2.86,2.63);
+      \node[left, twViolet, font=\scriptsize] at (2.37,2.45) {$L=6\;\lambda_c$};
+      \node[right, twBlue, font=\scriptsize] at (2.96,2.76) {$w(\lambda_c^{(6)})$};
+
+      % L=8 branch point: lambda_c = -0.1371 + 0.9591i -> (2.742, 2.653)
+      % w(lambda_c) at c=0.6: den = 0.9177^2 + 0.5755^2 = 1.1734, num = (-0.1371+0.9591i)(0.9177-0.5755i) = (0.426 + 0.959i) -> w = 0.363 + 0.817i -> (3.317, 2.490)
+      \fill[twViolet] (2.742,2.653) circle (2.0pt);
+      \fill[twBlue] (3.317,2.490) circle (2.0pt);
+      \draw[twBlue, -{Latex[length=4pt]}, thick] (2.78,2.64) -- (3.27,2.50);
+      \node[right, twBlue, font=\scriptsize] at (3.36,2.46) {$w(\lambda_c^{(8)})$};
+
+      \node[above, twZincInk, font=\footnotesize\bfseries] at (2.90,3.14) {(a) Branch-point migration under $w = \lambda / (1 + 0.6\lambda)$};
+      \node[below, twZincInk] at (2.90,-0.32) {$\mathrm{Re}(\lambda),\; \mathrm{Re}(w)$};
+    \end{scope}
+
+    % Right panel: log10|Error| at Heisenberg lambda=1 vs order n=6,12,18,24
+    % x: n = 6..24 -> x = (n - 6)/18 * 5.4 -> 0..5.4 cm
+    % y: log10(err) from -8 to +1 -> y = (log10(err) + 8)/9 * 3.1
+    \begin{scope}[xshift=7.4cm]
+      \draw[twZincRule, very thin] (0,0) grid[xstep=1.8, ystep=0.6889] (5.4,3.1);
+      \draw[twZincInk, thick] (0,0) -- (5.4,0);
+      \draw[twZincInk, thick] (0,0) -- (0,3.1);
+      % y ticks at log10 = -8, -6, -4, -2, 0 -> y = 0, 0.689, 1.378, 2.067, 2.756
+      \foreach \lbl/\ypos in {$10^{-8}$/0.0, $10^{-6}$/0.689, $10^{-4}$/1.378, $10^{-2}$/2.067, $10^{0}$/2.756} {
+        \draw[twZincInk] (-0.08,\ypos) -- (0,\ypos);
+        \node[left, twZincInk] at (-0.10,\ypos) {\lbl};
+      }
+      \foreach \n/\xpos in {6/0.0, 12/1.8, 18/3.6, 24/5.4} {
+        \draw[twZincInk] (\xpos,-0.08) -- (\xpos,0);
+        \node[below, twZincInk] at (\xpos,-0.10) {\n};
+      }
+      \node[below, twZincInk] at (2.7,-0.36) {Perturbation order $n$ at $\lambda = 1$};
+      \node[rotate=90, above, twZincInk] at (-0.82,1.55) {$|E_0^{(n)}(1) - E_0^{\mathrm{exact}}(1)|$};
+      \node[above, twZincInk, font=\footnotesize\bfseries] at (2.7,3.14) {(b) Raw Taylor divergence vs.\ Euler resummation};
+
+      % L=6 raw Taylor: 0.0897 (-1.047 -> 2.395), 0.1703 (-0.769 -> 2.491), 0.4592 (-0.338 -> 2.639), 1.4361 (+0.157 -> 2.810)
+      \draw[twPink, very thick] (0.0,2.395) -- (1.8,2.491) -- (3.6,2.639) -- (5.4,2.810);
+      \foreach \x/\y in {0.0/2.395, 1.8/2.491, 3.6/2.639, 5.4/2.810} {\fill[twPink] (\x,\y) circle (2.0pt);}
+
+      % L=8 raw Taylor: 0.0590 (-1.229 -> 2.332), 0.0299 (-1.524 -> 2.231), 0.00138 (-2.861 -> 1.770), 0.0388 (-1.411 -> 2.270)
+      \draw[twPink, dashed, thick] (0.0,2.332) -- (1.8,2.231) -- (3.6,1.770) -- (5.4,2.270);
+      \foreach \x/\y in {0.0/2.332, 1.8/2.231, 3.6/1.770, 5.4/2.270} {\fill[twPink] (\x,\y) circle (1.7pt);}
+
+      % L=6 Euler c=0.6: 1.01e-2 (-1.995 -> 2.068), 8.85e-5 (-4.053 -> 1.360), 4.53e-6 (-5.344 -> 0.915), 3.70e-7 (-6.431 -> 0.540)
+      \draw[twViolet, very thick] (0.0,2.068) -- (1.8,1.360) -- (3.6,0.915) -- (5.4,0.540);
+      \foreach \x/\y in {0.0/2.068, 1.8/1.360, 3.6/0.915, 5.4/0.540} {\fill[twViolet] (\x,\y) circle (2.0pt);}
+
+      % L=8 Euler c=0.6: 1.69e-2 (-1.772 -> 2.145), 3.50e-4 (-3.456 -> 1.565), 2.18e-5 (-4.661 -> 1.150), 1.18e-7 (-6.928 -> 0.369)
+      \draw[twEmerald, very thick] (0.0,2.145) -- (1.8,1.565) -- (3.6,1.150) -- (5.4,0.369);
+      \foreach \x/\y in {0.0/2.145, 1.8/1.565, 3.6/1.150, 5.4/0.369} {\fill[twEmerald] (\x,\y) circle (2.0pt);}
+
+      % Compact legend in lower left corner (clear of all curves!)
+      \fill[white, draw=twZincRule, thin] (0.12,0.12) rectangle (2.62,1.18);
+      \draw[twPink, very thick] (0.24,1.02) -- (0.60,1.02);
+      \node[right, twZincInk, font=\scriptsize] at (0.66,1.02) {Raw Taylor $L=6$};
+      \draw[twPink, dashed, thick] (0.24,0.77) -- (0.60,0.77);
+      \node[right, twZincInk, font=\scriptsize] at (0.66,0.77) {Raw Taylor $L=8$};
+      \draw[twViolet, very thick] (0.24,0.52) -- (0.60,0.52);
+      \node[right, twZincInk, font=\scriptsize] at (0.66,0.52) {Euler $c=0.6$ ($L=6$)};
+      \draw[twEmerald, very thick] (0.24,0.27) -- (0.60,0.27);
+      \node[right, twZincInk, font=\scriptsize] at (0.66,0.27) {Euler $c=0.6$ ($L=8$)};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Complex Kato analyticity wall and conformal Euler continuation. (a)~On $L = 6$ and $L = 8$, left-half-plane Kato branch points $\lambda_c$ lie inside the unit disk $|\lambda| \le 1$ (dashed gray), forcing raw power series to diverge at $\lambda = 1$. Under $w = \lambda/(1 + 0.6\lambda)$ they migrate strictly outside the convergence disk $|w| \le |w(1)| = 5/8$ (emerald). (b)~At the Heisenberg point $\lambda = 1$, raw Taylor errors blow up to $1.44$ ($L=6$) and $0.039$ ($L=8$) by order $24$, whereas conformal Euler resummation converges exponentially to $3.70 \times 10^{-7}$ ($L=6$) and $1.18 \times 10^{-7}$ ($L=8$).}
+  \label{fig:euler}
+\end{figure}
+
+Figure~\ref{fig:euler} and Table~\ref{tab:euler} illustrate the complete mechanism. At $c = 0.6$, conformal Euler continuation reduces the $24$-th order ground-state energy error at the Heisenberg point $\lambda = 1$ from $1.436$ to $3.70 \times 10^{-7}$ on $L = 6$ ($E_0 = -2.61742318$) and from $3.88 \times 10^{-2}$ to $1.18 \times 10^{-7}$ on $L = 8$ ($E_0 = -3.33695608$), with $c = 1.0$ similarly achieving $2.09 \times 10^{-7}$ ($L = 6$) and $8.10 \times 10^{-7}$ ($L = 8$).
+
+\begin{table}[htb]
+  \centering
+  \caption{Exact $24$-th order Rayleigh--Schr\"odinger convergence at the Heisenberg point $\lambda = 1$ on periodic spin-$1$ chains $L = 6$ ($E_0 = -2.61742318$) and $L = 8$ ($E_0 = -3.33695608$). Raw Taylor sums diverge because $|\lambda_c| < 1$, whereas conformal Euler resummation converges exponentially.}
+  \label{tab:euler}
+  \footnotesize
+  \begin{tabular}{@{}r r r r r r r@{}}
+    \toprule
+    Order $n$ & $L = 6$ Raw Error & $L = 6$ Euler $c=0.6$ & $L = 6$ Euler $c=1.0$ & $L = 8$ Raw Error & $L = 8$ Euler $c=0.6$ & $L = 8$ Euler $c=1.0$ \\
+    \midrule
+    $6$  & $8.969 \times 10^{-2}$ & $1.012 \times 10^{-2}$ & $6.269 \times 10^{-2}$ & $5.899 \times 10^{-2}$ & $1.692 \times 10^{-2}$ & $7.693 \times 10^{-2}$ \\
+    $12$ & $1.703 \times 10^{-1}$ & $8.853 \times 10^{-5}$ & $8.814 \times 10^{-4}$ & $2.989 \times 10^{-2}$ & $3.502 \times 10^{-4}$ & $1.047 \times 10^{-3}$ \\
+    $18$ & $4.592 \times 10^{-1}$ & $4.526 \times 10^{-6}$ & $1.493 \times 10^{-5}$ & $1.378 \times 10^{-3}$ & $2.183 \times 10^{-5}$ & $1.631 \times 10^{-5}$ \\
+    $24$ & $1.436 \times 10^{0}\phantom{^{-}}$ & $3.704 \times 10^{-7}$ & $2.092 \times 10^{-7}$ & $3.878 \times 10^{-2}$ & $1.180 \times 10^{-7}$ & $8.105 \times 10^{-7}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Open interval $(\lambda_*, 1]$ and outlook.}
+We emphasize candidly what remains open. While Theorem~\ref{thm:euler} explains both why raw perturbation series cannot reach $\lambda = 1$ and why the real Haldane path encounters no physical singularity~\cite{white1993numerical}, conformal Euler resummation acts on scalar eigenvalues and finite-chain series rather than directly yielding an infinite-volume local operator-norm contraction across $(\lambda_*, 1]$. Bridging the interval $(4.01756 \times 10^{-3}, 1]$ unconditionally will require either re-expanding the multi-scale Lie--Schwinger generators directly in the conformal variable $w(\lambda)$ with uniform local-norm control, or constructing an explicit frustration-free parent-Hamiltonian certificate along intermediate points $\lambda_k \in (0, 1]$ where the open-chain Knabe machinery of Section~\ref{sec:knabe} can be re-anchored.
+\FloatBarrier

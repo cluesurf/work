@@ -1,7 +1,8 @@
 //! Exact two-pole contour residue decomposition of the `D_4` Wilson propagator versus `T = 256`
 //! antiperiodic Fourier transforms, continuum `a = 1/N -> 0` reflection-positivity recovery at
-//! `t_min = 1` and fixed physical `tau_0 = 0.25` (Wilson and Neuberger overlap), and exact
-//! `O(a^4)` / coordinate-axis `O(a^6)` massless dispersion rotational isotropy versus `Z^4`.
+//! `t_min = 1` and fixed physical `tau_0 = 0.25` (Wilson with adaptive `T = max(8N, 128)` and
+//! Neuberger overlap with adaptive `T = max(8N, 256)`), and exact `O(a^4)` / coordinate-axis
+//! `O(a^6)` massless dispersion rotational isotropy versus `Z^4`.
 
 use std::f64::consts::PI;
 
@@ -56,8 +57,16 @@ fn d4_exact_two_poles(q: [f64; 3], r_w: f64, mu: f64) -> (f64, f64, [C64; 16], [
     let (g, _) = euclidean_gammas();
     let (a2, a1, a0) = d4_quad_coeffs(q, r_w, mu);
     let disc = (a1 * a1 - 4.0 * a2 * a0).sqrt();
-    let r_lo = (-a1 - disc) / (2.0 * a2);
-    let r_hi = (-a1 + disc) / (2.0 * a2);
+    // Use the Citardauq form to prevent catastrophic subtractive cancellation when a2 = O(a^2) -> 0.
+    let (r_lo, r_hi) = if a1 < 0.0 {
+        let hi = (-a1 + disc) / (2.0 * a2);
+        let lo = (2.0 * a0) / (-a1 + disc);
+        (lo, hi)
+    } else {
+        let lo = (-a1 - disc) / (2.0 * a2);
+        let hi = (2.0 * a0) / (-a1 - disc);
+        (lo, hi)
+    };
     let (c1_root, c2_root) = if r_lo < r_hi {
         (r_lo, r_hi)
     } else {

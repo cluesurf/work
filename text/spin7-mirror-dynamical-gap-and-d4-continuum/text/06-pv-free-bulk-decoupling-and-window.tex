@@ -51,11 +51,11 @@ All three weights are nonnegative on $(b, t) \in [0, 2]^2$ and sum identically t
 \end{proof}
 
 Because $D_k^\dagger D_k$ is uniformly bounded away from zero throughout the five-dimensional Brillouin zone $T^4 \times S^1$, the Ward-subtracted vacuum polarization $\Pi_{\mathrm{PV}}(q; L_5)$ is real-analytic in the external gluon momentum $q$ near $q = 0$.
-Consequently, the infrared logarithmic coefficient vanishes identically ($b_0^{\mathrm{bulk}} = 0$), and the heavy bulk layers produce strictly a finite, local, additive shift of the bare inverse gauge coupling,
+Consequently, the infrared logarithmic coefficient vanishes identically ($b_0^{\mathrm{bulk}} = 0$), and the heavy bulk layers contribute strictly a finite, local, additive screening shift to the effective inverse gauge coupling per unit Dynkin index,
 \[
-\Delta\Bigl(\frac{1}{g_0^2}\Bigr)(L_5) = (L_5 - 1)\, c_{\mathrm{bulk}}(M_0) + \mathcal{O}(e^{-\eta L_5}),
+\Delta\Bigl(\frac{1}{g_{\mathrm{eff}}^2}\Bigr)(L_5) = +(L_5 - 1)\, c_{\mathrm{bulk}}(M_0) + \mathcal{O}(e^{-\eta L_5}),
 \]
-plus irrelevant dimension-six $\mathcal{O}(a^2 L_5)$ artifacts governed by the quadratic $q^2$ slope $c_4^{\mathrm{bulk}}$.
+which enters the bare-to-renormalized matching relation with the compensating minus sign and total bulk Dynkin weight $T_{\mathrm{bulk}}$ below, plus irrelevant dimension-six $\mathcal{O}(a^2 L_5)$ artifacts governed by the quadratic $q^2$ slope $c_4^{\mathrm{bulk}}$.
 Direct numerical cross-checks confirm exact agreement between the full $4 L_5 \times 4 L_5$ five-dimensional Ward-subtracted polarization and the analytic Bloch sum to $\le 6.08 \times 10^{-17}$ across $\mathbb{Z}^4$ ($L_5 = 2, 4$) and $D_4^{\mathrm{root}}$ ($L_5 = 2$).
 Global five-dimensional Brillouin-zone scans confirm exact saturation of the analytic lower bound on $\mathbb{Z}^4$ ($0.25, 1.00, 0.36, 0.04$ at $M_0 = 0.5, 1.0, 1.4, 1.8$) and strictly positive uniform bulk gaps on $D_4^{\mathrm{root}}$ ($0.25, 0.64, 1.00$ at $M_0 = 0.5, 0.8, 1.0$) and $D_4^{\mathrm{proj}}$ ($0.8289, 0.3600$ at $M_0 = 1.0, 1.4$).
 As a positive-running negative control, evaluating the identical vacuum-polarization quadrature on a single massive four-dimensional Wilson fermion ($m = 0.06 \to 0.12$, $N = 48$) reproduces the continuum one-loop beta coefficient $b_0 = 1 / (12 \pi^2) = 0.0084434$ to $96.4\%$ on $\mathbb{Z}^4$ ($0.008136$) and $94.7\%$ on $D_4$ ($0.007993$), confirming that the quadrature faithfully detects infrared logarithmic running whenever light modes are present.
@@ -81,7 +81,7 @@ For one-generation chiral $\SU(5)$ ($\beta_0 = 17$, $T_{\mathrm{bulk}} = 2$), an
 \frac{p}{4\, m_{\mathrm{dw}}} \;\le\; \kappa \;<\; \frac{17}{16 \pi^2\, c_{\mathrm{bulk}}(M_0)}
 \]
 simultaneously enforces (i) quartic cross-wall chiral protection $e^{-4 m_{\mathrm{dw}} L_5(a)} \le a^p$, (ii) strict asymptotic freedom $1 / g_0^2(a) \to +\infty$ as $a \to 0$, and (iii) vanishing dimension-six bulk artifacts $a^2 L_5(a) = \kappa\, a^2 \ln(1/a) \to 0$.
-In particular, at $\mathcal{O}(a^4)$ chiral accuracy ($p = 4$), certified non-empty scaling windows exist on both $D_4^{\mathrm{root}}$ ($M_0 = 0.8$, $m_{\mathrm{dw}} = \ln 5 > 1.609$, $c_{\mathrm{bulk}} < 0.0153$, certified window $[0.622, 7.03]$) and $\mathbb{Z}^4$ ($M_0 = 1.4$, $m_{\mathrm{dw}} = \ln(5/2) > 0.916$, $c_{\mathrm{bulk}} < 0.0373$, certified window $[1.092, 2.88]$).
+In particular, at $\mathcal{O}(a^4)$ chiral accuracy ($p = 4$), certified non-empty scaling windows exist on both $D_4^{\mathrm{root}}$ ($M_0 = 0.8$, $m_{\mathrm{dw}} = \ln 5 > 1.609$, $c_{\mathrm{bulk}} \le 0.0153$, certified window $[0.622, 7.03]$) and $\mathbb{Z}^4$ ($M_0 = 1.4$, $m_{\mathrm{dw}} = \ln(5/2) > 0.916$, $c_{\mathrm{bulk}} \le 0.0373$, certified window $[1.092, 2.88]$).
 \end{theorem}
 
 \begin{proof}
@@ -112,7 +112,7 @@ $D_4^{\mathrm{proj}}$ ($r_W{=}\sqrt{2}, M_0{=}1.4$) & $+0.0226483$ & $1.38\times
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:bulk-decoupling} compiles the ten-digit quadrature results for $c_{\mathrm{bulk}}(M_0)$ and the dimension-six rotational anisotropy $|c_{4,\mathrm{ax}} - c_{4,\mathrm{dg}}|$ across eight domain-wall kernels.
+Table~\ref{tab:bulk-decoupling} compiles the four-dimensional Brillouin-zone quadrature results (converged to five to six significant digits with explicit grid-refinement and $q$-extrapolation residuals recorded in the verification dataset) for $c_{\mathrm{bulk}}(M_0)$ and the dimension-six rotational anisotropy $|c_{4,\mathrm{ax}} - c_{4,\mathrm{dg}}|$ across eight domain-wall kernels.
 Because the $D_4$ Brillouin zone has a larger effective heavy-mode mass per layer, $c_{\mathrm{bulk}}(M_0)$ on $D_4^{\mathrm{root}}$ ($M_0 = 0.8$) is $2.44\times$ smaller than on $\mathbb{Z}^4$ ($M_0 = 1.4$), widening the upper asymptotic-freedom bound from $2.890$ to $7.058$ while the steeper domain-wall decay rate $m_{\mathrm{dw}} = \ln 5$ lowers the $\mathcal{O}(a^4)$ floor from $1.091$ to $0.621$.
 The net width of the certified $\mathcal{O}(a^4)$ window expands by a factor of $3.58\times$ on $D_4^{\mathrm{root}}$ ($M_0 = 0.8$) relative to $\mathbb{Z}^4$ ($M_0 = 1.4$).
 At the same time, the dimension-six bulk anisotropy $|c_{4,\mathrm{ax}} - c_{4,\mathrm{dg}}|$ is $79.1\times$ smaller on $D_4^{\mathrm{root}}$ ($M_0 = 0.8$, $2.695 \times 10^{-5}$) than on $\mathbb{Z}^4$ ($M_0 = 1.4$, $2.132 \times 10^{-3}$), and $89.5\times$ smaller on $D_4^{\mathrm{proj}}$ ($M_0 = 1.0$, $2.383 \times 10^{-5}$), reflecting the absence of rank-four lattice rotational breaking on $D_4$.

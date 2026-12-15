@@ -52,9 +52,9 @@ with five-dimensional domain-wall fermions and a `Spin(7)`-symmetric mirror wall
     `Δ_1 = (3/28) ε^4 / g^3` and `Δ_2 = (6/49) ε^4 / g^3`, zero induced bilinear mass, `4×`
     stronger exponential chiral protection `e^{-4 m_0 L_5}` versus gap-matched bilinear mirror
     gapping (`Δ_1^bilin = (2/7) ε^2`), PLUS exact bond-hopping norm `‖T_e‖ = 8` for 8 mutually
-    commuting Hermitian involutions, exact 2-site 2nd-order Schrieffer-Wolff shifts `-2/7` and
-    `-17/112`, and certified 3D (`z = 6`) local-norm-dominance gap threshold `t/g < 7/48`
-    (`g/t > 48/7`);
+    commuting Hermitian involutions, exact 2-site 2nd-order Schrieffer-Wolff rational shifts
+    `-2/7` and `-17/112`, and the exact 3D (`z = 6`) single-site local-star Weyl norm-dominance
+    scale `t/g < 7/48` (`g/t > 48/7`);
 (3) Exact two-pole dispersion and residue structure of the `D_4` Wilson propagator: exact `q = 0`
     projected-normalization residues `R_{1,+} = +1/√(1 + 2√2 μ + μ^2) → +1` and
     `R_{2,-} = -1/√(1 + 2√2 μ + μ^2) → -1` (`O(1)`, not `O(a^2)`), exact exponential continuum
@@ -73,17 +73,22 @@ with five-dimensional domain-wall fermions and a `Spin(7)`-symmetric mirror wall
 (5) Exact `L_5`-mode Bloch diagonalization of the anti-periodic five-dimensional Shamir
     Pauli-Villars operator `D_{PV}(L_5)` into `L_5` decoupled twisted-mass 4D Wilson operators
     `D_k = D_W + (1 - cos p_{5,k}) I - i γ_5 sin p_{5,k}` (`p_{5,k} = (2k+1)π/L_5`), paired with
-    an exact one-line convex-combination proof of the uniform global bulk mass gap
-    `D_k† D_k(p, p_5) ≥ min(M_0^2, (2 - M_0)^2) > 0` for all `(p, p_5) ∈ ℝ^5` and `M_0 ∈ (0, 2)`,
-    which bounds `‖D_k⁻¹‖^2 ≤ 1 / min(M_0^2, (2 - M_0)^2)` uniformly and forces `b_0^{bulk} = 0`;
+    an exact one-line convex-combination proof of the uniform global bulk mass gap on `ℤ^4`
+    (`r_W = 1`), `D_k† D_k(p, p_5) ≥ min(M_0^2, (2 - M_0)^2) > 0` for all `(p, p_5) ∈ ℝ^5` and
+    `M_0 ∈ (0, 2)`, which bounds `‖D_k⁻¹‖^2 ≤ 1 / min(M_0^2, (2 - M_0)^2)` uniformly and forces
+    `b_0^{bulk} = 0`;
 (6) Exact simultaneous continuum scaling window `p / (4 m_dw) ≤ L_5 / ln(1/a) < 17 / (16 π^2 c_bulk)`
     for one-generation chiral `SU(5)` (`T_bulk = 2`, `β_0 = 17`) combining quartic `e^{-4 m_dw L_5}`
     chiral protection with asymptotic freedom (`1/g_0^2(a) → +∞`) and vanishing dimension-6 bulk
     artifacts (`a^2 L_5(a) → 0`), explicitly certified for `p = 4` on `D_4^root (M_0 = 0.8)`
-    (`[0.622, 7.05]`) and `ℤ^4 (M_0 = 1.4)` (`[1.092, 2.88]`).
+    (`[0.622, 7.03]` for `c_bulk ≤ 0.0153`) and `ℤ^4 (M_0 = 1.4)` (`[1.092, 2.88]` for
+    `c_bulk ≤ 0.0373`).
 
-Does not prove: Existence of an infinite-volume 3+1D thermodynamic phase transition threshold `g_c`
-down to weak coupling, finite-spacing reflection positivity on `D_4` at lattice distance `t = 1`
+Does not prove: A uniform infinite-volume (`L = ∞`) 3+1D thermodynamic mass gap at `t/g = 7/48`
+(where Datta-Fernández-Fröhlich, Yarotsky, or Bravyi-Hastings-Michalakis polymer/cluster expansions
+introduce an additional combinatorial lattice-animal factor strictly tightening the `L = ∞`
+threshold below the single-site local-star Weyl norm-dominance scale `7/48`) or convergence down to
+weak coupling, finite-spacing reflection positivity on `D_4` at lattice distance `t = 1`
 (which fails on `D_4^proj` with `R_2 → -1`), absence of a dynamical chiral Monte Carlo sign
 problem on generic non-`Θ`-symmetric gauge backgrounds, non-perturbative absence of strong-coupling
 bulk phase transitions under logarithmic `L_5(a)` growth, or exact numerical values of the 4D
@@ -2024,15 +2029,19 @@ private theorem chiProdG_aa_cd (a c d : Fin 8) :
     `-(4/7)(ε^2/g) I`, `O(ε^3) = 0`, exact `O(ε^4/g^3)` `H_eff^(4) = -(17/1372) I + (3/392) V_Cayley`
     giving `Δ_1 = (3/28) ε^4/g^3`, `Δ_2 = (6/49) ε^4/g^3`, and `4×` exponential chiral protection
     `e^{-4 m_0 L_5}`), exact bilinear negative control `Δ_1^{bilin} = (2/7) ε^2`, exact `2`-site
-    Schrieffer-Wolff shifts (`-2/7`, `-17/112`), and certified 3D (`z = 6`) local-norm-dominance
-    strong-coupling gap threshold `t/g < 7/48` (`g/t > 48/7`).
+    Schrieffer-Wolff rational shifts (`-2/7`, `-17/112`), and the exact 3D (`z = 6`) single-site
+    local-star Weyl norm-dominance scale `t/g < 7/48` (`g/t > 48/7`).
 
     Scope: Machine-checks all mirror resolvent contractions, the full `8^4`-term 4th-order
     Rayleigh-Schrödinger physical-wall Hamiltonian via exact `7`-rep intermediate factorization,
-    the `4×` exponential suppression law, commuting-involution bond norm `‖T_e‖ = 8`, 2-site
-    Schrieffer-Wolff rational coefficients, and 3D (`z = 6`) local-norm-dominance threshold.
-    Does not prove: Convergence of infinite-volume 3+1D linked-cluster expansions down to the
-    numerical crossover `t/g ≈ 2.0–2.5`. -/
+    the `4×` exponential suppression law, commuting-involution bond norm `‖T_e‖ = 8`, the rational
+    arithmetic reduction of the 2-site Schrieffer-Wolff coefficients (`-8/28 = -2/7` and
+    `-7/16 + 2/7 = -17/112`, whose full 256-dim spectrum is independently verified in Rust), and
+    the single-site local-star Weyl norm-dominance equivalence `2 z t ‖T_e‖ < 14 g ↔ t/g < 7/48`.
+    Does not prove: A uniform infinite-volume (`L = ∞`) 3+1D thermodynamic gap up to `t/g = 7/48`
+    (where Datta-Fernández-Fröhlich, Yarotsky, or Bravyi-Hastings-Michalakis polymer/cluster
+    expansions introduce an additional combinatorial lattice-animal factor strictly tightening the
+    `L = ∞` threshold below `7/48`) or convergence down to the numerical crossover `t/g ≈ 2.0–2.5`. -/
 theorem thm_smdc_quartic_cross_wall_tunneling_and_3d_strong_coupling_gap :
     (projOmegaC * mirrorResC = 0 ∧
      mirrorResC * (vCayleyC + (14 : ℂ) • 1) = 1 - projOmegaC) ∧
@@ -3240,11 +3249,13 @@ def su5BetaZero : ℚ := (11 / 3) * 5 - (2 / 3) * su5BulkDynkin
     chiral protection (`e^{-4 m_dw L_5} ≤ a^p`), one-generation `SU(5)` asymptotic freedom
     (`β_0 = 17`, `T_bulk = 2`, bare inverse coupling `1/g_0^2(a) → +∞`), and vanishing dimension-6
     bulk artifacts (`a^2 L_5(a) → 0`), explicitly certified for `p = 4` (`O(a^4)`) on `D_4^root`
-    (`M_0 = 0.8`, `[0.622, 7.05]`) and `ℤ^4` (`M_0 = 1.4`, `[1.092, 2.88]`).
+    (`M_0 = 0.8`, `c_bulk ≤ 0.0153`, window `[0.622, 7.03]`) and `ℤ^4` (`M_0 = 1.4`,
+    `c_bulk ≤ 0.0373`, window `[1.092, 2.88]`).
 
     Scope: Machine-checks the exact `SU(5)` 1-loop beta arithmetic, the simultaneous inequalities
     for logarithmic depth `L_5(a) = κ ln(1/a)`, the `O(a^2 ln(1/a)) ≤ κ a → 0` bulk artifact bound,
-    and outward-conservative certified `p = 4` windows using exact Mathlib `π` and `log` bounds.
+    and quadrature-safe outward-conservative certified `p = 4` windows using exact Mathlib `π` and
+    `log` bounds.
     Does not prove: Two-loop or strong-coupling absence of bulk lattice phase transitions as
     `L_5(a)` grows logarithmically with `1/a`. -/
 theorem thm_smdc_su5_simultaneous_quartic_scaling_window :
@@ -3259,10 +3270,10 @@ theorem thm_smdc_su5_simultaneous_quartic_scaling_window :
         0 < (17 / (8 * Real.pi ^ 2) - 2 * κ * c_bulk) * Real.log (1 / a) ∧
         a ^ 2 * L5 ≤ κ * a)) ∧
     (∀ c_d4 c_z4 : ℝ,
-      0 < c_d4 → c_d4 ≤ 1526 / 100000 →
-      0 < c_z4 → c_z4 ≤ 3725 / 100000 →
+      0 < c_d4 → c_d4 ≤ 153 / 10000 →
+      0 < c_z4 → c_z4 ≤ 373 / 10000 →
       4 / (4 * Real.log 5) < 622 / 1000 ∧
-      (705 / 100 : ℝ) < 17 / (16 * Real.pi ^ 2 * c_d4) ∧
+      (703 / 100 : ℝ) < 17 / (16 * Real.pi ^ 2 * c_d4) ∧
       4 / (4 * Real.log (5 / 2)) < 1092 / 1000 ∧
       (288 / 100 : ℝ) < 17 / (16 * Real.pi ^ 2 * c_z4)) := by
   have hBeta : su5BulkDynkin = 2 ∧ su5BetaZero = 17 := by
@@ -3309,10 +3320,10 @@ theorem thm_smdc_su5_simultaneous_quartic_scaling_window :
     exact ⟨hPart1, hPart2, hPart3⟩
   have hCert :
       ∀ c_d4 c_z4 : ℝ,
-        0 < c_d4 → c_d4 ≤ 1526 / 100000 →
-        0 < c_z4 → c_z4 ≤ 3725 / 100000 →
+        0 < c_d4 → c_d4 ≤ 153 / 10000 →
+        0 < c_z4 → c_z4 ≤ 373 / 10000 →
         4 / (4 * Real.log 5) < 622 / 1000 ∧
-        (705 / 100 : ℝ) < 17 / (16 * Real.pi ^ 2 * c_d4) ∧
+        (703 / 100 : ℝ) < 17 / (16 * Real.pi ^ 2 * c_d4) ∧
         4 / (4 * Real.log (5 / 2)) < 1092 / 1000 ∧
         (288 / 100 : ℝ) < 17 / (16 * Real.pi ^ 2 * c_z4) := by
     intro c_d4 c_z4 hcd4Pos hcd4Le hcz4Pos hcz4Le

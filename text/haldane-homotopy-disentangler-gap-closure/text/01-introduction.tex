@@ -1,0 +1,55 @@
+\section{Introduction}
+\label{sec:intro}
+
+Whether the antiferromagnetic spin-$1$ Heisenberg chain possesses a nonvanishing spectral gap in the thermodynamic limit remains one of the central open problems in mathematical quantum many-body physics~\cite{haldane1983continuum,haldane1983nonlinear,tasaki2020physics}. While numerical density-matrix renormalization group studies establish a bulk Haldane gap near $0.4105$~\cite{white1993numerical}, the bilinear--biquadratic interpolation connecting the exactly solvable, frustration-free Affleck--Kennedy--Lieb--Tasaki (AKLT) point~\cite{aklt1987rigorous,aklt1988valence} to the Heisenberg Hamiltonian~\cite{takhtajan1982picture,babujian1982exact} poses an acute structural obstacle. Writing $P^{(J)}_{i,i+1}$ for the orthogonal projector onto total spin $J \in \{0,1,2\}$ on nearest-neighbor spin-$1$ sites $\{i, i+1\}$, the dimensionless path takes the form
+\begin{equation}
+  H(\lambda)
+  = \sum_{i} \Bigl(2 P^{(2)}_{i,i+1} - \lambda P^{(0)}_{i,i+1}\Bigr),
+  \qquad \lambda \in [0, 1].
+  \label{eq:path}
+\end{equation}
+At $\lambda = 0$, $H(0)$ is the frustration-free AKLT Hamiltonian with unique infinite-volume ground state, open-boundary ground degeneracy $4$, and infinite-chain spectral gap $\Delta_0 \ge 0.69952$. At $\lambda = 1$, $H(1) = \sum_i (\mathbf{S}_i \cdot \mathbf{S}_{i+1} + 1)$ is the isotropic spin-$1$ Heisenberg antiferromagnet up to an additive constant, while $\lambda = -1$ is the integrable Takhtajan--Babujian critical point~\cite{takhtajan1982picture,babujian1982exact}. For every $\lambda > 0$, the perturbation $-P^{(0)}_{i,i+1}$ destroys both frustration-freeness and reflection positivity, ruling out direct finite-size Knabe or martingale criteria at $\lambda > 0$.
+
+Stability of spectral gaps under weak local perturbations is guaranteed qualitatively by quasi-adiabatic continuation~\cite{bhm2010topological,bachmann2012automorphic,michalakis2013stability,nachtergaele2024stability,lucia2024stability} and multi-scale Lie--Schwinger block-diagonalization~\cite{bravyi2011schrieffer,deroeck2019persistence,frohlich2020lie,delvecchio2020analyticity,delvecchio2026boundary}. Turning qualitative stability into a large, explicit, machine-checked interval $(0, \lambda_*]$ along~\eqref{eq:path} runs into four quantitative bottlenecks that compound multiplicatively:
+\begin{enumerate}
+  \item \emph{Weak open-chain gap floor.} Multi-scale spectral filtering requires a uniform spectral gap $\gamma_{\mathrm{open}}$ on arbitrary finite open AKLT subchains. Martingale arguments~\cite{nachtergaele1996spectral} yield $\gamma_{\mathrm{open}} = 0.422736$, barely $60\%$ of the infinite-chain gap $\Delta_0$, inflating filter half-widths $T$ and exponentially suppressing $\lambda_*$.
+  \item \emph{Loose Lieb--Robinson and exterior counting bounds.} Treating the nearest-neighbor AKLT commutator norm as the generic bound $2$ instead of its exact value $\sqrt{3}$, and coupling exterior block ranges directly into the spectral-filter buffer width $b_{\mathrm{all}}$, forces overly wide support buffers that choke contraction.
+  \item \emph{Factorial Baker--Campbell--Hausdorff blowup and unoptimized preconditioning.} Standard Cauchy--Kovalevskaya and naive commutator triangle inequalities lose factors of $2$ on contained frustration-free overlaps and discard single-site boundary decay, inflating the effective preconditioned residual $E_1(\lambda)$.
+  \item \emph{Complex Kato analyticity wall.} Even with infinite-order finite-range preconditioning, the raw power series in $\lambda$ encounters complex level crossings inside the unit disk $|\lambda| < 1$~\cite{kato1995perturbation}, raising the question of whether homotopy disentanglers can bypass the convergence barrier at $\lambda = 1$.
+\end{enumerate}
+
+In this paper, we resolve the first three bottlenecks simultaneously with six constructive theorems and diagnose the fourth sharply. The resulting unconditional infinite-chain spectral-gap closure reaches $\lambda_* = 4.01756 \times 10^{-3}$ (strictly exceeding $1/250$) with $\Delta_\infty(\lambda) \ge 0.6689$ in the exact $\sqrt{3}$ Volterra framework, a $10{,}867\times$ expansion over the Gaussian Lieb--Robinson baseline and a $10.88\times$ expansion over the prior Kaiser--Bessel closure~\cite{kaiser1980use,nachtergaele2006lieb}. In parallel, we formalize a completely elementary, Bessel-free multi-scale contraction proof in Lean~4 certifying $\Delta_\infty(\lambda) \ge 17/25$ on $\lambda \in (0, 1/500]$ ($6{,}666\times$ over the baseline and $13.33\times$ over the prior mechanized radius).
+
+\begin{table}[htb]
+  \centering
+  \caption{Progression of unconditional infinite-chain spectral-gap closure along~\eqref{eq:path}. Certified radii $\lambda_*$ and gap floors $\Delta_\infty$ are rounded conservatively downward, and gains are computed relative to the Gaussian Lieb--Robinson baselines.}
+  \label{tab:progression}
+  \footnotesize
+  \begin{tabular}{@{}l r r r r@{}}
+    \toprule
+    Closure Architecture & Engine / Verification & Certified $\lambda_*$ & Gain vs. Baseline & Bulk Gap Floor $\Delta_\infty$ \\
+    \midrule
+    Gaussian Lieb--Robinson baseline & Lean~4 elementary & $3.000 \times 10^{-7}$ & $1\times$ & $\ge 0.699$ \\
+    Gaussian Lieb--Robinson baseline & Exact Volterra (Rust) & $3.697 \times 10^{-7}$ & $1\times$ & $\ge 0.699$ \\
+    Prior Kaiser--Bessel + Rank-$2$ & Lean~4 elementary & $1.500 \times 10^{-4}$ & $500\times$ & $\ge 0.680$ \\
+    Prior Kaiser--Bessel + Rank-$2$ & Exact Volterra (Rust) & $3.692 \times 10^{-4}$ & $998\times$ & $\ge 0.675$ \\
+    \midrule
+    1-stage weighted Knabe + $U_2 U_{1b} U_{1a}$ (Thm.~\ref{thm:lean-1stage}) & Lean~4 elementary & $1.500 \times 10^{-3}$ & $5{,}000\times$ & $\ge 17/25$ ($0.6800$) \\
+    1-stage exact $\sqrt{3}$ Volterra & Exact Volterra (Rust) & $1.92578 \times 10^{-3}$ & $5{,}209\times$ & $\ge 0.6747$ \\
+    2-stage weighted Knabe + $U_2 U_{1b} U_{1a}$ (Thm.~\ref{thm:lean-2stage}) & Lean~4 elementary & $2.000 \times 10^{-3}$ & $6{,}666\times$ & $\ge 17/25$ ($0.6800$) \\
+    2-stage clean fraction $1/250$ & Exact Volterra (Rust) & $4.000 \times 10^{-3}$ & $10{,}819\times$ & $\ge 0.6692$ \\
+    \textbf{2-stage exact $\sqrt{3}$ Volterra headline} & \textbf{Exact Volterra (Rust)} & $\mathbf{4.01756 \times 10^{-3}}$ & $\mathbf{10{,}867\times}$ & $\mathbf{\ge 0.6689}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Verification boundary.}
+To keep every claim auditable, we separate the proof cleanly into three transparent layers:
+\begin{enumerate}
+  \item \emph{Machine-checked Lean~4 layer.} All six algebraic, combinatorial, spectral-inequality, negative-binomial series, elementary Chernoff--Volterra rational induction, and conformal-mapping theorems are formalized in Lean~4 using strictly standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero unproven placeholders.
+  \item \emph{Analytic operator bridge.} The translation from finite-block norm bounds and exponential decay estimates to infinite-volume GNS spectral-gap preservation via multi-scale Lie--Schwinger conjugation $e^{\ad_S}$ follows established operator-algebraic machinery~\cite{frohlich2020lie,delvecchio2020analyticity,delvecchio2026boundary}, whose exact operator identities are presented in Sections~\ref{sec:knabe}--\ref{sec:closure}.
+  \item \emph{Deterministic Rust finite-cluster layer.} Finite-cluster spectral gaps on open chains up to $L=12$ (exact dense Cholesky factorization on symmetry sectors with dimension $n \le 2{,}200$ and three-seed reorthogonalized Lanczos converged below $10^{-8}$ on larger sectors at $L=11, 12$), Rank-$2$/Rank-$8$ sparse conjugate-gradient norms on $L=15$ (residuals $\le 1.37 \times 10^{-14}$), the first-principles $L=8$ relative-form semidefinite program (verified minimum eigenvalue $1.247 \times 10^{-4} > 0$), Schur partial-trace single-site edge norms, and exact $\sqrt{3}$ Volterra contraction certificates are reproduced deterministically with zero random number generation and verified byte-identical across repeated runs. Every finite-cluster constant entering Lean is rounded strictly outward so rational bounds strictly dominate all floating-point measurements.
+\end{enumerate}
+
+The remainder of the paper is organized as follows. Section~\ref{sec:knabe} proves the prefix--suffix weighted open-chain Gosset--Mozgunov--Knabe identity (Theorem~\ref{thm:knabe}) and the refined one-sided martingale theorem, lifting $\gamma_{\mathrm{open}}$ to $0.651577$. Section~\ref{sec:volterra} establishes the exact $\sqrt{3}$ first-step Volterra generating series and the Decoupled Exterior Shift-Counting Lemma (Theorem~\ref{thm:volterra}). Section~\ref{sec:telescoped} develops the center-grouped three-layer unitary preconditioner $U_2 U_{1b} U_{1a}$, the $L=8$ relative-form SDP, Schur single-site edge tightening, the Frustration-Free Containment Lemma, and the Exact Finite-Range Negative-Binomial Baker--Campbell--Hausdorff theorem (Theorem~\ref{thm:bch}). Section~\ref{sec:closure} combines these ingredients into the unconditional 1-stage and 2-stage closures in Lean~4 (Theorems~\ref{thm:lean-1stage} and~\ref{thm:lean-2stage}) and Rust. Section~\ref{sec:analyticity} proves the algebraic unification of finite-range disentanglers with multi-order preconditioning, locates the complex Kato branch points inside the unit disk, and proves the sharp M\"obius--Euler conformal continuation theorem (Theorem~\ref{thm:euler}).
+\FloatBarrier

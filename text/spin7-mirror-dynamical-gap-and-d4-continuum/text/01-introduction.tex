@@ -4,7 +4,7 @@ Constructing a unitary, gauge-invariant, nonperturbative lattice regularization 
 
 Recent structural results on finite-spacing reflection positivity~\cite{osterwalder1978,menotti1987,lu2026} sharpen four decisive questions that determine whether a reflection-positive five-dimensional Shamir construction with a $\Spin(7)$ mirror wall can reach a chiral continuum limit, and how the $D_4$ root lattice~\cite{celmaster1982,conway1999} compares against $\mathbb{Z}^4$ once the lattice spacing $a$ is sent to zero:
 \begin{enumerate}
-\item \emph{Mirror-wall dynamical mass gap and quartic chiral protection.} Can an explicit local $\Spin(7)$-invariant four-fermion operator open a unique symmetric gap on the $N_d = 4$ zero-mode manifold of $\mathbf{10} \oplus \bar{\mathbf{5}}$ with zero bilinear condensation, prove why $N_d \in \{1, 2, 3\}$ fail, establish a certified strong-coupling gap window in three spatial dimensions, and suppress cross-wall physical-mirror mixing beyond ordinary $O(\varepsilon^2)$ bilinear tunneling?
+\item \emph{Mirror-wall dynamical mass gap and quartic chiral protection.} Can an explicit local $\Spin(7)$-invariant four-fermion operator open a unique symmetric gap on the $N_d = 4$ zero-mode manifold of $\mathbf{10} \oplus \bar{\mathbf{5}}$ with zero bilinear condensation, prove why $N_d \in \{1, 2, 3\}$ fail, determine the three-dimensional single-site strong-coupling norm-dominance scale and finite-cluster gap persistence, and suppress cross-wall physical-mirror mixing beyond ordinary $O(\varepsilon^2)$ bilinear tunneling?
 \item \emph{Continuum recovery of Osterwalder--Seiler reflection positivity on $D_4$.} Although diagonal temporal-spatial hops break finite-spacing reflection positivity on $D_4$ via an ultraviolet ghost pole, does that ghost pole decouple in the continuum limit $a \to 0$ at fixed physical separation $\tau_0 > 0$, and what exact scaling separates $D_4^{\mathrm{proj}}$ ($r_W = \sqrt{2}$) from $D_4^{\mathrm{root}}$ ($r_W = 1$)?
 \item \emph{Continuum scaling and geometry of $Q \ne 0$ $\SU(5)$ overlap measure curvature.} Why did coarse $L = 2$ oblique $D_4$ checks yield an unfavorable ratio $\Omega_{\mathbf{10}}^{(1)}/\Omega_{\bar{\mathbf{5}}}^{(1)} \approx -0.692$ compared to $\mathbb{Z}^4$, and what happens as $L = 2 \to 3 \to 4$ and on matched orthogonal Euclidean boxes $[0,4)^4$?
 \item \emph{Pauli--Villars-free bulk decoupling and $\SU(5)$ asymptotic freedom.} Because Pauli--Villars subtraction destroys dynamical link reflection positivity via a Hadamard-quotient obstruction, leaving $L_5 - 1$ heavy bulk flavors unsubtracted preserves exact $\mathbb{Z}^4$ Shamir link reflection positivity. Do those bulk modes alter the infrared beta function $b_0$, or do they decouple into a finite ultraviolet bare-coupling shift that coexists with logarithmic depth growth $L_5(a) = \kappa \ln(1/a)$?
@@ -14,27 +14,27 @@ We answer all four questions with six machine-checked theorems in Lean~4 using s
 
 \subsection{Overview of Principal Theorems}
 
-The six theorems established in Sections~\ref{sec:spin7-cayley} through~\ref{sec:bulk-window} are summarized in Table~\ref{tab:overview}. Every algebraic identity, perturbative coefficient, two-pole residue bound, two-form Hodge decomposition, uniform Bloch mass gap, and scaling inequality is proved constructively in Lean~4, while finite-volume Lanczos cluster spectra, $T = 256$ Hankel continua, $L = 2, 3, 4$ $O(\lambda^3)$ overlap curvatures, and four-dimensional Brillouin-zone vacuum-polarization integrals are certified in deterministic double-precision Rust.
+The six theorems established in Sections~\ref{sec:spin7-cayley} through~\ref{sec:bulk-window} are summarized in Table~\ref{tab:overview}. Every algebraic identity, perturbative coefficient, two-pole residue bound, two-form Hodge decomposition, uniform Bloch mass gap, and scaling inequality is proved constructively in Lean~4, while finite-volume Lanczos cluster spectra, adaptive-$T$ Hankel continua, $L = 2, 3, 4$ $O(\lambda^3)$ overlap curvatures, and four-dimensional Brillouin-zone vacuum-polarization integrals are certified in deterministic double-precision Rust.
 
 \begin{table}[htb]
 \centering
 \caption{Summary of the six theorems, their governing mathematical mechanisms, and their explicit scope boundaries.}\label{tab:overview}
 \scriptsize
-\setlength{\tabcolsep}{3.0pt}
+\setlength{\tabcolsep}{2.2pt}
 \begin{tabular}{@{}clll@{}}
 \toprule
 Thm. & Result & Governing Mechanism & Explicit Scope Boundary \\
 \midrule
-\ref{thm:spin7-cayley} & Hamming $[8,4,4]$ $\Spin(7)$ singlet and $N_d$ rule & $V_{\mathrm{Cayley}}$ spectrum $\{-14, 0, +2\}$, $d = 4$, $T^2 / T P_F$ signs & Finite-volume zero-mode Fock space \\
-\ref{thm:quartic-gap} & Quartic tunneling and 3D gap threshold & $H_{\mathrm{eff}}^{(4)} = c_0 I + \tfrac{3}{392} V_{\mathrm{Cayley}}$, $\|T_e\| = 8$, $t/g < 7/48$ & Infinite-volume 3+1D $g_c$ open \\
+\ref{thm:spin7-cayley} & Hamming $[8,4,4]$ $\Spin(7)$ singlet and $N_d$ rule & $V_{\mathrm{Cayley}}$ $\{-14, 0, +2\}$, $d = 4$, $T^2 / T P_F$ & Finite-volume zero-mode Fock space \\
+\ref{thm:quartic-gap} & Quartic tunneling and 3D Weyl scale & $H_{\mathrm{eff}}^{(4)} = c_0 I + \tfrac{3}{392} V_{\mathrm{Cayley}}$, $\|T_e\| = 8$, $t/g < 7/48$ & Single-site Weyl scale, $L=\infty$ tighter \\
 \ref{thm:d4-continuum} & $D_4$ two-pole residue and continuum RP & $R_{2,-} \to -1$, $(3-2\sqrt{2})^{2\tau_0/a}$ decay, $O(a^4)$ isotropy & Finite-$a$ $t=1$ RP fails on $D_4^{\mathrm{proj}}$ \\
 \ref{thm:su5-oblique} & All-lattice $O(\lambda^0)$ cancellation and flux Hodge & $\Omega_{\mathbf{10}}^{(0)} + \Omega_{\bar{\mathbf{5}}}^{(0)} \equiv 0$, oblique $\|F_+\|^2 = 11/8$ & Rough-field $O(\lambda^3)$ rate not analytic \\
-\ref{thm:bloch-gap} & PV-free Shamir Bloch gap and $b_0^{\mathrm{bulk}} = 0$ & Convex combination $D_k^\dagger D_k \ge \min(M_0, 2-M_0)^2$ & $c_{\mathrm{bulk}}(M_0)$ evaluated in Rust \\
+\ref{thm:bloch-gap} & PV-free Shamir Bloch gap and $b_0^{\mathrm{bulk}} = 0$ & $\mathbb{Z}^4$ bound $D_k^\dagger D_k \ge \min(M_0, 2-M_0)^2$ & $D_4$ gap and $c_{\mathrm{bulk}}(M_0)$ in Rust \\
 \ref{thm:su5-window} & Certified $\SU(5)$ quartic scaling windows & $p/(4 m_{\mathrm{dw}}) \le \kappa < 17/(16\pi^2 c_{\mathrm{bulk}})$, $a^2 L_5 \to 0$ & Nonperturbative bulk phase open \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Throughout this work we keep analytical theorems, deterministic finite-volume computations, and open nonperturbative questions strictly separated. In particular, we explicitly record negative findings alongside positive resolutions: the $D_4^{\mathrm{proj}}$ ghost residue stays $O(1)$ rather than $O(a^2)$, $D_4$ still exhibits a nonzero dimension-$6$ rank-$6$ bulk anisotropy $c_4^{\mathrm{bulk}}$, and the rigorous strong-coupling threshold $t/g < 7/48$ does not by itself prove an infinite-volume weak-coupling transition.
+Throughout this work we keep analytical theorems, deterministic finite-volume computations, and open nonperturbative questions strictly separated. In particular, we explicitly record negative findings alongside positive resolutions: the $D_4^{\mathrm{proj}}$ ghost residue stays $O(1)$ rather than $O(a^2)$, $D_4$ still exhibits a nonzero dimension-$6$ rank-$6$ bulk anisotropy $c_4^{\mathrm{bulk}}$, and the single-site local-star Weyl norm-dominance scale $t/g < 7/48$ does not prove a uniform $L = \infty$ thermodynamic gap at $7/48$ (where polymer expansions introduce a combinatorial factor strictly tightening the infinite-volume bound) or a weak-coupling transition.
 
 \FloatBarrier

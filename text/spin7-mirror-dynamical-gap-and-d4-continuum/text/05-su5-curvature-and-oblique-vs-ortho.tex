@@ -16,8 +16,7 @@ Under the embedding $\Un(1) \subset \SU(2)_{01}$, the representations decompose 
 \qquad
 \bar{\mathbf{5}} = 1(+1) \oplus 1(-1) \oplus 3(0).
 \]
-Introducing non-Abelian tangent perturbations $\delta_1 U, \delta_2 U$ parameterized by traceless generators $X, Y \in \mathfrak{su}(5)$ ($\Tr X = \Tr Y = 0$) along a small non-Abelian deformation parameter $\lambda$ around $U_{\mathrm{bg}}$ yields an expansion $\Omega_R = \Omega_R^{(0)} + \lambda \Omega_R^{(1)} + \mathcal{O}(\lambda^2)$.
-Let $S_R(q_1, q_2) = \sum_{q(a)=q_1, q(b)=q_2} R(X)_{ab} R(Y)_{ba}$ denote the charge-resolved representation trace sums, and let $K_{++}, K_{+0}, K_{0+}$ denote the lattice spectral kernels determined by $H_\pm, H_0$ on the given finite graph.
+Introducing non-Abelian tangent perturbations $\delta_1 U, \delta_2 U$ parameterized by traceless generators $X, Y \in \mathfrak{su}(5)$ ($\Tr X = \Tr Y = 0$) along a small non-Abelian deformation parameter $\lambda$ around $U_{\mathrm{bg}}$ yields an expansion $\Omega_R = \Omega_R^{(0)} + \lambda \Omega_R^{(1)} + \mathcal{O}(\lambda^2)$. Because $\Omega_R(\delta_1 U, \delta_2 U)$ is a two-form bilinear in $(\delta_1 U, \delta_2 U)$, when the background deformation and both tangent variations scale simultaneously as $\mathcal{O}(\lambda)$, the leading surviving non-Abelian term $\lambda \Omega_R^{(1)}$ scales overall as $\mathcal{O}(\lambda^3)$. Let $S_R(q_1, q_2) = \sum_{q(a)=q_1, q(b)=q_2} R(X)_{ab} R(Y)_{ba}$ denote the charge-resolved representation trace sums, and let $K_{++}, K_{+0}, K_{0+}$ denote the lattice spectral kernels determined by $H_\pm, H_0$ on the given finite graph.
 
 To diagnose the coarse $D_4$ torus flux, note that placing constant unit-flux phases along the four oblique simple-root directions $(c_0, c_1, c_2, c_3)$ of $D_4$ induces a Euclidean coordinate transformation with Jacobian $J = \partial c / \partial x$,
 \[
@@ -76,7 +75,7 @@ Across every tested lattice and flux configuration, the $\mathcal{O}(\lambda^0)$
 
 \begin{table}[htb]
 \centering
-\caption{Exact $\mathcal{O}(\lambda^3)$ non-Abelian $\SU(5)$ overlap curvature scaling across $L = 2, 3, 4$ on the oblique simple-root $D_4$ torus (NSD, $\|F_+\|^2 = 11/8, \|F_-\|^2 = 3/8$, index $(+6, +2)$) and the orthogonal $\mathbb{Z}^4$ torus (ASD, $\|F_+\|^2 = 0, \|F_-\|^2 = 2$, index $(-6, -2)$). Even on the unfavorable oblique NSD geometry, the $D_4$ relative mismatch drops by $42.4\times$ ($|\alpha|$ by $32.0\times$) from $L = 2$ to $L = 4$.}
+\caption{Exact $\mathcal{O}(\lambda^3)$ non-Abelian $\SU(5)$ overlap curvature scaling across $L = 2, 3, 4$ on the oblique simple-root $D_4$ torus (NSD, $\|F_+\|^2 = 11/8, \|F_-\|^2 = 3/8$, index $(+6, +2)$) and the orthogonal $\mathbb{Z}^4$ torus (ASD, $\|F_+\|^2 = 0, \|F_-\|^2 = 2$, index $(-6, -2)$). Two coarse $L = 2$ entries ($\mathbb{Z}^4$ at $M_0 = 1.0$, which lies in the zero-index sector, and oblique $D_4$ at $M_0 = 0.8$) are omitted here and preserved in the dataset. Even on the unfavorable oblique NSD geometry, the $D_4$ relative mismatch drops by $42.4\times$ ($|\alpha|$ by $32.0\times$) from $L = 2$ to $L = 4$.}
 \label{tab:su5-torus-scaling}
 \scriptsize
 \setlength{\tabcolsep}{4.0pt}
@@ -227,12 +226,13 @@ The $D_4$ lattice's $\mathcal{O}(a^4)$ rotational symmetry thus delivers a direc
     \node[anchor=south, text=twViolet, font=\tiny\bfseries] at (3.02,1.23) {$1.85\times$};
     \node[anchor=north, text=twZincInk, font=\scriptsize] at (3.24,-0.08) {NSD $(2,1)$};
 
-    % Sector 3: Q=0 (1,0): d=2.318->0.979, artifact 1.091 stub
+    % Sector 3: Q=0 (1,0): d=2.318->0.979; Z4 artifact 1.091 > 10^0 (off-scale below baseline, zero upward bar)
     \fill[twViolet] (4.56,0) rectangle (4.96,0.979);
-    \fill[twPink]   (5.00,0) rectangle (5.40,0.07);
+    \draw[twPink, line width=1.4pt] (5.00,0) -- (5.40,0);
+    \fill[twPink] (5.12,0) -- (5.28,0) -- (5.20,-0.09) -- cycle;
     \node[anchor=south, text=twViolet, font=\tiny\bfseries] at (4.76,1.01) {$227\times$};
-    \node[anchor=south, text=twPink, font=\tiny] at (5.22,0.10) {$1.09$};
-    \node[anchor=north, text=twZincInk, font=\scriptsize] at (4.98,-0.08) {$Q{=}0\,(1,0)$};
+    \node[anchor=south west, text=twPink, font=\tiny] at (4.98,0.06) {$1.09\,({\downarrow})$};
+    \node[anchor=north, text=twZincInk, font=\scriptsize] at (4.98,-0.12) {$Q{=}0\,(1,0)$};
 
     % Legend cleanly in upper right with generous padding
     \fill[white, fill opacity=0.94] (2.78,2.38) rectangle (5.88,3.66);
