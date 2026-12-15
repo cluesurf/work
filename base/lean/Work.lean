@@ -17,6 +17,7 @@ public import Work.ChiralSU5D4AuditAndObstructions
 public import Work.ChiralSU5D4DynamicalAudit
 public import Work.Coxeter3434SpectralAnalysis
 public import Work.CoxeterNonRadialMourreAndCKR
+public import Work.CurvedD4InducedGravityAndModularSign
 public import Work.CurvedD4InducedGravitySign
 public import Work.Cyclotomic360AndModularFlavor
 public import Work.D4BootstrapHaarSystolicMourre
@@ -33,6 +34,7 @@ public import Work.D4UnitaryClocksAndLorentzRG
 public import Work.D4YangMillsCrossoverBridge
 public import Work.D4YMMassGapAndCrossoverBridge
 public import Work.HaldaneGapIntervalClosureAndSDP
+public import Work.HaldaneHomotopyDisentanglerGapClosure
 public import Work.HurwitzPrimeOrbitDecomposition
 public import Work.HyperbolicTwoSystoleAndCoboundary
 public import Work.HyperbolicTypicalityBoundary
@@ -42,4 +44,5 @@ public import Work.QutritZxAndSpinor2T
 public import Work.ReggeDec24Cell
 public import Work.SO4DiscrepancyAndLorentzCones
 public import Work.SpectralTripleM96AndTriality
+public import Work.Spin7MirrorDynamicalGapAndD4Continuum
 public import Work.Spin7SMGSchurAndD4ChiralSU5

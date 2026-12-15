@@ -300,6 +300,10 @@ fn lowest_pos_eig_cholesky_certified(op: &SparseSectorOp, has_ker: bool, do_chol
             break;
         }
     }
+    assert!(
+        best_res < 1e-8,
+        "Lanczos residual {best_res:.3e} exceeded 1e-8 (n={n}, has_ker={has_ker})"
+    );
     let gap_est = (best_val - best_res - 1e-7).max(0.0);
 
     if !do_cholesky || n > 2200 {

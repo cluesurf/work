@@ -4,11 +4,11 @@
 Once the open-chain AKLT gap floor $\gamma_{\mathrm{open}}$ is elevated to $0.651577$, the next dominant bottleneck in multi-scale Lie--Schwinger contraction is the Lieb--Robinson propagation tail of the Kaiser--Bessel spectral filter~\cite{nachtergaele2006lieb,kaiser1980use}. Writing $H_0 = \sum_a h_a$ with $h_a = 2 P^{(2)}_{a,a+1}$ (so $\|h_a\| = 2$), generic spin-chain commutator bounds estimate $\|[h_a, h_{a+1}]\| \le 2 \|h_a\| \|h_{a+1}\| / 2 = 2$. On the spin-$1$ AKLT chain, however, exact $\mathrm{SU}(2)$ representation theory reduces the nearest-neighbor commutator norm from $2$ to $\sqrt{3}$.
 
 \subsection{Exact First-Step Commutator Reduction and Sharpness at Depth Two}
-On three consecutive spin-$1$ sites $\{0, 1, 2\}$, the projectors $P_0 = P^{(2)}_{0,1}$ and $P_1 = P^{(2)}_{1,2}$ act on the $27$-dimensional Hilbert space decomposing into total-spin sectors $J \in \{0, 1, 2, 3\}$. On $J = 3$ (dimension $7$), both $P_0$ and $P_1$ act as the identity, so $[P_0, P_1] = 0$. On $J = 0$ (dimension $1$), both projectors vanish. On $J = 2$ (two copies, $2 \times 2$ reduced matrix), the angle $\theta_2$ between the rank-$1$ projectors satisfies $\sin\theta_2 = \sqrt{3}/2$, while on $J = 1$ (three copies), the nontrivial reduced angle satisfies $\sin\theta_1 = \sqrt{3}/4$. Since $h_a = 2 P_a$, the exact operator norm of the first commutator is
+On three consecutive spin-$1$ sites $\{0, 1, 2\}$, the projectors $P_0 = P^{(2)}_{0,1}$ and $P_1 = P^{(2)}_{1,2}$ act on the $27$-dimensional Hilbert space decomposing into total-spin sectors $J \in \{0, 1, 2, 3\}$. For any pair of rank-$1$ orthogonal projectors separated by principal angle $\theta$, the commutator norm satisfies $\|[P_0, P_1]\| = \cos\theta \sin\theta = \tfrac{1}{2}\sin(2\theta)$. On $J = 3$ (dimension $7$), both $P_0$ and $P_1$ act as the identity, so $[P_0, P_1] = 0$. On $J = 0$ (dimension $1$), both projectors vanish. On $J = 2$ (two copies, $2 \times 2$ reduced matrix), the principal angle satisfies $\cos\theta_2 = 1/2$ and $\sin\theta_2 = \sqrt{3}/2$, giving $\|[P_0, P_1]\|_{J=2} = \sqrt{3}/4$, while on $J = 1$ (three copies), the nontrivial principal angle satisfies $\cos\theta_1 = 1/6$ and $\sin\theta_1 = \sqrt{35}/6$, giving $\|[P_0, P_1]\|_{J=1} = \sqrt{35}/36$. Since $h_a = 2 P_a$, the exact operator norm of the first commutator is
 \begin{equation}
   \|[h_0, h_1]\|
   = 4 \|[P_0, P_1]\|
-  = 4 \max\Bigl\{\frac{\sqrt{3}}{2},\, \frac{\sqrt{3}}{4}\Bigr\}
+  = 4 \max\Bigl\{\frac{\sqrt{3}}{4},\, \frac{\sqrt{35}}{36}\Bigr\}
   = \sqrt{3}
   \approx 1.7320508,
 \end{equation}
@@ -18,10 +18,10 @@ A natural temptation is to replace $2$ by $\sqrt{3}$ at every depth of the neste
 \begin{align}
   \|[h_0, [h_1, h_2]]\| &= 2.036700, &
   \|[h_0, [h_1, [h_2, h_3]]]\| &= 3.079201, &
-  \sup_{\substack{X \in \mathcal{A}_{\{0,1\}}^{\mathrm{SU}(2)} \\ \|X\| \le 1}}
-  \|[h_1, X]\| &\ge 1.968999.
+  \sup_{\substack{X \in \mathcal{A}_{\{1,2,3\}}^{\mathrm{SU}(2)} \\ \|X\| \le 1}}
+  \|[h_0, X]\| &\ge 1.968999.
 \end{align}
-Because an $\mathrm{SU}(2)$-invariant operator $X$ supported on $\{0, 1\}$ can achieve $\|[h_1, X]\| \ge 1.968999$ (approaching the generic ceiling $2$), retaining the factor $2$ at depths $k \ge 2$ while sharpening only the first step $k = 1$ to $\sqrt{3}$ is both mathematically safe and essentially tight. Remarkably, this single-step reduction propagates cleanly through the entire integral Volterra series.
+Because an $\mathrm{SU}(2)$-invariant operator $X$ supported on $\{1, 2, 3\}$ can achieve $\|[h_0, X]\| \ge 1.968999$ (approaching the generic ceiling $2$), retaining the factor $2$ at depths $k \ge 2$ while sharpening only the first step $k = 1$ to $\sqrt{3}$ is both mathematically safe and essentially tight. Remarkably, this single-step reduction propagates cleanly through the entire integral Volterra series.
 
 \begin{theorem}[Exact $\sqrt{3}$ First-Step Volterra Series and Decoupled Exterior Shift Counting]
 \label{thm:volterra}
@@ -47,15 +47,17 @@ Let $b \ge 1$, $T > 0$, and $H_{\mathrm{base}} = H_0 + D$ be a self-adjoint chai
     \qquad \forall k \ge 0,
   \end{equation}
   reducing the bare Kaiser--Bessel Lieb--Robinson tail by the exact factor $\sqrt{3}/2$ across every separation $m \ge 1$ without assuming $\sqrt{3}$ at depth $k \ge 2$.
-  \item \emph{Decoupled exterior shift-counting lemma.} Let $I$ be any interval of length $L$, $b_{\mathrm{buf}} \ge 1$ a buffer half-width, $B$ the padded interval of length $L + 2 b_{\mathrm{buf}}$, and $D_J$ a diagonal block family of range $R \ge 1$. Partitioning all exterior intervals $J \not\subseteq B$ that intersect $B$ into straddling intervals (intrusion $p = |J \cap B| \in \{0, \dots, \min(b_{\mathrm{buf}}, R) - 1\}$) and deep-interior-touching intervals ($p \ge b_{\mathrm{buf}}$) yields the exact identity
+  \item \emph{Decoupled exterior shift-counting lemma.} Let $I$ be any interval of $L$ sites, $b_{\mathrm{buf}} \ge 1$ a buffer half-width, $B$ the padded interval of $L + 2 b_{\mathrm{buf}}$ sites, and $D_J$ a diagonal block family of bond range $R \ge 1$ (each interval $J$ spans $R + 1$ sites). Indexing exterior translates $J \not\subseteq B$ with $J \cap B \ne \emptyset$ by intrusion $p = |J \cap B| - 1 \in \{0, \dots, R - 1\}$ partitions them into straddling translates ($p < \min(b_{\mathrm{buf}}, R)$) and deep-interior-touching translates ($p \ge b_{\mathrm{buf}}$). For any weight $g(p)$ satisfying $g(p) \le g(b_{\mathrm{buf}})$ for $p \ge b_{\mathrm{buf}}$,
   \begin{equation}
     \sum_{\substack{J \not\subseteq B \\ J \cap B \ne \emptyset}}
-      g(|J \cap B|)
+      g\bigl(|J \cap B| - 1\bigr)
     = 2 \sum_{p=0}^{\min(b_{\mathrm{buf}}, R) - 1} g(p)
+      + 2 \sum_{p=\min(b_{\mathrm{buf}}, R)}^{R - 1} g(p)
+    \le 2 \sum_{p=0}^{\min(b_{\mathrm{buf}}, R) - 1} g(p)
       + 2 \max(0, R - b_{\mathrm{buf}})\, g(b_{\mathrm{buf}}),
     \label{eq:decoupled-shift}
   \end{equation}
-  where every straddling term carries exact separation distance $m(p) = b_{\mathrm{buf}} - p \ge 1$ and support-growth bound $|I \cup B \cup J| \le L + 2 b_{\mathrm{buf}} + R - p$.
+  with equality whenever $g(p)$ is clamped to $g(\min(p, b_{\mathrm{buf}}))$, where every straddling term carries exact separation distance $m(p) = b_{\mathrm{buf}} - p \ge 1$ and support-growth diameter $|B \cup J| = L + 2 b_{\mathrm{buf}} + R - p$.
 \end{enumerate}
 \end{theorem}
 
@@ -71,7 +73,7 @@ Every path reaching distance $m \ge 1$ requires $k \ge m \ge 1$ commutators. Fac
   = \frac{1}{k!}\, 2^k \left(\frac{T^{k+1}}{k+1} - \frac{T^{k+1}}{k+2}\right)
   = \frac{T (2T)^k}{(k + 2)!}.
 \end{equation}
-For part~(2), enumerate the left-exterior translates $J_s = [a - R + s, a + s - 1]$ (where $a$ is the left endpoint of $B$) by intrusion $s \in \{1, \dots, R\}$ (equivalently $p = s - 1 \in \{0, \dots, R - 1\}$). Splitting $\{0, \dots, R - 1\}$ at $b_{\mathrm{buf}}$ partitions the index set bijectively into $\{0, \dots, \min(b_{\mathrm{buf}}, R) - 1\}$ and $\{\min(b_{\mathrm{buf}}, R), \dots, R - 1\}$ (cardinality $\max(0, R - b_{\mathrm{buf}})$). By reflection symmetry across the right endpoint of $B$, doubling gives~\eqref{eq:decoupled-shift}. For every straddling term $p < b_{\mathrm{buf}}$, the distance from $J_s$ to $I$ is $b_{\mathrm{buf}} - p \ge 1$, and the union diameter is at most $L + 2 b_{\mathrm{buf}} + R - p$.
+For part~(2), writing $a$ for the left endpoint of $B$, the $R$ left-exterior intersecting translates of bond range $R$ ($R + 1$ sites) are $J_p = [a - R + p, a + p]$ for $p = |J_p \cap B| - 1 \in \{0, \dots, R - 1\}$. Splitting $\{0, \dots, R - 1\}$ at $b_{\mathrm{buf}}$ partitions the index set bijectively into $\{0, \dots, \min(b_{\mathrm{buf}}, R) - 1\}$ and $\{\min(b_{\mathrm{buf}}, R), \dots, R - 1\}$ (cardinality $\max(0, R - b_{\mathrm{buf}})$). Bounding each deep term by $g(b_{\mathrm{buf}})$ and doubling by right-endpoint reflection yields~\eqref{eq:decoupled-shift}. For every straddling index $p < b_{\mathrm{buf}}$, the distance from $J_p$ to $I$ is $b_{\mathrm{buf}} - p \ge 1$ and the union $B \cup J_p$ spans $L + 2 b_{\mathrm{buf}} + R - p$ sites.
 \end{proof}
 
 The structural payoff of~\eqref{eq:decoupled-shift} is substantial. Prior Kaiser--Bessel implementations required the buffer width $b_{\mathrm{all}}$ to dominate the longest exterior block range $R$ (forcing $b_{\mathrm{all}} \ge R_2 + 34$ in two-stage schemes) so that no exterior block could reach inside $I$. Decoupling straddling and deep-interior translates removes that constraint completely. In the two-stage closure of Section~\ref{sec:closure}, a Stage-1 dressed diagonal block of range $R = 163$ enters Stage~2 cleanly with buffer $b_{\mathrm{all}} = 37$ (Lean) or $b_{\mathrm{all}} = 39$ (Rust), with its $163$ exterior translates bounded tightly by the exact partition~\eqref{eq:decoupled-shift} rather than forcing a prohibitive buffer inflation. Moreover, on the short blocks $r \in \{7, 8\}$ where $r < b_{\mathrm{all}}$, summing explicitly over $p \in \{0, \dots, r-1\}$ instead of substituting the worst-case $p = r - 1$ cuts the exterior Lieb--Robinson error roughly in half, creating decisive contraction headroom for the elementary Lean~4 proofs.
