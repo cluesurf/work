@@ -2,58 +2,7 @@
 
 On the four-dimensional $D_4$ root lattice~\cite{celmaster1982,conway1999}, every temporal nearest-neighbor hop couples simultaneously to a spatial neighbor, producing a strictly positive $\cos^2 p_0$ dispersion coefficient $a_2(\mathbf{q}) = (r_W^2 - 1) C_1(\mathbf{q})^2 + \tfrac{1}{9} \sum_{j=1}^3 \sin^2 q_j$ that inserts an ultraviolet ghost pole $c_2 = \cosh E_2 > c_1 = \cosh E_1$ into the lattice Wilson propagator and breaks finite-spacing Osterwalder--Seiler reflection positivity~\cite{osterwalder1978,menotti1987,lu2026}. Here we determine the exact two-pole residue structure as $a \to 0$, resolving whether finite-spacing positivity violation survives in the continuum limit and exposing a sharp operational distinction between the projected ($r_W = \sqrt{2}$) and root ($r_W = 1$) normalizations.
 
-\subsection{Exact Two-Pole Residue Decomposition and Dichotomy Between \texorpdfstring{$D_4^{\mathrm{proj}}$}{D4proj} and \texorpdfstring{$D_4^{\mathrm{root}}$}{D4root}}
-
-Because $|D_{W,D_4}(p_0, \mathbf{q})|^2 = a_2(\mathbf{q}) \cos^2 p_0 + a_1(\mathbf{q}) \cos p_0 + a_0(\mathbf{q})$ is strictly quadratic in $c = \cos p_0$ whenever $a_2(\mathbf{q}) > 0$, closing the $p_0 \in [-\pi, \pi]$ contour in the upper half-plane yields an exact two-pole representation for every integer time separation $t \ge 1$,
-\[
-G_{D_4}(t, \mathbf{q})\, \gamma_0 = R_1(\mathbf{q})\, e^{-E_1 t} + R_2(\mathbf{q})\, e^{-E_2 t},
-\]
-where $R_1(\mathbf{q}) \succeq 0$ (rank $2$) is the physical transfer residue and $R_2(\mathbf{q}) \preceq 0$ (rank $2$) is the negative-norm ghost residue. Evaluating the exact roots and residues yields a stark contrast between fixed lattice distance $t_{\min} = 1$ and fixed physical separation $\tau_0 = t a > 0$.
-
-\needspace{5\baselineskip}
-\begin{theorem}[$D_4$ Two-Pole Residues, Continuum RP, and $O(a^4)$ Isotropy]\label{thm:d4-continuum}
-For the four-dimensional $D_4$ Wilson--Dirac operator with bare mass $\mu = m a > 0$, spatial momentum $\mathbf{q} = a \mathbf{p}$, and Wilson parameter $r_W \in \{1, \sqrt{2}\}$, the following exact statements hold:
-\begin{enumerate}
-\item \emph{Exact $O(1)$ ghost residue and exponential continuum recovery on $D_4^{\mathrm{proj}}$ ($r_W = \sqrt{2}$).} At $\mathbf{q} = \mathbf{0}$, the temporal dispersion polynomial factors identically as $(c - c_1(\mu))(c - c_2(\mu))$ with roots
-\[
-c_{1,2}(\mu) = 2 + \sqrt{2}\,\mu \mp \sqrt{1 + 2\sqrt{2}\,\mu + \mu^2}
-\]
-and exact opposite-sign residues
-\[
-R_{1,+}(\mu) = +\frac{1}{\sqrt{1 + 2\sqrt{2}\,\mu + \mu^2}} \xrightarrow{\mu \to 0} +1,
-\qquad
-R_{2,-}(\mu) = -\frac{1}{\sqrt{1 + 2\sqrt{2}\,\mu + \mu^2}} \xrightarrow{\mu \to 0} -1.
-\]
-Consequently $|R_{2,-}(\mu)| < 1$ remains $O(1)$ (not $O(a^2)$), preventing fixed-$t_{\min}=1$ reflection positivity as $a \to 0$. However, $c_2(\mu) > 3$ for all $\mu > 0$, forcing $e^{-E_2} = c_2 - \sqrt{c_2^2 - 1} < 3 - 2\sqrt{2} < 1/5$. At any fixed physical separation $\tau_0 > 0$ ($t = \tau_0/a$), the negative ghost contribution obeys
-\[
-\bigl|R_{2,-}(\mu)\bigr|\, e^{-2 E_2 t} \le (3 - 2\sqrt{2})^{2 \tau_0 / a} \xrightarrow{a \to 0} 0 \qquad \text{(exponentially in $1/a$)}.
-\]
-\item \emph{Exact $O(a^4)$ and super-exponential recovery on $D_4^{\mathrm{root}}$ ($r_W = 1$).} Whenever $0 < a_2 \le \tfrac{1}{9} a^2 P^2$, $a_1 < 0$, $a_0 > 0$, and $4 a_2 a_0 < a_1^2$, the larger root $c_2 = (-a_1 + \sqrt{a_1^2 - 4 a_2 a_0})/(2 a_2) > 1$ satisfies
-\[
-e^{-E_2} = c_2 - \sqrt{c_2^2 - 1} < \frac{2 a^2 P^2}{9 (-a_1)},
-\qquad
-e^{-2 E_2} < \frac{4 a^4 P^4}{81 a_1^2},
-\]
-so even at lattice distance $t_{\min} = 1$ the ghost Hankel contribution vanishes as $O(a^4 P^4)$, and at any fixed physical separation $\tau_0 > 0$ it vanishes super-exponentially as $O((a^2 P^2)^{2\tau_0/a})$.
-\item \emph{Exact fourth-order rotational isotropy on $D_4$ versus $O(a^2)$ anisotropy on $\mathbb{Z}^4$.} Expanding $|D_W(p)|^2$ through fourth order in $p \in \mathbb{R}^4$ yields identically
-\[
-\bigl|D_{W,D_4}(p)\bigr|_4^2 = \|p\|^2 + \Bigl(\frac{r_W^2}{4} - \frac{1}{3}\Bigr) \|p\|^4,
-\qquad
-\bigl|D_{W,\mathbb{Z}^4}(p)\bigr|_4^2 = \|p\|^2 + \frac{1}{4}\|p\|^4 - \frac{1}{3}\sum_{\mu=0}^3 p_\mu^4.
-\]
-Thus $D_4$ removes the leading $O(a^2)$ rotational anisotropy identically for every $r_W$, leaving $O(a^4)$ dispersion anisotropy (and $O(a^6)$ error along coordinate axes).
-\end{enumerate}
-\end{theorem}
-
-\begin{proof}
-The partial-fraction identity $[a_2 (c - c_1)(c - c_2)]^{-1} = [a_2 (c_2 - c_1)]^{-1} [(c - c_2)^{-1} - (c - c_1)^{-1}]$ directly yields the exact residues $R_{1,+} = 2/(c_2 - c_1)$ and $R_{2,-} = -2/(c_2 - c_1)$ at $\mathbf{q} = \mathbf{0}$ and $r_W = \sqrt{2}$, where $c_2 - c_1 = 2\sqrt{1 + 2\sqrt{2}\mu + \mu^2} > 2$ and $c_2 > 3$ for all $\mu > 0$. Because $f(c) = c - \sqrt{c^2 - 1} = (c + \sqrt{c^2 - 1})^{-1}$ is strictly decreasing on $(1, \infty)$ and satisfies $f(c) < 1/c$, we obtain $e^{-E_2} < f(3) = 3 - 2\sqrt{2} < 1/5$ on $D_4^{\mathrm{proj}}$, while on $D_4^{\mathrm{root}}$ the lower bound $c_2 > (-a_1)/(2 a_2)$ gives $e^{-E_2} < 1/c_2 < 2 a_2/(-a_1) \le 2 a^2 P^2/(9(-a_1))$. Part~(3) follows from $s_{D_4,\mu}(p) = p_\mu - \frac{1}{6} p_\mu \|p\|^2 + O(p^5)$, which collapses $\sum_\mu s_{D_4,\mu}(p)^2$ to $\|p\|^2 - \frac{1}{3}\|p\|^4 + O(p^6)$. All partial-fraction, root, decay, and polynomial isotropy identities are machine-checked in Lean~4.
-\end{proof}
-
-\subsection{Numerical Continuum Recovery for Wilson and Overlap Propagators}
-
-Direct comparison against $T = 256$ antiperiodic Fourier transforms across $t = 1, \dots, 12$ verifies the two-pole decomposition to $\le 3.82 \times 10^{-15}$ on $D_4^{\mathrm{proj}}$ and $\le 8.52 \times 10^{-14}$ on $D_4^{\mathrm{root}}$. Figure~\ref{fig:d4-continuum} and Table~\ref{tab:d4-continuum} track the continuum limit $a = 1/N \to 0$ ($N \in \{8, 16, 32, 64, 128\}$) using adaptive temporal extents $T = \max(8N, 128)$ for Wilson (up to $T = 1024$ at $N = 128$) and $T = \max(8N, 256)$ for Neuberger overlap ($M_0 = 1.0$, up to $T = 512$ at $N = 64$)~\cite{neuberger1998} at physical mass $m_{\mathrm{phys}} = 1.0$, physical momentum $\mathbf{p}_{\mathrm{phys}} = (1.5, 0.8, 0.5)$ ($E_{\mathrm{cont}} = 2.03469899$), and physical separation $\tau_0 = 0.25$.
-
-\begin{figure}[htb]
+\begin{figure}[t]
 \centering
 \begin{tikzpicture}[scale=0.94]
   % Panel A (left): Log10(|lambda_min(Hankel)|) vs N = 8, 16, 32, 64, 128
@@ -124,10 +73,10 @@ Direct comparison against $T = 256$ antiperiodic Fourier transforms across $t = 
     \foreach \x/\y in {0.000/0.399, 1.375/0.850, 2.750/1.302, 4.125/1.754, 5.500/2.206}
       \fill[twEmerald] (\x,\y) circle (1.7pt);
 
-    % D4^root O(a^4) (dashed overlay, Citardauq root formula removes subtractive cancellation): 0.025: 1.1575e-8 (-7.937, 0.399)
+    % D4^root O(a^4) (dashed overlay, Citardauq root formula removes subtractive cancellation): 0.025: 1.1574e-8 (-7.937, 0.399)
     \draw[twBlue, very thick, densely dashed] (0.000,0.399) -- (1.375,0.850) -- (2.750,1.302) -- (4.125,1.754) -- (5.500,2.206);
 
-    % 5,997x advantage arrow at a=0.025 (x=0.22)
+    % 5,997x advantage arrow at a=0.025 (x=0.28)
     \draw[twZincInk, <->, >=Stealth, semithick] (0.28,0.48) -- (0.28,1.74);
     \node[font=\tiny\bfseries, twZincInk, anchor=west] at (0.36,1.22) {$5{,}997\times$};
 
@@ -143,18 +92,69 @@ Direct comparison against $T = 256$ antiperiodic Fourier transforms across $t = 
     \node[font=\scriptsize\bfseries, twZincInk, rotate=90] at (-0.98,1.50) {$|E_{\mathrm{ax}} - E_{\mathrm{dg}}| / E$};
     \node[font=\scriptsize\bfseries, twZincInk] at (2.75,3.26) {(b) Massless Dispersion Isotropy};
 
-    \fill[white, fill opacity=0.95] (1.82,0.14) rectangle (5.42,1.22);
-    \draw[twZincRule] (1.82,0.14) rectangle (5.42,1.22);
-    \draw[twPink, very thick] (1.92,1.02) -- (2.26,1.02);
-    \node[font=\tiny, anchor=west, twZincInk] at (2.32,1.02) {$\mathbb{Z}^4$: $O(a^2)$ (slope $2.00$)};
-    \draw[twEmerald, very thick] (1.92,0.68) -- (2.26,0.68);
-    \node[font=\tiny, anchor=west, twZincInk] at (2.32,0.68) {$D_4^{\mathrm{proj}}$: $O(a^4)$ (slope $4.00$)};
-    \draw[twBlue, very thick, densely dashed] (1.92,0.34) -- (2.26,0.34);
-    \node[font=\tiny, anchor=west, twZincInk] at (2.32,0.34) {$D_4^{\mathrm{root}}$: $O(a^4)$ (slope $4.00$)};
+    \fill[white, fill opacity=0.95] (1.98,0.08) rectangle (5.46,0.98);
+    \draw[twZincRule] (1.98,0.08) rectangle (5.46,0.98);
+    \draw[twPink, very thick] (2.06,0.82) -- (2.28,0.82);
+    \node[font=\tiny, anchor=west, twZincInk] at (2.33,0.82) {$\mathbb{Z}^4$: $O(a^2)$ (slope $2.00$)};
+    \draw[twEmerald, very thick] (2.06,0.53) -- (2.28,0.53);
+    \node[font=\tiny, anchor=west, twZincInk] at (2.33,0.53) {$D_4^{\mathrm{proj}}$: $O(a^4)$ (slope $4.00$)};
+    \draw[twBlue, very thick, densely dashed] (2.06,0.24) -- (2.28,0.24);
+    \node[font=\tiny, anchor=west, twZincInk] at (2.33,0.24) {$D_4^{\mathrm{root}}$: $O(a^4)$ (slope $4.00$)};
   \end{scope}
 \end{tikzpicture}
 \caption{Left: continuum ($a = 1/N \to 0$) decay of the negative reflection-positivity Hankel eigenvalue on $D_4$ ($m_{\mathrm{phys}} = 1.0$, $\mathbf{p}_{\mathrm{phys}} = (1.5, 0.8, 0.5)$), showing $O(1)$ saturation at $t = 1$ on $D_4^{\mathrm{proj}}$ alongside exponential ($\tau_0 = 0.25$) and $O(a^4)$ / super-exponential ($D_4^{\mathrm{root}}$) recovery to machine zero. Right: massless dispersion rotational anisotropy versus spacing $a$, confirming exact $O(a^4)$ isotropy on both $D_4^{\mathrm{proj}}$ and $D_4^{\mathrm{root}}$ ($5{,}997\times$ smaller than $\mathbb{Z}^4$ at $a = 0.025$).}\label{fig:d4-continuum}
 \end{figure}
+
+\subsection{Exact Two-Pole Residue Decomposition and Dichotomy Between \texorpdfstring{$D_4^{\mathrm{proj}}$}{D4proj} and \texorpdfstring{$D_4^{\mathrm{root}}$}{D4root}}
+
+Because $|D_{W,D_4}(p_0, \mathbf{q})|^2 = a_2(\mathbf{q}) \cos^2 p_0 + a_1(\mathbf{q}) \cos p_0 + a_0(\mathbf{q})$ is strictly quadratic in $c = \cos p_0$ whenever $a_2(\mathbf{q}) > 0$, closing the $p_0 \in [-\pi, \pi]$ contour in the upper half-plane yields an exact two-pole representation for every integer time separation $t \ge 1$,
+\[
+G_{D_4}(t, \mathbf{q})\, \gamma_0 = R_1(\mathbf{q})\, e^{-E_1 t} + R_2(\mathbf{q})\, e^{-E_2 t},
+\]
+where $R_1(\mathbf{q}) \succeq 0$ (rank $2$) is the physical transfer residue and $R_2(\mathbf{q}) \preceq 0$ (rank $2$) is the negative-norm ghost residue. Evaluating the exact roots and residues yields a stark contrast between fixed lattice distance $t_{\min} = 1$ and fixed physical separation $\tau_0 = t a > 0$.
+
+\needspace{5\baselineskip}
+\begin{theorem}[$D_4$ Two-Pole Residues, Continuum RP, and $O(a^4)$ Isotropy]\label{thm:d4-continuum}
+For the four-dimensional $D_4$ Wilson--Dirac operator with bare mass $\mu = m a > 0$, spatial momentum $\mathbf{q} = a \mathbf{p}$, and Wilson parameter $r_W \in \{1, \sqrt{2}\}$, the following exact statements hold:
+\begin{enumerate}
+\item \emph{Exact $O(1)$ ghost residue and exponential continuum recovery on $D_4^{\mathrm{proj}}$ ($r_W = \sqrt{2}$).} At $\mathbf{q} = \mathbf{0}$, the temporal dispersion polynomial factors identically as $(c - c_1(\mu))(c - c_2(\mu))$ with roots
+\[
+c_{1,2}(\mu) = 2 + \sqrt{2}\,\mu \mp \sqrt{1 + 2\sqrt{2}\,\mu + \mu^2}
+\]
+and exact opposite-sign residues
+\[
+R_{1,+}(\mu) = +\frac{1}{\sqrt{1 + 2\sqrt{2}\,\mu + \mu^2}} \xrightarrow{\mu \to 0} +1,
+\qquad
+R_{2,-}(\mu) = -\frac{1}{\sqrt{1 + 2\sqrt{2}\,\mu + \mu^2}} \xrightarrow{\mu \to 0} -1.
+\]
+Consequently $|R_{2,-}(\mu)| < 1$ remains $O(1)$ (not $O(a^2)$), preventing fixed-$t_{\min}=1$ reflection positivity as $a \to 0$. However, $c_2(\mu) > 3$ for all $\mu > 0$, forcing $e^{-E_2} = c_2 - \sqrt{c_2^2 - 1} < 3 - 2\sqrt{2} < 1/5$. At any fixed physical separation $\tau_0 > 0$ ($t = \tau_0/a$), the negative ghost contribution obeys
+\[
+\bigl|R_{2,-}(\mu)\bigr|\, e^{-2 E_2 t} \le (3 - 2\sqrt{2})^{2 \tau_0 / a} \xrightarrow{a \to 0} 0 \qquad \text{(exponentially in $1/a$)}.
+\]
+\item \emph{Exact $O(a^4)$ and super-exponential recovery on $D_4^{\mathrm{root}}$ ($r_W = 1$).} Whenever $0 < a_2 \le \tfrac{1}{9} a^2 P^2$, $a_1 < 0$, $a_0 > 0$, and $4 a_2 a_0 < a_1^2$, the larger root $c_2 = (-a_1 + \sqrt{a_1^2 - 4 a_2 a_0})/(2 a_2) > 1$ satisfies
+\[
+e^{-E_2} = c_2 - \sqrt{c_2^2 - 1} < \frac{2 a^2 P^2}{9 (-a_1)},
+\qquad
+e^{-2 E_2} < \frac{4 a^4 P^4}{81 a_1^2},
+\]
+so even at lattice distance $t_{\min} = 1$ the ghost Hankel contribution vanishes as $O(a^4 P^4)$, and at any fixed physical separation $\tau_0 > 0$ it vanishes super-exponentially as $O((a^2 P^2)^{2\tau_0/a})$.
+\item \emph{Exact fourth-order rotational isotropy on $D_4$ versus $O(a^2)$ anisotropy on $\mathbb{Z}^4$.} Expanding $|D_W(p)|^2$ through fourth order in $p \in \mathbb{R}^4$ yields identically
+\[
+\bigl|D_{W,D_4}(p)\bigr|_4^2 = \|p\|^2 + \Bigl(\frac{r_W^2}{4} - \frac{1}{3}\Bigr) \|p\|^4,
+\qquad
+\bigl|D_{W,\mathbb{Z}^4}(p)\bigr|_4^2 = \|p\|^2 + \frac{1}{4}\|p\|^4 - \frac{1}{3}\sum_{\mu=0}^3 p_\mu^4.
+\]
+Thus $D_4$ removes the leading $O(a^2)$ rotational anisotropy identically for every $r_W$, leaving $O(a^4)$ dispersion anisotropy (and $O(a^6)$ error along coordinate axes).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The partial-fraction identity $[a_2 (c - c_1)(c - c_2)]^{-1} = [a_2 (c_2 - c_1)]^{-1} [(c - c_2)^{-1} - (c - c_1)^{-1}]$ directly yields the exact residues $R_{1,+} = 2/(c_2 - c_1)$ and $R_{2,-} = -2/(c_2 - c_1)$ at $\mathbf{q} = \mathbf{0}$ and $r_W = \sqrt{2}$, where $c_2 - c_1 = 2\sqrt{1 + 2\sqrt{2}\mu + \mu^2} > 2$ and $c_2 > 3$ for all $\mu > 0$. Because $f(c) = c - \sqrt{c^2 - 1} = (c + \sqrt{c^2 - 1})^{-1}$ is strictly decreasing on $(1, \infty)$ and satisfies $f(c) < 1/c$, we obtain $e^{-E_2} < f(3) = 3 - 2\sqrt{2} < 1/5$ on $D_4^{\mathrm{proj}}$, while on $D_4^{\mathrm{root}}$ the lower bound $c_2 > (-a_1)/(2 a_2)$ gives $e^{-E_2} < 1/c_2 < 2 a_2/(-a_1) \le 2 a^2 P^2/(9(-a_1))$. Part~(3) follows from $s_{D_4,\mu}(p) = p_\mu - \frac{1}{6} p_\mu \|p\|^2 + O(p^5)$, which collapses $\sum_\mu s_{D_4,\mu}(p)^2$ to $\|p\|^2 - \frac{1}{3}\|p\|^4 + O(p^6)$. All partial-fraction, root, decay, and polynomial isotropy identities are machine-checked in Lean~4.
+\end{proof}
+
+\subsection{Numerical Continuum Recovery for Wilson and Overlap Propagators}
+
+Direct comparison against $T = 256$ antiperiodic Fourier transforms across $t = 1, \dots, 12$ verifies the two-pole decomposition to $\le 3.81 \times 10^{-15}$ on $D_4^{\mathrm{proj}}$ and $\le 2.62 \times 10^{-15}$ on $D_4^{\mathrm{root}}$. Figure~\ref{fig:d4-continuum} and Table~\ref{tab:d4-continuum} track the continuum limit $a = 1/N \to 0$ ($N \in \{8, 16, 32, 64, 128\}$) using adaptive temporal extents $T = \max(8N, 128)$ for Wilson (up to $T = 1024$ at $N = 128$) and $T = \max(8N, 256)$ for Neuberger overlap ($M_0 = 1.0$, up to $T = 512$ at $N = 64$)~\cite{neuberger1998} at physical mass $m_{\mathrm{phys}} = 1.0$, physical momentum $\mathbf{p}_{\mathrm{phys}} = (1.5, 0.8, 0.5)$ ($E_{\mathrm{cont}} = 2.03469899$), and physical separation $\tau_0 = 0.25$.
 
 \begin{table}[htb]
 \centering

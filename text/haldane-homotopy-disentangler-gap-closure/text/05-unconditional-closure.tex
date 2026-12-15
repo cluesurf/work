@@ -58,7 +58,17 @@ For Theorem~\ref{thm:lean-2stage}, Stage~1 applies a single spectral-filter pre-
   d_{2,\mathrm{sum}} &= 2 e^{-2 \kappa_{\mathrm{pre}}} E_{\mathrm{fin}}(\lambda, \kappa_{\mathrm{pre}})
     \le 2.555 \times 10^{-6}.
 \end{align}
-Stage~2 then runs the infinite multi-scale Lie--Schwinger induction at $(T_{\mathrm{all}}, b_{\mathrm{all}}) = (18/5, 37)$, applying Theorem~\ref{thm:volterra}(2) to partition the $r \in \{7, 8\}$ exterior blocks explicitly over $p \in \{0, \dots, r-1\}$ while controlling the $r = 163$ Stage-1 diagonal block without buffer inflation. In Lean~4, this establishes $\eta_{\mathrm{lin}} \le 705/1000$, $r_1 \le 94/10000$, $\eta_{\mathrm{lin}} + C_{\mathrm{BCH}} r_1 / (1 - r_1) \le 729/1000 \le 37/50$, and $\alpha_{\mathrm{tot}} \le 27/1000 < 3/100$, yielding $(1 - \alpha_{\mathrm{tot}})\Delta_0 \ge 17/25$ uniformly across $(0, 1/500]$. Theorem~\ref{thm:lean-1stage} follows by the identical one-stage specialization with $T = 4$, $b = 39$, $\eta_{\mathrm{lin}} \le 640/1000$, and $\alpha_{\mathrm{tot}} \le 24/1000$.
+Stage~2 then runs the infinite multi-scale Lie--Schwinger induction at $(T_{\mathrm{all}}, b_{\mathrm{all}}) = (18/5, 37)$, applying Theorem~\ref{thm:volterra}(2) to partition the $r \in \{7, 8\}$ exterior blocks explicitly over $p \in \{0, \dots, r-1\}$ while controlling the $r = 163$ Stage-1 diagonal block without buffer inflation. In Lean~4, this establishes
+\begin{equation}
+  \eta_{\mathrm{lin}} \le \frac{705}{1000},
+  \qquad
+  r_1 \le \frac{94}{10000},
+  \qquad
+  \eta_{\mathrm{lin}} + \frac{C_{\mathrm{BCH}} r_1}{1 - r_1} \le \frac{729}{1000} \le \frac{37}{50},
+  \qquad
+  \alpha_{\mathrm{tot}} \le \frac{27}{1000} < \frac{3}{100},
+\end{equation}
+yielding $(1 - \alpha_{\mathrm{tot}})\Delta_0 \ge 17/25$ uniformly across $(0, 1/500]$. Theorem~\ref{thm:lean-1stage} follows by the identical one-stage specialization with $T = 4$, $b = 39$, $\eta_{\mathrm{lin}} \le 640/1000$, and $\alpha_{\mathrm{tot}} \le 24/1000$.
 \end{proof}
 
 \subsection{Exact \texorpdfstring{$\sqrt{3}$}{sqrt(3)} Volterra Two-Stage Closure Beyond \texorpdfstring{$1/250$}{1/250} and Negative Controls}
@@ -110,7 +120,7 @@ representing a $10{,}867\times$ leap over the Gaussian Lieb--Robinson baseline (
 
     % 2. Baseline Rust: 3.697e-7 -> log10 = -6.4322 -> x = 0.5678*2.55 = 1.448
     \fill[twZinc!65, draw=twZincInk, thin] (0,0.79) rectangle (1.448,1.15);
-    \node[right, twZincInk, font=\scriptsize] at (1.53,0.97) {Baseline Rust Gaussian-LR: $3.70 \times 10^{-7}$ ($1\times$)};
+    \node[right, twZincInk, font=\scriptsize] at (1.53,0.97) {Baseline Rust Gaussian-LR: $3.697 \times 10^{-7}$ ($1\times$)};
 
     % 3. Prior Lean: 1.50e-4 -> log10 = -3.8239 -> x = 3.1761*2.55 = 8.099
     \fill[twBlue!35, draw=twBlue, thin] (0,1.44) rectangle (8.099,1.80);
@@ -140,5 +150,5 @@ representing a $10{,}867\times$ leap over the Gaussian Lieb--Robinson baseline (
   \label{fig:ladder}
 \end{figure}
 
-In the context of spectral-gap stability theory~\cite{bachmann2012automorphic,frohlich2020lie,delvecchio2026boundary}, crossing $\lambda = 1/250$ in Rust and $\lambda = 1/500$ in completely elementary Lean~4 demonstrates that the quantitative gap between abstract stability theorems and concrete numerical bounds shrinks dramatically once open-chain boundary truncation, exact $\mathrm{SU}(2)$ commutator geometry, and telescoped preconditioning are combined. Yet the remaining span from $\lambda_* \approx 4.02 \times 10^{-3}$ to the Heisenberg point $\lambda = 1$ spans more than two orders of magnitude, motivating a precise diagnosis of the analytic barrier ahead.
+In the context of spectral-gap stability theory~\cite{bachmann2012automorphic,frohlich2020lie,delvecchio2026boundary}, crossing $\lambda = 1/250$ in Rust and $\lambda = 1/500$ in completely elementary Lean~4 demonstrates that the quantitative gap between abstract stability theorems and concrete numerical bounds shrinks dramatically once open-chain boundary truncation, exact $\mathrm{SU}(2)$ commutator geometry, and telescoped preconditioning are combined. Yet the remaining span from $\lambda_* = 4.01756 \times 10^{-3}$ to the Heisenberg point $\lambda = 1$ spans more than two orders of magnitude, motivating a precise diagnosis of the analytic barrier ahead.
 \FloatBarrier

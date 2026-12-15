@@ -12,7 +12,7 @@ On three consecutive spin-$1$ sites $\{0, 1, 2\}$, the projectors $P_0 = P^{(2)}
   = \sqrt{3}
   \approx 1.7320508,
 \end{equation}
-a $13.4\%$ contraction below the generic factor $2$, verified by exact dense diagonalization to error $4.44 \times 10^{-16}$.
+a $13.39\%$ contraction below the generic factor $2$, verified by exact dense diagonalization to error $4.45 \times 10^{-16}$.
 
 A natural temptation is to replace $2$ by $\sqrt{3}$ at every depth of the nested commutator expansion. Direct exact diagonalization on $L = 4$ and $L = 5$ chains shows why this fails at depth $k \ge 2$ for arbitrary local operators $X$:
 \begin{align}
@@ -21,7 +21,7 @@ A natural temptation is to replace $2$ by $\sqrt{3}$ at every depth of the neste
   \sup_{\substack{X \in \mathcal{A}_{\{0,1\}}^{\mathrm{SU}(2)} \\ \|X\| \le 1}}
   \|[h_1, X]\| &\ge 1.968999.
 \end{align}
-Because an $\mathrm{SU}(2)$-invariant operator $X$ supported on $\{0, 1\}$ can achieve $\|[h_1, X]\| = 1.9690$ (approaching the generic ceiling $2$), retaining the factor $2$ at depths $k \ge 2$ while sharpening only the first step $k = 1$ to $\sqrt{3}$ is both mathematically safe and essentially tight. Remarkably, this single-step reduction propagates cleanly through the entire integral Volterra series.
+Because an $\mathrm{SU}(2)$-invariant operator $X$ supported on $\{0, 1\}$ can achieve $\|[h_1, X]\| \ge 1.968999$ (approaching the generic ceiling $2$), retaining the factor $2$ at depths $k \ge 2$ while sharpening only the first step $k = 1$ to $\sqrt{3}$ is both mathematically safe and essentially tight. Remarkably, this single-step reduction propagates cleanly through the entire integral Volterra series.
 
 \begin{theorem}[Exact $\sqrt{3}$ First-Step Volterra Series and Decoupled Exterior Shift Counting]
 \label{thm:volterra}
@@ -60,7 +60,12 @@ Let $b \ge 1$, $T > 0$, and $H_{\mathrm{base}} = H_0 + D$ be a self-adjoint chai
 \end{theorem}
 
 \begin{proof}
-For part~(1), expand the Heisenberg evolution $e^{i t H_0} h_a e^{-i t H_0} = \sum_{k=0}^{\infty} \frac{(it)^k}{k!} \ad_{H_0}^k(h_a)$. Every path reaching distance $m \ge 1$ requires $k \ge m \ge 1$ commutators. Factoring out the innermost commutator $\ad_{H_0}(h_a) = [h_{a-1}, h_a] + [h_{a+1}, h_a]$ replaces the first-step norm factor $2$ by $\sqrt{3}$ while leaving all subsequent $k - 1$ commutator steps bounded by $2$, multiplying every $k \ge 1$ term by the exact factor $\sqrt{3}/2$. Integrating $(1 - t/T)(2t)^k / k!$ by parts on $[0, T]$ gives
+For part~(1), expand the bare Heisenberg evolution as the nested commutator series
+\begin{equation}
+  e^{i t H_0} h_a e^{-i t H_0}
+  = \sum_{k=0}^{\infty} \frac{(it)^k}{k!}\, \ad_{H_0}^k(h_a).
+\end{equation}
+Every path reaching distance $m \ge 1$ requires $k \ge m \ge 1$ commutators. Factoring out the innermost commutator $\ad_{H_0}(h_a) = [h_{a-1}, h_a] + [h_{a+1}, h_a]$ replaces the first-step norm factor $2$ by $\sqrt{3}$ while leaving all subsequent $k - 1$ commutator steps bounded by $2$, multiplying every $k \ge 1$ term by the exact factor $\sqrt{3}/2$. Integrating $(1 - t/T)(2t)^k / k!$ by parts on $[0, T]$ gives
 \begin{equation}
   \int_{0}^{T} \Bigl(1 - \frac{t}{T}\Bigr) \frac{(2t)^k}{k!}\, dt
   = \frac{1}{k!}\, 2^k \left(\frac{T^{k+1}}{k+1} - \frac{T^{k+1}}{k+2}\right)

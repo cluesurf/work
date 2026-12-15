@@ -1691,19 +1691,114 @@ lemma telescopedEfin_1stage_bounds {lam : ℝ} (hlam0 : 0 ≤ lam) (hlamHi : lam
   linarith only [h1, h2, h3, h4, h5, h6]
 
 -- [helper]
-lemma telescopedEtail_1stage_bounds {lam : ℝ} (hlam0 : 0 ≤ lam) (hlamHi : lam ≤ 3 / 2000) :
-    0 ≤ telescopedEtail lam (1 / 500) ∧ telescopedEtail lam (1 / 500) ≤ 71 / 10000000000 := by
+lemma telescopedEtail_1stage_t2 {lam q1a q2 : ℝ}
+    (hlam0 : 0 ≤ lam) (hlamHi : lam ≤ 3 / 2000)
+    (hQ1a0 : 0 ≤ q1a) (hQ1a : q1a ≤ 36 / 10000)
+    (hQ20 : 0 ≤ q2) (hQ2 : q2 ≤ 61 / 10000000) :
+    negBinomTail 1 2 q2 * (lam * (6663 / 10000 * Real.exp (8 * (1 / 500)) + 2514 / 10000 * Real.exp (9 * (1 / 500)))) +
+      negBinomTail 2 2 q2 * (lam * (1645 / 100000 * Real.exp (15 * (1 / 500)) + 778 / 100000 * Real.exp (16 * (1 / 500)))) +
+      negBinomTail 2 1 q2 * (lam ^ 2 * (2114 / 1000) * Real.exp (15 * (1 / 500)) +
+        1 / 2 * (lam ^ 2 * (2197 / 1000 * Real.exp (15 * (1 / 500)) + 1491 / 10000 * Real.exp (16 * (1 / 500))))) +
+      negBinomTail 2 1 q2 * (lam * (38 / 100000000 * Real.exp (15 * (1 / 500)) + 90 / 1000000 * Real.exp (16 * (1 / 500))) +
+        lam ^ 2 * (463 / 10000) * Real.exp (16 * (1 / 500)) +
+        lam * (2 * (2 / 3 * Real.exp (2 * (1 / 500))) +
+          2 * (6663 / 10000 * Real.exp (8 * (1 / 500)) + 2514 / 10000 * Real.exp (9 * (1 / 500)))) * q1a ^ 2) +
+      negBinomTail 3 1 q2 * (lam ^ 2 * (exactSdCommBound 15 (522 / 100000) 8 (1 / 2) (6663 / 10000) (1 / 500) +
+        exactSdCommBound 15 (522 / 100000) 9 (2514 / 10000) (2514 / 10000) (1 / 500) +
+        522 / 100000 * (22 * (82 / 100000) * Real.exp (22 * (1 / 500)) + 23 * (1524 / 100000) * Real.exp (23 * (1 / 500)) +
+          29 * (1645 / 100000) * Real.exp (29 * (1 / 500)) + 30 * (778 / 100000) * Real.exp (30 * (1 / 500))))) ≤
+      2 / 10000000000 := by
   have hE2 : Real.exp (2 * (1 / 500 : ℝ)) ≤ 1005 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
-  have hE7 : Real.exp (7 * (1 / 500 : ℝ)) ≤ 1015 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
   have hE8 : Real.exp (8 * (1 / 500 : ℝ)) ≤ 1017 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
   have hE9 : Real.exp (9 * (1 / 500 : ℝ)) ≤ 1019 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
-  have hE14 : Real.exp (14 * (1 / 500 : ℝ)) ≤ 1029 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
   have hE15 : Real.exp (15 * (1 / 500 : ℝ)) ≤ 1031 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
   have hE16 : Real.exp (16 * (1 / 500 : ℝ)) ≤ 1033 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
   have hE22 : Real.exp (22 * (1 / 500 : ℝ)) ≤ 1046 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
   have hE23 : Real.exp (23 * (1 / 500 : ℝ)) ≤ 1048 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
   have hE29 : Real.exp (29 * (1 / 500 : ℝ)) ≤ 1060 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
   have hE30 : Real.exp (30 * (1 / 500 : ℝ)) ≤ 1062 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
+  have hLamSq : lam ^ 2 ≤ (3 / 2000 : ℝ) ^ 2 := pow_le_pow_left₀ hlam0 hlamHi 2
+  have hSd1 := exactSdCommBound_mono_exp 15 8 (by omega) (522 / 100000) (1 / 2) (6663 / 10000) (1 / 500)
+    (1031 / 1000) (1046 / 1000) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hE15 (by simpa using hE22)
+  have hSd2 := exactSdCommBound_mono_exp 15 9 (by omega) (522 / 100000) (2514 / 10000) (2514 / 10000) (1 / 500)
+    (1031 / 1000) (1048 / 1000) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hE15 (by simpa using hE23)
+  have hSd1_0 := hSd1.1; have hSd2_0 := hSd2.1
+  have hSd1_u : exactSdCommBound 15 (522 / 100000) 8 (1 / 2) (6663 / 10000) (1 / 500) ≤ 106 / 1000 :=
+    hSd1.2.trans (by norm_num)
+  have hSd2_u : exactSdCommBound 15 (522 / 100000) 9 (2514 / 10000) (2514 / 10000) (1 / 500) ≤ 54 / 1000 :=
+    hSd2.2.trans (by norm_num)
+  have hNB_2 := negBinomTail_tight_bounds hQ20 (hQ2.trans (by norm_num))
+  have hQ2Sq : q2 ^ 2 ≤ (61 / 10000000 : ℝ) ^ 2 := pow_le_pow_left₀ hQ20 hQ2 2
+  have hQaSq : q1a ^ 2 ≤ (36 / 10000 : ℝ) ^ 2 := pow_le_pow_left₀ hQ1a0 hQ1a 2
+  have hNb2_12 : negBinomTail 1 2 q2 ≤ (31 / 10) * (61 / 10000000) ^ 2 := by
+    have := hNB_2.2.2.1.2; linarith only [this, hQ2Sq]
+  have hNb2_22 : negBinomTail 2 2 q2 ≤ (62 / 10) * (61 / 10000000) ^ 2 := by
+    have := hNB_2.2.2.2.1.2; linarith only [this, hQ2Sq]
+  have hNb2_21 : negBinomTail 2 1 q2 ≤ (31 / 10) * (61 / 10000000) := by
+    have := hNB_2.2.2.2.2.1.2; linarith only [this, hQ2]
+  have hNb2_31 : negBinomTail 3 1 q2 ≤ (42 / 10) * (61 / 10000000) := by
+    have := hNB_2.2.2.2.2.2.2; linarith only [this, hQ2]
+  have hA1 : negBinomTail 1 2 q2 * (lam * (6663 / 10000 * Real.exp (8 * (1 / 500)) + 2514 / 10000 * Real.exp (9 * (1 / 500)))) ≤
+      1 / 100000000000 :=
+    (mul_le_mul hNb2_12
+      (mul_le_mul hlamHi (by linarith only [hE8, hE9] : 6663 / 10000 * Real.exp (8 * (1 / 500)) + 2514 / 10000 * Real.exp (9 * (1 / 500)) ≤ 1)
+        (by positivity) (by norm_num)) (by positivity) (by norm_num)).trans (by norm_num)
+  have hA2 : negBinomTail 2 2 q2 * (lam * (1645 / 100000 * Real.exp (15 * (1 / 500)) + 778 / 100000 * Real.exp (16 * (1 / 500)))) ≤
+      1 / 100000000000 :=
+    (mul_le_mul hNb2_22
+      (mul_le_mul hlamHi (by linarith only [hE15, hE16] : 1645 / 100000 * Real.exp (15 * (1 / 500)) + 778 / 100000 * Real.exp (16 * (1 / 500)) ≤ 3 / 100)
+        (by positivity) (by norm_num)) (by positivity) (by norm_num)).trans (by norm_num)
+  have hA3 : negBinomTail 2 1 q2 * (lam ^ 2 * (2114 / 1000) * Real.exp (15 * (1 / 500)) +
+      1 / 2 * (lam ^ 2 * (2197 / 1000 * Real.exp (15 * (1 / 500)) + 1491 / 10000 * Real.exp (16 * (1 / 500))))) ≤
+      16 / 100000000000 := by
+    have hC : (2114 / 1000 : ℝ) * Real.exp (15 * (1 / 500)) +
+        1 / 2 * (2197 / 1000 * Real.exp (15 * (1 / 500)) + 1491 / 10000 * Real.exp (16 * (1 / 500))) ≤ 35 / 10 := by
+      linarith only [hE15, hE16]
+    have hIn : lam ^ 2 * (2114 / 1000) * Real.exp (15 * (1 / 500)) +
+        1 / 2 * (lam ^ 2 * (2197 / 1000 * Real.exp (15 * (1 / 500)) + 1491 / 10000 * Real.exp (16 * (1 / 500)))) ≤
+        (3 / 2000) ^ 2 * (35 / 10) := by
+      have hM := mul_le_mul hLamSq hC (by positivity) (by norm_num); linarith only [hM]
+    exact (mul_le_mul hNb2_21 hIn (by positivity) (by norm_num)).trans (by norm_num)
+  have hA4 : negBinomTail 2 1 q2 * (lam * (38 / 100000000 * Real.exp (15 * (1 / 500)) + 90 / 1000000 * Real.exp (16 * (1 / 500))) +
+      lam ^ 2 * (463 / 10000) * Real.exp (16 * (1 / 500)) +
+      lam * (2 * (2 / 3 * Real.exp (2 * (1 / 500))) +
+        2 * (6663 / 10000 * Real.exp (8 * (1 / 500)) + 2514 / 10000 * Real.exp (9 * (1 / 500)))) * q1a ^ 2) ≤
+      1 / 100000000000 := by
+    have hI1 : lam * (38 / 100000000 * Real.exp (15 * (1 / 500)) + 90 / 1000000 * Real.exp (16 * (1 / 500))) ≤ 15 / 100000000 :=
+      (mul_le_mul hlamHi (by linarith only [hE15, hE16] : (38 / 100000000 : ℝ) * Real.exp (15 * (1 / 500)) + 90 / 1000000 * Real.exp (16 * (1 / 500)) ≤ 1 / 10000)
+        (by positivity) (by norm_num)).trans (by norm_num)
+    have hI2 : lam ^ 2 * (463 / 10000) * Real.exp (16 * (1 / 500)) ≤ 12 / 100000000 := by
+      have hM := mul_le_mul hLamSq hE16 (le_of_lt (Real.exp_pos _)) (by norm_num); norm_num at hM ⊢; linarith only [hM]
+    have hI3 : lam * (2 * (2 / 3 * Real.exp (2 * (1 / 500))) +
+        2 * (6663 / 10000 * Real.exp (8 * (1 / 500)) + 2514 / 10000 * Real.exp (9 * (1 / 500)))) * q1a ^ 2 ≤ 7 / 100000000 := by
+      have hM1 := mul_le_mul hlamHi (by linarith only [hE2, hE8, hE9] :
+        2 * (2 / 3 * Real.exp (2 * (1 / 500))) + 2 * (6663 / 10000 * Real.exp (8 * (1 / 500)) + 2514 / 10000 * Real.exp (9 * (1 / 500))) ≤ 33 / 10)
+        (by positivity) (by norm_num)
+      exact (mul_le_mul hM1 hQaSq (by positivity) (by norm_num)).trans (by norm_num)
+    exact (mul_le_mul hNb2_21 (by linarith only [hI1, hI2, hI3] : _ ≤ (34 / 100000000 : ℝ))
+      (by positivity) (by norm_num)).trans (by norm_num)
+  have hA5 : negBinomTail 3 1 q2 * (lam ^ 2 * (exactSdCommBound 15 (522 / 100000) 8 (1 / 2) (6663 / 10000) (1 / 500) +
+      exactSdCommBound 15 (522 / 100000) 9 (2514 / 10000) (2514 / 10000) (1 / 500) +
+      522 / 100000 * (22 * (82 / 100000) * Real.exp (22 * (1 / 500)) + 23 * (1524 / 100000) * Real.exp (23 * (1 / 500)) +
+        29 * (1645 / 100000) * Real.exp (29 * (1 / 500)) + 30 * (778 / 100000) * Real.exp (30 * (1 / 500))))) ≤
+      1 / 100000000000 := by
+    have hIn : exactSdCommBound 15 (522 / 100000) 8 (1 / 2) (6663 / 10000) (1 / 500) +
+        exactSdCommBound 15 (522 / 100000) 9 (2514 / 10000) (2514 / 10000) (1 / 500) +
+        522 / 100000 * (22 * (82 / 100000) * Real.exp (22 * (1 / 500)) + 23 * (1524 / 100000) * Real.exp (23 * (1 / 500)) +
+          29 * (1645 / 100000) * Real.exp (29 * (1 / 500)) + 30 * (778 / 100000) * Real.exp (30 * (1 / 500))) ≤ 17 / 100 := by
+      linarith only [hSd1_u, hSd2_u, hE22, hE23, hE29, hE30]
+    exact (mul_le_mul hNb2_31
+      (mul_le_mul hLamSq hIn (by positivity) (by norm_num)) (by positivity) (by norm_num)).trans (by norm_num)
+  linarith only [hA1, hA2, hA3, hA4, hA5]
+
+-- [helper]
+lemma telescopedEtail_1stage_bounds {lam : ℝ} (hlam0 : 0 ≤ lam) (hlamHi : lam ≤ 3 / 2000) :
+    0 ≤ telescopedEtail lam (1 / 500) ∧ telescopedEtail lam (1 / 500) ≤ 71 / 10000000000 := by
+  have hE7 : Real.exp (7 * (1 / 500 : ℝ)) ≤ 1015 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
+  have hE14 : Real.exp (14 * (1 / 500 : ℝ)) ≤ 1029 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
+  have hE15 : Real.exp (15 * (1 / 500 : ℝ)) ≤ 1031 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
+  have hE22 : Real.exp (22 * (1 / 500 : ℝ)) ≤ 1046 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
+  have hE23 : Real.exp (23 * (1 / 500 : ℝ)) ≤ 1048 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
   have hT1_2 : Real.exp (2 * (1 / 500 + 3 / 200 : ℝ)) ≤ 1035 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
   have hT1_7 : Real.exp (7 * (1 / 500 + 3 / 200 : ℝ)) ≤ 1127 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
   have hT1_8 : Real.exp (8 * (1 / 500 + 3 / 200 : ℝ)) ≤ 1146 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
@@ -1725,10 +1820,6 @@ lemma telescopedEtail_1stage_bounds {lam : ℝ} (hlam0 : 0 ≤ lam) (hlamHi : la
   have hSd2 := exactSdCommBound_mono_exp 15 9 (by omega) (522 / 100000) (2514 / 10000) (2514 / 10000) (1 / 500)
     (1031 / 1000) (1048 / 1000) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hE15 (by simpa using hE23)
   have hSd1_0 := hSd1.1; have hSd2_0 := hSd2.1
-  have hSd1_u : exactSdCommBound 15 (522 / 100000) 8 (1 / 2) (6663 / 10000) (1 / 500) ≤ 106 / 1000 :=
-    hSd1.2.trans (by norm_num)
-  have hSd2_u : exactSdCommBound 15 (522 / 100000) 9 (2514 / 10000) (2514 / 10000) (1 / 500) ≤ 54 / 1000 :=
-    hSd2.2.trans (by norm_num)
   unfold telescopedEtail; dsimp only
   set r1b_ck := 2 * Real.exp (-(1 / 500 + 3 / 200 : ℝ)) * lam * (522 / 100000) *
       Real.exp (15 * (1 / 500 + 2 * (3 / 200))) / (3 / 200)
@@ -1857,81 +1948,7 @@ lemma telescopedEtail_1stage_bounds {lam : ℝ} (hlam0 : 0 ≤ lam) (hlamHi : la
         (mul_le_mul hNb21 (by linarith only [hW2t1, hW3t1] : _ ≤ (638 / 100000000 : ℝ))
           (by positivity) (by norm_num)).trans (by norm_num)
       rw [div_le_iff₀ (by linarith only [hD2])]; linarith only [hPart1, hPart2, hD2]
-    have hT2 : negBinomTail 1 2 q2 * (lam * (6663 / 10000 * Real.exp (8 * (1 / 500)) + 2514 / 10000 * Real.exp (9 * (1 / 500)))) +
-        negBinomTail 2 2 q2 * (lam * (1645 / 100000 * Real.exp (15 * (1 / 500)) + 778 / 100000 * Real.exp (16 * (1 / 500)))) +
-        negBinomTail 2 1 q2 * (lam ^ 2 * (2114 / 1000) * Real.exp (15 * (1 / 500)) +
-          1 / 2 * (lam ^ 2 * (2197 / 1000 * Real.exp (15 * (1 / 500)) + 1491 / 10000 * Real.exp (16 * (1 / 500))))) +
-        negBinomTail 2 1 q2 * (lam * (38 / 100000000 * Real.exp (15 * (1 / 500)) + 90 / 1000000 * Real.exp (16 * (1 / 500))) +
-          lam ^ 2 * (463 / 10000) * Real.exp (16 * (1 / 500)) +
-          lam * (2 * (2 / 3 * Real.exp (2 * (1 / 500))) +
-            2 * (6663 / 10000 * Real.exp (8 * (1 / 500)) + 2514 / 10000 * Real.exp (9 * (1 / 500)))) * q1a ^ 2) +
-        negBinomTail 3 1 q2 * (lam ^ 2 * (exactSdCommBound 15 (522 / 100000) 8 (1 / 2) (6663 / 10000) (1 / 500) +
-          exactSdCommBound 15 (522 / 100000) 9 (2514 / 10000) (2514 / 10000) (1 / 500) +
-          522 / 100000 * (22 * (82 / 100000) * Real.exp (22 * (1 / 500)) + 23 * (1524 / 100000) * Real.exp (23 * (1 / 500)) +
-            29 * (1645 / 100000) * Real.exp (29 * (1 / 500)) + 30 * (778 / 100000) * Real.exp (30 * (1 / 500))))) ≤
-        2 / 10000000000 := by
-      have hQ2Sq : q2 ^ 2 ≤ (61 / 10000000 : ℝ) ^ 2 := pow_le_pow_left₀ (by positivity) hQ2 2
-      have hQaSq : q1a ^ 2 ≤ (36 / 10000 : ℝ) ^ 2 := pow_le_pow_left₀ (by positivity) hQ1a 2
-      have hNb2_12 : negBinomTail 1 2 q2 ≤ (31 / 10) * (61 / 10000000) ^ 2 := by
-        have := hNB_2.2.2.1.2; linarith only [this, hQ2Sq]
-      have hNb2_22 : negBinomTail 2 2 q2 ≤ (62 / 10) * (61 / 10000000) ^ 2 := by
-        have := hNB_2.2.2.2.1.2; linarith only [this, hQ2Sq]
-      have hNb2_21 : negBinomTail 2 1 q2 ≤ (31 / 10) * (61 / 10000000) := by
-        have := hNB_2.2.2.2.2.1.2; linarith only [this, hQ2]
-      have hNb2_31 : negBinomTail 3 1 q2 ≤ (42 / 10) * (61 / 10000000) := by
-        have := hNB_2.2.2.2.2.2.2; linarith only [this, hQ2]
-      have hA1 : negBinomTail 1 2 q2 * (lam * (6663 / 10000 * Real.exp (8 * (1 / 500)) + 2514 / 10000 * Real.exp (9 * (1 / 500)))) ≤
-          1 / 100000000000 :=
-        (mul_le_mul hNb2_12
-          (mul_le_mul hlamHi (by linarith only [hE8, hE9] : 6663 / 10000 * Real.exp (8 * (1 / 500)) + 2514 / 10000 * Real.exp (9 * (1 / 500)) ≤ 1)
-            (by positivity) (by norm_num)) (by positivity) (by norm_num)).trans (by norm_num)
-      have hA2 : negBinomTail 2 2 q2 * (lam * (1645 / 100000 * Real.exp (15 * (1 / 500)) + 778 / 100000 * Real.exp (16 * (1 / 500)))) ≤
-          1 / 100000000000 :=
-        (mul_le_mul hNb2_22
-          (mul_le_mul hlamHi (by linarith only [hE15, hE16] : 1645 / 100000 * Real.exp (15 * (1 / 500)) + 778 / 100000 * Real.exp (16 * (1 / 500)) ≤ 3 / 100)
-            (by positivity) (by norm_num)) (by positivity) (by norm_num)).trans (by norm_num)
-      have hA3 : negBinomTail 2 1 q2 * (lam ^ 2 * (2114 / 1000) * Real.exp (15 * (1 / 500)) +
-          1 / 2 * (lam ^ 2 * (2197 / 1000 * Real.exp (15 * (1 / 500)) + 1491 / 10000 * Real.exp (16 * (1 / 500))))) ≤
-          16 / 100000000000 := by
-        have hC : (2114 / 1000 : ℝ) * Real.exp (15 * (1 / 500)) +
-            1 / 2 * (2197 / 1000 * Real.exp (15 * (1 / 500)) + 1491 / 10000 * Real.exp (16 * (1 / 500))) ≤ 35 / 10 := by
-          linarith only [hE15, hE16]
-        have hIn : lam ^ 2 * (2114 / 1000) * Real.exp (15 * (1 / 500)) +
-            1 / 2 * (lam ^ 2 * (2197 / 1000 * Real.exp (15 * (1 / 500)) + 1491 / 10000 * Real.exp (16 * (1 / 500)))) ≤
-            (3 / 2000) ^ 2 * (35 / 10) := by
-          have hM := mul_le_mul hLamSq hC (by positivity) (by norm_num); linarith only [hM]
-        exact (mul_le_mul hNb2_21 hIn (by positivity) (by norm_num)).trans (by norm_num)
-      have hA4 : negBinomTail 2 1 q2 * (lam * (38 / 100000000 * Real.exp (15 * (1 / 500)) + 90 / 1000000 * Real.exp (16 * (1 / 500))) +
-          lam ^ 2 * (463 / 10000) * Real.exp (16 * (1 / 500)) +
-          lam * (2 * (2 / 3 * Real.exp (2 * (1 / 500))) +
-            2 * (6663 / 10000 * Real.exp (8 * (1 / 500)) + 2514 / 10000 * Real.exp (9 * (1 / 500)))) * q1a ^ 2) ≤
-          1 / 100000000000 := by
-        have hI1 : lam * (38 / 100000000 * Real.exp (15 * (1 / 500)) + 90 / 1000000 * Real.exp (16 * (1 / 500))) ≤ 15 / 100000000 :=
-          (mul_le_mul hlamHi (by linarith only [hE15, hE16] : (38 / 100000000 : ℝ) * Real.exp (15 * (1 / 500)) + 90 / 1000000 * Real.exp (16 * (1 / 500)) ≤ 1 / 10000)
-            (by positivity) (by norm_num)).trans (by norm_num)
-        have hI2 : lam ^ 2 * (463 / 10000) * Real.exp (16 * (1 / 500)) ≤ 12 / 100000000 := by
-          have hM := mul_le_mul hLamSq hE16 (le_of_lt (Real.exp_pos _)) (by norm_num); norm_num at hM ⊢; linarith only [hM]
-        have hI3 : lam * (2 * (2 / 3 * Real.exp (2 * (1 / 500))) +
-            2 * (6663 / 10000 * Real.exp (8 * (1 / 500)) + 2514 / 10000 * Real.exp (9 * (1 / 500)))) * q1a ^ 2 ≤ 7 / 100000000 := by
-          have hM1 := mul_le_mul hlamHi (by linarith only [hE2, hE8, hE9] :
-            2 * (2 / 3 * Real.exp (2 * (1 / 500))) + 2 * (6663 / 10000 * Real.exp (8 * (1 / 500)) + 2514 / 10000 * Real.exp (9 * (1 / 500))) ≤ 33 / 10)
-            (by positivity) (by norm_num)
-          exact (mul_le_mul hM1 hQaSq (by positivity) (by norm_num)).trans (by norm_num)
-        exact (mul_le_mul hNb2_21 (by linarith only [hI1, hI2, hI3] : _ ≤ (34 / 100000000 : ℝ))
-          (by positivity) (by norm_num)).trans (by norm_num)
-      have hA5 : negBinomTail 3 1 q2 * (lam ^ 2 * (exactSdCommBound 15 (522 / 100000) 8 (1 / 2) (6663 / 10000) (1 / 500) +
-          exactSdCommBound 15 (522 / 100000) 9 (2514 / 10000) (2514 / 10000) (1 / 500) +
-          522 / 100000 * (22 * (82 / 100000) * Real.exp (22 * (1 / 500)) + 23 * (1524 / 100000) * Real.exp (23 * (1 / 500)) +
-            29 * (1645 / 100000) * Real.exp (29 * (1 / 500)) + 30 * (778 / 100000) * Real.exp (30 * (1 / 500))))) ≤
-          1 / 100000000000 := by
-        have hIn : exactSdCommBound 15 (522 / 100000) 8 (1 / 2) (6663 / 10000) (1 / 500) +
-            exactSdCommBound 15 (522 / 100000) 9 (2514 / 10000) (2514 / 10000) (1 / 500) +
-            522 / 100000 * (22 * (82 / 100000) * Real.exp (22 * (1 / 500)) + 23 * (1524 / 100000) * Real.exp (23 * (1 / 500)) +
-              29 * (1645 / 100000) * Real.exp (29 * (1 / 500)) + 30 * (778 / 100000) * Real.exp (30 * (1 / 500))) ≤ 17 / 100 := by
-          linarith only [hSd1_u, hSd2_u, hE22, hE23, hE29, hE30]
-        exact (mul_le_mul hNb2_31
-          (mul_le_mul hLamSq hIn (by positivity) (by norm_num)) (by positivity) (by norm_num)).trans (by norm_num)
-      linarith only [hA1, hA2, hA3, hA4, hA5]
+    have hT2 := telescopedEtail_1stage_t2 hlam0 hlamHi (by positivity) hQ1a (by positivity) hQ2
     linarith only [hT4a, hT1b, hT2]
 
 /-- Separate `r = 14` and `r = 15` diagonal weights (`blockW14 + blockW15Only = blockW15`). -/
@@ -2750,22 +2767,22 @@ lemma telescopedEfin_2stage_kpre_bounds {lam : ℝ} (hlam0 : 0 ≤ lam) (hlamHi 
   have hLamCub : lam ^ 3 ≤ (1 / 500 : ℝ) ^ 3 := pow_le_pow_left₀ hlam0 hlamHi 3
   unfold telescopedEfin; dsimp only
   refine ⟨by positivity, ?_⟩
-  have h1 : lam * (38 / 100000000 * Real.exp (15 * (1 / 200)) + 90 / 1000000 * Real.exp (16 * (1 / 200))) ≤ 196 / 1000000000 := by
-    have hIn : (38 / 100000000 : ℝ) * Real.exp (15 * (1 / 200)) + 90 / 1000000 * Real.exp (16 * (1 / 200)) ≤ 98 / 1000000 := by
+  have h1 : lam * (38 / 100000000 * Real.exp (15 * (1 / 200)) + 90 / 1000000 * Real.exp (16 * (1 / 200))) ≤ 19582 / 100000000000 := by
+    have hIn : (38 / 100000000 : ℝ) * Real.exp (15 * (1 / 200)) + 90 / 1000000 * Real.exp (16 * (1 / 200)) ≤ 9791 / 100000000 := by
       linarith only [hE15, hE16]
     have hM := mul_le_mul hlamHi hIn (by positivity) (by norm_num); norm_num at hM ⊢; linarith only [hM]
-  have h2 : lam ^ 2 * (28 / 1000000 * Real.exp (15 * (1 / 200)) + 3234 / 1000000 * Real.exp (16 * (1 / 200))) ≤ 15 / 1000000000 := by
-    have hIn : (28 / 1000000 : ℝ) * Real.exp (15 * (1 / 200)) + 3234 / 1000000 * Real.exp (16 * (1 / 200)) ≤ 36 / 10000 := by
+  have h2 : lam ^ 2 * (28 / 1000000 * Real.exp (15 * (1 / 200)) + 3234 / 1000000 * Real.exp (16 * (1 / 200))) ≤ 1416 / 100000000000 := by
+    have hIn : (28 / 1000000 : ℝ) * Real.exp (15 * (1 / 200)) + 3234 / 1000000 * Real.exp (16 * (1 / 200)) ≤ 354 / 100000 := by
       linarith only [hE15, hE16]
     have hM := mul_le_mul hLamSq hIn (by positivity) (by norm_num); norm_num at hM ⊢; linarith only [hM]
-  have h3 : lam ^ 2 * (463 / 10000) * Real.exp (16 * (1 / 200)) ≤ 201 / 1000000000 := by
+  have h3 : lam ^ 2 * (463 / 10000) * Real.exp (16 * (1 / 200)) ≤ 2007 / 10000000000 := by
     have hM := mul_le_mul hLamSq hE16 (le_of_lt (Real.exp_pos _)) (by norm_num); norm_num at hM ⊢; linarith only [hM]
   have h4 : lam ^ 2 * (exactSdCommBound 15 (522 / 100000) 8 (1 / 2) (6663 / 10000) (1 / 200) +
       exactSdCommBound 15 (522 / 100000) 9 (2514 / 10000) (2514 / 10000) (1 / 200)) +
       lam ^ 2 * (522 / 100000) *
         (22 * (82 / 100000) * Real.exp (22 * (1 / 200)) + 23 * (1524 / 100000) * Real.exp (23 * (1 / 200)) +
           29 * (1645 / 100000) * Real.exp (29 * (1 / 200)) + 30 * (778 / 100000) * Real.exp (30 * (1 / 200))) ≤
-      701 / 1000000000 := by
+      7008 / 10000000000 := by
     have hIn : exactSdCommBound 15 (522 / 100000) 8 (1 / 2) (6663 / 10000) (1 / 200) +
         exactSdCommBound 15 (522 / 100000) 9 (2514 / 10000) (2514 / 10000) (1 / 200) +
         (522 / 100000) *
@@ -2775,7 +2792,7 @@ lemma telescopedEfin_2stage_kpre_bounds {lam : ℝ} (hlam0 : 0 ≤ lam) (hlamHi 
     have hM := mul_le_mul hLamSq hIn (by positivity) (by norm_num); norm_num at hM ⊢; linarith only [hM]
   have h5 : lam * (2 * (2 / 3 * Real.exp (2 * (1 / 200))) +
       2 * (6663 / 10000 * Real.exp (8 * (1 / 200)) + 2514 / 10000 * Real.exp (9 * (1 / 200)))) *
-      (2 * lam * (1655 / 10000) * 7 * Real.exp (7 * (1 / 200))) ^ 2 ≤ 151 / 1000000000 := by
+      (2 * lam * (1655 / 10000) * 7 * Real.exp (7 * (1 / 200))) ^ 2 ≤ 1502 / 10000000000 := by
     have hA : 2 * (2 / 3 * Real.exp (2 * (1 / 200))) +
         2 * (6663 / 10000 * Real.exp (8 * (1 / 200)) + 2514 / 10000 * Real.exp (9 * (1 / 200))) ≤ 326 / 100 := by
       linarith only [hE2, hE8, hE9]
@@ -2793,7 +2810,7 @@ lemma telescopedEfin_2stage_kpre_bounds {lam : ℝ} (hlam0 : 0 ≤ lam) (hlamHi 
   have h6 : lam ^ 3 * (exactSdCommBound 15 (931 / 10000) 8 (1 / 2) (6663 / 10000) (1 / 200) +
       exactSdCommBound 15 (931 / 10000) 9 (2514 / 10000) (2514 / 10000) (1 / 200) +
       exactSdCommBound 15 (931 / 10000) 15 (1645 / 100000) (1645 / 100000) (1 / 200) +
-      exactSdCommBound 15 (931 / 10000) 16 (778 / 100000) (778 / 100000) (1 / 200)) ≤ 26 / 1000000000 := by
+      exactSdCommBound 15 (931 / 10000) 16 (778 / 100000) (778 / 100000) (1 / 200)) ≤ 253 / 10000000000 := by
     have hIn : exactSdCommBound 15 (931 / 10000) 8 (1 / 2) (6663 / 10000) (1 / 200) +
         exactSdCommBound 15 (931 / 10000) 9 (2514 / 10000) (2514 / 10000) (1 / 200) +
         exactSdCommBound 15 (931 / 10000) 15 (1645 / 100000) (1645 / 100000) (1 / 200) +
@@ -2839,22 +2856,22 @@ lemma telescopedEfin_2stage_k1_bounds {lam : ℝ} (hlam0 : 0 ≤ lam) (hlamHi : 
   have hLamCub : lam ^ 3 ≤ (1 / 500 : ℝ) ^ 3 := pow_le_pow_left₀ hlam0 hlamHi 3
   unfold telescopedEfin; dsimp only
   refine ⟨by positivity, ?_⟩
-  have h1 : lam * (38 / 100000000 * Real.exp (15 * (1 / 625)) + 90 / 1000000 * Real.exp (16 * (1 / 625))) ≤ 186 / 1000000000 := by
-    have hIn : (38 / 100000000 : ℝ) * Real.exp (15 * (1 / 625)) + 90 / 1000000 * Real.exp (16 * (1 / 625)) ≤ 93 / 1000000 := by
+  have h1 : lam * (38 / 100000000 * Real.exp (15 * (1 / 625)) + 90 / 1000000 * Real.exp (16 * (1 / 625))) ≤ 18546 / 100000000000 := by
+    have hIn : (38 / 100000000 : ℝ) * Real.exp (15 * (1 / 625)) + 90 / 1000000 * Real.exp (16 * (1 / 625)) ≤ 9273 / 100000000 := by
       linarith only [hE15, hE16]
     have hM := mul_le_mul hlamHi hIn (by positivity) (by norm_num); norm_num at hM ⊢; linarith only [hM]
-  have h2 : lam ^ 2 * (28 / 1000000 * Real.exp (15 * (1 / 625)) + 3234 / 1000000 * Real.exp (16 * (1 / 625))) ≤ 14 / 1000000000 := by
-    have hIn : (28 / 1000000 : ℝ) * Real.exp (15 * (1 / 625)) + 3234 / 1000000 * Real.exp (16 * (1 / 625)) ≤ 34 / 10000 := by
+  have h2 : lam ^ 2 * (28 / 1000000 * Real.exp (15 * (1 / 625)) + 3234 / 1000000 * Real.exp (16 * (1 / 625))) ≤ 134 / 10000000000 := by
+    have hIn : (28 / 1000000 : ℝ) * Real.exp (15 * (1 / 625)) + 3234 / 1000000 * Real.exp (16 * (1 / 625)) ≤ 335 / 100000 := by
       linarith only [hE15, hE16]
     have hM := mul_le_mul hLamSq hIn (by positivity) (by norm_num); norm_num at hM ⊢; linarith only [hM]
-  have h3 : lam ^ 2 * (463 / 10000) * Real.exp (16 * (1 / 625)) ≤ 191 / 1000000000 := by
+  have h3 : lam ^ 2 * (463 / 10000) * Real.exp (16 * (1 / 625)) ≤ 1901 / 10000000000 := by
     have hM := mul_le_mul hLamSq hE16 (le_of_lt (Real.exp_pos _)) (by norm_num); norm_num at hM ⊢; linarith only [hM]
   have h4 : lam ^ 2 * (exactSdCommBound 15 (522 / 100000) 8 (1 / 2) (6663 / 10000) (1 / 625) +
       exactSdCommBound 15 (522 / 100000) 9 (2514 / 10000) (2514 / 10000) (1 / 625)) +
       lam ^ 2 * (522 / 100000) *
         (22 * (82 / 100000) * Real.exp (22 * (1 / 625)) + 23 * (1524 / 100000) * Real.exp (23 * (1 / 625)) +
           29 * (1645 / 100000) * Real.exp (29 * (1 / 625)) + 30 * (778 / 100000) * Real.exp (30 * (1 / 625))) ≤
-      653 / 1000000000 := by
+      6528 / 10000000000 := by
     have hIn : exactSdCommBound 15 (522 / 100000) 8 (1 / 2) (6663 / 10000) (1 / 625) +
         exactSdCommBound 15 (522 / 100000) 9 (2514 / 10000) (2514 / 10000) (1 / 625) +
         (522 / 100000) *
@@ -2864,7 +2881,7 @@ lemma telescopedEfin_2stage_k1_bounds {lam : ℝ} (hlam0 : 0 ≤ lam) (hlamHi : 
     have hM := mul_le_mul hLamSq hIn (by positivity) (by norm_num); norm_num at hM ⊢; linarith only [hM]
   have h5 : lam * (2 * (2 / 3 * Real.exp (2 * (1 / 625))) +
       2 * (6663 / 10000 * Real.exp (8 * (1 / 625)) + 2514 / 10000 * Real.exp (9 * (1 / 625)))) *
-      (2 * lam * (1655 / 10000) * 7 * Real.exp (7 * (1 / 625))) ^ 2 ≤ 141 / 1000000000 := by
+      (2 * lam * (1655 / 10000) * 7 * Real.exp (7 * (1 / 625))) ^ 2 ≤ 1406 / 10000000000 := by
     have hA : 2 * (2 / 3 * Real.exp (2 * (1 / 625))) +
         2 * (6663 / 10000 * Real.exp (8 * (1 / 625)) + 2514 / 10000 * Real.exp (9 * (1 / 625))) ≤ 320 / 100 := by
       linarith only [hE2, hE8, hE9]
@@ -2882,7 +2899,7 @@ lemma telescopedEfin_2stage_k1_bounds {lam : ℝ} (hlam0 : 0 ≤ lam) (hlamHi : 
   have h6 : lam ^ 3 * (exactSdCommBound 15 (931 / 10000) 8 (1 / 2) (6663 / 10000) (1 / 625) +
       exactSdCommBound 15 (931 / 10000) 9 (2514 / 10000) (2514 / 10000) (1 / 625) +
       exactSdCommBound 15 (931 / 10000) 15 (1645 / 100000) (1645 / 100000) (1 / 625) +
-      exactSdCommBound 15 (931 / 10000) 16 (778 / 100000) (778 / 100000) (1 / 625)) ≤ 24 / 1000000000 := by
+      exactSdCommBound 15 (931 / 10000) 16 (778 / 100000) (778 / 100000) (1 / 625)) ≤ 236 / 10000000000 := by
     have hIn : exactSdCommBound 15 (931 / 10000) 8 (1 / 2) (6663 / 10000) (1 / 625) +
         exactSdCommBound 15 (931 / 10000) 9 (2514 / 10000) (2514 / 10000) (1 / 625) +
         exactSdCommBound 15 (931 / 10000) 15 (1645 / 100000) (1645 / 100000) (1 / 625) +
@@ -2892,19 +2909,95 @@ lemma telescopedEfin_2stage_k1_bounds {lam : ℝ} (hlam0 : 0 ≤ lam) (hlamHi : 
   linarith only [h1, h2, h3, h4, h5, h6]
 
 -- [helper]
-lemma telescopedEtail_2stage_kpre_bounds {lam : ℝ} (hlam0 : 0 ≤ lam) (hlamHi : lam ≤ 1 / 500) :
-    0 ≤ telescopedEtail lam (1 / 200) ∧ telescopedEtail lam (1 / 200) ≤ 20 / 1000000000 := by
+lemma telescopedEtail_2stage_kpre_t2 {lam q1a q2 : ℝ}
+    (hlam0 : 0 ≤ lam) (hlamHi : lam ≤ 1 / 500)
+    (hQ1a0 : 0 ≤ q1a) (hQ1a : q1a ≤ 49 / 10000)
+    (hQ20 : 0 ≤ q2) (hQ2 : q2 ≤ 115 / 10000000) :
+    negBinomTail 1 2 q2 * (lam * (6663 / 10000 * Real.exp (8 * (1 / 200)) + 2514 / 10000 * Real.exp (9 * (1 / 200)))) +
+      negBinomTail 2 2 q2 * (lam * (1645 / 100000 * Real.exp (15 * (1 / 200)) + 778 / 100000 * Real.exp (16 * (1 / 200)))) +
+      negBinomTail 2 1 q2 * (lam ^ 2 * (2114 / 1000) * Real.exp (15 * (1 / 200)) +
+        1 / 2 * (lam ^ 2 * (2197 / 1000 * Real.exp (15 * (1 / 200)) + 1491 / 10000 * Real.exp (16 * (1 / 200))))) +
+      negBinomTail 2 1 q2 * (lam * (38 / 100000000 * Real.exp (15 * (1 / 200)) + 90 / 1000000 * Real.exp (16 * (1 / 200))) +
+        lam ^ 2 * (463 / 10000) * Real.exp (16 * (1 / 200)) +
+        lam * (2 * (2 / 3 * Real.exp (2 * (1 / 200))) +
+          2 * (6663 / 10000 * Real.exp (8 * (1 / 200)) + 2514 / 10000 * Real.exp (9 * (1 / 200)))) * q1a ^ 2) +
+      negBinomTail 3 1 q2 * (lam ^ 2 * (exactSdCommBound 15 (522 / 100000) 8 (1 / 2) (6663 / 10000) (1 / 200) +
+        exactSdCommBound 15 (522 / 100000) 9 (2514 / 10000) (2514 / 10000) (1 / 200) +
+        522 / 100000 * (22 * (82 / 100000) * Real.exp (22 * (1 / 200)) + 23 * (1524 / 100000) * Real.exp (23 * (1 / 200)) +
+          29 * (1645 / 100000) * Real.exp (29 * (1 / 200)) + 30 * (778 / 100000) * Real.exp (30 * (1 / 200))))) ≤
+      1 / 1000000000 := by
   have hE2 : Real.exp (2 * (1 / 200 : ℝ)) ≤ 1011 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
-  have hE7 : Real.exp (7 * (1 / 200 : ℝ)) ≤ 1036 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
   have hE8 : Real.exp (8 * (1 / 200 : ℝ)) ≤ 1041 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
   have hE9 : Real.exp (9 * (1 / 200 : ℝ)) ≤ 1047 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
-  have hE14 : Real.exp (14 * (1 / 200 : ℝ)) ≤ 1073 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
   have hE15 : Real.exp (15 * (1 / 200 : ℝ)) ≤ 1078 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
   have hE16 : Real.exp (16 * (1 / 200 : ℝ)) ≤ 1084 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
   have hE22 : Real.exp (22 * (1 / 200 : ℝ)) ≤ 1117 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
   have hE23 : Real.exp (23 * (1 / 200 : ℝ)) ≤ 1122 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
   have hE29 : Real.exp (29 * (1 / 200 : ℝ)) ≤ 1157 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
   have hE30 : Real.exp (30 * (1 / 200 : ℝ)) ≤ 1162 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
+  have hLamSq : lam ^ 2 ≤ (1 / 500 : ℝ) ^ 2 := pow_le_pow_left₀ hlam0 hlamHi 2
+  have hSd1 := exactSdCommBound_mono_exp 15 8 (by omega) (522 / 100000) (1 / 2) (6663 / 10000) (1 / 200)
+    (1078 / 1000) (1117 / 1000) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hE15 (by simpa using hE22)
+  have hSd2 := exactSdCommBound_mono_exp 15 9 (by omega) (522 / 100000) (2514 / 10000) (2514 / 10000) (1 / 200)
+    (1078 / 1000) (1122 / 1000) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hE15 (by simpa using hE23)
+  have hSd1_0 := hSd1.1; have hSd2_0 := hSd2.1
+  have hSd1_u : exactSdCommBound 15 (522 / 100000) 8 (1 / 2) (6663 / 10000) (1 / 200) ≤ 112 / 1000 := hSd1.2.trans (by norm_num)
+  have hSd2_u : exactSdCommBound 15 (522 / 100000) 9 (2514 / 10000) (2514 / 10000) (1 / 200) ≤ 58 / 1000 := hSd2.2.trans (by norm_num)
+  have hNB_2 := negBinomTail_tight_bounds hQ20 (hQ2.trans (by norm_num))
+  have hQ2Sq : q2 ^ 2 ≤ (115 / 10000000 : ℝ) ^ 2 := pow_le_pow_left₀ hQ20 hQ2 2
+  have hQaSq : q1a ^ 2 ≤ (49 / 10000 : ℝ) ^ 2 := pow_le_pow_left₀ hQ1a0 hQ1a 2
+  have hNb2_12 : negBinomTail 1 2 q2 ≤ (31 / 10) * (115 / 10000000) ^ 2 := by have := hNB_2.2.2.1.2; linarith only [this, hQ2Sq]
+  have hNb2_22 : negBinomTail 2 2 q2 ≤ (62 / 10) * (115 / 10000000) ^ 2 := by have := hNB_2.2.2.2.1.2; linarith only [this, hQ2Sq]
+  have hNb2_21 : negBinomTail 2 1 q2 ≤ (31 / 10) * (115 / 10000000) := by have := hNB_2.2.2.2.2.1.2; linarith only [this, hQ2]
+  have hNb2_31 : negBinomTail 3 1 q2 ≤ (42 / 10) * (115 / 10000000) := by have := hNB_2.2.2.2.2.2.2; linarith only [this, hQ2]
+  have hA1 : negBinomTail 1 2 q2 * (lam * (6663 / 10000 * Real.exp (8 * (1 / 200)) + 2514 / 10000 * Real.exp (9 * (1 / 200)))) ≤ 1 / 10000000000 :=
+    (mul_le_mul hNb2_12 (mul_le_mul hlamHi (by linarith only [hE8, hE9] : 6663 / 10000 * Real.exp (8 * (1 / 200)) + 2514 / 10000 * Real.exp (9 * (1 / 200)) ≤ 1) (by positivity) (by norm_num)) (by positivity) (by norm_num)).trans (by norm_num)
+  have hA2 : negBinomTail 2 2 q2 * (lam * (1645 / 100000 * Real.exp (15 * (1 / 200)) + 778 / 100000 * Real.exp (16 * (1 / 200)))) ≤ 1 / 10000000000 :=
+    (mul_le_mul hNb2_22 (mul_le_mul hlamHi (by linarith only [hE15, hE16] : 1645 / 100000 * Real.exp (15 * (1 / 200)) + 778 / 100000 * Real.exp (16 * (1 / 200)) ≤ 3 / 100) (by positivity) (by norm_num)) (by positivity) (by norm_num)).trans (by norm_num)
+  have hA3 : negBinomTail 2 1 q2 * (lam ^ 2 * (2114 / 1000) * Real.exp (15 * (1 / 200)) +
+      1 / 2 * (lam ^ 2 * (2197 / 1000 * Real.exp (15 * (1 / 200)) + 1491 / 10000 * Real.exp (16 * (1 / 200))))) ≤ 6 / 10000000000 := by
+    have hC : (2114 / 1000 : ℝ) * Real.exp (15 * (1 / 200)) +
+        1 / 2 * (2197 / 1000 * Real.exp (15 * (1 / 200)) + 1491 / 10000 * Real.exp (16 * (1 / 200))) ≤ 37 / 10 := by linarith only [hE15, hE16]
+    have hIn : lam ^ 2 * (2114 / 1000) * Real.exp (15 * (1 / 200)) +
+        1 / 2 * (lam ^ 2 * (2197 / 1000 * Real.exp (15 * (1 / 200)) + 1491 / 10000 * Real.exp (16 * (1 / 200)))) ≤ (1 / 500) ^ 2 * (37 / 10) := by
+      have hM := mul_le_mul hLamSq hC (by positivity) (by norm_num); linarith only [hM]
+    exact (mul_le_mul hNb2_21 hIn (by positivity) (by norm_num)).trans (by norm_num)
+  have hA4 : negBinomTail 2 1 q2 * (lam * (38 / 100000000 * Real.exp (15 * (1 / 200)) + 90 / 1000000 * Real.exp (16 * (1 / 200))) +
+      lam ^ 2 * (463 / 10000) * Real.exp (16 * (1 / 200)) +
+      lam * (2 * (2 / 3 * Real.exp (2 * (1 / 200))) +
+        2 * (6663 / 10000 * Real.exp (8 * (1 / 200)) + 2514 / 10000 * Real.exp (9 * (1 / 200)))) * q1a ^ 2) ≤ 1 / 10000000000 := by
+    have hI1 : lam * (38 / 100000000 * Real.exp (15 * (1 / 200)) + 90 / 1000000 * Real.exp (16 * (1 / 200))) ≤ 20 / 100000000 :=
+      (mul_le_mul hlamHi (by linarith only [hE15, hE16] : (38 / 100000000 : ℝ) * Real.exp (15 * (1 / 200)) + 90 / 1000000 * Real.exp (16 * (1 / 200)) ≤ 1 / 10000) (by positivity) (by norm_num)).trans (by norm_num)
+    have hI2 : lam ^ 2 * (463 / 10000) * Real.exp (16 * (1 / 200)) ≤ 21 / 100000000 := by
+      have hM := mul_le_mul hLamSq hE16 (le_of_lt (Real.exp_pos _)) (by norm_num); norm_num at hM ⊢; linarith only [hM]
+    have hI3 : lam * (2 * (2 / 3 * Real.exp (2 * (1 / 200))) +
+        2 * (6663 / 10000 * Real.exp (8 * (1 / 200)) + 2514 / 10000 * Real.exp (9 * (1 / 200)))) * q1a ^ 2 ≤ 16 / 100000000 := by
+      have hM1 := mul_le_mul hlamHi (by linarith only [hE2, hE8, hE9] :
+        2 * (2 / 3 * Real.exp (2 * (1 / 200))) +
+          2 * (6663 / 10000 * Real.exp (8 * (1 / 200)) + 2514 / 10000 * Real.exp (9 * (1 / 200))) ≤ 33 / 10)
+        (by positivity) (by norm_num)
+      exact (mul_le_mul hM1 hQaSq (by positivity) (by norm_num)).trans (by norm_num)
+    exact (mul_le_mul hNb2_21 (by linarith only [hI1, hI2, hI3] : _ ≤ (60 / 100000000 : ℝ)) (by positivity) (by norm_num)).trans (by norm_num)
+  have hA5 : negBinomTail 3 1 q2 * (lam ^ 2 * (exactSdCommBound 15 (522 / 100000) 8 (1 / 2) (6663 / 10000) (1 / 200) +
+      exactSdCommBound 15 (522 / 100000) 9 (2514 / 10000) (2514 / 10000) (1 / 200) +
+      522 / 100000 * (22 * (82 / 100000) * Real.exp (22 * (1 / 200)) + 23 * (1524 / 100000) * Real.exp (23 * (1 / 200)) +
+        29 * (1645 / 100000) * Real.exp (29 * (1 / 200)) + 30 * (778 / 100000) * Real.exp (30 * (1 / 200))))) ≤ 1 / 10000000000 := by
+    have hIn : exactSdCommBound 15 (522 / 100000) 8 (1 / 2) (6663 / 10000) (1 / 200) +
+        exactSdCommBound 15 (522 / 100000) 9 (2514 / 10000) (2514 / 10000) (1 / 200) +
+        522 / 100000 * (22 * (82 / 100000) * Real.exp (22 * (1 / 200)) + 23 * (1524 / 100000) * Real.exp (23 * (1 / 200)) +
+          29 * (1645 / 100000) * Real.exp (29 * (1 / 200)) + 30 * (778 / 100000) * Real.exp (30 * (1 / 200))) ≤ 18 / 100 := by
+      linarith only [hSd1_u, hSd2_u, hE22, hE23, hE29, hE30]
+    exact (mul_le_mul hNb2_31 (mul_le_mul hLamSq hIn (by positivity) (by norm_num)) (by positivity) (by norm_num)).trans (by norm_num)
+  linarith only [hA1, hA2, hA3, hA4, hA5]
+
+-- [helper]
+lemma telescopedEtail_2stage_kpre_bounds {lam : ℝ} (hlam0 : 0 ≤ lam) (hlamHi : lam ≤ 1 / 500) :
+    0 ≤ telescopedEtail lam (1 / 200) ∧ telescopedEtail lam (1 / 200) ≤ 20 / 1000000000 := by
+  have hE7 : Real.exp (7 * (1 / 200 : ℝ)) ≤ 1036 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
+  have hE14 : Real.exp (14 * (1 / 200 : ℝ)) ≤ 1073 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
+  have hE15 : Real.exp (15 * (1 / 200 : ℝ)) ≤ 1078 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
+  have hE22 : Real.exp (22 * (1 / 200 : ℝ)) ≤ 1117 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
+  have hE23 : Real.exp (23 * (1 / 200 : ℝ)) ≤ 1122 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
   have hT1_2 : Real.exp (2 * (1 / 200 + 3 / 200 : ℝ)) ≤ 1041 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
   have hT1_7 : Real.exp (7 * (1 / 200 + 3 / 200 : ℝ)) ≤ 1151 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
   have hT1_8 : Real.exp (8 * (1 / 200 + 3 / 200 : ℝ)) ≤ 1174 / 1000 := exp_le_cubic_rat (by norm_num) (by norm_num) (by norm_num)
@@ -2926,8 +3019,6 @@ lemma telescopedEtail_2stage_kpre_bounds {lam : ℝ} (hlam0 : 0 ≤ lam) (hlamHi
   have hSd2 := exactSdCommBound_mono_exp 15 9 (by omega) (522 / 100000) (2514 / 10000) (2514 / 10000) (1 / 200)
     (1078 / 1000) (1122 / 1000) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hE15 (by simpa using hE23)
   have hSd1_0 := hSd1.1; have hSd2_0 := hSd2.1
-  have hSd1_u : exactSdCommBound 15 (522 / 100000) 8 (1 / 2) (6663 / 10000) (1 / 200) ≤ 112 / 1000 := hSd1.2.trans (by norm_num)
-  have hSd2_u : exactSdCommBound 15 (522 / 100000) 9 (2514 / 10000) (2514 / 10000) (1 / 200) ≤ 58 / 1000 := hSd2.2.trans (by norm_num)
   unfold telescopedEtail; dsimp only
   set r1b_ck := 2 * Real.exp (-(1 / 200 + 3 / 200 : ℝ)) * lam * (522 / 100000) *
       Real.exp (15 * (1 / 200 + 2 * (3 / 200))) / (3 / 200)
@@ -3039,7 +3130,10 @@ lemma telescopedEtail_2stage_kpre_bounds {lam : ℝ} (hlam0 : 0 ≤ lam) (hlamHi
       have hW3t1 : lam * (2 * (2 / 3 * Real.exp (2 * (1 / 200 + 3 / 200))) +
           2 * (6663 / 10000 * Real.exp (8 * (1 / 200 + 3 / 200)) + 2514 / 10000 * Real.exp (9 * (1 / 200 + 3 / 200)))) *
           q1a_t1 ^ 2 ≤ 3 / 10000000 := by
-        have hM1 := mul_le_mul hlamHi (by linarith only [hT1_2, hT1_8, hT1_9] : _ ≤ (36 / 10 : ℝ)) (by positivity) (by norm_num)
+        have hM1 := mul_le_mul hlamHi (by linarith only [hT1_2, hT1_8, hT1_9] :
+          2 * (2 / 3 * Real.exp (2 * (1 / 200 + 3 / 200))) +
+            2 * (6663 / 10000 * Real.exp (8 * (1 / 200 + 3 / 200)) + 2514 / 10000 * Real.exp (9 * (1 / 200 + 3 / 200))) ≤ 36 / 10)
+          (by positivity) (by norm_num)
         exact (mul_le_mul hM1 hQaSq (by positivity) (by norm_num)).trans (by norm_num)
       have hPart2 : negBinomTail 2 1 q1b_t1 *
           (lam ^ 2 * (2114 / 1000 * Real.exp (15 * (1 / 200 + 3 / 200)) + 463 / 10000 * Real.exp (16 * (1 / 200 + 3 / 200))) +
@@ -3048,61 +3142,7 @@ lemma telescopedEtail_2stage_kpre_bounds {lam : ℝ} (hlam0 : 0 ≤ lam) (hlamHi
               q1a_t1 ^ 2) ≤ 146 / 10000000000 :=
         (mul_le_mul hNb21 (by linarith only [hW2t1, hW3t1] : _ ≤ (120 / 10000000 : ℝ)) (by positivity) (by norm_num)).trans (by norm_num)
       rw [div_le_iff₀ (by linarith only [hD2])]; linarith only [hPart1, hPart2, hD2]
-    have hT2 : negBinomTail 1 2 q2 * (lam * (6663 / 10000 * Real.exp (8 * (1 / 200)) + 2514 / 10000 * Real.exp (9 * (1 / 200)))) +
-        negBinomTail 2 2 q2 * (lam * (1645 / 100000 * Real.exp (15 * (1 / 200)) + 778 / 100000 * Real.exp (16 * (1 / 200)))) +
-        negBinomTail 2 1 q2 * (lam ^ 2 * (2114 / 1000) * Real.exp (15 * (1 / 200)) +
-          1 / 2 * (lam ^ 2 * (2197 / 1000 * Real.exp (15 * (1 / 200)) + 1491 / 10000 * Real.exp (16 * (1 / 200))))) +
-        negBinomTail 2 1 q2 * (lam * (38 / 100000000 * Real.exp (15 * (1 / 200)) + 90 / 1000000 * Real.exp (16 * (1 / 200))) +
-          lam ^ 2 * (463 / 10000) * Real.exp (16 * (1 / 200)) +
-          lam * (2 * (2 / 3 * Real.exp (2 * (1 / 200))) +
-            2 * (6663 / 10000 * Real.exp (8 * (1 / 200)) + 2514 / 10000 * Real.exp (9 * (1 / 200)))) * q1a ^ 2) +
-        negBinomTail 3 1 q2 * (lam ^ 2 * (exactSdCommBound 15 (522 / 100000) 8 (1 / 2) (6663 / 10000) (1 / 200) +
-          exactSdCommBound 15 (522 / 100000) 9 (2514 / 10000) (2514 / 10000) (1 / 200) +
-          522 / 100000 * (22 * (82 / 100000) * Real.exp (22 * (1 / 200)) + 23 * (1524 / 100000) * Real.exp (23 * (1 / 200)) +
-            29 * (1645 / 100000) * Real.exp (29 * (1 / 200)) + 30 * (778 / 100000) * Real.exp (30 * (1 / 200))))) ≤
-        1 / 1000000000 := by
-      have hQ2Sq : q2 ^ 2 ≤ (115 / 10000000 : ℝ) ^ 2 := pow_le_pow_left₀ (by positivity) hQ2 2
-      have hQaSq : q1a ^ 2 ≤ (49 / 10000 : ℝ) ^ 2 := pow_le_pow_left₀ (by positivity) hQ1a 2
-      have hNb2_12 : negBinomTail 1 2 q2 ≤ (31 / 10) * (115 / 10000000) ^ 2 := by have := hNB_2.2.2.1.2; linarith only [this, hQ2Sq]
-      have hNb2_22 : negBinomTail 2 2 q2 ≤ (62 / 10) * (115 / 10000000) ^ 2 := by have := hNB_2.2.2.2.1.2; linarith only [this, hQ2Sq]
-      have hNb2_21 : negBinomTail 2 1 q2 ≤ (31 / 10) * (115 / 10000000) := by have := hNB_2.2.2.2.2.1.2; linarith only [this, hQ2]
-      have hNb2_31 : negBinomTail 3 1 q2 ≤ (42 / 10) * (115 / 10000000) := by have := hNB_2.2.2.2.2.2.2; linarith only [this, hQ2]
-      have hA1 : negBinomTail 1 2 q2 * (lam * (6663 / 10000 * Real.exp (8 * (1 / 200)) + 2514 / 10000 * Real.exp (9 * (1 / 200)))) ≤ 1 / 10000000000 :=
-        (mul_le_mul hNb2_12 (mul_le_mul hlamHi (by linarith only [hE8, hE9] : _ ≤ (1 : ℝ)) (by positivity) (by norm_num)) (by positivity) (by norm_num)).trans (by norm_num)
-      have hA2 : negBinomTail 2 2 q2 * (lam * (1645 / 100000 * Real.exp (15 * (1 / 200)) + 778 / 100000 * Real.exp (16 * (1 / 200)))) ≤ 1 / 10000000000 :=
-        (mul_le_mul hNb2_22 (mul_le_mul hlamHi (by linarith only [hE15, hE16] : _ ≤ (3 / 100 : ℝ)) (by positivity) (by norm_num)) (by positivity) (by norm_num)).trans (by norm_num)
-      have hA3 : negBinomTail 2 1 q2 * (lam ^ 2 * (2114 / 1000) * Real.exp (15 * (1 / 200)) +
-          1 / 2 * (lam ^ 2 * (2197 / 1000 * Real.exp (15 * (1 / 200)) + 1491 / 10000 * Real.exp (16 * (1 / 200))))) ≤ 6 / 10000000000 := by
-        have hC : (2114 / 1000 : ℝ) * Real.exp (15 * (1 / 200)) +
-            1 / 2 * (2197 / 1000 * Real.exp (15 * (1 / 200)) + 1491 / 10000 * Real.exp (16 * (1 / 200))) ≤ 37 / 10 := by linarith only [hE15, hE16]
-        have hIn : lam ^ 2 * (2114 / 1000) * Real.exp (15 * (1 / 200)) +
-            1 / 2 * (lam ^ 2 * (2197 / 1000 * Real.exp (15 * (1 / 200)) + 1491 / 10000 * Real.exp (16 * (1 / 200)))) ≤ (1 / 500) ^ 2 * (37 / 10) := by
-          have hM := mul_le_mul hLamSq hC (by positivity) (by norm_num); linarith only [hM]
-        exact (mul_le_mul hNb2_21 hIn (by positivity) (by norm_num)).trans (by norm_num)
-      have hA4 : negBinomTail 2 1 q2 * (lam * (38 / 100000000 * Real.exp (15 * (1 / 200)) + 90 / 1000000 * Real.exp (16 * (1 / 200))) +
-          lam ^ 2 * (463 / 10000) * Real.exp (16 * (1 / 200)) +
-          lam * (2 * (2 / 3 * Real.exp (2 * (1 / 200))) +
-            2 * (6663 / 10000 * Real.exp (8 * (1 / 200)) + 2514 / 10000 * Real.exp (9 * (1 / 200)))) * q1a ^ 2) ≤ 1 / 10000000000 := by
-        have hI1 : lam * (38 / 100000000 * Real.exp (15 * (1 / 200)) + 90 / 1000000 * Real.exp (16 * (1 / 200))) ≤ 20 / 100000000 :=
-          (mul_le_mul hlamHi (by linarith only [hE15, hE16] : _ ≤ (1 / 10000 : ℝ)) (by positivity) (by norm_num)).trans (by norm_num)
-        have hI2 : lam ^ 2 * (463 / 10000) * Real.exp (16 * (1 / 200)) ≤ 21 / 100000000 := by
-          have hM := mul_le_mul hLamSq hE16 (le_of_lt (Real.exp_pos _)) (by norm_num); norm_num at hM ⊢; linarith only [hM]
-        have hI3 : lam * (2 * (2 / 3 * Real.exp (2 * (1 / 200))) +
-            2 * (6663 / 10000 * Real.exp (8 * (1 / 200)) + 2514 / 10000 * Real.exp (9 * (1 / 200)))) * q1a ^ 2 ≤ 16 / 100000000 := by
-          have hM1 := mul_le_mul hlamHi (by linarith only [hE2, hE8, hE9] : _ ≤ (33 / 10 : ℝ)) (by positivity) (by norm_num)
-          exact (mul_le_mul hM1 hQaSq (by positivity) (by norm_num)).trans (by norm_num)
-        exact (mul_le_mul hNb2_21 (by linarith only [hI1, hI2, hI3] : _ ≤ (60 / 100000000 : ℝ)) (by positivity) (by norm_num)).trans (by norm_num)
-      have hA5 : negBinomTail 3 1 q2 * (lam ^ 2 * (exactSdCommBound 15 (522 / 100000) 8 (1 / 2) (6663 / 10000) (1 / 200) +
-          exactSdCommBound 15 (522 / 100000) 9 (2514 / 10000) (2514 / 10000) (1 / 200) +
-          522 / 100000 * (22 * (82 / 100000) * Real.exp (22 * (1 / 200)) + 23 * (1524 / 100000) * Real.exp (23 * (1 / 200)) +
-            29 * (1645 / 100000) * Real.exp (29 * (1 / 200)) + 30 * (778 / 100000) * Real.exp (30 * (1 / 200))))) ≤ 1 / 10000000000 := by
-        have hIn : exactSdCommBound 15 (522 / 100000) 8 (1 / 2) (6663 / 10000) (1 / 200) +
-            exactSdCommBound 15 (522 / 100000) 9 (2514 / 10000) (2514 / 10000) (1 / 200) +
-            522 / 100000 * (22 * (82 / 100000) * Real.exp (22 * (1 / 200)) + 23 * (1524 / 100000) * Real.exp (23 * (1 / 200)) +
-              29 * (1645 / 100000) * Real.exp (29 * (1 / 200)) + 30 * (778 / 100000) * Real.exp (30 * (1 / 200))) ≤ 18 / 100 := by
-          linarith only [hSd1_u, hSd2_u, hE22, hE23, hE29, hE30]
-        exact (mul_le_mul hNb2_31 (mul_le_mul hLamSq hIn (by positivity) (by norm_num)) (by positivity) (by norm_num)).trans (by norm_num)
-      linarith only [hA1, hA2, hA3, hA4, hA5]
+    have hT2 := telescopedEtail_2stage_kpre_t2 hlam0 hlamHi (by positivity) hQ1a (by positivity) hQ2
     linarith only [hT4a, hT1b, hT2]
 
 /-- Stage-1 (`T_pre = 8, b_pre = 67, κ_pre = 1/200, κ_1 = 1/625`) linear contraction factor at rate `k`. -/
@@ -3215,11 +3255,15 @@ lemma hhdg_2stage_pre_chernoff_m67 {w7 w8 w15 : ℝ}
     exp_le_by_halving4 (by norm_num) (by norm_num) (by norm_num : _ ≤ (119504 / 100000 : ℝ)) (by norm_num)
   have hPow67 : (47000000000000 : ℝ) ≤ (8 / 5 : ℝ) ^ (67 : ℕ) := by norm_num
   have hQ7 : Real.exp (2 * 8 * w7 * geomRange 7 2) - 1 - 2 * 8 * w7 * geomRange 7 2 ≤ 54 := by
-    have hM := exp_sub_one_sub_mono (by rw [hG7_2]; positivity) (by rw [hG7_2]; linarith only [hw7_hi] : 2 * 8 * w7 * geomRange 7 2 ≤ 407 / 100)
-    linarith only [hM, hExp407]
+    have h0 : (0 : ℝ) ≤ 2 * 8 * w7 * geomRange 7 2 := by rw [hG7_2]; positivity
+    have hb : 2 * 8 * w7 * geomRange 7 2 ≤ (407 / 100 : ℝ) := by rw [hG7_2]; linarith only [hw7_hi]
+    exact ((exp_sub_one_sub_mono h0 hb).trans
+      (sub_le_sub_right (sub_le_sub_right hExp407 1) (407 / 100 : ℝ))).trans (by norm_num)
   have hQ8 : Real.exp (2 * 8 * w8 * geomRange 8 2) - 1 - 2 * 8 * w8 * geomRange 8 2 ≤ 57 := by
-    have hM := exp_sub_one_sub_mono (by rw [hG8_2]; positivity) (by rw [hG8_2]; linarith only [hw8_hi] : 2 * 8 * w8 * geomRange 8 2 ≤ 411 / 100)
-    linarith only [hM, hExp411]
+    have h0 : (0 : ℝ) ≤ 2 * 8 * w8 * geomRange 8 2 := by rw [hG8_2]; positivity
+    have hb : 2 * 8 * w8 * geomRange 8 2 ≤ (411 / 100 : ℝ) := by rw [hG8_2]; linarith only [hw8_hi]
+    exact ((exp_sub_one_sub_mono h0 hb).trans
+      (sub_le_sub_right (sub_le_sub_right hExp411 1) (411 / 100 : ℝ))).trans (by norm_num)
   have hQ15 : Real.exp (2 * 8 * w15 * geomRange 15 (8 / 5)) - 1 - 2 * 8 * w15 * geomRange 15 (8 / 5) ≤ 14 := by
     have hb15 : 2 * 8 * w15 * geomRange 15 (8 / 5) ≤ 285 / 100 := by
       have h1 := mul_le_mul hw15_hi hG15_z hG15z0 (by norm_num); norm_num at h1 ⊢; linarith only [h1]
@@ -3425,7 +3469,7 @@ lemma hhdg_2stage_stage1_bounds {lam : ℝ} (hlam0 : 0 ≤ lam) (hlamHi : lam �
         hhdgTwoStagePreR lam / (1 - hhdgTwoStagePreR lam) * telescopedEfin lam (1 / 200) ≤ 26 / 1000000000 :=
       (mul_le_mul hBch hEfp.2 hEfp.1 (by norm_num)).trans (by norm_num)
     have hT3 : telescopedEtail lam (1 / 200) / (1 - hhdgTwoStagePreR lam) ≤ 21 / 1000000000 :=
-      (div_le_div₀ hEtp.1 hEtp.2 (by norm_num) hDen).trans (by norm_num)
+      (div_le_div₀ (by norm_num : (0 : ℝ) ≤ 20 / 1000000000) hEtp.2 (by norm_num) hDen).trans (by norm_num)
     linarith only [hT1, hT2, hT3]
   have hD2_0 : 0 ≤ hhdgTwoStageD2Sum lam := by unfold hhdgTwoStageD2Sum; have := hEfp.1; positivity
   have hD2_hi : hhdgTwoStageD2Sum lam ≤ 2555 / 1000000000 := by
@@ -3503,7 +3547,7 @@ lemma hhdg_2stage_chernoff_m37 {w7 w8 w15 d2 w_tail : ℝ}
     (hd2_0 : 0 ≤ d2) (hd2_hi : d2 ≤ 2555 / 1000000000)
     (hwt_0 : 0 ≤ w_tail) (hwt_hi : w_tail ≤ 3580 / 1000000000) :
     (chernoffElemBlocks 37 w7 w8 w15 d2 w_tail (18 / 5) (13 / 10)).1 ≤ 1 / 1000000 ∧
-    (chernoffElemBlocks 37 w7 w8 w15 d2 w_tail (18 / 5) (13 / 10)).2 ≤ 243 / 10000 := by
+    (chernoffElemBlocks 37 w7 w8 w15 d2 w_tail (18 / 5) (13 / 10)).2 ≤ 254 / 10000 := by
   have hG7_2 : geomRange 7 2 = 254 := by unfold geomRange; norm_num
   have hG8_2 : geomRange 8 2 = 510 := by unfold geomRange; norm_num
   have hG7_z : geomRange 7 (13 / 10) ≤ 23 := by unfold geomRange; norm_num
@@ -3909,10 +3953,10 @@ lemma hhdg_2stage_numeric_bounds {lam : ℝ} (hlam0 : 0 ≤ lam) (hlamHi : lam �
       (mul_le_mul hE74 (by linarith only [hSpec, hLtqo] : _ ≤ (47351 / 100000 : ℝ)) (by positivity) (by norm_num)).trans (by norm_num)
     have hT2 : Real.exp ((1 / 625) * 75) *
         ((chernoffElemBlocks 37 (blockW7 lam) (blockW8 lam) (blockW15 lam) d2 w_tail (18 / 5) (13 / 10)).1 * (Real.sqrt 3 / 2) +
-          (chernoffElemBlocks 37 (blockW7 lam) (blockW8 lam) (blockW15 lam) d2 w_tail (18 / 5) (13 / 10)).2) ≤ 275 / 10000 := by
+          (chernoffElemBlocks 37 (blockW7 lam) (blockW8 lam) (blockW15 lam) d2 w_tail (18 / 5) (13 / 10)).2) ≤ 287 / 10000 := by
       have hA : (chernoffElemBlocks 37 (blockW7 lam) (blockW8 lam) (blockW15 lam) d2 w_tail (18 / 5) (13 / 10)).1 * (Real.sqrt 3 / 2) ≤ 1 / 1000000 :=
         (mul_le_mul hCv37.1 hSq3Le (by positivity) (by norm_num)).trans (by norm_num)
-      exact (mul_le_mul hE75 (by linarith only [hA, hCv37.2] : _ ≤ (24301 / 1000000 : ℝ))
+      exact (mul_le_mul hE75 (by linarith only [hA, hCv37.2] : _ ≤ (25401 / 1000000 : ℝ))
         (by have := hCv37_0.1; have := hCv37_0.2; positivity) (by norm_num)).trans (by norm_num)
     have hT3 : (∑ p : Fin 7, blockW7 lam * Real.exp ((1 / 625 : ℝ) * ((81 - p.val : ℕ) : ℝ)) *
         ((chernoffElemBlocks (37 - p.val) (blockW7 lam) (blockW8 lam) (blockW15 lam) d2 w_tail (18 / 5) (13 / 10)).1 +
@@ -4225,7 +4269,8 @@ theorem thm_hhdg_homotopy_disentangler_unification_and_euler_conformal_map :
       have hkEq : k - 1 + 1 = k := by omega
       rw [hkEq, div_pow]; ring
     rw [hTarget] at hMul
-    refine hMul.congr fun m => ?_
+    convert hMul using 1
+    ext m
     rw [mul_pow, pow_add]; ring
 
 end HaldaneHomotopyDisentanglerGapClosure
