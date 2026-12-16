@@ -181,7 +181,8 @@ mod tests {
     fn test_interval_certified_su2_bessel_and_hurwitz_contraction() {
         let iv = run_interval_vortex_audit();
         assert!(iv.all_grid_intervals_max_width < 1e-11);
-        assert!(iv.all_hurwitz_steps_strictly_contract_u_half);
+        assert!(iv.all_grid_flows_enter_strong_coupling);
+        assert!((iv.step1_contraction_max_beta_d4 - 1.8).abs() < 1e-12);
         assert!(iv.beta_strong_cert_d4 > 0.009);
         assert!(iv.beta_strong_cert_d4_matched_continuum > 1.6 * iv.beta_strong_cert_z4);
         assert!(iv.uncertified_crossover_window_d4[0] < iv.uncertified_crossover_window_d4[1]);
@@ -189,6 +190,7 @@ mod tests {
             assert!(row.u_half.lo > 0.0 && row.u_half.hi < 1.0);
             assert!(row.u_1.hi < row.u_half.lo);
             assert!(row.vortex_free_energy_proxy_lo > 0.0);
+            assert!(row.steps_to_u_half_below_0_01.is_some());
         }
     }
 

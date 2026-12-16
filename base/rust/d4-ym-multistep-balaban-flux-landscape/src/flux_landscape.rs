@@ -107,7 +107,7 @@ fn log10_factorial(m: usize) -> f64 {
 /// Exact `log10(Delta Lambda_BP)` for even cusp rank `J = 2m` at `R = 1` (`M_Pl = 1`):
 /// `Delta Lambda_BP = (m - 1)! / pi^m * q^(2m)`.
 fn log10_bp_spacing(j_even: usize, q: f64) -> (f64, f64) {
-    assert!(j_even >= 2 && j_even % 2 == 0);
+    assert!(j_even >= 2 && j_even.is_multiple_of(2));
     let m = j_even / 2;
     let log10_vol_ball = (m as f64) * PI.log10() - log10_factorial(m);
     let log10_spacing = log10_factorial(m - 1) - (m as f64) * PI.log10() + (j_even as f64) * q.log10();
@@ -158,7 +158,7 @@ pub fn run_flux_landscape_audit() -> FluxLandscapeAudit {
         if let Some(ord) = parabolic_order_3434(mask) {
             total_finite += 1;
             finite_counts[sz] += 1;
-            let sign = if sz % 2 == 0 { 1 } else { -1 };
+            let sign = if sz.is_multiple_of(2) { 1 } else { -1 };
             let contrib = rat(sign, ord);
             level_sums[sz] += contrib;
             chi_orb += contrib;

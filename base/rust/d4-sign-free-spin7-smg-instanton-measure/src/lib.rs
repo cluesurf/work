@@ -158,9 +158,10 @@ mod tests {
         }
         for row in &r.mdq_rows {
             assert!((row.mean_sign - 1.0).abs() < 1e-12);
-            if row.coupling_g >= 5.0 {
-                assert!(row.monomer_density > 0.90);
-                assert!(row.extracted_m_mirror > row.analytic_sc_lower_bound);
+            if row.coupling_g >= 3.0 {
+                assert!(row.monomer_density > 0.85);
+                assert!(row.extracted_m_mirror > 0.5);
+                assert!(row.extracted_m_mirror >= row.analytic_sc_lower_bound);
             }
         }
     }

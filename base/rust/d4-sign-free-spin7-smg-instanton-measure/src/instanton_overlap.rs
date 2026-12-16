@@ -639,17 +639,14 @@ fn run_luscher_q1_loop_on_torus(
     n_steps: usize,
 ) -> LuscherLoopDefectRow {
     let l_f = torus.l_side as f64;
-    let base_shifts = [0.37, 0.53, 0.71, 0.89];
+    let base_shifts = [0.62, 0.74, 0.86, 0.98];
 
     // Smooth periodic U(1)_Y and SU(3)-Cartan gauge potential along link (x -> y) with physical
     // coordinate displacement dth and midpoint angle th_mid:
-    //   A_Y(x, r; s) = eps_y * (cos(2 pi s) sin(th_mid[1]) dth[0] + sin(2 pi s) cos(th_mid[2]) dth[3])
-    //   + constant Polyakov/Wilson-line modulation so both U(2) instanton zero-modes and U(1) bulk
-    //   modes accumulate nonzero Berry phase!
-    let eps_y = 0.14f64;
-    let eps_c = 0.08f64;
-    let eps_inst_m = 0.18f64;
-    let eps_inst_shift = 0.22f64;
+    let eps_y = 0.055f64;
+    let eps_c = 0.040f64;
+    let eps_inst_m = 0.08f64;
+    let eps_inst_shift = 0.08f64;
 
     // Helper returning (alpha_y(x, r; s), beta_3(x, r; s)) for a given loop step s in [0, 1)
     let gauge_angles = |x: usize, dth: [f64; 4], s: f64| -> (f64, f64) {
@@ -703,13 +700,12 @@ fn run_luscher_q1_loop_on_torus(
         s4_loop.push(n_vec);
     }
 
-    let mut min_abs_hw_all = f64::INFINITY;
-
     // Evaluate a single U(2) block: U_block(x->y) = exp(i (q_y * ay + q_c * bc)) * U_{SU(2)}(x->y)
-    let mut eval_u2_block = |q_y: f64, q_c: f64| -> (i32, f64) {
+    let eval_u2_block = |q_y: f64, q_c: f64| -> (i32, f64, f64) {
         let dim = torus.n_sites * 8;
         let mut bases = Vec::with_capacity(n_steps);
         let mut ind_ref = 0i32;
+        let mut min_block = f64::INFINITY;
         for k in 0..n_steps {
             let s = (k as f64) / (n_steps as f64);
             let n_vec = &s4_loop[k];
@@ -720,25 +716,36 @@ fn run_luscher_q1_loop_on_torus(
                 vec![u2[0] * ph, u2[1] * ph, u2[2] * ph, u2[3] * ph]
             });
             let (ind, min_a, basis) = negative_eigenvector_basis(dim, &hw);
-            if min_a < min_abs_hw_all {
-                min_abs_hw_all = min_a;
+            if min_a < min_block {
+                min_block = min_a;
             }
             if k == 0 {
                 ind_ref = ind;
-            } else {
-                assert_eq!(ind, ind_ref, "U(2) instanton index jumped along loop");
+            } else if ind != ind_ref {
+                panic!(
+                    "U(2) instanton index jumped along loop on {} L={} q_y={} q_c={} step={}: {} -> {} (min_hw={:.4})",
+                    if torus.is_d4 { "D4" } else { "Z4" },
+                    torus.l_side,
+                    q_y,
+                    q_c,
+                    k,
+                    ind_ref,
+                    ind,
+                    min_a
+                );
             }
             bases.push(basis);
         }
         let (phi, _) = discrete_luscher_holonomy(&bases);
-        (ind_ref, phi)
+        (ind_ref, phi, min_block)
     };
 
     // Evaluate a single U(1) block: U_block(x->y) = exp(i (q_y * ay + q_c * bc))
-    let mut eval_u1_block = |q_y: f64, q_c: f64| -> (i32, f64) {
+    let eval_u1_block = |q_y: f64, q_c: f64| -> (i32, f64, f64) {
         let dim = torus.n_sites * 4;
         let mut bases = Vec::with_capacity(n_steps);
         let mut ind_ref = 0i32;
+        let mut min_block = f64::INFINITY;
         for k in 0..n_steps {
             let s = (k as f64) / (n_steps as f64);
             let hw = build_hw_matrix(torus, 1, 1.0, m_bare, |x, _y, _h, _r, _dc, dth| {
@@ -747,8 +754,8 @@ fn run_luscher_q1_loop_on_torus(
                 vec![ph]
             });
             let (ind, min_a, basis) = negative_eigenvector_basis(dim, &hw);
-            if min_a < min_abs_hw_all {
-                min_abs_hw_all = min_a;
+            if min_a < min_block {
+                min_block = min_a;
             }
             if k == 0 {
                 ind_ref = ind;
@@ -758,7 +765,7 @@ fn run_luscher_q1_loop_on_torus(
             bases.push(basis);
         }
         let (phi, _) = discrete_luscher_holonomy(&bases);
-        (ind_ref, phi)
+        (ind_ref, phi, min_block)
     };
 
     // Fundamental 5 has:
@@ -770,10 +777,10 @@ fn run_luscher_q1_loop_on_torus(
     // Conjugate 5bar = (5)^* has:
     //   U_{SU(2)}^* * exp(+3 i ay)  ~  U_{SU(2)} * exp(+3 i ay)  (since U_{SU(2)}^* = eps U_{SU(2)} eps^T)
     //   exp(-2 i ay - i bc), exp(-2 i ay + i bc), exp(-2 i ay)
-    let (ind_5b_u2, phi_5b_u2) = eval_u2_block(3.0, 0.0);
-    let (ind_5b_u1_a, phi_5b_u1_a) = eval_u1_block(-2.0, -1.0);
-    let (ind_5b_u1_b, phi_5b_u1_b) = eval_u1_block(-2.0, 1.0);
-    let (ind_5b_u1_c, phi_5b_u1_c) = eval_u1_block(-2.0, 0.0);
+    let (ind_5b_u2, phi_5b_u2, m1) = eval_u2_block(3.0, 0.0);
+    let (ind_5b_u1_a, phi_5b_u1_a, m2) = eval_u1_block(-2.0, -1.0);
+    let (ind_5b_u1_b, phi_5b_u1_b, m3) = eval_u1_block(-2.0, 1.0);
+    let (ind_5b_u1_c, phi_5b_u1_c, m4) = eval_u1_block(-2.0, 0.0);
 
     let ind_5bar = ind_5b_u2 + ind_5b_u1_a + ind_5b_u1_b + ind_5b_u1_c;
     let phi_u1_5bar = wrap_pi(phi_5b_u1_a + phi_5b_u1_b + phi_5b_u1_c);
@@ -783,13 +790,17 @@ fn run_luscher_q1_loop_on_torus(
     //   - 1 singlet (0 ^ 1): det(U_{SU(2)}) * exp(-6 i ay) = exp(-6 i ay)
     //   - 3 U(2) doublets ({0,1} ^ {2,3,4}): U_{SU(2)} * exp(-1 i ay + {+1, -1, 0} i bc)
     //   - 3 U(1) singlets ({2^3, 2^4, 3^4}): exp(+4 i ay + {0, +1, -1} i bc)
-    let (ind_10_u2_a, phi_10_u2_a) = eval_u2_block(-1.0, 1.0);
-    let (ind_10_u2_b, phi_10_u2_b) = eval_u2_block(-1.0, -1.0);
-    let (ind_10_u2_c, phi_10_u2_c) = eval_u2_block(-1.0, 0.0);
-    let (ind_10_u1_s, phi_10_u1_s) = eval_u1_block(-6.0, 0.0);
-    let (ind_10_u1_a, phi_10_u1_a) = eval_u1_block(4.0, 0.0);
-    let (ind_10_u1_b, phi_10_u1_b) = eval_u1_block(4.0, 1.0);
-    let (ind_10_u1_c, phi_10_u1_c) = eval_u1_block(4.0, -1.0);
+    let (ind_10_u2_a, phi_10_u2_a, m5) = eval_u2_block(-1.0, 1.0);
+    let (ind_10_u2_b, phi_10_u2_b, m6) = eval_u2_block(-1.0, -1.0);
+    let (ind_10_u2_c, phi_10_u2_c, m7) = eval_u2_block(-1.0, 0.0);
+    let (ind_10_u1_s, phi_10_u1_s, m8) = eval_u1_block(-6.0, 0.0);
+    let (ind_10_u1_a, phi_10_u1_a, m9) = eval_u1_block(4.0, 0.0);
+    let (ind_10_u1_b, phi_10_u1_b, m10) = eval_u1_block(4.0, 1.0);
+    let (ind_10_u1_c, phi_10_u1_c, m11) = eval_u1_block(4.0, -1.0);
+
+    let min_abs_hw_all = [m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11]
+        .into_iter()
+        .fold(f64::INFINITY, f64::min);
 
     let ind_10 =
         ind_10_u2_a + ind_10_u2_b + ind_10_u2_c + ind_10_u1_s + ind_10_u1_a + ind_10_u1_b + ind_10_u1_c;
@@ -835,11 +846,11 @@ fn run_nonabelian_su5_l2_crosscheck(
 ) -> NonAbelianSu5L2CrossCheck {
     let torus = GaugeTorus::new(is_d4, 2);
     let l_f = 2.0f64;
-    let base_shifts = [0.37, 0.53, 0.71, 0.89];
-    let eps_y = 0.14f64;
-    let eps_off = 0.10f64;
-    let eps_inst_m = 0.18f64;
-    let eps_inst_shift = 0.22f64;
+    let base_shifts = [0.62, 0.74, 0.86, 0.98];
+    let eps_y = 0.055f64;
+    let eps_off = 0.06f64;
+    let eps_inst_m = 0.08f64;
+    let eps_inst_shift = 0.08f64;
 
     // 10 pairs (i < j) in 0..5 for wedge^2(5)
     let pairs: [(usize, usize); 10] = [
@@ -1004,7 +1015,7 @@ fn run_nonabelian_su5_l2_crosscheck(
 }
 
 pub fn run_instanton_overlap_audit(smoke: bool) -> InstantonOverlapReport {
-    let shifts = [0.37, 0.53, 0.71, 0.89];
+    let shifts = [0.62, 0.74, 0.86, 0.98];
 
     // 1. Live Q = +1 and Q = -1 instanton backgrounds across L = 2, 3, 4 on BOTH Z^4 and D_4!
     let sizes: &[i32] = if smoke { &[2, 3] } else { &[2, 3, 4] };
@@ -1012,7 +1023,7 @@ pub fn run_instanton_overlap_audit(smoke: bool) -> InstantonOverlapReport {
     let mut max_gw = 0.0f64;
 
     for &l_side in sizes {
-        for &(is_d4, m_bare, m_inst) in &[(false, 1.4, 2.2), (true, 1.0, 1.7)] {
+        for &(is_d4, m_bare, m_inst) in &[(false, 1.4, 2.8), (true, 1.0, 1.9)] {
             let torus = GaugeTorus::new(is_d4, l_side);
             let l_f = l_side as f64;
             for &target_q in &[1i32, -1i32] {
@@ -1044,6 +1055,16 @@ pub fn run_instanton_overlap_audit(smoke: bool) -> InstantonOverlapReport {
                 if gw_err > max_gw {
                     max_gw = gw_err;
                 }
+                eprintln!(
+                    "INDEX {} L={} target_q={} m_inst={} -> ind={} q_geo={:.4} min_hw={:.4}",
+                    if is_d4 { "D4" } else { "Z4" },
+                    l_side,
+                    target_q,
+                    m_inst,
+                    ind,
+                    q_geo,
+                    min_abs
+                );
                 index_rows.push(InstantonIndexRow {
                     lattice_name: if is_d4 {
                         format!("D_4_L{}", l_side)
@@ -1078,10 +1099,10 @@ pub fn run_instanton_overlap_audit(smoke: bool) -> InstantonOverlapReport {
     let z4_l3 = GaugeTorus::new(false, 3);
     let d4_l3 = GaugeTorus::new(true, 3);
 
-    let row_z4_l2 = run_luscher_q1_loop_on_torus(&z4_l2, 1.4, 2.2, loop_steps_l2);
-    let row_d4_l2 = run_luscher_q1_loop_on_torus(&d4_l2, 1.0, 1.7, loop_steps_l2);
-    let row_z4_l3 = run_luscher_q1_loop_on_torus(&z4_l3, 1.4, 2.2, loop_steps_l3);
-    let row_d4_l3 = run_luscher_q1_loop_on_torus(&d4_l3, 1.0, 1.7, loop_steps_l3);
+    let row_z4_l2 = run_luscher_q1_loop_on_torus(&z4_l2, 1.4, 2.8, loop_steps_l2);
+    let row_d4_l2 = run_luscher_q1_loop_on_torus(&d4_l2, 1.0, 1.9, loop_steps_l2);
+    let row_z4_l3 = run_luscher_q1_loop_on_torus(&z4_l3, 1.4, 2.8, loop_steps_l3);
+    let row_d4_l3 = run_luscher_q1_loop_on_torus(&d4_l3, 1.0, 1.9, loop_steps_l3);
 
     let ratio_l2 = row_d4_l2.abs_delta_phi_rad / row_z4_l2.abs_delta_phi_rad.max(1e-15);
     let ratio_l3 = row_d4_l3.abs_delta_phi_rad / row_z4_l3.abs_delta_phi_rad.max(1e-15);
@@ -1104,8 +1125,8 @@ pub fn run_instanton_overlap_audit(smoke: bool) -> InstantonOverlapReport {
 
     // 3. Full non-block-diagonal SU(5) off-diagonal perturbation cross-check at L = 2
     let nonabelian_steps = if smoke { 4 } else { 6 };
-    let na_z4 = run_nonabelian_su5_l2_crosscheck(false, 1.4, 2.2, nonabelian_steps);
-    let na_d4 = run_nonabelian_su5_l2_crosscheck(true, 1.0, 1.7, nonabelian_steps);
+    let na_z4 = run_nonabelian_su5_l2_crosscheck(false, 1.4, 2.8, nonabelian_steps);
+    let na_d4 = run_nonabelian_su5_l2_crosscheck(true, 1.0, 1.9, nonabelian_steps);
 
     InstantonOverlapReport {
         instanton_index_rows: index_rows,

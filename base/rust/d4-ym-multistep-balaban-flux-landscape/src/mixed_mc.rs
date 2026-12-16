@@ -684,14 +684,16 @@ pub fn run_mixed_action_mc_audit(smoke: bool) -> MixedActionMcAudit {
         });
     }
 
-    let rng_seed: u64 = 0xD4_50_2026_0001;
+    let rng_seed: u64 = 0xD450_2026_0001;
     let therm = if smoke { 24 } else { 80 };
     let meas = if smoke { 36 } else { 140 };
     let beta_as = [-0.3_f64, 0.0_f64, 0.3_f64];
     let beta_fs: Vec<f64> = if smoke {
         vec![0.5, 0.9, 1.3, 1.7, 2.1, 2.5]
     } else {
-        vec![0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.7, 1.9, 2.1, 2.3, 2.5]
+        vec![
+            0.5, 0.7, 0.9, 1.05, 1.15, 1.25, 1.35, 1.45, 1.55, 1.7, 1.9, 2.1, 2.3, 2.5,
+        ]
     };
 
     let mut mc_points = Vec::new();

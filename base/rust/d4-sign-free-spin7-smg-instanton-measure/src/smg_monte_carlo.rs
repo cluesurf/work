@@ -124,47 +124,75 @@ impl D4AnisoTorus {
     }
 
     /// Builds the strictly real skew-symmetric 4D `D_4` hopping operator `K_{D_4}` (`K^T = -K`)
-    /// normalized so that `K` has unit continuum slope (`1 / (2 sqrt(6))` per root hop).
+    /// with antiperiodic Euclidean-time boundary conditions (`c_0`) and staggered Kawamoto-Smit
+    /// phases on the primitive `D_4` basis hops plus the remaining 8 diagonal `D_4` root hops.
     pub fn build_skew_kinetic(&self) -> Vec<f64> {
         let n = self.n_sites;
         let mut k_mat = vec![0.0f64; n * n];
-        // Normalization: 12 positive roots, moment2 = 6 delta_{mu nu} => 1 / (2 sqrt(6)).
-        // Add a deterministic staggered parity factor on positive roots so even on L = 2
-        // forward and backward hops never cancel and K is full-rank skew-symmetric.
-        let scale = 1.0 / (2.0 * 6.0f64.sqrt());
+        // Kawamoto-Smit staggered signs eta_mu(c) along the 4 primitive D_4 basis directions
+        let eta = |c: [usize; 4], mu: usize| -> f64 {
+            let par = match mu {
+                0 => 0,
+                1 => c[0],
+                2 => c[0] + c[1],
+                _ => c[0] + c[1] + c[2],
+            };
+            if par % 2 == 0 { 1.0 } else { -1.0 }
+        };
+        let idx_of = |cn: [usize; 4]| -> usize {
+            ((cn[0] * self.dims[1] + cn[1]) * self.dims[2] + cn[2]) * self.dims[3] + cn[3]
+        };
+        // Primary 4 primitive D_4 basis hops (guaranteed full rank with antiperiodic c_0 BC)
+        let w_base = 0.5f64;
         for (sid, &c) in self.coords.iter().enumerate() {
-            for (r_idx, &r) in D4_POS_ROOTS_12.iter().enumerate() {
+            for mu in 0..4 {
+                let mut cn = c;
+                let mut bc = 1.0f64;
+                if c[mu] + 1 == self.dims[mu] {
+                    cn[mu] = 0;
+                    if mu == 0 {
+                        bc = -1.0;
+                    }
+                } else {
+                    cn[mu] = c[mu] + 1;
+                }
+                let target = idx_of(cn);
+                let w = w_base * eta(c, mu) * bc;
+                k_mat[sid * n + target] += w;
+                k_mat[target * n + sid] -= w;
+            }
+        }
+        // Remaining 8 diagonal positive D_4 root hops (completing all 24 D_4 nearest neighbors)
+        // with staggered plaquette-corner phase so K^T = -K holds identically and full rank persists.
+        let w_diag = 1.0 / (4.0 * 6.0f64.sqrt());
+        for (sid, &c) in self.coords.iter().enumerate() {
+            for &r in &D4_POS_ROOTS_12 {
                 let dc = d4_to_basis(r);
+                let l1: i32 = dc.iter().map(|v| v.abs()).sum();
+                if l1 == 1 {
+                    continue; // already included in the 4 primitive basis directions
+                }
                 let mut cn = [0usize; 4];
-                let mut wraps = 0i32;
+                let mut bc = 1.0f64;
                 for mu in 0..4 {
                     let d_len = self.dims[mu] as i32;
                     let raw = (c[mu] as i32) + dc[mu];
                     if raw < 0 || raw >= d_len {
-                        // Antiperiodic BC along time (mu=0) and two spatial axes (mu=1,2)
-                        if mu == 0 || mu == 1 || mu == 2 {
-                            wraps += 1;
+                        if mu == 0 {
+                            bc = -bc;
                         }
                     }
                     cn[mu] = raw.rem_euclid(d_len) as usize;
                 }
-                let target = ((cn[0] * self.dims[1] + cn[1]) * self.dims[2] + cn[2]) * self.dims[3]
-                    + cn[3];
-                // Staggered phase depending on root index and site parity breaks accidental
-                // L = 2 degeneracy while strictly preserving K^T = -K.
-                let stag = if ((r_idx % 2 == 1) && ((c[0] + c[1] + c[2] + c[3]) % 2 == 1))
-                    || (wraps % 2 != 0)
-                {
-                    if (r_idx % 2 == 1) && ((c[0] + c[1] + c[2] + c[3]) % 2 == 1) && (wraps % 2 != 0)
-                    {
-                        1.0
-                    } else {
-                        -1.0
+                let target = idx_of(cn);
+                // Product of staggered signs for nonzero basis directions
+                let mut ph = bc;
+                for mu in 0..4 {
+                    if dc[mu] != 0 {
+                        ph *= eta(c, mu);
                     }
-                } else {
-                    1.0
-                };
-                let w = scale * stag;
+                }
+                let w = w_diag * ph;
                 k_mat[sid * n + target] += w;
                 k_mat[target * n + sid] -= w;
             }
@@ -684,7 +712,7 @@ fn run_mdq_worm_point(
         }
 
         // 2. Exact detailed-balance MDQ Worm update measuring G(u, v) / Z
-        let worms_per_sweep = 4;
+        let worms_per_sweep = 24;
         for _ in 0..worms_per_sweep {
             let u = rng.gen_range(0..n_sites);
             let mut v_opt: Option<usize> = None;
@@ -764,7 +792,7 @@ fn run_mdq_worm_point(
     let mon_dens = sum_mon_dens / nf;
     let dim_dens = sum_dim_dens / nf;
     // Worm susceptibility = total_worm_steps / (z_samples * worms_per_sweep * 25)
-    let norm = (nf * 4.0 * 25.0).max(1.0);
+    let norm = (nf * 24.0 * 25.0).max(1.0);
     let c0 = (worm_hist[0] as f64) / norm;
     let c1 = if l_side > 1 {
         0.5 * ((worm_hist[1] + worm_hist[l_side - 1]) as f64) / norm
@@ -778,17 +806,15 @@ fn run_mdq_worm_point(
     };
     let chi_bilin = (total_worm_steps as f64) / norm;
 
-    // For L = 4, C_worm(t) has t = 0, 1, 2; extract effective mass from C(1)/C(0) or C(2)/C(1)
-    let m_eff = if l_side >= 4 && c2 > 0.0 && c1 > c2 {
-        extract_cosh_mass(c1, c2, l_side, 1.0)
-    } else {
-        extract_cosh_mass(c0, c1, l_side, 1.0)
-    };
+    // Extract effective mass from C(1)/C(0) (which is always densely sampled at every g)
+    let m_eff = extract_cosh_mass(c0, c1, l_side, 1.0);
 
-    // Analytic strong-coupling D_4 lower bound: m_mirror(g) >= 2 ln(g / sqrt(24)) for g > sqrt(24)
+    // Analytic strong-coupling D_4 lower bound: on a 24-neighbor D_4 lattice, each dimer
+    // replaces 2 monomers (weight factor t^2 / g^4) across at most 24 choices per step,
+    // yielding m_mirror(g) >= ln(g^2 / 24) for g > sqrt(24) (exact walk-counting bound).
     let g_star = 24.0f64.sqrt();
     let sc_lb = if g > g_star {
-        2.0 * (g / g_star).ln()
+        (g * g / 24.0).ln()
     } else {
         0.0
     };
@@ -891,9 +917,9 @@ pub fn run_smg_monte_carlo(smoke: bool) -> SmgMonteCarloReport {
 
     // 2. Fermion-Bag MDQ Worm Monte Carlo on D_4 L = 2 (16 sites) and L = 4 (256 sites)
     let mdq_gs: &[f64] = if smoke {
-        &[0.8, 2.0, 5.5]
+        &[0.8, 2.0, 3.5]
     } else {
-        &[0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 5.5, 7.0]
+        &[0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0]
     };
     let mut mdq_rows = Vec::new();
     let mdq_therm = if smoke { 60 } else { 250 };

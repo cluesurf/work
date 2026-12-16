@@ -85,7 +85,6 @@ pub fn cluster_b_complex() -> (CurvedComplex, Vec<i32>) {
 struct ClusterBSector {
     cx: CurvedComplex,
     basis_states: Vec<usize>,
-    state_to_idx: BTreeMap<usize, usize>,
     string_idx: usize,
     broken_idx: usize,
     // Precomputed hopping pairs per edge: `(idx_a, idx_b)` inside `basis_states`.
@@ -216,7 +215,6 @@ impl ClusterBSector {
         Self {
             cx,
             basis_states,
-            state_to_idx,
             string_idx,
             broken_idx,
             hop_pairs,
@@ -471,6 +469,7 @@ pub struct StringBreakingScanPoint {
     pub ratio_2m_over_sigma_l: f64,
     pub phase_label: String,
     pub intact_string_prob_avg: f64,
+    pub broken_two_meson_prob_avg: f64,
     pub pair_creation_avg: f64,
     pub transverse_flux_avg: f64,
     pub min_horodecki_chsh: f64,
@@ -535,6 +534,7 @@ pub fn run_many_body_bell_audit() -> ManyBodyBellAudit {
         psi[3 * d + sector.string_idx] = Complex64::new(inv_sqrt2, 0.0); // |↓↓⟩ ⊗ |string⟩
 
         let mut sum_intact = 0.0;
+        let mut sum_broken = 0.0;
         let mut sum_pair = 0.0;
         let mut sum_trans = 0.0;
         let mut sum_chsh = 0.0;
@@ -557,11 +557,13 @@ pub fn run_many_body_bell_audit() -> ManyBodyBellAudit {
                 max_rho_trace_err = max_rho_trace_err.max(metrics.trace_err);
 
                 let mut p_intact = 0.0;
+                let mut p_broken = 0.0;
                 let mut pair_avg = 0.0;
                 let mut trans_avg = 0.0;
                 for s_idx in 0..4 {
                     let off = s_idx * d;
                     p_intact += psi[off + sector.string_idx].norm_sqr();
+                    p_broken += psi[off + sector.broken_idx].norm_sqr();
                     for b in 0..d {
                         let prob = psi[off + b].norm_sqr();
                         pair_avg += prob * (sector.matter_exc_count[b] as f64) * 0.5;
@@ -570,6 +572,7 @@ pub fn run_many_body_bell_audit() -> ManyBodyBellAudit {
                 }
 
                 sum_intact += p_intact;
+                sum_broken += p_broken;
                 sum_pair += pair_avg;
                 sum_trans += trans_avg;
                 sum_chsh += metrics.horodecki_chsh;
@@ -602,6 +605,7 @@ pub fn run_many_body_bell_audit() -> ManyBodyBellAudit {
             ratio_2m_over_sigma_l: ratio,
             phase_label,
             intact_string_prob_avg: sum_intact * inv_n,
+            broken_two_meson_prob_avg: sum_broken * inv_n,
             pair_creation_avg: sum_pair * inv_n,
             transverse_flux_avg: sum_trans * inv_n,
             min_horodecki_chsh: min_chsh,

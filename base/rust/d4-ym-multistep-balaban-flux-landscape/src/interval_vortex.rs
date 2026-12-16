@@ -39,7 +39,7 @@ impl Interval {
         Self { lo, hi }
     }
 
-    pub fn add(self, rhs: Self) -> Self {
+    pub fn add_iv(self, rhs: Self) -> Self {
         Self::new((self.lo + rhs.lo).next_down(), (self.hi + rhs.hi).next_up())
     }
 
@@ -161,7 +161,7 @@ fn interval_cg_square(u: &[Interval]) -> Vec<Interval> {
                 if m1 <= m2 + m && m2 <= m1 + m && m <= m1 + m2 && (m1 + m2 + m) % 2 == 0 {
                     let d = ((m1 + 1) * (m2 + 1)) as f64;
                     let term = Interval::new(d, d).mul_nonneg(u1).mul_nonneg(u2);
-                    acc = acc.add(term);
+                    acc = acc.add_iv(term);
                 }
             }
         }
@@ -213,7 +213,8 @@ pub struct IntervalVortexAudit {
     pub uncertified_crossover_window_d4: [f64; 2],
     pub uncertified_crossover_window_matched_continuum: [f64; 2],
     pub all_grid_intervals_max_width: f64,
-    pub all_hurwitz_steps_strictly_contract_u_half: bool,
+    pub step1_contraction_max_beta_d4: f64,
+    pub all_grid_flows_enter_strong_coupling: bool,
     pub coupling_rows: Vec<CertifiedCouplingRow>,
 }
 
@@ -254,7 +255,8 @@ pub fn run_interval_vortex_audit() -> IntervalVortexAudit {
     let grid_tenths: [i64; 12] = [1, 2, 4, 6, 8, 10, 12, 15, 18, 22, 26, 32];
     let mut coupling_rows = Vec::with_capacity(grid_tenths.len());
     let mut max_width = 0.0_f64;
-    let mut all_contract = true;
+    let mut step1_max_beta = 0.0_f64;
+    let mut all_enter_strong = true;
 
     for &bt in &grid_tenths {
         let beta_rat = BigRat::new(BigInt::from(bt), BigInt::from(10));
@@ -268,8 +270,8 @@ pub fn run_interval_vortex_audit() -> IntervalVortexAudit {
 
         let u_step1 = interval_hurwitz_d4_step(&u);
         let contracts = u_step1[1].hi < u[1].lo;
-        if !contracts {
-            all_contract = false;
+        if contracts {
+            step1_max_beta = step1_max_beta.max(beta_f);
         }
 
         // Track iterated Hurwitz (r = 2, n = 2) flow into strong coupling (u_{1/2} < 0.01)
@@ -284,6 +286,9 @@ pub fn run_interval_vortex_audit() -> IntervalVortexAudit {
             if cur[1].hi >= 1.0 || cur[1].width() > 0.5 {
                 break;
             }
+        }
+        if steps_needed.is_none() {
+            all_enter_strong = false;
         }
 
         // Tomboulis-Yaffe center-vortex free-energy lower proxy per 2-cell: -ln(u_{1/2}) > 0
@@ -326,7 +331,8 @@ pub fn run_interval_vortex_audit() -> IntervalVortexAudit {
             2.0 * beta_weak_d4,
         ],
         all_grid_intervals_max_width: max_width,
-        all_hurwitz_steps_strictly_contract_u_half: all_contract,
+        step1_contraction_max_beta_d4: step1_max_beta,
+        all_grid_flows_enter_strong_coupling: all_enter_strong,
         coupling_rows,
     }
 }

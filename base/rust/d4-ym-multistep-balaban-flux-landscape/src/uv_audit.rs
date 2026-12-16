@@ -239,6 +239,58 @@ pub struct UvCouplingHierarchyAudit {
     pub zero_free_knob_d13_or_2d13_matches_v_over_mpl: bool,
 }
 
+fn rk4_run_sm_with_yt(
+    b1: &[f64],
+    b2: &[Vec<f64>],
+    y0: &[f64; 4],
+    t0: f64,
+    t1: f64,
+    steps: usize,
+) -> [f64; 4] {
+    let h = (t1 - t0) / (steps as f64);
+    let c_yt = [17.0 / 10.0, 3.0 / 2.0, 2.0];
+    let deriv = |y: &[f64; 4]| -> [f64; 4] {
+        let alphas = [1.0 / y[0], 1.0 / y[1], 1.0 / y[2]];
+        let yt = y[3];
+        let mut dy = [0.0_f64; 4];
+        for a in 0..3 {
+            let mut two_loop = 0.0_f64;
+            for bb in 0..3 {
+                two_loop += b2[a][bb] * alphas[bb];
+            }
+            dy[a] = -b1[a] / (2.0 * PI) - two_loop / (8.0 * PI * PI)
+                + c_yt[a] * (yt * yt) / (32.0 * PI * PI * PI);
+        }
+        let g1_sq = 4.0 * PI * alphas[0];
+        let g2_sq = 4.0 * PI * alphas[1];
+        let g3_sq = 4.0 * PI * alphas[2];
+        dy[3] = (yt / (16.0 * PI * PI))
+            * (4.5 * yt * yt - (17.0 / 20.0) * g1_sq - (9.0 / 4.0) * g2_sq - 8.0 * g3_sq);
+        dy
+    };
+    let mut y = *y0;
+    let mut tmp = [0.0_f64; 4];
+    for _ in 0..steps {
+        let k1 = deriv(&y);
+        for i in 0..4 {
+            tmp[i] = y[i] + 0.5 * h * k1[i];
+        }
+        let k2 = deriv(&tmp);
+        for i in 0..4 {
+            tmp[i] = y[i] + 0.5 * h * k2[i];
+        }
+        let k3 = deriv(&tmp);
+        for i in 0..4 {
+            tmp[i] = y[i] + h * k3[i];
+        }
+        let k4 = deriv(&tmp);
+        for i in 0..4 {
+            y[i] += (h / 6.0) * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i]);
+        }
+    }
+    y
+}
+
 fn solve_g3221_two_loop(cplx_10: bool) -> TwoLoopUnificationFit {
     // Standard Model 2-loop betas
     let sm_groups = [GaugeFactor::U1(r(3, 5)), GaugeFactor::Su(2), GaugeFactor::Su(3)];
@@ -291,40 +343,38 @@ fn solve_g3221_two_loop(cplx_10: bool) -> TwoLoopUnificationFit {
         (3.0 / 5.0) * ALPHA_EM_INV_MZ * (1.0 - SIN2_THETA_W_MZ),
         ALPHA_EM_INV_MZ * SIN2_THETA_W_MZ,
         1.0 / ALPHA_S_MZ,
+        0.995_f64,
     ];
     let t_mz = M_Z.ln();
 
-    // Exact 2-loop matching residual as a function of (t_I, t_U, alpha_U^{-1}):
-    // Run DOWN from (t_U, alpha_U^{-1}) across G_3221 to t_I with 1-loop MSbar threshold shifts
-    // Delta_a = -C_2(G_a) / (12 pi), match into SM:
-    //   alpha_{1Y}^{-1} = (2/5) alpha_{BL}^{-1} + (3/5) alpha_{2R}^{-1} - (1/12 pi) * (6/5)
-    //   alpha_{2L}^{-1} = alpha_{2L}^{-1}
-    //   alpha_{3C}^{-1} = alpha_{3C}^{-1}
-    // then run down to M_Z and match y_mz!
-    let eval_mz = |t_i: f64, t_u: f64, a_u: f64| -> [f64; 3] {
-        // MSbar matching at M_U (Spin(10) -> G_3221): C2(Spin(10)) = 8
+    // Exact 2-loop bidirectional shooting residual at t_I:
+    // Shoot UP from M_Z with SM 2-loop (including top Yukawa y_t(M_Z) = 0.995) to t_I,
+    // and shoot DOWN from (t_U, alpha_U^{-1}) with Weinberg-Hall MSbar matching - (C2_GUT - C2_a)/(12 pi)
+    // across G_3221 to t_I, matching into SM!
+    let residual_at_ti = |t_i: f64, t_u: f64, a_u: f64| -> [f64; 3] {
         let c2_g_lr = [0.0_f64, 2.0, 2.0, 3.0];
         let y_u_lr: Vec<f64> = c2_g_lr
             .iter()
-            .map(|&c2| a_u + (8.0 - c2) / (12.0 * PI))
+            .map(|&c2| a_u - (8.0 - c2) / (12.0 * PI))
             .collect();
-        let y_i_lr = rk4_run_alpha_inv(&b_lr, &b2_lr, &y_u_lr, t_u, t_i, 160);
-        // Matching at M_I (G_3221 -> SM):
-        // U(1)_Y comes from (2/5) U(1)_{BL} + (3/5) SU(2)_R => C2_diff = (3/5)*2 = 6/5
-        let y_i_sm = [
+        let y_i_lr = rk4_run_alpha_inv(&b_lr, &b2_lr, &y_u_lr, t_u, t_i, 240);
+        let y_i_down = [
             0.4 * y_i_lr[0] + 0.6 * y_i_lr[2] - (6.0 / 5.0) / (12.0 * PI),
             y_i_lr[1],
             y_i_lr[3],
         ];
-        let y_out = rk4_run_alpha_inv(&b_sm, &b2_sm, &y_i_sm, t_i, t_mz, 160);
-        [y_out[0], y_out[1], y_out[2]]
+        let y_i_up = rk4_run_sm_with_yt(&b_sm, &b2_sm, &y_mz, t_mz, t_i, 240);
+        [
+            y_i_down[0] - y_i_up[0],
+            y_i_down[1] - y_i_up[1],
+            y_i_down[2] - y_i_up[2],
+        ]
     };
 
     // 3D Newton-Raphson on x = (t_I, t_U, a_U)
     let mut x = [9.5_f64 * 10.0_f64.ln(), 16.2_f64 * 10.0_f64.ln(), 45.5_f64];
     for _ in 0..18 {
-        let f0 = eval_mz(x[0], x[1], x[2]);
-        let r0 = [f0[0] - y_mz[0], f0[1] - y_mz[1], f0[2] - y_mz[2]];
+        let r0 = residual_at_ti(x[0], x[1], x[2]);
         if r0.iter().map(|v| v.abs()).fold(0.0_f64, f64::max) < 1e-13 {
             break;
         }
@@ -333,12 +383,11 @@ fn solve_g3221_two_loop(cplx_10: bool) -> TwoLoopUnificationFit {
         for col in 0..3 {
             let mut xp = x;
             xp[col] += eps;
-            let fp = eval_mz(xp[0], xp[1], xp[2]);
+            let fp = residual_at_ti(xp[0], xp[1], xp[2]);
             for row in 0..3 {
-                jac[row][col] = (fp[row] - f0[row]) / eps;
+                jac[row][col] = (fp[row] - r0[row]) / eps;
             }
         }
-        // Solve 3x3 linear system jac * dx = -r0 via Cramer's rule
         let det3 = |m: [[f64; 3]; 3]| -> f64 {
             m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1])
                 - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0])
@@ -354,11 +403,8 @@ fn solve_g3221_two_loop(cplx_10: bool) -> TwoLoopUnificationFit {
         }
     }
 
-    let f_final = eval_mz(x[0], x[1], x[2]);
-    let max_res = (f_final[0] - y_mz[0])
-        .abs()
-        .max((f_final[1] - y_mz[1]).abs())
-        .max((f_final[2] - y_mz[2]).abs());
+    let r_final = residual_at_ti(x[0], x[1], x[2]);
+    let max_res = r_final[0].abs().max(r_final[1].abs()).max(r_final[2].abs());
 
     let log10_mi = x[0] / 10.0_f64.ln();
     let log10_mu = x[1] / 10.0_f64.ln();
