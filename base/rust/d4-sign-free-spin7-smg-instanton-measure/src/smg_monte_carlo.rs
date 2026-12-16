@@ -177,18 +177,16 @@ impl D4AnisoTorus {
                 for mu in 0..4 {
                     let d_len = self.dims[mu] as i32;
                     let raw = (c[mu] as i32) + dc[mu];
-                    if raw < 0 || raw >= d_len {
-                        if mu == 0 {
-                            bc = -bc;
-                        }
+                    if (raw < 0 || raw >= d_len) && mu == 0 {
+                        bc = -bc;
                     }
                     cn[mu] = raw.rem_euclid(d_len) as usize;
                 }
                 let target = idx_of(cn);
                 // Product of staggered signs for nonzero basis directions
                 let mut ph = bc;
-                for mu in 0..4 {
-                    if dc[mu] != 0 {
+                for (mu, &d_val) in dc.iter().enumerate() {
+                    if d_val != 0 {
                         ph *= eta(c, mu);
                     }
                 }
@@ -341,16 +339,27 @@ pub struct SmgMonteCarloReport {
     pub smg_gap_strictly_positive_strong_coupling: bool,
 }
 
-fn run_afmc_point(
-    torus: &D4AnisoTorus,
-    k_mat: &[f64],
-    l_mats: &[[[f64; 8]; 8]; 7],
-    label: &str,
+struct AfmcParams<'a> {
+    label: &'a str,
     g: f64,
     n_therm: usize,
     n_meas: usize,
     seed: u64,
+}
+
+fn run_afmc_point(
+    torus: &D4AnisoTorus,
+    k_mat: &[f64],
+    l_mats: &[[[f64; 8]; 8]; 7],
+    params: AfmcParams<'_>,
 ) -> AfmcCouplingRow {
+    let AfmcParams {
+        label,
+        g,
+        n_therm,
+        n_meas,
+        seed,
+    } = params;
     let n_sites = torus.n_sites;
     let dim = 8 * n_sites;
     let l_t = torus.dims[0];
@@ -414,10 +423,10 @@ fn run_afmc_point(
             // Recompute cleanly with an exact SO(7) diagonal reflection (flip 6 of 7 components):
             let keep = sweep % 7;
             for p in &mut phi {
-                for a in 0..7 {
+                for (a, val) in p.iter_mut().enumerate() {
                     if a == keep {
                         // Flip back the negation we just did
-                        p[a] = -p[a];
+                        *val = -*val;
                     }
                 }
             }
@@ -428,8 +437,8 @@ fn run_afmc_point(
                 .expect("M_8(phi) invertible after SO(7) reflection");
         }
 
-        for x in 0..n_sites {
-            let old_phi = phi[x];
+        for (x, site_phi) in phi.iter_mut().enumerate() {
+            let old_phi = *site_phi;
             let mut new_phi = old_phi;
             let mut old_sq = 0.0;
             let mut new_sq = 0.0;
@@ -445,7 +454,7 @@ fn run_afmc_point(
                 proposed += 1;
                 let boltz = (-0.5 * (new_sq - old_sq)).exp();
                 if rng.gen::<f64>() < boltz.min(1.0) {
-                    phi[x] = new_phi;
+                    *site_phi = new_phi;
                     accepted += 1;
                 }
                 min_ratio = min_ratio.min(1.0);
@@ -524,7 +533,7 @@ fn run_afmc_point(
                             g_inv[(i, j)] -= dot;
                         }
                     }
-                    phi[x] = new_phi;
+                    *site_phi = new_phi;
                     accepted += 1;
                 }
             }
@@ -896,11 +905,13 @@ pub fn run_smg_monte_carlo(smoke: bool) -> SmgMonteCarloReport {
             &torus_l2,
             &k_l2,
             &l_mats,
-            "D4_2x2x2x2",
-            g,
-            n_therm_l2,
-            n_meas_l2,
-            0x5F51_1000 + (idx as u64) * 17,
+            AfmcParams {
+                label: "D4_2x2x2x2",
+                g,
+                n_therm: n_therm_l2,
+                n_meas: n_meas_l2,
+                seed: 0x5F51_1000 + (idx as u64) * 17,
+            },
         ));
     }
 
@@ -916,11 +927,13 @@ pub fn run_smg_monte_carlo(smoke: bool) -> SmgMonteCarloReport {
             &torus_2x4,
             &k_2x4,
             &l_mats,
-            "D4_4x2x2x2",
-            g,
-            n_therm_2x4,
-            n_meas_2x4,
-            0x5F51_2000 + (idx as u64) * 31,
+            AfmcParams {
+                label: "D4_4x2x2x2",
+                g,
+                n_therm: n_therm_2x4,
+                n_meas: n_meas_2x4,
+                seed: 0x5F51_2000 + (idx as u64) * 31,
+            },
         ));
     }
 

@@ -36,7 +36,7 @@ Let $s_a$ ($a \in \{0, \dots, 11\}$) denote the twelve $D_4$ root hyperplane ref
 Since $|r_a|^2 = 2$, $r_a \cdot s_a(x) = -r_a \cdot x$, proving $s_a(s_a(x)) = x$, and $\sum_\mu r_{a,\mu} \in \{-2, 0, 2\}$ preserves parity mod $2$. The three reflections across $e_0 - e_j$ ($j = 1, 2, 3$) exchange index $0$ with $j$, forcing $Z_{11} = Z_{22} = Z_{33} = Z_{00}$. For every pair $\mu \ne \nu$, choosing a third distinct index $\rho$ and comparing the reflections across $e_\rho + e_\nu$ and $e_\rho - e_\nu$ acting on $e_\rho + e_\mu$ equates $Z_{\mu\mu} + Z_{\nu\nu} - 2 Z_{\mu\nu} = Z_{\mu\mu} + Z_{\nu\nu} + 2 Z_{\mu\nu}$, forcing $Z_{\mu\nu} = 0$. Under $O_h$, spatial sign flips kill all off-diagonal entries $T_{\mu\nu}$ ($\mu \ne \nu$), spatial transpositions set $T_{11} = T_{22} = T_{33}$, and tracelessness fixes $T_{11} = -T_{00}/3$, giving $T = -(4/3) T_{00} E_{\mathrm{fol}}$. Evaluating $Z_{11} / Z_{00} - 1$ yields~\eqref{eq:collins-perez} identically.
 \end{proof}
 
-To test Theorem~\ref{thm:os-vs-foliation} directly on loop amplitudes without phenomenological fitting, we evaluate the exact four-dimensional Brillouin-zone one-loop Wilson-fermion self-energy kinetic renormalization $Z_\mu^\psi = \partial \Sigma_\mu / \partial p_\mu |_{p=0}$ and fermion-loop photon vacuum-polarization kinetic renormalization $Z_\mu^\gamma = \partial^2 \Pi / \partial p_\mu^2 |_{p=0}$ on a $12^4$ symmetric shifted momentum grid ($20{,}736$ lattice momenta) using exact analytic derivatives of the $D_4$ Dirac-Wilson symbol. Matching tree-level speed $c_{\mathrm{tree}} = 1$ at arbitrary temporal aspect ratio $\xi$ fixes the six mixed-link and six spatial-link weights to
+To test Theorem~\ref{thm:os-vs-foliation} directly on loop amplitudes without phenomenological fitting, we evaluate continuum-vertex QED couplings on the anisotropic $D_4$ Wilson-Dirac propagator over a $12^4$ symmetric shifted Brillouin-zone grid ($20{,}736$ lattice momenta) with exact $D_4$ measure factor $1/(2\xi)$ and exact analytic derivatives of the $D_4$ symbol. The one-loop fermion kinetic renormalization is $Z_\mu^\psi = \partial \Sigma_\mu / \partial p_\mu |_{p=0}$ (giving linear Dirac speed shift $\delta c_\psi = Z_1^\psi - Z_0^\psi$), and the transverse ($\mu = \nu = 2$) photon vacuum-polarization kinetic renormalization uses the full QED trace $4\bigl(K(k+p)\cdot K(k) - 2 K_2(k+p)K_2(k) + M(k+p)M(k)\bigr)$ with $Z_\mu^\gamma = \frac{1}{2}\partial^2 \Pi_{22} / \partial p_\mu^2 |_{p=0}$ (giving quadratic Maxwell speed shift $\delta c_\gamma = \frac{1}{2}(Z_1^\gamma - Z_0^\gamma)$). Matching tree-level speed $c_{\mathrm{tree}} = 1$ at arbitrary temporal aspect ratio $\xi$ fixes the six mixed-link and six spatial-link weights to
 \begin{equation}
   w_{\mathrm{mixed}} = \frac{1}{6 \xi^2},
   \qquad
@@ -47,23 +47,23 @@ At $\xi = 1$, $w_{\mathrm{mixed}} = w_{\mathrm{spatial}} = 1/6$ restores exact $
 
 \begin{table}[ht]
 \centering
-\caption{Live four-dimensional $12^4$ Brillouin-zone one-loop fermion self-energy and photon vacuum-polarization kinetic renormalizations ($m = 0.55$, $r_W = 1.0$, $\alpha_{\mathrm{EM}} = 1/137.036$).}
+\caption{Live four-dimensional $12^4$ Brillouin-zone one-loop fermion self-energy ($\delta c_\psi = Z_1^\psi - Z_0^\psi$) and transverse ($\mu=\nu=2$) photon vacuum-polarization ($\delta c_\gamma = \frac{1}{2}(Z_1^\gamma - Z_0^\gamma)$) speed shifts with continuum QED vertices and exact $1/(2\xi)$ $D_4$ measure ($m = 0.55$, $r_W = 1.0$, $\alpha_{\mathrm{EM}} = 1/137.036$).}
 \label{tab:one-loop-bz}
 \small
-\begin{tabularx}{\textwidth}{l c c c c c}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l c c c c c}
 \toprule
 Lattice regime & $\xi$ & $\delta c_\psi / \alpha$ & $\delta c_\gamma / \alpha$ & $|\delta c_\psi - \delta c_\gamma| / \alpha$ & Physical $|\Delta c|$ \\
 \midrule
-Euclidean $W(F_4)$ OS & $1.0000$ & $3.75 \times 10^{-16}$ & $2.78 \times 10^{-15}$ & $2.40 \times 10^{-15}$ & $1.75 \times 10^{-17}$ \\
-Fixed foliation $O_h \times \mathbb{Z}_t$ & $0.7000$ & $+5.524 \times 10^{-3}$ & $+2.441 \times 10^{-2}$ & $1.888 \times 10^{-2}$ & $1.378 \times 10^{-4}$ \\
-Null-cone QCA ($O_h \times \mathbb{Z}_t$) & $0.5774$ & $+1.431 \times 10^{-2}$ & $+2.195 \times 10^{-2}$ & $7.643 \times 10^{-3}$ & $5.578 \times 10^{-5}$ \\
+Euclidean $W(F_4)$ OS & $1.0000$ & $3.75 \times 10^{-16}$ & $4.86 \times 10^{-16}$ & $1.11 \times 10^{-16}$ & $8.10 \times 10^{-19}$ \\
+Fixed foliation $O_h \times \mathbb{Z}_t$ & $0.7000$ & $+7.891 \times 10^{-3}$ & $-7.637 \times 10^{-3}$ & $1.553 \times 10^{-2}$ & $1.133 \times 10^{-4}$ \\
+Null-cone QCA ($O_h \times \mathbb{Z}_t$) & $0.5774$ & $+2.478 \times 10^{-2}$ & $-2.370 \times 10^{-2}$ & $4.849 \times 10^{-2}$ & $3.538 \times 10^{-4}$ \\
 \bottomrule
-\end{tabularx}
+\end{tabular*}
 \end{table}
 
-Table~\ref{tab:one-loop-bz} confirms both sides of Theorem~\ref{thm:os-vs-foliation} to machine precision. In the isotropic $W(F_4)$ Euclidean theory, both fermion and photon speed splittings vanish to floating-point roundoff ($< 3 \times 10^{-15}$). Once the temporal aspect ratio departs from unity, even with exact tree-level light-cone matching~\eqref{eq:d4-aniso-weights}, one-loop fermion self-energy and vacuum-polarization integrals renormalize unequally, producing $|\Delta c| = 1.378 \times 10^{-4}$ at $\xi = 0.70$ (violating~\eqref{eq:astro-bound} by $1.38 \times 10^{11}$) and $|\Delta c| = 5.578 \times 10^{-5}$ on the pure null-cone stencil.
+Table~\ref{tab:one-loop-bz} confirms both sides of Theorem~\ref{thm:os-vs-foliation} to machine precision. In the isotropic $W(F_4)$ Euclidean theory, both fermion and transverse photon speed shifts vanish to floating-point roundoff ($< 5 \times 10^{-16}$), yielding $|\Delta c| = 8.10 \times 10^{-19}$. Once the temporal aspect ratio departs from unity, even with exact tree-level light-cone matching~\eqref{eq:d4-aniso-weights}, fermion and photon renormalizations split with opposite signs, producing $|\Delta c| = 1.133 \times 10^{-4}$ at $\xi = 0.70$ (violating~\eqref{eq:astro-bound} by $1.13 \times 10^{11}$) and $|\Delta c| = 3.538 \times 10^{-4}$ on the pure null-cone stencil.
 
-From a constructive lattice-field-theory perspective, this dichotomy clarifies why Euclidean path-integral discretization and real-time automaton discretization behave so differently under radiative corrections. On the isotropic $D_4$ lattice with Wilson parameter $r_W = 1$ and $W(F_4)$-symmetric triangular and rhombic plaquette weights, reflection positivity holds simultaneously across all twelve root hyperplanes~\eqref{eq:d4-root-reflect}, guaranteeing a positive transfer matrix $T_n = e^{-a H_n}$ whose low-energy spectral gap is identical in every $W(F_4)$-related direction. By contrast, any real-time Hamiltonian or split-step unitary update must single out a causal time step before computing loops, reducing the microscopic symmetry to $O_h \times \mathbb{Z}_t$ and activating the unique rank-two foliation counterterm $E_{\mathrm{fol}}$ at one loop.
+From a constructive lattice-field-theory perspective, this dichotomy clarifies why Euclidean path-integral discretization and real-time automaton discretization behave so differently under radiative corrections. Whenever a $W(F_4)$-symmetric Euclidean $D_4$ action is constructed to satisfy reflection positivity across all twelve root hyperplanes~\eqref{eq:d4-root-reflect}, its transfer matrix $T_n = e^{-a H_n}$ is identical across every $W(F_4)$-related normal direction. Constructing a fully interacting reflection-positive gauge-fermion action on $D_4$ is nontrivial, because rhombic plaquettes can straddle a reflection hyperplane asymmetrically and Wilson hops along $r_a$ span two layers ($r_a \cdot r_a = 2$), requiring restricted or block-positive actions (recorded as an explicit open boundary in Section~\ref{sec:cft-scope}). By contrast, any real-time Hamiltonian or split-step unitary update must single out a causal time step before computing loops, reducing the microscopic symmetry to $O_h \times \mathbb{Z}_t$ and activating the unique rank-two foliation counterterm $E_{\mathrm{fol}}$ at one loop.
 
 \begin{figure}[ht]
 \centering
@@ -92,32 +92,34 @@ From a constructive lattice-field-theory perspective, this dichotomy clarifies w
   % Right panel: Live 1-loop splitting comparison (log10 |delta c|)
   \begin{scope}[xshift=8.2cm]
     \draw[->, thick, twZincInk] (0,0) -- (6.2,0);
-    \draw[->, thick, twZincInk] (0,0) -- (0,4.45);
+    \draw[->, thick, twZincInk] (0,0) -- (0,4.50);
     \node[rotate=90, anchor=south, font=\scriptsize, twZincInk] at (-0.72,2.2) {$\log_{10}|\Delta c|$};
-    % Y-axis: -18 at y=0.2, -15 at y=1.0, -12 at y=1.8, -9 at y=2.6, -6 at y=3.4, -3 at y=4.2
-    \foreach \val/\ypos in {-18/0.2, -15/1.0, -12/1.8, -9/2.6, -6/3.4, -3/4.2} {
+    % Y-axis: -20 at y=0.2, -17 at y=0.87, -14 at y=1.53, -11 at y=2.20, -8 at y=2.87, -5 at y=3.53, -2 at y=4.20
+    % Mapping: y = 0.2 + (val + 20) * (4.0 / 18.0)
+    \foreach \val/\ypos in {-20/0.20, -17/0.87, -14/1.53, -11/2.20, -8/2.87, -5/3.53, -2/4.20} {
       \draw[twZincRule] (0,\ypos) -- (6.0,\ypos);
       \draw[twZincInk] (-0.08,\ypos) -- (0.08,\ypos);
       \node[left, font=\scriptsize, twZinc] at (-0.1,\ypos) {$\val$};
     }
-    % Bar 1: W(F_4) OS xi=1 -> 1.75e-17 -> log10 = -16.76 -> y = 0.2 + (1.24/3)*0.8 = 0.53
-    \fill[twEmerald] (0.6,0.2) rectangle (1.6,0.53);
-    \node[above, font=\scriptsize, twEmerald] at (1.1,0.55) {$1.8\times 10^{-17}$};
+    % Bar 1: W(F_4) OS xi=1 -> 8.10e-19 -> log10 = -18.09 -> y = 0.2 + 1.91*4/18 = 0.624
+    \fill[twEmerald] (0.6,0.20) rectangle (1.6,0.62);
+    \node[above, font=\scriptsize, twEmerald] at (1.1,0.66) {$8.1\times 10^{-19}$};
     \node[below, font=\scriptsize, twZincInk] at (1.1,-0.04) {$W(F_4)$ OS};
-    % Bar 2: Null-cone xi=1/sqrt(3) -> 5.58e-5 -> log10 = -4.25 -> y = 3.87
-    \fill[twBlue] (2.5,0.2) rectangle (3.5,3.87);
-    \node[above, font=\scriptsize, twBlue] at (3.0,3.90) {$5.6\times 10^{-5}$};
-    \node[below, font=\scriptsize, twZincInk] at (3.0,-0.04) {Null-cone};
-    % Bar 3: Fixed O_h xi=0.70 -> 1.38e-4 -> log10 = -3.86 -> y = 3.97
-    \fill[twPink] (4.4,0.2) rectangle (5.4,3.97);
-    \node[above, font=\scriptsize, twPink] at (4.9,4.00) {$1.4\times 10^{-4}$};
-    \node[below, font=\scriptsize, twZincInk] at (4.9,-0.04) {$O_h$ ($\xi{=}0.7$)};
-    % Astro bound -15 -> y = 1.0 (drawn cleanly on top with crisp label in open space)
-    \draw[dashed, very thick, twPink] (0,1.0) -- (6.0,1.0);
-    \node[above, font=\scriptsize\bfseries, twPink, fill=white, inner sep=1pt] at (1.15,1.12) {$10^{-15}$ bound};
+    % Bar 2: Fixed O_h xi=0.70 -> 1.133e-4 -> log10 = -3.95 -> y = 0.2 + 16.05*4/18 = 3.77
+    \fill[twPink] (2.5,0.20) rectangle (3.5,3.77);
+    \node[above, font=\scriptsize, twPink, fill=white, inner sep=1pt] at (3.0,3.82) {$1.1\times 10^{-4}$};
+    \node[below, font=\scriptsize, twZincInk] at (3.0,-0.04) {$O_h$ ($\xi{=}0.7$)};
+    % Bar 3: Null-cone xi=1/sqrt(3) -> 3.538e-4 -> log10 = -3.45 -> y = 0.2 + 16.55*4/18 = 3.88
+    \fill[twBlue] (4.4,0.20) rectangle (5.4,3.88);
+    \node[above, font=\scriptsize, twBlue, fill=white, inner sep=1pt] at (4.9,3.93) {$3.5\times 10^{-4}$};
+    \node[below, font=\scriptsize, twZincInk] at (4.9,-0.04) {Null-cone};
+    % Astro bound -15 -> y = 0.2 + 5*4/18 = 1.31
+    \draw[dashed, very thick, twPink] (0,1.31) -- (6.0,1.31);
+    \node[above, font=\scriptsize\bfseries, twPink, fill=white, inner sep=1pt] at (1.15,1.39) {$10^{-15}$ bound};
     \node[above, font=\footnotesize\bfseries, twZincInk] at (3.0,4.55) {(b) Live $12^4$ 1-Loop Speed Splitting};
   \end{scope}
 \end{tikzpicture}
-\caption{Euclidean reflection symmetry versus fixed-foliation radiative breaking on $D_4$. (a) The twelve root reflections $s_a$ include the diagonal hyperplanes $e_0 \pm e_j$ that exchange temporal and spatial axes, enforcing $Z_{11} = Z_{00}$ to all loop orders. (b) Live $12^4$ Brillouin-zone one-loop relative speed splitting $|\Delta c|$ at $\alpha_{\mathrm{EM}}$: isotropic $W(F_4)$ stays at floating-point zero ($1.75 \times 10^{-17}$), whereas both fixed-foliation $O_h \times \mathbb{Z}_t$ cases exceed the $10^{-15}$ bound by over ten orders of magnitude.}
+\caption{Euclidean reflection symmetry versus fixed-foliation radiative breaking on $D_4$. (a) The twelve root reflections $s_a$ include the diagonal hyperplanes $e_0 \pm e_j$ that exchange temporal and spatial axes, enforcing $Z_{11} = Z_{00}$ to all loop orders. (b) Live $12^4$ Brillouin-zone one-loop relative speed splitting $|\Delta c|$ at $\alpha_{\mathrm{EM}}$: isotropic $W(F_4)$ stays at floating-point zero ($8.10 \times 10^{-19}$), whereas both fixed-foliation $O_h \times \mathbb{Z}_t$ cases exceed the $10^{-15}$ bound by over eleven orders of magnitude.}
 \label{fig:os-foliation-bars}
 \end{figure}
+\FloatBarrier

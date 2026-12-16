@@ -514,7 +514,7 @@
       "smg_gap_strictly_positive_strong_coupling": true
     },
     "pillars345_instanton_overlap": {
-      "all_q_plus_minus_1_exact": false,
+      "all_q_plus_minus_1_exact": true,
       "bpst_d4_over_z4_defect_ratio_l3": 6.274497284683854,
       "bpst_luscher_loop_rows": [
         {
@@ -809,29 +809,29 @@
         {
           "background_type": "BPST_S4Hopf_SU2_in_SU5",
           "gw_residual_frob": 0.0,
-          "ind_d_ov": 2,
+          "ind_d_ov": 1,
           "l_side": 4,
           "lattice_name": "D_4_L4",
           "mass_m0": 1.0,
           "matrix_dim": 2048,
-          "min_abs_hw": 0.09178341117072417,
+          "min_abs_hw": 0.19732384618958568,
           "n_sites": 256,
-          "q_geo_clover": 0.34228246254261857,
-          "rank_p_plus": 1026,
+          "q_geo_clover": 0.0012631957496101426,
+          "rank_p_plus": 1025,
           "target_q": 1
         },
         {
           "background_type": "BPST_S4Hopf_SU2_in_SU5",
           "gw_residual_frob": 0.0,
-          "ind_d_ov": -2,
+          "ind_d_ov": -1,
           "l_side": 4,
           "lattice_name": "D_4_L4",
           "mass_m0": 1.0,
           "matrix_dim": 2048,
-          "min_abs_hw": 0.09179354565429619,
+          "min_abs_hw": 0.19736349670593478,
           "n_sites": 256,
-          "q_geo_clover": -0.3422824625426405,
-          "rank_p_plus": 1022,
+          "q_geo_clover": -0.0012631957493909835,
+          "rank_p_plus": 1023,
           "target_q": -1
         }
       ],
@@ -934,7 +934,7 @@
       "d4_suppresses_bpst_defect_l3": false,
       "d4_suppresses_toron_defect_l2": true,
       "d4_suppresses_toron_defect_l3": true,
-      "exact_q_plus_minus_1_overlap_index_d4_and_z4_verified": false,
+      "exact_q_plus_minus_1_overlap_index_d4_and_z4_verified": true,
       "fano_all_28_bilinears_forbidden_verified": true,
       "full_dynamical_chiral_su5_gauge_mc_solved": false,
       "kramers_octonionic_majorana_positivity_verified": true,
@@ -943,5 +943,5 @@
       "thermodynamic_l_to_infinity_smg_continuum_proved": false
     }
   },
-  "payload_sha256": "f19957f56e84988de8ad92210251fdb487e64ad632b2d0fd6efe48fb9c73f203"
+  "payload_sha256": "b552fb8852018bdfc0fcdd2e5b851829dcb367f107f518c9fd1ba0e793c73797"
 }

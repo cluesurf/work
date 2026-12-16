@@ -196,6 +196,14 @@ fn rk4_run_alpha_inv(
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub struct TrajectoryPoint {
+    pub log10_mu_gev: f64,
+    pub alpha1_inv: f64,
+    pub alpha2_inv: f64,
+    pub alpha3_inv: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct TwoLoopUnificationFit {
     pub chain_key: String,
     pub log10_mi_gev: f64,
@@ -207,6 +215,7 @@ pub struct TwoLoopUnificationFit {
     pub bare_sd2_predicted_alpha_em_inv_1loop: f64,
     pub bare_sd2_predicted_alpha_s_inv_1loop: f64,
     pub bare_sd2_qcd_landau_log10_gev: f64,
+    pub rk4_trajectory_points: Vec<TrajectoryPoint>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -424,6 +433,45 @@ fn solve_g3221_two_loop(cplx_10: bool) -> TwoLoopUnificationFit {
     let t_landau = x[1] - (4.0 * PI / 7.0);
     let log10_landau = t_landau / 10.0_f64.ln();
 
+    // Export exact 2-loop RK4 trajectory from log10(M_Z) = 1.960 through M_I to M_GUT
+    let ln10 = 10.0_f64.ln();
+    let mut rk4_trajectory_points = Vec::new();
+    let sm_log10_grid = [M_Z.log10(), 4.0, 6.0, 8.0, log10_mi];
+    for &lm in &sm_log10_grid {
+        let t = lm * ln10;
+        let y = if (t - t_mz).abs() < 1e-12 {
+            y_mz
+        } else {
+            rk4_run_sm_with_yt(&b_sm, &b2_sm, &y_mz, t_mz, t, 240)
+        };
+        rk4_trajectory_points.push(TrajectoryPoint {
+            log10_mu_gev: lm,
+            alpha1_inv: y[0],
+            alpha2_inv: y[1],
+            alpha3_inv: y[2],
+        });
+    }
+    let c2_g_lr = [0.0_f64, 2.0, 2.0, 3.0];
+    let y_u_lr: Vec<f64> = c2_g_lr
+        .iter()
+        .map(|&c2| a_gut - (8.0 - c2) / (12.0 * PI))
+        .collect();
+    let lr_log10_grid = [11.5, 13.5, 15.0, log10_mu];
+    for &lm in &lr_log10_grid {
+        let t = lm * ln10;
+        let y_lr = if (t - x[1]).abs() < 1e-12 {
+            y_u_lr.clone()
+        } else {
+            rk4_run_alpha_inv(&b_lr, &b2_lr, &y_u_lr, x[1], t, 240)
+        };
+        rk4_trajectory_points.push(TrajectoryPoint {
+            log10_mu_gev: lm,
+            alpha1_inv: 0.4 * y_lr[0] + 0.6 * y_lr[2],
+            alpha2_inv: y_lr[1],
+            alpha3_inv: y_lr[3],
+        });
+    }
+
     TwoLoopUnificationFit {
         chain_key: if cplx_10 {
             "G_3221_126_cplx10".to_string()
@@ -439,6 +487,7 @@ fn solve_g3221_two_loop(cplx_10: bool) -> TwoLoopUnificationFit {
         bare_sd2_predicted_alpha_em_inv_1loop: pred_a_em_1loop,
         bare_sd2_predicted_alpha_s_inv_1loop: pred_a_s_inv_1loop,
         bare_sd2_qcd_landau_log10_gev: log10_landau,
+        rk4_trajectory_points,
     }
 }
 

@@ -41,7 +41,7 @@ Let $M_1, M_2 \ge 0$ denote the two largest eigenvalues of $T^\top T$ for a two-
 \end{theorem}
 
 \begin{proof}
-Items~(1) and~(4) follow from monotonicity of the square root and direct algebra. For item~(2), expanding $\eta_c^2 (2\sqrt{2}) + 2(1 - \eta_c)^2$ with $\eta_c = 2/(1 + \sqrt{2})$ gives $(8\sqrt{2} + 2(\sqrt{2}-1)^2)/(1+\sqrt{2})^2 = (6 + 4\sqrt{2})/(3 + 2\sqrt{2}) = 2$. For item~(3), $0 \le p_x, p_z \le 1/20$ implies $(1-2p_x)^2 + (1-2p_z)^2 \ge 1.62 > (25/20)^2$, giving $S_{\mathrm{H}} > 2.5$ and $S_{\mathrm{GM}}(0.90) = 0.81 S_{\mathrm{H}} + 0.02 > 2.045 > 2$; conversely, $1/4 \le p_x, p_z \le 3/4$ implies $|1 - 2p_x|, |1 - 2p_z| \le 1/2$, hence $M_1 + M_2 \le 1/2 \le 1$ and $S_{\mathrm{H}} \le 2$.
+Items~(1) and~(4) follow from monotonicity of the square root and direct algebra. For item~(2), expanding $\eta_c^2 (2\sqrt{2}) + 2(1 - \eta_c)^2$ with $\eta_c = 2/(1 + \sqrt{2})$ gives $(8\sqrt{2} + 2(\sqrt{2}-1)^2)/(1+\sqrt{2})^2 = (6 + 4\sqrt{2})/(3 + 2\sqrt{2}) = 2$. For item~(3), $0 \le p_x, p_z \le 1/20$ implies $(1-2p_x)^2 + (1-2p_z)^2 \ge 1.62 > (25/20)^2$, giving $S_{\mathrm{H}} > 2.5$ and $S_{\mathrm{GM}}(0.90) = 0.81 S_{\mathrm{H}} + 0.02 > 2.045 > 2$. Conversely, $1/4 \le p_x, p_z \le 3/4$ implies $|1 - 2p_x|, |1 - 2p_z| \le 1/2$, hence $M_1 + M_2 \le 1/2 \le 1$ and $S_{\mathrm{H}} \le 2$.
 \end{proof}
 
 Evolving the exact $268$-state many-body automaton for $80$ discrete QCA steps ($\Delta t = 0.12$, $g^2 = 4.0$, $J = 0.95$, $K = 0.35$, $\lambda_z = 0.85$, $\lambda_x = 0.90$, averaging observables over $t \in [20, 80]$) yields norm drift $\le 3.71 \times 10^{-14}$ and reduced-density trace error $\le 3.69 \times 10^{-14}$. As shown in Table~\ref{tab:bell-scan} and Figure~\ref{fig:bell-scan}, the dynamical string-breaking transition directly controls endpoint Bell survival: below $2m / (\sigma_0 L) = 1$, pair creation exceeds $0.85$ pairs, transverse flux rises above $1.23$ links, and $S_{\mathrm{H}}$ plunges below $2$ down to $0.852$ (concurrence $0.039$). Above $2m / (\sigma_0 L) = 1$, dynamical pair creation is suppressed to $0.034$ pairs, and endpoint entanglement survives robustly at $S_{\mathrm{H}} = 2.810$ and $S_{\mathrm{GM}}(0.90) = 2.296$, with the Garg-Mermin threshold $S_{\mathrm{GM}}(0.90) = 2$ crossed right at $2m / (\sigma_0 L) = 1.0$.
@@ -84,7 +84,7 @@ $9.00$ & $3.00$ & $0.669$ & $0.034$ & $0.649$ & $0.987$ & $0.494$ & $2.810$ & $2
   }
   % Classical Bell bound S = 2
   \draw[twPink, thick, densely dashed] (0, 2.6) -- (9.3, 2.6);
-  \node[above right, text=twPink] at (0.1, 2.62) {Local bound $S = 2$};
+  \node[below left, text=twPink] at (9.2, 2.54) {Local bound $S = 2$};
   % String-breaking threshold 2m/(sigma_0 L) = 1
   \draw[twZincInk, thick, dotted] (3.0, 0) -- (3.0, 3.9);
   \node[above, text=twZincInk] at (3.0, 3.92) {$2m = \sigma_0 L$};
@@ -120,11 +120,11 @@ $9.00$ & $3.00$ & $0.669$ & $0.034$ & $0.649$ & $0.987$ & $0.494$ & $2.810$ & $2
     -- (3.00, 0.692) -- (3.60, 0.494) -- (4.80, 0.255) -- (6.60, 0.140) -- (9.00, 0.088);
 
   % Phase annotations & legend
-  \node[font=\scriptsize\bfseries, text=twPink] at (1.45, 0.35) {Broken / Screened};
-  \node[font=\scriptsize\bfseries, text=twEmerald] at (6.20, 0.35) {Confined Unbroken Flux Tube};
-  \node[right, text=twBlue] at (6.7, 3.45) {$\langle S_{\mathrm{H}}(\rho_{AB})\rangle$};
-  \node[right, text=twViolet] at (6.7, 2.82) {$\langle S_{\mathrm{GM}}(0.90)\rangle$};
-  \node[right, text=twEmerald] at (4.5, 1.05) {$2 \langle N_{\mathrm{pair}}\rangle$};
+  \node[font=\scriptsize\bfseries, text=twPink] at (1.50, 0.35) {Broken / Screened};
+  \node[font=\scriptsize\bfseries, text=twEmerald] at (6.20, 1.35) {Confined Unbroken Flux Tube};
+  \node[above, text=twBlue] at (7.3, 3.68) {$\langle S_{\mathrm{H}}(\rho_{AB})\rangle$};
+  \node[above, text=twViolet] at (7.3, 3.00) {$\langle S_{\mathrm{GM}}(0.90)\rangle$};
+  \node[above right, text=twEmerald] at (4.0, 0.55) {$2 \langle N_{\mathrm{pair}}\rangle$};
 \end{tikzpicture}
 \caption{Exact many-body dynamical string-breaking transition on Cluster~B. Below $2m / (\sigma_0 L) = 1$, dynamical pair creation screens the flux tube and kills endpoint Bell violation ($S_{\mathrm{H}} < 2$). Above the threshold, pair creation is suppressed and both $S_{\mathrm{H}}$ and $S_{\mathrm{GM}}(0.90)$ remain well above $2$ after tracing out all bulk matter and links.}
 \label{fig:bell-scan}

@@ -60,10 +60,10 @@ $8.0$ & $4.000$ & $+3.9384$ & $+3.9380$ & $3.9004$ & $4.0620$ & $1.041\times$ & 
 
 \begin{figure}[ht]
 \centering
-\begin{tikzpicture}[scale=0.88, every node/.style={font=\scriptsize}]
+\begin{tikzpicture}[scale=0.84, every node/.style={font=\scriptsize}]
   % Left: FlatStrip(3) geometry
-  \begin{scope}[xshift=-4.3cm]
-    \node[font=\small\bfseries, text=twZincInk] at (2.1, 1.85) {(a) Flat $D_4$ Strip ($L=3$, $L^{\mathrm{out}} = 5$)};
+  \begin{scope}[xshift=-4.9cm]
+    \node[font=\small\bfseries, text=twZincInk] at (2.1, 2.15) {(a) Flat $D_4$ Strip ($L=3$, $L^{\mathrm{out}} = 5$)};
     \foreach \i in {0, 1, 2, 3} {
       \coordinate (s\i) at (\i*1.4, 0);
       \coordinate (w\i) at (\i*1.4, 1.25);
@@ -79,12 +79,12 @@ $8.0$ & $4.000$ & $+3.9384$ & $+3.9380$ & $3.9004$ & $4.0620$ & $1.041\times$ & 
       \fill[twZincInk] (s\i) circle (2pt) (w\i) circle (2pt);
     }
     \node[below, text=twBlue] at (2.1, -0.15) {Geodesic spine ($3$ links)};
-    \node[above, text=twZinc] at (2.1, 1.30) {Flat parallel rail ($3$ links, total detour $5$)};
+    \node[above, text=twZinc] at (2.1, 1.35) {Flat parallel rail ($3$ links, detour $5$)};
   \end{scope}
 
   % Right: CurvedFan(3) geometry
-  \begin{scope}[xshift=2.1cm]
-    \node[font=\small\bfseries, text=twZincInk] at (2.5, 1.85) {(b) Curved $\{3,4,3,4\}$ Fan ($L=3$, $L^{\mathrm{out}} = 7$)};
+  \begin{scope}[xshift=2.2cm]
+    \node[font=\small\bfseries, text=twZincInk] at (2.5, 2.15) {(b) Curved $\{3,4,3,4\}$ Fan ($L=3$, $L^{\mathrm{out}} = 7$)};
     \coordinate (c0) at (0.6, 0);
     \coordinate (c1) at (1.9, 0);
     \coordinate (c2) at (3.2, 0);
@@ -107,7 +107,7 @@ $8.0$ & $4.000$ & $+3.9384$ & $+3.9380$ & $3.9004$ & $4.0620$ & $1.041\times$ & 
       \fill[twZincInk] (\p) circle (2pt);
     }
     \node[below, text=twBlue] at (2.55, -0.15) {Geodesic spine ($3$ links)};
-    \node[above, text=twViolet] at (2.5, 1.42) {Stretched hyperbolic arc ($5$ links, total detour $7$)};
+    \node[above, text=twViolet] at (2.5, 1.45) {Stretched arc ($5$ links, detour $7$)};
     \node[text=twPink] at (1.6, 0.85) {$W_0$};
     \node[text=twPink] at (3.4, 0.85) {$W_1$};
   \end{scope}
@@ -118,10 +118,10 @@ $8.0$ & $4.000$ & $+3.9384$ & $+3.9380$ & $3.9004$ & $4.0620$ & $1.041\times$ & 
 
 \begin{figure}[ht]
 \centering
-\begin{tikzpicture}[scale=0.95, every node/.style={font=\scriptsize}]
+\begin{tikzpicture}[scale=0.92, every node/.style={font=\scriptsize}]
   % Left: Transverse gap vs L at g^2 = 2.0
-  \begin{scope}[xshift=-4.3cm]
-    \node[font=\small\bfseries, text=twZincInk] at (2.1, 3.15) {(a) Transverse Gap $\Delta_\perp(L)$ at $g^2 = 2.0$};
+  \begin{scope}[xshift=-4.7cm]
+    \node[font=\small\bfseries, text=twZincInk] at (2.2, 3.45) {(a) Transverse Gap $\Delta_\perp(L)$ at $g^2 = 2.0$};
     \foreach \y/\yl in {0.0/0.6, 0.8/0.8, 1.6/1.0, 2.4/1.2} {
       \draw[twZincRule, dashed] (0, \y) -- (4.2, \y);
       \node[left, text=twZinc] at (-0.08, \y) {$\yl$};
@@ -143,12 +143,13 @@ $8.0$ & $4.000$ & $+3.9384$ & $+3.9380$ & $3.9004$ & $4.0620$ & $1.041\times$ & 
       \fill[twBlue] (\x, \y) circle (2.2pt);
     }
     \node[above, text=twViolet] at (2.8, 2.52) {Curved $\{3,4,3,4\}$ fan};
-    \node[below right, text=twBlue] at (1.9, 1.30) {Flat $D_4$ strip (L{\"u}scher softening)};
+    \node[below left, text=twBlue] at (2.95, 0.75) {Flat $D_4$ strip};
+    \node[below left, text=twBlue] at (2.95, 0.42) {(L{\"u}scher softening)};
   \end{scope}
 
   % Right: Transverse gap vs coupling g^2 at L = 3
   \begin{scope}[xshift=2.3cm]
-    \node[font=\small\bfseries, text=twZincInk] at (2.3, 3.15) {(b) Coupling Scan $\Delta_\perp(g^2)$ at $L = 3$};
+    \node[font=\small\bfseries, text=twZincInk] at (2.4, 3.45) {(b) Coupling Scan $\Delta_\perp(g^2)$ at $L = 3$};
     % x = g^2 * 0.55 in [0, 4.6]; y = gap * 0.62 in [0, 2.7]
     \foreach \y/\yl in {0.0/0, 0.62/1, 1.24/2, 1.86/3, 2.48/4} {
       \draw[twZincRule, dashed] (0, \y) -- (4.6, \y);

@@ -7,6 +7,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Basic.Complex.Basic
@@ -302,8 +303,10 @@ theorem thm_whlr_warped_horosphere_bulk_overlap_dichotomy :
     (horosphereLambda ^ 2 - 6 * horosphereLambda + 1 = 0 ∧
      horosphereLambda * (3 - 2 * Real.sqrt 2) = 1 ∧
      5 < horosphereLambda ∧ horosphereLambda < 6) ∧
-    (∀ (c z : ℝ), 1 - 2 * c ≠ 0 → 0 < z →
-      HasDerivAt (fun x : ℝ => x ^ (1 - 2 * c) / (1 - 2 * c)) (z ^ (-2 * c)) z) ∧
+    ((∀ (c z : ℝ), 1 - 2 * c ≠ 0 → 0 < z →
+        HasDerivAt (fun x : ℝ => x ^ (1 - 2 * c) / (1 - 2 * c)) (z ^ (-2 * c)) z) ∧
+     (∀ z : ℝ, 0 < z → HasDerivAt Real.log (1 / z) z) ∧
+     Real.log 1 = 0) ∧
     (∀ (c zIR : ℝ), c < 1 / 2 → 1 < zIR →
       0 < bulkUVOverlap c zIR ∧
       (2 ≤ zIR ^ (1 - 2 * c) →
@@ -319,8 +322,10 @@ theorem thm_whlr_warped_horosphere_bulk_overlap_dichotomy :
       (∀ r : ℝ, 0 < r → r < 1 →
         discreteUVWeight r D = (1 - r) / (1 - r ^ D) ∧
         1 - r < discreteUVWeight r D)) := by
-  exact ⟨horosphereLambda_props, hasDerivAt_bulkProfilePrim, bulkUVOverlap_ir_localized,
-    bulkUVOverlap_uv_localized, discreteUVWeight_dichotomy⟩
+  refine ⟨horosphereLambda_props, ⟨hasDerivAt_bulkProfilePrim, ?_, Real.log_one⟩,
+    bulkUVOverlap_ir_localized, bulkUVOverlap_uv_localized, discreteUVWeight_dichotomy⟩
+  intro z hz
+  simpa [one_div] using Real.hasDerivAt_log (ne_of_gt hz)
 
 /-! ## Section 3: All-Loop `W(F_4)` Euclidean Schur & 5-Design Vanishing (`Sym^2_0 = 0`, `Sym^4_0 = 0`) -/
 
@@ -736,13 +741,73 @@ private theorem wf4HalfPerm_props :
     (∀ r : Fin 24, (2 : ℤ) ∣ (∑ μ : Fin 4, root24 r μ)) := by
   decide
 
+/-- Computable lookup of a `D_4` root index matching integer vector `v`. -/
+def findRoot24 (v : Fin 4 → ℤ) : Fin 24 :=
+  ((List.finRange 24).find? (fun r => decide (∀ μ : Fin 4, root24 r μ = v μ))).getD 0
+
+/-- Involutive bijection on `Fin 24` induced by coordinate sign flip `F_α`. -/
+def wf4FlipPerm (α : Fin 4) (r : Fin 24) : Fin 24 :=
+  findRoot24 (fun μ => if μ = α then -root24 r μ else root24 r μ)
+
+/-- Involutive bijection on `Fin 24` induced by coordinate swap `σ_{αβ}`. -/
+def wf4SwapPerm (α β : Fin 4) (r : Fin 24) : Fin 24 :=
+  findRoot24 (fun μ => root24 r (wf4SwapIdx α β μ))
+
+private theorem wf4FlipSwapPerm_props :
+    (∀ α : Fin 4, ∀ r : Fin 24, wf4FlipPerm α (wf4FlipPerm α r) = r) ∧
+    (∀ α : Fin 4, ∀ r : Fin 24, ∀ μ : Fin 4,
+      root24 (wf4FlipPerm α r) μ = if μ = α then -root24 r μ else root24 r μ) ∧
+    (∀ α β : Fin 4, ∀ r : Fin 24, wf4SwapPerm α β (wf4SwapPerm α β r) = r) ∧
+    (∀ α β : Fin 4, ∀ r : Fin 24, ∀ μ : Fin 4,
+      root24 (wf4SwapPerm α β r) μ = root24 r (wf4SwapIdx α β μ)) := by
+  decide
+
 private theorem wf4Degree6Aniso_eval_and_invariance :
+    (∀ α : Fin 4, ∀ k : Fin 4 → ℝ, wf4Degree6Aniso (wf4Flip α k) = wf4Degree6Aniso k) ∧
+    (∀ α β : Fin 4, ∀ k : Fin 4 → ℝ, wf4Degree6Aniso (wf4Swap α β k) = wf4Degree6Aniso k) ∧
     (∀ k : Fin 4 → ℝ, wf4Degree6Aniso (wf4HalfRefl k) = wf4Degree6Aniso k) ∧
     wf4Degree6Aniso (fun μ => if μ = 0 then 1 else 0) = -3 ∧
     wf4Degree6Aniso (fun μ => if μ = 0 ∨ μ = 1 then 1 else 0) = 24 := by
   obtain ⟨hInv, hMap, hEven⟩ := wf4HalfPerm_props
-  obtain ⟨_, _, hOrthHalf, _, _, _⟩ := wf4_generators_orthogonal_and_root_closed
-  refine ⟨?_, ?_, ?_⟩
+  obtain ⟨hFlipInv, hFlipMap, hSwapInv, hSwapMap⟩ := wf4FlipSwapPerm_props
+  obtain ⟨hOrthFlip, hOrthSwap, hOrthHalf, _, _, _⟩ := wf4_generators_orthogonal_and_root_closed
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro α k
+    unfold wf4Degree6Aniso
+    rw [hOrthFlip α k]
+    congr 1
+    have hDot : ∀ r : Fin 24,
+        (∑ μ : Fin 4, (root24 r μ : ℝ) * wf4Flip α k μ) =
+          ∑ μ : Fin 4, (root24 (wf4FlipPerm α r) μ : ℝ) * k μ := by
+      intro r
+      refine Finset.sum_congr rfl fun μ _ => ?_
+      rw [hFlipMap α r μ]
+      unfold wf4Flip
+      by_cases hμα : μ = α
+      · simp [hμα]
+      · simp [hμα]
+    simp_rw [hDot]
+    exact Fintype.sum_equiv ⟨wf4FlipPerm α, wf4FlipPerm α, hFlipInv α, hFlipInv α⟩ _ _ fun _ => rfl
+  · intro α β k
+    unfold wf4Degree6Aniso
+    rw [hOrthSwap α β k]
+    congr 1
+    have hDot : ∀ r : Fin 24,
+        (∑ μ : Fin 4, (root24 r μ : ℝ) * wf4Swap α β k μ) =
+          ∑ μ : Fin 4, (root24 (wf4SwapPerm α β r) μ : ℝ) * k μ := by
+      intro r
+      have hSwapInvIdx : ∀ μ : Fin 4, wf4SwapIdx α β (wf4SwapIdx α β μ) = μ := by
+        intro μ; fin_cases α <;> fin_cases β <;> fin_cases μ <;> decide
+      have hTerm : ∀ μ : Fin 4,
+          (root24 r μ : ℝ) * wf4Swap α β k μ =
+            (root24 (wf4SwapPerm α β r) (wf4SwapIdx α β μ) : ℝ) * k (wf4SwapIdx α β μ) := by
+        intro μ
+        rw [hSwapMap α β r (wf4SwapIdx α β μ), hSwapInvIdx μ]
+        rfl
+      simp_rw [hTerm]
+      exact Fintype.sum_equiv ⟨wf4SwapIdx α β, wf4SwapIdx α β, hSwapInvIdx, hSwapInvIdx⟩ _ _ fun _ => rfl
+    simp_rw [hDot]
+    exact Fintype.sum_equiv ⟨wf4SwapPerm α β, wf4SwapPerm α β, hSwapInv α β, hSwapInv α β⟩ _ _ fun _ => rfl
   · intro k
     unfold wf4Degree6Aniso
     rw [(hOrthHalf k).2]
@@ -824,14 +889,16 @@ theorem thm_whlr_wf4_all_loop_sym2_and_sym4_vanishing :
         S μ ν ρ σ = S 0 0 1 1 *
           (deltaR μ ν * deltaR ρ σ + deltaR μ ρ * deltaR ν σ + deltaR μ σ * deltaR ν ρ)) ∧
       ((∑ μ : Fin 4, S μ μ 0 0) = 0 → ∀ μ ν ρ σ : Fin 4, S μ ν ρ σ = 0)) ∧
-    ((∀ k : Fin 4 → ℝ, wf4Degree6Aniso (wf4HalfRefl k) = wf4Degree6Aniso k) ∧
+    (((∀ α : Fin 4, ∀ k : Fin 4 → ℝ, wf4Degree6Aniso (wf4Flip α k) = wf4Degree6Aniso k) ∧
+      (∀ α β : Fin 4, ∀ k : Fin 4 → ℝ, wf4Degree6Aniso (wf4Swap α β k) = wf4Degree6Aniso k) ∧
+      (∀ k : Fin 4 → ℝ, wf4Degree6Aniso (wf4HalfRefl k) = wf4Degree6Aniso k)) ∧
      wf4Degree6Aniso (fun μ => if μ = 0 then 1 else 0) = -3 ∧
      wf4Degree6Aniso (fun μ => if μ = 0 ∨ μ = 1 then 1 else 0) = 24 ∧
      (∀ eRatio : ℝ, 0 ≤ eRatio → eRatio ≤ (10 : ℝ) ^ (-14 : ℝ) →
        eRatio ^ 4 ≤ (10 : ℝ) ^ (-56 : ℝ) ∧ (10 : ℝ) ^ (-56 : ℝ) < (10 : ℝ) ^ (-15 : ℝ))) := by
   obtain ⟨_, _, _, hF, hS, hH⟩ := wf4_generators_orthogonal_and_root_closed
-  obtain ⟨hD6H, hD6e0, hD6e01⟩ := wf4Degree6Aniso_eval_and_invariance
-  refine ⟨⟨hF, hS, hH⟩, wf4_sym2_schur, wf4_sym4_isotropy, ⟨hD6H, hD6e0, hD6e01, ?_⟩⟩
+  obtain ⟨hD6F, hD6S, hD6H, hD6e0, hD6e01⟩ := wf4Degree6Aniso_eval_and_invariance
+  refine ⟨⟨hF, hS, hH⟩, wf4_sym2_schur, wf4_sym4_isotropy, ⟨⟨hD6F, hD6S, hD6H⟩, hD6e0, hD6e01, ?_⟩⟩
   intro eRatio h0 hLe
   have hPow4 : eRatio ^ (4 : ℕ) ≤ ((10 : ℝ) ^ (-14 : ℝ)) ^ (4 : ℕ) :=
     pow_le_pow_left₀ h0 hLe 4
@@ -1172,6 +1239,77 @@ private theorem phaseCesaroAvg_bound (θ : ℝ) (T : ℕ) (hT : 0 < T) (hCos : 0
         field_simp [ne_of_gt hT2Pos, ne_of_gt hCos]
         ring
 
+/-- Real and imaginary parts `(a_T, b_T)` of the Gaussian integer power `(1 + 2i)^T`. -/
+def gaussPow : ℕ → ℤ × ℤ
+  | 0 => (1, 0)
+  | n + 1 =>
+      let p := gaussPow n
+      (p.1 - 2 * p.2, 2 * p.1 + p.2)
+
+private theorem gaussPow_mod5_cycle (n : ℕ) :
+    ((gaussPow (n + 1)).1 % 5 = 1 ∧ (gaussPow (n + 1)).2 % 5 = 2) ∨
+    ((gaussPow (n + 1)).1 % 5 = 2 ∧ (gaussPow (n + 1)).2 % 5 = 4) ∨
+    ((gaussPow (n + 1)).1 % 5 = 4 ∧ (gaussPow (n + 1)).2 % 5 = 3) ∨
+    ((gaussPow (n + 1)).1 % 5 = 3 ∧ (gaussPow (n + 1)).2 % 5 = 1) := by
+  induction n with
+  | zero =>
+    left; decide
+  | succ k ih =>
+    have hRe : (gaussPow (k + 1 + 1)).1 = (gaussPow (k + 1)).1 - 2 * (gaussPow (k + 1)).2 := rfl
+    have hIm : (gaussPow (k + 1 + 1)).2 = 2 * (gaussPow (k + 1)).1 + (gaussPow (k + 1)).2 := rfl
+    rw [hRe, hIm]
+    rcases ih with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · right; left; omega
+    · right; right; left; omega
+    · right; right; right; omega
+    · left; omega
+
+private theorem gaussPow_im_ne_zero (T : ℕ) (hT : 0 < T) : (gaussPow T).2 ≠ 0 := by
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hT)
+  intro h0
+  rcases gaussPow_mod5_cycle n with ⟨_, h2⟩ | ⟨_, h2⟩ | ⟨_, h2⟩ | ⟨_, h2⟩ <;>
+    (rw [h0] at h2; norm_num at h2)
+
+private theorem hurwitz_arctan2_cos_sin_gauss (T : ℕ) :
+    Real.cos ((T : ℝ) * Real.arctan 2) = ((gaussPow T).1 : ℝ) / (Real.sqrt 5) ^ T ∧
+    Real.sin ((T : ℝ) * Real.arctan 2) = ((gaussPow T).2 : ℝ) / (Real.sqrt 5) ^ T := by
+  have hCos1 : Real.cos (Real.arctan 2) = 1 / Real.sqrt 5 := by
+    rw [Real.cos_arctan]; norm_num
+  have hSin1 : Real.sin (Real.arctan 2) = 2 / Real.sqrt 5 := by
+    rw [Real.sin_arctan]; norm_num
+  induction T with
+  | zero =>
+    simp [gaussPow]
+  | succ n ih =>
+    rcases ih with ⟨hC, hS⟩
+    have hAngle : ((n + 1 : ℕ) : ℝ) * Real.arctan 2 =
+        (n : ℝ) * Real.arctan 2 + Real.arctan 2 := by
+      push_cast; ring
+    have hSqrtNe : Real.sqrt 5 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
+    have hPowNe : (Real.sqrt 5) ^ n ≠ 0 := pow_ne_zero n hSqrtNe
+    have hReStep : (gaussPow (n + 1)).1 = (gaussPow n).1 - 2 * (gaussPow n).2 := rfl
+    have hImStep : (gaussPow (n + 1)).2 = 2 * (gaussPow n).1 + (gaussPow n).2 := rfl
+    constructor
+    · rw [hAngle, Real.cos_add, hC, hS, hCos1, hSin1, hReStep]
+      simp only [Int.cast_sub, Int.cast_mul, Int.cast_ofNat, pow_succ]
+      field_simp [hSqrtNe, hPowNe]
+    · rw [hAngle, Real.sin_add, hC, hS, hCos1, hSin1, hImStep]
+      simp only [Int.cast_add, Int.cast_mul, Int.cast_ofNat, pow_succ]
+      field_simp [hSqrtNe, hPowNe]
+      ring
+
+private theorem hurwitz_arctan2_aperiodic (T : ℕ) (hT : 0 < T) :
+    phaseC ((T : ℝ) * Real.arctan 2) ≠ 1 := by
+  intro hEq
+  have hImEq : (phaseC ((T : ℝ) * Real.arctan 2)).im = (1 : ℂ).im :=
+    congrArg Complex.im hEq
+  rw [phaseC_im, Complex.one_im, (hurwitz_arctan2_cos_sin_gauss T).2] at hImEq
+  have hDenNe : (Real.sqrt 5) ^ T ≠ 0 :=
+    pow_ne_zero T (ne_of_gt (Real.sqrt_pos.mpr (by norm_num)))
+  have hNumZero : ((gaussPow T).2 : ℝ) = 0 := (div_eq_zero_iff.mp hImEq).resolve_right hDenNe
+  have hIntZero : (gaussPow T).2 = 0 := Int.cast_eq_zero.mp hNumZero
+  exact gaussPow_im_ne_zero T hT hIntZero
+
 private theorem hurwitz_arctan2_cos_bound :
     Real.cos (Real.arctan 2) = 1 / Real.sqrt 5 ∧
     (1 / 2 : ℝ) < 1 - Real.cos (Real.arctan 2) := by
@@ -1236,6 +1374,7 @@ theorem thm_whlr_floquet_folding_vs_aperiodic_and_sprinkled_averaging :
     (∀ (θ : ℝ) (T : ℕ), 0 < T → 0 < 1 - Real.cos θ →
       Complex.normSq (phaseCesaroAvg θ T) ≤ 2 / ((T : ℝ) ^ 2 * (1 - Real.cos θ))) ∧
     (Real.cos (Real.arctan 2) = 1 / Real.sqrt 5 ∧
+     (∀ T : ℕ, 0 < T → phaseC ((T : ℝ) * Real.arctan 2) ≠ 1) ∧
      ∀ T : ℕ, 0 < T →
       Complex.normSq (phaseCesaroAvg (Real.arctan 2) T) ≤ 4 / (T : ℝ) ^ 2) ∧
     ((∀ (Ω : Type) [Fintype Ω] (p : Ω → ℝ) (N : ℕ), 0 < N → ∀ (X : Fin N → Ω → ℝ) (σSq : ℝ),
@@ -1245,7 +1384,7 @@ theorem thm_whlr_floquet_folding_vs_aperiodic_and_sprinkled_averaging :
      (∀ (σSq : ℝ) (N : ℕ), 0 < σSq → 4 < σSq * (N : ℝ) →
         4 / (N : ℝ) ^ 2 < σSq / (N : ℝ))) := by
   obtain ⟨hCos2, hGap2⟩ := hurwitz_arctan2_cos_bound
-  refine ⟨?_, phaseCesaroAvg_bound, ⟨hCos2, ?_⟩, ⟨?_, ?_⟩⟩
+  refine ⟨?_, phaseCesaroAvg_bound, ⟨hCos2, hurwitz_arctan2_aperiodic, ?_⟩, ⟨?_, ?_⟩⟩
   · intro V1
     constructor
     · unfold floquetBraggGap

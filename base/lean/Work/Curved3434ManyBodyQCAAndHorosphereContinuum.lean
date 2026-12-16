@@ -219,7 +219,7 @@ private theorem involutionUnitary_unitary {α : Type*} [Fintype α] [DecidableEq
         · subst hkp
           simp only [hpi_ne, ↓reduceIte, zero_add]
           have hu : involutionUnitary partner θ (partner i) i = -Complex.I * (Real.sin θ : ℂ) := by
-            simp only [involutionUnitary, hpi_not_fix, hpi_ne, hppi, ↓reduceIte]
+            simp only [involutionUnitary, hpi_ne, Ne.symm hpi_ne, hppi, ↓reduceIte]
           rw [hu, hsin]
         · have hzero : involutionUnitary partner θ k i = 0 := by
             unfold involutionUnitary
@@ -236,7 +236,7 @@ private theorem involutionUnitary_unitary {α : Type*} [Fintype α] [DecidableEq
       have hu1 : involutionUnitary partner θ i i = (Real.cos θ : ℂ) := by
         unfold involutionUnitary; simp [hpi_ne]
       have hu2 : involutionUnitary partner θ (partner i) i = -Complex.I * (Real.sin θ : ℂ) := by
-        simp only [involutionUnitary, hpi_not_fix, hpi_ne, hppi, ↓reduceIte]
+        simp only [involutionUnitary, hpi_ne, Ne.symm hpi_ne, hppi, ↓reduceIte]
       rw [hu1, hu2]; simp only [↓reduceIte]; exact hdiag
     · by_cases hpj : partner i = j
       · subst hpj
@@ -248,7 +248,7 @@ private theorem involutionUnitary_unitary {α : Type*} [Fintype α] [DecidableEq
       · have hu1 : involutionUnitary partner θ i j = 0 := by
           unfold involutionUnitary; simp [hpi_ne, hij, hpj]
         have hu2 : involutionUnitary partner θ (partner i) j = 0 := by
-          simp only [involutionUnitary, hpi_not_fix, hpj, hppi, hij, ↓reduceIte]
+          simp only [involutionUnitary, hpj, hppi, hij, Ne.symm hpi_ne, ↓reduceIte]
         rw [hu1, hu2]; simp [hij]
 
 private theorem involutionUnitary_comm_diag {α : Type*} [Fintype α] [DecidableEq α]
@@ -314,29 +314,25 @@ private theorem unitary_mul_and_comm {α : Type*} [Fintype α] [DecidableEq α]
 private theorem hopPartner_invol {V E P : ℕ} (C : SimplicialComplex V E P) (e : Fin E)
     (s : GaugeMatterState V E) :
     hopPartner C e (hopPartner C e s) = s := by
-  have hne : C.src e ≠ C.dst e := C.noLoop e
-  have hne' : C.dst e ≠ C.src e := Ne.symm hne
   rcases s with ⟨m, l⟩
-  unfold hopPartner
-  dsimp only
   by_cases h1 : (m (C.src e) = true ∧ m (C.dst e) = false ∧ l e = true) ∨
       (m (C.src e) = false ∧ m (C.dst e) = true ∧ l e = false)
-  · simp only [h1, ↓reduceIte]
+  · have hstep : hopPartner C e (m, l) =
+        (fun w => if w = C.src e ∨ w = C.dst e then !m w else m w,
+         fun e' => if e' = e then !l e' else l e') := by
+      simp [hopPartner, h1]
+    rw [hstep]
     have h2 :
-        ((if C.src e = C.src e ∨ C.src e = C.dst e then !m (C.src e) else m (C.src e)) = true ∧
-         (if C.dst e = C.src e ∨ C.dst e = C.dst e then !m (C.dst e) else m (C.dst e)) = false ∧
-         (if e = e then !l e else l e) = true) ∨
-        ((if C.src e = C.src e ∨ C.src e = C.dst e then !m (C.src e) else m (C.src e)) = false ∧
-         (if C.dst e = C.src e ∨ C.dst e = C.dst e then !m (C.dst e) else m (C.dst e)) = true ∧
-         (if e = e then !l e else l e) = false) := by
-      rcases h1 with ⟨hu, hv, hl⟩ | ⟨hu, hv, hl⟩
-      · right; simp [hu, hv, hl, hne, hne']
-      · left; simp [hu, hv, hl, hne, hne']
-    simp only [h2, ↓reduceIte]
+        (m (C.src e) = false ∧ m (C.dst e) = true ∧ l e = false) ∨
+        (m (C.src e) = true ∧ m (C.dst e) = false ∧ l e = true) := h1.symm
+    simp only [hopPartner, eq_self, true_or, or_true, ↓reduceIte, Bool.not_eq_true',
+      Bool.not_eq_false', h2]
     apply Prod.ext
     · funext w; by_cases hw : w = C.src e ∨ w = C.dst e <;> simp [hw]
     · funext e'; by_cases he : e' = e <;> simp [he]
-  · simp only [h1, ↓reduceIte]
+  · have hstep : hopPartner C e (m, l) = (m, l) := by
+      simp [hopPartner, h1]
+    rw [hstep, hstep]
 
 private theorem hopPartner_preserves_gauss {V E P : ℕ} (C : SimplicialComplex V E P)
     (stag : Fin V → ℤ) (e : Fin E) (s : GaugeMatterState V E) (w : Fin V) :
@@ -400,14 +396,12 @@ private theorem plaqPartner_invol {V E P : ℕ} (C : SimplicialComplex V E P) (p
     plaqPartner C p (plaqPartner C p s) = s := by
   rcases s with ⟨m, l⟩
   have hflip : ∀ (b : Bool) (sgn : ℤ), (sgn = 1 ∨ sgn = -1) →
-      ((!b == decide (sgn = 1)) = (b == decide (sgn = -1))) ∧
-      ((!b == decide (sgn = -1)) = (b == decide (sgn = 1))) := by
+      (((!b) == decide (sgn = 1)) = (b == decide (sgn = -1))) ∧
+      (((!b) == decide (sgn = -1)) = (b == decide (sgn = 1))) := by
     intro b sgn hs; rcases hs with rfl | rfl <;> cases b <;> decide
   have hf0 := hflip (l (C.triEdge p 0)) (C.triSign p 0) (C.triSignPM p 0)
   have hf1 := hflip (l (C.triEdge p 1)) (C.triSign p 1) (C.triSignPM p 1)
   have hf2 := hflip (l (C.triEdge p 2)) (C.triSign p 2) (C.triSignPM p 2)
-  unfold plaqPartner
-  dsimp only
   by_cases h1 :
       (((l (C.triEdge p 0) == decide (C.triSign p 0 = 1)) &&
         (l (C.triEdge p 1) == decide (C.triSign p 1 = 1)) &&
@@ -415,15 +409,22 @@ private theorem plaqPartner_invol {V E P : ℕ} (C : SimplicialComplex V E P) (p
        ((l (C.triEdge p 0) == decide (C.triSign p 0 = -1)) &&
         (l (C.triEdge p 1) == decide (C.triSign p 1 = -1)) &&
         (l (C.triEdge p 2) == decide (C.triSign p 2 = -1)))) = true
-  · simp only [h1, ↓reduceIte]
-    simp only [true_or, or_true, ↓reduceIte, hf0.1, hf0.2, hf1.1, hf1.2, hf2.1, hf2.2]
+  · have hstep : plaqPartner C p (m, l) =
+        (m, fun e' =>
+          if e' = C.triEdge p 0 ∨ e' = C.triEdge p 1 ∨ e' = C.triEdge p 2 then !l e' else l e') := by
+      simp [plaqPartner, h1]
+    rw [hstep]
+    simp only [plaqPartner, eq_self, true_or, or_true, ↓reduceIte,
+      hf0.1, hf0.2, hf1.1, hf1.2, hf2.1, hf2.2]
     rw [Bool.or_comm]
     simp only [h1, ↓reduceIte]
     apply Prod.ext
     · rfl
     · funext e'
       by_cases he : e' = C.triEdge p 0 ∨ e' = C.triEdge p 1 ∨ e' = C.triEdge p 2 <;> simp [he]
-  · simp only [h1, ↓reduceIte]
+  · have hstep : plaqPartner C p (m, l) = (m, l) := by
+      simp [plaqPartner, h1]
+    rw [hstep, hstep]
 
 private theorem plaqPartner_preserves_gauss {V E P : ℕ} (C : SimplicialComplex V E P)
     (stag : Fin V → ℤ) (p : Fin P) (s : GaugeMatterState V E) (w : Fin V) :

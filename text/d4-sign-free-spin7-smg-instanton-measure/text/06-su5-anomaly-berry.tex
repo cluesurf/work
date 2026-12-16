@@ -1,0 +1,63 @@
+\section{$\SU(5)$ Instanton Zero-Mode Matching, Direct-Sum Berry Additivity, and Scaling Boundaries}\label{sec:su5}
+
+To place the live $\SU(5)$ instanton holonomy computations of Section~\ref{sec:luscher} on a completely rigorous algebraic footing, we prove two complementary theorems: exact $\SU(5)$ $10 \oplus \bar{5}$ anomaly and zero-mode matching together with arbitrary finite direct-sum Berry curvature additivity, and exact block-diagonal holonomy factorization paired with the algebraic scope boundary separating rotational isotropy from non-rotational cutoff artifacts.
+
+\subsection{Anomaly Inflow, Instanton Zero-Mode Matching, and Direct-Sum Curvature Additivity}
+
+Under the subgroup $S(\Un(2)_{01} \times \Un(1)_Y \times \SU(3)_{234}) \subset \SU(5)$, the anti-fundamental $\bar{5}$ and antisymmetric $10 = \wedge^2(5)$ decompose as
+\begin{align}
+  \bar{5} &\;\cong\; (2, 1)_{+3} \;\oplus\; (1, \bar{3})_{-2}, \label{eq:5bar-decomp} \\
+  10      &\;\cong\; (1, 1)_{-6} \;\oplus\; (2, 3)_{-1} \;\oplus\; (1, \bar{3})_{+4}, \label{eq:10-decomp}
+\end{align}
+where subscripts denote integer hypercharge $Y$. In a background $\SU(2)_{01} \subset \SU(5)$ instanton of topological charge $Q \in \mathbb{Z}$, each $\SU(2)_{01}$ doublet contributes $|Q|$ chiral zero modes, giving $1$ doublet in $\bar{5}$ ($T(\bar{5}) = 1/2$) and $3$ doublets in $10$ ($T(10) = 3/2$), for a total of $4|Q|$ left-handed Weyl zero modes ($8|Q|$ real Majorana modes) matching the $\Spin(7)$ mirror-wall Fock space of Theorem~\ref{thm:spin7}.
+
+\begin{theorem}[$\SU(5)$ Zero-Mode Matching and Arbitrary Finite Direct-Sum Berry Additivity]\label{thm:su5}
+Let $d_{\bar{5}} : \mathrm{Fin}\,5 \to \mathbb{Z}$, $Y_{\bar{5}} : \mathrm{Fin}\,5 \to \mathbb{Z}$, $d_{10} : \mathrm{Fin}\,10 \to \mathbb{Z}$, and $Y_{10} : \mathrm{Fin}\,10 \to \mathbb{Z}$ denote the $\SU(2)_{01}$ doublet indicators and integer hypercharges of Eqs.~\eqref{eq:5bar-decomp}--\eqref{eq:10-decomp}.
+\begin{enumerate}
+  \item \textbf{Dynkin-index, Witten, and gauge-anomaly matching:}
+  \begin{align}
+    \sum_{i=0}^{4} d_{\bar{5}}(i) = 2, \qquad \sum_{j=0}^{9} d_{10}(j) = 6, \qquad \sum_{i} d_{\bar{5}}(i) + \sum_{j} d_{10}(j) &= 8, \label{eq:dynkin-sum} \\
+    \sum_{i=0}^{4} d_{\bar{5}}(i) Y_{\bar{5}}(i) + \sum_{j=0}^{9} d_{10}(j) Y_{10}(j) = (+3) + (-3) &= 0, \label{eq:mixed-anom} \\
+    \sum_{i=0}^{4} Y_{\bar{5}}(i)^3 + \sum_{j=0}^{9} Y_{10}(j)^3 = (+30) + (-30) &= 0, \label{eq:cubic-anom} \\
+    \sum_{i=0}^{4} Y_{\bar{5}}(i) + \sum_{j=0}^{9} Y_{10}(j) = 0, \qquad (-1)^{3|Q|} (-1)^{|Q|} &= +1 \quad (\forall Q \in \mathbb{Z}). \label{eq:witten-allq}
+  \end{align}
+  \item \textbf{Finite direct-sum chiral-projector Berry curvature additivity:} Let $P_0, \dots, P_{k-1} \in \mathbb{C}^{N \times N}$ be any $k$ mutually orthogonal projector families ($P_a P_b = \delta_{ab} P_a$) with tangent variations $\delta_1 P_a, \delta_2 P_a$ obeying $\delta_\alpha P_a P_b + P_a \delta_\alpha P_b = \delta_{ab} \delta_\alpha P_a$ ($\alpha \in \{1, 2\}$). Then the total Berry curvature $\Omega(P) = i\Tr(P [\delta_1 P, \delta_2 P])$ of $P = \sum_{a=0}^{k-1} P_a$ decomposes additively with identically zero inter-block cross-curvature:
+  \begin{equation}\label{eq:direct-sum-berry}
+    i \Tr\!\left(\Big(\sum_{a=0}^{k-1} P_a\Big)\Big[\sum_{a=0}^{k-1} \delta_1 P_a,\; \sum_{a=0}^{k-1} \delta_2 P_a\Big]\right)
+    = \sum_{a=0}^{k-1} i \Tr\!\big(P_a [\delta_1 P_a, \delta_2 P_a]\big).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Outline]
+Equations~\eqref{eq:dynkin-sum}--\eqref{eq:witten-allq} follow by exact finite evaluation on the $\bar{5}$ and $10$ weight tables together with $3|Q| + |Q| = 4|Q| = 2(2|Q|)$ (confirming global $\SU(2)$ Witten anomaly cancellation~\cite{Witten1982}). Equation~\eqref{eq:direct-sum-berry} is proved by finite induction over subsets $s \subseteq \{0,\dots,k-1\}$: at each insertion step $P_x \oplus P_s$, the partial sum $P_s$ satisfies $P_s^2 = P_s$, $P_x P_s = P_s P_x = 0$, and the exact cross-tangent relations $\delta_\alpha P_x P_s + P_x \delta_\alpha P_s = 0$, allowing exact pairwise additivity $\Omega(P_x + P_s) = \Omega(P_x) + \Omega(P_s)$ to close the induction.
+\end{proof}
+
+Equation~\eqref{eq:mixed-anom} explains the precise numerical cancellation observed in Table~\ref{tab:luscher-defect}: in a $Q = +1$ $\SU(2)_{01}$ instanton, the single $\bar{5}$ doublet carries hypercharge $+3$ while the three $10$ doublets each carry hypercharge $-1$, so the leading instanton zero-mode Berry phase cancels identically between $\bar{5}$ and $10$ in the continuum limit, leaving purely finite-spacing discretization artifacts. Equation~\eqref{eq:direct-sum-berry} simultaneously certifies that decomposing $\hat{P}_{+,10 \oplus \bar{5}}$ into its irreducible $S(\Un(2) \times \Un(1)^3)$ blocks introduces zero approximation error in the total Berry curvature.
+
+\subsection{Block-Diagonal Holonomy Factorization and Finite-Spacing Scaling Boundary}
+
+For discrete closed-loop parallel transport around Eq.~\eqref{eq:luscher-holonomy}, we complement Eq.~\eqref{eq:direct-sum-berry} with exact determinant factorization and an explicit algebraic boundary governing finite-spacing defect scaling.
+
+\begin{theorem}[Block Holonomy Factorization and Rotational vs Non-Rotational Scaling Boundary]\label{thm:scaling}
+\leavevmode
+\begin{enumerate}
+  \item For every pair of complex square overlap blocks $A \in \mathbb{C}^{m \times m}$ and $B \in \mathbb{C}^{n \times n}$,
+  \begin{equation}\label{eq:block-det}
+    \det\!\begin{pmatrix} A & 0 \\ 0 & B \end{pmatrix} = \det(A)\,\det(B),
+  \end{equation}
+  so discrete L{\"u}scher holonomy phases add modulo $2\pi$ across all irreducible blocks of $10 \oplus \bar{5}$.
+  \item Expanding $\Phi_{10}(a) = (+1)\Phi_{\mathrm{cont}} + c_2^{(10)} a^2 + c_4^{(10)} a^4$ and $\Phi_{\bar{5}}(a) = (-1)\Phi_{\mathrm{cont}} + c_2^{(\bar{5})} a^2 + c_4^{(\bar{5})} a^4$, continuum anomaly cancellation removes the $O(a^0)$ topological term identically:
+  \begin{equation}\label{eq:defect-expansion}
+    \delta\Phi_{10 \oplus \bar{5}}(a) = \big(c_2^{(10)} + c_2^{(\bar{5})}\big) a^2 + \big(c_4^{(10)} + c_4^{(\bar{5})}\big) a^4.
+  \end{equation}
+  In particular, $\delta\Phi_{10 \oplus \bar{5}}(a) = O(a^4)$ holds if and only if the combined non-rotational $O(a^2)$ coefficient $c_2 = c_2^{(10)} + c_2^{(\bar{5})}$ vanishes, whereas any nonzero $c_2$ yields $\delta\Phi(a)/a^2 = c_2 + c_4 a^2 \to c_2 \neq 0$.
+  \item Testing unit momenta $p_{\mathrm{axis}} = (1,0,0,0)$ and $p_{\mathrm{diag}} = (\frac{1}{2}, \frac{1}{2}, \frac{1}{2}, \frac{1}{2})$ ($\|p_{\mathrm{axis}}\|^2 = \|p_{\mathrm{diag}}\|^2 = 1$) gives exact $1:1$ quartic isotropy on $D_4$ versus a $4:1$ anisotropy ratio on $\mathbb{Z}^4$:
+  \begin{equation}\label{eq:anisotropy-witness}
+    \sum_{r \in \mathcal{R}_{24}} (r \cdot p_{\mathrm{axis}})^4 = \sum_{r \in \mathcal{R}_{24}} (r \cdot p_{\mathrm{diag}})^4 = 12, \qquad
+    \sum_{n \in \mathcal{N}_8} (n \cdot p_{\mathrm{axis}})^4 = 2 \neq \frac{1}{2} = \sum_{n \in \mathcal{N}_8} (n \cdot p_{\mathrm{diag}})^4.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:scaling} clarifies the exact logical relationship between $D_4$ crystallography and finite-spacing chiral measure defects. Fourth-order $\SO(4)$ isotropy eliminates rotational $O(a^2)$ operators of the form $\sum_\mu p_\mu^4$ in free dispersion, yet non-rotational $O(a^2)$ overlap cutoff terms controlled by the Wilson mass $M_0$ and inverse spectral gap $\|H_W^{-1}\|$ remain algebraically independent of rotational symmetry. Consequently, as our live computations in Table~\ref{tab:luscher-defect} confirm, $D_4$ achieves dramatic defect suppression when $\min|\lambda(H_W)|$ is comparable to or larger than $\mathbb{Z}^4$, while losing that advantage when oblique-torus geometry narrows $\min|\lambda(H_W)|$.

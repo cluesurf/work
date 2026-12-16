@@ -28,12 +28,12 @@ pub const FANO_TRIPLES: [(usize, usize, usize); 7] = [
 ///   `L_a^T = -L_a` and `L_a L_b + L_b L_a = -2 delta_{ab} I_8`.
 pub fn octonion_left_matrices() -> [[[f64; 8]; 8]; 7] {
     let mut mats = [[[0.0f64; 8]; 8]; 7];
-    for a in 0..7 {
+    for (a, mat) in mats.iter_mut().enumerate() {
         let u = a + 1;
         // e_u * e_0 = +e_u  =>  (L_a)[u][0] = +1
         // e_u * e_u = -e_0  =>  (L_a)[0][u] = -1
-        mats[a][u][0] = 1.0;
-        mats[a][0][u] = -1.0;
+        mat[u][0] = 1.0;
+        mat[0][u] = -1.0;
     }
     for &(i, j, k) in &FANO_TRIPLES {
         // e_i * e_j = +e_k, e_j * e_k = +e_i, e_k * e_i = +e_j
@@ -62,10 +62,10 @@ pub fn hamming_8_4_4_codewords() -> Vec<[u8; 8]> {
     let mut words = Vec::with_capacity(16);
     for mask in 0u8..16u8 {
         let mut w = [0u8; 8];
-        for r in 0..4 {
+        for (r, row) in g.iter().enumerate() {
             if (mask >> r) & 1 == 1 {
                 for c in 0..8 {
-                    w[c] ^= g[r][c];
+                    w[c] ^= row[c];
                 }
             }
         }
@@ -118,21 +118,21 @@ pub fn run_octonion_spin7_audit() -> OctonionSpin7Report {
     // 1. Check L_a^T = -L_a and L_a L_b + L_b L_a = -2 delta_{ab} I_8
     let mut max_skew_err = 0.0f64;
     let mut max_cliff_err = 0.0f64;
-    for a in 0..7 {
-        for r in 0..8 {
-            for c in 0..8 {
-                let err = (mats[a][r][c] + mats[a][c][r]).abs();
+    for (a, ma) in mats.iter().enumerate() {
+        for (r, row) in ma.iter().enumerate() {
+            for (c, &val) in row.iter().enumerate() {
+                let err = (val + ma[c][r]).abs();
                 if err > max_skew_err {
                     max_skew_err = err;
                 }
             }
         }
-        for b in 0..7 {
+        for (b, mb) in mats.iter().enumerate() {
             for r in 0..8 {
                 for c in 0..8 {
                     let mut ac = 0.0f64;
                     for k in 0..8 {
-                        ac += mats[a][r][k] * mats[b][k][c] + mats[b][r][k] * mats[a][k][c];
+                        ac += ma[r][k] * mb[k][c] + mb[r][k] * ma[k][c];
                     }
                     let target = if a == b && r == c { -2.0 } else { 0.0 };
                     let err = (ac - target).abs();

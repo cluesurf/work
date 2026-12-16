@@ -37,10 +37,10 @@ Because $\pi$ is an involution, $U_\pi(\theta)$ decomposes into $1 \times 1$ ide
 
 \begin{figure}[ht]
 \centering
-\begin{tikzpicture}[scale=0.95, every node/.style={font=\small}]
+\begin{tikzpicture}[scale=0.88, every node/.style={font=\small}]
   % Left panel: Cluster A / C curved 3-triangle hinge (K4)
-  \begin{scope}[xshift=-4.2cm]
-    \node[font=\small\bfseries, text=twZincInk] at (0, 2.35) {(a) Curved $3$-Triangle Hinge (Clusters A \& C)};
+  \begin{scope}[xshift=-4.9cm]
+    \node[font=\small\bfseries, text=twZincInk] at (0, 2.35) {(a) Curved $3$-Triangle Hinge (A, C)};
     \coordinate (v0) at (-1.5, -0.7);
     \coordinate (v1) at (0.0, 0.2);
     \coordinate (v2) at (1.5, -0.7);
@@ -50,16 +50,16 @@ Because $\pi$ is an involution, $U_\pi(\theta)$ decomposes into $1 \times 1$ ide
     \fill[twViolet!12] (v0) -- (v1) -- (v3) -- cycle;
     \fill[twEmerald!12] (v1) -- (v2) -- (v3) -- cycle;
 
-    \draw[thick, twZincInk, -{Latex[length=2.2mm]}] (v0) -- (v1) node[midway, above left, font=\scriptsize] {$e_0$};
-    \draw[thick, twZincInk, -{Latex[length=2.2mm]}] (v1) -- (v2) node[midway, above right, font=\scriptsize] {$e_1$};
+    \draw[thick, twZincInk, -{Latex[length=2.2mm]}] (v0) -- (v1) node[pos=0.45, below right, inner sep=1pt, font=\scriptsize] {$e_0$};
+    \draw[thick, twZincInk, -{Latex[length=2.2mm]}] (v1) -- (v2) node[pos=0.55, below left, inner sep=1pt, font=\scriptsize] {$e_1$};
     \draw[thick, twZincInk, -{Latex[length=2.2mm]}] (v0) -- (v2) node[midway, below, font=\scriptsize] {$e_2$};
     \draw[thick, twZincInk, -{Latex[length=2.2mm]}] (v0) -- (v3) node[midway, left, font=\scriptsize] {$e_3$};
     \draw[thick, twZincInk, -{Latex[length=2.2mm]}] (v1) -- (v3) node[midway, right, font=\scriptsize] {$e_4$};
     \draw[thick, twZincInk, -{Latex[length=2.2mm]}] (v2) -- (v3) node[midway, right, font=\scriptsize] {$e_5$};
 
-    \node[font=\scriptsize, text=twBlue] at (0.0, -0.40) {$P_0$};
-    \node[font=\scriptsize, text=twViolet] at (-0.52, 0.65) {$P_1$};
-    \node[font=\scriptsize, text=twEmerald] at (0.52, 0.65) {$P_2$};
+    \node[font=\scriptsize, text=twBlue] at (0.0, -0.45) {$P_0$};
+    \node[font=\scriptsize, text=twViolet] at (-0.52, 0.72) {$P_1$};
+    \node[font=\scriptsize, text=twEmerald] at (0.52, 0.72) {$P_2$};
 
     \foreach \p/\lbl/\pos in {v0/$v_0$/below left, v1/$v_1$/below, v2/$v_2$/below right, v3/$v_3$/above} {
       \fill[twZincInk] (\p) circle (2.4pt);
@@ -69,8 +69,8 @@ Because $\pi$ is an involution, $U_\pi(\theta)$ decomposes into $1 \times 1$ ide
   \end{scope}
 
   % Right panel: Cluster B many-body Bell + 4-triangle curved flux tube
-  \begin{scope}[xshift=3.4cm]
-    \node[font=\small\bfseries, text=twZincInk] at (0, 2.35) {(b) Many-Body Bell Cluster B ($32{,}768$ Bulk States)};
+  \begin{scope}[xshift=3.2cm]
+    \node[font=\small\bfseries, text=twZincInk] at (0, 2.35) {(b) Many-Body Bell Cluster B ($32{,}768$ States)};
     \coordinate (b0) at (-3.0, 0.35);
     \coordinate (b1) at (-1.0, 0.35);
     \coordinate (b2) at (1.0, 0.35);

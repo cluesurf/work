@@ -182,9 +182,11 @@ mod tests {
         let iv = run_interval_vortex_audit();
         assert!(iv.all_grid_intervals_max_width < 1e-11);
         assert!(iv.all_grid_flows_enter_strong_coupling);
+        assert_eq!(iv.hurwitz_max_spin_two_j, 30);
+        assert!(iv.hurwitz_truncation_residual_30_vs_24_at_beta_3_2 < 1e-15);
         assert!((iv.step1_contraction_max_beta_d4 - 1.8).abs() < 1e-12);
-        assert!(iv.beta_strong_cert_d4 > 0.009);
-        assert!(iv.beta_strong_cert_d4_matched_continuum > 1.6 * iv.beta_strong_cert_z4);
+        assert!(iv.beta_strong_cert_d4_lo > 0.0093);
+        assert!(iv.certified_kp_continuum_ratio_lo > 1.629);
         assert!(iv.uncertified_crossover_window_d4[0] < iv.uncertified_crossover_window_d4[1]);
         for row in &iv.coupling_rows {
             assert!(row.u_half.lo > 0.0 && row.u_half.hi < 1.0);
@@ -204,13 +206,17 @@ mod tests {
         assert_eq!(fl.orbifold_euler_char_exact, "1/1152");
         assert_eq!(fl.ideal_24cell_euler_char_exact, "1");
         assert!((fl.ideal_24cell_volume_4pi2_over_3 - 13.159_472_534_785_812).abs() < 1e-12);
-        assert!(fl.j_min_for_q_0_03 >= 100 && fl.j_min_for_q_0_03 <= 120);
-        assert!(fl.j_min_for_q_0_05 >= 140 && fl.j_min_for_q_0_05 <= 160);
-        assert!(fl.j_min_for_q_0_10 >= 320 && fl.j_min_for_q_0_10 <= 380);
-        assert_eq!(fl.optimal_j_for_q_0_10, 628);
-        assert!(fl.optimal_log10_delta_lambda_q_0_10 < -130.0);
+        assert!(fl.orthant_sign_degeneracy_included);
+        assert!(fl.q_crit_for_1e_minus_120_at_r1 > 0.052 && fl.q_crit_for_1e_minus_120_at_r1 < 0.055);
+        assert_eq!(fl.j_min_for_q_0_03, Some(164));
+        assert_eq!(fl.j_min_for_q_0_05, Some(342));
+        assert_eq!(fl.j_min_for_q_0_10, None);
+        assert_eq!(fl.optimal_j_for_q_0_05, 628);
+        assert!(fl.optimal_log10_delta_lambda_q_0_05 < -137.0);
+        assert_eq!(fl.optimal_j_for_q_0_10, 156);
+        assert!(fl.optimal_log10_delta_lambda_q_0_10 > -36.0);
         for chk in &fl.direct_shell_checks {
-            assert!(chk.actual_lattice_points_in_shell > 20);
+            assert!(chk.actual_distinct_orthant_points > 20);
             assert!(
                 chk.ratio_actual_over_asymptotic > 0.70 && chk.ratio_actual_over_asymptotic < 1.30
             );

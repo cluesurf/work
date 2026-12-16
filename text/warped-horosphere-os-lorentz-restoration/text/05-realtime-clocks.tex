@@ -13,7 +13,7 @@ Let $C_T(\theta) = \frac{1}{T} \sum_{t=0}^{T-1} e^{i t \theta}$ be the $T$-step 
     |C_T(\theta)|^2 \le \frac{2}{T^2(1 - \cos\theta)}.
     \label{eq:cesaro-general}
   \end{equation}
-  For the Hurwitz-irrational angle $\theta_* = \arctan(2)$, $\cos\theta_* = 1/\sqrt{5}$ and $1 - \cos\theta_* > 1/2$, establishing the uniform bound
+  For the Hurwitz-irrational angle $\theta_* = \arctan(2)$, $\cos\theta_* = 1/\sqrt{5}$, $1 - \cos\theta_* > 1/2$, and $e^{i T \theta_*} \ne 1$ for every $T \ge 1$ ($\theta_*/\pi \notin \mathbb{Q}$), establishing the uniform bound
   \begin{equation}
     |C_T(\arctan 2)|^2 \le \frac{4}{T^2}
     \qquad (\forall\, T \ge 1)
@@ -25,10 +25,10 @@ Let $C_T(\theta) = \frac{1}{T} \sum_{t=0}^{T-1} e^{i t \theta}$ be the $T$-step 
 \end{theorem}
 
 \begin{proof}
-At $\delta k = 0$, $2\sqrt{0 + V_1^2} = 2|V_1|$. Summing the finite geometric series gives $(e^{i\theta} - 1)\sum_{t=0}^{T-1} e^{i t \theta} = e^{i T \theta} - 1$. Taking squared moduli yields $|e^{i\theta} - 1|^2 = 2(1 - \cos\theta)$ and $|e^{i T \theta} - 1|^2 = 2(1 - \cos(T\theta)) \le 4$, establishing~\eqref{eq:cesaro-general}. Using $\cos(\arctan 2) = 1/\sqrt{5} < 1/2$ yields $1 - \cos\theta_* > 1/2$, whence~\eqref{eq:hurwitz-bound}. Expanding $\mathbb{E}[(N^{-1}\sum_t X_t)^2]$ kills all off-diagonal terms $t \ne s$ and leaves $N \sigma^2 / N^2 = \sigma^2 / N$, which exceeds $4 / N^2$ whenever $\sigma^2 N > 4$.
+At $\delta k = 0$, $2\sqrt{0 + V_1^2} = 2|V_1|$. Summing the finite geometric series gives $(e^{i\theta} - 1)\sum_{t=0}^{T-1} e^{i t \theta} = e^{i T \theta} - 1$. Taking squared moduli yields $|e^{i\theta} - 1|^2 = 2(1 - \cos\theta)$ and $|e^{i T \theta} - 1|^2 = 2(1 - \cos(T\theta)) \le 4$, establishing~\eqref{eq:cesaro-general}. Writing $e^{i T \arctan 2} = (1 + 2i)^T / (\sqrt{5})^T = (a_T + i b_T) / (\sqrt{5})^T$ with integer recursion $a_{n+1} = a_n - 2 b_n$ and $b_{n+1} = 2 a_n + b_n$ from $(a_0, b_0) = (1, 0)$, induction modulo $5$ restricts $(a_T, b_T) \bmod 5$ for all $T \ge 1$ to the $4$-cycle $\{(1,2), (2,4), (4,3), (3,1)\}$, so $5 \nmid b_T$, hence $b_T \ne 0$ and $e^{i T \arctan 2} \ne 1$. Using $\cos(\arctan 2) = 1/\sqrt{5} < 1/2$ yields $1 - \cos\theta_* > 1/2$, whence~\eqref{eq:hurwitz-bound}. Expanding $\mathbb{E}[(N^{-1}\sum_t X_t)^2]$ kills all off-diagonal terms $t \ne s$ and leaves $N \sigma^2 / N^2 = \sigma^2 / N$, which exceeds $4 / N^2$ whenever $\sigma^2 N > 4$.
 \end{proof}
 
-We audit all four real-time schedules directly using the live one-loop radiative anisotropy amplitude $\epsilon_{\mathrm{rad}} = 1.378 \times 10^{-4}$ obtained from our $12^4$ Brillouin-zone calculation at $\xi = 0.70$. For periodic $12$-step $A_4$ and $24$-step $2T$ clocks, we verify exact zero tree-level $\Sym^2_0$ averages ($0$ to machine precision) and construct the exact $P$-step time-ordered $\SU(2)$ Floquet monodromy matrix
+We audit all four real-time schedules directly using the live one-loop radiative anisotropy amplitude $\epsilon_{\mathrm{rad}} = 1.133 \times 10^{-4}$ obtained from our $12^4$ Brillouin-zone calculation at $\xi = 0.70$. For periodic $12$-step $A_4$ and $24$-step $2T$ clocks, we verify exact zero tree-level $\Sym^2_0$ averages ($0$ to machine precision) and construct the exact $P$-step time-ordered $\SU(2)$ Floquet monodromy matrix
 \begin{equation}
   U_F(k) = \prod_{t=0}^{P-1} \exp\!\left(-i \left[k\,\sigma_z + \epsilon_{\mathrm{rad}}\cos\!\left(\frac{2\pi t}{P}\right)\sigma_x\right]\right)
   \label{eq:floquet-mono}
@@ -37,33 +37,33 @@ at the zone-folding wavevector $k_{\mathrm{fold}} = \pi / P$. Table~\ref{tab:rea
 
 \begin{table}[ht]
 \centering
-\caption{Live comparison of real-time orientation schedules driven by the one-loop amplitude $\epsilon_{\mathrm{rad}} = 1.378 \times 10^{-4}$. Top: periodic $A_4$ ($P=12$) and $2T$ ($P=24$) Floquet monodromy zone-folding gaps at $k = \pi / P$. Bottom: horizon scaling across $N \in [16, 16{,}384]$.}
+\caption{Live comparison of real-time orientation schedules driven by the one-loop amplitude $\epsilon_{\mathrm{rad}} = 1.133 \times 10^{-4}$. Top: periodic $A_4$ ($P=12$) and $2T$ ($P=24$) Floquet monodromy zone-folding gaps at $k = \pi / P$. Bottom: horizon scaling across $N \in [16, 16{,}384]$.}
 \label{tab:realtime-clocks}
 \small
-\begin{tabularx}{\textwidth}{l c c c c c}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l c c c c c}
 \toprule
-\multicolumn{6}{c}{\textbf{Periodic Floquet Monodromy Zone-Folding Audit ($\epsilon_{\mathrm{rad}} = 1.378 \times 10^{-4}$)}} \\
+\multicolumn{6}{c}{\textbf{Periodic Floquet Monodromy Zone-Folding Audit ($\epsilon_{\mathrm{rad}} = 1.133 \times 10^{-4}$)}} \\
 \midrule
 Clock schedule & Period $P$ & $k_{\mathrm{fold}} = \pi / P$ & Tree $\Sym^2_0$ avg. & Floquet gap $\Delta_F$ & $\Delta_F / \epsilon_{\mathrm{rad}}$ \\
 \midrule
-Periodic $A_4$ & $12$ & $0.26180$ & $0$ & $1.362 \times 10^{-4}$ & $0.9886$ \\
-Periodic $2T$ & $24$ & $0.13090$ & $0$ & $1.374 \times 10^{-4}$ & $0.9971$ \\
+Periodic $A_4$ & $12$ & $0.26180$ & $0$ & $1.120 \times 10^{-4}$ & $0.9886$ \\
+Periodic $2T$ & $24$ & $0.13090$ & $0$ & $1.130 \times 10^{-4}$ & $0.9971$ \\
 \midrule
 \multicolumn{6}{c}{\textbf{Horizon Scaling: Fixed $O_h$ vs. Hurwitz $\arctan(2)$ vs. Deterministic Poisson Sprinkling}} \\
 \midrule
 Steps $N$ & Fixed $O_h$ & Hurwitz $\arctan(2)$ & Lean ceiling $2\epsilon_{\mathrm{rad}}/N$ & Poisson RMS & Poisson mean bias \\
 \midrule
-$16$     & $1.378 \times 10^{-4}$ & $8.807 \times 10^{-6}$  & $1.723 \times 10^{-5}$ & $1.420 \times 10^{-5}$ & $+2.253 \times 10^{-6}$ \\
-$64$     & $1.378 \times 10^{-4}$ & $3.134 \times 10^{-6}$  & $4.306 \times 10^{-6}$ & $6.939 \times 10^{-6}$ & $-1.073 \times 10^{-6}$ \\
-$256$    & $1.378 \times 10^{-4}$ & $3.447 \times 10^{-7}$  & $1.077 \times 10^{-6}$ & $3.951 \times 10^{-6}$ & $+5.222 \times 10^{-8}$ \\
-$1{,}024$  & $1.378 \times 10^{-4}$ & $2.510 \times 10^{-7}$  & $2.692 \times 10^{-7}$ & $1.864 \times 10^{-6}$ & $+9.042 \times 10^{-8}$ \\
-$4{,}096$  & $1.378 \times 10^{-4}$ & $4.543 \times 10^{-8}$  & $6.729 \times 10^{-8}$ & $1.135 \times 10^{-6}$ & $+1.394 \times 10^{-7}$ \\
-$16{,}384$ & $1.378 \times 10^{-4}$ & $2.511 \times 10^{-10}$ & $1.682 \times 10^{-8}$ & $5.259 \times 10^{-7}$ & $-4.553 \times 10^{-8}$ \\
+$16$     & $1.133 \times 10^{-4}$ & $7.242 \times 10^{-6}$  & $1.416 \times 10^{-5}$ & $1.168 \times 10^{-5}$ & $+1.853 \times 10^{-6}$ \\
+$64$     & $1.133 \times 10^{-4}$ & $2.577 \times 10^{-6}$  & $3.541 \times 10^{-6}$ & $5.706 \times 10^{-6}$ & $-8.820 \times 10^{-7}$ \\
+$256$    & $1.133 \times 10^{-4}$ & $2.835 \times 10^{-7}$  & $8.853 \times 10^{-7}$ & $3.249 \times 10^{-6}$ & $+4.294 \times 10^{-8}$ \\
+$1{,}024$  & $1.133 \times 10^{-4}$ & $2.064 \times 10^{-7}$  & $2.213 \times 10^{-7}$ & $1.533 \times 10^{-6}$ & $+7.435 \times 10^{-8}$ \\
+$4{,}096$  & $1.133 \times 10^{-4}$ & $3.736 \times 10^{-8}$  & $5.533 \times 10^{-8}$ & $9.332 \times 10^{-7}$ & $+1.146 \times 10^{-7}$ \\
+$16{,}384$ & $1.133 \times 10^{-4}$ & $2.065 \times 10^{-10}$ & $1.383 \times 10^{-8}$ & $4.324 \times 10^{-7}$ & $-3.744 \times 10^{-8}$ \\
 \bottomrule
-\end{tabularx}
+\end{tabular*}
 \end{table}
 
-The data in Table~\ref{tab:realtime-clocks} reveal three sharp operational lessons. First, periodic $A_4$ and $2T$ clocks cancel low-momentum $\Sym^2_0$ anisotropy cleanly at tree level, yet their monodromy matrices (unitary to $< 1.3 \times 10^{-15}$) open a full $O(\epsilon_{\mathrm{rad}})$ zone-folding gap $\Delta_F / \epsilon_{\mathrm{rad}} \in [0.989, 0.997]$ at $k = \pi / (Pa)$, converting static speed splitting into finite-momentum Bragg resonances. Second, the deterministic Poisson-sprinkled ensemble eliminates systematic mean bias ($-4.55 \times 10^{-8}$ at $N = 16{,}384$) while exhibiting the exact $O(N^{-1/2})$ RMS variance scaling (fitted log-log slope $-0.467$). Third, coherent Hurwitz-irrational $\arctan(2)$ averaging stays strictly beneath the proved $2\epsilon_{\mathrm{rad}}/N$ ceiling at every horizon, reaching $2.51 \times 10^{-10}$ at $N = 16{,}384$ (more than $2{,}000\times$ below the Poisson RMS at the same step count) without any finite-period Bragg band edge.
+The data in Table~\ref{tab:realtime-clocks} reveal three sharp operational lessons. First, periodic $A_4$ and $2T$ clocks cancel low-momentum $\Sym^2_0$ anisotropy cleanly at tree level, yet their monodromy matrices (unitary to $< 1.6 \times 10^{-15}$) open a full $O(\epsilon_{\mathrm{rad}})$ zone-folding gap $\Delta_F / \epsilon_{\mathrm{rad}} \in [0.989, 0.997]$ at $k = \pi / (Pa)$, converting static speed splitting into finite-momentum Bragg resonances. Second, the deterministic Poisson-sprinkled ensemble eliminates systematic mean bias ($-3.74 \times 10^{-8}$ at $N = 16{,}384$) while exhibiting the exact $O(N^{-1/2})$ RMS variance scaling (fitted log-log slope $-0.467$). Third, coherent Hurwitz-irrational $\arctan(2)$ averaging stays strictly beneath its proved $2\epsilon_{\mathrm{rad}}/N$ ceiling at every horizon, providing a guaranteed $31\times$ envelope advantage over the Poisson RMS at $N = 16{,}384$ ($1.38 \times 10^{-8}$ vs. $4.32 \times 10^{-7}$) without any finite-period Bragg band edge, while the specific point sample $2.06 \times 10^{-10}$ reflects additional quasi-periodic phase cancellation near $16{,}384\,\theta_* \approx 2{,}887 \cdot 2\pi$.
 
 \begin{figure}[ht]
 \centering
@@ -85,18 +85,18 @@ The data in Table~\ref{tab:realtime-clocks} reveal three sharp operational lesso
       \draw[twZincInk] (\xpos,-0.08) -- (\xpos,0.08);
       \node[below, font=\scriptsize, twZinc] at (\xpos,-0.1) {$10^{\lg}$};
     }
-    % Fixed O_h: log10(1.378e-4) = -3.861 -> y = 4.2 - 0.861*0.5 = 3.77
-    \draw[very thick, twPink] (0.35,3.77) -- (5.51,3.77);
-    \node[above, font=\scriptsize, twPink] at (2.8,3.82) {Fixed $O_h$ ($1.38 \times 10^{-4}$)};
+    % Fixed O_h: log10(1.133e-4) = -3.946 -> y = 4.2 - 0.946*0.5 = 3.73
+    \draw[very thick, twPink] (0.35,3.73) -- (5.51,3.73);
+    \node[above, font=\scriptsize, twPink] at (2.8,3.79) {Fixed $O_h$ ($1.13 \times 10^{-4}$)};
     % Poisson RMS:
-    \draw[very thick, twBlue] (0.35,3.28) -- (1.38,3.12) -- (2.41,3.00) -- (3.45,2.84) -- (4.48,2.73) -- (5.51,2.56);
-    \node[above right, font=\scriptsize, twBlue] at (2.6,3.02) {Poisson RMS ($N^{-1/2}$)};
+    \draw[very thick, twBlue] (0.35,3.23) -- (1.38,3.08) -- (2.41,2.96) -- (3.45,2.79) -- (4.48,2.68) -- (5.51,2.52);
+    \node[above right, font=\scriptsize, twBlue] at (2.40,3.04) {Poisson RMS ($N^{-1/2}$)};
     % Hurwitz Lean ceiling: 2*eps/N:
-    \draw[dashed, thick, twViolet] (0.35,3.32) -- (5.51,1.81);
-    \node[above right, font=\scriptsize, twViolet] at (3.95,2.22) {Lean $2\epsilon/N$};
+    \draw[dashed, thick, twViolet] (0.35,3.28) -- (5.51,1.77);
+    \node[above right, font=\scriptsize, twViolet] at (4.42,1.98) {Lean $2\epsilon/N$};
     % Hurwitz actual:
-    \draw[very thick, twEmerald] (0.35,3.17) -- (1.38,2.95) -- (2.41,2.47) -- (3.45,2.40) -- (4.48,2.03) -- (5.51,0.90);
-    \node[below left, font=\scriptsize, twEmerald] at (4.75,1.40) {Hurwitz $\arctan(2)$};
+    \draw[very thick, twEmerald] (0.35,3.13) -- (1.38,2.91) -- (2.41,2.43) -- (3.45,2.36) -- (4.48,1.99) -- (5.51,0.86);
+    \node[below left, font=\scriptsize, twEmerald] at (4.70,1.35) {Hurwitz $\arctan(2)$};
     \node[above, font=\footnotesize\bfseries, twZincInk] at (3.0,4.72) {(a) Real-Time Clock Horizon Scaling};
   \end{scope}
 
@@ -119,7 +119,7 @@ The data in Table~\ref{tab:realtime-clocks} reveal three sharp operational lesso
     }
     % Shaded strong-coupling region N_f <= 13 (x <= 3.00)
     \fill[twViolet!10] (0.0,0.2) rectangle (3.00,4.2);
-    \node[above, font=\scriptsize, twViolet] at (1.72,3.88) {Strong ($\tilde{\lambda}_* \ge 0.11$)};
+    \node[font=\scriptsize, twViolet, align=center] at (1.75,3.78) {Strong coupling\\($\tilde{\lambda}_* \ge 0.11$)};
     % Critical threshold gamma = 15/17 = 0.882 -> y = 1.082
     \draw[dashed, very thick, twPink] (0,1.082) -- (6.0,1.082);
     \node[above right, font=\scriptsize\bfseries, twPink] at (3.65,1.14) {$\gamma_{\mathrm{crit}} = 15/17$};
@@ -137,6 +137,6 @@ The data in Table~\ref{tab:realtime-clocks} reveal three sharp operational lesso
     \node[above, font=\footnotesize\bfseries, twZincInk] at (3.0,4.72) {(b) $\SU(3)$ Banks-Zaks Phase Boundary};
   \end{scope}
 \end{tikzpicture}
-\caption{Real-time orientation schedules and the strong-coupling conformal phase boundary. (a) Comparison of horizon residuals at $\epsilon_{\mathrm{rad}} = 1.378 \times 10^{-4}$: fixed $O_h$ stays constant, deterministic Poisson sprinkling decays as $N^{-1/2}$, and Hurwitz-irrational $\arctan(2)$ stays below the exact $2\epsilon/N$ ceiling. (b) Two-loop $\SU(3)$ Banks-Zaks fixed-point anomalous dimension $\gamma_{\mathrm{LV}}^{(1)}(N_f)$: perturbative edge flavors $N_f \in \{14, 15, 16\}$ fail $\gamma_{\mathrm{crit}} = 15/17$, while crossing into the clearing region at $N_f \le 13$ coincides with $\tilde{\lambda}_* \ge 0.11$.}
+\caption{Real-time orientation schedules and the strong-coupling conformal phase boundary. (a) Comparison of horizon residuals at $\epsilon_{\mathrm{rad}} = 1.133 \times 10^{-4}$: fixed $O_h$ stays constant, deterministic Poisson sprinkling decays as $N^{-1/2}$, and Hurwitz-irrational $\arctan(2)$ stays below the exact $2\epsilon/N$ ceiling. (b) Two-loop $\SU(3)$ Banks-Zaks fixed-point anomalous dimension $\gamma_{\mathrm{LV}}^{(1)}(N_f)$: perturbative edge flavors $N_f \in \{14, 15, 16\}$ fail $\gamma_{\mathrm{crit}} = 15/17$, while crossing into the clearing region at $N_f \le 13$ coincides with $\tilde{\lambda}_* \ge 0.11$.}
 \label{fig:clocks-and-cft}
 \end{figure}

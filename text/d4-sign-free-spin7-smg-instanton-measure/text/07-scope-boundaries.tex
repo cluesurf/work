@@ -1,0 +1,40 @@
+\section{Formal Verification, Reproducibility, and Honest Scope Boundaries}\label{sec:scope}
+
+Every mathematical claim and numerical datum in this paper is backed by two synchronized verification artifacts: a self-contained Lean~4 formalization containing six public headline theorems, and a deterministic, unsafe-free double-precision numerical engine producing a SHA-256-fingerprinted data ledger.
+
+\subsection{Machine-Checked Theorem Inventory and Numerical Audit Summary}
+
+All six theorems (Theorems~\ref{thm:kramers}--\ref{thm:scaling}) are formally proved in Lean~4.35.0 with zero \texttt{sorry}, zero custom axioms, zero unsafe primitives, and zero compiler warnings. Automated axiom inspection confirms that every theorem depends strictly on the three standard foundational axioms of Lean's kernel (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}). Table~\ref{tab:verification-ledger} pairs each formal theorem with its corresponding numerical verification check.
+
+\begin{table}[t]
+\centering
+\caption{Synchronized verification ledger mapping each machine-checked Lean~4 theorem to its deterministic numerical verification outcome.}
+\label{tab:verification-ledger}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Theorem & Mathematical Scope & Live Numerical Verification & Status \\
+\midrule
+Theorem~\ref{thm:kramers} & Kramers pairing, $\Pf_4^2$, $8\times 8$ octonionic $\det(M^\top M)$ & $200$ trials, $0$ neg.\ dets, rel.\ err.\ $1.23 \times 10^{-15}$ & Verified \\
+Theorem~\ref{thm:spin7}   & $G_{\mathrm{Fano}}$ invariance of $14$ quartets, $28$ zero bilinears & $16$-elem.\ group avg.\ $= 0$ across all $28$ pairs & Verified \\
+Theorem~\ref{thm:mdq}     & MDQ positivity, $D_4$ $O(4)$ isotropy, $m_{\mathrm{lb}} = \ln(g^2/24t)$ & AFMC ($2^4$, $4\times 2^3$) + MDQ ($L=2,4$), $\langle\mathrm{sign}\rangle=+1$ & Verified \\
+Theorem~\ref{thm:overlap} & Ginsparg-Wilson relation and $\ind(D_{\mathrm{ov}}) = -\frac{1}{2}\Tr S$ & $20/20$ $Q=\pm 1$ sectors exact, GW $\le 7.4\times 10^{-14}$ & Verified \\
+Theorem~\ref{thm:su5}     & $\SU(5)$ $10\oplus\bar{5}$ anomalies, $\Omega(\sum P_a) = \sum \Omega(P_a)$ & Exact $\ind_{\bar{5}}=1$, $\ind_{10}=3$ on all loops & Verified \\
+Theorem~\ref{thm:scaling} & Block $\det$ factorization and $O(a^2)$ cutoff boundary & Toron $40$--$1202\times\downarrow$ vs BPST $6.27\times\uparrow$ (gap) & Verified \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The numerical verification suite compiles with zero unsafe code and zero linter warnings, passes all $7$ unit tests covering algebraic positivity, $D_4$ lattice coordination and skew-symmetry, exact constant-flux plaquette covariance, bit-exact Monte Carlo repeatability, $Q = \pm 1$ overlap indices, and scope-honesty flags, and produces a bit-exact deterministic JSON ledger identified by SHA-256 digest \texttt{b552fb8852018bdfc0fcdd2e5b851829dcb367f107f518c9fd1ba0e793c73797}.
+
+\subsection{Explicit Scope Boundaries and Open Problems}
+
+Maintaining a strict boundary between proved results and open non-perturbative questions is essential in chiral lattice gauge theory. This work establishes exact algebraic positivity of the $\Spin(7)$ mirror-wall Yukawa operator, live sign-free four-dimensional $D_4$ symmetric mass generation on finite tori up to $256$ sites, exact integer $Q = \pm 1$ overlap indices on $D_4$ and $\mathbb{Z}^4$ up to $L = 4$ (dimension $2048$), and live finite-spacing $Q = +1$ $\SU(5)$ L{\"u}scher holonomy defect comparisons across $L = 2, 3$. It explicitly does \emph{not} prove or resolve the following three open problems:
+
+\begin{enumerate}
+  \item \textbf{Unquenched Dynamical Chiral $\SU(5)$ Gauge-Field Monte Carlo:} Our sign-problem elimination applies strictly to the $\Spin(7)$ mirror-wall Yukawa sector ($M_8(\phi)^\top = -M_8(\phi)$) and monomer-dimer-quartet fermion-bag representation on fixed or trivial gauge backgrounds. In a fully unquenched dynamical chiral $\SU(5)$ gauge simulation, the physical-wall Weyl determinant $\det(D_{\mathrm{ov}} \hat{P}_+)$ in $10 \oplus \bar{5}$ remains generically complex on arbitrary non-self-dual gauge backgrounds, so a complex-phase sign problem persists in the dynamical gauge-field integral.
+  \item \textbf{Thermodynamic $L \to \infty$ Continuum Extrapolation of $m_{\mathrm{mirror}}(g)$:} Our AFMC ($16$ and $32$ sites) and MDQ worm ($16$ and $256$ sites) simulations measure a strictly positive symmetric mass gap at strong coupling on finite four-dimensional $D_4$ tori, corroborated by the analytic walk-counting lower bound for $g^2 > 24 t$. Proving the absence of an intervening symmetry-breaking phase, locating the precise critical coupling $g_c$ in the thermodynamic limit $L \to \infty$, and establishing whether a second-order or weakly first-order continuum SMG critical point exists on $D_4$ remain open large-volume numerical and analytical problems.
+  \item \textbf{All-Spacings Non-Abelian $Q \neq 0$ L{\"u}scher Measure Integrability:} Our closed-loop measurements directly quantify $\delta\Phi_{10 \oplus \bar{5}}(a)$ on $L = 2, 3$ torons and $L = 3$ BPST backgrounds, and demonstrate that controlling $\min|\lambda(H_W)|$ is as critical as rotational isotropy. Constructing an explicit local non-Abelian measure current $j_\eta(U)$ whose curl cancels $\Omega_{10 \oplus \bar{5}}$ identically at finite spacing across all $Q \neq 0$ topological sectors, and verifying true asymptotic $O(a^2)$ versus $O(a^4)$ scaling on larger tori ($L \ge 6, 8$) with orthogonal $D_4$ boxes avoiding oblique-torus Bogomol'nyi excess, remain open targets for future work.
+\end{enumerate}
+
+Taken together, these six theorems and deterministic simulations show how the sign-free $\Spin(7)$ mirror-wall mechanism and $Q \neq 0$ overlap measure problem fit into a single concrete computational pipeline on $D_4$, while pinpointing orthogonal-box spectral-gap optimization and large-volume SMG finite-size scaling as the decisive next steps toward a complete non-perturbative lattice regularization of chiral $\SU(5)$ gauge theory.

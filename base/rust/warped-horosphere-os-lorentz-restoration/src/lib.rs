@@ -391,8 +391,63 @@ fn reynolds_sym2_max_norm(group: &[Mat4x2], mat: &[[f64; 4]; 4]) -> ([[f64; 4]; 
     (avg, frob.sqrt())
 }
 
-/// Computes the exact rank of the Reynolds projector on `Sym^4_0(R^4)` by testing the
-/// degree-4 polynomial basis (35 monomials, projected onto traceless spherical harmonics of degree 4).
+/// Computes exact Reynolds character traces `dim Sym^2_0(R^4)^G` and `dim Sym^4_0(R^4)^G`
+/// by summing the exact `O(4)` representation characters
+/// `chi_{Sym^2_0}(g) = (t_1^2 + t_2)/2 - 1` and
+/// `chi_{Sym^4_0}(g) = (t_1^4 + 6 t_1^2 t_2 + 3 t_2^2 + 8 t_1 t_3 + 6 t_4)/24 - (t_1^2 + t_2)/2`
+/// over every group element `g` in `group`.
+fn compute_exact_sym2_sym4_invariant_dims(group: &[Mat4x2]) -> (usize, usize) {
+    let mat_mul = |a: &[[f64; 4]; 4], b: &[[f64; 4]; 4]| -> [[f64; 4]; 4] {
+        let mut c = [[0.0; 4]; 4];
+        for i in 0..4 {
+            for j in 0..4 {
+                let mut s = 0.0;
+                for k in 0..4 {
+                    s += a[i][k] * b[k][j];
+                }
+                c[i][j] = s;
+            }
+        }
+        c
+    };
+    let trace = |m: &[[f64; 4]; 4]| m[0][0] + m[1][1] + m[2][2] + m[3][3];
+
+    let mut sum_sym2_0 = 0.0;
+    let mut sum_sym4_0 = 0.0;
+    for gm in group {
+        let g1 = mat4x2_to_f64(gm);
+        let g2 = mat_mul(&g1, &g1);
+        let g3 = mat_mul(&g2, &g1);
+        let g4 = mat_mul(&g2, &g2);
+        let t1 = trace(&g1);
+        let t2 = trace(&g2);
+        let t3 = trace(&g3);
+        let t4 = trace(&g4);
+
+        let chi_sym2 = 0.5 * (t1 * t1 + t2);
+        let chi_sym2_0 = chi_sym2 - 1.0;
+        let chi_sym4 = (t1.powi(4)
+            + 6.0 * t1 * t1 * t2
+            + 3.0 * t2 * t2
+            + 8.0 * t1 * t3
+            + 6.0 * t4)
+            / 24.0;
+        let chi_sym4_0 = chi_sym4 - chi_sym2;
+
+        sum_sym2_0 += chi_sym2_0;
+        sum_sym4_0 += chi_sym4_0;
+    }
+    let n = group.len() as f64;
+    let d2 = (sum_sym2_0 / n).round() as usize;
+    let d4 = (sum_sym4_0 / n).round() as usize;
+    assert!(((sum_sym2_0 / n) - (d2 as f64)).abs() < 1e-11);
+    assert!(((sum_sym4_0 / n) - (d4 as f64)).abs() < 1e-11);
+    (d2, d4)
+}
+
+/// Evaluates Reynolds-averaged maximum amplitudes of the canonical hypercubic harmonic
+/// `H_4(k) = sum_mu k_mu^4 - (1/2)|k|^4` and off-diagonal quartic harmonic
+/// `k_0^3 k_1 - (1/2) k_0 k_1 |k|^2` across 5 unit-sphere test vectors.
 fn compute_sym4_traceless_invariant_metrics(group: &[Mat4x2]) -> (f64, f64) {
     // Test the canonical hypercubic traceless quartic polynomial:
     // H_4(k) = sum_mu k_mu^4 - (1/2) |k|^4  (harmonic on S^3 since Delta H_4 = 0:
@@ -458,13 +513,24 @@ pub struct Pillar2Wf4Invariants {
     pub b4_order: usize,
     pub wd4_order: usize,
     pub oh_order: usize,
+    pub wf4_dim_sym2_0_inv: usize,
+    pub b4_dim_sym2_0_inv: usize,
+    pub wd4_dim_sym2_0_inv: usize,
+    pub oh_dim_sym2_0_inv: usize,
+    pub wf4_dim_sym4_0_inv: usize,
+    pub b4_dim_sym4_0_inv: usize,
+    pub wd4_dim_sym4_0_inv: usize,
+    pub oh_dim_sym4_0_inv: usize,
     pub wf4_sym2_max_residual: f64,
+    pub b4_sym2_max_residual: f64,
     pub wd4_sym2_max_residual: f64,
     pub oh_foliation_invariant_norm: f64,
     pub oh_foliation_diag: [f64; 4],
     pub wf4_sym4_hypercubic_residual: f64,
     pub wf4_sym4_mixed_residual: f64,
     pub b4_sym4_hypercubic_residual: f64,
+    pub wd4_sym4_hypercubic_residual: f64,
+    pub oh_sym4_hypercubic_residual: f64,
     pub wf4_deg6_axial: f64,
     pub wf4_deg6_face_diag_unit: f64,
     pub wf4_deg6_body_diag_unit: f64,
@@ -507,12 +573,20 @@ pub fn run_pillar2_wf4_invariants() -> Pillar2Wf4Invariants {
         }
     }
 
+    let (wf4_dim_sym2_0_inv, wf4_dim_sym4_0_inv) = compute_exact_sym2_sym4_invariant_dims(&wf4);
+    let (b4_dim_sym2_0_inv, b4_dim_sym4_0_inv) = compute_exact_sym2_sym4_invariant_dims(&b4);
+    let (wd4_dim_sym2_0_inv, wd4_dim_sym4_0_inv) = compute_exact_sym2_sym4_invariant_dims(&wd4);
+    let (oh_dim_sym2_0_inv, oh_dim_sym4_0_inv) = compute_exact_sym2_sym4_invariant_dims(&oh);
+
     let mut wf4_sym2_max_residual = 0.0_f64;
+    let mut b4_sym2_max_residual = 0.0_f64;
     let mut wd4_sym2_max_residual = 0.0_f64;
     for basis_m in &sym2_basis {
         let (_, n_wf4) = reynolds_sym2_max_norm(&wf4, basis_m);
+        let (_, n_b4) = reynolds_sym2_max_norm(&b4, basis_m);
         let (_, n_wd4) = reynolds_sym2_max_norm(&wd4, basis_m);
         wf4_sym2_max_residual = wf4_sym2_max_residual.max(n_wf4);
+        b4_sym2_max_residual = b4_sym2_max_residual.max(n_b4);
         wd4_sym2_max_residual = wd4_sym2_max_residual.max(n_wd4);
     }
 
@@ -527,6 +601,8 @@ pub fn run_pillar2_wf4_invariants() -> Pillar2Wf4Invariants {
     let (wf4_sym4_hypercubic_residual, wf4_sym4_mixed_residual) =
         compute_sym4_traceless_invariant_metrics(&wf4);
     let (b4_sym4_hypercubic_residual, _) = compute_sym4_traceless_invariant_metrics(&b4);
+    let (wd4_sym4_hypercubic_residual, _) = compute_sym4_traceless_invariant_metrics(&wd4);
+    let (oh_sym4_hypercubic_residual, _) = compute_sym4_traceless_invariant_metrics(&oh);
 
     let k_ax = [1.0, 0.0, 0.0, 0.0];
     let s2 = 0.5_f64.sqrt();
@@ -567,13 +643,24 @@ pub fn run_pillar2_wf4_invariants() -> Pillar2Wf4Invariants {
         b4_order: b4.len(),
         wd4_order: wd4.len(),
         oh_order: oh.len(),
+        wf4_dim_sym2_0_inv,
+        b4_dim_sym2_0_inv,
+        wd4_dim_sym2_0_inv,
+        oh_dim_sym2_0_inv,
+        wf4_dim_sym4_0_inv,
+        b4_dim_sym4_0_inv,
+        wd4_dim_sym4_0_inv,
+        oh_dim_sym4_0_inv,
         wf4_sym2_max_residual,
+        b4_sym2_max_residual,
         wd4_sym2_max_residual,
         oh_foliation_invariant_norm: oh_fol_norm,
         oh_foliation_diag,
         wf4_sym4_hypercubic_residual,
         wf4_sym4_mixed_residual,
         b4_sym4_hypercubic_residual,
+        wd4_sym4_hypercubic_residual,
+        oh_sym4_hypercubic_residual,
         wf4_deg6_axial,
         wf4_deg6_face_diag_unit,
         wf4_deg6_body_diag_unit,
@@ -700,16 +787,17 @@ pub fn compute_d4_one_loop_splittings(
                         // Analytic d/dp_dir [2 K_dir(k+p) / (D_F(k+p) D_B(k))]|_{p=0}
                         let zf_term = 2.0 * (dkk[dir] * df - kk[dir] * ddf) / (df * df * db);
 
-                        // Analytic d^2/dp_dir^2 [4 (K(k+p).K(k) - M(k+p)M(k)) / (D_F(k+p) D_F(k))]|_{p=0}
-                        // Write N(p) = 4 (K(k+p).K(k) - M(k+p)M(k)), G(p) = N(p) / D_F(k+p)
+                        // Analytic (1/2) d^2/dp_dir^2 [4 (K(k+p).K(k) - 2 K_2(k+p) K_2(k) + M(k+p)M(k))
+                        //   / (D_F(k+p) D_F(k))]|_{p=0} for transverse QED polarization mu = nu = 2
+                        // Write N(p) = 4 (K(k+p).K(k) - 2 K_2(k+p) K_2(k) + M(k+p)M(k)), G(p) = N(p)/D_F(k+p)
                         // G'' = (N'' D_F^2 - 2 N' D_F' D_F - N D_F'' D_F + 2 N (D_F')^2) / D_F^3
-                        let n0 = 4.0 * (dot4(kk, kk) - mk * mk);
-                        let n1 = 4.0 * (dot4(dkk, kk) - dmk * mk);
-                        let n2 = 4.0 * (dot4(d2kk, kk) - d2mk * mk);
+                        let n0 = 4.0 * (dot4(kk, kk) - 2.0 * kk[2] * kk[2] + mk * mk);
+                        let n1 = 4.0 * (dot4(dkk, kk) - 2.0 * dkk[2] * kk[2] + dmk * mk);
+                        let n2 = 4.0 * (dot4(d2kk, kk) - 2.0 * d2kk[2] * kk[2] + d2mk * mk);
                         let g2 = (n2 * df * df - 2.0 * n1 * ddf * df - n0 * d2df * df
                             + 2.0 * n0 * ddf * ddf)
                             / (df * df * df);
-                        let zp_term = g2 / df;
+                        let zp_term = 0.5 * g2 / df;
 
                         if dir == 0 {
                             z0_ferm_acc += zf_term;
@@ -724,7 +812,8 @@ pub fn compute_d4_one_loop_splittings(
         }
     }
 
-    let norm = 4.0 * PI * vol_inv;
+    // Exact 4D D_4 Brillouin-zone measure factor 1 / (2 xi)
+    let norm = (4.0 * PI * vol_inv) / (2.0 * xi);
     (
         norm * z0_ferm_acc,
         norm * z1_ferm_acc,
@@ -784,7 +873,9 @@ pub fn run_pillar3_os_vs_foliation(smoke: bool) -> Pillar3OsVsFoliation {
 
     let make_case = |label: &str, xi: f64| -> OneLoopLatticeCase {
         let (z0f, z1f, z0p, z1p) = compute_d4_one_loop_splittings(n_grid, xi, mass, r_w);
-        let dcf = 0.5 * (z1f - z0f);
+        // Linear-in-p Dirac kinetic term gives delta c_psi = Z_1^psi - Z_0^psi (no 1/2 factor).
+        // Quadratic-in-p Maxwell kinetic term gives delta c_gamma = (1/2) (Z_1^gamma - Z_0^gamma).
+        let dcf = z1f - z0f;
         let dcp = 0.5 * (z1p - z0p);
         let net = (dcf - dcp).abs();
         OneLoopLatticeCase {
@@ -1334,15 +1425,31 @@ mod tests {
         assert_eq!(p2.wd4_order, 192);
         assert_eq!(p2.oh_order, 48);
 
+        assert_eq!(p2.wf4_dim_sym2_0_inv, 0);
+        assert_eq!(p2.b4_dim_sym2_0_inv, 0);
+        assert_eq!(p2.wd4_dim_sym2_0_inv, 0);
+        assert_eq!(p2.oh_dim_sym2_0_inv, 1);
+
+        // Exact character traces: W(F_4) kills all Sym^4_0 (0); B_4 leaves H_4 (1);
+        // W(D_4) has only even sign flips so it preserves both H_4 and x_0 x_1 x_2 x_3 (2);
+        // O_h preserves both the temporal x_0^4 harmonic and spatial cubic harmonic (2).
+        assert_eq!(p2.wf4_dim_sym4_0_inv, 0);
+        assert_eq!(p2.b4_dim_sym4_0_inv, 1);
+        assert_eq!(p2.wd4_dim_sym4_0_inv, 2);
+        assert_eq!(p2.oh_dim_sym4_0_inv, 2);
+
         assert!(p2.wf4_sym2_max_residual < 1e-14);
+        assert!(p2.b4_sym2_max_residual < 1e-14);
         assert!(p2.wd4_sym2_max_residual < 1e-14);
         assert!((p2.oh_foliation_diag[0] + 0.75).abs() < 1e-14);
         assert!((p2.oh_foliation_diag[1] - 0.25).abs() < 1e-14);
 
-        // Sym^4_0 vanishes under W(F_4) (5-design) while surviving under B_4 (hypercubic)
+        // Sym^4_0 vanishes under W(F_4) (5-design) while surviving under B_4, W(D_4), and O_h
         assert!(p2.wf4_sym4_hypercubic_residual < 1e-14);
         assert!(p2.wf4_sym4_mixed_residual < 1e-14);
         assert!(p2.b4_sym4_hypercubic_residual > 0.4);
+        assert!(p2.wd4_sym4_hypercubic_residual > 0.4);
+        assert!(p2.oh_sym4_hypercubic_residual > 0.4);
 
         // Leading allowed W(F_4) anisotropy is degree 6 (dim-8)
         assert!((p2.wf4_deg6_axial + 3.0).abs() < 1e-12);

@@ -55,6 +55,9 @@ pub fn euclidean_gammas() -> ([[[Complex64; 4]; 4]; 4], [f64; 4]) {
     (g, [1.0, 1.0, -1.0, -1.0])
 }
 
+/// One directed positive hop on a 4D periodic torus: `(target, root_vec, delta_basis, delta_theta)`.
+pub type TorusHop = (usize, [i32; 4], [i32; 4], [f64; 4]);
+
 /// Four-dimensional periodic torus (`D_4` primitive basis or `Z^4` hypercubic).
 #[derive(Debug, Clone)]
 pub struct GaugeTorus {
@@ -63,8 +66,8 @@ pub struct GaugeTorus {
     pub n_sites: usize,
     pub basis_coords: Vec<[i32; 4]>,
     pub idx_map: BTreeMap<[i32; 4], usize>,
-    /// Positive hops from each site: `(target, root_vec, delta_basis, delta_theta)`.
-    pub hops: Vec<Vec<(usize, [i32; 4], [i32; 4], [f64; 4])>>,
+    /// Positive hops from each site.
+    pub hops: Vec<Vec<TorusHop>>,
 }
 
 impl GaugeTorus {
@@ -171,13 +174,13 @@ fn compute_u1_clover_q_geo(torus: &GaugeTorus, n01: i32, n23: i32) -> f64 {
     let n = torus.n_sites;
     let l = torus.l_side;
     let mut u_dir = vec![[C0; 4]; n];
-    for x in 0..n {
+    for (x, row) in u_dir.iter_mut().enumerate() {
         let c = torus.basis_coords[x];
-        for mu in 0..4 {
+        for (mu, cell) in row.iter_mut().enumerate() {
             let mut dc = [0i32; 4];
             dc[mu] = 1;
             let ph = constant_flux_u1_phase(l, c, dc, n01, n23);
-            u_dir[x][mu] = Complex64::from_polar(1.0, ph);
+            *cell = Complex64::from_polar(1.0, ph);
         }
     }
 
@@ -323,10 +326,10 @@ fn map_torus_to_s4(
 fn compute_su2_clover_q_geo(torus: &GaugeTorus, n_sites_s4: &[[f64; 5]]) -> f64 {
     let n = torus.n_sites;
     let mut u_dir = vec![[[C0; 4]; 4]; n];
-    for x in 0..n {
-        for mu in 0..4 {
+    for (x, row) in u_dir.iter_mut().enumerate() {
+        for (mu, cell) in row.iter_mut().enumerate() {
             let y = torus.neighbor_basis(x, mu, 1);
-            u_dir[x][mu] = s4_hopf_su2_link(n_sites_s4[x], n_sites_s4[y]);
+            *cell = s4_hopf_su2_link(n_sites_s4[x], n_sites_s4[y]);
         }
     }
     let mut q_sum = 0.0f64;
@@ -460,15 +463,15 @@ where
                     }
                 }
             }
-            for sa in 0..4 {
-                for sb in 0..4 {
+            for (sa, rs_row) in rs.iter().enumerate() {
+                for (sb, &rs_val) in rs_row.iter().enumerate() {
                     let id = if sa == sb {
                         Complex64::new(ww, 0.0)
                     } else {
                         C0
                     };
-                    let sf = (rs[sa][sb] * wd - id) * 0.5;
-                    let sbw = (rs[sa][sb] * (-wd) - id) * 0.5;
+                    let sf = (rs_val * wd - id) * 0.5;
+                    let sbw = (rs_val * (-wd) - id) * 0.5;
                     if sf.norm_sqr() > 0.0 {
                         for ca in 0..nc {
                             let row = (x * 4 + sa) * nc + ca;
@@ -494,8 +497,7 @@ where
 
     let mut hw = vec![C0; dim * dim];
     for x in 0..torus.n_sites {
-        for s in 0..4 {
-            let sg = g5[s];
+        for (s, &sg) in g5.iter().enumerate() {
             for c in 0..nc {
                 let row = (x * 4 + s) * nc + c;
                 for col in 0..dim {
@@ -676,9 +678,9 @@ fn exact_overlap_index_and_gw(
     let (ind, n_neg, n_pos, min_abs, sgn) = fast_hermitian_sgn(dim, hw);
     let (_, g5) = euclidean_gammas();
     let mut g5_diag = vec![0.0f64; dim];
-    for i in 0..dim {
+    for (i, slot) in g5_diag.iter_mut().enumerate() {
         let spin = (i / nc) % 4;
-        g5_diag[i] = g5[spin];
+        *slot = g5[spin];
     }
 
     let mut d_ov = vec![C0; dim * dim];
@@ -1108,9 +1110,8 @@ fn run_bpst_q1_loop_on_torus(
         let mut bases = Vec::with_capacity(n_steps);
         let mut ind_ref = 0i32;
         let mut min_blk = f64::INFINITY;
-        for k in 0..n_steps {
+        for (k, n_vec) in s4_loop.iter().enumerate() {
             let s = (k as f64) / (n_steps as f64);
-            let n_vec = &s4_loop[k];
             let hw = build_hw_matrix(torus, 2, 1.0, m_bare, |x, y, _h, _r, _dc, dth| {
                 let ay = gauge_ay(x, dth, s);
                 let ph = Complex64::from_polar(1.0, q_y * ay);
@@ -1388,9 +1389,12 @@ pub fn run_instanton_overlap_audit(smoke: bool) -> InstantonOverlapReport {
     }
 
     // 1B. Smooth BPST-like S^4-Hopf SU(2) subset SU(5) Q = +1 and Q = -1 on L = 3, 4 (Z^4 and D_4)!
+    // Note: on even L = 4, use the unique-pole stereographic w(p) = sum_mu (1 - cos p_mu) so
+    // p = (0,0,0,0) and p = (pi,pi,pi,pi) do not double-wrap into Q = +/-2 on D_4.
     let bpst_sizes: &[i32] = if smoke { &[3] } else { &[3, 4] };
     for &l_side in bpst_sizes {
-        let d4_m_inst = if l_side == 3 { 1.72 } else { 1.44 };
+        let use_pair_w = l_side == 3;
+        let d4_m_inst = if l_side == 3 { 1.72 } else { 2.2 };
         for &(is_d4, m_bare, m_inst) in &[(false, 1.4, 2.2), (true, 1.0, d4_m_inst)] {
             let torus = GaugeTorus::new(is_d4, l_side);
             let l_f = l_side as f64;
@@ -1405,7 +1409,7 @@ pub fn run_instanton_overlap_audit(smoke: bool) -> InstantonOverlapReport {
                             2.0 * PI * (c[2] as f64) / l_f,
                             2.0 * PI * (c[3] as f64) / l_f,
                         ];
-                        map_torus_to_s4(phi, m_inst, is_d4, flip, shifts)
+                        map_torus_to_s4(phi, m_inst, is_d4 && use_pair_w, flip, shifts)
                     })
                     .collect();
                 let q_geo = compute_su2_clover_q_geo(&torus, &n_vec);

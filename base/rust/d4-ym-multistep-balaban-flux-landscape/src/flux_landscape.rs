@@ -20,8 +20,6 @@ pub fn parabolic_order_3434(mask: u8) -> Option<i64> {
     if mask == 0b11111 || mask == 0b11110 {
         return None;
     }
-    // Decompose `mask` into connected components along the linear path 0 - 1 - 2 - 3 - 4.
-    // Edge labels: (0,1)=3, (1,2)=4, (2,3)=3, (3,4)=4.
     let mut order = 1_i64;
     let mut i = 0_usize;
     while i < 5 {
@@ -33,13 +31,13 @@ pub fn parabolic_order_3434(mask: u8) -> Option<i64> {
         while i < 5 && (mask & (1 << i)) != 0 {
             i += 1;
         }
-        let end = i - 1; // inclusive
+        let end = i - 1;
         let comp_order = match (start, end) {
-            (a, b) if a == b => 2,      // A_1
-            (0, 1) | (2, 3) => 6,       // A_2 ({3})
-            (1, 2) | (3, 4) => 8,       // B_2 ({4})
-            (0, 2) | (1, 3) | (2, 4) => 48, // B_3 ({3,4} or {4,3})
-            (0, 3) => 1152,             // F_4 ({3,4,3})
+            (a, b) if a == b => 2,
+            (0, 1) | (2, 3) => 6,
+            (1, 2) | (3, 4) => 8,
+            (0, 2) | (1, 3) | (2, 4) => 48,
+            (0, 3) => 1152,
             _ => unreachable!("infinite component already filtered"),
         };
         order *= comp_order;
@@ -57,12 +55,23 @@ pub struct ParabolicLevelSummary {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct BoussoPolchinskiRow {
-    pub flux_quantum_q: f64,
+    pub flux_quantum_geom_mean_q: f64,
     pub cusp_rank_j: usize,
     pub log10_vol_ball: f64,
-    pub log10_spacing_delta_lambda: f64,
+    pub log10_distinct_spacing_delta_lambda: f64,
     pub meets_1e_minus_120: bool,
-    pub min_24cells_at_24_cusps_per_cell: usize,
+    pub min_24cells_rt_6_cusps_per_cell: usize,
+    pub trivial_vertex_lower_bound_cells: usize,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct FluxQuantumOptimumRow {
+    pub flux_quantum_geom_mean_q: f64,
+    pub j_min_for_1e_minus_120: Option<usize>,
+    pub optimal_cusp_rank_j_star: usize,
+    pub optimal_log10_distinct_spacing: f64,
+    pub clears_1e_minus_120_at_r1: bool,
+    pub rt_cells_at_j_min_or_star: usize,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -70,8 +79,8 @@ pub struct DirectShellCheckRow {
     pub dimension_j: usize,
     pub radius_r: f64,
     pub shell_width_delta_lambda: f64,
-    pub actual_lattice_points_in_shell: usize,
-    pub bp_asymptotic_expected_points: f64,
+    pub actual_distinct_orthant_points: usize,
+    pub bp_orthant_asymptotic_expected: f64,
     pub ratio_actual_over_asymptotic: f64,
 }
 
@@ -87,11 +96,18 @@ pub struct FluxLandscapeAudit {
     pub coxeter_simplex_volume: f64,
     pub ideal_24cell_volume_4pi2_over_3: f64,
     pub level_summaries: Vec<ParabolicLevelSummary>,
-    pub j_min_for_q_0_03: usize,
-    pub j_min_for_q_0_05: usize,
-    pub j_min_for_q_0_10: usize,
+    pub orthant_sign_degeneracy_included: bool,
+    pub q_crit_for_1e_minus_120_at_r1: f64,
+    pub j_min_for_q_0_02: Option<usize>,
+    pub j_min_for_q_0_03: Option<usize>,
+    pub j_min_for_q_0_04: Option<usize>,
+    pub j_min_for_q_0_05: Option<usize>,
+    pub j_min_for_q_0_10: Option<usize>,
+    pub optimal_j_for_q_0_05: usize,
+    pub optimal_log10_delta_lambda_q_0_05: f64,
     pub optimal_j_for_q_0_10: usize,
     pub optimal_log10_delta_lambda_q_0_10: f64,
+    pub q_optimum_summaries: Vec<FluxQuantumOptimumRow>,
     pub bp_rows: Vec<BoussoPolchinskiRow>,
     pub direct_shell_checks: Vec<DirectShellCheckRow>,
 }
@@ -104,30 +120,78 @@ fn log10_factorial(m: usize) -> f64 {
     s
 }
 
-/// Exact `log10(Delta Lambda_BP)` for even cusp rank `J = 2m` at `R = 1` (`M_Pl = 1`):
-/// `Delta Lambda_BP = (m - 1)! / pi^m * q^(2m)`.
-fn log10_bp_spacing(j_even: usize, q: f64) -> (f64, f64) {
+/// Exact `log10(Delta Lambda_distinct)` between DISTINCT values of
+/// `Lambda_eff(n) = -R^2 + sum_{i=1}^J q_i^2 n_i^2` for even cusp rank `J = 2m`
+/// and incommensurate flux quanta with geometric mean `q = (prod_i q_i)^{1/J}` at `R = 1`:
+///
+/// Because `n_i -> -n_i` produces `2^J = 4^m` sign-degenerate copies at the exact same energy,
+/// restricting to the distinct non-negative orthant `n_i >= 0` multiplies the shell spacing by `2^J`:
+///   `Delta Lambda_distinct(2m, R, q) = 2^{2m} * ((m - 1)! / (pi^m R^{2m-2})) * q^{2m}`
+///                                    = `((m - 1)! / (pi^m R^{2m-2})) * (2q)^{2m}`.
+fn log10_bp_distinct_spacing(j_even: usize, q: f64) -> (f64, f64) {
     assert!(j_even >= 2 && j_even.is_multiple_of(2));
     let m = j_even / 2;
     let log10_vol_ball = (m as f64) * PI.log10() - log10_factorial(m);
-    let log10_spacing = log10_factorial(m - 1) - (m as f64) * PI.log10() + (j_even as f64) * q.log10();
+    let log10_spacing =
+        log10_factorial(m - 1) - (m as f64) * PI.log10() + (j_even as f64) * (2.0 * q).log10();
     (log10_vol_ball, log10_spacing)
 }
 
-fn find_min_even_j_below_120(q: f64) -> usize {
-    for m in 1..=2000 {
-        let j = 2 * m;
-        let (_, log10_dl) = log10_bp_spacing(j, q);
-        if log10_dl < -120.0 {
-            return j;
-        }
+fn optimal_even_j_and_log10(q: f64) -> (usize, f64) {
+    let m_star = (PI / (4.0 * q * q)).floor().max(1.0) as usize;
+    let j_star = 2 * m_star;
+    let (_, best_l) = log10_bp_distinct_spacing(j_star, q);
+    // Check adjacent even rank in case of exact boundary rounding
+    let (_, next_l) = log10_bp_distinct_spacing(j_star + 2, q);
+    if next_l < best_l {
+        (j_star + 2, next_l)
+    } else {
+        (j_star, best_l)
     }
-    0
 }
 
-/// Recursively count integer lattice points `n in Z^J` such that
-/// `r2_lo <= sum_i (q_i * n_i)^2 <= r2_hi`.
-fn count_lattice_shell(qs: &[f64], idx: usize, acc_r2: f64, r2_lo: f64, r2_hi: f64) -> usize {
+fn find_min_even_j_below_120(q: f64) -> Option<usize> {
+    let (j_star, best_l) = optimal_even_j_and_log10(q);
+    if best_l >= -120.0 {
+        return None;
+    }
+    let m_max = j_star / 2 + 2;
+    for m in 1..=m_max {
+        let j = 2 * m;
+        let (_, log10_dl) = log10_bp_distinct_spacing(j, q);
+        if log10_dl < -120.0 {
+            return Some(j);
+        }
+    }
+    None
+}
+
+/// Find the sharp critical geometric-mean flux quantum `q_crit` at `R = 1` below which
+/// `min_{J even} Delta Lambda_distinct(J, 1, q) < 10^{-120}`.
+fn find_q_crit_at_r1() -> f64 {
+    let mut lo = 0.01_f64;
+    let mut hi = 0.10_f64;
+    for _ in 0..60 {
+        let mid = 0.5 * (lo + hi);
+        let (_, opt_l) = optimal_even_j_and_log10(mid);
+        if opt_l < -120.0 {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    0.5 * (lo + hi)
+}
+
+/// Recursively count DISTINCT non-negative orthant integer vectors `n in Z_{>= 0}^J`
+/// such that `r2_lo <= sum_i (q_i * n_i)^2 <= r2_hi`.
+fn count_nonneg_orthant_shell(
+    qs: &[f64],
+    idx: usize,
+    acc_r2: f64,
+    r2_lo: f64,
+    r2_hi: f64,
+) -> usize {
     if acc_r2 > r2_hi {
         return 0;
     }
@@ -135,11 +199,11 @@ fn count_lattice_shell(qs: &[f64], idx: usize, acc_r2: f64, r2_lo: f64, r2_hi: f
         return usize::from(acc_r2 >= r2_lo);
     }
     let rem = r2_hi - acc_r2;
-    let max_n = (rem.sqrt() / qs[idx]).floor() as i64;
+    let max_n = (rem.sqrt() / qs[idx]).floor() as usize;
     let mut total = 0_usize;
-    for n in -max_n..=max_n {
+    for n in 0..=max_n {
         let term = (qs[idx] * (n as f64)).powi(2);
-        total += count_lattice_shell(qs, idx + 1, acc_r2 + term, r2_lo, r2_hi);
+        total += count_nonneg_orthant_shell(qs, idx + 1, acc_r2 + term, r2_lo, r2_hi);
     }
     total
 }
@@ -171,8 +235,6 @@ pub fn run_flux_landscape_audit() -> FluxLandscapeAudit {
     assert_eq!(total_infinite, 2);
     assert_eq!(chi_orb, rat(1, 1152));
 
-    // Verify exact Gram determinant of vertex figure {4,3,4} = tilde{C}_3:
-    // d0=1, d1=1, d2=1 - 1/2 = 1/2, d3=1/2 - 1/4*1 = 1/4, d4=1/4 - 1/2*(1/2) = 0
     let d1 = rat(1, 1);
     let d2 = d1 - rat(1, 2);
     let d3 = d2 - rat(1, 4) * d1;
@@ -199,62 +261,82 @@ pub fn run_flux_landscape_audit() -> FluxLandscapeAudit {
         })
         .collect();
 
-    // 2. Bousso-Polchinski grid spacing & minimum cusp ranks
+    // 2. Orthant-corrected distinct Bousso-Polchinski grid spacing & phase boundary q_crit
+    let q_crit = find_q_crit_at_r1();
+    let j_min_002 = find_min_even_j_below_120(0.02);
     let j_min_003 = find_min_even_j_below_120(0.03);
+    let j_min_004 = find_min_even_j_below_120(0.04);
     let j_min_005 = find_min_even_j_below_120(0.05);
     let j_min_010 = find_min_even_j_below_120(0.10);
 
-    // Optimal cusp rank for q = 0.10: m* = floor(pi / q^2) = 314 => J* = 628
-    let opt_m_010 = (PI / (0.10 * 0.10)).floor() as usize;
-    let opt_j_010 = 2 * opt_m_010;
-    let (_, opt_log10_010) = log10_bp_spacing(opt_j_010, 0.10);
+    let (opt_j_005, opt_log10_005) = optimal_even_j_and_log10(0.05);
+    let (opt_j_010, opt_log10_010) = optimal_even_j_and_log10(0.10);
+
+    let q_scan = [0.02_f64, 0.03, 0.04, 0.05, 0.06, 0.10];
+    let q_optimum_summaries: Vec<FluxQuantumOptimumRow> = q_scan
+        .iter()
+        .map(|&q| {
+            let j_min = find_min_even_j_below_120(q);
+            let (j_star, opt_l) = optimal_even_j_and_log10(q);
+            let ref_j = j_min.unwrap_or(j_star);
+            FluxQuantumOptimumRow {
+                flux_quantum_geom_mean_q: q,
+                j_min_for_1e_minus_120: j_min,
+                optimal_cusp_rank_j_star: j_star,
+                optimal_log10_distinct_spacing: opt_l,
+                clears_1e_minus_120_at_r1: j_min.is_some(),
+                rt_cells_at_j_min_or_star: ref_j.div_ceil(6),
+            }
+        })
+        .collect();
 
     let bp_queries = [
-        (0.03, 80),
-        (0.03, j_min_003),
-        (0.05, 100),
-        (0.05, j_min_005),
-        (0.05, 200),
-        (0.10, 100),
-        (0.10, 200),
-        (0.10, j_min_010),
+        (0.02, j_min_002.unwrap()),
+        (0.03, j_min_003.unwrap()),
+        (0.04, j_min_004.unwrap()),
+        (0.05, 144),
+        (0.05, j_min_005.unwrap()),
+        (0.05, opt_j_005),
+        (0.06, optimal_even_j_and_log10(0.06).0),
         (0.10, opt_j_010),
     ];
     let mut bp_rows = Vec::with_capacity(bp_queries.len());
     for &(q, j) in &bp_queries {
-        let (lvol, ldl) = log10_bp_spacing(j, q);
+        let (lvol, ldl) = log10_bp_distinct_spacing(j, q);
         bp_rows.push(BoussoPolchinskiRow {
-            flux_quantum_q: q,
+            flux_quantum_geom_mean_q: q,
             cusp_rank_j: j,
             log10_vol_ball: lvol,
-            log10_spacing_delta_lambda: ldl,
+            log10_distinct_spacing_delta_lambda: ldl,
             meets_1e_minus_120: ldl < -120.0,
-            min_24cells_at_24_cusps_per_cell: j.div_ceil(24),
+            min_24cells_rt_6_cusps_per_cell: j.div_ceil(6),
+            trivial_vertex_lower_bound_cells: j.div_ceil(24),
         });
     }
 
-    // 3. Direct exact lattice-point shell verification at J = 4, 6 with incommensurate q_i
+    // 3. Direct exact distinct non-negative orthant (n_i >= 0) lattice-point shell verification
+    //    with incommensurate flux quanta q_i, comparing against 2^{-J} * Vol_shell / prod(q_i).
     let direct_configs: [(&[f64], f64, f64); 2] = [
-        (&[0.31, 0.37, 0.41, 0.43], 2.0, 0.40),
-        (&[0.47, 0.51, 0.53, 0.57, 0.59, 0.61], 2.2, 0.50),
+        (&[0.31, 0.37, 0.41, 0.43], 3.0, 0.60),
+        (&[0.47, 0.51, 0.53, 0.57, 0.59, 0.61], 2.8, 0.60),
     ];
     let mut direct_shell_checks = Vec::new();
     for &(qs, r, dl) in &direct_configs {
         let j = qs.len();
         let m = j / 2;
-        let actual = count_lattice_shell(qs, 0, 0.0, r * r, r * r + dl);
+        let actual = count_nonneg_orthant_shell(qs, 0, 0.0, r * r, r * r + dl);
         let q_prod: f64 = qs.iter().product();
         let fact_m: f64 = (1..=m).map(|k| k as f64).product();
         let vol_shell = (PI.powi(m as i32) / fact_m)
             * ((r * r + dl).powi(m as i32) - (r * r).powi(m as i32));
-        let expected = vol_shell / q_prod;
+        let orthant_expected = vol_shell / (2.0_f64.powi(j as i32) * q_prod);
         direct_shell_checks.push(DirectShellCheckRow {
             dimension_j: j,
             radius_r: r,
             shell_width_delta_lambda: dl,
-            actual_lattice_points_in_shell: actual,
-            bp_asymptotic_expected_points: expected,
-            ratio_actual_over_asymptotic: (actual as f64) / expected,
+            actual_distinct_orthant_points: actual,
+            bp_orthant_asymptotic_expected: orthant_expected,
+            ratio_actual_over_asymptotic: (actual as f64) / orthant_expected,
         });
     }
 
@@ -269,11 +351,18 @@ pub fn run_flux_landscape_audit() -> FluxLandscapeAudit {
         coxeter_simplex_volume: vol_simplex,
         ideal_24cell_volume_4pi2_over_3: vol_24cell,
         level_summaries,
+        orthant_sign_degeneracy_included: true,
+        q_crit_for_1e_minus_120_at_r1: q_crit,
+        j_min_for_q_0_02: j_min_002,
         j_min_for_q_0_03: j_min_003,
+        j_min_for_q_0_04: j_min_004,
         j_min_for_q_0_05: j_min_005,
         j_min_for_q_0_10: j_min_010,
+        optimal_j_for_q_0_05: opt_j_005,
+        optimal_log10_delta_lambda_q_0_05: opt_log10_005,
         optimal_j_for_q_0_10: opt_j_010,
         optimal_log10_delta_lambda_q_0_10: opt_log10_010,
+        q_optimum_summaries,
         bp_rows,
         direct_shell_checks,
     }

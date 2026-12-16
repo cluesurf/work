@@ -51,7 +51,7 @@ Direct fourth-order Runge-Kutta (RK4) integration of~\eqref{eq:power-law-ode} ov
 \caption{Power-law RG trajectories across seventeen decades ($\mu / M_{\mathrm{Pl}} = 10^{-17}$, $\delta c_{\mathrm{UV}} = 1$) compared with flat four-dimensional logarithmic walls. RK4 integration uses $40{,}000$ steps.}
 \label{tab:power-law-rg}
 \small
-\begin{tabularx}{\textwidth}{l c c c c c}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l c c c c c}
 \toprule
 Regime / Exponent $\gamma_{\mathrm{LV}}$ & Exact $\delta c_{\mathrm{IR}}$ & RK4 rel. error & Bulk $m_2^2 L^2$ & Clears $10^{-15}$ & Gain vs. QCD wall \\
 \midrule
@@ -64,7 +64,7 @@ Unit dim., $\gamma_{\mathrm{LV}} = 1.00$ & $1.000 \times 10^{-17}$ & $2.97 \time
 Strong CFT, $\gamma_{\mathrm{LV}} = 1.20$ & $3.981 \times 10^{-21}$ & $7.35 \times 10^{-13}$ & $6.240$ & Yes & $6.39 \times 10^{18}$ \\
 Strong CFT, $\gamma_{\mathrm{LV}} = 1.50$ & $3.162 \times 10^{-26}$ & $2.27 \times 10^{-12}$ & $8.250$ & Yes & $8.05 \times 10^{23}$ \\
 \bottomrule
-\end{tabularx}
+\end{tabular*}
 \end{table}
 
 \subsection{Discrete \texorpdfstring{$\{3,4,3,4\}$}{\{3,4,3,4\}} Horosphere Bulk-Profile Overlap Dichotomy}
@@ -119,7 +119,7 @@ Theorem~\ref{thm:bulk-dichotomy} enforces a decisive physical caveat that is fre
 \caption{Discrete $\{3,4,3,4\}$ horosphere ($D = 22$, $z_{\mathrm{IR}} = 6.952 \times 10^{16}$) and continuum $\mathrm{AdS}_5$ UV-brane defect overlaps across bulk mass $c$, with induced speed splitting against a flat gauge mode ($c = 1/2$) and an IR-composite gauge mode ($c = 0$).}
 \label{tab:bulk-profiles}
 \small
-\begin{tabularx}{\textwidth}{c l c c c c}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}c l c c c c}
 \toprule
 $c$ & Localization regime & Discrete $w_{\mathrm{UV}}(D=22)$ & Continuum $f(c; z_{\mathrm{IR}})$ & $|\delta c|$ vs. flat gauge & $|\delta c|$ vs. IR gauge \\
 \midrule
@@ -132,7 +132,7 @@ $0.60$  & UV-localized (floor)  & $2.972 \times 10^{-1}$  & $2.001 \times 10^{-1
 $0.75$  & UV-localized (floor)  & $5.858 \times 10^{-1}$  & $5.000 \times 10^{-1}$  & $3.943 \times 10^{-3}$ & $4.275 \times 10^{-3}$ \\
 $1.00$  & UV-localized (floor)  & $8.284 \times 10^{-1}$  & $1.000 \times 10^{0}$   & $5.714 \times 10^{-3}$ & $6.045 \times 10^{-3}$ \\
 \bottomrule
-\end{tabularx}
+\end{tabular*}
 \end{table}
 
 \begin{figure}[ht]
@@ -192,11 +192,11 @@ $1.00$  & UV-localized (floor)  & $8.284 \times 10^{-1}$  & $1.000 \times 10^{0}
       \draw[twZincInk] (\xpos,-0.08) -- (\xpos,0.08);
       \node[below, font=\scriptsize, twZinc] at (\xpos,-0.1) {$\dval$};
     }
-    \draw[dashed, thick, twZinc] (5.08,0.0) -- (5.08,4.35);
-    \node[above, font=\scriptsize, twZinc] at (5.08,4.36) {$D{=}22$};
+    \draw[dashed, thick, twZinc] (5.08,0.0) -- (5.08,4.15);
+    \node[right, font=\scriptsize, twZinc] at (5.12,2.55) {$D{=}22$};
     % UV-localized c=0.75: stays at log10(0.586) = -0.232 -> y = 4.15
     \draw[very thick, twPink] (1.15,4.15) -- (2.31,4.15) -- (3.46,4.15) -- (4.62,4.15) -- (5.77,4.15);
-    \node[above, font=\scriptsize, twPink] at (2.52,4.21) {UV fermion $c{=}0.75$ ($O(1)$ floor)};
+    \node[above, font=\scriptsize, twPink] at (3.25,4.23) {UV fermion $c{=}0.75$ ($O(1)$ floor)};
     % Flat gauge c=0.50: 0.2 (-0.70 -> 4.06), 0.1 (-1.0 -> 4.00), 0.067 (-1.18 -> 3.96), 0.05 (-1.30 -> 3.94), 0.04 (-1.40 -> 3.92)
     \draw[very thick, twBlue] (1.15,4.06) -- (2.31,4.00) -- (3.46,3.96) -- (4.62,3.94) -- (5.77,3.92);
     \node[below, font=\scriptsize, twBlue] at (3.2,3.82) {Flat gauge $c{=}1/2$ ($1/D$)};

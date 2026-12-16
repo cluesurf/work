@@ -205,14 +205,17 @@ pub struct CertifiedCouplingRow {
 pub struct IntervalVortexAudit {
     pub d4_kp_m_threshold_certified_lo: f64,
     pub z4_kp_m_threshold_certified_hi: f64,
-    pub beta_strong_cert_d4: f64,
-    pub beta_strong_cert_d4_matched_continuum: f64,
-    pub beta_strong_cert_z4: f64,
+    pub beta_strong_cert_d4_lo: f64,
+    pub beta_strong_cert_d4_matched_continuum_lo: f64,
+    pub beta_strong_cert_z4_hi: f64,
+    pub certified_kp_continuum_ratio_lo: f64,
     pub beta_weak_perturbative_balaban_d4_benchmark: f64,
     pub beta_weak_perturbative_balaban_matched_continuum: f64,
     pub uncertified_crossover_window_d4: [f64; 2],
     pub uncertified_crossover_window_matched_continuum: [f64; 2],
     pub all_grid_intervals_max_width: f64,
+    pub hurwitz_max_spin_two_j: usize,
+    pub hurwitz_truncation_residual_30_vs_24_at_beta_3_2: f64,
     pub step1_contraction_max_beta_d4: f64,
     pub all_grid_flows_enter_strong_coupling: bool,
     pub coupling_rows: Vec<CertifiedCouplingRow>,
@@ -225,11 +228,13 @@ pub fn run_interval_vortex_audit() -> IntervalVortexAudit {
     let d4_kp_m_lo = 936.0 / 100_000.0;
     let z4_kp_m_hi = 115.0 / 10_000.0;
 
-    // Certify exact strong-coupling endpoint beta_strong^cert on D_4 and Z^4 via exact BigRat bisection
+    // Certify exact strong-coupling endpoints at 1e-6 resolution via exact BigRat bisection:
+    // - want_below = true: returns strict lower bound `lo` where M(lo).hi < m_target
+    // - want_below = false: returns strict upper bound `hi` where M(hi).lo >= m_target
     let certify_beta_kp = |m_target: f64, want_below: bool| -> f64 {
         let mut lo = 0_i64;
-        let mut hi = 1000_i64; // in units of 1/10000
-        let scale = 10_000_i64;
+        let mut hi = 100_000_i64; // in units of 1/1_000_000 (up to beta = 0.1)
+        let scale = 1_000_000_i64;
         while lo + 1 < hi {
             let mid = (lo + hi) / 2;
             let beta = BigRat::new(BigInt::from(mid), BigInt::from(scale));
@@ -245,23 +250,31 @@ pub fn run_interval_vortex_audit() -> IntervalVortexAudit {
                 hi = mid;
             }
         }
-        (lo as f64) / (scale as f64)
+        if want_below {
+            (lo as f64) / (scale as f64)
+        } else {
+            (hi as f64) / (scale as f64)
+        }
     };
 
-    let beta_strong_cert_d4 = certify_beta_kp(d4_kp_m_lo, true);
-    let beta_strong_cert_z4 = certify_beta_kp(z4_kp_m_hi, false);
+    let beta_strong_cert_d4_lo = certify_beta_kp(d4_kp_m_lo, true);
+    let beta_strong_cert_z4_hi = certify_beta_kp(z4_kp_m_hi, false);
+    let ratio_lo = (2.0 * beta_strong_cert_d4_lo) / beta_strong_cert_z4_hi;
 
-    // Evaluate certified character ratios and Hurwitz r=n=2 blocking contraction across beta_D4
+    // Evaluate certified character ratios and truncated (2j <= 30, i.e. j <= 15) Hurwitz r=n=2
+    // blocking contraction across beta_D4.
+    let hurwitz_max_two_j = 30_usize;
     let grid_tenths: [i64; 12] = [1, 2, 4, 6, 8, 10, 12, 15, 18, 22, 26, 32];
     let mut coupling_rows = Vec::with_capacity(grid_tenths.len());
     let mut max_width = 0.0_f64;
     let mut step1_max_beta = 0.0_f64;
     let mut all_enter_strong = true;
+    let mut trunc_residual_3_2 = 0.0_f64;
 
     for &bt in &grid_tenths {
         let beta_rat = BigRat::new(BigInt::from(bt), BigInt::from(10));
         let beta_f = (bt as f64) / 10.0;
-        let u = certified_su2_character_ratios(&beta_rat, 12);
+        let u = certified_su2_character_ratios(&beta_rat, hurwitz_max_two_j);
         let sup_m = certified_su2_sup_norm(&beta_rat);
         for iv in &u[..5] {
             max_width = max_width.max(iv.width());
@@ -291,8 +304,23 @@ pub fn run_interval_vortex_audit() -> IntervalVortexAudit {
             all_enter_strong = false;
         }
 
-        // Tomboulis-Yaffe center-vortex free-energy lower proxy per 2-cell: -ln(u_{1/2}) > 0
-        let vortex_fe_lo = -u[1].hi.ln();
+        // Verify spin-truncation residual at highest tested coupling (beta_D4 = 3.2):
+        // compare 2j <= 30 (j <= 15) vs 2j <= 24 (j <= 12) across all iterations.
+        if bt == 32 {
+            let mut cur30 = u.clone();
+            let mut cur24 = u[..=24].to_vec();
+            for _ in 0..steps_needed.unwrap_or(17) {
+                cur30 = interval_hurwitz_d4_step(&cur30);
+                cur24 = interval_hurwitz_d4_step(&cur24);
+                let mid30 = 0.5 * (cur30[1].lo + cur30[1].hi);
+                let mid24 = 0.5 * (cur24[1].lo + cur24[1].hi);
+                trunc_residual_3_2 = trunc_residual_3_2.max((mid30 - mid24).abs());
+            }
+        }
+
+        // Tomboulis-Yaffe center-vortex free-energy lower proxy per 2-cell:
+        // apply .next_down() to guard the transcendental ln() rounding direction.
+        let vortex_fe_lo = (-u[1].hi.ln()).next_down();
 
         coupling_rows.push(CertifiedCouplingRow {
             beta_d4: beta_f,
@@ -314,23 +342,26 @@ pub fn run_interval_vortex_audit() -> IntervalVortexAudit {
     // On Z^4, Balaban's small-field perturbative stability requires g_0^2 <= g_*^2 ~ 1/100 (beta_Z4 ~ 400);
     // even with the 5x D_4 fluctuation condition-number compression, rigorous Balaban UV control
     // starts at beta_D4_weak ~ 40 (matched continuum beta_Z4 ~ 80), leaving the exact non-perturbative
-    // crossover window [beta_strong_cert_d4, 40.0] genuinely open and uncertified!
+    // crossover window [beta_strong_cert_d4_lo, 40.0] genuinely open and uncertified!
     let beta_weak_d4 = 40.0_f64;
 
     IntervalVortexAudit {
         d4_kp_m_threshold_certified_lo: d4_kp_m_lo,
         z4_kp_m_threshold_certified_hi: z4_kp_m_hi,
-        beta_strong_cert_d4,
-        beta_strong_cert_d4_matched_continuum: 2.0 * beta_strong_cert_d4,
-        beta_strong_cert_z4,
+        beta_strong_cert_d4_lo,
+        beta_strong_cert_d4_matched_continuum_lo: 2.0 * beta_strong_cert_d4_lo,
+        beta_strong_cert_z4_hi,
+        certified_kp_continuum_ratio_lo: ratio_lo,
         beta_weak_perturbative_balaban_d4_benchmark: beta_weak_d4,
         beta_weak_perturbative_balaban_matched_continuum: 2.0 * beta_weak_d4,
-        uncertified_crossover_window_d4: [beta_strong_cert_d4, beta_weak_d4],
+        uncertified_crossover_window_d4: [beta_strong_cert_d4_lo, beta_weak_d4],
         uncertified_crossover_window_matched_continuum: [
-            2.0 * beta_strong_cert_d4,
+            2.0 * beta_strong_cert_d4_lo,
             2.0 * beta_weak_d4,
         ],
         all_grid_intervals_max_width: max_width,
+        hurwitz_max_spin_two_j: hurwitz_max_two_j,
+        hurwitz_truncation_residual_30_vs_24_at_beta_3_2: trunc_residual_3_2,
         step1_contraction_max_beta_d4: step1_max_beta,
         all_grid_flows_enter_strong_coupling: all_enter_strong,
         coupling_rows,

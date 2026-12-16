@@ -42,33 +42,33 @@ Invariance under $F_\alpha$ forces any component with an odd index multiplicity 
 \begin{equation}
   S(v,v,v,v) = A \sum_{\mu=0}^3 v_\mu^4 + 3B\left[\left(\sum_{\mu=0}^3 v_\mu^2\right)^2 - \sum_{\mu=0}^3 v_\mu^4\right].
 \end{equation}
-Applying $R_{\mathrm{half}}$ to $e_0$ produces $R_{\mathrm{half}} e_0 = (1/2, -1/2, -1/2, -1/2)$, whose squared norm is $1$ and fourth-power sum is $1/4$. Equating $S(R_{\mathrm{half}} e_0^{\otimes 4}) = (A + 9B)/4$ with $S(e_0^{\otimes 4}) = A$ forces $A = 3B$, establishing~\eqref{eq:sym4-zero}. For~\eqref{eq:delta6}, $R_{\mathrm{half}}$ is orthogonal and acts as an involutive permutation on $\Phi(D_4)$, leaving $\Delta_6(k)$ invariant while evaluating to $-3$ at $e_0$ and $+24$ at $e_0 + e_1$.
+Applying $R_{\mathrm{half}}$ to $e_0$ produces $R_{\mathrm{half}} e_0 = (1/2, -1/2, -1/2, -1/2)$, whose squared norm is $1$ and fourth-power sum is $1/4$. Equating $S(R_{\mathrm{half}} e_0^{\otimes 4}) = (A + 9B)/4$ with $S(e_0^{\otimes 4}) = A$ forces $A = 3B$, establishing~\eqref{eq:sym4-zero}. For~\eqref{eq:delta6}, each generator $F_\alpha$, $\sigma_{\alpha\beta}$, and $R_{\mathrm{half}}$ is orthogonal and acts as an involutive permutation on $\Phi(D_4)$, leaving $\Delta_6(k)$ strictly $W(F_4)$-invariant while evaluating to $-3$ at $e_0$ and $+24$ at $e_0 + e_1$.
 \end{proof}
 
 The physical consequence of Theorem~\ref{thm:wf4-vanishing} is immediate and applies non-perturbatively to every loop order. In any four-dimensional $W(F_4)$-symmetric Euclidean $D_4$ lattice field theory, all dimension-4 speed-splitting counterterms ($c_\psi - c_\gamma$) and all dimension-6 dispersive counterterms ($O(p^4 a^2)$) vanish identically by symmetry. The leading lattice anisotropy enters only at dimension eight ($O(p^6 a^4)$), where the fractional dispersion shift is suppressed by $(E / M_{\mathrm{Pl}})^4$.
 
-To corroborate Theorem~\ref{thm:wf4-vanishing} computationally, we generate all four relevant finite orthogonal groups directly by exact integer-doubled breadth-first closure from their reflection generators and compute exact Reynolds averages over every traceless symmetric tensor basis. Table~\ref{tab:group-invariants} confirms the sharp symmetry hierarchy across $W(F_4)$, $B_4$, $W(D_4)$, and $O_h$, together with the resulting dimension-8 energy suppression from $1\,\mathrm{GeV}$ to $100\,\mathrm{PeV}$.
+To corroborate Theorem~\ref{thm:wf4-vanishing} computationally, we generate all four relevant finite orthogonal groups directly by exact integer-doubled breadth-first closure from their reflection generators, evaluate the exact Reynolds character traces $\dim \Sym^2_0(\mathbb{R}^4)^G$ and $\dim \Sym^4_0(\mathbb{R}^4)^G = |G|^{-1}\sum_{g \in G} \chi_{\Sym^4_0}(g)$, and average the nine-dimensional $\Sym^2_0$ basis and canonical hypercubic harmonic $H_4(k)$ over every group. Table~\ref{tab:group-invariants} confirms the sharp symmetry hierarchy across $W(F_4)$, $B_4$, $W(D_4)$, and $O_h$ (including the two-dimensional $\Sym^4_0$ invariant space of $W(D_4)$, spanned by $H_4(k)$ and the even-flip Pfaffian $k_0 k_1 k_2 k_3$, both annihilated by $W(F_4)$), together with the resulting dimension-8 suppression from $1\,\mathrm{GeV}$ to $100\,\mathrm{PeV}$.
 
 \begin{table}[ht]
 \centering
-\caption{Exact finite-group Reynolds projection residuals for traceless rank-2 and rank-4 tensors, together with $W(F_4)$ degree-6 anisotropy invariance and dimension-8 $(E / M_{\mathrm{Pl}})^4$ suppression.}
+\caption{Exact finite-group character dimensions $(\dim \Sym^2_0(\mathbb{R}^4)^G, \dim \Sym^4_0(\mathbb{R}^4)^G)$, Reynolds projection residuals on $\Sym^2_0$ and $H_4$, and dimension-8 $(E / M_{\mathrm{Pl}})^4$ suppression under $W(F_4)$.}
 \label{tab:group-invariants}
 \small
-\begin{tabularx}{\textwidth}{l c c c c}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l c c c c c}
 \toprule
-Group $G$ & Order $|G|$ & $\max\|P_G(\Sym^2_0)\|$ & $\max\|P_G(H_4)\|$ & Leading allowed LV operator \\
+Group $G$ & $|G|$ & $(\dim_2^G, \dim_4^G)$ & $\max\|P_G(\Sym^2_0)\|$ & $\max\|P_G(H_4)\|$ & Leading allowed LV operator \\
 \midrule
-$W(F_4)$ ($D_4$ full) & $1{,}152$ & $3.17 \times 10^{-16}$ & $1.36 \times 10^{-16}$ & Dim-8 $O(p^6 a^4)$ ($\Delta_6 = \pm 3$) \\
-$B_4$ ($\mathbb{Z}^4$ cubic) & $384$ & $0$ & $5.00 \times 10^{-1}$ & Dim-6 $O(p^4 a^2)$ \\
-$W(D_4)$ ($12$ refl.) & $192$ & $2.13 \times 10^{-16}$ & $5.00 \times 10^{-1}$ & Dim-6 $O(p^4 a^2)$ \\
-$O_h$ (fixed slice) & $48$ & $8.66 \times 10^{-1}$ & $5.00 \times 10^{-1}$ & Dim-4 $O(\alpha)$ ($E_{\mathrm{fol}}$) \\
+$W(F_4)$ ($D_4$ full) & $1{,}152$ & $(0, 0)$ & $3.17 \times 10^{-16}$ & $1.36 \times 10^{-16}$ & Dim-8 $O(p^6 a^4)$ ($\Delta_6 = \pm 3$) \\
+$B_4$ ($\mathbb{Z}^4$ cubic) & $384$ & $(0, 1)$ & $4.16 \times 10^{-16}$ & $5.00 \times 10^{-1}$ & Dim-6 $O(p^4 a^2)$ ($H_4$) \\
+$W(D_4)$ ($12$ refl.) & $192$ & $(0, 2)$ & $2.13 \times 10^{-16}$ & $5.00 \times 10^{-1}$ & Dim-6 $O(p^4 a^2)$ ($H_4, \prod k_\mu$) \\
+$O_h$ (fixed slice) & $48$ & $(1, 2)$ & $8.66 \times 10^{-1}$ & $5.00 \times 10^{-1}$ & Dim-4 $O(\alpha)$ ($E_{\mathrm{fol}}$) \\
 \midrule
-\multicolumn{5}{c}{\textbf{Dimension-8 suppression $(E / M_{\mathrm{Pl}})^4$ under $W(F_4)$ protection ($M_{\mathrm{Pl}} = 1.22 \times 10^{19}\,\mathrm{GeV}$)}} \\
+\multicolumn{6}{c}{\textbf{Dimension-8 suppression $(E / M_{\mathrm{Pl}})^4$ under $W(F_4)$ protection ($M_{\mathrm{Pl}} = 1.22 \times 10^{19}\,\mathrm{GeV}$)}} \\
 \midrule
-Energy $E$ & $1\,\mathrm{GeV}$ & $1\,\mathrm{TeV}$ & $100\,\mathrm{TeV}$ & $100\,\mathrm{PeV}$ \\
-$(E / M_{\mathrm{Pl}})^4$ & $4.51 \times 10^{-77}$ & $4.51 \times 10^{-65}$ & $4.51 \times 10^{-57}$ & $4.51 \times 10^{-45}$ \\
+Energy $E$ & & $1\,\mathrm{GeV}$ & $1\,\mathrm{TeV}$ & $100\,\mathrm{TeV}$ & $100\,\mathrm{PeV}$ \\
+$(E / M_{\mathrm{Pl}})^4$ & & $4.51 \times 10^{-77}$ & $4.51 \times 10^{-65}$ & $4.51 \times 10^{-57}$ & $4.51 \times 10^{-45}$ \\
 \bottomrule
-\end{tabularx}
+\end{tabular*}
 \end{table}
 
 Even at $E = 100\,\mathrm{PeV}$, well above the highest-energy LHAASO gamma-ray detections \cite{LHAASO2022}, a $W(F_4)$-protected dimension-8 dispersion correction sits thirty orders of magnitude below the $10^{-15}$ astrophysical ceiling.

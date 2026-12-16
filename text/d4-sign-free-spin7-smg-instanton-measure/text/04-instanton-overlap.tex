@@ -1,0 +1,76 @@
+\section{Live $Q = \pm 1$ Instanton Backgrounds and Overlap Index on $D_4$ vs $\mathbb{Z}^4$}\label{sec:instanton}
+
+We now turn to topologically charged instanton sectors on four-dimensional periodic tori $T^4$ discretized by either the hypercubic lattice $\mathbb{Z}^4$ or the primitive-basis $D_4$ root lattice across sizes $L \in \{2, 3, 4\}$ ($N_s = L^4 \in \{16, 81, 256\}$ sites). For any gauge configuration $U$, let $D_W(U)$ be the Wilson Dirac operator normalized to identical continuum slope on $\mathbb{Z}^4$ ($4$ axial hops, Wilson parameter $r_W = 1$, bare mass parameter $M_0 = 1.4$) and $D_4$ ($12$ positive roots weighted by $1/6$, $r_W = 1$, bare mass parameter $M_0 = 1.0$), and define the Hermitian Wilson operator $H_W(U) = \gamma_5 D_W(U)$.
+
+\subsection{Neuberger Overlap Ginsparg-Wilson and Atiyah-Singer Index Algebra}
+
+When $H_W(U)$ is nonsingular ($\min|\lambda(H_W)| > 0$), its Hermitian sign operator $S = \sgn(H_W)$ obeys $S^\dagger = S$ and $S^2 = I$. The Neuberger overlap Dirac operator~\cite{Neuberger1998} and modified chiral involution are
+\begin{equation}\label{eq:dov-def}
+  D_{\mathrm{ov}} = I + \gamma_5 S, \qquad \hat{\gamma}_5 = \gamma_5(I - D_{\mathrm{ov}}), \qquad \hat{P}_+ = \frac{1}{2}(I + \hat{\gamma}_5).
+\end{equation}
+
+\begin{theorem}[Neuberger Overlap Ginsparg-Wilson Relation and Atiyah-Singer Index Trace]\label{thm:overlap}
+Let $\gamma_5, S \in \mathbb{C}^{N \times N}$ be Hermitian involutions ($\gamma_5^\dagger = \gamma_5$, $\gamma_5^2 = I$, $S^\dagger = S$, $S^2 = I$), and define $D_{\mathrm{ov}}$, $\hat{\gamma}_5$, and $\hat{P}_+$ by Eq.~\eqref{eq:dov-def}.
+\begin{enumerate}
+  \item $D_{\mathrm{ov}}$ satisfies the exact Ginsparg-Wilson relation and $\gamma_5$-Hermiticity:
+  \begin{equation}\label{eq:gw-rel}
+    \gamma_5 D_{\mathrm{ov}} + D_{\mathrm{ov}} \gamma_5 = D_{\mathrm{ov}} \gamma_5 D_{\mathrm{ov}}, \qquad \gamma_5 D_{\mathrm{ov}} \gamma_5 = D_{\mathrm{ov}}^\dagger.
+  \end{equation}
+  \item The modified chiral operator equals $\hat{\gamma}_5 = -S$, satisfies $\hat{\gamma}_5^\dagger = \hat{\gamma}_5$ and $\hat{\gamma}_5^2 = I$, and the chiral projector $\hat{P}_+ = \frac{1}{2}(I - S)$ is Hermitian and idempotent ($\hat{P}_+^\dagger = \hat{P}_+$, $\hat{P}_+^2 = \hat{P}_+$).
+  \item The Hasenfratz-Laliena-Niedermayer lattice index trace~\cite{HasenfratzLalienaNiedermayer1998} satisfies the exact identity
+  \begin{equation}\label{eq:as-index-trace}
+    \Tr\!\Big(\gamma_5 \big(I - \tfrac{1}{2} D_{\mathrm{ov}}\big)\Big) = \frac{1}{2}\Tr(\gamma_5) - \frac{1}{2}\Tr(S).
+  \end{equation}
+  Whenever $\Tr(\gamma_5) = 0$, the exact integer index $\ind(D_{\mathrm{ov}}) = -\frac{1}{2}\Tr(\sgn(H_W)) = \frac{1}{2}(n_- - n_+)$ links the chiral projector rank directly to the topological charge $Q$:
+  \begin{equation}\label{eq:rank-index}
+    \Tr(\hat{P}_+) = \frac{N}{2} + \ind(D_{\mathrm{ov}}).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\subsection{Constant-Field-Strength $\SU(5)$ Torons and Smooth $\mathrm{S}^4$-Hopf BPST Instantons}
+
+To probe both Abelian-embedded constant-field-strength instantons and non-Abelian localized instantons across $L = 2, 3, 4$, we construct two distinct families of $Q = \pm 1$ lattice gauge fields inside $\SU(5)$:
+
+\begin{enumerate}
+  \item \textbf{Exact Periodic Constant-Field-Strength $\SU(5)$ Toron ($L = 2, 3, 4$):} For integer flux quanta $(n_{01}, n_{23}) = (1, \pm 1)$ ($\Phi_{ab} = 2\pi n_{ab} / L^2$), the universal-cover linear gauge potential $A_1(u) = \Phi_{01} u_0$, $A_3(u) = \Phi_{23} u_2$ integrates exactly along every primitive-basis step $\Delta c \in \{-1,0,+1\}^4$ (covering both the $4$ axial hops of $\mathbb{Z}^4$ and all $12$ positive root hops of $D_4$ with zero boundary seams) to
+  \begin{equation}\label{eq:u1-toron-phase}
+    \theta(c \to c + \Delta c) = \Phi_{01}\Big(c_0 + \tfrac{1}{2}\Delta c_0\Big)\Delta c_1 + \Phi_{23}\Big(c_2 + \tfrac{1}{2}\Delta c_2\Big)\Delta c_3 - \Phi_{01} L w_0 c'_1 - \Phi_{23} L w_2 c'_3,
+  \end{equation}
+  where $c + \Delta c = c' + L w$ with $c' \in \{0,\dots,L-1\}^4$ and $w \in \mathbb{Z}^4$. Embedding into $\SU(5)$ via
+  \begin{equation}\label{eq:su5-toron}
+    U_\mu(x) = \diag\!\Big(e^{i(\theta^{(01)}_\mu + \theta^{(23)}_\mu)},\; e^{-i\theta^{(01)}_\mu},\; e^{-i\theta^{(23)}_\mu},\; 1,\; 1\Big) \in \SU(5)
+  \end{equation}
+  satisfies $\det U_\mu(x) = 1$ identically with periodic boundary conditions on $T^4$, carrying exact instanton charge $Q = \pm 1$ on $\bar{5}$ (from component $0$ alone) and $3Q = \pm 3$ on $10 = \wedge^2(5)$ (from pairs $(0,3)$, $(0,4)$, and $(1,2)$) across every lattice size $L = 2, 3, 4$. Because the primitive $D_4$ basis matrix $B$ has $\det B = -2 < 0$, selecting $n_{23} = -\mathrm{sgn}(Q)$ on $D_4$ and $n_{23} = +\mathrm{sgn}(Q)$ on $\mathbb{Z}^4$ aligns both orientations to exact $Q = \pm 1$.
+  \item \textbf{Smooth Quaternionic $\mathrm{S}^4$-Hopf $\SU(2) \subset \SU(5)$ BPST-Like Instanton ($L = 3, 4$):} We map torus angles $\phi_\mu = 2\pi c_\mu / L$ smoothly to unit vectors $n(x) \in \mathrm{S}^4 \subset \mathbb{R}^5$ via $v = (\sin p_0, \sin p_1, \sin p_2, \pm \sin p_3, -m_{\mathrm{inst}} + w(p))$, normalized to $\|n\| = 1$, and form the $\SU(2)$ Hopf parallel transporter
+  \begin{equation}\label{eq:s4-hopf}
+    U_{\SU(2)}(x \to y) = \frac{(1 + n_4(x))(1 + n_4(y)) I_2 + q(x) q(y)^\dagger}{\sqrt{\det\!\big((1 + n_4(x))(1 + n_4(y)) I_2 + q(x) q(y)^\dagger\big)}} \in \SU(2),
+  \end{equation}
+  where $q(x) = n_0(x) I_2 - i \sum_{k=1}^{3} n_k(x) \sigma_k$~\cite{BPST1975}. On $L = 2$, any link obeying $U(y \to x) = U(x \to y)^\dagger$ cancels the $\gamma_\mu$ kinetic term identically because $x + e_\mu \equiv x - e_\mu \pmod{2}$, explaining why $L = 3$ is the minimal periodic torus supporting smooth $\mathrm{S}^4$-Hopf instantons. Furthermore, on even $L = 4$, the pairwise cosine function $w_{\mathrm{pair}}(p) = 2 - \frac{1}{3}\sum_{i<j}\cos p_i \cos p_j$ is even under $p \mapsto p + (\pi,\pi,\pi,\pi)$ and double-wraps into $Q = \pm 2$, whereas the unique-pole stereographic function $w(p) = \sum_{\mu=0}^{3}(1 - \cos p_\mu)$ yields an isolated $Q = \pm 1$ instanton on both $\mathbb{Z}^4$ and $D_4$ at $L = 4$ with wide spectral gap $\min|\lambda(H_W)| \ge 0.197$.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Live verification of exact geometric clover charge $Q_{\mathrm{geo}}$, Hermitian Wilson spectral gap $\min|\lambda(H_W)|$, Ginsparg-Wilson Frobenius residual $\|\gamma_5 D_{\mathrm{ov}} + D_{\mathrm{ov}}\gamma_5 - D_{\mathrm{ov}}\gamma_5 D_{\mathrm{ov}}\|_F$ (directly evaluated for all $L \le 3$ sectors via Higham-scaled Newton-Schulz), chiral projector rank $\mathrm{rank}(\hat{P}_+)$, and exact integer overlap index $\ind(D_{\mathrm{ov}}) = Q \in \{+1, -1\}$ across all $20$ sectors on $\mathbb{Z}^4$ and $D_4$ up to matrix dimension $2048$.}
+\label{tab:instanton-index}
+\footnotesize
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+Background & Lattice & $L$ & $\dim(H_W)$ & $Q_{\mathrm{target}}$ & $Q_{\mathrm{geo}}$ & $\ind(D_{\mathrm{ov}})$ & $\mathrm{rank}(\hat{P}_+)$ & $\min|\lambda(H_W)|$ (GW res.) \\
+\midrule
+$\SU(5)$ Toron & $\mathbb{Z}^4$ & $2$ & $64$   & $+1 / -1$ & $+1.0000 / -1.0000$ & $+1 / -1$ & $33 / 31$     & $0.2284$ ($7.9 \times 10^{-15}$) \\
+$\SU(5)$ Toron & $D_4$          & $2$ & $64$   & $+1 / -1$ & $+1.0000 / -1.0000$ & $+1 / -1$ & $33 / 31$     & $0.0717$ ($5.9 \times 10^{-15}$) \\
+$\SU(5)$ Toron & $\mathbb{Z}^4$ & $3$ & $324$  & $+1 / -1$ & $+1.0000 / -1.0000$ & $+1 / -1$ & $163 / 161$   & $0.6307$ ($4.2 \times 10^{-14}$) \\
+$\SU(5)$ Toron & $D_4$          & $3$ & $324$  & $+1 / -1$ & $+1.0000 / -1.0000$ & $+1 / -1$ & $163 / 161$   & $0.5024$ ($3.8 \times 10^{-14}$) \\
+$\SU(5)$ Toron & $\mathbb{Z}^4$ & $4$ & $1024$ & $+1 / -1$ & $+1.0000 / -1.0000$ & $+1 / -1$ & $513 / 511$   & $0.6849$ (exact spectrum) \\
+$\SU(5)$ Toron & $D_4$          & $4$ & $1024$ & $+1 / -1$ & $+1.0000 / -1.0000$ & $+1 / -1$ & $513 / 511$   & $0.7015$ (exact spectrum) \\
+\midrule
+BPST $\mathrm{S}^4$-Hopf & $\mathbb{Z}^4$ & $3$ & $648$  & $+1 / -1$ & $+0.0270 / -0.0270$ & $+1 / -1$ & $325 / 323$   & $0.1432$ ($7.4 \times 10^{-14}$) \\
+BPST $\mathrm{S}^4$-Hopf & $D_4$          & $3$ & $648$  & $+1 / -1$ & $+0.0256 / -0.0256$ & $+1 / -1$ & $325 / 323$   & $0.0182$ ($7.4 \times 10^{-14}$) \\
+BPST $\mathrm{S}^4$-Hopf & $\mathbb{Z}^4$ & $4$ & $2048$ & $+1 / -1$ & $+0.0013 / -0.0013$ & $+1 / -1$ & $1025 / 1023$ & $0.3043$ (exact spectrum) \\
+BPST $\mathrm{S}^4$-Hopf & $D_4$          & $4$ & $2048$ & $+1 / -1$ & $+0.0013 / -0.0013$ & $+1 / -1$ & $1025 / 1023$ & $0.1973$ (exact spectrum) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:instanton-index} documents exact first-principles verification across all $20$ topologically charged configurations. On every toron background across $L = 2, 3, 4$, the logarithmic clover charge reproduces $Q_{\mathrm{geo}} = \pm 1.0000$ to $14$ decimal digits, matching the exact integer overlap index $\ind(D_{\mathrm{ov}}) = \pm 1$. On every $\mathrm{S}^4$-Hopf BPST instanton across $L = 3, 4$, the uncooled clover charge captures the correct topological sign while remaining suppressed by short-distance ultraviolet fluctuations on coarse lattices, whereas the Neuberger overlap index $\ind(D_{\mathrm{ov}}) = \pm 1$ and projector rank $\mathrm{rank}(\hat{P}_+) = \frac{1}{2}\dim(H_W) \pm 1$ remain strictly quantized to exact integer precision up to matrix dimension $2048$, with Ginsparg-Wilson residuals bounded above by $7.37 \times 10^{-14}$.

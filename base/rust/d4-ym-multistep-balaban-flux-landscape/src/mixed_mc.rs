@@ -71,14 +71,20 @@ impl Su2 {
         }
     }
 
-    /// Small symmetric SU(2) Metropolis perturbation around identity with half-angle scale `eps`.
+    /// Small symmetric SU(2) Metropolis perturbation around identity with half-angle scale `eps`,
+    /// using unit-ball rejection for exact SO(3)-isotropic proposal axes.
     fn random_small(rng: &mut ChaCha8Rng, eps: f64) -> Self {
-        let u1: f64 = rng.gen_range(-1.0..1.0);
-        let u2: f64 = rng.gen_range(-1.0..1.0);
-        let u3: f64 = rng.gen_range(-1.0..1.0);
-        let n3 = (u1 * u1 + u2 * u2 + u3 * u3).sqrt().max(1e-15);
+        let (u1, u2, u3, inv) = loop {
+            let x1: f64 = rng.gen_range(-1.0..1.0);
+            let x2: f64 = rng.gen_range(-1.0..1.0);
+            let x3: f64 = rng.gen_range(-1.0..1.0);
+            let r2 = x1 * x1 + x2 * x2 + x3 * x3;
+            if r2 > 1e-12 && r2 <= 1.0 {
+                break (x1, x2, x3, 1.0 / r2.sqrt());
+            }
+        };
         let theta: f64 = rng.gen_range(0.0..eps);
-        let s = theta.sin() / n3;
+        let s = theta.sin() * inv;
         Self([theta.cos(), u1 * s, u2 * s, u3 * s]).normalize()
     }
 }
@@ -556,6 +562,7 @@ pub struct MonteCarloPoint {
     pub plaquette_stderr: f64,
     pub avg_plaquette_adj: f64,
     pub specific_heat_cv: f64,
+    pub specific_heat_stderr: f64,
     pub w_1x1: f64,
     pub w_1x2: f64,
     pub w_2x2: f64,
@@ -568,8 +575,11 @@ pub struct CrossoverPeakSummary {
     pub beta_a: f64,
     pub peak_beta_f: f64,
     pub peak_specific_heat_cv: f64,
+    pub peak_specific_heat_stderr: f64,
     pub peak_plaquette_fund: f64,
+    pub peak_plaquette_stderr: f64,
     pub relative_cv_peak_vs_pure_fund: f64,
+    pub cv_diff_z_score_vs_pure_fund: f64,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -582,6 +592,7 @@ pub struct MixedActionMcAudit {
     pub orbit1_zero_crossing_verified: bool,
     pub thermalization_sweeps: usize,
     pub measurement_sweeps: usize,
+    pub jackknife_blocks: usize,
     pub rng_seed: u64,
     pub character_positivity_rows: Vec<MixedCharacterRow>,
     pub mc_points: Vec<MonteCarloPoint>,
@@ -686,20 +697,22 @@ pub fn run_mixed_action_mc_audit(smoke: bool) -> MixedActionMcAudit {
 
     let rng_seed: u64 = 0xD450_2026_0001;
     let therm = if smoke { 24 } else { 80 };
-    let meas = if smoke { 36 } else { 140 };
+    let meas = if smoke { 48 } else { 480 };
+    let n_blocks = if smoke { 8 } else { 16 };
+    let block_size = meas / n_blocks;
     let beta_as = [-0.3_f64, 0.0_f64, 0.3_f64];
     let beta_fs: Vec<f64> = if smoke {
         vec![0.5, 0.9, 1.3, 1.7, 2.1, 2.5]
     } else {
         vec![
-            0.5, 0.7, 0.9, 1.05, 1.15, 1.25, 1.35, 1.45, 1.55, 1.7, 1.9, 2.1, 2.3, 2.5,
+            0.5, 0.7, 0.9, 1.05, 1.15, 1.25, 1.35, 1.45, 1.55, 1.7, 2.0, 2.5,
         ]
     };
 
     let mut mc_points = Vec::new();
     for (ba_idx, &ba) in beta_as.iter().enumerate() {
         let mut rng = ChaCha8Rng::seed_from_u64(rng_seed + (ba_idx as u64) * 1000);
-        // Warm-start continuation along increasing beta_F from cold/hot mix for clean convergence
+        // Warm-start continuation along increasing beta_F from Haar-random initial configuration
         let mut links: Vec<Su2> = (0..torus.n_links)
             .map(|_| Su2::random_haar(&mut rng))
             .collect();
@@ -721,7 +734,7 @@ pub fn run_mixed_action_mc_audit(smoke: bool) -> MixedActionMcAudit {
                 pf_vals.push(pf);
                 pa_vals.push(pa);
                 s_vals.push(s_tot);
-                if step % 4 == 0 {
+                if step % 8 == 0 {
                     w11_sum += torus.measure_rhombus_wilson(&links, 1, 1);
                     w12_sum += torus.measure_rhombus_wilson(&links, 1, 2);
                     w22_sum += torus.measure_rhombus_wilson(&links, 2, 2);
@@ -730,20 +743,60 @@ pub fn run_mixed_action_mc_audit(smoke: bool) -> MixedActionMcAudit {
             }
 
             let m = meas as f64;
+            let n_tri = torus.triangles.len() as f64;
             let mean_pf = pf_vals.iter().sum::<f64>() / m;
             let mean_pa = pa_vals.iter().sum::<f64>() / m;
             let mean_s = s_vals.iter().sum::<f64>() / m;
-            let var_pf = pf_vals
-                .iter()
-                .map(|&v| (v - mean_pf) * (v - mean_pf))
-                .sum::<f64>()
-                / (m - 1.0);
             let var_s = s_vals
                 .iter()
                 .map(|&v| (v - mean_s) * (v - mean_s))
                 .sum::<f64>()
                 / (m - 1.0);
-            let cv = var_s / (torus.triangles.len() as f64);
+            let cv = var_s / n_tri;
+
+            // Blocked jackknife (leave-one-block-out across `n_blocks` contiguous blocks of size `block_size`)
+            // accounts for Markov-chain autocorrelation for both <P_F> and C_V = Var(S) / N_Delta.
+            let mut blk_sum_pf = vec![0.0_f64; n_blocks];
+            let mut blk_sum_s = vec![0.0_f64; n_blocks];
+            let mut blk_sum_s2 = vec![0.0_f64; n_blocks];
+            for b in 0..n_blocks {
+                let start = b * block_size;
+                let end = start + block_size;
+                for idx in start..end {
+                    blk_sum_pf[b] += pf_vals[idx];
+                    blk_sum_s[b] += s_vals[idx];
+                    blk_sum_s2[b] += s_vals[idx] * s_vals[idx];
+                }
+            }
+            let tot_pf: f64 = blk_sum_pf.iter().sum();
+            let tot_s: f64 = blk_sum_s.iter().sum();
+            let tot_s2: f64 = blk_sum_s2.iter().sum();
+            let m_loo = (meas - block_size) as f64;
+            let mut jk_pf = Vec::with_capacity(n_blocks);
+            let mut jk_cv = Vec::with_capacity(n_blocks);
+            for b in 0..n_blocks {
+                let pf_loo = (tot_pf - blk_sum_pf[b]) / m_loo;
+                let s_loo = (tot_s - blk_sum_s[b]) / m_loo;
+                let s2_loo = (tot_s2 - blk_sum_s2[b]) / m_loo;
+                let var_s_loo = ((s2_loo - s_loo * s_loo) * m_loo / (m_loo - 1.0)).max(0.0);
+                jk_pf.push(pf_loo);
+                jk_cv.push(var_s_loo / n_tri);
+            }
+            let nb = n_blocks as f64;
+            let jk_pf_mean = jk_pf.iter().sum::<f64>() / nb;
+            let jk_cv_mean = jk_cv.iter().sum::<f64>() / nb;
+            let pf_se = (((nb - 1.0) / nb)
+                * jk_pf
+                    .iter()
+                    .map(|&v| (v - jk_pf_mean) * (v - jk_pf_mean))
+                    .sum::<f64>())
+            .sqrt();
+            let cv_se = (((nb - 1.0) / nb)
+                * jk_cv
+                    .iter()
+                    .map(|&v| (v - jk_cv_mean) * (v - jk_cv_mean))
+                    .sum::<f64>())
+            .sqrt();
 
             let wc = w_count.max(1) as f64;
             let w11 = w11_sum / wc;
@@ -765,9 +818,10 @@ pub fn run_mixed_action_mc_audit(smoke: bool) -> MixedActionMcAudit {
                 beta_f: bf,
                 beta_a: ba,
                 avg_plaquette_fund: mean_pf,
-                plaquette_stderr: (var_pf / m).sqrt(),
+                plaquette_stderr: pf_se,
                 avg_plaquette_adj: mean_pa,
                 specific_heat_cv: cv,
+                specific_heat_stderr: cv_se,
                 w_1x1: w11,
                 w_1x2: w12,
                 w_2x2: w22,
@@ -784,22 +838,41 @@ pub fn run_mixed_action_mc_audit(smoke: bool) -> MixedActionMcAudit {
             .filter(|p| (p.beta_a - ba).abs() < 1e-12)
             .max_by(|a, b| a.specific_heat_cv.total_cmp(&b.specific_heat_cv))
             .expect("non-empty beta_F sweep");
-        raw_peaks.push((ba, best.beta_f, best.specific_heat_cv, best.avg_plaquette_fund));
+        raw_peaks.push((
+            ba,
+            best.beta_f,
+            best.specific_heat_cv,
+            best.specific_heat_stderr,
+            best.avg_plaquette_fund,
+            best.plaquette_stderr,
+        ));
     }
-    let pure_fund_cv = raw_peaks
+    let pure_fund = raw_peaks
         .iter()
         .find(|p| p.0.abs() < 1e-12)
-        .expect("ba=0 present")
-        .2;
+        .expect("ba=0 present");
+    let pure_fund_cv = pure_fund.2;
+    let pure_fund_cv_se = pure_fund.3;
 
     let peak_summaries: Vec<CrossoverPeakSummary> = raw_peaks
         .iter()
-        .map(|&(ba, pbf, pcv, ppf)| CrossoverPeakSummary {
-            beta_a: ba,
-            peak_beta_f: pbf,
-            peak_specific_heat_cv: pcv,
-            peak_plaquette_fund: ppf,
-            relative_cv_peak_vs_pure_fund: pcv / pure_fund_cv,
+        .map(|&(ba, pbf, pcv, pcv_se, ppf, ppf_se)| {
+            let denom = (pcv_se * pcv_se + pure_fund_cv_se * pure_fund_cv_se).sqrt();
+            let z = if ba.abs() < 1e-12 || denom <= 1e-15 {
+                0.0
+            } else {
+                (pcv - pure_fund_cv) / denom
+            };
+            CrossoverPeakSummary {
+                beta_a: ba,
+                peak_beta_f: pbf,
+                peak_specific_heat_cv: pcv,
+                peak_specific_heat_stderr: pcv_se,
+                peak_plaquette_fund: ppf,
+                peak_plaquette_stderr: ppf_se,
+                relative_cv_peak_vs_pure_fund: pcv / pure_fund_cv,
+                cv_diff_z_score_vs_pure_fund: z,
+            }
         })
         .collect();
 
@@ -823,6 +896,7 @@ pub fn run_mixed_action_mc_audit(smoke: bool) -> MixedActionMcAudit {
         orbit1_zero_crossing_verified,
         thermalization_sweeps: therm,
         measurement_sweeps: meas,
+        jackknife_blocks: n_blocks,
         rng_seed,
         character_positivity_rows,
         mc_points,
