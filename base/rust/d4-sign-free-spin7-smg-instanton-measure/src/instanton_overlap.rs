@@ -719,9 +719,9 @@ fn run_toron_q1_loop_on_torus(
     // Smooth periodic physical 1-form perturbations in the Cartan of SU(5) (traceless!):
     //   a(s) = ay(s) * (-3, -3, 2, 2, 2)/3 + bc(s) * (1, -1, 0, 0, 0) + bd(s) * (0, 0, 1, -1, 0)
     // All 5 fundamental components have distinct gauge potentials summing to 0 identically!
-    let eps_y = 0.08f64;
-    let eps_b = 0.09f64;
-    let eps_d = 0.07f64;
+    let eps_y = 0.032f64;
+    let eps_b = 0.036f64;
+    let eps_d = 0.028f64;
 
     let cartan_phases = |x: usize, dth: [f64; 4], s: f64| -> [f64; 5] {
         let th = [
@@ -863,12 +863,11 @@ fn run_bpst_q1_loop_on_torus(
 ) -> LuscherLoopDefectRow {
     let l_f = torus.l_side as f64;
     let base_shifts = [0.37, 0.53, 0.71, 0.89];
-    let eps_y = 0.035f64;
-    let eps_c = 0.030f64;
-    let eps_inst_m = 0.05f64;
-    let eps_inst_shift = 0.06f64;
+    let eps_y = 0.014f64;
+    let eps_inst_m = 0.020f64;
+    let eps_inst_shift = 0.025f64;
 
-    let gauge_angles = |x: usize, dth: [f64; 4], s: f64| -> (f64, f64) {
+    let gauge_ay = |x: usize, dth: [f64; 4], s: f64| -> f64 {
         let th = [
             2.0 * PI * (torus.basis_coords[x][0] as f64) / l_f,
             2.0 * PI * (torus.basis_coords[x][1] as f64) / l_f,
@@ -878,15 +877,11 @@ fn run_bpst_q1_loop_on_torus(
         let ang_s = 2.0 * PI * s;
         let cs = ang_s.cos();
         let sn = ang_s.sin();
-        let ay = eps_y
+        eps_y
             * (cs * (th[1] + 0.5 * dth[1]).sin() * dth[0]
                 + sn * (th[2] + 0.5 * dth[2]).cos() * dth[3]
                 + 0.35 * cs * dth[1]
-                + 0.35 * sn * dth[2]);
-        let bc = eps_c
-            * (sn * (th[0] + 0.5 * dth[0]).cos() * dth[1]
-                - cs * (th[3] + 0.5 * dth[3]).sin() * dth[2]);
-        (ay, bc)
+                + 0.35 * sn * dth[2])
     };
 
     let mut s4_loop = Vec::with_capacity(n_steps);
@@ -916,7 +911,7 @@ fn run_bpst_q1_loop_on_torus(
         s4_loop.push(n_vec);
     }
 
-    let eval_u2_block = |q_y: f64, q_c: f64| -> (i32, f64, f64) {
+    let eval_u2_block = |q_y: f64| -> (i32, f64, f64) {
         let dim = torus.n_sites * 8;
         let mut bases = Vec::with_capacity(n_steps);
         let mut ind_ref = 0i32;
@@ -925,8 +920,8 @@ fn run_bpst_q1_loop_on_torus(
             let s = (k as f64) / (n_steps as f64);
             let n_vec = &s4_loop[k];
             let hw = build_hw_matrix(torus, 2, 1.0, m_bare, |x, y, _h, _r, _dc, dth| {
-                let (ay, bc) = gauge_angles(x, dth, s);
-                let ph = Complex64::from_polar(1.0, q_y * ay + q_c * bc);
+                let ay = gauge_ay(x, dth, s);
+                let ph = Complex64::from_polar(1.0, q_y * ay);
                 let u2 = s4_hopf_su2_link(n_vec[x], n_vec[y]);
                 vec![u2[0] * ph, u2[1] * ph, u2[2] * ph, u2[3] * ph]
             });
@@ -943,7 +938,7 @@ fn run_bpst_q1_loop_on_torus(
         (ind_ref, phi, min_blk)
     };
 
-    let eval_u1_block = |q_y: f64, q_c: f64| -> (i32, f64, f64) {
+    let eval_u1_block = |q_y: f64| -> (i32, f64, f64) {
         let dim = torus.n_sites * 4;
         let mut bases = Vec::with_capacity(n_steps);
         let mut ind_ref = 0i32;
@@ -951,8 +946,8 @@ fn run_bpst_q1_loop_on_torus(
         for k in 0..n_steps {
             let s = (k as f64) / (n_steps as f64);
             let hw = build_hw_matrix(torus, 1, 1.0, m_bare, |x, _y, _h, _r, _dc, dth| {
-                let (ay, bc) = gauge_angles(x, dth, s);
-                let ph = Complex64::from_polar(1.0, q_y * ay + q_c * bc);
+                let ay = gauge_ay(x, dth, s);
+                let ph = Complex64::from_polar(1.0, q_y * ay);
                 vec![ph]
             });
             let (ind, min_a, basis) = negative_eigenvector_basis(dim, &hw);
@@ -968,24 +963,21 @@ fn run_bpst_q1_loop_on_torus(
         (ind_ref, phi, min_blk)
     };
 
-    let (i1, p1, m1) = eval_u2_block(3.0, 0.0);
-    let (i2, p2, m2) = eval_u1_block(-2.0, -1.0);
-    let (i3, p3, m3) = eval_u1_block(-2.0, 1.0);
-    let (i4, p4, m4) = eval_u1_block(-2.0, 0.0);
-    let ind_5bar = i1 + i2 + i3 + i4;
-    let phi_5bar = wrap_pi(p1 + p2 + p3 + p4);
+    // Exact S(U(2) x U(1)_Y) subset SU(5) block multiplicities:
+    // 5bar = 1 * U(2)_{+3} + 3 * U(1)_{-2}
+    // 10   = 3 * U(2)_{-1} + 1 * U(1)_{-6} + 3 * U(1)_{+4}
+    let (i_5b_u2, p_5b_u2, m1) = eval_u2_block(3.0);
+    let (i_5b_u1, p_5b_u1, m2) = eval_u1_block(-2.0);
+    let ind_5bar = i_5b_u2 + 3 * i_5b_u1;
+    let phi_5bar = wrap_pi(p_5b_u2 + 3.0 * p_5b_u1);
 
-    let (j1, q1, m5) = eval_u2_block(-1.0, 1.0);
-    let (j2, q2, m6) = eval_u2_block(-1.0, -1.0);
-    let (j3, q3, m7) = eval_u2_block(-1.0, 0.0);
-    let (j4, q4, m8) = eval_u1_block(-6.0, 0.0);
-    let (j5, q5, m9) = eval_u1_block(4.0, 0.0);
-    let (j6, q6, m10) = eval_u1_block(4.0, 1.0);
-    let (j7, q7, m11) = eval_u1_block(4.0, -1.0);
-    let ind_10 = j1 + j2 + j3 + j4 + j5 + j6 + j7;
-    let phi_10 = wrap_pi(q1 + q2 + q3 + q4 + q5 + q6 + q7);
+    let (i_10_u2, p_10_u2, m3) = eval_u2_block(-1.0);
+    let (i_10_u1s, p_10_u1s, m4) = eval_u1_block(-6.0);
+    let (i_10_u1c, p_10_u1c, m5) = eval_u1_block(4.0);
+    let ind_10 = 3 * i_10_u2 + i_10_u1s + 3 * i_10_u1c;
+    let phi_10 = wrap_pi(3.0 * p_10_u2 + p_10_u1s + 3.0 * p_10_u1c);
 
-    let min_all = [m1, m2, m3, m4, m5, m6, m7, m8, m9, m10, m11]
+    let min_all = [m1, m2, m3, m4, m5]
         .into_iter()
         .fold(f64::INFINITY, f64::min);
     let delta_phi = wrap_pi(phi_10 + phi_5bar);
@@ -1026,8 +1018,8 @@ fn run_nonabelian_su5_l2_crosscheck(
     let l_f = 2.0f64;
     let n01 = 1i32;
     let n23 = if is_d4 { -1i32 } else { 1i32 };
-    let eps_y = 0.08f64;
-    let eps_off = 0.08f64;
+    let eps_y = 0.032f64;
+    let eps_off = 0.045f64;
 
     let pairs: [(usize, usize); 10] = [
         (0, 1),

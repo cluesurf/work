@@ -43,8 +43,8 @@ Yang-Mills renormalization and cusped `{3,4,3,4}` hyperbolic quotient flux lands
    orbifold Euler characteristic `1/1152`, ideal 24-cell `χ(C_24) = 1`, and `Vol(M^4) = (4π^2/3) N`.
 5. `thm_ymfl_bousso_polchinski_cusp_flux_spacing_and_cusp_rank`: exact `2m`-ball Bernoulli shell
    lower bound, Bousso-Polchinski grid spacing `ΔΛ_BP`, cusp-rank optimum `m < π R^2 / q^2`, and
-   certified `ΔΛ_BP < 10^{-120}` thresholds (`J = 148` at `q = 0.05`, `J = 380` at `q = 0.10`) vs
-   `ΔΛ_BP > 10^{-63}` at `J = 100, q = 0.10`.
+   certified `ΔΛ_BP < 10^{-120}` thresholds (`J = 144` at `q = 0.05`, `J = 342` at `q = 0.10`) vs
+   `ΔΛ_BP > 10^{-64}` at `J = 100, q = 0.10`.
 6. `thm_ymfl_uv_coupling_and_radion_hierarchy_audit`: exact `{3,4,3,4}` opposite-facet step
    multiplier `λ = 3 + 2√2`, certified brackets on `λ^{-D}` (`D = 13, 18, 21, 26`), and exact
    1-loop `Spin(10)` UV-shift sensitivity proving `Δα_em^{-1} = (8/3) Δα_GUT^{-1}` and negative
@@ -689,78 +689,12 @@ private theorem bernoulli_real_pow (u : ℝ) (hu : 0 ≤ u) (m : ℕ) :
     push_cast
     nlinarith
 
-private theorem fact_block_le (a n : ℕ) :
-    Nat.factorial (a + n) ≤ (a + n) ^ n * Nat.factorial a := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [show a + (n + 1) = (a + n) + 1 by omega, Nat.factorial_succ]
-    have h1 : (a + n) ^ n ≤ (a + n + 1) ^ n := Nat.pow_le_pow_left (by omega) n
-    have h2 : Nat.factorial (a + n) ≤ (a + n + 1) ^ n * Nat.factorial a :=
-      le_trans ih (Nat.mul_le_mul_right _ h1)
-    have h3 : (a + n + 1) * Nat.factorial (a + n) ≤
-        (a + n + 1) * ((a + n + 1) ^ n * Nat.factorial a) :=
-      Nat.mul_le_mul_left _ h2
-    calc
-      (a + n + 1) * Nat.factorial (a + n)
-          ≤ (a + n + 1) * ((a + n + 1) ^ n * Nat.factorial a) := h3
-      _ = (a + n + 1) ^ (n + 1) * Nat.factorial a := by
-          rw [pow_succ']
-          ring
-
-private theorem fact_75_le_coarse :
-    Nat.factorial 75 ≤
-      15 ^ 15 * 30 ^ 15 * 45 ^ 15 * 60 ^ 15 * 75 ^ 15 := by
-  have h1 := fact_block_le 0 15
-  have h2 := fact_block_le 15 15
-  have h3 := fact_block_le 30 15
-  have h4 := fact_block_le 45 15
-  have h5 := fact_block_le 60 15
-  simp only [Nat.zero_add, Nat.factorial_zero, mul_one] at h1
-  have b2 : Nat.factorial 30 ≤ 30 ^ 15 * 15 ^ 15 := le_trans h2 (Nat.mul_le_mul_left _ h1)
-  have b3 : Nat.factorial 45 ≤ 45 ^ 15 * (30 ^ 15 * 15 ^ 15) := le_trans h3 (Nat.mul_le_mul_left _ b2)
-  have b4 : Nat.factorial 60 ≤ 60 ^ 15 * (45 ^ 15 * (30 ^ 15 * 15 ^ 15)) := le_trans h4 (Nat.mul_le_mul_left _ b3)
-  have b5 : Nat.factorial 75 ≤ 75 ^ 15 * (60 ^ 15 * (45 ^ 15 * (30 ^ 15 * 15 ^ 15))) := le_trans h5 (Nat.mul_le_mul_left _ b4)
-  calc
-    Nat.factorial 75 ≤ 75 ^ 15 * (60 ^ 15 * (45 ^ 15 * (30 ^ 15 * 15 ^ 15))) := b5
-    _ = 15 ^ 15 * 30 ^ 15 * 45 ^ 15 * 60 ^ 15 * 75 ^ 15 := by ring
-
-private theorem fact_249_le_coarse :
-    Nat.factorial 249 ≤
-      25 ^ 25 * 50 ^ 25 * 75 ^ 25 * 100 ^ 25 * 125 ^ 25 *
-      150 ^ 25 * 175 ^ 25 * 200 ^ 25 * 225 ^ 25 * 249 ^ 24 := by
-  have h1 := fact_block_le 0 25
-  have h2 := fact_block_le 25 25
-  have h3 := fact_block_le 50 25
-  have h4 := fact_block_le 75 25
-  have h5 := fact_block_le 100 25
-  have h6 := fact_block_le 125 25
-  have h7 := fact_block_le 150 25
-  have h8 := fact_block_le 175 25
-  have h9 := fact_block_le 200 25
-  have h10 := fact_block_le 225 24
-  simp only [Nat.zero_add, Nat.factorial_zero, mul_one] at h1
-  have b2 : Nat.factorial 50 ≤ 50 ^ 25 * 25 ^ 25 := le_trans h2 (Nat.mul_le_mul_left _ h1)
-  have b3 : Nat.factorial 75 ≤ 75 ^ 25 * (50 ^ 25 * 25 ^ 25) := le_trans h3 (Nat.mul_le_mul_left _ b2)
-  have b4 : Nat.factorial 100 ≤ 100 ^ 25 * (75 ^ 25 * (50 ^ 25 * 25 ^ 25)) := le_trans h4 (Nat.mul_le_mul_left _ b3)
-  have b5 : Nat.factorial 125 ≤ 125 ^ 25 * (100 ^ 25 * (75 ^ 25 * (50 ^ 25 * 25 ^ 25))) := le_trans h5 (Nat.mul_le_mul_left _ b4)
-  have b6 : Nat.factorial 150 ≤ 150 ^ 25 * (125 ^ 25 * (100 ^ 25 * (75 ^ 25 * (50 ^ 25 * 25 ^ 25)))) := le_trans h6 (Nat.mul_le_mul_left _ b5)
-  have b7 : Nat.factorial 175 ≤ 175 ^ 25 * (150 ^ 25 * (125 ^ 25 * (100 ^ 25 * (75 ^ 25 * (50 ^ 25 * 25 ^ 25))))) := le_trans h7 (Nat.mul_le_mul_left _ b6)
-  have b8 : Nat.factorial 200 ≤ 200 ^ 25 * (175 ^ 25 * (150 ^ 25 * (125 ^ 25 * (100 ^ 25 * (75 ^ 25 * (50 ^ 25 * 25 ^ 25)))))) := le_trans h8 (Nat.mul_le_mul_left _ b7)
-  have b9 : Nat.factorial 225 ≤ 225 ^ 25 * (200 ^ 25 * (175 ^ 25 * (150 ^ 25 * (125 ^ 25 * (100 ^ 25 * (75 ^ 25 * (50 ^ 25 * 25 ^ 25))))))) := le_trans h9 (Nat.mul_le_mul_left _ b8)
-  have b10 : Nat.factorial 249 ≤ 249 ^ 24 * (225 ^ 25 * (200 ^ 25 * (175 ^ 25 * (150 ^ 25 * (125 ^ 25 * (100 ^ 25 * (75 ^ 25 * (50 ^ 25 * 25 ^ 25)))))))) := le_trans h10 (Nat.mul_le_mul_left _ b9)
-  calc
-    Nat.factorial 249 ≤ 249 ^ 24 * (225 ^ 25 * (200 ^ 25 * (175 ^ 25 * (150 ^ 25 * (125 ^ 25 * (100 ^ 25 * (75 ^ 25 * (50 ^ 25 * 25 ^ 25)))))))) := b10
-    _ = 25 ^ 25 * 50 ^ 25 * 75 ^ 25 * 100 ^ 25 * 125 ^ 25 *
-        150 ^ 25 * 175 ^ 25 * 200 ^ 25 * 225 ^ 25 * 249 ^ 24 := by ring
-
-private theorem nat_bp_q005_cert :
-    15 ^ 15 * 30 ^ 15 * 45 ^ 15 * 60 ^ 15 * 75 ^ 15 < 10 ^ 32 * 12 ^ 76 := by
+private theorem nat_bp_q005_j144_cert :
+    Nat.factorial 71 * 10 ^ 120 < 1256 ^ 72 := by
   decide
 
-private theorem nat_bp_q010_cert :
-    25 ^ 25 * 50 ^ 25 * 75 ^ 25 * 100 ^ 25 * 125 ^ 25 *
-      150 ^ 25 * 175 ^ 25 * 200 ^ 25 * 225 ^ 25 * 249 ^ 24 * 10 ^ 120 < 314 ^ 250 := by
+private theorem nat_bp_q010_j342_cert :
+    Nat.factorial 170 * 10 ^ 120 < 314 ^ 171 := by
   decide
 
 private theorem nat_bp_q010_j100_obstruction :
@@ -778,9 +712,9 @@ Scope: Proves four exact results for the discrete `J = 2m`-cusp flux landscape
    Bousso-Polchinski spacing `ΔΛ_BP(2m, R, q) = (R^2 / (m · Vol(B_{2m}(R)))) q^{2m}`.
 2. Exact cusp-rank step ratio and optimum criterion:
    `ΔΛ_BP(2(m+1), R, q) / ΔΛ_BP(2m, R, q) = m q^2 / (π R^2) < 1 ↔ m < π R^2 / q^2`.
-3. Certified `10^{-120}` spacing witnesses (at Planck radius `R = 1`):
-   - At `q = 1/20 = 0.05`, `J = 152` (`m = 76`): `bpSpacing 76 1 (1/20) < 10^{-120}`.
-   - At `q = 1/10 = 0.10`, `J = 500` (`m = 250`): `bpSpacing 250 1 (1/10) < 10^{-120}`.
+3. Certified sharp `10^{-120}` spacing witnesses (at Planck radius `R = 1`):
+   - At `q = 1/20 = 0.05`, `J = 144` (`m = 72`): `bpSpacing 72 1 (1/20) < 10^{-120}`.
+   - At `q = 1/10 = 0.10`, `J = 342` (`m = 171`): `bpSpacing 171 1 (1/10) < 10^{-120}`.
 4. Certified obstruction at insufficient cusp rank: at `q = 1/10 = 0.10`, `J = 100` (`m = 50`),
    `10^{-64} < bpSpacing 50 1 (1/10)` (proving `J = 100` is still more than 56 orders of magnitude
    too coarse for `q = 0.10`).
@@ -797,8 +731,8 @@ theorem thm_ymfl_bousso_polchinski_cusp_flux_spacing_and_cusp_rank :
     (∀ (m : ℕ) (R q : ℝ), 1 ≤ m → 0 < R → 0 < q →
       bpSpacing (m + 1) R q / bpSpacing m R q = ((m : ℝ) * q ^ 2) / (Real.pi * R ^ 2) ∧
       (bpSpacing (m + 1) R q < bpSpacing m R q ↔ (m : ℝ) < Real.pi * R ^ 2 / q ^ 2)) ∧
-    (bpSpacing 76 1 (1 / 20) < (1 / 10 : ℝ) ^ 120 ∧
-     bpSpacing 250 1 (1 / 10) < (1 / 10 : ℝ) ^ 120 ∧
+    (bpSpacing 72 1 (1 / 20) < (1 / 10 : ℝ) ^ 120 ∧
+     bpSpacing 171 1 (1 / 10) < (1 / 10 : ℝ) ^ 120 ∧
      (1 / 10 : ℝ) ^ 64 < bpSpacing 50 1 (1 / 10)) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro m R ΔΛ hm hR hΔ
@@ -914,72 +848,71 @@ theorem thm_ymfl_bousso_polchinski_cusp_flux_spacing_and_cusp_rank :
     rw [← div_lt_one hPos, hStep, div_lt_one (by positivity)]
     rw [lt_div_iff₀ (sq_pos_of_pos hq)]
   · refine ⟨?_, ?_, ?_⟩
-    · -- J = 152 (m = 76), q = 1/20: bpSpacing 76 1 (1/20) < (1/10)^120
+    · -- J = 144 (m = 72), q = 1/20: bpSpacing 72 1 (1/20) < (1/10)^120
       unfold bpSpacing
-      simp only [show (76 : ℕ) - 1 = 75 by decide, one_pow, mul_one]
-      have hpiLo : (3 : ℝ) < Real.pi := by linarith [Real.pi_gt_d4]
-      have hPiPow : (3 : ℝ) ^ 76 < Real.pi ^ 76 :=
+      simp only [show (72 : ℕ) - 1 = 71 by decide, one_pow, mul_one]
+      have hpiLo : (314 / 100 : ℝ) < Real.pi := by linarith [Real.pi_gt_d4]
+      have hPiPow : (314 / 100 : ℝ) ^ 72 < Real.pi ^ 72 :=
         pow_lt_pow_left₀ hpiLo (by norm_num) (by decide)
-      have hFactNat : Nat.factorial 75 < 10 ^ 32 * 12 ^ 76 :=
-        lt_of_le_of_lt fact_75_le_coarse nat_bp_q005_cert
-      have hFactR : (Nat.factorial 75 : ℝ) < (10 : ℝ) ^ 32 * (12 : ℝ) ^ 76 := by
-        exact_mod_cast hFactNat
-      have hPiPos : 0 < Real.pi ^ 76 := pow_pos Real.pi_pos 76
+      have hFactR : (Nat.factorial 71 : ℝ) * (10 : ℝ) ^ 120 < (1256 : ℝ) ^ 72 := by
+        exact_mod_cast nat_bp_q005_j144_cert
+      have hPiPos : 0 < Real.pi ^ 72 := pow_pos Real.pi_pos 72
       rw [div_lt_iff₀ hPiPos]
-      have hScale : ((10 : ℝ) ^ 32 * (12 : ℝ) ^ 76) * (1 / 20 : ℝ) ^ (2 * 76) =
-          (1 / 10 : ℝ) ^ 120 * (3 : ℝ) ^ 76 := by
-        have h12 : (12 : ℝ) ^ 76 = (3 : ℝ) ^ 76 * (4 : ℝ) ^ 76 := by rw [← mul_pow]; norm_num
-        have h20 : (1 / 20 : ℝ) ^ (2 * 76) = (1 / 4 : ℝ) ^ 76 * (1 / 10 : ℝ) ^ 152 := by
-          rw [show (2 * 76 : ℕ) = 152 by decide, show (1 / 20 : ℝ) = (1 / 2) * (1 / 10) by norm_num,
-            mul_pow, show (152 : ℕ) = 2 * 76 by decide, pow_mul]
-          norm_num
-        rw [h12, h20]
-        have h4 : (4 : ℝ) ^ 76 * (1 / 4 : ℝ) ^ 76 = 1 := by rw [← mul_pow]; norm_num
-        have h10 : (10 : ℝ) ^ 32 * (1 / 10 : ℝ) ^ 152 = (1 / 10 : ℝ) ^ 120 := by
-          rw [show (152 : ℕ) = 32 + 120 by decide, pow_add, ← mul_assoc, ← mul_pow]
-          norm_num
+      have hScalePos : (0 : ℝ) < (1 / 10 : ℝ) ^ 120 * (1 / 20 : ℝ) ^ 144 := by positivity
+      have hScaled := mul_lt_mul_of_pos_right hFactR hScalePos
+      have hLhsEq :
+          ((Nat.factorial 71 : ℝ) * (10 : ℝ) ^ 120) * ((1 / 10 : ℝ) ^ 120 * (1 / 20 : ℝ) ^ 144) =
+          (Nat.factorial 71 : ℝ) * (1 / 20 : ℝ) ^ (2 * 72) := by
+        have hCancel : (10 : ℝ) ^ 120 * (1 / 10 : ℝ) ^ 120 = 1 := by rw [← mul_pow]; norm_num
+        rw [show (2 * 72 : ℕ) = 144 by decide]
         calc
-          ((10 : ℝ) ^ 32 * ((3 : ℝ) ^ 76 * (4 : ℝ) ^ 76)) * ((1 / 4 : ℝ) ^ 76 * (1 / 10 : ℝ) ^ 152)
-              = ((10 : ℝ) ^ 32 * (1 / 10 : ℝ) ^ 152) * ((4 : ℝ) ^ 76 * (1 / 4 : ℝ) ^ 76) * (3 : ℝ) ^ 76 := by ring
-          _ = (1 / 10 : ℝ) ^ 120 * (3 : ℝ) ^ 76 := by rw [h10, h4, mul_one]
-      have h1 : (Nat.factorial 75 : ℝ) * (1 / 20 : ℝ) ^ (2 * 76) < (1 / 10 : ℝ) ^ 120 * (3 : ℝ) ^ 76 := by
-        rw [← hScale]
-        exact mul_lt_mul_of_pos_right hFactR (by positivity)
-      have h2 : (1 / 10 : ℝ) ^ 120 * (3 : ℝ) ^ 76 < (1 / 10 : ℝ) ^ 120 * Real.pi ^ 76 :=
+          ((Nat.factorial 71 : ℝ) * (10 : ℝ) ^ 120) * ((1 / 10 : ℝ) ^ 120 * (1 / 20 : ℝ) ^ 144)
+              = (Nat.factorial 71 : ℝ) * ((10 : ℝ) ^ 120 * (1 / 10 : ℝ) ^ 120) * (1 / 20 : ℝ) ^ 144 := by ring
+          _ = (Nat.factorial 71 : ℝ) * (1 / 20 : ℝ) ^ 144 := by rw [hCancel, mul_one]
+      have hRhsEq :
+          (1256 : ℝ) ^ 72 * ((1 / 10 : ℝ) ^ 120 * (1 / 20 : ℝ) ^ 144) =
+          (1 / 10 : ℝ) ^ 120 * (314 / 100 : ℝ) ^ 72 := by
+        have h20 : (1 / 20 : ℝ) ^ 144 = (1 / 400 : ℝ) ^ 72 := by
+          rw [show (144 : ℕ) = 2 * 72 by decide, pow_mul]; norm_num
+        rw [h20]
+        calc
+          (1256 : ℝ) ^ 72 * ((1 / 10 : ℝ) ^ 120 * (1 / 400 : ℝ) ^ 72)
+              = (1 / 10 : ℝ) ^ 120 * ((1256 : ℝ) ^ 72 * (1 / 400 : ℝ) ^ 72) := by ring
+          _ = (1 / 10 : ℝ) ^ 120 * (314 / 100 : ℝ) ^ 72 := by rw [← mul_pow]; norm_num
+      rw [hLhsEq, hRhsEq] at hScaled
+      have h2 : (1 / 10 : ℝ) ^ 120 * (314 / 100 : ℝ) ^ 72 < (1 / 10 : ℝ) ^ 120 * Real.pi ^ 72 :=
         mul_lt_mul_of_pos_left hPiPow (by positivity)
       linarith
-    · -- J = 500 (m = 250), q = 1/10: bpSpacing 250 1 (1/10) < (1/10)^120
+    · -- J = 342 (m = 171), q = 1/10: bpSpacing 171 1 (1/10) < (1/10)^120
       unfold bpSpacing
-      simp only [show (250 : ℕ) - 1 = 249 by decide, one_pow, mul_one]
+      simp only [show (171 : ℕ) - 1 = 170 by decide, one_pow, mul_one]
       have hpiLo : (314 / 100 : ℝ) < Real.pi := by linarith [Real.pi_gt_d4]
-      have hPiPow : (314 / 100 : ℝ) ^ 250 < Real.pi ^ 250 :=
+      have hPiPow : (314 / 100 : ℝ) ^ 171 < Real.pi ^ 171 :=
         pow_lt_pow_left₀ hpiLo (by norm_num) (by decide)
-      have hFactNat : Nat.factorial 249 * 10 ^ 120 < 314 ^ 250 :=
-        lt_of_le_of_lt (Nat.mul_le_mul_right _ fact_249_le_coarse) nat_bp_q010_cert
-      have hFactR : (Nat.factorial 249 : ℝ) * (10 : ℝ) ^ 120 < (314 : ℝ) ^ 250 := by
-        exact_mod_cast hFactNat
-      have hPiPos : 0 < Real.pi ^ 250 := pow_pos Real.pi_pos 250
+      have hFactR : (Nat.factorial 170 : ℝ) * (10 : ℝ) ^ 120 < (314 : ℝ) ^ 171 := by
+        exact_mod_cast nat_bp_q010_j342_cert
+      have hPiPos : 0 < Real.pi ^ 171 := pow_pos Real.pi_pos 171
       rw [div_lt_iff₀ hPiPos]
-      have h10Pos : (0 : ℝ) < (1 / 10 : ℝ) ^ 620 := by positivity
+      have h10Pos : (0 : ℝ) < (1 / 10 : ℝ) ^ 462 := by positivity
       have hScaled := mul_lt_mul_of_pos_right hFactR h10Pos
-      have hLhsEq : ((Nat.factorial 249 : ℝ) * (10 : ℝ) ^ 120) * (1 / 10 : ℝ) ^ 620 =
-          (Nat.factorial 249 : ℝ) * (1 / 10 : ℝ) ^ (2 * 250) := by
-        rw [show (620 : ℕ) = 120 + 2 * 250 by decide, pow_add]
+      have hLhsEq : ((Nat.factorial 170 : ℝ) * (10 : ℝ) ^ 120) * (1 / 10 : ℝ) ^ 462 =
+          (Nat.factorial 170 : ℝ) * (1 / 10 : ℝ) ^ (2 * 171) := by
+        rw [show (462 : ℕ) = 120 + 2 * 171 by decide, pow_add]
         have hCancel : (10 : ℝ) ^ 120 * (1 / 10 : ℝ) ^ 120 = 1 := by rw [← mul_pow]; norm_num
         calc
-          ((Nat.factorial 249 : ℝ) * (10 : ℝ) ^ 120) * ((1 / 10 : ℝ) ^ 120 * (1 / 10 : ℝ) ^ (2 * 250))
-              = (Nat.factorial 249 : ℝ) * ((10 : ℝ) ^ 120 * (1 / 10 : ℝ) ^ 120) * (1 / 10 : ℝ) ^ (2 * 250) := by ring
-          _ = (Nat.factorial 249 : ℝ) * (1 / 10 : ℝ) ^ (2 * 250) := by rw [hCancel, mul_one]
-      have hRhsEq : (314 : ℝ) ^ 250 * (1 / 10 : ℝ) ^ 620 = (1 / 10 : ℝ) ^ 120 * (314 / 100 : ℝ) ^ 250 := by
-        rw [show (620 : ℕ) = 120 + 2 * 250 by decide, pow_add, pow_mul]
-        have h100 : ((1 / 10 : ℝ) ^ 2) ^ 250 = (1 / 100 : ℝ) ^ 250 := by norm_num
+          ((Nat.factorial 170 : ℝ) * (10 : ℝ) ^ 120) * ((1 / 10 : ℝ) ^ 120 * (1 / 10 : ℝ) ^ (2 * 171))
+              = (Nat.factorial 170 : ℝ) * ((10 : ℝ) ^ 120 * (1 / 10 : ℝ) ^ 120) * (1 / 10 : ℝ) ^ (2 * 171) := by ring
+          _ = (Nat.factorial 170 : ℝ) * (1 / 10 : ℝ) ^ (2 * 171) := by rw [hCancel, mul_one]
+      have hRhsEq : (314 : ℝ) ^ 171 * (1 / 10 : ℝ) ^ 462 = (1 / 10 : ℝ) ^ 120 * (314 / 100 : ℝ) ^ 171 := by
+        rw [show (462 : ℕ) = 120 + 2 * 171 by decide, pow_add, pow_mul]
+        have h100 : ((1 / 10 : ℝ) ^ 2) ^ 171 = (1 / 100 : ℝ) ^ 171 := by norm_num
         rw [h100]
         calc
-          (314 : ℝ) ^ 250 * ((1 / 10 : ℝ) ^ 120 * (1 / 100 : ℝ) ^ 250)
-              = (1 / 10 : ℝ) ^ 120 * ((314 : ℝ) ^ 250 * (1 / 100 : ℝ) ^ 250) := by ring
-          _ = (1 / 10 : ℝ) ^ 120 * (314 / 100 : ℝ) ^ 250 := by rw [← mul_pow]; norm_num
+          (314 : ℝ) ^ 171 * ((1 / 10 : ℝ) ^ 120 * (1 / 100 : ℝ) ^ 171)
+              = (1 / 10 : ℝ) ^ 120 * ((314 : ℝ) ^ 171 * (1 / 100 : ℝ) ^ 171) := by ring
+          _ = (1 / 10 : ℝ) ^ 120 * (314 / 100 : ℝ) ^ 171 := by rw [← mul_pow]; norm_num
       rw [hLhsEq, hRhsEq] at hScaled
-      have h2 : (1 / 10 : ℝ) ^ 120 * (314 / 100 : ℝ) ^ 250 < (1 / 10 : ℝ) ^ 120 * Real.pi ^ 250 :=
+      have h2 : (1 / 10 : ℝ) ^ 120 * (314 / 100 : ℝ) ^ 171 < (1 / 10 : ℝ) ^ 120 * Real.pi ^ 171 :=
         mul_lt_mul_of_pos_left hPiPow (by positivity)
       linarith
     · -- J = 100 (m = 50), q = 1/10: (1/10)^64 < bpSpacing 50 1 (1/10)

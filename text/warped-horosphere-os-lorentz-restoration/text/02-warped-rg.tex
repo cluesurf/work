@@ -1,0 +1,207 @@
+\section{Warped Horosphere Power-Law Restoration and Bulk Localization}
+\label{sec:warped-rg}
+
+\subsection{Sharp Seventeen-Decade Clearing Threshold versus the Flat Logarithmic Wall}
+
+Consider a traceless symmetric spin-2 Lorentz-violating perturbation $\mathcal{O}_{\mu\nu}^{\mathrm{LV}}$ of canonical dimension four coupled to a strongly coupled four-dimensional conformal field theory (CFT) or dual warped $\mathrm{AdS}_5$ geometry \cite{Sundrum2011,BednikPujolasSibiryakov2013}. In logarithmic renormalization-group time $t = \ln(\mu / M_{\mathrm{Pl}}) \le 0$, the relative speed mismatch $\delta c(t)$ obeys the constant-anomalous-dimension flow
+\begin{equation}
+  \frac{d\,\delta c}{dt} = \gamma_{\mathrm{LV}}\,\delta c(t),
+  \qquad
+  \delta c(0) = \delta c_{\mathrm{UV}},
+  \label{eq:power-law-ode}
+\end{equation}
+with exact solution
+\begin{equation}
+  \delta c(\mu) = \delta c_{\mathrm{UV}} \left(\frac{\mu}{M_{\mathrm{Pl}}}\right)^{\gamma_{\mathrm{LV}}}.
+  \label{eq:power-law-sol}
+\end{equation}
+By contrast, in a flat four-dimensional weakly coupled gauge-fermion theory with running coupling $g^2(\mu)$, the one-loop flow integrates to a fractional power of the coupling ratio $(g^2(\mu)/g^2(M_{\mathrm{Pl}}))^{\nu}$, which varies only logarithmically with $\mu$ \cite{ChadhaNielsen1983,AnberDonoghue2011}.
+
+\begin{theorem}[Warped Power-Law Threshold and Flat Logarithmic Wall Separation]
+\label{thm:warped-rg}
+For any $\delta c_{\mathrm{UV}}, \gamma_{\mathrm{LV}} \in \mathbb{R}$, the trajectory $\delta c(t) = \delta c_{\mathrm{UV}} e^{\gamma_{\mathrm{LV}} t}$ satisfies~\eqref{eq:power-law-ode} identically and equals~\eqref{eq:power-law-sol} at $t = \ln(\mu / M_{\mathrm{Pl}})$. Over seventeen decades ($\mu / M_{\mathrm{Pl}} = 10^{-17}$) with $\delta c_{\mathrm{UV}} = 1$:
+\begin{enumerate}
+  \item The astrophysical bound~\eqref{eq:astro-bound} is satisfied if and only if
+  \begin{equation}
+    \left(10^{-17}\right)^{\gamma_{\mathrm{LV}}} \le 10^{-15}
+    \iff
+    \gamma_{\mathrm{LV}} \ge \frac{15}{17} \approx 0.88235.
+    \label{eq:gamma-crit}
+  \end{equation}
+  \item At the unit-dimension benchmark $\gamma_{\mathrm{LV}} = 1$, the residual equals $10^{-17} < 10^{-15}$, and at $\gamma_{\mathrm{LV}} = 6/5$ it drops strictly below $10^{-20}$ (exact value $3.981 \times 10^{-21}$).
+  \item Flat four-dimensional weakly coupled benchmarks obey the strict lower bounds
+  \begin{equation}
+    \left(\frac{1}{3}\right)^{5/4} > \frac{1}{4},
+    \qquad
+    \left(\frac{1}{30}\right)^{68/63} > \frac{1}{40} > 10^{-15},
+    \label{eq:flat-wall}
+  \end{equation}
+  leaving a suppression deficit exceeding fifteen orders of magnitude relative to $\gamma_{\mathrm{LV}} = 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Differentiation of $\delta c_{\mathrm{UV}} e^{\gamma_{\mathrm{LV}} t}$ yields $\gamma_{\mathrm{LV}} \delta c_{\mathrm{UV}} e^{\gamma_{\mathrm{LV}} t}$ directly. Since $(10^{-17})^{\gamma_{\mathrm{LV}}} = 10^{-17 \gamma_{\mathrm{LV}}}$ and $x \mapsto 10^x$ is strictly increasing, $10^{-17 \gamma_{\mathrm{LV}}} \le 10^{-15}$ holds if and only if $-17 \gamma_{\mathrm{LV}} \le -15$, i.e., $\gamma_{\mathrm{LV}} \ge 15/17$. At $\gamma_{\mathrm{LV}} = 6/5$, $-17(6/5) = -102/5 < -20$. For the flat logarithmic wall benchmarks, raising to integer powers gives $(1/4)^4 = 1/256 < 1/243 = (1/3)^5$ and $30^{68} < 40^{63}$, which imply $(1/3)^{5/4} > 1/4$ and $(1/30)^{68/63} > 1/40$.
+\end{proof}
+
+Direct fourth-order Runge-Kutta (RK4) integration of~\eqref{eq:power-law-ode} over $40{,}000$ steps matches the exact analytic values across $\gamma_{\mathrm{LV}} \in [0.25, 2.0]$ to relative error below $9.6 \times 10^{-12}$. At $\gamma_{\mathrm{LV}} = 1$, the warped suppression exceeds the perturbative $\SU(3)$ QCD logarithmic factor $(1/30)^{68/63} = 0.02545$ by a factor of $2.545 \times 10^{15}$. Table~\ref{tab:power-law-rg} summarizes the trajectory across representative exponents alongside the dual $\mathrm{AdS}_5$ bulk spin-2 mass-squared $m_2^2 L^2 = \gamma_{\mathrm{LV}}(4 + \gamma_{\mathrm{LV}})$.
+
+\begin{table}[ht]
+\centering
+\caption{Power-law RG trajectories across seventeen decades ($\mu / M_{\mathrm{Pl}} = 10^{-17}$, $\delta c_{\mathrm{UV}} = 1$) compared with flat four-dimensional logarithmic walls. RK4 integration uses $40{,}000$ steps.}
+\label{tab:power-law-rg}
+\small
+\begin{tabularx}{\textwidth}{l c c c c c}
+\toprule
+Regime / Exponent $\gamma_{\mathrm{LV}}$ & Exact $\delta c_{\mathrm{IR}}$ & RK4 rel. error & Bulk $m_2^2 L^2$ & Clears $10^{-15}$ & Gain vs. QCD wall \\
+\midrule
+Flat matter QED $(1/3)^{5/4}$ & $2.533 \times 10^{-1}$ & --- & --- & No & $0.10\times$ \\
+Flat $\SU(3)$ QCD $(1/30)^{68/63}$ & $2.545 \times 10^{-2}$ & --- & --- & No & $1.00\times$ \\
+Warped CFT, $\gamma_{\mathrm{LV}} = 0.50$ & $3.162 \times 10^{-9}$ & $1.73 \times 10^{-14}$ & $2.250$ & No & $8.05 \times 10^{6}$ \\
+Warped CFT, $\gamma_{\mathrm{LV}} = 0.75$ & $1.778 \times 10^{-13}$ & $5.44 \times 10^{-14}$ & $3.563$ & No & $1.43 \times 10^{11}$ \\
+Threshold, $\gamma_{\mathrm{LV}} = 15/17$ & $1.000 \times 10^{-15}$ & $1.61 \times 10^{-13}$ & $4.308$ & Yes & $2.54 \times 10^{13}$ \\
+Unit dim., $\gamma_{\mathrm{LV}} = 1.00$ & $1.000 \times 10^{-17}$ & $2.97 \times 10^{-13}$ & $5.000$ & Yes & $2.54 \times 10^{15}$ \\
+Strong CFT, $\gamma_{\mathrm{LV}} = 1.20$ & $3.981 \times 10^{-21}$ & $7.35 \times 10^{-13}$ & $6.240$ & Yes & $6.39 \times 10^{18}$ \\
+Strong CFT, $\gamma_{\mathrm{LV}} = 1.50$ & $3.162 \times 10^{-26}$ & $2.27 \times 10^{-12}$ & $8.250$ & Yes & $8.05 \times 10^{23}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Discrete $\{3,4,3,4\}$ Horosphere Bulk-Profile Overlap Dichotomy}
+
+In a holographic dual realization on a slice of $\mathrm{AdS}_5$ discretized by the regular hyperbolic honeycomb $\{3,4,3,4\}$ tiled by $24$-cells \cite{Coxeter1956}, successive horosphere layers step radially by the exact quadratic algebraic eigenvalue
+\begin{equation}
+  \lambda = 3 + 2\sqrt{2} \approx 5.828427,
+  \qquad
+  \lambda^2 - 6\lambda + 1 = 0,
+  \qquad
+  k \Delta y = \ln \lambda \approx 1.762747.
+  \label{eq:horosphere-lambda}
+\end{equation}
+At radial depth $D = 22$ layers, the conformal warp factor reaches $z_{\mathrm{IR}} = \lambda^{22} = 6.952 \times 10^{16}$, matching the Planck-to-electroweak hierarchy naturally without fine-tuned parameters. A bulk fermion with bulk mass parameter $c$ has normalized zero-mode profile $f_0(z) \propto z^{2 - c}$ on $z \in [1, z_{\mathrm{IR}}]$ \cite{GherghettaPomarol2000}. When an ultraviolet Lorentz-violating defect sits localized on the UV brane at $z = z_{\mathrm{UV}} = 1$, the fraction of the zero-mode kinetic normalization exposed to the UV defect is governed by the continuum overlap $f(c; z_{\mathrm{IR}})$ and its discrete horosphere counterpart $w_{\mathrm{UV}}(r, D)$ with per-layer ratio $r = \lambda^{1 - 2c}$:
+\begin{equation}
+  f(c; z_{\mathrm{IR}}) = \frac{1 - 2c}{z_{\mathrm{IR}}^{1 - 2c} - 1},
+  \qquad
+  w_{\mathrm{UV}}(r, D) = \left(\sum_{n=0}^{D-1} r^n\right)^{-1}.
+  \label{eq:bulk-overlaps}
+\end{equation}
+
+\begin{theorem}[Horosphere Bulk Zero-Mode Localization Dichotomy]
+\label{thm:bulk-dichotomy}
+Let $\lambda = 3 + 2\sqrt{2}$ and let $z_{\mathrm{IR}} > 1$ with discrete depth $D \ge 1$. Then:
+\begin{enumerate}
+  \item \textbf{Infrared-localized regime ($c < 1/2$, $r = \lambda^{1-2c} > 1$).} Whenever $z_{\mathrm{IR}}^{1-2c} \ge 2$, the continuum UV overlap decays exponentially in proper distance $y_{\mathrm{IR}} = k^{-1} \ln z_{\mathrm{IR}}$ as
+  \begin{equation}
+    0 < f(c; z_{\mathrm{IR}}) \le 2(1 - 2c)\,z_{\mathrm{IR}}^{-(1-2c)},
+    \qquad
+    0 < w_{\mathrm{UV}}(r, D) = \frac{r - 1}{r^D - 1} \le r^{-(D-1)}.
+    \label{eq:ir-localized-bound}
+  \end{equation}
+  \item \textbf{Conformal boundary ($c = 1/2$, $r = 1$).} Flat zero modes such as minimally coupled bulk gauge bosons receive only logarithmic suppression $f(1/2; z_{\mathrm{IR}}) = 1 / \ln z_{\mathrm{IR}}$ and $w_{\mathrm{UV}}(1, D) = 1 / D$.
+  \item \textbf{Ultraviolet-localized regime ($c > 1/2$, $0 < r < 1$).} For every $z_{\mathrm{IR}} > 1$ and every depth $D \ge 1$, the UV-brane overlap remains bounded strictly away from zero:
+  \begin{equation}
+    f(c; z_{\mathrm{IR}}) > 2c - 1 > 0,
+    \qquad
+    w_{\mathrm{UV}}(r, D) = \frac{1 - r}{1 - r^D} > 1 - r > 0.
+    \label{eq:uv-localized-floor}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For $c < 1/2$, $z_{\mathrm{IR}}^{1-2c} \ge 2$ implies $z_{\mathrm{IR}}^{1-2c} - 1 \ge z_{\mathrm{IR}}^{1-2c} / 2$, giving~\eqref{eq:ir-localized-bound}; in the discrete sum, $(r - 1) r^{D-1} \le r^D - 1$ for $r > 1$ and $D \ge 1$. At $r = 1$, $\sum_{n=0}^{D-1} 1 = D$. For $c > 1/2$, rewriting $f(c; z_{\mathrm{IR}}) = (2c - 1) / (1 - z_{\mathrm{IR}}^{-(2c - 1)})$ with $0 < 1 - z_{\mathrm{IR}}^{-(2c-1)} < 1$ yields $f > 2c - 1$, and $0 < 1 - r^D < 1$ gives $w_{\mathrm{UV}} > 1 - r$.
+\end{proof}
+
+Theorem~\ref{thm:bulk-dichotomy} enforces a decisive physical caveat that is frequently glossed over in qualitative holographic discussions. Table~\ref{tab:bulk-profiles} reports our exact discrete horosphere weights and $2{,}000$-panel composite Simpson continuum integrals at $D = 22$ ($z_{\mathrm{IR}} = 6.952 \times 10^{16}$). An IR-localized fermion at $c = 0$ suppresses UV-brane defects to $w_{\mathrm{UV}} = 6.945 \times 10^{-17}$, clearing the astrophysical bound easily if the gauge boson is also IR-composite ($c_{\mathrm{gauge}} \le 0$) or UV-protected by $W(F_4)$. Against a flat bulk gauge zero mode ($c = 1/2$, $w_{\mathrm{UV}} = 1/22 = 0.04545$), however, the relative speed mismatch remains $\alpha_{\mathrm{EM}} |w_{\mathrm{UV}}(0) - w_{\mathrm{UV}}(1/2)| = 3.32 \times 10^{-4}$. Worse still, any light UV-localized fermion ($c = 0.75$) carries an unsuppressed overlap $w_{\mathrm{UV}} = 0.5858$ and retains $O(\alpha)$ splitting $|\delta c| \approx 4.27 \times 10^{-3}$ regardless of warp depth. Warped power-law restoration therefore succeeds for the full Standard Model only when every low-energy matter and gauge field is composite or delocalized into the infrared bulk ($c \le 0$), or when ultraviolet $W(F_4)$ symmetry already forbids dimension-4 brane defects.
+
+\begin{table}[ht]
+\centering
+\caption{Discrete $\{3,4,3,4\}$ horosphere ($D = 22$, $z_{\mathrm{IR}} = 6.952 \times 10^{16}$) and continuum $\mathrm{AdS}_5$ UV-brane defect overlaps across bulk mass $c$, with induced speed splitting against a flat gauge mode ($c = 1/2$) and an IR-composite gauge mode ($c = 0$).}
+\label{tab:bulk-profiles}
+\small
+\begin{tabularx}{\textwidth}{c l c c c c}
+\toprule
+$c$ & Localization regime & Discrete $w_{\mathrm{UV}}(D=22)$ & Continuum $f(c; z_{\mathrm{IR}})$ & $|\delta c|$ vs. flat gauge & $|\delta c|$ vs. IR gauge \\
+\midrule
+$-0.50$ & IR-localized (warped) & $6.821 \times 10^{-33}$ & $4.138 \times 10^{-34}$ & $3.317 \times 10^{-4}$ & $5.068 \times 10^{-19}$ \\
+$0.00$  & IR-localized (warped) & $6.945 \times 10^{-17}$ & $1.438 \times 10^{-17}$ & $3.317 \times 10^{-4}$ & $0$ \\
+$0.25$  & IR-localized (partial) & $5.364 \times 10^{-9}$  & $1.896 \times 10^{-9}$  & $3.317 \times 10^{-4}$ & $3.914 \times 10^{-11}$ \\
+$0.40$  & IR-localized (weak)   & $1.810 \times 10^{-4}$  & $8.566 \times 10^{-5}$  & $3.304 \times 10^{-4}$ & $1.321 \times 10^{-6}$ \\
+$0.50$  & Flat conformal edge   & $4.545 \times 10^{-2}$  & $2.579 \times 10^{-2}$  & $0$ & $3.317 \times 10^{-4}$ \\
+$0.60$  & UV-localized (floor)  & $2.972 \times 10^{-1}$  & $2.001 \times 10^{-1}$  & $1.837 \times 10^{-3}$ & $2.169 \times 10^{-3}$ \\
+$0.75$  & UV-localized (floor)  & $5.858 \times 10^{-1}$  & $5.000 \times 10^{-1}$  & $3.943 \times 10^{-3}$ & $4.275 \times 10^{-3}$ \\
+$1.00$  & UV-localized (floor)  & $8.284 \times 10^{-1}$  & $1.000 \times 10^{0}$   & $5.714 \times 10^{-3}$ & $6.045 \times 10^{-3}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.92, font=\small]
+  % Left panel: Power-law RG vs Flat logarithmic wall
+  \begin{scope}[xshift=0cm]
+    \draw[->, thick, twZincInk] (0,0) -- (6.3,0) node[right, font=\footnotesize] {$\log_{10}(M_{\mathrm{Pl}}/\mu)$};
+    \draw[->, thick, twZincInk] (0,0) -- (0,4.6) node[above, font=\footnotesize] {$\log_{10}|\delta c(\mu)|$};
+    % Y-axis ticks: 0 at y=4.2, -5 at y=3.2, -10 at y=2.2, -15 at y=1.2, -20 at y=0.2
+    \foreach \val/\ypos in {0/4.2, -5/3.2, -10/2.2, -15/1.2, -20/0.2} {
+      \draw[twZincRule] (0,\ypos) -- (6.0,\ypos);
+      \draw[twZincInk] (-0.08,\ypos) -- (0.08,\ypos);
+      \node[left, font=\scriptsize, twZinc] at (-0.1,\ypos) {$\val$};
+    }
+    % X-axis ticks: 0, 5, 10, 15, 17 (scale: x = dec * 6.0 / 18)
+    \foreach \dec/\xpos in {0/0, 5/1.67, 10/3.33, 15/5.00, 17/5.67} {
+      \draw[twZincInk] (\xpos,-0.08) -- (\xpos,0.08);
+      \node[below, font=\scriptsize, twZinc] at (\xpos,-0.1) {$\dec$};
+    }
+    % Astrophysical bound line y = 1.2 (-15)
+    \draw[dashed, very thick, twPink] (0,1.2) -- (6.0,1.2);
+    \node[above right, font=\scriptsize\bfseries, twPink] at (0.15,1.22) {Astro bound $10^{-15}$};
+    % Flat QED wall: (0, 4.2) -> (5.67, 4.08)
+    \draw[very thick, twZinc] (0,4.2) -- (5.67,4.08);
+    \node[above, font=\scriptsize, twZinc] at (4.5,4.15) {Flat QED ($0.253$)};
+    % Flat QCD wall: (0, 4.2) -> (5.67, 3.88)
+    \draw[very thick, twPink] (0,4.2) -- (5.67,3.88);
+    \node[below, font=\scriptsize, twPink] at (4.3,3.82) {Flat QCD ($0.025$)};
+    % Warped gamma = 0.50: dec 17 -> -8.5 -> y = 4.2 - 8.5*0.2 = 2.50
+    \draw[very thick, twBlue] (0,4.2) -- (5.67,2.50);
+    \node[right, font=\scriptsize, twBlue] at (5.68,2.50) {$\gamma{=}0.5$};
+    % Warped gamma = 15/17: dec 17 -> -15 -> y = 1.20
+    \draw[very thick, twViolet] (0,4.2) -- (5.67,1.20);
+    \node[right, font=\scriptsize, twViolet] at (5.68,1.30) {$\gamma{=}15/17$};
+    % Warped gamma = 1.20: dec 17 -> -20.4 -> y = 0.12
+    \draw[very thick, twEmerald] (0,4.2) -- (5.67,0.12);
+    \node[right, font=\scriptsize, twEmerald] at (5.68,0.22) {$\gamma{=}1.2$};
+    \node[above, font=\footnotesize\bfseries, twZincInk] at (3.1,4.65) {(a) Warped Power-Law vs. Flat Log Wall};
+  \end{scope}
+
+  % Right panel: Horosphere UV-brane overlap vs bulk depth D
+  \begin{scope}[xshift=8.5cm]
+    \draw[->, thick, twZincInk] (0,0) -- (6.3,0) node[right, font=\footnotesize] {Depth $D$};
+    \draw[->, thick, twZincInk] (0,0) -- (0,4.6) node[above, font=\footnotesize] {$\log_{10} w_{\mathrm{UV}}(c, D)$};
+    \foreach \val/\ypos in {0/4.2, -5/3.2, -10/2.2, -15/1.2, -20/0.2} {
+      \draw[twZincRule] (0,\ypos) -- (6.0,\ypos);
+      \draw[twZincInk] (-0.08,\ypos) -- (0.08,\ypos);
+      \node[left, font=\scriptsize, twZinc] at (-0.1,\ypos) {$\val$};
+    }
+    % D ticks: 5, 10, 15, 20, 25 (x = D * 6.0 / 26)
+    \foreach \dval/\xpos in {5/1.15, 10/2.31, 15/3.46, 20/4.62, 25/5.77} {
+      \draw[twZincInk] (\xpos,-0.08) -- (\xpos,0.08);
+      \node[below, font=\scriptsize, twZinc] at (\xpos,-0.1) {$\dval$};
+    }
+    \draw[dashed, thick, twZinc] (5.08,0.0) -- (5.08,4.35);
+    \node[above, font=\scriptsize, twZinc] at (5.08,4.33) {$D{=}22$};
+    % UV-localized c=0.75: stays at log10(0.586) = -0.232 -> y = 4.15
+    \draw[very thick, twPink] (1.15,4.15) -- (2.31,4.15) -- (3.46,4.15) -- (4.62,4.15) -- (5.77,4.15);
+    \node[below, font=\scriptsize, twPink] at (3.2,4.08) {UV fermion $c{=}0.75$ ($O(1)$ floor)};
+    % Flat gauge c=0.50: 0.2 (-0.70 -> 4.06), 0.1 (-1.0 -> 4.00), 0.067 (-1.18 -> 3.96), 0.05 (-1.30 -> 3.94), 0.04 (-1.40 -> 3.92)
+    \draw[very thick, twBlue] (1.15,4.06) -- (2.31,4.00) -- (3.46,3.96) -- (4.62,3.94) -- (5.77,3.92);
+    \node[below, font=\scriptsize, twBlue] at (3.2,3.62) {Flat gauge $c{=}1/2$ ($1/D$)};
+    % IR fermion c=0: D=5 (-3.14 -> 3.57), D=10 (-6.97 -> 2.81), D=15 (-10.80 -> 2.04), D=20 (-14.63 -> 1.27), D=22 (-16.16 -> 0.97), D=25 (-18.45 -> 0.51)
+    \draw[very thick, twEmerald] (1.15,3.57) -- (2.31,2.81) -- (3.46,2.04) -- (4.62,1.27) -- (5.08,0.97) -- (5.77,0.51);
+    \node[below left, font=\scriptsize, twEmerald] at (4.4,1.50) {IR mode $c{=}0$ ($\lambda^{-D}$)};
+    \node[above, font=\footnotesize\bfseries, twZincInk] at (3.1,4.65) {(b) $\{3,4,3,4\}$ Horosphere UV Overlap};
+  \end{scope}
+\end{tikzpicture}
+\caption{Power-law Lorentz restoration and bulk localization on the discrete $\{3,4,3,4\}$ horosphere. (a) RG suppression of an $O(1)$ UV speed splitting over seventeen decades: flat weakly coupled QED and QCD stall above $0.025$, whereas warped CFT power laws clear $10^{-15}$ for $\gamma_{\mathrm{LV}} \ge 15/17$. (b) UV-brane defect overlap $w_{\mathrm{UV}}(c, D)$ across horosphere depth $D$: IR-localized modes ($c = 0$) decay exponentially as $\lambda^{-D}$, flat gauge modes ($c = 1/2$) decay as $1/D$, and UV-localized modes ($c = 0.75$) remain trapped at an $O(1)$ floor.}
+\label{fig:warped-rg-horosphere}
+\end{figure}

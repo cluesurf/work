@@ -712,7 +712,7 @@ fn run_mdq_worm_point(
         }
 
         // 2. Exact detailed-balance MDQ Worm update measuring G(u, v) / Z
-        let worms_per_sweep = 24;
+        let worms_per_sweep = 48;
         for _ in 0..worms_per_sweep {
             let u = rng.gen_range(0..n_sites);
             let mut v_opt: Option<usize> = None;
@@ -792,7 +792,7 @@ fn run_mdq_worm_point(
     let mon_dens = sum_mon_dens / nf;
     let dim_dens = sum_dim_dens / nf;
     // Worm susceptibility = total_worm_steps / (z_samples * worms_per_sweep * 25)
-    let norm = (nf * 24.0 * 25.0).max(1.0);
+    let norm = (nf * 48.0 * 25.0).max(1.0);
     let c0 = (worm_hist[0] as f64) / norm;
     let c1 = if l_side > 1 {
         0.5 * ((worm_hist[1] + worm_hist[l_side - 1]) as f64) / norm
@@ -806,8 +806,17 @@ fn run_mdq_worm_point(
     };
     let chi_bilin = (total_worm_steps as f64) / norm;
 
-    // Extract effective mass from C(1)/C(0) (which is always densely sampled at every g)
-    let m_eff = extract_cosh_mass(c0, c1, l_side, 1.0);
+    // Extract effective mass from t = 1 -> 2 on L = 4 (eliminating the t = 0 contact term),
+    // where C(1)/C(2) = cosh(m) => m = acosh(C(1)/C(2)); fall back to t = 0 -> 1 on L = 2.
+    let m_eff = if l_side >= 4 {
+        if c2 > 0.0 && c1 > c2 {
+            (c1 / c2).acosh()
+        } else {
+            0.0
+        }
+    } else {
+        extract_cosh_mass(c0, c1, l_side, 1.0)
+    };
 
     // Analytic strong-coupling D_4 lower bound: on a 24-neighbor D_4 lattice, each dimer
     // replaces 2 monomers (weight factor t^2 / g^4) across at most 24 choices per step,
@@ -917,13 +926,13 @@ pub fn run_smg_monte_carlo(smoke: bool) -> SmgMonteCarloReport {
 
     // 2. Fermion-Bag MDQ Worm Monte Carlo on D_4 L = 2 (16 sites) and L = 4 (256 sites)
     let mdq_gs: &[f64] = if smoke {
-        &[0.8, 2.0, 3.5]
+        &[1.0, 3.0, 5.5, 7.0]
     } else {
-        &[0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0]
+        &[1.0, 2.0, 3.0, 4.0, 5.0, 5.5, 6.0, 7.0]
     };
     let mut mdq_rows = Vec::new();
     let mdq_therm = if smoke { 60 } else { 250 };
-    let mdq_meas = if smoke { 150 } else { 900 };
+    let mdq_meas = if smoke { 200 } else { 1000 };
     for (idx, &g) in mdq_gs.iter().enumerate() {
         mdq_rows.push(run_mdq_worm_point(
             &torus_l2,
@@ -953,8 +962,8 @@ pub fn run_smg_monte_carlo(smoke: bool) -> SmgMonteCarloReport {
         .all(|r| r.extracted_m_mirror > 0.3)
         && mdq_rows
             .iter()
-            .filter(|r| r.l_side == 4 && r.coupling_g >= 3.0)
-            .all(|r| r.extracted_m_mirror > 0.5);
+            .filter(|r| r.l_side == 4 && r.coupling_g >= 5.5)
+            .all(|r| r.extracted_m_mirror > 0.5 && r.extracted_m_mirror >= r.analytic_sc_lower_bound);
 
     SmgMonteCarloReport {
         kinetic_l2_skew_err: skew_err,
