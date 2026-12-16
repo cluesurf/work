@@ -363,6 +363,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "curved-3434-many-body-qca-horosphere-continuum"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "curved-d4-induced-gravity-and-modular-sign"
 version = "0.1.0"
 dependencies = [
@@ -671,6 +687,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "d4-sign-free-spin7-smg-instanton-measure"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
+ "num-rational",
+ "num-traits",
+ "rand",
+ "rand_chacha",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "d4-tomboulis-vortex"
 version = "0.1.0"
 dependencies = [
@@ -724,6 +758,24 @@ dependencies = [
  "num-complex",
  "num-rational",
  "num-traits",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "d4-ym-multistep-balaban-flux-landscape"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
+ "num-rational",
+ "num-traits",
+ "rand",
+ "rand_chacha",
  "serde",
  "serde_json",
  "sha2",
@@ -2002,6 +2054,22 @@ checksum = "b42e295b7452c4604982280d8586001fcad9b8b201cac67bca9771e7a7475403"
 dependencies = [
  "same-file",
  "winapi-util",
+]
+
+[[package]]
+name = "warped-horosphere-os-lorentz-restoration"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]
