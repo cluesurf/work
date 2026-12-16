@@ -1,0 +1,125 @@
+\section{Complex-Field Uniqueness and Network Falsification}
+\label{sec:complex}
+
+Once the quadratic Hilbert-space inner product is fixed, Frobenius's classification of finite-dimensional associative division algebras leaves three candidate scalar fields: the real numbers $\mathbb{R}$ ($\beta = 1$), the complex numbers $\mathbb{C}$ ($\beta = 2$), and the quaternions $\mathbb{H}$ ($\beta = 4$). Standard quantum mechanics selects $\mathbb{C}$. We prove two complementary results isolating $\mathbb{C}$: an exact algebraic dimension law for local tomography across all local dimensions $n \ge 2$, and an explicit complex Pauli realization of the three-party entanglement-swapping witness of Renou et al.~\cite{Renou2021}.
+
+\subsection{Division-Algebra Local Tomography Theorem}
+
+On a Hilbert space of dimension $n$ over a division algebra of real dimension $\beta \in \{1, 2, 4\}$, the real vector space of Hermitian operators has dimension
+\begin{equation}
+  K_\beta(n) = n + \beta \frac{n(n - 1)}{2}.
+  \label{eq:herm-dim}
+\end{equation}
+Explicitly, $K_1(n) = n(n + 1)/2$ for real symmetric matrices, $K_2(n) = n^2$ for complex Hermitian matrices, and $K_4(n) = n(2n - 1)$ for quaternionic Hermitian matrices. Operational local tomography requires that a bipartite state on a composite system of dimension $n^2$ be uniquely determined by the statistics of local measurements on its two $n$-dimensional factors, which requires the dimension match $K_\beta(n^2) = K_\beta(n)^2$.
+
+\begin{theorem}[Complex Uniqueness under Local Tomography]
+\label{thm:local-tomography}
+For every integer $n \ge 2$ and every $\beta \in \{1, 2, 4\}$,
+\begin{equation}
+  4\bigl(K_\beta(n^2) - K_\beta(n)^2\bigr) = n^2 (n - 1)^2 \beta (2 - \beta).
+  \label{eq:tomography-defect}
+\end{equation}
+In particular, for every $n \ge 2$:
+\begin{enumerate}
+  \item Over $\mathbb{R}$ ($\beta = 1$), $K_1(n^2) > K_1(n)^2$, so bipartite real states carry hidden global parameters invisible to local tomography.
+  \item Over $\mathbb{H}$ ($\beta = 4$), $K_4(n^2) < K_4(n)^2$, so the quaternionic operator space is overconstrained under tensor composition.
+  \item Over $\mathbb{C}$ ($\beta = 2$), $K_2(n^2) = K_2(n)^2$ identically. Thus $K_\beta(n^2) = K_\beta(n)^2$ holds for $\beta \in \{1, 2, 4\}$ if and only if $\beta = 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Expanding $2 K_\beta(n) = n(2 + \beta(n - 1))$ gives
+\[
+  4 K_\beta(n^2) = 2 n^2\bigl(2 + \beta(n^2 - 1)\bigr),
+  \qquad
+  4 K_\beta(n)^2 = n^2\bigl(2 + \beta(n - 1)\bigr)^2.
+\]
+Subtracting the second expression from the first yields
+\[
+  4\bigl(K_\beta(n^2) - K_\beta(n)^2\bigr)
+  = n^2\bigl(2\beta n^2 - 2\beta - 4\beta(n - 1) - \beta^2(n - 1)^2\bigr)
+  = n^2 (n - 1)^2 \beta (2 - \beta).
+\]
+Since $n \ge 2$, the factor $n^2 (n - 1)^2 \beta$ is strictly positive, so the sign of $K_\beta(n^2) - K_\beta(n)^2$ matches the sign of $2 - \beta$.
+\end{proof}
+
+Table~\ref{tab:tomography} displays the exact parameter counts for $n = 2, \dots, 6$. Even for a pair of qubits ($n = 2$), real quantum mechanics possesses $10$ bipartite parameters against only $9$ local-tomographic combinations, reflecting the global phase-independent antisymmetric sector $\sigma_y \otimes \sigma_y$.
+
+\begin{table}[htbp]
+\centering
+\caption{Hermitian operator space dimensions $K_\beta(n^2)$ versus local-tomographic products $K_\beta(n)^2$ for real ($\mathbb{R}$), complex ($\mathbb{C}$), and quaternionic ($\mathbb{H}$) state spaces.}
+\label{tab:tomography}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$n$ & $K_1(n^2)$ & $K_1(n)^2$ & $K_2(n^2)$ & $K_2(n)^2$ & $K_4(n^2)$ & $K_4(n)^2$ \\
+\midrule
+$2$ & $10$ & $9$ & $16$ & $16$ & $28$ & $36$ \\
+$3$ & $45$ & $36$ & $81$ & $81$ & $153$ & $225$ \\
+$4$ & $136$ & $100$ & $256$ & $256$ & $496$ & $784$ \\
+$5$ & $325$ & $225$ & $625$ & $625$ & $1225$ & $2025$ \\
+$6$ & $666$ & $441$ & $1296$ & $1296$ & $2556$ & $4356$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Explicit Realization of the Entanglement-Swapping Witness}
+
+Local tomography excludes $\mathbb{R}$ through a global state-counting principle. Renou et al.~\cite{Renou2021} showed that real quantum mechanics is also operationally falsifiable in a three-party entanglement-swapping network (Figure~\ref{fig:renou-network}) consisting of two independent Bell-state sources $S_1$ (distributing $|\Phi^+\rangle_{A B_1}$) and $S_2$ (distributing $|\Phi^+\rangle_{B_2 C}$), a four-outcome Bell-state measurement at node $B$, three dichotomic measurements $\{A_1, A_2, A_3\}$ at node $A$, and six dichotomic measurements $\{C_1, \dots, C_6\}$ at node $C$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  party/.style={draw=twBlue, rounded corners=3pt, fill=white, line width=0.8pt,
+                minimum width=2.5cm, minimum height=1.0cm, align=center, font=\footnotesize},
+  src/.style={draw=twViolet, circle, fill=white, line width=0.8pt,
+              minimum size=0.8cm, align=center, font=\footnotesize\bfseries},
+  arr/.style={-{Stealth[length=5pt]}, line width=0.85pt, draw=twZinc}
+]
+  \node[party] (A) at (0,0) {\textcolor{twBlue}{\textbf{Alice ($A$)}}\\[-1pt] $\sigma_z, \sigma_x, \sigma_y$};
+  \node[src] (S1) at (3.0,0) {\textcolor{twViolet}{$S_1$}};
+  \node[party, draw=twEmerald] (B) at (6.0,0) {\textcolor{twEmerald}{\textbf{Bob ($B_1 B_2$)}}\\[-1pt] Bell basis $b \in \{0..3\}$};
+  \node[src] (S2) at (9.0,0) {\textcolor{twViolet}{$S_2$}};
+  \node[party, draw=twPink] (C) at (12.2,0) {\textcolor{twPink}{\textbf{Charlie ($C$)}}\\[-1pt] $6$ diagonal axes};
+
+  \draw[arr] (S1.west) -- (A.east);
+  \draw[arr] (S1.east) -- (B.west);
+  \draw[arr] (S2.west) -- (B.east);
+  \draw[arr] (S2.east) -- (C.west);
+\end{tikzpicture}
+\caption{Three-party entanglement-swapping network separating complex quantum mechanics ($T_{\mathbb{C}} = 6\sqrt{2}$) from real quantum mechanics ($T_{\mathbb{R}} \le 7.6605$) using two independent Bell-state sources $S_1, S_2$.}
+\label{fig:renou-network}
+\end{figure}
+
+Using the standard complex Pauli matrices $\sigma_x, \sigma_y, \sigma_z$ on $\mathbb{C}^2$, set $A_1 = \sigma_z$, $A_2 = \sigma_x$, $A_3 = \sigma_y$, and assign node $C$ the six diagonal-plane observables
+\[
+  C_{1,2} = \frac{\sigma_z \pm \sigma_x}{\sqrt{2}},
+  \qquad
+  C_{3,4} = \frac{\sigma_z \pm \sigma_y}{\sqrt{2}},
+  \qquad
+  C_{5,6} = \frac{\sigma_x \pm \sigma_y}{\sqrt{2}}.
+\]
+Each Bell outcome $b \in \{0, 1, 2, 3\}$ occurs with probability $1/4$ and projects $(A, C)$ onto one of the four Bell states. Using the exact trace identity
+\[
+  \langle \Phi^+ | (A \otimes C) | \Phi^+ \rangle = \frac{1}{2} \Tr(A C^{\mathsf{T}}),
+\]
+the three simultaneous CHSH combinations in the $XZ$, $ZY$, and $XY$ planes each evaluate to $2\sqrt{2}$ on every Bell outcome (with the known outcome-dependent sign flips). Summing the three planes yields the exact complex quantum network score
+\begin{equation}
+  T_{\mathbb{C}} = 2\sqrt{2} + 2\sqrt{2} + 2\sqrt{2} = 6\sqrt{2} \approx 8.485281.
+  \label{eq:renou-score}
+\end{equation}
+
+\begin{theorem}[Complex Network Separation]
+\label{thm:renou}
+The explicit complex Pauli operators $\sigma_x, \sigma_y, \sigma_z$ on $\mathbb{C}^2$ are Hermitian unitary involutions achieving $T_{\mathbb{C}} = 6\sqrt{2}$, and this value strictly exceeds the published real-quantum semidefinite programming ceiling $T_{\mathbb{R}} \le 7.6605$ of~\cite{Renou2021}:
+\[
+  \frac{76605}{10000} < 6\sqrt{2}.
+\]
+\end{theorem}
+
+\begin{proof}
+Direct matrix verification confirms $\sigma_k^\dagger = \sigma_k$ and $\sigma_k^2 = I_2$ for $k \in \{x, y, z\}$, together with the correlators $\langle \Phi^+ | (\sigma_z \otimes \sigma_z) | \Phi^+ \rangle = 1$, $\langle \Phi^+ | (\sigma_x \otimes \sigma_x) | \Phi^+ \rangle = 1$, $\langle \Phi^+ | (\sigma_y \otimes \sigma_y) | \Phi^+ \rangle = -1$, and zero for all distinct pairs. Linearity in the second slot gives $4 / \sqrt{2} = 2\sqrt{2}$ per plane, hence $T_{\mathbb{C}} = 6\sqrt{2}$. Finally, squaring both sides gives
+\[
+  76605^2 = 5{,}868{,}326{,}025 < 7{,}200{,}000{,}000 = 72 \cdot 10000^2,
+\]
+establishing $7.6605 < 6\sqrt{2}$ with a margin of $0.824781$.
+\end{proof}

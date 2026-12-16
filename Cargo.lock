@@ -785,6 +785,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "d4-triality-zero-parameter-spectral-action"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "d4-unitary-clocks-lorentz-rg"
 version = "0.1.0"
 dependencies = [
@@ -1297,6 +1308,15 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+]
+
+[[package]]
+name = "hyperbolic-borel-lorentz-protection"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

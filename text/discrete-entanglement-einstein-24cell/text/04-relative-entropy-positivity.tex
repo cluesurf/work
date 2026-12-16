@@ -1,0 +1,79 @@
+\section{Non-Commuting Relative Entropy and Canonical Energy Positivity}
+\label{sec:relative-entropy}
+
+First-order entanglement stationarity yields the linearized (or first-variation) discrete Regge--Einstein equations, but stability of the gravitational vacuum requires a \emph{nonlinear} second-order positivity constraint. In continuum semiclassical gravity, this constraint is provided by the Hollands--Wald canonical energy positivity theorem \cite{hollands2013stability}, which corresponds holographically to the positivity of quantum relative entropy $S(\rho \Vert \sigma) \ge 0$ \cite{lashkari2014gravitational,faulkner2014gravitation,casini2008relative}.
+
+We establish the complete finite-dimensional non-commuting version of this theorem directly in the eigenbases of arbitrary full-rank density matrices $\rho$ and $\sigma$. Let $\rho = \sum_{i=1}^{N} p_i |e_i\rangle\langle e_i|$ and $\sigma = \sum_{j=1}^{N} q_j |f_j\rangle\langle f_j|$ with $p_i, q_j > 0$ and $\sum_i p_i = \sum_j q_j = 1$, and define the doubly-stochastic eigenbasis overlap matrix
+\[
+W_{ij} = \left|\langle e_i | f_j \rangle\right|^2 \ge 0,
+\qquad
+\sum_{j=1}^{N} W_{ij} = 1,
+\qquad
+\sum_{i=1}^{N} W_{ij} = 1.
+\]
+With modular Hamiltonian $K_\sigma = -\ln \sigma$ and von Neumann entropy $S_{\mathrm{vN}}(\rho) = -\Tr(\rho \ln \rho)$, the quantum relative entropy is
+\[
+S(\rho \Vert \sigma)
+= \Tr\!\left(\rho (\ln \rho - \ln \sigma)\right)
+= \sum_{i=1}^{N} p_i \ln p_i - \sum_{i,j=1}^{N} W_{ij}\,p_i \ln q_j.
+\]
+
+\begin{theorem}[Non-Commuting Klein Inequality and Canonical Energy Positivity]
+\label{thm:klein-hw}
+The following three statements hold unconditionally:
+\begin{enumerate}
+  \item \textbf{Scalar Gibbs inequality:} For every $x > 0$,
+  \[
+  x \ln x - x + 1 \ge 0,
+  \]
+  with equality if and only if $x = 1$.
+  \item \textbf{Non-commuting Klein inequality:} For any positive probability vectors $(p_i), (q_j)$ on $\{1,\dots,N\}$ and any doubly-stochastic matrix $W_{ij} \ge 0$,
+  \[
+  S(\rho \Vert \sigma)
+  = \Delta \langle K_\sigma \rangle - \left(S_{\mathrm{vN}}(\rho) - S_{\mathrm{vN}}(\sigma)\right)
+  \ge 0,
+  \]
+  where $\Delta \langle K_\sigma \rangle = \sum_{i,j} W_{ij} p_i (-\ln q_j) - \sum_j q_j (-\ln q_j)$.
+  \item \textbf{Discrete Hollands--Wald canonical energy positivity:} Let $\lambda \mapsto \rho(\lambda)$ be a smooth one-parameter family of states around an equilibrium state $\rho(0) = \sigma$ whose relative entropy satisfies $S_{\mathrm{rel}}(\lambda) \ge 0$ for all $\lambda \in \mathbb{R}$ and admits the second-order expansion
+  \[
+  S_{\mathrm{rel}}(\lambda)
+  = \lambda\,\delta S_{\mathrm{rel}} + \frac{1}{2}\,\lambda^2\,\mathcal{E}_{\mathrm{grav}} + R(\lambda),
+  \qquad
+  |R(\lambda)| \le C\,|\lambda|^3
+  \]
+  for some constant $C \ge 0$. Whenever first-order entanglement equilibrium holds ($\delta S_{\mathrm{rel}} = 0$), the second-order gravitational canonical energy is strictly non-negative:
+  \[
+  \mathcal{E}_{\mathrm{grav}}
+  = \frac{1}{4 G_N}\,\delta^2(-A_{\partial B}) + \delta^2 \langle K_{\mathrm{matter}} \rangle
+  \ge 0.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), applying $\ln(x^{-1}) \le x^{-1} - 1$ to $x^{-1} > 0$ gives $x \ln x - x + 1 = x (x^{-1} - 1 - \ln(x^{-1})) \ge 0$, with strict inequality whenever $x \neq 1$. For (2), the modular decomposition is an immediate rearrangement of the sums. Using $\sum_j W_{ij} = 1$ and $\sum_i W_{ij} = 1$, we have $\sum_{i,j} W_{ij} p_i = \sum_{i,j} W_{ij} q_j = 1$, so adding $\sum_{i,j} W_{ij}(q_j - p_i) = 0$ rewrites the relative entropy as
+\[
+S(\rho \Vert \sigma)
+= \sum_{i=1}^{N} \sum_{j=1}^{N} W_{ij}\,q_j
+\left(\frac{p_i}{q_j}\ln\frac{p_i}{q_j} - \frac{p_i}{q_j} + 1\right) \ge 0,
+\]
+where every summand is non-negative by (1). For (3), suppose for contradiction that $\mathcal{E}_{\mathrm{grav}} < 0$, and set $\lambda = (-\mathcal{E}_{\mathrm{grav}}) / (4(C+1)) > 0$. Since $\delta S_{\mathrm{rel}} = 0$ and $C\lambda \le (-\mathcal{E}_{\mathrm{grav}})/4$, we obtain
+\[
+S_{\mathrm{rel}}(\lambda)
+\le \frac{1}{2}\lambda^2\,\mathcal{E}_{\mathrm{grav}} + C\lambda^3
+\le \frac{1}{4}\lambda^2\,\mathcal{E}_{\mathrm{grav}} < 0,
+\]
+contradicting $S_{\mathrm{rel}}(\lambda) \ge 0$.
+\end{proof}
+
+Crucially, the proof of (2) does \emph{not} assume that $\rho$ and $\sigma$ commute: arbitrary non-commuting modular perturbations $[K_\sigma, \delta K] \neq 0$ are accommodated exactly through the unitary overlap weights $W_{ij}$. The positivity $\mathcal{E}_{\mathrm{grav}} \ge 0$ rules out negative-energy gravitational perturbations around any discrete entanglement-equilibrium background without invoking continuum energy conditions.
+
+\subsection{Bogoliubov--Kubo--Mori Curvature and Non-Commuting Modular Perturbations}
+
+For any smooth Gibbs family $\rho(\lambda) = e^{-(K_\sigma + \lambda\,\delta K)} / Z(\lambda)$ on a finite-dimensional Hilbert space, the first-order relative entropy derivative vanishes identically at $\lambda = 0$, while the second derivative coincides with the Bogoliubov--Kubo--Mori (BKM) quantum Fisher information metric evaluated on the centered modular perturbation $\delta\tilde{K} = \delta K - \langle \delta K \rangle_\sigma I$:
+\[
+\left.\frac{d^2}{d\lambda^2}\,S(\rho(\lambda) \Vert \sigma)\right|_{\lambda=0}
+= \int_{0}^{1} ds\,\Tr\!\left(\sigma^{1-s}\,\delta\tilde{K}\,\sigma^{s}\,\delta\tilde{K}\right)
+= \sum_{i,j=1}^{N} \frac{q_i - q_j}{\ln q_i - \ln q_j}\,\left|\langle f_i | \delta\tilde{K} | f_j \rangle\right|^2 \ge 0,
+\]
+where the logarithmic mean $(q_i - q_j) / (\ln q_i - \ln q_j)$ equals $q_i > 0$ on the diagonal $q_i = q_j$. Thus the second-order gravitational canonical energy $\mathcal{E}_{\mathrm{grav}}$ vanishes if and only if $\delta K$ is a scalar multiple of the identity, ensuring strict stability against all non-trivial non-commuting matter and geometric perturbations.

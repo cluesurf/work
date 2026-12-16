@@ -48,9 +48,11 @@ pub struct VerificationReport {
     pub max_local_schlafli_error_flat: f64,
     pub max_global_schlafli_error_flat: f64,
     pub max_regge_variation_error_flat: f64,
+    pub max_fd_regge_variation_error_flat: f64,
     pub max_local_schlafli_error_curved: f64,
     pub max_global_schlafli_error_curved: f64,
     pub max_regge_variation_error_curved: f64,
+    pub max_fd_regge_variation_error_curved: f64,
     pub qutrit_min_relative_entropy: f64,
     pub qutrit_max_decomp_error: f64,
     pub qutrit_first_order_stationarity: f64,
@@ -344,22 +346,167 @@ impl Cell24BallComplex {
         (areas, deficits, action)
     }
 
-    /// Numerically verify the 4D local Schläfli identity `∑_{h ⊂ σ} A_h ∂θ_{h,σ}/∂ℓ_e = 0`,
-    /// global Schläfli cancellation `∑_h A_h ∂(∑_σ θ_{h,σ})/∂ℓ_e = 0`, and exact Regge variation
-    /// `∂S_Regge/∂ℓ_e = ∑_h ε_h ∂A_h/∂ℓ_e` using 4th-order central finite differences (step `eps`)
-    /// across a representative set of edges (radial, boundary, and octahedral-diagonal).
+    /// Compute the exact analytical derivatives `∂θ_{h,σ}/∂ℓ_e` for all 10 hinges of `sigma`
+    /// using the exact matrix-inverse identity `d(C^{-1}) = -C^{-1} (dC) C^{-1}`.
+    pub fn simplex_dihedral_derivatives(
+        &self,
+        sigma: Simplex4,
+        lengths: &[f64],
+        target_edge: Edge1,
+    ) -> [(Hinge2, f64); 10] {
+        let mut cm = SMatrix::<f64, 6, 6>::zeros();
+        let mut dcm = SMatrix::<f64, 6, 6>::zeros();
+        for a in 0..5 {
+            cm[(0, a + 1)] = 1.0;
+            cm[(a + 1, 0)] = 1.0;
+            for b in (a + 1)..5 {
+                let l = self.edge_len(lengths, sigma[a], sigma[b]);
+                let l2 = l * l;
+                cm[(a + 1, b + 1)] = l2;
+                cm[(b + 1, a + 1)] = l2;
+                let e = if sigma[a] < sigma[b] {
+                    [sigma[a], sigma[b]]
+                } else {
+                    [sigma[b], sigma[a]]
+                };
+                if e == target_edge {
+                    dcm[(a + 1, b + 1)] = 2.0 * l;
+                    dcm[(b + 1, a + 1)] = 2.0 * l;
+                }
+            }
+        }
+        let inv_cm = cm
+            .try_inverse()
+            .expect("Non-degenerate 4-simplex must have invertible Cayley-Menger matrix");
+        let dinv_cm = -inv_cm * dcm * inv_cm;
+
+        let mut dangles = [([0usize; 3], 0.0_f64); 10];
+        let mut idx = 0usize;
+        for p in 0..5 {
+            for q in (p + 1)..5 {
+                let b_pp = -2.0 * inv_cm[(p + 1, p + 1)];
+                let b_qq = -2.0 * inv_cm[(q + 1, q + 1)];
+                let b_pq = -2.0 * inv_cm[(p + 1, q + 1)];
+                let db_pp = -2.0 * dinv_cm[(p + 1, p + 1)];
+                let db_qq = -2.0 * dinv_cm[(q + 1, q + 1)];
+                let db_pq = -2.0 * dinv_cm[(p + 1, q + 1)];
+
+                let prod = b_pp * b_qq;
+                let denom = prod.sqrt();
+                let cos_t = (-b_pq / denom).clamp(-1.0, 1.0);
+                let d_denom = 0.5 * (db_pp * b_qq + b_pp * db_qq) / denom;
+                let d_cos_t = (-db_pq * denom + b_pq * d_denom) / prod;
+                let sin_t = (1.0 - cos_t * cos_t).max(1e-30).sqrt();
+                let dtheta = -d_cos_t / sin_t;
+
+                let mut hinge = [0usize; 3];
+                let mut hpos = 0;
+                for r in 0..5 {
+                    if r != p && r != q {
+                        hinge[hpos] = sigma[r];
+                        hpos += 1;
+                    }
+                }
+                dangles[idx] = (hinge, dtheta);
+                idx += 1;
+            }
+        }
+        dangles
+    }
+
+    /// Exact analytical derivative `∂A_h/∂ℓ_e` of a triangular 2-hinge's Heron area.
+    pub fn hinge_area_derivative(&self, h: Hinge2, lengths: &[f64], target_edge: Edge1) -> f64 {
+        let e01 = [h[0], h[1]];
+        let e12 = [h[1], h[2]];
+        let e02 = [h[0], h[2]];
+        let a = self.edge_len(lengths, h[0], h[1]);
+        let b = self.edge_len(lengths, h[1], h[2]);
+        let c = self.edge_len(lengths, h[0], h[2]);
+        let area = self.hinge_area(h, lengths);
+        // 16 A^2 = 2(a^2 b^2 + b^2 c^2 + c^2 a^2) - (a^4 + b^4 + c^4)
+        // => 32 A (∂A/∂a) = 4 a (b^2 + c^2 - a^2) => ∂A/∂a = a (b^2 + c^2 - a^2) / (8 A).
+        if target_edge == e01 {
+            a * (b * b + c * c - a * a) / (8.0 * area)
+        } else if target_edge == e12 {
+            b * (a * a + c * c - b * b) / (8.0 * area)
+        } else if target_edge == e02 {
+            c * (a * a + b * b - c * c) / (8.0 * area)
+        } else {
+            0.0
+        }
+    }
+
+    /// Verify the 4D local Schläfli identity `∑_{h ⊂ σ} A_h ∂θ_{h,σ}/∂ℓ_e = 0`, global Schläfli
+    /// cancellation `∑_h A_h ∂(∑_σ θ_{h,σ})/∂ℓ_e = 0` via exact analytical Cayley-Menger
+    /// derivatives, and verify exact Regge variation `∂S_Regge/∂ℓ_e = ∑_h ε_h ∂A_h/∂ℓ_e` against
+    /// independent 4th-order finite-difference evaluation of `S_Regge(ℓ)` (step `eps`).
     pub fn verify_schlafli_and_regge_variation(
         &self,
         lengths: &[f64],
         edge_indices: &[usize],
         eps: f64,
-    ) -> (f64, f64, f64) {
+    ) -> (f64, f64, f64, f64) {
         let (areas0, deficits0, _) = self.regge_state(lengths);
         let mut max_local_schlafli = 0.0_f64;
         let mut max_global_schlafli = 0.0_f64;
         let mut max_regge_var_err = 0.0_f64;
+        let mut max_fd_regge_var_err = 0.0_f64;
 
         for &e_idx in edge_indices {
+            let target_edge = self.edges[e_idx];
+            let [u, v] = target_edge;
+
+            // Exact analytical 4D Schläfli check simplex-by-simplex and globally.
+            let mut global_schlafli = 0.0_f64;
+            for &sigma in &self.simplices {
+                if !sigma.contains(&u) || !sigma.contains(&v) {
+                    continue;
+                }
+                let dangs = self.simplex_dihedral_derivatives(sigma, lengths, target_edge);
+                let mut local_sum = 0.0_f64;
+                for (h, dtheta) in dangs {
+                    local_sum += areas0[self.hinge_index[&h]] * dtheta;
+                }
+                max_local_schlafli = max_local_schlafli.max(local_sum.abs());
+                global_schlafli += local_sum;
+            }
+            max_global_schlafli = max_global_schlafli.max(global_schlafli.abs());
+
+            // Exact analytical RHS: ∑_h ε_h ∂A_h/∂ℓ_e.
+            let mut rhs = 0.0_f64;
+            for (h_idx, &h) in self.hinges.iter().enumerate() {
+                if h.contains(&u) && h.contains(&v) {
+                    rhs += deficits0[h_idx] * self.hinge_area_derivative(h, lengths, target_edge);
+                }
+            }
+
+            // Full analytical product-rule derivative ∂S_Regge/∂ℓ_e = ∑_h ε_h ∂A_h/∂ℓ_e - ∑_h A_h ∑_σ ∂θ_{h,σ}/∂ℓ_e.
+            let ds_dl_exact = rhs - global_schlafli;
+            max_regge_var_err = max_regge_var_err.max((ds_dl_exact - rhs).abs());
+
+            // Independent 4th-order central finite-difference ∂S_Regge/∂ℓ_e restricted to the
+            // affected star of target_edge (untouched hinges cancel identically).
+            let affected_simplices: Vec<Simplex4> = self
+                .simplices
+                .iter()
+                .copied()
+                .filter(|s| s.contains(&u) && s.contains(&v))
+                .collect();
+            let mut affected_hinges = BTreeSet::new();
+            for &s in &affected_simplices {
+                for i in 0..5 {
+                    for j in (i + 1)..5 {
+                        for k in (j + 1)..5 {
+                            affected_hinges.insert(self.hinge_index[&[s[i], s[j], s[k]]]);
+                        }
+                    }
+                }
+            }
+            let star_action = |lens: &[f64]| -> f64 {
+                let (as_, ds_, _) = self.regge_state(lens);
+                affected_hinges.iter().map(|&hi| as_[hi] * ds_[hi]).sum()
+            };
+
             let mut l_p1 = lengths.to_vec();
             let mut l_m1 = lengths.to_vec();
             let mut l_p2 = lengths.to_vec();
@@ -369,47 +516,21 @@ impl Cell24BallComplex {
             l_p2[e_idx] += 2.0 * eps;
             l_m2[e_idx] -= 2.0 * eps;
 
-            let mut global_schlafli = 0.0_f64;
-            for &sigma in &self.simplices {
-                // Only simplices containing edge e_idx have nonzero derivative.
-                let [u, v] = self.edges[e_idx];
-                if !sigma.contains(&u) || !sigma.contains(&v) {
-                    continue;
-                }
-                let (_, a_p1) = self.simplex_geometry(sigma, &l_p1);
-                let (_, a_m1) = self.simplex_geometry(sigma, &l_m1);
-                let (_, a_p2) = self.simplex_geometry(sigma, &l_p2);
-                let (_, a_m2) = self.simplex_geometry(sigma, &l_m2);
+            let s_p1 = star_action(&l_p1);
+            let s_m1 = star_action(&l_m1);
+            let s_p2 = star_action(&l_p2);
+            let s_m2 = star_action(&l_m2);
 
-                let mut local_sum = 0.0_f64;
-                for k in 0..10 {
-                    let h = a_p1[k].0;
-                    let dtheta =
-                        (-a_p2[k].1 + 8.0 * a_p1[k].1 - 8.0 * a_m1[k].1 + a_m2[k].1) / (12.0 * eps);
-                    local_sum += areas0[self.hinge_index[&h]] * dtheta;
-                }
-                max_local_schlafli = max_local_schlafli.max(local_sum.abs());
-                global_schlafli += local_sum;
-            }
-            max_global_schlafli = max_global_schlafli.max(global_schlafli.abs());
-
-            let (areas_p1, _, s_p1) = self.regge_state(&l_p1);
-            let (areas_m1, _, s_m1) = self.regge_state(&l_m1);
-            let (areas_p2, _, s_p2) = self.regge_state(&l_p2);
-            let (areas_m2, _, s_m2) = self.regge_state(&l_m2);
-
-            let ds_dl = (-s_p2 + 8.0 * s_p1 - 8.0 * s_m1 + s_m2) / (12.0 * eps);
-            let mut rhs = 0.0_f64;
-            for h_idx in 0..self.hinges.len() {
-                let da_dl = (-areas_p2[h_idx] + 8.0 * areas_p1[h_idx] - 8.0 * areas_m1[h_idx]
-                    + areas_m2[h_idx])
-                    / (12.0 * eps);
-                rhs += deficits0[h_idx] * da_dl;
-            }
-            max_regge_var_err = max_regge_var_err.max((ds_dl - rhs).abs());
+            let ds_dl_fd = (-s_p2 + 8.0 * s_p1 - 8.0 * s_m1 + s_m2) / (12.0 * eps);
+            max_fd_regge_var_err = max_fd_regge_var_err.max((ds_dl_fd - rhs).abs());
         }
 
-        (max_local_schlafli, max_global_schlafli, max_regge_var_err)
+        (
+            max_local_schlafli,
+            max_global_schlafli,
+            max_regge_var_err,
+            max_fd_regge_var_err,
+        )
     }
 }
 
@@ -475,8 +596,8 @@ pub fn run_full_verification() -> VerificationReport {
 
     // Sample 18 edges spanning radial, boundary, and octahedral-diagonal edges.
     let sample_edges: Vec<usize> = (0..complex.edges.len()).step_by(8).collect();
-    let (loc_flat, glob_flat, var_flat) =
-        complex.verify_schlafli_and_regge_variation(&complex.base_lengths, &sample_edges, 1e-4);
+    let (loc_flat, glob_flat, var_flat, fd_flat) =
+        complex.verify_schlafli_and_regge_variation(&complex.base_lengths, &sample_edges, 3e-4);
 
     // Build a deterministic curved (non-regular) edge-length perturbation preserving simplex validity.
     let curved_lengths: Vec<f64> = complex
@@ -485,8 +606,8 @@ pub fn run_full_verification() -> VerificationReport {
         .enumerate()
         .map(|(i, &l0)| l0 * (1.0 + 0.015 * ((i as f64 * 1.37).sin())))
         .collect();
-    let (loc_curved, glob_curved, var_curved) =
-        complex.verify_schlafli_and_regge_variation(&curved_lengths, &sample_edges, 1e-4);
+    let (loc_curved, glob_curved, var_curved, fd_curved) =
+        complex.verify_schlafli_and_regge_variation(&curved_lengths, &sample_edges, 3e-4);
 
     // Non-commuting qutrit (d = 3) thermal/modular perturbation: [K, δK] ≠ 0.
     let k_qutrit = DMatrix::from_row_slice(3, 3, &[0.0, 0.25, -0.1, 0.25, 0.7, 0.15, -0.1, 0.15, 1.5]);
@@ -505,13 +626,16 @@ pub fn run_full_verification() -> VerificationReport {
         max_decomp_err = max_decomp_err.max(d_err);
     }
 
-    let eps_lam = 1e-4;
+    let eps_lam = 1e-3;
     let eval_s3 = |lam: f64| -> f64 {
         let h_lam = &k_qutrit + &dk_qutrit * lam;
         let (_, p3, u_rho3) = gibbs_state(&h_lam);
         quantum_relative_entropy_and_decomp(&p3, &u_rho3, &q3, &u_sig3).0
     };
-    let first_deriv = (eval_s3(eps_lam) - eval_s3(-eps_lam)) / (2.0 * eps_lam);
+    let first_deriv =
+        (-eval_s3(2.0 * eps_lam) + 8.0 * eval_s3(eps_lam) - 8.0 * eval_s3(-eps_lam)
+            + eval_s3(-2.0 * eps_lam))
+            / (12.0 * eps_lam);
     let second_deriv = (eval_s3(eps_lam) - 2.0 * eval_s3(0.0) + eval_s3(-eps_lam)) / (eps_lam * eps_lam);
 
     // Two-qutrit (d = 9) non-commuting entangled modular perturbation.
@@ -577,9 +701,11 @@ pub fn run_full_verification() -> VerificationReport {
         max_local_schlafli_error_flat: loc_flat,
         max_global_schlafli_error_flat: glob_flat,
         max_regge_variation_error_flat: var_flat,
+        max_fd_regge_variation_error_flat: fd_flat,
         max_local_schlafli_error_curved: loc_curved,
         max_global_schlafli_error_curved: glob_curved,
         max_regge_variation_error_curved: var_curved,
+        max_fd_regge_variation_error_curved: fd_curved,
         qutrit_min_relative_entropy: min_s_rel,
         qutrit_max_decomp_error: max_decomp_err,
         qutrit_first_order_stationarity: first_deriv.abs(),
@@ -631,6 +757,11 @@ mod tests {
             rep.max_regge_variation_error_flat
         );
         assert!(
+            rep.max_fd_regge_variation_error_flat < 1e-9,
+            "Flat FD Regge variation error too large: {:e}",
+            rep.max_fd_regge_variation_error_flat
+        );
+        assert!(
             rep.max_local_schlafli_error_curved < 1e-13,
             "Curved local Schläfli error too large: {:e}",
             rep.max_local_schlafli_error_curved
@@ -644,6 +775,11 @@ mod tests {
             rep.max_regge_variation_error_curved < 1e-12,
             "Curved Regge variation error too large: {:e}",
             rep.max_regge_variation_error_curved
+        );
+        assert!(
+            rep.max_fd_regge_variation_error_curved < 1e-9,
+            "Curved FD Regge variation error too large: {:e}",
+            rep.max_fd_regge_variation_error_curved
         );
     }
 

@@ -98,11 +98,12 @@ def ball24Euler : ℤ :=
   (ball24V : ℤ) - (ball24E : ℤ) + (ball24F : ℤ) - (ball24C : ℤ) + (ball24S4 : ℤ)
 
 /-- Deficit angle `ε_h = 2 π - ∑_σ I_{h,σ} θ_{h,σ}` at hinge `h` with incidence weights `I_{h,σ}`. -/
-def reggeDeficit {S : ℕ} (inc : Fin S → ℝ) (θ : Fin S → ℝ) : ℝ :=
+noncomputable def reggeDeficit {S : ℕ} (inc : Fin S → ℝ) (θ : Fin S → ℝ) : ℝ :=
   2 * Real.pi - ∑ σ : Fin S, inc σ * θ σ
 
 /-- Discrete Regge-Einstein-Hilbert action `S_Regge = ∑_h A_h ε_h`. -/
-def reggeAction {H S : ℕ} (A : Fin H → ℝ) (inc : Fin H → Fin S → ℝ) (θ : Fin H → Fin S → ℝ) : ℝ :=
+noncomputable def reggeAction {H S : ℕ} (A : Fin H → ℝ) (inc : Fin H → Fin S → ℝ)
+    (θ : Fin H → Fin S → ℝ) : ℝ :=
   ∑ h : Fin H, A h * reggeDeficit (inc h) (θ h)
 
 /-- Local simplex-by-simplex 4D Schläfli identities imply global cancellation of all `δθ` terms. -/
@@ -136,7 +137,8 @@ theorem hasDerivAt_reggeDeficit {S : ℕ} (inc : Fin S → ℝ)
       intro σ _
       exact (hθ σ).const_mul (inc σ)
     simpa using HasDerivAt.fun_sum hTerm
-  simpa [reggeDeficit] using (hasDerivAt_const t₀ (2 * Real.pi)).sub hSum
+  have hSub := hSum.const_sub (2 * Real.pi)
+  simpa [reggeDeficit] using hSub
 
 /-- Exact derivative of the discrete Regge action `S_Regge(t)` for any smooth deformation. -/
 -- [helper]
@@ -166,7 +168,8 @@ theorem hasDerivAt_reggeAction {H S : ℕ}
     congr 1
     refine Finset.sum_congr rfl fun h _ => ?_
     ring
-  simpa [reggeAction, hEq] using hSum
+  rw [hEq] at hSum
+  exact hSum
 
 /-- Theorem 1: The triangulated 24-cell 4-ball has exact f-vector `(25, 144, 312, 288, 96)` with
     `ball24S4 = 4 * cell24C = 96` and `χ(B^4) = 1`, and for every smooth 1-parameter deformation
@@ -235,7 +238,7 @@ theorem newtonConstant_eq_and_pos {d : ℕ} {A0 : ℝ} (hd : 2 ≤ d) (hA0 : 0 <
     `δA : Fin H → ℝ` and the hinge-by-hinge discrete Einstein-Regge field equation. -/
 -- [helper]
 theorem discrete_jacobson_variational_iff {H : ℕ}
-    (ε v k : Fin H → ℝ) (η Λ_eff : ℝ) (hη : η ≠ 0) :
+    (ε v k : Fin H → ℝ) (η Λ_eff : ℝ) (_hη : η ≠ 0) :
     (∀ δA : Fin H → ℝ,
       (∑ h : Fin H, ε h * δA h) - Λ_eff * (∑ h : Fin H, v h * δA h) =
       (1 / η) * (∑ h : Fin H, k h * δA h)) ↔
@@ -379,6 +382,7 @@ theorem thm_discrete_entanglement_equilibrium_einstein_and_GN :
   · intro A0 hA0
     obtain ⟨_, hG3, _⟩ := newtonConstant_eq_and_pos (d := 3) (by decide) hA0
     obtain ⟨_, hG2, _⟩ := newtonConstant_eq_and_pos (d := 2) (by decide) hA0
+    norm_cast at hG3 hG2
     have hL2Pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
     have hL3Pos : 0 < Real.log 3 := Real.log_pos (by norm_num)
     have hL2LtL3 : Real.log 2 < Real.log 3 :=
@@ -395,7 +399,7 @@ theorem thm_discrete_entanglement_equilibrium_einstein_and_GN :
         newtonConstantFromEntanglement 3 A0 < newtonConstantFromEntanglement 2 A0 := by
       rw [hG3, hG2]
       exact div_lt_div_of_pos_left hA0 (by positivity) (by linarith)
-    exact ⟨by simpa using hG3, by simpa using hG2, hRatio, hLt⟩
+    exact ⟨hG3, hG2, hRatio, hLt⟩
 
 /-! ## Section 3: Non-Commuting Klein Inequality & Hollands-Wald Canonical Energy Positivity -/
 
@@ -571,7 +575,7 @@ theorem hollands_wald_second_order_positivity
     (hRem : ∀ lam : ℝ, |R lam| ≤ C * |lam| ^ 3) :
     0 ≤ E_grav := by
   by_contra hNeg
-  push_neg at hNeg
+  push Not at hNeg
   have hPos : 0 < -E_grav := by linarith
   let lam : ℝ := (-E_grav) / (4 * (C + 1))
   have hDenPos : 0 < 4 * (C + 1) := by linarith

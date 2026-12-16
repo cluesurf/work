@@ -1,0 +1,84 @@
+\section{Sharp Qutrit Threshold for Contextuality and Gleason Rigidity}
+\label{sec:ks}
+
+Gleason's theorem~\cite{Gleason1957} and the Kochen--Specker theorem~\cite{KochenSpecker1967} demonstrate that non-contextual probability assignments on orthogonal frames are tightly constrained by Hilbert-space geometry, but only beginning at dimension $d = 3$. In a two-level system ($d = 2$), orthogonal bases never interlock: every ray belongs to a unique orthonormal basis $\{u, u^\perp\}$. Starting at $d = 3$, distinct orthonormal triads share rays, creating rigid combinatorial obstructions. We make this transition completely explicit at both $d = 2$ and $d = 3$.
+
+\subsection{Explicit Non-Contextual Valuation at \texorpdfstring{$d = 2$}{d = 2}}
+
+Identify one-dimensional subspaces of $\mathbb{C}^2$ with antipodal pairs $\{u, -u\}$ on the Bloch sphere $S^2 \subset \mathbb{R}^3$. Define the lexicographic hemisphere valuation $v_2 : \mathbb{R}^3 \setminus \{0\} \to \{0, 1\}$ by
+\begin{equation}
+  v_2(u_0, u_1, u_2) =
+  \begin{cases}
+    1 & \text{if } u_2 > 0, \text{ or } (u_2 = 0 \text{ and } u_1 > 0), \text{ or } (u_2 = u_1 = 0 \text{ and } u_0 > 0), \\
+    0 & \text{otherwise.}
+  \end{cases}
+  \label{eq:d2-valuation}
+\end{equation}
+
+\begin{proposition}[Failure of Kochen--Specker and Gleason at $d = 2$]
+\label{prop:d2-valuation}
+For every nonzero vector $u \in \mathbb{R}^3$, the function $v_2$ satisfies $v_2(u) \in \{0, 1\}$ and
+\[
+  v_2(u) + v_2(-u) = 1.
+\]
+\end{proposition}
+
+\begin{proof}
+Because $u \neq 0$, its last nonzero coordinate is either strictly positive or strictly negative. Replacing $u$ by $-u$ reverses the sign of that coordinate, so exactly one of $u$ or $-u$ satisfies the lexicographic positivity condition in~\eqref{eq:d2-valuation}.
+\end{proof}
+
+Proposition~\ref{prop:d2-valuation} exhibits an explicit non-contextual $\{0, 1\}$ frame function on all orthonormal bases of $\mathbb{C}^2$. Because a discontinuous $\{0, 1\}$-valued function on the connected sphere $S^2$ cannot take the trace form $\Tr(\rho P_u)$, both the Kochen--Specker impossibility and Gleason's trace-rule characterization fail strictly at $d = 2$.
+
+\subsection{Constructive \texorpdfstring{$33$}{33}-Ray Peres Obstruction at \texorpdfstring{$d = 3$}{d = 3}}
+
+At $d = 3$, non-contextual $\{0, 1\}$ valuations become algebraically impossible even when restricted to real rays in $\mathbb{R}^3 \subset \mathbb{C}^3$. A Kochen--Specker valuation on $\mathbb{R}^3$ is a map $v : \mathbb{R}^3 \setminus \{0\} \to \{\mathrm{false}, \mathrm{true}\}$ such that:
+\begin{enumerate}
+  \item For every orthogonal pair $x \perp y$, at most one of $v(x)$ and $v(y)$ is $\mathrm{true}$.
+  \item For every mutually orthogonal triad $\{x, y, z\}$, at least one of $v(x), v(y), v(z)$ is $\mathrm{true}$.
+\end{enumerate}
+
+Following Peres~\cite{Peres1991}, consider the $33$ explicit rays in $\mathbb{Z}[\sqrt{2}]^3 \subset \mathbb{R}^3$ grouped into four coordinate-permutation orbits summarized in Table~\ref{tab:peres33}. Over exact $\mathbb{Z}[\sqrt{2}]$ arithmetic, this $33$-ray configuration contains $72$ orthogonal pairs and $16$ orthogonal triads.
+
+\begin{table}[htbp]
+\centering
+\caption{The four coordinate-permutation orbit classes of the $33$-ray Peres configuration in $\mathbb{Z}[\sqrt{2}]^3 \subset \mathbb{R}^3$, totaling $33$ rays, $72$ orthogonal pairs, and $16$ orthogonal triads with $0$ non-contextual $\{0, 1\}$ colorings.}
+\label{tab:peres33}
+\begin{tabular}{@{}lcl@{}}
+\toprule
+Orbit Class & Rays & Representative Coordinates (up to sign) \\
+\midrule
+Standard axes & $3$ & $(1,0,0), (0,1,0), (0,0,1)$ \\
+Face diagonals & $6$ & Permutations of $(0, 1, \pm 1)$ \\
+Irrational planar rays & $12$ & Permutations of $(0, 1, \pm\sqrt{2})$ \\
+Irrational spatial rays & $12$ & Permutations of $(1, \pm 1, \pm\sqrt{2})$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Peres-$33$ Impossibility in $\mathbb{R}^3 \subset \mathbb{C}^3$]
+\label{thm:peres33}
+No map $v : \mathbb{R}^3 \setminus \{0\} \to \{\mathrm{false}, \mathrm{true}\}$ satisfies the Kochen--Specker pair and triad axioms on $\mathbb{R}^3$.
+\end{theorem}
+
+\begin{proof}
+Suppose such a valuation $v$ exists. In the standard triad $\{(1,0,0), (0,1,0), (0,0,1)\}$, at least one axis is assigned $\mathrm{true}$. By pulling $v$ back along a cyclic coordinate permutation (which preserves nonzero vectors and Euclidean inner products), assume without loss of generality that $v(0,0,1) = \mathrm{true}$. Orthogonality with $(0,0,1)$ immediately forces $(1,0,0)$, $(0,1,0)$, $(1,1,0)$, and $(1,-1,0)$ to be $\mathrm{false}$.
+
+Consider the orthogonal triad $\{(1,-1,0), (1,1,\sqrt{2}), (1,1,-\sqrt{2})\}$. Since $(1,-1,0)$ is $\mathrm{false}$, one of $(1,1,\pm\sqrt{2})$ is $\mathrm{true}$. If $v(1,1,-\sqrt{2}) = \mathrm{true}$, pull $v$ back along the reflection $(x_0, x_1, x_2) \mapsto (x_0, x_1, -x_2)$, noting that the triad $\{(1,0,0), (0,1,0), (0,0,-1)\}$ forces $v(0,0,-1) = \mathrm{true}$. Thus without loss of generality $v(0,0,1) = \mathrm{true}$ and $v(1,1,\sqrt{2}) = \mathrm{true}$.
+
+Write $s = \sqrt{2}$. Orthogonality with $(1,1,s)$ forces $(0, s, -1)$ and $(s, 0, -1)$ to be $\mathrm{false}$. The triads $\{(1,0,0), (0,s,-1), (0,1,s)\}$ and $\{(0,1,0), (s,0,-1), (1,0,s)\}$ then force
+\[
+  v(0, 1, s) = \mathrm{true},
+  \qquad
+  v(1, 0, s) = \mathrm{true}.
+\]
+Orthogonality with $(0,1,s)$ forces $(1, s, -1)$ and $(1, -s, 1)$ to be $\mathrm{false}$, while orthogonality with $(1,0,s)$ forces $(s, 1, -1)$ and $(s, -1, -1)$ to be $\mathrm{false}$.
+
+Now examine the orthogonal triad $\{(1,1,0), (1,-1,s), (1,-1,-s)\}$. Since $(1,1,0)$ is $\mathrm{false}$, two cases remain:
+\begin{itemize}
+  \item If $v(1,-1,s) = \mathrm{true}$, orthogonality forces $(0, s, 1)$ to be $\mathrm{false}$, so the triad $\{(1,0,0), (0,s,1), (0,1,-s)\}$ forces $v(0,1,-s) = \mathrm{true}$. This forces $(1, s, 1)$ and $(1, -s, -1)$ to be $\mathrm{false}$. The triads $\{(1,s,-1), (1,-s,-1), (1,0,1)\}$ and $\{(1,s,1), (1,-s,1), (1,0,-1)\}$ then force both $v(1,0,1) = \mathrm{true}$ and $v(1,0,-1) = \mathrm{true}$, contradicting $(1,0,1) \perp (1,0,-1)$.
+  \item If $v(1,-1,-s) = \mathrm{true}$, orthogonality forces $(s, 0, 1)$ to be $\mathrm{false}$, so the triad $\{(0,1,0), (s,0,1), (1,0,-s)\}$ forces $v(1,0,-s) = \mathrm{true}$. This forces $(s, 1, 1)$ and $(s, -1, 1)$ to be $\mathrm{false}$. The triads $\{(s,1,-1), (s,-1,1), (0,1,1)\}$ and $\{(s,1,1), (s,-1,-1), (0,1,-1)\}$ then force both $v(0,1,1) = \mathrm{true}$ and $v(0,1,-1) = \mathrm{true}$, contradicting $(0,1,1) \perp (0,1,-1)$.
+\end{itemize}
+Both branches yield a contradiction, proving that no non-contextual $\{0,1\}$ valuation exists on $\mathbb{R}^3$.
+\end{proof}
+
+Independent exhaustive backtracking over exact $\mathbb{Z}[\sqrt{2}]^3$ arithmetic confirms that the $33$-ray Peres configuration (with $72$ orthogonal pairs and $16$ orthogonal triads) admits exactly $0$ non-contextual $\{0,1\}$ colorings, while the $d = 2$ valuation~\eqref{eq:d2-valuation} satisfies $v_2(u) + v_2(-u) = 1$ on $1{,}000$ of $1{,}000$ tested Fibonacci-lattice antipodal pairs on $S^2$. Together, Proposition~\ref{prop:d2-valuation} and Theorem~\ref{thm:peres33} establish that $d = 3$ is the exact minimal dimension for quantum contextuality.

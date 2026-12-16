@@ -1,0 +1,33 @@
+\section{Introduction}
+\label{sec:intro}
+
+In continuum semiclassical gravity, Jacobson showed that the Einstein field equations can be interpreted as a local thermodynamic or entanglement-equilibrium condition on small causal diamonds \cite{jacobson1995thermodynamics,jacobson2016entanglement}. At second order around equilibrium, the positivity of quantum relative entropy implies non-negativity of the gravitational canonical energy, ruling out linearized and nonlinear negative-energy instabilities \cite{hollands2013stability,lashkari2014gravitational,faulkner2014gravitation,casini2008relative}. In the continuum, however, every step of this program presupposes a smooth four-dimensional Lorentzian manifold, a differentiable metric tensor, and a regulated continuum entanglement functional.
+
+A central open question in discrete quantum gravity is whether the entire entanglement-to-Einstein chain can be formulated and proved \emph{exactly} on a discrete four-dimensional simplicial complex without assuming any background continuum metric. The regular four-dimensional 24-cell $\{3,4,3\}$ and the hyperbolic four-dimensional honeycomb $\{3,4,3,4\}$ \cite{coxeter1973regular} provide an unusually rigid geometric arena for this question. The 24-cell is the unique self-dual regular four-polytope that tiles four-dimensional space without gaps, and its hyperbolic tessellation $\{3,4,3,4\}$ possesses exact isotropic horospheres whose discrete three-volumes grow by a factor of $18$ per radial shell.
+
+In this work we establish four constructive theorems that close the discrete algebraic, variational, information-theoretic, and cosmological pillars of the entanglement-to-Einstein correspondence on 24-cell simplicial complexes:
+\begin{enumerate}
+  \item \textbf{Exact 24-Cell Triangulation and Discrete Regge--Schl\"afli Variation.} Coning the 24 octahedral facets of the 24-cell (each subdivided into four tetrahedra along an internal diagonal) to the center yields a 96-simplex four-ball with exact Euler characteristic $\chi = 1$. Whenever the simplex-by-simplex four-dimensional Schl\"afli identity holds \cite{schlafli1858,milnor1994schlafli}, all dihedral-angle variations cancel identically in the discrete Regge action \cite{regge1961general}.
+  \item \textbf{Discrete Jacobson Equivalence and Zero-Parameter $G_N$.} Requiring total entanglement stationarity on triangular two-hinges at fixed discrete four-volume is algebraically equivalent to the hinge-by-hinge discrete Regge--Einstein equations. Matching the Unruh--modular normalization fixes Newton's constant uniquely with zero free parameters in terms of the fundamental hinge area quantum $A_0$ and local Hilbert-space dimension $d$.
+  \item \textbf{Non-Commuting Relative Entropy and Canonical Energy Positivity.} Using the doubly-stochastic eigenbasis overlap matrix of arbitrary finite-dimensional density operators, we prove full non-commuting Klein positivity and deduce non-negativity of the second-order gravitational canonical energy around every entanglement-equilibrium state.
+  \item \textbf{Discrete Horosphere Friedmann Expansion.} On $\{3,4,3,4\}$ horospheres, the exact discrete volume growth law yields a constant-rate discrete Friedmann equation in which negative bulk hyperbolic curvature induces a positive effective three-dimensional cosmological constant and strictly positive acceleration.
+\end{enumerate}
+
+Every theorem is formally verified in Lean~4 with zero axioms beyond the standard foundations of mathematics and zero incomplete proofs, and independently cross-checked to machine precision in Rust on perturbed 96-simplex 24-cell complexes and non-commuting qutrit density matrices. Section~\ref{sec:scope} records an explicit scope boundary distinguishing these unconditionally proved discrete results from open continuum problems.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{} l X l @{}}
+\toprule
+\textbf{Pillar} & \textbf{Exact Discrete Statement} & \textbf{Verification} \\
+\midrule
+Regge--Schl\"afli & $\frac{d}{dt} S_{\mathrm{Regge}} = \sum_h \varepsilon_h A'_h$ whenever $\sum_{h \subset \sigma} A_h \theta'_{h,\sigma} = 0$ & Lean~4 + 96-simplex Rust \\
+Entanglement $\Leftrightarrow$ Einstein & $\varepsilon_h - \Lambda_{\mathrm{eff}} v_h = 8\pi G_N T_h$ with $G_N = A_0 / (4 \ln d)$ & Lean~4 + analytic ratio \\
+Canonical Energy & $S(\rho \Vert \sigma) = \Delta \langle K_\sigma \rangle - \Delta S_{\mathrm{vN}} \ge 0 \implies \mathcal{E}_{\mathrm{grav}} \ge 0$ & Lean~4 + $d=3,9$ Rust \\
+Horosphere Friedmann & $H_D^2 + k / a_D^2 = \frac{8\pi G_N}{3}\rho_{\mathrm{eff}} + \Lambda_{\mathrm{disc}}/3$, $\Lambda_{\mathrm{eff}} = -\Lambda_H > 0$ & Lean~4 + shell $D \le 12$ \\
+\bottomrule
+\end{tabularx}
+\caption{Summary of the four constructive pillars established on 24-cell simplicial complexes and $\{3,4,3,4\}$ horospheres.}
+\label{tab:overview}
+\end{table}

@@ -1,0 +1,104 @@
+\section{The 96-Simplex 24-Cell Complex and Exact Regge--Schl\"afli Variation}
+\label{sec:schlafli}
+
+\subsection{Barycentric Triangulation of the 24-Cell Four-Ball}
+
+The regular four-dimensional 24-cell $\{3,4,3\}$ has 24 vertices given by the $D_4$ root vectors of squared Euclidean norm $2$, namely all permutations and sign choices of $(\pm 1, \pm 1, 0, 0)$. Its boundary $S^3$ carries the self-dual $f$-vector
+\[
+(V, E, F, C) = (24, 96, 96, 24),
+\qquad
+\chi(S^3) = 24 - 96 + 96 - 24 = 0,
+\]
+with 24 octahedral three-cells as facets. Each octahedral facet has six vertices and three internal antipodal diagonals of length $2$. Choosing one internal diagonal per octahedron partitions that octahedron into four congruent tetrahedra sharing the diagonal. Coning each resulting tetrahedron to the central vertex $O = (0,0,0,0)$ produces a pure simplicial triangulation of the solid 24-cell four-ball $B^4$ into $24 \times 4 = 96$ four-simplices.
+
+Counting faces of each dimension across this triangulation yields
+\[
+(V, E, F, C, S_4) = (25, 144, 312, 288, 96),
+\]
+where the 144 edges consist of 96 boundary edges, 24 radial edges, and 24 octahedral diagonals, and the 312 triangular two-hinges consist of 96 boundary triangles, 96 radial boundary-edge cones, 96 octahedral-interior triangles, and 24 radial diagonal cones. Its alternating sum recovers the exact Euler characteristic of a four-ball:
+\[
+\chi(B^4) = 25 - 144 + 312 - 288 + 96 = 1.
+\]
+For the regular 24-cell of edge length $L = \sqrt{2}$, each of the 96 four-simplices has four-volume $1/12$, summing to the exact total four-volume $V_4 = 2 L^4 = 8$.
+
+\subsection{Intrinsic Cayley--Menger Geometry and Exact Schl\"afli Cancellation}
+
+In discrete Regge calculus \cite{regge1961general}, a piecewise-flat four-dimensional simplicial geometry is specified entirely by the edge lengths $\ell_e > 0$, with no background coordinate chart or smooth metric tensor. For any four-simplex $\sigma = (v_0, v_1, v_2, v_3, v_4)$, let $C(\sigma)$ denote its $6 \times 6$ bordered Cayley--Menger matrix with $C_{0,0} = 0$, $C_{0,a+1} = C_{a+1,0} = 1$, and $C_{a+1,b+1} = \ell_{v_a v_b}^2$ for $0 \le a,b \le 4$. Its four-volume satisfies
+\[
+V_4(\sigma)^2 = -\frac{\det C(\sigma)}{9216}.
+\]
+Setting $B_{ab} = -2 (C^{-1})_{a+1,b+1}$ yields the inner products of the barycentric coordinate gradients $\nabla \lambda_a \cdot \nabla \lambda_b$. The interior dihedral angle $\theta_{h,\sigma}$ along the triangular two-hinge $h$ opposite vertices $p < q$ is then given purely in terms of edge lengths by
+\[
+\cos \theta_{h,\sigma} = -\frac{B_{pq}}{\sqrt{B_{pp} B_{qq}}}.
+\]
+Furthermore, under any smooth edge perturbation $\ell_e \mapsto \ell_e(t)$, the matrix-inverse identity $\partial_e (C^{-1}) = -C^{-1} (\partial_e C) C^{-1}$ determines $\partial \theta_{h,\sigma} / \partial \ell_e$ analytically without finite-difference truncation error.
+
+At each triangular two-hinge $h$ of area $A_h$, let $I_{h,\sigma} \in \{0,1\}$ denote the incidence indicator of $h \subset \sigma$. The deficit angle and discrete Regge--Einstein--Hilbert action are
+\[
+\varepsilon_h = 2\pi - \sum_{\sigma} I_{h,\sigma}\,\theta_{h,\sigma},
+\qquad
+S_{\mathrm{Regge}} = \sum_{h} A_h\,\varepsilon_h.
+\]
+The classical four-dimensional Schl\"afli identity \cite{schlafli1858,milnor1994schlafli} states that for every four-simplex $\sigma$ and every smooth deformation of its edge lengths, the area-weighted sum of dihedral-angle derivatives vanishes:
+\[
+\sum_{h} I_{h,\sigma}\,A_h\,\theta'_{h,\sigma} = 0.
+\]
+Because the finite double sum over hinges $h$ and simplices $\sigma$ commutes identically, local simplex-by-simplex Schl\"afli vanishing implies global cancellation of all dihedral-angle variations in $S_{\mathrm{Regge}}$.
+
+\begin{theorem}[Discrete Regge--Schl\"afli Variation]
+\label{thm:schlafli}
+For the 96-simplex 24-cell four-ball, $S_4 = 4 C = 96$ and $\chi(B^4) = 1$. Moreover, on any finite simplicial complex with hinges $h \in \{1,\dots,H\}$ and four-simplices $\sigma \in \{1,\dots,S\}$, let $t \mapsto (A_h(t), \theta_{h,\sigma}(t))$ be a differentiable one-parameter deformation with derivatives $(A'_h, \theta'_{h,\sigma})$ at $t_0$. If the local four-dimensional Schl\"afli identity
+\[
+\sum_{h=1}^{H} I_{h,\sigma}\,A_h(t_0)\,\theta'_{h,\sigma} = 0
+\]
+holds for every simplex $\sigma$, then the Regge action is differentiable at $t_0$ with exact first variation
+\[
+\left.\frac{d}{dt}\,S_{\mathrm{Regge}}(t)\right|_{t=t_0}
+= \sum_{h=1}^{H} \varepsilon_h(t_0)\,A'_h.
+\]
+\end{theorem}
+
+\begin{proof}
+Differentiating $\varepsilon_h(t) = 2\pi - \sum_\sigma I_{h,\sigma}\theta_{h,\sigma}(t)$ termwise gives $\varepsilon'_h(t_0) = -\sum_\sigma I_{h,\sigma}\theta'_{h,\sigma}$. Applying the product and sum rules to $S_{\mathrm{Regge}}(t) = \sum_h A_h(t)\varepsilon_h(t)$ yields
+\[
+\left.\frac{d}{dt}\,S_{\mathrm{Regge}}(t)\right|_{t=t_0}
+= \sum_{h=1}^{H} \varepsilon_h(t_0)\,A'_h
+- \sum_{h=1}^{H} A_h(t_0) \sum_{\sigma=1}^{S} I_{h,\sigma}\,\theta'_{h,\sigma}.
+\]
+Interchanging the finite sums rewrites the second term as $\sum_{\sigma=1}^{S} \sum_{h=1}^{H} I_{h,\sigma} A_h(t_0) \theta'_{h,\sigma}$, which vanishes identically by hypothesis.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=0.55cm and 0.65cm,
+  box/.style={
+    rectangle, rounded corners=2pt, draw=twZincRule, line width=0.8pt,
+    fill=white, text width=3.25cm, align=center, inner sep=6pt, font=\footnotesize
+  },
+  arr/.style={-{Latex[length=2.2mm,width=1.5mm]}, line width=0.9pt, draw=twZinc}
+]
+  \node[box, draw=twViolet, fill=twViolet!5] (b1)
+    {\textbf{\color{twViolet}1. 96-Simplex 24-Cell}\\[2pt]
+     $\chi(B^4)=1$, $C(\sigma)^{-1}$\\
+     $\sum_{h\subset\sigma} A_h \delta\theta_{h,\sigma} = 0$};
+  \node[box, draw=twBlue, fill=twBlue!5, right=of b1] (b2)
+    {\textbf{\color{twBlue}2. Entanglement Equilibrium}\\[2pt]
+     $S_{\mathrm{UV}} = \eta \sum_h A_h$\\
+     $\eta\,\delta A + \delta\langle K\rangle = 0|_{\delta V_4=0}$};
+  \node[box, draw=twEmerald, fill=twEmerald!5, right=of b2] (b3)
+    {\textbf{\color{twEmerald}3. Regge--Einstein \& $G_N$}\\[2pt]
+     $\varepsilon_h - \Lambda_{\mathrm{eff}} v_h = 8\pi G_N T_h$\\
+     $G_N = A_0 / (4 \ln d)$};
+  \node[box, draw=twPink, fill=twPink!5, right=of b3] (b4)
+    {\textbf{\color{twPink}4. Nonlinear Positivity}\\[2pt]
+     $S(\rho \Vert \sigma) \ge 0 \implies \mathcal{E}_{\mathrm{grav}} \ge 0$\\
+     $\{3,4,3,4\}$: $\Lambda_{\mathrm{eff}} = -\Lambda_H > 0$};
+
+  \draw[arr] (b1) -- (b2);
+  \draw[arr] (b2) -- (b3);
+  \draw[arr] (b3) -- (b4);
+\end{tikzpicture}
+\caption{Logical architecture of the discrete entanglement-to-Einstein derivation on 24-cell complexes, from intrinsic four-simplex Schl\"afli cancellation to discrete Einstein equations, zero-parameter $G_N$, second-order canonical energy positivity, and $\{3,4,3,4\}$ horosphere expansion.}
+\label{fig:pipeline}
+\end{figure}

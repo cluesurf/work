@@ -419,14 +419,26 @@ theorem spin10Weight2_positive_chirality_complete :
     (∀ i j : Fin 16, (∀ b : Fin 5, spin10Weight2 i b = spin10Weight2 j b) → i = j) := by
   decide
 
-/-- Weak isospin `T_3 = (s_3 - s_4) / 2 = (2s_3 - 2s_4) / 4` derived from the `Spin(10)` weight. -/
+/-- Scaled (`× 4`) integer weak isospin `4 T_3 = 2s_3 - 2s_4`. -/
+def weakT3x4 (i : Fin 16) : ℤ :=
+  spin10Weight2 i 3 - spin10Weight2 i 4
+
+/-- Scaled (`× 12`) integer weak hypercharge `12 Y = 2(2s_0 + 2s_1 + 2s_2) - 3(2s_3 + 2s_4)`. -/
+def hyperYx12 (i : Fin 16) : ℤ :=
+  2 * (spin10Weight2 i 0 + spin10Weight2 i 1 + spin10Weight2 i 2) -
+  3 * (spin10Weight2 i 3 + spin10Weight2 i 4)
+
+/-- Scaled (`× 4`) integer color Cartan generator `4 T_3^c = 2s_0 - 2s_1`. -/
+def colorT3x4 (i : Fin 16) : ℤ :=
+  spin10Weight2 i 0 - spin10Weight2 i 1
+
+/-- Weak isospin `T_3 = (s_3 - s_4) / 2` derived from the `Spin(10)` weight. -/
 def weakT3 (i : Fin 16) : ℚ :=
-  ((spin10Weight2 i 3 - spin10Weight2 i 4 : ℤ) : ℚ) / 4
+  (weakT3x4 i : ℚ) / 4
 
 /-- Weak hypercharge `Y = (s_0 + s_1 + s_2)/3 - (s_3 + s_4)/2` derived from the `Spin(10)` weight. -/
 def hyperY (i : Fin 16) : ℚ :=
-  ((spin10Weight2 i 0 + spin10Weight2 i 1 + spin10Weight2 i 2 : ℤ) : ℚ) / 6 -
-  ((spin10Weight2 i 3 + spin10Weight2 i 4 : ℤ) : ℚ) / 4
+  (hyperYx12 i : ℚ) / 12
 
 /-- Electric charge `Q = T_3 + Y` derived from the `Spin(10)` weight. -/
 def electricQ (i : Fin 16) : ℚ :=
@@ -434,7 +446,7 @@ def electricQ (i : Fin 16) : ℚ :=
 
 /-- Color Cartan generator `T_3^c = (s_0 - s_1) / 2` derived from the `Spin(10)` weight. -/
 def colorT3 (i : Fin 16) : ℚ :=
-  ((spin10Weight2 i 0 - spin10Weight2 i 1 : ℤ) : ℚ) / 4
+  (colorT3x4 i : ℚ) / 4
 
 /-- Color triplet sign (`+1` for `3`, `-1` for `3̄`, `0` for `SU(3)_c` singlets). -/
 def colorTrialitySign (i : Fin 16) : ℤ :=
@@ -445,6 +457,16 @@ def colorTrialitySign (i : Fin 16) : ℤ :=
 def isWeakDoubletState (i : Fin 16) : Bool :=
   spin10Weight2 i 3 ≠ spin10Weight2 i 4
 
+/-- Exact integer electric charge quantization `12 Q ∈ {8, -4, -8, 4, 0, -12, 12}`. -/
+-- [helper]
+theorem electricQx12_quantized :
+    ∀ i : Fin 16,
+      3 * weakT3x4 i + hyperYx12 i = 8 ∨ 3 * weakT3x4 i + hyperYx12 i = -4 ∨
+      3 * weakT3x4 i + hyperYx12 i = -8 ∨ 3 * weakT3x4 i + hyperYx12 i = 4 ∨
+      3 * weakT3x4 i + hyperYx12 i = 0 ∨ 3 * weakT3x4 i + hyperYx12 i = -12 ∨
+      3 * weakT3x4 i + hyperYx12 i = 12 := by
+  decide
+
 /-- Exact electric charge quantization across all `16` Weyl fermions of one generation. -/
 -- [helper]
 theorem electricQ_quantized :
@@ -453,7 +475,23 @@ theorem electricQ_quantized :
       electricQ i = -2 / 3 ∨ electricQ i = 1 / 3 ∨
       electricQ i = 0 ∨ electricQ i = -1 ∨ electricQ i = 1 := by
   intro i
-  fin_cases i <;> norm_num [electricQ, weakT3, hyperY, spin10Weight2]
+  have hq : electricQ i = ((3 * weakT3x4 i + hyperYx12 i : ℤ) : ℚ) / 12 := by
+    unfold electricQ weakT3 hyperY
+    push_cast
+    ring
+  rw [hq]
+  rcases electricQx12_quantized i with h | h | h | h | h | h | h <;> rw [h] <;> norm_num
+
+/-- Exact integer anomaly sums on `16_L` (all identically zero). -/
+-- [helper]
+theorem spin10_16L_integer_anomalies :
+    (∑ i : Fin 16, hyperYx12 i) = 0 ∧
+    (∑ i : Fin 16, hyperYx12 i ^ 3) = 0 ∧
+    (∑ i : Fin 16, weakT3x4 i ^ 2 * hyperYx12 i) = 0 ∧
+    (∑ i : Fin 16, colorT3x4 i ^ 2 * hyperYx12 i) = 0 ∧
+    (∑ i : Fin 16, colorTrialitySign i) = 0 ∧
+    ((Finset.univ.filter fun i : Fin 16 => isWeakDoubletState i = true).card / 2) % 2 = 0 := by
+  decide
 
 /-- Exact cancellation of all six gauge and mixed gravitational anomalies in `16_L`. -/
 -- [helper]
@@ -464,11 +502,38 @@ theorem spin10_16L_all_six_anomalies_vanish :
     (∑ i : Fin 16, colorT3 i ^ 2 * hyperY i) = 0 ∧
     (∑ i : Fin 16, colorTrialitySign i) = 0 ∧
     ((Finset.univ.filter fun i : Fin 16 => isWeakDoubletState i = true).card / 2) % 2 = 0 := by
-  refine ⟨?_, ?_, ?_, ?_, by decide, by decide⟩
-  · simp [Fin.sum_univ_succ, hyperY, spin10Weight2]; norm_num
-  · simp [Fin.sum_univ_succ, hyperY, spin10Weight2]; norm_num
-  · simp [Fin.sum_univ_succ, weakT3, hyperY, spin10Weight2]; norm_num
-  · simp [Fin.sum_univ_succ, colorT3, hyperY, spin10Weight2]; norm_num
+  have hi := spin10_16L_integer_anomalies
+  refine ⟨?_, ?_, ?_, ?_, hi.2.2.2.2.1, hi.2.2.2.2.2⟩
+  · have : (∑ i : Fin 16, hyperY i) = ((∑ i : Fin 16, hyperYx12 i : ℤ) : ℚ) / 12 := by
+      simp only [hyperY, div_eq_mul_inv, ← Finset.sum_mul, Int.cast_sum]
+    rw [this, hi.1]; norm_num
+  · have : (∑ i : Fin 16, hyperY i ^ 3) = ((∑ i : Fin 16, hyperYx12 i ^ 3 : ℤ) : ℚ) / 1728 := by
+      have hterm : ∀ i : Fin 16, hyperY i ^ 3 = ((hyperYx12 i ^ 3 : ℤ) : ℚ) / 1728 := fun i => by
+        unfold hyperY; push_cast; ring
+      simp_rw [hterm, div_eq_mul_inv, ← Finset.sum_mul, Int.cast_sum]
+    rw [this, hi.2.1]; norm_num
+  · have : (∑ i : Fin 16, weakT3 i ^ 2 * hyperY i) =
+        ((∑ i : Fin 16, weakT3x4 i ^ 2 * hyperYx12 i : ℤ) : ℚ) / 192 := by
+      have hterm : ∀ i : Fin 16,
+          weakT3 i ^ 2 * hyperY i = ((weakT3x4 i ^ 2 * hyperYx12 i : ℤ) : ℚ) / 192 := fun i => by
+        unfold weakT3 hyperY; push_cast; ring
+      simp_rw [hterm, div_eq_mul_inv, ← Finset.sum_mul, Int.cast_sum]
+    rw [this, hi.2.2.1]; norm_num
+  · have : (∑ i : Fin 16, colorT3 i ^ 2 * hyperY i) =
+        ((∑ i : Fin 16, colorT3x4 i ^ 2 * hyperYx12 i : ℤ) : ℚ) / 192 := by
+      have hterm : ∀ i : Fin 16,
+          colorT3 i ^ 2 * hyperY i = ((colorT3x4 i ^ 2 * hyperYx12 i : ℤ) : ℚ) / 192 := fun i => by
+        unfold colorT3 hyperY; push_cast; ring
+      simp_rw [hterm, div_eq_mul_inv, ← Finset.sum_mul, Int.cast_sum]
+    rw [this, hi.2.2.2.1]; norm_num
+
+/-- Exact integer quadratic Casimir sums on `16_L`. -/
+-- [helper]
+theorem spin10_16L_integer_casimir_traces :
+    (∑ i : Fin 16, weakT3x4 i ^ 2) = 32 ∧
+    (∑ i : Fin 16, hyperYx12 i ^ 2) = 480 ∧
+    (∑ i : Fin 16, colorT3x4 i ^ 2) = 32 := by
+  decide
 
 /-- Exact quadratic Casimir traces on `16_L`: `Tr(T_3²) = 2`, `Tr(Y²) = 10/3`, `Tr((T_3^c)²) = 2`. -/
 -- [helper]
@@ -476,10 +541,23 @@ theorem spin10_16L_casimir_traces :
     (∑ i : Fin 16, weakT3 i ^ 2) = 2 ∧
     (∑ i : Fin 16, hyperY i ^ 2) = 10 / 3 ∧
     (∑ i : Fin 16, colorT3 i ^ 2) = 2 := by
+  have hi := spin10_16L_integer_casimir_traces
   refine ⟨?_, ?_, ?_⟩
-  · simp [Fin.sum_univ_succ, weakT3, spin10Weight2]; norm_num
-  · simp [Fin.sum_univ_succ, hyperY, spin10Weight2]; norm_num
-  · simp [Fin.sum_univ_succ, colorT3, spin10Weight2]; norm_num
+  · have : (∑ i : Fin 16, weakT3 i ^ 2) = ((∑ i : Fin 16, weakT3x4 i ^ 2 : ℤ) : ℚ) / 16 := by
+      have hterm : ∀ i : Fin 16, weakT3 i ^ 2 = ((weakT3x4 i ^ 2 : ℤ) : ℚ) / 16 := fun i => by
+        unfold weakT3; push_cast; ring
+      simp_rw [hterm, div_eq_mul_inv, ← Finset.sum_mul, Int.cast_sum]
+    rw [this, hi.1]; norm_num
+  · have : (∑ i : Fin 16, hyperY i ^ 2) = ((∑ i : Fin 16, hyperYx12 i ^ 2 : ℤ) : ℚ) / 144 := by
+      have hterm : ∀ i : Fin 16, hyperY i ^ 2 = ((hyperYx12 i ^ 2 : ℤ) : ℚ) / 144 := fun i => by
+        unfold hyperY; push_cast; ring
+      simp_rw [hterm, div_eq_mul_inv, ← Finset.sum_mul, Int.cast_sum]
+    rw [this, hi.2.1]; norm_num
+  · have : (∑ i : Fin 16, colorT3 i ^ 2) = ((∑ i : Fin 16, colorT3x4 i ^ 2 : ℤ) : ℚ) / 16 := by
+      have hterm : ∀ i : Fin 16, colorT3 i ^ 2 = ((colorT3x4 i ^ 2 : ℤ) : ℚ) / 16 := fun i => by
+        unfold colorT3; push_cast; ring
+      simp_rw [hterm, div_eq_mul_inv, ← Finset.sum_mul, Int.cast_sum]
+    rw [this, hi.2.2]; norm_num
 
 /-- Exact zero-parameter GUT hypercharge normalization `k_1 = 5/3` and Weinberg angle
     `sin²θ_W(M_U) = 3/8`, invariant under any `N_gen ≥ 1` generations (in particular `N_gen = 3`). -/
@@ -561,12 +639,7 @@ theorem spectral_cauchy_schwarz (x : Fin 12 → ℝ) :
         yukawaWeight i * (yukawaWeight j * x j ^ 2) -
         2 * ((yukawaWeight i * x i) * (yukawaWeight j * x j)) := fun i j => by ring
     simp_rw [hstep, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,
-      ← Finset.sum_mul]
-    have hcomm :
-        ∑ i : Fin 12, yukawaWeight i * ∑ j : Fin 12, yukawaWeight j * x j ^ 2 =
-        (∑ i : Fin 12, yukawaWeight i) * ∑ j : Fin 12, yukawaWeight j * x j ^ 2 := by
-      rw [Finset.sum_mul]
-    rw [hcomm]
+      ← Finset.sum_mul, ← Finset.mul_sum]
     unfold spectralA spectralB
     ring
   rw [hexpand, sum_yukawaWeight] at hnn
@@ -674,9 +747,9 @@ theorem uTBM_probabilities :
   have h3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   refine ⟨?_, ?_, ?_, ?_⟩
   · simp [uTBM, div_pow, h2, h3]
-  · simp [uTBM, div_pow, h3]
+  · simp [uTBM, h3]
   · simp [uTBM]
-  · simp [uTBM, div_pow, h2]
+  · simp [uTBM, h2]
 
 /-- Exact `μ-τ` reflection symmetry `|U_{μi}|² = |U_{τi}|²` for all `i ∈ Fin 3`. -/
 -- [helper]

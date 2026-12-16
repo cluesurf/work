@@ -1,0 +1,64 @@
+\section{Non-Amenable Pointer-Basis Selection and Global Unitarity}
+\label{sec:pointer}
+
+Sections~\ref{sec:lp}--\ref{sec:ks} isolate the kinematic arena of quantum mechanics: complex Hilbert spaces of dimension $d \ge 3$ equipped with the quadratic Born rule. A final structural pillar concerns how stable classical pointer records emerge dynamically from a globally reversible evolution~\cite{Zurek2003,Korbicz2014}. On amenable Euclidean lattices such as $\mathbb{Z}^4$, the volume of a ball of radius $D$ grows only polynomially as $(2D + 1)^4$, permitting finite-volume recurrences and slow coherence dispersal. On the four-dimensional hyperbolic honeycomb $\{3,4,3,4\}$, by contrast, each outward shell expands by a branching factor of at least $18$, providing an exponential sink of independent environment degrees of freedom.
+
+\subsection{Doubly-Exponential Pointer Decoherence vs.\ Global Unitarity}
+
+Consider a system prepared in a coherent superposition across distinct pointer sectors and coupled to a shell of $M(D) = 18^D$ independent environment sites at graph depth $D$, where each site interaction contracts off-diagonal pointer coherence by a factor $1 - \delta$ with $0 < \delta < 1$.
+
+\begin{theorem}[Non-Amenable Pointer Dominance and Unitary Purity Conservation]
+\label{thm:pointer}
+The following hold for every shell depth $D \in \mathbb{N}$ and contraction rate $\delta \in (0, 1)$:
+\begin{enumerate}
+  \item For every $D \ge 3$, the $\{3,4,3,4\}$ shell volume strictly dominates the four-dimensional Euclidean ball volume:
+  \[
+    (2D + 1)^4 < 18^D.
+  \]
+  \item Consequently, for every $D \ge 3$ and every $\delta \in (0, 1)$, non-amenable off-diagonal pointer coherence strictly dominates Euclidean decoherence:
+  \[
+    (1 - \delta)^{18^D} < (1 - \delta)^{(2D + 1)^4}.
+  \]
+  \item For every off-diagonal amplitude $c \in \mathbb{C}$, $|c|(1 - \delta)^{18^D} \le |c|$, decaying doubly exponentially in $D$.
+  \item Simultaneously, for any finite dimension $d$, any unitary operator $U \in \mathrm{U}(d)$ ($U^\dagger U = I_d$), and any density matrix $\rho$, global evolution $\rho' = U \rho U^\dagger$ preserves exact trace and exact purity:
+  \[
+    \Tr(U \rho U^\dagger) = \Tr(\rho),
+    \qquad
+    \Tr\bigl((U \rho U^\dagger)^2\bigr) = \Tr(\rho^2).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For part~(1), at the base $D = 3$ we have $(2 \cdot 3 + 1)^4 = 7^4 = 2401 < 5832 = 18^3$. For the inductive step $k \to k + 1$ with $k \ge 3$, note that $2(k + 1) + 1 = 2k + 3 \le 2(2k + 1)$, so
+\[
+  (2(k + 1) + 1)^4 \le 2^4 (2k + 1)^4 = 16 (2k + 1)^4 < 18 (2k + 1)^4 < 18 \cdot 18^k = 18^{k+1}.
+\]
+Part~(2) follows immediately from strict monotonicity of $x \mapsto (1 - \delta)^x$ for $0 < 1 - \delta < 1$. Part~(3) follows from $0 \le (1 - \delta)^{18^D} \le 1$. For part~(4), cyclicity of the trace gives
+\[
+  \Tr(U \rho U^\dagger) = \Tr(U^\dagger U \rho) = \Tr(\rho),
+\]
+and $(U \rho U^\dagger)^2 = U \rho (U^\dagger U) \rho U^\dagger = U \rho^2 U^\dagger$, whence $\Tr((U \rho U^\dagger)^2) = \Tr(U^\dagger U \rho^2) = \Tr(\rho^2)$.
+\end{proof}
+
+Table~\ref{tab:pointer-scaling} compares the $\{3,4,3,4\}$ shell volume and base-$10$ logarithm of the pointer coherence bound against the Euclidean $\mathbb{Z}^4$ control for $\delta = 0.2$ and $D = 1, \dots, 6$. By depth $D = 6$, off-diagonal coherence on $\{3,4,3,4\}$ drops below $10^{-3{,}296{,}125}$, compared to $10^{-2{,}768}$ on $\mathbb{Z}^4$, while direct unitary evolution under the $24 \times 24$ cyclotomic mixer $M_{24}$ over $10$ steps exhibits a global purity drift of $9.99 \times 10^{-16}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of non-amenable $\{3,4,3,4\}$ shell volume $18^D$ and Euclidean $\mathbb{Z}^4$ ball volume $(2D + 1)^4$, with corresponding pointer-coherence ceilings $\log_{10}((1-\delta)^V)$ at $\delta = 0.2$.}
+\label{tab:pointer-scaling}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Depth $D$ & $18^D$ & $(2D + 1)^4$ & $\log_{10}(0.8^{18^D})$ & $\log_{10}(0.8^{(2D+1)^4})$ \\
+\midrule
+$1$ & $18$ & $81$ & $-1.74$ & $-7.85$ \\
+$2$ & $324$ & $625$ & $-31.40$ & $-60.57$ \\
+$3$ & $5{,}832$ & $2{,}401$ & $-565.18$ & $-232.68$ \\
+$4$ & $104{,}976$ & $6{,}561$ & $-10{,}173.23$ & $-635.83$ \\
+$5$ & $1{,}889{,}568$ & $14{,}641$ & $-183{,}118.06$ & $-1{,}418.86$ \\
+$6$ & $34{,}012{,}224$ & $28{,}561$ & $-3{,}296{,}125.07$ & $-2{,}767.85$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This contrast clarifies the physical role of hyperbolic geometry in decoherence: global dynamics remains strictly unitary and information-preserving, while local subsystems lose phase coherence across pointer sectors at a doubly-exponential rate that suppresses finite-depth revivals.

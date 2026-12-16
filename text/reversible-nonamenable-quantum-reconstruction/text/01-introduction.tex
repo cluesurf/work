@@ -1,0 +1,40 @@
+\section{Introduction}
+
+Standard textbook formulations of quantum mechanics introduce four seemingly independent postulates at the outset: probability weights are given by squared moduli of amplitudes, state vectors live over the complex field $\mathbb{C}$ rather than $\mathbb{R}$ or $\mathbb{H}$, sharp measurement outcomes resist non-contextual hidden-variable assignments starting in dimension three, and macroscopic apparatus states decohere into stable pointer sectors despite globally unitary evolution. A central program of quantum foundations~\cite{Hardy2001,Aaronson2004,Chiribella2011} is to determine which of these structural features are genuinely independent axioms and which are mathematically forced once a small set of operational and dynamical constraints is fixed.
+
+This paper establishes a unified, constructively verified reconstruction of all four pillars from three structural inputs: a linear state space carrying an $\ell^p$-norm-preserving reversible mixer that is not a mere permutation, operational local tomography across bipartite composites, and coupling to a non-amenable hyperbolic bath modeled on the four-dimensional $\{3,4,3,4\}$ honeycomb. Rather than appealing to asymptotic limits or heuristic continuity assumptions, every theorem is proved in finite dimension by elementary algebraic and combinatorial methods, backed by machine-checked formal proofs and exact numerical verification.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=twZincRule, rounded corners=3pt, fill=white, line width=0.8pt,
+              text width=3.45cm, align=center, inner sep=5pt, font=\footnotesize},
+  hdr/.style={font=\footnotesize\bfseries},
+  arr/.style={-{Stealth[length=5pt]}, line width=0.9pt, draw=twZinc}
+]
+  \node[box, draw=twViolet] (p1) at (0,0)
+    {\textcolor{twViolet}{\textbf{1. Born Exponent}}\\[2pt]
+     Non-permutation $\ell^p$ mixer\\
+     forces $p = 2$};
+  \node[box, draw=twBlue] (p2) at (4.3,0)
+    {\textcolor{twBlue}{\textbf{2. Complex Field}}\\[2pt]
+     Local tomography \&\\
+     $T_{\mathbb{C}} = 6\sqrt{2} > 7.6605$};
+  \node[box, draw=twEmerald] (p3) at (8.6,0)
+    {\textcolor{twEmerald}{\textbf{3. Qutrit Threshold}}\\[2pt]
+     $d = 2$ valuation vs.\\
+     $d = 3$ Peres-$33$ obstruction};
+  \node[box, draw=twPink] (p4) at (12.9,0)
+    {\textcolor{twPink}{\textbf{4. Pointer Selection}}\\[2pt]
+     $\{3,4,3,4\}$ decay $(1-\delta)^{18^D}$\\
+     with exact unitarity};
+
+  \draw[arr] (p1.east) -- (p2.west);
+  \draw[arr] (p2.east) -- (p3.west);
+  \draw[arr] (p3.east) -- (p4.west);
+\end{tikzpicture}
+\caption{Logical chain of the four finite-dimensional reconstruction theorems. Each stage isolates a distinct structural property of quantum theory while keeping input postulates explicit.}
+\label{fig:architecture}
+\end{figure}
+
+Figure~\ref{fig:architecture} summarizes the logical progression. Section~\ref{sec:lp} proves the finite-dimensional Banach--Lamperti rigidity theorem over both $\mathbb{R}^n$ and $\mathbb{C}^n$ without calculus, showing that any non-permutation linear isometry of $\ell^p$ forces $p = 2$. Section~\ref{sec:complex} establishes the exact division-algebra dimension law for local tomography and constructs the explicit complex Pauli strategy achieving $6\sqrt{2}$ in the three-party entanglement-swapping network of Renou et al.~\cite{Renou2021}. Section~\ref{sec:ks} sharpens the dimensionality boundary for contextuality by contrasting an explicit binary valuation on the Bloch sphere at $d = 2$ with a constructive proof of the $33$-ray Peres obstruction in $\mathbb{R}^3$. Section~\ref{sec:pointer} proves doubly-exponential pointer-basis coherence suppression on $\{3,4,3,4\}$ baths relative to Euclidean $\mathbb{Z}^4$ alongside exact global unitary purity preservation. Section~\ref{sec:scope} draws a candid boundary between unconditionally proved results and the operational postulates that remain inputs.

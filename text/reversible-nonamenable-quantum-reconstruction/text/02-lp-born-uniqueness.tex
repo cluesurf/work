@@ -1,0 +1,110 @@
+\section{Born-Rule Uniqueness from Non-Permutation Mixing}
+\label{sec:lp}
+
+A recurring question in quantum foundations is why probability conservation takes the quadratic form $\sum_i |v_i|^2 = 1$ rather than a general $\ell^p$ conservation law~\cite{Aaronson2004}. Classical stochastic dynamics uses $p = 1$, where reversible evolutions are restricted to permutations of basis states. The Banach--Lamperti theorem~\cite{Banach1932,Lamperti1958} reveals a deep rigidity of finite-dimensional $\ell^p$ spaces: for every exponent $p \neq 2$, the linear isometry group collapses to signed or unimodular permutations. Consequently, the mere existence of a single reversible linear operation that genuinely mixes amplitudes across distinct basis states locks the probability exponent to $p = 2$.
+
+\subsection{Strict Parallelogram Inequality Without Calculus}
+
+Let $|z|$ denote the standard modulus on $\mathbb{R}$ or $\mathbb{C}$. Both scalar fields obey the exact quadratic parallelogram identity
+\begin{equation}
+  |a + b|^2 + |a - b|^2 = 2\bigl(|a|^2 + |b|^2\bigr).
+  \label{eq:quad-parallelogram}
+\end{equation}
+When lifted to an arbitrary positive exponent $p > 0$ via $q = p / 2$, the curvature of the map $x \mapsto x^q$ on $[0, \infty)$ breaks equality whenever both arguments are nonzero.
+
+\begin{lemma}[Strict $\ell^p$ Parallelogram Inequality]
+\label{lem:lp-parallelogram}
+Let $p > 0$ and let $a, b \in \mathbb{R}$ (or $a, b \in \mathbb{C}$).
+\begin{enumerate}
+  \item If $p > 2$, then
+  \[
+    2\bigl(|a|^p + |b|^p\bigr) \le |a + b|^p + |a - b|^p,
+  \]
+  with strict inequality whenever $a \neq 0$ and $b \neq 0$.
+  \item If $0 < p < 2$, then
+  \[
+    |a + b|^p + |a - b|^p \le 2\bigl(|a|^p + |b|^p\bigr),
+  \]
+  with strict inequality whenever $a \neq 0$ and $b \neq 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $q = p / 2$, $u = |a + b|^2$, and $v = |a - b|^2$. By~\eqref{eq:quad-parallelogram}, the midpoint equals
+\[
+  \frac{u + v}{2} = |a|^2 + |b|^2.
+\]
+Suppose first that $p > 2$, so $q > 1$. Because $x \mapsto x^q$ is convex on $[0, \infty)$, midpoint convexity gives
+\[
+  2\bigl(|a|^2 + |b|^2\bigr)^q \le u^q + v^q = |a + b|^p + |a - b|^p.
+\]
+For any positive reals $s, r > 0$, dividing by $s + r$ yields $s / (s + r) \in (0, 1)$ and $r / (s + r) \in (0, 1)$. Raising to $q > 1$ strictly shrinks both ratios, so
+\[
+  \left(\frac{s}{s + r}\right)^q + \left(\frac{r}{s + r}\right)^q < \frac{s}{s + r} + \frac{r}{s + r} = 1.
+\]
+Multiplying by $(s + r)^q$ yields strict superadditivity $s^q + r^q < (s + r)^q$, with weak inequality $s^q + r^q \le (s + r)^q$ when $s = 0$ or $r = 0$. Setting $s = |a|^2$ and $r = |b|^2$ completes the case $p > 2$. The case $0 < p < 2$ follows identically from concavity of $x \mapsto x^q$ for $0 < q < 1$ and the reverse ratio inequality $(s / (s + r))^q > s / (s + r)$, which gives strict subadditivity $(s + r)^q < s^q + r^q$ for $s, r > 0$.
+\end{proof}
+
+Notice that the strictness in Lemma~\ref{lem:lp-parallelogram} comes entirely from the superadditivity or subadditivity of $x \mapsto x^q$ and never requires $|a + b| \neq |a - b|$. As a result, the identical proof covers complex pairs such as $(1, i)$, where $|1 + i| = |1 - i| = \sqrt{2}$ yet the inequality remains strict.
+
+\subsection{Classification of Finite-Dimensional \texorpdfstring{$\ell^p$}{lp} Isometries}
+
+\begin{theorem}[Born-Rule Uniqueness from Non-Permutation Mixing]
+\label{thm:born-uniqueness}
+Let $n \ge 1$, let $p > 0$, and let $M$ be an $n \times n$ matrix over $\mathbb{R}$ or $\mathbb{C}$ satisfying
+\[
+  \sum_{i=1}^n |(M v)_i|^p = \sum_{i=1}^n |v_i|^p
+\]
+for every vector $v$.
+\begin{enumerate}
+  \item If $p \neq 2$, then there exists a permutation $\sigma \in S_n$ such that $M_{ij} = 0$ for all $i \neq \sigma(j)$ and $|M_{\sigma(j), j}| = 1$ for every $j$.
+  \item Conversely, if $M$ is a non-permutation mixer in the sense that there exist indices $i$ and $j \neq k$ with $M_{ij} \neq 0$ and $M_{ik} \neq 0$, then necessarily $p = 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $e_1, \dots, e_n$ be the standard basis. For any distinct columns $j \neq k$, applying $\ell^p$ preservation to $e_j$, $e_k$, $e_j + e_k$, and $e_j - e_k$ gives
+\[
+  \sum_{r=1}^n \Bigl(|M_{rj} + M_{rk}|^p + |M_{rj} - M_{rk}|^p\Bigr)
+  = 2 + 2
+  = \sum_{r=1}^n 2\Bigl(|M_{rj}|^p + |M_{rk}|^p\Bigr).
+\]
+If $p \neq 2$, Lemma~\ref{lem:lp-parallelogram} implies that every summand on the left is either everywhere at least or everywhere at most the corresponding summand on the right, with strict inequality at any row $r$ where both $M_{rj} \neq 0$ and $M_{rk} \neq 0$. Equality of the sums therefore forces $M_{rj} M_{rk} = 0$ for every row $r$ and all $j \neq k$.
+
+Because $\sum_r |M_{rj}|^p = 1$, each column $j$ contains at least one nonzero row $f(j)$. Disjointness of column supports makes $f : \{1, \dots, n\} \to \{1, \dots, n\}$ injective, hence bijective on a finite set. Setting $\sigma = f$ forces $M_{ij} = 0$ whenever $i \neq \sigma(j)$, and $|M_{\sigma(j),j}|^p = 1$ with $p > 0$ yields $|M_{\sigma(j),j}| = 1$. Part~(2) is the contrapositive.
+\end{proof}
+
+In discrete reversible dynamics, local scattering nodes must redistribute amplitude across multiple outgoing channels in order to generate interference. Theorem~\ref{thm:born-uniqueness} shows that this single physical requirement is incompatible with every $\ell^p$ probability law except $p = 2$.
+
+\subsection{Numerical Verification on Hadamard and Cyclotomic Mixers}
+
+To illustrate the rigidity quantitatively, we evaluate the maximum $\ell^p$ norm defect
+\[
+  \Delta_p(M) = \max_{v \in \mathcal{B}} \bigl|\,\|M v\|_p - \|v\|_p\,\bigr|,
+\]
+over standard basis vectors and pairwise superpositions $e_j \pm e_k$, on two concrete reversible mixers: the $2 \times 2$ Hadamard matrix $H_2$ and an exact $24 \times 24$ complex unitary mixer $M_{24} = G_3 \otimes H_4 \otimes U_2$ with every entry in the cyclotomic ring $\mathbb{Z}[\zeta_9][1/6]$, where
+\[
+  G_3 = \frac{1}{3}\begin{pmatrix}-1 & 2 & 2 \\ 2 & -1 & 2 \\ 2 & 2 & -1\end{pmatrix},
+  \qquad
+  U_2 = \frac{1}{2}\begin{pmatrix}1 & 2\omega + 1 \\ 2\omega + 1 & 1\end{pmatrix},
+  \qquad
+  \omega = \zeta_9^3 = \frac{-1 + i\sqrt{3}}{2}.
+\]
+Because $2\omega + 1 = i\sqrt{3}$, the matrix $M_{24}$ is genuinely complex, satisfies $M_{24}^\dagger M_{24} = I_{24}$ to machine precision, and mixes all $24$ channels. Table~\ref{tab:lp-defects} reports the measured defects.
+
+\begin{table}[htbp]
+\centering
+\caption{Maximum $\ell^p$ isometry defect $\Delta_p(M)$ across exponents $p$ for the $2 \times 2$ Hadamard mixer $H_2$ and the $24 \times 24$ cyclotomic unitary mixer $M_{24}$ over $\mathbb{Z}[\zeta_9][1/6]$.}
+\label{tab:lp-defects}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+Exponent $p$ & $\Delta_p(H_2)$ & $\Delta_p(M_{24})$ \\
+\midrule
+$1.0$ & $0.585786$ & $4.834202$ \\
+$1.5$ & $0.173187$ & $0.798517$ \\
+$2.0$ & $0.000000$ & $4.44 \times 10^{-16}$ \\
+$3.0$ & $0.154293$ & $0.416939$ \\
+$4.0$ & $0.225006$ & $0.535270$ \\
+\bottomrule
+\end{tabular}
+\end{table}

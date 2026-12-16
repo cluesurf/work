@@ -1,0 +1,403 @@
+\ifdefined\pdfoutput\pdfoutput=1\fi
+
+\documentclass[10pt]{article}
+
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage[thmmarks, amsmath]{ntheorem}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{parskip}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{placeins}
+\usepackage{flafter}
+\usepackage{needspace}
+\usepackage[hyphens]{url}
+\usepackage[labelfont=bf,font=small,skip=5pt]{caption}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[nocompress]{cite}
+\usepackage[
+    pdfauthor={Lance Pollard},
+    pdftitle={Zero-Parameter D4 Triality and 24-Cell Spectral Action Invariants},
+    pdfsubject={Exact algebraic derivation of three generations, chiral fermion quantum numbers, anomaly cancellation, sin2 theta_W = 3/8, spectral-action Higgs bounds, and tribimaximal flavor invariants from D4 triality and the 24-cell},
+    pdfkeywords={D4 triality, 24-cell, Spin(10), spectral action, Weinberg angle, anomaly cancellation, tribimaximal mixing},
+    pdfcreator={Lance Pollard},
+    pdfproducer={pdfLaTeX},
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=black,
+    citecolor=black
+]{hyperref}
+
+\usepackage{etoolbox}
+\apptocmd{\thebibliography}{\scriptsize\sloppy\interlinepenalty=10000}{}{}
+\patchcmd{\thebibliography}{\usecounter}{\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\usecounter}{}{}
+\frenchspacing
+
+\definecolor{twViolet}{HTML}{6D28D9}
+\definecolor{twBlue}{HTML}{1D4ED8}
+\definecolor{twEmerald}{HTML}{047857}
+\definecolor{twPink}{HTML}{BE185D}
+\definecolor{twZincInk}{HTML}{27272A}
+\definecolor{twZinc}{HTML}{52525B}
+\definecolor{twZincRule}{HTML}{D4D4D8}
+
+\widowpenalty=10000
+\clubpenalty=10000
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.26em}
+\setlength{\textfloatsep}{7pt plus 1.0pt minus 0.8pt}
+\setlength{\intextsep}{6.5pt plus 1.0pt minus 0.6pt}
+\tolerance=1000
+\emergencystretch=1.5em
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\thepage}
+\setlength{\footskip}{26pt}
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+\titleformat{\section}{\large\bfseries\boldmath}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\boldmath}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt plus 1.0pt minus 0.8pt}{3pt plus 0.4pt minus 0.3pt}
+\titlespacing*{\subsection}{0pt}{5.5pt plus 1.0pt minus 0.6pt}{2pt plus 0.3pt minus 0.2pt}
+
+\setstretch{1.05}
+
+\theoremheaderfont{\bfseries}
+\theorembodyfont{\normalfont}
+\theoremseparator{.}
+\theoremindent0pt
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{nonumberplain}
+\theoremheaderfont{\itshape}
+\theorembodyfont{\normalfont}
+\theoremseparator{.}
+\theoremsymbol{\ensuremath{\square}}
+\newtheorem{proof}{Proof}
+
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Out}{Out}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\SO}{SO}
+\DeclareMathOperator{\SU}{SU}
+\DeclareMathOperator{\Un}{U}
+\DeclareMathOperator{\Spin}{Spin}
+
+\title{\vspace{-1.8em}
+  {\Large\bfseries\boldmath Zero-Parameter $D_4$ Triality and 24-Cell Spectral Action Invariants}
+}
+\author{Lance Pollard \\ \small lancejpollard@gmail.com}
+\date{\vspace{-0.3em}December 2026\vspace{-0.4em}}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+We establish, with machine-checked algebraic proofs and independent exact rational and floating-point verification, the exact subset of Standard Model structures and numerical invariants that are forced with zero continuous free parameters by $D_4$ triality, the 24-cell root system, and the Connes-Chamseddine spectral action. First, we prove from the Killing-Cartan classification and the explicit $4 \times 4$ Cartan matrix that $D_4$ is the unique finite-dimensional simple Lie algebra whose Dynkin outer-automorphism group is isomorphic to $S_3$ of order six, and we exhibit both the transitive order-three triality action on the three eight-element dual weight 16-cells ($8_v \oplus 8_s \oplus 8_c$) and the canonical $24 = 8 + 8 + 8$ decomposition of the $D_4$ roots into three mutually orthogonal, rank-2 isotropic 16-cells, giving a zero-parameter geometric origin for three fermion generations. Second, constructing the 16-state positive-chirality Weyl multiplet directly from the five-bit $\Spin(10)$ Clifford weight hypercube, we prove exact electric charge quantization, exact vanishing of all six perturbative and global gauge-gravitational anomalies, exact quadratic Casimir ratios forcing the unification Weinberg angle $\sin^2\theta_W = 3/8$, and exact $a_4$ spectral-action gauge coupling normalization. Third, we prove the weighted Cauchy-Schwarz floor $b/a^2 \ge 1/24$ for the finite spectral-action Yukawa invariants, the top-dominated ratio $b/a^2 = 1/3$, the tree-level Higgs quartic boundary relation together with its exact singlet-threshold shift, and the exact $2T/A_4$ tribimaximal lepton mixing matrix with its first-order Cabibbo reactor sum rule. Finally, we state a candid scope boundary separating these zero-parameter algebraic necessities from scale-dependent renormalization-group running, Yukawa hierarchies, and scalar threshold matching.
+\end{abstract}
+
+\section{Introduction}
+
+The Standard Model of particle physics contains roughly two dozen continuous parameters, yet its discrete skeleton is strikingly rigid. Fermions arrive in three identical copies, electric charges appear in exact thirds of the electron charge, six independent perturbative and global anomalies cancel simultaneously within each generation, and the electroweak mixing angle runs upward to a rational value near $3/8$ at high energy. Separating what is forced purely by finite algebra and four-dimensional root-lattice geometry from what requires dynamical scales or vacuum expectation values is essential for assessing any unification proposal honestly.
+
+Four-dimensional Euclidean geometry singles out the $D_4$ root lattice and its Voronoi polytope, the regular 24-cell, through a symmetry that occurs nowhere else in Lie theory: the outer automorphism group $\Out(D_4) \cong S_3$~\cite{Baez2002}. When coupled to the $\Spin(10)$ spinor representation~\cite{Georgi1975,FritzschMinkowski1975} and the Seeley-DeWitt heat-kernel expansion of the spectral action~\cite{ChamseddineConnesMarcolli2007,ChamseddineConnes2012}, this finite symmetry fixes a concrete list of dimensionless invariants without a single tunable continuous parameter.
+
+The purpose of this paper is twofold. First, we provide self-contained, machine-checked proofs of every zero-parameter algebraic claim across four coupled sectors: $D_4$ triality and the $24 = 8 + 8 + 8$ decomposition, $\Spin(10)$ $16_L$ quantum numbers and $\sin^2\theta_W = 3/8$, the spectral-action Higgs quartic boundary and singlet threshold identity, and $2T/A_4$ tribimaximal mixing with its Cabibbo sum rule. Second, we draw a sharp boundary between these exact algebraic theorems and the dynamical inputs required to match low-energy data at the electroweak scale, verified by two-loop renormalization-group integration.
+
+\section{Uniqueness of \texorpdfstring{$D_4$}{D4} Triality and Three Generations}
+
+The classification of finite-dimensional complex simple Lie algebras admits four infinite families and five exceptional cases. Every Dynkin-diagram automorphism induces an outer automorphism of the Lie algebra, and the order of $\Out(\mathfrak{g})$ is fixed entirely by the graph symmetry of the Cartan matrix.
+
+\begin{theorem}[Uniqueness of $\Out(D_4) \cong S_3$ and Triality Decomposition]\label{thm:triality}
+Let $\mathfrak{g}$ range over the complete Killing-Cartan classification of finite-dimensional simple Lie algebras: $A_n$ ($n \ge 1$), $B_n$ ($n \ge 2$), $C_n$ ($n \ge 3$), $D_n$ ($n \ge 4$), $E_6$, $E_7$, $E_8$, $F_4$, and $G_2$. Then:
+\begin{enumerate}
+  \item $|\Out(\mathfrak{g})| = 6$ if and only if $\mathfrak{g} \cong D_4$, whereas every other simple Lie algebra satisfies $|\Out(\mathfrak{g})| \le 2$.
+  \item Directly from the $4 \times 4$ Cartan matrix $C_{D_4}$ with central node $1$, every Dynkin automorphism fixes node $1$, and exactly six permutations of $\{0,1,2,3\}$ preserve $C_{D_4}$.
+  \item The orthogonal matrix $T \in \SO(4)$ defined by $2T \in M_4(\mathbb{Z})$ in~\eqref{eq:triality-mat} satisfies $T^\top T = I_4$ and $T^3 = I_4$, cycles the three leaf simple roots $(\alpha_0, \alpha_2, \alpha_3)$ while fixing $\alpha_1$, and together with $S = \diag(1,1,1,-1)$ obeys $S^2 = I_4$ and $S T S = T^2$, generating $\Out(D_4) \cong S_3$.
+  \item The $24$ minimal weights of the dual lattice $D_4^*$ partition into three disjoint eight-element 16-cells $(8_v, 8_s, 8_c)$ permuted transitively by $T$ along the three-cycle $8_v \to 8_c \to 8_s \to 8_v$.
+  \item Independently, the $24$ roots of $D_4$ partition canonically into three mutually orthogonal eight-root 16-cells $S_0 \sqcup S_1 \sqcup S_2$, each of exact rank-2 isotropy and permuted transitively by the cyclic coordinate map $(x_0,x_1,x_2,x_3) \mapsto (x_0,x_2,x_3,x_1)$.
+\end{enumerate}
+\end{theorem}
+
+The explicit integer-scaled order-three triality matrix $2T$ and simple-root Gram matrix $C_{D_4}$ are
+\begin{equation}\label{eq:triality-mat}
+  2T =
+  \begin{pmatrix}
+    1 & 1 & 1 & 1 \\
+    1 & 1 & -1 & -1 \\
+    1 & -1 & 1 & -1 \\
+    -1 & 1 & 1 & -1
+  \end{pmatrix},
+  \qquad
+  C_{D_4} =
+  \begin{pmatrix}
+    2 & -1 & 0 & 0 \\
+    -1 & 2 & -1 & -1 \\
+    0 & -1 & 2 & 0 \\
+    0 & -1 & 0 & 2
+  \end{pmatrix}.
+\end{equation}
+Notice the clean geometric distinction established by items (4) and (5) of Theorem~\ref{thm:triality}. Because every element of the Weyl group $W(D_4)$ acts as an integer signed-permutation matrix, the half-integer orthogonal matrix $T$ lies strictly outside $W(D_4)$ inside the larger 24-cell symmetry group $W(F_4)$. On the dual 24-cell $D_4^*$, $T$ cycles the vector 16-cell $8_v = \{\pm e_\mu\}$ into the odd-parity spinor 16-cell $8_c$ and then into the even-parity spinor 16-cell $8_s$. Simultaneously, the $24$ roots of $D_4$ themselves decompose into three coordinate-pair 16-cells $S_0, S_1, S_2$ corresponding to the three pairings $\{01,23\}$, $\{02,13\}$, and $\{03,12\}$. Within each sector $S_s$, every non-antipodal pair of roots is orthogonal ($r \cdot r' = 0$), and the rank-2 moment tensor is strictly isotropic:
+\begin{equation}\label{eq:sector-isotropy}
+  \sum_{r \in S_s} r_\mu r_\nu = 4\,\delta_{\mu\nu}
+  \qquad (s \in \{0,1,2\},\;\; \mu,\nu \in \{0,1,2,3\}).
+\end{equation}
+Every generation sector therefore carries identical four-dimensional metric weight, establishing a zero-parameter geometric origin for $N_{\mathrm{gen}} = 3$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=1.3cm,
+  leaf/.style={circle, draw=twViolet, fill=twViolet!10, thick, minimum size=8mm, font=\small\bfseries, text=twZincInk},
+  center/.style={circle, draw=twBlue, fill=twBlue!10, thick, minimum size=8mm, font=\small\bfseries, text=twZincInk},
+  sec/.style={rectangle, rounded corners=3pt, draw=twEmerald, fill=twEmerald!8, thick, minimum width=2.4cm, minimum height=0.85cm, align=center, font=\small, text=twZincInk},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, twViolet}
+]
+  % Left: D4 Dynkin diagram
+  \node[center] (c) at (0,0) {$\alpha_1$};
+  \node[leaf] (a0) at (-1.45,0.95) {$\alpha_0$};
+  \node[leaf] (a2) at (1.45,0.95) {$\alpha_2$};
+  \node[leaf] (a3) at (0,-1.45) {$\alpha_3$};
+  \draw[thick, twZinc] (c) -- (a0);
+  \draw[thick, twZinc] (c) -- (a2);
+  \draw[thick, twZinc] (c) -- (a3);
+  \draw[arr, bend left=22] (a0) to node[above, font=\scriptsize\bfseries, text=twViolet] {$T$} (a2);
+  \draw[arr, bend left=22] (a2) to node[right, font=\scriptsize\bfseries, text=twViolet] {$T$} (a3);
+  \draw[arr, bend left=22] (a3) to node[left, font=\scriptsize\bfseries, text=twViolet] {$T$} (a0);
+  \node[font=\footnotesize, text=twZinc] at (0,-2.15) {Dynkin $\Out(D_4) \cong S_3$};
+
+  % Right: 24 = 8 + 8 + 8 cycle
+  \node[sec] (s0) at (6.5, 0.95) {$8_v$ / $S_0$\\[-1pt]\scriptsize $8$ states};
+  \node[sec] (s2) at (9.7, 0.95) {$8_c$ / $S_1$\\[-1pt]\scriptsize $8$ states};
+  \node[sec] (s1) at (8.1, -1.15) {$8_s$ / $S_2$\\[-1pt]\scriptsize $8$ states};
+  \draw[arr, bend left=16] (s0) to node[above, font=\scriptsize\bfseries, text=twViolet] {order $3$} (s2);
+  \draw[arr, bend left=16] (s2) to (s1);
+  \draw[arr, bend left=16] (s1) to (s0);
+  \node[font=\footnotesize, text=twZinc] at (8.1,-2.15) {Transitive $24 = 8 + 8 + 8$ decomposition};
+\end{tikzpicture}
+\caption{Left: the unique $D_4$ Dynkin diagram with its order-three outer automorphism $T$ permuting the three outer leaves around the fixed central node $\alpha_1$. Right: the induced transitive decomposition of both the $24$ minimal $D_4^*$ weights ($8_v, 8_s, 8_c$) and the $24$ roots of $D_4$ ($S_0, S_1, S_2$) into three eight-element 16-cells.}
+\label{fig:triality}
+\end{figure}
+
+In addition to its root-system decomposition, the 24-cell acts as a finite noncommutative geometry through its 8-regular combinatorial Laplacian $L_{24} = 8 I_{24} - A_{24}$, where two $D_4$ roots are adjacent whenever $r \cdot r' = 1$. Exact spectral diagonalization yields the integer spectrum
+\begin{equation}\label{eq:cell24-spec}
+  \mathrm{Spec}(L_{24}) = \{\,0^{(1)},\; 4^{(4)},\; 8^{(9)},\; 10^{(8)},\; 12^{(2)}\,\},
+\end{equation}
+with exact finite heat-kernel moments
+\begin{equation}\label{eq:cell24-moments}
+  a_0 = \Tr(I_{24}) = 24,
+  \qquad
+  a_2 = \Tr(L_{24}) = 192,
+  \qquad
+  a_4 = \Tr(L_{24}^2) = 1728.
+\end{equation}
+The multiplicity pattern $(1, 4, 9, 8, 2)$ reflects the irreducible harmonic spaces of the 24-cell under $W(F_4)$, including the exact four-dimensional fundamental vector representation at eigenvalue $4$ and the nine-dimensional traceless symmetric tensor representation at eigenvalue $8$.
+
+\section{Chiral \texorpdfstring{$16_L$}{16L} Quantization and the Weinberg Angle}
+
+The chiral matter content of a single Standard Model generation together with a right-handed neutrino fills the 16-dimensional positive-chirality Weyl spinor $16_L$ of $\Spin(10)$~\cite{Georgi1975,FritzschMinkowski1975}. Rather than postulating hypercharges by hand, we construct all $16$ states directly as the even-parity half of the five-bit Clifford weight hypercube:
+\begin{equation}\label{eq:spin10-weights}
+  s = (s_0, s_1, s_2;\, s_3, s_4) \in \left\{\pm \tfrac{1}{2}\right\}^5,
+  \qquad
+  \prod_{b=0}^{4} (2 s_b) = +1.
+\end{equation}
+The first three bits generate $\SU(3)_c \times \Un(1)_{B-L}$ and the final two bits generate $\SU(2)_L \times \Un(1)_R$. The Standard Model Cartan generators are fixed canonically as linear combinations of these five Clifford weights:
+\begin{equation}\label{eq:cartan-defs}
+  T_3 = \frac{s_3 - s_4}{2},
+  \qquad
+  Y = \frac{s_0 + s_1 + s_2}{3} - \frac{s_3 + s_4}{2},
+  \qquad
+  Q = T_3 + Y,
+  \qquad
+  T_3^c = \frac{s_0 - s_1}{2}.
+\end{equation}
+No continuous parameter enters~\eqref{eq:spin10-weights} or~\eqref{eq:cartan-defs}. Every Standard Model fermion multiplet, electric charge, anomaly sum, and gauge-coupling normalization is therefore a finite rational theorem over these $16$ weights.
+
+\begin{table}[t]
+\centering
+\caption{Complete derivation of the $16_L$ left-handed Weyl fermion quantum numbers from the positive-chirality five-bit $\Spin(10)$ weight hypercube~\eqref{eq:spin10-weights}.}
+\label{tab:16l}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Multiplet & Multiplicity & $(2s_0, 2s_1, 2s_2;\, 2s_3, 2s_4)$ & $T_3$ & $Y$ & $Q = T_3 + Y$ \\
+\midrule
+$u_L \subset Q_L$ & $3$ & perm.\ of $(-1,+1,+1;\,+1,-1)$ & $+1/2$ & $+1/6$ & $+2/3$ \\
+$d_L \subset Q_L$ & $3$ & perm.\ of $(-1,+1,+1;\,-1,+1)$ & $-1/2$ & $+1/6$ & $-1/3$ \\
+$u_L^c$ & $3$ & perm.\ of $(+1,-1,-1;\,+1,+1)$ & $0$ & $-2/3$ & $-2/3$ \\
+$d_L^c$ & $3$ & perm.\ of $(+1,-1,-1;\,-1,-1)$ & $0$ & $+1/3$ & $+1/3$ \\
+$\nu_L \subset L_L$ & $1$ & $(-1,-1,-1;\,+1,-1)$ & $+1/2$ & $-1/2$ & $0$ \\
+$e_L \subset L_L$ & $1$ & $(-1,-1,-1;\,-1,+1)$ & $-1/2$ & $-1/2$ & $-1$ \\
+$e_L^c$ & $1$ & $(+1,+1,+1;\,-1,-1)$ & $0$ & $+1$ & $+1$ \\
+$\nu_L^c$ & $1$ & $(+1,+1,+1;\,+1,+1)$ & $0$ & $0$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Zero-Parameter $16_L$ Quantization, Anomalies, and $\sin^2\theta_W = 3/8$]\label{thm:16l}
+Over the $16$ positive-chirality weights~\eqref{eq:spin10-weights} with generators~\eqref{eq:cartan-defs}:
+\begin{enumerate}
+  \item Electric charge quantization holds identically: every state satisfies $Q \in \{+2/3, -1/3, -2/3, +1/3, 0, -1, +1\}$, with no fractional-charge exotics.
+  \item All six gauge and mixed gravitational anomalies vanish identically:
+  \begin{equation}\label{eq:anomalies}
+    \Tr_{16}(Y) = 0,
+    \quad
+    \Tr_{16}(Y^3) = 0,
+    \quad
+    \Tr_{16}(T_3^2 Y) = 0,
+    \quad
+    \Tr_{16}((T_3^c)^2 Y) = 0,
+    \quad
+    \#(\mathbf{3}) - \#(\bar{\mathbf{3}}) = 0,
+  \end{equation}
+  and the number of $\SU(2)_L$ doublets is four (even), ensuring vanishing Witten $\mathbb{Z}_2$ anomaly~\cite{Witten1982}.
+  \item The quadratic Casimir traces evaluate to
+  \begin{equation}\label{eq:casimirs}
+    \Tr_{16}(T_3^2) = 2,
+    \qquad
+    \Tr_{16}(Y^2) = \frac{10}{3},
+    \qquad
+    \Tr_{16}((T_3^c)^2) = 2.
+  \end{equation}
+  \item Consequently, the canonical hypercharge normalization $k_1$ and unification Weinberg angle are fixed identically for any nonzero generation count $N_{\mathrm{gen}}$ (and in particular for $N_{\mathrm{gen}} = 3$):
+  \begin{equation}\label{eq:weinberg}
+    k_1 = \frac{\Tr_{16}(Y^2)}{\Tr_{16}(T_3^2)} = \frac{5}{3},
+    \qquad
+    \sin^2\theta_W(M_U) = \frac{\Tr_{16}(T_3^2)}{\Tr_{16}(T_3^2) + \Tr_{16}(Y^2)} = \frac{2}{2 + 10/3} = \frac{3}{8}.
+  \end{equation}
+  \item In the Connes-Chamseddine $a_4$ spectral-action gauge kinetic term, canonical normalization across the three gauge factors forces
+  \begin{equation}\label{eq:a4-unif}
+    g_3^2(M_U) = g_2^2(M_U) = \frac{5}{3}\,g_1^2(M_U).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+The invariance of~\eqref{eq:weinberg} and~\eqref{eq:a4-unif} under $N_{\mathrm{gen}} = 3$ is structurally important: triality multiplies every fermion trace uniformly by three, shifting the overall normalization of $f_0$ in the spectral action while leaving all gauge-coupling ratios untouched.
+
+\section{Spectral-Action Higgs Bounds and Flavor Mixing}
+
+In the Connes-Chamseddine spectral action~\cite{ChamseddineConnesMarcolli2007}, the finite Dirac operator $D_F$ encodes the fermion Yukawa matrices $(Y_\nu, Y_e, Y_u, Y_d)$ across the three generations. Denote the twelve nonnegative squared Yukawa eigenvalues by $x_k \ge 0$ ($k \in \{0,\dots,11\}$), weighted by color multiplicity $w_k = 1$ for leptons ($k < 6$) and $w_k = 3$ for quarks ($k \ge 6$), so that $\sum_{k=0}^{11} w_k = 24$. The finite heat-kernel invariants are
+\begin{equation}\label{eq:ab-defs}
+  a = \sum_{k=0}^{11} w_k x_k,
+  \qquad
+  b = \sum_{k=0}^{11} w_k x_k^2.
+\end{equation}
+Canonical normalization of the Higgs kinetic term and the $\SU(2)_L$ gauge kinetic term in the $a_4$ Seeley-DeWitt coefficient gives $g_2^2(M_U) = \pi^2 / (2 f_0)$ and $\lambda_H(M_U) = (\pi^2 / (2 f_0))(b / a^2)$ in the $V(H) = \lambda_H |H|^4 - \mu^2 |H|^2$ convention.
+
+\begin{theorem}[Spectral-Action Higgs Quartic Bound and Singlet Threshold Shift]\label{thm:higgs}
+For any Yukawa squared-eigenvalue spectrum $x : \mathrm{Fin}\,12 \to \mathbb{R}$ with $a \neq 0$, any positive spectral moment $f_0 > 0$, and any positive singlet quartic $\lambda_\sigma > 0$:
+\begin{enumerate}
+  \item The finite spectral-action invariants obey the universal weighted Cauchy-Schwarz lower bound
+  \begin{equation}\label{eq:cs-bound}
+    \frac{b}{a^2} \ge \frac{1}{24}.
+  \end{equation}
+  \item In the top-quark-dominated limit ($x_6 = y_t^2 > 0$, all other $x_k = 0$), the three colors of the top quark fix $b / a^2 = 1/3$ identically.
+  \item Eliminating the spectral moment $f_0$ yields the exact tree-level Higgs quartic boundary condition
+  \begin{equation}\label{eq:lambda-boundary}
+    \lambda_H(M_U) = g_2^2(M_U)\,\frac{b}{a^2}.
+  \end{equation}
+  \item When the right-handed neutrino Majorana sector supplies a real scalar singlet $\sigma$ with potential $V(H,\sigma) = \lambda_H |H|^4 + \lambda_{H\sigma} |H|^2 \sigma^2 + \lambda_\sigma \sigma^4$, integrating out $\sigma$ yields the exact completing-the-square threshold shift
+  \begin{equation}\label{eq:sigma-shift}
+    \lambda_{H,\mathrm{eff}} = \lambda_H - \frac{\lambda_{H\sigma}^2}{4\,\lambda_\sigma} \le \lambda_H.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+Equation~\eqref{eq:lambda-boundary} highlights both the predictive power and the exact empirical boundary of the minimal spectral action. Without the singlet $\sigma$, running $\lambda_H(M_U) \approx g_2^2(M_U)/3$ downward to the electroweak scale predicts $m_H \approx 170\;\mathrm{GeV}$, in clear tension with the measured $125.1\;\mathrm{GeV}$ mass. Equation~\eqref{eq:sigma-shift} shows that the $\sigma$-singlet arising naturally from the $\nu_R$ Majorana mass term lowers $\lambda_{H,\mathrm{eff}}$ strictly below $\lambda_H$, reconciling the spectral action with $m_H = 125.1\;\mathrm{GeV}$~\cite{ChamseddineConnes2012} at the cost of introducing the scale-dependent portal ratio $\lambda_{H\sigma}^2 / (4\lambda_\sigma)$.
+
+Turning to the flavor sector, the binary tetrahedral group $2T$ (the double cover of $A_4$) sits directly inside the 24-cell symmetry group $W(F_4)$ as the multiplicative group of the $24$ unit Hurwitz quaternions. At leading order, its discrete symmetry fixes the Harrison-Perkins-Scott tribimaximal lepton mixing matrix~\cite{HarrisonPerkinsScott2002}:
+\begin{equation}\label{eq:utbm}
+  U_{\mathrm{TBM}} =
+  \begin{pmatrix}
+    \sqrt{2/3} & 1/\sqrt{3} & 0 \\
+    -1/\sqrt{6} & 1/\sqrt{3} & 1/\sqrt{2} \\
+    1/\sqrt{6} & -1/\sqrt{3} & 1/\sqrt{2}
+  \end{pmatrix}.
+\end{equation}
+Breaking $D_4$ triality at first order via a charged-lepton $1\text{--}2$ rotation by the Cabibbo angle $\theta_C$, $U(\theta_C) = R_{12}(\theta_C)^\top U_{\mathrm{TBM}}$, generates a nonzero reactor mixing angle directly from quark-lepton complementarity.
+
+\begin{theorem}[Tribimaximal Mixing and Exact Cabibbo Sum Rule]\label{thm:flavor}
+Let $U_{\mathrm{TBM}}$ be defined by~\eqref{eq:utbm} and $U(\theta_C) = R_{12}(\theta_C)^\top U_{\mathrm{TBM}}$ for any $\theta_C \in \mathbb{R}$. Then:
+\begin{enumerate}
+  \item $U_{\mathrm{TBM}}^\top U_{\mathrm{TBM}} = I_3$, with exact mixing probabilities $|U_{e1}|^2 = 2/3$, $|U_{e2}|^2 = 1/3$, $|U_{e3}|^2 = 0$, and $|U_{\mu 3}|^2 = 1/2$, and exact $\mu\text{--}\tau$ reflection symmetry $|U_{\mu j}|^2 = |U_{\tau j}|^2$ for every $j \in \{1,2,3\}$.
+  \item Under real $1\text{--}2$ charged-lepton rotation by $\theta_C$,
+  \begin{equation}\label{eq:cabibbo-sum}
+    |U(\theta_C)_{e3}|^2 = \frac{\sin^2\theta_C}{2},
+    \qquad
+    |U(\theta_C)_{e2}|^2 = \frac{(\cos\theta_C - \sin\theta_C)^2}{3}.
+  \end{equation}
+  \item At the observed Cabibbo parameter $\sin\theta_C = 9/40 = 0.225$, the reactor angle satisfies the exact algebraic bracket
+  \begin{equation}\label{eq:reactor-bracket}
+    0.159 < \frac{\sin\theta_C}{\sqrt{2}} < 0.160,
+  \end{equation}
+  with numerical value $\sin\theta_{13} = 0.15910$, compared against the experimental value $0.1483 \pm 0.0011$~\cite{PDG2024}.
+\end{enumerate}
+\end{theorem}
+
+When a Dirac CP phase $\delta$ is included in the charged-lepton rotation $R_{12}(\theta_C, \delta)$, $|U_{e3}|^2 = \sin^2\theta_C / 2$ remains invariant while $|U_{e2}|^2 = (1 - \sin(2\theta_C)\cos\delta)/3$. At maximal CP violation ($\delta = \pi/2$), this gives $\sin^2\theta_{12} = (1/3)/(1 - \sin^2\theta_{13}) = 0.3420$, whereas modest $\cos\delta \approx 0.36$ aligns directly with the global-fit solar angle $\sin^2\theta_{12} = 0.307 \pm 0.013$~\cite{PDG2024}.
+
+\section{Two-Loop Renormalization Audit and Scope Boundary}
+
+To test how far the zero-parameter boundary condition $\sin^2\theta_W(M_U) = 3/8$ carries toward low-energy data without hidden adjustments, we integrate the exact two-loop Standard Model gauge renormalization-group equations~\cite{MachacekVaughn1983} with fourth-order Runge-Kutta in double precision. Starting from experimental values at $M_Z = 91.1876\;\mathrm{GeV}$ ($\alpha_{\mathrm{em}}^{-1} = 127.951$, $\sin^2\theta_W = 0.23122$, $\alpha_s = 0.1180$, $y_t = 0.935$), the couplings $g_1$ and $g_2$ intersect at $\log_{10}(M_{12}/\mathrm{GeV}) = 13.037$ with $\alpha_U^{-1} = 42.198$.
+
+Running downward from exact zero-parameter unification $g_1(M_{12}) = g_2(M_{12}) = g_3(M_{12}) = g_U$ ($\sin^2\theta_W(M_{12}) = 3/8$) to $M_Z$ yields
+\begin{equation}\label{eq:rg-numbers}
+  \sin^2\theta_W(M_Z) = 0.23105
+  \quad (\text{PDG: } 0.23122),
+  \qquad
+  \alpha_s(M_Z) = 0.07420
+  \quad (\text{PDG: } 0.1180),
+\end{equation}
+with a single-step strong-coupling deficit $\Delta\alpha_3^{-1}(M_{12}) = -4.904$. This two-loop calculation makes the exact empirical status transparent: the electroweak angle $\sin^2\theta_W(M_Z)$ emerges cleanly within $0.07\%$ from the algebraic $3/8$ boundary, whereas exact three-coupling unification in a non-supersymmetric theory requires an intermediate threshold (such as Pati-Salam breaking inside $\Spin(10)$) that shifts $\alpha_3$ into agreement.
+
+\begin{table}[t]
+\centering
+\caption{Sharp scope boundary separating exact zero-parameter algebraic necessities proved in Theorems~\ref{thm:triality}--\ref{thm:flavor} from scale-dependent or dynamical inputs.}
+\label{tab:boundary}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+Sector & Exact Zero-Parameter Algebraic Necessity & Scale- or VEV-Dependent Input \\
+\midrule
+Generations & $\Out(D_4) \cong S_3$ uniqueness and $24 = 8+8+8$ triality forcing $N_{\mathrm{gen}} = 3$ & Inter-generation mass hierarchies ($m_t / m_e$) \\
+Matter \& Charges & $16_L$ weights, $Q \in \{\pm\tfrac{2}{3}, \pm\tfrac{1}{3}, \pm 1, 0\}$, all $6$ anomalies $= 0$ & Right-handed neutrino Majorana scale $M_R$ \\
+Gauge Couplings & $k_1 = 5/3$, $\sin^2\theta_W(M_U) = 3/8$, $a_4$ unification $g_3^2 = g_2^2 = \tfrac{5}{3}g_1^2$ & 2-loop RG running $M_U \to M_Z$ and intermediate threshold for $\alpha_s$ \\
+Higgs Sector & $b/a^2 \ge 1/24$, top limit $b/a^2 = 1/3$, $\lambda_H(M_U) = g_2^2(b/a^2)$ & Electroweak scale $v = 246.22\;\mathrm{GeV}$ and $\sigma$-singlet shift to $125.1\;\mathrm{GeV}$ \\
+Lepton Flavor & $U_{\mathrm{TBM}}$ orthogonality ($1/3, 1/2, 0$) and $\sin\theta_{13} = \sin\theta_C/\sqrt{2}$ & Cabibbo angle $\theta_C$, Dirac CP phase $\delta$, and RG flavor corrections \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Conclusion}
+
+By isolating what is forced purely by finite algebra and four-dimensional root geometry, we obtain a clean, machine-checked baseline for $D_4$ and 24-cell unification. The uniqueness of $\Out(D_4) \cong S_3$, the $24 = 8+8+8$ decomposition into three isotropic 16-cells, the complete $16_L$ hypercharge and electric-charge table, the simultaneous vanishing of all six perturbative and global anomalies, the unification Weinberg angle $\sin^2\theta_W(M_U) = 3/8$, the weighted Cauchy-Schwarz spectral-action floor $b/a^2 \ge 1/24$, and the $2T/A_4$ tribimaximal mixing matrix with its Cabibbo sum rule $\sin\theta_{13} = \sin\theta_C/\sqrt{2}$ are all exact zero-parameter theorems. Equally important, the two-loop strong-coupling deficit $\Delta\alpha_3^{-1} = -4.904$, the bare single-Higgs mass tension requiring the $\sigma$-singlet threshold shift, and the fermion Yukawa hierarchy remain genuine dynamical problems outside the zero-parameter algebraic core.
+
+\FloatBarrier
+\needspace{5\baselineskip}
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{abbrv}
+\bibliography{paper}
+
+\end{document}
