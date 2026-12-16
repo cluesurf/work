@@ -1,8 +1,8 @@
-\section{Sign-Free Four-Dimensional $D_4$ Symmetric Mass Generation Simulations}\label{sec:smg}
+\section{Sign-Free Four-Dimensional \texorpdfstring{$D_4$}{D4} Symmetric Mass Generation Simulations}\label{sec:smg}
 
-We now combine the algebraic positivity of Section~\ref{sec:kramers} with direct non-perturbative lattice simulations on four-dimensional $D_4$ tori. Every site of the $D_4$ root lattice connects to $z_{D_4} = 24$ nearest neighbors along the $24$ integer root vectors $\pm e_\mu \pm e_\nu$ ($0 \le \mu < \nu \le 3$, squared norm $2$). Before presenting numerical measurements, we establish the exact strong-coupling fermion-bag positivity, fourth-order rotational isotropy, and walk-counting mass-gap lower bound on $D_4$.
+We now combine the algebraic positivity of Section~\ref{sec:kramers} with direct non-perturbative lattice simulations on four-dimensional $D_4$ tori. Every site of the $D_4$ root lattice connects to $z_{D_4} = 24$ nearest neighbors along the $24$ integer root vectors $\pm e_\mu \pm e_\nu$ ($0 \le \mu < \nu \le 3$, squared norm $2$). Before presenting numerical measurements, we establish the exact strong-coupling fermion-bag positivity, fourth-order rotational isotropy, and finite-step walk-counting geometric-series decay envelope on $D_4$.
 
-\subsection{Strong-Coupling Fermion-Bag Positivity and $D_4$ Gap Bound}
+\subsection{Strong-Coupling Fermion-Bag Positivity and \texorpdfstring{$D_4$}{D4} Gap Bound}
 
 Expanding the Grassmann path integral of the four-dimensional $D_4$ $\Spin(7)$ mirror wall in site-local quartic singlet monomers (weight $g^2$ per monomer site, saturating all $8$ Majorana modes into $|\Omega\rangle$) and nearest-neighbor $D_4$ fermion dimers (weight $t^2$ per dimer bond) yields the monomer-dimer-quartet (MDQ) partition function~\cite{Chandrasekharan2010}
 \begin{equation}\label{eq:mdq-z}
@@ -10,7 +10,7 @@ Expanding the Grassmann path integral of the four-dimensional $D_4$ $\Spin(7)$ m
 \end{equation}
 Because every configuration carries a strictly positive weight, the ensemble phase average is identically unity.
 
-\begin{theorem}[Strong-Coupling MDQ Positivity and $D_4$ Gap Lower Bound]\label{thm:mdq}
+\begin{theorem}[Strong-Coupling MDQ Positivity and $D_4$ Walk-Envelope Decay]\label{thm:mdq}
 Let $\mathcal{R}_{24} \subset \mathbb{Z}^4$ denote the $24$ roots of $D_4$ and $\mathcal{N}_8 = \{\pm e_\mu\}_{\mu=0}^{3}$ denote the $8$ nearest neighbors of $\mathbb{Z}^4$.
 \begin{enumerate}
   \item For all $g > 0$, $t > 0$, and $N_{\mathrm{mon}}, N_{\mathrm{dim}} \in \mathbb{N}$, $w(\mathcal{C}) > 0$ strictly, so every finite configuration sum has exact phase average $\langle \mathrm{sign} \rangle = (\sum_{\mathcal{C}} w(\mathcal{C})) / (\sum_{\mathcal{C}} w(\mathcal{C})) = 1$.
@@ -19,22 +19,22 @@ Let $\mathcal{R}_{24} \subset \mathbb{Z}^4$ denote the $24$ roots of $D_4$ and $
     \sum_{r \in \mathcal{R}_{24}} (r \cdot p)^4 = 12 \Big(\sum_{\mu=0}^{3} p_\mu^2\Big)^2, \qquad
     \sum_{n \in \mathcal{N}_8} (n \cdot p)^4 = 2 \sum_{\mu=0}^{3} p_\mu^4.
   \end{equation}
-  \item Whenever $g^2 > 24 t$ (setting $q = 24 t / g^2 \in (0, 1)$), the strong-coupling walk-counting bound on a $24$-neighbor $D_4$ lattice yields an exponential correlation decay envelope at every lattice separation $d \in \mathbb{N}$:
+  \item Whenever $g^2 > 24 t$ (setting $q = 24 t / g^2 \in (0, 1)$), every finite-step geometric-series walk sum of length $K \in \mathbb{N}$ starting at lattice separation $d \in \mathbb{N}$ obeys the exact exponential decay envelope
   \begin{equation}\label{eq:sc-gap-lb}
-    \frac{q^d}{1 - q} = \frac{\exp\!\big(-m_{\mathrm{lb}}(g, t)\, d\big)}{1 - q}, \qquad
+    \sum_{k=0}^{K-1} q^{d+k} \le \frac{q^d}{1 - q} = \frac{\exp\!\big(-m_{\mathrm{lb}}(g, t)\, d\big)}{1 - q}, \qquad
     m_{\mathrm{lb}}(g, t) = \ln\!\left(\frac{g^2}{24 t}\right) > 0.
   \end{equation}
 \end{enumerate}
 \end{theorem}
 
-The high $24$-fold coordination of $D_4$ raises the monomer-dimer strong-coupling scale to $g_* = \sqrt{24 t} \approx 4.899 \sqrt{t}$, compared with $\sqrt{8 t} \approx 2.828 \sqrt{t}$ on $\mathbb{Z}^4$. Above $g_*$, dimer propagation is exponentially suppressed while quartic $\Spin(7)$ singlets dominate the vacuum without breaking any bilinear symmetry.
+Lean~4 directly certifies all three parts of Theorem~\ref{thm:mdq}, including the finite-step geometric-series inequality~\eqref{eq:sc-gap-lb}, while identifying this walk-counting sum as an upper bound on the interacting MDQ two-point correlator rests on the standard strong-coupling polymer expansion. The high $24$-fold coordination of $D_4$ raises the monomer-dimer strong-coupling scale to $g_* = \sqrt{24 t} \approx 4.899 \sqrt{t}$, compared with $\sqrt{8 t} \approx 2.828 \sqrt{t}$ on $\mathbb{Z}^4$. Above $g_*$, dimer propagation is exponentially suppressed while quartic $\Spin(7)$ singlets dominate the vacuum without breaking any bilinear symmetry.
 
 \subsection{Auxiliary-Field and Fermion-Bag Worm Monte Carlo Results}
 
 We execute two independent, bit-exact deterministic simulations using seeded $\mathrm{ChaCha8}$ pseudorandom streams:
 \begin{itemize}
   \item \textbf{Engine A (Auxiliary-Field Monte Carlo, AFMC):} Samples the real auxiliary field $\phi \in \mathbb{R}^{7 N_s}$ with exact effective action $S_{\mathrm{eff}}(\phi) = \frac{1}{2}\sum_x \|\phi(x)\|^2 - \ln\det M_8(\phi)$ on $2^4$ ($16$ sites, $128 \times 128$ operator) and $4 \times 2^3$ ($32$ sites, $256 \times 256$ operator) $D_4$ tori, where $K_{D_4}$ carries Kawamoto-Smit staggered phases and antiperiodic Euclidean-time boundary conditions ($\min|\lambda(K_{D_4})| = 0.7522$ on $2^4$ and $0.2449$ on $4 \times 2^3$, skew-symmetry error $0.0$). Single-site proposals evaluate $\det M_8(\phi') / \det M_8(\phi) = \det(I_8 + \Delta G_{xx})$ via the rank-$8$ matrix determinant lemma and maintain $G = M_8^{-1}$ with exact rank-$8$ Woodbury updates refreshed periodically against dense LU inversion (maximum residual $1.89 \times 10^{-15}$). Periodic $\SO(7)$ reflections preserve $\det M_8(\phi)$ identically and guarantee ergodicity across symmetry-related orientations. We extract $m_{\mathrm{mirror}}(g)$ from the time-sliced gauge-invariant correlator $C_2(\Delta t) = (8 N_s)^{-1} \sum_{x,\vec{y}} \langle \|G((\vec{y}, t_x + \Delta t), x)\|_F^2 \rangle \propto \cosh(2 m_{\mathrm{mirror}}(\Delta t - L_t/2))$.
-  \item \textbf{Engine B (Fermion-Bag MDQ Worm Monte Carlo):} Samples Eq.~\eqref{eq:mdq-z} at $t = 1$ on $L = 2$ ($16$ sites, $96$ bonds) and $L = 4$ ($256$ sites, $3072$ $D_4$ bonds) tori across $g \in [1.0, 7.0]$ ($400$ thermalization and $3000$ measurement sweeps, $48$ worms per sweep) using an exact detailed-balance Prokof'ev-Svistunov worm algorithm~\cite{ProkofevSvistunov2001} combined with local monomer-pair/dimer sweeps. On $L = 4$, we extract $m_{\mathrm{mirror}}(g) = \operatorname{arccosh}(C_{\mathrm{worm}}(1)/C_{\mathrm{worm}}(2))$ from $t = 1 \to 2$ to remove the $t = 0$ contact term.
+  \item \textbf{Engine B (Fermion-Bag MDQ Worm Monte Carlo):} Samples Eq.~\eqref{eq:mdq-z} at $t = 1$ on the deduplicated simple $D_4$ torus graph for $L = 2$ ($16$ sites, degree $12$, $96$ bonds) and $L = 4$ ($256$ sites, degree $24$, $3072$ bonds) across $g \in [1.0, 7.0]$ ($400$ thermalization and $3000$ measurement sweeps, $48$ worms per sweep) using an exact detailed-balance two-defect Prokof'ev-Svistunov monomer-dimer worm algorithm~\cite{ProkofevSvistunov2001} combined with local monomer-pair/dimer sweeps. On $L = 4$, we extract $m_{\mathrm{mirror}}(g) = \operatorname{arccosh}(C_{\mathrm{worm}}(1)/C_{\mathrm{worm}}(2))$ from $t = 1 \to 2$.
 \end{itemize}
 
 In Engine~A, proposing a single-site auxiliary shift $\phi(x) \to \phi'(x)$ perturbs $M_8(\phi)$ only inside its $8 \times 8$ diagonal block at site $x$ by $\Delta_x = g \sum_{a=1}^7 (\phi'_a(x) - \phi_a(x)) L_a$. Letting $G = M_8(\phi)^{-1}$, the exact Metropolis determinant ratio and rank-$8$ Woodbury Green-function update read
@@ -42,21 +42,23 @@ In Engine~A, proposing a single-site auxiliary shift $\phi(x) \to \phi'(x)$ pert
   \frac{\det M_8(\phi')}{\det M_8(\phi)} = \det\!\big(I_8 + \Delta_x G_{xx}\big) > 0, \qquad
   G' = G - G_{\bullet x}\,\Delta_x\big(I_8 + G_{xx}\Delta_x\big)^{-1} G_{x\bullet},
 \end{equation}
-which runs in $O(N_s^2)$ time per site update while maintaining machine precision against periodic dense LU refreshes. In Engine~B, inserting a worm head-tail pair at a monomer site $x$ replaces weight $g^2$ with unity, and stepping the worm across a $D_4$ neighbor $y$ updates monomer-dimer occupation with exact detailed-balance Metropolis ratios
+which runs in $O(N_s^2)$ time per site update while maintaining machine precision against periodic dense LU refreshes. In Engine~B, local bond sweeps flip adjacent monomer pairs and dimers with exact ratios $\min(1, t^2/g^4)$ and $\min(1, g^4/t^2)$, while the two-defect worm opens from $\mathcal{Z}$ into $\mathcal{G}(u, v)$ ($u \neq v$, both sites strictly empty, constant sector weight $c_w = \max(2, 2 g^4)$), shifts dimers $(w, w_2) \to (v, w)$ with fixed empty tail $u$ at exact acceptance $1$, and closes onto bond $(u, v)$ by fair-coin selection between monomer-pair and dimer states with exact detailed-balance ratios
 \begin{equation}\label{eq:worm-db}
-  A_{\mathrm{mon}\to\mathrm{dim}} = \min\!\left(1,\; \frac{t^2}{g^2}\right), \qquad
-  A_{\mathrm{dim}\to\mathrm{mon}} = \min\!\left(1,\; \frac{g^2}{t^2}\right),
+  A_{\mathrm{open,mm}} = \min\!\Big(1, \frac{c_w}{2 g^4}\Big),\;\;
+  A_{\mathrm{close,mm}} = \min\!\Big(1, \frac{2 g^4}{c_w}\Big),\;\;
+  A_{\mathrm{open,dim}} = \min\!\Big(1, \frac{c_w}{2 t^2}\Big),\;\;
+  A_{\mathrm{close,dim}} = \min\!\Big(1, \frac{2 t^2}{c_w}\Big),
 \end{equation}
-accumulating the two-point correlator $C_{\mathrm{worm}}(\Delta t)$ whenever the worm head visits temporal separation $\Delta t$ from the tail.
+yielding exact physical normalization $C_{\mathrm{worm}}(\Delta t) = \mathrm{hist}(\Delta t) / (c_w N_{\mathcal{Z}})$ with zero truncation bias. Every measurement sweep explicitly asserts bijective dimer pairing ($\mathrm{state}[a] = \mathrm{Dimer}(b) \Leftrightarrow \mathrm{state}[b] = \mathrm{Dimer}(a)$) and exact site conservation $N_{\mathrm{mon}} + 2 N_{\mathrm{dim}} = N_s$ ($\rho_{\mathrm{mon}} + \rho_{\mathrm{dim}} = 1$ to $< 10^{-14}$ across all $16$ coupling points).
 
 \begin{table}[t]
 \centering
-\caption{Live sign-problem-free 4D $D_4$ mirror-wall SMG simulations. Top: Auxiliary-Field Monte Carlo (AFMC) on $4 \times 2^3$ ($32$ sites, $256 \times 256$ operator, $90$ post-thermalization sweeps) and $2^4$ ($16$ sites, $200$ sweeps). Bottom: Fermion-Bag MDQ Worm Monte Carlo on $L = 4$ ($256$ sites, $3072$ $D_4$ bonds, $3000$ measurement sweeps). Every single coupling point satisfies $\langle \mathrm{sign} \rangle = +1.0$ exact.}
+\caption{Live sign-problem-free 4D $D_4$ mirror-wall SMG simulations. Top: Auxiliary-Field Monte Carlo (AFMC) on $2^4$ ($16$ sites, $128 \times 128$ operator, $200$ post-thermalization sweeps) and $4 \times 2^3$ ($32$ sites, $256 \times 256$ operator, $90$ sweeps). Bottom: Exact detailed-balance Fermion-Bag MDQ Worm Monte Carlo on $L = 4$ ($256$ sites, $3072$ $D_4$ bonds, $3000$ measurement sweeps, $\rho_{\mathrm{mon}} + \rho_{\mathrm{dim}} = 1.000000000000000$ exact). Every single coupling point satisfies $\langle \mathrm{sign} \rangle = +1.0$ exact.}
 \label{tab:smg-mc}
 \footnotesize
 \begin{tabular}{@{}lrrrrrrrr@{}}
 \toprule
-Engine / Lattice & $g$ & $\langle\mathrm{sign}\rangle$ & $\langle\|\phi\|\rangle$ or $\rho_{\mathrm{mon}}$ & SSB / $\max|\langle\bar\chi L\chi\rangle|$ & $\chi_{\mathrm{bilin}}$ & $C(0)$ & $C(1)$ & $m_{\mathrm{mirror}}(g)$ \\
+Engine / Lattice & $g$ & $\langle\mathrm{sign}\rangle$ & $\langle\|\phi\|\rangle$ or $\rho_{\mathrm{mon}}$ & $\max_a|\langle\chi^\top L_a\chi\rangle|$ & $\chi_{\mathrm{bilin}}$ & $C(0)$ & $C(1)$ & $m_{\mathrm{mirror}}(g)$ \\
 \midrule
 AFMC $D_4$ $2^4$ & $0.0$ & $+1.000$ & $2.565$ & $0.0000$ & $1.007$ & $0.1250$ & $1.0417$ & $0.000$ \\
 AFMC $D_4$ $2^4$ & $0.5$ & $+1.000$ & $3.704$ & $0.0024$ & $1.690$ & $0.2749$ & $0.0961$ & $0.856$ \\
@@ -70,19 +72,19 @@ AFMC $D_4$ $4 \times 2^3$ & $2.0$ & $+1.000$ & $3.628$ & $0.0013$ & $2.227$ & $0
 AFMC $D_4$ $4 \times 2^3$ & $3.0$ & $+1.000$ & $3.718$ & $0.0011$ & $1.440$ & $0.0089$ & $2.4 \times 10^{-5}$ & $2.952$ \\
 AFMC $D_4$ $4 \times 2^3$ & $4.0$ & $+1.000$ & $3.764$ & $0.0012$ & $1.725$ & $0.0050$ & $7.9 \times 10^{-6}$ & $3.227$ \\
 \midrule
-MDQ Worm $D_4$ $L = 4$ & $1.0$ & $+1.000$ & $0.158$ & $0$ (exact) & $10.490$ & $2.5970$ & $2.6302$ & $0.000$ \\
-MDQ Worm $D_4$ $L = 4$ & $2.0$ & $+1.000$ & $0.514$ & $0$ (exact) & $6.396$ & $1.5844$ & $1.6034$ & $0.000$ \\
-MDQ Worm $D_4$ $L = 4$ & $3.0$ & $+1.000$ & $0.780$ & $0$ (exact) & $3.527$ & $0.8646$ & $0.8857$ & $0.000$ \\
-MDQ Worm $D_4$ $L = 4$ & $4.0$ & $+1.000$ & $0.909$ & $0$ (exact) & $1.870$ & $0.4445$ & $0.4813$ & $0.283$ \\
-MDQ Worm $D_4$ $L = 4$ & $5.0$ & $+1.000$ & $0.957$ & $0$ (exact) & $0.833$ & $0.2403$ & $0.2018$ & $0.361$ \\
-MDQ Worm $D_4$ $L = 4$ & $5.5$ & $+1.000$ & $0.969$ & $0$ (exact) & $0.507$ & $0.1584$ & $0.1238$ & $0.655$ \\
-MDQ Worm $D_4$ $L = 4$ & $6.0$ & $+1.000$ & $0.978$ & $0$ (exact) & $0.352$ & $0.1087$ & $0.0905$ & $0.919$ \\
-MDQ Worm $D_4$ $L = 4$ & $7.0$ & $+1.000$ & $0.988$ & $0$ (exact) & $0.178$ & $0.0640$ & $0.0403$ & $0.616$ \\
+MDQ Worm $D_4$ $L = 4$ & $1.0$ & $+1.000$ & $0.182$ & $0$ (exact) & $8.461$ & $2.0961$ & $2.1224$ & $0.044$ \\
+MDQ Worm $D_4$ $L = 4$ & $2.0$ & $+1.000$ & $0.546$ & $0$ (exact) & $4.778$ & $1.1816$ & $1.1998$ & $0.070$ \\
+MDQ Worm $D_4$ $L = 4$ & $3.0$ & $+1.000$ & $0.807$ & $0$ (exact) & $1.988$ & $0.4920$ & $0.4995$ & $0.091$ \\
+MDQ Worm $D_4$ $L = 4$ & $4.0$ & $+1.000$ & $0.920$ & $0$ (exact) & $0.415$ & $0.1143$ & $0.1041$ & $0.494$ \\
+MDQ Worm $D_4$ $L = 4$ & $5.0$ & $+1.000$ & $0.964$ & $0$ (exact) & $0.075$ & $0.0266$ & $0.0188$ & $1.183$ \\
+MDQ Worm $D_4$ $L = 4$ & $5.5$ & $+1.000$ & $0.975$ & $0$ (exact) & $0.041$ & $0.0162$ & $0.0103$ & $1.532$ \\
+MDQ Worm $D_4$ $L = 4$ & $6.0$ & $+1.000$ & $0.982$ & $0$ (exact) & $0.025$ & $0.0106$ & $0.0063$ & $1.832$ \\
+MDQ Worm $D_4$ $L = 4$ & $7.0$ & $+1.000$ & $0.990$ & $0$ (exact) & $0.012$ & $0.0054$ & $0.0029$ & $2.387$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:smg-mc} and Figure~\ref{fig:smg-phase} summarize the non-perturbative phase behavior. In AFMC, every single proposed determinant ratio across both lattices remained strictly positive (minimum ratio $3.75 \times 10^{-4}$), $\langle \mathrm{sign} \rangle = +1.000$ identically, the bilinear condensate stayed below $3.5 \times 10^{-3}$ (pure finite-sample noise around zero), and the bilinear susceptibility peaked near $g \approx 1.0$ before falling in the strong-coupling paramagnetic phase while $m_{\mathrm{mirror}}(g)$ rose smoothly from $0.000$ at $g = 0$ to $3.227$ at $g = 4.0$ on $4 \times 2^3$ (where $C_2(2)$ dropped by more than five orders of magnitude to $2.56 \times 10^{-8}$). In the $256$-site $L = 4$ MDQ worm simulation, the quartic $\Spin(7)$ monomer density $\rho_{\mathrm{mon}}(g)$ climbs monotonically from $0.158$ at $g = 1.0$ to $0.988$ at $g = 7.0$, while the dimer susceptibility $\chi_{\mathrm{bilin}}$ drops monotonically by $59\times$ from $10.49$ to $0.178$, directly signaling the transition from a dimer liquid to a gapped $\Spin(7)$-singlet SMG vacuum. The extracted $t = 1 \to 2$ mass gap opens cleanly near $g \approx 4.0$ ($0.283$) and rises through $0.361$ ($g = 5.0$), $0.655$ ($g = 5.5$), and $0.919$ ($g = 6.0$), lying comfortably above the analytic walk-counting lower bound $m_{\mathrm{lb}} = \ln(g^2/24)$ ($0.041$, $0.231$, $0.405$ respectively). At $g = 7.0$ ($98.8\%$ monomers, $1.07\%$ dimers), finite-statistics variance in the sparse $t = 2$ bin gives $m_{\mathrm{mirror}} = 0.616$ alongside $C(0) = 0.0640 > C(1) = 0.0403 > C(2) = 0.0337$, confirming that the gapped regime persists while illustrating the expected sampling rarity of multi-dimer hops at $g \gg g_*$.
+Table~\ref{tab:smg-mc} and Figure~\ref{fig:smg-phase} summarize the non-perturbative phase behavior. In AFMC, every single proposed determinant ratio across both lattices remained strictly positive (minimum ratio $3.75 \times 10^{-4}$), $\langle \mathrm{sign} \rangle = +1.000$ identically, the bilinear condensate stayed below $3.5 \times 10^{-3}$ (pure finite-sample noise around zero), and the bilinear susceptibility peaked near $g \approx 1.0$ before falling in the strong-coupling paramagnetic phase while $m_{\mathrm{mirror}}(g)$ rose smoothly from $0.000$ at $g = 0$ to $3.227$ at $g = 4.0$ on $4 \times 2^3$ (where $C_2(2)$ dropped by more than five orders of magnitude to $2.56 \times 10^{-8}$). In the $256$-site $L = 4$ exact MDQ worm simulation, the quartic $\Spin(7)$ monomer density $\rho_{\mathrm{mon}}(g)$ climbs monotonically from $0.182$ at $g = 1.0$ to $0.990$ at $g = 7.0$ (with $\rho_{\mathrm{mon}} + \rho_{\mathrm{dim}} = 1.0$ exact to $10^{-15}$ on all $16$ rows), while the dimer susceptibility $\chi_{\mathrm{bilin}}$ drops monotonically by $716\times$ from $8.461$ to $0.0118$, cleanly signaling the transition from a dimer liquid to a gapped $\Spin(7)$-singlet SMG vacuum. The extracted $t = 1 \to 2$ mass gap rises monotonically across the entire coupling scan from $0.044$ ($g = 1.0$) through $0.494$ ($g = 4.0$), $1.183$ ($g = 5.0$), $1.532$ ($g = 5.5$), and $1.832$ ($g = 6.0$) to $2.387$ ($g = 7.0$, where $C(2) = 5.36 \times 10^{-4}$), lying strictly above the analytic walk-counting lower bound $m_{\mathrm{lb}}(g) = \ln(g^2/24)$ ($0.041$, $0.231$, $0.405$, and $0.714$ at $g = 5.0, 5.5, 6.0, 7.0$ respectively).
 
 \begin{figure}[t]
 \centering
@@ -105,53 +107,64 @@ Table~\ref{tab:smg-mc} and Figure~\ref{fig:smg-phase} summarize the non-perturba
     \foreach \px/\py in {0.000/0.000, 0.688/0.728, 1.375/1.368, 2.063/1.701, 2.750/1.952, 4.125/2.284, 5.500/2.543} {
       \fill[twBlue] (\px,\py) circle (1.7pt);
     }
-    % AFMC 4 x 2^3 curve
+    % AFMC 4 x 2^3 curve (centered square markers)
     \draw[twViolet, very thick]
       (0.000,0.000) -- (1.375,1.606) -- (2.750,2.151) -- (4.125,2.509) -- (5.500,2.743);
     \foreach \px/\py in {0.000/0.000, 1.375/1.606, 2.750/2.151, 4.125/2.509, 5.500/2.743} {
-      \fill[twViolet] (\px,\py) rectangle ++(3pt,3pt);
+      \fill[twViolet] ($(\px,\py)+(-1.5pt,-1.5pt)$) rectangle ++(3pt,3pt);
     }
     \node[font=\scriptsize\bfseries, text=twZincInk] at (2.75,3.88) {(a) Sign-Free AFMC on 4D $D_4$ ($\langle\mathrm{sign}\rangle = +1$)};
     \node[font=\scriptsize, text=twViolet, anchor=west, fill=white, inner sep=1pt] at (1.55,3.15) {$\blacksquare\; D_4\; 4\times 2^3$ ($32$ sites)};
     \node[font=\scriptsize, text=twBlue, anchor=west, fill=white, inner sep=1pt] at (1.55,2.78) {$\bullet\; D_4\; 2^4$ ($16$ sites)};
   \end{scope}
 
-  % Right panel: MDQ Worm L = 4 (256 sites): rho_mon(g), m_mirror(g), analytic bound
-  \begin{scope}[shift={(7.7,0)}]
-    \draw[twZincRule, very thin] (0,0) grid[xstep=0.92, ystep=0.85] (5.52,3.4);
-    \draw[twZincInk, thick, -{Latex[length=2mm]}] (0,0) -- (5.8,0) node[right, font=\scriptsize] {$g$};
+  % Right panel: MDQ Worm L = 4 (256 sites): m_mirror(g) & ln(g^2/24) on left axis [0, 2.5], rho_mon(g) on right axis [0, 1.0]
+  \begin{scope}[shift={(7.8,0)}]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=0.92, ystep=0.68] (5.52,3.4);
+    \draw[twZincInk, thick] (0,0) -- (5.52,0);
+    \node[font=\scriptsize] at (2.76,-0.48) {$g$};
     \draw[twZincInk, thick, -{Latex[length=2mm]}] (0,0) -- (0,3.58);
-    \node[font=\scriptsize, rotate=90] at (-1.02,1.70) {$\rho_{\mathrm{mon}},\; m_{\mathrm{mirror}}$};
+    \draw[twEmerald, thick] (5.52,0) -- (5.52,3.4);
+    \node[font=\scriptsize, rotate=90, text=twPink] at (-0.82,1.70) {$m_{\mathrm{mirror}}(g),\; m_{\mathrm{lb}}(g)$};
+    \node[font=\scriptsize, rotate=90, text=twEmerald] at (6.36,1.70) {$\rho_{\mathrm{mon}}(g)$};
     \foreach \x/\lbl in {0/1, 0.92/2, 1.84/3, 2.76/4, 3.68/5, 4.60/6, 5.52/7} {
       \draw[twZincInk] (\x,0) -- (\x,-0.08) node[below, font=\scriptsize] {\lbl};
     }
-    \foreach \y/\lbl in {0/0.0, 0.85/0.25, 1.70/0.50, 2.55/0.75, 3.40/1.00} {
+    % Left axis y = val * (3.4 / 2.5) = val * 1.36
+    \foreach \y/\lbl in {0/0.0, 0.68/0.5, 1.36/1.0, 2.04/1.5, 2.72/2.0, 3.40/2.5} {
       \draw[twZincInk] (0,\y) -- (-0.08,\y) node[left, font=\scriptsize] {\lbl};
     }
-    % Strong-coupling threshold g_* = sqrt(24) = 4.899 -> x = (4.899 - 1) * 0.92 = 3.587
+    % Right axis y = rho * 3.4
+    \foreach \y/\lbl in {0/0.0, 0.85/0.25, 1.70/0.50, 2.55/0.75, 3.40/1.00} {
+      \draw[twEmerald] (5.52,\y) -- (5.60,\y) node[right, font=\scriptsize, text=twEmerald] {\lbl};
+    }
+    % Strong-coupling threshold g_* = sqrt(24) = 4.899 -> x = 3.587
     \draw[twZinc, dashed, thick] (3.587,0) -- (3.587,3.40);
     \node[font=\scriptsize, text=twZinc, anchor=east, fill=white, inner sep=1pt] at (3.50,2.05) {$g_* = \sqrt{24}$};
-    % Monomer density rho_mon(g) (x = (g - 1)*0.92, y = val * 3.4)
+    % Monomer density rho_mon(g) (right axis: y = rho * 3.4):
+    % 0.1820->0.619, 0.5457->1.855, 0.8070->2.744, 0.9200->3.128, 0.9637->3.277, 0.9746->3.314, 0.9819->3.338, 0.9900->3.366
     \draw[twEmerald, very thick]
-      (0.000,0.539) -- (0.920,1.749) -- (1.840,2.653) -- (2.760,3.089) -- (3.680,3.252) -- (4.140,3.296) -- (4.600,3.327) -- (5.520,3.360);
-    \foreach \px/\py in {0.000/0.539, 0.920/1.749, 1.840/2.653, 2.760/3.089, 3.680/3.252, 4.140/3.296, 4.600/3.327, 5.520/3.360} {
+      (0.000,0.619) -- (0.920,1.855) -- (1.840,2.744) -- (2.760,3.128) -- (3.680,3.277) -- (4.140,3.314) -- (4.600,3.338) -- (5.520,3.366);
+    \foreach \px/\py in {0.000/0.619, 0.920/1.855, 1.840/2.744, 2.760/3.128, 3.680/3.277, 4.140/3.314, 4.600/3.338, 5.520/3.366} {
       \fill[twEmerald] (\px,\py) circle (1.7pt);
     }
-    % Extracted m_mirror(g) on L = 4 (y = val * 3.4)
+    % Extracted m_mirror(g) on L = 4 (left axis: y = m * 1.36):
+    % 0.0436->0.059, 0.0702->0.096, 0.0915->0.124, 0.4941->0.672, 1.1831->1.609, 1.5316->2.083, 1.8322->2.492, 2.3874->3.247
     \draw[twPink, very thick]
-      (0.000,0.000) -- (0.920,0.000) -- (1.840,0.000) -- (2.760,0.962) -- (3.680,1.228) -- (4.140,2.226) -- (4.600,3.123) -- (5.520,2.096);
-    \foreach \px/\py in {0.000/0.000, 0.920/0.000, 1.840/0.000, 2.760/0.962, 3.680/1.228, 4.140/2.226, 4.600/3.123, 5.520/2.096} {
-      \fill[twPink] (\px,\py) rectangle ++(3pt,3pt);
+      (0.000,0.059) -- (0.920,0.096) -- (1.840,0.124) -- (2.760,0.672) -- (3.680,1.609) -- (4.140,2.083) -- (4.600,2.492) -- (5.520,3.247);
+    \foreach \px/\py in {0.000/0.059, 0.920/0.096, 1.840/0.124, 2.760/0.672, 3.680/1.609, 4.140/2.083, 4.600/2.492, 5.520/3.247} {
+      \fill[twPink] ($(\px,\py)+(-1.5pt,-1.5pt)$) rectangle ++(3pt,3pt);
     }
-    % Analytic lower bound ln(g^2/24) (y = val * 3.4)
+    % Analytic lower bound ln(g^2/24) (left axis: y = lb * 1.36):
+    % g*=0, g=5->0.056, g=5.5->0.315, g=6->0.551, g=7->0.971
     \draw[twZincInk, thick, dotted]
-      (3.587,0.000) -- (3.680,0.139) -- (4.140,0.787) -- (4.600,1.379) -- (5.520,2.427);
+      (3.587,0.000) -- (3.680,0.056) -- (4.140,0.315) -- (4.600,0.551) -- (5.520,0.971);
     \node[font=\scriptsize\bfseries, text=twZincInk] at (2.76,3.88) {(b) MDQ Worm on 4D $D_4$ $L = 4$ ($256$ sites)};
-    \node[font=\scriptsize, text=twEmerald, anchor=west, fill=white, inner sep=1pt] at (0.85,1.26) {$\bullet\; \rho_{\mathrm{mon}}(g)$};
-    \node[font=\scriptsize, text=twPink, anchor=west, fill=white, inner sep=1pt] at (0.85,0.88) {$\blacksquare\; m_{\mathrm{mirror}}(g)$};
-    \node[font=\scriptsize, text=twZincInk, anchor=west, fill=white, inner sep=1pt] at (0.85,0.50) {$\cdots\; \ln(g^2/24)$};
+    \node[font=\scriptsize, text=twEmerald, anchor=west, fill=white, inner sep=1pt] at (0.65,1.42) {$\bullet\; \rho_{\mathrm{mon}}(g)$ (right)};
+    \node[font=\scriptsize, text=twPink, anchor=west, fill=white, inner sep=1pt] at (0.65,1.02) {$\blacksquare\; m_{\mathrm{mirror}}(g)$ (left)};
+    \node[font=\scriptsize, text=twZincInk, anchor=west, fill=white, inner sep=1pt] at (0.65,0.62) {$\cdots\; \ln(g^2/24)$ (left)};
   \end{scope}
 \end{tikzpicture}
-\caption{Non-perturbative sign-free ($\langle\mathrm{sign}\rangle = +1.0$) 4D $D_4$ mirror-wall symmetric mass generation. (a) Auxiliary-field Monte Carlo mirror mass gap $m_{\mathrm{mirror}}(g)$ on $2^4$ and $4 \times 2^3$ tori rising cleanly from the free massless point ($g = 0$) into the gapped paramagnetic phase ($g \ge 1.0$). (b) Fermion-bag MDQ worm simulation on the $256$-site $L = 4$ $D_4$ torus ($3072$ bonds) showing quartic $\Spin(7)$ monomer condensation $\rho_{\mathrm{mon}}(g) \to 0.988$ and opening of $m_{\mathrm{mirror}}(g)$ compared with the analytic walk-counting lower bound $\ln(g^2/24)$ above $g_* = \sqrt{24}$.}
+\caption{Non-perturbative sign-free ($\langle\mathrm{sign}\rangle = +1.0$) 4D $D_4$ mirror-wall symmetric mass generation. (a) Auxiliary-field Monte Carlo mirror mass gap $m_{\mathrm{mirror}}(g)$ on $2^4$ and $4 \times 2^3$ tori rising cleanly from the free massless point ($g = 0$) into the gapped paramagnetic phase ($g \ge 1.0$). (b) Exact detailed-balance fermion-bag MDQ worm simulation on the $256$-site $L = 4$ $D_4$ torus ($3072$ bonds, $\rho_{\mathrm{mon}} + \rho_{\mathrm{dim}} = 1$ exact) showing quartic $\Spin(7)$ monomer condensation $\rho_{\mathrm{mon}}(g) \to 0.990$ (right axis) and monotonic rise of $m_{\mathrm{mirror}}(g)$ to $2.387$ at $g = 7.0$ (left axis) strictly above the analytic walk-counting lower bound $\ln(g^2/24)$ ($0.714$ at $g = 7.0$) above $g_* = \sqrt{24}$.}
 \label{fig:smg-phase}
 \end{figure}

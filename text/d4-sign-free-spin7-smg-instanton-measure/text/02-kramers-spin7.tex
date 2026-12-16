@@ -1,4 +1,4 @@
-\section{Kramers Majorana Positivity and $\Spin(7)$ Bilinear Forbidding}\label{sec:kramers}
+\section{Kramers Majorana Positivity and \texorpdfstring{$\Spin(7)$}{Spin(7)} Bilinear Forbidding}\label{sec:kramers}
 
 A central obstruction in simulating strongly coupled four-fermion mirror walls is that Hubbard-Stratonovich decoupling typically yields a complex fermion determinant $\det M(\phi) \in \mathbb{C}$, preventing importance sampling by standard Monte Carlo methods~\cite{WuZhang2005,LiJiangYao2016}. In this section we establish exact algebraic positivity of the $\Spin(7)$ octonionic Majorana-Yukawa determinant and simultaneously prove that the symmetry group of the quartic Cayley interaction forbids every single Majorana bilinear mass condensate.
 
@@ -38,10 +38,10 @@ Let $M, U \in \mathbb{C}^{n \times n}$ satisfy $U^\dagger U = I_n$, $U U^* = -I_
     L_a L_b + L_b L_a = -2 \delta_{ab} I_8 \qquad (1 \le a, b \le 7).
   \end{equation}
   Consequently, for every $m \in \mathbb{R}$ and every $\phi \in \mathbb{R}^7$, the operator $M(m,\phi)$ of Eq.~\eqref{eq:oct-yukawa-op} obeys
-  \begin{equation}\label{eq:oct-det-exact}
-    M(m,\phi)^\top M(m,\phi) = \Big(m^2 + \sum_{a=1}^{7} \phi_a^2\Big) I_8, \qquad
-    \det\!\big(M(m,\phi)^\top M(m,\phi)\big) = \big(\det M(m,\phi)\big)^2 = \Big(m^2 + \sum_{a=1}^{7} \phi_a^2\Big)^8 \ge 0.
-  \end{equation}
+  \begin{align}
+    M(m,\phi)^\top M(m,\phi) &= \Big(m^2 + \sum_{a=1}^{7} \phi_a^2\Big) I_8, \label{eq:oct-mtm-exact} \\
+    \det\!\big(M(m,\phi)^\top M(m,\phi)\big) &= \big(\det M(m,\phi)\big)^2 = \Big(m^2 + \sum_{a=1}^{7} \phi_a^2\Big)^8 \ge 0. \label{eq:oct-det-exact}
+  \end{align}
 \end{enumerate}
 \end{theorem}
 
@@ -57,9 +57,9 @@ Because $M_8(\phi)$ is real skew-symmetric of even dimension $8 N_s$, its eigenv
 \begin{equation}\label{eq:pf-sq-weight}
   \Pf\!\big(M_8(\phi) \oplus M_8(\phi)\big) = \big(\Pf M_8(\phi)\big)^2 = \det M_8(\phi) = \prod_{k=1}^{4 N_s} \lambda_k^2 \ge 0
 \end{equation}
-for every real auxiliary configuration $\phi \in \mathbb{R}^{7 N_s}$, completely eliminating the fermion sign problem in the mirror-wall Yukawa sector. Across $200$ deterministic pseudorandom trials (including $50$ pure Majorana configurations at $m = 0$), direct numerical evaluation confirms zero skew-symmetry error, zero Clifford anticommutator error, zero negative determinants, minimum determinant $0.8894$, and maximum relative error $1.23 \times 10^{-15}$ against Eq.~\eqref{eq:oct-det-exact}.
+for every real auxiliary configuration $\phi \in \mathbb{R}^{7 N_s}$, completely eliminating the fermion sign problem in the mirror-wall Yukawa sector. Note that the Pfaffian-squared identity $\det M = (\Pf M)^2$ applies specifically in the skew-symmetric Majorana limit $m = 0$, whereas for general $(m, \phi) \in \mathbb{R} \times \mathbb{R}^7$ continuity from $M(1, 0) = I_8$ fixes the strictly nonnegative square root $\det M(m, \phi) = (m^2 + \|\phi\|^2)^4 \ge 0$. Across $200$ deterministic pseudorandom trials (including $50$ pure Majorana configurations at $m = 0$), direct numerical evaluation confirms zero skew-symmetry error, zero Clifford anticommutator error, zero negative determinants, minimum determinant $0.8894$, and maximum relative error $1.23 \times 10^{-15}$ against $\det M(m, \phi) = (m^2 + \|\phi\|^2)^4$ and Eq.~\eqref{eq:oct-det-exact}.
 
-\subsection{Hamming $[8,4,4]$ Schur Orthogonality and All-$28$ Bilinear Forbidding}
+\subsection{Hamming \texorpdfstring{$[8,4,4]$}{[8,4,4]} Schur Orthogonality and All-\texorpdfstring{$28$}{28} Bilinear Forbidding}
 
 Positivity of the mirror-wall measure is only useful for chiral lattice gauge theory if the quartic interaction generates a mass gap without breaking the gauge symmetry through any bilinear condensate $\langle i \chi_a \chi_b \rangle$. On the $8$ real Majorana modes $\chi_0, \dots, \chi_7$ (spanning $4$ complex Weyl doublets, matching the $Q = 1$ $\SU(2)_{01} \subset \SU(5)$ zero-mode content of $10 \oplus \bar{5}$), the $\Spin(7)$-invariant Cayley four-fermion interaction consists of $14$ quartic monomials indexed by the $14$ weight-$4$ codewords of the self-dual extended Hamming $[8,4,4]$ code $H_8 \subset \mathbb{F}_2^8$:
 \begin{equation}\label{eq:cayley-14}

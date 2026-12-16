@@ -1,4 +1,4 @@
-\section{Live $Q = \pm 1$ Instanton Backgrounds and Overlap Index on $D_4$ vs $\mathbb{Z}^4$}\label{sec:instanton}
+\section{Live \texorpdfstring{$Q = \pm 1$}{Q = +-1} Instanton Backgrounds and Overlap Index on \texorpdfstring{$D_4$}{D4} vs \texorpdfstring{$\mathbb{Z}^4$}{Z4}}\label{sec:instanton}
 
 We now turn to topologically charged instanton sectors on four-dimensional periodic tori $T^4$ discretized by either the hypercubic lattice $\mathbb{Z}^4$ or the primitive-basis $D_4$ root lattice across sizes $L \in \{2, 3, 4\}$ ($N_s = L^4 \in \{16, 81, 256\}$ sites). For any gauge configuration $U$, let $D_W(U)$ be the Wilson Dirac operator normalized to identical continuum slope on $\mathbb{Z}^4$ ($4$ axial hops, Wilson parameter $r_W = 1$, bare mass parameter $M_0 = 1.4$) and $D_4$ ($12$ positive roots weighted by $1/6$, $r_W = 1$, bare mass parameter $M_0 = 1.0$), and define the Hermitian Wilson operator $H_W(U) = \gamma_5 D_W(U)$.
 
@@ -28,12 +28,12 @@ Let $\gamma_5, S \in \mathbb{C}^{N \times N}$ be Hermitian involutions ($\gamma_
 \end{enumerate}
 \end{theorem}
 
-\subsection{Constant-Field-Strength $\SU(5)$ Torons and Smooth $\mathrm{S}^4$-Hopf BPST Instantons}
+\subsection{Constant-Field-Strength \texorpdfstring{$\SU(5)$}{SU(5)} Torons and Smooth \texorpdfstring{$\mathrm{S}^4$}{S4}-Hopf BPST Instantons}
 
 To probe both Abelian-embedded constant-field-strength instantons and non-Abelian localized instantons across $L = 2, 3, 4$, we construct two distinct families of $Q = \pm 1$ lattice gauge fields inside $\SU(5)$:
 
 \begin{enumerate}
-  \item \textbf{Exact Periodic Constant-Field-Strength $\SU(5)$ Toron ($L = 2, 3, 4$):} For integer flux quanta $(n_{01}, n_{23}) = (1, \pm 1)$ ($\Phi_{ab} = 2\pi n_{ab} / L^2$), the universal-cover linear gauge potential $A_1(u) = \Phi_{01} u_0$, $A_3(u) = \Phi_{23} u_2$ integrates exactly along every primitive-basis step $\Delta c \in \{-1,0,+1\}^4$ (covering both the $4$ axial hops of $\mathbb{Z}^4$ and all $12$ positive root hops of $D_4$ with zero boundary seams) to
+  \item \textbf{Exact Periodic Constant-Field-Strength $\SU(5)$ Toron ($L = 2, 3, 4$)~\cite{tHooft1979}:} For integer flux quanta $(n_{01}, n_{23}) = (1, \pm 1)$ ($\Phi_{ab} = 2\pi n_{ab} / L^2$), the universal-cover linear gauge potential $A_1(u) = \Phi_{01} u_0$, $A_3(u) = \Phi_{23} u_2$ integrates exactly along every primitive-basis step $\Delta c \in \{-1,0,+1\}^4$ (covering both the $4$ axial hops of $\mathbb{Z}^4$ and all $12$ positive root hops of $D_4$ with zero boundary seams) to
   \begin{equation}\label{eq:u1-toron-phase}
     \theta(c \to c + \Delta c) = \Phi_{01}\Big(c_0 + \tfrac{1}{2}\Delta c_0\Big)\Delta c_1 + \Phi_{23}\Big(c_2 + \tfrac{1}{2}\Delta c_2\Big)\Delta c_3 - \Phi_{01} L w_0 c'_1 - \Phi_{23} L w_2 c'_3,
   \end{equation}
@@ -51,7 +51,7 @@ To probe both Abelian-embedded constant-field-strength instantons and non-Abelia
 
 \begin{table}[t]
 \centering
-\caption{Live verification of exact geometric clover charge $Q_{\mathrm{geo}}$, Hermitian Wilson spectral gap $\min|\lambda(H_W)|$, Ginsparg-Wilson Frobenius residual $\|\gamma_5 D_{\mathrm{ov}} + D_{\mathrm{ov}}\gamma_5 - D_{\mathrm{ov}}\gamma_5 D_{\mathrm{ov}}\|_F$ (directly evaluated for all $L \le 3$ sectors via Higham-scaled Newton-Schulz), chiral projector rank $\mathrm{rank}(\hat{P}_+)$, and exact integer overlap index $\ind(D_{\mathrm{ov}}) = Q \in \{+1, -1\}$ across all $20$ sectors on $\mathbb{Z}^4$ and $D_4$ up to matrix dimension $2048$.}
+\caption{Live verification of exact geometric clover charge $Q_{\mathrm{geo}}$, Hermitian Wilson spectral gap $\min|\lambda(H_W)|$, Ginsparg-Wilson Frobenius residual $\|\gamma_5 D_{\mathrm{ov}} + D_{\mathrm{ov}}\gamma_5 - D_{\mathrm{ov}}\gamma_5 D_{\mathrm{ov}}\|_F$ (directly evaluated for all $L \le 3$ sectors via Higham-scaled Newton-Schulz~\cite{Higham1997}), chiral projector rank $\mathrm{rank}(\hat{P}_+)$, and exact integer overlap index $\ind(D_{\mathrm{ov}}) = Q \in \{+1, -1\}$ across all $20$ sectors on $\mathbb{Z}^4$ and $D_4$ up to matrix dimension $2048$.}
 \label{tab:instanton-index}
 \footnotesize
 \begin{tabular}{@{}llrrrrrrr@{}}
@@ -73,7 +73,7 @@ BPST $\mathrm{S}^4$-Hopf & $D_4$          & $4$ & $2048$ & $+1 / -1$ & $+0.0013 
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:instanton-index} documents exact first-principles verification across all $20$ topologically charged configurations. On every toron background across $L = 2, 3, 4$, the logarithmic clover charge reproduces $Q_{\mathrm{geo}} = \pm 1.0000$ to $14$ decimal digits, matching the exact integer overlap index $\ind(D_{\mathrm{ov}}) = \pm 1$. On every $\mathrm{S}^4$-Hopf BPST instanton across $L = 3, 4$, the uncooled clover charge captures the correct topological sign while remaining suppressed by short-distance ultraviolet fluctuations on coarse lattices, whereas the Neuberger overlap index $\ind(D_{\mathrm{ov}}) = \pm 1$ and projector rank $\mathrm{rank}(\hat{P}_+) = \frac{1}{2}\dim(H_W) \pm 1$ remain strictly quantized to exact integer precision up to matrix dimension $2048$, with Ginsparg-Wilson residuals bounded above by $7.37 \times 10^{-14}$.
+Table~\ref{tab:instanton-index} documents exact first-principles verification across all $20$ topologically charged configurations. On every toron background across $L = 2, 3, 4$, the logarithmic clover charge reproduces $Q_{\mathrm{geo}} = \pm 1.0000$ to $14$ decimal digits, matching the exact integer overlap index $\ind(D_{\mathrm{ov}}) = \pm 1$. On the smooth $\mathrm{S}^4$-Hopf BPST instantons at coarse sizes $L = 3, 4$, the uncooled $\sin(F)$ clover estimator suffers near-complete coarse-lattice ultraviolet cancellation ($|Q_{\mathrm{geo}}| = 0.0013$ to $0.0270$, approaching $\pm 1$ only on finer lattices $L \ge 6$), so the exact integer Neuberger overlap index $\ind(D_{\mathrm{ov}}) = \pm 1$ and chiral projector rank $\mathrm{rank}(\hat{P}_+) = \frac{1}{2}\dim(H_W) \pm 1$ serve as the rigorous lattice topological charge up to matrix dimension $2048$, with Ginsparg-Wilson residuals bounded above by $7.37 \times 10^{-14}$.
 
 Two geometric subtleties on periodic $D_4$ tori deserve explicit notice because they govern both index quantization and spectral-gap behavior in Section~\ref{sec:luscher}:
 \begin{itemize}
@@ -82,5 +82,5 @@ Two geometric subtleties on periodic $D_4$ tori deserve explicit notice because 
     \gamma_\mu \big(U(x \to x + e_\mu) - U(x - e_\mu \to x)^\dagger\big) = \gamma_\mu \big(U(x \to y) - U(x \to y)\big) = 0,
   \end{equation}
   so $D_W$ reduces to a purely diagonal-plus-Laplacian operator commuting with $\gamma_5$ and forcing $\ind(D_{\mathrm{ov}}) = 0$. The constant-field-strength toron of Eq.~\eqref{eq:u1-toron-phase} avoids this cancellation because the boundary transition function distinguishes the forward wrap $w_\mu = +1$ from the backward wrap $w_\mu = -1$, sustaining exact $Q = \pm 1$ already at $L = 2$.
-  \item \textbf{Oblique Primitive-Basis $D_4$ Torus Skewness:} The standard primitive basis $B$ of $D_4$ with columns $(1,1,0,0)$, $(1,-1,0,0)$, $(0,1,-1,0)$, $(0,0,1,-1)$ satisfies $\det B = -2$ and has off-diagonal Gram metric entries $G_{ij} = (B^\top B)_{ij} \neq 0$. A periodic $L^4$ torus quotiented by $L B \mathbb{Z}^4$ is therefore geometrically oblique, whereas an orthogonal $D_4$ hyperbox quotiented by $L_{\mathrm{box}}(2\mathbb{Z})^4$ preserves equal orthogonal periods. On the localized $L = 3$ BPST instanton, this oblique torus skewness compresses the Hermitian Wilson gap on $D_4$ to $0.0182$ compared with $0.1432$ on $\mathbb{Z}^4$, directly setting the stage for the holonomy comparison in Section~\ref{sec:luscher}.
+  \item \textbf{Oblique Primitive-Basis $D_4$ Torus Skewness:} The primitive $D_4$ basis $B$ with columns $b_0 = (1,1,0,0)$, $b_1 = (1,-1,0,0)$, $b_2 = (0,1,1,0)$, and $b_3 = (0,0,1,1)$ satisfies $\det B = -2$ and has off-diagonal Gram metric entries $G_{ij} = (B^\top B)_{ij} \neq 0$. A periodic $L^4$ torus quotiented by $L B \mathbb{Z}^4$ is therefore geometrically oblique, whereas an orthogonal $D_4$ hyperbox quotiented by $L_{\mathrm{box}}(2\mathbb{Z})^4$ preserves equal orthogonal periods. On the localized $L = 3$ BPST instanton, this oblique torus skewness compresses the Hermitian Wilson gap on $D_4$ to $0.0182$ compared with $0.1432$ on $\mathbb{Z}^4$, directly setting the stage for the holonomy comparison in Section~\ref{sec:luscher}.
 \end{itemize}

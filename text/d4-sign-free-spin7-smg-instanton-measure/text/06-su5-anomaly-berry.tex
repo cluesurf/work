@@ -1,4 +1,4 @@
-\section{$\SU(5)$ Zero-Mode Matching and Measure Scaling Boundaries}\label{sec:su5}
+\section{\texorpdfstring{$\SU(5)$}{SU(5)} Zero-Mode Matching and Measure Scaling Boundaries}\label{sec:su5}
 
 To place the live $\SU(5)$ instanton holonomy computations of Section~\ref{sec:luscher} on a completely rigorous algebraic footing, we prove two complementary theorems: exact $\SU(5)$ $10 \oplus \bar{5}$ anomaly and zero-mode matching together with arbitrary finite direct-sum Berry curvature additivity, and exact block-diagonal holonomy factorization paired with the algebraic scope boundary separating rotational isotropy from non-rotational cutoff artifacts.
 
@@ -12,13 +12,13 @@ Under the subgroup $S(\Un(2)_{01} \times \Un(1)_Y \times \SU(3)_{234}) \subset \
 where subscripts denote integer hypercharge $Y$. In a background $\SU(2)_{01} \subset \SU(5)$ instanton of topological charge $Q \in \mathbb{Z}$, each $\SU(2)_{01}$ doublet contributes $|Q|$ chiral zero modes, giving $1$ doublet in $\bar{5}$ ($T(\bar{5}) = 1/2$) and $3$ doublets in $10$ ($T(10) = 3/2$), for a total of $4|Q|$ left-handed Weyl zero modes ($8|Q|$ real Majorana modes) matching the $\Spin(7)$ mirror-wall Fock space of Theorem~\ref{thm:spin7}.
 
 \begin{theorem}[$\SU(5)$ Zero-Mode Matching and Arbitrary Finite Direct-Sum Berry Additivity]\label{thm:su5}
-Let $d_{\bar{5}} : \mathrm{Fin}\,5 \to \mathbb{Z}$, $Y_{\bar{5}} : \mathrm{Fin}\,5 \to \mathbb{Z}$, $d_{10} : \mathrm{Fin}\,10 \to \mathbb{Z}$, and $Y_{10} : \mathrm{Fin}\,10 \to \mathbb{Z}$ denote the $\SU(2)_{01}$ doublet indicators and integer hypercharges of Eqs.~\eqref{eq:5bar-decomp}--\eqref{eq:10-decomp}.
+Let $d_{\bar{5}}, Y_{\bar{5}}$ on $\mathrm{Fin}\,5$ and $d_{10}, Y_{10}$ on $\mathrm{Fin}\,10$ denote the per-state $\SU(2)_{01}$ doublet indicators and integer hypercharges of Eqs.~\eqref{eq:5bar-decomp}--\eqref{eq:10-decomp}.
 \begin{enumerate}
   \item \textbf{Dynkin-index, Witten, and gauge-anomaly matching:}
   \begin{align}
     \sum_{i=0}^{4} d_{\bar{5}}(i) = 2, \qquad \sum_{j=0}^{9} d_{10}(j) = 6, \qquad \sum_{i} d_{\bar{5}}(i) + \sum_{j} d_{10}(j) &= 8, \label{eq:dynkin-sum} \\
-    \sum_{i=0}^{4} d_{\bar{5}}(i) Y_{\bar{5}}(i) + \sum_{j=0}^{9} d_{10}(j) Y_{10}(j) = (+3) + (-3) &= 0, \label{eq:mixed-anom} \\
-    \sum_{i=0}^{4} Y_{\bar{5}}(i)^3 + \sum_{j=0}^{9} Y_{10}(j)^3 = (+30) + (-30) &= 0, \label{eq:cubic-anom} \\
+    \sum_{i=0}^{4} d_{\bar{5}}(i) Y_{\bar{5}}(i) = +6, \qquad \sum_{j=0}^{9} d_{10}(j) Y_{10}(j) = -6, \qquad (+6) + (-6) &= 0, \label{eq:mixed-anom} \\
+    \sum_{i=0}^{4} Y_{\bar{5}}(i)^3 = +30, \qquad \sum_{j=0}^{9} Y_{10}(j)^3 = -30, \qquad (+30) + (-30) &= 0, \label{eq:cubic-anom} \\
     \sum_{i=0}^{4} Y_{\bar{5}}(i) + \sum_{j=0}^{9} Y_{10}(j) = 0, \qquad (-1)^{3|Q|} (-1)^{|Q|} &= +1 \quad (\forall Q \in \mathbb{Z}). \label{eq:witten-allq}
   \end{align}
   \item \textbf{Finite direct-sum chiral-projector Berry curvature additivity:} Let $P_0, \dots, P_{k-1} \in \mathbb{C}^{N \times N}$ be any $k$ mutually orthogonal projector families ($P_a P_b = \delta_{ab} P_a$) with tangent variations $\delta_1 P_a, \delta_2 P_a$ obeying $\delta_\alpha P_a P_b + P_a \delta_\alpha P_b = \delta_{ab} \delta_\alpha P_a$ ($\alpha \in \{1, 2\}$). Then the total Berry curvature $\Omega(P) = i\Tr(P [\delta_1 P, \delta_2 P])$ of $P = \sum_{a=0}^{k-1} P_a$ decomposes additively with identically zero inter-block cross-curvature:
@@ -38,26 +38,27 @@ Equation~\eqref{eq:mixed-anom} explains the precise numerical cancellation obser
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}[
-  box/.style={draw=#1, thick, rounded corners=2pt, fill=#1!6, minimum height=0.90cm, align=center, font=\scriptsize, text=twZincInk},
+  scale=0.94, transform shape,
+  box/.style={draw=#1, thick, rounded corners=2pt, fill=#1!6, minimum height=0.95cm, align=center, font=\scriptsize, text=twZincInk},
   arr/.style={-{Latex[length=2mm]}, thick, #1}
 ]
   % Left column: SU(5) 10 + 5bar blocks under SU(2)_01 x U(1)_Y x SU(3)_234
-  \node[box=twBlue, minimum width=4.0cm] (fivebar) at (0, 1.80) {\textbf{$\bar{5}$ Sector} ($T(\bar{5}) = 1/2$) \\ $(2,1)_{+3} \oplus (1,\bar{3})_{-2}$};
-  \node[box=twViolet, minimum width=4.0cm] (ten) at (0, 0.0) {\textbf{$10 = \wedge^2(5)$} ($T(10) = 3/2$) \\ $(1,1)_{-6} \oplus (2,3)_{-1} \oplus (1,\bar{3})_{+4}$};
+  \node[box=twBlue, minimum width=4.05cm] (fivebar) at (0, 2.05) {\textbf{$\bar{5}$ Sector} ($T(\bar{5}) = 1/2$) \\ $(2,1)_{+3} \oplus (1,\bar{3})_{-2}$};
+  \node[box=twViolet, minimum width=4.05cm] (ten) at (0, 0.0) {\textbf{$10 = \wedge^2(5)$} ($T(10) = 3/2$) \\ $(1,1)_{-6} \oplus (2,3)_{-1} \oplus (1,\bar{3})_{+4}$};
 
-  % Middle column: Q = +1 zero modes & anomaly cancellation (generous 2.0cm arrow gap)
-  \node[box=twEmerald, minimum width=4.3cm] (zm) at (6.15, 1.80) {\textbf{$Q = +1$ Chiral Zero Modes} \\ $1 + 3 = 4$ Weyl doublets ($8$ Majorana) \\ Witten: $(-1)^{4|Q|} = +1$};
-  \node[box=twZinc, minimum width=4.3cm] (anom) at (6.15, 0.0) {\textbf{Exact Anomaly Cancellation} \\ $\sum d Y = (+3) + (-3) = 0$ \\ $\sum Y^3 = (+30) + (-30) = 0$};
+  % Middle column: Q = +1 zero modes & anomaly cancellation (generous 2.45cm arrow gap)
+  \node[box=twEmerald, minimum width=4.45cm] (zm) at (6.65, 2.05) {\textbf{$Q = +1$ Chiral Zero Modes} \\ $1 + 3 = 4$ Weyl doublets ($8$ Majorana) \\ Witten: $(-1)^{4|Q|} = +1$};
+  \node[box=twZinc, minimum width=4.45cm] (anom) at (6.65, 0.0) {\textbf{Exact Anomaly Cancellation} \\ $\sum d Y = (+6) + (-6) = 0$ \\ $\sum Y^3 = (+30) + (-30) = 0$};
 
-  % Right column: Spin(7) mirror wall (generous 1.95cm arrow gap)
-  \node[box=twPink, minimum width=4.15cm, minimum height=2.72cm] (mirror) at (12.35, 0.90) {\textbf{Sign-Free $\Spin(7)$ Wall} \\ $8$ Majorana modes $\chi_0,\dots,\chi_7$ \\[3pt] $14$ Cayley quartets ($H_8^{(4)}$) \\ $28$ zero bilinears ($G_{\mathrm{Fano}}$) \\[3pt] $\det(M^\top M) = (m^2 + \|\phi\|^2)^8 \ge 0$};
+  % Right column: Spin(7) mirror wall (wide box for comfortable padding)
+  \node[box=twPink, minimum width=4.60cm, minimum height=3.02cm] (mirror) at (13.30, 1.025) {\textbf{Sign-Free $\Spin(7)$ Wall} \\ $8$ Majorana modes $\chi_0,\dots,\chi_7$ \\[4pt] $14$ Cayley quartets ($H_8^{(4)}$) \\ $28$ zero bilinears ($G_{\mathrm{Fano}}$) \\[4pt] $\det(M^\top M) = (m^2 + \|\phi\|^2)^8 \ge 0$};
 
-  \draw[arr=twBlue] (fivebar.east) -- node[above, font=\tiny, text=twBlue, yshift=1pt] {$1$ doublet} (zm.west);
-  \draw[arr=twViolet] (ten.east) -- node[below, font=\tiny, text=twViolet, sloped, pos=0.24, fill=white, inner sep=0.6pt] {$3$ doublets} (zm.south west);
-  \draw[arr=twBlue] (fivebar.south east) -- node[above, font=\tiny, text=twBlue, sloped, pos=0.76, fill=white, inner sep=0.6pt] {$Y = +3$} (anom.north west);
-  \draw[arr=twViolet] (ten.east) -- node[below, font=\tiny, text=twViolet, yshift=-1pt] {$3 \times (-1) = -3$} (anom.west);
-  \draw[arr=twEmerald] (zm.east) -- node[above, font=\tiny, text=twEmerald, yshift=1pt] {Fock match} (mirror.west |- zm.east);
-  \draw[arr=twZinc] (anom.east) -- node[above, font=\tiny, text=twZinc, yshift=1pt] {$\Omega_{10}+\Omega_{\bar{5}}=0$} (mirror.west |- anom.east);
+  \draw[arr=twBlue] (fivebar.east) -- node[above, font=\tiny, text=twBlue, yshift=2pt] {$1$ doublet ($2$ states)} (zm.west);
+  \draw[arr=twViolet] (ten.north east) -- node[above, font=\tiny, text=twViolet, sloped, pos=0.76, fill=white, inner sep=0.8pt] {$3$ doublets} (zm.south west);
+  \draw[arr=twBlue] (fivebar.south east) -- node[above, font=\tiny, text=twBlue, sloped, pos=0.22, fill=white, inner sep=0.8pt] {$+6$} (anom.north west);
+  \draw[arr=twViolet] (ten.east) -- node[below, font=\tiny, text=twViolet, yshift=-2pt] {$6 \times (-1) = -6$} (anom.west);
+  \draw[arr=twEmerald] (zm.east) -- node[above, font=\tiny, text=twEmerald, yshift=2pt] {Fock match} (mirror.west |- zm.east);
+  \draw[arr=twZinc] (anom.east) -- node[above, font=\tiny, text=twZinc, yshift=2pt] {$\Omega_{10}+\Omega_{\bar{5}}=0$} (mirror.west |- anom.east);
 \end{tikzpicture}
 \caption{Exact algebraic correspondence between the physical $Q = +1$ $\SU(5)$ $10 \oplus \bar{5}$ overlap instanton sector (Theorems~\ref{thm:overlap} and~\ref{thm:su5}) and the sign-free $\Spin(7)$ mirror-wall Hilbert space (Theorems~\ref{thm:kramers} and~\ref{thm:spin7}). The $4$ left-handed Weyl instanton zero modes ($8$ real Majorana modes) match the $8$-Majorana Cayley interaction verbatim, while mixed $\SU(2)^2\Un(1)_Y$ and cubic $\Un(1)_Y^3$ cancellations isolate finite-spacing L{\"u}scher measure defects.}
 \label{fig:su5-inflow}

@@ -17,15 +17,15 @@ Theorem & Mathematical Scope & Live Numerical Verification & Status \\
 \midrule
 Theorem~\ref{thm:kramers} & Kramers pairing, $\Pf_4^2$, $8\times 8$ octonionic $\det(M^\top M)$ & $200$ trials, $0$ neg.\ dets, rel.\ err.\ $1.23 \times 10^{-15}$ & Verified \\
 Theorem~\ref{thm:spin7}   & $G_{\mathrm{Fano}}$ invariance of $14$ quartets, $28$ zero bilinears & $16$-elem.\ group avg.\ $= 0$ across all $28$ pairs & Verified \\
-Theorem~\ref{thm:mdq}     & MDQ positivity, $D_4$ $O(4)$ isotropy, $m_{\mathrm{lb}} = \ln(g^2/24t)$ & AFMC ($2^4$, $4\times 2^3$) + MDQ ($L=2,4$), $\langle\mathrm{sign}\rangle=+1$ & Verified \\
+Theorem~\ref{thm:mdq}     & MDQ positivity, $O(4)$ isotropy, finite-step walk envelope & AFMC ($2^4$, $4\times 2^3$) + MDQ ($\rho_{\mathrm{mon}}+\rho_{\mathrm{dim}}=1$) & Verified \\
 Theorem~\ref{thm:overlap} & Ginsparg-Wilson relation and $\ind(D_{\mathrm{ov}}) = -\frac{1}{2}\Tr S$ & $20/20$ $Q=\pm 1$ sectors exact, GW $\le 7.4\times 10^{-14}$ & Verified \\
-Theorem~\ref{thm:su5}     & $\SU(5)$ $10\oplus\bar{5}$ anomalies, $\Omega(\sum P_a) = \sum \Omega(P_a)$ & Exact $\ind_{\bar{5}}=1$, $\ind_{10}=3$ on all loops & Verified \\
-Theorem~\ref{thm:scaling} & Block $\det$ factorization and $O(a^2)$ cutoff boundary & Toron $40$--$1202\times\downarrow$ vs BPST $6.27\times\uparrow$ (gap) & Verified \\
+Theorem~\ref{thm:su5}     & $\SU(5)$ $10\oplus\bar{5}$ anomalies ($\pm 6$, $\pm 30$), $\Omega(\sum P_a)$ & Exact $\ind_{\bar{5}}=1$, $\ind_{10}=3$ on all loops & Verified \\
+Theorem~\ref{thm:scaling} & Block $\det$ factorization and $O(a^2)$ cutoff boundary & Rel.\ defect $1.8$--$173.6\times\downarrow$ vs BPST $31.9\times\uparrow$ & Verified \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The numerical verification suite compiles with zero unsafe code and zero linter warnings, passes all $7$ unit tests covering algebraic positivity, $D_4$ lattice coordination and skew-symmetry, exact constant-flux plaquette covariance, bit-exact Monte Carlo repeatability, $Q = \pm 1$ overlap indices, and scope-honesty flags, and produces a bit-exact deterministic JSON ledger identified by SHA-256 digest \texttt{b552fb8852018bdfc0fcdd2e5b851829dcb367f107f518c9fd1ba0e793c73797}.
+The numerical verification suite compiles with zero unsafe code and zero linter warnings, passes all $7$ unit tests covering algebraic positivity, $D_4$ lattice coordination and skew-symmetry, exact constant-flux plaquette covariance, exact MDQ site conservation ($\rho_{\mathrm{mon}} + \rho_{\mathrm{dim}} = 1.0$) and bit-exact Monte Carlo repeatability, $Q = \pm 1$ overlap indices, and scope-honesty flags, and produces a bit-exact deterministic JSON ledger identified by SHA-256 digest \texttt{0dd2464b587cfaf99ee27a2f96d71b76ea86d2d5b12f85e205c87ac40f278aeb}.
 
 \subsection{Explicit Scope Boundaries and Open Problems}
 

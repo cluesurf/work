@@ -31,11 +31,11 @@ import Mathlib.Tactic.Ring
 
 Scope: Six constructive theorems establishing exact Majorana/Kramers positivity for `Spin(7)`
 mirror-wall Yukawa operators, Hamming `[8, 4, 4]` Schur orthogonality forbidding all 28 Majorana
-bilinears while preserving `SU(2)_L`, exact `D_4` monomer-dimer-quartet positivity and strong-coupling
-spectral gap lower bound, exact finite-dimensional Neuberger overlap Ginsparg-Wilson and Atiyah-Singer
-index algebra, exact `SU(5)` `10 ⊕ 5̄` instanton zero-mode matching with arbitrary finite direct-sum
-Berry curvature additivity, and exact block-diagonal Lüscher holonomy factorization with finite-spacing
-defect scaling boundaries on `D_4` versus `ℤ^4`.
+bilinears while preserving `SU(2)_L`, exact `D_4` monomer-dimer-quartet positivity and finite-step
+strong-coupling walk-counting geometric-series decay envelope, exact finite-dimensional Neuberger
+overlap Ginsparg-Wilson and Atiyah-Singer index algebra, exact `SU(5)` `10 ⊕ 5̄` instanton zero-mode
+matching with arbitrary finite direct-sum Berry curvature additivity, and exact block-diagonal
+Lüscher holonomy factorization with finite-spacing defect scaling boundaries on `D_4` versus `ℤ^4`.
 
 Does not prove: Full unquenched dynamical `SU(5)` chiral gauge-field Monte Carlo without complex
 chiral determinant phases, thermodynamic `L → ∞` continuum existence of the 4D `Spin(7)` mirror mass
@@ -504,19 +504,44 @@ private theorem z4_neighbor_anisotropic_quartic (p : Fin 4 → ℝ) :
   norm_num [z4Neighbor]
   ring
 
+private theorem geom_sum_mul_one_sub (q : ℝ) (K : ℕ) :
+    (1 - q) * (∑ k ∈ Finset.range K, q ^ k) = 1 - q ^ K := by
+  induction K with
+  | zero => simp
+  | succ K ih =>
+    rw [Finset.sum_range_succ, mul_add, ih]
+    ring
+
 private theorem d4_strong_coupling_walk_gap (g t : ℝ) (hg : 0 < g) (ht : 0 < t)
-    (hSC : 24 * t < g ^ 2) (d : ℕ) :
+    (hSC : 24 * t < g ^ 2) (d K : ℕ) :
     let q := (24 * t) / g ^ 2
     let mLb := Real.log (g ^ 2 / (24 * t))
     0 < q ∧ q < 1 ∧ 0 < mLb ∧
+    (∑ k ∈ Finset.range K, q ^ (d + k)) ≤ q ^ d / (1 - q) ∧
     q ^ d / (1 - q) = Real.exp (-mLb * (d : ℝ)) / (1 - q) := by
   intro q mLb
   have hg2 : 0 < g ^ 2 := pow_pos hg 2
   have h24t : 0 < 24 * t := by linarith
   have hqPos : 0 < q := div_pos h24t hg2
   have hqLt1 : q < 1 := (div_lt_one hg2).mpr hSC
+  have h1mq : 0 < 1 - q := by linarith
   have hRatioGt1 : 1 < g ^ 2 / (24 * t) := (one_lt_div h24t).mpr hSC
   have hmPos : 0 < mLb := Real.log_pos hRatioGt1
+  have hGeomLe : (∑ k ∈ Finset.range K, q ^ (d + k)) ≤ q ^ d / (1 - q) := by
+    have hFactor : (∑ k ∈ Finset.range K, q ^ (d + k)) = q ^ d * (∑ k ∈ Finset.range K, q ^ k) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun k _ => pow_add q d k
+    have hSumEq : (∑ k ∈ Finset.range K, q ^ k) = (1 - q ^ K) / (1 - q) := by
+      have hMul := geom_sum_mul_one_sub q K
+      field_simp [ne_of_gt h1mq]
+      linarith
+    have hPowNn : 0 ≤ q ^ K := pow_nonneg (le_of_lt hqPos) K
+    have hFracLe : (1 - q ^ K) / (1 - q) ≤ 1 / (1 - q) := by
+      exact div_le_div_of_nonneg_right (by linarith) (le_of_lt h1mq)
+    rw [hFactor, hSumEq]
+    calc q ^ d * ((1 - q ^ K) / (1 - q))
+        ≤ q ^ d * (1 / (1 - q)) := mul_le_mul_of_nonneg_left hFracLe (pow_nonneg (le_of_lt hqPos) d)
+      _ = q ^ d / (1 - q) := by ring
   have hExpEq : Real.exp (-mLb * (d : ℝ)) = q ^ d := by
     have hInv : Real.exp (-mLb) = q := by
       rw [Real.exp_neg, Real.exp_log (div_pos hg2 h24t)]
@@ -525,13 +550,13 @@ private theorem d4_strong_coupling_walk_gap (g t : ℝ) (hg : 0 < g) (ht : 0 < t
         = Real.exp ((d : ℝ) * (-mLb)) := by ring_nf
       _ = (Real.exp (-mLb)) ^ d := by rw [Real.exp_nat_mul]
       _ = q ^ d := by rw [hInv]
-  refine ⟨hqPos, hqLt1, hmPos, ?_⟩
+  refine ⟨hqPos, hqLt1, hmPos, hGeomLe, ?_⟩
   rw [hExpEq]
 
 /-- **Headline Theorem 3**: Exact positivity of 4D `D_4` Monomer-Dimer-Quartet fermion-bag weights
     (`⟨sign⟩ = +1`), exact `D_4` fourth-order `O(4)` isotropy versus `ℤ^4` `4:1` quartic anisotropy,
-    and exact strong-coupling walk-counting spectral gap lower bound `m_mirror(g) ≥ ln(g^2 / (24 t)) > 0`
-    for `g^2 > 24 t`. -/
+    and exact finite-step strong-coupling walk-counting geometric-series decay envelope
+    `∑_{k < K} (24 t / g^2)^(d + k) ≤ exp(-ln(g^2 / (24 t)) d) / (1 - 24 t / g^2)` for `g^2 > 24 t`. -/
 theorem thm_sfsi_d4_strong_coupling_smg_monomer_dimer_positivity_and_gap_lower_bound :
     (∀ (g t : ℝ), 0 < g → 0 < t → ∀ nMon nDim : ℕ, 0 < mdqWeight g t nMon nDim) ∧
     (∀ (ι : Type) [Fintype ι] [Nonempty ι] (w : ι → ℝ),
@@ -542,10 +567,11 @@ theorem thm_sfsi_d4_strong_coupling_smg_monomer_dimer_positivity_and_gap_lower_b
     (∀ p : Fin 4 → ℝ,
       (∑ i : Fin 8, (∑ μ : Fin 4, (z4Neighbor i μ : ℝ) * p μ) ^ 4) =
         2 * (∑ μ : Fin 4, p μ ^ 4)) ∧
-    (∀ (g t : ℝ), 0 < g → 0 < t → 24 * t < g ^ 2 → ∀ d : ℕ,
+    (∀ (g t : ℝ), 0 < g → 0 < t → 24 * t < g ^ 2 → ∀ d K : ℕ,
       let q := (24 * t) / g ^ 2
       let mLb := Real.log (g ^ 2 / (24 * t))
       0 < q ∧ q < 1 ∧ 0 < mLb ∧
+      (∑ k ∈ Finset.range K, q ^ (d + k)) ≤ q ^ d / (1 - q) ∧
       q ^ d / (1 - q) = Real.exp (-mLb * (d : ℝ)) / (1 - q)) := by
   refine ⟨mdq_weight_pos, ?_, d4_root24_isotropic_quartic, z4_neighbor_anisotropic_quartic,
     d4_strong_coupling_walk_gap⟩
@@ -660,7 +686,11 @@ private theorem su5_dynkin_and_anomaly_matching :
     (∑ i : Fin 5, su2Dub5bar i) = 2 ∧
     (∑ j : Fin 10, su2Dub10 j) = 6 ∧
     (∑ i : Fin 5, su2Dub5bar i) + (∑ j : Fin 10, su2Dub10 j) = 8 ∧
+    (∑ i : Fin 5, su2Dub5bar i * hyper5bar i) = 6 ∧
+    (∑ j : Fin 10, su2Dub10 j * hyper10 j) = -6 ∧
     (∑ i : Fin 5, su2Dub5bar i * hyper5bar i) + (∑ j : Fin 10, su2Dub10 j * hyper10 j) = 0 ∧
+    (∑ i : Fin 5, hyper5bar i ^ 3) = 30 ∧
+    (∑ j : Fin 10, hyper10 j ^ 3) = -30 ∧
     (∑ i : Fin 5, hyper5bar i ^ 3) + (∑ j : Fin 10, hyper10 j ^ 3) = 0 ∧
     (∑ i : Fin 5, hyper5bar i) + (∑ j : Fin 10, hyper10 j) = 0 := by
   decide
@@ -784,7 +814,11 @@ theorem thm_sfsi_su5_instanton_zero_mode_matching_and_direct_sum_berry_additivit
      (∑ j : Fin 10, su2Dub10 j) = 6 ∧
      (∑ i : Fin 5, su2Dub5bar i) + (∑ j : Fin 10, su2Dub10 j) = 8 ∧
      (∑ f : Fin 16, su2Weight f) = 8 ∧
+     (∑ i : Fin 5, su2Dub5bar i * hyper5bar i) = 6 ∧
+     (∑ j : Fin 10, su2Dub10 j * hyper10 j) = -6 ∧
      (∑ i : Fin 5, su2Dub5bar i * hyper5bar i) + (∑ j : Fin 10, su2Dub10 j * hyper10 j) = 0 ∧
+     (∑ i : Fin 5, hyper5bar i ^ 3) = 30 ∧
+     (∑ j : Fin 10, hyper10 j ^ 3) = -30 ∧
      (∑ i : Fin 5, hyper5bar i ^ 3) + (∑ j : Fin 10, hyper10 j ^ 3) = 0 ∧
      (∑ i : Fin 5, hyper5bar i) + (∑ j : Fin 10, hyper10 j) = 0) ∧
     (∀ Q : ℤ, ((-1 : ℝ) ^ (3 * Q.natAbs)) * ((-1 : ℝ) ^ Q.natAbs) = 1) ∧
@@ -796,13 +830,9 @@ theorem thm_sfsi_su5_instanton_zero_mode_matching_and_direct_sum_berry_additivit
         ((∑ a : Fin k, d1P a) * (∑ a : Fin k, d2P a) -
          (∑ a : Fin k, d2P a) * (∑ a : Fin k, d1P a))) =
       ∑ a : Fin k, Complex.I * Matrix.trace (P a * (d1P a * d2P a - d2P a * d1P a))) := by
-  refine ⟨⟨su5_dynkin_and_anomaly_matching.1,
-    su5_dynkin_and_anomaly_matching.2.1,
-    su5_dynkin_and_anomaly_matching.2.2.1,
-    witten_su2_doublets,
-    su5_dynkin_and_anomaly_matching.2.2.2.1,
-    su5_dynkin_and_anomaly_matching.2.2.2.2.1,
-    su5_dynkin_and_anomaly_matching.2.2.2.2.2⟩,
+  obtain ⟨hD5, hD10, hDtot, hM5, hM10, hMtot, hC5, hC10, hCtot, hLtot⟩ :=
+    su5_dynkin_and_anomaly_matching
+  refine ⟨⟨hD5, hD10, hDtot, witten_su2_doublets, hM5, hM10, hMtot, hC5, hC10, hCtot, hLtot⟩,
     su5_witten_cancellation_all_q, ?_⟩
   intro N k P d1P d2P hO h1 h2
   have h := finset_direct_sum_berry_additivity (Finset.univ : Finset (Fin k)) P d1P d2P
