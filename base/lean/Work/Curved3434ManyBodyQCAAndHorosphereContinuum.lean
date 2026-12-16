@@ -17,7 +17,6 @@ public import Work.D4DynamicalQCAGaugeConfinement
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Calculus.Monotone
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
@@ -220,7 +219,7 @@ private theorem involutionUnitary_unitary {α : Type*} [Fintype α] [DecidableEq
           simp only [hpi_ne, ↓reduceIte, zero_add]
           have hu : involutionUnitary partner θ (partner i) i = -Complex.I * (Real.sin θ : ℂ) := by
             unfold involutionUnitary
-            simp only [hpi_not_fix, hpi_ne, hppi, ↓reduceIte]
+            rw [if_neg hpi_not_fix, if_neg hpi_ne, if_pos hppi]
           rw [hu, hsin]
         · have hzero : involutionUnitary partner θ k i = 0 := by
             unfold involutionUnitary
@@ -237,7 +236,7 @@ private theorem involutionUnitary_unitary {α : Type*} [Fintype α] [DecidableEq
       have hu1 : involutionUnitary partner θ i i = (Real.cos θ : ℂ) := by
         unfold involutionUnitary; simp [hpi_ne]
       have hu2 : involutionUnitary partner θ (partner i) i = -Complex.I * (Real.sin θ : ℂ) := by
-        unfold involutionUnitary; simp only [hpi_not_fix, hpi_ne, hppi, ↓reduceIte]
+        unfold involutionUnitary; rw [if_neg hpi_not_fix, if_neg hpi_ne, if_pos hppi]
       rw [hu1, hu2]; simp only [↓reduceIte]; exact hdiag
     · by_cases hpj : partner i = j
       · subst hpj
@@ -249,7 +248,8 @@ private theorem involutionUnitary_unitary {α : Type*} [Fintype α] [DecidableEq
       · have hu1 : involutionUnitary partner θ i j = 0 := by
           unfold involutionUnitary; simp [hpi_ne, hij, hpj]
         have hu2 : involutionUnitary partner θ (partner i) j = 0 := by
-          unfold involutionUnitary; simp only [hpi_not_fix, hpj, hppi, hij, ↓reduceIte]
+          unfold involutionUnitary
+          rw [if_neg hpi_not_fix, if_neg hpj, if_neg (by rw [hppi]; exact hij)]
         rw [hu1, hu2]; simp [hij]
 
 private theorem involutionUnitary_comm_diag {α : Type*} [Fintype α] [DecidableEq α]
@@ -286,11 +286,10 @@ private theorem diagPhaseUnitary_unitary_and_comm {α : Type*} [Fintype α] [Dec
     · simp [hij]
   · ext i j
     unfold diagPhaseUnitary diagChargeMat matComm
-    simp only [Matrix.sub_apply, Matrix.zero_apply, Matrix.mul_diagonal, Matrix.diagonal_mul,
-      Matrix.diagonal_apply]
+    simp only [Matrix.sub_apply, Matrix.zero_apply, Matrix.mul_diagonal, Matrix.diagonal_mul]
     by_cases hij : i = j
-    · subst hij; simp only [↓reduceIte]; ring
-    · simp [hij]
+    · subst hij; ring
+    · simp [Matrix.diagonal_apply, hij]
 
 private theorem unitary_mul_and_comm {α : Type*} [Fintype α] [DecidableEq α]
     (U V D : Matrix α α ℂ)
@@ -334,13 +333,14 @@ private theorem hopPartner_invol {V E P : ℕ} (C : SimplicialComplex V E P) (e 
       simp [hu, hv, hl, hne, hne']
     · left
       simp [hu, hv, hl, hne, hne']
-  · simp [h1]
+  · exact if_neg h1
 
 private theorem hopPartner_preserves_gauss {V E P : ℕ} (C : SimplicialComplex V E P)
     (stag : Fin V → ℤ) (e : Fin E) (s : GaugeMatterState V E) (w : Fin V) :
     gaussCharge C stag (hopPartner C e s) w = gaussCharge C stag s w := by
   have hne : C.src e ≠ C.dst e := C.noLoop e
   unfold hopPartner
+  dsimp only
   split_ifs with hcond
   · unfold gaussCharge
     have hsum :
@@ -412,10 +412,10 @@ private theorem plaqPartner_invol {V E P : ℕ} (C : SimplicialComplex V E P) (p
   · exfalso
     apply hb
     dsimp only at ha ⊢
-    simp only [↓reduceIte, true_or, or_true, h0.1, h0.2, h1.1, h1.2, h2.1, h2.2] at ha ⊢
-    rw [Bool.or_comm]
+    simp only [true_or, or_true, ↓reduceIte]
+    rw [h0.1, h0.2, h1.1, h1.2, h2.1, h2.2, Bool.or_comm]
     exact ha
-  · simp [ha]
+  · exact if_neg ha
 
 private theorem plaqPartner_preserves_gauss {V E P : ℕ} (C : SimplicialComplex V E P)
     (stag : Fin V → ℤ) (p : Fin P) (s : GaugeMatterState V E) (w : Fin V) :
@@ -424,6 +424,7 @@ private theorem plaqPartner_preserves_gauss {V E P : ℕ} (C : SimplicialComplex
   have hd02 : C.triEdge p 0 ≠ C.triEdge p 2 := C.triDistinct p 0 2 (by decide)
   have hd12 : C.triEdge p 1 ≠ C.triEdge p 2 := C.triDistinct p 1 2 (by decide)
   unfold plaqPartner
+  dsimp only
   split_ifs with hcond
   · unfold gaussCharge
     dsimp only
@@ -745,35 +746,37 @@ def curvedFanSectorDim : ℕ → ℕ
   | 1 => 3
   | n + 2 => 4 * curvedFanSectorDim (n + 1) - curvedFanSectorDim n
 
-private theorem flatStripSectorDim_mono_step (n : ℕ) :
-    flatStripSectorDim n ≤ flatStripSectorDim (n + 1) := by
-  induction n with
-  | zero => decide
-  | succ k ih =>
-    have hstep : flatStripSectorDim (k + 2) =
-        3 * flatStripSectorDim (k + 1) - flatStripSectorDim k := rfl
-    omega
+private theorem flatStripSectorDim_mono_step : ∀ n : ℕ,
+    flatStripSectorDim n ≤ flatStripSectorDim (n + 1)
+  | 0 => by decide
+  | 1 => by decide
+  | k + 2 => by
+      have ih1 := flatStripSectorDim_mono_step (k + 1)
+      have ih0 := flatStripSectorDim_mono_step k
+      have hstep : flatStripSectorDim (k + 3) =
+          3 * flatStripSectorDim (k + 2) - flatStripSectorDim (k + 1) := rfl
+      omega
 
-private theorem curvedFanSectorDim_mono_step (n : ℕ) :
-    curvedFanSectorDim n ≤ curvedFanSectorDim (n + 1) := by
-  induction n with
-  | zero => decide
-  | succ k ih =>
-    have hstep : curvedFanSectorDim (k + 2) =
-        4 * curvedFanSectorDim (k + 1) - curvedFanSectorDim k := rfl
-    omega
+private theorem curvedFanSectorDim_mono_step : ∀ n : ℕ,
+    curvedFanSectorDim n ≤ curvedFanSectorDim (n + 1)
+  | 0 => by decide
+  | 1 => by decide
+  | k + 2 => by
+      have ih1 := curvedFanSectorDim_mono_step (k + 1)
+      have ih0 := curvedFanSectorDim_mono_step k
+      have hstep : curvedFanSectorDim (k + 3) =
+          4 * curvedFanSectorDim (k + 2) - curvedFanSectorDim (k + 1) := rfl
+      omega
 
-private theorem flatStrip_lt_curvedFan_aux (n : ℕ) :
+private theorem flatStrip_lt_curvedFan_aux : ∀ n : ℕ,
     flatStripSectorDim n ≤ curvedFanSectorDim n ∧
     (2 ≤ n → flatStripSectorDim n < curvedFanSectorDim n) ∧
     (1 ≤ n → flatStripSectorDim (n + 1) - flatStripSectorDim n <
-      curvedFanSectorDim (n + 1) - curvedFanSectorDim n) := by
-  induction n with
-  | zero => decide
-  | succ k ih =>
-    cases k with
-    | zero => decide
-    | succ m =>
+      curvedFanSectorDim (n + 1) - curvedFanSectorDim n)
+  | 0 => by decide
+  | 1 => by decide
+  | m + 2 => by
+      have ih := flatStrip_lt_curvedFan_aux (m + 1)
       have hfm1 := flatStripSectorDim_mono_step m
       have hfm2 := flatStripSectorDim_mono_step (m + 1)
       have hcm1 := curvedFanSectorDim_mono_step m
@@ -902,130 +905,85 @@ private theorem horoLambda_properties :
   unfold horoLambda
   refine ⟨by nlinarith [hsq], by linarith, by linarith⟩
 
+private theorem nonneg_of_hasDerivAt_nonneg (f f' : ℝ → ℝ)
+    (hf0 : f 0 = 0) (hd : ∀ x, HasDerivAt f (f' x) x) (hpos : ∀ x, 0 ≤ x → 0 ≤ f' x) :
+    ∀ t : ℝ, 0 ≤ t → 0 ≤ f t := by
+  intro t ht
+  rcases eq_or_lt_of_le ht with rfl | hlt
+  · rw [hf0]
+  · obtain ⟨c, ⟨hc0, _⟩, hslope⟩ := exists_hasDerivAt_eq_slope f f' hlt
+      (fun x _ => (hd x).continuousAt.continuousWithinAt)
+      (fun x _ => hd x)
+    have hfc : 0 ≤ f' c := hpos c (le_of_lt hc0)
+    have ht0 : 0 < t - 0 := by linarith
+    have hmul := (eq_div_iff (ne_of_gt ht0)).mp hslope
+    rw [hf0, sub_zero] at hmul
+    nlinarith
+
 private theorem one_sub_cos_taylor_nonneg (x : ℝ) (hx : 0 ≤ x) :
     x ^ 2 / 2 - x ^ 4 / 24 ≤ 1 - Real.cos x ∧
     1 - Real.cos x ≤ x ^ 2 / 2 ∧
     1 - Real.cos x ≤ x ^ 2 / 2 - x ^ 4 / 24 + x ^ 6 / 720 := by
-  have h0Ici : (0 : ℝ) ∈ Set.Ici (0 : ℝ) := le_rfl
-  have hf1 : ∀ t : ℝ, 0 ≤ t → 0 ≤ t - Real.sin t := by
-    intro t ht
-    have hmono : MonotoneOn (fun u => u - Real.sin u) (Set.Ici 0) := by
-      apply monotoneOn_of_deriv_nonneg (convex_Ici 0)
-      · exact (continuous_id.sub Real.continuous_sin).continuousOn
-      · exact (differentiable_id.sub Real.differentiable_sin).differentiableOn
-      · intro u _
-        have hd : HasDerivAt (fun z => z - Real.sin z) (1 - Real.cos u) u :=
-          (hasDerivAt_id u).sub (Real.hasDerivAt_sin u)
-        rw [hd.deriv]
-        linarith [Real.cos_le_one u]
-    have h0 := hmono h0Ici ht ht
-    simpa using h0
-  have hf2 : ∀ t : ℝ, 0 ≤ t → 0 ≤ t ^ 2 / 2 - (1 - Real.cos t) := by
-    intro t ht
-    have hmono : MonotoneOn (fun u => u ^ 2 / 2 - (1 - Real.cos u)) (Set.Ici 0) := by
-      apply monotoneOn_of_deriv_nonneg (convex_Ici 0)
-      · fun_prop
-      · fun_prop
-      · intro u hu
-        have hu0 : 0 ≤ u := le_of_lt (by simpa [interior_Ici] using hu)
-        have hd : HasDerivAt (fun z => z ^ 2 / 2 - (1 - Real.cos z)) (u - Real.sin u) u := by
-          have h1 : HasDerivAt (fun z : ℝ => z ^ 2 / 2) u u := by
-            have := ((hasDerivAt_pow 2 u).div_const 2)
-            convert this using 1; ring
-          have h2 : HasDerivAt (fun z : ℝ => 1 - Real.cos z) (Real.sin u) u := by
-            have := (hasDerivAt_const u (1 : ℝ)).sub (Real.hasDerivAt_cos u)
-            convert this using 1; ring
-          exact h1.sub h2
-        rw [hd.deriv]
-        exact hf1 u hu0
-    have h0 := hmono h0Ici ht ht
-    simpa using h0
-  have hf3 : ∀ t : ℝ, 0 ≤ t → 0 ≤ Real.sin t - (t - t ^ 3 / 6) := by
-    intro t ht
-    have hmono : MonotoneOn (fun u => Real.sin u - (u - u ^ 3 / 6)) (Set.Ici 0) := by
-      apply monotoneOn_of_deriv_nonneg (convex_Ici 0)
-      · fun_prop
-      · fun_prop
-      · intro u hu
-        have hu0 : 0 ≤ u := le_of_lt (by simpa [interior_Ici] using hu)
-        have hd : HasDerivAt (fun z => Real.sin z - (z - z ^ 3 / 6))
-            (u ^ 2 / 2 - (1 - Real.cos u)) u := by
-          have h1 := Real.hasDerivAt_sin u
-          have h2 : HasDerivAt (fun z : ℝ => z - z ^ 3 / 6) (1 - u ^ 2 / 2) u := by
-            have := (hasDerivAt_id u).sub ((hasDerivAt_pow 3 u).div_const 6)
-            convert this using 1; ring
-          convert h1.sub h2 using 1; ring
-        rw [hd.deriv]
-        exact hf2 u hu0
-    have h0 := hmono h0Ici ht ht
-    simpa using h0
-  have hf4 : ∀ t : ℝ, 0 ≤ t → 0 ≤ (1 - Real.cos t) - (t ^ 2 / 2 - t ^ 4 / 24) := by
-    intro t ht
-    have hmono : MonotoneOn (fun u => (1 - Real.cos u) - (u ^ 2 / 2 - u ^ 4 / 24)) (Set.Ici 0) := by
-      apply monotoneOn_of_deriv_nonneg (convex_Ici 0)
-      · fun_prop
-      · fun_prop
-      · intro u hu
-        have hu0 : 0 ≤ u := le_of_lt (by simpa [interior_Ici] using hu)
-        have hd : HasDerivAt (fun z => (1 - Real.cos z) - (z ^ 2 / 2 - z ^ 4 / 24))
-            (Real.sin u - (u - u ^ 3 / 6)) u := by
-          have h1 : HasDerivAt (fun z : ℝ => 1 - Real.cos z) (Real.sin u) u := by
-            have := (hasDerivAt_const u (1 : ℝ)).sub (Real.hasDerivAt_cos u)
-            convert this using 1; ring
-          have h2 : HasDerivAt (fun z : ℝ => z ^ 2 / 2 - z ^ 4 / 24) (u - u ^ 3 / 6) u := by
-            have := ((hasDerivAt_pow 2 u).div_const 2).sub ((hasDerivAt_pow 4 u).div_const 24)
-            convert this using 1; ring
-          exact h1.sub h2
-        rw [hd.deriv]
-        exact hf3 u hu0
-    have h0 := hmono h0Ici ht ht
-    simpa using h0
-  have hf5 : ∀ t : ℝ, 0 ≤ t → 0 ≤ (t - t ^ 3 / 6 + t ^ 5 / 120) - Real.sin t := by
-    intro t ht
-    have hmono : MonotoneOn (fun u => (u - u ^ 3 / 6 + u ^ 5 / 120) - Real.sin u) (Set.Ici 0) := by
-      apply monotoneOn_of_deriv_nonneg (convex_Ici 0)
-      · fun_prop
-      · fun_prop
-      · intro u hu
-        have hu0 : 0 ≤ u := le_of_lt (by simpa [interior_Ici] using hu)
-        have hd : HasDerivAt (fun z => (z - z ^ 3 / 6 + z ^ 5 / 120) - Real.sin z)
-            ((1 - Real.cos u) - (u ^ 2 / 2 - u ^ 4 / 24)) u := by
-          have h1 : HasDerivAt (fun z : ℝ => z - z ^ 3 / 6 + z ^ 5 / 120)
-              (1 - u ^ 2 / 2 + u ^ 4 / 24) u := by
-            have := ((hasDerivAt_id u).sub ((hasDerivAt_pow 3 u).div_const 6)).add
-              ((hasDerivAt_pow 5 u).div_const 120)
-            convert this using 1; ring
-          have h2 := Real.hasDerivAt_sin u
-          convert h1.sub h2 using 1; ring
-        rw [hd.deriv]
-        exact hf4 u hu0
-    have h0 := hmono h0Ici ht ht
-    simpa using h0
-  have hf6 : ∀ t : ℝ, 0 ≤ t → 0 ≤ (t ^ 2 / 2 - t ^ 4 / 24 + t ^ 6 / 720) - (1 - Real.cos t) := by
-    intro t ht
-    have hmono : MonotoneOn
-        (fun u => (u ^ 2 / 2 - u ^ 4 / 24 + u ^ 6 / 720) - (1 - Real.cos u)) (Set.Ici 0) := by
-      apply monotoneOn_of_deriv_nonneg (convex_Ici 0)
-      · fun_prop
-      · fun_prop
-      · intro u hu
-        have hu0 : 0 ≤ u := le_of_lt (by simpa [interior_Ici] using hu)
-        have hd : HasDerivAt
-            (fun z => (z ^ 2 / 2 - z ^ 4 / 24 + z ^ 6 / 720) - (1 - Real.cos z))
-            ((u - u ^ 3 / 6 + u ^ 5 / 120) - Real.sin u) u := by
-          have h1 : HasDerivAt (fun z : ℝ => z ^ 2 / 2 - z ^ 4 / 24 + z ^ 6 / 720)
-              (u - u ^ 3 / 6 + u ^ 5 / 120) u := by
-            have := (((hasDerivAt_pow 2 u).div_const 2).sub ((hasDerivAt_pow 4 u).div_const 24)).add
-              ((hasDerivAt_pow 6 u).div_const 720)
-            convert this using 1; ring
-          have h2 : HasDerivAt (fun z : ℝ => 1 - Real.cos z) (Real.sin u) u := by
-            have := (hasDerivAt_const u (1 : ℝ)).sub (Real.hasDerivAt_cos u)
-            convert this using 1; ring
-          exact h1.sub h2
-        rw [hd.deriv]
-        exact hf5 u hu0
-    have h0 := hmono h0Ici ht ht
-    simpa using h0
+  have hf1 : ∀ t : ℝ, 0 ≤ t → 0 ≤ t - Real.sin t :=
+    nonneg_of_hasDerivAt_nonneg (fun u => u - Real.sin u) (fun u => 1 - Real.cos u)
+      (by simp)
+      (fun u => (hasDerivAt_id u).sub (Real.hasDerivAt_sin u))
+      (fun u _ => by linarith [Real.cos_le_one u])
+  have hf2 : ∀ t : ℝ, 0 ≤ t → 0 ≤ t ^ 2 / 2 - (1 - Real.cos t) :=
+    nonneg_of_hasDerivAt_nonneg (fun u => u ^ 2 / 2 - (1 - Real.cos u)) (fun u => u - Real.sin u)
+      (by simp)
+      (fun u => by
+        have h1 : HasDerivAt (fun z : ℝ => z ^ 2 / 2) u u := by
+          convert ((hasDerivAt_pow 2 u).div_const 2) using 1; ring
+        have h2 : HasDerivAt (fun z : ℝ => 1 - Real.cos z) (Real.sin u) u := by
+          convert (hasDerivAt_const u (1 : ℝ)).sub (Real.hasDerivAt_cos u) using 1; ring
+        exact h1.sub h2)
+      hf1
+  have hf3 : ∀ t : ℝ, 0 ≤ t → 0 ≤ Real.sin t - (t - t ^ 3 / 6) :=
+    nonneg_of_hasDerivAt_nonneg (fun u => Real.sin u - (u - u ^ 3 / 6))
+      (fun u => u ^ 2 / 2 - (1 - Real.cos u))
+      (by simp)
+      (fun u => by
+        have h1 := Real.hasDerivAt_sin u
+        have h2 : HasDerivAt (fun z : ℝ => z - z ^ 3 / 6) (1 - u ^ 2 / 2) u := by
+          convert (hasDerivAt_id u).sub ((hasDerivAt_pow 3 u).div_const 6) using 1; ring
+        convert h1.sub h2 using 1; ring)
+      hf2
+  have hf4 : ∀ t : ℝ, 0 ≤ t → 0 ≤ (1 - Real.cos t) - (t ^ 2 / 2 - t ^ 4 / 24) :=
+    nonneg_of_hasDerivAt_nonneg (fun u => (1 - Real.cos u) - (u ^ 2 / 2 - u ^ 4 / 24))
+      (fun u => Real.sin u - (u - u ^ 3 / 6))
+      (by simp)
+      (fun u => by
+        have h1 : HasDerivAt (fun z : ℝ => 1 - Real.cos z) (Real.sin u) u := by
+          convert (hasDerivAt_const u (1 : ℝ)).sub (Real.hasDerivAt_cos u) using 1; ring
+        have h2 : HasDerivAt (fun z : ℝ => z ^ 2 / 2 - z ^ 4 / 24) (u - u ^ 3 / 6) u := by
+          convert ((hasDerivAt_pow 2 u).div_const 2).sub ((hasDerivAt_pow 4 u).div_const 24) using 1; ring
+        exact h1.sub h2)
+      hf3
+  have hf5 : ∀ t : ℝ, 0 ≤ t → 0 ≤ (t - t ^ 3 / 6 + t ^ 5 / 120) - Real.sin t :=
+    nonneg_of_hasDerivAt_nonneg (fun u => (u - u ^ 3 / 6 + u ^ 5 / 120) - Real.sin u)
+      (fun u => (1 - Real.cos u) - (u ^ 2 / 2 - u ^ 4 / 24))
+      (by simp)
+      (fun u => by
+        have h1 : HasDerivAt (fun z : ℝ => z - z ^ 3 / 6 + z ^ 5 / 120)
+            (1 - u ^ 2 / 2 + u ^ 4 / 24) u := by
+          convert ((hasDerivAt_id u).sub ((hasDerivAt_pow 3 u).div_const 6)).add
+            ((hasDerivAt_pow 5 u).div_const 120) using 1; ring
+        convert h1.sub (Real.hasDerivAt_sin u) using 1; ring)
+      hf4
+  have hf6 : ∀ t : ℝ, 0 ≤ t → 0 ≤ (t ^ 2 / 2 - t ^ 4 / 24 + t ^ 6 / 720) - (1 - Real.cos t) :=
+    nonneg_of_hasDerivAt_nonneg (fun u => (u ^ 2 / 2 - u ^ 4 / 24 + u ^ 6 / 720) - (1 - Real.cos u))
+      (fun u => (u - u ^ 3 / 6 + u ^ 5 / 120) - Real.sin u)
+      (by simp)
+      (fun u => by
+        have h1 : HasDerivAt (fun z : ℝ => z ^ 2 / 2 - z ^ 4 / 24 + z ^ 6 / 720)
+            (u - u ^ 3 / 6 + u ^ 5 / 120) u := by
+          convert (((hasDerivAt_pow 2 u).div_const 2).sub ((hasDerivAt_pow 4 u).div_const 24)).add
+            ((hasDerivAt_pow 6 u).div_const 720) using 1; ring
+        have h2 : HasDerivAt (fun z : ℝ => 1 - Real.cos z) (Real.sin u) u := by
+          convert (hasDerivAt_const u (1 : ℝ)).sub (Real.hasDerivAt_cos u) using 1; ring
+        exact h1.sub h2)
+      hf5
   refine ⟨by linarith [hf4 x hx], by linarith [hf2 x hx], by linarith [hf6 x hx]⟩
 
 private theorem one_sub_cos_taylor (x : ℝ) :
@@ -1121,8 +1079,8 @@ private theorem lapD3_18_bounds (k : Fin 3 → ℝ) (a : ℝ) (ha : 0 < a) :
           (a ^ 2 / 2) * (∑ μ : Fin 3, (d3NextNearestNeighbor w μ : ℝ) * k μ) ^ 2 := fun w => by ring
       simp_rw [s1, s2, ← Finset.mul_sum]
       ring
-    have hm2 := d3_18_moment2_real k
-    linarith [h1, h2, hfac, hm2]
+    rw [d3_18_moment2_real k] at hfac
+    linarith [h1, h2, hfac]
   -- Lower bound: 1 - cos(x) >= x^2/2 - x^4/24
   have hLo : normSq3 k - (a ^ 2 / 9) * (normSq3 k) ^ 2 ≤ lapD3_18 k a := by
     unfold lapD3_18
@@ -1291,9 +1249,17 @@ theorem thm_cmhc_nested_horosphere_d3_norm_resolvent_continuum :
     · simp only [Fin.sum_univ_six, Fin.sum_univ_three, z3NearestNeighbor, unitDiag3,
         Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
         Matrix.tail_cons]
-      have hsub : (-(1 / Real.sqrt 3 : ℝ)) ^ 4 = (1 / Real.sqrt 3 : ℝ) ^ 4 := by ring
+      have h1 : (Real.sqrt 3 ^ 4)⁻¹ = (1 / 9 : ℝ) := by
+        have h4 : Real.sqrt 3 ^ 4 = 9 := by
+          calc Real.sqrt 3 ^ 4 = (Real.sqrt 3 ^ 2) ^ 2 := by ring
+            _ = 3 ^ 2 := by rw [hSq3]
+            _ = 9 := by norm_num
+        rw [h4]; norm_num
+      have h2 : (-(Real.sqrt 3)⁻¹) ^ 4 = (1 / 9 : ℝ) := by
+        calc (-(Real.sqrt 3)⁻¹) ^ 4 = (Real.sqrt 3 ^ 4)⁻¹ := by ring
+          _ = 1 / 9 := h1
       norm_num
-      rw [hsub, hPow4]
+      rw [h1, h2]
       norm_num
     · rw [d3_18_moment4_real unitAxis3, hAxNorm]; norm_num
     · rw [d3_18_moment4_real unitDiag3, hDgNorm]; norm_num
@@ -1430,8 +1396,12 @@ private theorem sum_by_parts_tridiagonal (N : ℕ) (hN : 0 < N) (c : ℝ) (ψ : 
         (∑ j : Fin N, ψ j * (if h : 0 < j.val then ψ ⟨j.val - 1, by omega⟩ else 0)) =
         ∑ k ∈ Finset.range (N - 1),
           if hk : k + 1 < N then ψ ⟨k + 1, hk⟩ * ψ ⟨k, by omega⟩ else 0 := by
-      rw [Fin.sum_univ_eq_sum_range (fun i =>
-        if hi : i < N then ψ ⟨i, hi⟩ * (if h : 0 < i then ψ ⟨i - 1, by omega⟩ else 0) else 0)]
+      have hwrap :
+          (∑ j : Fin N, ψ j * (if h : 0 < j.val then ψ ⟨j.val - 1, by omega⟩ else 0)) =
+          ∑ j : Fin N,
+            (fun i => if hi : i < N then ψ ⟨i, hi⟩ * (if h : 0 < i then ψ ⟨i - 1, by omega⟩ else 0) else 0) j.val :=
+        Finset.sum_congr rfl fun j _ => by simp [j.isLt]
+      rw [hwrap, Fin.sum_univ_eq_sum_range]
       have hN1 : N = (N - 1) + 1 := by omega
       conv_lhs => rw [hN1, Finset.sum_range_succ']
       simp only [lt_self_iff_false, ↓reduceDIte, mul_zero, add_zero]
@@ -1444,8 +1414,12 @@ private theorem sum_by_parts_tridiagonal (N : ℕ) (hN : 0 < N) (c : ℝ) (ψ : 
         (∑ j : Fin N, ψ j * (if h : j.val + 1 < N then ψ ⟨j.val + 1, h⟩ else 0)) =
         ∑ k ∈ Finset.range (N - 1),
           if hk : k + 1 < N then ψ ⟨k, by omega⟩ * ψ ⟨k + 1, hk⟩ else 0 := by
-      rw [Fin.sum_univ_eq_sum_range (fun i =>
-        if hi : i < N then ψ ⟨i, hi⟩ * (if h : i + 1 < N then ψ ⟨i + 1, h⟩ else 0) else 0)]
+      have hwrap :
+          (∑ j : Fin N, ψ j * (if h : j.val + 1 < N then ψ ⟨j.val + 1, h⟩ else 0)) =
+          ∑ j : Fin N,
+            (fun i => if hi : i < N then ψ ⟨i, hi⟩ * (if h : i + 1 < N then ψ ⟨i + 1, h⟩ else 0) else 0) j.val :=
+        Finset.sum_congr rfl fun j _ => by simp [j.isLt]
+      rw [hwrap, Fin.sum_univ_eq_sum_range]
       have hN1 : N = (N - 1) + 1 := by omega
       conv_lhs => rw [hN1, Finset.sum_range_succ]
       have hlast : ¬((N - 1) + 1 < N) := by omega
@@ -1463,8 +1437,12 @@ private theorem sum_by_parts_tridiagonal (N : ℕ) (hN : 0 < N) (c : ℝ) (ψ : 
     have hL :
         (∑ j : Fin N, if h : j.val + 1 < N then (ψ ⟨j.val + 1, h⟩) ^ 2 else 0) =
         ∑ k ∈ Finset.range (N - 1), if hk : k + 1 < N then (ψ ⟨k + 1, hk⟩) ^ 2 else 0 := by
-      rw [Fin.sum_univ_eq_sum_range (fun i =>
-        if hi : i < N then (if h : i + 1 < N then (ψ ⟨i + 1, h⟩) ^ 2 else 0) else 0)]
+      have hwrap :
+          (∑ j : Fin N, if h : j.val + 1 < N then (ψ ⟨j.val + 1, h⟩) ^ 2 else 0) =
+          ∑ j : Fin N,
+            (fun i => if hi : i < N then (if h : i + 1 < N then (ψ ⟨i + 1, h⟩) ^ 2 else 0) else 0) j.val :=
+        Finset.sum_congr rfl fun j _ => by simp [j.isLt]
+      rw [hwrap, Fin.sum_univ_eq_sum_range]
       have hN1 : N = (N - 1) + 1 := by omega
       conv_lhs => rw [hN1, Finset.sum_range_succ]
       have hlast : ¬((N - 1) + 1 < N) := by omega
@@ -1477,7 +1455,11 @@ private theorem sum_by_parts_tridiagonal (N : ℕ) (hN : 0 < N) (c : ℝ) (ψ : 
     have hR : (∑ j : Fin N, (ψ j) ^ 2) =
         (∑ k ∈ Finset.range (N - 1), if hk : k + 1 < N then (ψ ⟨k + 1, hk⟩) ^ 2 else 0) +
         (ψ ⟨0, hN⟩) ^ 2 := by
-      rw [Fin.sum_univ_eq_sum_range (fun i => if hi : i < N then (ψ ⟨i, hi⟩) ^ 2 else 0)]
+      have hwrap :
+          (∑ j : Fin N, (ψ j) ^ 2) =
+          ∑ j : Fin N, (fun i => if hi : i < N then (ψ ⟨i, hi⟩) ^ 2 else 0) j.val :=
+        Finset.sum_congr rfl fun j _ => by simp [j.isLt]
+      rw [hwrap, Fin.sum_univ_eq_sum_range]
       have hN1 : N = (N - 1) + 1 := by omega
       conv_lhs => rw [hN1, Finset.sum_range_succ']
       simp only [hN, ↓reduceDIte]
@@ -1637,7 +1619,9 @@ theorem thm_cmhc_scope_boundaries_and_finite_cluster_obstructions :
   refine ⟨?_, ?_, ?_⟩
   · refine ⟨by decide, by decide, by decide, by decide, ?_⟩
     have h10 : 10 ^ 3 < 2 ^ 10 := by decide
-    have hpow : (10 ^ 3) ^ 6553 < (2 ^ 10) ^ 6553 := Nat.pow_lt_pow_left h10 (Nat.succ_ne_zero 6552)
+    have hstep : ∀ k : ℕ, k ≠ 0 → (10 ^ 3) ^ k < (2 ^ 10) ^ k := fun k hk =>
+      Nat.pow_lt_pow_left h10 hk
+    have hpow : (10 ^ 3) ^ 6553 < (2 ^ 10) ^ 6553 := hstep 6553 (by omega)
     have h1 : (10 ^ 3) ^ 6553 = 10 ^ 19659 := by rw [← Nat.pow_mul]
     have h2 : (2 ^ 10) ^ 6553 = 2 ^ 65530 := by rw [← Nat.pow_mul]
     rw [h1, h2] at hpow

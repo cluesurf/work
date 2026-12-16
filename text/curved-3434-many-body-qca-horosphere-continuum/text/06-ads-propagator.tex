@@ -1,0 +1,132 @@
+\section{Discrete $\mathbb{H}^4$ Horosphere Bulk-to-Boundary Propagator and Scaling Law}
+\label{sec:ads}
+
+We now couple the nested three-dimensional $D_3$ horosphere slices along the hyperbolic radial direction. In Poincar{\'e} half-space coordinates $ds^2 = (L^2 / z^2)(dz^2 + d\vec{x}^2)$ on four-dimensional hyperbolic space $\mathbb{H}^4$ (Euclidean $\mathrm{AdS}_4$, which is identically the constant-time spatial slice of Lorentzian $(4+1)$-dimensional $\mathrm{AdS}_5$ with three-dimensional spatial boundary $\mathbb{R}^3$), the continuum massive Klein-Gordon operator at horosphere momentum $k \in \mathbb{R}^3$ reads
+\begin{equation}
+  \big(-\Delta_{\mathbb{H}^4} + m^2\big)\phi(z, k) = \frac{1}{L^2}\left(-z^4 \partial_z\big(z^{-2}\partial_z \phi\big) + z^2 |k|^2 \phi\right) + m^2 \phi.
+  \label{eq:kg-cont}
+\end{equation}
+Substituting the homogeneous ansatz $\phi(z) = z^\Delta$ at $k = 0$ yields the exact holographic scaling dimension equation \cite{GKP1998,Witten1998}
+\begin{equation}
+  \Delta(\Delta - 3) = m^2 L^2 \qquad \Longleftrightarrow \qquad \Delta_\pm = \frac{3}{2} \pm \sqrt{\frac{9}{4} + m^2 L^2},
+  \label{eq:scaling-law}
+\end{equation}
+together with the Breitenlohner-Freedman (BF) stability bound $m^2 L^2 \ge -\frac{9}{4}$ \cite{BreitenlohnerFreedman1982}.
+
+On discrete nested horosphere shells $z_j = z_{\mathrm{uv}} e^{j \delta}$ ($j = 0, \dots, N-1$, logarithmic step $\delta > 0$, specializing to $\delta = \ln(3 + 2\sqrt{2}) \approx 1.762747$ on the raw $\{3,4,3,4\}$ tiling), the Liouville transformation $\psi_j = z_j^{-3/2} \phi_j$ maps the weighted volume space $\ell^2(\mathbb{Z}, z_j^{-3})$ unitarily onto $\ell^2(\mathbb{Z})$. Setting $q = e^\delta$ and canonical step normalization $\kappa_\delta = \frac{4}{3} \sinh(\frac{3\delta}{4}) = \delta + O(\delta^3)$, the self-adjoint discrete radial-plus-horosphere Klein-Gordon operator is
+\begin{equation}
+  \big(H_{\mathrm{KG}}(k)\psi\big)_j = \frac{1}{L^2 \kappa_\delta^2}\Big(-\psi_{j+1} + \big(q^{3/2} + q^{-3/2}\big)\psi_j - \psi_{j-1}\Big) + \frac{z_j^2}{L^2} L_{D_3,18}(k; a_j)\psi_j + m^2 \psi_j.
+  \label{eq:kg-disc}
+\end{equation}
+
+\begin{theorem}[Step-Independent Discrete BF Stability and Holographic Scaling Law]
+\label{thm:ads}
+For every logarithmic shell spacing $\delta > 0$, curvature radius $L > 0$, and shell count $N \ge 1$:
+\begin{enumerate}
+  \item Every Dirichlet-bounded profile $\psi : \{0, \dots, N-1\} \to \mathbb{R}$ obeys the exact discrete Sturm-Liouville summation-by-parts identity
+  \begin{equation}
+    \langle \psi, L_{\mathrm{rad}}\psi\rangle = \frac{1}{L^2 \kappa_\delta^2}\left(\psi_0^2 + \sum_{j=0}^{N-2}(\psi_{j+1} - \psi_j)^2 + \psi_{N-1}^2\right) + \frac{9}{4 L^2}\sum_{j=0}^{N-1} \psi_j^2,
+    \label{eq:radial-sbp}
+  \end{equation}
+  because $(e^{3\delta/4} - e^{-3\delta/4})^2 / \kappa_\delta^2 = 9/4$ identically for every $\delta > 0$.
+  \item Consequently, whenever $m^2 L^2 \ge -9/4$, the discrete radial-plus-mass quadratic form is unconditionally nonnegative: $\langle \psi, (L_{\mathrm{rad}} + m^2)\psi\rangle \ge 0$ for every finite profile $\psi$, with zero step-size shift of the BF threshold.
+  \item For every $m^2 L^2 \ge -9/4$, the roots $\Delta_\pm = \tfrac{3}{2} \pm \sqrt{\tfrac{9}{4} + m^2 L^2}$ satisfy $\Delta_\pm(\Delta_\pm - 3) = m^2 L^2$, $\Delta_+ + \Delta_- = 3$, and $2\Delta_+ - 3 = 2\sqrt{\tfrac{9}{4} + m^2 L^2} \ge 0$ (with $\Delta_+(-9/4) = 3/2$, $\Delta_+(0) = 3$, $\Delta_+(4) = 4$).
+  \item At $m^2 = 0$, the exact discrete radial dispersion relation $(\sinh((\Delta - \tfrac{3}{2})\delta/2) / \sinh(3\delta/4))^2 = 1 + \tfrac{4}{9} m^2 L^2$ is solved identically by $\Delta = 3$ and $\Delta = 0$ for every $\delta > 0$, including the unrefined $\{3,4,3,4\}$ spacing $\delta = \ln(3 + 2\sqrt{2})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Splitting $q^{3/2} + q^{-3/2} = 2 + (q^{3/4} - q^{-3/4})^2$ and telescoping the tridiagonal cross sum $\sum_j \psi_j \psi_{j+1}$ yields \eqref{eq:radial-sbp} after inserting $e^{3\delta/4} - e^{-3\delta/4} = 2\sinh(3\delta/4)$ and $\kappa_\delta = \frac{4}{3}\sinh(3\delta/4)$. Since the Dirichlet gradient sum is nonnegative, $9/(4L^2) + m^2 \ge 0$ guarantees positivity of $\langle \psi, (L_{\mathrm{rad}} + m^2)\psi\rangle$. Items~(3) and~(4) follow by direct substitution.
+\end{proof}
+
+To verify both the BF threshold and the holographic boundary two-point scaling $\Pi_{\mathrm{ren}}(k) \sim |k|^{2\Delta - 3}$ numerically without finite-difference cancellation, we solve $(H_{\mathrm{KG}}(k))\psi = e_0$ via exact tridiagonal elimination on both $17$ coarse $\{3,4,3,4\}$ shells ($\delta = \ln(3 + 2\sqrt{2})$) and $260$ refined horosphere shells ($\delta = 0.05$, $z_{\mathrm{uv}} = 0.018$, $a_j = 0.25 z_j$). The exact discrete Dirichlet-to-Neumann boundary response is $\Pi(k) = 1 / \psi_0(k)$. Following holographic renormalization \cite{Skenderis2002}, we subtract the exact local UV contact polynomial $c_0 + c_2 |k|^2 + c_4 |k|^4$ (truncated at degree $2\lfloor \nu \rfloor$ for $\nu = \Delta - \tfrac{3}{2}$) computed analytically by exact operator differentiation $H_0 \psi^{(1)} = -D \psi^{(0)}$ and $H_0 \psi^{(2)} = -D \psi^{(1)} - D_2 \psi^{(0)}$ at $k = 0$.
+
+Table~\ref{tab:ads-bf} confirms the exact BF transition at $m^2 L^2 = -9/4 = -2.25$: every $m^2 L^2 \ge -2.25$ yields a strictly positive lowest eigenvalue on both $17$ coarse and $260$ refined shells, whereas $m^2 L^2 = -2.35$ and $-2.50$ immediately produce negative tachyonic eigenvalues. Table~\ref{tab:ads-scaling} and Figure~\ref{fig:ads-scaling} show that the fitted boundary power law recovers $\Delta = \tfrac{3}{2} + \sqrt{\tfrac{9}{4} + m^2 L^2}$ within $0.02\%$ to $1.17\%$ across negative BF-stable, massless, and positive masses ($m^2 L^2 \in [-2, 4]$), while the $18$-neighbor $D_3$ horosphere slices suppress boundary directional anisotropy by $116\times$ to $470\times$ relative to $\mathbb{Z}^3$.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}r c r r r@{}}
+\toprule
+$m^2 L^2$ & Above BF ($-9/4$) & $\lambda_{\min}$ ($17$ shells, $\delta = \ln\lambda$) & $\lambda_{\min}$ ($260$ shells, $\delta = 0.05$) & Exact Shift $9/4 + m^2 L^2$ \\
+\midrule
+$-2.50$ & No & $-0.24437$ & $-0.19303$ & $-0.25$ \\
+$-2.35$ & No & $-0.09437$ & $-0.04303$ & $-0.10$ \\
+$-2.25$ & Yes & $+0.00563$ & $+0.05697$ & $0.00$ \\
+$-2.00$ & Yes & $+0.25563$ & $+0.30697$ & $+0.25$ \\
+$0.00$ & Yes & $+2.25563$ & $+2.30697$ & $+2.25$ \\
+$+4.00$ & Yes & $+6.25563$ & $+6.30697$ & $+6.25$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact Breitenlohner-Freedman stability spectrum of $L_{\mathrm{rad}} + m^2$ at $k = 0$ on coarse $\{3,4,3,4\}$ ($17$ shells) and refined ($260$ shells) nested horospheres.}
+\label{tab:ads-bf}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}r r r r r r r r@{}}
+\toprule
+$m^2 L^2$ & $\Delta_{\mathrm{exact}}$ & $\Delta_{\mathrm{disc}}$ ($\ln\lambda$) & $2\Delta - 3$ & Fitted Power & Fitted $\Delta$ & Rel.\ Err & Aniso.\ $D_3$-18 vs $\mathbb{Z}^3$ \\
+\midrule
+$-2.00$ & $2.0000$ & $2.1266$ & $1.0000$ & $1.0007$ & $2.0003$ & $0.017\%$ & $7.96 \times 10^{-6}$ vs $9.21 \times 10^{-4}$ \\
+$-1.75$ & $2.2071$ & $2.3501$ & $1.4142$ & $1.3747$ & $2.1874$ & $0.895\%$ & $7.49 \times 10^{-6}$ vs $9.31 \times 10^{-4}$ \\
+$-1.00$ & $2.6180$ & $2.7226$ & $2.2361$ & $2.2822$ & $2.6411$ & $0.880\%$ & $4.71 \times 10^{-6}$ vs $7.51 \times 10^{-4}$ \\
+$0.00$ & $3.0000$ & $3.0000$ & $3.0000$ & $2.9888$ & $2.9944$ & $0.186\%$ & $1.75 \times 10^{-5}$ vs $4.34 \times 10^{-3}$ \\
+$+1.00$ & $3.3028$ & $3.1847$ & $3.6056$ & $3.5283$ & $3.2641$ & $1.170\%$ & $2.00 \times 10^{-5}$ vs $9.41 \times 10^{-3}$ \\
+$+4.00$ & $4.0000$ & $3.5282$ & $5.0000$ & $4.9927$ & $3.9964$ & $0.091\%$ & $1.43 \times 10^{-4}$ vs $2.91 \times 10^{-2}$ \\
+\bottomrule
+\end{tabular}
+\caption{Holographic boundary correlator scaling $\Pi_{\mathrm{ren}}(k) \sim |k|^{2\Delta - 3}$ on nested $D_3$ horospheres across negative BF-stable, massless, and positive masses ($k \in [0.25, 1.40]$).}
+\label{tab:ads-scaling}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.98, every node/.style={font=\scriptsize}]
+  % x = (m^2 L^2 + 3.0) * 1.15 -> [-3.0, +4.5] mapped to [0, 8.625]
+  % y = (Delta - 1.0) * 1.15 -> [1.0, 4.3] mapped to [0, 3.795]
+  % BF unstable region m^2 L^2 < -2.25 => x < 0.75 * 1.15 = 0.8625
+  \fill[twPink!10] (0, 0) rectangle (0.8625, 3.80);
+  \fill[twEmerald!5] (0.8625, 0) rectangle (8.625, 3.80);
+
+  \foreach \y/\yl in {0.575/1.5, 1.15/2.0, 1.725/2.5, 2.30/3.0, 2.875/3.5, 3.45/4.0} {
+    \draw[twZincRule, dashed] (0, \y) -- (8.625, \y);
+    \node[left, text=twZinc] at (-0.08, \y) {$\yl$};
+  }
+  \draw[twPink, very thick, densely dashed] (0.8625, 0) -- (0.8625, 3.80);
+  \node[above, text=twPink] at (0.8625, 3.82) {BF bound $-\tfrac{9}{4}$};
+
+  \draw[->, thick, twZincInk] (0, 0) -- (8.85, 0) node[right] {$m^2 L^2$};
+  \draw[->, thick, twZincInk] (0, 0) -- (0, 4.00) node[above] {$\Delta$};
+  \foreach \m in {-2, -1, 0, 1, 2, 3, 4} {
+    \draw[twZincInk] ({(\m+3)*1.15}, 0) -- ({(\m+3)*1.15}, -0.09) node[below] {$\m$};
+  }
+
+  % Exact continuum curve Delta = 1.5 + sqrt(2.25 + m^2 L^2)
+  \draw[very thick, twBlue, smooth] plot coordinates {
+    (0.8625, 0.575) (1.150, 1.150) (1.4375, 1.388) (1.725, 1.571)
+    (2.300, 1.861) (3.450, 2.300) (4.600, 2.648) (5.750, 2.946)
+    (6.900, 3.210) (8.050, 3.450)
+  };
+  % Discrete {3,4,3,4} coarse-shell curve (twViolet, dashed)
+  \draw[thick, twViolet, dash pattern=on 4pt off 2pt, smooth] plot coordinates {
+    (0.8625, 0.575) (1.150, 1.296) (1.4375, 1.553) (2.300, 1.981)
+    (3.450, 2.300) (4.600, 2.512) (8.050, 2.907)
+  };
+  % Fitted refined boundary correlator points (twEmerald circles)
+  \foreach \x/\y in {1.150/1.150, 1.4375/1.365, 2.300/1.887, 3.450/2.294, 4.600/2.604, 8.050/3.446} {
+    \fill[twEmerald] (\x, \y) circle (2.6pt);
+  }
+
+  % Exact massless fixed point marker at (0, 3)
+  \draw[twZincInk, thick] (3.450, 2.300) circle (4.2pt);
+  \node[above left, text=twZincInk] at (3.35, 2.40) {Exact $\Delta = 3$ ($m^2 = 0$, all $\delta > 0$)};
+
+  \node[right, text=twBlue] at (5.6, 3.55) {Continuum $\Delta = \tfrac{3}{2} + \sqrt{\tfrac{9}{4} + m^2 L^2}$};
+  \node[right, text=twEmerald] at (5.6, 3.22) {Fitted $\Pi_{\mathrm{ren}}(k)$ (refined $D_3$-18)};
+  \node[right, text=twViolet] at (5.6, 2.89) {Coarse $\{3,4,3,4\}$ ($\delta = \ln\lambda$)};
+\end{tikzpicture}
+\caption{Holographic scaling dimension $\Delta(m^2 L^2)$ on nested $\{3,4,3,4\}$ horospheres. Both the coarse $\{3,4,3,4\}$ radial operator and the refined horosphere propagator respect the exact BF stability wall at $m^2 L^2 = -9/4$ and coincide identically at the massless mode $\Delta = 3$.}
+\label{fig:ads-scaling}
+\end{figure}

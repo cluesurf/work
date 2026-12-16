@@ -109,6 +109,29 @@ Bringing Theorems~\ref{thm:warped-rg}--\ref{thm:cft-phase} together resolves the
   \item \textbf{Real-time orientation averaging trades static splitting for dynamical structure.} Periodic $A_4$/$2T$ Floquet schedules open linear Bragg gaps $\Delta_F \approx \epsilon_{\mathrm{rad}}$ at $k = \pi / (P a)$, deterministic Poisson sprinkling yields zero mean bias with $O(N^{-1/2})$ RMS variance, and Hurwitz-irrational $\arctan(2)$ averaging achieves $O(1/N)$ coherent decay bounded by $2\epsilon_{\mathrm{rad}}/N$.
 \end{enumerate}
 
+Table~\ref{tab:taxonomy-summary} consolidates all six regimes into a single quantitative taxonomy so their protection mechanisms, exact residuals, and structural prerequisites can be compared directly.
+
+\begin{table}[ht]
+\centering
+\caption{Unified taxonomy of Lorentz-invariance protection mechanisms on four-dimensional $D_4$ lattices and warped $\mathrm{AdS}_5$ horospheres, summarizing proved bounds and live numerical benchmarks.}
+\label{tab:taxonomy-summary}
+\small
+\begin{tabularx}{\textwidth}{l c c X}
+\toprule
+Mechanism / Regime & Leading residual & Clears $10^{-15}$ & Controlling structural condition \\
+\midrule
+Flat 4D QED / QCD RG & $2.5 \times 10^{-2}$ & No & Weak-coupling log running stalls \\
+Warped IR bulk ($c \le 0$, $D{=}22$) & $6.95 \times 10^{-17}$ & Yes & Requires all SM fields IR-composite \\
+Warped UV mode / flat gauge & $3.3 \times 10^{-4}$ & No & $O(1)$ UV floor or $1/D$ gauge tail \\
+Euclidean $W(F_4)$ OS ($12^4$ BZ) & $4.51 \times 10^{-57}$ & Yes & Exact 12-plane reflection positivity \\
+Fixed $O_h \times \mathbb{Z}_t$ ($\xi = 0.70$) & $1.38 \times 10^{-4}$ & No & Unlocks unique $E_{\mathrm{fol}}$ invariant \\
+Periodic $A_4$/$2T$ Floquet clock & $\Delta_F = 1.36 \times 10^{-4}$ & No & Opens linear Bragg gap at $\pi/(Pa)$ \\
+Hurwitz $\arctan(2)$ ($N{=}16{,}384$) & $2.51 \times 10^{-10}$ & Asympt. & Coherent $2\epsilon_{\mathrm{rad}}/N$ decay \\
+$\SU(3)$ Banks-Zaks ($N_f \le 13$) & $3.37 \times 10^{-16}$ & Cond. & Requires $\tilde{\lambda}_* \ge 0.112$ strong CFT \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 Three substantive mathematical and physical frontiers remain explicitly open and are not claimed to be proved here:
 \begin{itemize}
   \item \textbf{Non-perturbative 4D CFT bootstrap proof of $\gamma_{\mathrm{LV}} \ge 1$.} Our $\SU(3)$ Banks-Zaks scan reaches $\gamma_{\mathrm{LV}}^{(1)} \ge 15/17$ only at $N_f \le 13$, where $\tilde{\lambda}_* = a_{\mathrm{BZ}} N_c \ge 0.112$ lies outside strict weak-coupling control. Proving rigorously via the conformal bootstrap or non-perturbative lattice simulation that a specific UV-complete discrete gauge-matter theory sits at a fixed point with $\gamma_{\mathrm{LV}} \ge 1$ while avoiding chiral symmetry breaking remains open.

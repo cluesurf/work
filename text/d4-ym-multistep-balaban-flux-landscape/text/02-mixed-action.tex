@@ -1,6 +1,6 @@
-\section{Mixed Fundamental-Adjoint $D_4$ Action and Orbit-I Reflection Positivity}\label{sec:mixed-action}
+\section{Mixed Fundamental-Adjoint \texorpdfstring{$D_4$}{D4} Action and Orbit-I Reflection Positivity}\label{sec:mixed-action}
 
-Pure $\SU(2)$ lattice Yang-Mills theory on the hypercubic lattice $\mathbb{Z}^4$ displays a sharp specific-heat crossover peak around $\beta_{\mathbb{Z}^4} \approx 2.2$, famously linked by Bhanot and Creutz~\cite{BhanotCreutz1981} to the nearby first-order critical endpoint in the mixed fundamental-adjoint $(\beta_F, \beta_A)$ plane at positive $\beta_A > 0$. Moving into the negative adjoint half-plane $\beta_A < 0$ steers the renormalization trajectory away from the critical endpoint and smooths the crossover, but on $\mathbb{Z}^4$ negative $\beta_A$ destroys link-plane reflection positivity whenever adjoint character coefficients turn negative. On the four-dimensional $D_4$ root lattice, the $W(F_4)$ reflection-hyperplane geometry changes this picture sharply.
+Pure $\SU(2)$ lattice Yang-Mills theory on the hypercubic lattice $\mathbb{Z}^4$ displays a sharp specific-heat crossover peak around $\beta_{\mathbb{Z}^4} \approx 2.2$, linked by Bhanot and Creutz~\cite{BhanotCreutz1981} to the nearby first-order critical endpoint in the mixed fundamental-adjoint $(\beta_F, \beta_A)$ plane at positive $\beta_A > 0$. Moving into the negative adjoint half-plane $\beta_A < 0$ steers the renormalization trajectory away from the critical endpoint and smooths the crossover. On $\mathbb{Z}^4$, however, negative $\beta_A$ destroys link-plane reflection positivity whenever adjoint character coefficients turn negative. On the four-dimensional $D_4$ root lattice, the $W(F_4)$ reflection-hyperplane geometry changes this picture sharply.
 
 \subsection{Exact Mixed Action, Orbit-I Factorization, and Clebsch-Gordan Positivity}
 
@@ -11,7 +11,7 @@ Let $D_4 = \{x \in \mathbb{Z}^4 : x_0 + x_1 + x_2 + x_3 \equiv 0 \pmod 2\}$ carr
   + \beta_A\!\left(1 - \frac{1}{3}\bigl((\Tr U_\triangle)^2 - 1\bigr)\right)
   = \beta_F(1 - x) + \beta_A\!\left(1 - \frac{4x^2 - 1}{3}\right).
 \end{equation}
-The Weyl group $W(F_4)$ possesses $24$ reflection hyperplane normals splitting into two orbits: $12$ Orbit-I long-root normals (the $4$ coordinate axes $e_\mu$ and $8$ body diagonals $(\pm 1, \pm 1, \pm 1, \pm 1)$) and $12$ Orbit-II short-root normals ($e_\mu \pm e_\nu$). Because every elementary $D_4$ triangle has root inner product $r_a \cdot r_b = 1$, no triangle straddles any preserving Orbit-I site hyperplane $H = \{x \in D_4 : x \cdot n = c\}$.
+The Weyl group $W(F_4)$ possesses $24$ reflection hyperplane normals splitting into two orbits. Twelve normals form Orbit~I (the four coordinate axes $e_\mu$ and eight body diagonals $(\pm 1, \pm 1, \pm 1, \pm 1)$), while twelve short-root normals ($e_\mu \pm e_\nu$) form Orbit~II. Because every elementary $D_4$ triangle has root inner product $r_a \cdot r_b = 1$, no triangle straddles any preserving Orbit-I site hyperplane $H = \{x \in D_4 : x \cdot n = c\}$.
 
 \begin{theorem}[Unconditional Orbit-I Reflection Positivity and Clebsch-Gordan Positivity]\label{thm:mixed-rp}
 For the mixed fundamental-adjoint $\SU(2)$ action~\eqref{eq:mixed-action} on the four-dimensional $D_4$ root lattice:
@@ -32,12 +32,18 @@ For the mixed fundamental-adjoint $\SU(2)$ action~\eqref{eq:mixed-action} on the
     = e^{-\beta_F - \beta_A} \sum_{m=0}^{N} \sum_{n=0}^{N}
       \frac{(\beta_F / 2)^m}{m!} \frac{(\beta_A / 3)^n}{n!} M_{m,n}(k)
   \end{equation}
-  satisfies $c_{k/2}^{(N)}(\beta_F, \beta_A) \ge 0$ for all $\beta_F \ge 0, \beta_A \ge 0$, and $c_{k/2}^{(N)}(\beta_F, \beta_A) > 0$ for all $k \le N$ whenever $\beta_F > 0$ and $\beta_A \ge 0$.
+  satisfies $c_{k/2}^{(N)}(\beta_F, \beta_A) \ge 0$ for all $\beta_F \ge 0$ and $\beta_A \ge 0$, and $c_{k/2}^{(N)}(\beta_F, \beta_A) > 0$ for all $k \le N$ whenever $\beta_F > 0$ and $\beta_A \ge 0$.
   \item \textbf{Sharp negative-$\beta_A$ Orbit-II contrast.} At $\beta_F = 0$ and any $\beta_A < 0$, the leading spin-$1$ coefficient equals $c_1^{(1)}(0, \beta_A) = e^{-\beta_A} (\beta_A / 3) < 0$, triggering the Orbit-II adjoint-baryon negativity $(2/9)(c_1 / c_0)^3 < 0$ across short-root hyperplanes even though Orbit-I reflection positivity remains intact.
 \end{enumerate}
 \end{theorem}
 
-Theorem~\ref{thm:mixed-rp} is verified constructively in Lean~4. Physically, it establishes that on $D_4$ one can deform into the negative-$\beta_A$ crossover-smoothing regime without sacrificing site-hyperplane reflection positivity along the twelve Orbit-I reflection axes, whereas Orbit-II short-root reflection positivity strictly demands $\beta_A$ inside the nonnegative character cone. Table~\ref{tab:char-sign} records the exact quadrature character coefficients at six representative points in the $(\beta_F, \beta_A)$ plane.
+\begin{proof}
+For every Orbit-I normal $n$, exhaustive root-pair verification over all $24$ roots of $D_4$ with $r_a \cdot r_b = 1$ proves that the projection span $\max(0, r_a \cdot n, r_b \cdot n) - \min(0, r_a \cdot n, r_b \cdot n)$ never exceeds the hyperplane lattice spacing ($1$ for coordinate normals and $2$ for body-diagonal normals). Hence every elementary triangle lies entirely in the mirror hyperplane, entirely in the positive half-space, or entirely in the negative half-space. Summing first over $U_+$ and $U_-$ factors the quadratic form in~\eqref{eq:orbit1-rp} into a sum of squares weighted by $e^{-S_0(U_0)} > 0$.
+
+For part~(2), the Chebyshev recurrence $U_{k+2}(x) = 2x U_{k+1}(x) - U_k(x)$ with $U_0(x) = 1$ and $U_1(x) = 2x$ immediately yields~\eqref{eq:cg-fund}, and applying~\eqref{eq:cg-fund} twice while subtracting $U_k(x)$ establishes~\eqref{eq:cg-adj}. Because both operators preserve nonnegative integer coefficient vectors, induction on $(m, n)$ gives $M_{m,n}(k) \in \mathbb{N}$ and $M_{k,0}(k) \ge 1$. When $\beta_F \ge 0$ and $\beta_A \ge 0$, every summand in~\eqref{eq:mixed-char} is nonnegative, and when $\beta_F > 0$ the $(m,n) = (k,0)$ term is strictly positive. For part~(3), evaluating~\eqref{eq:mixed-char} at $N = 1$, $\beta_F = 0$, and $k = 2$ isolates the unique $(m,n) = (0,1)$ term $M_{0,1}(2) = 1$, yielding $c_1^{(1)}(0, \beta_A) = e^{-\beta_A}(\beta_A / 3) < 0$ and hence $(2/9)(c_1 / c_0)^3 = (2/9)(\beta_A / 3)^3 < 0$.
+\end{proof}
+
+Physically, Theorem~\ref{thm:mixed-rp} shows that on $D_4$ one can deform into the negative-$\beta_A$ crossover-smoothing regime without sacrificing site-hyperplane reflection positivity along the twelve Orbit-I axes, whereas Orbit-II short-root reflection positivity strictly demands $\beta_A$ inside the nonnegative character cone. Table~\ref{tab:char-sign} records the exact quadrature character coefficients at six representative points in the $(\beta_F, \beta_A)$ plane.
 
 \begin{table}[t]
 \centering
@@ -58,9 +64,9 @@ $0.0$ & $-0.5$ & $1.67050$ & $0.00000$ & $-0.08514$ & $0.00000$  & $0.00413$  & 
 \end{tabular}
 \end{table}
 
-\subsection{Four-Dimensional $L = 4$ $D_4$ Monte Carlo Across the Crossover Window}
+\subsection{Four-Dimensional \texorpdfstring{$L = 4$ $D_4$}{L = 4 D4} Monte Carlo Across the Crossover Window}
 
-To measure directly how adjoint coupling shapes the $D_4$ crossover window, we implement a deterministic seeded four-dimensional $\SU(2)$ Monte Carlo simulation on a periodic $L = 4$ $D_4$ torus spanned by the canonical basis $b_0 = (1,1,0,0)$, $b_1 = (1,-1,0,0)$, $b_2 = (0,1,-1,0)$, and $b_3 = (0,0,1,-1)$. The torus contains $N_{\mathrm{site}} = 4^4 = 256$ vertices, $N_{\mathrm{link}} = 12 L^4 = 3{,}072$ links, and $N_\triangle = 32 L^4 = 8{,}192$ elementary triangular plaquettes, with every link participating in exactly $8$ triangular staples. At $\beta_A = 0$, updates use exact Kennedy-Pendleton heat-bath sampling~\cite{KennedyPendleton1985}; at $\beta_A = \pm 0.3$, each link undergoes an exact fundamental heat-bath proposal filtered by Metropolis acceptance on the adjoint term followed by three local symmetric $\SU(2)$ Metropolis hits. Using fixed seed $\texttt{0xD450\_2026\_0001}$ (\texttt{ChaCha8Rng}), we perform $80$ thermalization sweeps and $140$ measurement sweeps at $14$ values of $\beta_F \in [0.5, 2.5]$ for each $\beta_A \in \{-0.3, 0.0, +0.3\}$, measuring the fundamental plaquette $\langle P_F \rangle = \langle \tfrac{1}{2}\Tr U_\triangle \rangle$, the specific heat $C_V = \mathrm{Var}(S_{\mathrm{tot}}) / N_\triangle$, and rhombus Wilson loops $W(p,q)$ along equilateral triangular $D_4$ planes yielding the area-law Creutz ratios $\chi(1,1) = -\ln W(1,1)$ and $\chi(2,2) = -\ln(W(2,2)W(1,1)/W(1,2)^2)$~\cite{Creutz1980}.
+To measure directly how adjoint coupling shapes the $D_4$ crossover window, we implement a deterministic seeded four-dimensional $\SU(2)$ Monte Carlo simulation on a periodic $L = 4$ $D_4$ torus spanned by the canonical basis $b_0 = (1,1,0,0)$, $b_1 = (1,-1,0,0)$, $b_2 = (0,1,-1,0)$, and $b_3 = (0,0,1,-1)$. The torus contains $N_{\mathrm{site}} = 4^4 = 256$ vertices, $N_{\mathrm{link}} = 12 L^4 = 3{,}072$ links, and $N_\triangle = 32 L^4 = 8{,}192$ elementary triangular plaquettes, with every link participating in exactly $8$ triangular staples. At $\beta_A = 0$, updates use exact Kennedy-Pendleton heat-bath sampling~\cite{KennedyPendleton1985}. At $\beta_A = \pm 0.3$, each link undergoes an exact fundamental heat-bath proposal filtered by Metropolis acceptance on the adjoint term followed by three local symmetric $\SU(2)$ Metropolis hits. Using a fixed \texttt{ChaCha8Rng} seed, we perform $80$ thermalization sweeps and $140$ measurement sweeps at $14$ values of $\beta_F \in [0.5, 2.5]$ for each $\beta_A \in \{-0.3, 0.0, +0.3\}$, measuring the fundamental plaquette $\langle P_F \rangle = \langle \tfrac{1}{2}\Tr U_\triangle \rangle$, the specific heat $C_V = \mathrm{Var}(S_{\mathrm{tot}}) / N_\triangle$, and rhombus Wilson loops $W(p,q)$ along equilateral triangular $D_4$ planes yielding the area-law Creutz ratios $\chi(1,1) = -\ln W(1,1)$ and $\chi(2,2) = -\ln(W(2,2)W(1,1)/W(1,2)^2)$~\cite{Creutz1980}.
 
 \begin{figure}[t]
 \centering
@@ -76,31 +82,29 @@ To measure directly how adjoint coupling shapes the $D_4$ crossover window, we i
       \draw[twZincRule, line width=0.35pt] (\x,0) -- (\x,4.0);
       \node[below, font=\scriptsize, text=twZinc] at (\x,-0.06) {\lbl};
     }
-    % Mapping: x = (beta_F - 0.5) * 3.3, y = C_V * 2.0
     % beta_A = +0.3 (twPink)
     \draw[twPink, line width=1.2pt]
-      (0.00,0.228) -- (0.66,0.471) -- (1.32,0.973) -- (1.815,1.817) -- (2.145,3.433)
-      -- (2.475,2.212) -- (2.805,1.430) -- (3.135,1.879) -- (3.465,1.478)
+      (0.00,0.230) -- (0.66,0.466) -- (1.32,0.965) -- (1.815,2.928) -- (2.145,3.433)
+      -- (2.475,2.543) -- (2.805,2.175) -- (3.135,1.879) -- (3.465,1.478)
       -- (3.96,1.265) -- (4.62,1.371) -- (5.28,1.132) -- (5.94,1.639) -- (6.60,1.206);
     \fill[twPink] (2.145,3.433) circle (2.2pt);
     % beta_A = 0.0 (twBlue)
     \draw[twBlue, line width=1.2pt]
-      (0.00,0.160) -- (0.66,0.294) -- (1.32,0.664) -- (1.815,1.124) -- (2.145,1.434)
-      -- (2.475,2.082) -- (2.805,3.058) -- (3.135,2.201) -- (3.465,1.851)
-      -- (3.96,1.542) -- (4.62,1.791) -- (5.28,1.449) -- (5.94,1.399) -- (6.60,1.129);
+      (0.00,0.160) -- (0.66,0.294) -- (1.32,0.664) -- (1.815,1.127) -- (2.145,1.418)
+      -- (2.475,2.094) -- (2.805,3.058) -- (3.135,1.756) -- (3.465,0.976)
+      -- (3.96,1.193) -- (4.62,1.100) -- (5.28,1.171) -- (5.94,1.236) -- (6.60,1.207);
     \fill[twBlue] (2.805,3.058) circle (2.2pt);
     % beta_A = -0.3 (twEmerald)
     \draw[twEmerald, line width=1.2pt]
-      (0.00,0.132) -- (0.66,0.182) -- (1.32,0.353) -- (1.815,0.579) -- (2.145,0.742)
-      -- (2.475,1.028) -- (2.805,1.284) -- (3.135,1.345) -- (3.465,1.491)
-      -- (3.96,1.362) -- (4.62,1.243) -- (5.28,1.063) -- (5.94,1.220) -- (6.60,0.737);
+      (0.00,0.132) -- (0.66,0.182) -- (1.32,0.353) -- (1.815,0.580) -- (2.145,0.736)
+      -- (2.475,0.832) -- (2.805,1.473) -- (3.135,1.417) -- (3.465,1.491)
+      -- (3.96,1.465) -- (4.62,1.458) -- (5.28,1.184) -- (5.94,1.337) -- (6.60,0.945);
     \fill[twEmerald] (3.465,1.491) circle (2.2pt);
 
     \node[font=\scriptsize\bfseries, text=twZincInk] at (3.3,4.25) {(a) Specific Heat $C_V = \mathrm{Var}(S_{\mathrm{tot}})/N_\triangle$};
     \node[font=\scriptsize, text=twZincInk] at (3.3,-0.55) {Fundamental coupling $\beta_F$};
     \node[font=\scriptsize, text=twZincInk, rotate=90] at (-0.72,2.0) {$C_V$};
 
-    % Legend
     \draw[twPink, line width=1.2pt] (4.05,3.62) -- (4.45,3.62);
     \node[right, font=\scriptsize, text=twZincInk] at (4.48,3.62) {$\beta_A = +0.3$};
     \draw[twBlue, line width=1.2pt] (4.05,3.26) -- (4.45,3.26);
@@ -120,22 +124,18 @@ To measure directly how adjoint coupling shapes the $D_4$ crossover window, we i
       \draw[twZincRule, line width=0.35pt] (\x,0) -- (\x,4.0);
       \node[below, font=\scriptsize, text=twZinc] at (\x,-0.06) {\lbl};
     }
-    % Mapping: x = (beta_F - 0.5) * 3.3, y = <P_F> * 4.0
-    % beta_A = +0.3 (twPink)
     \draw[twPink, line width=1.2pt]
-      (0.00,0.582) -- (0.66,0.868) -- (1.32,1.234) -- (1.815,1.720) -- (2.145,2.248)
-      -- (2.475,2.482) -- (2.805,2.670) -- (3.135,2.785) -- (3.465,2.859)
+      (0.00,0.582) -- (0.66,0.868) -- (1.32,1.234) -- (1.815,1.664) -- (2.145,2.248)
+      -- (2.475,2.505) -- (2.805,2.656) -- (3.135,2.768) -- (3.465,2.859)
       -- (3.96,2.967) -- (4.62,3.075) -- (5.28,3.168) -- (5.94,3.232) -- (6.60,3.290);
-    % beta_A = 0.0 (twBlue)
     \draw[twBlue, line width=1.2pt]
-      (0.00,0.521) -- (0.66,0.758) -- (1.32,1.028) -- (1.815,1.298) -- (2.145,1.522)
-      -- (2.475,1.770) -- (2.805,2.068) -- (3.135,2.300) -- (3.465,2.444)
-      -- (3.96,2.627) -- (4.62,2.796) -- (5.28,2.928) -- (5.94,3.033) -- (6.60,3.119);
-    % beta_A = -0.3 (twEmerald)
+      (0.00,0.521) -- (0.66,0.758) -- (1.32,1.028) -- (1.815,1.282) -- (2.145,1.478)
+      -- (2.475,1.748) -- (2.805,2.068) -- (3.135,2.299) -- (3.465,2.460)
+      -- (3.96,2.626) -- (4.62,2.799) -- (5.28,2.928) -- (5.94,3.030) -- (6.60,3.115);
     \draw[twEmerald, line width=1.2pt]
-      (0.00,0.466) -- (0.66,0.671) -- (1.32,0.890) -- (1.815,1.095) -- (2.145,1.242)
-      -- (2.475,1.404) -- (2.805,1.576) -- (3.135,1.762) -- (3.465,1.955)
-      -- (3.96,2.223) -- (4.62,2.462) -- (5.28,2.641) -- (5.94,2.772) -- (6.60,2.889);
+      (0.00,0.466) -- (0.66,0.671) -- (1.32,0.890) -- (1.815,1.078) -- (2.145,1.227)
+      -- (2.475,1.384) -- (2.805,1.559) -- (3.135,1.762) -- (3.465,1.955)
+      -- (3.96,2.230) -- (4.62,2.464) -- (5.28,2.636) -- (5.94,2.777) -- (6.60,2.890);
 
     \node[font=\scriptsize\bfseries, text=twZincInk] at (3.3,4.25) {(b) Fundamental Triangular Plaquette $\langle P_F \rangle$};
     \node[font=\scriptsize, text=twZincInk] at (3.3,-0.55) {Fundamental coupling $\beta_F$};
@@ -149,20 +149,41 @@ To measure directly how adjoint coupling shapes the $D_4$ crossover window, we i
 \label{fig:mc-crossover}
 \end{figure}
 
-Figure~\ref{fig:mc-crossover} and Table~\ref{tab:mc-peaks} summarize the crossover measurements. Pure fundamental coupling ($\beta_A = 0$) exhibits its specific-heat peak at $\beta_F = 1.35$ with $C_V = 1.529$ and $\langle P_F \rangle = 0.517$ (matching the expected $\mathbb{Z}^4$ crossover $\beta_{\mathbb{Z}^4} \approx 2.2\text{--}2.5$ under the continuum coupling factor $2\beta_{D_4} = \beta_{\mathbb{Z}^4}$). Turning on $\beta_A = -0.3$ shifts the crossover to $\beta_F = 1.55$ ($\langle P_F \rangle = 0.489$) and cuts the specific-heat peak in half to $C_V = 0.745$ ($0.487\times$ pure fundamental), while $\beta_A = +0.3$ pulls the crossover down to $\beta_F = 1.15$ ($\langle P_F \rangle = 0.562$) and sharpens the peak to $C_V = 1.717$ ($1.123\times$). Across the crossover, the rhombus Creutz ratio $\chi(2,2)$ drops smoothly from $0.98$ ($\beta_F = 1.3, \beta_A = 0$) to $0.064$ ($\beta_F = 2.5, \beta_A = 0$), confirming rapid crossover into the weak-coupling scaling regime with no sign of a bulk phase transition along $\beta_A \le 0$.
+Figure~\ref{fig:mc-crossover} and Table~\ref{tab:mc-peaks} summarize the crossover measurements. Pure fundamental coupling ($\beta_A = 0$) exhibits its specific-heat peak at $\beta_F = 1.35$ with $C_V = 1.529$ and $\langle P_F \rangle = 0.517$, matching the expected $\mathbb{Z}^4$ crossover $\beta_{\mathbb{Z}^4} \approx 2.2\text{--}2.7$ under the continuum coupling factor $2\beta_{D_4} = \beta_{\mathbb{Z}^4}$. Turning on $\beta_A = -0.3$ shifts the crossover to $\beta_F = 1.55$ ($\langle P_F \rangle = 0.489$) and cuts the specific-heat peak in half to $C_V = 0.745$ ($0.487\times$ pure fundamental), while $\beta_A = +0.3$ pulls the crossover down to $\beta_F = 1.15$ ($\langle P_F \rangle = 0.562$) and sharpens the peak to $C_V = 1.717$ ($1.123\times$). Across the crossover, the rhombus Creutz ratio $\chi(2,2)$ drops smoothly from $0.470$ at $\beta_F = 1.35$ ($\beta_A = 0$) to $0.057$ at $\beta_F = 2.50$ ($\beta_A = 0$), confirming rapid crossover into the weak-coupling scaling regime with no sign of a bulk phase transition along $\beta_A \le 0$.
 
 \begin{table}[t]
 \centering
-\caption{Summary of the $L = 4$ $D_4$ $\SU(2)$ crossover specific-heat peak and weak-coupling Creutz ratios across $\beta_A \in \{-0.3, 0.0, +0.3\}$ (all $256$ sites, $3{,}072$ links, $8{,}192$ triangles, deterministic \texttt{ChaCha8Rng} seed).}
+\caption{Summary of the $L = 4$ $D_4$ $\SU(2)$ crossover specific-heat peak and weak-coupling Creutz ratios across $\beta_A \in \{-0.3, 0.0, +0.3\}$ on $256$ sites, $3{,}072$ links, and $8{,}192$ triangles.}
 \label{tab:mc-peaks}
 \small
 \begin{tabular}{rrrrrrr}
 \toprule
 $\beta_A$ & Peak $\beta_F$ & Peak $C_V$ & Relative $C_V$ & Peak $\langle P_F \rangle$ & $\chi(1,1)$ at $\beta_F = 2.5$ & $\chi(2,2)$ at $\beta_F = 2.5$ \\
 \midrule
-$-0.3$ & $1.55$ & $0.745$ & $0.487\times$ & $0.489$ & $0.539$ & $0.071$ \\
-$0.0$  & $1.35$ & $1.529$ & $1.000\times$ & $0.517$ & $0.408$ & $0.064$ \\
+$-0.3$ & $1.55$ & $0.745$ & $0.487\times$ & $0.489$ & $0.538$ & $0.094$ \\
+$0.0$  & $1.35$ & $1.529$ & $1.000\times$ & $0.517$ & $0.408$ & $0.057$ \\
 $+0.3$ & $1.15$ & $1.717$ & $1.123\times$ & $0.562$ & $0.319$ & $0.059$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:mc-profile} tracks the pure fundamental ($\beta_A = 0$) and smoothed negative-adjoint ($\beta_A = -0.3$) Wilson-loop and Creutz-ratio profile across the crossover window. Statistical standard errors on the fundamental plaquette remain below $9 \times 10^{-4}$ at every point.
+
+\begin{table}[t]
+\centering
+\caption{Selected $L = 4$ $D_4$ $\SU(2)$ observables across the crossover window for $\beta_A = 0.0$ and $\beta_A = -0.3$, showing smooth area-law decay of the rhombus Creutz ratios $\chi(1,1)$ and $\chi(2,2)$.}
+\label{tab:mc-profile}
+\small
+\begin{tabular}{rrrrrrrrr}
+\toprule
+$\beta_F$ & $\langle P_F \rangle_{0}$ & $C_{V,0}$ & $\chi_{0}(1,1)$ & $\chi_{0}(2,2)$ & $\langle P_F \rangle_{-0.3}$ & $C_{V,-0.3}$ & $\chi_{-0.3}(1,1)$ & $\chi_{-0.3}(2,2)$ \\
+\midrule
+$0.90$ & $0.2569$ & $0.332$ & $2.738$ & ---     & $0.2226$ & $0.176$ & $2.972$ & ---     \\
+$1.35$ & $0.5170$ & $1.529$ & $1.188$ & $0.470$ & $0.3897$ & $0.737$ & $1.781$ & $0.766$ \\
+$1.55$ & $0.6151$ & $0.488$ & $0.830$ & $0.222$ & $0.4887$ & $0.745$ & $1.305$ & $0.707$ \\
+$1.90$ & $0.6997$ & $0.550$ & $0.598$ & $0.117$ & $0.6161$ & $0.729$ & $0.826$ & $0.167$ \\
+$2.30$ & $0.7575$ & $0.618$ & $0.457$ & $0.085$ & $0.6943$ & $0.669$ & $0.607$ & $0.098$ \\
+$2.50$ & $0.7787$ & $0.603$ & $0.408$ & $0.057$ & $0.7225$ & $0.472$ & $0.538$ & $0.094$ \\
 \bottomrule
 \end{tabular}
 \end{table}

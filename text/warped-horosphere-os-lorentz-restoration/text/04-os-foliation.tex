@@ -63,56 +63,59 @@ Null-cone QCA ($O_h \times \mathbb{Z}_t$) & $0.5774$ & $+1.431 \times 10^{-2}$ &
 
 Table~\ref{tab:one-loop-bz} confirms both sides of Theorem~\ref{thm:os-vs-foliation} to machine precision. In the isotropic $W(F_4)$ Euclidean theory, both fermion and photon speed splittings vanish to floating-point roundoff ($< 3 \times 10^{-15}$). Once the temporal aspect ratio departs from unity, even with exact tree-level light-cone matching~\eqref{eq:d4-aniso-weights}, one-loop fermion self-energy and vacuum-polarization integrals renormalize unequally, producing $|\Delta c| = 1.378 \times 10^{-4}$ at $\xi = 0.70$ (violating~\eqref{eq:astro-bound} by $1.38 \times 10^{11}$) and $|\Delta c| = 5.578 \times 10^{-5}$ on the pure null-cone stencil.
 
+From a constructive lattice-field-theory perspective, this dichotomy clarifies why Euclidean path-integral discretization and real-time automaton discretization behave so differently under radiative corrections. On the isotropic $D_4$ lattice with Wilson parameter $r_W = 1$ and $W(F_4)$-symmetric triangular and rhombic plaquette weights, reflection positivity holds simultaneously across all twelve root hyperplanes~\eqref{eq:d4-root-reflect}, guaranteeing a positive transfer matrix $T_n = e^{-a H_n}$ whose low-energy spectral gap is identical in every $W(F_4)$-related direction. By contrast, any real-time Hamiltonian or split-step unitary update must single out a causal time step before computing loops, reducing the microscopic symmetry to $O_h \times \mathbb{Z}_t$ and activating the unique rank-two foliation counterterm $E_{\mathrm{fol}}$ at one loop.
+
 \begin{figure}[ht]
 \centering
-\begin{tikzpicture}[scale=0.92, font=\small]
+\begin{tikzpicture}[scale=0.90, font=\small]
   % Left panel: D_4 reflection symmetry vs O_h x Z_t foliation diagram
   \begin{scope}[xshift=0cm]
     % Draw 2D projection of D_4 root reflections (0,1) plane
-    \draw[twZincRule, thick] (0,0) rectangle (6.0,4.2);
+    \draw[twZincRule, thick] (0,0) rectangle (6.0,4.35);
     % Axes x_0 (time) and x_1 (space)
-    \draw[->, thick, twZincInk] (3.0,0.4) -- (3.0,3.8) node[above, font=\scriptsize] {$x_0$};
-    \draw[->, thick, twZincInk] (1.1,2.1) -- (4.9,2.1) node[right, font=\scriptsize] {$x_1$};
+    \draw[->, thick, twZincInk] (3.0,0.55) -- (3.0,3.95) node[above, font=\scriptsize] {$x_0$};
+    \draw[->, thick, twZincInk] (1.0,2.2) -- (5.0,2.2) node[right, font=\scriptsize] {$x_1$};
     % Diagonal reflection planes x_0 = x_1 and x_0 = -x_1 (W(D_4) swaps 0 <-> 1)
-    \draw[very thick, dashed, twViolet] (1.5,0.6) -- (4.5,3.6);
-    \draw[very thick, dashed, twViolet] (1.5,3.6) -- (4.5,0.6);
+    \draw[very thick, dashed, twViolet] (1.5,0.7) -- (4.5,3.7);
+    \draw[very thick, dashed, twViolet] (1.5,3.7) -- (4.5,0.7);
     % 8 projected D_4 roots
-    \foreach \rx/\ry in {4.2/3.3, 4.2/0.9, 1.8/3.3, 1.8/0.9, 4.2/2.1, 1.8/2.1, 3.0/3.3, 3.0/0.9} {
+    \foreach \rx/\ry in {4.2/3.4, 4.2/1.0, 1.8/3.4, 1.8/1.0, 4.2/2.2, 1.8/2.2, 3.0/3.4, 3.0/1.0} {
       \fill[twEmerald] (\rx,\ry) circle (2.3pt);
     }
     % Swap arc showing s_{e0-e1}
-    \draw[<->, very thick, twBlue] (3.0,3.0) arc[start angle=90, end angle=0, radius=0.9];
-    \node[above right, font=\scriptsize, twBlue] at (3.62,2.80) {$s_{e_0 - e_1}$};
-    \node[below, font=\scriptsize, twViolet] at (3.0,0.45) {$W(D_4)$ swaps $0 \leftrightarrow 1$: $Z_{11} = Z_{00}$};
-    \node[above, font=\footnotesize\bfseries, twZincInk] at (3.0,4.3) {(a) Twelve-Hyperplane $D_4$ Reflection Closure};
+    \draw[<->, very thick, twBlue] (3.0,3.05) arc[start angle=90, end angle=0, radius=0.85];
+    \node[right, font=\scriptsize, twBlue, fill=white, inner sep=1pt] at (3.92,2.80) {$s_{e_0 - e_1}$};
+    \node[below, font=\scriptsize, twViolet] at (3.0,0.48) {$W(D_4)$ swaps $0 \leftrightarrow 1$: $Z_{11} = Z_{00}$};
+    \node[above, font=\footnotesize\bfseries, twZincInk] at (3.0,4.55) {(a) Twelve-Hyperplane $D_4$ Reflection Closure};
   \end{scope}
 
   % Right panel: Live 1-loop splitting comparison (log10 |delta c|)
   \begin{scope}[xshift=8.2cm]
-    \draw[->, thick, twZincInk] (0,0) -- (6.3,0);
-    \draw[->, thick, twZincInk] (0,0) -- (0,4.4) node[above, font=\footnotesize] {$\log_{10}|\Delta c|$};
+    \draw[->, thick, twZincInk] (0,0) -- (6.2,0);
+    \draw[->, thick, twZincInk] (0,0) -- (0,4.45);
+    \node[rotate=90, anchor=south, font=\scriptsize, twZincInk] at (-0.72,2.2) {$\log_{10}|\Delta c|$};
     % Y-axis: -18 at y=0.2, -15 at y=1.0, -12 at y=1.8, -9 at y=2.6, -6 at y=3.4, -3 at y=4.2
     \foreach \val/\ypos in {-18/0.2, -15/1.0, -12/1.8, -9/2.6, -6/3.4, -3/4.2} {
       \draw[twZincRule] (0,\ypos) -- (6.0,\ypos);
       \draw[twZincInk] (-0.08,\ypos) -- (0.08,\ypos);
       \node[left, font=\scriptsize, twZinc] at (-0.1,\ypos) {$\val$};
     }
-    % Astro bound -15 -> y = 1.0
-    \draw[dashed, very thick, twPink] (0,1.0) -- (6.0,1.0);
-    \node[above right, font=\scriptsize\bfseries, twPink] at (0.15,1.03) {Astro bound $10^{-15}$};
     % Bar 1: W(F_4) OS xi=1 -> 1.75e-17 -> log10 = -16.76 -> y = 0.2 + (1.24/3)*0.8 = 0.53
     \fill[twEmerald] (0.6,0.2) rectangle (1.6,0.53);
-    \node[above, font=\scriptsize, twEmerald] at (1.1,0.56) {$1.8\times 10^{-17}$};
-    \node[below, font=\scriptsize, twZincInk] at (1.1,0.0) {$W(F_4)$ OS};
+    \node[above, font=\scriptsize, twEmerald] at (1.1,0.55) {$1.8\times 10^{-17}$};
+    \node[below, font=\scriptsize, twZincInk] at (1.1,-0.04) {$W(F_4)$ OS};
     % Bar 2: Null-cone xi=1/sqrt(3) -> 5.58e-5 -> log10 = -4.25 -> y = 3.87
     \fill[twBlue] (2.5,0.2) rectangle (3.5,3.87);
     \node[above, font=\scriptsize, twBlue] at (3.0,3.90) {$5.6\times 10^{-5}$};
-    \node[below, font=\scriptsize, twZincInk] at (3.0,0.0) {Null-cone};
+    \node[below, font=\scriptsize, twZincInk] at (3.0,-0.04) {Null-cone};
     % Bar 3: Fixed O_h xi=0.70 -> 1.38e-4 -> log10 = -3.86 -> y = 3.97
     \fill[twPink] (4.4,0.2) rectangle (5.4,3.97);
     \node[above, font=\scriptsize, twPink] at (4.9,4.00) {$1.4\times 10^{-4}$};
-    \node[below, font=\scriptsize, twZincInk] at (4.9,0.0) {$O_h$ ($\xi{=}0.7$)};
-    \node[above, font=\footnotesize\bfseries, twZincInk] at (3.1,4.3) {(b) Live $12^4$ 1-Loop Speed Splitting};
+    \node[below, font=\scriptsize, twZincInk] at (4.9,-0.04) {$O_h$ ($\xi{=}0.7$)};
+    % Astro bound -15 -> y = 1.0 (drawn cleanly on top with crisp label in open space)
+    \draw[dashed, very thick, twPink] (0,1.0) -- (6.0,1.0);
+    \node[above, font=\scriptsize\bfseries, twPink, fill=white, inner sep=1pt] at (1.15,1.12) {$10^{-15}$ bound};
+    \node[above, font=\footnotesize\bfseries, twZincInk] at (3.0,4.55) {(b) Live $12^4$ 1-Loop Speed Splitting};
   \end{scope}
 \end{tikzpicture}
 \caption{Euclidean reflection symmetry versus fixed-foliation radiative breaking on $D_4$. (a) The twelve root reflections $s_a$ include the diagonal hyperplanes $e_0 \pm e_j$ that exchange temporal and spatial axes, enforcing $Z_{11} = Z_{00}$ to all loop orders. (b) Live $12^4$ Brillouin-zone one-loop relative speed splitting $|\Delta c|$ at $\alpha_{\mathrm{EM}}$: isotropic $W(F_4)$ stays at floating-point zero ($1.75 \times 10^{-17}$), whereas both fixed-foliation $O_h \times \mathbb{Z}_t$ cases exceed the $10^{-15}$ bound by over ten orders of magnitude.}

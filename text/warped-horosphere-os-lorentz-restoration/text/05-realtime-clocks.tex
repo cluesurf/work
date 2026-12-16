@@ -28,7 +28,7 @@ Let $C_T(\theta) = \frac{1}{T} \sum_{t=0}^{T-1} e^{i t \theta}$ be the $T$-step 
 At $\delta k = 0$, $2\sqrt{0 + V_1^2} = 2|V_1|$. Summing the finite geometric series gives $(e^{i\theta} - 1)\sum_{t=0}^{T-1} e^{i t \theta} = e^{i T \theta} - 1$. Taking squared moduli yields $|e^{i\theta} - 1|^2 = 2(1 - \cos\theta)$ and $|e^{i T \theta} - 1|^2 = 2(1 - \cos(T\theta)) \le 4$, establishing~\eqref{eq:cesaro-general}. Using $\cos(\arctan 2) = 1/\sqrt{5} < 1/2$ yields $1 - \cos\theta_* > 1/2$, whence~\eqref{eq:hurwitz-bound}. Expanding $\mathbb{E}[(N^{-1}\sum_t X_t)^2]$ kills all off-diagonal terms $t \ne s$ and leaves $N \sigma^2 / N^2 = \sigma^2 / N$, which exceeds $4 / N^2$ whenever $\sigma^2 N > 4$.
 \end{proof}
 
-We audit all four real-time schedules directly using the live one-loop radiative anisotropy amplitude $\epsilon_{\mathrm{rad}} = 1.378 \times 10^{-4}$ obtained from our $12^4$ Brillouin-zone calculation at $\xi = 0.70$. For periodic $12$-step $A_4$ and $24$-step $2T$ clocks, we verify exact zero tree-level $\Sym^2_0$ averages (`0.0` to machine precision) and construct the exact $P$-step time-ordered $\SU(2)$ Floquet monodromy matrix
+We audit all four real-time schedules directly using the live one-loop radiative anisotropy amplitude $\epsilon_{\mathrm{rad}} = 1.378 \times 10^{-4}$ obtained from our $12^4$ Brillouin-zone calculation at $\xi = 0.70$. For periodic $12$-step $A_4$ and $24$-step $2T$ clocks, we verify exact zero tree-level $\Sym^2_0$ averages ($0$ to machine precision) and construct the exact $P$-step time-ordered $\SU(2)$ Floquet monodromy matrix
 \begin{equation}
   U_F(k) = \prod_{t=0}^{P-1} \exp\!\left(-i \left[k\,\sigma_z + \epsilon_{\mathrm{rad}}\cos\!\left(\frac{2\pi t}{P}\right)\sigma_x\right]\right)
   \label{eq:floquet-mono}
@@ -67,11 +67,13 @@ The data in Table~\ref{tab:realtime-clocks} reveal three sharp operational lesso
 
 \begin{figure}[ht]
 \centering
-\begin{tikzpicture}[scale=0.92, font=\small]
+\begin{tikzpicture}[scale=0.90, font=\small]
   % Left panel: Real-time clock schedule residuals vs log10(N)
   \begin{scope}[xshift=0cm]
-    \draw[->, thick, twZincInk] (0,0) -- (6.3,0) node[right, font=\footnotesize] {$\log_{10} N$};
-    \draw[->, thick, twZincInk] (0,0) -- (0,4.6) node[above, font=\footnotesize] {$\log_{10}(\text{residual})$};
+    \draw[->, thick, twZincInk] (0,0) -- (6.2,0);
+    \draw[->, thick, twZincInk] (0,0) -- (0,4.55);
+    \node[below, font=\scriptsize, twZincInk] at (3.0,-0.48) {Horizon steps $N$};
+    \node[rotate=90, anchor=south, font=\scriptsize, twZincInk] at (-0.75,2.25) {$\log_{10}(\text{residual})$};
     % Y-axis: -3 at y=4.2, -5 at y=3.2, -7 at y=2.2, -9 at y=1.2, -11 at y=0.2
     \foreach \val/\ypos in {-3/4.2, -5/3.2, -7/2.2, -9/1.2, -11/0.2} {
       \draw[twZincRule] (0,\ypos) -- (6.0,\ypos);
@@ -87,25 +89,23 @@ The data in Table~\ref{tab:realtime-clocks} reveal three sharp operational lesso
     \draw[very thick, twPink] (0.35,3.77) -- (5.51,3.77);
     \node[above, font=\scriptsize, twPink] at (2.8,3.82) {Fixed $O_h$ ($1.38 \times 10^{-4}$)};
     % Poisson RMS:
-    % N=16 (1.204->0.35, -4.85->3.28), N=64 (1.806->1.38, -5.16->3.12), N=256 (2.408->2.41, -5.40->3.00),
-    % N=1024 (3.010->3.45, -5.73->2.84), N=4096 (3.612->4.48, -5.95->2.73), N=16384 (4.214->5.51, -6.28->2.56)
     \draw[very thick, twBlue] (0.35,3.28) -- (1.38,3.12) -- (2.41,3.00) -- (3.45,2.84) -- (4.48,2.73) -- (5.51,2.56);
-    \node[above right, font=\scriptsize, twBlue] at (2.7,3.03) {Poisson RMS ($N^{-1/2}$)};
+    \node[above right, font=\scriptsize, twBlue] at (2.6,3.02) {Poisson RMS ($N^{-1/2}$)};
     % Hurwitz Lean ceiling: 2*eps/N:
-    % N=16 (-4.76->3.32), N=64 (-5.37->3.02), N=256 (-5.97->2.72), N=1024 (-6.57->2.42), N=4096 (-7.17->2.11), N=16384 (-7.77->1.81)
     \draw[dashed, thick, twViolet] (0.35,3.32) -- (5.51,1.81);
-    \node[above right, font=\scriptsize, twViolet] at (3.6,2.10) {Lean $2\epsilon/N$};
+    \node[above right, font=\scriptsize, twViolet] at (3.95,2.22) {Lean $2\epsilon/N$};
     % Hurwitz actual:
-    % N=16 (-5.06->3.17), N=64 (-5.50->2.95), N=256 (-6.46->2.47), N=1024 (-6.60->2.40), N=4096 (-7.34->2.03), N=16384 (-9.60->0.90)
     \draw[very thick, twEmerald] (0.35,3.17) -- (1.38,2.95) -- (2.41,2.47) -- (3.45,2.40) -- (4.48,2.03) -- (5.51,0.90);
-    \node[below left, font=\scriptsize, twEmerald] at (5.1,1.30) {Hurwitz $\arctan(2)$};
-    \node[above, font=\footnotesize\bfseries, twZincInk] at (3.1,4.65) {(a) Real-Time Clock Horizon Scaling};
+    \node[below left, font=\scriptsize, twEmerald] at (4.75,1.40) {Hurwitz $\arctan(2)$};
+    \node[above, font=\footnotesize\bfseries, twZincInk] at (3.0,4.72) {(a) Real-Time Clock Horizon Scaling};
   \end{scope}
 
   % Right panel: SU(3) Banks-Zaks anomalous dimension phase diagram vs N_f
-  \begin{scope}[xshift=8.5cm]
-    \draw[->, thick, twZincInk] (0,0) -- (6.3,0) node[right, font=\footnotesize] {$N_f$ ($\SU(3)$)};
-    \draw[->, thick, twZincInk] (0,0) -- (0,4.6) node[above, font=\footnotesize] {$\gamma_{\mathrm{LV}}^{(1)}$};
+  \begin{scope}[xshift=8.2cm]
+    \draw[->, thick, twZincInk] (0,0) -- (6.2,0);
+    \draw[->, thick, twZincInk] (0,0) -- (0,4.55);
+    \node[below, font=\scriptsize, twZincInk] at (3.0,-0.48) {Flavors $N_f$ in $\SU(3)$};
+    \node[rotate=90, anchor=south, font=\scriptsize, twZincInk] at (-0.65,2.25) {$\gamma_{\mathrm{LV}}^{(1)}$};
     % Y-axis: 0 to 4.0 (scale: y = gamma * 1.0 + 0.2)
     \foreach \val/\ypos in {0/0.2, 1/1.2, 2/2.2, 3/3.2, 4/4.2} {
       \draw[twZincRule] (0,\ypos) -- (6.0,\ypos);
@@ -119,10 +119,10 @@ The data in Table~\ref{tab:realtime-clocks} reveal three sharp operational lesso
     }
     % Shaded strong-coupling region N_f <= 13 (x <= 3.00)
     \fill[twViolet!10] (0.0,0.2) rectangle (3.00,4.2);
-    \node[above, font=\scriptsize, twViolet] at (1.5,3.85) {Strong coupling ($\tilde{\lambda}_* \ge 0.11$)};
+    \node[above, font=\scriptsize, twViolet] at (1.72,3.88) {Strong ($\tilde{\lambda}_* \ge 0.11$)};
     % Critical threshold gamma = 15/17 = 0.882 -> y = 1.082
     \draw[dashed, very thick, twPink] (0,1.082) -- (6.0,1.082);
-    \node[above right, font=\scriptsize\bfseries, twPink] at (3.25,1.12) {$\gamma_{\mathrm{crit}} = 15/17$};
+    \node[above right, font=\scriptsize\bfseries, twPink] at (3.65,1.14) {$\gamma_{\mathrm{crit}} = 15/17$};
     % Points: Nf=10 (3.59->3.79), Nf=11 (2.14->2.34), Nf=12 (1.39->1.59), Nf=13 (0.91->1.11), Nf=14 (0.57->0.77), Nf=15 (0.31->0.51), Nf=16 (0.09->0.29)
     \draw[very thick, twBlue] (0.43,3.79) -- (1.29,2.34) -- (2.14,1.59) -- (3.00,1.11) -- (3.86,0.77) -- (4.71,0.51) -- (5.57,0.29);
     \foreach \xpos/\ypos in {0.43/3.79, 1.29/2.34, 2.14/1.59, 3.00/1.11} {
@@ -131,10 +131,10 @@ The data in Table~\ref{tab:realtime-clocks} reveal three sharp operational lesso
     \foreach \xpos/\ypos in {3.86/0.77, 4.71/0.51, 5.57/0.29} {
       \fill[twPink] (\xpos,\ypos) circle (2.2pt);
     }
-    \node[right, font=\scriptsize, twEmerald] at (2.25,1.72) {$N_f{=}12$};
-    \node[above right, font=\scriptsize, twEmerald] at (3.02,1.16) {$N_f{=}13$};
-    \node[below, font=\scriptsize, twPink] at (4.5,0.45) {Fails $10^{-15}$};
-    \node[above, font=\footnotesize\bfseries, twZincInk] at (3.1,4.65) {(b) $\SU(3)$ Banks-Zaks Phase Boundary};
+    \node[above right, font=\scriptsize, twEmerald] at (2.18,1.64) {$N_f{=}12$};
+    \node[below left, font=\scriptsize, twEmerald] at (2.92,1.00) {$N_f{=}13$};
+    \node[above right, font=\scriptsize, twPink] at (4.15,0.62) {Fails $10^{-15}$};
+    \node[above, font=\footnotesize\bfseries, twZincInk] at (3.0,4.72) {(b) $\SU(3)$ Banks-Zaks Phase Boundary};
   \end{scope}
 \end{tikzpicture}
 \caption{Real-time orientation schedules and the strong-coupling conformal phase boundary. (a) Comparison of horizon residuals at $\epsilon_{\mathrm{rad}} = 1.378 \times 10^{-4}$: fixed $O_h$ stays constant, deterministic Poisson sprinkling decays as $N^{-1/2}$, and Hurwitz-irrational $\arctan(2)$ stays below the exact $2\epsilon/N$ ceiling. (b) Two-loop $\SU(3)$ Banks-Zaks fixed-point anomalous dimension $\gamma_{\mathrm{LV}}^{(1)}(N_f)$: perturbative edge flavors $N_f \in \{14, 15, 16\}$ fail $\gamma_{\mathrm{crit}} = 15/17$, while crossing into the clearing region at $N_f \le 13$ coincides with $\tilde{\lambda}_* \ge 0.11$.}

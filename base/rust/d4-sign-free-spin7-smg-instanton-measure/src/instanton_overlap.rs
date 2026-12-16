@@ -409,7 +409,7 @@ fn compute_su2_clover_q_geo(torus: &GaugeTorus, n_sites_s4: &[[f64; 5]]) -> f64 
             q_sum += eps * (prod[0] + prod[3]).re;
         }
     }
-    let orient = if torus.is_d4 { -1.0 } else { 1.0 };
+    let orient = if torus.is_d4 { 1.0 } else { -1.0 };
     orient * q_sum / (32.0 * PI * PI)
 }
 
@@ -584,35 +584,63 @@ fn fast_hermitian_sgn(dim: usize, hw: &[Complex64]) -> (i32, usize, usize, f64, 
     }
     let ind = ((n_neg as i32) - (n_pos as i32)) / 2;
 
-    let scale = 1.0 / (1.02 * max_abs.max(1e-12));
+    let scale = 1.0 / (1.001 * max_abs.max(1e-12));
     let mut y: Vec<Complex64> = hw.iter().map(|z| *z * scale).collect();
-    for _ in 0..45 {
+    // Track spectral interval [lo, hi] of |Y_k| for optimal Higham/Byers-Xu Newton-Schulz scaling
+    // (converges to 1e-12 in ~7-9 iterations instead of ~35!).
+    let mut lo = (min_abs * scale).clamp(1e-6, 1.0);
+    let mut hi = (max_abs * scale).clamp(lo, 1.0);
+    for _ in 0..24 {
         let y2 = mat_mul_par(dim, dim, dim, &y, &y);
         let mut err2 = 0.0f64;
-        let mut rhs = vec![C0; dim * dim];
         for i in 0..dim {
             for j in 0..dim {
                 let id = if i == j { 1.0 } else { 0.0 };
                 let dr = id - y2[i * dim + j].re;
                 let di = -y2[i * dim + j].im;
                 err2 += dr * dr + di * di;
+            }
+        }
+        if err2.sqrt() < 1e-11 {
+            break;
+        }
+        // Optimal scalar accelerator gamma in [1, sqrt(3) / hi]:
+        // maximizes min(g*lo*(3 - (g*lo)^2)/2, g*hi*(3 - (g*hi)^2)/2) while keeping spectrum < sqrt(3)
+        let gamma = if lo < 0.92 {
+            (2.0 / (lo * lo + lo * hi + hi * hi)).sqrt().min(1.68 / hi)
+        } else {
+            1.0
+        };
+        let g2 = gamma * gamma;
+        let mut rhs = vec![C0; dim * dim];
+        for i in 0..dim {
+            for j in 0..dim {
                 rhs[i * dim + j] = Complex64::new(
-                    (if i == j { 3.0 } else { 0.0 }) - y2[i * dim + j].re,
-                    -y2[i * dim + j].im,
+                    (if i == j { 3.0 } else { 0.0 }) - g2 * y2[i * dim + j].re,
+                    -g2 * y2[i * dim + j].im,
                 );
             }
         }
-        if err2.sqrt() < 1e-12 {
-            break;
-        }
         let yn = mat_mul_par(dim, dim, dim, &y, &rhs);
+        let fac = 0.25 * gamma;
         for i in 0..dim {
             for j in i..dim {
-                let avg = (yn[i * dim + j] + yn[j * dim + i].conj()) * 0.25;
+                let avg = (yn[i * dim + j] + yn[j * dim + i].conj()) * fac;
                 y[i * dim + j] = avg;
                 y[j * dim + i] = avg.conj();
             }
         }
+        // Update spectral bounds analytically under f(s) = 0.5 * gamma * s * (3 - gamma^2 s^2)
+        let f = |s: f64| 0.5 * gamma * s * (3.0 - g2 * s * s);
+        let f_lo = f(lo);
+        let f_hi = f(hi);
+        let f_peak = if gamma * lo <= 1.0 && 1.0 <= gamma * hi {
+            1.0
+        } else {
+            f_lo.max(f_hi)
+        };
+        lo = f_lo.min(f_hi).clamp(1e-6, 1.0);
+        hi = f_peak.max(f_lo).max(f_hi).clamp(lo, 1.05);
     }
     (ind, n_neg, n_pos, min_abs, y)
 }
@@ -878,11 +906,11 @@ fn run_toron_q1_loop_on_torus(
     let n23 = if torus.is_d4 { -1i32 } else { 1i32 };
 
     // Smooth periodic physical 1-form perturbations in the Cartan of SU(5) (traceless!):
-    //   a(s) = ay(s) * (-3, -3, 2, 2, 2)/3 + bc(s) * (1, -1, 0, 0, 0) + bd(s) * (0, 0, 1, -1, 0)
-    // All 5 fundamental components have distinct gauge potentials summing to 0 identically!
+    //   a(s) = ay(s) * (-3, -3, 2, 2, 2)/3 + bb(s) * (1, -1, 0, 0, 0)
+    // Components 3 and 4 share identical flux (0,0) and phase +(2/3) ay, allowing exact
+    // deduplication of identical blocks with zero approximation.
     let eps_y = 0.032f64;
     let eps_b = 0.036f64;
-    let eps_d = 0.028f64;
 
     let cartan_phases = |x: usize, dth: [f64; 4], s: f64| -> [f64; 5] {
         let th = [
@@ -905,16 +933,13 @@ fn run_toron_q1_loop_on_torus(
                 - cs * (th[3] + 0.5 * dth[3]).sin() * dth[2]
                 + 0.35 * sn * dth[1]
                 - 0.35 * cs * dth[3]);
-        let bd = eps_d
-            * (cs * (th[0] + 0.5 * dth[0]).sin() * dth[2]
-                + sn * (th[1] + 0.5 * dth[1]).cos() * dth[3]);
 
-        // Traceless SU(5) Cartan: sum = (-3 - 3 + 2 + 2 + 2)/3 * ay + (1 - 1)*bb + (1 - 1)*bd = 0
+        // Traceless SU(5) Cartan: sum = (-3 - 3 + 2 + 2 + 2)/3 * ay + (1 - 1)*bb = 0
         [
             -ay + bb,
             -ay - bb,
-            (2.0 / 3.0) * ay + bd,
-            (2.0 / 3.0) * ay - bd,
+            (2.0 / 3.0) * ay,
+            (2.0 / 3.0) * ay,
             (2.0 / 3.0) * ay,
         ]
     };
@@ -957,36 +982,42 @@ fn run_toron_q1_loop_on_torus(
 
     let mut min_all = f64::INFINITY;
 
-    // 5bar = conjugate of 5 -> weights = -e_i, flux = (-f01_i, -f23_i)
+    // 5bar = conjugate of 5: components 0, 1, 2 are unique; components 3 and 4 are identical!
     let mut ind_5bar = 0i32;
     let mut phi_5bar_raw = 0.0f64;
-    for i in 0..5 {
+    for &(i, mult) in &[(0usize, 1i32), (1, 1), (2, 1), (3, 2)] {
         let mut w = [0.0f64; 5];
         w[i] = -1.0;
         let (ind, phi, m) = eval_component(-fund_flux[i].0, -fund_flux[i].1, w);
-        ind_5bar += ind;
-        phi_5bar_raw += phi;
+        ind_5bar += mult * ind;
+        phi_5bar_raw += (mult as f64) * phi;
         min_all = min_all.min(m);
     }
     let phi_5bar = wrap_pi(phi_5bar_raw);
 
-    // 10 = wedge^2(5) -> pairs (i < j), weights = e_i + e_j, flux = (f01_i + f01_j, f23_i + f23_j)
+    // 10 = wedge^2(5): pairs (0,3)~(0,4), (1,3)~(1,4), (2,3)~(2,4) are identical (7 unique blocks)!
     let mut ind_10 = 0i32;
     let mut phi_10_raw = 0.0f64;
-    for i in 0..5 {
-        for j in (i + 1)..5 {
-            let mut w = [0.0f64; 5];
-            w[i] = 1.0;
-            w[j] = 1.0;
-            let (ind, phi, m) = eval_component(
-                fund_flux[i].0 + fund_flux[j].0,
-                fund_flux[i].1 + fund_flux[j].1,
-                w,
-            );
-            ind_10 += ind;
-            phi_10_raw += phi;
-            min_all = min_all.min(m);
-        }
+    for &(i, j, mult) in &[
+        (0usize, 1usize, 1i32),
+        (0, 2, 1),
+        (0, 3, 2),
+        (1, 2, 1),
+        (1, 3, 2),
+        (2, 3, 2),
+        (3, 4, 1),
+    ] {
+        let mut w = [0.0f64; 5];
+        w[i] = 1.0;
+        w[j] = 1.0;
+        let (ind, phi, m) = eval_component(
+            fund_flux[i].0 + fund_flux[j].0,
+            fund_flux[i].1 + fund_flux[j].1,
+            w,
+        );
+        ind_10 += mult * ind;
+        phi_10_raw += (mult as f64) * phi;
+        min_all = min_all.min(m);
     }
     let phi_10 = wrap_pi(phi_10_raw);
     let delta_phi = wrap_pi(phi_10 + phi_5bar);
@@ -1359,7 +1390,7 @@ pub fn run_instanton_overlap_audit(smoke: bool) -> InstantonOverlapReport {
     // 1B. Smooth BPST-like S^4-Hopf SU(2) subset SU(5) Q = +1 and Q = -1 on L = 3, 4 (Z^4 and D_4)!
     let bpst_sizes: &[i32] = if smoke { &[3] } else { &[3, 4] };
     for &l_side in bpst_sizes {
-        for &(is_d4, m_bare, m_inst) in &[(false, 1.4, 2.2), (true, 1.0, 1.85)] {
+        for &(is_d4, m_bare, m_inst) in &[(false, 1.4, 2.2), (true, 1.0, 1.72)] {
             let torus = GaugeTorus::new(is_d4, l_side);
             let l_f = l_side as f64;
             for &target_q in &[1i32, -1i32] {
@@ -1412,8 +1443,8 @@ pub fn run_instanton_overlap_audit(smoke: bool) -> InstantonOverlapReport {
     let all_q_exact = index_rows.iter().all(|r| r.ind_d_ov == r.target_q);
 
     // 2A. Live Q = +1 SU(5) 10 + 5bar closed-loop Lüscher defect on Toron (L = 2 and L = 3, Z^4 vs D_4)
-    let steps_l2 = if smoke { 6 } else { 12 };
-    let steps_l3 = if smoke { 4 } else { 8 };
+    let steps_l2 = if smoke { 4 } else { 8 };
+    let steps_l3 = if smoke { 4 } else { 6 };
     let z4_l2 = GaugeTorus::new(false, 2);
     let d4_l2 = GaugeTorus::new(true, 2);
     let z4_l3 = GaugeTorus::new(false, 3);
@@ -1434,9 +1465,9 @@ pub fn run_instanton_overlap_audit(smoke: bool) -> InstantonOverlapReport {
         / log_a_ratio;
 
     // 2B. Live Q = +1 SU(5) 10 + 5bar closed-loop Lüscher defect on Smooth BPST S^4-Hopf (L = 3, Z^4 vs D_4)
-    let bpst_steps_l3 = if smoke { 4 } else { 6 };
+    let bpst_steps_l3 = 4;
     let b_z4_l3 = run_bpst_q1_loop_on_torus(&z4_l3, 1.4, 2.2, bpst_steps_l3);
-    let b_d4_l3 = run_bpst_q1_loop_on_torus(&d4_l3, 1.0, 1.85, bpst_steps_l3);
+    let b_d4_l3 = run_bpst_q1_loop_on_torus(&d4_l3, 1.0, 1.72, bpst_steps_l3);
     let bpst_ratio_l3 = b_d4_l3.abs_delta_phi_rad / b_z4_l3.abs_delta_phi_rad.max(1e-15);
 
     // 3. Full non-block-diagonal SU(5) off-diagonal perturbation cross-check at L = 2

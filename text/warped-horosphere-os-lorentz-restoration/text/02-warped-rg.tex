@@ -137,11 +137,13 @@ $1.00$  & UV-localized (floor)  & $8.284 \times 10^{-1}$  & $1.000 \times 10^{0}
 
 \begin{figure}[ht]
 \centering
-\begin{tikzpicture}[scale=0.92, font=\small]
+\begin{tikzpicture}[scale=0.90, font=\small]
   % Left panel: Power-law RG vs Flat logarithmic wall
   \begin{scope}[xshift=0cm]
-    \draw[->, thick, twZincInk] (0,0) -- (6.3,0) node[right, font=\footnotesize] {$\log_{10}(M_{\mathrm{Pl}}/\mu)$};
-    \draw[->, thick, twZincInk] (0,0) -- (0,4.6) node[above, font=\footnotesize] {$\log_{10}|\delta c(\mu)|$};
+    \draw[->, thick, twZincInk] (0,0) -- (6.2,0);
+    \draw[->, thick, twZincInk] (0,0) -- (0,4.55);
+    \node[below, font=\scriptsize, twZincInk] at (3.0,-0.48) {$\log_{10}(M_{\mathrm{Pl}}/\mu)$};
+    \node[rotate=90, anchor=south, font=\scriptsize, twZincInk] at (-0.72,2.25) {$\log_{10}|\delta c(\mu)|$};
     % Y-axis ticks: 0 at y=4.2, -5 at y=3.2, -10 at y=2.2, -15 at y=1.2, -20 at y=0.2
     \foreach \val/\ypos in {0/4.2, -5/3.2, -10/2.2, -15/1.2, -20/0.2} {
       \draw[twZincRule] (0,\ypos) -- (6.0,\ypos);
@@ -155,29 +157,31 @@ $1.00$  & UV-localized (floor)  & $8.284 \times 10^{-1}$  & $1.000 \times 10^{0}
     }
     % Astrophysical bound line y = 1.2 (-15)
     \draw[dashed, very thick, twPink] (0,1.2) -- (6.0,1.2);
-    \node[above right, font=\scriptsize\bfseries, twPink] at (0.15,1.22) {Astro bound $10^{-15}$};
+    \node[above right, font=\scriptsize\bfseries, twPink] at (0.12,1.23) {Astro bound $10^{-15}$};
     % Flat QED wall: (0, 4.2) -> (5.67, 4.08)
     \draw[very thick, twZinc] (0,4.2) -- (5.67,4.08);
-    \node[above, font=\scriptsize, twZinc] at (4.5,4.15) {Flat QED ($0.253$)};
+    \node[above, font=\scriptsize, twZinc] at (4.4,4.16) {Flat QED ($0.253$)};
     % Flat QCD wall: (0, 4.2) -> (5.67, 3.88)
     \draw[very thick, twPink] (0,4.2) -- (5.67,3.88);
     \node[below, font=\scriptsize, twPink] at (4.3,3.82) {Flat QCD ($0.025$)};
     % Warped gamma = 0.50: dec 17 -> -8.5 -> y = 4.2 - 8.5*0.2 = 2.50
     \draw[very thick, twBlue] (0,4.2) -- (5.67,2.50);
-    \node[right, font=\scriptsize, twBlue] at (5.68,2.50) {$\gamma{=}0.5$};
+    \node[above right, font=\scriptsize, twBlue] at (4.45,2.88) {$\gamma{=}0.5$};
     % Warped gamma = 15/17: dec 17 -> -15 -> y = 1.20
     \draw[very thick, twViolet] (0,4.2) -- (5.67,1.20);
-    \node[right, font=\scriptsize, twViolet] at (5.68,1.30) {$\gamma{=}15/17$};
+    \node[above right, font=\scriptsize, twViolet] at (4.05,1.86) {$\gamma{=}15/17$};
     % Warped gamma = 1.20: dec 17 -> -20.4 -> y = 0.12
     \draw[very thick, twEmerald] (0,4.2) -- (5.67,0.12);
-    \node[right, font=\scriptsize, twEmerald] at (5.68,0.22) {$\gamma{=}1.2$};
-    \node[above, font=\footnotesize\bfseries, twZincInk] at (3.1,4.65) {(a) Warped Power-Law vs. Flat Log Wall};
+    \node[above right, font=\scriptsize, twEmerald] at (4.45,0.58) {$\gamma{=}1.2$};
+    \node[above, font=\footnotesize\bfseries, twZincInk] at (3.0,4.72) {(a) Warped Power-Law vs. Flat Log Wall};
   \end{scope}
 
   % Right panel: Horosphere UV-brane overlap vs bulk depth D
-  \begin{scope}[xshift=8.5cm]
-    \draw[->, thick, twZincInk] (0,0) -- (6.3,0) node[right, font=\footnotesize] {Depth $D$};
-    \draw[->, thick, twZincInk] (0,0) -- (0,4.6) node[above, font=\footnotesize] {$\log_{10} w_{\mathrm{UV}}(c, D)$};
+  \begin{scope}[xshift=8.2cm]
+    \draw[->, thick, twZincInk] (0,0) -- (6.2,0);
+    \draw[->, thick, twZincInk] (0,0) -- (0,4.55);
+    \node[below, font=\scriptsize, twZincInk] at (3.0,-0.48) {Horosphere depth $D$};
+    \node[rotate=90, anchor=south, font=\scriptsize, twZincInk] at (-0.72,2.25) {$\log_{10} w_{\mathrm{UV}}(c, D)$};
     \foreach \val/\ypos in {0/4.2, -5/3.2, -10/2.2, -15/1.2, -20/0.2} {
       \draw[twZincRule] (0,\ypos) -- (6.0,\ypos);
       \draw[twZincInk] (-0.08,\ypos) -- (0.08,\ypos);
@@ -189,17 +193,17 @@ $1.00$  & UV-localized (floor)  & $8.284 \times 10^{-1}$  & $1.000 \times 10^{0}
       \node[below, font=\scriptsize, twZinc] at (\xpos,-0.1) {$\dval$};
     }
     \draw[dashed, thick, twZinc] (5.08,0.0) -- (5.08,4.35);
-    \node[above, font=\scriptsize, twZinc] at (5.08,4.33) {$D{=}22$};
+    \node[above, font=\scriptsize, twZinc] at (5.08,4.36) {$D{=}22$};
     % UV-localized c=0.75: stays at log10(0.586) = -0.232 -> y = 4.15
     \draw[very thick, twPink] (1.15,4.15) -- (2.31,4.15) -- (3.46,4.15) -- (4.62,4.15) -- (5.77,4.15);
-    \node[below, font=\scriptsize, twPink] at (3.2,4.08) {UV fermion $c{=}0.75$ ($O(1)$ floor)};
+    \node[above, font=\scriptsize, twPink] at (2.25,4.21) {UV fermion $c{=}0.75$ ($O(1)$ floor)};
     % Flat gauge c=0.50: 0.2 (-0.70 -> 4.06), 0.1 (-1.0 -> 4.00), 0.067 (-1.18 -> 3.96), 0.05 (-1.30 -> 3.94), 0.04 (-1.40 -> 3.92)
     \draw[very thick, twBlue] (1.15,4.06) -- (2.31,4.00) -- (3.46,3.96) -- (4.62,3.94) -- (5.77,3.92);
-    \node[below, font=\scriptsize, twBlue] at (3.2,3.62) {Flat gauge $c{=}1/2$ ($1/D$)};
+    \node[below, font=\scriptsize, twBlue] at (3.2,3.82) {Flat gauge $c{=}1/2$ ($1/D$)};
     % IR fermion c=0: D=5 (-3.14 -> 3.57), D=10 (-6.97 -> 2.81), D=15 (-10.80 -> 2.04), D=20 (-14.63 -> 1.27), D=22 (-16.16 -> 0.97), D=25 (-18.45 -> 0.51)
     \draw[very thick, twEmerald] (1.15,3.57) -- (2.31,2.81) -- (3.46,2.04) -- (4.62,1.27) -- (5.08,0.97) -- (5.77,0.51);
     \node[below left, font=\scriptsize, twEmerald] at (4.4,1.50) {IR mode $c{=}0$ ($\lambda^{-D}$)};
-    \node[above, font=\footnotesize\bfseries, twZincInk] at (3.1,4.65) {(b) $\{3,4,3,4\}$ Horosphere UV Overlap};
+    \node[above, font=\footnotesize\bfseries, twZincInk] at (3.0,4.72) {(b) $\{3,4,3,4\}$ Horosphere UV Overlap};
   \end{scope}
 \end{tikzpicture}
 \caption{Power-law Lorentz restoration and bulk localization on the discrete $\{3,4,3,4\}$ horosphere. (a) RG suppression of an $O(1)$ UV speed splitting over seventeen decades: flat weakly coupled QED and QCD stall above $0.025$, whereas warped CFT power laws clear $10^{-15}$ for $\gamma_{\mathrm{LV}} \ge 15/17$. (b) UV-brane defect overlap $w_{\mathrm{UV}}(c, D)$ across horosphere depth $D$: IR-localized modes ($c = 0$) decay exponentially as $\lambda^{-D}$, flat gauge modes ($c = 1/2$) decay as $1/D$, and UV-localized modes ($c = 0.75$) remain trapped at an $O(1)$ floor.}

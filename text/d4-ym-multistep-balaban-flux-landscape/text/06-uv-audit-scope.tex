@@ -2,7 +2,7 @@
 
 A recurring question in discrete four-dimensional $24$-cell and hyperbolic $\{3,4,3,4\}$ geometry is whether natural discrete invariants fix low-energy couplings and mass hierarchies with zero free parameters. Specifically, two natural geometric benchmarks merit direct numerical testing against Particle Data Group measurements~\cite{PDG2024} at $M_Z = 91.1876\,\mathrm{GeV}$ ($\alpha_{\mathrm{em}}^{-1}(M_Z) = 127.951$, $\sin^2\theta_W(M_Z) = 0.23122$, $\alpha_s(M_Z) = 0.1180$, and $v/\bar{M}_{\mathrm{Pl}} = 246.22 / (2.43536 \times 10^{18}) = 1.0110 \times 10^{-16}$): the self-dual Villain lattice coupling $\alpha_{\mathrm{sd}}^{-1} = 2$ on the self-dual $D_4$ root lattice, and the hyperbolic step-to-step warp factor of the $\{3,4,3,4\}$ ideal $24$-cell honeycomb at fixed integer depth $D_* = 13$ (or doubled depth $2D_* = 26$). We audit both hypotheses transparently without parameter fudging.
 
-\subsection{Exact $\{3,4,3,4\}$ Facet Step Multiplier and One-Loop Coupling Sensitivity}
+\subsection{Exact \texorpdfstring{$\{3,4,3,4\}$}{\{3,4,3,4\}} Facet Step Multiplier and One-Loop Coupling Sensitivity}
 
 In the Minkowski hyperboloid model $\mathbb{H}^4 \subset \mathbb{R}^{4,1}$ with inner product $\langle x, y \rangle = \sum_{\mu=0}^3 x_\mu y_\mu - x_4 y_4$, the ideal regular $24$-cell centered at $o = (0,0,0,0; 1)$ has $24$ null vertices $(\pm 1, \pm 1, 0, 0; \sqrt{2})$ and $24$ octahedral facets whose unit spacelike outward normals include $n = (\sqrt{2}, 0, 0, 0; 1)$. Because $\langle n, n \rangle = (\sqrt{2})^2 - 1^2 = 1$ and $\langle n, v \rangle = 0$ on the facet vertices, the hyperbolic inradius satisfies $\sinh r_{\mathrm{in}} = |\langle o, n \rangle| = 1$, giving $r_{\mathrm{in}} = \operatorname{arsinh}(1) = \ln(1 + \sqrt{2})$. The center-to-center geodesic distance across one octahedral facet between adjacent ideal $24$-cells is therefore $d_{\mathrm{step}} = 2 \ln(1 + \sqrt{2}) = \ln(3 + 2\sqrt{2})$, fixing the exact hyperbolic warp multiplier per cell step:
 \begin{equation}\label{eq:lambda-step}
@@ -26,20 +26,114 @@ Let $\lambda = 3 + 2\sqrt{2}$ and $\lambda^{-1} = 3 - 2\sqrt{2}$ denote the exac
 \end{enumerate}
 \end{theorem}
 
-\subsection{Two-Loop $\Spin(10)$ Running and Quantified Residual Ultraviolet Inputs}
+\begin{proof}
+Squaring $1.41421 < \sqrt{2} < 1.41422$ yields $0.17156 < 3 - 2\sqrt{2} < 0.17158$. Raising this positive rational bracket to the powers $13$, $18$, $21$, and $26$ proves~\eqref{eq:radion-13-26}--\eqref{eq:radion-21-18} directly. For part~(2), linear additivity of the one-loop renormalization group gives $\tfrac{5}{3}(a_1 + \Delta) + (a_2 + \Delta) - (\tfrac{5}{3}a_1 + a_2) = \tfrac{8}{3}\Delta$ and $(a_3 + \Delta) - a_3 = \Delta$. Substituting $\Delta = 2 - \alpha_{\mathrm{GUT}}^{-1} \le -42$ into $127.951 + \tfrac{8}{3}\Delta$ and $(0.1180)^{-1} + \Delta$ gives the stated numerical bounds.
+\end{proof}
 
-To quantify the exact gap beyond one loop, we solve the two-loop Machacek-Vaughn gauge renormalization group equations~\cite{MachacekVaughn1983} with bidirectional fourth-order Runge-Kutta integration, Standard Model top-Yukawa running ($y_t(M_Z) = 0.995$), and one-loop Weinberg-Hall $\overline{\mathrm{MS}}$ threshold matching~\cite{Weinberg1980,Hall1981} for the two Super-Kamiokande-viable left-right $G_{3221} = \Un(1)_{B-L} \times \SU(2)_L \times \SU(2)_R \times \SU(3)_C$ broken $D$-parity chains ($\mathbf{126}_H$ plus complex or real $\mathbf{10}_H$). Table~\ref{tab:uv-audit} reports both the exact two-loop unification solutions (matching PDG data to residual $< 10^{-13}$) and the exact discrepancies under bare $\alpha_{\mathrm{sd}}^{-1} = 2$ and fixed integer radion depths.
+\subsection{Two-Loop \texorpdfstring{$\Spin(10)$}{Spin(10)} Running and Quantified Residual Ultraviolet Inputs}
+
+To quantify the exact gap beyond one loop, we solve the two-loop Machacek-Vaughn gauge renormalization group equations~\cite{MachacekVaughn1983} with bidirectional fourth-order Runge-Kutta integration, Standard Model top-Yukawa running ($y_t(M_Z) = 0.995$), and one-loop Weinberg-Hall $\overline{\mathrm{MS}}$ threshold matching~\cite{Weinberg1980,Hall1981} for the two Super-Kamiokande-viable left-right $G_{3221} = \Un(1)_{B-L} \times \SU(2)_L \times \SU(2)_R \times \SU(3)_C$ broken $D$-parity chains ($\mathbf{126}_H$ plus complex or real $\mathbf{10}_H$). Figure~\ref{fig:uv-audit} and Table~\ref{tab:uv-audit} report both the exact two-loop unification solutions (matching PDG data to residual $< 10^{-13}$) and the exact discrepancies under bare $\alpha_{\mathrm{sd}}^{-1} = 2$ and fixed integer radion depths.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm]
+  % Left panel: Two-loop G_3221 unification vs bare alpha_sd^-1 = 2
+  \begin{scope}[shift={(0,0)}]
+    % x = (log10_mu - 2) * (6.4 / 17) from log10(mu) = 2 to 19
+    % y = (alpha_inv) * (3.8 / 65) from 0 to 65
+    \draw[twZincRule, line width=0.5pt] (0,0) rectangle (6.4,3.8);
+    \foreach \a/\lbl in {0/0, 15/15, 30/30, 45/45, 60/60} {
+      \pgfmathsetmacro{\yy}{\a * 3.8 / 65.0}
+      \draw[twZincRule, line width=0.35pt] (0,\yy) -- (6.4,\yy);
+      \node[left, font=\scriptsize, text=twZinc] at (-0.06,\yy) {\lbl};
+    }
+    \foreach \lm/\lbl in {2/2, 6/6, 10/10, 14/14, 18/18} {
+      \pgfmathsetmacro{\xx}{(\lm - 2) * 6.4 / 17.0}
+      \draw[twZincRule, line width=0.35pt] (\xx,0) -- (\xx,3.8);
+      \node[below, font=\scriptsize, text=twZinc] at (\xx,-0.06) {\lbl};
+    }
+    % M_I = 9.485 -> x = 2.818, M_GUT = 16.188 -> x = 5.341, M_Pl = 18.387 -> x = 6.169
+    \draw[twZinc, line width=0.6pt, dotted] (2.818,0) -- (2.818,3.8);
+    \draw[twZinc, line width=0.6pt, dotted] (5.341,0) -- (5.341,3.8);
+    \node[above, font=\scriptsize, text=twZinc] at (2.818,3.8) {$M_I$};
+    \node[above, font=\scriptsize, text=twZinc] at (5.341,3.8) {$M_{\mathrm{GUT}}$};
+
+    % Exact G_3221 (cplx 10_H):
+    % alpha1^-1: 59.02 at log10=1.96 -> 47.6 at M_I -> 45.54 at M_GUT
+    \draw[twBlue, line width=1.15pt] (0.0,3.450) -- (2.818,2.783) -- (5.341,2.662);
+    % alpha2^-1: 29.58 at M_Z -> 38.4 at M_I -> 45.54 at M_GUT
+    \draw[twViolet, line width=1.15pt] (0.0,1.729) -- (2.818,2.245) -- (5.341,2.662);
+    % alpha3^-1: 8.47 at M_Z -> 27.9 at M_I -> 45.54 at M_GUT
+    \draw[twEmerald, line width=1.15pt] (0.0,0.495) -- (2.818,1.631) -- (5.341,2.662);
+    \fill[twZincInk] (5.341,2.662) circle (2.2pt);
+
+    % Bare alpha_sd^-1 = 2 at M_GUT (y = 0.117) hitting Landau pole at log10=15.408 (x = 5.048)
+    \fill[twPink] (5.341,0.117) circle (2.2pt);
+    \draw[twPink, line width=1.15pt, dashed] (5.341,0.117) -- (5.048,0.0);
+    \draw[twPink, line width=0.9pt, <->] (5.58,0.14) -- (5.58,2.64);
+    \node[right, font=\scriptsize\bfseries, text=twPink, align=left] at (3.22,1.15) {$\Delta\alpha_{\mathrm{GUT}}^{-1}$\\$= +43.54$};
+
+    \node[font=\scriptsize\bfseries, text=twZincInk] at (3.2,4.18) {(a) $2$-Loop $G_{3221}$ vs Bare $\alpha_{\mathrm{sd}}^{-1} = 2$};
+    \node[font=\scriptsize, text=twZincInk] at (3.2,-0.52) {$\log_{10}(\mu / \mathrm{GeV})$};
+    \node[font=\scriptsize, text=twZincInk, rotate=90] at (-0.68,1.9) {$\alpha_a^{-1}(\mu)$};
+  \end{scope}
+
+  % Right panel: Radion warp ladder log10(lambda^-D) vs D
+  \begin{scope}[shift={(8.0,0)}]
+    % x = (D - 10) * (6.4 / 18) from D = 10 to 28
+    % y = (log10_val + 22) * (3.8 / 15) from -22 to -7
+    \draw[twZincRule, line width=0.5pt] (0,0) rectangle (6.4,3.8);
+    \foreach \lv/\lbl in {-22/$-22$, -19/$-19$, -16/$-16$, -13/$-13$, -10/$-10$, -7/$-7$} {
+      \pgfmathsetmacro{\yy}{(\lv + 22) * 3.8 / 15.0}
+      \draw[twZincRule, line width=0.35pt] (0,\yy) -- (6.4,\yy);
+      \node[left, font=\scriptsize, text=twZinc] at (-0.06,\yy) {\lbl};
+    }
+    \foreach \dd in {12, 15, 18, 21, 24, 27} {
+      \pgfmathsetmacro{\xx}{(\dd - 10) * 6.4 / 18.0}
+      \draw[twZincRule, line width=0.35pt] (\xx,0) -- (\xx,3.8);
+      \node[below, font=\scriptsize, text=twZinc] at (\xx,-0.06) {\dd};
+    }
+    % Horizontal reference lines:
+    % log10(v / M_Pl_red) = -15.995 -> y = 1.521
+    % log10(v / M_GUT) = -13.796 -> y = 2.078
+    \draw[twPink, line width=0.85pt, dashed] (0,1.521) -- (6.4,1.521);
+    \node[above right, font=\scriptsize, text=twPink] at (0.08,1.53) {$v/\bar{M}_{\mathrm{Pl}} = 1.01 \times 10^{-16}$};
+    \draw[twEmerald, line width=0.85pt, dashed] (0,2.078) -- (6.4,2.078);
+    \node[above right, font=\scriptsize, text=twEmerald] at (0.08,2.09) {$v/M_{\mathrm{GUT}} = 1.60 \times 10^{-14}$};
+
+    % Line log10(lambda^-D) = -0.76555 * D
+    % D=10: -7.655 -> y=3.634; D=28: -21.435 -> y=0.143
+    \draw[twBlue, line width=1.2pt] (0.0,3.634) -- (6.4,0.143);
+    % Highlight D = 13 (x=1.067, y=3.052), 18 (x=2.844, y=2.082), 21 (x=3.911, y=1.501), 26 (x=5.689, y=0.531)
+    \fill[twPink] (1.067,3.052) circle (2.2pt);
+    \node[right, font=\scriptsize, text=twPink] at (1.14,3.15) {$D_* = 13$ ($+6.0$ dex)};
+    \fill[twEmerald] (2.844,2.082) circle (2.2pt);
+    \node[above right, font=\scriptsize, text=twEmerald] at (2.92,2.14) {$D = 18$};
+    \fill[twBlue] (3.911,1.501) circle (2.2pt);
+    \node[below left, font=\scriptsize, text=twBlue] at (3.85,1.44) {$D = 21$};
+    \fill[twPink] (5.689,0.531) circle (2.2pt);
+    \node[left, font=\scriptsize, text=twPink] at (5.58,0.44) {$2D_* = 26$ ($-3.9$ dex)};
+
+    \node[font=\scriptsize\bfseries, text=twZincInk] at (3.2,4.18) {(b) Hyperbolic Radion Ladder $\lambda^{-D}$};
+    \node[font=\scriptsize, text=twZincInk] at (3.2,-0.52) {Integer $\{3,4,3,4\}$ cell depth $D$};
+    \node[font=\scriptsize, text=twZincInk, rotate=90] at (-0.78,1.9) {$\log_{10}(\lambda^{-D})$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Quantitative zero-free-knob ultraviolet audit. (a)~Exact two-loop $G_{3221}$ ($\mathbf{126}_H$, complex $\mathbf{10}_H$) gauge running unifies at $\alpha_{\mathrm{GUT}}^{-1} = 45.54$, whereas bare $D_4$ Villain self-duality ($\alpha_{\mathrm{sd}}^{-1} = 2$, rose) sits $+43.54$ units below and drives $\alpha_3^{-1}$ to a Landau pole at $10^{15.41}\,\mathrm{GeV}$. (b)~The $\{3,4,3,4\}$ step ladder $\lambda^{-D} = (3 + 2\sqrt{2})^{-D}$ misses $v/\bar{M}_{\mathrm{Pl}}$ by $+6.0$ decades at $D_* = 13$ and $-3.9$ decades at $2D_* = 26$, matching closest at $D = 21$ (for $v/\bar{M}_{\mathrm{Pl}}$) and $D = 18$ (for $v/M_{\mathrm{GUT}}$).}
+\label{fig:uv-audit}
+\end{figure}
 
 \begin{table}[t]
 \centering
 \caption{Two-loop $\Spin(10)$ $G_{3221}$ broken $D$-parity unification fits and zero-free-knob ultraviolet audit against PDG data at $M_Z$ ($\alpha_{\mathrm{em}}^{-1} = 127.951$, $\sin^2\theta_W = 0.23122$, $\alpha_s = 0.1180$, $v/\bar{M}_{\mathrm{Pl}} = 1.0110 \times 10^{-16}$, $v/M_{\mathrm{Pl}} = 2.0167 \times 10^{-17}$).}
 \label{tab:uv-audit}
-\small
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
 \begin{tabular}{lrrrrrr}
 \toprule
 \multicolumn{7}{l}{\textbf{Panel A: Two-Loop $\Spin(10)$ ($G_{3221}$, broken $D$-parity) Unification vs Bare $\alpha_{\mathrm{sd}}^{-1} = 2$}} \\
 \midrule
-Chain & $\log_{10} M_I$ & $\log_{10} M_{\mathrm{GUT}}$ & $\alpha_{\mathrm{GUT}}^{-1}$ & $\Delta\alpha_{\mathrm{GUT}}^{-1}$ from $2$ & $b_{\mathrm{UV}}^{\mathrm{req}}(\bar{M}_{\mathrm{Pl}} \to M_{\mathrm{GUT}})$ & $\log_{10}\Lambda_{\mathrm{Landau}}$ (bare $2$) \\
+Chain & $\log_{10} M_I$ & $\log_{10} M_{\mathrm{GUT}}$ & $\alpha_{\mathrm{GUT}}^{-1}$ & $\Delta\alpha_{\mathrm{GUT}}^{-1}$ & $b_{\mathrm{UV}}^{\mathrm{req}}$ & $\log_{10}\Lambda_{\mathrm{Landau}}$ \\
 \midrule
 $G_{3221}$ (complex $\mathbf{10}_H$) & $9.485$ & $16.188$ & $45.537$ & $+43.537$ & $54.03$ & $15.408$ \\
 $G_{3221}$ (real $\mathbf{10}_H$)    & $8.992$ & $16.487$ & $46.305$ & $+44.305$ & $63.65$ & $15.707$ \\
@@ -57,11 +151,11 @@ $26$ & Doubled $2 D_* = 26$       & $1.246 \times 10^{-20}$ & $0.0304$          
 \end{tabular}
 \end{table}
 
-The verdict of Table~\ref{tab:uv-audit} is stark and unambiguous. First, bare self-dual coupling $\alpha_{\mathrm{sd}}^{-1} = 2$ cannot match low-energy gauge couplings under minimal two-loop $\Spin(10)$ running: bridging from $\alpha_{\mathrm{UV}}^{-1}(\bar{M}_{\mathrm{Pl}}) = 2$ to $\alpha_{\mathrm{GUT}}^{-1} \approx 45.54$ at $M_{\mathrm{GUT}} = 10^{16.19}\,\mathrm{GeV}$ demands either a large ultraviolet threshold correction $\Delta\alpha_{\mathrm{GUT}}^{-1} \approx +43.54$ or a strongly screening ultraviolet sector with effective one-loop slope $b_{\mathrm{UV}}^{\mathrm{req}} = 54.03$ across the $\bar{M}_{\mathrm{Pl}} \to M_{\mathrm{GUT}}$ decade. Second, neither $D_* = 13$ nor $2D_* = 26$ reproduces the electroweak hierarchy $v/\bar{M}_{\mathrm{Pl}} = 1.0110 \times 10^{-16}$ (exact continuous depth $D = 20.894$, nearest integer $D = 21$ with $\bar{M}_{\mathrm{Pl}}\lambda^{-21} = 204.2\,\mathrm{GeV}$, ratio $0.829$). Interestingly, $D = 18$ lands within $3.9\%$ of $v / M_{\mathrm{GUT}}$ (exact continuous depth $D = 18.022$), while $D_* = 13$ lands closer to the intermediate left-right scale $M_I/\bar{M}_{\mathrm{Pl}}$ (continuous depth $11.628$, $\Delta D = 1.37$ cells, factor $11.2$ low). In all cases, selecting the integer cell depth and supplying the ultraviolet coupling normalization remain explicit external inputs rather than zero-parameter deductions.
+The verdict of Table~\ref{tab:uv-audit} is unambiguous. First, bare self-dual coupling $\alpha_{\mathrm{sd}}^{-1} = 2$ cannot match low-energy gauge couplings under minimal two-loop $\Spin(10)$ running: bridging from $\alpha_{\mathrm{UV}}^{-1}(\bar{M}_{\mathrm{Pl}}) = 2$ to $\alpha_{\mathrm{GUT}}^{-1} \approx 45.54$ at $M_{\mathrm{GUT}} = 10^{16.19}\,\mathrm{GeV}$ demands either a large ultraviolet threshold correction $\Delta\alpha_{\mathrm{GUT}}^{-1} \approx +43.54$ or a strongly screening ultraviolet sector with effective one-loop slope $b_{\mathrm{UV}}^{\mathrm{req}} = 54.03$ across the $\bar{M}_{\mathrm{Pl}} \to M_{\mathrm{GUT}}$ decade. Second, neither $D_* = 13$ nor $2D_* = 26$ reproduces the electroweak hierarchy $v/\bar{M}_{\mathrm{Pl}} = 1.0110 \times 10^{-16}$ (exact continuous depth $D = 20.894$, nearest integer $D = 21$ giving $\bar{M}_{\mathrm{Pl}}\lambda^{-21} = 204.2\,\mathrm{GeV}$, ratio $0.829$). By contrast, $D = 18$ lands within $3.9\%$ of $v / M_{\mathrm{GUT}}$ (exact continuous depth $D = 18.022$), while $D_* = 13$ lands closer to the intermediate left-right scale $M_I/\bar{M}_{\mathrm{Pl}}$ (continuous depth $11.628$, $\Delta D = 1.37$ cells, factor $11.2$ low). In all cases, selecting the integer cell depth and supplying the ultraviolet coupling normalization remain explicit external inputs rather than zero-parameter deductions.
 
 \subsection{Explicit Scope Boundaries and Open Problems}
 
-To preserve strict logical hygiene across both the Euclidean lattice Yang-Mills and hyperbolic arithmetic-quotient sectors, Table~\ref{tab:scope} collects the three primary open boundaries that are explicitly outside the scope of Theorems~\ref{thm:mixed-rp}--\ref{thm:uv-audit}.
+To preserve strict logical hygiene across both the Euclidean lattice Yang-Mills and hyperbolic arithmetic-quotient sectors, Table~\ref{tab:scope} collects the three primary open boundaries that remain outside the scope of Theorems~\ref{thm:mixed-rp}--\ref{thm:uv-audit}.
 
 \begin{table}[t]
 \centering
@@ -80,4 +174,4 @@ UV Couplings \& Hierarchy & UV Input & Proves exact $2$-loop $G_{3221}$ unificat
 \end{table}
 
 \paragraph{Reproducibility and Formal Verification.}
-All six headline theorems (\texttt{thm\_ymfl\_mixed\_action\_orbit1\_rp\_and\_cg\_positivity} through \texttt{thm\_ymfl\_uv\_coupling\_and\_radion\_hierarchy\_audit}) compile cleanly in Lean~4.35.0 with zero warnings, zero unproved assumptions, and axiom footprint restricted strictly to the standard constructive/classical trio (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). The companion Rust verification crate compiles under \texttt{\#![forbid(unsafe\_code)]} and \texttt{\#![deny(warnings)]}, passes all unit tests and strict Clippy linting with zero warnings, and reproduces the complete numerical payload in under ten seconds with bit-exact SHA-256 repeatability.
+All six headline theorems (Theorems~\ref{thm:mixed-rp}--\ref{thm:uv-audit}) compile cleanly in Lean~4.35.0 with zero warnings, zero unproved assumptions, and axiom dependence restricted strictly to the standard trio (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}). The companion deterministic Rust suite compiles without unsafe code or compiler warnings, passes all unit tests and strict linting, and reproduces the complete Monte Carlo, interval-certified Bessel, Coxeter-Euler, Bousso-Polchinski, and two-loop unification datasets in under ten seconds with bit-exact SHA-256 repeatability.
