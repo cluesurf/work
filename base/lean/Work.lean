@@ -15,6 +15,7 @@ public import Work.AKLTHaldaneNonFFSpectralGap
 public import Work.Cell24YMPolyakovReggeAndModular
 public import Work.ChiralSU5D4AuditAndObstructions
 public import Work.ChiralSU5D4DynamicalAudit
+public import Work.Coxeter3434CongruenceSpectralGap
 public import Work.Coxeter3434SpectralAnalysis
 public import Work.CoxeterNonRadialMourreAndCKR
 public import Work.Curved3434ManyBodyQCAAndHorosphereContinuum
@@ -35,6 +36,7 @@ public import Work.D4MixedCrossoverScalingAndCongruenceFluxClosure
 public import Work.D4NonAbelianCSAndChiralPhase
 public import Work.D4QuantumLinkDTheory
 public import Work.D4SignFreeSpin7SMGAndInstantonMeasure
+public import Work.D4SimplicialSpin10ChiralMeasure
 public import Work.D4SymmetricTorusBPSTAndUnquenchedSMGScaling
 public import Work.D4ThickSliceOSPositivityAndRadiativeHurwitzLorentz
 public import Work.D4TrialityZeroParameterSpectralAction
@@ -43,6 +45,7 @@ public import Work.D4YangMillsCrossoverBridge
 public import Work.D4YangMillsMultiStepBalabanAndFluxLandscape
 public import Work.D4YMMassGapAndCrossoverBridge
 public import Work.DiscreteEntanglementEinstein24Cell
+public import Work.E8D4TrialityAlbertThreeGenerations
 public import Work.GhostFreeDiscreteGravityAndPageCurve
 public import Work.HaldaneGapIntervalClosureAndSDP
 public import Work.HaldaneHomotopyDisentanglerGapClosure

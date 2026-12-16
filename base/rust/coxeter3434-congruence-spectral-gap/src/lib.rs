@@ -361,19 +361,22 @@ pub fn fundamental_24cell_facet_reflections() -> Vec<Mat5> {
     let [r0, r1, r2, r3, r4] = coxeter3434_generators();
     let f4_gens = [r0, r1, r2, r3];
     let mut seen: HashSet<Mat5> = HashSet::new();
+    let mut out: Vec<Mat5> = Vec::with_capacity(24);
     let mut queue: VecDeque<Mat5> = VecDeque::new();
     seen.insert(r4);
+    out.push(r4);
     queue.push_back(r4);
 
     while let Some(cur) = queue.pop_front() {
         for g in &f4_gens {
             let conj = g.mul(&cur).mul(g);
             if seen.insert(conj) {
+                out.push(conj);
                 queue.push_back(conj);
             }
         }
     }
-    seen.into_iter().collect()
+    out
 }
 
 /// Spectral-gap tier summary for Burger-Sarnak codimension-2 transfer `SO(4,1) -> SO(2,1)`.
@@ -827,10 +830,10 @@ pub fn run_congruence_tower_audit() -> Vec<CongruenceSpectralAudit> {
     let g23 = build_split_congruence_graph(23, 5);
 
     vec![
-        lanczos_spectral_gap(&g3, 3, "F_9 = F_3[sqrt(2)]", 340),
-        lanczos_spectral_gap(&g7, 7, "F_7 (sqrt(2) = 3)", 340),
-        lanczos_spectral_gap(&g17, 17, "F_17 (sqrt(2) = 6)", 340),
-        lanczos_spectral_gap(&g23, 23, "F_23 (sqrt(2) = 5)", 340),
+        lanczos_spectral_gap(&g3, 3, "F_9 = F_3[sqrt(2)]", 440),
+        lanczos_spectral_gap(&g7, 7, "F_7 (sqrt(2) = 3)", 440),
+        lanczos_spectral_gap(&g17, 17, "F_17 (sqrt(2) = 6)", 440),
+        lanczos_spectral_gap(&g23, 23, "F_23 (sqrt(2) = 5)", 440),
     ]
 }
 
