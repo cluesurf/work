@@ -379,6 +379,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "curved-3434-nonabelian-bell-and-interacting-horosphere"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "curved-d4-induced-gravity-and-modular-sign"
 version = "0.1.0"
 dependencies = [
@@ -609,6 +625,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "d4-mixed-crossover-scaling-and-congruence-flux"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
+ "num-rational",
+ "num-traits",
+ "rand",
+ "rand_chacha",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "d4-nonabelian-cs-chiral-phase"
 version = "0.1.0"
 dependencies = [
@@ -699,6 +733,40 @@ dependencies = [
  "num-traits",
  "rand",
  "rand_chacha",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "d4-symmetric-torus-bpst-and-smg-scaling"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
+ "num-rational",
+ "num-traits",
+ "rand",
+ "rand_chacha",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "d4-thick-slice-os-and-radiative-hurwitz-lorentz"
+version = "0.1.0"
+dependencies = [
+ "base",
+ "clap",
+ "nalgebra",
+ "num-bigint",
+ "num-complex",
+ "num-rational",
+ "num-traits",
  "serde",
  "serde_json",
  "sha2",
