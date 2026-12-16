@@ -1,0 +1,117 @@
+\section{Strong-Coupling CFT Phase Diagram and Honest Scope Boundaries}
+\label{sec:cft-scope}
+
+\subsection{Large-\texorpdfstring{$N$}{N} Veneziano and Two-Loop Banks-Zaks Phase Boundaries}
+
+We now connect the power-law threshold $\gamma_{\mathrm{LV}} \ge 15/17$ of Theorem~\ref{thm:warped-rg} to explicit four-dimensional gauge-fermion fixed points \cite{BanksZaks1982,BednikPujolasSibiryakov2013,KharukSibiryakov2016}. For an $\SU(N_c)$ gauge theory coupled to $N_f$ Dirac flavors in the fundamental representation with loop coupling $a_* = g_*^2 / (16\pi^2)$, the one-loop singlet spin-2 speed-splitting anomalous dimension is
+\begin{equation}
+  \gamma_{\mathrm{LV}}^{(1)}(a_*, N_c, N_f) = a_*\left(\frac{8(N_c^2 - 1)}{3 N_c} + \frac{4}{3} N_f\right).
+  \label{eq:gamma-1loop}
+\end{equation}
+In the Veneziano large-$N$ limit ($N_c, N_f \to \infty$ with $x_f = N_f / N_c$ and 't Hooft coupling $\tilde{\lambda}_* = a_* N_c$ held fixed), \eqref{eq:gamma-1loop} simplifies to $\gamma_{\mathrm{LV}}^{\mathrm{Ven}}(\tilde{\lambda}_*, x_f) = \frac{4}{3}\tilde{\lambda}_*(2 + x_f)$. The two-loop beta-function coefficients
+\begin{equation}
+  b_0 = \frac{11 N_c - 2 N_f}{3},
+  \qquad
+  b_1 = \frac{34}{3} N_c^2 - \left(\frac{10}{3} N_c + \frac{N_c^2 - 1}{N_c}\right) N_f
+  \label{eq:bz-betas}
+\end{equation}
+determine the Banks-Zaks infrared fixed point $a_{\mathrm{BZ}} = -b_0 / b_1$ inside the conformal window. On the holographic dual side, a non-conserved spin-2 operator of scaling dimension $\Delta_2 = 4 + \gamma_{\mathrm{LV}}$ corresponds to a bulk massive spin-2 field in $\mathrm{AdS}_5$ of squared mass $m_2^2 L^2 = \Delta_2(\Delta_2 - 4) = \gamma_{\mathrm{LV}}(4 + \gamma_{\mathrm{LV}})$.
+
+\begin{theorem}[Strong-Coupling CFT and Large-$N$ Spin-2 Phase Boundary]
+\label{thm:cft-phase}
+Let $N_c \ge 2$, $N_f \ge 0$, and $a_* \ge 0$. Then:
+\begin{enumerate}
+  \item \textbf{Exact critical coupling threshold.} Clearing the seventeen-decade threshold $\gamma_{\mathrm{LV}}^{(1)} \ge 15/17$ is equivalent to
+  \begin{equation}
+    a_* \ge a_{\mathrm{crit}}(N_c, N_f) = \frac{45 N_c}{68\left(2(N_c^2 - 1) + N_c N_f\right)},
+    \label{eq:acrit}
+  \end{equation}
+  and in the Veneziano large-$N$ limit to
+  \begin{equation}
+    \tilde{\lambda}_* \ge \tilde{\lambda}_{\mathrm{crit}}(x_f) = \frac{45}{68(2 + x_f)}.
+    \label{eq:lamcrit}
+  \end{equation}
+  \item \textbf{Exact $\SU(3)$ Banks-Zaks conformal-window transition.} At the two-loop fixed point $a_{\mathrm{BZ}}(3, N_f)$,
+  \begin{align}
+    N_f &= 16: & a_{\mathrm{BZ}} &= \frac{1}{302}, & \gamma_{\mathrm{LV}}^{(1)} &= \frac{128}{1359} \approx 0.0942 < \frac{15}{17}, \\
+    N_f &= 14: & a_{\mathrm{BZ}} &= \frac{5}{226}, & \gamma_{\mathrm{LV}}^{(1)} &= \frac{580}{1017} \approx 0.5703 < \frac{15}{17}, \\
+    N_f &= 13: & a_{\mathrm{BZ}} &= \frac{7}{188}, & \gamma_{\mathrm{LV}}^{(1)} &= \frac{385}{423} \approx 0.9102 > \frac{15}{17}, \\
+    N_f &= 12: & a_{\mathrm{BZ}} &= \frac{3}{50},  & \gamma_{\mathrm{LV}}^{(1)} &= \frac{104}{75} \approx 1.3867 > 1.
+  \end{align}
+  \item \textbf{Holographic $\mathrm{AdS}_5$ bulk spin-2 mass threshold.} For $\gamma_{\mathrm{LV}} \ge 0$,
+  \begin{equation}
+    \gamma_{\mathrm{LV}} \ge \frac{15}{17} \iff m_2^2 L^2 \ge \frac{1245}{289} \approx 4.3080,
+    \qquad
+    \gamma_{\mathrm{LV}} \ge 1 \iff m_2^2 L^2 \ge 5.
+    \label{eq:ads5-mass}
+  \end{equation}
+  \item \textbf{Singlet large-$N_f$ persistence.} At fixed $N_c \ge 2$ and fixed $a_* N_f > 0$, $\gamma_{\mathrm{LV}}^{(1)} > \frac{4}{3}(a_* N_f)$ remains strictly $O(1)$ as $N_f \to \infty$, in contrast to flavor non-singlet spin-2 splittings which vanish as $O(1/N_f)$ and reverse sign past the critical boundary $K = 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Simplifying $\frac{8(N_c^2 - 1)}{3 N_c} + \frac{4}{3} N_f = \frac{4(2(N_c^2 - 1) + N_c N_f)}{3 N_c}$ and isolating $a_*$ yields~\eqref{eq:acrit} and~\eqref{eq:lamcrit}. Direct rational arithmetic on~\eqref{eq:bz-betas} gives the exact $\SU(3)$ values at $N_f \in \{12, 13, 14, 16\}$. For $\gamma_{\mathrm{LV}} \ge 0$, $\gamma_{\mathrm{LV}}(4 + \gamma_{\mathrm{LV}}) - 1245/289 = (\gamma_{\mathrm{LV}} - 15/17)(\gamma_{\mathrm{LV}} + 83/17)$ has the same sign as $\gamma_{\mathrm{LV}} - 15/17$, and similarly $\gamma_{\mathrm{LV}}(4 + \gamma_{\mathrm{LV}}) - 5 = (\gamma_{\mathrm{LV}} - 1)(\gamma_{\mathrm{LV}} + 5)$. Dropping the positive gauge term $8 a_* (N_c^2 - 1)/(3 N_c)$ proves $\gamma_{\mathrm{LV}}^{(1)} > \frac{4}{3} a_* N_f$.
+\end{proof}
+
+Table~\ref{tab:cft-phase} presents the complete $\SU(3)$ conformal-window scan alongside the Veneziano critical curve. The transition across $\gamma_{\mathrm{crit}} = 15/17$ is sharply localized between $N_f = 14$ (where perturbation theory is controlled, $\tilde{\lambda}_* = 0.066$, yet $\delta_{\mathrm{IR}} = 2.02 \times 10^{-10}$ fails the $10^{-15}$ bound by five orders of magnitude) and $N_f = 13$ (where $\gamma_{\mathrm{LV}}^{(1)} = 0.9102$ clears the bound at $\delta_{\mathrm{IR}} = 3.37 \times 10^{-16}$, while $\tilde{\lambda}_* = 0.112$ and $g_* = 2.425$ enter genuine strong coupling). At $N_f = 12$, $\gamma_{\mathrm{LV}}^{(1)} = 1.387$ drives $\delta_{\mathrm{IR}} = 2.67 \times 10^{-24}$, with $\tilde{\lambda}_* = 0.180$ and $g_* = 3.078$.
+
+\begin{table}[ht]
+\centering
+\caption{Left: two-loop $\SU(3)$ Banks-Zaks fixed-point trajectory across $N_f \in [9, 16]$. Right: Veneziano large-$N$ critical 't Hooft coupling $\tilde{\lambda}_{\mathrm{crit}}(x_f)$ clearing $\gamma_{\mathrm{LV}} = 15/17$.}
+\label{tab:cft-phase}
+\small
+\begin{tabularx}{\textwidth}{c c c c c c | c c c}
+\toprule
+$N_f$ & $g_*$ & $\tilde{\lambda}_* = a_* N_c$ & $\gamma_{\mathrm{LV}}^{(1)}$ & $\delta_{\mathrm{IR}}$ ($10^{-17}$) & Clears & $x_f$ & $\tilde{\lambda}_{\mathrm{crit}}(x_f)$ & $g_{\mathrm{crit}}(N_c{=}3)$ \\
+\midrule
+$16$ & $0.723$ & $0.0099$ & $0.0942$ & $2.51 \times 10^{-2}$ & No  & $0.0$ & $0.3309$ & $4.173$ \\
+$15$ & $1.340$ & $0.0341$ & $0.3081$ & $5.79 \times 10^{-6}$ & No  & $1.0$ & $0.2206$ & $3.408$ \\
+$14$ & $1.869$ & $0.0664$ & $0.5703$ & $2.02 \times 10^{-10}$ & No & $2.0$ & $0.1654$ & $2.951$ \\
+$13$ & $2.425$ & $0.1117$ & $0.9102$ & $3.37 \times 10^{-16}$ & Yes & $3.0$ & $0.1324$ & $2.639$ \\
+$12$ & $3.078$ & $0.1800$ & $1.3867$ & $2.67 \times 10^{-24}$ & Yes & $4.0$ & $0.1103$ & $2.409$ \\
+$11$ & $3.938$ & $0.2946$ & $2.1389$ & $4.35 \times 10^{-37}$ & Yes & $5.0$ & $0.0945$ & $2.231$ \\
+$10$ & $5.267$ & $0.5270$ & $3.5916$ & $8.77 \times 10^{-62}$ & Yes & \text{--} & \text{--} & \text{--} \\
+$9$  & $8.112$ & $1.2500$ & $7.9630$ & $4.26 \times 10^{-136}$ & Yes & \text{--} & \text{--} & \text{--} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Critical gauge coupling $g_{\mathrm{crit}}(N_c, N_f) = \sqrt{16\pi^2 a_{\mathrm{crit}}}$ required for $\gamma_{\mathrm{LV}}^{(1)} = 15/17$ across $\SU(N_c)$ theories, paired with discrete $\{3,4,3,4\}$ horosphere depth scaling $w_{\mathrm{UV}}(c, D)$.}
+\label{tab:grid-and-depth}
+\small
+\begin{tabularx}{\textwidth}{c c c c c | c c c c}
+\toprule
+$N_c$ & $N_f{=}4$ & $N_f{=}8$ & $N_f{=}12$ & $N_f{=}16$ & Depth $D$ & $z_{\mathrm{IR}} = \lambda^D$ & $w_{\mathrm{UV}}(c{=}0)$ & $w_{\mathrm{UV}}(c{=}0.75)$ \\
+\midrule
+$2$ & $3.864$ & $3.082$ & $2.639$ & $2.345$ & $5$  & $6.726 \times 10^{3}$  & $7.180 \times 10^{-4}$  & $0.5930$ \\
+$3$ & $3.346$ & $2.800$ & $2.455$ & $2.213$ & $10$ & $4.524 \times 10^{7}$  & $1.067 \times 10^{-7}$  & $0.5859$ \\
+$4$ & $3.014$ & $2.597$ & $2.315$ & $2.109$ & $15$ & $3.043 \times 10^{11}$ & $1.587 \times 10^{-11}$ & $0.5858$ \\
+$5$ & $2.772$ & $2.437$ & $2.200$ & $2.020$ & $20$ & $2.047 \times 10^{15}$ & $2.359 \times 10^{-15}$ & $0.5858$ \\
+\multicolumn{5}{c|}{} & $22$ & $6.952 \times 10^{16}$ & $6.945 \times 10^{-17}$ & $0.5858$ \\
+\multicolumn{5}{c|}{} & $25$ & $1.377 \times 10^{19}$ & $3.508 \times 10^{-19}$ & $0.5858$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Verification Architecture and Reproducibility}
+
+Every theorem and numerical benchmark in Sections~\ref{sec:warped-rg}--\ref{sec:cft-scope} is independently cross-verified by two complementary pipelines. On the symbolic side, Theorems~\ref{thm:warped-rg}--\ref{thm:cft-phase} are formalized and type-checked in Lean 4 using only the three standard foundational axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}), with zero unproved admissions, zero external oracles, and exact algebraic verification of the finite-group reflection closures, tensor projections, and rational phase boundaries. On the numerical side, all Runge-Kutta trajectories, composite Simpson bulk-profile integrals, exact integer-doubled finite-group generations ($|W(F_4)| = 1{,}152$, $|B_4| = 384$, $|W(D_4)| = 192$, $|O_h| = 48$), $12^4$ Brillouin-zone analytic one-loop derivatives, $\SU(2)$ Floquet monodromy products, and deterministic SplitMix64 Haar-$\SO(3)$ ensembles run without external random-number generators and serialize to a canonical JSON payload whose SHA-256 digest is bit-exact across repeated executions.
+
+\subsection{Synthesis and Honest Scope Boundaries}
+
+Bringing Theorems~\ref{thm:warped-rg}--\ref{thm:cft-phase} together resolves the structural taxonomy of Lorentz invariance protection on discrete four-dimensional lattices into four clean conclusions:
+\begin{enumerate}
+  \item \textbf{Weak flat RG fails.} Perturbative running across seventeen decades stalls above $0.025$ in QCD and $0.253$ in matter-enhanced QED, leaving no weakly coupled flat-space escape from $O(\alpha)$ fixed-foliation speed splitting.
+  \item \textbf{Warped bulk protection is conditional on full IR localization.} Power-law suppression clears $|\delta c| \le 10^{-15}$ precisely for $\gamma_{\mathrm{LV}} \ge 15/17$ ($m_2^2 L^2 \ge 1245/289$), and discrete $\{3,4,3,4\}$ horosphere depths $D = 22$ suppress UV-brane defects to $6.95 \times 10^{-17}$ for IR-localized modes ($c \le 0$). However, UV-localized fermions ($c > 1/2$) retain an $O(1)$ overlap floor $> 2c - 1$, and flat bulk gauge modes ($c = 1/2$) decay only as $1/D$.
+  \item \textbf{Euclidean $W(F_4)$ symmetry provides exact all-loop protection.} Because $\Sym^2_0(\mathbb{R}^4)^{W(F_4)} = \{0\}$ and $\Sym^4_0(\mathbb{R}^4)^{W(F_4)} = \{0\}$, a reflection-positive $W(F_4)$-symmetric Euclidean $D_4$ lattice theory forbids all-loop dimension-4 and dimension-6 Lorentz-violating counterterms identically and postpones anisotropy to dimension-8 $O(p^6 a^4)$ operators suppressed to $4.51 \times 10^{-57}$ at $100\,\mathrm{TeV}$.
+  \item \textbf{Real-time orientation averaging trades static splitting for dynamical structure.} Periodic $A_4$/$2T$ Floquet schedules open linear Bragg gaps $\Delta_F \approx \epsilon_{\mathrm{rad}}$ at $k = \pi / (P a)$, deterministic Poisson sprinkling yields zero mean bias with $O(N^{-1/2})$ RMS variance, and Hurwitz-irrational $\arctan(2)$ averaging achieves $O(1/N)$ coherent decay bounded by $2\epsilon_{\mathrm{rad}}/N$.
+\end{enumerate}
+
+Three substantive mathematical and physical frontiers remain explicitly open and are not claimed to be proved here:
+\begin{itemize}
+  \item \textbf{Non-perturbative 4D CFT bootstrap proof of $\gamma_{\mathrm{LV}} \ge 1$.} Our $\SU(3)$ Banks-Zaks scan reaches $\gamma_{\mathrm{LV}}^{(1)} \ge 15/17$ only at $N_f \le 13$, where $\tilde{\lambda}_* = a_{\mathrm{BZ}} N_c \ge 0.112$ lies outside strict weak-coupling control. Proving rigorously via the conformal bootstrap or non-perturbative lattice simulation that a specific UV-complete discrete gauge-matter theory sits at a fixed point with $\gamma_{\mathrm{LV}} \ge 1$ while avoiding chiral symmetry breaking remains open.
+  \item \textbf{Non-perturbative Lorentzian OS continuation of interacting gauge-matter automata.} Theorem~\ref{thm:os-vs-foliation} establishes $12$-hyperplane reflection closure and exact $c^2 = 1$ reconstruction for reflection-positive Euclidean kinetic forms, and Table~\ref{tab:one-loop-bz} verifies exact one-loop vanishing. Extending full non-perturbative Osterwalder-Schrader reconstruction to an interacting four-dimensional gauge-matter quantum cellular automaton with dynamical chiral fermions remains an open problem.
+  \item \textbf{Direct experimental detection of dimension-8 $W(F_4)$ dispersion.} Because $(E / M_{\mathrm{Pl}})^4 \le 4.51 \times 10^{-45}$ even at $100\,\mathrm{PeV}$, the leading $W(F_4)$-allowed degree-6 anisotropy $\Delta_6(k)$ lies thirty orders of magnitude below current gamma-ray and cosmic-ray sensitivity, making direct empirical detection of $D_4$-protected dimension-8 dispersion inaccessible to foreseeable astrophysical facilities.
+\end{itemize}

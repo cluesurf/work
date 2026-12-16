@@ -1,0 +1,142 @@
+\section{Real-Time Orientation Schedules and Floquet versus Aperiodic Averaging}
+\label{sec:realtime-clocks}
+
+When microscopic evolution is formulated directly in Lorentzian real time rather than reconstructed from a $W(F_4)$-symmetric Euclidean path integral, one may attempt to suppress the $O(\alpha)$ fixed-foliation splitting of Table~\ref{tab:one-loop-bz} by cycling or randomizing the local lattice orientation across successive updates. Three qualitatively distinct real-time schedules arise: periodic finite-group Floquet clocks ($12$-step $A_4$ or $24$-step binary tetrahedral $2T$), aperiodic quasi-periodic rotations driven by an irrational Hurwitz angle $\theta_* = \arctan(2)$, and Poisson-sprinkled causal updates over $\SO(3)$ \cite{BombelliLeeMeyerSorkin1987}.
+
+\begin{theorem}[Floquet Zone-Folding Gap versus Hurwitz-Irrational and Sprinkled Averaging]
+\label{thm:realtime-clocks}
+Let $C_T(\theta) = \frac{1}{T} \sum_{t=0}^{T-1} e^{i t \theta}$ be the $T$-step Ces\`{a}ro phase average and let $\Delta_{\mathrm{Bragg}}(\delta k, V_1) = 2\sqrt{\delta k^2 + V_1^2}$ denote the two-band Floquet zone-folding gap near $k = \pi / (P a)$ for first-harmonic anisotropy coupling $V_1 \in \mathbb{R}$. Then:
+\begin{enumerate}
+  \item \textbf{Periodic Floquet zone folding.} At the exact zone boundary $\delta k = 0$, a period-$P$ orientation clock opens a linear Bragg gap $\Delta_{\mathrm{Bragg}}(0, V_1) = 2|V_1|$ even when its zero-momentum $\Sym^2_0$ average vanishes identically.
+  \item \textbf{Coherent Hurwitz-irrational $O(1/T)$ decay.} For every angle $\theta$ with $1 - \cos\theta > 0$ and every $T \ge 1$,
+  \begin{equation}
+    |C_T(\theta)|^2 \le \frac{2}{T^2(1 - \cos\theta)}.
+    \label{eq:cesaro-general}
+  \end{equation}
+  For the Hurwitz-irrational angle $\theta_* = \arctan(2)$, $\cos\theta_* = 1/\sqrt{5}$ and $1 - \cos\theta_* > 1/2$, establishing the uniform bound
+  \begin{equation}
+    |C_T(\arctan 2)|^2 \le \frac{4}{T^2}
+    \qquad (\forall\, T \ge 1)
+    \label{eq:hurwitz-bound}
+  \end{equation}
+  with no finite-period rational Bragg resonance.
+  \item \textbf{Poisson-sprinkled variance versus coherent crossover.} For $N$ pairwise uncorrelated centered frame variables $X_0, \dots, X_{N-1}$ of common variance $\sigma^2$, the sample-mean variance is exactly $\sigma^2 / N$ ($O(N^{-1/2})$ RMS fluctuation, zero systematic bias), which is strictly slower than the coherent bound~\eqref{eq:hurwitz-bound} for all $N > 4 / \sigma^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+At $\delta k = 0$, $2\sqrt{0 + V_1^2} = 2|V_1|$. Summing the finite geometric series gives $(e^{i\theta} - 1)\sum_{t=0}^{T-1} e^{i t \theta} = e^{i T \theta} - 1$. Taking squared moduli yields $|e^{i\theta} - 1|^2 = 2(1 - \cos\theta)$ and $|e^{i T \theta} - 1|^2 = 2(1 - \cos(T\theta)) \le 4$, establishing~\eqref{eq:cesaro-general}. Using $\cos(\arctan 2) = 1/\sqrt{5} < 1/2$ yields $1 - \cos\theta_* > 1/2$, whence~\eqref{eq:hurwitz-bound}. Expanding $\mathbb{E}[(N^{-1}\sum_t X_t)^2]$ kills all off-diagonal terms $t \ne s$ and leaves $N \sigma^2 / N^2 = \sigma^2 / N$, which exceeds $4 / N^2$ whenever $\sigma^2 N > 4$.
+\end{proof}
+
+We audit all four real-time schedules directly using the live one-loop radiative anisotropy amplitude $\epsilon_{\mathrm{rad}} = 1.378 \times 10^{-4}$ obtained from our $12^4$ Brillouin-zone calculation at $\xi = 0.70$. For periodic $12$-step $A_4$ and $24$-step $2T$ clocks, we verify exact zero tree-level $\Sym^2_0$ averages (`0.0` to machine precision) and construct the exact $P$-step time-ordered $\SU(2)$ Floquet monodromy matrix
+\begin{equation}
+  U_F(k) = \prod_{t=0}^{P-1} \exp\!\left(-i \left[k\,\sigma_z + \epsilon_{\mathrm{rad}}\cos\!\left(\frac{2\pi t}{P}\right)\sigma_x\right]\right)
+  \label{eq:floquet-mono}
+\end{equation}
+at the zone-folding wavevector $k_{\mathrm{fold}} = \pi / P$. Table~\ref{tab:realtime-clocks} reports the resulting monodromy Floquet gaps alongside the horizon comparison from $N = 16$ to $N = 16{,}384$ between fixed $O_h \times \mathbb{Z}_t$, Hurwitz-irrational $\arctan(2)$, and deterministic SplitMix64 Haar-uniform $\SO(3)$ Poisson-sprinkled ensembles ($64$ independent ensembles, zero external PRNG).
+
+\begin{table}[ht]
+\centering
+\caption{Live comparison of real-time orientation schedules driven by the one-loop amplitude $\epsilon_{\mathrm{rad}} = 1.378 \times 10^{-4}$. Top: periodic $A_4$ ($P=12$) and $2T$ ($P=24$) Floquet monodromy zone-folding gaps at $k = \pi / P$. Bottom: horizon scaling across $N \in [16, 16{,}384]$.}
+\label{tab:realtime-clocks}
+\small
+\begin{tabularx}{\textwidth}{l c c c c c}
+\toprule
+\multicolumn{6}{c}{\textbf{Periodic Floquet Monodromy Zone-Folding Audit ($\epsilon_{\mathrm{rad}} = 1.378 \times 10^{-4}$)}} \\
+\midrule
+Clock schedule & Period $P$ & $k_{\mathrm{fold}} = \pi / P$ & Tree $\Sym^2_0$ avg. & Floquet gap $\Delta_F$ & $\Delta_F / \epsilon_{\mathrm{rad}}$ \\
+\midrule
+Periodic $A_4$ & $12$ & $0.26180$ & $0$ & $1.362 \times 10^{-4}$ & $0.9886$ \\
+Periodic $2T$ & $24$ & $0.13090$ & $0$ & $1.374 \times 10^{-4}$ & $0.9971$ \\
+\midrule
+\multicolumn{6}{c}{\textbf{Horizon Scaling: Fixed $O_h$ vs. Hurwitz $\arctan(2)$ vs. Deterministic Poisson Sprinkling}} \\
+\midrule
+Steps $N$ & Fixed $O_h$ & Hurwitz $\arctan(2)$ & Lean ceiling $2\epsilon_{\mathrm{rad}}/N$ & Poisson RMS & Poisson mean bias \\
+\midrule
+$16$     & $1.378 \times 10^{-4}$ & $8.807 \times 10^{-6}$  & $1.723 \times 10^{-5}$ & $1.420 \times 10^{-5}$ & $+2.253 \times 10^{-6}$ \\
+$64$     & $1.378 \times 10^{-4}$ & $3.134 \times 10^{-6}$  & $4.306 \times 10^{-6}$ & $6.939 \times 10^{-6}$ & $-1.073 \times 10^{-6}$ \\
+$256$    & $1.378 \times 10^{-4}$ & $3.447 \times 10^{-7}$  & $1.077 \times 10^{-6}$ & $3.951 \times 10^{-6}$ & $+5.222 \times 10^{-8}$ \\
+$1{,}024$  & $1.378 \times 10^{-4}$ & $2.510 \times 10^{-7}$  & $2.692 \times 10^{-7}$ & $1.864 \times 10^{-6}$ & $+9.042 \times 10^{-8}$ \\
+$4{,}096$  & $1.378 \times 10^{-4}$ & $4.543 \times 10^{-8}$  & $6.729 \times 10^{-8}$ & $1.135 \times 10^{-6}$ & $+1.394 \times 10^{-7}$ \\
+$16{,}384$ & $1.378 \times 10^{-4}$ & $2.511 \times 10^{-10}$ & $1.682 \times 10^{-8}$ & $5.259 \times 10^{-7}$ & $-4.553 \times 10^{-8}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The data in Table~\ref{tab:realtime-clocks} reveal three sharp operational lessons. First, periodic $A_4$ and $2T$ clocks cancel low-momentum $\Sym^2_0$ anisotropy cleanly at tree level, yet their monodromy matrices (unitary to $< 1.3 \times 10^{-15}$) open a full $O(\epsilon_{\mathrm{rad}})$ zone-folding gap $\Delta_F / \epsilon_{\mathrm{rad}} \in [0.989, 0.997]$ at $k = \pi / (Pa)$, converting static speed splitting into finite-momentum Bragg resonances. Second, the deterministic Poisson-sprinkled ensemble eliminates systematic mean bias ($-4.55 \times 10^{-8}$ at $N = 16{,}384$) while exhibiting the exact $O(N^{-1/2})$ RMS variance scaling (fitted log-log slope $-0.467$). Third, coherent Hurwitz-irrational $\arctan(2)$ averaging stays strictly beneath the proved $2\epsilon_{\mathrm{rad}}/N$ ceiling at every horizon, reaching $2.51 \times 10^{-10}$ at $N = 16{,}384$ (more than $2{,}000\times$ below the Poisson RMS at the same step count) without any finite-period Bragg band edge.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.92, font=\small]
+  % Left panel: Real-time clock schedule residuals vs log10(N)
+  \begin{scope}[xshift=0cm]
+    \draw[->, thick, twZincInk] (0,0) -- (6.3,0) node[right, font=\footnotesize] {$\log_{10} N$};
+    \draw[->, thick, twZincInk] (0,0) -- (0,4.6) node[above, font=\footnotesize] {$\log_{10}(\text{residual})$};
+    % Y-axis: -3 at y=4.2, -5 at y=3.2, -7 at y=2.2, -9 at y=1.2, -11 at y=0.2
+    \foreach \val/\ypos in {-3/4.2, -5/3.2, -7/2.2, -9/1.2, -11/0.2} {
+      \draw[twZincRule] (0,\ypos) -- (6.0,\ypos);
+      \draw[twZincInk] (-0.08,\ypos) -- (0.08,\ypos);
+      \node[left, font=\scriptsize, twZinc] at (-0.1,\ypos) {$\val$};
+    }
+    % X-axis: log10(N) from 1 to 4.5 (scale: x = (logN - 1) * 6.0 / 3.5)
+    \foreach \lg/\xpos in {1/0.0, 2/1.71, 3/3.43, 4/5.14} {
+      \draw[twZincInk] (\xpos,-0.08) -- (\xpos,0.08);
+      \node[below, font=\scriptsize, twZinc] at (\xpos,-0.1) {$10^{\lg}$};
+    }
+    % Fixed O_h: log10(1.378e-4) = -3.861 -> y = 4.2 - 0.861*0.5 = 3.77
+    \draw[very thick, twPink] (0.35,3.77) -- (5.51,3.77);
+    \node[above, font=\scriptsize, twPink] at (2.8,3.82) {Fixed $O_h$ ($1.38 \times 10^{-4}$)};
+    % Poisson RMS:
+    % N=16 (1.204->0.35, -4.85->3.28), N=64 (1.806->1.38, -5.16->3.12), N=256 (2.408->2.41, -5.40->3.00),
+    % N=1024 (3.010->3.45, -5.73->2.84), N=4096 (3.612->4.48, -5.95->2.73), N=16384 (4.214->5.51, -6.28->2.56)
+    \draw[very thick, twBlue] (0.35,3.28) -- (1.38,3.12) -- (2.41,3.00) -- (3.45,2.84) -- (4.48,2.73) -- (5.51,2.56);
+    \node[above right, font=\scriptsize, twBlue] at (2.7,3.03) {Poisson RMS ($N^{-1/2}$)};
+    % Hurwitz Lean ceiling: 2*eps/N:
+    % N=16 (-4.76->3.32), N=64 (-5.37->3.02), N=256 (-5.97->2.72), N=1024 (-6.57->2.42), N=4096 (-7.17->2.11), N=16384 (-7.77->1.81)
+    \draw[dashed, thick, twViolet] (0.35,3.32) -- (5.51,1.81);
+    \node[above right, font=\scriptsize, twViolet] at (3.6,2.10) {Lean $2\epsilon/N$};
+    % Hurwitz actual:
+    % N=16 (-5.06->3.17), N=64 (-5.50->2.95), N=256 (-6.46->2.47), N=1024 (-6.60->2.40), N=4096 (-7.34->2.03), N=16384 (-9.60->0.90)
+    \draw[very thick, twEmerald] (0.35,3.17) -- (1.38,2.95) -- (2.41,2.47) -- (3.45,2.40) -- (4.48,2.03) -- (5.51,0.90);
+    \node[below left, font=\scriptsize, twEmerald] at (5.1,1.30) {Hurwitz $\arctan(2)$};
+    \node[above, font=\footnotesize\bfseries, twZincInk] at (3.1,4.65) {(a) Real-Time Clock Horizon Scaling};
+  \end{scope}
+
+  % Right panel: SU(3) Banks-Zaks anomalous dimension phase diagram vs N_f
+  \begin{scope}[xshift=8.5cm]
+    \draw[->, thick, twZincInk] (0,0) -- (6.3,0) node[right, font=\footnotesize] {$N_f$ ($\SU(3)$)};
+    \draw[->, thick, twZincInk] (0,0) -- (0,4.6) node[above, font=\footnotesize] {$\gamma_{\mathrm{LV}}^{(1)}$};
+    % Y-axis: 0 to 4.0 (scale: y = gamma * 1.0 + 0.2)
+    \foreach \val/\ypos in {0/0.2, 1/1.2, 2/2.2, 3/3.2, 4/4.2} {
+      \draw[twZincRule] (0,\ypos) -- (6.0,\ypos);
+      \draw[twZincInk] (-0.08,\ypos) -- (0.08,\ypos);
+      \node[left, font=\scriptsize, twZinc] at (-0.1,\ypos) {$\val$};
+    }
+    % X-axis: N_f from 10 to 16 (scale: x = (Nf - 9.5) * 6.0 / 7.0)
+    \foreach \nf/\xpos in {10/0.43, 11/1.29, 12/2.14, 13/3.00, 14/3.86, 15/4.71, 16/5.57} {
+      \draw[twZincInk] (\xpos,-0.08) -- (\xpos,0.08);
+      \node[below, font=\scriptsize, twZinc] at (\xpos,-0.1) {$\nf$};
+    }
+    % Shaded strong-coupling region N_f <= 13 (x <= 3.00)
+    \fill[twViolet!10] (0.0,0.2) rectangle (3.00,4.2);
+    \node[above, font=\scriptsize, twViolet] at (1.5,3.85) {Strong coupling ($\tilde{\lambda}_* \ge 0.11$)};
+    % Critical threshold gamma = 15/17 = 0.882 -> y = 1.082
+    \draw[dashed, very thick, twPink] (0,1.082) -- (6.0,1.082);
+    \node[above right, font=\scriptsize\bfseries, twPink] at (3.25,1.12) {$\gamma_{\mathrm{crit}} = 15/17$};
+    % Points: Nf=10 (3.59->3.79), Nf=11 (2.14->2.34), Nf=12 (1.39->1.59), Nf=13 (0.91->1.11), Nf=14 (0.57->0.77), Nf=15 (0.31->0.51), Nf=16 (0.09->0.29)
+    \draw[very thick, twBlue] (0.43,3.79) -- (1.29,2.34) -- (2.14,1.59) -- (3.00,1.11) -- (3.86,0.77) -- (4.71,0.51) -- (5.57,0.29);
+    \foreach \xpos/\ypos in {0.43/3.79, 1.29/2.34, 2.14/1.59, 3.00/1.11} {
+      \fill[twEmerald] (\xpos,\ypos) circle (2.2pt);
+    }
+    \foreach \xpos/\ypos in {3.86/0.77, 4.71/0.51, 5.57/0.29} {
+      \fill[twPink] (\xpos,\ypos) circle (2.2pt);
+    }
+    \node[right, font=\scriptsize, twEmerald] at (2.25,1.72) {$N_f{=}12$};
+    \node[above right, font=\scriptsize, twEmerald] at (3.02,1.16) {$N_f{=}13$};
+    \node[below, font=\scriptsize, twPink] at (4.5,0.45) {Fails $10^{-15}$};
+    \node[above, font=\footnotesize\bfseries, twZincInk] at (3.1,4.65) {(b) $\SU(3)$ Banks-Zaks Phase Boundary};
+  \end{scope}
+\end{tikzpicture}
+\caption{Real-time orientation schedules and the strong-coupling conformal phase boundary. (a) Comparison of horizon residuals at $\epsilon_{\mathrm{rad}} = 1.378 \times 10^{-4}$: fixed $O_h$ stays constant, deterministic Poisson sprinkling decays as $N^{-1/2}$, and Hurwitz-irrational $\arctan(2)$ stays below the exact $2\epsilon/N$ ceiling. (b) Two-loop $\SU(3)$ Banks-Zaks fixed-point anomalous dimension $\gamma_{\mathrm{LV}}^{(1)}(N_f)$: perturbative edge flavors $N_f \in \{14, 15, 16\}$ fail $\gamma_{\mathrm{crit}} = 15/17$, while crossing into the clearing region at $N_f \le 13$ coincides with $\tilde{\lambda}_* \ge 0.11$.}
+\label{fig:clocks-and-cft}
+\end{figure}

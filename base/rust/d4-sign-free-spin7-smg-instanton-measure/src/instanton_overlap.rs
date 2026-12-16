@@ -17,6 +17,7 @@
 
 use std::collections::BTreeMap;
 use std::f64::consts::PI;
+use std::thread;
 
 use nalgebra::DMatrix;
 use num_complex::Complex64;
@@ -506,22 +507,74 @@ where
     hw
 }
 
-/// Computes exact overlap index `ind(D_ov) = (n_- - n_+)/2`, minimum `|lambda(H_W)|`,
-/// and (when `compute_gw_check` is true) exact Ginsparg-Wilson residual.
-fn exact_overlap_index_and_gw(
-    dim: usize,
-    nc: usize,
-    hw: &[Complex64],
-    compute_gw_check: bool,
-) -> (i32, usize, usize, f64, f64) {
+/// Parallelized complex matrix multiplication `C = A * B` (`m x k` times `k x n`) using `std::thread::scope`.
+fn mat_mul_par(m: usize, k: usize, n: usize, a: &[Complex64], b: &[Complex64]) -> Vec<Complex64> {
+    let mut bt = vec![C0; n * k];
+    for r in 0..k {
+        for c in 0..n {
+            bt[c * k + r] = b[r * n + c];
+        }
+    }
+    let mut out = vec![C0; m * n];
+    let n_threads = if m * k * n >= 1_500_000 { 8usize.min(m) } else { 1usize };
+    if n_threads == 1 {
+        for i in 0..m {
+            let ar = &a[i * k..(i + 1) * k];
+            let cr = &mut out[i * n..(i + 1) * n];
+            for j in 0..n {
+                let bc = &bt[j * k..(j + 1) * k];
+                let (mut sr, mut si) = (0.0f64, 0.0f64);
+                for p in 0..k {
+                    sr += ar[p].re * bc[p].re - ar[p].im * bc[p].im;
+                    si += ar[p].re * bc[p].im + ar[p].im * bc[p].re;
+                }
+                cr[j] = Complex64::new(sr, si);
+            }
+        }
+        return out;
+    }
+    let chunk_rows = m.div_ceil(n_threads);
+    thread::scope(|scope| {
+        let bt_ref = &bt;
+        for (ti, chunk) in out.chunks_mut(chunk_rows * n).enumerate() {
+            let rs = ti * chunk_rows;
+            let rh = chunk.len() / n;
+            scope.spawn(move || {
+                for di in 0..rh {
+                    let i = rs + di;
+                    let ar = &a[i * k..(i + 1) * k];
+                    let cr = &mut chunk[di * n..(di + 1) * n];
+                    for j in 0..n {
+                        let bc = &bt_ref[j * k..(j + 1) * k];
+                        let (mut sr, mut si) = (0.0f64, 0.0f64);
+                        for p in 0..k {
+                            sr += ar[p].re * bc[p].re - ar[p].im * bc[p].im;
+                            si += ar[p].re * bc[p].im + ar[p].im * bc[p].re;
+                        }
+                        cr[j] = Complex64::new(sr, si);
+                    }
+                }
+            });
+        }
+    });
+    out
+}
+
+/// Fast exact Hermitian sign `sgn(H_W)` via parallel Newton-Schulz (`Y_{k+1} = Y_k (3 I - Y_k^2) / 2`),
+/// seeded with exact spectral range from `faer` (`base::linalg::hermitian_eigenvalues`).
+fn fast_hermitian_sgn(dim: usize, hw: &[Complex64]) -> (i32, usize, usize, f64, Vec<Complex64>) {
     let vals = base::linalg::hermitian_eigenvalues(dim, hw);
     let mut n_pos = 0usize;
     let mut n_neg = 0usize;
     let mut min_abs = f64::INFINITY;
+    let mut max_abs = 0.0f64;
     for &lam in &vals {
         let a = lam.abs();
         if a < min_abs {
             min_abs = a;
+        }
+        if a > max_abs {
+            max_abs = a;
         }
         if lam >= 0.0 {
             n_pos += 1;
@@ -531,24 +584,68 @@ fn exact_overlap_index_and_gw(
     }
     let ind = ((n_neg as i32) - (n_pos as i32)) / 2;
 
+    let scale = 1.0 / (1.02 * max_abs.max(1e-12));
+    let mut y: Vec<Complex64> = hw.iter().map(|z| *z * scale).collect();
+    for _ in 0..45 {
+        let y2 = mat_mul_par(dim, dim, dim, &y, &y);
+        let mut err2 = 0.0f64;
+        let mut rhs = vec![C0; dim * dim];
+        for i in 0..dim {
+            for j in 0..dim {
+                let id = if i == j { 1.0 } else { 0.0 };
+                let dr = id - y2[i * dim + j].re;
+                let di = -y2[i * dim + j].im;
+                err2 += dr * dr + di * di;
+                rhs[i * dim + j] = Complex64::new(
+                    (if i == j { 3.0 } else { 0.0 }) - y2[i * dim + j].re,
+                    -y2[i * dim + j].im,
+                );
+            }
+        }
+        if err2.sqrt() < 1e-12 {
+            break;
+        }
+        let yn = mat_mul_par(dim, dim, dim, &y, &rhs);
+        for i in 0..dim {
+            for j in i..dim {
+                let avg = (yn[i * dim + j] + yn[j * dim + i].conj()) * 0.25;
+                y[i * dim + j] = avg;
+                y[j * dim + i] = avg.conj();
+            }
+        }
+    }
+    (ind, n_neg, n_pos, min_abs, y)
+}
+
+/// Computes exact overlap index `ind(D_ov) = (n_- - n_+)/2`, minimum `|lambda(H_W)|`,
+/// and (when `compute_gw_check` is true) exact Ginsparg-Wilson residual.
+fn exact_overlap_index_and_gw(
+    dim: usize,
+    nc: usize,
+    hw: &[Complex64],
+    compute_gw_check: bool,
+) -> (i32, usize, usize, f64, f64) {
     if !compute_gw_check {
+        let vals = base::linalg::hermitian_eigenvalues(dim, hw);
+        let mut n_pos = 0usize;
+        let mut n_neg = 0usize;
+        let mut min_abs = f64::INFINITY;
+        for &lam in &vals {
+            let a = lam.abs();
+            if a < min_abs {
+                min_abs = a;
+            }
+            if lam >= 0.0 {
+                n_pos += 1;
+            } else {
+                n_neg += 1;
+            }
+        }
+        let ind = ((n_neg as i32) - (n_pos as i32)) / 2;
         return (ind, n_neg, n_pos, min_abs, 0.0);
     }
 
-    let mat = DMatrix::from_row_slice(dim, dim, hw);
-    let eig = mat.symmetric_eigen();
-    let u = &eig.eigenvectors;
-    let ev = &eig.eigenvalues;
-    let mut u_scaled = u.clone();
-    for col in 0..dim {
-        let s = if ev[col] >= 0.0 { 1.0 } else { -1.0 };
-        for row in 0..dim {
-            u_scaled[(row, col)] *= s;
-        }
-    }
-    let mut sgn = DMatrix::<Complex64>::zeros(dim, dim);
-    sgn.gemm(C1, &u_scaled, &u.adjoint(), C0);
-
+    let (ind, n_neg, n_pos, min_abs, sgn) = fast_hermitian_sgn(dim, hw);
     let (_, g5) = euclidean_gammas();
     let mut g5_diag = vec![0.0f64; dim];
     for i in 0..dim {
@@ -556,50 +653,114 @@ fn exact_overlap_index_and_gw(
         g5_diag[i] = g5[spin];
     }
 
-    let mut d_ov = DMatrix::<Complex64>::identity(dim, dim);
+    let mut d_ov = vec![C0; dim * dim];
     for r in 0..dim {
         let sg = g5_diag[r];
         for c in 0..dim {
-            d_ov[(r, c)] += sgn[(r, c)] * sg;
+            d_ov[r * dim + c] = sgn[r * dim + c] * sg + if r == c { C1 } else { C0 };
         }
     }
 
-    let mut g5_d = DMatrix::<Complex64>::zeros(dim, dim);
-    let mut d_g5 = DMatrix::<Complex64>::zeros(dim, dim);
+    let mut g5_d = vec![C0; dim * dim];
+    let mut d_g5 = vec![C0; dim * dim];
     for r in 0..dim {
         for c in 0..dim {
-            g5_d[(r, c)] = d_ov[(r, c)] * g5_diag[r];
-            d_g5[(r, c)] = d_ov[(r, c)] * g5_diag[c];
+            g5_d[r * dim + c] = d_ov[r * dim + c] * g5_diag[r];
+            d_g5[r * dim + c] = d_ov[r * dim + c] * g5_diag[c];
         }
     }
-    let rhs = &d_ov * &g5_d;
-    let diff = &g5_d + &d_g5 - &rhs;
-    (ind, n_neg, n_pos, min_abs, diff.norm())
+    let rhs = mat_mul_par(dim, dim, dim, &d_ov, &g5_d);
+    let mut err2 = 0.0f64;
+    for i in 0..(dim * dim) {
+        let d = g5_d[i] + d_g5[i] - rhs[i];
+        err2 += d.norm_sqr();
+    }
+    (ind, n_neg, n_pos, min_abs, err2.sqrt())
 }
 
 /// Extracts exact orthonormal basis `V` of `Im(P̂_+) = Im((1 - sgn(H_W))/2)`.
 fn negative_eigenvector_basis(dim: usize, hw: &[Complex64]) -> (i32, f64, DMatrix<Complex64>) {
-    let mat = DMatrix::from_row_slice(dim, dim, hw);
-    let eig = mat.symmetric_eigen();
-    let mut neg_cols = Vec::new();
-    let mut min_abs = f64::INFINITY;
-    for k in 0..dim {
-        let lam = eig.eigenvalues[k];
-        let a = lam.abs();
-        if a < min_abs {
-            min_abs = a;
+    if dim <= 160 {
+        let mat = DMatrix::from_row_slice(dim, dim, hw);
+        let eig = mat.symmetric_eigen();
+        let mut neg_cols = Vec::new();
+        let mut min_abs = f64::INFINITY;
+        for k in 0..dim {
+            let lam = eig.eigenvalues[k];
+            let a = lam.abs();
+            if a < min_abs {
+                min_abs = a;
+            }
+            if lam < 0.0 {
+                neg_cols.push(k);
+            }
         }
-        if lam < 0.0 {
-            neg_cols.push(k);
+        let rank = neg_cols.len();
+        let n_pos = dim - rank;
+        let ind = ((rank as i32) - (n_pos as i32)) / 2;
+        let mut basis = DMatrix::<Complex64>::zeros(dim, rank);
+        for (j, &col) in neg_cols.iter().enumerate() {
+            for i in 0..dim {
+                basis[(i, j)] = eig.eigenvectors[(i, col)];
+            }
+        }
+        return (ind, min_abs, basis);
+    }
+
+    // Fast parallel Newton-Schulz projector + pivoted re-orthogonalized Gram-Schmidt
+    let (ind, rank, _n_pos, min_abs, sgn) = fast_hermitian_sgn(dim, hw);
+    let mut p_plus = vec![C0; dim * dim];
+    for i in 0..dim {
+        for j in 0..dim {
+            let mut v = sgn[i * dim + j] * (-0.5);
+            if i == j {
+                v += Complex64::new(0.5, 0.0);
+            }
+            p_plus[i * dim + j] = v;
         }
     }
-    let rank = neg_cols.len();
-    let n_pos = dim - rank;
-    let ind = ((rank as i32) - (n_pos as i32)) / 2;
+    let mut cols: Vec<(f64, usize)> = (0..dim)
+        .map(|j| {
+            let mut n2 = 0.0;
+            for i in 0..dim {
+                n2 += p_plus[i * dim + j].norm_sqr();
+            }
+            (n2, j)
+        })
+        .collect();
+    cols.sort_by(|a, b| b.0.total_cmp(&a.0));
+
+    let mut vecs: Vec<Vec<Complex64>> = Vec::with_capacity(rank);
+    for &(_, j) in &cols {
+        if vecs.len() == rank {
+            break;
+        }
+        let mut v: Vec<Complex64> = (0..dim).map(|i| p_plus[i * dim + j]).collect();
+        for _ in 0..2 {
+            for b in &vecs {
+                let mut dot = C0;
+                for i in 0..dim {
+                    dot += b[i].conj() * v[i];
+                }
+                for i in 0..dim {
+                    v[i] -= dot * b[i];
+                }
+            }
+        }
+        let nm = v.iter().map(|z| z.norm_sqr()).sum::<f64>().sqrt();
+        if nm > 1e-6 {
+            let inv = 1.0 / nm;
+            for z in &mut v {
+                *z *= inv;
+            }
+            vecs.push(v);
+        }
+    }
+    assert_eq!(vecs.len(), rank, "projector basis rank mismatch");
     let mut basis = DMatrix::<Complex64>::zeros(dim, rank);
-    for (j, &col) in neg_cols.iter().enumerate() {
+    for (j, v) in vecs.iter().enumerate() {
         for i in 0..dim {
-            basis[(i, j)] = eig.eigenvectors[(i, col)];
+            basis[(i, j)] = v[i];
         }
     }
     (ind, min_abs, basis)
@@ -863,9 +1024,9 @@ fn run_bpst_q1_loop_on_torus(
 ) -> LuscherLoopDefectRow {
     let l_f = torus.l_side as f64;
     let base_shifts = [0.37, 0.53, 0.71, 0.89];
-    let eps_y = 0.014f64;
-    let eps_inst_m = 0.020f64;
-    let eps_inst_shift = 0.025f64;
+    let eps_y = 0.0035f64;
+    let eps_inst_m = 0.0040f64;
+    let eps_inst_shift = 0.0050f64;
 
     let gauge_ay = |x: usize, dth: [f64; 4], s: f64| -> f64 {
         let th = [
@@ -1198,7 +1359,7 @@ pub fn run_instanton_overlap_audit(smoke: bool) -> InstantonOverlapReport {
     // 1B. Smooth BPST-like S^4-Hopf SU(2) subset SU(5) Q = +1 and Q = -1 on L = 3, 4 (Z^4 and D_4)!
     let bpst_sizes: &[i32] = if smoke { &[3] } else { &[3, 4] };
     for &l_side in bpst_sizes {
-        for &(is_d4, m_bare, m_inst) in &[(false, 1.4, 2.2), (true, 1.0, 1.7)] {
+        for &(is_d4, m_bare, m_inst) in &[(false, 1.4, 2.2), (true, 1.0, 1.85)] {
             let torus = GaugeTorus::new(is_d4, l_side);
             let l_f = l_side as f64;
             for &target_q in &[1i32, -1i32] {
@@ -1275,7 +1436,7 @@ pub fn run_instanton_overlap_audit(smoke: bool) -> InstantonOverlapReport {
     // 2B. Live Q = +1 SU(5) 10 + 5bar closed-loop Lüscher defect on Smooth BPST S^4-Hopf (L = 3, Z^4 vs D_4)
     let bpst_steps_l3 = if smoke { 4 } else { 6 };
     let b_z4_l3 = run_bpst_q1_loop_on_torus(&z4_l3, 1.4, 2.2, bpst_steps_l3);
-    let b_d4_l3 = run_bpst_q1_loop_on_torus(&d4_l3, 1.0, 1.7, bpst_steps_l3);
+    let b_d4_l3 = run_bpst_q1_loop_on_torus(&d4_l3, 1.0, 1.85, bpst_steps_l3);
     let bpst_ratio_l3 = b_d4_l3.abs_delta_phi_rad / b_z4_l3.abs_delta_phi_rad.max(1e-15);
 
     // 3. Full non-block-diagonal SU(5) off-diagonal perturbation cross-check at L = 2

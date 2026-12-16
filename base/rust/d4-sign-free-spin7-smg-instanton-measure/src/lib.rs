@@ -172,6 +172,19 @@ mod tests {
     #[test]
     fn test_pillars345_q_plus_minus_1_overlap_index_and_luscher_loop() {
         let r = run_instanton_overlap_audit(true);
+        for row in &r.instanton_index_rows {
+            eprintln!(
+                "IDX {} {} L={} target={} ind={} q_geo={:.4} min_hw={:.4} gw={:.2e}",
+                row.background_type,
+                row.lattice_name,
+                row.l_side,
+                row.target_q,
+                row.ind_d_ov,
+                row.q_geo_clover,
+                row.min_abs_hw,
+                row.gw_residual_frob
+            );
+        }
         assert!(r.all_q_plus_minus_1_exact);
         assert!(r.max_gw_residual_checked < 1e-10);
         for row in &r.instanton_index_rows {

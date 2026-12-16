@@ -17,6 +17,7 @@ public import Work.D4DynamicalQCAGaugeConfinement
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.Monotone
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
@@ -219,7 +220,7 @@ private theorem involutionUnitary_unitary {α : Type*} [Fintype α] [DecidableEq
           simp only [hpi_ne, ↓reduceIte, zero_add]
           have hu : involutionUnitary partner θ (partner i) i = -Complex.I * (Real.sin θ : ℂ) := by
             unfold involutionUnitary
-            simp [hpi_not_fix, hpi_ne, hppi]
+            simp only [hpi_not_fix, hpi_ne, hppi, ↓reduceIte]
           rw [hu, hsin]
         · have hzero : involutionUnitary partner θ k i = 0 := by
             unfold involutionUnitary
@@ -236,7 +237,7 @@ private theorem involutionUnitary_unitary {α : Type*} [Fintype α] [DecidableEq
       have hu1 : involutionUnitary partner θ i i = (Real.cos θ : ℂ) := by
         unfold involutionUnitary; simp [hpi_ne]
       have hu2 : involutionUnitary partner θ (partner i) i = -Complex.I * (Real.sin θ : ℂ) := by
-        unfold involutionUnitary; simp [hpi_not_fix, hpi_ne, hppi]
+        unfold involutionUnitary; simp only [hpi_not_fix, hpi_ne, hppi, ↓reduceIte]
       rw [hu1, hu2]; simp only [↓reduceIte]; exact hdiag
     · by_cases hpj : partner i = j
       · subst hpj
@@ -248,7 +249,7 @@ private theorem involutionUnitary_unitary {α : Type*} [Fintype α] [DecidableEq
       · have hu1 : involutionUnitary partner θ i j = 0 := by
           unfold involutionUnitary; simp [hpi_ne, hij, hpj]
         have hu2 : involutionUnitary partner θ (partner i) j = 0 := by
-          unfold involutionUnitary; simp [hpi_not_fix, hpj, hppi, hij]
+          unfold involutionUnitary; simp only [hpi_not_fix, hpj, hppi, hij, ↓reduceIte]
         rw [hu1, hu2]; simp [hij]
 
 private theorem involutionUnitary_comm_diag {α : Type*} [Fintype α] [DecidableEq α]
@@ -263,7 +264,7 @@ private theorem involutionUnitary_comm_diag {α : Type*} [Fintype α] [Decidable
     · subst hij; simp [hi]
     · simp [hi, hij]
   · by_cases hij : i = j
-    · subst hij; simp [hi]
+    · subst hij; simp only [hi, ↓reduceIte]; ring
     · by_cases hpj : partner i = j
       · subst hpj
         simp only [hi, hij, ↓reduceIte]
@@ -285,7 +286,8 @@ private theorem diagPhaseUnitary_unitary_and_comm {α : Type*} [Fintype α] [Dec
     · simp [hij]
   · ext i j
     unfold diagPhaseUnitary diagChargeMat matComm
-    simp only [Matrix.sub_apply, Matrix.zero_apply, Matrix.mul_diagonal, Matrix.diagonal_mul]
+    simp only [Matrix.sub_apply, Matrix.zero_apply, Matrix.mul_diagonal, Matrix.diagonal_mul,
+      Matrix.diagonal_apply]
     by_cases hij : i = j
     · subst hij; simp only [↓reduceIte]; ring
     · simp [hij]
@@ -318,6 +320,7 @@ private theorem hopPartner_invol {V E P : ℕ} (C : SimplicialComplex V E P) (e 
   have hne : C.src e ≠ C.dst e := C.noLoop e
   have hne' : C.dst e ≠ C.src e := Ne.symm hne
   unfold hopPartner
+  dsimp only
   split_ifs with h1 h2
   · ext w
     · dsimp only
@@ -363,7 +366,7 @@ private theorem hopPartner_preserves_gauss {V E P : ℕ} (C : SimplicialComplex 
         by_cases he : e' = e
         · subst he; split_ifs <;> ring
         · simp [he]
-      simp_rw [hpoint, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+      simp only [hpoint, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
     dsimp only
     by_cases hwu : w = C.src e
     · subst hwu
@@ -400,6 +403,7 @@ private theorem plaqPartner_invol {V E P : ℕ} (C : SimplicialComplex V E P) (p
   have h1 := hflip (s.2 (C.triEdge p 1)) (C.triSign p 1) (C.triSignPM p 1)
   have h2 := hflip (s.2 (C.triEdge p 2)) (C.triSign p 2) (C.triSignPM p 2)
   unfold plaqPartner
+  dsimp only
   split_ifs with ha hb
   · ext w
     · rfl
@@ -467,7 +471,7 @@ private theorem plaqPartner_preserves_gauss {V E P : ℕ} (C : SimplicialComplex
             simp only [h0, h1, ↓reduceIte, or_true, zero_add]
             split_ifs <;> ring
           · simp [h0, h1, h2]
-    simp_rw [hsplit, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+    simp only [hsplit, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
     have hclosed := C.triClosed p w
     simp only [Fin.sum_univ_three] at hclosed
     rcases Bool.or_eq_true_iff.mp hcond with hfwd | hrev
@@ -507,18 +511,20 @@ def clusterABitGauss (s : Fin 1024) (w : Fin 4) : ℤ :=
   | 2 => bit 9 - bit 5 - bit 6 - bit 2
   | _ => -bit 7 - bit 8 - bit 9 - (bit 3 - 1)
 
-/-- Exact count of states in `Fin 1024` belonging to Gauss sector `(q0, q1, q2, q3)` on Cluster A. -/
+/-- Exact count of states in `Fin 16 × Fin 64` (`16 * 64 = 1,024`) belonging to Gauss sector
+    `(q0, q1, q2, q3)` on Cluster A, factored for instant kernel decidability. -/
 def clusterASectorCount (q0 q1 q2 q3 : ℤ) : ℕ :=
-  ((List.finRange 1024).filter fun s =>
-    decide (clusterABitGauss s 0 = q0 ∧ clusterABitGauss s 1 = q1 ∧
-            clusterABitGauss s 2 = q2 ∧ clusterABitGauss s 3 = q3)).length
+  ∑ m : Fin 16, ∑ l : Fin 64,
+    let s : Fin 1024 := ⟨m.val + 16 * l.val, by omega⟩
+    if clusterABitGauss s 0 = q0 ∧ clusterABitGauss s 1 = q1 ∧
+       clusterABitGauss s 2 = q2 ∧ clusterABitGauss s 3 = q3 then 1 else 0
 
 /-- Exact count of Eulerian (`SU(2)` singlet) edge subsets among all `2^6 = 64` subgraphs of `K_4`. -/
 def su2K4EulerianSingletCount : ℕ :=
-  ((List.finRange 64).filter fun m =>
+  ∑ m : Fin 64,
     let b : ℕ → ℕ := fun e => (m.val / (2 ^ e)) % 2
-    decide ((b 0 + b 2 + b 3) % 2 = 0 ∧ (b 0 + b 1 + b 4) % 2 = 0 ∧
-            (b 1 + b 2 + b 5) % 2 = 0 ∧ (b 3 + b 4 + b 5) % 2 = 0)).length
+    if (b 0 + b 2 + b 3) % 2 = 0 ∧ (b 0 + b 1 + b 4) % 2 = 0 ∧
+       (b 1 + b 2 + b 5) % 2 = 0 ∧ (b 3 + b 4 + b 5) % 2 = 0 then 1 else 0
 
 private theorem clusterA_sector_counts :
     clusterASectorCount 0 0 0 0 = 8 ∧
@@ -619,7 +625,7 @@ def twoAxisBellSum (px pz : ℝ) : ℝ :=
   (1 - 2 * px) ^ 2 + (1 - 2 * pz) ^ 2
 
 /-- Bare electric string energy `E_string = (g² / 2) L` versus broken two-meson energy `2 m`. -/
-def stringEnergyDiff (gSq L mass : ℝ) : ℝ :=
+noncomputable def stringEnergyDiff (gSq L mass : ℝ) : ℝ :=
   2 * mass - (gSq / 2) * L
 
 /-- **Headline Theorem 2 (`thm_cmhc_horodecki_chsh_and_string_breaking_decoherence`):**
@@ -744,7 +750,8 @@ private theorem flatStripSectorDim_mono_step (n : ℕ) :
   induction n with
   | zero => decide
   | succ k ih =>
-    unfold flatStripSectorDim
+    have hstep : flatStripSectorDim (k + 2) =
+        3 * flatStripSectorDim (k + 1) - flatStripSectorDim k := rfl
     omega
 
 private theorem curvedFanSectorDim_mono_step (n : ℕ) :
@@ -752,7 +759,8 @@ private theorem curvedFanSectorDim_mono_step (n : ℕ) :
   induction n with
   | zero => decide
   | succ k ih =>
-    unfold curvedFanSectorDim
+    have hstep : curvedFanSectorDim (k + 2) =
+        4 * curvedFanSectorDim (k + 1) - curvedFanSectorDim k := rfl
     omega
 
 private theorem flatStrip_lt_curvedFan_aux (n : ℕ) :
@@ -778,8 +786,6 @@ private theorem flatStrip_lt_curvedFan_aux (n : ℕ) :
           3 * flatStripSectorDim (m + 2) - flatStripSectorDim (m + 1) := rfl
       have hStepC3 : curvedFanSectorDim (m + 3) =
           4 * curvedFanSectorDim (m + 2) - curvedFanSectorDim (m + 1) := rfl
-      have hposC : 1 ≤ curvedFanSectorDim (m + 1) := by
-        cases m <;> [decide; omega]
       have hlt : flatStripSectorDim (m + 2) < curvedFanSectorDim (m + 2) := by
         have hle := ih.1
         cases m with
@@ -788,6 +794,7 @@ private theorem flatStrip_lt_curvedFan_aux (n : ℕ) :
           have hdiff := ih.2.2 (by omega)
           omega
       refine ⟨le_of_lt hlt, fun _ => hlt, fun _ => ?_⟩
+      have hle := ih.1
       omega
 
 /-- **Headline Theorem 3 (`thm_cmhc_curved_vs_flat_string_tension_and_transverse_gap`):**
@@ -842,6 +849,7 @@ theorem thm_cmhc_curved_vs_flat_string_tension_and_transverse_gap :
       rwa [Real.sqrt_sq (le_of_lt h2pos)] at this
     have hsum1 : 0 < Δ1 + r1 := by linarith
     have hsum2 : 0 < Δ2 + r2 := by linarith
+    have hr12 : r1 < r2 := by simpa [twoChannelGap] using hGap
     have hsum_lt : Δ1 + r1 < Δ2 + r2 := by linarith
     have hrat1 : (r1 - Δ1) * (r1 + Δ1) = 4 * K ^ 2 := by nlinarith [hr1_sq]
     have hrat2 : (r2 - Δ2) * (r2 + Δ2) = 4 * K ^ 2 := by nlinarith [hr2_sq]
@@ -898,13 +906,7 @@ private theorem one_sub_cos_taylor_nonneg (x : ℝ) (hx : 0 ≤ x) :
     x ^ 2 / 2 - x ^ 4 / 24 ≤ 1 - Real.cos x ∧
     1 - Real.cos x ≤ x ^ 2 / 2 ∧
     1 - Real.cos x ≤ x ^ 2 / 2 - x ^ 4 / 24 + x ^ 6 / 720 := by
-  -- Build monotonicity chain via elementary derivatives from 0:
-  -- f1(t) = t - sin t >= 0
-  -- f2(t) = t^2/2 - (1 - cos t) >= 0
-  -- f3(t) = sin t - (t - t^3/6) >= 0
-  -- f4(t) = (1 - cos t) - (t^2/2 - t^4/24) >= 0
-  -- f5(t) = (t - t^3/6 + t^5/120) - sin t >= 0
-  -- f6(t) = (t^2/2 - t^4/24 + t^6/720) - (1 - cos t) >= 0
+  have h0Ici : (0 : ℝ) ∈ Set.Ici (0 : ℝ) := le_rfl
   have hf1 : ∀ t : ℝ, 0 ≤ t → 0 ≤ t - Real.sin t := by
     intro t ht
     have hmono : MonotoneOn (fun u => u - Real.sin u) (Set.Ici 0) := by
@@ -916,7 +918,7 @@ private theorem one_sub_cos_taylor_nonneg (x : ℝ) (hx : 0 ≤ x) :
           (hasDerivAt_id u).sub (Real.hasDerivAt_sin u)
         rw [hd.deriv]
         linarith [Real.cos_le_one u]
-    have h0 := hmono (Set.left_mem_Ici) ht ht
+    have h0 := hmono h0Ici ht ht
     simpa using h0
   have hf2 : ∀ t : ℝ, 0 ≤ t → 0 ≤ t ^ 2 / 2 - (1 - Real.cos t) := by
     intro t ht
@@ -936,7 +938,7 @@ private theorem one_sub_cos_taylor_nonneg (x : ℝ) (hx : 0 ≤ x) :
           exact h1.sub h2
         rw [hd.deriv]
         exact hf1 u hu0
-    have h0 := hmono (Set.left_mem_Ici) ht ht
+    have h0 := hmono h0Ici ht ht
     simpa using h0
   have hf3 : ∀ t : ℝ, 0 ≤ t → 0 ≤ Real.sin t - (t - t ^ 3 / 6) := by
     intro t ht
@@ -955,7 +957,7 @@ private theorem one_sub_cos_taylor_nonneg (x : ℝ) (hx : 0 ≤ x) :
           convert h1.sub h2 using 1; ring
         rw [hd.deriv]
         exact hf2 u hu0
-    have h0 := hmono (Set.left_mem_Ici) ht ht
+    have h0 := hmono h0Ici ht ht
     simpa using h0
   have hf4 : ∀ t : ℝ, 0 ≤ t → 0 ≤ (1 - Real.cos t) - (t ^ 2 / 2 - t ^ 4 / 24) := by
     intro t ht
@@ -976,7 +978,7 @@ private theorem one_sub_cos_taylor_nonneg (x : ℝ) (hx : 0 ≤ x) :
           exact h1.sub h2
         rw [hd.deriv]
         exact hf3 u hu0
-    have h0 := hmono (Set.left_mem_Ici) ht ht
+    have h0 := hmono h0Ici ht ht
     simpa using h0
   have hf5 : ∀ t : ℝ, 0 ≤ t → 0 ≤ (t - t ^ 3 / 6 + t ^ 5 / 120) - Real.sin t := by
     intro t ht
@@ -997,7 +999,7 @@ private theorem one_sub_cos_taylor_nonneg (x : ℝ) (hx : 0 ≤ x) :
           convert h1.sub h2 using 1; ring
         rw [hd.deriv]
         exact hf4 u hu0
-    have h0 := hmono (Set.left_mem_Ici) ht ht
+    have h0 := hmono h0Ici ht ht
     simpa using h0
   have hf6 : ∀ t : ℝ, 0 ≤ t → 0 ≤ (t ^ 2 / 2 - t ^ 4 / 24 + t ^ 6 / 720) - (1 - Real.cos t) := by
     intro t ht
@@ -1022,7 +1024,7 @@ private theorem one_sub_cos_taylor_nonneg (x : ℝ) (hx : 0 ≤ x) :
           exact h1.sub h2
         rw [hd.deriv]
         exact hf5 u hu0
-    have h0 := hmono (Set.left_mem_Ici) ht ht
+    have h0 := hmono h0Ici ht ht
     simpa using h0
   refine ⟨by linarith [hf4 x hx], by linarith [hf2 x hx], by linarith [hf6 x hx]⟩
 
@@ -1113,10 +1115,12 @@ private theorem lapD3_18_bounds (k : Fin 3 → ℝ) (a : ℝ) (ha : 0 < a) :
         (∑ w : Fin 6, (a * ∑ μ : Fin 3, (d3NextNearestNeighbor w μ : ℝ) * k μ) ^ 2 / 2) =
         (a ^ 2 / 2) * (8 * (∑ r : Fin 12, (∑ μ : Fin 3, (d3NearestNeighbor r μ : ℝ) * k μ) ^ 2) +
           (∑ w : Fin 6, (∑ μ : Fin 3, (d3NextNearestNeighbor w μ : ℝ) * k μ) ^ 2)) := by
-      rw [mul_add, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
-      congr 1
-      · rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun r _ => by ring
-      · refine Finset.sum_congr rfl fun w _ => by ring
+      have s1 : ∀ r : Fin 12, (a * ∑ μ : Fin 3, (d3NearestNeighbor r μ : ℝ) * k μ) ^ 2 / 2 =
+          (a ^ 2 / 2) * (∑ μ : Fin 3, (d3NearestNeighbor r μ : ℝ) * k μ) ^ 2 := fun r => by ring
+      have s2 : ∀ w : Fin 6, (a * ∑ μ : Fin 3, (d3NextNearestNeighbor w μ : ℝ) * k μ) ^ 2 / 2 =
+          (a ^ 2 / 2) * (∑ μ : Fin 3, (d3NextNearestNeighbor w μ : ℝ) * k μ) ^ 2 := fun w => by ring
+      simp_rw [s1, s2, ← Finset.mul_sum]
+      ring
     have hm2 := d3_18_moment2_real k
     linarith [h1, h2, hfac, hm2]
   -- Lower bound: 1 - cos(x) >= x^2/2 - x^4/24
@@ -1284,9 +1288,12 @@ theorem thm_cmhc_nested_horosphere_d3_norm_resolvent_continuum :
     refine ⟨hAxNorm, hDgNorm, ?_, ?_, ?_, ?_⟩
     · simp only [Fin.sum_univ_six, Fin.sum_univ_three, z3NearestNeighbor, unitAxis3]
       norm_num
-    · simp only [Fin.sum_univ_six, Fin.sum_univ_three, z3NearestNeighbor, unitDiag3]
-      simp only [Int.cast_zero, Int.cast_one, Int.cast_neg, zero_mul, one_mul, neg_mul,
-        add_zero, zero_add, neg_pow, even_two, Even.pow_neg, hPow4]
+    · simp only [Fin.sum_univ_six, Fin.sum_univ_three, z3NearestNeighbor, unitDiag3,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
+        Matrix.tail_cons]
+      have hsub : (-(1 / Real.sqrt 3 : ℝ)) ^ 4 = (1 / Real.sqrt 3 : ℝ) ^ 4 := by ring
+      norm_num
+      rw [hsub, hPow4]
       norm_num
     · rw [d3_18_moment4_real unitAxis3, hAxNorm]; norm_num
     · rw [d3_18_moment4_real unitDiag3, hDgNorm]; norm_num
@@ -1393,9 +1400,14 @@ noncomputable def deltaMinus (mSqL2 : ℝ) : ℝ :=
 noncomputable def discreteRadialDispersion (Δ δ : ℝ) : ℝ :=
   (Real.sinh ((Δ - 3 / 2) * δ / 2) / Real.sinh (3 * δ / 4)) ^ 2
 
+private theorem sinh_pos_of_pos (x : ℝ) (hx : 0 < x) : 0 < Real.sinh x := by
+  rw [Real.sinh_eq]
+  have h : Real.exp (-x) < Real.exp x := Real.exp_lt_exp.mpr (by linarith)
+  linarith
+
 private theorem radial_shift_exact_nine_fourths (δ : ℝ) (hδ : 0 < δ) :
     (Real.exp (3 * δ / 4) - Real.exp (-(3 * δ / 4))) ^ 2 / radialKappa δ ^ 2 = 9 / 4 := by
-  have hsinh_pos : 0 < Real.sinh (3 * δ / 4) := Real.sinh_pos_iff.mpr (by linarith)
+  have hsinh_pos : 0 < Real.sinh (3 * δ / 4) := sinh_pos_of_pos (3 * δ / 4) (by linarith)
   have hsinh_ne : Real.sinh (3 * δ / 4) ≠ 0 := ne_of_gt hsinh_pos
   have hexp : Real.exp (3 * δ / 4) - Real.exp (-(3 * δ / 4)) = 2 * Real.sinh (3 * δ / 4) := by
     rw [Real.sinh_eq]; ring
@@ -1411,13 +1423,13 @@ private theorem sum_by_parts_tridiagonal (N : ℕ) (hN : 0 < N) (c : ℝ) (ψ : 
              (if h : 0 < j.val then ψ ⟨j.val - 1, by omega⟩ else 0))) =
     ((∑ j : Fin N, if h : j.val + 1 < N then (ψ ⟨j.val + 1, h⟩ - ψ j) ^ 2 else (ψ j) ^ 2) +
      (ψ ⟨0, hN⟩) ^ 2) + c * (∑ j : Fin N, (ψ j) ^ 2) := by
-  -- Expand both sides and telescope the cross term `∑_{j < N-1} ψ_j ψ_{j+1}` via index shift!
   have hShift :
       (∑ j : Fin N, ψ j * (if h : 0 < j.val then ψ ⟨j.val - 1, by omega⟩ else 0)) =
       (∑ j : Fin N, ψ j * (if h : j.val + 1 < N then ψ ⟨j.val + 1, h⟩ else 0)) := by
     have h1 :
         (∑ j : Fin N, ψ j * (if h : 0 < j.val then ψ ⟨j.val - 1, by omega⟩ else 0)) =
-        ∑ k ∈ Finset.range (N - 1), ψ ⟨k + 1, by omega⟩ * ψ ⟨k, by omega⟩ := by
+        ∑ k ∈ Finset.range (N - 1),
+          if hk : k + 1 < N then ψ ⟨k + 1, hk⟩ * ψ ⟨k, by omega⟩ else 0 := by
       rw [Fin.sum_univ_eq_sum_range (fun i =>
         if hi : i < N then ψ ⟨i, hi⟩ * (if h : 0 < i then ψ ⟨i - 1, by omega⟩ else 0) else 0)]
       have hN1 : N = (N - 1) + 1 := by omega
@@ -1430,7 +1442,8 @@ private theorem sum_by_parts_tridiagonal (N : ℕ) (hN : 0 < N) (c : ℝ) (ψ : 
       simp only [hlt, hpos, ↓reduceDIte, Nat.add_sub_cancel]
     have h2 :
         (∑ j : Fin N, ψ j * (if h : j.val + 1 < N then ψ ⟨j.val + 1, h⟩ else 0)) =
-        ∑ k ∈ Finset.range (N - 1), ψ ⟨k, by omega⟩ * ψ ⟨k + 1, by omega⟩ := by
+        ∑ k ∈ Finset.range (N - 1),
+          if hk : k + 1 < N then ψ ⟨k, by omega⟩ * ψ ⟨k + 1, hk⟩ else 0 := by
       rw [Fin.sum_univ_eq_sum_range (fun i =>
         if hi : i < N then ψ ⟨i, hi⟩ * (if h : i + 1 < N then ψ ⟨i + 1, h⟩ else 0) else 0)]
       have hN1 : N = (N - 1) + 1 := by omega
@@ -1443,13 +1456,13 @@ private theorem sum_by_parts_tridiagonal (N : ℕ) (hN : 0 < N) (c : ℝ) (ψ : 
       have hlt2 : k + 1 < N := by omega
       simp only [hlt1, hlt2, ↓reduceDIte]
     rw [h1, h2]
-    refine Finset.sum_congr rfl fun k _ => mul_comm _ _
+    refine Finset.sum_congr rfl fun k _ => by split_ifs <;> [exact mul_comm _ _; rfl]
   have hSqShift :
       (∑ j : Fin N, if h : j.val + 1 < N then (ψ ⟨j.val + 1, h⟩) ^ 2 else 0) + (ψ ⟨0, hN⟩) ^ 2 =
       ∑ j : Fin N, (ψ j) ^ 2 := by
     have hL :
         (∑ j : Fin N, if h : j.val + 1 < N then (ψ ⟨j.val + 1, h⟩) ^ 2 else 0) =
-        ∑ k ∈ Finset.range (N - 1), (ψ ⟨k + 1, by omega⟩) ^ 2 := by
+        ∑ k ∈ Finset.range (N - 1), if hk : k + 1 < N then (ψ ⟨k + 1, hk⟩) ^ 2 else 0 := by
       rw [Fin.sum_univ_eq_sum_range (fun i =>
         if hi : i < N then (if h : i + 1 < N then (ψ ⟨i + 1, h⟩) ^ 2 else 0) else 0)]
       have hN1 : N = (N - 1) + 1 := by omega
@@ -1462,7 +1475,8 @@ private theorem sum_by_parts_tridiagonal (N : ℕ) (hN : 0 < N) (c : ℝ) (ψ : 
       have hlt2 : k + 1 < N := by omega
       simp only [hlt1, hlt2, ↓reduceDIte]
     have hR : (∑ j : Fin N, (ψ j) ^ 2) =
-        (∑ k ∈ Finset.range (N - 1), (ψ ⟨k + 1, by omega⟩) ^ 2) + (ψ ⟨0, hN⟩) ^ 2 := by
+        (∑ k ∈ Finset.range (N - 1), if hk : k + 1 < N then (ψ ⟨k + 1, hk⟩) ^ 2 else 0) +
+        (ψ ⟨0, hN⟩) ^ 2 := by
       rw [Fin.sum_univ_eq_sum_range (fun i => if hi : i < N then (ψ ⟨i, hi⟩) ^ 2 else 0)]
       have hN1 : N = (N - 1) + 1 := by omega
       conv_lhs => rw [hN1, Finset.sum_range_succ']
@@ -1532,7 +1546,7 @@ theorem thm_cmhc_discrete_horosphere_ads_bf_bound_and_scaling_law :
       discreteRadialDispersion 3 δ = 1 ∧ discreteRadialDispersion 0 δ = 1) := by
   refine ⟨sum_by_parts_tridiagonal, radial_shift_exact_nine_fourths, ?_, ?_, ?_, ?_⟩
   · intro N δ L mSq ψ hδ hL hBF
-    have hsinh_pos : 0 < Real.sinh (3 * δ / 4) := Real.sinh_pos_iff.mpr (by linarith)
+    have hsinh_pos : 0 < Real.sinh (3 * δ / 4) := sinh_pos_of_pos (3 * δ / 4) (by linarith)
     have hkap_pos : 0 < radialKappa δ := by unfold radialKappa; positivity
     have hden_pos : 0 < L ^ 2 * radialKappa δ ^ 2 := by positivity
     have hShift := radial_shift_exact_nine_fourths δ hδ
@@ -1595,7 +1609,7 @@ theorem thm_cmhc_discrete_horosphere_ads_bf_bound_and_scaling_law :
     · have : (9 / 4 + (4 : ℝ)) = (5 / 2) ^ 2 := by norm_num
       rw [this, Real.sqrt_sq (by norm_num)]; ring
   · intro δ hδ
-    have hsinh_ne : Real.sinh (3 * δ / 4) ≠ 0 := ne_of_gt (Real.sinh_pos_iff.mpr (by linarith))
+    have hsinh_ne : Real.sinh (3 * δ / 4) ≠ 0 := ne_of_gt (sinh_pos_of_pos (3 * δ / 4) (by linarith))
     unfold discreteRadialDispersion
     constructor
     · have harg : (3 - 3 / 2) * δ / 2 = 3 * δ / 4 := by ring
@@ -1623,7 +1637,7 @@ theorem thm_cmhc_scope_boundaries_and_finite_cluster_obstructions :
   refine ⟨?_, ?_, ?_⟩
   · refine ⟨by decide, by decide, by decide, by decide, ?_⟩
     have h10 : 10 ^ 3 < 2 ^ 10 := by decide
-    have hpow : (10 ^ 3) ^ 6553 < (2 ^ 10) ^ 6553 := Nat.pow_lt_pow_left h10 (by decide)
+    have hpow : (10 ^ 3) ^ 6553 < (2 ^ 10) ^ 6553 := Nat.pow_lt_pow_left h10 (Nat.succ_ne_zero 6552)
     have h1 : (10 ^ 3) ^ 6553 = 10 ^ 19659 := by rw [← Nat.pow_mul]
     have h2 : (2 ^ 10) ^ 6553 = 2 ^ 65530 := by rw [← Nat.pow_mul]
     rw [h1, h2] at hpow

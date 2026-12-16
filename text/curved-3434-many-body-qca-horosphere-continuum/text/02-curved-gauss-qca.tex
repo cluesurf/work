@@ -1,0 +1,136 @@
+\section{Curved Simplicial Gauge-Matter Automata and Exact Local Gauss Law}
+\label{sec:gauss}
+
+Let $\mathcal{C} = (V, E, P)$ be a finite oriented simplicial two-complex with $V$ vertices, $E$ directed loop-free edges $e = (u_e \to v_e)$ with $u_e \neq v_e$, and $P$ oriented triangular plaquettes. Each plaquette $p \in P$ specifies three pairwise distinct edges $(e_{p,0}, e_{p,1}, e_{p,2})$ and orientation signs $s_{p,k} \in \{+1, -1\}$ obeying the closed-cycle boundary condition at every vertex $w \in V$,
+\begin{equation}
+  \sum_{k=0}^{2} s_{p,k} \Big(\delta_{u_{e_{p,k}}, w} - \delta_{v_{e_{p,k}}, w}\Big) = 0.
+  \label{eq:tri-closed}
+\end{equation}
+On the Abelian spin-$1/2$ $\Un(1)$ quantum-link Hilbert space $\mathcal{H}_{V,E} = (\mathbb{C}^2)^{\otimes V} \otimes (\mathbb{C}^2)^{\otimes E}$ with computational basis states $|n, b\rangle$ ($n_w \in \{0,1\}$ staggered matter occupation, $b_e \in \{0,1\}$ quantized electric flux above the staggered background, and staggered vacuum offsets $\eta_w \in \{0,1\}$), the exact integer local Gauss-law generator at vertex $w$ is
+\begin{equation}
+  G_w(n, b) = \sum_{e : u_e = w} b_e - \sum_{e : v_e = w} b_e - (n_w - \eta_w).
+  \label{eq:gauss-abelian}
+\end{equation}
+To guarantee strict finite-step unitarity without Trotter errors in the gauge constraint, we construct every elementary gate directly from a basis involution $\pi : \{0,1\}^{V+E} \to \{0,1\}^{V+E}$ satisfying $\pi(\pi(x)) = x$:
+\begin{equation}
+  U_\pi(\theta)_{i j} =
+  \begin{cases}
+    \delta_{i j}, & \pi(i) = i, \\
+    \cos\theta \, \delta_{i j} - i \sin\theta \, \delta_{\pi(i), j}, & \pi(i) \neq i.
+  \end{cases}
+  \label{eq:invol-unitary}
+\end{equation}
+For each edge $e = (u \to v)$, the gauge-covariant matter-link hopping involution $\pi^{\mathrm{hop}}_e$ swaps $(n_u = 1, n_v = 0, b_e = 1) \leftrightarrow (n_u = 0, n_v = 1, b_e = 0)$ and fixes all other states. For each oriented triangle $p$, the magnetic plaquette involution $\pi^{\mathrm{plaq}}_p$ flips all three bits $(b_{e_{p,0}}, b_{e_{p,1}}, b_{e_{p,2}})$ whenever they match the forward cyclic orientation $b_{e_{p,k}} = \mathbb{I}(s_{p,k} = +1)$ or its exact reverse. Diagonal electric and mass phases act via $U_{\mathrm{diag}}(\phi) = \diag(e^{-i \phi(x)})$.
+
+\begin{theorem}[Universal Curved Simplicial Gauss Law and Sector Counting]
+\label{thm:gauss}
+For every finite oriented simplicial two-complex $\mathcal{C} = (V, E, P)$ satisfying \eqref{eq:tri-closed}, every staggered offset $\eta : V \to \mathbb{Z}$, every edge $e \in E$, every triangular plaquette $p \in P$, every diagonal phase $\phi$, and all angles $\theta, \varphi \in \mathbb{R}$, the composite discrete-time automaton step
+\begin{equation}
+  U_{\mathrm{curved}} = U_{\pi^{\mathrm{plaq}}_p}(\varphi) \, U_{\pi^{\mathrm{hop}}_e}(\theta) \, U_{\mathrm{diag}}(\phi)
+\end{equation}
+is strictly unitary ($U_{\mathrm{curved}}^\dagger U_{\mathrm{curved}} = I$) and commutes identically with every vertex Gauss generator $G_w$ ($[U_{\mathrm{curved}}, G_w] = 0$), yielding exact all-time Heisenberg invariance $(U_{\mathrm{curved}}^\dagger)^t G_w U_{\mathrm{curved}}^t = G_w$ for all $t \in \mathbb{N}$ and all $w \in V$. On the four-vertex, six-link, three-triangle curved hinge Cluster~A ($\dim \mathcal{H} = 2^{10} = 1{,}024$), the neutral singlet sector $G = (0,0,0,0)$ has exact dimension $8$, the static charge-pair sector $G = (1,0,0,-1)$ has exact dimension $14$, the maximal sector $G = (1,1,-1,-1)$ has dimension $24$, and the number of Eulerian $\SU(2)$ spin-network singlets on the four-vertex hinge is exactly $8$.
+\end{theorem}
+
+\begin{proof}
+Because $\pi$ is an involution, $U_\pi(\theta)$ decomposes into $1 \times 1$ identity blocks on fixed points and $2 \times 2$ unitary rotations $\exp(-i\theta \sigma_x)$ on nontrivial $2$-cycles, so $U_\pi(\theta)^\dagger U_\pi(\theta) = I$. Whenever $G_w(\pi(x)) = G_w(x)$ for every basis state $x$, the off-diagonal entries of $U_\pi(\theta)$ connect only states with identical $G_w$ eigenvalue, giving $[U_\pi(\theta), G_w] = 0$. Under $\pi^{\mathrm{hop}}_e$, vertex $u$ shifts $(\Delta b_e, \Delta n_u) = (\mp 1, \mp 1)$ so $\Delta G_u = 0$, vertex $v$ shifts $(-\Delta b_e, \Delta n_v) = (\pm 1, \pm 1)$ so $\Delta G_v = 0$, and every $w \notin \{u, v\}$ is untouched. Under $\pi^{\mathrm{plaq}}_p$, the three distinct edges shift by $\mp s_{p,k}$ in the forward orientation and $\pm s_{p,k}$ in the reverse orientation, so $\Delta G_w$ is proportional to the closed-cycle sum \eqref{eq:tri-closed} and vanishes at every $w \in V$. Closure of the unitary commutant under matrix multiplication yields all-time invariance, and factored finite enumeration over $16 \times 64 = 1{,}024$ and $2^6 = 64$ configurations certifies the exact sector dimensions.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.95, every node/.style={font=\small}]
+  % Left panel: Cluster A / C curved 3-triangle hinge (K4)
+  \begin{scope}[xshift=-4.2cm]
+    \node[font=\small\bfseries, text=twZincInk] at (0, 2.35) {(a) Curved $3$-Triangle Hinge (Clusters A \& C)};
+    \coordinate (v0) at (-1.5, -0.7);
+    \coordinate (v1) at (0.0, 0.2);
+    \coordinate (v2) at (1.5, -0.7);
+    \coordinate (v3) at (0.0, 1.75);
+
+    \fill[twBlue!10] (v0) -- (v1) -- (v2) -- cycle;
+    \fill[twViolet!12] (v0) -- (v1) -- (v3) -- cycle;
+    \fill[twEmerald!12] (v1) -- (v2) -- (v3) -- cycle;
+
+    \draw[thick, twZincInk, -{Latex[length=2.2mm]}] (v0) -- (v1) node[midway, above left, font=\scriptsize] {$e_0$};
+    \draw[thick, twZincInk, -{Latex[length=2.2mm]}] (v1) -- (v2) node[midway, above right, font=\scriptsize] {$e_1$};
+    \draw[thick, twZincInk, -{Latex[length=2.2mm]}] (v0) -- (v2) node[midway, below, font=\scriptsize] {$e_2$};
+    \draw[thick, twZincInk, -{Latex[length=2.2mm]}] (v0) -- (v3) node[midway, left, font=\scriptsize] {$e_3$};
+    \draw[thick, twZincInk, -{Latex[length=2.2mm]}] (v1) -- (v3) node[midway, right, font=\scriptsize] {$e_4$};
+    \draw[thick, twZincInk, -{Latex[length=2.2mm]}] (v2) -- (v3) node[midway, right, font=\scriptsize] {$e_5$};
+
+    \node[font=\scriptsize, text=twBlue] at (0.0, -0.40) {$P_0$};
+    \node[font=\scriptsize, text=twViolet] at (-0.52, 0.65) {$P_1$};
+    \node[font=\scriptsize, text=twEmerald] at (0.52, 0.65) {$P_2$};
+
+    \foreach \p/\lbl/\pos in {v0/$v_0$/below left, v1/$v_1$/below, v2/$v_2$/below right, v3/$v_3$/above} {
+      \fill[twZincInk] (\p) circle (2.4pt);
+      \node[\pos, font=\scriptsize, text=twZincInk] at (\p) {\lbl};
+    }
+    \node[font=\scriptsize, text=twZinc] at (0, -1.35) {$\Un(1)$: $2^{10}=1{,}024$ \quad $\SU(2)$: $5^6=15{,}625$};
+  \end{scope}
+
+  % Right panel: Cluster B many-body Bell + 4-triangle curved flux tube
+  \begin{scope}[xshift=3.4cm]
+    \node[font=\small\bfseries, text=twZincInk] at (0, 2.35) {(b) Many-Body Bell Cluster B ($32{,}768$ Bulk States)};
+    \coordinate (b0) at (-3.0, 0.35);
+    \coordinate (b1) at (-1.0, 0.35);
+    \coordinate (b2) at (1.0, 0.35);
+    \coordinate (b3) at (3.0, 0.35);
+    \coordinate (b4) at (-1.0, 1.70);
+    \coordinate (b5) at (1.0, -1.00);
+
+    \fill[twViolet!12] (b0) -- (b4) -- (b1) -- cycle;
+    \fill[twBlue!10] (b4) -- (b1) -- (b2) -- cycle;
+    \fill[twEmerald!12] (b1) -- (b5) -- (b2) -- cycle;
+    \fill[twPink!10] (b5) -- (b2) -- (b3) -- cycle;
+
+    % Longitudinal flux tube spine (bold blue)
+    \draw[very thick, twBlue, -{Latex[length=2.4mm]}] (b0) -- (b1) node[midway, below, font=\scriptsize] {$e_0$};
+    \draw[very thick, twBlue, -{Latex[length=2.4mm]}] (b1) -- (b2) node[midway, above, font=\scriptsize] {$e_1$};
+    \draw[very thick, twBlue, -{Latex[length=2.4mm]}] (b2) -- (b3) node[midway, above, font=\scriptsize] {$e_2$};
+
+    % Curved transverse branching edges
+    \draw[thick, twZinc, -{Latex[length=2.0mm]}] (b0) -- (b4) node[midway, above left, font=\scriptsize] {$e_3$};
+    \draw[thick, twZinc, -{Latex[length=2.0mm]}] (b4) -- (b1) node[midway, left, font=\scriptsize] {$e_4$};
+    \draw[thick, twZinc, -{Latex[length=2.0mm]}] (b4) -- (b2) node[midway, above right, font=\scriptsize] {$e_5$};
+    \draw[thick, twZinc, -{Latex[length=2.0mm]}] (b1) -- (b5) node[midway, below left, font=\scriptsize] {$e_6$};
+    \draw[thick, twZinc, -{Latex[length=2.0mm]}] (b5) -- (b2) node[midway, right, font=\scriptsize] {$e_7$};
+    \draw[thick, twZinc, -{Latex[length=2.0mm]}] (b5) -- (b3) node[midway, below right, font=\scriptsize] {$e_8$};
+
+    \node[font=\scriptsize, text=twViolet] at (-1.65, 0.90) {$P_1$};
+    \node[font=\scriptsize, text=twBlue] at (-0.30, 0.90) {$P_2$};
+    \node[font=\scriptsize, text=twEmerald] at (0.30, -0.20) {$P_3$};
+    \node[font=\scriptsize, text=twPink] at (1.65, -0.20) {$P_4$};
+
+    \fill[twPink] (b0) circle (3.2pt);
+    \fill[twPink] (b3) circle (3.2pt);
+    \node[left, font=\scriptsize\bfseries, text=twPink] at (b0) {$A\,(Q_A{=}{+}1)$};
+    \node[right, font=\scriptsize\bfseries, text=twPink] at (b3) {$B\,(Q_B{=}{-}1)$};
+    \foreach \p/\lbl/\pos in {b1/$v_1$/below left, b2/$v_2$/above right, b4/$v_4$/above, b5/$v_5$/below} {
+      \fill[twZincInk] (\p) circle (2.4pt);
+      \node[\pos, font=\scriptsize, text=twZincInk] at (\p) {\lbl};
+    }
+    \node[font=\scriptsize, text=twZinc] at (0, -1.45) {Endpoint Bell pair $|\Phi^+\rangle_{AB}$ coupled to $67$ Gauss-invariant bulk states};
+  \end{scope}
+\end{tikzpicture}
+\caption{Curved multi-plaquette gauge-matter complexes. (a) Four-vertex, six-link, three-triangle hinge supporting exact Abelian $\Un(1)$ matter-gauge dynamics (Cluster~A) and non-Abelian $\SO(5)$ $\SU(2)$ quantum links (Cluster~C). (b) Six-vertex, nine-link, four-triangle flux-tube cluster with transverse branching wings (Cluster~B) used for full many-body Bell survival and dynamical string breaking.}
+\label{fig:clusters}
+\end{figure}
+
+\paragraph{Non-Abelian $\SO(5)$ $\SU(2)$ curved hinge verification.}
+To confirm that curved multi-plaquette Gauss invariance extends directly to non-Abelian gauge fields, we also construct Cluster~C on the same four-vertex, six-link, three-triangle hinge using the minimal $5$-state $\SO(5)$ representation of $\SU(2)$ quantum links \cite{BrowerChandrasekharanWiese1999} (basis $|0\rangle$ with Casimir $0$ and four $j = \tfrac{1}{2} \otimes \tfrac{1}{2}$ flux states with Casimir $\tfrac{3}{4}$, full dimension $5^6 = 15{,}625$). With canonical $i$-phased link operators $U_{e,ij}$, every three-link triangular plaquette $P_p = \Tr(U_{e_0}^{s_0} U_{e_1}^{s_1} U_{e_2}^{s_2})$ is strictly Hermitian (Hermiticity residual $0.0$) and commutes with all twelve non-Abelian vertex generators $G_v^a = \sum_{u_e = v} L_e^a + \sum_{v_e = v} R_e^a$ ($a \in \{x,y,z\}$). Because every vertex of $K_4$ has degree $3$, every Eulerian subgraph of active $j = \tfrac{1}{2}$ links has degree $0$ or $2$ at every vertex, uniquely contracting into an antisymmetric singlet and yielding an $8$-dimensional gauge-invariant singlet sector with exact zero Gauss residual. Table~\ref{tab:cluster-ac} reports the deterministic residuals across both singlet and non-singlet sectors for Clusters~A and~C.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+\textbf{Curved Cluster} & \textbf{Full Dim} & \textbf{Singlet Dim} & \textbf{$\|U^\dagger U \psi - \psi\|$} & \textbf{$\|[U, G_v]\psi\|_{\mathrm{sing}}$} & \textbf{$\|[U, G_v]\psi\|_{\mathrm{non\text{-}sing}}$} \\
+\midrule
+Cluster A ($\Un(1)$ matter+links, $3$ tri) & $1{,}024$ & $8$ & $3.04 \times 10^{-16}$ & $0.00$ & $1.25 \times 10^{-16}$ \\
+Cluster A ($12$-tick multi-step QCA) & $1{,}024$ & $8$ & $3.04 \times 10^{-16}$ & $0.00$ & $3.47 \times 10^{-16}$ \\
+Cluster C ($\SU(2)$ $\SO(5)$ links, $3$ tri) & $15{,}625$ & $8$ & $4.30 \times 10^{-15}$ & $6.35 \times 10^{-16}$ & $1.36 \times 10^{-15}$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact unitarity and local Gauss-law commutation residuals on curved three-triangle hinges across singlet and non-singlet sectors. Cluster~C singlet spectrum yields ground energy $E_0 = -2.2304$ and first gap $\Delta E_1 = 3.2231$ at $g^2 = 2.0$, $K = 0.6$.}
+\label{tab:cluster-ac}
+\end{table}

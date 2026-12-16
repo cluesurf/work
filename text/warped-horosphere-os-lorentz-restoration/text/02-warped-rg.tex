@@ -55,8 +55,8 @@ Direct fourth-order Runge-Kutta (RK4) integration of~\eqref{eq:power-law-ode} ov
 \toprule
 Regime / Exponent $\gamma_{\mathrm{LV}}$ & Exact $\delta c_{\mathrm{IR}}$ & RK4 rel. error & Bulk $m_2^2 L^2$ & Clears $10^{-15}$ & Gain vs. QCD wall \\
 \midrule
-Flat matter QED $(1/3)^{5/4}$ & $2.533 \times 10^{-1}$ & --- & --- & No & $0.10\times$ \\
-Flat $\SU(3)$ QCD $(1/30)^{68/63}$ & $2.545 \times 10^{-2}$ & --- & --- & No & $1.00\times$ \\
+Flat matter QED $(1/3)^{5/4}$ & $2.533 \times 10^{-1}$ & n/a & n/a & No & $0.10\times$ \\
+Flat $\SU(3)$ QCD $(1/30)^{68/63}$ & $2.545 \times 10^{-2}$ & n/a & n/a & No & $1.00\times$ \\
 Warped CFT, $\gamma_{\mathrm{LV}} = 0.50$ & $3.162 \times 10^{-9}$ & $1.73 \times 10^{-14}$ & $2.250$ & No & $8.05 \times 10^{6}$ \\
 Warped CFT, $\gamma_{\mathrm{LV}} = 0.75$ & $1.778 \times 10^{-13}$ & $5.44 \times 10^{-14}$ & $3.563$ & No & $1.43 \times 10^{11}$ \\
 Threshold, $\gamma_{\mathrm{LV}} = 15/17$ & $1.000 \times 10^{-15}$ & $1.61 \times 10^{-13}$ & $4.308$ & Yes & $2.54 \times 10^{13}$ \\
@@ -67,7 +67,7 @@ Strong CFT, $\gamma_{\mathrm{LV}} = 1.50$ & $3.162 \times 10^{-26}$ & $2.27 \tim
 \end{tabularx}
 \end{table}
 
-\subsection{Discrete $\{3,4,3,4\}$ Horosphere Bulk-Profile Overlap Dichotomy}
+\subsection{Discrete \texorpdfstring{$\{3,4,3,4\}$}{\{3,4,3,4\}} Horosphere Bulk-Profile Overlap Dichotomy}
 
 In a holographic dual realization on a slice of $\mathrm{AdS}_5$ discretized by the regular hyperbolic honeycomb $\{3,4,3,4\}$ tiled by $24$-cells \cite{Coxeter1956}, successive horosphere layers step radially by the exact quadratic algebraic eigenvalue
 \begin{equation}
@@ -109,7 +109,7 @@ Let $\lambda = 3 + 2\sqrt{2}$ and let $z_{\mathrm{IR}} > 1$ with discrete depth 
 \end{theorem}
 
 \begin{proof}
-For $c < 1/2$, $z_{\mathrm{IR}}^{1-2c} \ge 2$ implies $z_{\mathrm{IR}}^{1-2c} - 1 \ge z_{\mathrm{IR}}^{1-2c} / 2$, giving~\eqref{eq:ir-localized-bound}; in the discrete sum, $(r - 1) r^{D-1} \le r^D - 1$ for $r > 1$ and $D \ge 1$. At $r = 1$, $\sum_{n=0}^{D-1} 1 = D$. For $c > 1/2$, rewriting $f(c; z_{\mathrm{IR}}) = (2c - 1) / (1 - z_{\mathrm{IR}}^{-(2c - 1)})$ with $0 < 1 - z_{\mathrm{IR}}^{-(2c-1)} < 1$ yields $f > 2c - 1$, and $0 < 1 - r^D < 1$ gives $w_{\mathrm{UV}} > 1 - r$.
+For $c < 1/2$, $z_{\mathrm{IR}}^{1-2c} \ge 2$ implies $z_{\mathrm{IR}}^{1-2c} - 1 \ge z_{\mathrm{IR}}^{1-2c} / 2$, giving~\eqref{eq:ir-localized-bound}. In the discrete sum, $(r - 1) r^{D-1} \le r^D - 1$ for $r > 1$ and $D \ge 1$. At $r = 1$, $\sum_{n=0}^{D-1} 1 = D$. For $c > 1/2$, rewriting $f(c; z_{\mathrm{IR}}) = (2c - 1) / (1 - z_{\mathrm{IR}}^{-(2c - 1)})$ with $0 < 1 - z_{\mathrm{IR}}^{-(2c-1)} < 1$ yields $f > 2c - 1$, and $0 < 1 - r^D < 1$ gives $w_{\mathrm{UV}} > 1 - r$.
 \end{proof}
 
 Theorem~\ref{thm:bulk-dichotomy} enforces a decisive physical caveat that is frequently glossed over in qualitative holographic discussions. Table~\ref{tab:bulk-profiles} reports our exact discrete horosphere weights and $2{,}000$-panel composite Simpson continuum integrals at $D = 22$ ($z_{\mathrm{IR}} = 6.952 \times 10^{16}$). An IR-localized fermion at $c = 0$ suppresses UV-brane defects to $w_{\mathrm{UV}} = 6.945 \times 10^{-17}$, clearing the astrophysical bound easily if the gauge boson is also IR-composite ($c_{\mathrm{gauge}} \le 0$) or UV-protected by $W(F_4)$. Against a flat bulk gauge zero mode ($c = 1/2$, $w_{\mathrm{UV}} = 1/22 = 0.04545$), however, the relative speed mismatch remains $\alpha_{\mathrm{EM}} |w_{\mathrm{UV}}(0) - w_{\mathrm{UV}}(1/2)| = 3.32 \times 10^{-4}$. Worse still, any light UV-localized fermion ($c = 0.75$) carries an unsuppressed overlap $w_{\mathrm{UV}} = 0.5858$ and retains $O(\alpha)$ splitting $|\delta c| \approx 4.27 \times 10^{-3}$ regardless of warp depth. Warped power-law restoration therefore succeeds for the full Standard Model only when every low-energy matter and gauge field is composite or delocalized into the infrared bulk ($c \le 0$), or when ultraviolet $W(F_4)$ symmetry already forbids dimension-4 brane defects.

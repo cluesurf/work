@@ -1,0 +1,68 @@
+\section{Inductive Multi-Step $D_4$ Balaban Fluctuation Coercivity and Polymer Contraction}\label{sec:balaban}
+
+In Balaban's ultraviolet renormalization-group program for four-dimensional Yang-Mills theory~\cite{Balaban1984,Balaban1988}, each blocking step integrates out high-momentum fluctuation fields living on the nonzero alias sectors of the coarse Brillouin zone. Two spectral invariants of the continuum-normalized fluctuation Laplacian $-\Delta(k) = |k|^2 + O(|k|^4)$ govern the analytic effort at every scale: the fluctuation condition number $\kappa = \lambda_{\max}/\lambda_{\min}$ (which controls propagator conditioning and Combes-Thomas exponential decay) and the lower spectral floor $\lambda_{\min}$ (which sets the Gaussian action penalty suppressing large-field exceptional blocks).
+
+On the four-dimensional $D_4$ root lattice, Hurwitz quaternion multiplication by $\pi_2 = 1 + i$ defines an exact self-similar blocking lattice $(1 + i) D_4 \cong \sqrt{2} D_4$ of index $4$ with $3$ nonzero alias shifts $s_\alpha \in \{(\pi,\pi,0,0), (\pi,0,\pi,0), (\pi,0,0,\pi)\}$ over the continuous $24$-cell coarse Brillouin zone $\mathrm{BZ}_{\mathrm{coarse}} = \{k \in \mathbb{R}^4 : |k_i| + |k_j| \le \pi \text{ for all } i \neq j\}$. Over the entire continuous zone, the continuum-normalized $D_4$ Laplacian obeys the exact sharp spectral enclosure
+\begin{equation}\label{eq:d4-bz}
+  \frac{10}{3} \le -\Delta_{D_4}(k + s_\alpha) \le \frac{16}{3},
+  \qquad
+  \kappa(D_4) = \frac{16/3}{10/3} = \frac{8}{5},
+\end{equation}
+whereas on the hypercubic lattice $\mathbb{Z}^4$ under dyadic factor-$2$ blocking ($15$ nonzero aliases $s \in \{0,\pi\}^4 \setminus \{0\}$ over $[-\pi/2, \pi/2]^4$), the corresponding sharp enclosure is
+\begin{equation}\label{eq:z4-bz}
+  2 \le -\Delta_{\mathbb{Z}^4}(k + s) \le 16,
+  \qquad
+  \kappa(\mathbb{Z}^4) = \frac{16}{2} = 8.
+\end{equation}
+A careful multi-scale comparison must account honestly for the rescaling factor per step: one Hurwitz $(1+i)$ step rescales lattice spacing by $\sqrt{2}$ (volume factor $4$), whereas one dyadic $\mathbb{Z}^4$ step rescales lattice spacing by $2$ (volume factor $16$). Consequently, reaching a matched physical length scale $L = 2^m$ requires $2m$ Hurwitz steps on $D_4$ versus $m$ dyadic steps on $\mathbb{Z}^4$.
+
+\begin{theorem}[Inductive $k$-Step Balaban Compounding and Polymer Contraction]\label{thm:balaban-inductive}
+Lifting the continuous single-step spectral enclosures~\eqref{eq:d4-bz}--\eqref{eq:z4-bz} across arbitrary multi-scale iterations yields four exact bounds:
+\begin{enumerate}
+  \item \textbf{Per-step and matched-scale condition-number compounding.} Across $k \ge 1$ renormalization steps, the cumulative condition-number ratio satisfies
+  \begin{equation}\label{eq:compounding}
+    \left(\frac{\kappa(\mathbb{Z}^4)}{\kappa(D_4)}\right)^{\!k} = 5^k,
+    \qquad
+    \frac{\kappa(\mathbb{Z}^4)^m}{\kappa(D_4)^{2m}} = \left(\frac{25}{8}\right)^{\!m} > 3^m \quad (\forall m \ge 1),
+  \end{equation}
+  where the second identity compares $2m$ Hurwitz $\sqrt{2}$-steps on $D_4$ against $m$ dyadic factor-$2$ steps on $\mathbb{Z}^4$ at identical physical length scale $L = 2^m$.
+  \item \textbf{Combes-Thomas decay and large-field block suppression.} The gap-to-bandwidth parameter $1/(\kappa - 1)$ controlling discrete Green's-function decay equals $5/3$ on $D_4$ versus $1/7$ on $\mathbb{Z}^4$, an exact ratio of $35/3$. Moreover, the Gaussian large-field action floor ratio equals $\lambda_{\min}(D_4)/\lambda_{\min}(\mathbb{Z}^4) = 5/3$, so for any fixed large-field threshold parameter $A = c_{\mathrm{LF}} p_0^2 / g^2 > 0$ and any $k \ge 1$ scales, the ratio of rare-event large-field weights obeys
+  \begin{equation}\label{eq:lf-ratio}
+    \left(\frac{\exp(-\tfrac{10}{3} A)}{\exp(-2 A)}\right)^{\!k}
+    = \exp\!\left(-\frac{4}{3} k A\right) < 1.
+  \end{equation}
+  \item \textbf{Unconditional small-field polymer norm contraction.} For any contraction rate $\rho \in [0, 1)$, per-step source $\delta_{\mathrm{RG}} \ge 0$, and sequence $(E_k)_{k \ge 0}$ satisfying $E_{k+1} \le \rho E_k + \delta_{\mathrm{RG}}$, induction on $k$ yields
+  \begin{equation}\label{eq:polymer-contract}
+    E_k \le \rho^k E_0 + \frac{1 - \rho^k}{1 - \rho}\,\delta_{\mathrm{RG}}
+        \le \rho^k E_0 + \frac{\delta_{\mathrm{RG}}}{1 - \rho}
+    \qquad (\forall k \in \mathbb{N}).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because $\kappa(D_4) = 8/5$ and $\kappa(\mathbb{Z}^4) = 8$, direct rational algebra gives $\kappa(\mathbb{Z}^4)/\kappa(D_4) = 5$ and $\kappa(\mathbb{Z}^4)/\kappa(D_4)^2 = 8 / (64/25) = 25/8 > 3$, yielding~\eqref{eq:compounding} by induction. Similarly, $(1/(8/5 - 1)) / (1/(8 - 1)) = (5/3)/(1/7) = 35/3$, and $(\exp(-\tfrac{10}{3}A)/\exp(-2A))^k = \exp(-\tfrac{4}{3}kA) < 1$ for $k \ge 1, A > 0$. For~\eqref{eq:polymer-contract}, the base case $k = 0$ is immediate, and if $E_k \le \rho^k E_0 + \frac{1-\rho^k}{1-\rho}\delta_{\mathrm{RG}}$ then multiplying by $\rho \ge 0$ and adding $\delta_{\mathrm{RG}}$ reproduces $\rho^{k+1} E_0 + \frac{1-\rho^{k+1}}{1-\rho}\delta_{\mathrm{RG}} \le \rho^{k+1} E_0 + \frac{\delta_{\mathrm{RG}}}{1-\rho}$ since $\rho^{k+1} \ge 0$.
+\end{proof}
+
+Table~\ref{tab:balaban-compounding} displays the exact compounding progression across scales $k = 1, \dots, 10$ together with a concrete benchmark small-field polymer contraction trajectory ($E_0 = 1$, $\delta_{\mathrm{RG}} = 0.01$, $\rho_{D_4} = 0.25$ versus $\rho_{\mathbb{Z}^4} = 0.75$, and $A = 1.5$ so $\exp(-\tfrac{4}{3}A) = e^{-2} \approx 0.1353$ per block). Even after properly matching physical length scales ($L = 2^m$), $D_4$ achieves a $298\times$ cumulative condition-number advantage at $L = 32$ and an $88{,}818\times$ advantage at $L = 1{,}024$, compounding alongside the $1.688\times$ continuum Koteck{\'y}-Preiss strong-coupling radius extension. This explains why $D_4$ substantially simplifies multi-scale ultraviolet renormalization bookkeeping, while reminding us that~\eqref{eq:polymer-contract} remains conditional on maintaining the small-field contraction hypothesis $\rho < 1$ across the intermediate-coupling crossover.
+
+\begin{table}[t]
+\centering
+\caption{Multi-step Balaban fluctuation condition-number compounding on $D_4$ versus $\mathbb{Z}^4$ (both per RG step and at matched physical length scale $L = 2^k$), together with benchmark small-field polymer bounds ($E_0 = 1, \delta_{\mathrm{RG}} = 0.01, \rho_{D_4} = 0.25, \rho_{\mathbb{Z}^4} = 0.75$) and cumulative large-field block suppression ratio ($A = 1.5$).}
+\label{tab:balaban-compounding}
+\small
+\begin{tabular}{rrrrrrrr}
+\toprule
+$k$ & $L = 2^k$ & $\kappa(D_4)^k$ & $\kappa(\mathbb{Z}^4)^k$ & Per-step $5^k$ & Matched $(25/8)^k$ & $E_k(D_4)$ vs $E_k(\mathbb{Z}^4)$ & $\exp(-\tfrac{4}{3}kA)$ \\
+\midrule
+$1$  & $2$     & $1.60$   & $8$               & $5$           & $3.125$      & $0.2600$ vs $0.7600$ & $1.353 \times 10^{-1}$ \\
+$2$  & $4$     & $2.56$   & $64$              & $25$          & $9.766$      & $0.0750$ vs $0.5800$ & $1.832 \times 10^{-2}$ \\
+$3$  & $8$     & $4.10$   & $512$             & $125$         & $30.518$     & $0.0288$ vs $0.4450$ & $2.479 \times 10^{-3}$ \\
+$4$  & $16$    & $6.55$   & $4{,}096$         & $625$         & $95.367$     & $0.0172$ vs $0.3438$ & $3.355 \times 10^{-4}$ \\
+$5$  & $32$    & $10.49$  & $32{,}768$        & $3{,}125$     & $298.023$    & $0.0143$ vs $0.2678$ & $4.540 \times 10^{-5}$ \\
+$6$  & $64$    & $16.78$  & $262{,}144$       & $15{,}625$    & $931.323$    & $0.0136$ vs $0.2109$ & $6.144 \times 10^{-6}$ \\
+$8$  & $256$   & $42.95$  & $16{,}777{,}216$  & $390{,}625$   & $9{,}094.95$ & $0.0133$ vs $0.1361$ & $1.125 \times 10^{-7}$ \\
+$10$ & $1{,}024$ & $109.95$ & $1{,}073{,}741{,}824$ & $9{,}765{,}625$ & $88{,}817.84$ & $0.0133$ vs $0.0941$ & $2.061 \times 10^{-9}$ \\
+\bottomrule
+\end{tabular}
+\end{table}

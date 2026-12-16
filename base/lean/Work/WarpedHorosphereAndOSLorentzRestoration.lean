@@ -778,7 +778,8 @@ private theorem wf4Degree6Aniso_eval_and_invariance :
       rw [Int.cast_sum]
       refine Finset.sum_congr rfl fun r _ => ?_
       rw [Fin.sum_univ_four]
-      simp only [↓reduceIte, mul_one, mul_zero, add_zero, Int.cast_pow]
+      simp only [Int.cast_pow]
+      norm_num
     rw [hR, hInt, Fin.sum_univ_four]
     norm_num
   · have hInt : (∑ r : Fin 24, (root24 r 0 + root24 r 1) ^ 6) = 144 := by decide
@@ -789,8 +790,7 @@ private theorem wf4Degree6Aniso_eval_and_invariance :
       rw [Int.cast_sum]
       refine Finset.sum_congr rfl fun r _ => ?_
       rw [Fin.sum_univ_four]
-      simp only [true_or, or_true, ↓reduceIte, mul_one, mul_zero, add_zero,
-        Int.cast_pow, Int.cast_add]
+      simp only [Int.cast_pow, Int.cast_add]
       norm_num
     rw [hR, hInt, Fin.sum_univ_four]
     norm_num
@@ -932,13 +932,14 @@ private theorem wd4_reflection_invariance_forces_isotropic (Z : Fin 4 → Fin 4 
       rw [Finset.sum_eq_single u]
       · rw [Finset.sum_eq_single v]
         · simp [e]
-        · intro ν _ hν; simp only [e, hν, ↓reduceIte, mul_zero]
+        · intro ν _ hν; simp only [e, ↓reduceIte, hν, mul_zero]
         · intro h; exact absurd (Finset.mem_univ v) h
       · intro μ _ hμ
-        refine Finset.sum_eq_zero fun ν _ => ?_; simp only [e, hμ, ↓reduceIte, mul_zero, zero_mul]
+        refine Finset.sum_eq_zero fun ν _ => ?_
+        dsimp only [e]; rw [ite_eq_right (by exact fun h => False.elim (hμ h))]; ring
       · intro h; exact absurd (Finset.mem_univ u) h
     unfold quadForm2
-    simp_rw [hTerm, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_add_distrib]
+    simp_rw [hTerm, Finset.sum_add_distrib, ← Finset.mul_sum]
     rw [hCross α α, hCross β β, hCross α β, hCross β α, hSym β α]
     ring
   have hCastRefl : ∀ (a : Fin 12) (x y : Fin 4 → ℤ),
@@ -992,16 +993,12 @@ private theorem wd4_reflection_invariance_forces_isotropic (Z : Fin 4 → Fin 4 
   have h13 : Z 1 3 = 0 := hAux 4 5 0 3 1 (by decide) (by decide)
   have h23 : Z 2 3 = 0 := hAux 4 5 0 3 2 (by decide) (by decide)
   intro μ ν
-  fin_cases μ <;> fin_cases ν <;> simp only [deltaR]
+  fin_cases μ <;> fin_cases ν <;> (simp only [deltaR]; norm_num)
   all_goals first
-    | (simp [hD1, hD2, hD3])
-    | (simp [h01, h02, h03, h12, h13, h23])
-    | (simp [hSym 1 0, h01])
-    | (simp [hSym 2 0, h02])
-    | (simp [hSym 3 0, h03])
-    | (simp [hSym 2 1, h12])
-    | (simp [hSym 3 1, h13])
-    | (simp [hSym 3 2, h23])
+    | exact hD1 | exact hD2 | exact hD3
+    | exact h01 | exact h02 | exact h03 | exact h12 | exact h13 | exact h23
+    | exact (hSym 1 0).trans h01 | exact (hSym 2 0).trans h02 | exact (hSym 3 0).trans h03
+    | exact (hSym 2 1).trans h12 | exact (hSym 3 1).trans h13 | exact (hSym 3 2).trans h23
 
 private theorem oh_sym2_traceless_1d_classification :
     (∀ μ ν : Fin 4, foliationTensor μ ν = foliationTensor ν μ) ∧

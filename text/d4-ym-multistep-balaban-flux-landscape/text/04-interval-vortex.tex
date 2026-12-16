@@ -1,0 +1,103 @@
+\section{Interval-Certified $\SU(2)$ Bessel Enclosures and Hurwitz Blocking Contraction}\label{sec:interval-vortex}
+
+Bridging strong-coupling cluster convergence and weak-coupling asymptotic freedom requires rigorous numerical control over the $\SU(2)$ plaquette character ratios
+\begin{equation}\label{eq:char-ratio}
+  u_j(\beta) = \frac{c_j(\beta)}{c_0(\beta)} = \frac{I_{2j+1}(\beta)}{I_1(\beta)} \in (0, 1) \qquad \left(j \in \tfrac{1}{2}\mathbb{N}_{>0}\right),
+\end{equation}
+the single-plaquette polymer sup-norm $M(\beta) = \beta e^\beta / (2 I_1(\beta)) - 1$, and the center-vortex / Hurwitz norm-$2$ blocking map~\cite{OsterwalderSeiler1978,KoteckyPreiss1986,Tomboulis1983,Tomboulis2008}. Floating-point evaluation alone cannot certify strict inequalities near convergence thresholds. We therefore combine an exact Lean~4 geometric tail certificate with arbitrary-precision rational arithmetic (\texttt{BigInt}/\texttt{BigRat}) and outward-rounded interval bounds $[a_{\mathrm{lo}}, a_{\mathrm{hi}}]$ in Rust.
+
+\subsection{Exact Positive-Term Bessel Tail Certificate and Contraction Bounds}
+
+For any integer order $n \ge 0$ and $\beta \ge 0$, every term $t_{n,k}(\beta) = (\beta/2)^{n + 2k} / (k! (n+k)!)$ of the modified Bessel series $I_n(\beta) = \sum_{k=0}^\infty t_{n,k}(\beta)$ is nonnegative, and consecutive terms satisfy the exact ratio $t_{n,k+1}(\beta) / t_{n,k}(\beta) = (\beta/2)^2 / ((k+1)(n+k+1))$.
+
+\begin{theorem}[Bessel Geometric Tail Enclosure and Vortex / Hurwitz Contraction]\label{thm:bessel-vortex}
+Write $I_n^{(K)}(\beta) = \sum_{k=0}^{K} t_{n,k}(\beta)$ for the $K$-term partial sum.
+\begin{enumerate}
+  \item \textbf{Certified positive-term geometric tail enclosure.} Whenever $\beta \ge 0$ and $(\beta/2)^2 / ((K+1)(n+K+1)) \le 1/2$, every tail term obeys $t_{n, K+1+j}(\beta) \le 2^{-j} t_{n, K+1}(\beta)$ and every partial sum for $M \ge 0$ satisfies
+  \begin{equation}\label{eq:bessel-enclosure}
+    I_n^{(K)}(\beta) \le I_n^{(K+M)}(\beta) \le I_n^{(K)}(\beta) + 2\, t_{n, K+1}(\beta).
+  \end{equation}
+  \item \textbf{Interval quotient containment.} If $0 \le a_{\mathrm{lo}} \le a \le a_{\mathrm{hi}}$ and $0 < b_{\mathrm{lo}} \le b \le b_{\mathrm{hi}}$, then $a_{\mathrm{lo}}/b_{\mathrm{hi}} \le a/b \le a_{\mathrm{hi}}/b_{\mathrm{lo}}$, certifying outward-rounded enclosures on every $u_j(\beta) = I_{2j+1}(\beta)/I_1(\beta)$ and $M(\beta)$.
+  \item \textbf{Center-vortex decimation and Hurwitz positivity.} For any $0 < u < 1$ and decimation order $n \ge 2$, $0 < u^n < u$ and the center-vortex free-energy proxy $-\ln(u^n) = n(-\ln u)$ grows linearly by $n > 1$. Under the $D_4$ Hurwitz norm-$2$ blocking operator ($r = 2, n = 2$, $u \mapsto (\mathrm{cgSquare}(u))^2$), the positive character cone ($u_0 = 1$, $u_m \ge 0$) is preserved across all iterations $k \in \mathbb{N}$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Certified Strong-Coupling Endpoints, Hurwitz Flow, and the Open Crossover Window}
+
+Evaluating~\eqref{eq:bessel-enclosure} in exact \texttt{BigRat} arithmetic at $K \ge 22$ terms (and $K \ge 28$ for $e^\beta$) yields outward-rounded enclosures across the coupling grid $\beta_{D_4} \in [0.1, 3.2]$ with maximum interval width $4.44 \times 10^{-15}$. Using the certified Koteck{\'y}-Preiss thresholds $M_{\mathrm{KP}}(D_4) > 0.00936$ and $M_{\mathrm{KP}}(\mathbb{Z}^4) < 0.0115$ from~\cite{KoteckyPreiss1986}, exact rational bisection establishes the strong-coupling convergence endpoints
+\begin{equation}\label{eq:kp-endpoints}
+  \beta_{\mathrm{strong}}^{\mathrm{cert}}(D_4) = 0.0093
+  \quad\Longleftrightarrow\quad
+  2\beta_{\mathrm{strong}}^{\mathrm{cert}}(D_4) = 0.0186
+  > 1.63 \times \beta_{\mathrm{strong}}^{\mathrm{cert}}(\mathbb{Z}^4) = 0.0114,
+\end{equation}
+in matched continuum coupling units ($4/g_0^2 = 2\beta_{D_4} = \beta_{\mathbb{Z}^4}$).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm]
+  % Log10 coupling axis from log10(beta_D4) = -2.2 to +2.0 (width 14.0 cm)
+  % x(log10_b) = (log10_b + 2.2) * (14.0 / 4.2) = (log10_b + 2.2) * 3.3333
+  % log10(0.0093) = -2.0315 -> x = 0.562
+  % log10(1.35)   = +0.1303 -> x = 7.768
+  % log10(1.8)    = +0.2553 -> x = 8.184
+  % log10(3.2)    = +0.5051 -> x = 9.017
+  % log10(40.0)   = +1.6021 -> x = 12.674
+  \fill[twEmerald!18] (0.0, 0.9) rectangle (0.562, 2.05);
+  \fill[twPink!14]    (0.562, 0.9) rectangle (12.674, 2.05);
+  \fill[twBlue!18]    (12.674, 0.9) rectangle (14.0, 2.05);
+
+  \draw[twEmerald, line width=1.1pt] (0.0, 0.9) rectangle (0.562, 2.05);
+  \draw[twPink, line width=1.0pt, dashed] (0.562, 0.9) rectangle (12.674, 2.05);
+  \draw[twBlue, line width=1.1pt] (12.674, 0.9) rectangle (14.0, 2.05);
+
+  % Axis line and ticks
+  \draw[twZincInk, line width=0.8pt] (0.0, 0.65) -- (14.0, 0.65);
+  \foreach \lb/\lbl in {-2/$10^{-2}$, -1/$10^{-1}$, 0/$1$, 1/$10$, 1.602/$40$} {
+    \pgfmathsetmacro{\xx}{(\lb + 2.2)*3.3333}
+    \draw[twZincInk, line width=0.7pt] (\xx, 0.57) -- (\xx, 0.73);
+    \node[below, font=\scriptsize, text=twZincInk] at (\xx, 0.54) {\lbl};
+  }
+  \node[below, font=\scriptsize, text=twZinc] at (7.0, 0.05) {Bare $D_4$ $\SU(2)$ coupling $\beta_{D_4}$ (log scale; matched continuum $\beta_{\mathbb{Z}^4} = 2\beta_{D_4}$)};
+
+  % Markers inside uncertified window
+  \draw[twViolet, line width=1.2pt] (7.768, 0.85) -- (7.768, 2.15);
+  \fill[twViolet] (7.768, 1.48) circle (2.2pt);
+  \node[above, font=\scriptsize\bfseries, text=twViolet, align=center] at (7.768, 2.18) {MC $C_V$ peak\\$\beta_{D_4} = 1.35$};
+
+  % Hurwitz interval flow arrow from 3.2 down to strong coupling
+  \draw[twEmerald, line width=1.1pt, -{Latex[length=2.2mm]}] (9.017, 1.15) -- (0.65, 1.15);
+  \node[above, font=\scriptsize, text=twEmerald] at (4.85, 1.16) {Hierarchical Hurwitz ($r=2, n=2$) flow: $\le 17$ steps to $u_{1/2} < 0.01$};
+
+  % Region labels
+  \node[above, font=\scriptsize\bfseries, text=twEmerald, align=center] at (0.35, 2.18) {KP Cert.\\$\le 0.0093$};
+  \node[font=\scriptsize\bfseries, text=twPink] at (6.6, 1.76) {Uncertified Non-Hierarchical Crossover Window $[0.0093,\, 40.0]$ (OPEN)};
+  \node[above, font=\scriptsize\bfseries, text=twBlue, align=center] at (13.34, 2.18) {Balaban UV\\$\ge 40.0$};
+\end{tikzpicture}
+\caption{Exact coupling map for four-dimensional $\SU(2)$ lattice Yang-Mills theory on $D_4$. Exact \texttt{BigRat} Koteck{\'y}-Preiss certification secures $\beta_{D_4} \le 0.0093$ (emerald), while perturbative multi-step Balaban stability enters at benchmark $\beta_{D_4} \ge 40.0$ (blue). Although the hierarchical Hurwitz ($r = 2, n = 2$) blocking operator drives every tested coupling $\beta_{D_4} \in [0.1, 3.2]$ into $u_{1/2} < 0.01$ in at most $17$ certified steps, the true non-hierarchical crossover window $[0.0093, 40.0]$ (dashed rose) remains genuinely uncertified.}
+\label{fig:crossover-window}
+\end{figure}
+
+Table~\ref{tab:interval-vortex} and Figure~\ref{fig:crossover-window} expose a subtle structural phenomenon of the Hurwitz norm-$2$ blocking map $u \mapsto (\mathrm{cgSquare}(u))^2$. For every $\beta_{D_4} \le 1.8$, step $1$ strictly contracts the fundamental character ratio ($u_{1/2}^{(1)} < u_{1/2}^{(0)}$). For $\beta_{D_4} \in \{2.2, 2.6, 3.2\}$, however, step $1$ produces a slight transient rise in $u_{1/2}$ (for example $0.46448 \to 0.46963$ at $\beta_{D_4} = 2.2$) because the bare Wilson Boltzmann weight is not on the heat-kernel trajectory and the first Clebsch-Gordan squaring reshapes the higher-spin tail ($j \ge 1$). Immediately thereafter, the Lie-group Weyl-curvature shift $\Delta\beta_{\mathrm{HK}}^{\SU(2)}(2) = 1/6$ dominates, and every tested coupling up to $\beta_{D_4} = 3.2$ ($\beta_{\mathbb{Z}^4} = 6.4$) contracts monotonically below $u_{1/2} < 0.01$ within $17$ certified interval steps. Critically, we do not conflate hierarchical bond-moved contraction with a proof for the full non-decimated four-dimensional measure: between the exact strong-coupling endpoint $\beta_{\mathrm{strong}}^{\mathrm{cert}}(D_4) = 0.0093$ and the conservative weak-coupling multi-step Balaban benchmark $\beta_{\mathrm{weak}}^{\mathrm{Bal}}(D_4) = 40.0$ (matched $\beta_{\mathbb{Z}^4} = 80.0$), the non-perturbative crossover interval $[0.0093, 40.0]$ remains explicitly open.
+
+\begin{table}[t]
+\centering
+\caption{Exact \texttt{BigRat} outward-rounded interval enclosures for $\SU(2)$ character ratios $u_j(\beta_{D_4})$, polymer sup-norm $M(\beta_{D_4})$, Hurwitz norm-$2$ step-$1$ output $u_{1/2}^{(1)}$, certified steps to $u_{1/2} < 0.01$, and vortex free-energy proxy $-\ln u_{1/2}^{\mathrm{hi}}$ (all interval half-widths $< 2.3 \times 10^{-15}$).}
+\label{tab:interval-vortex}
+\small
+\begin{tabular}{rrrrrrrr}
+\toprule
+$\beta_{D_4}$ & $2\beta_{D_4}$ & $u_{1/2}$ & $u_1$ & $M(\beta_{D_4})$ & $u_{1/2}^{(1)}$ (Step 1) & Steps ($<0.01$) & $-\ln u_{1/2}^{\mathrm{hi}}$ \\
+\midrule
+$0.1$ & $0.2$ & $0.024990$ & $0.000416$ & $0.103791$ & $0.002492$ (contract) & $1$  & $3.6893$ \\
+$0.4$ & $0.8$ & $0.099340$ & $0.006601$ & $0.462381$ & $0.037975$ (contract) & $2$  & $2.3092$ \\
+$0.8$ & $1.6$ & $0.194871$ & $0.025644$ & $1.056569$ & $0.131890$ (contract) & $4$  & $1.6354$ \\
+$1.2$ & $2.4$ & $0.283478$ & $0.055072$ & $1.787368$ & $0.243555$ (contract) & $5$  & $1.2606$ \\
+$1.5$ & $3.0$ & $0.344144$ & $0.082283$ & $2.424042$ & $0.322537$ (contract) & $7$  & $1.0667$ \\
+$1.8$ & $3.6$ & $0.399372$ & $0.112506$ & $3.133631$ & $0.392192$ (contract) & $9$  & $0.9179$ \\
+$2.2$ & $4.4$ & $0.464479$ & $0.155493$ & $4.186533$ & $0.469628$ (reshape)  & $11$ & $0.7668$ \\
+$2.6$ & $5.2$ & $0.520342$ & $0.199474$ & $5.352239$ & $0.531717$ (reshape)  & $13$ & $0.6533$ \\
+$3.2$ & $6.4$ & $0.588963$ & $0.263797$ & $7.291074$ & $0.603165$ (reshape)  & $17$ & $0.5294$ \\
+\bottomrule
+\end{tabular}
+\end{table}

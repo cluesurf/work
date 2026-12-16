@@ -1,0 +1,30 @@
+\section{Introduction}
+\label{sec:intro}
+
+Discrete-time unitary quantum cellular automata (QCAs) provide strictly local, causal models of lattice dynamics in which information propagates within a hard geometric light cone \cite{Arrighi2019,Farrelly2020}. When gauge fields are introduced via finite-dimensional quantum links \cite{ChandrasekharanWiese1997,BrowerChandrasekharanWiese1999} alongside dynamical lattice matter \cite{KogutSusskind1975}, two structural questions govern whether a curved hyperbolic tiling can host realistic gauge physics and a smooth low-energy continuum limit. First, do coupled many-body matter-gauge automata on negatively curved multi-plaquette complexes preserve exact local Gauss laws at finite discrete time steps, and does confinement survive full many-body pair creation and transverse branching rather than relying on single-excitation approximations? Second, do nested horospheres of the regular four-dimensional hyperbolic honeycomb $\{3,4,3,4\}$ \cite{Coxeter1954} converge constructively in norm-resolvent sense to the three-dimensional Euclidean continuum Laplacian while reproducing the discrete $\mathbb{H}^4$ bulk-to-boundary propagator and its holographic scaling law?
+
+This paper establishes six exact mathematical theorems paired with deterministic numerical verification across Abelian $\Un(1)$ and non-Abelian $\SU(2)$ curved simplicial complexes and nested $D_3$ horosphere hierarchies. Every algebraic, spectral, quantum-information, and analytic inequality is machine-checked in Lean~4 without axioms beyond standard classical foundations, and every many-body simulation and propagator computation is verified deterministically in Rust with bit-exact SHA-256 repeatability. Table~\ref{tab:overview} summarizes the six main results and their exact numerical witnesses.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Section} & \textbf{Proven Theorem} & \textbf{Exact Deterministic Verification} \\
+\midrule
+Sec.~\ref{sec:gauss} & Exact unitarity and $[U_{\mathrm{curved}}, G_w] = 0$ on arbitrary curved simplicial $2$-complexes (Theorem~\ref{thm:gauss}). & Cluster~A ($1{,}024$ states, $8$ singlet, $14$ pair): err $< 3.5 \times 10^{-16}$. $\SU(2)$ Cluster~C ($15{,}625$ states, $8$ singlets): err $< 4.3 \times 10^{-15}$. \\
+Sec.~\ref{sec:bell} & Horodecki CHSH criterion, Garg-Mermin critical efficiency, two-axis decoherence dichotomy (Theorem~\ref{thm:bell}). & Cluster~B ($32{,}768$ bulk, $268$ Bell+bulk): $S_{\mathrm{H}} = 2.810$, $S_{\mathrm{GM}} = 2.296$ confined vs $S_{\mathrm{H}} = 0.852$ broken ($2m_c = \sigma_0 L = 6$). \\
+Sec.~\ref{sec:string} & Hyperbolic fan ($2L+1$) vs flat strip ($L+2$) gap monotonicity and sector recurrences (Theorem~\ref{thm:string}). & $L = 1..4$ exact spectra: flat $\Delta_\perp$ softens $1.225 \to 0.720$ vs curved $\Delta_\perp \approx 1.210$; dims $3,8,21,55$ vs $3,11,41,153$. \\
+Sec.~\ref{sec:continuum} & Constructive $O(a_D^2)$ and Symanzik $O(a_D^4)$ norm-resolvent convergence on nested $D_3$ horospheres (Theorem~\ref{thm:continuum}). & $D = 0..16$, $\lambda = 3 + 2\sqrt{2}$: all errors below $\Lambda^4 a_D^2 / (9 m^4)$ and $2\Lambda^6 a_D^4 / (81 m^4)$; machine precision by $D = 6$ ($L_{\mathrm{imp}}$). \\
+Sec.~\ref{sec:ads} & Step-independent discrete Breitenlohner-Freedman bound $m^2 L^2 \ge -9/4$ and $\Delta(\Delta-3)=m^2 L^2$ (Theorem~\ref{thm:ads}). & Exact BF sign transition at $-9/4$; fitted $\Delta$ within $1.17\%$ across $m^2 L^2 \in [-2, 4]$; $D_3$-18 isotropy $> 110\times$ tighter than $\mathbb{Z}^3$. \\
+Sec.~\ref{sec:scope} & Quantitative scope boundaries: exponential wall, string-breaking ceiling, BF instability (Theorem~\ref{thm:scope}). & $2^{65536} > 10^{19660}$ on $16^4$ sites; $L_c = 2m/\sigma_0$; no real $\Delta$ for $m^2 L^2 < -9/4$; quadratic vs interacting limit separated. \\
+\bottomrule
+\end{tabularx}
+\caption{Summary of the six theorems and exact deterministic benchmarks developed in this paper.}
+\label{tab:overview}
+\end{table}
+
+\paragraph{Geometric context.}
+The regular hyperbolic honeycomb $\{3,4,3,4\}$ tiles four-dimensional hyperbolic space $\mathbb{H}^4$ by regular $24$-cells $\{3,4,3\}$, with four $24$-cells meeting around each triangular two-face hinge \cite{Coxeter1954}. Its vertex link and horospherical cross-sections carry the three-dimensional face-centered cubic root lattice $D_3$ (isomorphic to $A_3$), while its flat Euclidean limit is the four-dimensional $D_4$ root lattice \cite{ConwaySloane1999}. On any horosphere at discrete depth $D \in \mathbb{N}$ approaching the conformal boundary $\partial \mathbb{H}^4 \cong \mathbb{R}^3$, the induced metric rescales geometrically by $\lambda = 3 + 2\sqrt{2}$ per hyperbolic step, shrinking the effective horosphere lattice spacing as $a_D = a_0 \lambda^{-D}$. Because constant-time spatial slices of $(4+1)$-dimensional Lorentzian $\mathrm{AdS}_5$ are isometric to $\mathbb{H}^4$, the same radial-plus-horosphere Klein-Gordon operator governs both Euclidean $\mathrm{AdS}_4$ bulk-to-boundary propagators and static $\mathrm{AdS}_5$ correlators on three-dimensional spatial boundaries.
+
+Throughout this work we keep every finite-cluster exact result cleanly separated from continuum extrapolations. In particular, exact many-body gauge-matter dynamics are solved without truncation on curved simplicial patches of $1{,}024$ to $32{,}768$ bare states, whereas continuum convergence is proven constructively for quadratic operators on bounded momentum balls. Section~\ref{sec:scope} records the exact obstructions that remain open for thermodynamic curved four-dimensional volumes and non-perturbative interacting continuum limits.
