@@ -11,7 +11,7 @@ the single-plaquette polymer sup-norm $M(\beta) = \beta e^\beta / (2 I_1(\beta))
 For any integer order $n \ge 0$ and $\beta \ge 0$, every term $t_{n,k}(\beta) = (\beta/2)^{n + 2k} / (k! (n+k)!)$ of the modified Bessel series $I_n(\beta) = \sum_{k=0}^\infty t_{n,k}(\beta)$ is nonnegative, and consecutive terms satisfy the exact ratio $t_{n,k+1}(\beta) / t_{n,k}(\beta) = (\beta/2)^2 / ((k+1)(n+k+1))$.
 
 \begin{theorem}[Bessel Geometric Tail Enclosure and Vortex / Hurwitz Contraction]\label{thm:bessel-vortex}
-Write $I_n^{(K)}(\beta) = \sum_{k=0}^{K} t_{n,k}(\beta)$ for the $K$-term partial sum of $I_n(\beta)$ at $\beta \ge 0$:
+For every integer order $n \ge 0$ and real coupling $\beta \ge 0$, write $I_n^{(K)}(\beta) = \sum_{k=0}^{K} t_{n,k}(\beta)$ for the $K$-term partial sum of $I_n(\beta)$.
 \begin{enumerate}
   \item \textbf{Certified positive-term geometric tail enclosure.} Whenever $(\beta/2)^2 / ((K+1)(n+K+1)) \le 1/2$, every tail term obeys $t_{n, K+1+j}(\beta) \le 2^{-j} t_{n, K+1}(\beta)$ and every partial sum for $M \ge 0$ satisfies
   \begin{equation}\label{eq:bessel-enclosure}

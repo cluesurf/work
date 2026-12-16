@@ -1,4 +1,4 @@
-\section{Nested-Horosphere $D_3$ Norm-Resolvent Continuum Limit}
+\section{Nested-Horosphere \texorpdfstring{$D_3$}{D3} Norm-Resolvent Continuum Limit}
 \label{sec:continuum}
 
 Each horosphere of the regular hyperbolic honeycomb $\{3,4,3,4\}$ inherits a flat three-dimensional Euclidean geometry tessellated by the face-centered cubic root lattice $D_3$ \cite{Coxeter1954,ConwaySloane1999}. Moving outward by one discrete hyperbolic depth step $D \mapsto D + 1$ toward the ideal boundary $\partial\mathbb{H}^4 \cong \mathbb{R}^3$ rescales the horosphere spacing geometrically by the exact inflation factor
@@ -116,7 +116,7 @@ for nonnegative $L, |k|^2$ and $m^2 > 0$ completes both estimates.
 \label{fig:horosphere-conv}
 \end{figure}
 
-Table~\ref{tab:continuum} audits the supremum resolvent errors over $|k| \le \Lambda = 2.0$ at $m^2 = 1.0$, $a_0 = 0.25$ across depths $D = 0, \dots, 10$ (full scan $D = 0..16$). Every measured value obeys the constructive Lean bounds \eqref{eq:res-bound-18} and \eqref{eq:res-bound-imp} without exception. At $D = 0$, the $18$-neighbor $D_3$ horosphere stencil already suppresses directional anisotropy by a factor of $361\times$ relative to $\mathbb{Z}^3$ ($9.58 \times 10^{-6}$ vs $3.46 \times 10^{-3}$). Because $\lambda^{-4} \approx 8.66 \times 10^{-4}$, the Symanzik-improved horosphere resolvent reaches double-precision machine accuracy ($1.39 \times 10^{-16}$) by depth $D = 4$, while the unimproved $18$-neighbor resolvent reaches machine accuracy ($1.11 \times 10^{-16}$) by depth $D = 9$.
+Table~\ref{tab:continuum} audits the supremum resolvent errors over $|k| \le \Lambda = 2.0$ at $m^2 = 1.0$, $a_0 = 0.25$ across depths $D = 0, \dots, 10$ (full scan $D = 0..16$). Every measured value stays strictly below the constructive Lean bounds \eqref{eq:res-bound-18} and \eqref{eq:res-bound-imp} down to the IEEE-754 double-precision rounding floor ($\sim 1.1 \times 10^{-16}$). At $D = 0$, the $18$-neighbor $D_3$ horosphere stencil already suppresses directional anisotropy by a factor of $361\times$ relative to $\mathbb{Z}^3$ ($9.58 \times 10^{-6}$ vs $3.46 \times 10^{-3}$). Because $\lambda^{-4} \approx 8.66 \times 10^{-4}$, the Symanzik-improved horosphere resolvent reaches double-precision machine accuracy ($1.39 \times 10^{-16}$) by depth $D = 4$, while the unimproved $18$-neighbor resolvent reaches machine accuracy ($1.11 \times 10^{-16}$) by depth $D = 9$.
 
 \begin{table}[ht]
 \centering

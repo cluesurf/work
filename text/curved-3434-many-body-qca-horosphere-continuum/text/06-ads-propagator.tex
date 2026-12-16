@@ -1,4 +1,4 @@
-\section{Discrete $\mathbb{H}^4$ Horosphere Bulk-to-Boundary Propagator and Scaling Law}
+\section{Discrete \texorpdfstring{$\mathbb{H}^4$}{H4} Horosphere Bulk-to-Boundary Propagator and Scaling Law}
 \label{sec:ads}
 
 We now couple the nested three-dimensional $D_3$ horosphere slices along the hyperbolic radial direction. In Poincar{\'e} half-space coordinates $ds^2 = (L^2 / z^2)(dz^2 + d\vec{x}^2)$ on four-dimensional hyperbolic space $\mathbb{H}^4$ (Euclidean $\mathrm{AdS}_4$, which is identically the constant-time spatial slice of Lorentzian $(4+1)$-dimensional $\mathrm{AdS}_5$ with three-dimensional spatial boundary $\mathbb{R}^3$), the continuum massive Klein-Gordon operator at horosphere momentum $k \in \mathbb{R}^3$ reads
@@ -51,7 +51,7 @@ yield the exact analytic UV counterterms
 \end{equation}
 with zero finite-difference step-size tuning or floating-point cancellation even for $\Delta = 4$ ($2\Delta - 3 = 5$).
 
-Table~\ref{tab:ads-bf} confirms the exact BF transition at $m^2 L^2 = -9/4 = -2.25$ across ten mass points from $-2.50$ to $+4.00$: every $m^2 L^2 \ge -2.25$ yields a strictly positive lowest eigenvalue on both $17$ coarse and $260$ refined shells (exceeding the infinite-depth continuum shift $\tfrac{9}{4} + m^2 L^2$ by the small positive finite-box Dirichlet ground energy $+0.00563$ on $17$ coarse shells and $+0.05697$ on $260$ refined shells), whereas $m^2 L^2 = -2.35$ and $-2.50$ immediately produce negative tachyonic eigenvalues. Table~\ref{tab:ads-scaling} and Figure~\ref{fig:ads-scaling} show that the fitted boundary power law recovers $\Delta = \tfrac{3}{2} + \sqrt{\tfrac{9}{4} + m^2 L^2}$ within $0.017\%$ to $1.170\%$ across negative BF-stable, massless, and positive masses ($m^2 L^2 \in [-2, 4]$), while the $18$-neighbor $D_3$ horosphere slices suppress boundary directional anisotropy by $116\times$ to $470\times$ relative to $\mathbb{Z}^3$.
+Table~\ref{tab:ads-bf} confirms the exact BF transition at $m^2 L^2 = -9/4 = -2.25$ across ten mass points from $-2.50$ to $+4.00$: every $m^2 L^2 \ge -2.25$ yields a strictly positive lowest eigenvalue on both $17$ coarse and $260$ refined shells (exceeding the infinite-depth continuum shift $\tfrac{9}{4} + m^2 L^2$ by the small positive finite-box Dirichlet ground energy $+0.00563$ on $17$ coarse shells and $+0.05793$ on $260$ refined shells), whereas $m^2 L^2 = -2.35$ and $-2.50$ immediately produce negative tachyonic eigenvalues. Table~\ref{tab:ads-scaling} and Figure~\ref{fig:ads-scaling} show that the fitted boundary power law recovers $\Delta = \tfrac{3}{2} + \sqrt{\tfrac{9}{4} + m^2 L^2}$ within $0.017\%$ to $1.170\%$ across negative BF-stable, massless, and positive masses ($m^2 L^2 \in [-2, 4]$), while the $18$-neighbor $D_3$ horosphere slices suppress boundary directional anisotropy by $116\times$ to $470\times$ relative to $\mathbb{Z}^3$.
 
 \begin{table}[ht]
 \centering
@@ -60,16 +60,16 @@ Table~\ref{tab:ads-bf} confirms the exact BF transition at $m^2 L^2 = -9/4 = -2.
 \toprule
 $m^2 L^2$ & Above BF ($-9/4$) & $\lambda_{\min}$ ($17$ shells, $\delta = \ln\lambda$) & $\lambda_{\min}$ ($260$ shells, $\delta = 0.05$) & Exact Shift $9/4 + m^2 L^2$ \\
 \midrule
-$-2.50$ & No & $-0.24437$ & $-0.19303$ & $-0.25$ \\
-$-2.35$ & No & $-0.09437$ & $-0.04303$ & $-0.10$ \\
-$-2.25$ & Yes & $+0.00563$ & $+0.05697$ & $0.00$ \\
-$-2.00$ & Yes & $+0.25563$ & $+0.30697$ & $+0.25$ \\
-$-1.75$ & Yes & $+0.50563$ & $+0.55697$ & $+0.50$ \\
-$-1.00$ & Yes & $+1.25563$ & $+1.30697$ & $+1.25$ \\
-$0.00$ & Yes & $+2.25563$ & $+2.30697$ & $+2.25$ \\
-$+1.00$ & Yes & $+3.25563$ & $+3.30697$ & $+3.25$ \\
-$+2.00$ & Yes & $+4.25563$ & $+4.30697$ & $+4.25$ \\
-$+4.00$ & Yes & $+6.25563$ & $+6.30697$ & $+6.25$ \\
+$-2.50$ & No & $-0.24437$ & $-0.19207$ & $-0.25$ \\
+$-2.35$ & No & $-0.09437$ & $-0.04207$ & $-0.10$ \\
+$-2.25$ & Yes & $+0.00563$ & $+0.05793$ & $0.00$ \\
+$-2.00$ & Yes & $+0.25563$ & $+0.30793$ & $+0.25$ \\
+$-1.75$ & Yes & $+0.50563$ & $+0.55793$ & $+0.50$ \\
+$-1.00$ & Yes & $+1.25563$ & $+1.30793$ & $+1.25$ \\
+$0.00$ & Yes & $+2.25563$ & $+2.30793$ & $+2.25$ \\
+$+1.00$ & Yes & $+3.25563$ & $+3.30793$ & $+3.25$ \\
+$+2.00$ & Yes & $+4.25563$ & $+4.30793$ & $+4.25$ \\
+$+4.00$ & Yes & $+6.25563$ & $+6.30793$ & $+6.25$ \\
 \bottomrule
 \end{tabular}
 \caption{Exact Breitenlohner-Freedman stability spectrum of $L_{\mathrm{rad}} + m^2$ at $k = 0$ on coarse $\{3,4,3,4\}$ ($17$ shells) and refined ($260$ shells) nested horospheres.}

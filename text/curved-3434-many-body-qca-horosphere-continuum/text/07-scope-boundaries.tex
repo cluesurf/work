@@ -1,22 +1,24 @@
-\section{Honest Scope Boundaries and Open Problems}
+\section{Scope Boundaries and Open Problems}
 \label{sec:scope}
 
 The theorems and numerical computations established above are exact within their stated hypotheses, and it is equally important to record the quantitative boundaries beyond which new methods are required.
 
 \begin{theorem}[Finite-Cluster Obstructions and Exact Scope Boundaries]
 \label{thm:scope}
-The following four structural limits hold constructively:
+The following three structural limits hold constructively:
 \begin{enumerate}
   \item \emph{Thermodynamic exponential wall.} While exact sparse diagonalization and QCA evolution cover Cluster~A ($2^{10} = 1{,}024$), Cluster~B ($2^{15} = 32{,}768$), and non-Abelian Cluster~C ($5^6 = 15{,}625$), a four-dimensional lattice of linear size $L = 16$ contains $16^4 = 65{,}536$ vertices whose spin-$1/2$ state space obeys $2^{65536} > 10^{19660}$, precluding exact full-space state-vector evolution without tensor-network, Monte Carlo, or quantum-hardware compression.
   \item \emph{String-breaking Bell length ceiling.} For every dynamical matter mass $m > 0$ and bare string tension $\sigma_0 > 0$, $\sigma_0 L > 2m \iff L > 2m / \sigma_0$. Unbroken-string Bell transmission cannot persist beyond the breaking distance $L_c = 2m / \sigma_0$ once pair creation is kinematically open.
   \item \emph{Breitenlohner-Freedman instability wall.} For every $m^2 L^2 < -9/4$, no real scaling dimension $\Delta \in \mathbb{R}$ solves $\Delta(\Delta - 3) = m^2 L^2$, because $(\Delta - \tfrac{3}{2})^2 - \tfrac{9}{4} \ge -\tfrac{9}{4} > m^2 L^2$.
-  \item \emph{Quadratic versus interacting continuum limit.} Theorem~\ref{thm:continuum} establishes constructive $O(a_D^2)$ and $O(a_D^4)$ norm-resolvent convergence for free/quadratic massive horosphere propagators on bounded momentum balls $|k| \le \Lambda$, and does not constitute a non-perturbative interacting four-dimensional curved-space Yang-Mills continuum limit.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
 For item~(1), $10^3 < 2^{10}$ implies $10^{19659} = (10^3)^{6553} < (2^{10})^{6553} = 2^{65530}$, and multiplying by $10 < 2^6$ gives $10^{19660} < 2^{65536}$. Item~(2) follows by dividing both sides of $2m < \sigma_0 L$ by $\sigma_0 > 0$. Item~(3) follows from completing the square $\Delta(\Delta - 3) = (\Delta - \tfrac{3}{2})^2 - \tfrac{9}{4} \ge -\tfrac{9}{4}$.
 \end{proof}
+
+\paragraph{Quadratic versus interacting continuum limit.}
+Theorem~\ref{thm:continuum} establishes constructive $O(a_D^2)$ and $O(a_D^4)$ norm-resolvent convergence for free quadratic massive horosphere propagators on bounded momentum balls $|k| \le \Lambda$, and does not constitute a non-perturbative interacting four-dimensional curved-space Yang-Mills continuum limit.
 
 \paragraph{Open directions.}
 Two concrete frontiers emerge directly from these boundaries. First, extending the exact many-body curved gauge-matter QCA from finite hyperbolic hinges ($10^3$--$10^4$ bare states) to extended curved patches via hyperbolic tensor networks or quantum simulation \cite{Surace2020} will test whether the persistent hyperbolic transverse mass gap observed at $L = 1, \dots, 4$ remains strictly bounded below in the $L \to \infty$ thermodynamic limit of $\{3,4,3,4\}$, and whether dynamical string breaking in non-Abelian $\SU(2)$ curved clusters exhibits the same sharp Horodecki and Garg-Mermin entanglement threshold as in the Abelian cluster. Second, coupling the fourth-order isotropic $D_3$ horosphere operators of Section~\ref{sec:continuum} to dynamical non-Abelian $\SU(2)$ quantum links across nested horosphere shells offers a direct, gauge-invariant path toward studying interacting curved-space renormalization flows beyond the quadratic resolvent regime. Table~\ref{tab:scope-matrix} records the exact boundary between what is proven and verified here and what remains open.

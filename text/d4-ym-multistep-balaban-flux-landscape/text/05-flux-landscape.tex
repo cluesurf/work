@@ -63,7 +63,7 @@ On a finite-index cusped quotient $M^4$ hosting $J = 2m$ independent quantized f
 \end{equation}
 Two structural features govern the spacing between \emph{distinct} vacuum energies. First, strictly equal flux quanta $q_i = q$ collapse~\eqref{eq:bp-grid} onto integer multiples of $q^2$, so dense filling requires incommensurate $q_i$ (or equivalently distinct cusp geometries). Second, because~\eqref{eq:bp-grid} depends only on $n_i^2$, flipping signs $n_i \mapsto -n_i$ generates $2^J = 4^m$ sign-degenerate copies at the exact same energy in the interior of the lattice. Restricting to the distinct non-negative orthant $n \in \mathbb{Z}_{\ge 0}^J$ reduces the shell volume by $2^{-J}$ and multiplies the mean spacing between distinct energy levels by $2^J = 4^m$. Writing $\Vol(B_{2m}(R)) = \pi^m R^{2m} / m!$ for the $2m$-ball volume yields the following exact result.
 
-\begin{theorem}[Orthant-Corrected Bousso-Polchinski Spacing, Optimum, and Global $q = 0.10$ Obstruction]\label{thm:bp-flux}
+\begin{theorem}[Orthant-Corrected Bousso-Polchinski Spacing and Global Obstruction]\label{thm:bp-flux}
 For even cusp rank $J = 2m$ ($m \ge 1$), bare vacuum radius $R > 0$, energy window $\Delta\Lambda \ge 0$, and incommensurate flux quanta of geometric mean $q > 0$:
 \begin{enumerate}
   \item \textbf{Exact Bernoulli shell lower bound and distinct orthant spacing.} The spherical shell $R^2 \le \|x\|^2 \le R^2 + \Delta\Lambda$ satisfies
@@ -126,7 +126,7 @@ Figure~\ref{fig:bp-landscape} plots $\log_{10}\Delta\Lambda_{\mathrm{distinct}}(
   }
 
   \draw[twPink, line width=0.95pt, dashed] (0,1.0) -- (14.0,1.0);
-  \node[above left, font=\scriptsize\bfseries, text=twPink] at (13.88,1.04) {Target $\Delta\Lambda_{\mathrm{distinct}} / M_{\mathrm{Pl}}^4 = 10^{-120}$};
+  \node[above left, font=\scriptsize\bfseries, text=twPink] at (13.88,1.05) {Target $10^{-120}$};
 
   % q = 0.03 (twEmerald)
   \draw[twEmerald, line width=1.2pt]
@@ -138,7 +138,7 @@ Figure~\ref{fig:bp-landscape} plots $\log_{10}\Delta\Lambda_{\mathrm{distinct}}(
   \draw[twBlue, line width=1.2pt]
     (0.400,3.466) -- (1.600,2.467) -- (2.800,1.747) -- (4.000,1.172) -- (4.440,0.988) -- (5.600,0.556) -- (6.400,0.298);
   \fill[twBlue] (4.440,0.988) circle (2.2pt);
-  \node[right, font=\scriptsize, text=twBlue] at (5.65,0.50) {$q = 0.04$ ($J_{\min}=222$)};
+  \node[right, font=\scriptsize, text=twBlue] at (6.50,0.32) {$q = 0.04$ ($J_{\min}=222$)};
 
   % q = 0.05 (twViolet)
   \draw[twViolet, line width=1.2pt]
