@@ -18,6 +18,7 @@ public import Work.ChiralSU5D4DynamicalAudit
 public import Work.Coxeter3434SpectralAnalysis
 public import Work.CoxeterNonRadialMourreAndCKR
 public import Work.Curved3434ManyBodyQCAAndHorosphereContinuum
+public import Work.Curved3434NonAbelianBellAndInteractingHorosphereRG
 public import Work.CurvedD4InducedGravityAndModularSign
 public import Work.CurvedD4InducedGravitySign
 public import Work.Cyclotomic360AndModularFlavor
@@ -30,9 +31,12 @@ public import Work.D4DynamicalQCAGaugeConfinement
 public import Work.D4HankelHaarAndBalabanRG
 public import Work.D4HurwitzSimplicialRefinement
 public import Work.D4LorentzProtectionAndObstructions
+public import Work.D4MixedCrossoverScalingAndCongruenceFluxClosure
 public import Work.D4NonAbelianCSAndChiralPhase
 public import Work.D4QuantumLinkDTheory
 public import Work.D4SignFreeSpin7SMGAndInstantonMeasure
+public import Work.D4SymmetricTorusBPSTAndUnquenchedSMGScaling
+public import Work.D4ThickSliceOSPositivityAndRadiativeHurwitzLorentz
 public import Work.D4UnitaryClocksAndLorentzRG
 public import Work.D4YangMillsCrossoverBridge
 public import Work.D4YangMillsMultiStepBalabanAndFluxLandscape
