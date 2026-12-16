@@ -201,7 +201,7 @@ pub fn run_pillar1_warped_horosphere_rg(smoke: bool) -> Pillar1WarpedHorosphereR
     let w_flat_gauge = discrete_uv_weight(0.5, depth_d);
     let w_composite_gauge = discrete_uv_weight(0.0, depth_d);
 
-    let cs = [-0.5, 0.0, 0.25, 0.40, 0.50, 0.60, 0.75, 1.0];
+    let cs: [f64; 8] = [-0.5, 0.0, 0.25, 0.40, 0.50, 0.60, 0.75, 1.0];
     let mut bulk_profile_rows = Vec::with_capacity(cs.len());
     for &c in &cs {
         let regime = if c < 0.5 - 1e-12 {

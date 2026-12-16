@@ -25,7 +25,7 @@
 
 use std::collections::BTreeMap;
 
-use nalgebra::{Complex as NComplex, DMatrix, Matrix3, Matrix4};
+use nalgebra::{Complex as NComplex, Matrix3, Matrix4};
 use num_complex::Complex64;
 use serde::Serialize;
 
