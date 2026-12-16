@@ -1,0 +1,174 @@
+\section{Smooth Instanton Overlap Spectra and Chiral Holonomy Loops}\label{sec:bpst-luscher}
+
+To test directly whether orthogonal $D_4$ tori and $W(F_4)$-isotropic triangular stout smearing eliminate the smooth BPST spectral-gap collapse observed on oblique $D_4$, we construct smooth degree-$\pm 1$ $\mathrm{S}^4$-Hopf $\SU(2) \subset \SU(5)$ instantons~\cite{BPST1975} modulated by a smooth hypercharge $\Un(1)_Y$ one-form along closed parameter loops, and evaluate the exact Neuberger overlap operator~\cite{Neuberger1998} and discrete Pancharatnam-L{\"u}scher holonomy~\cite{Luscher1999,Luscher2000} via exact real-embedded symmetric eigendecomposition.
+
+\subsection{Smooth \texorpdfstring{$\mathrm{S}^4$}{S4}-Hopf \texorpdfstring{$\SU(5)$}{SU(5)} Instanton Discretization}
+
+At each site $x$ with torus angles $\theta(x) \in [0, 2\pi)^4$, a smooth degree-$\pm 1$ map $n : T^4 \to \mathrm{S}^4 \subset \mathbb{R}^5$ with offset vector $\delta = (0.37, 0.53, 0.71, 0.89)$ defines quaternionic $\SU(2)$ parallel transporters $u_2^{\mathrm{SU}(2)}(x, d)$ between $n(x)$ and $n(x + r_d)$. On $\mathbb{Z}^4$ and on the orthogonal torus $T_{\mathrm{orth}}(2) = D_4 / (4\mathbb{Z})^4$, we use the standard orthogonal Wilson-mass profile $w(\theta) = \sum_{\mu=0}^3 (1 - \cos(\theta_\mu + \delta_\mu))$ with $m_{\mathrm{inst}} = 2.2$, while on the oblique baseline $D_4 / (3 B \mathbb{Z}^4)$ we retain the pairwise-cosine profile with $m_{\mathrm{inst}} = 1.72$ that previously exposed the $9.58\times$ spectral-gap reversal. Coupling a smooth hypercharge one-form $a_Y(x, d; s)$ parametrized by $s \in [0, 1)$ gives the exact $\SU(5)$ block-diagonal link
+\begin{equation}\label{eq:su5-bpst-link}
+  U_5(x, d; s) = \diag\!\left( e^{-3 i a_Y(x, d; s)}\, u_2^{\mathrm{SU}(2)}(x, d),\; e^{+2 i a_Y(x, d; s)}\, I_3 \right),
+  \qquad \det U_5(x, d; s) = 1.
+\end{equation}
+Under the anomaly-free $\SU(5)$ chiral generation $10 \oplus \bar{5}$, the two representations decompose into exact unitary blocks
+\begin{equation}\label{eq:su5-decomp}
+  \bar{5} = u_2^* \oplus 3\, u_3^*,
+  \qquad
+  10 = \det(u_2) \oplus 3\, (u_3 u_2) \oplus 3\, u_3^2,
+\end{equation}
+where $u_2 = e^{-3 i a_Y} u_2^{\mathrm{SU}(2)}$ and $u_3 = e^{+2 i a_Y}$. On a $Q = +1$ BPST background, the overlap Dirac indices satisfy $\ind_{\bar{5}}(D_{\mathrm{ov}}) = +1$ and $\ind_{10}(D_{\mathrm{ov}}) = +3$ (from the three color copies of the $\Un(2)$ doublet $u_3 u_2$), so the Witten $\SU(2)$ parity $(-1)^{3+1} = +1$ and all perturbative $\SU(5)$ anomaly polynomials vanish identically.
+
+\subsection{Exact \texorpdfstring{$Q = \pm 1$}{Q = +-1} Overlap Index and Strong-Smearing Retention}
+
+\begin{table}[t]
+\centering
+\caption{Live single-point smooth BPST overlap index $\ind(D_{\mathrm{ov}})$, Hermitian Wilson spectral gap $\min|\lambda(H_W)|$, and maximum plaquette defect $\max\|1 - U_{\mathrm{plaq}}\|_F$ across oblique $D_4$, matched $\mathbb{Z}^4$, and $B_4$-symmetric orthogonal $D_4$ ($T_{\mathrm{orth}}(2)$, $128$ sites). Gentle smearing matches total staple weight $n_{\mathrm{st}} \rho = 0.16$ ($\rho = 0.020$ on $D_4$, $\rho = 0.16/6 \approx 0.0267$ on $\mathbb{Z}^4$). Strong stress smearing matches $n_{\mathrm{st}} \rho = 0.60$ ($\rho = 0.075$ on $D_4$, $\rho = 0.100$ on $\mathbb{Z}^4$).}
+\label{tab:bpst-index-gap}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Lattice & Sites $N$ & $n_{\mathrm{smear}}$ & Weight $n_{\mathrm{st}}\rho$ & $Q_{\mathrm{tgt}}$ & $\ind(D_{\mathrm{ov}})$ & $\min|\lambda(H_W)|$ & $\max\|1 - U_{\mathrm{plaq}}\|_F$ \\
+\midrule
+$D_4 / (3 B \mathbb{Z}^4)$ (oblique) & $81$ & $0$ & $0.00$ & $+1 / -1$ & $+1 / -1$ & $0.01817 / 0.01842$ & $2.6530$ \\
+$\mathbb{Z}^4 / (3 \mathbb{Z})^4$ & $81$ & $0$ & $0.00$ & $+1 / -1$ & $+1 / -1$ & $0.14324 / 0.14324$ & $1.7525$ \\
+$\mathbb{Z}^4 / (3 \mathbb{Z})^4$ & $81$ & $1$ & $0.16$ & $+1 / -1$ & $+1 / -1$ & $0.10272 / 0.10272$ & $1.6525$ \\
+$\mathbb{Z}^4 / (3 \mathbb{Z})^4$ & $81$ & $2$ & $0.16$ & $+1 / -1$ & $+1 / -1$ & $0.05738 / 0.05738$ & $1.5416$ \\
+$D_4 / (4 \mathbb{Z})^4$ (orthogonal) & $128$ & $0$ & $0.00$ & $+1 / -1$ & $+1 / -1$ & $0.23264 / 0.23264$ & $1.8979$ \\
+$D_4 / (4 \mathbb{Z})^4$ (orthogonal) & $128$ & $1$ & $0.16$ & $+1 / -1$ & $+1 / -1$ & $0.22541 / 0.22541$ & $1.8474$ \\
+$D_4 / (4 \mathbb{Z})^4$ (orthogonal) & $128$ & $2$ & $0.16$ & $+1 / -1$ & $+1 / -1$ & $0.21780 / 0.21780$ & $1.7924$ \\
+$\mathbb{Z}^4 / (4 \mathbb{Z})^4$ & $256$ & $0$ & $0.00$ & $+1 / -1$ & $+1 / -1$ & $0.30429 / 0.30429$ & $1.5869$ \\
+$\mathbb{Z}^4 / (4 \mathbb{Z})^4$ & $256$ & $2$ & $0.16$ & $+1 / -1$ & $+1 / -1$ & $0.35659 / 0.35659$ & $1.4980$ \\
+\midrule
+$\mathbb{Z}^4 / (3 \mathbb{Z})^4$ (strong stress) & $81$ & $2$ & $0.60$ & $+1$ & $\mathbf{0}$ (lost) & $0.22654$ & $1.4690$ \\
+$D_4 / (3 B \mathbb{Z}^4)$ (strong stress) & $81$ & $2$ & $0.60$ & $+1$ & $+1$ & $0.01686$ & $2.3508$ \\
+$D_4 / (4 \mathbb{Z})^4$ (strong stress) & $128$ & $2$ & $0.60$ & $+1$ & $\mathbf{+1}$ & $0.17239$ & $1.4194$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:bpst-index-gap} records all $18$ single-point $Q = \pm 1$ measurements together with the three strong-smearing stress tests. Three quantitative features stand out immediately:
+\begin{enumerate}
+  \item \textbf{Complete elimination of the oblique spectral-gap collapse.} Switching from oblique $D_4 / (3 B \mathbb{Z}^4)$ ($81$ sites) to $B_4$-symmetric orthogonal $T_{\mathrm{orth}}(2) = D_4 / (4\mathbb{Z})^4$ ($128$ sites) lifts the raw single-point BPST gap by $12.81\times$ (from $0.01817$ to $0.23264$) and cuts the maximum plaquette defect from $2.6530$ down to $1.8979$. Even without any link smearing, orthogonal $D_4$ ($128$ sites) surpasses raw $\mathbb{Z}^4$ $L = 3$ ($0.14324$) by $1.624\times$.
+  \item \textbf{Robustness under gentle stout smearing versus coarse $\mathbb{Z}^4$ shrinking.} At matched gentle staple weight $n_{\mathrm{st}}\rho = 0.16$, two steps of triangular smearing on $T_{\mathrm{orth}}(2)$ reduce $\max\|1 - U_\triangle\|_F$ from $1.8979$ to $1.7924$ while retaining $93.6\%$ of its spectral gap ($0.23264 \to 0.21780$) and preserving $\ind(D_{\mathrm{ov}}) = \pm 1$ identically. On coarse $\mathbb{Z}^4$ $L = 3$, the same matched staple weight shrinks the instanton core sharply enough to collapse the spectral gap by $2.50\times$ (from $0.14324$ down to $0.05738$). Only on the twice-larger $256$-site $\mathbb{Z}^4$ $L = 4$ lattice does square stout smearing lift the gap ($0.30429 \to 0.35659$, $+17.2\%$).
+  \item \textbf{Topological retention at strong staple weight.} At matched strong weight $n_{\mathrm{st}}\rho = 0.60$ ($n_{\mathrm{smear}} = 2$), coarse $\mathbb{Z}^4$ $L = 3$ unwinds the instanton completely and drops to $\ind(D_{\mathrm{ov}}) = 0$. In contrast, orthogonal $D_4$ ($T_{\mathrm{orth}}(2)$) retains exact $\ind(D_{\mathrm{ov}}) = +1$ with a wide spectral gap ($0.17239$) and cuts its maximum triangle plaquette defect down to $1.4194$.
+\end{enumerate}
+
+\subsection{Live \texorpdfstring{$\SU(5)$ $10 \oplus \bar{5}$}{SU(5) 10 + 5bar} Closed-Loop L{\"u}scher Holonomy Cancellation}
+
+For each torus and smearing level, we close a $4$-step loop in the joint $(m_{\mathrm{inst}}(s), \delta(s), a_Y(s))$ space ($\varepsilon_Y = 3.5 \times 10^{-3}$, $\varepsilon_m = 4.0 \times 10^{-3}$, $\varepsilon_\delta = 5.0 \times 10^{-3}$), compute exact orthonormal bases $V_k$ of $\mathrm{Im}\,\hat{P}_+(U(s_k))$ for every irreducible block in Eq.~\eqref{eq:su5-decomp}, and evaluate the discrete gauge-invariant Pancharatnam-L{\"u}scher holonomy
+\begin{equation}\label{eq:discrete-holonomy}
+  \Phi_R = \arg\det\!\left(\prod_{k=0}^{m-1} V_k^{(R)\dagger} V_{k+1}^{(R)}\right) \in (-\pi, \pi],
+  \qquad
+  \delta\Phi = \Phi_{10} + \Phi_{\bar{5}},
+  \qquad
+  r_{\mathrm{rel}} = \frac{|\delta\Phi|}{\max(|\Phi_{10}|, |\Phi_{\bar{5}}|)}.
+\end{equation}
+
+\begin{table}[t]
+\centering
+\caption{Live $Q = +1$ smooth BPST $\SU(5)$ $10 \oplus \bar{5}$ closed-loop L{\"u}scher holonomies across oblique $D_4$, $\mathbb{Z}^4$ ($L = 3$), and orthogonal $D_4$ ($T_{\mathrm{orth}}(2)$, $128$ sites). All seven loops preserve exact topological indices $\ind_{\bar{5}} = +1$ and $\ind_{10} = +3$ at every step.}
+\label{tab:bpst-luscher}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+Lattice & $n_{\mathrm{sm}}$ & $\rho$ & $\min|\lambda(H_W)|$ & $\max\|1-U_p\|_F$ & $\Phi_{10}$ (rad) & $\Phi_{\bar{5}}$ (rad) & $\delta\Phi$ (rad) & $|\delta\Phi|/|\Phi_{10}|$ \\
+\midrule
+$D_4$ oblique ($L=3$) & $0$ & $0.000$ & $0.01475$ & $2.656$ & $+7.286 \times 10^{-6}$ & $-7.298 \times 10^{-6}$ & $-1.204 \times 10^{-8}$ & $1.649 \times 10^{-3}$ \\
+$\mathbb{Z}^4$ ($L=3$) & $0$ & $0.000$ & $0.14125$ & $1.747$ & $+4.358 \times 10^{-5}$ & $-4.358 \times 10^{-5}$ & $+2.256 \times 10^{-9}$ & $5.177 \times 10^{-5}$ \\
+$\mathbb{Z}^4$ ($L=3$) & $2$ & $0.0267$ & $0.05537$ & $1.536$ & $+3.199 \times 10^{-5}$ & $-3.199 \times 10^{-5}$ & $-4.213 \times 10^{-11}$ & $1.317 \times 10^{-6}$ \\
+\midrule
+$D_4$ orth. ($L=2$) & $0$ & $0.000$ & $0.23089$ & $1.886$ & $+2.918 \times 10^{-5}$ & $-2.918 \times 10^{-5}$ & $+3.678 \times 10^{-10}$ & $1.260 \times 10^{-5}$ \\
+$D_4$ orth. ($L=2$) & $1$ & $0.020$ & $0.22366$ & $1.835$ & $+2.885 \times 10^{-5}$ & $-2.885 \times 10^{-5}$ & $+2.857 \times 10^{-10}$ & $9.902 \times 10^{-6}$ \\
+$D_4$ orth. ($L=2$) & $2$ & $0.020$ & $0.21603$ & $1.780$ & $+2.860 \times 10^{-5}$ & $-2.860 \times 10^{-5}$ & $+2.267 \times 10^{-10}$ & $7.926 \times 10^{-6}$ \\
+$D_4$ orth. ($L=2$) & $2$ & $0.075$ & $0.17051$ & $1.409$ & $+2.810 \times 10^{-5}$ & $-2.810 \times 10^{-5}$ & $+8.548 \times 10^{-11}$ & $3.043 \times 10^{-6}$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:bpst-luscher} and Figure~\ref{fig:bpst-comparison} present the complete closed-loop comparison. On raw links ($n_{\mathrm{smear}} = 0$), replacing oblique $D_4$ with orthogonal $T_{\mathrm{orth}}(2)$ widens the loop spectral gap by $15.66\times$ ($0.01475 \to 0.23089$, surpassing raw $\mathbb{Z}^4$ $L = 3$ at $0.14125$ by $1.635\times$) and cuts the relative L{\"u}scher cancellation defect by $130.9\times$ ($1.649 \times 10^{-3} \to 1.260 \times 10^{-5}$), flipping the $31.9\times$ defect reversal into a $4.11\times$ suppression relative to raw $\mathbb{Z}^4$.
+
+Under $W(F_4)$-isotropic triangular stout smearing on $T_{\mathrm{orth}}(2)$, the relative L{\"u}scher defect decreases smoothly and monotonically without changing sign: from $1.260 \times 10^{-5}$ ($n = 0$) to $9.902 \times 10^{-6}$ ($n = 1$, $\rho = 0.02$), $7.926 \times 10^{-6}$ ($n = 2$, $\rho = 0.02$, $6.53\times$ below raw $\mathbb{Z}^4$), and $3.043 \times 10^{-6}$ ($n = 2$, $\rho = 0.075$, $17.0\times$ below raw $\mathbb{Z}^4$ and $542.1\times$ below oblique $D_4$), while keeping the spectral gap comfortably above $0.170$. We also report one subtle behavior on $\mathbb{Z}^4$ $L = 3$ for complete transparency: at $n_{\mathrm{smear}} = 2$, $\rho = 0.0267$, $\delta\Phi$ on $\mathbb{Z}^4$ passes through an accidental zero crossing and flips sign from $+2.256 \times 10^{-9}$ to $-4.213 \times 10^{-11}$ ($r_{\mathrm{rel}} = 1.317 \times 10^{-6}$), precisely as its spectral gap plunges $2.55\times$ to $0.05537$ immediately prior to instanton collapse at larger $\rho$. Unlike that fragile sign-flip cancellation on coarse $\mathbb{Z}^4$, orthogonal $D_4$ maintains a $3.90\times$ wider spectral gap ($0.21603$ versus $0.05537$) at the same matched staple weight and exhibits strictly monotonic defect suppression across the full smearing trajectory.
+
+\subsection{Exact Real-Embedded Spectral Projection and Reproducibility}
+
+To avoid any polynomial or rational approximation error in $\sgn(H_W)$~\cite{Higham1997} when resolving sub-$10^{-9}$ radian holonomy cancellations, we embed each $N_c \times N_c$ Hermitian Wilson matrix $H_W$ into its exact $2 N_c \times 2 N_c$ real symmetric counterpart
+\begin{equation}\label{eq:real-embed}
+  \mathcal{R}(H_W) = \begin{pmatrix} \operatorname{Re} H_W & -\operatorname{Im} H_W \\ \operatorname{Im} H_W & \operatorname{Re} H_W \end{pmatrix},
+\end{equation}
+compute all eigenvalues and eigenvectors via divide-and-conquer real symmetric eigendecomposition, and extract an orthonormal complex basis $V_k$ of $\mathrm{Im}\,\hat{P}_+$ by two-pass Gram-Schmidt orthogonalization. Every overlap index, spectral gap, and loop holonomy reported in Tables~\ref{tab:bpst-index-gap} and \ref{tab:bpst-luscher} is deterministic and bit-exact across independent executions, verified through canonical SHA-256 hashing of the serialized numerical output.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.96]
+  % Left panel: Hermitian Wilson spectral gap min |lambda(H_W)| along Q=+1 loop
+  \begin{scope}[shift={(0,0)}]
+    \node[font=\scriptsize\bfseries, text=twZincInk] at (3.55,3.58) {(a) Loop Spectral Gap $\min|\lambda(H_W)|$ ($Q = +1$)};
+    \draw[twZincRule, thin] (0.55,0.55) -- (6.65,0.55);
+    \draw[twZincRule, thin] (0.55,0.55) -- (0.55,3.20);
+    \foreach \v/\y in {0.00/0.55, 0.05/1.05, 0.10/1.55, 0.15/2.05, 0.20/2.55, 0.25/3.05} {
+      \draw[twZincRule, very thin] (0.50,\y) -- (6.65,\y);
+      \node[left=2pt, font=\tiny, text=twZinc] at (0.50,\y) {\v};
+    }
+    % Bars centered at x = 1.05, 2.05, 3.05, 4.05, 5.05, 6.05 (width 0.56, clean 0.44 gap!)
+    % 1. D4 obl raw: 0.01475 -> 0.70
+    \fill[twPink!80] (0.77,0.55) rectangle (1.33,0.70);
+    \node[above=1pt, font=\tiny, text=twPink] at (1.05,0.70) {$0.015$};
+    % 2. Z4 L3 raw: 0.14125 -> 1.96
+    \fill[twBlue!80] (1.77,0.55) rectangle (2.33,1.96);
+    \node[above=1pt, font=\tiny, text=twBlue] at (2.05,1.96) {$0.141$};
+    % 3. Z4 L3 sm2: 0.05537 -> 1.10
+    \fill[twBlue!38] (2.77,0.55) rectangle (3.33,1.10);
+    \draw[twBlue, thin] (2.77,0.55) rectangle (3.33,1.10);
+    \node[above=1pt, font=\tiny, text=twBlue] at (3.05,1.10) {$0.055$};
+    % 4. D4 orth raw: 0.23089 -> 2.86
+    \fill[twEmerald!85] (3.77,0.55) rectangle (4.33,2.86);
+    \node[above=1pt, font=\tiny, text=twEmerald] at (4.05,2.86) {$0.231$};
+    % 5. D4 orth sm2 gentle: 0.21603 -> 2.71
+    \fill[twEmerald!65] (4.77,0.55) rectangle (5.33,2.71);
+    \node[above=1pt, font=\tiny, text=twEmerald] at (5.05,2.71) {$0.216$};
+    % 6. D4 orth sm2 strong: 0.17051 -> 2.26
+    \fill[twViolet!80] (5.77,0.55) rectangle (6.33,2.26);
+    \node[above=1pt, font=\tiny, text=twViolet] at (6.05,2.26) {$0.171$};
+
+    \node[below=1pt, font=\tiny, align=center, text=twZincInk] at (1.05,0.52) {Obl. $D_4$\\raw};
+    \node[below=1pt, font=\tiny, align=center, text=twZincInk] at (2.05,0.52) {$\mathbb{Z}^4$\\raw};
+    \node[below=1pt, font=\tiny, align=center, text=twZincInk] at (3.05,0.52) {$\mathbb{Z}^4$\\sm2};
+    \node[below=1pt, font=\tiny, align=center, text=twZincInk] at (4.05,0.52) {Orth.\\raw};
+    \node[below=1pt, font=\tiny, align=center, text=twZincInk] at (5.05,0.52) {Orth.\\g-sm2};
+    \node[below=1pt, font=\tiny, align=center, text=twZincInk] at (6.05,0.52) {Orth.\\s-sm2};
+  \end{scope}
+
+  % Right panel: Relative Luscher defect log10(|delta_Phi|/|Phi_10|)
+  \begin{scope}[shift={(7.55,0)}]
+    \node[font=\scriptsize\bfseries, text=twZincInk] at (3.65,3.58) {(b) Relative $10 \oplus \bar{5}$ Defect $|\delta\Phi|/|\Phi_{10}|$ (Log Scale)};
+    \draw[twZincRule, thin] (0.70,0.55) -- (6.75,0.55);
+    \draw[twZincRule, thin] (0.70,0.55) -- (0.70,3.20);
+    \foreach \lbl/\y in {$10^{-6}$/0.55, $10^{-5}$/1.30, $10^{-4}$/2.05, $10^{-3}$/2.80} {
+      \draw[twZincRule, very thin] (0.65,\y) -- (6.75,\y);
+      \node[left=2pt, font=\tiny, text=twZinc] at (0.65,\y) {\lbl};
+    }
+    % Bars centered at x = 1.20, 2.20, 3.20, 4.20, 5.20, 6.20
+    \fill[twPink!80] (0.92,0.55) rectangle (1.48,2.96);
+    \node[above=1pt, font=\tiny, text=twPink] at (1.20,2.96) {$1.65\mathrm{e}{-3}$};
+    \fill[twBlue!80] (1.92,0.55) rectangle (2.48,1.84);
+    \node[above=1pt, font=\tiny, text=twBlue] at (2.20,1.84) {$5.18\mathrm{e}{-5}$};
+    \fill[twBlue!35] (2.92,0.55) rectangle (3.48,0.65);
+    \draw[twBlue, thin] (2.92,0.55) rectangle (3.48,0.65);
+    \node[above=1pt, font=\tiny, text=twBlue, align=center] at (3.20,0.65) {$1.32\mathrm{e}{-6}$\\[-1pt](flip)};
+    \fill[twEmerald!85] (3.92,0.55) rectangle (4.48,1.38);
+    \node[above=1pt, font=\tiny, text=twEmerald] at (4.20,1.38) {$1.26\mathrm{e}{-5}$};
+    \fill[twEmerald!65] (4.92,0.55) rectangle (5.48,1.22);
+    \node[above=1pt, font=\tiny, text=twEmerald] at (5.20,1.22) {$7.93\mathrm{e}{-6}$};
+    \fill[twViolet!80] (5.92,0.55) rectangle (6.48,0.91);
+    \node[above=1pt, font=\tiny, text=twViolet] at (6.20,0.91) {$3.04\mathrm{e}{-6}$};
+
+    \node[below=1pt, font=\tiny, align=center, text=twZincInk] at (1.20,0.52) {Obl. $D_4$\\raw};
+    \node[below=1pt, font=\tiny, align=center, text=twZincInk] at (2.20,0.52) {$\mathbb{Z}^4$\\raw};
+    \node[below=1pt, font=\tiny, align=center, text=twZincInk] at (3.20,0.52) {$\mathbb{Z}^4$\\sm2};
+    \node[below=1pt, font=\tiny, align=center, text=twZincInk] at (4.20,0.52) {Orth.\\raw};
+    \node[below=1pt, font=\tiny, align=center, text=twZincInk] at (5.20,0.52) {Orth.\\g-sm2};
+    \node[below=1pt, font=\tiny, align=center, text=twZincInk] at (6.20,0.52) {Orth.\\s-sm2};
+  \end{scope}
+\end{tikzpicture}
+\caption{Live $Q = +1$ smooth BPST comparison across oblique $D_4$ ($L=3$), $\mathbb{Z}^4$ ($L=3$), and $B_4$-symmetric orthogonal $D_4$ ($L=2$, $128$ sites, labeled Orth.). (a) Replacing oblique with orthogonal $D_4$ lifts $\min|\lambda(H_W)|$ by $15.66\times$ and maintains a $3.90\times$ wider gap than smeared $\mathbb{Z}^4$ at matched gentle staple weight. (b) Orthogonal $D_4$ suppresses $|\delta\Phi|/|\Phi_{10}|$ monotonically from $1.26\times 10^{-5}$ (raw, $4.11\times$ below raw $\mathbb{Z}^4$) down to $3.04\times 10^{-6}$ (strong smearing, where $\mathbb{Z}^4$ loses $Q=+1$), whereas gentle smearing on $\mathbb{Z}^4$ drives an accidental sign-flip crossing right before topological collapse.}
+\label{fig:bpst-comparison}
+\end{figure}

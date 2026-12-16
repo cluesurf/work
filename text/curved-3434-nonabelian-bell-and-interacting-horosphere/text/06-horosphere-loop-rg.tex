@@ -1,0 +1,151 @@
+\section{Interacting One-Loop Convergence on Nested Horospheres}
+\label{sec:phi4-rg}
+
+We now lift quadratic norm-resolvent convergence on nested $\{3,4,3,4\}$ $D_3$ horospheres directly to interacting one-loop $\varphi^4$ perturbation theory. Recall the $18$-neighbor $(8,1)$ $O(3)$-quartic-isotropic $D_3$ horosphere Laplacian and its local Symanzik-improved extension \cite{Symanzik1983},
+\begin{align}
+  L_{D_3, 18}(k; a) &= \frac{1}{36 a^2} \left(8 \sum_{r \in \mathrm{NN}} \big(1 - \cos(a\, r \cdot k)\big) + \sum_{w \in \mathrm{NNN}} \big(1 - \cos(a\, w \cdot k)\big)\right), \label{eq:l18} \\
+  L_{D_3, \mathrm{imp}}(k; a) &= L_{D_3, 18}(k; a) + \frac{a^2}{9} \big(L_{D_3, 18}(k; a)\big)^2, \label{eq:limp}
+\end{align}
+where $\mathrm{NN} = \{\pm e_i \pm e_j\}$ ($12$ vectors) and $\mathrm{NNN} = \{\pm 2 e_i\}$ ($6$ axial vectors). Because $L_{D_3, 18}(k; a) = |k|^2 - \tfrac{a^2}{9}|k|^4 + O(a^4 |k|^6)$ has zero $O(a^2)$ directional anisotropy, its leading discrepancy from continuum rotational symmetry enters only at sixth order in momentum ($O(a^4)$).
+
+\begin{theorem}[Interacting One-Loop $\varphi^4$ Convergence and RG]
+\label{thm:phi4-rg}
+Let $a_D = a_0 (3 + 2\sqrt{2})^{-D}$ for $a_0 > 0$ and $D \in \mathbb{N}$. For every $m^2, M^2 > 0$, cutoffs $\Lambda, \Lambda_p \ge 0$, and momenta $k, k + p \in \mathbb{R}^3$ satisfying $|k| \le \Lambda$ and $|k + p| \le \Lambda_p$:
+\begin{enumerate}
+  \item \emph{Interacting one-loop tadpole bounds.} The Pauli-Villars subtracted tadpole integrand satisfies
+  \begin{equation}
+    \left|\left(\frac{1}{L_{D_3,18}(k; a_D)+m^2} - \frac{1}{L_{D_3,18}(k; a_D)+M^2}\right) - \left(\frac{1}{|k|^2+m^2} - \frac{1}{|k|^2+M^2}\right)\right|
+    \le \frac{\Lambda^4}{9}\left(\frac{1}{m^4} + \frac{1}{M^4}\right) a_D^2,
+    \label{eq:tad-bound-18}
+  \end{equation}
+  and whenever $a_D \Lambda \le 3$, replacing $L_{D_3,18}$ with $L_{D_3,\mathrm{imp}}$ sharpens the right-hand side to $\tfrac{2\Lambda^6}{81}(m^{-4} + M^{-4}) a_D^4$.
+  \item \emph{Interacting one-loop four-point bubble bounds.} The four-point bubble integrand satisfies
+  \begin{equation}
+    \left|\frac{1}{(L_{D_3,18}(k; a_D)+m^2)(L_{D_3,18}(k+p; a_D)+m^2)} - \frac{1}{(|k|^2+m^2)(|k+p|^2+m^2)}\right|
+    \le \frac{\Lambda^4 + \Lambda_p^4}{9 m^6}\, a_D^2,
+    \label{eq:bub-bound-18}
+  \end{equation}
+  and whenever $a_D \max(\Lambda, \Lambda_p) \le 3$, $L_{D_3,\mathrm{imp}}$ sharpens the right-hand side to $\tfrac{2(\Lambda^6 + \Lambda_p^6)}{81 m^6} a_D^4$.
+  \item \emph{Three-dimensional super-renormalizable coupling flow.} The dimensionless lattice coupling $g_{\mathrm{eff}}(D) = g_0 a_D$ satisfies $0 < g_{\mathrm{eff}}(D) \le g_0 a_0 5^{-D}$ with exact contraction ratio $g_{\mathrm{eff}}(D + 1) / g_{\mathrm{eff}}(D) = 3 - 2\sqrt{2} < \tfrac{1}{5}$, and one-loop four-point screening strictly lowers the physical coupling: $g_R(p) = g_0 - \tfrac{3}{2} g_0^2 B_{\mathrm{cont}}(p; m) < g_0$ for all $g_0, p, m > 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Items~(1) and~(2) lift the quadratic norm-resolvent bounds $|(L + m^2)^{-1} - (|k|^2 + m^2)^{-1}| \le C(\Lambda, m) a_D^r$ ($r = 2, 4$) using the triangle inequality for the tadpole difference and the algebraic product decomposition
+\begin{equation}
+  R_1 R_2 - \tilde{R}_1 \tilde{R}_2 = (R_1 - \tilde{R}_1) R_2 + \tilde{R}_1 (R_2 - \tilde{R}_2),
+  \label{eq:prod-decomp}
+\end{equation}
+combined with $0 < R_2, \tilde{R}_1 \le m^{-2}$ (since $L_{D_3, 18}, L_{D_3, \mathrm{imp}}, |k|^2 \ge 0$). For item~(3), $(3 + 2\sqrt{2})(3 - 2\sqrt{2}) = 1$ gives the exact step ratio $\lambda^{-1} = 3 - 2\sqrt{2}$, and Theorem~\ref{thm:phi4-cont} gives $B_{\mathrm{cont}}(p; m) > 0$.
+\end{proof}
+
+To verify Theorem~\ref{thm:phi4-rg} numerically without quadrature artifacts, we evaluate both momentum-ball integrals ($|k| \le \Lambda = 2.0$, $m = 1.0$, $M_1 = 2.0$, $M_2 = 3.0$, $|p| = 1.0$, $a_0 = 0.25$, $g_0 = 0.6$) and exact full-Brillouin-zone integrals across horosphere depths $D = 0, \dots, 8$. For the $D_3$ (face-centered cubic) lattice of unit-cell volume $2 a^3$, the reciprocal lattice $D_3^*$ is body-centered cubic with fundamental Wigner-Seitz Brillouin zone equal to the exact truncated octahedron of volume $4 (\pi / a)^3$:
+\begin{equation}
+  \mathrm{BZ}(D_3, a) = \left\{ k \in \mathbb{R}^3 : \max(|k_0|, |k_1|, |k_2|) \le \frac{\pi}{a}, \;\; |k_0| + |k_1| + |k_2| \le \frac{3\pi}{2a} \right\}.
+  \label{eq:d3-bz}
+\end{equation}
+Because both $\mathrm{BZ}(\mathbb{Z}^3, a)$ and $\mathrm{BZ}(D_3, a)$ are $O_h$-symmetric convex polyhedra around $k = 0$, we evaluate every full-Brillouin-zone integral by an exact $O_h$-symmetric smooth decomposition with zero polyhedral ridge crossings: the smooth inscribed sphere $|k| \le R_{\mathrm{in}}$ ($R_{\mathrm{in}} = \pi/a$ for $\mathbb{Z}^3$, $R_{\mathrm{in}} = \tfrac{\sqrt{3}}{2}\pi/a$ for $D_3$) is integrated with linear infrared plus logarithmic ultraviolet radial Gauss-Legendre rules and smooth spherical angular quadrature, while the remaining outer shell $R_{\mathrm{in}} \le |k| \le R_{\mathrm{BZ}}(\hat{u})$ is integrated over exact smooth flat-face pyramids ($6$ subdivided square faces for $\mathbb{Z}^3$, and $6$ diamond square faces plus $48$ equilateral triangles tiling the $8$ regular hexagonal faces for $D_3$). Self-checks confirm ball quadrature accuracy $1.86 \times 10^{-12}$, exact Brillouin-zone volume error $3.44 \times 10^{-15}$, full-BZ quadrature refinement error $1.62 \times 10^{-15}$, and direct relative refinement convergence of $2.66 \times 10^{-6}$ ($D = 1$) and $1.71 \times 10^{-3}$ ($D = 2$) on the $D_3$-18 directional bubble anisotropy.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} c r r r r r r r @{}}
+\toprule
+$D$ & $a_D$ & $g_{\mathrm{eff}}(D)$ & $\varepsilon_{\mathrm{tad}}^{D_3,18}$ & $\varepsilon_{\mathrm{tad}}^{D_3,\mathrm{imp}}$ & $\varepsilon_{\mathrm{bub}}^{D_3,18}$ & $\varepsilon_{\mathrm{bub}}^{D_3,\mathrm{imp}}$ & Iso.\ gain $D_3$-18 / $\mathbb{Z}^3$ \\
+\midrule
+$0$ & $2.50 \times 10^{-1}$ & $1.50 \times 10^{-1}$ & $3.05 \times 10^{-4}$ & $8.10 \times 10^{-6}$ & $2.73 \times 10^{-4}$ & $8.69 \times 10^{-6}$ & $59.5\times$ \\
+$1$ & $4.29 \times 10^{-2}$ & $2.57 \times 10^{-2}$ & $8.91 \times 10^{-6}$ & $7.20 \times 10^{-9}$ & $7.93 \times 10^{-6}$ & $7.78 \times 10^{-9}$ & $1{,}972\times$ \\
+$2$ & $7.36 \times 10^{-3}$ & $4.42 \times 10^{-3}$ & $2.62 \times 10^{-7}$ & $6.24 \times 10^{-12}$ & $2.33 \times 10^{-7}$ & $6.75 \times 10^{-12}$ & $1{,}179\times$ \\
+$3$ & $1.26 \times 10^{-3}$ & $7.58 \times 10^{-4}$ & $7.72 \times 10^{-9}$ & $5.41 \times 10^{-15}$ & $6.87 \times 10^{-9}$ & $5.84 \times 10^{-15}$ & quad.\ floor \\
+$4$ & $2.17 \times 10^{-4}$ & $1.30 \times 10^{-4}$ & $2.27 \times 10^{-10}$ & $4.51 \times 10^{-17}$ & $2.02 \times 10^{-10}$ & $1.73 \times 10^{-18}$ & quad.\ floor \\
+$6$ & $6.38 \times 10^{-6}$ & $3.83 \times 10^{-6}$ & $1.97 \times 10^{-13}$ & $4.51 \times 10^{-17}$ & $1.75 \times 10^{-13}$ & $1.73 \times 10^{-18}$ & quad.\ floor \\
+\bottomrule
+\end{tabular*}
+\caption{Momentum-ball ($|k| \le \Lambda = 2.0$, $m = 1.0$, $M = 2.0$, $|p| = 1.0$) interacting one-loop $\varphi^4$ tadpole and four-point bubble convergence along nested $\{3,4,3,4\}$ horospheres. Every depth obeys the integrated constructive bounds of Theorem~\ref{thm:phi4-rg} down to double-precision rounding ($\sim 5 \times 10^{-17}$ for $D \ge 4$), with $L_{D_3,\mathrm{imp}}$ dropping by $\lambda^{-4} \approx 8.66 \times 10^{-4}$ per depth.}
+\label{tab:phi4-ball}
+\end{table}
+
+Table~\ref{tab:phi4-ball} confirms exact $O(a_D^2)$ convergence for $L_{D_3, 18}$ (dropping by $\lambda^{-2} \approx 2.94 \times 10^{-2}$ per depth) and exact $O(a_D^4)$ convergence for $L_{D_3, \mathrm{imp}}$ (reaching $5.84 \times 10^{-15}$ by $D = 3$), with every depth inside the literal integrated bounds of Theorem~\ref{thm:phi4-rg} down to double-precision rounding ($\sim 5 \times 10^{-17}$ for $D \ge 4$). Even more decisively, Table~\ref{tab:phi4-bz} and Figure~\ref{fig:phi4-conv} audit the \emph{full Brillouin zone} (zero artificial momentum cutoff):
+\begin{itemize}
+  \item The single-PV tadpole $\Delta\Sigma_D(1, 2)$ converges to $(2 - 1)/(4\pi) = 0.0795775$ at the exact predicted $O(a_D)$ UV-tail rate ($1.71 \times 10^{-2} \to 4.12 \times 10^{-6}$ at $D = 5$), while the two-regulator $O(k^{-6})$ tadpole $\Delta\Sigma_D^{(2)}$ and momentum-subtracted four-point vertex $\Delta B_D(p; m) = B_D(p; m) - B_D(0; m)$ both converge cleanly at $O(a_D^2)$ ($1.34 \times 10^{-10}$ and $1.17 \times 10^{-12}$ by $D = 5$).
+  \item The raw full-BZ four-point bubble converges to $B_{\mathrm{cont}}(1; 1) = 0.0368959$ (error $1.37 \times 10^{-6}$ at $D = 5$, renormalized coupling $g_R = 0.580075$), and its directional $O(3)$ rotational anisotropy $|B_D(p_{100}) - B_D(p_{111})|$ drops cleanly by $\lambda^{-4} \approx 8.66 \times 10^{-4}$ per depth on $D_3$-18 versus $\lambda^{-2}$ on $\mathbb{Z}^3$, achieving $974\times$ tighter isotropy at $D = 1$ ($1.10 \times 10^{-10}$ versus $1.07 \times 10^{-7}$) and $33{,}682\times$ tighter isotropy at $D = 2$ ($9.31 \times 10^{-14}$ versus $3.14 \times 10^{-9}$) before reaching the double-precision floor at $D \ge 3$.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} c r r r r r r r @{}}
+\toprule
+$D$ & $a_D$ & $\varepsilon_{\mathrm{PV}}^{D_3,18}$ & $\varepsilon_{\mathrm{PV2}}^{D_3,18}$ & $\varepsilon_{B}^{D_3,18}$ & $\varepsilon_{\Delta B}^{D_3,18}$ & Aniso.\ $D_3$-18 & Gain vs $\mathbb{Z}^3$ \\
+\midrule
+$0$ & $2.50 \times 10^{-1}$ & $1.71 \times 10^{-2}$ & $6.54 \times 10^{-3}$ & $7.08 \times 10^{-3}$ & $7.45 \times 10^{-5}$ & $1.29 \times 10^{-7}$ & $29.3\times$ \\
+$1$ & $4.29 \times 10^{-2}$ & $4.47 \times 10^{-3}$ & $1.91 \times 10^{-4}$ & $1.53 \times 10^{-3}$ & $1.69 \times 10^{-6}$ & $1.10 \times 10^{-10}$ & $974\times$ \\
+$2$ & $7.36 \times 10^{-3}$ & $8.08 \times 10^{-4}$ & $5.34 \times 10^{-6}$ & $2.70 \times 10^{-4}$ & $4.64 \times 10^{-8}$ & $9.31 \times 10^{-14}$ & $33{,}682\times$ \\
+$3$ & $1.26 \times 10^{-3}$ & $1.40 \times 10^{-4}$ & $1.55 \times 10^{-7}$ & $4.66 \times 10^{-5}$ & $1.35 \times 10^{-9}$ & $1.11 \times 10^{-16}$ & fp floor \\
+$4$ & $2.17 \times 10^{-4}$ & $2.40 \times 10^{-5}$ & $4.57 \times 10^{-9}$ & $8.01 \times 10^{-6}$ & $3.96 \times 10^{-11}$ & $3.47 \times 10^{-17}$ & fp floor \\
+$5$ & $3.72 \times 10^{-5}$ & $4.12 \times 10^{-6}$ & $1.34 \times 10^{-10}$ & $1.37 \times 10^{-6}$ & $1.17 \times 10^{-12}$ & $6.94 \times 10^{-18}$ & fp floor \\
+\bottomrule
+\end{tabular*}
+\caption{Full-Brillouin-zone interacting one-loop $\varphi^4$ convergence over the exact $D_3$ truncated octahedron ($m = 1, M_1 = 2, M_2 = 3, |p| = 1$) via smooth inscribed-sphere plus flat-face-pyramid quadrature. Unsubtracted $k^{-4}$ integrals ($\varepsilon_{\mathrm{PV}}, \varepsilon_B$) converge at exact $O(a_D)$, while $k^{-6}$ integrals ($\varepsilon_{\mathrm{PV2}}, \varepsilon_{\Delta B}$) converge at $O(a_D^2)$, and $D_3$-18 achieves $33{,}682\times$ tighter interacting bubble isotropy than $\mathbb{Z}^3$ at $D = 2$ before reaching double-precision rounding at $D \ge 3$.}
+\label{tab:phi4-bz}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.90, every node/.style={font=\scriptsize}]
+  % Left plot: Interacting 1-loop errors vs horosphere depth D in 0..5
+  % x = D * 1.0 in [0, 5.0], y = (log10(err) + 17) * 0.22 in [0, 3.74]
+  \node[font=\footnotesize\bfseries, text=twZincInk] at (2.6, 4.35) {(a) Interacting One-Loop Errors};
+  \foreach \p/\yl in {-16/10^{-16}, -12/10^{-12}, -8/10^{-8}, -4/10^{-4}, 0/10^{0}} {
+    \draw[twZincRule, dashed] (0, {(\p+17)*0.22}) -- (5.1, {(\p+17)*0.22});
+    \node[left, text=twZinc] at (-0.08, {(\p+17)*0.22}) {$\yl$};
+  }
+  \draw[->, thick, twZincInk] (0, 0) -- (5.35, 0) node[right] {$D$};
+  \draw[->, thick, twZincInk] (0, 0) -- (0, 3.96) node[right, xshift=2pt, yshift=-1pt] {Error};
+  \foreach \d in {0, 1, 2, 3, 4, 5} {
+    \draw[twZincInk] (\d, 0) -- (\d, -0.08) node[below] {$\d$};
+  }
+
+  % Full-BZ PV tadpole O(a_D): log10 = -1.77, -2.35, -3.09, -3.85, -4.62, -5.39 -> y = 3.35, 3.22, 3.06, 2.89, 2.72, 2.55
+  \draw[very thick, twPink] (0, 3.35) -- (1, 3.22) -- (2, 3.06) -- (3, 2.89) -- (4, 2.72) -- (5, 2.55);
+  \foreach \x/\y in {0/3.35, 1/3.22, 2/3.06, 3/2.89, 4/2.72, 5/2.55} {\fill[twPink] (\x, \y) circle (1.8pt);}
+  \node[above, text=twPink] at (3.2, 3.05) {Full-BZ $\varepsilon_{\mathrm{PV}}$ ($O(a_D)$)};
+
+  % Full-BZ subtracted bubble O(a_D^2): log10 = -4.13, -5.77, -7.33, -8.87, -10.40, -11.93 -> y = 2.83, 2.47, 2.13, 1.79, 1.45, 1.12
+  \draw[very thick, twBlue] (0, 2.83) -- (1, 2.47) -- (2, 2.13) -- (3, 1.79) -- (4, 1.45) -- (5, 1.12);
+  \foreach \x/\y in {0/2.83, 1/2.47, 2/2.13, 3/1.79, 4/1.45, 5/1.12} {\fill[twBlue] (\x, \y) circle (1.9pt);}
+  \node[above right, text=twBlue] at (2.15, 1.98) {Full-BZ $\varepsilon_{\Delta B}$ ($O(a_D^2)$)};
+
+  % Ball Symanzik-improved bubble O(a_D^4): log10 = -5.06, -8.11, -11.17, -14.23, -16.5 -> y = 2.63, 1.96, 1.28, 0.61, 0.15
+  \draw[very thick, twEmerald] (0, 2.63) -- (1, 1.96) -- (2, 1.28) -- (3, 0.61) -- (4, 0.15) -- (5, 0.15);
+  \foreach \x/\y in {0/2.63, 1/1.96, 2/1.28, 3/0.61, 4/0.15, 5/0.15} {\fill[twEmerald] (\x, \y) circle (1.9pt);}
+  \node[right, text=twEmerald] at (0.12, 0.42) {Ball $\varepsilon_{\mathrm{bub}}^{\mathrm{imp}}$ ($O(a_D^4)$)};
+
+  % Right plot: Full-BZ 4-point bubble O(3) directional anisotropy Z^3 vs D_3-18
+  \begin{scope}[xshift=7.4cm]
+    \node[font=\footnotesize\bfseries, text=twZincInk] at (2.6, 4.35) {(b) Full-BZ Bubble Anisotropy};
+    \foreach \p/\yl in {-16/10^{-16}, -12/10^{-12}, -8/10^{-8}, -4/10^{-4}, 0/10^{0}} {
+      \draw[twZincRule, dashed] (0, {(\p+17)*0.22}) -- (5.1, {(\p+17)*0.22});
+      \node[left, text=twZinc] at (-0.08, {(\p+17)*0.22}) {$\yl$};
+    }
+    \draw[->, thick, twZincInk] (0, 0) -- (5.35, 0) node[right] {$D$};
+    \draw[->, thick, twZincInk] (0, 0) -- (0, 3.96) node[right, xshift=2pt, yshift=-1pt] {$|B(p_{100}) - B(p_{111})|$};
+    \foreach \d in {0, 1, 2, 3, 4, 5} {
+      \draw[twZincInk] (\d, 0) -- (\d, -0.08) node[below] {$\d$};
+    }
+    % Z^3 full-BZ bubble aniso: log10 = -5.42, -6.97, -8.50, -10.03, -11.57, -13.10 -> y = 2.55, 2.21, 1.87, 1.53, 1.19, 0.86
+    \draw[very thick, twViolet, dash pattern=on 4pt off 2pt] (0, 2.55) -- (1, 2.21) -- (2, 1.87) -- (3, 1.53) -- (4, 1.19) -- (5, 0.86);
+    \foreach \x/\y in {0/2.55, 1/2.21, 2/1.87, 3/1.53, 4/1.19, 5/0.86} {\fill[twViolet] (\x, \y) circle (1.9pt);}
+    \node[above right, text=twViolet] at (1.75, 2.12) {Cubic $\mathbb{Z}^3$ ($O(a_D^2)$)};
+
+    % D_3-18 full-BZ bubble aniso (exact smooth BZ): log10 = -6.89, -9.96, -13.03, -15.95 -> y = 2.22, 1.55, 0.87, 0.23
+    \draw[very thick, twBlue] (0, 2.22) -- (1, 1.55) -- (2, 0.87) -- (3, 0.23);
+    \foreach \x/\y in {0/2.22, 1/1.55, 2/0.87, 3/0.23} {\fill[twBlue] (\x, \y) circle (2.0pt);}
+    \node[right, text=twBlue] at (0.12, 0.42) {$D_3$-18 ($O(a_D^4)$)};
+    \draw[twZinc, {Stealth[length=4pt]}-{Stealth[length=4pt]}] (2.0, 0.93) -- (2.0, 1.81);
+    \node[right, text=twZincInk] at (2.06, 1.05) {$3.37 \times 10^4\times$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Interacting one-loop $\varphi^4$ continuum restoration on nested $\{3,4,3,4\}$ $D_3$ horospheres. (a) Exact hierarchy of full-BZ $O(a_D)$ ($k^{-4}$), full-BZ $O(a_D^2)$ ($k^{-6}$), and momentum-ball $O(a_D^4)$ Symanzik-improved convergence. (b) Smooth full-BZ interacting bubble anisotropy drops at $O(a_D^4)$ on $D_3$-18 versus $O(a_D^2)$ on $\mathbb{Z}^3$, achieving $3.37 \times 10^4\times$ tighter $O(3)$ rotational symmetry by depth $D = 2$ before reaching the double-precision floor at $D \ge 3$.}
+\label{fig:phi4-conv}
+\end{figure}

@@ -55,7 +55,7 @@ impl Su2Complex {
     /// - `e_0: 0 -> 1`, `e_1: 1 -> 2` (shared hinge edge), `e_2: 2 -> 3`,
     ///   `e_3: 0 -> 2`, `e_4: 1 -> 3`.
     /// - Triangles: `P_0 = (+e_0, +e_1, -e_3)` (`0 -> 1 -> 2 -> 0`) and
-    ///              `P_1 = (+e_1, +e_2, -e_4)` (`1 -> 2 -> 3 -> 1`).
+    ///   `P_1 = (+e_1, +e_2, -e_4)` (`1 -> 2 -> 3 -> 1`).
     /// - Staggered parity: `v_0` odd (`1`), `v_1` even (`0`), `v_2` odd (`1`), `v_3` even (`0`).
     /// - Shortest `A -> B` flux tube length `L = 2` (`0 -> 1 -> 3` or `0 -> 2 -> 3`).
     pub fn curved_diamond_hinge() -> Self {
@@ -472,8 +472,8 @@ fn apply_diag_elec_mass_800k(
     let mut matter_energy = [0.0f64; 256];
     for (m_code, em) in matter_energy.iter_mut().enumerate() {
         let mut e = 0.0;
-        for v in 0..4 {
-            let mv = (m_code / POW4[v]) % 4;
+        for (v, &p4) in POW4.iter().enumerate() {
+            let mv = (m_code / p4) % 4;
             let n_v = matter.num_diag[mv] as i32;
             let vac_n = if cx.staggered[v] == 1 { 2 } else { 0 };
             e += mass * ((n_v - vac_n).abs() as f64);
@@ -557,7 +557,7 @@ fn apply_gauss_800k(
 fn build_hinge_singlet_test_vector(cx: &Su2Complex) -> Vec<Complex64> {
     let mut psi = vec![Complex64::new(0.0, 0.0); BARE_HINGE_DIM];
     // State 1: staggered vacuum |↑↓, 0, ↑↓, 0⟩ ⊗ |0,0,0,0,0⟩ (exact SU(2) singlet, G_v^a = 0!)
-    let vac_m = 3 + 64 * 0 + 16 * 3; // m0=3, m1=0, m2=3, m3=0 => 3 + 48 = 51
+    let vac_m = 51usize; // m0=3, m1=0, m2=3, m3=0 => 3 + 48 = 51
     psi[vac_m * 3125] = Complex64::new(0.6, 0.2);
 
     // State 2: exact color-singlet meson-link excitation along e_0=(0->1):
@@ -637,15 +637,19 @@ fn build_hinge_singlet_test_vector(cx: &Su2Complex) -> Vec<Complex64> {
 fn build_hinge_nonsinglet_test_vector() -> Vec<Complex64> {
     let mut psi = vec![Complex64::new(0.0, 0.0); BARE_HINGE_DIM];
     // Deterministic sparse mix of non-singlet basis states across links and matter sites
+    let encode_m = |m0: usize, m1: usize, m2: usize, m3: usize| m0 + 4 * m1 + 16 * m2 + 64 * m3;
+    let encode_l = |l0: usize, l1: usize, l2: usize, l3: usize, l4: usize| {
+        l0 + 5 * l1 + 25 * l2 + 125 * l3 + 625 * l4
+    };
     let entries: [(usize, usize, f64, f64); 8] = [
-        (1 + 4 * 1 + 16 * 3, 1 + 5 * 2, 0.5, 0.2),
-        (2 + 4 * 0 + 16 * 1 + 64 * 1, 3 + 25 * 4 + 125 * 1, -0.3, 0.4),
-        (3 + 4 * 2 + 16 * 2 + 64 * 2, 2 + 5 * 1 + 625 * 3, 0.4, -0.2),
-        (0 + 4 * 1 + 16 * 0 + 64 * 3, 4 + 25 * 1 + 625 * 2, 0.2, 0.5),
-        (1 + 4 * 2 + 16 * 3 + 64 * 1, 1 + 5 * 3 + 125 * 2, -0.4, -0.1),
-        (3 + 4 * 0 + 16 * 3 + 64 * 0, 1 + 5 * 1 + 25 * 1, 0.3, 0.3),
-        (2 + 4 * 1 + 16 * 2 + 64 * 0, 2 + 125 * 4 + 625 * 1, 0.25, -0.35),
-        (1 + 4 * 3 + 16 * 1 + 64 * 2, 3 + 5 * 2 + 25 * 3, -0.2, 0.45),
+        (encode_m(1, 1, 3, 0), encode_l(1, 2, 0, 0, 0), 0.5, 0.2),
+        (encode_m(2, 0, 1, 1), encode_l(3, 0, 4, 1, 0), -0.3, 0.4),
+        (encode_m(3, 2, 2, 2), encode_l(2, 1, 0, 0, 3), 0.4, -0.2),
+        (encode_m(0, 1, 0, 3), encode_l(4, 0, 1, 0, 2), 0.2, 0.5),
+        (encode_m(1, 2, 3, 1), encode_l(1, 3, 0, 2, 0), -0.4, -0.1),
+        (encode_m(3, 0, 3, 0), encode_l(1, 1, 1, 0, 0), 0.3, 0.3),
+        (encode_m(2, 1, 2, 0), encode_l(2, 0, 0, 4, 1), 0.25, -0.35),
+        (encode_m(1, 3, 1, 2), encode_l(3, 2, 3, 0, 0), -0.2, 0.45),
     ];
     for (m_code, l_code, re, im) in entries {
         psi[m_code * 3125 + l_code] = Complex64::new(re, im);

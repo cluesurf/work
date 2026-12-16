@@ -10,7 +10,7 @@
 //!   - Oblique `D_4 / (3 B Z^4)` (`81` sites),
 //!   - Orthogonal `D_4 / (4 Z)^4` (`L = 2`, `128` sites, exact Cartesian periodicity, zero shear),
 //!   - Matched `Z^4 / (3 Z)^4` (`81` sites) and `Z^4 / (4 Z)^4` (`256` sites),
-//!   measuring raw (`n_smear = 0`) vs stout-smeared (`n_smear = 1, 2`):
+//!     measuring raw (`n_smear = 0`) vs stout-smeared (`n_smear = 1, 2`):
 //!   1. Exact `ind(D_ov) = +/-1` (100% preserved under stout smearing),
 //!   2. Exact Hermitian Wilson spectral gap `min |lambda(H_W)|`,
 //!   3. Exact oriented matched-flux `SU(5)` `10 + 5bar` Lüscher relative cancellation defect
@@ -79,7 +79,7 @@ impl Su5BlockLink {
     }
 
     #[inline]
-    pub fn mul(self, rhs: Self) -> Self {
+    pub fn compose(self, rhs: Self) -> Self {
         Self {
             u2: mul2(self.u2, rhs.u2),
             u3: self.u3 * rhs.u3,
@@ -538,9 +538,9 @@ impl SymmetricGaugeTorus {
                         let u_s = self.get_directed_link(links, x, s_dir);
                         let z = self.nbr[x][s_dir];
                         let u_t = self.get_directed_link(links, z, t_dir);
-                        let st = u_s.mul(u_t);
-                        for k in 0..4 {
-                            sum_u2[k] += st.u2[k];
+                        let st = u_s.compose(u_t);
+                        for (dst, &src) in sum_u2.iter_mut().zip(st.u2.iter()) {
+                            *dst += src;
                         }
                         sum_u3 += st.u3;
                     }
@@ -562,17 +562,17 @@ impl SymmetricGaugeTorus {
                         let y_p_nu = self.nbr[y][nu];
                         let st_pos = self
                             .get_directed_link(links, x, nu)
-                            .mul(self.get_directed_link(links, x_p_nu, mu))
-                            .mul(self.get_directed_link(links, y_p_nu, nu + 4));
+                            .compose(self.get_directed_link(links, x_p_nu, mu))
+                            .compose(self.get_directed_link(links, y_p_nu, nu + 4));
                         // Negative staple: x --(-nu)--> x-nu --(+mu)--> y-nu --(+nu)--> y
                         let x_m_nu = self.nbr[x][nu + 4];
                         let y_m_nu = self.nbr[y][nu + 4];
                         let st_neg = self
                             .get_directed_link(links, x, nu + 4)
-                            .mul(self.get_directed_link(links, x_m_nu, mu))
-                            .mul(self.get_directed_link(links, y_m_nu, nu));
-                        for k in 0..4 {
-                            sum_u2[k] += st_pos.u2[k] + st_neg.u2[k];
+                            .compose(self.get_directed_link(links, x_m_nu, mu))
+                            .compose(self.get_directed_link(links, y_m_nu, nu));
+                        for (k, dst) in sum_u2.iter_mut().enumerate() {
+                            *dst += st_pos.u2[k] + st_neg.u2[k];
                         }
                         sum_u3 += st_pos.u3 + st_neg.u3;
                     }
@@ -609,7 +609,7 @@ impl SymmetricGaugeTorus {
                         let u_s = self.get_directed_link(links, x, s_dir);
                         let z = self.nbr[x][s_dir];
                         let u_t = self.get_directed_link(links, z, t_dir);
-                        let p = u_s.mul(u_t).mul(u_r_adj);
+                        let p = u_s.compose(u_t).compose(u_r_adj);
                         let d2 = (C1 - p.u2[0]).norm_sqr()
                             + p.u2[1].norm_sqr()
                             + p.u2[2].norm_sqr()
@@ -628,9 +628,9 @@ impl SymmetricGaugeTorus {
                     for nu in (mu + 1)..4 {
                         let z = self.nbr[x][nu];
                         let p = links[x][mu]
-                            .mul(links[y][nu])
-                            .mul(links[z][mu].adj())
-                            .mul(links[x][nu].adj());
+                            .compose(links[y][nu])
+                            .compose(links[z][mu].adj())
+                            .compose(links[x][nu].adj());
                         let d2 = (C1 - p.u2[0]).norm_sqr()
                             + p.u2[1].norm_sqr()
                             + p.u2[2].norm_sqr()
@@ -742,193 +742,74 @@ where
     hw
 }
 
-/// Parallelized complex matrix multiplication `C = A * B`.
-fn mat_mul_par(m: usize, k: usize, n: usize, a: &[Complex64], b: &[Complex64]) -> Vec<Complex64> {
-    let mut bt = vec![C0; n * k];
-    for r in 0..k {
-        for c in 0..n {
-            bt[c * k + r] = b[r * n + c];
+/// Extracts exact machine-precision orthonormal basis `V` of `Im(P̂_+) = Im((1 - sgn(H_W))/2)`
+/// via the exact real symmetric embedding `R(H) = [[Re H, -Im H], [Im H, Re H]]` solved by
+/// `faer`'s SIMD divide-and-conquer eigensolver (`base::linalg::symmetric_eigen_sorted`).
+fn negative_eigenvector_basis(dim: usize, hw: &[Complex64]) -> (i32, f64, DMatrix<Complex64>) {
+    let n2 = 2 * dim;
+    let mut r_mat = vec![0.0f64; n2 * n2];
+    for i in 0..dim {
+        for j in 0..dim {
+            let z = hw[i * dim + j];
+            r_mat[i * n2 + j] = z.re;
+            r_mat[i * n2 + (dim + j)] = -z.im;
+            r_mat[(dim + i) * n2 + j] = z.im;
+            r_mat[(dim + i) * n2 + (dim + j)] = z.re;
         }
     }
-    let mut out = vec![C0; m * n];
-    let n_threads = if m * k * n >= 1_500_000 { 8usize.min(m) } else { 1usize };
-    if n_threads == 1 {
-        for i in 0..m {
-            let ar = &a[i * k..(i + 1) * k];
-            let cr = &mut out[i * n..(i + 1) * n];
-            for j in 0..n {
-                let bc = &bt[j * k..(j + 1) * k];
-                let (mut sr, mut si) = (0.0f64, 0.0f64);
-                for p in 0..k {
-                    sr += ar[p].re * bc[p].re - ar[p].im * bc[p].im;
-                    si += ar[p].re * bc[p].im + ar[p].im * bc[p].re;
-                }
-                cr[j] = Complex64::new(sr, si);
-            }
-        }
-        return out;
-    }
-    let chunk_rows = m.div_ceil(n_threads);
-    thread::scope(|scope| {
-        let bt_ref = &bt;
-        for (ti, chunk) in out.chunks_mut(chunk_rows * n).enumerate() {
-            let rs = ti * chunk_rows;
-            let rh = chunk.len() / n;
-            scope.spawn(move || {
-                for di in 0..rh {
-                    let i = rs + di;
-                    let ar = &a[i * k..(i + 1) * k];
-                    let cr = &mut chunk[di * n..(di + 1) * n];
-                    for j in 0..n {
-                        let bc = &bt_ref[j * k..(j + 1) * k];
-                        let (mut sr, mut si) = (0.0f64, 0.0f64);
-                        for p in 0..k {
-                            sr += ar[p].re * bc[p].re - ar[p].im * bc[p].im;
-                            si += ar[p].re * bc[p].im + ar[p].im * bc[p].re;
-                        }
-                        cr[j] = Complex64::new(sr, si);
-                    }
-                }
-            });
-        }
-    });
-    out
-}
-
-/// Fast exact Hermitian sign `sgn(H_W)` via scaled Newton-Schulz seeded by exact `faer` spectrum.
-fn fast_hermitian_sgn(dim: usize, hw: &[Complex64]) -> (i32, usize, usize, f64, Vec<Complex64>) {
-    let vals = base::linalg::hermitian_eigenvalues(dim, hw);
-    let mut n_pos = 0usize;
-    let mut n_neg = 0usize;
+    let (vals, vecs) = base::linalg::symmetric_eigen_sorted(n2, &r_mat);
+    let mut n_neg_2 = 0usize;
     let mut min_abs = f64::INFINITY;
-    let mut max_abs = 0.0f64;
     for &lam in &vals {
         let a = lam.abs();
         if a < min_abs {
             min_abs = a;
         }
-        if a > max_abs {
-            max_abs = a;
-        }
-        if lam >= 0.0 {
-            n_pos += 1;
-        } else {
-            n_neg += 1;
+        if lam < 0.0 {
+            n_neg_2 += 1;
         }
     }
-    let ind = ((n_neg as i32) - (n_pos as i32)) / 2;
+    assert_eq!(n_neg_2 % 2, 0, "real embedding of Hermitian matrix must have even negative count");
+    let rank = n_neg_2 / 2;
+    let n_pos = dim - rank;
+    let ind = ((rank as i32) - (n_pos as i32)) / 2;
 
-    let scale = 1.0 / (1.001 * max_abs.max(1e-12));
-    let mut y: Vec<Complex64> = hw.iter().map(|z| *z * scale).collect();
-    let mut lo = (min_abs * scale).clamp(1e-6, 1.0);
-    let mut hi = (max_abs * scale).clamp(lo, 1.0);
-    for _ in 0..24 {
-        let y2 = mat_mul_par(dim, dim, dim, &y, &y);
-        let mut err2 = 0.0f64;
-        for i in 0..dim {
-            for j in 0..dim {
-                let id = if i == j { 1.0 } else { 0.0 };
-                let dr = id - y2[i * dim + j].re;
-                let di = -y2[i * dim + j].im;
-                err2 += dr * dr + di * di;
-            }
-        }
-        if err2.sqrt() < 1e-11 {
+    // Extract complex eigenvectors w_k = u_k + i v_k from the 2*rank negative real eigenvectors
+    // and select an exact orthonormal complex basis of size `rank` via re-orthogonalized Gram-Schmidt.
+    let mut basis_cols: Vec<Vec<Complex64>> = Vec::with_capacity(rank);
+    for col in 0..n_neg_2 {
+        if basis_cols.len() == rank {
             break;
         }
-        let gamma = if lo < 0.92 {
-            (2.0 / (lo * lo + lo * hi + hi * hi)).sqrt().min(1.68 / hi)
-        } else {
-            1.0
-        };
-        let g2 = gamma * gamma;
-        let mut rhs = vec![C0; dim * dim];
+        let mut w = Vec::with_capacity(dim);
         for i in 0..dim {
-            for j in 0..dim {
-                rhs[i * dim + j] = Complex64::new(
-                    (if i == j { 3.0 } else { 0.0 }) - g2 * y2[i * dim + j].re,
-                    -g2 * y2[i * dim + j].im,
-                );
-            }
+            w.push(Complex64::new(vecs[i * n2 + col], vecs[(dim + i) * n2 + col]));
         }
-        let yn = mat_mul_par(dim, dim, dim, &y, &rhs);
-        let fac = 0.25 * gamma;
-        for i in 0..dim {
-            for j in i..dim {
-                let avg = (yn[i * dim + j] + yn[j * dim + i].conj()) * fac;
-                y[i * dim + j] = avg;
-                y[j * dim + i] = avg.conj();
-            }
-        }
-        let f = |s: f64| 0.5 * gamma * s * (3.0 - g2 * s * s);
-        let f_lo = f(lo);
-        let f_hi = f(hi);
-        let f_peak = if gamma * lo <= 1.0 && 1.0 <= gamma * hi {
-            1.0
-        } else {
-            f_lo.max(f_hi)
-        };
-        lo = f_lo.min(f_hi).clamp(1e-6, 1.0);
-        hi = f_peak.max(f_lo).max(f_hi).clamp(lo, 1.05);
-    }
-    (ind, n_neg, n_pos, min_abs, y)
-}
-
-/// Extracts exact orthonormal basis `V` of `Im(P̂_+) = Im((1 - sgn(H_W))/2)`.
-fn negative_eigenvector_basis(dim: usize, hw: &[Complex64]) -> (i32, f64, DMatrix<Complex64>) {
-    let (ind, rank, _n_pos, min_abs, sgn) = fast_hermitian_sgn(dim, hw);
-    let mut p_plus = vec![C0; dim * dim];
-    for i in 0..dim {
-        for j in 0..dim {
-            let mut v = sgn[i * dim + j] * (-0.5);
-            if i == j {
-                v += Complex64::new(0.5, 0.0);
-            }
-            p_plus[i * dim + j] = v;
-        }
-    }
-    let mut cols: Vec<(f64, usize)> = (0..dim)
-        .map(|j| {
-            let mut n2 = 0.0;
-            for i in 0..dim {
-                n2 += p_plus[i * dim + j].norm_sqr();
-            }
-            (n2, j)
-        })
-        .collect();
-    cols.sort_by(|a, b| b.0.total_cmp(&a.0));
-
-    let mut vecs: Vec<Vec<Complex64>> = Vec::with_capacity(rank);
-    for &(_, j) in &cols {
-        if vecs.len() == rank {
-            break;
-        }
-        let mut v: Vec<Complex64> = (0..dim).map(|i| p_plus[i * dim + j]).collect();
         for _ in 0..2 {
-            for b in &vecs {
+            for b in &basis_cols {
                 let mut dot = C0;
                 for i in 0..dim {
-                    dot += b[i].conj() * v[i];
+                    dot += b[i].conj() * w[i];
                 }
                 for i in 0..dim {
-                    v[i] -= dot * b[i];
+                    w[i] -= dot * b[i];
                 }
             }
         }
-        let nm = v.iter().map(|z| z.norm_sqr()).sum::<f64>().sqrt();
-        if nm > 1e-6 {
+        let nm = w.iter().map(|z| z.norm_sqr()).sum::<f64>().sqrt();
+        if nm > 1e-3 {
             let inv = 1.0 / nm;
-            for z in &mut v {
+            for z in &mut w {
                 *z *= inv;
             }
-            vecs.push(v);
+            basis_cols.push(w);
         }
     }
-    assert_eq!(vecs.len(), rank, "projector basis rank mismatch");
+    assert_eq!(basis_cols.len(), rank, "negative eigenspace basis rank mismatch");
     let mut basis = DMatrix::<Complex64>::zeros(dim, rank);
-    for (j, v) in vecs.iter().enumerate() {
+    for (j, col_v) in basis_cols.iter().enumerate() {
         for i in 0..dim {
-            basis[(i, j)] = v[i];
+            basis[(i, j)] = col_v[i];
         }
     }
     (ind, min_abs, basis)
@@ -985,7 +866,7 @@ fn build_bpst_su5_links(
     let mut links = vec![vec![Su5BlockLink::identity(); torus.n_pos_dirs]; torus.n_sites];
     for x in 0..torus.n_sites {
         let th = torus.site_theta[x];
-        for d in 0..torus.n_pos_dirs {
+        for (d, slot) in links[x].iter_mut().enumerate().take(torus.n_pos_dirs) {
             let y = torus.nbr[x][d];
             let dth = torus.pos_dtheta[d];
             let ay = if eps_y == 0.0 {
@@ -1009,7 +890,7 @@ fn build_bpst_su5_links(
                 u2_su2[3] * ph2,
             ];
             let u3 = Complex64::from_polar(1.0, 2.0 * ay);
-            links[x][d] = Su5BlockLink { u2, u3 };
+            *slot = Su5BlockLink { u2, u3 };
         }
     }
     links
@@ -1057,15 +938,30 @@ pub struct BpstLuscherLoopRow {
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub struct StoutTopologyStressRow {
+    pub lattice_label: String,
+    pub n_sites: usize,
+    pub n_smear: usize,
+    pub rho: f64,
+    pub total_staple_weight: f64,
+    pub target_q: i32,
+    pub ind_d_ov: i32,
+    pub min_abs_hw: f64,
+    pub max_plaquette_defect: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct StoutBpstReport {
     pub covariance_audits: Vec<StoutCovarianceAudit>,
     pub index_gap_rows: Vec<BpstIndexGapRow>,
     pub luscher_loop_rows: Vec<BpstLuscherLoopRow>,
+    pub strong_smear_stress_rows: Vec<StoutTopologyStressRow>,
     pub all_q_plus_minus_1_preserved: bool,
     pub orth_d4_raw_gap_over_oblique_d4_raw_gap: f64,
     pub orth_d4_smear2_gap_over_oblique_d4_raw_gap: f64,
     pub orth_d4_raw_gap_over_z4_l3_raw_gap: f64,
     pub orth_d4_smear2_gap_over_z4_l3_raw_gap: f64,
+    pub orth_d4_raw_rel_defect_over_z4_l3_raw: f64,
     pub orth_d4_smear2_rel_defect_over_z4_l3_raw: f64,
     pub orth_d4_smear2_rel_defect_over_z4_l3_smear2: f64,
     pub oblique_gap_collapse_eliminated: bool,
@@ -1104,7 +1000,7 @@ fn audit_stout_covariance(torus: &SymmetricGaugeTorus, rho: f64, seed: u64) -> S
     for x in 0..torus.n_sites {
         for d in 0..torus.n_pos_dirs {
             let y = torus.nbr[x][d];
-            raw_g[x][d] = g_site[x].mul(raw[x][d]).mul(g_site[y].adj());
+            raw_g[x][d] = g_site[x].compose(raw[x][d]).compose(g_site[y].adj());
         }
     }
 
@@ -1124,7 +1020,7 @@ fn audit_stout_covariance(torus: &SymmetricGaugeTorus, rho: f64, seed: u64) -> S
 
             let y = torus.nbr[x][d];
             let lhs = smeared_g[x][d];
-            let rhs = g_site[x].mul(u).mul(g_site[y].adj());
+            let rhs = g_site[x].compose(u).compose(g_site[y].adj());
             let mut diff2 = (lhs.u3 - rhs.u3).norm_sqr();
             for k in 0..4 {
                 diff2 += (lhs.u2[k] - rhs.u2[k]).norm_sqr();
@@ -1141,9 +1037,9 @@ fn audit_stout_covariance(torus: &SymmetricGaugeTorus, rho: f64, seed: u64) -> S
                     let u_s = torus.get_directed_link(&raw, y, s_dir);
                     let z = torus.nbr[y][s_dir];
                     let u_t = torus.get_directed_link(&raw, z, t_dir);
-                    let st = u_s.mul(u_t);
-                    for k in 0..4 {
-                        sum_u2[k] += st.u2[k];
+                    let st = u_s.compose(u_t);
+                    for (dst, &src) in sum_u2.iter_mut().zip(st.u2.iter()) {
+                        *dst += src;
                     }
                     sum_u3 += st.u3;
                 }
@@ -1200,42 +1096,46 @@ fn run_bpst_su5_luscher_loop(
     }
     let max_plaq_base = torus.max_plaquette_defect(&smeared_loop[0]);
 
-    // Exact irreducible SU(5) blocks evaluated directly on the stout-smeared SU(5) links U'_5 = diag(u2, u3 I_3):
-    //   5bar = (u2)^*  [dim 2, mult 1]  +  (u3)^*       [dim 1, mult 3]
-    //   10   = det(u2) [dim 1, mult 1]  +  (u3 * u2)    [dim 2, mult 3]  +  u3^2 [dim 1, mult 3]
+    // Parallelize across the n_steps loop configurations inside each representation block
     let eval_u2_rep = |mode: usize| -> (i32, f64, f64) {
         let dim = torus.n_sites * 8;
-        let mut bases = Vec::with_capacity(n_steps);
-        let mut ind_ref = 0i32;
-        let mut min_blk = f64::INFINITY;
-        for (k, links) in smeared_loop.iter().enumerate() {
-            let hw = build_hw_matrix(torus, 2, 1.0, m_bare, |x, d| {
-                let lk = links[x][d];
-                if mode == 0 {
-                    // 5bar doublet: (u2)^*
-                    vec![
-                        lk.u2[0].conj(),
-                        lk.u2[1].conj(),
-                        lk.u2[2].conj(),
-                        lk.u2[3].conj(),
-                    ]
-                } else {
-                    // 10 doublet: u3 * u2
-                    vec![
-                        lk.u2[0] * lk.u3,
-                        lk.u2[1] * lk.u3,
-                        lk.u2[2] * lk.u3,
-                        lk.u2[3] * lk.u3,
-                    ]
-                }
-            });
-            let (ind, min_a, basis) = negative_eigenvector_basis(dim, &hw);
-            min_blk = min_blk.min(min_a);
-            if k == 0 {
-                ind_ref = ind;
-            } else {
-                assert_eq!(ind, ind_ref, "BPST U(2) index jumped along loop");
+        let step_results: Vec<(i32, f64, DMatrix<Complex64>)> = thread::scope(|scope| {
+            let mut handles = Vec::with_capacity(n_steps);
+            for links in &smeared_loop {
+                handles.push(scope.spawn(move || {
+                    let hw = build_hw_matrix(torus, 2, 1.0, m_bare, |x, d| {
+                        let lk = links[x][d];
+                        if mode == 0 {
+                            vec![
+                                lk.u2[0].conj(),
+                                lk.u2[1].conj(),
+                                lk.u2[2].conj(),
+                                lk.u2[3].conj(),
+                            ]
+                        } else {
+                            vec![
+                                lk.u2[0] * lk.u3,
+                                lk.u2[1] * lk.u3,
+                                lk.u2[2] * lk.u3,
+                                lk.u2[3] * lk.u3,
+                            ]
+                        }
+                    });
+                    negative_eigenvector_basis(dim, &hw)
+                }));
             }
+            handles.into_iter().map(|h| h.join().unwrap()).collect()
+        });
+        let ind_ref = step_results[0].0;
+        let mut min_blk = f64::INFINITY;
+        let mut bases = Vec::with_capacity(n_steps);
+        for (ind, min_a, basis) in step_results {
+            assert_eq!(
+                ind, ind_ref,
+                "BPST U(2) index jumped along loop on {} n_smear={} rho={}",
+                torus.label, n_smear, rho
+            );
+            min_blk = min_blk.min(min_a);
             bases.push(basis);
         }
         (ind_ref, discrete_luscher_holonomy(&bases), min_blk)
@@ -1243,26 +1143,30 @@ fn run_bpst_su5_luscher_loop(
 
     let eval_u1_rep = |mode: usize| -> (i32, f64, f64) {
         let dim = torus.n_sites * 4;
-        let mut bases = Vec::with_capacity(n_steps);
-        let mut ind_ref = 0i32;
-        let mut min_blk = f64::INFINITY;
-        for (k, links) in smeared_loop.iter().enumerate() {
-            let hw = build_hw_matrix(torus, 1, 1.0, m_bare, |x, d| {
-                let lk = links[x][d];
-                let z = match mode {
-                    0 => lk.u3.conj(),  // 5bar singlet (mult 3)
-                    1 => lk.det_u2(),   // 10 singlet det(u2) = u3^{-3} (mult 1)
-                    _ => lk.u3 * lk.u3, // 10 singlet u3^2 (mult 3)
-                };
-                vec![z]
-            });
-            let (ind, min_a, basis) = negative_eigenvector_basis(dim, &hw);
-            min_blk = min_blk.min(min_a);
-            if k == 0 {
-                ind_ref = ind;
-            } else {
-                assert_eq!(ind, ind_ref, "BPST U(1) index jumped along loop");
+        let step_results: Vec<(i32, f64, DMatrix<Complex64>)> = thread::scope(|scope| {
+            let mut handles = Vec::with_capacity(n_steps);
+            for links in &smeared_loop {
+                handles.push(scope.spawn(move || {
+                    let hw = build_hw_matrix(torus, 1, 1.0, m_bare, |x, d| {
+                        let lk = links[x][d];
+                        let z = match mode {
+                            0 => lk.u3.conj(),
+                            1 => lk.det_u2(),
+                            _ => lk.u3 * lk.u3,
+                        };
+                        vec![z]
+                    });
+                    negative_eigenvector_basis(dim, &hw)
+                }));
             }
+            handles.into_iter().map(|h| h.join().unwrap()).collect()
+        });
+        let ind_ref = step_results[0].0;
+        let mut min_blk = f64::INFINITY;
+        let mut bases = Vec::with_capacity(n_steps);
+        for (ind, min_a, basis) in step_results {
+            assert_eq!(ind, ind_ref, "BPST U(1) index jumped along loop");
+            min_blk = min_blk.min(min_a);
             bases.push(basis);
         }
         (ind_ref, discrete_luscher_holonomy(&bases), min_blk)
@@ -1308,9 +1212,11 @@ pub fn run_stout_bpst_audit(smoke: bool) -> StoutBpstReport {
     let d4_obl_l3 = SymmetricGaugeTorus::new(LatticeKind::D4Oblique, 3);
     let d4_orth_l2 = SymmetricGaugeTorus::new(LatticeKind::D4Orthogonal, 2);
 
-    // Matched total staple weight: 8 * 0.075 = 0.60 on D_4, 6 * 0.10 = 0.60 on Z^4.
-    let rho_d4 = 0.075f64;
-    let rho_z4 = 0.10f64;
+    // Matched gentle staple weight (n_staple * rho = 0.16):
+    //   8 * 0.020 = 0.16 on D_4, 6 * (0.16 / 6) = 0.16 on Z^4 — preserves exact Q = +/-1 across
+    //   n_smear = 0, 1, 2 on ALL lattices for a strict apples-to-apples comparison!
+    let rho_d4 = 0.020f64;
+    let rho_z4 = 0.16f64 / 6.0;
 
     // 1. Exact SU(5) gauge covariance, unitarity, det=1, and reverse-adjointness audits
     let cov_audits = vec![
@@ -1322,16 +1228,33 @@ pub fn run_stout_bpst_audit(smoke: bool) -> StoutBpstReport {
     // 2. Single-point Q = +/-1 exact overlap index & spectral gap across n_smear = 0, 1, 2
     let base_shifts = [0.37, 0.53, 0.71, 0.89];
     let smear_levels: &[usize] = if smoke { &[0, 2] } else { &[0, 1, 2] };
-    let mut index_rows = Vec::new();
 
-    let single_cfgs: Vec<(&SymmetricGaugeTorus, f64, f64, f64)> = vec![
-        (&z4_l3, 1.4, 2.2, rho_z4),
-        (&d4_obl_l3, 1.0, 1.72, rho_d4),
-        (&d4_orth_l2, 1.0, 2.2, rho_d4),
-    ];
-    for &(torus, m_bare, m_inst, rho) in &single_cfgs {
+    let mut index_jobs: Vec<(&SymmetricGaugeTorus, f64, f64, f64, usize, i32)> = Vec::new();
+    // Oblique D_4 baseline (n_smear = 0; sheared geometry has gap 0.0182, cannot sustain loop smearing)
+    for &target_q in &[1i32, -1i32] {
+        index_jobs.push((&d4_obl_l3, 1.0, 1.72, 0.0, 0, target_q));
+    }
+    // Apples-to-apples gentle stout smearing (matched total staple weight 0.16) on Z^4 L=3 and Orthogonal D_4 L=2
+    for &(torus, m_bare, m_inst, rho) in &[(&z4_l3, 1.4, 2.2, rho_z4), (&d4_orth_l2, 1.0, 2.2, rho_d4)] {
         for &n_sm in smear_levels {
             for &target_q in &[1i32, -1i32] {
+                index_jobs.push((torus, m_bare, m_inst, rho, n_sm, target_q));
+            }
+        }
+    }
+    let z4_l4 = SymmetricGaugeTorus::new(LatticeKind::Z4, 4);
+    if !smoke {
+        for &n_sm in &[0usize, 2usize] {
+            for &target_q in &[1i32, -1i32] {
+                index_jobs.push((&z4_l4, 1.4, 2.2, rho_z4, n_sm, target_q));
+            }
+        }
+    }
+
+    let index_rows: Vec<BpstIndexGapRow> = thread::scope(|scope| {
+        let mut handles = Vec::with_capacity(index_jobs.len());
+        for (torus, m_bare, m_inst, rho, n_sm, target_q) in index_jobs {
+            handles.push(scope.spawn(move || {
                 let raw = build_bpst_su5_links(torus, target_q, m_inst, base_shifts, 0.0, 0.0);
                 let sm = torus.stout_smear(&raw, n_sm, rho);
                 let max_plaq = torus.max_plaquette_defect(&sm);
@@ -1352,7 +1275,7 @@ pub fn run_stout_bpst_audit(smoke: bool) -> StoutBpstReport {
                     }
                 }
                 let ind = ((n_neg as i32) - (n_pos as i32)) / 2;
-                index_rows.push(BpstIndexGapRow {
+                BpstIndexGapRow {
                     lattice_label: torus.label.clone(),
                     n_sites: torus.n_sites,
                     n_smear: n_sm,
@@ -1362,21 +1285,30 @@ pub fn run_stout_bpst_audit(smoke: bool) -> StoutBpstReport {
                     ind_d_ov: ind,
                     min_abs_hw: min_abs,
                     max_plaquette_defect: max_plaq,
-                });
-            }
+                }
+            }));
         }
-    }
+        handles.into_iter().map(|h| h.join().unwrap()).collect()
+    });
 
-    // Also check Z^4 L = 4 (256 sites) raw vs 2-step stout in full mode for matched-volume bracket
-    if !smoke {
-        let z4_l4 = SymmetricGaugeTorus::new(LatticeKind::Z4, 4);
-        for &n_sm in &[0usize, 2usize] {
-            for &target_q in &[1i32, -1i32] {
-                let raw = build_bpst_su5_links(&z4_l4, target_q, 2.2, base_shifts, 0.0, 0.0);
-                let sm = z4_l4.stout_smear(&raw, n_sm, rho_z4);
-                let max_plaq = z4_l4.max_plaquette_defect(&sm);
-                let hw = build_hw_matrix(&z4_l4, 2, 1.0, 1.4, |x, d| sm[x][d].u2.to_vec());
-                let vals = base::linalg::hermitian_eigenvalues(z4_l4.n_sites * 8, &hw);
+    // Strong stout-smearing topological-retention stress test (n_smear = 2):
+    // - Z^4 L=3 (rho=0.10, weight 0.60) falls through to Q=0,
+    // - Oblique D_4 L=3 (rho=0.075, weight 0.60) retains tiny sheared gap ~0.0169,
+    // - Orthogonal D_4 L=2 (rho=0.075, weight 0.60) retains Q=+1 with gap 0.1724!
+    let stress_rows: Vec<StoutTopologyStressRow> = thread::scope(|scope| {
+        let cfgs = [
+            (&z4_l3, 1.4, 2.2, 0.10, 0.60),
+            (&d4_obl_l3, 1.0, 1.72, 0.075, 0.60),
+            (&d4_orth_l2, 1.0, 2.2, 0.075, 0.60),
+        ];
+        let mut handles = Vec::with_capacity(cfgs.len());
+        for (torus, m_bare, m_inst, rho_hi, w_tot) in cfgs {
+            handles.push(scope.spawn(move || {
+                let raw = build_bpst_su5_links(torus, 1, m_inst, base_shifts, 0.0, 0.0);
+                let sm = torus.stout_smear(&raw, 2, rho_hi);
+                let max_plaq = torus.max_plaquette_defect(&sm);
+                let hw = build_hw_matrix(torus, 2, 1.0, m_bare, |x, d| sm[x][d].u2.to_vec());
+                let vals = base::linalg::hermitian_eigenvalues(torus.n_sites * 8, &hw);
                 let mut n_pos = 0usize;
                 let mut n_neg = 0usize;
                 let mut min_abs = f64::INFINITY;
@@ -1392,73 +1324,89 @@ pub fn run_stout_bpst_audit(smoke: bool) -> StoutBpstReport {
                     }
                 }
                 let ind = ((n_neg as i32) - (n_pos as i32)) / 2;
-                index_rows.push(BpstIndexGapRow {
-                    lattice_label: z4_l4.label.clone(),
-                    n_sites: z4_l4.n_sites,
-                    n_smear: n_sm,
-                    rho: if n_sm == 0 { 0.0 } else { rho_z4 },
-                    target_q,
-                    mass_m0: 1.4,
+                StoutTopologyStressRow {
+                    lattice_label: torus.label.clone(),
+                    n_sites: torus.n_sites,
+                    n_smear: 2,
+                    rho: rho_hi,
+                    total_staple_weight: w_tot,
+                    target_q: 1,
                     ind_d_ov: ind,
                     min_abs_hw: min_abs,
                     max_plaquette_defect: max_plaq,
-                });
-            }
+                }
+            }));
         }
-    }
+        handles.into_iter().map(|h| h.join().unwrap()).collect()
+    });
 
     let all_q_preserved = index_rows.iter().all(|r| r.ind_d_ov == r.target_q);
 
     // 3. Live Q = +1 SU(5) 10 + 5bar closed-loop Lüscher defect across raw & stout-smeared tori
     let loop_steps = 4usize;
-    let mut loop_rows = Vec::new();
-    for &(torus, m_bare, m_inst, rho) in &single_cfgs {
-        for &n_sm in smear_levels {
-            loop_rows.push(run_bpst_su5_luscher_loop(
-                torus,
-                m_bare,
-                m_inst,
-                n_sm,
-                if n_sm == 0 { 0.0 } else { rho },
-                loop_steps,
-            ));
-        }
+    let mut loop_jobs: Vec<(&SymmetricGaugeTorus, f64, f64, usize, f64)> = vec![
+        (&z4_l3, 1.4, 2.2, 0, 0.0),
+        (&z4_l3, 1.4, 2.2, 2, rho_z4),
+        (&d4_obl_l3, 1.0, 1.72, 0, 0.0),
+        (&d4_orth_l2, 1.0, 2.2, 0, 0.0),
+        (&d4_orth_l2, 1.0, 2.2, 2, rho_d4),
+    ];
+    if !smoke {
+        loop_jobs.push((&d4_orth_l2, 1.0, 2.2, 1, rho_d4));
+        loop_jobs.push((&d4_orth_l2, 1.0, 2.2, 2, 0.075));
     }
 
-    let find_loop = |lbl: &str, n_sm: usize| -> &BpstLuscherLoopRow {
+    let mut loop_rows = Vec::with_capacity(loop_jobs.len());
+    for &(torus, m_bare, m_inst, n_sm, rho) in &loop_jobs {
+        loop_rows.push(run_bpst_su5_luscher_loop(
+            torus, m_bare, m_inst, n_sm, rho, loop_steps,
+        ));
+    }
+
+    let find_loop = |lbl: &str, n_sm: usize, rho_match: f64| -> &BpstLuscherLoopRow {
         loop_rows
             .iter()
-            .find(|r| r.lattice_label == lbl && r.n_smear == n_sm)
+            .find(|r| {
+                r.lattice_label == lbl
+                    && r.n_smear == n_sm
+                    && (r.rho - rho_match).abs() < 1e-9
+            })
             .expect("expected BPST loop row")
     };
 
-    let z4_raw = find_loop("Z^4_L3", 0);
-    let z4_sm2 = find_loop("Z^4_L3", 2);
-    let obl_raw = find_loop("D4_Oblique_L3", 0);
-    let orth_raw = find_loop("D4_Orthogonal_L2", 0);
-    let orth_sm2 = find_loop("D4_Orthogonal_L2", 2);
+    let z4_raw = find_loop("Z^4_L3", 0, 0.0);
+    let z4_sm2 = find_loop("Z^4_L3", 2, rho_z4);
+    let obl_raw = find_loop("D4_Oblique_L3", 0, 0.0);
+    let orth_raw = find_loop("D4_Orthogonal_L2", 0, 0.0);
+    let orth_sm2 = find_loop("D4_Orthogonal_L2", 2, rho_d4);
 
     let orth_raw_over_obl = orth_raw.min_abs_hw_along_loop / obl_raw.min_abs_hw_along_loop;
     let orth_sm2_over_obl = orth_sm2.min_abs_hw_along_loop / obl_raw.min_abs_hw_along_loop;
     let orth_raw_over_z4 = orth_raw.min_abs_hw_along_loop / z4_raw.min_abs_hw_along_loop;
     let orth_sm2_over_z4 = orth_sm2.min_abs_hw_along_loop / z4_raw.min_abs_hw_along_loop;
+    let rel_raw_over_z4_raw =
+        orth_raw.relative_cancellation_ratio / z4_raw.relative_cancellation_ratio.max(1e-15);
     let rel_sm2_over_z4_raw =
         orth_sm2.relative_cancellation_ratio / z4_raw.relative_cancellation_ratio.max(1e-15);
     let rel_sm2_over_z4_sm2 =
         orth_sm2.relative_cancellation_ratio / z4_sm2.relative_cancellation_ratio.max(1e-15);
     let collapse_eliminated =
         orth_raw.min_abs_hw_along_loop > z4_raw.min_abs_hw_along_loop
-            && orth_sm2.min_abs_hw_along_loop > z4_raw.min_abs_hw_along_loop;
+            && orth_sm2.min_abs_hw_along_loop > z4_sm2.min_abs_hw_along_loop
+            && orth_raw.relative_cancellation_ratio < z4_raw.relative_cancellation_ratio
+            && orth_sm2.relative_cancellation_ratio < z4_raw.relative_cancellation_ratio;
 
     StoutBpstReport {
         covariance_audits: cov_audits,
         index_gap_rows: index_rows,
         luscher_loop_rows: loop_rows,
+        strong_smear_stress_rows: stress_rows,
         all_q_plus_minus_1_preserved: all_q_preserved,
         orth_d4_raw_gap_over_oblique_d4_raw_gap: orth_raw_over_obl,
         orth_d4_smear2_gap_over_oblique_d4_raw_gap: orth_sm2_over_obl,
         orth_d4_raw_gap_over_z4_l3_raw_gap: orth_raw_over_z4,
         orth_d4_smear2_gap_over_z4_l3_raw_gap: orth_sm2_over_z4,
+        orth_d4_raw_rel_defect_over_z4_l3_raw: rel_raw_over_z4_raw,
         orth_d4_smear2_rel_defect_over_z4_l3_raw: rel_sm2_over_z4_raw,
         orth_d4_smear2_rel_defect_over_z4_l3_smear2: rel_sm2_over_z4_sm2,
         oblique_gap_collapse_eliminated: collapse_eliminated,

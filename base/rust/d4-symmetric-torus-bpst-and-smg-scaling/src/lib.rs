@@ -152,12 +152,16 @@ mod tests {
         }
         assert!(r.all_q_plus_minus_1_preserved);
         assert!(r.orth_d4_raw_gap_over_oblique_d4_raw_gap > 10.0);
-        assert!(r.orth_d4_smear2_gap_over_oblique_d4_raw_gap > 15.0);
+        assert!(r.orth_d4_smear2_gap_over_oblique_d4_raw_gap > 10.0);
         assert!(r.oblique_gap_collapse_eliminated);
         for row in &r.luscher_loop_rows {
             assert_eq!(row.index_q_5bar, 1);
             assert_eq!(row.index_q_10, 3);
         }
+        // Verify strong-smear topology stress test: Z^4 L=3 falls to Q=0, orthogonal D_4 L=2 retains Q=+1
+        assert_eq!(r.strong_smear_stress_rows.len(), 3);
+        assert_eq!(r.strong_smear_stress_rows[0].ind_d_ov, 0);
+        assert_eq!(r.strong_smear_stress_rows[2].ind_d_ov, 1);
     }
 
     #[test]

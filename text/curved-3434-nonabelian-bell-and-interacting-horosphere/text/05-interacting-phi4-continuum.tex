@@ -1,0 +1,64 @@
+\section{Interacting One-Loop \texorpdfstring{$\varphi^4$}{phi4} Continuum Identities on Three-Dimensional Horospheres}
+\label{sec:phi4-cont}
+
+Each horosphere of the regular hyperbolic honeycomb $\{3,4,3,4\}$ is a flat three-dimensional Euclidean space tiled by the face-centered cubic root lattice $D_3$ \cite{Coxeter1954,ConwaySloane1999}, whose lattice spacing contracts geometrically at each discrete hyperbolic depth step $D \mapsto D + 1$ by
+\begin{equation}
+  \lambda = 3 + 2\sqrt{2} \approx 5.828427, \qquad \lambda^2 - 6\lambda + 1 = 0, \qquad a_D = a_0 \lambda^{-D}.
+  \label{eq:lambda-horo}
+\end{equation}
+While free-field norm-resolvent convergence establishes continuum restoration for quadratic propagators, genuine interacting quantum field theory requires control over loop diagrams containing products of propagators integrated over the full momentum domain \cite{GlimmJaffe1987}. In three Euclidean dimensions, scalar $\varphi^4_3$ theory is super-renormalizable: its bare coupling $g_0$ carries mass dimension $1$, the four-point one-loop bubble diagram is ultraviolet finite without subtraction, and the one-loop self-energy tadpole is linearly divergent and becomes ultraviolet finite upon a single Pauli-Villars mass subtraction \cite{PauliVillars1949}.
+
+Specifically, consider the two fundamental one-loop interacting amplitudes of Euclidean $\varphi^4_3$ theory for physical mass $m > 0$, regulator mass $M > m$, and external momentum $p \in \mathbb{R}^3$ ($|p| > 0$). First, the Pauli-Villars subtracted one-loop self-energy tadpole on $\mathbb{R}^3$ and on a finite momentum ball $|k| \le \Lambda$ evaluate in closed form to
+\begin{align}
+  \Delta\Sigma_{\mathrm{cont}}(m, M) &= \int_{\mathbb{R}^3} \frac{d^3 k}{(2\pi)^3} \left(\frac{1}{|k|^2 + m^2} - \frac{1}{|k|^2 + M^2}\right) = \frac{M - m}{4\pi}, \label{eq:cont-tad-pv} \\
+  \Delta\Sigma_{\Lambda}(m, M) &= \int_{|k| \le \Lambda} \frac{d^3 k}{(2\pi)^3} \left(\frac{1}{|k|^2 + m^2} - \frac{1}{|k|^2 + M^2}\right) = \frac{M \arctan(\Lambda/M) - m \arctan(\Lambda/m)}{2\pi^2}. \label{eq:cont-tad-ball}
+\end{align}
+Second, the ultraviolet-finite one-loop four-point bubble (fish) diagram evaluates via Feynman parameters to
+\begin{equation}
+  B_{\mathrm{cont}}(p; m) = \int_{\mathbb{R}^3} \frac{d^3 k}{(2\pi)^3} \frac{1}{(|k|^2 + m^2)(|k + p|^2 + m^2)} = \frac{1}{4\pi |p|} \arctan\!\left(\frac{|p|}{2m}\right),
+  \label{eq:cont-bubble}
+\end{equation}
+approaching $B_{\mathrm{cont}}(0; m) = (8\pi m)^{-1}$ smoothly as $|p| \to 0$. At $m = 1.0$, $M = 2.0$, and $|p| = 1.0$, the exact continuum benchmarks are $\Delta\Sigma_{\mathrm{cont}}(1, 2) = 1/(4\pi) \approx 0.0795775$, $\Delta\Sigma_{2}(1, 2) \approx 0.0234887$, and $B_{\mathrm{cont}}(1; 1) = \arctan(1/2)/(4\pi) \approx 0.0368959$.
+
+\begin{theorem}[Exact Three-Dimensional Interacting $\varphi^4$ Continuum One-Loop Identities]
+\label{thm:phi4-cont}
+For all physical masses $0 < m < M$, momentum cutoffs $\Lambda > 0$, and external momenta $0 < p_1 < p_2$:
+\begin{enumerate}
+  \item The Pauli-Villars subtracted tadpole is strictly positive ($\Delta\Sigma_{\mathrm{cont}}(m, M) > 0$), strictly dominates its cutoff-ball truncation ($\Delta\Sigma_\Lambda(m, M) < \Delta\Sigma_{\mathrm{cont}}(m, M)$), and satisfies the sharp $O(1/\Lambda)$ ultraviolet-tail estimate
+  \begin{equation}
+    0 < \Delta\Sigma_{\mathrm{cont}}(m, M) - \Delta\Sigma_\Lambda(m, M) < \frac{M^2 - m^2}{2\pi^2 \Lambda}.
+    \label{eq:tadpole-uv-tail}
+  \end{equation}
+  \item The one-loop four-point bubble is strictly positive, strictly bounded by its zero-momentum ceiling, and strictly decreasing in external momentum:
+  \begin{equation}
+    0 < B_{\mathrm{cont}}(p_2; m) < B_{\mathrm{cont}}(p_1; m) < \frac{1}{8\pi m}.
+    \label{eq:bubble-mono}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Using $\tfrac{\pi}{2} - \arctan x = \arctan(1/x)$ for $x > 0$, the exact cutoff tail is
+\begin{equation}
+  \Delta\Sigma_{\mathrm{cont}}(m, M) - \Delta\Sigma_\Lambda(m, M) = \frac{M \arctan(M/\Lambda) - m \arctan(m/\Lambda)}{2\pi^2}.
+  \label{eq:tadpole-tail-exact}
+\end{equation}
+Strict positivity follows from monotonicity of $\arctan$ on $(0, \infty)$ and $M > m$. For the upper bound in \eqref{eq:tadpole-uv-tail}, define $h(t) = t^2 / \Lambda - t \arctan(t/\Lambda)$. For every $t > 0$, letting $u = t / \Lambda > 0$, the mean value theorem gives $\arctan u < u$ and $u / (1 + u^2) < u$, so
+\begin{equation}
+  h'(t) = 2u - \arctan u - \frac{u}{1 + u^2} > 0.
+\end{equation}
+Hence $h(m) < h(M)$, which rearranges directly to $M \arctan(M/\Lambda) - m \arctan(m/\Lambda) < (M^2 - m^2)/\Lambda$ and yields \eqref{eq:tadpole-uv-tail}.
+
+For item~(2), positivity and the ceiling $B_{\mathrm{cont}}(p; m) < (8\pi m)^{-1}$ follow immediately from $0 < \arctan u < u$ at $u = p / (2m)$. For strict monotonicity, set $g(u) = (\arctan u)/u$ on $(0, \infty)$. Because $\tfrac{d}{du}(\arctan u - u/(1+u^2)) = 2u^2 / (1+u^2)^2 > 0$, we have $u / (1+u^2) < \arctan u$ for all $u > 0$, so
+\begin{equation}
+  g'(u) = \frac{u/(1+u^2) - \arctan u}{u^2} < 0.
+\end{equation}
+Applying the mean value theorem on $[p_1/(2m), p_2/(2m)]$ and multiplying by $(8\pi m)^{-1}$ yields $B_{\mathrm{cont}}(p_2; m) < B_{\mathrm{cont}}(p_1; m)$.
+\end{proof}
+
+Notice a physically decisive consequence of \eqref{eq:tadpole-uv-tail} for lattice perturbation theory on three-dimensional horospheres. Because the Pauli-Villars integrand decays as $(M^2 - m^2) |k|^{-4}$ at large momentum, integrating over the full Brillouin zone (whose boundary scales as $\Lambda \sim \pi / a_D$) leaves a genuine $O(a_D)$ linear lattice-spacing artifact from the ultraviolet boundary, even when the lattice Laplacian agrees with $|k|^2$ to $O(a_D^2)$ or $O(a_D^4)$ in the infrared. By contrast, two standard lattice observables cancel the $|k|^{-4}$ ultraviolet tail identically: (i) the momentum-subtracted renormalized four-point vertex $\Delta B_D(p; m) = B_D(p; m) - B_D(0; m)$, whose integrand decays as $O(|p|^2 |k|^{-6})$ after $k \leftrightarrow -k$ parity cancellation, and (ii) the two-regulator Pauli-Villars tadpole
+\begin{equation}
+  \Delta\Sigma_D^{(2)}(m, M_1, M_2) = \int_{\mathrm{BZ}(a_D)} \frac{d^3 k}{(2\pi)^3} \left(\frac{1}{L_D(k)+m^2} - \frac{c_1}{L_D(k)+M_1^2} - \frac{c_2}{L_D(k)+M_2^2}\right)
+  \label{eq:pv2-def}
+\end{equation}
+with $c_1 = (M_2^2 - m^2)/(M_2^2 - M_1^2)$ and $c_2 = (m^2 - M_1^2)/(M_2^2 - M_1^2)$, whose continuum limit is $(c_1 M_1 + c_2 M_2 - m)/(4\pi)$ and whose integrand decays as $O(|k|^{-6})$, restoring clean $O(a_D^2)$ convergence across the entire Brillouin zone.

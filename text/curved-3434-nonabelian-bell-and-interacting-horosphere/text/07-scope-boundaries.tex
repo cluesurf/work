@@ -1,0 +1,71 @@
+\section{Scope Boundaries and Scaling Walls}
+\label{sec:scope}
+
+A constructive mathematical-physics program must distinguish sharply between what is closed by formal proof and exact finite-volume computation and what remains open in the thermodynamic and non-perturbative limits. The following theorem records three explicit quantitative obstructions that define the exact reach of the constructions in Sections~\ref{sec:vertex}--\ref{sec:phi4-rg}.
+
+\begin{theorem}[Non-Abelian Scaling Walls and UV Obstruction]
+\label{thm:scope}
+The constructive gauge-matter and interacting horosphere bounds satisfy three sharp structural limits:
+\begin{enumerate}
+  \item \emph{Non-Abelian finite-cluster exponential wall.} Even on a minimal four-dimensional periodic $D_4$ torus of $4^4 = 256$ vertices carrying four-state $\SU(2)$ matter doublets and twelve five-state $\SO(5)$ links per site, the bare gauge-matter Hilbert space satisfies
+  \begin{equation}
+    4^{256} \cdot 5^{3072} > 10^{2300},
+    \label{eq:exp-wall}
+  \end{equation}
+  placing exact full-space diagonalization far beyond classical memory and confining exact real-time non-Abelian QCA verification to intertwiner-reduced curved clusters of dimension $10^2$--$10^3$.
+  \item \emph{Non-Abelian string-breaking length ceiling.} Because $C_2(\tfrac{1}{2}) = \tfrac{3}{4} > \tfrac{1}{2}$, the critical breaking length for $\SU(2)$ fundamental flux tubes is strictly two-thirds of the Abelian $\Un(1)$ ceiling:
+  \begin{equation}
+    L_c^{\SU(2)} = \frac{8m}{3 g^2} = \frac{2}{3} L_c^{\Un(1)}, \qquad L > L_c^{\SU(2)} \iff E_{\mathrm{broken}} < E_{\mathrm{string}}^{\SU(2)}.
+    \label{eq:su2-ceiling}
+  \end{equation}
+  \item \emph{Three-dimensional full-Brillouin-zone UV-tail obstruction.} For every $0 < m < M$ and finite momentum cutoff $\Lambda > 0$, $\Delta\Sigma_{\mathrm{cont}}(m, M) - \Delta\Sigma_\Lambda(m, M) > 0$, proving that unsubtracted $k^{-4}$ three-dimensional lattice Feynman integrals retain a strictly nonzero $O(a_D)$ boundary tail unless double-subtracted or momentum-differenced to $O(k^{-6})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Using $5^{256} > 8 \cdot 10^{178}$ and $8^{10} > 10^9$ gives $5^{2560} > 10^{1789}$, whence $4^{256} \cdot 5^{3072} = 10^{512} \cdot 5^{2560} > 10^{2301} > 10^{2300}$. Item~(2) rearranges $2m < \tfrac{3}{4} g^2 L$ directly, and item~(3) follows from Theorem~\ref{thm:phi4-cont}.
+\end{proof}
+
+Table~\ref{tab:scope} summarizes the exact boundary between closed constructive results and open frontiers.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X @{}}
+\toprule
+Domain & Closed constructively here & Remaining open frontier \\
+\midrule
+Non-Abelian $\SU(2)$ gauge-matter QCA & Exact $4$-state doublet + $5$-state $\SO(5)$ vertex algebra, $[H_{\mathrm{hop}}, G_w^a] = [P_\triangle, G_w^a] = 0$, $800{,}000$-state live unitarity and Gauss law ($< 5 \times 10^{-15}$). & Scaling exact real-time non-Abelian gauge-matter QCA evolution beyond $10^2$--$10^3$ intertwiner states to thermodynamic curved 4D volumes ($> 10^{2300}$ bare states). \\
+\addlinespace[2.5pt]
+Non-Abelian string breaking \& Bell survival & Exact $139$-state $\SU(2)$ diamond hinge ($23{,}022\times$ compression), dynamical meson+baryon string breaking ($\langle S_{\mathrm{H}}\rangle$: $2.795 \to 0.732$), curved vs flat $\Delta_\perp^{\SU(2)}$ up to $L=3$ ($883$ states). & Longer curved hyperbolic flux tubes ($L \ge 6$), higher $\SU(N)$ quantum-link representations ($N \ge 3$), and tensor-network or quantum-simulator scaling past exact diagonalization \cite{Banuls2020}. \\
+\addlinespace[2.5pt]
+Interacting QFT on nested horospheres & Exact 3D one-loop $\varphi^4$ tadpole and four-point bubble convergence ($O(a_D^2)$ and $O(a_D^4)$ on balls, $O(a_D)$ and $O(a_D^2)$ on full $D_3$ BZ, and $3.37 \times 10^4\times$ tighter $O(3)$ isotropy than $\mathbb{Z}^3$ at $D = 2$) with $g_{\mathrm{eff}}(D) = g_0 a_0 \lambda^{-D}$. & All-order non-perturbative constructive interacting $\varphi^4_3$ / Yang-Mills continuum limits across coupled radial-horosphere shells in four-dimensional curved spacetime \cite{GlimmJaffe1987}. \\
+\bottomrule
+\end{tabularx}
+\caption{Explicit ledger of closed constructive results versus remaining open thermodynamic and non-perturbative frontiers.}
+\label{tab:scope}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{} c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.8cm} r @{}}
+\toprule
+Thm. & Mathematical construct & Verification method & Key verified figure \\
+\midrule
+1 & $\SU(2)$ doublet + $\SO(5)$ vertex algebra & $\mathbb{Z}[i]$ matrices + $800{,}000$-state QCA & Gauss $1.58 \times 10^{-15}$ \\
+2 & Curved hinge intertwiners \& breaking & $139$-state spin net ($3.2 \times 10^6$ bare) & $S_{\mathrm{H}}$: $2.795 \to 0.732$ \\
+3 & Curved vs flat $\SU(2)$ Casimir tension & Graph-local ($L = 1..3$, $883$ states) & $\Delta_\perp$: $2.069$ vs $1.256$ \\
+4 & Continuum 3D $\varphi^4$ tadpole \& bubble & Analytic identities + UV-tail proofs & $B(1;1) = 0.0368959$ \\
+5 & Nested $D_3$ horosphere 1-loop RG & Ball + smooth $D_3$ truncated-oct.\ BZ & $33{,}682\times$ $O(3)$ gain \\
+6 & Exponential wall, $2/3$ ceiling \& tail & Combinatorial \& analytic bounds & $4^{256} 5^{3072} > 10^{2300}$ \\
+\bottomrule
+\end{tabularx}
+\caption{Cross-reference of the six formal theorems and their deterministic numerical verification benchmarks.}
+\label{tab:theorem-summary}
+\end{table}
+
+\paragraph{Concluding outlook.}
+Replacing Abelian links and free resolvents with true non-Abelian $\SO(5)$ $\SU(2)$ gauge-matter clusters and interacting one-loop $\varphi^4$ Feynman diagrams establishes two concrete structural facts about discrete-time physics on the $\{3,4,3,4\}$ hyperbolic honeycomb. First, exact non-Abelian local Gauss invariance survives finite-step QCA evolution at machine precision with non-commuting triangular plaquettes, while $\SU(2)$ intertwiner projection compresses million-state curved hinges into tractable exact physical subspaces exhibiting both meson and diquark-baryon string breaking and curvature-amplified transverse mass gaps. Second, the $18$-neighbor $D_3$ horosphere Laplacian lifts its quartic rotational isotropy directly into interacting loop diagrams, suppressing directional lattice artifacts in the four-point vertex by more than four orders of magnitude ($33{,}682\times$) relative to cubic grids by depth $D = 2$.
+
+Taken together, these two results remove the primary algebraic and perturbative obstructions to studying interacting non-Abelian dynamics on hyperbolic simplicial complexes while exposing precisely where exact diagonalization and one-loop perturbation theory end. Extending exact finite-cluster non-Abelian gauge-matter QCA evolution to curved-volume tensor-network or quantum-hardware architectures and lifting one-loop horosphere convergence to all-order constructive $\varphi^4_3$ and non-Abelian Yang-Mills renormalization defines the natural path forward.

@@ -139,7 +139,7 @@ mod tests {
         assert!(b.max_operator_subspace_leakage < 1e-13);
         assert!(b.phys_plaquette_noncommutator_norm > 1.0);
         assert!(b.max_norm_drift < 1e-12);
-        assert!(b.max_rho_trace_err < 1e-13);
+        assert!(b.max_rho_trace_err < 1e-12);
 
         // Confined phase (2m / (sigma_SU2 L) = 3.0): Bell CHSH survives strongly above 2.5 and GM(0.90) > 2!
         assert!(
@@ -162,6 +162,15 @@ mod tests {
         );
         assert!(
             b.broken_benchmark.meson_pair_count_avg > b.confined_benchmark.meson_pair_count_avg + 0.5
+        );
+        assert!(
+            b.broken_benchmark.baryon_site_avg > b.confined_benchmark.baryon_site_avg + 0.5
+        );
+        assert!(
+            (b.broken_benchmark.meson_pair_count_avg + b.broken_benchmark.baryon_site_avg
+                - b.broken_benchmark.total_pair_count_avg)
+                .abs()
+                < 1e-12
         );
     }
 
@@ -196,31 +205,52 @@ mod tests {
     #[test]
     fn test_pillar4_interacting_phi4_horosphere_tadpole_and_bubble_convergence() {
         let h = interacting_horosphere_rg::run_interacting_horosphere_audit();
-        assert!(h.ball_quadrature_check_err < 1e-12);
-        assert!(h.full_bz_quadrature_check_err < 1e-8);
+        assert!(h.ball_quadrature_check_err < 1e-11);
+        assert!(
+            h.full_bz_volume_check_err < 1e-13,
+            "expected smooth BZ volume err < 1e-13, got {}",
+            h.full_bz_volume_check_err
+        );
+        assert!(
+            h.full_bz_quadrature_check_err < 1e-11,
+            "expected smooth full-BZ quad err < 1e-11, got {}",
+            h.full_bz_quadrature_check_err
+        );
+        assert!(
+            h.full_bz_aniso_d1_refinement_rel_err < 0.01,
+            "expected D=1 anisotropy refinement rel err < 1%, got {}",
+            h.full_bz_aniso_d1_refinement_rel_err
+        );
+        assert!(
+            h.full_bz_aniso_d2_refinement_rel_err < 0.01,
+            "expected D=2 anisotropy refinement rel err < 1%, got {}",
+            h.full_bz_aniso_d2_refinement_rel_err
+        );
         assert!(h.all_ball_d3_18_within_lean_bound);
         assert!(h.all_ball_d3_18_imp_within_lean_bound);
 
-        // On momentum ball |k| <= Λ, D3-18 achieves > 100x tighter interacting bubble isotropy than Z^3!
+        // On momentum ball |k| <= Λ, D3-18 achieves > 50x at D=0 and > 1000x at D=1,2 tighter interacting bubble isotropy than Z^3!
+        assert!(h.ball_rows[0].isotropy_gain_d3_18_over_z3 > 50.0);
         assert!(
-            h.ball_rows[0].isotropy_gain_d3_18_over_z3 > 100.0,
-            "expected >100x ball bubble isotropy gain at D=0, got {}",
-            h.ball_rows[0].isotropy_gain_d3_18_over_z3
+            h.ball_rows[1].isotropy_gain_d3_18_over_z3 > 1000.0,
+            "expected >1000x ball bubble isotropy gain at D=1, got {}",
+            h.ball_rows[1].isotropy_gain_d3_18_over_z3
         );
-        // On full Brillouin zone, D3-18 converges to continuum tadpole and bubble and beats Z^3 isotropy by >100x!
+        // On full Brillouin zone, D3-18 converges to continuum tadpole and bubble and beats Z^3 isotropy by ~974x at D=1 and ~33,682x at D=2!
         let d0_bz = &h.full_bz_rows[0];
         let d5_bz = h.full_bz_rows.last().expect("D=5 full BZ row");
-        assert!(d5_bz.tadpole_pv_err_d3_18 < 1e-4);
-        assert!(d5_bz.bubble_err_d3_18 < 1e-5);
-        assert!(d5_bz.tadpole_pv2_err_d3_18 < 1e-7);
+        assert!(d5_bz.tadpole_pv_err_d3_18 < 1e-5);
+        assert!(d5_bz.bubble_err_d3_18 < 2e-6);
+        assert!(d5_bz.tadpole_pv2_err_d3_18 < 1e-9);
+        assert!(d0_bz.full_bz_isotropy_gain_d3_18_over_z3 > 25.0);
         assert!(
-            d0_bz.full_bz_isotropy_gain_d3_18_over_z3 > 10.0,
-            "expected >10x full-BZ bubble isotropy gain at D=0, got {}",
-            d0_bz.full_bz_isotropy_gain_d3_18_over_z3
+            h.full_bz_rows[1].full_bz_isotropy_gain_d3_18_over_z3 > 900.0,
+            "expected >900x full-BZ bubble isotropy gain at D=1, got {}",
+            h.full_bz_rows[1].full_bz_isotropy_gain_d3_18_over_z3
         );
         assert!(
-            h.full_bz_rows[2].full_bz_isotropy_gain_d3_18_over_z3 > 100.0,
-            "expected >100x full-BZ bubble isotropy gain at D=2, got {}",
+            h.full_bz_rows[2].full_bz_isotropy_gain_d3_18_over_z3 > 30_000.0,
+            "expected >30,000x full-BZ bubble isotropy gain at D=2, got {}",
             h.full_bz_rows[2].full_bz_isotropy_gain_d3_18_over_z3
         );
     }

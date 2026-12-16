@@ -2,7 +2,7 @@
 #![deny(warnings)]
 
 //! Multi-volume finite-size scaling (`L = 3, 4, 6`) of the four-dimensional `D_4` mixed
-//! fundamental-adjoint `SU(2)` crossover, lifted axial-gauge and 2-link wedge Dobrushin
+//! fundamental-adjoint `SU(2)` crossover, lifted one-dimensional axial-gauge Dobrushin
 //! strong-coupling mass-gap contraction via an all-coupling `S^3` von Mises-Fisher Barta-Poincaré
 //! spectral gap (`lambda_1 >= 3`), explicit torsion-free principal congruence `{3,4,3,4}`
 //! hyperbolic 4-manifolds clearing `J >= 342` cusps, and 1-loop `Spin(10)` heavy-threshold
@@ -58,7 +58,7 @@ pub fn run_full_audit(smoke: bool) -> AuditEnvelope {
         OpenBoundaryNote {
             id: "clay_4d_ym_intermediate_window".to_string(),
             status: "open".to_string(),
-            boundary: "Although axial-gauge and 2-link wedge Dobrushin-Wasserstein contraction lifts the rigorous strong-coupling D_4 mass-gap bound by >25x (from 0.009327 to >=0.2382, matched continuum >=0.4764) and L = 3, 4, 6 finite-size scaling confirms an O(1) smooth crossover along beta_A <= 0, the non-perturbative intermediate window [beta_strong^Dob, beta_weak^Bal] = [0.2382, 40.0] remains open to unconditional analytic mass-gap proof.".to_string(),
+            boundary: "Although one-dimensional axial-gauge Dobrushin-Wasserstein contraction lifts the rigorous strong-coupling D_4 mass-gap bound by 25.47x (from 0.009327 to >=0.237543, matched continuum >=0.475087) and L = 3, 4, 6 finite-size scaling confirms an O(1) smooth crossover along beta_A <= 0, the non-perturbative intermediate window [beta_strong^Dob, beta_weak^Bal] = [0.2375, 40.0] remains open to unconditional analytic mass-gap proof.".to_string(),
         },
         OpenBoundaryNote {
             id: "flux_landscape_vacuum_selection".to_string(),
@@ -140,16 +140,14 @@ mod tests {
     }
 
     #[test]
-    fn test_dobrushin_axial_and_wedge_lift_over_20x() {
+    fn test_dobrushin_axial_lift_over_25x() {
         let dob = run_dobrushin_lift_audit();
         assert_eq!(dob.d4_axial_matrix_2x2, [[8, 6], [16, 0]]);
         assert!((dob.d4_axial_perron_frobenius_radius - (4.0 + 4.0 * 7.0_f64.sqrt())).abs() < 1e-12);
         assert_eq!(dob.z4_axial_degree, 14);
         assert!((dob.s3_barta_poincare_gap_floor_all_kappa - 3.0).abs() < 1e-12);
-        assert!(dob.dobrushin_axial_beta_d4_cert_lo > 0.2375);
-        assert!(dob.dobrushin_wedge_beta_d4_cert_lo > dob.dobrushin_axial_beta_d4_cert_lo);
-        assert!(dob.lift_factor_axial_over_1step_kp > 25.0);
-        assert!(dob.lift_factor_wedge_over_1step_kp > 25.5);
+        assert!(dob.dobrushin_axial_beta_d4_cert_lo > 0.23754);
+        assert!(dob.lift_factor_axial_over_1step_kp > 25.4);
         assert!(dob.matched_continuum_d4_over_z4_axial_ratio > 1.919);
         assert!(dob.vmf_variance_rows.iter().all(|r| r.satisfies_quarter_variance_ceiling));
     }

@@ -1,0 +1,53 @@
+\section{Verification Architecture and Open Boundaries}\label{sec:scope}
+
+To prevent silent drift between analytical claims and numerical outputs, every theorem and quantitative table in this paper is backed by dual machine verification: six formally verified theorems in Lean~4.35.0 depending strictly on the standard mathematical foundation (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) with zero unproven axioms, paired with a deterministic, memory-safe Rust computation suite executing in under $19\,\mathrm{s}$ with bit-exact canonical SHA-256 payload digest reproducibility.
+
+\subsection{Formal and Computational Cross-Check Ledger}
+
+Table~\ref{tab:verification-matrix} maps each of the six theorems proved in Sections~\ref{sec:fss}--\ref{sec:spin10} to its exact formal proof mechanism and independent computational witness. Separating symbolic certification from finite-volume Monte Carlo and finite-field group enumeration ensures that every numerical constant quoted in prose or plotted in Figures~\ref{fig:fss}--\ref{fig:congruence-radion} is reproducibly anchored.
+
+\begin{table}[htb]
+\centering
+\caption{Dual verification architecture mapping each main theorem to its formal proof technique and deterministic numerical cross-check.}
+\label{tab:verification-matrix}
+\small
+\begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}X}
+\toprule
+Result & Formal Proof Method & Numerical Cross-Check \\
+\midrule
+Theorem~\ref{thm:fss} (FSS \& Binder) & Exact $L^4$ variance algebra \& Binder expansion & Seeded $D_4$ heat-bath/Metropolis MC at $L = 3, 4, 6$ ($41{,}472$ triangles) with blocked jackknife. \\
+Theorem~\ref{thm:barta-poincare} ($S^3$ Barta gap) & Superharmonic quotient identities \& Bessel induction & Exact rational interval bounds on $\Var_\kappa(u_1), \Var_\kappa(u_0)$ and $2048$-point $W_1^{\mathrm{long}}(\kappa)$ quadrature. \\
+Theorem~\ref{thm:dobrushin-lift} (Axial lift) & Exhaustive $24$-root incidence \& Perron eigenpair & Exact rational interval verification of $1$D-axial threshold and $D_4/\mathbb{Z}^4$ ratio vs $1$-step KP. \\
+Theorem~\ref{thm:congruence-group} (Congruence) & Exact $\GL(5,\mathbb{Z})$ matrix relations \& Minkowski valuation & Direct BFS at $p = 3$ ($103{,}680$ elements) and exact Schreier-Sims chains at $m = 4, 5, 7$. \\
+Theorem~\ref{thm:m5-bp} ($M_5$ flux closure) & Inductive BP step monotonicity \& integer shell certs & Exact orthant-corrected spacing evaluation at $J = 342, 630, 3{,}120$ and $q_{\max}^{\mathrm{all}}$. \\
+Theorem~\ref{thm:spin10-radion} ($\Spin(10)$ \& radion) & Dynkin sum rules, $\exp$ injectivity, Pell brackets & Bidirectional two-loop RK4 Newton solver across $6$ threshold splits and $5$ PDG $\pm 1\sigma$ corners. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Resolved Gaps Versus Remaining Open Problems}
+
+Table~\ref{tab:closure-ledger} summarizes the exact constructive status of all four gaps targeted in this work alongside the open problems that remain strictly beyond the scope of the present methods.
+
+\begin{table}[htb]
+\centering
+\caption{Constructive closure ledger distinguishing results proved or verified in this work from the non-perturbative and cosmological problems that remain open.}
+\label{tab:closure-ledger}
+\small
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+Domain & Status & Exact Proven / Verified Scope and Residual Open Boundary \\
+\midrule
+$D_4$ mixed crossover FSS & Closed ($L = 3,4,6$) & Peak $C_V(L)$ saturates at $O(1)$ ($C_V(6)/C_V(4) \in [0.95, 1.28]$ vs $5.0625$ first-order), $V_6^{\min} > 0.66654$, confining Polyakov loop. Analyticity at $L \to \infty$ remains open. \\
+Strong-coupling $D_4$ gap & Lifted ($25.47\times$) & All-$\kappa$ $S^3$ Barta-Poincar{\'e} gap $\lambda_1 \ge 3$ + $1$D-axial Dobrushin certifies $\beta_{D_4} < 0.2375$ ($2\beta_{D_4} < 0.4750$, $1.92\times$ over $\mathbb{Z}^4$). Window $[0.2375, 40.0]$ remains open. \\
+Congruence $\{3,4,3,4\}$ cusps & Closed ($M_5$) & Explicit integral $W(\{3,4,3,4\}) \subset \GL(5,\mathbb{Z})$ gives smooth orientable $M_5$ with $J = 3{,}120$ cusps and $16{,}250$ ideal $24$-cells, clearing $10^{-120}$ BP spacing. Vacuum selection remains open. \\
+$\Spin(10)$ UV \& radion & Closed (thresholds) & Compact $|\ln(M_i/M_{\mathrm{GUT}})| \le 2$ thresholds match $M_Z$ data and clear Super-Kamiokande ($\tau_p \ge 2.75 \times 10^{35}\,\mathrm{yr}$), while $D = 18, 21$ close $v/M_{\mathrm{GUT}}$ and $v/\bar{M}_{\mathrm{Pl}}$. Bare $\alpha_{\mathrm{sd}}^{-1} = 2$ remains excluded. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Outlook for Intermediate-Window Closure and Arithmetic Geometry}
+
+Two crisp mathematical targets emerge immediately from this closure ledger. First, in four-dimensional $D_4$ lattice gauge theory, our all-coupling $S^3$ spectral gap theorem ($\lambda_1(S^3, \mu_\kappa) \ge 3$) suggests a systematic program for pushing Dobrushin-Shlosman block contraction beyond single-link axial-gauge bounds. Larger gauge-fixed simplicial blocks, such as $4$-link tetrahedral stars or $12$-link octahedral cells of the $D_4$ Delaunay honeycomb, absorb internal triangular plaquette correlations exactly inside finite-dimensional conditional integrals, potentially lifting the rigorous strong-coupling threshold past $\beta_{D_4} \approx 0.5$ toward the crossover region $\beta_F \approx 1.3$--$1.7$. Even so, bridging the full intermediate window $[0.2375, 40.0]$ uniformly in volume up to the perturbative Balaban renormalization regime remains the central unsolved obstacle of the four-dimensional continuum Yang-Mills mass-gap problem.
+
+Second, on the hyperbolic geometry side, the exact integral representation of $W(\{3,4,3,4\})$ on $D_4 \oplus \mathbb{Z}$ and the spinor-norm reciprocity law~\eqref{eq:spinor-order} make finite-index subgroups of $W(\{3,4,3,4\})$ directly computable. Beyond the principal congruence manifolds $M_3, M_4, M_5, M_7$ enumerated here, intermediate torsion-free subgroups lying between $\Gamma(5)$ and $W(\{3,4,3,4\})$ can tune the cusp rank $J$ across intermediate values between $80$ and $3{,}120$, while explicit spectral and homology computations on $M_3$ ($90$ ideal $24$-cells) and $M_4$ ($512$ ideal $24$-cells) offer concrete finite-volume laboratories for four-dimensional hyperbolic Laplacian spectra, four-form cohomology, and dynamical flux tunneling.

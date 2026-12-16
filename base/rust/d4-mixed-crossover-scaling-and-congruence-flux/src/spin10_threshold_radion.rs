@@ -314,16 +314,24 @@ pub struct Spin10ThresholdAndRadionAudit {
     pub d21_within_20pct_of_v_over_mpl_red: bool,
 }
 
+struct RgeBetas<'a> {
+    b_sm: &'a [f64],
+    b2_sm: &'a [Vec<f64>],
+    b_lr: &'a [f64],
+    b2_lr: &'a [Vec<f64>],
+}
+
 fn solve_g3221_with_thresholds(
-    b_sm: &[f64],
-    b2_sm: &[Vec<f64>],
-    b_lr: &[f64],
-    b2_lr: &[Vec<f64>],
+    betas: &RgeBetas<'_>,
     alpha_em_inv_mz: f64,
     sin2_w_mz: f64,
     alpha_s_mz: f64,
     delta_alpha_inv_gut: [f64; 4],
 ) -> (f64, f64, f64, f64) {
+    let b_sm = betas.b_sm;
+    let b2_sm = betas.b2_sm;
+    let b_lr = betas.b_lr;
+    let b2_lr = betas.b2_lr;
     let y_mz = [
         (3.0 / 5.0) * alpha_em_inv_mz * (1.0 - sin2_w_mz),
         alpha_em_inv_mz * sin2_w_mz,
@@ -445,7 +453,7 @@ pub fn run_spin10_threshold_and_radion_audit() -> Spin10ThresholdAndRadionAudit 
             parent_rep: "126_H (complex)".to_string(),
             g3221_quantum_numbers: "(8, 2, 2, 0)".to_string(),
             is_complex_scalar: true,
-            b_coeff_bl_2l_2r_3c: [0.0, 4.0 / 3.0, 4.0 / 3.0, 4.0],
+            b_coeff_bl_2l_2r_3c: [0.0, 8.0 / 3.0, 8.0 / 3.0, 4.0],
         },
         HeavyMultipletBeta {
             label: "Phi_831_210_octet_L_triplet".to_string(),
@@ -485,21 +493,25 @@ pub fn run_spin10_threshold_and_radion_audit() -> Spin10ThresholdAndRadionAudit 
         ("compact_window_low_mgut_edge_pm2", [-2.0, 2.0, -1.0, -1.0, 1.0, 0.5]),
     ];
 
+    let betas = RgeBetas {
+        b_sm: &b_sm,
+        b2_sm: &b2_sm,
+        b_lr: &b_lr,
+        b2_lr: &b2_lr,
+    };
+
     let mut threshold_scenarios = Vec::with_capacity(scenario_specs.len());
     for &(key, etas) in &scenario_specs {
         let max_eta = etas.iter().map(|v| v.abs()).fold(0.0_f64, f64::max);
         assert!(max_eta <= 2.0 + 1e-12);
         let mut da = [0.0_f64; 4];
         for (m_idx, mult) in heavy_multiplets.iter().enumerate() {
-            for a in 0..4 {
-                da[a] -= (mult.b_coeff_bl_2l_2r_3c[a] / (2.0 * PI)) * etas[m_idx];
+            for (slot, &b_val) in da.iter_mut().zip(mult.b_coeff_bl_2l_2r_3c.iter()) {
+                *slot -= (b_val / (2.0 * PI)) * etas[m_idx];
             }
         }
         let (log10_mi, log10_mgut, a_gut, max_res) = solve_g3221_with_thresholds(
-            &b_sm,
-            &b2_sm,
-            &b_lr,
-            &b2_lr,
+            &betas,
             ALPHA_EM_INV_MZ,
             SIN2_THETA_W_MZ,
             ALPHA_S_MZ,
@@ -531,7 +543,7 @@ pub fn run_spin10_threshold_and_radion_audit() -> Spin10ThresholdAndRadionAudit 
     let mut pdg_corners = Vec::with_capacity(pdg_specs.len());
     for &(lbl, aem, s2w, as_val) in &pdg_specs {
         let (log10_mi, log10_mgut, a_gut, max_res) = solve_g3221_with_thresholds(
-            &b_sm, &b2_sm, &b_lr, &b2_lr, aem, s2w, as_val, [0.0; 4],
+            &betas, aem, s2w, as_val, [0.0; 4],
         );
         assert!(max_res < 1e-11);
         let m_gut = 10.0_f64.powf(log10_mgut);

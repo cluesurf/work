@@ -425,11 +425,11 @@ impl D4Torus {
                 for b in 0..l {
                     for c in 0..l {
                         let mut coords = [0_usize; 4];
-                        let mut rem = [a, b, c];
+                        let rem = [a, b, c];
                         let mut r_i = 0;
-                        for ax in 0..4 {
+                        for (ax, slot) in coords.iter_mut().enumerate() {
                             if ax != axis {
-                                coords[ax] = rem[r_i];
+                                *slot = rem[r_i];
                                 r_i += 1;
                             }
                         }
@@ -447,7 +447,6 @@ impl D4Torus {
                                 cur = next;
                             }
                         }
-                        let _ = &mut rem;
                         spatial_sum += acc.half_trace();
                     }
                 }
@@ -640,11 +639,11 @@ pub fn run_multi_volume_fss_audit(smoke: bool) -> MultiVolumeFssAudit {
     let beta_a_slices = vec![0.0_f64, -0.3_f64, -0.5_f64];
 
     // Sweep schedules tuned so full release run (including L = 6 -> 1,296 sites, 41,472 triangles)
-    // finishes cleanly under 15 seconds while giving tight blocked-jackknife error bars.
+    // finishes cleanly under 14 seconds while giving tight blocked-jackknife error bars.
     let volume_configs: [(usize, usize, usize, usize); 3] = if smoke {
         [(3, 16, 32, 8), (4, 16, 32, 8), (6, 12, 24, 6)]
     } else {
-        [(3, 60, 240, 12), (4, 60, 200, 10), (6, 36, 96, 8)]
+        [(3, 60, 240, 12), (4, 48, 160, 10), (6, 28, 80, 8)]
     };
 
     // Peak-centered beta_F grids per beta_A (the crossover peak shifts slightly upward as beta_A decreases).
@@ -658,11 +657,11 @@ pub fn run_multi_volume_fss_audit(smoke: bool) -> MultiVolumeFssAudit {
                 vec![0.9, 1.2, 1.35, 1.65]
             }
         } else if (ba + 0.5).abs() < 1e-9 {
-            vec![1.15, 1.40, 1.55, 1.65, 1.75, 1.90, 2.15]
+            vec![1.20, 1.45, 1.65, 1.75, 1.90, 2.15]
         } else if (ba + 0.3).abs() < 1e-9 {
-            vec![1.05, 1.25, 1.40, 1.50, 1.60, 1.75, 2.00]
+            vec![1.10, 1.30, 1.45, 1.60, 1.75, 2.00]
         } else {
-            vec![0.95, 1.15, 1.25, 1.35, 1.45, 1.60, 1.85]
+            vec![1.00, 1.20, 1.35, 1.45, 1.60, 1.85]
         }
     };
 

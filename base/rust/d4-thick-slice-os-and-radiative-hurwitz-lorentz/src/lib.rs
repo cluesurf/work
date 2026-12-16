@@ -9,7 +9,7 @@
 //! Strictly deterministic (zero `rand`, zero `HashMap`/`HashSet`), `#![forbid(unsafe_code)]`,
 //! `#![deny(warnings)]`.
 
-use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::collections::BTreeMap;
 use std::f64::consts::PI;
 use std::fs;
 use std::path::Path;
@@ -18,7 +18,7 @@ use base::cli::RunArgs;
 use base::d4::{d4_pos_roots_12, d4_roots_24};
 use base::json::to_pretty_json_deterministic;
 use clap::Parser;
-use nalgebra::{Complex, Matrix4, Matrix4x1, DMatrix};
+use nalgebra::{Complex, DMatrix, Matrix4};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 
@@ -85,10 +85,13 @@ pub fn theta1_reflect(r_a: [i32; 4], x: [i32; 4]) -> [i32; 4] {
 #[derive(Debug, Clone, Serialize)]
 pub struct Pillar1ThickSliceLocality {
     pub num_normals: usize,
+    pub num_short_root_normals: usize,
     pub num_links_per_site: usize,
     pub num_triangles_per_site: usize,
     pub jump_histogram_universal: BTreeMap<i32, usize>,
     pub all_12_normals_match_histogram: bool,
+    pub short_root_jump_histogram_universal: BTreeMap<i32, usize>,
+    pub all_12_short_roots_zero_crossing_links_and_triangles: bool,
     pub total_link_parity_checks: usize,
     pub link_thick_slice_violations: usize,
     pub total_triangle_parity_checks: usize,
@@ -238,12 +241,63 @@ pub fn run_pillar1_thick_slice_locality() -> Pillar1ThickSliceLocality {
         }
     }
 
+    // Also verify all 12 short-root hyperplanes of W(F_4) (4 axial + 8 half-integer, doubled as integer vectors 2*s_b):
+    // For every short root s_b and every D_4 root r, 2*s_b . r in {-2, 0, +2}, i.e., s_b . r in {-1, 0, +1}!
+    let short_roots_2x: [[i32; 4]; 12] = [
+        [2, 0, 0, 0],
+        [0, 2, 0, 0],
+        [0, 0, 2, 0],
+        [0, 0, 0, 2],
+        [1, 1, 1, 1],
+        [1, 1, 1, -1],
+        [1, 1, -1, 1],
+        [1, 1, -1, -1],
+        [1, -1, 1, 1],
+        [1, -1, 1, -1],
+        [1, -1, -1, 1],
+        [1, -1, -1, -1],
+    ];
+    let mut expected_short_hist = BTreeMap::new();
+    expected_short_hist.insert(-1, 6usize);
+    expected_short_hist.insert(0, 12usize);
+    expected_short_hist.insert(1, 6usize);
+    let mut short_ok = true;
+    for &sb2 in &short_roots_2x {
+        let mut h = BTreeMap::new();
+        for &r in &roots {
+            let d2 = dot_i32(sb2, r);
+            if d2 % 2 != 0 {
+                short_ok = false;
+            }
+            let j = d2 / 2;
+            if j.abs() > 1 {
+                short_ok = false;
+            }
+            *h.entry(j).or_insert(0usize) += 1;
+        }
+        if h != expected_short_hist {
+            short_ok = false;
+        }
+        // Zero triangles can span >= 2 layers along any short root
+        for &(r1, r3) in &tris {
+            let j1 = dot_i32(sb2, r1) / 2;
+            let j3 = dot_i32(sb2, r3) / 2;
+            let span = 0.max(j1).max(j3) - 0.min(j1).min(j3);
+            if span > 1 {
+                short_ok = false;
+            }
+        }
+    }
+
     Pillar1ThickSliceLocality {
         num_normals: normals.len(),
+        num_short_root_normals: short_roots_2x.len(),
         num_links_per_site: roots.len(),
         num_triangles_per_site: tris.len(),
         jump_histogram_universal: expected_hist,
         all_12_normals_match_histogram: all_match,
+        short_root_jump_histogram_universal: expected_short_hist,
+        all_12_short_roots_zero_crossing_links_and_triangles: short_ok,
         total_link_parity_checks: link_checks,
         link_thick_slice_violations: link_violations,
         total_triangle_parity_checks: tri_checks,
@@ -531,19 +585,48 @@ pub struct GaugeTriangleRpCheck {
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub struct SecondOrderFgRpRow {
+    pub bare_mass_m0: f64,
+    pub min_x_plus_bz: f64,
+    pub max_x_minus_bz: f64,
+    pub min_z_minus_sq_t2a: f64,
+    pub max_z_minus_sq_t2a: f64,
+    pub max_z_plus_sq_t2a: f64,
+    pub min_e_minus_heavy: f64,
+    pub min_eig_hankel_long_root_bz: f64,
+    pub min_eig_hankel_long_root_thick_bz: f64,
+    pub min_eig_hankel_short_root_thick_bz: f64,
+    pub doubler_gap: f64,
+    pub passes_exact_24_hyperplane_os_positivity: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct TwoFlavorDwDaggerDwRow {
+    pub r_wilson: f64,
+    pub bare_mass_m0: f64,
+    pub min_eig_hankel_full_bz: f64,
+    pub min_eig_hankel_thick_slice_bz: f64,
+    pub doubler_gap_sq: f64,
+    pub has_complex_pole_os_violation: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct Pillar2ThickSliceGaugeFermionRP {
     pub gauge_check: GaugeTriangleRpCheck,
     pub fermion_scan_rows: Vec<FermionRpScanRow>,
+    pub two_flavor_dw_dag_dw_rows: Vec<TwoFlavorDwDaggerDwRow>,
+    pub second_order_fg_rows: Vec<SecondOrderFgRpRow>,
     pub optimal_rw_half_m0_0_kernel_min_eig: f64,
-    pub optimal_rw_half_m0_0_hankel_min_eig: f64,
     pub rw1_m0_01_kernel_min_eig: f64,
-    pub rw1_m0_01_hankel_min_eig: f64,
-    pub constructive_rp_window_count: usize,
+    pub single_flavor_kernel_positive_count: usize,
+    pub single_flavor_hankel_positive_count: usize,
+    pub second_order_fg_all_pass_24_hyperplane_os: bool,
 }
 
 /// Deterministic `SU(2)` matrix from index (pure trigonometric, zero `rand`).
 fn det_su2(seed: usize) -> [[Complex<f64>; 2]; 2] {
-    let t = (seed as f64) * 1.618033988749895 + 0.37;
+    let phi = 0.5 * (1.0 + 5.0_f64.sqrt());
+    let t = (seed as f64) * phi + 0.37;
     let a = (t * 0.73).cos();
     let b = (t * 0.73).sin() * (t * 1.19).cos();
     let c = (t * 0.73).sin() * (t * 1.19).sin() * (t * 2.03).cos();
@@ -690,13 +773,12 @@ pub fn run_pillar2_gauge_fermion_rp(smoke: bool) -> Pillar2ThickSliceGaugeFermio
 
     let mut fermion_scan_rows = Vec::with_capacity(scan_points.len());
     let mut opt_k_min = 0.0;
-    let mut opt_h_min = 0.0;
     let mut rw1_k_min = 0.0;
-    let mut rw1_h_min = 0.0;
-    let mut window_count = 0usize;
+    let mut kernel_pos_count = 0usize;
+    let mut hankel_pos_count = 0usize;
 
     // Coarser subset for Hankel (still includes all corners/edges/faces + interior)
-    let hankel_step = if smoke { 2usize } else { 2usize };
+    let hankel_step = 2usize;
     let mut hankel_alphas = Vec::new();
     for i in (0..=grid_n).step_by(hankel_step) {
         let a1 = 0.5 * PI * (i as f64) / (grid_n as f64);
@@ -721,8 +803,7 @@ pub fn run_pillar2_gauge_fermion_rp(smoke: bool) -> Pillar2ThickSliceGaugeFermio
             }
         }
 
-        // For m0 = 0 at alpha = (0,0,0), theta = 0 is a massless pole -> test Hankel at m0.max(0.02)
-        let m0_hankel = if m0 < 1e-6 { 0.02 } else { m0 };
+        let m0_hankel = if m0 < 1e-6 { 0.05 } else { m0 };
         let mut min_h_full = f64::INFINITY;
         let mut min_h_even = f64::INFINITY;
         for &al in &hankel_alphas {
@@ -734,7 +815,6 @@ pub fn run_pillar2_gauge_fermion_rp(smoke: bool) -> Pillar2ThickSliceGaugeFermio
                 min_h_even = he;
             }
         }
-        // Also explicitly check worst_alpha!
         let (hf_w, he_w) = d4_fermion_os_hankel_min_eigs(r_w, m0_hankel, worst_alpha, n_theta, hankel_layers, &gammas);
         min_h_full = min_h_full.min(hf_w);
         min_h_even = min_h_even.min(he_w);
@@ -744,16 +824,17 @@ pub fn run_pillar2_gauge_fermion_rp(smoke: bool) -> Pillar2ThickSliceGaugeFermio
         let hankel_pos = min_h_full > -1e-9 && min_h_even > -1e-9;
         let zero_doublers = doubler_gap_sq > 0.05;
         let passes = kernel_pos && hankel_pos && zero_doublers;
-        if passes {
-            window_count += 1;
+        if kernel_pos && zero_doublers {
+            kernel_pos_count += 1;
+        }
+        if hankel_pos && zero_doublers {
+            hankel_pos_count += 1;
         }
         if (r_w - 0.5).abs() < 1e-9 && m0.abs() < 1e-9 {
             opt_k_min = min_k;
-            opt_h_min = min_h_full;
         }
         if (r_w - 1.0).abs() < 1e-9 && (m0 - 0.1).abs() < 1e-9 {
             rw1_k_min = min_k;
-            rw1_h_min = min_h_full;
         }
 
         fermion_scan_rows.push(FermionRpScanRow {
@@ -771,14 +852,240 @@ pub fn run_pillar2_gauge_fermion_rp(smoke: bool) -> Pillar2ThickSliceGaugeFermio
         });
     }
 
+    // 3. Test Two-Flavor D_W^dagger D_W (scalar propagator 1 / (M^2 + K^2)) Hankel spectrum
+    let mut two_flavor_dw_dag_dw_rows = Vec::new();
+    for &(r_w, m0) in &[(0.50, 0.10), (0.50, 0.25), (0.50, 0.50), (0.50, 1.00), (1.00, 0.10), (1.00, 0.50), (1.00, 1.00)] {
+        let mut min_hf = f64::INFINITY;
+        let mut min_he = f64::INFINITY;
+        let n_th_2f = 128usize;
+        let l_h = 6usize;
+        for &al in &hankel_alphas {
+            let c1 = al[0].cos();
+            let c2 = al[1].cos();
+            let c3 = al[2].cos();
+            let s1 = al[0].sin();
+            let s2 = al[1].sin();
+            let s3 = al[2].sin();
+            let c_alpha = 8.0 * c1 * c2 * c3;
+            let ts = [8.0 * s1 * c2 * c3, 8.0 * c1 * s2 * c3, 8.0 * c1 * c2 * s3];
+            let w_perp = 2.0 * (s1 * s1 + s2 * s2 + s3 * s3);
+            let k_intra = [(2.0 * al[0]).sin(), (2.0 * al[1]).sin(), (2.0 * al[2]).sin()];
+            let mut g_h = vec![0.0_f64; 2 * l_h + 1];
+            let inv_n = 1.0 / (n_th_2f as f64);
+            for t in 0..n_th_2f {
+                let th = -PI + 2.0 * PI * (t as f64) * inv_n;
+                let c0 = th.cos();
+                let s0 = th.sin();
+                let m_val = m0 + r_w * ((1.0 - (2.0 * th).cos()) + w_perp + 8.0 - c_alpha * c0);
+                let k0 = (2.0 * th).sin() + 0.5 * c_alpha * s0;
+                let k1 = k_intra[0] + 0.5 * ts[0] * c0;
+                let k2 = k_intra[1] + 0.5 * ts[1] * c0;
+                let k3 = k_intra[2] + 0.5 * ts[2] * c0;
+                let inv_d = inv_n / (m_val * m_val + k0 * k0 + k1 * k1 + k2 * k2 + k3 * k3);
+                for (h, slot) in g_h.iter_mut().enumerate().skip(1) {
+                    *slot += inv_d * ((h as f64) * th).cos();
+                }
+            }
+            let mut hf_m = DMatrix::<f64>::zeros(l_h, l_h);
+            for a in 0..l_h {
+                for b in 0..l_h {
+                    hf_m[(a, b)] = g_h[(a + 1) + (b + 1)];
+                }
+            }
+            let ef = hf_m.symmetric_eigenvalues().iter().copied().fold(f64::INFINITY, f64::min);
+            min_hf = min_hf.min(ef);
+
+            let hl = l_h / 2;
+            let mut he_m = DMatrix::<f64>::zeros(hl, hl);
+            for a in 0..hl {
+                for b in 0..hl {
+                    he_m[(a, b)] = g_h[2 * (a + 1) + 2 * (b + 1)];
+                }
+            }
+            let ee = he_m.symmetric_eigenvalues().iter().copied().fold(f64::INFINITY, f64::min);
+            min_he = min_he.min(ee);
+        }
+        let doubler_gap_sq = d4_fermion_doubler_gap_sq(r_w, m0, if smoke { 12 } else { 16 });
+        two_flavor_dw_dag_dw_rows.push(TwoFlavorDwDaggerDwRow {
+            r_wilson: r_w,
+            bare_mass_m0: m0,
+            min_eig_hankel_full_bz: min_hf,
+            min_eig_hankel_thick_slice_bz: min_he,
+            doubler_gap_sq,
+            has_complex_pole_os_violation: min_hf < -1e-9 || min_he < -1e-9,
+        });
+    }
+
+    // 4. Constructive W(F_4)-symmetric D_4 second-order Feynman-Gell-Mann / Kahler-Dirac operator
+    //    K_FG(p) = m_0^2 + (1/2) sum_{r in Phi(D_4)} (1 - cos(p.r))
+    //    Along ALL 12 long-root normals r_a: K_FG(theta, alpha) = A(alpha) - C(alpha) cos(theta) - cos(2 theta)
+    //    with exact real roots x_-(alpha) < -1 < +1 < x_+(alpha), yielding exact 2-mode OS-positive Hankel
+    //    G(h + h') = c_+ z_+^{h+h'} + c_- z_-^{h+h'} >= 0 and strictly positive T_{2a} = diag(z_+^2, z_-^2) > 0!
+    //    Along ALL 12 short-root normals s_b: K_FG(p_0, vec{p}) = A_s(p) - B_s(p) cos(p_0) with |B_s| < A_s,
+    //    yielding exact rank-1 positive thick-slice Hankel G(2n + 2n') = c_s (z_0^2)^{n+n'} >= 0!
+    let mut second_order_fg_rows = Vec::new();
+    let mut fg_all_pass = true;
+    for &m0 in &[0.10_f64, 0.25, 0.50, 1.00, 2.00] {
+        let mut min_xp = f64::INFINITY;
+        let mut max_xm = f64::NEG_INFINITY;
+        let mut min_zm2 = f64::INFINITY;
+        let mut max_zm2 = f64::NEG_INFINITY;
+        let mut max_zp2 = f64::NEG_INFINITY;
+        let mut min_h_long = f64::INFINITY;
+        let mut min_h_long_thick = f64::INFINITY;
+
+        for &al in &alphas {
+            let c1 = al[0].cos();
+            let c2 = al[1].cos();
+            let c3 = al[2].cos();
+            let s1 = al[0].sin();
+            let s2 = al[1].sin();
+            let s3 = al[2].sin();
+            let c_alpha = 8.0 * c1 * c2 * c3;
+            let w_perp = 2.0 * (s1 * s1 + s2 * s2 + s3 * s3);
+            let a_val = m0 * m0 + 9.0 + w_perp;
+            // Solve 2 x^2 + C x - (A + 1) = 0
+            let disc = (c_alpha * c_alpha + 8.0 * (a_val + 1.0)).sqrt();
+            let x_plus = (-c_alpha + disc) / 4.0;
+            let x_minus = (-c_alpha - disc) / 4.0;
+            min_xp = min_xp.min(x_plus);
+            max_xm = max_xm.max(x_minus);
+
+            let z_plus = x_plus - (x_plus * x_plus - 1.0).sqrt();
+            let z_minus = x_minus + (x_minus * x_minus - 1.0).sqrt(); // in (-1, 0)
+            let zp2 = z_plus * z_plus;
+            let zm2 = z_minus * z_minus;
+            min_zm2 = min_zm2.min(zm2);
+            max_zm2 = max_zm2.max(zm2);
+            max_zp2 = max_zp2.max(zp2);
+
+            let c_plus = 1.0 / (2.0 * (x_plus - x_minus) * (x_plus * x_plus - 1.0).sqrt());
+            let c_minus = 1.0 / (2.0 * (x_plus - x_minus) * (x_minus * x_minus - 1.0).sqrt());
+            let mut h_mat = DMatrix::<f64>::zeros(6, 6);
+            for a in 0..6 {
+                for b in 0..6 {
+                    let sep = ((a + 1) + (b + 1)) as i32;
+                    h_mat[(a, b)] = c_plus * z_plus.powi(sep) + c_minus * z_minus.powi(sep);
+                }
+            }
+            let e_min = h_mat.symmetric_eigenvalues().iter().copied().fold(f64::INFINITY, f64::min);
+            min_h_long = min_h_long.min(e_min);
+
+            let mut h_thick = DMatrix::<f64>::zeros(3, 3);
+            for a in 0..3 {
+                for b in 0..3 {
+                    let sep = (2 * (a + 1) + 2 * (b + 1)) as i32;
+                    h_thick[(a, b)] = c_plus * z_plus.powi(sep) + c_minus * z_minus.powi(sep);
+                }
+            }
+            let e_min_thick = h_thick
+                .symmetric_eigenvalues()
+                .iter()
+                .copied()
+                .fold(f64::INFINITY, f64::min);
+            min_h_long_thick = min_h_long_thick.min(e_min_thick);
+        }
+
+        // Short-root normal s_0 = e_0 across 3D BZ p in [0, pi]^3
+        let mut min_h_short_thick = f64::INFINITY;
+        for i in 0..=8 {
+            let p1 = PI * (i as f64) / 8.0;
+            for j in i..=8 {
+                let p2 = PI * (j as f64) / 8.0;
+                for k in j..=8 {
+                    let p3 = PI * (k as f64) / 8.0;
+                    let c1 = p1.cos();
+                    let c2 = p2.cos();
+                    let c3 = p3.cos();
+                    let w_fcc = 2.0 * (3.0 - c1 * c2 - c1 * c3 - c2 * c3);
+                    let a_s = m0 * m0 + w_fcc + 6.0;
+                    let b_s = 2.0 * (c1 + c2 + c3);
+                    // A_s - B_s cos(p_0) = 0 => x_0 = A_s / B_s, |x_0| > 1
+                    let (c_s, z0) = if b_s.abs() < 1e-12 {
+                        (1.0 / a_s, 0.0)
+                    } else {
+                        let r = a_s / b_s.abs();
+                        let sgn = b_s.signum();
+                        let z = sgn * (r - (r * r - 1.0).sqrt());
+                        let cs = 1.0 / (a_s * a_s - b_s * b_s).sqrt();
+                        (cs, z)
+                    };
+                    let mut hs = DMatrix::<f64>::zeros(4, 4);
+                    for a in 0..4 {
+                        for b in 0..4 {
+                            let sep = (2 * (a + 1) + 2 * (b + 1)) as i32;
+                            hs[(a, b)] = c_s * z0.powi(sep);
+                        }
+                    }
+                    let e_min = hs.symmetric_eigenvalues().iter().copied().fold(f64::INFINITY, f64::min);
+                    min_h_short_thick = min_h_short_thick.min(e_min);
+                }
+            }
+        }
+
+        // Doubler check: min of K_FG(p) outside |p| < 0.35
+        let mut d_gap = f64::INFINITY;
+        for i0 in 0..12 {
+            let th = -PI + 2.0 * PI * (i0 as f64) / 12.0;
+            for i1 in 0..12 {
+                let a1 = -0.5 * PI + PI * (i1 as f64) / 12.0;
+                for i2 in 0..12 {
+                    let a2 = -0.5 * PI + PI * (i2 as f64) / 12.0;
+                    for i3 in 0..12 {
+                        let a3 = -0.5 * PI + PI * (i3 as f64) / 12.0;
+                        if th * th + 4.0 * (a1 * a1 + a2 * a2 + a3 * a3) < 0.25 {
+                            continue;
+                        }
+                        let c_al = 8.0 * a1.cos() * a2.cos() * a3.cos();
+                        let w_p = 2.0 * (a1.sin().powi(2) + a2.sin().powi(2) + a3.sin().powi(2));
+                        let k_val = m0 * m0 + (1.0 - (2.0 * th).cos()) + w_p + 8.0 - c_al * th.cos();
+                        if k_val < d_gap {
+                            d_gap = k_val;
+                        }
+                    }
+                }
+            }
+        }
+
+        let passes = min_xp > 1.0
+            && max_xm < -1.0
+            && min_zm2 > 0.0
+            && max_zm2 < 1.0
+            && max_zp2 < 1.0
+            && min_h_long > -1e-12
+            && min_h_long_thick > -1e-12
+            && min_h_short_thick > -1e-12
+            && d_gap > 0.1;
+        if !passes {
+            fg_all_pass = false;
+        }
+        let min_e_minus = -max_zm2.ln() / 2.0_f64.sqrt();
+        second_order_fg_rows.push(SecondOrderFgRpRow {
+            bare_mass_m0: m0,
+            min_x_plus_bz: min_xp,
+            max_x_minus_bz: max_xm,
+            min_z_minus_sq_t2a: min_zm2,
+            max_z_minus_sq_t2a: max_zm2,
+            max_z_plus_sq_t2a: max_zp2,
+            min_e_minus_heavy: min_e_minus,
+            min_eig_hankel_long_root_bz: min_h_long,
+            min_eig_hankel_long_root_thick_bz: min_h_long_thick,
+            min_eig_hankel_short_root_thick_bz: min_h_short_thick,
+            doubler_gap: d_gap,
+            passes_exact_24_hyperplane_os_positivity: passes,
+        });
+    }
+
     Pillar2ThickSliceGaugeFermionRP {
         gauge_check,
         fermion_scan_rows,
+        two_flavor_dw_dag_dw_rows,
+        second_order_fg_rows,
         optimal_rw_half_m0_0_kernel_min_eig: opt_k_min,
-        optimal_rw_half_m0_0_hankel_min_eig: opt_h_min,
         rw1_m0_01_kernel_min_eig: rw1_k_min,
-        rw1_m0_01_hankel_min_eig: rw1_h_min,
-        constructive_rp_window_count: window_count,
+        single_flavor_kernel_positive_count: kernel_pos_count,
+        single_flavor_hankel_positive_count: hankel_pos_count,
+        second_order_fg_all_pass_24_hyperplane_os: fg_all_pass,
     }
 }
 
@@ -849,9 +1156,9 @@ fn mat4_frob(t: &[[f64; 4]; 4]) -> f64 {
 fn mat4_traceless_frob(t: &[[f64; 4]; 4]) -> f64 {
     let tr4 = 0.25 * (t[0][0] + t[1][1] + t[2][2] + t[3][3]);
     let mut s = 0.0;
-    for i in 0..4 {
-        for j in 0..4 {
-            let v = t[i][j] - if i == j { tr4 } else { 0.0 };
+    for (i, row) in t.iter().enumerate() {
+        for (j, &val) in row.iter().enumerate() {
+            let v = val - if i == j { tr4 } else { 0.0 };
             s += v * v;
         }
     }
@@ -1289,8 +1596,8 @@ pub struct DiscreteSpin2Row {
     pub continuum_mass_sq_l2: f64,
     pub discrete_horosphere_mass_sq_l2: f64,
     pub discrete_decay_rate_r_minus: f64,
-    pub bvp_ir_over_uv_ratio_d22: f64,
-    pub analytic_ir_over_uv_bound_d22: f64,
+    pub bvp_ir_over_uv_ratio_d23: f64,
+    pub analytic_ir_over_uv_bound_d23: f64,
     pub min_dirichlet_operator_eig: f64,
     pub clears_astro_bound: bool,
 }
@@ -1408,8 +1715,8 @@ pub fn run_pillar4_discrete_ads5_spin2() -> Pillar4DiscreteAdS5Spin2Bulk {
             continuum_mass_sq_l2: m2_cont,
             discrete_horosphere_mass_sq_l2: m2_disc,
             discrete_decay_rate_r_minus: r_minus,
-            bvp_ir_over_uv_ratio_d22: ratio_bvp,
-            analytic_ir_over_uv_bound_d22: analytic_bound,
+            bvp_ir_over_uv_ratio_d23: ratio_bvp,
+            analytic_ir_over_uv_bound_d23: analytic_bound,
             min_dirichlet_operator_eig: min_eig,
             clears_astro_bound: ratio_bvp <= ASTRO_SPEED_BOUND * (1.0 + 1e-12),
         });
@@ -1486,23 +1793,23 @@ pub fn run_full_audit(smoke: bool) -> FullAuditEnvelope {
     let p5 = vec![
         ClosureRouteRow {
             route_id: "route_i_thick_slice_wf4_os".to_string(),
-            mechanism: "12-hyperplane thick-slice site-RP W(F_4) D_4 triangular gauge + r_W=1/2 Wilson fermion".to_string(),
-            residual_speed_splitting: "0 (all loops dim-4 & dim-6); O((E/M_Pl)^4) ~ 10^{-57} at TeV".to_string(),
+            mechanism: "24-hyperplane (12 long + 12 short) thick-slice site-RP W(F_4) D_4 triangular gauge + second-order Feynman-Gell-Mann / Kahler-Dirac operator (exact T_{2a} = diag(z_+^2, z_-^2) > 0; naive 1-hop first-order D_W obstructed)".to_string(),
+            residual_speed_splitting: "0 (all loops dim-4 & dim-6); O((E/M_Pl)^4) ~ 10^{-57} at 100 TeV".to_string(),
             astrophysical_margin: "> 42 orders of magnitude below 10^{-15}".to_string(),
-            constructive_status: "Closed on lattice (continuum interacting Wightman limit open)".to_string(),
+            constructive_status: "Closed on lattice for triangular gauge + second-order/scalar sector (non-perturbative interacting sigma.F and continuum Wightman limit open)".to_string(),
         },
         ClosureRouteRow {
             route_id: "route_ii_two_prime_hurwitz_lps".to_string(),
             mechanism: "Non-commuting two-prime Hurwitz (q_5, q_5') / 6-prime LPS Hecke averaging on Sym^2_0(R^4)".to_string(),
-            residual_speed_splitting: "(-1/15)^d across all 9 Sym^2_0 modes; < 10^{-15} at depth d = 13 (or O(1/sqrt(N)) on M x M grid)".to_string(),
+            residual_speed_splitting: "(-1/15)^d across all 9 Sym^2_0 modes; < 10^{-15} at d = 11 for physical QED (d = 13 universally)".to_string(),
             astrophysical_margin: "Clears 10^{-15} cleanly once 9-component averaging is active (single-prime R_i fails at 57.7% floor)".to_string(),
             constructive_status: "Closed at 1-loop 4D QED + exact SO(4) representation level".to_string(),
         },
         ClosureRouteRow {
             route_id: "route_iii_discrete_ads5_spin2".to_string(),
-            mechanism: "Non-perturbative discrete {3,4,3,4} horosphere Sturm-Liouville spin-2 bulk operator (m_2,disc^2 L^2 >= 38.943, continuum >= 1245/289)".to_string(),
-            residual_speed_splitting: "lambda^{-D gamma_LV} <= 7.04e-16 at D = 22, gamma_LV = 15/17 (1.42e-17 at gamma_LV = 1)".to_string(),
-            astrophysical_margin: "1.4x to 70x below 10^{-15} at D = 22 with exact discrete BF positivity".to_string(),
+            mechanism: "Non-perturbative discrete {3,4,3,4} horosphere Sturm-Liouville spin-2 bulk operator (m_2,disc^2 L^2 >= 40.846, continuum >= 1245/289)".to_string(),
+            residual_speed_splitting: "lambda^{-D gamma_LV} <= 2.91e-16 at D = 23, gamma_LV = 15/17 (2.47e-18 at gamma_LV = 1)".to_string(),
+            astrophysical_margin: "3.4x to 405x below 10^{-15} at D = 23 with exact discrete BF positivity".to_string(),
             constructive_status: "Closed non-perturbatively in bulk radial operator (4D dual gauge realization open)".to_string(),
         },
     ];
@@ -1550,12 +1857,6 @@ pub fn run_cli() {
     }
 }
 
-// Keep unused imports clean
-#[allow(dead_code)]
-fn _keep_imports() {
-    let _ = (BTreeSet::<usize>::new(), VecDeque::<usize>::new(), Matrix4x1::<f64>::zeros());
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1564,9 +1865,11 @@ mod tests {
     fn test_pillar1_simultaneous_12_hyperplane_thick_slice_locality() {
         let p1 = run_pillar1_thick_slice_locality();
         assert_eq!(p1.num_normals, 12);
+        assert_eq!(p1.num_short_root_normals, 12);
         assert_eq!(p1.num_links_per_site, 24);
         assert_eq!(p1.num_triangles_per_site, 96);
         assert!(p1.all_12_normals_match_histogram);
+        assert!(p1.all_12_short_roots_zero_crossing_links_and_triangles);
         assert_eq!(p1.total_link_parity_checks, 576);
         assert_eq!(p1.link_thick_slice_violations, 0);
         assert_eq!(p1.total_triangle_parity_checks, 2304);
@@ -1586,25 +1889,62 @@ mod tests {
         assert!(p2.gauge_check.su2_m_intra_min_singular_value_m0_0_rw05 > 1.5);
         assert!(p2.gauge_check.su2_m_intra_det_real_positive);
 
-        // Print exact scan summary in test stderr if needed via assertions
-        for row in &p2.fermion_scan_rows {
-            eprintln!(
-                "r_W={:.2} m0={:.2} | k_min={:+.6} | h_full={:+.6e} | h_even={:+.6e} | d_gap2={:.4} | pass={}",
-                row.r_wilson,
-                row.bare_mass_m0,
-                row.min_eig_kernel_bz,
-                row.min_eig_hankel_full_bz,
-                row.min_eig_hankel_thick_slice_bz,
-                row.doubler_gap_sq,
-                row.passes_all_rp_and_no_doubler
+        // Verify exact assertions on all 3 fermion/matter classes
+        assert!(p2.rw1_m0_01_kernel_min_eig < -0.1);
+        assert!(p2.optimal_rw_half_m0_0_kernel_min_eig > 0.01);
+        assert!(p2.single_flavor_kernel_positive_count >= 5);
+        assert_eq!(p2.single_flavor_hankel_positive_count, 0);
+        assert!(p2.second_order_fg_all_pass_24_hyperplane_os);
+        for row in &p2.second_order_fg_rows {
+            assert!(row.passes_exact_24_hyperplane_os_positivity);
+            assert!(row.min_x_plus_bz > 1.0);
+            assert!(row.max_x_minus_bz < -1.0);
+            assert!(row.min_z_minus_sq_t2a > 0.0 && row.max_z_minus_sq_t2a >= row.min_z_minus_sq_t2a);
+            assert!(row.min_e_minus_heavy > 2.15);
+            assert!(row.min_eig_hankel_long_root_bz > -1e-12);
+            assert!(row.min_eig_hankel_long_root_thick_bz > -1e-12);
+            assert!(row.min_eig_hankel_short_root_thick_bz > -1e-12);
+        }
+        // Verify exact Schur kernel formula at alpha = (0, 0, 0) on gamma_0 = -1:
+        // (gamma_0 K_+^{eff}(0))_{-1} = (1 - r_w)/2 - 16 (r_w - 1/2)^2 / (m0 + 9 r_w)
+        let gammas = euclidean_gammas();
+        let proj_minus = (Matrix4::<Complex<f64>>::identity() - gammas[0]) * Complex::new(0.5, 0.0);
+        for &(r_w, m0) in &[(1.0_f64, 0.1), (1.0, 0.5), (0.75, 0.1), (0.5, 0.1), (0.5, 0.0)] {
+            let (k_eff, _, h_err) = d4_fermion_effective_rp_kernel(r_w, m0, [0.0, 0.0, 0.0], &gammas);
+            assert!(h_err < 1e-12);
+            let num_minus = (proj_minus * k_eff).trace().re * 0.5;
+            let exact_minus =
+                0.5 * (1.0 - r_w) - 16.0 * (r_w - 0.5).powi(2) / (m0 + 9.0 * r_w);
+            assert!(
+                (num_minus - exact_minus).abs() < 1e-12,
+                "Schur alpha=0 mismatch at (r_W={r_w}, m0={m0}): num={num_minus}, exact={exact_minus}"
             );
         }
-
-        // Standard r_W = 1.0 fails RP (negative kernel eig)
-        assert!(p2.rw1_m0_01_kernel_min_eig < -0.1);
-        // Constructive r_W = 0.5 has strictly positive kernel even at m_0 = 0!
-        assert!(p2.optimal_rw_half_m0_0_kernel_min_eig > 0.01);
-        assert!(p2.constructive_rp_window_count >= 4);
+        // Verify exact Cauchy-residue H_{2,2} < 0 identity at alpha = (pi/2, pi/2, 0) across r_W != 1
+        for &(r_w, m0) in &[(0.0_f64, 0.2), (0.5, 0.1), (0.75, 0.3), (1.5, 0.2)] {
+            let a_val = m0 + 13.0 * r_w;
+            let disc = (a_val * a_val + 1.0 - r_w * r_w).sqrt();
+            let w_minus = (a_val - disc) / (r_w + 1.0);
+            let h22_exact = -(w_minus * w_minus) / disc;
+            assert!(h22_exact < 0.0);
+            let (_, he_num) = d4_fermion_os_hankel_min_eigs(
+                r_w,
+                m0,
+                [0.5 * PI, 0.5 * PI, 0.0],
+                512,
+                2,
+                &gammas,
+            );
+            assert!(
+                (he_num - h22_exact).abs() < 1e-12,
+                "Cauchy residue mismatch at r_W={r_w}: num={he_num}, exact={h22_exact}"
+            );
+        }
+        // Two-flavor D_W^dagger D_W still has negative full-layer Hankel eigenvalues across tested (r_W, m_0)
+        for row in &p2.two_flavor_dw_dag_dw_rows {
+            assert!(row.doubler_gap_sq > 0.5);
+            assert!(row.has_complex_pole_os_violation);
+        }
     }
 
     #[test]
@@ -1637,7 +1977,7 @@ mod tests {
             .unwrap();
         assert!(r_crit.clears_astro_bound);
         assert!(r_crit.min_dirichlet_operator_eig > 0.0);
-        assert!(r_crit.bvp_ir_over_uv_ratio_d22 <= r_crit.analytic_ir_over_uv_bound_d22 * 1.05);
+        assert!(r_crit.bvp_ir_over_uv_ratio_d23 <= r_crit.analytic_ir_over_uv_bound_d23 * 1.05);
 
         let r_sub = p4
             .spin2_rows

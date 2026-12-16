@@ -1,0 +1,204 @@
+\section{All-Coupling \texorpdfstring{$S^3$}{S3} Spectral Gap and Lifted Axial Dobrushin Bounds}\label{sec:dobrushin}
+
+While multi-volume simulations establish an $O(1)$ smooth crossover empirically, closing the strong-coupling side rigorously requires lifting the certified mass-gap threshold far above the conservative one-step Koteck{\'y}-Preiss polymer radius $\beta_{\mathrm{strong}}^{\mathrm{KP}}(D_4) \ge 0.009327$~\cite{OsterwalderSeiler1978,KoteckyPreiss1986}. Here we replace polymer sup-norm bounds by Dobrushin-Wasserstein contraction~\cite{Dobrushin1968,DobrushinShlosman1985,Simon1993} in one-dimensional axial gauge on $D_4$, powered by an exact all-coupling spectral gap theorem for von Mises-Fisher conditional measures on $S^3 \cong \SU(2)$.
+
+\subsection{An All-Coupling Barta-Poincar{\'e} Spectral Gap on \texorpdfstring{$S^3$}{S3}}
+
+For a single link $U_e \in \SU(2) \cong S^3 \subset \mathbb{R}^4$ with staple sum $S_e = \sum_{p \ni e} V_{p,e} \in \mathbb{R}^4$, the conditional Gibbs measure given all neighboring links is the four-dimensional von Mises-Fisher distribution
+\begin{equation}\label{eq:vmf-measure}
+\mathrm{d}\mu_{v}(u) = \frac{1}{Z(|v|)} \exp\!\bigl(\langle u, v \rangle\bigr)\,\mathrm{d}\mu_0(u),
+\qquad
+v = \beta S_e,
+\qquad
+\kappa = |v| \ge 0,
+\end{equation}
+where $\mathrm{d}\mu_0$ is normalized Haar measure on $S^3$ and $Z(\kappa) = 2 I_1(\kappa)/\kappa$. Rotating $v$ to $\kappa e_0$ aligns $u_0 = \cos\theta$ with the staple axis. The reversible diffusion generator for $\mu_\kappa$ is the weighted spherical Laplacian
+\begin{equation}\label{eq:weighted-lap}
+L_\kappa f = \Delta_{S^3} f + \kappa \nabla_{S^3} u_0 \cdot \nabla_{S^3} f.
+\end{equation}
+Standard Bakry-{\'E}mery Ricci curvature yields $\operatorname{Ric}_{\mu_\kappa} = (2 + \kappa u_0) g_{S^3}$, whose lower bound $2 - \kappa$ degenerates at $\kappa = 2$. Remarkably, an elementary superharmonic test function removes that restriction completely and proves that the spectral gap of $-L_\kappa$ never drops below the Haar value $\lambda_1(S^3, \mu_0) = 3$ at any real $\kappa$.
+
+\begin{theorem}[All-Coupling $S^3$ Barta-Poincar{\'e} Spectral Gap]\label{thm:barta-poincare}
+Let $\mu_\kappa$ be the von Mises-Fisher measure~\eqref{eq:vmf-measure} on $S^3$ for any $\kappa \in \mathbb{R}$.
+\begin{enumerate}
+  \item For the transverse ($\ell \ge 1$) sector, the strictly positive test function $\psi_1(u) = \sin\theta\,e^{-c \cos\theta}$ with $c = \kappa/5$ satisfies the exact pointwise identity on $(0, \pi)$:
+  \begin{equation}\label{eq:barta-transverse}
+  \frac{-L_{\kappa, 1} \psi_1}{\psi_1}
+  = 3 + (\kappa - 5 c) u_0 + c (\kappa - c)(1 - u_0^2)
+  = 3 + \frac{4}{25} \kappa^2 (1 - u_0^2) \ge 3.
+  \end{equation}
+  \item For the radial ($\ell = 0$) sector, differentiating $-L_{\kappa, 0} f = \lambda f$ yields the Sturm-Liouville operator $M_{\kappa, 0} = -L_{\kappa, 1} + \kappa u_0$ acting on $\phi = f'$. Choosing $c = 2\kappa/5$ gives the exact pointwise identity on $(0, \pi)$:
+  \begin{equation}\label{eq:barta-radial}
+  \frac{M_{\kappa, 0} \psi_0}{\psi_0}
+  = 3 + (2\kappa - 5 c) u_0 + c (\kappa - c)(1 - u_0^2)
+  = 3 + \frac{6}{25} \kappa^2 (1 - u_0^2) \ge 3.
+  \end{equation}
+  Consequently, $\lambda_1(S^3, \mu_\kappa) \ge 3$ holds for every $\kappa \in \mathbb{R}$, so every geodesic $1$-Lipschitz function $f$ obeys $\Var_\kappa(f) \le 1/3$.
+  \item Term-by-term Taylor comparison $2(k+1)! \le (k+2)!$ proves $I_2^{(N)}(\kappa) \le (\kappa/4) I_1^{(N)}(\kappa)$ for every truncation $N \ge 0$ and $\kappa \ge 0$. Hence both the transverse variance $\Var_\kappa(u_1) = I_2(\kappa)/(\kappa I_1(\kappa))$ and the longitudinal variance $\Var_\kappa(u_0) \le \tfrac{1}{3} \mathbb{E}_\kappa[1 - u_0^2] = \Var_\kappa(u_1)$ stay bounded by $1/4$ for all $\kappa \ge 0$.
+  \item For every unit vector $w \in \mathbb{R}^4$ and every chordal $1$-Lipschitz function $f$ on $S^3$, Cauchy-Schwarz yields
+  \begin{equation}\label{eq:w1-lip-const}
+  \bigl|\Cov_\kappa(f(u), \langle u, w \rangle)\bigr|
+  \le \sqrt{\Var_\kappa(f) \cdot \Var_\kappa(\langle u, w \rangle)}
+  \le \frac{1}{2\sqrt{3}} \in (0.2886, 0.2887).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+On the unit $3$-sphere, coordinate functions obey $\Delta_{S^3} u_i = -3 u_i$, $|\nabla u_i|^2 = 1 - u_i^2$, and $\nabla u_0 \cdot \nabla u_1 = -u_0 u_1$. Applying the product rule to $u_1 e^{-c u_0}$ gives
+\[
+\frac{-L_\kappa(u_1 e^{-c u_0})}{u_1 e^{-c u_0}}
+= 3 + (\kappa - 5c) u_0 + c(\kappa - c)(1 - u_0^2).
+\]
+Setting $c = \kappa/5$ annihilates the linear term and leaves $(4/25)\kappa^2(1 - u_0^2) \ge 0$, proving~\eqref{eq:barta-transverse}. Since $\ell(\ell + 1) \ge 2$ for all $\ell \ge 1$, every non-radial harmonic sector has spectral floor at least $3$ by Barta's inequality (writing any test function as $\psi_1 q$ integrates by parts with vanishing boundary terms $O(\sin^3\theta)$). For radial eigenfunctions $-L_{\kappa, 0} f = \lambda f$, integrating by parts yields $\lambda^2 \int f^2\,\mathrm{d}\mu_\kappa = \int (L_{\kappa, 0} f)^2\,\mathrm{d}\mu_\kappa = \int f' (M_{\kappa, 0} f')\,\mathrm{d}\mu_\kappa$, where $M_{\kappa, 0} = -L_{\kappa, 1} + \kappa u_0$. Setting $c = 2\kappa/5$ annihilates $(2\kappa - 5c)u_0$ and leaves $(6/25)\kappa^2(1 - u_0^2) \ge 0$, establishing $\lambda \ge 3$. Applying this Poincar{\'e} inequality to $f(u) = u_0$ immediately proves $\Var_\kappa(u_0) \le \tfrac{1}{3}\mathbb{E}_\kappa[1 - u_0^2] = \mathbb{E}_\kappa[u_1^2] = I_2(\kappa)/(\kappa I_1(\kappa)) \le 1/4$. Orthogonality $\Cov_\kappa(u_0, u_1) = 0$ (by reflection $u_1 \mapsto -u_1$) then forces $\Var_\kappa(\langle u, w \rangle) \le 1/4$ for every unit vector $w$, avoiding any directional $\sqrt{2}$ loss. Finally, chordal $1$-Lipschitz functions satisfy $|\nabla_{S^3} f| \le 1$, giving~\eqref{eq:w1-lip-const}. All algebraic identities, Taylor inequalities, and numerical brackets are verified in Lean~4.
+\end{proof}
+
+Because left and right multiplication in $\SU(2)$ act as exact Euclidean isometries of $\mathbb{R}^4$, varying a single neighbor link $U_{e'} \to U'_{e'}$ in one staple shifts $v = \beta S_e$ along a straight line in $\mathbb{R}^4$ of length $|\Delta v| = \beta |V' - V| = \beta d_{\mathrm{ch}}(U_{e'}, U'_{e'})$. Integrating~\eqref{eq:w1-lip-const} along $v(t) = v + t \Delta v$ over $t \in [0, 1]$ yields the unconditional single-link Dobrushin-Wasserstein interdependence bound
+\begin{equation}\label{eq:dob-single-link}
+C_{e, e'}^{W_1}(\beta)
+= \sup_{U, U' \text{ differ at } e'} \frac{W_1^{\mathrm{ch}}\bigl(\mu_e(\cdot \mid U), \mu_e(\cdot \mid U')\bigr)}{d_{\mathrm{ch}}(U_{e'}, U'_{e'})}
+\le \frac{\beta}{2\sqrt{3}}.
+\end{equation}
+This all-$\kappa$ analytical constant $1/(2\sqrt{3}) \approx 0.28868$ lies within $2\%$ of the exact geodesic Haar optimum $8/(9\pi) \approx 0.28294$, as audited by exact rational interval enclosures in Table~\ref{tab:vmf-table}.
+
+\begin{table}[t]
+\centering
+\caption{Exact rational interval-certified $S^3$ von Mises-Fisher variances and longitudinal geodesic Wasserstein-$1$ slopes across staple field strengths $\kappa \in [0, 5]$, confirming uniform dominance by $1/4$ and $1/(2\sqrt{3}) \approx 0.28868$.}
+\label{tab:vmf-table}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}cccccc}
+\toprule
+Field $\kappa$ & $\Var_\kappa(u_1)$ (exact enclosure) & $\Var_\kappa(u_0)$ (exact enclosure) & $W_1^{\mathrm{long}}(\kappa)$ & Barta Gap Floor & $1/(2\sqrt{3})$ Ceiling \\
+\midrule
+$0.00$ & $0.2500000000$ & $0.2500000000$ & $0.282942$ & $3.000$ & $0.288675$ \\
+$0.50$ & $0.2474358566$ & $0.2423863045$ & $0.275012$ & $3.000$ & $0.288675$ \\
+$1.00$ & $0.2401937239$ & $0.2217258034$ & $0.253464$ & $3.000$ & $0.288675$ \\
+$2.00$ & $0.2165637133$ & $0.1627094921$ & $0.191598$ & $3.000$ & $0.288675$ \\
+$3.00$ & $0.1893078831$ & $0.1095390792$ & $0.135149$ & $3.000$ & $0.288675$ \\
+$5.00$ & $0.1438681163$ & $0.0509447792$ & $0.070776$ & $3.000$ & $0.288675$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{One-Dimensional Axial-Gauge Dobrushin Contraction on \texorpdfstring{$D_4$}{D4}}
+
+Fixing one-dimensional axial gauge along a single root direction $r_0 = (1, 1, 0, 0)$ sets all axial links $U_{x, r_0} = I$ (the maximum spanning-forest density of $1$ fixed link per site in four dimensions). Exhaustive enumeration over all $24$ roots of $D_4$ partitions the $12$ positive link directions into $1$ fixed axial direction ($|r \cdot r_0| = 2$), $8$ oblique Type-A directions ($|r \cdot r_0| = 1$), and $3$ orthogonal Type-B directions ($r \cdot r_0 = 0$). Every Type-A link belongs to $2$ triangles containing a fixed axial edge (leaving $1$ free Type-A neighbor each) and $6$ non-axial triangles (contributing $1$ Type-A and $1$ Type-B neighbor each), for $(8, 6)$ free neighbors. Every Type-B link shares zero triangles with $r_0$, and all $16$ of its neighbors are Type-A. The resulting $2 \times 2$ axial interdependence matrix is
+\begin{equation}\label{eq:axial-matrix}
+M_{D_4} = \begin{pmatrix} 8 & 6 \\ 16 & 0 \end{pmatrix},
+\qquad
+\rho(M_{D_4}) = 4 + 4\sqrt{7} \approx 14.583005,
+\qquad
+v_{\mathrm{PF}} = \begin{pmatrix} 1 + \sqrt{7} \\ 4 \end{pmatrix}.
+\end{equation}
+Notice that pairing two oblique Type-A links closing a fixed-axial triangle does not move this linear threshold: solving the internal $2 \times 2$ coupling exactly multiplies external influences by $(1 - c^2)^{-1} (1 + c) = (1 - c)^{-1}$, yielding $\det(I - M_{\mathrm{pair}}(c)) = (1 - 8c - 96c^2)/(1 - c)$ with the identical positive root $c = 1/(4 + 4\sqrt{7})$. Lifting beyond~\eqref{eq:axial-matrix} therefore requires joint finite-block conditional integrals rather than linear elimination of single-link bounds. On $\mathbb{Z}^4$, fixing temporal links leaves $2$ temporal squares ($1$ spatial neighbor each) and $4$ spatial squares ($3$ spatial neighbors each), giving uniform axial degree $\rho(\mathbb{Z}^4) = 14$.
+
+\begin{theorem}[Lifted Axial-Gauge Dobrushin Thresholds]\label{thm:dobrushin-lift}
+Under the all-coupling Wasserstein-$1$ bound~\eqref{eq:dob-single-link} in one-dimensional axial gauge:
+\begin{enumerate}
+  \item The weighted Dobrushin contraction condition $\rho(M_{D_4}) \cdot \beta/(2\sqrt{3}) < 1$ certifies unique infinite-volume Gibbs measure and exponential decay of truncated correlations (mass gap) for all
+  \begin{equation}\label{eq:dob-d4-axial}
+  \beta_{D_4} < \beta_{D_4}^{\mathrm{Dob, axial}}
+  = \frac{2\sqrt{3}}{4 + 4\sqrt{7}}
+  \in (0.237543, 0.237544),
+  \end{equation}
+  lifting the rigorous one-step Koteck{\'y}-Preiss bound $\beta_{D_4}^{\mathrm{KP}} \ge 0.009327$ by $25.47\times$ and reaching matched continuum coupling $2 \beta_{D_4}^{\mathrm{Dob, axial}} > 0.47508$.
+  \item Comparing $D_4$ and $\mathbb{Z}^4$ ($\beta_{\mathbb{Z}^4}^{\mathrm{Dob, axial}} = \sqrt{3}/7 \approx 0.247436$) at matched bare continuum coupling $4/g_0^2 = 2\beta_{D_4} = \beta_{\mathbb{Z}^4}$ proves an exact geometric contraction advantage
+  \begin{equation}\label{eq:d4-z4-dob-ratio}
+  \frac{2 \beta_{D_4}^{\mathrm{Dob, axial}}}{\beta_{\mathbb{Z}^4}^{\mathrm{Dob, axial}}}
+  = \frac{28}{4 + 4\sqrt{7}}
+  = \frac{7}{1 + \sqrt{7}}
+  = \frac{7(\sqrt{7} - 1)}{6}
+  \approx 1.92004 > 1.92.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Direct check on $M_{D_4} v_{\mathrm{PF}}$ verifies $8(1 + \sqrt{7}) + 24 = (4 + 4\sqrt{7})(1 + \sqrt{7})$ and $16(1 + \sqrt{7}) = (4 + 4\sqrt{7}) \cdot 4$ with strictly positive entries, so $\rho(M_{D_4}) = 4 + 4\sqrt{7}$ by Perron-Frobenius. Multiplying~\eqref{eq:dob-single-link} by $\rho(M_{D_4})$ yields~\eqref{eq:dob-d4-axial}. Rational brackets on $\sqrt{3}$ and $\sqrt{7}$ certify the numerical lower bound, the $25\times$ ratio against $936/100000$, and the rationalized advantage~\eqref{eq:d4-z4-dob-ratio}. All steps are verified in Lean~4 and exact rational interval arithmetic.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Comparison of certified strong-coupling $D_4$ and $\mathbb{Z}^4$ mass-gap thresholds in bare lattice and matched continuum coupling units.}
+\label{tab:vmf-dobrushin}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccc}
+\toprule
+Method / Regime & $\beta_{D_4}^{\mathrm{cert}}$ & Matched $4/g_0^2$ & $\beta_{\mathbb{Z}^4}^{\mathrm{cert}}$ & $D_4 / \mathbb{Z}^4$ Ratio & Lift vs $1$-Step KP \\
+\midrule
+$1$-step Koteck{\'y}-Preiss (baseline) & $\ge 0.009327$ & $\ge 0.018654$ & $\le 0.011451$ & $> 1.629\times$ & $1.00\times$ \\
+$1$D axial Dobrushin-$W_1$ ($S^3$ gap) & $\ge 0.237543$ & $\ge 0.475087$ & $\le 0.247436$ & $1.920\times$   & $25.47\times$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \begin{scope}[xshift=0cm]
+    \draw[twZincRule, very thin] (0,0) rectangle (5.8,3.45);
+    \node[twZincInk, font=\footnotesize\bfseries] at (2.9, 3.16) {Certified Strong-Coupling Lift on $D_4$};
+    \draw[->, thick, twZincInk] (0.3, 0.82) -- (5.6, 0.82);
+    \foreach \lg/\lbl in {-2/$10^{-2}$, -1/$10^{-1}$, 0/$1$, 1/$10$, 1.6/$40$} {
+      \pgfmathsetmacro{\xx}{(\lg+2.5)*1.1556+0.3}
+      \draw[twZincInk] (\xx, 0.82) -- (\xx, 0.72) node[below] {\lbl};
+    }
+    \node[twZincInk] at (2.95, 0.16) {$\beta_{D_4}$ (log scale)};
+
+    \fill[twZinc!35] (0.3, 2.40) rectangle (0.84, 2.74);
+    \fill[twPink!15] (0.84, 2.40) rectangle (5.04, 2.74);
+    \fill[twBlue!30] (5.04, 2.40) rectangle (5.50, 2.74);
+    \draw[twZincInk, thin] (0.3, 2.40) rectangle (5.50, 2.74);
+    \node[twZincInk, anchor=west] at (0.36, 2.88) {Baseline $1$-step KP: $[0.0093, 40.0]$};
+    \node[twPink] at (2.94, 2.57) {Open window};
+
+    \fill[twEmerald!45] (0.3, 1.24) rectangle (2.47, 1.58);
+    \fill[twPink!15] (2.47, 1.24) rectangle (5.04, 1.58);
+    \fill[twBlue!30] (5.04, 1.24) rectangle (5.50, 1.58);
+    \draw[twZincInk, thin] (0.3, 1.24) rectangle (5.50, 1.58);
+    \node[twEmerald!75!black, anchor=west] at (0.36, 1.72) {$1$D Axial Dobrushin: $[0.2375, 40.0]$};
+    \node[twEmerald!60!black, font=\scriptsize\bfseries] at (1.38, 1.41) {Certified gap};
+    \node[twPink] at (3.75, 1.41) {Open};
+
+    \draw[->, twEmerald, very thick] (0.84, 2.18) -- (2.47, 2.18);
+    \node[twEmerald!75!black, font=\scriptsize\bfseries, anchor=west] at (2.56, 2.18) {$25.47\times$ lift};
+    \node[twZincInk, font=\footnotesize\bfseries] at (2.9, -0.58) {(a) Strong-Coupling Window Compression};
+  \end{scope}
+
+  \begin{scope}[xshift=7.3cm]
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.1, ystep=0.69] (5.5,3.45);
+    \draw[->, thick, twZincInk] (0,0) -- (5.8,0) node[right] {$\kappa$};
+    \draw[->, thick, twZincInk] (0,0) -- (0,3.70) node[above] {Slope / Var};
+    \foreach \k in {0, 1, 2, 3, 4, 5} {
+      \pgfmathsetmacro{\xx}{1.1*\k}
+      \draw[twZincInk] (\xx,0) -- (\xx,-0.08) node[below] {\k};
+    }
+    \foreach \v/\lbl in {0/0.00, 0.10/0.10, 0.20/0.20, 0.25/0.25, 0.30/0.30} {
+      \pgfmathsetmacro{\yy}{9.857*\v}
+      \draw[twZincInk] (0,\yy) -- (-0.08,\yy) node[left] {\lbl};
+    }
+    \draw[twPink, dashed, very thick] (0, 2.845) -- (5.5, 2.845);
+    \node[twPink, anchor=south east] at (5.45, 2.88) {$1/(2\sqrt{3}) = 0.2887$};
+    \draw[twZinc, dotted, thick] (0, 2.464) -- (5.5, 2.464);
+    \draw[twViolet, very thick]
+      (0, 2.789) -- (0.275, 2.769) -- (0.55, 2.711) -- (1.1, 2.498) --
+      (2.2, 1.889) -- (3.3, 1.332) -- (5.5, 0.698);
+    \draw[twBlue, thick]
+      (0, 2.464) -- (0.55, 2.439) -- (1.1, 2.368) -- (2.2, 2.135) --
+      (3.3, 1.866) -- (5.5, 1.418);
+    \draw[twEmerald, thick]
+      (0, 2.464) -- (0.55, 2.389) -- (1.1, 2.186) -- (2.2, 1.604) --
+      (3.3, 1.080) -- (5.5, 0.502);
+
+    \node[twBlue, anchor=south west] at (3.25, 1.90) {$\Var_\kappa(u_1)$};
+    \node[twViolet, anchor=south west] at (4.20, 1.09) {$W_1^{\mathrm{long}}(\kappa)$};
+    \node[twEmerald, anchor=north east] at (4.45, 0.88) {$\Var_\kappa(u_0)$};
+
+    \node[twZincInk, font=\footnotesize\bfseries] at (2.75, -0.58) {(b) $S^3$ vMF Variances and $W_1$ Bound};
+  \end{scope}
+\end{tikzpicture}
+\caption{Lifted strong-coupling Dobrushin certification. (a) Combining the all-coupling $S^3$ Barta-Poincar{\'e} spectral gap $\lambda_1 \ge 3$ with one-dimensional axial-gauge contraction lifts the rigorous $D_4$ threshold by $25.47\times$ from $0.009327$ to $0.237543$ (matched continuum $0.475087$), while leaving the intermediate crossover window $[0.2375, 40.0]$ honestly delineated. (b) Exact rational interval-certified transverse and longitudinal variances decay monotonically below $1/4$, keeping the $W_1$ coupling slope strictly below $1/(2\sqrt{3})$ across all staple fields $\kappa$.}
+\label{fig:dobrushin}
+\end{figure}
+
+The significance of Theorems~\ref{thm:barta-poincare} and~\ref{thm:dobrushin-lift} reaches beyond numerical tightening: the $S^3$ Barta-Poincar{\'e} bound $\lambda_1(S^3, \mu_\kappa) \ge 3$ is completely independent of $\kappa$, avoiding the Bakry-{\'E}mery breakdown at $\kappa = 2$, and directly certifies exponential decay across a $25.47\times$ wider strong-coupling basin on $D_4$ with a near-$2\times$ continuum-matched edge over $\mathbb{Z}^4$.

@@ -1,0 +1,173 @@
+\section{Constructive \texorpdfstring{$W(F_4)$}{W(F4)} Gauge-Fermion Reflection Positivity}
+\label{sec:gauge-fermion-rp}
+
+Theorem~\ref{thm:thick-slice-locality} immediately settles the pure gauge sector and exposes a sharp dichotomy in the matter sector between naive single-hop first-order Wilson-Dirac fermions and second-order Feynman-Gell-Mann / K\"{a}hler-Dirac fermions.
+
+\subsection{Pure Triangular \texorpdfstring{$D_4$}{D4} Wilson Gauge Action}
+
+Consider the pure triangular $D_4$ Wilson gauge action (with zero rhombic plaquettes) for any compact gauge group $G \subset \Un(N_c)$,
+\begin{equation}
+  S_G^{\triangle}[U] = \beta \sum_{\Delta \in \mathcal{T}(D_4)} \left(1 - \frac{1}{N_c}\,\mathrm{Re}\Tr U_\Delta\right),
+  \label{eq:tri-wilson-action}
+\end{equation}
+where $\mathcal{T}(D_4)$ is the $W(F_4)$-invariant set of elementary triangular plaquettes on $D_4$. Along every short-root hyperplane $s_b \cdot x = 0$, Theorem~\ref{thm:thick-slice-locality}(5) ensures that zero triangles cross the plane, so $S_G^{\triangle} = S_+ + \Theta_{s_b}(S_+)$ with $S_0 = 0$. Along every long-root hyperplane $h_a = 0$, Theorem~\ref{thm:thick-slice-locality}(3) ensures that the crossing links $(u, \Theta_0^{(a)}(u))$ form a disjoint matching between $h_a = -1$ and $h_a = +1$, and every crossing triangle has vertices $\{u, w, v\}$ with $v = \Theta_0^{(a)}(u)$ and $w = \Theta_0^{(a)}(w)$. Fixing the tree gauge $U_{u\to v} = \mathbf{1}$ on this disjoint matching yields
+\begin{equation}
+  \mathrm{Re}\Tr U_\Delta
+  = \mathrm{Re}\Tr\!\left(U_{w\to v}\,\mathbf{1}\,U_{u\to w}\right)
+  = \mathrm{Re}\Tr\!\left(U_{w\to v}\,U_{w\to u}^\dagger\right)
+  = \sum_{i,j=1}^{N_c} (U_{w\to v})_{ij}\,\Theta_0^{(a)}\!\big((U_{w\to v})_{ij}\big),
+  \label{eq:gauge-factorization}
+\end{equation}
+a positive sum of reflection-paired squares verified numerically to $1.11 \times 10^{-16}$ across $64$ deterministic $\SU(2)$ plaquettes. Consequently, $S_G^{\triangle}[U]$ is simultaneously $W(F_4)$-invariant and Osterwalder-Seiler reflection positive across all $24$ reflection hyperplanes of $W(F_4)$ for every $\beta > 0$ \cite{OsterwalderSeiler1978,Luscher1977}.
+
+\subsection{Exact Obstruction for Single-Hop First-Order \texorpdfstring{$D_4$}{D4} Wilson-Dirac Fermions}
+
+Now consider the $W(F_4)$-symmetric nearest-neighbor first-order Wilson-Dirac operator on $D_4$,
+\begin{equation}
+  D_W[U]\psi(x) = m_0 \psi(x) + \frac{1}{2} \sum_{r \in \Phi(D_4)} \left[ r_W \big(\psi(x) - U_{x,x+r}\psi(x+r)\big) - (\gamma \cdot \hat{r}) U_{x,x+r}\psi(x+r) \right],
+  \label{eq:d4-wilson-dirac}
+\end{equation}
+where $\hat{r} = r / \sqrt{2}$ and $\{\gamma_\mu, \gamma_\nu\} = 2 \delta_{\mu\nu} I_4$. Because $W(F_4)$ acts transitively on all $24$ roots, a single Wilson parameter $r_W$ governs every link, in contrast to hypercubic Wilson fermions where reflection positivity holds on $\mathbb{Z}^4$ for $r_W = 1$ \cite{MenottiPelissetto1987}. Passing to the canonical orthonormal frame along any long-root normal $r_a$ with transverse momentum $\alpha = (\alpha_1, \alpha_2, \alpha_3) \in (-\pi/2, \pi/2]^3$ and normal Bloch angle $\theta_0 \in (-\pi, \pi]$, the $24$ roots split into $2$ pure-normal roots ($\Delta h = \pm 2$), $6$ intra-layer cubic roots ($\Delta h = 0$), and $16$ diagonal roots ($\Delta h = \pm 1$). Defining $c_j = \cos\alpha_j$, $s_j = \sin\alpha_j$, $C(\alpha) = 8 c_1 c_2 c_3$, and $W_\perp(\alpha) = 2(s_1^2 + s_2^2 + s_3^2)$, the free symbol takes the form
+\begin{equation}
+  D_W(\theta_0, \alpha) = M(\theta_0, \alpha) + i\gamma_0 K_0(\theta_0, \alpha) + i\sum_{j=1}^3 \gamma_j K_j(\theta_0, \alpha),
+  \label{eq:d4-dw-decomp}
+\end{equation}
+with components
+\begin{align}
+  M(\theta_0, \alpha) &= m_0 + r_W \big[(1 - \cos 2\theta_0) + W_\perp(\alpha) + 8 - C(\alpha)\cos\theta_0\big], \nonumber \\
+  K_0(\theta_0, \alpha) &= \sin 2\theta_0 + \tfrac{1}{2} C(\alpha) \sin\theta_0, \qquad
+  K_j(\theta_0, \alpha) = \sin 2\alpha_j + 4 s_j \Big(\!\prod_{k\neq j} c_k\!\Big)\cos\theta_0.
+  \label{eq:d4-dw-symbol}
+\end{align}
+Integrating out the reflection-plane fermions on $h_a = 0$ yields an invertible three-dimensional intra-layer operator $M_{\mathrm{intra}}[U]$ whose determinant factorizes via the commuting chiral-time operator $\gamma_5 \gamma_0$ as $\det M_{\mathrm{intra}}[U] = |\det M_+^{\mathrm{3D}}[U]|^2 > 0$ (verified numerically on a $2^3$ $\SU(2)$ slice at $r_W = 1/2, m_0 = 0$ with minimum singular value $5.2400$ and strictly positive real determinant). The effective cross-plane Hermitian reflection-positivity kernel between $h_a = -1$ and $h_a = +1$ is
+\begin{equation}
+  \gamma_0 K_+^{\mathrm{eff}}(\alpha) = \gamma_0 \left( K_+ + L_+(\alpha)\,M_{\mathrm{intra}}(\alpha)^{-1}\,L_+(\alpha) \right),
+  \label{eq:schur-kernel}
+\end{equation}
+with $K_+ = \tfrac{1}{2}(r_W + \gamma_0)$. An exact Brillouin-zone audit reveals a sharp two-level phenomenon. At $\alpha = 0$ on the $\gamma_0 = -1$ eigenspace,
+\begin{equation}
+  \big(\gamma_0 K_+^{\mathrm{eff}}(0)\big)_{-1} = \frac{1 - r_W}{2} - \frac{16 (r_W - 1/2)^2}{m_0 + 9 r_W}.
+  \label{eq:schur-minus-zero}
+\end{equation}
+At standard $r_W = 1$, expression~\eqref{eq:schur-minus-zero} equals $-4 / (m_0 + 9) < 0$ for every $m_0 > 0$, so even the single-plane Schur kernel fails reflection positivity. At $r_W = 1/2$, expression~\eqref{eq:schur-minus-zero} rises to $+1/4 > 0$, and at the Brillouin-zone edge $\alpha = (\pi/2, 0, 0)$ the $\gamma_0 = +1$ eigenvalue equals $\tfrac{3}{4} - 4 / (m_0 + 11/2) \ge 1/44 \approx +0.022727 > 0$ even at zero bare mass $m_0 = 0$. However, evaluating the exact multi-slice OS Hankel matrix $H_{h,h'}(\alpha) = \gamma_0 G_W(h+h', \alpha)$ reveals an unconditional obstruction across all $r_W \ge 0$. At the transverse point $\alpha_* = (\pi/2, \pi/2, 0)$, we have $C(\alpha_*) = 0$, $W_\perp(\alpha_*) = 4$, and $K_1 = K_2 = K_3 = 0$ identically, so $D_W$ reduces in $\phi = 2\theta_0$ with $A = m_0 + 13 r_W > r_W$ to $(A - r_W \cos\phi) + i\gamma_0 \sin\phi$. Setting $w = e^{i\phi}$ on the $\gamma_0 = -1$ subspace gives
+\begin{equation}
+  \big(\gamma_0 D_W(\phi, \alpha_*)^{-1}\big)_{-1}
+  = \frac{2}{r_W + 1}\,\frac{w}{(w - w_+)(w - w_-)}, \qquad
+  w_\pm = \frac{A \pm \sqrt{A^2 + 1 - r_W^2}}{r_W + 1},
+  \label{eq:dw-cauchy-poles}
+\end{equation}
+with $w_+ w_- = -(1 - r_W)/(1 + r_W)$ and $|w_-| < 1 < w_+$. For every $r_W \ge 0$ with $r_W \ne 1$, the inner pole $w_- \ne 0$ sits strictly inside the unit circle with negative residue, forcing the thick-slice diagonal Hankel entry $H_{2,2}^{\gamma_0 = -1} = \big(\gamma_0 G_W(4, \alpha_*)\big)_{-1}$ to be strictly negative:
+\begin{equation}
+  H_{2,2}^{\gamma_0 = -1}(r_W, m_0)
+  = \frac{2}{(r_W + 1)(w_- - w_+)}\,w_-^2
+  = -\frac{w_-^2}{\sqrt{A^2 + 1 - r_W^2}} < 0.
+  \label{eq:dw-h22-neg}
+\end{equation}
+Paired with the $r_W = 1$ Schur failure~\eqref{eq:schur-minus-zero}, no single-hop $W(F_4)$-invariant parameter $r_W \ge 0$ admits multi-slice reflection positivity on $D_4$.
+
+Two-flavor pairing $D_W^\dagger D_W$ eliminates the Monte Carlo sign problem ($\det(D_W^\dagger D_W) \ge 0$), and at $r_W = 1/2$ its two-layer thick-slice Hankel submatrix $H_{2n, 2n'}$ vanishes to machine precision ($-2.88 \times 10^{-18}$ across $m_0 \in [0.1, 1.0]$) because the purely imaginary poles $z \approx \pm i\rho$ square to real numbers $z^2 = -\rho^2$. Yet its full-layer Hankel matrix $H_{h,h'}$ remains negative ($-7.85 \times 10^{-4}$ at $r_W = 0.5, m_0 = 0.1$) and at $r_W = 1.0$ even the thick-slice Hankel submatrix is negative ($-1.06 \times 10^{-5}$).
+
+\subsection{Constructive Resolution via Second-Order Feynman-Gell-Mann / K\"{a}hler-Dirac Action}
+
+To obtain exact, unconditional $24$-hyperplane OS positivity with full $W(F_4)$ symmetry and zero doublers in the kinetic sector, we turn to the second-order Feynman-Gell-Mann / K\"{a}hler-Dirac formulation \cite{FeynmanGellMann1958,Morgan1995,ChalmersSiegel1999}, where the continuum fermion determinant satisfies $\det_{4\times 4}(\not\!D + m) = \det_{2\times 2}(-D^2 + \tfrac{1}{2}\sigma_+ \cdot F + m^2)$ (and $\det(-D^2 + \tfrac{1}{2}\sigma\cdot F + m^2)$ for $N_f = 2$). On $D_4$, the $W(F_4)$-symmetric gauge-covariant Laplacian kinetic operator is
+\begin{equation}
+  K_{\mathrm{FG}}[U]\psi(x) = m_0^2 \psi(x) + \frac{1}{2}\sum_{r \in \Phi(D_4)} \big(\psi(x) - U_{x,x+r}\psi(x+r)\big),
+  \label{eq:kfg-def}
+\end{equation}
+which in the interacting spin-$1/2$ theory is supplemented at $O(g)$ by the self-reflected triangular spin-magnetic clover $\tfrac{1}{4}\sum_{\Delta \ni x} \sigma_{\mu\nu} F^{\mu\nu}_\Delta(U)$ (whose non-perturbative OS positivity at finite coupling remains an explicit open boundary in Section~\ref{sec:closure-scope}). Along any of the $12$ long-root normals $r_a$, the free dispersion polynomial in $x = \cos\theta_0$ is
+\begin{equation}
+  K_{\mathrm{FG}}(x; m_0, W_\perp, C) = -2 x^2 - C(\alpha) x + \big(m_0^2 + 10 + W_\perp(\alpha)\big).
+  \label{eq:kfg-poly}
+\end{equation}
+Along any of the $12$ short-root normals $s_b$ with transverse coordinates $c_j = \cos p_j \in [-1, 1]$, the free dispersion is linear in $\cos p_0$: $K_{\mathrm{FG}}^{\mathrm{short}}(p_0, \mathbf{p}) = A_s(\mathbf{p}) - B_s(\mathbf{p})\cos p_0$ with $A_s = m_0^2 + 12 - 2(c_1 c_2 + c_1 c_3 + c_2 c_3)$ and $B_s = 2(c_1 + c_2 + c_3)$.
+
+\begin{theorem}[$W(F_4)$ Fermion RP Obstruction and Second-Order Positivity]
+\label{thm:fermion-rp}
+On the four-dimensional $D_4$ root lattice, for every bare mass $m_0 > 0$:
+\begin{enumerate}
+  \item \textbf{Unconditional Single-Hop $D_W$ Obstruction.} For every $r_W \ge 0$, single-flavor $D_W(r_W, m_0)$ violates reflection positivity: at $r_W = 1$, the single-plane Schur kernel satisfies $(\gamma_0 K_+^{\mathrm{eff}}(0))_{-1} = -4/(m_0 + 9) < 0$, while for every $r_W \ge 0$ with $r_W \ne 1$, the exact poles~\eqref{eq:dw-cauchy-poles} at $\alpha_* = (\pi/2, \pi/2, 0)$ satisfy $|w_-| < 1 < w_+$, $w_- \ne 0$, and $H_{2,2}^{\gamma_0=-1}(r_W, m_0) < 0$ in~\eqref{eq:dw-h22-neg} (even though at $r_W = 1/2$ the single-plane Schur kernel is strictly positive across the Brillouin zone, $\ge 1/44$).
+  \item \textbf{Long-Root Positivity of $K_{\mathrm{FG}}$.} For the free and covariant-Laplacian operator $K_{\mathrm{FG}}$ in~\eqref{eq:kfg-poly} at every transverse point ($W_\perp \ge 0$, $|C| \le 8$), the two roots
+  \begin{equation}
+    x_\pm = \frac{-C \pm \sqrt{C^2 + 8(m_0^2 + 10 + W_\perp)}}{4}
+    \label{eq:kfg-roots}
+  \end{equation}
+  are strictly real and satisfy $x_- < -1 < 1 < x_+$. The induced transfer poles $z_+ = x_+ - \sqrt{x_+^2 - 1} \in (0,1)$ and $z_- = x_- + \sqrt{x_-^2 - 1} \in (-1,0)$ yield strictly positive two-layer thick-slice eigenvalues $0 < z_-^2 < z_+^2 < 1$ and positive residues $c_\pm = \big[2(x_+ - x_-)\sqrt{x_\pm^2 - 1}\big]^{-1} > 0$, making the exact multi-slice OS Hankel form
+  \begin{equation}
+    \sum_{a,b=1}^{L} v_a v_b\,G_{\mathrm{FG}}(a+b, \alpha)
+    = c_+ \left(\sum_{a=1}^{L} v_a z_+^a\right)^2 + c_- \left(\sum_{a=1}^{L} v_a z_-^a\right)^2 \ge 0
+    \label{eq:fg-hankel-psd}
+  \end{equation}
+  positive semi-definite for every $L \ge 1$ and $v \in \mathbb{R}^L$ across all $12$ long-root hyperplanes.
+  \item \textbf{Short-Root Positivity of $K_{\mathrm{FG}}$.} Across all $12$ short-root hyperplanes and every $c_1, c_2, c_3 \in [-1, 1]$, $|B_s| < A_s$, the single transfer pole $z_0 = B_s / (A_s + \sqrt{A_s^2 - B_s^2})$ satisfies $0 \le z_0^2 < 1$ (with $T_{2a} = z_0^2 \ge 0$, strictly positive wherever $c_1 + c_2 + c_3 \ne 0$), and the rank-1 thick-slice Hankel form $\sum_{a,b=1}^L v_a v_b\,c_s z_0^{2(a+b)}$ is positive semi-definite.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For Part~(1), direct substitution at $r_W = 1$ gives~\eqref{eq:schur-minus-zero} $= -4/(m_0 + 9) < 0$. For $r_W \ge 0, r_W \ne 1$, setting $A = m_0 + 13 r_W > r_W$ gives $(A^2 + 1 - r_W^2) - (r_W + 1 - A)^2 = 2(r_W + 1)(A - r_W) > 0$, proving $w_+ > 1$. Since $w_+ w_- = -(1 - r_W)/(1 + r_W)$ has magnitude $\le 1$ and is nonzero for $r_W \ne 1$, dividing by $w_+ > 1$ yields $0 < |w_-| < 1 < w_+$ and $w_- - w_+ < 0$, proving~\eqref{eq:dw-h22-neg}. For Part~(2), $(4 \pm C)^2 \le C^2 + 80 < C^2 + 8(m_0^2 + 10 + W_\perp)$ gives $x_- < -1 < 1 < x_+$, hence $0 < z_\pm^2 < 1$, and the partial-fraction decomposition
+\begin{equation}
+  \frac{1}{K_{\mathrm{FG}}(\cos\theta_0)}
+  = \frac{1}{2(x_+ - x_-)}\left(\frac{1}{x_+ - \cos\theta_0} + \frac{1}{\cos\theta_0 - x_-}\right)
+  \label{eq:kfg-partial-frac}
+\end{equation}
+has Fourier coefficients $G_{\mathrm{FG}}(h) = c_+ z_+^{|h|} + c_- z_-^{|h|}$, proving~\eqref{eq:fg-hankel-psd}. For Part~(3), writing $u_j = 1 - c_j \in [0, 2]$ gives $A_s - B_s = m_0^2 + 2\sum_j u_j + \sum_{i\neq j} u_i(2 - u_j) \ge m_0^2 > 0$, and $v_j = 1 + c_j \in [0, 2]$ symmetrically gives $A_s + B_s \ge m_0^2 > 0$, proving $|B_s| < A_s$, $|z_0| < 1$, and rank-1 Hankel positivity $c_s(\sum_a v_a z_0^{2a})^2 \ge 0$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Exact 3D Brillouin-zone reflection-positivity audit on 4D $D_4$ comparing naive single-flavor Wilson-Dirac $D_W$, two-flavor $D_W^\dagger D_W$, and the free second-order Feynman-Gell-Mann kinetic operator $K_{\mathrm{FG}}$. For $K_{\mathrm{FG}}$, $\lambda_{\min}(H_{\mathrm{full}})$ and $\lambda_{\min}(H_{2n})$ report the long-root Hankel minima (short-root thick-slice minima are similarly $-2.54 \times 10^{-16}$ to $-5.19 \times 10^{-20}$). Tiny negative values $O(10^{-16}\text{--}10^{-20})$ are IEEE-754 floating-point roundoff on zero eigenvalues of an exact rank-2 PSD matrix.}
+\label{tab:fermion-rp}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\toprule
+Operator & $(r_W, m_0)$ & $\lambda_{\min}(\gamma_0 K_+^{\mathrm{eff}})$ & $\lambda_{\min}(H_{\mathrm{full}})$ & $\lambda_{\min}(H_{2n})$ & Doubler gap & 24-Plane OS \\
+\midrule
+$D_W$ (naive 1F) & $(0.00, 0.10)$ & $-39.5000$ & $-2.163$ & $-2.050$ & $0.010$ & No (doublers) \\
+$D_W$ (naive 1F) & $(0.50, 0.00)$ & $+0.0227$ & $-0.862$ & $-0.435$ & $2.688$ & No (Hankel) \\
+$D_W$ (naive 1F) & $(0.50, 1.00)$ & $+0.1346$ & $-8.28 \times 10^{-4}$ & $-7.25 \times 10^{-4}$ & $4.145$ & No (Hankel) \\
+$D_W$ (naive 1F) & $(0.60, 0.10)$ & $+0.1709$ & $-0.283$ & $-0.145$ & $2.776$ & No (Hankel) \\
+$D_W$ (naive 1F) & $(1.00, 0.10)$ & $-0.4396$ & $-0.288$ & $-0.145$ & $2.946$ & No (Kernel+H) \\
+$D_W^\dagger D_W$ (2F) & $(0.50, 0.50)$ & N/A & $-5.29 \times 10^{-4}$ & $-2.23 \times 10^{-18}$ & $3.167$ & Thick-slice only \\
+$D_W^\dagger D_W$ (2F) & $(1.00, 0.50)$ & N/A & $-2.10 \times 10^{-4}$ & $-8.82 \times 10^{-6}$ & $3.551$ & No (complex pole) \\
+\midrule
+$K_{\mathrm{FG}}$ (2nd order) & $(-, 0.10)$ & N/A & $-7.54 \times 10^{-16}$ & $-2.89 \times 10^{-16}$ & $0.417$ & \textbf{Yes (exact)} \\
+$K_{\mathrm{FG}}$ (2nd order) & $(-, 0.50)$ & N/A & $-3.17 \times 10^{-17}$ & $-4.81 \times 10^{-18}$ & $0.657$ & \textbf{Yes (exact)} \\
+$K_{\mathrm{FG}}$ (2nd order) & $(-, 1.00)$ & N/A & $-7.08 \times 10^{-18}$ & $-2.07 \times 10^{-19}$ & $1.407$ & \textbf{Yes (exact)} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Two-Layer Transfer Eigenvalues of \texorpdfstring{$K_{\mathrm{FG}}$}{K\_FG} Across the Brillouin Zone}
+
+To confirm that the second-order operator $K_{\mathrm{FG}}$ decouples its heavy alternating-sign branch cleanly in the continuum limit while retaining a strictly positive two-layer transfer matrix everywhere in the Brillouin zone, Table~\ref{tab:kfg-spectrum} reports the exact extremal roots $x_+(\alpha)$, $x_-(\alpha)$ and thick-slice transfer eigenvalues $z_+(\alpha)^2, z_-(\alpha)^2 \in (0, 1)$ across bare masses $m_0 \in [0.10, 2.00]$. Even at the smallest mass $m_0 = 0.10$, the heavy negative-root branch satisfies $z_-^2 \le 0.04551$ across the entire Brillouin zone (attained at $\alpha = (\pi/2, 0, 0)$), corresponding to a cutoff-scale excitation energy $E_- = -\ln(z_-^2)/\sqrt{2} \ge 2.18\,a^{-1}$, whereas the physical branch $z_+^2 = 0.9216$ tracks the continuum relativistic dispersion $E_+ = -\ln(z_+^2)/\sqrt{2} \to \sqrt{m_0^2 + p_\perp^2}$ smoothly with zero doubler modes across the entire four-dimensional Brillouin zone.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact Brillouin-zone extrema of the real roots $x_\pm$, heavy and physical thick-slice transfer eigenvalues $z_\pm^2 \in (0,1)$, and minimum heavy-branch energy $E_-^{\min}$ for the $W(F_4)$-symmetric second-order operator $K_{\mathrm{FG}}$.}
+\label{tab:kfg-spectrum}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}ccccccc@{}}
+\toprule
+$m_0$ & $\min x_+$ & $\max x_-$ & $\min z_-^2$ & $\max z_-^2$ & $\max z_+^2$ & $E_-^{\min}\,a$ \\
+\midrule
+$0.10$ & $1.000833$ & $-2.450510$ & $0.010202$ & $0.045507$ & $0.921605$ & $2.1849$ \\
+$0.25$ & $1.005204$ & $-2.455860$ & $0.010183$ & $0.045290$ & $0.815505$ & $2.1883$ \\
+$0.50$ & $1.020761$ & $-2.474874$ & $0.010119$ & $0.044533$ & $0.665749$ & $2.2002$ \\
+$1.00$ & $1.082207$ & $-2.549510$ & $0.009871$ & $0.041739$ & $0.446862$ & $2.2460$ \\
+$2.00$ & $1.316625$ & $-2.828427$ & $0.009004$ & $0.033370$ & $0.211764$ & $2.4042$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{theorem}[Thick-Slice OS Hamiltonian and $W(F_4)$ Dim-8 Protection]
+\label{thm:os-hamiltonian-wf4}
+For any $W(F_4)$-symmetric Euclidean gauge-matter theory on $D_4$ satisfying thick-slice OS positivity with transfer eigenvalue $\lambda \in (0, 1]$ on $T_{2a}$:
+\begin{enumerate}
+  \item The reconstructed thick-slice Hamiltonian energy $E(\lambda) = -(\ln\lambda)/\sqrt{2}$ is nonnegative ($E(\lambda) > 0$ for $\lambda < 1$) and obeys $\exp(-\sqrt{2}\,E(\lambda)) = \lambda$.
+  \item Full $W(F_4)$ invariance forces $\Sym^2_0(\mathbb{R}^4)^{W(F_4)} = \{0\}$ and $\Sym^4_0(\mathbb{R}^4)^{W(F_4)} = \{0\}$ identically at every loop order, eliminating all dimension-4 and dimension-6 Lorentz-violating counterterms.
+  \item The leading permitted lattice anisotropy is dimension-8 $O(p^6 a^4)$, suppressed for every $E / M_{\mathrm{Pl}} \le 10^{-14}$ (up to $122\,\mathrm{TeV}$) by $(E / M_{\mathrm{Pl}})^4 \le 10^{-56} < 10^{-15}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part (1) follows from $\ln\lambda \le 0$ for $\lambda \in (0,1]$ and $\exp(\ln\lambda) = \lambda$. Parts (2) and (3) follow from $W(F_4)$ Schur's lemma and the spherical $5$-design property of the $24$-cell root system \cite{DelsarteGoethalsSeidel1977}, which annihilate all traceless symmetric rank-2 and rank-4 counterterms across all loop orders and leave $(10^{-14})^4 = 10^{-56}$ as the leading dim-8 ceiling.
+\end{proof}

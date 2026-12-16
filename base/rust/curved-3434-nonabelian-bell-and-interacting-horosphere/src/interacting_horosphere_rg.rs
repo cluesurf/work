@@ -185,81 +185,234 @@ fn integrate_ball<F: Fn([f64; 3]) -> f64>(
     total * inv_8pi3
 }
 
-/// Exact star-shaped Brillouin-zone boundary radius `R_BZ(û)` along unit direction `û`:
-/// - `ℤ^3` cube `[-\pi/a, \pi/a]^3`: `R_BZ = (π/a) / max(|u_x|, |u_y|, |u_z|)`.
-/// - `D_3` truncated octahedron (exact Voronoi cell of BCC reciprocal lattice `D_3^*`, volume `4(π/a)^3`):
-///   `R_BZ = (π/a) min(1 / max(|u_x|, |u_y|, |u_z|), (3/2) / (|u_x| + |u_y| + |u_z|))`.
-fn bz_boundary_radius(is_d3: bool, a: f64, u: [f64; 3]) -> f64 {
-    let ax = u[0].abs();
-    let ay = u[1].abs();
-    let az = u[2].abs();
-    let m_inf = ax.max(ay).max(az).max(1e-30);
-    let r_cube = (PI / a) / m_inf;
-    if is_d3 {
-        let l1 = (ax + ay + az).max(1e-30);
-        let r_oct = (1.5 * PI / a) / l1;
-        r_cube.min(r_oct)
-    } else {
-        r_cube
+/// Exact `O_h`-symmetric smooth full-Brillouin-zone quadrature rule decomposing `BZ(a)` into:
+/// 1. The smooth inscribed sphere `|k| <= R_in` (`R_in = π/a` for `ℤ^3`, `R_in = (√3/2)(π/a)` for `D_3`),
+///    using linear IR + log UV radial GL quadrature and high-order smooth spherical `(cos θ, φ)` quadrature
+///    (exact sphere volume to `1e-15`, zero polyhedral edges, zero directional quadrature floor);
+/// 2. Exact `O_h`-symmetric smooth flat-face pyramids from `r = R_in` to `r = R_BZ(û)` over:
+///    - 6 square faces of `[-π/a, π/a]^3` (each split into 2×2 smooth sub-squares) for `ℤ^3`;
+///    - 6 diamond square faces + 48 congruent equilateral triangles tiling the 8 regular hexagonal faces
+///      of the truncated octahedron for `D_3` (zero polyhedral ridge crossings, 100% `O_h`-symmetric!).
+///
+/// Exploits exact inversion parity `f(-q) = f(q)` of every tadpole and centered bubble integrand.
+struct SmoothBzRule {
+    gl_r_ir: (Vec<f64>, Vec<f64>),
+    gl_r_uv: (Vec<f64>, Vec<f64>),
+    gl_r_cap: (Vec<f64>, Vec<f64>),
+    gl_hemi_cos_t: (Vec<f64>, Vec<f64>),
+    n_phi: usize,
+    gl_sq_uv: (Vec<f64>, Vec<f64>),
+    gl_tri_uv: (Vec<f64>, Vec<f64>),
+}
+
+impl SmoothBzRule {
+    fn new(
+        n_r_ir: usize,
+        n_r_uv: usize,
+        n_r_cap: usize,
+        n_hemi_cos_t: usize,
+        n_phi: usize,
+        n_sq_uv: usize,
+        n_tri_uv: usize,
+    ) -> Self {
+        Self {
+            gl_r_ir: gauss_legendre(n_r_ir),
+            gl_r_uv: gauss_legendre(n_r_uv),
+            gl_r_cap: gauss_legendre(n_r_cap),
+            gl_hemi_cos_t: gauss_legendre(n_hemi_cos_t),
+            n_phi,
+            gl_sq_uv: gauss_legendre(n_sq_uv),
+            gl_tri_uv: gauss_legendre(n_tri_uv),
+        }
     }
 }
 
-/// High-precision full-Brillouin-zone integration over `BZ(a)` using exact star-shaped
-/// spherical-radial-log quadrature (`r ∈ [0, R_split]` linear GL + `r ∈ [R_split, R_BZ(û)]`
-/// logarithmic `s = ln r` GL)! Resolves both the IR mass peak `|k| ~ m` and the UV BZ boundary
-/// `|k| ~ π/a` uniformly across arbitrary horosphere depths `D = 0..8` (`a_D` down to `10^{-7}`)!
+/// Maps local `(a_val, b_val)` onto the `face_idx ∈ 0..3` positive coordinate face (`+x, +y, +z`).
+#[inline]
+fn positive_cube_face_point(face_idx: usize, axis_val: f64, a_val: f64, b_val: f64) -> [f64; 3] {
+    match face_idx {
+        0 => [axis_val, a_val, b_val],
+        1 => [a_val, axis_val, b_val],
+        _ => [a_val, b_val, axis_val],
+    }
+}
+
+/// High-precision `O_h`-symmetric smooth full-Brillouin-zone integration over `BZ(a)` for any
+/// inversion-even integrand `f(-q) = f(q)` with ZERO polyhedral ridge crossings!
 fn integrate_full_bz<F: Fn([f64; 3]) -> f64>(
     is_d3: bool,
     a: f64,
     r_split: f64,
-    gl_r_in: &(Vec<f64>, Vec<f64>),
-    gl_r_out: &(Vec<f64>, Vec<f64>),
-    gl_c: &(Vec<f64>, Vec<f64>),
-    n_phi: usize,
+    rule: &SmoothBzRule,
     f: F,
 ) -> f64 {
     let inv_8pi3 = 1.0 / (8.0 * PI * PI * PI);
-    let dphi = 2.0 * PI / (n_phi as f64);
-    let mut cos_phi = Vec::with_capacity(n_phi);
-    let mut sin_phi = Vec::with_capacity(n_phi);
-    for j in 0..n_phi {
+    let pi_over_a = PI / a;
+    let r_in = if is_d3 {
+        0.5 * 3.0f64.sqrt() * pi_over_a
+    } else {
+        pi_over_a
+    };
+    let r0 = r_split.min(0.5 * r_in);
+    let half_r0 = 0.5 * r0;
+    let s_min = r0.ln();
+    let s_max = r_in.ln();
+    let half_ds = 0.5 * (s_max - s_min);
+    let mid_s = 0.5 * (s_max + s_min);
+
+    let mut half_total = 0.0;
+
+    // 1. Smooth inscribed sphere |k| <= r_in via upper hemisphere cos(θ) ∈ [0, 1] × φ ∈ [0, 2π)
+    let dphi = 2.0 * PI / (rule.n_phi as f64);
+    let mut cos_phi = Vec::with_capacity(rule.n_phi);
+    let mut sin_phi = Vec::with_capacity(rule.n_phi);
+    for j in 0..rule.n_phi {
         let phi = ((j as f64) + 0.5) * dphi;
         cos_phi.push(phi.cos());
         sin_phi.push(phi.sin());
     }
-
-    let mut total = 0.0;
-    for (&cos_t, &wt) in gl_c.0.iter().zip(gl_c.1.iter()) {
+    for (&xt, &wt_raw) in rule.gl_hemi_cos_t.0.iter().zip(rule.gl_hemi_cos_t.1.iter()) {
+        let cos_t = 0.5 * (xt + 1.0);
+        let wt = 0.5 * wt_raw;
         let sin_t = (1.0 - cos_t * cos_t).max(0.0).sqrt();
-        for j in 0..n_phi {
-            let u = [sin_t * cos_phi[j], sin_t * sin_phi[j], cos_t];
-            let r_max = bz_boundary_radius(is_d3, a, u);
-            let r0 = r_split.min(0.5 * r_max);
+        let mut phi_acc = 0.0;
+        for j in 0..rule.n_phi {
+            let u_hat = [sin_t * cos_phi[j], sin_t * sin_phi[j], cos_t];
             let mut rad_sum = 0.0;
-
-            // Inner segment r ∈ [0, r0]
-            let half_r0 = 0.5 * r0;
-            for (&xr, &wr) in gl_r_in.0.iter().zip(gl_r_in.1.iter()) {
+            for (&xr, &wr) in rule.gl_r_ir.0.iter().zip(rule.gl_r_ir.1.iter()) {
                 let r = half_r0 * (xr + 1.0);
-                let k = [r * u[0], r * u[1], r * u[2]];
-                rad_sum += (half_r0 * wr * r * r) * f(k);
+                rad_sum += (half_r0 * wr * r * r) * f([r * u_hat[0], r * u_hat[1], r * u_hat[2]]);
             }
-
-            // Outer log-radial segment s = ln(r) ∈ [ln(r0), ln(r_max)] => r^2 dr = r^3 ds
-            let s_min = r0.ln();
-            let s_max = r_max.ln();
-            let half_ds = 0.5 * (s_max - s_min);
-            let mid_s = 0.5 * (s_max + s_min);
-            for (&xs, &ws) in gl_r_out.0.iter().zip(gl_r_out.1.iter()) {
+            for (&xs, &ws) in rule.gl_r_uv.0.iter().zip(rule.gl_r_uv.1.iter()) {
                 let r = (mid_s + half_ds * xs).exp();
-                let k = [r * u[0], r * u[1], r * u[2]];
-                rad_sum += (half_ds * ws * r * r * r) * f(k);
+                rad_sum += (half_ds * ws * r * r * r) * f([r * u_hat[0], r * u_hat[1], r * u_hat[2]]);
             }
+            phi_acc += rad_sum;
+        }
+        half_total += wt * dphi * phi_acc;
+    }
 
-            total += wt * dphi * rad_sum;
+    // 2. Smooth outer flat-face pyramids r ∈ [r_in, |q|] (sum positive half and double by f(-q) = f(q))
+    if !is_d3 {
+        // Z^3: 3 positive square faces (+x, +y, +z), each split into 2×2 smooth sub-squares [0,1]^2 signs
+        for &su in &[-1.0f64, 1.0] {
+            for &sv in &[-1.0f64, 1.0] {
+                for (&xu, &wu_raw) in rule.gl_sq_uv.0.iter().zip(rule.gl_sq_uv.1.iter()) {
+                    let u = su * 0.5 * (xu + 1.0);
+                    let wu = 0.5 * wu_raw;
+                    for (&xv, &wv_raw) in rule.gl_sq_uv.0.iter().zip(rule.gl_sq_uv.1.iter()) {
+                        let v = sv * 0.5 * (xv + 1.0);
+                        let wv = 0.5 * wv_raw;
+                        let r2 = 1.0 + u * u + v * v;
+                        let r_unit = r2.sqrt();
+                        let inv_r = r_unit.recip();
+                        let d_omega = wu * wv * inv_r * inv_r * inv_r;
+                        let r_max = pi_over_a * r_unit;
+                        let half_dr = 0.5 * (r_max - r_in);
+                        let mid_r = 0.5 * (r_max + r_in);
+                        let mut face_sum = 0.0;
+                        for face_idx in 0..3 {
+                            let p = positive_cube_face_point(face_idx, 1.0, u, v);
+                            let u_hat = [p[0] * inv_r, p[1] * inv_r, p[2] * inv_r];
+                            let mut rad_sum = 0.0;
+                            for (&xr, &wr) in rule.gl_r_cap.0.iter().zip(rule.gl_r_cap.1.iter()) {
+                                let r = mid_r + half_dr * xr;
+                                rad_sum += (half_dr * wr * r * r)
+                                    * f([r * u_hat[0], r * u_hat[1], r * u_hat[2]]);
+                            }
+                            face_sum += rad_sum;
+                        }
+                        half_total += d_omega * face_sum;
+                    }
+                }
+            }
+        }
+    } else {
+        // D_3 Part A: 3 positive diamond square faces (+x, +y, +z): k_axis = π/a, |k_a| + |k_b| <= π/(2a)
+        let quarter_pi_a = 0.25 * pi_over_a;
+        let sq_da_fac = 0.125 * pi_over_a * pi_over_a;
+        for (&s, &ws) in rule.gl_sq_uv.0.iter().zip(rule.gl_sq_uv.1.iter()) {
+            for (&t, &wt) in rule.gl_sq_uv.0.iter().zip(rule.gl_sq_uv.1.iter()) {
+                let ka = quarter_pi_a * (s + t);
+                let kb = quarter_pi_a * (s - t);
+                let r_max = (pi_over_a * pi_over_a + ka * ka + kb * kb).sqrt();
+                let inv_r = r_max.recip();
+                let d_omega = (pi_over_a * inv_r * inv_r * inv_r) * (sq_da_fac * ws * wt);
+                let half_dr = 0.5 * (r_max - r_in);
+                let mid_r = 0.5 * (r_max + r_in);
+                let mut face_sum = 0.0;
+                for face_idx in 0..3 {
+                    let q = positive_cube_face_point(face_idx, pi_over_a, ka, kb);
+                    let u_hat = [q[0] * inv_r, q[1] * inv_r, q[2] * inv_r];
+                    let mut rad_sum = 0.0;
+                    for (&xr, &wr) in rule.gl_r_cap.0.iter().zip(rule.gl_r_cap.1.iter()) {
+                        let r = mid_r + half_dr * xr;
+                        rad_sum +=
+                            (half_dr * wr * r * r) * f([r * u_hat[0], r * u_hat[1], r * u_hat[2]]);
+                    }
+                    face_sum += rad_sum;
+                }
+                half_total += d_omega * face_sum;
+            }
+        }
+
+        // D_3 Part B: 4 upper regular hexagonal faces (sz = +1, sx, sy ∈ {±1}), each tiled into 6
+        // congruent equilateral triangles around its center c = (±1, ±1, +1) * π/(2a).
+        let c0 = 0.5 * pi_over_a;
+        let hex_verts: [[f64; 3]; 6] = [
+            [pi_over_a, c0, 0.0],
+            [c0, pi_over_a, 0.0],
+            [0.0, pi_over_a, c0],
+            [0.0, c0, pi_over_a],
+            [c0, 0.0, pi_over_a],
+            [pi_over_a, 0.0, c0],
+        ];
+        let tri_cross_norm = 0.25 * 3.0f64.sqrt() * pi_over_a * pi_over_a;
+        for tri_idx in 0..6 {
+            let v1 = hex_verts[tri_idx];
+            let v2 = hex_verts[(tri_idx + 1) % 6];
+            let e1 = [v1[0] - c0, v1[1] - c0, v1[2] - c0];
+            let e2 = [v2[0] - c0, v2[1] - c0, v2[2] - c0];
+            for (&xu, &wu) in rule.gl_tri_uv.0.iter().zip(rule.gl_tri_uv.1.iter()) {
+                let u = 0.5 * (xu + 1.0);
+                let du = 0.5 * wu;
+                for (&xv, &wv) in rule.gl_tri_uv.0.iter().zip(rule.gl_tri_uv.1.iter()) {
+                    let v = 0.5 * (xv + 1.0);
+                    let dv = 0.5 * wv;
+                    let w1 = u * (1.0 - v);
+                    let w2 = u * v;
+                    let q0 = [
+                        c0 + w1 * e1[0] + w2 * e2[0],
+                        c0 + w1 * e1[1] + w2 * e2[1],
+                        c0 + w1 * e1[2] + w2 * e2[2],
+                    ];
+                    let r_max = (q0[0] * q0[0] + q0[1] * q0[1] + q0[2] * q0[2]).sqrt();
+                    let inv_r = r_max.recip();
+                    let d_area = u * tri_cross_norm * du * dv;
+                    let d_omega = (r_in * inv_r * inv_r * inv_r) * d_area;
+                    let half_dr = 0.5 * (r_max - r_in);
+                    let mid_r = 0.5 * (r_max + r_in);
+                    let u0 = [q0[0] * inv_r, q0[1] * inv_r, q0[2] * inv_r];
+                    let mut oct_sum = 0.0;
+                    for sx in [-1.0, 1.0] {
+                        for sy in [-1.0, 1.0] {
+                            let u_hat = [sx * u0[0], sy * u0[1], u0[2]];
+                            let mut rad_sum = 0.0;
+                            for (&xr, &wr) in rule.gl_r_cap.0.iter().zip(rule.gl_r_cap.1.iter()) {
+                                let r = mid_r + half_dr * xr;
+                                rad_sum += (half_dr * wr * r * r)
+                                    * f([r * u_hat[0], r * u_hat[1], r * u_hat[2]]);
+                            }
+                            oct_sum += rad_sum;
+                        }
+                    }
+                    half_total += d_omega * oct_sum;
+                }
+            }
         }
     }
-    total * inv_8pi3
+
+    (2.0 * half_total) * inv_8pi3
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -324,7 +477,10 @@ pub struct InteractingHorosphereAudit {
     pub continuum_bubble_sub_exact: f64,
     pub continuum_bubble_ball_ref: f64,
     pub ball_quadrature_check_err: f64,
+    pub full_bz_volume_check_err: f64,
     pub full_bz_quadrature_check_err: f64,
+    pub full_bz_aniso_d1_refinement_rel_err: f64,
+    pub full_bz_aniso_d2_refinement_rel_err: f64,
     pub all_ball_d3_18_within_lean_bound: bool,
     pub all_ball_d3_18_imp_within_lean_bound: bool,
     pub ball_rows: Vec<BallDepthRow>,
@@ -405,10 +561,9 @@ pub fn run_interacting_horosphere_audit() -> InteractingHorosphereAudit {
         let t_18 = (tadpole_ball_fn(Stencil::D3_18, a_d) - cont_tad_ball).abs();
         let t_imp = (tadpole_ball_fn(Stencil::D3_18Imp, a_d) - cont_tad_ball).abs();
 
-        // Integrated Lean pointwise tadpole bounds:
-        // |Δ_tad| <= |M^2 - m^2| * |L - K| * (m^{-4} M^{-2} + m^{-2} M^{-4})
-        let tad_fac = (big_m_sq - m_sq)
-            * (1.0 / (m_sq * m_sq * big_m_sq) + 1.0 / (m_sq * big_m_sq * big_m_sq));
+        // Integrated Lean Theorem 5 pointwise tadpole bounds literally:
+        // |Δ_tad| <= (Λ^4 / 9) (m^{-4} + M^{-4}) a_D^2  and  (2 Λ^6 / 81) (m^{-4} + M^{-4}) a_D^4
+        let tad_fac = 1.0 / (m_sq * m_sq) + 1.0 / (big_m_sq * big_m_sq);
         let tad_bound_18 = ball_vol_norm * tad_fac * (lambda_cut.powi(4) / 9.0) * a_d * a_d;
         let tad_bound_imp =
             ball_vol_norm * tad_fac * (2.0 * lambda_cut.powi(6) / 81.0) * a_d.powi(4);
@@ -478,85 +633,85 @@ pub fn run_interacting_horosphere_audit() -> InteractingHorosphereAudit {
         });
     }
 
-    // Full Brillouin-Zone 1-loop φ⁴ audit across D = 0..=5 (spacing 0.25 down to ~3.7e-5!)
-    let gl_r_in = gauss_legendre(16);
-    let gl_r_out = gauss_legendre(24);
-    let gl_c_bz = gauss_legendre(22);
-    let n_phi_bz = 24usize;
+    // Exact O_h-symmetric smooth full-BZ quadrature (inscribed sphere + exact flat-face pyramids)
+    // Primary rule and refined cross-check rule: ZERO polyhedral ridge crossings!
+    let bz_rule = SmoothBzRule::new(28, 44, 10, 18, 36, 12, 12);
+    let bz_rule_ref = SmoothBzRule::new(36, 56, 14, 24, 44, 16, 16);
 
-    let gl_r_out_chk = gauss_legendre(32);
-    let gl_c_bz_chk = gauss_legendre(28);
-    let n_phi_bz_chk = 32usize;
+    // Exact BZ volume self-check at a = 1: Vol(Z^3)/(2π)^3 = 1, Vol(D_3)/(2π)^3 = 1/2
+    let vol_z3_err = (integrate_full_bz(false, 1.0, 1.5, &bz_rule, |_| 1.0) - 1.0).abs();
+    let vol_d3_err = (integrate_full_bz(true, 1.0, 1.5, &bz_rule, |_| 1.0) - 0.5).abs();
+    let full_bz_volume_check_err = vol_z3_err.max(vol_d3_err);
 
-    // Self-check full-BZ quadrature accuracy at D = 2 (a ≈ 0.00736) by comparing 22x24 vs 28x32 rules
+    // Self-check full-BZ quadrature accuracy at D = 2 (a ≈ 0.00736) comparing primary vs refined smooth rule
     let a_chk = a_0 * lam.powi(-2);
-    let chk_1 = integrate_full_bz(true, a_chk, 2.0, &gl_r_in, &gl_r_out, &gl_c_bz, n_phi_bz, |k| {
+    let chk_1 = integrate_full_bz(true, a_chk, 2.0, &bz_rule, |k| {
         let l = eval_laplacian(Stencil::D3_18, k, a_chk);
         1.0 / (l + m_sq) - 1.0 / (l + big_m_sq)
     });
-    let chk_2 = integrate_full_bz(
-        true,
-        a_chk,
-        2.0,
-        &gl_r_in,
-        &gl_r_out_chk,
-        &gl_c_bz_chk,
-        n_phi_bz_chk,
-        |k| {
-            let l = eval_laplacian(Stencil::D3_18, k, a_chk);
-            1.0 / (l + m_sq) - 1.0 / (l + big_m_sq)
-        },
-    );
+    let chk_2 = integrate_full_bz(true, a_chk, 2.0, &bz_rule_ref, |k| {
+        let l = eval_laplacian(Stencil::D3_18, k, a_chk);
+        1.0 / (l + m_sq) - 1.0 / (l + big_m_sq)
+    });
     let full_bz_quadrature_check_err = (chk_1 - chk_2).abs();
+
+    let eval_bz_bubble = |is_d3: bool, st: Stencil, a_val: f64, p: [f64; 3], rule: &SmoothBzRule| -> f64 {
+        let half_p = [0.5 * p[0], 0.5 * p[1], 0.5 * p[2]];
+        integrate_full_bz(is_d3, a_val, 2.0, rule, |q| {
+            let km = [q[0] - half_p[0], q[1] - half_p[1], q[2] - half_p[2]];
+            let kp = [q[0] + half_p[0], q[1] + half_p[1], q[2] + half_p[2]];
+            1.0 / ((eval_laplacian(st, km, a_val) + m_sq) * (eval_laplacian(st, kp, a_val) + m_sq))
+        })
+    };
+
+    // Direct quadrature-refinement convergence check on D_3-18 full-BZ bubble anisotropy at D = 1 and D = 2
+    let a_d1 = a_0 * lam.powi(-1);
+    let aniso_d1_ref = (eval_bz_bubble(true, Stencil::D3_18, a_d1, p_100, &bz_rule_ref)
+        - eval_bz_bubble(true, Stencil::D3_18, a_d1, p_111, &bz_rule_ref))
+    .abs();
+    let aniso_d2_ref = (eval_bz_bubble(true, Stencil::D3_18, a_chk, p_100, &bz_rule_ref)
+        - eval_bz_bubble(true, Stencil::D3_18, a_chk, p_111, &bz_rule_ref))
+    .abs();
 
     let mut full_bz_rows = Vec::new();
     for depth in 0..=5usize {
         let a_d = a_0 * lam.powi(-(depth as i32));
-        let tad_z3 = integrate_full_bz(false, a_d, 2.0, &gl_r_in, &gl_r_out, &gl_c_bz, n_phi_bz, |k| {
+        let tad_z3 = integrate_full_bz(false, a_d, 2.0, &bz_rule, |k| {
             let l = eval_laplacian(Stencil::Z3, k, a_d);
             1.0 / (l + m_sq) - 1.0 / (l + big_m_sq)
         });
-        let tad_12 = integrate_full_bz(true, a_d, 2.0, &gl_r_in, &gl_r_out, &gl_c_bz, n_phi_bz, |k| {
+        let tad_12 = integrate_full_bz(true, a_d, 2.0, &bz_rule, |k| {
             let l = eval_laplacian(Stencil::D3_12, k, a_d);
             1.0 / (l + m_sq) - 1.0 / (l + big_m_sq)
         });
-        let tad_18 = integrate_full_bz(true, a_d, 2.0, &gl_r_in, &gl_r_out, &gl_c_bz, n_phi_bz, |k| {
+        let tad_18 = integrate_full_bz(true, a_d, 2.0, &bz_rule, |k| {
             let l = eval_laplacian(Stencil::D3_18, k, a_d);
             1.0 / (l + m_sq) - 1.0 / (l + big_m_sq)
         });
 
-        let tad2_z3 = integrate_full_bz(false, a_d, 2.0, &gl_r_in, &gl_r_out, &gl_c_bz, n_phi_bz, |k| {
+        let tad2_z3 = integrate_full_bz(false, a_d, 2.0, &bz_rule, |k| {
             let l = eval_laplacian(Stencil::Z3, k, a_d);
             1.0 / (l + m_sq) - c1 / (l + big_m_sq) - c2 / (l + m2_sq)
         });
-        let tad2_18 = integrate_full_bz(true, a_d, 2.0, &gl_r_in, &gl_r_out, &gl_c_bz, n_phi_bz, |k| {
+        let tad2_18 = integrate_full_bz(true, a_d, 2.0, &bz_rule, |k| {
             let l = eval_laplacian(Stencil::D3_18, k, a_d);
             1.0 / (l + m_sq) - c1 / (l + big_m_sq) - c2 / (l + m2_sq)
         });
 
-        // Full-BZ 4-point bubble integrated with shift k -> q - p/2 (exact BZ periodicity!)
-        let full_bz_bubble = |is_d3: bool, st: Stencil, p: [f64; 3]| -> f64 {
-            let half_p = [0.5 * p[0], 0.5 * p[1], 0.5 * p[2]];
-            integrate_full_bz(is_d3, a_d, 2.0, &gl_r_in, &gl_r_out, &gl_c_bz, n_phi_bz, |q| {
-                let km = [q[0] - half_p[0], q[1] - half_p[1], q[2] - half_p[2]];
-                let kp = [q[0] + half_p[0], q[1] + half_p[1], q[2] + half_p[2]];
-                1.0 / ((eval_laplacian(st, km, a_d) + m_sq) * (eval_laplacian(st, kp, a_d) + m_sq))
-            })
-        };
-        let b_z3_0 = full_bz_bubble(false, Stencil::Z3, [0.0; 3]);
-        let b_z3_100 = full_bz_bubble(false, Stencil::Z3, p_100);
-        let b_z3_111 = full_bz_bubble(false, Stencil::Z3, p_111);
+        let b_z3_0 = eval_bz_bubble(false, Stencil::Z3, a_d, [0.0; 3], &bz_rule);
+        let b_z3_100 = eval_bz_bubble(false, Stencil::Z3, a_d, p_100, &bz_rule);
+        let b_z3_111 = eval_bz_bubble(false, Stencil::Z3, a_d, p_111, &bz_rule);
 
-        let b_18_0 = full_bz_bubble(true, Stencil::D3_18, [0.0; 3]);
-        let b_18_100 = full_bz_bubble(true, Stencil::D3_18, p_100);
-        let b_18_111 = full_bz_bubble(true, Stencil::D3_18, p_111);
+        let b_18_0 = eval_bz_bubble(true, Stencil::D3_18, a_d, [0.0; 3], &bz_rule);
+        let b_18_100 = eval_bz_bubble(true, Stencil::D3_18, a_d, p_100, &bz_rule);
+        let b_18_111 = eval_bz_bubble(true, Stencil::D3_18, a_d, p_111, &bz_rule);
 
         let aniso_z3 = (b_z3_100 - b_z3_111).abs();
         let aniso_18 = (b_18_100 - b_18_111).abs();
         let gain = if aniso_18 > 1e-15 {
             aniso_z3 / aniso_18
         } else {
-            1e15
+            f64::INFINITY
         };
 
         // 1-loop renormalized coupling in 3D φ⁴: g_R(p) = g_0 - (3/2) g_0^2 B_D(p; m)
@@ -583,6 +738,11 @@ pub fn run_interacting_horosphere_audit() -> InteractingHorosphereAudit {
         });
     }
 
+    let full_bz_aniso_d1_refinement_rel_err =
+        (full_bz_rows[1].bubble_full_bz_aniso_d3_18 - aniso_d1_ref).abs() / aniso_d1_ref.max(1e-30);
+    let full_bz_aniso_d2_refinement_rel_err =
+        (full_bz_rows[2].bubble_full_bz_aniso_d3_18 - aniso_d2_ref).abs() / aniso_d2_ref.max(1e-30);
+
     InteractingHorosphereAudit {
         lambda_3434: lam,
         a_0,
@@ -599,7 +759,10 @@ pub fn run_interacting_horosphere_audit() -> InteractingHorosphereAudit {
         continuum_bubble_sub_exact: cont_bub_sub,
         continuum_bubble_ball_ref: cont_bub_ball_100,
         ball_quadrature_check_err,
+        full_bz_volume_check_err,
         full_bz_quadrature_check_err,
+        full_bz_aniso_d1_refinement_rel_err,
+        full_bz_aniso_d2_refinement_rel_err,
         all_ball_d3_18_within_lean_bound: all_d3_18_ok,
         all_ball_d3_18_imp_within_lean_bound: all_d3_18_imp_ok,
         ball_rows,

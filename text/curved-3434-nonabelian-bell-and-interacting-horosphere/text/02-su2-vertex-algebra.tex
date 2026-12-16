@@ -1,0 +1,137 @@
+\section{Non-Abelian \texorpdfstring{$\SU(2)$}{SU(2)} Gauge-Matter Vertex Algebra and Local Gauss Law}
+\label{sec:vertex}
+
+A faithful non-Abelian discrete-time gauge automaton must couple dynamical fundamental matter doublets to finite-dimensional quantum links while preserving all three local color charges at every vertex identically at finite step size $\Delta t$. On each vertex $v$ of an oriented simplicial two-complex $(V, E, P)$, we place a four-state staggered fundamental $\SU(2)$ fermion doublet with basis $\{|0\rangle, |\uparrow\rangle, |\downarrow\rangle, |\uparrow\downarrow\rangle\}$. The creation and annihilation operators $\psi_{v,i}^\dagger, \psi_{v,j}$ ($i, j \in \{0, 1\}$) satisfy canonical anticommutation relations
+\begin{equation}
+  \{\psi_{v,i}, \psi_{v,j}^\dagger\} = \delta_{ij} I_4, \qquad \{\psi_{v,i}, \psi_{v,j}\} = 0,
+  \label{eq:matter-car}
+\end{equation}
+and define the local non-Abelian matter color generators and fermion number operator
+\begin{equation}
+  Q_v^a = \sum_{i,j=0}^{1} \psi_{v,i}^\dagger T_{ij}^a \psi_{v,j}, \qquad T^a = \frac{1}{2} \sigma^a, \qquad N_v = \diag(0, 1, 1, 2).
+  \label{eq:matter-q}
+\end{equation}
+Crucially, because the fundamental representation of $\SU(2)$ is pseudoreal, both the empty site $|0\rangle$ and the doubly occupied state $|\uparrow\downarrow\rangle = \psi_{v,0}^\dagger \psi_{v,1}^\dagger |0\rangle$ are exact $\SU(2)$ color singlets ($Q_v^a |0\rangle = Q_v^a |\uparrow\downarrow\rangle = 0$). On an even staggered site ($s_v = 0$), $|0\rangle$ is the local vacuum, $\{|\uparrow\rangle, |\downarrow\rangle\}$ is a dynamical quark doublet of mass $m$, and $|\uparrow\downarrow\rangle$ is a color-singlet diquark baryon of mass $2m$. On an odd staggered site ($s_v = 1$), $|\uparrow\downarrow\rangle$ is the filled color-singlet Dirac sea vacuum, $\{|\uparrow\rangle, |\downarrow\rangle\}$ is a dynamical antiquark doublet of mass $m$, and $|0\rangle$ is a color-singlet antibaryon of mass $2m$.
+
+On each directed link $e = (u \to v)$, we place the minimal five-state $\SO(5)$ $\SU(2)$ quantum-link representation \cite{BrowerChandrasekharanWiese1999} spanned by the color-singlet state $|0\rangle$ ($j = 0$) and four fundamental-endpoint rishon states $\{|\uparrow_L \uparrow_R\rangle, |\uparrow_L \downarrow_R\rangle, |\downarrow_L \uparrow_R\rangle, |\downarrow_L \downarrow_R\rangle\}$ ($j = \tfrac{1}{2} \otimes \tfrac{1}{2}$). Its left and right generators $L_e^a, R_e^a$ commute with each other, satisfy independent $\mathfrak{su}(2)$ algebras, and act covariantly on the canonical $i$-phased parallel transporter $U_{e,ij}$:
+\begin{equation}
+  [L_e^a, U_{e,ij}] = -\sum_{k=0}^{1} T_{ik}^a U_{e,kj}, \qquad [R_e^a, U_{e,ij}] = +\sum_{k=0}^{1} U_{e,ik} T_{kj}^a, \qquad E_e^2 = \frac{1}{2}\sum_{a=1}^{3} \big((L_e^a)^2 + (R_e^a)^2\big).
+  \label{eq:so5-cov}
+\end{equation}
+The chromoelectric Casimir is exact diagonal, $E_e^2 = \diag(0, \tfrac{3}{4}, \tfrac{3}{4}, \tfrac{3}{4}, \tfrac{3}{4})$, capturing the fundamental $\SU(2)$ Casimir $C_2(\tfrac{1}{2}) = \tfrac{3}{4}$ on every active link.
+
+Coupling matter sites to links on any directed edge $e = (u \to v)$ and any oriented triangular plaquette $\triangle = (+e_0, +e_1, -e_2)$ yields the $80 \times 80$ gauge-covariant non-Abelian hopping operator and the $125 \times 125$ canonical $i$-phased triangular plaquette operator,
+\begin{equation}
+  H_{\mathrm{hop}}(e) = \sum_{i,j=0}^{1} \left(\psi_{u,i}^\dagger U_{e,ij} \psi_{v,j} + \psi_{v,j}^\dagger U_{e,ij}^\dagger \psi_{u,i}\right), \qquad P_\triangle = \sum_{i,j,k=0}^{1} U_{e_0, ij}\, U_{e_1, jk}\, U_{e_2, ik}^\dagger.
+  \label{eq:su2-ops}
+\end{equation}
+At every vertex $w \in V$, the local non-Abelian Gauss-law generators are
+\begin{equation}
+  G_w^a = Q_w^a + \sum_{\mathrm{src}(e) = w} L_e^a + \sum_{\mathrm{dst}(e) = w} R_e^a, \qquad a \in \{1, 2, 3\}.
+  \label{eq:su2-gauss}
+\end{equation}
+Because the $i$-phasing of $U_{e,ij}$ renders every odd-length triangular plaquette $P_\triangle$ strictly Hermitian, the local operators $H_{\mathrm{hop}}(e)$ and $P_\triangle$ exponentiate directly into exact finite-step unitary QCA layers.
+
+\begin{theorem}[$\SU(2)$ Gauge-Matter Vertex Algebra and Gauss Law]
+\label{thm:su2-vertex}
+For the four-state fundamental $\SU(2)$ matter doublet coupled to five-state $\SO(5)$ quantum links:
+\begin{enumerate}
+  \item The matter operators satisfy canonical anticommutation \eqref{eq:matter-car}, the $\mathfrak{su}(2)$ algebra $[Q^a, Q^b] = i \varepsilon_{abc} Q^c$, exact color-singlet annihilation $Q^a |0\rangle = Q^a |\uparrow\downarrow\rangle = 0$, and $[N_v, Q^a] = 0$.
+  \item On any directed edge $e = (u \to v)$, the $80 \times 80$ hopping Hamiltonian is Hermitian ($H_{\mathrm{hop}}^\dagger = H_{\mathrm{hop}}$) and commutes identically with all six vertex Gauss generators, $[G_u^a, H_{\mathrm{hop}}] = [G_v^a, H_{\mathrm{hop}}] = 0$ for $a \in \{1, 2, 3\}$, passing to all integer powers $H_{\mathrm{hop}}^n$.
+  \item On any oriented triangle $\triangle = (+e_0, +e_1, -e_2)$, the $125 \times 125$ plaquette $P_\triangle$ commutes identically with all nine triangle vertex Gauss generators ($G_0^a = L_0^a + L_2^a$, $G_1^a = R_0^a + L_1^a$, $G_2^a = R_1^a + R_2^a$), and the Casimir satisfies $[E_e^2, L_e^a] = [E_e^2, R_e^a] = 0$.
+  \item Any unitary QCA step $U$ satisfying $[U, G_w^a] = 0$ preserves all three local non-Abelian color charges identically for all discrete times $t \in \mathbb{N}$: $(U^\dagger)^t G_w^a U^t = G_w^a$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Exact matrix verification over the Gaussian integers $\mathbb{Z}[i]$ establishes \eqref{eq:matter-car}, $[Q^a, Q^b] = i\varepsilon_{abc} Q^c$, $[N_v, Q^a] = 0$, and the exact covariance identities
+\begin{equation}
+  [Q^a, \psi_i^\dagger] = +\sum_{k=0}^{1} T_{ki}^a \psi_k^\dagger, \qquad [Q^a, \psi_j] = -\sum_{k=0}^{1} T_{jk}^a \psi_k.
+  \label{eq:matter-cov}
+\end{equation}
+Taking the Hermitian adjoint of \eqref{eq:so5-cov} with $L^a = (L^a)^\dagger$, $R^a = (R^a)^\dagger$, and $(T^a)^\dagger = T^a$ yields $[L^a, U_{ij}^\dagger] = +\sum_k T_{ki}^a U_{kj}^\dagger$ and $[R^a, U_{ij}^\dagger] = -\sum_k T_{jk}^a U_{ik}^\dagger$. Expanding $[G_u^a, H_{\mathrm{hop}}]$ via the Kronecker-product derivation rule $[A \otimes I + I \otimes B, X \otimes Y] = [A, X] \otimes Y + X \otimes [B, Y]$ gives
+\begin{equation}
+  \sum_{i,j,k} \Big( T_{ki}^a \psi_{u,k}^\dagger \psi_{v,j} U_{ij} - T_{ik}^a \psi_{u,i}^\dagger \psi_{v,j} U_{kj} \Big) = 0
+\end{equation}
+after relabeling $i \leftrightarrow k$ in the second term, and identically for the Hermitian conjugate term and for $G_v^a$. Applying the same derivation identity to $P_\triangle$ cancels the contracted color indices at all three triangle vertices. Commutation passes to all powers $H^n$ and to Heisenberg evolution $(U^\dagger)^t G U^t = G$ by induction on $t$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.86, every node/.style={font=\scriptsize}]
+  % Left panel: 4-vertex, 5-link, 2-triangle curved diamond hinge
+  \node[font=\footnotesize\bfseries, text=twZincInk] at (2.15, 3.28) {(a) Curved $\SU(2)$ Diamond Hinge};
+  \fill[twBlue!8] (0.55, 1.35) -- (2.15, 2.30) -- (2.15, 0.40) -- cycle;
+  \fill[twViolet!8] (2.15, 2.30) -- (3.75, 1.35) -- (2.15, 0.40) -- cycle;
+
+  % Edges (shortened at endpoints so every arrowhead clears the vertex circle)
+  \draw[very thick, twBlue, -{Stealth[length=5pt]}, shorten >=8pt, shorten <=8pt] (0.55, 1.35) -- (2.15, 2.30) node[midway, above left, text=twBlue] {$e_0$};
+  \draw[very thick, twPink, -{Stealth[length=5pt]}, shorten >=8pt, shorten <=8pt] (2.15, 2.30) -- (2.15, 0.40) node[midway, right, xshift=-1pt, text=twPink] {$e_1$};
+  \draw[thick, twZinc, -{Stealth[length=5pt]}, shorten >=8pt, shorten <=8pt] (2.15, 0.40) -- (3.75, 1.35) node[midway, below right, text=twZinc] {$e_2$};
+  \draw[thick, twZinc, -{Stealth[length=5pt]}, shorten >=8pt, shorten <=8pt] (0.55, 1.35) -- (2.15, 0.40) node[midway, below left, text=twZinc] {$e_3$};
+  \draw[very thick, twBlue, -{Stealth[length=5pt]}, shorten >=8pt, shorten <=8pt] (2.15, 2.30) -- (3.75, 1.35) node[midway, above right, text=twBlue] {$e_4$};
+
+  % Plaquette labels
+  \node[text=twBlue] at (1.55, 1.35) {$P_0$};
+  \node[text=twViolet] at (2.98, 1.35) {$P_1$};
+
+  % Vertices
+  \filldraw[fill=twPink!15, draw=twPink, thick] (0.55, 1.35) circle (7pt) node[text=twPink] {$v_0$};
+  \filldraw[fill=twBlue!15, draw=twBlue, thick] (2.15, 2.30) circle (7pt) node[text=twBlue] {$v_1$};
+  \filldraw[fill=twViolet!15, draw=twViolet, thick] (2.15, 0.40) circle (7pt) node[text=twViolet] {$v_2$};
+  \filldraw[fill=twEmerald!15, draw=twEmerald, thick] (3.75, 1.35) circle (7pt) node[text=twEmerald] {$v_3$};
+
+  % External qubits & color doublets
+  \node[left, text=twPink, align=right] at (0.22, 1.35) {$A$ (odd)\\$Q_{\mathrm{ext},A}, \sigma_A$};
+  \node[right, text=twEmerald, align=left] at (4.06, 1.35) {$B$ (even)\\$Q_{\mathrm{ext},B}, \sigma_B$};
+  \node[above, text=twBlue] at (2.15, 2.55) {even ($|0\rangle$ vac)};
+  \node[below, text=twViolet] at (2.15, 0.14) {odd ($|\uparrow\downarrow\rangle$ vac)};
+
+  % Right panel: Vertex Gauss contraction schematic (all inner boxes cleanly inside container)
+  \node[font=\footnotesize\bfseries, text=twZincInk] at (10.80, 3.28) {(b) Local Gauss Contraction ($G_v^a = 0$)};
+  \draw[twZincRule, thick, rounded corners=3pt, fill=twZinc!4] (6.80, 0.16) rectangle (14.80, 2.82);
+
+  \node[draw=twBlue, fill=twBlue!10, rounded corners=2pt, inner sep=4pt, text=twZincInk, align=center] (mat) at (8.75, 2.04)
+    {Matter site $v$\\$\{|0\rangle, |\uparrow\rangle, |\downarrow\rangle, |\uparrow\downarrow\rangle\}$\\$Q_v^a = \tfrac{1}{2}\psi_v^\dagger \sigma^a \psi_v$};
+  \node[draw=twViolet, fill=twViolet!10, rounded corners=2pt, inner sep=4pt, text=twZincInk, align=center] (lnk) at (12.85, 2.04)
+    {$\SO(5)$ link $e$\\$|0\rangle \oplus (\tfrac{1}{2}\otimes\tfrac{1}{2})$\\$E_e^2 = \tfrac{3}{4}$ active};
+  \draw[very thick, twEmerald, {Stealth[length=4pt]}-{Stealth[length=4pt]}] (mat) -- (lnk) node[midway, above, yshift=1pt, text=twEmerald] {$H_{\mathrm{hop}}$};
+
+  \node[draw=twPink, fill=twPink!8, rounded corners=2pt, inner sep=4pt, text=twZincInk, align=center] at (10.80, 0.78)
+    {$G_v^a = Q_{\mathrm{ext},v}^a + Q_v^a + \sum_{\mathrm{out}} L_e^a + \sum_{\mathrm{in}} R_e^a = 0$\\
+     $3.2 \times 10^6$ bare states $\to 139$ $\SU(2)$ singlets ($23{,}022\times$)};
+\end{tikzpicture}
+\caption{Curved four-vertex, five-link, two-triangle $\SU(2)$ diamond hinge. (a) Endpoints $A = v_0$ and $B = v_3$ connect along an intact $L = 2$ fundamental flux tube ($e_0, e_4$, blue) dressed by non-commuting triangles $P_0, P_1$ sharing hinge edge $e_1$ (magenta). (b) Exact local $\SU(2)$ gauge-matter coupling compresses the $3{,}200{,}000$-dimensional bare color bulk into $139$ exact spin-network states.}
+\label{fig:su2-hinge}
+\end{figure}
+
+To verify Theorem~\ref{thm:su2-vertex} directly in the full bare Hilbert space prior to any symmetry reduction, we construct the curved four-vertex, five-link, two-triangle diamond hinge shown in Figure~\ref{fig:su2-hinge}a. Its bare gauge-matter space has dimension $4^4 \times 5^5 = 800{,}000$. The single-edge hopping matrix $H_{\mathrm{hop}}$ has exact Hermiticity residual $0.0$, exact Gauss commutator residual $0.0$, and strictly discrete nonzero eigenvalues $\{ \pm \sqrt{2}, \pm 2\sqrt{2} \}$. Consequently, $H_{\mathrm{hop}}$ satisfies the fifth-order minimal polynomial
+\begin{equation}
+  H_{\mathrm{hop}}\big(H_{\mathrm{hop}}^2 - 2\big)\big(H_{\mathrm{hop}}^2 - 8\big) = 0,
+  \label{eq:hop-minpoly}
+\end{equation}
+so every local non-Abelian hopping gate $U_{\mathrm{hop}}(e, \theta) = \exp(-i \theta H_{\mathrm{hop}}(e))$ reduces to a finite fourth-degree matrix polynomial in $H_{\mathrm{hop}}(e)$ with exact trigonometric coefficients in $\cos(\sqrt{2}\theta)$, $\sin(\sqrt{2}\theta)$, $\cos(2\sqrt{2}\theta)$, and $\sin(2\sqrt{2}\theta)$. This algebraic closure explains why finite-step non-Abelian QCA layers preserve local color symmetry identically without Trotter-order gauge drift, a property that matters directly for both digital quantum simulation and exact causal lattice dynamics \cite{ZoharBurrello2015,Banuls2020}. Composing the full interacting non-Abelian QCA step
+\begin{equation}
+  U_{\SU(2)} = U_{\mathrm{plaq}}(P_1)\, U_{\mathrm{plaq}}(P_0) \left(\prod_{e=0}^{4} U_{\mathrm{hop}}(e)\right) U_{\mathrm{mass}}\, U_{\mathrm{elec}}
+  \label{eq:u-su2}
+\end{equation}
+at $\Delta t = 0.21$, $g^2 = 2.4$, $m = 1.3$, $J = 0.72$, $K = 0.45$, we evaluate $U_{\SU(2)}$ and $G_v^a$ directly on both an exact $\SU(2)$-singlet superposition (initial Gauss residual $0.0$) and a generic non-singlet test state (initial Gauss norm $0.911$). Table~\ref{tab:hinge-audit} confirms machine-precision unitarity ($< 5.0 \times 10^{-15}$) and local non-Abelian Gauss-law commutation ($< 1.6 \times 10^{-15}$) across all twelve generators $G_v^a$ in both sectors, together with strongly non-commuting plaquette operators ($\|[P_0, P_1] \psi_{\mathrm{sing}}\| = 3.015$).
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l r r @{}}
+\toprule
+Verification observable & Singlet test state ($G_v^a \psi = 0$) & Non-singlet test state ($G_v^a \psi \neq 0$) \\
+\midrule
+Initial $\max_{v,a} \|G_v^a \psi\|$ & $0.000 \times 10^{0}$ & $9.106 \times 10^{-1}$ \\
+Single-edge $\max_a \|[H_{\mathrm{hop}}, G^a]\|_F$ & $0.000 \times 10^{0}$ & $0.000 \times 10^{0}$ \\
+Single-edge unitary $\max_a \|[U_{\mathrm{hop}}, G^a]\|_F$ & $8.404 \times 10^{-15}$ & $8.404 \times 10^{-15}$ \\
+Full $800{,}000$-state unitarity $\|U_{\SU(2)}^\dagger U_{\SU(2)} \psi - \psi\|$ & $4.010 \times 10^{-15}$ & $4.989 \times 10^{-15}$ \\
+Full $800{,}000$-state Gauss comm.\ $\max_{v,a} \|(U G_v^a - G_v^a U)\psi\|$ & $6.123 \times 10^{-16}$ & $1.579 \times 10^{-15}$ \\
+Plaquette non-commutativity $\|[P_0, P_1] \psi\|$ & $3.015 \times 10^{0}$ & $9.290 \times 10^{-1}$ \\
+\bottomrule
+\end{tabular*}
+\caption{Live verification of exact non-Abelian $\SU(2)$ unitarity, local Gauss-law commutation across all $12$ generators $G_v^a$, and plaquette non-commutativity on the full $800{,}000$-state curved two-triangle diamond hinge.}
+\label{tab:hinge-audit}
+\end{table}

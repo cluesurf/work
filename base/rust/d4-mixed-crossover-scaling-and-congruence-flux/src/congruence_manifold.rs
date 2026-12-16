@@ -272,29 +272,23 @@ fn mat_inv_m(a: &Mat5M, m: u8) -> Mat5M {
         }
         aug[i][5 + i] = 1;
     }
-    let inv_unit = |x: u32| -> Option<u32> {
-        for y in 1..mu {
-            if (x * y) % mu == 1 {
-                return Some(y);
-            }
-        }
-        None
-    };
+    let inv_unit = |x: u32| -> Option<u32> { (1..mu).find(|&y| (x * y) % mu == 1) };
     for col in 0..5 {
         let piv = (col..5)
             .find(|&r| inv_unit(aug[r][col]).is_some())
             .expect("invertible matrix mod m");
         aug.swap(col, piv);
         let inv_p = inv_unit(aug[col][col]).unwrap();
-        for c in 0..10 {
-            aug[col][c] = (aug[col][c] * inv_p) % mu;
+        for entry in &mut aug[col] {
+            *entry = (*entry * inv_p) % mu;
         }
-        for r in 0..5 {
-            if r != col && aug[r][col] != 0 {
-                let factor = aug[r][col];
-                for c in 0..10 {
-                    let sub = (factor * aug[col][c]) % mu;
-                    aug[r][c] = (aug[r][c] + mu - sub) % mu;
+        let piv_row = aug[col];
+        for (r, row) in aug.iter_mut().enumerate() {
+            if r != col && row[col] != 0 {
+                let factor = row[col];
+                for (cell, &pcell) in row.iter_mut().zip(piv_row.iter()) {
+                    let sub = (factor * pcell) % mu;
+                    *cell = (*cell + mu - sub) % mu;
                 }
             }
         }

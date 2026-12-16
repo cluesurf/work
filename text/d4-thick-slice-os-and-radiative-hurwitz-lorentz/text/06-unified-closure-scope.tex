@@ -1,0 +1,78 @@
+\section{Unified Three-Route Closure Matrix and Scope Boundaries}
+\label{sec:closure-scope}
+
+Combining Theorems~\ref{thm:thick-slice-locality}--\ref{thm:discrete-ads5} yields a unified constructive closure certificate across all three independent routes to all-loop Lorentz restoration beyond the flat logarithmic RG wall.
+
+\begin{theorem}[Unified Three-Route Closure Certificate]
+\label{thm:unified-closure}
+All three constructive routes clear the observational speed-splitting threshold~\eqref{eq:astro-bound}:
+\begin{enumerate}
+  \item \textbf{Route I (24-Hyperplane Thick-Slice $W(F_4)$ OS Action):} For $E/M_{\mathrm{Pl}} \le 10^{-14}$, all dimension-4 and dimension-6 counterterms vanish identically to all loop orders and the leading dimension-8 anisotropy obeys $(E/M_{\mathrm{Pl}})^4 \le 10^{-56} < 10^{-15}$.
+  \item \textbf{Route II (Non-Commuting Hurwitz / 6-Prime LPS Hecke Averaging):} Across all nine components of $\Sym^2_0(\mathbb{R}^4)$, the exact contraction $T_5^d = (-1/15)^d I_9$ obeys $(1/15)^{13} < 10^{-15}$ universally (and clears physical one-loop QED at depth $d = 11$).
+  \item \textbf{Route III (Discrete $\{3,4,3,4\}$ Massive Spin-2 Bulk Operator):} For every $\gamma_{\mathrm{LV}}^{\mathrm{disc}} \ge 15/17$, the discrete bulk mass obeys $\tilde{m}_2^2 L^2 \ge 1245/289$ with exact discrete BF stability and clears~\eqref{eq:astro-bound} at horosphere depth $D = 23$ via $\lambda^{-23\gamma} < 10^{-15}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Immediate from Theorems~\ref{thm:os-hamiltonian-wf4}, \ref{thm:hurwitz-sym2}, and \ref{thm:discrete-ads5} together with the continuum inequality $\gamma(4+\gamma) \ge 1245/289$ for $\gamma \ge 15/17$.
+\end{proof}
+
+Table~\ref{tab:three-route-matrix} collects the three constructive routes side by side together with their quantitative astrophysical margins and exact open continuum boundaries.
+
+\begin{table}[htbp]
+\centering
+\caption{Unified comparison matrix of the three constructive all-loop Lorentz-restoration routes and their exact remaining scope boundaries.}
+\label{tab:three-route-matrix}
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Route & Constructive mechanism & Residual $|\delta c|$ vs $10^{-15}$ & Open continuum boundary \\
+\midrule
+Route I & $W(F_4)$ pure triangular $D_4$ gauge + second-order $K_{\mathrm{FG}}$ (exact 24-plane OS, $T_{2a} > 0$) & $0$ (dim-4, dim-6 all loops), dim-8 $\le 10^{-56}$ ($>41$ decades margin) & Non-perturbative interacting $\sigma\!\cdot\!F$ RP and 4D continuum Wightman limit \\
+Route II & Non-commuting $(q_5, q_5')$ Hurwitz clocking and 6-prime LPS $T_5 = -\tfrac{1}{15} I_9$ (single-prime $R_i$ stalls at $57.7\%$) & $7.48 \times 10^{-17}$ at $d=11$ in live 4D QED ($5.14 \times 10^{-16}$ universally at $d=13$) & Dynamical realization of aperiodic clocking without external preferred clock \\
+Route III & Discrete $\{3,4,3,4\}$ Sturm-Liouville spin-2 bulk ($\tilde{m}_2^2 L^2 \ge 40.85$, exact discrete BF stability) & $2.91 \times 10^{-16}$ at $D=23, \gamma=15/17$ ($2.47 \times 10^{-18}$ at $\gamma=1$) & Explicit 4D strongly coupled dual gauge theory realizing $\gamma_{\mathrm{LV}} \ge 15/17$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Lean~4 Formalization and Deterministic Numerical Correspondence}
+
+Every algebraic, combinatorial, and analytic claim in Sections~\ref{sec:thick-slice}--\ref{sec:closure-scope} is formally proved in Lean~4 without \texttt{sorry}, \texttt{admit}, or custom axioms (relying solely on the standard kernel axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}), and cross-verified by a deterministic Rust suite executing in under $5\,\mathrm{s}$ with zero pseudo-randomness and bit-exact SHA-256 payload repeatability. Table~\ref{tab:theorem-map} lists the one-to-one theorem correspondence.
+
+\begin{table}[htbp]
+\centering
+\caption{One-to-one correspondence between paper theorems, machine-checked Lean~4 headline theorems, and deterministic numerical verification pillars.}
+\label{tab:theorem-map}
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Paper result & Machine-checked Lean~4 theorem & Deterministic numerical pillar \\
+\midrule
+Theorem~\ref{thm:thick-slice-locality} & Simultaneous 24-hyperplane thick-slice locality, self-reflection, and $\Theta_1 \circ \Theta_0 = T_{2a}$ & Exact enumeration of 576 link-parity, 2,304 triangle-parity, and 12 short-root checks \\
+Theorem~\ref{thm:fermion-rp} & Unconditional all-$r_W \ge 0$ $D_W$ obstruction vs long- and short-root $K_{\mathrm{FG}}$ OS positivity & Full 3D BZ spectra of $D_W$, $D_W^\dagger D_W$, $K_{\mathrm{FG}}$, and $2^3$ $\SU(2)$ $M_{\mathrm{intra}}$ audit \\
+Theorem~\ref{thm:os-hamiltonian-wf4} & Nonnegative thick-slice OS energy $E(\lambda) \ge 0$ and all-loop $W(F_4)$ dim-8 ceiling & Triangular crossing factorization to $1.11 \times 10^{-16}$ and dim-8 suppression \\
+Theorem~\ref{thm:hurwitz-sym2} & Single-prime $V_i$ floor ($1/2$), $V_i \oplus V_j \oplus V_k$ killing, and exact $T_5 = -\tfrac{1}{15} I_9$ & Live $12^4$ BZ 1-loop QED across $N = 1,\dots,16{,}384$ and LPS depth $d = 1,\dots,14$ \\
+Theorem~\ref{thm:discrete-ads5} & Discrete $\{3,4,3,4\}$ spin-2 BF Liouville identity, mass domination, and $D=23$ clearing & Exact Thomas BVP solver at $D=23$ and $K = 1,\dots,32$ continuum refinement \\
+Theorem~\ref{thm:unified-closure} & Unified quantitative clearing of $10^{-15}$ across Routes I, II, and III & Complete three-route closure matrix and SHA-256 bit-exactness check \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+\needspace{7\baselineskip}
+\subsection{Explicit Scope Boundaries}
+
+Maintaining strict honesty about what is constructively closed versus what remains open is essential for any discrete-spacetime Lorentz-restoration program. The present work constructively establishes three results:
+\begin{enumerate}
+  \item Exact $24$-hyperplane thick-slice locality and reflection positivity of the pure triangular $D_4$ Wilson gauge action together with the $W(F_4)$-symmetric scalar and covariant-Laplacian second-order Feynman-Gell-Mann operator, alongside a complete proof of the naive single-hop first-order Wilson-Dirac reflection-positivity obstruction.
+  \item Exact cancellation of all nine components of $\Sym^2_0(\mathbb{R}^4)$ in live four-dimensional one-loop QED via non-commuting Hurwitz primes and six-prime LPS Hecke averaging, alongside a proof that single-prime clocking stalls at a $57.7\%$ floor.
+  \item An exact non-perturbative discrete $\{3,4,3,4\}$ Sturm-Liouville massive spin-2 bulk operator with discrete Breitenlohner-Freedman stability clearing $10^{-15}$ at depth $D = 23$.
+\end{enumerate}
+
+Three deeper continuum and non-perturbative problems lie explicitly outside the scope of the theorems proved here and define the next research frontier:
+\begin{enumerate}
+  \item Extending exact non-perturbative Osterwalder-Schrader reflection positivity of the second-order fermion action to include the interacting spin-magnetic $\sigma_{\mu\nu} F^{\mu\nu}_\Delta$ clover coupling at finite gauge coupling and constructing the interacting four-dimensional continuum Wightman limit.
+  \item Embedding the non-commuting Hurwitz or LPS orientation schedule into a diffeomorphism-invariant or background-independent causal dynamics without introducing an external clock.
+  \item Constructing an explicit non-perturbative four-dimensional strongly coupled gauge-matter dual whose spin-2 Lorentz-violating operator achieves $\gamma_{\mathrm{LV}} \ge 15/17$ without invoking a bulk five-dimensional description.
+\end{enumerate}
+Together with the experimental challenge of probing dimension-8 $(E/M_{\mathrm{Pl}})^4$ dispersion, these boundaries delineate precisely where finite lattice and discrete-bulk proofs end and continuum non-perturbative quantum field theory begins. From an observational standpoint, Route~I predicts zero dimension-4 speed splitting and a dimension-8 ceiling below $10^{-56}$ at $100\,\mathrm{TeV}$, whereas Routes~II and III allow finite dimension-4 splittings near $10^{-17}$ to $10^{-18}$ if the uniform $6^d$-word Hecke depth $d \approx 11$ ($3.63 \times 10^8$ words) or horosphere depth $D \approx 23$ sits near the minimal clearing threshold, making future ultra-high-energy gamma-ray timing measurements direct probes of those finite-depth regimes.

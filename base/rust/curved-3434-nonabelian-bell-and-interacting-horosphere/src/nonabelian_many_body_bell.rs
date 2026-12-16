@@ -14,7 +14,7 @@
 //! Exact `SU(2)`-Gauss-invariant (`G_v^a |ψ⟩ = 0` for all `v ∈ {0..3}, a ∈ {1,2,3}`) `N_F = 4`
 //! physical subspace is constructed directly by exact `SU(2)` spin-network intertwiner contraction,
 //! verified for `< 1e-14` Gauss residuals and `< 1e-13` zero-leakage invariance under ALL `5`
-//! non-Abelian hopping operators and BOTH triangular plaquettes, and evolved for `T = 80` QCA steps
+//! non-Abelian hopping operators and BOTH triangular plaquettes, and evolved for `T = 100` QCA steps
 //! across `2m / ((3/4) g^2 L) ∈ [0.15, 3.0]`.
 
 use std::collections::BTreeMap;
@@ -41,6 +41,7 @@ struct SpinNetState {
     active_links: usize,
     transverse_links: usize,
     matter_exc_count: usize,
+    doublet_site_count: usize,
     baryon_site_count: usize,
     flux_a_casimir: f64,
     flux_b_casimir: f64,
@@ -79,10 +80,10 @@ fn build_su2_hinge_physical_basis(cx: &Su2Complex) -> Vec<SpinNetState> {
         // At each vertex v, dynamical matter has j_m(v) = 1/2 iff (active_deg[v] + ext[v]) is odd!
         let mut mat_is_doublet = [false; 4];
         let mut spin0_verts = Vec::new();
-        for v in 0..4 {
+        for (v, is_dbl) in mat_is_doublet.iter_mut().enumerate() {
             let total_non_matter = active_deg[v] + usize::from(ext_at[v]);
             if total_non_matter % 2 == 1 {
-                mat_is_doublet[v] = true;
+                *is_dbl = true;
             } else {
                 spin0_verts.push(v);
             }
@@ -113,7 +114,7 @@ fn build_su2_hinge_physical_basis(cx: &Su2Complex) -> Vec<SpinNetState> {
         // Build vertex leg lists and intertwiner sets (independent of spin-0 matter choice!)
         let mut vert_legs: Vec<Vec<VertexLeg>> = Vec::with_capacity(4);
         let mut vert_intertwiners: Vec<Vec<Vec<f64>>> = Vec::with_capacity(4);
-        for v in 0..4 {
+        for (v, &is_dbl) in mat_is_doublet.iter().enumerate() {
             let mut legs = Vec::new();
             if v == 0 {
                 legs.push(VertexLeg::ExtA);
@@ -121,7 +122,7 @@ fn build_su2_hinge_physical_basis(cx: &Su2Complex) -> Vec<SpinNetState> {
             if v == 3 {
                 legs.push(VertexLeg::ExtB);
             }
-            if mat_is_doublet[v] {
+            if is_dbl {
                 legs.push(VertexLeg::Matter(v));
             }
             for (e_idx, edge) in cx.edges.iter().enumerate() {
@@ -154,6 +155,7 @@ fn build_su2_hinge_physical_basis(cx: &Su2Complex) -> Vec<SpinNetState> {
 
         for m_fixed in &matter_singlet_assignments {
             let mut matter_exc_count = 0usize;
+            let mut doublet_site_count = 0usize;
             let mut baryon_site_count = 0usize;
             for v in 0..4 {
                 let n_v: i32 = if mat_is_doublet[v] {
@@ -166,7 +168,9 @@ fn build_su2_hinge_physical_basis(cx: &Su2Complex) -> Vec<SpinNetState> {
                 let vac_n: i32 = if cx.staggered[v] == 1 { 2 } else { 0 };
                 let exc = (n_v - vac_n).unsigned_abs() as usize;
                 matter_exc_count += exc;
-                if exc == 2 {
+                if exc == 1 {
+                    doublet_site_count += 1;
+                } else if exc == 2 {
                     baryon_site_count += 1;
                 }
             }
@@ -259,6 +263,7 @@ fn build_su2_hinge_physical_basis(cx: &Su2Complex) -> Vec<SpinNetState> {
                                 active_links,
                                 transverse_links,
                                 matter_exc_count,
+                                doublet_site_count,
                                 baryon_site_count,
                                 flux_a_casimir,
                                 flux_b_casimir,
@@ -634,8 +639,12 @@ pub struct NonAbelianStringBreakingPoint {
     pub phase_label: String,
     pub intact_tube_prob_avg: f64,
     pub broken_two_meson_prob_avg: f64,
+    /// Non-overlapping single-doublet (meson-channel) pair count `0.5 * count(exc == 1)`.
     pub meson_pair_count_avg: f64,
+    /// Non-overlapping diquark baryon/antibaryon site count `count(exc == 2)`.
     pub baryon_site_avg: f64,
+    /// Total dynamical pair excitation count `0.5 * sum_v |n_v - n_{v,vac}| = meson + baryon`.
+    pub total_pair_count_avg: f64,
     pub transverse_flux_avg: f64,
     pub min_horodecki_chsh: f64,
     pub avg_horodecki_chsh: f64,
@@ -794,8 +803,9 @@ pub fn run_nonabelian_many_body_bell_audit() -> NonAbelianManyBodyBellAudit {
 
         let mut sum_intact = 0.0;
         let mut sum_broken = 0.0;
-        let mut sum_pair = 0.0;
+        let mut sum_meson = 0.0;
         let mut sum_baryon = 0.0;
+        let mut sum_total_pair = 0.0;
         let mut sum_trans = 0.0;
         let mut sum_chsh = 0.0;
         let mut sum_gm90 = 0.0;
@@ -876,8 +886,9 @@ pub fn run_nonabelian_many_body_bell_audit() -> NonAbelianManyBodyBellAudit {
 
                 let mut p_intact = 0.0;
                 let mut p_broken = 0.0;
-                let mut pair_avg = 0.0;
+                let mut meson_avg = 0.0;
                 let mut baryon_avg = 0.0;
+                let mut total_pair_avg = 0.0;
                 let mut trans_avg = 0.0;
                 for s_idx in 0..4 {
                     let off = s_idx * d;
@@ -885,16 +896,18 @@ pub fn run_nonabelian_many_body_bell_audit() -> NonAbelianManyBodyBellAudit {
                     p_broken += psi[off + broken_idx].norm_sqr();
                     for (b, st) in basis.iter().enumerate() {
                         let prob = psi[off + b].norm_sqr();
-                        pair_avg += prob * (st.matter_exc_count as f64) * 0.5;
+                        meson_avg += prob * (st.doublet_site_count as f64) * 0.5;
                         baryon_avg += prob * (st.baryon_site_count as f64);
+                        total_pair_avg += prob * (st.matter_exc_count as f64) * 0.5;
                         trans_avg += prob * (st.transverse_links as f64);
                     }
                 }
 
                 sum_intact += p_intact;
                 sum_broken += p_broken;
-                sum_pair += pair_avg;
+                sum_meson += meson_avg;
                 sum_baryon += baryon_avg;
+                sum_total_pair += total_pair_avg;
                 sum_trans += trans_avg;
                 sum_chsh += metrics.horodecki_chsh;
                 sum_gm90 += metrics.garg_mermin_chsh_eta_90;
@@ -927,8 +940,9 @@ pub fn run_nonabelian_many_body_bell_audit() -> NonAbelianManyBodyBellAudit {
             phase_label,
             intact_tube_prob_avg: sum_intact * inv_n,
             broken_two_meson_prob_avg: sum_broken * inv_n,
-            meson_pair_count_avg: sum_pair * inv_n,
+            meson_pair_count_avg: sum_meson * inv_n,
             baryon_site_avg: sum_baryon * inv_n,
+            total_pair_count_avg: sum_total_pair * inv_n,
             transverse_flux_avg: sum_trans * inv_n,
             min_horodecki_chsh: min_chsh,
             avg_horodecki_chsh: avg_chsh,

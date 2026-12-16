@@ -1,0 +1,136 @@
+\section{Curved Versus Flat Non-Abelian \texorpdfstring{$\SU(2)$}{SU(2)} Casimir String Tension and Gap}
+\label{sec:curved-flat}
+
+How does negative curvature in the $\{3,4,3,4\}$ honeycomb modify non-Abelian $\SU(2)$ flux-tube spectra compared to both flat $D_4$ triangular strips and Abelian $\Un(1)$ quantum links? We compare exact pure-gauge flux tubes of geodesic spine length $L \in \{1, 2, 3\}$ connecting static external fundamental sources at vertices $0$ and $L$ across two simplicial families:
+\begin{itemize}
+  \item \emph{Flat $D_4$ triangular strip} ($\mathrm{FlatStrip}(L)$): a spine of $L$ links bordered by a parallel flat rail of equal length $L$ ($2L$ triangles, $4L + 1$ links, constant outer detour length $L_{\mathrm{flat}} = L + 2$).
+  \item \emph{Curved $\{3,4,3,4\}$ hyperbolic fan} ($\mathrm{CurvedFan}(L)$): a spine of $L$ links bordered by a negatively curved stretched outer arc of $2L - 1$ links ($3L - 1$ triangles, $6L - 1$ links, linearly expanding outer detour length $L_{\mathrm{curv}} = 2L + 1$).
+\end{itemize}
+At $L = 3$, $\mathrm{CurvedFan}(3)$ contains $E = 17$ links, so the bare $\SO(5)$ Hilbert space has dimension $5^{17} \approx 7.63 \times 10^{11}$ and cannot be allocated densely. Instead, we implement exact graph-local $\SU(2)$ spin-network intertwiner contraction. Each physical basis vector is specified by an active-link parity subgraph (odd degree at $\{0, L\}$, even degree at all internal vertices) together with an orthonormal $\SU(2)$ intertwiner index at each vertex ($k_v \in \{0, 2, 4\}$). Because each triangular plaquette $P_\triangle$ acts only on its three boundary links and three corner vertices, matrix elements $\langle \phi_i | P_\triangle | \phi_j \rangle$ factorize completely over exterior edges and exterior intertwiners and contract locally in microseconds. Cross-checking this graph-local solver against direct $4 \times 5^5 = 12{,}500$-state bare-space diagonalization at $L = 1$ yields an exact eigenvalue discrepancy of $3.11 \times 10^{-15}$.
+
+\begin{theorem}[Non-Abelian $\SU(2)$ Casimir Scaling and Gap]
+\label{thm:su2-curved-flat}
+Let $\sigma_{\SU(2)} = \tfrac{3}{4} g^2$ and $\sigma_{\Un(1)} = \tfrac{1}{2} g^2$ denote the bare string tensions for $\SO(5)$ $\SU(2)$ and spin-$1/2$ $\Un(1)$ quantum links. Then for every $g^2 > 0$, $K > 0$, and $L \ge 2$:
+\begin{enumerate}
+  \item $\sigma_{\SU(2)} = \tfrac{3}{2} \sigma_{\Un(1)} > \sigma_{\Un(1)}$, amplifying the bare hyperbolic transverse detuning to $\Delta_{\mathrm{curv}}^{\SU(2)}(L) = \tfrac{3}{4}(L + 1) g^2 > \tfrac{3}{2} g^2 = \Delta_{\mathrm{flat}}^{\SU(2)}$.
+  \item Both the two-channel transverse excitation gap $\Delta_2(\Delta, K) = \sqrt{\Delta^2 + 4K^2}$ and dressed ground energy $E_0 = E_{\mathrm{bare}} + \tfrac{1}{2}(\Delta - \sqrt{\Delta^2 + 4K^2})$ increase strictly under hyperbolic stretching.
+  \item The $\SU(2)$ parity-subgraph cycle space grows as $2^{2L}$ ($4, 16, 64$) on $\mathrm{FlatStrip}(1..3)$ versus $2^{3L - 1}$ ($4, 32, 256$) on $\mathrm{CurvedFan}(1..3)$, with exact exponential hyperbolic excess $2^{L - 1}$ for all $L \ge 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Items~(1) and~(2) follow from monotonicity of $\sqrt{\Delta^2 + 4K^2}$ and its rationalized conjugate $4K^2 / (\Delta + \sqrt{\Delta^2 + 4K^2})$ in $\Delta > 0$. For item~(3), the cycle rank $E - V + 1$ equals $(4L + 1) - (2L + 2) + 1 = 2L$ on $\mathrm{FlatStrip}(L)$ and $(6L - 1) - (3L + 1) + 1 = 3L - 1$ on $\mathrm{CurvedFan}(L)$, giving $2^{3L - 1} = 2^{L - 1} \cdot 2^{2L}$.
+\end{proof}
+
+A crucial non-Abelian distinction emerges immediately in the exact spectra (Table~\ref{tab:su2-flat-curv}). For the Abelian comparison, we use the shifted two-state $\{0, 1\}$ directed-flux convention ($b_e = E_e + \tfrac{1}{2} \in \{0, 1\}$, electric energy $\tfrac{1}{2} g^2 b_e$, and $U_e^\dagger |0\rangle = 0$), in which empty links cannot create virtual closed loops from the vacuum ($E_{\mathrm{vac}}^{\Un(1)} = 0$). By contrast, because the $\SO(5)$ triangular plaquette $P_\triangle = \Tr(U_0 U_1 U_2^\dagger)$ carries a color trace factor of $2$ and couples the empty link vacuum $|0, 0, 0\rangle$ directly to virtual color-singlet triangular glueball loops, the non-Abelian pure-vacuum ground-state energy $E_{\mathrm{vac}}^{\SU(2)}(L)$ is strongly negative and scales extensively with the number of triangles ($E_{\mathrm{vac}} = -3.028$ on $\mathrm{CurvedFan}(3)$ versus $-2.279$ on $\mathrm{FlatStrip}(3)$ at $g^2 = 2.0, K = 0.5$). Subtracting $E_{\mathrm{vac}}(L)$ yields the true physical static quark-antiquark potential
+\begin{equation}
+  V_{Q\bar{Q}}(L) = E_{Q\bar{Q}}(L) - E_{\mathrm{vac}}(L), \qquad \sigma_{\mathrm{eff}} = \frac{V_{Q\bar{Q}}(3) - V_{Q\bar{Q}}(1)}{2}.
+  \label{eq:vqq-sub}
+\end{equation}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} c l r r r r r r r @{}}
+\toprule
+$L$ & Geometry / Group & Parity sub. & $\dim \mathcal{H}$ & $E_{Q\bar{Q}}$ & $E_{\mathrm{vac}}$ & $V_{Q\bar{Q}}$ & $\Delta_\perp$ & $\langle N_\perp \rangle$ \\
+\midrule
+$1$ & Flat = Curved, $\SU(2)$ & $4$ & $5$ & $0.847$ & $-0.779$ & $1.626$ & $2.091$ & $0.433$ \\
+$1$ & Flat = Curved, $\Un(1)$ & $3$ & $3$ & $0.775$ & $0.000$ & $0.775$ & $1.225$ & $0.359$ \\
+\midrule
+$2$ & Flat $D_4$ strip, $\SU(2)$ & $16$ & $29$ & $1.709$ & $-1.529$ & $3.238$ & $1.564$ & $0.865$ \\
+$2$ & Curved $\{3,4,3,4\}$, $\SU(2)$ & $32$ & $68$ & $1.347$ & $-1.904$ & $3.251$ & $2.073$ & $1.001$ \\
+$2$ & Flat $D_4$ strip, $\Un(1)$ & $8$ & $8$ & $1.562$ & $0.000$ & $1.562$ & $0.948$ & $0.694$ \\
+$2$ & Curved $\{3,4,3,4\}$, $\Un(1)$ & $11$ & $11$ & $1.550$ & $0.000$ & $1.550$ & $1.215$ & $0.719$ \\
+\midrule
+$3$ & Flat $D_4$ strip, $\SU(2)$ & $64$ & $169$ & $2.571$ & $-2.279$ & $4.850$ & $1.256$ & $1.307$ \\
+$3$ & Curved $\{3,4,3,4\}$, $\SU(2)$ & $256$ & $883$ & $1.848$ & $-3.028$ & $4.877$ & $2.069$ & $1.567$ \\
+$3$ & Flat $D_4$ strip, $\Un(1)$ & $21$ & $21$ & $2.351$ & $0.000$ & $2.351$ & $0.805$ & $1.025$ \\
+$3$ & Curved $\{3,4,3,4\}$, $\Un(1)$ & $41$ & $41$ & $2.325$ & $0.000$ & $2.325$ & $1.211$ & $1.079$ \\
+\bottomrule
+\end{tabular*}
+\caption{Exact pure-gauge non-Abelian $\SO(5)$ $\SU(2)$ versus Abelian $\Un(1)$ flux-tube spectra on flat $D_4$ strips and curved $\{3,4,3,4\}$ hyperbolic fans ($g^2 = 2.0$, $K = 0.5$). Subtracting the extensive $\SU(2)$ vacuum glueball energy $E_{\mathrm{vac}}$ recovers a cleanly linear static potential $V_{Q\bar{Q}}(L)$ while negative curvature locks $\Delta_\perp^{\SU(2)}$ above $2.06$.}
+\label{tab:su2-flat-curv}
+\end{table}
+
+As Figure~\ref{fig:su2-gap} demonstrates, the flat-space non-Abelian transverse gap undergoes strong L{\"u}scher-like softening \cite{Luscher1981}, falling from $2.091$ ($L = 1$) to $1.564$ ($L = 2$) and $1.256$ ($L = 3$), whereas negative curvature on the $\{3,4,3,4\}$ fan holds the non-Abelian gap nearly flat at $2.091 \to 2.073 \to 2.069$, opening an excess of $+0.813$ over flat space at $L = 3$ (double the Abelian excess $+0.406$). Scanning the gauge coupling $g^2 \in \{0.8, 1.2, 2.0, 4.0, 8.0\}$ (Table~\ref{tab:su2-coupling}) confirms that the vacuum-subtracted non-Abelian string tension $\sigma_{\mathrm{curv}}^{\SU(2)}$ stays strictly positive down to weak coupling ($0.843$ at $g^2 = 0.8$). In the $\{0, 1\}$ Abelian convention where $E_{\mathrm{vac}}^{\Un(1)} = 0$, unsubtracted bulk plaquette dressing of the longer $L = 3$ string outweighs the bare electric cost at $g^2 = 0.8$ ($\sigma_{\mathrm{curv}}^{\Un(1)} = -0.019$), whereas in the strong-coupling regime the ratio $\sigma_{\mathrm{curv}}^{\SU(2)} / \sigma_{\mathrm{curv}}^{\Un(1)}$ converges cleanly toward the exact Casimir value $3/2$ ($1.531$ at $g^2 = 8.0$), and curved $\Delta_\perp^{\SU(2)}$ strictly exceeds flat $\Delta_\perp^{\SU(2)}$ at every coupling.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} r r r r r r r r @{}}
+\toprule
+$g^2$ & $\sigma_0^{\SU(2)}$ & $\sigma_{\mathrm{curv}}^{\SU(2)}$ & $\sigma_{\mathrm{flat}}^{\SU(2)}$ & $\sigma_{\mathrm{curv}}^{\Un(1)}$ & $\sigma_{\mathrm{curv}}^{\SU(2)} / \sigma_{\mathrm{curv}}^{\Un(1)}$ & $\Delta_{\perp,\mathrm{flat}}^{\SU(2)} (L=3)$ & $\Delta_{\perp,\mathrm{curv}}^{\SU(2)} (L=3)$ \\
+\midrule
+$0.8$ & $0.600$ & $0.843$ & $0.793$ & $-0.019$ & n/a & $0.799$ & $1.243$ \\
+$1.2$ & $0.900$ & $1.092$ & $1.057$ & $0.271$ & $4.031$ & $0.895$ & $1.530$ \\
+$2.0$ & $1.500$ & $1.625$ & $1.612$ & $0.775$ & $2.097$ & $1.256$ & $2.069$ \\
+$4.0$ & $3.000$ & $3.060$ & $3.059$ & $1.879$ & $1.629$ & $2.664$ & $3.357$ \\
+$8.0$ & $6.000$ & $6.029$ & $6.028$ & $3.938$ & $1.531$ & $5.764$ & $6.190$ \\
+\bottomrule
+\end{tabular*}
+\caption{Coupling scan of vacuum-subtracted static string tension $\sigma = (V_{Q\bar{Q}}(3) - V_{Q\bar{Q}}(1))/2$ and $L = 3$ transverse gap ($K = 0.5$). At strong coupling the non-Abelian to Abelian string-tension ratio approaches the exact $3:2$ Casimir ratio, while curved geometry opens a larger transverse mass gap at every coupling.}
+\label{tab:su2-coupling}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.98, every node/.style={font=\scriptsize}]
+  % Left plot: Transverse gap vs L in {1, 2, 3}
+  % x = (L - 1) * 2.1 in [0, 4.2], y = gap * 1.25 in [0, 3.0]
+  \node[font=\footnotesize\bfseries, text=twZincInk] at (2.25, 3.55) {(a) Transverse Gap $\Delta_\perp(L)$ at $g^2 = 2.0$};
+  \foreach \y/\yl in {0/0.0, 1.25/1.0, 2.50/2.0} {
+    \draw[twZincRule, dashed] (0, \y) -- (4.5, \y);
+    \node[left, text=twZinc] at (-0.08, \y) {$\yl$};
+  }
+  \draw[->, thick, twZincInk] (0, 0) -- (4.7, 0) node[right] {$L$};
+  \draw[->, thick, twZincInk] (0, 0) -- (0, 3.05) node[left, yshift=-2pt] {$\Delta_\perp$};
+  \foreach \l in {1, 2, 3} {
+    \draw[twZincInk] ({(\l-1)*2.1}, 0) -- ({(\l-1)*2.1}, -0.08) node[below] {$\l$};
+  }
+  % Curved SU(2): 2.091, 2.073, 2.069 -> y = 2.614, 2.591, 2.586
+  \draw[very thick, twBlue] (0, 2.614) -- (2.1, 2.591) -- (4.2, 2.586);
+  \foreach \x/\y in {0/2.614, 2.1/2.591, 4.2/2.586} {\fill[twBlue] (\x, \y) circle (2.2pt);}
+  \node[above, text=twBlue] at (3.2, 2.65) {Curved $\SU(2)$};
+
+  % Flat SU(2): 2.091, 1.564, 1.256 -> y = 2.614, 1.955, 1.570
+  \draw[very thick, twViolet, dash pattern=on 4pt off 2pt] (0, 2.614) -- (2.1, 1.955) -- (4.2, 1.570);
+  \foreach \x/\y in {0/2.614, 2.1/1.955, 4.2/1.570} {\fill[twViolet] (\x, \y) circle (2.0pt);}
+  \node[above right, text=twViolet] at (2.25, 1.95) {Flat $\SU(2)$};
+
+  % Curved U(1): 1.225, 1.215, 1.211 -> y = 1.531, 1.519, 1.514
+  \draw[thick, twEmerald] (0, 1.531) -- (2.1, 1.519) -- (4.2, 1.514);
+  \foreach \x/\y in {0/1.531, 2.1/1.519, 4.2/1.514} {\fill[twEmerald] (\x, \y) circle (1.8pt);}
+  \node[above, text=twEmerald] at (1.26, 1.56) {Curved $\Un(1)$};
+
+  % Flat U(1): 1.225, 0.948, 0.805 -> y = 1.531, 1.185, 1.006
+  \draw[thick, twPink, dash pattern=on 3pt off 2pt] (0, 1.531) -- (2.1, 1.185) -- (4.2, 1.006);
+  \foreach \x/\y in {0/1.531, 2.1/1.185, 4.2/1.006} {\fill[twPink] (\x, \y) circle (1.8pt);}
+  \node[below, text=twPink] at (2.85, 0.88) {Flat $\Un(1)$};
+
+  % Right plot: Static potential V_QQ(L) vs L
+  \begin{scope}[xshift=6.8cm]
+    \node[font=\footnotesize\bfseries, text=twZincInk] at (2.25, 3.55) {(b) Static Potential $V_{Q\bar{Q}}(L)$ at $g^2 = 2.0$};
+    \foreach \y/\yl in {0/0, 1.0/2, 2.0/4, 3.0/6} {
+      \draw[twZincRule, dashed] (0, \y) -- (4.5, \y);
+      \node[left, text=twZinc] at (-0.08, \y) {$\yl$};
+    }
+    \draw[->, thick, twZincInk] (0, 0) -- (4.7, 0) node[right] {$L$};
+    \draw[->, thick, twZincInk] (0, 0) -- (0, 3.15) node[left, yshift=-2pt] {$V_{Q\bar{Q}}$};
+    \foreach \l in {1, 2, 3} {
+      \draw[twZincInk] ({(\l-1)*2.1}, 0) -- ({(\l-1)*2.1}, -0.08) node[below] {$\l$};
+    }
+    % SU(2) curved V_QQ: 1.626, 3.251, 4.877 -> y = V * 0.5 = 0.813, 1.626, 2.438
+    \draw[very thick, twBlue] (0, 0.813) -- (2.1, 1.626) -- (4.2, 2.438);
+    \foreach \x/\y in {0/0.813, 2.1/1.626, 4.2/2.438} {\fill[twBlue] (\x, \y) circle (2.2pt);}
+    \node[above left, text=twBlue] at (4.15, 2.48) {$\SU(2)$ ($C_2 = \tfrac{3}{4}$)};
+
+    % U(1) curved V_QQ: 0.775, 1.550, 2.325 -> y = 0.388, 0.775, 1.163
+    \draw[very thick, twEmerald] (0, 0.388) -- (2.1, 0.775) -- (4.2, 1.163);
+    \foreach \x/\y in {0/0.388, 2.1/0.775, 4.2/1.163} {\fill[twEmerald] (\x, \y) circle (2.0pt);}
+    \node[below right, text=twEmerald] at (2.25, 0.76) {$\Un(1)$ ($E = \tfrac{1}{2}$)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Curved $\{3,4,3,4\}$ versus flat $D_4$ pure-gauge flux tubes. (a) Negative curvature suppresses flat-space L{\"u}scher softening and locks the non-Abelian transverse gap above $2.06$. (b) After subtracting the extensive vacuum glueball energy $E_{\mathrm{vac}}$, $V_{Q\bar{Q}}(L)$ scales linearly in $L$ with a strongly enhanced non-Abelian Casimir slope.}
+\label{fig:su2-gap}
+\end{figure}

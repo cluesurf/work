@@ -1,0 +1,122 @@
+\section{Non-Abelian \texorpdfstring{$\SU(2)$}{SU(2)} Many-Body Bell Survival and Dynamical String Breaking}
+\label{sec:bell}
+
+To move beyond Abelian string breaking \cite{Surace2020} into genuine non-Abelian $\SU(2)$ dynamics with both color-singlet mesons and color-singlet diquark baryons, we attach static external fundamental $\SU(2)$ color doublets $Q_{\mathrm{ext},A}$ at endpoint $A = v_0$ (odd site) and $Q_{\mathrm{ext},B}$ at endpoint $B = v_3$ (even site) on the curved diamond hinge of Figure~\ref{fig:su2-hinge}a. The bare color-gauge-matter Hilbert space has dimension
+\begin{equation}
+  \dim \mathcal{H}_{\mathrm{bare}} = 2^2 \times 4^4 \times 5^5 = 3{,}200{,}000,
+  \label{eq:bare-color-dim}
+\end{equation}
+which reaches $12{,}800{,}000$ once tensored with two endpoint Bell spin qubits $(\sigma_A, \sigma_B)$.
+
+Because every operator in \eqref{eq:u-su2} conserves both all twelve non-Abelian Gauss charges $G_v^a$ and the total dynamical fermion number $N_F = \sum_{v=0}^{3} n_v = 4$, the exact gauge-invariant physical subspace $\mathcal{H}_{\mathrm{phys}} = \{ |\psi\rangle : G_v^a |\psi\rangle = 0, \, N_F |\psi\rangle = 4 \}$ can be constructed analytically by $\SU(2)$ spin-network intertwiner contraction. For each active-link subset $m \in \{0, 1\}^5$, the parity of incident fundamental legs at vertex $v$ uniquely determines whether dynamical matter at $v$ sits in the $j = \tfrac{1}{2}$ doublet (when $\deg_m(v) + \mathrm{ext}(v)$ is odd) or in a $j = 0$ singlet $\{|0\rangle, |\uparrow\downarrow\rangle\}$ (when even). At every vertex of the diamond hinge, the total number of $j = \tfrac{1}{2}$ legs satisfies $k_v \in \{0, 2, 4\}$, yielding exact Catalan intertwiner multiplicities $C_0 = 1$, $C_1 = 1$, and $C_2 = 2$ (the orthogonal singlet-singlet and triplet-triplet recoupling channels). Summing over all $32$ link masks gives the exact physical dimension:
+
+\begin{theorem}[Diamond-Hinge $\SU(2)$ Counting and String Breaking]
+\label{thm:su2-bell}
+On the curved four-vertex, five-link, two-triangle diamond hinge with static external fundamental $\SU(2)$ color doublets at $v_0$ and $v_3$:
+\begin{enumerate}
+  \item The exact $\SU(2)$-Gauss-invariant $N_F = 4$ physical subspace has dimension $\dim \mathcal{H}_{\mathrm{phys}} = 139$ inside the $3{,}200{,}000$-dimensional bare color bulk (a compression factor exceeding $23{,}021\times$), giving $4 \times 139 = 556$ exact Bell-plus-bulk states.
+  \item Because every active $\SO(5)$ link carries Casimir energy $\sigma_{\SU(2)} = \tfrac{3}{4} g^2$, the intact $L = 2$ fundamental flux tube ($e_0, e_4$) has bare energy $E_{\mathrm{string}} = \tfrac{3}{2} g^2$, whereas the screened two-meson state has energy $2m$. Thus string breaking occurs at $2m < \tfrac{3}{4} g^2 L$ ($m_c = 3$ at $g^2 = 4, L = 2$).
+  \item For two-axis dephasing and bit-flip probabilities $(p_x, p_z)$ with $M_1 + M_2 = (1 - 2p_x)^2 + (1 - 2p_z)^2$, the confined window $0 \le p_x, p_z \le 1/20$ guarantees $S_{\mathrm{H}} > 2.5$ and $S_{\mathrm{GM}}(0.90) > 2$, whereas the pair-screened window $1/4 \le p_x, p_z \le 3/4$ forces $S_{\mathrm{H}} \le 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Direct summation over the $32$ masks of the diamond hinge with $f(z) = \binom{z}{z/2}$ for even $z$ (zero for odd $z$) and vertex Catalan factors yields exactly $139$, and $23{,}021 \times 139 = 3{,}199{,}919 < 3{,}200{,}000$. Item~(2) follows from $E_{\mathrm{broken}} - E_{\mathrm{string}} = 2m - \tfrac{3}{4} g^2 L$. Item~(3) follows from the Horodecki formula $S_{\mathrm{H}} = 2\sqrt{M_1 + M_2}$ \cite{Horodecki1995} and the Garg-Mermin relation $S_{\mathrm{GM}}(\eta) = \eta^2 S_{\mathrm{H}} + 2(1 - \eta)^2$ \cite{GargMermin1987}.
+\end{proof}
+
+Building all $139$ sparse spin-network basis states explicitly in the $3{,}200{,}000$-dimensional bare space yields exact zero Gauss residual ($\max_{v,a,\alpha} \|G_v^a |\phi_\alpha\rangle\| = 0.0$) and orthonormality error $8.88 \times 10^{-15}$. Projecting all five bare hopping operators $H_{\mathrm{hop}}(e)$ and both bare triangular plaquettes $P_0, P_1$ onto $\mathcal{H}_{\mathrm{phys}}$ confirms exact subspace invariance with maximum leakage norm $\max_{\mathrm{op},\beta} \|(I - VV^\dagger) H_{\mathrm{op}} |\phi_\beta\rangle\| = 8.78 \times 10^{-15}$, while the restricted plaquettes remain strongly non-commuting ($\|[P_0^{\mathrm{phys}}, P_1^{\mathrm{phys}}]\|_F = 20.199$).
+
+We initialize the endpoint Bell state $|\Phi^+\rangle_{AB} = \tfrac{1}{\sqrt{2}}(|\uparrow\uparrow\rangle + |\downarrow\downarrow\rangle)$ tensored with the intact color-singlet $L = 2$ flux tube along $e_0, e_4$, and couple the endpoint spin qubits via the strictly $\SU(2)$-gauge-invariant two-axis hyperfine interaction
+\begin{equation}
+  H_{\mathrm{hf}}^{\SU(2)} = \lambda_z \Big(\sigma_A^z (E_{e_0}^2 + E_{e_3}^2) + \sigma_B^z (E_{e_2}^2 + E_{e_4}^2)\Big) + \lambda_x \Big(\sigma_A^x \delta_{n_0, 1} + \sigma_B^x \delta_{n_3, 1}\Big).
+  \label{eq:su2-hf}
+\end{equation}
+Every Casimir operator $E_e^2$ and site-number projector $\delta_{n_v, 1}$ commutes identically with all $G_w^a$. Physically, $\lambda_z$ couples the heavy-quark spins to the local chromoelectric flux leaving $A$ and entering $B$, while $\lambda_x$ activates only when a dynamical antiquark ($n_0 = 1$) or quark ($n_3 = 1$) binds with $Q_{\mathrm{ext},A}$ or $Q_{\mathrm{ext},B}$ into a heavy-light color-singlet meson.
+
+We evolve the $556$-dimensional Bell-plus-bulk state for $T = 100$ exact non-Abelian QCA steps ($\Delta t = 0.075$, safely below Floquet zone-folding resonances across all $m \le 9.0$, with $g^2 = 4.0$, $\sigma_{\SU(2)} = 3.0$, $J = 0.85$, $K = 0.35$, $\lambda_z = 0.90$, $\lambda_x = 1.05$, averaging over $t \in [25, 100]$). Across all ten mass points, state norm drift stays below $7.32 \times 10^{-13}$ and reduced-density trace error stays below $7.31 \times 10^{-13}$. Tracing out all four dynamical matter doublets, both external color indices, and all five $\SO(5)$ links produces the exact $4 \times 4$ endpoint state $\rho_{AB}(t)$, from which we extract Wootters concurrence $C$ \cite{Wootters1998}, Peres-Horodecki negativity $\mathcal{N}$ \cite{VidalWerner2002}, Horodecki optimal CHSH $S_{\mathrm{H}}$ \cite{CHSH1969,Horodecki1995}, and Garg-Mermin $S_{\mathrm{GM}}(0.90)$ \cite{GargMermin1987}.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} r r r r r r r r r @{}}
+\toprule
+$m$ & $\frac{2m}{\sigma_{\SU(2)} L}$ & $\langle P_{\mathrm{intact}}\rangle$ & $\langle N_{\mathrm{meson}}\rangle$ & $\langle N_{\mathrm{baryon}}\rangle$ & $\langle N_\perp\rangle$ & $\langle C\rangle$ & $\langle S_{\mathrm{H}}\rangle$ & $\langle S_{\mathrm{GM}}(0.90)\rangle$ \\
+\midrule
+$0.45$ & $0.15$ & $0.060$ & $0.777$ & $0.902$ & $1.222$ & $0.014$ & $0.732$ & $0.613$ \\
+$0.90$ & $0.30$ & $0.061$ & $0.860$ & $0.690$ & $1.043$ & $0.008$ & $0.661$ & $0.555$ \\
+$1.50$ & $0.50$ & $0.133$ & $0.813$ & $0.381$ & $0.841$ & $0.008$ & $0.983$ & $0.817$ \\
+$2.25$ & $0.75$ & $0.381$ & $0.527$ & $0.110$ & $0.537$ & $0.362$ & $1.657$ & $1.363$ \\
+$2.70$ & $0.90$ & $0.299$ & $0.539$ & $0.071$ & $0.632$ & $0.290$ & $1.666$ & $1.369$ \\
+$3.00$ & $1.00$ & $0.294$ & $0.436$ & $0.050$ & $0.817$ & $0.405$ & $1.835$ & $1.506$ \\
+$3.60$ & $1.20$ & $0.370$ & $0.346$ & $0.027$ & $0.772$ & $0.567$ & $2.127$ & $1.743$ \\
+$4.80$ & $1.60$ & $0.439$ & $0.156$ & $0.009$ & $0.937$ & $0.854$ & $2.590$ & $2.118$ \\
+$6.60$ & $2.20$ & $0.494$ & $0.063$ & $0.002$ & $0.966$ & $0.965$ & $2.770$ & $2.263$ \\
+$9.00$ & $3.00$ & $0.517$ & $0.039$ & $0.001$ & $0.941$ & $0.980$ & $2.795$ & $2.284$ \\
+\bottomrule
+\end{tabular*}
+\caption{Exact non-Abelian $\SU(2)$ many-body string-breaking scan on the curved two-triangle diamond hinge ($3{,}200{,}000$ bare color bulk states, $139$ exact $\SU(2)$-invariant bulk states, $556$ Bell+bulk states, $g^2 = 4.0$, $\sigma_{\SU(2)} = 3.0$, $L = 2$, $100$ QCA steps at $\Delta t = 0.075$). Single-doublet meson pairs $\langle N_{\mathrm{meson}}\rangle = \tfrac{1}{2}\langle \sum_v \mathbf{1}_{|n_v - n_{v,\mathrm{vac}}|=1}\rangle$ and diquark baryon sites $\langle N_{\mathrm{baryon}}\rangle = \langle \sum_v \mathbf{1}_{|n_v - n_{v,\mathrm{vac}}|=2}\rangle$ are strictly non-overlapping and sum to total dynamical pairs $\langle N_{\mathrm{pair}}\rangle$.}
+\label{tab:su2-bell-scan}
+\end{table}
+
+Table~\ref{tab:su2-bell-scan} and Figure~\ref{fig:su2-bell-scan} reveal a clean, distinctly non-Abelian string-breaking transition. Below the energetic crossover $2m / (\sigma_{\SU(2)} L) = 1$, dynamical $\SU(2)$ pair creation populates both non-overlapping single-doublet screening mesons ($\langle N_{\mathrm{meson}} \rangle = 0.777$ at $m = 0.45$, peaking at $0.860$ at $m = 0.90$) and genuine color-singlet diquark baryons and antibaryons ($\langle N_{\mathrm{baryon}} \rangle = 0.902$ at $m = 0.45$, for $1.679$ total dynamical pairs), extinguishing endpoint concurrence ($C = 0.014$) and driving Horodecki CHSH down to $0.732$. Unlike Abelian $\Un(1)$ matter where Pauli exclusion permits only single-occupancy screening holes, two fundamental $\SU(2)$ quarks of opposite color can condense onto a single lattice site into a color-neutral baryon $|\uparrow\downarrow\rangle$ that decouples completely from the gauge links while carrying double mass energy $2m$. As the quark mass rises above the breaking threshold, this baryon channel shuts off even more rapidly than single-pair meson creation (falling by over three orders of magnitude from $0.902$ at $m = 0.45$ to $0.001$ at $m = 9.0$). Right above $2m / (\sigma_{\SU(2)} L) = 1.0$, Bell violation turns on sharply ($\langle S_{\mathrm{H}} \rangle = 2.127$ at ratio $1.20$), surpasses the $90\%$ Garg-Mermin threshold by ratio $1.60$ ($\langle S_{\mathrm{GM}}(0.90) \rangle = 2.118$), and reaches $\langle S_{\mathrm{H}} \rangle = 2.795$, $\langle S_{\mathrm{GM}}(0.90) \rangle = 2.284$, $C = 0.980$, and $\mathcal{N} = 0.490$ in the confined regime, even while non-Abelian magnetic plaquettes maintain substantial transverse flux dressing ($\langle N_\perp \rangle = 0.941$ links). The survival of near-maximal endpoint entanglement in the presence of vigorous non-Abelian plaquette fluctuations confirms that magnetic flux-tube dressing preserves long-range color-singlet coherence as long as dynamical pair production stays energetically gapped.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.0, every node/.style={font=\scriptsize}]
+  % x = ratio * 3.0 in [0, 9.3], y = value * 1.3 in [0, 3.9]
+  \fill[twPink!7] (0, 0) rectangle (3.0, 3.9);
+  \fill[twEmerald!6] (3.0, 0) rectangle (9.3, 3.9);
+
+  \foreach \y/\yl in {0/0.0, 1.3/1.0, 2.6/2.0, 3.677/2\sqrt{2}} {
+    \draw[twZincRule, dashed] (0, \y) -- (9.3, \y);
+    \node[left, text=twZinc] at (-0.1, \y) {$\yl$};
+  }
+  \draw[twPink, thick, densely dashed] (0, 2.6) -- (9.3, 2.6);
+  \node[below left, text=twPink] at (9.2, 2.54) {Local Bell ceiling $S = 2$};
+  \draw[twZincInk, thick, dotted] (3.0, 0) -- (3.0, 3.9);
+  \node[above, text=twZincInk] at (3.0, 3.92) {$2m = \tfrac{3}{4} g^2 L$};
+
+  \draw[->, thick, twZincInk] (0, 0) -- (9.55, 0) node[right] {$2m / (\sigma_{\SU(2)} L)$};
+  \draw[->, thick, twZincInk] (0, 0) -- (0, 4.1) node[above] {CHSH / pair counts};
+  \foreach \x in {0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0} {
+    \draw[twZincInk] (\x*3.0, 0) -- (\x*3.0, -0.09) node[below] {$\x$};
+  }
+
+  % S_H (twBlue): y = 1.3 * S_H
+  \draw[very thick, twBlue]
+    (0.45, 0.952) -- (0.90, 0.859) -- (1.50, 1.278) -- (2.25, 2.155) -- (2.70, 2.165)
+    -- (3.00, 2.385) -- (3.60, 2.765) -- (4.80, 3.367) -- (6.60, 3.600) -- (9.00, 3.634);
+  \foreach \x/\y in {0.45/0.952, 0.90/0.859, 1.50/1.278, 2.25/2.155, 2.70/2.165,
+                     3.00/2.385, 3.60/2.765, 4.80/3.367, 6.60/3.600, 9.00/3.634} {
+    \fill[twBlue] (\x, \y) circle (2.0pt);
+  }
+
+  % S_GM(0.90) (twViolet): y = 1.3 * S_GM
+  \draw[very thick, twViolet]
+    (0.45, 0.797) -- (0.90, 0.722) -- (1.50, 1.061) -- (2.25, 1.771) -- (2.70, 1.780)
+    -- (3.00, 1.958) -- (3.60, 2.266) -- (4.80, 2.753) -- (6.60, 2.942) -- (9.00, 2.969);
+  \foreach \x/\y in {0.45/0.797, 0.90/0.722, 1.50/1.061, 2.25/1.771, 2.70/1.780,
+                     3.00/1.958, 3.60/2.266, 4.80/2.753, 6.60/2.942, 9.00/2.969} {
+    \fill[twViolet] (\x, \y) circle (1.8pt);
+  }
+
+  % Non-overlapping single-doublet meson pair count (twEmerald dashed): y = 1.3 * N_meson
+  \draw[thick, twEmerald, dash pattern=on 4pt off 2pt]
+    (0.45, 1.010) -- (0.90, 1.119) -- (1.50, 1.056) -- (2.25, 0.685) -- (2.70, 0.701)
+    -- (3.00, 0.567) -- (3.60, 0.450) -- (4.80, 0.203) -- (6.60, 0.081) -- (9.00, 0.050);
+
+  % Non-overlapping diquark baryon site count (twPink dotted): y = 1.3 * N_baryon
+  \draw[thick, twPink, dash pattern=on 1.5pt off 1.5pt]
+    (0.45, 1.172) -- (0.90, 0.898) -- (1.50, 0.496) -- (2.25, 0.143) -- (2.70, 0.092)
+    -- (3.00, 0.065) -- (3.60, 0.035) -- (4.80, 0.012) -- (6.60, 0.003) -- (9.00, 0.001);
+
+  \node[font=\scriptsize\bfseries, text=twPink, align=center] at (1.50, 3.15) {Screened Phase\\(Mesons + Baryons)};
+  \node[font=\scriptsize\bfseries, text=twEmerald] at (6.50, 1.35) {Confined $\SU(2)$ Flux Tube};
+  \node[above, text=twBlue] at (7.55, 3.64) {$\langle S_{\mathrm{H}}(\rho_{AB})\rangle$};
+  \node[above, text=twViolet] at (7.55, 2.98) {$\langle S_{\mathrm{GM}}(0.90)\rangle$};
+  \node[above right, text=twEmerald] at (3.75, 0.46) {$\langle N_{\mathrm{meson}}\rangle$};
+  \node[right, text=twPink] at (1.55, 0.28) {$\langle N_{\mathrm{baryon}}\rangle$};
+\end{tikzpicture}
+\caption{Exact non-Abelian $\SU(2)$ many-body string-breaking transition on the curved diamond hinge. Dynamical meson and baryon creation below $2m = \tfrac{3}{4} g^2 L$ destroys endpoint entanglement, while confinement above the threshold protects both $S_{\mathrm{H}}$ and $S_{\mathrm{GM}}(0.90)$ well above $2$.}
+\label{fig:su2-bell-scan}
+\end{figure}

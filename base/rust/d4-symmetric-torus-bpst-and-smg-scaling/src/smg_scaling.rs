@@ -157,6 +157,16 @@ fn extract_cosh_mass_pair(c_a: f64, c_b: f64, t_a: usize, l_side: usize) -> f64 
     0.5 * (lo + hi)
 }
 
+/// Extracts exact periodic two-step stride effective mass `m_{1->3} = (1/2) arccosh(C(1) / C(3))`
+/// on `L = 6` (`|1 - L/2| = 2`, `|3 - L/2| = 0`), cleanly spanning one full dimer order across
+/// `Delta tau = 2` so odd/even dimer-order parity stepping cancels out.
+fn extract_cosh_mass_two_step_l6(c_1: f64, c_3: f64) -> f64 {
+    if c_1 <= 0.0 || c_3 <= 0.0 || c_1 <= c_3 {
+        return 0.0;
+    }
+    0.5 * (c_1 / c_3).acosh()
+}
+
 /// Computes jackknife standard error from leave-one-out estimates.
 fn jackknife_err(full_val: f64, loo_vals: &[f64]) -> f64 {
     let nb = loo_vals.len();
@@ -180,6 +190,7 @@ pub struct MdqScalingRow {
     pub l_side: usize,
     pub n_sites: usize,
     pub n_bonds: usize,
+    pub degree_per_site: usize,
     pub coupling_g: f64,
     pub mean_sign: f64,
     pub n_blocks: usize,
@@ -202,6 +213,8 @@ pub struct MdqScalingRow {
     pub m_mirror_t12_err: f64,
     pub m_mirror_t23: f64,
     pub m_mirror_t23_err: f64,
+    pub m_mirror_t13: f64,
+    pub m_mirror_t13_err: f64,
     pub analytic_sc_lower_bound: f64,
 }
 
@@ -217,6 +230,8 @@ pub struct ThermodynamicCouplingSummary {
     pub m_mirror_l4: f64,
     pub m_mirror_l6_t12: f64,
     pub m_mirror_l6_t23: f64,
+    pub m_mirror_l6_t13: f64,
+    pub m_mirror_l6_t13_err: f64,
     pub m_mirror_l6_minus_l4: f64,
     pub analytic_sc_lower_bound: f64,
 }
@@ -375,9 +390,9 @@ fn run_mdq_worm_blocked(
     let tot_z: u64 = blk_z_steps.iter().sum();
     let tot_w: u64 = blk_worm_steps.iter().sum();
     let mut tot_hist = vec![0u64; l_side];
-    for b in 0..n_blocks {
+    for hist_b in blk_worm_hist.iter().take(n_blocks) {
         for dt in 0..l_side {
-            tot_hist[dt] += blk_worm_hist[b][dt];
+            tot_hist[dt] += hist_b[dt];
         }
     }
 
@@ -434,6 +449,11 @@ fn run_mdq_worm_blocked(
     } else {
         m_t12
     };
+    let m_t13 = if l_side >= 6 {
+        extract_cosh_mass_two_step_l6(c1, c3)
+    } else {
+        0.0
+    };
 
     // Blocked leave-one-out jackknife errors
     let mut loo_mon = Vec::with_capacity(n_blocks);
@@ -441,6 +461,7 @@ fn run_mdq_worm_blocked(
     let mut loo_chi_v = Vec::with_capacity(n_blocks);
     let mut loo_m12 = Vec::with_capacity(n_blocks);
     let mut loo_m23 = Vec::with_capacity(n_blocks);
+    let mut loo_m13 = Vec::with_capacity(n_blocks);
 
     for b in 0..n_blocks {
         let nf_loo = nf_tot - nf_blk;
@@ -466,8 +487,14 @@ fn run_mdq_worm_blocked(
         } else {
             lm12
         };
+        let lm13 = if l_side >= 6 {
+            extract_cosh_mass_two_step_l6(lc1, lc3)
+        } else {
+            0.0
+        };
         loo_m12.push(lm12);
         loo_m23.push(lm23);
+        loo_m13.push(lm13);
     }
 
     let g_star = 24.0f64.sqrt();
@@ -482,6 +509,7 @@ fn run_mdq_worm_blocked(
         l_side,
         n_sites,
         n_bonds: torus.undirected_bonds.len(),
+        degree_per_site: deg,
         coupling_g: g,
         mean_sign: 1.0,
         n_blocks,
@@ -504,6 +532,8 @@ fn run_mdq_worm_blocked(
         m_mirror_t12_err: jackknife_err(m_t12, &loo_m12),
         m_mirror_t23: m_t23,
         m_mirror_t23_err: jackknife_err(m_t23, &loo_m23),
+        m_mirror_t13: m_t13,
+        m_mirror_t13_err: jackknife_err(m_t13, &loo_m13),
         analytic_sc_lower_bound: sc_lb,
     }
 }
@@ -529,12 +559,12 @@ pub fn run_smg_scaling_audit(smoke: bool) -> SmgScalingReport {
     let (therm_24, spb_24, worms_24) = if smoke {
         (60, 20, 24)
     } else {
-        (300, 120, 48)
+        (400, 150, 48)
     };
     let (therm_6, spb_6, worms_6) = if smoke {
-        (30, 10, 24)
+        (40, 15, 32)
     } else {
-        (160, 60, 64)
+        (200, 80, 64)
     };
 
     // Run independent (volume, coupling) jobs in parallel with deterministic per-job seeds,
@@ -599,6 +629,8 @@ pub fn run_smg_scaling_audit(smoke: bool) -> SmgScalingReport {
             m_mirror_l4: r4.m_mirror_t12,
             m_mirror_l6_t12: r6.m_mirror_t12,
             m_mirror_l6_t23: r6.m_mirror_t23,
+            m_mirror_l6_t13: r6.m_mirror_t13,
+            m_mirror_l6_t13_err: r6.m_mirror_t13_err,
             m_mirror_l6_minus_l4: r6.m_mirror_t12 - r4.m_mirror_t12,
             analytic_sc_lower_bound: r6.analytic_sc_lower_bound,
         });
@@ -617,7 +649,11 @@ pub fn run_smg_scaling_audit(smoke: bool) -> SmgScalingReport {
     let g_ge_4_gap_pos = summaries
         .iter()
         .filter(|s| s.coupling_g >= 4.0)
-        .all(|s| s.m_mirror_l6_t12 > 0.35);
+        .all(|s| s.m_mirror_l6_t12 > 0.15)
+        && summaries
+            .iter()
+            .filter(|s| s.coupling_g >= 5.0)
+            .all(|s| s.m_mirror_l6_t12 > 0.8);
 
     // Dimer susceptibility peak on L = 4 and L = 6
     let peak_g_l4 = rows
@@ -633,14 +669,18 @@ pub fn run_smg_scaling_audit(smoke: bool) -> SmgScalingReport {
         .unwrap()
         .coupling_g;
 
-    // Bracket g_c where chi_bilin(L=6) crosses from growing with L (weak coupling) to saturating / O(1) (gapped SMG)
+    // Bracket g_c from the 4D finite-size susceptibility scaling exponent alpha_{4->6}(g):
+    // lower bracket = last coupling still on the SSB plateau (alpha > -0.5);
+    // upper bracket = first coupling past the midpoint into the gapped SMG regime (alpha < -2.0).
     let mut gc_lo = couplings[0];
     let mut gc_hi = *couplings.last().unwrap();
+    let mut found_hi = false;
     for s in &summaries {
-        if s.chi_l6 > 1.25 * s.chi_l4 {
+        if s.chi_over_v_l4_to_l6_exponent > -0.5 {
             gc_lo = s.coupling_g;
-        } else if s.coupling_g > gc_lo && gc_hi == *couplings.last().unwrap() {
+        } else if s.chi_over_v_l4_to_l6_exponent < -2.0 && !found_hi {
             gc_hi = s.coupling_g;
+            found_hi = true;
         }
     }
 

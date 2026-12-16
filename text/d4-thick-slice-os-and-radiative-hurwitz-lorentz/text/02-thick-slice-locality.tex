@@ -1,0 +1,143 @@
+\section{Simultaneous 24-Hyperplane Thick-Slice Locality on \texorpdfstring{$D_4$}{D4}}
+\label{sec:thick-slice}
+
+The four-dimensional root lattice $D_4 = \{x \in \mathbb{Z}^4 : \sum_{\mu=0}^3 x_\mu \equiv 0 \pmod 2\}$ has $24$ nearest-neighbor root vectors $\Phi(D_4)$ of squared norm $2$, partitioned into $12$ positive roots $r_a \in \Phi^+(D_4)$ and their negatives. Its full point-group symmetry is the $1{,}152$-element Weyl group $W(F_4)$, which acts transitively on the $24$ long roots $\Phi(D_4)$ and also on the $24$ short roots $\Phi_{\mathrm{short}}(F_4)$ consisting of the $8$ axial unit vectors $\pm e_\mu$ and the $16$ half-integer vectors $\tfrac{1}{2}(\pm 1, \pm 1, \pm 1, \pm 1)$ of norm $1$. Every site $x \in D_4$ touches exactly $96$ distinct unordered triangular plaquettes $\{x, x+r_1, x+r_2\}$ characterized by $r_1, r_2 \in \Phi(D_4)$ with $r_1 \cdot r_2 = 1$ (so the third edge $r_3 = r_2 - r_1$ also lies in $\Phi(D_4)$).
+
+\subsection{Long-Root Thick Slices and Short-Root Zero Crossings}
+
+Fix any long-root normal $r_a \in \Phi^+(D_4)$ and define the integer layer height $h_a(x) = r_a \cdot x \in \mathbb{Z}$ together with the two-layer thick-slice grouping
+\begin{equation}
+  S_n(r_a) = \left\{x \in D_4 : h_a(x) \in \{2n, 2n+1\}\right\}, \qquad n_a(x) = \left\lfloor \frac{h_a(x)}{2} \right\rfloor \in \mathbb{Z}.
+  \label{eq:thick-slice-def}
+\end{equation}
+Consecutive layers $h_a = 2n$ and $h_a = 2n+1$ form an $ABAB$ stacking of body-centered-shifted three-dimensional cubic layers separated by Euclidean distance $1/\sqrt{2}$, so each two-layer thick slice $S_n(r_a)$ has pure-normal thickness $a_{\mathrm{thick}} = \sqrt{2}\,a$ and translates into $S_{n+1}(r_a)$ under the pure-normal lattice vector $T_{2a}(x) = x + r_a$ with zero transverse glide. Define the two site reflections across $h_a = 0$ and $h_a = 1$,
+\begin{equation}
+  \Theta_0^{(a)}(x) = x - (r_a \cdot x) r_a, \qquad \Theta_1^{(a)}(x) = \Theta_0^{(a)}(x) + r_a.
+  \label{eq:theta0-theta1}
+\end{equation}
+Both maps preserve $D_4$, fix all three transverse directions pointwise, and reverse the normal coordinate as $h_a(\Theta_0^{(a)}(x)) = -h_a(x)$ and $h_a(\Theta_1^{(a)}(x)) = 2 - h_a(x)$.
+
+\begin{theorem}[Simultaneous 24-Hyperplane Thick-Slice Locality]
+\label{thm:thick-slice-locality}
+On the four-dimensional $D_4$ root lattice, the following hold simultaneously across all $12$ long-root normals $r_a \in \Phi^+(D_4)$ and all $12$ positive short-root normals $s_b \in \Phi^+_{\mathrm{short}}(F_4)$:
+\begin{enumerate}
+  \item For every $r_a \in \Phi^+(D_4)$, the signed layer jumps $r_a \cdot r$ over all $24$ roots $r \in \Phi(D_4)$ lie in $\{-2,-1,0,1,2\}$ with universal multiplicities $(1, 8, 6, 8, 1)$.
+  \item Under two-layer thick slicing~\eqref{eq:thick-slice-def}, all $24$ links satisfy $|n_a(x+r) - n_a(x)| \le 1$ and all $96$ triangular plaquettes incident to $x$ satisfy $\max_v n_a(v) - \min_v n_a(v) \le 1$, with zero straddling links or triangles across all $576$ link-parity and $2{,}304$ triangle-parity checks.
+  \item Across the reflection hyperplane $h_a = 0$, the unique crossing link from any site $u$ at $h_a(u) = -1$ into $h_a > 0$ is the self-reflected orthogonal bond $(u, \Theta_0^{(a)}(u)) = (u, u + r_a)$, and every crossing triangle (exactly $8$ per site at $h_a = -1$) has vertex heights $\{-1, 0, +1\}$ with vertices $\{u, w, \Theta_0^{(a)}(u)\}$ where $\Theta_0^{(a)}(w) = w$, so every crossing triangle is strictly self-reflected.
+  \item Both $\Theta_0^{(a)}$ and $\Theta_1^{(a)}$ are exact involutions on $D_4$ satisfying the operator factorization
+  \begin{equation}
+    \Theta_1^{(a)} \circ \Theta_0^{(a)} = T_{2a}.
+    \label{eq:theta-factorization}
+  \end{equation}
+  \item For every short-root normal $s_b \in \Phi^+_{\mathrm{short}}(F_4)$, all $24$ roots $r \in \Phi(D_4)$ satisfy $s_b \cdot r \in \{-1, 0, +1\}$ with universal multiplicities $(6, 12, 6)$, so zero links and zero triangular plaquettes cross the hyperplane $s_b \cdot x = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The universal histograms $(1,8,6,8,1)$ for long roots and $(6,12,6)$ for short roots, the count of $96$ triangles per site, and the uniqueness of $r = r_a$ for $r_a \cdot r = 2$ are finite exact integer verifications. Since $j = r_a \cdot r \in \{-2,\dots,2\}$, writing $h = 2n + p$ with $p \in \{0,1\}$ gives $\lfloor (p+j)/2 \rfloor \in \{-1,0,1\}$. For any triangular plaquette $\{x, x+r_1, x+r_2\}$ with $r_1 \cdot r_2 = 1$, all three pairwise height differences $r_a \cdot r_1$, $r_a \cdot r_2$, and $r_a \cdot (r_2 - r_1)$ lie in $\{-2,\dots,2\}$, hence $\max h - \min h \le 2$ and $\lfloor \max h / 2 \rfloor - \lfloor \min h / 2 \rfloor \le \lfloor (\min h + 2)/2 \rfloor - \lfloor \min h / 2 \rfloor = 1$. Any crossing triangle containing $u$ at $h_a = -1$ and $v$ at $h_a = +1$ satisfies $r_a \cdot (v-u) = 2$, forcing $v = u + r_a = \Theta_0^{(a)}(u)$ and forcing the third vertex $w$ to satisfy $r_a \cdot (w-u) = 1$, i.e. $h_a(w) = 0$ and $\Theta_0^{(a)}(w) = w$. Finally, since $r_a \cdot r_a = 2$, direct substitution gives $\Theta_0^{(a)}(\Theta_0^{(a)}(x)) = x$, $\Theta_1^{(a)}(\Theta_1^{(a)}(x)) = x$, and $\Theta_1^{(a)}(\Theta_0^{(a)}(x)) = x + r_a = T_{2a}(x)$. Along any short root $s_b$, $s_b \cdot r \in \{-1,0,1\}$ forbids any height difference of magnitude $2$, so no link or triangle can touch both $s_b \cdot x \le -1$ and $s_b \cdot x \ge +1$.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.92, every node/.style={font=\small}]
+  % Left panel: Long-root thick-slice geometry
+  \begin{scope}[xshift=0cm]
+    \node[font=\small\bfseries, text=twZincInk] at (2.8, 4.35) {Long-root normal $r_a$ (12 hyperplanes)};
+    % Thick slice boxes
+    \fill[twZincRule!25, rounded corners=2pt] (-0.2, -0.35) rectangle (5.8, 1.35);
+    \fill[twBlue!8, rounded corners=2pt] (-0.2, 1.65) rectangle (5.8, 3.35);
+    \node[font=\scriptsize\bfseries, text=twZinc] at (5.2, 1.12) {$S_{-1}$};
+    \node[font=\scriptsize\bfseries, text=twBlue] at (5.2, 3.12) {$S_{0}$};
+
+    % Horizontal layer lines
+    \foreach \y/\lbl in {0.0/{h=-2}, 1.0/{h=-1}, 2.0/{h=0}, 3.0/{h=+1}} {
+      \draw[twZincRule, dashed] (0.2, \y) -- (4.7, \y);
+      \node[left, font=\scriptsize, text=twZinc] at (0.15, \y) {$\lbl$};
+    }
+    % Reflection plane h=0 highlighted
+    \draw[twViolet, very thick] (0.1, 2.0) -- (5.15, 2.0);
+    \node[above, font=\scriptsize\bfseries, text=twViolet] at (5.10, 2.05) {$\Theta_0$};
+
+    % Crossing self-reflected triangle {u, w, v}
+    \coordinate (U) at (2.4, 1.0);
+    \coordinate (W) at (3.6, 2.0);
+    \coordinate (V) at (2.4, 3.0);
+    \coordinate (W2) at (1.2, 2.0);
+    \fill[twEmerald!15] (U) -- (W) -- (V) -- cycle;
+    \draw[twEmerald, very thick] (U) -- (W) -- (V);
+    \draw[twPink, very thick, -{Stealth[length=5pt]}] (U) -- (V);
+    \draw[twBlue, thick] (U) -- (W2) -- (V);
+
+    \fill[twZincInk] (U) circle (2.6pt) node[below, font=\scriptsize] {$u$};
+    \fill[twViolet] (W) circle (2.6pt) node[below right=1pt and 2pt, font=\scriptsize] {$w = \Theta_0(w)$};
+    \fill[twZincInk] (V) circle (2.6pt) node[above, font=\scriptsize] {$v = \Theta_0(u)$};
+    \fill[twZincInk] (W2) circle (2.2pt);
+
+    % T_{2a} arrow
+    \draw[twZincInk, thick, -{Stealth[length=4.5pt]}] (0.6, 0.0) -- (0.6, 2.0)
+      node[midway, right, font=\scriptsize] {$T_{2a}$};
+    \node[font=\scriptsize, text=twPink] at (2.68, 1.55) {$+r_a$};
+    \node[font=\scriptsize, text=twEmerald] at (3.65, 2.65) {$U_{w\to v}$};
+    \node[font=\scriptsize, text=twEmerald] at (3.45, 1.25) {$U_{u\to w}$};
+  \end{scope}
+
+  % Right panel: Short-root zero-crossing geometry
+  \begin{scope}[xshift=7.6cm]
+    \node[font=\small\bfseries, text=twZincInk] at (2.8, 4.35) {Short-root normal $s_b$ (12 hyperplanes)};
+    \fill[twZincRule!25, rounded corners=2pt] (-0.1, -0.35) rectangle (5.7, 1.85);
+    \fill[twEmerald!8, rounded corners=2pt] (-0.1, 2.15) rectangle (5.7, 3.35);
+
+    \foreach \y/\lbl in {0.0/{s=-2}, 1.0/{s=-1}, 2.0/{s=0}, 3.0/{s=+1}} {
+      \draw[twZincRule, dashed] (0.2, \y) -- (4.8, \y);
+      \node[left, font=\scriptsize, text=twZinc] at (0.15, \y) {$\lbl$};
+    }
+    \draw[twViolet, very thick] (0.1, 2.0) -- (4.85, 2.0);
+    \node[right, font=\scriptsize\bfseries, text=twViolet] at (4.85, 2.0) {$\Theta_{s_b}$};
+
+    % Upper and lower triangles strictly separated by s=0
+    \coordinate (A0) at (1.5, 2.0);
+    \coordinate (A1) at (3.3, 2.0);
+    \coordinate (B1) at (2.4, 3.0);
+    \coordinate (Bm1) at (2.4, 1.0);
+    \fill[twEmerald!18] (A0) -- (A1) -- (B1) -- cycle;
+    \fill[twBlue!14] (A0) -- (A1) -- (Bm1) -- cycle;
+    \draw[twEmerald, very thick] (A0) -- (A1) -- (B1) -- cycle;
+    \draw[twBlue, very thick] (A0) -- (A1) -- (Bm1) -- cycle;
+
+    \fill[twViolet] (A0) circle (2.6pt);
+    \fill[twViolet] (A1) circle (2.6pt);
+    \fill[twEmerald] (B1) circle (2.6pt) node[above, font=\scriptsize] {$S_+$ triangle};
+    \fill[twBlue] (Bm1) circle (2.6pt) node[below, font=\scriptsize] {$\Theta_{s_b}(S_+)$ triangle};
+
+    \node[font=\scriptsize, text=twZincInk, align=center] at (2.9, 0.40) {Zero links or triangles cross $s_b \cdot x = 0$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Simultaneous 24-hyperplane locality on 4D $D_4$. Left: along every long-root normal $r_a$, two-layer thick slices isolate all $24$ links and $96$ triangles within $|\Delta n| \le 1$, and every crossing triangle $\{u, w, v\}$ across $h_a = 0$ is strictly self-reflected with $v = \Theta_0(u)$ and $w = \Theta_0(w)$, so setting $U_{u\to v} = \mathbf{1}$ factorizes $\mathrm{Re}\Tr U_\Delta = \sum_{ij} (U_{w\to v})_{ij}\Theta_0((U_{w\to v})_{ij})$. Right: along every short-root normal $s_b$, $s_b \cdot r \in \{-1,0,1\}$ leaves zero crossing links or triangles ($S_0 = 0$).}
+\label{fig:thick-slice-geometry}
+\end{figure}
+
+The physical relevance of Theorem~\ref{thm:thick-slice-locality} is immediate. Because translation by any $+1$-layer root maps $h_a = 0$ to $h_a = 1$, any $D_4$-translation-invariant action that is site-reflection positive under $\Theta_0^{(a)}$ is automatically site-reflection positive under $\Theta_1^{(a)}$. Consequently, for any functional $F$ supported on $\{h_a \ge 0\}$, setting $G = \Theta_0^{(a)} F$ (supported on $\{h_a \le 0\} \subset \{h_a \le 1\}$) and invoking~\eqref{eq:theta-factorization} gives
+\begin{equation}
+  \langle F, T_{2a} F \rangle_{\mathcal{H}}
+  = \langle (\Theta_0^{(a)} F) \cdot (\Theta_1^{(a)} \Theta_0^{(a)} F) \rangle
+  = \langle G \cdot \Theta_1^{(a)}(G) \rangle \ge 0.
+  \label{eq:t2a-positivity}
+\end{equation}
+Thus the two-layer thick-slice transfer operator $T_{2a}$ is automatically self-adjoint and positive semi-definite on the reconstructed Hilbert space, yielding a nonnegative Hamiltonian $H = -(\sqrt{2}\,a)^{-1}\ln T_{2a} \ge 0$ simultaneously across all $12$ long-root normals.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact combinatorial comparison of the $12$ long-root and $12$ short-root reflection hyperplanes of $W(F_4)$ on the four-dimensional $D_4$ root lattice.}
+\label{tab:hyperplane-comparison}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+Hyperplane family & Normals & Jump $(-2,-1,0,1,2)$ & Cross links & Cross triangles & Slice span \\
+\midrule
+Long roots $r_a \in \Phi^+(D_4)$ & $12$ & $(1, 8, 6, 8, 1)$ & $1$ (self-refl.) & $8$ ($\{-1,0,1\}$) & $|\Delta n| \le 1$ \\
+Short roots $s_b \in \Phi^+_{\mathrm{short}}(F_4)$ & $12$ & $(0, 6, 12, 6, 0)$ & $0$ & $0$ ($S_0 = 0$) & $|\Delta h| \le 1$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:hyperplane-comparison} highlights why the $D_4$ lattice is uniquely suited to Euclidean reflection positivity. The $12$ long-root reflections generate the $192$-element Weyl group $W(D_4)$, the $12$ short-root reflections generate its dual copy $W(D_4)^* \subset W(F_4)$ (containing all four coordinate sign flips $F_\mu$ and all eight half-integer reflections $R_{\mathrm{half},\sigma}$), and together all $24$ hyperplanes generate the full $1{,}152$-element $W(F_4)$ symmetry group. Every action that is simultaneously site-reflection positive across all $24$ hyperplanes therefore retains both a strictly positive thick-slice transfer matrix and the full spherical $5$-design isotropy of the $24$-cell.

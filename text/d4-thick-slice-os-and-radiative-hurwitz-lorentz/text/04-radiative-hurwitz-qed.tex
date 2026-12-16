@@ -1,0 +1,185 @@
+\section{Live 4D One-Loop QED Under Non-Commuting Hurwitz Clocking}
+\label{sec:hurwitz-qed}
+
+We now audit Route~II: real-time aperiodic orientation clocking of a fixed-foliation $D_4$ lattice whose instant-by-instant symmetry is broken to $O_h(u_n)$ along a rotating temporal unit vector $u_n \in S^3$. Evaluating the live four-dimensional $12^4$ Brillouin-zone one-loop QED fermion self-energy and transverse $\gamma_2$ photon vacuum polarization at aspect ratio $\xi = 0.70$ ($m_0 = 0.15, r_W = 0.50$) produces the exact bare radiative speed shifts
+\begin{equation}
+  \frac{\delta c_\psi^{(1)}}{\alpha} = +0.046072, \qquad
+  \frac{\delta c_\gamma^{(1)}}{\alpha} = -0.088617, \qquad
+  \frac{|\delta c_\psi^{(1)} - \delta c_\gamma^{(1)}|}{\alpha} = 0.134689.
+  \label{eq:live-qed-base}
+\end{equation}
+At the fine-structure constant $\alpha = 1/137.036$, the unaveraged physical splitting $|\delta c| \approx 9.83 \times 10^{-4}$ exceeds the astrophysical bound~\eqref{eq:astro-bound} by nearly twelve orders of magnitude. Under an orientation rotation $U_n \in \SO(4)$, the radiative kinetic tensor rotates covariantly as $U_n E_{\mathrm{fol}} U_n^T$, where $E_{\mathrm{fol}} = \diag(-3/4, 1/4, 1/4, 1/4) \in \Sym^2_0(\mathbb{R}^4)$ has Frobenius norm $\|E_{\mathrm{fol}}\|_F = \sqrt{3}/2 \approx 0.866025$.
+
+\subsection{Single-Prime Isoclinic Obstruction vs Non-Commuting Prime Killing}
+
+Left quaternion multiplication on $\mathbb{H} \cong \mathbb{R}^4$ by the Hurwitz norm-$5$ prime $q_5 = (1 + 2i)/\sqrt{5} = \cos\theta_* + i\sin\theta_*$ ($\theta_* = \arctan 2$, with $\theta_*/\pi \notin \mathbb{Q}$) acts as the block-diagonal isoclinic rotation $R_i(\theta_*) \in \SO(4)$ rotating the $(0,1)$ and $(2,3)$ planes simultaneously by $\theta_*$. Although $R_i(n\theta_*)$ is strictly aperiodic and kills scalar phase sums at rate $O(1/N)$, its adjoint action on the nine-dimensional space $\Sym^2_0(\mathbb{R}^4)$ is reducible and preserves an entire three-dimensional subspace $V_i = \mathrm{span}\{E_{i1}, E_{i2}, E_{i3}\}$, where
+\begin{equation}
+  E_{i1} = \diag(1,1,-1,-1), \qquad
+  E_{i2} = \begin{pmatrix} 0 & I_2 \\ I_2 & 0 \end{pmatrix}, \qquad
+  E_{i3} = \begin{pmatrix} 0 & J_2 \\ -J_2 & 0 \end{pmatrix}, \qquad
+  J_2 = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}.
+  \label{eq:vi-basis}
+\end{equation}
+Decomposing $E_{\mathrm{fol}}$ orthogonally gives
+\begin{equation}
+  E_{\mathrm{fol}} = -\frac{1}{4} E_{i1} + \diag\!\left(-\frac{1}{2}, \frac{1}{2}, 0, 0\right).
+  \label{eq:efol-split}
+\end{equation}
+The second term rotates at frequency $2\theta_*$ and averages to zero as $O(1/N)$, whereas the first term $-\tfrac{1}{4}E_{i1} \in V_i$ is fixed by every power $R_i(n\theta_*)$. Consequently, single-prime Hurwitz clocking stalls forever at the nonzero Frobenius floor $\|-\tfrac{1}{4}E_{i1}\|_F = 1/2$ (a fraction $1/\sqrt{3} \approx 57.735\%$ of $\|E_{\mathrm{fol}}\|_F$), leaving a permanent $O(\alpha)$ radiative speed splitting $|\delta c_\gamma|/\alpha \to 0.051163$ and $|\delta c_\psi|/\alpha \to 0.026599$ that fails~\eqref{eq:astro-bound} by eleven orders of magnitude.
+
+Introducing a second non-commuting Hurwitz prime $q_5' = (1 + 2j)/\sqrt{5}$ (left rotation $R_j(\theta_*)$) resolves this obstruction completely. Under $\SO(4) \cong (\SU(2)_L \times \SU(2)_R)/\{\pm 1\}$, the nine-dimensional representation $\Sym^2_0(\mathbb{R}^4) \cong \mathbf{3}_L \otimes \mathbf{3}_R$ decomposes under $\SU(2)_L$ into three copies of the spin-$1$ adjoint representation $\mathbf{3}_L$, which carries zero trivial invariants. Explicitly, the invariant subspaces $V_i, V_j, V_k$ of $R_i(\theta_*), R_j(\theta_*), R_k(\theta_*)$ form an exact pairwise-orthogonal $3 \oplus 3 \oplus 3$ decomposition of $\Sym^2_0(\mathbb{R}^4)$. Averaging over the six norm-$5$ Lubotzky-Phillips-Sarnak (LPS) primes $S_5 = \{(1\pm 2i)/\sqrt{5}, (1\pm 2j)/\sqrt{5}, (1\pm 2k)/\sqrt{5}\}$ \cite{LubotzkyPhillipsSarnak1986} defines the Hecke operator
+\begin{equation}
+  T_5(T) = \frac{1}{6} \sum_{g \in S_5} g T g^T.
+  \label{eq:lps-hecke}
+\end{equation}
+
+\begin{theorem}[Single-Prime Floor and Exact LPS Contraction]
+\label{thm:hurwitz-sym2}
+Let $R_i(\theta_*), R_j(\theta_*), R_k(\theta_*) \in \SO(4)$ denote left quaternion multiplication by $(1+2i)/\sqrt{5}$, $(1+2j)/\sqrt{5}$, and $(1+2k)/\sqrt{5}$.
+\begin{enumerate}
+  \item Every single-axis rotation $R_i(\theta)$ is orthogonal, fixes all three basis tensors $V_i = \{E_{i1}, E_{i2}, E_{i3}\}$ pointwise, and satisfies $\langle R_i(\theta) E_{\mathrm{fol}} R_i(\theta)^T, E_{i1}\rangle_F = -1$, locking any single-prime Ces\`{a}ro average to Frobenius norm $\ge 1/2$.
+  \item The nine tensors $V_i \cup V_j \cup V_k$ are pairwise Frobenius-orthogonal with $\|E\|_F^2 = 4$, giving $\Sym^2_0(\mathbb{R}^4) = V_i \oplus V_j \oplus V_k$. Any $T \in \Sym^2_0(\mathbb{R}^4)$ simultaneously invariant under both $R_i(\theta_*)$ and $R_j(\theta_*)$ vanishes identically ($T = 0$).
+  \item The six-prime LPS Hecke operator~\eqref{eq:lps-hecke} acts on the entire nine-dimensional space $\Sym^2_0(\mathbb{R}^4)$ as the exact scalar contraction
+  \begin{equation}
+    T_5(T) = -\frac{1}{15}\,T \qquad \text{for every } T \in \Sym^2_0(\mathbb{R}^4).
+    \label{eq:t5-exact}
+  \end{equation}
+  Hence $T_5^d(T) = (-1/15)^d T$, and at depth $d = 13$ we have $(1/15)^{13} = 5.14 \times 10^{-16} < 10^{-15}$ universally across all nine components (and physical QED clears $10^{-15}$ already at depth $d = 11$ with $|\delta c_\gamma| = 7.48 \times 10^{-17}$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Direct expansion of $R_i(\theta) T R_i(\theta)^T$ using $c^2 + s^2 = 1$ establishes the pointwise invariance of $E_{i1}, E_{i2}, E_{i3}$ and yields the identity $\langle R_i(\theta) E_{\mathrm{fol}} R_i(\theta)^T, E_{i1}\rangle_F = -1$, so Cauchy-Schwarz forces $\|\bar{E}_{\mathrm{fol}}\|_F \ge 1 / \|E_{i1}\|_F = 1/2$. For $T \in \Sym^2_0(\mathbb{R}^4)$, invariance under $R_i(\theta_*)$ with $c = 1/\sqrt{5}$ and $s = 2/\sqrt{5}$ forces $T_{00} = T_{11} = -T_{22} = -T_{33}$, $T_{01} = T_{23} = 0$, $T_{02} = T_{13}$, and $T_{03} = -T_{12}$. Imposing invariance under $R_j(\theta_*)$ on $(0,0), (0,2), (0,1)$ then forces $T_{00} = T_{02} = T_{03} = 0$, annihilating all $16$ entries. Summing the six conjugations $g T g^T$ for $g \in S_5$ using $c^2 = 1/5$, $s^2 = 4/5$, $T = T^T$, and $\Tr T = 0$ cancels all cross terms $\pm cs$ and simplifies every entry to $-\tfrac{1}{15} T_{\mu\nu}$. Finally, $15^{13} = 1{,}946{,}195{,}068{,}359{,}375 > 10^{15}$.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.92, every node/.style={font=\small}]
+  % Left plot: log-log N = 1..16384 decay of live 1-loop QED |dc_gamma|/alpha
+  \begin{scope}[xshift=0cm]
+    \node[font=\small\bfseries, text=twZincInk] at (3.2, 4.48) {Live 4D $12^4$ BZ 1-Loop $|\Delta c_\gamma(N)|/\alpha$};
+    % Axes: x = log4(N) in [0, 7] -> [0, 6.2], y = log10(val) in [-4, -1] -> [0, 3.6]
+    \draw[twZincInk, thick, -{Stealth[length=4.5pt]}] (0, 0) -- (6.5, 0) node[right, font=\scriptsize] {$N$};
+    \draw[twZincInk, thick, -{Stealth[length=4.5pt]}] (0, 0) -- (0, 3.85) node[above=1pt, font=\scriptsize] {$|\Delta c_\gamma|/\alpha$};
+
+    % Grid & ticks
+    \foreach \yk/\lbl in {0.0/{10^{-4}}, 1.2/{10^{-3}}, 2.4/{10^{-2}}, 3.6/{10^{-1}}} {
+      \draw[twZincRule!70, dashed] (0, \yk) -- (6.2, \yk);
+      \node[left, font=\scriptsize, text=twZinc] at (-0.06, \yk) {$\lbl$};
+    }
+    \foreach \xk/\lbl in {0.0/{1}, 0.886/{4}, 1.771/{16}, 2.657/{64}, 3.543/{256}, 4.429/{1024}, 5.314/{4096}, 6.200/{16384}} {
+      \draw[twZincInk] (\xk, 0) -- (\xk, -0.08);
+      \node[below, font=\tiny, text=twZinc] at (\xk, -0.10) {$\lbl$};
+    }
+
+    % Single-prime R_i curve: stalls at 0.05116 -> log10 = -1.291 -> y = 1.2*(4-1.291) = 3.251
+    \draw[twPink, very thick]
+      (0.000, 3.537) -- (0.886, 3.286) -- (1.771, 3.253) -- (2.657, 3.251) --
+      (3.543, 3.251) -- (4.429, 3.251) -- (5.314, 3.251) -- (6.200, 3.251);
+    \foreach \x/\y in {0.000/3.537, 0.886/3.286, 1.771/3.253, 2.657/3.251, 3.543/3.251, 4.429/3.251, 5.314/3.251, 6.200/3.251} {
+      \fill[twPink] (\x, \y) circle (1.8pt);
+    }
+    \node[font=\scriptsize\bfseries, text=twPink, below, fill=white, inner sep=1pt] at (4.35, 3.16) {Single prime $R_i$ (57.7\% floor)};
+
+    % Two-prime M x M grid curve:
+    % N=1:0.0886(3.537), 4:0.0339(3.037), 16:0.0198(2.755), 64:0.00544(2.083),
+    % 256:0.00459(1.994), 1024:0.00193(1.544), 4096:0.00125(1.314), 16384:0.000213(0.394)
+    \draw[twBlue, very thick]
+      (0.000, 3.537) -- (0.886, 3.037) -- (1.771, 2.755) -- (2.657, 2.083) --
+      (3.543, 1.994) -- (4.429, 1.544) -- (5.314, 1.314) -- (6.200, 0.394);
+    \foreach \x/\y in {0.000/3.537, 0.886/3.037, 1.771/2.755, 2.657/2.083, 3.543/1.994, 4.429/1.544, 5.314/1.314, 6.200/0.394} {
+      \fill[twBlue] (\x, \y) circle (1.8pt);
+    }
+    \node[font=\scriptsize\bfseries, text=twBlue, above right] at (3.15, 2.02) {Two-prime $M{\times}M$ grid};
+
+    % Two-prime Sturmian stream:
+    % N=1:0.0886(3.537), 4:0.0314(2.996), 16:0.0125(2.515), 64:0.00448(1.982),
+    % 256:0.00181(1.511), 1024:0.000776(1.068), 4096:0.000259(0.496), 16384:0.000124(0.113)
+    \draw[twEmerald, very thick]
+      (0.000, 3.537) -- (0.886, 2.996) -- (1.771, 2.515) -- (2.657, 1.982) --
+      (3.543, 1.511) -- (4.429, 1.068) -- (5.314, 0.496) -- (6.200, 0.113);
+    \foreach \x/\y in {0.000/3.537, 0.886/2.996, 1.771/2.515, 2.657/1.982, 3.543/1.511, 4.429/1.068, 5.314/0.496, 6.200/0.113} {
+      \fill[twEmerald] (\x, \y) circle (1.8pt);
+    }
+    \node[font=\scriptsize\bfseries, text=twEmerald, left] at (4.25, 0.90) {Two-prime Sturmian};
+  \end{scope}
+
+  % Right plot: LPS Hecke depth d=1..14 exponential contraction vs 10^{-15} bound
+  \begin{scope}[xshift=8.2cm]
+    \node[font=\small\bfseries, text=twZincInk] at (2.85, 4.48) {LPS 6-Prime Hecke $T_5^d = (-1/15)^d I_9$};
+    % x: d in [1, 14] -> [0, 5.6], y: log10(|dc_gamma|) in [-20, -4] -> [0, 3.6] (scale 0.225 per decade)
+    \draw[twZincInk, thick, -{Stealth[length=4.5pt]}] (0, 0) -- (5.9, 0) node[right, font=\scriptsize] {$d$};
+    \draw[twZincInk, thick, -{Stealth[length=4.5pt]}] (0, 0) -- (0, 3.85) node[above=1pt, font=\scriptsize] {$|\Delta c_\gamma|$};
+
+    \foreach \yk/\lbl in {0.0/{10^{-20}}, 1.125/{10^{-15}}, 2.25/{10^{-10}}, 3.375/{10^{-5}}} {
+      \draw[twZincRule!70, dashed] (0, \yk) -- (5.6, \yk);
+      \node[left, font=\scriptsize, text=twZinc] at (-0.06, \yk) {$\lbl$};
+    }
+    % Astro bound line at 10^{-15} -> y = 1.125
+    \draw[twPink, thick, densely dashed] (0, 1.125) -- (5.6, 1.125);
+    \node[font=\scriptsize\bfseries, text=twPink, above] at (1.75, 1.16) {Bound $10^{-15}$};
+
+    \foreach \d/\xk in {1/0.0, 4/1.292, 7/2.585, 11/4.308, 14/5.600} {
+      \draw[twZincInk] (\xk, 0) -- (\xk, -0.08);
+      \node[below, font=\tiny, text=twZinc] at (\xk, -0.10) {$\d$};
+    }
+
+    % Physical QED |dc_gamma| = alpha * 0.088617 * 15^{-d}
+    % d=1: 4.31e-5 (-4.365 -> 3.518), d=11: 7.48e-17 (-16.126 -> 0.872), d=14: 2.22e-20 (-19.655 -> 0.078)
+    \draw[twViolet, very thick] (0.000, 3.518) -- (5.600, 0.078);
+    \foreach \d/\x/\y in {1/0.000/3.518, 4/1.292/2.724, 7/2.585/1.930, 11/4.308/0.872, 13/5.169/0.342, 14/5.600/0.078} {
+      \fill[twViolet] (\x, \y) circle (2.0pt);
+    }
+    % Highlight d=11 clearing point
+    \draw[twEmerald, thick] (4.308, 0.872) circle (4.2pt);
+    \node[font=\scriptsize\bfseries, text=twEmerald, left] at (4.05, 0.48) {Clears at $d=11$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Live 4D $12^4$ Brillouin-zone one-loop QED speed splitting under aperiodic Hurwitz clocking ($\xi = 0.70$). Left: single-prime rotation $R_i(n\theta_*)$ stalls at the proven $57.7\%$ floor ($|\Delta c_\gamma|/\alpha = 0.05116$), whereas both the non-commuting two-prime $M \times M$ grid and deterministic golden-ratio Sturmian stream kill all nine $\Sym^2_0(\mathbb{R}^4)$ components cleanly. Right: six-prime LPS Hecke averaging contracts all nine components as $(-1/15)^d$, clearing the $10^{-15}$ astrophysical bound at depth $d = 11$ ($|\Delta c_\gamma| = 7.48 \times 10^{-17}$).}
+\label{fig:hurwitz-qed}
+\end{figure}
+
+Table~\ref{tab:hurwitz-qed} records the full live $12^4$ Brillouin-zone horizon sweep across $N = 1,\dots,16{,}384$. On the two-prime $M \times M$ product grid ($N = M^2$), the Frobenius residual decays with empirical log-log slope $-0.576$, reaching $2.08 \times 10^{-3}$ at $N = 16{,}384$ (versus $0.500000$ for single-prime $R_i$). The single-stream deterministic golden-ratio Sturmian word $U_{t+1} = g_{\sigma(t)} U_t$ reaches $1.21 \times 10^{-3}$ at $N = 16{,}384$ (with $|\Delta c_\psi|/\alpha = 6.46 \times 10^{-5}$ and $|\Delta c_\gamma|/\alpha = 1.24 \times 10^{-4}$). Across all nine basis elements of $\Sym^2_0(\mathbb{R}^4)$, the numerical LPS Hecke operator matches the exact eigenvalue $-1/15$ to maximum error $2.08 \times 10^{-16}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Live 4D $12^4$ BZ one-loop QED cumulative speed splittings $|\Delta c_\psi(N)|/\alpha$ and $|\Delta c_\gamma(N)|/\alpha$ at $\xi = 0.70$ under single-prime $R_i$, two-prime $M \times M$ Hurwitz grid, and two-prime Sturmian clocking.}
+\label{tab:hurwitz-qed}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}rcccccc@{}}
+\toprule
+& \multicolumn{2}{c}{Single-prime $R_i(n\theta_*)$} & \multicolumn{2}{c}{Two-prime $M \times M$ grid} & \multicolumn{2}{c}{Two-prime Sturmian} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+$N$ & $|\Delta c_\psi|/\alpha$ & $|\Delta c_\gamma|/\alpha$ & $|\Delta c_\psi|/\alpha$ & $|\Delta c_\gamma|/\alpha$ & $|\Delta c_\psi|/\alpha$ & $|\Delta c_\gamma|/\alpha$ \\
+\midrule
+$1$     & $4.607 \times 10^{-2}$ & $8.862 \times 10^{-2}$ & $4.607 \times 10^{-2}$ & $8.862 \times 10^{-2}$ & $4.607 \times 10^{-2}$ & $8.862 \times 10^{-2}$ \\
+$16$    & $2.671 \times 10^{-2}$ & $5.137 \times 10^{-2}$ & $1.027 \times 10^{-2}$ & $1.976 \times 10^{-2}$ & $6.479 \times 10^{-3}$ & $1.246 \times 10^{-2}$ \\
+$256$   & $2.660 \times 10^{-2}$ & $5.116 \times 10^{-2}$ & $2.385 \times 10^{-3}$ & $4.588 \times 10^{-3}$ & $9.433 \times 10^{-4}$ & $1.814 \times 10^{-3}$ \\
+$1{,}024$ & $2.660 \times 10^{-2}$ & $5.116 \times 10^{-2}$ & $1.006 \times 10^{-3}$ & $1.935 \times 10^{-3}$ & $4.033 \times 10^{-4}$ & $7.757 \times 10^{-4}$ \\
+$4{,}096$ & $2.660 \times 10^{-2}$ & $5.116 \times 10^{-2}$ & $6.475 \times 10^{-4}$ & $1.246 \times 10^{-3}$ & $1.345 \times 10^{-4}$ & $2.587 \times 10^{-4}$ \\
+$16{,}384$ & $2.660 \times 10^{-2}$ & $5.116 \times 10^{-2}$ & $1.106 \times 10^{-4}$ & $2.128 \times 10^{-4}$ & $6.457 \times 10^{-5}$ & $1.242 \times 10^{-4}$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:lps-depth} complements the single-trajectory horizon sweep with the exact six-prime LPS Hecke depth table from $d = 1$ to $d = 14$. Because $T_5$ acts as the exact scalar $-(1/15)$ on the entire nine-dimensional traceless symmetric representation $\Sym^2_0(\mathbb{R}^4)$ (over eleven times sharper than the general $p = 5$ LPS Ramanujan spectral bound $2\sqrt{5}/6 \approx 0.745$), every direction in tensor space contracts at the identical rate $|-1/15| \approx 0.0667$ per step without slow modes or directional leakage. Note that $T_5^d$ represents a uniform average over all $6^d$ length-$d$ Hurwitz words ($3.63 \times 10^8$ words at $d = 11$ and $1.31 \times 10^{10}$ words at $d = 13$). For the live four-dimensional QED couplings ($\alpha = 1/137.036$, $\xi = 0.70$), both $|\Delta c_\psi|$ and $|\Delta c_\gamma|$ fall below $10^{-15}$ by depth $d = 11$, and even an $O(1)$ initial anisotropy clears $10^{-15}$ universally by depth $d = 13$ ($15^{-13} = 5.138 \times 10^{-16}$).
+
+\begin{table}[htbp]
+\centering
+\caption{Six-prime LPS Hecke depth sweep $T_5^d$ showing universal $15^{-d}$ contraction (matching the numerical $9$-basis $\Sym^2_0(\mathbb{R}^4)$ residual to $2.08 \times 10^{-16}$) and physical live 4D $12^4$ BZ one-loop QED speed splittings ($\alpha = 1/137.036$, $\xi = 0.70$).}
+\label{tab:lps-depth}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}rcccc@{}}
+\toprule
+Depth $d$ & Universal $15^{-d}$ & $|\Delta c_\psi|$ (physical) & $|\Delta c_\gamma|$ (physical) & Clears $10^{-15}$ \\
+\midrule
+$1$  & $6.667 \times 10^{-2}$  & $2.241 \times 10^{-5}$  & $4.311 \times 10^{-5}$  & No \\
+$4$  & $1.975 \times 10^{-5}$  & $6.641 \times 10^{-9}$  & $1.277 \times 10^{-8}$  & No \\
+$7$  & $5.853 \times 10^{-9}$  & $1.968 \times 10^{-12}$ & $3.785 \times 10^{-12}$ & No \\
+$10$ & $1.734 \times 10^{-12}$ & $5.830 \times 10^{-16}$ & $1.121 \times 10^{-15}$ & No \\
+$11$ & $1.156 \times 10^{-13}$ & $3.887 \times 10^{-17}$ & $7.476 \times 10^{-17}$ & \textbf{Yes} (QED) \\
+$13$ & $5.138 \times 10^{-16}$ & $1.727 \times 10^{-19}$ & $3.323 \times 10^{-19}$ & \textbf{Yes} (universal) \\
+$14$ & $3.425 \times 10^{-17}$ & $1.152 \times 10^{-20}$ & $2.215 \times 10^{-20}$ & \textbf{Yes} (universal) \\
+\bottomrule
+\end{tabular*}
+\end{table}

@@ -1,0 +1,44 @@
+\section{Honest Scope Boundaries and Open Problems}\label{sec:scope-boundaries}
+
+To prevent overstatement and keep the formal and numerical record strictly verifiable, we separate what is constructively closed in this work from the problems that remain open.
+
+\subsection{Constructively Closed Results}
+
+\begin{enumerate}
+  \item \textbf{Geometric diagnosis and elimination of the oblique $D_4$ BPST spectral-gap collapse.} Theorem~\ref{thm:orth-card} and Theorem~\ref{thm:gram-dual} prove that pulling back continuum instantons onto the primitive-basis torus $D_4 / (L B \mathbb{Z}^4)$ introduces a $13.93\times$ metric shear ($\kappa(B^T B) = 7 + 4\sqrt{3}$), whereas the $B_4$-symmetric orthogonal quotient $T_{\mathrm{orth}}(L) = D_4 / (2L \mathbb{Z})^4$ ($|T_{\mathrm{orth}}(L)| = 8 L^4$) has unit period condition number ($\kappa = 1$) and strictly orthogonal shortest dual momenta $\|p_{\min}\|^2 = (\pi / L)^2$. Replacing oblique $D_4$ ($L = 3$, $81$ sites) with orthogonal $T_{\mathrm{orth}}(2)$ ($128$ sites) lifts the live $Q = \pm 1$ smooth BPST Hermitian Wilson spectral gap by $15.66\times$ (from $0.01475$ to $0.2309$, exceeding raw $\mathbb{Z}^4$ $L = 3$ at $0.1413$ by $1.63\times$) and flips the $31.9\times$ L{\"u}scher relative defect reversal into a $4.11\times$ suppression already before smearing.
+  \item \textbf{Gauge-covariant $W(F_4)$-isotropic triangular stout smearing and topological stability.} Theorem~\ref{thm:stout-cov} and Theorem~\ref{thm:su5-pullback} establish exact eight-triangle incidence on $D_4$, exact $\SU(N)$ unitarity, local gauge covariance, reverse-link adjointness, and exact $10 \oplus \bar{5}$ anomaly cancellation on the stout-smeared pullback manifold. Theorem~\ref{thm:sign-lipschitz} proves the non-perturbative Davis-Kahan-Sylvester Frobenius-norm Lipschitz bound $\|\sgn(H_1) - \sgn(H_2)\|_F \le \frac{2}{\Delta_1 + \Delta_2} \|H_1 - H_2\|_F$, directly linking the Wilson spectral gap $\Delta$ to L{\"u}scher holonomy stability. At matched gentle staple weight ($n_{\mathrm{st}} \rho = 0.16$), two stout steps cut the orthogonal $D_4$ relative L{\"u}scher defect monotonically to $7.93 \times 10^{-6}$ ($6.53\times$ below raw $\mathbb{Z}^4$ $L = 3$) while maintaining a $3.90\times$ wider spectral gap than smeared $\mathbb{Z}^4$ ($0.2160$ versus $0.0554$, where $\mathbb{Z}^4$ undergoes an accidental sign-flip crossing before topological collapse). At stronger staple weight ($n_{\mathrm{st}} \rho = 0.60$), coarse $\mathbb{Z}^4$ ($L = 3$) collapses through $Q = 1 \to 0$ whereas orthogonal $D_4$ retains exact $Q = +1$ with gap $0.1705$ and suppresses the relative L{\"u}scher defect to $3.04 \times 10^{-6}$ ($17.0\times$ below raw $\mathbb{Z}^4$ $L = 3$ and $542.1\times$ below oblique $D_4$ $L = 3$).
+  \item \textbf{Three-volume ($L = 2, 4, 6$) thermodynamic scaling of sign-free 4D $D_4$ $\Spin(7)$ SMG.} Using the exact detailed-balance two-defect Prokof'ev-Svistunov MDQ worm algorithm with per-sweep bijective state validation ($\langle\mathrm{sign}\rangle = +1.0$ exact, density conservation within $2.22 \times 10^{-16}$) across $V = 16, 256, 1{,}296$ sites and couplings $g \in [1.0, 7.0]$, we map the complete finite-size transition from the weak-coupling dimer-condensed regime ($g \le 3.5$, where $\chi_{\mathrm{bilin}} / V \sim L^0 > 0$), across the critical transition window $g_c \in [3.5, 4.5]$, into the strongly gapped SMG phase ($g \ge 4.5$), where $\chi_{\mathrm{bilin}}(g, L)$ saturates at $O(1)$, $\chi_{\mathrm{bilin}}(g, L) / V$ vanishes cleanly as $1 / L^4$ (matching Theorem~\ref{thm:thermo-smg}), and the mirror mass gap $m_{\mathrm{mirror}}(g, L)$ remains strictly positive and volume-stable from $L = 4$ to $L = 6$ above the analytic walk-counting lower bound $\ln(g^2 / 24)$.
+\end{enumerate}
+
+\subsection{Explicitly Open Problems}
+
+\begin{enumerate}
+  \item \textbf{Full unquenched dynamical chiral $\SU(5)$ gauge-field Monte Carlo.} While the $\Spin(7)$ mirror-wall sector is strictly sign-problem-free ($\langle\mathrm{sign}\rangle = +1$) and the $Q = \pm 1$ overlap chiral determinant bundle is evaluated non-perturbatively along smooth closed loops, simulating full dynamical four-dimensional chiral $\SU(5)$ gauge ensembles without complex chiral determinant phases remains open.
+  \item \textbf{All-spacings non-perturbative $Q \neq 0$ L{\"u}scher measure integrability.} Our live $10 \oplus \bar{5}$ loop computations verify cancellation down to $O(10^{-6})$ relative accuracy on orthogonal stout-smeared $D_4$, and our theorems control $\sgn(H_W)$ Lipschitz sensitivity and local frame invariance, yet an all-spacings analytic proof of global non-Abelian L{\"u}scher measure integrability across arbitrary admissible $Q \neq 0$ gauge orbits remains open~\cite{Luscher2000,KadohKikukawa2008}.
+  \item \textbf{Larger orthogonal $D_4$ volumes and weak-coupling SMG continuum extrapolation.} Extending the orthogonal $D_4$ BPST loop benchmark to $T_{\mathrm{orth}}(3)$ ($648$ sites, $\dim H_W = 5{,}184$ for $\Un(2)$) via Krylov-Chebyshev overlap sign approximations, and pushing four-dimensional $\Spin(7)$ MDQ and auxiliary-field simulations to $L = 8, 12$ near $g_c$ to extract precision critical exponents and verify mirror-fermion decoupling under dynamical $\SU(5)$ coupling~\cite{PoppitzShang2010,Catterall2023}, are concrete next steps enabled directly by the symmetric torus and worm infrastructure established here.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Audit ledger of formal and numerical scope boundaries for this work.}
+\label{tab:scope-ledger}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Claim or question & Status & Formal and numerical evidence \\
+\midrule
+$B_4$ / $W(F_4)$ invariance \& $|D_4/(2L\mathbb{Z})^4| = 8 L^4$ & Proved (Lean~4) & Theorem~\ref{thm:orth-card}, verified exhaustively for all $384$ $B_4$ and $1{,}152$ $W(F_4)$ elements \\
+Oblique shear $\kappa(B^T B) = 7+4\sqrt{3}$ vs $\kappa = 1$ & Proved (Lean~4) & Theorem~\ref{thm:gram-dual}, orthogonal shortest dual momentum $\|p_{\min}\|^2 = (\pi/L)^2$ \\
+$D_4$ 8-triangle $\SU(N)$ stout covariance & Proved (Lean~4) & Theorem~\ref{thm:stout-cov}, numerical covariance, unitarity, and adjointness $\le 1.07 \times 10^{-15}$ \\
+Matrix-sign Lipschitz constant $2/(\Delta_1+\Delta_2)$ & Proved (Lean~4) & Theorem~\ref{thm:sign-lipschitz}, explains oblique reversal and orthogonal gap recovery \\
+Elimination of $Q=\pm 1$ oblique BPST collapse & Verified (live) & $T_{\mathrm{orth}}(2)$ lifts gap $15.66\times$ and cuts relative defect up to $17.0\times$ below raw $\mathbb{Z}^4$ \\
+3-volume ($L=2,4,6$) sign-free $D_4$ SMG scaling & Verified (live) & Theorem~\ref{thm:thermo-smg}, $\langle\mathrm{sign}\rangle = +1$, $\chi/V \sim L^{-4}$ for $g \ge 4.5$, stable $m_{\mathrm{mirror}} > 0$ \\
+Full dynamical chiral $\SU(5)$ gauge MC & Open & Complex chiral determinant phase in unquenched gauge sampling not solved \\
+All-spacings $Q \neq 0$ L{\"u}scher integrability & Open & Non-Abelian local measure-term cohomology at arbitrary finite spacing remains open \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Formal and Computational Verification Summary}
+
+All six theorems (Theorems~\ref{thm:orth-card}--\ref{thm:thermo-smg}) are formally verified in Lean~4 using only the three standard foundational axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero unproved admissions or auxiliary assumptions. Every numerical figure in Tables~\ref{tab:torus-geometry}--\ref{tab:smg-dimer} and Figures~\ref{fig:bpst-comparison}--\ref{fig:smg-scaling} is produced by a single deterministic Rust executable using seeded cryptographic pseudo-random streams and exact double-precision linear algebra, verified to reproduce identical canonical SHA-256 output digests across independent runs. Together, the symmetric orthogonal torus construction, triangular stout smearing, and three-volume $\Spin(7)$ scaling results remove both immediate lattice obstacles on $D_4$ and establish a rigorous foundation for larger-volume chiral gauge simulations.

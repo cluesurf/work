@@ -147,19 +147,14 @@ pub struct DobrushinLiftAudit {
     pub baseline_kp_beta_z4_hi: f64,
     pub dobrushin_axial_beta_d4_cert_lo: f64,
     pub dobrushin_axial_beta_d4_exact_float: f64,
-    pub dobrushin_wedge_beta_d4_cert_lo: f64,
-    pub dobrushin_wedge_beta_d4_exact_float: f64,
     pub dobrushin_axial_beta_z4_cert_hi: f64,
     pub dobrushin_axial_beta_z4_exact_float: f64,
     pub matched_continuum_d4_axial_cert_lo: f64,
-    pub matched_continuum_d4_wedge_cert_lo: f64,
     pub matched_continuum_d4_over_z4_axial_ratio: f64,
     pub matched_continuum_d4_over_z4_exact_7_over_1_plus_sqrt7: f64,
     pub lift_factor_axial_over_1step_kp: f64,
-    pub lift_factor_wedge_over_1step_kp: f64,
     pub old_uncertified_window_d4: [f64; 2],
     pub new_uncertified_window_d4_axial: [f64; 2],
-    pub new_uncertified_window_d4_wedge: [f64; 2],
     pub new_uncertified_window_matched_continuum: [f64; 2],
 }
 
@@ -308,7 +303,7 @@ fn exact_sqrt_rat_bound(n: u64, upper: bool) -> BigRat {
 pub fn run_dobrushin_lift_audit() -> DobrushinLiftAudit {
     let (n_fixed, n_a, n_b, mat) = verify_d4_axial_incidence_matrix();
 
-    // Baseline 1-step KP thresholds from Track 5D (re-certified with exact BigRat bisection)
+    // Baseline 1-step Kotecký-Preiss thresholds (re-certified with exact BigRat bisection)
     let d4_kp_m_lo = 936.0 / 100_000.0;
     let z4_kp_m_hi = 115.0 / 10_000.0;
     let certify_beta_kp = |m_target: f64, want_below: bool| -> f64 {
@@ -346,52 +341,12 @@ pub fn run_dobrushin_lift_audit() -> DobrushinLiftAudit {
     let beta_z4_axial_hi_rat = &sqrt3_hi / &seven;
     let beta_z4_axial_cert_hi = beta_z4_axial_hi_rat.to_f64().unwrap().next_up().next_up();
 
-    // 2-link axial-wedge Dobrushin-Shlosman threshold on D_4:
-    //   1 - 7 c - 103 c^2 - 96 c^3 > 0  with c = beta / (2 sqrt(3)) <= beta / (2 sqrt3_lo)
-    // Exact BigRat bisection at 1e-6 resolution:
-    let beta_d4_wedge_cert_lo = {
-        let mut lo = 0_i64;
-        let mut hi = 500_000_i64;
-        let scale = 1_000_000_i64;
-        let c7 = BigRat::from_integer(BigInt::from(7));
-        let c103 = BigRat::from_integer(BigInt::from(103));
-        let c96 = BigRat::from_integer(BigInt::from(96));
-        while lo + 1 < hi {
-            let mid = (lo + hi) / 2;
-            let beta = BigRat::new(BigInt::from(mid), BigInt::from(scale));
-            let c_hi = &beta / (&two * &sqrt3_lo);
-            let poly = BigRat::one()
-                - &c7 * &c_hi
-                - &c103 * &c_hi * &c_hi
-                - &c96 * &c_hi * &c_hi * &c_hi;
-            if poly > BigRat::zero() {
-                lo = mid;
-            } else {
-                hi = mid;
-            }
-        }
-        (lo as f64) / (scale as f64)
-    };
-
     // High-precision float reference values
     let rho_d4 = 4.0 + 4.0 * 7.0_f64.sqrt();
     let va_over_vb = (1.0 + 7.0_f64.sqrt()) / 4.0;
     let w1_const = 1.0 / (2.0 * 3.0_f64.sqrt());
     let beta_d4_axial_exact = (2.0 * 3.0_f64.sqrt()) / rho_d4;
     let beta_z4_axial_exact = 3.0_f64.sqrt() / 7.0;
-
-    // Solve 1 - 7c - 103c^2 - 96c^3 = 0 in f64
-    let c_wedge_exact = {
-        let mut lo = 0.0_f64;
-        let mut hi = 0.1_f64;
-        for _ in 0..80 {
-            let mid = 0.5 * (lo + hi);
-            let val = 1.0 - 7.0 * mid - 103.0 * mid * mid - 96.0 * mid * mid * mid;
-            if val > 0.0 { lo = mid; } else { hi = mid; }
-        }
-        0.5 * (lo + hi)
-    };
-    let beta_d4_wedge_exact = c_wedge_exact * 2.0 * 3.0_f64.sqrt();
 
     // Verify S^3 vMF variance ceiling across kappa in [0, 8]
     let kappa_grid: [i64; 7] = [0, 1, 2, 4, 8, 12, 20]; // in quarters (0.0 .. 5.0)
@@ -420,7 +375,6 @@ pub fn run_dobrushin_lift_audit() -> DobrushinLiftAudit {
     }
 
     let matched_d4_axial = 2.0 * beta_d4_axial_cert_lo;
-    let matched_d4_wedge = 2.0 * beta_d4_wedge_cert_lo;
     let ratio_d4_over_z4 = matched_d4_axial / beta_z4_axial_cert_hi;
     let exact_ratio = 7.0 / (1.0 + 7.0_f64.sqrt());
     let beta_weak_d4 = 40.0_f64;
@@ -441,19 +395,14 @@ pub fn run_dobrushin_lift_audit() -> DobrushinLiftAudit {
         baseline_kp_beta_z4_hi: baseline_kp_z4_hi,
         dobrushin_axial_beta_d4_cert_lo: beta_d4_axial_cert_lo,
         dobrushin_axial_beta_d4_exact_float: beta_d4_axial_exact,
-        dobrushin_wedge_beta_d4_cert_lo: beta_d4_wedge_cert_lo,
-        dobrushin_wedge_beta_d4_exact_float: beta_d4_wedge_exact,
         dobrushin_axial_beta_z4_cert_hi: beta_z4_axial_cert_hi,
         dobrushin_axial_beta_z4_exact_float: beta_z4_axial_exact,
         matched_continuum_d4_axial_cert_lo: matched_d4_axial,
-        matched_continuum_d4_wedge_cert_lo: matched_d4_wedge,
         matched_continuum_d4_over_z4_axial_ratio: ratio_d4_over_z4,
         matched_continuum_d4_over_z4_exact_7_over_1_plus_sqrt7: exact_ratio,
         lift_factor_axial_over_1step_kp: beta_d4_axial_cert_lo / baseline_kp_d4_lo,
-        lift_factor_wedge_over_1step_kp: beta_d4_wedge_cert_lo / baseline_kp_d4_lo,
         old_uncertified_window_d4: [baseline_kp_d4_lo, beta_weak_d4],
         new_uncertified_window_d4_axial: [beta_d4_axial_cert_lo, beta_weak_d4],
-        new_uncertified_window_d4_wedge: [beta_d4_wedge_cert_lo, beta_weak_d4],
-        new_uncertified_window_matched_continuum: [matched_d4_wedge, 2.0 * beta_weak_d4],
+        new_uncertified_window_matched_continuum: [matched_d4_axial, 2.0 * beta_weak_d4],
     }
 }

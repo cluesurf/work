@@ -243,7 +243,7 @@ private def orthTorusEquiv (L : ℕ) :
       omega⟩
   left_inv s := by
     apply Subtype.ext
-    ext μ
+    funext μ
     fin_cases μ
     · apply Fin.ext
       change 2 * ((s.val 0).val / 2) + ((s.val 1).val + (s.val 2).val + (s.val 3).val) % 2 = (s.val 0).val
@@ -314,9 +314,15 @@ private theorem prim_basis_det_and_gram_spectrum :
     Matrix.trace primGramR = 8 ∧
     primGramR.det = 4 ∧
     (primGramR *ᵥ ![1, 1, 0, 0] = (2 : ℝ) • ![1, 1, 0, 0]) ∧
-    (primGramR *ᵥ ![1, 0, 0, -1] = (2 : ℝ) • ![1, 0, 0, -1]) ∧
+    (primGramR *ᵥ ![1, -1, 0, -2] = (2 : ℝ) • ![1, -1, 0, -2]) ∧
     (primGramR *ᵥ ![1, -1, Real.sqrt 3, 1] = (2 + Real.sqrt 3) • ![1, -1, Real.sqrt 3, 1]) ∧
     (primGramR *ᵥ ![1, -1, -Real.sqrt 3, 1] = (2 - Real.sqrt 3) • ![1, -1, -Real.sqrt 3, 1]) ∧
+    (dotProduct (![1, 1, 0, 0] : Fin 4 → ℝ) ![1, -1, 0, -2] = 0 ∧
+     dotProduct (![1, 1, 0, 0] : Fin 4 → ℝ) ![1, -1, Real.sqrt 3, 1] = 0 ∧
+     dotProduct (![1, 1, 0, 0] : Fin 4 → ℝ) ![1, -1, -Real.sqrt 3, 1] = 0 ∧
+     dotProduct (![1, -1, 0, -2] : Fin 4 → ℝ) ![1, -1, Real.sqrt 3, 1] = 0 ∧
+     dotProduct (![1, -1, 0, -2] : Fin 4 → ℝ) ![1, -1, -Real.sqrt 3, 1] = 0 ∧
+     dotProduct (![1, -1, Real.sqrt 3, 1] : Fin 4 → ℝ) ![1, -1, -Real.sqrt 3, 1] = 0) ∧
     ((2 + Real.sqrt 3) / (2 - Real.sqrt 3) = 7 + 4 * Real.sqrt 3) ∧
     (13.92 < (2 + Real.sqrt 3) / (2 - Real.sqrt 3)) := by
   have hGR : primGramR = primGramInt.map (Int.cast : ℤ → ℝ) := by
@@ -338,10 +344,11 @@ private theorem prim_basis_det_and_gram_spectrum :
     rw [hGR]; ext i
     fin_cases i <;>
       simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, primGramInt]
-  have hE2 : primGramR *ᵥ ![1, 0, 0, -1] = (2 : ℝ) • ![1, 0, 0, -1] := by
+  have hE2 : primGramR *ᵥ ![1, -1, 0, -2] = (2 : ℝ) • ![1, -1, 0, -2] := by
     rw [hGR]; ext i
     fin_cases i <;>
       simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, primGramInt]
+    norm_num
   have hE3 : primGramR *ᵥ ![1, -1, Real.sqrt 3, 1] =
       (2 + Real.sqrt 3) • ![1, -1, Real.sqrt 3, 1] := by
     rw [hGR]; ext i
@@ -353,6 +360,16 @@ private theorem prim_basis_det_and_gram_spectrum :
     rw [hGR]; ext i
     fin_cases i <;>
       simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, primGramInt] <;>
+      nlinarith [hS3]
+  have hOrth :
+      dotProduct (![1, 1, 0, 0] : Fin 4 → ℝ) ![1, -1, 0, -2] = 0 ∧
+      dotProduct (![1, 1, 0, 0] : Fin 4 → ℝ) ![1, -1, Real.sqrt 3, 1] = 0 ∧
+      dotProduct (![1, 1, 0, 0] : Fin 4 → ℝ) ![1, -1, -Real.sqrt 3, 1] = 0 ∧
+      dotProduct (![1, -1, 0, -2] : Fin 4 → ℝ) ![1, -1, Real.sqrt 3, 1] = 0 ∧
+      dotProduct (![1, -1, 0, -2] : Fin 4 → ℝ) ![1, -1, -Real.sqrt 3, 1] = 0 ∧
+      dotProduct (![1, -1, Real.sqrt 3, 1] : Fin 4 → ℝ) ![1, -1, -Real.sqrt 3, 1] = 0 := by
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+      simp [dotProduct, Fin.sum_univ_four] <;>
       nlinarith [hS3]
   have hPosDen : (0 : ℝ) < 2 - Real.sqrt 3 := by
     have hlt : Real.sqrt 3 < 2 := by
@@ -372,7 +389,7 @@ private theorem prim_basis_det_and_gram_spectrum :
       rw [Real.sqrt_sq (by norm_num)] at h
       exact h
     linarith
-  exact ⟨hDetB, hTr, hDetG, hE1, hE2, hE3, hE4, hCondEq, hCondGt⟩
+  exact ⟨hDetB, hTr, hDetG, hE1, hE2, hE3, hE4, hOrth, hCondEq, hCondGt⟩
 
 private theorem orthogonal_dual_momentum_min_norm_sq (L : ℕ) (_hL : 0 < L)
     (m : Fin 4 → ℤ) (hmNe : ∃ μ : Fin 4, m μ ≠ 0) :
@@ -405,28 +422,152 @@ noncomputable def d4FreeWilsonTerm (rW : ℝ) (p : Fin 4 → ℝ) : ℝ :=
      (1 - Real.cos (p 1) * Real.cos (p 3)) +
      (1 - Real.cos (p 2) * Real.cos (p 3)))
 
+/-- Free `D_4` Wilson kinetic component `K_μ(p) = (1 / 3) sin p_μ ∑_{ν ≠ μ} cos p_ν`. -/
+noncomputable def d4KineticComp (p : Fin 4 → ℝ) (μ : Fin 4) : ℝ :=
+  (1 / 3 : ℝ) * Real.sin (p μ) * ∑ ν ∈ Finset.univ.erase μ, Real.cos (p ν)
+
+private theorem d4_doubler_pair_sum_nonpos (c0 c1 c2 c3 : ℝ)
+    (h0 : c0 = 1 ∨ c0 = -1 ∨ c1 + c2 + c3 = 0)
+    (h1 : c1 = 1 ∨ c1 = -1 ∨ c0 + c2 + c3 = 0)
+    (h2 : c2 = 1 ∨ c2 = -1 ∨ c0 + c1 + c3 = 0)
+    (h3 : c3 = 1 ∨ c3 = -1 ∨ c0 + c1 + c2 = 0)
+    (hne1 : ¬ (c0 = 1 ∧ c1 = 1 ∧ c2 = 1 ∧ c3 = 1))
+    (hneM1 : ¬ (c0 = -1 ∧ c1 = -1 ∧ c2 = -1 ∧ c3 = -1)) :
+    c0 * c1 + c0 * c2 + c0 * c3 + c1 * c2 + c1 * c3 + c2 * c3 ≤ 0 := by
+  by_cases hs0 : c1 + c2 + c3 = 0
+  · have hId : 2 * (c0 * c1 + c0 * c2 + c0 * c3 + c1 * c2 + c1 * c3 + c2 * c3) =
+        2 * c0 * (c1 + c2 + c3) + (c1 + c2 + c3) ^ 2 - (c1 ^ 2 + c2 ^ 2 + c3 ^ 2) := by ring
+    rw [hs0] at hId
+    linarith [sq_nonneg c1, sq_nonneg c2, sq_nonneg c3]
+  by_cases hs1 : c0 + c2 + c3 = 0
+  · have hId : 2 * (c0 * c1 + c0 * c2 + c0 * c3 + c1 * c2 + c1 * c3 + c2 * c3) =
+        2 * c1 * (c0 + c2 + c3) + (c0 + c2 + c3) ^ 2 - (c0 ^ 2 + c2 ^ 2 + c3 ^ 2) := by ring
+    rw [hs1] at hId
+    linarith [sq_nonneg c0, sq_nonneg c2, sq_nonneg c3]
+  by_cases hs2 : c0 + c1 + c3 = 0
+  · have hId : 2 * (c0 * c1 + c0 * c2 + c0 * c3 + c1 * c2 + c1 * c3 + c2 * c3) =
+        2 * c2 * (c0 + c1 + c3) + (c0 + c1 + c3) ^ 2 - (c0 ^ 2 + c1 ^ 2 + c3 ^ 2) := by ring
+    rw [hs2] at hId
+    linarith [sq_nonneg c0, sq_nonneg c1, sq_nonneg c3]
+  by_cases hs3 : c0 + c1 + c2 = 0
+  · have hId : 2 * (c0 * c1 + c0 * c2 + c0 * c3 + c1 * c2 + c1 * c3 + c2 * c3) =
+        2 * c3 * (c0 + c1 + c2) + (c0 + c1 + c2) ^ 2 - (c0 ^ 2 + c1 ^ 2 + c2 ^ 2) := by ring
+    rw [hs3] at hId
+    linarith [sq_nonneg c0, sq_nonneg c1, sq_nonneg c2]
+  have hb0 : c0 = 1 ∨ c0 = -1 := by rcases h0 with h | h | h; exact Or.inl h; exact Or.inr h; exact absurd h hs0
+  have hb1 : c1 = 1 ∨ c1 = -1 := by rcases h1 with h | h | h; exact Or.inl h; exact Or.inr h; exact absurd h hs1
+  have hb2 : c2 = 1 ∨ c2 = -1 := by rcases h2 with h | h | h; exact Or.inl h; exact Or.inr h; exact absurd h hs2
+  have hb3 : c3 = 1 ∨ c3 = -1 := by rcases h3 with h | h | h; exact Or.inl h; exact Or.inr h; exact absurd h hs3
+  rcases hb0 with rfl | rfl <;>
+  rcases hb1 with rfl | rfl <;>
+  rcases hb2 with rfl | rfl <;>
+  rcases hb3 with rfl | rfl
+  all_goals
+    first
+    | (exfalso; exact hne1 ⟨rfl, rfl, rfl, rfl⟩)
+    | (exfalso; exact hneM1 ⟨rfl, rfl, rfl, rfl⟩)
+    | norm_num
+
+private theorem d4_free_wilson_universal_doubler_lower_bound (rW : ℝ) (hrW : 0 ≤ rW)
+    (p : Fin 4 → ℝ)
+    (hKin : ∀ μ : Fin 4, d4KineticComp p μ = 0)
+    (hnePos : ¬ (∀ μ : Fin 4, Real.cos (p μ) = 1))
+    (hneNeg : ¬ (∀ μ : Fin 4, Real.cos (p μ) = -1)) :
+    2 * rW ≤ d4FreeWilsonTerm rW p := by
+  have hCond : ∀ μ : Fin 4,
+      Real.cos (p μ) = 1 ∨ Real.cos (p μ) = -1 ∨
+        (∑ ν ∈ Finset.univ.erase μ, Real.cos (p ν)) = 0 := by
+    intro μ
+    have hμ := hKin μ
+    unfold d4KineticComp at hμ
+    have hMul : Real.sin (p μ) = 0 ∨ (∑ ν ∈ Finset.univ.erase μ, Real.cos (p ν)) = 0 := by
+      have h13 : (1 / 3 : ℝ) ≠ 0 := by norm_num
+      rcases mul_eq_zero.mp hμ with hL | hR
+      · left
+        exact (mul_eq_zero.mp hL).resolve_left h13
+      · right; exact hR
+    rcases hMul with hSin | hSum
+    · have hSq : Real.cos (p μ) ^ 2 = 1 := by
+        have hId := Real.sin_sq_add_cos_sq (p μ)
+        rw [hSin] at hId
+        linarith
+      have hFact : (Real.cos (p μ) - 1) * (Real.cos (p μ) + 1) = 0 := by nlinarith
+      rcases mul_eq_zero.mp hFact with hP | hM
+      · left; linarith
+      · right; left; linarith
+    · right; right; exact hSum
+  have hErase0 : (∑ ν ∈ Finset.univ.erase (0 : Fin 4), Real.cos (p ν)) =
+      Real.cos (p 1) + Real.cos (p 2) + Real.cos (p 3) := by
+    have : Finset.univ.erase (0 : Fin 4) = {1, 2, 3} := by decide
+    rw [this]; simp [add_assoc]
+  have hErase1 : (∑ ν ∈ Finset.univ.erase (1 : Fin 4), Real.cos (p ν)) =
+      Real.cos (p 0) + Real.cos (p 2) + Real.cos (p 3) := by
+    have : Finset.univ.erase (1 : Fin 4) = {0, 2, 3} := by decide
+    rw [this]; simp [add_assoc]
+  have hErase2 : (∑ ν ∈ Finset.univ.erase (2 : Fin 4), Real.cos (p ν)) =
+      Real.cos (p 0) + Real.cos (p 1) + Real.cos (p 3) := by
+    have : Finset.univ.erase (2 : Fin 4) = {0, 1, 3} := by decide
+    rw [this]; simp [add_assoc]
+  have hErase3 : (∑ ν ∈ Finset.univ.erase (3 : Fin 4), Real.cos (p ν)) =
+      Real.cos (p 0) + Real.cos (p 1) + Real.cos (p 2) := by
+    have : Finset.univ.erase (3 : Fin 4) = {0, 1, 2} := by decide
+    rw [this]; simp [add_assoc]
+  have h0 := hCond 0; rw [hErase0] at h0
+  have h1 := hCond 1; rw [hErase1] at h1
+  have h2 := hCond 2; rw [hErase2] at h2
+  have h3 := hCond 3; rw [hErase3] at h3
+  have hne1 : ¬ (Real.cos (p 0) = 1 ∧ Real.cos (p 1) = 1 ∧
+      Real.cos (p 2) = 1 ∧ Real.cos (p 3) = 1) := by
+    intro ⟨a0, a1, a2, a3⟩
+    apply hnePos; intro μ; fin_cases μ <;> assumption
+  have hneM1 : ¬ (Real.cos (p 0) = -1 ∧ Real.cos (p 1) = -1 ∧
+      Real.cos (p 2) = -1 ∧ Real.cos (p 3) = -1) := by
+    intro ⟨a0, a1, a2, a3⟩
+    apply hneNeg; intro μ; fin_cases μ <;> assumption
+  have hPair : Real.cos (p 0) * Real.cos (p 1) + Real.cos (p 0) * Real.cos (p 2) +
+      Real.cos (p 0) * Real.cos (p 3) + Real.cos (p 1) * Real.cos (p 2) +
+      Real.cos (p 1) * Real.cos (p 3) + Real.cos (p 2) * Real.cos (p 3) ≤ 0 :=
+    d4_doubler_pair_sum_nonpos
+      (Real.cos (p 0)) (Real.cos (p 1)) (Real.cos (p 2)) (Real.cos (p 3))
+      h0 h1 h2 h3 hne1 hneM1
+  unfold d4FreeWilsonTerm
+  nlinarith
+
 private theorem d4_free_wilson_doubler_spectrum (rW : ℝ) :
     d4FreeWilsonTerm rW ![0, 0, 0, 0] = 0 ∧
     d4FreeWilsonTerm rW ![Real.pi, 0, 0, 0] = 2 * rW ∧
     d4FreeWilsonTerm rW ![Real.pi, Real.pi, 0, 0] = (8 / 3) * rW ∧
-    d4FreeWilsonTerm rW ![Real.pi / 2, Real.pi / 2, Real.pi / 2, Real.pi / 2] = 2 * rW := by
+    d4FreeWilsonTerm rW ![Real.pi / 2, Real.pi / 2, Real.pi / 2, Real.pi / 2] = 2 * rW ∧
+    d4FreeWilsonTerm rW ![0, Real.pi, Real.pi / 2, Real.pi / 2] = (7 / 3) * rW ∧
+    d4FreeWilsonTerm rW ![0, 2 * Real.pi / 3, 2 * Real.pi / 3, 2 * Real.pi / 3] = (9 / 4) * rW := by
+  have hCos2pi3 : Real.cos (2 * Real.pi / 3) = -(1 / 2) := by
+    have hEq : 2 * Real.pi / 3 = Real.pi - Real.pi / 3 := by ring
+    rw [hEq, Real.cos_pi_sub, Real.cos_pi_div_three]
   unfold d4FreeWilsonTerm
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
-    Real.cos_zero, Real.cos_pi, Real.cos_pi_div_two]
-  refine ⟨by ring, by ring, by ring, by ring⟩
+    Real.cos_zero, Real.cos_pi, Real.cos_pi_div_two, hCos2pi3]
+  refine ⟨by ring, by ring, by ring, by ring, by ring, by ring⟩
 
 /-- **Headline Theorem 2**: Exact oblique primitive `D_4` Gram matrix spectrum `{2 - √3, 2, 2, 2 + √3}`
-    with condition number `7 + 4√3 > 13.92` (vs condition number `1` on the orthogonal torus `(2L ℤ)^4`),
-    exact orthogonal shortest nonzero dual momentum lower bound `‖p‖² ≥ (π / L)²`, and exact `D_4`
-    free-Wilson doubler spectrum placing all `15` doublers at `W_{D_4} ∈ {2 r_W, (8/3) r_W}`. -/
+    with four mutually orthogonal eigenvectors and condition number `7 + 4√3 > 13.92` (vs `1` on
+    `(2L ℤ)^4`), exact orthogonal shortest nonzero dual momentum lower bound `‖p‖² ≥ (π / L)²`,
+    exact `D_4` free-Wilson evaluation across all five nonzero doubler orbits (`71` doublers:
+    `4` at `2 r_W`, `3` at `(8/3) r_W`, `8` at `2 r_W`, `24` at `(7/3) r_W`, `32` at `(9/4) r_W`),
+    and the universal lower bound `W_{D_4}(r_W, p) ≥ 2 r_W` for every nonzero zero of `K_μ(p)`. -/
 theorem thm_stbs_oblique_primitive_gram_shear_vs_orthogonal_dual_momentum :
     (primBasisMat.det = -2 ∧
      Matrix.trace primGramR = 8 ∧
      primGramR.det = 4 ∧
      primGramR *ᵥ ![1, 1, 0, 0] = (2 : ℝ) • ![1, 1, 0, 0] ∧
-     primGramR *ᵥ ![1, 0, 0, -1] = (2 : ℝ) • ![1, 0, 0, -1] ∧
+     primGramR *ᵥ ![1, -1, 0, -2] = (2 : ℝ) • ![1, -1, 0, -2] ∧
      primGramR *ᵥ ![1, -1, Real.sqrt 3, 1] = (2 + Real.sqrt 3) • ![1, -1, Real.sqrt 3, 1] ∧
      primGramR *ᵥ ![1, -1, -Real.sqrt 3, 1] = (2 - Real.sqrt 3) • ![1, -1, -Real.sqrt 3, 1] ∧
+     (dotProduct (![1, 1, 0, 0] : Fin 4 → ℝ) ![1, -1, 0, -2] = 0 ∧
+      dotProduct (![1, 1, 0, 0] : Fin 4 → ℝ) ![1, -1, Real.sqrt 3, 1] = 0 ∧
+      dotProduct (![1, 1, 0, 0] : Fin 4 → ℝ) ![1, -1, -Real.sqrt 3, 1] = 0 ∧
+      dotProduct (![1, -1, 0, -2] : Fin 4 → ℝ) ![1, -1, Real.sqrt 3, 1] = 0 ∧
+      dotProduct (![1, -1, 0, -2] : Fin 4 → ℝ) ![1, -1, -Real.sqrt 3, 1] = 0 ∧
+      dotProduct (![1, -1, Real.sqrt 3, 1] : Fin 4 → ℝ) ![1, -1, -Real.sqrt 3, 1] = 0) ∧
      (2 + Real.sqrt 3) / (2 - Real.sqrt 3) = 7 + 4 * Real.sqrt 3 ∧
      13.92 < (2 + Real.sqrt 3) / (2 - Real.sqrt 3)) ∧
     (∀ (L : ℕ), 0 < L → ∀ m : Fin 4 → ℤ, (∃ μ : Fin 4, m μ ≠ 0) →
@@ -435,9 +576,16 @@ theorem thm_stbs_oblique_primitive_gram_shear_vs_orthogonal_dual_momentum :
       d4FreeWilsonTerm rW ![0, 0, 0, 0] = 0 ∧
       d4FreeWilsonTerm rW ![Real.pi, 0, 0, 0] = 2 * rW ∧
       d4FreeWilsonTerm rW ![Real.pi, Real.pi, 0, 0] = (8 / 3) * rW ∧
-      d4FreeWilsonTerm rW ![Real.pi / 2, Real.pi / 2, Real.pi / 2, Real.pi / 2] = 2 * rW) := by
+      d4FreeWilsonTerm rW ![Real.pi / 2, Real.pi / 2, Real.pi / 2, Real.pi / 2] = 2 * rW ∧
+      d4FreeWilsonTerm rW ![0, Real.pi, Real.pi / 2, Real.pi / 2] = (7 / 3) * rW ∧
+      d4FreeWilsonTerm rW ![0, 2 * Real.pi / 3, 2 * Real.pi / 3, 2 * Real.pi / 3] = (9 / 4) * rW) ∧
+    (∀ (rW : ℝ), 0 ≤ rW → ∀ (p : Fin 4 → ℝ),
+      (∀ μ : Fin 4, d4KineticComp p μ = 0) →
+      ¬ (∀ μ : Fin 4, Real.cos (p μ) = 1) →
+      ¬ (∀ μ : Fin 4, Real.cos (p μ) = -1) →
+      2 * rW ≤ d4FreeWilsonTerm rW p) := by
   exact ⟨prim_basis_det_and_gram_spectrum, orthogonal_dual_momentum_min_norm_sq,
-    d4_free_wilson_doubler_spectrum⟩
+    d4_free_wilson_doubler_spectrum, d4_free_wilson_universal_doubler_lower_bound⟩
 
 /-! ## Section 3: Exact `W(F_4)` Triangular Stout Link Smearing on `D_4` -/
 
@@ -520,7 +668,7 @@ private theorem stout_generator_algebra {N : ℕ} (hN : 0 < N) (ρ : ℝ)
         = g * raw * gᴴ - (Matrix.trace raw / (N : ℂ)) • (g * (1 : Matrix (Fin N) (Fin N) ℂ) * gᴴ) := by
             rw [Matrix.mul_one, hgR]
       _ = g * raw * gᴴ - g * ((Matrix.trace raw / (N : ℂ)) • 1) * gᴴ := by
-            rw [Matrix.mul_smul, Matrix.smul_mul]
+            congr 1; simp only [Matrix.smul_mul, Matrix.mul_smul]
       _ = g * (raw - (Matrix.trace raw / (N : ℂ)) • 1) * gᴴ := by
             noncomm_ring
   exact ⟨hQH, hQTr, hQCov⟩
@@ -554,7 +702,7 @@ private theorem stout_generator_reverse_link {N : ℕ} (ρ : ℝ)
           rw [neg_div, neg_smul, sub_neg_eq_add, Matrix.mul_one, hUL]
     _ = -(Uᴴ * (c • ((C * Uᴴ)ᴴ - C * Uᴴ)) * U) +
         Uᴴ * ((Matrix.trace (c • ((C * Uᴴ)ᴴ - C * Uᴴ)) / (N : ℂ)) • 1) * U := by
-          rw [Matrix.mul_smul, Matrix.smul_mul]
+          congr 1; simp only [Matrix.smul_mul, Matrix.mul_smul]
     _ = -(Uᴴ * (c • ((C * Uᴴ)ᴴ - C * Uᴴ) -
           (Matrix.trace (c • ((C * Uᴴ)ᴴ - C * Uᴴ)) / (N : ℂ)) • 1) * U) := by
           noncomm_ring
@@ -567,8 +715,9 @@ private theorem stout_link_unitary_and_covariant {N : ℕ}
     ((E * U)ᴴ * (E * U) = 1) ∧
     ((E * U) * (E * U)ᴴ = 1) ∧
     ((gx * E * gxᴴ) * (gx * U * gyᴴ) = gx * (E * U) * gyᴴ) ∧
-    (E.det = 1 → U.det = 1 → (E * U).det = 1) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
+    (E.det = 1 → U.det = 1 → (E * U).det = 1) ∧
+    ((Uᴴ * Eᴴ * U) * Uᴴ = (E * U)ᴴ) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · calc (E * U)ᴴ * (E * U) = Uᴴ * (Eᴴ * E) * U := by
           simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
       _ = Uᴴ * U := by rw [hEL, Matrix.mul_one]
@@ -582,10 +731,14 @@ private theorem stout_link_unitary_and_covariant {N : ℕ}
       _ = gx * (E * U) * gyᴴ := by rw [hgxL, Matrix.mul_one]; noncomm_ring
   · intro hEd hUd
     rw [Matrix.det_mul, hEd, hUd, one_mul]
+  · calc (Uᴴ * Eᴴ * U) * Uᴴ = Uᴴ * Eᴴ * (U * Uᴴ) := by noncomm_ring
+      _ = Uᴴ * Eᴴ := by rw [hUR, Matrix.mul_one]
+      _ = (E * U)ᴴ := by rw [Matrix.conjTranspose_mul]
 
 /-- **Headline Theorem 3**: Exact 8-triangle incidence for every one of the 24 directed `D_4` roots,
     paired with exact Hermiticity, tracelessness, local `SU(N)` gauge covariance, reverse-link
-    conjugation (`Q_{-r} = -U_rᴴ Q_r U_r`), and unitarity / unit-determinant preservation of
+    conjugation (`Q_{-r} = -U_rᴴ Q_r U_r`), reverse-link unitary adjointness
+    (`(U_rᴴ E_rᴴ U_r) U_rᴴ = (E_r U_r)ᴴ`), and unitarity / unit-determinant preservation of
     `W(F_4)`-isotropic triangular stout link smearing. -/
 theorem thm_stbs_d4_triangle_stout_smearing_covariance_unitarity_and_reversal :
     (∀ r : Fin 24,
@@ -606,7 +759,8 @@ theorem thm_stbs_d4_triangle_stout_smearing_covariance_unitarity_and_reversal :
       (E * U)ᴴ * (E * U) = 1 ∧
       (E * U) * (E * U)ᴴ = 1 ∧
       (gx * E * gxᴴ) * (gx * U * gyᴴ) = gx * (E * U) * gyᴴ ∧
-      (E.det = 1 → U.det = 1 → (E * U).det = 1)) := by
+      (E.det = 1 → U.det = 1 → (E * U).det = 1) ∧
+      (Uᴴ * Eᴴ * U) * Uᴴ = (E * U)ᴴ) := by
   refine ⟨d4_every_root_has_8_equilateral_triangles, ?_,
     fun hN ρ Ω g h1 h2 => stout_generator_algebra hN ρ Ω g h1 h2,
     fun ρ C U h1 h2 => stout_generator_reverse_link ρ C U h1 h2,
@@ -633,7 +787,8 @@ private theorem scalar_sign_gap_bound (Δ1 Δ2 x y : ℝ)
   have hSumSqPos : 0 < (Δ1 + Δ2) ^ 2 := pow_pos hSumPos 2
   unfold scalarSign
   by_cases hxp : 0 ≤ x <;> by_cases hyp : 0 ≤ y
-  · simp only [hxp, hyp, ↓reduceIte, sub_self, sq, zero_mul]
+  · simp only [hxp, hyp, ↓reduceIte, sub_self]
+    rw [zero_pow (by norm_num)]
     positivity
   · simp only [hxp, hyp, ↓reduceIte]
     have hxGe : Δ1 ≤ x := by rwa [abs_of_nonneg hxp] at hx
@@ -659,7 +814,8 @@ private theorem scalar_sign_gap_bound (Δ1 Δ2 x y : ℝ)
     calc (4 : ℝ) = (4 / (Δ1 + Δ2) ^ 2) * (Δ1 + Δ2) ^ 2 := by field_simp [ne_of_gt hSumSqPos]
       _ ≤ (4 / (Δ1 + Δ2) ^ 2) * (x - y) ^ 2 :=
           mul_le_mul_of_nonneg_left hSq (by positivity)
-  · simp only [hxp, hyp, ↓reduceIte, sub_self, sq, zero_mul]
+  · simp only [hxp, hyp, ↓reduceIte, sub_self]
+    rw [zero_pow (by norm_num)]
     positivity
 
 private theorem diag_diff_entry {N : ℕ} (α β : Fin N → ℝ) (M : Matrix (Fin N) (Fin N) ℂ)
@@ -917,7 +1073,7 @@ theorem thm_stbs_su5_stout_pullback_anomaly_and_berry_cancellation :
 
 /-! ## Section 6: Thermodynamic-Limit SMG Bilinear Vanishing & Strong-Coupling Gap Persistence -/
 
-private theorem chi_over_volume_vanishes (χ : ℕ → ℝ) (C0 : ℝ) (hC0 : 0 ≤ C0)
+private theorem chi_over_volume_vanishes (χ : ℕ → ℝ) (C0 : ℝ) (_hC0 : 0 ≤ C0)
     (hBound : ∀ L : ℕ, 1 ≤ L → 0 ≤ χ L ∧ χ L ≤ C0) :
     (∀ L : ℕ, 1 ≤ L → 0 ≤ χ L / (L : ℝ) ^ 4 ∧ χ L / (L : ℝ) ^ 4 ≤ C0 / (L : ℝ) ^ 4) ∧
     (∀ ε : ℝ, 0 < ε → ∃ L0 : ℕ, 1 ≤ L0 ∧ ∀ L : ℕ, L0 ≤ L → χ L / (L : ℝ) ^ 4 < ε) := by
