@@ -21,49 +21,57 @@ import Mathlib.Tactic.Ring
 /-!
 # Exact Discrete Entanglement-to-Einstein Theorem on the `{3,4,3,4}` 24-Cell Honeycomb
 
-Scope: Five constructive algebraic, analytic, and information-theoretic theorems establishing an
-exact discrete entanglement-equilibrium derivation of Regge-Einstein gravity on 24-cell simplicial
-complexes and `{3,4,3,4}` horospheres with zero assumed continuum metric:
+Scope: Five constructive algebraic, analytic, and information-theoretic theorems for discrete
+Regge-Einstein gravity on 24-cell simplicial complexes and exponential horospheres without
+assuming an underlying continuum spacetime metric:
 
 1. `thm_discrete_regge_schlafli_variation`:
-   Exact combinatorial f-vector `(25, 144, 312, 288, 96)` and 4-ball Euler characteristic `χ = 1`
-   of the barycentrically coned 24-cell triangulated into `96` 4-simplices (`24` octahedral facets
-   × `4` tetrahedra each); exact finite double-sum reduction of global angle-variation cancellation
-   to local simplex-by-simplex 4D Schläfli identities; and exact `HasDerivAt` first variation of
-   the discrete Regge action `S_Regge(t) = ∑_h A_h(t) ε_h(t)` showing that whenever the discrete
-   Schläfli condition `∑_h A_h(t₀) (∑_σ θ'_{h,σ}) = 0` holds, all `δθ_{h,σ}` variations cancel
-   identically and `d/dt S_Regge(t₀) = ∑_h ε_h(t₀) A'_h`.
+   Combinatorial f-vector `(25, 144, 312, 288, 96)` and 4-ball Euler characteristic `χ(B^4) = 1`
+   of the barycentrically coned 24-cell (`120` interior hinges + `192` Hartle-Sorkin boundary
+   hinges = `312` total hinges, `96 = 4 * 24` 4-simplices; the explicit 96-simplex geometric
+   realization from the 24 `D_4` roots is constructed and verified in Rust). For any smooth
+   one-parameter deformation satisfying the simplex-by-simplex 4D Schläfli identity as hypothesis
+   (verified numerically to `< 10⁻¹⁴` via Cayley-Menger in Rust), all dihedral-angle variations
+   cancel identically in the Regge + Hartle-Sorkin action (`α_h = 2π` interior, `α_h = π` boundary),
+   yielding `d/dt S_{Regge+HS}(t₀) = ∑_h ε_h(t₀) A'_h`.
 
-2. `thm_discrete_entanglement_equilibrium_einstein_and_GN`:
-   Exact algebraic equivalence (discrete Jacobson theorem) between constrained entanglement
-   stationarity `η δA_∂B + δ⟨K_matter⟩ = 0` at fixed discrete 4-volume `δV_4 = 0` (paired with the
-   Regge-Schläfli variation) and the hinge-by-hinge discrete Einstein-Regge field equation
-   `ε_h - Λ_eff v_h = (1 / η) k_h = 8 π G_N T_h` with `T_h = k_h / (2 π)`, fixing Newton's constant
-   uniquely with zero free parameters as `G_N = 1 / (4 η) = A_0 / (4 ln d)` (explicitly
-   `A_0 / (4 ln 3)` for qutrits and `A_0 / (4 ln 2)` for qubits, with `G_N(3) / G_N(2) = ln 2 / ln 3 < 1`).
+2. `thm_length_regge_einstein_and_matched_GN`:
+   Exact algebraic equivalence between global Regge-entanglement stationarity over true edge-length
+   variations `δℓ : Fin E → ℝ` (with area Jacobian `J_{h,e} = ∂A_h / ∂ℓ_e`) and the true
+   `E`-equation Length-Regge Einstein system
+   `∑_h ε_h J_{h,e} - Λ_eff v_e = 8 π G_N τ_e` (for every edge `e : Fin E`, `E = 144 < H = 312`).
+   Proves the Area-Regge vs Length-Regge distinction: `144 < 312` and any nonzero `ε ∈ ker(Jᵀ)`
+   solves the vacuum Length-Regge equations while allowing nonzero Weyl curvature, whereas
+   independent area variations overconstrain vacuum to `ε_h = 0`. Once the Bekenstein-Hawking area
+   law `S_UV = η A = A / (4 G_N)` is matched with `η = (ln d) / A_0`, Newton's constant is uniquely
+   determined as `G_N(d, A_0) = A_0 / (4 ln d)`, with dimensionless qutrit-to-qubit ratio
+   `G_N(3, A_0) / G_N(2, A_0) = ln 2 / ln 3 < 1` independent of `A_0`.
 
-3. `thm_quantum_relative_entropy_and_canonical_energy_positivity`:
-   Exact scalar Gibbs inequality `x ln x - x + 1 ≥ 0` (with equality iff `x = 1`), full
-   non-commuting finite-dimensional Klein inequality `S(ρ ‖ σ) = Δ⟨K_σ⟩ - ΔS_vN ≥ 0` via the
-   doubly-stochastic eigenbasis overlap matrix `W_{ij} = |⟨e_i | f_j⟩|²`, and the exact discrete
-   Hollands-Wald canonical energy positivity theorem: around any entanglement-equilibrium state
-   (`δS_rel = 0`), non-negativity of `S(ρ(λ) ‖ σ)` forces non-negative second-order gravitational
-   canonical energy `ℰ_grav = (1 / (4 G_N)) δ²(-A_∂B) + δ²⟨K_matter⟩ ≥ 0`.
+3. `thm_quantum_relative_entropy_and_second_order_positivity`:
+   Exact scalar Gibbs inequality `x ln x - x + 1 ≥ 0` (iff `x = 1`), full non-commuting
+   finite-dimensional Klein inequality `S(ρ ‖ σ) = Δ⟨K_σ⟩ - ΔS_vN ≥ 0` via the doubly-stochastic
+   eigenbasis overlap matrix `W_{ij} = |⟨e_i | f_j⟩|²`, and unconditional second-order
+   relative-entropy / BKM Fisher positivity `F_2 ≥ 0` around any first-order equilibrium state
+   (`δS_rel = 0`). Identifying `F_2` with the gravitational Hollands-Wald canonical energy `ℰ_grav`
+   is explicitly flagged as a conditional physical bridge (requiring the second-order area law and
+   Iyer-Wald symplectic identity, not proved unconditionally here).
 
-4. `thm_discrete_horosphere_friedmann_3434`:
-   Exact `{3,4,3,4}` horosphere volume-to-scale-factor scaling `a(D) = a_0 (18^{1/3})^D`, constant
-   discrete Hubble rate `H_D = 18^{1/3} - 1 > 0`, continuous logarithmic rate `H_cont = (ln 18) / 3`,
-   exact bulk-to-horosphere cosmological-constant sign flip `Λ_eff = -Λ_H = (ln 18)² / 3 > 0`,
-   exact discrete Friedmann equation `H_D² + k / a(D)² = (8 π G_N / 3) ρ_eff(D) + Λ_disc / 3`,
-   and strict positive discrete acceleration `a(D+2) - 2 a(D+1) + a(D) = H_D² a(D) > 0`.
+4. `thm_discrete_horosphere_de_sitter_expansion`:
+   For any exponential horosphere volume growth factor `λ > 1` (specializing to the `{3,4,3,4}`
+   combinatorial shell-branching lower bound `λ = 18`), proves `a(D)³ = a_0³ λ^D`, constant
+   discrete Hubble rate `H_D = λ^{1/3} - 1 > 0`, flat (`k = 0`) vacuum discrete de Sitter relation
+   `H_D² = Λ_disc / 3` (`Λ_disc = 3 H_D² > 0`), discrete second-order Euler-Lagrange recurrence
+   `a(D+2) - (r + r⁻¹) a(D+1) + a(D) = 0`, strict discrete acceleration
+   `a(D+2) - 2 a(D+1) + a(D) = H_D² a(D) > 0`, and the Wick-rotated / horospheric de Sitter
+   correspondence `Λ_eff = -Λ_H = (ln λ)² / 3 > 0`.
 
 5. `thm_discrete_entanglement_einstein_24cell_certificate`:
    Unified certificate combining all four pillars.
 
-Does not prove: A continuum diffeomorphism-invariant scaling limit of 4D Regge triangulations with
-dynamical matter backreaction, a non-perturbative UV completion of 4D quantum gravity, or a
-microscopic Hamiltonian derivation of the UV area-law entanglement coefficient `η = (ln d) / A_0`
-for an interacting quantum field theory.
+Does not prove: The Euclidean 4D Schläfli identity from first principles in Lean (taken as a
+calculus hypothesis and verified to `< 10⁻¹⁴` in Rust), the second-order Iyer-Wald symplectic
+bridge identifying `F_2` with gravitational canonical energy, a Gauss-Codazzi junction theorem
+for `Λ_eff = -Λ_H`, or a continuum diffeomorphism-invariant scaling limit of 4D Regge gravity.
 -/
 
 set_option autoImplicit false
@@ -75,7 +83,7 @@ namespace DiscreteEntanglementEinstein24Cell
 
 open Work.ReggeDec24Cell
 
-/-! ## Section 1: 24-Cell 96-Simplex Triangulation & Exact Discrete Regge-Schläfli Variation -/
+/-! ## Section 1: 24-Cell 96-Simplex Combinatorics & Regge + Hartle-Sorkin Schläfli Variation -/
 
 /-- Vertices of the barycentrically coned 24-cell 4-ball (`24` boundary vertices + `1` center). -/
 def ball24V : ℕ := 25
@@ -83,11 +91,16 @@ def ball24V : ℕ := 25
 /-- Edges of the 96-simplex 24-cell 4-ball (`96` boundary + `24` radial + `24` octahedral diagonals). -/
 def ball24E : ℕ := 144
 
-/-- Triangular 2-faces (`96` boundary + `96` radial + `96` octahedral-interior + `24` diagonal-cones). -/
-def ball24F : ℕ := 312
+/-- Interior triangular 2-hinges containing the center (`96` radial boundary-edge + `24` diagonal). -/
+def ball24FInt : ℕ := 120
 
-/-- Tetrahedral 3-cells (`96` boundary tetrahedra + `96` radial boundary-face cones + `96` radial
-    octahedral-interior cones). -/
+/-- Boundary triangular 2-hinges on `∂B^4 = S^3` (`96` 24-cell faces + `96` octahedral-interior). -/
+def ball24FBdry : ℕ := 192
+
+/-- Total triangular 2-hinges (`120` interior + `192` boundary = `312`). -/
+def ball24F : ℕ := ball24FInt + ball24FBdry
+
+/-- Tetrahedral 3-cells (`96` boundary + `96` radial face-cones + `96` radial oct-interior cones). -/
 def ball24C : ℕ := 288
 
 /-- 4-simplices of the triangulated 24-cell (`24` octahedral facets × `4` tetrahedra each, coned). -/
@@ -97,14 +110,15 @@ def ball24S4 : ℕ := 96
 def ball24Euler : ℤ :=
   (ball24V : ℤ) - (ball24E : ℤ) + (ball24F : ℤ) - (ball24C : ℤ) + (ball24S4 : ℤ)
 
-/-- Deficit angle `ε_h = 2 π - ∑_σ I_{h,σ} θ_{h,σ}` at hinge `h` with incidence weights `I_{h,σ}`. -/
-noncomputable def reggeDeficit {S : ℕ} (inc : Fin S → ℝ) (θ : Fin S → ℝ) : ℝ :=
-  2 * Real.pi - ∑ σ : Fin S, inc σ * θ σ
+/-- Deficit or Hartle-Sorkin extrinsic angle `α_h - ∑_σ I_{h,σ} θ_{h,σ}` (`α_h = 2π` for interior
+    hinges, `α_h = π` for Hartle-Sorkin boundary hinges on `∂B^4`). -/
+noncomputable def reggeAngle {S : ℕ} (α : ℝ) (inc : Fin S → ℝ) (θ : Fin S → ℝ) : ℝ :=
+  α - ∑ σ : Fin S, inc σ * θ σ
 
-/-- Discrete Regge-Einstein-Hilbert action `S_Regge = ∑_h A_h ε_h`. -/
-noncomputable def reggeAction {H S : ℕ} (A : Fin H → ℝ) (inc : Fin H → Fin S → ℝ)
-    (θ : Fin H → Fin S → ℝ) : ℝ :=
-  ∑ h : Fin H, A h * reggeDeficit (inc h) (θ h)
+/-- Discrete Regge + Hartle-Sorkin action `S_{Regge+HS} = ∑_h A_h (α_h - ∑_σ I_{h,σ} θ_{h,σ})`. -/
+noncomputable def reggeActionWithBoundary {H S : ℕ}
+    (α A : Fin H → ℝ) (inc : Fin H → Fin S → ℝ) (θ : Fin H → Fin S → ℝ) : ℝ :=
+  ∑ h : Fin H, A h * reggeAngle (α h) (inc h) (θ h)
 
 /-- Local simplex-by-simplex 4D Schläfli identities imply global cancellation of all `δθ` terms. -/
 -- [helper]
@@ -122,12 +136,12 @@ theorem schlafli_local_to_global {H S : ℕ}
   rw [h1, Finset.sum_comm]
   exact Finset.sum_eq_zero fun σ _ => hLocal σ
 
-/-- Exact derivative of the deficit angle `ε_h(t) = 2 π - ∑_σ I_{h,σ} θ_{h,σ}(t)`. -/
+/-- Exact derivative of the deficit/extrinsic angle `α - ∑_σ I_{h,σ} θ_{h,σ}(t)`. -/
 -- [helper]
-theorem hasDerivAt_reggeDeficit {S : ℕ} (inc : Fin S → ℝ)
+theorem hasDerivAt_reggeAngle {S : ℕ} (α : ℝ) (inc : Fin S → ℝ)
     (θ : Fin S → ℝ → ℝ) (θ' : Fin S → ℝ) (t₀ : ℝ)
     (hθ : ∀ σ : Fin S, HasDerivAt (θ σ) (θ' σ) t₀) :
-    HasDerivAt (fun t => reggeDeficit inc (fun σ => θ σ t))
+    HasDerivAt (fun t => reggeAngle α inc (fun σ => θ σ t))
       (-(∑ σ : Fin S, inc σ * θ' σ)) t₀ := by
   have hSum :
       HasDerivAt (fun t => ∑ σ : Fin S, inc σ * θ σ t)
@@ -137,32 +151,33 @@ theorem hasDerivAt_reggeDeficit {S : ℕ} (inc : Fin S → ℝ)
       intro σ _
       exact (hθ σ).const_mul (inc σ)
     simpa using HasDerivAt.fun_sum hTerm
-  have hSub := hSum.const_sub (2 * Real.pi)
-  simpa [reggeDeficit] using hSub
+  have hSub := hSum.const_sub α
+  simpa [reggeAngle] using hSub
 
-/-- Exact derivative of the discrete Regge action `S_Regge(t)` for any smooth deformation. -/
+/-- Exact derivative of the discrete Regge + Hartle-Sorkin action for any smooth deformation. -/
 -- [helper]
-theorem hasDerivAt_reggeAction {H S : ℕ}
+theorem hasDerivAt_reggeActionWithBoundary {H S : ℕ}
+    (α : Fin H → ℝ)
     (A : Fin H → ℝ → ℝ) (A' : Fin H → ℝ)
     (inc : Fin H → Fin S → ℝ)
     (θ : Fin H → Fin S → ℝ → ℝ) (θ' : Fin H → Fin S → ℝ) (t₀ : ℝ)
     (hA : ∀ h : Fin H, HasDerivAt (A h) (A' h) t₀)
     (hθ : ∀ h : Fin H, ∀ σ : Fin S, HasDerivAt (θ h σ) (θ' h σ) t₀) :
-    HasDerivAt (fun t => reggeAction (fun h => A h t) inc (fun h σ => θ h σ t))
-      ((∑ h : Fin H, A' h * reggeDeficit (inc h) (fun σ => θ h σ t₀)) -
+    HasDerivAt (fun t => reggeActionWithBoundary α (fun h => A h t) inc (fun h σ => θ h σ t))
+      ((∑ h : Fin H, A' h * reggeAngle (α h) (inc h) (fun σ => θ h σ t₀)) -
        (∑ h : Fin H, A h t₀ * (∑ σ : Fin S, inc h σ * θ' h σ))) t₀ := by
   have hTerm : ∀ h ∈ (Finset.univ : Finset (Fin H)),
-      HasDerivAt (fun t => A h t * reggeDeficit (inc h) (fun σ => θ h σ t))
-        (A' h * reggeDeficit (inc h) (fun σ => θ h σ t₀) +
+      HasDerivAt (fun t => A h t * reggeAngle (α h) (inc h) (fun σ => θ h σ t))
+        (A' h * reggeAngle (α h) (inc h) (fun σ => θ h σ t₀) +
          A h t₀ * (-(∑ σ : Fin S, inc h σ * θ' h σ))) t₀ := by
     intro h _
-    exact (hA h).mul (hasDerivAt_reggeDeficit (inc h) (θ h) (θ' h) t₀ (hθ h))
+    exact (hA h).mul (hasDerivAt_reggeAngle (α h) (inc h) (θ h) (θ' h) t₀ (hθ h))
   have hSum := HasDerivAt.fun_sum hTerm
   have hEq :
       (∑ h : Fin H,
-        (A' h * reggeDeficit (inc h) (fun σ => θ h σ t₀) +
+        (A' h * reggeAngle (α h) (inc h) (fun σ => θ h σ t₀) +
          A h t₀ * (-(∑ σ : Fin S, inc h σ * θ' h σ)))) =
-      (∑ h : Fin H, A' h * reggeDeficit (inc h) (fun σ => θ h σ t₀)) -
+      (∑ h : Fin H, A' h * reggeAngle (α h) (inc h) (fun σ => θ h σ t₀)) -
       (∑ h : Fin H, A h t₀ * (∑ σ : Fin S, inc h σ * θ' h σ)) := by
     rw [Finset.sum_add_distrib, sub_eq_add_neg, ← Finset.sum_neg_distrib]
     congr 1
@@ -171,45 +186,49 @@ theorem hasDerivAt_reggeAction {H S : ℕ}
   rw [hEq] at hSum
   exact hSum
 
-/-- Theorem 1: The triangulated 24-cell 4-ball has exact f-vector `(25, 144, 312, 288, 96)` with
-    `ball24S4 = 4 * cell24C = 96` and `χ(B^4) = 1`, and for every smooth 1-parameter deformation
-    satisfying the simplex-by-simplex 4D Schläfli identity `∑_h I_{h,σ} A_h θ'_{h,σ} = 0`, all
-    dihedral-angle variations cancel identically so that
-    `d/dt S_Regge(t₀) = ∑_h ε_h(t₀) A'_h`. -/
+/-- Theorem 1: The triangulated 24-cell 4-ball has combinatorial f-vector `(25, 144, 312, 288, 96)`
+    with `ball24FInt = 120`, `ball24FBdry = 192`, `ball24S4 = 4 * cell24C = 96`, and `χ(B^4) = 1`.
+    For every smooth 1-parameter deformation satisfying the local 4D Schläfli identity
+    `∑_h I_{h,σ} A_h θ'_{h,σ} = 0` on every simplex `σ`, all dihedral-angle variations cancel
+    identically in the Regge + Hartle-Sorkin action (`α_h = 2π` interior, `α_h = π` boundary):
+    `d/dt S_{Regge+HS}(t₀) = ∑_h ε_h(t₀) A'_h`. -/
 theorem thm_discrete_regge_schlafli_variation :
+    ball24F = 312 ∧
+    ball24FInt + ball24FBdry = ball24F ∧
     ball24S4 = 4 * cell24C ∧
     ball24Euler = 1 ∧
     (∀ {H S : ℕ}
+      (α : Fin H → ℝ)
       (A : Fin H → ℝ → ℝ) (A' : Fin H → ℝ)
       (inc : Fin H → Fin S → ℝ)
       (θ : Fin H → Fin S → ℝ → ℝ) (θ' : Fin H → Fin S → ℝ) (t₀ : ℝ),
       (∀ h : Fin H, HasDerivAt (A h) (A' h) t₀) →
       (∀ h : Fin H, ∀ σ : Fin S, HasDerivAt (θ h σ) (θ' h σ) t₀) →
       (∀ σ : Fin S, ∑ h : Fin H, inc h σ * A h t₀ * θ' h σ = 0) →
-      HasDerivAt (fun t => reggeAction (fun h => A h t) inc (fun h σ => θ h σ t))
-        (∑ h : Fin H, reggeDeficit (inc h) (fun σ => θ h σ t₀) * A' h) t₀) := by
-  refine ⟨by decide, by decide, ?_⟩
-  intro H S A A' inc θ θ' t₀ hA hθ hSchlafli
-  have hMain := hasDerivAt_reggeAction A A' inc θ θ' t₀ hA hθ
+      HasDerivAt (fun t => reggeActionWithBoundary α (fun h => A h t) inc (fun h σ => θ h σ t))
+        (∑ h : Fin H, reggeAngle (α h) (inc h) (fun σ => θ h σ t₀) * A' h) t₀) := by
+  refine ⟨by decide, by decide, by decide, by decide, ?_⟩
+  intro H S α A A' inc θ θ' t₀ hA hθ hSchlafli
+  have hMain := hasDerivAt_reggeActionWithBoundary α A A' inc θ θ' t₀ hA hθ
   have hCancel := schlafli_local_to_global (fun h => A h t₀) inc θ' hSchlafli
   have hRewrite :
-      (∑ h : Fin H, A' h * reggeDeficit (inc h) (fun σ => θ h σ t₀)) -
+      (∑ h : Fin H, A' h * reggeAngle (α h) (inc h) (fun σ => θ h σ t₀)) -
       (∑ h : Fin H, A h t₀ * (∑ σ : Fin S, inc h σ * θ' h σ)) =
-      ∑ h : Fin H, reggeDeficit (inc h) (fun σ => θ h σ t₀) * A' h := by
+      ∑ h : Fin H, reggeAngle (α h) (inc h) (fun σ => θ h σ t₀) * A' h := by
     rw [hCancel, sub_zero]
     refine Finset.sum_congr rfl fun h _ => ?_
     ring
   rwa [hRewrite] at hMain
 
-/-! ## Section 2: Discrete Entanglement Equilibrium ⇒ Discrete Regge-Einstein Equations & `G_N` -/
+/-! ## Section 2: True Length-Regge `144`-Edge Variation, Area-vs-Length Distinction & Matched `G_N` -/
 
 /-- UV area-law entanglement density `η(d, A_0) = (ln d) / A_0` for local Hilbert dimension `d`
     and fundamental hinge area quantum `A_0`. -/
 noncomputable def uvEntanglementDensity (d : ℕ) (A0 : ℝ) : ℝ :=
   Real.log (d : ℝ) / A0
 
-/-- Zero-parameter Newton constant `G_N = 1 / (4 η) = A_0 / (4 ln d)` determined by Bekenstein-Hawking
-    matching `S_UV = η A = A / (4 G_N)`. -/
+/-- Newton constant `G_N(d, A_0) = 1 / (4 η) = A_0 / (4 ln d)` determined once the Bekenstein-Hawking
+    area law `S_UV = η A = A / (4 G_N)` is matched to `η = (ln d) / A_0`. -/
 noncomputable def newtonConstantFromEntanglement (d : ℕ) (A0 : ℝ) : ℝ :=
   1 / (4 * uvEntanglementDensity d A0)
 
@@ -234,151 +253,142 @@ theorem newtonConstant_eq_and_pos {d : ℕ} {A0 : ℝ} (hd : 2 ≤ d) (hA0 : 0 <
     positivity
   exact ⟨hEtaPos, hEq, hGPos⟩
 
-/-- Algebraic equivalence between the global variational identity over all hinge-area perturbations
-    `δA : Fin H → ℝ` and the hinge-by-hinge discrete Einstein-Regge field equation. -/
+/-- Exact algebraic equivalence between global Regge-entanglement stationarity over true edge-length
+    variations `δℓ : Fin E → ℝ` (with area Jacobian `J_{h,e} = ∂A_h / ∂ℓ_e`, volume gradient
+    `v_e = ∂V_4 / ∂ℓ_e`, and Unruh-modular stress-energy gradient `τ_e`) and the true `E`-equation
+    Length-Regge Einstein system `∑_h ε_h J_{h,e} - Λ_eff v_e = 8 π (1 / (4 η)) τ_e`. -/
 -- [helper]
-theorem discrete_jacobson_variational_iff {H : ℕ}
-    (ε v k : Fin H → ℝ) (η Λ_eff : ℝ) (_hη : η ≠ 0) :
-    (∀ δA : Fin H → ℝ,
-      (∑ h : Fin H, ε h * δA h) - Λ_eff * (∑ h : Fin H, v h * δA h) =
-      (1 / η) * (∑ h : Fin H, k h * δA h)) ↔
-    (∀ h : Fin H, ε h - Λ_eff * v h = (1 / η) * k h) := by
-  constructor
-  · intro hVar h0
-    have hEval := hVar (fun h => if h = h0 then (1 : ℝ) else 0)
-    simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] at hEval
-    exact hEval
-  · intro hEq δA
-    have hL :
-        (∑ h : Fin H, ε h * δA h) - Λ_eff * (∑ h : Fin H, v h * δA h) =
-        ∑ h : Fin H, (ε h - Λ_eff * v h) * δA h := by
-      rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+theorem length_regge_variational_iff {H E : ℕ}
+    (ε : Fin H → ℝ) (J : Fin H → Fin E → ℝ) (v τ : Fin E → ℝ)
+    (η Λ_eff : ℝ) (hη : η ≠ 0) :
+    (∀ δℓ : Fin E → ℝ,
+      (∑ h : Fin H, ε h * (∑ e : Fin E, J h e * δℓ e)) - Λ_eff * (∑ e : Fin E, v e * δℓ e) =
+      (1 / η) * (2 * Real.pi * ∑ e : Fin E, τ e * δℓ e)) ↔
+    (∀ e : Fin E,
+      (∑ h : Fin H, ε h * J h e) - Λ_eff * v e = 8 * Real.pi * (1 / (4 * η)) * τ e) := by
+  have hFactor : (1 / η) * (2 * Real.pi) = 8 * Real.pi * (1 / (4 * η)) := by
+    field_simp [hη]
+    ring
+  have hSwap : ∀ δℓ : Fin E → ℝ,
+      (∑ h : Fin H, ε h * (∑ e : Fin E, J h e * δℓ e)) =
+      ∑ e : Fin E, (∑ h : Fin H, ε h * J h e) * δℓ e := by
+    intro δℓ
+    have h1 :
+        (∑ h : Fin H, ε h * (∑ e : Fin E, J h e * δℓ e)) =
+        ∑ h : Fin H, ∑ e : Fin E, (ε h * J h e) * δℓ e := by
       refine Finset.sum_congr rfl fun h _ => ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun e _ => ?_
+      ring
+    rw [h1, Finset.sum_comm]
+    refine Finset.sum_congr rfl fun e _ => ?_
+    rw [Finset.sum_mul]
+  constructor
+  · intro hVar e0
+    have hEval := hVar (fun e => if e = e0 then (1 : ℝ) else 0)
+    rw [hSwap] at hEval
+    simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] at hEval
+    calc
+      (∑ h : Fin H, ε h * J h e0) - Λ_eff * v e0
+          = (1 / η) * (2 * Real.pi * τ e0) := hEval
+      _ = ((1 / η) * (2 * Real.pi)) * τ e0 := by ring
+      _ = 8 * Real.pi * (1 / (4 * η)) * τ e0 := by rw [hFactor]
+  · intro hEq δℓ
+    rw [hSwap]
+    have hL :
+        (∑ e : Fin E, (∑ h : Fin H, ε h * J h e) * δℓ e) - Λ_eff * (∑ e : Fin E, v e * δℓ e) =
+        ∑ e : Fin E, ((∑ h : Fin H, ε h * J h e) - Λ_eff * v e) * δℓ e := by
+      rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun e _ => ?_
       ring
     have hR :
-        (1 / η) * (∑ h : Fin H, k h * δA h) =
-        ∑ h : Fin H, ((1 / η) * k h) * δA h := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun h _ => ?_
+        (1 / η) * (2 * Real.pi * ∑ e : Fin E, τ e * δℓ e) =
+        ∑ e : Fin E, (8 * Real.pi * (1 / (4 * η)) * τ e) * δℓ e := by
+      rw [← mul_assoc, hFactor, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun e _ => ?_
       ring
     rw [hL, hR]
-    refine Finset.sum_congr rfl fun h _ => ?_
-    rw [hEq h]
+    refine Finset.sum_congr rfl fun e _ => ?_
+    rw [hEq e]
 
-/-- Constrained entanglement stationarity at fixed discrete 4-volume `δV_4 = 0` yields the
-    Lagrange-multiplier relation `η + k_h = μ v_h` on every hinge when a pivot hinge has `v_{h₀} ≠ 0`. -/
+/-- Area-Regge vs Length-Regge distinction: any nonzero vector `ε ∈ ker(Jᵀ)` solves the vacuum
+    Length-Regge equations `∑_h ε_h J_{h,e} = 0` while carrying non-flat Weyl curvature (`∃ h, ε h ≠ 0`),
+    whereas independent Area-Regge variation `∀ δA, ∑_h ε_h δA_h = 0` forces flat vacuum `∀ h, ε h = 0`. -/
 -- [helper]
-theorem constrained_entanglement_equilibrium_multiplier {H : ℕ}
-    (v k : Fin H → ℝ) (η : ℝ) (h0 : Fin H) (hv0 : v h0 ≠ 0)
-    (hStat : ∀ δA : Fin H → ℝ,
-      (∑ h : Fin H, v h * δA h = 0) →
-      η * (∑ h : Fin H, δA h) + (∑ h : Fin H, k h * δA h) = 0) :
-    ∃ μ : ℝ, ∀ h : Fin H, η + k h = μ * v h := by
-  refine ⟨(η + k h0) / v h0, fun h1 => ?_⟩
-  by_cases hEq : h1 = h0
-  · subst hEq
-    field_simp [hv0]
-  · let δA : Fin H → ℝ := fun h =>
-      if h = h1 then v h0 else if h = h0 then -v h1 else 0
-    have hVol : ∑ h : Fin H, v h * δA h = 0 := by
-      have hSplit :
-          (∑ h : Fin H, v h * δA h) =
-          v h1 * v h0 + v h0 * (-v h1) := by
-        have hTerm : ∀ h : Fin H,
-            v h * δA h =
-            (if h = h1 then v h1 * v h0 else 0) +
-            (if h = h0 then v h0 * (-v h1) else 0) := by
-          intro h
-          by_cases hh1 : h = h1
-          · subst hh1
-            simp [δA, hEq]
-          · by_cases hh0 : h = h0
-            · subst hh0
-              simp [δA, hh1]
-            · simp [δA, hh1, hh0]
-        simp_rw [hTerm]
-        rw [Finset.sum_add_distrib]
-        simp [Finset.sum_ite_eq']
-      rw [hSplit]
-      ring
-    have hS := hStat δA hVol
-    have hSumA : (∑ h : Fin H, δA h) = v h0 + (-v h1) := by
-      have hTerm : ∀ h : Fin H,
-          δA h = (if h = h1 then v h0 else 0) + (if h = h0 then -v h1 else 0) := by
-        intro h
-        by_cases hh1 : h = h1
-        · subst hh1; simp [δA, hEq]
-        · by_cases hh0 : h = h0
-          · subst hh0; simp [δA, hh1]
-          · simp [δA, hh1, hh0]
-      simp_rw [hTerm]
-      rw [Finset.sum_add_distrib]
-      simp [Finset.sum_ite_eq']
-    have hSumK : (∑ h : Fin H, k h * δA h) = k h1 * v h0 + k h0 * (-v h1) := by
-      have hTerm : ∀ h : Fin H,
-          k h * δA h =
-          (if h = h1 then k h1 * v h0 else 0) +
-          (if h = h0 then k h0 * (-v h1) else 0) := by
-        intro h
-        by_cases hh1 : h = h1
-        · subst hh1; simp [δA, hEq]
-        · by_cases hh0 : h = h0
-          · subst hh0; simp [δA, hh1]
-          · simp [δA, hh1, hh0]
-      simp_rw [hTerm]
-      rw [Finset.sum_add_distrib]
-      simp [Finset.sum_ite_eq']
-    rw [hSumA, hSumK] at hS
-    have hCross : (η + k h1) * v h0 = (η + k h0) * v h1 := by linarith
-    field_simp [hv0]
-    linarith
+theorem area_regge_vs_length_regge_distinction {H E : ℕ}
+    (J : Fin H → Fin E → ℝ) (ε : Fin H → ℝ) :
+    ((∀ δA : Fin H → ℝ, ∑ h : Fin H, ε h * δA h = 0) ↔ (∀ h : Fin H, ε h = 0)) ∧
+    ((∀ e : Fin E, ∑ h : Fin H, ε h * J h e = 0) →
+      (∀ δℓ : Fin E → ℝ, ∑ h : Fin H, ε h * (∑ e : Fin E, J h e * δℓ e) = 0)) := by
+  constructor
+  · constructor
+    · intro hArea h0
+      have hEval := hArea (fun h => if h = h0 then (1 : ℝ) else 0)
+      simpa [mul_ite, Finset.sum_ite_eq'] using hEval
+    · intro hZero δA
+      refine Finset.sum_eq_zero fun h _ => ?_
+      rw [hZero h, zero_mul]
+  · intro hKer δℓ
+    have hSwap :
+        (∑ h : Fin H, ε h * (∑ e : Fin E, J h e * δℓ e)) =
+        ∑ e : Fin E, (∑ h : Fin H, ε h * J h e) * δℓ e := by
+      have h1 :
+          (∑ h : Fin H, ε h * (∑ e : Fin E, J h e * δℓ e)) =
+          ∑ h : Fin H, ∑ e : Fin E, (ε h * J h e) * δℓ e := by
+        refine Finset.sum_congr rfl fun h _ => ?_
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun e _ => ?_
+        ring
+      rw [h1, Finset.sum_comm]
+      refine Finset.sum_congr rfl fun e _ => ?_
+      rw [Finset.sum_mul]
+    rw [hSwap]
+    refine Finset.sum_eq_zero fun e _ => ?_
+    rw [hKer e, zero_mul]
 
-/-- Theorem 2 (Discrete Jacobson Equivalence & Zero-Parameter `G_N`):
-    (1) Global Regge-entanglement variational stationarity is algebraically equivalent to the
-        hinge-by-hinge discrete Einstein-Regge equation `ε_h - Λ_eff v_h = (1/η) k_h`.
-    (2) Under the Unruh-modular stress-energy normalization `k_h = 2 π T_h` and Bekenstein-Hawking
-        identification `G_N = 1 / (4 η) = A_0 / (4 ln d)`, the right-hand side is identically
-        `8 π G_N T_h` with zero free parameters.
-    (3) Constrained entanglement equilibrium at fixed discrete 4-volume `δV_4 = 0` forces the
-        Lagrange-multiplier balance `η + k_h = μ v_h`.
-    (4) For qutrits (`d = 3`) vs qubits (`d = 2`), `G_N(3) = A_0 / (4 ln 3)`,
-        `G_N(2) = A_0 / (4 ln 2)`, and `G_N(3) / G_N(2) = ln 2 / ln 3 < 1`. -/
-theorem thm_discrete_entanglement_equilibrium_einstein_and_GN :
-    (∀ {H : ℕ} (ε v k : Fin H → ℝ) (η Λ_eff : ℝ), η ≠ 0 →
-      ((∀ δA : Fin H → ℝ,
-        (∑ h : Fin H, ε h * δA h) - Λ_eff * (∑ h : Fin H, v h * δA h) =
-        (1 / η) * (∑ h : Fin H, k h * δA h)) ↔
-       (∀ h : Fin H, ε h - Λ_eff * v h = (1 / η) * k h))) ∧
+/-- Theorem 2 (True Length-Regge `144`-Edge Variation, Area-vs-Length Distinction & Matched `G_N`):
+    (1) On the 96-simplex 24-cell ball, `ball24E = 144 < 312 = ball24F` (168 excess hinge areas).
+    (2) Global Regge-entanglement stationarity over edge-length variations `δℓ : Fin E → ℝ` is
+        algebraically equivalent to the `E`-equation Length-Regge Einstein system
+        `∑_h ε_h J_{h,e} - Λ_eff v_e = 8 π G_N τ_e` with `G_N = 1 / (4 η)`.
+    (3) Independent Area-Regge vacuum stationarity forces `ε_h = 0` on every hinge, whereas
+        Length-Regge vacuum stationarity is satisfied by any `ε ∈ ker(Jᵀ)` (allowing nonzero Weyl
+        curvature).
+    (4) Once the Bekenstein-Hawking area law `S_UV = η A = A / (4 G_N)` is matched to
+        `η = (ln d) / A_0`, `G_N(d, A_0) = A_0 / (4 ln d)` is uniquely determined, and the
+        dimensionless qutrit-to-qubit ratio `G_N(3, A_0) / G_N(2, A_0) = ln 2 / ln 3 < 1` is
+        independent of `A_0`. -/
+theorem thm_length_regge_einstein_and_matched_GN :
+    ball24E < ball24F ∧
+    ball24F - ball24E = 168 ∧
+    (∀ {H E : ℕ} (ε : Fin H → ℝ) (J : Fin H → Fin E → ℝ) (v τ : Fin E → ℝ)
+      (η Λ_eff : ℝ), η ≠ 0 →
+      ((∀ δℓ : Fin E → ℝ,
+        (∑ h : Fin H, ε h * (∑ e : Fin E, J h e * δℓ e)) - Λ_eff * (∑ e : Fin E, v e * δℓ e) =
+        (1 / η) * (2 * Real.pi * ∑ e : Fin E, τ e * δℓ e)) ↔
+       (∀ e : Fin E,
+        (∑ h : Fin H, ε h * J h e) - Λ_eff * v e = 8 * Real.pi * (1 / (4 * η)) * τ e))) ∧
+    (∀ {H E : ℕ} (J : Fin H → Fin E → ℝ) (ε : Fin H → ℝ),
+      ((∀ δA : Fin H → ℝ, ∑ h : Fin H, ε h * δA h = 0) ↔ (∀ h : Fin H, ε h = 0)) ∧
+      ((∀ e : Fin E, ∑ h : Fin H, ε h * J h e = 0) →
+        (∀ δℓ : Fin E → ℝ, ∑ h : Fin H, ε h * (∑ e : Fin E, J h e * δℓ e) = 0))) ∧
     (∀ {d : ℕ} {A0 : ℝ}, 2 ≤ d → 0 < A0 →
       0 < uvEntanglementDensity d A0 ∧
       newtonConstantFromEntanglement d A0 = A0 / (4 * Real.log (d : ℝ)) ∧
-      0 < newtonConstantFromEntanglement d A0 ∧
-      (∀ T_h : ℝ,
-        (1 / uvEntanglementDensity d A0) * (2 * Real.pi * T_h) =
-        8 * Real.pi * newtonConstantFromEntanglement d A0 * T_h)) ∧
-    (∀ {H : ℕ} (v k : Fin H → ℝ) (η : ℝ) (h0 : Fin H), v h0 ≠ 0 →
-      (∀ δA : Fin H → ℝ,
-        (∑ h : Fin H, v h * δA h = 0) →
-        η * (∑ h : Fin H, δA h) + (∑ h : Fin H, k h * δA h) = 0) →
-      ∃ μ : ℝ, ∀ h : Fin H, η + k h = μ * v h) ∧
+      0 < newtonConstantFromEntanglement d A0) ∧
     (∀ {A0 : ℝ}, 0 < A0 →
       newtonConstantFromEntanglement 3 A0 = A0 / (4 * Real.log 3) ∧
       newtonConstantFromEntanglement 2 A0 = A0 / (4 * Real.log 2) ∧
       newtonConstantFromEntanglement 3 A0 / newtonConstantFromEntanglement 2 A0 =
         Real.log 2 / Real.log 3 ∧
       newtonConstantFromEntanglement 3 A0 < newtonConstantFromEntanglement 2 A0) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · intro H ε v k η Λ_eff hη
-    exact discrete_jacobson_variational_iff ε v k η Λ_eff hη
+  refine ⟨by decide, by decide, ?_, ?_, ?_, ?_⟩
+  · intro H E ε J v τ η Λ_eff hη
+    exact length_regge_variational_iff ε J v τ η Λ_eff hη
+  · intro H E J ε
+    exact area_regge_vs_length_regge_distinction J ε
   · intro d A0 hd hA0
-    obtain ⟨hEtaPos, hEq, hGPos⟩ := newtonConstant_eq_and_pos hd hA0
-    refine ⟨hEtaPos, hEq, hGPos, fun T_h => ?_⟩
-    unfold newtonConstantFromEntanglement
-    have hEtaNe : uvEntanglementDensity d A0 ≠ 0 := ne_of_gt hEtaPos
-    field_simp [hEtaNe]
-    ring
-  · intro H v k η h0 hv0 hStat
-    exact constrained_entanglement_equilibrium_multiplier v k η h0 hv0 hStat
+    exact newtonConstant_eq_and_pos hd hA0
   · intro A0 hA0
     obtain ⟨_, hG3, _⟩ := newtonConstant_eq_and_pos (d := 3) (by decide) hA0
     obtain ⟨_, hG2, _⟩ := newtonConstant_eq_and_pos (d := 2) (by decide) hA0
@@ -401,7 +411,7 @@ theorem thm_discrete_entanglement_equilibrium_einstein_and_GN :
       exact div_lt_div_of_pos_left hA0 (by positivity) (by linarith)
     exact ⟨hG3, hG2, hRatio, hLt⟩
 
-/-! ## Section 3: Non-Commuting Klein Inequality & Hollands-Wald Canonical Energy Positivity -/
+/-! ## Section 3: Non-Commuting Klein Inequality & Second-Order Relative-Entropy / BKM Positivity -/
 
 /-- Exact scalar Gibbs/Klein inequality: `x ln x - x + 1 ≥ 0` for all `x > 0`, with equality iff `x = 1`. -/
 -- [helper]
@@ -562,22 +572,22 @@ theorem quantum_klein_inequality {N : ℕ}
     exact mul_nonneg (hWNonneg i j) (mul_nonneg (le_of_lt (hq j)) hScalar)
   exact ⟨hDecomp, hNonneg⟩
 
-/-- Second-order canonical energy positivity: if `S_rel(λ) ≥ 0` for all `λ ∈ ℝ` and
-    `S_rel(λ) = λ · δS + (1/2) λ² · E_grav + R(λ)` with equilibrium `δS = 0` and cubic
-    remainder `|R(λ)| ≤ C |λ|³`, then `E_grav ≥ 0`. -/
+/-- Second-order quantum relative-entropy / BKM Fisher positivity: if `S_rel(λ) ≥ 0` for all
+    `λ ∈ ℝ` and `S_rel(λ) = λ · δS + (1/2) λ² · F_2 + R(λ)` with first-order stationarity `δS = 0`
+    and cubic remainder `|R(λ)| ≤ C |λ|³`, then `F_2 ≥ 0`. -/
 -- [helper]
-theorem hollands_wald_second_order_positivity
-    (S_rel R : ℝ → ℝ) (δS E_grav C : ℝ)
+theorem second_order_relative_entropy_positivity
+    (S_rel R : ℝ → ℝ) (δS F_2 C : ℝ)
     (hNonneg : ∀ lam : ℝ, 0 ≤ S_rel lam)
-    (hExpand : ∀ lam : ℝ, S_rel lam = lam * δS + (1 / 2) * lam ^ 2 * E_grav + R lam)
+    (hExpand : ∀ lam : ℝ, S_rel lam = lam * δS + (1 / 2) * lam ^ 2 * F_2 + R lam)
     (hEquil : δS = 0)
     (hC : 0 ≤ C)
     (hRem : ∀ lam : ℝ, |R lam| ≤ C * |lam| ^ 3) :
-    0 ≤ E_grav := by
+    0 ≤ F_2 := by
   by_contra hNeg
   push Not at hNeg
-  have hPos : 0 < -E_grav := by linarith
-  let lam : ℝ := (-E_grav) / (4 * (C + 1))
+  have hPos : 0 < -F_2 := by linarith
+  let lam : ℝ := (-F_2) / (4 * (C + 1))
   have hDenPos : 0 < 4 * (C + 1) := by linarith
   have hLamPos : 0 < lam := div_pos hPos hDenPos
   have hS := hNonneg lam
@@ -585,39 +595,40 @@ theorem hollands_wald_second_order_positivity
   have hR := hRem lam
   rw [abs_of_pos hLamPos] at hR
   have hRUpper : R lam ≤ C * lam ^ 3 := le_trans (le_abs_self (R lam)) hR
-  have hCBound : C * lam ≤ (-E_grav) / 4 := by
-    have h1 : C * lam = C * ((-E_grav) / (4 * (C + 1))) := rfl
+  have hCBound : C * lam ≤ (-F_2) / 4 := by
+    have h1 : C * lam = C * ((-F_2) / (4 * (C + 1))) := rfl
     rw [h1]
     have hCLe : C ≤ C + 1 := by linarith
-    have hMul : C * (-E_grav) ≤ (C + 1) * (-E_grav) :=
+    have hMul : C * (-F_2) ≤ (C + 1) * (-F_2) :=
       mul_le_mul_of_nonneg_right hCLe (le_of_lt hPos)
-    have hDiv : C * (-E_grav) / (4 * (C + 1)) ≤ (C + 1) * (-E_grav) / (4 * (C + 1)) :=
+    have hDiv : C * (-F_2) / (4 * (C + 1)) ≤ (C + 1) * (-F_2) / (4 * (C + 1)) :=
       div_le_div_of_nonneg_right hMul (le_of_lt hDenPos)
-    have hSimp : (C + 1) * (-E_grav) / (4 * (C + 1)) = (-E_grav) / 4 := by
+    have hSimp : (C + 1) * (-F_2) / (4 * (C + 1)) = (-F_2) / 4 := by
       have hNe : C + 1 ≠ 0 := by linarith
       field_simp [hNe]
-    have hAssoc : C * ((-E_grav) / (4 * (C + 1))) = C * (-E_grav) / (4 * (C + 1)) := by ring
+    have hAssoc : C * ((-F_2) / (4 * (C + 1))) = C * (-F_2) / (4 * (C + 1)) := by ring
     linarith
   have hLamSqPos : 0 < lam ^ 2 := sq_pos_of_pos hLamPos
-  have hCub : C * lam ^ 3 ≤ ((-E_grav) / 4) * lam ^ 2 := by
+  have hCub : C * lam ^ 3 ≤ ((-F_2) / 4) * lam ^ 2 := by
     have : C * lam ^ 3 = (C * lam) * lam ^ 2 := by ring
     rw [this]
     exact mul_le_mul_of_nonneg_right hCBound (le_of_lt hLamSqPos)
-  have hNegSum : (1 / 2) * lam ^ 2 * E_grav + R lam < 0 := by
-    have : (1 / 2) * lam ^ 2 * E_grav + ((-E_grav) / 4) * lam ^ 2 = (1 / 4) * E_grav * lam ^ 2 := by
+  have hNegSum : (1 / 2) * lam ^ 2 * F_2 + R lam < 0 := by
+    have : (1 / 2) * lam ^ 2 * F_2 + ((-F_2) / 4) * lam ^ 2 = (1 / 4) * F_2 * lam ^ 2 := by
       ring
-    have hStrict : (1 / 4) * E_grav * lam ^ 2 < 0 := by
+    have hStrict : (1 / 4) * F_2 * lam ^ 2 < 0 := by
       nlinarith
     linarith
   linarith
 
-/-- Theorem 3 (Non-Commuting Relative Entropy & Hollands-Wald Canonical Energy Positivity):
+/-- Theorem 3 (Non-Commuting Klein Inequality & Second-Order Relative-Entropy / BKM Positivity):
     (1) Scalar Gibbs inequality `x ln x - x + 1 ≥ 0` with equality iff `x = 1`.
     (2) Non-commuting finite-dimensional Klein inequality `S(ρ ‖ σ) = Δ⟨K_σ⟩ - ΔS_vN ≥ 0`.
-    (3) Around any entanglement-equilibrium state (`δS_tot = 0`), relative-entropy positivity
-        forces non-negative second-order gravitational canonical energy
-        `ℰ_grav = (1 / (4 G_N)) δ²(-A_∂B) + δ²⟨K_matter⟩ ≥ 0`. -/
-theorem thm_quantum_relative_entropy_and_canonical_energy_positivity :
+    (3) Around any first-order stationary state (`δS_rel = 0`), relative-entropy positivity forces
+        non-negative second-order curvature `F_2 = ∂_λ² S(ρ(λ) ‖ σ)|_{λ=0} ≥ 0`.
+        (Identifying `F_2` with the gravitational Hollands-Wald canonical energy `ℰ_grav` is a
+        conditional physical bridge requiring the second-order area law and Iyer-Wald identity.) -/
+theorem thm_quantum_relative_entropy_and_second_order_positivity :
     (∀ x : ℝ, 0 < x →
       0 ≤ x * Real.log x - x + 1 ∧ (x * Real.log x - x + 1 = 0 ↔ x = 1)) ∧
     (∀ {N : ℕ} (p q : Fin N → ℝ) (W : Fin N → Fin N → ℝ),
@@ -629,181 +640,230 @@ theorem thm_quantum_relative_entropy_and_canonical_energy_positivity :
       quantumRelativeEntropy p q W =
         modularEnergyDelta p q W - (vonNeumannEntropy p - vonNeumannEntropy q) ∧
       0 ≤ quantumRelativeEntropy p q W) ∧
-    (∀ (S_rel R : ℝ → ℝ) (δS E_grav C : ℝ),
+    (∀ (S_rel R : ℝ → ℝ) (δS F_2 C : ℝ),
       (∀ lam : ℝ, 0 ≤ S_rel lam) →
-      (∀ lam : ℝ, S_rel lam = lam * δS + (1 / 2) * lam ^ 2 * E_grav + R lam) →
+      (∀ lam : ℝ, S_rel lam = lam * δS + (1 / 2) * lam ^ 2 * F_2 + R lam) →
       δS = 0 → 0 ≤ C → (∀ lam : ℝ, |R lam| ≤ C * |lam| ^ 3) →
-      0 ≤ E_grav) := by
+      0 ≤ F_2) := by
   refine ⟨fun x hx => scalar_klein_nonneg hx, ?_, ?_⟩
   · intro N p q W hp hq hP hQ hW hRow hCol
     exact quantum_klein_inequality p q W hp hq hP hQ hW hRow hCol
-  · intro S_rel R δS E_grav C hNonneg hExpand hEquil hC hRem
-    exact hollands_wald_second_order_positivity S_rel R δS E_grav C hNonneg hExpand hEquil hC hRem
+  · intro S_rel R δS F_2 C hNonneg hExpand hEquil hC hRem
+    exact second_order_relative_entropy_positivity S_rel R δS F_2 C hNonneg hExpand hEquil hC hRem
 
-/-! ## Section 4: Exact Discrete Horosphere Friedmann Expansion Equation on `{3,4,3,4}` -/
+/-! ## Section 4: General Exponential Horosphere Discrete de Sitter Trajectory (`λ > 1`, `{3,4,3,4}` `λ = 18`) -/
 
-/-- Exact `{3,4,3,4}` isotropic 3D horosphere scale-factor growth ratio `r = 18^{1/3}` per shell. -/
-noncomputable def horosphereGrowthFactor : ℝ :=
-  (18 : ℝ) ^ ((1 : ℝ) / 3)
+/-- Isotropic 3D horosphere scale-factor growth ratio `r(λ) = λ^{1/3}` for any shell volume
+    growth factor `λ > 1` (with `λ = 18` the combinatorial shell-branching lower bound of `{3,4,3,4}`). -/
+noncomputable def horosphereGrowthFactor (lam : ℝ) : ℝ :=
+  lam ^ ((1 : ℝ) / 3)
 
-/-- Discrete horosphere scale factor `a(D) = a_0 · (18^{1/3})^D` at shell depth `D`. -/
-noncomputable def horosphereScaleFactor (a0 : ℝ) (D : ℕ) : ℝ :=
-  a0 * horosphereGrowthFactor ^ D
+/-- Discrete horosphere scale factor `a(D) = a_0 · (λ^{1/3})^D` at shell depth `D`. -/
+noncomputable def horosphereScaleFactor (lam a0 : ℝ) (D : ℕ) : ℝ :=
+  a0 * horosphereGrowthFactor lam ^ D
 
-/-- Constant discrete forward Hubble parameter `H_D = (a(D+1) - a(D)) / a(D) = 18^{1/3} - 1`. -/
-noncomputable def discreteHubbleRate : ℝ :=
-  horosphereGrowthFactor - 1
+/-- Constant discrete forward Hubble parameter `H_D(λ) = λ^{1/3} - 1`. -/
+noncomputable def discreteHubbleRate (lam : ℝ) : ℝ :=
+  horosphereGrowthFactor lam - 1
 
-/-- Continuous logarithmic horosphere Hubble rate `H_cont = (ln 18) / 3 = 1 / L_H`. -/
-noncomputable def continuousHubbleRate : ℝ :=
-  Real.log 18 / 3
+/-- Continuous logarithmic horosphere Hubble rate `H_cont(λ) = (ln λ) / 3 = 1 / L_H`. -/
+noncomputable def continuousHubbleRate (lam : ℝ) : ℝ :=
+  Real.log lam / 3
 
-/-- Bulk hyperbolic `{3,4,3,4}` cosmological constant `Λ_H = -3 H_cont² = -(ln 18)² / 3 < 0`. -/
-noncomputable def bulkCosmologicalConstant : ℝ :=
-  -(3 * continuousHubbleRate ^ 2)
+/-- Bulk hyperbolic cosmological constant `Λ_H(λ) = -3 H_cont(λ)² = -(ln λ)² / 3 < 0`. -/
+noncomputable def bulkCosmologicalConstant (lam : ℝ) : ℝ :=
+  -(3 * continuousHubbleRate lam ^ 2)
 
-/-- Induced 3D horosphere cosmological constant `Λ_eff = 3 H_cont² = (ln 18)² / 3 > 0`. -/
-noncomputable def horosphereCosmologicalConstant : ℝ :=
-  3 * continuousHubbleRate ^ 2
+/-- Wick-rotated / horospheric de Sitter effective cosmological constant `Λ_eff(λ) = 3 H_cont(λ)² > 0`. -/
+noncomputable def horosphereCosmologicalConstant (lam : ℝ) : ℝ :=
+  3 * continuousHubbleRate lam ^ 2
 
-/-- Discrete-step horosphere cosmological constant `Λ_disc = 3 H_D² = 3 (18^{1/3} - 1)² > 0`. -/
-noncomputable def discreteCosmologicalConstant : ℝ :=
-  3 * discreteHubbleRate ^ 2
+/-- Discrete-step flat-vacuum de Sitter cosmological constant `Λ_disc(λ) = 3 H_D(λ)² > 0`. -/
+noncomputable def discreteCosmologicalConstant (lam : ℝ) : ℝ :=
+  3 * discreteHubbleRate lam ^ 2
 
-/-- Exact cube identity `r^3 = 18` and strict positivity `r > 1`. -/
+/-- Exact cube identity `r(λ)^3 = λ` and strict positivity `r(λ) > 1` for every `λ > 1`. -/
 -- [helper]
-theorem horosphereGrowthFactor_cube_and_gt_one :
-    horosphereGrowthFactor ^ 3 = 18 ∧ 1 < horosphereGrowthFactor := by
-  have h18Pos : (0 : ℝ) ≤ 18 := by norm_num
-  have hCube : horosphereGrowthFactor ^ 3 = 18 := by
+theorem horosphereGrowthFactor_cube_and_gt_one {lam : ℝ} (hlam : 1 < lam) :
+    horosphereGrowthFactor lam ^ 3 = lam ∧ 1 < horosphereGrowthFactor lam := by
+  have hNonneg : 0 ≤ lam := by linarith
+  have hCube : horosphereGrowthFactor lam ^ 3 = lam := by
     unfold horosphereGrowthFactor
-    rw [← Real.rpow_natCast, ← Real.rpow_mul h18Pos]
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hNonneg]
     norm_num
-  have hGt1 : 1 < horosphereGrowthFactor := by
+  have hGt1 : 1 < horosphereGrowthFactor lam := by
     unfold horosphereGrowthFactor
-    exact Real.one_lt_rpow (by norm_num) (by norm_num)
+    exact Real.one_lt_rpow hlam (by norm_num)
   exact ⟨hCube, hGt1⟩
 
-/-- Theorem 4 (Exact Discrete `{3,4,3,4}` Horosphere Friedmann Expansion Equation):
-    (1) Exact volume law `a(D)³ = a_0³ · 18^D` and constant shell ratio `a(D+1) / a(D) = 18^{1/3}`.
-    (2) Constant positive discrete Hubble rate `(a(D+1) - a(D)) / a(D) = H_D = 18^{1/3} - 1 > 0`.
-    (3) Bulk-to-horosphere sign flip `Λ_eff = -Λ_H = (ln 18)² / 3 > 0` with `Λ_H < 0`.
-    (4) Exact discrete Friedmann equation
-        `H_D² + k / a(D)² = (8 π G_N / 3) ρ_eff(D) + Λ_disc / 3`
-        for every `G_N > 0`, spatial curvature `k`, and `ρ_eff(D) = (3 / (8 π G_N)) (k / a(D)²)`,
-        reducing at flat horosphere `k = 0` to `H_D² = Λ_disc / 3`.
-    (5) Strict discrete acceleration `a(D+2) - 2 a(D+1) + a(D) = H_D² a(D) > 0`. -/
-theorem thm_discrete_horosphere_friedmann_3434 :
-    horosphereGrowthFactor ^ 3 = 18 ∧
-    0 < discreteHubbleRate ∧
-    bulkCosmologicalConstant < 0 ∧
-    horosphereCosmologicalConstant = -bulkCosmologicalConstant ∧
-    0 < horosphereCosmologicalConstant ∧
-    (∀ {a0 : ℝ} (D : ℕ), 0 < a0 →
-      horosphereScaleFactor a0 D ^ 3 = a0 ^ 3 * (18 : ℝ) ^ D ∧
-      horosphereScaleFactor a0 (D + 1) / horosphereScaleFactor a0 D = horosphereGrowthFactor ∧
-      (horosphereScaleFactor a0 (D + 1) - horosphereScaleFactor a0 D) /
-        horosphereScaleFactor a0 D = discreteHubbleRate ∧
-      horosphereScaleFactor a0 (D + 2) - 2 * horosphereScaleFactor a0 (D + 1) +
-        horosphereScaleFactor a0 D = discreteHubbleRate ^ 2 * horosphereScaleFactor a0 D ∧
-      0 < horosphereScaleFactor a0 (D + 2) - 2 * horosphereScaleFactor a0 (D + 1) +
-        horosphereScaleFactor a0 D) ∧
-    (∀ {a0 G_N : ℝ} (k : ℝ) (D : ℕ), 0 < a0 → 0 < G_N →
-      let ρ_eff := (3 / (8 * Real.pi * G_N)) * (k / horosphereScaleFactor a0 D ^ 2)
-      discreteHubbleRate ^ 2 + k / horosphereScaleFactor a0 D ^ 2 =
-        (8 * Real.pi * G_N / 3) * ρ_eff + discreteCosmologicalConstant / 3) := by
-  obtain ⟨hCube, hGt1⟩ := horosphereGrowthFactor_cube_and_gt_one
-  have hHDPos : 0 < discreteHubbleRate := by
-    unfold discreteHubbleRate
-    linarith
-  have hLog18Pos : 0 < Real.log 18 := Real.log_pos (by norm_num)
-  have hHContPos : 0 < continuousHubbleRate := by
-    unfold continuousHubbleRate
-    positivity
-  have hLamHNeg : bulkCosmologicalConstant < 0 := by
-    unfold bulkCosmologicalConstant
-    nlinarith [sq_pos_of_pos hHContPos]
-  have hSignFlip : horosphereCosmologicalConstant = -bulkCosmologicalConstant := by
-    unfold horosphereCosmologicalConstant bulkCosmologicalConstant
-    ring
-  have hLamEffPos : 0 < horosphereCosmologicalConstant := by
-    unfold horosphereCosmologicalConstant
-    nlinarith [sq_pos_of_pos hHContPos]
-  refine ⟨hCube, hHDPos, hLamHNeg, hSignFlip, hLamEffPos, ?_, ?_⟩
-  · intro a0 D ha0
-    have hrPos : 0 < horosphereGrowthFactor := by linarith
-    have haDPos : 0 < horosphereScaleFactor a0 D := by
+/-- Theorem 4 (General Exponential Horosphere Discrete de Sitter Trajectory, Specialized at `λ = 18`):
+    For every shell volume growth factor `λ > 1` (including the `{3,4,3,4}` combinatorial branching
+    lower bound `λ = 18`):
+    (1) `r(λ)³ = λ`, `H_D(λ) = r(λ) - 1 > 0`, `Λ_H(λ) < 0`, and the Wick-rotated / horospheric
+        correspondence `Λ_eff(λ) = -Λ_H(λ) > 0`.
+    (2) Exact flat (`k = 0`) vacuum discrete de Sitter identities `H_D(λ)² = Λ_disc(λ) / 3` and
+        `H_cont(λ)² = Λ_eff(λ) / 3 = -Λ_H(λ) / 3`.
+    (3) For every `a_0 > 0` and shell depth `D ∈ ℕ`:
+        - volume scaling `a(D)³ = a_0³ λ^D` and constant ratio `a(D+1) / a(D) = r(λ)`;
+        - constant forward Hubble rate `(a(D+1) - a(D)) / a(D) = H_D(λ)`;
+        - exact discrete second-order Euler-Lagrange recurrence
+          `a(D+2) - (r(λ) + r(λ)⁻¹) a(D+1) + a(D) = 0`;
+        - strict discrete acceleration `a(D+2) - 2 a(D+1) + a(D) = H_D(λ)² a(D) > 0`. -/
+theorem thm_discrete_horosphere_de_sitter_expansion :
+    (∀ {lam : ℝ}, 1 < lam →
+      horosphereGrowthFactor lam ^ 3 = lam ∧
+      0 < discreteHubbleRate lam ∧
+      bulkCosmologicalConstant lam < 0 ∧
+      horosphereCosmologicalConstant lam = -bulkCosmologicalConstant lam ∧
+      0 < horosphereCosmologicalConstant lam ∧
+      discreteHubbleRate lam ^ 2 = discreteCosmologicalConstant lam / 3 ∧
+      continuousHubbleRate lam ^ 2 = horosphereCosmologicalConstant lam / 3 ∧
+      (∀ {a0 : ℝ} (D : ℕ), 0 < a0 →
+        horosphereScaleFactor lam a0 D ^ 3 = a0 ^ 3 * lam ^ D ∧
+        horosphereScaleFactor lam a0 (D + 1) / horosphereScaleFactor lam a0 D =
+          horosphereGrowthFactor lam ∧
+        (horosphereScaleFactor lam a0 (D + 1) - horosphereScaleFactor lam a0 D) /
+          horosphereScaleFactor lam a0 D = discreteHubbleRate lam ∧
+        horosphereScaleFactor lam a0 (D + 2) -
+          (horosphereGrowthFactor lam + (horosphereGrowthFactor lam)⁻¹) *
+            horosphereScaleFactor lam a0 (D + 1) +
+          horosphereScaleFactor lam a0 D = 0 ∧
+        horosphereScaleFactor lam a0 (D + 2) - 2 * horosphereScaleFactor lam a0 (D + 1) +
+          horosphereScaleFactor lam a0 D =
+          discreteHubbleRate lam ^ 2 * horosphereScaleFactor lam a0 D ∧
+        0 < horosphereScaleFactor lam a0 (D + 2) - 2 * horosphereScaleFactor lam a0 (D + 1) +
+          horosphereScaleFactor lam a0 D)) ∧
+    horosphereGrowthFactor 18 ^ 3 = 18 ∧
+    0 < discreteHubbleRate 18 := by
+  have hGen :
+      ∀ {lam : ℝ}, 1 < lam →
+        horosphereGrowthFactor lam ^ 3 = lam ∧
+        0 < discreteHubbleRate lam ∧
+        bulkCosmologicalConstant lam < 0 ∧
+        horosphereCosmologicalConstant lam = -bulkCosmologicalConstant lam ∧
+        0 < horosphereCosmologicalConstant lam ∧
+        discreteHubbleRate lam ^ 2 = discreteCosmologicalConstant lam / 3 ∧
+        continuousHubbleRate lam ^ 2 = horosphereCosmologicalConstant lam / 3 ∧
+        (∀ {a0 : ℝ} (D : ℕ), 0 < a0 →
+          horosphereScaleFactor lam a0 D ^ 3 = a0 ^ 3 * lam ^ D ∧
+          horosphereScaleFactor lam a0 (D + 1) / horosphereScaleFactor lam a0 D =
+            horosphereGrowthFactor lam ∧
+          (horosphereScaleFactor lam a0 (D + 1) - horosphereScaleFactor lam a0 D) /
+            horosphereScaleFactor lam a0 D = discreteHubbleRate lam ∧
+          horosphereScaleFactor lam a0 (D + 2) -
+            (horosphereGrowthFactor lam + (horosphereGrowthFactor lam)⁻¹) *
+              horosphereScaleFactor lam a0 (D + 1) +
+            horosphereScaleFactor lam a0 D = 0 ∧
+          horosphereScaleFactor lam a0 (D + 2) - 2 * horosphereScaleFactor lam a0 (D + 1) +
+            horosphereScaleFactor lam a0 D =
+            discreteHubbleRate lam ^ 2 * horosphereScaleFactor lam a0 D ∧
+          0 < horosphereScaleFactor lam a0 (D + 2) - 2 * horosphereScaleFactor lam a0 (D + 1) +
+            horosphereScaleFactor lam a0 D) := by
+    intro lam hlam
+    obtain ⟨hCube, hGt1⟩ := horosphereGrowthFactor_cube_and_gt_one hlam
+    have hrPos : 0 < horosphereGrowthFactor lam := by linarith
+    have hrNe : horosphereGrowthFactor lam ≠ 0 := ne_of_gt hrPos
+    have hHDPos : 0 < discreteHubbleRate lam := by
+      unfold discreteHubbleRate
+      linarith
+    have hLogPos : 0 < Real.log lam := Real.log_pos hlam
+    have hHContPos : 0 < continuousHubbleRate lam := by
+      unfold continuousHubbleRate
+      positivity
+    have hLamHNeg : bulkCosmologicalConstant lam < 0 := by
+      unfold bulkCosmologicalConstant
+      nlinarith [sq_pos_of_pos hHContPos]
+    have hSignFlip : horosphereCosmologicalConstant lam = -bulkCosmologicalConstant lam := by
+      unfold horosphereCosmologicalConstant bulkCosmologicalConstant
+      ring
+    have hLamEffPos : 0 < horosphereCosmologicalConstant lam := by
+      unfold horosphereCosmologicalConstant
+      nlinarith [sq_pos_of_pos hHContPos]
+    have hFlatDisc : discreteHubbleRate lam ^ 2 = discreteCosmologicalConstant lam / 3 := by
+      unfold discreteCosmologicalConstant
+      ring
+    have hFlatCont : continuousHubbleRate lam ^ 2 = horosphereCosmologicalConstant lam / 3 := by
+      unfold horosphereCosmologicalConstant
+      ring
+    refine ⟨hCube, hHDPos, hLamHNeg, hSignFlip, hLamEffPos, hFlatDisc, hFlatCont, ?_⟩
+    intro a0 D ha0
+    have haDPos : 0 < horosphereScaleFactor lam a0 D := by
       unfold horosphereScaleFactor
       positivity
-    have haDNe : horosphereScaleFactor a0 D ≠ 0 := ne_of_gt haDPos
-    have hVol : horosphereScaleFactor a0 D ^ 3 = a0 ^ 3 * (18 : ℝ) ^ D := by
+    have haDNe : horosphereScaleFactor lam a0 D ≠ 0 := ne_of_gt haDPos
+    have hVol : horosphereScaleFactor lam a0 D ^ 3 = a0 ^ 3 * lam ^ D := by
       unfold horosphereScaleFactor
       rw [mul_pow, ← pow_mul, mul_comm D 3, pow_mul, hCube]
-    have hStep : horosphereScaleFactor a0 (D + 1) =
-        horosphereScaleFactor a0 D * horosphereGrowthFactor := by
+    have hStep : horosphereScaleFactor lam a0 (D + 1) =
+        horosphereScaleFactor lam a0 D * horosphereGrowthFactor lam := by
       unfold horosphereScaleFactor
       rw [pow_succ]
       ring
-    have hStep2 : horosphereScaleFactor a0 (D + 2) =
-        horosphereScaleFactor a0 D * horosphereGrowthFactor ^ 2 := by
+    have hStep2 : horosphereScaleFactor lam a0 (D + 2) =
+        horosphereScaleFactor lam a0 D * horosphereGrowthFactor lam ^ 2 := by
       unfold horosphereScaleFactor
       rw [pow_succ, pow_succ]
       ring
     have hRatio :
-        horosphereScaleFactor a0 (D + 1) / horosphereScaleFactor a0 D =
-        horosphereGrowthFactor := by
+        horosphereScaleFactor lam a0 (D + 1) / horosphereScaleFactor lam a0 D =
+        horosphereGrowthFactor lam := by
       rw [hStep]
       field_simp [haDNe]
     have hHubble :
-        (horosphereScaleFactor a0 (D + 1) - horosphereScaleFactor a0 D) /
-        horosphereScaleFactor a0 D = discreteHubbleRate := by
+        (horosphereScaleFactor lam a0 (D + 1) - horosphereScaleFactor lam a0 D) /
+        horosphereScaleFactor lam a0 D = discreteHubbleRate lam := by
       rw [hStep]
       unfold discreteHubbleRate
       field_simp [haDNe]
+    have hRec :
+        horosphereScaleFactor lam a0 (D + 2) -
+          (horosphereGrowthFactor lam + (horosphereGrowthFactor lam)⁻¹) *
+            horosphereScaleFactor lam a0 (D + 1) +
+          horosphereScaleFactor lam a0 D = 0 := by
+      rw [hStep2, hStep]
+      field_simp [hrNe]
+      ring
     have hAccel :
-        horosphereScaleFactor a0 (D + 2) - 2 * horosphereScaleFactor a0 (D + 1) +
-        horosphereScaleFactor a0 D =
-        discreteHubbleRate ^ 2 * horosphereScaleFactor a0 D := by
+        horosphereScaleFactor lam a0 (D + 2) - 2 * horosphereScaleFactor lam a0 (D + 1) +
+        horosphereScaleFactor lam a0 D =
+        discreteHubbleRate lam ^ 2 * horosphereScaleFactor lam a0 D := by
       rw [hStep2, hStep]
       unfold discreteHubbleRate
       ring
     have hAccelPos :
-        0 < horosphereScaleFactor a0 (D + 2) - 2 * horosphereScaleFactor a0 (D + 1) +
-          horosphereScaleFactor a0 D := by
+        0 < horosphereScaleFactor lam a0 (D + 2) - 2 * horosphereScaleFactor lam a0 (D + 1) +
+          horosphereScaleFactor lam a0 D := by
       rw [hAccel]
       exact mul_pos (sq_pos_of_pos hHDPos) haDPos
-    exact ⟨hVol, hRatio, hHubble, hAccel, hAccelPos⟩
-  · intro a0 G_N k D ha0 hGN
-    dsimp only
-    unfold discreteCosmologicalConstant
-    have hPiNe : Real.pi ≠ 0 := ne_of_gt Real.pi_pos
-    have hGNNe : G_N ≠ 0 := ne_of_gt hGN
-    field_simp [hPiNe, hGNNe]
-    ring
+    exact ⟨hVol, hRatio, hHubble, hRec, hAccel, hAccelPos⟩
+  have h18 := hGen (lam := 18) (by norm_num)
+  exact ⟨hGen, h18.1, h18.2.1⟩
 
 /-! ## Section 5: Unified Certificate Theorem -/
 
-/-- Theorem 5: Unified certificate combining the 24-cell `96`-simplex Schläfli-Regge variation,
-    discrete Jacobson equivalence with zero-parameter `G_N = A_0 / (4 ln d)`, non-commuting
-    Klein inequality with Hollands-Wald canonical energy positivity, and the exact `{3,4,3,4}`
-    discrete horosphere Friedmann expansion theorem. -/
+/-- Theorem 5: Unified certificate combining the 24-cell `96`-simplex Regge + Hartle-Sorkin
+    Schläfli variation, `144`-edge Length-Regge Einstein equivalence with matched `G_N = A_0/(4 ln d)`,
+    non-commuting Klein inequality with second-order relative-entropy / BKM Fisher positivity, and
+    the general exponential horosphere discrete de Sitter expansion theorem. -/
 theorem thm_discrete_entanglement_einstein_24cell_certificate :
     ball24S4 = 96 ∧
     ball24Euler = 1 ∧
+    ball24E < ball24F ∧
     (∀ {A0 : ℝ}, 0 < A0 →
       newtonConstantFromEntanglement 3 A0 = A0 / (4 * Real.log 3) ∧
       newtonConstantFromEntanglement 3 A0 < newtonConstantFromEntanglement 2 A0) ∧
     (∀ x : ℝ, 0 < x → 0 ≤ x * Real.log x - x + 1) ∧
-    horosphereGrowthFactor ^ 3 = 18 ∧
-    bulkCosmologicalConstant < 0 ∧
-    horosphereCosmologicalConstant = -bulkCosmologicalConstant := by
+    horosphereGrowthFactor 18 ^ 3 = 18 ∧
+    bulkCosmologicalConstant 18 < 0 ∧
+    horosphereCosmologicalConstant 18 = -bulkCosmologicalConstant 18 := by
   have h1 := thm_discrete_regge_schlafli_variation
-  have h2 := thm_discrete_entanglement_equilibrium_einstein_and_GN
-  have h3 := thm_quantum_relative_entropy_and_canonical_energy_positivity
-  have h4 := thm_discrete_horosphere_friedmann_3434
-  refine ⟨rfl, h1.2.1, ?_, fun x hx => (h3.1 x hx).1, h4.1, h4.2.2.1, h4.2.2.2.1⟩
+  have h2 := thm_length_regge_einstein_and_matched_GN
+  have h3 := thm_quantum_relative_entropy_and_second_order_positivity
+  have h4 := thm_discrete_horosphere_de_sitter_expansion
+  have h18 := h4.1 (lam := 18) (by norm_num)
+  refine ⟨rfl, h1.2.2.2.1, h2.1, ?_, fun x hx => (h3.1 x hx).1, h18.1, h18.2.2.1, h18.2.2.2.1⟩
   intro A0 hA0
-  have hQ := h2.2.2.2 hA0
+  have hQ := h2.2.2.2.2.2 hA0
   exact ⟨hQ.1, hQ.2.2.2⟩
 
 end DiscreteEntanglementEinstein24Cell

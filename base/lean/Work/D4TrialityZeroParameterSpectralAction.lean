@@ -18,23 +18,23 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Zero-Parameter `D_4` Triality and 24-Cell Spectral Action: Exact Algebraic Derivation of
-  `N_gen = 3`, `sin²θ_W = 3/8`, `16_L` Quantum Numbers, and Flavor Invariants
+# Zero-Parameter `D_4` Triality and 24-Cell Spectral Action Invariants
 
 Scope: Five constructive algebraic, crystallographic, representation-theoretic, and spectral-action
-theorems establishing the exact Standard Model structures forced with zero free parameters by `D_4`
+theorems establishing the exact invariants forced with zero continuous free parameters by `D_4`
 triality (`Out(D_4) ≅ S_3`), the 24-cell root system, and the Connes-Chamseddine spectral action:
 
 1. `thm_d4_out_automorphism_s3_uniqueness_and_triality_decomposition`:
-   - Exact Killing-Cartan classification of Dynkin-diagram outer-automorphism orders proving `D_4` is
-     the UNIQUE simple Lie algebra with `|Out(g)| = 6` (`S_3`), while every other simple Lie
+   - Encodes the classical Killing-Cartan outer-automorphism classification table showing `D_4` is
+     the unique simple Lie algebra with `|Out(g)| = 6` (`S_3`), while every other simple Lie
      algebra has `|Out(g)| ≤ 2`.
    - Direct `4 × 4` Cartan-matrix verification that `Aut(Dynkin(D_4))` consists of precisely the `6`
      permutations of `Fin 4` fixing the central node.
    - Exact order-3 orthogonal outer automorphism `T ∈ Out(D_4) ⊂ W(F_4) \ W(D_4)` (`T³ = I_4`,
-     `Tᵀ T = I_4`) permuting the simple roots `(α_1, α_2, α_3, α_4) ↦ (α_3, α_2, α_4, α_1)` and
-     acting transitively on the three mutually disjoint `8`-vector 16-cells (`8_v ⊕ 8_s ⊕ 8_c`) of
-     minimal `D_4*` weights, paired with the order-2 reflection `S` generating `⟨T, S⟩ ≅ S_3`.
+     `Tᵀ T = I_4`, `det(2T) = 16` so `det T = 1`, all entries of `2T` odd so `T ∉ M_4(ℤ) ⊃ W(D_4)`)
+     permuting `(α_0, α_1, α_2, α_3) ↦ (α_2, α_1, α_3, α_0)` and acting transitively on the three
+     mutually disjoint `8`-vector 16-cells (`8_v ⊕ 8_s ⊕ 8_c`) of minimal `D_4*` weights, paired
+     with the order-2 reflection `S` generating `⟨T, S⟩ ≅ S_3`.
    - Exact three-way orthogonal 16-cell decomposition `24 = 8 + 8 + 8` of the `D_4` root system
      (`S_0 ⊔ S_1 ⊔ S_2`), each sector having exact rank-2 isotropy `∑_{r ∈ S_s} r_μ r_ν = 4 δ_{μν}`
      and acted on transitively by the order-3 cyclic coordinate permutation.
@@ -55,28 +55,35 @@ triality (`Out(D_4) ≅ S_3`), the 24-cell root system, and the Connes-Chamseddi
    - Exact weighted Cauchy-Schwarz lower bound `b / a² ≥ 1 / 24` for the finite spectral-action
      Yukawa invariants `a = ∑ w_i x_i` and `b = ∑ w_i x_i²` across `3` generations (`∑ w_i = 24`),
      plus exact top-dominated value `b / a² = 1 / 3` (`3` colors).
-   - Exact Connes-Chamseddine tree-level Higgs quartic boundary relation
-     `λ_H(M_U) = g_2²(M_U) · (b / a²)` from `a_4` normalization `1 / (4 g_2²) = f_0 / (2 π²)`.
+   - Explicit canonical Higgs field rescaling directly from
+     `L_{a_4,H} = (f_0 / (2 π²)) (a |D_μ H_raw|² + b |H_raw|⁴)` and `g_2²(M_U) = π² / (2 f_0)`:
+     rescaling `H = √(a f_0 / (2 π²)) H_raw` in the standard SM convention `|D_μ H|² - λ_H |H|⁴`
+     (`m_H² = 2 λ_H v²`) yields `λ_H(M_U) = (2 π² / f_0) (b / a²) = 4 g_2²(M_U) (b / a²)`,
+     with `λ_CC = λ_H / 4 = g_2²(M_U) (b / a²)` in the `1/2 |D_μ H_CC|²` Chamseddine-Connes
+     convention.
    - Exact completing-the-square `σ`-singlet threshold shift
      `λ_{H,eff} = λ_H - λ_{Hσ}² / (4 λ_σ) ≤ λ_H` for `λ_σ > 0`, accounting for the shift from the
      bare single-Higgs spectral-action value (`≈ 170` GeV) to `125.1` GeV.
 
 4. `thm_a4_tribimaximal_pmns_and_cabibbo_sum_rule`:
    - Exact orthogonality `U_TBMᵀ U_TBM = I_3` and mixing probabilities `|U_{e2}|² = 1/3`,
-     `|U_{μ3}|² = 1/2`, `|U_{e3}|² = 0`, `|U_{e1}|² = 2/3` of the `2T`/`A_4` tribimaximal matrix.
-   - Exact `μ-τ` reflection invariance of `U_TBM`.
+     `|U_{μ3}|² = 1/2`, `|U_{e3}|² = 0`, `|U_{e1}|² = 2/3` of the leading-order `2T`/`A_4`
+     tribimaximal ansatz.
+   - Exact `μ-τ` reflection action via `gMuTau * uTBM` and `|U_{μj}|² = |U_{τj}|²`.
    - Exact Cabibbo-rotated PMNS relation `|U(θ_C)_{e3}|² = sin²(θ_C) / 2` and
      `|U(θ_C)_{e2}|² = (cos θ_C - sin θ_C)² / 3` for real `1-2` charged-lepton rotation, plus exact
      numerical bracket `159 / 1000 < (9 / 40) / √2 < 160 / 1000` at `sin θ_C = 9 / 40 = 0.225`.
 
 5. `thm_d4_triality_zero_parameter_unified_certificate`:
    - Unified zero-parameter certificate bundling Theorems 1–4 alongside the explicit scope boundary
-     separating exact algebraic necessities from scale/VEV-dependent inputs.
+     separating exact algebraic necessities from scale/VEV-dependent and dynamical inputs.
 
-Does not prove: Dynamical RG running from `M_U` to `M_Z` in Lean (verified numerically in the
-companion Rust crate), zero-parameter derivation of Yukawa eigenvalue hierarchies `m_t / m_e`,
-dynamical origin of the electroweak scale `v = 246.22` GeV, or a dynamical mechanism stabilizing
-the `σ`-singlet threshold scale.
+Does not prove: A representation-theoretic or chirality-matching embedding mapping the three
+`8`-dimensional `D_4` triality sectors (`8_v, 8_s, 8_c`) to `3 × 16_L` chiral Standard Model
+generations; dynamical flavon vacuum alignment selecting `U_TBM`; dynamical RG running from `M_U`
+to `M_Z` in Lean (verified numerically in the companion Rust crate); zero-parameter derivation of
+Yukawa eigenvalue hierarchies `m_t / m_e`; dynamical origin of the electroweak scale
+`v = 246.22` GeV; or a dynamical mechanism stabilizing the `σ`-singlet threshold scale.
 -/
 
 set_option autoImplicit false
@@ -359,7 +366,27 @@ theorem root24_three_orthogonal_16cells :
        (rootSector r = 2 ∧ rootSector r' = 0))) := by
   decide
 
-/-- **Theorem 1 (Uniqueness of `Out(D_4) ≅ S_3` and Three-Generation Decomposition).** -/
+/-- Exact `4 × 4` integer determinant of a matrix `M : Fin 4 → Fin 4 → ℤ` via cofactor expansion
+    along row `0`. -/
+def det4Z (M : Fin 4 → Fin 4 → ℤ) : ℤ :=
+  let det3 (r1 r2 r3 c1 c2 c3 : Fin 4) : ℤ :=
+    M r1 c1 * (M r2 c2 * M r3 c3 - M r2 c3 * M r3 c2) -
+    M r1 c2 * (M r2 c1 * M r3 c3 - M r2 c3 * M r3 c1) +
+    M r1 c3 * (M r2 c1 * M r3 c2 - M r2 c2 * M r3 c1)
+  M 0 0 * det3 1 2 3 1 2 3 -
+  M 0 1 * det3 1 2 3 0 2 3 +
+  M 0 2 * det3 1 2 3 0 1 3 -
+  M 0 3 * det3 1 2 3 0 1 2
+
+/-- `det(2 T) = 16` (so `det T = 1`, i.e., `T ∈ SO(4)`) and every entry of `2 T` is odd
+    (so `T ∉ M_4(ℤ) ⊃ W(D_4)`). -/
+-- [helper]
+theorem trialityMat2_det_and_non_integer :
+    det4Z trialityMat2 = 16 ∧
+    (∀ i j : Fin 4, trialityMat2 i j % 2 ≠ 0) := by
+  decide
+
+/-- **Theorem 1 (Uniqueness of `Out(D_4) ≅ S_3` and Three-Sector Triality Decomposition).** -/
 theorem thm_d4_out_automorphism_s3_uniqueness_and_triality_decomposition :
     (∀ g : SimpleLieAlgebra, outAutOrder g = 6 ↔ g = .D 4 (by omega)) ∧
     (∀ g : SimpleLieAlgebra, g ≠ .D 4 (by omega) → outAutOrder g ≤ 2) ∧
@@ -368,13 +395,25 @@ theorem thm_d4_out_automorphism_s3_uniqueness_and_triality_decomposition :
     (∀ i j : Fin 4,
       (∑ k : Fin 4, ∑ l : Fin 4,
         trialityMat2 i k * trialityMat2 k l * trialityMat2 l j) = 8 * deltaZ i j) ∧
+    det4Z trialityMat2 = 16 ∧
+    (∀ i j : Fin 4, trialityMat2 i j % 2 ≠ 0) ∧
+    (∀ i j : Fin 4,
+      2 * (∑ k : Fin 4, ∑ l : Fin 4, swapMat i k * trialityMat2 k l * swapMat l j) =
+      ∑ k : Fin 4, trialityMat2 i k * trialityMat2 k j) ∧
     (∀ s : Fin 3, (Finset.univ.filter fun k : Fin 24 => weightSector k = s).card = 8) ∧
+    (∀ k : Fin 24, ∃ k' : Fin 24,
+      (∀ μ : Fin 4, (∑ ν : Fin 4, trialityMat2 μ ν * weight24x2 k ν) = 2 * weight24x2 k' μ) ∧
+      ((weightSector k = 0 ∧ weightSector k' = 2) ∨
+       (weightSector k = 2 ∧ weightSector k' = 1) ∨
+       (weightSector k = 1 ∧ weightSector k' = 0))) ∧
     (∀ s : Fin 3, (Finset.univ.filter fun r : Fin 24 => rootSector r = s).card = 8) ∧
     (∀ s : Fin 3, ∀ μ ν : Fin 4,
       (∑ r ∈ Finset.univ.filter (fun r : Fin 24 => rootSector r = s),
         root24 r μ * root24 r ν) = 4 * deltaZ μ ν) := by
   refine ⟨outAutOrder_eq_six_iff, outAutOrder_le_two_of_ne_D4, card_cartanD4Aut_eq_six,
-    trialityMat2_orthogonal, trialityMat2_cube, triality_transitive_on_8v_8s_8c.2.1,
+    trialityMat2_orthogonal, trialityMat2_cube, trialityMat2_det_and_non_integer.1,
+    trialityMat2_det_and_non_integer.2, triality_dihedral_S3_relations.2,
+    triality_transitive_on_8v_8s_8c.2.1, triality_transitive_on_8v_8s_8c.2.2,
     root24_three_orthogonal_16cells.1, root24_three_orthogonal_16cells.2.2.1⟩
 
 /-! ## Section 2: Zero-Parameter `16_L` Quantum Numbers, Anomalies, and `sin²θ_W(M_U) = 3/8` -/
@@ -573,7 +612,7 @@ theorem weinberg_angle_three_eighths (N_gen : ℚ) (hN : N_gen ≠ 0) :
   simp only [hcas.1, hcas.2.1, hcas.2.2, and_true]
   refine ⟨?_, ?_⟩ <;> field_simp [hN] <;> norm_num
 
-/-- **Theorem 2 (Exact `16_L` Quantum Numbers, Anomaly Cancellation, `sin²θ_W = 3/8`, and `a_4` Unification).** -/
+/-- **Theorem 2 (Exact `16_L` Quantum Numbers, All 6 Anomalies, Casimir Traces, `sin²θ_W = 3/8`, and `a_4` Unification).** -/
 theorem thm_spin10_16L_quantum_numbers_anomalies_and_weinberg_angle
     (g3Sq g2Sq g1Sq : ℝ)
     (ha4_32 : g3Sq * (2 : ℝ) = g2Sq * (2 : ℝ))
@@ -587,13 +626,18 @@ theorem thm_spin10_16L_quantum_numbers_anomalies_and_weinberg_angle
     (∑ i : Fin 16, weakT3 i ^ 2 * hyperY i) = 0 ∧
     (∑ i : Fin 16, colorT3 i ^ 2 * hyperY i) = 0 ∧
     (∑ i : Fin 16, colorTrialitySign i) = 0 ∧
+    ((Finset.univ.filter fun i : Fin 16 => isWeakDoubletState i = true).card / 2) % 2 = 0 ∧
+    (∑ i : Fin 16, weakT3 i ^ 2) = 2 ∧
+    (∑ i : Fin 16, hyperY i ^ 2) = 10 / 3 ∧
+    (∑ i : Fin 16, colorT3 i ^ 2) = 2 ∧
     (∑ i : Fin 16, weakT3 i ^ 2) /
       ((∑ i : Fin 16, weakT3 i ^ 2) + (∑ i : Fin 16, hyperY i ^ 2)) = 3 / 8 ∧
     g3Sq = g2Sq ∧
     g2Sq = (5 / 3 : ℝ) * g1Sq := by
   have han := spin10_16L_all_six_anomalies_vanish
   have hcas := spin10_16L_casimir_traces
-  refine ⟨electricQ_quantized, han.1, han.2.1, han.2.2.1, han.2.2.2.1, han.2.2.2.2.1, ?_, ?_, ?_⟩
+  refine ⟨electricQ_quantized, han.1, han.2.1, han.2.2.1, han.2.2.2.1, han.2.2.2.2.1,
+    han.2.2.2.2.2, hcas.1, hcas.2.1, hcas.2.2, ?_, ?_, ?_⟩
   · rw [hcas.1, hcas.2.1]; norm_num
   · linarith
   · linarith
@@ -673,21 +717,57 @@ theorem sigma_singlet_threshold_shift (lamH lamHS lamS hSq sSq : ℝ) (hlamS : 0
   · have hnonneg : 0 ≤ lamHS ^ 2 / (4 * lamS) := by positivity
     linarith
 
-/-- **Theorem 3 (Spectral-Action Higgs Quartic Boundary Relation, Cauchy-Schwarz Floor, and `σ`-Shift).** -/
+/-- Explicit canonical Higgs rescaling from the raw `a_4` spectral-action Lagrangian
+    `L_{a_4,H} = (f_0 / (2 π²)) (a |D_μ H_raw|² + b |H_raw|⁴)` and `g_2²(M_U) = π² / (2 f_0)`:
+    setting `|H_raw|² = (2 π² / (f_0 a)) |H|²` (so `|D_μ H|²` is canonically normalized in the SM
+    convention `m_H² = 2 λ_H v²`) yields `λ_H(M_U) = (2 π² / f_0) (b / a²) = 4 g_2²(M_U) (b / a²)`,
+    while in the `1/2 |D_μ H_CC|²` (`|H_CC|² = 2 |H|²`) Chamseddine-Connes convention
+    `λ_CC = λ_H / 4 = g_2²(M_U) (b / a²)`. -/
+-- [helper]
+theorem spectral_action_canonical_higgs_rescaling
+    (a b f0 piVal g2Sq hSq : ℝ)
+    (ha : a ≠ 0) (hf0 : f0 ≠ 0) (hpi : piVal ≠ 0)
+    (hg2 : g2Sq = piVal ^ 2 / (2 * f0)) :
+    let cKin := f0 * a / (2 * piVal ^ 2)
+    let cQuart := f0 * b / (2 * piVal ^ 2)
+    let hRawSq := hSq / cKin
+    let lamH := (2 * piVal ^ 2 / f0) * (b / a ^ 2)
+    let lamCC := lamH / 4
+    cKin * hRawSq = hSq ∧
+    cQuart * hRawSq ^ 2 = lamH * hSq ^ 2 ∧
+    lamH = 4 * g2Sq * (b / a ^ 2) ∧
+    lamCC = g2Sq * (b / a ^ 2) := by
+  dsimp only
+  have hcKin : f0 * a / (2 * piVal ^ 2) ≠ 0 := by
+    refine div_ne_zero (mul_ne_zero hf0 ha) ?_
+    exact mul_ne_zero (by norm_num) (pow_ne_zero 2 hpi)
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · field_simp [hcKin]
+  · field_simp [ha, hf0, hpi]
+  · rw [hg2]; field_simp [ha, hf0]; ring
+  · rw [hg2]; field_simp [ha, hf0]; ring
+
+/-- **Theorem 3 (Spectral-Action Higgs Quartic Canonical Rescaling, Cauchy-Schwarz Floor, and `σ`-Shift).** -/
 theorem thm_spectral_action_higgs_quartic_cauchy_schwarz_and_sigma_shift
-    (x : Fin 12 → ℝ) (ha : spectralA x ≠ 0) (f0 piVal g2Sq lamH lamHS lamS : ℝ)
-    (hlamS : 0 < lamS)
-    (hg2 : g2Sq = piVal ^ 2 / (2 * f0))
-    (hlamH : lamH = (piVal ^ 2 / (2 * f0)) * (spectralB x / spectralA x ^ 2)) :
+    (x : Fin 12 → ℝ) (ha : spectralA x ≠ 0) (f0 piVal g2Sq lamHS lamS hSq : ℝ)
+    (hf0 : f0 ≠ 0) (hpi : piVal ≠ 0) (hlamS : 0 < lamS)
+    (hg2 : g2Sq = piVal ^ 2 / (2 * f0)) :
+    let cKin := f0 * spectralA x / (2 * piVal ^ 2)
+    let cQuart := f0 * spectralB x / (2 * piVal ^ 2)
+    let hRawSq := hSq / cKin
+    let lamH := (2 * piVal ^ 2 / f0) * (spectralB x / spectralA x ^ 2)
     spectralB x / spectralA x ^ 2 ≥ 1 / 24 ∧
-    lamH = g2Sq * (spectralB x / spectralA x ^ 2) ∧
+    cQuart * hRawSq ^ 2 = lamH * hSq ^ 2 ∧
+    lamH = 4 * g2Sq * (spectralB x / spectralA x ^ 2) ∧
+    lamH / 4 = g2Sq * (spectralB x / spectralA x ^ 2) ∧
     lamH - lamHS ^ 2 / (4 * lamS) ≤ lamH := by
   have hcs := spectral_cauchy_schwarz x
   have haSq : 0 < spectralA x ^ 2 := sq_pos_of_ne_zero ha
-  refine ⟨?_, ?_, ?_⟩
+  have hres := spectral_action_canonical_higgs_rescaling
+    (spectralA x) (spectralB x) f0 piVal g2Sq hSq ha hf0 hpi hg2
+  refine ⟨?_, hres.2.1, hres.2.2.1, hres.2.2.2, ?_⟩
   · rw [ge_iff_le, div_le_div_iff₀ (by norm_num : (0 : ℝ) < 24) haSq]
     linarith
-  · rw [hlamH, hg2]
   · have hnonneg : 0 ≤ lamHS ^ 2 / (4 * lamS) := by positivity
     linarith
 
@@ -751,11 +831,17 @@ theorem uTBM_probabilities :
   · simp [uTBM]
   · simp [uTBM, h2]
 
-/-- Exact `μ-τ` reflection symmetry `|U_{μi}|² = |U_{τi}|²` for all `i ∈ Fin 3`. -/
+/-- Exact `μ-τ` reflection action via `gMuTau`: `(gMuTau * uTBM)` swaps rows `1` and `2` up to
+    sign and preserves `|U_{μj}|² = |U_{τj}|²` for all `j ∈ Fin 3`. -/
 -- [helper]
-theorem uTBM_mu_tau_symmetry : ∀ j : Fin 3, uTBM 1 j ^ 2 = uTBM 2 j ^ 2 := by
-  intro j
-  fin_cases j <;> simp [uTBM]
+theorem uTBM_mu_tau_symmetry :
+    (∀ j : Fin 3, (gMuTau * uTBM) 1 j = -uTBM 2 j ∧ (gMuTau * uTBM) 2 j = -uTBM 1 j) ∧
+    (∀ j : Fin 3, uTBM 1 j ^ 2 = uTBM 2 j ^ 2) := by
+  refine ⟨?_, ?_⟩
+  · intro j
+    fin_cases j <;> simp [Matrix.mul_apply, gMuTau, uTBM, Fin.sum_univ_three]
+  · intro j
+    fin_cases j <;> simp [uTBM]
 
 /-- Real `1-2` charged-lepton Cabibbo rotation matrix `R_{12}(θ_C)`. -/
 noncomputable def rot12 (θ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
@@ -820,15 +906,16 @@ theorem thm_a4_tribimaximal_pmns_and_cabibbo_sum_rule (θ : ℝ) :
   have hp := uTBM_probabilities
   have hs := uPMNSCabibbo_sum_rule θ
   exact ⟨uTBM_transpose_mul_self, hp.1, hp.2.1, hp.2.2.1, hp.2.2.2,
-    uTBM_mu_tau_symmetry, hs.2.1, hs.2.2, cabibbo_reactor_angle_bracket⟩
+    uTBM_mu_tau_symmetry.2, hs.2.1, hs.2.2, cabibbo_reactor_angle_bracket⟩
 
 /-! ## Section 5: Unified Zero-Parameter Certificate and Candid Scope Boundary -/
 
 /-- **Theorem 5 (Unified Zero-Parameter `D_4` Triality and 24-Cell Spectral-Action Certificate).**
     Bundles all exact zero-parameter algebraic necessities established in Theorems 1–4.
-    Scale-dependent RG running (`M_U → M_Z`), Yukawa eigenvalue ratios, and the `σ`-singlet
-    threshold scale are explicitly outside the zero-parameter algebraic core and are documented
-    in the companion numerical audit and preprint. -/
+    Scale-dependent RG running (`M_U → M_Z`), the representation-theoretic embedding from `D_4`
+    triality to `3 × 16_L` generations, Yukawa eigenvalue ratios, and the `σ`-singlet threshold
+    scale are explicitly outside the zero-parameter algebraic base and are documented in the
+    companion numerical audit and preprint. -/
 theorem thm_d4_triality_zero_parameter_unified_certificate
     (θ : ℝ) (x : Fin 12 → ℝ) (ha : spectralA x ≠ 0) :
     (∀ g : SimpleLieAlgebra, outAutOrder g = 6 ↔ g = .D 4 (by omega)) ∧

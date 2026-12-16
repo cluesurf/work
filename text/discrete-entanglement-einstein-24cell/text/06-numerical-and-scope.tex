@@ -1,61 +1,57 @@
 \section{Numerical Verification and Candid Scope Boundary}
 \label{sec:scope}
 
-\subsection{Machine-Precision Numerical Verification on the 96-Simplex 24-Cell}
+\subsection{Machine-Precision Verification on the 96-Simplex 24-Cell}
 
-To verify every geometric and quantum-information theorem on live four-dimensional simplicial complexes and non-commuting density matrices, we constructed the explicit 96-simplex triangulation of the 24-cell four-ball in double-precision Rust and computed all four-volumes, triangular hinge areas, dihedral angles $\theta_{h,\sigma}$, and analytical derivatives $\partial \theta_{h,\sigma} / \partial \ell_e$ directly from the $6 \times 6$ bordered Cayley--Menger matrix and its inverse.
+The explicit 96-simplex geometric realization of the 24-cell four-ball from the 24 $D_4$ roots is constructed and verified in double-precision Rust. All four-volumes, triangular hinge areas, dihedral angles $\theta_{h,\sigma}$, and analytical derivatives $\partial \theta_{h,\sigma} / \partial \ell_e$ are computed directly from the $6 \times 6$ bordered Cayley--Menger matrix and its inverse.
 
-We tested both the regular flat 24-cell ($L = \sqrt{2}$, $V_4 = 8$) and a curved 24-cell obtained by applying a deterministic $1.5\%$ sinusoidal perturbation to all 144 edge lengths. Across 18 representative edges spanning boundary, radial, and octahedral-diagonal strata, we measured:
-\begin{itemize}
-  \item the maximum simplex-by-simplex four-dimensional Schl\"afli residual $\max_{\sigma, e} \left|\sum_{h \subset \sigma} A_h \partial\theta_{h,\sigma}/\partial \ell_e\right|$;
-  \item the maximum global Schl\"afli residual $\max_e \left|\sum_h A_h \sum_{\sigma \supset h} \partial\theta_{h,\sigma}/\partial \ell_e\right|$;
-  \item the exact analytical Regge variation residual and an independent fourth-order central finite-difference cross-check of $\partial S_{\mathrm{Regge}} / \partial \ell_e$ against $\sum_h \varepsilon_h \partial A_h / \partial \ell_e$ at step $\epsilon = 3 \times 10^{-4}$.
-\end{itemize}
+On the regular flat 24-cell ($L = \sqrt{2}$, $V_4 = 8$), we verified the exact hinge partition into $120$ interior hinges and $192$ Hartle--Sorkin boundary hinges on $S^3$: every interior hinge has vanishing deficit $|\varepsilon_h| \le 1.78 \times 10^{-15}$, all $96$ octahedral-interior boundary hinges have vanishing extrinsic angle $|\psi_h| \le 4.44 \times 10^{-16}$, and all $96$ facet-junction boundary hinges match $\psi_h = \pi/3$ to $8.88 \times 10^{-16}$. We also tested a genuinely curved 24-cell obtained by a deterministic $1.5\%$ sinusoidal perturbation of all $144$ edge lengths (inducing interior deficits up to $0.21168$ rad). Across 18 representative edges spanning boundary, radial, and octahedral-diagonal strata, we measured the local and global four-dimensional Schl\"afli residuals and cross-checked the Regge plus Hartle--Sorkin variation against independent fourth-order central finite differences at step $\epsilon = 3 \times 10^{-4}$.
 
-For the quantum-information pillar, we constructed non-commuting qutrit ($d = 3$) and two-qutrit ($d = 9$) thermal states $\sigma = e^{-K}/Z$ perturbed along non-commuting modular generators $\delta K$ ($[K, \delta K] \neq 0$) over $\lambda \in [-1, 1]$, computing exact spectral decompositions, $S(\rho(\lambda) \Vert \sigma)$, first-order stationarity at $\lambda = 0$, and second-order canonical energy $\mathcal{E}_{\mathrm{grav}} = \left.\partial_\lambda^2 S(\rho(\lambda) \Vert \sigma)\right|_{\lambda=0}$. Table~\ref{tab:numerics} reports every measured value.
+For the quantum-information pillar, we constructed non-commuting qutrit ($d = 3$) and two-qutrit ($d = 9$) Gibbs states $\sigma = e^{-K}/Z$ perturbed along non-commuting modular generators $\delta K$ ($[K, \delta K] \neq 0$) over $\lambda \in [-1, 1]$, measuring $S(\rho(\lambda) \Vert \sigma)$, first-order stationarity at $\lambda = 0$, and second-order BKM Fisher curvature $F_2$. Table~\ref{tab:numerics} summarizes every numerical check.
 
 \begin{table}[t]
 \centering
 \small
-\begin{tabularx}{\textwidth}{@{} l r l @{}}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}X r >{\raggedright\arraybackslash}p{4.0cm} @{}}
 \toprule
-\textbf{Quantity / Invariant} & \textbf{Measured Value} & \textbf{Target / Exact Value} \\
+\textbf{Quantity / Invariant} & \textbf{Measured Value} & \textbf{Exact Target} \\
 \midrule
-Triangulated 24-cell $f$-vector $(V, E, F, C, S_4)$ & $(25, 144, 312, 288, 96)$ & $\chi(B^4) = 1$ (exact) \\
+24-cell $f$-vector $(V, E, F_{\mathrm{int}}, F_{\mathrm{bdry}}, C, S_4)$ & $(25, 144, 120, 192, 288, 96)$ & $\chi(B^4) = 1$ \\
 Regular 24-cell four-volume $|V_4 - 8|$ & $8.88 \times 10^{-15}$ & $0$ ($V_4 = 8.0$) \\
-Flat local 4D Schl\"afli residual $\max_{\sigma,e}$ & $1.36 \times 10^{-15}$ & $< 10^{-13}$ (exact $0$) \\
-Flat global 4D Schl\"afli residual $\max_e$ & $2.43 \times 10^{-14}$ & $< 10^{-13}$ (exact $0$) \\
-Flat Regge variation residual (exact / 4th-order FD) & $2.43 \times 10^{-14}$ / $3.71 \times 10^{-10}$ & exact $0$ \\
-Curved local 4D Schl\"afli residual $\max_{\sigma,e}$ & $2.00 \times 10^{-15}$ & $< 10^{-13}$ (exact $0$) \\
-Curved global 4D Schl\"afli residual $\max_e$ & $3.12 \times 10^{-15}$ & $< 10^{-13}$ (exact $0$) \\
-Curved Regge variation residual (exact / 4th-order FD) & $3.55 \times 10^{-15}$ / $9.67 \times 10^{-11}$ & exact $0$ \\
+Flat interior deficit $\max_{h \in \mathrm{int}} |\varepsilon_h|$ & $1.78 \times 10^{-15}$ & $0$ (flat interior) \\
+Flat HS boundary error (oct-int / facet $\pi/3$) & $4.44 \times 10^{-16}$ / $8.88 \times 10^{-16}$ & $0$ \\
+Curved interior deficit $\max_{h \in \mathrm{int}} |\varepsilon_h|$ & $2.12 \times 10^{-1}$ & $> 0$ (curved) \\
+Flat 4D Schl\"afli residual (local / global) & $1.36 \times 10^{-15}$ / $2.43 \times 10^{-14}$ & $0$ (exact) \\
+Flat Regge+HS 4th-order FD variation error & $2.98 \times 10^{-11}$ & $0$ ($\epsilon = 3\times 10^{-4}$) \\
+Curved 4D Schl\"afli residual (local / global) & $2.00 \times 10^{-15}$ / $3.12 \times 10^{-15}$ & $0$ (exact) \\
+Curved Regge+HS 4th-order FD variation error & $3.64 \times 10^{-11}$ & $0$ ($\epsilon = 3\times 10^{-4}$) \\
 Qutrit ($d=3$) $\min_{\lambda} S(\rho(\lambda) \Vert \sigma)$ & $7.22 \times 10^{-16}$ & $\ge 0$ \\
-Qutrit modular decomposition error $|S - (\Delta\langle K\rangle - \Delta S_{\mathrm{vN}})|$ & $2.50 \times 10^{-16}$ & $0$ \\
+Qutrit modular decomposition error & $2.50 \times 10^{-16}$ & $0$ \\
 Qutrit first-order stationarity $|\partial_\lambda S|_{\lambda=0}|$ & $3.19 \times 10^{-13}$ & $0$ \\
-Qutrit / two-qutrit canonical energy $\mathcal{E}_{\mathrm{grav}}$ & $0.36302$ / $0.19689$ & $> 0$ \\
-Newton constant ratio $G_N(3)/G_N(2)$ error vs $\ln 2 / \ln 3$ & $0.00 \times 10^{0}$ & $0$ ($0.63093$) \\
-$\{3,4,3,4\}$ horosphere $H_D$ / $H_{\mathrm{cont}}$ & $1.62074$ / $0.96346$ & $18^{1/3}-1$ / $(\ln 18)/3$ \\
-$\{3,4,3,4\}$ bulk $\Lambda_H$ / horosphere $\Lambda_{\mathrm{eff}}$ & $-2.78475$ / $+2.78475$ & $\Lambda_{\mathrm{eff}} = -\Lambda_H > 0$ \\
-Discrete Friedmann residual across shells $D = 0,\dots,12$ & $0.00 \times 10^{0}$ & $0$ \\
+Qutrit / two-qutrit BKM Fisher curvature $F_2$ & $0.36302$ / $0.19689$ & $> 0$ \\
+Newton ratio $G_N(3)/G_N(2)$ error vs $\ln 2/\ln 3$ & $0.00 \times 10^{0}$ & $0$ ($0.63093$) \\
+Horosphere ($\lambda=18$) $H_D$ / $H_{\mathrm{cont}}$ & $1.62074$ / $0.96346$ & $18^{1/3}-1$ / $(\ln 18)/3$ \\
+Horosphere recurrence \& acceleration rel.\ error & $3.41 \times 10^{-16}$ & $0$ ($D = 0,\dots,10$) \\
 \bottomrule
 \end{tabularx}
-\caption{Machine-precision numerical verification across the 96-simplex 24-cell complex (flat and curved), non-commuting qutrit ($d=3,9$) modular perturbations, and $\{3,4,3,4\}$ horosphere Friedmann shells.}
+\caption{Machine-precision numerical verification across the 96-simplex 24-cell complex (flat and curved, including Hartle--Sorkin boundary hinges), non-commuting qutrit ($d=3,9$) modular perturbations, and exponential horosphere shells ($\lambda = 18$).}
 \label{tab:numerics}
 \end{table}
 
-\subsection{Candid Scope Boundary: Unconditionally Proved vs.\ Open}
+\subsection{Candid Scope Boundary: Proved, Conditional, and Open}
 
-To preserve strict mathematical clarity, we separate what is unconditionally proved in this work from what remains open:
+To preserve strict mathematical clarity, we distinguish three tiers of statements:
 \begin{itemize}
-  \item \textbf{Unconditionally proved (formally verified in Lean~4 and numerically cross-checked):}
-  (a) the exact 96-simplex triangulation of the 24-cell four-ball ($\chi = 1$, $V_4 = 8$) and the exact calculus-level discrete Regge--Schl\"afli variation theorem;
-  (b) the exact algebraic equivalence between fixed-volume entanglement equilibrium on triangular two-hinges and the hinge-by-hinge discrete Regge--Einstein equations, uniquely fixing $G_N = A_0 / (4 \ln d)$ with zero free parameters;
-  (c) full non-commuting finite-dimensional Klein relative-entropy positivity and the resulting second-order Hollands--Wald canonical energy positivity $\mathcal{E}_{\mathrm{grav}} \ge 0$;
-  (d) the exact $\{3,4,3,4\}$ discrete horosphere Friedmann expansion equation with bulk-to-horosphere cosmological-constant sign flip $\Lambda_{\mathrm{eff}} = -\Lambda_H > 0$.
-  \item \textbf{Explicitly open (not proved here):}
-  (a) existence and universality of a four-dimensional continuum diffeomorphism-invariant scaling limit of dynamical Regge triangulations coupled to backreacting quantum matter;
-  (b) a non-perturbative microscopic Hamiltonian derivation showing that an interacting lattice quantum field theory dynamically realizes the exact UV area-law coefficient $\eta = (\ln d)/A_0$ across deformed 24-cell hinges without subleading logarithmic corrections spoiling the classical limit;
-  (c) full non-perturbative Lorentzian path-integral quantization of the 96-simplex 24-cell Regge action beyond second-order stability.
+  \item \textbf{Unconditionally proved in Lean~4 (and verified numerically in Rust):}
+  (a) the combinatorial $f$-vector $(25, 144, 312, 288, 96)$ with $120$ interior and $192$ boundary hinges and $\chi(B^4) = 1$, plus the exact calculus-level Regge--Hartle--Sorkin first-variation theorem \emph{taking the local four-dimensional Schl\"afli identity as an input hypothesis} (the explicit 96-simplex geometric realization from the 24 $D_4$ roots and the Euclidean 4D Schl\"afli identity itself are verified numerically to better than $10^{-14}$ in Rust rather than proved from first principles in Lean);
+  (b) the exact algebraic equivalence between edge-length Regge--entanglement variation and the $144$-equation length-Regge Einstein system, the Area-Regge vs.\ Length-Regge vacuum distinction ($144 < 312$), and the matched Newton constant $G_N(d, A_0) = A_0 / (4 \ln d)$ with $A_0$-independent ratio $G_N(3)/G_N(2) = \ln 2 / \ln 3$;
+  (c) the scalar Gibbs inequality, full non-commuting finite-dimensional Klein inequality, and unconditional second-order relative-entropy curvature positivity $F_2 \ge 0$;
+  (d) the flat-vacuum discrete de Sitter identities, Euler--Lagrange recurrence, and strict discrete acceleration for any exponential horosphere growth factor $\lambda > 1$ (evaluated at the $\{3,4,3,4\}$ combinatorial lower bound $\lambda = 18$).
+  \item \textbf{Conditional physical bridges (flagged explicitly, not proved unconditionally):}
+  (a) identifying $F_2 = \left.\partial_\lambda^2 S(\rho(\lambda) \Vert \sigma)\right|_{\lambda=0}$ with the gravitational Hollands--Wald canonical energy $\mathcal{E}_{\mathrm{grav}}$ via a discrete second-order area law and Iyer--Wald symplectic identity;
+  (b) interpreting the Wick-rotated horospheric sign correspondence $\Lambda_{\mathrm{eff}} = -\Lambda_H > 0$ as a dynamical four-dimensional Gauss--Codazzi junction condition.
+  \item \textbf{Open continuum problems:}
+  (a) existence and universality of a four-dimensional continuum diffeomorphism-invariant scaling limit of dynamical length-Regge triangulations coupled to backreacting quantum matter;
+  (b) a microscopic Hamiltonian derivation showing that an interacting lattice quantum field theory realizes $\eta = (\ln d)/A_0$ across deformed 24-cell hinges without spoiling the classical limit;
+  (c) non-perturbative Lorentzian path-integral quantization of the 96-simplex 24-cell Regge action.
 \end{itemize}
-
-By isolating the discrete variational, information-theoretic, and horospheric identities cleanly from the continuum scaling problem, these theorems establish an exact, metric-free foundation for discrete gravitational dynamics on 24-cell complexes.

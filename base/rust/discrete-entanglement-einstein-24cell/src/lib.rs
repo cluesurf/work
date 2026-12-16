@@ -1,6 +1,6 @@
-//! Exact 4D 24-cell simplicial Regge-Schläfli calculus, non-commuting qutrit relative entropy
-//! and Hollands-Wald canonical energy positivity, zero-parameter Newton constant `G_N = A_0/(4 ln d)`,
-//! and discrete `{3,4,3,4}` horosphere Friedmann expansion verification.
+//! Exact 4D 24-cell simplicial Regge + Hartle-Sorkin Schläfli calculus, non-commuting qutrit
+//! relative entropy and second-order BKM Fisher positivity, matched Newton constant
+//! `G_N = A_0 / (4 ln d)`, and exponential horosphere discrete de Sitter expansion verification.
 
 use nalgebra::{DMatrix, SMatrix, SymmetricEigen};
 use serde::Serialize;
@@ -22,8 +22,10 @@ pub struct Cell24BallComplex {
     pub edges: Vec<Edge1>,
     /// Lookup from sorted edge `[u, v]` to edge index.
     pub edge_index: BTreeMap<Edge1, usize>,
-    /// All triangular 2-hinges in sorted order (`312` triangles).
+    /// All triangular 2-hinges in sorted order (`312` triangles: `120` interior + `192` boundary).
     pub hinges: Vec<Hinge2>,
+    /// True iff hinge `h` is an interior hinge of `B^4` (`h[0] == 0`); false iff on `∂B^4 = S^3`.
+    pub is_interior_hinge: Vec<bool>,
     /// Lookup from sorted triangle `[u, v, w]` to hinge index.
     pub hinge_index: BTreeMap<Hinge2, usize>,
     /// All tetrahedral 3-cells in sorted order (`288` tetrahedra).
@@ -40,31 +42,35 @@ pub struct VerificationReport {
     pub vertices: usize,
     pub edges: usize,
     pub hinges: usize,
+    pub interior_hinges: usize,
+    pub boundary_hinges: usize,
     pub tetrahedra: usize,
     pub simplices_4d: usize,
     pub euler_characteristic: i64,
     pub regular_4volume: f64,
     pub regular_4volume_error: f64,
+    pub flat_max_interior_deficit: f64,
+    pub flat_oct_interior_extrinsic_error: f64,
+    pub flat_facet_junction_extrinsic_error: f64,
+    pub curved_max_interior_deficit: f64,
     pub max_local_schlafli_error_flat: f64,
     pub max_global_schlafli_error_flat: f64,
-    pub max_regge_variation_error_flat: f64,
-    pub max_fd_regge_variation_error_flat: f64,
+    pub max_fd_regge_hs_variation_error_flat: f64,
     pub max_local_schlafli_error_curved: f64,
     pub max_global_schlafli_error_curved: f64,
-    pub max_regge_variation_error_curved: f64,
-    pub max_fd_regge_variation_error_curved: f64,
+    pub max_fd_regge_hs_variation_error_curved: f64,
     pub qutrit_min_relative_entropy: f64,
     pub qutrit_max_decomp_error: f64,
     pub qutrit_first_order_stationarity: f64,
-    pub qutrit_second_order_canonical_energy: f64,
-    pub two_qutrit_second_order_canonical_energy: f64,
+    pub qutrit_second_order_bkm_fisher: f64,
+    pub two_qutrit_second_order_bkm_fisher: f64,
     pub gn_qutrit_over_qubit: f64,
     pub gn_ratio_analytic_error: f64,
-    pub horosphere_h_discrete: f64,
-    pub horosphere_h_continuous: f64,
-    pub horosphere_lambda_bulk: f64,
-    pub horosphere_lambda_eff: f64,
-    pub horosphere_max_friedmann_residual: f64,
+    pub horosphere_h_discrete_lam18: f64,
+    pub horosphere_h_continuous_lam18: f64,
+    pub horosphere_lambda_bulk_lam18: f64,
+    pub horosphere_lambda_eff_lam18: f64,
+    pub horosphere_max_recurrence_error: f64,
 }
 
 fn dot4(a: [f64; 4], b: [f64; 4]) -> f64 {
@@ -123,7 +129,7 @@ impl Cell24BallComplex {
     /// Build the exact 96-simplex triangulation of the regular 24-cell 4-ball.
     pub fn build_regular() -> Self {
         let mut vertices = Vec::with_capacity(25);
-        vertices.push([0.0, 0.0, 0.0, 0.0]); // vertex 0 = center
+        vertices.push([0.0, 0.0, 0.0, 0.0]);
         let roots = d4_roots_24();
         vertices.extend_from_slice(&roots);
 
@@ -131,17 +137,14 @@ impl Cell24BallComplex {
         let mut simplices: Vec<Simplex4> = Vec::with_capacity(96);
 
         for n in &normals {
-            // Facet vertices are those with dot(v, n) == 2.0 (exact maximal inner product).
             let mut oct_verts: Vec<usize> = Vec::with_capacity(6);
             for (idx, v) in vertices.iter().enumerate().skip(1) {
                 if (dot4(*v, *n) - 2.0).abs() < 1e-9 {
                     oct_verts.push(idx);
                 }
             }
-            assert_eq!(oct_verts.len(), 6, "Each 24-cell facet must be an octahedron with 6 vertices");
+            assert_eq!(oct_verts.len(), 6);
 
-            // Find an antipodal pair `(a, b)` inside the octahedron (squared distance == 4.0,
-            // since edge length of the 24-cell is √2 and octahedron diagonal is 2).
             let mut axis_pair: Option<(usize, usize)> = None;
             'outer: for i in 0..6 {
                 for j in (i + 1)..6 {
@@ -159,8 +162,6 @@ impl Cell24BallComplex {
                 .collect();
             assert_eq!(eq.len(), 4);
 
-            // The 4 equatorial vertices form a square of edge length √2; each of its 4 edges
-            // `(u, w)` together with `(p0, p1)` forms a tetrahedron, and coning with `0` gives a 4-simplex.
             let mut tet_count = 0usize;
             for i in 0..4 {
                 for j in (i + 1)..4 {
@@ -175,7 +176,7 @@ impl Cell24BallComplex {
                     }
                 }
             }
-            assert_eq!(tet_count, 4, "Each octahedron must split into 4 tetrahedra around its axis");
+            assert_eq!(tet_count, 4);
         }
         simplices.sort_unstable();
         assert_eq!(simplices.len(), 96);
@@ -212,6 +213,7 @@ impl Cell24BallComplex {
 
         let edges: Vec<Edge1> = edge_set.into_iter().collect();
         let hinges: Vec<Hinge2> = hinge_set.into_iter().collect();
+        let is_interior_hinge: Vec<bool> = hinges.iter().map(|h| h[0] == 0).collect();
         let tets: Vec<[usize; 4]> = tet_set.into_iter().collect();
 
         let edge_index: BTreeMap<Edge1, usize> =
@@ -229,6 +231,7 @@ impl Cell24BallComplex {
             edges,
             edge_index,
             hinges,
+            is_interior_hinge,
             hinge_index,
             tets,
             simplices,
@@ -249,12 +252,9 @@ impl Cell24BallComplex {
         lengths[self.edge_index[&e]]
     }
 
-    /// Compute the 4-volume and all 10 interior dihedral angles `θ_{pq}` (opposite vertices `p < q`
-    /// in the 4-simplex `σ`, i.e., at the 2-hinge formed by the other 3 vertices) purely from edge
-    /// lengths using the exact `6 × 6` Cayley-Menger bordered matrix inverse.
+    /// Compute the 4-volume and all 10 interior dihedral angles `θ_{h,σ}` purely from edge lengths
+    /// via the exact `6 × 6` Cayley-Menger bordered matrix inverse.
     pub fn simplex_geometry(&self, sigma: Simplex4, lengths: &[f64]) -> (f64, [(Hinge2, f64); 10]) {
-        // 6x6 Cayley-Menger matrix C:
-        // C[0,0] = 0, C[0,a+1] = C[a+1,0] = 1, C[a+1,b+1] = d(a,b)^2.
         let mut cm = SMatrix::<f64, 6, 6>::zeros();
         for a in 0..5 {
             cm[(0, a + 1)] = 1.0;
@@ -266,13 +266,9 @@ impl Cell24BallComplex {
                 cm[(b + 1, a + 1)] = l2;
             }
         }
-        // 4-volume from Cayley-Menger determinant: det(CM) = -2^4 * (4!)^2 * V_4^2 = -9216 * V_4^2.
         let det_cm = cm.determinant();
         let vol4 = (-det_cm / 9216.0).max(0.0).sqrt();
 
-        // Inverse of CM: B_{ab} = -2 * (CM^{-1})_{a+1, b+1} = ∇λ_a · ∇λ_b.
-        // The outward unit normal to facet a is u_a = -∇λ_a / ||∇λ_a||,
-        // so cos(θ_{pq}) = -u_p · u_q = -B_{pq} / sqrt(B_{pp} B_{qq}).
         let inv_cm = cm
             .try_inverse()
             .expect("Non-degenerate 4-simplex must have invertible Cayley-Menger matrix");
@@ -319,9 +315,11 @@ impl Cell24BallComplex {
             .sum()
     }
 
-    /// Compute all hinge areas `A_h`, deficit angles `ε_h = 2π - ∑_{σ ⊃ h} θ_{h,σ}`, and
-    /// the total discrete Regge action `S_Regge = ∑_h A_h ε_h`.
-    pub fn regge_state(&self, lengths: &[f64]) -> (Vec<f64>, Vec<f64>, f64) {
+    /// Compute all hinge areas `A_h`, Regge interior deficits (`ε_h = 2π - ∑ θ_{h,σ}` for interior
+    /// hinges) and Hartle-Sorkin boundary extrinsic angles (`ψ_h = π - ∑ θ_{h,σ}` for boundary
+    /// hinges on `∂B^4 = S^3`), and the total Regge + Hartle-Sorkin action
+    /// `S_{Regge+HS} = ∑_{int} A_h ε_h + ∑_{bdry} A_h ψ_h`.
+    pub fn regge_hs_state(&self, lengths: &[f64]) -> (Vec<f64>, Vec<f64>, f64) {
         let areas: Vec<f64> = self
             .hinges
             .iter()
@@ -334,19 +332,27 @@ impl Cell24BallComplex {
                 theta_sum[self.hinge_index[&h]] += th;
             }
         }
-        let deficits: Vec<f64> = theta_sum
+        let angles_hs: Vec<f64> = theta_sum
             .iter()
-            .map(|&s| 2.0 * std::f64::consts::PI - s)
+            .enumerate()
+            .map(|(idx, &s)| {
+                let alpha = if self.is_interior_hinge[idx] {
+                    2.0 * std::f64::consts::PI
+                } else {
+                    std::f64::consts::PI
+                };
+                alpha - s
+            })
             .collect();
         let action: f64 = areas
             .iter()
-            .zip(deficits.iter())
-            .map(|(&a, &e)| a * e)
+            .zip(angles_hs.iter())
+            .map(|(&a, &ang)| a * ang)
             .sum();
-        (areas, deficits, action)
+        (areas, angles_hs, action)
     }
 
-    /// Compute the exact analytical derivatives `∂θ_{h,σ}/∂ℓ_e` for all 10 hinges of `sigma`
+    /// Compute exact analytical derivatives `∂θ_{h,σ}/∂ℓ_e` for all 10 hinges of `sigma`
     /// using the exact matrix-inverse identity `d(C^{-1}) = -C^{-1} (dC) C^{-1}`.
     pub fn simplex_dihedral_derivatives(
         &self,
@@ -423,8 +429,6 @@ impl Cell24BallComplex {
         let b = self.edge_len(lengths, h[1], h[2]);
         let c = self.edge_len(lengths, h[0], h[2]);
         let area = self.hinge_area(h, lengths);
-        // 16 A^2 = 2(a^2 b^2 + b^2 c^2 + c^2 a^2) - (a^4 + b^4 + c^4)
-        // => 32 A (∂A/∂a) = 4 a (b^2 + c^2 - a^2) => ∂A/∂a = a (b^2 + c^2 - a^2) / (8 A).
         if target_edge == e01 {
             a * (b * b + c * c - a * a) / (8.0 * area)
         } else if target_edge == e12 {
@@ -436,27 +440,24 @@ impl Cell24BallComplex {
         }
     }
 
-    /// Verify the 4D local Schläfli identity `∑_{h ⊂ σ} A_h ∂θ_{h,σ}/∂ℓ_e = 0`, global Schläfli
-    /// cancellation `∑_h A_h ∂(∑_σ θ_{h,σ})/∂ℓ_e = 0` via exact analytical Cayley-Menger
-    /// derivatives, and verify exact Regge variation `∂S_Regge/∂ℓ_e = ∑_h ε_h ∂A_h/∂ℓ_e` against
-    /// independent 4th-order finite-difference evaluation of `S_Regge(ℓ)` (step `eps`).
-    pub fn verify_schlafli_and_regge_variation(
+    /// Verify local simplex-by-simplex 4D Schläfli identity, global Schläfli cancellation, and
+    /// independent 4th-order central finite-difference Regge + Hartle-Sorkin variation
+    /// `∂S_{Regge+HS}/∂ℓ_e = ∑_{int} ε_h ∂A_h/∂ℓ_e + ∑_{bdry} ψ_h ∂A_h/∂ℓ_e`.
+    pub fn verify_schlafli_and_regge_hs_variation(
         &self,
         lengths: &[f64],
         edge_indices: &[usize],
         eps: f64,
-    ) -> (f64, f64, f64, f64) {
-        let (areas0, deficits0, _) = self.regge_state(lengths);
+    ) -> (f64, f64, f64) {
+        let (areas0, angles0, _) = self.regge_hs_state(lengths);
         let mut max_local_schlafli = 0.0_f64;
         let mut max_global_schlafli = 0.0_f64;
-        let mut max_regge_var_err = 0.0_f64;
-        let mut max_fd_regge_var_err = 0.0_f64;
+        let mut max_fd_var_err = 0.0_f64;
 
         for &e_idx in edge_indices {
             let target_edge = self.edges[e_idx];
             let [u, v] = target_edge;
 
-            // Exact analytical 4D Schläfli check simplex-by-simplex and globally.
             let mut global_schlafli = 0.0_f64;
             for &sigma in &self.simplices {
                 if !sigma.contains(&u) || !sigma.contains(&v) {
@@ -472,39 +473,30 @@ impl Cell24BallComplex {
             }
             max_global_schlafli = max_global_schlafli.max(global_schlafli.abs());
 
-            // Exact analytical RHS: ∑_h ε_h ∂A_h/∂ℓ_e.
+            // Exact analytical RHS: ∑_{int} ε_h ∂A_h/∂ℓ_e + ∑_{bdry} ψ_h ∂A_h/∂ℓ_e.
             let mut rhs = 0.0_f64;
             for (h_idx, &h) in self.hinges.iter().enumerate() {
                 if h.contains(&u) && h.contains(&v) {
-                    rhs += deficits0[h_idx] * self.hinge_area_derivative(h, lengths, target_edge);
+                    rhs += angles0[h_idx] * self.hinge_area_derivative(h, lengths, target_edge);
                 }
             }
 
-            // Full analytical product-rule derivative ∂S_Regge/∂ℓ_e = ∑_h ε_h ∂A_h/∂ℓ_e - ∑_h A_h ∑_σ ∂θ_{h,σ}/∂ℓ_e.
-            let ds_dl_exact = rhs - global_schlafli;
-            max_regge_var_err = max_regge_var_err.max((ds_dl_exact - rhs).abs());
-
-            // Independent 4th-order central finite-difference ∂S_Regge/∂ℓ_e restricted to the
-            // affected star of target_edge (untouched hinges cancel identically).
-            let affected_simplices: Vec<Simplex4> = self
-                .simplices
-                .iter()
-                .copied()
-                .filter(|s| s.contains(&u) && s.contains(&v))
-                .collect();
+            // Independent 4th-order central finite-difference ∂S_{Regge+HS}/∂ℓ_e on the affected star.
             let mut affected_hinges = BTreeSet::new();
-            for &s in &affected_simplices {
-                for i in 0..5 {
-                    for j in (i + 1)..5 {
-                        for k in (j + 1)..5 {
-                            affected_hinges.insert(self.hinge_index[&[s[i], s[j], s[k]]]);
+            for &s in &self.simplices {
+                if s.contains(&u) && s.contains(&v) {
+                    for i in 0..5 {
+                        for j in (i + 1)..5 {
+                            for k in (j + 1)..5 {
+                                affected_hinges.insert(self.hinge_index[&[s[i], s[j], s[k]]]);
+                            }
                         }
                     }
                 }
             }
             let star_action = |lens: &[f64]| -> f64 {
-                let (as_, ds_, _) = self.regge_state(lens);
-                affected_hinges.iter().map(|&hi| as_[hi] * ds_[hi]).sum()
+                let (as_, angs, _) = self.regge_hs_state(lens);
+                affected_hinges.iter().map(|&hi| as_[hi] * angs[hi]).sum()
             };
 
             let mut l_p1 = lengths.to_vec();
@@ -516,21 +508,14 @@ impl Cell24BallComplex {
             l_p2[e_idx] += 2.0 * eps;
             l_m2[e_idx] -= 2.0 * eps;
 
-            let s_p1 = star_action(&l_p1);
-            let s_m1 = star_action(&l_m1);
-            let s_p2 = star_action(&l_p2);
-            let s_m2 = star_action(&l_m2);
-
-            let ds_dl_fd = (-s_p2 + 8.0 * s_p1 - 8.0 * s_m1 + s_m2) / (12.0 * eps);
-            max_fd_regge_var_err = max_fd_regge_var_err.max((ds_dl_fd - rhs).abs());
+            let ds_dl_fd =
+                (-star_action(&l_p2) + 8.0 * star_action(&l_p1) - 8.0 * star_action(&l_m1)
+                    + star_action(&l_m2))
+                    / (12.0 * eps);
+            max_fd_var_err = max_fd_var_err.max((ds_dl_fd - rhs).abs());
         }
 
-        (
-            max_local_schlafli,
-            max_global_schlafli,
-            max_regge_var_err,
-            max_fd_regge_var_err,
-        )
+        (max_local_schlafli, max_global_schlafli, max_fd_var_err)
     }
 }
 
@@ -591,23 +576,48 @@ pub fn quantum_relative_entropy_and_decomp(
 pub fn run_full_verification() -> VerificationReport {
     let complex = Cell24BallComplex::build_regular();
     let vol_reg = complex.total_4volume(&complex.base_lengths);
-    // Exact 4-volume of the regular 24-cell with edge length L = √2 is V_4 = 2 L^4 = 8.0.
     let vol_err = (vol_reg - 8.0).abs();
 
-    // Sample 18 edges spanning radial, boundary, and octahedral-diagonal edges.
-    let sample_edges: Vec<usize> = (0..complex.edges.len()).step_by(8).collect();
-    let (loc_flat, glob_flat, var_flat, fd_flat) =
-        complex.verify_schlafli_and_regge_variation(&complex.base_lengths, &sample_edges, 3e-4);
+    let interior_hinges = complex.is_interior_hinge.iter().filter(|&&b| b).count();
+    let boundary_hinges = complex.hinges.len() - interior_hinges;
 
-    // Build a deterministic curved (non-regular) edge-length perturbation preserving simplex validity.
+    // Verify flat interior deficits (ε_h = 0) and Hartle-Sorkin boundary extrinsic angles:
+    // 96 octahedral-interior boundary hinges have ψ_h = 0 (flat inside each octahedron),
+    // and 96 24-cell facet-junction hinges have ψ_h = π - 2π/3 = π/3.
+    let (_, flat_angles, _) = complex.regge_hs_state(&complex.base_lengths);
+    let mut flat_max_int_def = 0.0_f64;
+    let mut flat_oct_int_err = 0.0_f64;
+    let mut flat_facet_err = 0.0_f64;
+    for (idx, &ang) in flat_angles.iter().enumerate() {
+        if complex.is_interior_hinge[idx] {
+            flat_max_int_def = flat_max_int_def.max(ang.abs());
+        } else if ang.abs() < 0.5 {
+            flat_oct_int_err = flat_oct_int_err.max(ang.abs());
+        } else {
+            flat_facet_err = flat_facet_err.max((ang - std::f64::consts::FRAC_PI_3).abs());
+        }
+    }
+
+    let sample_edges: Vec<usize> = (0..complex.edges.len()).step_by(8).collect();
+    let (loc_flat, glob_flat, fd_flat) =
+        complex.verify_schlafli_and_regge_hs_variation(&complex.base_lengths, &sample_edges, 3e-4);
+
     let curved_lengths: Vec<f64> = complex
         .base_lengths
         .iter()
         .enumerate()
         .map(|(i, &l0)| l0 * (1.0 + 0.015 * ((i as f64 * 1.37).sin())))
         .collect();
-    let (loc_curved, glob_curved, var_curved, fd_curved) =
-        complex.verify_schlafli_and_regge_variation(&curved_lengths, &sample_edges, 3e-4);
+    let (_, curved_angles, _) = complex.regge_hs_state(&curved_lengths);
+    let curved_max_int_def = curved_angles
+        .iter()
+        .enumerate()
+        .filter(|(idx, _)| complex.is_interior_hinge[*idx])
+        .map(|(_, &a)| a.abs())
+        .fold(0.0_f64, f64::max);
+
+    let (loc_curved, glob_curved, fd_curved) =
+        complex.verify_schlafli_and_regge_hs_variation(&curved_lengths, &sample_edges, 3e-4);
 
     // Non-commuting qutrit (d = 3) thermal/modular perturbation: [K, δK] ≠ 0.
     let k_qutrit = DMatrix::from_row_slice(3, 3, &[0.0, 0.25, -0.1, 0.25, 0.7, 0.15, -0.1, 0.15, 1.5]);
@@ -664,60 +674,63 @@ pub fn run_full_verification() -> VerificationReport {
     let second_deriv_9 =
         (eval_s9(eps_lam) - 2.0 * eval_s9(0.0) + eval_s9(-eps_lam)) / (eps_lam * eps_lam);
 
-    // Zero-parameter Newton constant G_N = A_0 / (4 ln d).
+    // Matched Newton constant ratio G_N(3)/G_N(2) = ln 2 / ln 3 (independent of A_0).
     let a0 = 1.0_f64;
     let gn3 = a0 / (4.0 * 3.0_f64.ln());
     let gn2 = a0 / (4.0 * 2.0_f64.ln());
     let gn_ratio = gn3 / gn2;
     let gn_ratio_err = (gn_ratio - (2.0_f64.ln() / 3.0_f64.ln())).abs();
 
-    // Discrete {3,4,3,4} horosphere Friedmann relation.
+    // Exponential horosphere flat-vacuum discrete de Sitter trajectory at branching lower bound λ = 18.
     let r = 18.0_f64.powf(1.0 / 3.0);
     let h_disc = r - 1.0;
     let h_cont = 18.0_f64.ln() / 3.0;
     let lam_bulk = -3.0 * h_cont * h_cont;
     let lam_eff = 3.0 * h_cont * h_cont;
-    let lam_disc = 3.0 * h_disc * h_disc;
-    let mut max_friedmann_res = 0.0_f64;
+    let mut max_rec_err = 0.0_f64;
     let a_init = 1.5_f64;
-    let k_curv = -0.25_f64;
-    for d_shell in 0..=12 {
-        let a_d = a_init * r.powi(d_shell);
-        let rho_eff = (3.0 / (8.0 * std::f64::consts::PI * gn3)) * (k_curv / (a_d * a_d));
-        let lhs = h_disc * h_disc + k_curv / (a_d * a_d);
-        let rhs = (8.0 * std::f64::consts::PI * gn3 / 3.0) * rho_eff + lam_disc / 3.0;
-        max_friedmann_res = max_friedmann_res.max((lhs - rhs).abs());
+    for d_shell in 0..=10 {
+        let a0_s = a_init * r.powi(d_shell);
+        let a1_s = a_init * r.powi(d_shell + 1);
+        let a2_s = a_init * r.powi(d_shell + 2);
+        let rel_rec = (a2_s - (r + 1.0 / r) * a1_s + a0_s).abs() / a2_s;
+        let rel_acc = ((a2_s - 2.0 * a1_s + a0_s) - h_disc * h_disc * a0_s).abs() / a2_s;
+        max_rec_err = max_rec_err.max(rel_rec).max(rel_acc);
     }
 
     VerificationReport {
         vertices: complex.vertices.len(),
         edges: complex.edges.len(),
         hinges: complex.hinges.len(),
+        interior_hinges,
+        boundary_hinges,
         tetrahedra: complex.tets.len(),
         simplices_4d: complex.simplices.len(),
         euler_characteristic: complex.euler_characteristic(),
         regular_4volume: vol_reg,
         regular_4volume_error: vol_err,
+        flat_max_interior_deficit: flat_max_int_def,
+        flat_oct_interior_extrinsic_error: flat_oct_int_err,
+        flat_facet_junction_extrinsic_error: flat_facet_err,
+        curved_max_interior_deficit: curved_max_int_def,
         max_local_schlafli_error_flat: loc_flat,
         max_global_schlafli_error_flat: glob_flat,
-        max_regge_variation_error_flat: var_flat,
-        max_fd_regge_variation_error_flat: fd_flat,
+        max_fd_regge_hs_variation_error_flat: fd_flat,
         max_local_schlafli_error_curved: loc_curved,
         max_global_schlafli_error_curved: glob_curved,
-        max_regge_variation_error_curved: var_curved,
-        max_fd_regge_variation_error_curved: fd_curved,
+        max_fd_regge_hs_variation_error_curved: fd_curved,
         qutrit_min_relative_entropy: min_s_rel,
         qutrit_max_decomp_error: max_decomp_err,
         qutrit_first_order_stationarity: first_deriv.abs(),
-        qutrit_second_order_canonical_energy: second_deriv,
-        two_qutrit_second_order_canonical_energy: second_deriv_9,
+        qutrit_second_order_bkm_fisher: second_deriv,
+        two_qutrit_second_order_bkm_fisher: second_deriv_9,
         gn_qutrit_over_qubit: gn_ratio,
         gn_ratio_analytic_error: gn_ratio_err,
-        horosphere_h_discrete: h_disc,
-        horosphere_h_continuous: h_cont,
-        horosphere_lambda_bulk: lam_bulk,
-        horosphere_lambda_eff: lam_eff,
-        horosphere_max_friedmann_residual: max_friedmann_res,
+        horosphere_h_discrete_lam18: h_disc,
+        horosphere_h_continuous_lam18: h_cont,
+        horosphere_lambda_bulk_lam18: lam_bulk,
+        horosphere_lambda_eff_lam18: lam_eff,
+        horosphere_max_recurrence_error: max_rec_err,
     }
 }
 
@@ -726,81 +739,66 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_24cell_combinatorics_and_volume() {
-        let c = Cell24BallComplex::build_regular();
-        assert_eq!(c.vertices.len(), 25);
-        assert_eq!(c.edges.len(), 144);
-        assert_eq!(c.hinges.len(), 312);
-        assert_eq!(c.tets.len(), 288);
-        assert_eq!(c.simplices.len(), 96);
-        assert_eq!(c.euler_characteristic(), 1);
-        let v4 = c.total_4volume(&c.base_lengths);
-        assert!((v4 - 8.0).abs() < 1e-12, "Expected 4-volume 8.0, got {v4}");
-    }
-
-    #[test]
-    fn test_exact_4d_schlafli_and_regge_variation() {
+    fn test_24cell_combinatorics_volume_and_hartle_sorkin_angles() {
         let rep = run_full_verification();
+        assert_eq!(rep.vertices, 25);
+        assert_eq!(rep.edges, 144);
+        assert_eq!(rep.hinges, 312);
+        assert_eq!(rep.interior_hinges, 120);
+        assert_eq!(rep.boundary_hinges, 192);
+        assert_eq!(rep.tetrahedra, 288);
+        assert_eq!(rep.simplices_4d, 96);
+        assert_eq!(rep.euler_characteristic, 1);
+        assert!(rep.regular_4volume_error < 1e-12);
         assert!(
-            rep.max_local_schlafli_error_flat < 1e-13,
-            "Flat local Schläfli error too large: {:e}",
-            rep.max_local_schlafli_error_flat
+            rep.flat_max_interior_deficit < 1e-14,
+            "Flat interior deficit must vanish: {:e}",
+            rep.flat_max_interior_deficit
         );
         assert!(
-            rep.max_global_schlafli_error_flat < 1e-13,
-            "Flat global Schläfli error too large: {:e}",
-            rep.max_global_schlafli_error_flat
+            rep.flat_oct_interior_extrinsic_error < 1e-14,
+            "Flat octahedral-interior extrinsic angle must vanish: {:e}",
+            rep.flat_oct_interior_extrinsic_error
         );
         assert!(
-            rep.max_regge_variation_error_flat < 1e-12,
-            "Flat Regge variation error too large: {:e}",
-            rep.max_regge_variation_error_flat
+            rep.flat_facet_junction_extrinsic_error < 1e-14,
+            "24-cell facet-junction extrinsic angle must equal pi/3: {:e}",
+            rep.flat_facet_junction_extrinsic_error
         );
-        assert!(
-            rep.max_fd_regge_variation_error_flat < 1e-9,
-            "Flat FD Regge variation error too large: {:e}",
-            rep.max_fd_regge_variation_error_flat
-        );
-        assert!(
-            rep.max_local_schlafli_error_curved < 1e-13,
-            "Curved local Schläfli error too large: {:e}",
-            rep.max_local_schlafli_error_curved
-        );
-        assert!(
-            rep.max_global_schlafli_error_curved < 1e-13,
-            "Curved global Schläfli error too large: {:e}",
-            rep.max_global_schlafli_error_curved
-        );
-        assert!(
-            rep.max_regge_variation_error_curved < 1e-12,
-            "Curved Regge variation error too large: {:e}",
-            rep.max_regge_variation_error_curved
-        );
-        assert!(
-            rep.max_fd_regge_variation_error_curved < 1e-9,
-            "Curved FD Regge variation error too large: {:e}",
-            rep.max_fd_regge_variation_error_curved
-        );
+        assert!(rep.curved_max_interior_deficit > 1e-3);
     }
 
     #[test]
-    fn test_noncommuting_qutrit_relative_entropy_and_canonical_energy() {
+    fn test_exact_4d_schlafli_and_regge_hs_variation() {
+        let rep = run_full_verification();
+        assert!(rep.max_local_schlafli_error_flat < 1e-13);
+        assert!(rep.max_global_schlafli_error_flat < 1e-13);
+        assert!(rep.max_fd_regge_hs_variation_error_flat < 1e-9);
+        assert!(rep.max_local_schlafli_error_curved < 1e-13);
+        assert!(rep.max_global_schlafli_error_curved < 1e-13);
+        assert!(rep.max_fd_regge_hs_variation_error_curved < 1e-9);
+    }
+
+    #[test]
+    fn test_noncommuting_qutrit_relative_entropy_and_bkm_fisher() {
         let rep = run_full_verification();
         assert!(rep.qutrit_min_relative_entropy >= -1e-15);
         assert!(rep.qutrit_max_decomp_error < 1e-14);
         assert!(rep.qutrit_first_order_stationarity < 1e-10);
-        assert!(rep.qutrit_second_order_canonical_energy > 0.05);
-        assert!(rep.two_qutrit_second_order_canonical_energy > 0.05);
+        assert!(rep.qutrit_second_order_bkm_fisher > 0.05);
+        assert!(rep.two_qutrit_second_order_bkm_fisher > 0.05);
         assert!(rep.gn_ratio_analytic_error < 1e-15);
         assert!(rep.gn_qutrit_over_qubit < 1.0);
     }
 
     #[test]
-    fn test_horosphere_friedmann_relation() {
+    fn test_horosphere_de_sitter_trajectory() {
         let rep = run_full_verification();
-        assert!(rep.horosphere_h_discrete > 1.62);
-        assert!(rep.horosphere_lambda_bulk < 0.0);
-        assert!((rep.horosphere_lambda_eff + rep.horosphere_lambda_bulk).abs() < 1e-14);
-        assert!(rep.horosphere_max_friedmann_residual < 1e-14);
+        assert!(rep.horosphere_h_discrete_lam18 > 1.62);
+        assert!(rep.horosphere_lambda_bulk_lam18 < 0.0);
+        assert!(
+            (rep.horosphere_lambda_eff_lam18 + rep.horosphere_lambda_bulk_lam18).abs() < 1e-14
+        );
+        assert!(rep.horosphere_max_recurrence_error < 1e-14);
     }
 }

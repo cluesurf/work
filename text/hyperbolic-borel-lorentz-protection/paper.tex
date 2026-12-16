@@ -22,10 +22,11 @@
 \usepackage{flafter}
 \usepackage{needspace}
 \usepackage[hyphens]{url}
-\usepackage[labelfont=bf,font=small,skip=5pt]{caption}
-\usepackage[margin=0.72in]{geometry}
+\usepackage[labelfont=bf,font=small,skip=3pt]{caption}
+\usepackage[margin=0.58in]{geometry}
 \usepackage{fancyhdr}
 \usepackage{titlesec}
+\usepackage{etoolbox}
 \usepackage[
     pdfauthor={Lance Pollard},
     pdftitle={Hyperbolic Borel-Density Protection Against Discrete Lorentz Violation},
@@ -49,23 +50,31 @@
 
 \widowpenalty=10000
 \clubpenalty=10000
-\renewcommand{\topfraction}{0.90}
+\renewcommand{\topfraction}{0.92}
 \renewcommand{\bottomfraction}{0.85}
-\renewcommand{\textfraction}{0.08}
+\renewcommand{\textfraction}{0.07}
 \renewcommand{\floatpagefraction}{0.75}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{0.24em}
-\setlength{\textfloatsep}{7pt plus 1pt minus 1pt}
-\setlength{\intextsep}{6.5pt plus 1pt minus 0.8pt}
+\setlength{\parskip}{0.16em}
+\setlength{\textfloatsep}{5pt plus 0.8pt minus 0.6pt}
+\setlength{\intextsep}{4.5pt plus 0.8pt minus 0.6pt}
 \tolerance=1000
 \emergencystretch=1.5em
 \relpenalty=9000
+
+\apptocmd{\normalsize}{%
+  \setlength{\abovedisplayskip}{3.5pt plus 0.5pt minus 0.4pt}%
+  \setlength{\belowdisplayskip}{3.5pt plus 0.5pt minus 0.4pt}%
+  \setlength{\abovedisplayshortskip}{2.2pt plus 0.4pt minus 0.3pt}%
+  \setlength{\belowdisplayshortskip}{2.2pt plus 0.4pt minus 0.3pt}%
+}{}{}
+\apptocmd{\thebibliography}{\small\setlength{\itemsep}{0.5pt}\setlength{\parsep}{0pt}}{}{}
 
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0pt}
 \fancyfoot[C]{\thepage}
-\setlength{\footskip}{24pt}
+\setlength{\footskip}{20pt}
 \fancypagestyle{plain}{
   \fancyhf{}
   \fancyfoot[C]{\thepage}
@@ -74,10 +83,12 @@
 
 \titleformat{\section}{\large\bfseries\boldmath}{\thesection.}{0.5em}{}
 \titleformat{\subsection}{\normalsize\bfseries\boldmath}{\thesubsection.}{0.5em}{}
-\titlespacing*{\section}{0pt}{8pt plus 1pt minus 0.8pt}{3pt plus 0.4pt minus 0.3pt}
-\titlespacing*{\subsection}{0pt}{5.5pt plus 0.8pt minus 0.6pt}{2pt plus 0.3pt minus 0.2pt}
+\titlespacing*{\section}{0pt}{6pt plus 0.8pt minus 0.5pt}{2pt plus 0.3pt minus 0.2pt}
+\titlespacing*{\subsection}{0pt}{4.2pt plus 0.5pt minus 0.3pt}{1.4pt plus 0.2pt minus 0.2pt}
 
-\setstretch{1.04}
+\setstretch{1.00}
+\setlist[itemize]{topsep=1.5pt,itemsep=0.8pt,leftmargin=1.4em}
+\setlist[enumerate]{topsep=1.5pt,itemsep=0.8pt,leftmargin=1.6em}
 
 \theoremheaderfont{\bfseries}
 \theorembodyfont{\normalfont}
@@ -103,18 +114,18 @@
 \DeclareMathOperator{\Ort}{O}
 \DeclareMathOperator{\arccosh}{arccosh}
 
-\title{\vspace{-1.8em}
+\title{\vspace{-2.0em}
   {\Large\bfseries\boldmath Hyperbolic Borel-Density Protection Against Discrete Lorentz Violation}
 }
 \author{Lance Pollard \\ \small lancejpollard@gmail.com}
-\date{\vspace{-0.3em}December 2026\vspace{-0.4em}}
+\date{\vspace{-0.3em}December 2026\vspace{-0.5em}}
 
 \begin{document}
 \maketitle
 \thispagestyle{plain}
 
 \begin{abstract}
-A persistent obstruction to discrete spacetime models is the radiative generation of dimension-four Lorentz-violating operators of order $\alpha$, which experimental bounds from the Crab Nebula constrain below $10^{-15}$. We establish a sharp structural dichotomy between flat Euclidean lattices and the four-dimensional hyperbolic Coxeter honeycomb $\{3,4,3,4\}$ with arithmetic symmetry group $\Gamma = [3,4,3,4] \subset \Ort^+(4,1)$. First, we prove that for every compact spatial subgroup $G \subseteq \Ort(4)$ fixing a preferred time axis, including the hypercubic group $W(B_4)$ of $\mathbb{Z}^4$ and the 24-cell group $W(F_4)$ of $D_4$, the invariant $\eta$-traceless symmetric two-tensor space $(\Sym^2_0(\mathbb{R}^{4,1}))^G$ has dimension at least one (and identically one for $W(B_4)$ and $W(F_4)$), spanned by a non-zero speed-splitting counterterm; the same obstruction holds in $3+1$ dimensions for every $G \subseteq \Ort(3)$. Second, we construct an explicit realization of $\Gamma$ in $\Ort^+(4,1)$ together with four pure Lorentz boosts along independent spatial axes with entries in $\mathbb{Z}[\sqrt{2}]$ and exact trace $9$, and prove algebraically that every $\Gamma$-invariant symmetric tensor is a scalar multiple of the Minkowski metric, forcing $\dim(\Sym^2_0(\mathbb{R}^{4,1}))^\Gamma = 0$ and $\dim(\Sym^2_0(\mathbb{R}^{3,1}))^{\Gamma_{e_4}} = 0$. Third, we derive the exact $\SO^+(4,1)$ complementary-series decay rate $\kappa(\lambda_1)$ and show that any congruence spectral gap $\lambda_1 \ge 2$ yields $\kappa \ge 1$ and suppresses frame-bundle anisotropies below $10^{-15}$ within $35$ hyperbolic radii without fine-tuning, corroborated by exact arithmetic rank checks and finite-field congruence mixing audits. We conclude with an explicit scope boundary separating these unconditional representation-theoretic and analytic theorems from the remaining open problem of constructing a fully interacting Lorentzian quantum field theory on a dynamical hyperbolic complex.
+A persistent obstruction to discrete spacetime models is the radiative generation of dimension-four Lorentz-violating operators of order $\alpha$, which experimental bounds from the Crab Nebula constrain below $10^{-15}$. We establish a sharp structural dichotomy between flat Euclidean lattices and the four-dimensional hyperbolic Coxeter honeycomb $\{3,4,3,4\}$ with arithmetic symmetry group $\Gamma = [3,4,3,4] \subset \Ort^+(4,1)$. First, we prove that for every compact spatial subgroup $G \subseteq \Ort(4)$ fixing a preferred time axis, including the hypercubic group $W(B_4)$ of $\mathbb{Z}^4$ and the 24-cell group $W(F_4)$ of $D_4$, the invariant $\eta$-traceless symmetric two-tensor space $(\Sym^2_0(\mathbb{R}^{4,1}))^G$ has dimension at least one (and identically one for $W(B_4)$ and $W(F_4)$), spanned by a non-zero speed-splitting counterterm. The identical obstruction holds in $3+1$ dimensions for every $G \subseteq \Ort(3)$. Second, we construct an explicit realization of $\Gamma$ in $\Ort^+(4,1)$ together with four pure Lorentz boosts along independent spatial axes with entries in $\mathbb{Z}[\sqrt{2}]$ and exact trace $9$, and prove algebraically that every $\Gamma$-invariant symmetric tensor is a scalar multiple of the Minkowski metric, forcing $\dim(\Sym^2_0(\mathbb{R}^{4,1}))^\Gamma = 0$ and $\dim(\Sym^2_0(\mathbb{R}^{3,1}))^{\Gamma_{e_4}} = 0$. Third, we derive the exact $\SO^+(4,1)$ complementary-series decay rate $\kappa(\lambda_1)$ and show that any spectral gap meeting the cohomological threshold $\lambda_1 \ge 2$ yields $\kappa \ge 1$ and suppresses frame-bundle anisotropies below $10^{-15}$ within $35$ hyperbolic radii without fine-tuning, corroborated by exact arithmetic rank checks and finite-field congruence mixing audits. We conclude with an explicit scope boundary separating these unconditional representation-theoretic and analytic theorems from the remaining open problem of constructing a fully interacting Lorentzian quantum field theory on a dynamical hyperbolic complex.
 \end{abstract}
 
 \section{Introduction}
@@ -130,8 +141,8 @@ The distinction has direct physical relevance for discrete approaches to quantum
 Our contributions are organized into four parts:
 \begin{enumerate}
   \item \textbf{Flat-Lattice Obstruction.} We prove unconditionally that for any compact spatial orthogonal subgroup $G \subseteq \Ort(4)$ in $\mathbb{R}^{4,1}$ (and any $G \subseteq \Ort(3)$ in $\mathbb{R}^{3,1}$), the invariant $\eta$-traceless symmetric two-tensor space has dimension at least one, with exact equality $\dim(\Sym^2_0(\mathbb{R}^{4,1}))^{W(B_4)} = \dim(\Sym^2_0(\mathbb{R}^{4,1}))^{W(F_4)} = 1$.
-  \item \textbf{Exact Hyperbolic Boosts and Algebraic Annihilation.} We construct the five Coxeter reflection generators of $\Gamma = [3,4,3,4]$ in $\Ort^+(4,1)$, verify all Coxeter braid relations, exhibit four explicit pure Lorentz boosts $\gamma_1, \gamma_2, \gamma_3, \gamma_4 \in \Gamma \cap \SO^+(4,1; \mathbb{Z}[\sqrt{2}])$ of exact trace $9$, and prove Schur rigidity $\dim(\Sym^2(\mathbb{R}^{4,1}))^\Gamma = 1$ and exact annihilation $\dim(\Sym^2_0(\mathbb{R}^{4,1}))^\Gamma = 0$, together with the $3+1$-dimensional hyperplane corollary $\dim(\Sym^2_0(\mathbb{R}^{3,1}))^{\Gamma_{e_4}} = 0$.
-  \item \textbf{Spectral-Gap Exponential Equidistribution.} We establish the exact $\SO^+(4,1)$ complementary-series decay exponent $\kappa(\lambda_1)$ from $\lambda_0(\mathbb{H}^4) = 9/4$, prove $\kappa(\lambda_1) \ge \lambda_1 / 3$ for all $\lambda_1 \in (0, 9/4]$ and $\kappa(\lambda_1) \ge 1$ for $\lambda_1 \ge 2$, and prove $e^{-35} < 10^{-15}$, corroborating the mechanism with exact arithmetic rank checks, hyperbolic shell enumerations, and finite-field congruence mixing on $\mathbb{H}^4(\mathbb{F}_7)$.
+  \item \textbf{Exact Hyperbolic Boosts and Algebraic Annihilation.} We construct the five Coxeter reflection generators of $\Gamma = [3,4,3,4]$ in $\Ort^+(4,1)$, verify all Coxeter braid and non-adjacent commuting relations, exhibit four explicit pure Lorentz boosts $\gamma_1, \gamma_2, \gamma_3, \gamma_4 \in \Gamma \cap \SO^+(4,1; \mathbb{Z}[\sqrt{2}])$ of exact trace $9$, and prove Schur rigidity $\dim(\Sym^2(\mathbb{R}^{4,1}))^\Gamma = 1$ and exact annihilation $\dim(\Sym^2_0(\mathbb{R}^{4,1}))^\Gamma = 0$, together with the $3+1$-dimensional hyperplane corollary $\dim(\Sym^2_0(\mathbb{R}^{3,1}))^{\Gamma_{e_4}} = 0$.
+  \item \textbf{Spectral-Gap Exponential Equidistribution.} We establish the exact $\SO^+(4,1)$ complementary-series decay exponent $\kappa(\lambda_1)$ from $\lambda_0(\mathbb{H}^4) = 9/4$, prove $\kappa(\lambda_1) \ge \lambda_1 / 3$ for all $\lambda_1 \in (0, 9/4]$ and $\kappa(\lambda_1) \ge 1$ for $\lambda_1 \ge 2$, and prove $e^{-35} < 10^{-15}$, corroborated by exact arithmetic rank checks, hyperbolic shell enumerations, and finite-field congruence mixing on $\mathbb{H}^4(\mathbb{F}_7)$.
   \item \textbf{Explicit Scope Boundary.} We separate these unconditional algebraic and analytic results from the open problem of constructing an interacting, renormalized Lorentzian quantum field theory directly on a dynamical $\{3,4,3,4\}$ complex.
 \end{enumerate}
 
@@ -200,13 +211,13 @@ For each $k \in \{1,2,3,4\}$ and any $j \neq k$, invariance under $S_k$ gives $(
 
 Proposition~\ref{prop:wb4-dim1} explains why upgrading a flat lattice from $\mathbb{Z}^4$ (symmetry $W(B_4)$) to $D_4$ (symmetry $W(F_4)$, which forms a spherical $5$-design and removes higher-rank spatial anisotropies) still cannot eliminate the dimension-four speed-splitting operator by spatial symmetry alone: the unique surviving traceless invariant $c_5$ is already invariant under the entire continuous compact group $\Ort(4)$.
 
-\section{Exact $\{3,4,3,4\}$ Coxeter Realization and Hyperbolic Boosts}
+\section{Exact \texorpdfstring{$\{3,4,3,4\}$}{\{3,4,3,4\}} Coxeter Realization and Hyperbolic Boosts}
 
 To eliminate $c_5$ by symmetry, the discrete group must contain non-compact transformations that mix the timelike coordinate $x_0$ with the spatial coordinates. The four-dimensional regular hyperbolic honeycomb $\{3,4,3,4\}$ tiles $\mathbb{H}^4$ by regular 24-cells $\{3,4,3\}$ with Euclidean cubic vertex figures $\{4,3,4\}$. Its full reflection group $\Gamma = [3,4,3,4]$ is a non-cocompact, finite-covolume arithmetic lattice in $\Ort^+(4,1)$ generated by five reflections $R_0, R_1, R_2, R_3, R_4$ obeying the Coxeter presentation
 \[
   R_k^2 = I_5, \quad (R_0 R_1)^3 = (R_1 R_2)^4 = (R_2 R_3)^3 = (R_3 R_4)^4 = I_5, \quad (R_i R_j)^2 = I_5 \;\; (|i - j| \ge 2).
 \]
-The first four generators $R_0, R_1, R_2, R_3$ generate the finite parabolic stabilizer $W(F_4)$ of the fundamental 24-cell, while the fifth generator $R_4$ reflects across an octahedral facet into an adjacent 24-cell in $\mathbb{H}^4$.
+The first four generators $R_0, R_1, R_2, R_3$ generate the finite standard parabolic subgroup $W(F_4)$ stabilizing the center of the fundamental 24-cell, while the fifth generator $R_4$ reflects across an octahedral facet into an adjacent 24-cell in $\mathbb{H}^4$.
 
 We realize these five generators explicitly in $\Ort^+(4,1)$ via reflections $R_k(x) = x - 2 \langle x, v_k \rangle_{\eta_5} v_k$ in five unit spacelike vectors $\langle v_k, v_k \rangle_{\eta_5} = 1$:
 \begin{align*}
@@ -232,7 +243,7 @@ with all non-adjacent inner products vanishing. In matrix form, $R_0$ swaps $x_2
 \]
 Every entry of $R_4$ lies in $\mathbb{Z}[\sqrt{2}]$, and $(R_4)_{00} = 3 > 0$ confirms that $R_4$ preserves the future light cone.
 
-\begin{theorem}[Exact $\mathbb{Z}[\sqrt{2}]$ Hyperbolic Boosts in $\Gamma$]
+\begin{theorem}[Exact {$\mathbb{Z}[\sqrt{2}]$} Hyperbolic Boosts in $\Gamma$]
 \label{thm:boosts}
 Define the finite $W(F_4)$ words
 \[
@@ -259,7 +270,16 @@ and as the identity on the three orthogonal spatial coordinates. In particular, 
 \end{theorem}
 
 \begin{proof}
-Direct matrix multiplication verifies that $R_k^2 = I_5$, $R_k^\top \eta_5 R_k = \eta_5$, and the Coxeter braid identities $(R_0 R_1)^3 = (R_1 R_2)^4 = (R_2 R_3)^3 = (R_3 R_4)^4 = I_5$. Evaluating $P_{12} = R_3 R_2 R_1 R_2 R_3$ yields the $x_1 \leftrightarrow x_2$ transposition, and conjugating $S_4 = R_2$ by $R_1$, $R_0$, and $P_{12}$ produces $S_3$, $S_2$, and $S_1$. Multiplying $R_4$ on the right by $S_1 = \diag(1,-1,1,1,1)$ negates the second column of $R_4$, yielding the symmetric matrix $\gamma_1$ with entries $3$ and $-2\sqrt{2}$ in the $(0,1)$ block. Conjugating $\gamma_1$ by $P_{12}$, $R_0$, and $R_1$ transfers this boost block to axes $x_2$, $x_3$, and $x_4$. Since $3^2 - (2\sqrt{2})^2 = 9 - 8 = 1$, each $\gamma_k$ preserves $\eta_5$, has determinant $+1$, satisfies $(\gamma_k)_{00} = 3 > 0$, and has trace $3 + 3 + 1 + 1 + 1 = 9$.
+Direct matrix multiplication verifies that all five generators satisfy $R_k^2 = I_5$, $R_k^\top \eta_5 R_k = \eta_5$, the four adjacent Coxeter braid identities
+\[
+  (R_0 R_1)^3 = (R_1 R_2)^4 = (R_2 R_3)^3 = (R_3 R_4)^4 = I_5,
+\]
+and all six non-adjacent commuting relations $(R_i R_j)^2 = I_5$ for $|i - j| \ge 2$ (covering $(0,2)$, $(0,3)$, $(0,4)$, $(1,3)$, $(1,4)$, and $(2,4)$). Evaluating $P_{12} = R_3 R_2 R_1 R_2 R_3$ yields the $x_1 \leftrightarrow x_2$ transposition, and conjugating $S_4 = R_2$ by $R_1$, $R_0$, and $P_{12}$ produces $S_3$, $S_2$, and $S_1$. Multiplying $R_4$ on the right by $S_1 = \diag(1,-1,1,1,1)$ negates the second column of $R_4$, yielding the symmetric matrix $\gamma_1$ with entries $3$ and $-2\sqrt{2}$ in the $(0,1)$ block. Conjugating $\gamma_1$ by $P_{12}$, $R_0$, and $R_1$ transfers this boost block to axes $x_2$, $x_3$, and $x_4$. Since
+\[
+  3^2 - (2\sqrt{2})^2 = 9 - 8 = 1, \qquad
+  \Tr(\gamma_k) = 3 + 3 + 1 + 1 + 1 = 9,
+\]
+each $\gamma_k$ preserves $\eta_5$, has determinant $+1$, satisfies $(\gamma_k)_{00} = 3 > 0$, and is loxodromic.
 \end{proof}
 
 \section{Algebraic Annihilation and the Flat-vs-Hyperbolic Dichotomy}
@@ -302,7 +322,7 @@ The same mechanism restricts cleanly to four-dimensional Minkowski space $\mathb
 
 \begin{corollary}[$3+1$-Dimensional Minkowski-Subspace Annihilation]
 \label{cor:minkowski4}
-Let $\Gamma_{e_4} \subset \Gamma$ denote the stabilizer of the spatial basis vector $e_4$. The elements $S_1, S_2, S_3, P_{12}, R_0, \gamma_1 \in \Gamma$ all lie in $\Gamma_{e_4}$ and restrict to $\Ort^+(3,1)$. Any symmetric $\eta_4$-traceless tensor $T \in \Sym^2_0(\mathbb{R}^{3,1})$ invariant under $\Gamma_{e_4}$ is identically zero:
+Let $\Gamma_{e_4} \subset \Gamma$ denote the stabilizer of the spatial basis vector $e_4$. The elements $S_1, S_2, S_3, P_{12}, R_0, \gamma_1 \in \Gamma$ all fix $e_4$ and restrict to orthochronous Lorentz transformations in $\Ort^+(3,1)$. Any symmetric $\eta_4$-traceless tensor $T \in \Sym^2_0(\mathbb{R}^{3,1})$ invariant under $\Gamma_{e_4}$ is identically zero:
 \[
   \dim(\Sym^2_0(\mathbb{R}^{3,1}))^{\Gamma_{e_4}} = 0.
 \]
@@ -312,24 +332,23 @@ Let $\Gamma_{e_4} \subset \Gamma$ denote the stabilizer of the spatial basis vec
 Invariance under $S_1, S_2, S_3, P_{12}, R_0$ forces $T = \diag(T_{00}, T_{11}, T_{11}, T_{11})$. The $(0,1)$ entry of $\gamma_1^\top T \gamma_1 = T$ again yields $-6\sqrt{2}(T_{00} + T_{11}) = 0$, so $T_{00} = -T_{11}$. Combining this with $-T_{00} + 3 T_{11} = 0$ gives $4 T_{11} = 0$, hence $T = 0$.
 \end{proof}
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
-  box/.style={draw=twZincRule, line width=0.8pt, rounded corners=3pt, inner sep=6pt, text width=6.7cm, align=left},
-  badge/.style={font=\footnotesize\bfseries, inner sep=2.5pt, rounded corners=2pt}
+  box/.style={draw=twZincRule, line width=0.8pt, rounded corners=3pt, inner sep=5.5pt, text width=6.7cm, align=left}
 ]
   \node[box, fill=twZincRule!18] (flat) at (-3.85, 0) {
-    {\color{twPink}\textbf{Flat Euclidean Lattices ($\mathbb{Z}^4$, $D_4$, $\mathbb{Z}^3$)}}\\[3pt]
-    {\small Compact spatial point group $G \subseteq \Ort(4)$ fixing $e_0$.}\\[2pt]
-    {\small $\dim(\Sym^2_0(\mathbb{R}^{4,1}))^G \ge 1$ ($=1$ for $W(B_4), W(F_4)$).}\\[2pt]
-    {\small Surviving counterterm: $c_5 = \diag(4,1,1,1,1)$.}\\[2pt]
+    {\color{twPink}\textbf{Flat Euclidean Lattices ($\mathbb{Z}^4$, $D_4$, $\mathbb{Z}^3$)}}\\[2.5pt]
+    {\small Compact spatial point group $G \subseteq \Ort(4)$ fixing $e_0$.}\\[1.5pt]
+    {\small $\dim(\Sym^2_0(\mathbb{R}^{4,1}))^G \ge 1$ ($=1$ for $W(B_4), W(F_4)$).}\\[1.5pt]
+    {\small Surviving counterterm: $c_5 = \diag(4,1,1,1,1)$.}\\[1.5pt]
     {\small Radiative $O(\alpha)$ speed-splitting is \textbf{symmetry-allowed}.}
   };
   \node[box, fill=twBlue!6] (hyp) at (3.85, 0) {
-    {\color{twBlue}\textbf{Hyperbolic Honeycomb ($\{3,4,3,4\}$ in $\mathbb{H}^4$)}}\\[3pt]
-    {\small Arithmetic Coxeter lattice $\Gamma = [3,4,3,4] \subset \Ort^+(4,1)$.}\\[2pt]
-    {\small Exact $\mathbb{Z}[\sqrt{2}]$ boosts $\gamma_k \in \Gamma$ with $\Tr(\gamma_k) = 9$.}\\[2pt]
-    {\small $\dim(\Sym^2_0(\mathbb{R}^{4,1}))^\Gamma = 0$, $\dim(\Sym^2_0(\mathbb{R}^{3,1}))^{\Gamma_{e_4}} = 0$.}\\[2pt]
+    {\color{twBlue}\textbf{Hyperbolic Honeycomb ($\{3,4,3,4\}$ in $\mathbb{H}^4$)}}\\[2.5pt]
+    {\small Arithmetic Coxeter lattice $\Gamma = [3,4,3,4] \subset \Ort^+(4,1)$.}\\[1.5pt]
+    {\small Exact $\mathbb{Z}[\sqrt{2}]$ boosts $\gamma_k \in \Gamma$ with $\Tr(\gamma_k) = 9$.}\\[1.5pt]
+    {\small $\dim(\Sym^2_0(\mathbb{R}^{4,1}))^\Gamma = 0$, $\dim(\Sym^2_0(\mathbb{R}^{3,1}))^{\Gamma_{e_4}} = 0$.}\\[1.5pt]
     {\small Radiative counterterm is \textbf{algebraically forbidden}.}
   };
   \draw[-{Latex[length=2.4mm]}, line width=1.1pt, color=twViolet]
@@ -349,18 +368,18 @@ For four-dimensional hyperbolic space $\mathbb{H}^4 = \SO^+(4,1)/\SO(4)$, the ha
 \[
   \lambda_0(\mathbb{H}^4) = \rho^2 = \frac{9}{4}.
 \]
-By the Howe--Moore theorem~\cite{HoweMoore1979}, matrix coefficients of every unitary representation of $\SO^+(4,1)$ without non-zero invariant vectors vanish at infinity. On the mean-zero subspace $L^2_0(\Gamma \backslash \SO^+(4,1))$ of bounded observables on the frame bundle, the decay rate is governed by the smallest non-zero Laplacian eigenvalue $\lambda_1 \in (0, 9/4]$ via the complementary-series spectral parameter $s = \sqrt{\rho^2 - \lambda_1}$.
+By the Howe--Moore theorem~\cite{HoweMoore1979}, matrix coefficients of every unitary representation of $\SO^+(4,1)$ without non-zero invariant vectors vanish at infinity. On the mean-zero subspace $L^2_0(\Gamma \backslash \SO^+(4,1))$ of bounded observables on the frame bundle, the decay rate is governed by the smallest non-zero Laplacian eigenvalue $\lambda_1 \in (0, 9/4]$ via the complementary-series spectral parameter $s = \sqrt{\rho^2 - \lambda_1}$. Uniform positive spectral gaps $\lambda_1 > 0$ across arithmetic congruence quotients are established by Burger--Sarnak transfer~\cite{BurgerSarnak1991}.
 
-\begin{theorem}[$\SO^+(4,1)$ Complementary-Series Decay Rate and Crab Nebula Threshold]
+\begin{theorem}[Complementary-Series Decay Rate and Crab Nebula Threshold]
 \label{thm:spectral-gap}
-Define the complementary-series exponential decay exponent for $\lambda_1 \in (0, 9/4]$ by
+For $\lambda_1 \in (0, 9/4]$, define the $\SO^+(4,1)$ complementary-series decay exponent
 \[
   \kappa(\lambda_1) = \frac{3}{2} - \sqrt{\frac{9}{4} - \lambda_1}.
 \]
 Then:
 \begin{enumerate}
   \item For every $\lambda_1 \in (0, 9/4]$, $\kappa(\lambda_1) > 0$ and $\kappa(\lambda_1) \ge \lambda_1 / 3$.
-  \item For every congruence spectral gap satisfying the Burger--Sarnak benchmark $\lambda_1 \ge 2$~\cite{BurgerSarnak1991}, $\kappa(\lambda_1) \ge 1$ (with equality $\kappa(2) = 1$).
+  \item At or above the cohomological threshold $\lambda_1 \ge n - 2 = 2$ (corresponding to $s \le 1/2$ on $\mathbb{H}^4$), $\kappa(\lambda_1) \ge 1$ with equality $\kappa(2) = 1$.
   \item At hyperbolic depth $R = 35$, $e^{-35} < 10^{-15}$ (numerically $e^{-35} \approx 6.305 \times 10^{-16}$). More generally, for any $\kappa > 0$, any prefactor $0 \le C \le 1$, and any depth $R \ge 35 / \kappa$,
   \[
     C \, e^{-\kappa R} < 10^{-15}.
@@ -373,20 +392,24 @@ For $\lambda_1 \in (0, 9/4]$, rationalizing the numerator gives
 \[
   \kappa(\lambda_1) = \frac{\lambda_1}{\frac{3}{2} + \sqrt{\frac{9}{4} - \lambda_1}}.
 \]
-Since $0 \le \sqrt{9/4 - \lambda_1} < 3/2$, the denominator lies in $[3/2, 3)$, yielding $\kappa(\lambda_1) > 0$ and $\kappa(\lambda_1) \ge \lambda_1 / 3$. When $\lambda_1 \ge 2$, we have $9/4 - \lambda_1 \le 1/4$, so $\sqrt{9/4 - \lambda_1} \le 1/2$ and hence $\kappa(\lambda_1) \ge 3/2 - 1/2 = 1$. Finally, from the truncated exponential series $e > 1 + 1 + \frac{1}{2} + \frac{1}{6} + \frac{1}{24} = \frac{65}{24} > \frac{27}{10}$, raising both sides to the $35$th power yields
+Since $0 \le \sqrt{9/4 - \lambda_1} < 3/2$, the denominator lies in $[3/2, 3)$, yielding $\kappa(\lambda_1) > 0$ and $\kappa(\lambda_1) \ge \lambda_1 / 3$. When $\lambda_1 \ge 2$, we have $9/4 - \lambda_1 \le 1/4$, so $\sqrt{9/4 - \lambda_1} \le 1/2$ and hence $\kappa(\lambda_1) \ge 3/2 - 1/2 = 1$. Finally, from the truncated exponential series
 \[
-  e^{35} > \left(\frac{27}{10}\right)^{35} \approx 1.25 \times 10^{15} > 10^{15},
+  e > 1 + 1 + \frac{1}{2} + \frac{1}{6} + \frac{1}{24} = \frac{65}{24} > \frac{27}{10},
+\]
+raising both sides to the $35$th power yields
+\[
+  e^{35} > \left(\frac{27}{10}\right)^{35} > 10^{15},
 \]
 so $e^{-35} < 10^{-15}$. For $R \ge 35/\kappa$, $\kappa R \ge 35$ and therefore $C e^{-\kappa R} \le e^{-35} < 10^{-15}$.
 \end{proof}
 
-The physical import of Theorem~\ref{thm:spectral-gap} is the absence of fine-tuning: whereas polynomial suppression on a flat lattice requires an exponentially large hierarchy or tuned counterterms, exponential frame equidistribution on a hyperbolic lattice with spectral gap $\lambda_1 \ge 2$ clears the $10^{-15}$ Crab Nebula bound in $R = 35$ hyperbolic radii (or $R = 35/\kappa(\lambda_1)$ radii for any positive gap $\lambda_1 > 0$).
+The physical import of Theorem~\ref{thm:spectral-gap} is the absence of fine-tuning: whereas polynomial suppression on a flat lattice requires an exponentially large hierarchy or tuned counterterms, exponential frame equidistribution on a hyperbolic lattice meeting the $\kappa = 1$ threshold ($\lambda_1 \ge 2$) clears the $10^{-15}$ Crab Nebula bound in $R = 35$ hyperbolic radii (or $R = 35/\kappa(\lambda_1)$ radii for any positive gap $\lambda_1 > 0$).
 
 \section{Exact Arithmetic and Numerical Verification}
 
 We verified every algebraic and analytic theorem in Lean~4.35.0 without \texttt{sorry}, custom axioms, or \texttt{native\_decide}, and built a companion exact-arithmetic and numerical verification suite in Rust operating over the exact quadratic field $\mathbb{Q}(\sqrt{2})$.
 
-\subsection{Exact $\mathbb{Q}(\sqrt{2})$ Rank and Singular Value Audit}
+\subsection{Exact \texorpdfstring{$\mathbb{Q}(\sqrt{2})$}{Q(sqrt(2))} Rank and Singular Value Audit}
 
 For each candidate symmetry group $G$ with generating set $S$, we formed the linear invariance operator
 \[
@@ -395,7 +418,7 @@ For each candidate symmetry group $G$ with generating set $S$, we formed the lin
 \]
 and computed both its exact algebraic rank over $\mathbb{Q}(\sqrt{2})$ via exact Gaussian elimination and its floating-point singular values via SVD. Table~\ref{tab:invariants} reports the results. Both flat groups $W(B_4)$ and $W(F_4)$ exhibit exact rank $13$ (nullity $1$, $\sigma_{\min} = 0$), whereas $\Gamma = [3,4,3,4]$ achieves full exact rank $14$ (nullity $0$, $\sigma_{\min} = 0.352396$). On the $3+1$-dimensional Minkowski subspace $\Sym^2_0(\mathbb{R}^{3,1})$, $W(B_3)$ has rank $8$ (nullity $1$, $\sigma_{\min} = 0$), whereas the hyperbolic stabilizer $\Gamma_{e_4}$ achieves full exact rank $9$ (nullity $0$, $\sigma_{\min} = 1.333632$).
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
 \small
 \begin{tabular}{@{}lccccc@{}}
@@ -414,13 +437,13 @@ $\Gamma_{e_4} \subset [3,4,3,4]$ ($\mathbb{R}^{3,1}$ subspace) & 9 & 9 & \textbf
 \label{tab:invariants}
 \end{table}
 
-\subsection{Hyperbolic Shells and Congruence Frame Equidistribution}
+\subsection{Geometric Hyperbolic Shells and Congruence Mixing Audit}
 
-Two independent numerical audits confirm the exponential mixing behavior of $\Gamma$. First, we generated the $24$ exact octahedral facet reflections $\{w R_4 w^{-1} : w \in W(F_4)/W(B_3)\}$ of the fundamental 24-cell and enumerated distinct 24-cell centers $g \cdot e_0 \in \mathbb{H}^4$ over exact $\mathbb{Q}(\sqrt{2})$ coordinates through combinatorial shell depth $D = 3$. Shell $D = 1$ contains $24$ cells at exact hyperbolic radius $\arccosh(3) = 1.762747$ with $\langle e^{-r} \rangle = 0.171573 = 3 - 2\sqrt{2}$; shell $D = 2$ contains $456$ cells at mean radius $2.951145$ with $\langle e^{-r} \rangle = 0.056634$; and shell $D = 3$ contains $8{,}376$ cells at mean radius $4.145687$ with $\langle e^{-r} \rangle = 0.018496$.
+We performed two distinct numerical audits reported in Table~\ref{tab:mixing} and Figure~\ref{fig:mixing}. First, as a geometric profile audit, we generated the $24$ exact octahedral facet reflections $\{w R_4 w^{-1} : w \in W(F_4)/W(B_3)\}$ of the fundamental 24-cell and enumerated distinct 24-cell centers $g \cdot e_0 \in \mathbb{H}^4$ over exact $\mathbb{Q}(\sqrt{2})$ coordinates through combinatorial shell depth $D = 3$. Evaluating the radial weight $\langle e^{-r} \rangle$ over each shell illustrates the $\kappa = 1$ radial decay profile across $24$, $456$, and $8{,}376$ cells at mean hyperbolic radii $1.76$, $2.95$, and $4.15$.
 
-Second, because $3^2 \equiv 2 \pmod{7}$ and $4 \cdot 2 \equiv 1 \pmod{7}$, all five Coxeter generators and all $24$ facet reflections reduce cleanly modulo $p = 7$ into $\Ort(4,1; \mathbb{F}_7)$. The $\Gamma$-orbit of the origin frame $e_0 = (1,0,0,0,0)$ in $\mathbb{F}_7^5$ forms a $24$-regular congruence Schreier graph $X_7 \subset \mathbb{H}^4(\mathbb{F}_7)$ of exact cardinality $|X_7| = 7^2(7^2 + 1) = 2{,}450$. Applying the $24$-neighbor hyperbolic averaging operator $M$ to a localized mean-zero frame observable $f \in L^2_0(X_7)$ produces rapid exponential contraction in $\|M^D f\|_2 / \|f\|_2$, whereas the flat $\mathbb{Z}^4$ and $D_4$ invariant counterterm $c_5$ remains pinned at ratio $1.000000$ for all $D$ (Table~\ref{tab:mixing}).
+Second, as a direct spectral contraction audit, we reduced all five Coxeter generators and all $24$ facet reflections modulo $p = 7$ (where $3^2 \equiv 2$ and $4 \cdot 2 \equiv 1 \pmod{7}$) into $\Ort(4,1; \mathbb{F}_7)$. The $\Gamma$-orbit of the origin frame $e_0 = (1,0,0,0,0)$ in $\mathbb{F}_7^5$ forms a $24$-regular congruence Schreier graph $X_7 \subset \mathbb{H}^4(\mathbb{F}_7)$ of exact cardinality $|X_7| = 7^2(7^2 + 1) = 2{,}450$. Iterating the $24$-neighbor averaging operator $M$ on a localized mean-zero frame observable $f \in L^2_0(X_7)$ produces rapid exponential contraction in $\|M^D f\|_2 / \|f\|_2$. By contrast, dynamically iterating the flat group-averaging step $T \mapsto |S|^{-1} \sum_{g \in S} g^\top T g$ on $c_5 = \diag(4,1,1,1,1)$ for both $W(B_4)$ and $W(F_4)$ leaves $\|T_D\|_F / \|c_5\|_F$ pinned at $1.000000$ at every depth $D$.
 
-\begin{table}[h]
+\begin{table}[htbp]
 \centering
 \small
 \begin{tabular}{@{}cccccc@{}}
@@ -437,18 +460,16 @@ Depth $D$ & $\mathbb{H}^4(\mathbb{F}_7)$ $\|M^D f\|_2 / \|f\|_2$ & Flat $\mathbb
 8 & $4.7226 \times 10^{-4}$ & $1.000000$ & $1.000000$ & --- & --- \\
 \bottomrule
 \end{tabular}
-\caption{Exponential $L^2$ contraction of a localized mean-zero frame observable on the $2{,}450$-vertex congruence quotient $\mathbb{H}^4(\mathbb{F}_7)$ ($24$-regular hyperbolic averaging) and exact $\{3,4,3,4\}$ shell decay $\langle e^{-r} \rangle$, contrasted with flat $\mathbb{Z}^4$ and $D_4$ invariant controls.}
+\caption{Spectral $L^2$ contraction on the $2{,}450$-vertex congruence quotient $\mathbb{H}^4(\mathbb{F}_7)$ ($24$-regular averaging) and geometric $\{3,4,3,4\}$ shell radial weight $\langle e^{-r} \rangle$, contrasted with dynamic flat $\mathbb{Z}^4$ and $D_4$ averaging controls.}
 \label{tab:mixing}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[x=1.25cm, y=0.95cm]
-  % Axes (log10 y from -4 to 0 -> map y_val = log10(v) + 4 in [0, 4])
+\begin{tikzpicture}[x=1.22cm, y=0.66cm]
   \draw[color=twZincRule, line width=0.5pt] (0,0) grid[xstep=1, ystep=1] (8,4);
   \draw[-{Latex[length=2mm]}, color=twZincInk, line width=0.8pt] (0,0) -- (8.4,0) node[right, font=\small] {$D$};
   \draw[-{Latex[length=2mm]}, color=twZincInk, line width=0.8pt] (0,0) -- (0,4.35) node[above, font=\small] {$\log_{10}(\text{ratio})$};
-  % Ticks
   \foreach \x in {0,1,2,3,4,5,6,7,8} {
     \node[below, font=\scriptsize, color=twZinc] at (\x, -0.08) {$\x$};
   }
@@ -458,53 +479,38 @@ Depth $D$ & $\mathbb{H}^4(\mathbb{F}_7)$ $\|M^D f\|_2 / \|f\|_2$ & Flat $\mathbb
   \node[left, font=\scriptsize, color=twZinc] at (-0.08, 1) {$-3$};
   \node[left, font=\scriptsize, color=twZinc] at (-0.08, 0) {$-4$};
 
-  % Flat Z^4 and D_4 control: constant at 1.0 (log10 = 0 -> y = 4)
   \draw[color=twPink, line width=1.4pt, dashed] (0,4) -- (8,4);
   \foreach \x in {0,1,2,3,4,5,6,7,8} {
-    \fill[twPink] (\x,4) circle (2.2pt);
+    \fill[twPink] (\x,4) circle (2.1pt);
   }
-  \node[above right, font=\scriptsize\bfseries, color=twPink] at (0.3, 4.05) {Flat $\mathbb{Z}^4$ and $D_4$ invariant $c_5$ (pinned at $1.0$)};
+  \node[above right, font=\scriptsize\bfseries, color=twPink] at (0.3, 4.05) {Dynamic flat $\mathbb{Z}^4$ and $D_4$ averaging on $c_5$ (pinned at $1.0$)};
 
-  % Hyperbolic H^4(F_7) congruence mixing curve:
-  % D=0: 0 -> 4.000
-  % D=1: -0.692 -> 3.308
-  % D=2: -1.224 -> 2.776
-  % D=3: -1.656 -> 2.344
-  % D=4: -2.030 -> 1.970
-  % D=5: -2.373 -> 1.627
-  % D=6: -2.699 -> 1.301
-  % D=7: -3.016 -> 0.984
-  % D=8: -3.326 -> 0.674
   \draw[color=twBlue, line width=1.5pt]
     (0,4.000) -- (1,3.308) -- (2,2.776) -- (3,2.344) --
     (4,1.970) -- (5,1.627) -- (6,1.301) -- (7,0.984) -- (8,0.674);
   \foreach \p in {(0,4.000),(1,3.308),(2,2.776),(3,2.344),(4,1.970),(5,1.627),(6,1.301),(7,0.984),(8,0.674)} {
-    \fill[twBlue] \p circle (2.2pt);
+    \fill[twBlue] \p circle (2.1pt);
   }
-  \node[above right, font=\scriptsize\bfseries, color=twBlue] at (3.6, 2.15) {$\mathbb{H}^4(\mathbb{F}_7)$ mixing $\|M^D f\|_2/\|f\|_2$};
+  \node[above right, font=\scriptsize\bfseries, color=twBlue] at (3.6, 2.15) {$\mathbb{H}^4(\mathbb{F}_7)$ spectral mixing $\|M^D f\|_2/\|f\|_2$};
 
-  % Exact H^4 shell <e^{-r}> for D=0..3:
-  % D=0: 0 -> 4.000
-  % D=1: -0.766 -> 3.234
-  % D=2: -1.247 -> 2.753
-  % D=3: -1.733 -> 2.267
   \draw[color=twEmerald, line width=1.4pt]
     (0,4.000) -- (1,3.234) -- (2,2.753) -- (3,2.267);
   \foreach \p in {(0,4.000),(1,3.234),(2,2.753),(3,2.267)} {
-    \fill[twEmerald] \p circle (2.2pt);
+    \fill[twEmerald] \p circle (2.1pt);
   }
-  \node[below left, font=\scriptsize\bfseries, color=twEmerald] at (3.2, 2.05) {$\mathbb{H}^4$ shells $\langle e^{-r}\rangle$};
+  \node[below left, font=\scriptsize\bfseries, color=twEmerald] at (3.2, 2.02) {$\mathbb{H}^4$ geometric shells $\langle e^{-r}\rangle$};
 \end{tikzpicture}
-\caption{Log-scale exponential contraction of frame-bundle anisotropy on the $2{,}450$-vertex congruence quotient $\mathbb{H}^4(\mathbb{F}_7)$ (blue) and exact $\{3,4,3,4\}$ hyperbolic shell decay $\langle e^{-r}\rangle$ (emerald) versus the flat $\mathbb{Z}^4$ and $D_4$ invariant counterterm $c_5$ pinned at unity (pink).}
+\caption{Log-scale spectral contraction on the $2{,}450$-vertex congruence quotient $\mathbb{H}^4(\mathbb{F}_7)$ (blue) and geometric $\{3,4,3,4\}$ shell radial weight $\langle e^{-r}\rangle$ (emerald) versus dynamic flat $\mathbb{Z}^4$ and $D_4$ averaging on $c_5$ pinned at unity (pink).}
 \label{fig:mixing}
 \end{figure}
 
+\FloatBarrier
 \section{Candid Scope Boundary and Open Problems}
 
 Mathematical clarity requires separating what is unconditionally proved here from what remains open for interacting quantum field theory:
 \begin{itemize}
   \item \textbf{Unconditionally proved.} The exact Flat-vs-Hyperbolic Dichotomy (Theorem~\ref{thm:flat-obstruction}, Proposition~\ref{prop:wb4-dim1}, Theorem~\ref{thm:annihilation}, Corollary~\ref{cor:minkowski4}), the explicit $\mathbb{Z}[\sqrt{2}]$ boost realization inside $\Gamma = [3,4,3,4]$ (Theorem~\ref{thm:boosts}), the exact $\SO^+(4,1)$ complementary-series decay exponent $\kappa(\lambda_1)$ and quantitative threshold $e^{-35} < 10^{-15}$ (Theorem~\ref{thm:spectral-gap}), and the exact arithmetic rank and congruence mixing audits (Tables~\ref{tab:invariants} and~\ref{tab:mixing}) are proved unconditionally.
-  \item \textbf{Open for future work.} Three deeper questions lie beyond the scope of the present paper and are not claimed here: (i) computing the exact first non-zero Laplace--Beltrami eigenvalue $\lambda_1(\Gamma \backslash \mathbb{H}^4)$ specifically for the non-cocompact arithmetic Coxeter lattice $\Gamma = [3,4,3,4]$ (while any positive spectral gap $\lambda_1 > 0$ already guarantees exponential decay at rate $\kappa(\lambda_1) \ge \lambda_1/3$, confirming $\lambda_1 \ge 2$ for $[3,4,3,4]$ specifically requires an automorphic spectral computation); (ii) constructing a fully interacting, unitary or reflection-positive, renormalized four-dimensional Lorentzian quantum field theory directly on a dynamical $\{3,4,3,4\}$ spin-network or causal complex without ultraviolet--infrared mixing or re-introducing a preferred foliation; and (iii) lifting frame-bundle mixing bounds for bounded observables to non-perturbative radiative self-energy diagrams of interacting gauge and matter fields.
+  \item \textbf{Open for future work.} Three deeper questions lie beyond the scope of the present paper and are not claimed here. First, computing the exact first non-zero Laplace--Beltrami eigenvalue $\lambda_1(\Gamma \backslash \mathbb{H}^4)$ specifically for the non-cocompact arithmetic Coxeter lattice $\Gamma = [3,4,3,4]$ requires an automorphic spectral computation (while any positive spectral gap $\lambda_1 > 0$ already guarantees exponential decay at rate $\kappa(\lambda_1) \ge \lambda_1/3$, confirming $\lambda_1 \ge 2$ for $[3,4,3,4]$ specifically remains open). Second, constructing a fully interacting, unitary or reflection-positive, renormalized four-dimensional Lorentzian quantum field theory directly on a dynamical $\{3,4,3,4\}$ spin-network or causal complex without ultraviolet--infrared mixing or re-introducing a preferred foliation remains open. Third, lifting frame-bundle mixing bounds for bounded observables to non-perturbative radiative self-energy diagrams of interacting gauge and matter fields remains open.
 \end{itemize}
 
 Within this exact boundary, the algebraic and spectral results established here show that the radiative Lorentz-violation obstruction of Collins et al.\ is fundamentally a flat-lattice phenomenon: replacing a compact Euclidean point group by the hyperbolic arithmetic Coxeter group $[3,4,3,4] \subset \Ort^+(4,1)$ eliminates every invariant traceless two-tensor algebraically and replaces polynomial fine-tuning with exponential spectral-gap suppression.

@@ -614,6 +614,50 @@ pub fn run_congruence_mixing_audit(max_depth: usize) -> CongruenceMixingAudit {
     f[0] = 1.0;
     let norm0 = f.iter().map(|x| x * x).sum::<f64>().sqrt();
 
+    // Dynamic flat-lattice controls: iteratively apply (1/|S|) sum_{g in S} g^T T g to
+    // c_5 = diag(4, 1, 1, 1, 1) under W(B4) [flat Z^4] and W(F4) [flat D4].
+    let [r0, r1, r2, r3, _r4] = coxeter3434_generators();
+    let sys = build_boost_system();
+    let wb4_gens = [
+        sys.sign_flips[0],
+        sys.sign_flips[1],
+        sys.sign_flips[2],
+        sys.sign_flips[3],
+        sys.swap12,
+        sys.swap23,
+        sys.swap34,
+    ];
+    let wf4_gens = [r0, r1, r2, r3];
+
+    let mut c5 = Mat5::identity();
+    c5.0[0][0] = QSqrt2::from_int(4);
+    let frob_norm = |m: &Mat5| -> f64 {
+        let mut s = 0.0_f64;
+        for i in 0..5 {
+            for j in 0..5 {
+                let v = m.0[i][j].to_f64();
+                s += v * v;
+            }
+        }
+        s.sqrt()
+    };
+    let avg_step = |t: &Mat5, gens: &[Mat5]| -> Mat5 {
+        let inv_k = QSqrt2::from_rat(1, gens.len() as i128);
+        let mut acc = Mat5::zero();
+        for g in gens {
+            let conj = g.conj(t);
+            for i in 0..5 {
+                for j in 0..5 {
+                    acc.0[i][j] = acc.0[i][j] + conj.0[i][j] * inv_k;
+                }
+            }
+        }
+        acc
+    };
+    let c5_norm0 = frob_norm(&c5);
+    let mut cur_z4 = c5;
+    let mut cur_d4 = c5;
+
     let mut rows = Vec::with_capacity(max_depth);
     let mut cur = f;
     for depth in 1..=max_depth {
@@ -626,11 +670,13 @@ pub fn run_congruence_mixing_audit(max_depth: usize) -> CongruenceMixingAudit {
             next[i] = sum / 24.0;
         }
         let norm_d = next.iter().map(|x| x * x).sum::<f64>().sqrt();
+        cur_z4 = avg_step(&cur_z4, &wb4_gens);
+        cur_d4 = avg_step(&cur_d4, &wf4_gens);
         rows.push(CongruenceMixingRow {
             depth,
             hyperbolic_l2_ratio: norm_d / norm0,
-            flat_z4_control_ratio: 1.0,
-            flat_d4_control_ratio: 1.0,
+            flat_z4_control_ratio: frob_norm(&cur_z4) / c5_norm0,
+            flat_d4_control_ratio: frob_norm(&cur_d4) / c5_norm0,
         });
         cur = next;
     }
@@ -825,6 +871,10 @@ mod tests {
         assert!(d1 < 0.25, "Depth 1 contraction should be < 0.25: {d1}");
         assert!(d5 < 0.005, "Depth 5 contraction should be < 0.005: {d5}");
         assert!(d8 < 0.0005, "Depth 8 contraction should be < 0.0005: {d8}");
+        for row in &audit.rows {
+            assert!((row.flat_z4_control_ratio - 1.0).abs() < 1e-12);
+            assert!((row.flat_d4_control_ratio - 1.0).abs() < 1e-12);
+        }
     }
 
     #[test]

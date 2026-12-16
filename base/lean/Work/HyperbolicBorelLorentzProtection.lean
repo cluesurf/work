@@ -7,7 +7,6 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Fintype.BigOperators
-public import Work.Base.Coxeter3434
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -45,8 +44,6 @@ noncomputable section
 
 namespace Work
 namespace HyperbolicBorelLorentzProtection
-
-open Work.Base.Coxeter3434
 
 /-! ## Section 1: Minkowski Metrics, Symmetric Traceless 2-Tensors, and Flat-Lattice Obstruction -/
 
@@ -306,28 +303,22 @@ def coxR2 (i j : Fin 5) : ℝ :=
 
 /-- Simple reflection `R₃` of `{3, 4, 3, 4}`: reflection in the short `F₄` root
     `v₃ = (0; 1/2, -1/2, -1/2, -1/2)`. -/
-def coxR3 (i j : Fin 5) : ℝ :=
-  match i.val, j.val with
-  | 0, 0 => 1
-  | 1, 1 => 1 / 2  | 1, 2 => 1 / 2  | 1, 3 => 1 / 2  | 1, 4 => 1 / 2
-  | 2, 1 => 1 / 2  | 2, 2 => 1 / 2  | 2, 3 => -1 / 2 | 2, 4 => -1 / 2
-  | 3, 1 => 1 / 2  | 3, 2 => -1 / 2 | 3, 3 => 1 / 2  | 3, 4 => -1 / 2
-  | 4, 1 => 1 / 2  | 4, 2 => -1 / 2 | 4, 3 => -1 / 2 | 4, 4 => 1 / 2
-  | _, _ => 0
+def coxR3 : Fin 5 → Fin 5 → ℝ :=
+  ![ ![1, 0, 0, 0, 0],
+     ![0, 1 / 2, 1 / 2, 1 / 2, 1 / 2],
+     ![0, 1 / 2, 1 / 2, -1 / 2, -1 / 2],
+     ![0, 1 / 2, -1 / 2, 1 / 2, -1 / 2],
+     ![0, 1 / 2, -1 / 2, -1 / 2, 1 / 2] ]
 
 /-- Simple hyperbolic reflection `R₄` of `{3, 4, 3, 4}` in the spacelike vector
     `v₄ = (1; -√2, 0, 0, 0)` with `⟨v₄, v₄⟩_η = -1 + 2 = 1`.
     Its entries lie in `ℤ[√2]`. -/
-def coxR4 (i j : Fin 5) : ℝ :=
-  match i.val, j.val with
-  | 0, 0 => 3
-  | 0, 1 => 2 * Real.sqrt 2
-  | 1, 0 => -(2 * Real.sqrt 2)
-  | 1, 1 => -3
-  | 2, 2 => 1
-  | 3, 3 => 1
-  | 4, 4 => 1
-  | _, _ => 0
+def coxR4 : Fin 5 → Fin 5 → ℝ :=
+  ![ ![3, 2 * Real.sqrt 2, 0, 0, 0],
+     ![-(2 * Real.sqrt 2), -3, 0, 0, 0],
+     ![0, 0, 1, 0, 0],
+     ![0, 0, 0, 1, 0],
+     ![0, 0, 0, 0, 1] ]
 
 /-- `k`-th power of a `5 × 5` matrix. -/
 def matPow5 (A : Fin 5 → Fin 5 → ℝ) : ℕ → (Fin 5 → Fin 5 → ℝ)
@@ -377,10 +368,10 @@ lemma coxR3_lorentz_invol :
     (∀ i j, matMul5 coxR3 coxR3 i j = matId5 i j) := by
   refine ⟨?_, ?_, ?_⟩
   · intro i j; fin_cases i <;> fin_cases j <;>
-      (dsimp only [conj5, matMul5, matTrans5, coxR3, eta5, Fin.sum_univ_five]; norm_num)
+      (simp [conj5, matMul5, matTrans5, coxR3, eta5, Fin.sum_univ_five]; try norm_num)
   · simp [IsOrthochronous5, coxR3]
   · intro i j; fin_cases i <;> fin_cases j <;>
-      (dsimp only [matMul5, coxR3, matId5, Fin.sum_univ_five]; norm_num)
+      (simp [matMul5, coxR3, matId5, Fin.sum_univ_five]; try norm_num)
 
 -- [helper]
 lemma coxR4_lorentz_invol :
@@ -389,10 +380,10 @@ lemma coxR4_lorentz_invol :
   have h2 : Real.sqrt 2 * Real.sqrt 2 = 2 := sq_sqrt_two
   refine ⟨?_, ?_, ?_⟩
   · intro i j; fin_cases i <;> fin_cases j <;>
-      (dsimp only [conj5, matMul5, matTrans5, coxR4, eta5, Fin.sum_univ_five]; nlinarith [h2])
+      (simp [conj5, matMul5, matTrans5, coxR4, eta5, Fin.sum_univ_five]; try nlinarith [h2])
   · simp [IsOrthochronous5, coxR4]
   · intro i j; fin_cases i <;> fin_cases j <;>
-      (dsimp only [matMul5, coxR4, matId5, Fin.sum_univ_five]; nlinarith [h2])
+      (simp [matMul5, coxR4, matId5, Fin.sum_univ_five]; try nlinarith [h2])
 
 /-! ### Factored Intermediate Products for Fast Elementary Coxeter Braid Verification -/
 
@@ -417,44 +408,36 @@ private def prodR1R2Sq (i j : Fin 5) : ℝ :=
   | 0, 0 => 1 | 1, 1 => 1 | 2, 2 => 1 | 3, 3 => -1 | 4, 4 => -1 | _, _ => 0
 
 -- [helper]
-private def prodR2R3 (i j : Fin 5) : ℝ :=
-  match i.val, j.val with
-  | 0, 0 => 1
-  | 1, 1 => 1 / 2  | 1, 2 => 1 / 2  | 1, 3 => 1 / 2  | 1, 4 => 1 / 2
-  | 2, 1 => 1 / 2  | 2, 2 => 1 / 2  | 2, 3 => -1 / 2 | 2, 4 => -1 / 2
-  | 3, 1 => 1 / 2  | 3, 2 => -1 / 2 | 3, 3 => 1 / 2  | 3, 4 => -1 / 2
-  | 4, 1 => -1 / 2 | 4, 2 => 1 / 2  | 4, 3 => 1 / 2  | 4, 4 => -1 / 2
-  | _, _ => 0
+private def prodR2R3 : Fin 5 → Fin 5 → ℝ :=
+  ![ ![1, 0, 0, 0, 0],
+     ![0, 1 / 2, 1 / 2, 1 / 2, 1 / 2],
+     ![0, 1 / 2, 1 / 2, -1 / 2, -1 / 2],
+     ![0, 1 / 2, -1 / 2, 1 / 2, -1 / 2],
+     ![0, -1 / 2, 1 / 2, 1 / 2, -1 / 2] ]
 
 -- [helper]
-private def prodR2R3Sq (i j : Fin 5) : ℝ :=
-  match i.val, j.val with
-  | 0, 0 => 1
-  | 1, 1 => 1 / 2  | 1, 2 => 1 / 2  | 1, 3 => 1 / 2  | 1, 4 => -1 / 2
-  | 2, 1 => 1 / 2  | 2, 2 => 1 / 2  | 2, 3 => -1 / 2 | 2, 4 => 1 / 2
-  | 3, 1 => 1 / 2  | 3, 2 => -1 / 2 | 3, 3 => 1 / 2  | 3, 4 => 1 / 2
-  | 4, 1 => 1 / 2  | 4, 2 => -1 / 2 | 4, 3 => -1 / 2 | 4, 4 => -1 / 2
-  | _, _ => 0
+private def prodR2R3Sq : Fin 5 → Fin 5 → ℝ :=
+  ![ ![1, 0, 0, 0, 0],
+     ![0, 1 / 2, 1 / 2, 1 / 2, -1 / 2],
+     ![0, 1 / 2, 1 / 2, -1 / 2, 1 / 2],
+     ![0, 1 / 2, -1 / 2, 1 / 2, 1 / 2],
+     ![0, 1 / 2, -1 / 2, -1 / 2, -1 / 2] ]
 
 -- [helper]
-private def prodR3R4 (i j : Fin 5) : ℝ :=
-  match i.val, j.val with
-  | 0, 0 => 3 | 0, 1 => 2 * Real.sqrt 2
-  | 1, 0 => -Real.sqrt 2 | 1, 1 => -3 / 2 | 1, 2 => 1 / 2 | 1, 3 => 1 / 2 | 1, 4 => 1 / 2
-  | 2, 0 => -Real.sqrt 2 | 2, 1 => -3 / 2 | 2, 2 => 1 / 2 | 2, 3 => -1 / 2 | 2, 4 => -1 / 2
-  | 3, 0 => -Real.sqrt 2 | 3, 1 => -3 / 2 | 3, 2 => -1 / 2 | 3, 3 => 1 / 2 | 3, 4 => -1 / 2
-  | 4, 0 => -Real.sqrt 2 | 4, 1 => -3 / 2 | 4, 2 => -1 / 2 | 4, 3 => -1 / 2 | 4, 4 => 1 / 2
-  | _, _ => 0
+private def prodR3R4 : Fin 5 → Fin 5 → ℝ :=
+  ![ ![3, 2 * Real.sqrt 2, 0, 0, 0],
+     ![-Real.sqrt 2, -3 / 2, 1 / 2, 1 / 2, 1 / 2],
+     ![-Real.sqrt 2, -3 / 2, 1 / 2, -1 / 2, -1 / 2],
+     ![-Real.sqrt 2, -3 / 2, -1 / 2, 1 / 2, -1 / 2],
+     ![-Real.sqrt 2, -3 / 2, -1 / 2, -1 / 2, 1 / 2] ]
 
 -- [helper]
-private def prodR3R4Sq (i j : Fin 5) : ℝ :=
-  match i.val, j.val with
-  | 0, 0 => 5 | 0, 1 => 3 * Real.sqrt 2 | 0, 2 => Real.sqrt 2 | 0, 3 => Real.sqrt 2 | 0, 4 => Real.sqrt 2
-  | 1, 0 => -(3 * Real.sqrt 2) | 1, 1 => -2 | 1, 2 => -1 | 1, 3 => -1 | 1, 4 => -1
-  | 2, 0 => -Real.sqrt 2 | 2, 1 => -1 | 2, 2 => 0 | 2, 3 => -1 | 2, 4 => -1
-  | 3, 0 => -Real.sqrt 2 | 3, 1 => -1 | 3, 2 => -1 | 3, 3 => 0 | 3, 4 => -1
-  | 4, 0 => -Real.sqrt 2 | 4, 1 => -1 | 4, 2 => -1 | 4, 3 => -1 | 4, 4 => 0
-  | _, _ => 0
+private def prodR3R4Sq : Fin 5 → Fin 5 → ℝ :=
+  ![ ![5, 3 * Real.sqrt 2, Real.sqrt 2, Real.sqrt 2, Real.sqrt 2],
+     ![-(3 * Real.sqrt 2), -4, -1, -1, -1],
+     ![-Real.sqrt 2, -1, 0, -1, -1],
+     ![-Real.sqrt 2, -1, -1, 0, -1],
+     ![-Real.sqrt 2, -1, -1, -1, 0] ]
 
 -- [helper]
 lemma matPow5_three (A B : Fin 5 → Fin 5 → ℝ)
@@ -499,58 +482,128 @@ lemma matPow5_four (A B : Fin 5 → Fin 5 → ℝ)
 lemma cox_braid_01 : ∀ i j, matPow5 (matMul5 coxR0 coxR1) 3 i j = matId5 i j := by
   have hP : ∀ i j, matMul5 coxR0 coxR1 i j = prodR0R1 i j := by
     intro i j; fin_cases i <;> fin_cases j <;>
-      (dsimp only [matMul5, coxR0, coxR1, prodR0R1, Fin.sum_univ_five]; norm_num)
+      (simp only [matMul5, Fin.sum_univ_five]; dsimp only [coxR0, coxR1, prodR0R1]; norm_num)
   have hEq : matMul5 coxR0 coxR1 = prodR0R1 := funext fun a => funext fun b => hP a b
   rw [hEq]
   refine matPow5_three prodR0R1 prodR0R1Sq ?_ ?_
   · intro i j; fin_cases i <;> fin_cases j <;>
-      (dsimp only [matMul5, prodR0R1, prodR0R1Sq, Fin.sum_univ_five]; norm_num)
+      (simp only [matMul5, Fin.sum_univ_five]; dsimp only [prodR0R1, prodR0R1Sq]; norm_num)
   · intro i j; fin_cases i <;> fin_cases j <;>
-      (dsimp only [matMul5, prodR0R1, prodR0R1Sq, matId5, Fin.sum_univ_five]; norm_num)
+      (simp only [matMul5, Fin.sum_univ_five]; dsimp only [prodR0R1, prodR0R1Sq, matId5]; norm_num)
 
 -- [helper]
 lemma cox_braid_12 : ∀ i j, matPow5 (matMul5 coxR1 coxR2) 4 i j = matId5 i j := by
   have hP : ∀ i j, matMul5 coxR1 coxR2 i j = prodR1R2 i j := by
     intro i j; fin_cases i <;> fin_cases j <;>
-      (dsimp only [matMul5, coxR1, coxR2, prodR1R2, Fin.sum_univ_five]; norm_num)
+      (simp only [matMul5, Fin.sum_univ_five]; dsimp only [coxR1, coxR2, prodR1R2]; norm_num)
   have hEq : matMul5 coxR1 coxR2 = prodR1R2 := funext fun a => funext fun b => hP a b
   rw [hEq]
   refine matPow5_four prodR1R2 prodR1R2Sq ?_ ?_
   · intro i j; fin_cases i <;> fin_cases j <;>
-      (dsimp only [matMul5, prodR1R2, prodR1R2Sq, Fin.sum_univ_five]; norm_num)
+      (simp only [matMul5, Fin.sum_univ_five]; dsimp only [prodR1R2, prodR1R2Sq]; norm_num)
   · intro i j; fin_cases i <;> fin_cases j <;>
-      (dsimp only [matMul5, prodR1R2Sq, matId5, Fin.sum_univ_five]; norm_num)
+      (simp only [matMul5, Fin.sum_univ_five]; dsimp only [prodR1R2Sq, matId5]; norm_num)
 
 -- [helper]
 lemma cox_braid_23 : ∀ i j, matPow5 (matMul5 coxR2 coxR3) 3 i j = matId5 i j := by
   have hP : ∀ i j, matMul5 coxR2 coxR3 i j = prodR2R3 i j := by
     intro i j; fin_cases i <;> fin_cases j <;>
-      (dsimp only [matMul5, coxR2, coxR3, prodR2R3, Fin.sum_univ_five]; norm_num)
+      (simp [matMul5, coxR2, coxR3, prodR2R3, Fin.sum_univ_five]; try norm_num)
   have hEq : matMul5 coxR2 coxR3 = prodR2R3 := funext fun a => funext fun b => hP a b
   rw [hEq]
   refine matPow5_three prodR2R3 prodR2R3Sq ?_ ?_
   · intro i j; fin_cases i <;> fin_cases j <;>
-      (dsimp only [matMul5, prodR2R3, prodR2R3Sq, Fin.sum_univ_five]; norm_num)
+      (simp [matMul5, prodR2R3, prodR2R3Sq, Fin.sum_univ_five]; try norm_num)
   · intro i j; fin_cases i <;> fin_cases j <;>
-      (dsimp only [matMul5, prodR2R3, prodR2R3Sq, matId5, Fin.sum_univ_five]; norm_num)
+      (simp [matMul5, prodR2R3, prodR2R3Sq, matId5, Fin.sum_univ_five]; try norm_num)
 
 -- [helper]
 lemma cox_braid_34 : ∀ i j, matPow5 (matMul5 coxR3 coxR4) 4 i j = matId5 i j := by
   have h2 : Real.sqrt 2 * Real.sqrt 2 = 2 := sq_sqrt_two
   have hP : ∀ i j, matMul5 coxR3 coxR4 i j = prodR3R4 i j := by
     intro i j; fin_cases i <;> fin_cases j <;>
-      (dsimp only [matMul5, coxR3, coxR4, prodR3R4, Fin.sum_univ_five]; nlinarith [h2])
+      (simp [matMul5, coxR3, coxR4, prodR3R4, Fin.sum_univ_five]; try nlinarith [h2])
   have hEq : matMul5 coxR3 coxR4 = prodR3R4 := funext fun a => funext fun b => hP a b
   rw [hEq]
   refine matPow5_four prodR3R4 prodR3R4Sq ?_ ?_
   · intro i j; fin_cases i <;> fin_cases j <;>
-      (dsimp only [matMul5, prodR3R4, prodR3R4Sq, Fin.sum_univ_five]; nlinarith [h2])
+      (simp [matMul5, prodR3R4, prodR3R4Sq, Fin.sum_univ_five]; try nlinarith [h2])
   · intro i j; fin_cases i <;> fin_cases j <;>
-      (dsimp only [matMul5, prodR3R4Sq, matId5, Fin.sum_univ_five]; nlinarith [h2])
+      (simp [matMul5, prodR3R4Sq, matId5, Fin.sum_univ_five]; try nlinarith [h2])
+
+-- [helper]
+lemma matPow5_two_of_comm_invol {A B : Fin 5 → Fin 5 → ℝ}
+    (hA2 : ∀ i j, matMul5 A A i j = matId5 i j)
+    (hB2 : ∀ i j, matMul5 B B i j = matId5 i j)
+    (hComm : ∀ i j, matMul5 A B i j = matMul5 B A i j) :
+    ∀ i j, matPow5 (matMul5 A B) 2 i j = matId5 i j := by
+  have h1 : ∀ a b, matPow5 (matMul5 A B) 1 a b = matMul5 A B a b := by
+    intro a b; simp [matPow5, matMul5, matId5]
+  have hAssoc : ∀ (X Y Z : Fin 5 → Fin 5 → ℝ) (a b : Fin 5),
+      matMul5 (matMul5 X Y) Z a b = matMul5 X (matMul5 Y Z) a b := by
+    intro X Y Z a b; simp only [matMul5, Fin.sum_univ_five]; ring
+  have hIdR : ∀ (X : Fin 5 → Fin 5 → ℝ) (a b : Fin 5),
+      matMul5 X matId5 a b = X a b := by
+    intro X a b; simp [matMul5, matId5]
+  intro i j
+  calc matPow5 (matMul5 A B) 2 i j
+      = matMul5 (matMul5 A B) (matPow5 (matMul5 A B) 1) i j := rfl
+    _ = matMul5 (matMul5 A B) (matMul5 A B) i j :=
+        matMul5_congr (fun _ _ => rfl) h1 i j
+    _ = matMul5 A (matMul5 B (matMul5 A B)) i j := hAssoc A B (matMul5 A B) i j
+    _ = matMul5 A (matMul5 (matMul5 B A) B) i j :=
+        matMul5_congr (fun _ _ => rfl) (fun a b => (hAssoc B A B a b).symm) i j
+    _ = matMul5 A (matMul5 (matMul5 A B) B) i j :=
+        matMul5_congr (fun _ _ => rfl)
+          (matMul5_congr (fun a b => (hComm a b).symm) (fun _ _ => rfl)) i j
+    _ = matMul5 A (matMul5 A (matMul5 B B)) i j :=
+        matMul5_congr (fun _ _ => rfl) (hAssoc A B B) i j
+    _ = matMul5 A (matMul5 A matId5) i j :=
+        matMul5_congr (fun _ _ => rfl) (matMul5_congr (fun _ _ => rfl) hB2) i j
+    _ = matMul5 A A i j :=
+        matMul5_congr (fun _ _ => rfl) (hIdR A) i j
+    _ = matId5 i j := hA2 i j
+
+-- [helper]
+lemma cox_comm_02 : ∀ i j, matPow5 (matMul5 coxR0 coxR2) 2 i j = matId5 i j := by
+  refine matPow5_two_of_comm_invol coxR0_lorentz_invol.2.2 coxR2_lorentz_invol.2.2 ?_
+  intro i j; fin_cases i <;> fin_cases j <;>
+    simp [matMul5, coxR0, coxR2, Fin.sum_univ_five]
+
+-- [helper]
+lemma cox_comm_03 : ∀ i j, matPow5 (matMul5 coxR0 coxR3) 2 i j = matId5 i j := by
+  refine matPow5_two_of_comm_invol coxR0_lorentz_invol.2.2 coxR3_lorentz_invol.2.2 ?_
+  intro i j; fin_cases i <;> fin_cases j <;>
+    simp [matMul5, coxR0, coxR3, Fin.sum_univ_five]
+
+-- [helper]
+lemma cox_comm_04 : ∀ i j, matPow5 (matMul5 coxR0 coxR4) 2 i j = matId5 i j := by
+  refine matPow5_two_of_comm_invol coxR0_lorentz_invol.2.2 coxR4_lorentz_invol.2.2 ?_
+  intro i j; fin_cases i <;> fin_cases j <;>
+    simp [matMul5, coxR0, coxR4, Fin.sum_univ_five]
+
+-- [helper]
+lemma cox_comm_13 : ∀ i j, matPow5 (matMul5 coxR1 coxR3) 2 i j = matId5 i j := by
+  refine matPow5_two_of_comm_invol coxR1_lorentz_invol.2.2 coxR3_lorentz_invol.2.2 ?_
+  intro i j; fin_cases i <;> fin_cases j <;>
+    simp [matMul5, coxR1, coxR3, Fin.sum_univ_five]
+
+-- [helper]
+lemma cox_comm_14 : ∀ i j, matPow5 (matMul5 coxR1 coxR4) 2 i j = matId5 i j := by
+  refine matPow5_two_of_comm_invol coxR1_lorentz_invol.2.2 coxR4_lorentz_invol.2.2 ?_
+  intro i j; fin_cases i <;> fin_cases j <;>
+    simp [matMul5, coxR1, coxR4, Fin.sum_univ_five]
+
+-- [helper]
+lemma cox_comm_24 : ∀ i j, matPow5 (matMul5 coxR2 coxR4) 2 i j = matId5 i j := by
+  refine matPow5_two_of_comm_invol coxR2_lorentz_invol.2.2 coxR4_lorentz_invol.2.2 ?_
+  intro i j; fin_cases i <;> fin_cases j <;>
+    simp [matMul5, coxR2, coxR4, Fin.sum_univ_five]
 
 /-- **Headline Theorem 4 (Exact `{3, 4, 3, 4}` Coxeter Representation in `O⁺(4, 1)`):**
     The five matrices `coxR0..coxR4` are orthochronous `η₅`-orthogonal involutions in
-    `O⁺(4, 1)` satisfying the `{3, 4, 3, 4}` Coxeter braid relations. -/
+    `O⁺(4, 1)` satisfying all `{3, 4, 3, 4}` Coxeter braid and non-adjacent commuting
+    relations (`(R_i R_j)^2 = I₅` for all `|i - j| ≥ 2`). -/
 theorem thm_hblp_coxeter3434_lorentz_generators :
     (IsLorentz5 coxR0 ∧ IsOrthochronous5 coxR0 ∧
       ∀ i j, matMul5 coxR0 coxR0 i j = matId5 i j) ∧
@@ -565,10 +618,17 @@ theorem thm_hblp_coxeter3434_lorentz_generators :
     (∀ i j, matPow5 (matMul5 coxR0 coxR1) 3 i j = matId5 i j) ∧
     (∀ i j, matPow5 (matMul5 coxR1 coxR2) 4 i j = matId5 i j) ∧
     (∀ i j, matPow5 (matMul5 coxR2 coxR3) 3 i j = matId5 i j) ∧
-    (∀ i j, matPow5 (matMul5 coxR3 coxR4) 4 i j = matId5 i j) := by
+    (∀ i j, matPow5 (matMul5 coxR3 coxR4) 4 i j = matId5 i j) ∧
+    (∀ i j, matPow5 (matMul5 coxR0 coxR2) 2 i j = matId5 i j) ∧
+    (∀ i j, matPow5 (matMul5 coxR0 coxR3) 2 i j = matId5 i j) ∧
+    (∀ i j, matPow5 (matMul5 coxR0 coxR4) 2 i j = matId5 i j) ∧
+    (∀ i j, matPow5 (matMul5 coxR1 coxR3) 2 i j = matId5 i j) ∧
+    (∀ i j, matPow5 (matMul5 coxR1 coxR4) 2 i j = matId5 i j) ∧
+    (∀ i j, matPow5 (matMul5 coxR2 coxR4) 2 i j = matId5 i j) := by
   exact ⟨coxR0_lorentz_invol, coxR1_lorentz_invol, coxR2_lorentz_invol,
     coxR3_lorentz_invol, coxR4_lorentz_invol,
-    cox_braid_01, cox_braid_12, cox_braid_23, cox_braid_34⟩
+    cox_braid_01, cox_braid_12, cox_braid_23, cox_braid_34,
+    cox_comm_02, cox_comm_03, cox_comm_04, cox_comm_13, cox_comm_14, cox_comm_24⟩
 
 /-! ### Explicit `W(B₄)` Elements and Pure `ℤ[√2]` Hyperbolic Boosts as Words in `{R₀..R₄}` -/
 
@@ -598,41 +658,37 @@ def signFlipMat (k : Fin 5) (i j : Fin 5) : ℝ :=
   if i = j then (if i = k then -1 else 1) else 0
 
 -- [helper]
-private def prodR1R2R3 (i j : Fin 5) : ℝ :=
-  match i.val, j.val with
-  | 0, 0 => 1
-  | 1, 1 => 1 / 2  | 1, 2 => 1 / 2  | 1, 3 => 1 / 2  | 1, 4 => 1 / 2
-  | 2, 1 => 1 / 2  | 2, 2 => 1 / 2  | 2, 3 => -1 / 2 | 2, 4 => -1 / 2
-  | 3, 1 => -1 / 2 | 3, 2 => 1 / 2  | 3, 3 => 1 / 2  | 3, 4 => -1 / 2
-  | 4, 1 => 1 / 2  | 4, 2 => -1 / 2 | 4, 3 => 1 / 2  | 4, 4 => -1 / 2
-  | _, _ => 0
+private def prodR1R2R3 : Fin 5 → Fin 5 → ℝ :=
+  ![ ![1, 0, 0, 0, 0],
+     ![0, 1 / 2, 1 / 2, 1 / 2, 1 / 2],
+     ![0, 1 / 2, 1 / 2, -1 / 2, -1 / 2],
+     ![0, -1 / 2, 1 / 2, 1 / 2, -1 / 2],
+     ![0, 1 / 2, -1 / 2, 1 / 2, -1 / 2] ]
 
 -- [helper]
-private def prodR2R1R2R3 (i j : Fin 5) : ℝ :=
-  match i.val, j.val with
-  | 0, 0 => 1
-  | 1, 1 => 1 / 2  | 1, 2 => 1 / 2  | 1, 3 => 1 / 2  | 1, 4 => 1 / 2
-  | 2, 1 => 1 / 2  | 2, 2 => 1 / 2  | 2, 3 => -1 / 2 | 2, 4 => -1 / 2
-  | 3, 1 => -1 / 2 | 3, 2 => 1 / 2  | 3, 3 => 1 / 2  | 3, 4 => -1 / 2
-  | 4, 1 => -1 / 2 | 4, 2 => 1 / 2  | 4, 3 => -1 / 2 | 4, 4 => 1 / 2
-  | _, _ => 0
+private def prodR2R1R2R3 : Fin 5 → Fin 5 → ℝ :=
+  ![ ![1, 0, 0, 0, 0],
+     ![0, 1 / 2, 1 / 2, 1 / 2, 1 / 2],
+     ![0, 1 / 2, 1 / 2, -1 / 2, -1 / 2],
+     ![0, -1 / 2, 1 / 2, 1 / 2, -1 / 2],
+     ![0, -1 / 2, 1 / 2, -1 / 2, 1 / 2] ]
 
 -- [helper]
 lemma swap12Word_eq : ∀ i j, swap12Word i j = swap12Mat i j := by
   have h1 : matMul5 coxR2 coxR3 = prodR2R3 := funext fun i => funext fun j => by
     fin_cases i <;> fin_cases j <;>
-      (dsimp only [matMul5, coxR2, coxR3, prodR2R3, Fin.sum_univ_five]; norm_num)
+      (simp [matMul5, coxR2, coxR3, prodR2R3, Fin.sum_univ_five]; try norm_num)
   have h2 : matMul5 coxR1 prodR2R3 = prodR1R2R3 := funext fun i => funext fun j => by
     fin_cases i <;> fin_cases j <;>
-      (dsimp only [matMul5, coxR1, prodR2R3, prodR1R2R3, Fin.sum_univ_five]; norm_num)
+      simp [matMul5, coxR1, prodR2R3, prodR1R2R3, Fin.sum_univ_five]
   have h3 : matMul5 coxR2 prodR1R2R3 = prodR2R1R2R3 := funext fun i => funext fun j => by
     fin_cases i <;> fin_cases j <;>
-      (dsimp only [matMul5, coxR2, prodR1R2R3, prodR2R1R2R3, Fin.sum_univ_five]; norm_num)
+      (simp [matMul5, coxR2, prodR1R2R3, prodR2R1R2R3, Fin.sum_univ_five]; try norm_num)
   intro i j
   unfold swap12Word
   rw [h1, h2, h3]
   fin_cases i <;> fin_cases j <;>
-    (dsimp only [matMul5, coxR3, prodR2R1R2R3, swap12Mat, Fin.sum_univ_five]; norm_num)
+    (simp [matMul5, coxR3, prodR2R1R2R3, swap12Mat, Fin.sum_univ_five]; try norm_num)
 
 -- [helper]
 lemma signFlip3Word_eq : ∀ i j, signFlip3Word i j = signFlipMat 3 i j := by
@@ -691,7 +747,7 @@ lemma boost1Word_eq : ∀ i j, boost1Word i j = pureBoost 1 i j := by
   unfold boost1Word
   rw [hS1]
   fin_cases i <;> fin_cases j <;>
-    simp [signFlipMat, pureBoost, matMul5, coxR4, Fin.sum_univ_five]
+    simp [signFlipMat, pureBoost, matMul5, coxR4]
 
 -- [helper]
 lemma boost2Word_eq : ∀ i j, boost2Word i j = pureBoost 2 i j := by
@@ -733,8 +789,8 @@ lemma pureBoost_lorentz_orth_trace (k : Fin 5) (hk : k ≠ 0) :
   all_goals
     refine ⟨?_, ?_, ?_, ?_⟩
     · intro i j; fin_cases i <;> fin_cases j <;>
-        (dsimp only [conj5, matMul5, matTrans5, pureBoost, eta5, Fin.sum_univ_five]; norm_num;
-         try nlinarith [h2])
+        (simp only [conj5, matMul5, matTrans5, Fin.sum_univ_five];
+         dsimp only [pureBoost, eta5]; norm_num; try nlinarith [h2])
     · simp [IsOrthochronous5, pureBoost]
     · simp [matTrace5, pureBoost, Fin.sum_univ_five]; norm_num
     · simp [matTrace5, pureBoost, Fin.sum_univ_five]; norm_num
@@ -912,6 +968,74 @@ theorem thm_hblp_coxeter3434_traceless_sym2_zero (T : Fin 5 → Fin 5 → ℝ)
 def restrict4 (A : Fin 5 → Fin 5 → ℝ) (i j : Fin 4) : ℝ :=
   A ⟨i.val, by omega⟩ ⟨j.val, by omega⟩
 
+/-- Membership in `O(3, 1)`: `gᵀ η₄ g = η₄`. -/
+def IsLorentz4 (g : Fin 4 → Fin 4 → ℝ) : Prop :=
+  ∀ i j : Fin 4, conj4 g eta4 i j = eta4 i j
+
+/-- Orthochronous condition `g₀₀ > 0` for `O⁺(3, 1)`. -/
+def IsOrthochronous4 (g : Fin 4 → Fin 4 → ℝ) : Prop :=
+  0 < g 0 0
+
+/-- Predicate certifying that a `5 × 5` matrix fixes `e₄` (both row 4 and column 4 are `e₄`). -/
+def FixesE4 (A : Fin 5 → Fin 5 → ℝ) : Prop :=
+  (∀ i : Fin 5, A i 4 = if i = 4 then 1 else 0) ∧
+  (∀ j : Fin 5, A 4 j = if j = 4 then 1 else 0)
+
+/-- Each of the six `Γ_{e₄}` generators `{S₁, S₂, S₃, P₁₂, R₀, γ₁} ⊂ Γ` fixes `e₄` and
+    restricts to an orthochronous Lorentz transformation in `O⁺(3, 1)`. -/
+theorem gamma_e4_generators_fix_e4_and_lorentz4 :
+    (FixesE4 (signFlipMat 1) ∧ IsLorentz4 (restrict4 (signFlipMat 1)) ∧
+      IsOrthochronous4 (restrict4 (signFlipMat 1))) ∧
+    (FixesE4 (signFlipMat 2) ∧ IsLorentz4 (restrict4 (signFlipMat 2)) ∧
+      IsOrthochronous4 (restrict4 (signFlipMat 2))) ∧
+    (FixesE4 (signFlipMat 3) ∧ IsLorentz4 (restrict4 (signFlipMat 3)) ∧
+      IsOrthochronous4 (restrict4 (signFlipMat 3))) ∧
+    (FixesE4 swap12Mat ∧ IsLorentz4 (restrict4 swap12Mat) ∧
+      IsOrthochronous4 (restrict4 swap12Mat)) ∧
+    (FixesE4 coxR0 ∧ IsLorentz4 (restrict4 coxR0) ∧
+      IsOrthochronous4 (restrict4 coxR0)) ∧
+    (FixesE4 (pureBoost 1) ∧ IsLorentz4 (restrict4 (pureBoost 1)) ∧
+      IsOrthochronous4 (restrict4 (pureBoost 1))) := by
+  have h2 : Real.sqrt 2 * Real.sqrt 2 = 2 := sq_sqrt_two
+  refine ⟨⟨⟨?_, ?_⟩, ?_, ?_⟩, ⟨⟨?_, ?_⟩, ?_, ?_⟩, ⟨⟨?_, ?_⟩, ?_, ?_⟩,
+    ⟨⟨?_, ?_⟩, ?_, ?_⟩, ⟨⟨?_, ?_⟩, ?_, ?_⟩, ⟨⟨?_, ?_⟩, ?_, ?_⟩⟩
+  · intro i; fin_cases i <;> simp [signFlipMat]
+  · intro j; fin_cases j <;> simp [signFlipMat]
+  · intro i j; fin_cases i <;> fin_cases j <;>
+      (simp only [conj4, matMul4, matTrans4, Fin.sum_univ_four];
+       dsimp only [restrict4, signFlipMat, eta4]; norm_num)
+  · simp [IsOrthochronous4, restrict4, signFlipMat]
+  · intro i; fin_cases i <;> simp [signFlipMat]
+  · intro j; fin_cases j <;> simp [signFlipMat]
+  · intro i j; fin_cases i <;> fin_cases j <;>
+      (simp only [conj4, matMul4, matTrans4, Fin.sum_univ_four];
+       dsimp only [restrict4, signFlipMat, eta4]; norm_num)
+  · simp [IsOrthochronous4, restrict4, signFlipMat]
+  · intro i; fin_cases i <;> simp [signFlipMat]
+  · intro j; fin_cases j <;> simp [signFlipMat]
+  · intro i j; fin_cases i <;> fin_cases j <;>
+      (simp only [conj4, matMul4, matTrans4, Fin.sum_univ_four];
+       dsimp only [restrict4, signFlipMat, eta4]; norm_num)
+  · simp [IsOrthochronous4, restrict4, signFlipMat]
+  · intro i; fin_cases i <;> simp [swap12Mat]
+  · intro j; fin_cases j <;> simp [swap12Mat]
+  · intro i j; fin_cases i <;> fin_cases j <;>
+      (simp only [conj4, matMul4, matTrans4, Fin.sum_univ_four];
+       dsimp only [restrict4, swap12Mat, eta4]; norm_num)
+  · simp [IsOrthochronous4, restrict4, swap12Mat]
+  · intro i; fin_cases i <;> simp [coxR0]
+  · intro j; fin_cases j <;> simp [coxR0]
+  · intro i j; fin_cases i <;> fin_cases j <;>
+      (simp only [conj4, matMul4, matTrans4, Fin.sum_univ_four];
+       dsimp only [restrict4, coxR0, eta4]; norm_num)
+  · simp [IsOrthochronous4, restrict4, coxR0]
+  · intro i; fin_cases i <;> simp [pureBoost]
+  · intro j; fin_cases j <;> simp [pureBoost]
+  · intro i j; fin_cases i <;> fin_cases j <;>
+      (simp only [conj4, matMul4, matTrans4, Fin.sum_univ_four];
+       dsimp only [restrict4, pureBoost, eta4]; norm_num; try nlinarith [h2])
+  · simp [IsOrthochronous4, restrict4, pureBoost]
+
 /-- **Headline Theorem 8 (`3+1`D Minkowski-Subspace Annihilation under `Γ_{e₄} ⊂ [3, 4, 3, 4]`):**
     Every generator in `{S₁, S₂, S₃, P₁₂, P₂₃, γ₁} ⊂ Γ` fixes `e₄` and restricts to `O⁺(3, 1)`.
     Any symmetric, `η₄`-traceless `4 × 4` Minkowski tensor `T ∈ Sym²₀(ℝ^{3,1})` invariant under
@@ -936,36 +1060,43 @@ theorem thm_hblp_minkowski4_subspace_traceless_zero (T : Fin 4 → Fin 4 → ℝ
     exact h
   have h01 : T 0 1 = 0 := by
     have h := hS1 0 1
-    dsimp only [conj4, matMul4, matTrans4, restrict4, signFlipMat, Fin.sum_univ_four] at h
+    simp only [conj4, matMul4, matTrans4, Fin.sum_univ_four] at h
+    dsimp only [restrict4, signFlipMat] at h
     norm_num at h
     linarith
   have h02 : T 0 2 = 0 := by
     have h := hS2 0 2
-    dsimp only [conj4, matMul4, matTrans4, restrict4, signFlipMat, Fin.sum_univ_four] at h
+    simp only [conj4, matMul4, matTrans4, Fin.sum_univ_four] at h
+    dsimp only [restrict4, signFlipMat] at h
     norm_num at h
     linarith
   have h03 : T 0 3 = 0 := by
     have h := hS3 0 3
-    dsimp only [conj4, matMul4, matTrans4, restrict4, signFlipMat, Fin.sum_univ_four] at h
+    simp only [conj4, matMul4, matTrans4, Fin.sum_univ_four] at h
+    dsimp only [restrict4, signFlipMat] at h
     norm_num at h
     linarith
   have h12o : T 1 2 = 0 := by
     have h := hS1 1 2
-    dsimp only [conj4, matMul4, matTrans4, restrict4, signFlipMat, Fin.sum_univ_four] at h
+    simp only [conj4, matMul4, matTrans4, Fin.sum_univ_four] at h
+    dsimp only [restrict4, signFlipMat] at h
     norm_num at h
     linarith
   have h13o : T 1 3 = 0 := by
     have h := hS1 1 3
-    dsimp only [conj4, matMul4, matTrans4, restrict4, signFlipMat, Fin.sum_univ_four] at h
+    simp only [conj4, matMul4, matTrans4, Fin.sum_univ_four] at h
+    dsimp only [restrict4, signFlipMat] at h
     norm_num at h
     linarith
   have h23o : T 2 3 = 0 := by
     have h := hS2 2 3
-    dsimp only [conj4, matMul4, matTrans4, restrict4, signFlipMat, Fin.sum_univ_four] at h
+    simp only [conj4, matMul4, matTrans4, Fin.sum_univ_four] at h
+    dsimp only [restrict4, signFlipMat] at h
     norm_num at h
     linarith
   have hBoost01 := hB1 0 1
-  dsimp only [conj4, matMul4, matTrans4, restrict4, pureBoost, Fin.sum_univ_four] at hBoost01
+  simp only [conj4, matMul4, matTrans4, Fin.sum_univ_four] at hBoost01
+  dsimp only [restrict4, pureBoost] at hBoost01
   norm_num at hBoost01
   have h10 : T 1 0 = 0 := by rw [hSym 1 0]; exact h01
   rw [h01, h10] at hBoost01

@@ -1,55 +1,65 @@
-\section{Discrete Entanglement Equilibrium and Zero-Parameter \texorpdfstring{$G_N$}{GN}}
+\section{Length-Regge Einstein Equations and Matched \texorpdfstring{$G_N$}{GN}}
 \label{sec:jacobson}
 
-Theorem~\ref{thm:schlafli} eliminates all dihedral-angle derivatives from the variation of the discrete gravitational action, leaving a pure linear functional of hinge-area variations $\delta A_h$. This structure mirrors the area-law scaling of ultraviolet entanglement entropy across the boundary $\partial B$ of a discrete causal diamond $B$.
+\subsection{True Edge-Length Variations vs.\ Overconstrained Area Variations}
 
-Suppose each fundamental triangular two-hinge of area quantum $A_0 > 0$ supports a local finite-dimensional quantum degree of freedom of Hilbert-space dimension $d \ge 2$ (for example, $d = 3$ for qutrits or $d = 2$ for qubits). The maximal ultraviolet entanglement density per unit hinge area is
+On a four-dimensional simplicial complex, the fundamental geometric degrees of freedom are the edge lengths $\ell_e$ ($e \in \{1,\dots,E\}$), not independent hinge areas $A_h$ ($h \in \{1,\dots,H\}$). On the 96-simplex 24-cell four-ball, there are $E = 144$ edges and $H = 312$ triangular hinges, leaving $312 - 144 = 168$ area constraints. Under any edge-length variation $\delta\ell \in \mathbb{R}^E$, the hinge areas vary through the exact $H \times E$ Heron area Jacobian
+\[
+J_{h,e} = \frac{\partial A_h}{\partial \ell_e},
+\qquad
+\delta A_h = \sum_{e=1}^{E} J_{h,e}\,\delta\ell_e.
+\]
+This distinction is physically essential. If one erroneously treats the $312$ hinge areas $\delta A_h$ as independent variables (area-Regge calculus), vacuum stationarity $\sum_h \varepsilon_h \delta A_h = 0$ forces $\varepsilon_h = 0$ on every hinge, eliminating all vacuum Weyl curvature and gravitational waves. By contrast, varying the $144$ edge lengths $\delta\ell_e$ (length-Regge calculus) imposes only the $144$ equations $\sum_h \varepsilon_h J_{h,e} = 0$, allowing arbitrary nonzero vacuum curvature vectors $\varepsilon \in \ker(J^\top)$ corresponding to discrete Weyl modes.
+
+\subsection{Entanglement Density Matching and the 144-Equation System}
+
+Suppose each fundamental triangular two-hinge of area quantum $A_0 > 0$ carries a local quantum degree of freedom of Hilbert-space dimension $d \ge 2$, yielding ultraviolet entanglement density
 \[
 \eta(d, A_0) = \frac{\ln d}{A_0} > 0,
 \qquad
 S_{\mathrm{UV}}(\partial B) = \eta \sum_{h \in \partial B} A_h.
 \]
-Under a simultaneous variation of the discrete geometry and the infrared matter state, the first-order variation of the total generalized entropy combines the geometric area-law change with the modular Hamiltonian variation $\delta\langle K_{\mathrm{matter}} \rangle = \sum_h k_h\,\delta A_h$, where $k_h = \partial \langle K_{\mathrm{matter}} \rangle / \partial A_h$. Similarly, the discrete four-volume variation of the diamond is $\delta V_4 = \sum_h v_h\,\delta A_h$.
-
-Following Jacobson's entanglement-equilibrium principle \cite{jacobson2016entanglement}, requiring stationarity of the total entanglement entropy at fixed discrete four-volume introduces a Lagrange multiplier $\Lambda_{\mathrm{eff}}$. Matching the Bekenstein--Hawking area law $S_{\mathrm{UV}} = A / (4 G_N)$ with the microscopic density $\eta = (\ln d)/A_0$ fixes Newton's constant uniquely:
+Once the Bekenstein--Hawking area law $S_{\mathrm{UV}} = A / (4 G_N)$ is matched to $\eta = (\ln d)/A_0$, Newton's constant is uniquely determined as a function of $(d, A_0)$:
 \[
 G_N(d, A_0) = \frac{1}{4\,\eta(d, A_0)} = \frac{A_0}{4 \ln d}.
 \]
-In the Unruh--Bisognano--Wichmann modular normalization, the modular Hamiltonian flux per unit hinge area is related to the stress-energy flux $T_h$ by $k_h = 2\pi T_h$. Combining the factor $1/\eta = 4 G_N$ with the modular factor $2\pi$ produces the exact Einstein coupling $8\pi G_N$ with no adjustable constants.
+In the Unruh--Bisognano--Wichmann modular normalization, the matter modular variation induced by an edge perturbation is $\delta\langle K_{\mathrm{matter}} \rangle = 2\pi \sum_e \tau_e\,\delta\ell_e$, while the four-volume variation is $\delta V_4 = \sum_e v_e\,\delta\ell_e$. Combining the Regge--Schl\"afli variation from Theorem~\ref{thm:schlafli} with the matched entanglement density $1/\eta = 4 G_N$ keeps the variational action principle ($S_{\mathrm{Regge}}/(8\pi G_N)$) and the Jacobson boundary-area entanglement matching cleanly separated while uniting them through the single coupling $G_N = 1/(4\eta)$.
 
-\begin{theorem}[Discrete Jacobson Equivalence and Zero-Parameter $G_N$]
+\begin{theorem}[Length-Regge Einstein Equivalence and Matched $G_N$]
 \label{thm:jacobson}
-Let $H \ge 1$, let $\eta > 0$ and $\Lambda_{\mathrm{eff}} \in \mathbb{R}$, and let $\varepsilon_h, v_h, k_h \in \mathbb{R}$ for $h \in \{1,\dots,H\}$.
+Let $H, E \ge 1$, let $\eta > 0$ and $\Lambda_{\mathrm{eff}} \in \mathbb{R}$, let $J \in \mathbb{R}^{H \times E}$ be the hinge-area Jacobian, and let $\varepsilon \in \mathbb{R}^H$ and $v, \tau \in \mathbb{R}^E$.
 \begin{enumerate}
-  \item \textbf{Variational equivalence:} The global Regge--entanglement variational identity
+  \item \textbf{Simplicial count gap:} On the 96-simplex 24-cell four-ball, $E = 144 < 312 = H$ with $H - E = 168$.
+  \item \textbf{Length-Regge variational equivalence:} The global variational identity over all edge-length perturbations $\delta\ell \in \mathbb{R}^E$,
   \[
-  \sum_{h=1}^{H} \varepsilon_h\,\delta A_h - \Lambda_{\mathrm{eff}} \sum_{h=1}^{H} v_h\,\delta A_h
-  = \frac{1}{\eta} \sum_{h=1}^{H} k_h\,\delta A_h
-  \qquad \forall\,\delta A \in \mathbb{R}^H
+  \sum_{h=1}^{H} \varepsilon_h \left(\sum_{e=1}^{E} J_{h,e}\,\delta\ell_e\right)
+  - \Lambda_{\mathrm{eff}} \sum_{e=1}^{E} v_e\,\delta\ell_e
+  = \frac{1}{\eta}\left(2\pi \sum_{e=1}^{E} \tau_e\,\delta\ell_e\right),
   \]
-  holds if and only if the hinge-by-hinge discrete Regge--Einstein field equation
+  holds if and only if the $E$-equation length-Regge Einstein system
   \[
-  \varepsilon_h - \Lambda_{\mathrm{eff}}\,v_h = \frac{1}{\eta}\,k_h
+  \sum_{h=1}^{H} \varepsilon_h\,J_{h,e} - \Lambda_{\mathrm{eff}}\,v_e
+  = 8\pi \left(\frac{1}{4\eta}\right) \tau_e
   \]
-  holds on every hinge $h \in \{1,\dots,H\}$.
-  \item \textbf{Constrained fixed-volume equilibrium:} If there exists a hinge $h_0$ with $v_{h_0} \neq 0$ and $\eta \sum_h \delta A_h + \sum_h k_h\,\delta A_h = 0$ for every variation satisfying $\sum_h v_h\,\delta A_h = 0$, then there exists a unique Lagrange multiplier $\mu \in \mathbb{R}$ such that $\eta + k_h = \mu\,v_h$ for all $h$.
-  \item \textbf{Zero-parameter $G_N$ and Einstein normalization:} For every integer $d \ge 2$ and $A_0 > 0$, $\eta(d,A_0) > 0$, $G_N(d,A_0) = A_0 / (4 \ln d) > 0$, and with $k_h = 2\pi T_h$,
-  \[
-  \frac{1}{\eta(d,A_0)}\,(2\pi T_h) = 8\pi G_N(d,A_0)\,T_h.
-  \]
-  In particular, for qutrits ($d=3$) versus qubits ($d=2$),
+  holds for every edge $e \in \{1,\dots,E\}$.
+  \item \textbf{Area-Regge vs.\ length-Regge vacuum:} Independent area stationarity $\sum_h \varepsilon_h \delta A_h = 0$ for all $\delta A \in \mathbb{R}^H$ holds if and only if $\varepsilon_h = 0$ for all $h$, whereas any $\varepsilon \in \ker(J^\top)$ satisfies vacuum length-Regge stationarity for all $\delta\ell \in \mathbb{R}^E$ while permitting nonzero Weyl curvature.
+  \item \textbf{Matched Newton constant and dimensionless ratio:} For every $d \ge 2$ and $A_0 > 0$, $G_N(d,A_0) = A_0 / (4 \ln d) > 0$. Comparing qutrits ($d=3$) to qubits ($d=2$) gives
   \[
   G_N(3, A_0) = \frac{A_0}{4 \ln 3},
   \qquad
   G_N(2, A_0) = \frac{A_0}{4 \ln 2},
   \qquad
-  \frac{G_N(3, A_0)}{G_N(2, A_0)} = \frac{\ln 2}{\ln 3} < 1.
+  \frac{G_N(3, A_0)}{G_N(2, A_0)} = \frac{\ln 2}{\ln 3} < 1,
   \]
+  a dimensionless ratio completely independent of $A_0$.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-For (1), sufficiency follows by linearity; necessity follows by testing the global identity against the coordinate basis perturbations $\delta A^{(h_0)}_h = \delta_{h,h_0}$. For (2), set $\mu = (\eta + k_{h_0}) / v_{h_0}$. For any $h_1 \neq h_0$, the two-hinge variation $\delta A_{h_1} = v_{h_0}$, $\delta A_{h_0} = -v_{h_1}$ (and zero elsewhere) preserves $\delta V_4 = v_{h_1} v_{h_0} - v_{h_0} v_{h_1} = 0$, so stationarity forces $(\eta + k_{h_1}) v_{h_0} = (\eta + k_{h_0}) v_{h_1}$, hence $\eta + k_{h_1} = \mu v_{h_1}$. Part (3) is direct algebra from $\ln d > 0$ for $d \ge 2$ and strict monotonicity $\ln 2 < \ln 3$.
+For (2), interchanging the finite sums gives
+\[
+\sum_{h=1}^{H} \varepsilon_h \sum_{e=1}^{E} J_{h,e}\,\delta\ell_e
+= \sum_{e=1}^{E} \left(\sum_{h=1}^{H} \varepsilon_h\,J_{h,e}\right) \delta\ell_e.
+\]
+Using $(1/\eta)(2\pi) = 8\pi(1/(4\eta))$, sufficiency follows termwise and necessity follows by testing against the edge basis vectors $\delta\ell^{(e_0)}_e = \delta_{e,e_0}$. Part (3) follows identically by testing area variations against $\delta A^{(h_0)}_h = \delta_{h,h_0}$ and applying the same sum interchange to $\varepsilon \in \ker(J^\top)$. Part (4) follows from $\ln d > 0$ for $d \ge 2$ and $\ln 2 < \ln 3$.
 \end{proof}
-
-The ratio $G_N(3, A_0) / G_N(2, A_0) = \ln 2 / \ln 3 \approx 0.63093$ has a clear physical meaning: higher local Hilbert-space dimension increases the entanglement capacity per unit area, making spacetime stiffer against curvature perturbations and lowering the effective Newton constant for a fixed fundamental area quantum $A_0$.

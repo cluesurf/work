@@ -269,16 +269,19 @@ pub fn cell24_spectral_moments() -> Cell24SpectralMoments {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct RgUnificationResult {
-    pub log10_m_u_gev: f64,
-    pub alpha_u_inv: f64,
-    pub alpha1_mz_inv: f64,
-    pub alpha2_mz_inv: f64,
-    pub alpha3_mz_inv: f64,
-    pub sin2_theta_w_mz: f64,
+    pub log10_m12_gev: f64,
+    pub alpha_u12_inv: f64,
+    pub alpha1_mz_inv_from_m12: f64,
+    pub alpha2_mz_inv_from_m12: f64,
+    pub alpha3_mz_inv_from_m12: f64,
+    pub sin2_theta_w_mz_roundtrip: f64,
     pub pdg_sin2_theta_w_mz: f64,
-    pub alpha_s_mz: f64,
+    pub alpha_s_mz_predicted_from_m12: f64,
     pub pdg_alpha_s_mz: f64,
     pub delta_alpha3_inv_at_m12: f64,
+    pub log10_m_noncircular_gev: f64,
+    pub alpha_u_noncircular_inv: f64,
+    pub sin2_theta_w_mz_noncircular_from_alpha_em_and_alpha_s: f64,
 }
 
 /// 2-loop Standard Model gauge RGE derivative d(g_1, g_2, g_3, y_t)/dt, t = ln(mu / M_Z).
@@ -381,8 +384,9 @@ pub fn run_2loop_sm_rg() -> RgUnificationResult {
     let alpha3_at_m12_inv = 4.0 * pi / (y[2] * y[2]);
     let delta_alpha3_inv = alpha3_at_m12_inv - alpha_u_inv;
 
-    // Now start from exact zero-parameter boundary sin^2 theta_W(M_U) = 3/8 (g1 = g2 = g3 = g_U)
-    // and run DOWN to M_Z
+    // Run downward from exact sin^2 theta_W(M_12) = 3/8 (g1 = g2 = g3 = g_U) to M_Z:
+    // sin2_theta_w_mz_roundtrip is a 2-loop round-trip check; alpha_s_mz_predicted_from_m12
+    // is the genuine non-circular prediction from (alpha_em, sin^2 theta_W).
     let g_u = (4.0 * pi / alpha_u_inv).sqrt();
     let mut y_down = [g_u, g_u, g_u, y[3]];
     let steps = 4000usize;
@@ -394,20 +398,78 @@ pub fn run_2loop_sm_rg() -> RgUnificationResult {
     let a1_inv = 4.0 * pi / (y_down[0] * y_down[0]);
     let a2_inv = 4.0 * pi / (y_down[1] * y_down[1]);
     let a3_inv = 4.0 * pi / (y_down[2] * y_down[2]);
-    let sin2_w_mz = a2_inv / (a2_inv + (5.0 / 3.0) * a1_inv);
+    let sin2_w_roundtrip = a2_inv / (a2_inv + (5.0 / 3.0) * a1_inv);
     let alpha_s_mz = 1.0 / a3_inv;
 
+    // Complementary non-circular test: fix (M_U, alpha_U^{-1}) using ONLY alpha_em^{-1}(M_Z)
+    // and alpha_s(M_Z) = 0.1180 (zero knowledge of sin^2 theta_W(M_Z)) with exact boundary
+    // g1(M_U) = g2(M_U) = g3(M_U) = g_U (sin^2 theta_W(M_U) = 3/8), then predict sin^2 theta_W(M_Z).
+    let eval_down = |t_u: f64, a_u_inv: f64| -> (f64, f64, f64) {
+        let g = (4.0 * pi / a_u_inv).sqrt();
+        // Top Yukawa at high scale ~ 0.48 (matched self-consistently)
+        let mut st = [g, g, g, 0.48_f64];
+        let n_st = 2000usize;
+        let h = -t_u / (n_st as f64);
+        for _ in 0..n_st {
+            st = rk4_step(st, h);
+        }
+        let i1 = 4.0 * pi / (st[0] * st[0]);
+        let i2 = 4.0 * pi / (st[1] * st[1]);
+        let i3 = 4.0 * pi / (st[2] * st[2]);
+        (i1, i2, i3)
+    };
+
+    // Given t_u, bisect a_u_inv so alpha_3^{-1}(M_Z) = 1 / pdg_alpha_s (strictly perturbative).
+    let solve_au_for_t = |t_u: f64| -> (f64, f64, f64, f64) {
+        let est = alpha3_inv_mz + (7.0 / (2.0 * pi)) * t_u;
+        let mut lo = est - 3.0;
+        let mut hi = est + 6.0;
+        for _ in 0..45 {
+            let mid = 0.5 * (lo + hi);
+            let (_, _, i3) = eval_down(t_u, mid);
+            if !i3.is_finite() || i3 < alpha3_inv_mz {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        let mid = 0.5 * (lo + hi);
+        let (i1, i2, i3) = eval_down(t_u, mid);
+        (mid, i1, i2, i3)
+    };
+
+    // Outer bisection on t_u = ln(M_U / M_Z) so (5/3)*i1 + i2 = pdg_alpha_em_inv.
+    let mut t_lo = 26.0_f64;
+    let mut t_hi = 38.0_f64;
+    for _ in 0..45 {
+        let t_mid = 0.5 * (t_lo + t_hi);
+        let (_, i1, i2, _) = solve_au_for_t(t_mid);
+        let a_em_inv = (5.0 / 3.0) * i1 + i2;
+        if a_em_inv < pdg_alpha_em_inv {
+            t_lo = t_mid;
+        } else {
+            t_hi = t_mid;
+        }
+    }
+    let t_nc = 0.5 * (t_lo + t_hi);
+    let (au_nc, i1_nc, i2_nc, _) = solve_au_for_t(t_nc);
+    let log10_m_nc = (m_z.ln() + t_nc) / 10.0_f64.ln();
+    let sin2_w_noncircular = i2_nc / (i2_nc + (5.0 / 3.0) * i1_nc);
+
     RgUnificationResult {
-        log10_m_u_gev: log10_m_u,
-        alpha_u_inv,
-        alpha1_mz_inv: a1_inv,
-        alpha2_mz_inv: a2_inv,
-        alpha3_mz_inv: a3_inv,
-        sin2_theta_w_mz: sin2_w_mz,
+        log10_m12_gev: log10_m_u,
+        alpha_u12_inv: alpha_u_inv,
+        alpha1_mz_inv_from_m12: a1_inv,
+        alpha2_mz_inv_from_m12: a2_inv,
+        alpha3_mz_inv_from_m12: a3_inv,
+        sin2_theta_w_mz_roundtrip: sin2_w_roundtrip,
         pdg_sin2_theta_w_mz: pdg_sin2_w,
-        alpha_s_mz,
+        alpha_s_mz_predicted_from_m12: alpha_s_mz,
         pdg_alpha_s_mz: pdg_alpha_s,
         delta_alpha3_inv_at_m12: delta_alpha3_inv,
+        log10_m_noncircular_gev: log10_m_nc,
+        alpha_u_noncircular_inv: au_nc,
+        sin2_theta_w_mz_noncircular_from_alpha_em_and_alpha_s: sin2_w_noncircular,
     }
 }
 
@@ -432,8 +494,11 @@ pub struct FlavorAudit {
     pub sin_theta_c: f64,
     pub sin_theta_13_sum_rule: f64,
     pub pdg_sin_theta_13: f64,
+    pub reactor_overshoot_percent: f64,
+    pub reactor_overshoot_sigma: f64,
     pub ue2_sq_real_rotation: f64,
     pub sin2_theta_12_max_cp: f64,
+    pub cos_delta_for_pdg_s12: f64,
 }
 
 /// Verify TBM orthogonality and Cabibbo sum-rule PMNS numerics.
@@ -455,6 +520,14 @@ pub fn audit_flavor_pmns() -> FlavorAudit {
     let ue2_sq_real = u_pmns[(0, 1)].powi(2);
     // At maximal CP phase delta = pi/2, |U_{e2}|^2 = 1/3 identically, so sin^2 theta_12 = (1/3)/(1 - sin^2 theta_13)
     let sin2_t12_max_cp = (1.0 / 3.0) / (1.0 - sin_t13 * sin_t13);
+    // Exact cos(delta) matching PDG sin^2 theta_12 = 0.307 from |U_{e2}|^2 = (1 - sin(2 theta_C) cos delta)/3
+    let pdg_s12_sq = 0.307_f64;
+    let sin_2tc = 2.0 * s * c;
+    let cos_delta_for_pdg_s12 = (1.0 - 3.0 * pdg_s12_sq * (1.0 - sin_t13 * sin_t13)) / sin_2tc;
+    let pdg_sin_t13 = 0.1483_f64;
+    let pdg_sin_t13_err = 0.0011_f64;
+    let reactor_overshoot_percent = 100.0 * (sin_t13 - pdg_sin_t13) / pdg_sin_t13;
+    let reactor_overshoot_sigma = (sin_t13 - pdg_sin_t13) / pdg_sin_t13_err;
 
     FlavorAudit {
         tbm_orthogonality_err: id_err,
@@ -463,9 +536,12 @@ pub fn audit_flavor_pmns() -> FlavorAudit {
         tbm_ue3_sq: u[(0, 2)].powi(2),
         sin_theta_c: sin_tc,
         sin_theta_13_sum_rule: sin_t13,
-        pdg_sin_theta_13: 0.1483,
+        pdg_sin_theta_13: pdg_sin_t13,
+        reactor_overshoot_percent,
+        reactor_overshoot_sigma,
         ue2_sq_real_rotation: ue2_sq_real,
         sin2_theta_12_max_cp: sin2_t12_max_cp,
+        cos_delta_for_pdg_s12,
     }
 }
 
@@ -585,11 +661,16 @@ mod tests {
     #[test]
     fn test_2loop_rg_running_from_three_eighths() {
         let r = run_2loop_sm_rg();
-        // Running down from exact sin^2 theta_W(M_U) = 3/8 at M_12 recovers PDG sin^2 theta_W(M_Z) within ~0.002
-        assert!((r.sin2_theta_w_mz - r.pdg_sin2_theta_w_mz).abs() < 0.005);
-        assert!(r.log10_m_u_gev > 12.5 && r.log10_m_u_gev < 14.5);
-        // Non-SUSY single-step SM has the well-known negative alpha_3^{-1} mismatch at M_12
+        // Round-trip consistency check on sin^2 theta_W(M_Z) from M_12
+        assert!((r.sin2_theta_w_mz_roundtrip - r.pdg_sin2_theta_w_mz).abs() < 0.005);
+        assert!(r.log10_m12_gev > 12.5 && r.log10_m12_gev < 14.5);
+        // Genuine non-circular prediction from (alpha_em, sin^2 theta_W): alpha_s deficit
         assert!(r.delta_alpha3_inv_at_m12 < -4.0);
+        // Complementary non-circular prediction from (alpha_em, alpha_s): SM desert sin^2 theta_W(M_Z) ~ 0.207-0.212
+        assert!(
+            r.sin2_theta_w_mz_noncircular_from_alpha_em_and_alpha_s > 0.200
+                && r.sin2_theta_w_mz_noncircular_from_alpha_em_and_alpha_s < 0.216
+        );
     }
 
     #[test]
@@ -601,5 +682,7 @@ mod tests {
         assert!(f.tbm_ue3_sq < 1e-28);
         assert!((f.sin_theta_13_sum_rule - 0.2250 / 2.0_f64.sqrt()).abs() < 1e-14);
         assert!(f.sin_theta_13_sum_rule > 0.159 && f.sin_theta_13_sum_rule < 0.160);
+        assert!((f.cos_delta_for_pdg_s12 - 0.2333).abs() < 1e-3);
+        assert!(f.reactor_overshoot_percent > 7.0 && f.reactor_overshoot_percent < 7.5);
     }
 }
