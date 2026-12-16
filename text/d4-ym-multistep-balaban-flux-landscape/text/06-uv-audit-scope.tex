@@ -39,7 +39,7 @@ To quantify the exact gap beyond one loop, we solve the two-loop Machacek-Vaughn
 \begin{tikzpicture}[x=1cm, y=1cm]
   % Left panel: Two-loop G_3221 unification vs bare alpha_sd^-1 = 2
   \begin{scope}[shift={(0,0)}]
-    % x = (log10_mu - 2) * (6.4 / 17) from log10(mu) = 2 to 19
+    % x = (log10_mu - 1.96) * (6.4 / 17.04) from log10(M_Z) = 1.960 to 19.0
     % y = (alpha_inv) * (3.8 / 65) from 0 to 65
     \draw[twZincRule, line width=0.5pt] (0,0) rectangle (6.4,3.8);
     \foreach \a/\lbl in {0/0, 15/15, 30/30, 45/45, 60/60} {
@@ -48,28 +48,34 @@ To quantify the exact gap beyond one loop, we solve the two-loop Machacek-Vaughn
       \node[left, font=\scriptsize, text=twZinc] at (-0.06,\yy) {\lbl};
     }
     \foreach \lm/\lbl in {2/2, 6/6, 10/10, 14/14, 18/18} {
-      \pgfmathsetmacro{\xx}{(\lm - 2) * 6.4 / 17.0}
+      \pgfmathsetmacro{\xx}{(\lm - 1.96) * 6.4 / 17.04}
       \draw[twZincRule, line width=0.35pt] (\xx,0) -- (\xx,3.8);
       \node[below, font=\scriptsize, text=twZinc] at (\xx,-0.06) {\lbl};
     }
-    % M_I = 9.485 -> x = 2.818, M_GUT = 16.188 -> x = 5.341, M_Pl = 18.387 -> x = 6.169
-    \draw[twZinc, line width=0.6pt, dotted] (2.818,0) -- (2.818,3.8);
-    \draw[twZinc, line width=0.6pt, dotted] (5.341,0) -- (5.341,3.8);
+    % M_I = 9.4851 -> x = 2.826, M_GUT = 16.1879 -> x = 5.344
+    \draw[twZinc, line width=0.6pt, dotted] (2.826,0) -- (2.826,3.8);
+    \draw[twZinc, line width=0.6pt, dotted] (5.344,0) -- (5.344,3.8);
     \node[right, font=\scriptsize, text=twZinc] at (2.86,3.55) {$M_I$};
     \node[left, font=\scriptsize, text=twZinc] at (5.28,3.55) {$M_{\mathrm{GUT}}$};
 
-    % Exact G_3221 (cplx 10_H):
-    % alpha1^-1: 59.02 at log10=1.96 -> 47.6 at M_I -> 45.54 at M_GUT
-    \draw[twBlue, line width=1.15pt] (0.0,3.450) -- (2.818,2.783) -- (5.341,2.662);
-    % alpha2^-1: 29.58 at M_Z -> 38.4 at M_I -> 45.54 at M_GUT
-    \draw[twViolet, line width=1.15pt] (0.0,1.729) -- (2.818,2.245) -- (5.341,2.662);
-    % alpha3^-1: 8.47 at M_Z -> 27.9 at M_I -> 45.54 at M_GUT
-    \draw[twEmerald, line width=1.15pt] (0.0,0.495) -- (2.818,1.631) -- (5.341,2.662);
-    \fill[twZincInk] (5.341,2.662) circle (2.2pt);
+    % Exact 2-loop RK4 trajectory starting at log10(M_Z) = 1.960 (x = 0.000)
+    \draw[twBlue, line width=1.15pt]
+      (0.000,3.450) -- (0.766,3.268) -- (1.517,3.090) -- (2.269,2.913) -- (2.826,2.781)
+      -- (3.583,2.744) -- (4.334,2.704) -- (4.898,2.675) -- (5.344,2.652);
+    \node[above right, font=\scriptsize, text=twBlue] at (0.35,3.25) {$\alpha_1^{-1}$};
+    \draw[twViolet, line width=1.15pt]
+      (0.000,1.730) -- (0.766,1.864) -- (1.517,1.997) -- (2.269,2.130) -- (2.826,2.229)
+      -- (3.583,2.356) -- (4.334,2.483) -- (4.898,2.578) -- (5.344,2.653);
+    \node[above left, font=\scriptsize, text=twViolet] at (1.55,1.98) {$\alpha_2^{-1}$};
+    \draw[twEmerald, line width=1.15pt]
+      (0.000,0.495) -- (0.766,0.810) -- (1.517,1.115) -- (2.269,1.418) -- (2.826,1.643)
+      -- (3.583,1.948) -- (4.334,2.249) -- (4.898,2.475) -- (5.344,2.654);
+    \node[below right, font=\scriptsize, text=twEmerald] at (0.95,0.92) {$\alpha_3^{-1}$};
+    \fill[twZincInk] (5.344,2.653) circle (2.2pt);
 
-    % Bare alpha_sd^-1 = 2 at M_GUT (y = 0.117) hitting Landau pole at log10=15.408 (x = 5.048)
-    \fill[twPink] (5.341,0.117) circle (2.2pt);
-    \draw[twPink, line width=1.15pt, dashed] (5.341,0.117) -- (5.048,0.0);
+    % Bare alpha_sd^-1 = 2 at M_GUT (y = 0.117) hitting Landau pole at log10=15.408 (x = 5.051)
+    \fill[twPink] (5.344,0.117) circle (2.2pt);
+    \draw[twPink, line width=1.15pt, dashed] (5.344,0.117) -- (5.051,0.0);
     \draw[twPink, line width=0.9pt, <->] (5.58,0.14) -- (5.58,2.64);
     \node[right, font=\scriptsize\bfseries, text=twPink, align=left] at (3.22,1.15) {$\Delta\alpha_{\mathrm{GUT}}^{-1}$\\$= +43.54$};
 
@@ -97,18 +103,18 @@ To quantify the exact gap beyond one loop, we solve the two-loop Machacek-Vaughn
     % log10(v / M_Pl_red) = -15.995 -> y = 1.521
     % log10(v / M_GUT) = -13.796 -> y = 2.078
     \draw[twPink, line width=0.85pt, dashed] (0,1.521) -- (6.4,1.521);
-    \node[above right, font=\scriptsize, text=twPink] at (0.08,1.53) {$v/\bar{M}_{\mathrm{Pl}} = 1.01 \times 10^{-16}$};
+    \node[above right, font=\scriptsize, text=twPink] at (0.08,1.54) {$v/\bar{M}_{\mathrm{Pl}} = 1.01 \times 10^{-16}$};
     \draw[twEmerald, line width=0.85pt, dashed] (0,2.078) -- (6.4,2.078);
-    \node[below left, font=\tiny, text=twEmerald] at (6.34,2.03) {$v/M_{\mathrm{GUT}} = 1.60 \times 10^{-14}$};
+    \node[above left, font=\scriptsize, text=twEmerald] at (6.34,2.10) {$v/M_{\mathrm{GUT}} = 1.60 \times 10^{-14}$};
 
     % Line log10(lambda^-D) = -0.76555 * D
-    % D=10: -7.655 -> y=3.634; D=28: -21.435 -> y=0.143
     \draw[twBlue, line width=1.2pt] (0.0,3.634) -- (6.4,0.143);
     % Highlight D = 13 (x=1.067, y=3.052), 18 (x=2.844, y=2.082), 21 (x=3.911, y=1.501), 26 (x=5.689, y=0.531)
     \fill[twPink] (1.067,3.052) circle (2.2pt);
     \node[right, font=\scriptsize, text=twPink] at (1.14,3.15) {$D_* = 13$ ($+6.0$ dex)};
     \fill[twEmerald] (2.844,2.082) circle (2.2pt);
-    \node[above right, font=\scriptsize, text=twEmerald] at (2.92,2.14) {$D = 18$};
+    \draw[twEmerald, line width=0.5pt] (2.844,2.14) -- (3.06,2.52);
+    \node[above, font=\scriptsize, text=twEmerald] at (3.12,2.50) {$D = 18$};
     \fill[twBlue] (3.911,1.501) circle (2.2pt);
     \node[below left, font=\scriptsize, text=twBlue] at (3.85,1.44) {$D = 21$};
     \fill[twPink] (5.689,0.531) circle (2.2pt);
@@ -166,12 +172,16 @@ To preserve strict logical hygiene across both the Euclidean lattice Yang-Mills 
 \toprule
 Problem & Status & Exact Proven Content vs Remaining Open Gap \\
 \midrule
-4D Continuum Yang-Mills Mass Gap & Open & Proves unconditional Orbit-I RP for all $(\beta_F,\beta_A) \in \mathbb{R}^2$, $5^k$ per-step and $(25/8)^m$ matched-scale Balaban compounding, $1.63\times$ certified KP extension, and $51.3\%$ $C_V$-peak smoothing at $\beta_A = -0.3$. Does not close the non-hierarchical crossover window $\beta_{D_4} \in [0.0093, 40.0]$ or construct the continuum mass gap. \\
-Cosmological Constant $\Lambda_{\mathrm{int}}$ & Landscape & Proves $\chi_{\mathrm{orb}}(W(\{3,4,3,4\})) = 1/1152$, $\Vol(\mathcal{C}_{24}) = 4\pi^2/3$, and Bousso-Polchinski spacing $< 10^{-120}$ for $J \ge 144$ ($q = 0.05$) or $J \ge 342$ ($q = 0.10$). Provides a dense discrete spectrum requiring environmental or membrane-relaxation selection rather than a unique zero-parameter prediction of $\Lambda_{\mathrm{obs}}$. \\
+4D Continuum Yang-Mills Mass Gap & Open & Proves unconditional Orbit-I RP for all $(\beta_F,\beta_A) \in \mathbb{R}^2$, $5^k$ per-step and $(25/8)^m$ matched-scale Balaban compounding, $> 1.629\times$ certified KP extension, and $33.3\%$ ($2.15\sigma$) $C_V$-peak smoothing at $\beta_A = -0.3$ on $L = 4$. Does not close the non-hierarchical crossover window $\beta_{D_4} \in [0.009327, 40.0]$ or construct the continuum mass gap. \\
+Cosmological Constant $\Lambda_{\mathrm{int}}$ & Landscape & Proves $\chi_{\mathrm{orb}}(W(\{3,4,3,4\})) = 1/1152$, $\Vol(\mathcal{C}_{24}) = 4\pi^2/3$, and orthant-corrected distinct spacing $< 10^{-120}$ for $q < q_{\mathrm{crit}} = 0.0535$ ($J \ge 164$ at $q = 0.03$, $J \ge 342$ at $q = 0.05$, with global obstruction $> 10^{-36}$ at $q = 0.10$). Requires environmental or membrane-relaxation selection rather than a unique zero-parameter prediction of $\Lambda_{\mathrm{obs}}$. \\
 UV Couplings \& Hierarchy & UV Input & Proves exact $2$-loop $G_{3221}$ unification at $\alpha_{\mathrm{GUT}}^{-1} = 45.54$ and exact radion warp brackets for $\lambda = 3 + 2\sqrt{2}$. Bare $\alpha_{\mathrm{sd}}^{-1} = 2$ misses by $\Delta\alpha_{\mathrm{GUT}}^{-1} = +43.54$ ($b_{\mathrm{UV}}^{\mathrm{req}} = 54.03$), and $D_* = 13$ or $2D_* = 26$ miss $v/\bar{M}_{\mathrm{Pl}}$ by $4$ to $6$ orders of magnitude (nearest integers $D = 21$ for $v/\bar{M}_{\mathrm{Pl}}$, $D = 18$ for $v/M_{\mathrm{GUT}}$). \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
+\subsection{Concluding Synthesis and Formal Verification}
+
+Taken together, the six theorems and companion deterministic audits delineate an exact boundary between structural geometry and dynamical or phenomenological open inputs in four-dimensional $24$-cell physics. On the Euclidean gauge-theory side, replacing $\mathbb{Z}^4$ by $D_4$ provides verifiable quantitative gains at both ends of the coupling axis: unconditional Orbit-I reflection positivity across the entire mixed $(\beta_F, \beta_A)$ plane enables reflection-positive crossover smoothing at $\beta_A < 0$, the certified Koteck{\'y}-Preiss strong-coupling basin expands by more than $1.629\times$ in matched continuum coupling, and multi-scale Balaban fluctuation conditioning improves by $5^k$ per step and $(25/8)^m$ at matched physical length scale $L = 2^m$. Nevertheless, closing the remaining non-hierarchical crossover interval $\beta_{D_4} \in [0.009327, 40.0]$ requires genuinely new non-perturbative control beyond bond-moved hierarchical recursion. On the hyperbolic $\{3,4,3,4\}$ side, exact Serre Euler arithmetic fixes $\Vol(M^4) = (4\pi^2/3)N_{\mathrm{cell}}$ and the orthant-corrected Bousso-Polchinski analysis sharpens the flux-landscape requirement to $q < 0.0535$ (requiring $28$ to $57$ Ratcliffe-Tschantz $24$-cells for $q \in [0.03, 0.05]$), while ruling out bare zero-parameter self-dual couplings and fixed low radion depths by explicit, machine-checked margins.
+
 \paragraph{Reproducibility and Formal Verification.}
-All six headline theorems (Theorems~\ref{thm:mixed-rp}--\ref{thm:uv-audit}) compile cleanly in Lean~4.35.0 with zero warnings, zero unproved assumptions, and axiom dependence restricted strictly to the standard trio (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}). The companion deterministic Rust suite compiles without unsafe code or compiler warnings, passes all unit tests and strict linting, and reproduces the complete Monte Carlo, interval-certified Bessel, Coxeter-Euler, Bousso-Polchinski, and two-loop unification datasets in under ten seconds with bit-exact SHA-256 repeatability.
+All six headline theorems (Theorems~\ref{thm:mixed-rp}--\ref{thm:uv-audit}) compile cleanly in Lean~4.35.0 with zero warnings, zero unproved assumptions, and axiom dependence restricted strictly to the standard trio (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}). The companion deterministic Rust suite compiles without unsafe code or compiler warnings, passes all unit tests and strict linting, and reproduces the complete $480$-sweep jackknife Monte Carlo, interval-certified Bessel ($2j \le 40$), Coxeter-Euler, orthant-corrected Bousso-Polchinski, and two-loop unification datasets with bit-exact SHA-256 repeatability.

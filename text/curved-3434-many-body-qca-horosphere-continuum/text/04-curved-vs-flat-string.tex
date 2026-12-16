@@ -1,4 +1,4 @@
-\section{Curved $\{3,4,3,4\}$ vs Flat $D_4$ Flux-Tube Spectrum and Transverse Gap}
+\section{Curved \texorpdfstring{$\{3,4,3,4\}$}{\{3,4,3,4\}} vs Flat \texorpdfstring{$D_4$}{D4} Flux-Tube Spectrum and Transverse Gap}
 \label{sec:string}
 
 In flat four-dimensional Euclidean space, a long confining electric flux tube supports gapless transverse capillary fluctuations whose zero-point energy produces the universal L{\"u}scher correction $-\pi (d - 2) / (24 L)$ \cite{Luscher1981}. On a flat $D_4$ triangular-plaquette strip of longitudinal length $L$, shifting the flux tube transversely onto a parallel rail replaces the geodesic spine of length $L$ by a parallel detour of length $L_{\mathrm{flat}}^{\mathrm{out}}(L) = L + 2$. The transverse excess $\Delta L_{\mathrm{flat}} = 2$ is independent of $L$, so the collective transverse shift mode softens as $L$ grows.
@@ -11,12 +11,12 @@ For every longitudinal length $L \in \mathbb{N}$:
 \begin{enumerate}
   \item $L_{\mathrm{flat}}^{\mathrm{out}}(1) = L_{\mathrm{curv}}^{\mathrm{out}}(1) = 3$, whereas $L_{\mathrm{flat}}^{\mathrm{out}}(L) = L + 2 < 2L + 1 = L_{\mathrm{curv}}^{\mathrm{out}}(L)$ for every $L \ge 2$, yielding strictly larger bare transverse energy detuning $\Delta_{\mathrm{curv}}(L) = (L+1)\sigma_0 > 2\sigma_0 = \Delta_{\mathrm{flat}}(L)$ for all $\sigma_0 > 0$ and $L \ge 2$.
   \item In the two-channel plaquette-coupled reduction with bare detuning $\Delta > 0$ and magnetic coupling $K > 0$, both the excitation gap $\Delta_2(\Delta, K) = \sqrt{\Delta^2 + 4K^2}$ and the dressed ground energy $E_0(E_{\mathrm{bare}}, \Delta, K) = E_{\mathrm{bare}} + \tfrac{1}{2}(\Delta - \sqrt{\Delta^2 + 4K^2})$ are strictly increasing in $\Delta$.
-  \item The connected pure-gauge flux-tube sector dimensions obey the exact linear recurrences $a_{\mathrm{flat}}(L+2) = 3 a_{\mathrm{flat}}(L+1) - a_{\mathrm{flat}}(L)$ ($3, 8, 21, 55$) and $a_{\mathrm{curv}}(L+2) = 4 a_{\mathrm{curv}}(L+1) - a_{\mathrm{curv}}(L)$ ($3, 11, 41, 153$), with $a_{\mathrm{flat}}(L) < a_{\mathrm{curv}}(L)$ for all $L \ge 2$, paralleling the exponential dominance $D^4 < 18^D$ for all $D \ge 1$.
+  \item Because both oriented complexes are strict directed acyclic graphs (DAGs), every unit-flux Gauss-invariant configuration is a directed $0 \to L$ path counted by the exact $2 \times 2$ transfer matrices $M_{\mathrm{flat}} = \bigl(\begin{smallmatrix} 2 & 1 \\ 1 & 1 \end{smallmatrix}\bigr)$ ($M_{\mathrm{flat}}^2 - 3 M_{\mathrm{flat}} + I = 0$) and $M_{\mathrm{curv}} = \bigl(\begin{smallmatrix} 3 & 1 \\ 2 & 1 \end{smallmatrix}\bigr)$ ($M_{\mathrm{curv}}^2 - 4 M_{\mathrm{curv}} + I = 0$). Their connected pure-gauge sector dimensions therefore obey the exact linear recurrences $a_{\mathrm{flat}}(L+2) = 3 a_{\mathrm{flat}}(L+1) - a_{\mathrm{flat}}(L)$ ($3, 8, 21, 55$) and $a_{\mathrm{curv}}(L+2) = 4 a_{\mathrm{curv}}(L+1) - a_{\mathrm{curv}}(L)$ ($3, 11, 41, 153$), with $a_{\mathrm{flat}}(L) < a_{\mathrm{curv}}(L)$ for all $L \ge 2$, paralleling the exponential dominance $D^4 < 18^D$ for all $D \ge 1$.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-Item~(1) is linear arithmetic. For item~(2), $\Delta_1 < \Delta_2$ gives $\Delta_1^2 + 4K^2 < \Delta_2^2 + 4K^2$, hence $\Delta_2(\Delta_1, K) < \Delta_2(\Delta_2, K)$. Rationalizing $r - \Delta = 4K^2 / (r + \Delta)$ where $r = \sqrt{\Delta^2 + 4K^2}$ shows that $r + \Delta$ increases strictly with $\Delta$, so $r - \Delta$ decreases strictly and $E_0 = E_{\mathrm{bare}} - \tfrac{1}{2}(r - \Delta)$ increases strictly. Item~(3) follows by induction using strict monotonicity of $a_{\mathrm{curv}}(n+1) - a_{\mathrm{curv}}(n)$ relative to $a_{\mathrm{flat}}(n+1) - a_{\mathrm{flat}}(n)$, together with the exponential dominance lemma $D^4 < 18^D$.
+Item~(1) is linear arithmetic. For item~(2), $\Delta_1 < \Delta_2$ gives $\Delta_1^2 + 4K^2 < \Delta_2^2 + 4K^2$, hence $\Delta_2(\Delta_1, K) < \Delta_2(\Delta_2, K)$. Rationalizing $r - \Delta = 4K^2 / (r + \Delta)$ where $r = \sqrt{\Delta^2 + 4K^2}$ shows that $r + \Delta$ increases strictly with $\Delta$, so $r - \Delta$ decreases strictly and $E_0 = E_{\mathrm{bare}} - \tfrac{1}{2}(r - \Delta)$ increases strictly. For item~(3), tracking the counts $(s_k, r_k)$ of directed $0 \to v$ paths reaching spine vertex $k$ and rail vertex $w_k$ on the flat strip gives $r_{k+1} = s_k + r_k$ and $s_{k+1} = s_k + r_{k+1} = 2 s_k + r_k$ from $(s_0, r_0) = (1, 1)$, i.e., $(s_k, r_k)^\top = M_{\mathrm{flat}}^k (1, 1)^\top$. On the curved fan, tracking $(s_k, w_k)$ at spine vertex $k$ and arc vertex $u_{2k-1}$ gives $w_{k+1} = 2 s_k + w_k$ and $s_{k+1} = s_k + w_{k+1} = 3 s_k + w_k$ from $(s_0, w_0) = (1, 0)$, i.e., $(s_k, w_k)^\top = M_{\mathrm{curv}}^k (1, 0)^\top$. Applying Cayley-Hamilton ($M_{\mathrm{flat}}^2 - 3 M_{\mathrm{flat}} + I = 0$ and $M_{\mathrm{curv}}^2 - 4 M_{\mathrm{curv}} + I = 0$) yields both linear recurrences identically, and induction on $a_{\mathrm{curv}}(n+1) - a_{\mathrm{curv}}(n) > a_{\mathrm{flat}}(n+1) - a_{\mathrm{flat}}(n)$ together with $D^4 < 18^D$ completes the proof.
 \end{proof}
 
 We verify the full many-body pure-gauge spectra of $H = \frac{g^2}{2}\sum_e b_e - K \sum_P (U_P + U_P^\dagger)$ ($K = 0.5$) via exact diagonalization of the connected Gauss-invariant flux-tube sectors for $L = 1, 2, 3, 4$ and couplings $g^2 \in [0.8, 8.0]$. Table~\ref{tab:string-len} and Figure~\ref{fig:transverse-gap} reveal two distinct physical effects cleanly separated by exact diagonalization. First, negative curvature eliminates flat-space gap softening: on the flat $D_4$ strip at $g^2 = 2.0$, the transverse excitation gap $\Delta_\perp(L) = E_1(L) - E_0(L)$ drops monotonically from $1.2247$ ($L=1$) to $0.7203$ ($L=4$), whereas on the curved $\{3,4,3,4\}$ fan $\Delta_\perp(L)$ remains locked at a persistent hyperbolic transverse mass gap $\Delta_\perp(4) = 1.2097$, $68\%$ larger than flat $D_4$ (and up to $73\%$ larger at $g^2 = 1.2$, $L = 3$). Second, because the curved fan carries $L - 1$ extra curvature-wedge plaquettes relative to the flat strip ($3L - 1$ vs $2L$), local virtual plaquette dressing lowers the bare ground energy slightly ($E_0^{\mathrm{curv}} - E_0^{\mathrm{flat}} = -0.0251$ at $L = 3, g^2 = 2.0$), demonstrating that on multi-plaquette clusters the bare ground energy conflates local plaquette density with long-wavelength curvature, whereas the excitation gap $\Delta_\perp(L)$ isolates the hyperbolic transverse mass gap directly.
@@ -60,9 +60,9 @@ $8.0$ & $4.000$ & $+3.9384$ & $+3.9380$ & $3.9004$ & $4.0620$ & $1.041\times$ & 
 
 \begin{figure}[ht]
 \centering
-\begin{tikzpicture}[scale=0.84, every node/.style={font=\scriptsize}]
+\begin{tikzpicture}[scale=0.82, every node/.style={font=\scriptsize}]
   % Left: FlatStrip(3) geometry
-  \begin{scope}[xshift=-4.9cm]
+  \begin{scope}[xshift=-5.15cm]
     \node[font=\small\bfseries, text=twZincInk] at (2.1, 2.15) {(a) Flat $D_4$ Strip ($L=3$, $L^{\mathrm{out}} = 5$)};
     \foreach \i in {0, 1, 2, 3} {
       \coordinate (s\i) at (\i*1.4, 0);
@@ -83,7 +83,7 @@ $8.0$ & $4.000$ & $+3.9384$ & $+3.9380$ & $3.9004$ & $4.0620$ & $1.041\times$ & 
   \end{scope}
 
   % Right: CurvedFan(3) geometry
-  \begin{scope}[xshift=2.2cm]
+  \begin{scope}[xshift=2.55cm]
     \node[font=\small\bfseries, text=twZincInk] at (2.5, 2.15) {(b) Curved $\{3,4,3,4\}$ Fan ($L=3$, $L^{\mathrm{out}} = 7$)};
     \coordinate (c0) at (0.6, 0);
     \coordinate (c1) at (1.9, 0);
@@ -121,7 +121,7 @@ $8.0$ & $4.000$ & $+3.9384$ & $+3.9380$ & $3.9004$ & $4.0620$ & $1.041\times$ & 
 \begin{tikzpicture}[scale=0.92, every node/.style={font=\scriptsize}]
   % Left: Transverse gap vs L at g^2 = 2.0
   \begin{scope}[xshift=-4.7cm]
-    \node[font=\small\bfseries, text=twZincInk] at (2.2, 3.45) {(a) Transverse Gap $\Delta_\perp(L)$ at $g^2 = 2.0$};
+    \node[font=\small\bfseries, text=twZincInk] at (2.2, 3.60) {(a) Transverse Gap $\Delta_\perp(L)$ at $g^2 = 2.0$};
     \foreach \y/\yl in {0.0/0.6, 0.8/0.8, 1.6/1.0, 2.4/1.2} {
       \draw[twZincRule, dashed] (0, \y) -- (4.2, \y);
       \node[left, text=twZinc] at (-0.08, \y) {$\yl$};
@@ -149,14 +149,14 @@ $8.0$ & $4.000$ & $+3.9384$ & $+3.9380$ & $3.9004$ & $4.0620$ & $1.041\times$ & 
 
   % Right: Transverse gap vs coupling g^2 at L = 3
   \begin{scope}[xshift=2.3cm]
-    \node[font=\small\bfseries, text=twZincInk] at (2.4, 3.45) {(b) Coupling Scan $\Delta_\perp(g^2)$ at $L = 3$};
+    \node[font=\small\bfseries, text=twZincInk] at (2.4, 3.60) {(b) Coupling Scan $\Delta_\perp(g^2)$ at $L = 3$};
     % x = g^2 * 0.55 in [0, 4.6]; y = gap * 0.62 in [0, 2.7]
     \foreach \y/\yl in {0.0/0, 0.62/1, 1.24/2, 1.86/3, 2.48/4} {
       \draw[twZincRule, dashed] (0, \y) -- (4.6, \y);
       \node[left, text=twZinc] at (-0.08, \y) {$\yl$};
     }
     \draw[->, thick, twZincInk] (0, 0) -- (4.8, 0) node[right] {$g^2$};
-    \draw[->, thick, twZincInk] (0, 0) -- (0, 2.85) node[above] {$\Delta_\perp(L{=}3)$};
+    \draw[->, thick, twZincInk] (0, 0) -- (0, 2.85) node[above] {$\Delta_\perp$};
     \foreach \g in {1, 2, 4, 6, 8} {
       \draw[twZincInk] (\g*0.55, 0) -- (\g*0.55, -0.08) node[below] {$\g$};
     }
@@ -177,3 +177,4 @@ $8.0$ & $4.000$ & $+3.9384$ & $+3.9380$ & $3.9004$ & $4.0620$ & $1.041\times$ & 
 \caption{Hyperbolic transverse mass gap versus flat $D_4$ capillary softening. (a) At $g^2 = 2.0$, $\Delta_\perp^{\mathrm{flat}}(L)$ decreases monotonically with $L$ while $\Delta_\perp^{\mathrm{curv}}(L)$ stays pinned near $1.21$. (b) Across all couplings $g^2 \in [0.8, 8.0]$ at $L = 3$, negative curvature strictly elevates $\Delta_\perp$.}
 \label{fig:transverse-gap}
 \end{figure}
+\FloatBarrier

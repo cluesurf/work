@@ -39,7 +39,7 @@ Because $\pi$ is an involution, $U_\pi(\theta)$ decomposes into $1 \times 1$ ide
 \centering
 \begin{tikzpicture}[scale=0.88, every node/.style={font=\small}]
   % Left panel: Cluster A / C curved 3-triangle hinge (K4)
-  \begin{scope}[xshift=-4.9cm]
+  \begin{scope}[xshift=-5.1cm]
     \node[font=\small\bfseries, text=twZincInk] at (0, 2.35) {(a) Curved $3$-Triangle Hinge (A, C)};
     \coordinate (v0) at (-1.5, -0.7);
     \coordinate (v1) at (0.0, 0.2);
@@ -58,18 +58,18 @@ Because $\pi$ is an involution, $U_\pi(\theta)$ decomposes into $1 \times 1$ ide
     \draw[thick, twZincInk, -{Latex[length=2.2mm]}] (v2) -- (v3) node[midway, right, font=\scriptsize] {$e_5$};
 
     \node[font=\scriptsize, text=twBlue] at (0.0, -0.45) {$P_0$};
-    \node[font=\scriptsize, text=twViolet] at (-0.52, 0.72) {$P_1$};
-    \node[font=\scriptsize, text=twEmerald] at (0.52, 0.72) {$P_2$};
+    \node[font=\scriptsize, text=twViolet] at (-0.40, 0.40) {$P_1$};
+    \node[font=\scriptsize, text=twEmerald] at (0.40, 0.40) {$P_2$};
 
     \foreach \p/\lbl/\pos in {v0/$v_0$/below left, v1/$v_1$/below, v2/$v_2$/below right, v3/$v_3$/above} {
       \fill[twZincInk] (\p) circle (2.4pt);
       \node[\pos, font=\scriptsize, text=twZincInk] at (\p) {\lbl};
     }
-    \node[font=\scriptsize, text=twZinc] at (0, -1.35) {$\Un(1)$: $2^{10}=1{,}024$ \quad $\SU(2)$: $5^6=15{,}625$};
+    \node[font=\scriptsize, text=twZinc] at (0, -1.48) {$\Un(1)$: $2^{10}=1{,}024$ \quad $\SU(2)$: $5^6=15{,}625$};
   \end{scope}
 
   % Right panel: Cluster B many-body Bell + 4-triangle curved flux tube
-  \begin{scope}[xshift=3.2cm]
+  \begin{scope}[xshift=3.45cm]
     \node[font=\small\bfseries, text=twZincInk] at (0, 2.35) {(b) Many-Body Bell Cluster B ($32{,}768$ States)};
     \coordinate (b0) at (-3.0, 0.35);
     \coordinate (b1) at (-1.0, 0.35);
@@ -109,7 +109,7 @@ Because $\pi$ is an involution, $U_\pi(\theta)$ decomposes into $1 \times 1$ ide
       \fill[twZincInk] (\p) circle (2.4pt);
       \node[\pos, font=\scriptsize, text=twZincInk] at (\p) {\lbl};
     }
-    \node[font=\scriptsize, text=twZinc] at (0, -1.45) {Endpoint Bell pair $|\Phi^+\rangle_{AB}$ coupled to $67$ Gauss-invariant bulk states};
+    \node[font=\scriptsize, text=twZinc] at (0, -1.48) {Endpoint Bell pair $|\Phi^+\rangle_{AB}$ coupled to $67$ Gauss-invariant bulk states};
   \end{scope}
 \end{tikzpicture}
 \caption{Curved multi-plaquette gauge-matter complexes. (a) Four-vertex, six-link, three-triangle hinge supporting exact Abelian $\Un(1)$ matter-gauge dynamics (Cluster~A) and non-Abelian $\SO(5)$ $\SU(2)$ quantum links (Cluster~C). (b) Six-vertex, nine-link, four-triangle flux-tube cluster with transverse branching wings (Cluster~B) used for full many-body Bell survival and dynamical string breaking.}
@@ -141,10 +141,10 @@ For Cluster~A, the $2^{10} = 1{,}024$ Abelian matter-gauge basis states partitio
 \textbf{Curved Cluster} & \textbf{Full Dim} & \textbf{Singlet Dim} & \textbf{$\|U^\dagger U \psi - \psi\|$} & \textbf{$\|[U, G_v]\psi\|_{\mathrm{sing}}$} & \textbf{$\|[U, G_v]\psi\|_{\mathrm{non\text{-}sing}}$} \\
 \midrule
 Cluster A ($\Un(1)$ matter+links, $3$ tri) & $1{,}024$ & $8$ & $3.04 \times 10^{-16}$ & $0.00$ & $1.25 \times 10^{-16}$ \\
-Cluster A ($12$-tick multi-step QCA) & $1{,}024$ & $8$ & $3.04 \times 10^{-16}$ & $0.00$ & $3.47 \times 10^{-16}$ \\
+Cluster A ($12$-tick multi-step QCA) & $1{,}024$ & $8$ & $2.96 \times 10^{-15}$ & $0.00$ & $3.47 \times 10^{-16}$ \\
 Cluster C ($\SU(2)$ $\SO(5)$ links, $3$ tri) & $15{,}625$ & $8$ & $4.30 \times 10^{-15}$ & $6.35 \times 10^{-16}$ & $1.36 \times 10^{-15}$ \\
 \bottomrule
 \end{tabular}
-\caption{Exact unitarity and local Gauss-law commutation residuals on curved three-triangle hinges across singlet and non-singlet sectors. Cluster~C singlet spectrum yields ground energy $E_0 = -2.2304$ and first gap $\Delta E_1 = 3.2231$ at $g^2 = 2.0$, $K = 0.6$.}
+\caption{Exact unitarity and local Gauss-law commutation residuals on curved three-triangle hinges across singlet and non-singlet sectors (Row~2 measures explicit $12$-tick unitarity $\|(U^{12})^\dagger U^{12}\psi - \psi\|$ and separated $12$-tick singlet/non-singlet Gauss residuals). Cluster~C singlet spectrum yields ground energy $E_0 = -2.2304$ and first gap $\Delta E_1 = 3.2231$ at $g^2 = 2.0$, $K = 0.6$.}
 \label{tab:cluster-ac}
 \end{table}

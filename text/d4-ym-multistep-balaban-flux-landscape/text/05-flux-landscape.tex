@@ -32,7 +32,7 @@ Across all $2^5 = 32$ subsets $T \subseteq \{0,1,2,3,4\}$ of the $\{3,4,3,4\}$ C
 Each subset $T \subseteq \{0,1,2,3,4\}$ decomposes into connected components along the linear path $0 - 1 - 2 - 3 - 4$, so $|W_T|$ is the product of the orders of its components ($|A_1|=2$, $|A_2|=6$, $|B_2|=8$, $|B_3|=48$, $|F_4|=1{,}152$). Multiplying each finite term $(-1)^{|T|}/|W_T|$ by $1{,}152$ yields integer numerators summing across all $30$ finite subsets to $1{,}152 - 2{,}880 + 2{,}400 - 720 + 49 = 1$, proving~\eqref{eq:serre-euler}. Multiplying by $|F_4| = 1{,}152$ gives $\chi(\mathcal{C}_{24}) = 1$, and substituting $3.1415 < \pi < 3.1416$ into $\Vol(\mathcal{C}_{24}) = 4\pi^2/3$ yields the enclosure $(13.15, 13.17)$.
 \end{proof}
 
-Table~\ref{tab:parabolic-levels} lists the exact level-by-level decomposition of all $32$ subsets verifying~\eqref{eq:serre-euler}. Note that the minimal cusped hyperbolic four-manifolds constructed by Ratcliffe and Tschantz~\cite{RatcliffeTschantz2000} correspond precisely to $N_{\mathrm{cell}} = 1$, $\chi = 1$, and $\Vol = 4\pi^2/3 \approx 13.1595$, hosting up to $6$ cusps per ideal $24$-cell (and at most $24 N_{\mathrm{cell}}$ ideal vertices across an $N_{\mathrm{cell}}$-cell finite cover).
+Table~\ref{tab:parabolic-levels} lists the exact level-by-level decomposition of all $32$ subsets verifying~\eqref{eq:serre-euler}. The minimal cusped hyperbolic four-manifolds constructed by Ratcliffe and Tschantz~\cite{RatcliffeTschantz2000} have $N_{\mathrm{cell}} = 1$, $\chi = 1$, and $\Vol = 4\pi^2/3 \approx 13.1595$, realizing up to $6$ cusps per ideal $24$-cell (whereas $24$ ideal vertices per cell yields only the trivial combinatorial lower bound $\lceil J / 24 \rceil$, since side-pairings identify multiple vertices into each cusp). Accordingly, we report the realized Ratcliffe-Tschantz benchmark $\lceil J / 6 \rceil$ as our primary cell-count estimate alongside the trivial ideal-vertex lower bound $\lceil J / 24 \rceil$.
 
 \begin{table}[t]
 \centering
@@ -55,53 +55,62 @@ Total & $30$ & $2$ & $\chi_{\mathrm{orb}} = (1152 - 2880 + 2400 - 720 + 49)/1152
 \end{tabular}
 \end{table}
 
-\subsection{Bousso-Polchinski Multi-Cusp Flux Grid and Minimum Cusp Rank}
+\subsection{Orthant-Corrected Bousso-Polchinski Flux Spacing and Critical Phase Boundary}
 
-On a finite-index cusped quotient $M^4$ hosting $J = 2m$ independent quantized four-form flux channels with flux quanta $q_1, \dots, q_J > 0$ and bare negative vacuum energy $\Lambda_{\mathrm{bare}} = -R^2 < 0$, the discrete effective cosmological constant spectrum takes the Bousso-Polchinski form~\cite{BoussoPolchinski2000}
+On a finite-index cusped quotient $M^4$ hosting $J = 2m$ independent quantized four-form flux channels with \emph{incommensurate} flux quanta $q_1, \dots, q_J > 0$ of geometric mean $q = (\prod_{i=1}^J q_i)^{1/J}$ and bare negative vacuum energy $\Lambda_{\mathrm{bare}} = -R^2 < 0$, the discrete effective cosmological constant spectrum takes the Bousso-Polchinski form~\cite{BoussoPolchinski2000}
 \begin{equation}\label{eq:bp-grid}
   \Lambda_{\mathrm{eff}}(n) = -R^2 + \sum_{i=1}^{J} q_i^2 n_i^2 \qquad (n \in \mathbb{Z}^J).
 \end{equation}
-The lattice $\mathcal{L} = \prod_{i=1}^J (q_i \mathbb{Z}) \subset \mathbb{R}^J$ has fundamental cell volume $\prod_{i=1}^J q_i$, and the volume of the Euclidean $2m$-ball of radius $R$ is $\Vol(B_{2m}(R)) = \pi^m R^{2m} / m!$.
+Two structural features govern the spacing between \emph{distinct} vacuum energies. First, strictly equal flux quanta $q_i = q$ collapse~\eqref{eq:bp-grid} onto integer multiples of $q^2$, so dense filling requires incommensurate $q_i$ (or equivalently distinct cusp geometries). Second, because~\eqref{eq:bp-grid} depends only on $n_i^2$, flipping signs $n_i \mapsto -n_i$ generates $2^J = 4^m$ sign-degenerate copies at the exact same energy in the interior of the lattice. Restricting to the distinct non-negative orthant $n \in \mathbb{Z}_{\ge 0}^J$ reduces the shell volume by $2^{-J}$ and multiplies the mean spacing between distinct energy levels by $2^J = 4^m$. Writing $\Vol(B_{2m}(R)) = \pi^m R^{2m} / m!$ for the $2m$-ball volume yields the following exact result.
 
-\begin{theorem}[Bousso-Polchinski Shell Bound, Cusp-Rank Optimum, and $10^{-120}$ Thresholds]\label{thm:bp-flux}
-For even cusp rank $J = 2m$ ($m \ge 1$), radius $R > 0$, energy window $\Delta\Lambda \ge 0$, and uniform flux quantum $q > 0$:
+\begin{theorem}[Orthant-Corrected Bousso-Polchinski Spacing, Optimum, and Global $q = 0.10$ Obstruction]\label{thm:bp-flux}
+For even cusp rank $J = 2m$ ($m \ge 1$), bare vacuum radius $R > 0$, energy window $\Delta\Lambda \ge 0$, and incommensurate flux quanta of geometric mean $q > 0$:
 \begin{enumerate}
-  \item \textbf{Exact Bernoulli shell lower bound.} The spherical shell $R^2 \le \|x\|^2 \le R^2 + \Delta\Lambda$ satisfies
+  \item \textbf{Exact Bernoulli shell lower bound and distinct orthant spacing.} The spherical shell $R^2 \le \|x\|^2 \le R^2 + \Delta\Lambda$ satisfies
   \begin{equation}\label{eq:shell-bound}
     \Vol\!\left(B_{2m}(\sqrt{R^2 + \Delta\Lambda})\right) - \Vol(B_{2m}(R))
     \ge \frac{\pi^m}{(m-1)!}\, R^{2m - 2}\, \Delta\Lambda
     = \frac{m\,\Vol(B_{2m}(R))}{R^2}\,\Delta\Lambda,
   \end{equation}
-  defining the mean Bousso-Polchinski grid spacing
+  fixing the mean spacing between distinct positive-orthant ($n_i \ge 0$) vacuum energies:
   \begin{equation}\label{eq:bp-spacing}
-    \Delta\Lambda_{\mathrm{BP}}(2m, R, q)
-    = \frac{R^2}{m\,\Vol(B_{2m}(R))}\, q^{2m}
-    = \frac{(m-1)!}{\pi^m R^{2m - 2}}\, q^{2m}.
+    \Delta\Lambda_{\mathrm{distinct}}(2m, R, q)
+    = \frac{2^{2m} R^2}{m\,\Vol(B_{2m}(R))}\, q^{2m}
+    = \frac{(m-1)!}{\pi^m R^{2m - 2}}\, (2q)^{2m}.
   \end{equation}
   \item \textbf{Exact cusp-rank optimum.} Consecutive even cusp ranks obey
   \begin{equation}\label{eq:bp-ratio}
-    \frac{\Delta\Lambda_{\mathrm{BP}}(2(m+1), R, q)}{\Delta\Lambda_{\mathrm{BP}}(2m, R, q)}
-    = \frac{m q^2}{\pi R^2} < 1
+    \frac{\Delta\Lambda_{\mathrm{distinct}}(2(m+1), R, q)}{\Delta\Lambda_{\mathrm{distinct}}(2m, R, q)}
+    = \frac{4 m q^2}{\pi R^2} < 1
     \quad\Longleftrightarrow\quad
-    m < \frac{\pi R^2}{q^2},
+    m < \frac{\pi R^2}{4 q^2},
   \end{equation}
-  showing that the spacing decreases monotonically up to $m_* = \lfloor \pi R^2 / q^2 \rfloor$ and increases thereafter as high-dimensional ball volume shrinks faster than $q^{2m}$.
-  \item \textbf{Certified $10^{-120}$ spacing and insufficient-rank obstruction.} In Planck units ($R = 1$), Lean~4 certifies
+  so the spacing decreases monotonically up to $m_* = \lceil \pi R^2 / (4 q^2) \rceil$ ($J_* = 2 m_*$) and increases for all larger $m$.
+  \item \textbf{Certified $10^{-120}$ clearances and global $q = 0.10$ obstruction.} In Planck units ($R = 1$), Lean~4 certifies
   \begin{equation}\label{eq:bp-certs}
-    \Delta\Lambda_{\mathrm{BP}}(144, 1, 0.05) < 10^{-120},
+    \Delta\Lambda_{\mathrm{distinct}}(164, 1, 0.03) < 10^{-120},
     \qquad
-    \Delta\Lambda_{\mathrm{BP}}(500, 1, 0.10) < 10^{-120},
-    \qquad
-    \Delta\Lambda_{\mathrm{BP}}(100, 1, 0.10) > 10^{-64}.
+    \Delta\Lambda_{\mathrm{distinct}}(342, 1, 0.05) < 10^{-120},
+  \end{equation}
+  together with the unconditional global lower bound across every even cusp rank $J = 2m \ge 2$ at $q = 0.10$:
+  \begin{equation}\label{eq:bp-obstruction}
+    \forall m \ge 1, \qquad
+    \Delta\Lambda_{\mathrm{distinct}}(2m, 1, 0.10)
+    \ge \Delta\Lambda_{\mathrm{distinct}}(158, 1, 0.10)
+    > 10^{-36}.
   \end{equation}
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-Applying Bernoulli's inequality $(1 + u)^m \ge 1 + m u$ to $u = \Delta\Lambda / R^2 \ge 0$ yields $(R^2 + \Delta\Lambda)^m - R^{2m} \ge m R^{2m-2} \Delta\Lambda$, and multiplying by $\pi^m / m!$ establishes~\eqref{eq:shell-bound}. Canceling $(m-1)!$, $\pi^m$, $R^{2m-2}$, and $q^{2m}$ in the ratio $\Delta\Lambda_{\mathrm{BP}}(2(m+1), R, q) / \Delta\Lambda_{\mathrm{BP}}(2m, R, q)$ produces~\eqref{eq:bp-ratio}. For~\eqref{eq:bp-certs}, substituting $3.14 < \pi < 3.15$ reduces all three bounds to exact natural-number inequalities ($71! \cdot 10^{120} < 1256^{72}$, $249! \cdot 10^{120} \le B_{10}(25) \cdot 10^{120} < 314^{250}$ via $10$-step factorial blocks, and $315^{50} < 49! \cdot 10^{64}$), each checked constructively by exact integer arithmetic.
+Applying Bernoulli's inequality $(1 + u)^m \ge 1 + m u$ to $u = \Delta\Lambda / R^2 \ge 0$ yields $(R^2 + \Delta\Lambda)^m - R^{2m} \ge m R^{2m-2} \Delta\Lambda$, and multiplying by $\pi^m / m!$ establishes~\eqref{eq:shell-bound}. Canceling $(m-1)!$, $\pi^m$, $R^{2m-2}$, and $(2q)^{2m}$ in the consecutive ratio produces~\eqref{eq:bp-ratio}. For~\eqref{eq:bp-certs}, substituting $3.14 < \pi < 3.15$ reduces both upper bounds to exact natural-number inequalities ($81! \cdot 9^{82} \cdot 10^{120} < 7850^{82}$ and $170! \cdot 10^{120} < 314^{171}$, with $170!$ split into three falling products of length at most $70$). For~\eqref{eq:bp-obstruction}, $3.14 < \pi < 3.15$ forces $78.5 < 25\pi < 78.75$, so~\eqref{eq:bp-ratio} decreases for $1 \le m \le 78$ and increases for $m \ge 79$, proving the global minimum lies at $m_* = 79$ ($J_* = 158$), where $315^{79} < 78! \cdot 4^{79} \cdot 10^{36}$ certifies $\Delta\Lambda_{\mathrm{distinct}}(158, 1, 0.10) > 10^{-36}$.
 \end{proof}
 
-Figure~\ref{fig:bp-landscape} plots $\log_{10}\Delta\Lambda_{\mathrm{BP}}(J, 1, q)$ across cusp rank $J$ for $q \in \{0.03, 0.05, 0.10\}$. Exact numerical search finds the sharp minimum even cusp ranks needed for $\Delta\Lambda_{\mathrm{BP}} < 10^{-120}$: $J_{\min} = 108$ at $q = 0.03$ ($\log_{10}\Delta\Lambda = -121.69$, requiring at least $5$ ideal $24$-cells at the upper bound of $24$ cusps per cell), $J_{\min} = 144$ at $q = 0.05$ ($\log_{10}\Delta\Lambda = -121.21$, matching Theorem~\ref{thm:bp-flux} identically, $\ge 6$ cells), and $J_{\min} = 342$ at $q = 0.10$ ($\log_{10}\Delta\Lambda = -120.15$, $\ge 15$ cells), with the $q = 0.10$ curve reaching its optimum at $J_* = 628$ ($\log_{10}\Delta\Lambda = -137.29$). Table~\ref{tab:bp-table} pairs these cusp-rank thresholds with direct exhaustive lattice-point counts in $J = 4$ and $J = 6$ thin shells with incommensurate flux quanta, verifying convergence to the asymptotic Bousso-Polchinski shell formula to within $0.24\%$ already at $J = 6$.
+Including the exact $2^J$ orthant sign degeneracy reveals a sharp phase boundary at Planck radius $R = 1$: numerical optimization of~\eqref{eq:bp-spacing} shows that $\min_{J} \Delta\Lambda_{\mathrm{distinct}}(J, 1, q) < 10^{-120}$ holds if and only if the geometric-mean flux quantum obeys
+\begin{equation}\label{eq:q-crit}
+  q < q_{\mathrm{crit}}(R = 1) = 0.053498.
+\end{equation}
+Figure~\ref{fig:bp-landscape} plots $\log_{10}\Delta\Lambda_{\mathrm{distinct}}(J, 1, q)$ across $q \in \{0.03, 0.04, 0.05, 0.06, 0.10\}$. Below $q_{\mathrm{crit}}$, reaching $10^{-120}$ distinct spacing requires $J_{\min} = 124$ at $q = 0.02$ ($21$ Ratcliffe-Tschantz $24$-cells at $6$ cusps per cell), $J_{\min} = 164$ at $q = 0.03$ ($28$ cells), $J_{\min} = 222$ at $q = 0.04$ ($37$ cells), and $J_{\min} = 342$ at $q = 0.05$ ($57$ cells, with global optimum $J_* = 630$ reaching $10^{-137.29}$). Above $q_{\mathrm{crit}}$, neither $q = 0.06$ (optimum $J_* = 438$, $10^{-95.52}$) nor $q = 0.10$ (optimum $J_* = 158$, $10^{-34.66}$) ever reaches $10^{-120}$ at $R = 1$. Table~\ref{tab:bp-table} pairs these exact thresholds with direct enumeration of distinct orthant vectors ($n_i \ge 0$ and strict interior $n_i \ge 1$) in $J = 4$ and $J = 6$ thin shells, demonstrating cleanly how the interior and non-negative orthant counts bracket the asymptotic $2^{-J}\Vol_{\mathrm{shell}}/\prod q_i$ expectation.
 
 \begin{figure}[t]
 \centering
@@ -117,56 +126,74 @@ Figure~\ref{fig:bp-landscape} plots $\log_{10}\Delta\Lambda_{\mathrm{BP}}(J, 1, 
   }
 
   \draw[twPink, line width=0.95pt, dashed] (0,1.0) -- (14.0,1.0);
-  \node[above left, font=\scriptsize\bfseries, text=twPink] at (13.88,1.04) {Target $\Delta\Lambda / M_{\mathrm{Pl}}^4 = 10^{-120}$};
+  \node[above left, font=\scriptsize\bfseries, text=twPink] at (13.88,1.04) {Target $\Delta\Lambda_{\mathrm{distinct}} / M_{\mathrm{Pl}}^4 = 10^{-120}$};
 
-  \draw[twEmerald, line width=1.25pt]
-    (0.4,3.255) -- (0.8,2.630) -- (1.2,2.090) -- (1.6,1.615) -- (2.16,0.958) -- (2.8,0.288);
-  \fill[twEmerald] (2.16,0.958) circle (2.2pt);
-  \node[below left, font=\scriptsize, text=twEmerald, align=right] at (2.10,0.88) {$q = 0.03$\\($J_{\min}=108$)};
+  % q = 0.03 (twEmerald)
+  \draw[twEmerald, line width=1.2pt]
+    (0.400,3.404) -- (1.200,2.568) -- (2.000,1.894) -- (2.800,1.309) -- (3.280,0.990) -- (4.000,0.547) -- (4.480,0.272);
+  \fill[twEmerald] (3.280,0.990) circle (2.2pt);
+  \node[below left, font=\scriptsize, text=twEmerald, align=right] at (3.18,0.88) {$q = 0.03$\\($J_{\min}=164$)};
 
-  \draw[twBlue, line width=1.25pt]
-    (0.4,3.365) -- (1.0,2.625) -- (2.0,1.696) -- (2.88,0.970) -- (4.0,0.151);
-  \fill[twBlue] (2.88,0.970) circle (2.2pt);
-  \node[right, font=\scriptsize, text=twBlue] at (3.65,0.42) {$q = 0.05$ ($J_{\min}=144$)};
+  % q = 0.04 (twBlue)
+  \draw[twBlue, line width=1.2pt]
+    (0.400,3.466) -- (1.600,2.467) -- (2.800,1.747) -- (4.000,1.172) -- (4.440,0.988) -- (5.600,0.556) -- (6.400,0.298);
+  \fill[twBlue] (4.440,0.988) circle (2.2pt);
+  \node[right, font=\scriptsize, text=twBlue] at (5.65,0.50) {$q = 0.04$ ($J_{\min}=222$)};
 
-  \draw[twViolet, line width=1.25pt]
-    (0.4,3.518) -- (2.0,2.448) -- (4.0,1.656) -- (6.84,0.996) -- (10.0,0.615) -- (12.56,0.568) -- (14.0,0.583);
-  \fill[twViolet] (6.84,0.996) circle (2.2pt);
-  \fill[twViolet] (12.56,0.568) circle (2.2pt);
-  \node[above right, font=\scriptsize, text=twViolet] at (6.88,1.06) {$q = 0.10$ ($J_{\min}=342$)};
-  \node[above, font=\scriptsize, text=twViolet] at (12.56,0.64) {Optimum $J_* = 628$};
+  % q = 0.05 (twViolet)
+  \draw[twViolet, line width=1.2pt]
+    (0.400,3.515) -- (2.000,2.448) -- (4.000,1.656) -- (6.000,1.150) -- (6.840,0.996) -- (9.200,0.705) -- (11.200,0.589) -- (12.600,0.568) -- (14.000,0.589);
+  \fill[twViolet] (6.840,0.996) circle (2.2pt);
+  \fill[twViolet] (12.600,0.568) circle (2.2pt);
+  \node[above right, font=\scriptsize, text=twViolet] at (6.92,1.06) {$q = 0.05$ ($J_{\min}=342$)};
+  \node[above, font=\scriptsize, text=twViolet] at (12.40,0.62) {Optimum $J_* = 630$};
+
+  % q = 0.06 (twZinc, fails)
+  \draw[twZinc, line width=1.1pt, densely dashed]
+    (0.400,3.554) -- (2.000,2.646) -- (4.000,2.052) -- (6.400,1.707) -- (8.760,1.612) -- (11.200,1.698) -- (14.000,1.974);
+  \fill[twZinc] (8.760,1.612) circle (2.0pt);
+  \node[above, font=\scriptsize, text=twZinc] at (9.65,1.76) {$q = 0.06$ (fails: min $-95.5$ at $J_*=438$)};
+
+  % q = 0.10 (twPink, fails globally)
+  \draw[twPink, line width=1.15pt]
+    (0.400,3.665) -- (1.600,3.263) -- (3.160,3.134) -- (4.800,3.233) -- (6.800,3.562);
+  \fill[twPink] (3.160,3.134) circle (2.2pt);
+  \node[right, font=\scriptsize, text=twPink] at (3.35,3.02) {$q = 0.10$ (fails globally: min $-34.7$ at $J_*=158$)};
 
   \node[font=\scriptsize, text=twZincInk] at (7.0,-0.55) {Cusp rank $J = 2m$};
-  \node[font=\scriptsize, text=twZincInk, rotate=90] at (-0.82,2.0) {$\log_{10}\!\bigl(\Delta\Lambda_{\mathrm{BP}} / M_{\mathrm{Pl}}^4\bigr)$};
+  \node[font=\scriptsize, text=twZincInk, rotate=90] at (-0.82,2.0) {$\log_{10}\!\bigl(\Delta\Lambda_{\mathrm{distinct}} / M_{\mathrm{Pl}}^4\bigr)$};
 \end{tikzpicture}
-\caption{Bousso-Polchinski mean energy-density spacing $\log_{10}(\Delta\Lambda_{\mathrm{BP}} / M_{\mathrm{Pl}}^4)$ versus cusp rank $J = 2m$ for uniform flux quanta $q \in \{0.03, 0.05, 0.10\}$ at Planck radius $R = 1$. Reaching $10^{-120}$ spacing requires $J_{\min} = 108$, $144$, and $342$ cusps respectively, while the $q = 0.10$ curve attains its exact minimum at $J_* = 2\lfloor \pi / q^2 \rfloor = 628$ ($\log_{10}\Delta\Lambda = -137.29$).}
+\caption{Orthant-corrected Bousso-Polchinski distinct energy-density spacing $\log_{10}(\Delta\Lambda_{\mathrm{distinct}} / M_{\mathrm{Pl}}^4)$ versus cusp rank $J = 2m$ at Planck radius $R = 1$. Clearing $10^{-120}$ requires geometric-mean flux quantum $q < q_{\mathrm{crit}} = 0.0535$: $q \in \{0.03, 0.04, 0.05\}$ clear at $J_{\min} = 164, 222, 342$, whereas $q = 0.06$ and $q = 0.10$ turn upward above $10^{-120}$ (global minima at $J_* = 438$ and $158$).}
 \label{fig:bp-landscape}
 \end{figure}
 
 \begin{table}[t]
 \centering
-\caption{Bousso-Polchinski cusp-rank thresholds (Panel A) and direct exact lattice-point enumeration in thin shells with incommensurate flux quanta (Panel B).}
+\caption{Orthant-corrected Bousso-Polchinski cusp-rank thresholds with realized Ratcliffe-Tschantz cell counts ($\lceil J/6 \rceil$) and trivial ideal-vertex lower bounds ($\lceil J/24 \rceil$) (Panel A), plus direct exact distinct-orthant lattice counts in thin shells with incommensurate $q_i$ (Panel B).}
 \label{tab:bp-table}
-\small
-\begin{tabular}{rrrrrr}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{rrrrrrr}
 \toprule
-\multicolumn{6}{l}{\textbf{Panel A: Mean Spacing $\log_{10}\Delta\Lambda_{\mathrm{BP}}(J, 1, q)$ and Minimal $24$-Cell Count}} \\
+\multicolumn{7}{l}{\textbf{Panel A: Distinct Orthant Spacing $\log_{10}\Delta\Lambda_{\mathrm{distinct}}(J, 1, q)$ and $24$-Cell Counts ($q_{\mathrm{crit}} = 0.0535$)}} \\
 \midrule
-Flux quantum $q$ & Cusp rank $J$ & $\log_{10}\Vol(B_J(1))$ & $\log_{10}\Delta\Lambda_{\mathrm{BP}}$ & Meets $10^{-120}$ & Min $N_{\mathrm{cell}} = \lceil J/24 \rceil$ \\
+Geom. mean $q$ & Cusp rank $J$ & $\log_{10}\Vol(B_J(1))$ & $\log_{10}\Delta\Lambda_{\mathrm{distinct}}$ & Clears $10^{-120}$ & RT cells $\lceil J/6 \rceil$ & Vertex LB $\lceil J/24 \rceil$ \\
 \midrule
-$0.03$ & $108$ & $-44.52$  & $-121.69$ & Yes & $5$  \\
-$0.05$ & $100$ & $-39.63$  & $-92.18$  & No  & $5$  \\
-$0.05$ & $144$ & $-67.99$  & $-121.21$ & Yes & $6$  \\
-$0.10$ & $100$ & $-39.63$  & $-62.07$  & No  & $5$  \\
-$0.10$ & $342$ & $-224.08$ & $-120.15$ & Yes & $15$ \\
-$0.10$ & $628$ & $-493.21$ & $-137.29$ & Yes & $27$ \\
+$0.02$ & $124$ & $-54.67$  & $-120.46$ & Yes & $21$  & $6$  \\
+$0.03$ & $164$ & $-81.91$  & $-120.39$ & Yes & $28$  & $7$  \\
+$0.04$ & $222$ & $-125.06$ & $-120.50$ & Yes & $37$  & $10$ \\
+$0.05$ & $144$ & $-67.99$  & $-77.87$  & No  & $24$  & $6$  \\
+$0.05$ & $342$ & $-224.08$ & $-120.15$ & Yes & $57$  & $15$ \\
+$0.05$ & $630$ & $-495.21$ & $-137.29$ & Yes & $105$ & $27$ \\
+$0.06$ & $438$ & $-310.14$ & $-95.52$  & No  & $73$  & $19$ \\
+$0.10$ & $158$ & $-77.68$  & $-34.66$  & No  & $27$  & $7$  \\
 \midrule
-\multicolumn{6}{l}{\textbf{Panel B: Direct Exact Lattice-Shell Enumeration (Incommensurate $q_i$)}} \\
+\multicolumn{7}{l}{\textbf{Panel B: Direct Exact Distinct-Orthant Shell Enumeration (Incommensurate $q_i$)}} \\
 \midrule
-Dimension $J$ & Radius $R$ & Window $\Delta\Lambda$ & Actual points & Asymptotic expectation & Ratio actual / asymp. \\
+Dim. $J$ & Radius $R$ & Window $\Delta\Lambda$ & Interior ($n_i \ge 1$) & Asymptotic $2^{-J}\Vol/\!\prod q_i$ & Nonneg ($n_i \ge 0$) & Bracket check \\
 \midrule
-$4$ & $2.0$ & $0.40$ & $678$     & $819.96$   & $0.8269$ \\
-$6$ & $2.2$ & $0.50$ & $7{,}694$ & $7{,}712.12$ & $0.9977$ \\
+$4$ & $3.5$ & $0.30$ & $880$     & $1{,}065.11$ & $1{,}216$  & $0.826 < 1 < 1.142$ \\
+$6$ & $3.6$ & $0.30$ & $5{,}526$ & $9{,}260.70$ & $14{,}450$ & $0.597 < 1 < 1.560$ \\
 \bottomrule
 \end{tabular}
 \end{table}

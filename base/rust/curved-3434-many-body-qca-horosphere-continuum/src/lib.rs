@@ -116,6 +116,9 @@ mod tests {
         assert!(a.max_unitarity_err < 1e-14);
         assert!(a.max_gauss_comm_err_singlet < 1e-14);
         assert!(a.max_gauss_comm_err_nonsinglet < 1e-14);
+        assert!(a.max_multi_step_unitarity_err < 1e-13);
+        assert!(a.max_multi_step_gauss_singlet_err < 1e-14);
+        assert!(a.max_multi_step_gauss_nonsinglet_err < 1e-13);
         assert!(a.max_multi_step_gauss_err < 1e-13);
     }
 
@@ -216,18 +219,18 @@ mod tests {
         for row in &ads.bf_stability_scan {
             if row.above_bf_bound {
                 assert!(
-                    row.min_eigenvalue_coarse_17 > 0.0 && row.min_eigenvalue_refined_80 > 0.0,
+                    row.min_eigenvalue_coarse_17 > 0.0 && row.min_eigenvalue_refined_260 > 0.0,
                     "expected positive spectrum above BF at m^2={}, got coarse={} refined={}",
                     row.mass_sq_l2,
                     row.min_eigenvalue_coarse_17,
-                    row.min_eigenvalue_refined_80
+                    row.min_eigenvalue_refined_260
                 );
             } else {
                 assert!(
-                    row.min_eigenvalue_refined_80 < 0.0,
+                    row.min_eigenvalue_refined_260 < 0.0,
                     "expected tachyonic mode below BF at m^2={}, got {}",
                     row.mass_sq_l2,
-                    row.min_eigenvalue_refined_80
+                    row.min_eigenvalue_refined_260
                 );
             }
         }

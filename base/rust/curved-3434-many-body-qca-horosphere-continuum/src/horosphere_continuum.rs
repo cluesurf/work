@@ -429,7 +429,7 @@ pub struct BfStabilityRow {
     pub mass_sq_l2: f64,
     pub above_bf_bound: bool,
     pub min_eigenvalue_coarse_17: f64,
-    pub min_eigenvalue_refined_80: f64,
+    pub min_eigenvalue_refined_260: f64,
     pub radial_bottom_exact_shift: f64,
 }
 
@@ -487,7 +487,7 @@ pub fn run_ads_propagator_audit() -> AdsHorospherePropagatorAudit {
             mass_sq_l2: m2,
             above_bf_bound: m2 >= -2.25,
             min_eigenvalue_coarse_17: ec,
-            min_eigenvalue_refined_80: er,
+            min_eigenvalue_refined_260: er,
             radial_bottom_exact_shift: 2.25 + m2,
         });
     }

@@ -41,28 +41,31 @@ Lifting the continuous single-step spectral enclosures~\eqref{eq:d4-bz}--\eqref{
 \end{theorem}
 
 \begin{proof}
-Because $\kappa(D_4) = 8/5$ and $\kappa(\mathbb{Z}^4) = 8$, direct rational algebra gives $\kappa(\mathbb{Z}^4)/\kappa(D_4) = 5$ and $\kappa(\mathbb{Z}^4)/\kappa(D_4)^2 = 8 / (64/25) = 25/8 > 3$, yielding~\eqref{eq:compounding} by induction. Similarly, $(1/(8/5 - 1)) / (1/(8 - 1)) = (5/3)/(1/7) = 35/3$, and $(\exp(-\tfrac{10}{3}A)/\exp(-2A))^k = \exp(-\tfrac{4}{3}kA) < 1$ for $k \ge 1, A > 0$. For~\eqref{eq:polymer-contract}, the base case $k = 0$ is immediate, and if $E_k \le \rho^k E_0 + \frac{1-\rho^k}{1-\rho}\delta_{\mathrm{RG}}$ then multiplying by $\rho \ge 0$ and adding $\delta_{\mathrm{RG}}$ reproduces $\rho^{k+1} E_0 + \frac{1-\rho^{k+1}}{1-\rho}\delta_{\mathrm{RG}} \le \rho^{k+1} E_0 + \frac{\delta_{\mathrm{RG}}}{1-\rho}$ since $\rho^{k+1} \ge 0$.
+In the machine-checked formalization, the continuous spectral bounds $10/3 \le -\Delta_{D_4}(k + s_\alpha) \le 16/3$ on $\mathrm{BZ}_{\mathrm{coarse}}$ and $2 \le -\Delta_{\mathbb{Z}^4}(k + s) \le 16$ on $[-\pi/2,\pi/2]^4$ are invoked directly from the continuous $24$-cell Brillouin-zone coercivity proof, fixing $\kappa(D_4) = 8/5$, $\kappa(\mathbb{Z}^4) = 8$, and $\kappa(\mathbb{Z}^4)/\kappa(D_4) = 5$. Direct rational algebra then gives $\kappa(\mathbb{Z}^4)/\kappa(D_4)^2 = 8 / (64/25) = 25/8 > 3$, yielding~\eqref{eq:compounding} by induction. Similarly, $(1/(8/5 - 1)) / (1/(8 - 1)) = (5/3)/(1/7) = 35/3$, and $(\exp(-\tfrac{10}{3}A)/\exp(-2A))^k = \exp(-\tfrac{4}{3}kA) < 1$ for $k \ge 1, A > 0$. For~\eqref{eq:polymer-contract}, the base case $k = 0$ is immediate, and if $E_k \le \rho^k E_0 + \frac{1-\rho^k}{1-\rho}\delta_{\mathrm{RG}}$ then multiplying by $\rho \ge 0$ and adding $\delta_{\mathrm{RG}}$ reproduces $\rho^{k+1} E_0 + \frac{1-\rho^{k+1}}{1-\rho}\delta_{\mathrm{RG}} \le \rho^{k+1} E_0 + \frac{\delta_{\mathrm{RG}}}{1-\rho}$ since $\rho^{k+1} \ge 0$.
 \end{proof}
 
-Table~\ref{tab:balaban-compounding} displays the exact compounding progression across scales $k = 1, \dots, 10$ together with a concrete benchmark small-field polymer contraction trajectory ($E_0 = 1$, $\delta_{\mathrm{RG}} = 0.01$, $\rho_{D_4} = 0.25$ versus $\rho_{\mathbb{Z}^4} = 0.75$, and $A = 1.5$ so $\exp(-\tfrac{4}{3}A) = e^{-2} \approx 0.1353$ per block). Even after properly matching physical length scales ($L = 2^m$), $D_4$ achieves a $298\times$ cumulative condition-number advantage at $L = 32$ and an $88{,}818\times$ advantage at $L = 1{,}024$, compounding alongside the $1.688\times$ continuum Koteck{\'y}-Preiss strong-coupling radius extension. This explains why $D_4$ substantially simplifies multi-scale ultraviolet renormalization bookkeeping, while reminding us that~\eqref{eq:polymer-contract} remains conditional on maintaining the small-field contraction hypothesis $\rho < 1$ across the intermediate-coupling crossover.
+Table~\ref{tab:balaban-compounding} separates the per-step $k$-fold product of single-step fluctuation condition numbers ($\kappa(D_4)^k$ versus $\kappa(\mathbb{Z}^4)^k$, ratio $5^k$) from the matched-physical-length-scale comparison at $L = 2^m$ ($2m$ Hurwitz $\sqrt{2}$-steps on $D_4$ giving $\kappa(D_4)^{2m}$ versus $m$ dyadic steps on $\mathbb{Z}^4$ giving $\kappa(\mathbb{Z}^4)^m$, ratio $(25/8)^m$), alongside a benchmark small-field polymer contraction trajectory ($E_0 = 1$, $\delta_{\mathrm{RG}} = 0.01$, $\rho_{D_4} = 0.25$ versus $\rho_{\mathbb{Z}^4} = 0.75$, and $A = 1.5$ so $\exp(-\tfrac{4}{3}A) = e^{-2} \approx 0.1353$ per block). Even after properly matching physical length scales ($L = 2^m$), $D_4$ achieves a $298\times$ cumulative condition-number advantage at $L = 32$ and an $88{,}818\times$ advantage at $L = 1{,}024$, compounding alongside the $1.688\times$ continuum Koteck{\'y}-Preiss strong-coupling radius extension. This explains why $D_4$ substantially simplifies multi-scale ultraviolet renormalization bookkeeping, while reminding us that~\eqref{eq:polymer-contract} remains conditional on maintaining the small-field contraction hypothesis $\rho < 1$ across the intermediate-coupling crossover.
 
 \begin{table}[t]
 \centering
-\caption{Multi-step Balaban fluctuation condition-number compounding on $D_4$ versus $\mathbb{Z}^4$ (both per RG step and at matched physical length scale $L = 2^k$), together with benchmark small-field polymer bounds ($E_0 = 1, \delta_{\mathrm{RG}} = 0.01, \rho_{D_4} = 0.25, \rho_{\mathbb{Z}^4} = 0.75$) and cumulative large-field block suppression ratio ($A = 1.5$).}
+\caption{Multi-step Balaban fluctuation condition-number products on $D_4$ versus $\mathbb{Z}^4$: per-step $k$-fold products ($\kappa^k$, ratio $5^k$) separated cleanly from matched physical length scale $L = 2^m$ ($2m$ $D_4$ steps vs $m$ $\mathbb{Z}^4$ steps, ratio $(25/8)^m$), plus benchmark small-field polymer norms ($E_0 = 1, \delta_{\mathrm{RG}} = 0.01, \rho_{D_4} = 0.25, \rho_{\mathbb{Z}^4} = 0.75$) and large-field block suppression ($A = 1.5$).}
 \label{tab:balaban-compounding}
-\small
+\footnotesize
+\setlength{\tabcolsep}{3.6pt}
 \begin{tabular}{rrrrrrrr}
 \toprule
-$k$ & $L = 2^k$ & $\kappa(D_4)^k$ & $\kappa(\mathbb{Z}^4)^k$ & Per-step $5^k$ & Matched $(25/8)^k$ & $E_k(D_4)$ vs $E_k(\mathbb{Z}^4)$ & $\exp(-\tfrac{4}{3}kA)$ \\
+ & \multicolumn{3}{c}{\textbf{Per-step ($k$ steps each)}} & \multicolumn{2}{c}{\textbf{Matched scale ($L = 2^m$)}} & \multicolumn{2}{c}{\textbf{Benchmark bounds ($k$ steps)}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+$k, m$ & $\kappa(D_4)^k$ & $\kappa(\mathbb{Z}^4)^k$ & Ratio $5^k$ & $\kappa(D_4)^{2m}$ & Ratio $(25/8)^m$ & $E_k(D_4)$ vs $E_k(\mathbb{Z}^4)$ & $\exp(-\tfrac{4}{3}kA)$ \\
 \midrule
-$1$  & $2$     & $1.60$   & $8$               & $5$           & $3.125$      & $0.2600$ vs $0.7600$ & $1.353 \times 10^{-1}$ \\
-$2$  & $4$     & $2.56$   & $64$              & $25$          & $9.766$      & $0.0750$ vs $0.5800$ & $1.832 \times 10^{-2}$ \\
-$3$  & $8$     & $4.10$   & $512$             & $125$         & $30.518$     & $0.0288$ vs $0.4450$ & $2.479 \times 10^{-3}$ \\
-$4$  & $16$    & $6.55$   & $4{,}096$         & $625$         & $95.367$     & $0.0172$ vs $0.3438$ & $3.355 \times 10^{-4}$ \\
-$5$  & $32$    & $10.49$  & $32{,}768$        & $3{,}125$     & $298.023$    & $0.0143$ vs $0.2678$ & $4.540 \times 10^{-5}$ \\
-$6$  & $64$    & $16.78$  & $262{,}144$       & $15{,}625$    & $931.323$    & $0.0136$ vs $0.2109$ & $6.144 \times 10^{-6}$ \\
-$8$  & $256$   & $42.95$  & $16{,}777{,}216$  & $390{,}625$   & $9{,}094.95$ & $0.0133$ vs $0.1361$ & $1.125 \times 10^{-7}$ \\
-$10$ & $1{,}024$ & $109.95$ & $1{,}073{,}741{,}824$ & $9{,}765{,}625$ & $88{,}817.84$ & $0.0133$ vs $0.0941$ & $2.061 \times 10^{-9}$ \\
+$1$  & $1.60$   & $8$                  & $5$           & $2.56$     & $3.125$      & $0.2600$ vs $0.7600$ & $1.353 \times 10^{-1}$ \\
+$2$  & $2.56$   & $64$                 & $25$          & $6.55$     & $9.766$      & $0.0750$ vs $0.5800$ & $1.832 \times 10^{-2}$ \\
+$3$  & $4.10$   & $512$                & $125$         & $16.78$    & $30.518$     & $0.0288$ vs $0.4450$ & $2.479 \times 10^{-3}$ \\
+$4$  & $6.55$   & $4{,}096$            & $625$         & $42.95$    & $95.367$     & $0.0172$ vs $0.3438$ & $3.355 \times 10^{-4}$ \\
+$5$  & $10.49$  & $32{,}768$           & $3{,}125$     & $109.95$   & $298.023$    & $0.0143$ vs $0.2678$ & $4.540 \times 10^{-5}$ \\
+$6$  & $16.78$  & $262{,}144$          & $15{,}625$    & $281.47$   & $931.323$    & $0.0136$ vs $0.2109$ & $6.144 \times 10^{-6}$ \\
+$8$  & $42.95$  & $16{,}777{,}216$     & $390{,}625$   & $1{,}844.7$ & $9{,}094.95$ & $0.0133$ vs $0.1361$ & $1.125 \times 10^{-7}$ \\
+$10$ & $109.95$ & $1{,}073{,}741{,}824$ & $9{,}765{,}625$ & $12{,}089$ & $88{,}817.84$ & $0.0133$ vs $0.0941$ & $2.061 \times 10^{-9}$ \\
 \bottomrule
 \end{tabular}
 \end{table}

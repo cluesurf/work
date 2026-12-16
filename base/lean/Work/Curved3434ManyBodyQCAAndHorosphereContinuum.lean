@@ -741,6 +741,30 @@ noncomputable def twoChannelGap (Δ K : ℝ) : ℝ :=
 noncomputable def twoChannelGroundEnergy (eBare Δ K : ℝ) : ℝ :=
   eBare + (Δ - Real.sqrt (Δ ^ 2 + 4 * K ^ 2)) / 2
 
+/-- Exact DAG `2 × 2` transfer matrix `M_flat = [[2, 1], [1, 1]]` counting directed unit-flux
+    `0 → L` paths `(s_k, r_k)` reaching spine vertex `k` and rail vertex `w_k` on `FlatStrip(L)`:
+    `r_{k+1} = s_k + r_k`, `s_{k+1} = s_k + r_{k+1} = 2 s_k + r_k`. -/
+def flatTransferMat : Matrix (Fin 2) (Fin 2) ℤ := !![2, 1; 1, 1]
+
+/-- Exact DAG `2 × 2` transfer matrix `M_curv = [[3, 1], [2, 1]]` counting directed unit-flux
+    `0 → L` paths `(s_k, w_k)` reaching spine vertex `k` and arc vertex `u_{2k-1}` on `CurvedFan(L)`:
+    `w_{k+1} = 2 s_k + w_k`, `s_{k+1} = s_k + w_{k+1} = 3 s_k + w_k`. -/
+def curvedTransferMat : Matrix (Fin 2) (Fin 2) ℤ := !![3, 1; 2, 1]
+
+/-- Exact DAG path-count transfer state `(s_k, r_k)` on `FlatStrip(k)` starting from `(1, 1)`. -/
+def flatTransferState : ℕ → ℕ × ℕ
+  | 0 => (1, 1)
+  | n + 1 =>
+      let p := flatTransferState n
+      (2 * p.1 + p.2, p.1 + p.2)
+
+/-- Exact DAG path-count transfer state `(s_k, w_k)` on `CurvedFan(k)` starting from `(1, 0)`. -/
+def curvedTransferState : ℕ → ℕ × ℕ
+  | 0 => (1, 0)
+  | n + 1 =>
+      let p := curvedTransferState n
+      (3 * p.1 + p.2, 2 * p.1 + p.2)
+
 /-- Exact pure-gauge connected flux-tube sector dimension recurrence on `FlatStrip(L)`:
     `a_flat(0) = 1, a_flat(1) = 3, a_flat(L + 2) = 3 a_flat(L + 1) - a_flat(L)` (`3, 8, 21, 55`). -/
 def flatStripSectorDim : ℕ → ℕ
@@ -754,6 +778,48 @@ def curvedFanSectorDim : ℕ → ℕ
   | 0 => 1
   | 1 => 3
   | n + 2 => 4 * curvedFanSectorDim (n + 1) - curvedFanSectorDim n
+
+private theorem flatTransferMat_cayley_hamilton :
+    flatTransferMat ^ 2 - (3 : ℤ) • flatTransferMat + 1 = 0 := by
+  ext i j; fin_cases i <;> fin_cases j <;> decide
+
+private theorem curvedTransferMat_cayley_hamilton :
+    curvedTransferMat ^ 2 - (4 : ℤ) • curvedTransferMat + 1 = 0 := by
+  ext i j; fin_cases i <;> fin_cases j <;> decide
+
+private theorem flatTransferState_recurrence (n : ℕ) :
+    (flatTransferState (n + 2)).1 + (flatTransferState n).1 =
+    3 * (flatTransferState (n + 1)).1 := by
+  simp only [flatTransferState]; omega
+
+private theorem curvedTransferState_recurrence (n : ℕ) :
+    (curvedTransferState (n + 2)).1 + (curvedTransferState n).1 =
+    4 * (curvedTransferState (n + 1)).1 := by
+  simp only [curvedTransferState]; omega
+
+private theorem flatTransferState_eq_flatStripSectorDim : ∀ n : ℕ,
+    (flatTransferState n).1 = flatStripSectorDim n
+  | 0 => rfl
+  | 1 => rfl
+  | k + 2 => by
+      have h0 := flatTransferState_eq_flatStripSectorDim k
+      have h1 := flatTransferState_eq_flatStripSectorDim (k + 1)
+      have hrec := flatTransferState_recurrence k
+      have hdef : flatStripSectorDim (k + 2) =
+          3 * flatStripSectorDim (k + 1) - flatStripSectorDim k := rfl
+      omega
+
+private theorem curvedTransferState_eq_curvedFanSectorDim : ∀ n : ℕ,
+    (curvedTransferState n).1 = curvedFanSectorDim n
+  | 0 => rfl
+  | 1 => rfl
+  | k + 2 => by
+      have h0 := curvedTransferState_eq_curvedFanSectorDim k
+      have h1 := curvedTransferState_eq_curvedFanSectorDim (k + 1)
+      have hrec := curvedTransferState_recurrence k
+      have hdef : curvedFanSectorDim (k + 2) =
+          4 * curvedFanSectorDim (k + 1) - curvedFanSectorDim k := rfl
+      omega
 
 private theorem flatStripSectorDim_mono_step : ∀ n : ℕ,
     flatStripSectorDim n ≤ flatStripSectorDim (n + 1)
@@ -817,8 +883,10 @@ private theorem flatStrip_lt_curvedFan_aux : ∀ n : ℕ,
         energy `E_0(E_bare, Δ, K)` in the transverse detuning `Δ > 0` for every plaquette coupling
         `K > 0` (hyperbolic stretching strictly increases both transverse mass gap and effective
         two-channel string energy!), and
-    (4) exact pure-gauge sector-dimension recurrences (`3, 8, 21, 55` on `FlatStrip` vs `3, 11, 41, 153`
-        on `CurvedFan`, with `flatStripSectorDim L < curvedFanSectorDim L` for all `L ≥ 2`) linked
+    (4) exact DAG `2 × 2` transfer-matrix Cayley-Hamilton identities
+        (`M_flat² - 3 M_flat + I = 0`, `M_curv² - 4 M_curv + I = 0`) deriving the pure-gauge
+        sector-dimension recurrences (`3, 8, 21, 55` on `FlatStrip` vs `3, 11, 41, 153` on
+        `CurvedFan`, with `flatStripSectorDim L < curvedFanSectorDim L` for all `L ≥ 2`), linked
         to `Work.Base.Coxeter3434.shellFloor_gt_pow4` (`D^4 < 18^D`). -/
 theorem thm_cmhc_curved_vs_flat_string_tension_and_transverse_gap :
     (flatOuterLength 1 = 3 ∧ curvedOuterLength 1 = 3 ∧
@@ -828,7 +896,11 @@ theorem thm_cmhc_curved_vs_flat_string_tension_and_transverse_gap :
     (∀ eBare Δ1 Δ2 K : ℝ, 0 < Δ1 → Δ1 < Δ2 → 0 < K →
       twoChannelGap Δ1 K < twoChannelGap Δ2 K ∧
       twoChannelGroundEnergy eBare Δ1 K < twoChannelGroundEnergy eBare Δ2 K) ∧
-    (flatStripSectorDim 1 = 3 ∧ flatStripSectorDim 2 = 8 ∧
+    (flatTransferMat ^ 2 - (3 : ℤ) • flatTransferMat + 1 = 0 ∧
+     curvedTransferMat ^ 2 - (4 : ℤ) • curvedTransferMat + 1 = 0 ∧
+     (∀ L : ℕ, (flatTransferState L).1 = flatStripSectorDim L) ∧
+     (∀ L : ℕ, (curvedTransferState L).1 = curvedFanSectorDim L) ∧
+     flatStripSectorDim 1 = 3 ∧ flatStripSectorDim 2 = 8 ∧
      flatStripSectorDim 3 = 21 ∧ flatStripSectorDim 4 = 55 ∧
      curvedFanSectorDim 1 = 3 ∧ curvedFanSectorDim 2 = 11 ∧
      curvedFanSectorDim 3 = 41 ∧ curvedFanSectorDim 4 = 153 ∧
@@ -867,7 +939,9 @@ theorem thm_cmhc_curved_vs_flat_string_tension_and_transverse_gap :
     have hrat2 : (r2 - Δ2) * (r2 + Δ2) = 4 * K ^ 2 := by nlinarith [hr2_sq]
     have hdiff_lt : r2 - Δ2 < r1 - Δ1 := by nlinarith [hsum1, hsum2, hsum_lt, hrat1, hrat2]
     linarith
-  · refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
+  · refine ⟨flatTransferMat_cayley_hamilton, curvedTransferMat_cayley_hamilton,
+      flatTransferState_eq_flatStripSectorDim, curvedTransferState_eq_curvedFanSectorDim,
+      by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
       fun L hL => (flatStrip_lt_curvedFan_aux L).2.1 hL, shellFloor_gt_pow4⟩
 
 /-! ## Section 4: Exact Nested-Horosphere `D_3` Continuum Limit (`a_D = a_0 λ^{-D}`) & Norm-Resolvent Bounds -/
@@ -1627,15 +1701,14 @@ private theorem pow_ten_lt_pow_two (k : ℕ) (hk : k ≠ 0) :
   exact hmul
 
 /-- **Headline Theorem 6 (`thm_cmhc_scope_boundaries_and_finite_cluster_obstructions`):**
-    Certifies four explicit, quantitative scope boundaries separating what is proven from what
+    Certifies three explicit, quantitative scope boundaries separating what is proven from what
     remains open:
     (1) Exact finite-cluster Hilbert dimensions (`2^10 = 1,024`, `2^15 = 32,768`, `5^6 = 15,625`)
         versus the thermodynamic 4D `16^4 = 65,536`-vertex exponential wall `10^19660 < 2^65536`;
     (2) Exact string-breaking length ceiling `L_c = 2 m / σ_0`: for every `m > 0, σ_0 > 0`,
         `L > 2 m / σ_0 ↔ σ_0 L > 2 m` (beyond `L_c`, dynamical pair creation breaks the string);
     (3) Exact Breitenlohner-Freedman instability obstruction: for every `m² L² < -9 / 4`, no real
-        scaling dimension `Δ ∈ ℝ` satisfies `Δ (Δ - 3) = m² L²`;
-    (4) Exact positive-curvature vs negative-curvature separation witness (`18 > 1`). -/
+        scaling dimension `Δ ∈ ℝ` satisfies `Δ (Δ - 3) = m² L²`. -/
 theorem thm_cmhc_scope_boundaries_and_finite_cluster_obstructions :
     (2 ^ (4 + 6) = 1024 ∧ 2 ^ (6 + 9) = 32768 ∧ 5 ^ 6 = 15625 ∧ 16 ^ 4 = 65536 ∧
      10 ^ 19660 < 2 ^ 65536) ∧

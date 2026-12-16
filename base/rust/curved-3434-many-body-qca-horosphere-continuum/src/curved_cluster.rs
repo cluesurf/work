@@ -241,6 +241,9 @@ pub struct AbelianCurvedClusterAudit {
     pub max_unitarity_err: f64,
     pub max_gauss_comm_err_singlet: f64,
     pub max_gauss_comm_err_nonsinglet: f64,
+    pub max_multi_step_unitarity_err: f64,
+    pub max_multi_step_gauss_singlet_err: f64,
+    pub max_multi_step_gauss_nonsinglet_err: f64,
     pub max_multi_step_gauss_err: f64,
 }
 
@@ -330,6 +333,9 @@ pub fn run_abelian_cluster_a_audit() -> AbelianCurvedClusterAudit {
     let mut max_unitarity_err = 0.0f64;
     let mut max_gauss_comm_err_singlet = 0.0f64;
     let mut max_gauss_comm_err_nonsinglet = 0.0f64;
+    let mut max_multi_step_unitarity_err = 0.0f64;
+    let mut max_multi_step_gauss_singlet_err = 0.0f64;
+    let mut max_multi_step_gauss_nonsinglet_err = 0.0f64;
     let mut max_multi_step_gauss_err = 0.0f64;
 
     for (tag, psi0) in &test_vectors {
@@ -365,11 +371,18 @@ pub fn run_abelian_cluster_a_audit() -> AbelianCurvedClusterAudit {
             }
         }
 
-        // 3. Multi-step (12 QCA ticks) Gauss commutation check
+        // 3. Multi-step (12 QCA ticks) unitarity ||(U^12)† U^12 ψ - ψ|| and Gauss commutation
         let mut u12_psi = psi0.clone();
         for _ in 0..12 {
             cx.apply_qca_step(&mut u12_psi, dt, g_sq, mass, hopping_j, plaq_k);
         }
+        let mut u12_back = u12_psi.clone();
+        for _ in 0..12 {
+            cx.apply_qca_step_dagger(&mut u12_back, dt, g_sq, mass, hopping_j, plaq_k);
+        }
+        let u12_diff: Vec<Complex64> = u12_back.iter().zip(psi0.iter()).map(|(a, b)| a - b).collect();
+        max_multi_step_unitarity_err = max_multi_step_unitarity_err.max(vec_norm(&u12_diff));
+
         for v in 0..cx.num_vertices {
             let mut g_psi: Vec<Complex64> = psi0
                 .iter()
@@ -385,7 +398,13 @@ pub fn run_abelian_cluster_a_audit() -> AbelianCurvedClusterAudit {
                 .zip(charges_table.iter())
                 .map(|((&ga, &ua), ch)| ga - ua * (ch[v] as f64))
                 .collect();
-            max_multi_step_gauss_err = max_multi_step_gauss_err.max(vec_norm(&comm));
+            let err = vec_norm(&comm);
+            if *tag == "singlet" {
+                max_multi_step_gauss_singlet_err = max_multi_step_gauss_singlet_err.max(err);
+            } else {
+                max_multi_step_gauss_nonsinglet_err = max_multi_step_gauss_nonsinglet_err.max(err);
+            }
+            max_multi_step_gauss_err = max_multi_step_gauss_err.max(err);
         }
     }
 
@@ -402,6 +421,9 @@ pub fn run_abelian_cluster_a_audit() -> AbelianCurvedClusterAudit {
         max_unitarity_err,
         max_gauss_comm_err_singlet,
         max_gauss_comm_err_nonsinglet,
+        max_multi_step_unitarity_err,
+        max_multi_step_gauss_singlet_err,
+        max_multi_step_gauss_nonsinglet_err,
         max_multi_step_gauss_err,
     }
 }
@@ -623,16 +645,16 @@ fn apply_3link_unitary(
     let p0 = pow5[edges[0]];
     let p1 = pow5[edges[1]];
     let p2 = pow5[edges[2]];
-    for (idx, &amp) in psi.iter().enumerate() {
-        if amp.norm_sqr() < 1e-32 {
-            continue;
-        }
-        let d0 = (idx / p0) % 5;
-        let d1 = (idx / p1) % 5;
-        let d2 = (idx / p2) % 5;
-        let base = idx - d0 * p0 - d1 * p1 - d2 * p2;
-        let loc = d0 * 25 + d1 * 5 + d2;
-        if adjoint {
+    if adjoint {
+        for (idx, &amp) in psi.iter().enumerate() {
+            if amp.norm_sqr() < 1e-32 {
+                continue;
+            }
+            let d0 = (idx / p0) % 5;
+            let d1 = (idx / p1) % 5;
+            let d2 = (idx / p2) % 5;
+            let base = idx - d0 * p0 - d1 * p1 - d2 * p2;
+            let loc = d0 * 25 + d1 * 5 + d2;
             // (U†)_{c, r} = U_{r, c}^*
             for &(loc_c, val) in &u_rows_125[loc] {
                 let c0 = loc_c / 25;
@@ -641,14 +663,8 @@ fn apply_3link_unitary(
                 let target = base + c0 * p0 + c1 * p1 + c2 * p2;
                 out[target] += val.conj() * amp;
             }
-        } else {
-            // For row r, out[r] += sum_c U_{r, c} psi[c].
-            // Wait: iterating idx = r would require psi[c]; let's just do scatter from col?
-            // Easier: iterate over all 125 fibers (only 125 fibers of size 125!).
-            let _ = (base, loc);
         }
-    }
-    if !adjoint {
+    } else {
         // Fiber loop: 125 outer configurations × 125 local states = 15,625 exact!
         let mut other_edges = Vec::with_capacity(3);
         for e in 0..6 {
@@ -685,7 +701,7 @@ fn apply_3link_unitary(
     out
 }
 
-/// Applies non-Abelian Gauss generator `G_v^a = sum_{out} L_e^a - sum_{in} R_e^a` to a `5^6` vector.
+/// Applies non-Abelian Gauss generator `G_v^a = sum_{out} L_e^a + sum_{in} R_e^a` to a `5^6` vector.
 ///
 /// Sign check: for `U_{e}` transforming as `[L_e^a, U_e] = -T^a U_e` and `[R_e^a, U_e] = U_e T^a`,
 /// at a vertex `v` where `e_in` enters (`U_{e_in}` on the left) and `e_out` leaves (`U_{e_out}` on the right),
