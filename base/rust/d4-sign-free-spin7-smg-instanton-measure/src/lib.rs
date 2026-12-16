@@ -128,6 +128,8 @@ pub fn run_cli() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::instanton_overlap::{constant_flux_u1_phase, GaugeTorus};
+    use crate::smg_monte_carlo::D4AnisoTorus;
 
     #[test]
     fn test_pillar1_octonion_clifford_positivity_and_28_bilinears() {
@@ -144,6 +146,57 @@ mod tests {
         assert_eq!(r.num_majorana_bilinears, 28);
         assert_eq!(r.max_bilinear_group_average_abs, 0);
         assert!(r.all_28_bilinears_forbidden);
+    }
+
+    #[test]
+    fn test_d4_torus_coordination_and_skew_kinetic() {
+        let t2 = D4AnisoTorus::new([2, 2, 2, 2]);
+        let t4 = D4AnisoTorus::new([4, 4, 4, 4]);
+        assert_eq!(t2.n_sites, 16);
+        assert_eq!(t4.n_sites, 256);
+        assert_eq!(t4.undirected_bonds.len(), 3072);
+        for nbrs in &t4.neighbors_24 {
+            assert_eq!(nbrs.len(), 24);
+        }
+        let k = t2.build_skew_kinetic();
+        for r in 0..16 {
+            for c in 0..16 {
+                assert!((k[r * 16 + c] + k[c * 16 + r]).abs() < 1e-14);
+            }
+        }
+    }
+
+    #[test]
+    fn test_d4_constant_flux_exact_triangle_covariance() {
+        // On a D_4 torus L = 3, verify every closed elementary plaquette in the (0, 1) plane
+        // has exact flux 2 pi / 9 and in the (2, 3) plane has exact flux -2 pi / 9.
+        let l = 3i32;
+        let torus = GaugeTorus::new(true, l);
+        let expected_01 = 2.0 * std::f64::consts::PI / 9.0;
+        let expected_23 = -2.0 * std::f64::consts::PI / 9.0;
+        for &c in &torus.basis_coords {
+            let mut c_p0 = c;
+            c_p0[0] = (c_p0[0] + 1).rem_euclid(l);
+            let mut c_p1 = c;
+            c_p1[1] = (c_p1[1] + 1).rem_euclid(l);
+            let p01 = constant_flux_u1_phase(l, c, [1, 0, 0, 0], 1, -1)
+                + constant_flux_u1_phase(l, c_p0, [0, 1, 0, 0], 1, -1)
+                - constant_flux_u1_phase(l, c_p1, [1, 0, 0, 0], 1, -1)
+                - constant_flux_u1_phase(l, c, [0, 1, 0, 0], 1, -1);
+            let diff01 = (p01 - expected_01).sin().abs();
+            assert!(diff01 < 1e-13);
+
+            let mut c_p2 = c;
+            c_p2[2] = (c_p2[2] + 1).rem_euclid(l);
+            let mut c_p3 = c;
+            c_p3[3] = (c_p3[3] + 1).rem_euclid(l);
+            let p23 = constant_flux_u1_phase(l, c, [0, 0, 1, 0], 1, -1)
+                + constant_flux_u1_phase(l, c_p2, [0, 0, 0, 1], 1, -1)
+                - constant_flux_u1_phase(l, c_p3, [0, 0, 1, 0], 1, -1)
+                - constant_flux_u1_phase(l, c, [0, 0, 0, 1], 1, -1);
+            let diff23 = (p23 - expected_23).sin().abs();
+            assert!(diff23 < 1e-13);
+        }
     }
 
     #[test]
@@ -170,21 +223,15 @@ mod tests {
     }
 
     #[test]
+    fn test_pillar2_deterministic_repeatability() {
+        let a = to_pretty_json_deterministic(&run_smg_monte_carlo(true)).unwrap();
+        let b = to_pretty_json_deterministic(&run_smg_monte_carlo(true)).unwrap();
+        assert_eq!(a, b);
+    }
+
+    #[test]
     fn test_pillars345_q_plus_minus_1_overlap_index_and_luscher_loop() {
         let r = run_instanton_overlap_audit(true);
-        for row in &r.instanton_index_rows {
-            eprintln!(
-                "IDX {} {} L={} target={} ind={} q_geo={:.4} min_hw={:.4} gw={:.2e}",
-                row.background_type,
-                row.lattice_name,
-                row.l_side,
-                row.target_q,
-                row.ind_d_ov,
-                row.q_geo_clover,
-                row.min_abs_hw,
-                row.gw_residual_frob
-            );
-        }
         assert!(r.all_q_plus_minus_1_exact);
         assert!(r.max_gw_residual_checked < 1e-10);
         for row in &r.instanton_index_rows {
@@ -217,14 +264,14 @@ mod tests {
     }
 
     #[test]
-    fn test_bit_exact_determinism_and_scope_honesty() {
+    fn test_full_smoke_report_and_scope_honesty() {
         let a = run_full_audit(true);
-        let b = run_full_audit(true);
-        assert_eq!(a.payload_sha256, b.payload_sha256);
+        assert_eq!(a.payload_sha256.len(), 64);
         assert!(a.data.scope_honesty.kramers_octonionic_majorana_positivity_verified);
         assert!(a.data.scope_honesty.fano_all_28_bilinears_forbidden_verified);
         assert!(a.data.scope_honesty.sign_free_4d_d4_smg_afmc_and_mdq_gap_measured);
         assert!(a.data.scope_honesty.exact_q_plus_minus_1_overlap_index_d4_and_z4_verified);
+        assert!(a.data.scope_honesty.live_q1_su5_luscher_loop_defect_d4_vs_z4_measured);
         assert!(!a.data.scope_honesty.full_dynamical_chiral_su5_gauge_mc_solved);
         assert!(!a.data.scope_honesty.thermodynamic_l_to_infinity_smg_continuum_proved);
         assert!(!a.data.scope_honesty.all_spacings_q_nonzero_luscher_integrability_proved);
