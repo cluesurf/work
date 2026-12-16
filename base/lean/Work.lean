@@ -17,6 +17,7 @@ public import Work.ChiralSU5D4AuditAndObstructions
 public import Work.ChiralSU5D4DynamicalAudit
 public import Work.Coxeter3434SpectralAnalysis
 public import Work.CoxeterNonRadialMourreAndCKR
+public import Work.Curved3434ManyBodyQCAAndHorosphereContinuum
 public import Work.CurvedD4InducedGravityAndModularSign
 public import Work.CurvedD4InducedGravitySign
 public import Work.Cyclotomic360AndModularFlavor
@@ -31,8 +32,10 @@ public import Work.D4HurwitzSimplicialRefinement
 public import Work.D4LorentzProtectionAndObstructions
 public import Work.D4NonAbelianCSAndChiralPhase
 public import Work.D4QuantumLinkDTheory
+public import Work.D4SignFreeSpin7SMGAndInstantonMeasure
 public import Work.D4UnitaryClocksAndLorentzRG
 public import Work.D4YangMillsCrossoverBridge
+public import Work.D4YangMillsMultiStepBalabanAndFluxLandscape
 public import Work.D4YMMassGapAndCrossoverBridge
 public import Work.GhostFreeDiscreteGravityAndPageCurve
 public import Work.HaldaneGapIntervalClosureAndSDP
@@ -50,3 +53,4 @@ public import Work.SpectralTripleM96AndTriality
 public import Work.Spin10UnificationModularFlavorAndStrongCP
 public import Work.Spin7MirrorDynamicalGapAndD4Continuum
 public import Work.Spin7SMGSchurAndD4ChiralSU5
+public import Work.WarpedHorosphereAndOSLorentzRestoration
