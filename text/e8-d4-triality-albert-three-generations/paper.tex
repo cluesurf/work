@@ -116,7 +116,7 @@
 \thispagestyle{plain}
 
 \begin{abstract}
-Bare $D_4$ triality permutes three inequivalent eight-dimensional representations (one vector and two opposite-chirality spinors) rather than three identical chiral fermion families. We resolve this representation-theoretic chirality obstruction constructively by gluing the $240$-root $E_8$ lattice from $D_4 \oplus D_4$ via diagonal $D_4$ triality cosets and extracting the exact branching under $E_6 \times \SU(3)_F$ down to $\Spin(10) \times \Un(1)_\psi \times \SU(3)_F$. Using doubled integer coordinates with machine-checked proofs and independent numerical verification, we establish four exact algebraic results: first, the disjoint union of $D_4 \oplus 0$, $0 \oplus D_4$, and the three paired dual-coset products produces all $240$ roots of the even unimodular $E_8$ root system, preserved by the order-three diagonal triality automorphism; second, the orthogonal complement of the six-root $\SU(3)_F$ subsystem yields $72$ roots of $E_6$ and three copies of the $27$-dimensional fundamental multiplet, each splitting into $16_L(+1) \oplus 10(-2) \oplus 1(+4)$ with identical positive-chirality $\Spin(10)$ weight sets across all three generations, exact linear and cubic $\Un(1)_\psi$ anomaly cancellation, and an explicit mirror involution pairing $(27, 3)$ with $( \overline{27}, \overline{3} )$ inside the real $248$ adjoint; third, exact Cayley-Dickson octonions satisfy Degen's eight-square identity, alternativity, flexibility, and cyclic real-part associativity; fourth, the $27$-dimensional exceptional Jordan (Albert) algebra $J_3(\mathbb{O})$ satisfies the exact Newton-Freudenthal cubic trace identity, the $45^\circ$ Jordan-Koide cone equivalence, and sharp rank-one and rank-two spectral hierarchy theorems. We conclude with an explicit three-tier scope boundary separating unconditionally proved algebra from mirror-projection physics and open dynamical questions.
+Bare $D_4$ triality permutes three inequivalent eight-dimensional representations (one vector and two opposite-chirality spinors) rather than three identical chiral fermion families. We resolve this representation-theoretic chirality obstruction constructively by gluing the $240$-root $E_8$ lattice from $D_4 \oplus D_4$ via diagonal $D_4$ triality cosets and extracting the exact branching under $E_6 \times \SU(3)_F$ down to $\Spin(10) \times \Un(1)_\psi \times \SU(3)_F$. Using doubled integer coordinates with machine-checked proofs and independent numerical verification, we establish four exact algebraic results. First, the disjoint union of $D_4 \oplus 0$, $0 \oplus D_4$, and the three paired dual-coset products produces all $240$ roots of the even unimodular $E_8$ root system, preserved by the order-three diagonal triality automorphism. Second, the orthogonal complement of the six-root $\SU(3)_F$ subsystem yields $72$ roots of $E_6$ and three copies of the $27$-dimensional fundamental multiplet, each splitting into $16_L(+1) \oplus 10(-2) \oplus 1(+4)$ with identical positive-chirality $\Spin(10)$ weight sets across all three generations, exact linear and cubic $\Un(1)_\psi$ anomaly cancellation, and an explicit mirror involution pairing $(27, 3)$ with $( \overline{27}, \overline{3} )$ inside the real $248$ adjoint. Third, exact Cayley-Dickson octonions satisfy Degen's eight-square identity, alternativity, flexibility, and cyclic real-part associativity. Fourth, the $27$-dimensional exceptional Jordan (Albert) algebra $J_3(\mathbb{O})$ satisfies the exact Newton-Freudenthal cubic trace identity, the $45^\circ$ Jordan-Koide cone equivalence, and sharp rank-one and rank-two spectral hierarchy theorems. We conclude with an explicit three-tier scope boundary separating unconditionally proved algebra from mirror-projection physics and open dynamical questions.
 \end{abstract}
 
 \section{Introduction}
@@ -172,7 +172,7 @@ The glued set $\Phi_{E_8}^{(2)}$ satisfies the following exact properties:
 \begin{enumerate}[leftmargin=1.5em, itemsep=1.5pt, topsep=2pt]
   \item Cardinality and distinctness: all $24 + 24 + 64 + 64 + 64 = 240$ vectors are pairwise distinct.
   \item Uniform norm: every $x \in \Phi_{E_8}^{(2)}$ satisfies $\|x\|^2 = 8$, equivalently $\|r\|^2 = 2$.
-  \item Even unimodular inner products: every pair $x, y \in \Phi_{E_8}^{(2)}$ satisfies $4 \mid (x \cdot y)$ and $-8 \le x \cdot y \le 8$, so $(r, s) \in \{-2, -1, 0, 1, 2\}$.
+  \item Even integral inner products: every pair $x, y \in \Phi_{E_8}^{(2)}$ satisfies $4 \mid (x \cdot y)$ and $-8 \le x \cdot y \le 8$, so $(r, s) \in \{-2, -1, 0, 1, 2\}$.
   \item Diagonal triality invariance: the order-three operator $T \oplus T$ preserves $\Phi_{E_8}^{(2)}$ globally, stabilizes $\Phi_{D_4}^{(2)} \oplus 0$ and $0 \oplus \Phi_{D_4}^{(2)}$, and cycles the three glued $64$-root sectors transitively:
   \[
     8_v \times 8_v \;\xrightarrow{\;T \oplus T\;}\;
@@ -201,22 +201,22 @@ Distinctness follows sector by sector because $0$, $\Phi_{D_4}^{(2)}$, $8_v$, $8
     \node[violet, text width=3.1cm] (d4) {\textbf{$D_4 \oplus D_4$ Triality Glue}\\[2pt] $24 + 24 + 3 \times 64 = 240$\\$T \oplus T$ cycles $8_v, 8_c, 8_s$};
     \node[accent, right=1.0cm of d4, text width=3.4cm] (e8) {\textbf{$E_8 \supset E_6 \times \SU(3)_F$}\\[2pt] $248 = (78,1) \oplus (1,8)$\\$\oplus\, (27, 3) \oplus (\overline{27}, \overline{3})$};
     \node[emerald, right=1.0cm of e8, text width=3.5cm] (gen) {\textbf{Three Identical $16_L$}\\[2pt] $27 = 16_L(+1) \oplus 10(-2) \oplus 1(+4)$\\Same $\{ \pm 1 \}^5_{\mathrm{even}}$ in $g=1,2,3$};
-    \node[pink, below=0.75cm of e8, text width=6.6cm] (mirror) {\textbf{Reality Involution ($x \mapsto -x$)}: Bijects $(27, 3) \leftrightarrow (\overline{27}, \overline{3})$ and flips $16_L(+1) \leftrightarrow \overline{16}_L(-1)$; chiral projection required to isolate $(27, 3)$.};
+    \node[pink, below=0.75cm of e8, text width=6.6cm] (mirror) {\textbf{Reality Involution ($x \mapsto -x$)}: Bijects $(27, 3) \leftrightarrow (\overline{27}, \overline{3})$ and flips $16_L(+1) \leftrightarrow \overline{16}_L(-1)$. Chiral projection is required to isolate $(27, 3)$.};
 
     \draw[arr] (d4) -- (e8);
     \draw[arr] (e8) -- (gen);
     \draw[arr] (e8) -- (mirror);
   \end{tikzpicture}
-  \caption{Algebraic resolution of the bare $D_4$ chirality obstruction. Gluing $D_4 \oplus D_4$ by triality constructs $E_8$; branching under $E_6 \times \SU(3)_F$ yields three identical positive-chirality $16_L$ generations alongside the explicitly paired mirror sector $(\overline{27}, \overline{3})$.}
+  \caption{Algebraic resolution of the bare $D_4$ chirality obstruction. Gluing $D_4 \oplus D_4$ by triality constructs $E_8$, and branching under $E_6 \times \SU(3)_F$ yields three identical positive-chirality $16_L$ generations alongside the explicitly paired mirror sector $(\overline{27}, \overline{3})$.}
   \label{fig:e8-branching}
 \end{figure}
 
-This gluing construction shows that passing from a single $D_4$ to $E_8$ does not discard $D_4$ triality; rather, triality becomes an exact inner symmetry gluing two $D_4$ factors into an eight-dimensional lattice large enough to accommodate a separate flavor factor.
+This gluing construction shows that passing from a single $D_4$ to $E_8$ does not discard $D_4$ triality. Rather, triality becomes an exact inner symmetry gluing two $D_4$ factors into an eight-dimensional lattice large enough to accommodate a separate flavor factor.
 
 \section{Exact \texorpdfstring{$E_8 \supset E_6 \times \SU(3)_F$}{E8 > E6 x SU(3)F} Branching and Three Identical \texorpdfstring{$16_L$}{16L} Generations}
 We now exhibit the explicit $\SU(3)_F$ root subsystem inside $\Phi_{E_8}^{(2)}$ and partition all $240$ roots by their $\SU(3)_F$ Dynkin weights and $\Un(1)_\psi$ charges.
 
-Select the two simple roots $\beta_1 = e_5 - e_6$ and $\beta_2 = e_6 - e_7$, which generate the six-root $A_2 = \SU(3)_F$ subsystem $\{ \pm(e_5 - e_6), \pm(e_6 - e_7), \pm(e_5 - e_7) \}$ sitting entirely inside $0 \oplus \Phi_{D_4}^{(2)}$. For any doubled $E_8$ root $x = (x_0, \dots, x_7) \in \Phi_{E_8}^{(2)}$, define its $\SU(3)_F$ Cartan weight, its orthogonal $\Un(1)_\psi$ charge, and its $\Spin(10)$ weight projection by
+Select the two simple roots $\beta_1 = e_5 - e_6$ and $\beta_2 = e_6 - e_7$, which generate the six-root $A_2 = \SU(3)_F$ subsystem, written in doubled coordinates as $\{ \pm 2(e_5 - e_6), \pm 2(e_6 - e_7), \pm 2(e_5 - e_7) \}$ inside $0 \oplus \Phi_{D_4}^{(2)}$. For any doubled $E_8$ root $x = (x_0, \dots, x_7) \in \Phi_{E_8}^{(2)}$, define its $\SU(3)_F$ Cartan weight, its orthogonal $\Un(1)_\psi$ charge, and its $\Spin(10)$ weight projection by
 \[
   w_{\SU(3)}(x) \;=\; \left(\frac{x_5 - x_6}{2},\; \frac{x_6 - x_7}{2}\right), \qquad
   q_\psi(x) \;=\; -(x_5 + x_6 + x_7), \qquad
@@ -250,7 +250,12 @@ Moreover, the three fundamental $\SU(3)_F$ weight spaces $f_1 = (1,0)$, $f_2 = (
 \end{theorem}
 
 \begin{proof}
-A root $x \in \Phi_{E_8}^{(2)}$ has $w_{\SU(3)}(x) = (0,0)$ if and only if $x_5 = x_6 = x_7$: this holds for $40$ integer roots in $\Spin(10)$ with $x_5 = x_6 = x_7 = 0$ plus $16 + 16 = 32$ half-integer roots with $x_5 = x_6 = x_7 = \pm 1$, giving $72$ roots of $E_6$. The six $\SU(3)_F$ roots carry weights $\pm(2,-1), \pm(-1,2), \pm(1,1)$. For generation $g = 1$ ($w_{\SU(3)} = (1,0)$), the tail $(x_5, x_6, x_7)$ takes exactly three values: $(1,-1,-1)$ gives $q_\psi = +1$ and requires an even number of minus signs among $(x_0, \dots, x_4)$ ($16$ weights of $16_L$); $(2,0,0)$ gives $q_\psi = -2$ and ten $\Spin(10)$ vectors $\pm 2 e_\mu$ ($10$); $(0,-2,-2)$ gives $q_\psi = +4$ and zero $\Spin(10)$ weight ($1$). Generations $g = 2$ and $g = 3$ cyclically permute the tail $(x_5, x_6, x_7)$ through $(-1,1,-1)$ and $(-1,-1,1)$, leaving the entire $16$-element $\Spin(10)$ weight set unchanged. Linear and cubic sums are $16(1) + 10(-2) + 1(4) = 0$ and $16(1) + 10(-8) + 1(64) = 0$. Finally, because $\Phi_{E_8}^{(2)}$ is closed under $x \mapsto -x$, negation flips $w_{\SU(3)}$, $q_\psi$, and the product of the five $\Spin(10)$ coordinates simultaneously.
+A root $x \in \Phi_{E_8}^{(2)}$ has $w_{\SU(3)}(x) = (0,0)$ if and only if $x_5 = x_6 = x_7$. This holds for $40$ integer roots in $\Spin(10)$ with $x_5 = x_6 = x_7 = 0$ plus $32$ half-integer roots with $x_5 = x_6 = x_7 = \pm 1$, giving $72$ roots of $E_6$. The six $\SU(3)_F$ roots carry weights $\pm(2,-1), \pm(-1,2), \pm(1,1)$. For generation $g = 1$ with $w_{\SU(3)} = (1,0)$, the tail $(x_5, x_6, x_7)$ takes exactly three values: $(1,-1,-1)$ gives $q_\psi = +1$ and requires an even number of minus signs among $(x_0, \dots, x_4)$ ($16$ weights of $16_L$), $(2,0,0)$ gives $q_\psi = -2$ and ten $\Spin(10)$ vectors $\pm 2 e_\mu$, and $(0,-2,-2)$ gives $q_\psi = +4$ with zero $\Spin(10)$ weight. Generations $g = 2$ and $g = 3$ cyclically permute the tail through $(-1,1,-1)$ and $(-1,-1,1)$, leaving the entire $16$-element $\Spin(10)$ weight set unchanged. The linear and cubic charge sums vanish identically:
+\[
+  16(1) + 10(-2) + 1(4) \;=\; 0, \qquad
+  16(1) + 10(-8) + 1(64) \;=\; 0.
+\]
+Finally, because $\Phi_{E_8}^{(2)}$ is closed under $x \mapsto -x$, negation flips $w_{\SU(3)}$, $q_\psi$, and the product of the five $\Spin(10)$ coordinates simultaneously.
 \end{proof}
 
 Table~\ref{tab:e8-branching} summarizes the complete root accounting. The mirror involution makes transparent why an unbroken four-dimensional $E_8$ gauge theory is vectorlike: isolating three chiral $(27, 3)$ generations without their $(\overline{27}, \overline{3})$ mirrors requires an additional chiral projection such as orbifold compactification or domain-wall localization.
@@ -295,7 +300,7 @@ For all $x, y, z \in \mathbb{O}$ over $\mathbb{R}$, the Cayley-Dickson product s
 \end{theorem}
 
 \begin{proof}
-Expanding each identity into its eight real coordinates reduces Degen's eight-square identity to a degree-four polynomial identity in $16$ real variables, alternativity and flexibility to degree-three identities in $16$ variables, and real-part associativity to a degree-three identity in $24$ variables, all of which vanish identically in $\mathbb{R}[x_0, \dots, z_7]$. Direct evaluation gives $((e_1 e_2) e_4)_7 = -1 \ne +1 = (e_1 (e_2 e_4))_7$.
+Expanding each identity into its eight real coordinates reduces Degen's eight-square identity to a degree-four polynomial identity in $16$ real variables, alternativity and flexibility to degree-three identities in $16$ variables, and real-part associativity to a degree-three identity in $24$ variables, all of which vanish identically in $\mathbb{R}[x_0, \dots, z_7]$. Direct evaluation gives $((e_1 e_2) e_4)_7 = +1 \ne -1 = (e_1 (e_2 e_4))_7$.
 \end{proof}
 
 An element $X \in J_3(\mathbb{O})$ has $3 + 3 \times 8 = 27$ real parameters, consisting of three real diagonals $(\xi_1, \xi_2, \xi_3)$ and three off-diagonal octonions $(x_1, x_2, x_3)$ arranged in cyclic Hermitian form:
@@ -343,22 +348,31 @@ Every element $X \in J_3(\mathbb{O})$ satisfies the following exact identities:
   \]
   \item Rank-one and rank-two spectral hierarchies: for non-negative eigenvalues $\lambda_1, \lambda_2, \lambda_3 \ge 0$,
   \begin{itemize}[leftmargin=1.3em, itemsep=1pt, topsep=1pt]
-    \item $S = 0$ holds if and only if at least two eigenvalues vanish identically, forcing the rank-one spectrum $(T, 0, 0)$ up to permutation;
+    \item $S = 0$ holds if and only if at least two eigenvalues vanish identically, forcing the rank-one spectrum $(T, 0, 0)$ up to permutation.
     \item $\det = 0$ and $S > 0$ hold if and only if exactly one eigenvalue vanishes while the other two are strictly positive.
   \end{itemize}
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-Computing $X^2$ directly gives $(X^2)_{11} = \xi_1^2 + N(x_2) + N(x_3)$ and cyclic permutations, so $T(X^2) = \sum \xi_i^2 + 2 \sum N(x_i) = T(X)^2 - 2 S(X)$. Substituting $X_0 = X - \tfrac{1}{3} T(X) I$ gives $\|X_0\|_F^2 = T(X^2) - \tfrac{1}{3} T(X)^2 = \tfrac{2}{3} T(X)^2 - 2 S(X)$, from which $\|X_0\|_F^2 = \tfrac{1}{3} T(X)^2 \Leftrightarrow T(X)^2 = 6 S(X)$ follows immediately. For the cubic trace identity, expanding $T(X \circ X^2)$ in all $27$ real coordinates reduces $T(X^3) - T(X) T(X^2) + S(X) T(X) - 3 \det(X)$ to an exact zero polynomial over $\mathbb{R}$. For non-negative eigenvalues, $S = \lambda_1 \lambda_2 + \lambda_2 \lambda_3 + \lambda_3 \lambda_1$ is a sum of three non-negative products, so $S = 0$ forces all three pairwise products to vanish, leaving at most one nonzero eigenvalue; similarly $\lambda_1 \lambda_2 \lambda_3 = 0$ with $S > 0$ forces exactly one zero eigenvalue.
+Computing $X^2$ directly gives $(X^2)_{11} = \xi_1^2 + N(x_2) + N(x_3)$ and its cyclic permutations. Summing the diagonal entries and substituting $X_0 = X - \tfrac{1}{3} T(X) I$ yields
+\[
+  T(X^2) \;=\; \sum_{i=1}^3 \xi_i^2 + 2 \sum_{i=1}^3 N(x_i) \;=\; T(X)^2 - 2 S(X), \qquad
+  \|X_0\|_F^2 \;=\; T(X^2) - \frac{1}{3} T(X)^2 \;=\; \frac{2}{3} T(X)^2 - 2 S(X),
+\]
+from which the cone equivalence $\|X_0\|_F^2 = \tfrac{1}{3} T(X)^2 \Leftrightarrow T(X)^2 = 6 S(X)$ follows immediately. For the cubic trace identity, expanding $T(X \circ X^2)$ in all $27$ real coordinates reduces the Newton-Freudenthal residual to the zero polynomial over $\mathbb{R}$. For non-negative eigenvalues, $S$ is a sum of three non-negative pairwise products, so $S = 0$ forces every pair to vanish and leaves at most one nonzero eigenvalue. Likewise, $\lambda_1 \lambda_2 \lambda_3 = 0$ together with $S > 0$ forces exactly one zero eigenvalue and two strictly positive eigenvalues.
 \end{proof}
 
-Geometrically, the condition $\|X_0\|_F^2 = \tfrac{1}{3} T(X)^2$ states that the angle $\theta$ between $X$ and the identity axis $I \in J_3(\mathbb{O})$ (which has $\|I\|_F = \sqrt{3}$) satisfies $\cos\theta = \tfrac{T(X)}{\sqrt{3} \|X\|_F} = \tfrac{1}{\sqrt{2}}$, i.e., $\theta = 45^\circ$. Meanwhile, the rank-one primitive idempotent boundary ($S = 0$, $\det = 0$) provides a natural geometric starting point for a third-generation-dominated mass hierarchy $(T, 0, 0)$, with lighter generations emerging under small rank-two ($\det = 0, S > 0$) and rank-three ($\det \ne 0$) perturbations.
+Geometrically, the condition $\|X_0\|_F^2 = \tfrac{1}{3} T(X)^2$ fixes the angle $\theta$ between $X$ and the identity axis $I \in J_3(\mathbb{O})$ (with $\|I\|_F = \sqrt{3}$) to $\theta = 45^\circ$:
+\[
+  \cos\theta \;=\; \frac{T(X)}{\sqrt{3}\, \|X\|_F} \;=\; \frac{1}{\sqrt{2}}.
+\]
+Meanwhile, the rank-one primitive idempotent boundary ($S = 0$, $\det = 0$) provides a natural geometric starting point for a third-generation-dominated mass hierarchy $(T, 0, 0)$, with lighter generations emerging under small rank-two ($\det = 0, S > 0$) and rank-three ($\det \ne 0$) perturbations.
 
 \section{Independent Numerical Verification and Empirical Koide Audit}
 To complement the machine-checked proofs in Lean, an independent Rust verification suite tests every discrete and continuous claim directly from first principles:
 \begin{enumerate}[leftmargin=1.5em, itemsep=1.5pt, topsep=2pt]
-  \item Exact $E_8$ gluing and triality: constructs all $240$ roots from $\Phi_{D_4}^{(2)}$ and $(8_v, 8_s, 8_c)$, checks all $57{,}600$ pairwise inner products, and verifies $(T \oplus T)^3 = I_8$ and sector cycling.
+  \item Exact $E_8$ gluing and triality: constructs all $240$ roots from $\Phi_{D_4}^{(2)}$ and $(8_v, 8_s, 8_c)$, checks all $57{,}600$ pairwise inner products and Weyl reflections $s_\alpha(\beta) \in \Phi_{E_8}$, and verifies $(T \oplus T)^3 = I_8$ and sector cycling.
   \item Exact $E_8 \supset E_6 \times \SU(3)_F$ branching: verifies the $72 + 6 + 3 \times 27 + 3 \times 27$ partition, $16_L(+1) \oplus 10(-2) \oplus 1(+4)$ splitting, identical $16$-element $\Spin(10)$ weight sets across all three generations, $\Tr_{27}(Q_\psi) = \Tr_{27}(Q_\psi^3) = 0$, and the mirror involution $x \mapsto -x$.
   \item Full $27$-component Cayley-Hamilton verification in $J_3(\mathbb{O})$: across $1{,}000$ octonion triples and $500$ generic Hermitian octonionic matrices $X \in J_3(\mathbb{O})$, verifies Degen's eight-square identity, alternativity, flexibility, and the full matrix cubic equation
   \[
@@ -366,7 +380,7 @@ To complement the machine-checked proofs in Lean, an independent Rust verificati
   \]
 \end{enumerate}
 
-We also perform a candid numerical audit of the Jordan-Koide cone condition $Q = 2/3$ (equivalently $T^2 / (6S) = 1$) against Particle Data Group charged-fermion masses~\cite{PDG2024}, summarized in Table~\ref{tab:koide-audit}. Charged leptons sit within $6 \times 10^{-6}$ of the $45^\circ$ cone ($Q_{e\mu\tau} = 0.666661$), whereas up-type and down-type quark triples deviate substantially ($Q_{uct} \approx 0.849$, $Q_{dsb} \approx 0.731$). This contrast confirms that the $45^\circ$ cone is an exact geometric characterization of the Koide locus in $J_3(\mathbb{O})$, not an automatic prediction for all fermion sectors without additional Yukawa or radiative dynamics.
+We also perform a candid numerical audit of the Jordan-Koide cone condition $Q = 2/3$ (equivalently $T^2 / (6S) = 1$) against Particle Data Group charged-fermion masses~\cite{PDG2024}, summarized in Table~\ref{tab:koide-audit}. Charged leptons sit within $6.2 \times 10^{-6}$ of the $45^\circ$ cone ($Q_{e\mu\tau} = 0.666661$), whereas up-type and down-type quark triples deviate substantially ($Q_{uct} \approx 0.849$, $Q_{dsb} \approx 0.731$). This contrast confirms that the $45^\circ$ cone is an exact geometric characterization of the Koide locus in $J_3(\mathbb{O})$, not an automatic prediction for all fermion sectors without additional Yukawa or radiative dynamics.
 
 \begin{table}[htbp]
   \centering
@@ -375,12 +389,12 @@ We also perform a candid numerical audit of the Jordan-Koide cone condition $Q =
     \toprule
     \textbf{Fermion Triple} & \textbf{Reference Masses (MeV)} & \textbf{$Q$} & \textbf{$T^2 / (6 S)$} & \textbf{Status vs. $45^\circ$ Cone ($Q = 2/3$)} \\
     \midrule
-    Charged leptons $(e, \mu, \tau)$ & $0.51100,\; 105.6584,\; 1776.86$ & $0.666661$ & $0.999983$ & Matches within $6 \times 10^{-6}$ \\
-    Down-type quarks $(d, s, b)$ & $4.67,\; 93.4,\; 4180$ & $0.731$ & $1.240$ & Deviates ($+0.064$) \\
-    Up-type quarks $(u, c, t)$ & $2.16,\; 1270,\; 172690$ & $0.849$ & $2.208$ & Deviates strongly ($+0.182$) \\
+    Charged leptons $(e, \mu, \tau)$ & $0.51100,\; 105.6584,\; 1776.86$ & $0.666661$ & $0.999982$ & Matches within $6.2 \times 10^{-6}$ \\
+    Down-type quarks $(d, s, b)$ & $4.67,\; 93.4,\; 4180$ & $0.731$ & $1.241$ & Deviates ($+0.065$) \\
+    Up-type quarks $(u, c, t)$ & $2.16,\; 1270,\; 172690$ & $0.849$ & $2.207$ & Deviates strongly ($+0.182$) \\
     \bottomrule
   \end{tabular}
-  \caption{Empirical audit of the Jordan-Koide cone ratio $Q = 2/3$ ($T^2 / (6S) = 1$) across charged fermion sectors~\cite{PDG2024}.}
+  \caption{Empirical audit of the Jordan-Koide cone ratio $Q = 2/3$ ($T^2 / (6S) = 1$) across charged fermion sectors using full PDG 2024 pole masses ($m_e = 0.51099895000$, $m_\mu = 105.6583755$, $m_\tau = 1776.86$~MeV) and quark reference masses~\cite{PDG2024}.}
   \label{tab:koide-audit}
 \end{table}
 
@@ -395,13 +409,13 @@ To keep proved algebraic necessities strictly separated from physical model-buil
     \textbf{Tier} & \textbf{Exact Status} \\
     \midrule
     \textbf{1. Unconditionally proved} &
-    Exact $E_8 = D_4 \oplus D_4$ triality gluing ($240$ distinct roots, $\|r\|^2 = 2$, integral inner products, $T \oplus T$ invariance); exact $E_8 \supset E_6 \times \SU(3)_F$ branching ($248 = 78 + 8 + 3\cdot 27 + 3\cdot \overline{27}$); identical positive-chirality $16_L$ $\Spin(10)$ weight sets across all three generations with $\Tr_{27}(Q_\psi) = \Tr_{27}(Q_\psi^3) = 0$; exact mirror involution $x \mapsto -x$; Cayley-Dickson octonion eight-square identity and alternativity; $J_3(\mathbb{O})$ Freudenthal cubic trace identity, $T^2 = 6S$ Koide cone equivalence, and rank-one/rank-two spectral hierarchy theorems. \\
+    Exact $E_8 = D_4 \oplus D_4$ triality gluing ($240$ distinct roots, $\|r\|^2 = 2$, even integral inner products, $T \oplus T$ invariance). Exact $E_8 \supset E_6 \times \SU(3)_F$ branching ($248 = 78 + 8 + 3\cdot 27 + 3\cdot \overline{27}$), identical positive-chirality $16_L$ $\Spin(10)$ weight sets across all three generations with $\Tr_{27}(Q_\psi) = \Tr_{27}(Q_\psi^3) = 0$, and the exact mirror involution $x \mapsto -x$. Cayley-Dickson octonion eight-square identity and alternativity, plus the $J_3(\mathbb{O})$ Freudenthal cubic trace identity, $T^2 = 6S$ Koide cone equivalence, and rank-one and rank-two spectral hierarchy theorems. \\
     \addlinespace[3pt]
     \textbf{2. Structural physics context} &
     Because the $248$ adjoint of $E_8$ is real, $(27, 3)$ always appears alongside its mirror $(\overline{27}, \overline{3})$. Obtaining a purely chiral three-generation low-energy spectrum therefore requires an external chiral projection mechanism (such as orbifold boundary conditions, Wilson lines, or domain-wall localization) that removes the mirror sector. \\
     \addlinespace[3pt]
     \textbf{3. Open dynamical problems} &
-    Dynamical selection of the symmetry-breaking chain $E_8 \to E_6 \times \SU(3)_F \to \Spin(10) \times \Un(1)_\psi \times \SU(3)_F$; dynamical mechanism placing charged leptons near the $T^2 = 6S$ cone while shifting quarks away from it; first-principles derivation of all fermion masses, mixing angles, and the electroweak scale. \\
+    Dynamical selection of the symmetry-breaking chain $E_8 \to E_6 \times \SU(3)_F \to \Spin(10) \times \Un(1)_\psi \times \SU(3)_F$. A dynamical mechanism placing charged leptons near the $T^2 = 6S$ cone while shifting quarks away from it. First-principles derivation of all fermion masses, mixing angles, and the electroweak scale. \\
     \bottomrule
   \end{tabularx}
   \caption{Three-tier scope boundary separating unconditionally proved theorems from physical projection requirements and open dynamical questions.}

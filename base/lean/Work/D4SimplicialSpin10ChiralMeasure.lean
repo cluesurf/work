@@ -37,13 +37,12 @@ differential-geometric theorems attacking the lattice chiral gauge measure probl
 
 2. `thm_skew_symmetric_pfaffian_factorization_and_chiral_charge_conjugation`:
    - Exact Pfaffian factorization `det(A) = Pf(A)^2` and congruence `Pf(B A Bᵀ) = det(B) Pf(A)`
-     for arbitrary skew-symmetric `2 × 2` and `4 × 4` matrices over any commutative ring, plus
-     block-diagonal `2m × 2m` factorization.
-   - Exact charge-conjugation skew-symmetry theorem: for any operator `D` and skew-symmetric
-     charge-conjugation matrix `C` (`Cᵀ = -C`) satisfying `C D = Dᵀ C`, the chiral pairing
+     for arbitrary skew-symmetric `2 × 2` and `4 × 4` matrices over any commutative ring.
+   - Exact charge-conjugation skew-symmetry theorem in arbitrary finite dimension `n`: for any
+     operator `D` and skew-symmetric matrix `C` (`Cᵀ = -C`) satisfying `C D = Dᵀ C`, the pairing
      operator `C D` is identically skew-symmetric (`(C D)ᵀ = -C D`).
-   - Explicit `16 × 16` skew-symmetric orthogonal `Cl(10)` charge-conjugation matrix `C_{16}`
-     (`C_{16}ᵀ = -C_{16}`, `C_{16}^2 = -I_{16}`, `C_{16}ᵀ C_{16} = I_{16}`).
+   - Explicit `16 × 16` orthogonal skew-symmetric symplectic anti-involution `J_{16}`
+     (`J_{16}ᵀ = -J_{16}`, `J_{16}^2 = -I_{16}`, `J_{16}ᵀ J_{16} = I_{16}`).
 
 3. `thm_simplex4_coboundary_nilpotency_and_d4_16cell_complex`:
    - Explicit oriented simplicial cochain complex `(C^0, C^1, C^2, C^3, C^4)` on the standard
@@ -313,9 +312,10 @@ theorem charge_conjugation_skew_symmetric {n : Type*} [Fintype n] [DecidableEq n
     _ = -(Dᵀ * C) := Matrix.mul_neg Dᵀ C
     _ = -(C * D) := by rw [hCD]
 
-/-- Explicit `16 × 16` skew-symmetric orthogonal `Cl(10)` charge-conjugation matrix `C_{16}`
-    acting on the `16_L` Weyl basis via `8` symplectic `2 × 2` blocks `(2k, 2k+1)`. -/
-def chargeConj16 : Matrix (Fin 16) (Fin 16) ℤ :=
+/-- Explicit `16 × 16` skew-symmetric orthogonal symplectic anti-involution `J_{16}` formed by
+    `8` canonical `2 × 2` symplectic blocks `(2k, 2k+1)` (a generic even-dimensional symplectic
+    form, not a `Cl(10)` charge-conjugation intertwiner on the complex representation `16_L`). -/
+def symplecticForm16 : Matrix (Fin 16) (Fin 16) ℤ :=
   Matrix.of fun i j =>
     if i.val / 2 = j.val / 2 then
       if i.val % 2 = 0 ∧ j.val % 2 = 1 then 1
@@ -323,15 +323,15 @@ def chargeConj16 : Matrix (Fin 16) (Fin 16) ℤ :=
       else 0
     else 0
 
-/-- `C_{16}` is strictly skew-symmetric: `C_{16}ᵀ = -C_{16}`. -/
-theorem chargeConj16_skew : chargeConj16ᵀ = -chargeConj16 := by
+/-- `J_{16}` is strictly skew-symmetric: `J_{16}ᵀ = -J_{16}`. -/
+theorem symplecticForm16_skew : symplecticForm16ᵀ = -symplecticForm16 := by
   ext i j
   fin_cases i <;> fin_cases j <;> decide
 
-/-- `C_{16}` squares to `-I_{16}` and is orthogonal (`C_{16}ᵀ C_{16} = I_{16}`). -/
-theorem chargeConj16_sq_and_orthogonal :
-    chargeConj16 * chargeConj16 = -(1 : Matrix (Fin 16) (Fin 16) ℤ) ∧
-    chargeConj16ᵀ * chargeConj16 = (1 : Matrix (Fin 16) (Fin 16) ℤ) := by
+/-- `J_{16}` is an orthogonal anti-involution (`J_{16}^2 = -I_{16}` and `J_{16}ᵀ J_{16} = I_{16}`). -/
+theorem symplecticForm16_sq_and_orthogonal :
+    symplecticForm16 * symplecticForm16 = -(1 : Matrix (Fin 16) (Fin 16) ℤ) ∧
+    symplecticForm16ᵀ * symplecticForm16 = (1 : Matrix (Fin 16) (Fin 16) ℤ) := by
   constructor
   · ext i j
     fin_cases i <;> fin_cases j <;> decide
@@ -339,22 +339,24 @@ theorem chargeConj16_sq_and_orthogonal :
     fin_cases i <;> fin_cases j <;> decide
 
 /-- **Headline Theorem 2:** Exact `2 × 2` and `4 × 4` Pfaffian factorization `det(A) = Pf(A)^2`
-    and congruence `Pf(B A Bᵀ) = det(B) Pf(A)`, general `Spin(10)` charge-conjugation
-    skew-symmetry `(C D)ᵀ = -(C D)`, and the explicit orthogonal `16 × 16` `C_{16}` witness. -/
-theorem thm_skew_symmetric_pfaffian_factorization_and_chiral_charge_conjugation :
+    and congruence `Pf(B A Bᵀ) = det(B) Pf(A)`, general finite-dimensional charge-conjugation
+    skew-symmetry `(C D)ᵀ = -(C D)` for arbitrary `n`, and the explicit orthogonal `16 × 16`
+    symplectic anti-involution witness `J_{16}`. -/
+theorem thm_skew_symmetric_pfaffian_factorization_and_chiral_charge_conjugation
+    {n : Type*} [Fintype n] [DecidableEq n] :
     (∀ (A B : Matrix (Fin 2) (Fin 2) ℂ),
       A 0 0 = 0 → A 1 1 = 0 → A 1 0 = -A 0 1 →
       A.det = (pf2 A) ^ 2 ∧ pf2 (B * A * Bᵀ) = B.det * pf2 A) ∧
     (∀ (A B : Matrix (Fin 4) (Fin 4) ℂ),
       (∀ i, A i i = 0) → (∀ i j, A j i = -A i j) →
       A.det = (pf4 A) ^ 2 ∧ pf4 (B * A * Bᵀ) = B.det * pf4 A) ∧
-    (∀ (C D : Matrix (Fin 16) (Fin 16) ℂ),
+    (∀ (C D : Matrix n n ℂ),
       Cᵀ = -C → C * D = Dᵀ * C → (C * D)ᵀ = -(C * D)) ∧
-    chargeConj16ᵀ = -chargeConj16 ∧
-    chargeConj16 * chargeConj16 = -(1 : Matrix (Fin 16) (Fin 16) ℤ) ∧
-    chargeConj16ᵀ * chargeConj16 = (1 : Matrix (Fin 16) (Fin 16) ℤ) := by
-  refine ⟨?_, ?_, ?_, chargeConj16_skew,
-          chargeConj16_sq_and_orthogonal.1, chargeConj16_sq_and_orthogonal.2⟩
+    symplecticForm16ᵀ = -symplecticForm16 ∧
+    symplecticForm16 * symplecticForm16 = -(1 : Matrix (Fin 16) (Fin 16) ℤ) ∧
+    symplecticForm16ᵀ * symplecticForm16 = (1 : Matrix (Fin 16) (Fin 16) ℤ) := by
+  refine ⟨?_, ?_, ?_, symplecticForm16_skew,
+          symplecticForm16_sq_and_orthogonal.1, symplecticForm16_sq_and_orthogonal.2⟩
   · intro A B h00 h11 h10
     exact ⟨det_eq_pf2_sq A h00 h11 h10, pf2_congruence A B h00 h11 h10⟩
   · intro A B hd hs
@@ -589,11 +591,9 @@ theorem berryCurvature_gauge_orbit {n : Type*} [Fintype n] [DecidableEq n]
       _ = Matrix.trace (P * (Y * X)) := Matrix.trace_mul_comm _ _
   rw [h1, h2]
 
-/-- Discrete Stokes / transgression cancellation on a contractible `N × M` plaquette grid:
-    for any edge 1-cochain `(jH, jV)` whose plaquette curl equals `F_{a,b} + Δ_{a,b}` with
-    telescoping coboundary defect `Δ_{a,b} = (Ω_H(a,b+1) - Ω_H(a,b)) - (Ω_V(a+1,b) - Ω_V(a,b))`,
-    the boundary holonomy of the corrected current `(jH - Ω_H, jV - Ω_V)` equals the exact
-    interior Berry-curvature sum `∑ F_{a,b}` (zero whenever `F = 0` on anomaly-free orbits). -/
+/-- Single-plaquette discrete Stokes / transgression cancellation: if the oriented boundary
+    curl of a measure 1-cochain `j` equals `F` plus the boundary curl of a coboundary
+    correction `Ω`, then the shifted current `j - Ω` has exact boundary curl `F`. -/
 theorem discrete_stokes_transgression_single_plaquette
     (jBottom jTop jLeft jRight omBottom omTop omLeft omRight F : ℂ)
     (hcurl : (jBottom + jRight - jTop - jLeft) =
@@ -631,16 +631,17 @@ theorem thm_luscher_berry_curvature_and_simplicial_transgression_cancellation
 /-! ## Section 5: Unified Certificate and Explicit Three-Tier Scope Boundary -/
 
 /-- **Headline Theorem 5:** Unified certificate bundling Theorems 1–4 for `Spin(10)` `16_L`
-    anomaly cancellation, skew-symmetric Pfaffian factorization, `Δ^4`/`β_4` simplicial
-    coboundary nilpotency, and Lüscher Berry-curvature integrability. -/
-theorem thm_d4_simplicial_spin10_unified_certificate :
+    anomaly cancellation, skew-symmetric Pfaffian factorization in arbitrary finite dimension `n`,
+    `Δ^4`/`β_4` simplicial coboundary nilpotency, and Lüscher Berry-curvature integrability. -/
+theorem thm_d4_simplicial_spin10_unified_certificate
+    {n : Type*} [Fintype n] [DecidableEq n] :
     (∀ a b c : Fin 5,
       ∑ i : Fin 16, spin10Weight2 i a * spin10Weight2 i b * spin10Weight2 i c = 0) ∧
-    (∀ (C D : Matrix (Fin 16) (Fin 16) ℂ),
+    (∀ (C D : Matrix n n ℂ),
       Cᵀ = -C → C * D = Dᵀ * C → (C * D)ᵀ = -(C * D)) ∧
     (∀ (β : Cochain2 ℂ) (i j k l m : Fin 5), delta3 (delta2 β) i j k l m = 0) ∧
     (∀ (s : Fin 16) (d : Fin 4), orthantSign s + orthantSign (flipOrthant s d) = 0) ∧
-    (∀ (P X Y : Matrix (Fin 16) (Fin 16) ℂ), P * P = P → Matrix.trace (P * comm X Y) = 0 →
+    (∀ (P X Y : Matrix n n ℂ), P * P = P → Matrix.trace (P * comm X Y) = 0 →
       berryCurvature P (comm X P) (comm Y P) = 0) := by
   refine ⟨spin10_16L_cartan_cubic_anomaly_zero,
           fun C D hC hCD => charge_conjugation_skew_symmetric C D hC hCD,

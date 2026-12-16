@@ -448,6 +448,17 @@ mod tests {
                 let d = dot8(r, s);
                 assert_eq!(d % 4, 0, "E_8 inner product (r,s) must be an integer");
                 assert!((-8..=8).contains(&d), "inner product bound |(r,s)| <= 2");
+                // Weyl reflection closure: s_r(s) = s - (r·s) r in standard coords,
+                // which in doubled coords is s - (dot8(r, s) / 4) * r
+                let k = d / 4;
+                let mut refl = [0i32; 8];
+                for mu in 0..8 {
+                    refl[mu] = s[mu] - k * r[mu];
+                }
+                assert!(
+                    root_set.contains(&refl),
+                    "Weyl reflection s_r(s) must remain in E_8"
+                );
             }
         }
 
@@ -640,18 +651,52 @@ mod tests {
         );
 
         // Equivalent Jordan invariant ratio T^2 / (6 S) = 1 on the 45-degree cone
-        let l1 = m_e.sqrt();
-        let l2 = m_mu.sqrt();
-        let l3 = m_tau.sqrt();
-        let t = l1 + l2 + l3;
-        let s = l1 * l2 + l2 * l3 + l3 * l1;
-        let cone_ratio = (t * t) / (6.0 * s);
-        assert!((cone_ratio - 1.0).abs() < 3.0e-5);
+        let cone_ratio = |m1: f64, m2: f64, m3: f64| -> f64 {
+            let l1 = m1.sqrt();
+            let l2 = m2.sqrt();
+            let l3 = m3.sqrt();
+            let t = l1 + l2 + l3;
+            let s = l1 * l2 + l2 * l3 + l3 * l1;
+            (t * t) / (6.0 * s)
+        };
 
-        // Candid audit of quark triples (MS-bar / pole): quarks do NOT sit on Q = 2/3
-        let q_up = koide_ratio(2.16, 1270.0, 172_690.0);
+        assert!(
+            (q_lep - 0.666_661).abs() < 1.0e-6,
+            "Q_lep = {:.9}",
+            q_lep
+        );
+        let diff_lep = (two_thirds - q_lep).abs();
+        assert!(
+            (diff_lep - 6.2e-6).abs() < 1.0e-6,
+            "|2/3 - Q_lep| = {:.3e}",
+            diff_lep
+        );
+        let c_lep = cone_ratio(m_e, m_mu, m_tau);
+        assert!(
+            (c_lep - 0.999_982).abs() < 2.0e-6,
+            "T^2/(6S) leptons = {:.9}",
+            c_lep
+        );
+
+        // Candid audit of quark triples (PDG 2024 MS-bar / pole): quarks do NOT sit on Q = 2/3
         let q_down = koide_ratio(4.67, 93.4, 4180.0);
-        assert!(q_up > 0.80, "up-type quarks deviate strongly from 2/3: {}", q_up);
-        assert!(q_down > 0.70, "down-type quarks deviate from 2/3: {}", q_down);
+        let c_down = cone_ratio(4.67, 93.4, 4180.0);
+        assert!((q_down - 0.731).abs() < 1.0e-3, "Q_down = {:.6}", q_down);
+        assert!(
+            ((q_down - two_thirds) - 0.065).abs() < 1.0e-3,
+            "Q_down - 2/3 = {:.6}",
+            q_down - two_thirds
+        );
+        assert!((c_down - 1.241).abs() < 1.0e-3, "T^2/(6S) down = {:.6}", c_down);
+
+        let q_up = koide_ratio(2.16, 1270.0, 172_690.0);
+        let c_up = cone_ratio(2.16, 1270.0, 172_690.0);
+        assert!((q_up - 0.849).abs() < 1.0e-3, "Q_up = {:.6}", q_up);
+        assert!(
+            ((q_up - two_thirds) - 0.182).abs() < 1.0e-3,
+            "Q_up - 2/3 = {:.6}",
+            q_up - two_thirds
+        );
+        assert!((c_up - 2.207).abs() < 1.0e-3, "T^2/(6S) up = {:.6}", c_up);
     }
 }

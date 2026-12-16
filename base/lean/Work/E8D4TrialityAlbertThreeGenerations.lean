@@ -1012,31 +1012,37 @@ theorem albert_rank1_hierarchy (l1 l2 l3 : ℝ) (h1 : 0 ≤ l1) (h2 : 0 ≤ l2) 
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> ring
 
 /-- Exact rank-2 hierarchy theorem: for `λ_1, λ_2, λ_3 ≥ 0`, `det = λ_1 λ_2 λ_3 = 0` and
-    `S = λ_1 λ_2 + λ_2 λ_3 + λ_3 λ_1 > 0` imply that one eigenvalue vanishes while the other two
-    are strictly positive. -/
+    `S = λ_1 λ_2 + λ_2 λ_3 + λ_3 λ_1 > 0` hold if and only if one eigenvalue vanishes while the
+    other two are strictly positive. -/
 -- [helper]
-theorem albert_rank2_hierarchy (l1 l2 l3 : ℝ) (h1 : 0 ≤ l1) (h2 : 0 ≤ l2) (h3 : 0 ≤ l3)
-    (hdet : l1 * l2 * l3 = 0) (hS : 0 < l1 * l2 + l2 * l3 + l3 * l1) :
+theorem albert_rank2_hierarchy (l1 l2 l3 : ℝ) (h1 : 0 ≤ l1) (h2 : 0 ≤ l2) (h3 : 0 ≤ l3) :
+    (l1 * l2 * l3 = 0 ∧ 0 < l1 * l2 + l2 * l3 + l3 * l1) ↔
     (l1 = 0 ∧ 0 < l2 ∧ 0 < l3) ∨
     (l2 = 0 ∧ 0 < l1 ∧ 0 < l3) ∨
     (l3 = 0 ∧ 0 < l1 ∧ 0 < l2) := by
-  rcases mul_eq_zero.mp hdet with h12 | rfl
-  · rcases mul_eq_zero.mp h12 with rfl | rfl
-    · refine Or.inl ⟨rfl, ?_, ?_⟩
-      · by_contra hle; have h2z : l2 = 0 := by linarith
-        rw [h2z] at hS; linarith
-      · by_contra hle; have h3z : l3 = 0 := by linarith
-        rw [h3z] at hS; linarith
-    · refine Or.inr (Or.inl ⟨rfl, ?_, ?_⟩)
+  constructor
+  · rintro ⟨hdet, hS⟩
+    rcases mul_eq_zero.mp hdet with h12 | rfl
+    · rcases mul_eq_zero.mp h12 with rfl | rfl
+      · refine Or.inl ⟨rfl, ?_, ?_⟩
+        · by_contra hle; have h2z : l2 = 0 := by linarith
+          rw [h2z] at hS; linarith
+        · by_contra hle; have h3z : l3 = 0 := by linarith
+          rw [h3z] at hS; linarith
+      · refine Or.inr (Or.inl ⟨rfl, ?_, ?_⟩)
+        · by_contra hle; have h1z : l1 = 0 := by linarith
+          rw [h1z] at hS; linarith
+        · by_contra hle; have h3z : l3 = 0 := by linarith
+          rw [h3z] at hS; linarith
+    · refine Or.inr (Or.inr ⟨rfl, ?_, ?_⟩)
       · by_contra hle; have h1z : l1 = 0 := by linarith
         rw [h1z] at hS; linarith
-      · by_contra hle; have h3z : l3 = 0 := by linarith
-        rw [h3z] at hS; linarith
-  · refine Or.inr (Or.inr ⟨rfl, ?_, ?_⟩)
-    · by_contra hle; have h1z : l1 = 0 := by linarith
-      rw [h1z] at hS; linarith
-    · by_contra hle; have h2z : l2 = 0 := by linarith
-      rw [h2z] at hS; linarith
+      · by_contra hle; have h2z : l2 = 0 := by linarith
+        rw [h2z] at hS; linarith
+  · rintro (⟨rfl, hp2, hp3⟩ | ⟨rfl, hp1, hp3⟩ | ⟨rfl, hp1, hp2⟩)
+    · exact ⟨by ring, by nlinarith⟩
+    · exact ⟨by ring, by nlinarith⟩
+    · exact ⟨by ring, by nlinarith⟩
 
 /-- Trace of the Jordan cube `T(X³) = T(X ∘ X²)` in `J_3(𝕆)`, computed directly from the
     Hermitian inner product `∑_i X_{ii} (X²)_{ii} + 2 ∑_{i<j} Re(X_{ij} (X²)_{ij}̄)`. -/
@@ -1071,10 +1077,10 @@ theorem thm_albert_algebra_freudenthal_koide_cone_and_hierarchy :
       (l1 * l2 + l2 * l3 + l3 * l1 = 0 ↔
        (l1 = 0 ∧ l2 = 0) ∨ (l2 = 0 ∧ l3 = 0) ∨ (l3 = 0 ∧ l1 = 0))) ∧
     (∀ l1 l2 l3 : ℝ, 0 ≤ l1 → 0 ≤ l2 → 0 ≤ l3 →
-      l1 * l2 * l3 = 0 → 0 < l1 * l2 + l2 * l3 + l3 * l1 →
-      (l1 = 0 ∧ 0 < l2 ∧ 0 < l3) ∨
-      (l2 = 0 ∧ 0 < l1 ∧ 0 < l3) ∨
-      (l3 = 0 ∧ 0 < l1 ∧ 0 < l2)) ∧
+      ((l1 * l2 * l3 = 0 ∧ 0 < l1 * l2 + l2 * l3 + l3 * l1) ↔
+       (l1 = 0 ∧ 0 < l2 ∧ 0 < l3) ∨
+       (l2 = 0 ∧ 0 < l1 ∧ 0 < l3) ∨
+       (l3 = 0 ∧ 0 < l1 ∧ 0 < l2))) ∧
     (∀ X : Albert, X.traceCube - X.trace * X.sq.trace + X.quadInv * X.trace - 3 * X.det = 0) :=
   ⟨albert_trace_sq, albert_koide_cone_iff, koide_ratio_eq_two_thirds_iff,
    albert_rank1_hierarchy, albert_rank2_hierarchy, albert_cayley_hamilton_trace⟩

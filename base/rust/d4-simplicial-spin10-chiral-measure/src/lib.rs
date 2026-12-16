@@ -223,10 +223,10 @@ pub fn build_cl10() -> Cl10Data {
     }
     gamma11 *= c(0.0, -1.0); // (-i)^5 = -i
 
-    // Charge-conjugation matrix C_{32} = Γ_1 Γ_3 Γ_5 Γ_7 Γ_9 (product of the 5 antisymmetric
-    // imaginary gammas): satisfies C_{32}^T = +C_{32} and C_{32} Γ_a C_{32}^{-1} = -Γ_a^T
+    // Symmetric Cl(10) charge-conjugation matrix C_{32} = Γ_0 Γ_2 Γ_4 Γ_6 Γ_8:
+    // satisfies C_{32}^T = +C_{32}, C_{32} Γ_a C_{32}^{-1} = +Γ_a^T, and C_{32} T_{ab} C_{32}^{-1} = -T_{ab}^T
     let mut charge_conj32 = CMat::identity(32, 32);
-    for idx in [1usize, 3, 5, 7, 9] {
+    for idx in [0usize, 2, 4, 6, 8] {
         charge_conj32 = &charge_conj32 * &gammas[idx];
     }
 
@@ -278,19 +278,52 @@ pub fn build_so10_generators(cl: &Cl10Data) -> (Vec<CMat>, Vec<CMat>) {
 #[derive(Debug, Serialize)]
 pub struct PfaffianAuditReport {
     pub cl10_clifford_max_err: f64,
+    pub cl4_clifford_max_err: f64,
+    pub c4_conjugation_max_err: f64,
+    pub c32_conjugation_max_err: f64,
     pub so10_16l_cubic_anomaly_max: f64,
     pub cd_skew_symmetry_err: f64,
     pub pfaffian_sq_vs_det_rel_err: f64,
     pub pfaffian_norm: f64,
 }
 
-/// Audit `Cl(10)` `16_L` anomaly cancellation, skew-symmetry of `C D`, and exact `Pf(C D)^2 = det(C D)`
-/// for a nontrivial non-Abelian `Spin(10)` Dirac operator `D` on `S_L ⊗ (16_L ⊕ 16_R)` (`64 × 64`).
+/// Build the 4 Hermitian Euclidean `4 × 4` Dirac matrices `γ_1..γ_4` in the chiral representation
+/// together with the skew-symmetric 4D charge-conjugation matrix `C_4 = γ_2 γ_4` satisfying
+/// `C_4^T = -C_4` and `C_4 γ_μ C_4^{-1} = -γ_μ^T` for all four `μ = 1, 2, 3, 4`.
+fn build_euclidean_4d_dirac() -> ([CMat; 4], CMat) {
+    let id2 = CMat::from_row_slice(2, 2, &[c(1.0, 0.0), c(0.0, 0.0), c(0.0, 0.0), c(1.0, 0.0)]);
+    let sx = CMat::from_row_slice(2, 2, &[c(0.0, 0.0), c(1.0, 0.0), c(1.0, 0.0), c(0.0, 0.0)]);
+    let sy = CMat::from_row_slice(2, 2, &[c(0.0, 0.0), c(0.0, -1.0), c(0.0, 1.0), c(0.0, 0.0)]);
+    let sz = CMat::from_row_slice(2, 2, &[c(1.0, 0.0), c(0.0, 0.0), c(0.0, 0.0), c(-1.0, 0.0)]);
+
+    let block = |ur: &CMat, ll: &CMat| -> CMat {
+        let mut m = CMat::zeros(4, 4);
+        for r in 0..2 {
+            for col in 0..2 {
+                m[(r, col + 2)] = ur[(r, col)];
+                m[(r + 2, col)] = ll[(r, col)];
+            }
+        }
+        m
+    };
+
+    let g1 = block(&(&sx * c(0.0, -1.0)), &(&sx * c(0.0, 1.0)));
+    let g2 = block(&(&sy * c(0.0, -1.0)), &(&sy * c(0.0, 1.0)));
+    let g3 = block(&(&sz * c(0.0, -1.0)), &(&sz * c(0.0, 1.0)));
+    let g4 = block(&id2, &id2);
+    let c4 = &g2 * &g4;
+    ([g1, g2, g3, g4], c4)
+}
+
+/// Audit `Cl(10)` `16_L` anomaly cancellation, skew-symmetry of `C D_{4D}`, and exact
+/// `Pf(C D_{4D})^2 = det(C D_{4D})` for the genuine 4D Euclidean non-Abelian `Spin(10)` Dirac
+/// operator `D_{4D} = ∑_{μ=1}^4 γ_μ ⊗ A_μ + m I_4 ⊗ I_{32}` on vector-like `4_Dirac ⊗ (16_L ⊕ 16_R)`
+/// (`128 × 128`).
 pub fn run_spin10_pfaffian_audit() -> PfaffianAuditReport {
     let cl = build_cl10();
     let id32 = CMat::identity(32, 32);
 
-    // 1. Verify Clifford algebra {Γ_a, Γ_b} = 2 δ_{ab} I_{32}
+    // 1. Verify Cl(10) Clifford algebra {Γ_a, Γ_b} = 2 δ_{ab} I_{32}
     let mut cl_err = 0.0f64;
     for a in 0..10 {
         for b in 0..10 {
@@ -300,11 +333,9 @@ pub fn run_spin10_pfaffian_audit() -> PfaffianAuditReport {
         }
     }
 
-    // 2. Verify so(10) cubic anomaly Tr_{16_L}(T_a {T_b, T_c}) = 0 across all 5 Cartan + mixed triples
+    // 2. Verify so(10) cubic anomaly Tr_{16_L}(T_a {T_b, T_c}) = 0 across 12^3 = 1728 triples
     let (gens32, gens16) = build_so10_generators(&cl);
     let mut cubic_max = 0.0f64;
-    // Check all triples among a rich representative subset of 12 generators (including all 5 Cartans
-    // (0,1), (2,3), (4,5), (6,7), (8,9) plus 7 non-commuting off-diagonal roots)
     let sample_idx = [0usize, 1, 2, 9, 10, 17, 18, 24, 30, 35, 39, 44];
     for &i in &sample_idx {
         for &j in &sample_idx {
@@ -316,50 +347,57 @@ pub fn run_spin10_pfaffian_audit() -> PfaffianAuditReport {
         }
     }
 
-    // 3. Construct 4D Euclidean Weyl operator D on S_L ⊗ (16_L ⊕ 16_R) (64 × 64):
-    //    C_4D = i σ_2 (skew-symmetric 2×2), C_32 (symmetric 32×32, C_32 T_ab C_32^{-1} = -T_ab^T).
-    //    Wait: check C_32^T vs +C_32 or -C_32; for Γ_1 Γ_3 Γ_5 Γ_7 Γ_9, each Γ_{2k+1} is skew-symmetric
-    //    (Γ^T = -Γ) and anticommuting, so (Γ_1 Γ_3 Γ_5 Γ_7 Γ_9)^T = (-1)^5 Γ_9 Γ_7 Γ_5 Γ_3 Γ_1
-    //    = (-1)^5 (-1)^{5*4/2} C_32 = -C_32!
-    //    Therefore C_32 is SKEW-SYMMETRIC (C_32^T = -C_32), so pairing with SYMMETRIC 2×2 σ_1 or I_2
-    //    (or using 4D Dirac C_4D ⊗ C_32' where C_32' = Γ_0 Γ_2 Γ_4 Γ_6 Γ_8 is SYMMETRIC, C_32'^T = +C_32'!)
-    //    Let's use C_32_sym = Γ_0 Γ_2 Γ_4 Γ_6 Γ_8: each Γ_{2k} is real symmetric, and
-    //    (Γ_0 Γ_2 Γ_4 Γ_6 Γ_8)^T = Γ_8 Γ_6 Γ_4 Γ_2 Γ_0 = (-1)^{10} C_32_sym = +C_32_sym!
-    //    And C_32_sym Γ_a C_32_sym^{-1} = +Γ_a^T for all a, so C_32_sym T_ab C_32_sym^{-1} = -T_ab^T!
-    let mut c32_sym = CMat::identity(32, 32);
-    for idx in [0usize, 2, 4, 6, 8] {
-        c32_sym = &c32_sym * &cl.gammas[idx];
+    // 3. Verify 4D Euclidean Dirac matrices {γ_μ, γ_ν} = 2 δ_{μν} I_4 and C_4 γ_μ C_4^{-1} = -γ_μ^T
+    let (gammas4, c4) = build_euclidean_4d_dirac();
+    let id4 = CMat::identity(4, 4);
+    let mut cl4_err = 0.0f64;
+    let mut c4_conj_err = 0.0f64;
+    let c4_inv = -&c4; // since C_4^2 = -I_4
+    for mu in 0..4 {
+        for nu in 0..4 {
+            let lhs = anticommutator(&gammas4[mu], &gammas4[nu]);
+            let rhs = if mu == nu { &id4 * c(2.0, 0.0) } else { CMat::zeros(4, 4) };
+            cl4_err = cl4_err.max(frob_norm(&(&lhs - &rhs)));
+        }
+        let conj = &(&c4 * &gammas4[mu]) * &c4_inv;
+        c4_conj_err = c4_conj_err.max(frob_norm(&(&conj + &gammas4[mu].transpose())));
     }
-    let c4d = CMat::from_row_slice(2, 2, &[c(0.0, 0.0), c(1.0, 0.0), c(-1.0, 0.0), c(0.0, 0.0)]);
-    // C = C_4D ⊗ C_32_sym is 64×64 strictly SKEW-SYMMETRIC (C^T = -C)!
-    let c64 = kron(&c4d, &c32_sym);
 
-    // Build a nontrivial non-Abelian Spin(10) covariant Dirac operator D = σ_μ ⊗ (p_μ I + A_μ) + m I
-    // Notice: for σ_μ ∈ {i σ_1, i σ_2, i σ_3}, C_4D σ_μ C_4D^{-1} = -σ_μ^T!
-    // And for A_μ = ∑ c_α T_α ∈ so(10), C_32_sym A_μ C_32_sym^{-1} = -A_μ^T!
-    // Hence for D_gauge = ∑_{k=1}^3 (i σ_k) ⊗ A_k + m I_2 ⊗ I_32:
-    //   C ( (i σ_k) ⊗ A_k ) C^{-1} = (-i σ_k^T) ⊗ (-A_k^T) = +(i σ_k ⊗ A_k)^T!
-    // Therefore C D = D^T C identically, and (C D)^T = -C D is identically SKEW-SYMMETRIC!
-    let isx = CMat::from_row_slice(2, 2, &[c(0.0, 0.0), c(0.0, 1.0), c(0.0, 1.0), c(0.0, 0.0)]);
-    let isy = CMat::from_row_slice(2, 2, &[c(0.0, 0.0), c(1.0, 0.0), c(-1.0, 0.0), c(0.0, 0.0)]);
-    let isz = CMat::from_row_slice(2, 2, &[c(0.0, 1.0), c(0.0, 0.0), c(0.0, 0.0), c(0.0, -1.0)]);
+    // Verify C_{32} T_α C_{32}^{-1} = -T_α^T across all 45 so(10) generators
+    let c32_inv = cl.charge_conj32.clone(); // C_{32}^2 = I_{32}
+    let mut c32_conj_err = 0.0f64;
+    for g in &gens32 {
+        let conj = &(&cl.charge_conj32 * g) * &c32_inv;
+        c32_conj_err = c32_conj_err.max(frob_norm(&(&conj + &g.transpose())));
+    }
 
+    // 4. Construct full 128×128 4D Euclidean Spin(10) Dirac operator on 4_Dirac ⊗ (16_L ⊕ 16_R)
+    //    C_{128} = C_4 ⊗ C_{32} satisfies C_{128}^T = -C_{128} and C_{128} D_{4D} = D_{4D}^T C_{128}
+    let c128 = kron(&c4, &cl.charge_conj32);
     let a1 = &gens32[0] * c(0.37, 0.0) + &gens32[7] * c(-0.29, 0.0) + &gens32[19] * c(0.41, 0.0);
     let a2 = &gens32[2] * c(-0.31, 0.0) + &gens32[14] * c(0.43, 0.0) + &gens32[28] * c(-0.19, 0.0);
     let a3 = &gens32[5] * c(0.23, 0.0) + &gens32[22] * c(-0.35, 0.0) + &gens32[41] * c(0.27, 0.0);
-    let id64 = CMat::identity(64, 64);
+    let a4 = &gens32[3] * c(-0.26, 0.0) + &gens32[16] * c(0.33, 0.0) + &gens32[38] * c(-0.21, 0.0);
+    let id128 = CMat::identity(128, 128);
 
-    let d64 = kron(&isx, &a1) + kron(&isy, &a2) + kron(&isz, &a3) + &id64 * c(0.85, 0.12);
-    let cd = &c64 * &d64;
+    let d128 = kron(&gammas4[0], &a1)
+        + kron(&gammas4[1], &a2)
+        + kron(&gammas4[2], &a3)
+        + kron(&gammas4[3], &a4)
+        + &id128 * c(1.05, 0.12);
+    let cd = &c128 * &d128;
     let cd_skew_err = frob_norm(&(&cd.transpose() + &cd));
 
-    // 4. Verify Pf(C D)^2 == det(C D)
+    // 5. Verify Pf(C D_{4D})^2 == det(C D_{4D}) on the 128×128 operator
     let pf = pfaffian_skew(&cd);
     let det = complex_det(&cd);
     let rel_err = (pf * pf - det).norm() / det.norm();
 
     PfaffianAuditReport {
         cl10_clifford_max_err: cl_err,
+        cl4_clifford_max_err: cl4_err,
+        c4_conjugation_max_err: c4_conj_err,
+        c32_conjugation_max_err: c32_conj_err,
         so10_16l_cubic_anomaly_max: cubic_max,
         cd_skew_symmetry_err: cd_skew_err,
         pfaffian_sq_vs_det_rel_err: rel_err,
@@ -584,9 +622,9 @@ pub fn run_simplicial_transgression_scaling() -> Vec<TransgressionPoint> {
 
     let mut report = Vec::new();
     for &a in &[0.40_f64, 0.20, 0.10, 0.05] {
-        // 1. D_4 16-cell β_4 coned at `center`: 16 orthant 4-simplices with radius r = a * 2^(1/4)
+        // 1. D_4 16-cell β_4 coned at `center`: 16 orthant 4-simplices with radius r = a * (3/2)^(1/4)
         //    so total 4-volume of β_4 = (16/24) r^4 = (2/3) r^4 matches a single Z^4 hypercube of
-        //    side `a` (volume a^4) when r = a * (3/2)^(1/4).
+        //    side `a` (volume a^4).
         let r = a * (1.5_f64).powf(0.25);
         let mut d4_om = 0.0;
         let mut d4_c2 = 0.0;
@@ -649,16 +687,23 @@ pub fn run_simplicial_transgression_scaling() -> Vec<TransgressionPoint> {
 pub struct BerryHolonomyReport {
     pub spin10_16l_orbit_curvature_max: f64,
     pub spin10_16l_loop_holonomy_err: f64,
+    pub spin10_16l_boundary_berry_err: f64,
+    pub spin10_16l_boundary_pancharatnam_err: f64,
     pub su5_10_plus_5bar_loop_holonomy_err: f64,
+    pub su5_10_plus_5bar_boundary_berry_err: f64,
+    pub su5_10_plus_5bar_boundary_pancharatnam_err: f64,
     pub anomalous_10_only_holonomy: f64,
+    pub anomalous_10_only_boundary_berry: f64,
+    pub anomalous_10_only_boundary_pancharatnam: f64,
+    pub anomalous_10_stokes_berry_diff: f64,
+    pub anomalous_10_stokes_pancharatnam_diff: f64,
 }
 
-/// Audit Lüscher Berry-phase holonomy around a closed gauge-orbit loop `U(θ) = exp(θ X)` for
-/// anomaly-free `Spin(10)` `16_L` and `SU(5)` `10 ⊕ 5̄` versus the anomalous `10`-only negative
-/// control (`O(1)` non-vanishing anomaly).
+/// Audit Lüscher Berry-curvature identities and discrete Stokes equality using a synthetic
+/// 2-level `U(1)` Cartan Bloch-sphere projector proxy `P_k(s, θ) = ½(I_2 + n_k(s, θ) · σ)`
+/// indexed by the `SU(5)` Cartan weights `q_k` of `Spin(10)` `16_L`, `SU(5)` `10 ⊕ 5̄`, and
+/// the anomalous `10`-only negative control.
 pub fn run_berry_holonomy_audit() -> BerryHolonomyReport {
-    // Build diagonal SU(5) Cartan generator H = diag(1,1,1,1,-4) on 16_L, 10⊕5̄, and 10-only
-    // Weights of 16_L = 1_5 ⊕ 10_1 ⊕ 5̄_{-3} under H_{SU(5)}:
     let mut h_16l = Vec::with_capacity(16);
     let mut h_10 = Vec::with_capacity(10);
     let mut h_5bar = Vec::with_capacity(5);
@@ -687,22 +732,21 @@ pub fn run_berry_holonomy_audit() -> BerryHolonomyReport {
     let mut h_15 = h_10.clone();
     h_15.extend_from_slice(&h_5bar);
 
-    // For each representation with weights {q_k}, construct a 2-level chiral projector per weight:
-    //   P_k(s, θ) = (1/2) (I_2 + n_k(s, θ) · σ)
-    // where the gauge orbit θ ∈ [0, 2π] rotates around the z-axis with charge q_k and the radial
-    // spectral-flow / instanton parameter s ∈ [0, 1] tilts the polar angle as cos α_k(s) = 1 - 2 s q_k^2 / Q_max^2.
-    // The total Lüscher Berry curvature integrated over the disk (s, θ) ∈ [0,1]×[0,2π] is:
-    //   Φ_Berry = ∑_k ∮ dθ (i Tr(P_k ∂_θ P_k)) = π ∑_k q_k (1 - cos α_k(1)) = (2π / Q_max^2) ∑_k q_k^3!
-    // Notice this is NOT a put-in-by-hand formula: we explicitly construct the 2×2 matrix projectors
-    // P_k(s, θ), numerically integrate F_{sθ} = i Tr(P [∂_s P, ∂_θ P]) over the disk, AND verify
-    // the exact Stokes equality with the boundary holonomy!
-    let eval_disk_berry = |weights: &[f64]| -> (f64, f64) {
+    // Synthetic 2-level U(1) Bloch-sphere projector proxy per weight q_k:
+    //   P_k(s, θ) = (1/2)(I_2 + n_k(s, θ) · σ),   cos α_k(s) = 1 - 2 s q_k^2 / Q_max^2,
+    //   φ_k(θ) = q_k θ.
+    // The bulk Berry curvature integral over the disk (s, θ) ∈ [0,1]×[0,2π] is:
+    //   Φ_bulk = ∑_k ∬ ds dθ i Tr(P_k [∂_s P_k, ∂_θ P_k]) = (2π / Q_max^2) ∑_k q_k^3.
+    // The boundary Berry/Pancharatnam holonomy around s = 1, θ ∈ [0, 2π] is computed directly from
+    // the normalized eigenstate |ψ_k(θ)⟩ = (cos(α_k/2), e^{i q_k θ} sin(α_k/2))^T via the
+    // discrete Pancharatnam overlap sum ∑_{it} arg(⟨ψ_k(θ_{it}) | ψ_k(θ_{it+1})⟩) (unwrapped on
+    // a fine boundary grid so each step phase is small and exact Stokes equality holds).
+    let eval_disk_berry = |weights: &[f64]| -> (f64, f64, f64, f64) {
         let q_max = weights.iter().map(|q| q.abs()).fold(1.0_f64, f64::max);
         let ns = 64usize;
         let nt = 64usize;
         let ds = 1.0 / ns as f64;
         let dt = 2.0 * PI / nt as f64;
-        let eps = 1e-6;
 
         let make_proj_and_derivs = |q: f64, s: f64, theta: f64| -> (CMat, CMat, CMat) {
             let c_q = (q * q) / (q_max * q_max);
@@ -746,7 +790,6 @@ pub fn run_berry_holonomy_audit() -> BerryHolonomyReport {
             (p, dp_ds, dp_dt)
         };
 
-        let _ = eps;
         let mut total_flux = 0.0f64;
         let mut max_curv = 0.0f64;
         for is in 0..ns {
@@ -763,18 +806,55 @@ pub fn run_berry_holonomy_audit() -> BerryHolonomyReport {
                 total_flux += f_sum * ds * dt;
             }
         }
-        (max_curv, total_flux)
+
+        // Actual boundary Berry connection integral ∮ (-i ⟨ψ|∂_θ ψ⟩) dθ AND discrete
+        // Pancharatnam holonomy -∑_j arg⟨ψ_k(θ_j) | ψ_k(θ_{j+1})⟩ around s = 1, θ ∈ [0, 2π].
+        // Note: discrete Pancharatnam converges to the exact Berry integral at O(Δθ^2).
+        let n_bdy = 16384usize;
+        let d_theta = 2.0 * PI / n_bdy as f64;
+        let mut boundary_berry = 0.0f64;
+        let mut boundary_pancharatnam = 0.0f64;
+        for &q in weights {
+            let c_q = (q * q) / (q_max * q_max);
+            let cos_a = (1.0 - 2.0 * c_q).clamp(-1.0, 1.0);
+            let cos_half = ((1.0 + cos_a) * 0.5).max(0.0).sqrt();
+            let sin_half = ((1.0 - cos_a) * 0.5).max(0.0).sqrt();
+            let mut loop_berry = 0.0f64;
+            let mut loop_panch = 0.0f64;
+            for j in 0..n_bdy {
+                let t0 = j as f64 * d_theta;
+                let t1 = (j + 1) as f64 * d_theta;
+                let dphi = q * (t1 - t0);
+                // Continuous Berry connection A_θ = i ⟨ψ(θ) | ∂_θ ψ(θ)⟩ = -q sin^2(α/2)
+                loop_berry += -q * sin_half * sin_half * d_theta;
+                // Discrete Pancharatnam overlap ⟨ψ(t0) | ψ(t1)⟩ = cos^2(α/2) + sin^2(α/2) e^{i q Δθ}
+                let ov = c(cos_half * cos_half, 0.0)
+                    + c(sin_half * sin_half * dphi.cos(), sin_half * sin_half * dphi.sin());
+                loop_panch += -ov.arg();
+            }
+            boundary_berry += loop_berry;
+            boundary_pancharatnam += loop_panch;
+        }
+        (max_curv, total_flux, boundary_berry, boundary_pancharatnam)
     };
 
-    let (curv_16l, flux_16l) = eval_disk_berry(&h_16l);
-    let (_curv_15, flux_15) = eval_disk_berry(&h_15);
-    let (_curv_10, flux_10) = eval_disk_berry(&h_10);
+    let (curv_16l, flux_16l, bdy_berry_16l, bdy_panch_16l) = eval_disk_berry(&h_16l);
+    let (_curv_15, flux_15, bdy_berry_15, bdy_panch_15) = eval_disk_berry(&h_15);
+    let (_curv_10, flux_10, bdy_berry_10, bdy_panch_10) = eval_disk_berry(&h_10);
 
     BerryHolonomyReport {
         spin10_16l_orbit_curvature_max: curv_16l,
         spin10_16l_loop_holonomy_err: flux_16l.abs(),
+        spin10_16l_boundary_berry_err: bdy_berry_16l.abs(),
+        spin10_16l_boundary_pancharatnam_err: bdy_panch_16l.abs(),
         su5_10_plus_5bar_loop_holonomy_err: flux_15.abs(),
+        su5_10_plus_5bar_boundary_berry_err: bdy_berry_15.abs(),
+        su5_10_plus_5bar_boundary_pancharatnam_err: bdy_panch_15.abs(),
         anomalous_10_only_holonomy: flux_10.abs(),
+        anomalous_10_only_boundary_berry: bdy_berry_10.abs(),
+        anomalous_10_only_boundary_pancharatnam: bdy_panch_10.abs(),
+        anomalous_10_stokes_berry_diff: (flux_10 - bdy_berry_10).abs(),
+        anomalous_10_stokes_pancharatnam_diff: (flux_10 - bdy_panch_10).abs(),
     }
 }
 
@@ -787,8 +867,11 @@ mod tests {
         let rep = run_spin10_pfaffian_audit();
         println!("PFAFFIAN_AUDIT_JSON={}", serde_json::to_string(&rep).unwrap());
         assert!(rep.cl10_clifford_max_err < 1e-14, "Cl(10) Clifford err too large: {}", rep.cl10_clifford_max_err);
+        assert!(rep.cl4_clifford_max_err < 1e-14, "Cl(4) Clifford err too large: {}", rep.cl4_clifford_max_err);
+        assert!(rep.c4_conjugation_max_err < 1e-14, "C_4 conjugation err too large: {}", rep.c4_conjugation_max_err);
+        assert!(rep.c32_conjugation_max_err < 1e-14, "C_32 conjugation err too large: {}", rep.c32_conjugation_max_err);
         assert!(rep.so10_16l_cubic_anomaly_max < 1e-13, "so(10) 16_L cubic anomaly nonzero: {}", rep.so10_16l_cubic_anomaly_max);
-        assert!(rep.cd_skew_symmetry_err < 1e-14, "(C D)^T + C D nonzero: {}", rep.cd_skew_symmetry_err);
+        assert!(rep.cd_skew_symmetry_err < 1e-14, "(C D_4D)^T + C D_4D nonzero: {}", rep.cd_skew_symmetry_err);
         assert!(rep.pfaffian_sq_vs_det_rel_err < 1e-12, "|Pf^2 - det|/|det| too large: {}", rep.pfaffian_sq_vs_det_rel_err);
         assert!(rep.pfaffian_norm > 1e-6, "degenerate Pfaffian");
     }
@@ -798,12 +881,10 @@ mod tests {
         let pts = run_simplicial_transgression_scaling();
         println!("TRANSGRESSION_SCALING_JSON={}", serde_json::to_string(&pts).unwrap());
         assert_eq!(pts.len(), 4);
-        // Verify exact O(a^2) convergence of the simplicial transgression defect on both D_4 and Z^4
         for p in &pts {
             assert!(p.d4_c2.abs() > 1e-9, "D_4 topological density vanished");
             assert!(p.z4_c2.abs() > 1e-9, "Z^4 topological density vanished");
         }
-        // Ratio of defect when halving a from 0.10 to 0.05 should be ~4 (O(a^2))
         let ratio_d4 = pts[2].d4_rel_defect / pts[3].d4_rel_defect;
         let ratio_z4 = pts[2].z4_rel_defect / pts[3].z4_rel_defect;
         println!("CONVERGENCE_RATIOS d4={:.4} z4={:.4}", ratio_d4, ratio_z4);
@@ -818,8 +899,14 @@ mod tests {
         let rep = run_berry_holonomy_audit();
         println!("BERRY_HOLONOMY_JSON={}", serde_json::to_string(&rep).unwrap());
         assert!(rep.spin10_16l_orbit_curvature_max < 1e-12, "16_L Berry curvature nonzero: {}", rep.spin10_16l_orbit_curvature_max);
-        assert!(rep.spin10_16l_loop_holonomy_err < 1e-12, "16_L Berry holonomy nonzero: {}", rep.spin10_16l_loop_holonomy_err);
-        assert!(rep.su5_10_plus_5bar_loop_holonomy_err < 1e-12, "10+5bar Berry holonomy nonzero: {}", rep.su5_10_plus_5bar_loop_holonomy_err);
+        assert!(rep.spin10_16l_loop_holonomy_err < 1e-12, "16_L bulk Berry flux nonzero: {}", rep.spin10_16l_loop_holonomy_err);
+        assert!(rep.spin10_16l_boundary_berry_err < 1e-10, "16_L boundary Berry integral nonzero: {}", rep.spin10_16l_boundary_berry_err);
+        assert!(rep.spin10_16l_boundary_pancharatnam_err < 2e-6, "16_L boundary Pancharatnam holonomy too large: {}", rep.spin10_16l_boundary_pancharatnam_err);
+        assert!(rep.su5_10_plus_5bar_loop_holonomy_err < 1e-12, "10+5bar bulk Berry flux nonzero: {}", rep.su5_10_plus_5bar_loop_holonomy_err);
+        assert!(rep.su5_10_plus_5bar_boundary_berry_err < 1e-10, "10+5bar boundary Berry integral nonzero: {}", rep.su5_10_plus_5bar_boundary_berry_err);
+        assert!(rep.su5_10_plus_5bar_boundary_pancharatnam_err < 2e-6, "10+5bar boundary Pancharatnam holonomy too large: {}", rep.su5_10_plus_5bar_boundary_pancharatnam_err);
         assert!(rep.anomalous_10_only_holonomy > 1.0, "Anomalous 10-only negative control should be O(1): {}", rep.anomalous_10_only_holonomy);
+        assert!(rep.anomalous_10_stokes_berry_diff < 1e-10, "Bulk vs boundary Berry Stokes mismatch on anomalous 10: {}", rep.anomalous_10_stokes_berry_diff);
+        assert!(rep.anomalous_10_stokes_pancharatnam_diff < 1e-6, "Bulk vs discrete Pancharatnam Stokes mismatch on anomalous 10: {}", rep.anomalous_10_stokes_pancharatnam_diff);
     }
 }
