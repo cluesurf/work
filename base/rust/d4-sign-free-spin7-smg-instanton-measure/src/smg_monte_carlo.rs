@@ -667,10 +667,46 @@ fn run_afmc_point(
 }
 
 /// Site state in the exact sign-free 4D `D_4` Monomer-Dimer-Quartet (MDQ) fermion-bag model.
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum MdqState {
     Monomer,
     Dimer(usize),
+    Empty,
+}
+
+/// Strictly validates the closed `Z`-sector bijective monomer-dimer invariant:
+/// - zero `Empty` sites,
+/// - `state[u] == Dimer(v) <=> state[v] == Dimer(u)` with `u != v` and `(u, v)` an undirected edge,
+/// - `n_mon + 2 * n_dim == n_sites` exact.
+fn assert_valid_mdq_z_state(state: &[MdqState], adj: &[Vec<usize>]) -> (usize, usize) {
+    let mut n_mon = 0usize;
+    let mut n_dim_endpoints = 0usize;
+    for (u, &st) in state.iter().enumerate() {
+        match st {
+            MdqState::Monomer => n_mon += 1,
+            MdqState::Dimer(v) => {
+                assert_ne!(u, v, "MDQ self-dimer corruption at site {u}");
+                assert_eq!(
+                    state[v],
+                    MdqState::Dimer(u),
+                    "MDQ broken dimer bijection between {u} and {v}"
+                );
+                assert!(
+                    adj[u].binary_search(&v).is_ok(),
+                    "MDQ dimer ({u}, {v}) is not a valid D_4 bond"
+                );
+                n_dim_endpoints += 1;
+            }
+            MdqState::Empty => panic!("MDQ leaked Empty worm defect into Z-sector at site {u}"),
+        }
+    }
+    assert_eq!(n_dim_endpoints % 2, 0, "MDQ odd number of dimer endpoints");
+    assert_eq!(
+        n_mon + n_dim_endpoints,
+        state.len(),
+        "MDQ site conservation violated"
+    );
+    (n_mon, n_dim_endpoints / 2)
 }
 
 fn run_mdq_worm_point(
@@ -686,20 +722,46 @@ fn run_mdq_worm_point(
     let n_bonds = torus.undirected_bonds.len();
     let mut rng = ChaCha8Rng::seed_from_u64(seed);
 
+    // Simple, deduplicated, regular undirected adjacency list built strictly from undirected_bonds.
+    // On L = 4 every site has exact degree 24; on L = 2 (+r === -r mod 2) every site has exact degree 12.
+    let mut adj: Vec<Vec<usize>> = vec![Vec::new(); n_sites];
+    for &(u, v) in &torus.undirected_bonds {
+        adj[u].push(v);
+        adj[v].push(u);
+    }
+    for nbrs in &mut adj {
+        nbrs.sort_unstable();
+        nbrs.dedup();
+    }
+    let deg = adj[0].len();
+    for nbrs in &adj {
+        assert_eq!(nbrs.len(), deg, "D_4 torus simple graph must be regular");
+    }
+
     let mut state = vec![MdqState::Monomer; n_sites];
     let g2 = g * g;
     let g4 = g2 * g2;
+    // Constant worm-sector weight c_w = max(2, 2 g^4) (exact detailed balance for every g > 0;
+    // keeps monomer-pair open/close O(1) even at strong coupling g = 7.0 so C_worm(2) stays well-sampled).
+    let c_w = (2.0 * g4).max(2.0);
+    let p_open_mm = (c_w / (2.0 * g4)).min(1.0);
+    let p_close_mm = ((2.0 * g4) / c_w).min(1.0);
+    let p_open_dim = (c_w / 2.0).min(1.0);
+    let p_close_dim = (2.0 / c_w).min(1.0);
 
     let mut z_samples = 0usize;
     let mut sum_mon_dens = 0.0f64;
     let mut sum_dim_dens = 0.0f64;
+    let mut z_steps_meas = 0u64;
     let mut worm_hist = vec![0u64; l_side];
     let mut total_worm_steps = 0u64;
 
     let total_sweeps = n_therm + n_meas;
+    let worms_per_sweep = 48usize;
 
     for sweep in 0..total_sweeps {
-        // 1. Local bond sweep (monomer-pair <-> dimer) for guaranteed ergodicity in Z
+        // 1. Local bond sweep (monomer-pair <-> dimer, t = 1) with exact detailed balance:
+        //    W(dimer) / W(2 monomers) = t^2 / g^4 = 1 / g^4.
         for &(u, v) in &torus.undirected_bonds {
             match (state[u], state[v]) {
                 (MdqState::Monomer, MdqState::Monomer) => {
@@ -720,77 +782,71 @@ fn run_mdq_worm_point(
             }
         }
 
-        // 2. Exact detailed-balance MDQ Worm update measuring G(u, v) / Z
-        let worms_per_sweep = 48;
+        // 2. Exact detailed-balance 2-defect Prokof'ev-Svistunov / Chandrasekharan MDQ worm:
+        //    Closed Z-sector: W(C) = g^{2 N_mon} t^{2 N_dim} (t = 1).
+        //    Open G(u, v) sector (u != v, both Empty): W_tilde(C'; u, v) = (c_w / N_s) g^{2 N_mon'} t^{2 N_dim'}.
+        //    Tail u stays strictly Empty until the worm closes back to Z on bond (v, u), so no
+        //    existing dimer partner can ever be overwritten.
         for _ in 0..worms_per_sweep {
-            let u = rng.gen_range(0..n_sites);
-            let mut v_opt: Option<usize> = None;
-            match state[u] {
-                MdqState::Monomer => {
-                    let p_open = (1.0 / g2).min(1.0);
-                    if rng.gen::<f64>() < p_open {
-                        // Temporarily remove monomer at u (u is both tail and head)
-                        v_opt = Some(u);
-                    }
-                }
-                MdqState::Dimer(w) => {
-                    // Remove dimer (u, w): tail = u, head = w, acceptance = 1.0 exact
-                    state[u] = MdqState::Monomer; // placeholder while worm open
-                    state[w] = MdqState::Monomer;
-                    v_opt = Some(w);
-                }
+            if sweep >= n_therm {
+                z_steps_meas += 1;
             }
+            let u = rng.gen_range(0..n_sites);
+            let w0 = adj[u][rng.gen_range(0..deg)];
+            let opened = match (state[u], state[w0]) {
+                (MdqState::Monomer, MdqState::Monomer) if rng.gen::<f64>() < p_open_mm => {
+                    state[u] = MdqState::Empty;
+                    state[w0] = MdqState::Empty;
+                    true
+                }
+                (MdqState::Dimer(p_u), MdqState::Dimer(p_w))
+                    if p_u == w0 && p_w == u && rng.gen::<f64>() < p_open_dim =>
+                {
+                    state[u] = MdqState::Empty;
+                    state[w0] = MdqState::Empty;
+                    true
+                }
+                _ => false,
+            };
 
-            if let Some(mut v) = v_opt {
+            if opened {
                 let tu = torus.coords[u][0];
-                let max_steps = 2000;
-                for _step in 0..max_steps {
+                let mut v = w0;
+                loop {
                     if sweep >= n_therm {
                         let tv = torus.coords[v][0];
                         let dt = (tv + l_side - tu) % l_side;
                         worm_hist[dt] += 1;
                         total_worm_steps += 1;
                     }
-                    let choice = rng.gen_range(0..25usize);
-                    if choice == 24 {
-                        if v == u {
-                            let p_close = g2.min(1.0);
-                            if rng.gen::<f64>() < p_close {
+                    let w = adj[v][rng.gen_range(0..deg)];
+                    if w == u {
+                        // Adjacent to tail u: fair coin chooses Monomer-Pair close vs Dimer close.
+                        if rng.gen::<bool>() {
+                            if rng.gen::<f64>() < p_close_mm {
                                 state[u] = MdqState::Monomer;
+                                state[v] = MdqState::Monomer;
                                 break;
                             }
-                        }
-                    } else {
-                        let (w, _) = torus.neighbors_24[v][choice];
-                        if w == u && v != u {
-                            // Close worm by placing dimer (v, u) with acceptance 1.0
+                        } else if rng.gen::<f64>() < p_close_dim {
                             state[u] = MdqState::Dimer(v);
                             state[v] = MdqState::Dimer(u);
                             break;
-                        } else if w != u && w != v {
-                            if let MdqState::Dimer(w2) = state[w] {
-                                if w2 != u && w2 != v {
-                                    // Shift dimer (w, w2) -> (v, w), head moves v -> w2
-                                    state[v] = MdqState::Dimer(w);
-                                    state[w] = MdqState::Dimer(v);
-                                    state[w2] = MdqState::Monomer; // now empty head
-                                    v = w2;
-                                }
-                            }
                         }
-                    }
-                    // Safety cap (should almost never trigger; restore valid Z state if hit)
-                    if _step == max_steps - 1 {
-                        state[u] = MdqState::Monomer;
-                        state[v] = MdqState::Monomer;
+                    } else if let MdqState::Dimer(w2) = state[w] {
+                        // Since u and v are both Empty, w2 is guaranteed distinct from u, v, and w.
+                        debug_assert!(w2 != u && w2 != v && w2 != w);
+                        state[v] = MdqState::Dimer(w);
+                        state[w] = MdqState::Dimer(v);
+                        state[w2] = MdqState::Empty;
+                        v = w2;
                     }
                 }
             }
         }
 
         if sweep >= n_therm {
-            let n_mon = state.iter().filter(|&&s| s == MdqState::Monomer).count();
-            let n_dim = (n_sites - n_mon) / 2;
+            let (n_mon, n_dim) = assert_valid_mdq_z_state(&state, &adj);
             sum_mon_dens += (n_mon as f64) / (n_sites as f64);
             sum_dim_dens += (2.0 * (n_dim as f64)) / (n_sites as f64);
             z_samples += 1;
@@ -800,8 +856,14 @@ fn run_mdq_worm_point(
     let nf = z_samples as f64;
     let mon_dens = sum_mon_dens / nf;
     let dim_dens = sum_dim_dens / nf;
-    // Worm susceptibility = total_worm_steps / (z_samples * worms_per_sweep * 25)
-    let norm = (nf * 48.0 * 25.0).max(1.0);
+    assert!(
+        (mon_dens + dim_dens - 1.0).abs() < 1e-14,
+        "MDQ density conservation violated: {mon_dens} + {dim_dens} != 1.0"
+    );
+
+    // Exact physical normalization: C_worm(dt) = (1 / c_w) * worm_hist[dt] / z_steps_meas
+    // equals (1 / N_s) sum_{u != v, t_v - t_u = dt} Z_G(u, v) / Z.
+    let norm = (z_steps_meas as f64) * c_w;
     let c0 = (worm_hist[0] as f64) / norm;
     let c1 = if l_side > 1 {
         0.5 * ((worm_hist[1] + worm_hist[l_side - 1]) as f64) / norm
@@ -815,8 +877,8 @@ fn run_mdq_worm_point(
     };
     let chi_bilin = (total_worm_steps as f64) / norm;
 
-    // Extract effective mass from t = 1 -> 2 on L = 4 (eliminating the t = 0 contact term),
-    // where C(1)/C(2) = cosh(m) => m = acosh(C(1)/C(2)); fall back to t = 0 -> 1 on L = 2.
+    // Extract effective mass from t = 1 -> 2 on L = 4 (where C(1)/C(2) = cosh(m) => m = acosh(C(1)/C(2)));
+    // fall back to t = 0 -> 1 on L = 2.
     let m_eff = if l_side >= 4 {
         if c2 > 0.0 && c1 > c2 {
             (c1 / c2).acosh()

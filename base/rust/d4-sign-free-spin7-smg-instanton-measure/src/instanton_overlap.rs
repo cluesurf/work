@@ -98,11 +98,14 @@ impl GaugeTorus {
                         (c[2] + dc[2]).rem_euclid(l_side),
                         (c[3] + dc[3]).rem_euclid(l_side),
                     ];
+                    // Exact primitive-torus displacement matching site angles th = 2*PI*c/L
+                    // so (th + 0.5*dth, dth) is the exact midpoint Riemann pullback of a fixed
+                    // continuum 1-form on T^4 = [0, 2*PI)^4 on BOTH D_4 and Z^4.
                     let dth = [
-                        (r[0] as f64) * PI / (l_side as f64),
-                        (r[1] as f64) * PI / (l_side as f64),
-                        (r[2] as f64) * PI / (l_side as f64),
-                        (r[3] as f64) * PI / (l_side as f64),
+                        (dc[0] as f64) * 2.0 * PI / (l_side as f64),
+                        (dc[1] as f64) * 2.0 * PI / (l_side as f64),
+                        (dc[2] as f64) * 2.0 * PI / (l_side as f64),
+                        (dc[3] as f64) * 2.0 * PI / (l_side as f64),
                     ];
                     hops[sid].push((idx_map[&cn], r, dc, dth));
                 }
@@ -914,27 +917,33 @@ fn run_toron_q1_loop_on_torus(
     let eps_y = 0.032f64;
     let eps_b = 0.036f64;
 
+    // Orientation sign s3 = sgn(det B) aligns coordinate u_3 = s3 * th_3 with n23 = s3 so BOTH
+    // D_4 and Z^4 pull back the identical oriented continuum 1-form and enclose matched continuum
+    // Berry flux Phi_10 with identical sign.
+    let s3 = if torus.is_d4 { -1.0f64 } else { 1.0f64 };
+
     let cartan_phases = |x: usize, dth: [f64; 4], s: f64| -> [f64; 5] {
         let th = [
             2.0 * PI * (torus.basis_coords[x][0] as f64) / l_f,
             2.0 * PI * (torus.basis_coords[x][1] as f64) / l_f,
             2.0 * PI * (torus.basis_coords[x][2] as f64) / l_f,
-            2.0 * PI * (torus.basis_coords[x][3] as f64) / l_f,
+            s3 * 2.0 * PI * (torus.basis_coords[x][3] as f64) / l_f,
         ];
+        let du = [dth[0], dth[1], dth[2], s3 * dth[3]];
         let ang = 2.0 * PI * s;
         let cs = ang.cos();
         let sn = ang.sin();
 
         let ay = eps_y
-            * (cs * (th[1] + 0.5 * dth[1]).sin() * dth[0]
-                + sn * (th[2] + 0.5 * dth[2]).cos() * dth[3]
-                + 0.4 * cs * dth[0]
-                + 0.4 * sn * dth[2]);
+            * (cs * (th[1] + 0.5 * du[1]).sin() * du[0]
+                + sn * (th[2] + 0.5 * du[2]).cos() * du[3]
+                + 0.4 * cs * du[0]
+                + 0.4 * sn * du[2]);
         let bb = eps_b
-            * (sn * (th[0] + 0.5 * dth[0]).cos() * dth[1]
-                - cs * (th[3] + 0.5 * dth[3]).sin() * dth[2]
-                + 0.35 * sn * dth[1]
-                - 0.35 * cs * dth[3]);
+            * (sn * (th[0] + 0.5 * du[0]).cos() * du[1]
+                - cs * (th[3] + 0.5 * du[3]).sin() * du[2]
+                + 0.35 * sn * du[1]
+                - 0.35 * cs * du[3]);
 
         // Traceless SU(5) Cartan: sum = (-3 - 3 + 2 + 2 + 2)/3 * ay + (1 - 1)*bb = 0
         [
@@ -1227,22 +1236,24 @@ fn run_nonabelian_su5_l2_crosscheck(
         (3, 4),
     ];
 
+    let s3 = if is_d4 { -1.0f64 } else { 1.0f64 };
     let build_u5 = |c: [i32; 4], dc: [i32; 4], dth: [f64; 4], s: f64| -> [[Complex64; 5]; 5] {
         let th = [
             2.0 * PI * (c[0] as f64) / l_f,
             2.0 * PI * (c[1] as f64) / l_f,
             2.0 * PI * (c[2] as f64) / l_f,
-            2.0 * PI * (c[3] as f64) / l_f,
+            s3 * 2.0 * PI * (c[3] as f64) / l_f,
         ];
+        let du = [dth[0], dth[1], dth[2], s3 * dth[3]];
         let ang = 2.0 * PI * s;
         let cs = ang.cos();
         let sn = ang.sin();
         let ay = eps_y
-            * (cs * (th[1] + 0.5 * dth[1]).sin() * dth[0]
-                + sn * (th[2] + 0.5 * dth[2]).cos() * dth[3]
-                + 0.4 * cs * dth[0]
-                + 0.4 * sn * dth[2]);
-        let off_ang = eps_off * (sn * (th[0] + 0.5 * dth[0]).cos() * dth[1] + 0.3 * cs * dth[2]);
+            * (cs * (th[1] + 0.5 * du[1]).sin() * du[0]
+                + sn * (th[2] + 0.5 * du[2]).cos() * du[3]
+                + 0.4 * cs * du[0]
+                + 0.4 * sn * du[2]);
+        let off_ang = eps_off * (sn * (th[0] + 0.5 * du[0]).cos() * du[1] + 0.3 * cs * du[2]);
 
         let p01 = constant_flux_u1_phase(l_side, c, dc, n01, 0);
         let p23 = constant_flux_u1_phase(l_side, c, dc, 0, n23);

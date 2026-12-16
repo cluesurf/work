@@ -2,7 +2,8 @@
 #![deny(warnings)]
 
 //! Deterministic non-perturbative numerical engine for:
-//! - Exact `Spin(7)` octonionic Majorana-Yukawa positivity (`det(M) = Pf(M)^2 >= 0`) and
+//! - Exact `Spin(7)` octonionic Majorana-Yukawa positivity (`det(M(m, phi)) = (m^2 + ||phi||^2)^4 >= 0`,
+//!   with `det(M) = Pf(M)^2` at `m = 0`) and
 //!   Hamming `[8, 4, 4]` Fano sign-symmetry Schur orthogonality forbidding all 28 Majorana bilinears,
 //! - Sign-problem-free 4D `D_4` mirror-wall Symmetric Mass Generation (AFMC with exact rank-8
 //!   Woodbury updates on `2^4` and `4 x 2^3` tori + Fermion-Bag MDQ Worm MC on `L = 2, 4` tori),
@@ -213,6 +214,12 @@ mod tests {
         }
         for row in &r.mdq_rows {
             assert!((row.mean_sign - 1.0).abs() < 1e-12);
+            assert!(
+                (row.monomer_density + row.dimer_density - 1.0).abs() < 1e-14,
+                "MDQ density conservation failed on {} g={}",
+                row.lattice_label,
+                row.coupling_g
+            );
             if row.l_side == 4 && row.coupling_g >= 5.5 {
                 assert!(row.monomer_density > 0.90);
                 assert!(row.extracted_m_mirror > 0.5);
