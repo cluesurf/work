@@ -19,7 +19,27 @@ For item~(1), $10^3 < 2^{10}$ implies $10^{19659} = (10^3)^{6553} < (2^{10})^{65
 \end{proof}
 
 \paragraph{Open directions.}
-Two concrete frontiers emerge directly from these boundaries. First, extending the exact many-body curved gauge-matter QCA from finite hyperbolic hinges ($10^3$--$10^4$ bare states) to extended curved patches via hyperbolic tensor networks or quantum simulation \cite{Surace2020} will test whether the persistent hyperbolic transverse mass gap observed at $L = 1, \dots, 4$ remains strictly bounded below in the $L \to \infty$ thermodynamic limit of $\{3,4,3,4\}$. Second, coupling the fourth-order isotropic $D_3$ horosphere operators of Section~\ref{sec:continuum} to dynamical non-Abelian $\SU(2)$ quantum links across nested horosphere shells offers a direct, gauge-invariant path toward studying interacting curved-space renormalization flows beyond the quadratic resolvent regime.
+Two concrete frontiers emerge directly from these boundaries. First, extending the exact many-body curved gauge-matter QCA from finite hyperbolic hinges ($10^3$--$10^4$ bare states) to extended curved patches via hyperbolic tensor networks or quantum simulation \cite{Surace2020} will test whether the persistent hyperbolic transverse mass gap observed at $L = 1, \dots, 4$ remains strictly bounded below in the $L \to \infty$ thermodynamic limit of $\{3,4,3,4\}$, and whether dynamical string breaking in non-Abelian $\SU(2)$ curved clusters exhibits the same sharp Horodecki and Garg-Mermin entanglement threshold as in the Abelian cluster. Second, coupling the fourth-order isotropic $D_3$ horosphere operators of Section~\ref{sec:continuum} to dynamical non-Abelian $\SU(2)$ quantum links across nested horosphere shells offers a direct, gauge-invariant path toward studying interacting curved-space renormalization flows beyond the quadratic resolvent regime. Table~\ref{tab:scope-matrix} records the exact boundary between what is proven and verified here and what remains open.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Domain} & \textbf{Established Here (Machine-Checked + Exact)} & \textbf{Explicitly Open Boundary} \\
+\midrule
+Curved gauge-matter QCA & Exact unitarity and $[U, G_w] = 0$ on arbitrary finite curved simplicial $2$-complexes; exact $1{,}024$-state $\Un(1)$ and $15{,}625$-state $\SU(2)$ hinges. & Thermodynamic curved $4$D volumes ($N \ge 16^4 = 65{,}536$, $2^N > 10^{19660}$) requiring tensor-network or quantum-hardware compression. \\
+Many-body Bell survival & Full $32{,}768$-state bulk partial trace ($268$ gauge-invariant states); exact string-breaking transition in $S_{\mathrm{H}}$, $S_{\mathrm{GM}}$, $C$, and $\mathcal{N}$ at $2m = \sigma_0 L$. & Unbroken-string Bell transfer is capped by the kinematic breaking ceiling $L < L_c = 2m / \sigma_0$ for any finite matter mass $m$. \\
+Hyperbolic flux tubes & Exact $L = 1..4$ curved fan vs flat strip spectra showing persistent hyperbolic transverse gap ($\Delta_\perp \approx 1.21$ vs $0.72$) and exact sector recurrences. & Asymptotic $L \to \infty$ non-perturbative string tension and multi-shell radial flux-tube broadening in full $4$D $\{3,4,3,4\}$. \\
+Horosphere continuum & Constructive $O(a_D^2)$ and Symanzik $O(a_D^4)$ norm-resolvent convergence on bounded momentum balls $|k| \le \Lambda$; exact BF stability $m^2 L^2 \ge -9/4$ and $\Delta(\Delta-3) = m^2 L^2$. & Non-perturbative interacting $4$D curved-space Yang-Mills continuum limit and real-time Lorentzian scattering beyond quadratic propagators. \\
+\bottomrule
+\end{tabularx}
+\caption{Explicit ledger separating machine-checked finite-cluster and quadratic continuum results from open thermodynamic and interacting frontiers.}
+\label{tab:scope-matrix}
+\end{table}
+
+\paragraph{Reproducibility and formal certification.}
+All six headline theorems (Theorems~\ref{thm:gauss}--\ref{thm:scope}) are machine-checked in Lean~4 using only standard classical axioms, with zero unproved stubs, zero native-evaluation shortcuts, and explicit scope headers. The accompanying deterministic Rust verification suite executes with zero unsafe code, zero pseudo-random number generators, and strict compiler-warning denial, passing all seven verification suites in under one second and reproducing bit-identical JSON outputs across repeated runs.
 
 \paragraph{Conclusion.}
 We have shown that discrete-time many-body gauge-matter quantum cellular automata on curved simplicial complexes drawn from the $\{3,4,3,4\}$ hyperbolic honeycomb maintain exact finite-step unitarity and local Gauss-law invariance across both Abelian $\Un(1)$ and non-Abelian $\SO(5)$ $\SU(2)$ sectors, exhibit a sharp dynamical string-breaking transition controlling Horodecki and Garg-Mermin Bell entanglement after tracing out all bulk matter and link degrees of freedom, replace flat-space L{\"u}scher gap softening with a persistent hyperbolic transverse mass gap, and support constructive $O(a_D^2)$ and Symanzik $O(a_D^4)$ norm-resolvent continuum limits together with exact Breitenlohner-Freedman stability and holographic scaling $\Delta(\Delta - 3) = m^2 L^2$ on nested $D_3$ horospheres.

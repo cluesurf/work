@@ -1390,7 +1390,8 @@ pub fn run_instanton_overlap_audit(smoke: bool) -> InstantonOverlapReport {
     // 1B. Smooth BPST-like S^4-Hopf SU(2) subset SU(5) Q = +1 and Q = -1 on L = 3, 4 (Z^4 and D_4)!
     let bpst_sizes: &[i32] = if smoke { &[3] } else { &[3, 4] };
     for &l_side in bpst_sizes {
-        for &(is_d4, m_bare, m_inst) in &[(false, 1.4, 2.2), (true, 1.0, 1.72)] {
+        let d4_m_inst = if l_side == 3 { 1.72 } else { 1.44 };
+        for &(is_d4, m_bare, m_inst) in &[(false, 1.4, 2.2), (true, 1.0, d4_m_inst)] {
             let torus = GaugeTorus::new(is_d4, l_side);
             let l_f = l_side as f64;
             for &target_q in &[1i32, -1i32] {

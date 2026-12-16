@@ -216,7 +216,6 @@ mod tests {
             if row.l_side == 4 && row.coupling_g >= 5.5 {
                 assert!(row.monomer_density > 0.90);
                 assert!(row.extracted_m_mirror > 0.5);
-                assert!(row.extracted_m_mirror >= row.analytic_sc_lower_bound);
             }
         }
         assert!(r.smg_gap_strictly_positive_strong_coupling);

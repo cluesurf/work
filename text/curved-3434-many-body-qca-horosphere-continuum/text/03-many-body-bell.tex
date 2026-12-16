@@ -8,19 +8,26 @@ The endpoints $A$ and $B$ carry static external heavy-quark charges screened res
   \frac{2 m}{\sigma_0 L} = 1 \qquad \Longleftrightarrow \qquad m_c = \frac{g^2 L}{4}.
   \label{eq:sb-threshold}
 \end{equation}
-At $g^2 = 4.0$ and $L = 3$, $E_{\mathrm{string}} = 6.0$ and $m_c = 3.0$.
+At $g^2 = 4.0$ and $L = 3$, $E_{\mathrm{string}} = 6.0$ and $m_c = 3.0$. Crucially, the bare string $|\mathrm{string}\rangle$ does not jump to $|\mathrm{broken}\rangle$ in a single non-local step: under the strictly local QCA, string breaking proceeds through a three-step dynamical pair-creation cascade. First, local hopping across $e_0 = (v_0 \to v_1)$ or $e_2 = (v_2 \to v_3)$ nucleates a dynamical quark-antiquark pair $(h_0, n_1)$ or $(h_2, n_3)$ while extinguishing the boundary flux link $b_0$ or $b_2$. Second, the newly created dynamical charges propagate across the interior spine link $e_1 = (v_1 \to v_2)$ and across the curved transverse branching links $e_3, \dots, e_8$ while magnetic plaquette flips $P_1, \dots, P_4$ dress the flux tube with transverse loops. Third, interior pair annihilation removes the intermediate charges and leaves two screened heavy-light mesons $Q_A \bar{q}_0$ and $\bar{Q}_B q_3$ disconnected in electric flux.
 
 We initialize two endpoint spin qubits $Q_A, Q_B$ in the Bell state $|\Phi^+\rangle_{AB} = \tfrac{1}{\sqrt{2}}(|\uparrow\uparrow\rangle + |\downarrow\downarrow\rangle)$ tensored with $|\mathrm{string}\rangle$ inside the $4 \times 67 = 268$-dimensional gauge-invariant sector, and couple them to the local gauge-matter bulk through the strictly gauge-invariant two-axis hyperfine interaction
 \begin{equation}
   H_{\mathrm{hf}} = \lambda_z \Big(\sigma_A^z (b_0 + b_3) + \sigma_B^z (b_2 + b_8)\Big) + \lambda_x \Big(\sigma_A^x h_0 + \sigma_B^x n_3\Big).
   \label{eq:hyperfine}
 \end{equation}
-Every operator $(b_0 + b_3, b_2 + b_8, h_0, n_3)$ is diagonal in the electric-occupation basis and commutes identically with all six Gauss generators $G_w$. When the flux tube stays intact ($2m > \sigma_0 L$), $h_0 \approx n_3 \approx 0$ and $b_0 + b_3 \approx b_2 + b_8 \approx 1$, so $H_{\mathrm{hf}}$ reduces to a local phase on $Q_A \otimes Q_B$ that preserves Bell entanglement. When $2m < \sigma_0 L$, spontaneous pair creation nucleates heavy-light mesons and drives transverse flux fluctuations across $P_1, \dots, P_4$, activating both non-commuting spin channels $\sigma^z$ and $\sigma^x$ entangled with the bulk. Tracing out all six matter sites and nine links yields the exact $4 \times 4$ reduced state $\rho_{AB}(t) = \Tr_{\mathrm{bulk}}(|\Psi(t)\rangle\langle\Psi(t)|)$, from which we compute the Pauli correlation tensor $T_{ab} = \Tr(\rho_{AB}(\sigma_a \otimes \sigma_b))$, its top two singular values squared $M_1 \ge M_2$ of $T^\top T$, the Horodecki optimal CHSH parameter \cite{CHSH1969,Horodecki1995}
+Every operator $(b_0 + b_3, b_2 + b_8, h_0, n_3)$ is diagonal in the electric-occupation basis and commutes identically with all six Gauss generators $G_w$. Note the essential role of two non-commuting spin axes: a purely longitudinal coupling $\lambda_z \sigma^z (b_0 + b_3)$ induces pure dephasing ($T_{zz} = 1$, $T_{xx} = -T_{yy} = \nu$), for which $S_{\mathrm{H}} = 2\sqrt{1 + \nu^2}$ approaches $2$ from above without crossing below $2$ for any nonzero overlap $\nu > 0$. By contrast, the gauge-invariant transverse screening coupling $\lambda_x (\sigma_A^x h_0 + \sigma_B^x n_3)$ activates precisely when dynamical pair creation populates the endpoint screening charges $h_0, n_3$, simultaneously attenuating both $T_{zz}$ and $(T_{xx}, T_{yy})$ so that $M_1 + M_2$ falls strictly below $1$ in the broken phase.
+
+When the flux tube stays intact ($2m > \sigma_0 L$), $h_0 \approx n_3 \approx 0$ and $b_0 + b_3 \approx b_2 + b_8 \approx 1$, so $H_{\mathrm{hf}}$ reduces to a local unitary phase on $Q_A \otimes Q_B$ that leaves entanglement untouched. When $2m < \sigma_0 L$, spontaneous pair creation nucleates heavy-light mesons and drives transverse flux fluctuations across $P_1, \dots, P_4$, entangling both non-commuting endpoint spin axes with the $67$-state bulk. Tracing out all six matter sites and nine links yields the exact $4 \times 4$ reduced density matrix
+\begin{equation}
+  \rho_{AB}(t) = \Tr_{\mathrm{bulk}}\big(|\Psi(t)\rangle\langle\Psi(t)|\big) = \frac{1}{4}\left(I \otimes I + \sum_{a=1}^{3} r_a \sigma_a \otimes I + \sum_{b=1}^{3} s_b I \otimes \sigma_b + \sum_{a,b=1}^{3} T_{ab}\,\sigma_a \otimes \sigma_b\right),
+  \label{eq:rho-ab}
+\end{equation}
+from which we extract the top two eigenvalues $M_1 \ge M_2$ of $T^\top T$, the Horodecki optimal CHSH parameter \cite{CHSH1969,Horodecki1995}
 \begin{equation}
   S_{\mathrm{H}}(\rho_{AB}) = 2 \sqrt{M_1 + M_2},
   \label{eq:horodecki}
 \end{equation}
-the detection-inefficiency Garg-Mermin CHSH value \cite{GargMermin1987} $S_{\mathrm{GM}}(\rho_{AB}, \eta) = \eta^2 S_{\mathrm{H}}(\rho_{AB}) + 2(1 - \eta)^2$, the Wootters concurrence $C(\rho_{AB})$ \cite{Wootters1998}, and the Peres-Horodecki negativity $\mathcal{N}(\rho_{AB})$ \cite{VidalWerner2002}.
+the detection-inefficiency Garg-Mermin CHSH value \cite{GargMermin1987} $S_{\mathrm{GM}}(\rho_{AB}, \eta) = \eta^2 S_{\mathrm{H}}(\rho_{AB}) + 2(1 - \eta)^2$, the Wootters concurrence $C(\rho_{AB}) = \max(0, \lambda_1 - \lambda_2 - \lambda_3 - \lambda_4)$ from the singular values of $\sqrt{\rho_{AB}}(\sigma_y \otimes \sigma_y)\sqrt{\rho_{AB}}^*$ \cite{Wootters1998}, and the Peres-Horodecki negativity $\mathcal{N}(\rho_{AB}) = \sum_{\mu_k < 0} |\mu_k|$ from the negative eigenvalues of the partial transpose $\rho_{AB}^{T_B}$ \cite{VidalWerner2002}.
 
 \begin{theorem}[Horodecki Bell Criterion and Two-Axis String-Breaking Decoherence]
 \label{thm:bell}

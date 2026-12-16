@@ -45,7 +45,13 @@ Let $\lambda = 3 + 2\sqrt{2}$ and $a_D = a_0 \lambda^{-D}$ for $a_0 > 0$ and $D 
 \end{theorem}
 
 \begin{proof}
-Elementary calculus yields the global inequalities $\tfrac{x^2}{2} - \tfrac{x^4}{24} \le 1 - \cos x \le \min\big(\tfrac{x^2}{2}, \tfrac{x^2}{2} - \tfrac{x^4}{24} + \tfrac{x^6}{720}\big)$ for all $x \in \mathbb{R}$. Summing with the $(8,1)$ weights and inserting \eqref{eq:d3-m2}--\eqref{eq:d3-m6} gives $0 \le L_{D_3,18}(k; a_D) \le |k|^2$ and
+Elementary calculus via the mean value theorem applied iteratively from $x = 0$ yields the global inequalities $\tfrac{x^2}{2} - \tfrac{x^4}{24} \le 1 - \cos x \le \min\big(\tfrac{x^2}{2}, \tfrac{x^2}{2} - \tfrac{x^4}{24} + \tfrac{x^6}{720}\big)$ for all $x \in \mathbb{R}$. For the degree-$6$ moment bound \eqref{eq:d3-m6}, direct algebraic expansion gives the exact polynomial identity
+\begin{equation}
+  8 \sum_{r \in \mathrm{NN}} (r \cdot k)^6 + \sum_{w \in \mathrm{NNN}} (w \cdot k)^6
+  = 192\,|k|^6 - 96 \sum_{i \neq j} k_i^4 k_j^2 - 1152\, k_0^2 k_1^2 k_2^2 \le 192\,|k|^6,
+  \label{eq:d3-m6-exact}
+\end{equation}
+which is sharp along the coordinate axes $k = (|k|, 0, 0)$ and produces the exact rational constant $192 / (36 \cdot 720) = 1/135$. Summing with the $(8,1)$ weights and inserting \eqref{eq:d3-m2}--\eqref{eq:d3-m6} gives $0 \le L_{D_3,18}(k; a_D) \le |k|^2$ and
 \begin{equation}
   \frac{a_D^2}{9}|k|^4 - \frac{a_D^4}{135}|k|^6 \le |k|^2 - L_{D_3,18}(k; a_D) \le \frac{a_D^2}{9}|k|^4.
 \end{equation}
@@ -53,8 +59,57 @@ Writing $\delta = |k|^2 - L_{D_3,18}(k; a_D) \ge 0$, the algebraic identity
 \begin{equation}
   L_{D_3,\mathrm{imp}}(k; a_D) - |k|^2 = \left(\frac{a_D^2}{9}|k|^4 - \delta\right) - \frac{a_D^2}{9}\,\delta\,(2|k|^2 - \delta)
 \end{equation}
-combines with $a_D |k| \le a_D \Lambda \le 3$ (which ensures $\delta \le |k|^2$ and $0 \le 2|k|^2 - \delta \le 2|k|^2$) to yield $|L_{D_3,\mathrm{imp}}(k; a_D) - |k|^2| \le \max(\tfrac{1}{135}, \tfrac{2}{81}) a_D^4 |k|^6 = \tfrac{2}{81} a_D^4 |k|^6$. Applying the resolvent bound $|(L + m^2)^{-1} - (|k|^2 + m^2)^{-1}| \le |L - |k|^2| / m^4$ for nonnegative $L, |k|^2$ completes both estimates.
+combines with $a_D |k| \le a_D \Lambda \le 3$ (which ensures $\delta \le |k|^2$ and $0 \le 2|k|^2 - \delta \le 2|k|^2$) to yield $|L_{D_3,\mathrm{imp}}(k; a_D) - |k|^2| \le \max(\tfrac{1}{135}, \tfrac{2}{81}) a_D^4 |k|^6 = \tfrac{2}{81} a_D^4 |k|^6$. Applying the resolvent identity
+\begin{equation}
+  \left|\frac{1}{L + m^2} - \frac{1}{|k|^2 + m^2}\right| = \frac{\big|L - |k|^2\big|}{(L + m^2)(|k|^2 + m^2)} \le \frac{\big|L - |k|^2\big|}{m^4}
+\end{equation}
+for nonnegative $L, |k|^2$ and $m^2 > 0$ completes both estimates.
 \end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.96, every node/.style={font=\scriptsize}]
+  % x = D * 0.90 in [0, 9.0] for D = 0..10
+  % y = (log10(err) + 17) * 0.22 in [0, 3.74] for err in [1e-17, 1e0]
+  \foreach \p/\yl in {-16/10^{-16}, -12/10^{-12}, -8/10^{-8}, -4/10^{-4}, 0/10^{0}} {
+    \draw[twZincRule, dashed] (0, {(\p+17)*0.22}) -- (9.1, {(\p+17)*0.22});
+    \node[left, text=twZinc] at (-0.08, {(\p+17)*0.22}) {$\yl$};
+  }
+  \draw[->, thick, twZincInk] (0, 0) -- (9.35, 0) node[right] {Horosphere depth $D$};
+  \draw[->, thick, twZincInk] (0, 0) -- (0, 3.95) node[above] {Supremum resolvent error};
+  \foreach \d in {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10} {
+    \draw[twZincInk] (\d*0.90, 0) -- (\d*0.90, -0.08) node[below] {$\d$};
+  }
+  % Lean bound D3-18: D=0:-0.954, 1:-2.485, 2:-4.016, 3:-5.548, 4:-7.079, 6:-10.141, 8:-13.203, 10:-16.265
+  \draw[thick, twBlue, dash pattern=on 4pt off 2pt]
+    (0.0, 3.530) -- (0.9, 3.193) -- (1.8, 2.856) -- (2.7, 2.519) -- (3.6, 2.183)
+    -- (5.4, 1.509) -- (7.2, 0.835) -- (9.0, 0.162);
+  % Measured D3-18: D=0:-2.347, 1:-3.883, 2:-5.414, 3:-6.945, 4:-8.477, 6:-11.539, 8:-14.588, 9:-15.955, 10:-15.955
+  \draw[very thick, twBlue]
+    (0.0, 3.224) -- (0.9, 2.886) -- (1.8, 2.549) -- (2.7, 2.212) -- (3.6, 1.875)
+    -- (5.4, 1.201) -- (7.2, 0.531) -- (8.1, 0.230) -- (9.0, 0.230);
+  \foreach \x/\y in {0.0/3.224, 0.9/2.886, 1.8/2.549, 2.7/2.212, 3.6/1.875, 5.4/1.201, 7.2/0.531, 8.1/0.230, 9.0/0.230} {
+    \fill[twBlue] (\x, \y) circle (2.0pt);
+  }
+  % Lean bound Symanzik imp: D=0:-2.210, 1:-5.272, 2:-8.334, 3:-11.396, 4:-14.458
+  \draw[thick, twEmerald, dash pattern=on 4pt off 2pt]
+    (0.0, 3.254) -- (0.9, 2.580) -- (1.8, 1.907) -- (2.7, 1.233) -- (3.6, 0.559);
+  % Measured Symanzik imp: D=0:-3.717, 1:-6.767, 2:-9.829, 3:-12.891, 4:-15.858, 6:-15.955, 10:-15.955
+  \draw[very thick, twEmerald]
+    (0.0, 2.922) -- (0.9, 2.251) -- (1.8, 1.578) -- (2.7, 0.904) -- (3.6, 0.251)
+    -- (5.4, 0.230) -- (9.0, 0.230);
+  \foreach \x/\y in {0.0/2.922, 0.9/2.251, 1.8/1.578, 2.7/0.904, 3.6/0.251, 5.4/0.230, 9.0/0.230} {
+    \fill[twEmerald] (\x, \y) circle (2.0pt);
+  }
+  \node[right, text=twBlue] at (5.55, 1.78) {Lean $O(a_D^2)$ bound};
+  \node[right, text=twBlue] at (5.55, 1.05) {Measured $L_{D_3,18}$};
+  \node[left, text=twEmerald] at (2.45, 0.65) {Measured $L_{D_3,\mathrm{imp}}$};
+  \node[right, text=twEmerald] at (3.65, 0.72) {Lean $O(a_D^4)$ bound};
+  \node[above, text=twZinc] at (6.8, 0.26) {IEEE-754 double-precision floor};
+\end{tikzpicture}
+\caption{Super-exponential norm-resolvent convergence along nested $\{3,4,3,4\}$ horospheres ($a_D = 0.25 (3 + 2\sqrt{2})^{-D}$, $|k| \le 2$, $m^2 = 1$). Both operators stay strictly below their constructive Lean bounds until hitting the IEEE-754 double-precision rounding floor.}
+\label{fig:horosphere-conv}
+\end{figure}
 
 Table~\ref{tab:continuum} audits the supremum resolvent errors over $|k| \le \Lambda = 2.0$ at $m^2 = 1.0$, $a_0 = 0.25$ across depths $D = 0, \dots, 10$ (full scan $D = 0..16$). Every measured value obeys the constructive Lean bounds \eqref{eq:res-bound-18} and \eqref{eq:res-bound-imp} without exception. At $D = 0$, the $18$-neighbor $D_3$ horosphere stencil already suppresses directional anisotropy by a factor of $361\times$ relative to $\mathbb{Z}^3$ ($9.58 \times 10^{-6}$ vs $3.46 \times 10^{-3}$). Because $\lambda^{-4} \approx 8.66 \times 10^{-4}$, the Symanzik-improved horosphere resolvent reaches double-precision machine accuracy ($1.39 \times 10^{-16}$) by depth $D = 4$, while the unimproved $18$-neighbor resolvent reaches machine accuracy ($1.11 \times 10^{-16}$) by depth $D = 9$.
 

@@ -39,9 +39,19 @@ For every logarithmic shell spacing $\delta > 0$, curvature radius $L > 0$, and 
 Splitting $q^{3/2} + q^{-3/2} = 2 + (q^{3/4} - q^{-3/4})^2$ and telescoping the tridiagonal cross sum $\sum_j \psi_j \psi_{j+1}$ yields \eqref{eq:radial-sbp} after inserting $e^{3\delta/4} - e^{-3\delta/4} = 2\sinh(3\delta/4)$ and $\kappa_\delta = \frac{4}{3}\sinh(3\delta/4)$. Since the Dirichlet gradient sum is nonnegative, $9/(4L^2) + m^2 \ge 0$ guarantees positivity of $\langle \psi, (L_{\mathrm{rad}} + m^2)\psi\rangle$. Items~(3) and~(4) follow by direct substitution.
 \end{proof}
 
-To verify both the BF threshold and the holographic boundary two-point scaling $\Pi_{\mathrm{ren}}(k) \sim |k|^{2\Delta - 3}$ numerically without finite-difference cancellation, we solve $(H_{\mathrm{KG}}(k))\psi = e_0$ via exact tridiagonal elimination on both $17$ coarse $\{3,4,3,4\}$ shells ($\delta = \ln(3 + 2\sqrt{2})$) and $260$ refined horosphere shells ($\delta = 0.05$, $z_{\mathrm{uv}} = 0.018$, $a_j = 0.25 z_j$). The exact discrete Dirichlet-to-Neumann boundary response is $\Pi(k) = 1 / \psi_0(k)$. Following holographic renormalization \cite{Skenderis2002}, we subtract the exact local UV contact polynomial $c_0 + c_2 |k|^2 + c_4 |k|^4$ (truncated at degree $2\lfloor \nu \rfloor$ for $\nu = \Delta - \tfrac{3}{2}$) computed analytically by exact operator differentiation $H_0 \psi^{(1)} = -D \psi^{(0)}$ and $H_0 \psi^{(2)} = -D \psi^{(1)} - D_2 \psi^{(0)}$ at $k = 0$.
+To verify both the BF threshold and the holographic boundary two-point scaling $\Pi_{\mathrm{ren}}(k) \sim |k|^{2\Delta - 3}$ numerically without finite-difference cancellation, we solve $(H_{\mathrm{KG}}(k))\psi = e_0$ via exact tridiagonal elimination on both $17$ coarse $\{3,4,3,4\}$ shells ($\delta = \ln(3 + 2\sqrt{2})$) and $260$ refined horosphere shells ($\delta = 0.05$, $z_{\mathrm{uv}} = 0.018$, $a_j = 0.25 z_j$). The exact discrete Dirichlet-to-Neumann boundary response is $\Pi(k) = 1 / \psi_0(k)$. Following holographic renormalization \cite{Skenderis2002}, we subtract the local UV contact polynomial $c_0 + c_2 s + c_4 s^2$ ($s = |k|^2$, truncated at degree $\lfloor \nu \rfloor$ for $\nu = \Delta - \tfrac{3}{2}$) computed analytically by exact operator differentiation at $s = 0$: writing $H_0 = H_{\mathrm{KG}}(0)$, $D = \diag(z_j^2 / L^2)$, and $D_2 = \diag(z_j^2 d_2 a_j^2 / L^2)$ (with isotropic $d_2 = -1/9$ on $D_3$-18 and direction-dependent $d_2(\hat{k}) = -\tfrac{1}{12}\sum_i \hat{k}_i^4$ on $\mathbb{Z}^3$), the successive linear systems
+\begin{equation}
+  H_0 \psi^{(0)} = e_0, \qquad H_0 \psi^{(1)} = -D \psi^{(0)}, \qquad H_0 \psi^{(2)} = -D \psi^{(1)} - D_2 \psi^{(0)}
+  \label{eq:holo-counterterms}
+\end{equation}
+yield the exact analytic UV counterterms
+\begin{equation}
+  c_0 = \frac{1}{\psi_0^{(0)}}, \qquad c_2 = -\frac{\psi_0^{(1)}}{\big(\psi_0^{(0)}\big)^2}, \qquad c_4 = \frac{\big(\psi_0^{(1)}\big)^2 - \psi_0^{(0)} \psi_0^{(2)}}{\big(\psi_0^{(0)}\big)^3}
+  \label{eq:holo-c024}
+\end{equation}
+with zero finite-difference step-size tuning or floating-point cancellation even for $\Delta = 4$ ($2\Delta - 3 = 5$).
 
-Table~\ref{tab:ads-bf} confirms the exact BF transition at $m^2 L^2 = -9/4 = -2.25$: every $m^2 L^2 \ge -2.25$ yields a strictly positive lowest eigenvalue on both $17$ coarse and $260$ refined shells, whereas $m^2 L^2 = -2.35$ and $-2.50$ immediately produce negative tachyonic eigenvalues. Table~\ref{tab:ads-scaling} and Figure~\ref{fig:ads-scaling} show that the fitted boundary power law recovers $\Delta = \tfrac{3}{2} + \sqrt{\tfrac{9}{4} + m^2 L^2}$ within $0.02\%$ to $1.17\%$ across negative BF-stable, massless, and positive masses ($m^2 L^2 \in [-2, 4]$), while the $18$-neighbor $D_3$ horosphere slices suppress boundary directional anisotropy by $116\times$ to $470\times$ relative to $\mathbb{Z}^3$.
+Table~\ref{tab:ads-bf} confirms the exact BF transition at $m^2 L^2 = -9/4 = -2.25$ across ten mass points from $-2.50$ to $+4.00$: every $m^2 L^2 \ge -2.25$ yields a strictly positive lowest eigenvalue on both $17$ coarse and $260$ refined shells (exceeding the infinite-depth continuum shift $\tfrac{9}{4} + m^2 L^2$ by the small positive finite-box Dirichlet ground energy $+0.00563$ on $17$ coarse shells and $+0.05697$ on $260$ refined shells), whereas $m^2 L^2 = -2.35$ and $-2.50$ immediately produce negative tachyonic eigenvalues. Table~\ref{tab:ads-scaling} and Figure~\ref{fig:ads-scaling} show that the fitted boundary power law recovers $\Delta = \tfrac{3}{2} + \sqrt{\tfrac{9}{4} + m^2 L^2}$ within $0.017\%$ to $1.170\%$ across negative BF-stable, massless, and positive masses ($m^2 L^2 \in [-2, 4]$), while the $18$-neighbor $D_3$ horosphere slices suppress boundary directional anisotropy by $116\times$ to $470\times$ relative to $\mathbb{Z}^3$.
 
 \begin{table}[ht]
 \centering
@@ -54,7 +64,11 @@ $-2.50$ & No & $-0.24437$ & $-0.19303$ & $-0.25$ \\
 $-2.35$ & No & $-0.09437$ & $-0.04303$ & $-0.10$ \\
 $-2.25$ & Yes & $+0.00563$ & $+0.05697$ & $0.00$ \\
 $-2.00$ & Yes & $+0.25563$ & $+0.30697$ & $+0.25$ \\
+$-1.75$ & Yes & $+0.50563$ & $+0.55697$ & $+0.50$ \\
+$-1.00$ & Yes & $+1.25563$ & $+1.30697$ & $+1.25$ \\
 $0.00$ & Yes & $+2.25563$ & $+2.30697$ & $+2.25$ \\
+$+1.00$ & Yes & $+3.25563$ & $+3.30697$ & $+3.25$ \\
+$+2.00$ & Yes & $+4.25563$ & $+4.30697$ & $+4.25$ \\
 $+4.00$ & Yes & $+6.25563$ & $+6.30697$ & $+6.25$ \\
 \bottomrule
 \end{tabular}
