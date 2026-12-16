@@ -1,3 +1,4 @@
+\FloatBarrier
 \section{Matrix-Sign Lipschitz Stability and Thermodynamic Scaling Theorems}\label{sec:formal-stability}
 
 To connect the numerical observations on smooth BPST instantons and three-volume SMG Monte Carlo directly to rigorous operator inequalities, we formalize three general theorems governing overlap sign stability, $\SU(5)$ stout-pullback anomaly cancellation, and thermodynamic-limit order-parameter vanishing.
@@ -6,6 +7,7 @@ To connect the numerical observations on smooth BPST instantons and three-volume
 
 The overlap chiral projector $\hat{P}_+(U) = \frac{1}{2}(1 - \sgn(H_W(U)))$ and its Pancharatnam-L{\"u}scher holonomy respond to lattice discretization perturbations $\delta H$ at a rate governed inversely by the spectral gap of the Hermitian Wilson kernel $H_W(U)$. Using the spectral decomposition of arbitrary finite-dimensional Hermitian matrices, we establish an exact all-orders Frobenius-norm Davis-Kahan-Sylvester inequality~\cite{DavisKahan1970} together with the Neuberger-Hern{\'a}ndez-Jansen-L{\"u}scher admissibility lower bound~\cite{Neuberger1998,HernandezJansenLuscher1999}.
 
+\needspace{12\baselineskip}
 \begin{theorem}[Matrix-Sign Lipschitz Stability and Admissibility Gap Bound]\label{thm:sign-lipschitz}
 Let $H_1 = U_1 \diag(\mu) U_1^\dagger$ and $H_2 = U_2 \diag(\nu) U_2^\dagger$ be $N \times N$ Hermitian matrices with unitary eigenbases $U_1, U_2$ and real spectra obeying $|\mu_i| \ge \Delta_1 > 0$ and $|\nu_j| \ge \Delta_2 > 0$ for all $i, j$. Set $S_k = \sgn(H_k)$ and $\hat{P}_{+,k} = \frac{1}{2}(I_N - S_k)$. Then the Frobenius norms satisfy
 \begin{equation}\label{eq:dk-sign}

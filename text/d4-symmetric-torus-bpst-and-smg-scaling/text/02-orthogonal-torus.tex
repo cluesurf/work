@@ -61,7 +61,7 @@ If $2L \mid x_\mu$ for each $\mu$, then $\sum_\mu x_\mu = 2L \sum_\mu k_\mu$ is 
 \end{proof}
 
 \begin{theorem}[Oblique Gram Shear and Orthogonal Dual Momentum]\label{thm:gram-dual}
-The primitive-basis Gram matrix $G = B^T B$ satisfies $\Tr(G) = 8$, $\det(G) = 4$, and has exact orthogonal eigenvectors with eigenvalues
+The primitive-basis Gram matrix $G = B^T B$ satisfies $\Tr(G) = 8$, $\det(G) = 4$, and has four mutually orthogonal eigenvectors with eigenvalues
 \begin{equation}\label{eq:gram-spec}
   \lambda(G) = \left\{\, 2 - \sqrt{3},\; 2,\; 2,\; 2 + \sqrt{3} \,\right\},
   \qquad
@@ -75,11 +75,11 @@ attained without cross-term squeezing by the eight axial vectors $\pm (\pi / L) 
 \begin{equation}\label{eq:free-wilson}
   W_{D_4}(r_W, p) = \frac{r_W}{3} \sum_{0 \le \mu < \nu \le 3} \big(1 - \cos p_\mu \cos p_\nu\big)
 \end{equation}
-vanishes at $p = 0$ and evaluates to $2 r_W$ at $(\pi, 0, 0, 0)$ and $(\frac{\pi}{2}, \frac{\pi}{2}, \frac{\pi}{2}, \frac{\pi}{2})$, and to $\frac{8}{3} r_W$ at $(\pi, \pi, 0, 0)$, placing all $15$ fermion doublers at $W_{D_4} \ge 2 r_W$ so that $m_0 = r_W = 1$ sits at the exact midpoint of the topological mass window $(0, 2 r_W)$ with unit free spectral gap.
+vanishes at $p = 0$ and satisfies the universal lower bound $W_{D_4}(r_W, p) \ge 2 r_W$ for every nonzero zero of the free kinetic operator $K_\mu(p) = \frac{1}{3}\sin p_\mu \sum_{\nu \neq \mu} \cos p_\nu = 0$ with $(\cos p_0, \dots, \cos p_3) \neq \pm(1,1,1,1)$. Across $T^4 / 2\pi D_4^*$, these comprise $71$ nonzero doublers in five orbits: $4$ at $(\pi, 0, 0, 0)$ ($2 r_W$), $3$ at $(\pi, \pi, 0, 0)$ ($\frac{8}{3} r_W$), $8$ at $(\pm\frac{\pi}{2})^4$ ($2 r_W$), $24$ at permutations of $(0, \pi, \pm\frac{\pi}{2}, \pm\frac{\pi}{2})$ ($\frac{7}{3} r_W$), and $32$ at permutations of $(0, \pm\frac{2\pi}{3}, \pm\frac{2\pi}{3}, \pm\frac{2\pi}{3})$ ($\frac{9}{4} r_W$), so $m_0 = r_W = 1$ sits at the exact midpoint of $(0, 2 r_W)$ with unit free spectral gap.
 \end{theorem}
 
 \begin{proof}
-Direct multiplication verifies that $(1, 1, 0, 0)^T$ and $(1, 0, 0, -1)^T$ have eigenvalue $2$, while $(1, -1, \pm\sqrt{3}, 1)^T$ have eigenvalues $2 \pm \sqrt{3}$. Rationalizing the ratio yields $(2+\sqrt{3})/(2-\sqrt{3}) = (2+\sqrt{3})^2 = 7 + 4\sqrt{3} > 13.92$. If $m \in \mathbb{Z}^4$ has a nonzero component $m_{\mu_0} \neq 0$, then $m_{\mu_0}^2 \ge 1$ and $\sum_\mu m_\mu^2 \ge 1$, giving Eq.~\eqref{eq:dual-bound}. Evaluating Eq.~\eqref{eq:free-wilson} on the four Brillouin-zone orbits modulo $D_4^*$ gives $0$, $2 r_W$, $\frac{8}{3} r_W$, and $2 r_W$ respectively.
+Direct multiplication verifies that $(1, 1, 0, 0)^T$ and $(1, -1, 0, -2)^T$ have eigenvalue $2$, while $(1, -1, \pm\sqrt{3}, 1)^T$ have eigenvalues $2 \pm \sqrt{3}$, and all six pairwise inner products vanish identically. Rationalizing the ratio yields $(2+\sqrt{3})/(2-\sqrt{3}) = (2+\sqrt{3})^2 = 7 + 4\sqrt{3} > 13.92$. If $m \in \mathbb{Z}^4$ has a nonzero component $m_{\mu_0} \neq 0$, then $m_{\mu_0}^2 \ge 1$ and $\sum_\mu m_\mu^2 \ge 1$, giving Eq.~\eqref{eq:dual-bound}. For any zero of $K_\mu(p)$ with $c_\mu = \cos p_\mu$, each index satisfies either $c_\mu = \pm 1$ or $\sum_{\nu \neq \mu} c_\nu = 0$. If some $\mu_0$ obeys $S_{\mu_0} = \sum_{\nu \neq \mu_0} c_\nu = 0$, the identity $2\sum_{\mu<\nu} c_\mu c_\nu = 2 c_{\mu_0} S_{\mu_0} + S_{\mu_0}^2 - \sum_{\nu \neq \mu_0} c_\nu^2 = -\sum_{\nu \neq \mu_0} c_\nu^2 \le 0$ immediately forces $W_{D_4}(r_W, p) \ge 2 r_W$. Otherwise every $c_\mu \in \{\pm 1\}$ with $(c_0, c_1, c_2, c_3) \neq \pm(1,1,1,1)$, for which direct evaluation gives $\sum_{\mu<\nu} c_\mu c_\nu \in \{0, -2\}$ and $W_{D_4} \in \{2 r_W, \frac{8}{3} r_W\}$. Evaluating Eq.~\eqref{eq:free-wilson} on representatives of the five orbits gives $2 r_W$, $\frac{8}{3} r_W$, $2 r_W$, $\frac{7}{3} r_W$, and $\frac{9}{4} r_W$.
 \end{proof}
 
 The $13.93\times$ metric shear in Theorem~\ref{thm:gram-dual} explains the geometric root cause of the oblique $D_4$ BPST gap reversal. Embedding an instanton core of fixed angular width in oblique basis coordinates stretches one principal axis by $\sqrt{2+\sqrt{3}} \approx 1.932$ while compressing the perpendicular axis by $\sqrt{2-\sqrt{3}} \approx 0.518$, pinching the instanton core down to the cutoff scale along the compressed direction and driving near-zero modes into the Hermitian Wilson operator $H_W$. Passing to $T_{\mathrm{orth}}(L)$ removes this shear completely while keeping every local $D_4$ link isotropic.

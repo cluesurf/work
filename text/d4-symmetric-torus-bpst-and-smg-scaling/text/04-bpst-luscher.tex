@@ -21,7 +21,7 @@ where $u_2 = e^{-3 i a_Y} u_2^{\mathrm{SU}(2)}$ and $u_3 = e^{+2 i a_Y}$. On a $
 
 \begin{table}[t]
 \centering
-\caption{Live single-point smooth BPST overlap index $\ind(D_{\mathrm{ov}})$, Hermitian Wilson spectral gap $\min|\lambda(H_W)|$, and maximum plaquette defect $\max\|1 - U_{\mathrm{plaq}}\|_F$ across oblique $D_4$, matched $\mathbb{Z}^4$, and $B_4$-symmetric orthogonal $D_4$ ($T_{\mathrm{orth}}(2)$, $128$ sites). Gentle smearing matches total staple weight $n_{\mathrm{st}} \rho = 0.16$ ($\rho = 0.020$ on $D_4$, $\rho = 0.16/6 \approx 0.0267$ on $\mathbb{Z}^4$). Strong stress smearing matches $n_{\mathrm{st}} \rho = 0.60$ ($\rho = 0.075$ on $D_4$, $\rho = 0.100$ on $\mathbb{Z}^4$).}
+\caption{Live single-point smooth BPST overlap index $\ind(D_{\mathrm{ov}})$, Hermitian Wilson spectral gap $\min|\lambda(H_W)|$, and maximum plaquette defect $\max\|1 - U_{\mathrm{plaq}}\|_F$ ($Q = +1 / -1$ pairs shown wherever they differ in the fourth decimal place) across oblique $D_4$, $\mathbb{Z}^4$ ($L = 3, 4$), and $B_4$-symmetric orthogonal $D_4$ ($T_{\mathrm{orth}}(2)$, $128$ sites). Gentle smearing matches total staple weight $n_{\mathrm{st}} \rho = 0.16$ ($\rho = 0.020$ on $D_4$, $\rho = 0.16/6 \approx 0.0267$ on $\mathbb{Z}^4$). Strong stress smearing matches $n_{\mathrm{st}} \rho = 0.60$ ($\rho = 0.075$ on $D_4$, $\rho = 0.100$ on $\mathbb{Z}^4$).}
 \label{tab:bpst-index-gap}
 \footnotesize
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
@@ -31,10 +31,10 @@ Lattice & Sites $N$ & $n_{\mathrm{smear}}$ & Weight $n_{\mathrm{st}}\rho$ & $Q_{
 $D_4 / (3 B \mathbb{Z}^4)$ (oblique) & $81$ & $0$ & $0.00$ & $+1 / -1$ & $+1 / -1$ & $0.01817 / 0.01842$ & $2.6530$ \\
 $\mathbb{Z}^4 / (3 \mathbb{Z})^4$ & $81$ & $0$ & $0.00$ & $+1 / -1$ & $+1 / -1$ & $0.14324 / 0.14324$ & $1.7525$ \\
 $\mathbb{Z}^4 / (3 \mathbb{Z})^4$ & $81$ & $1$ & $0.16$ & $+1 / -1$ & $+1 / -1$ & $0.10272 / 0.10272$ & $1.6525$ \\
-$\mathbb{Z}^4 / (3 \mathbb{Z})^4$ & $81$ & $2$ & $0.16$ & $+1 / -1$ & $+1 / -1$ & $0.05738 / 0.05738$ & $1.5416$ \\
+$\mathbb{Z}^4 / (3 \mathbb{Z})^4$ & $81$ & $2$ & $0.16$ & $+1 / -1$ & $+1 / -1$ & $0.05738 / 0.05738$ & $1.5416 / 1.5417$ \\
 $D_4 / (4 \mathbb{Z})^4$ (orthogonal) & $128$ & $0$ & $0.00$ & $+1 / -1$ & $+1 / -1$ & $0.23264 / 0.23264$ & $1.8979$ \\
 $D_4 / (4 \mathbb{Z})^4$ (orthogonal) & $128$ & $1$ & $0.16$ & $+1 / -1$ & $+1 / -1$ & $0.22541 / 0.22541$ & $1.8474$ \\
-$D_4 / (4 \mathbb{Z})^4$ (orthogonal) & $128$ & $2$ & $0.16$ & $+1 / -1$ & $+1 / -1$ & $0.21780 / 0.21780$ & $1.7924$ \\
+$D_4 / (4 \mathbb{Z})^4$ (orthogonal) & $128$ & $2$ & $0.16$ & $+1 / -1$ & $+1 / -1$ & $0.21780 / 0.21780$ & $1.7923 / 1.7925$ \\
 $\mathbb{Z}^4 / (4 \mathbb{Z})^4$ & $256$ & $0$ & $0.00$ & $+1 / -1$ & $+1 / -1$ & $0.30429 / 0.30429$ & $1.5869$ \\
 $\mathbb{Z}^4 / (4 \mathbb{Z})^4$ & $256$ & $2$ & $0.16$ & $+1 / -1$ & $+1 / -1$ & $0.35659 / 0.35659$ & $1.4980$ \\
 \midrule
@@ -45,11 +45,11 @@ $D_4 / (4 \mathbb{Z})^4$ (strong stress) & $128$ & $2$ & $0.60$ & $+1$ & $\mathb
 \end{tabular*}
 \end{table}
 
-Table~\ref{tab:bpst-index-gap} records all $18$ single-point $Q = \pm 1$ measurements together with the three strong-smearing stress tests. Three quantitative features stand out immediately:
+Table~\ref{tab:bpst-index-gap} records all $18$ single-point $Q = \pm 1$ measurements together with the three strong-smearing stress tests. Because the equation $8 L^4 = M^4$ has no positive integer solution ($8 = 2^3$ is not a fourth power), no orthogonal $D_4$ torus shares the exact site count of a hypercubic $\mathbb{Z}^4$ torus. Consequently, we bracket the $128$-site orthogonal $T_{\mathrm{orth}}(2)$ ($1.58\times$ larger than $81$-site $\mathbb{Z}^4$ $L = 3$ and $2.0\times$ smaller than $256$-site $\mathbb{Z}^4$ $L = 4$, which shares $T_{\mathrm{orth}}(2)$'s exact Cartesian angular spacing $\Delta\theta = \pi/2$ and $\|p_{\min}\|^2 = 2.4674$) cleanly between both hypercubic neighbors, while also noting that switching from oblique to orthogonal $D_4$ replaces the oblique pairwise-cosine instanton profile ($m_{\mathrm{inst}} = 1.72$) with the standard orthogonal profile ($m_{\mathrm{inst}} = 2.2$) used identically on $\mathbb{Z}^4$. Three quantitative features stand out:
 \begin{enumerate}
-  \item \textbf{Complete elimination of the oblique spectral-gap collapse.} Switching from oblique $D_4 / (3 B \mathbb{Z}^4)$ ($81$ sites) to $B_4$-symmetric orthogonal $T_{\mathrm{orth}}(2) = D_4 / (4\mathbb{Z})^4$ ($128$ sites) lifts the raw single-point BPST gap by $12.81\times$ (from $0.01817$ to $0.23264$) and cuts the maximum plaquette defect from $2.6530$ down to $1.8979$. Even without any link smearing, orthogonal $D_4$ ($128$ sites) surpasses raw $\mathbb{Z}^4$ $L = 3$ ($0.14324$) by $1.624\times$.
-  \item \textbf{Robustness under gentle stout smearing versus coarse $\mathbb{Z}^4$ shrinking.} At matched gentle staple weight $n_{\mathrm{st}}\rho = 0.16$, two steps of triangular smearing on $T_{\mathrm{orth}}(2)$ reduce $\max\|1 - U_\triangle\|_F$ from $1.8979$ to $1.7924$ while retaining $93.6\%$ of its spectral gap ($0.23264 \to 0.21780$) and preserving $\ind(D_{\mathrm{ov}}) = \pm 1$ identically. On coarse $\mathbb{Z}^4$ $L = 3$, the same matched staple weight shrinks the instanton core sharply enough to collapse the spectral gap by $2.50\times$ (from $0.14324$ down to $0.05738$). Only on the twice-larger $256$-site $\mathbb{Z}^4$ $L = 4$ lattice does square stout smearing lift the gap ($0.30429 \to 0.35659$, $+17.2\%$).
-  \item \textbf{Topological retention at strong staple weight.} At matched strong weight $n_{\mathrm{st}}\rho = 0.60$ ($n_{\mathrm{smear}} = 2$), coarse $\mathbb{Z}^4$ $L = 3$ unwinds the instanton completely and drops to $\ind(D_{\mathrm{ov}}) = 0$. In contrast, orthogonal $D_4$ ($T_{\mathrm{orth}}(2)$) retains exact $\ind(D_{\mathrm{ov}}) = +1$ with a wide spectral gap ($0.17239$) and cuts its maximum triangle plaquette defect down to $1.4194$.
+  \item \textbf{Elimination of the oblique spectral-gap collapse and hypercubic bracketing.} Switching from oblique $D_4 / (3 B \mathbb{Z}^4)$ ($81$ sites) to orthogonal $T_{\mathrm{orth}}(2) = D_4 / (4\mathbb{Z})^4$ ($128$ sites) lifts the raw single-point BPST gap by $12.81\times$ ($0.01817 \to 0.23264$) and cuts $\max\|1 - U_{\mathrm{plaq}}\|_F$ from $2.6530$ to $1.8979$. Across site counts, the raw gap $0.23264$ on $128$-site $T_{\mathrm{orth}}(2)$ sits squarely between $81$-site $\mathbb{Z}^4$ ($0.14324$, $1.624\times$ wider) and $256$-site $\mathbb{Z}^4$ ($0.30429$, $0.765\times$ as wide), showing that the prior oblique $D_4$ collapse was entirely a metric-shear artifact.
+  \item \textbf{Robustness under gentle stout smearing versus coarse $\mathbb{Z}^4$ shrinking.} At matched gentle staple weight $n_{\mathrm{st}}\rho = 0.16$, two steps of triangular smearing on $T_{\mathrm{orth}}(2)$ reduce $\max\|1 - U_\triangle\|_F$ from $1.8979$ to $1.7923 / 1.7925$ while retaining $93.6\%$ of its spectral gap ($0.23264 \to 0.21780$) and preserving $\ind(D_{\mathrm{ov}}) = \pm 1$ identically. On coarse $81$-site $\mathbb{Z}^4$ $L = 3$, the same matched staple weight shrinks the instanton core sharply enough to collapse the spectral gap by $2.50\times$ ($0.14324 \to 0.05738$). Only on the twice-larger $256$-site $\mathbb{Z}^4$ $L = 4$ lattice does square stout smearing lift the gap ($0.30429 \to 0.35659$, $+17.2\%$).
+  \item \textbf{Topological retention at strong staple weight.} At matched strong weight $n_{\mathrm{st}}\rho = 0.60$ ($n_{\mathrm{smear}} = 2$), coarse $81$-site $\mathbb{Z}^4$ $L = 3$ unwinds the instanton completely and drops to $\ind(D_{\mathrm{ov}}) = 0$. In contrast, $128$-site orthogonal $D_4$ retains exact $\ind(D_{\mathrm{ov}}) = +1$ with a wide spectral gap ($0.17239$) and cuts its maximum triangle plaquette defect down to $1.4194$.
 \end{enumerate}
 
 \subsection{Live \texorpdfstring{$\SU(5)$ $10 \oplus \bar{5}$}{SU(5) 10 + 5bar} Closed-Loop L{\"u}scher Holonomy Cancellation}
@@ -70,7 +70,7 @@ For each torus and smearing level, we close a $4$-step loop in the joint $(m_{\m
 \footnotesize
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
 \toprule
-Lattice & $n_{\mathrm{sm}}$ & $\rho$ & $\min|\lambda(H_W)|$ & $\max\|1-U_p\|_F$ & $\Phi_{10}$ (rad) & $\Phi_{\bar{5}}$ (rad) & $\delta\Phi$ (rad) & $|\delta\Phi|/|\Phi_{10}|$ \\
+Lattice & $n_{\mathrm{sm}}$ & $\rho$ & $\min|\lambda(H_W)|$ & $\max\|1-U_p\|_F$ & $\Phi_{10}$ (rad) & $\Phi_{\bar{5}}$ (rad) & $\delta\Phi$ (rad) & $r_{\mathrm{rel}}$ \\
 \midrule
 $D_4$ oblique ($L=3$) & $0$ & $0.000$ & $0.01475$ & $2.656$ & $+7.286 \times 10^{-6}$ & $-7.298 \times 10^{-6}$ & $-1.204 \times 10^{-8}$ & $1.649 \times 10^{-3}$ \\
 $\mathbb{Z}^4$ ($L=3$) & $0$ & $0.000$ & $0.14125$ & $1.747$ & $+4.358 \times 10^{-5}$ & $-4.358 \times 10^{-5}$ & $+2.256 \times 10^{-9}$ & $5.177 \times 10^{-5}$ \\
@@ -139,7 +139,7 @@ compute all eigenvalues and eigenvectors via divide-and-conquer real symmetric e
 
   % Right panel: Relative Luscher defect log10(|delta_Phi|/|Phi_10|)
   \begin{scope}[shift={(7.55,0)}]
-    \node[font=\scriptsize\bfseries, text=twZincInk] at (3.65,3.58) {(b) Relative $10 \oplus \bar{5}$ Defect $|\delta\Phi|/|\Phi_{10}|$ (Log Scale)};
+    \node[font=\scriptsize\bfseries, text=twZincInk] at (3.65,3.58) {(b) Relative $10 \oplus \bar{5}$ Defect $r_{\mathrm{rel}}$ (Log Scale)};
     \draw[twZincRule, thin] (0.70,0.55) -- (6.75,0.55);
     \draw[twZincRule, thin] (0.70,0.55) -- (0.70,3.20);
     \foreach \lbl/\y in {$10^{-6}$/0.55, $10^{-5}$/1.30, $10^{-4}$/2.05, $10^{-3}$/2.80} {
@@ -169,6 +169,6 @@ compute all eigenvalues and eigenvectors via divide-and-conquer real symmetric e
     \node[below=1pt, font=\tiny, align=center, text=twZincInk] at (6.20,0.52) {Orth.\\s-sm2};
   \end{scope}
 \end{tikzpicture}
-\caption{Live $Q = +1$ smooth BPST comparison across oblique $D_4$ ($L=3$), $\mathbb{Z}^4$ ($L=3$), and $B_4$-symmetric orthogonal $D_4$ ($L=2$, $128$ sites, labeled Orth.). (a) Replacing oblique with orthogonal $D_4$ lifts $\min|\lambda(H_W)|$ by $15.66\times$ and maintains a $3.90\times$ wider gap than smeared $\mathbb{Z}^4$ at matched gentle staple weight. (b) Orthogonal $D_4$ suppresses $|\delta\Phi|/|\Phi_{10}|$ monotonically from $1.26\times 10^{-5}$ (raw, $4.11\times$ below raw $\mathbb{Z}^4$) down to $3.04\times 10^{-6}$ (strong smearing, where $\mathbb{Z}^4$ loses $Q=+1$), whereas gentle smearing on $\mathbb{Z}^4$ drives an accidental sign-flip crossing right before topological collapse.}
+\caption{Live $Q = +1$ smooth BPST comparison across oblique $D_4$ ($L=3$, $81$ sites), $\mathbb{Z}^4$ ($L=3$, $81$ sites), and $B_4$-symmetric orthogonal $D_4$ ($L=2$, $128$ sites, labeled Orth.). (a) Replacing oblique with orthogonal $D_4$ lifts $\min|\lambda(H_W)|$ by $15.66\times$ and maintains a $3.90\times$ wider gap than smeared $\mathbb{Z}^4$ at matched gentle staple weight. (b) Orthogonal $D_4$ suppresses $r_{\mathrm{rel}} = |\delta\Phi|/\max(|\Phi_{10}|, |\Phi_{\bar{5}}|)$ monotonically from $1.26\times 10^{-5}$ (raw, $4.11\times$ below raw $\mathbb{Z}^4$) down to $3.04\times 10^{-6}$ (strong smearing, where $\mathbb{Z}^4$ loses $Q=+1$), whereas gentle smearing on $\mathbb{Z}^4$ drives an accidental sign-flip crossing right before topological collapse.}
 \label{fig:bpst-comparison}
 \end{figure}
