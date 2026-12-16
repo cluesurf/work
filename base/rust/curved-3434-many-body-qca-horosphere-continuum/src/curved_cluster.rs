@@ -167,9 +167,9 @@ impl CurvedComplex {
         ];
         let toggle_mask = bits[0] | bits[1] | bits[2];
         let mut forward_mask = 0usize;
-        for k in 0..3 {
+        for (k, &bit) in bits.iter().enumerate() {
             if tri.signs[k] > 0 {
-                forward_mask |= bits[k];
+                forward_mask |= bit;
             }
         }
         let c = phi.cos();
@@ -345,12 +345,17 @@ pub fn run_abelian_cluster_a_audit() -> AbelianCurvedClusterAudit {
         let mut u_psi = psi0.clone();
         cx.apply_qca_step(&mut u_psi, dt, g_sq, mass, hopping_j, plaq_k);
         for v in 0..cx.num_vertices {
-            let mut g_psi: Vec<Complex64> = (0..full_dim)
-                .map(|s| psi0[s] * (charges_table[s][v] as f64))
+            let mut g_psi: Vec<Complex64> = psi0
+                .iter()
+                .zip(charges_table.iter())
+                .map(|(&a, ch)| a * (ch[v] as f64))
                 .collect();
             cx.apply_qca_step(&mut g_psi, dt, g_sq, mass, hopping_j, plaq_k);
-            let comm: Vec<Complex64> = (0..full_dim)
-                .map(|s| g_psi[s] - u_psi[s] * (charges_table[s][v] as f64))
+            let comm: Vec<Complex64> = g_psi
+                .iter()
+                .zip(u_psi.iter())
+                .zip(charges_table.iter())
+                .map(|((&ga, &ua), ch)| ga - ua * (ch[v] as f64))
                 .collect();
             let err = vec_norm(&comm);
             if *tag == "singlet" {
@@ -366,14 +371,19 @@ pub fn run_abelian_cluster_a_audit() -> AbelianCurvedClusterAudit {
             cx.apply_qca_step(&mut u12_psi, dt, g_sq, mass, hopping_j, plaq_k);
         }
         for v in 0..cx.num_vertices {
-            let mut g_psi: Vec<Complex64> = (0..full_dim)
-                .map(|s| psi0[s] * (charges_table[s][v] as f64))
+            let mut g_psi: Vec<Complex64> = psi0
+                .iter()
+                .zip(charges_table.iter())
+                .map(|(&a, ch)| a * (ch[v] as f64))
                 .collect();
             for _ in 0..12 {
                 cx.apply_qca_step(&mut g_psi, dt, g_sq, mass, hopping_j, plaq_k);
             }
-            let comm: Vec<Complex64> = (0..full_dim)
-                .map(|s| g_psi[s] - u12_psi[s] * (charges_table[s][v] as f64))
+            let comm: Vec<Complex64> = g_psi
+                .iter()
+                .zip(u12_psi.iter())
+                .zip(charges_table.iter())
+                .map(|((&ga, &ua), ch)| ga - ua * (ch[v] as f64))
                 .collect();
             max_multi_step_gauss_err = max_multi_step_gauss_err.max(vec_norm(&comm));
         }

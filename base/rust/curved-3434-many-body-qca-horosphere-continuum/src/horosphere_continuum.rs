@@ -328,6 +328,7 @@ fn extract_holographic_boundary_correlator(
 /// subtracting exact analytic UV counterterms `c_0 + c_2 k^2 + c_4 k^4` obtained directly from
 /// exact operator differentiation `(H_0 + s D) ψ(s) = e_0` at `s = 0` (`D = diag(z_j^2)`),
 /// eliminating all finite-difference cancellation!
+#[allow(clippy::too_many_arguments)]
 fn compute_renormalized_pi(
     n_shells: usize,
     delta: f64,
@@ -460,12 +461,12 @@ pub fn run_ads_propagator_audit() -> AdsHorospherePropagatorAudit {
     let lam = horosphere_lambda();
     let delta_coarse = lam.ln(); // exact {3,4,3,4} horosphere step ln(3 + 2√2) ≈ 1.762747
     let coarse_shells = 17usize; // D = 0..16
-    let refined_shells = 240usize;
+    let refined_shells = 260usize;
     let delta_refined = 0.05;
-    let z_uv = 0.03;
+    let z_uv = 0.018;
 
     // 1. Breitenlohner-Freedman stability audit at k = 0 across m^2 L^2 ∈ [-2.5, +4.0].
-    let bf_masses = [-2.50, -2.35, -2.25, -2.00, -1.50, -1.00, 0.0, 1.0, 2.0, 4.0];
+    let bf_masses = [-2.50, -2.35, -2.25, -2.00, -1.75, -1.00, 0.0, 1.0, 2.0, 4.0];
     let mut bf_stability_scan = Vec::with_capacity(bf_masses.len());
     for &m2 in &bf_masses {
         let mc = build_radial_plus_horosphere_matrix(coarse_shells, delta_coarse, z_uv, [0.0; 3], m2, false);
@@ -493,8 +494,8 @@ pub fn run_ads_propagator_audit() -> AdsHorospherePropagatorAudit {
 
     // 2. Boundary correlator power-law scaling Π_ren(k) ~ |k|^{2Δ - 3} across negative BF-stable,
     //    massless, and positive masses!
-    let scaling_masses = [-2.0, -1.5, -1.0, 0.0, 1.0, 4.0];
-    let k_fit = [0.20, 0.30, 0.45, 0.65, 0.90, 1.25];
+    let scaling_masses = [-2.0, -1.75, -1.0, 0.0, 1.0, 4.0];
+    let k_fit = [0.25, 0.38, 0.55, 0.78, 1.05, 1.40];
     let dir_ax = [1.0, 0.0, 0.0];
     let inv_s3 = 1.0 / 3.0f64.sqrt();
     let dir_dg = [inv_s3, inv_s3, inv_s3];

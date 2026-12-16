@@ -122,7 +122,7 @@ pub fn rk4_power_law_rg(delta_uv: f64, gamma_lv: f64, t_end: f64, steps: usize) 
 /// Composite Simpson integration of `int_0^{y_ir} exp((1 - 2c) y) dy` where `y = ln(z)`
 /// (exact substitution `z = e^y`, `dz = e^y dy`, so `z^{-2c} dz = exp((1 - 2c) y) dy`).
 pub fn simpson_bulk_norm(c: f64, y_ir: f64, panels: usize) -> f64 {
-    let n = if panels % 2 == 0 { panels } else { panels + 1 };
+    let n = if panels.is_multiple_of(2) { panels } else { panels + 1 };
     let h = y_ir / (n as f64);
     let alpha = 1.0 - 2.0 * c;
     let f = |y: f64| (alpha * y).exp();
@@ -172,7 +172,7 @@ pub fn run_pillar1_warped_horosphere_rg(smoke: bool) -> Pillar1WarpedHorosphereR
     let k_dy = lam.ln();
     let critical_gamma = 15.0 / 17.0;
     let t_end = -17.0 * 10.0_f64.ln();
-    let rk_steps = if smoke { 2000 } else { 8000 };
+    let rk_steps = if smoke { 16000 } else { 40000 };
     let simpson_panels = if smoke { 400 } else { 2000 };
 
     let gammas = [0.25, 0.50, 0.75, 15.0 / 17.0, 1.0, 1.2, 1.5, 2.0];
@@ -311,14 +311,15 @@ fn generate_group_from_generators(gens: &[Mat4x2]) -> Vec<Mat4x2> {
     visited.into_iter().collect()
 }
 
-/// Generates all 1,152 elements of `W(F_4)` directly from 4 simple reflections.
+/// Generates all 1,152 elements of `W(F_4)` directly from its Coxeter reflection generators.
 pub fn generate_wf4_1152() -> Vec<Mat4x2> {
-    // s1: swap (0, 1), s2: swap (1, 2), s3: flip sign of 3, s4: half-reflection I - (1/2) J
+    // Generators: swap(0,1), swap(1,2), swap(2,3), flip(3), and half-reflection I - (1/2) J
     let s1: Mat4x2 = [[0, 2, 0, 0], [2, 0, 0, 0], [0, 0, 2, 0], [0, 0, 0, 2]];
     let s2: Mat4x2 = [[2, 0, 0, 0], [0, 0, 2, 0], [0, 2, 0, 0], [0, 0, 0, 2]];
-    let s3: Mat4x2 = [[2, 0, 0, 0], [0, 2, 0, 0], [0, 0, 2, 0], [0, 0, 0, -2]];
-    let s4: Mat4x2 = [[1, -1, -1, -1], [-1, 1, -1, -1], [-1, -1, 1, -1], [-1, -1, -1, 1]];
-    let grp = generate_group_from_generators(&[s1, s2, s3, s4]);
+    let s3: Mat4x2 = [[2, 0, 0, 0], [0, 2, 0, 0], [0, 0, 0, 2], [0, 0, 2, 0]];
+    let s4: Mat4x2 = [[2, 0, 0, 0], [0, 2, 0, 0], [0, 0, 2, 0], [0, 0, 0, -2]];
+    let s5: Mat4x2 = [[1, -1, -1, -1], [-1, 1, -1, -1], [-1, -1, 1, -1], [-1, -1, -1, 1]];
+    let grp = generate_group_from_generators(&[s1, s2, s3, s4, s5]);
     assert_eq!(grp.len(), 1152, "W(F_4) has exact order 1152");
     grp
 }
@@ -399,7 +400,7 @@ fn compute_sym4_traceless_invariant_metrics(group: &[Mat4x2]) -> (f64, f64) {
     // Also test a generic off-diagonal traceless quartic: k_0^3 k_1 - (3/6) k_0 k_1 |k|^2.
     let test_points: [[f64; 4]; 5] = [
         [1.0, 0.0, 0.0, 0.0],
-        [0.7071067811865476, 0.7071067811865476, 0.0, 0.0],
+        [std::f64::consts::FRAC_1_SQRT_2, std::f64::consts::FRAC_1_SQRT_2, 0.0, 0.0],
         [0.5, 0.5, 0.5, 0.5],
         [0.8, 0.6, 0.0, 0.0],
         [0.6, 0.5, 0.5, 0.37416573867739417],
@@ -607,13 +608,25 @@ fn d4_aniso_weights(xi: f64) -> (f64, f64) {
     (w_mixed, w_spatial)
 }
 
-/// Evaluates the 4D `D_4` Dirac-Wilson symbol `(K_mu(q), M(q))` and photon dispersion `P_2(q)`.
-fn d4_lattice_symbols(q: [f64; 4], xi: f64, mass: f64, r_wilson: f64) -> ([f64; 4], f64, f64) {
+/// Evaluates the 4D `D_4` Dirac-Wilson symbol `(K_mu(q), M(q))`, photon dispersion `P_2(q)`,
+/// and exact first & second derivatives with respect to physical momentum `p_dir` (`dir in {0, 1}`).
+fn d4_lattice_symbols_and_derivs(
+    q: [f64; 4],
+    xi: f64,
+    mass: f64,
+    r_wilson: f64,
+    dir: usize,
+) -> ([f64; 4], f64, f64, [f64; 4], f64, [f64; 4], f64) {
     let pos_roots = d4_pos_roots_12();
     let (w_m, w_s) = d4_aniso_weights(xi);
     let mut k_vec = [0.0; 4];
+    let mut dk_vec = [0.0; 4];
+    let mut d2k_vec = [0.0; 4];
     let mut m_q = mass;
+    let mut dm_q = 0.0;
+    let mut d2m_q = 0.0;
     let mut p2 = 0.0;
+    let scale_dir = if dir == 0 { xi } else { 1.0 };
 
     for (idx, r) in pos_roots.iter().enumerate() {
         let is_mixed = idx < 6;
@@ -623,122 +636,101 @@ fn d4_lattice_symbols(q: [f64; 4], xi: f64, mass: f64, r_wilson: f64) -> ([f64; 
             + (r[2] as f64) * q[2]
             + (r[3] as f64) * q[3];
         let s = dot.sin();
-        let omc = 1.0 - dot.cos();
-        let r0_phys = xi * (r[0] as f64);
-        k_vec[0] += w * r0_phys * s;
-        k_vec[1] += w * (r[1] as f64) * s;
-        k_vec[2] += w * (r[2] as f64) * s;
-        k_vec[3] += w * (r[3] as f64) * s;
-        // Wilson term with matching weight so isotropic xi = 1 is strictly W(F_4)-symmetric
+        let c = dot.cos();
+        let omc = 1.0 - c;
+        let r_dir = (r[dir] as f64) * scale_dir;
+        let r_dir2 = r_dir * r_dir;
+
+        let r_phys = [
+            xi * (r[0] as f64),
+            r[1] as f64,
+            r[2] as f64,
+            r[3] as f64,
+        ];
+        for mu in 0..4 {
+            k_vec[mu] += w * r_phys[mu] * s;
+            dk_vec[mu] += w * r_phys[mu] * r_dir * c;
+            d2k_vec[mu] += -w * r_phys[mu] * r_dir2 * s;
+        }
         m_q += r_wilson * w * omc;
-        // Photon dispersion matches tree-level `q_0^2 + |q_vec|^2` as q -> 0:
-        // sum_r 2 w_r (1 - cos(q . r)) ~ sum_r w_r (q . r)^2 -> (6 w_m) q_0^2 + (2 w_m + 4 w_s) |q|^2
-        // Wait: in physical momentum `q_phys = (q_0 / xi, q_1, q_2, q_3)`, we scale q_0 -> xi * q_0_phys!
-        // Here q is dimensionless lattice angle, so `q_0 = xi * p_0`, `q_j = p_j`:
-        // Then `sum w_r (q . r)^2 = 6 w_m (xi p_0)^2 + (2 w_m + 4 w_s) |p|^2 = p_0^2 + |p|^2`!
+        dm_q += r_wilson * w * r_dir * s;
+        d2m_q += r_wilson * w * r_dir2 * c;
         p2 += 2.0 * w * omc;
     }
-    (k_vec, m_q, p2)
+    (k_vec, m_q, p2, dk_vec, dm_q, d2k_vec, d2m_q)
 }
 
-/// Computes the exact 1-loop lattice fermion self-energy kinetic renormalization `(Z_0^psi, Z_1^psi)`
-/// and vacuum-polarization kinetic renormalization `(Z_0^gamma, Z_1^gamma)` on a 4D `N^4`
-/// momentum grid by direct finite-difference second derivative of the 1-loop self-energy/polarization
-/// integrals (pure first principles, exact `W(F_4)` zero control at `xi = 1.0`).
+/// Computes the exact analytic 1-loop lattice fermion self-energy kinetic renormalization
+/// `(Z_0^psi, Z_1^psi)` and vacuum-polarization kinetic renormalization `(Z_0^gamma, Z_1^gamma)`
+/// on a 4D `N^4` momentum grid (exact analytic derivatives, zero finite-difference cancellation).
 pub fn compute_d4_one_loop_splittings(
     n_grid: usize,
     xi: f64,
     mass: f64,
     r_wilson: f64,
 ) -> (f64, f64, f64, f64) {
-    // Evaluate 1-loop fermion self-energy vector part Sigma_mu(p) at small physical external momentum
-    // p_0 = eta (lattice angle q_0 = xi * eta) and p_1 = eta (lattice angle q_1 = eta):
-    // In Feynman gauge, Sigma_mu(p) = e^2 int d^4k/(2pi)^4 (2 K_mu(k+p) / [D_F(k+p) * D_B(k)])
-    // (dropping the universal factor e^2 = 4 pi alpha_EM until the end so we return coefficients per alpha_EM).
-    // And 1-loop photon vacuum polarization scalar projection Pi(p) = int d^4k/(2pi)^4 Tr[V(k,k+p) S(k+p) V(k+p,k) S(k)]
-    // where for scalar-QED / Wilson-fermion loop:
-    // Pi_loop(p) = int d^4k/(2pi)^4 [4 (K(k+p).K(k) - M(k+p)M(k))] / [D_F(k+p) D_F(k)].
-    let eta = 1.0e-3;
     let step = 2.0 * PI / (n_grid as f64);
     let vol_inv = 1.0 / ((n_grid as f64).powi(4));
-    let m_ir_sq = 0.04; // IR photon mass regulator to keep 1-loop finite at q = 0
+    let m_ir_sq = 0.04;
 
-    let p_t_plus = [xi * eta, 0.0, 0.0, 0.0];
-    let p_t_minus = [-xi * eta, 0.0, 0.0, 0.0];
-    let p_x_plus = [0.0, eta, 0.0, 0.0];
-    let p_x_minus = [0.0, -eta, 0.0, 0.0];
+    let mut z0_ferm_acc = 0.0;
+    let mut z1_ferm_acc = 0.0;
+    let mut z0_phot_acc = 0.0;
+    let mut z1_phot_acc = 0.0;
 
-    let mut sig_t_plus = 0.0;
-    let mut sig_t_minus = 0.0;
-    let mut sig_x_plus = 0.0;
-    let mut sig_x_minus = 0.0;
-
-    let mut pi_0 = 0.0;
-    let mut pi_t_plus = 0.0;
-    let mut pi_t_minus = 0.0;
-    let mut pi_x_plus = 0.0;
-    let mut pi_x_minus = 0.0;
-
-    // Symmetric shifted grid k_i = -pi + (i + 0.5) * 2pi/N preserves exact W(F_4) cubic reflection symmetry!
     let coords: Vec<f64> = (0..n_grid)
         .map(|i| -PI + ((i as f64) + 0.5) * step)
         .collect();
+
+    let dot4 = |a: [f64; 4], b: [f64; 4]| a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
 
     for &k0 in &coords {
         for &k1 in &coords {
             for &k2 in &coords {
                 for &k3 in &coords {
                     let k = [k0, k1, k2, k3];
-                    let (kk, mk, p2k) = d4_lattice_symbols(k, xi, mass, r_wilson);
-                    let df_k = kk[0] * kk[0] + kk[1] * kk[1] + kk[2] * kk[2] + kk[3] * kk[3] + mk * mk;
-                    let db_k = p2k + m_ir_sq;
+                    for dir in 0..2 {
+                        let (kk, mk, p2k, dkk, dmk, d2kk, d2mk) =
+                            d4_lattice_symbols_and_derivs(k, xi, mass, r_wilson, dir);
+                        let df = dot4(kk, kk) + mk * mk;
+                        let ddf = 2.0 * (dot4(kk, dkk) + mk * dmk);
+                        let d2df = 2.0 * (dot4(dkk, dkk) + dot4(kk, d2kk) + dmk * dmk + mk * d2mk);
+                        let db = p2k + m_ir_sq;
 
-                    let eval_shift = |p: [f64; 4]| -> ([f64; 4], f64, f64) {
-                        let kp = [k[0] + p[0], k[1] + p[1], k[2] + p[2], k[3] + p[3]];
-                        let (kkp, mkp, _) = d4_lattice_symbols(kp, xi, mass, r_wilson);
-                        let df_kp = kkp[0] * kkp[0]
-                            + kkp[1] * kkp[1]
-                            + kkp[2] * kkp[2]
-                            + kkp[3] * kkp[3]
-                            + mkp * mkp;
-                        (kkp, mkp, df_kp)
-                    };
+                        // Analytic d/dp_dir [2 K_dir(k+p) / (D_F(k+p) D_B(k))]|_{p=0}
+                        let zf_term = 2.0 * (dkk[dir] * df - kk[dir] * ddf) / (df * df * db);
 
-                    let (ktp, mtp, df_tp) = eval_shift(p_t_plus);
-                    let (ktm, mtm, df_tm) = eval_shift(p_t_minus);
-                    let (kxp, mxp, df_xp) = eval_shift(p_x_plus);
-                    let (kxm, mxm, df_xm) = eval_shift(p_x_minus);
+                        // Analytic d^2/dp_dir^2 [4 (K(k+p).K(k) - M(k+p)M(k)) / (D_F(k+p) D_F(k))]|_{p=0}
+                        // Write N(p) = 4 (K(k+p).K(k) - M(k+p)M(k)), G(p) = N(p) / D_F(k+p)
+                        // G'' = (N'' D_F^2 - 2 N' D_F' D_F - N D_F'' D_F + 2 N (D_F')^2) / D_F^3
+                        let n0 = 4.0 * (dot4(kk, kk) - mk * mk);
+                        let n1 = 4.0 * (dot4(dkk, kk) - dmk * mk);
+                        let n2 = 4.0 * (dot4(d2kk, kk) - d2mk * mk);
+                        let g2 = (n2 * df * df - 2.0 * n1 * ddf * df - n0 * d2df * df
+                            + 2.0 * n0 * ddf * ddf)
+                            / (df * df * df);
+                        let zp_term = g2 / df;
 
-                    // Fermion self-energy: Z_mu^psi = d Sigma_mu / d p_mu at p = 0
-                    // (with standard 4D Feynman-gauge factor 2 / (D_F(k+p) D_B(k)))
-                    sig_t_plus += 2.0 * ktp[0] / (df_tp * db_k);
-                    sig_t_minus += 2.0 * ktm[0] / (df_tm * db_k);
-                    sig_x_plus += 2.0 * kxp[1] / (df_xp * db_k);
-                    sig_x_minus += 2.0 * kxm[1] / (df_xm * db_k);
-
-                    // Fermion-loop vacuum-polarization scalar trace:
-                    // I(p) = 4 (K(k+p).K(k) - M(k+p) M(k)) / (D_F(k+p) D_F(k))
-                    let dot4 = |a: [f64; 4], b: [f64; 4]| {
-                        a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]
-                    };
-                    pi_0 += 4.0 * (dot4(kk, kk) - mk * mk) / (df_k * df_k);
-                    pi_t_plus += 4.0 * (dot4(ktp, kk) - mtp * mk) / (df_tp * df_k);
-                    pi_t_minus += 4.0 * (dot4(ktm, kk) - mtm * mk) / (df_tm * df_k);
-                    pi_x_plus += 4.0 * (dot4(kxp, kk) - mxp * mk) / (df_xp * df_k);
-                    pi_x_minus += 4.0 * (dot4(kxm, kk) - mxm * mk) / (df_xm * df_k);
+                        if dir == 0 {
+                            z0_ferm_acc += zf_term;
+                            z0_phot_acc += zp_term;
+                        } else {
+                            z1_ferm_acc += zf_term;
+                            z1_phot_acc += zp_term;
+                        }
+                    }
                 }
             }
         }
     }
 
-    // Factor 4*pi converts e^2 * integral into alpha_EM * coefficient
     let norm = 4.0 * PI * vol_inv;
-    let z0_ferm = norm * (sig_t_plus - sig_t_minus) / (2.0 * eta);
-    let z1_ferm = norm * (sig_x_plus - sig_x_minus) / (2.0 * eta);
-    let z0_phot = norm * (pi_t_plus - 2.0 * pi_0 + pi_t_minus) / (eta * eta);
-    let z1_phot = norm * (pi_x_plus - 2.0 * pi_0 + pi_x_minus) / (eta * eta);
-
-    (z0_ferm, z1_ferm, z0_phot, z1_phot)
+    (
+        norm * z0_ferm_acc,
+        norm * z1_ferm_acc,
+        norm * z0_phot_acc,
+        norm * z1_phot_acc,
+    )
 }
 
 #[derive(Debug, Clone, Serialize)]

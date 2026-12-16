@@ -119,7 +119,7 @@ impl ClusterBSector {
 
         // Bare intact string: vacuum matter (n0=1, n1=0, n2=1, n3=0, n4=0, n5=1) + spine links e0=e1=e2=1.
         let vac_matter = (1usize << 0) | (1usize << 2) | (1usize << 5);
-        let string_state = vac_matter | (1usize << (6 + 0)) | (1usize << (6 + 1)) | (1usize << (6 + 2));
+        let string_state = vac_matter | (1usize << 6) | (1usize << 7) | (1usize << 8);
         // Completely broken two-meson state: h0=1 (n0=0), n3=1, all other matter vac, all links 0.
         let broken_state = (1usize << 2) | (1usize << 3) | (1usize << 5);
 
@@ -155,9 +155,9 @@ impl ClusterBSector {
             ];
             let toggle = bits[0] | bits[1] | bits[2];
             let mut fwd = 0usize;
-            for k in 0..3 {
+            for (k, &bit) in bits.iter().enumerate() {
                 if tri.signs[k] > 0 {
-                    fwd |= bits[k];
+                    fwd |= bit;
                 }
             }
             let mut pairs = Vec::new();
@@ -369,13 +369,13 @@ pub fn analyze_two_qubit_rho(rho: &Matrix4<NComplex<f64>>) -> TwoQubitBellMetric
         for b in 0..3 {
             let sb = pauli_mat(b);
             let mut val = NComplex::new(0.0, 0.0);
-            for r0 in 0..2 {
-                for r1 in 0..2 {
-                    let r = r0 * 2 + r1;
-                    for c0 in 0..2 {
-                        for c1 in 0..2 {
-                            let c = c0 * 2 + c1;
-                            val += rho[(r, c)] * sa[c0][r0] * sb[c1][r1];
+            for (c0, sa_row) in sa.iter().enumerate() {
+                for (c1, sb_row) in sb.iter().enumerate() {
+                    let c = c0 * 2 + c1;
+                    for (r0, &sa_val) in sa_row.iter().enumerate() {
+                        for (r1, &sb_val) in sb_row.iter().enumerate() {
+                            let r = r0 * 2 + r1;
+                            val += rho[(r, c)] * sa_val * sb_val;
                         }
                     }
                 }

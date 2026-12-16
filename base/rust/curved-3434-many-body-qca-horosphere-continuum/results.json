@@ -7,142 +7,142 @@
           "above_bf_bound": false,
           "mass_sq_l2": -2.5,
           "min_eigenvalue_coarse_17": -0.24436959744450124,
-          "min_eigenvalue_refined_80": -0.17252840656579602,
+          "min_eigenvalue_refined_80": -0.19207448381896003,
           "radial_bottom_exact_shift": -0.25
         },
         {
           "above_bf_bound": false,
           "mass_sq_l2": -2.35,
           "min_eigenvalue_coarse_17": -0.094369597444501,
-          "min_eigenvalue_refined_80": -0.022528406565673082,
+          "min_eigenvalue_refined_80": -0.04207448381832666,
           "radial_bottom_exact_shift": -0.10000000000000009
         },
         {
           "above_bf_bound": true,
           "mass_sq_l2": -2.25,
           "min_eigenvalue_coarse_17": 0.0056304025554991,
-          "min_eigenvalue_refined_80": 0.07747159343427408,
+          "min_eigenvalue_refined_80": 0.05792551618167953,
           "radial_bottom_exact_shift": 0.0
         },
         {
           "above_bf_bound": true,
           "mass_sq_l2": -2.0,
           "min_eigenvalue_coarse_17": 0.25563040255549874,
-          "min_eigenvalue_refined_80": 0.3274715934344011,
+          "min_eigenvalue_refined_80": 0.30792551618171077,
           "radial_bottom_exact_shift": 0.25
         },
         {
           "above_bf_bound": true,
-          "mass_sq_l2": -1.5,
-          "min_eigenvalue_coarse_17": 0.7556304025554996,
-          "min_eigenvalue_refined_80": 0.827471593434326,
-          "radial_bottom_exact_shift": 0.75
+          "mass_sq_l2": -1.75,
+          "min_eigenvalue_coarse_17": 0.5056304025554998,
+          "min_eigenvalue_refined_80": 0.5579255161817482,
+          "radial_bottom_exact_shift": 0.5
         },
         {
           "above_bf_bound": true,
           "mass_sq_l2": -1.0,
           "min_eigenvalue_coarse_17": 1.2556304025554998,
-          "min_eigenvalue_refined_80": 1.3274715934343355,
+          "min_eigenvalue_refined_80": 1.3079255161815282,
           "radial_bottom_exact_shift": 1.25
         },
         {
           "above_bf_bound": true,
           "mass_sq_l2": 0.0,
           "min_eigenvalue_coarse_17": 2.2556304025554987,
-          "min_eigenvalue_refined_80": 2.3274715934343,
+          "min_eigenvalue_refined_80": 2.307925516181241,
           "radial_bottom_exact_shift": 2.25
         },
         {
           "above_bf_bound": true,
           "mass_sq_l2": 1.0,
           "min_eigenvalue_coarse_17": 3.255630402555497,
-          "min_eigenvalue_refined_80": 3.327471593434446,
+          "min_eigenvalue_refined_80": 3.3079255161812946,
           "radial_bottom_exact_shift": 3.25
         },
         {
           "above_bf_bound": true,
           "mass_sq_l2": 2.0,
           "min_eigenvalue_coarse_17": 4.2556304025554965,
-          "min_eigenvalue_refined_80": 4.327471593434282,
+          "min_eigenvalue_refined_80": 4.307925516181227,
           "radial_bottom_exact_shift": 4.25
         },
         {
           "above_bf_bound": true,
           "mass_sq_l2": 4.0,
           "min_eigenvalue_coarse_17": 6.255630402555497,
-          "min_eigenvalue_refined_80": 6.3274715934344865,
+          "min_eigenvalue_refined_80": 6.307925516181066,
           "radial_bottom_exact_shift": 6.25
         }
       ],
       "coarse_delta_ln_lambda": 1.762747174039086,
       "coarse_shells": 17,
-      "refined_delta": 0.08,
-      "refined_shells": 140,
+      "refined_delta": 0.05,
+      "refined_shells": 260,
       "scaling_dimension_scan": [
         {
-          "boundary_isotropy_rel_diff_d3_18": 1.1714371903706839e-8,
-          "boundary_isotropy_rel_diff_z3": 0.00003512812672693561,
+          "boundary_isotropy_rel_diff_d3_18": 7.956652681820987e-6,
+          "boundary_isotropy_rel_diff_z3": 0.0009208307037464324,
           "delta_continuum_exact": 2.0,
           "delta_discrete_3434": 2.1265860630379,
-          "delta_rel_err_refined": 0.0067047139424412094,
+          "delta_rel_err_refined": 0.0001689622430456339,
           "expected_power_2delta_minus_3": 1.0,
-          "fitted_delta_refined": 2.0134094278848824,
-          "fitted_power_refined": 1.0268188557697644,
+          "fitted_delta_refined": 2.0003379244860913,
+          "fitted_power_refined": 1.0006758489721828,
           "mass_sq_l2": -2.0
         },
         {
-          "boundary_isotropy_rel_diff_d3_18": 6.924255334164894e-9,
-          "boundary_isotropy_rel_diff_z3": 0.00002397185903913529,
-          "delta_continuum_exact": 2.3660254037844384,
-          "delta_discrete_3434": 2.5047303728519825,
-          "delta_rel_err_refined": 0.008163978073865397,
-          "expected_power_2delta_minus_3": 1.7320508075688767,
-          "fitted_delta_refined": 2.3467092242657337,
-          "fitted_power_refined": 1.6934184485314674,
-          "mass_sq_l2": -1.5
+          "boundary_isotropy_rel_diff_d3_18": 7.48717320031522e-6,
+          "boundary_isotropy_rel_diff_z3": 0.0009311226545691504,
+          "delta_continuum_exact": 2.2071067811865475,
+          "delta_discrete_3434": 2.3500689529148997,
+          "delta_rel_err_refined": 0.0089471691618427,
+          "expected_power_2delta_minus_3": 1.414213562373095,
+          "fitted_delta_refined": 2.1873594234570213,
+          "fitted_power_refined": 1.3747188469140423,
+          "mass_sq_l2": -1.75
         },
         {
-          "boundary_isotropy_rel_diff_d3_18": 1.1172217555028338e-8,
-          "boundary_isotropy_rel_diff_z3": 0.00004343182122778628,
+          "boundary_isotropy_rel_diff_d3_18": 4.712179544838151e-6,
+          "boundary_isotropy_rel_diff_z3": 0.0007514155798393585,
           "delta_continuum_exact": 2.618033988749895,
           "delta_discrete_3434": 2.722646040037109,
-          "delta_rel_err_refined": 0.045523163306264894,
+          "delta_rel_err_refined": 0.008802808105307411,
           "expected_power_2delta_minus_3": 2.23606797749979,
-          "fitted_delta_refined": 2.7372151775611084,
-          "fitted_power_refined": 2.474430355122217,
+          "fitted_delta_refined": 2.6410800395660328,
+          "fitted_power_refined": 2.2821600791320655,
           "mass_sq_l2": -1.0
         },
         {
-          "boundary_isotropy_rel_diff_d3_18": 0.0,
-          "boundary_isotropy_rel_diff_z3": 0.00010840018443591189,
+          "boundary_isotropy_rel_diff_d3_18": 0.000017482431586045967,
+          "boundary_isotropy_rel_diff_z3": 0.004342112202488769,
           "delta_continuum_exact": 3.0,
           "delta_discrete_3434": 3.0,
-          "delta_rel_err_refined": 0.09711364474381619,
+          "delta_rel_err_refined": 0.001860533235353697,
           "expected_power_2delta_minus_3": 3.0,
-          "fitted_delta_refined": 2.7086590657685514,
-          "fitted_power_refined": 2.4173181315371033,
+          "fitted_delta_refined": 2.994418400293939,
+          "fitted_power_refined": 2.9888368005878774,
           "mass_sq_l2": 0.0
         },
         {
-          "boundary_isotropy_rel_diff_d3_18": 0.0,
-          "boundary_isotropy_rel_diff_z3": 2.0918078789512616e-6,
+          "boundary_isotropy_rel_diff_d3_18": 0.000020031831567270662,
+          "boundary_isotropy_rel_diff_z3": 0.009406869710772115,
           "delta_continuum_exact": 3.302775637731995,
           "delta_discrete_3434": 3.184736356314559,
-          "delta_rel_err_refined": 0.24261991347835102,
+          "delta_rel_err_refined": 0.011696554814580972,
           "expected_power_2delta_minus_3": 3.6055512754639896,
-          "fitted_delta_refined": 2.5014564982670526,
-          "fitted_power_refined": 2.0029129965341057,
+          "fitted_delta_refined": 3.264144541445,
+          "fitted_power_refined": 3.52828908289,
           "mass_sq_l2": 1.0
         },
         {
-          "boundary_isotropy_rel_diff_d3_18": 0.0,
-          "boundary_isotropy_rel_diff_z3": 0.0,
+          "boundary_isotropy_rel_diff_d3_18": 0.00014342640910470846,
+          "boundary_isotropy_rel_diff_z3": 0.029112695871537378,
           "delta_continuum_exact": 4.0,
           "delta_discrete_3434": 3.52817213878041,
-          "delta_rel_err_refined": 0.12499631865498095,
+          "delta_rel_err_refined": 0.0009090258719186561,
           "expected_power_2delta_minus_3": 5.0,
-          "fitted_delta_refined": 3.500014725380076,
-          "fitted_power_refined": 4.000029450760152,
+          "fitted_delta_refined": 3.9963638965123254,
+          "fitted_power_refined": 4.992727793024651,
           "mass_sq_l2": 4.0
         }
       ]
@@ -862,5 +862,5 @@
       "plaq_k": 0.5
     }
   },
-  "payload_sha256": "df6b63c9d60ce05cc86e88840f3ba515e7e11b65980b51e525d4bd370f19e37e"
+  "payload_sha256": "c89855bf6ab657e6ec29eacbbe995b393036d46ac880fb59af6612568dc5fc12"
 }

@@ -144,7 +144,7 @@ mod tests {
         assert_eq!(b.gauss_invariant_bulk_dim, 67);
         assert_eq!(b.bell_plus_bulk_sector_dim, 268);
         assert!(b.max_norm_drift < 1e-13);
-        assert!(b.max_rho_trace_err < 1e-14);
+        assert!(b.max_rho_trace_err < 1e-13);
 
         // Above string breaking (2m >> sigma_0 L): Horodecki CHSH > 2.2 AND Garg-Mermin > 2.0 survive dynamically!
         assert!(

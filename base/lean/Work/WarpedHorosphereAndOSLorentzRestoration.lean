@@ -431,25 +431,25 @@ private theorem hypercubic_tensor4Form_eval (S : Fin 4 → Fin 4 → Fin 4 → F
     rw [hEq μ ν ρ σ]
     by_cases h1 : μ = ν <;> by_cases h2 : ν = ρ <;> by_cases h3 : ρ = σ
     · subst h1; subst h2; subst h3; simp [deltaR]; ring
-    · subst h1; subst h2; have hne : μ ≠ σ := h3
-      simp [deltaR, h3, hne, Ne.symm hne]
-    · subst h1; subst h3
-      simp [deltaR, h2, Ne.symm h2]
+    · subst h1; subst h2; simp [deltaR, h3]
+    · subst h1; subst h3; simp [deltaR, h2]
     · subst h1
       by_cases hμσ : μ = σ
-      · subst hμσ; simp [deltaR, h2, h3, Ne.symm h2]
-      · simp [deltaR, h2, h3, hμσ, Ne.symm h2]
-    · subst h2; subst h3; simp [deltaR, h1, Ne.symm h1]
+      · subst hμσ; simp [deltaR, h2, h3]
+      · simp [deltaR, h2, h3, hμσ]
+    · subst h2; subst h3; simp [deltaR, h1]
     · subst h2
       by_cases hμσ : μ = σ
-      · subst hμσ; simp [deltaR, h1, h3, Ne.symm h1]
-      · simp [deltaR, h1, h3, hμσ, Ne.symm h1]
+      · subst hμσ; simp [deltaR, h1, h3]
+      · simp [deltaR, h1, h3, hμσ]
     · subst h3
       by_cases hμρ : μ = ρ
-      · subst hμρ; simp [deltaR, h1, h2, Ne.symm h1]
-      · simp [deltaR, h1, h2, hμρ, Ne.symm h2]
+      · subst hμρ; simp [deltaR, h1, h2]
+      · simp [deltaR, h1, h2, hμρ]
     · by_cases hμρ : μ = ρ <;> by_cases hνσ : ν = σ <;> by_cases hμσ : μ = σ <;>
         by_cases hνρ : ν = ρ
+      all_goals try exact absurd (hμσ.trans hνσ.symm) h1
+      all_goals try exact absurd (hμρ.trans hνρ.symm) h1
       all_goals simp [deltaR, h1, h2, h3, hμρ, hνσ, hμσ, hνρ]
   unfold tensor4Form
   simp_rw [hDelta]
@@ -554,7 +554,7 @@ private theorem hypercubic_tensor4Form_eval (S : Fin 4 → Fin 4 → Fin 4 → F
              (deltaR μ ρ * deltaR ν σ) * (v μ * v ν * v ρ * v σ) +
              (deltaR μ σ * deltaR ν ρ) * (v μ * v ν * v ρ * v σ)) := by
       intro μ ν ρ σ; ring
-    simp_rw [hTerm, Finset.sum_add_distrib, ← Finset.mul_sum]
+    simp_rw [hTerm, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_add_distrib]
   rw [hSplit, hDiag4, hP1, hP2, hP3]
   ring
 
@@ -581,9 +581,9 @@ private theorem wf4_sym4_isotropy (S : Fin 4 → Fin 4 → Fin 4 → Fin 4 → �
     have h03 : S 0 0 3 3 = S 0 0 1 1 := by simpa [wf4SwapIdx] using hSwap 1 3 0 0 1 1
     have h10 : S 1 1 0 0 = S 0 0 1 1 := by simpa [wf4SwapIdx] using hSwap 0 1 0 0 1 1
     have h20 : S 2 2 0 0 = S 0 0 1 1 := by
-      have h := hSwap 0 2 0 0 2 2; simp only [wf4SwapIdx, ↓reduceIte] at h; linarith
+      have h := hSwap 0 2 0 0 2 2; simp only [wf4SwapIdx] at h; norm_num at h; linarith
     have h30 : S 3 3 0 0 = S 0 0 1 1 := by
-      have h := hSwap 0 3 0 0 3 3; simp only [wf4SwapIdx, ↓reduceIte] at h; linarith
+      have h := hSwap 0 3 0 0 3 3; simp only [wf4SwapIdx] at h; norm_num at h; linarith
     have h12 : S 1 1 2 2 = S 0 0 1 1 := by
       have h := hSwap 0 1 0 0 2 2; simp only [wf4SwapIdx] at h; norm_num at h; linarith
     have h13 : S 1 1 3 3 = S 0 0 1 1 := by
@@ -660,7 +660,7 @@ private theorem wf4_sym4_isotropy (S : Fin 4 → Fin 4 → Fin 4 → Fin 4 → �
                     have hρν : ρ ≠ ν := fun h => hμν (hμρ.trans h)
                     simp [hμν, hρν, Ne.symm hνσ])
                 · exact hOdd σ (by
-                    have hρσ : ρ ≠ σ := fun h => hμσ (hμρ.symm.trans h)
+                    have hρσ : ρ ≠ σ := fun h => hμσ (hμρ.trans h)
                     simp [hμσ, hνσ, hρσ])
               · by_cases hμσ : μ = σ
                 · have hνρ : ν ≠ ρ := fun h => h3 ⟨hμσ, h⟩
@@ -688,23 +688,25 @@ private theorem wf4_sym4_isotropy (S : Fin 4 → Fin 4 → Fin 4 → Fin 4 → �
     rw [hHypercubic μ ν ρ σ, hA3B]
     by_cases h1 : μ = ν <;> by_cases h2 : ν = ρ <;> by_cases h3 : ρ = σ
     · subst h1; subst h2; subst h3; simp [deltaR]; ring
-    · subst h1; subst h2; simp [deltaR, h3, Ne.symm h3]
-    · subst h1; subst h3; simp [deltaR, h2, Ne.symm h2]
+    · subst h1; subst h2; simp [deltaR, h3]
+    · subst h1; subst h3; simp [deltaR, h2]
     · subst h1
       by_cases hμσ : μ = σ
-      · subst hμσ; simp [deltaR, h2, h3, Ne.symm h2]
-      · simp [deltaR, h2, h3, hμσ, Ne.symm h2]
-    · subst h2; subst h3; simp [deltaR, h1, Ne.symm h1]
+      · subst hμσ; simp [deltaR, h2, h3]
+      · simp [deltaR, h2, h3, hμσ]
+    · subst h2; subst h3; simp [deltaR, h1]
     · subst h2
       by_cases hμσ : μ = σ
-      · subst hμσ; simp [deltaR, h1, h3, Ne.symm h1]
-      · simp [deltaR, h1, h3, hμσ, Ne.symm h1]
+      · subst hμσ; simp [deltaR, h1, h3]
+      · simp [deltaR, h1, h3, hμσ]
     · subst h3
       by_cases hμρ : μ = ρ
-      · subst hμρ; simp [deltaR, h1, h2, Ne.symm h1]
-      · simp [deltaR, h1, h2, hμρ, Ne.symm h2]
+      · subst hμρ; simp [deltaR, h1, h2]
+      · simp [deltaR, h1, h2, hμρ]
     · by_cases hμρ : μ = ρ <;> by_cases hνσ : ν = σ <;> by_cases hμσ : μ = σ <;>
         by_cases hνρ : ν = ρ
+      all_goals try exact absurd (hμσ.trans hνσ.symm) h1
+      all_goals try exact absurd (hμρ.trans hνρ.symm) h1
       all_goals simp [deltaR, h1, h2, h3, hμρ, hνσ, hμσ, hνρ]
   refine ⟨hA3B, hIso, ?_⟩
   intro hTr μ ν ρ σ
@@ -717,67 +719,81 @@ private theorem wf4_sym4_isotropy (S : Fin 4 → Fin 4 → Fin 4 → Fin 4 → �
   have hB0 : S 0 0 1 1 = 0 := by linarith
   rw [hIso μ ν ρ σ, hB0, zero_mul]
 
-private theorem wf4Degree6Aniso_poly (k : Fin 4 → ℝ) :
-    wf4Degree6Aniso k =
-      -3 * (k 0 ^ 6 + k 1 ^ 6 + k 2 ^ 6 + k 3 ^ 6) +
-      15 * (k 0 ^ 4 * k 1 ^ 2 + k 0 ^ 4 * k 2 ^ 2 + k 0 ^ 4 * k 3 ^ 2 +
-            k 1 ^ 4 * k 0 ^ 2 + k 1 ^ 4 * k 2 ^ 2 + k 1 ^ 4 * k 3 ^ 2 +
-            k 2 ^ 4 * k 0 ^ 2 + k 2 ^ 4 * k 1 ^ 2 + k 2 ^ 4 * k 3 ^ 2 +
-            k 3 ^ 4 * k 0 ^ 2 + k 3 ^ 4 * k 1 ^ 2 + k 3 ^ 4 * k 2 ^ 2) -
-      90 * (k 0 ^ 2 * k 1 ^ 2 * k 2 ^ 2 + k 0 ^ 2 * k 1 ^ 2 * k 3 ^ 2 +
-            k 0 ^ 2 * k 2 ^ 2 * k 3 ^ 2 + k 1 ^ 2 * k 2 ^ 2 * k 3 ^ 2) := by
-  have hRoot24 : ∀ r : Fin 24, (∑ μ : Fin 4, (root24 r μ : ℝ) * k μ) =
-      match r.val with
-      | 0 => k 0 + k 1    | 1 => k 0 - k 1    | 2 => -k 0 + k 1   | 3 => -k 0 - k 1
-      | 4 => k 0 + k 2    | 5 => k 0 - k 2    | 6 => -k 0 + k 2   | 7 => -k 0 - k 2
-      | 8 => k 0 + k 3    | 9 => k 0 - k 3    | 10 => -k 0 + k 3  | 11 => -k 0 - k 3
-      | 12 => k 1 + k 2   | 13 => k 1 - k 2   | 14 => -k 1 + k 2  | 15 => -k 1 - k 2
-      | 16 => k 1 + k 3   | 17 => k 1 - k 3   | 18 => -k 1 + k 3  | 19 => -k 1 - k 3
-      | 20 => k 2 + k 3   | 21 => k 2 - k 3   | 22 => -k 2 + k 3  | _ => -k 2 - k 3 := by
-    intro r
-    fin_cases r <;> (simp only [Fin.sum_univ_four, root24]; norm_num; ring)
-  unfold wf4Degree6Aniso
-  simp_rw [hRoot24]
-  rw [Fin.sum_univ_four]
-  have hSum24 :
-      (∑ r : Fin 24,
-        (match r.val with
-        | 0 => k 0 + k 1    | 1 => k 0 - k 1    | 2 => -k 0 + k 1   | 3 => -k 0 - k 1
-        | 4 => k 0 + k 2    | 5 => k 0 - k 2    | 6 => -k 0 + k 2   | 7 => -k 0 - k 2
-        | 8 => k 0 + k 3    | 9 => k 0 - k 3    | 10 => -k 0 + k 3  | 11 => -k 0 - k 3
-        | 12 => k 1 + k 2   | 13 => k 1 - k 2   | 14 => -k 1 + k 2  | 15 => -k 1 - k 2
-        | 16 => k 1 + k 3   | 17 => k 1 - k 3   | 18 => -k 1 + k 3  | 19 => -k 1 - k 3
-        | 20 => k 2 + k 3   | 21 => k 2 - k 3   | 22 => -k 2 + k 3  | _ => -k 2 - k 3) ^ 6) =
-      ((k 0 + k 1) ^ 6 + (k 0 - k 1) ^ 6 + (-k 0 + k 1) ^ 6 + (-k 0 - k 1) ^ 6) +
-      ((k 0 + k 2) ^ 6 + (k 0 - k 2) ^ 6 + (-k 0 + k 2) ^ 6 + (-k 0 - k 2) ^ 6) +
-      ((k 0 + k 3) ^ 6 + (k 0 - k 3) ^ 6 + (-k 0 + k 3) ^ 6 + (-k 0 - k 3) ^ 6) +
-      ((k 1 + k 2) ^ 6 + (k 1 - k 2) ^ 6 + (-k 1 + k 2) ^ 6 + (-k 1 - k 2) ^ 6) +
-      ((k 1 + k 3) ^ 6 + (k 1 - k 3) ^ 6 + (-k 1 + k 3) ^ 6 + (-k 1 - k 3) ^ 6) +
-      ((k 2 + k 3) ^ 6 + (k 2 - k 3) ^ 6 + (-k 2 + k 3) ^ 6 + (-k 2 - k 3) ^ 6) := by
-    simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
-    ring
-  rw [hSum24]
-  ring
+/-- Explicit involutive bijection on `Fin 24` induced by `R_half = I - (1/2) J` on `root24`. -/
+def wf4HalfPerm (r : Fin 24) : Fin 24 :=
+  match r.val with
+  | 0 => 23 | 1 => 1  | 2 => 2  | 3 => 20
+  | 4 => 19 | 5 => 5  | 6 => 6  | 7 => 16
+  | 8 => 15 | 9 => 9  | 10 => 10 | 11 => 12
+  | 12 => 11 | 13 => 13 | 14 => 14 | 15 => 8
+  | 16 => 7 | 17 => 17 | 18 => 18 | 19 => 4
+  | 20 => 3 | 21 => 21 | 22 => 22 | _ => 0
+
+private theorem wf4HalfPerm_props :
+    (∀ r : Fin 24, wf4HalfPerm (wf4HalfPerm r) = r) ∧
+    (∀ r : Fin 24, ∀ μ : Fin 4,
+      (root24 (wf4HalfPerm r) μ : ℤ) = wf4HalfReflInt (root24 r) μ) ∧
+    (∀ r : Fin 24, (2 : ℤ) ∣ (∑ μ : Fin 4, root24 r μ)) := by
+  decide
 
 private theorem wf4Degree6Aniso_eval_and_invariance :
-    (∀ α : Fin 4, ∀ k : Fin 4 → ℝ, wf4Degree6Aniso (wf4Flip α k) = wf4Degree6Aniso k) ∧
-    (∀ α β : Fin 4, ∀ k : Fin 4 → ℝ, wf4Degree6Aniso (wf4Swap α β k) = wf4Degree6Aniso k) ∧
     (∀ k : Fin 4 → ℝ, wf4Degree6Aniso (wf4HalfRefl k) = wf4Degree6Aniso k) ∧
     wf4Degree6Aniso (fun μ => if μ = 0 then 1 else 0) = -3 ∧
     wf4Degree6Aniso (fun μ => if μ = 0 ∨ μ = 1 then 1 else 0) = 24 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · intro α k
-    rw [wf4Degree6Aniso_poly, wf4Degree6Aniso_poly]
-    fin_cases α <;> (simp only [wf4Flip]; norm_num; ring)
-  · intro α β k
-    rw [wf4Degree6Aniso_poly, wf4Degree6Aniso_poly]
-    fin_cases α <;> fin_cases β <;> (simp only [wf4Swap, wf4SwapIdx]; norm_num; try ring)
+  obtain ⟨hInv, hMap, hEven⟩ := wf4HalfPerm_props
+  obtain ⟨_, _, hOrthHalf, _, _, _⟩ := wf4_generators_orthogonal_and_root_closed
+  refine ⟨?_, ?_, ?_⟩
   · intro k
-    rw [wf4Degree6Aniso_poly, wf4Degree6Aniso_poly]
-    simp only [wf4HalfRefl, Fin.sum_univ_four]
-    ring
-  · rw [wf4Degree6Aniso_poly]; norm_num
-  · rw [wf4Degree6Aniso_poly]; norm_num
+    unfold wf4Degree6Aniso
+    rw [(hOrthHalf k).2]
+    congr 1
+    have hDot : ∀ r : Fin 24,
+        (∑ μ : Fin 4, (root24 r μ : ℝ) * wf4HalfRefl k μ) =
+          ∑ μ : Fin 4, (root24 (wf4HalfPerm r) μ : ℝ) * k μ := by
+      intro r
+      have hHalfReal : ∀ μ : Fin 4,
+          (root24 (wf4HalfPerm r) μ : ℝ) =
+            (root24 r μ : ℝ) - (1 / 2 : ℝ) * ∑ α : Fin 4, (root24 r α : ℝ) := by
+        intro μ
+        obtain ⟨m, hm⟩ := hEven r
+        have hZ : root24 (wf4HalfPerm r) μ = root24 r μ - m := by
+          have h1 := hMap r μ
+          unfold wf4HalfReflInt at h1
+          rw [hm, Int.mul_ediv_cancel_left m (by decide : (2 : ℤ) ≠ 0)] at h1
+          exact h1
+        have hCastZ := congrArg (Int.cast : ℤ → ℝ) hZ
+        have hCastSum := congrArg (Int.cast : ℤ → ℝ) hm
+        simp only [Int.cast_sub, Int.cast_sum, Int.cast_mul, Int.cast_ofNat] at hCastZ hCastSum
+        linarith
+      simp_rw [hHalfReal]
+      unfold wf4HalfRefl
+      simp only [Fin.sum_univ_four]
+      ring
+    simp_rw [hDot]
+    exact Fintype.sum_equiv ⟨wf4HalfPerm, wf4HalfPerm, hInv, hInv⟩ _ _ fun _ => rfl
+  · have hInt : (∑ r : Fin 24, (root24 r 0) ^ 6) = 12 := by decide
+    unfold wf4Degree6Aniso
+    have hR : (∑ r : Fin 24, (∑ μ : Fin 4, (root24 r μ : ℝ) * (if μ = 0 then (1 : ℝ) else 0)) ^ 6) =
+        ((∑ r : Fin 24, (root24 r 0) ^ 6 : ℤ) : ℝ) := by
+      rw [Int.cast_sum]
+      refine Finset.sum_congr rfl fun r _ => ?_
+      rw [Fin.sum_univ_four]
+      simp only [↓reduceIte, mul_one, mul_zero, add_zero, Int.cast_pow]
+    rw [hR, hInt, Fin.sum_univ_four]
+    norm_num
+  · have hInt : (∑ r : Fin 24, (root24 r 0 + root24 r 1) ^ 6) = 144 := by decide
+    unfold wf4Degree6Aniso
+    have hR : (∑ r : Fin 24,
+          (∑ μ : Fin 4, (root24 r μ : ℝ) * (if μ = 0 ∨ μ = 1 then (1 : ℝ) else 0)) ^ 6) =
+        ((∑ r : Fin 24, (root24 r 0 + root24 r 1) ^ 6 : ℤ) : ℝ) := by
+      rw [Int.cast_sum]
+      refine Finset.sum_congr rfl fun r _ => ?_
+      rw [Fin.sum_univ_four]
+      simp only [true_or, or_true, ↓reduceIte, mul_one, mul_zero, add_zero,
+        Int.cast_pow, Int.cast_add]
+      norm_num
+    rw [hR, hInt, Fin.sum_univ_four]
+    norm_num
 
 /-- Headline Theorem 3: All-Loop `W(F_4)` Euclidean Schur and 5-Design Vanishing
     (`Sym^2_0 = 0`, `Sym^4_0 = 0`), Explicit Leading Dim-8 Anisotropy, and `(E / M_Pl)^4` Suppression. -/
@@ -814,7 +830,7 @@ theorem thm_whlr_wf4_all_loop_sym2_and_sym4_vanishing :
      (∀ eRatio : ℝ, 0 ≤ eRatio → eRatio ≤ (10 : ℝ) ^ (-14 : ℝ) →
        eRatio ^ 4 ≤ (10 : ℝ) ^ (-56 : ℝ) ∧ (10 : ℝ) ^ (-56 : ℝ) < (10 : ℝ) ^ (-15 : ℝ))) := by
   obtain ⟨_, _, _, hF, hS, hH⟩ := wf4_generators_orthogonal_and_root_closed
-  obtain ⟨_, _, hD6H, hD6e0, hD6e01⟩ := wf4Degree6Aniso_eval_and_invariance
+  obtain ⟨hD6H, hD6e0, hD6e01⟩ := wf4Degree6Aniso_eval_and_invariance
   refine ⟨⟨hF, hS, hH⟩, wf4_sym2_schur, wf4_sym4_isotropy, ⟨hD6H, hD6e0, hD6e01, ?_⟩⟩
   intro eRatio h0 hLe
   have hPow4 : eRatio ^ (4 : ℕ) ≤ ((10 : ℝ) ^ (-14 : ℝ)) ^ (4 : ℕ) :=
@@ -868,8 +884,9 @@ private theorem d4_twelve_reflections_closed :
         refine Finset.sum_congr rfl fun ν _ => by ring
       rw [hSplit, hNorm]
       ring
-    unfold d4RootReflectZ
+    change d4RootReflectZ a x μ - (∑ ν : Fin 4, posRoot a ν * d4RootReflectZ a x ν) * posRoot a μ = x μ
     rw [hDot]
+    unfold d4RootReflectZ
     ring
   · intro ⟨k, hk⟩
     have hEvenSum : (2 : ℤ) ∣ (∑ μ : Fin 4, posRoot a μ) := by
@@ -915,58 +932,65 @@ private theorem wd4_reflection_invariance_forces_isotropic (Z : Fin 4 → Fin 4 
       rw [Finset.sum_eq_single u]
       · rw [Finset.sum_eq_single v]
         · simp [e]
-        · intro ν _ hν; simp [e, hν]
+        · intro ν _ hν; simp only [e, hν, ↓reduceIte, mul_zero]
         · intro h; exact absurd (Finset.mem_univ v) h
       · intro μ _ hμ
-        refine Finset.sum_eq_zero fun ν _ => ?_; simp [e, hμ]
+        refine Finset.sum_eq_zero fun ν _ => ?_; simp only [e, hμ, ↓reduceIte, mul_zero, zero_mul]
       · intro h; exact absurd (Finset.mem_univ u) h
     unfold quadForm2
-    simp_rw [hTerm, Finset.sum_add_distrib, ← Finset.mul_sum]
+    simp_rw [hTerm, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_add_distrib]
     rw [hCross α α, hCross β β, hCross α β, hCross β α, hSym β α]
     ring
+  have hCastRefl : ∀ (a : Fin 12) (x y : Fin 4 → ℤ),
+      (∀ μ : Fin 4, d4RootReflectZ a x μ = y μ) →
+      d4RootReflectR a (fun i => (x i : ℝ)) = fun i => (y i : ℝ) := by
+    intro a x y hZ
+    ext μ
+    have hC := congrArg (Int.cast : ℤ → ℝ) (hZ μ)
+    simpa only [d4RootReflectZ, d4RootReflectR, Int.cast_sub, Int.cast_mul, Int.cast_sum] using hC
+  let eZ : Fin 4 → Fin 4 → ℤ := fun α μ => if μ = α then 1 else 0
+  have heCast : ∀ α : Fin 4, (fun i => (eZ α i : ℝ)) = e α := by
+    intro α; ext μ; simp [eZ, e]
+  have hCombCast : ∀ (α β : Fin 4) (s : ℤ),
+      (fun i => ((eZ α i + s * eZ β i : ℤ) : ℝ)) = fun i => e α i + (s : ℝ) * e β i := by
+    intro α β s; ext μ; simp [eZ, e]
   have hD1 : Z 1 1 = Z 0 0 := by
     have h := hRefl 1 (e 0)
     have hMap : d4RootReflectR 1 (e 0) = e 1 := by
-      ext μ; fin_cases μ <;> simp [d4RootReflectR, posRoot, e]
+      rw [← heCast 0, ← heCast 1]; exact hCastRefl 1 (eZ 0) (eZ 1) (by decide)
     rw [hMap, hQBasis 1, hQBasis 0] at h; exact h
   have hD2 : Z 2 2 = Z 0 0 := by
     have h := hRefl 3 (e 0)
     have hMap : d4RootReflectR 3 (e 0) = e 2 := by
-      ext μ; fin_cases μ <;> simp [d4RootReflectR, posRoot, e]
+      rw [← heCast 0, ← heCast 2]; exact hCastRefl 3 (eZ 0) (eZ 2) (by decide)
     rw [hMap, hQBasis 2, hQBasis 0] at h; exact h
   have hD3 : Z 3 3 = Z 0 0 := by
     have h := hRefl 5 (e 0)
     have hMap : d4RootReflectR 5 (e 0) = e 3 := by
-      ext μ; fin_cases μ <;> simp [d4RootReflectR, posRoot, e]
+      rw [← heCast 0, ← heCast 3]; exact hCastRefl 5 (eZ 0) (eZ 3) (by decide)
     rw [hMap, hQBasis 3, hQBasis 0] at h; exact h
   have hAux : ∀ (aP aM : Fin 12) (w u v : Fin 4),
-      (d4RootReflectR aP (fun i => e w i + (1 : ℝ) * e v i) = fun i => e v i + (-1 : ℝ) * e u i) →
-      (d4RootReflectR aM (fun i => e w i + (1 : ℝ) * e v i) = fun i => e v i + (1 : ℝ) * e u i) →
+      (∀ μ : Fin 4, d4RootReflectZ aP (fun i => eZ w i + 1 * eZ v i) μ = eZ v μ + (-1) * eZ u μ) →
+      (∀ μ : Fin 4, d4RootReflectZ aM (fun i => eZ w i + 1 * eZ v i) μ = eZ v μ + 1 * eZ u μ) →
       Z v u = 0 := by
-    intro aP aM w u v hP hM
+    intro aP aM w u v hPZ hMZ
+    have hP : d4RootReflectR aP (fun i => e w i + (1 : ℝ) * e v i) = fun i => e v i + (-1 : ℝ) * e u i := by
+      have h1 := hCastRefl aP (fun i => eZ w i + 1 * eZ v i) (fun i => eZ v i + (-1) * eZ u i) hPZ
+      simpa only [hCombCast, Int.cast_one, Int.cast_neg] using h1
+    have hM : d4RootReflectR aM (fun i => e w i + (1 : ℝ) * e v i) = fun i => e v i + (1 : ℝ) * e u i := by
+      have h1 := hCastRefl aM (fun i => eZ w i + 1 * eZ v i) (fun i => eZ v i + 1 * eZ u i) hMZ
+      simpa only [hCombCast, Int.cast_one] using h1
     have h1 := hRefl aP (fun i => e w i + (1 : ℝ) * e v i)
     have h2 := hRefl aM (fun i => e w i + (1 : ℝ) * e v i)
     rw [hP, hQComb v u (-1)] at h1
     rw [hM, hQComb v u 1] at h2
     linarith
-  have h01 : Z 0 1 = 0 := hAux 6 7 2 1 0
-    (by ext μ; fin_cases μ <;> (simp [d4RootReflectR, posRoot, e]; try norm_num))
-    (by ext μ; fin_cases μ <;> (simp [d4RootReflectR, posRoot, e]; try norm_num))
-  have h02 : Z 0 2 = 0 := hAux 6 7 1 2 0
-    (by ext μ; fin_cases μ <;> (simp [d4RootReflectR, posRoot, e]; try norm_num))
-    (by ext μ; fin_cases μ <;> (simp [d4RootReflectR, posRoot, e]; try norm_num))
-  have h03 : Z 0 3 = 0 := hAux 8 9 1 3 0
-    (by ext μ; fin_cases μ <;> (simp [d4RootReflectR, posRoot, e]; try norm_num))
-    (by ext μ; fin_cases μ <;> (simp [d4RootReflectR, posRoot, e]; try norm_num))
-  have h12 : Z 1 2 = 0 := hAux 2 3 0 2 1
-    (by ext μ; fin_cases μ <;> (simp [d4RootReflectR, posRoot, e]; try norm_num))
-    (by ext μ; fin_cases μ <;> (simp [d4RootReflectR, posRoot, e]; try norm_num))
-  have h13 : Z 1 3 = 0 := hAux 4 5 0 3 1
-    (by ext μ; fin_cases μ <;> (simp [d4RootReflectR, posRoot, e]; try norm_num))
-    (by ext μ; fin_cases μ <;> (simp [d4RootReflectR, posRoot, e]; try norm_num))
-  have h23 : Z 2 3 = 0 := hAux 4 5 0 3 2
-    (by ext μ; fin_cases μ <;> (simp [d4RootReflectR, posRoot, e]; try norm_num))
-    (by ext μ; fin_cases μ <;> (simp [d4RootReflectR, posRoot, e]; try norm_num))
+  have h01 : Z 0 1 = 0 := hAux 6 7 2 1 0 (by decide) (by decide)
+  have h02 : Z 0 2 = 0 := hAux 6 7 1 2 0 (by decide) (by decide)
+  have h03 : Z 0 3 = 0 := hAux 8 9 1 3 0 (by decide) (by decide)
+  have h12 : Z 1 2 = 0 := hAux 2 3 0 2 1 (by decide) (by decide)
+  have h13 : Z 1 3 = 0 := hAux 4 5 0 3 1 (by decide) (by decide)
+  have h23 : Z 2 3 = 0 := hAux 4 5 0 3 2 (by decide) (by decide)
   intro μ ν
   fin_cases μ <;> fin_cases ν <;> simp only [deltaR]
   all_goals first

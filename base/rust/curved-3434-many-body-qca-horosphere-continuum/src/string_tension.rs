@@ -231,10 +231,10 @@ impl PureGaugePatch {
                 let masked = st & toggle;
                 if masked == fwd || masked == (toggle ^ fwd) {
                     let next = st ^ toggle;
-                    if !idx_map.contains_key(&next) {
+                    if let std::collections::btree_map::Entry::Vacant(entry) = idx_map.entry(next) {
                         assert!(self.verify_gauss(next));
                         let nid = basis.len();
-                        idx_map.insert(next, nid);
+                        entry.insert(nid);
                         basis.push(next);
                         queue.push_back(next);
                     }
