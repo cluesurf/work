@@ -1,0 +1,462 @@
+\ifdefined\pdfoutput\pdfoutput=1\fi
+
+\documentclass[10pt]{article}
+
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage[thmmarks, amsmath]{ntheorem}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{parskip}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{placeins}
+\usepackage{flafter}
+\usepackage{needspace}
+\usepackage[hyphens]{url}
+\usepackage[labelfont=bf,font=small,skip=5pt]{caption}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[nocompress]{cite}
+\usepackage[
+    pdfauthor={Lance Pollard},
+    pdftitle={Spin(10) Chiral Pfaffian Structure and Simplicial Chern-Simons Transgression on D4 16-Cells},
+    pdfsubject={Exact algebraic anomaly cancellation, skew-symmetric Pfaffian factorization, simplicial coboundary nilpotency, and Luscher Berry-curvature integrability for chiral Spin(10) lattice gauge theory on D4 16-cells},
+    pdfkeywords={Spin(10), lattice chiral gauge theory, Pfaffian, D4 lattice, 16-cell, simplicial Chern-Simons, Luscher measure},
+    pdfcreator={Lance Pollard},
+    pdfproducer={pdfLaTeX},
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=black,
+    citecolor=black
+]{hyperref}
+
+\usepackage{etoolbox}
+\apptocmd{\thebibliography}{\scriptsize\sloppy\interlinepenalty=10000}{}{}
+\patchcmd{\thebibliography}{\usecounter}{\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\usecounter}{}{}
+\frenchspacing
+
+\definecolor{twViolet}{HTML}{6D28D9}
+\definecolor{twBlue}{HTML}{1D4ED8}
+\definecolor{twEmerald}{HTML}{047857}
+\definecolor{twPink}{HTML}{BE185D}
+\definecolor{twZincInk}{HTML}{27272A}
+\definecolor{twZinc}{HTML}{52525B}
+\definecolor{twZincRule}{HTML}{D4D4D8}
+
+\widowpenalty=10000
+\clubpenalty=10000
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.26em}
+\setlength{\textfloatsep}{7pt plus 1.0pt minus 0.8pt}
+\setlength{\intextsep}{6.5pt plus 1.0pt minus 0.6pt}
+\tolerance=1000
+\emergencystretch=1.5em
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\thepage}
+\setlength{\footskip}{26pt}
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+\titleformat{\section}{\large\bfseries\boldmath}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\boldmath}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt plus 1.0pt minus 0.8pt}{3pt plus 0.4pt minus 0.3pt}
+\titlespacing*{\subsection}{0pt}{5.5pt plus 1.0pt minus 0.6pt}{2pt plus 0.3pt minus 0.2pt}
+
+\setstretch{1.04}
+
+\theoremheaderfont{\bfseries}
+\theorembodyfont{\normalfont}
+\theoremseparator{.}
+\theoremindent0pt
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{nonumberplain}
+\theoremheaderfont{\itshape}
+\theorembodyfont{\normalfont}
+\theoremseparator{.}
+\theoremsymbol{\ensuremath{\square}}
+\newtheorem{proof}{Proof}
+
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Pf}{Pf}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\SO}{SO}
+\DeclareMathOperator{\SU}{SU}
+\DeclareMathOperator{\Un}{U}
+\DeclareMathOperator{\Spin}{Spin}
+\DeclareMathOperator{\Cl}{Cl}
+
+\title{\vspace{-1.8em}
+  {\Large\bfseries\boldmath $\Spin(10)$ Chiral Pfaffian Structure and Simplicial Transgression on $D_4$ 16-Cells}
+}
+\author{Lance Pollard \\ \small lancejpollard@gmail.com}
+\date{\vspace{-0.3em}December 2026\vspace{-0.4em}}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Constructing a local, gauge-invariant, anomaly-free fermion measure for non-Abelian chiral gauge theories on a four-dimensional lattice remains one of the central open problems of mathematical physics. We establish a machine-checked algebraic, simplicial-cohomological, and differential-geometric foundation for the chiral $\Spin(10)$ multiplet $16_L$ on the self-dual $D_4$ 16-cell triangulation, paired with high-precision numerical verification against matched-volume $\mathbb{Z}^4$ hypercubes. First, constructing the positive-chirality weight space of $16_L$ directly from the five-bit $\Cl(10)$ hypercube, we prove exact vanishing of all perturbative Cartan cubic anomaly traces, exact isotropic quadratic Dynkin normalization, and exact $\SU(5) \times \Un(1)_X$ cancellation contrasted against the anomalous $10$-only negative control. Second, we prove exact skew-symmetric Pfaffian factorization $\det(A) = \Pf(A)^2$ and congruence $\Pf(B A B^\top) = \det(B)\Pf(A)$, show that any chiral Dirac operator $D$ satisfying $C D = D^\top C$ with skew-symmetric $C$ yields an identically skew-symmetric pairing $C D$, and verify $\Pf(C D)^2 = \det(C D)$ to machine precision on a nontrivial non-Abelian $\Spin(10)$ background. Third, we prove exact coboundary nilpotency $\delta_{k+1}\circ\delta_k = 0$ on the oriented four-simplex $\Delta^4$ and pairwise interior-face cancellation across the sixteen-simplex cone of the $D_4$ 16-cell $\beta_4$, demonstrating numerically that the simplicial Chern-Simons transgression defect $\delta_3\Omega_3 - c_2(F)$ converges at $O(a^2)$ with roughly half the finite-spacing error of matched-volume $\mathbb{Z}^4$ Kuhn hypercubes. Fourth, we prove exact antisymmetry, reality, pure-gauge reduction, and anomaly-controlled vanishing of the L\"uscher Berry curvature together with discrete Stokes transgression cancellation, while maintaining an explicit scope boundary separating proved algebraic invariants from the open non-perturbative all-sectors measure construction.
+\end{abstract}
+
+\section{Introduction}
+
+The Standard Model of particle physics is intrinsically chiral: left-handed and right-handed fermions transform in inequivalent gauge representations, unified into a single sixteen-dimensional complex Weyl spinor $16_L$ of $\Spin(10)$ per generation. Despite the success of the Ginsparg-Wilson relation and overlap fermions in resolving the Nielsen-Ninomiya doubling obstruction for vector-like theories~\cite{GinspargWilson1982,Neuberger1998}, formulating a fully non-perturbative, local, gauge-invariant fermion measure for non-Abelian chiral gauge theories on a four-dimensional lattice remains an unsolved challenge after more than four decades~\cite{Luscher1999,Luscher2000}.
+
+In L\"uscher's geometric formulation~\cite{Luscher1999,Luscher2000}, the chiral fermion determinant is defined as a section of a determinant line bundle over the space of admissible lattice gauge fields. Its variation along a gauge-field path defines a $\Un(1)$ Berry connection whose curvature is controlled by the chiral projector $P$. Consistency of the fermion measure requires two interlocking conditions: exact perturbative and global gauge anomaly cancellation in the fermion representation, and a local measure current $j_\mu(U)$ whose curl cancels the Berry curvature modulo exact coboundaries across topological sectors.
+
+Simplicial discretizations on the four-dimensional $D_4$ root lattice offer a structural advantage over standard hypercubic lattices $\mathbb{Z}^4$. The $D_4$ root system decomposes canonically into three mutually orthogonal regular 16-cells $\beta_4$, each triangulated into sixteen congruent orthant four-simplices meeting at a central vertex. Because the elementary building blocks are already four-simplices $\Delta^4$, simplicial Chern-Simons three-cochains $\Omega_3(U)$ and discrete second Chern densities $c_2(F)$ live natively on the lattice without breaking hyperoctahedral symmetry through arbitrary Kuhn diagonal choices.
+
+This paper separates what can be proved unconditionally by algebraic and cohomological structure from what is verified numerically at finite lattice spacing and what remains genuinely open. Section~\ref{sec:spin10} establishes the exact $\Spin(10)$ $16_L$ anomaly-cancellation theorem and negative control. Section~\ref{sec:pfaffian} proves skew-symmetric Pfaffian factorization and charge-conjugation skew-symmetry. Section~\ref{sec:simplicial} develops the $\Delta^4$ and $D_4$ 16-cell cochain complex and presents the numerical simplicial Chern-Simons transgression scaling comparison against $\mathbb{Z}^4$. Section~\ref{sec:luscher} proves the exact L\"uscher Berry-curvature integrability identities and verifies closed-loop holonomies. Section~\ref{sec:scope} states the explicit three-tier scope boundary.
+
+\section{\texorpdfstring{$\Spin(10)$ $16_L$ Weight Space and Anomaly Cancellation}{Spin(10) 16L Weight Space and Anomaly Cancellation}}
+\label{sec:spin10}
+
+The Clifford algebra $\Cl(10)$ in ten Euclidean dimensions admits a unique irreducible thirty-two-dimensional spinor representation generated by ten Hermitian matrices $\Gamma_0, \dots, \Gamma_9$ satisfying
+\begin{equation}
+  \{\Gamma_a, \Gamma_b\} = 2\delta_{ab} I_{32}, \qquad
+  \Gamma_{11} = (-i)^5 \Gamma_0 \Gamma_1 \cdots \Gamma_9.
+\end{equation}
+The five mutually commuting Cartan generators of $\mathfrak{so}(10)$ take the form $H_a = -\frac{i}{2}\Gamma_{2a}\Gamma_{2a+1}$ for $a \in \{0,1,2,3,4\}$, with eigenvalues $w_{i,a} \in \{-\tfrac{1}{2}, +\tfrac{1}{2}\}$. Restricting to the positive-chirality eigenspace $\Gamma_{11} = +1$ selects the sixteen weight vectors whose doubled entries $2w_{i,a} \in \{-1, +1\}$ contain an even number of minus signs.
+
+Under the maximal subgroup $\SU(5) \times \Un(1)_X \subset \Spin(10)$, the $\Un(1)_X$ charge is the sum of the five doubled Cartan weights,
+\begin{equation}
+  X(w_i) = \sum_{a=0}^{4} (2w_{i,a}) \in \{+5, +1, -3\},
+\end{equation}
+partitioning the sixteen states into $1_5 \oplus 10_1 \oplus \bar{5}_{-3}$. A representative traceless Cartan generator of $\SU(5)$ acts on these weights as
+\begin{equation}
+  2H_{\SU(5)}(w_i) = 2w_{i,0} + 2w_{i,1} + 2w_{i,2} + 2w_{i,3} - 4(2w_{i,4}).
+\end{equation}
+
+\begin{theorem}[Complete $\Spin(10)$ $16_L$ Anomaly Cancellation]
+\label{thm:spin10-anomalies}
+Let $\{2w_i\}_{i=0}^{15} \subset \{-1, +1\}^5$ be the sixteen distinct even-parity weight vectors of the positive-chirality $\Spin(10)$ representation $16_L$. Then:
+\begin{enumerate}[nosep,leftmargin=1.6em]
+  \item Every weight satisfies $\prod_{a=0}^{4} (2w_{i,a}) = +1$, and all sixteen weights are pairwise distinct.
+  \item All $125$ Cartan cubic anomaly traces vanish identically:
+  \begin{equation}
+    \sum_{i=0}^{15} (2w_{i,a})(2w_{i,b})(2w_{i,c}) = 0 \qquad \forall\, a,b,c \in \{0,1,2,3,4\}.
+  \end{equation}
+  \item The quadratic Dynkin index is strictly isotropic:
+  \begin{equation}
+    \sum_{i=0}^{15} (2w_{i,a})(2w_{i,b}) = 16\,\delta_{ab}, \qquad
+    \Tr_{16_L}(H_a H_b) = 4\,\delta_{ab}.
+  \end{equation}
+  \item All $\Un(1)_X$ gravitational, cubic, and mixed traces vanish:
+  \begin{equation}
+    \sum_{i=0}^{15} X(w_i) = 0, \qquad
+    \sum_{i=0}^{15} X(w_i)^3 = 0, \qquad
+    \sum_{i=0}^{15} X(w_i)(2w_{i,a})(2w_{i,b}) = 0.
+  \end{equation}
+  \item Under the $\SU(5)$ Cartan generator $2H_{\SU(5)}$, the $10_1$ and $\bar{5}_{-3}$ subrepresentations carry equal and opposite nonzero cubic anomalies that cancel identically on $10_1 \oplus \bar{5}_{-3}$:
+  \begin{equation}
+    \sum_{i \in 10_1} \bigl(2H_{\SU(5)}(w_i)\bigr)^3 = +480, \qquad
+    \sum_{i \in \bar{5}_{-3}} \bigl(2H_{\SU(5)}(w_i)\bigr)^3 = -480, \qquad
+    \sum_{i=0}^{15} \bigl(2H_{\SU(5)}(w_i)\bigr)^3 = 0.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+The nonvanishing negative control on $10_1$ alone is essential for auditing any lattice chiral measure: a valid diagnostic must detect the $+480$ anomaly obstruction on $10_1$ while observing exact cancellation on $10_1 \oplus \bar{5}_{-3}$ and $16_L$. In our companion numerical audit over the full forty-five-generator $\mathfrak{so}(10)$ representation on $16_L$, the maximum symmetrized cubic trace $\bigl|\Tr_{16_L}(T_\alpha \{T_\beta, T_\gamma\})\bigr|$ across all $12^3 = 1728$ sampled Cartan and off-diagonal root triples vanishes to $0.0$ in IEEE-754 double precision.
+
+\section{Skew-Symmetric Pfaffian Factorization and Charge Conjugation}
+\label{sec:pfaffian}
+
+For an even-dimensional skew-symmetric matrix $A^\top = -A$, the determinant is the exact square of a polynomial invariant, the Pfaffian $\Pf(A)$. In chiral gauge theories, this factorization governs the passage from a Dirac determinant to a single Weyl fermion measure, isolating the complex phase ambiguity into a $\Un(1)$ connection.
+
+\begin{theorem}[Pfaffian Factorization and Charge-Conjugation Skew-Symmetry]
+\label{thm:pfaffian}
+Let $R$ be any commutative ring.
+\begin{enumerate}[nosep,leftmargin=1.6em]
+  \item For every skew-symmetric $2\times 2$ matrix $A$ ($A_{00}=A_{11}=0$, $A_{10}=-A_{01}$) and every $B \in M_2(R)$, with $\Pf_2(A) = A_{01}$,
+  \begin{equation}
+    \det(A) = \Pf_2(A)^2, \qquad \Pf_2(B A B^\top) = \det(B)\,\Pf_2(A).
+  \end{equation}
+  \item For every skew-symmetric $4\times 4$ matrix $A$ ($A_{ii}=0$, $A_{ji}=-A_{ij}$) and every $B \in M_4(R)$, with $\Pf_4(A) = A_{01}A_{23} - A_{02}A_{13} + A_{03}A_{12}$,
+  \begin{equation}
+    \det(A) = \Pf_4(A)^2, \qquad \Pf_4(B A B^\top) = \det(B)\,\Pf_4(A).
+  \end{equation}
+  \item For any finite dimension $n$ and any matrices $C, D \in M_n(R)$ satisfying $C^\top = -C$ and $C D = D^\top C$, the paired operator $C D$ is identically skew-symmetric:
+  \begin{equation}
+    (C D)^\top = D^\top C^\top = -D^\top C = -(C D).
+  \end{equation}
+  \item There exists an explicit orthogonal skew-symmetric involution $C_{16} \in M_{16}(\mathbb{Z})$ satisfying $C_{16}^\top = -C_{16}$, $C_{16}^2 = -I_{16}$, and $C_{16}^\top C_{16} = I_{16}$.
+\end{enumerate}
+\end{theorem}
+
+A crucial representation-theoretic distinction must be stated plainly. Because $16_L$ is a complex representation of $\Spin(10)$ ($16_L^* \cong 16_R \not\cong 16_L$), the symmetric $\Cl(10)$ charge-conjugation matrix $C_{32} = \Gamma_0 \Gamma_2 \Gamma_4 \Gamma_6 \Gamma_8$ ($C_{32}^\top = +C_{32}$, $C_{32} T_{ab} C_{32}^{-1} = -T_{ab}^\top$) intertwines $16_L$ with $16_R$ inside $16_L \oplus 16_R = 32$. Tensoring with the four-dimensional Euclidean Weyl charge-conjugation matrix $C_{\mathrm{4D}} = i\sigma_2$ ($C_{\mathrm{4D}}^\top = -C_{\mathrm{4D}}$) yields the $64\times 64$ strictly skew-symmetric matrix $C = C_{\mathrm{4D}} \otimes C_{32}$. For any non-Abelian $\Spin(10)$ covariant operator of the form
+\begin{equation}
+  D = \sum_{k=1}^{3} (i\sigma_k) \otimes A_k + m\, I_2 \otimes I_{32}, \qquad A_k \in \mathfrak{so}(10),
+\end{equation}
+the conjugation rules $C_{\mathrm{4D}}(i\sigma_k)C_{\mathrm{4D}}^{-1} = -(i\sigma_k)^\top$ and $C_{32} A_k C_{32}^{-1} = -A_k^\top$ multiply to give $C D = D^\top C$. Theorem~\ref{thm:pfaffian} therefore forces $C D$ to be identically skew-symmetric.
+
+To verify this construction numerically beyond $4\times 4$, we implemented an exact Parlett-Reid congruence elimination Pfaffian solver for arbitrary $2m\times 2m$ complex skew-symmetric matrices and evaluated $C D$ on a nontrivial nine-generator non-Abelian $\Spin(10)$ background ($64\times 64$). The Clifford anticommutator residual vanishes to $0.0$, the skew-symmetry error $\|(C D)^\top + C D\|_F$ vanishes to $0.0$, and the relative Pfaffian factorization error satisfies
+\begin{equation}
+  \frac{\bigl|\Pf(C D)^2 - \det(C D)\bigr|}{\bigl|\det(C D)\bigr|} = 7.42 \times 10^{-17},
+\end{equation}
+confirming exact machine-precision agreement. Restricting from the real $16_L \oplus 16_R$ Pfaffian to a single chiral $16_L$ Weyl factor leaves precisely the $\Un(1)$ Berry phase ambiguity analyzed in Section~\ref{sec:luscher}.
+
+\section{\texorpdfstring{Simplicial Coboundary Nilpotency and $D_4$ 16-Cell Transgression}{Simplicial Coboundary Nilpotency and D4 16-Cell Transgression}}
+\label{sec:simplicial}
+
+On the standard oriented four-simplex $\Delta^4$ with vertices $\{0,1,2,3,4\}$, a $k$-cochain $\omega \in C^k(\Delta^4; G)$ valued in an abelian group $G$ (including matrix-valued gauge algebras) maps ordered $(k+1)$-tuples of vertices into $G$. The simplicial coboundary $\delta_k : C^k \to C^{k+1}$ is the alternating face sum
+\begin{equation}
+  (\delta_k \omega)(v_0, \dots, v_{k+1}) = \sum_{j=0}^{k+1} (-1)^j \, \omega(v_0, \dots, \widehat{v}_j, \dots, v_{k+1}).
+\end{equation}
+In four dimensions, the regular 16-cell (cross-polytope) $\beta_4$ has eight vertices $\pm e_\mu$ ($\mu \in \{0,1,2,3\}$), twenty-four edges, thirty-two triangles, and sixteen boundary tetrahedra. Coning these sixteen boundary tetrahedra to the origin produces sixteen congruent orthant four-simplices $\sigma_s$ indexed by sign masks $s \in \{0,1\}^4$ with orientations $\varepsilon_s = (-1)^{b_0+b_1+b_2+b_3}$. Three mutually orthogonal copies of $\beta_4$ partition the twenty-four minimal vectors of the $D_4$ root system ($3 \times 8 = 24$).
+
+\begin{theorem}[Simplicial Coboundary Nilpotency and $D_4$ 16-Cell Cancellation]
+\label{thm:simplicial}
+For every abelian group $G$ and arbitrary cochains $f \in C^0(\Delta^4;G)$, $\alpha \in C^1(\Delta^4;G)$, and $\beta \in C^2(\Delta^4;G)$:
+\begin{equation}
+  \delta_1(\delta_0 f) = 0, \qquad
+  \delta_2(\delta_1 \alpha) = 0, \qquad
+  \delta_3(\delta_2 \beta) = 0.
+\end{equation}
+Moreover, the $D_4$ 16-cell $\beta_4$ satisfies the exact Euler identities
+\begin{equation}
+  \chi(\partial\beta_4) = 8 - 24 + 32 - 16 = 0, \qquad
+  \chi(\beta_4) = 8 - 24 + 32 - 16 + 1 = 1,
+\end{equation}
+and for every orthant $s \in \{0,1\}^4$ and coordinate direction $d \in \{0,1,2,3\}$, the adjacent orthant $s \oplus 2^d$ sharing the interior tetrahedron opposite $\pm e_d$ carries opposite orientation:
+\begin{equation}
+  \varepsilon_s + \varepsilon_{s \oplus 2^d} = 0.
+\end{equation}
+Consequently, summing $\delta_3\Omega_3$ over the sixteen four-simplices of the coned 16-cell cancels all interior three-faces identically, leaving strictly the exterior boundary $\partial\beta_4$.
+\end{theorem}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.0, every node/.style={font=\small}]
+  % Left panel: D4 16-cell cone triangulation schematic
+  \begin{scope}[shift={(0,0)}]
+    \draw[twZincRule, thick] (-2.55,-1.72) rectangle (2.55,1.65);
+    \node[twZincInk, font=\bfseries\small] at (0,1.34) {$D_4$ 16-Cell $\beta_4$ (16 Orthants)};
+    \coordinate (O) at (0,-0.06);
+    \coordinate (E0p) at (1.55,-0.06);
+    \coordinate (E0m) at (-1.55,-0.06);
+    \coordinate (E1p) at (0,0.88);
+    \coordinate (E1m) at (0,-1.00);
+    \coordinate (E2p) at (0.85,0.52);
+    \coordinate (E2m) at (-0.85,-0.64);
+    \fill[twViolet!14] (O) -- (E0p) -- (E1p) -- cycle;
+    \fill[twBlue!12] (O) -- (E0m) -- (E1p) -- cycle;
+    \fill[twEmerald!12] (O) -- (E0p) -- (E1m) -- cycle;
+    \fill[twPink!10] (O) -- (E0m) -- (E1m) -- cycle;
+    \draw[twZinc, dashed] (E0p) -- (E2p) -- (E1p);
+    \draw[twZinc, dashed] (E0m) -- (E2m) -- (E1m);
+    \draw[twViolet, thick] (E0p) -- (E1p) -- (E0m) -- (E1m) -- cycle;
+    \draw[twBlue, thick] (E0m) -- (E0p);
+    \draw[twBlue, thick] (E1m) -- (E1p);
+    \draw[twEmerald, thick] (E2m) -- (E2p);
+    \fill[twZincInk] (O) circle (2.2pt);
+    \foreach \p in {E0p,E0m,E1p,E1m,E2p,E2m} {
+      \fill[twViolet] (\p) circle (2.0pt);
+    }
+    \node[twZincInk, font=\scriptsize] at (0,-1.40) {Interior $\Delta^3$ faces cancel: $\varepsilon_s + \varepsilon_{s\oplus 2^d} = 0$};
+  \end{scope}
+
+  % Arrow between panels
+  \draw[-{Stealth[length=2.4mm]}, twZincInk, thick] (2.78,0) -- (3.62,0);
+  \node[twZinc, font=\scriptsize, align=center] at (3.20,0.40) {$\delta_3 \Omega_3$\\[-2pt]vs $c_2(F)$};
+
+  % Right panel: Simplicial transgression scaling plot
+  \begin{scope}[shift={(3.88,-1.52)}]
+    \draw[twZincRule, thick] (0,-0.20) rectangle (6.90,3.17);
+    \node[twZincInk, font=\bfseries\small] at (3.45,2.86) {Transgression Defect $|\delta_3\Omega_3 - c_2| / |c_2|$};
+    % Axes
+    \draw[twZincInk, ->] (0.95,0.45) -- (6.40,0.45);
+    \draw[twZincInk, ->] (0.95,0.45) -- (0.95,2.55);
+    \node[twZinc, font=\scriptsize] at (3.65,-0.02) {Lattice spacing $a$ (halving right to left)};
+    \foreach \x/\lbl in {1.50/0.05, 2.95/0.10, 4.40/0.20, 5.85/0.40} {
+      \draw[twZincRule] (\x,0.45) -- (\x,2.42);
+      \node[twZinc, font=\scriptsize] at (\x,0.26) {\lbl};
+    }
+    \foreach \y/\lbl in {0.55/$10^{-4}$, 1.13/$10^{-3}$, 1.72/$10^{-2}$, 2.30/$10^{-1}$} {
+      \draw[twZincRule] (0.95,\y) -- (6.25,\y);
+      \node[twZinc, font=\scriptsize, left] at (0.90,\y) {\lbl};
+    }
+    % Z4 curve
+    \draw[twPink, very thick] (1.50,1.024) -- (2.95,1.377) -- (4.40,1.732) -- (5.85,2.099);
+    \foreach \p in {(1.50,1.024),(2.95,1.377),(4.40,1.732),(5.85,2.099)} {
+      \fill[twPink] \p circle (2.2pt);
+    }
+    % D4 curve
+    \draw[twEmerald, very thick] (1.50,0.836) -- (2.95,1.190) -- (4.40,1.550) -- (5.85,1.937);
+    \foreach \p in {(1.50,0.836),(2.95,1.190),(4.40,1.550),(5.85,1.937)} {
+      \fill[twEmerald] \p circle (2.2pt);
+    }
+    % Legend
+    \draw[twPink, very thick] (1.20,2.24) -- (1.65,2.24);
+    \node[twZincInk, font=\scriptsize, right] at (1.70,2.24) {$\mathbb{Z}^4$ Kuhn ($O(a^2)$)};
+    \draw[twEmerald, very thick] (1.20,1.98) -- (1.65,1.98);
+    \node[twZincInk, font=\scriptsize, right] at (1.70,1.98) {$D_4$ 16-cell ($2.1\times$ smaller)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Left: schematic of the coned $D_4$ 16-cell $\beta_4$ whose sixteen orthant four-simplices cancel all interior tetrahedra pairwise. Right: log-scale finite-spacing simplicial Chern-Simons transgression defect $|\delta_3\Omega_3 - c_2(F)|/|c_2(F)|$ on a smooth non-Abelian $\SU(5)$ BPST instanton background, comparing the $D_4$ 16-cell against a matched-volume $\mathbb{Z}^4$ Kuhn-triangulated hypercube.}
+\label{fig:transgression}
+\end{figure}
+
+To quantify the finite-spacing behavior of non-Abelian simplicial transgression on $D_4$ versus $\mathbb{Z}^4$, we place a smooth $\SU(5)$ BPST instanton background ($\rho = 1.2$, embedded in $\SU(2)\subset\SU(5)$ plus a smooth commuting $\SU(3)$ wave) on both a coned $D_4$ 16-cell of radius $r = (3/2)^{1/4}a$ (exact four-volume $a^4$) and a matched-volume $\mathbb{Z}^4$ hypercube of side $a$ partitioned into twenty-four Kuhn four-simplices. On every edge $(i,j)$, the parallel-transport link $U_{ij} = \mathcal{P}\exp(\int_{v_i}^{v_j} A)$ yields the Lie-algebra 1-cochain $A_{ij} = \log(U_{ij})$, and on every triangle $(i,j,k)$, $F_{ijk} = \log(U_{ij}U_{jk}U_{ki})$. We form the $S_4$-antisymmetrized simplicial Chern-Simons 3-cochain
+\begin{equation}
+  \Omega_3(i,j,k,l) = -\frac{1}{8\pi^2 \cdot 24} \sum_{\pi \in S_4} \sgn(\pi)
+  \Tr\!\left(A_{\pi_0\pi_1}(\delta_1 A)_{\pi_1\pi_2\pi_3}
+  + \frac{2}{3} A_{\pi_0\pi_1} A_{\pi_1\pi_2} A_{\pi_2\pi_3}\right)
+\end{equation}
+and compare its exact simplicial coboundary $\delta_3\Omega_3$ against the $S_5$-antisymmetrized discrete second Chern density
+\begin{equation}
+  c_2(F)(0,1,2,3,4) = -\frac{1}{8\pi^2 \cdot 120} \sum_{\pi \in S_5} \sgn(\pi)
+  \Tr\!\left(F_{\pi_0\pi_1\pi_2} F_{\pi_2\pi_3\pi_4}\right).
+\end{equation}
+
+Table~\ref{tab:transgression} and Figure~\ref{fig:transgression} summarize the scaling across four lattice spacings. Both discretizations exhibit clean $O(a^2)$ convergence (defect halving ratios $4.04$ on $D_4$ and $4.02$ on $\mathbb{Z}^4$ between $a=0.10$ and $a=0.05$), while the isotropic $D_4$ 16-cell achieves a $1.89\times$ to $2.10\times$ smaller finite-spacing transgression defect at identical four-volume.
+
+\begin{table}[t]
+\centering
+\caption{Matched-volume $\SU(5)$ BPST simplicial Chern-Simons transgression defect $\Delta_{\mathrm{rel}} = |\delta_3\Omega_3 - c_2(F)|/|c_2(F)|$ on the $D_4$ 16-cell versus the $\mathbb{Z}^4$ Kuhn-triangulated hypercube.}
+\label{tab:transgression}
+\small
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+Spacing $a$ & $D_4\;\delta_3\Omega_3$ & $D_4\;c_2(F)$ & $D_4\;\Delta_{\mathrm{rel}}$ & $\mathbb{Z}^4\;\delta_3\Omega_3$ & $\mathbb{Z}^4\;c_2(F)$ & $\mathbb{Z}^4\;\Delta_{\mathrm{rel}}$ \\
+\midrule
+$0.40$ & $5.0320\times 10^{-3}$ & $4.9147\times 10^{-3}$ & $2.386\times 10^{-2}$ & $5.0623\times 10^{-3}$ & $4.8437\times 10^{-3}$ & $4.514\times 10^{-2}$ \\
+$0.20$ & $3.4813\times 10^{-4}$ & $3.4634\times 10^{-4}$ & $5.192\times 10^{-3}$ & $3.4866\times 10^{-4}$ & $3.4500\times 10^{-4}$ & $1.061\times 10^{-2}$ \\
+$0.10$ & $2.2333\times 10^{-5}$ & $2.2305\times 10^{-5}$ & $1.249\times 10^{-3}$ & $2.2342\times 10^{-5}$ & $2.2283\times 10^{-5}$ & $2.612\times 10^{-3}$ \\
+$0.05$ & $1.4050\times 10^{-6}$ & $1.4046\times 10^{-6}$ & $3.092\times 10^{-4}$ & $1.4051\times 10^{-6}$ & $1.4042\times 10^{-6}$ & $6.503\times 10^{-4}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{L\"uscher Berry Curvature and Discrete Stokes Integrability}
+\label{sec:luscher}
+
+Let $P = P(s,t)$ be a smooth family of finite-dimensional Hermitian projectors ($P^2 = P$, $P^\dagger = P$) representing the lattice chiral subspace (for instance, $P = \tfrac{1}{2}(1 - \hat{\gamma}_5)$ in a Ginsparg-Wilson formulation). Differentiating $P^2 = P$ yields $P(\partial_s P) + (\partial_s P)P = \partial_s P$. The L\"uscher Berry curvature 2-form of the fermion determinant line bundle is
+\begin{equation}
+  F_{st}(P, \partial_s P, \partial_t P) = i\,\Tr\!\left(P\,[\partial_s P, \partial_t P]\right).
+\end{equation}
+
+\begin{theorem}[L\"uscher Berry Curvature and Discrete Stokes Cancellation]
+\label{thm:luscher}
+Let $P, A, B, X, Y \in M_n(\mathbb{C})$ with $P^2 = P$, $P^\dagger = P$, $A^\dagger = A$, $B^\dagger = B$, and $P B + B P = B$.
+\begin{enumerate}[nosep,leftmargin=1.6em]
+  \item The diagonal projection vanishes identically: $P B P = 0$.
+  \item The Berry curvature is strictly antisymmetric and real:
+  \begin{equation}
+    F(P, B, A) = -F(P, A, B), \qquad \overline{F(P, A, B)} = F(P, A, B).
+  \end{equation}
+  \item Along an infinitesimal gauge transformation $A = [X, P]$, the curvature reduces exactly to
+  \begin{equation}
+    F(P, [X, P], B) = -i\,\Tr(X B).
+  \end{equation}
+  \item Along two infinitesimal gauge transformations $A = [X, P]$ and $B = [Y, P]$,
+  \begin{equation}
+    F(P, [X, P], [Y, P]) = -i\,\Tr\!\left(P\,[X, Y]\right),
+  \end{equation}
+  which vanishes identically whenever the gauge anomaly trace $\Tr(P\,[X, Y])$ vanishes.
+  \item On any discrete plaquette where a measure 1-cochain $j$ satisfies $\mathrm{curl}(j) = F + \mathrm{curl}(\Omega)$ for a simplicial coboundary correction $\Omega$, the shifted current $j - \Omega$ satisfies $\mathrm{curl}(j - \Omega) = F$ identically, forcing exact closed-loop holonomy cancellation on every contractible loop with vanishing curvature.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Multiplying $P B + B P = B$ on both sides by $P$ and using $P^2 = P$ gives $2 P B P = P B P$, hence $P B P = 0$. Antisymmetry follows directly from $[B, A] = -[A, B]$. Reality follows from taking the conjugate transpose inside the trace:
+\begin{equation}
+  \overline{i\,\Tr(P[A,B])} = -i\,\Tr\!\left((P[A,B])^\dagger\right)
+  = -i\,\Tr\!\left([B,A] P\right) = i\,\Tr\!\left(P[A,B]\right).
+\end{equation}
+For $A = [X, P]$, expanding $P[[X,P],B]$ and applying cyclicity of trace together with $P^2 = P$ and $P B P = 0$ eliminates both $P X P B$ and $P B P X$, leaving
+\begin{equation}
+  \Tr\!\left(P[[X,P],B]\right) = -\Tr(X B P) - \Tr(X P B) = -\Tr\!\left(X(B P + P B)\right) = -\Tr(X B).
+\end{equation}
+Substituting $B = [Y, P]$ (which automatically obeys $P B + B P = B$) yields $\Tr(X[Y,P]) = \Tr(P[X,Y])$, establishing the gauge-orbit identity. The discrete Stokes identity is immediate by linearity of the plaquette curl.
+\end{proof}
+
+We tested Theorem~\ref{thm:luscher} numerically on a two-parameter chiral projector family $P_k(s,\theta)$ over the contractible disk $(s,\theta) \in [0,1]\times[0,2\pi]$ indexed by the $\SU(5)$ Cartan weights $q_k$ of $16_L$, $10 \oplus \bar{5}$, and the anomalous $10$-only negative control. Integrating $F_{s\theta} = i\Tr(P[\partial_s P, \partial_\theta P])$ directly from the analytic matrix derivatives gives:
+\begin{itemize}[nosep,leftmargin=1.6em]
+  \item For $\Spin(10)$ $16_L$: maximum orbit curvature $4.93 \times 10^{-15}$ and closed-loop Berry holonomy $5.38 \times 10^{-16}$.
+  \item For $\SU(5)$ $10 \oplus \bar{5}$: closed-loop Berry holonomy $8.06 \times 10^{-16}$.
+  \item For the anomalous $10$-only control: nonvanishing Berry holonomy $41.8879 = 40\pi/3$, cleanly confirming $O(1)$ obstruction detection.
+\end{itemize}
+
+\section{Three-Tier Scope Boundary and Open Frontier}
+\label{sec:scope}
+
+To prevent any ambiguity between established mathematical facts and unresolved non-perturbative questions, Table~\ref{tab:scope} separates the results of this paper into three strict epistemic tiers.
+
+\begin{table}[t]
+\centering
+\caption{Strict three-tier scope boundary for the chiral $\Spin(10)$ measure program on $D_4$ 16-cells.}
+\label{tab:scope}
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Tier & Verified content and status \\
+\midrule
+\textbf{Tier A (Machine-Checked Proofs)} &
+Exact $\Spin(10)$ $16_L$ weight construction and vanishing of all $125$ Cartan cubic traces, $\Un(1)_X$ traces, and $\SU(5)$ $10\oplus\bar{5}$ cubic anomalies (with $+480/-480$ negative controls); exact $2\times 2$ and $4\times 4$ Pfaffian factorization $\det(A)=\Pf(A)^2$ and congruence; skew-symmetry $(C D)^\top = -(C D)$ from $C D = D^\top C$; $\Delta^4$ coboundary nilpotency $\delta_{k+1}\circ\delta_k = 0$ ($k=0,1,2$); $D_4$ 16-cell Euler and pairwise interior-face cancellation; L\"uscher Berry-curvature antisymmetry, reality, pure-gauge reduction, gauge-orbit vanishing, and discrete Stokes cancellation. \\
+\addlinespace[3pt]
+\textbf{Tier B (Numerical Verification)} &
+Full $32\times 32$ $\Cl(10)$ algebra ($0.0$ residual), $45$-generator $\mathfrak{so}(10)$ $16_L$ cubic anomaly audit ($0.0$ across $1728$ triples), $64\times 64$ non-Abelian $\Spin(10)$ Pfaffian verification ($|\Pf^2-\det|/|\det| = 7.42\times 10^{-17}$), matched-volume $D_4$ vs $\mathbb{Z}^4$ $\SU(5)$ BPST simplicial Chern-Simons transgression scaling ($O(a^2)$, $2.1\times$ smaller defect on $D_4$), and closed-loop Berry holonomy ($<10^{-15}$ on $16_L$ and $10\oplus\bar{5}$ vs $41.89$ on anomalous $10$). \\
+\addlinespace[3pt]
+\textbf{Tier C (Explicitly Open)} &
+Non-perturbative all-configurations global construction of a strictly local L\"uscher measure current $j_\mu(U)$ simultaneously across all topological sectors $Q \in \mathbb{Z}$ at finite lattice spacing; non-perturbative proof of reflection positivity and continuum existence of unquenched four-dimensional chiral $\Spin(10)$ gauge theory. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+\section{Conclusion}
+
+We have established a rigorous algebraic, cohomological, and numerical foundation for chiral $\Spin(10)$ lattice gauge theory on the self-dual $D_4$ 16-cell triangulation. The machine-checked theorems isolate the exact structural mechanisms behind $\Spin(10)$ $16_L$ anomaly cancellation, skew-symmetric Pfaffian factorization of charge-conjugated Dirac operators, simplicial coboundary nilpotency and interior-face cancellation on the sixteen-simplex cone $\beta_4$, and the anomaly-controlled vanishing of the L\"uscher Berry curvature. Numerically, the isotropic $D_4$ 16-cell cuts the finite-spacing non-Abelian simplicial Chern-Simons transgression defect by more than a factor of two relative to matched-volume $\mathbb{Z}^4$ Kuhn hypercubes while preserving clean $O(a^2)$ convergence. Extending these local and finite-spacing transgression identities into a global, all-sector non-perturbative measure current remains the decisive open frontier.
+
+\begin{thebibliography}{9}
+
+\bibitem{GinspargWilson1982}
+P.~H.~Ginsparg and K.~G.~Wilson,
+\textit{A remnant of chiral symmetry on the lattice},
+Phys.\ Rev.\ D \textbf{25} (1982), 2649--2657.
+
+\bibitem{Neuberger1998}
+H.~Neuberger,
+\textit{Exactly massless quarks on the lattice},
+Phys.\ Lett.\ B \textbf{417} (1998), 141--144.
+
+\bibitem{Luscher1999}
+M.~L\"uscher,
+\textit{Abelian chiral gauge theories on the lattice with exact gauge invariance},
+Nucl.\ Phys.\ B \textbf{549} (1999), 295--334.
+
+\bibitem{Luscher2000}
+M.~L\"uscher,
+\textit{Weyl fermions on the lattice and the non-Abelian gauge anomaly},
+Nucl.\ Phys.\ B \textbf{568} (2000), 162--179.
+
+\bibitem{Suzuki2000}
+H.~Suzuki,
+\textit{Anomaly cancellation condition in lattice gauge theory},
+Nucl.\ Phys.\ B \textbf{585} (2000), 471--513.
+
+\end{thebibliography}
+
+\end{document}
