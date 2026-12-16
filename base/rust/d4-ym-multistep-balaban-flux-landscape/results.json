@@ -267,20 +267,24 @@
       "coxeter_simplex_volume": 0.011423153242001572,
       "direct_shell_checks": [
         {
-          "actual_distinct_orthant_points": 241,
-          "bp_orthant_asymptotic_expected": 170.21515768922023,
+          "actual_distinct_orthant_points": 1216,
+          "actual_strict_positive_orthant_points": 880,
+          "bp_orthant_asymptotic_expected": 1065.1097160026566,
           "dimension_j": 4,
-          "radius_r": 3.0,
-          "ratio_actual_over_asymptotic": 1.4158551052193549,
-          "shell_width_delta_lambda": 0.6
+          "radius_r": 3.5,
+          "ratio_nonneg_over_asymptotic": 1.141666423402495,
+          "ratio_pos_over_asymptotic": 0.826205964304437,
+          "shell_width_delta_lambda": 0.3
         },
         {
-          "actual_distinct_orthant_points": 880,
-          "bp_orthant_asymptotic_expected": 369.68828738376055,
+          "actual_distinct_orthant_points": 14450,
+          "actual_strict_positive_orthant_points": 5526,
+          "bp_orthant_asymptotic_expected": 9260.696969452752,
           "dimension_j": 6,
-          "radius_r": 2.8,
-          "ratio_actual_over_asymptotic": 2.380383772035771,
-          "shell_width_delta_lambda": 0.6
+          "radius_r": 3.6,
+          "ratio_nonneg_over_asymptotic": 1.5603577190425983,
+          "ratio_pos_over_asymptotic": 0.5967153463964981,
+          "shell_width_delta_lambda": 0.3
         }
       ],
       "f4_order": 1152,
@@ -405,8 +409,8 @@
           "beta_d4": 0.1,
           "hurwitz_step1_contracts": true,
           "hurwitz_step1_u_half": {
-            "hi": 0.0024916943544523182,
-            "lo": 0.002491694354452154
+            "hi": 0.0024916943544523434,
+            "lo": 0.002491694354452129
           },
           "inside_d4_kp_basin": false,
           "matched_beta_z4": 0.2,
@@ -437,8 +441,8 @@
           "beta_d4": 0.2,
           "hurwitz_step1_contracts": true,
           "hurwitz_step1_u_half": {
-            "hi": 0.009868421623059707,
-            "lo": 0.009868421623059058
+            "hi": 0.009868421623059802,
+            "lo": 0.00986842162305896
           },
           "inside_d4_kp_basin": false,
           "matched_beta_z4": 0.4,
@@ -469,8 +473,8 @@
           "beta_d4": 0.4,
           "hurwitz_step1_contracts": true,
           "hurwitz_step1_u_half": {
-            "hi": 0.037974814116257784,
-            "lo": 0.03797481411625534
+            "hi": 0.03797481411625815,
+            "lo": 0.03797481411625496
           },
           "inside_d4_kp_basin": false,
           "matched_beta_z4": 0.8,
@@ -501,8 +505,8 @@
           "beta_d4": 0.6,
           "hurwitz_step1_contracts": true,
           "hurwitz_step1_u_half": {
-            "hi": 0.08035994151555252,
-            "lo": 0.08035994151554651
+            "hi": 0.08035994151555341,
+            "lo": 0.0803599415155456
           },
           "inside_d4_kp_basin": false,
           "matched_beta_z4": 1.2,
@@ -533,8 +537,8 @@
           "beta_d4": 0.8,
           "hurwitz_step1_contracts": true,
           "hurwitz_step1_u_half": {
-            "hi": 0.13189021759611644,
-            "lo": 0.13189021759610836
+            "hi": 0.13189021759611766,
+            "lo": 0.13189021759610714
           },
           "inside_d4_kp_basin": false,
           "matched_beta_z4": 1.6,
@@ -565,8 +569,8 @@
           "beta_d4": 1.0,
           "hurwitz_step1_contracts": true,
           "hurwitz_step1_u_half": {
-            "hi": 0.1875993677790986,
-            "lo": 0.18759936777908442
+            "hi": 0.18759936777910083,
+            "lo": 0.1875993677790822
           },
           "inside_d4_kp_basin": false,
           "matched_beta_z4": 2.0,
@@ -597,8 +601,8 @@
           "beta_d4": 1.2,
           "hurwitz_step1_contracts": true,
           "hurwitz_step1_u_half": {
-            "hi": 0.24355486804237425,
-            "lo": 0.24355486804235793
+            "hi": 0.24355486804237667,
+            "lo": 0.24355486804235552
           },
           "inside_d4_kp_basin": false,
           "matched_beta_z4": 2.4,
@@ -629,8 +633,8 @@
           "beta_d4": 1.5,
           "hurwitz_step1_contracts": true,
           "hurwitz_step1_u_half": {
-            "hi": 0.32253727144249167,
-            "lo": 0.322537271442474
+            "hi": 0.32253727144249433,
+            "lo": 0.3225372714424715
           },
           "inside_d4_kp_basin": false,
           "matched_beta_z4": 3.0,
@@ -661,8 +665,8 @@
           "beta_d4": 1.8,
           "hurwitz_step1_contracts": true,
           "hurwitz_step1_u_half": {
-            "hi": 0.3921921406659993,
-            "lo": 0.3921921406659722
+            "hi": 0.39219214066600333,
+            "lo": 0.392192140665968
           },
           "inside_d4_kp_basin": false,
           "matched_beta_z4": 3.6,
@@ -693,8 +697,8 @@
           "beta_d4": 2.2,
           "hurwitz_step1_contracts": false,
           "hurwitz_step1_u_half": {
-            "hi": 0.4696276963738311,
-            "lo": 0.46962769637379936
+            "hi": 0.469627696373836,
+            "lo": 0.46962769637379453
           },
           "inside_d4_kp_basin": false,
           "matched_beta_z4": 4.4,
@@ -725,8 +729,8 @@
           "beta_d4": 2.6,
           "hurwitz_step1_contracts": false,
           "hurwitz_step1_u_half": {
-            "hi": 0.5317173003998239,
-            "lo": 0.5317173003997924
+            "hi": 0.5317173003998283,
+            "lo": 0.5317173003997878
           },
           "inside_d4_kp_basin": false,
           "matched_beta_z4": 5.2,
@@ -757,8 +761,8 @@
           "beta_d4": 3.2,
           "hurwitz_step1_contracts": false,
           "hurwitz_step1_u_half": {
-            "hi": 0.6031654318451551,
-            "lo": 0.6031654318451144
+            "hi": 0.603165431845161,
+            "lo": 0.6031654318451084
           },
           "inside_d4_kp_basin": false,
           "matched_beta_z4": 6.4,
@@ -787,8 +791,9 @@
         }
       ],
       "d4_kp_m_threshold_certified_lo": 0.00936,
-      "hurwitz_max_spin_two_j": 30,
-      "hurwitz_truncation_residual_30_vs_24_at_beta_3_2": 8.112857607933677e-12,
+      "hurwitz_intervals_40_vs_30_overlap_all_steps": true,
+      "hurwitz_max_spin_two_j": 40,
+      "hurwitz_truncation_residual_40_vs_30_at_beta_3_2": 0.0,
       "step1_contraction_max_beta_d4": 1.8,
       "uncertified_crossover_window_d4": [
         0.009327,
@@ -1645,5 +1650,5 @@
       "zero_free_knob_d13_or_2d13_matches_v_over_mpl": false
     }
   },
-  "payload_sha256": "a967f0fc3997402884edf8f6dcf3df07ce55e2397b02c424ecd0f3bac61fcf6c"
+  "payload_sha256": "9a18b66bd3ad1123a6b0dda2dfd48c8e1c528d1a68272a56826c36c65a9f153a"
 }

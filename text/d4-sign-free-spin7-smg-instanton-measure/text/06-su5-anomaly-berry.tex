@@ -1,8 +1,8 @@
-\section{$\SU(5)$ Instanton Zero-Mode Matching, Direct-Sum Berry Additivity, and Scaling Boundaries}\label{sec:su5}
+\section{$\SU(5)$ Zero-Mode Matching and Measure Scaling Boundaries}\label{sec:su5}
 
 To place the live $\SU(5)$ instanton holonomy computations of Section~\ref{sec:luscher} on a completely rigorous algebraic footing, we prove two complementary theorems: exact $\SU(5)$ $10 \oplus \bar{5}$ anomaly and zero-mode matching together with arbitrary finite direct-sum Berry curvature additivity, and exact block-diagonal holonomy factorization paired with the algebraic scope boundary separating rotational isotropy from non-rotational cutoff artifacts.
 
-\subsection{Anomaly Inflow, Instanton Zero-Mode Matching, and Direct-Sum Curvature Additivity}
+\subsection{Anomaly Inflow and Direct-Sum Curvature Additivity}
 
 Under the subgroup $S(\Un(2)_{01} \times \Un(1)_Y \times \SU(3)_{234}) \subset \SU(5)$, the anti-fundamental $\bar{5}$ and antisymmetric $10 = \wedge^2(5)$ decompose as
 \begin{align}
@@ -33,7 +33,35 @@ Let $d_{\bar{5}} : \mathrm{Fin}\,5 \to \mathbb{Z}$, $Y_{\bar{5}} : \mathrm{Fin}\
 Equations~\eqref{eq:dynkin-sum}--\eqref{eq:witten-allq} follow by exact finite evaluation on the $\bar{5}$ and $10$ weight tables together with $3|Q| + |Q| = 4|Q| = 2(2|Q|)$ (confirming global $\SU(2)$ Witten anomaly cancellation~\cite{Witten1982}). Equation~\eqref{eq:direct-sum-berry} is proved by finite induction over subsets $s \subseteq \{0,\dots,k-1\}$: at each insertion step $P_x \oplus P_s$, the partial sum $P_s$ satisfies $P_s^2 = P_s$, $P_x P_s = P_s P_x = 0$, and the exact cross-tangent relations $\delta_\alpha P_x P_s + P_x \delta_\alpha P_s = 0$, allowing exact pairwise additivity $\Omega(P_x + P_s) = \Omega(P_x) + \Omega(P_s)$ to close the induction.
 \end{proof}
 
-Equation~\eqref{eq:mixed-anom} explains the precise numerical cancellation observed in Table~\ref{tab:luscher-defect}: in a $Q = +1$ $\SU(2)_{01}$ instanton, the single $\bar{5}$ doublet carries hypercharge $+3$ while the three $10$ doublets each carry hypercharge $-1$, so the leading instanton zero-mode Berry phase cancels identically between $\bar{5}$ and $10$ in the continuum limit, leaving purely finite-spacing discretization artifacts. Equation~\eqref{eq:direct-sum-berry} simultaneously certifies that decomposing $\hat{P}_{+,10 \oplus \bar{5}}$ into its irreducible $S(\Un(2) \times \Un(1)^3)$ blocks introduces zero approximation error in the total Berry curvature.
+Equation~\eqref{eq:mixed-anom} explains the precise numerical cancellation observed in Table~\ref{tab:luscher-defect}: in a $Q = +1$ $\SU(2)_{01}$ instanton, the single $\bar{5}$ doublet carries hypercharge $+3$ while the three $10$ doublets each carry hypercharge $-1$, so the leading instanton zero-mode Berry phase cancels identically between $\bar{5}$ and $10$ in the continuum limit, leaving purely finite-spacing discretization artifacts. Equation~\eqref{eq:direct-sum-berry} simultaneously certifies that decomposing $\hat{P}_{+,10 \oplus \bar{5}}$ into its irreducible $S(\Un(2) \times \Un(1)^3)$ blocks introduces zero approximation error in the total Berry curvature. Figure~\ref{fig:su5-inflow} summarizes this exact zero-mode and anomaly matching between the physical $\SU(5)$ overlap instanton sector and the sign-free $\Spin(7)$ mirror-wall Fock space.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=#1, thick, rounded corners=2pt, fill=#1!6, minimum height=0.90cm, align=center, font=\scriptsize, text=twZincInk},
+  arr/.style={-{Latex[length=2mm]}, thick, #1}
+]
+  % Left column: SU(5) 10 + 5bar blocks under SU(2)_01 x U(1)_Y x SU(3)_234
+  \node[box=twBlue, minimum width=4.0cm] (fivebar) at (0, 1.80) {\textbf{$\bar{5}$ Sector} ($T(\bar{5}) = 1/2$) \\ $(2,1)_{+3} \oplus (1,\bar{3})_{-2}$};
+  \node[box=twViolet, minimum width=4.0cm] (ten) at (0, 0.0) {\textbf{$10 = \wedge^2(5)$} ($T(10) = 3/2$) \\ $(1,1)_{-6} \oplus (2,3)_{-1} \oplus (1,\bar{3})_{+4}$};
+
+  % Middle column: Q = +1 zero modes & anomaly cancellation (generous 2.0cm arrow gap)
+  \node[box=twEmerald, minimum width=4.3cm] (zm) at (6.15, 1.80) {\textbf{$Q = +1$ Chiral Zero Modes} \\ $1 + 3 = 4$ Weyl doublets ($8$ Majorana) \\ Witten: $(-1)^{4|Q|} = +1$};
+  \node[box=twZinc, minimum width=4.3cm] (anom) at (6.15, 0.0) {\textbf{Exact Anomaly Cancellation} \\ $\sum d Y = (+3) + (-3) = 0$ \\ $\sum Y^3 = (+30) + (-30) = 0$};
+
+  % Right column: Spin(7) mirror wall (generous 1.95cm arrow gap)
+  \node[box=twPink, minimum width=4.15cm, minimum height=2.72cm] (mirror) at (12.35, 0.90) {\textbf{Sign-Free $\Spin(7)$ Wall} \\ $8$ Majorana modes $\chi_0,\dots,\chi_7$ \\[3pt] $14$ Cayley quartets ($H_8^{(4)}$) \\ $28$ zero bilinears ($G_{\mathrm{Fano}}$) \\[3pt] $\det(M^\top M) = (m^2 + \|\phi\|^2)^8 \ge 0$};
+
+  \draw[arr=twBlue] (fivebar.east) -- node[above, font=\tiny, text=twBlue, yshift=1pt] {$1$ doublet} (zm.west);
+  \draw[arr=twViolet] (ten.east) -- node[below, font=\tiny, text=twViolet, sloped, pos=0.24, fill=white, inner sep=0.6pt] {$3$ doublets} (zm.south west);
+  \draw[arr=twBlue] (fivebar.south east) -- node[above, font=\tiny, text=twBlue, sloped, pos=0.76, fill=white, inner sep=0.6pt] {$Y = +3$} (anom.north west);
+  \draw[arr=twViolet] (ten.east) -- node[below, font=\tiny, text=twViolet, yshift=-1pt] {$3 \times (-1) = -3$} (anom.west);
+  \draw[arr=twEmerald] (zm.east) -- node[above, font=\tiny, text=twEmerald, yshift=1pt] {Fock match} (mirror.west |- zm.east);
+  \draw[arr=twZinc] (anom.east) -- node[above, font=\tiny, text=twZinc, yshift=1pt] {$\Omega_{10}+\Omega_{\bar{5}}=0$} (mirror.west |- anom.east);
+\end{tikzpicture}
+\caption{Exact algebraic correspondence between the physical $Q = +1$ $\SU(5)$ $10 \oplus \bar{5}$ overlap instanton sector (Theorems~\ref{thm:overlap} and~\ref{thm:su5}) and the sign-free $\Spin(7)$ mirror-wall Hilbert space (Theorems~\ref{thm:kramers} and~\ref{thm:spin7}). The $4$ left-handed Weyl instanton zero modes ($8$ real Majorana modes) match the $8$-Majorana Cayley interaction verbatim, while mixed $\SU(2)^2\Un(1)_Y$ and cubic $\Un(1)_Y^3$ cancellations isolate finite-spacing L{\"u}scher measure defects.}
+\label{fig:su5-inflow}
+\end{figure}
 
 \subsection{Block-Diagonal Holonomy Factorization and Finite-Spacing Scaling Boundary}
 

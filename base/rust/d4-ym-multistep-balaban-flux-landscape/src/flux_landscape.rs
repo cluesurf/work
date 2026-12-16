@@ -80,8 +80,10 @@ pub struct DirectShellCheckRow {
     pub radius_r: f64,
     pub shell_width_delta_lambda: f64,
     pub actual_distinct_orthant_points: usize,
+    pub actual_strict_positive_orthant_points: usize,
     pub bp_orthant_asymptotic_expected: f64,
-    pub ratio_actual_over_asymptotic: f64,
+    pub ratio_nonneg_over_asymptotic: f64,
+    pub ratio_pos_over_asymptotic: f64,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -183,10 +185,12 @@ fn find_q_crit_at_r1() -> f64 {
     0.5 * (lo + hi)
 }
 
-/// Recursively count DISTINCT non-negative orthant integer vectors `n in Z_{>= 0}^J`
+/// Recursively count DISTINCT orthant integer vectors `n in Z_{>= min_n}^J`
+/// (`min_n = 0` for non-negative orthant including boundary faces, `min_n = 1` for strict interior)
 /// such that `r2_lo <= sum_i (q_i * n_i)^2 <= r2_hi`.
-fn count_nonneg_orthant_shell(
+fn count_orthant_shell(
     qs: &[f64],
+    min_n: usize,
     idx: usize,
     acc_r2: f64,
     r2_lo: f64,
@@ -201,9 +205,9 @@ fn count_nonneg_orthant_shell(
     let rem = r2_hi - acc_r2;
     let max_n = (rem.sqrt() / qs[idx]).floor() as usize;
     let mut total = 0_usize;
-    for n in 0..=max_n {
+    for n in min_n..=max_n {
         let term = (qs[idx] * (n as f64)).powi(2);
-        total += count_nonneg_orthant_shell(qs, idx + 1, acc_r2 + term, r2_lo, r2_hi);
+        total += count_orthant_shell(qs, min_n, idx + 1, acc_r2 + term, r2_lo, r2_hi);
     }
     total
 }
@@ -314,17 +318,18 @@ pub fn run_flux_landscape_audit() -> FluxLandscapeAudit {
         });
     }
 
-    // 3. Direct exact distinct non-negative orthant (n_i >= 0) lattice-point shell verification
-    //    with incommensurate flux quanta q_i, comparing against 2^{-J} * Vol_shell / prod(q_i).
+    // 3. Direct exact distinct orthant (n_i >= 0 and strict interior n_i >= 1) lattice-point shell
+    //    verification with incommensurate flux quanta q_i, bracketing 2^{-J} * Vol_shell / prod(q_i).
     let direct_configs: [(&[f64], f64, f64); 2] = [
-        (&[0.31, 0.37, 0.41, 0.43], 3.0, 0.60),
-        (&[0.47, 0.51, 0.53, 0.57, 0.59, 0.61], 2.8, 0.60),
+        (&[0.17, 0.19, 0.23, 0.29], 3.5, 0.30),
+        (&[0.23, 0.29, 0.31, 0.37, 0.41, 0.43], 3.6, 0.30),
     ];
     let mut direct_shell_checks = Vec::new();
     for &(qs, r, dl) in &direct_configs {
         let j = qs.len();
         let m = j / 2;
-        let actual = count_nonneg_orthant_shell(qs, 0, 0.0, r * r, r * r + dl);
+        let actual_nonneg = count_orthant_shell(qs, 0, 0, 0.0, r * r, r * r + dl);
+        let actual_pos = count_orthant_shell(qs, 1, 0, 0.0, r * r, r * r + dl);
         let q_prod: f64 = qs.iter().product();
         let fact_m: f64 = (1..=m).map(|k| k as f64).product();
         let vol_shell = (PI.powi(m as i32) / fact_m)
@@ -334,9 +339,11 @@ pub fn run_flux_landscape_audit() -> FluxLandscapeAudit {
             dimension_j: j,
             radius_r: r,
             shell_width_delta_lambda: dl,
-            actual_distinct_orthant_points: actual,
+            actual_distinct_orthant_points: actual_nonneg,
+            actual_strict_positive_orthant_points: actual_pos,
             bp_orthant_asymptotic_expected: orthant_expected,
-            ratio_actual_over_asymptotic: (actual as f64) / orthant_expected,
+            ratio_nonneg_over_asymptotic: (actual_nonneg as f64) / orthant_expected,
+            ratio_pos_over_asymptotic: (actual_pos as f64) / orthant_expected,
         });
     }
 

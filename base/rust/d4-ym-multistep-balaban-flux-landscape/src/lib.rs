@@ -182,8 +182,9 @@ mod tests {
         let iv = run_interval_vortex_audit();
         assert!(iv.all_grid_intervals_max_width < 1e-11);
         assert!(iv.all_grid_flows_enter_strong_coupling);
-        assert_eq!(iv.hurwitz_max_spin_two_j, 30);
-        assert!(iv.hurwitz_truncation_residual_30_vs_24_at_beta_3_2 < 1e-15);
+        assert_eq!(iv.hurwitz_max_spin_two_j, 40);
+        assert!(iv.hurwitz_truncation_residual_40_vs_30_at_beta_3_2 < 1e-15);
+        assert!(iv.hurwitz_intervals_40_vs_30_overlap_all_steps);
         assert!((iv.step1_contraction_max_beta_d4 - 1.8).abs() < 1e-12);
         assert!(iv.beta_strong_cert_d4_lo > 0.0093);
         assert!(iv.certified_kp_continuum_ratio_lo > 1.629);
@@ -211,14 +212,16 @@ mod tests {
         assert_eq!(fl.j_min_for_q_0_03, Some(164));
         assert_eq!(fl.j_min_for_q_0_05, Some(342));
         assert_eq!(fl.j_min_for_q_0_10, None);
-        assert_eq!(fl.optimal_j_for_q_0_05, 628);
+        assert_eq!(fl.optimal_j_for_q_0_05, 630);
         assert!(fl.optimal_log10_delta_lambda_q_0_05 < -137.0);
-        assert_eq!(fl.optimal_j_for_q_0_10, 156);
+        assert_eq!(fl.optimal_j_for_q_0_10, 158);
         assert!(fl.optimal_log10_delta_lambda_q_0_10 > -36.0);
         for chk in &fl.direct_shell_checks {
-            assert!(chk.actual_distinct_orthant_points > 20);
+            assert!(chk.actual_distinct_orthant_points > 50);
+            assert!(chk.actual_strict_positive_orthant_points > 20);
             assert!(
-                chk.ratio_actual_over_asymptotic > 0.70 && chk.ratio_actual_over_asymptotic < 1.30
+                chk.actual_strict_positive_orthant_points as f64 <= chk.bp_orthant_asymptotic_expected * 1.15
+                    && chk.actual_distinct_orthant_points as f64 >= chk.bp_orthant_asymptotic_expected * 0.85
             );
         }
     }

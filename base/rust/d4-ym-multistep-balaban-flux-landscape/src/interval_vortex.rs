@@ -185,6 +185,32 @@ fn interval_hurwitz_d4_step(u: &[Interval]) -> Vec<Interval> {
     sq.into_iter().map(|v| v.pow_nat(2)).collect()
 }
 
+/// Plain `f64` Hurwitz norm-2 step used solely to measure pure spin-truncation residual
+/// (`2j <= 40` vs `2j <= 30`) free of outward-rounding interval inflation.
+fn f64_hurwitz_d4_step(u: &[f64]) -> Vec<f64> {
+    let m_max = u.len() - 1;
+    let mut raw = vec![0.0_f64; m_max + 1];
+    for (m, raw_m) in raw.iter_mut().enumerate() {
+        let mut acc = 0.0_f64;
+        for (m1, &u1) in u.iter().enumerate() {
+            for (m2, &u2) in u.iter().enumerate() {
+                if m1 <= m2 + m && m2 <= m1 + m && m <= m1 + m2 && (m1 + m2 + m).is_multiple_of(2) {
+                    acc += ((m1 + 1) * (m2 + 1)) as f64 * u1 * u2;
+                }
+            }
+        }
+        *raw_m = acc;
+    }
+    let denom0 = raw[0];
+    let mut out = Vec::with_capacity(m_max + 1);
+    out.push(1.0_f64);
+    for (m, &raw_m) in raw.iter().enumerate().skip(1) {
+        let r = raw_m / (((m + 1) as f64) * denom0);
+        out.push(r * r);
+    }
+    out
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct CertifiedCouplingRow {
     pub beta_d4: f64,
@@ -215,7 +241,8 @@ pub struct IntervalVortexAudit {
     pub uncertified_crossover_window_matched_continuum: [f64; 2],
     pub all_grid_intervals_max_width: f64,
     pub hurwitz_max_spin_two_j: usize,
-    pub hurwitz_truncation_residual_30_vs_24_at_beta_3_2: f64,
+    pub hurwitz_truncation_residual_40_vs_30_at_beta_3_2: f64,
+    pub hurwitz_intervals_40_vs_30_overlap_all_steps: bool,
     pub step1_contraction_max_beta_d4: f64,
     pub all_grid_flows_enter_strong_coupling: bool,
     pub coupling_rows: Vec<CertifiedCouplingRow>,
@@ -261,15 +288,16 @@ pub fn run_interval_vortex_audit() -> IntervalVortexAudit {
     let beta_strong_cert_z4_hi = certify_beta_kp(z4_kp_m_hi, false);
     let ratio_lo = (2.0 * beta_strong_cert_d4_lo) / beta_strong_cert_z4_hi;
 
-    // Evaluate certified character ratios and truncated (2j <= 30, i.e. j <= 15) Hurwitz r=n=2
+    // Evaluate certified character ratios and truncated (2j <= 40, i.e. j <= 20) Hurwitz r=n=2
     // blocking contraction across beta_D4.
-    let hurwitz_max_two_j = 30_usize;
+    let hurwitz_max_two_j = 40_usize;
     let grid_tenths: [i64; 12] = [1, 2, 4, 6, 8, 10, 12, 15, 18, 22, 26, 32];
     let mut coupling_rows = Vec::with_capacity(grid_tenths.len());
     let mut max_width = 0.0_f64;
     let mut step1_max_beta = 0.0_f64;
     let mut all_enter_strong = true;
     let mut trunc_residual_3_2 = 0.0_f64;
+    let mut overlap_40_30 = true;
 
     for &bt in &grid_tenths {
         let beta_rat = BigRat::new(BigInt::from(bt), BigInt::from(10));
@@ -305,16 +333,22 @@ pub fn run_interval_vortex_audit() -> IntervalVortexAudit {
         }
 
         // Verify spin-truncation residual at highest tested coupling (beta_D4 = 3.2):
-        // compare 2j <= 30 (j <= 15) vs 2j <= 24 (j <= 12) across all iterations.
+        // compare 2j <= 40 (j <= 20) vs 2j <= 30 (j <= 15) across all iterations,
+        // checking both pure f64 truncation error and interval-enclosure overlap.
         if bt == 32 {
-            let mut cur30 = u.clone();
-            let mut cur24 = u[..=24].to_vec();
+            let mut iv40 = u.clone();
+            let mut iv30 = u[..=30].to_vec();
+            let mut f40: Vec<f64> = u.iter().map(|iv| 0.5 * (iv.lo + iv.hi)).collect();
+            let mut f30: Vec<f64> = f40[..=30].to_vec();
             for _ in 0..steps_needed.unwrap_or(17) {
-                cur30 = interval_hurwitz_d4_step(&cur30);
-                cur24 = interval_hurwitz_d4_step(&cur24);
-                let mid30 = 0.5 * (cur30[1].lo + cur30[1].hi);
-                let mid24 = 0.5 * (cur24[1].lo + cur24[1].hi);
-                trunc_residual_3_2 = trunc_residual_3_2.max((mid30 - mid24).abs());
+                iv40 = interval_hurwitz_d4_step(&iv40);
+                iv30 = interval_hurwitz_d4_step(&iv30);
+                if iv40[1].lo > iv30[1].hi || iv30[1].lo > iv40[1].hi {
+                    overlap_40_30 = false;
+                }
+                f40 = f64_hurwitz_d4_step(&f40);
+                f30 = f64_hurwitz_d4_step(&f30);
+                trunc_residual_3_2 = trunc_residual_3_2.max((f40[1] - f30[1]).abs());
             }
         }
 
@@ -361,7 +395,8 @@ pub fn run_interval_vortex_audit() -> IntervalVortexAudit {
         ],
         all_grid_intervals_max_width: max_width,
         hurwitz_max_spin_two_j: hurwitz_max_two_j,
-        hurwitz_truncation_residual_30_vs_24_at_beta_3_2: trunc_residual_3_2,
+        hurwitz_truncation_residual_40_vs_30_at_beta_3_2: trunc_residual_3_2,
+        hurwitz_intervals_40_vs_30_overlap_all_steps: overlap_40_30,
         step1_contraction_max_beta_d4: step1_max_beta,
         all_grid_flows_enter_strong_coupling: all_enter_strong,
         coupling_rows,

@@ -4,7 +4,13 @@ In L{\"u}scher's formulation of lattice chiral gauge theories~\cite{Luscher1999,
 \begin{equation}\label{eq:luscher-holonomy}
   \Phi_R(a) = \arg \det\!\left(\prod_{k=0}^{M-1} V_R(s_k)^\dagger V_R(s_{k+1})\right) \in (-\pi, \pi], \qquad V_R(s_M) \equiv V_R(s_0),
 \end{equation}
-which is strictly independent of the arbitrary phase choice of each local basis $V_R(s_k)$.
+which is strictly independent of the arbitrary phase choice of each local basis $V_R(s_k)$. Indeed, under any local unitary frame change $V_R(s_k) \mapsto \tilde{V}_R(s_k) = V_R(s_k) W_k$ with $W_k \in \Un(r_R)$ ($W_M = W_0$), each overlap factor transforms as $\tilde{V}_R(s_k)^\dagger \tilde{V}_R(s_{k+1}) = W_k^\dagger V_R(s_k)^\dagger V_R(s_{k+1}) W_{k+1}$, so the ordered product telescopes by conjugation:
+\begin{equation}\label{eq:pancharatnam-inv}
+  \det\!\left(\prod_{k=0}^{M-1} \tilde{V}_R(s_k)^\dagger \tilde{V}_R(s_{k+1})\right)
+  = \det\!\left(W_0^\dagger \Big(\prod_{k=0}^{M-1} V_R(s_k)^\dagger V_R(s_{k+1})\Big) W_0\right)
+  = \det\!\left(\prod_{k=0}^{M-1} V_R(s_k)^\dagger V_R(s_{k+1})\right),
+\end{equation}
+leaving $\Phi_R(a)$ strictly invariant under both local basis rotations and lattice gauge transformations.
 
 For a single generation of $\SU(5)$ chiral fermions in the anomaly-free combination $10 \oplus \bar{5}$, continuum gauge anomaly cancellation ($A(10) + A(\bar{5}) = 0$) and mixed $\SU(2)^2 \Un(1)_Y$ zero-mode phase cancellation force the combined continuum Berry holonomy to vanish identically on every contractible loop inside the $Q = +1$ instanton sector. At finite lattice spacing $a = 1/L$, the residual phase
 \begin{equation}\label{eq:delta-phi-def}
@@ -56,54 +62,56 @@ Table~\ref{tab:luscher-defect} and Figure~\ref{fig:luscher-defect} reveal a cris
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[scale=1.0]
+\begin{tikzpicture}[scale=0.97]
   % Left panel: log10 |delta Phi| bar chart comparing Z^4 (blue) vs D_4 (emerald) across 4 benchmarks
   \begin{scope}[shift={(0,0)}]
     % y-axis maps log10(|delta Phi|) from -9 (y=0) to 0 (y=3.6), scale 0.4 per decade
-    \draw[twZincRule, very thin] (0,0) grid[xstep=1.4, ystep=0.8] (5.8,3.6);
-    \draw[twZincInk, thick, -{Latex[length=2mm]}] (0,0) -- (6.1,0);
-    \draw[twZincInk, thick, -{Latex[length=2mm]}] (0,0) -- (0,3.85) node[above, font=\scriptsize] {$\log_{10}|\delta\Phi_{10\oplus\bar{5}}|$};
+    \draw[twZincRule, very thin] (0,0) grid[xstep=1.45, ystep=0.8] (5.8,3.6);
+    \draw[twZincInk, thick, -{Latex[length=2mm]}] (0,0) -- (6.05,0);
+    \draw[twZincInk, thick, -{Latex[length=2mm]}] (0,0) -- (0,3.72);
+    \node[font=\scriptsize, rotate=90] at (-0.68,1.80) {$\log_{10}|\delta\Phi_{10\oplus\bar{5}}|$};
     \foreach \y/\lbl in {0.0/-9, 0.8/-7, 1.6/-5, 2.4/-3, 3.2/-1} {
       \draw[twZincInk] (0,\y) -- (-0.08,\y) node[left, font=\scriptsize] {\lbl};
     }
     % Group 1: Toron L=2: Z4 = -0.646 (y=3.34), D4 = -3.726 (y=2.11)
-    \fill[twBlue!80] (0.35,0) rectangle (0.78,3.34);
-    \fill[twEmerald!80] (0.82,0) rectangle (1.25,2.11);
-    \node[font=\tiny, below] at (0.80,-0.05) {Toron $L=2$};
-    \node[font=\tiny, text=twEmerald, above] at (1.03,2.11) {$1202\times\downarrow$};
+    \fill[twBlue!80] (0.28,0) rectangle (0.70,3.34);
+    \fill[twEmerald!80] (0.76,0) rectangle (1.18,2.11);
+    \node[font=\tiny, below] at (0.73,-0.05) {Toron $L=2$};
+    \node[font=\tiny, text=twEmerald, anchor=south, fill=white, inner sep=0.7pt] at (1.03,2.18) {$1202\times\downarrow$};
 
     % Group 2: Full SU(5) L=2: Z4 = -1.324 (y=3.07), D4 = -3.784 (y=2.09)
-    \fill[twBlue!80] (1.75,0) rectangle (2.18,3.07);
-    \fill[twEmerald!80] (2.22,0) rectangle (2.65,2.09);
-    \node[font=\tiny, below] at (2.20,-0.05) {Full $\SU(5)$};
-    \node[font=\tiny, text=twEmerald, above] at (2.43,2.09) {$288\times\downarrow$};
+    \fill[twBlue!80] (1.73,0) rectangle (2.15,3.07);
+    \fill[twEmerald!80] (2.21,0) rectangle (2.63,2.09);
+    \node[font=\tiny, below] at (2.18,-0.05) {Full $\SU(5)$};
+    \node[font=\tiny, text=twEmerald, anchor=south, fill=white, inner sep=0.7pt] at (2.48,2.16) {$288\times\downarrow$};
 
     % Group 3: Toron L=3: Z4 = -4.623 (y=1.75), D4 = -6.228 (y=1.11)
-    \fill[twBlue!80] (3.15,0) rectangle (3.58,1.75);
-    \fill[twEmerald!80] (3.62,0) rectangle (4.05,1.11);
-    \node[font=\tiny, below] at (3.60,-0.05) {Toron $L=3$};
-    \node[font=\tiny, text=twEmerald, above] at (3.83,1.11) {$40.3\times\downarrow$};
+    \fill[twBlue!80] (3.18,0) rectangle (3.60,1.75);
+    \fill[twEmerald!80] (3.66,0) rectangle (4.08,1.11);
+    \node[font=\tiny, below] at (3.63,-0.05) {Toron $L=3$};
+    \node[font=\tiny, text=twEmerald, anchor=south, fill=white, inner sep=0.7pt] at (3.94,1.18) {$40.3\times\downarrow$};
 
     % Group 4: BPST L=3: Z4 = -8.647 (y=0.14), D4 = -7.849 (y=0.46)
-    \fill[twBlue!80] (4.55,0) rectangle (4.98,0.14);
-    \fill[twPink!85] (5.02,0) rectangle (5.45,0.46);
-    \node[font=\tiny, below] at (5.00,-0.05) {BPST $L=3$};
-    \node[font=\tiny, text=twPink, above] at (5.23,0.48) {$6.27\times\uparrow$};
+    \fill[twBlue!80] (4.63,0) rectangle (5.05,0.14);
+    \fill[twPink!85] (5.11,0) rectangle (5.53,0.46);
+    \node[font=\tiny, below] at (5.08,-0.05) {BPST $L=3$};
+    \node[font=\tiny, text=twPink, anchor=south, fill=white, inner sep=0.7pt] at (5.32,0.53) {$6.27\times\uparrow$};
 
-    \node[font=\scriptsize\bfseries, text=twZincInk] at (3.0,3.72) {(a) $Q = +1$ $\SU(5)$ L{\"u}scher Defect Magnitude};
+    \node[font=\scriptsize\bfseries, text=twZincInk] at (2.95,3.98) {(a) $Q = +1$ $\SU(5)$ L{\"u}scher Defect Magnitude};
     \fill[twBlue!80] (3.55,3.25) rectangle (3.78,3.43);
     \node[font=\scriptsize, anchor=west] at (3.82,3.34) {$\mathbb{Z}^4$};
-    \fill[twEmerald!80] (4.40,3.25) rectangle (4.63,3.43);
-    \node[font=\scriptsize, anchor=west] at (4.67,3.34) {$D_4$ (lower)};
+    \fill[twEmerald!80] (4.35,3.25) rectangle (4.58,3.43);
+    \node[font=\scriptsize, anchor=west] at (4.62,3.34) {$D_4$ (lower)};
     \fill[twPink!85] (3.55,2.88) rectangle (3.78,3.06);
     \node[font=\scriptsize, anchor=west] at (3.82,2.97) {$D_4$ (gap-reversed)};
   \end{scope}
 
   % Right panel: Relative defect vs min |lambda(H_W)| mechanism plot
-  \begin{scope}[shift={(7.5,0)}]
+  \begin{scope}[shift={(7.9,0)}]
     \draw[twZincRule, very thin] (0,0) grid[xstep=1.1, ystep=0.9] (5.5,3.6);
     \draw[twZincInk, thick, -{Latex[length=2mm]}] (0,0) -- (5.8,0) node[right, font=\scriptsize] {$\min|\lambda(H_W)|$};
-    \draw[twZincInk, thick, -{Latex[length=2mm]}] (0,0) -- (0,3.85) node[above, font=\scriptsize] {$\log_{10}(\mathrm{rel.\ defect})$};
+    \draw[twZincInk, thick, -{Latex[length=2mm]}] (0,0) -- (0,3.72);
+    \node[font=\scriptsize, rotate=90] at (-1.06,1.80) {$\log_{10}(\mathrm{rel.\ defect})$};
     % x in [0, 0.55] -> 10*x; y in [-4.5, 0.0] -> (y + 4.5)*0.8
     \foreach \x/\lbl in {0.0/0.0, 1.1/0.11, 2.2/0.22, 3.3/0.33, 4.4/0.44, 5.5/0.55} {
       \draw[twZincInk] (\x,0) -- (\x,-0.08) node[below, font=\scriptsize] {\lbl};
@@ -112,30 +120,36 @@ Table~\ref{tab:luscher-defect} and Figure~\ref{fig:luscher-defect} reveal a cris
       \draw[twZincInk] (0,\y) -- (-0.08,\y) node[left, font=\scriptsize] {\lbl};
     }
     % Plot Z^4 points (blue circles):
-    % Toron L2: (0.0223, -0.612) -> (0.22, 3.11)
-    % Full SU5 L2: (0.0222, -0.163) -> (0.22, 3.47)
-    % Toron L3: (0.4552, -2.879) -> (4.55, 1.30)
-    % BPST L3: (0.1413, -4.286) -> (1.41, 0.17)
-    \fill[twBlue] (0.22,3.11) circle (2.2pt) node[right, font=\tiny, text=twBlue] {$\mathbb{Z}^4$ Toron $L2$};
-    \fill[twBlue] (0.22,3.47) circle (2.2pt) node[right, font=\tiny, text=twBlue] {$\mathbb{Z}^4$ Full $\SU(5)$};
-    \fill[twBlue] (4.55,1.30) circle (2.2pt) node[above left, font=\tiny, text=twBlue] {$\mathbb{Z}^4$ Toron $L3$};
-    \fill[twBlue] (1.41,0.17) circle (2.2pt) node[right, font=\tiny, text=twBlue] {$\mathbb{Z}^4$ BPST $L3$};
+    \fill[twBlue] (0.22,3.47) circle (2.2pt);
+    \node[font=\tiny, text=twBlue, anchor=west, fill=white, inner sep=0.6pt] at (0.34,3.52) {$\mathbb{Z}^4$ Full $\SU(5)$};
 
-    % Plot D_4 points (emerald squares / pink diamond for BPST):
-    % Toron L2: (0.0643, -1.518) -> (0.64, 2.39)
-    % Full SU5 L2: (0.0687, -0.375) -> (0.69, 3.30)
-    % Toron L3: (0.4961, -3.686) -> (4.96, 0.65)
-    % BPST L3: (0.0148, -3.700) -> (0.15, 0.64)
-    \fill[twEmerald] (0.64,2.39) rectangle ++(3.5pt,3.5pt) node[right, font=\tiny, text=twEmerald] {$D_4$ Toron $L2$};
-    \fill[twEmerald] (0.69,3.30) rectangle ++(3.5pt,3.5pt) node[right, font=\tiny, text=twEmerald] {$D_4$ Full $\SU(5)$};
-    \fill[twEmerald] (4.96,0.65) rectangle ++(3.5pt,3.5pt) node[above left, font=\tiny, text=twEmerald] {$D_4$ Toron $L3$};
-    \fill[twPink] (0.15,0.64) circle (2.5pt) node[above right, font=\tiny, text=twPink] {$D_4$ BPST $L3$ (narrow gap)};
+    \fill[twBlue] (0.22,3.11) circle (2.2pt);
+    \node[font=\tiny, text=twBlue, anchor=west, fill=white, inner sep=0.6pt] at (0.34,2.93) {$\mathbb{Z}^4$ Toron $L2$};
 
-    \draw[twViolet, dashed, thick, -{Latex[length=1.8mm]}] (0.22,3.05) -- (0.64,2.44);
-    \draw[twViolet, dashed, thick, -{Latex[length=1.8mm]}] (4.55,1.25) -- (4.96,0.72);
-    \draw[twPink, dashed, thick, -{Latex[length=1.8mm]}] (1.41,0.22) -- (0.20,0.62);
+    \fill[twBlue] (4.55,1.30) circle (2.2pt);
+    \node[font=\tiny, text=twBlue, anchor=east, fill=white, inner sep=0.6pt] at (4.42,1.45) {$\mathbb{Z}^4$ Toron $L3$};
 
-    \node[font=\scriptsize\bfseries, text=twZincInk] at (2.8,3.72) {(b) Relative Defect vs Wilson Spectral Gap};
+    \fill[twBlue] (1.41,0.17) circle (2.2pt);
+    \node[font=\tiny, text=twBlue, anchor=west, fill=white, inner sep=0.6pt] at (1.52,0.17) {$\mathbb{Z}^4$ BPST $L3$};
+
+    % Plot D_4 points (emerald squares / pink circle for BPST):
+    \fill[twEmerald] (0.69,3.30) rectangle ++(3.5pt,3.5pt);
+    \node[font=\tiny, text=twEmerald, anchor=west, fill=white, inner sep=0.6pt] at (0.90,3.26) {$D_4$ Full $\SU(5)$};
+
+    \fill[twEmerald] (0.64,2.39) rectangle ++(3.5pt,3.5pt);
+    \node[font=\tiny, text=twEmerald, anchor=west, fill=white, inner sep=0.6pt] at (0.86,2.42) {$D_4$ Toron $L2$};
+
+    \fill[twEmerald] (4.96,0.65) rectangle ++(3.5pt,3.5pt);
+    \node[font=\tiny, text=twEmerald, anchor=east, fill=white, inner sep=0.6pt] at (4.86,0.52) {$D_4$ Toron $L3$};
+
+    \fill[twPink] (0.15,0.64) circle (2.5pt);
+    \node[font=\tiny, text=twPink, anchor=west, fill=white, inner sep=0.6pt] at (0.26,0.82) {$D_4$ BPST $L3$ (narrow gap)};
+
+    \draw[twViolet, dashed, thick, -{Latex[length=1.8mm]}] (0.22,3.05) -- (0.64,2.46);
+    \draw[twViolet, dashed, thick, -{Latex[length=1.8mm]}] (4.55,1.24) -- (4.96,0.74);
+    \draw[twPink, dashed, thick, -{Latex[length=1.8mm]}] (1.36,0.22) -- (0.22,0.62);
+
+    \node[font=\scriptsize\bfseries, text=twZincInk] at (2.75,3.98) {(b) Relative Defect vs Wilson Spectral Gap};
   \end{scope}
 \end{tikzpicture}
 \caption{Honest finite-spacing comparison of $Q = +1$ $\SU(5)$ $10 \oplus \bar{5}$ L{\"u}scher measure holonomy defects on $D_4$ versus $\mathbb{Z}^4$. (a) Absolute defect magnitude $\log_{10}|\delta\Phi_{10\oplus\bar{5}}|$ across toron ($L = 2, 3$), full non-block-diagonal $\SU(5)$ ($L = 2$), and smooth BPST $\mathrm{S}^4$-Hopf ($L = 3$) closed loops. (b) Relative cancellation defect plotted against the minimum Hermitian Wilson spectral gap $\min|\lambda(H_W)|$ along each loop, illustrating how $D_4$ suppresses defects whenever its spectral gap matches or exceeds $\mathbb{Z}^4$, whereas the $9.55\times$ narrower gap on the oblique $L = 3$ BPST torus drives the $6.27\times$ reversal.}
