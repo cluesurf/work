@@ -1,0 +1,114 @@
+{
+  "payload": {
+    "model": "Non-Perturbative Coupled Matter+Geometry Dynamical Complex & Phi4 Spectrum Audit",
+    "matter_sites": 4,
+    "link_edges": 3,
+    "hilbert_dim": 128,
+    "theta_short": 0.65,
+    "theta_long": 0.25,
+    "dynamical_complex_audits": [
+      {
+        "coupling_g": 0.1,
+        "unitarity_error_frobenius": 2.126031676649298e-15,
+        "commutator_t1_frobenius": 7.738591872734487e-16,
+        "commutator_t2_frobenius": 1.5987949727376313e-15,
+        "commutator_t3_frobenius": 3.1088907037376177,
+        "microcausality_outside_cone_pass": true,
+        "causal_signal_on_cone_pass": true,
+        "link0_expectation_vacuum_t1": 0.0,
+        "link0_expectation_occupied_t1": 0.006316397309176408,
+        "backreaction_delta_link0_t1": 0.006316397309176408,
+        "backreaction_strictly_positive": true
+      },
+      {
+        "coupling_g": 1.0,
+        "unitarity_error_frobenius": 2.2030693826502234e-15,
+        "commutator_t1_frobenius": 8.204742903518311e-16,
+        "commutator_t2_frobenius": 2.0135858099554905e-15,
+        "commutator_t3_frobenius": 3.144679913635314,
+        "microcausality_outside_cone_pass": true,
+        "causal_signal_on_cone_pass": true,
+        "link0_expectation_vacuum_t1": 0.0,
+        "link0_expectation_occupied_t1": 0.44874111412097956,
+        "backreaction_delta_link0_t1": 0.44874111412097956,
+        "backreaction_strictly_positive": true
+      },
+      {
+        "coupling_g": 5.0,
+        "unitarity_error_frobenius": 2.5489305004448723e-15,
+        "commutator_t1_frobenius": 9.222263073179834e-16,
+        "commutator_t2_frobenius": 1.7870276972142188e-15,
+        "commutator_t3_frobenius": 3.1554406636844723,
+        "microcausality_outside_cone_pass": true,
+        "causal_signal_on_cone_pass": true,
+        "link0_expectation_vacuum_t1": 0.0,
+        "link0_expectation_occupied_t1": 0.582755252215308,
+        "backreaction_delta_link0_t1": 0.582755252215308,
+        "backreaction_strictly_positive": true
+      },
+      {
+        "coupling_g": 20.0,
+        "unitarity_error_frobenius": 2.253709338025414e-15,
+        "commutator_t1_frobenius": 9.83152569165859e-16,
+        "commutator_t2_frobenius": 2.0446760820204884e-15,
+        "commutator_t3_frobenius": 3.1510653936421678,
+        "microcausality_outside_cone_pass": true,
+        "causal_signal_on_cone_pass": true,
+        "link0_expectation_vacuum_t1": 0.0,
+        "link0_expectation_occupied_t1": 0.5282105101334956,
+        "backreaction_delta_link0_t1": 0.5282105101334956,
+        "backreaction_strictly_positive": true
+      }
+    ],
+    "phi4_fock_dim": 24,
+    "phi4_perturbative_coefficients": [
+      0.5,
+      0.7499999999999998,
+      -2.6249999999999982,
+      20.812499999999982,
+      -241.28906249999966,
+      3580.980468749994,
+      -63982.813476562354,
+      1329733.7270507778,
+      -31448214.692779444,
+      833541603.2631657,
+      -24478940702.783867,
+      789333316003.103,
+      -27738776963540.125
+    ],
+    "phi4_audits": [
+      {
+        "coupling_g": 0.5,
+        "exact_ground_energy": 0.6961757389970656,
+        "exact_first_excited_energy": 2.324404749203381,
+        "spectral_gap": 1.6282290102063155,
+        "unitary_group_error_frobenius": 1.3732126687477654e-14,
+        "perturbative_partial_sum_order_12": -6409136247.1258135,
+        "perturbative_abs_error_order_12": 6409136247.821989,
+        "bounded_below_and_unitary_pass": true
+      },
+      {
+        "coupling_g": 1.0,
+        "exact_ground_energy": 0.8037724041416857,
+        "exact_first_excited_energy": 2.73790598019027,
+        "spectral_gap": 1.934133576048584,
+        "unitary_group_error_frobenius": 1.2790832460376399e-14,
+        "perturbative_partial_sum_order_12": -26973119225741.19,
+        "perturbative_abs_error_order_12": 26973119225741.996,
+        "bounded_below_and_unitary_pass": true
+      },
+      {
+        "coupling_g": 5.0,
+        "exact_ground_energy": 1.2243348971986052,
+        "exact_first_excited_energy": 4.294496105486267,
+        "spectral_gap": 3.0701612082876624,
+        "unitary_group_error_frobenius": 1.3315555490660048e-14,
+        "perturbative_partial_sum_order_12": -6.733858115119744e+21,
+        "perturbative_abs_error_order_12": 6.733858115119744e+21,
+        "bounded_below_and_unitary_pass": true
+      }
+    ],
+    "all_checks_passed": true
+  },
+  "payload_sha256": "c52bb36b92b11d5e909af95a2b72aca1157ccebfba78fbd4826807da5f87eead"
+}

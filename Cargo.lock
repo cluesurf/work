@@ -880,6 +880,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "d4-ym-decimation-crossover-push"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "d4-ym-mass-gap-and-crossover-bridge"
 version = "0.1.0"
 dependencies = [
@@ -1494,6 +1504,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "multi-qutrit-exact-synthesis"
+version = "0.1.0"
+dependencies = [
+ "num-bigint",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "nalgebra"
 version = "0.33.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1612,6 +1634,28 @@ dependencies = [
  "num-complex",
  "num-rational",
  "num-traits",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "noncommutative-trotter-and-regge-hessian"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "num-complex",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "nonperturbative-dynamical-lorentzian-qft"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "num-complex",
  "serde",
  "serde_json",
  "sha2",
@@ -2314,6 +2358,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "eed2df9f5f458664c87437f6758f0d93085b06433bf66b2b84c23c19f3d2012c"
 dependencies = [
  "windows-link 0.101.0",
+]
+
+[[package]]
+name = "zero-parameter-sm-couplings-koide-rg"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]

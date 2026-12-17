@@ -1,0 +1,439 @@
+{
+  "payload": {
+    "schema_version": 1,
+    "module": "zero-parameter-sm-couplings-koide-rg",
+    "inputs": {
+      "alpha1_inv_mz": 59.01,
+      "alpha2_inv_mz": 29.57,
+      "alpha3_inv_mz": 8.48,
+      "alpha_em_inv_mz_from_inputs": 127.91999999999999,
+      "alpha_em_inv_mz_pdg": 127.951,
+      "alpha_em_inv_zero_pdg": 137.035999177,
+      "charged_lepton_pole_masses_mev": [
+        0.51099895,
+        105.6583755,
+        1776.86
+      ],
+      "m_z_gev": 91.1876,
+      "sm_one_loop_b": [
+        4.1,
+        -3.1666666666666665,
+        -7.0
+      ],
+      "sm_two_loop_B": [
+        [
+          3.98,
+          2.7,
+          8.8
+        ],
+        [
+          0.9,
+          5.833333333333333,
+          12.0
+        ],
+        [
+          1.1,
+          4.5,
+          -26.0
+        ]
+      ]
+    },
+    "one_loop_triangle_obstruction": {
+      "experimental_mz_ratio": 1.3959222380275011,
+      "experimental_mz_ratio_exact": "2944/2109",
+      "pure_sm_unifies_at_one_point": false,
+      "ratio_gap": 0.49972993588554204,
+      "sm_beta_ratio": 1.8956521739130432,
+      "sm_beta_ratio_exact": "218/115"
+    },
+    "one_loop_rg": {
+      "loop_order": 1,
+      "crossings": [
+        {
+          "pair": "12",
+          "t_cross": 25.45554707944821,
+          "log10_scale_gev": 13.015139415935428,
+          "scale_gev": 10354745183112.447,
+          "alpha_inv_at_cross": 42.399357798174805,
+          "third_alpha_inv_at_cross": 36.8396330276123,
+          "triangle_mismatch_alpha_inv": 5.559724770562504
+        },
+        {
+          "pair": "13",
+          "t_cross": 28.602644465966968,
+          "log10_scale_gev": 14.381906444912671,
+          "scale_gev": 240938634626681.28,
+          "alpha_inv_at_cross": 40.34576576581313,
+          "third_alpha_inv_at_cross": 43.98546546544601,
+          "triangle_mismatch_alpha_inv": 3.639699699632885
+        },
+        {
+          "pair": "23",
+          "t_cross": 34.568446468167835,
+          "log10_scale_gev": 16.972821334595878,
+          "scale_gev": 9.393367951443302e+16,
+          "alpha_inv_at_cross": 46.992173912933815,
+          "third_alpha_inv_at_cross": 36.452869565381555,
+          "triangle_mismatch_alpha_inv": 10.53930434755226
+        }
+      ],
+      "least_squares_t_u": 28.191,
+      "least_squares_log10_m_u_gev": 14.203131524837206,
+      "least_squares_m_u_gev": 159636252784703.34,
+      "least_squares_alpha_u_inv": 41.4265126014345,
+      "least_squares_inv_g_u_sq": 3.2966171277884966,
+      "least_squares_rms_spread_alpha_inv": 2.925519948763218,
+      "spin10_predicted_alpha_em_inv_mz_from_m12": 127.92000000007583
+    },
+    "two_loop_rg": {
+      "loop_order": 2,
+      "crossings": [
+        {
+          "pair": "12",
+          "t_cross": 25.508877135018526,
+          "log10_scale_gev": 13.03830036478921,
+          "scale_gev": 10921954545831.934,
+          "alpha_inv_at_cross": 42.16855148551311,
+          "third_alpha_inv_at_cross": 37.28159527389197,
+          "triangle_mismatch_alpha_inv": 4.88695621162114
+        },
+        {
+          "pair": "13",
+          "t_cross": 28.25693495998674,
+          "log10_scale_gev": 14.231766714123959,
+          "scale_gev": 170516619489024.06,
+          "alpha_inv_at_cross": 40.36190282435959,
+          "third_alpha_inv_at_cross": 43.53728568889127,
+          "triangle_mismatch_alpha_inv": 3.1753828645316773
+        },
+        {
+          "pair": "23",
+          "t_cross": 33.36569654442223,
+          "log10_scale_gev": 16.450473679603604,
+          "scale_gev": 2.821458583546043e+16,
+          "alpha_inv_at_cross": 46.08413257050428,
+          "third_alpha_inv_at_cross": 37.004502301295695,
+          "triangle_mismatch_alpha_inv": 9.079630269208586
+        }
+      ],
+      "least_squares_t_u": 27.91,
+      "least_squares_log10_m_u_gev": 14.081094775422391,
+      "least_squares_m_u_gev": 120529894222332.4,
+      "least_squares_alpha_u_inv": 41.309170033487796,
+      "least_squares_inv_g_u_sq": 3.2872793029265894,
+      "least_squares_rms_spread_alpha_inv": 2.554684064963142,
+      "spin10_predicted_alpha_em_inv_mz_from_m12": 127.33563822016238
+    },
+    "look_elsewhere_audit": {
+      "catalog_size": 14,
+      "threshold_relative_error": 0.01,
+      "alpha_u_inv_2loop": 41.309170033487796,
+      "inv_g_u_sq_2loop": 3.2872793029265894,
+      "hits_within_one_percent": 0,
+      "best_alpha_u_inv_match": {
+        "invariant_name": "4 * pi^2 (4D torus volume factor)",
+        "invariant_value": 39.47841760435743,
+        "target_name": "alpha_U^{-1} (2-loop least-squares)",
+        "target_value": 41.309170033487796,
+        "relative_error": 0.0443183057816519,
+        "within_one_percent": false
+      },
+      "best_inv_g_u_sq_match": {
+        "invariant_name": "pi (fundamental circle constant)",
+        "invariant_value": 3.141592653589793,
+        "target_name": "1/g_U^2 = alpha_U^{-1}/(4*pi) (2-loop least-squares)",
+        "target_value": 3.2872793029265894,
+        "relative_error": 0.04431830578165197,
+        "within_one_percent": false
+      },
+      "bonferroni_null_chance_per_target_at_1pct": 0.059114324336175694,
+      "zero_parameter_hit_established": false,
+      "honest_verdict": "NO zero-parameter hit within 1% across all 14 canonical {3,4,3,4}/D4/E8 invariants. Closest alpha_U^-1 match is 4 * pi^2 (4D torus volume factor) (rel err 4.43%); closest 1/g_U^2 match is pi (fundamental circle constant) (rel err 4.43%). alpha_U^-1 remains an irreducible UV input.",
+      "all_comparisons": [
+        {
+          "invariant_name": "4 * pi^2 / 3 (D4 24-cell / 4D solid angle invariant)",
+          "invariant_value": 13.159472534785811,
+          "target_name": "alpha_U^{-1} (2-loop least-squares)",
+          "target_value": 41.309170033487796,
+          "relative_error": 0.6814394352605506,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "24 (24-cell vertices / coordination degree)",
+          "invariant_value": 24.0,
+          "target_name": "alpha_U^{-1} (2-loop least-squares)",
+          "target_value": 41.309170033487796,
+          "relative_error": 0.41901519733889353,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "240 (E8 root count)",
+          "invariant_value": 240.0,
+          "target_name": "alpha_U^{-1} (2-loop least-squares)",
+          "target_value": 41.309170033487796,
+          "relative_error": 4.809848026611065,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "1152 (|W(F4)| 24-cell symmetry order)",
+          "invariant_value": 1152.0,
+          "target_name": "alpha_U^{-1} (2-loop least-squares)",
+          "target_value": 41.309170033487796,
+          "relative_error": 26.88727052773311,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "4 * pi (S^2 solid angle)",
+          "invariant_value": 12.566370614359172,
+          "target_name": "alpha_U^{-1} (2-loop least-squares)",
+          "target_value": 41.309170033487796,
+          "relative_error": 0.6957970686854253,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "4175 / 4096 (discrete spectral gap ratio)",
+          "invariant_value": 1.019287109375,
+          "target_name": "alpha_U^{-1} (2-loop least-squares)",
+          "target_value": 41.309170033487796,
+          "relative_error": 0.9753254033293648,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "18 ({3,4,3,4} cusp shell growth factor)",
+          "invariant_value": 18.0,
+          "target_name": "alpha_U^{-1} (2-loop least-squares)",
+          "target_value": 41.309170033487796,
+          "relative_error": 0.5642613980041702,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "96 (24-cell edge count)",
+          "invariant_value": 96.0,
+          "target_name": "alpha_U^{-1} (2-loop least-squares)",
+          "target_value": 41.309170033487796,
+          "relative_error": 1.3239392106444259,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "192 (|W(D4)| Weyl group order)",
+          "invariant_value": 192.0,
+          "target_name": "alpha_U^{-1} (2-loop least-squares)",
+          "target_value": 41.309170033487796,
+          "relative_error": 3.6478784212888518,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "4 * pi^2 (4D torus volume factor)",
+          "invariant_value": 39.47841760435743,
+          "target_name": "alpha_U^{-1} (2-loop least-squares)",
+          "target_value": 41.309170033487796,
+          "relative_error": 0.0443183057816519,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "pi (fundamental circle constant)",
+          "invariant_value": 3.141592653589793,
+          "target_name": "alpha_U^{-1} (2-loop least-squares)",
+          "target_value": 41.309170033487796,
+          "relative_error": 0.9239492671713564,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "2 * pi (circumference factor)",
+          "invariant_value": 6.283185307179586,
+          "target_name": "alpha_U^{-1} (2-loop least-squares)",
+          "target_value": 41.309170033487796,
+          "relative_error": 0.8478985343427127,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "4 * pi / 3 (3-ball volume factor)",
+          "invariant_value": 4.1887902047863905,
+          "target_name": "alpha_U^{-1} (2-loop least-squares)",
+          "target_value": 41.309170033487796,
+          "relative_error": 0.8985990228951417,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "24 / (2 * pi) (coordination / 2pi)",
+          "invariant_value": 3.819718634205488,
+          "target_name": "alpha_U^{-1} (2-loop least-squares)",
+          "target_value": 41.309170033487796,
+          "relative_error": 0.9075333967952156,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "4 * pi^2 / 3 (D4 24-cell / 4D solid angle invariant)",
+          "invariant_value": 13.159472534785811,
+          "target_name": "1/g_U^2 = alpha_U^{-1}/(4*pi) (2-loop least-squares)",
+          "target_value": 3.2872793029265894,
+          "relative_error": 3.003150119635479,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "24 (24-cell vertices / coordination degree)",
+          "invariant_value": 24.0,
+          "target_name": "1/g_U^2 = alpha_U^{-1}/(4*pi) (2-loop least-squares)",
+          "target_value": 3.2872793029265894,
+          "relative_error": 6.300870351549791,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "240 (E8 root count)",
+          "invariant_value": 240.0,
+          "target_name": "1/g_U^2 = alpha_U^{-1}/(4*pi) (2-loop least-squares)",
+          "target_value": 3.2872793029265894,
+          "relative_error": 72.00870351549791,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "1152 (|W(F4)| 24-cell symmetry order)",
+          "invariant_value": 1152.0,
+          "target_name": "1/g_U^2 = alpha_U^{-1}/(4*pi) (2-loop least-squares)",
+          "target_value": 3.2872793029265894,
+          "relative_error": 349.4417768743899,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "4 * pi (S^2 solid angle)",
+          "invariant_value": 12.566370614359172,
+          "target_name": "1/g_U^2 = alpha_U^{-1}/(4*pi) (2-loop least-squares)",
+          "target_value": 3.2872793029265894,
+          "relative_error": 2.8227267768733926,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "4175 / 4096 (discrete spectral gap ratio)",
+          "invariant_value": 1.019287109375,
+          "target_name": "1/g_U^2 = alpha_U^{-1}/(4*pi) (2-loop least-squares)",
+          "target_value": 3.2872793029265894,
+          "relative_error": 0.6899298734769655,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "18 ({3,4,3,4} cusp shell growth factor)",
+          "invariant_value": 18.0,
+          "target_name": "1/g_U^2 = alpha_U^{-1}/(4*pi) (2-loop least-squares)",
+          "target_value": 3.2872793029265894,
+          "relative_error": 4.475652763662343,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "96 (24-cell edge count)",
+          "invariant_value": 96.0,
+          "target_name": "1/g_U^2 = alpha_U^{-1}/(4*pi) (2-loop least-squares)",
+          "target_value": 3.2872793029265894,
+          "relative_error": 28.203481406199163,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "192 (|W(D4)| Weyl group order)",
+          "invariant_value": 192.0,
+          "target_name": "1/g_U^2 = alpha_U^{-1}/(4*pi) (2-loop least-squares)",
+          "target_value": 3.2872793029265894,
+          "relative_error": 57.406962812398326,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "4 * pi^2 (4D torus volume factor)",
+          "invariant_value": 39.47841760435743,
+          "target_name": "1/g_U^2 = alpha_U^{-1}/(4*pi) (2-loop least-squares)",
+          "target_value": 3.2872793029265894,
+          "relative_error": 11.009450358906436,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "pi (fundamental circle constant)",
+          "invariant_value": 3.141592653589793,
+          "target_name": "1/g_U^2 = alpha_U^{-1}/(4*pi) (2-loop least-squares)",
+          "target_value": 3.2872793029265894,
+          "relative_error": 0.04431830578165197,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "2 * pi (circumference factor)",
+          "invariant_value": 6.283185307179586,
+          "target_name": "1/g_U^2 = alpha_U^{-1}/(4*pi) (2-loop least-squares)",
+          "target_value": 3.2872793029265894,
+          "relative_error": 0.9113633884366961,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "4 * pi / 3 (3-ball volume factor)",
+          "invariant_value": 4.1887902047863905,
+          "target_name": "1/g_U^2 = alpha_U^{-1}/(4*pi) (2-loop least-squares)",
+          "target_value": 3.2872793029265894,
+          "relative_error": 0.2742422589577973,
+          "within_one_percent": false
+        },
+        {
+          "invariant_name": "24 / (2 * pi) (coordination / 2pi)",
+          "invariant_value": 3.819718634205488,
+          "target_name": "1/g_U^2 = alpha_U^{-1}/(4*pi) (2-loop least-squares)",
+          "target_value": 3.2872793029265894,
+          "relative_error": 0.16196960532221286,
+          "within_one_percent": false
+        }
+      ]
+    },
+    "koide_audit": {
+      "pole_masses_mev": [
+        0.51099895,
+        105.6583755,
+        1776.86
+      ],
+      "koide_q_pole": 0.6666605114773855,
+      "koide_q_deviation_from_two_thirds": -6.155189281153994e-6,
+      "brannen_m_sqrt_mev": 17.715561710042067,
+      "delta_exp_radians": 0.2222296314897159,
+      "two_ninths_radians": 0.2222222222222222,
+      "delta_exp_minus_two_ninths_radians": 7.409267493679872e-6,
+      "msbar_masses_at_mz_mev": [
+        0.48806780567921154,
+        102.83044573434717,
+        1746.98445048943
+      ],
+      "koide_q_msbar_at_mz": 0.6678447217663908,
+      "delta_msbar_at_mz_radians": 0.22110594756388066,
+      "qed_radiative_shift_delta_radians": -0.0011236839258352282,
+      "qed_running_only_masses_at_mz_mev": [
+        0.4891847708546477,
+        103.11241150945516,
+        1751.792400949519
+      ],
+      "delta_running_only_at_mz_radians": 0.22110782558652523,
+      "qed_running_only_shift_delta_radians": -0.0011218059031906646,
+      "cyclotomic_comparisons": [
+        {
+          "ring": "Z[zeta_9] (k * pi / 9)",
+          "step_radians": 0.3490658503988659,
+          "nearest_k": 1,
+          "nearest_phase_radians": 0.3490658503988659,
+          "distance_to_delta_exp_radians": 0.12683621890915,
+          "distance_to_two_ninths_radians": 0.12684362817664369,
+          "bridged_by_qed_running": false
+        },
+        {
+          "ring": "Z[zeta_18] (k * pi / 18)",
+          "step_radians": 0.17453292519943295,
+          "nearest_k": 1,
+          "nearest_phase_radians": 0.17453292519943295,
+          "distance_to_delta_exp_radians": 0.04769670629028294,
+          "distance_to_two_ninths_radians": 0.04768929702278926,
+          "bridged_by_qed_running": false
+        },
+        {
+          "ring": "Z[zeta_36] (k * pi / 36)",
+          "step_radians": 0.08726646259971647,
+          "nearest_k": 3,
+          "nearest_phase_radians": 0.2617993877991494,
+          "distance_to_delta_exp_radians": 0.03956975630943352,
+          "distance_to_two_ninths_radians": 0.0395771655769272,
+          "bridged_by_qed_running": false
+        }
+      ],
+      "honest_verdict": "CLEAN SEPARATION GAP: delta_exp = 0.222229631 rad (within 7.41e-6 rad of 2/9 = 0.222222222 rad). Nearest cyclotomic phases lie 0.12684 rad away in Z[zeta_9], 0.04770 rad in Z[zeta_18], and 0.03957 rad in Z[zeta_36]. Exact 1-loop QED radiative shift from M_Z to pole masses is only -0.001124 rad (running-only -0.001122 rad), which is >10x too small to bridge ANY Z[zeta_9], Z[zeta_18], or Z[zeta_36] discrete phase to delta_exp."
+    }
+  },
+  "payload_sha256": "c7d43fb64f4885d8819e34f4d9bfc73c908e348db39948b50910bb0fa7a57d5f"
+}
