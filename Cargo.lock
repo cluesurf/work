@@ -436,6 +436,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "cyclotomic-qutrit-exact-synthesis"
+version = "0.1.0"
+dependencies = [
+ "num-bigint",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "cyclotomic9"
 version = "0.1.0"
 
@@ -461,6 +473,17 @@ dependencies = [
  "num-complex",
  "num-rational",
  "num-traits",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "d4-chiral-measure-and-smg-rg"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "num-complex",
  "serde",
  "serde_json",
  "sha2",
@@ -599,6 +622,17 @@ dependencies = [
  "num-complex",
  "num-rational",
  "num-traits",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "d4-kotecky-preiss-purity-bridge"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "num-complex",
  "serde",
  "serde_json",
  "sha2",
@@ -1554,6 +1588,17 @@ checksum = "bc1e619ed04d801809e1f63e61b669d380c4119e8b0cdd6ed184c6b111f046d8"
 dependencies = [
  "nano-gemm-codegen",
  "nano-gemm-core",
+]
+
+[[package]]
+name = "nonamenable-floquet-prethermalization"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "num-complex",
+ "serde",
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]

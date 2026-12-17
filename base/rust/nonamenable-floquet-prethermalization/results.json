@@ -1,0 +1,305 @@
+{
+  "payload": {
+    "model": "L=6 interacting kicked Ising-XX spin chain (deterministic, zero PRNG)",
+    "chain_length": 6,
+    "hilbert_dimension": 64,
+    "floquet_cycles": 200,
+    "otoc_omega": 6.0,
+    "otoc_threshold": 0.05,
+    "frequencies": [
+      {
+        "omega": 1.5,
+        "drive_period": 4.1887902047863905,
+        "half_step": 2.0943951023931953,
+        "unitarity_error": 3.03879539767865e-14,
+        "max_eigenvalue_modulus_error": 3.4861002973229915e-14,
+        "mean_level_spacing_ratio": 0.4951634548386806,
+        "initial_effective_energy": 4.584409698305972,
+        "final_effective_energy": -0.03181304442733772,
+        "max_energy_drift": 5.594355137897985,
+        "final_energy_drift": 4.61622274273331,
+        "mean_energy_drift": 4.376087562124979,
+        "heating_rate_gamma": 0.006677769552060046,
+        "quasienergy_min": -3.0675820270544176,
+        "quasienergy_max": 3.1260685866404536,
+        "sample_drifts": [
+          4.557944581282015,
+          4.523002167625994,
+          4.403947621334958,
+          4.247771088422425,
+          4.61622274273331
+        ]
+      },
+      {
+        "omega": 3.0,
+        "drive_period": 2.0943951023931953,
+        "half_step": 1.0471975511965976,
+        "unitarity_error": 3.0826457240611027e-14,
+        "max_eigenvalue_modulus_error": 3.4638958368304884e-14,
+        "mean_level_spacing_ratio": 0.582640153687487,
+        "initial_effective_energy": 4.584409698305972,
+        "final_effective_energy": 1.050037213078276,
+        "max_energy_drift": 4.87927140084199,
+        "final_energy_drift": 3.534372485227696,
+        "mean_energy_drift": 3.765154031389369,
+        "heating_rate_gamma": 0.011648402431963792,
+        "quasienergy_min": -3.0299835162227353,
+        "quasienergy_max": 3.015119346050645,
+        "sample_drifts": [
+          2.5009802604486344,
+          3.5705194592430685,
+          3.768983924319641,
+          2.289324051329981,
+          3.534372485227696
+        ]
+      },
+      {
+        "omega": 6.0,
+        "drive_period": 1.0471975511965976,
+        "half_step": 0.5235987755982988,
+        "unitarity_error": 3.269397587142047e-14,
+        "max_eigenvalue_modulus_error": 3.6415315207705135e-14,
+        "mean_level_spacing_ratio": 0.4337825093438346,
+        "initial_effective_energy": 4.584409698305972,
+        "final_effective_energy": 4.549631097643561,
+        "max_energy_drift": 0.5817654818871825,
+        "final_energy_drift": 0.034778600662410675,
+        "mean_energy_drift": 0.24860814725460184,
+        "heating_rate_gamma": 0.002777725564877508,
+        "quasienergy_min": -3.008112374207073,
+        "quasienergy_max": 2.564359583672283,
+        "sample_drifts": [
+          0.2834513986042557,
+          0.1055182832992907,
+          0.25724077476303453,
+          0.3167781486268799,
+          0.034778600662410675
+        ]
+      },
+      {
+        "omega": 12.0,
+        "drive_period": 0.5235987755982988,
+        "half_step": 0.2617993877991494,
+        "unitarity_error": 3.428626493897129e-14,
+        "max_eigenvalue_modulus_error": 3.397282455352979e-14,
+        "mean_level_spacing_ratio": 0.43779552630237173,
+        "initial_effective_energy": 4.584409698305972,
+        "final_effective_energy": 4.619743126619259,
+        "max_energy_drift": 0.14653355655353195,
+        "final_energy_drift": 0.035333428313286674,
+        "mean_energy_drift": 0.07250318533184139,
+        "heating_rate_gamma": 0.0013992923912598243,
+        "quasienergy_min": -2.5521338352927714,
+        "quasienergy_max": 1.2977101721423043,
+        "sample_drifts": [
+          0.020542957598828515,
+          0.14294743344219274,
+          0.009182017034262913,
+          0.11586361325280503,
+          0.035333428313286674
+        ]
+      },
+      {
+        "omega": 24.0,
+        "drive_period": 0.2617993877991494,
+        "half_step": 0.1308996938995747,
+        "unitarity_error": 3.483199155491605e-14,
+        "max_eigenvalue_modulus_error": 3.863576125695545e-14,
+        "mean_level_spacing_ratio": 0.4402319200901561,
+        "initial_effective_energy": 4.584409698305972,
+        "final_effective_energy": 4.61187393399177,
+        "max_energy_drift": 0.03834634553184113,
+        "final_energy_drift": 0.027464235685798144,
+        "mean_energy_drift": 0.020678093305067646,
+        "heating_rate_gamma": 0.0007323612529082797,
+        "quasienergy_min": -1.2857029843646655,
+        "quasienergy_max": 0.6506342871216612,
+        "sample_drifts": [
+          0.0013322521458434267,
+          0.016891682742063985,
+          0.007814253400980853,
+          0.026180325005029204,
+          0.027464235685798144
+        ]
+      }
+    ],
+    "otoc_series": [
+      {
+        "distance": 0,
+        "values": [
+          0.0,
+          0.6185166207687156,
+          1.0274655739207683,
+          1.0127948525560986,
+          0.9624835967005483,
+          0.9227754136496895,
+          0.9305181635207777,
+          0.9372298777318439,
+          0.9214587186380588,
+          0.9193397789466267,
+          0.9229872692743915,
+          0.9122459698403317,
+          0.8831138940971004,
+          0.8777369563737466,
+          0.9094471483663934,
+          0.9373923012370916,
+          0.9199047581712774,
+          0.8967684564442092,
+          0.9045713793792545,
+          0.8607495835717082,
+          0.8426528159489649
+        ],
+        "first_step_above_threshold": 1,
+        "max_value": 1.0274655739207683,
+        "final_value": 0.8426528159489649
+      },
+      {
+        "distance": 1,
+        "values": [
+          0.0,
+          0.10428823976058683,
+          0.32737559595962246,
+          0.7117374255827762,
+          0.8850443687281642,
+          0.8503366104773011,
+          0.8143331050192048,
+          0.8199939671505333,
+          0.868220973920557,
+          0.8745673361653875,
+          0.8898842033834518,
+          0.8946653251961395,
+          0.8864515721244997,
+          0.8741897096242127,
+          0.8717878020582648,
+          0.8884623167528657,
+          0.8993834519058345,
+          0.9120025565237414,
+          0.8996217177925361,
+          0.8924696118943127,
+          0.8917739022795241
+        ],
+        "first_step_above_threshold": 1,
+        "max_value": 0.9120025565237414,
+        "final_value": 0.8917739022795241
+      },
+      {
+        "distance": 2,
+        "values": [
+          0.0,
+          1.5957982140409204e-29,
+          0.06071931344489203,
+          0.3065656379313385,
+          0.5913862749590311,
+          0.7670947885072222,
+          0.8371424814165784,
+          0.8877102392066771,
+          0.9059620511818547,
+          0.9247726035922637,
+          0.931693368013386,
+          0.9213161079963225,
+          0.8955683915748321,
+          0.8798245901974185,
+          0.8599377440489426,
+          0.8506769026081225,
+          0.8575629440459845,
+          0.8394200178002627,
+          0.8499135051660531,
+          0.8507437924659761,
+          0.8655395364289024
+        ],
+        "first_step_above_threshold": 2,
+        "max_value": 0.931693368013386,
+        "final_value": 0.8655395364289024
+      },
+      {
+        "distance": 3,
+        "values": [
+          0.0,
+          1.6639263875048684e-29,
+          0.011489275528185754,
+          0.08317931542565296,
+          0.24369605228004845,
+          0.46741853699099545,
+          0.6622334776226287,
+          0.7563911561823985,
+          0.7895291253286497,
+          0.8143854612999059,
+          0.8509868249423038,
+          0.87663696690026,
+          0.8878517997748329,
+          0.8710250787704527,
+          0.8522179391435322,
+          0.8540909971259804,
+          0.8531244409085812,
+          0.8391549986434212,
+          0.8498287725161213,
+          0.8855143151529057,
+          0.8964298025309025
+        ],
+        "first_step_above_threshold": 3,
+        "max_value": 0.8964298025309025,
+        "final_value": 0.8964298025309025
+      }
+    ],
+    "nonamenable_sink_contrast": [
+      {
+        "depth": 0,
+        "hyperbolic_shell_lower_bound": 1.0,
+        "amenable_4d_torus_shell_proxy": 1.0,
+        "boundary_sink_suppression_factor": 1.0,
+        "effective_retained_heat_fraction": 0.8964298025309025
+      },
+      {
+        "depth": 1,
+        "hyperbolic_shell_lower_bound": 18.0,
+        "amenable_4d_torus_shell_proxy": 8.0,
+        "boundary_sink_suppression_factor": 0.05555555555555555,
+        "effective_retained_heat_fraction": 0.04980165569616125
+      },
+      {
+        "depth": 2,
+        "hyperbolic_shell_lower_bound": 324.0,
+        "amenable_4d_torus_shell_proxy": 64.0,
+        "boundary_sink_suppression_factor": 0.0030864197530864196,
+        "effective_retained_heat_fraction": 0.002766758649786736
+      },
+      {
+        "depth": 3,
+        "hyperbolic_shell_lower_bound": 5832.0,
+        "amenable_4d_torus_shell_proxy": 216.0,
+        "boundary_sink_suppression_factor": 0.00017146776406035664,
+        "effective_retained_heat_fraction": 0.0001537088138770409
+      },
+      {
+        "depth": 4,
+        "hyperbolic_shell_lower_bound": 104976.0,
+        "amenable_4d_torus_shell_proxy": 512.0,
+        "boundary_sink_suppression_factor": 9.525986892242037e-6,
+        "effective_retained_heat_fraction": 8.539378548724494e-6
+      },
+      {
+        "depth": 5,
+        "hyperbolic_shell_lower_bound": 1889568.0,
+        "amenable_4d_torus_shell_proxy": 1000.0,
+        "boundary_sink_suppression_factor": 5.292214940134464e-7,
+        "effective_retained_heat_fraction": 4.74409919373583e-7
+      },
+      {
+        "depth": 6,
+        "hyperbolic_shell_lower_bound": 34012224.0,
+        "amenable_4d_torus_shell_proxy": 1728.0,
+        "boundary_sink_suppression_factor": 2.9401194111858137e-8,
+        "effective_retained_heat_fraction": 2.6356106631865726e-8
+      }
+    ],
+    "assertions": {
+      "all_unitary_within_1e_12": true,
+      "low_omega_thermalizing_r_in_band": true,
+      "high_omega_heating_exponentially_suppressed": true,
+      "monotonic_heating_rate_suppression": true,
+      "otoc_causal_light_cone_verified": true,
+      "nonamenable_sink_dominates_finite_ring": true
+    }
+  },
+  "payload_sha256": "97c43a479827bc0d10cd898c91b87c4ebfbe14367cc56015b479272be3c84faf"
+}
