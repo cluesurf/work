@@ -54,6 +54,7 @@ public import Work.HyperbolicAutonomousQECAndStateBoundaries
 public import Work.HyperbolicBorelLorentzProtection
 public import Work.HyperbolicTwoSystoleAndCoboundary
 public import Work.HyperbolicTypicalityBoundary
+public import Work.LorentzianEpsteinGlaser3434RG
 public import Work.ModularLocalityAndGapBootstrap
 public import Work.NonAmenableSBSPointerSelection
 public import Work.QutritZxAndSpinor2T
