@@ -2187,11 +2187,11 @@ private theorem seriesExp_conj_linSeries (X Y : R) :
       induction m with
       | zero => simp
       | succ m ihm =>
-          rw [pow_succ, pow_succ, ihm, smul_mul_assoc, mul_neg, ← neg_smul, pow_succ]
+          rw [pow_succ, pow_succ, ihm, smul_mul_assoc, mul_neg, smul_neg, ← neg_smul, pow_succ]
           congr 1; ring
     rw [Finset.sum_eq_single 0]
     · simp only [ite_true, Nat.sub_zero, seriesExp_linSeries, hneg_pow]
-      rw [smul_mul_assoc, mul_smul_comm, smul_mul_assoc, mul_smul_comm, mul_smul_comm,
+      rw [smul_mul_assoc, mul_smul_comm, mul_smul_comm, mul_smul_comm,
         smul_smul, smul_smul, ← mul_assoc]
       congr 1; ring
     · intro i _ hne; simp [hne]
@@ -2241,7 +2241,8 @@ private theorem seriesExp_conj_linSeries (X Y : R) :
           have hne : ((m + 1 : ℕ) : ℝ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero m
           have hcoef : ((m + 1 : ℕ) : ℝ) * (((m + 1)! : ℕ) : ℝ)⁻¹ = ((m ! : ℕ) : ℝ)⁻¹ := by
             rw [Nat.factorial_succ, Nat.cast_mul, mul_inv]; field_simp [hne]
-          rw [hsub, ← mul_assoc, hcoef, mul_smul_comm, pow_succ', mul_assoc]
+          rw [hsub, ← mul_assoc, hcoef, mul_smul_comm, pow_succ']
+          simp only [mul_assoc]
         have hB :
             ∑ p ∈ Finset.range (k + 2),
               (((k + 1 - p : ℕ) : ℝ) * (((p ! : ℕ) : ℝ)⁻¹ * ((((k + 1 - p)! : ℕ) : ℝ)⁻¹ *
@@ -2290,7 +2291,6 @@ private theorem seriesExp_magnusLieCoeff_eq (X Y : R) :
       intro r hr
       rw [hD_eq]
       simp only [Finset.sum_apply, Pi.smul_apply]
-      symm
       refine Finset.sum_subset (Finset.range_mono (Nat.add_le_add_right hr 1)) ?_
       intro j _ hj
       rw [Finset.mem_range] at hj
@@ -2391,8 +2391,8 @@ private theorem seriesExp_magnusLieCoeff_eq (X Y : R) :
     rw [seriesDeriv_mul, seriesDeriv_seriesExp_linSeries, seriesDeriv_seriesExp_linSeries,
       hDC_eq, seriesMul_add_left, seriesMul_assoc]
     congr 1
-    rw [seriesMul_assoc, seriesMul_assoc, seriesMul_assoc, ← seriesMul_assoc (seriesExp (linSeries (-X))),
-      ← hnegX, seriesExp_neg_mul hlinX0, one_seriesMul, ← seriesMul_assoc]
+    rw [seriesMul_assoc, seriesMul_assoc, ← seriesMul_assoc (seriesExp (linSeries (-X))),
+      ← hnegX, seriesExp_neg_mul hlinX0, one_seriesMul]
   -- Step 3: `D(exp(-Ω) * G) = 0` so `exp(-Ω) * G = 1`, hence `exp Ω = G`.
   have hD_neg : seriesDeriv (seriesExp (-Ω)) = -seriesMul (seriesExp (-Ω)) D_C := by
     have h0 : seriesDeriv (seriesMul (seriesExp (-Ω)) (seriesExp Ω)) = 0 := by
@@ -2528,7 +2528,7 @@ private theorem truncated_bch_heisenberg_matching {𝓐 : Type*} [Ring 𝓐] [Al
     unfold seriesExp
     refine Finset.sum_congr rfl fun r _ => ?_
     congr 1
-    exact seriesPow_congr_le (fun k hk => by simp [le_trans hk hMn]) r M le_rfl
+    exact seriesPow_congr_le (fun k hk => by simp only [Ωt, le_trans hk hMn, ↓reduceIte]) r M le_rfl
   have hbch := congrFun (seriesExp_magnusLieCoeff_eq X Y) M
   rw [← hexp_eq] at hbch
   have hpow_rhs :
@@ -2548,7 +2548,7 @@ private theorem truncated_bch_heisenberg_matching {𝓐 : Type*} [Ring 𝓐] [Al
   · intro q hq
     have hqM : q ≤ M := Nat.lt_succ_iff.mp (Finset.mem_range.mp hq)
     have hsub : M - (M - q) = q := Nat.sub_sub_self hqM
-    rw [hsub, seriesExp_linSeries, seriesExp_linSeries, LinearMap.mul_apply,
+    rw [hsub, seriesExp_linSeries, seriesExp_linSeries, Module.End.mul_apply,
       LinearMap.smul_apply, LinearMap.smul_apply]
     have hpowX : X ^ (M - q) = (((2 : ℝ)⁻¹) ^ (M - q)) • (adMap H₁) ^ (M - q) := by
       dsimp [X]; rw [smul_pow]
@@ -3038,7 +3038,7 @@ private theorem list_sum_filter_or_le {α : Type*} (L : List α) (p q : α → B
       have ih' := ih (fun x hx => hf x (List.mem_cons_of_mem a hx))
       have hfa := hf a List.mem_cons_self
       cases hp : p a <;> cases hq : q a <;>
-        simp only [List.filter_cons, hp, hq, Bool.or_false, Bool.or_true, Bool.false_or,
+        simp only [List.filter_cons, hp, hq, Bool.or_false, Bool.or_true,
           Bool.false_eq_true, ↓reduceIte, List.map_cons, List.sum_cons] <;> linarith
 
 private theorem list_sum_filter_exists_le {α ι : Type*} (L : List α) (s : Finset ι)
@@ -3146,61 +3146,76 @@ private theorem hasClusterBound_comm {V E 𝓐 : Type*} [DecidableEq V] [Decidab
           ((L₁.map fun p₁ =>
             ((L₂.filter fun p₂ => ov p₁.1 p₂.1 && touch p₂.1).map fun p₂ =>
               2 * ‖p₁.2‖ * ‖p₂.2‖).sum)).sum := by
-      dsimp [L₁₂]
-      induction L₁ with
-      | nil => simp
-      | cons a rest ih =>
-          simp only [List.flatMap_cons, List.filter_append, List.map_append, List.sum_append,
-            List.filter_cons, List.map_cons, List.sum_cons]
-          have hpair :
-              ((((L₂.filter fun p₂ => ov a.1 p₂.1).map fun p₂ => (a.1 ∪ p₂.1, comm a.2 p₂.2)).filter
-                  fun p => touch p.1).map fun p => ‖p.2‖).sum ≤
-                (if touch a.1 then
-                  ((L₂.filter fun p₂ => ov a.1 p₂.1).map fun p₂ => 2 * ‖a.2‖ * ‖p₂.2‖).sum
-                else 0) +
-                ((L₂.filter fun p₂ => ov a.1 p₂.1 && touch p₂.1).map fun p₂ =>
-                  2 * ‖a.2‖ * ‖p₂.2‖).sum := by
-            induction L₂ with
-            | nil => simp
-            | cons b r₂ ih₂ =>
-                cases hov : ov a.1 b.1
-                · simp only [List.filter_cons, hov, Bool.false_and, Bool.false_eq_true, ↓reduceIte]
-                  exact ih₂
-                · simp only [List.filter_cons, hov, Bool.true_and, List.map_cons]
-                  have hnb : ‖comm a.2 b.2‖ ≤ 2 * ‖a.2‖ * ‖b.2‖ := norm_comm_le_local a.2 b.2
-                  have hnn : 0 ≤ 2 * ‖a.2‖ * ‖b.2‖ := by positivity
-                  cases hta : touch a.1 <;> cases htb : touch b.1
-                  · have htu : touch (a.1 ∪ b.1) = false := by
-                      simp only [touch, decide_eq_false_iff_not] at hta htb ⊢
-                      rintro ⟨e, he, ht⟩
-                      rcases Finset.mem_union.mp he with h1 | h2
-                      · exact hta ⟨e, h1, ht⟩
-                      · exact htb ⟨e, h2, ht⟩
-                    simp only [htu, List.filter_cons, Bool.false_eq_true, ↓reduceIte] at ih₂ ⊢
+      have hgen : ∀ M₁ M₂ : List (Finset E × 𝓐),
+          (((M₁.flatMap fun p₁ =>
+              (M₂.filter fun p₂ => ov p₁.1 p₂.1).map fun p₂ =>
+                (p₁.1 ∪ p₂.1, comm p₁.2 p₂.2)).filter fun p => touch p.1).map fun p => ‖p.2‖).sum ≤
+            ((M₁.filter fun p₁ => touch p₁.1).map fun p₁ =>
+              ((M₂.filter fun p₂ => ov p₁.1 p₂.1).map fun p₂ => 2 * ‖p₁.2‖ * ‖p₂.2‖).sum).sum +
+            ((M₁.map fun p₁ =>
+              ((M₂.filter fun p₂ => ov p₁.1 p₂.1 && touch p₂.1).map fun p₂ =>
+                2 * ‖p₁.2‖ * ‖p₂.2‖).sum)).sum := by
+        intro M₁ M₂
+        induction M₁ with
+        | nil => simp
+        | cons a rest ih =>
+            simp only [List.flatMap_cons, List.filter_append, List.map_append, List.sum_append,
+              List.filter_cons, List.map_cons, List.sum_cons]
+            have hpair : ∀ N₂ : List (Finset E × 𝓐),
+                ((((N₂.filter fun p₂ => ov a.1 p₂.1).map fun p₂ => (a.1 ∪ p₂.1, comm a.2 p₂.2)).filter
+                    fun p => touch p.1).map fun p => ‖p.2‖).sum ≤
+                  (if touch a.1 then
+                    ((N₂.filter fun p₂ => ov a.1 p₂.1).map fun p₂ => 2 * ‖a.2‖ * ‖p₂.2‖).sum
+                  else 0) +
+                  ((N₂.filter fun p₂ => ov a.1 p₂.1 && touch p₂.1).map fun p₂ =>
+                    2 * ‖a.2‖ * ‖p₂.2‖).sum := by
+              intro N₂
+              induction N₂ with
+              | nil => simp
+              | cons b r₂ ih₂ =>
+                  cases hov : ov a.1 b.1
+                  · simp only [List.filter_cons, hov, Bool.false_and, Bool.false_eq_true, ↓reduceIte]
                     exact ih₂
-                  · have htu : touch (a.1 ∪ b.1) = true := by
-                      simp only [touch, decide_eq_true_eq] at htb ⊢
-                      obtain ⟨e, he, ht⟩ := htb
-                      exact ⟨e, Finset.mem_union_right a.1 he, ht⟩
-                    simp only [htu, List.filter_cons, ↓reduceIte, List.map_cons, List.sum_cons] at ih₂ ⊢
-                    linarith
-                  · have htu : touch (a.1 ∪ b.1) = true := by
-                      simp only [touch, decide_eq_true_eq] at hta ⊢
-                      obtain ⟨e, he, ht⟩ := hta
-                      exact ⟨e, Finset.mem_union_left b.1 he, ht⟩
-                    simp only [htu, List.filter_cons, ↓reduceIte, List.map_cons, List.sum_cons] at ih₂ ⊢
-                    linarith
-                  · have htu : touch (a.1 ∪ b.1) = true := by
-                      simp only [touch, decide_eq_true_eq] at hta ⊢
-                      obtain ⟨e, he, ht⟩ := hta
-                      exact ⟨e, Finset.mem_union_left b.1 he, ht⟩
-                    simp only [htu, List.filter_cons, ↓reduceIte, List.map_cons, List.sum_cons] at ih₂ ⊢
-                    linarith
-          cases hta : touch a.1
-          · simp only [hta, Bool.false_eq_true, ↓reduceIte, zero_add] at hpair ⊢
-            linarith
-          · simp only [hta, ↓reduceIte, List.map_cons, List.sum_cons] at hpair ⊢
-            linarith
+                  · simp only [List.filter_cons, hov, Bool.true_and, ↓reduceIte, List.map_cons]
+                    have hnb : ‖comm a.2 b.2‖ ≤ 2 * ‖a.2‖ * ‖b.2‖ := norm_comm_le_local a.2 b.2
+                    have hnn : 0 ≤ 2 * ‖a.2‖ * ‖b.2‖ := by positivity
+                    cases hta : touch a.1 <;> cases htb : touch b.1
+                    · have htu : touch (a.1 ∪ b.1) = false := by
+                        simp only [touch, decide_eq_false_iff_not] at hta htb ⊢
+                        rintro ⟨e, he, ht⟩
+                        rcases Finset.mem_union.mp he with h1 | h2
+                        · exact hta ⟨e, h1, ht⟩
+                        · exact htb ⟨e, h2, ht⟩
+                      simp only [hta, htb, htu, List.filter_cons, Bool.false_eq_true, ↓reduceIte] at ih₂ ⊢
+                      exact ih₂
+                    · have htu : touch (a.1 ∪ b.1) = true := by
+                        simp only [touch, decide_eq_true_eq] at htb ⊢
+                        obtain ⟨e, he, ht⟩ := htb
+                        exact ⟨e, Finset.mem_union_right a.1 he, ht⟩
+                      simp only [hta, htb, htu, List.filter_cons, Bool.false_eq_true, ↓reduceIte,
+                        List.map_cons, List.sum_cons] at ih₂ ⊢
+                      linarith
+                    · have htu : touch (a.1 ∪ b.1) = true := by
+                        simp only [touch, decide_eq_true_eq] at hta ⊢
+                        obtain ⟨e, he, ht⟩ := hta
+                        exact ⟨e, Finset.mem_union_left b.1 he, ht⟩
+                      simp only [hta, htb, htu, List.filter_cons, Bool.false_eq_true, ↓reduceIte,
+                        List.map_cons, List.sum_cons] at ih₂ ⊢
+                      linarith
+                    · have htu : touch (a.1 ∪ b.1) = true := by
+                        simp only [touch, decide_eq_true_eq] at hta ⊢
+                        obtain ⟨e, he, ht⟩ := hta
+                        exact ⟨e, Finset.mem_union_left b.1 he, ht⟩
+                      simp only [hta, htb, htu, List.filter_cons, ↓reduceIte, List.map_cons,
+                        List.sum_cons] at ih₂ ⊢
+                      linarith
+            have hpair' := hpair M₂
+            cases hta : touch a.1
+            · simp only [hta, Bool.false_eq_true, ↓reduceIte, zero_add] at hpair' ⊢
+              linarith
+            · simp only [hta, ↓reduceIte, List.map_cons, List.sum_cons] at hpair' ⊢
+              linarith
+      exact hgen L₁ L₂
     -- Bound Term 1: `≤ 2 * m₁ * Λ₁ * Λ₂`.
     have hterm1 :
         ((L₁.filter fun p₁ => touch p₁.1).map fun p₁ =>
@@ -3289,7 +3304,7 @@ private theorem hasClusterBound_comm {V E 𝓐 : Type*} [DecidableEq V] [Decidab
             induction M₂ with
             | nil => simp
             | cons b r₂ ih₂ =>
-                cases htb : touch b.1 <;> simp [htb, ih₂]
+                cases htb : touch b.1 <;> simp [htb]
         | cons a r₁ ih₁ =>
             simp only [List.map_cons, List.sum_cons, ih₁]
             clear ih₁
@@ -3298,7 +3313,7 @@ private theorem hasClusterBound_comm {V E 𝓐 : Type*} [DecidableEq V] [Decidab
             | cons b r₂ ih₂ =>
                 cases htb : touch b.1 <;> cases hov : ov a.1 b.1 <;>
                   simp only [List.filter_cons, htb, hov, Bool.and_false, Bool.and_true,
-                    Bool.false_and, Bool.false_eq_true, ↓reduceIte, List.map_cons, List.sum_cons] <;> linarith
+                    Bool.false_eq_true, ↓reduceIte, List.map_cons, List.sum_cons] at ih₂ ⊢ <;> linarith
       rw [hswap L₁ L₂]
       have hinner : ∀ p₂ ∈ L₂,
           ((L₁.filter fun p₁ => ov p₁.1 p₂.1).map fun p₁ => 2 * ‖p₁.2‖ * ‖p₂.2‖).sum ≤
@@ -3386,7 +3401,10 @@ private theorem hasClusterBound_half_H {V E 𝓐 : Type*} [Fintype E] [Decidable
   · have hsum_map : (terms.map Prod.snd).sum =
         (L.map fun e => (2 : ℝ)⁻¹ • (if b then h₁ e else h₂ e)).sum := by
       dsimp [terms]; rw [List.map_map]; rfl
-    rw [hsum_map, ← Finset.sum_toList Finset.univ, Finset.smul_sum]
+    rw [hsum_map, Finset.smul_sum]
+    dsimp [L]
+    rw [← Multiset.sum_coe, ← Multiset.map_coe, Finset.coe_toList]
+    rfl
   · intro p hp
     obtain ⟨e, _, rfl⟩ := List.mem_map.mp hp
     refine ⟨Finset.singleton_nonempty e, by simp, ?_⟩
@@ -3409,14 +3427,21 @@ private theorem hasClusterBound_half_H {V E 𝓐 : Type*} [Fintype E] [Decidable
         ((terms.filter fun p => decide (∃ e ∈ p.1, edgeTouch supp e e₀)).map fun p => ‖p.2‖).sum =
           ((L.filter fun e => decide (edgeTouch supp e e₀)).map
             fun e => ‖(2 : ℝ)⁻¹ • (if b then h₁ e else h₂ e)‖).sum := by
-      dsimp [terms]
-      induction L with
-      | nil => simp
-      | cons a r ih =>
-          have hcond : decide (∃ e ∈ ({a} : Finset E), edgeTouch supp e e₀) =
-              decide (edgeTouch supp a e₀) := by simp
-          cases hc : decide (edgeTouch supp a e₀) <;>
-            simp [List.map_cons, List.filter_cons, hcond, hc, ih]
+      have hgen : ∀ M : List E,
+          (((M.map fun e => ({e}, (2 : ℝ)⁻¹ • (if b then h₁ e else h₂ e))).filter
+              fun p => decide (∃ e ∈ p.1, edgeTouch supp e e₀)).map fun p => ‖p.2‖).sum =
+            ((M.filter fun e => decide (edgeTouch supp e e₀)).map
+              fun e => ‖(2 : ℝ)⁻¹ • (if b then h₁ e else h₂ e)‖).sum := by
+        intro M
+        induction M with
+        | nil => simp
+        | cons a r ih =>
+            have hcond : decide (∃ e ∈ ({a} : Finset E), edgeTouch supp e e₀) =
+                decide (edgeTouch supp a e₀) := by simp
+            cases hc : decide (edgeTouch supp a e₀) <;>
+              simp only [List.map_cons, List.filter_cons, hcond, hc, Bool.false_eq_true,
+                ↓reduceIte, List.sum_cons, ih]
+      exact hgen L
     rw [hfilt_eq]
     have hle_const : ∀ M : List E,
         (M.map fun e => ‖(2 : ℝ)⁻¹ • (if b then h₁ e else h₂ e)‖).sum ≤ (M.length : ℝ) * (j_loc / 2) := by
@@ -3432,7 +3457,7 @@ private theorem hasClusterBound_half_H {V E 𝓐 : Type*} [Fintype E] [Decidable
       have htoFin : (L.filter fun e => decide (edgeTouch supp e e₀)).toFinset =
           Finset.univ.filter fun e : E => edgeTouch supp e e₀ := by
         ext e
-        simp [L, Finset.mem_toList]
+        simp [L]
       rw [← htoFin, List.toFinset_card_of_nodup hnd]
     calc
       ((L.filter fun e => decide (edgeTouch supp e e₀)).map
@@ -3500,17 +3525,17 @@ private theorem hasClusterBound_bchDriveTerm {V E 𝓐 : Type*} [Fintype E] [Dec
         have hm : 1 + (k + 1) = k + 2 := by omega
         rw [hm] at hstep
         refine hasClusterBound_mono_Λ ?_ hstep
+        refine le_of_eq ?_
         rw [Nat.factorial_succ, Nat.cast_mul, pow_succ]
-        push_cast
-        ring_nf
-        exact le_rfl
+        push_cast; ring
   intro r hr
   match r with
   | 0 => omega
   | 1 =>
       have hadd := hasClusterBound_add hX hY
       refine hasClusterBound_mono_Λ ?_ hadd
-      simp; ring_nf; exact le_rfl
+      refine le_of_eq ?_
+      simp; ring
   | k + 2 =>
       rw [bchDriveTerm]
       have hsm := hasClusterBound_smul ((((k + 1)! : ℕ) : ℝ)⁻¹) (hiter (k + 1))
@@ -3531,7 +3556,7 @@ private theorem hasClusterBound_bchDriveTerm {V E 𝓐 : Type*} [Fintype E] [Dec
           cases k with
           | zero => norm_num
           | succ m =>
-              rw [Nat.factorial_succ]
+              rw [Nat.factorial_succ, show m + 1 + 1 = m + 2 by omega]
               have hm : 1 ≤ (m + 1)! := Nat.factorial_pos (m + 1)
               have h2 : (m + 2) * 1 ≤ (m + 2) * (m + 1)! := Nat.mul_le_mul_left _ hm
               omega
@@ -3544,13 +3569,22 @@ private def magnusMajorant : ℕ → ℕ
   | 0 => 0
   | 1 => 1
   | m + 2 =>
-      1 + 4 * ∑ a ∈ Finset.Icc 1 (m + 1),
-        magnusMajorant a * magnusMajorant (m + 2 - a)
+      1 + 4 * ∑ a ∈ (Finset.Icc 1 (m + 1)).attach,
+        magnusMajorant a.1 * magnusMajorant (m + 2 - a.1)
 termination_by m => m
 decreasing_by
   all_goals
-    simp only [Finset.mem_Icc] at *
+    have ha := Finset.mem_Icc.mp a.2
     omega
+
+private theorem magnusMajorant_succ_succ (m : ℕ) :
+    magnusMajorant (m + 2) =
+      1 + 4 * ∑ a ∈ Finset.Icc 1 (m + 1),
+        magnusMajorant a * magnusMajorant (m + 2 - a) := by
+  rw [magnusMajorant]
+  congr 2
+  exact Finset.sum_attach (Finset.Icc 1 (m + 1))
+    (fun a => magnusMajorant a * magnusMajorant (m + 2 - a))
 
 private def bracketMajorant : ℕ → ℕ → ℕ
   | 0, m => if m = 0 then 0 else 1
@@ -3569,33 +3603,37 @@ private theorem bracketMajorant_zero_of_le : ∀ k m : ℕ, m ≤ k → bracketM
       rw [hsum, mul_zero]
 
 private theorem sum_bracketMajorant_eq_magnusMajorant :
-    ∀ m : ℕ, 1 ≤ m → ∑ k ∈ Finset.range m, bracketMajorant k m = magnusMajorant m
-  | 0, h => by omega
-  | 1, _ => by simp [bracketMajorant, magnusMajorant]
-  | m + 2, _ => by
-      rw [Finset.sum_range_succ']
-      simp only [bracketMajorant, Nat.succ_ne_zero, ite_false]
-      rw [add_comm, magnusMajorant]
-      congr 1
-      simp_rw [← Finset.mul_sum]
-      congr 1
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun j hj => ?_
-      rw [Finset.mem_Icc] at hj
-      rw [← Finset.mul_sum]
-      congr 1
-      have hsub : m + 2 - j ≤ m + 1 := by omega
-      have htrunc :
-          ∑ k ∈ Finset.range (m + 1), bracketMajorant k (m + 2 - j) =
-            ∑ k ∈ Finset.range (m + 2 - j), bracketMajorant k (m + 2 - j) := by
-        symm
-        refine Finset.sum_subset (Finset.range_mono hsub) ?_
-        intro k _ hk
-        rw [Finset.mem_range] at hk
-        exact bracketMajorant_zero_of_le k (m + 2 - j) (by omega)
-      rw [htrunc]
-      exact sum_bracketMajorant_eq_magnusMajorant (m + 2 - j) (by omega)
-termination_by m => m
+    ∀ m : ℕ, 1 ≤ m → ∑ k ∈ Finset.range m, bracketMajorant k m = magnusMajorant m := by
+  intro m
+  induction m using Nat.strong_induction_on with
+  | h m ih =>
+      intro hm
+      match m with
+      | 0 => omega
+      | 1 => simp [bracketMajorant, magnusMajorant]
+      | m + 2 =>
+          rw [Finset.sum_range_succ']
+          simp only [bracketMajorant, Nat.succ_ne_zero, ite_false]
+          rw [add_comm, magnusMajorant_succ_succ]
+          congr 1
+          simp_rw [← Finset.mul_sum]
+          congr 1
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun j hj => ?_
+          rw [Finset.mem_Icc] at hj
+          rw [← Finset.mul_sum]
+          congr 1
+          have hsub : m + 2 - j ≤ m + 1 := by omega
+          have htrunc :
+              ∑ k ∈ Finset.range (m + 1), bracketMajorant k (m + 2 - j) =
+                ∑ k ∈ Finset.range (m + 2 - j), bracketMajorant k (m + 2 - j) := by
+            symm
+            refine Finset.sum_subset (Finset.range_mono hsub) ?_
+            intro k _ hk
+            rw [Finset.mem_range] at hk
+            exact bracketMajorant_zero_of_le k (m + 2 - j) (by omega)
+          rw [htrunc]
+          exact ih (m + 2 - j) (by omega) (by omega)
 
 private theorem catalan_pos : ∀ k : ℕ, 1 ≤ catalan k
   | 0 => by simp
@@ -3617,62 +3655,66 @@ private theorem catalan_le_four_pow (k : ℕ) : catalan k ≤ 4 ^ k := by
     _ = 4 ^ k := by rw [pow_mul]; norm_num
 
 private theorem magnusMajorant_le_catalan :
-    ∀ m : ℕ, 1 ≤ m → magnusMajorant m ≤ catalan (m - 1) * 5 ^ (m - 1)
-  | 0, h => by omega
-  | 1, _ => by simp [magnusMajorant]
-  | m + 2, _ => by
-      rw [magnusMajorant]
-      have hsum :
-          ∑ a ∈ Finset.Icc 1 (m + 1), magnusMajorant a * magnusMajorant (m + 2 - a) ≤
-            5 ^ m * catalan (m + 1) := by
-        have hterm : ∀ a ∈ Finset.Icc 1 (m + 1),
-            magnusMajorant a * magnusMajorant (m + 2 - a) ≤
-              5 ^ m * (catalan (a - 1) * catalan (m + 1 - a)) := by
-          intro a ha
-          rw [Finset.mem_Icc] at ha
-          have h1 := magnusMajorant_le_catalan a ha.1
-          have h2 := magnusMajorant_le_catalan (m + 2 - a) (by omega)
-          have hsub : m + 2 - a - 1 = m + 1 - a := by omega
-          rw [hsub] at h2
+    ∀ m : ℕ, 1 ≤ m → magnusMajorant m ≤ catalan (m - 1) * 5 ^ (m - 1) := by
+  intro m
+  induction m using Nat.strong_induction_on with
+  | h m ih =>
+      intro hm
+      match m with
+      | 0 => omega
+      | 1 => simp [magnusMajorant]
+      | m + 2 =>
+          rw [magnusMajorant_succ_succ]
+          have hsum :
+              ∑ a ∈ Finset.Icc 1 (m + 1), magnusMajorant a * magnusMajorant (m + 2 - a) ≤
+                5 ^ m * catalan (m + 1) := by
+            have hterm : ∀ a ∈ Finset.Icc 1 (m + 1),
+                magnusMajorant a * magnusMajorant (m + 2 - a) ≤
+                  5 ^ m * (catalan (a - 1) * catalan (m + 1 - a)) := by
+              intro a ha
+              rw [Finset.mem_Icc] at ha
+              have h1 := ih a (by omega) ha.1
+              have h2 := ih (m + 2 - a) (by omega) (by omega)
+              have hsub : m + 2 - a - 1 = m + 1 - a := by omega
+              rw [hsub] at h2
+              calc
+                magnusMajorant a * magnusMajorant (m + 2 - a)
+                    ≤ (catalan (a - 1) * 5 ^ (a - 1)) * (catalan (m + 1 - a) * 5 ^ (m + 1 - a)) :=
+                      Nat.mul_le_mul h1 h2
+                _ = (5 ^ (a - 1) * 5 ^ (m + 1 - a)) * (catalan (a - 1) * catalan (m + 1 - a)) := by
+                      ring
+                _ = 5 ^ m * (catalan (a - 1) * catalan (m + 1 - a)) := by
+                      rw [← pow_add, show a - 1 + (m + 1 - a) = m by omega]
+            have hcat_sum :
+                ∑ a ∈ Finset.Icc 1 (m + 1), catalan (a - 1) * catalan (m + 1 - a) =
+                  catalan (m + 1) := by
+              rw [catalan_succ]
+              refine Finset.sum_bij (fun a ha => ⟨a - 1, by rw [Finset.mem_Icc] at ha; omega⟩)
+                (fun _ _ => Finset.mem_univ _) ?_ ?_ ?_
+              · intro a₁ ha₁ a₂ ha₂ heq
+                rw [Finset.mem_Icc] at ha₁ ha₂
+                have hval := congrArg Fin.val heq
+                dsimp at hval; omega
+              · intro i _
+                exact ⟨i.1 + 1, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, Fin.ext (by simp)⟩
+              · intro a ha
+                rw [Finset.mem_Icc] at ha
+                have hsub : m - (a - 1) = m + 1 - a := by omega
+                simp [hsub]
+            calc
+              ∑ a ∈ Finset.Icc 1 (m + 1), magnusMajorant a * magnusMajorant (m + 2 - a)
+                  ≤ ∑ a ∈ Finset.Icc 1 (m + 1), 5 ^ m * (catalan (a - 1) * catalan (m + 1 - a)) :=
+                    Finset.sum_le_sum hterm
+              _ = 5 ^ m * ∑ a ∈ Finset.Icc 1 (m + 1), catalan (a - 1) * catalan (m + 1 - a) := by
+                    rw [← Finset.mul_sum]
+              _ = 5 ^ m * catalan (m + 1) := by rw [hcat_sum]
+          have hpos : 1 ≤ 5 ^ m * catalan (m + 1) :=
+            Nat.mul_pos (Nat.pow_pos (by norm_num)) (catalan_pos (m + 1))
           calc
-            magnusMajorant a * magnusMajorant (m + 2 - a)
-                ≤ (catalan (a - 1) * 5 ^ (a - 1)) * (catalan (m + 1 - a) * 5 ^ (m + 1 - a)) :=
-                  Nat.mul_le_mul h1 h2
-            _ = (5 ^ (a - 1) * 5 ^ (m + 1 - a)) * (catalan (a - 1) * catalan (m + 1 - a)) := by
-                  ring
-            _ = 5 ^ m * (catalan (a - 1) * catalan (m + 1 - a)) := by
-                  rw [← pow_add, show a - 1 + (m + 1 - a) = m by omega]
-        have hcat_sum :
-            ∑ a ∈ Finset.Icc 1 (m + 1), catalan (a - 1) * catalan (m + 1 - a) =
-              catalan (m + 1) := by
-          rw [catalan_succ]
-          refine Finset.sum_bij (fun a ha => ⟨a - 1, by rw [Finset.mem_Icc] at ha; omega⟩)
-            (fun _ _ => Finset.mem_univ _) ?_ ?_ ?_
-          · intro a₁ ha₁ a₂ ha₂ heq
-            rw [Finset.mem_Icc] at ha₁ ha₂
-            have hval := congrArg Fin.val heq
-            dsimp at hval; omega
-          · intro i _
-            exact ⟨i.1 + 1, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, Fin.ext (by simp)⟩
-          · intro a ha
-            rw [Finset.mem_Icc] at ha
-            have hsub : m - (a - 1) = m + 1 - a := by omega
-            simp [hsub]
-        calc
-          ∑ a ∈ Finset.Icc 1 (m + 1), magnusMajorant a * magnusMajorant (m + 2 - a)
-              ≤ ∑ a ∈ Finset.Icc 1 (m + 1), 5 ^ m * (catalan (a - 1) * catalan (m + 1 - a)) :=
-                Finset.sum_le_sum hterm
-          _ = 5 ^ m * ∑ a ∈ Finset.Icc 1 (m + 1), catalan (a - 1) * catalan (m + 1 - a) := by
-                rw [← Finset.mul_sum]
-          _ = 5 ^ m * catalan (m + 1) := by rw [hcat_sum]
-      have hpos : 1 ≤ 5 ^ m * catalan (m + 1) :=
-        Nat.mul_pos (Nat.pow_pos (by norm_num)) (catalan_pos (m + 1))
-      calc
-        1 + 4 * ∑ a ∈ Finset.Icc 1 (m + 1), magnusMajorant a * magnusMajorant (m + 2 - a)
-            ≤ 1 + 4 * (5 ^ m * catalan (m + 1)) := Nat.add_le_add_left (Nat.mul_le_mul_left 4 hsum) 1
-        _ ≤ 5 ^ m * catalan (m + 1) + 4 * (5 ^ m * catalan (m + 1)) := Nat.add_le_add_right hpos _
-        _ = catalan (m + 1) * 5 ^ (m + 1) := by rw [pow_succ]; ring
-termination_by m => m
+            1 + 4 * ∑ a ∈ Finset.Icc 1 (m + 1), magnusMajorant a * magnusMajorant (m + 2 - a)
+                ≤ 1 + 4 * (5 ^ m * catalan (m + 1)) := Nat.add_le_add_left (Nat.mul_le_mul_left 4 hsum) 1
+            _ ≤ 5 ^ m * catalan (m + 1) + 4 * (5 ^ m * catalan (m + 1)) := Nat.add_le_add_right hpos _
+            _ = catalan (m + 1) * 5 ^ (m + 1) := by rw [pow_succ]; ring
 
 /-- **All-order system-size-independent cluster overlap-norm bound** on the Magnus-BCH Lie
 polynomials `Ω_m`: `overlapNorm(Ω_m) ≤ (m - 1)! * (20 Δ j_loc)^m` for every `m ≥ 1`. -/
@@ -3812,8 +3854,6 @@ private theorem hasClusterBound_magnusLieCoeff {V E 𝓐 : Type*} [Fintype E] [D
               ((magnusMajorant (n + 2) : ℕ) : ℝ) * (((n + 1)! : ℕ) : ℝ) *
                 ((Δ : ℝ) * j_loc) ^ (n + 2) := by
             rw [← hsum_maj, add_mul, add_mul, one_mul, Finset.sum_mul, Finset.sum_mul]
-            congr 1
-            refine Finset.sum_congr rfl fun k _ => by ring
           rw [show n + 2 - 1 = n + 1 by omega]
           rw [hfact_sum]
           calc
@@ -3980,8 +4020,8 @@ private theorem iterClusterComm_norm_le {V E 𝓐 : Type*} [Fintype E] [Decidabl
                   (rest.get i).1 : ℕ) : ℝ) * (rest.get j).2.1)) ≤ P_rest := by
           refine Finset.prod_le_prod₀
             (fun j _ => mul_nonneg (mul_nonneg (by norm_num) (Nat.cast_nonneg _))
-              (hrest _ (List.get_mem _ _)).1) fun j _ => ?_
-          have hnn := (hrest _ (List.get_mem _ _)).1
+              (hrest (rest.get j) (List.get_mem rest j)).1) fun j _ => ?_
+          have hnn : 0 ≤ (rest.get j).2.1 := (hrest (rest.get j) (List.get_mem rest j)).1
           refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left ?_ (by norm_num)) hnn
           exact_mod_cast (by omega :
             S.card + (F ∪ p.1).card +
@@ -4078,21 +4118,29 @@ private theorem iterClusterComm_norm_le {V E 𝓐 : Type*} [Fintype E] [Decidabl
                 ∑ i ∈ Finset.univ.filter (fun i : Fin (rest ++ [t]).length => j.1 < i.1),
                   ((rest ++ [t]).get i).1 : ℕ) : ℝ) * ((rest ++ [t]).get j).2.1)) =
             ∏ j : Fin (rest.length + 1), f j := by
-          refine Fintype.prod_equiv (finCongr hlen) _ _ fun j => ?_
-          dsimp [f, finCongr]
-          have hsum_eq :
-              ∑ i ∈ Finset.univ.filter (fun i : Fin (rest ++ [t]).length => j.1 < i.1),
-                ((rest ++ [t]).get i).1 =
-              ∑ i ∈ Finset.univ.filter (fun i : Fin (rest.length + 1) => j.1 < i.1),
-                ((rest ++ [t]).get ⟨i.1, by omega⟩).1 := by
-            refine Finset.sum_bij (fun i _ => (⟨i.1, by omega⟩ : Fin (rest.length + 1))) ?_ ?_ ?_ ?_
-            · intro i hi; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢; exact hi
-            · intro i₁ _ i₂ _ heq; exact Fin.ext (congrArg Fin.val heq)
-            · intro i hi
-              simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
-              exact ⟨⟨i.1, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩, rfl⟩
-            · intro _ _; rfl
-          rw [hsum_eq]
+          refine Finset.prod_bij (fun j _ => (⟨j.1, by omega⟩ : Fin (rest.length + 1)))
+            (fun _ _ => Finset.mem_univ _) ?_ ?_ ?_
+          · intro j₁ _ j₂ _ heq
+            exact Fin.ext (congrArg (fun x : Fin (rest.length + 1) => x.1) heq)
+          · intro j _
+            exact ⟨⟨j.1, by omega⟩, Finset.mem_univ _, rfl⟩
+          · intro j _
+            dsimp [f]
+            have hsum_eq :
+                ∑ i ∈ Finset.univ.filter (fun i : Fin (rest ++ [t]).length => j.1 < i.1),
+                  ((rest ++ [t]).get i).1 =
+                ∑ i ∈ Finset.univ.filter (fun i : Fin (rest.length + 1) => j.1 < i.1),
+                  ((rest ++ [t]).get ⟨i.1, by omega⟩).1 := by
+              refine Finset.sum_bij (fun i _ => (⟨i.1, by omega⟩ : Fin (rest.length + 1)))
+                ?_ ?_ ?_ ?_
+              · intro i hi; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢; exact hi
+              · intro i₁ _ i₂ _ heq
+                exact Fin.ext (congrArg (fun x : Fin (rest.length + 1) => x.1) heq)
+              · intro i hi
+                simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
+                exact ⟨⟨i.1, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩, rfl⟩
+              · intro _ _; rfl
+            rw [hsum_eq]
         rw [hcast_prod, Fin.prod_univ_castSucc]
         have hlast : f (Fin.last rest.length) = 2 * ((S.card + F.card : ℕ) : ℝ) * t.2.1 := by
           dsimp [f]
@@ -4100,8 +4148,8 @@ private theorem iterClusterComm_norm_le {V E 𝓐 : Type*} [Fintype E] [Decidabl
               Finset.univ.filter (fun i : Fin (rest.length + 1) => rest.length < i.1) = ∅ := by
             ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty,
               iff_false]; omega
-          simp only [Fin.val_last, List.get_eq_getElem, hfilt_empty, Finset.sum_empty, Nat.add_zero]
-          simp
+          simp only [hfilt_empty, Finset.sum_empty, Nat.add_zero]
+          simp [List.get_eq_getElem, List.getElem_append_right]
         rw [hlast]
         congr 1
         refine Finset.prod_congr rfl fun j _ => ?_
@@ -4299,7 +4347,7 @@ private theorem heisenbergEvol_taylor_remainder {𝓐 : Type*} [NormedRing 𝓐]
             ‖iterCommPow H (n + 2) O‖
           convert hd using 1
           have hne : ((n + 2 : ℕ) : ℝ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero (n + 1)
-          rw [Nat.add_sub_cancel, Nat.factorial_succ, Nat.cast_mul]
+          rw [show n + 2 - 1 = n + 1 by omega, Nat.factorial_succ, Nat.cast_mul]
           field_simp [hne]
         have he := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ => hderiv_p s) hrhs_int
         rw [zero_pow (Nat.succ_ne_zero _), zero_div, zero_mul, sub_zero] at he
@@ -4608,7 +4656,7 @@ private theorem one_cycle_local_prethermal_error
       _ = ((((n + 1)! : ℕ) : ℝ)⁻¹ +
             ∑ q ∈ Finset.range (n + 1), (((q ! : ℕ) : ℝ) * (((n - q + 1)! : ℕ) : ℝ))⁻¹) *
             (T / 2) ^ (n + 1) * M_pq := by
-            simp only [div_eq_mul_inv, Finset.sum_mul, Finset.mul_sum]
+            simp only [div_eq_mul_inv]
             rw [add_mul, add_mul, Finset.sum_mul, Finset.sum_mul]
             congr 1
             · ring
@@ -4656,25 +4704,32 @@ private theorem one_cycle_local_prethermal_error
         ∏ j : Fin r,
           (2 * ((s₀ + ∑ i ∈ Finset.univ.filter (fun i : Fin r => j.1 < i.1), ms i : ℕ) : ℝ) *
             ((((ms j - 1)! : ℕ) : ℝ) * (20 * (Δ : ℝ) * j_loc) ^ (ms j))) := by
-      refine Fintype.prod_equiv (finCongr hlen) _ _ fun j => ?_
-      have hget_j : Ks.get j =
-          (ms ⟨j.1, by omega⟩,
-            ((((ms ⟨j.1, by omega⟩ - 1)! : ℕ) : ℝ) * (20 * (Δ : ℝ) * j_loc) ^ (ms ⟨j.1, by omega⟩)),
-            Ω (ms ⟨j.1, by omega⟩)) := by
-        simp [Ks]
-      rw [hget_j]
-      dsimp [finCongr, s₀]
-      have hsum_eq :
-          ∑ i ∈ Finset.univ.filter (fun i : Fin Ks.length => j.1 < i.1), (Ks.get i).1 =
-            ∑ i ∈ Finset.univ.filter (fun i : Fin r => j.1 < i.1), ms i := by
-        refine Finset.sum_bij (fun i _ => (⟨i.1, by omega⟩ : Fin r)) ?_ ?_ ?_ ?_
-        · intro i hi; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢; exact hi
-        · intro i₁ _ i₂ _ heq; exact Fin.ext (congrArg Fin.val heq)
-        · intro i hi
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
-          exact ⟨⟨i.1, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩, rfl⟩
-        · intro i _; simp [Ks]
-      rw [hsum_eq]
+      refine Finset.prod_bij (fun j _ => (⟨j.1, by omega⟩ : Fin r))
+        (fun _ _ => Finset.mem_univ _) ?_ ?_ ?_
+      · intro j₁ _ j₂ _ heq
+        exact Fin.ext (congrArg (fun x : Fin r => x.1) heq)
+      · intro j _
+        exact ⟨⟨j.1, by omega⟩, Finset.mem_univ _, rfl⟩
+      · intro j _
+        have hget_j : Ks.get j =
+            (ms ⟨j.1, by omega⟩,
+              ((((ms ⟨j.1, by omega⟩ - 1)! : ℕ) : ℝ) * (20 * (Δ : ℝ) * j_loc) ^ (ms ⟨j.1, by omega⟩)),
+              Ω (ms ⟨j.1, by omega⟩)) := by
+          simp [Ks]
+        rw [hget_j]
+        dsimp [s₀]
+        have hsum_eq :
+            ∑ i ∈ Finset.univ.filter (fun i : Fin Ks.length => j.1 < i.1), (Ks.get i).1 =
+              ∑ i ∈ Finset.univ.filter (fun i : Fin r => j.1 < i.1), ms i := by
+          refine Finset.sum_bij (fun i _ => (⟨i.1, by omega⟩ : Fin r)) ?_ ?_ ?_ ?_
+          · intro i hi; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢; exact hi
+          · intro i₁ _ i₂ _ heq
+            exact Fin.ext (congrArg (fun x : Fin r => x.1) heq)
+          · intro i hi
+            simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
+            exact ⟨⟨i.1, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩, rfl⟩
+          · intro i _; simp [Ks]
+        rw [hsum_eq]
     rw [hprod_equiv] at hiter
     -- Split product into `2^r * (∏ s_j) * (∏ (ms j - 1)!) * (20 Δ j_loc)^M`.
     have hprod_split :
@@ -4883,6 +4938,7 @@ private theorem one_cycle_local_prethermal_error
           · rintro ⟨m, ms⟩ _
             rw [Fin.sum_univ_succ]
             simp only [Fin.cons_zero, Fin.cons_succ, List.ofFn_succ, List.foldr_cons]
+            rfl
     rw [hcore r O, Finset.smul_sum]
     refine Finset.sum_congr rfl fun ms hms => ?_
     rw [Fintype.mem_piFinset] at hms
@@ -5179,6 +5235,10 @@ private theorem one_cycle_local_prethermal_error
           have hd2 : (0 : ℝ) < 1 - (1 / 8 : ℝ) := by norm_num
           rw [div_le_div_iff₀ hd1 hd2]; linarith
         linarith
+      have hC_nn : 0 ≤ (s₀ : ℝ) * ‖O‖ * ((2 : ℝ)⁻¹) ^ (n + 1) :=
+        mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (norm_nonneg _)) (pow_nonneg (by norm_num) _)
+      have h2x_sum_nn : 0 ≤ 2 * ∑ m ∈ Finset.Icc 1 n, (2 * x) ^ m :=
+        mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ => pow_nonneg (mul_nonneg (by norm_num) hx_nn) _)
       calc
         ‖∑ ms ∈ (Fintype.piFinset (fun _ : Fin r => Finset.Icc 1 n)).filter
             (fun ms => n + 1 ≤ ∑ j : Fin r, ms j),
@@ -5196,13 +5256,12 @@ private theorem one_cycle_local_prethermal_error
         _ ≤ (s₀ : ℝ) * ‖O‖ * ((2 : ℝ)⁻¹) ^ (n + 1) * (2 : ℝ) ^ r *
               (∑ m ∈ Finset.Icc 1 n, (2 * x) ^ m) ^ r := by
               rw [← hsum_pow]
-              exact mul_le_mul_of_nonneg_left hdrop (by positivity)
+              exact mul_le_mul_of_nonneg_left hdrop (mul_nonneg hC_nn (pow_nonneg (by norm_num) _))
         _ = (s₀ : ℝ) * ‖O‖ * ((2 : ℝ)⁻¹) ^ (n + 1) *
               (2 * ∑ m ∈ Finset.Icc 1 n, (2 * x) ^ m) ^ r := by
               rw [mul_assoc ((s₀ : ℝ) * ‖O‖ * ((2 : ℝ)⁻¹) ^ (n + 1)), ← mul_pow]
         _ ≤ (s₀ : ℝ) * ‖O‖ * ((2 : ℝ)⁻¹) ^ (n + 1) * ((2 : ℝ)⁻¹) ^ r :=
-              mul_le_mul_of_nonneg_left
-                (pow_le_pow_left₀ (by positivity) hgeom r) (by positivity)
+              mul_le_mul_of_nonneg_left (pow_le_pow_left₀ h2x_sum_nn hgeom r) hC_nn
     have hsum_half_Icc : ∑ r ∈ Finset.Icc 1 n, ((2 : ℝ)⁻¹) ^ r ≤ 1 := by
       have heq : ∑ r ∈ Finset.Icc 1 n, ((2 : ℝ)⁻¹) ^ r =
           ∑ k ∈ Finset.range n, ((2 : ℝ)⁻¹) ^ (k + 1) := by
@@ -5285,10 +5344,10 @@ private theorem floquet_iterate_sub_le {𝓐 : Type*} [NormedRing 𝓐] [NormedA
               rw [hphi_sub]; exact norm_add_le _ _
         _ ≤ ‖(floquetCycleHeisenberg H₁ H₂ T)^[N] O - O‖ +
               ‖floquetCycleHeisenberg H₁ H₂ T O - O‖ :=
-              add_le_add_right (hphi_iso _) _
+              add_le_add (hphi_iso _) le_rfl
         _ ≤ (N : ℝ) * ‖floquetCycleHeisenberg H₁ H₂ T O - O‖ +
               ‖floquetCycleHeisenberg H₁ H₂ T O - O‖ :=
-              add_le_add_right (floquet_iterate_sub_le H₁ H₂ T hiso₁ hiso₂ O N) _
+              add_le_add (floquet_iterate_sub_le H₁ H₂ T hiso₁ hiso₂ O N) le_rfl
         _ = ((N + 1 : ℕ) : ℝ) * ‖floquetCycleHeisenberg H₁ H₂ T O - O‖ := by push_cast; ring
 
 end FloquetPrethermalHelpers
@@ -5399,7 +5458,7 @@ theorem thm_local_extensive_norm_adhh_floquet_prethermalization
           rw [prod_ascPoch_eq_factorial_mul_choose S.card hS_pos a.length]
           have hch := nat_choose_le_two_pow (S.card + a.length - 1) a.length
           have hexp : S.card + a.length - 1 = (S.card - 1) + a.length := by omega
-          rw [hexp, pow_add] at hch
+          conv_rhs at hch => rw [hexp, pow_add]
           calc
             a.length ! * Nat.choose (S.card + a.length - 1) a.length
                 ≤ a.length ! * (2 ^ (S.card - 1) * 2 ^ a.length) := Nat.mul_le_mul_left _ hch
@@ -5414,11 +5473,10 @@ theorem thm_local_extensive_norm_adhh_floquet_prethermalization
               mul_le_mul_of_nonneg_right
                 (mul_le_mul_of_nonneg_right hprod_le (by positivity)) (norm_nonneg O)
         _ = (2 : ℝ) ^ (S.card - 1) * ((a.length ! : ℕ) : ℝ) *
-              (2 * (2 * (Δ : ℝ) * j_loc)) ^ a.length * ‖O‖ := by
-              rw [mul_pow]; ring
+              ((2 : ℝ) ^ a.length * (2 * (Δ : ℝ) * j_loc) ^ a.length) * ‖O‖ := by ring
         _ = (2 : ℝ) ^ (S.card - 1) * ((a.length ! : ℕ) : ℝ) *
               (4 * (Δ : ℝ) * j_loc) ^ a.length * ‖O‖ := by
-              congr 2; ring
+              rw [← mul_pow]; congr 2; ring
   · -- Part (2): Explicit optimal truncation witness
     intro ω hj_pos hω
     have hΔ_pos : (0 : ℝ) < (Δ : ℝ) := by exact_mod_cast (lt_of_lt_of_le Nat.zero_lt_one hΔ)
@@ -5428,7 +5486,7 @@ theorem thm_local_extensive_norm_adhh_floquet_prethermalization
     have hq_ge : (1 : ℝ) ≤ ω / (640 * Real.pi * (Δ : ℝ) * j_loc) :=
       (one_le_div hden_pos).mpr hω
     have h1 : 1 ≤ Nat.floor (ω / (640 * Real.pi * (Δ : ℝ) * j_loc)) :=
-      Nat.le_floor hq_ge
+      Nat.le_floor (by simpa using hq_ge)
     have hT_nn : 0 ≤ 2 * Real.pi / ω := by positivity
     have hfl_le : (Nat.floor (ω / (640 * Real.pi * (Δ : ℝ) * j_loc)) : ℝ) ≤
         ω / (640 * Real.pi * (Δ : ℝ) * j_loc) :=
@@ -5501,7 +5559,11 @@ theorem thm_local_extensive_norm_adhh_floquet_prethermalization
       have h1cyc_Heff :
           ‖floquetCycleHeisenberg H₁ H₂ T H_eff - H_eff‖ ≤
             32 * (Fintype.card E : ℝ) * (Δ : ℝ) * j_loc * ((2 : ℝ)⁻¹) ^ n_star := by
-        rw [← hHeff_fixed]
+        have hrew0 :
+            floquetCycleHeisenberg H₁ H₂ T H_eff - H_eff =
+              floquetCycleHeisenberg H₁ H₂ T H_eff - heisenbergEvol H_eff T H_eff := by
+          rw [hHeff_fixed]
+        rw [hrew0]
         have hlin_diff : ∀ (Z₁ Z₂ : 𝓐),
             (floquetCycleHeisenberg H₁ H₂ T (Z₁ + Z₂) - heisenbergEvol H_eff T (Z₁ + Z₂)) =
               (floquetCycleHeisenberg H₁ H₂ T Z₁ - heisenbergEvol H_eff T Z₁) +
@@ -5517,11 +5579,10 @@ theorem thm_local_extensive_norm_adhh_floquet_prethermalization
         have hlin_zero :
             floquetCycleHeisenberg H₁ H₂ T (0 : 𝓐) - heisenbergEvol H_eff T (0 : 𝓐) = 0 := by
           simp [floquetCycleHeisenberg, heisenbergEvol]
-        have hlin_sum : ∀ {ι : Type*} (s : Finset ι) (f : ι → 𝓐),
+        have hlin_sum : ∀ (s : Finset ℕ) (f : ℕ → 𝓐),
             floquetCycleHeisenberg H₁ H₂ T (∑ i ∈ s, f i) - heisenbergEvol H_eff T (∑ i ∈ s, f i) =
               ∑ i ∈ s, (floquetCycleHeisenberg H₁ H₂ T (f i) - heisenbergEvol H_eff T (f i)) := by
-          intro ι s f
-          classical
+          intro s f
           induction s using Finset.induction_on with
           | empty => simpa using hlin_zero
           | insert a t ha ih =>
@@ -5572,7 +5633,7 @@ theorem thm_local_extensive_norm_adhh_floquet_prethermalization
                     rw [← Finset.sum_add_distrib]
                     refine Finset.sum_congr rfl fun e₀ _ => ?_
                     cases hc : decide (∃ e ∈ a.1, edgeTouch supp e e₀) <;>
-                      simp [List.filter_cons, hc]
+                      simp [hc]
                   rw [hhead]
                   have hsingle :
                       ‖a.2‖ ≤ ∑ e₀ : E,
@@ -5688,7 +5749,7 @@ theorem thm_local_extensive_norm_adhh_floquet_prethermalization
                     (mul_le_mul_of_nonneg_right hfac_le (by positivity)) (by positivity)
             _ = 30 * (Fintype.card E : ℝ) * (Δ : ℝ) * j_loc * ((2 : ℝ)⁻¹) ^ n_star *
                   ((n_star : ℝ) * (20 * (Δ : ℝ) * j_loc) * T) ^ (m - 1) := by
-                  rw [mul_pow, mul_pow]
+                  conv_rhs => rw [mul_pow, mul_pow]
             _ ≤ 30 * (Fintype.card E : ℝ) * (Δ : ℝ) * j_loc * ((2 : ℝ)⁻¹) ^ n_star *
                   (1 / 16 : ℝ) ^ (m - 1) :=
                   mul_le_mul_of_nonneg_left hfreq_pow (by positivity)

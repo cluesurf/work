@@ -3831,17 +3831,12 @@ private lemma data_processing_and_petz_iff
 private lemma unitary_conj_posDef {n : Type*} [Fintype n] [DecidableEq n]
     {ρ : Matrix n n ℂ} (hρ : ρ.PosDef) (U : Matrix.unitaryGroup n ℂ) :
     ((U : Matrix n n ℂ) * ρ * (U : Matrix n n ℂ)ᴴ).PosDef := by
-  have hDet : ((U : Matrix n n ℂ)).det ≠ 0 := by
-    have h1 : ((U : Matrix n n ℂ) * (U : Matrix n n ℂ)ᴴ).det = 1 := by
-      rw [unitary_mul_conj U, Matrix.det_one]
-    rw [Matrix.det_mul] at h1
-    exact left_ne_zero_of_mul_eq_one h1
-  have hInj : Function.Injective ((U : Matrix n n ℂ)ᴴ.mulVec) := by
+  have hInj : Function.Injective (fun v : n → ℂ => v ᵥ* (U : Matrix n n ℂ)ᴴ) := by
     intro x y hxy
-    have h2 := congrArg ((U : Matrix n n ℂ).mulVec) hxy
-    simp only [Matrix.mulVec_mulVec, unitary_mul_conj U, Matrix.one_mulVec] at h2
+    have h2 := congrArg (fun w : n → ℂ => w ᵥ* (U : Matrix n n ℂ)) hxy
+    simp only [Matrix.vecMul_vecMul, conj_mul_unitary U, Matrix.vecMul_one] at h2
     exact h2
-  exact hρ.mul_mul_conjTranspose_same (U : Matrix n n ℂ) hInj
+  exact hρ.mul_mul_conjTranspose_same hInj
 
 private lemma relEntropy_unitary_invariant {n : Type*} [Fintype n] [DecidableEq n]
     {ρ σ : Matrix n n ℂ} (hρ : ρ.PosDef) (hσ : σ.PosDef) (U : Matrix.unitaryGroup n ℂ) :
@@ -3860,14 +3855,14 @@ private lemma relEntropy_unitary_invariant {n : Type*} [Fintype n] [DecidableEq 
         (UV : Matrix n n ℂ) * Matrix.diagonal (fun i => (hA.isHermitian.eigenvalues i : ℂ)) *
           (UV : Matrix n n ℂ)ᴴ := by
       conv_lhs => rw [herm_eq_unitary_diag hA.isHermitian]
-      rw [hUV, hUVH]; simp only [Matrix.mul_assoc]
-    rw [matLog_eq_of_unitary_diag (unitary_conj_posDef hA U) UV _ hEq, hUV, hUVH]
+      rw [hUVH, hUV]; simp only [Matrix.mul_assoc]
+    rw [matLog_eq_of_unitary_diag (unitary_conj_posDef hA U) UV _ hEq, hUVH, hUV]
     have hLogA : matLog A = (V : Matrix n n ℂ) *
         Matrix.diagonal (fun i => (Real.log (hA.isHermitian.eigenvalues i) : ℂ)) * (V : Matrix n n ℂ)ᴴ :=
       dite_eq_left hA.isHermitian
     rw [hLogA]; simp only [Matrix.mul_assoc]
   unfold relEntropy
-  rw [hLogU hρ, hLogU hσ, ← Matrix.mul_sub, ← Matrix.sub_mul]
+  rw [hLogU hρ, hLogU hσ, ← Matrix.sub_mul, ← Matrix.mul_sub]
   have hCyc : ((U : Matrix n n ℂ) * ρ * (U : Matrix n n ℂ)ᴴ *
       ((U : Matrix n n ℂ) * (matLog ρ - matLog σ) * (U : Matrix n n ℂ)ᴴ)).trace =
       (ρ * (matLog ρ - matLog σ)).trace := by
@@ -3876,9 +3871,12 @@ private lemma relEntropy_unitary_invariant {n : Type*} [Fintype n] [DecidableEq 
           ((U : Matrix n n ℂ) * (matLog ρ - matLog σ) * (U : Matrix n n ℂ)ᴴ)).trace
         = ((U : Matrix n n ℂ) * (ρ * ((U : Matrix n n ℂ)ᴴ * (U : Matrix n n ℂ)) *
             (matLog ρ - matLog σ)) * (U : Matrix n n ℂ)ᴴ).trace := by simp only [Matrix.mul_assoc]
+      _ = ((U : Matrix n n ℂ) * (ρ * (matLog ρ - matLog σ)) * (U : Matrix n n ℂ)ᴴ).trace := by
+            rw [conj_mul_unitary U, Matrix.mul_one]
+      _ = ((U : Matrix n n ℂ)ᴴ * ((U : Matrix n n ℂ) * (ρ * (matLog ρ - matLog σ)))).trace :=
+            Matrix.trace_mul_comm _ _
       _ = (((U : Matrix n n ℂ)ᴴ * (U : Matrix n n ℂ)) * (ρ * (matLog ρ - matLog σ))).trace := by
-            rw [conj_mul_unitary U, Matrix.mul_one, Matrix.trace_mul_comm]
-            simp only [Matrix.mul_assoc]
+            rw [Matrix.mul_assoc]
       _ = _ := by rw [conj_mul_unitary U, Matrix.one_mul]
   rw [hCyc]
 
@@ -3890,14 +3888,16 @@ private lemma kronecker_posDef {A B : Type*} [Fintype A] [DecidableEq A] [Fintyp
   let UV : Matrix (A × B) (A × B) ℂ := Matrix.kronecker (U : Matrix A A ℂ) (V : Matrix B B ℂ)
   have hUVH : UVᴴ = Matrix.kronecker (U : Matrix A A ℂ)ᴴ (V : Matrix B B ℂ)ᴴ := by
     ext ⟨a₁, b₁⟩ ⟨a₂, b₂⟩
-    simp [UV, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply, star_mul']
-  have hUV_mul : UV * UVᴴ = 1 := by
-    rw [hUVH, ← Matrix.mul_kronecker_mul, unitary_mul_conj U, unitary_mul_conj V,
+    simp [UV, Matrix.conjTranspose_apply, Matrix.kronecker, Matrix.kroneckerMap_apply, star_mul']
+  have hUV_hmul : UVᴴ * UV = 1 := by
+    rw [hUVH]
+    dsimp only [UV, Matrix.kronecker]
+    rw [← Matrix.mul_kronecker_mul, conj_mul_unitary U, conj_mul_unitary V,
       Matrix.one_kronecker_one]
-  have hInj : Function.Injective (UVᴴ.mulVec) := by
+  have hInj : Function.Injective (fun v : A × B → ℂ => v ᵥ* UVᴴ) := by
     intro x y hxy
-    have h2 := congrArg (UV.mulVec) hxy
-    simp only [Matrix.mulVec_mulVec, hUV_mul, Matrix.one_mulVec] at h2
+    have h2 := congrArg (fun w : A × B → ℂ => w ᵥ* UV) hxy
+    simp only [Matrix.vecMul_vecMul, hUV_hmul, Matrix.vecMul_one] at h2
     exact h2
   have hDiag : (Matrix.diagonal fun p : A × B =>
       ((hρ.isHermitian.eigenvalues p.1 * hτ.isHermitian.eigenvalues p.2 : ℝ) : ℂ)).PosDef := by
@@ -3907,14 +3907,20 @@ private lemma kronecker_posDef {A B : Type*} [Fintype A] [DecidableEq A] [Fintyp
   have hEq : Matrix.kronecker ρ τ =
       UV * Matrix.diagonal (fun p : A × B =>
         ((hρ.isHermitian.eigenvalues p.1 * hτ.isHermitian.eigenvalues p.2 : ℝ) : ℂ)) * UVᴴ := by
+    have hDiagK : Matrix.kronecker
+          (Matrix.diagonal fun a => (hρ.isHermitian.eigenvalues a : ℂ))
+          (Matrix.diagonal fun b => (hτ.isHermitian.eigenvalues b : ℂ)) =
+        Matrix.diagonal (fun p : A × B =>
+          ((hρ.isHermitian.eigenvalues p.1 * hτ.isHermitian.eigenvalues p.2 : ℝ) : ℂ)) := by
+      ext ⟨a₁, b₁⟩ ⟨a₂, b₂⟩
+      by_cases h1 : a₁ = a₂ <;> by_cases h2 : b₁ = b₂ <;>
+        simp [Matrix.kronecker, Matrix.kroneckerMap_apply, Matrix.diagonal_apply, h1, h2]
+    rw [← hDiagK, hUVH]
     conv_lhs => rw [herm_eq_unitary_diag hρ.isHermitian, herm_eq_unitary_diag hτ.isHermitian]
-    rw [hUVH, ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
-    congr 2
-    ext ⟨a₁, b₁⟩ ⟨a₂, b₂⟩
-    by_cases h1 : a₁ = a₂ <;> by_cases h2 : b₁ = b₂ <;>
-      simp [Matrix.kroneckerMap_apply, Matrix.diagonal_apply, h1, h2]
+    dsimp only [UV, Matrix.kronecker]
+    rw [Matrix.mul_kronecker_mul, Matrix.mul_kronecker_mul]
   rw [hEq]
-  exact hDiag.mul_mul_conjTranspose_same UV hInj
+  exact hDiag.mul_mul_conjTranspose_same hInj
 
 private lemma matLog_kronecker {A B : Type*} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
     {ρ : Matrix A A ℂ} {τ : Matrix B B ℂ} (hρ : ρ.PosDef) (hτ : τ.PosDef) :
@@ -3929,29 +3935,33 @@ private lemma matLog_kronecker {A B : Type*} [Fintype A] [DecidableEq A] [Fintyp
     have hH : (Matrix.kronecker (U : Matrix A A ℂ) (V : Matrix B B ℂ))ᴴ =
         Matrix.kronecker (U : Matrix A A ℂ)ᴴ (V : Matrix B B ℂ)ᴴ := by
       ext ⟨a₁, b₁⟩ ⟨a₂, b₂⟩
-      simp [Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply, star_mul']
-    rw [star_eq_conjTranspose, hH, ← Matrix.mul_kronecker_mul,
-      conj_mul_unitary U, conj_mul_unitary V, Matrix.one_kronecker_one]
+      simp [Matrix.conjTranspose_apply, Matrix.kronecker, Matrix.kroneckerMap_apply, star_mul']
+    rw [star_eq_conjTranspose, hH]
+    dsimp only [Matrix.kronecker]
+    rw [← Matrix.mul_kronecker_mul, conj_mul_unitary U, conj_mul_unitary V,
+      Matrix.one_kronecker_one]
   let UV : Matrix.unitaryGroup (A × B) ℂ := ⟨Matrix.kronecker (U : Matrix A A ℂ) (V : Matrix B B ℂ), hUV_mem⟩
   have hUVH : (UV : Matrix (A × B) (A × B) ℂ)ᴴ =
       Matrix.kronecker (U : Matrix A A ℂ)ᴴ (V : Matrix B B ℂ)ᴴ := by
     ext ⟨a₁, b₁⟩ ⟨a₂, b₂⟩
-    simp [UV, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply, star_mul']
+    simp [UV, Matrix.conjTranspose_apply, Matrix.kronecker, Matrix.kroneckerMap_apply, star_mul']
   have hEq : Matrix.kronecker ρ τ =
       (UV : Matrix (A × B) (A × B) ℂ) *
         Matrix.diagonal (fun p : A × B =>
           ((hρ.isHermitian.eigenvalues p.1 * hτ.isHermitian.eigenvalues p.2 : ℝ) : ℂ)) *
         (UV : Matrix (A × B) (A × B) ℂ)ᴴ := by
+    have hDiagK : Matrix.kronecker
+          (Matrix.diagonal fun a => (hρ.isHermitian.eigenvalues a : ℂ))
+          (Matrix.diagonal fun b => (hτ.isHermitian.eigenvalues b : ℂ)) =
+        Matrix.diagonal (fun p : A × B =>
+          ((hρ.isHermitian.eigenvalues p.1 * hτ.isHermitian.eigenvalues p.2 : ℝ) : ℂ)) := by
+      ext ⟨a₁, b₁⟩ ⟨a₂, b₂⟩
+      by_cases h1 : a₁ = a₂ <;> by_cases h2 : b₁ = b₂ <;>
+        simp [Matrix.kronecker, Matrix.kroneckerMap_apply, Matrix.diagonal_apply, h1, h2]
+    rw [← hDiagK, hUVH]
     conv_lhs => rw [herm_eq_unitary_diag hρ.isHermitian, herm_eq_unitary_diag hτ.isHermitian]
-    rw [hUVH]
-    change Matrix.kronecker _ _ =
-      Matrix.kronecker (U : Matrix A A ℂ) (V : Matrix B B ℂ) * _ *
-        Matrix.kronecker (U : Matrix A A ℂ)ᴴ (V : Matrix B B ℂ)ᴴ
-    rw [← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
-    congr 2
-    ext ⟨a₁, b₁⟩ ⟨a₂, b₂⟩
-    by_cases h1 : a₁ = a₂ <;> by_cases h2 : b₁ = b₂ <;>
-      simp [Matrix.kroneckerMap_apply, Matrix.diagonal_apply, h1, h2]
+    dsimp only [UV, Matrix.kronecker]
+    rw [Matrix.mul_kronecker_mul, Matrix.mul_kronecker_mul]
   rw [matLog_eq_of_unitary_diag (kronecker_posDef hρ hτ) UV _ hEq]
   have hLogρ : matLog ρ =
       (U : Matrix A A ℂ) * Matrix.diagonal (fun a => (Real.log (hρ.isHermitian.eigenvalues a) : ℂ)) *
@@ -3963,25 +3973,35 @@ private lemma matLog_kronecker {A B : Type*} [Fintype A] [DecidableEq A] [Fintyp
     rw [Matrix.mul_one, unitary_mul_conj U]
   have h1B : (1 : Matrix B B ℂ) = (V : Matrix B B ℂ) * (1 : Matrix B B ℂ) * (V : Matrix B B ℂ)ᴴ := by
     rw [Matrix.mul_one, unitary_mul_conj V]
-  rw [hLogρ, hLogτ]
-  conv_rhs => rw [h1B, h1A]
-  rw [Matrix.mul_kronecker_mul, Matrix.mul_kronecker_mul,
-      Matrix.mul_kronecker_mul, Matrix.mul_kronecker_mul]
-  change (UV : Matrix (A × B) (A × B) ℂ) * _ * (UV : Matrix (A × B) (A × B) ℂ)ᴴ =
-    (UV : Matrix (A × B) (A × B) ℂ) * _ * (UV : Matrix (A × B) (A × B) ℂ)ᴴ +
-    (UV : Matrix (A × B) (A × B) ℂ) * _ * (UV : Matrix (A × B) (A × B) ℂ)ᴴ
-  rw [← Matrix.add_mul, ← Matrix.mul_add]
+  have hT1 : Matrix.kronecker (matLog ρ) (1 : Matrix B B ℂ) =
+      (UV : Matrix (A × B) (A × B) ℂ) *
+        Matrix.kronecker (Matrix.diagonal fun a => (Real.log (hρ.isHermitian.eigenvalues a) : ℂ))
+          (1 : Matrix B B ℂ) * (UV : Matrix (A × B) (A × B) ℂ)ᴴ := by
+    rw [hLogρ, hUVH]
+    conv_lhs => rw [h1B]
+    dsimp only [UV, Matrix.kronecker]
+    rw [Matrix.mul_kronecker_mul, Matrix.mul_kronecker_mul]
+  have hT2 : Matrix.kronecker (1 : Matrix A A ℂ) (matLog τ) =
+      (UV : Matrix (A × B) (A × B) ℂ) *
+        Matrix.kronecker (1 : Matrix A A ℂ)
+          (Matrix.diagonal fun b => (Real.log (hτ.isHermitian.eigenvalues b) : ℂ)) *
+        (UV : Matrix (A × B) (A × B) ℂ)ᴴ := by
+    rw [hLogτ, hUVH]
+    conv_lhs => rw [h1A]
+    dsimp only [UV, Matrix.kronecker]
+    rw [Matrix.mul_kronecker_mul, Matrix.mul_kronecker_mul]
+  rw [hT1, hT2, ← Matrix.add_mul, ← Matrix.mul_add]
   congr 2
   ext ⟨a₁, b₁⟩ ⟨a₂, b₂⟩
   by_cases h1 : a₁ = a₂ <;> by_cases h2 : b₁ = b₂
   · subst h1; subst h2
-    simp only [Matrix.diagonal_apply_eq, Matrix.add_apply, Matrix.kroneckerMap_apply,
-      Matrix.one_apply_eq, mul_one, one_mul,
+    simp only [Matrix.diagonal_apply_eq, Matrix.add_apply, Matrix.kronecker,
+      Matrix.kroneckerMap_apply, Matrix.one_apply_eq, mul_one, one_mul,
       Real.log_mul (ne_of_gt (hρ.eigenvalues_pos a₁)) (ne_of_gt (hτ.eigenvalues_pos b₁)),
       Complex.ofReal_add]
-  · simp [Matrix.diagonal_apply, Matrix.kroneckerMap_apply, h1, h2]
-  · simp [Matrix.diagonal_apply, Matrix.kroneckerMap_apply, h1, h2]
-  · simp [Matrix.diagonal_apply, Matrix.kroneckerMap_apply, h1, h2]
+  · simp [Matrix.diagonal_apply, Matrix.kronecker, Matrix.kroneckerMap_apply, h1, h2]
+  · simp [Matrix.diagonal_apply, Matrix.kronecker, Matrix.kroneckerMap_apply, h1, h2]
+  · simp [Matrix.diagonal_apply, Matrix.kronecker, Matrix.kroneckerMap_apply, h1, h2]
 
 private lemma relEntropy_kronecker_ancilla
     {A B : Type*} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
@@ -3997,16 +4017,21 @@ private lemma relEntropy_kronecker_ancilla
           Matrix.kronecker (1 : Matrix A A ℂ) (matLog τ)) =
       Matrix.kronecker (matLog ρ - matLog σ) (1 : Matrix B B ℂ) := by
     ext ⟨a₁, b₁⟩ ⟨a₂, b₂⟩
-    simp [Matrix.kroneckerMap_apply]
+    simp [Matrix.kronecker, Matrix.kroneckerMap_apply]
     ring
-  rw [hDiff, ← Matrix.mul_kronecker_mul, Matrix.mul_one, Matrix.trace_kronecker, hTrτ, mul_one]
+  rw [hDiff]
+  have hMul : Matrix.kronecker ρ τ * Matrix.kronecker (matLog ρ - matLog σ) (1 : Matrix B B ℂ) =
+      Matrix.kronecker (ρ * (matLog ρ - matLog σ)) τ := by
+    dsimp only [Matrix.kronecker]
+    rw [← Matrix.mul_kronecker_mul, Matrix.mul_one]
+  rw [hMul, Matrix.trace_kronecker, hTrτ, mul_one]
 
 private lemma partialTraceLeft_posDef {A B : Type*} [Fintype A] [DecidableEq A] [Nonempty A]
     [Fintype B] [DecidableEq B] {ρ : Matrix (A × B) (A × B) ℂ} (hρ : ρ.PosDef) :
     (partialTraceLeft ρ).PosDef := by
   have hHerm : (partialTraceLeft ρ).IsHermitian := by
     ext b₁ b₂
-    simp only [Matrix.conjTranspose_apply, partialTraceLeft, Matrix.of_apply, map_sum]
+    simp only [Matrix.conjTranspose_apply, partialTraceLeft, Matrix.of_apply, star_sum]
     refine Finset.sum_congr rfl fun a _ => ?_
     have h := congrFun (congrFun hρ.isHermitian.eq (a, b₁)) (a, b₂)
     simpa [Matrix.conjTranspose_apply] using h
@@ -4014,16 +4039,18 @@ private lemma partialTraceLeft_posDef {A B : Type*} [Fintype A] [DecidableEq A] 
   have hQuad : star x ⬝ᵥ ((partialTraceLeft ρ) *ᵥ x) =
       ∑ a : A, star (fun p : A × B => if p.1 = a then x p.2 else 0) ⬝ᵥ
         (ρ *ᵥ (fun p : A × B => if p.1 = a then x p.2 else 0)) := by
-    simp only [dotProduct, Matrix.mulVec, partialTraceLeft, Matrix.of_apply, Finset.mul_sum,
+    simp only [dotProduct, Matrix.mulVec, partialTraceLeft, Matrix.of_apply,
       Fintype.sum_prod_type]
-    rw [Finset.sum_comm]
-    conv_lhs =>
-      arg 2; ext b₁; rw [Finset.sum_comm]
-    rw [Finset.sum_comm]
+    have hLHS : (∑ b₁ : B, star (x b₁) * ∑ b₂ : B, (∑ a : A, ρ (a, b₁) (a, b₂)) * x b₂) =
+        ∑ a : A, ∑ b₁ : B, ∑ b₂ : B, star (x b₁) * (ρ (a, b₁) (a, b₂) * x b₂) := by
+      simp_rw [Finset.sum_mul, Finset.mul_sum]
+      conv_lhs => arg 2; ext b₁; rw [Finset.sum_comm]
+      rw [Finset.sum_comm]
+    rw [hLHS]
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [Finset.sum_eq_single a]
     · refine Finset.sum_congr rfl fun b₁ _ => ?_
-      rw [Finset.sum_eq_single a]
+      rw [Finset.mul_sum, Finset.sum_eq_single a]
       · refine Finset.sum_congr rfl fun b₂ _ => by simp
       · intro a' _ ha'; refine Finset.sum_eq_zero fun b₂ _ => by simp [ha']
       · intro ha; exact absurd (Finset.mem_univ a) ha
@@ -4045,7 +4072,7 @@ private lemma partialTraceThird_posDef {A B C : Type*} [Fintype A] [DecidableEq 
     (partialTraceThird ρ).PosDef := by
   have hHerm : (partialTraceThird ρ).IsHermitian := by
     ext ab₁ ab₂
-    simp only [Matrix.conjTranspose_apply, partialTraceThird, Matrix.of_apply, map_sum]
+    simp only [Matrix.conjTranspose_apply, partialTraceThird, Matrix.of_apply, star_sum]
     refine Finset.sum_congr rfl fun c _ => ?_
     have h := congrFun (congrFun hρ.isHermitian.eq (ab₁.1, ab₁.2, c)) (ab₂.1, ab₂.2, c)
     simpa [Matrix.conjTranspose_apply] using h
@@ -4053,25 +4080,23 @@ private lemma partialTraceThird_posDef {A B C : Type*} [Fintype A] [DecidableEq 
   have hQuad : star x ⬝ᵥ ((partialTraceThird ρ) *ᵥ x) =
       ∑ c : C, star (fun p : A × B × C => if p.2.2 = c then x (p.1, p.2.1) else 0) ⬝ᵥ
         (ρ *ᵥ (fun p : A × B × C => if p.2.2 = c then x (p.1, p.2.1) else 0)) := by
-    simp only [dotProduct, Matrix.mulVec, partialTraceThird, Matrix.of_apply, Finset.mul_sum,
+    simp only [dotProduct, Matrix.mulVec, partialTraceThird, Matrix.of_apply,
       Fintype.sum_prod_type]
-    have hSwap :
-        (∑ a₁ : A, ∑ b₁ : B, ∑ a₂ : A, ∑ b₂ : B, ∑ c : C,
-          star (x (a₁, b₁)) * (ρ (a₁, b₁, c) (a₂, b₂, c) * x (a₂, b₂))) =
+    have hLHS :
+        (∑ a₁ : A, ∑ b₁ : B, star (x (a₁, b₁)) *
+          ∑ a₂ : A, ∑ b₂ : B, (∑ c : C, ρ (a₁, b₁, c) (a₂, b₂, c)) * x (a₂, b₂)) =
         ∑ c : C, ∑ a₁ : A, ∑ b₁ : B, ∑ a₂ : A, ∑ b₂ : B,
           star (x (a₁, b₁)) * (ρ (a₁, b₁, c) (a₂, b₂, c) * x (a₂, b₂)) := by
-      conv_lhs =>
-        arg 2; ext a₁; arg 2; ext b₁; arg 2; ext a₂; rw [Finset.sum_comm]
-      conv_lhs =>
-        arg 2; ext a₁; arg 2; ext b₁; rw [Finset.sum_comm]
-      conv_lhs =>
-        arg 2; ext a₁; rw [Finset.sum_comm]
+      simp_rw [Finset.sum_mul, Finset.mul_sum]
+      conv_lhs => arg 2; ext a₁; arg 2; ext b₁; arg 2; ext a₂; rw [Finset.sum_comm]
+      conv_lhs => arg 2; ext a₁; arg 2; ext b₁; rw [Finset.sum_comm]
+      conv_lhs => arg 2; ext a₁; rw [Finset.sum_comm]
       rw [Finset.sum_comm]
-    rw [hSwap]
+    rw [hLHS]
     refine Finset.sum_congr rfl fun c _ => ?_
     refine Finset.sum_congr rfl fun a₁ _ => Finset.sum_congr rfl fun b₁ _ => ?_
     rw [Finset.sum_eq_single c]
-    · simp only [↓reduceIte]
+    · simp only [↓reduceIte, Finset.mul_sum]
       refine Finset.sum_congr rfl fun a₂ _ => Finset.sum_congr rfl fun b₂ _ => ?_
       rw [Finset.sum_eq_single c]
       · simp
@@ -4088,6 +4113,22 @@ private lemma partialTraceThird_posDef {A B C : Type*} [Fintype A] [DecidableEq 
     simpa using congrFun h0 (a, b, c)
   refine Finset.sum_pos' (fun c _ => (hρ.dotProduct_mulVec_pos (hv_ne c)).le)
     ⟨c₀, Finset.mem_univ c₀, hρ.dotProduct_mulVec_pos (hv_ne c₀)⟩
+
+private lemma trace_mul_kronecker_one
+    {A Q : Type*} [Fintype A] [DecidableEq A] [Fintype Q] [DecidableEq Q]
+    (X : Matrix (A × Q) (A × Q) ℂ) (Y : Matrix Q Q ℂ) :
+    (X * Matrix.kronecker (1 : Matrix A A ℂ) Y).trace = (partialTraceLeft X * Y).trace := by
+  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.kronecker,
+    Matrix.kroneckerMap_apply, partialTraceLeft, Matrix.of_apply, Fintype.sum_prod_type]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun q₁ _ => ?_
+  simp_rw [Finset.sum_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [Finset.sum_eq_single a]
+  · refine Finset.sum_congr rfl fun q₂ _ => by simp
+  · intro a' _ ha'; refine Finset.sum_eq_zero fun q₂ _ => by simp [Matrix.one_apply_ne ha']
+  · intro ha; exact absurd (Finset.mem_univ a) ha
 
 private lemma strong_subadditivity
     {A B C : Type*} [Fintype A] [DecidableEq A] [Nonempty A]
@@ -4129,7 +4170,7 @@ private lemma strong_subadditivity
       · intro ha; exact absurd (Finset.mem_univ a₁) ha
     · intro r _ hr
       refine Finset.sum_eq_zero fun a' _ => Finset.sum_eq_zero fun b' _ => ?_
-      have hne : c₁ ≠ eC.symm r := fun hc => hr (by rw [hc, Equiv.apply_symm_apply]).symm
+      have hne : c₁ ≠ eC.symm r := fun hc => hr (by simpa [hc] using (Equiv.apply_symm_apply eC r).symm)
       simp [hne]
     · intro hr; exact absurd (Finset.mem_univ (eC c₁)) hr
   have hKeq : ∀ X : Matrix (A × B × C) (A × B × C) ℂ, krausChannel K X = partialTraceThird X := by
@@ -4163,7 +4204,7 @@ private lemma strong_subadditivity
     rw [hKeq]
     ext ⟨a₁, b₁⟩ ⟨a₂, b₂⟩
     simp only [partialTraceThird, σ, ρB, ρAB, ρBC, partialTraceLeft, Matrix.of_apply,
-      Matrix.kroneckerMap_apply]
+      Matrix.kronecker, Matrix.kroneckerMap_apply]
     by_cases ha : a₁ = a₂
     · subst ha
       simp only [Matrix.one_apply_eq, one_mul]
@@ -4179,33 +4220,22 @@ private lemma strong_subadditivity
           ((1 : Matrix.unitaryGroup A ℂ) : Matrix A A ℂ)ᴴ := by simp [Matrix.diagonal_one]
     rw [matLog_eq_of_unitary_diag Matrix.PosDef.one 1 _ hEq]
     simp [Real.log_one]
-  have hTrKron : ∀ {Q : Type*} [Fintype Q] [DecidableEq Q]
-      (X : Matrix (A × Q) (A × Q) ℂ) (Y : Matrix Q Q ℂ),
-      (X * Matrix.kronecker (1 : Matrix A A ℂ) Y).trace = (partialTraceLeft X * Y).trace := by
-    intro Q _ _ X Y
-    simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.kroneckerMap_apply,
-      partialTraceLeft, Matrix.of_apply, Fintype.sum_prod_type]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun q₁ _ => ?_
-    simp_rw [Finset.sum_mul]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    rw [Finset.sum_eq_single a]
-    · refine Finset.sum_congr rfl fun q₂ _ => by simp
-    · intro a' _ ha'; refine Finset.sum_eq_zero fun q₂ _ => by simp [Matrix.one_apply_ne ha']
-    · intro ha; exact absurd (Finset.mem_univ a) ha
+  have hZ1 : Matrix.kronecker (0 : Matrix A A ℂ) (1 : Matrix (B × C) (B × C) ℂ) = 0 := by
+    dsimp only [Matrix.kronecker]; exact Matrix.zero_kronecker _
+  have hZ2 : Matrix.kronecker (0 : Matrix A A ℂ) (1 : Matrix B B ℂ) = 0 := by
+    dsimp only [Matrix.kronecker]; exact Matrix.zero_kronecker _
   have hD_in : relEntropy ρ σ = -vnEntropy ρ + vnEntropy ρBC := by
     unfold relEntropy vnEntropy
     rw [mul_sub, Matrix.trace_sub, Complex.sub_re,
-      matLog_kronecker Matrix.PosDef.one hρBC, hLogOne, Matrix.zero_kronecker, zero_add,
-      hTrKron ρ (matLog ρBC)]
+      matLog_kronecker Matrix.PosDef.one hρBC, hLogOne, hZ1,
+      zero_add, trace_mul_kronecker_one ρ (matLog ρBC)]
     ring
   have hD_out : relEntropy (krausChannel K ρ) (krausChannel K σ) = -vnEntropy ρAB + vnEntropy ρB := by
     rw [hKeq, hΦσ_eq]
     unfold relEntropy vnEntropy
     rw [mul_sub, Matrix.trace_sub, Complex.sub_re,
-      matLog_kronecker Matrix.PosDef.one hρB, hLogOne, Matrix.zero_kronecker, zero_add,
-      hTrKron ρAB (matLog ρB)]
+      matLog_kronecker Matrix.PosDef.one hρB, hLogOne, hZ2,
+      zero_add, trace_mul_kronecker_one ρAB (matLog ρB)]
     ring
   rw [hD_in, hD_out] at hDPI
   linarith
@@ -4338,9 +4368,11 @@ private lemma sm_one_loop_unification_iff (α₁ α₂ α₃ : ℝ) (h12 : α₁
   have hsub : α₁ - α₂ ≠ 0 := sub_ne_zero.mpr h12
   constructor
   · rintro ⟨t, h1, h2⟩
-    have ht1 : t / (2 * Real.pi) = (15 / 109 : ℝ) * (α₁ - α₂) := by
-      have : (109 / 15 : ℝ) * (t / (2 * Real.pi)) = α₁ - α₂ := by linarith
-      linarith
+    have h1' : α₁ - (41 / 10 : ℝ) * (t / (2 * Real.pi)) =
+        α₂ - (-(19 / 6 : ℝ)) * (t / (2 * Real.pi)) := by linear_combination h1
+    have h2' : α₂ - (-(19 / 6 : ℝ)) * (t / (2 * Real.pi)) =
+        α₃ - (-7 : ℝ) * (t / (2 * Real.pi)) := by linear_combination h2
+    have ht1 : t / (2 * Real.pi) = (15 / 109 : ℝ) * (α₁ - α₂) := by linarith
     have ht2 : (23 / 6 : ℝ) * (t / (2 * Real.pi)) = α₂ - α₃ := by linarith
     rw [ht1] at ht2
     field_simp [hsub]
@@ -4373,26 +4405,18 @@ private lemma pati_salam_unification_unique (α₁ α₂ α₃ : ℝ) :
     rw [hb0, hb1, hb2, hp0, hp1, hp2]
     refine ⟨?_, ?_, ?_⟩ <;> field_simp [hpi] <;> ring
   · intro tPS tGUT αGUT ⟨h1, h2, h3⟩
-    rw [hb0, hb1, hb2, hp0, hp1, hp2] at h1 h2 h3
+    rw [hb2, hp0] at h1
+    rw [hb1, hp1] at h2
+    rw [hb0, hb2, hp2] at h3
     set s1 := tPS / (2 * Real.pi)
     set s2 := tGUT / (2 * Real.pi)
-    have heq1 : (23 / 6 : ℝ) * s1 + (14 / 3 : ℝ) * s2 = α₂ - α₃ := by
-      have : α₂ - (-(19 / 6 : ℝ)) * s1 - (-3 : ℝ) * s2 =
-          α₃ - (-7 : ℝ) * s1 - (-(23 / 3 : ℝ)) * s2 := by
-        have h1' : α₃ - (-7 : ℝ) * s1 - (-(23 / 3 : ℝ)) * s2 = αGUT := by
-          simp only [s1, s2]; linarith
-        have h2' : α₂ - (-(19 / 6 : ℝ)) * s1 - (-3 : ℝ) * s2 = αGUT := by
-          simp only [s1, s2]; linarith
-        linarith
-      linarith
-    have heq2 : (44 / 3 : ℝ) * s1 + (20 / 3 : ℝ) * s2 =
-        (5 / 3 : ℝ) * (α₁ - α₂) + (2 / 3 : ℝ) * (α₂ - α₃) := by
-      have h2' : α₂ - (-(19 / 6 : ℝ)) * s1 - (-3 : ℝ) * s2 = αGUT := by
-        simp only [s1, s2]; linarith
-      have h3' : (5 / 3 : ℝ) * (α₁ - (41 / 10 : ℝ) * s1) -
-          (2 / 3 : ℝ) * (α₃ - (-7 : ℝ) * s1) - (11 / 3 : ℝ) * s2 = αGUT := by
-        simp only [s1, s2]; linarith
-      linarith
+    have h1' : α₃ - (-7 : ℝ) * s1 - (-(23 / 3 : ℝ)) * s2 = αGUT := by
+      simp only [s1, s2]; linear_combination h1
+    have h2' : α₂ - (-(19 / 6 : ℝ)) * s1 - (-3 : ℝ) * s2 = αGUT := by
+      simp only [s1, s2]; linear_combination h2
+    have h3' : (5 / 3 : ℝ) * (α₁ - (41 / 10 : ℝ) * s1) -
+        (2 / 3 : ℝ) * (α₃ - (-7 : ℝ) * s1) - (11 / 3 : ℝ) * s2 = αGUT := by
+      simp only [s1, s2]; linear_combination h3
     have hs1 : s1 = (35 * (α₁ - α₂) - 16 * (α₂ - α₃)) / 193 := by linarith
     have hs2 : s2 = (218 * (α₂ - α₃) - 115 * (α₁ - α₂)) / 772 := by linarith
     have htPS : tPS = psScaleLog α₁ α₂ α₃ := by
@@ -4405,8 +4429,8 @@ private lemma pati_salam_unification_unique (α₁ α₂ α₃ : ℝ) :
       rw [this, hs2]; ring
     have hα : αGUT = psUnifiedInvCoupling α₁ α₂ α₃ := by
       unfold psUnifiedInvCoupling
-      have h1' : αGUT = α₃ + 7 * s1 + (23 / 3 : ℝ) * s2 := by simp only [s1, s2]; linarith
-      rw [h1', hs1, hs2]; ring
+      have h1'' : αGUT = α₃ + 7 * s1 + (23 / 3 : ℝ) * s2 := by linarith
+      rw [h1'', hs1, hs2]; ring
     exact ⟨htPS, htGUT, hα⟩
 
 private lemma pati_salam_positivity_cone_iff (α₁ α₂ α₃ : ℝ) (h12 : α₂ < α₁) :
@@ -4425,6 +4449,8 @@ private lemma pati_salam_positivity_cone_iff (α₁ α₂ α₃ : ℝ) (h12 : α
   · rintro ⟨hlo, hhi⟩
     rw [div_lt_div_iff₀ (by norm_num : (0 : ℝ) < 218) hΔ] at hlo
     rw [div_lt_div_iff₀ hΔ (by norm_num : (0 : ℝ) < 16)] at hhi
+    have h1' : 0 < 35 * (α₁ - α₂) - 16 * (α₂ - α₃) := by linarith
+    have h2' : 0 < 218 * (α₂ - α₃) - 115 * (α₁ - α₂) := by linarith
     constructor <;> positivity
 
 private lemma spectral_action_em_running :
