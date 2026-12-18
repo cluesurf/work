@@ -785,7 +785,7 @@ The two rational Hurwitz norm-5 rotations `R_z, R_x ∈ SO(3, ℚ) ⊂ SO(3, ℝ
 2. Exact infinite order via `ZMod 5` arithmetic: `(3 + 4i)^n ≠ 5^n`, `R_z^n ≠ 1`, and `R_x^n ≠ 1`
    for every `n ≥ 1`;
 3. Non-commutativity `[R_z, R_x] ≠ 0`;
-4. 1D Kronecker density of `⟨R_z⟩` in `SO(2)_z` and `⟨R_x⟩` in `SO(2)_x`;
+4. 1D Kronecker density of `⟨R_z⟩` in `SO(2)_z` (with `⟨R_x⟩` proved symmetrically in private helpers);
 5. Full topological density of the discrete 2-generator subgroup `Subgroup.closure {R_z, R_x}` in the
    entire continuous Lie group `SO(3, ℝ)` under the Frobenius norm. -/
 theorem thm_hurwitz_s5_infinite_order_so3_rotation_and_non_commutativity :
@@ -1508,9 +1508,9 @@ private lemma lorentzBoostVel31_mul {v₁ v₂ : ℝ} (hv₁ : |v₁| < 1) (hv�
 1. General Minkowski Householder reflection theorem: every spacelike vector `v` (`⟨v, v⟩_η > 0`)
    yields `T_v ∈ O⁺(4, 1)` with `T_vᵀ η_{4,1} T_v = η_{4,1}`, `T_v² = 1`, `det T_v = -1`,
    `T_v 0 0 > 0`, and future hyperboloid preservation `T_v(ℍ⁴) ⊆ ℍ⁴`;
-2. The five `{3, 4, 3, 4}` Coxeter reflection generators live in `O⁺(4, 1)` with entries in
-   `ℤ[1/2, √2]` (and `R_4` strictly in `ℤ[√2]`) and obey the exact `[3, 4, 3, 4]` Coxeter
-   presentation `(R_0 R_1)^3 = (R_1 R_2)^4 = (R_2 R_3)^3 = (R_3 R_4)^4 = 1` plus all six
+2. The five `{3, 4, 3, 4}` Coxeter reflection generators live in `O⁺(4, 1)` (with entries in
+   `ℤ[1/2, √2]`) and obey the exact `[3, 4, 3, 4]` Coxeter defining relations
+   `(R_0 R_1)^3 = (R_1 R_2)^4 = (R_2 R_3)^3 = (R_3 R_4)^4 = 1` plus all six
    non-adjacent commutations;
 3. The explicit Coxeter word `coxeterUnitBoost = P_1 R_4 ∈ ⟨R_0, R_1, R_2, R_3, R_4⟩` equals the
    pure proper orthochronous `ℤ[√2]` Lorentz boost `lorentzBoost41 (2 log(1 + √2))` (`cosh = 3`,
@@ -2445,6 +2445,10 @@ private lemma witnessMajorana_props (g : ℕ) :
     have hj := hstep_up j.val j.isLt
     exact Relation.ReflTransGen.trans (hsym _ _ hi) hj
 
+/-- Chirality sign `γ_5` on the electroweak multiplet index (`w ∈ {0, 1}` right-handed `+1`,
+    `w ∈ {2, 3}` left-handed `-1`). -/
+def smChiralitySign (w : Fin 4) : ℂ := if w.val < 2 then 1 else -1
+
 /-- **Headline Theorem 3 (Unrestricted `g`-Generation Connes Order-One Rigidity & Hypercharge Lock):**
 For ANY number of generations `g ≥ 1` (with ZERO generation-replication assumption):
 1. For any real `*-subalgebra` `𝒜 : StarSubalgebra ℝ (Matrix (Fin g) (Fin g) ℂ)` and any Majorana
@@ -2460,10 +2464,10 @@ For ANY number of generations `g ≥ 1` (with ZERO generation-replication assump
    non-replicated `a : Fin g → PatiSalamElem` and nonvanishing `m : Fin g → ℂ`,
    `[[D_Maj(m), π(a)], π(a)°] = 0` holds iff `∀ α, IsStandardModelElem (a α)` (reducing
    `A_PS(g) → A_SM(g)`);
-5. Unimodularity hypercharge lock: for every `g ≥ 1` and `(i θ, X_L, i φ I_3 + X_3) ∈ u(A_SM)`,
-   `Tr_{H_F(g)}(π(a)) = 0 ↔ φ = -θ / 3`, uniquely locking all particle hypercharges
-   `(0, -2, -1, +4/3, -2/3, +1/3)` with exact chiral anomaly cancellation `∑ γ_5 Y = 0` and
-   `∑ γ_5 Y³ = 0`. -/
+5. Generation-uniform unimodularity hypercharge lock: for every `g ≥ 1` and generation-uniform
+   `fun _ => smLieElem θ φ xL x3 ∈ u(A_SM)`, `Tr_{H_F(g)}(π(a)) = 0 ↔ φ = -θ / 3`, locking all
+   eight multiplet hypercharges (`ν_R: 0`, `e_R: -2`, `ν_L, e_L: -1`, `u_R: +4/3`, `d_R: -2/3`,
+   `u_L, d_L: +1/3`) with exact chiral anomaly cancellation `∑ γ_5 Y = 0` and `∑ γ_5 Y³ = 0`. -/
 theorem thm_connes_order_one_unrestricted_commutant_rigidity (g : ℕ) (hg : 1 ≤ g) :
     (∀ (𝒜 : StarSubalgebra ℝ (Matrix (Fin g) (Fin g) ℂ)) (M : Matrix (Fin g) (Fin g) ℂ),
       (∀ A B : Matrix (Fin g) (Fin g) ℂ, A ∈ 𝒜 → B ∈ 𝒜 →
@@ -2488,9 +2492,13 @@ theorem thm_connes_order_one_unrestricted_commutant_rigidity (g : ℕ) (hg : 1 �
       smHyperchargeDiag θ α 0 0 = 0 ∧
       smHyperchargeDiag θ α 1 0 = -2 * (θ : ℂ) * Complex.I ∧
       smHyperchargeDiag θ α 2 0 = -((θ : ℂ) * Complex.I) ∧
+      smHyperchargeDiag θ α 3 0 = -((θ : ℂ) * Complex.I) ∧
       (∀ c : Fin 3, smHyperchargeDiag θ α 0 c.succ = (4 / 3 : ℂ) * (θ : ℂ) * Complex.I) ∧
       (∀ c : Fin 3, smHyperchargeDiag θ α 1 c.succ = -(2 / 3 : ℂ) * (θ : ℂ) * Complex.I) ∧
-      (∀ c : Fin 3, smHyperchargeDiag θ α 2 c.succ = (1 / 3 : ℂ) * (θ : ℂ) * Complex.I)) := by
+      (∀ c : Fin 3, smHyperchargeDiag θ α 2 c.succ = (1 / 3 : ℂ) * (θ : ℂ) * Complex.I) ∧
+      (∀ c : Fin 3, smHyperchargeDiag θ α 3 c.succ = (1 / 3 : ℂ) * (θ : ℂ) * Complex.I) ∧
+      (∑ w : Fin 4, ∑ c : Fin 4, smChiralitySign w * smHyperchargeDiag θ α w c = 0) ∧
+      (∑ w : Fin 4, ∑ c : Fin 4, smChiralitySign w * (smHyperchargeDiag θ α w c) ^ 3 = 0)) := by
   refine ⟨?_, ?_, fun m hm a => piPSGen_orderOne_iff_SM m hm a, ?_, ?_⟩
   · intro 𝒜 M hord
     have hcomm := majorana_unrestricted_commutant 𝒜 M hord
@@ -2521,8 +2529,28 @@ theorem thm_connes_order_one_unrestricted_commutant_rigidity (g : ℕ) (hg : 1 �
       push_cast
       ring
   · intro θ α
-    obtain ⟨h0, h1, h2, _, h4, h5, h6, _⟩ := smHyperchargeDiag_values θ α
-    exact ⟨h0, h1, h2, h4, h5, h6⟩
+    obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7⟩ := smHyperchargeDiag_values θ α
+    have h40 : smHyperchargeDiag θ α 0 1 = (4 / 3 : ℂ) * (θ : ℂ) * Complex.I := h4 0
+    have h41 : smHyperchargeDiag θ α 0 2 = (4 / 3 : ℂ) * (θ : ℂ) * Complex.I := h4 1
+    have h42 : smHyperchargeDiag θ α 0 3 = (4 / 3 : ℂ) * (θ : ℂ) * Complex.I := h4 2
+    have h50 : smHyperchargeDiag θ α 1 1 = -(2 / 3 : ℂ) * (θ : ℂ) * Complex.I := h5 0
+    have h51 : smHyperchargeDiag θ α 1 2 = -(2 / 3 : ℂ) * (θ : ℂ) * Complex.I := h5 1
+    have h52 : smHyperchargeDiag θ α 1 3 = -(2 / 3 : ℂ) * (θ : ℂ) * Complex.I := h5 2
+    have h60 : smHyperchargeDiag θ α 2 1 = (1 / 3 : ℂ) * (θ : ℂ) * Complex.I := h6 0
+    have h61 : smHyperchargeDiag θ α 2 2 = (1 / 3 : ℂ) * (θ : ℂ) * Complex.I := h6 1
+    have h62 : smHyperchargeDiag θ α 2 3 = (1 / 3 : ℂ) * (θ : ℂ) * Complex.I := h6 2
+    have h70 : smHyperchargeDiag θ α 3 1 = (1 / 3 : ℂ) * (θ : ℂ) * Complex.I := h7 0
+    have h71 : smHyperchargeDiag θ α 3 2 = (1 / 3 : ℂ) * (θ : ℂ) * Complex.I := h7 1
+    have h72 : smHyperchargeDiag θ α 3 3 = (1 / 3 : ℂ) * (θ : ℂ) * Complex.I := h7 2
+    refine ⟨h0, h1, h2, h3, h4, h5, h6, h7, ?_, ?_⟩
+    · simp only [Fin.sum_univ_four, smChiralitySign, Fin.val_zero, Fin.val_one, Fin.val_two,
+        h0, h1, h2, h3, h40, h41, h42, h50, h51, h52, h60, h61, h62, h70, h71, h72]
+      norm_num
+      ring
+    · simp only [Fin.sum_univ_four, smChiralitySign, Fin.val_zero, Fin.val_one, Fin.val_two,
+        h0, h1, h2, h3, h40, h41, h42, h50, h51, h52, h60, h61, h62, h70, h71, h72]
+      norm_num
+      ring
 
 /-! ## Section 4: Conductor `72` Exact Unification (`ζ_9`, `i`, `√2`) and Conductor `360` Necessity (`√5`) -/
 
@@ -2843,7 +2871,7 @@ private lemma zmod19_ringZ9_obstruction {z : ℂ} {d : ℤ}
    neither `Complex.I` nor `Real.sqrt 2` belongs to `ℤ[ζ_9][1/6]`;
 4. Constructive `ZMod 73` obstruction (`73 ≡ 1 (mod 72)`, `Φ_{72}(5) = 0`, `5^{36} = -1`):
    `(Real.sqrt 5 : ℂ) ∉ ℤ[ζ_{72}][1/6]`, while `1 + 2(ζ_{360}^{72} + ζ_{360}^{288}) = √5 ∈ ℤ[ζ_{360}]`,
-   establishing mathematical necessity of enlarging conductor `72` to `lcm(72, 5) = 360`. -/
+   showing conductor `72` cannot contain `√5` whereas `lcm(72, 5) = 360` does. -/
 theorem thm_cyclotomic_m72_exact_unification_and_m360_necessity :
     Nat.totient 72 = 24 ∧
     Nat.totient 360 = 96 ∧

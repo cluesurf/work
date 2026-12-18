@@ -37,13 +37,16 @@ Proves four foundational operator-algebraic theorems from first principles:
    KMS strip), exact KMS boundary identity at `z = t - i`, and exact KMS state uniqueness.
 3. `thm_kraus_cptp_petz_recovery_channel_and_sufficiency`: explicit Petz transpose recovery channel
    `petzChannel`, Kraus TP, complete positivity under arbitrary finite ancilla amplification, exact
-   reference recovery, Petz inner-product duality, exact fixed-point sufficiency, and intertwining.
+   reference recovery, Petz inner-product duality, exact algebraic fixed-point characterization,
+   and Radon-Nikodym intertwining.
 4. `thm_cstar_algebra_tsirelson_bound`: over any unital `C*`-ring, Landau's identity, exact
    sum-of-squares certificate for `8 - S^2`, `‖S‖ ≤ 2√2`, and classical commutative bound `‖S‖ ≤ 2`.
 
 Does not prove:
 Infinite-dimensional unbounded Stone generators, Type III Tomita-Takesaki / infinite-volume KMS
-phase transitions, approximate rotated Petz inequalities, or concrete state Tsirelson tightness.
+phase transitions, Petz's relative-entropy equality sufficiency theorem
+(`D(ρ ‖ σ) = D(Φ(ρ) ‖ Φ(σ)) ↔ ℛ(Φ(ρ)) = ρ`), approximate rotated Petz inequalities, or concrete
+state Tsirelson tightness.
 -/
 
 set_option autoImplicit false
@@ -1125,7 +1128,7 @@ reference state `σ` (`σ.PosDef`, `(Φ σ).PosDef`), the explicit Petz transpos
 3. an exact recovery channel on the reference state `ℛ(Φ(σ)) = σ`;
 4. the exact adjoint of `Φ` with respect to the strictly positive definite Petz inner product
    `petzInner`: `⟨Y, Φ(X)⟩_{Φ(σ)⁻¹} = ⟨ℛ(Y), X⟩_{σ⁻¹}`;
-5. characterized on fixed points `ℛ(Φ(ρ)) = ρ` by the exact quantum Bayes / modular sufficiency
+5. characterized on fixed points `ℛ(Φ(ρ)) = ρ` by the exact algebraic congruence fixed-point
    identity `Φ†(Φ(σ)^{-1/2} Φ(ρ) Φ(σ)^{-1/2}) = σ^{-1/2} ρ σ^{-1/2}`, in both `ρ`-form and
    `X = σ^{-1/2} ρ σ^{-1/2}`-form, and implied unconditionally by Radon-Nikodym intertwining
    `K_a (σ^{-1/2} ρ σ^{-1/2}) = (Φ(σ)^{-1/2} Φ(ρ) Φ(σ)^{-1/2}) K_a`. -/

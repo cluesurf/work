@@ -1974,7 +1974,8 @@ private lemma matrix_mourre_local_witness :
         eigenvectors with `P_I *ᵥ ψ = ψ`;
     (5) Global strict Mourre estimates (`P_I = 1`) are impossible on any nonempty finite-dimensional
         space (confirming strict global continuous-band transport requires infinite dimension),
-        while local spectral-subspace Mourre estimates are non-vacuous already in `2 × 2` matrices. -/
+        while a non-commuting local orthogonal-projection Mourre witness exists already in `2 × 2`
+        matrices. -/
 theorem thm_positive_commutator_mourre_virial_exclusion
     {ℋ : Type*} [NormedAddCommGroup ℋ] [InnerProductSpace ℂ ℋ]
     {d : Type*} [Fintype d] [DecidableEq d] :
