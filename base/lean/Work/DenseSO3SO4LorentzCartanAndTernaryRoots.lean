@@ -242,7 +242,8 @@ private theorem cyclicPerm3_conj_pow (A : Matrix (Fin 3) (Fin 3) ℝ) (n : ℕ) 
     calc
       cyclicPerm3 * (A ^ k * A) * cyclicPerm3ᵀ
           = cyclicPerm3 * A ^ k * (cyclicPerm3ᵀ * cyclicPerm3) * A * cyclicPerm3ᵀ := by
-        rw [cyclicPerm3_transpose_mul, Matrix.mul_one, Matrix.mul_assoc]
+        rw [cyclicPerm3_transpose_mul, Matrix.mul_one]
+        simp [Matrix.mul_assoc]
       _ = (cyclicPerm3 * A ^ k * cyclicPerm3ᵀ) * (cyclicPerm3 * A * cyclicPerm3ᵀ) := by
         simp [Matrix.mul_assoc]
 
@@ -250,7 +251,7 @@ private theorem frobenius_norm_cyclicPerm3_conj (A : Matrix (Fin 3) (Fin 3) ℝ)
     ‖cyclicPerm3 * A * cyclicPerm3ᵀ‖ = ‖A‖ := by
   rw [Matrix.frobenius_norm_def, Matrix.frobenius_norm_def]
   congr 1
-  simp [cyclicPerm3, Matrix.mul_apply, Fin.sum_univ_three]
+  simp [cyclicPerm3, Matrix.mul_apply, Matrix.vecMul, dotProduct, Fin.sum_univ_three]
   ring
 
 private theorem rotZMat_transpose_mul (θ : ℝ) : (rotZMat θ)ᵀ * rotZMat θ = 1 := by
@@ -581,7 +582,10 @@ theorem thm_hurwitz_s5_full_so3_euler_density :
     refine ⟨hzRat ^ n₁ * hxRat ^ n₂ * hzRat ^ n₃, ?_⟩
     let f : ℚ →+* ℝ := Rat.castHom ℝ
     have hmap_mul : ∀ A B : Matrix (Fin 3) (Fin 3) ℚ,
-        (A * B).map f = A.map f * B.map f := fun A B => Matrix.map_mul A B f
+        (A * B).map f = A.map f * B.map f := by
+      intro A B
+      ext i j
+      simp [Matrix.mul_apply, Fin.sum_univ_three, f]
     have hmap_pow : ∀ (A : Matrix (Fin 3) (Fin 3) ℚ) (n : ℕ),
         (A ^ n).map f = (A.map f) ^ n := by
       intro A n
@@ -597,7 +601,11 @@ theorem thm_hurwitz_s5_full_so3_euler_density :
     have hrx : hurwitzRxRat.map f = hurwitzRxMat := hurwitzRxMat_eq_map_rat.symm
     rw [hrz, hrx]
   refine ⟨hmem, hrat, hdist, fun i j => ?_⟩
-  exact lt_of_le_of_lt (frobenius_entry_abs_le _ i j) hdist
+  have hent := frobenius_entry_abs_le
+    (((hurwitzRz ^ n₁ * hurwitzRx ^ n₂ * hurwitzRz ^ n₃ :
+        Matrix.specialOrthogonalGroup (Fin 3) ℝ) : Matrix (Fin 3) (Fin 3) ℝ) -
+      (R : Matrix (Fin 3) (Fin 3) ℝ)) i j
+  exact lt_of_le_of_lt hent hdist
 
 /-! ## Section 2: Quaternion Double Cover `S³ × S³ → SO(4, ℝ)` and Rational Hurwitz Density -/
 
@@ -719,7 +727,7 @@ private theorem quatLeftMat_det (p : Quaternion ℝ) :
     (quatLeftMat p).det = (Quaternion.normSq p) ^ 2 := by
   rw [Matrix.det_succ_row_zero, Fin.sum_univ_four]
   simp only [Matrix.det_fin_three, Matrix.submatrix_apply, Fin.succ_zero_eq_one,
-    Fin.succ_one_eq_two, Fin.succAbove, Fin.castSucc_lt_succ_iff]
+    Fin.succ_one_eq_two, Fin.succAbove]
   simp [quatLeftMat, Quaternion.normSq_def']
   ring
 
@@ -727,7 +735,7 @@ private theorem quatRightConjMat_det (q : Quaternion ℝ) :
     (quatRightConjMat q).det = (Quaternion.normSq q) ^ 2 := by
   rw [Matrix.det_succ_row_zero, Fin.sum_univ_four]
   simp only [Matrix.det_fin_three, Matrix.submatrix_apply, Fin.succ_zero_eq_one,
-    Fin.succ_one_eq_two, Fin.succAbove, Fin.castSucc_lt_succ_iff]
+    Fin.succ_one_eq_two, Fin.succAbove]
   simp [quatRightConjMat, Quaternion.normSq_def']
   ring
 
@@ -760,11 +768,11 @@ private theorem quatToSO4_eq_one_iff {p q : Quaternion ℝ}
       have hv : (quatToSO4 p q).mulVec (quatToVec x) = quatToVec x := by
         rw [h1, Matrix.one_mulVec]
       rw [quatToSO4_mulVec] at hv
-      have h0 := congrFun hv 0
-      have h1' := congrFun hv 1
-      have h2 := congrFun hv 2
-      have h3 := congrFun hv 3
-      ext <;> simpa [quatToVec] using ‹_›
+      have h0 : (p * x * star q).re = x.re := by simpa [quatToVec] using congrFun hv 0
+      have h1' : (p * x * star q).imI = x.imI := by simpa [quatToVec] using congrFun hv 1
+      have h2 : (p * x * star q).imJ = x.imJ := by simpa [quatToVec] using congrFun hv 2
+      have h3 : (p * x * star q).imK = x.imK := by simpa [quatToVec] using congrFun hv 3
+      exact QuaternionAlgebra.ext h0 h1' h2 h3
     have hpq1 : p * star q = 1 := by simpa using hact 1
     have hstarq : star q * q = 1 := by
       rw [Quaternion.star_mul_self, hq]
@@ -787,7 +795,7 @@ private theorem quatToSO4_eq_one_iff {p q : Quaternion ℝ}
     have hiJ : (p * ⟨0, 1, 0, 0⟩).imJ = (⟨0, 1, 0, 0⟩ * p).imJ := congrArg QuaternionAlgebra.imJ hi
     have hiK : (p * ⟨0, 1, 0, 0⟩).imK = (⟨0, 1, 0, 0⟩ * p).imK := congrArg QuaternionAlgebra.imK hi
     have hjK : (p * ⟨0, 0, 1, 0⟩).imK = (⟨0, 0, 1, 0⟩ * p).imK := congrArg QuaternionAlgebra.imK hj
-    simp only [QuaternionAlgebra.mul_imJ, QuaternionAlgebra.mul_imK] at hiJ hiK hjK
+    simp at hiJ hiK hjK
     have hpK : p.imK = 0 := by linarith
     have hpJ : p.imJ = 0 := by linarith
     have hpI : p.imI = 0 := by linarith
@@ -809,11 +817,10 @@ private theorem quatToSO4_eq_one_iff {p q : Quaternion ℝ}
 
 /-- Embed a `3 × 3` spatial matrix into the lower-right `3 × 3` block of a `4 × 4` matrix. -/
 def embedSO3Mat (R : Matrix (Fin 3) (Fin 3) ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
-  Matrix.of fun i j =>
-    Fin.cases
-      (Fin.cases 1 (fun _ => 0) j)
-      (fun i' => Fin.cases 0 (fun j' => R i' j') j)
-      i
+  !![1, 0,     0,     0;
+     0, R 0 0, R 0 1, R 0 2;
+     0, R 1 0, R 1 1, R 1 2;
+     0, R 2 0, R 2 1, R 2 2]
 
 private theorem embedSO3Mat_one : embedSO3Mat 1 = 1 := by
   ext i j
@@ -834,7 +841,7 @@ private theorem embedSO3Mat_det (A : Matrix (Fin 3) (Fin 3) ℝ) :
     (embedSO3Mat A).det = A.det := by
   rw [Matrix.det_succ_row_zero, Fin.sum_univ_four]
   simp only [Matrix.det_fin_three, Matrix.submatrix_apply, Fin.succ_zero_eq_one,
-    Fin.succ_one_eq_two, Fin.succAbove, Fin.castSucc_lt_succ_iff]
+    Fin.succ_one_eq_two, Fin.succAbove]
   simp [embedSO3Mat]
 
 private theorem quatExpI_normSq (α : ℝ) : Quaternion.normSq (quatExpI α) = 1 := by
@@ -946,6 +953,7 @@ private theorem quatToSO4_surjective (R : Matrix.specialOrthogonalGroup (Fin 4) 
       rw [hM_eq, embedSO3Mat_det] at hdet
       exact hdet
   obtain ⟨φ, θ, ψ, hB_euler⟩ := euler_zxz_factorization ⟨B, hB_mem⟩
+  change B = rotZMat φ * rotXMat θ * rotZMat ψ at hB_euler
   let v : Quaternion ℝ := quatExpK (φ / 2) * quatExpI (θ / 2) * quatExpK (ψ / 2)
   have hv_norm : Quaternion.normSq v = 1 := by
     simp only [v, map_mul, quatExpK_normSq, quatExpI_normSq, mul_one]
@@ -1022,17 +1030,17 @@ private theorem quat_s3_euler_iji (p : Quaternion ℝ) (hp : Quaternion.normSq p
       Real.cos ((u + v) / 2) * Real.sin ((u - v) / 2) = Real.sin v := by
     rw [← Real.sin_sub, hsub]
   ext
-  · simp only [quatExpI, quatExpJ, QuaternionAlgebra.mul_re, QuaternionAlgebra.mul_imI,
-      QuaternionAlgebra.mul_imJ, QuaternionAlgebra.mul_imK]
+  · simp only [quatExpI, quatExpJ, QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
+      QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul]
     linear_combination -hru_c + Real.cos u * (r1 - Real.cos β) - Real.cos β * hcu
-  · simp only [quatExpI, quatExpJ, QuaternionAlgebra.mul_re, QuaternionAlgebra.mul_imI,
-      QuaternionAlgebra.mul_imJ, QuaternionAlgebra.mul_imK]
+  · simp only [quatExpI, quatExpJ, QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
+      QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul]
     linear_combination -hru_s + Real.sin u * (r1 - Real.cos β) - Real.cos β * hsu
-  · simp only [quatExpI, quatExpJ, QuaternionAlgebra.mul_re, QuaternionAlgebra.mul_imI,
-      QuaternionAlgebra.mul_imJ, QuaternionAlgebra.mul_imK]
+  · simp only [quatExpI, quatExpJ, QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
+      QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul]
     linear_combination -hrv_c + Real.cos v * (r2 - Real.sin β) - Real.sin β * hcv
-  · simp only [quatExpI, quatExpJ, QuaternionAlgebra.mul_re, QuaternionAlgebra.mul_imI,
-      QuaternionAlgebra.mul_imJ, QuaternionAlgebra.mul_imK]
+  · simp only [quatExpI, quatExpJ, QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
+      QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul]
     linear_combination -hrv_s + Real.sin v * (r2 - Real.sin β) - Real.sin β * hsv
 
 private theorem hurwitzQi_normSq : Quaternion.normSq hurwitzQi = 1 := by
@@ -1047,19 +1055,19 @@ private theorem hurwitzQj_normSq : Quaternion.normSq hurwitzQj = 1 := by
 
 /-- Left rational Hurwitz `i`-generator `L_{q_i} ∈ SO(4, ℝ)`. -/
 def hurwitzSO4Li : Matrix.specialOrthogonalGroup (Fin 4) ℝ :=
-  ⟨quatLeftMat hurwitzQi, quatLeftMat_mem_SO4 hurwitzQi_normSq⟩
+  ⟨quatLeftMat hurwitzQi, by exact quatLeftMat_mem_SO4 hurwitzQi_normSq⟩
 
 /-- Left rational Hurwitz `j`-generator `L_{q_j} ∈ SO(4, ℝ)`. -/
 def hurwitzSO4Lj : Matrix.specialOrthogonalGroup (Fin 4) ℝ :=
-  ⟨quatLeftMat hurwitzQj, quatLeftMat_mem_SO4 hurwitzQj_normSq⟩
+  ⟨quatLeftMat hurwitzQj, by exact quatLeftMat_mem_SO4 hurwitzQj_normSq⟩
 
 /-- Right rational Hurwitz `i`-generator `R_{q_i} ∈ SO(4, ℝ)`. -/
 def hurwitzSO4Ri : Matrix.specialOrthogonalGroup (Fin 4) ℝ :=
-  ⟨quatRightConjMat hurwitzQi, quatRightConjMat_mem_SO4 hurwitzQi_normSq⟩
+  ⟨quatRightConjMat hurwitzQi, by exact quatRightConjMat_mem_SO4 hurwitzQi_normSq⟩
 
 /-- Right rational Hurwitz `j`-generator `R_{q_j} ∈ SO(4, ℝ)`. -/
 def hurwitzSO4Rj : Matrix.specialOrthogonalGroup (Fin 4) ℝ :=
-  ⟨quatRightConjMat hurwitzQj, quatRightConjMat_mem_SO4 hurwitzQj_normSq⟩
+  ⟨quatRightConjMat hurwitzQj, by exact quatRightConjMat_mem_SO4 hurwitzQj_normSq⟩
 
 private theorem hurwitzQi_eq_expI : hurwitzQi = quatExpI theta5 := by
   have hc : Real.cos theta5 = 3 / 5 := Real.cos_arccos (by norm_num) (by norm_num)
@@ -1472,7 +1480,7 @@ private theorem hurwitzSO4_gens_rational :
         simp [Matrix.mul_apply, Fin.sum_univ_four] <;> norm_num
     · rw [Matrix.det_succ_row_zero, Fin.sum_univ_four]
       simp only [Matrix.det_fin_three, Matrix.submatrix_apply, Fin.succ_zero_eq_one,
-        Fin.succ_one_eq_two, Fin.succAbove, Fin.castSucc_lt_succ_iff]
+        Fin.succ_one_eq_two, Fin.succAbove]
       norm_num
     · ext i j; fin_cases i <;> fin_cases j <;> simp [hurwitzSO4Li, quatLeftMat, hurwitzQi]
   · refine mkRat
@@ -1484,7 +1492,7 @@ private theorem hurwitzSO4_gens_rational :
         simp [Matrix.mul_apply, Fin.sum_univ_four] <;> norm_num
     · rw [Matrix.det_succ_row_zero, Fin.sum_univ_four]
       simp only [Matrix.det_fin_three, Matrix.submatrix_apply, Fin.succ_zero_eq_one,
-        Fin.succ_one_eq_two, Fin.succAbove, Fin.castSucc_lt_succ_iff]
+        Fin.succ_one_eq_two, Fin.succAbove]
       norm_num
     · ext i j; fin_cases i <;> fin_cases j <;> simp [hurwitzSO4Lj, quatLeftMat, hurwitzQj]
   · refine mkRat
@@ -1496,7 +1504,7 @@ private theorem hurwitzSO4_gens_rational :
         simp [Matrix.mul_apply, Fin.sum_univ_four] <;> norm_num
     · rw [Matrix.det_succ_row_zero, Fin.sum_univ_four]
       simp only [Matrix.det_fin_three, Matrix.submatrix_apply, Fin.succ_zero_eq_one,
-        Fin.succ_one_eq_two, Fin.succAbove, Fin.castSucc_lt_succ_iff]
+        Fin.succ_one_eq_two, Fin.succAbove]
       norm_num
     · ext i j; fin_cases i <;> fin_cases j <;> simp [hurwitzSO4Ri, quatRightConjMat, hurwitzQi]
   · refine mkRat
@@ -1508,7 +1516,7 @@ private theorem hurwitzSO4_gens_rational :
         simp [Matrix.mul_apply, Fin.sum_univ_four] <;> norm_num
     · rw [Matrix.det_succ_row_zero, Fin.sum_univ_four]
       simp only [Matrix.det_fin_three, Matrix.submatrix_apply, Fin.succ_zero_eq_one,
-        Fin.succ_one_eq_two, Fin.succAbove, Fin.castSucc_lt_succ_iff]
+        Fin.succ_one_eq_two, Fin.succAbove]
       norm_num
     · ext i j; fin_cases i <;> fin_cases j <;> simp [hurwitzSO4Rj, quatRightConjMat, hurwitzQj]
 
@@ -1628,7 +1636,11 @@ theorem thm_hurwitz_quaternion_double_cover_so4_density :
       _ < 2 * (ε / 4) + 2 * (ε / 4) := by linarith
       _ = ε := by ring
   refine ⟨hmem, hdist, fun i j => ?_⟩
-  exact lt_of_le_of_lt (frobenius_entry_abs_le _ i j) hdist
+  have hent := frobenius_entry_abs_le
+    (((hurwitzSO4Li ^ a₁ * hurwitzSO4Lj ^ a₂ * hurwitzSO4Li ^ a₃ *
+        hurwitzSO4Ri ^ b₁ * hurwitzSO4Rj ^ b₂ * hurwitzSO4Ri ^ b₃ :
+        Matrix.specialOrthogonalGroup (Fin 4) ℝ) : Matrix (Fin 4) (Fin 4) ℝ) - R.1) i j
+  exact lt_of_le_of_lt hent hdist
 
 /-! ## Section 3: Cartan `K A K` Decomposition and Full `SO⁺(3, 1)` Algebraic Density -/
 
@@ -1651,7 +1663,7 @@ private theorem eta31_transpose : eta31ᵀ = eta31 := by
 private theorem eta31_det : eta31.det = -1 := by
   rw [Matrix.det_succ_row_zero, Fin.sum_univ_four]
   simp only [Matrix.det_fin_three, Matrix.submatrix_apply, Fin.succ_zero_eq_one,
-    Fin.succ_one_eq_two, Fin.succAbove, Fin.castSucc_lt_succ_iff]
+    Fin.succ_one_eq_two, Fin.succAbove]
   simp [eta31]
 
 private theorem lorentz31_right_inv {M : Matrix (Fin 4) (Fin 4) ℝ}
@@ -1722,7 +1734,7 @@ instance : Group ProperOrthochronousLorentz31 where
          _ = B.valᵀ * eta31 * B.val := by rw [A.isLorentz]
          _ = eta31 := B.isLorentz,
      by rw [Matrix.det_mul, A.det_eq_one, B.det_eq_one, mul_one],
-     lorentz31_mul_orthochronous A.isLorentz A.orthochronous B.isLorentz B.orthochronous⟩
+     by exact lorentz31_mul_orthochronous A.isLorentz A.orthochronous B.isLorentz B.orthochronous⟩
   inv A :=
     ⟨eta31 * A.valᵀ * eta31,
      by
@@ -1784,19 +1796,24 @@ private theorem lorentz31_pow_val (A : ProperOrthochronousLorentz31) (n : ℕ) :
   | zero => rfl
   | succ k ih => rw [pow_succ, pow_succ, lorentz31_mul_val, ih]
 
+private theorem embedSO3Mat_comm_eta31 (A : Matrix (Fin 3) (Fin 3) ℝ) :
+    embedSO3Mat A * eta31 = eta31 * embedSO3Mat A := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [embedSO3Mat, eta31, Matrix.mul_apply, Fin.sum_univ_four]
+
 private theorem embedSO3_lorentz31_props (R : Matrix.specialOrthogonalGroup (Fin 3) ℝ) :
     (embedSO3Mat R.1)ᵀ * eta31 * embedSO3Mat R.1 = eta31 ∧
     (embedSO3Mat R.1).det = 1 ∧
     1 ≤ embedSO3Mat R.1 0 0 := by
   have hR_orth : R.1ᵀ * R.1 = 1 := (Matrix.mem_orthogonalGroup_iff' (Fin 3) ℝ).mp R.prop.1
   refine ⟨?_, ?_, ?_⟩
-  · ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [embedSO3Mat, eta31, Matrix.mul_apply, Fin.sum_univ_four]
-    all_goals
-      have hij := congrFun (congrFun hR_orth _) _
-      simp [Matrix.mul_apply, Fin.sum_univ_three] at hij
-      linarith
+  · calc
+      (embedSO3Mat R.1)ᵀ * eta31 * embedSO3Mat R.1
+          = (embedSO3Mat R.1ᵀ * eta31) * embedSO3Mat R.1 := by rw [embedSO3Mat_transpose]
+      _ = (eta31 * embedSO3Mat R.1ᵀ) * embedSO3Mat R.1 := by rw [embedSO3Mat_comm_eta31]
+      _ = eta31 * embedSO3Mat (R.1ᵀ * R.1) := by rw [Matrix.mul_assoc, embedSO3Mat_mul]
+      _ = eta31 := by rw [hR_orth, embedSO3Mat_one, Matrix.mul_one]
   · rw [embedSO3Mat_det]
     exact R.prop.2
   · simp [embedSO3Mat]
@@ -1805,9 +1822,9 @@ private theorem embedSO3_lorentz31_props (R : Matrix.specialOrthogonalGroup (Fin
 def embedSO3Lorentz (R : Matrix.specialOrthogonalGroup (Fin 3) ℝ) :
     ProperOrthochronousLorentz31 :=
   ⟨embedSO3Mat R.1,
-   (embedSO3_lorentz31_props R).1,
-   (embedSO3_lorentz31_props R).2.1,
-   (embedSO3_lorentz31_props R).2.2⟩
+   by exact (embedSO3_lorentz31_props R).1,
+   by exact (embedSO3_lorentz31_props R).2.1,
+   by exact (embedSO3_lorentz31_props R).2.2⟩
 
 private theorem lorentzBoost31_zero : lorentzBoost31 0 = 1 := by
   ext i j
@@ -1835,17 +1852,18 @@ private theorem lorentzBoost31_props (η : ℝ) :
     · nlinarith
   · rw [Matrix.det_succ_row_zero, Fin.sum_univ_four]
     simp only [Matrix.det_fin_three, Matrix.submatrix_apply, Fin.succ_zero_eq_one,
-      Fin.succ_one_eq_two, Fin.succAbove, Fin.castSucc_lt_succ_iff]
+      Fin.succ_one_eq_two, Fin.succAbove]
     simp [lorentzBoost31]
     linarith
-  · simp [lorentzBoost31, Real.one_le_cosh]
+  · simp only [lorentzBoost31, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero]
+    nlinarith [Real.cosh_pos η, sq_nonneg (Real.sinh η)]
 
 /-- Pure `x₁`-axis Lorentz boost `B_x(η) ∈ SO⁺(3, 1)` of rapidity `η`. -/
 def lorentzBoost31Elem (η : ℝ) : ProperOrthochronousLorentz31 :=
   ⟨lorentzBoost31 η,
-   (lorentzBoost31_props η).1,
-   (lorentzBoost31_props η).2.1,
-   (lorentzBoost31_props η).2.2⟩
+   by exact (lorentzBoost31_props η).1,
+   by exact (lorentzBoost31_props η).2.1,
+   by exact (lorentzBoost31_props η).2.2⟩
 
 private theorem lorentzBoost31Elem_mul (η₁ η₂ : ℝ) :
     lorentzBoost31Elem η₁ * lorentzBoost31Elem η₂ = lorentzBoost31Elem (η₁ + η₂) :=
@@ -1930,8 +1948,7 @@ private theorem cartan_kak_so31 (Λ : ProperOrthochronousLorentz31) :
   have hβ_ex : ∃ β : ℝ,
       Real.cos β * v0 + Real.sin β * ryz = s ∧ -Real.sin β * v0 + Real.cos β * ryz = 0 := by
     by_cases hs0 : s = 0
-    · have h0 : v0 ^ 2 + ryz ^ 2 = 0 := by
-        rw [hryz_sq, ← hs_sq, hs0]; ring
+    · have h0 : v0 ^ 2 + ryz ^ 2 = 0 := by nlinarith
       have hv00 : v0 = 0 := by nlinarith [sq_nonneg v0, sq_nonneg ryz]
       have hryz0 : ryz = 0 := by nlinarith [sq_nonneg v0, sq_nonneg ryz]
       exact ⟨0, by simp [hs0, hv00, hryz0], by simp [hv00, hryz0]⟩
@@ -2774,7 +2791,7 @@ theorem thm_finite_cyclotomic_matrices_dense_in_so31_lorentz :
         _ < ε / 3 + ε / 3 + ε / 3 := by linarith
         _ = ε := by ring
     refine ⟨hmem, hring, hdist, fun i j => ?_⟩
-    exact lt_of_le_of_lt (frobenius_entry_abs_le _ i j) hdist
+    exact lt_of_le_of_lt (frobenius_entry_abs_le (W.val - Λ.val) i j) hdist
 
 end
 
