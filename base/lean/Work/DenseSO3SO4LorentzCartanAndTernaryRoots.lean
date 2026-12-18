@@ -847,17 +847,14 @@ private theorem embedSO3Mat_det (A : Matrix (Fin 3) (Fin 3) ℝ) :
 private theorem quatExpI_normSq (α : ℝ) : Quaternion.normSq (quatExpI α) = 1 := by
   rw [Quaternion.normSq_def']
   simp [quatExpI]
-  linear_combination Real.cos_sq_add_sin_sq α
 
 private theorem quatExpJ_normSq (β : ℝ) : Quaternion.normSq (quatExpJ β) = 1 := by
   rw [Quaternion.normSq_def']
   simp [quatExpJ]
-  linear_combination Real.cos_sq_add_sin_sq β
 
 private theorem quatExpK_normSq (γ : ℝ) : Quaternion.normSq (quatExpK γ) = 1 := by
   rw [Quaternion.normSq_def']
   simp [quatExpK]
-  linear_combination Real.cos_sq_add_sin_sq γ
 
 private theorem quatToSO4_conj_expK (α : ℝ) :
     quatToSO4 (quatExpK (α / 2)) (quatExpK (α / 2)) = embedSO3Mat (rotZMat α) := by
@@ -1032,16 +1029,16 @@ private theorem quat_s3_euler_iji (p : Quaternion ℝ) (hp : Quaternion.normSq p
   ext
   · simp only [quatExpI, quatExpJ, QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
       QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul]
-    linear_combination -hru_c + Real.cos u * (r1 - Real.cos β) - Real.cos β * hcu
+    linear_combination -hru_c - Real.cos u * hcosβ - Real.cos β * hcu
   · simp only [quatExpI, quatExpJ, QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
       QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul]
-    linear_combination -hru_s + Real.sin u * (r1 - Real.cos β) - Real.cos β * hsu
+    linear_combination -hru_s - Real.sin u * hcosβ - Real.cos β * hsu
   · simp only [quatExpI, quatExpJ, QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
       QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul]
-    linear_combination -hrv_c + Real.cos v * (r2 - Real.sin β) - Real.sin β * hcv
+    linear_combination -hrv_c - Real.cos v * hsinβ - Real.sin β * hcv
   · simp only [quatExpI, quatExpJ, QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
       QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul]
-    linear_combination -hrv_s + Real.sin v * (r2 - Real.sin β) - Real.sin β * hsv
+    linear_combination -hrv_s - Real.sin v * hsinβ - Real.sin β * hsv
 
 private theorem hurwitzQi_normSq : Quaternion.normSq hurwitzQi = 1 := by
   rw [Quaternion.normSq_def']
@@ -1899,6 +1896,53 @@ private theorem lorentzBoost31Elem_zpow (η : ℝ) (m : ℤ) :
     push_cast
     ring
 
+private theorem eq_zero_of_sum_three_sq {a b c : ℝ} (h : a ^ 2 + b ^ 2 + c ^ 2 = 0) :
+    a = 0 ∧ b = 0 ∧ c = 0 :=
+  ⟨by nlinarith [sq_nonneg a, sq_nonneg b, sq_nonneg c],
+   by nlinarith [sq_nonneg a, sq_nonneg b, sq_nonneg c],
+   by nlinarith [sq_nonneg a, sq_nonneg b, sq_nonneg c]⟩
+
+private theorem embedSO3Mat_eq_one_imp {M : Matrix (Fin 3) (Fin 3) ℝ}
+    (h : embedSO3Mat M = 1) : M = 1 := by
+  ext i j
+  have hij := congrFun (congrFun h i.succ) j.succ
+  fin_cases i <;> fin_cases j <;> simpa [embedSO3Mat] using hij
+
+private theorem lorentz_fix_e0_is_embedSO3 (G : ProperOrthochronousLorentz31)
+    (h00 : G.val 0 0 = 1) (h10 : G.val 1 0 = 0) (h20 : G.val 2 0 = 0) (h30 : G.val 3 0 = 0) :
+    ∃ R : Matrix.specialOrthogonalGroup (Fin 3) ℝ, G.val = embedSO3Mat R.1 := by
+  have hG_row0 : G.val 0 1 = 0 ∧ G.val 0 2 = 0 ∧ G.val 0 3 = 0 := by
+    have hGR := lorentz31_right_inv G.isLorentz
+    have h0 := congrFun (congrFun hGR 0) 0
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, eta31, Matrix.diagonal_apply,
+      Fin.sum_univ_four] at h0
+    simp [h00] at h0
+    have hsq0 : G.val 0 1 ^ 2 + G.val 0 2 ^ 2 + G.val 0 3 ^ 2 = 0 := by linarith
+    exact eq_zero_of_sum_three_sq hsq0
+  let B : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of fun i j => G.val i.succ j.succ
+  have hG_embed : G.val = embedSO3Mat B := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [embedSO3Mat, B, h00, h10, h20, h30, hG_row0.1, hG_row0.2.1, hG_row0.2.2]
+  have hB_mem : B ∈ Matrix.specialOrthogonalGroup (Fin 3) ℝ := by
+    rw [Matrix.mem_specialOrthogonalGroup_iff, Matrix.mem_orthogonalGroup_iff']
+    constructor
+    · have hL := G.isLorentz
+      rw [hG_embed, embedSO3Mat_transpose, embedSO3Mat_comm_eta31, Matrix.mul_assoc,
+        ← embedSO3Mat_mul] at hL
+      have hB1 : embedSO3Mat (Bᵀ * B) = 1 := by
+        calc
+          embedSO3Mat (Bᵀ * B) = (eta31 * eta31) * embedSO3Mat (Bᵀ * B) := by
+            rw [eta31_sq, Matrix.one_mul]
+          _ = eta31 * (eta31 * embedSO3Mat (Bᵀ * B)) := by rw [Matrix.mul_assoc]
+          _ = eta31 * eta31 := by rw [hL]
+          _ = 1 := eta31_sq
+      exact embedSO3Mat_eq_one_imp hB1
+    · have hdet := G.det_eq_one
+      rw [hG_embed, embedSO3Mat_det] at hdet
+      exact hdet
+  exact ⟨⟨B, hB_mem⟩, hG_embed⟩
+
 private theorem cartan_kak_so31 (Λ : ProperOrthochronousLorentz31) :
     ∃ (R₁ R₂ : Matrix.specialOrthogonalGroup (Fin 3) ℝ) (η : ℝ),
       Λ.val = embedSO3Mat R₁.1 * lorentzBoost31 η * embedSO3Mat R₂.1 := by
@@ -1976,29 +2020,21 @@ private theorem cartan_kak_so31 (Λ : ProperOrthochronousLorentz31) :
       _ = 1 := by rw [rotXMat_mul, add_neg_cancel, rotXMat_zero]
   let G : ProperOrthochronousLorentz31 :=
     lorentzBoost31Elem (-η) * embedSO3Lorentz R₁inv * Λ
-  have hM1_col0 :
-      (embedSO3Mat R₁inv.1 * Λ.val) 0 0 = Real.cosh η ∧
-      (embedSO3Mat R₁inv.1 * Λ.val) 1 0 = Real.sinh η ∧
-      (embedSO3Mat R₁inv.1 * Λ.val) 2 0 = 0 ∧
-      (embedSO3Mat R₁inv.1 * Λ.val) 3 0 = 0 := by
-    have hstep1 :
-        (embedSO3Mat (rotXMat (-α)) * Λ.val) 0 0 = c ∧
-        (embedSO3Mat (rotXMat (-α)) * Λ.val) 1 0 = v0 ∧
-        (embedSO3Mat (rotXMat (-α)) * Λ.val) 2 0 = ryz ∧
-        (embedSO3Mat (rotXMat (-α)) * Λ.val) 3 0 = 0 := by
-      refine ⟨?_, ?_, ?_, ?_⟩
-      · simp [embedSO3Mat, rotXMat, Matrix.mul_apply, Fin.sum_univ_four, c]
-      · simp [embedSO3Mat, rotXMat, Matrix.mul_apply, Fin.sum_univ_four, v0]
-      · simp [embedSO3Mat, rotXMat, Matrix.mul_apply, Fin.sum_univ_four]
-        exact hα1
-      · simp [embedSO3Mat, rotXMat, Matrix.mul_apply, Fin.sum_univ_four]
-        linear_combination hα2
-    have hassoc :
-        embedSO3Mat R₁inv.1 * Λ.val =
-          embedSO3Mat (rotZMat (-β)) * (embedSO3Mat (rotXMat (-α)) * Λ.val) := by
-      change embedSO3Mat (rotZMat (-β) * rotXMat (-α)) * Λ.val = _
-      rw [embedSO3Mat_mul, Matrix.mul_assoc]
-    rw [hassoc, hcoshη, hsinhη]
+  set M1 : Matrix (Fin 4) (Fin 4) ℝ := embedSO3Mat (rotXMat (-α)) * Λ.val
+  have hstep1 : M1 0 0 = c ∧ M1 1 0 = v0 ∧ M1 2 0 = ryz ∧ M1 3 0 = 0 := by
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · simp [M1, embedSO3Mat, rotXMat, Matrix.vecMul, dotProduct, Fin.sum_univ_four, c]
+    · simp [M1, embedSO3Mat, rotXMat, Matrix.vecMul, dotProduct, Fin.sum_univ_four, v0]
+    · simp [M1, embedSO3Mat, rotXMat, Matrix.vecMul, dotProduct, Fin.sum_univ_four]
+      exact hα1
+    · simp [M1, embedSO3Mat, rotXMat, Matrix.vecMul, dotProduct, Fin.sum_univ_four]
+      linear_combination hα2
+  set M2 : Matrix (Fin 4) (Fin 4) ℝ := embedSO3Mat R₁inv.1 * Λ.val
+  have hM2_eq : M2 = embedSO3Mat (rotZMat (-β)) * M1 := by
+    change embedSO3Mat (rotZMat (-β) * rotXMat (-α)) * Λ.val = _
+    rw [embedSO3Mat_mul, Matrix.mul_assoc]
+  have hM1_col0 : M2 0 0 = Real.cosh η ∧ M2 1 0 = Real.sinh η ∧ M2 2 0 = 0 ∧ M2 3 0 = 0 := by
+    rw [hM2_eq, hcoshη, hsinhη]
     refine ⟨?_, ?_, ?_, ?_⟩
     · simp [embedSO3Mat, rotZMat, Matrix.mul_apply, Fin.sum_univ_four, hstep1.1]
     · simp [embedSO3Mat, rotZMat, Matrix.mul_apply, Fin.sum_univ_four, hstep1.2.1, hstep1.2.2.1]
@@ -2007,7 +2043,7 @@ private theorem cartan_kak_so31 (Λ : ProperOrthochronousLorentz31) :
       linear_combination hβ2
     · simp [embedSO3Mat, rotZMat, Matrix.mul_apply, Fin.sum_univ_four, hstep1.2.2.2]
   have hG_col0 : G.val 0 0 = 1 ∧ G.val 1 0 = 0 ∧ G.val 2 0 = 0 ∧ G.val 3 0 = 0 := by
-    have hG_eq : G.val = lorentzBoost31 (-η) * (embedSO3Mat R₁inv.1 * Λ.val) := by
+    have hG_eq : G.val = lorentzBoost31 (-η) * M2 := by
       change lorentzBoost31 (-η) * embedSO3Mat R₁inv.1 * Λ.val = _
       rw [Matrix.mul_assoc]
     rw [hG_eq]
@@ -2021,34 +2057,9 @@ private theorem cartan_kak_so31 (Λ : ProperOrthochronousLorentz31) :
       ring
     · simp [lorentzBoost31, Matrix.mul_apply, Fin.sum_univ_four, hM1_col0.2.2.1]
     · simp [lorentzBoost31, Matrix.mul_apply, Fin.sum_univ_four, hM1_col0.2.2.2]
-  have hG_row0 : G.val 0 1 = 0 ∧ G.val 0 2 = 0 ∧ G.val 0 3 = 0 := by
-    have hGR := lorentz31_right_inv G.isLorentz
-    have h00 := congrFun (congrFun hGR 0) 0
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, eta31, Matrix.diagonal_apply,
-      Fin.sum_univ_four] at h00
-    simp [hG_col0.1] at h00
-    refine ⟨?_, ?_, ?_⟩ <;>
-      nlinarith [sq_nonneg (G.val 0 1), sq_nonneg (G.val 0 2), sq_nonneg (G.val 0 3)]
-  let B : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of fun i j => G.val i.succ j.succ
-  have hG_embed : G.val = embedSO3Mat B := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [embedSO3Mat, B, hG_col0.1, hG_col0.2.1, hG_col0.2.2.1, hG_col0.2.2.2,
-        hG_row0.1, hG_row0.2.1, hG_row0.2.2]
-  have hB_mem : B ∈ Matrix.specialOrthogonalGroup (Fin 3) ℝ := by
-    rw [Matrix.mem_specialOrthogonalGroup_iff, Matrix.mem_orthogonalGroup_iff']
-    constructor
-    · have hL := G.isLorentz
-      rw [hG_embed] at hL
-      ext i j
-      have hij := congrFun (congrFun hL i.succ) j.succ
-      fin_cases i <;> fin_cases j <;>
-        simp [embedSO3Mat, eta31, Matrix.mul_apply, Fin.sum_univ_four, Fin.sum_univ_three] at hij ⊢ <;>
-        linarith
-    · have hdet := G.det_eq_one
-      rw [hG_embed, embedSO3Mat_det] at hdet
-      exact hdet
-  refine ⟨R₁, ⟨B, hB_mem⟩, η, ?_⟩
+  obtain ⟨R₂, hG_embed⟩ :=
+    lorentz_fix_e0_is_embedSO3 G hG_col0.1 hG_col0.2.1 hG_col0.2.2.1 hG_col0.2.2.2
+  refine ⟨R₁, R₂, η, ?_⟩
   calc
     Λ.val = 1 * Λ.val := (Matrix.one_mul _).symm
     _ = embedSO3Mat (R₁.1 * R₁inv.1) * Λ.val := by rw [hR1_cancel, embedSO3Mat_one]
@@ -2061,7 +2072,7 @@ private theorem cartan_kak_so31 (Λ : ProperOrthochronousLorentz31) :
       change _ = embedSO3Mat R₁.1 * lorentzBoost31 η *
         (lorentzBoost31 (-η) * embedSO3Mat R₁inv.1 * Λ.val)
       simp [Matrix.mul_assoc]
-    _ = embedSO3Mat R₁.1 * lorentzBoost31 η * embedSO3Mat B := by rw [hG_embed]
+    _ = embedSO3Mat R₁.1 * lorentzBoost31 η * embedSO3Mat R₂.1 := by rw [hG_embed]
 
 /-- `{3, 4, 3, 4}` Coxeter boost rapidity `η₁ = log(3 + 2√2)` (`cosh = 3`, `sinh = 2√2`). -/
 def eta3434 : ℝ := Real.log (3 + 2 * Real.sqrt 2)
@@ -2133,7 +2144,8 @@ private theorem pell2_pos {n : ℕ} (hn : 1 ≤ n) : 1 ≤ (pell2 n).1 ∧ 1 ≤
     | zero => simp [pell2]
     | succ m =>
       have ⟨h1, h2⟩ := ih (by omega)
-      simp only [pell2]
+      change 1 ≤ 3 * (pell2 (m + 1)).1 + 4 * (pell2 (m + 1)).2 ∧
+        1 ≤ 2 * (pell2 (m + 1)).1 + 3 * (pell2 (m + 1)).2
       omega
 
 private theorem pell3_pos {n : ℕ} (hn : 1 ≤ n) : 1 ≤ (pell3 n).1 ∧ 1 ≤ (pell3 n).2 := by
@@ -2144,7 +2156,8 @@ private theorem pell3_pos {n : ℕ} (hn : 1 ≤ n) : 1 ≤ (pell3 n).1 ∧ 1 ≤
     | zero => simp [pell3]
     | succ m =>
       have ⟨h1, h2⟩ := ih (by omega)
-      simp only [pell3]
+      change 1 ≤ 2 * (pell3 (m + 1)).1 + 3 * (pell3 (m + 1)).2 ∧
+        1 ≤ (pell3 (m + 1)).1 + 2 * (pell3 (m + 1)).2
       omega
 
 private theorem not_six_mul_sq_eq_sq : ∀ q p : ℕ, 0 < q → 6 * q ^ 2 ≠ p ^ 2 := by
@@ -2169,7 +2182,7 @@ private theorem not_six_mul_sq_eq_sq : ∀ q p : ℕ, 0 < q → 6 * q ^ 2 ≠ p 
       · exact h0
       · exfalso
         have hodd : (3 * q ^ 2) % 2 = 1 := by
-          rw [Nat.mul_mod, sq, Nat.mul_mod, h1]
+          rw [sq, Nat.mul_mod, Nat.mul_mod q q, h1]
         omega
     have hq' : 0 < q / 2 := by omega
     have hlt : q / 2 < q := by omega
@@ -2217,7 +2230,8 @@ private theorem rapidities_z_indep :
           2 * (B : ℝ) ^ 2 + 3 * (D : ℝ) ^ 2 - (K : ℝ) ^ 2 := by
       have hsq : ((B : ℝ) * Real.sqrt 2 - (D : ℝ) * Real.sqrt 3) ^ 2 = (K : ℝ) ^ 2 := by
         rw [hlin]
-      nlinarith
+      linear_combination
+        -hsq + (B : ℝ) ^ 2 * h2 + (D : ℝ) ^ 2 * h3 - 2 * (B : ℝ) * (D : ℝ) * h6
     set qZ : ℤ := 2 * (B : ℤ) * (D : ℤ)
     set pZ : ℤ := 2 * (B : ℤ) ^ 2 + 3 * (D : ℤ) ^ 2 - K ^ 2
     have hrel : (qZ : ℝ) * Real.sqrt 6 = (pZ : ℝ) := by
@@ -2231,7 +2245,7 @@ private theorem rapidities_z_indep :
     have hsq_n : 6 * qZ.natAbs ^ 2 = pZ.natAbs ^ 2 := by
       have hcast : ((6 * qZ.natAbs ^ 2 : ℕ) : ℤ) = ((pZ.natAbs ^ 2 : ℕ) : ℤ) := by
         push_cast
-        rw [Int.natAbs_sq, Int.natAbs_sq]
+        rw [sq_abs, sq_abs]
         exact hsq_z
       exact_mod_cast hcast
     have hq_pos : 0 < qZ.natAbs := by
@@ -2358,9 +2372,10 @@ private theorem memZSqrt2Sqrt3Div5_mul {x y : ℝ}
     rw [← Real.sqrt_mul (by norm_num)]; norm_num
   have h6sq : Real.sqrt 6 * Real.sqrt 6 = 6 := Real.mul_self_sqrt (by norm_num)
   have h26 : Real.sqrt 2 * Real.sqrt 6 = 2 * Real.sqrt 3 := by
-    rw [← h6]; nlinarith
+    rw [← h6, ← mul_assoc, h2]
   have h36 : Real.sqrt 3 * Real.sqrt 6 = 3 * Real.sqrt 2 := by
-    rw [← h6]; nlinarith
+    rw [← h6]
+    linear_combination Real.sqrt 2 * h3
   refine ⟨a1 * a2 + 2 * b1 * b2 + 3 * c1 * c2 + 6 * d1 * d2,
     a1 * b2 + b1 * a2 + 3 * c1 * d2 + 3 * d1 * c2,
     a1 * c2 + c1 * a2 + 2 * b1 * d2 + 2 * d1 * b2,
@@ -2370,25 +2385,13 @@ private theorem memZSqrt2Sqrt3Div5_mul {x y : ℝ}
   rw [pow_add]
   push_cast
   field_simp [h51, h52]
-  have hnum :
-      ((a1 : ℝ) + (b1 : ℝ) * Real.sqrt 2 + (c1 : ℝ) * Real.sqrt 3 + (d1 : ℝ) * Real.sqrt 6) *
-        ((a2 : ℝ) + (b2 : ℝ) * Real.sqrt 2 + (c2 : ℝ) * Real.sqrt 3 + (d2 : ℝ) * Real.sqrt 6) =
-      ((a1 : ℝ) * (a2 : ℝ) + 2 * (b1 : ℝ) * (b2 : ℝ) + 3 * (c1 : ℝ) * (c2 : ℝ) +
-          6 * (d1 : ℝ) * (d2 : ℝ)) +
-        ((a1 : ℝ) * (b2 : ℝ) + (b1 : ℝ) * (a2 : ℝ) + 3 * (c1 : ℝ) * (d2 : ℝ) +
-          3 * (d1 : ℝ) * (c2 : ℝ)) * Real.sqrt 2 +
-        ((a1 : ℝ) * (c2 : ℝ) + (c1 : ℝ) * (a2 : ℝ) + 2 * (b1 : ℝ) * (d2 : ℝ) +
-          2 * (d1 : ℝ) * (b2 : ℝ)) * Real.sqrt 3 +
-        ((a1 : ℝ) * (d2 : ℝ) + (d1 : ℝ) * (a2 : ℝ) + (b1 : ℝ) * (c2 : ℝ) +
-          (c1 : ℝ) * (b2 : ℝ)) * Real.sqrt 6 := by
-    linear_combination
-      ((b1 : ℝ) * (b2 : ℝ)) * h2 +
-      ((c1 : ℝ) * (c2 : ℝ)) * h3 +
-      ((d1 : ℝ) * (d2 : ℝ)) * h6sq +
-      ((b1 : ℝ) * (c2 : ℝ) + (c1 : ℝ) * (b2 : ℝ)) * h6 +
-      ((b1 : ℝ) * (d2 : ℝ) + (d1 : ℝ) * (b2 : ℝ)) * h26 +
-      ((c1 : ℝ) * (d2 : ℝ) + (d1 : ℝ) * (c2 : ℝ)) * h36
-  exact hnum
+  linear_combination
+    ((b1 : ℝ) * (b2 : ℝ)) * h2 +
+    ((c1 : ℝ) * (c2 : ℝ)) * h3 +
+    ((d1 : ℝ) * (d2 : ℝ)) * h6sq +
+    ((b1 : ℝ) * (c2 : ℝ) + (c1 : ℝ) * (b2 : ℝ)) * h6 +
+    ((b1 : ℝ) * (d2 : ℝ) + (d1 : ℝ) * (b2 : ℝ)) * h26 +
+    ((c1 : ℝ) * (d2 : ℝ) + (d1 : ℝ) * (c2 : ℝ)) * h36
 
 private theorem memZSqrt2Sqrt3Div5_neg {x : ℝ} (hx : MemZSqrt2Sqrt3Div5 x) :
     MemZSqrt2Sqrt3Div5 (-x) := by
@@ -2507,7 +2510,7 @@ private theorem abs_exp_sub_one_le {t : ℝ} (ht : |t| ≤ 1 / 2) :
     linarith
   · have hlt : t < 0 := lt_of_not_ge h0
     have hle1 : Real.exp t ≤ 1 := Real.exp_le_one_iff.mpr hlt.le
-    have hge : 1 + t ≤ Real.exp t := Real.add_one_le_exp t
+    have hge : t + 1 ≤ Real.exp t := Real.add_one_le_exp t
     rw [abs_of_nonpos (by linarith), abs_of_neg hlt]
     linarith
 
@@ -2524,10 +2527,11 @@ private theorem frobenius_lorentzBoost31_sub_le {x y : ℝ} (hxy : |x - y| ≤ 1
   have hexp_n : |Real.exp (-x) - Real.exp (-y)| ≤ 2 * Real.exp (-y) * |x - y| := by
     have hfac : Real.exp (-x) - Real.exp (-y) = Real.exp (-y) * (Real.exp (-(x - y)) - 1) := by
       rw [mul_sub, mul_one, ← Real.exp_add]
-      congr 1; ring
+      have harg : -y + -(x - y) = -x := by ring
+      rw [harg]
     rw [hfac, abs_mul, abs_of_pos hpos_en]
     have hb : |Real.exp (-(x - y)) - 1| ≤ 2 * |-(x - y)| :=
-      abs_exp_sub_one_le (by simpa [abs_neg] using hxy)
+      abs_exp_sub_one_le (by rw [abs_neg]; exact hxy)
     rw [abs_neg] at hb
     nlinarith
   have hcosh_diff : |Real.cosh x - Real.cosh y| ≤ 2 * Real.cosh y * |x - y| := by
@@ -2554,14 +2558,13 @@ private theorem frobenius_lorentzBoost31_sub_le {x y : ℝ} (hxy : |x - y| ≤ 1
     ring
   rw [hsum]
   have hcy_pos : 0 < Real.cosh y := Real.cosh_pos y
+  have hbound_nn : 0 ≤ 2 * Real.cosh y * |x - y| := by positivity
   have hsq1 : (Real.cosh x - Real.cosh y) ^ 2 ≤ (2 * Real.cosh y * |x - y|) ^ 2 := by
     rw [← sq_abs (Real.cosh x - Real.cosh y)]
-    exact sq_le_sq' (by linarith [abs_nonneg (Real.cosh x - Real.cosh y),
-      mul_nonneg (by linarith : (0 : ℝ) ≤ 2 * Real.cosh y) (abs_nonneg (x - y))]) hcosh_diff
+    exact sq_le_sq' (by linarith [abs_nonneg (Real.cosh x - Real.cosh y)]) hcosh_diff
   have hsq2 : (Real.sinh x - Real.sinh y) ^ 2 ≤ (2 * Real.cosh y * |x - y|) ^ 2 := by
     rw [← sq_abs (Real.sinh x - Real.sinh y)]
-    exact sq_le_sq' (by linarith [abs_nonneg (Real.sinh x - Real.sinh y),
-      mul_nonneg (by linarith : (0 : ℝ) ≤ 2 * Real.cosh y) (abs_nonneg (x - y))]) hsinh_diff
+    exact sq_le_sq' (by linarith [abs_nonneg (Real.sinh x - Real.sinh y)]) hsinh_diff
   have htot :
       2 * ((Real.cosh x - Real.cosh y) ^ 2 + (Real.sinh x - Real.sinh y) ^ 2) ≤
         (4 * Real.cosh y * |x - y|) ^ 2 := by
@@ -2820,7 +2823,7 @@ def ternaryNormSq (n : ℕ) (x : TernaryVec n) : ℤ :=
 
 /-- Zero-padding embedding `TernaryVec 4 ↪ TernaryVec 5` appending a `0`-trit (`1 : Fin 3`). -/
 def zeroPad45 (x : TernaryVec 4) : TernaryVec 5 :=
-  Fin.lastCases (1 : Fin 3) x
+  ![x 0, x 1, x 2, x 3, (1 : Fin 3)]
 
 /-- `A₃` roots (`SU(4)` Pati-Salam): length-4 balanced ternary vectors of weight 2 and sum 0. -/
 def rootsA3 : Finset (TernaryVec 4) :=
@@ -2876,9 +2879,12 @@ def exteriorEven4 : Finset (Finset (Fin 4)) :=
 
 private theorem zeroPad45_injective : Function.Injective zeroPad45 := by
   intro x y h
-  ext i
-  have hi := congrFun h i.castSucc
-  simpa [zeroPad45] using hi
+  funext i
+  fin_cases i
+  · exact congrFun h 0
+  · exact congrFun h 1
+  · exact congrFun h 2
+  · exact congrFun h 3
 
 private theorem tritVal_sq_eq_one_iff (t : Fin 3) :
     tritVal t ^ 2 = if tritVal t ≠ 0 then 1 else 0 := by
@@ -3074,13 +3080,12 @@ private theorem dirEdgeToA4_image : directedEdgesK5.image dirEdgeToA4 = rootsA4 
       first | contradiction | decide
   have hinj : Set.InjOn dirEdgeToA4 (directedEdgesK5 : Set (Fin 5 × Fin 5)) := by
     intro e₁ he₁ e₂ he₂ heq
-    simp only [Finset.mem_coe, directedEdgesK5, Finset.mem_filter, Finset.mem_univ, true_and] at
-      he₁ he₂
+    simp only [Finset.mem_coe, directedEdgesK5, Finset.mem_filter, Finset.mem_univ, true_and] at he₁ he₂
     have h1 : dirEdgeToA4 e₁ e₁.1 = (2 : Fin 3) := by simp [dirEdgeToA4]
     have h2 : dirEdgeToA4 e₂ e₁.1 = (2 : Fin 3) := by rw [← heq, h1]
     have hfst : e₁.1 = e₂.1 := by
       by_contra hne
-      simp only [dirEdgeToA4, if_neg hne] at h2
+      simp [dirEdgeToA4, hne] at h2
       split_ifs at h2 <;> contradiction
     have h3 : dirEdgeToA4 e₁ e₁.2 = (0 : Fin 3) := by
       simp [dirEdgeToA4, Ne.symm he₁]
@@ -3088,8 +3093,7 @@ private theorem dirEdgeToA4_image : directedEdgesK5.image dirEdgeToA4 = rootsA4 
     have hsnd : e₁.2 = e₂.2 := by
       by_contra hne
       have hne1 : e₁.2 ≠ e₂.1 := by rw [← hfst]; exact Ne.symm he₁
-      simp only [dirEdgeToA4, if_neg hne1, if_neg hne] at h4
-      contradiction
+      simp [dirEdgeToA4, hne1, hne] at h4
     exact Prod.ext hfst hsnd
   have hcard : (directedEdgesK5.image dirEdgeToA4).card = rootsA4.card := by
     rw [Finset.card_image_of_injOn hinj, rootsA4_card]

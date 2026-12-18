@@ -4,6 +4,7 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Complex.CauchyIntegral
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.Matrix.MeasurableSpace
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Matrix.Basis
 public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
@@ -153,7 +154,7 @@ private lemma compactSpace_unitaryGroup_fin (N : ℕ) :
 private lemma existsUnique_haar_prob_unitaryGroup_fin (N : ℕ) :
     ∃! ν : Measure (Matrix.unitaryGroup (Fin N) ℂ),
       IsHaarMeasure ν ∧ IsProbabilityMeasure ν := by
-  haveI : CompactSpace (Matrix.unitaryGroup (Fin N) ℂ) := compactSpace_unitaryGroup_fin N
+  have : CompactSpace (Matrix.unitaryGroup (Fin N) ℂ) := compactSpace_unitaryGroup_fin N
   let K₀ : TopologicalSpace.PositiveCompacts (Matrix.unitaryGroup (Fin N) ℂ) :=
     ⟨⟨Set.univ, isCompact_univ⟩, by simp⟩
   let μ₀ : Measure (Matrix.unitaryGroup (Fin N) ℂ) := haarMeasure K₀
@@ -170,8 +171,8 @@ private lemma unitary_trace_inv_mul {N : ℕ}
     ((Vneg⁻¹ * Vpos : Matrix.unitaryGroup (Fin N) ℂ).1.trace) =
       ∑ a : Fin N, ∑ b : Fin N, starRingEnd ℂ (Vneg.1 a b) * Vpos.1 a b := by
   have hMul : (Vneg⁻¹ * Vpos : Matrix.unitaryGroup (Fin N) ℂ).1 = Vneg.1ᴴ * Vpos.1 := rfl
-  rw [hMul, Matrix.trace, Matrix.diag]
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, ← starRingEnd_apply]
+  rw [hMul, Matrix.trace]
+  simp only [Matrix.diag_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, ← starRingEnd_apply]
   rw [Finset.sum_comm]
 
 private lemma unitary_re_trace_inv_mul {N : ℕ}
@@ -196,32 +197,21 @@ private lemma unitary_ofReal_re_trace_inv_mul {N : ℕ}
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun b _ => ?_
-  have hConj :
-      (starRingEnd ℂ (Vneg.1 a b) * Vpos.1 a b) +
-        starRingEnd ℂ (starRingEnd ℂ (Vneg.1 a b) * Vpos.1 a b) =
-      2 * ((starRingEnd ℂ (Vneg.1 a b) * Vpos.1 a b).re : ℂ) := by
-    simpa only [RCLike.re_to_complex, Complex.ofReal_eq_coe] using
-      RCLike.add_conj (starRingEnd ℂ (Vneg.1 a b) * Vpos.1 a b)
-  have hSwap :
-      starRingEnd ℂ (starRingEnd ℂ (Vneg.1 a b) * Vpos.1 a b) =
-        starRingEnd ℂ (Vpos.1 a b) * Vneg.1 a b := by
-    rw [map_mul, Complex.conj_conj, mul_comm]
-  rw [hSwap] at hConj
-  push_cast
-  linear_combination -(1 / 2 : ℂ) * hConj
+  apply Complex.ext <;> simp <;> ring
 
 private lemma unitary_trace_conj_inv {N : ℕ}
     (g U : Matrix.unitaryGroup (Fin N) ℂ) :
     ((g * U * g⁻¹ : Matrix.unitaryGroup (Fin N) ℂ).1.trace) = U.1.trace := by
   have hMul : (g * U * g⁻¹ : Matrix.unitaryGroup (Fin N) ℂ).1 = g.1 * U.1 * g⁻¹.1 := rfl
   have hInv : g⁻¹.1 * g.1 = (1 : Matrix (Fin N) (Fin N) ℂ) := by
-    simpa [unitary_inv_val, Matrix.star_eq_conjTranspose] using Matrix.unitaryGroup.star_mul_self g
+    simpa [unitary_inv_val, Matrix.star_eq_conjTranspose] using
+      (Matrix.mem_unitaryGroup_iff'.mp g.2)
   rw [hMul, Matrix.trace_mul_comm (g.1 * U.1) g⁻¹.1, ← Matrix.mul_assoc, hInv, Matrix.one_mul]
 
 private lemma unitary_re_trace_bound {N : ℕ} (U : Matrix.unitaryGroup (Fin N) ℂ) :
     |((U.1.trace).re)| ≤ (N : ℝ) := by
   have hTr : ((U.1.trace).re) = ∑ a : Fin N, (U.1 a a).re := by
-    simp [Matrix.trace, Matrix.diag]
+    simp [Matrix.trace]
   rw [hTr]
   calc
     |∑ a : Fin N, (U.1 a a).re| ≤ ∑ a : Fin N, |(U.1 a a).re| := Finset.abs_sum_le_sum_abs _ _
@@ -248,7 +238,7 @@ private lemma bm_wilsonEntryObs {Epos E₀ : Type*} {N m : ℕ}
     BoundedMeasurable (Function.uncurry (wilsonEntryObs V α)) := by
   rcases α with ⟨p, ⟨a, b⟩, flag⟩
   have hCoord : Measurable (fun U : Matrix.unitaryGroup (Fin N) ℂ => U.1 a b) :=
-    ((continuous_apply b).comp ((continuous_apply a).comp continuous_subtype_val)).measurable
+    (Matrix.measurable_apply (i := a) (j := b)).comp measurable_subtype_coe
   cases flag with
   | false =>
     refine ⟨hCoord.comp (hV p), 1, fun q => ?_⟩
@@ -266,7 +256,7 @@ private lemma crossWeight_wilsonEntryObs_eq {E Epos Eneg E₀ : Type*} {N m : �
     crossWeight P
       (fun (_ : Fin m × (Fin N × Fin N) × Bool) _ => (1 / 2 : ℝ))
       (wilsonEntryObs V) U = (wilsonMatrixAction P V U : ℂ) := by
-  unfold crossWeight wilsonMatrixAction
+  unfold crossWeight wilsonMatrixAction wilsonCrossPlaquette
   rw [Complex.ofReal_sum]
   rw [Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun p _ => ?_
@@ -278,7 +268,7 @@ private lemma crossWeight_wilsonEntryObs_eq {E Epos Eneg E₀ : Type*} {N m : �
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun b _ => ?_
-  simp only [Fintype.sum_bool, wilsonEntryObs, map_mul, Complex.conj_conj]
+  simp only [Fintype.sum_bool, wilsonEntryObs, Complex.conj_conj]
   ring
 
 private lemma measurable_wilsonMatrixAction {E Epos Eneg E₀ : Type*} {N m : ℕ}
@@ -299,15 +289,8 @@ private lemma measurable_wilsonMatrixAction {E Epos Eneg E₀ : Type*} {N m : �
     | true => exact measurable_inv.comp (measurable_pi_apply _)
     | false => exact measurable_pi_apply _
   have hCoord : ∀ a b : Fin N, Measurable (fun A : Matrix.unitaryGroup (Fin N) ℂ => A.1 a b) :=
-    fun a b => ((continuous_apply b).comp ((continuous_apply a).comp continuous_subtype_val)).measurable
-  have hReTr : Measurable (fun A : Matrix.unitaryGroup (Fin N) ℂ => ((A.1.trace).re)) := by
-    have hEq : (fun A : Matrix.unitaryGroup (Fin N) ℂ => ((A.1.trace).re)) =
-        fun A => ∑ a : Fin N, (A.1 a a).re := by
-      ext A; simp [Matrix.trace, Matrix.diag]
-    rw [hEq]
-    exact Finset.measurable_sum Finset.univ fun a _ =>
-      Complex.continuous_re.measurable.comp (hCoord a a)
-  unfold wilsonMatrixAction
+    fun a b => (Matrix.measurable_apply (i := a) (j := b)).comp measurable_subtype_coe
+  unfold wilsonMatrixAction wilsonCrossPlaquette
   refine Finset.measurable_sum Finset.univ fun p _ => ?_
   have hVpNeg : Measurable (fun U : E → Matrix.unitaryGroup (Fin N) ℂ =>
       V p (P.reflectNeg (P.projNeg U)) (P.projCross U)) :=
@@ -315,7 +298,20 @@ private lemma measurable_wilsonMatrixAction {E Epos Eneg E₀ : Type*} {N m : �
   have hVpPos : Measurable (fun U : E → Matrix.unitaryGroup (Fin N) ℂ =>
       V p (P.projPos U) (P.projCross U)) :=
     (hV p).comp (hmPos.prodMk hmCross)
-  exact hReTr.comp ((measurable_inv.comp hVpNeg).mul hVpPos)
+  have hEq : (fun U : E → Matrix.unitaryGroup (Fin N) ℂ =>
+      (((V p (P.reflectNeg (P.projNeg U)) (P.projCross U))⁻¹ *
+        V p (P.projPos U) (P.projCross U)).1.trace).re) =
+      fun U => (∑ a : Fin N, ∑ b : Fin N,
+        starRingEnd ℂ ((V p (P.reflectNeg (P.projNeg U)) (P.projCross U)).1 a b) *
+        (V p (P.projPos U) (P.projCross U)).1 a b).re := by
+    ext U
+    exact unitary_re_trace_inv_mul _ _
+  rw [hEq]
+  refine Complex.continuous_re.measurable.comp ?_
+  refine Finset.measurable_sum Finset.univ fun a _ =>
+    Finset.measurable_sum Finset.univ fun b _ => ?_
+  exact (Complex.continuous_conj.measurable.comp ((hCoord a b).comp hVpNeg)).mul
+    ((hCoord a b).comp hVpPos)
 
 /-- **Theorem 1 (Unitary-Matrix `U(N)` Wilson Plaquette Haar OS Positivity).**
     Directly on the concrete compact topological matrix group `Matrix.unitaryGroup (Fin N) ℂ`
@@ -376,7 +372,7 @@ theorem thm_unitary_matrix_wilson_plaquette_haar_os_positivity
       ∫ U : E → Matrix.unitaryGroup (Fin N) ℂ,
           Real.exp (β * wilsonMatrixAction P V U) ∂(Measure.pi fun _ : E => μ) ≤
         Real.exp (β * (m : ℝ) * (N : ℝ))) := by
-  haveI : CompactSpace (Matrix.unitaryGroup (Fin N) ℂ) := compactSpace_unitaryGroup_fin N
+  have : CompactSpace (Matrix.unitaryGroup (Fin N) ℂ) := compactSpace_unitaryGroup_fin N
   let c : (Fin m × (Fin N × Fin N) × Bool) →
       (E₀ → Matrix.unitaryGroup (Fin N) ℂ) → ℝ := fun _ _ => (1 / 2 : ℝ)
   let h := wilsonEntryObs V
@@ -443,8 +439,10 @@ theorem thm_unitary_matrix_wilson_plaquette_haar_os_positivity
           ∫ _U : E → Matrix.unitaryGroup (Fin N) ℂ,
             Real.exp (β * (m : ℝ) * (N : ℝ)) ∂(Measure.pi fun _ : E => μ) :=
       integral_mono hInt (integrable_const _) hHighPt
-    simpa only [integral_const, smul_eq_mul, Measure.real, measure_univ, ENNReal.toReal_one,
-      one_mul] using ⟨hLowInt, hHighInt⟩
+    exact ⟨by simpa only [integral_const, smul_eq_mul, Measure.real, measure_univ,
+        ENNReal.toReal_one, one_mul] using hLowInt,
+      by simpa only [integral_const, smul_eq_mul, Measure.real, measure_univ,
+        ENNReal.toReal_one, one_mul] using hHighInt⟩
   refine ⟨⟨compactSpace_unitaryGroup_fin N, existsUnique_haar_prob_unitaryGroup_fin N⟩,
     fun Vneg Vpos => ⟨unitary_re_trace_inv_mul Vneg Vpos, unitary_ofReal_re_trace_inv_mul Vneg Vpos⟩,
     fun g U => congrArg Complex.re (unitary_trace_conj_inv g U),
@@ -661,12 +659,11 @@ private lemma abs_sub_le_totalOsc {S : Type*} [Nonempty S] {f : (ℕ → S) → 
   have hTail : |f ω - f (ζ N)| ≤ ε := hN ω (ζ N) hAgreeN
   have hSumLe : ∑ k ∈ Finset.range N, siteOsc f k ≤ totalOsc f :=
     hSum.sum_le_tsum (Finset.range N) fun j _ => siteOsc_nonneg hB j
-  calc
-    |f ω - f η| = |(f ω - f (ζ N)) + (f (ζ N) - f η)| := by ring_nf
-    _ ≤ |f ω - f (ζ N)| + |f (ζ N) - f η| := abs_add_le _ _
-    _ ≤ ε + ∑ k ∈ Finset.range N, siteOsc f k := add_le_add hTail (hPrefix N)
-    _ ≤ ε + totalOsc f := add_le_add_left hSumLe ε
-    _ = totalOsc f + ε := add_comm _ _
+  have hTri : |f ω - f η| ≤ |f ω - f (ζ N)| + |f (ζ N) - f η| := by
+    calc
+      |f ω - f η| = |(f ω - f (ζ N)) + (f (ζ N) - f η)| := by ring_nf
+      _ ≤ |f ω - f (ζ N)| + |f (ζ N) - f η| := abs_add_le _ _
+  linarith [hPrefix N]
 
 private lemma spec_bound_preserve {S : Type*} (spec : DobrushinSpec S) (i : ℕ)
     {f : (ℕ → S) → ℝ} {B : ℝ} (hB : ∀ ω : ℕ → S, |f ω| ≤ B) :
@@ -836,7 +833,8 @@ private lemma totalOsc_gamma_step {S : Type*} [Nonempty S] (spec : DobrushinSpec
       intro j; by_cases hji : j = i <;> simp [hji]
     have hSingle : Summable (fun j : ℕ => if j = i then siteOsc f i else (0 : ℝ)) :=
       summable_of_ne_finset_zero (s := {i}) fun j hj => by
-        simp [Finset.mem_singleton.mp.mt hj]
+        have hne : j ≠ i := fun h => hj (Finset.mem_singleton.mpr h)
+        simp [hne]
     have hSingleEq : (∑' j : ℕ, if j = i then siteOsc f i else (0 : ℝ)) = siteOsc f i := by
       rw [tsum_eq_single i]
       · simp
@@ -910,7 +908,10 @@ private lemma prefixSweep_diag_summable {S : Type*} [Nonempty S] (spec : Dobrush
       induction m with
       | zero => simp [dobrushinPrefixSweep]
       | succ m ih =>
-        have hStep := totalOsc_gamma_step spec m (prefixSweep_dobrushinObs spec hf m)
+        have hStep : totalOsc (dobrushinPrefixSweep spec (m + 1) f) +
+            (1 - spec.α) * siteOsc (dobrushinPrefixSweep spec m f) m ≤
+            totalOsc (dobrushinPrefixSweep spec m f) :=
+          totalOsc_gamma_step spec m (prefixSweep_dobrushinObs spec hf m)
         rw [Finset.sum_range_succ, mul_add]
         linarith
     have hTotNonneg : 0 ≤ totalOsc (dobrushinPrefixSweep spec n f) :=
@@ -988,7 +989,7 @@ private lemma prefixSweep_uniform_tendsto {S : Type*} [Nonempty S] (spec : Dobru
       rw [hSub]
       have hA := hN a ha
       have hB := hN b (ha.trans hab)
-      rw [Metric.mem_ball, Real.dist_eq] at hA hB
+      rw [Real.dist_eq] at hA hB
       have hDiff : |(∑ k ∈ Finset.range b, siteOsc (dobrushinPrefixSweep spec k f) k) -
           (∑ k ∈ Finset.range a, siteOsc (dobrushinPrefixSweep spec k f) k)| < ε := by
         calc
@@ -1040,7 +1041,7 @@ private lemma prefixSweep_uniform_tendsto {S : Type*} [Nonempty S] (spec : Dobru
       |dobrushinPrefixSweep spec m f ω - dobrushinPrefixSweep spec n f ω|) atTop
       (𝓝 |dobrushinFullSweep spec f ω - dobrushinPrefixSweep spec n f ω|) :=
     ((hConv ω).sub tendsto_const_nhds).abs
-  exact ge_of_tendsto hLim (eventually_atTop.mpr ⟨n, hBoundAll⟩)
+  exact le_of_tendsto hLim (eventually_atTop.mpr ⟨n, hBoundAll⟩)
 
 private lemma tail_tendsto_zero {u : ℕ → ℝ} (hu : Summable u) (hNonneg : ∀ k, 0 ≤ u k) :
     Tendsto (fun n : ℕ => ∑' k : ℕ, if n ≤ k then u k else 0) atTop (𝓝 0) := by
@@ -1054,11 +1055,14 @@ private lemma tail_tendsto_zero {u : ℕ → ℝ} (hu : Summable u) (hNonneg : �
         hu
     have hHead : Summable (fun k : ℕ => if k < n then u k else 0) :=
       summable_of_ne_finset_zero (s := Finset.range n) fun k hk => by
-        simp [Finset.mem_range.mp.mt hk]
+        have hnot : ¬ k < n := fun h => hk (Finset.mem_range.mpr h)
+        simp [hnot]
     have hHeadEq : (∑' k : ℕ, if k < n then u k else 0) = ∑ k ∈ Finset.range n, u k := by
       rw [tsum_eq_sum (s := Finset.range n)]
       · refine Finset.sum_congr rfl fun k hk => by simp [Finset.mem_range.mp hk]
-      · intro k hk; simp [Finset.mem_range.mp.mt hk]
+      · intro k hk
+        have hnot : ¬ k < n := fun h => hk (Finset.mem_range.mpr h)
+        simp [hnot]
     have hSplit : ∀ k : ℕ, (if k < n then u k else 0) + (if n ≤ k then u k else 0) = u k := by
       intro k
       by_cases hk : k < n
@@ -1072,7 +1076,10 @@ private lemma tail_tendsto_zero {u : ℕ → ℝ} (hu : Summable u) (hNonneg : �
       simp_rw [hSplit]
     linarith
   simp_rw [hEq]
-  simpa only [sub_self] using tendsto_const_nhds.sub hu.hasSum.tendsto_sum_nat
+  have hLim : Tendsto (fun n : ℕ => (∑' k : ℕ, u k) - ∑ k ∈ Finset.range n, u k) atTop
+      (𝓝 ((∑' k : ℕ, u k) - ∑' k : ℕ, u k)) :=
+    (tendsto_const_nhds (x := ∑' k : ℕ, u k)).sub hu.hasSum.tendsto_sum_nat
+  simpa only [sub_self] using hLim
 
 private lemma prefixSweep_lyapunov {S : Type*} [Nonempty S] (spec : DobrushinSpec S)
     {f : (ℕ → S) → ℝ} (hf : DobrushinObs f) (n : ℕ) :
@@ -1141,7 +1148,8 @@ private lemma prefixSweep_lyapunov {S : Type*} [Nonempty S] (spec : DobrushinSpe
           siteOsc g n + ∑' j : ℕ, if n + 1 ≤ j then siteOsc g j else 0 := by
       have hSingle : Summable (fun j : ℕ => if j = n then siteOsc g n else (0 : ℝ)) :=
         summable_of_ne_finset_zero (s := {n}) fun j hj => by
-          simp [Finset.mem_singleton.mp.mt hj]
+          have hne : j ≠ n := fun h => hj (Finset.mem_singleton.mpr h)
+          simp [hne]
       have hSingleEq : (∑' j : ℕ, if j = n then siteOsc g n else (0 : ℝ)) = siteOsc g n := by
         rw [tsum_eq_single n]
         · simp
@@ -1165,12 +1173,15 @@ private lemma prefixSweep_lyapunov {S : Type*} [Nonempty S] (spec : DobrushinSpe
         nlinarith [spec.α_lt_one]
       have hHeadC : Summable (fun j : ℕ => if j < n then spec.C n j else 0) :=
         summable_of_ne_finset_zero (s := Finset.range n) fun j hj => by
-          simp [Finset.mem_range.mp.mt hj]
+          have hnot : ¬ j < n := fun h => hj (Finset.mem_range.mpr h)
+          simp [hnot]
       have hHeadCEq : (∑' j : ℕ, if j < n then spec.C n j else 0) =
           ∑ j ∈ Finset.range n, spec.C n j := by
         rw [tsum_eq_sum (s := Finset.range n)]
         · refine Finset.sum_congr rfl fun j hj => by simp [Finset.mem_range.mp hj]
-        · intro j hj; simp [Finset.mem_range.mp.mt hj]
+        · intro j hj
+          have hnot : ¬ j < n := fun h => hj (Finset.mem_range.mpr h)
+          simp [hnot]
       have hBoth : (∑ j ∈ Finset.range n, spec.C n j) +
           (∑' j : ℕ, if n + 1 ≤ j then spec.C n j else 0) ≤ ∑' j : ℕ, spec.C n j := by
         rw [← hHeadCEq, ← hHeadC.tsum_add hTailC]
@@ -1181,7 +1192,8 @@ private lemma prefixSweep_lyapunov {S : Type*} [Nonempty S] (spec : DobrushinSpe
         · by_cases hge : n + 1 ≤ j
           · simp [hlt, hge]
           · simp [hlt, hge, spec.C_nonneg n j]
-      exact (add_le_add_left hMulLe _).trans (hBoth.trans (spec.C_row_sum n))
+      have hRow := spec.C_row_sum n
+      linarith
     have hαTail := mul_le_mul_of_nonneg_left hTailLe spec.α_nonneg
     have hDNonneg : 0 ≤ siteOsc g n := siteOsc_nonneg hg.1 n
     have hCombined :
@@ -1456,7 +1468,6 @@ private lemma fullSweep_iterates_converge {S : Type*} [Nonempty S]
       ∀ k : ℕ, |(dobrushinFullSweep spec)^[k] f ω - L| ≤ spec.α ^ k * totalOsc f := by
   obtain ⟨s₀⟩ := ‹Nonempty S›
   let ω₀ : ℕ → S := fun _ => s₀
-  have hTot0 : 0 ≤ totalOsc f := tsum_nonneg fun j => siteOsc_nonneg hf.1 j
   have hStep : ∀ k : ℕ,
       |(dobrushinFullSweep spec)^[k + 1] f ω₀ - (dobrushinFullSweep spec)^[k] f ω₀| ≤
         spec.α ^ k * totalOsc f := by
@@ -1466,14 +1477,11 @@ private lemma fullSweep_iterates_converge {S : Type*} [Nonempty S]
     exact (fullSweep_step_abs_le_totalOsc spec hk.1 ω₀).trans hk.2
   have hGeomSum : Summable (fun k : ℕ => spec.α ^ k * totalOsc f) :=
     (summable_geometric_of_lt_one spec.α_nonneg spec.α_lt_one).mul_right (totalOsc f)
-  have hCauchy : CauchySeq (fun k : ℕ => (dobrushinFullSweep spec)^[k] f ω₀) :=
-    cauchySeq_of_le_geometric_two' (C := totalOsc f) (by
-      -- Use direct geometric Cauchy criterion via summability of steps
-      exact fun _ => le_rfl) |> fun _ => by
-      refine cauchySeq_of_summable_dist ?_
-      refine Summable.of_nonneg_of_le (fun _ => dist_nonneg) (fun k => ?_) hGeomSum
-      rw [Real.dist_eq, abs_sub_comm]
-      exact hStep k
+  have hCauchy : CauchySeq (fun k : ℕ => (dobrushinFullSweep spec)^[k] f ω₀) := by
+    refine cauchySeq_of_summable_dist ?_
+    refine Summable.of_nonneg_of_le (fun _ => dist_nonneg) (fun k => ?_) hGeomSum
+    rw [Real.dist_eq, abs_sub_comm]
+    exact hStep k
   obtain ⟨L, hL⟩ := cauchySeq_tendsto_of_complete hCauchy
   refine ⟨L, fun ω => ?_⟩
   have hDiffω : ∀ k : ℕ,
@@ -1505,6 +1513,7 @@ private lemma fullSweep_iterates_converge {S : Type*} [Nonempty S]
       induction m with
       | zero =>
         intro x
+        rw [add_zero]
         have hk := fullSweep_iterate_contraction spec hf k
         have hD := (abs_sub_le_totalOsc hk.1 x ω).trans hk.2
         exact ⟨by linarith [(abs_le.mp hD).1], by linarith [(abs_le.mp hD).2]⟩
@@ -1515,7 +1524,7 @@ private lemma fullSweep_iterates_converge {S : Type*} [Nonempty S]
         exact fullSweep_range_bounds spec (fullSweep_iterate_contraction spec hf (k + m)).1 ih x
     exact hAll ω
   have hShift : Tendsto (fun m : ℕ => (dobrushinFullSweep spec)^[k + m] f ω) atTop (𝓝 L) :=
-    hConvω.comp (tendsto_add_atTop_nat k)
+    hConvω.comp ((tendsto_add_atTop_nat k).congr fun m => add_comm m k)
   have hLow : (dobrushinFullSweep spec)^[k] f ω - spec.α ^ k * totalOsc f ≤ L :=
     ge_of_tendsto hShift (Eventually.of_forall fun m => (hBounds m).1)
   have hHigh : L ≤ (dobrushinFullSweep spec)^[k] f ω + spec.α ^ k * totalOsc f :=
@@ -1591,19 +1600,22 @@ theorem thm_dobrushin_uniqueness_wasserstein_contraction_and_infinite_volume_lim
     obtain ⟨L, hL⟩ := fullSweep_iterates_converge spec hf
     have hEq : μ_inf f = L := (hL ω₀).1.limUnder_eq
     simpa only [hEq] using hL
+  have hIterInvAny : ∀ (μ : ProbExpectation S),
+      (∀ g : (ℕ → S) → ℝ, DobrushinObs g → μ.eval (dobrushinFullSweep spec g) = μ.eval g) →
+      ∀ f : (ℕ → S) → ℝ, DobrushinObs f → ∀ k : ℕ,
+        μ.eval ((dobrushinFullSweep spec)^[k] f) = μ.eval f := by
+    intro μ hInv f hf k
+    induction k with
+    | zero => rfl
+    | succ k ih =>
+      rw [Function.iterate_succ_apply', hInv _ (fullSweep_iterate_contraction spec hf k).1, ih]
   have hMuEqInf : ∀ (μ : ProbExpectation S),
       (∀ g : (ℕ → S) → ℝ, DobrushinObs g → μ.eval (dobrushinFullSweep spec g) = μ.eval g) →
       ∀ f : (ℕ → S) → ℝ, DobrushinObs f → μ.eval f = μ_inf f := by
     intro μ hInv f hf
-    have hIterInv : ∀ k : ℕ, μ.eval ((dobrushinFullSweep spec)^[k] f) = μ.eval f := by
-      intro k
-      induction k with
-      | zero => rfl
-      | succ k ih =>
-        rw [Function.iterate_succ_apply', hInv _ (fullSweep_iterate_contraction spec hf k).1, ih]
     have hDistK : ∀ k : ℕ, |μ.eval f - μ_inf f| ≤ spec.α ^ k * totalOsc f := by
       intro k
-      rw [← hIterInv k, ← μ.eval_const (μ_inf f)]
+      rw [← hIterInvAny μ hInv f hf k, ← μ.eval_const (μ_inf f)]
       exact probExpectation_abs_sub_le μ (fullSweep_iterate_contraction spec hf k).1.1
         (boundedObs_const _) fun ω => (hInfProp f hf ω).2 k
     have hPowZero : Tendsto (fun k : ℕ => spec.α ^ k * totalOsc f) atTop (𝓝 0) := by
@@ -1622,17 +1634,7 @@ theorem thm_dobrushin_uniqueness_wasserstein_contraction_and_infinite_volume_lim
     have h1 := hMuEqInf μ₁ hInv₁ f hf
     have h2 := hMuEqInf μ₂ hInv₂ f hf
     refine ⟨fun k => ?_, h1, h2, h1.trans h2.symm⟩
-    have hIter₁ : μ₁.eval ((dobrushinFullSweep spec)^[k] f) = μ₁.eval f := by
-      induction k with
-      | zero => rfl
-      | succ k ih =>
-        rw [Function.iterate_succ_apply', hInv₁ _ (fullSweep_iterate_contraction spec hf k).1, ih]
-    have hIter₂ : μ₂.eval ((dobrushinFullSweep spec)^[k] f) = μ₂.eval f := by
-      induction k with
-      | zero => rfl
-      | succ k ih =>
-        rw [Function.iterate_succ_apply', hInv₂ _ (fullSweep_iterate_contraction spec hf k).1, ih]
-    rw [← hIter₁, ← hIter₂]
+    rw [← hIterInvAny μ₁ hInv₁ f hf k, ← hIterInvAny μ₂ hInv₂ f hf k]
     exact (probExpectation_bounds_osc μ₁ μ₂ (fullSweep_iterate_contraction spec hf k).1).trans
       (fullSweep_iterate_contraction spec hf k).2
   · intro μ₁ μ₂ hDLR₁ hDLR₂ f hf
@@ -1668,7 +1670,7 @@ theorem thm_dobrushin_uniqueness_wasserstein_contraction_and_infinite_volume_lim
           have hr := (fullSweep_iterate_contraction spec hf r).1
           exact tail_tendsto_zero (prefixSweep_diag_summable spec hr).1
             (fun j => siteOsc_nonneg (prefixSweep_dobrushinObs spec hr j).1 j)
-        simpa only [Finset.sum_const_zero] using tendsto_finset_sum (Finset.range K) hEach
+        simpa only [Finset.sum_const_zero] using tendsto_finsetSum (Finset.range K) hEach
       obtain ⟨N₀, hN₀⟩ := (hTailSumZero.eventually
         (Iio_mem_nhds (half_pos hε))).exists_forall_of_atTop
       refine ⟨N₀, fun n hn => ?_⟩
@@ -1760,7 +1762,7 @@ private lemma fekete_subadditive_lemma (a : ℕ → ℝ)
       (𝓝 (sInf { x : ℝ | ∃ k : ℕ, 1 ≤ k ∧ x = a k / (k : ℝ) })) := by
   let S : Set ℝ := { x : ℝ | ∃ k : ℕ, 1 ≤ k ∧ x = a k / (k : ℝ) }
   let L : ℝ := sInf S
-  have hNE : S.Nonempty := ⟨a 1 / (1 : ℝ), 1, le_rfl, rfl⟩
+  have hNE : S.Nonempty := ⟨a 1 / ((1 : ℕ) : ℝ), 1, le_rfl, rfl⟩
   have hBB : BddBelow S := by
     rcases hLow with ⟨c, hc⟩
     refine ⟨c, ?_⟩
@@ -1780,7 +1782,7 @@ private lemma fekete_subadditive_lemma (a : ℕ → ℝ)
         have hqk1 : 1 ≤ q * k := Nat.mul_pos hq1 hk
         have hEq : (q + 1) * k = q * k + k := by ring
         rw [hEq, Nat.cast_add, Nat.cast_one, add_mul, one_mul]
-        exact (hSub (q * k) k hqk1 hk).trans (add_le_add_right (ih hq1) (a k))
+        linarith [hSub (q * k) k hqk1 hk, ih hq1]
   rw [Metric.tendsto_atTop]
   intro ε hε
   obtain ⟨x, ⟨k, hk, rfl⟩, hxLt⟩ := exists_lt_of_csInf_lt hNE (by linarith : L < L + ε / 2)
@@ -1804,8 +1806,7 @@ private lemma fekete_subadditive_lemma (a : ℕ → ℝ)
   let q : ℕ := n / k
   let r : ℕ := n % k
   have hDiv : q * k + r = n := by
-    have := Nat.div_add_mod n k
-    linarith
+    simpa only [q, r, mul_comm] using Nat.div_add_mod n k
   have hq1 : 1 ≤ q := Nat.div_pos hnk (Nat.lt_of_lt_of_le Nat.zero_lt_one hk)
   have hrLt : r < k := Nat.mod_lt n (Nat.lt_of_lt_of_le Nat.zero_lt_one hk)
   have hUpperN : a n / (n : ℝ) < L + ε := by
@@ -1865,6 +1866,18 @@ def polymerUrsellCoeff {Poly : Type*} [DecidableEq Poly]
     let logDeriv : ℂ → ℂ := fun z => deriv Zline z / Zline z
     cauchyPowerSeries logDeriv 0 (1 : NNReal) k (fun _ => (1 : ℂ)) / ((k + 1 : ℕ) : ℂ)
 
+private lemma fps_scalar_coeff_summable (p : FormalMultilinearSeries ℂ ℂ ℂ)
+    (r : NNReal) (hr : (r : ENNReal) < p.radius) :
+    Summable (fun k : ℕ => ‖p k (fun _ => (1 : ℂ))‖ * (r : ℝ) ^ k) := by
+  have hNormSum : Summable (fun k : ℕ => ‖p k‖ * (r : ℝ) ^ k) :=
+    p.summable_norm_mul_pow hr
+  refine Summable.of_nonneg_of_le (fun k => by positivity) (fun k => ?_) hNormSum
+  have hLe : ‖p k (fun _ => (1 : ℂ))‖ ≤ ‖p k‖ := by
+    have hOp := (p k).le_opNorm (fun _ : Fin k => (1 : ℂ))
+    simp at hOp
+    exact hOp
+  exact mul_le_mul_of_nonneg_right hLe (pow_nonneg r.2 k)
+
 private lemma polymer_ursell_expansion {Poly : Type*} [DecidableEq Poly]
     (incompat : Poly → Poly → Prop) [DecidableRel incompat]
     (hRefl : ∀ γ, incompat γ γ)
@@ -1914,12 +1927,7 @@ private lemma polymer_ursell_expansion {Poly : Type*} [DecidableEq Poly]
     have hrLt : (r' : ENNReal) < p.radius := by
       have h1 : (r' : ENNReal) < ((1 : NNReal) : ENNReal) := ENNReal.coe_lt_coe.mpr hr1
       exact h1.trans_le hFPS.r_le
-    have hNormSum : Summable (fun k : ℕ => ‖p k‖ * r ^ k) := by
-      simpa [r'] using p.summable_norm_mul_pow hrLt
-    refine Summable.of_nonneg_of_le (fun k => by positivity) (fun k => ?_) hNormSum
-    have hLe : ‖p k (fun _ => (1 : ℂ))‖ ≤ ‖p k‖ := by
-      simpa using (p k).le_opNorm (fun _ : Fin k => (1 : ℂ))
-    exact mul_le_mul_of_nonneg_right hLe (pow_nonneg hr0 k)
+    exact fps_scalar_coeff_summable p r' hrLt
   have hUrsellAbs : ∀ r : ℝ, 0 ≤ r → r < 1 →
       Summable (fun k : ℕ => ‖polymerUrsellCoeff incompat w Λ k‖ * r ^ k) := by
     intro r hr0 hr1
@@ -1942,7 +1950,7 @@ private lemma polymer_ursell_expansion {Poly : Type*} [DecidableEq Poly]
     refine Summable.of_norm ?_
     simpa only [norm_mul, norm_pow] using hUrsellAbs ‖z‖ (norm_nonneg z) hz
   let L : ℂ → ℂ := fun ζ => ∑' k : ℕ, polymerUrsellCoeff incompat w Λ k * ζ ^ k
-  let r₀ : ℝ := (‖z‖ + 1) / 2
+  set r₀ : ℝ := (‖z‖ + 1) / 2
   have hr₀Pos : 0 < r₀ := by linarith [norm_nonneg z]
   have hr₀Lt1 : r₀ < 1 := by linarith
   have hzInBall : z ∈ Metric.ball (0 : ℂ) r₀ := by
@@ -1970,16 +1978,20 @@ private lemma polymer_ursell_expansion {Poly : Type*} [DecidableEq Poly]
       | succ k =>
         have hPow := hasDerivAt_pow (k + 1) y
         have hMul := hPow.const_mul (polymerUrsellCoeff incompat w Λ (k + 1))
-        have hkNe : ((k + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero k)
-        have hEq : polymerUrsellCoeff incompat w Λ (k + 1) * (((k + 1 : ℕ) : ℂ) * y ^ k) =
+        have hkNe : ((k : ℂ) + 1) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero k
+        have hEq : polymerUrsellCoeff incompat w Λ (k + 1) * (((k : ℂ) + 1) * y ^ k) =
             g' (k + 1) y := by
-          change (p k (fun _ => (1 : ℂ)) / ((k + 1 : ℕ) : ℂ)) * (((k + 1 : ℕ) : ℂ) * y ^ k) =
+          change (p k (fun _ => (1 : ℂ)) / ((k + 1 : ℕ) : ℂ)) * (((k : ℂ) + 1) * y ^ k) =
             p k (fun _ => (1 : ℂ)) * y ^ k
+          rw [Nat.cast_add, Nat.cast_one]
           field_simp [hkNe]
-        simpa [g, hEq] using hMul
+        have hMul' : HasDerivAt (g (k + 1))
+            (polymerUrsellCoeff incompat w Λ (k + 1) * (((k : ℂ) + 1) * y ^ k)) y := by
+          simpa [g, Nat.cast_add, Nat.cast_one] using hMul
+        rwa [hEq] at hMul'
     have hg' : ∀ n : ℕ, ∀ y ∈ Metric.ball (0 : ℂ) r₀, ‖g' n y‖ ≤ u n := by
       intro n y hy
-      have hyLe : ‖y‖ ≤ r₀ := (Metric.mem_ball.mp hy).le.trans_eq (by simp [dist_zero_right])
+      have hyLe : ‖y‖ ≤ r₀ := (by simpa [Metric.mem_ball, dist_zero_right] using hy : ‖y‖ < r₀).le
       cases n with
       | zero => simp [g', u]
       | succ k =>
@@ -2067,7 +2079,7 @@ private lemma polymer_ursell_expansion {Poly : Type*} [DecidableEq Poly]
   exact ⟨hSumZ, hExpEq, hLogNorm⟩
 
 private lemma cauchy_majorant_power_series_convergence
-    (u : ℕ → ℂ) (R C : ℝ) (hR : 0 < R) (hC : 0 ≤ C)
+    (u : ℕ → ℂ) (R C : ℝ) (hR : 0 < R) (_hC : 0 ≤ C)
     (hBound : ∀ k : ℕ, ‖u k‖ * R ^ k ≤ C)
     (r : ℝ) (hr0 : 0 ≤ r) (hrLt : r < R) :
     Summable (fun k : ℕ => ‖u k‖ * r ^ k) ∧
@@ -2080,7 +2092,6 @@ private lemma cauchy_majorant_power_series_convergence
   let q : ℝ := r / R
   have hq0 : 0 ≤ q := div_nonneg hr0 hR.le
   have hq1 : q < 1 := (div_lt_one hR).mpr hrLt
-  have h1mq : 0 < 1 - q := by linarith
   have hGeom : Summable (fun k : ℕ => C * q ^ k) :=
     (summable_geometric_of_lt_one hq0 hq1).mul_left C
   have hTermLe : ∀ k : ℕ, ‖u k‖ * r ^ k ≤ C * q ^ k := by
@@ -2325,7 +2336,7 @@ def repChar {G : Type*} [Group G] {d : ℕ}
 private lemma continuous_unitary_entry {G : Type*} [TopologicalSpace G] [Group G] {d : ℕ}
     {ρ : G →* Matrix.unitaryGroup (Fin d) ℂ} (hρ : Continuous ρ) (i j : Fin d) :
     Continuous (fun g : G => (ρ g).1 i j) :=
-  (continuous_apply j).comp ((continuous_apply i).comp (continuous_subtype_val.comp hρ))
+  (continuous_subtype_val.comp hρ).matrix_elem i j
 
 private lemma integrable_of_continuous_compact {G : Type*} [TopologicalSpace G] [CompactSpace G]
     [MeasurableSpace G] [BorelSpace G] (μ : Measure G) [IsFiniteMeasure μ]
@@ -2355,8 +2366,8 @@ private lemma continuous_intertwiner_integrand {G : Type*} [TopologicalSpace G] 
     ext g
     simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, ← starRingEnd_apply]
   rw [hEq]
-  refine continuous_finset_sum Finset.univ fun b _ => ?_
-  refine (continuous_finset_sum Finset.univ fun a _ => ?_).mul
+  refine continuous_finsetSum Finset.univ fun b _ => ?_
+  refine (continuous_finsetSum Finset.univ fun a _ => ?_).mul
     (Complex.continuous_conj.comp (continuous_unitary_entry hσ k b))
   exact (continuous_unitary_entry hρ i a).mul continuous_const
 
@@ -2375,22 +2386,23 @@ private lemma haarIntertwiner_equivariant
     fun a b => integrable_of_continuous_compact μ (continuous_intertwiner_integrand hρ hσ M a b)
   have hLHS : ((ρ h).1 * haarIntertwiner μ ρ σ M) i k =
       ∫ g : G, ((ρ (h * g)).1 * M * ((σ g).1)ᴴ) i k ∂μ := by
-    simp only [Matrix.mul_apply, haarIntertwiner, Matrix.of_apply]
-    simp_rw [← integral_const_mul]
-    rw [← integral_finset_sum Finset.univ fun a _ => (hInt a k).const_mul ((ρ h).1 i a)]
+    rw [Matrix.mul_apply]
+    simp_rw [haarIntertwiner, Matrix.of_apply, ← integral_const_mul]
+    rw [← integral_finsetSum Finset.univ fun a _ => (hInt a k).const_mul ((ρ h).1 i a)]
     congr 1; ext g
     have hProd : ((ρ (h * g)).1 * M * ((σ g).1)ᴴ) =
         (ρ h).1 * ((ρ g).1 * M * ((σ g).1)ᴴ) := by
       have hMul : (ρ (h * g)).1 = (ρ h).1 * (ρ g).1 := by rw [map_mul]; rfl
-      rw [hMul, Matrix.mul_assoc, Matrix.mul_assoc]
+      rw [hMul]
+      simp only [Matrix.mul_assoc]
     rw [hProd, Matrix.mul_apply]
   have hRHS : (haarIntertwiner μ ρ σ M * (σ h).1) i k =
       ∫ g : G, (((ρ g).1 * M * ((σ g).1)ᴴ) * (σ h).1) i k ∂μ := by
-    simp only [Matrix.mul_apply, haarIntertwiner, Matrix.of_apply]
-    simp_rw [← integral_mul_const]
-    rw [← integral_finset_sum Finset.univ fun b _ => (hInt i b).mul_const ((σ h).1 b k)]
-    congr 1; ext g
     rw [Matrix.mul_apply]
+    simp_rw [haarIntertwiner, Matrix.of_apply, ← integral_mul_const]
+    rw [← integral_finsetSum Finset.univ fun b _ => (hInt i b).mul_const ((σ h).1 b k)]
+    congr 1; ext g
+    exact (Matrix.mul_apply _ _ _ _).symm
   rw [hLHS, hRHS]
   have hShift := integral_mul_left_eq_self (μ := μ)
     (fun g : G => ((ρ (h * g)).1 * M * ((σ g).1)ᴴ) i k) h⁻¹
@@ -2401,7 +2413,8 @@ private lemma haarIntertwiner_equivariant
   have hSig : ((σ (h⁻¹ * g)).1)ᴴ = ((σ g).1)ᴴ * (σ h).1 := by
     have hMul : (σ (h⁻¹ * g)).1 = (σ h)⁻¹.1 * (σ g).1 := by rw [map_mul, map_inv]; rfl
     rw [hMul, Matrix.conjTranspose_mul, unitary_inv_val, Matrix.conjTranspose_conjTranspose]
-  rw [hRho, hSig, Matrix.mul_assoc, Matrix.mul_assoc]
+  rw [hRho, hSig]
+  simp only [Matrix.mul_assoc]
 
 private lemma schur_lemma_intertwiner_eq_zero
     {G : Type*} [Group G] {d₁ d₂ : ℕ}
@@ -2432,14 +2445,14 @@ private lemma schur_lemma_intertwiner_eq_zero
     · exact hBot
     · exfalso
       apply hLne
-      ext v
+      refine LinearMap.ext fun v => ?_
       have hv : v ∈ LinearMap.ker L := by rw [hTop]; trivial
       exact LinearMap.mem_ker.mp hv
   have hRangeTop : LinearMap.range L = ⊤ := by
     rcases hρ.2 (LinearMap.range L) hRangeInv with hBot | hTop
     · exfalso
       apply hLne
-      ext v
+      refine LinearMap.ext fun v => ?_
       have hv : L v ∈ LinearMap.range L := LinearMap.mem_range_self L v
       rw [hBot, Submodule.mem_bot] at hv
       exact hv
@@ -2455,16 +2468,17 @@ private lemma schur_lemma_self_intertwiner_scalar
     (T : Matrix (Fin d) (Fin d) ℂ)
     (hInt : ∀ g : G, (ρ g).1 * T = T * (ρ g).1) :
     ∃ c : ℂ, T = c • (1 : Matrix (Fin d) (Fin d) ℂ) := by
-  haveI : Nonempty (Fin d) := ⟨⟨0, hρ.1⟩⟩
-  haveI : Nontrivial (Fin d → ℂ) := inferInstance
+  have : Nonempty (Fin d) := ⟨⟨0, hρ.1⟩⟩
+  have : Nontrivial (Fin d → ℂ) := inferInstance
   let L : Module.End ℂ (Fin d → ℂ) := Matrix.toLin' T
   obtain ⟨c, hc⟩ := Module.End.exists_eigenvalue L
   refine ⟨c, ?_⟩
   let S : Matrix (Fin d) (Fin d) ℂ := T - c • (1 : Matrix (Fin d) (Fin d) ℂ)
   let LS : Module.End ℂ (Fin d → ℂ) := L - c • LinearMap.id
   have hLSeq : LS = Matrix.toLin' S := by
-    ext v i
-    simp [LS, L, S, Matrix.sub_mulVec, Matrix.smul_mulVec]
+    refine LinearMap.ext fun v => ?_
+    ext i
+    simp [LS, L, S]
   have hScomm : ∀ g : G, (ρ g).1 * S = S * (ρ g).1 := by
     intro g
     simp only [S, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul,
@@ -2479,14 +2493,19 @@ private lemma schur_lemma_self_intertwiner_scalar
     rw [LinearMap.mem_ker] at hv ⊢
     rw [← hLScomm g v, hv, Matrix.mulVec_zero]
   have hKerNeBot : LinearMap.ker LS ≠ ⊥ := by
-    have hEig : L.eigenspace c ≠ ⊥ := hc
-    simpa [Module.End.eigenspace, LS, Algebra.algebraMap_eq_smul_one, Module.End.one_eq_id] using hEig
+    obtain ⟨v, hv⟩ := hc.exists_hasEigenvector
+    intro hBot
+    have hvMem : v ∈ LinearMap.ker LS := by
+      rw [LinearMap.mem_ker]
+      simp [LS, hv.apply_eq_smul]
+    rw [hBot, Submodule.mem_bot] at hvMem
+    exact hv.2 hvMem
   have hKerTop : LinearMap.ker LS = ⊤ := by
     rcases hρ.2 (LinearMap.ker LS) hKerInv with hBot | hTop
     · exact (hKerNeBot hBot).elim
     · exact hTop
   have hLS0 : LS = 0 := by
-    ext v
+    refine LinearMap.ext fun v => ?_
     have hv : v ∈ LinearMap.ker LS := by rw [hKerTop]; trivial
     exact LinearMap.mem_ker.mp hv
   have hS0 : S = 0 := Matrix.toLin'.injective (by rw [← hLSeq, hLS0, map_zero])
@@ -2502,21 +2521,27 @@ private lemma haarIntertwiner_single_apply
       ∫ g : G, starRingEnd ℂ ((σ g).1 k l) * (ρ g).1 i j ∂μ := by
   simp only [haarIntertwiner, Matrix.of_apply]
   congr 1; ext g
-  simp only [Matrix.mul_apply, Matrix.single, Matrix.conjTranspose_apply, ← starRingEnd_apply]
-  have hInner : ∀ b : Fin d₂,
-      (∑ a : Fin d₁, (ρ g).1 i a * if j = a ∧ l = b then (1 : ℂ) else 0) =
-        if l = b then (ρ g).1 i j else 0 := by
+  rw [Matrix.mul_apply]
+  have hTerm : ∀ b : Fin d₂,
+      ((ρ g).1 * Matrix.single j l (1 : ℂ)) i b * ((σ g).1)ᴴ b k =
+        if b = l then (ρ g).1 i j * starRingEnd ℂ ((σ g).1 k l) else 0 := by
     intro b
-    by_cases hlb : l = b
-    · subst hlb
-      simp [Finset.sum_ite_eq]
-    · simp [hlb]
-  simp_rw [hInner]
-  rw [Finset.sum_eq_single l]
-  · simp [mul_comm]
-  · intro b _ hbl
-    simp [Ne.symm hbl]
-  · intro hl; exact (hl (Finset.mem_univ l)).elim
+    rw [Matrix.mul_apply, Matrix.conjTranspose_apply, ← starRingEnd_apply]
+    by_cases hbl : b = l
+    · subst hbl
+      have hInner : (∑ a : Fin d₁, (ρ g).1 i a * Matrix.single j b (1 : ℂ) a b) = (ρ g).1 i j := by
+        rw [Finset.sum_eq_single j]
+        · simp [Matrix.single]
+        · intro a _ haj
+          simp [Matrix.single, Ne.symm haj]
+        · intro hj; exact (hj (Finset.mem_univ j)).elim
+      simp [hInner]
+    · have hInner : (∑ a : Fin d₁, (ρ g).1 i a * Matrix.single j l (1 : ℂ) a b) = 0 := by
+        refine Finset.sum_eq_zero fun a _ => ?_
+        simp [Matrix.single, Ne.symm hbl]
+      simp [hbl, hInner]
+  simp_rw [hTerm]
+  simp [mul_comm]
 
 /-- **Theorem 4 (Compact-Group Haar Intertwiners, Schur's Lemma, and Peter-Weyl Orthogonality).**
     For any compact topological group `G` with normalized probability Haar measure `μ` and any
@@ -2575,11 +2600,14 @@ theorem thm_compact_group_schur_lemma_and_peter_weyl_orthogonality
       have hExpand : (fun g : G => starRingEnd ℂ (repChar σ g) * repChar ρ g) =
           fun g => ∑ k : Fin d₂, ∑ i : Fin d₁, starRingEnd ℂ ((σ g).1 k k) * (ρ g).1 i i := by
         ext g
-        simp only [repChar, Matrix.trace, Matrix.diag, map_sum, Finset.sum_mul, Finset.mul_sum]
-      rw [hExpand, integral_finset_sum Finset.univ fun k _ =>
-        integrable_finset_sum Finset.univ fun i _ => hIntPair k i]
+        simp only [repChar, Matrix.trace, Matrix.diag_apply, _root_.map_sum]
+        rw [Finset.sum_mul]
+        refine Finset.sum_congr rfl fun k _ => ?_
+        rw [Finset.mul_sum]
+      rw [hExpand, integral_finsetSum Finset.univ fun k _ =>
+        integrable_finsetSum Finset.univ fun i _ => hIntPair k i]
       refine Finset.sum_eq_zero fun k _ => ?_
-      rw [integral_finset_sum Finset.univ fun i _ => hIntPair k i]
+      rw [integral_finsetSum Finset.univ fun i _ => hIntPair k i]
       exact Finset.sum_eq_zero fun i _ => hPW i i k k
     exact ⟨hSchur, hPW, hChar⟩
   · intro hρI
@@ -2602,24 +2630,24 @@ theorem thm_compact_group_schur_lemma_and_peter_weyl_orthogonality
         calc
           (haarIntertwiner μ ρ ρ E).trace
             = ∑ a : Fin d₁, ∫ g : G, ((ρ g).1 * E * ((ρ g).1)ᴴ) a a ∂μ := by
-              simp [Matrix.trace, Matrix.diag, haarIntertwiner]
+              simp [Matrix.trace, haarIntertwiner]
           _ = ∫ g : G, ∑ a : Fin d₁, ((ρ g).1 * E * ((ρ g).1)ᴴ) a a ∂μ :=
-              (integral_finset_sum Finset.univ fun a _ => hIntDiag a).symm
+              (integral_finsetSum Finset.univ fun a _ => hIntDiag a).symm
           _ = ∫ g : G, ((ρ g).1 * E * ((ρ g).1)ᴴ).trace ∂μ := rfl
           _ = ∫ _g : G, E.trace ∂μ := by
               congr 1; ext g
               have hInv : ((ρ g).1)ᴴ * (ρ g).1 = (1 : Matrix (Fin d₁) (Fin d₁) ℂ) := by
-                simpa [Matrix.star_eq_conjTranspose] using Matrix.unitaryGroup.star_mul_self (ρ g)
+                simpa [Matrix.star_eq_conjTranspose] using (Matrix.mem_unitaryGroup_iff'.mp (ρ g).2)
               rw [Matrix.trace_mul_comm ((ρ g).1 * E) ((ρ g).1)ᴴ, ← Matrix.mul_assoc, hInv,
                 Matrix.one_mul]
           _ = E.trace := by
               simp [integral_const, Measure.real, measure_univ]
           _ = if j = l then (1 : ℂ) else 0 := by
-              simp only [E, Matrix.trace, Matrix.diag, Matrix.single]
+              simp only [E, Matrix.trace, Matrix.diag_apply, Matrix.single]
               by_cases hjl : j = l
               · subst hjl
                 simp [Finset.sum_ite_eq]
-              · simp [hjl]
+              · simp [hjl, Ne.symm hjl]
       have hcEq : c = (if j = l then (1 : ℂ) else 0) / (d₁ : ℂ) := by
         rw [eq_div_iff hdNe]
         exact hTrRight.symm.trans hTrLeft
@@ -2634,14 +2662,17 @@ theorem thm_compact_group_schur_lemma_and_peter_weyl_orthogonality
       have hExpand : (fun g : G => starRingEnd ℂ (repChar ρ g) * repChar ρ g) =
           fun g => ∑ k : Fin d₁, ∑ i : Fin d₁, starRingEnd ℂ ((ρ g).1 k k) * (ρ g).1 i i := by
         ext g
-        simp only [repChar, Matrix.trace, Matrix.diag, map_sum, Finset.sum_mul, Finset.mul_sum]
-      rw [hExpand, integral_finset_sum Finset.univ fun k _ =>
-        integrable_finset_sum Finset.univ fun i _ => hIntPair k i]
+        simp only [repChar, Matrix.trace, Matrix.diag_apply, _root_.map_sum]
+        rw [Finset.sum_mul]
+        refine Finset.sum_congr rfl fun k _ => ?_
+        rw [Finset.mul_sum]
+      rw [hExpand, integral_finsetSum Finset.univ fun k _ =>
+        integrable_finsetSum Finset.univ fun i _ => hIntPair k i]
       have hInner : ∀ k : Fin d₁,
           (∫ g : G, ∑ i : Fin d₁, starRingEnd ℂ ((ρ g).1 k k) * (ρ g).1 i i ∂μ) =
             (1 : ℂ) / (d₁ : ℂ) := by
         intro k
-        rw [integral_finset_sum Finset.univ fun i _ => hIntPair k i]
+        rw [integral_finsetSum Finset.univ fun i _ => hIntPair k i]
         simp_rw [hPWSelf _ _ k k]
         simp
       simp_rw [hInner, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]

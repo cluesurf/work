@@ -300,11 +300,12 @@ private lemma rowMat3_det_sq_euc (u v w : Fin 3 → ℝ)
          eucDot3 v u, eucDot3 v v, eucDot3 v w;
          eucDot3 w u, eucDot3 w v, eucDot3 w w] := by
     ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [rowMat3, eucDot3, Matrix.mul_apply, Fin.sum_univ_three]
+    rw [Matrix.mul_apply, Fin.sum_univ_three]
+    fin_cases i <;> fin_cases j <;> simp [rowMat3, eucDot3, Matrix.transpose_apply]
   rw [← hdetMul, hM, Matrix.det_fin_three]
   simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.cons_val_fin_one]
+    Matrix.cons_val_two, Matrix.cons_val_fin_one, Matrix.head_cons, Matrix.tail_cons,
+    Matrix.head_fin_const]
   rw [hu, hv, hw, eucDot3_symm v u, eucDot3_symm w v, eucDot3_symm u w]
   ring
 
@@ -325,11 +326,13 @@ private lemma rowMat3_det_sq_mink (u v w : Fin 3 → ℝ)
          minkDot3 v u, minkDot3 v v, minkDot3 v w;
          minkDot3 w u, minkDot3 w v, minkDot3 w w] := by
     ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [rowMat3, η, minkDot3, Matrix.mul_apply, Fin.sum_univ_three] <;> ring
+    rw [Matrix.mul_apply, Fin.sum_univ_three]
+    simp_rw [Matrix.mul_apply, Fin.sum_univ_three]
+    fin_cases i <;> fin_cases j <;> simp [rowMat3, η, minkDot3, Matrix.transpose_apply] <;> ring
   rw [hM, Matrix.det_fin_three] at hdetMul
   simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.cons_val_fin_one] at hdetMul
+    Matrix.cons_val_two, Matrix.cons_val_fin_one, Matrix.head_cons, Matrix.tail_cons,
+    Matrix.head_fin_const] at hdetMul
   rw [hu, hv, hw, minkDot3_symm v u, minkDot3_symm w v, minkDot3_symm u w] at hdetMul
   linarith
 
@@ -962,8 +965,6 @@ private lemma gramMat4_inv_deriv_sum {γ : ℝ → Edge4 → ℝ} {γ' : Edge4 �
     (fun a b => gramMat4_entry_hasDerivAt hγ a b) hdet r s
   refine hDer.congr_deriv ?_
   congr 1
-  have hHsym : ∀ a b : Fin 4, H a b = H b a := fun a b =>
-    (congrFun (congrFun (gramMat4_inv_isSymm (γ t₀)).eq b) a).symm
   -- Expand `(H * G' * H) r s` explicitly over the 6 unordered pairs in `Edge4`
   have hSum6 :
       (∑ e : Edge4, Real.sin (γ t₀ e) * γ' e * (H r e.1.1 * H e.1.2 s + H r e.1.2 * H e.1.1 s)) =
@@ -977,7 +978,8 @@ private lemma gramMat4_inv_deriv_sum {γ : ℝ → Edge4 → ℝ} {γ' : Edge4 �
         {⟨(0, 1), by decide⟩, ⟨(0, 2), by decide⟩, ⟨(0, 3), by decide⟩,
          ⟨(1, 2), by decide⟩, ⟨(1, 3), by decide⟩, ⟨(2, 3), by decide⟩} := by
       ext ⟨⟨a, b⟩, hab⟩
-      fin_cases a <;> fin_cases b <;> simp_all
+      fin_cases a <;> fin_cases b <;>
+        first | (exfalso; exact (by decide : ¬ _ < _) hab) | simp
     rw [huniv]
     simp [Finset.sum_insert, Finset.sum_singleton]
     ring
@@ -992,11 +994,11 @@ private lemma nonEucEdgeLen_hasDerivAt {κ : ℝ} (hκ : κ = 1 ∨ κ = -1)
     (hVal : IsValidNonEucGram κ (γ t₀)) (e₁ : Edge4) :
     HasDerivAt (fun t => nonEucEdgeLen κ (γ t) e₁)
       (∑ e₂ : Edge4, partialNonEucEdgeLen κ (γ t₀) e₁ e₂ * γ' e₂) t₀ := by
-  set θ := γ t₀
-  set G := gramMat4 θ
-  set H := G⁻¹
-  set k := (oppEdge e₁).1.1
-  set l := (oppEdge e₁).1.2
+  let θ := γ t₀
+  let G := gramMat4 θ
+  let H := G⁻¹
+  let k := (oppEdge e₁).1.1
+  let l := (oppEdge e₁).1.2
   have hθ_e1 := hVal.1 e₁
   have hsin_e1 : 0 < Real.sin (θ e₁) := Real.sin_pos_of_pos_of_lt_pi hθ_e1.1 hθ_e1.2
   have hκD : 0 < κ * G.det := hVal.2.1
@@ -1004,20 +1006,19 @@ private lemma nonEucEdgeLen_hasDerivAt {κ : ℝ} (hκ : κ = 1 ∨ κ = -1)
     intro h0; rw [h0, mul_zero] at hκD; exact lt_irrefl 0 hκD
   have hHk_pos : 0 < κ * H k k := hVal.2.2.1 k
   have hHl_pos : 0 < κ * H l l := hVal.2.2.1 l
-  have hHkk_ne : H k k ≠ 0 := by intro h0; rw [h0, mul_zero] at hHk_pos; exact lt_irrefl 0 hHk_pos
-  have hHll_ne : H l l ≠ 0 := by intro h0; rw [h0, mul_zero] at hHl_pos; exact lt_irrefl 0 hHl_pos
   have hκsq : κ * κ = 1 := by rcases hκ with rfl | rfl <;> norm_num
   have hPpos : 0 < H k k * H l l := by
     have : (κ * H k k) * (κ * H l l) = H k k * H l l := by linear_combination H k k * H l l * hκsq
     rw [← this]
     exact mul_pos hHk_pos hHl_pos
-  have hMinor := inv_minor_identity_gramMat4 θ hdet_ne e₁
+  have hMinor : H k k * H l l - H k l * H k l = G.det⁻¹ * Real.sin (θ e₁) ^ 2 :=
+    inv_minor_identity_gramMat4 θ hdet_ne e₁
   have hdkk := gramMat4_inv_deriv_sum hγ hdet_ne k k
   have hdll := gramMat4_inv_deriv_sum hγ hdet_ne l l
   have hdkl := gramMat4_inv_deriv_sum hγ hdet_ne k l
-  set dkk := -(∑ e₂ : Edge4, Real.sin (θ e₂) * γ' e₂ * (H k e₂.1.1 * H e₂.1.2 k + H k e₂.1.2 * H e₂.1.1 k))
-  set dll := -(∑ e₂ : Edge4, Real.sin (θ e₂) * γ' e₂ * (H l e₂.1.1 * H e₂.1.2 l + H l e₂.1.2 * H e₂.1.1 l))
-  set dkl := -(∑ e₂ : Edge4, Real.sin (θ e₂) * γ' e₂ * (H k e₂.1.1 * H e₂.1.2 l + H k e₂.1.2 * H e₂.1.1 l))
+  let dkk := -(∑ e₂ : Edge4, Real.sin (θ e₂) * γ' e₂ * (H k e₂.1.1 * H e₂.1.2 k + H k e₂.1.2 * H e₂.1.1 k))
+  let dll := -(∑ e₂ : Edge4, Real.sin (θ e₂) * γ' e₂ * (H l e₂.1.1 * H e₂.1.2 l + H l e₂.1.2 * H e₂.1.1 l))
+  let dkl := -(∑ e₂ : Edge4, Real.sin (θ e₂) * γ' e₂ * (H k e₂.1.1 * H e₂.1.2 l + H k e₂.1.2 * H e₂.1.1 l))
   have hPderiv : HasDerivAt (fun t => (gramMat4 (γ t))⁻¹ k k * (gramMat4 (γ t))⁻¹ l l)
       (dkk * H l l + H k k * dll) t₀ := hdkk.mul hdll
   have hSqrtDeriv : HasDerivAt (fun t => Real.sqrt ((gramMat4 (γ t))⁻¹ k k * (gramMat4 (γ t))⁻¹ l l))
@@ -1030,10 +1031,10 @@ private lemma nonEucEdgeLen_hasDerivAt {κ : ℝ} (hκ : κ = 1 ∨ κ = -1)
           H k l * ((dkk * H l l + H k k * dll) / (2 * Real.sqrt (H k k * H l l)))) /
         (Real.sqrt (H k k * H l l)) ^ 2) t₀ :=
     hdkl.div hSqrtDeriv (ne_of_gt hSqrtPos)
-  set u₀ := H k l / Real.sqrt (H k k * H l l)
-  -- Simplify the derivative of `u(t) = H_kl / √(H_kk H_ll)` into the cofactor bracket sum
-  have hHsym : ∀ a b : Fin 4, H a b = H b a := fun a b =>
-    (congrFun (congrFun (gramMat4_inv_isSymm θ).eq b) a).symm
+  let u₀ := H k l / Real.sqrt (H k k * H l l)
+  have hHsym : ∀ a b : Fin 4, H a b = H b a := fun a b => by
+    have h := congrFun (congrFun (gramMat4_inv_isSymm θ).eq b) a
+    simpa [H, G, Matrix.transpose_apply] using h
   have hUderiv_val :
       (dkl * Real.sqrt (H k k * H l l) -
           H k l * ((dkk * H l l + H k k * dll) / (2 * Real.sqrt (H k k * H l l)))) /
@@ -1046,12 +1047,28 @@ private lemma nonEucEdgeLen_hasDerivAt {κ : ℝ} (hκ : κ = 1 ∨ κ = -1)
     have hNum :
         2 * (H k k * H l l) * dkl - H k l * (dkk * H l l + H k k * dll) =
         -(2 * ∑ e₂ : Edge4, Real.sin (θ e₂) * γ' e₂ * gramCofactorBracket H k l e₂.1.1 e₂.1.2) := by
-      simp only [dkk, dll, dkl, gramCofactorBracket]
-      rw [mul_neg, neg_mul, mul_neg, ← neg_add, mul_neg, sub_neg_eq_add]
-      rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum,
-          Finset.mul_sum, Finset.sum_mul, Finset.mul_sum]
-      rw [← Finset.sum_add_distrib, ← Finset.sum_neg_distrib, ← Finset.sum_add_distrib]
+      have h1 : 2 * (H k k * H l l) * dkl =
+          ∑ e₂ : Edge4, -(2 * (H k k * H l l) *
+            (Real.sin (θ e₂) * γ' e₂ * (H k e₂.1.1 * H e₂.1.2 l + H k e₂.1.2 * H e₂.1.1 l))) := by
+        simp only [dkl, mul_neg, Finset.mul_sum, Finset.sum_neg_distrib]
+      have h2 : -(H k l * (dkk * H l l)) =
+          ∑ e₂ : Edge4, H k l * H l l *
+            (Real.sin (θ e₂) * γ' e₂ * (H k e₂.1.1 * H e₂.1.2 k + H k e₂.1.2 * H e₂.1.1 k)) := by
+        simp only [dkk, neg_mul, mul_neg, neg_neg, Finset.sum_mul, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun e₂ _ => by ring
+      have h3 : -(H k l * (H k k * dll)) =
+          ∑ e₂ : Edge4, H k l * H k k *
+            (Real.sin (θ e₂) * γ' e₂ * (H l e₂.1.1 * H e₂.1.2 l + H l e₂.1.2 * H e₂.1.1 l)) := by
+        simp only [dll, mul_neg, neg_neg, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun e₂ _ => by ring
+      have h4 : -(2 * ∑ e₂ : Edge4, Real.sin (θ e₂) * γ' e₂ * gramCofactorBracket H k l e₂.1.1 e₂.1.2) =
+          ∑ e₂ : Edge4, -(2 * (Real.sin (θ e₂) * γ' e₂ * gramCofactorBracket H k l e₂.1.1 e₂.1.2)) := by
+        simp only [Finset.mul_sum, Finset.sum_neg_distrib]
+      have hsplit : 2 * (H k k * H l l) * dkl - H k l * (dkk * H l l + H k k * dll) =
+          2 * (H k k * H l l) * dkl + -(H k l * (dkk * H l l)) + -(H k l * (H k k * dll)) := by ring
+      rw [hsplit, h1, h2, h3, h4, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun e₂ _ => ?_
+      unfold gramCofactorBracket
       rw [hHsym e₂.1.2 k, hHsym e₂.1.1 k, hHsym e₂.1.2 l, hHsym e₂.1.1 l]
       ring
     have hLHS :
@@ -1061,7 +1078,8 @@ private lemma nonEucEdgeLen_hasDerivAt {κ : ℝ} (hκ : κ = 1 ∨ κ = -1)
         (2 * (H k k * H l l) * dkl - H k l * (dkk * H l l + H k k * dll)) /
           (2 * (H k k * H l l) * Real.sqrt (H k k * H l l)) := by
       field_simp [hneS, hneP]
-      nlinarith [hsq]
+      rw [hsq]
+      ring
     rw [hLHS, hNum]
     field_simp [hneS, hneP]
   have hUderiv' : HasDerivAt
@@ -1069,24 +1087,19 @@ private lemma nonEucEdgeLen_hasDerivAt {κ : ℝ} (hκ : κ = 1 ∨ κ = -1)
       (-(∑ e₂ : Edge4, Real.sin (θ e₂) * γ' e₂ * gramCofactorBracket H k l e₂.1.1 e₂.1.2) /
         (H k k * H l l * Real.sqrt (H k k * H l l))) t₀ :=
     hUderiv.congr_deriv hUderiv_val
-  -- Common algebraic identity for `√(κ * (1 - u₀²)) = sin(θ e₁) / √(κ * det G * H_kk * H_ll)`
   have hSinRel : κ * (1 - u₀ ^ 2) =
       (Real.sin (θ e₁) / Real.sqrt (κ * G.det * (H k k * H l l))) ^ 2 := by
-    have hneP : H k k * H l l ≠ 0 := ne_of_gt hPpos
-    have hneD : κ * G.det ≠ 0 := ne_of_gt hκD
-    have hsq : Real.sqrt (κ * G.det * (H k k * H l l)) ^ 2 = κ * G.det * (H k k * H l l) :=
+    have hHkk_ne : H k k ≠ 0 := by intro h0; rw [h0, mul_zero] at hHk_pos; exact lt_irrefl 0 hHk_pos
+    have hHll_ne : H l l ≠ 0 := by intro h0; rw [h0, mul_zero] at hHl_pos; exact lt_irrefl 0 hHl_pos
+    have hsq1 : Real.sqrt (H k k * H l l) ^ 2 = H k k * H l l := Real.sq_sqrt hPpos.le
+    have hsq2 : Real.sqrt (κ * G.det * (H k k * H l l)) ^ 2 = κ * G.det * (H k k * H l l) :=
       Real.sq_sqrt (mul_pos hκD hPpos).le
-    rw [div_pow, hsq]
     have h1 : 1 - u₀ ^ 2 = (H k k * H l l - H k l * H k l) / (H k k * H l l) := by
-      simp only [u₀, div_pow, Real.sq_sqrt hPpos.le]
-      field_simp [hneP]
-      ring
-    rw [h1, hMinor]
-    have hκinv : κ * G.det⁻¹ = (κ * G.det)⁻¹ := by
-      field_simp [hdet_ne, hneD]
-      linear_combination G.det * hκsq
-    field_simp [hneP, hdet_ne, hneD]
-    linear_combination (Real.sin (θ e₁) ^ 2 * G.det) * hκsq
+      change 1 - (H k l / Real.sqrt (H k k * H l l)) ^ 2 = _
+      rw [div_pow, hsq1]
+      field_simp [hHkk_ne, hHll_ne]
+    rw [h1, hMinor, div_pow, hsq2]
+    rcases hκ with rfl | rfl <;> field_simp [hHkk_ne, hHll_ne, hdet_ne]
   have hDenPos : 0 < Real.sqrt (κ * G.det * (H k k * H l l)) :=
     Real.sqrt_pos.mpr (mul_pos hκD hPpos)
   have hRad : Real.sqrt (κ * (1 - u₀ ^ 2)) =
@@ -1099,8 +1112,9 @@ private lemma nonEucEdgeLen_hasDerivAt {κ : ℝ} (hκ : κ = 1 ∨ κ = -1)
   · -- Spherical case `κ = 1`
     have hu_lt : u₀ ^ 2 < 1 := by
       have hpos : 0 < 1 - u₀ ^ 2 := by
-        simpa using (show 0 < (1 : ℝ) * (1 - u₀ ^ 2) by
-          rw [hSinRel]; exact sq_pos_of_pos (div_pos hsin_e1 hDenPos))
+        have h := show 0 < (1 : ℝ) * (1 - u₀ ^ 2) by
+          rw [hSinRel]; exact sq_pos_of_pos (div_pos hsin_e1 hDenPos)
+        linarith
       linarith
     have hu_ne1 : u₀ ≠ 1 := fun h => by rw [h] at hu_lt; norm_num at hu_lt
     have hu_ne_neg1 : u₀ ≠ -1 := fun h => by rw [h] at hu_lt; norm_num at hu_lt
@@ -1115,29 +1129,33 @@ private lemma nonEucEdgeLen_hasDerivAt {κ : ℝ} (hκ : κ = 1 ∨ κ = -1)
     refine hComp.congr_deriv ?_
     have hRad1 : Real.sqrt (1 - u₀ ^ 2) =
         Real.sin (θ e₁) / (Real.sqrt (1 * G.det) * Real.sqrt (H k k * H l l)) := by
-      simpa [hSplitSqrt] using hRad
+      rw [← hSplitSqrt, ← hRad, one_mul]
     rw [hRad1]
-    simp only [partialNonEucEdgeLen, G, H, θ, k, l]
     have hneS : Real.sin (θ e₁) ≠ 0 := ne_of_gt hsin_e1
     have hneP : H k k * H l l ≠ 0 := ne_of_gt hPpos
     have hneSqP : Real.sqrt (H k k * H l l) ≠ 0 := ne_of_gt hSqrtPos
     have hneSqD : Real.sqrt (1 * G.det) ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hκD)
-    rw [show ∑ e₂ : Edge4,
-        Real.sqrt (1 * G.det) * (Real.sin (θ e₂) / Real.sin (θ e₁)) *
-          (gramCofactorBracket H k l e₂.1.1 e₂.1.2 / (H k k * H l l)) * γ' e₂ =
+    have hRHS :
+        (∑ e₂ : Edge4, partialNonEucEdgeLen 1 θ e₁ e₂ * γ' e₂) =
         (Real.sqrt (1 * G.det) / (Real.sin (θ e₁) * (H k k * H l l))) *
-          ∑ e₂ : Edge4, Real.sin (θ e₂) * γ' e₂ * gramCofactorBracket H k l e₂.1.1 e₂.1.2 by
+          ∑ e₂ : Edge4, Real.sin (θ e₂) * γ' e₂ * gramCofactorBracket H k l e₂.1.1 e₂.1.2 := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun e₂ _ => ?_
+      change Real.sqrt (1 * G.det) * (Real.sin (θ e₂) / Real.sin (θ e₁)) *
+          (gramCofactorBracket H k l e₂.1.1 e₂.1.2 / (H k k * H l l)) * γ' e₂ = _
       field_simp [hneS, hneP]
-      ring]
+    change -(1 / (Real.sin (θ e₁) / (Real.sqrt (1 * G.det) * Real.sqrt (H k k * H l l)))) *
+        (-(∑ e₂ : Edge4, Real.sin (θ e₂) * γ' e₂ * gramCofactorBracket H k l e₂.1.1 e₂.1.2) /
+          (H k k * H l l * Real.sqrt (H k k * H l l))) =
+      ∑ e₂ : Edge4, partialNonEucEdgeLen 1 θ e₁ e₂ * γ' e₂
+    rw [hRHS]
     field_simp [hneS, hneP, hneSqP, hneSqD]
   · -- Hyperbolic case `κ = -1`
     have hHkl_neg : H k l < 0 := hVal.2.2.2 rfl e₁
     have hu_neg : u₀ < 0 := div_neg_of_neg_of_pos hHkl_neg hSqrtPos
     have hu_gt : 1 < (-u₀) ^ 2 := by
       have hpos : 0 < u₀ ^ 2 - 1 := by
-        have := show 0 < (-1 : ℝ) * (1 - u₀ ^ 2) by
+        have h := show 0 < (-1 : ℝ) * (1 - u₀ ^ 2) by
           rw [hSinRel]; exact sq_pos_of_pos (div_pos hsin_e1 hDenPos)
         linarith
       nlinarith
@@ -1163,69 +1181,71 @@ private lemma nonEucEdgeLen_hasDerivAt {κ : ℝ} (hκ : κ = 1 ∨ κ = -1)
       have hEq : (-u₀) ^ 2 - 1 = (-1 : ℝ) * (1 - u₀ ^ 2) := by ring
       rw [hEq, hRad, hSplitSqrt]
     rw [hRadNeg]
-    simp only [partialNonEucEdgeLen, G, H, θ, k, l]
     have hneS : Real.sin (θ e₁) ≠ 0 := ne_of_gt hsin_e1
     have hneP : H k k * H l l ≠ 0 := ne_of_gt hPpos
     have hneSqP : Real.sqrt (H k k * H l l) ≠ 0 := ne_of_gt hSqrtPos
     have hneSqD : Real.sqrt ((-1 : ℝ) * G.det) ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hκD)
-    rw [show ∑ e₂ : Edge4,
-        Real.sqrt ((-1 : ℝ) * G.det) * (Real.sin (θ e₂) / Real.sin (θ e₁)) *
-          (gramCofactorBracket H k l e₂.1.1 e₂.1.2 / (H k k * H l l)) * γ' e₂ =
+    have hRHS :
+        (∑ e₂ : Edge4, partialNonEucEdgeLen (-1) θ e₁ e₂ * γ' e₂) =
         (Real.sqrt ((-1 : ℝ) * G.det) / (Real.sin (θ e₁) * (H k k * H l l))) *
-          ∑ e₂ : Edge4, Real.sin (θ e₂) * γ' e₂ * gramCofactorBracket H k l e₂.1.1 e₂.1.2 by
+          ∑ e₂ : Edge4, Real.sin (θ e₂) * γ' e₂ * gramCofactorBracket H k l e₂.1.1 e₂.1.2 := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun e₂ _ => ?_
+      change Real.sqrt ((-1 : ℝ) * G.det) * (Real.sin (θ e₂) / Real.sin (θ e₁)) *
+          (gramCofactorBracket H k l e₂.1.1 e₂.1.2 / (H k k * H l l)) * γ' e₂ = _
       field_simp [hneS, hneP]
-      ring]
+    change 1 / (Real.sin (θ e₁) / (Real.sqrt ((-1 : ℝ) * G.det) * Real.sqrt (H k k * H l l))) *
+        -(-(∑ e₂ : Edge4, Real.sin (θ e₂) * γ' e₂ * gramCofactorBracket H k l e₂.1.1 e₂.1.2) /
+          (H k k * H l l * Real.sqrt (H k k * H l l))) =
+      ∑ e₂ : Edge4, partialNonEucEdgeLen (-1) θ e₁ e₂ * γ' e₂
+    rw [hRHS]
     field_simp [hneS, hneP, hneSqP, hneSqD]
 
-private lemma partialNonEucEdgeLen_symm {κ : ℝ} (hκ : κ = 1 ∨ κ = -1)
+private lemma partialNonEucEdgeLen_symm {κ : ℝ}
     {θ : Edge4 → ℝ} (hVal : IsValidNonEucGram κ θ) (e₁ e₂ : Edge4) :
     partialNonEucEdgeLen κ θ e₁ e₂ = partialNonEucEdgeLen κ θ e₂ e₁ := by
   by_cases heq : e₁ = e₂
   · subst heq; rfl
-  set G := gramMat4 θ
-  set H := G⁻¹
+  let G := gramMat4 θ
+  let H := G⁻¹
   have hκD : 0 < κ * G.det := hVal.2.1
   have hdet_ne : G.det ≠ 0 := by
     intro h0; rw [h0, mul_zero] at hκD; exact lt_irrefl 0 hκD
   have hsin : ∀ e : Edge4, Real.sin (θ e) ≠ 0 := fun e =>
     ne_of_gt (Real.sin_pos_of_pos_of_lt_pi (hVal.1 e).1 (hVal.1 e).2)
   have hHkk_ne : ∀ r : Fin 4, H r r ≠ 0 := fun r => by
-    intro h0; have := hVal.2.2.1 r; rw [show (gramMat4 θ)⁻¹ r r = H r r from rfl, h0, mul_zero] at this
-    exact lt_irrefl 0 this
-  have hHsym : ∀ a b : Fin 4, H a b = H b a := fun a b =>
-    (congrFun (congrFun (gramMat4_inv_isSymm θ).eq b) a).symm
+    intro h0; have := hVal.2.2.1 r
+    change 0 < κ * H r r at this
+    rw [h0, mul_zero] at this; exact lt_irrefl 0 this
+  have hHsym : ∀ a b : Fin 4, H a b = H b a := fun a b => by
+    have h := congrFun (congrFun (gramMat4_inv_isSymm θ).eq b) a
+    simpa [H, G, Matrix.transpose_apply] using h
   have hMin : ∀ e : Edge4,
       H (oppEdge e).1.1 (oppEdge e).1.1 * H (oppEdge e).1.2 (oppEdge e).1.2 -
         H (oppEdge e).1.1 (oppEdge e).1.2 * H (oppEdge e).1.1 (oppEdge e).1.2 =
       G.det⁻¹ * Real.sin (θ e) ^ 2 := fun e =>
     inv_minor_identity_gramMat4 θ hdet_ne e
-  -- Prove the symmetry case-by-case over the 6 × 6 pairs of `Edge4`
-  have hAux : ∀ (a b c d : Fin 4) (f₁ f₂ : Edge4),
-      oppEdge f₁ = ⟨(c, d), by
-        have := (oppEdge f₁).2; exact this⟩ →
-      True := fun _ _ _ _ _ _ _ => trivial
-  clear hAux
   have hDisj : ∀ (f₁ f₂ : Edge4), oppEdge f₁ = f₂ →
       partialNonEucEdgeLen κ θ f₁ f₂ =
         Real.sqrt (κ * G.det) * Real.sin (θ f₁) * Real.sin (θ f₂) * G.det⁻¹ := by
     intro f₁ f₂ hopp
-    simp only [partialNonEucEdgeLen, G, H, hopp, gramCofactorBracket]
     have hM := hMin f₁
     rw [hopp] at hM
-    set p := f₂.1.1
-    set q := f₂.1.2
+    let p := f₂.1.1
+    let q := f₂.1.2
     have hsym_qp : H q p = H p q := hHsym q p
-    have hbr :
-        H p p * H q q * (H p p * H q q + H p q * H q p) -
-          H p q * H q q * H p p * H p q - H p q * H p p * H q p * H q q =
+    have hbr : gramCofactorBracket H p q p q =
         H p p * H q q * (H p p * H q q - H p q * H p q) := by
-      rw [hsym_qp]; ring
+      unfold gramCofactorBracket; rw [hsym_qp]; ring
+    change Real.sqrt (κ * G.det) * (Real.sin (θ f₂) / Real.sin (θ f₁)) *
+      (gramCofactorBracket H (oppEdge f₁).1.1 (oppEdge f₁).1.2 p q /
+        (H (oppEdge f₁).1.1 (oppEdge f₁).1.1 * H (oppEdge f₁).1.2 (oppEdge f₁).1.2)) = _
+    rw [hopp]
+    change Real.sqrt (κ * G.det) * (Real.sin (θ f₂) / Real.sin (θ f₁)) *
+      (gramCofactorBracket H p q p q / (H p p * H q q)) = _
     rw [hbr, hM]
     have hne1 : Real.sin (θ f₁) ≠ 0 := hsin f₁
-    have hneP : H p p * H q q ≠ 0 := mul_ne_zero (hHkk_ne p) (hHkk_ne q)
-    field_simp [hne1, hneP, hdet_ne]
+    field_simp [hne1, hHkk_ne p, hHkk_ne q, hdet_ne]
   have hAdj : ∀ (f₁ f₂ : Edge4) (a c d : Fin 4),
       ((oppEdge f₁).1.1 = c ∧ (oppEdge f₁).1.2 = d ∨
        (oppEdge f₁).1.1 = d ∧ (oppEdge f₁).1.2 = c) →
@@ -1233,7 +1253,6 @@ private lemma partialNonEucEdgeLen_symm {κ : ℝ} (hκ : κ = 1 ∨ κ = -1)
       partialNonEucEdgeLen κ θ f₁ f₂ =
         Real.sqrt (κ * G.det) * Real.sin (θ f₁) * Real.sin (θ f₂) * G.det⁻¹ * (H a d / H d d) := by
     intro f₁ f₂ a c d hcd hac
-    simp only [partialNonEucEdgeLen, G, H, gramCofactorBracket]
     have hM := hMin f₁
     have hMcd : H c c * H d d - H c d * H c d = G.det⁻¹ * Real.sin (θ f₁) ^ 2 := by
       rcases hcd with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -1277,62 +1296,34 @@ private lemma partialNonEucEdgeLen_symm {κ : ℝ} (hκ : κ = 1 ∨ κ = -1)
     have hne1 : Real.sin (θ f₁) ≠ 0 := hsin f₁
     have hneD : H d d ≠ 0 := hHkk_ne d
     field_simp [hne1, hneD, hdet_ne]
-  rcases e₁ with ⟨⟨i₁, j₁⟩, hij₁⟩
-  rcases e₂ with ⟨⟨i₂, j₂⟩, hij₂⟩
-  fin_cases i₁ <;> fin_cases j₁ <;> fin_cases i₂ <;> fin_cases j₂
-  all_goals first
-    | (exfalso; exact (by decide : ¬ _ < _) hij₁)
-    | (exfalso; exact (by decide : ¬ _ < _) hij₂)
-    | rfl
-    | (rw [hDisj _ _ (by decide), hDisj _ _ (by decide)]; ring)
-    | (rw [hAdj _ _ 0 2 3 (Or.inl ⟨rfl, rfl⟩) (Or.inl ⟨rfl, rfl⟩),
-           hAdj _ _ 0 1 3 (Or.inl ⟨rfl, rfl⟩) (Or.inl ⟨rfl, rfl⟩)]; ring)
-    | (rw [hAdj _ _ 0 3 2 (Or.inr ⟨rfl, rfl⟩) (Or.inl ⟨rfl, rfl⟩),
-           hAdj _ _ 0 1 2 (Or.inl ⟨rfl, rfl⟩) (Or.inl ⟨rfl, rfl⟩)]; ring)
-    | (rw [hAdj _ _ 1 2 3 (Or.inl ⟨rfl, rfl⟩) (Or.inl ⟨rfl, rfl⟩),
-           hAdj _ _ 1 0 3 (Or.inl ⟨rfl, rfl⟩) (Or.inr ⟨rfl, rfl⟩)]; ring)
-    | (rw [hAdj _ _ 1 3 2 (Or.inr ⟨rfl, rfl⟩) (Or.inl ⟨rfl, rfl⟩),
-           hAdj _ _ 1 0 2 (Or.inl ⟨rfl, rfl⟩) (Or.inr ⟨rfl, rfl⟩)]; ring)
-    | (rw [hAdj _ _ 0 1 3 (Or.inl ⟨rfl, rfl⟩) (Or.inl ⟨rfl, rfl⟩),
-           hAdj _ _ 0 2 3 (Or.inl ⟨rfl, rfl⟩) (Or.inl ⟨rfl, rfl⟩)]; ring)
-    | (rw [hAdj _ _ 0 3 1 (Or.inr ⟨rfl, rfl⟩) (Or.inl ⟨rfl, rfl⟩),
-           hAdj _ _ 0 2 1 (Or.inr ⟨rfl, rfl⟩) (Or.inl ⟨rfl, rfl⟩)]; ring)
-    | (rw [hAdj _ _ 2 1 3 (Or.inl ⟨rfl, rfl⟩) (Or.inr ⟨rfl, rfl⟩),
-           hAdj _ _ 2 0 3 (Or.inl ⟨rfl, rfl⟩) (Or.inr ⟨rfl, rfl⟩)]; ring)
-    | (rw [hAdj _ _ 2 3 1 (Or.inr ⟨rfl, rfl⟩) (Or.inl ⟨rfl, rfl⟩),
-           hAdj _ _ 2 0 1 (Or.inl ⟨rfl, rfl⟩) (Or.inr ⟨rfl, rfl⟩)]; ring)
-    | (rw [hAdj _ _ 0 1 2 (Or.inl ⟨rfl, rfl⟩) (Or.inl ⟨rfl, rfl⟩),
-           hAdj _ _ 0 3 2 (Or.inr ⟨rfl, rfl⟩) (Or.inl ⟨rfl, rfl⟩)]; ring)
-    | (rw [hAdj _ _ 0 2 1 (Or.inr ⟨rfl, rfl⟩) (Or.inl ⟨rfl, rfl⟩),
-           hAdj _ _ 0 3 1 (Or.inr ⟨rfl, rfl⟩) (Or.inl ⟨rfl, rfl⟩)]; ring)
-    | (rw [hAdj _ _ 3 1 2 (Or.inl ⟨rfl, rfl⟩) (Or.inr ⟨rfl, rfl⟩),
-           hAdj _ _ 3 0 2 (Or.inl ⟨rfl, rfl⟩) (Or.inr ⟨rfl, rfl⟩)]; ring)
-    | (rw [hAdj _ _ 3 2 1 (Or.inr ⟨rfl, rfl⟩) (Or.inr ⟨rfl, rfl⟩),
-           hAdj _ _ 3 0 1 (Or.inl ⟨rfl, rfl⟩) (Or.inr ⟨rfl, rfl⟩)]; ring)
-    | (rw [hAdj _ _ 1 0 3 (Or.inl ⟨rfl, rfl⟩) (Or.inr ⟨rfl, rfl⟩),
-           hAdj _ _ 1 2 3 (Or.inl ⟨rfl, rfl⟩) (Or.inl ⟨rfl, rfl⟩)]; ring)
-    | (rw [hAdj _ _ 2 0 3 (Or.inl ⟨rfl, rfl⟩) (Or.inr ⟨rfl, rfl⟩),
-           hAdj _ _ 2 1 3 (Or.inl ⟨rfl, rfl⟩) (Or.inr ⟨rfl, rfl⟩)]; ring)
-    | (rw [hAdj _ _ 1 3 0 (Or.inr ⟨rfl, rfl⟩) (Or.inl ⟨rfl, rfl⟩),
-           hAdj _ _ 1 2 0 (Or.inr ⟨rfl, rfl⟩) (Or.inl ⟨rfl, rfl⟩)]; ring)
-    | (rw [hAdj _ _ 2 3 0 (Or.inr ⟨rfl, rfl⟩) (Or.inl ⟨rfl, rfl⟩),
-           hAdj _ _ 2 1 0 (Or.inr ⟨rfl, rfl⟩) (Or.inr ⟨rfl, rfl⟩)]; ring)
-    | (rw [hAdj _ _ 1 0 2 (Or.inl ⟨rfl, rfl⟩) (Or.inr ⟨rfl, rfl⟩),
-           hAdj _ _ 1 3 2 (Or.inr ⟨rfl, rfl⟩) (Or.inl ⟨rfl, rfl⟩)]; ring)
-    | (rw [hAdj _ _ 3 0 2 (Or.inl ⟨rfl, rfl⟩) (Or.inr ⟨rfl, rfl⟩),
-           hAdj _ _ 3 1 2 (Or.inl ⟨rfl, rfl⟩) (Or.inr ⟨rfl, rfl⟩)]; ring)
-    | (rw [hAdj _ _ 1 2 0 (Or.inr ⟨rfl, rfl⟩) (Or.inl ⟨rfl, rfl⟩),
-           hAdj _ _ 1 3 0 (Or.inr ⟨rfl, rfl⟩) (Or.inl ⟨rfl, rfl⟩)]; ring)
-    | (rw [hAdj _ _ 3 2 0 (Or.inr ⟨rfl, rfl⟩) (Or.inr ⟨rfl, rfl⟩),
-           hAdj _ _ 3 1 0 (Or.inr ⟨rfl, rfl⟩) (Or.inr ⟨rfl, rfl⟩)]; ring)
-    | (rw [hAdj _ _ 2 0 1 (Or.inl ⟨rfl, rfl⟩) (Or.inr ⟨rfl, rfl⟩),
-           hAdj _ _ 2 3 1 (Or.inr ⟨rfl, rfl⟩) (Or.inl ⟨rfl, rfl⟩)]; ring)
-    | (rw [hAdj _ _ 3 0 1 (Or.inl ⟨rfl, rfl⟩) (Or.inr ⟨rfl, rfl⟩),
-           hAdj _ _ 3 2 1 (Or.inr ⟨rfl, rfl⟩) (Or.inr ⟨rfl, rfl⟩)]; ring)
-    | (rw [hAdj _ _ 2 1 0 (Or.inr ⟨rfl, rfl⟩) (Or.inr ⟨rfl, rfl⟩),
-           hAdj _ _ 2 3 0 (Or.inr ⟨rfl, rfl⟩) (Or.inl ⟨rfl, rfl⟩)]; ring)
-    | (rw [hAdj _ _ 3 1 0 (Or.inr ⟨rfl, rfl⟩) (Or.inr ⟨rfl, rfl⟩),
-           hAdj _ _ 3 2 0 (Or.inr ⟨rfl, rfl⟩) (Or.inr ⟨rfl, rfl⟩)]; ring)
+  have hPair : ∀ (f₁ f₂ : Edge4) (a b c d : Fin 4),
+      ((oppEdge f₁).1.1 = c ∧ (oppEdge f₁).1.2 = d ∨
+       (oppEdge f₁).1.1 = d ∧ (oppEdge f₁).1.2 = c) →
+      (f₂.1.1 = a ∧ f₂.1.2 = c ∨ f₂.1.1 = c ∧ f₂.1.2 = a) →
+      ((oppEdge f₂).1.1 = b ∧ (oppEdge f₂).1.2 = d ∨
+       (oppEdge f₂).1.1 = d ∧ (oppEdge f₂).1.2 = b) →
+      (f₁.1.1 = a ∧ f₁.1.2 = b ∨ f₁.1.1 = b ∧ f₁.1.2 = a) →
+      partialNonEucEdgeLen κ θ f₁ f₂ = partialNonEucEdgeLen κ θ f₂ f₁ := by
+    intro f₁ f₂ a b c d h1 h2 h3 h4
+    rw [hAdj f₁ f₂ a c d h1 h2, hAdj f₂ f₁ a b d h3 h4]
+    ring
+  have hAdjExists : ∀ f₁ f₂ : Edge4, f₁ ≠ f₂ → oppEdge f₁ ≠ f₂ →
+      ∃ a b c d : Fin 4,
+        ((oppEdge f₁).1.1 = c ∧ (oppEdge f₁).1.2 = d ∨
+         (oppEdge f₁).1.1 = d ∧ (oppEdge f₁).1.2 = c) ∧
+        (f₂.1.1 = a ∧ f₂.1.2 = c ∨ f₂.1.1 = c ∧ f₂.1.2 = a) ∧
+        ((oppEdge f₂).1.1 = b ∧ (oppEdge f₂).1.2 = d ∨
+         (oppEdge f₂).1.1 = d ∧ (oppEdge f₂).1.2 = b) ∧
+        (f₁.1.1 = a ∧ f₁.1.2 = b ∨ f₁.1.1 = b ∧ f₁.1.2 = a) := by
+    decide
+  by_cases hopp : oppEdge e₁ = e₂
+  · have hopp2 : oppEdge e₂ = e₁ := by
+      have hInv : ∀ e : Edge4, oppEdge (oppEdge e) = e := by decide
+      rw [← hopp, hInv]
+    rw [hDisj e₁ e₂ hopp, hDisj e₂ e₁ hopp2]
+    ring
+  · obtain ⟨a, b, c, d, h1, h2, h3, h4⟩ := hAdjExists e₁ e₂ heq hopp
+    exact hPair e₁ e₂ a b c d h1 h2 h3 h4
 
 private lemma continuousOn_gramMat4_inv_entry {X : Type*} [TopologicalSpace X] {S : Set X}
     {φ : X → Edge4 → ℝ} (hφ : ∀ e : Edge4, ContinuousOn (fun x => φ x e) S)
@@ -1351,16 +1342,16 @@ private lemma continuousOn_gramMat4_inv_entry {X : Type*} [TopologicalSpace X] {
           ∏ i : Fin 4, gramMat4 (φ x) (σ i) i := by
       funext x; simp [Matrix.det_apply, Units.smul_def, zsmul_eq_mul]
     rw [hEq]
-    exact continuousOn_finset_sum _ fun σ _ =>
-      continuousOn_const.mul (continuousOn_finset_prod _ fun i _ => hG (σ i) i)
+    exact continuousOn_finsetSum _ fun σ _ =>
+      continuousOn_const.mul (continuousOn_finsetProd _ fun i _ => hG (σ i) i)
   have hAdjCont : ContinuousOn (fun x => (gramMat4 (φ x)).adjugate r s) S := by
     have hEq : (fun x => (gramMat4 (φ x)).adjugate r s) =
         fun x => ∑ σ : Equiv.Perm (Fin 4), ((Equiv.Perm.sign σ : ℤ) : ℝ) *
           ∏ i : Fin 4, ((gramMat4 (φ x)).updateRow s (Pi.single r 1)) (σ i) i := by
       funext x; simp [Matrix.adjugate_apply, Matrix.det_apply, Units.smul_def, zsmul_eq_mul]
     rw [hEq]
-    refine continuousOn_finset_sum _ fun σ _ =>
-      continuousOn_const.mul (continuousOn_finset_prod _ fun i _ => ?_)
+    refine continuousOn_finsetSum _ fun σ _ =>
+      continuousOn_const.mul (continuousOn_finsetProd _ fun i _ => ?_)
     by_cases his : σ i = s
     · simp only [his, Matrix.updateRow_self]; exact continuousOn_const
     · simp only [Matrix.updateRow_ne his]; exact hG (σ i) i
@@ -1419,7 +1410,9 @@ private lemma continuousOn_nonEucEdgeLen {X : Type*} [TopologicalSpace X] {S : S
       have hpos1 : 0 < -((gramMat4 (φ x))⁻¹ k l /
           Real.sqrt ((gramMat4 (φ x))⁻¹ k k * (gramMat4 (φ x))⁻¹ l l)) :=
         neg_pos.mpr (div_neg_of_neg_of_pos hkl hsqPos)
-      have hnn : 0 ≤ Real.sqrt _ := Real.sqrt_nonneg _
+      have hnn : 0 ≤ Real.sqrt ((-((gramMat4 (φ x))⁻¹ k l /
+          Real.sqrt ((gramMat4 (φ x))⁻¹ k k * (gramMat4 (φ x))⁻¹ l l))) ^ 2 - 1) :=
+        Real.sqrt_nonneg _
       linarith
 
 private lemma continuousOn_partialNonEucEdgeLen {X : Type*} [TopologicalSpace X] {S : Set X}
@@ -1444,8 +1437,8 @@ private lemma continuousOn_partialNonEucEdgeLen {X : Type*} [TopologicalSpace X]
           ∏ i : Fin 4, gramMat4 (φ x) (σ i) i := by
       funext x; simp [Matrix.det_apply, Units.smul_def, zsmul_eq_mul]
     rw [hEq]
-    exact continuousOn_finset_sum _ fun σ _ =>
-      continuousOn_const.mul (continuousOn_finset_prod _ fun i _ => hG (σ i) i)
+    exact continuousOn_finsetSum _ fun σ _ =>
+      continuousOn_const.mul (continuousOn_finsetProd _ fun i _ => hG (σ i) i)
   have hκsq : κ * κ = 1 := by rcases hκ with rfl | rfl <;> norm_num
   set k := (oppEdge e₁).1.1
   set l := (oppEdge e₁).1.2
@@ -1495,8 +1488,8 @@ private lemma schlafliPotential_hasDerivAt_and_path_indep {κ V₀ : ℝ} (hκ :
           (γ t e - θ₀ e) +
         nonEucEdgeLen κ (angleSegment θ₀ (γ t) s) e * γ' t e)
   have hF'ContOnS : ContinuousOn (fun p : ℝ × ℝ => F' p.1 p.2) S := by
-    refine continuousOn_const.mul (continuousOn_finset_sum _ fun e _ => ContinuousOn.add ?_ ?_)
-    · refine (continuousOn_finset_sum _ fun e' _ => ?_).mul
+    refine continuousOn_const.mul (continuousOn_finsetSum _ fun e _ => ContinuousOn.add ?_ ?_)
+    · refine (continuousOn_finsetSum _ fun e' _ => ?_).mul
         (((hγCont e).comp continuous_fst).sub continuous_const).continuousOn
       exact (continuousOn_partialNonEucEdgeLen hκ hφCont hφVal e e').mul
         (continuous_snd.mul ((hγ'Cont e').comp continuous_fst)).continuousOn
@@ -1512,7 +1505,7 @@ private lemma schlafliPotential_hasDerivAt_and_path_indep {κ V₀ : ℝ} (hκ :
       Icc_mem_nhds (by linarith [ht₀.1]) (by linarith [ht₀.2])
     have hFContAt : ∀ t ∈ Icc (a - 1) (b + 1), ContinuousOn (F t) (Icc (0 : ℝ) 1) := by
       intro t ht
-      refine continuousOn_const.mul (continuousOn_finset_sum _ fun e _ => ?_)
+      refine continuousOn_const.mul (continuousOn_finsetSum _ fun e _ => ?_)
       have h1 : ContinuousOn (fun s => nonEucEdgeLen κ (angleSegment θ₀ (γ t) s) e) (Icc (0 : ℝ) 1) :=
         continuousOn_nonEucEdgeLen hκ
           (fun e' => (continuous_const.add (continuous_id.mul continuous_const)).continuousOn)
@@ -1526,10 +1519,16 @@ private lemma schlafliPotential_hasDerivAt_and_path_indep {κ V₀ : ℝ} (hκ :
     have hF_int : IntervalIntegrable (F t₀) volume 0 1 :=
       (hFContAt t₀ ⟨by linarith [ht₀.1], by linarith [ht₀.2]⟩).intervalIntegrable_of_Icc (by norm_num)
     have hF'_cont : ContinuousOn (F' t₀) (Icc (0 : ℝ) 1) := by
-      have hcomp : ContinuousOn (fun s => F' t₀ s) (Icc (0 : ℝ) 1) :=
-        hF'ContOnS.comp (continuous_const.prodMk continuous_id).continuousOn
-          fun s hs => ⟨⟨by linarith [ht₀.1], by linarith [ht₀.2]⟩, hs⟩
-      exact hcomp
+      have ht₀S : t₀ ∈ Icc (a - 1) (b + 1) := ⟨by linarith [ht₀.1], by linarith [ht₀.2]⟩
+      have hsegCont : ∀ e : Edge4, ContinuousOn (fun s => angleSegment θ₀ (γ t₀) s e) (Icc (0 : ℝ) 1) :=
+        fun e => (continuous_const.add (continuous_id.mul continuous_const)).continuousOn
+      have hsegVal : ∀ s ∈ Icc (0 : ℝ) 1, IsValidNonEucGram κ (angleSegment θ₀ (γ t₀) s) :=
+        fun s hs => hStar t₀ ht₀S s hs
+      refine continuousOn_const.mul (continuousOn_finsetSum _ fun e _ => ContinuousOn.add ?_ ?_)
+      · refine (continuousOn_finsetSum _ fun e' _ => ?_).mul continuousOn_const
+        exact (continuousOn_partialNonEucEdgeLen hκ hsegCont hsegVal e e').mul
+          (continuous_id.mul continuous_const).continuousOn
+      · exact (continuousOn_nonEucEdgeLen hκ hsegCont hsegVal e).mul continuousOn_const
     have hF'_meas : AEStronglyMeasurable (F' t₀) (volume.restrict (Ι (0 : ℝ) 1)) := by
       have huIoc : Ι (0 : ℝ) 1 ⊆ Icc (0 : ℝ) 1 := by
         rw [uIoc_of_le (by norm_num : (0 : ℝ) ≤ 1)]; exact Ioc_subset_Icc_self
@@ -1579,8 +1578,8 @@ private lemma schlafliPotential_hasDerivAt_and_path_indep {κ V₀ : ℝ} (hκ :
         exact (nonEucEdgeLen_hasDerivAt hκ hsegS hValS e).mul_const (γ' t₀ e)
       have hProdS := (hasDerivAt_id s).mul (hSumS.const_mul (κ / 2))
       refine hProdS.congr_deriv ?_
-      simp only [F', one_mul]
-      rw [← mul_add]
+      simp only [F', one_mul, id]
+      rw [mul_left_comm s (κ / 2), ← mul_add]
       congr 1
       rw [Finset.sum_add_distrib]
       have hSwap :
@@ -1594,7 +1593,7 @@ private lemma schlafliPotential_hasDerivAt_and_path_indep {κ V₀ : ℝ} (hκ :
         simp_rw [Finset.sum_mul, Finset.mul_sum]
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun e _ => Finset.sum_congr rfl fun e' _ => ?_
-        rw [partialNonEucEdgeLen_symm hκ hValS e' e]
+        rw [partialNonEucEdgeLen_symm hValS e' e]
         ring
       rw [add_comm, hSwap]
     have hEval : (∫ s in (0 : ℝ)..1, F' t₀ s) =
@@ -1610,7 +1609,7 @@ private lemma schlafliPotential_hasDerivAt_and_path_indep {κ V₀ : ℝ} (hκ :
   refine ⟨hDerivAt, ?_⟩
   have hIntCont : ContinuousOn
       (fun t => (κ / 2) * ∑ e : Edge4, nonEucEdgeLen κ (γ t) e * γ' t e) (Icc a b) := by
-    refine continuousOn_const.mul (continuousOn_finset_sum _ fun e _ => ?_)
+    refine continuousOn_const.mul (continuousOn_finsetSum _ fun e _ => ?_)
     have hValT : ∀ t ∈ Icc a b, IsValidNonEucGram κ (γ t) := fun t ht => by
       have hSeg1 : angleSegment θ₀ (γ t) 1 = γ t := by funext e'; simp [angleSegment]
       rw [← hSeg1]
@@ -1628,8 +1627,9 @@ private lemma rightSphericalAngles_valid :
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [gramMat4, rightSphericalAngles, Real.cos_pi_div_two]
-  have hGinv : (gramMat4 rightSphericalAngles)⁻¹ = 1 := by rw [hG, Matrix.inv_one]
-  refine ⟨⟨fun _ => ⟨by positivity, by linarith [Real.pi_pos]⟩, ?_, ?_, ?_⟩, ?_⟩
+  have hGinv : (gramMat4 rightSphericalAngles)⁻¹ = 1 := by rw [hG, inv_one]
+  refine ⟨⟨fun _ => ⟨by unfold rightSphericalAngles; positivity,
+      by unfold rightSphericalAngles; linarith [Real.pi_pos]⟩, ?_, ?_, ?_⟩, ?_⟩
   · rw [hG, Matrix.det_one]; norm_num
   · intro k; rw [hGinv]; simp
   · intro h; norm_num at h
@@ -1656,7 +1656,7 @@ private lemma compactHyperbolicAngles_valid :
        -(10 / 7), -(10 / 7), -(5 / 7), -(10 / 7);
        -(10 / 7), -(10 / 7), -(10 / 7), -(5 / 7)]
   have hDet : (gramMat4 compactHyperbolicAngles).det = -(343 / 625) := by
-    rw [hG, Matrix.det_fin_four]
+    rw [hG, det_fin_four]
     norm_num [Fin.isValue]
   have hMul : gramMat4 compactHyperbolicAngles * Hexp = 1 := by
     rw [hG]
@@ -1668,26 +1668,24 @@ private lemma compactHyperbolicAngles_valid :
   refine ⟨⟨fun _ => ⟨Real.arccos_pos.mpr (by norm_num), Real.arccos_lt_pi.mpr (by norm_num)⟩,
     ?_, ?_, ?_⟩, ?_⟩
   · rw [hDet]; norm_num
-  · intro k; rw [hGinv]; fin_cases k <;> simp [Hexp] <;> norm_num
+  · intro k; rw [hGinv]; fin_cases k <;> simp [Hexp]
   · intro _ e
     rw [hGinv]
     rcases e with ⟨⟨i, j⟩, hij⟩
     fin_cases i <;> fin_cases j
     all_goals first
       | (exfalso; exact (by decide : ¬ _ < _) hij)
-      | (simp [oppEdge, Hexp]; norm_num)
+      | simp [oppEdge, Hexp]
   · intro e
     have hValU : -(Hexp (oppEdge e).1.1 (oppEdge e).1.2) /
         Real.sqrt (Hexp (oppEdge e).1.1 (oppEdge e).1.1 * Hexp (oppEdge e).1.2 (oppEdge e).1.2) = 2 := by
+      have hsq : Real.sqrt ((5 / 7 : ℝ) * (5 / 7)) = 5 / 7 := by
+        rw [← sq, Real.sqrt_sq (by norm_num)]
       rcases e with ⟨⟨i, j⟩, hij⟩
       fin_cases i <;> fin_cases j
       all_goals first
         | (exfalso; exact (by decide : ¬ _ < _) hij)
-        | (simp [oppEdge, Hexp]
-           have hsq : Real.sqrt ((-(5 / 7 : ℝ)) * -(5 / 7)) = 5 / 7 := by
-             rw [show (-(5 / 7 : ℝ)) * -(5 / 7) = (5 / 7) ^ 2 by norm_num,
-                 Real.sqrt_sq (by norm_num)]
-           rw [hsq]; norm_num)
+        | (simp [oppEdge, Hexp, hsq]; norm_num)
     have hne1 : (-1 : ℝ) ≠ 1 := by norm_num
     have hLen : nonEucEdgeLen (-1) compactHyperbolicAngles e = realArccosh 2 := by
       simp only [nonEucEdgeLen, hne1, ↓reduceIte, hGinv, hValU]
@@ -1767,9 +1765,9 @@ theorem thm_non_euclidean_spherical_and_hyperbolic_schlafli_identity :
   intro κ hκ
   refine ⟨fun θ hVal => ⟨fun e => inv_minor_identity_gramMat4 θ (by
       intro h0; have := hVal.2.1; rw [h0, mul_zero] at this; exact lt_irrefl 0 this) e,
-    fun e₁ e₂ => partialNonEucEdgeLen_symm hκ hVal e₁ e₂⟩, ?_⟩
+    fun e₁ e₂ => partialNonEucEdgeLen_symm hVal e₁ e₂⟩, ?_⟩
   intro V₀ θ₀ γ γ' a b hab hγ hγ'Cont hStar
-  have hP := schlafliPotential_hasDerivAt_and_path_indep hκ hab hγ hγ'Cont hStar
+  have hP := schlafliPotential_hasDerivAt_and_path_indep (V₀ := V₀) hκ hab hγ hγ'Cont hStar
   refine ⟨hP.1, hP.2, fun hloop => ?_⟩
   rw [hP.2, hloop, sub_self]
 
