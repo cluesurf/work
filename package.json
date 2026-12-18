@@ -30,7 +30,10 @@
   "scripts": {
     "make": "tsc -p tsconfig.json",
     "prepare": "tsc -p tsconfig.json",
-    "test": "node --experimental-strip-types --test base/typescript/test.ts"
+    "test": "node --experimental-strip-types --test base/typescript/test.ts",
+    "verify:hygiene": "node --experimental-strip-types task/check-lean-hygiene.ts",
+    "verify:dossier": "node --experimental-strip-types task/verify-work-dossier.ts",
+    "verify:kernels": "node --experimental-strip-types task/check-multi-kernel.ts"
   },
   "devDependencies": {
     "@types/node": "^22.15.21",

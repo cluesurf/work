@@ -19,6 +19,7 @@ public import Work.SpectralMourreDispersiveAndKnabeGapTransfer
 
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.Tactic.FieldSimp
@@ -89,15 +90,12 @@ open Work.CliffordSpin10TrialityAndModularHomology
 
 /-! ## Section 1: Infinite-Volume Lieb-Robinson Thermodynamic Limit -/
 
-section InfiniteVolumeHelpers
+section RingHelpers
 
-variable {𝓐 : Type*} [NormedRing 𝓐] [NormedAlgebra ℝ 𝓐] [CompleteSpace 𝓐]
+variable {𝓐 : Type*} [Ring 𝓐]
 
 private theorem comm_antisymm_local (A B : 𝓐) : comm A B = -comm B A := by
   simp [BanachOperatorLieTrotterAndLiebRobinson.comm]
-
-private theorem norm_comm_symm_local (A B : 𝓐) : ‖comm A B‖ = ‖comm B A‖ := by
-  rw [comm_antisymm_local, norm_neg]
 
 private theorem comm_zero_right_local (A : 𝓐) : comm A 0 = 0 := by
   simp [BanachOperatorLieTrotterAndLiebRobinson.comm]
@@ -120,14 +118,6 @@ private theorem comm_sub_left_local (A B C : 𝓐) :
   simp only [BanachOperatorLieTrotterAndLiebRobinson.comm, sub_mul, mul_sub]
   abel
 
-private theorem comm_smul_left_local (r : ℝ) (A B : 𝓐) :
-    comm (r • A) B = r • comm A B := by
-  simp only [BanachOperatorLieTrotterAndLiebRobinson.comm, smul_mul_assoc, mul_smul_comm, smul_sub]
-
-private theorem comm_smul_right_local (r : ℝ) (A B : 𝓐) :
-    comm A (r • B) = r • comm A B := by
-  simp only [BanachOperatorLieTrotterAndLiebRobinson.comm, smul_mul_assoc, mul_smul_comm, smul_sub]
-
 private theorem comm_finset_sum_left_local {ι : Type*} (s : Finset ι) (f : ι → 𝓐) (B : 𝓐) :
     comm (∑ i ∈ s, f i) B = ∑ i ∈ s, comm (f i) B := by
   simp only [BanachOperatorLieTrotterAndLiebRobinson.comm, Finset.sum_mul, Finset.mul_sum,
@@ -140,6 +130,47 @@ private theorem comm_finset_sum_right_local {ι : Type*} (A : 𝓐) (s : Finset 
 
 private theorem commute_iff_comm_eq_zero (A B : 𝓐) : Commute A B ↔ comm A B = 0 := by
   rw [Commute, SemiconjBy, BanachOperatorLieTrotterAndLiebRobinson.comm, sub_eq_zero]
+
+private theorem comm_jacobi_local (A B C : 𝓐) :
+    comm A (comm B C) = comm (comm A B) C + comm B (comm A C) := by
+  simp only [BanachOperatorLieTrotterAndLiebRobinson.comm, mul_sub, sub_mul, mul_assoc]
+  abel
+
+end RingHelpers
+
+section AlgebraHelpers
+
+variable {𝓐 : Type*} [Ring 𝓐] [Algebra ℝ 𝓐]
+
+private theorem comm_smul_left_local (r : ℝ) (A B : 𝓐) :
+    comm (r • A) B = r • comm A B := by
+  simp only [BanachOperatorLieTrotterAndLiebRobinson.comm, smul_mul_assoc, mul_smul_comm, smul_sub]
+
+private theorem comm_smul_right_local (r : ℝ) (A B : 𝓐) :
+    comm A (r • B) = r • comm A B := by
+  simp only [BanachOperatorLieTrotterAndLiebRobinson.comm, smul_mul_assoc, mul_smul_comm, smul_sub]
+
+end AlgebraHelpers
+
+section NormedRingHelpers
+
+variable {𝓐 : Type*} [NormedRing 𝓐]
+
+private theorem norm_comm_symm_local (A B : 𝓐) : ‖comm A B‖ = ‖comm B A‖ := by
+  rw [comm_antisymm_local, norm_neg]
+
+private theorem norm_comm_le_local (A B : 𝓐) : ‖comm A B‖ ≤ 2 * ‖A‖ * ‖B‖ := by
+  dsimp [BanachOperatorLieTrotterAndLiebRobinson.comm]
+  calc
+    ‖A * B - B * A‖ ≤ ‖A * B‖ + ‖B * A‖ := norm_sub_le _ _
+    _ ≤ ‖A‖ * ‖B‖ + ‖B‖ * ‖A‖ := add_le_add (norm_mul_le _ _) (norm_mul_le _ _)
+    _ = 2 * ‖A‖ * ‖B‖ := by ring
+
+end NormedRingHelpers
+
+section InfiniteVolumeHelpers
+
+variable {𝓐 : Type*} [NormedRing 𝓐] [NormedAlgebra ℝ 𝓐] [CompleteSpace 𝓐]
 
 private theorem exp_add_commute_local {x y : 𝓐} (hxy : Commute x y) :
     NormedSpace.exp (x + y) = NormedSpace.exp x * NormedSpace.exp y := by
@@ -161,11 +192,11 @@ private theorem exp_mul_exp_neg_local (x : 𝓐) :
 private theorem commute_exp_of_commute {X Y : 𝓐} (hXY : Commute X Y) :
     Commute X (NormedSpace.exp Y) := by
   have hexp : NormedSpace.exp Y = ∑' n : ℕ, ((n ! : ℝ)⁻¹) • Y ^ n := by
-    simpa only [NormedSpace.exp_eq_tsum ℝ]
+    simp only [NormedSpace.exp_eq_tsum ℝ]
   rw [Commute, SemiconjBy, hexp]
   have hsum : Summable (fun n : ℕ => ((n ! : ℝ)⁻¹) • Y ^ n) :=
     NormedSpace.expSeries_summable' (𝕂 := ℝ) Y
-  rw [hsum.tsum_mul_left X, hsum.tsum_mul_right X]
+  rw [← hsum.tsum_mul_left X, ← hsum.tsum_mul_right X]
   refine tsum_congr fun n => ?_
   rw [mul_smul_comm, smul_mul_assoc]
   congr 1
@@ -606,7 +637,7 @@ theorem thm_infinite_volume_lieb_robinson_cauchy_thermodynamic_limit
     (E_seq : ℕ → Finset E_all) (hMono : Monotone E_seq)
     (X : Finset V) (A : 𝓐)
     (hA_supp : ∀ e : E_all, Disjoint (supp e) X → comm (h e) A = 0)
-    (d : ℕ → ℕ) (hd_pos : ∀ n : ℕ, 1 ≤ d n)
+    (d : ℕ → ℕ)
     (hd_inf : Tendsto d atTop atTop)
     (hdist : ∀ n m : ℕ, n ≤ m → ∀ e ∈ E_seq m \ E_seq n, SeparatedBy supp X (supp e) (d n))
     (μ : ℝ) (hμ : 0 < μ) :
@@ -1184,5 +1215,196 @@ theorem thm_infinite_volume_lieb_robinson_cauchy_thermodynamic_limit
     exact hLR_fin n Y d_XY hd_XY hsep_n B hB_supp hAB_comm μ' hμ' t
   exact ⟨hCauchy, τ_inf, hτ_tendsto, hUnif, hTail, hLR_inf⟩
 
+/-! ## Section 2: Local Extensive-Norm ADHH / KMS Floquet Prethermalization -/
+
+/-- Iterated commutator sequence `ad_{H_{a_1}} ⋯ ad_{H_{a_m}}(O)` indexed by `a : List Bool`,
+where `true` selects `H₁` and `false` selects `H₂`. -/
+def iterAd {𝓐 : Type*} [Ring 𝓐] (H₁ H₂ : 𝓐) : List Bool → 𝓐 → 𝓐
+  | [], O => O
+  | b :: rest, O => comm (if b then H₁ else H₂) (iterAd H₁ H₂ rest O)
+
+/-- `k`-fold adjoint action `ad_X^k(Y)` in any ring `𝓐`. -/
+def iterCommPow {𝓐 : Type*} [Ring 𝓐] (X : 𝓐) : ℕ → 𝓐 → 𝓐
+  | 0, Y => Y
+  | k + 1, Y => comm X (iterCommPow X k Y)
+
+/-- Exact Bernoulli generating-series coefficients `b_k = B_k / k!` satisfying
+`∑_{j=0}^n ((j+1)!)⁻¹ b_{n-j} = δ_{n,0}`. -/
+def bernoulliSeriesCoeff : ℕ → ℝ
+  | 0 => 1
+  | k + 1 =>
+      -(∑ j : Fin (k + 1), (((j.1 + 2)! : ℕ) : ℝ)⁻¹ * bernoulliSeriesCoeff (k - j.1))
+
+/-- Right-logarithmic derivative terms `C_1 = X + Y`, `C_{r+2} = ((r+1)!)⁻¹ ad_X^{r+1}(Y)` of
+`exp(t X) exp(t Y)`. -/
+def bchDriveTerm {𝓐 : Type*} [Ring 𝓐] [Algebra ℝ 𝓐] (X Y : 𝓐) : ℕ → 𝓐
+  | 0 => 0
+  | 1 => X + Y
+  | r + 2 => (((r + 1)! : ℕ) : ℝ)⁻¹ • iterCommPow X (r + 1) Y
+
+/-- Degree-graded iterated Lie bracket `(ad_Ω^k(C))_m` used in the Magnus-BCH recursion. -/
+def magnusIterBracket {𝓐 : Type*} [Ring 𝓐] (Ω C : ℕ → 𝓐) : ℕ → ℕ → 𝓐
+  | 0, m => C m
+  | k + 1, m =>
+      ∑ j ∈ Finset.Icc 1 (m - 1), comm (Ω j) (magnusIterBracket Ω C k (m - j))
+
+/-- All-order Lie-polynomial Baker-Campbell-Hausdorff / Floquet-Magnus coefficient `Ω_m(X, Y)`,
+built purely from nested commutators of `X` and `Y`. -/
+def magnusLieCoeff {𝓐 : Type*} [Ring 𝓐] [Algebra ℝ 𝓐] (X Y : 𝓐) : ℕ → 𝓐
+  | 0 => 0
+  | 1 => X + Y
+  | m + 2 =>
+      (((m + 2 : ℕ) : ℝ)⁻¹) •
+        (bchDriveTerm X Y (m + 2) +
+          ∑ k ∈ Finset.Icc 1 (m + 1),
+            bernoulliSeriesCoeff k •
+              magnusIterBracket (fun j => if j < m + 2 then magnusLieCoeff X Y j else 0)
+                (bchDriveTerm X Y) k (m + 2))
+termination_by m => m
+
+/-- `n`-th order Lie-polynomial truncated Floquet-Magnus effective Hamiltonian
+`H_eff^{(n)}(T) = ∑_{m=1}^n T^{m-1} Ω_m((1/2) H₁, (1/2) H₂)`. -/
+def localEffectiveHamiltonian {𝓐 : Type*} [Ring 𝓐] [Algebra ℝ 𝓐]
+    (H₁ H₂ : 𝓐) (n : ℕ) (T : ℝ) : 𝓐 :=
+  ∑ m ∈ Finset.Icc 1 n, (T ^ (m - 1)) • magnusLieCoeff ((2 : ℝ)⁻¹ • H₁) ((2 : ℝ)⁻¹ • H₂) m
+
+/-- One-cycle Heisenberg stroboscopic map `Φ_T(O) = U(T) O U(T)⁻¹` for the periodic two-step
+Floquet drive `U(T) = exp((T/2) H₁) exp((T/2) H₂)`. -/
+def floquetCycleHeisenberg {𝓐 : Type*} [NormedRing 𝓐] [NormedAlgebra ℝ 𝓐]
+    (H₁ H₂ : 𝓐) (T : ℝ) (O : 𝓐) : 𝓐 :=
+  heisenbergEvol H₁ (T / 2) (heisenbergEvol H₂ (T / 2) O)
+
+section FormalMagnusSeries
+
+/-! ### Part 2.1: Exact Formal Power-Series `dexp` and All-Order Magnus-BCH Matching -/
+
+private theorem two_pow_le_succ_factorial : ∀ k : ℕ, 2 ^ k ≤ (k + 1)!
+  | 0 => by norm_num
+  | k + 1 => by
+      have ih := two_pow_le_succ_factorial k
+      rw [pow_succ, Nat.factorial_succ]
+      have h2 : 2 ≤ k + 2 := by omega
+      calc
+        2 ^ k * 2 ≤ (k + 1)! * 2 := Nat.mul_le_mul_right 2 ih
+        _ ≤ (k + 1)! * (k + 2) := Nat.mul_le_mul_left _ h2
+        _ = (k + 2) * (k + 1)! := Nat.mul_comm _ _
+
+private theorem bernoulliSeriesCoeff_abs_le_one : ∀ k : ℕ, |bernoulliSeriesCoeff k| ≤ 1
+  | 0 => by simp [bernoulliSeriesCoeff]
+  | k + 1 => by
+      rw [bernoulliSeriesCoeff, abs_neg]
+      have htri :
+          |∑ j : Fin (k + 1), (((j.1 + 2)! : ℕ) : ℝ)⁻¹ * bernoulliSeriesCoeff (k - j.1)| ≤
+            ∑ j : Fin (k + 1), |(((j.1 + 2)! : ℕ) : ℝ)⁻¹ * bernoulliSeriesCoeff (k - j.1)| :=
+        Finset.abs_sum_le_sum_abs _ _
+      have hterm : ∀ j : Fin (k + 1),
+          |(((j.1 + 2)! : ℕ) : ℝ)⁻¹ * bernoulliSeriesCoeff (k - j.1)| ≤
+            ((2 : ℝ)⁻¹) ^ (j.1 + 1) := by
+        intro j
+        have hrec : |bernoulliSeriesCoeff (k - j.1)| ≤ 1 :=
+          bernoulliSeriesCoeff_abs_le_one (k - j.1)
+        have hfac_pos : (0 : ℝ) < (((j.1 + 2)! : ℕ) : ℝ) := by
+          exact_mod_cast Nat.factorial_pos (j.1 + 2)
+        have hpow_le : (2 : ℝ) ^ (j.1 + 1) ≤ (((j.1 + 2)! : ℕ) : ℝ) := by
+          exact_mod_cast two_pow_le_succ_factorial (j.1 + 1)
+        have hinv_le : (((j.1 + 2)! : ℕ) : ℝ)⁻¹ ≤ ((2 : ℝ) ^ (j.1 + 1))⁻¹ :=
+          inv_anti₀ (by positivity) hpow_le
+        rw [abs_mul, abs_of_nonneg (inv_nonneg.mpr (le_of_lt hfac_pos))]
+        calc
+          (((j.1 + 2)! : ℕ) : ℝ)⁻¹ * |bernoulliSeriesCoeff (k - j.1)|
+              ≤ (((j.1 + 2)! : ℕ) : ℝ)⁻¹ * 1 :=
+                mul_le_mul_of_nonneg_left hrec (inv_nonneg.mpr (le_of_lt hfac_pos))
+          _ = (((j.1 + 2)! : ℕ) : ℝ)⁻¹ := mul_one _
+          _ ≤ ((2 : ℝ) ^ (j.1 + 1))⁻¹ := hinv_le
+          _ = ((2 : ℝ)⁻¹) ^ (j.1 + 1) := by rw [inv_pow]
+      have hsum_fin :
+          ∑ j : Fin (k + 1), ((2 : ℝ)⁻¹) ^ (j.1 + 1) =
+            ∑ j ∈ Finset.range (k + 1), ((2 : ℝ)⁻¹) ^ (j + 1) :=
+        Fin.sum_univ_eq_sum_range (fun j : ℕ => ((2 : ℝ)⁻¹) ^ (j + 1)) (k + 1)
+      calc
+        |∑ j : Fin (k + 1), (((j.1 + 2)! : ℕ) : ℝ)⁻¹ * bernoulliSeriesCoeff (k - j.1)|
+            ≤ ∑ j : Fin (k + 1), |(((j.1 + 2)! : ℕ) : ℝ)⁻¹ * bernoulliSeriesCoeff (k - j.1)| := htri
+        _ ≤ ∑ j : Fin (k + 1), ((2 : ℝ)⁻¹) ^ (j.1 + 1) := Finset.sum_le_sum fun j _ => hterm j
+        _ = ∑ j ∈ Finset.range (k + 1), ((2 : ℝ)⁻¹) ^ (j + 1) := hsum_fin
+        _ ≤ 1 := sum_half_pow_le_one (k + 1)
+termination_by k => k
+
+private theorem bernoulli_inv_sum : ∀ n : ℕ,
+    ∑ j ∈ Finset.range (n + 1), (((j + 1)! : ℕ) : ℝ)⁻¹ * bernoulliSeriesCoeff (n - j) =
+      if n = 0 then 1 else 0
+  | 0 => by simp [bernoulliSeriesCoeff]
+  | n + 1 => by
+      simp only [Nat.succ_ne_zero, ite_false]
+      rw [Finset.sum_range_succ']
+      simp only [Nat.zero_add, Nat.factorial_one, Nat.cast_one, inv_one, one_mul, Nat.sub_zero]
+      have hshift :
+          ∑ k ∈ Finset.range (n + 1), (((k + 1 + 1)! : ℕ) : ℝ)⁻¹ * bernoulliSeriesCoeff (n + 1 - (k + 1)) =
+            ∑ j : Fin (n + 1), (((j.1 + 2)! : ℕ) : ℝ)⁻¹ * bernoulliSeriesCoeff (n - j.1) := by
+        rw [← Fin.sum_univ_eq_sum_range (fun k => (((k + 2)! : ℕ) : ℝ)⁻¹ * bernoulliSeriesCoeff (n - k)) (n + 1)]
+        refine Finset.sum_congr rfl fun k _ => by simp
+      rw [hshift, bernoulliSeriesCoeff]
+      ring
+
+private def seriesOne {R : Type*} [Ring R] : ℕ → R
+  | 0 => 1
+  | _ + 1 => 0
+
+private def seriesMul {R : Type*} [Ring R] (f g : ℕ → R) (k : ℕ) : R :=
+  ∑ i ∈ Finset.range (k + 1), f i * g (k - i)
+
+private def seriesPow {R : Type*} [Ring R] (f : ℕ → R) : ℕ → ℕ → R
+  | 0 => seriesOne
+  | n + 1 => seriesMul (seriesPow f n) f
+
+private def seriesDeriv {R : Type*} [Ring R] [Algebra ℝ R] (f : ℕ → R) (k : ℕ) : R :=
+  ((k + 1 : ℕ) : ℝ) • f (k + 1)
+
+private def seriesComm {R : Type*} [Ring R] (f g : ℕ → R) (k : ℕ) : R :=
+  ∑ i ∈ Finset.range (k + 1), comm (f i) (g (k - i))
+
+private def seriesIterComm {R : Type*} [Ring R] (f : ℕ → R) : ℕ → (ℕ → R) → ℕ → R
+  | 0, g => g
+  | j + 1, g => seriesComm f (seriesIterComm f j g)
+
+private def seriesExp {R : Type*} [Ring R] [Algebra ℝ R] (A : ℕ → R) (k : ℕ) : R :=
+  ∑ r ∈ Finset.range (k + 1), (((r ! : ℕ) : ℝ)⁻¹) • seriesPow A r k
+
+section FormalSeriesAlgebra
+
+variable {R : Type*} [Ring R]
+
+private theorem seriesMul_assoc (f g h : ℕ → R) :
+    seriesMul (seriesMul f g) h = seriesMul f (seriesMul g h) := by
+  ext k
+  unfold seriesMul
+  simp_rw [Finset.sum_mul, Finset.mul_sum, mul_assoc]
+  rw [Finset.sum_sigma', Finset.sum_sigma']
+  refine Finset.sum_bij (fun p _ => ⟨p.2, ⟨p.1 - p.2, p.1⟩⟩) ?_ ?_ ?_ ?_
+  · rintro ⟨a, b⟩ hp
+    simp only [Finset.mem_sigma, Finset.mem_range] at hp ⊢
+    omega
+  · rintro ⟨a₁, b₁⟩ hp₁ ⟨a₂, b₂⟩ hp₂ heq
+    simp only [Finset.mem_sigma, Finset.mem_range] at hp₁ hp₂
+    simp only [Sigma.mk.inj_iff, heq_eq_eq, Prod.mk.injEq] at heq
+    rcases heq with ⟨rfl, _, rfl⟩
+    rfl
+  · rintro ⟨b, ⟨c, d⟩⟩ hp
+    simp only [Finset.mem_sigma, Finset.mem_range] at hp
+    refine ⟨⟨b + c, b⟩, ?_, ?_⟩
+    · simp only [Finset.mem_sigma, Finset.mem_range]; omega
+    · simp only [Sigma.mk.inj_iff, heq_eq_eq, Prod.mk.injEq]
+      refine ⟨rfl, by omega, ?_⟩
+      -- Wait: `d` is fixed by `b + c = d`? Let's use `k` directly!
+      omega
+  · rintro ⟨a, b⟩ hp
+    simp only [Finset.mem_sigma, Finset.mem_range] at hp
+    have h1 : k - b - (a - b) = k - a := by omega
+    rw [h1]
+
+end FormalSeriesAlgebra
+
+end FormalMagnusSeries
+
 end InfiniteVolumeLiebRobinsonADHHAndHomologicalCodes
 end Work
+

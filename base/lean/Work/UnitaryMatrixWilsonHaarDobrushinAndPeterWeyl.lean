@@ -2027,13 +2027,15 @@ private lemma polymer_ursell_expansion {Poly : Type*} [DecidableEq Poly]
   have hDiffH : DifferentiableOn ℂ H (Metric.ball (0 : ℂ) r₀) := by
     intro ζ hζ
     have hLζ := (hDerivL ζ hζ).neg.cexp
-    have hZζ := hDiffZ.differentiableAt.hasDerivAt
+    have hZζ := (hDiffZ ζ).hasDerivAt
     exact (hLζ.mul hZζ).differentiableAt.differentiableWithinAt
   have hDerivH0 : ∀ ζ ∈ Metric.ball (0 : ℂ) r₀, deriv H ζ = 0 := by
     intro ζ hζ
     have hLζ := hDerivL ζ hζ
-    have hZζ := hDiffZ.differentiableAt.hasDerivAt
-    have hHζ := (hLζ.neg.cexp).mul hZζ
+    have hZζ := (hDiffZ ζ).hasDerivAt
+    have hHζ : HasDerivAt H
+        (Complex.exp (-L ζ) * -logDeriv ζ * Zline ζ + Complex.exp (-L ζ) * deriv Zline ζ) ζ :=
+      (hLζ.neg.cexp).mul hZζ
     have hZne : Zline ζ ≠ 0 := hZneBall ζ (by
       rw [Metric.mem_closedBall, dist_zero_right]
       exact (lt_trans (by simpa [Metric.mem_ball, dist_zero_right] using hζ) hr₀Lt1).le)
