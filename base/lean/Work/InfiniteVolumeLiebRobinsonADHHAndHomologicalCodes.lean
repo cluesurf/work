@@ -58,8 +58,8 @@ spectral perturbation/frustration-free gap transfer, and modular homological cod
      proves the exact Gosset-Mozgunov parabolic-weighted (`c_k = k (n + 1 - k)`) operator identity,
      positivity of the commuting-pair remainder, the quadratic `1 / (n (n + 1))` local gap
      threshold strictly beating Knabe's `1 / n`, and an explicit rational `2 × 2` matrix witness on
-     `ZMod 6` (`n = 3`) where Knabe fails (`γ_3 = 9/29 < 1/3`) while Gosset-Mozgunov certifies a
-     positive global gap `E ≥ 1/48`.
+     `ZMod 6` (`n = 3`) where Knabe fails (`γ_Knabe ≤ 9/29 < 1/3`) while Gosset-Mozgunov (`γ_GM = 7/80 > 1/12`)
+     certifies a positive global gap `E ≥ 1/48`.
 4. `thm_zmod3_homological_product_code_distance_and_energy_barrier`:
    Constructs the explicit `ZMod 3` hypergraph product 2-complex `HGP(H₁, H₂)` (`n = m₁ m₂ + r₁ r₂`),
    proves exact CSS commutativity `d₁ ∘ d₂ = 0`, the exact `ZMod 3` Künneth formula
@@ -75,6 +75,7 @@ Unbounded-generator KMS dynamics, non-perturbative thermalization beyond the pre
 -/
 
 set_option autoImplicit false
+set_option relaxedAutoImplicit false
 
 @[expose] public section
 
@@ -6753,8 +6754,11 @@ private theorem gm_remainder_posSemidef {d : Type*} [Fintype d] [DecidableEq d]
   · intro hEq
     have hEq' : ((r + 1 : ℕ) : ZMod L) = 0 := by
       have h1 : (r : ZMod L) = -1 := by
-        have := congrArg (fun x => x - i) hEq
-        simpa [sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using this
+        have hsub : (i + (r : ZMod L)) - i = (i - 1) - i := congrArg (fun x => x - i) hEq
+        have hL : (i + (r : ZMod L)) - i = (r : ZMod L) := by ring
+        have hR : (i - 1) - i = (-1 : ZMod L) := by ring
+        rw [hL, hR] at hsub
+        exact hsub
       rw [Nat.cast_add, Nat.cast_one, h1, neg_add_cancel]
     have hVal := congrArg ZMod.val hEq'
     rw [ZMod.val_natCast, ZMod.val_zero, Nat.mod_eq_of_lt (by omega)] at hVal
@@ -7305,6 +7309,3095 @@ theorem thm_weyl_perturbation_gap_stability_and_gosset_mozgunov_bootstrap :
           ((5 * (3 : ℝ) * ((3 : ℝ) + 1)) / (((3 : ℝ) - 1) * ((3 : ℝ) + 3))) *
             ((7 / 80 : ℝ) - 1 / ((3 : ℝ) * ((3 : ℝ) + 1))) = (1 / 48 : ℝ) := by norm_num
       linarith
+
+/-! ## Section 4: `ZMod 3` Homological Product Codes, Künneth Formula, Distance, and 4D Energy Barrier -/
+
+open scoped Work.CliffordSpin10TrialityAndModularHomology
+
+/-- Hamming weight of a `ZMod 3` matrix (count of nonzero entries). -/
+def matHammingWeight {a b : ℕ} (A : Matrix (Fin a) (Fin b) (ZMod 3)) : ℕ :=
+  (Finset.univ.filter fun p : Fin a × Fin b => A p.1 p.2 ≠ 0).card
+
+/-- Hamming weight of a hypergraph-product 1-chain `(U, V)`. -/
+def hgpWeight {m₁ r₁ m₂ r₂ : ℕ}
+    (c : Matrix (Fin m₁) (Fin m₂) (ZMod 3) × Matrix (Fin r₁) (Fin r₂) (ZMod 3)) : ℕ :=
+  matHammingWeight c.1 + matHammingWeight c.2
+
+/-- Explicit bijection `Fin a × Fin b ≃ Fin (a * b)` in row-major order. -/
+def hgpIdxProd (a b : ℕ) : Fin a × Fin b ≃ Fin (a * b) where
+  toFun p := ⟨p.1.1 * b + p.2.1, by
+    have h1 : (p.1.1 + 1) * b ≤ a * b := Nat.mul_le_mul_right b p.1.isLt
+    have h2 : p.1.1 * b + p.2.1 < (p.1.1 + 1) * b := by
+      rw [Nat.add_mul, Nat.one_mul]; exact Nat.add_lt_add_left p.2.isLt _
+    exact lt_of_lt_of_le h2 h1⟩
+  invFun k :=
+    have hb : 0 < b := by
+      by_contra h0
+      have hb0 : b = 0 := by omega
+      subst hb0
+      have := k.isLt
+      simp at this
+    (⟨k.1 / b, Nat.div_lt_of_lt_mul (by have hk := k.isLt; rwa [mul_comm b a])⟩,
+     ⟨k.1 % b, Nat.mod_lt k.1 hb⟩)
+  left_inv p := by
+    have hb : 0 < b := lt_of_le_of_lt (Nat.zero_le _) p.2.isLt
+    ext
+    · dsimp
+      rw [mul_comm p.1.1 b, Nat.mul_add_div hb, Nat.div_eq_of_lt p.2.isLt, add_zero]
+    · dsimp
+      rw [mul_comm p.1.1 b, Nat.mul_add_mod, Nat.mod_eq_of_lt p.2.isLt]
+  right_inv k := by
+    ext
+    dsimp only
+    rw [mul_comm (k.1 / b) b, Nat.div_add_mod]
+
+/-- Explicit bijection `Fin p ⊕ Fin q ≃ Fin (p + q)`. -/
+def hgpIdxSum (p q : ℕ) : Fin p ⊕ Fin q ≃ Fin (p + q) where
+  toFun
+    | Sum.inl i => ⟨i.1, by omega⟩
+    | Sum.inr j => ⟨p + j.1, by omega⟩
+  invFun k :=
+    if h : k.1 < p then Sum.inl ⟨k.1, h⟩ else Sum.inr ⟨k.1 - p, by omega⟩
+  left_inv x := by
+    cases x with
+    | inl i => simp [i.isLt]
+    | inr j =>
+        have hnot : ¬ p + j.1 < p := by omega
+        simp [hnot]
+  right_inv k := by
+    by_cases h : k.1 < p
+    · simp [h]
+    · simp [h]; ext; dsimp; omega
+
+/-- Linear equivalence flattening `Matrix (Fin a) (Fin b) (ZMod 3)` to `Fin (a * b) → ZMod 3`. -/
+def hgpMatEquiv (a b : ℕ) : Matrix (Fin a) (Fin b) (ZMod 3) ≃ₗ[ZMod 3] (Fin (a * b) → ZMod 3) where
+  toFun A k := A ((hgpIdxProd a b).symm k).1 ((hgpIdxProd a b).symm k).2
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+  invFun v i j := v (hgpIdxProd a b (i, j))
+  left_inv A := by ext i j; simp
+  right_inv v := by ext k; simp
+
+/-- Linear equivalence flattening the hypergraph-product 1-chain space to `Fin (m₁ * m₂ + r₁ * r₂) → ZMod 3`. -/
+def hgpC1Equiv (m₁ r₁ m₂ r₂ : ℕ) :
+    (Matrix (Fin m₁) (Fin m₂) (ZMod 3) × Matrix (Fin r₁) (Fin r₂) (ZMod 3)) ≃ₗ[ZMod 3]
+      (Fin (m₁ * m₂ + r₁ * r₂) → ZMod 3) where
+  toFun c k :=
+    match (hgpIdxSum (m₁ * m₂) (r₁ * r₂)).symm k with
+    | Sum.inl i => hgpMatEquiv m₁ m₂ c.1 i
+    | Sum.inr j => hgpMatEquiv r₁ r₂ c.2 j
+  map_add' c₁ c₂ := by
+    ext k
+    cases hk : (hgpIdxSum (m₁ * m₂) (r₁ * r₂)).symm k <;> simp [hk]
+  map_smul' s c := by
+    ext k
+    cases hk : (hgpIdxSum (m₁ * m₂) (r₁ * r₂)).symm k <;> simp [hk]
+  invFun v :=
+    ((hgpMatEquiv m₁ m₂).symm fun i => v (hgpIdxSum (m₁ * m₂) (r₁ * r₂) (Sum.inl i)),
+     (hgpMatEquiv r₁ r₂).symm fun j => v (hgpIdxSum (m₁ * m₂) (r₁ * r₂) (Sum.inr j)))
+  left_inv c := by
+    ext i j <;> simp
+  right_inv v := by
+    ext k
+    cases hk : (hgpIdxSum (m₁ * m₂) (r₁ * r₂)).symm k with
+    | inl i =>
+        have hk' : hgpIdxSum (m₁ * m₂) (r₁ * r₂) (Sum.inl i) = k := by
+          rw [← hk, Equiv.apply_symm_apply]
+        simp [hk, hk']
+    | inr j =>
+        have hk' : hgpIdxSum (m₁ * m₂) (r₁ * r₂) (Sum.inr j) = k := by
+          rw [← hk, Equiv.apply_symm_apply]
+        simp [hk, hk']
+
+/-- Hypergraph product boundary `∂₂ : C₂ → C₁`, `X ↦ (X * M₂, -(M₁ * X))` over `ZMod 3`. -/
+def hgpD2 {m₁ r₁ m₂ r₂ : ℕ}
+    (M₁ : Matrix (Fin r₁) (Fin m₁) (ZMod 3)) (M₂ : Matrix (Fin r₂) (Fin m₂) (ZMod 3)) :
+    Matrix (Fin m₁) (Fin r₂) (ZMod 3) →ₗ[ZMod 3]
+      (Matrix (Fin m₁) (Fin m₂) (ZMod 3) × Matrix (Fin r₁) (Fin r₂) (ZMod 3)) where
+  toFun X := (X * M₂, -(M₁ * X))
+  map_add' X Y := by ext i j <;> simp [Matrix.add_mul, Matrix.mul_add, add_comm]
+  map_smul' c X := by ext i j <;> simp [Matrix.smul_mul, Matrix.mul_smul]
+
+/-- Hypergraph product boundary `∂₁ : C₁ → C₀`, `(U, V) ↦ M₁ * U + V * M₂` over `ZMod 3`. -/
+def hgpD1 {m₁ r₁ m₂ r₂ : ℕ}
+    (M₁ : Matrix (Fin r₁) (Fin m₁) (ZMod 3)) (M₂ : Matrix (Fin r₂) (Fin m₂) (ZMod 3)) :
+    (Matrix (Fin m₁) (Fin m₂) (ZMod 3) × Matrix (Fin r₁) (Fin r₂) (ZMod 3)) →ₗ[ZMod 3]
+      Matrix (Fin r₁) (Fin m₂) (ZMod 3) where
+  toFun c := M₁ * c.1 + c.2 * M₂
+  map_add' c₁ c₂ := by
+    ext i j; simp [Matrix.mul_add, Matrix.add_mul]; ring
+  map_smul' s c := by
+    ext i j; simp [Matrix.mul_smul, Matrix.smul_mul, mul_add]
+
+/-- Dual hypergraph product coboundary `∂₁ᵀ : C₀ → C₁`, `Y ↦ (M₁ᵀ * Y, Y * M₂ᵀ)` over `ZMod 3`. -/
+def hgpD1T {m₁ r₁ m₂ r₂ : ℕ}
+    (M₁ : Matrix (Fin r₁) (Fin m₁) (ZMod 3)) (M₂ : Matrix (Fin r₂) (Fin m₂) (ZMod 3)) :
+    Matrix (Fin r₁) (Fin m₂) (ZMod 3) →ₗ[ZMod 3]
+      (Matrix (Fin m₁) (Fin m₂) (ZMod 3) × Matrix (Fin r₁) (Fin r₂) (ZMod 3)) where
+  toFun Y := (M₁ᵀ * Y, Y * M₂ᵀ)
+  map_add' Y₁ Y₂ := by ext i j <;> simp [Matrix.mul_add, Matrix.add_mul]
+  map_smul' s Y := by ext i j <;> simp [Matrix.mul_smul, Matrix.smul_mul]
+
+/-- Dual hypergraph product coboundary `∂₂ᵀ : C₁ → C₂`, `(U, V) ↦ U * M₂ᵀ - M₁ᵀ * V` over `ZMod 3`. -/
+def hgpD2T {m₁ r₁ m₂ r₂ : ℕ}
+    (M₁ : Matrix (Fin r₁) (Fin m₁) (ZMod 3)) (M₂ : Matrix (Fin r₂) (Fin m₂) (ZMod 3)) :
+    (Matrix (Fin m₁) (Fin m₂) (ZMod 3) × Matrix (Fin r₁) (Fin r₂) (ZMod 3)) →ₗ[ZMod 3]
+      Matrix (Fin m₁) (Fin r₂) (ZMod 3) where
+  toFun c := c.1 * M₂ᵀ - M₁ᵀ * c.2
+  map_add' c₁ c₂ := by
+    ext i j; simp [Matrix.add_mul, Matrix.mul_add]; ring
+  map_smul' s c := by
+    ext i j; simp [Matrix.smul_mul, Matrix.mul_smul, mul_sub]
+
+/-- Flattened `∂₂ : (Fin (m₁ * r₂) → ZMod 3) →ₗ (Fin (m₁ * m₂ + r₁ * r₂) → ZMod 3)`. -/
+def hgpFlatD2 {m₁ r₁ m₂ r₂ : ℕ}
+    (M₁ : Matrix (Fin r₁) (Fin m₁) (ZMod 3)) (M₂ : Matrix (Fin r₂) (Fin m₂) (ZMod 3)) :
+    (Fin (m₁ * r₂) → ZMod 3) →ₗ[ZMod 3] (Fin (m₁ * m₂ + r₁ * r₂) → ZMod 3) :=
+  ((hgpC1Equiv m₁ r₁ m₂ r₂).toLinearMap.comp (hgpD2 M₁ M₂)).comp (hgpMatEquiv m₁ r₂).symm.toLinearMap
+
+/-- Flattened `∂₁ : (Fin (m₁ * m₂ + r₁ * r₂) → ZMod 3) →ₗ (Fin (r₁ * m₂) → ZMod 3)`. -/
+def hgpFlatD1 {m₁ r₁ m₂ r₂ : ℕ}
+    (M₁ : Matrix (Fin r₁) (Fin m₁) (ZMod 3)) (M₂ : Matrix (Fin r₂) (Fin m₂) (ZMod 3)) :
+    (Fin (m₁ * m₂ + r₁ * r₂) → ZMod 3) →ₗ[ZMod 3] (Fin (r₁ * m₂) → ZMod 3) :=
+  ((hgpMatEquiv r₁ m₂).toLinearMap.comp (hgpD1 M₁ M₂)).comp (hgpC1Equiv m₁ r₁ m₂ r₂).symm.toLinearMap
+
+/-- Explicit CSS `H_X` parity-check matrix of `HGP(M₁, M₂)` over `ZMod 3`. -/
+def hgpHXMat {m₁ r₁ m₂ r₂ : ℕ}
+    (M₁ : Matrix (Fin r₁) (Fin m₁) (ZMod 3)) (M₂ : Matrix (Fin r₂) (Fin m₂) (ZMod 3)) :
+    Matrix (Fin (r₁ * m₂)) (Fin (m₁ * m₂ + r₁ * r₂)) (ZMod 3) :=
+  fun i j => hgpFlatD1 M₁ M₂ (Pi.single j (1 : ZMod 3)) i
+
+/-- Explicit CSS `H_Z` parity-check matrix of `HGP(M₁, M₂)` over `ZMod 3`. -/
+def hgpHZMat {m₁ r₁ m₂ r₂ : ℕ}
+    (M₁ : Matrix (Fin r₁) (Fin m₁) (ZMod 3)) (M₂ : Matrix (Fin r₂) (Fin m₂) (ZMod 3)) :
+    Matrix (Fin (m₁ * r₂)) (Fin (m₁ * m₂ + r₁ * r₂)) (ZMod 3) :=
+  fun i j => hgpFlatD2 M₁ M₂ (Pi.single i (1 : ZMod 3)) j
+
+/-- Classical linear code minimum distance lower bound predicate for a `ZMod 3` parity-check matrix `M`. -/
+def HasMinDistance {r m : ℕ} (M : Matrix (Fin r) (Fin m) (ZMod 3)) (d : ℕ) : Prop :=
+  ∀ v : Fin m → ZMod 3, M *ᵥ v = 0 → v ≠ 0 → d ≤ hammingWeight v
+
+/-- Minimum Hamming weight of a `ZMod 3` chain `c` modulo stabilizers `LinearMap.range d`. -/
+def reducedWeight {n₃ n₂ : ℕ}
+    (d : (Fin n₃ → ZMod 3) →ₗ[ZMod 3] (Fin n₂ → ZMod 3))
+    (c : Fin n₂ → ZMod 3) : ℕ :=
+  (Finset.univ.image (fun x : Fin n₃ → ZMod 3 => hammingWeight (c + d x))).min'
+    (Finset.image_nonempty.mpr Finset.univ_nonempty)
+
+/-- Vertices `x ∈ (ZMod L)^4` of the 4D periodic hypercubic lattice `T^4_L`. -/
+abbrev Toric4Vertex (L : ℕ) := Fin 4 → ZMod L
+
+/-- Backward lattice shift along axis `μ : Fin 4` on `(ZMod L)^4`. -/
+def toric4Shift (L : ℕ) (μ : Fin 4) (x : Toric4Vertex L) : Toric4Vertex L :=
+  Function.update x μ (x μ - 1)
+
+/-- Discrete backward difference `∂_μ f (x) = f(x) - f(x - e_μ)` on `(ZMod L)^4`. -/
+def toric4Diff (L : ℕ) (μ : Fin 4) (f : Toric4Vertex L → ZMod 3) (x : Toric4Vertex L) : ZMod 3 :=
+  f x - f (toric4Shift L μ x)
+
+/-- 4D `ZMod 3` homological product toric code (`R_L^{⊗4}`) 3-cell-to-2-cell boundary `∂₃ : C₃ →ₗ C₂`.
+    3-cells are indexed by `Fin 4` (`(0,1,2), (0,1,3), (0,2,3), (1,2,3)`) and 2-cells by `Fin 6`
+    (`(0,1), (0,2), (0,3), (1,2), (1,3), (2,3)`). -/
+def toric4D_d3 (L : ℕ) :
+    (Fin 4 → Toric4Vertex L → ZMod 3) →ₗ[ZMod 3] (Fin 6 → Toric4Vertex L → ZMod 3) where
+  toFun b p x :=
+    match p with
+    | ⟨0, _⟩ => toric4Diff L 2 (b 0) x + toric4Diff L 3 (b 1) x
+    | ⟨1, _⟩ => -toric4Diff L 1 (b 0) x + toric4Diff L 3 (b 2) x
+    | ⟨2, _⟩ => -toric4Diff L 1 (b 1) x - toric4Diff L 2 (b 2) x
+    | ⟨3, _⟩ => toric4Diff L 0 (b 0) x + toric4Diff L 3 (b 3) x
+    | ⟨4, _⟩ => toric4Diff L 0 (b 1) x - toric4Diff L 2 (b 3) x
+    | ⟨5, _⟩ => toric4Diff L 0 (b 2) x + toric4Diff L 1 (b 3) x
+  map_add' b₁ b₂ := by
+    ext p x
+    fin_cases p <;> (dsimp [toric4Diff]; ring)
+  map_smul' c b := by
+    ext p x
+    fin_cases p <;> (dsimp [toric4Diff]; ring)
+
+/-- 4D `ZMod 3` homological product toric code (`R_L^{⊗4}`) 2-cell-to-1-cell boundary `∂₂ : C₂ →ₗ C₁`. -/
+def toric4D_d2 (L : ℕ) :
+    (Fin 6 → Toric4Vertex L → ZMod 3) →ₗ[ZMod 3] (Fin 4 → Toric4Vertex L → ZMod 3) where
+  toFun z μ x :=
+    match μ with
+    | ⟨0, _⟩ => -toric4Diff L 1 (z 0) x - toric4Diff L 2 (z 1) x - toric4Diff L 3 (z 2) x
+    | ⟨1, _⟩ => toric4Diff L 0 (z 0) x - toric4Diff L 2 (z 3) x - toric4Diff L 3 (z 4) x
+    | ⟨2, _⟩ => toric4Diff L 0 (z 1) x + toric4Diff L 1 (z 3) x - toric4Diff L 3 (z 5) x
+    | ⟨3, _⟩ => toric4Diff L 0 (z 2) x + toric4Diff L 1 (z 4) x + toric4Diff L 2 (z 5) x
+  map_add' z₁ z₂ := by
+    ext μ x
+    fin_cases μ <;> (dsimp [toric4Diff]; ring)
+  map_smul' c z := by
+    ext μ x
+    fin_cases μ <;> (dsimp [toric4Diff]; ring)
+
+/-- Hamming weight of a 2-chain `z ∈ C₂(T^4_L)`. -/
+def toric4D_wt2 {L : ℕ} [NeZero L] (z : Fin 6 → Toric4Vertex L → ZMod 3) : ℕ :=
+  (Finset.univ.filter fun p : Fin 6 × Toric4Vertex L => z p.1 p.2 ≠ 0).card
+
+/-- Hamming weight of a 1-chain / X-syndrome `s ∈ C₁(T^4_L)`. -/
+def toric4D_wt1 {L : ℕ} [NeZero L] (s : Fin 4 → Toric4Vertex L → ZMod 3) : ℕ :=
+  (Finset.univ.filter fun p : Fin 4 × Toric4Vertex L => s p.1 p.2 ≠ 0).card
+
+/-- Minimum Hamming weight of a 2-chain `z ∈ C₂(T^4_L)` modulo 3-cell stabilizers `range ∂₃`. -/
+def toric4D_reducedWt (L : ℕ) [NeZero L] (z : Fin 6 → Toric4Vertex L → ZMod 3) : ℕ :=
+  (Finset.univ.image fun b : Fin 4 → Toric4Vertex L → ZMod 3 =>
+      toric4D_wt2 (z + toric4D_d3 L b)).min'
+    (Finset.image_nonempty.mpr Finset.univ_nonempty)
+
+/-- Coordinate-plane projection `slice_p : C₂(T^4_L) → ((ZMod L) → (ZMod L) → ZMod 3)` summing over
+    the two complementary torus axes of plane `p : Fin 6`. -/
+def toric4D_slice {L : ℕ} [NeZero L] (p : Fin 6) (z : Fin 6 → Toric4Vertex L → ZMod 3)
+    (u v : ZMod L) : ZMod 3 :=
+  match p with
+  | ⟨0, _⟩ => ∑ s : ZMod L, ∑ t : ZMod L, z 0 ![u, v, s, t]
+  | ⟨1, _⟩ => ∑ s : ZMod L, ∑ t : ZMod L, z 1 ![u, s, v, t]
+  | ⟨2, _⟩ => ∑ s : ZMod L, ∑ t : ZMod L, z 2 ![u, s, t, v]
+  | ⟨3, _⟩ => ∑ s : ZMod L, ∑ t : ZMod L, z 3 ![s, u, v, t]
+  | ⟨4, _⟩ => ∑ s : ZMod L, ∑ t : ZMod L, z 4 ![s, u, t, v]
+  | ⟨5, _⟩ => ∑ s : ZMod L, ∑ t : ZMod L, z 5 ![s, t, u, v]
+
+/-- Support size `|{(u, v) ∈ (ZMod L)^2 | slice_p z u v ≠ 0}|` of the projected 2-sheet in plane `p`. -/
+def toric4D_sliceWt {L : ℕ} [NeZero L] (p : Fin 6) (z : Fin 6 → Toric4Vertex L → ZMod 3) : ℕ :=
+  (Finset.univ.filter fun uv : ZMod L × ZMod L => toric4D_slice p z uv.1 uv.2 ≠ 0).card
+
+/-- Fundamental logical 2-sheet supported on plane `p : Fin 6` with the two complementary coordinates
+    pinned to `0`, attaining exact weight `L^2`. -/
+def toric4D_sheet (L : ℕ) (p : Fin 6) : Fin 6 → Toric4Vertex L → ZMod 3 :=
+  fun q x =>
+    if q = p then
+      match p with
+      | ⟨0, _⟩ => if x 2 = 0 ∧ x 3 = 0 then 1 else 0
+      | ⟨1, _⟩ => if x 1 = 0 ∧ x 3 = 0 then 1 else 0
+      | ⟨2, _⟩ => if x 1 = 0 ∧ x 2 = 0 then 1 else 0
+      | ⟨3, _⟩ => if x 0 = 0 ∧ x 3 = 0 then 1 else 0
+      | ⟨4, _⟩ => if x 0 = 0 ∧ x 2 = 0 then 1 else 0
+      | ⟨5, _⟩ => if x 0 = 0 ∧ x 1 = 0 then 1 else 0
+    else 0
+
+section HGPHelpers
+
+private theorem zmod3_vec_sum_single {n : ℕ} (v : Fin n → ZMod 3) :
+    v = ∑ i : Fin n, v i • Pi.single i (1 : ZMod 3) := by
+  ext j; simp [Pi.single_apply]
+
+private theorem zmod3_dot_comm {n : ℕ} (u v : Fin n → ZMod 3) :
+    zmod3Dot u v = zmod3Dot v u := by
+  unfold zmod3Dot; refine Finset.sum_congr rfl fun i _ => mul_comm _ _
+
+private theorem zmod3_dot_mulVec {r m : ℕ}
+    (A : Matrix (Fin r) (Fin m) (ZMod 3)) (w : Fin r → ZMod 3) (v : Fin m → ZMod 3) :
+    zmod3Dot w (A *ᵥ v) = zmod3Dot (Aᵀ *ᵥ w) v := by
+  unfold zmod3Dot
+  simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, Finset.mul_sum, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => by ring
+
+private theorem zmod3_mem_range_transpose_iff {r m : ℕ}
+    (A : Matrix (Fin r) (Fin m) (ZMod 3)) (u : Fin m → ZMod 3) :
+    (∀ y : Fin m → ZMod 3, A *ᵥ y = 0 → zmod3Dot u y = 0) ↔
+      ∃ w : Fin r → ZMod 3, Aᵀ *ᵥ w = u := by
+  constructor
+  · intro h
+    change u ∈ LinearMap.range Aᵀ.mulVecLin
+    rw [← Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff]
+    intro ψ hψ
+    let y : Fin m → ZMod 3 := fun j => ψ (Pi.single j (1 : ZMod 3))
+    have hψ_eq : ∀ v : Fin m → ZMod 3, ψ v = zmod3Dot v y := by
+      intro v
+      conv_lhs => rw [zmod3_vec_sum_single v]
+      simp [map_sum, map_smul, zmod3Dot, y]
+    have hAy : A *ᵥ y = 0 := by
+      ext i
+      have hmem : Aᵀ *ᵥ Pi.single i (1 : ZMod 3) ∈ LinearMap.range Aᵀ.mulVecLin :=
+        ⟨Pi.single i (1 : ZMod 3), rfl⟩
+      have h0 : ψ (Aᵀ *ᵥ Pi.single i (1 : ZMod 3)) = 0 :=
+        (Submodule.mem_dualAnnihilator ψ).mp hψ _ hmem
+      rw [hψ_eq, ← zmod3_dot_mulVec] at h0
+      have hdot : zmod3Dot (Pi.single i (1 : ZMod 3)) (A *ᵥ y) = (A *ᵥ y) i := by
+        unfold zmod3Dot; simp [Pi.single_apply]
+      rw [← hdot, h0]
+      rfl
+    rw [hψ_eq u]
+    exact h y hAy
+  · rintro ⟨w, rfl⟩ y hy
+    rw [← zmod3_dot_mulVec, hy]
+    simp [zmod3Dot]
+
+private theorem zmod3_finrank_range_transpose {r m : ℕ}
+    (A : Matrix (Fin r) (Fin m) (ZMod 3)) :
+    Module.finrank (ZMod 3) (LinearMap.range Aᵀ.mulVecLin) =
+      Module.finrank (ZMod 3) (LinearMap.range A.mulVecLin) := by
+  let dotDual : ∀ n : ℕ, (Fin n → ZMod 3) ≃ₗ[ZMod 3] Module.Dual (ZMod 3) (Fin n → ZMod 3) :=
+    fun n =>
+      { toFun := fun u =>
+          { toFun := fun v => zmod3Dot u v
+            map_add' := fun v₁ v₂ => by simp [zmod3Dot, mul_add, Finset.sum_add_distrib]
+            map_smul' := fun c v => by simp [zmod3Dot, mul_left_comm, Finset.mul_sum] }
+        map_add' := fun u₁ u₂ => by
+          apply LinearMap.ext; intro v; simp [zmod3Dot, add_mul, Finset.sum_add_distrib]
+        map_smul' := fun c u => by
+          apply LinearMap.ext; intro v; simp [zmod3Dot, mul_assoc, Finset.mul_sum]
+        invFun := fun ψ i => ψ (Pi.single i (1 : ZMod 3))
+        left_inv := fun u => by ext i; simp [zmod3Dot, Pi.single_apply]
+        right_inv := fun ψ => by
+          apply LinearMap.ext; intro v
+          conv_rhs => rw [zmod3_vec_sum_single v]
+          simp [zmod3Dot, map_sum, map_smul, mul_comm] }
+  have hcomp :
+      (dotDual m).toLinearMap.comp Aᵀ.mulVecLin =
+        (A.mulVecLin.dualMap).comp (dotDual r).toLinearMap := by
+    apply LinearMap.ext; intro w
+    apply LinearMap.ext; intro v
+    change zmod3Dot (Aᵀ *ᵥ w) v = zmod3Dot w (A *ᵥ v)
+    exact (zmod3_dot_mulVec A w v).symm
+  have hmap :
+      (LinearMap.range Aᵀ.mulVecLin).map (dotDual m).toLinearMap =
+        LinearMap.range A.mulVecLin.dualMap := by
+    rw [← LinearMap.range_comp, hcomp, LinearMap.range_comp]
+    have hsurj : LinearMap.range (dotDual r).toLinearMap = ⊤ :=
+      LinearMap.range_eq_top.mpr (dotDual r).surjective
+    rw [hsurj, Submodule.map_top]
+  rw [(Submodule.equivMapOfInjective (dotDual m).toLinearMap (dotDual m).injective _).finrank_eq,
+    hmap]
+  exact LinearMap.finrank_range_dualMap_eq_finrank_range A.mulVecLin
+
+private theorem zmod3_finrank_ker_add_range {V W : Type*}
+    [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
+    [AddCommGroup W] [Module (ZMod 3) W] (f : V →ₗ[ZMod 3] W) :
+    Module.finrank (ZMod 3) (LinearMap.range f) + Module.finrank (ZMod 3) (LinearMap.ker f) =
+      Module.finrank (ZMod 3) V := by
+  have hq := Submodule.finrank_quotient_add_finrank (LinearMap.ker f)
+  rw [f.quotKerEquivRange.finrank_eq] at hq
+  exact hq
+
+private theorem zmod3_finrank_ker_transpose_relation {r m : ℕ}
+    (A : Matrix (Fin r) (Fin m) (ZMod 3)) :
+    Module.finrank (ZMod 3) (LinearMap.ker A.mulVecLin) + r =
+      m + Module.finrank (ZMod 3) (LinearMap.ker Aᵀ.mulVecLin) := by
+  have h1 := zmod3_finrank_ker_add_range A.mulVecLin
+  have h2 := zmod3_finrank_ker_add_range Aᵀ.mulVecLin
+  have h3 := zmod3_finrank_range_transpose A
+  simp only [Module.finrank_fin_fun] at h1 h2
+  omega
+
+private theorem zmod3_finrank_mat (a b : ℕ) :
+    Module.finrank (ZMod 3) (Matrix (Fin a) (Fin b) (ZMod 3)) = a * b := by
+  rw [(hgpMatEquiv a b).finrank_eq, Module.finrank_fin_fun]
+
+private theorem zmod3_finrank_hgpC1 (m₁ r₁ m₂ r₂ : ℕ) :
+    Module.finrank (ZMod 3)
+      (Matrix (Fin m₁) (Fin m₂) (ZMod 3) × Matrix (Fin r₁) (Fin r₂) (ZMod 3)) =
+      m₁ * m₂ + r₁ * r₂ := by
+  rw [(hgpC1Equiv m₁ r₁ m₂ r₂).finrank_eq, Module.finrank_fin_fun]
+
+private theorem zmod3_finrank_comap_subtype_of_le {V : Type*}
+    [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
+    {S K : Submodule (ZMod 3) V} (hle : S ≤ K) :
+    Module.finrank (ZMod 3) (S.comap K.subtype) = Module.finrank (ZMod 3) S := by
+  have hmap : (S.comap K.subtype).map K.subtype = S := by
+    rw [Submodule.map_comap_eq, Submodule.range_subtype, inf_eq_right.mpr hle]
+  rw [(Submodule.equivMapOfInjective K.subtype K.injective_subtype (S.comap K.subtype)).finrank_eq,
+    hmap]
+
+private theorem hgpMatEquiv_apply {a b : ℕ} (A : Matrix (Fin a) (Fin b) (ZMod 3))
+    (k : Fin (a * b)) :
+    hgpMatEquiv a b A k = A ((hgpIdxProd a b).symm k).1 ((hgpIdxProd a b).symm k).2 := rfl
+
+private theorem hgp_d1_comp_d2 {m₁ r₁ m₂ r₂ : ℕ}
+    (M₁ : Matrix (Fin r₁) (Fin m₁) (ZMod 3)) (M₂ : Matrix (Fin r₂) (Fin m₂) (ZMod 3)) :
+    (hgpD1 M₁ M₂).comp (hgpD2 M₁ M₂) = 0 := by
+  apply LinearMap.ext; intro X
+  change M₁ * (X * M₂) + (-(M₁ * X)) * M₂ = 0
+  rw [← Matrix.mul_assoc, Matrix.neg_mul, add_neg_cancel]
+
+private theorem hgp_flat_d1_comp_d2 {m₁ r₁ m₂ r₂ : ℕ}
+    (M₁ : Matrix (Fin r₁) (Fin m₁) (ZMod 3)) (M₂ : Matrix (Fin r₂) (Fin m₂) (ZMod 3)) :
+    (hgpFlatD1 M₁ M₂).comp (hgpFlatD2 M₁ M₂) = 0 := by
+  apply LinearMap.ext; intro x
+  ext i
+  simp only [hgpFlatD1, hgpFlatD2, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    LinearEquiv.symm_apply_apply, LinearMap.zero_apply, Pi.zero_apply]
+  have h0 : hgpD1 M₁ M₂ (hgpD2 M₁ M₂ ((hgpMatEquiv m₁ r₂).symm x)) = 0 :=
+    congrArg (fun f => f ((hgpMatEquiv m₁ r₂).symm x)) (hgp_d1_comp_d2 M₁ M₂)
+  rw [h0, map_zero, Pi.zero_apply]
+
+private theorem hgp_hx_mul_hz_transpose {m₁ r₁ m₂ r₂ : ℕ}
+    (M₁ : Matrix (Fin r₁) (Fin m₁) (ZMod 3)) (M₂ : Matrix (Fin r₂) (Fin m₂) (ZMod 3)) :
+    hgpHXMat M₁ M₂ * (hgpHZMat M₁ M₂)ᵀ = 0 := by
+  ext i k
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, hgpHXMat, hgpHZMat, Matrix.zero_apply]
+  have hsum :
+      ∑ j : Fin (m₁ * m₂ + r₁ * r₂),
+        hgpFlatD1 M₁ M₂ (Pi.single j (1 : ZMod 3)) i *
+          hgpFlatD2 M₁ M₂ (Pi.single k (1 : ZMod 3)) j =
+      hgpFlatD1 M₁ M₂ (hgpFlatD2 M₁ M₂ (Pi.single k (1 : ZMod 3))) i := by
+    conv_rhs => rw [zmod3_vec_sum_single (hgpFlatD2 M₁ M₂ (Pi.single k (1 : ZMod 3)))]
+    rw [map_sum, Finset.sum_apply]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    simp [map_smul, mul_comm]
+  rw [hsum]
+  have h0 := congrFun (congrArg (fun f => f (Pi.single k (1 : ZMod 3))) (hgp_flat_d1_comp_d2 M₁ M₂)) i
+  exact h0
+
+private theorem hgp_weight_eq_flat {m₁ r₁ m₂ r₂ : ℕ}
+    (c : Matrix (Fin m₁) (Fin m₂) (ZMod 3) × Matrix (Fin r₁) (Fin r₂) (ZMod 3)) :
+    hammingWeight (hgpC1Equiv m₁ r₁ m₂ r₂ c) = hgpWeight c := by
+  unfold hammingWeight vecSupport hgpWeight matHammingWeight
+  have h1 :
+      (Finset.univ.filter fun p : Fin m₁ × Fin m₂ => c.1 p.1 p.2 ≠ 0).card =
+        (Finset.univ.filter fun i : Fin (m₁ * m₂) => hgpMatEquiv m₁ m₂ c.1 i ≠ 0).card := by
+    refine Finset.card_bij (fun p _ => hgpIdxProd m₁ m₂ p) ?_ ?_ ?_
+    · intro p hp
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
+      rwa [hgpMatEquiv_apply, Equiv.symm_apply_apply]
+    · intro p₁ _ p₂ _ h; exact (hgpIdxProd m₁ m₂).injective h
+    · intro i hi
+      refine ⟨(hgpIdxProd m₁ m₂).symm i, ?_, Equiv.apply_symm_apply _ _⟩
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
+      rwa [hgpMatEquiv_apply] at hi
+  have h2 :
+      (Finset.univ.filter fun p : Fin r₁ × Fin r₂ => c.2 p.1 p.2 ≠ 0).card =
+        (Finset.univ.filter fun j : Fin (r₁ * r₂) => hgpMatEquiv r₁ r₂ c.2 j ≠ 0).card := by
+    refine Finset.card_bij (fun p _ => hgpIdxProd r₁ r₂ p) ?_ ?_ ?_
+    · intro p hp
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
+      rwa [hgpMatEquiv_apply, Equiv.symm_apply_apply]
+    · intro p₁ _ p₂ _ h; exact (hgpIdxProd r₁ r₂).injective h
+    · intro j hj
+      refine ⟨(hgpIdxProd r₁ r₂).symm j, ?_, Equiv.apply_symm_apply _ _⟩
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
+      rwa [hgpMatEquiv_apply] at hj
+  rw [h1, h2]
+  let S := Finset.univ.filter fun k : Fin (m₁ * m₂ + r₁ * r₂) => hgpC1Equiv m₁ r₁ m₂ r₂ c k ≠ 0
+  let S₁ := (Finset.univ.filter fun i : Fin (m₁ * m₂) => hgpMatEquiv m₁ m₂ c.1 i ≠ 0).image
+    (fun i => hgpIdxSum (m₁ * m₂) (r₁ * r₂) (Sum.inl i))
+  let S₂ := (Finset.univ.filter fun j : Fin (r₁ * r₂) => hgpMatEquiv r₁ r₂ c.2 j ≠ 0).image
+    (fun j => hgpIdxSum (m₁ * m₂) (r₁ * r₂) (Sum.inr j))
+  have hUnion : S = S₁ ∪ S₂ := by
+    ext k
+    simp only [S, S₁, S₂, Finset.mem_union, Finset.mem_image, Finset.mem_filter, Finset.mem_univ,
+      true_and]
+    cases hk : (hgpIdxSum (m₁ * m₂) (r₁ * r₂)).symm k with
+    | inl i =>
+        have hk' : hgpIdxSum (m₁ * m₂) (r₁ * r₂) (Sum.inl i) = k := by
+          rw [← hk, Equiv.apply_symm_apply]
+        constructor
+        · intro hne
+          left; refine ⟨i, ?_, hk'⟩
+          simpa [hgpC1Equiv, hk] using hne
+        · rintro (⟨i', hi', hEq⟩ | ⟨j', _, hEq⟩)
+          · have hi_eq : i' = i := by
+              have := (hgpIdxSum (m₁ * m₂) (r₁ * r₂)).injective (hEq.trans hk'.symm)
+              exact Sum.inl.inj this
+            subst hi_eq; simpa [hgpC1Equiv, hk] using hi'
+          · have := (hgpIdxSum (m₁ * m₂) (r₁ * r₂)).injective (hEq.trans hk'.symm)
+            cases this
+    | inr j =>
+        have hk' : hgpIdxSum (m₁ * m₂) (r₁ * r₂) (Sum.inr j) = k := by
+          rw [← hk, Equiv.apply_symm_apply]
+        constructor
+        · intro hne
+          right; refine ⟨j, ?_, hk'⟩
+          simpa [hgpC1Equiv, hk] using hne
+        · rintro (⟨i', _, hEq⟩ | ⟨j', hj', hEq⟩)
+          · have := (hgpIdxSum (m₁ * m₂) (r₁ * r₂)).injective (hEq.trans hk'.symm)
+            cases this
+          · have hj_eq : j' = j := by
+              have := (hgpIdxSum (m₁ * m₂) (r₁ * r₂)).injective (hEq.trans hk'.symm)
+              exact Sum.inr.inj this
+            subst hj_eq; simpa [hgpC1Equiv, hk] using hj'
+  have hDisj : Disjoint S₁ S₂ := by
+    rw [Finset.disjoint_left]
+    intro k h1k h2k
+    simp only [S₁, S₂, Finset.mem_image] at h1k h2k
+    obtain ⟨i, _, rfl⟩ := h1k
+    obtain ⟨j, _, hEq⟩ := h2k
+    have := (hgpIdxSum (m₁ * m₂) (r₁ * r₂)).injective hEq
+    cases this
+  change S.card = _
+  rw [hUnion, Finset.card_union_of_disjoint hDisj]
+  rw [Finset.card_image_of_injective _ (fun a b h => Sum.inl.inj ((hgpIdxSum _ _).injective h)),
+    Finset.card_image_of_injective _ (fun a b h => Sum.inr.inj ((hgpIdxSum _ _).injective h))]
+
+private theorem zmod3_finrank_range_hgpD1_eq_hgpD1T {m₁ r₁ m₂ r₂ : ℕ}
+    (M₁ : Matrix (Fin r₁) (Fin m₁) (ZMod 3)) (M₂ : Matrix (Fin r₂) (Fin m₂) (ZMod 3)) :
+    Module.finrank (ZMod 3) (LinearMap.range (hgpD1 M₁ M₂)) =
+      Module.finrank (ZMod 3) (LinearMap.range (hgpD1T M₁ M₂)) := by
+  let matDot {a b : ℕ} (A B : Matrix (Fin a) (Fin b) (ZMod 3)) : ZMod 3 :=
+    ∑ i : Fin a, ∑ j : Fin b, A i j * B i j
+  have hmatDot_single : ∀ {a b : ℕ} (A : Matrix (Fin a) (Fin b) (ZMod 3)) (i : Fin a) (j : Fin b),
+      matDot A (Matrix.single i j (1 : ZMod 3)) = A i j := by
+    intro a b A i j
+    dsimp only [matDot]
+    rw [Finset.sum_eq_single i]
+    · rw [Finset.sum_eq_single j]
+      · simp
+      · intro c _ hc; simp [hc.symm]
+      · intro h; exact (h (Finset.mem_univ _)).elim
+    · intro r _ hr
+      refine Finset.sum_eq_zero fun c _ => ?_
+      simp [hr.symm]
+    · intro h; exact (h (Finset.mem_univ _)).elim
+  have hmat_decomp : ∀ {a b : ℕ} (B : Matrix (Fin a) (Fin b) (ZMod 3)),
+      B = ∑ i : Fin a, ∑ j : Fin b, B i j • Matrix.single i j (1 : ZMod 3) := by
+    intro a b B
+    ext r c
+    simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.single_apply]
+    rw [Finset.sum_eq_single r]
+    · rw [Finset.sum_eq_single c]
+      · simp
+      · intro j _ hj; simp [hj]
+      · intro h; exact (h (Finset.mem_univ _)).elim
+    · intro i _ hi
+      refine Finset.sum_eq_zero fun j _ => ?_
+      simp [hi]
+    · intro h; exact (h (Finset.mem_univ _)).elim
+  let matDual : ∀ a b : ℕ, Matrix (Fin a) (Fin b) (ZMod 3) ≃ₗ[ZMod 3]
+      Module.Dual (ZMod 3) (Matrix (Fin a) (Fin b) (ZMod 3)) := fun a b =>
+    { toFun := fun A =>
+        { toFun := fun B => matDot A B
+          map_add' := fun B₁ B₂ => by
+            simp [matDot, mul_add, Finset.sum_add_distrib]
+          map_smul' := fun s B => by
+            simp [matDot, mul_left_comm, Finset.mul_sum] }
+      map_add' := fun A₁ A₂ => by
+        apply LinearMap.ext; intro B; simp [matDot, add_mul, Finset.sum_add_distrib]
+      map_smul' := fun s A => by
+        apply LinearMap.ext; intro B; simp [matDot, mul_assoc, Finset.mul_sum]
+      invFun := fun ψ i j => ψ (Matrix.single i j (1 : ZMod 3))
+      left_inv := fun A => by
+        ext i j
+        exact hmatDot_single A i j
+      right_inv := fun ψ => by
+        apply LinearMap.ext; intro B
+        change matDot (fun i j => ψ (Matrix.single i j (1 : ZMod 3))) B = ψ B
+        conv_rhs => rw [hmat_decomp B]
+        rw [map_sum]
+        dsimp only [matDot]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [map_sum]
+        refine Finset.sum_congr rfl fun j _ => ?_
+        rw [map_smul, smul_eq_mul]
+        exact mul_comm _ _ }
+  let pairDual :
+      (Matrix (Fin m₁) (Fin m₂) (ZMod 3) × Matrix (Fin r₁) (Fin r₂) (ZMod 3)) ≃ₗ[ZMod 3]
+        Module.Dual (ZMod 3)
+          (Matrix (Fin m₁) (Fin m₂) (ZMod 3) × Matrix (Fin r₁) (Fin r₂) (ZMod 3)) :=
+    { toFun := fun c =>
+        { toFun := fun d => matDot c.1 d.1 + matDot c.2 d.2
+          map_add' := fun d₁ d₂ => by
+            simp [matDot, mul_add, Finset.sum_add_distrib]; ring
+          map_smul' := fun s d => by
+            simp [matDot, mul_left_comm, Finset.mul_sum, mul_add] }
+      map_add' := fun c₁ c₂ => by
+        apply LinearMap.ext; intro d; simp [matDot, add_mul, Finset.sum_add_distrib]; ring
+      map_smul' := fun s c => by
+        apply LinearMap.ext; intro d; simp [matDot, mul_assoc, Finset.mul_sum, mul_add]
+      invFun := fun ψ =>
+        (fun i j => ψ (Matrix.single i j (1 : ZMod 3), 0),
+         fun i j => ψ (0, Matrix.single i j (1 : ZMod 3)))
+      left_inv := fun c => by
+        apply Prod.ext
+        · ext i j
+          change matDot c.1 (Matrix.single i j (1 : ZMod 3)) + matDot c.2 0 = c.1 i j
+          rw [hmatDot_single]
+          simp [matDot]
+        · ext i j
+          change matDot c.1 0 + matDot c.2 (Matrix.single i j (1 : ZMod 3)) = c.2 i j
+          rw [hmatDot_single]
+          simp [matDot]
+      right_inv := fun ψ => by
+        apply LinearMap.ext; intro d
+        have hd : d = (d.1, 0) + (0, d.2) := by ext <;> simp
+        have hd1 : (d.1, (0 : Matrix (Fin r₁) (Fin r₂) (ZMod 3))) =
+            ∑ i : Fin m₁, ∑ j : Fin m₂, d.1 i j • (Matrix.single i j (1 : ZMod 3), 0) := by
+          apply Prod.ext
+          · conv_lhs => rw [hmat_decomp d.1]
+            simp only [Prod.fst_sum, Prod.smul_fst]
+          · simp only [Prod.snd_sum, Prod.smul_snd, smul_zero, Finset.sum_const_zero]
+        have hd2 : ((0 : Matrix (Fin m₁) (Fin m₂) (ZMod 3)), d.2) =
+            ∑ i : Fin r₁, ∑ j : Fin r₂, d.2 i j • (0, Matrix.single i j (1 : ZMod 3)) := by
+          apply Prod.ext
+          · simp only [Prod.fst_sum, Prod.smul_fst, smul_zero, Finset.sum_const_zero]
+          · conv_lhs => rw [hmat_decomp d.2]
+            simp only [Prod.snd_sum, Prod.smul_snd]
+        conv_rhs => rw [hd, map_add, hd1, hd2]
+        change matDot (fun i j => ψ (Matrix.single i j (1 : ZMod 3), 0)) d.1 +
+            matDot (fun i j => ψ (0, Matrix.single i j (1 : ZMod 3))) d.2 = _
+        congr 1
+        · rw [map_sum]; dsimp only [matDot]
+          refine Finset.sum_congr rfl fun i _ => ?_
+          rw [map_sum]
+          refine Finset.sum_congr rfl fun j _ => ?_
+          rw [map_smul, smul_eq_mul]; exact mul_comm _ _
+        · rw [map_sum]; dsimp only [matDot]
+          refine Finset.sum_congr rfl fun i _ => ?_
+          rw [map_sum]
+          refine Finset.sum_congr rfl fun j _ => ?_
+          rw [map_smul, smul_eq_mul]; exact mul_comm _ _ }
+  have hcomp :
+      pairDual.toLinearMap.comp (hgpD1T M₁ M₂) =
+        (hgpD1 M₁ M₂).dualMap.comp (matDual r₁ m₂).toLinearMap := by
+    apply LinearMap.ext; intro Y
+    apply LinearMap.ext; rintro ⟨U, V⟩
+    change matDot (M₁ᵀ * Y) U + matDot (Y * M₂ᵀ) V = matDot Y (M₁ * U + V * M₂)
+    have hA : matDot (M₁ᵀ * Y) U = matDot Y (M₁ * U) := by
+      simp only [matDot, Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul, Finset.mul_sum]
+      conv_lhs => rw [Finset.sum_comm]
+      conv_rhs => rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun i _ => by ring
+    have hB : matDot (Y * M₂ᵀ) V = matDot Y (V * M₂) := by
+      simp only [matDot, Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun a _ => ?_
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun b _ => by ring
+    have hAdd : matDot Y (M₁ * U + V * M₂) = matDot Y (M₁ * U) + matDot Y (V * M₂) := by
+      simp [matDot, mul_add, Finset.sum_add_distrib]
+    rw [hAdd, hA, hB]
+  have hmap :
+      (LinearMap.range (hgpD1T M₁ M₂)).map pairDual.toLinearMap =
+        LinearMap.range (hgpD1 M₁ M₂).dualMap := by
+    rw [← LinearMap.range_comp, hcomp, LinearMap.range_comp]
+    have hsurj : LinearMap.range (matDual r₁ m₂).toLinearMap = ⊤ :=
+      LinearMap.range_eq_top.mpr (matDual r₁ m₂).surjective
+    rw [hsurj, Submodule.map_top]
+  rw [← LinearMap.finrank_range_dualMap_eq_finrank_range (hgpD1 M₁ M₂), ← hmap]
+  exact (Submodule.equivMapOfInjective pairDual.toLinearMap pairDual.injective _).finrank_eq.symm
+
+private def bilinKerSubmodule {a b c d : ℕ}
+    (A : Matrix (Fin a) (Fin b) (ZMod 3)) (B : Matrix (Fin c) (Fin d) (ZMod 3)) :
+    Submodule (ZMod 3) (Matrix (Fin b) (Fin c) (ZMod 3)) where
+  carrier := {X | A * X = 0 ∧ X * B = 0}
+  zero_mem' := by simp
+  add_mem' h₁ h₂ := by
+    refine ⟨?_, ?_⟩
+    · rw [Matrix.mul_add, h₁.1, h₂.1, add_zero]
+    · rw [Matrix.add_mul, h₁.2, h₂.2, add_zero]
+  smul_mem' s X hX := by
+    refine ⟨?_, ?_⟩
+    · rw [Matrix.mul_smul, hX.1, smul_zero]
+    · rw [Matrix.smul_mul, hX.2, smul_zero]
+
+private theorem zmod3_finrank_bilin_ker {a b c d : ℕ}
+    (A : Matrix (Fin a) (Fin b) (ZMod 3)) (B : Matrix (Fin c) (Fin d) (ZMod 3)) :
+    Module.finrank (ZMod 3) (bilinKerSubmodule A B) =
+      Module.finrank (ZMod 3) (LinearMap.ker A.mulVecLin) *
+        Module.finrank (ZMod 3) (LinearMap.ker Bᵀ.mulVecLin) := by
+  let bA := Module.finBasis (ZMod 3) (LinearMap.ker A.mulVecLin)
+  let bB := Module.finBasis (ZMod 3) (LinearMap.ker Bᵀ.mulVecLin)
+  let kA := Module.finrank (ZMod 3) (LinearMap.ker A.mulVecLin)
+  let kB := Module.finrank (ZMod 3) (LinearMap.ker Bᵀ.mulVecLin)
+  let mkMat : (Fin kA × Fin kB → ZMod 3) → Matrix (Fin b) (Fin c) (ZMod 3) :=
+    fun coeff i j => ∑ p : Fin kA, ∑ q : Fin kB, coeff (p, q) * (bA p).1 i * (bB q).1 j
+  let Φ : (Fin kA × Fin kB → ZMod 3) →ₗ[ZMod 3] bilinKerSubmodule A B :=
+    { toFun := fun coeff =>
+        ⟨mkMat coeff,
+         ⟨by
+            ext r j
+            rw [Matrix.mul_apply, Matrix.zero_apply]
+            have hsw :
+                ∑ i : Fin b, A r i * mkMat coeff i j =
+                ∑ p : Fin kA, ∑ q : Fin kB,
+                  coeff (p, q) * (A *ᵥ (bA p).1) r * (bB q).1 j := by
+              dsimp only [mkMat]
+              simp_rw [Finset.mul_sum]
+              rw [Finset.sum_comm]
+              refine Finset.sum_congr rfl fun p _ => ?_
+              rw [Finset.sum_comm]
+              refine Finset.sum_congr rfl fun q _ => ?_
+              simp only [Matrix.mulVec, dotProduct, Finset.mul_sum, Finset.sum_mul]
+              refine Finset.sum_congr rfl fun i _ => by ring
+            rw [hsw]
+            refine Finset.sum_eq_zero fun p _ => Finset.sum_eq_zero fun q _ => ?_
+            have hp : A *ᵥ (bA p).1 = 0 := LinearMap.mem_ker.mp (bA p).2
+            rw [hp, Pi.zero_apply, mul_zero, zero_mul],
+          by
+            ext i l
+            rw [Matrix.mul_apply, Matrix.zero_apply]
+            have hsw :
+                ∑ j : Fin c, mkMat coeff i j * B j l =
+                ∑ p : Fin kA, ∑ q : Fin kB,
+                  coeff (p, q) * (bA p).1 i * (Bᵀ *ᵥ (bB q).1) l := by
+              dsimp only [mkMat]
+              simp_rw [Finset.sum_mul]
+              rw [Finset.sum_comm]
+              refine Finset.sum_congr rfl fun p _ => ?_
+              rw [Finset.sum_comm]
+              refine Finset.sum_congr rfl fun q _ => ?_
+              simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, Finset.mul_sum]
+              refine Finset.sum_congr rfl fun j _ => by ring
+            rw [hsw]
+            refine Finset.sum_eq_zero fun p _ => Finset.sum_eq_zero fun q _ => ?_
+            have hq : Bᵀ *ᵥ (bB q).1 = 0 := LinearMap.mem_ker.mp (bB q).2
+            rw [hq, Pi.zero_apply, mul_zero]⟩⟩
+      map_add' := fun c₁ c₂ => by
+        apply Subtype.ext; ext i j
+        change mkMat (c₁ + c₂) i j = mkMat c₁ i j + mkMat c₂ i j
+        dsimp only [mkMat]
+        simp_rw [Pi.add_apply, add_mul, Finset.sum_add_distrib]
+      map_smul' := fun s c => by
+        apply Subtype.ext; ext i j
+        change mkMat (s • c) i j = s * mkMat c i j
+        dsimp only [mkMat]
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun p _ => ?_
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun q _ => ?_
+        simp only [Pi.smul_apply, smul_eq_mul]; ring }
+  have hinj : Function.Injective Φ := by
+    rw [injective_iff_map_eq_zero]
+    intro coeff h0
+    have hMat : ∀ i j, ∑ p : Fin kA, ∑ q : Fin kB, coeff (p, q) * (bA p).1 i * (bB q).1 j = 0 :=
+      fun i j => congrFun (congrFun (congrArg Subtype.val h0) i) j
+    have hInner : ∀ p : Fin kA, ∀ j : Fin c, ∑ q : Fin kB, coeff (p, q) * (bB q).1 j = 0 := by
+      intro p j
+      have hcomb : (∑ p' : Fin kA, (∑ q : Fin kB, coeff (p', q) * (bB q).1 j) • bA p') = 0 := by
+        apply Subtype.ext
+        ext i
+        simp only [Submodule.coe_sum, SetLike.val_smul, Finset.sum_apply, Pi.smul_apply,
+          smul_eq_mul, ZeroMemClass.coe_zero, Pi.zero_apply]
+        rw [← hMat i j]
+        refine Finset.sum_congr rfl fun p' _ => ?_
+        rw [Finset.sum_mul]
+        refine Finset.sum_congr rfl fun q _ => by ring
+      exact Fintype.linearIndependent_iff.mp bA.linearIndependent _ hcomb p
+    ext ⟨p, q⟩
+    have hcomb : (∑ q' : Fin kB, coeff (p, q') • bB q') = 0 := by
+      apply Subtype.ext
+      ext j
+      simp only [Submodule.coe_sum, SetLike.val_smul, Finset.sum_apply, Pi.smul_apply,
+        smul_eq_mul, ZeroMemClass.coe_zero, Pi.zero_apply]
+      exact hInner p j
+    exact Fintype.linearIndependent_iff.mp bB.linearIndependent _ hcomb q
+  have hsurj : Function.Surjective Φ := by
+    intro ⟨X, hAX, hXB⟩
+    have hcol : ∀ j : Fin c, (fun i => X i j) ∈ LinearMap.ker A.mulVecLin := by
+      intro j
+      change A *ᵥ (fun i => X i j) = 0
+      ext r; exact congrFun (congrFun hAX r) j
+    let α : Fin kA → Fin c → ZMod 3 := fun p j => bA.repr ⟨fun i => X i j, hcol j⟩ p
+    have hX_eq : ∀ i j, X i j = ∑ p : Fin kA, α p j * (bA p).1 i := by
+      intro i j
+      have hsum := congrFun (congrArg Subtype.val (bA.sum_repr ⟨fun i' => X i' j, hcol j⟩)) i
+      simp only [Submodule.coe_sum, SetLike.val_smul, Finset.sum_apply, Pi.smul_apply,
+        smul_eq_mul] at hsum
+      exact hsum.symm
+    have hrow : ∀ p : Fin kA, α p ∈ LinearMap.ker Bᵀ.mulVecLin := by
+      intro p
+      change Bᵀ *ᵥ (α p) = 0
+      ext l
+      have hcomb : (∑ p' : Fin kA, ((Bᵀ *ᵥ (α p')) l) • bA p') = 0 := by
+        apply Subtype.ext
+        ext i
+        simp only [Submodule.coe_sum, SetLike.val_smul, Finset.sum_apply, Pi.smul_apply,
+          smul_eq_mul, ZeroMemClass.coe_zero, Pi.zero_apply]
+        have h0 : (X * B) i l = 0 := congrFun (congrFun hXB i) l
+        rw [← h0, Matrix.mul_apply]
+        have hrew :
+            ∑ j : Fin c, X i j * B j l =
+              ∑ p' : Fin kA, (Bᵀ *ᵥ (α p')) l * (bA p').1 i := by
+          simp_rw [hX_eq, Finset.sum_mul]
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun p' _ => ?_
+          simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, Finset.sum_mul]
+          refine Finset.sum_congr rfl fun j _ => by ring
+        exact hrew.symm
+      exact Fintype.linearIndependent_iff.mp bA.linearIndependent _ hcomb p
+    refine ⟨fun pq => bB.repr ⟨α pq.1, hrow pq.1⟩ pq.2, ?_⟩
+    apply Subtype.ext
+    ext i j
+    change ∑ p : Fin kA, ∑ q : Fin kB,
+      bB.repr ⟨α p, hrow p⟩ q * (bA p).1 i * (bB q).1 j = X i j
+    rw [hX_eq i j]
+    refine Finset.sum_congr rfl fun p _ => ?_
+    have hα := congrFun (congrArg Subtype.val (bB.sum_repr ⟨α p, hrow p⟩)) j
+    simp only [Submodule.coe_sum, SetLike.val_smul, Finset.sum_apply, Pi.smul_apply,
+      smul_eq_mul] at hα
+    rw [← hα, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun q _ => by ring
+  have hEquiv := LinearEquiv.ofBijective Φ ⟨hinj, hsurj⟩
+  rw [← hEquiv.finrank_eq, Module.finrank_pi, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
+
+private theorem hgp_kunneth_finrank {m₁ r₁ m₂ r₂ : ℕ}
+    (M₁ : Matrix (Fin r₁) (Fin m₁) (ZMod 3)) (M₂ : Matrix (Fin r₂) (Fin m₂) (ZMod 3)) :
+    Module.finrank (ZMod 3)
+        (LinearMap.ker (hgpD1 M₁ M₂) ⧸
+          (LinearMap.range (hgpD2 M₁ M₂)).comap (LinearMap.ker (hgpD1 M₁ M₂)).subtype) =
+      Module.finrank (ZMod 3) (LinearMap.ker M₁.mulVecLin) *
+        Module.finrank (ZMod 3) (LinearMap.ker M₂.mulVecLin) +
+      Module.finrank (ZMod 3) (LinearMap.ker M₁ᵀ.mulVecLin) *
+        Module.finrank (ZMod 3) (LinearMap.ker M₂ᵀ.mulVecLin) := by
+  have hle : LinearMap.range (hgpD2 M₁ M₂) ≤ LinearMap.ker (hgpD1 M₁ M₂) := by
+    rintro _ ⟨X, rfl⟩
+    change (hgpD1 M₁ M₂).comp (hgpD2 M₁ M₂) X = 0
+    rw [hgp_d1_comp_d2]; rfl
+  have hquot := Submodule.finrank_quotient_add_finrank
+    ((LinearMap.range (hgpD2 M₁ M₂)).comap (LinearMap.ker (hgpD1 M₁ M₂)).subtype)
+  rw [zmod3_finrank_comap_subtype_of_le hle] at hquot
+  have hrn1 := zmod3_finrank_ker_add_range (hgpD1 M₁ M₂)
+  rw [zmod3_finrank_hgpC1] at hrn1
+  have hrn2 := zmod3_finrank_ker_add_range (hgpD2 M₁ M₂)
+  rw [zmod3_finrank_mat] at hrn2
+  have hrn1T := zmod3_finrank_ker_add_range (hgpD1T M₁ M₂)
+  rw [zmod3_finrank_mat, ← zmod3_finrank_range_hgpD1_eq_hgpD1T] at hrn1T
+  have hker2 : LinearMap.ker (hgpD2 M₁ M₂) = bilinKerSubmodule M₁ M₂ := by
+    ext X
+    simp only [LinearMap.mem_ker, bilinKerSubmodule, Submodule.mem_mk, AddSubmonoid.mem_mk,
+      AddSubsemigroup.mem_mk, Set.mem_ofPred_eq, hgpD2, LinearMap.coe_mk, AddHom.coe_mk,
+      Prod.mk_eq_zero, neg_eq_zero, and_comm]
+  have hker1T : LinearMap.ker (hgpD1T M₁ M₂) = bilinKerSubmodule M₁ᵀ M₂ᵀ := by
+    ext Y
+    simp only [LinearMap.mem_ker, bilinKerSubmodule, Submodule.mem_mk, AddSubmonoid.mem_mk,
+      AddSubsemigroup.mem_mk, Set.mem_ofPred_eq, hgpD1T, LinearMap.coe_mk, AddHom.coe_mk,
+      Prod.mk_eq_zero]
+  have hdim_ker2 :
+      Module.finrank (ZMod 3) (LinearMap.ker (hgpD2 M₁ M₂)) =
+        Module.finrank (ZMod 3) (LinearMap.ker M₁.mulVecLin) *
+          Module.finrank (ZMod 3) (LinearMap.ker M₂ᵀ.mulVecLin) := by
+    rw [hker2, zmod3_finrank_bilin_ker]
+  have hdim_ker1T :
+      Module.finrank (ZMod 3) (LinearMap.ker (hgpD1T M₁ M₂)) =
+        Module.finrank (ZMod 3) (LinearMap.ker M₁ᵀ.mulVecLin) *
+          Module.finrank (ZMod 3) (LinearMap.ker M₂.mulVecLin) := by
+    rw [hker1T, zmod3_finrank_bilin_ker, Matrix.transpose_transpose]
+  have hrel1 := zmod3_finrank_ker_transpose_relation M₁
+  have hrel2 := zmod3_finrank_ker_transpose_relation M₂
+  set H := Module.finrank (ZMod 3)
+      (LinearMap.ker (hgpD1 M₁ M₂) ⧸
+        (LinearMap.range (hgpD2 M₁ M₂)).comap (LinearMap.ker (hgpD1 M₁ M₂)).subtype)
+  set K1 := Module.finrank (ZMod 3) (LinearMap.ker (hgpD1 M₁ M₂))
+  set R1 := Module.finrank (ZMod 3) (LinearMap.range (hgpD1 M₁ M₂))
+  set R2 := Module.finrank (ZMod 3) (LinearMap.range (hgpD2 M₁ M₂))
+  set k1 := Module.finrank (ZMod 3) (LinearMap.ker M₁.mulVecLin)
+  set k2 := Module.finrank (ZMod 3) (LinearMap.ker M₂.mulVecLin)
+  set k1T := Module.finrank (ZMod 3) (LinearMap.ker M₁ᵀ.mulVecLin)
+  set k2T := Module.finrank (ZMod 3) (LinearMap.ker M₂ᵀ.mulVecLin)
+  rw [hdim_ker2] at hrn2
+  rw [hdim_ker1T] at hrn1T
+  have hZ : (H : ℤ) = (k1 : ℤ) * (k2 : ℤ) + (k1T : ℤ) * (k2T : ℤ) := by
+    have hqZ : (H : ℤ) + (R2 : ℤ) = (K1 : ℤ) := by exact_mod_cast hquot
+    have hr1Z : (R1 : ℤ) + (K1 : ℤ) = (m₁ : ℤ) * (m₂ : ℤ) + (r₁ : ℤ) * (r₂ : ℤ) := by
+      exact_mod_cast hrn1
+    have hr2Z : (R2 : ℤ) + (k1 : ℤ) * (k2T : ℤ) = (m₁ : ℤ) * (r₂ : ℤ) := by
+      exact_mod_cast hrn2
+    have hr1TZ : (R1 : ℤ) + (k1T : ℤ) * (k2 : ℤ) = (r₁ : ℤ) * (m₂ : ℤ) := by
+      exact_mod_cast hrn1T
+    have h1Z : (k1 : ℤ) + (r₁ : ℤ) = (m₁ : ℤ) + (k1T : ℤ) := by exact_mod_cast hrel1
+    have h2Z : (k2 : ℤ) + (r₂ : ℤ) = (m₂ : ℤ) + (k2T : ℤ) := by exact_mod_cast hrel2
+    have hprod : ((m₁ : ℤ) - (r₁ : ℤ)) * ((m₂ : ℤ) - (r₂ : ℤ)) =
+        ((k1 : ℤ) - (k1T : ℤ)) * ((k2 : ℤ) - (k2T : ℤ)) := by
+      have ha : (m₁ : ℤ) - (r₁ : ℤ) = (k1 : ℤ) - (k1T : ℤ) := by linarith
+      have hb : (m₂ : ℤ) - (r₂ : ℤ) = (k2 : ℤ) - (k2T : ℤ) := by linarith
+      rw [ha, hb]
+    linarith
+  exact_mod_cast hZ
+
+open CategoryTheory in
+private theorem hgp_moduleCatIso_finrank_eq
+    {M N : ModuleCat.{0} (ZMod 3)} (e : M ≅ N) :
+    Module.finrank (ZMod 3) M = Module.finrank (ZMod 3) N := by
+  let f : M ≃ₗ[ZMod 3] N :=
+    { toFun := e.hom.hom
+      map_add' := map_add e.hom.hom
+      map_smul' := map_smul e.hom.hom
+      invFun := e.inv.hom
+      left_inv := fun x => by
+        have h := congrArg (fun m : M ⟶ M => m.hom x) e.hom_inv_id
+        simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_id,
+          LinearMap.id_apply] using h
+      right_inv := fun y => by
+        have h := congrArg (fun m : N ⟶ N => m.hom y) e.inv_hom_id
+        simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_id,
+          LinearMap.id_apply] using h }
+  exact f.finrank_eq
+
+open CategoryTheory in
+private theorem hgp_shortComplex_finrank_homology
+    (S : ShortComplex (ModuleCat.{0} (ZMod 3)))
+    (hfin : FiniteDimensional (ZMod 3) S.X₂) :
+    Module.finrank (ZMod 3) S.homology +
+      Module.finrank (ZMod 3) (LinearMap.range S.f.hom) +
+      Module.finrank (ZMod 3) (LinearMap.range S.g.hom) =
+    Module.finrank (ZMod 3) S.X₂ := by
+  have hH :
+      Module.finrank (ZMod 3) S.homology =
+      Module.finrank (ZMod 3) (LinearMap.ker S.g.hom ⧸ LinearMap.range S.moduleCatToCycles) :=
+    hgp_moduleCatIso_finrank_eq S.moduleCatHomologyIso
+  have hquot :
+      Module.finrank (ZMod 3) (LinearMap.ker S.g.hom ⧸ LinearMap.range S.moduleCatToCycles) +
+        Module.finrank (ZMod 3) (LinearMap.range S.moduleCatToCycles) =
+      Module.finrank (ZMod 3) (LinearMap.ker S.g.hom) :=
+    Submodule.finrank_quotient_add_finrank (LinearMap.range S.moduleCatToCycles)
+  have hrange :
+      Module.finrank (ZMod 3) (LinearMap.range S.moduleCatToCycles) =
+      Module.finrank (ZMod 3) (LinearMap.range S.f.hom) := by
+    have hcomp :
+        (LinearMap.ker S.g.hom).subtype.comp S.moduleCatToCycles = S.f.hom := by
+      ext x; rfl
+    have hmap :
+        (LinearMap.range S.moduleCatToCycles).map (LinearMap.ker S.g.hom).subtype =
+        LinearMap.range S.f.hom := by
+      rw [← LinearMap.range_comp, hcomp]
+    rw [← hmap]
+    exact (Submodule.equivMapOfInjective (LinearMap.ker S.g.hom).subtype
+      (LinearMap.ker S.g.hom).injective_subtype _).finrank_eq
+  have hrn :
+      Module.finrank (ZMod 3) (LinearMap.range S.g.hom) +
+        Module.finrank (ZMod 3) (LinearMap.ker S.g.hom) =
+      Module.finrank (ZMod 3) S.X₂ := by
+    have hq := Submodule.finrank_quotient_add_finrank (LinearMap.ker S.g.hom)
+    rw [S.g.hom.quotKerEquivRange.finrank_eq] at hq
+    exact hq
+  omega
+
+open CategoryTheory in
+private theorem hgp_finrank_range_d_congr {c : ComplexShape ℕ}
+    (C : HomologicalComplex (ModuleCat.{0} (ZMod 3)) c) {i₁ i₂ j₁ j₂ : ℕ}
+    (hi : i₁ = i₂) (hj : j₁ = j₂) :
+    Module.finrank (ZMod 3) (LinearMap.range (C.d i₁ j₁).hom) =
+      Module.finrank (ZMod 3) (LinearMap.range (C.d i₂ j₂).hom) := by
+  subst hi; subst hj; rfl
+
+private theorem hgp_flat_homology_finrank {m₁ r₁ m₂ r₂ : ℕ}
+    (M₁ : Matrix (Fin r₁) (Fin m₁) (ZMod 3)) (M₂ : Matrix (Fin r₂) (Fin m₂) (ZMod 3)) :
+    Module.finrank (ZMod 3)
+        ((cssChainComplex (hgpFlatD2 M₁ M₂) (hgpFlatD1 M₁ M₂) (hgp_flat_d1_comp_d2 M₁ M₂)).homology 2) =
+      Module.finrank (ZMod 3) (LinearMap.ker M₁.mulVecLin) *
+        Module.finrank (ZMod 3) (LinearMap.ker M₂.mulVecLin) +
+      Module.finrank (ZMod 3) (LinearMap.ker M₁ᵀ.mulVecLin) *
+        Module.finrank (ZMod 3) (LinearMap.ker M₂ᵀ.mulVecLin) := by
+  let C := cssChainComplex (hgpFlatD2 M₁ M₂) (hgpFlatD1 M₁ M₂) (hgp_flat_d1_comp_d2 M₁ M₂)
+  have hfin2 : FiniteDimensional (ZMod 3) (C.sc 2).X₂ :=
+    inferInstanceAs (FiniteDimensional (ZMod 3) (Fin (m₁ * m₂ + r₁ * r₂) → ZMod 3))
+  have hsc : Module.finrank (ZMod 3) (C.homology 2) +
+      Module.finrank (ZMod 3) (LinearMap.range (C.sc 2).f.hom) +
+      Module.finrank (ZMod 3) (LinearMap.range (C.sc 2).g.hom) =
+      Module.finrank (ZMod 3) (C.sc 2).X₂ :=
+    hgp_shortComplex_finrank_homology (C.sc 2) hfin2
+  have hf : Module.finrank (ZMod 3) (LinearMap.range (C.sc 2).f.hom) =
+      Module.finrank (ZMod 3) (LinearMap.range (hgpFlatD2 M₁ M₂)) := by
+    change Module.finrank (ZMod 3) (LinearMap.range (C.d ((ComplexShape.down ℕ).prev 2) 2).hom) =
+      Module.finrank (ZMod 3) (LinearMap.range (C.d (2 + 1) 2).hom)
+    exact hgp_finrank_range_d_congr C (ChainComplex.prev ℕ 2) rfl
+  have hg : Module.finrank (ZMod 3) (LinearMap.range (C.sc 2).g.hom) =
+      Module.finrank (ZMod 3) (LinearMap.range (hgpFlatD1 M₁ M₂)) := by
+    change Module.finrank (ZMod 3) (LinearMap.range (C.d 2 ((ComplexShape.down ℕ).next 2)).hom) =
+      Module.finrank (ZMod 3) (LinearMap.range (C.d 2 1).hom)
+    exact hgp_finrank_range_d_congr C rfl (ChainComplex.next_nat_succ 1)
+  have hX2 : Module.finrank (ZMod 3) (C.sc 2).X₂ = m₁ * m₂ + r₁ * r₂ :=
+    Module.finrank_fin_fun (ZMod 3)
+  have hrkF := zmod3_finrank_ker_add_range (hgpFlatD1 M₁ M₂)
+  rw [Module.finrank_fin_fun] at hrkF
+  have hle1 : LinearMap.range (hgpD2 M₁ M₂) ≤ LinearMap.ker (hgpD1 M₁ M₂) := by
+    rintro _ ⟨X, rfl⟩
+    change (hgpD1 M₁ M₂).comp (hgpD2 M₁ M₂) X = 0
+    rw [hgp_d1_comp_d2]; rfl
+  have hqB := Submodule.finrank_quotient_add_finrank
+    ((LinearMap.range (hgpD2 M₁ M₂)).comap (LinearMap.ker (hgpD1 M₁ M₂)).subtype)
+  rw [zmod3_finrank_comap_subtype_of_le hle1, hgp_kunneth_finrank M₁ M₂] at hqB
+  have hker_eq :
+      Module.finrank (ZMod 3) (LinearMap.ker (hgpFlatD1 M₁ M₂)) =
+        Module.finrank (ZMod 3) (LinearMap.ker (hgpD1 M₁ M₂)) := by
+    have hmap : (LinearMap.ker (hgpD1 M₁ M₂)).map (hgpC1Equiv m₁ r₁ m₂ r₂).toLinearMap =
+        LinearMap.ker (hgpFlatD1 M₁ M₂) := by
+      ext v
+      simp only [Submodule.mem_map, LinearMap.mem_ker, LinearEquiv.coe_toLinearMap, hgpFlatD1,
+        LinearMap.comp_apply]
+      constructor
+      · rintro ⟨c, hc, rfl⟩
+        rw [LinearEquiv.symm_apply_apply, hc, map_zero]
+      · intro hv
+        refine ⟨(hgpC1Equiv m₁ r₁ m₂ r₂).symm v, ?_, LinearEquiv.apply_symm_apply _ _⟩
+        exact (hgpMatEquiv r₁ m₂).injective (by simpa using hv)
+    rw [← hmap]
+    exact (Submodule.equivMapOfInjective (hgpC1Equiv m₁ r₁ m₂ r₂).toLinearMap
+      (hgpC1Equiv m₁ r₁ m₂ r₂).injective _).finrank_eq.symm
+  have hrange_eq :
+      Module.finrank (ZMod 3) (LinearMap.range (hgpFlatD2 M₁ M₂)) =
+        Module.finrank (ZMod 3) (LinearMap.range (hgpD2 M₁ M₂)) := by
+    have hmap : (LinearMap.range (hgpD2 M₁ M₂)).map (hgpC1Equiv m₁ r₁ m₂ r₂).toLinearMap =
+        LinearMap.range (hgpFlatD2 M₁ M₂) := by
+      rw [hgpFlatD2, LinearMap.range_comp]
+      have hsurj : LinearMap.range (hgpMatEquiv m₁ r₂).symm.toLinearMap = ⊤ :=
+        LinearMap.range_eq_top.mpr (hgpMatEquiv m₁ r₂).symm.surjective
+      rw [hsurj, Submodule.map_top, LinearMap.range_comp]
+    rw [← hmap]
+    exact (Submodule.equivMapOfInjective (hgpC1Equiv m₁ r₁ m₂ r₂).toLinearMap
+      (hgpC1Equiv m₁ r₁ m₂ r₂).injective _).finrank_eq.symm
+  change Module.finrank (ZMod 3) (C.homology 2) = _
+  omega
+
+private theorem hammingWeight_mulVec_le_matHammingWeight {a b : ℕ}
+    (U : Matrix (Fin a) (Fin b) (ZMod 3)) (y : Fin b → ZMod 3) :
+    hammingWeight (U *ᵥ y) ≤ matHammingWeight U := by
+  unfold hammingWeight vecSupport matHammingWeight
+  rw [Finset.card_filter, Finset.card_filter, Fintype.sum_prod_type]
+  refine Finset.sum_le_sum fun i _ => ?_
+  by_cases h : (U *ᵥ y) i = 0
+  · simp only [ne_eq, h, not_true_eq_false, ↓reduceIte]; exact Nat.zero_le _
+  · simp only [ne_eq, h, not_false_eq_true, ↓reduceIte]
+    have hex : ∃ j : Fin b, U i j ≠ 0 := by
+      by_contra hall
+      push Not at hall
+      apply h
+      simp [Matrix.mulVec, dotProduct, hall]
+    obtain ⟨j₀, hj₀⟩ := hex
+    calc
+      1 = (fun j : Fin b => if U i j ≠ 0 then 1 else 0) j₀ := by simp [hj₀]
+      _ ≤ ∑ j : Fin b, if U i j ≠ 0 then 1 else 0 :=
+            Finset.single_le_sum (f := fun j : Fin b => if U i j ≠ 0 then 1 else 0)
+              (fun j _ => Nat.zero_le _) (Finset.mem_univ j₀)
+
+private theorem matHammingWeight_transpose {a b : ℕ}
+    (A : Matrix (Fin a) (Fin b) (ZMod 3)) :
+    matHammingWeight Aᵀ = matHammingWeight A := by
+  unfold matHammingWeight
+  refine Finset.card_bij (fun p _ => (p.2, p.1)) ?_ ?_ ?_
+  · intro p hp
+    rw [Finset.mem_filter] at hp ⊢
+    exact ⟨Finset.mem_univ _, by simpa [Matrix.transpose_apply] using hp.2⟩
+  · intro p₁ _ p₂ _ h
+    exact Prod.ext (Prod.mk.inj h).2 (Prod.mk.inj h).1
+  · intro p hp
+    refine ⟨(p.2, p.1), ?_, rfl⟩
+    rw [Finset.mem_filter] at hp ⊢
+    exact ⟨Finset.mem_univ _, by simpa [Matrix.transpose_apply] using hp.2⟩
+
+private theorem matHammingWeight_neg {a b : ℕ}
+    (A : Matrix (Fin a) (Fin b) (ZMod 3)) :
+    matHammingWeight (-A) = matHammingWeight A := by
+  unfold matHammingWeight
+  congr 1; ext p; simp
+
+private theorem hgp_distance_lower_bound {m₁ r₁ m₂ r₂ d₁ d₂T : ℕ}
+    (M₁ : Matrix (Fin r₁) (Fin m₁) (ZMod 3)) (M₂ : Matrix (Fin r₂) (Fin m₂) (ZMod 3))
+    (hd₁ : HasMinDistance M₁ d₁) (hd₂T : HasMinDistance M₂ᵀ d₂T)
+    (c : Matrix (Fin m₁) (Fin m₂) (ZMod 3) × Matrix (Fin r₁) (Fin r₂) (ZMod 3))
+    (hker : c ∈ LinearMap.ker (hgpD1 M₁ M₂)) (hnr : c ∉ LinearMap.range (hgpD2 M₁ M₂)) :
+    min d₁ d₂T ≤ hgpWeight c := by
+  rcases c with ⟨U, V⟩
+  have hUV : M₁ * U + V * M₂ = 0 := LinearMap.mem_ker.mp hker
+  by_cases hC1 : ∃ y : Fin m₂ → ZMod 3, M₂ *ᵥ y = 0 ∧ U *ᵥ y ≠ 0
+  · obtain ⟨y, hM₂y, hUy⟩ := hC1
+    have hM₁Uy : M₁ *ᵥ (U *ᵥ y) = 0 := by
+      have h0 : (M₁ * U + V * M₂) *ᵥ y = 0 := by rw [hUV, Matrix.zero_mulVec]
+      rw [Matrix.add_mulVec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hM₂y,
+        Matrix.mulVec_zero, add_zero] at h0
+      exact h0
+    have hle1 : d₁ ≤ hammingWeight (U *ᵥ y) := hd₁ (U *ᵥ y) hM₁Uy hUy
+    have hle2 : hammingWeight (U *ᵥ y) ≤ matHammingWeight U :=
+      hammingWeight_mulVec_le_matHammingWeight U y
+    have hle3 : matHammingWeight U ≤ hgpWeight (U, V) := Nat.le_add_right _ _
+    exact le_trans (min_le_left d₁ d₂T) (le_trans hle1 (le_trans hle2 hle3))
+  · by_cases hC2 : ∃ p : Fin r₁ → ZMod 3, M₁ᵀ *ᵥ p = 0 ∧ Vᵀ *ᵥ p ≠ 0
+    · obtain ⟨p, hM₁p, hVp⟩ := hC2
+      have hM₂Vp : M₂ᵀ *ᵥ (Vᵀ *ᵥ p) = 0 := by
+        have hT : Uᵀ * M₁ᵀ + M₂ᵀ * Vᵀ = 0 := by
+          have := congrArg Matrix.transpose hUV
+          simpa [Matrix.transpose_add, Matrix.transpose_mul] using this
+        have h0 : (Uᵀ * M₁ᵀ + M₂ᵀ * Vᵀ) *ᵥ p = 0 := by rw [hT, Matrix.zero_mulVec]
+        rw [Matrix.add_mulVec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hM₁p,
+          Matrix.mulVec_zero, zero_add] at h0
+        exact h0
+      have hle1 : d₂T ≤ hammingWeight (Vᵀ *ᵥ p) := hd₂T (Vᵀ *ᵥ p) hM₂Vp hVp
+      have hle2 : hammingWeight (Vᵀ *ᵥ p) ≤ matHammingWeight Vᵀ :=
+        hammingWeight_mulVec_le_matHammingWeight Vᵀ p
+      rw [matHammingWeight_transpose] at hle2
+      have hle3 : matHammingWeight V ≤ hgpWeight (U, V) := Nat.le_add_left _ _
+      exact le_trans (min_le_right d₁ d₂T) (le_trans hle1 (le_trans hle2 hle3))
+    · -- Neither Case 1 nor Case 2 holds: construct `X + Y` with `hgpD2 M₁ M₂ (X + Y) = (U, V)`.
+      exfalso
+      apply hnr
+      push Not at hC1 hC2
+      have hRowU : ∀ i : Fin m₁, ∃ x : Fin r₂ → ZMod 3, M₂ᵀ *ᵥ x = U i := by
+        intro i
+        rw [← zmod3_mem_range_transpose_iff M₂ (U i)]
+        intro y hy
+        have hUy0 := hC1 y hy
+        have hi := congrFun hUy0 i
+        simpa [zmod3Dot, Matrix.mulVec, dotProduct] using hi
+      let X : Matrix (Fin m₁) (Fin r₂) (ZMod 3) := Matrix.of fun i => Classical.choose (hRowU i)
+      have hXM₂ : X * M₂ = U := by
+        ext i j
+        rw [Matrix.mul_apply]
+        have hx := congrFun (Classical.choose_spec (hRowU i)) j
+        simpa [Matrix.mulVec, dotProduct, Matrix.transpose_apply, X, mul_comm] using hx
+      let W : Matrix (Fin r₁) (Fin r₂) (ZMod 3) := V + M₁ * X
+      have hWM₂ : W * M₂ = 0 := by
+        dsimp only [W]
+        rw [Matrix.add_mul, Matrix.mul_assoc, hXM₂, add_comm]
+        exact hUV
+      have hW_row : ∀ i : Fin r₁, (W i) ∈ LinearMap.ker M₂ᵀ.mulVecLin := by
+        intro i
+        change M₂ᵀ *ᵥ (W i) = 0
+        ext j
+        have h0 := congrFun (congrFun hWM₂ i) j
+        simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct, Matrix.transpose_apply,
+          mul_comm] using h0
+      have hWT_van : ∀ p : Fin r₁ → ZMod 3, M₁ᵀ *ᵥ p = 0 → Wᵀ *ᵥ p = 0 := by
+        intro p hp
+        have h1 : Vᵀ *ᵥ p = 0 := hC2 p hp
+        have h2 : (M₁ * X)ᵀ *ᵥ p = 0 := by
+          rw [Matrix.transpose_mul, ← Matrix.mulVec_mulVec, hp, Matrix.mulVec_zero]
+        dsimp only [W]
+        rw [Matrix.transpose_add, Matrix.add_mulVec, h1, h2, add_zero]
+      let b2 := Module.finBasis (ZMod 3) (LinearMap.ker M₂ᵀ.mulVecLin)
+      let s := Module.finrank (ZMod 3) (LinearMap.ker M₂ᵀ.mulVecLin)
+      let C : Matrix (Fin r₁) (Fin s) (ZMod 3) := fun i a => b2.repr ⟨W i, hW_row i⟩ a
+      have hW_exp : ∀ i j, W i j = ∑ a : Fin s, C i a * (b2 a).1 j := by
+        intro i j
+        have hsum := congrFun (congrArg Subtype.val (b2.sum_repr ⟨W i, hW_row i⟩)) j
+        simp only [Submodule.coe_sum, SetLike.val_smul, Finset.sum_apply, Pi.smul_apply,
+          smul_eq_mul] at hsum
+        exact hsum.symm
+      have hColC : ∀ a : Fin s, ∃ y : Fin m₁ → ZMod 3, M₁ *ᵥ y = fun i => C i a := by
+        intro a
+        have htrans : (M₁ᵀ)ᵀ = M₁ := Matrix.transpose_transpose M₁
+        rw [← htrans]
+        rw [← zmod3_mem_range_transpose_iff M₁ᵀ (fun i => C i a)]
+        intro p hp
+        have hcomb : (∑ a' : Fin s, (zmod3Dot (fun i => C i a') p) • b2 a') = 0 := by
+          apply Subtype.ext
+          ext j
+          simp only [Submodule.coe_sum, SetLike.val_smul, Finset.sum_apply, Pi.smul_apply,
+            smul_eq_mul, ZeroMemClass.coe_zero, Pi.zero_apply]
+          have h0 : (Wᵀ *ᵥ p) j = 0 := congrFun (hWT_van p hp) j
+          rw [← h0, Matrix.mulVec, dotProduct]
+          have hrew :
+              ∑ i : Fin r₁, Wᵀ j i * p i =
+                ∑ a' : Fin s, zmod3Dot (fun i => C i a') p * (b2 a').1 j := by
+            simp_rw [Matrix.transpose_apply, hW_exp, Finset.sum_mul]
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun a' _ => ?_
+            simp only [zmod3Dot, Finset.sum_mul]
+            refine Finset.sum_congr rfl fun i _ => by ring
+          exact hrew.symm
+        exact Fintype.linearIndependent_iff.mp b2.linearIndependent _ hcomb a
+      let Y : Matrix (Fin m₁) (Fin r₂) (ZMod 3) :=
+        Matrix.of fun k j => -∑ a : Fin s, Classical.choose (hColC a) k * (b2 a).1 j
+      have hYM₂ : Y * M₂ = 0 := by
+        ext k l
+        rw [Matrix.mul_apply, Matrix.zero_apply]
+        simp only [Y, Matrix.of_apply, neg_mul, Finset.sum_mul, Finset.sum_neg_distrib]
+        rw [neg_eq_zero, Finset.sum_comm]
+        refine Finset.sum_eq_zero fun a _ => ?_
+        have ha : (M₂ᵀ *ᵥ (b2 a).1) l = 0 := congrFun (LinearMap.mem_ker.mp (b2 a).2) l
+        have hfac :
+            ∑ j : Fin r₂, Classical.choose (hColC a) k * (b2 a).1 j * M₂ j l =
+              Classical.choose (hColC a) k * (M₂ᵀ *ᵥ (b2 a).1) l := by
+          simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun j _ => by ring
+        rw [hfac, ha, mul_zero]
+      have hM₁Y : -(M₁ * Y) = W := by
+        ext i j
+        rw [Matrix.neg_apply, Matrix.mul_apply]
+        simp only [Y, Matrix.of_apply, mul_neg, Finset.sum_neg_distrib, neg_neg]
+        simp_rw [Finset.mul_sum]
+        rw [Finset.sum_comm, hW_exp i j]
+        refine Finset.sum_congr rfl fun a _ => ?_
+        have ha := congrFun (Classical.choose_spec (hColC a)) i
+        rw [← ha, Matrix.mulVec, dotProduct, Finset.sum_mul]
+        refine Finset.sum_congr rfl fun k _ => by ring
+      refine ⟨X + Y, ?_⟩
+      change ((X + Y) * M₂, -(M₁ * (X + Y))) = (U, V)
+      ext i j
+      · simp [Matrix.add_mul, hXM₂, hYM₂]
+      · have h2 : -(M₁ * (X + Y)) = V := by
+          rw [Matrix.mul_add, neg_add, hM₁Y]; dsimp only [W]; abel
+        exact congrFun (congrFun h2 i) j
+
+private theorem hgp_dual_distance_lower_bound {m₁ r₁ m₂ r₂ d₂ d₁T : ℕ}
+    (M₁ : Matrix (Fin r₁) (Fin m₁) (ZMod 3)) (M₂ : Matrix (Fin r₂) (Fin m₂) (ZMod 3))
+    (hd₂ : HasMinDistance M₂ d₂) (hd₁T : HasMinDistance M₁ᵀ d₁T)
+    (c : Matrix (Fin m₁) (Fin m₂) (ZMod 3) × Matrix (Fin r₁) (Fin r₂) (ZMod 3))
+    (hker : c ∈ LinearMap.ker (hgpD2T M₁ M₂)) (hnr : c ∉ LinearMap.range (hgpD1T M₁ M₂)) :
+    min d₂ d₁T ≤ hgpWeight c := by
+  rcases c with ⟨U, V⟩
+  let c' : Matrix (Fin m₂) (Fin m₁) (ZMod 3) × Matrix (Fin r₂) (Fin r₁) (ZMod 3) := (Uᵀ, -Vᵀ)
+  have hker' : c' ∈ LinearMap.ker (hgpD1 M₂ M₁) := by
+    change M₂ * Uᵀ + (-Vᵀ) * M₁ = 0
+    have h0 : U * M₂ᵀ - M₁ᵀ * V = 0 := LinearMap.mem_ker.mp hker
+    have hT := congrArg Matrix.transpose h0
+    simp only [Matrix.transpose_sub, Matrix.transpose_mul, Matrix.transpose_transpose,
+      Matrix.transpose_zero] at hT
+    rw [Matrix.neg_mul, ← sub_eq_add_neg]
+    exact hT
+  have hnr' : c' ∉ LinearMap.range (hgpD2 M₂ M₁) := by
+    rintro ⟨Z, hZ⟩
+    apply hnr
+    refine ⟨Zᵀ, ?_⟩
+    have h1 : Z * M₁ = Uᵀ := (Prod.mk.inj hZ).1
+    have h2 : -(M₂ * Z) = -Vᵀ := (Prod.mk.inj hZ).2
+    have h1T : M₁ᵀ * Zᵀ = U := by
+      have := congrArg Matrix.transpose h1
+      simpa [Matrix.transpose_mul] using this
+    have h2T : Zᵀ * M₂ᵀ = V := by
+      have h2' : M₂ * Z = Vᵀ := neg_inj.mp h2
+      have := congrArg Matrix.transpose h2'
+      simpa [Matrix.transpose_mul] using this
+    change (M₁ᵀ * Zᵀ, Zᵀ * M₂ᵀ) = (U, V)
+    rw [h1T, h2T]
+  have hbd := hgp_distance_lower_bound M₂ M₁ hd₂ hd₁T c' hker' hnr'
+  have hwt : hgpWeight c' = hgpWeight (U, V) := by
+    dsimp [c', hgpWeight]
+    rw [matHammingWeight_neg, matHammingWeight_transpose, matHammingWeight_transpose]
+  rwa [hwt] at hbd
+
+private theorem hasMinDistance_of_ker_eq_bot {r m : ℕ}
+    (M : Matrix (Fin r) (Fin m) (ZMod 3))
+    (hbot : LinearMap.ker M.mulVecLin = ⊥) (d : ℕ) :
+    HasMinDistance M d := by
+  intro v hv hne
+  have hmem : v ∈ LinearMap.ker M.mulVecLin := hv
+  rw [hbot, Submodule.mem_bot] at hmem
+  exact absurd hmem hne
+
+private theorem exists_nontrivial_quotient_rep {V : Type*}
+    [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
+    {S K : Submodule (ZMod 3) V}
+    (hpos : 0 < Module.finrank (ZMod 3) (K ⧸ S.comap K.subtype)) :
+    ∃ x ∈ K, x ∉ S := by
+  have hnt : Nontrivial (K ⧸ S.comap K.subtype) :=
+    Module.nontrivial_of_finrank_pos hpos
+  obtain ⟨q, hq⟩ := exists_ne (0 : K ⧸ S.comap K.subtype)
+  obtain ⟨⟨x, hxK⟩, rfl⟩ := Submodule.Quotient.mk_surjective _ q
+  refine ⟨x, hxK, ?_⟩
+  intro hxS
+  apply hq
+  rw [Submodule.Quotient.mk_eq_zero]
+  exact hxS
+
+end HGPHelpers
+
+section GeneralPathHelpers
+
+private theorem hammingWeight_zero {n : ℕ} : hammingWeight (0 : Fin n → ZMod 3) = 0 := by
+  simp [hammingWeight, vecSupport]
+
+private theorem hammingWeight_neg {n : ℕ} (v : Fin n → ZMod 3) :
+    hammingWeight (-v) = hammingWeight v := by
+  unfold hammingWeight vecSupport
+  congr 1; ext i; simp
+
+private theorem hammingWeight_add_le {n : ℕ} (u v : Fin n → ZMod 3) :
+    hammingWeight (u + v) ≤ hammingWeight u + hammingWeight v := by
+  unfold hammingWeight vecSupport
+  have hsub :
+      (Finset.univ.filter fun i : Fin n => (u + v) i ≠ 0) ⊆
+        (Finset.univ.filter fun i : Fin n => u i ≠ 0) ∪
+          (Finset.univ.filter fun i : Fin n => v i ≠ 0) := by
+    intro i hi
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Pi.add_apply, Finset.mem_union] at hi ⊢
+    by_contra hboth
+    push Not at hboth
+    rw [hboth.1, hboth.2, add_zero] at hi
+    exact hi rfl
+  exact le_trans (Finset.card_le_card hsub) (Finset.card_union_le _ _)
+
+private theorem reducedWeight_le {n₃ n₂ : ℕ}
+    (d : (Fin n₃ → ZMod 3) →ₗ[ZMod 3] (Fin n₂ → ZMod 3))
+    (c : Fin n₂ → ZMod 3) (x : Fin n₃ → ZMod 3) :
+    reducedWeight d c ≤ hammingWeight (c + d x) :=
+  Finset.min'_le _ _ (Finset.mem_image_of_mem _ (Finset.mem_univ x))
+
+private theorem reducedWeight_exists {n₃ n₂ : ℕ}
+    (d : (Fin n₃ → ZMod 3) →ₗ[ZMod 3] (Fin n₂ → ZMod 3))
+    (c : Fin n₂ → ZMod 3) :
+    ∃ x : Fin n₃ → ZMod 3, reducedWeight d c = hammingWeight (c + d x) := by
+  have hmem := Finset.min'_mem
+    (Finset.univ.image (fun x : Fin n₃ → ZMod 3 => hammingWeight (c + d x)))
+    (Finset.image_nonempty.mpr Finset.univ_nonempty)
+  obtain ⟨x, _, hx⟩ := Finset.mem_image.mp hmem
+  exact ⟨x, hx.symm⟩
+
+private theorem reducedWeight_step_le {n₃ n₂ : ℕ}
+    (d : (Fin n₃ → ZMod 3) →ₗ[ZMod 3] (Fin n₂ → ZMod 3))
+    (c₁ c₂ : Fin n₂ → ZMod 3) :
+    reducedWeight d c₁ ≤ reducedWeight d c₂ + hammingWeight (c₁ - c₂) := by
+  obtain ⟨x₂, hx₂⟩ := reducedWeight_exists d c₂
+  have h1 := reducedWeight_le d c₁ x₂
+  have hEq : c₁ + d x₂ = (c₂ + d x₂) + (c₁ - c₂) := by abel
+  rw [hEq] at h1
+  calc
+    reducedWeight d c₁ ≤ hammingWeight ((c₂ + d x₂) + (c₁ - c₂)) := h1
+    _ ≤ hammingWeight (c₂ + d x₂) + hammingWeight (c₁ - c₂) := hammingWeight_add_le _ _
+    _ = reducedWeight d c₂ + hammingWeight (c₁ - c₂) := by rw [hx₂]
+
+private theorem discrete_ivt_nat :
+    ∀ {T : ℕ} (f : Fin (T + 1) → ℕ) (target : ℕ),
+      f 0 ≤ target →
+      target ≤ f (Fin.last T) →
+      (∀ t : Fin T, f t.succ ≤ f t.castSucc + 1) →
+      ∃ t : Fin (T + 1), f t = target
+  | 0, f, target, h0, hlast, _ => ⟨0, by
+      have : Fin.last 0 = (0 : Fin 1) := rfl
+      rw [this] at hlast; omega⟩
+  | T + 1, f, target, h0, hlast, hstep => by
+      by_cases hprev : target ≤ f (Fin.last T).castSucc
+      · obtain ⟨t, ht⟩ := discrete_ivt_nat (fun i : Fin (T + 1) => f i.castSucc) target h0 hprev
+          (fun i => hstep i.castSucc)
+        exact ⟨t.castSucc, ht⟩
+      · have h1 := hstep (Fin.last T)
+        have hlt : f (Fin.last T).castSucc < target := lt_of_not_ge hprev
+        have heq : f (Fin.last (T + 1)) = target := by
+          have : (Fin.last T).succ = Fin.last (T + 1) := by ext; simp
+          rw [this] at h1
+          omega
+        exact ⟨Fin.last (T + 1), heq⟩
+
+end GeneralPathHelpers
+
+section Toric4DHelpers
+
+private theorem toric4Shift_comm (L : ℕ) (μ ν : Fin 4) (x : Toric4Vertex L) :
+    toric4Shift L μ (toric4Shift L ν x) = toric4Shift L ν (toric4Shift L μ x) := by
+  by_cases h : μ = ν
+  · subst h; rfl
+  · unfold toric4Shift
+    rw [Function.update_of_ne h, Function.update_of_ne (Ne.symm h), Function.update_comm h]
+
+private theorem toric4Diff_comm (L : ℕ) (μ ν : Fin 4) (f : Toric4Vertex L → ZMod 3)
+    (x : Toric4Vertex L) :
+    toric4Diff L μ (toric4Diff L ν f) x = toric4Diff L ν (toric4Diff L μ f) x := by
+  unfold toric4Diff
+  rw [toric4Shift_comm L ν μ x]
+  ring
+
+private theorem toric4Diff_add (L : ℕ) (μ : Fin 4) (f g : Toric4Vertex L → ZMod 3)
+    (x : Toric4Vertex L) :
+    toric4Diff L μ (fun y => f y + g y) x = toric4Diff L μ f x + toric4Diff L μ g x := by
+  unfold toric4Diff; ring
+
+private theorem toric4Diff_sub (L : ℕ) (μ : Fin 4) (f g : Toric4Vertex L → ZMod 3)
+    (x : Toric4Vertex L) :
+    toric4Diff L μ (fun y => f y - g y) x = toric4Diff L μ f x - toric4Diff L μ g x := by
+  unfold toric4Diff; ring
+
+private theorem toric4Diff_neg (L : ℕ) (μ : Fin 4) (f : Toric4Vertex L → ZMod 3)
+    (x : Toric4Vertex L) :
+    toric4Diff L μ (fun y => -f y) x = -toric4Diff L μ f x := by
+  unfold toric4Diff; ring
+
+private theorem toric4Shift_vec0 (L : ℕ) (a b c d : ZMod L) :
+    toric4Shift L 0 ![a, b, c, d] = ![a - 1, b, c, d] := by
+  ext i; fin_cases i <;> simp [toric4Shift]
+
+private theorem toric4Shift_vec1 (L : ℕ) (a b c d : ZMod L) :
+    toric4Shift L 1 ![a, b, c, d] = ![a, b - 1, c, d] := by
+  ext i; fin_cases i <;> simp [toric4Shift]
+
+private theorem toric4Shift_vec2 (L : ℕ) (a b c d : ZMod L) :
+    toric4Shift L 2 ![a, b, c, d] = ![a, b, c - 1, d] := by
+  ext i; fin_cases i <;> simp [toric4Shift]
+
+private theorem toric4Shift_vec3 (L : ℕ) (a b c d : ZMod L) :
+    toric4Shift L 3 ![a, b, c, d] = ![a, b, c, d - 1] := by
+  ext i; fin_cases i <;> simp [toric4Shift]
+
+private theorem toric4Vertex_eq_vec {L : ℕ} (x : Toric4Vertex L) :
+    x = ![x 0, x 1, x 2, x 3] := by
+  ext i; fin_cases i <;> rfl
+
+private theorem zmod_sum_diff_eq_zero {L : ℕ} [NeZero L] (f : ZMod L → ZMod 3) :
+    ∑ t : ZMod L, (f t - f (t - 1)) = 0 := by
+  rw [Finset.sum_sub_distrib]
+  have hshift : (∑ t : ZMod L, f (t - 1)) = ∑ t : ZMod L, f t :=
+    Fintype.sum_equiv (Equiv.subRight (1 : ZMod L)) _ _ fun _ => rfl
+  rw [hshift, sub_self]
+
+private theorem zmod_sum2_diff_left {L : ℕ} [NeZero L] (f : ZMod L → ZMod L → ZMod 3) :
+    (∑ s : ZMod L, ∑ t : ZMod L, f s t) - (∑ s : ZMod L, ∑ t : ZMod L, f (s - 1) t) = 0 := by
+  have hshift : (∑ s : ZMod L, ∑ t : ZMod L, f (s - 1) t) = ∑ s : ZMod L, ∑ t : ZMod L, f s t :=
+    Fintype.sum_equiv (Equiv.subRight (1 : ZMod L)) _ _ fun _ => rfl
+  rw [hshift, sub_self]
+
+private theorem zmod_sum2_diff_right {L : ℕ} [NeZero L] (f : ZMod L → ZMod L → ZMod 3) :
+    (∑ s : ZMod L, ∑ t : ZMod L, f s t) - (∑ s : ZMod L, ∑ t : ZMod L, f s (t - 1)) = 0 := by
+  have hshift : (∑ s : ZMod L, ∑ t : ZMod L, f s (t - 1)) = ∑ s : ZMod L, ∑ t : ZMod L, f s t :=
+    Finset.sum_congr rfl fun s _ =>
+      Fintype.sum_equiv (Equiv.subRight (1 : ZMod L)) _ _ fun _ => rfl
+  rw [hshift, sub_self]
+
+private theorem toric4D_d2_comp_d3 (L : ℕ) :
+    (toric4D_d2 L).comp (toric4D_d3 L) = 0 := by
+  apply LinearMap.ext; intro b
+  ext μ x
+  fin_cases μ
+  · change -toric4Diff L 1 (fun y => toric4Diff L 2 (b 0) y + toric4Diff L 3 (b 1) y) x -
+        toric4Diff L 2 (fun y => -toric4Diff L 1 (b 0) y + toric4Diff L 3 (b 2) y) x -
+        toric4Diff L 3 (fun y => -toric4Diff L 1 (b 1) y - toric4Diff L 2 (b 2) y) x = 0
+    simp only [toric4Diff_add, toric4Diff_sub, toric4Diff_neg]
+    rw [toric4Diff_comm L 1 2, toric4Diff_comm L 1 3, toric4Diff_comm L 2 3]
+    ring
+  · change toric4Diff L 0 (fun y => toric4Diff L 2 (b 0) y + toric4Diff L 3 (b 1) y) x -
+        toric4Diff L 2 (fun y => toric4Diff L 0 (b 0) y + toric4Diff L 3 (b 3) y) x -
+        toric4Diff L 3 (fun y => toric4Diff L 0 (b 1) y - toric4Diff L 2 (b 3) y) x = 0
+    simp only [toric4Diff_add, toric4Diff_sub]
+    rw [toric4Diff_comm L 0 2, toric4Diff_comm L 0 3, toric4Diff_comm L 2 3]
+    ring
+  · change toric4Diff L 0 (fun y => -toric4Diff L 1 (b 0) y + toric4Diff L 3 (b 2) y) x +
+        toric4Diff L 1 (fun y => toric4Diff L 0 (b 0) y + toric4Diff L 3 (b 3) y) x -
+        toric4Diff L 3 (fun y => toric4Diff L 0 (b 2) y + toric4Diff L 1 (b 3) y) x = 0
+    simp only [toric4Diff_add, toric4Diff_neg]
+    rw [toric4Diff_comm L 0 1, toric4Diff_comm L 0 3, toric4Diff_comm L 1 3]
+    ring
+  · change toric4Diff L 0 (fun y => -toric4Diff L 1 (b 1) y - toric4Diff L 2 (b 2) y) x +
+        toric4Diff L 1 (fun y => toric4Diff L 0 (b 1) y - toric4Diff L 2 (b 3) y) x +
+        toric4Diff L 2 (fun y => toric4Diff L 0 (b 2) y + toric4Diff L 1 (b 3) y) x = 0
+    simp only [toric4Diff_add, toric4Diff_sub, toric4Diff_neg]
+    rw [toric4Diff_comm L 0 1, toric4Diff_comm L 0 2, toric4Diff_comm L 1 2]
+    ring
+
+private theorem toric4D_slice_add {L : ℕ} [NeZero L] (p : Fin 6)
+    (z₁ z₂ : Fin 6 → Toric4Vertex L → ZMod 3) (u v : ZMod L) :
+    toric4D_slice p (z₁ + z₂) u v = toric4D_slice p z₁ u v + toric4D_slice p z₂ u v := by
+  fin_cases p <;> simp [toric4D_slice, Finset.sum_add_distrib]
+
+private theorem toric4D_slice_d3 {L : ℕ} [NeZero L] (p : Fin 6)
+    (b : Fin 4 → Toric4Vertex L → ZMod 3) (u v : ZMod L) :
+    toric4D_slice p (toric4D_d3 L b) u v = 0 := by
+  fin_cases p
+  · simp only [toric4D_slice, toric4D_d3, LinearMap.coe_mk, AddHom.coe_mk, toric4Diff,
+      toric4Shift_vec2, toric4Shift_vec3, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+    rw [zmod_sum2_diff_left (fun s t => b 0 ![u, v, s, t]),
+      zmod_sum2_diff_right (fun s t => b 1 ![u, v, s, t]), add_zero]
+  · simp only [toric4D_slice, toric4D_d3, LinearMap.coe_mk, AddHom.coe_mk, toric4Diff,
+      toric4Shift_vec1, toric4Shift_vec3, Finset.sum_add_distrib, Finset.sum_sub_distrib,
+      Finset.sum_neg_distrib]
+    rw [zmod_sum2_diff_left (fun s t => b 0 ![u, s, v, t]),
+      zmod_sum2_diff_right (fun s t => b 2 ![u, s, v, t]), neg_zero, add_zero]
+  · simp only [toric4D_slice, toric4D_d3, LinearMap.coe_mk, AddHom.coe_mk, toric4Diff,
+      toric4Shift_vec1, toric4Shift_vec2, Finset.sum_sub_distrib, Finset.sum_neg_distrib]
+    rw [zmod_sum2_diff_left (fun s t => b 1 ![u, s, t, v]),
+      zmod_sum2_diff_right (fun s t => b 2 ![u, s, t, v]), neg_zero, sub_zero]
+  · simp only [toric4D_slice, toric4D_d3, LinearMap.coe_mk, AddHom.coe_mk, toric4Diff,
+      toric4Shift_vec0, toric4Shift_vec3, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+    rw [zmod_sum2_diff_left (fun s t => b 0 ![s, u, v, t]),
+      zmod_sum2_diff_right (fun s t => b 3 ![s, u, v, t]), add_zero]
+  · simp only [toric4D_slice, toric4D_d3, LinearMap.coe_mk, AddHom.coe_mk, toric4Diff,
+      toric4Shift_vec0, toric4Shift_vec2, Finset.sum_sub_distrib]
+    rw [zmod_sum2_diff_left (fun s t => b 1 ![s, u, t, v]),
+      zmod_sum2_diff_right (fun s t => b 3 ![s, u, t, v]), sub_zero]
+  · simp only [toric4D_slice, toric4D_d3, LinearMap.coe_mk, AddHom.coe_mk, toric4Diff,
+      toric4Shift_vec0, toric4Shift_vec1, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+    rw [zmod_sum2_diff_left (fun s t => b 2 ![s, t, u, v]),
+      zmod_sum2_diff_right (fun s t => b 3 ![s, t, u, v]), add_zero]
+
+private def toric4PlaneEmbed {L : ℕ} (p : Fin 6) (u v s t : ZMod L) : Toric4Vertex L :=
+  match p with
+  | ⟨0, _⟩ => ![u, v, s, t]
+  | ⟨1, _⟩ => ![u, s, v, t]
+  | ⟨2, _⟩ => ![u, s, t, v]
+  | ⟨3, _⟩ => ![s, u, v, t]
+  | ⟨4, _⟩ => ![s, u, t, v]
+  | ⟨5, _⟩ => ![s, t, u, v]
+
+private def toric4PlaneGradAxisU (p : Fin 6) : Fin 4 :=
+  match p with
+  | ⟨0, _⟩ => 1
+  | ⟨1, _⟩ => 2
+  | ⟨2, _⟩ => 3
+  | ⟨3, _⟩ => 2
+  | ⟨4, _⟩ => 3
+  | ⟨5, _⟩ => 3
+
+private def toric4PlaneGradAxisV (p : Fin 6) : Fin 4 :=
+  match p with
+  | ⟨0, _⟩ => 0
+  | ⟨1, _⟩ => 0
+  | ⟨2, _⟩ => 0
+  | ⟨3, _⟩ => 1
+  | ⟨4, _⟩ => 1
+  | ⟨5, _⟩ => 2
+
+private theorem toric4PlaneGradAxis_ne (p : Fin 6) :
+    toric4PlaneGradAxisU p ≠ toric4PlaneGradAxisV p := by
+  fin_cases p <;> decide
+
+private theorem toric4PlaneEmbed_injective {L : ℕ} (p : Fin 6) :
+    Function.Injective (fun q : (ZMod L × ZMod L) × (ZMod L × ZMod L) =>
+      toric4PlaneEmbed p q.1.1 q.1.2 q.2.1 q.2.2) := by
+  intro ⟨⟨u₁, v₁⟩, ⟨s₁, t₁⟩⟩ ⟨⟨u₂, v₂⟩, ⟨s₂, t₂⟩⟩ h
+  fin_cases p <;>
+    (have h0 := congrFun h 0; have h1 := congrFun h 1
+     have h2 := congrFun h 2; have h3 := congrFun h 3
+     simp only [toric4PlaneEmbed, Matrix.cons_val_zero, Matrix.cons_val_one,
+       Matrix.cons_val] at h0 h1 h2 h3
+     subst h0; subst h1; subst h2; subst h3; rfl)
+
+private theorem toric4D_slice_grad_eq {L : ℕ} [NeZero L] (p : Fin 6)
+    (z : Fin 6 → Toric4Vertex L → ZMod 3) (u v : ZMod L) :
+    (toric4D_slice p z u v - toric4D_slice p z (u - 1) v =
+        ∑ s : ZMod L, ∑ t : ZMod L,
+          toric4D_d2 L z (toric4PlaneGradAxisU p) (toric4PlaneEmbed p u v s t)) ∧
+    (toric4D_slice p z u v - toric4D_slice p z u (v - 1) =
+        -(∑ s : ZMod L, ∑ t : ZMod L,
+          toric4D_d2 L z (toric4PlaneGradAxisV p) (toric4PlaneEmbed p u v s t))) := by
+  fin_cases p
+  · constructor
+    · simp only [toric4D_slice, toric4D_d2, toric4PlaneGradAxisU, toric4PlaneEmbed,
+        LinearMap.coe_mk, AddHom.coe_mk, toric4Diff, toric4Shift_vec0, toric4Shift_vec2,
+        toric4Shift_vec3, Finset.sum_sub_distrib]
+      rw [zmod_sum2_diff_left (fun s t => z 3 ![u, v, s, t]),
+        zmod_sum2_diff_right (fun s t => z 4 ![u, v, s, t]), sub_zero, sub_zero]
+    · simp only [toric4D_slice, toric4D_d2, toric4PlaneGradAxisV, toric4PlaneEmbed,
+        LinearMap.coe_mk, AddHom.coe_mk, toric4Diff, toric4Shift_vec1, toric4Shift_vec2,
+        toric4Shift_vec3, Finset.sum_sub_distrib, Finset.sum_neg_distrib]
+      rw [zmod_sum2_diff_left (fun s t => z 1 ![u, v, s, t]),
+        zmod_sum2_diff_right (fun s t => z 2 ![u, v, s, t]), sub_zero, sub_zero, neg_neg]
+  · constructor
+    · simp only [toric4D_slice, toric4D_d2, toric4PlaneGradAxisU, toric4PlaneEmbed,
+        LinearMap.coe_mk, AddHom.coe_mk, toric4Diff, toric4Shift_vec0, toric4Shift_vec1,
+        toric4Shift_vec3, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+      rw [zmod_sum2_diff_left (fun s t => z 3 ![u, s, v, t]),
+        zmod_sum2_diff_right (fun s t => z 5 ![u, s, v, t]), add_zero, sub_zero]
+    · simp only [toric4D_slice, toric4D_d2, toric4PlaneGradAxisV, toric4PlaneEmbed,
+        LinearMap.coe_mk, AddHom.coe_mk, toric4Diff, toric4Shift_vec1, toric4Shift_vec2,
+        toric4Shift_vec3, Finset.sum_sub_distrib, Finset.sum_neg_distrib]
+      rw [zmod_sum2_diff_left (fun s t => z 0 ![u, s, v, t]),
+        zmod_sum2_diff_right (fun s t => z 2 ![u, s, v, t]), neg_zero, zero_sub, sub_zero, neg_neg]
+  · constructor
+    · simp only [toric4D_slice, toric4D_d2, toric4PlaneGradAxisU, toric4PlaneEmbed,
+        LinearMap.coe_mk, AddHom.coe_mk, toric4Diff, toric4Shift_vec0, toric4Shift_vec1,
+        toric4Shift_vec2, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+      rw [zmod_sum2_diff_left (fun s t => z 4 ![u, s, t, v]),
+        zmod_sum2_diff_right (fun s t => z 5 ![u, s, t, v]), add_zero, add_zero]
+    · simp only [toric4D_slice, toric4D_d2, toric4PlaneGradAxisV, toric4PlaneEmbed,
+        LinearMap.coe_mk, AddHom.coe_mk, toric4Diff, toric4Shift_vec1, toric4Shift_vec2,
+        toric4Shift_vec3, Finset.sum_sub_distrib, Finset.sum_neg_distrib]
+      rw [zmod_sum2_diff_left (fun s t => z 0 ![u, s, t, v]),
+        zmod_sum2_diff_right (fun s t => z 1 ![u, s, t, v]), neg_zero, sub_zero, zero_sub, neg_neg]
+  · constructor
+    · simp only [toric4D_slice, toric4D_d2, toric4PlaneGradAxisU, toric4PlaneEmbed,
+        LinearMap.coe_mk, AddHom.coe_mk, toric4Diff, toric4Shift_vec0, toric4Shift_vec1,
+        toric4Shift_vec3, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+      rw [zmod_sum2_diff_left (fun s t => z 1 ![s, u, v, t]),
+        zmod_sum2_diff_right (fun s t => z 5 ![s, u, v, t]), zero_add, sub_zero]
+    · simp only [toric4D_slice, toric4D_d2, toric4PlaneGradAxisV, toric4PlaneEmbed,
+        LinearMap.coe_mk, AddHom.coe_mk, toric4Diff, toric4Shift_vec0, toric4Shift_vec2,
+        toric4Shift_vec3, Finset.sum_sub_distrib]
+      rw [zmod_sum2_diff_left (fun s t => z 0 ![s, u, v, t]),
+        zmod_sum2_diff_right (fun s t => z 4 ![s, u, v, t]), zero_sub, sub_zero, neg_neg]
+  · constructor
+    · simp only [toric4D_slice, toric4D_d2, toric4PlaneGradAxisU, toric4PlaneEmbed,
+        LinearMap.coe_mk, AddHom.coe_mk, toric4Diff, toric4Shift_vec0, toric4Shift_vec1,
+        toric4Shift_vec2, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+      rw [zmod_sum2_diff_left (fun s t => z 2 ![s, u, t, v]),
+        zmod_sum2_diff_right (fun s t => z 5 ![s, u, t, v]), zero_add, add_zero]
+    · simp only [toric4D_slice, toric4D_d2, toric4PlaneGradAxisV, toric4PlaneEmbed,
+        LinearMap.coe_mk, AddHom.coe_mk, toric4Diff, toric4Shift_vec0, toric4Shift_vec2,
+        toric4Shift_vec3, Finset.sum_sub_distrib]
+      rw [zmod_sum2_diff_left (fun s t => z 0 ![s, u, t, v]),
+        zmod_sum2_diff_right (fun s t => z 3 ![s, u, t, v]), sub_zero, zero_sub, neg_neg]
+  · constructor
+    · simp only [toric4D_slice, toric4D_d2, toric4PlaneGradAxisU, toric4PlaneEmbed,
+        LinearMap.coe_mk, AddHom.coe_mk, toric4Diff, toric4Shift_vec0, toric4Shift_vec1,
+        toric4Shift_vec2, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+      rw [zmod_sum2_diff_left (fun s t => z 2 ![s, t, u, v]),
+        zmod_sum2_diff_right (fun s t => z 4 ![s, t, u, v]), zero_add, zero_add]
+    · simp only [toric4D_slice, toric4D_d2, toric4PlaneGradAxisV, toric4PlaneEmbed,
+        LinearMap.coe_mk, AddHom.coe_mk, toric4Diff, toric4Shift_vec0, toric4Shift_vec1,
+        toric4Shift_vec3, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+      rw [zmod_sum2_diff_left (fun s t => z 1 ![s, t, u, v]),
+        zmod_sum2_diff_right (fun s t => z 3 ![s, t, u, v]), zero_add, zero_sub, neg_neg]
+
+private theorem zmod_const_of_diff_eq_zero_ne_zero {L : ℕ} [NeZero L]
+    (f : ZMod L → ZMod 3) (h : ∀ t : ZMod L, t ≠ 0 → f t - f (t - 1) = 0) :
+    ∀ t : ZMod L, f t = f 0 := by
+  have hnat : ∀ k : ℕ, k < L → f (k : ZMod L) = f 0 := by
+    intro k
+    induction k with
+    | zero => intro _; simp
+    | succ k ih =>
+        intro hk
+        have hne : ((k + 1 : ℕ) : ZMod L) ≠ 0 := by
+          intro h0
+          have hv := congrArg ZMod.val h0
+          rw [ZMod.val_natCast, ZMod.val_zero, Nat.mod_eq_of_lt hk] at hv
+          omega
+        have hstep := h ((k + 1 : ℕ) : ZMod L) hne
+        have hsub : ((k + 1 : ℕ) : ZMod L) - 1 = (k : ZMod L) := by push_cast; ring
+        rw [hsub] at hstep
+        exact (sub_eq_zero.mp hstep).trans (ih (by omega))
+  intro t
+  rw [← ZMod.natCast_zmod_val t]
+  exact hnat t.val (ZMod.val_lt t)
+
+private theorem toric4D_slice_const_of_ker {L : ℕ} [NeZero L]
+    {z : Fin 6 → Toric4Vertex L → ZMod 3} (hz : z ∈ LinearMap.ker (toric4D_d2 L))
+    (p : Fin 6) (u v : ZMod L) :
+    toric4D_slice p z u v = toric4D_slice p z 0 0 := by
+  have hd2 : toric4D_d2 L z = 0 := LinearMap.mem_ker.mp hz
+  have hu : ∀ a b : ZMod L, toric4D_slice p z a b = toric4D_slice p z 0 b := fun a b =>
+    zmod_const_of_diff_eq_zero_ne_zero (fun x => toric4D_slice p z x b) (fun x _ => by
+      rw [(toric4D_slice_grad_eq p z x b).1, hd2]; simp) a
+  have hv : ∀ b : ZMod L, toric4D_slice p z 0 b = toric4D_slice p z 0 0 := fun b =>
+    zmod_const_of_diff_eq_zero_ne_zero (fun y => toric4D_slice p z 0 y) (fun y _ => by
+      rw [(toric4D_slice_grad_eq p z 0 y).2, hd2]; simp) b
+  rw [hu u v, hv v]
+
+-- 1D deformation-retraction homotopy operator along axis `μ : Fin 4` (works for every `L ≥ 1`).
+private def toric4H (L : ℕ) [NeZero L] (μ : Fin 4) (f : Toric4Vertex L → ZMod 3)
+    (x : Toric4Vertex L) : ZMod 3 :=
+  -∑ j ∈ (Finset.univ.filter fun j : ZMod L => (x μ).val < j.val), f (Function.update x μ j)
+
+private theorem zmod_sub_one_val_of_ne_zero {L : ℕ} [NeZero L] {a : ZMod L} (ha : a ≠ 0) :
+    (a - 1).val = a.val - 1 := by
+  have hpos : 0 < a.val := by
+    by_contra h0
+    have hv0 : a.val = 0 := by omega
+    apply ha
+    rw [← ZMod.natCast_zmod_val a, hv0, Nat.cast_zero]
+  have hlt : a.val - 1 < L := lt_of_le_of_lt (Nat.sub_le _ _) (ZMod.val_lt a)
+  have hcast : (((a.val - 1 : ℕ) : ZMod L)) = a - 1 := by
+    have h1 : (((a.val - 1 : ℕ) : ZMod L)) + 1 = a := by
+      have hadd : ((a.val - 1 + 1 : ℕ) : ZMod L) = (((a.val - 1 : ℕ) : ZMod L)) + 1 := by
+        rw [Nat.cast_add, Nat.cast_one]
+      rw [← hadd, Nat.sub_add_cancel hpos, ZMod.natCast_zmod_val]
+    exact eq_sub_of_add_eq h1
+  rw [← hcast, ZMod.val_natCast, Nat.mod_eq_of_lt hlt]
+
+private theorem zmod_neg_one_val {L : ℕ} [NeZero L] :
+    ((0 : ZMod L) - 1).val = L - 1 := by
+  have hL : 0 < L := Nat.pos_of_ne_zero (NeZero.ne L)
+  have hcast : (((L - 1 : ℕ) : ZMod L)) = (0 : ZMod L) - 1 := by
+    have h1 : (((L - 1 : ℕ) : ZMod L)) + 1 = 0 := by
+      have hadd : ((L - 1 + 1 : ℕ) : ZMod L) = (((L - 1 : ℕ) : ZMod L)) + 1 := by
+        rw [Nat.cast_add, Nat.cast_one]
+      rw [← hadd, Nat.sub_add_cancel hL, ZMod.natCast_self]
+    exact eq_sub_of_add_eq h1
+  rw [← hcast, ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]
+
+private theorem toric4Diff_toric4H {L : ℕ} [NeZero L] (μ : Fin 4)
+    (f : Toric4Vertex L → ZMod 3) (x : Toric4Vertex L) :
+    toric4Diff L μ (toric4H L μ f) x =
+      f x - (if x μ = 0 then ∑ t : ZMod L, f (Function.update x μ t) else 0) := by
+  unfold toric4Diff toric4H toric4Shift
+  have hupd_eq : ∀ j : ZMod L,
+      Function.update (Function.update x μ (x μ - 1)) μ j = Function.update x μ j := by
+    intro j; ext ν; by_cases h : ν = μ <;> simp [h]
+  simp only [Function.update_self, hupd_eq]
+  by_cases hx0 : x μ = 0
+  · simp only [hx0, ↓reduceIte]
+    have hgt0 : (Finset.univ.filter fun j : ZMod L => ((0 : ZMod L).val) < j.val) =
+        Finset.univ.erase (0 : ZMod L) := by
+      ext j
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase, and_true,
+        ZMod.val_zero]
+      constructor
+      · intro hpos h0; subst h0; simp at hpos
+      · intro hne
+        by_contra h0
+        have hv0 : j.val = 0 := by omega
+        apply hne; rw [← ZMod.natCast_zmod_val j, hv0, Nat.cast_zero]
+    have hempty : (Finset.univ.filter fun j : ZMod L => ((0 : ZMod L) - 1).val < j.val) = ∅ := by
+      ext j
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false,
+        zmod_neg_one_val]
+      have hlt := ZMod.val_lt j
+      omega
+    rw [hgt0, hempty, Finset.sum_empty, neg_zero, sub_zero]
+    have hsplit := Finset.add_sum_erase Finset.univ (fun j : ZMod L => f (Function.update x μ j))
+      (Finset.mem_univ (0 : ZMod L))
+    have hx_upd : Function.update x μ (0 : ZMod L) = x := by
+      rw [← hx0, Function.update_eq_self]
+    rw [hx_upd] at hsplit
+    calc
+      -(∑ j ∈ Finset.univ.erase (0 : ZMod L), f (Function.update x μ j))
+          = f x - (f x + ∑ j ∈ Finset.univ.erase (0 : ZMod L), f (Function.update x μ j)) := by ring
+      _ = f x - ∑ t : ZMod L, f (Function.update x μ t) := by rw [hsplit]
+  · simp only [hx0, ↓reduceIte, sub_zero]
+    have hval := zmod_sub_one_val_of_ne_zero hx0
+    have hpos : 0 < (x μ).val := by
+      by_contra h0
+      have hv0 : (x μ).val = 0 := by omega
+      apply hx0; rw [← ZMod.natCast_zmod_val (x μ), hv0, Nat.cast_zero]
+    have hins :
+        (Finset.univ.filter fun j : ZMod L => (x μ - 1).val < j.val) =
+          insert (x μ) (Finset.univ.filter fun j : ZMod L => (x μ).val < j.val) := by
+      ext j
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert, hval]
+      constructor
+      · intro hlt
+        by_cases hEq : j.val = (x μ).val
+        · left; exact ZMod.val_injective L hEq
+        · right; omega
+      · rintro (rfl | hgt) <;> omega
+    have hnot : x μ ∉ (Finset.univ.filter fun j : ZMod L => (x μ).val < j.val) := by
+      simp
+    rw [hins, Finset.sum_insert hnot, Function.update_eq_self]
+    ring
+
+private theorem toric4H_zero_of_ne_zero {L : ℕ} [NeZero L] {μ ν : Fin 4} (hμν : μ ≠ ν)
+    {f : Toric4Vertex L → ZMod 3} (hf : ∀ y, y ν ≠ 0 → f y = 0)
+    (x : Toric4Vertex L) (hx : x ν ≠ 0) :
+    toric4H L μ f x = 0 := by
+  unfold toric4H
+  rw [neg_eq_zero]
+  refine Finset.sum_eq_zero fun j _ => ?_
+  apply hf
+  rw [Function.update_of_ne (Ne.symm hμν)]
+  exact hx
+
+private theorem toric4Diff_toric4H_other {L : ℕ} [NeZero L] {μ ν : Fin 4} (hμν : μ ≠ ν)
+    {f : Toric4Vertex L → ZMod 3} (hf : ∀ y, toric4Diff L ν f y = 0)
+    (x : Toric4Vertex L) :
+    toric4Diff L ν (toric4H L μ f) x = 0 := by
+  unfold toric4Diff toric4H
+  have hcoord : toric4Shift L ν x μ = x μ := Function.update_of_ne hμν _ _
+  rw [hcoord, sub_neg_eq_add, neg_add_eq_zero]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  have hsw : Function.update (toric4Shift L ν x) μ j = toric4Shift L ν (Function.update x μ j) := by
+    unfold toric4Shift
+    rw [Function.update_of_ne (Ne.symm hμν), Function.update_comm hμν]
+  rw [hsw]
+  exact sub_eq_zero.mp (hf (Function.update x μ j))
+
+private theorem toric4D_ker_sub_range_of_slice_zero {L : ℕ} [NeZero L]
+    {z : Fin 6 → Toric4Vertex L → ZMod 3}
+    (hz : z ∈ LinearMap.ker (toric4D_d2 L))
+    (hslice : ∀ p : Fin 6, toric4D_slice p z 0 0 = 0) :
+    z ∈ LinearMap.range (toric4D_d3 L) := by
+  have hslice_all : ∀ (w : Fin 6 → Toric4Vertex L → ZMod 3),
+      (w - z ∈ LinearMap.range (toric4D_d3 L)) →
+      ∀ (p : Fin 6) (u v : ZMod L), toric4D_slice p w u v = 0 := by
+    intro w ⟨b, hb⟩ p u v
+    have hw : w = z + toric4D_d3 L b := eq_add_of_sub_eq' hb.symm
+    rw [hw, toric4D_slice_add, toric4D_slice_d3, add_zero, toric4D_slice_const_of_ker hz, hslice p]
+  have hker_of_diff : ∀ (w : Fin 6 → Toric4Vertex L → ZMod 3),
+      (w - z ∈ LinearMap.range (toric4D_d3 L)) → toric4D_d2 L w = 0 := by
+    intro w ⟨b, hb⟩
+    have hw : w = z + toric4D_d3 L b := eq_add_of_sub_eq' hb.symm
+    rw [hw, map_add, LinearMap.mem_ker.mp hz, zero_add]
+    change (toric4D_d2 L).comp (toric4D_d3 L) b = 0
+    rw [toric4D_d2_comp_d3]; rfl
+  -- Step 1: Compress `z 0, z 1, z 3` to the `x 3 = 0` hyperplane via `b1, b2, b3`.
+  let bStep1 : Fin 4 → Toric4Vertex L → ZMod 3 :=
+    fun c => match c with
+      | ⟨0, _⟩ => 0
+      | ⟨1, _⟩ => toric4H L 3 (z 0)
+      | ⟨2, _⟩ => toric4H L 3 (z 1)
+      | ⟨3, _⟩ => toric4H L 3 (z 3)
+  let z1 := z - toric4D_d3 L bStep1
+  have hz1_rel : z1 - z ∈ LinearMap.range (toric4D_d3 L) := by
+    refine ⟨-bStep1, ?_⟩
+    rw [map_neg]; dsimp only [z1]; abel
+  have hz1_ker : toric4D_d2 L z1 = 0 := hker_of_diff z1 hz1_rel
+  have hz1_0_supp : ∀ x : Toric4Vertex L, x 3 ≠ 0 → z1 0 x = 0 := by
+    intro x hx
+    change z 0 x - (toric4Diff L 2 0 x + toric4Diff L 3 (toric4H L 3 (z 0)) x) = 0
+    rw [toric4Diff_toric4H]; simp [toric4Diff, hx]
+  have hz1_1_supp : ∀ x : Toric4Vertex L, x 3 ≠ 0 → z1 1 x = 0 := by
+    intro x hx
+    change z 1 x - (-toric4Diff L 1 0 x + toric4Diff L 3 (toric4H L 3 (z 1)) x) = 0
+    rw [toric4Diff_toric4H]; simp [toric4Diff, hx]
+  have hz1_3_supp : ∀ x : Toric4Vertex L, x 3 ≠ 0 → z1 3 x = 0 := by
+    intro x hx
+    change z 3 x - (toric4Diff L 0 0 x + toric4Diff L 3 (toric4H L 3 (z 3)) x) = 0
+    rw [toric4Diff_toric4H]; simp [toric4Diff, hx]
+  -- Deduce `z1 2, z1 4, z1 5` are constant along axis 3.
+  have hz1_2_c3 : ∀ x : Toric4Vertex L, toric4Diff L 3 (z1 2) x = 0 := by
+    have hconst : ∀ a b c t : ZMod L, z1 2 ![a, b, c, t] = z1 2 ![a, b, c, 0] := fun a b c t =>
+      zmod_const_of_diff_eq_zero_ne_zero (fun s => z1 2 ![a, b, c, s]) (fun s hs => by
+        have h0 := congrFun (congrFun hz1_ker 0) ![a, b, c, s]
+        change -toric4Diff L 1 (z1 0) ![a, b, c, s] - toric4Diff L 2 (z1 1) ![a, b, c, s] -
+          toric4Diff L 3 (z1 2) ![a, b, c, s] = 0 at h0
+        have ha : toric4Diff L 1 (z1 0) ![a, b, c, s] = 0 := by
+          unfold toric4Diff; rw [toric4Shift_vec1, hz1_0_supp _ (by simpa using hs),
+            hz1_0_supp _ (by simpa using hs), sub_self]
+        have hb : toric4Diff L 2 (z1 1) ![a, b, c, s] = 0 := by
+          unfold toric4Diff; rw [toric4Shift_vec2, hz1_1_supp _ (by simpa using hs),
+            hz1_1_supp _ (by simpa using hs), sub_self]
+        rw [ha, hb] at h0
+        have h3 : toric4Diff L 3 (z1 2) ![a, b, c, s] = 0 := by
+          simpa using neg_eq_zero.mp (by simpa using h0)
+        simpa [toric4Diff, toric4Shift_vec3] using h3) t
+    intro x
+    rw [toric4Vertex_eq_vec x]
+    unfold toric4Diff
+    rw [toric4Shift_vec3, hconst (x 0) (x 1) (x 2) (x 3), hconst (x 0) (x 1) (x 2) (x 3 - 1),
+      sub_self]
+  have hz1_4_c3 : ∀ x : Toric4Vertex L, toric4Diff L 3 (z1 4) x = 0 := by
+    have hconst : ∀ a b c t : ZMod L, z1 4 ![a, b, c, t] = z1 4 ![a, b, c, 0] := fun a b c t =>
+      zmod_const_of_diff_eq_zero_ne_zero (fun s => z1 4 ![a, b, c, s]) (fun s hs => by
+        have h0 := congrFun (congrFun hz1_ker 1) ![a, b, c, s]
+        change toric4Diff L 0 (z1 0) ![a, b, c, s] - toric4Diff L 2 (z1 3) ![a, b, c, s] -
+          toric4Diff L 3 (z1 4) ![a, b, c, s] = 0 at h0
+        have ha : toric4Diff L 0 (z1 0) ![a, b, c, s] = 0 := by
+          unfold toric4Diff; rw [toric4Shift_vec0, hz1_0_supp _ (by simpa using hs),
+            hz1_0_supp _ (by simpa using hs), sub_self]
+        have hb : toric4Diff L 2 (z1 3) ![a, b, c, s] = 0 := by
+          unfold toric4Diff; rw [toric4Shift_vec2, hz1_3_supp _ (by simpa using hs),
+            hz1_3_supp _ (by simpa using hs), sub_self]
+        rw [ha, hb] at h0
+        have h3 : toric4Diff L 3 (z1 4) ![a, b, c, s] = 0 := by
+          simpa using neg_eq_zero.mp (by simpa using h0)
+        simpa [toric4Diff, toric4Shift_vec3] using h3) t
+    intro x
+    rw [toric4Vertex_eq_vec x]
+    unfold toric4Diff
+    rw [toric4Shift_vec3, hconst (x 0) (x 1) (x 2) (x 3), hconst (x 0) (x 1) (x 2) (x 3 - 1),
+      sub_self]
+  have hz1_5_c3 : ∀ x : Toric4Vertex L, toric4Diff L 3 (z1 5) x = 0 := by
+    have hconst : ∀ a b c t : ZMod L, z1 5 ![a, b, c, t] = z1 5 ![a, b, c, 0] := fun a b c t =>
+      zmod_const_of_diff_eq_zero_ne_zero (fun s => z1 5 ![a, b, c, s]) (fun s hs => by
+        have h0 := congrFun (congrFun hz1_ker 2) ![a, b, c, s]
+        change toric4Diff L 0 (z1 1) ![a, b, c, s] + toric4Diff L 1 (z1 3) ![a, b, c, s] -
+          toric4Diff L 3 (z1 5) ![a, b, c, s] = 0 at h0
+        have ha : toric4Diff L 0 (z1 1) ![a, b, c, s] = 0 := by
+          unfold toric4Diff; rw [toric4Shift_vec0, hz1_1_supp _ (by simpa using hs),
+            hz1_1_supp _ (by simpa using hs), sub_self]
+        have hb : toric4Diff L 1 (z1 3) ![a, b, c, s] = 0 := by
+          unfold toric4Diff; rw [toric4Shift_vec1, hz1_3_supp _ (by simpa using hs),
+            hz1_3_supp _ (by simpa using hs), sub_self]
+        rw [ha, hb] at h0
+        have h3 : toric4Diff L 3 (z1 5) ![a, b, c, s] = 0 := by
+          simpa using neg_eq_zero.mp (by simpa using h0)
+        simpa [toric4Diff, toric4Shift_vec3] using h3) t
+    intro x
+    rw [toric4Vertex_eq_vec x]
+    unfold toric4Diff
+    rw [toric4Shift_vec3, hconst (x 0) (x 1) (x 2) (x 3), hconst (x 0) (x 1) (x 2) (x 3 - 1),
+      sub_self]
+  -- Step 2: Kill `z1 0`, then `z1 1`, then `z1 3` using only `b 0` (leaves `z1 2, 4, 5` untouched!).
+  let bStep2a : Fin 4 → Toric4Vertex L → ZMod 3 :=
+    fun c => match c with | ⟨0, _⟩ => toric4H L 2 (z1 0) | _ => 0
+  let z2 := z1 - toric4D_d3 L bStep2a
+  have hz2_rel : z2 - z ∈ LinearMap.range (toric4D_d3 L) := by
+    obtain ⟨b, hb⟩ := hz1_rel
+    refine ⟨b - bStep2a, ?_⟩
+    rw [map_sub, hb]; dsimp only [z2]; abel
+  have hz2_ker : toric4D_d2 L z2 = 0 := hker_of_diff z2 hz2_rel
+  have hz2_0 : ∀ x : Toric4Vertex L, z2 0 x = 0 := by
+    intro x
+    change z1 0 x - (toric4Diff L 2 (toric4H L 2 (z1 0)) x + toric4Diff L 3 0 x) = 0
+    rw [toric4Diff_toric4H]
+    simp only [toric4Diff, Pi.zero_apply, sub_zero, add_zero]
+    split_ifs with hx2
+    · by_cases hx3 : x 3 = 0
+      · have hsum : (∑ s : ZMod L, z1 0 (Function.update x 2 s)) = 0 := by
+          have hsl := hslice_all z1 hz1_rel 0 (x 0) (x 1)
+          simp only [toric4D_slice] at hsl
+          rw [← hsl]
+          refine Finset.sum_congr rfl fun s _ => ?_
+          rw [Finset.sum_eq_single (0 : ZMod L)]
+          · congr 1; ext i; fin_cases i <;> simp [hx3]
+          · intro t _ ht; exact hz1_0_supp _ (by simpa using ht)
+          · intro h; exact (h (Finset.mem_univ _)).elim
+        rw [hsum]; ring
+      · have hsum : (∑ s : ZMod L, z1 0 (Function.update x 2 s)) = 0 :=
+          Finset.sum_eq_zero fun s _ => hz1_0_supp _ (by simp [hx3])
+        rw [hsum]; ring
+    · ring
+  have hz2_1_supp : ∀ x : Toric4Vertex L, x 3 ≠ 0 → z2 1 x = 0 := by
+    intro x hx
+    change z1 1 x - (-toric4Diff L 1 (toric4H L 2 (z1 0)) x + toric4Diff L 3 0 x) = 0
+    have h0 : toric4Diff L 1 (toric4H L 2 (z1 0)) x = 0 := by
+      unfold toric4Diff
+      rw [toric4H_zero_of_ne_zero (by decide) hz1_0_supp x hx,
+        toric4H_zero_of_ne_zero (by decide) hz1_0_supp _ (by simpa [toric4Shift] using hx),
+        sub_self]
+    rw [hz1_1_supp x hx, h0]; simp [toric4Diff]
+  have hz2_3_supp : ∀ x : Toric4Vertex L, x 3 ≠ 0 → z2 3 x = 0 := by
+    intro x hx
+    change z1 3 x - (toric4Diff L 0 (toric4H L 2 (z1 0)) x + toric4Diff L 3 0 x) = 0
+    have h0 : toric4Diff L 0 (toric4H L 2 (z1 0)) x = 0 := by
+      unfold toric4Diff
+      rw [toric4H_zero_of_ne_zero (by decide) hz1_0_supp x hx,
+        toric4H_zero_of_ne_zero (by decide) hz1_0_supp _ (by simpa [toric4Shift] using hx),
+        sub_self]
+    rw [hz1_3_supp x hx, h0]; simp [toric4Diff]
+  have hz2_2_eq : z2 2 = z1 2 := by ext x; change z1 2 x - (-toric4Diff L 1 0 x - toric4Diff L 2 0 x) = _; simp [toric4Diff]
+  have hz2_4_eq : z2 4 = z1 4 := by ext x; change z1 4 x - (toric4Diff L 0 0 x - toric4Diff L 2 0 x) = _; simp [toric4Diff]
+  have hz2_5_eq : z2 5 = z1 5 := by ext x; change z1 5 x - (toric4Diff L 0 0 x + toric4Diff L 1 0 x) = _; simp [toric4Diff]
+  have hz2_1_c2 : ∀ x : Toric4Vertex L, toric4Diff L 2 (z2 1) x = 0 := by
+    intro x
+    have h0 := congrFun (congrFun hz2_ker 0) x
+    change -toric4Diff L 1 (z2 0) x - toric4Diff L 2 (z2 1) x - toric4Diff L 3 (z2 2) x = 0 at h0
+    have h00 : toric4Diff L 1 (z2 0) x = 0 := by unfold toric4Diff; rw [hz2_0, hz2_0, sub_self]
+    have h02 : toric4Diff L 3 (z2 2) x = 0 := by rw [hz2_2_eq]; exact hz1_2_c3 x
+    rw [h00, h02] at h0
+    exact neg_eq_zero.mp (by simpa using h0)
+  -- Step 2b: Kill `z2 1` via `b 0 = -toric4H L 1 (z2 1)` (constant in axis 2, so `z2 0` stays `0`!).
+  let bStep2b : Fin 4 → Toric4Vertex L → ZMod 3 :=
+    fun c => match c with | ⟨0, _⟩ => fun y => -toric4H L 1 (z2 1) y | _ => 0
+  let z3 := z2 - toric4D_d3 L bStep2b
+  have hz3_rel : z3 - z ∈ LinearMap.range (toric4D_d3 L) := by
+    obtain ⟨b, hb⟩ := hz2_rel
+    refine ⟨b - bStep2b, ?_⟩
+    rw [map_sub, hb]; dsimp only [z3]; abel
+  have hz3_ker : toric4D_d2 L z3 = 0 := hker_of_diff z3 hz3_rel
+  have hz3_0 : ∀ x : Toric4Vertex L, z3 0 x = 0 := by
+    intro x
+    change z2 0 x - (toric4Diff L 2 (fun y => -toric4H L 1 (z2 1) y) x + toric4Diff L 3 0 x) = 0
+    rw [hz2_0 x, toric4Diff_neg, toric4Diff_toric4H_other (by decide) hz2_1_c2 x]
+    simp [toric4Diff]
+  have hz3_1 : ∀ x : Toric4Vertex L, z3 1 x = 0 := by
+    intro x
+    change z2 1 x - (-toric4Diff L 1 (fun y => -toric4H L 1 (z2 1) y) x + toric4Diff L 3 0 x) = 0
+    rw [toric4Diff_neg, neg_neg, toric4Diff_toric4H]
+    simp only [toric4Diff, Pi.zero_apply, sub_zero, add_zero]
+    split_ifs with hx1
+    · by_cases hx3 : x 3 = 0
+      · have hsum : (∑ s : ZMod L, z2 1 (Function.update x 1 s)) = 0 := by
+          have hsl := hslice_all z2 hz2_rel 1 (x 0) (x 2)
+          simp only [toric4D_slice] at hsl
+          rw [← hsl]
+          refine Finset.sum_congr rfl fun s _ => ?_
+          rw [Finset.sum_eq_single (0 : ZMod L)]
+          · congr 1; ext i; fin_cases i <;> simp [hx3]
+          · intro t _ ht; exact hz2_1_supp _ (by simpa using ht)
+          · intro h; exact (h (Finset.mem_univ _)).elim
+        rw [hsum]; ring
+      · have hsum : (∑ s : ZMod L, z2 1 (Function.update x 1 s)) = 0 :=
+          Finset.sum_eq_zero fun s _ => hz2_1_supp _ (by simp [hx3])
+        rw [hsum]; ring
+    · ring
+  have hz3_3_supp : ∀ x : Toric4Vertex L, x 3 ≠ 0 → z3 3 x = 0 := by
+    intro x hx
+    change z2 3 x - (toric4Diff L 0 (fun y => -toric4H L 1 (z2 1) y) x + toric4Diff L 3 0 x) = 0
+    have h0 : toric4Diff L 0 (fun y => -toric4H L 1 (z2 1) y) x = 0 := by
+      rw [toric4Diff_neg, neg_eq_zero]
+      unfold toric4Diff
+      rw [toric4H_zero_of_ne_zero (by decide) hz2_1_supp x hx,
+        toric4H_zero_of_ne_zero (by decide) hz2_1_supp _ (by simpa [toric4Shift] using hx),
+        sub_self]
+    rw [hz2_3_supp x hx, h0]; simp [toric4Diff]
+  have hz3_2_eq : z3 2 = z1 2 := by rw [← hz2_2_eq]; ext x; change z2 2 x - (-toric4Diff L 1 0 x - toric4Diff L 2 0 x) = _; simp [toric4Diff]
+  have hz3_4_eq : z3 4 = z1 4 := by rw [← hz2_4_eq]; ext x; change z2 4 x - (toric4Diff L 0 0 x - toric4Diff L 2 0 x) = _; simp [toric4Diff]
+  have hz3_5_eq : z3 5 = z1 5 := by rw [← hz2_5_eq]; ext x; change z2 5 x - (toric4Diff L 0 0 x + toric4Diff L 1 0 x) = _; simp [toric4Diff]
+  have hz3_3_c2 : ∀ x : Toric4Vertex L, toric4Diff L 2 (z3 3) x = 0 := by
+    intro x
+    have h0 := congrFun (congrFun hz3_ker 1) x
+    change toric4Diff L 0 (z3 0) x - toric4Diff L 2 (z3 3) x - toric4Diff L 3 (z3 4) x = 0 at h0
+    have h00 : toric4Diff L 0 (z3 0) x = 0 := by unfold toric4Diff; rw [hz3_0, hz3_0, sub_self]
+    have h04 : toric4Diff L 3 (z3 4) x = 0 := by rw [hz3_4_eq]; exact hz1_4_c3 x
+    rw [h00, h04] at h0
+    exact neg_eq_zero.mp (by simpa using h0)
+  have hz3_3_c1 : ∀ x : Toric4Vertex L, toric4Diff L 1 (z3 3) x = 0 := by
+    intro x
+    have h0 := congrFun (congrFun hz3_ker 2) x
+    change toric4Diff L 0 (z3 1) x + toric4Diff L 1 (z3 3) x - toric4Diff L 3 (z3 5) x = 0 at h0
+    have h01 : toric4Diff L 0 (z3 1) x = 0 := by unfold toric4Diff; rw [hz3_1, hz3_1, sub_self]
+    have h05 : toric4Diff L 3 (z3 5) x = 0 := by rw [hz3_5_eq]; exact hz1_5_c3 x
+    rw [h01, h05] at h0
+    simpa using h0
+  -- Step 2c: Kill `z3 3` via `b 0 = toric4H L 0 (z3 3)` (constant in axes 1 and 2, so `z3 0, z3 1` stay `0`!).
+  let bStep2c : Fin 4 → Toric4Vertex L → ZMod 3 :=
+    fun c => match c with | ⟨0, _⟩ => toric4H L 0 (z3 3) | _ => 0
+  let z4 := z3 - toric4D_d3 L bStep2c
+  have hz4_rel : z4 - z ∈ LinearMap.range (toric4D_d3 L) := by
+    obtain ⟨b, hb⟩ := hz3_rel
+    refine ⟨b - bStep2c, ?_⟩
+    rw [map_sub, hb]; dsimp only [z4]; abel
+  have hz4_ker : toric4D_d2 L z4 = 0 := hker_of_diff z4 hz4_rel
+  have hz4_0 : ∀ x : Toric4Vertex L, z4 0 x = 0 := by
+    intro x
+    change z3 0 x - (toric4Diff L 2 (toric4H L 0 (z3 3)) x + toric4Diff L 3 0 x) = 0
+    rw [hz3_0 x, toric4Diff_toric4H_other (by decide) hz3_3_c2 x]
+    simp [toric4Diff]
+  have hz4_1 : ∀ x : Toric4Vertex L, z4 1 x = 0 := by
+    intro x
+    change z3 1 x - (-toric4Diff L 1 (toric4H L 0 (z3 3)) x + toric4Diff L 3 0 x) = 0
+    rw [hz3_1 x, toric4Diff_toric4H_other (by decide) hz3_3_c1 x]
+    simp [toric4Diff]
+  have hz4_3 : ∀ x : Toric4Vertex L, z4 3 x = 0 := by
+    intro x
+    change z3 3 x - (toric4Diff L 0 (toric4H L 0 (z3 3)) x + toric4Diff L 3 0 x) = 0
+    rw [toric4Diff_toric4H]
+    simp only [toric4Diff, Pi.zero_apply, sub_zero, add_zero]
+    split_ifs with hx0
+    · by_cases hx3 : x 3 = 0
+      · have hsum : (∑ s : ZMod L, z3 3 (Function.update x 0 s)) = 0 := by
+          have hsl := hslice_all z3 hz3_rel 3 (x 1) (x 2)
+          simp only [toric4D_slice] at hsl
+          rw [← hsl]
+          refine Finset.sum_congr rfl fun s _ => ?_
+          rw [Finset.sum_eq_single (0 : ZMod L)]
+          · congr 1; ext i; fin_cases i <;> simp [hx3]
+          · intro t _ ht; exact hz3_3_supp _ (by simpa using ht)
+          · intro h; exact (h (Finset.mem_univ _)).elim
+        rw [hsum]; ring
+      · have hsum : (∑ s : ZMod L, z3 3 (Function.update x 0 s)) = 0 :=
+          Finset.sum_eq_zero fun s _ => hz3_3_supp _ (by simp [hx3])
+        rw [hsum]; ring
+    · ring
+  have hz4_2_c3 : ∀ x : Toric4Vertex L, toric4Diff L 3 (z4 2) x = 0 := by
+    have hEq : z4 2 = z1 2 := by rw [← hz3_2_eq]; ext x; change z3 2 x - (-toric4Diff L 1 0 x - toric4Diff L 2 0 x) = _; simp [toric4Diff]
+    rw [hEq]; exact hz1_2_c3
+  have hz4_4_c3 : ∀ x : Toric4Vertex L, toric4Diff L 3 (z4 4) x = 0 := by
+    have hEq : z4 4 = z1 4 := by rw [← hz3_4_eq]; ext x; change z3 4 x - (toric4Diff L 0 0 x - toric4Diff L 2 0 x) = _; simp [toric4Diff]
+    rw [hEq]; exact hz1_4_c3
+  have hz4_5_c3 : ∀ x : Toric4Vertex L, toric4Diff L 3 (z4 5) x = 0 := by
+    have hEq : z4 5 = z1 5 := by rw [← hz3_5_eq]; ext x; change z3 5 x - (toric4Diff L 0 0 x + toric4Diff L 1 0 x) = _; simp [toric4Diff]
+    rw [hEq]; exact hz1_5_c3
+  -- Step 3a: Compress `z4 2, z4 4` to the `x 2 = 0` hyperplane via `b 2, b 3` (constant in axis 3, so `z 0, 1, 3` stay `0`!).
+  let bStep3a : Fin 4 → Toric4Vertex L → ZMod 3 :=
+    fun c => match c with
+      | ⟨0, _⟩ => 0
+      | ⟨1, _⟩ => 0
+      | ⟨2, _⟩ => fun y => -toric4H L 2 (z4 2) y
+      | ⟨3, _⟩ => fun y => -toric4H L 2 (z4 4) y
+  let z5 := z4 - toric4D_d3 L bStep3a
+  have hz5_rel : z5 - z ∈ LinearMap.range (toric4D_d3 L) := by
+    obtain ⟨b, hb⟩ := hz4_rel
+    refine ⟨b - bStep3a, ?_⟩
+    rw [map_sub, hb]; dsimp only [z5]; abel
+  have hz5_ker : toric4D_d2 L z5 = 0 := hker_of_diff z5 hz5_rel
+  have hz5_0 : ∀ x, z5 0 x = 0 := by
+    intro x; change z4 0 x - (toric4Diff L 2 0 x + toric4Diff L 3 0 x) = 0; rw [hz4_0]; simp [toric4Diff]
+  have hz5_1 : ∀ x, z5 1 x = 0 := by
+    intro x
+    change z4 1 x - (-toric4Diff L 1 0 x + toric4Diff L 3 (fun y => -toric4H L 2 (z4 2) y) x) = 0
+    rw [hz4_1, toric4Diff_neg, toric4Diff_toric4H_other (by decide) hz4_2_c3 x]; simp [toric4Diff]
+  have hz5_3 : ∀ x, z5 3 x = 0 := by
+    intro x
+    change z4 3 x - (toric4Diff L 0 0 x + toric4Diff L 3 (fun y => -toric4H L 2 (z4 4) y) x) = 0
+    rw [hz4_3, toric4Diff_neg, toric4Diff_toric4H_other (by decide) hz4_4_c3 x]; simp [toric4Diff]
+  have hz5_2_supp : ∀ x : Toric4Vertex L, x 2 ≠ 0 → z5 2 x = 0 := by
+    intro x hx
+    change z4 2 x - (-toric4Diff L 1 0 x - toric4Diff L 2 (fun y => -toric4H L 2 (z4 2) y) x) = 0
+    rw [toric4Diff_neg, toric4Diff_toric4H]; simp [toric4Diff, hx]
+  have hz5_4_supp : ∀ x : Toric4Vertex L, x 2 ≠ 0 → z5 4 x = 0 := by
+    intro x hx
+    change z4 4 x - (toric4Diff L 0 0 x - toric4Diff L 2 (fun y => -toric4H L 2 (z4 4) y) x) = 0
+    rw [toric4Diff_neg, toric4Diff_toric4H]; simp [toric4Diff, hx]
+  have hz5_2_c3 : ∀ x, toric4Diff L 3 (z5 2) x = 0 := by
+    intro x
+    have h0 := congrFun (congrFun hz5_ker 0) x
+    change -toric4Diff L 1 (z5 0) x - toric4Diff L 2 (z5 1) x - toric4Diff L 3 (z5 2) x = 0 at h0
+    have h00 : toric4Diff L 1 (z5 0) x = 0 := by unfold toric4Diff; rw [hz5_0, hz5_0, sub_self]
+    have h01 : toric4Diff L 2 (z5 1) x = 0 := by unfold toric4Diff; rw [hz5_1, hz5_1, sub_self]
+    rw [h00, h01] at h0; exact neg_eq_zero.mp (by simpa using h0)
+  have hz5_4_c3 : ∀ x, toric4Diff L 3 (z5 4) x = 0 := by
+    intro x
+    have h0 := congrFun (congrFun hz5_ker 1) x
+    change toric4Diff L 0 (z5 0) x - toric4Diff L 2 (z5 3) x - toric4Diff L 3 (z5 4) x = 0 at h0
+    have h00 : toric4Diff L 0 (z5 0) x = 0 := by unfold toric4Diff; rw [hz5_0, hz5_0, sub_self]
+    have h03 : toric4Diff L 2 (z5 3) x = 0 := by unfold toric4Diff; rw [hz5_3, hz5_3, sub_self]
+    rw [h00, h03] at h0; exact neg_eq_zero.mp (by simpa using h0)
+  have hz5_5_c3 : ∀ x, toric4Diff L 3 (z5 5) x = 0 := by
+    intro x
+    have h0 := congrFun (congrFun hz5_ker 2) x
+    change toric4Diff L 0 (z5 1) x + toric4Diff L 1 (z5 3) x - toric4Diff L 3 (z5 5) x = 0 at h0
+    have h01 : toric4Diff L 0 (z5 1) x = 0 := by unfold toric4Diff; rw [hz5_1, hz5_1, sub_self]
+    have h03 : toric4Diff L 1 (z5 3) x = 0 := by unfold toric4Diff; rw [hz5_3, hz5_3, sub_self]
+    rw [h01, h03] at h0; exact neg_eq_zero.mp (by simpa using h0)
+  have hz5_5_c2 : ∀ x, toric4Diff L 2 (z5 5) x = 0 := by
+    have hconst : ∀ a b t d : ZMod L, z5 5 ![a, b, t, d] = z5 5 ![a, b, 0, d] := fun a b t d =>
+      zmod_const_of_diff_eq_zero_ne_zero (fun s => z5 5 ![a, b, s, d]) (fun s hs => by
+        have h0 := congrFun (congrFun hz5_ker 3) ![a, b, s, d]
+        change toric4Diff L 0 (z5 2) ![a, b, s, d] + toric4Diff L 1 (z5 4) ![a, b, s, d] +
+          toric4Diff L 2 (z5 5) ![a, b, s, d] = 0 at h0
+        have ha : toric4Diff L 0 (z5 2) ![a, b, s, d] = 0 := by
+          unfold toric4Diff; rw [toric4Shift_vec0, hz5_2_supp _ (by simpa using hs),
+            hz5_2_supp _ (by simpa using hs), sub_self]
+        have hb : toric4Diff L 1 (z5 4) ![a, b, s, d] = 0 := by
+          unfold toric4Diff; rw [toric4Shift_vec1, hz5_4_supp _ (by simpa using hs),
+            hz5_4_supp _ (by simpa using hs), sub_self]
+        rw [ha, hb] at h0
+        simpa [toric4Diff, toric4Shift_vec2] using h0) t
+    intro x
+    rw [toric4Vertex_eq_vec x]
+    unfold toric4Diff
+    rw [toric4Shift_vec2, hconst (x 0) (x 1) (x 2) (x 3), hconst (x 0) (x 1) (x 2 - 1) (x 3),
+      sub_self]
+  -- Step 3b: Kill `z5 5` (constant in axes 2 & 3) in two substeps (`b 3 = h_1(z5 5)`, then `b 2 = h_0(z6 5)`).
+  let bStep3b : Fin 4 → Toric4Vertex L → ZMod 3 :=
+    fun c => match c with | ⟨3, _⟩ => toric4H L 1 (z5 5) | _ => 0
+  let z6 := z5 - toric4D_d3 L bStep3b
+  have hz6_rel : z6 - z ∈ LinearMap.range (toric4D_d3 L) := by
+    obtain ⟨b, hb⟩ := hz5_rel
+    refine ⟨b - bStep3b, ?_⟩
+    rw [map_sub, hb]; dsimp only [z6]; abel
+  have hz6_0 : ∀ x, z6 0 x = 0 := by intro x; change z5 0 x - (toric4Diff L 2 0 x + toric4Diff L 3 0 x) = 0; rw [hz5_0]; simp [toric4Diff]
+  have hz6_1 : ∀ x, z6 1 x = 0 := by intro x; change z5 1 x - (-toric4Diff L 1 0 x + toric4Diff L 3 0 x) = 0; rw [hz5_1]; simp [toric4Diff]
+  have hz6_2_eq : z6 2 = z5 2 := by ext x; change z5 2 x - (-toric4Diff L 1 0 x - toric4Diff L 2 0 x) = _; simp [toric4Diff]
+  have hz6_3 : ∀ x, z6 3 x = 0 := by
+    intro x
+    change z5 3 x - (toric4Diff L 0 0 x + toric4Diff L 3 (toric4H L 1 (z5 5)) x) = 0
+    rw [hz5_3, toric4Diff_toric4H_other (by decide) hz5_5_c3 x]; simp [toric4Diff]
+  have hz6_4_eq : z6 4 = z5 4 := by
+    ext x
+    change z5 4 x - (toric4Diff L 0 0 x - toric4Diff L 2 (toric4H L 1 (z5 5)) x) = z5 4 x
+    rw [toric4Diff_toric4H_other (by decide) hz5_5_c2 x]; simp [toric4Diff]
+  have hz6_5_supp : ∀ x : Toric4Vertex L, x 1 ≠ 0 → z6 5 x = 0 := by
+    intro x hx
+    change z5 5 x - (toric4Diff L 0 0 x + toric4Diff L 1 (toric4H L 1 (z5 5)) x) = 0
+    rw [toric4Diff_toric4H]; simp [toric4Diff, hx]
+  have hz6_5_c2 : ∀ x, toric4Diff L 2 (z6 5) x = 0 := by
+    intro x
+    have hEq : z6 5 = fun y => z5 5 y - toric4Diff L 1 (toric4H L 1 (z5 5)) y := by
+      ext y; change z5 5 y - (toric4Diff L 0 0 y + toric4Diff L 1 (toric4H L 1 (z5 5)) y) = _
+      simp [toric4Diff]
+    rw [hEq, toric4Diff_sub, hz5_5_c2 x, toric4Diff_comm L 2 1]
+    have h0 : toric4Diff L 1 (toric4Diff L 2 (toric4H L 1 (z5 5))) x = 0 := by
+      change toric4Diff L 2 (toric4H L 1 (z5 5)) x -
+        toric4Diff L 2 (toric4H L 1 (z5 5)) (toric4Shift L 1 x) = 0
+      rw [toric4Diff_toric4H_other (by decide) hz5_5_c2,
+        toric4Diff_toric4H_other (by decide) hz5_5_c2, sub_self]
+    rw [h0, sub_zero]
+  have hz6_5_c3 : ∀ x, toric4Diff L 3 (z6 5) x = 0 := by
+    intro x
+    have hEq : z6 5 = fun y => z5 5 y - toric4Diff L 1 (toric4H L 1 (z5 5)) y := by
+      ext y; change z5 5 y - (toric4Diff L 0 0 y + toric4Diff L 1 (toric4H L 1 (z5 5)) y) = _
+      simp [toric4Diff]
+    rw [hEq, toric4Diff_sub, hz5_5_c3 x, toric4Diff_comm L 3 1]
+    have h0 : toric4Diff L 1 (toric4Diff L 3 (toric4H L 1 (z5 5))) x = 0 := by
+      change toric4Diff L 3 (toric4H L 1 (z5 5)) x -
+        toric4Diff L 3 (toric4H L 1 (z5 5)) (toric4Shift L 1 x) = 0
+      rw [toric4Diff_toric4H_other (by decide) hz5_5_c3,
+        toric4Diff_toric4H_other (by decide) hz5_5_c3, sub_self]
+    rw [h0, sub_zero]
+  let bStep3c : Fin 4 → Toric4Vertex L → ZMod 3 :=
+    fun c => match c with | ⟨2, _⟩ => toric4H L 0 (z6 5) | _ => 0
+  let z7 := z6 - toric4D_d3 L bStep3c
+  have hz7_rel : z7 - z ∈ LinearMap.range (toric4D_d3 L) := by
+    obtain ⟨b, hb⟩ := hz6_rel
+    refine ⟨b - bStep3c, ?_⟩
+    rw [map_sub, hb]; dsimp only [z7]; abel
+  have hz7_0 : ∀ x, z7 0 x = 0 := by intro x; change z6 0 x - (toric4Diff L 2 0 x + toric4Diff L 3 0 x) = 0; rw [hz6_0]; simp [toric4Diff]
+  have hz7_1 : ∀ x, z7 1 x = 0 := by
+    intro x
+    change z6 1 x - (-toric4Diff L 1 0 x + toric4Diff L 3 (toric4H L 0 (z6 5)) x) = 0
+    rw [hz6_1, toric4Diff_toric4H_other (by decide) hz6_5_c3 x]; simp [toric4Diff]
+  have hz7_2_eq : z7 2 = z5 2 := by
+    rw [← hz6_2_eq]; ext x
+    change z6 2 x - (-toric4Diff L 1 0 x - toric4Diff L 2 (toric4H L 0 (z6 5)) x) = z6 2 x
+    rw [toric4Diff_toric4H_other (by decide) hz6_5_c2 x]; simp [toric4Diff]
+  have hz7_3 : ∀ x, z7 3 x = 0 := by intro x; change z6 3 x - (toric4Diff L 0 0 x + toric4Diff L 3 0 x) = 0; rw [hz6_3]; simp [toric4Diff]
+  have hz7_4_eq : z7 4 = z5 4 := by rw [← hz6_4_eq]; ext x; change z6 4 x - (toric4Diff L 0 0 x - toric4Diff L 2 0 x) = _; simp [toric4Diff]
+  have hz7_5 : ∀ x : Toric4Vertex L, z7 5 x = 0 := by
+    intro x
+    change z6 5 x - (toric4Diff L 0 (toric4H L 0 (z6 5)) x + toric4Diff L 1 0 x) = 0
+    rw [toric4Diff_toric4H]
+    simp only [toric4Diff, Pi.zero_apply, sub_zero, add_zero]
+    split_ifs with hx0
+    · by_cases hx1 : x 1 = 0
+      · have hsum : (∑ s : ZMod L, z6 5 (Function.update x 0 s)) = 0 := by
+          have hsl := hslice_all z6 hz6_rel 5 (x 2) (x 3)
+          simp only [toric4D_slice] at hsl
+          rw [← hsl]
+          refine Finset.sum_congr rfl fun s _ => ?_
+          rw [Finset.sum_eq_single (0 : ZMod L)]
+          · congr 1; ext i; fin_cases i <;> simp [hx1]
+          · intro t _ ht; exact hz6_5_supp _ (by simpa using ht)
+          · intro h; exact (h (Finset.mem_univ _)).elim
+        rw [hsum]; ring
+      · have hsum : (∑ s : ZMod L, z6 5 (Function.update x 0 s)) = 0 :=
+          Finset.sum_eq_zero fun s _ => hz6_5_supp _ (by simp [hx1])
+        rw [hsum]; ring
+    · ring
+  -- Step 4: Kill `z7 2` and `z7 4` using `b 1` (constant in axis 3, so `z 0, 1, 3, 5` stay `0`!).
+  let bStep4a : Fin 4 → Toric4Vertex L → ZMod 3 :=
+    fun c => match c with | ⟨1, _⟩ => fun y => -toric4H L 1 (z7 2) y | _ => 0
+  let z8 := z7 - toric4D_d3 L bStep4a
+  have hz8_rel : z8 - z ∈ LinearMap.range (toric4D_d3 L) := by
+    obtain ⟨b, hb⟩ := hz7_rel
+    refine ⟨b - bStep4a, ?_⟩
+    rw [map_sub, hb]; dsimp only [z8]; abel
+  have hz8_ker : toric4D_d2 L z8 = 0 := hker_of_diff z8 hz8_rel
+  have hz7_2_c3 : ∀ x, toric4Diff L 3 (z7 2) x = 0 := by rw [hz7_2_eq]; exact hz5_2_c3
+  have hz7_2_supp : ∀ x : Toric4Vertex L, x 2 ≠ 0 → z7 2 x = 0 := by rw [hz7_2_eq]; exact hz5_2_supp
+  have hz7_4_supp : ∀ x : Toric4Vertex L, x 2 ≠ 0 → z7 4 x = 0 := by rw [hz7_4_eq]; exact hz5_4_supp
+  have hz8_0 : ∀ x, z8 0 x = 0 := by
+    intro x
+    change z7 0 x - (toric4Diff L 2 0 x + toric4Diff L 3 (fun y => -toric4H L 1 (z7 2) y) x) = 0
+    rw [hz7_0, toric4Diff_neg, toric4Diff_toric4H_other (by decide) hz7_2_c3 x]; simp [toric4Diff]
+  have hz8_1 : ∀ x, z8 1 x = 0 := by intro x; change z7 1 x - (-toric4Diff L 1 0 x + toric4Diff L 3 0 x) = 0; rw [hz7_1]; simp [toric4Diff]
+  have hz8_2 : ∀ x : Toric4Vertex L, z8 2 x = 0 := by
+    intro x
+    change z7 2 x - (-toric4Diff L 1 (fun y => -toric4H L 1 (z7 2) y) x - toric4Diff L 2 0 x) = 0
+    rw [toric4Diff_neg, neg_neg, toric4Diff_toric4H]
+    simp only [toric4Diff, Pi.zero_apply, sub_zero]
+    split_ifs with hx1
+    · by_cases hx2 : x 2 = 0
+      · have hsum : (∑ s : ZMod L, z7 2 (Function.update x 1 s)) = 0 := by
+          have hsl := hslice_all z7 hz7_rel 2 (x 0) (x 3)
+          simp only [toric4D_slice] at hsl
+          rw [← hsl]
+          refine Finset.sum_congr rfl fun s _ => ?_
+          rw [Finset.sum_eq_single (0 : ZMod L)]
+          · congr 1; ext i; fin_cases i <;> simp [hx2]
+          · intro t _ ht; exact hz7_2_supp _ (by simpa using ht)
+          · intro h; exact (h (Finset.mem_univ _)).elim
+        rw [hsum]; ring
+      · have hsum : (∑ s : ZMod L, z7 2 (Function.update x 1 s)) = 0 :=
+          Finset.sum_eq_zero fun s _ => hz7_2_supp _ (by simp [hx2])
+        rw [hsum]; ring
+    · ring
+  have hz8_3 : ∀ x, z8 3 x = 0 := by intro x; change z7 3 x - (toric4Diff L 0 0 x + toric4Diff L 3 0 x) = 0; rw [hz7_3]; simp [toric4Diff]
+  have hz8_5 : ∀ x, z8 5 x = 0 := by intro x; change z7 5 x - (toric4Diff L 0 0 x + toric4Diff L 1 0 x) = 0; rw [hz7_5]; simp [toric4Diff]
+  have hz8_4_supp : ∀ x : Toric4Vertex L, x 2 ≠ 0 → z8 4 x = 0 := by
+    intro x hx
+    change z7 4 x - (toric4Diff L 0 (fun y => -toric4H L 1 (z7 2) y) x - toric4Diff L 2 0 x) = 0
+    have h0 : toric4Diff L 0 (fun y => -toric4H L 1 (z7 2) y) x = 0 := by
+      rw [toric4Diff_neg, neg_eq_zero]
+      unfold toric4Diff
+      rw [toric4H_zero_of_ne_zero (by decide) hz7_2_supp x hx,
+        toric4H_zero_of_ne_zero (by decide) hz7_2_supp _ (by simpa [toric4Shift] using hx),
+        sub_self]
+    rw [hz7_4_supp x hx, h0]; simp [toric4Diff]
+  have hz8_4_c3 : ∀ x, toric4Diff L 3 (z8 4) x = 0 := by
+    intro x
+    have h0 := congrFun (congrFun hz8_ker 1) x
+    change toric4Diff L 0 (z8 0) x - toric4Diff L 2 (z8 3) x - toric4Diff L 3 (z8 4) x = 0 at h0
+    have h00 : toric4Diff L 0 (z8 0) x = 0 := by unfold toric4Diff; rw [hz8_0, hz8_0, sub_self]
+    have h03 : toric4Diff L 2 (z8 3) x = 0 := by unfold toric4Diff; rw [hz8_3, hz8_3, sub_self]
+    rw [h00, h03] at h0; exact neg_eq_zero.mp (by simpa using h0)
+  have hz8_4_c1 : ∀ x, toric4Diff L 1 (z8 4) x = 0 := by
+    intro x
+    have h0 := congrFun (congrFun hz8_ker 3) x
+    change toric4Diff L 0 (z8 2) x + toric4Diff L 1 (z8 4) x + toric4Diff L 2 (z8 5) x = 0 at h0
+    have h02 : toric4Diff L 0 (z8 2) x = 0 := by unfold toric4Diff; rw [hz8_2, hz8_2, sub_self]
+    have h05 : toric4Diff L 2 (z8 5) x = 0 := by unfold toric4Diff; rw [hz8_5, hz8_5, sub_self]
+    rw [h02, h05] at h0; simpa using h0
+  let bStep4b : Fin 4 → Toric4Vertex L → ZMod 3 :=
+    fun c => match c with | ⟨1, _⟩ => toric4H L 0 (z8 4) | _ => 0
+  let z9 := z8 - toric4D_d3 L bStep4b
+  have hz9_rel : z9 - z ∈ LinearMap.range (toric4D_d3 L) := by
+    obtain ⟨b, hb⟩ := hz8_rel
+    refine ⟨b - bStep4b, ?_⟩
+    rw [map_sub, hb]; dsimp only [z9]; abel
+  have hz9_zero : z9 = 0 := by
+    ext p x
+    fin_cases p
+    · change z8 0 x - (toric4Diff L 2 0 x + toric4Diff L 3 (toric4H L 0 (z8 4)) x) = 0
+      rw [hz8_0, toric4Diff_toric4H_other (by decide) hz8_4_c3 x]; simp [toric4Diff]
+    · change z8 1 x - (-toric4Diff L 1 0 x + toric4Diff L 3 0 x) = 0; rw [hz8_1]; simp [toric4Diff]
+    · change z8 2 x - (-toric4Diff L 1 (toric4H L 0 (z8 4)) x - toric4Diff L 2 0 x) = 0
+      rw [hz8_2, toric4Diff_toric4H_other (by decide) hz8_4_c1 x]; simp [toric4Diff]
+    · change z8 3 x - (toric4Diff L 0 0 x + toric4Diff L 3 0 x) = 0; rw [hz8_3]; simp [toric4Diff]
+    · change z8 4 x - (toric4Diff L 0 (toric4H L 0 (z8 4)) x - toric4Diff L 2 0 x) = 0
+      rw [toric4Diff_toric4H]
+      simp only [toric4Diff, Pi.zero_apply, sub_zero]
+      split_ifs with hx0
+      · by_cases hx2 : x 2 = 0
+        · have hsum : (∑ s : ZMod L, z8 4 (Function.update x 0 s)) = 0 := by
+            have hsl := hslice_all z8 hz8_rel 4 (x 1) (x 3)
+            simp only [toric4D_slice] at hsl
+            rw [← hsl]
+            refine Finset.sum_congr rfl fun s _ => ?_
+            rw [Finset.sum_eq_single (0 : ZMod L)]
+            · congr 1; ext i; fin_cases i <;> simp [hx2]
+            · intro t _ ht; exact hz8_4_supp _ (by simpa using ht)
+            · intro h; exact (h (Finset.mem_univ _)).elim
+          rw [hsum]; ring
+        · have hsum : (∑ s : ZMod L, z8 4 (Function.update x 0 s)) = 0 :=
+            Finset.sum_eq_zero fun s _ => hz8_4_supp _ (by simp [hx2])
+          rw [hsum]; ring
+      · ring
+    · change z8 5 x - (toric4Diff L 0 0 x + toric4Diff L 1 0 x) = 0; rw [hz8_5]; simp [toric4Diff]
+  obtain ⟨b, hb⟩ := hz9_rel
+  rw [hz9_zero, zero_sub] at hb
+  refine ⟨-b, ?_⟩
+  rw [map_neg, hb, neg_neg]
+
+private theorem toric4D_sheet_in_ker (L : ℕ) (p : Fin 6) :
+    toric4D_sheet L p ∈ LinearMap.ker (toric4D_d2 L) := by
+  change toric4D_d2 L (toric4D_sheet L p) = 0
+  ext μ x
+  fin_cases p <;> fin_cases μ <;>
+    simp [toric4D_d2, toric4D_sheet, toric4Diff, toric4Shift]
+
+private theorem zmod_sum2_zero_eq_one {L : ℕ} [NeZero L] :
+    (∑ s : ZMod L, ∑ t : ZMod L, if s = 0 ∧ t = 0 then (1 : ZMod 3) else 0) = 1 := by
+  rw [Finset.sum_eq_single (0 : ZMod L)]
+  · rw [Finset.sum_eq_single (0 : ZMod L)]
+    · simp
+    · intro t _ ht; simp [ht]
+    · intro h; exact (h (Finset.mem_univ _)).elim
+  · intro s _ hs
+    refine Finset.sum_eq_zero fun t _ => by simp [hs]
+  · intro h; exact (h (Finset.mem_univ _)).elim
+
+private theorem toric4D_slice_sheet {L : ℕ} [NeZero L] (p q : Fin 6) (u v : ZMod L) :
+    toric4D_slice p (toric4D_sheet L q) u v = if p = q then 1 else 0 := by
+  fin_cases p <;> fin_cases q <;>
+    (simp [toric4D_slice, toric4D_sheet]; try exact zmod_sum2_zero_eq_one)
+
+private theorem toric4D_sheet_wt {L : ℕ} [NeZero L] (p : Fin 6) :
+    toric4D_wt2 (toric4D_sheet L p) = L ^ 2 := by
+  unfold toric4D_wt2
+  have hcard :
+      (Finset.univ.filter fun qx : Fin 6 × Toric4Vertex L => toric4D_sheet L p qx.1 qx.2 ≠ 0).card =
+        (Finset.univ : Finset (ZMod L × ZMod L)).card := by
+    refine Finset.card_bij (fun qx _ =>
+      match p with
+      | ⟨0, _⟩ => (qx.2 0, qx.2 1)
+      | ⟨1, _⟩ => (qx.2 0, qx.2 2)
+      | ⟨2, _⟩ => (qx.2 0, qx.2 3)
+      | ⟨3, _⟩ => (qx.2 1, qx.2 2)
+      | ⟨4, _⟩ => (qx.2 1, qx.2 3)
+      | ⟨5, _⟩ => (qx.2 2, qx.2 3)) ?_ ?_ ?_
+    · intro _ _; exact Finset.mem_univ _
+    · intro ⟨q₁, x₁⟩ h1 ⟨q₂, x₂⟩ h2 hEq
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at h1 h2
+      have hq1 : q₁ = p := by by_contra hne; exact h1 (by simp [toric4D_sheet, hne])
+      have hq2 : q₂ = p := by by_contra hne; exact h2 (by simp [toric4D_sheet, hne])
+      subst q₁; subst q₂
+      fin_cases p <;>
+        (simp only [toric4D_sheet, ↓reduceIte, ne_eq, ite_eq_right_iff, one_ne_zero,
+            imp_false, not_not] at h1 h2
+         dsimp only at hEq
+         obtain ⟨hA, hB⟩ := Prod.mk.inj hEq
+         refine Prod.ext rfl ?_
+         ext i; fin_cases i <;>
+           first | exact hA | exact hB | exact h1.1.trans h2.1.symm | exact h1.2.trans h2.2.symm)
+    · intro ⟨u, v⟩ _
+      refine ⟨(p, toric4PlaneEmbed p u v 0 0), ?_, ?_⟩
+      · fin_cases p <;> simp [toric4D_sheet, toric4PlaneEmbed]
+      · fin_cases p <;> simp [toric4PlaneEmbed]
+  rw [hcard, Finset.card_univ, Fintype.card_prod, ZMod.card, sq]
+
+private theorem toric4D_homology_finrank (L : ℕ) [NeZero L] :
+    Module.finrank (ZMod 3)
+      (LinearMap.ker (toric4D_d2 L) ⧸
+        (LinearMap.range (toric4D_d3 L)).comap (LinearMap.ker (toric4D_d2 L)).subtype) = 6 := by
+  let S := (LinearMap.range (toric4D_d3 L)).comap (LinearMap.ker (toric4D_d2 L)).subtype
+  let projMap : LinearMap.ker (toric4D_d2 L) →ₗ[ZMod 3] (Fin 6 → ZMod 3) :=
+    { toFun := fun z p => toric4D_slice p z.1 0 0
+      map_add' := fun z₁ z₂ => by ext p; exact toric4D_slice_add p z₁.1 z₂.1 0 0
+      map_smul' := fun c z => by
+        ext p; fin_cases p <;>
+          simp [toric4D_slice, Finset.mul_sum] }
+  have hS_le : S ≤ LinearMap.ker projMap := by
+    rintro ⟨z, _⟩ ⟨b, hb⟩
+    ext p
+    change toric4D_slice p z 0 0 = 0
+    change toric4D_d3 L b = z at hb
+    rw [← hb]
+    exact toric4D_slice_d3 p b 0 0
+  let projQ : (LinearMap.ker (toric4D_d2 L) ⧸ S) →ₗ[ZMod 3] (Fin 6 → ZMod 3) :=
+    Submodule.liftQ S projMap hS_le
+  have hinj : Function.Injective projQ := by
+    rw [injective_iff_map_eq_zero]
+    intro q hq
+    obtain ⟨⟨z, hz⟩, rfl⟩ := Submodule.Quotient.mk_surjective S q
+    rw [Submodule.Quotient.mk_eq_zero]
+    exact toric4D_ker_sub_range_of_slice_zero hz (fun p => congrFun hq p)
+  have hsurj : Function.Surjective projQ := by
+    intro v
+    let z : Fin 6 → Toric4Vertex L → ZMod 3 := ∑ q : Fin 6, v q • toric4D_sheet L q
+    have hz : z ∈ LinearMap.ker (toric4D_d2 L) :=
+      Submodule.sum_mem _ fun q _ => Submodule.smul_mem _ _ (toric4D_sheet_in_ker L q)
+    refine ⟨Submodule.Quotient.mk ⟨z, hz⟩, ?_⟩
+    ext p
+    change toric4D_slice p z 0 0 = v p
+    have hlin : ∀ s : Finset (Fin 6),
+        toric4D_slice p (∑ q ∈ s, v q • toric4D_sheet L q) 0 0 =
+          ∑ q ∈ s, v q * toric4D_slice p (toric4D_sheet L q) 0 0 := by
+      intro s
+      induction s using Finset.induction with
+      | empty => fin_cases p <;> simp [toric4D_slice]
+      | insert a s ha ih =>
+          rw [Finset.sum_insert ha, Finset.sum_insert ha, toric4D_slice_add, ih]
+          congr 1
+          fin_cases p <;> simp [toric4D_slice, Finset.mul_sum]
+    rw [hlin]
+    simp only [toric4D_slice_sheet, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq,
+      Finset.mem_univ, ↓reduceIte]
+  have hEquiv := LinearEquiv.ofBijective projQ ⟨hinj, hsurj⟩
+  rw [hEquiv.finrank_eq, Module.finrank_fin_fun]
+
+private theorem toric4D_sliceWt_le_wt2 {L : ℕ} [NeZero L] (p : Fin 6)
+    (z : Fin 6 → Toric4Vertex L → ZMod 3) :
+    toric4D_sliceWt p z ≤ toric4D_wt2 z := by
+  unfold toric4D_sliceWt toric4D_wt2
+  let P_supp := Finset.univ.filter fun uv : ZMod L × ZMod L => toric4D_slice p z uv.1 uv.2 ≠ 0
+  have hex : ∀ uv ∈ P_supp, ∃ st : ZMod L × ZMod L,
+      z p (toric4PlaneEmbed p uv.1 uv.2 st.1 st.2) ≠ 0 := by
+    intro ⟨u, v⟩ huv
+    simp only [P_supp, Finset.mem_filter, Finset.mem_univ, true_and] at huv
+    by_contra hall
+    push Not at hall
+    apply huv
+    fin_cases p <;>
+      (simp only [toric4D_slice]
+       exact Finset.sum_eq_zero fun s _ => Finset.sum_eq_zero fun t _ => hall (s, t))
+  refine Finset.card_le_card_of_injOn
+    (fun uv => if h : uv ∈ P_supp then
+        (p, toric4PlaneEmbed p uv.1 uv.2 (Classical.choose (hex uv h)).1 (Classical.choose (hex uv h)).2)
+      else (p, toric4PlaneEmbed p uv.1 uv.2 0 0)) ?_ ?_
+  · intro uv huv
+    have huv' : uv ∈ P_supp := Finset.mem_coe.mp huv
+    rw [Finset.mem_coe, Finset.mem_filter]
+    refine ⟨Finset.mem_univ _, ?_⟩
+    dsimp only
+    simp only [huv', ↓reduceDIte]
+    exact Classical.choose_spec (hex uv huv')
+  · intro uv₁ h1 uv₂ h2 hEq
+    have h1' : uv₁ ∈ P_supp := Finset.mem_coe.mp h1
+    have h2' : uv₂ ∈ P_supp := Finset.mem_coe.mp h2
+    dsimp only at hEq
+    simp only [h1', h2', ↓reduceDIte] at hEq
+    have hV := (Prod.mk.inj hEq).2
+    exact (Prod.mk.inj (toric4PlaneEmbed_injective p hV)).1
+
+private theorem toric4D_sliceWt_le_reducedWt {L : ℕ} [NeZero L] (p : Fin 6)
+    (z : Fin 6 → Toric4Vertex L → ZMod 3) :
+    toric4D_sliceWt p z ≤ toric4D_reducedWt L z := by
+  unfold toric4D_reducedWt
+  have hmem := Finset.min'_mem
+    (Finset.univ.image fun b : Fin 4 → Toric4Vertex L → ZMod 3 => toric4D_wt2 (z + toric4D_d3 L b))
+    (Finset.image_nonempty.mpr Finset.univ_nonempty)
+  obtain ⟨b, _, hb⟩ := Finset.mem_image.mp hmem
+  rw [← hb]
+  have heq : toric4D_sliceWt p z = toric4D_sliceWt p (z + toric4D_d3 L b) := by
+    unfold toric4D_sliceWt
+    congr 1; ext ⟨u, v⟩
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    rw [toric4D_slice_add, toric4D_slice_d3, add_zero]
+  rw [heq]
+  exact toric4D_sliceWt_le_wt2 p (z + toric4D_d3 L b)
+
+private theorem toric4D_reducedWt_le_wt2 (L : ℕ) [NeZero L]
+    (z : Fin 6 → Toric4Vertex L → ZMod 3) :
+    toric4D_reducedWt L z ≤ toric4D_wt2 z := by
+  unfold toric4D_reducedWt
+  have h := Finset.min'_le
+    (Finset.univ.image fun b : Fin 4 → Toric4Vertex L → ZMod 3 => toric4D_wt2 (z + toric4D_d3 L b))
+    (toric4D_wt2 (z + toric4D_d3 L 0))
+    (Finset.mem_image_of_mem _ (Finset.mem_univ 0))
+  simpa using h
+
+private theorem toric4D_distance_lower_bound {L : ℕ} [NeZero L]
+    {z : Fin 6 → Toric4Vertex L → ZMod 3}
+    (hz : z ∈ LinearMap.ker (toric4D_d2 L)) (hnr : z ∉ LinearMap.range (toric4D_d3 L)) :
+    (∃ p : Fin 6, toric4D_slice p z 0 0 ≠ 0 ∧ toric4D_sliceWt p z = L ^ 2) ∧
+    L ^ 2 ≤ toric4D_wt2 z := by
+  have hex : ∃ p : Fin 6, toric4D_slice p z 0 0 ≠ 0 := by
+    by_contra hall
+    push Not at hall
+    exact hnr (toric4D_ker_sub_range_of_slice_zero hz hall)
+  obtain ⟨p, hp⟩ := hex
+  have hwt : toric4D_sliceWt p z = L ^ 2 := by
+    unfold toric4D_sliceWt
+    have hall : (Finset.univ.filter fun uv : ZMod L × ZMod L => toric4D_slice p z uv.1 uv.2 ≠ 0) =
+        Finset.univ := by
+      ext ⟨u, v⟩
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
+      rw [toric4D_slice_const_of_ker hz p u v]
+      exact hp
+    rw [hall, Finset.card_univ, Fintype.card_prod, ZMod.card, sq]
+  exact ⟨⟨p, hp, hwt⟩, hwt ▸ toric4D_sliceWt_le_wt2 p z⟩
+
+-- 1D circle jump lower bound: any non-constant function on `ZMod L` has at least 2 boundary edges.
+private theorem circle_two_jumps {L : ℕ} [NeZero L]
+    (g : ZMod L → ZMod 3) (hpos : ∃ a : ZMod L, g a ≠ 0) (hzero : ∃ b : ZMod L, g b = 0) :
+    2 ≤ (Finset.univ.filter fun x : ZMod L => g x ≠ g (x - 1)).card := by
+  obtain ⟨a, ha⟩ := hpos
+  obtain ⟨b, hb⟩ := hzero
+  have hwalk_up : ∀ (n : ℕ) (s : ZMod L), g s = 0 → g (s + (n : ZMod L)) ≠ 0 →
+      ∃ x : ZMod L, g x ≠ 0 ∧ g (x - 1) = 0 := by
+    intro n
+    induction n with
+    | zero => intro s h0 h1; simp at h1; exact absurd h0 h1
+    | succ k ih =>
+        intro s h0 h1
+        by_cases hk : g (s + (k : ZMod L)) = 0
+        · refine ⟨s + ((k + 1 : ℕ) : ZMod L), h1, ?_⟩
+          have hsub : s + ((k + 1 : ℕ) : ZMod L) - 1 = s + (k : ZMod L) := by push_cast; ring
+          rwa [hsub]
+        · exact ih s h0 hk
+  have hwalk_down : ∀ (n : ℕ) (s : ZMod L), g s ≠ 0 → g (s + (n : ZMod L)) = 0 →
+      ∃ x : ZMod L, g x = 0 ∧ g (x - 1) ≠ 0 := by
+    intro n
+    induction n with
+    | zero => intro s h0 h1; simp at h1; exact absurd h1 h0
+    | succ k ih =>
+        intro s h0 h1
+        by_cases hk : g (s + (k : ZMod L)) = 0
+        · exact ih s h0 hk
+        · refine ⟨s + ((k + 1 : ℕ) : ZMod L), h1, ?_⟩
+          have hsub : s + ((k + 1 : ℕ) : ZMod L) - 1 = s + (k : ZMod L) := by push_cast; ring
+          rwa [hsub]
+  have hab : b + (((a - b).val : ℕ) : ZMod L) = a := by
+    rw [ZMod.natCast_zmod_val]; ring
+  have hba : a + (((b - a).val : ℕ) : ZMod L) = b := by
+    rw [ZMod.natCast_zmod_val]; ring
+  have ha' : g (b + (((a - b).val : ℕ) : ZMod L)) ≠ 0 := by rwa [hab]
+  have hb' : g (a + (((b - a).val : ℕ) : ZMod L)) = 0 := by rwa [hba]
+  obtain ⟨x₁, hx1_ne, hx1_prev⟩ := hwalk_up (a - b).val b hb ha'
+  obtain ⟨x₂, hx2_eq, hx2_prev⟩ := hwalk_down (b - a).val a ha hb'
+  have hne : x₁ ≠ x₂ := fun hEq => hx1_ne (hEq ▸ hx2_eq)
+  have hsub : ({x₁, x₂} : Finset (ZMod L)) ⊆
+      Finset.univ.filter fun x : ZMod L => g x ≠ g (x - 1) := by
+    intro x hx
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    rcases hx with rfl | rfl
+    · rw [hx1_prev]; exact hx1_ne
+    · rw [hx2_eq]; exact Ne.symm hx2_prev
+  calc
+    2 = ({x₁, x₂} : Finset (ZMod L)).card := (Finset.card_pair hne).symm
+    _ ≤ (Finset.univ.filter fun x : ZMod L => g x ≠ g (x - 1)).card := Finset.card_le_card hsub
+
+-- Exact 2D discrete torus isoperimetric inequality on `(ZMod L)^2`.
+private theorem torus2D_isoperimetric {L : ℕ} [NeZero L]
+    (F : ZMod L → ZMod L → ZMod 3) :
+    let w := (Finset.univ.filter fun p : ZMod L × ZMod L => F p.1 p.2 ≠ 0).card
+    let B₀ := (Finset.univ.filter fun p : ZMod L × ZMod L => F p.1 p.2 ≠ F (p.1 - 1) p.2).card
+    let B₁ := (Finset.univ.filter fun p : ZMod L × ZMod L => F p.1 p.2 ≠ F p.1 (p.2 - 1)).card
+    min (4 * L ^ 2) (16 * min w (L ^ 2 - w)) ≤ (B₀ + B₁) ^ 2 := by
+  intro w B₀ B₁
+  let R_full := Finset.univ.filter fun v : ZMod L => ∀ u : ZMod L, F u v ≠ 0
+  let R_empty := Finset.univ.filter fun v : ZMod L => ∀ u : ZMod L, F u v = 0
+  let R_mix := Finset.univ.filter fun v : ZMod L =>
+    (∃ u : ZMod L, F u v ≠ 0) ∧ (∃ u : ZMod L, F u v = 0)
+  let C_full := Finset.univ.filter fun u : ZMod L => ∀ v : ZMod L, F u v ≠ 0
+  let C_empty := Finset.univ.filter fun u : ZMod L => ∀ v : ZMod L, F u v = 0
+  let C_mix := Finset.univ.filter fun u : ZMod L =>
+    (∃ v : ZMod L, F u v ≠ 0) ∧ (∃ v : ZMod L, F u v = 0)
+  have hB0_ge : 2 * R_mix.card ≤ B₀ := by
+    have hsum : B₀ = ∑ v : ZMod L,
+        (Finset.univ.filter fun u : ZMod L => F u v ≠ F (u - 1) v).card := by
+      dsimp only [B₀]
+      rw [Finset.card_filter, Fintype.sum_prod_type_right]
+      refine Finset.sum_congr rfl fun v _ => (Finset.card_filter _ _).symm
+    rw [hsum]
+    calc
+      2 * R_mix.card = ∑ _v ∈ R_mix, 2 := by simp [mul_comm]
+      _ ≤ ∑ v ∈ R_mix, (Finset.univ.filter fun u : ZMod L => F u v ≠ F (u - 1) v).card := by
+            refine Finset.sum_le_sum fun v hv => ?_
+            simp only [R_mix, Finset.mem_filter, Finset.mem_univ, true_and] at hv
+            exact circle_two_jumps (fun u => F u v) hv.1 hv.2
+      _ ≤ ∑ v : ZMod L, (Finset.univ.filter fun u : ZMod L => F u v ≠ F (u - 1) v).card :=
+            Finset.sum_le_univ_sum_of_nonneg fun _ => Nat.zero_le _
+  have hB1_ge : 2 * C_mix.card ≤ B₁ := by
+    have hsum : B₁ = ∑ u : ZMod L,
+        (Finset.univ.filter fun v : ZMod L => F u v ≠ F u (v - 1)).card := by
+      dsimp only [B₁]
+      rw [Finset.card_filter, Fintype.sum_prod_type]
+      refine Finset.sum_congr rfl fun u _ => (Finset.card_filter _ _).symm
+    rw [hsum]
+    calc
+      2 * C_mix.card = ∑ _u ∈ C_mix, 2 := by simp [mul_comm]
+      _ ≤ ∑ u ∈ C_mix, (Finset.univ.filter fun v : ZMod L => F u v ≠ F u (v - 1)).card := by
+            refine Finset.sum_le_sum fun u hu => ?_
+            simp only [C_mix, Finset.mem_filter, Finset.mem_univ, true_and] at hu
+            exact circle_two_jumps (fun v => F u v) hu.1 hu.2
+      _ ≤ ∑ u : ZMod L, (Finset.univ.filter fun v : ZMod L => F u v ≠ F u (v - 1)).card :=
+            Finset.sum_le_univ_sum_of_nonneg fun _ => Nat.zero_le _
+  have hfour : ∀ a b : ℕ, 4 * (a * b) ≤ (a + b) ^ 2 := fun a b => by
+    have hZ : (4 : ℤ) * ((a : ℤ) * (b : ℤ)) ≤ ((a : ℤ) + (b : ℤ)) ^ 2 := by
+      nlinarith [sq_nonneg ((a : ℤ) - (b : ℤ))]
+    exact_mod_cast hZ
+  have h16_of_prod : ∀ x : ℕ, x ≤ C_mix.card * R_mix.card → 16 * x ≤ (B₀ + B₁) ^ 2 := by
+    intro x hx
+    calc
+      16 * x ≤ 16 * (C_mix.card * R_mix.card) := Nat.mul_le_mul_left 16 hx
+      _ = 4 * ((2 * R_mix.card) * (2 * C_mix.card)) := by ring
+      _ ≤ 4 * (B₀ * B₁) := Nat.mul_le_mul_left 4 (Nat.mul_le_mul hB0_ge hB1_ge)
+      _ ≤ (B₀ + B₁) ^ 2 := hfour B₀ B₁
+  have hcomp_card :
+      w + (Finset.univ.filter fun p : ZMod L × ZMod L => F p.1 p.2 = 0).card = L ^ 2 := by
+    have hdisj : Disjoint
+        (Finset.univ.filter fun p : ZMod L × ZMod L => F p.1 p.2 ≠ 0)
+        (Finset.univ.filter fun p : ZMod L × ZMod L => F p.1 p.2 = 0) := by
+      rw [Finset.disjoint_left]
+      intro p h1 h2
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at h1 h2
+      exact h1 h2
+    have hunion :
+        (Finset.univ.filter fun p : ZMod L × ZMod L => F p.1 p.2 ≠ 0) ∪
+          (Finset.univ.filter fun p : ZMod L × ZMod L => F p.1 p.2 = 0) = Finset.univ := by
+      ext p
+      simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
+      exact ne_or_eq (F p.1 p.2) 0
+    have hcard := Finset.card_union_of_disjoint hdisj
+    rw [hunion, Finset.card_univ, Fintype.card_prod, ZMod.card, ← sq] at hcard
+    exact hcard.symm
+  have hNoRFCE : R_full.Nonempty → C_empty.Nonempty → False := by
+    rintro ⟨v, hv⟩ ⟨u, hu⟩
+    simp only [R_full, C_empty, Finset.mem_filter, Finset.mem_univ, true_and] at hv hu
+    exact hv u (hu v)
+  have hNoCFRE : C_full.Nonempty → R_empty.Nonempty → False := by
+    rintro ⟨u, hu⟩ ⟨v, hv⟩
+    simp only [C_full, R_empty, Finset.mem_filter, Finset.mem_univ, true_and] at hu hv
+    exact hu v (hv u)
+  by_cases hRF : R_full.Nonempty
+  · by_cases hRE : R_empty.Nonempty
+    · -- Both full and empty rows exist: every column is mixed!
+      obtain ⟨v1, hv1⟩ := hRF
+      obtain ⟨v0, hv0⟩ := hRE
+      simp only [R_full, R_empty, Finset.mem_filter, Finset.mem_univ, true_and] at hv1 hv0
+      have hCall : C_mix = Finset.univ := by
+        ext u
+        simp only [C_mix, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
+        exact ⟨⟨v1, hv1 u⟩, ⟨v0, hv0 u⟩⟩
+      have hCcard : C_mix.card = L := by rw [hCall, Finset.card_univ, ZMod.card]
+      have hB1L : 2 * L ≤ B₁ := hCcard ▸ hB1_ge
+      have hsq : 4 * L ^ 2 ≤ (B₀ + B₁) ^ 2 := by nlinarith
+      exact le_trans (min_le_left _ _) hsq
+    · -- `R_empty = ∅` and `C_empty = ∅` (from `hRF`): every zero point lies in `C_mix ×ˢ R_mix`.
+      have hCE : ¬ C_empty.Nonempty := fun h => hNoRFCE hRF h
+      have hzero_sub :
+          (Finset.univ.filter fun p : ZMod L × ZMod L => F p.1 p.2 = 0) ⊆ C_mix ×ˢ R_mix := by
+        intro ⟨u, v⟩ hp
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp
+        simp only [Finset.mem_product, C_mix, R_mix, Finset.mem_filter, Finset.mem_univ, true_and]
+        refine ⟨⟨?_, ⟨v, hp⟩⟩, ⟨?_, ⟨u, hp⟩⟩⟩
+        · by_contra h0; push Not at h0
+          exact hCE ⟨u, Finset.mem_filter.mpr ⟨Finset.mem_univ _, h0⟩⟩
+        · by_contra h0; push Not at h0
+          exact hRE ⟨v, Finset.mem_filter.mpr ⟨Finset.mem_univ _, h0⟩⟩
+      have hzero_le : L ^ 2 - w ≤ C_mix.card * R_mix.card := by
+        have hc := Finset.card_le_card hzero_sub
+        rw [Finset.card_product] at hc
+        omega
+      have h16 : 16 * (L ^ 2 - w) ≤ (B₀ + B₁) ^ 2 := h16_of_prod _ hzero_le
+      exact le_trans (min_le_right _ _)
+        (le_trans (Nat.mul_le_mul_left 16 (min_le_right w (L ^ 2 - w))) h16)
+  · by_cases hCF : C_full.Nonempty
+    · by_cases hCE : C_empty.Nonempty
+      · -- Both full and empty columns exist: every row is mixed!
+        obtain ⟨u1, hu1⟩ := hCF
+        obtain ⟨u0, hu0⟩ := hCE
+        simp only [C_full, C_empty, Finset.mem_filter, Finset.mem_univ, true_and] at hu1 hu0
+        have hRall : R_mix = Finset.univ := by
+          ext v
+          simp only [R_mix, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
+          exact ⟨⟨u1, hu1 v⟩, ⟨u0, hu0 v⟩⟩
+        have hRcard : R_mix.card = L := by rw [hRall, Finset.card_univ, ZMod.card]
+        have hB0L : 2 * L ≤ B₀ := hRcard ▸ hB0_ge
+        have hsq : 4 * L ^ 2 ≤ (B₀ + B₁) ^ 2 := by nlinarith
+        exact le_trans (min_le_left _ _) hsq
+      · -- `C_empty = ∅` and `R_empty = ∅` (from `hCF`): every zero point lies in `C_mix ×ˢ R_mix`.
+        have hRE : ¬ R_empty.Nonempty := fun h => hNoCFRE hCF h
+        have hzero_sub :
+            (Finset.univ.filter fun p : ZMod L × ZMod L => F p.1 p.2 = 0) ⊆ C_mix ×ˢ R_mix := by
+          intro ⟨u, v⟩ hp
+          simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp
+          simp only [Finset.mem_product, C_mix, R_mix, Finset.mem_filter, Finset.mem_univ, true_and]
+          refine ⟨⟨?_, ⟨v, hp⟩⟩, ⟨?_, ⟨u, hp⟩⟩⟩
+          · by_contra h0; push Not at h0
+            exact hCE ⟨u, Finset.mem_filter.mpr ⟨Finset.mem_univ _, h0⟩⟩
+          · by_contra h0; push Not at h0
+            exact hRE ⟨v, Finset.mem_filter.mpr ⟨Finset.mem_univ _, h0⟩⟩
+        have hzero_le : L ^ 2 - w ≤ C_mix.card * R_mix.card := by
+          have hc := Finset.card_le_card hzero_sub
+          rw [Finset.card_product] at hc
+          omega
+        have h16 : 16 * (L ^ 2 - w) ≤ (B₀ + B₁) ^ 2 := h16_of_prod _ hzero_le
+        exact le_trans (min_le_right _ _)
+          (le_trans (Nat.mul_le_mul_left 16 (min_le_right w (L ^ 2 - w))) h16)
+    · -- Neither `R_full` nor `C_full` is nonempty: every nonzero point lies in `C_mix ×ˢ R_mix`.
+      have hnz_sub :
+          (Finset.univ.filter fun p : ZMod L × ZMod L => F p.1 p.2 ≠ 0) ⊆ C_mix ×ˢ R_mix := by
+        intro ⟨u, v⟩ hp
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp
+        simp only [Finset.mem_product, C_mix, R_mix, Finset.mem_filter, Finset.mem_univ, true_and]
+        refine ⟨⟨⟨v, hp⟩, ?_⟩, ⟨⟨u, hp⟩, ?_⟩⟩
+        · by_contra h0; push Not at h0
+          exact hCF ⟨u, Finset.mem_filter.mpr ⟨Finset.mem_univ _, h0⟩⟩
+        · by_contra h0; push Not at h0
+          exact hRF ⟨v, Finset.mem_filter.mpr ⟨Finset.mem_univ _, h0⟩⟩
+      have hw_le : w ≤ C_mix.card * R_mix.card := by
+        have hc := Finset.card_le_card hnz_sub
+        rwa [Finset.card_product] at hc
+      have h16 : 16 * w ≤ (B₀ + B₁) ^ 2 := h16_of_prod _ hw_le
+      exact le_trans (min_le_right _ _)
+        (le_trans (Nat.mul_le_mul_left 16 (min_le_left w (L ^ 2 - w))) h16)
+
+private theorem toric4D_slice_boundary_le_syndrome {L : ℕ} [NeZero L] (p : Fin 6)
+    (z : Fin 6 → Toric4Vertex L → ZMod 3) :
+    (Finset.univ.filter fun uv : ZMod L × ZMod L =>
+        toric4D_slice p z uv.1 uv.2 ≠ toric4D_slice p z (uv.1 - 1) uv.2).card +
+      (Finset.univ.filter fun uv : ZMod L × ZMod L =>
+        toric4D_slice p z uv.1 uv.2 ≠ toric4D_slice p z uv.1 (uv.2 - 1)).card ≤
+      toric4D_wt1 (toric4D_d2 L z) := by
+  let S_u := Finset.univ.filter fun uv : ZMod L × ZMod L =>
+    toric4D_slice p z uv.1 uv.2 ≠ toric4D_slice p z (uv.1 - 1) uv.2
+  let S_v := Finset.univ.filter fun uv : ZMod L × ZMod L =>
+    toric4D_slice p z uv.1 uv.2 ≠ toric4D_slice p z uv.1 (uv.2 - 1)
+  let W_u := Finset.univ.filter fun qx : Fin 4 × Toric4Vertex L =>
+    qx.1 = toric4PlaneGradAxisU p ∧ toric4D_d2 L z qx.1 qx.2 ≠ 0
+  let W_v := Finset.univ.filter fun qx : Fin 4 × Toric4Vertex L =>
+    qx.1 = toric4PlaneGradAxisV p ∧ toric4D_d2 L z qx.1 qx.2 ≠ 0
+  have hSu_le : S_u.card ≤ W_u.card := by
+    have hex : ∀ uv ∈ S_u, ∃ st : ZMod L × ZMod L,
+        toric4D_d2 L z (toric4PlaneGradAxisU p) (toric4PlaneEmbed p uv.1 uv.2 st.1 st.2) ≠ 0 := by
+      intro ⟨u, v⟩ huv
+      simp only [S_u, Finset.mem_filter, Finset.mem_univ, true_and] at huv
+      have hne : toric4D_slice p z u v - toric4D_slice p z (u - 1) v ≠ 0 := sub_ne_zero.mpr huv
+      rw [(toric4D_slice_grad_eq p z u v).1] at hne
+      by_contra hall
+      push Not at hall
+      apply hne
+      exact Finset.sum_eq_zero fun s _ => Finset.sum_eq_zero fun t _ => hall (s, t)
+    refine Finset.card_le_card_of_injOn
+      (fun uv => if h : uv ∈ S_u then
+          (toric4PlaneGradAxisU p,
+            toric4PlaneEmbed p uv.1 uv.2 (Classical.choose (hex uv h)).1 (Classical.choose (hex uv h)).2)
+        else (toric4PlaneGradAxisU p, toric4PlaneEmbed p uv.1 uv.2 0 0)) ?_ ?_
+    · intro uv huv
+      have huv' : uv ∈ S_u := Finset.mem_coe.mp huv
+      rw [Finset.mem_coe, Finset.mem_filter]
+      refine ⟨Finset.mem_univ _, ?_⟩
+      dsimp only
+      simp only [huv', ↓reduceDIte]
+      exact ⟨trivial, Classical.choose_spec (hex uv huv')⟩
+    · intro uv₁ h1 uv₂ h2 hEq
+      have h1' : uv₁ ∈ S_u := Finset.mem_coe.mp h1
+      have h2' : uv₂ ∈ S_u := Finset.mem_coe.mp h2
+      dsimp only at hEq
+      simp only [h1', h2', ↓reduceDIte] at hEq
+      exact (Prod.mk.inj (toric4PlaneEmbed_injective p (Prod.mk.inj hEq).2)).1
+  have hSv_le : S_v.card ≤ W_v.card := by
+    have hex : ∀ uv ∈ S_v, ∃ st : ZMod L × ZMod L,
+        toric4D_d2 L z (toric4PlaneGradAxisV p) (toric4PlaneEmbed p uv.1 uv.2 st.1 st.2) ≠ 0 := by
+      intro ⟨u, v⟩ huv
+      simp only [S_v, Finset.mem_filter, Finset.mem_univ, true_and] at huv
+      have hne : toric4D_slice p z u v - toric4D_slice p z u (v - 1) ≠ 0 := sub_ne_zero.mpr huv
+      rw [(toric4D_slice_grad_eq p z u v).2, neg_ne_zero] at hne
+      by_contra hall
+      push Not at hall
+      apply hne
+      exact Finset.sum_eq_zero fun s _ => Finset.sum_eq_zero fun t _ => hall (s, t)
+    refine Finset.card_le_card_of_injOn
+      (fun uv => if h : uv ∈ S_v then
+          (toric4PlaneGradAxisV p,
+            toric4PlaneEmbed p uv.1 uv.2 (Classical.choose (hex uv h)).1 (Classical.choose (hex uv h)).2)
+        else (toric4PlaneGradAxisV p, toric4PlaneEmbed p uv.1 uv.2 0 0)) ?_ ?_
+    · intro uv huv
+      have huv' : uv ∈ S_v := Finset.mem_coe.mp huv
+      rw [Finset.mem_coe, Finset.mem_filter]
+      refine ⟨Finset.mem_univ _, ?_⟩
+      dsimp only
+      simp only [huv', ↓reduceDIte]
+      exact ⟨trivial, Classical.choose_spec (hex uv huv')⟩
+    · intro uv₁ h1 uv₂ h2 hEq
+      have h1' : uv₁ ∈ S_v := Finset.mem_coe.mp h1
+      have h2' : uv₂ ∈ S_v := Finset.mem_coe.mp h2
+      dsimp only at hEq
+      simp only [h1', h2', ↓reduceDIte] at hEq
+      exact (Prod.mk.inj (toric4PlaneEmbed_injective p (Prod.mk.inj hEq).2)).1
+  have hDisj : Disjoint W_u W_v := by
+    rw [Finset.disjoint_left]
+    intro qx h1 h2
+    simp only [W_u, W_v, Finset.mem_filter] at h1 h2
+    exact toric4PlaneGradAxis_ne p (h1.2.1.symm.trans h2.2.1)
+  have hSub : W_u ∪ W_v ⊆
+      Finset.univ.filter fun qx : Fin 4 × Toric4Vertex L => toric4D_d2 L z qx.1 qx.2 ≠ 0 := by
+    intro qx hqx
+    simp only [Finset.mem_union, W_u, W_v, Finset.mem_filter, Finset.mem_univ, true_and] at hqx ⊢
+    rcases hqx with ⟨_, h⟩ | ⟨_, h⟩ <;> exact h
+  calc
+    S_u.card + S_v.card ≤ W_u.card + W_v.card := Nat.add_le_add hSu_le hSv_le
+    _ = (W_u ∪ W_v).card := (Finset.card_union_of_disjoint hDisj).symm
+    _ ≤ toric4D_wt1 (toric4D_d2 L z) := Finset.card_le_card hSub
+
+private theorem toric4D_sliceWt_step_le {L : ℕ} [NeZero L] (p : Fin 6)
+    (z₁ z₂ : Fin 6 → Toric4Vertex L → ZMod 3) (hstep : toric4D_wt2 (z₁ - z₂) ≤ 1) :
+    toric4D_sliceWt p z₁ ≤ toric4D_sliceWt p z₂ + 1 := by
+  let D := Finset.univ.filter fun qx : Fin 6 × Toric4Vertex L => (z₁ - z₂) qx.1 qx.2 ≠ 0
+  have hDcard : D.card ≤ 1 := hstep
+  by_cases hD0 : D.card = 0
+  · have hz_eq : z₁ = z₂ := by
+      ext q x
+      have hmem : (q, x) ∉ D := by rw [Finset.card_eq_zero.mp hD0]; exact Finset.notMem_empty _
+      simp only [D, Finset.mem_filter, Finset.mem_univ, true_and, Pi.sub_apply, not_not] at hmem
+      exact sub_eq_zero.mp hmem
+    rw [hz_eq]; exact Nat.le_succ _
+  · have hD1 : D.card = 1 := by omega
+    obtain ⟨⟨q₀, x₀⟩, hq₀⟩ := Finset.card_eq_one.mp hD1
+    let uv₀ : ZMod L × ZMod L :=
+      match p with
+      | ⟨0, _⟩ => (x₀ 0, x₀ 1)
+      | ⟨1, _⟩ => (x₀ 0, x₀ 2)
+      | ⟨2, _⟩ => (x₀ 0, x₀ 3)
+      | ⟨3, _⟩ => (x₀ 1, x₀ 2)
+      | ⟨4, _⟩ => (x₀ 1, x₀ 3)
+      | ⟨5, _⟩ => (x₀ 2, x₀ 3)
+    have hsub :
+        (Finset.univ.filter fun uv : ZMod L × ZMod L => toric4D_slice p z₁ uv.1 uv.2 ≠ 0) ⊆
+          insert uv₀ (Finset.univ.filter fun uv : ZMod L × ZMod L => toric4D_slice p z₂ uv.1 uv.2 ≠ 0) := by
+      intro ⟨u, v⟩ huv
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert] at huv ⊢
+      by_cases heq : (u, v) = uv₀
+      · left; exact heq
+      · right
+        have hslice_eq : toric4D_slice p z₁ u v = toric4D_slice p z₂ u v := by
+          have hpt : ∀ s t : ZMod L,
+              z₁ p (toric4PlaneEmbed p u v s t) = z₂ p (toric4PlaneEmbed p u v s t) := by
+            intro s t
+            by_contra hne
+            have hmem : (p, toric4PlaneEmbed p u v s t) ∈ D := by
+              simp only [D, Finset.mem_filter, Finset.mem_univ, true_and, Pi.sub_apply]
+              exact sub_ne_zero.mpr hne
+            rw [hq₀, Finset.mem_singleton] at hmem
+            have hx_eq : toric4PlaneEmbed p u v s t = x₀ := (Prod.mk.inj hmem).2
+            apply heq
+            fin_cases p <;>
+              (dsimp only [uv₀]
+               rw [← hx_eq]
+               simp [toric4PlaneEmbed])
+          fin_cases p <;>
+            (simp only [toric4D_slice]
+             refine Finset.sum_congr rfl fun s _ => Finset.sum_congr rfl fun t _ => hpt s t)
+        rwa [← hslice_eq]
+    calc
+      toric4D_sliceWt p z₁
+          ≤ (insert uv₀ (Finset.univ.filter fun uv : ZMod L × ZMod L =>
+              toric4D_slice p z₂ uv.1 uv.2 ≠ 0)).card := Finset.card_le_card hsub
+      _ ≤ toric4D_sliceWt p z₂ + 1 := Finset.card_insert_le _ _
+
+end Toric4DHelpers
+
+/--
+**Theorem 4 (`thm_zmod3_homological_product_code_distance_and_energy_barrier`).**
+Establishes the full algebraic, coding-theoretic, and topological energy-barrier theory of
+homological product CSS codes over `ZMod 3`:
+1. **Hypergraph Product CSS Structure and `ZMod 3` Künneth Formula (`HGP(M₁, M₂)`)**:
+   For ANY classical `ZMod 3` parity-check matrices `M₁ : Matrix (Fin r₁) (Fin m₁) (ZMod 3)` and
+   `M₂ : Matrix (Fin r₂) (Fin m₂) (ZMod 3)`:
+   - Exact chain-complex CSS commutativity `(hgpD1 M₁ M₂).comp (hgpD2 M₁ M₂) = 0`, flattened
+     `(hgpFlatD1 M₁ M₂).comp (hgpFlatD2 M₁ M₂) = 0`, and matrix orthogonality
+     `hgpHXMat M₁ M₂ * (hgpHZMat M₁ M₂)ᵀ = 0` over `ZMod 3`.
+   - Exact physical qudit count `n = m₁ * m₂ + r₁ * r₂` and exact Künneth logical qudit count
+     `k = k₁ * k₂ + k₁ᵀ * k₂ᵀ` (both directly as `ker ∂₁ / range ∂₂` and inside Mathlib's
+     `cssChainComplex` homology).
+   - Exact Tillich-Zémor minimum distance lower bounds: `min d₁ d₂ᵀ ≤ hgpWeight c` for all
+     `c ∈ ker ∂₁ \ range ∂₂`, `min d₂ d₁ᵀ ≤ hgpWeight c` for all `c ∈ ker ∂₂ᵀ \ range ∂₁ᵀ`,
+     unconditional `min d₁ d₂ ≤ hgpWeight c` in the `HGP(M₁, M₂ᵀ)` orientation, and when `M₁, M₂`
+     have full row rank (`ker M₁ᵀ = ⊥`, `ker M₂ᵀ = ⊥`) BOTH `X`- and `Z`-logical distances satisfy
+     `≥ min d₁ d₂` with an explicit nontrivial logical codeword whenever `k₁ > 0` and `k₂ > 0`.
+2. **General CSS Single-Site Error-Path Intermediate Weight Localization**:
+   For ANY finite `ZMod 3` CSS complex of distance `d ≥ 3` and ANY single-site error path from `0`
+   to a nontrivial logical codeword, there exist intermediate steps hitting exact weight `d / 2`
+   (inside `[d / 3, 2 * d / 3]`) in BOTH `reducedWeight` and `hammingWeight`.
+3. **4D `ZMod 3` Homological Product Toric Code `T^4_L = R_L^{⊗4}` (`L ≥ 3`) Exact Distance &
+   Macroscopic `2 L = 2 √d` Energy Barrier**:
+   - Exact CSS commutativity `(toric4D_d2 L).comp (toric4D_d3 L) = 0`, exact logical qudit count
+     `dim H₂(T^4_L) = 6`, and exact minimum distance `d = L^2` (lower bound for every nontrivial
+     logical operator, attained by `toric4D_sheet L 0`).
+   - Unconditional macroscopic isoperimetric energy barrier: EVERY single-site `ZMod 3` Pauli error
+     sequence `γ` from `0` to ANY nontrivial logical operator in `ker ∂₂ \ range ∂₃` passes through
+     an intermediate step `t_*` with projected 2-sheet weight `w(t_*) = L^2 / 2 ∈ [d / 3, 2 d / 3]`,
+     reduced/raw weight `≥ L^2 / 2`, AND syndrome energy `toric4D_wt1 (∂₂ (γ t_*)) ≥ 2 * L = 2 √d`.
+-/
+theorem thm_zmod3_homological_product_code_distance_and_energy_barrier :
+    -- Part 1: `ZMod 3` hypergraph product `HGP(M₁, M₂)` CSS commutativity, Künneth count & distance
+    (∀ (m₁ r₁ m₂ r₂ : ℕ)
+      (M₁ : Matrix (Fin r₁) (Fin m₁) (ZMod 3))
+      (M₂ : Matrix (Fin r₂) (Fin m₂) (ZMod 3)),
+      ((hgpD1 M₁ M₂).comp (hgpD2 M₁ M₂) = 0) ∧
+      ((hgpFlatD1 M₁ M₂).comp (hgpFlatD2 M₁ M₂) = 0) ∧
+      (hgpHXMat M₁ M₂ * (hgpHZMat M₁ M₂)ᵀ = 0) ∧
+      (Module.finrank (ZMod 3)
+          (Matrix (Fin m₁) (Fin m₂) (ZMod 3) × Matrix (Fin r₁) (Fin r₂) (ZMod 3)) =
+        m₁ * m₂ + r₁ * r₂) ∧
+      (Module.finrank (ZMod 3)
+          (LinearMap.ker (hgpD1 M₁ M₂) ⧸
+            (LinearMap.range (hgpD2 M₁ M₂)).comap (LinearMap.ker (hgpD1 M₁ M₂)).subtype) =
+        Module.finrank (ZMod 3) (LinearMap.ker M₁.mulVecLin) *
+          Module.finrank (ZMod 3) (LinearMap.ker M₂.mulVecLin) +
+        Module.finrank (ZMod 3) (LinearMap.ker M₁ᵀ.mulVecLin) *
+          Module.finrank (ZMod 3) (LinearMap.ker M₂ᵀ.mulVecLin)) ∧
+      (∀ (hcomp : (hgpFlatD1 M₁ M₂).comp (hgpFlatD2 M₁ M₂) = 0),
+        Module.finrank (ZMod 3)
+          ((cssChainComplex (hgpFlatD2 M₁ M₂) (hgpFlatD1 M₁ M₂) hcomp).homology 2) =
+        Module.finrank (ZMod 3) (LinearMap.ker M₁.mulVecLin) *
+          Module.finrank (ZMod 3) (LinearMap.ker M₂.mulVecLin) +
+        Module.finrank (ZMod 3) (LinearMap.ker M₁ᵀ.mulVecLin) *
+          Module.finrank (ZMod 3) (LinearMap.ker M₂ᵀ.mulVecLin)) ∧
+      (∀ (d₁ d₂T : ℕ), HasMinDistance M₁ d₁ → HasMinDistance M₂ᵀ d₂T →
+        ∀ c ∈ LinearMap.ker (hgpD1 M₁ M₂), c ∉ LinearMap.range (hgpD2 M₁ M₂) →
+          min d₁ d₂T ≤ hgpWeight c ∧ min d₁ d₂T ≤ hammingWeight (hgpC1Equiv m₁ r₁ m₂ r₂ c)) ∧
+      (∀ (d₂ d₁T : ℕ), HasMinDistance M₂ d₂ → HasMinDistance M₁ᵀ d₁T →
+        ∀ c ∈ LinearMap.ker (hgpD2T M₁ M₂), c ∉ LinearMap.range (hgpD1T M₁ M₂) →
+          min d₂ d₁T ≤ hgpWeight c) ∧
+      (∀ (d₁ d₂ : ℕ), HasMinDistance M₁ d₁ → HasMinDistance M₂ d₂ →
+        ∀ c ∈ LinearMap.ker (hgpD1 M₁ M₂ᵀ), c ∉ LinearMap.range (hgpD2 M₁ M₂ᵀ) →
+          min d₁ d₂ ≤ hgpWeight c) ∧
+      (∀ (d₁ d₂ : ℕ), HasMinDistance M₁ d₁ → HasMinDistance M₂ d₂ →
+        LinearMap.ker M₁ᵀ.mulVecLin = ⊥ → LinearMap.ker M₂ᵀ.mulVecLin = ⊥ →
+        (∀ c ∈ LinearMap.ker (hgpD1 M₁ M₂), c ∉ LinearMap.range (hgpD2 M₁ M₂) →
+          min d₁ d₂ ≤ hgpWeight c) ∧
+        (∀ c ∈ LinearMap.ker (hgpD2T M₁ M₂), c ∉ LinearMap.range (hgpD1T M₁ M₂) →
+          min d₁ d₂ ≤ hgpWeight c) ∧
+        (0 < Module.finrank (ZMod 3) (LinearMap.ker M₁.mulVecLin) →
+         0 < Module.finrank (ZMod 3) (LinearMap.ker M₂.mulVecLin) →
+          ∃ c ∈ LinearMap.ker (hgpD1 M₁ M₂),
+            c ∉ LinearMap.range (hgpD2 M₁ M₂) ∧ min d₁ d₂ ≤ hgpWeight c))) ∧
+    -- Part 2: General `ZMod 3` CSS single-site error-path intermediate weight localization
+    (∀ (n₃ n₂ n₁ d T : ℕ)
+      (d2 : (Fin n₃ → ZMod 3) →ₗ[ZMod 3] (Fin n₂ → ZMod 3))
+      (d1 : (Fin n₂ → ZMod 3) →ₗ[ZMod 3] (Fin n₁ → ZMod 3)),
+      d1.comp d2 = 0 →
+      3 ≤ d →
+      (∀ c ∈ LinearMap.ker d1, c ∉ LinearMap.range d2 → d ≤ hammingWeight c) →
+      ∀ (γ : Fin (T + 1) → (Fin n₂ → ZMod 3)),
+        γ 0 = 0 →
+        γ (Fin.last T) ∈ LinearMap.ker d1 →
+        γ (Fin.last T) ∉ LinearMap.range d2 →
+        (∀ t : Fin T, hammingWeight (γ t.succ - γ t.castSucc) ≤ 1) →
+        (∃ t_r : Fin (T + 1),
+          reducedWeight d2 (γ t_r) = d / 2 ∧
+          d / 3 ≤ reducedWeight d2 (γ t_r) ∧ reducedWeight d2 (γ t_r) ≤ 2 * d / 3 ∧
+          d / 2 ≤ hammingWeight (γ t_r)) ∧
+        (∃ t_w : Fin (T + 1),
+          hammingWeight (γ t_w) = d / 2 ∧
+          d / 3 ≤ hammingWeight (γ t_w) ∧ hammingWeight (γ t_w) ≤ 2 * d / 3)) ∧
+    -- Part 3: 4D `ZMod 3` homological product toric code `T^4_L` (`L ≥ 3`) exact distance & `2 L` energy barrier
+    (∀ (L : ℕ) [NeZero L], 3 ≤ L →
+      ((toric4D_d2 L).comp (toric4D_d3 L) = 0) ∧
+      (Module.finrank (ZMod 3)
+          (LinearMap.ker (toric4D_d2 L) ⧸
+            (LinearMap.range (toric4D_d3 L)).comap (LinearMap.ker (toric4D_d2 L)).subtype) = 6) ∧
+      (∀ z ∈ LinearMap.ker (toric4D_d2 L), z ∉ LinearMap.range (toric4D_d3 L) →
+        L ^ 2 ≤ toric4D_wt2 z) ∧
+      (toric4D_sheet L 0 ∈ LinearMap.ker (toric4D_d2 L) ∧
+        toric4D_sheet L 0 ∉ LinearMap.range (toric4D_d3 L) ∧
+        toric4D_wt2 (toric4D_sheet L 0) = L ^ 2) ∧
+      (∀ (T : ℕ) (γ : Fin (T + 1) → (Fin 6 → Toric4Vertex L → ZMod 3)),
+        γ 0 = 0 →
+        γ (Fin.last T) ∈ LinearMap.ker (toric4D_d2 L) →
+        γ (Fin.last T) ∉ LinearMap.range (toric4D_d3 L) →
+        (∀ t : Fin T, toric4D_wt2 (γ t.succ - γ t.castSucc) ≤ 1) →
+        ∃ (p : Fin 6) (t_mid : Fin (T + 1)),
+          toric4D_sliceWt p (γ t_mid) = L ^ 2 / 2 ∧
+          L ^ 2 / 3 ≤ toric4D_sliceWt p (γ t_mid) ∧
+          toric4D_sliceWt p (γ t_mid) ≤ 2 * L ^ 2 / 3 ∧
+          L ^ 2 / 2 ≤ toric4D_reducedWt L (γ t_mid) ∧
+          toric4D_reducedWt L (γ t_mid) ≤ toric4D_wt2 (γ t_mid) ∧
+          2 * L ≤ toric4D_wt1 (toric4D_d2 L (γ t_mid)) ∧
+          4 * L ^ 2 ≤ (toric4D_wt1 (toric4D_d2 L (γ t_mid))) ^ 2)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · -- Part 1: `ZMod 3` hypergraph product `HGP(M₁, M₂)`
+    intro m₁ r₁ m₂ r₂ M₁ M₂
+    refine ⟨hgp_d1_comp_d2 M₁ M₂, hgp_flat_d1_comp_d2 M₁ M₂, hgp_hx_mul_hz_transpose M₁ M₂,
+      zmod3_finrank_hgpC1 m₁ r₁ m₂ r₂, hgp_kunneth_finrank M₁ M₂,
+      fun _ => hgp_flat_homology_finrank M₁ M₂, ?_, ?_, ?_, ?_⟩
+    · intro d₁ d₂T hd₁ hd₂T c hker hnr
+      have hbd := hgp_distance_lower_bound M₁ M₂ hd₁ hd₂T c hker hnr
+      exact ⟨hbd, by rw [hgp_weight_eq_flat]; exact hbd⟩
+    · intro d₂ d₁T hd₂ hd₁T c hker hnr
+      exact hgp_dual_distance_lower_bound M₁ M₂ hd₂ hd₁T c hker hnr
+    · intro d₁ d₂ hd₁ hd₂ c hker hnr
+      have hd₂TT : HasMinDistance (M₂ᵀ)ᵀ d₂ := by rwa [Matrix.transpose_transpose]
+      exact hgp_distance_lower_bound M₁ M₂ᵀ hd₁ hd₂TT c hker hnr
+    · intro d₁ d₂ hd₁ hd₂ hbot₁ hbot₂
+      have hdistX : ∀ c ∈ LinearMap.ker (hgpD1 M₁ M₂), c ∉ LinearMap.range (hgpD2 M₁ M₂) →
+          min d₁ d₂ ≤ hgpWeight c := fun c hker hnr =>
+        hgp_distance_lower_bound M₁ M₂ hd₁ (hasMinDistance_of_ker_eq_bot M₂ᵀ hbot₂ d₂) c hker hnr
+      have hdistZ : ∀ c ∈ LinearMap.ker (hgpD2T M₁ M₂), c ∉ LinearMap.range (hgpD1T M₁ M₂) →
+          min d₁ d₂ ≤ hgpWeight c := fun c hker hnr => by
+        rw [min_comm]
+        exact hgp_dual_distance_lower_bound M₁ M₂ hd₂
+          (hasMinDistance_of_ker_eq_bot M₁ᵀ hbot₁ d₁) c hker hnr
+      refine ⟨hdistX, hdistZ, ?_⟩
+      intro hk1 hk2
+      have hpos :
+          0 < Module.finrank (ZMod 3)
+            (LinearMap.ker (hgpD1 M₁ M₂) ⧸
+              (LinearMap.range (hgpD2 M₁ M₂)).comap (LinearMap.ker (hgpD1 M₁ M₂)).subtype) := by
+        rw [hgp_kunneth_finrank]
+        exact Nat.add_pos_left (Nat.mul_pos hk1 hk2) _
+      obtain ⟨c, hker, hnr⟩ := exists_nontrivial_quotient_rep hpos
+      exact ⟨c, hker, hnr, hdistX c hker hnr⟩
+  · -- Part 2: General CSS single-site error-path intermediate weight localization
+    intro n₃ n₂ n₁ d T d2 d1 hcomp hd3 hdist γ hγ0 hker hnr hstep
+    have hred0 : reducedWeight d2 (γ 0) = 0 := by
+      rw [hγ0]
+      exact Nat.eq_zero_of_le_zero (by simpa [hammingWeight_zero] using reducedWeight_le d2 0 0)
+    have hredLast : d ≤ reducedWeight d2 (γ (Fin.last T)) := by
+      obtain ⟨x, hx⟩ := reducedWeight_exists d2 (γ (Fin.last T))
+      rw [hx]
+      have hker' : γ (Fin.last T) + d2 x ∈ LinearMap.ker d1 := by
+        rw [LinearMap.mem_ker, map_add, LinearMap.mem_ker.mp hker, zero_add]
+        exact congrArg (fun f => f x) hcomp
+      have hnr' : γ (Fin.last T) + d2 x ∉ LinearMap.range d2 := by
+        intro hmem
+        apply hnr
+        have hsub : (γ (Fin.last T) + d2 x) - d2 x ∈ LinearMap.range d2 :=
+          Submodule.sub_mem _ hmem ⟨x, rfl⟩
+        simpa using hsub
+      exact hdist _ hker' hnr'
+    have hredStep : ∀ t : Fin T,
+        reducedWeight d2 (γ t.succ) ≤ reducedWeight d2 (γ t.castSucc) + 1 := fun t =>
+      le_trans (reducedWeight_step_le d2 (γ t.succ) (γ t.castSucc))
+        (Nat.add_le_add_left (hstep t) _)
+    obtain ⟨t_r, ht_r⟩ := discrete_ivt_nat (fun t => reducedWeight d2 (γ t)) (d / 2)
+      (by omega) (by omega) hredStep
+    have hwt_r : d / 2 ≤ hammingWeight (γ t_r) := by
+      rw [← ht_r]
+      simpa using reducedWeight_le d2 (γ t_r) 0
+    have hwt0 : hammingWeight (γ 0) = 0 := by rw [hγ0, hammingWeight_zero]
+    have hwtLast : d ≤ hammingWeight (γ (Fin.last T)) := hdist _ hker hnr
+    have hwtStep : ∀ t : Fin T,
+        hammingWeight (γ t.succ) ≤ hammingWeight (γ t.castSucc) + 1 := fun t => by
+      have hEq : γ t.succ = γ t.castSucc + (γ t.succ - γ t.castSucc) := by abel
+      calc
+        hammingWeight (γ t.succ)
+            = hammingWeight (γ t.castSucc + (γ t.succ - γ t.castSucc)) := congrArg hammingWeight hEq
+        _ ≤ hammingWeight (γ t.castSucc) + hammingWeight (γ t.succ - γ t.castSucc) :=
+              hammingWeight_add_le _ _
+        _ ≤ hammingWeight (γ t.castSucc) + 1 := Nat.add_le_add_left (hstep t) _
+    obtain ⟨t_w, ht_w⟩ := discrete_ivt_nat (fun t => hammingWeight (γ t)) (d / 2)
+      (by omega) (by omega) hwtStep
+    exact ⟨⟨t_r, ht_r, by omega, by omega, hwt_r⟩, ⟨t_w, ht_w, by omega, by omega⟩⟩
+  · -- Part 3: 4D `ZMod 3` homological product toric code `T^4_L` (`L ≥ 3`)
+    intro L _ hL3
+    have hsheet_nr : toric4D_sheet L 0 ∉ LinearMap.range (toric4D_d3 L) := by
+      rintro ⟨b, hb⟩
+      have hsl := toric4D_slice_d3 (L := L) 0 b 0 0
+      rw [hb, toric4D_slice_sheet] at hsl
+      simp at hsl
+    refine ⟨toric4D_d2_comp_d3 L, toric4D_homology_finrank L,
+      fun z hz hnr => (toric4D_distance_lower_bound hz hnr).2,
+      ⟨toric4D_sheet_in_ker L 0, hsheet_nr, toric4D_sheet_wt 0⟩, ?_⟩
+    intro T γ hγ0 hker hnr hstep
+    obtain ⟨⟨p, _, hp_wt⟩, _⟩ := toric4D_distance_lower_bound hker hnr
+    have hw0 : toric4D_sliceWt p (γ 0) = 0 := by
+      rw [hγ0]
+      unfold toric4D_sliceWt
+      have hempty : (Finset.univ.filter fun uv : ZMod L × ZMod L =>
+          toric4D_slice p (0 : Fin 6 → Toric4Vertex L → ZMod 3) uv.1 uv.2 ≠ 0) = ∅ := by
+        ext ⟨u, v⟩
+        fin_cases p <;> simp [toric4D_slice]
+      rw [hempty, Finset.card_empty]
+    have hwStep : ∀ t : Fin T,
+        toric4D_sliceWt p (γ t.succ) ≤ toric4D_sliceWt p (γ t.castSucc) + 1 :=
+      fun t => toric4D_sliceWt_step_le p (γ t.succ) (γ t.castSucc) (hstep t)
+    obtain ⟨t_mid, ht_mid⟩ := discrete_ivt_nat (fun t => toric4D_sliceWt p (γ t)) (L ^ 2 / 2)
+      (by omega) (by rw [hp_wt]; omega) hwStep
+    have hiso := torus2D_isoperimetric (toric4D_slice p (γ t_mid))
+    have hbd_syn := toric4D_slice_boundary_le_syndrome p (γ t_mid)
+    have hL2_ge : 9 ≤ L ^ 2 := by nlinarith
+    have hmin_ge : 4 * L ^ 2 ≤
+        min (4 * L ^ 2) (16 * min (toric4D_sliceWt p (γ t_mid)) (L ^ 2 - toric4D_sliceWt p (γ t_mid))) := by
+      rw [le_min_iff]
+      refine ⟨le_rfl, ?_⟩
+      rw [ht_mid]
+      have hmin_w : L ^ 2 / 2 ≤ min (L ^ 2 / 2) (L ^ 2 - L ^ 2 / 2) := by
+        rw [le_min_iff]; omega
+      have h16 : 4 * L ^ 2 ≤ 16 * (L ^ 2 / 2) := by omega
+      exact le_trans h16 (Nat.mul_le_mul_left 16 hmin_w)
+    have hB_sq : 4 * L ^ 2 ≤ (toric4D_wt1 (toric4D_d2 L (γ t_mid))) ^ 2 := by
+      have h1 : 4 * L ^ 2 ≤
+          ((Finset.univ.filter fun uv : ZMod L × ZMod L =>
+              toric4D_slice p (γ t_mid) uv.1 uv.2 ≠ toric4D_slice p (γ t_mid) (uv.1 - 1) uv.2).card +
+            (Finset.univ.filter fun uv : ZMod L × ZMod L =>
+              toric4D_slice p (γ t_mid) uv.1 uv.2 ≠ toric4D_slice p (γ t_mid) uv.1 (uv.2 - 1)).card) ^ 2 :=
+        le_trans hmin_ge hiso
+      exact le_trans h1 (Nat.pow_le_pow_left hbd_syn 2)
+    have hB_lin : 2 * L ≤ toric4D_wt1 (toric4D_d2 L (γ t_mid)) := by
+      have h2 : (2 * L) ^ 2 ≤ (toric4D_wt1 (toric4D_d2 L (γ t_mid))) ^ 2 := by
+        calc (2 * L) ^ 2 = 4 * L ^ 2 := by ring
+          _ ≤ (toric4D_wt1 (toric4D_d2 L (γ t_mid))) ^ 2 := hB_sq
+      by_contra hlt
+      push Not at hlt
+      have hlt2 : (toric4D_wt1 (toric4D_d2 L (γ t_mid))) ^ 2 < (2 * L) ^ 2 :=
+        Nat.pow_lt_pow_left hlt (by norm_num)
+      omega
+    refine ⟨p, t_mid, ht_mid, by omega, by omega,
+      ht_mid ▸ toric4D_sliceWt_le_reducedWt p (γ t_mid),
+      toric4D_reducedWt_le_wt2 L (γ t_mid), hB_lin, hB_sq⟩
 
 end InfiniteVolumeLiebRobinsonADHHAndHomologicalCodes
 end Work
