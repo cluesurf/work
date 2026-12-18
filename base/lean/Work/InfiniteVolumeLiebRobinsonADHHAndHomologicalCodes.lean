@@ -258,9 +258,7 @@ private theorem heisenbergEvol_comm_left (H X : 𝓐) (u : ℝ) :
     commute_exp_of_commute ((Commute.refl H).smul_right (-u))
   dsimp [heisenbergEvol, BanachOperatorLieTrotterAndLiebRobinson.comm]
   simp only [mul_sub, sub_mul, mul_assoc]
-  rw [← mul_assoc (NormedSpace.exp (u • H)) H, ← h1.eq, mul_assoc H (NormedSpace.exp (u • H))]
-  rw [mul_assoc (NormedSpace.exp (u • H)) X (H * NormedSpace.exp ((-u) • H)),
-    h2.eq, ← mul_assoc (NormedSpace.exp (u • H)) X, ← mul_assoc]
+  rw [← mul_assoc (NormedSpace.exp (u • H)) H, ← h1.eq, mul_assoc H (NormedSpace.exp (u • H)), h2.eq]
 
 /-- Exact Duhamel interpolation identity comparing Heisenberg evolutions under `H₂` and `H₁`:
 `heisenbergEvol H₂ t A - heisenbergEvol H₁ t A =
@@ -300,7 +298,7 @@ private theorem heisenbergEvol_sub_eq_duhamel (H₁ H₂ A : 𝓐) (t : ℝ) :
     rw [hfn] at hmul
     convert hmul using 1
     dsimp [g, heisenbergEvol, BanachOperatorLieTrotterAndLiebRobinson.comm]
-    simp only [sub_mul, mul_sub, neg_mul, mul_neg, mul_assoc]
+    simp only [add_mul, sub_mul, mul_sub, neg_mul, mul_assoc]
     abel
   have hce := exp_continuous_local (𝓐 := 𝓐)
   have hg_cont : Continuous g := by
@@ -695,7 +693,7 @@ theorem thm_infinite_volume_lieb_robinson_cauchy_thermodynamic_limit
     have hHdiff : Hm - Hn = ∑ e ∈ E_seq m \ E_seq n, h e := by
       dsimp [Hm, Hn]
       have hsplit := Finset.sum_sdiff hsub_E (f := h)
-      exact eq_sub_of_add_eq hsplit
+      exact (eq_sub_of_add_eq hsplit).symm
     -- Isolate the connected component `CX` of `X` inside `E_seq n`.
     let CX : Finset E_all := edgeBall supp (E_seq n) X (E_seq n).card
     have hCX_sub : CX ⊆ E_seq n := edgeBall_subset supp (E_seq n) X (E_seq n).card
@@ -802,7 +800,7 @@ theorem thm_infinite_volume_lieb_robinson_cauchy_thermodynamic_limit
         intro e he
         have hne := hhit_nonempty e he
         dsimp [shell]
-        rw [dif_pos hne]
+        rw [dite_eq_left hne]
         exact (Finset.mem_filter.mp ((hitSet e).min'_mem hne)).1
       have hterm_le : ∀ k ∈ Finset.range ((E_seq n).card + 1),
           ∀ e ∈ Active.filter (fun x => shell x = k),
@@ -818,7 +816,7 @@ theorem thm_infinite_volume_lieb_robinson_cauchy_thermodynamic_limit
         have hne := hhit_nonempty e heAct
         have hsh_eq : (hitSet e).min' hne = k := by
           dsimp [shell] at hsh
-          rwa [dif_pos hne] at hsh
+          rwa [dite_eq_left hne] at hsh
         have hk_mem : k ∈ hitSet e := by
           rw [← hsh_eq]
           exact (hitSet e).min'_mem hne
@@ -879,12 +877,28 @@ theorem thm_infinite_volume_lieb_robinson_cauchy_thermodynamic_limit
           _ ≤ 2 * ‖A‖ * J * (X.card : ℝ) *
                   (Real.exp (2 * J * (Δ : ℝ) * Real.exp ν * |s|) - 1) *
                   Real.exp (-ν * ((k + 1 : ℕ) : ℝ)) := by
-                have hhe : ‖h e‖ ≤ J := hnorm e
-                gcongr
+                have h1 : 2 * ‖A‖ * ‖h e‖ ≤ 2 * ‖A‖ * J :=
+                  mul_le_mul_of_nonneg_left (hnorm e) (by positivity)
+                have h2 : 2 * ‖A‖ * ‖h e‖ * (X.card : ℝ) ≤ 2 * ‖A‖ * J * (X.card : ℝ) :=
+                  mul_le_mul_of_nonneg_right h1 (Nat.cast_nonneg _)
+                have h3 : 2 * ‖A‖ * ‖h e‖ * (X.card : ℝ) *
+                      (Real.exp (2 * J * (Δ : ℝ) * Real.exp ν * |s|) - 1) ≤
+                    2 * ‖A‖ * J * (X.card : ℝ) *
+                      (Real.exp (2 * J * (Δ : ℝ) * Real.exp ν * |s|) - 1) :=
+                  mul_le_mul_of_nonneg_right h2 hnn_exp
+                exact mul_le_mul_of_nonneg_right h3 (Real.exp_nonneg _)
           _ ≤ 2 * ‖A‖ * J * (X.card : ℝ) *
                   (Real.exp (4 * J * ((Δ : ℝ) ^ 2) * Real.exp μ * T) - 1) *
                   Real.exp (-ν * ((k + 1 : ℕ) : ℝ)) := by
-                gcongr
+                have hpre : 0 ≤ 2 * ‖A‖ * J * (X.card : ℝ) :=
+                  mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) (norm_nonneg A)) hJ)
+                    (Nat.cast_nonneg _)
+                have h1 : 2 * ‖A‖ * J * (X.card : ℝ) *
+                      (Real.exp (2 * J * (Δ : ℝ) * Real.exp ν * |s|) - 1) ≤
+                    2 * ‖A‖ * J * (X.card : ℝ) *
+                      (Real.exp (4 * J * ((Δ : ℝ) ^ 2) * Real.exp μ * T) - 1) :=
+                  mul_le_mul_of_nonneg_left hexp_mono hpre
+                exact mul_le_mul_of_nonneg_right h1 (Real.exp_nonneg _)
       -- Bound cardinality of each shell fiber `S_k`.
       have hfiber_card : ∀ k ∈ Finset.range ((E_seq n).card + 1),
           (Active.filter (fun x => shell x = k)).card ≤ X.card * Δ ^ (k + 2) := by
@@ -898,7 +912,7 @@ theorem thm_infinite_volume_lieb_robinson_cauchy_thermodynamic_limit
           have hne := hhit_nonempty e heAct
           have hsh_eq : (hitSet e).min' hne = k := by
             dsimp [shell] at hsh
-            rwa [dif_pos hne] at hsh
+            rwa [dite_eq_left hne] at hsh
           have hk_mem : k ∈ hitSet e := by rw [← hsh_eq]; exact (hitSet e).min'_mem hne
           obtain ⟨_, e', he'F, hov⟩ := Finset.mem_filter.mp hk_mem
           have he_m : e ∈ E_seq m := (Finset.mem_sdiff.mp (Finset.mem_filter.mp heAct).1).1
@@ -959,7 +973,12 @@ theorem thm_infinite_volume_lieb_robinson_cauchy_thermodynamic_limit
                   (Δ : ℝ) * ((2 : ℝ)⁻¹) ^ (k + 1) := by
               have hne : (Δ : ℝ) ≠ 0 := ne_of_gt hΔ_pos
               rw [show k + 2 = (k + 1) + 1 by omega, pow_succ, mul_inv, mul_pow]
-              field_simp [hne]
+              calc
+                (Δ : ℝ) ^ (k + 1) * (Δ : ℝ) * (((2 : ℝ)⁻¹) ^ (k + 1) * ((Δ : ℝ)⁻¹) ^ (k + 1))
+                    = ((Δ : ℝ) * (Δ : ℝ)⁻¹) ^ (k + 1) * ((Δ : ℝ) * ((2 : ℝ)⁻¹) ^ (k + 1)) := by
+                        rw [mul_pow]; ring
+                _ = (Δ : ℝ) * ((2 : ℝ)⁻¹) ^ (k + 1) := by
+                        rw [mul_inv_cancel₀ hne, one_pow, one_mul]
             calc
               ∑ e ∈ Active.filter (fun x => shell x = k),
                   ‖comm (h e) (heisenbergEvol Hn s A)‖

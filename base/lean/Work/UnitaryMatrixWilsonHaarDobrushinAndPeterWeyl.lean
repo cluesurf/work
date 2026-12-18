@@ -1873,9 +1873,8 @@ private lemma fps_scalar_coeff_summable (p : FormalMultilinearSeries ℂ ℂ ℂ
     p.summable_norm_mul_pow hr
   refine Summable.of_nonneg_of_le (fun k => by positivity) (fun k => ?_) hNormSum
   have hLe : ‖p k (fun _ => (1 : ℂ))‖ ≤ ‖p k‖ := by
-    have hOp := (p k).le_opNorm (fun _ : Fin k => (1 : ℂ))
-    simp at hOp
-    exact hOp
+    simpa only [norm_one, Finset.prod_const_one, mul_one] using
+      (p k).le_opNorm (fun _ : Fin k => (1 : ℂ))
   exact mul_le_mul_of_nonneg_right hLe (pow_nonneg r.2 k)
 
 private lemma polymer_ursell_expansion {Poly : Type*} [DecidableEq Poly]
@@ -1950,11 +1949,11 @@ private lemma polymer_ursell_expansion {Poly : Type*} [DecidableEq Poly]
     refine Summable.of_norm ?_
     simpa only [norm_mul, norm_pow] using hUrsellAbs ‖z‖ (norm_nonneg z) hz
   let L : ℂ → ℂ := fun ζ => ∑' k : ℕ, polymerUrsellCoeff incompat w Λ k * ζ ^ k
-  set r₀ : ℝ := (‖z‖ + 1) / 2
-  have hr₀Pos : 0 < r₀ := by linarith [norm_nonneg z]
-  have hr₀Lt1 : r₀ < 1 := by linarith
+  set r₀ : ℝ := (‖z‖ + 1) / 2 with hr₀Def
+  have hr₀Pos : 0 < r₀ := by rw [hr₀Def]; linarith [norm_nonneg z]
+  have hr₀Lt1 : r₀ < 1 := by rw [hr₀Def]; linarith
   have hzInBall : z ∈ Metric.ball (0 : ℂ) r₀ := by
-    rw [Metric.mem_ball, dist_zero_right]; linarith
+    rw [Metric.mem_ball, dist_zero_right, hr₀Def]; linarith
   have h0InBall : (0 : ℂ) ∈ Metric.ball (0 : ℂ) r₀ := Metric.mem_ball_self hr₀Pos
   have hDerivL : ∀ ζ ∈ Metric.ball (0 : ℂ) r₀, HasDerivAt L (logDeriv ζ) ζ := by
     intro ζ hζ
@@ -2401,8 +2400,7 @@ private lemma haarIntertwiner_equivariant
     rw [Matrix.mul_apply]
     simp_rw [haarIntertwiner, Matrix.of_apply, ← integral_mul_const]
     rw [← integral_finsetSum Finset.univ fun b _ => (hInt i b).mul_const ((σ h).1 b k)]
-    congr 1; ext g
-    exact (Matrix.mul_apply _ _ _ _).symm
+    congr 1
   rw [hLHS, hRHS]
   have hShift := integral_mul_left_eq_self (μ := μ)
     (fun g : G => ((ρ (h * g)).1 * M * ((σ g).1)ᴴ) i k) h⁻¹

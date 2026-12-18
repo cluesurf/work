@@ -128,7 +128,7 @@ def minkDot3 (u v : Fin 3 → ℝ) : ℝ :=
 
 /-- `3 × 3` matrix whose rows are three vectors `u, v, w : Fin 3 → ℝ`. -/
 def rowMat3 (u v w : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
-  ![u, v, w]
+  Matrix.of ![u, v, w]
 
 /-- Geodesic edge length `arccos ⟨u, v⟩` between unit vectors on `S²`. -/
 def sphEdgeLen (u v : Fin 3 → ℝ) : ℝ :=
@@ -771,7 +771,8 @@ private lemma hyp_triangle_laws_and_area_pos {u v w : Fin 3 → ℝ}
         linarith [hβp.2.2.2, hγp.2.2.1, hαp.2.2.1]
       have hnn := Real.cos_nonneg_of_mem_Icc ⟨h2, h2_hi⟩
       linarith
-    linarith [hγp.2.2.2]
+    have hγlt : γ < Real.pi := hγp.2.2.2
+    linarith [hγlt]
   linarith
 
 /-! ### Part B: 3D Spherical and Hyperbolic Gram-Matrix Schläfli Exactness -/
@@ -935,19 +936,21 @@ private lemma matrix_inv_hasDerivAt_exact {A : ℝ → Matrix (Fin 4) (Fin 4) �
     have hRHS : HasDerivAt (fun t => ∑ k : Fin 4, A t i k * (A t)⁻¹ k j) 0 t₀ :=
       (hasDerivAt_const t₀ ((1 : Matrix (Fin 4) (Fin 4) ℝ) i j)).congr_of_eventuallyEq (hProdEq i j)
     exact hLHS.unique hRHS
-  have hMatEq : A' * (A t₀)⁻¹ + A t₀ * D = 0 := by
+  have hMatEq : A' * (A t₀)⁻¹ + A t₀ * Matrix.of D = 0 := by
     ext i j
     have h := hDerivZero i j
     simpa [Matrix.add_apply, Matrix.mul_apply, Finset.sum_add_distrib] using h
-  have hDval : D = -((A t₀)⁻¹ * A' * (A t₀)⁻¹) := by
+  have hDval : Matrix.of D = -((A t₀)⁻¹ * A' * (A t₀)⁻¹) := by
     have hL : (A t₀)⁻¹ * A t₀ = 1 := Matrix.nonsing_inv_mul (A t₀) (isUnit_iff_ne_zero.mpr hdet)
-    have h1 : A t₀ * D = -(A' * (A t₀)⁻¹) := eq_neg_of_add_eq_zero_right hMatEq
+    have h1 : A t₀ * Matrix.of D = -(A' * (A t₀)⁻¹) := eq_neg_of_add_eq_zero_right hMatEq
     calc
-      D = ((A t₀)⁻¹ * A t₀) * D := by rw [hL, Matrix.one_mul]
-      _ = (A t₀)⁻¹ * (A t₀ * D) := by rw [Matrix.mul_assoc]
+      Matrix.of D = ((A t₀)⁻¹ * A t₀) * Matrix.of D := by rw [hL, Matrix.one_mul]
+      _ = (A t₀)⁻¹ * (A t₀ * Matrix.of D) := by rw [Matrix.mul_assoc]
       _ = (A t₀)⁻¹ * (-(A' * (A t₀)⁻¹)) := by rw [h1]
       _ = -((A t₀)⁻¹ * A' * (A t₀)⁻¹) := by simp [Matrix.mul_neg, Matrix.mul_assoc]
-  rw [← hDval]
+  have hDrs : D r s = -((A t₀)⁻¹ * A' * (A t₀)⁻¹) r s := by
+    simpa using congrFun (congrFun hDval r) s
+  rw [← hDrs]
   exact hD r s
 
 private lemma gramMat4_inv_deriv_sum {γ : ℝ → Edge4 → ℝ} {γ' : Edge4 → ℝ} {t₀ : ℝ}
@@ -1043,7 +1046,6 @@ private lemma nonEucEdgeLen_hasDerivAt {κ : ℝ} (hκ : κ = 1 ∨ κ = -1)
         (H k k * H l l * Real.sqrt (H k k * H l l)) := by
     have hsq : Real.sqrt (H k k * H l l) ^ 2 = H k k * H l l := Real.sq_sqrt hPpos.le
     have hneS : Real.sqrt (H k k * H l l) ≠ 0 := ne_of_gt hSqrtPos
-    have hneP : H k k * H l l ≠ 0 := ne_of_gt hPpos
     have hNum :
         2 * (H k k * H l l) * dkl - H k l * (dkk * H l l + H k k * dll) =
         -(2 * ∑ e₂ : Edge4, Real.sin (θ e₂) * γ' e₂ * gramCofactorBracket H k l e₂.1.1 e₂.1.2) := by
@@ -1071,17 +1073,20 @@ private lemma nonEucEdgeLen_hasDerivAt {κ : ℝ} (hκ : κ = 1 ∨ κ = -1)
       unfold gramCofactorBracket
       rw [hHsym e₂.1.2 k, hHsym e₂.1.1 k, hHsym e₂.1.2 l, hHsym e₂.1.1 l]
       ring
+    have hHkk_ne : H k k ≠ 0 := by intro h0; rw [h0, mul_zero] at hHk_pos; exact lt_irrefl 0 hHk_pos
+    have hHll_ne : H l l ≠ 0 := by intro h0; rw [h0, mul_zero] at hHl_pos; exact lt_irrefl 0 hHl_pos
     have hLHS :
         (dkl * Real.sqrt (H k k * H l l) -
             H k l * ((dkk * H l l + H k k * dll) / (2 * Real.sqrt (H k k * H l l)))) /
           (Real.sqrt (H k k * H l l)) ^ 2 =
         (2 * (H k k * H l l) * dkl - H k l * (dkk * H l l + H k k * dll)) /
           (2 * (H k k * H l l) * Real.sqrt (H k k * H l l)) := by
-      field_simp [hneS, hneP]
+      rw [hsq]
+      field_simp [hneS, hHkk_ne, hHll_ne]
       rw [hsq]
       ring
     rw [hLHS, hNum]
-    field_simp [hneS, hneP]
+    field_simp [hneS, hHkk_ne, hHll_ne]
   have hUderiv' : HasDerivAt
       (fun t => (gramMat4 (γ t))⁻¹ k l / Real.sqrt ((gramMat4 (γ t))⁻¹ k k * (gramMat4 (γ t))⁻¹ l l))
       (-(∑ e₂ : Edge4, Real.sin (θ e₂) * γ' e₂ * gramCofactorBracket H k l e₂.1.1 e₂.1.2) /
