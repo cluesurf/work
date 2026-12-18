@@ -2052,9 +2052,13 @@ private lemma kadison_schwarz_sos {m n : Type*} [Fintype m] [Fintype n] [Decidab
       (∑ a : Fin k, (K a)ᴴ * Zᴴ * K a) * krausAdjoint K Z -
       (krausAdjoint K Z)ᴴ * (∑ a : Fin k, (K a)ᴴ * Z * K a) +
       (krausAdjoint K Z)ᴴ * (∑ a : Fin k, (K a)ᴴ * K a) * krausAdjoint K Z := by
+    have h4 : (krausAdjoint K Z)ᴴ * (∑ a : Fin k, (K a)ᴴ * K a) * krausAdjoint K Z =
+        ∑ a : Fin k, (krausAdjoint K Z)ᴴ * ((K a)ᴴ * (K a * krausAdjoint K Z)) := by
+      rw [Finset.mul_sum, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun a _ => by simp only [Matrix.mul_assoc]
+    rw [h4]
     simp_rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_mul, Matrix.sub_mul, Matrix.mul_sub,
-      Finset.sum_sub_distrib, Finset.sum_mul, Finset.mul_sum,
-      Matrix.mul_assoc]
+      Finset.sum_sub_distrib, Finset.sum_mul, Finset.mul_sum, Matrix.mul_assoc]
     abel
   have hAdjH : (krausAdjoint K Z)ᴴ = ∑ a : Fin k, (K a)ᴴ * Zᴴ * K a := by
     simp only [krausAdjoint, Matrix.conjTranspose_sum, Matrix.conjTranspose_mul,
@@ -2246,7 +2250,7 @@ private lemma trace_unitary_conj_inner {n : Type*} [Fintype n] [DecidableEq n]
       ((W : Matrix n n ℂ) * B * (U : Matrix n n ℂ)ᴴ)).trace = (Aᴴ * B).trace := by
   simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
   calc
-    ((U : Matrix n n ℂ) * Aᴴ * (W : Matrix n n ℂ)ᴴ * ((W : Matrix n n ℂ) * B * (U : Matrix n n ℂ)ᴴ)).trace
+    ((U : Matrix n n ℂ) * (Aᴴ * (W : Matrix n n ℂ)ᴴ) * ((W : Matrix n n ℂ) * B * (U : Matrix n n ℂ)ᴴ)).trace
       = ((U : Matrix n n ℂ) * (Aᴴ * ((W : Matrix n n ℂ)ᴴ * (W : Matrix n n ℂ)) * B) * (U : Matrix n n ℂ)ᴴ).trace := by
           simp only [Matrix.mul_assoc]
     _ = ((U : Matrix n n ℂ) * (Aᴴ * B) * (U : Matrix n n ℂ)ᴴ).trace := by
@@ -2334,13 +2338,7 @@ private lemma hsInner_relModFunc_w {n : Type*} [Fintype n] [DecidableEq n]
       _ = (Complex.normSq ((Uᴴ * W) i j) : ℂ) * (lam i : ℂ) * (f (mu j / lam i) : ℂ) := by
             rw [hNormSq, hStarSq]
       _ = _ := by push_cast; ring
-  have hComm : star (Real.sqrt (lam i) : ℂ) * (Uᴴ * W) i j =
-      (Uᴴ * W) i j * star (Real.sqrt (lam i) : ℂ) := mul_comm _ _
-  rw [show (f (mu j / lam i) : ℂ) * (star (Real.sqrt (lam i) : ℂ) * (Uᴴ * W) i j) *
-      (star ((Uᴴ * W) i j) * (Real.sqrt (lam i) : ℂ)) =
-      ((Complex.normSq ((Uᴴ * W) i j) * lam i * f (mu j / lam i) : ℝ) : ℂ) by
-        rw [hComm]; exact hReord]
-  rw [Complex.ofReal_re]
+  rw [hReord, Complex.ofReal_re]
 
 private lemma unitary_row_normSq_sum {n : Type*} [Fintype n] [DecidableEq n]
     (U W : Matrix.unitaryGroup n ℂ) (i : n) :
@@ -2455,6 +2453,7 @@ private lemma relModFunc_mul_apply {n : Type*} [Fintype n] [DecidableEq n]
     unfold relModFunc
     dsimp only
     simp only [A, B, Matrix.mul_assoc]
+    rfl
   rw [hAssoc]
   simp only [Matrix.mul_apply, Matrix.of_apply]
   simp_rw [Finset.sum_mul]
@@ -2652,7 +2651,9 @@ private lemma resolvent_contraction_ineq
           matPow Φρ hΦρ (-1 / 2) * Φρ * matPow Φρ hΦρ (-1 / 2)
             = matPow Φρ hΦρ (-1 / 2) * matPow Φρ hΦρ 1 * matPow Φρ hΦρ (-1 / 2) := by rw [matPow_one']
           _ = matPow Φρ hΦρ (-1 / 2 + 1 + -1 / 2) := by rw [← matPow_add', ← matPow_add']
-          _ = 1 := by have : (-1 / 2 : ℂ) + 1 + -1 / 2 = 0 := by ring; rw [this, matPow_zero']
+          _ = 1 := by
+            have h0 : (-1 / 2 : ℂ) + 1 + -1 / 2 = 0 := by ring
+            rw [h0, matPow_zero']
       calc
         (Φρ * (matPow Φρ hΦρ (-1 / 2) * Yᴴ * (Y * matPow Φρ hΦρ (-1 / 2)))).trace
           = ((Φρ * matPow Φρ hΦρ (-1 / 2) * (Yᴴ * Y)) * matPow Φρ hΦρ (-1 / 2)).trace := by
@@ -2732,6 +2733,7 @@ private lemma resolvent_contraction_ineq
       unfold relModFunc
       dsimp only
       congr 2; ext j i
+      simp only [Matrix.of_apply]
       have hpos : 0 < hΦσ.isHermitian.eigenvalues j / hΦρ.isHermitian.eigenvalues i + t :=
         add_pos (div_pos (hΦσ.eigenvalues_pos j) (hΦρ.eigenvalues_pos i)) ht
       rw [mul_inv_cancel₀ (ne_of_gt hpos)]
@@ -2816,7 +2818,7 @@ private lemma resolvent_contraction_ineq
   have ha_eq_c : a = c := by nlinarith
   -- Equality forces `P = Q` and both Kadison-Schwarz traces to vanish
   have hPQeq : P = Q := by
-    have h0 : (hsInner ((1 : ℝ) • P - Q) ((1 : ℝ) • P - Q)).re = 0 := by
+    have h0 : (hsInner (((1 : ℝ) : ℂ) • P - Q) (((1 : ℝ) : ℂ) • P - Q)).re = 0 := by
       rw [hsInner_sub_self_re]
       simp only [hPP, hPQ, hQQ, ha_eq_c, hEq]
       ring
@@ -2831,12 +2833,14 @@ private lemma resolvent_contraction_ineq
       have h1 : relModFunc σ ρ hσ hρ (fun x => (Real.sqrt (x + t))⁻¹ * Real.sqrt (x + t)) (V BtInv) =
           relModFunc σ ρ hσ hρ (fun _ => 1) (V BtInv) := by
         unfold relModFunc; dsimp only; congr 2; ext j i
+        simp only [Matrix.of_apply]
         have hpos : 0 < hσ.isHermitian.eigenvalues j / hρ.isHermitian.eigenvalues i + t :=
           add_pos (div_pos (hσ.eigenvalues_pos j) (hρ.eigenvalues_pos i)) ht
         rw [inv_mul_cancel₀ (ne_of_gt (Real.sqrt_pos.mpr hpos))]
       rw [h1, relModFunc_one]
     have hR : relModFunc σ ρ hσ hρ (fun x => (Real.sqrt (x + t))⁻¹ * (Real.sqrt (x + t))⁻¹) w = AtInv := by
       unfold relModFunc AtInv; dsimp only; congr 2; ext j i
+      simp only [Matrix.of_apply]
       have hpos : 0 ≤ hσ.isHermitian.eigenvalues j / hρ.isHermitian.eigenvalues i + t :=
         (add_pos (div_pos (hσ.eigenvalues_pos j) (hρ.eigenvalues_pos i)) ht).le
       rw [← mul_inv, Real.mul_self_sqrt hpos]
@@ -2845,10 +2849,12 @@ private lemma resolvent_contraction_ineq
   have hAdjZt : krausAdjoint K Zt = AtInv * matPow ρ hρ (-1 / 2) := by
     have hInv : w * matPow ρ hρ (-1 / 2) = 1 := by
       change matPow ρ hρ (1 / 2) * matPow ρ hρ (-1 / 2) = 1
-      rw [← matPow_add']; have : (1 / 2 : ℂ) + -1 / 2 = 0 := by ring; rw [this, matPow_zero']
+      rw [← matPow_add']
+      have h0 : (1 / 2 : ℂ) + -1 / 2 = 0 := by ring
+      rw [h0, matPow_zero']
     calc
       krausAdjoint K Zt = krausAdjoint K Zt * (w * matPow ρ hρ (-1 / 2)) := by rw [hInv, Matrix.mul_one]
-      _ = V BtInv * matPow ρ hρ (-1 / 2) := by simp only [V, Zt, Matrix.mul_assoc]
+      _ = V BtInv * matPow ρ hρ (-1 / 2) := by simp only [V, Zt, Φρ, Matrix.mul_assoc]
       _ = AtInv * matPow ρ hρ (-1 / 2) := by rw [hVeq]
   have hKS1 : (hsInner BtInv BtInv).re - (hsInner (V BtInv) (V BtInv)).re = 0 := by
     have hLin1 : a = (hsInner (V BtInv) (relMod σ ρ hρ (V BtInv))).re +
@@ -2923,8 +2929,10 @@ private lemma tendsto_log_ratio_atTop {a : ℝ} (ha : 0 < a) :
     have hDen : Tendsto (fun R : ℝ => R⁻¹ + 1) atTop (𝓝 (1 : ℝ)) := by
       simpa using hInv.add tendsto_const_nhds
     have hDiv : Tendsto (fun R : ℝ => (a * R⁻¹ + 1) / (R⁻¹ + 1)) atTop (𝓝 (1 : ℝ)) := by
-      have h0 := hNum.div hDen (by norm_num : (1 : ℝ) ≠ 0)
-      simpa only [div_one, Pi.div_apply] using h0
+      have h0 : Tendsto ((fun R : ℝ => a * R⁻¹ + 1) / fun R : ℝ => R⁻¹ + 1) atTop (𝓝 ((1 : ℝ) / 1)) :=
+        hNum.div hDen (by norm_num : (1 : ℝ) ≠ 0)
+      rw [div_one] at h0
+      exact h0.congr fun _ => rfl
     refine hDiv.congr' ?_
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with R hR
     have hRne : R ≠ 0 := ne_of_gt hR
@@ -3007,6 +3015,116 @@ private lemma tendsto_inv_sqrt_integral_nat {a : ℝ} (ha : 0 < a) :
   convert hMul using 2
   ring
 
+private lemma continuousOn_nonneg_of_pos {f : ℝ → ℝ}
+    (hCont : ContinuousOn f (Icc 0 1)) (hPos : ∀ t : ℝ, 0 < t → 0 ≤ f t) :
+    ∀ t : ℝ, 0 ≤ t → 0 ≤ f t := by
+  intro t ht
+  rcases lt_or_eq_of_le ht with hgt | rfl
+  · exact hPos t hgt
+  · by_contra hlt
+    push Not at hlt
+    obtain ⟨δ, hδpos, hδ⟩ := Metric.continuousOn_iff.mp hCont 0 ⟨le_rfl, by norm_num⟩ (-f 0 / 2) (by linarith)
+    let s₀ := min (δ / 2) (1 / 2)
+    have hs₀pos : 0 < s₀ := lt_min (by linarith) (by norm_num)
+    have hs₀Icc : s₀ ∈ Icc (0 : ℝ) 1 := ⟨hs₀pos.le, (min_le_right _ _).trans (by norm_num)⟩
+    have hs₀dist : dist s₀ 0 < δ := by
+      rw [Real.dist_eq, sub_zero, abs_of_pos hs₀pos]
+      exact (min_le_left _ _).trans_lt (by linarith)
+    have hclose := hδ s₀ hs₀Icc hs₀dist
+    rw [Real.dist_eq, abs_lt] at hclose
+    linarith [hPos s₀ hs₀pos]
+
+private lemma relModFunc_inv_sqrt_cont_and_tendsto
+    {n : Type*} [Fintype n] [DecidableEq n]
+    (σ ρ : Matrix n n ℂ) (hσ : σ.PosDef) (hρ : ρ.PosDef) (p q : n) :
+    let X : ℝ → Matrix n n ℂ :=
+      fun t => relModFunc σ ρ hσ hρ (fun x => (x + t)⁻¹) (matPow ρ hρ (1 / 2)) * matPow ρ hρ (-1 / 2)
+    (∀ N : ℕ, ContinuousOn (fun t : ℝ => ((Real.sqrt t)⁻¹ : ℝ) • X t p q)
+      (Icc (((N : ℝ) + 1)⁻¹) ((N : ℝ) + 1))) ∧
+    Tendsto (fun N : ℕ => ∫ t in (((N : ℝ) + 1)⁻¹)..((N : ℝ) + 1),
+        ((Real.sqrt t)⁻¹ : ℝ) • X t p q)
+      atTop (𝓝 ((Real.pi : ℂ) * (matPow σ hσ (-1 / 2) * matPow ρ hρ (1 / 2)) p q)) := by
+  intro X
+  set U : Matrix n n ℂ := (hρ.isHermitian.eigenvectorUnitary : Matrix n n ℂ)
+  set W : Matrix n n ℂ := (hσ.isHermitian.eigenvectorUnitary : Matrix n n ℂ)
+  set lam := hρ.isHermitian.eigenvalues
+  set mu := hσ.isHermitian.eigenvalues
+  set coeff : n → n → ℂ := fun j i =>
+    W p j * ((Wᴴ * matPow ρ hρ (1 / 2) * U) j i * (Uᴴ * matPow ρ hρ (-1 / 2)) i q)
+  have hEntry : ∀ t : ℝ, X t p q =
+      ∑ j : n, ∑ i : n, (((mu j / lam i + t)⁻¹ : ℝ) : ℂ) * coeff j i := fun t =>
+    relModFunc_mul_apply σ ρ hσ hρ (fun x => (x + t)⁻¹) (matPow ρ hρ (1 / 2)) (matPow ρ hρ (-1 / 2)) p q
+  constructor
+  · intro N
+    have hε : (0 : ℝ) < ((N : ℝ) + 1)⁻¹ := inv_pos.mpr (by positivity)
+    have hEq : (fun t : ℝ => ((Real.sqrt t)⁻¹ : ℝ) • X t p q) =
+        fun t => ((Real.sqrt t)⁻¹ : ℝ) • ∑ j : n, ∑ i : n,
+          (((mu j / lam i + t)⁻¹ : ℝ) : ℂ) * coeff j i :=
+      funext fun t => by rw [hEntry t]
+    rw [hEq]
+    refine ContinuousOn.smul
+      ((Real.continuous_sqrt.continuousOn).inv₀ fun t ht =>
+        ne_of_gt (Real.sqrt_pos.mpr (lt_of_lt_of_le hε ht.1)))
+      (continuousOn_finsetSum _ fun j _ => continuousOn_finsetSum _ fun i _ =>
+        (Complex.continuous_ofReal.comp_continuousOn
+          ((continuousOn_const.add continuousOn_id).inv₀ fun t ht => by
+            dsimp only [Pi.add_apply, id_eq]
+            exact ne_of_gt (add_pos (div_pos (hσ.eigenvalues_pos j) (hρ.eigenvalues_pos i))
+              (lt_of_lt_of_le hε ht.1)))).mul continuousOn_const)
+  · have hMentry : (matPow σ hσ (-1 / 2) * matPow ρ hρ (1 / 2)) p q =
+        ∑ j : n, ∑ i : n, (((Real.sqrt (mu j / lam i))⁻¹ : ℝ) : ℂ) * coeff j i := by
+      rw [← relModFunc_inv_sqrt_mul σ ρ hσ hρ]
+      exact relModFunc_mul_apply σ ρ hσ hρ (fun x => (Real.sqrt x)⁻¹)
+        (matPow ρ hρ (1 / 2)) (matPow ρ hρ (-1 / 2)) p q
+    rw [hMentry, Finset.mul_sum]
+    have hEqInt : ∀ N : ℕ,
+        (∫ t in (((N : ℝ) + 1)⁻¹)..((N : ℝ) + 1), ((Real.sqrt t)⁻¹ : ℝ) • X t p q) =
+        ∑ j : n, ∑ i : n,
+          ((2 * (Real.sqrt (mu j / lam i))⁻¹ *
+              (Real.arctan (Real.sqrt (((N : ℝ) + 1) / (mu j / lam i))) -
+                Real.arctan (Real.sqrt ((((N : ℝ) + 1)⁻¹) / (mu j / lam i)))) : ℝ) : ℂ) *
+            coeff j i := by
+      intro N
+      have hNpos : (0 : ℝ) < (N : ℝ) + 1 := by positivity
+      have hε : (0 : ℝ) < ((N : ℝ) + 1)⁻¹ := inv_pos.mpr hNpos
+      have hεR : ((N : ℝ) + 1)⁻¹ ≤ (N : ℝ) + 1 := by
+        have hge1 : (1 : ℝ) ≤ (N : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) N]
+        exact (inv_le_one_of_one_le₀ hge1).trans hge1
+      have hfn : (fun t : ℝ => ((Real.sqrt t)⁻¹ : ℝ) • X t p q) =
+          fun t => ∑ j : n, ∑ i : n,
+            (((Real.sqrt t)⁻¹ * (mu j / lam i + t)⁻¹ : ℝ) : ℂ) * coeff j i := by
+        funext t
+        rw [hEntry t, Complex.real_smul, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun j _ => ?_
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun i _ => by push_cast; ring
+      have hIntTerm : ∀ j i : n, IntervalIntegrable
+          (fun t : ℝ => (((Real.sqrt t)⁻¹ * (mu j / lam i + t)⁻¹ : ℝ) : ℂ) * coeff j i)
+          volume (((N : ℝ) + 1)⁻¹) ((N : ℝ) + 1) := fun j i =>
+        ((Complex.continuous_ofReal.comp_continuousOn
+          (((Real.continuous_sqrt.continuousOn).inv₀ fun t ht =>
+              ne_of_gt (Real.sqrt_pos.mpr (lt_of_lt_of_le hε ht.1))).mul
+            ((continuousOn_const.add continuousOn_id).inv₀ fun t ht => by
+              dsimp only [Pi.add_apply, id_eq]
+              exact ne_of_gt (add_pos (div_pos (hσ.eigenvalues_pos j) (hρ.eigenvalues_pos i))
+                (lt_of_lt_of_le hε ht.1))))).mul continuousOn_const).intervalIntegrable_of_Icc hεR
+      rw [hfn, intervalIntegral.integral_finsetSum fun j _ =>
+        IntervalIntegrable.sum _ fun i _ => hIntTerm j i]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [intervalIntegral.integral_finsetSum fun i _ => hIntTerm j i]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [intervalIntegral.integral_mul_const, intervalIntegral.integral_ofReal,
+        scalar_inv_sqrt_integral (div_pos (hσ.eigenvalues_pos j) (hρ.eigenvalues_pos i)) hε hεR]
+    simp_rw [hEqInt]
+    refine tendsto_finsetSum _ fun j _ => ?_
+    rw [Finset.mul_sum]
+    refine tendsto_finsetSum _ fun i _ => ?_
+    have hT := (Complex.continuous_ofReal.continuousAt.tendsto.comp
+      (tendsto_inv_sqrt_integral_nat (div_pos (hσ.eigenvalues_pos j) (hρ.eigenvalues_pos i)))).mul_const
+        (coeff j i)
+    convert hT using 2
+    push_cast; ring
+
 private lemma data_processing_ineq_only
     {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n] {k : ℕ}
     (K : Fin k → Matrix m n ℂ) (hTP : ∑ a : Fin k, (K a)ᴴ * K a = 1)
@@ -3048,6 +3166,23 @@ private lemma data_processing_ineq_only
     rw [Matrix.trace_mul_cycle, conj_mul_unitary hΦρ.isHermitian.eigenvectorUnitary,
       Matrix.one_mul, Matrix.trace_diagonal]
     simp [lam']
+  let g1 : ℝ → ℝ := fun t => ∑ i : n, ∑ j : n, Complex.normSq ((Uᴴ * W) i j) * lam i * (mu j / lam i + t)⁻¹
+  let g2 : ℝ → ℝ := fun t => ∑ i : m, ∑ j : m, Complex.normSq ((U'ᴴ * W') i j) * lam' i * (mu' j / lam' i + t)⁻¹
+  have hg1C : ∀ R : ℝ, 0 ≤ R → ContinuousOn g1 (Icc 0 R) := fun R _ =>
+    continuousOn_finsetSum _ fun i _ => continuousOn_finsetSum _ fun j _ =>
+      continuousOn_const.mul ((continuousOn_const.add continuousOn_id).inv₀ fun t ht => by
+        dsimp only [Pi.add_apply, id_eq]
+        exact ne_of_gt (add_pos_of_pos_of_nonneg (div_pos (hσ.eigenvalues_pos j) (hρ.eigenvalues_pos i)) ht.1))
+  have hg2C : ∀ R : ℝ, 0 ≤ R → ContinuousOn g2 (Icc 0 R) := fun R _ =>
+    continuousOn_finsetSum _ fun i _ => continuousOn_finsetSum _ fun j _ =>
+      continuousOn_const.mul ((continuousOn_const.add continuousOn_id).inv₀ fun t ht => by
+        dsimp only [Pi.add_apply, id_eq]
+        exact ne_of_gt (add_pos_of_pos_of_nonneg (div_pos (hΦσ.eigenvalues_pos j) (hΦρ.eigenvalues_pos i)) ht.1))
+  have hDiffNonneg0 : ∀ t : ℝ, 0 ≤ t → 0 ≤ g1 t - g2 t :=
+    continuousOn_nonneg_of_pos ((hg1C 1 (by norm_num)).sub (hg2C 1 (by norm_num))) fun t ht => by
+      have hIneq := (resolvent_contraction_ineq K hTP hρ hσ hΦρ hΦσ ht).1
+      rw [hsInner_relModFunc_w σ ρ hσ hρ, hsInner_relModFunc_w Φσ Φρ hΦσ hΦρ] at hIneq
+      exact sub_nonneg.mpr hIneq
   let DIn : ℝ → ℝ := fun R =>
     ∑ i : n, ∑ j : n, Complex.normSq ((Uᴴ * W) i j) * lam i *
       (Real.log ((mu j / lam i + R) / (1 + R)) - Real.log (mu j / lam i))
@@ -3056,21 +3191,9 @@ private lemma data_processing_ineq_only
       (Real.log ((mu' j / lam' i + R) / (1 + R)) - Real.log (mu' j / lam' i))
   have hDiffGe : ∀ R : ℝ, 0 ≤ R → 0 ≤ DIn R - DOut R := by
     intro R hR
-    let g1 : ℝ → ℝ := fun t => ∑ i : n, ∑ j : n, Complex.normSq ((Uᴴ * W) i j) * lam i * (mu j / lam i + t)⁻¹
-    let g2 : ℝ → ℝ := fun t => ∑ i : m, ∑ j : m, Complex.normSq ((U'ᴴ * W') i j) * lam' i * (mu' j / lam' i + t)⁻¹
     have h1Cont : ContinuousOn (fun t : ℝ => (1 + t)⁻¹) (Icc 0 R) :=
       (continuousOn_const.add continuousOn_id).inv₀ fun t ht => by
         dsimp only [Pi.add_apply, id_eq]; exact ne_of_gt (by linarith [ht.1])
-    have hg1C : ContinuousOn g1 (Icc 0 R) :=
-      continuousOn_finsetSum _ fun i _ => continuousOn_finsetSum _ fun j _ =>
-        continuousOn_const.mul ((continuousOn_const.add continuousOn_id).inv₀ fun t ht => by
-          dsimp only [Pi.add_apply, id_eq]
-          exact ne_of_gt (add_pos_of_pos_of_nonneg (div_pos (hσ.eigenvalues_pos j) (hρ.eigenvalues_pos i)) ht.1))
-    have hg2C : ContinuousOn g2 (Icc 0 R) :=
-      continuousOn_finsetSum _ fun i _ => continuousOn_finsetSum _ fun j _ =>
-        continuousOn_const.mul ((continuousOn_const.add continuousOn_id).inv₀ fun t ht => by
-          dsimp only [Pi.add_apply, id_eq]
-          exact ne_of_gt (add_pos_of_pos_of_nonneg (div_pos (hΦσ.eigenvalues_pos j) (hΦρ.eigenvalues_pos i)) ht.1))
     have hEqInt : ∫ t in (0 : ℝ)..R, (g1 t - g2 t) = DIn R - DOut R := by
       have hSub : (fun t => g1 t - g2 t) =
           fun t => (g1 t - ρ.trace.re * (1 + t)⁻¹) - (g2 t - Φρ.trace.re * (1 + t)⁻¹) := by
@@ -3090,9 +3213,9 @@ private lemma data_processing_ineq_only
           refine Finset.sum_congr rfl fun i _ => ?_
           rw [← Finset.sum_sub_distrib]
           refine Finset.sum_congr rfl fun j _ => by ring
-        rw [hSplit, intervalIntegral.integral_finset_sum]
+        rw [hSplit, intervalIntegral.integral_finsetSum]
         · refine Finset.sum_congr rfl fun i _ => ?_
-          rw [intervalIntegral.integral_finset_sum]
+          rw [intervalIntegral.integral_finsetSum]
           · refine Finset.sum_congr rfl fun j _ => ?_
             rw [intervalIntegral.integral_const_mul,
               scalar_log_integral (div_pos (hσ.eigenvalues_pos j) (hρ.eigenvalues_pos i)) hR]
@@ -3123,9 +3246,9 @@ private lemma data_processing_ineq_only
           refine Finset.sum_congr rfl fun i _ => ?_
           rw [← Finset.sum_sub_distrib]
           refine Finset.sum_congr rfl fun j _ => by ring
-        rw [hSplit, intervalIntegral.integral_finset_sum]
+        rw [hSplit, intervalIntegral.integral_finsetSum]
         · refine Finset.sum_congr rfl fun i _ => ?_
-          rw [intervalIntegral.integral_finset_sum]
+          rw [intervalIntegral.integral_finsetSum]
           · refine Finset.sum_congr rfl fun j _ => ?_
             rw [intervalIntegral.integral_const_mul,
               scalar_log_integral (div_pos (hΦσ.eigenvalues_pos j) (hΦρ.eigenvalues_pos i)) hR]
@@ -3141,25 +3264,20 @@ private lemma data_processing_ineq_only
               dsimp only [Pi.add_apply, id_eq]
               exact ne_of_gt (add_pos_of_pos_of_nonneg (div_pos (hΦσ.eigenvalues_pos j) (hΦρ.eigenvalues_pos i)) ht.1)).sub
               h1Cont)).intervalIntegrable_of_Icc hR
-      rw [hSub, intervalIntegral.integral_sub
-        ((hg1C.sub (continuousOn_const.mul h1Cont)).intervalIntegrable_of_Icc hR)
-        ((hg2C.sub (continuousOn_const.mul h1Cont)).intervalIntegrable_of_Icc hR),
-        hInt1, hInt2]
+      have hI1 : IntervalIntegrable (fun t : ℝ => g1 t - ρ.trace.re * (1 + t)⁻¹) volume 0 R :=
+        ((hg1C R hR).sub (continuousOn_const.mul h1Cont)).intervalIntegrable_of_Icc hR
+      have hI2 : IntervalIntegrable (fun t : ℝ => g2 t - Φρ.trace.re * (1 + t)⁻¹) volume 0 R :=
+        ((hg2C R hR).sub (continuousOn_const.mul h1Cont)).intervalIntegrable_of_Icc hR
+      rw [hSub, intervalIntegral.integral_sub hI1 hI2, hInt1, hInt2]
     rw [← hEqInt]
-    refine intervalIntegral.integral_nonneg_of_ae_restrict ?_
-    have hAe : ∀ᵐ t ∂volume.restrict (Ioc 0 R), 0 < t :=
-      ae_restrict_of_forall_mem measurableSet_Ioc fun t ht => ht.1
-    filter_upwards [hAe] with t ht
-    have hIneq := (resolvent_contraction_ineq K hTP hρ hσ hΦρ hΦσ ht).1
-    rw [hsInner_relModFunc_w σ ρ hσ hρ, hsInner_relModFunc_w Φσ Φρ hΦσ hΦρ] at hIneq
-    exact sub_nonneg.mpr hIneq
+    exact intervalIntegral.integral_nonneg hR fun t ht => hDiffNonneg0 t ht.1
   have hL1 : Tendsto DIn atTop (𝓝 (relEntropy ρ σ)) := by
     rw [relEntropy_eq_spectral_sum hρ hσ]
-    exact tendsto_finset_sum _ fun i _ => tendsto_finset_sum _ fun j _ =>
+    exact tendsto_finsetSum _ fun i _ => tendsto_finsetSum _ fun j _ =>
       (tendsto_log_ratio_atTop (div_pos (hσ.eigenvalues_pos j) (hρ.eigenvalues_pos i))).const_mul _
   have hL2 : Tendsto DOut atTop (𝓝 (relEntropy Φρ Φσ)) := by
     rw [relEntropy_eq_spectral_sum hΦρ hΦσ]
-    exact tendsto_finset_sum _ fun i _ => tendsto_finset_sum _ fun j _ =>
+    exact tendsto_finsetSum _ fun i _ => tendsto_finsetSum _ fun j _ =>
       (tendsto_log_ratio_atTop (div_pos (hΦσ.eigenvalues_pos j) (hΦρ.eigenvalues_pos i))).const_mul _
   have hge0 : 0 ≤ relEntropy ρ σ - relEntropy Φρ Φσ :=
     ge_of_tendsto (hL1.sub hL2) (eventually_ge_atTop (0 : ℝ) |>.mono fun R hR => hDiffGe R hR)
@@ -3265,9 +3383,9 @@ private lemma data_processing_and_petz_iff
         refine Finset.sum_congr rfl fun i _ => ?_
         rw [← Finset.sum_sub_distrib]
         refine Finset.sum_congr rfl fun j _ => by ring
-      rw [hSplit, intervalIntegral.integral_finset_sum]
+      rw [hSplit, intervalIntegral.integral_finsetSum]
       · refine Finset.sum_congr rfl fun i _ => ?_
-        rw [intervalIntegral.integral_finset_sum]
+        rw [intervalIntegral.integral_finsetSum]
         · refine Finset.sum_congr rfl fun j _ => ?_
           rw [intervalIntegral.integral_const_mul,
             scalar_log_integral (div_pos (hσ.eigenvalues_pos j) (hρ.eigenvalues_pos i)) hR]
@@ -3298,9 +3416,9 @@ private lemma data_processing_and_petz_iff
         refine Finset.sum_congr rfl fun i _ => ?_
         rw [← Finset.sum_sub_distrib]
         refine Finset.sum_congr rfl fun j _ => by ring
-      rw [hSplit, intervalIntegral.integral_finset_sum]
+      rw [hSplit, intervalIntegral.integral_finsetSum]
       · refine Finset.sum_congr rfl fun i _ => ?_
-        rw [intervalIntegral.integral_finset_sum]
+        rw [intervalIntegral.integral_finsetSum]
         · refine Finset.sum_congr rfl fun j _ => ?_
           rw [intervalIntegral.integral_const_mul,
             scalar_log_integral (div_pos (hΦσ.eigenvalues_pos j) (hΦρ.eigenvalues_pos i)) hR]
@@ -3316,41 +3434,25 @@ private lemma data_processing_and_petz_iff
             dsimp only [Pi.add_apply, id_eq]
             exact ne_of_gt (add_pos_of_pos_of_nonneg (div_pos (hΦσ.eigenvalues_pos j) (hΦρ.eigenvalues_pos i)) ht.1)).sub
             h1Cont)).intervalIntegrable_of_Icc hR
-    rw [hSub, intervalIntegral.integral_sub
-      (((hgInCont R hR).sub (continuousOn_const.mul h1Cont)).intervalIntegrable_of_Icc hR)
-      (((hgOutCont R hR).sub (continuousOn_const.mul h1Cont)).intervalIntegrable_of_Icc hR),
-      hIntIn, hIntOut]
+    have hI1 : IntervalIntegrable (fun t : ℝ => gIn t - ρ.trace.re * (1 + t)⁻¹) volume 0 R :=
+      ((hgInCont R hR).sub (continuousOn_const.mul h1Cont)).intervalIntegrable_of_Icc hR
+    have hI2 : IntervalIntegrable (fun t : ℝ => gOut t - Φρ.trace.re * (1 + t)⁻¹) volume 0 R :=
+      ((hgOutCont R hR).sub (continuousOn_const.mul h1Cont)).intervalIntegrable_of_Icc hR
+    rw [hSub, intervalIntegral.integral_sub hI1 hI2, hIntIn, hIntOut]
   have hDiffNonneg : ∀ t : ℝ, 0 < t → 0 ≤ gIn t - gOut t := fun t ht =>
     sub_nonneg.mpr (resolvent_contraction_ineq K hTP hρ hσ hΦρ hΦσ ht).1
-  have hDiffNonneg0 : ∀ t : ℝ, 0 ≤ t → 0 ≤ gIn t - gOut t := by
-    intro t ht
-    rcases lt_or_eq_of_le ht with hpos | rfl
-    · exact hDiffNonneg t hpos
-    · have hCont : ContinuousOn (fun s => gIn s - gOut s) (Icc 0 1) :=
-        (hgInCont 1 (by norm_num)).sub (hgOutCont 1 (by norm_num))
-      by_contra hlt
-      push Not at hlt
-      have hEv : ∀ᶠ s in 𝓝[Icc (0 : ℝ) 1] 0, gIn s - gOut s < 0 :=
-        (hCont 0 ⟨le_rfl, by norm_num⟩).eventually (Iio_mem_nhds hlt)
-      rw [Metric.eventually_nhdsWithin_iff] at hEv
-      obtain ⟨δ, hδpos, hδ⟩ := hEv
-      let s₀ := min (δ / 2) (1 / 2)
-      have hs₀pos : 0 < s₀ := lt_min (by linarith) (by norm_num)
-      have hs₀Icc : s₀ ∈ Icc (0 : ℝ) 1 := ⟨hs₀pos.le, (min_le_right _ _).trans (by norm_num)⟩
-      have hs₀dist : dist s₀ 0 < δ := by
-        rw [Real.dist_eq, sub_zero, abs_of_pos hs₀pos]
-        exact (min_le_left _ _).trans_lt (by linarith)
-      linarith [hδ hs₀dist hs₀Icc, hDiffNonneg s₀ hs₀pos]
+  have hDiffNonneg0 : ∀ t : ℝ, 0 ≤ t → 0 ≤ gIn t - gOut t :=
+    continuousOn_nonneg_of_pos ((hgInCont 1 (by norm_num)).sub (hgOutCont 1 (by norm_num))) hDiffNonneg
   have hIntNonneg : ∀ R : ℝ, 0 ≤ R → 0 ≤ DIn R - DOut R := fun R hR => by
     rw [← hIntDiff R hR]
     exact intervalIntegral.integral_nonneg hR fun t ht => hDiffNonneg0 t ht.1
   have hLimIn : Tendsto DIn atTop (𝓝 (relEntropy ρ σ)) := by
     rw [relEntropy_eq_spectral_sum hρ hσ]
-    exact tendsto_finset_sum _ fun i _ => tendsto_finset_sum _ fun j _ =>
+    exact tendsto_finsetSum _ fun i _ => tendsto_finsetSum _ fun j _ =>
       (tendsto_log_ratio_atTop (div_pos (hσ.eigenvalues_pos j) (hρ.eigenvalues_pos i))).const_mul _
   have hLimOut : Tendsto DOut atTop (𝓝 (relEntropy Φρ Φσ)) := by
     rw [relEntropy_eq_spectral_sum hΦρ hΦσ]
-    exact tendsto_finset_sum _ fun i _ => tendsto_finset_sum _ fun j _ =>
+    exact tendsto_finsetSum _ fun i _ => tendsto_finsetSum _ fun j _ =>
       (tendsto_log_ratio_atTop (div_pos (hΦσ.eigenvalues_pos j) (hΦρ.eigenvalues_pos i))).const_mul _
   have hLimDiff : Tendsto (fun R => DIn R - DOut R) atTop (𝓝 (relEntropy ρ σ - relEntropy Φρ Φσ)) :=
     hLimIn.sub hLimOut
@@ -3380,7 +3482,7 @@ private lemma data_processing_and_petz_iff
           intervalIntegral.integral_nonneg hRR' fun t ht => hDiffNonneg0 t (hR.trans ht.1)
         linarith
       have hLe0 : DIn R - DOut R ≤ 0 :=
-        le_of_tendsto hLim0 (eventually_ge_atTop R |>.mono fun R' hRR' => hMono R' hRR')
+        ge_of_tendsto hLim0 (eventually_ge_atTop R |>.mono fun R' hRR' => hMono R' hRR')
       rw [hIntDiff R hR]
       exact le_antisymm hLe0 (hIntNonneg R hR)
     -- Continuity + nonnegativity + zero integral forces `gIn t = gOut t` for all `t > 0`
@@ -3393,10 +3495,8 @@ private lemma data_processing_and_petz_iff
       have hR : 0 ≤ R := by linarith
       have hCont : ContinuousOn (fun t => gIn t - gOut t) (Icc 0 R) :=
         (hgInCont R hR).sub (hgOutCont R hR)
-      have hEv : ∀ᶠ t in 𝓝[Icc (0 : ℝ) R] t₀, (gIn t₀ - gOut t₀) / 2 < gIn t - gOut t :=
-        (hCont t₀ ⟨ht₀.le, by simp [R]⟩).eventually (Ioi_mem_nhds (by linarith))
-      rw [Metric.eventually_nhdsWithin_iff] at hEv
-      obtain ⟨δ, hδpos, hδ⟩ := hEv
+      obtain ⟨δ, hδpos, hδ⟩ :=
+        Metric.continuousOn_iff.mp hCont t₀ ⟨ht₀.le, by simp [R]⟩ ((gIn t₀ - gOut t₀) / 2) (by linarith)
       let η := min (δ / 2) (min (t₀ / 2) (1 / 2))
       have hηpos : 0 < η := lt_min (by linarith) (lt_min (by linarith) (by norm_num))
       have hlo : 0 ≤ t₀ - η := by
@@ -3430,7 +3530,9 @@ private lemma data_processing_and_petz_iff
           have hηδ : η ≤ δ / 2 := min_le_left _ _
           constructor <;> linarith [ht.1, ht.2]
         have htIcc : t ∈ Icc (0 : ℝ) R := ⟨hlo.trans ht.1, ht.2.trans hhi⟩
-        exact (hδ hdist htIcc).le
+        have hclose := hδ t htIcc hdist
+        rw [Real.dist_eq, abs_lt] at hclose
+        linarith
       have hTot := hIntZero R hR
       have hPos2 : 0 < (2 * η) * ((gIn t₀ - gOut t₀) / 2) := mul_pos (by linarith) (by linarith)
       linarith
@@ -3470,193 +3572,39 @@ private lemma data_processing_and_petz_iff
                 (inv_pos.mpr (add_pos (div_pos (hΦσ.eigenvalues_pos j₀) (hΦρ.eigenvalues_pos i₀)) ht))⟩⟩
       -- For every `t > 0`, obtain exact intertwining for `Zt` and `Ztᴴ`
       let Xt : ℝ → Matrix n n ℂ :=
-        fun t => relModFunc σ ρ hσ hρ (fun x => (x + t)⁻¹) w * matPow ρ hρ (-1 / 2)
+        fun t => relModFunc σ ρ hσ hρ (fun x => (x + t)⁻¹) (matPow ρ hρ (1 / 2)) * matPow ρ hρ (-1 / 2)
       let Yt : ℝ → Matrix m m ℂ :=
-        fun t => relModFunc Φσ Φρ hΦσ hΦρ (fun x => (x + t)⁻¹) v * matPow Φρ hΦρ (-1 / 2)
+        fun t => relModFunc Φσ Φρ hΦσ hΦρ (fun x => (x + t)⁻¹) (matPow Φρ hΦρ (1 / 2)) * matPow Φρ hΦρ (-1 / 2)
       have hInterT : ∀ t : ℝ, 0 < t → ∀ a : Fin k,
           Yt t * K a = K a * Xt t ∧ (Yt t)ᴴ * K a = K a * (Xt t)ᴴ := by
         intro t ht a
         have hEq := (resolvent_contraction_ineq K hTP hρ hσ hΦρ hΦσ ht).2 (hgEq t ht) (hgOutPos t ht)
-        refine ⟨?_, ?_⟩
-        · simpa [Xt, Yt, hEq.1] using hEq.2.1 a
-        · simpa [Xt, Yt, hEq.1] using hEq.2.2 a
+        have h1 : Yt t * K a = K a * krausAdjoint K (Yt t) := hEq.2.1 a
+        have h2 : (Yt t)ᴴ * K a = K a * (krausAdjoint K (Yt t))ᴴ := hEq.2.2 a
+        have h3 : krausAdjoint K (Yt t) = Xt t := hEq.1
+        rw [h3] at h1 h2
+        exact ⟨h1, h2⟩
       -- Integrate `t^{-1/2}` over `[1/(N+1), N+1]` entrywise and pass to `N → ∞`!
       let M_op : Matrix n n ℂ := matPow σ hσ (-1 / 2) * matPow ρ hρ (1 / 2)
       let N_op : Matrix m m ℂ := matPow Φσ hΦσ (-1 / 2) * matPow Φρ hΦρ (1 / 2)
-      have hXentry : ∀ (p q : n) (t : ℝ), Xt t p q =
-          ∑ j : n, ∑ i : n,
-            (((mu j / lam i + t)⁻¹ : ℝ) : ℂ) *
-              (W p j * ((Wᴴ * w * U) j i * (Uᴴ * matPow ρ hρ (-1 / 2)) i q)) := fun p q t =>
-        relModFunc_mul_apply σ ρ hσ hρ (fun x => (x + t)⁻¹) w (matPow ρ hρ (-1 / 2)) p q
-      have hYentry : ∀ (p q : m) (t : ℝ), Yt t p q =
-          ∑ j : m, ∑ i : m,
-            (((mu' j / lam' i + t)⁻¹ : ℝ) : ℂ) *
-              (W' p j * ((W'ᴴ * v * U') j i * (U'ᴴ * matPow Φρ hΦρ (-1 / 2)) i q)) := fun p q t =>
-        relModFunc_mul_apply Φσ Φρ hΦσ hΦρ (fun x => (x + t)⁻¹) v (matPow Φρ hΦρ (-1 / 2)) p q
       have hContX : ∀ (p q : n) (N : ℕ),
           ContinuousOn (fun t : ℝ => ((Real.sqrt t)⁻¹ : ℝ) • Xt t p q)
-            (Icc (((N : ℝ) + 1)⁻¹) ((N : ℝ) + 1)) := by
-        intro p q N
-        have hε : (0 : ℝ) < ((N : ℝ) + 1)⁻¹ := inv_pos.mpr (by positivity)
-        have hEq : (fun t : ℝ => ((Real.sqrt t)⁻¹ : ℝ) • Xt t p q) =
-            fun t => ((Real.sqrt t)⁻¹ : ℝ) • ∑ j : n, ∑ i : n,
-              (((mu j / lam i + t)⁻¹ : ℝ) : ℂ) *
-                (W p j * ((Wᴴ * w * U) j i * (Uᴴ * matPow ρ hρ (-1 / 2)) i q)) :=
-          funext fun t => by rw [hXentry p q t]
-        rw [hEq]
-        refine ContinuousOn.smul
-          ((Real.continuous_sqrt.continuousOn).inv₀ fun t ht =>
-            ne_of_gt (Real.sqrt_pos.mpr (lt_of_lt_of_le hε ht.1)))
-          (continuousOn_finsetSum _ fun j _ => continuousOn_finsetSum _ fun i _ =>
-            (Complex.continuous_ofReal.comp_continuousOn
-              ((continuousOn_const.add continuousOn_id).inv₀ fun t ht => by
-                dsimp only [Pi.add_apply, id_eq]
-                exact ne_of_gt (add_pos (div_pos (hσ.eigenvalues_pos j) (hρ.eigenvalues_pos i))
-                  (lt_of_lt_of_le hε ht.1)))).mul continuousOn_const)
-      have hContY : ∀ (p q : m) (N : ℕ),
-          ContinuousOn (fun t : ℝ => ((Real.sqrt t)⁻¹ : ℝ) • Yt t p q)
-            (Icc (((N : ℝ) + 1)⁻¹) ((N : ℝ) + 1)) := by
-        intro p q N
-        have hε : (0 : ℝ) < ((N : ℝ) + 1)⁻¹ := inv_pos.mpr (by positivity)
-        have hEq : (fun t : ℝ => ((Real.sqrt t)⁻¹ : ℝ) • Yt t p q) =
-            fun t => ((Real.sqrt t)⁻¹ : ℝ) • ∑ j : m, ∑ i : m,
-              (((mu' j / lam' i + t)⁻¹ : ℝ) : ℂ) *
-                (W' p j * ((W'ᴴ * v * U') j i * (U'ᴴ * matPow Φρ hΦρ (-1 / 2)) i q)) :=
-          funext fun t => by rw [hYentry p q t]
-        rw [hEq]
-        refine ContinuousOn.smul
-          ((Real.continuous_sqrt.continuousOn).inv₀ fun t ht =>
-            ne_of_gt (Real.sqrt_pos.mpr (lt_of_lt_of_le hε ht.1)))
-          (continuousOn_finsetSum _ fun j _ => continuousOn_finsetSum _ fun i _ =>
-            (Complex.continuous_ofReal.comp_continuousOn
-              ((continuousOn_const.add continuousOn_id).inv₀ fun t ht => by
-                dsimp only [Pi.add_apply, id_eq]
-                exact ne_of_gt (add_pos (div_pos (hΦσ.eigenvalues_pos j) (hΦρ.eigenvalues_pos i))
-                  (lt_of_lt_of_le hε ht.1)))).mul continuousOn_const)
+            (Icc (((N : ℝ) + 1)⁻¹) ((N : ℝ) + 1)) := fun p q N =>
+        (relModFunc_inv_sqrt_cont_and_tendsto σ ρ hσ hρ p q).1 N
       have hLimX : ∀ (p q : n),
           Tendsto (fun N : ℕ => ∫ t in (((N : ℝ) + 1)⁻¹)..((N : ℝ) + 1),
               ((Real.sqrt t)⁻¹ : ℝ) • Xt t p q)
-            atTop (𝓝 ((Real.pi : ℂ) * M_op p q)) := by
-        intro p q
-        have hMentry : M_op p q =
-            ∑ j : n, ∑ i : n,
-              (((Real.sqrt (mu j / lam i))⁻¹ : ℝ) : ℂ) *
-                (W p j * ((Wᴴ * w * U) j i * (Uᴴ * matPow ρ hρ (-1 / 2)) i q)) := by
-          have hMeq := (relModFunc_inv_sqrt_mul σ ρ hσ hρ).symm
-          rw [show M_op = relModFunc σ ρ hσ hρ (fun x => (Real.sqrt x)⁻¹) w * matPow ρ hρ (-1 / 2) from hMeq]
-          exact relModFunc_mul_apply σ ρ hσ hρ (fun x => (Real.sqrt x)⁻¹) w (matPow ρ hρ (-1 / 2)) p q
-        rw [hMentry, Finset.mul_sum]
-        have hEqInt : ∀ N : ℕ,
-            (∫ t in (((N : ℝ) + 1)⁻¹)..((N : ℝ) + 1), ((Real.sqrt t)⁻¹ : ℝ) • Xt t p q) =
-            ∑ j : n, ∑ i : n,
-              ((2 * (Real.sqrt (mu j / lam i))⁻¹ *
-                  (Real.arctan (Real.sqrt (((N : ℝ) + 1) / (mu j / lam i))) -
-                    Real.arctan (Real.sqrt ((((N : ℝ) + 1)⁻¹) / (mu j / lam i)))) : ℝ) : ℂ) *
-                (W p j * ((Wᴴ * w * U) j i * (Uᴴ * matPow ρ hρ (-1 / 2)) i q)) := by
-          intro N
-          have hNpos : (0 : ℝ) < (N : ℝ) + 1 := by positivity
-          have hε : (0 : ℝ) < ((N : ℝ) + 1)⁻¹ := inv_pos.mpr hNpos
-          have hεR : ((N : ℝ) + 1)⁻¹ ≤ (N : ℝ) + 1 := by
-            have hge1 : (1 : ℝ) ≤ (N : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) N]
-            exact (inv_le_one_of_one_le₀ hge1).trans hge1
-          have hfn : (fun t : ℝ => ((Real.sqrt t)⁻¹ : ℝ) • Xt t p q) =
-              fun t => ∑ j : n, ∑ i : n,
-                (((Real.sqrt t)⁻¹ * (mu j / lam i + t)⁻¹ : ℝ) : ℂ) *
-                  (W p j * ((Wᴴ * w * U) j i * (Uᴴ * matPow ρ hρ (-1 / 2)) i q)) := by
-            funext t
-            rw [hXentry p q t, Complex.real_smul, Finset.mul_sum]
-            refine Finset.sum_congr rfl fun j _ => ?_
-            rw [Finset.mul_sum]
-            refine Finset.sum_congr rfl fun i _ => by push_cast; ring
-          have hIntTerm : ∀ j i : n, IntervalIntegrable
-              (fun t : ℝ => (((Real.sqrt t)⁻¹ * (mu j / lam i + t)⁻¹ : ℝ) : ℂ) *
-                (W p j * ((Wᴴ * w * U) j i * (Uᴴ * matPow ρ hρ (-1 / 2)) i q)))
-              volume (((N : ℝ) + 1)⁻¹) ((N : ℝ) + 1) := fun j i =>
-            ((Complex.continuous_ofReal.comp_continuousOn
-              (((Real.continuous_sqrt.continuousOn).inv₀ fun t ht =>
-                  ne_of_gt (Real.sqrt_pos.mpr (lt_of_lt_of_le hε ht.1))).mul
-                ((continuousOn_const.add continuousOn_id).inv₀ fun t ht => by
-                  dsimp only [Pi.add_apply, id_eq]
-                  exact ne_of_gt (add_pos (div_pos (hσ.eigenvalues_pos j) (hρ.eigenvalues_pos i))
-                    (lt_of_lt_of_le hε ht.1))))).mul continuousOn_const).intervalIntegrable_of_Icc hεR
-          rw [hfn, intervalIntegral.integral_finset_sum fun j _ =>
-            IntervalIntegrable.sum _ fun i _ => hIntTerm j i]
-          refine Finset.sum_congr rfl fun j _ => ?_
-          rw [intervalIntegral.integral_finset_sum fun i _ => hIntTerm j i]
-          refine Finset.sum_congr rfl fun i _ => ?_
-          rw [intervalIntegral.integral_mul_const, intervalIntegral.integral_ofReal,
-            scalar_inv_sqrt_integral (div_pos (hσ.eigenvalues_pos j) (hρ.eigenvalues_pos i)) hε hεR]
-        simp_rw [hEqInt]
-        refine tendsto_finset_sum _ fun j _ => ?_
-        rw [Finset.mul_sum]
-        refine tendsto_finset_sum _ fun i _ => ?_
-        have hT := (Complex.continuous_ofReal.continuousAt.tendsto.comp
-          (tendsto_inv_sqrt_integral_nat (div_pos (hσ.eigenvalues_pos j) (hρ.eigenvalues_pos i)))).mul_const
-            (W p j * ((Wᴴ * w * U) j i * (Uᴴ * matPow ρ hρ (-1 / 2)) i q))
-        convert hT using 2
-        push_cast; ring
+            atTop (𝓝 ((Real.pi : ℂ) * M_op p q)) := fun p q =>
+        (relModFunc_inv_sqrt_cont_and_tendsto σ ρ hσ hρ p q).2
+      have hContY : ∀ (p q : m) (N : ℕ),
+          ContinuousOn (fun t : ℝ => ((Real.sqrt t)⁻¹ : ℝ) • Yt t p q)
+            (Icc (((N : ℝ) + 1)⁻¹) ((N : ℝ) + 1)) := fun p q N =>
+        (relModFunc_inv_sqrt_cont_and_tendsto Φσ Φρ hΦσ hΦρ p q).1 N
       have hLimY : ∀ (p q : m),
           Tendsto (fun N : ℕ => ∫ t in (((N : ℝ) + 1)⁻¹)..((N : ℝ) + 1),
               ((Real.sqrt t)⁻¹ : ℝ) • Yt t p q)
-            atTop (𝓝 ((Real.pi : ℂ) * N_op p q)) := by
-        intro p q
-        have hNentry : N_op p q =
-            ∑ j : m, ∑ i : m,
-              (((Real.sqrt (mu' j / lam' i))⁻¹ : ℝ) : ℂ) *
-                (W' p j * ((W'ᴴ * v * U') j i * (U'ᴴ * matPow Φρ hΦρ (-1 / 2)) i q)) := by
-          have hNeq := (relModFunc_inv_sqrt_mul Φσ Φρ hΦσ hΦρ).symm
-          rw [show N_op = relModFunc Φσ Φρ hΦσ hΦρ (fun x => (Real.sqrt x)⁻¹) v * matPow Φρ hΦρ (-1 / 2) from hNeq]
-          exact relModFunc_mul_apply Φσ Φρ hΦσ hΦρ (fun x => (Real.sqrt x)⁻¹) v (matPow Φρ hΦρ (-1 / 2)) p q
-        rw [hNentry, Finset.mul_sum]
-        have hEqInt : ∀ N : ℕ,
-            (∫ t in (((N : ℝ) + 1)⁻¹)..((N : ℝ) + 1), ((Real.sqrt t)⁻¹ : ℝ) • Yt t p q) =
-            ∑ j : m, ∑ i : m,
-              ((2 * (Real.sqrt (mu' j / lam' i))⁻¹ *
-                  (Real.arctan (Real.sqrt (((N : ℝ) + 1) / (mu' j / lam' i))) -
-                    Real.arctan (Real.sqrt ((((N : ℝ) + 1)⁻¹) / (mu' j / lam' i)))) : ℝ) : ℂ) *
-                (W' p j * ((W'ᴴ * v * U') j i * (U'ᴴ * matPow Φρ hΦρ (-1 / 2)) i q)) := by
-          intro N
-          have hNpos : (0 : ℝ) < (N : ℝ) + 1 := by positivity
-          have hε : (0 : ℝ) < ((N : ℝ) + 1)⁻¹ := inv_pos.mpr hNpos
-          have hεR : ((N : ℝ) + 1)⁻¹ ≤ (N : ℝ) + 1 := by
-            have hge1 : (1 : ℝ) ≤ (N : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) N]
-            exact (inv_le_one_of_one_le₀ hge1).trans hge1
-          have hfn : (fun t : ℝ => ((Real.sqrt t)⁻¹ : ℝ) • Yt t p q) =
-              fun t => ∑ j : m, ∑ i : m,
-                (((Real.sqrt t)⁻¹ * (mu' j / lam' i + t)⁻¹ : ℝ) : ℂ) *
-                  (W' p j * ((W'ᴴ * v * U') j i * (U'ᴴ * matPow Φρ hΦρ (-1 / 2)) i q)) := by
-            funext t
-            rw [hYentry p q t, Complex.real_smul, Finset.mul_sum]
-            refine Finset.sum_congr rfl fun j _ => ?_
-            rw [Finset.mul_sum]
-            refine Finset.sum_congr rfl fun i _ => by push_cast; ring
-          have hIntTerm : ∀ j i : m, IntervalIntegrable
-              (fun t : ℝ => (((Real.sqrt t)⁻¹ * (mu' j / lam' i + t)⁻¹ : ℝ) : ℂ) *
-                (W' p j * ((W'ᴴ * v * U') j i * (U'ᴴ * matPow Φρ hΦρ (-1 / 2)) i q)))
-              volume (((N : ℝ) + 1)⁻¹) ((N : ℝ) + 1) := fun j i =>
-            ((Complex.continuous_ofReal.comp_continuousOn
-              (((Real.continuous_sqrt.continuousOn).inv₀ fun t ht =>
-                  ne_of_gt (Real.sqrt_pos.mpr (lt_of_lt_of_le hε ht.1))).mul
-                ((continuousOn_const.add continuousOn_id).inv₀ fun t ht => by
-                  dsimp only [Pi.add_apply, id_eq]
-                  exact ne_of_gt (add_pos (div_pos (hΦσ.eigenvalues_pos j) (hΦρ.eigenvalues_pos i))
-                    (lt_of_lt_of_le hε ht.1))))).mul continuousOn_const).intervalIntegrable_of_Icc hεR
-          rw [hfn, intervalIntegral.integral_finset_sum fun j _ =>
-            IntervalIntegrable.sum _ fun i _ => hIntTerm j i]
-          refine Finset.sum_congr rfl fun j _ => ?_
-          rw [intervalIntegral.integral_finset_sum fun i _ => hIntTerm j i]
-          refine Finset.sum_congr rfl fun i _ => ?_
-          rw [intervalIntegral.integral_mul_const, intervalIntegral.integral_ofReal,
-            scalar_inv_sqrt_integral (div_pos (hΦσ.eigenvalues_pos j) (hΦρ.eigenvalues_pos i)) hε hεR]
-        simp_rw [hEqInt]
-        refine tendsto_finset_sum _ fun j _ => ?_
-        rw [Finset.mul_sum]
-        refine tendsto_finset_sum _ fun i _ => ?_
-        have hT := (Complex.continuous_ofReal.continuousAt.tendsto.comp
-          (tendsto_inv_sqrt_integral_nat (div_pos (hΦσ.eigenvalues_pos j) (hΦρ.eigenvalues_pos i)))).mul_const
-            (W' p j * ((W'ᴴ * v * U') j i * (U'ᴴ * matPow Φρ hΦρ (-1 / 2)) i q))
-        convert hT using 2
-        push_cast; ring
+            atTop (𝓝 ((Real.pi : ℂ) * N_op p q)) := fun p q =>
+        (relModFunc_inv_sqrt_cont_and_tendsto Φσ Φρ hΦσ hΦρ p q).2
       -- Intertwining in the limit: `N_op * K a = K a * M_op` and `N_opᴴ * K a = K a * M_opᴴ`
       have hPiNe : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ne_of_gt Real.pi_pos)
       have hIntX_cont : ∀ (p q : n) (N : ℕ),
@@ -3692,8 +3640,8 @@ private lemma data_processing_and_petz_iff
             have hge1 : (1 : ℝ) ≤ (N : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) N]
             exact (inv_le_one_of_one_le₀ hge1).trans hge1
           simp_rw [← intervalIntegral.integral_mul_const, ← intervalIntegral.integral_const_mul]
-          rw [← intervalIntegral.integral_finset_sum fun q _ => (hIntY_cont r q N).mul_const _,
-              ← intervalIntegral.integral_finset_sum fun p _ => (hIntX_cont p s N).const_mul _]
+          rw [← intervalIntegral.integral_finsetSum fun q _ => (hIntY_cont r q N).mul_const _,
+              ← intervalIntegral.integral_finsetSum fun p _ => (hIntX_cont p s N).const_mul _]
           refine intervalIntegral.integral_congr fun t ht => ?_
           rw [uIcc_of_le hεR] at ht
           have htpos : 0 < t := lt_of_lt_of_le hε ht.1
@@ -3709,13 +3657,13 @@ private lemma data_processing_and_petz_iff
         have hTL : Tendsto (fun N : ℕ =>
             ∑ q : m, (∫ t in (((N : ℝ) + 1)⁻¹)..((N : ℝ) + 1), ((Real.sqrt t)⁻¹ : ℝ) • Yt t r q) * K a q s)
             atTop (𝓝 ((Real.pi : ℂ) * (N_op * K a) r s)) := by
-          have h1 := tendsto_finset_sum Finset.univ fun q _ => (hLimY r q).mul_const (K a q s)
+          have h1 := tendsto_finsetSum Finset.univ fun q _ => (hLimY r q).mul_const (K a q s)
           convert h1 using 2
           simp only [Matrix.mul_apply, Finset.mul_sum]; refine Finset.sum_congr rfl fun q _ => by ring
         have hTR : Tendsto (fun N : ℕ =>
             ∑ p : n, K a r p * (∫ t in (((N : ℝ) + 1)⁻¹)..((N : ℝ) + 1), ((Real.sqrt t)⁻¹ : ℝ) • Xt t p s))
             atTop (𝓝 ((Real.pi : ℂ) * (K a * M_op) r s)) := by
-          have h1 := tendsto_finset_sum Finset.univ fun p _ => (hLimX p s).const_mul (K a r p)
+          have h1 := tendsto_finsetSum Finset.univ fun p _ => (hLimX p s).const_mul (K a r p)
           convert h1 using 2
           simp only [Matrix.mul_apply, Finset.mul_sum]; refine Finset.sum_congr rfl fun p _ => by ring
         have hEqLim := tendsto_nhds_unique hTL (hTR.congr (fun N => (hSeqEq N).symm))
@@ -3736,8 +3684,8 @@ private lemma data_processing_and_petz_iff
             simpa [Complex.star_def] using
               (Complex.conjCLE.intervalIntegral_comp_comm (f := f) (a := ((N : ℝ) + 1)⁻¹) (b := (N : ℝ) + 1)).symm
           simp_rw [hStarInt, ← intervalIntegral.integral_mul_const, ← intervalIntegral.integral_const_mul]
-          rw [← intervalIntegral.integral_finset_sum fun q _ => (hIntY_conj q r N).mul_const _,
-              ← intervalIntegral.integral_finset_sum fun p _ => (hIntX_conj s p N).const_mul _]
+          rw [← intervalIntegral.integral_finsetSum fun q _ => (hIntY_conj q r N).mul_const _,
+              ← intervalIntegral.integral_finsetSum fun p _ => (hIntX_conj s p N).const_mul _]
           refine intervalIntegral.integral_congr fun t ht => ?_
           rw [uIcc_of_le hεR] at ht
           have htpos : 0 < t := lt_of_lt_of_le hε ht.1
@@ -3755,7 +3703,7 @@ private lemma data_processing_and_petz_iff
         have hTL : Tendsto (fun N : ℕ =>
             ∑ q : m, star (∫ t in (((N : ℝ) + 1)⁻¹)..((N : ℝ) + 1), ((Real.sqrt t)⁻¹ : ℝ) • Yt t q r) * K a q s)
             atTop (𝓝 ((Real.pi : ℂ) * (N_opᴴ * K a) r s)) := by
-          have h1 := tendsto_finset_sum Finset.univ fun q _ =>
+          have h1 := tendsto_finsetSum Finset.univ fun q _ =>
             (Complex.continuous_conj.continuousAt.tendsto.comp (hLimY q r)).mul_const (K a q s)
           convert h1 using 2
           simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Finset.mul_sum,
@@ -3764,7 +3712,7 @@ private lemma data_processing_and_petz_iff
         have hTR : Tendsto (fun N : ℕ =>
             ∑ p : n, K a r p * star (∫ t in (((N : ℝ) + 1)⁻¹)..((N : ℝ) + 1), ((Real.sqrt t)⁻¹ : ℝ) • Xt t s p))
             atTop (𝓝 ((Real.pi : ℂ) * (K a * M_opᴴ) r s)) := by
-          have h1 := tendsto_finset_sum Finset.univ fun p _ =>
+          have h1 := tendsto_finsetSum Finset.univ fun p _ =>
             (Complex.continuous_conj.continuousAt.tendsto.comp (hLimX s p)).const_mul (K a r p)
           convert h1 using 2
           simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Finset.mul_sum,

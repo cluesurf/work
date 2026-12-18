@@ -2192,7 +2192,7 @@ private theorem seriesExp_conj_linSeries (X Y : R) :
     rw [Finset.sum_eq_single 0]
     · simp only [ite_true, Nat.sub_zero, seriesExp_linSeries, hneg_pow]
       rw [smul_mul_assoc, mul_smul_comm, mul_smul_comm, mul_smul_comm,
-        smul_smul, smul_smul, ← mul_assoc]
+        smul_smul, mul_smul_comm, smul_smul, ← mul_assoc]
       congr 1; ring
     · intro i _ hne; simp [hne]
     · intro h; exact (h (Finset.mem_range.mpr (Nat.zero_lt_succ _))).elim
@@ -2554,8 +2554,8 @@ private theorem truncated_bch_heisenberg_matching {𝓐 : Type*} [Ring 𝓐] [Al
       dsimp [X]; rw [smul_pow]
     have hpowY : Y ^ q = (((2 : ℝ)⁻¹) ^ q) • (adMap H₂) ^ q := by
       dsimp [Y]; rw [smul_pow]
-    rw [hpowX, hpowY, LinearMap.smul_apply, LinearMap.smul_apply, map_smul,
-      adMap_pow_apply, adMap_pow_apply, smul_smul, smul_smul, smul_smul]
+    rw [hpowX, hpowY]
+    simp only [LinearMap.smul_apply, map_smul, adMap_pow_apply, smul_smul]
     congr 1
     rw [div_eq_mul_inv, div_eq_mul_inv, div_eq_mul_inv, mul_pow, mul_pow]
     have hT : T ^ (M - q) * T ^ q = T ^ M := by rw [← pow_add, Nat.sub_add_cancel hqM]
@@ -3186,27 +3186,27 @@ private theorem hasClusterBound_comm {V E 𝓐 : Type*} [DecidableEq V] [Decidab
                         rcases Finset.mem_union.mp he with h1 | h2
                         · exact hta ⟨e, h1, ht⟩
                         · exact htb ⟨e, h2, ht⟩
-                      simp only [hta, htb, htu, List.filter_cons, Bool.false_eq_true, ↓reduceIte] at ih₂ ⊢
+                      simp only [hta, htu, Bool.false_eq_true, ↓reduceIte] at ih₂ ⊢
                       exact ih₂
                     · have htu : touch (a.1 ∪ b.1) = true := by
                         simp only [touch, decide_eq_true_eq] at htb ⊢
                         obtain ⟨e, he, ht⟩ := htb
                         exact ⟨e, Finset.mem_union_right a.1 he, ht⟩
-                      simp only [hta, htb, htu, List.filter_cons, Bool.false_eq_true, ↓reduceIte,
+                      simp only [hta, htu, Bool.false_eq_true, ↓reduceIte,
                         List.map_cons, List.sum_cons] at ih₂ ⊢
                       linarith
                     · have htu : touch (a.1 ∪ b.1) = true := by
                         simp only [touch, decide_eq_true_eq] at hta ⊢
                         obtain ⟨e, he, ht⟩ := hta
                         exact ⟨e, Finset.mem_union_left b.1 he, ht⟩
-                      simp only [hta, htb, htu, List.filter_cons, Bool.false_eq_true, ↓reduceIte,
+                      simp only [hta, htu, Bool.false_eq_true, ↓reduceIte,
                         List.map_cons, List.sum_cons] at ih₂ ⊢
                       linarith
                     · have htu : touch (a.1 ∪ b.1) = true := by
                         simp only [touch, decide_eq_true_eq] at hta ⊢
                         obtain ⟨e, he, ht⟩ := hta
                         exact ⟨e, Finset.mem_union_left b.1 he, ht⟩
-                      simp only [hta, htb, htu, List.filter_cons, ↓reduceIte, List.map_cons,
+                      simp only [hta, htu, ↓reduceIte, List.map_cons,
                         List.sum_cons] at ih₂ ⊢
                       linarith
             have hpair' := hpair M₂
@@ -3428,7 +3428,7 @@ private theorem hasClusterBound_half_H {V E 𝓐 : Type*} [Fintype E] [Decidable
           ((L.filter fun e => decide (edgeTouch supp e e₀)).map
             fun e => ‖(2 : ℝ)⁻¹ • (if b then h₁ e else h₂ e)‖).sum := by
       have hgen : ∀ M : List E,
-          (((M.map fun e => ({e}, (2 : ℝ)⁻¹ • (if b then h₁ e else h₂ e))).filter
+          (((M.map fun e => (({e} : Finset E), (2 : ℝ)⁻¹ • (if b then h₁ e else h₂ e))).filter
               fun p => decide (∃ e ∈ p.1, edgeTouch supp e e₀)).map fun p => ‖p.2‖).sum =
             ((M.filter fun e => decide (edgeTouch supp e e₀)).map
               fun e => ‖(2 : ℝ)⁻¹ • (if b then h₁ e else h₂ e)‖).sum := by
@@ -3526,16 +3526,17 @@ private theorem hasClusterBound_bchDriveTerm {V E 𝓐 : Type*} [Fintype E] [Dec
         rw [hm] at hstep
         refine hasClusterBound_mono_Λ ?_ hstep
         refine le_of_eq ?_
-        rw [Nat.factorial_succ, Nat.cast_mul, pow_succ]
-        push_cast; ring
+        have hfac : (((k + 2)! : ℕ) : ℝ) = ((k + 2 : ℕ) : ℝ) * (((k + 1)! : ℕ) : ℝ) := by
+          rw [Nat.factorial_succ, Nat.cast_mul]
+        rw [hfac, pow_succ]
+        ring
   intro r hr
   match r with
   | 0 => omega
   | 1 =>
       have hadd := hasClusterBound_add hX hY
       refine hasClusterBound_mono_Λ ?_ hadd
-      refine le_of_eq ?_
-      simp; ring
+      refine le_of_eq (by simp)
   | k + 2 =>
       rw [bchDriveTerm]
       have hsm := hasClusterBound_smul ((((k + 1)! : ℕ) : ℝ)⁻¹) (hiter (k + 1))
@@ -4128,9 +4129,9 @@ private theorem iterClusterComm_norm_le {V E 𝓐 : Type*} [Fintype E] [Decidabl
             dsimp [f]
             have hsum_eq :
                 ∑ i ∈ Finset.univ.filter (fun i : Fin (rest ++ [t]).length => j.1 < i.1),
-                  ((rest ++ [t]).get i).1 =
+                  ((rest ++ [t])[i.1]).1 =
                 ∑ i ∈ Finset.univ.filter (fun i : Fin (rest.length + 1) => j.1 < i.1),
-                  ((rest ++ [t]).get ⟨i.1, by omega⟩).1 := by
+                  ((rest ++ [t])[i.1]'(by omega)).1 := by
               refine Finset.sum_bij (fun i _ => (⟨i.1, by omega⟩ : Fin (rest.length + 1)))
                 ?_ ?_ ?_ ?_
               · intro i hi; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢; exact hi
@@ -4149,12 +4150,11 @@ private theorem iterClusterComm_norm_le {V E 𝓐 : Type*} [Fintype E] [Decidabl
             ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty,
               iff_false]; omega
           simp only [hfilt_empty, Finset.sum_empty, Nat.add_zero]
-          simp [List.get_eq_getElem, List.getElem_append_right]
+          simp [List.getElem_append_right]
         rw [hlast]
         congr 1
         refine Finset.prod_congr rfl fun j _ => ?_
         dsimp [f]
-        simp only [Fin.val_castSucc, List.get_eq_getElem]
         have hget_j : (rest ++ [t])[j.1]'(by simp; omega) = rest[j.1] :=
           List.getElem_append_left j.isLt
         rw [hget_j]
@@ -4347,7 +4347,9 @@ private theorem heisenbergEvol_taylor_remainder {𝓐 : Type*} [NormedRing 𝓐]
             ‖iterCommPow H (n + 2) O‖
           convert hd using 1
           have hne : ((n + 2 : ℕ) : ℝ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero (n + 1)
-          rw [show n + 2 - 1 = n + 1 by omega, Nat.factorial_succ, Nat.cast_mul]
+          have hfac : (((n + 2)! : ℕ) : ℝ) = ((n + 2 : ℕ) : ℝ) * (((n + 1)! : ℕ) : ℝ) := by
+            rw [Nat.factorial_succ, Nat.cast_mul]
+          rw [show n + 2 - 1 = n + 1 by omega, hfac]
           field_simp [hne]
         have he := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ => hderiv_p s) hrhs_int
         rw [zero_pow (Nat.succ_ne_zero _), zero_div, zero_mul, sub_zero] at he
@@ -4391,9 +4393,7 @@ private theorem geom_sum_le_of_le_inv {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) :
   have hnn : 0 ≤ x ^ (n + 1) := pow_nonneg hx0 _
   linarith
 
-/-- Unified one-cycle stroboscopic accuracy `‖Φ_T(O) - Ψ_T^{(n)}(O)‖ ≤ (3/2) s₀ ‖O‖ 2^{-n}`
-for ANY local observable `O` supported on `(S, F)` with `1 ≤ S.card + F.card ≤ n`. -/
-private theorem one_cycle_local_prethermal_error
+private theorem one_cycle_piece1_bound
     {V E 𝓐 : Type*} [Fintype E] [DecidableEq V] [DecidableEq E]
     [NormedRing 𝓐] [NormedAlgebra ℝ 𝓐] [CompleteSpace 𝓐]
     (supp : E → Finset V) (h₁ h₂ : E → 𝓐)
@@ -4402,37 +4402,33 @@ private theorem one_cycle_local_prethermal_error
     (hloc : ∀ e₁ e₂ : E, Disjoint (supp e₁) (supp e₂) →
       comm (h₁ e₁) (h₁ e₂) = 0 ∧ comm (h₁ e₁) (h₂ e₂) = 0 ∧
       comm (h₂ e₁) (h₁ e₂) = 0 ∧ comm (h₂ e₁) (h₂ e₂) = 0)
-    (Δ : ℕ) (hΔ : 1 ≤ Δ) (hdeg : ∀ e : E, (overlapNeighbors supp e).card ≤ Δ)
+    (Δ : ℕ) (hdeg : ∀ e : E, (overlapNeighbors supp e).card ≤ Δ)
     (n : ℕ) (hn : 1 ≤ n) (T : ℝ) (hT : 0 ≤ T)
     (hfreq : 20 * (n : ℝ) * (Δ : ℝ) * j_loc * T ≤ 1 / 16)
     (hiso₁ : ∀ (s : ℝ) (Z : 𝓐), ‖heisenbergEvol (∑ e : E, h₁ e) s Z‖ ≤ ‖Z‖)
     (hiso₂ : ∀ (s : ℝ) (Z : 𝓐), ‖heisenbergEvol (∑ e : E, h₂ e) s Z‖ ≤ ‖Z‖)
-    (hiso_eff : ∀ (s : ℝ) (Z : 𝓐),
-      ‖heisenbergEvol (localEffectiveHamiltonian (∑ e : E, h₁ e) (∑ e : E, h₂ e) n T) s Z‖ ≤ ‖Z‖)
     (S : Finset V) (F : Finset E) (O : 𝓐)
     (hs_le : S.card + F.card ≤ n)
     (hO : ∀ e : E, Disjoint (supp e) S → (∀ e' ∈ F, Disjoint (supp e) (supp e')) →
       comm (h₁ e) O = 0 ∧ comm (h₂ e) O = 0) :
     ‖floquetCycleHeisenberg (∑ e : E, h₁ e) (∑ e : E, h₂ e) T O -
-        heisenbergEvol (localEffectiveHamiltonian (∑ e : E, h₁ e) (∑ e : E, h₂ e) n T) T O‖ ≤
-      (3 / 2 : ℝ) * ((S.card + F.card : ℕ) : ℝ) * ‖O‖ * ((2 : ℝ)⁻¹) ^ n := by
+        ∑ M ∈ Finset.range (n + 1),
+          ∑ q ∈ Finset.range (M + 1),
+            (((T / 2) ^ (M - q) / (((M - q)! : ℕ) : ℝ)) * ((T / 2) ^ q / ((q ! : ℕ) : ℝ))) •
+              iterCommPow (∑ e : E, h₁ e) (M - q) (iterCommPow (∑ e : E, h₂ e) q O)‖ ≤
+      ((S.card + F.card : ℕ) : ℝ) * ‖O‖ * ((2 : ℝ)⁻¹) ^ (n + 1) := by
   let H₁ : 𝓐 := ∑ e : E, h₁ e
   let H₂ : 𝓐 := ∑ e : E, h₂ e
-  let H_eff : 𝓐 := localEffectiveHamiltonian H₁ H₂ n T
-  let Ω : ℕ → 𝓐 := fun m => magnusLieCoeff ((2 : ℝ)⁻¹ • H₁) ((2 : ℝ)⁻¹ • H₂) m
   let s₀ : ℕ := S.card + F.card
   let x : ℝ := 20 * (n : ℝ) * (Δ : ℝ) * j_loc * T
-  have hx_nn : 0 ≤ x := by positivity
   have hx_le : x ≤ 1 / 16 := hfreq
-  -- Common degree `≤ n` Taylor polynomial `P_n`.
   let P_n : 𝓐 :=
     ∑ M ∈ Finset.range (n + 1),
       ∑ q ∈ Finset.range (M + 1),
         (((T / 2) ^ (M - q) / (((M - q)! : ℕ) : ℝ)) * ((T / 2) ^ q / ((q ! : ℕ) : ℝ))) •
           iterCommPow H₁ (M - q) (iterCommPow H₂ q O)
-  -- Piece 1: `‖Φ_T(O) - P_n‖ ≤ s₀ * ‖O‖ * (1/2)^{n+1}`.
-  have hPiece1 : ‖floquetCycleHeisenberg H₁ H₂ T O - P_n‖ ≤
-      (s₀ : ℝ) * ‖O‖ * ((2 : ℝ)⁻¹) ^ (n + 1) := by
+  change ‖floquetCycleHeisenberg H₁ H₂ T O - P_n‖ ≤ (s₀ : ℝ) * ‖O‖ * ((2 : ℝ)⁻¹) ^ (n + 1)
+  · -- Piece 1 body
     let R₂ : 𝓐 :=
       heisenbergEvol H₂ (T / 2) O -
         ∑ q ∈ Finset.range (n + 1), ((T / 2) ^ q / ((q ! : ℕ) : ℝ)) • iterCommPow H₂ q O
@@ -4663,13 +4659,38 @@ private theorem one_cycle_local_prethermal_error
             · refine Finset.sum_congr rfl fun q _ => by ring
       _ = (2 : ℝ) ^ (n + 1) / (((n + 1)! : ℕ) : ℝ) * (T / 2) ^ (n + 1) * M_pq := by rw [hsum_inv]
       _ ≤ (s₀ : ℝ) * ‖O‖ * ((2 : ℝ)⁻¹) ^ (n + 1) := hcomb
-  -- Uniform cluster-action norm bound for any tuple `ms : Fin r → ℕ` with `1 ≤ ms j ≤ n`.
-  have htuple_bound : ∀ (r : ℕ) (hr : 1 ≤ r) (ms : Fin r → ℕ),
-      (∀ j : Fin r, 1 ≤ ms j ∧ ms j ≤ n) →
-      (T ^ (∑ j : Fin r, ms j) / ((r ! : ℕ) : ℝ)) *
-        ‖(List.ofFn fun j : Fin r => Ω (ms j)).foldr comm O‖ ≤
-        (s₀ : ℝ) * ‖O‖ * (2 : ℝ) ^ r * x ^ (∑ j : Fin r, ms j) := by
-    intro r hr ms hms
+
+private theorem one_cycle_tuple_bound
+    {V E 𝓐 : Type*} [Fintype E] [DecidableEq V] [DecidableEq E]
+    [NormedRing 𝓐] [NormedAlgebra ℝ 𝓐]
+    (supp : E → Finset V) (h₁ h₂ : E → 𝓐)
+    (j_loc : ℝ) (hj : 0 ≤ j_loc)
+    (hnorm₁ : ∀ e : E, ‖h₁ e‖ ≤ j_loc) (hnorm₂ : ∀ e : E, ‖h₂ e‖ ≤ j_loc)
+    (hloc : ∀ e₁ e₂ : E, Disjoint (supp e₁) (supp e₂) →
+      comm (h₁ e₁) (h₁ e₂) = 0 ∧ comm (h₁ e₁) (h₂ e₂) = 0 ∧
+      comm (h₂ e₁) (h₁ e₂) = 0 ∧ comm (h₂ e₁) (h₂ e₂) = 0)
+    (Δ : ℕ) (hΔ : 1 ≤ Δ) (hdeg : ∀ e : E, (overlapNeighbors supp e).card ≤ Δ)
+    (n : ℕ) (hn : 1 ≤ n) (T : ℝ) (hT : 0 ≤ T)
+    (S : Finset V) (F : Finset E) (O : 𝓐)
+    (hs_le : S.card + F.card ≤ n)
+    (hO : ∀ e : E, Disjoint (supp e) S → (∀ e' ∈ F, Disjoint (supp e) (supp e')) →
+      comm (h₁ e) O = 0 ∧ comm (h₂ e) O = 0)
+    (r : ℕ) (hr : 1 ≤ r) (ms : Fin r → ℕ)
+    (hms : ∀ j : Fin r, 1 ≤ ms j ∧ ms j ≤ n) :
+    (T ^ (∑ j : Fin r, ms j) / ((r ! : ℕ) : ℝ)) *
+      ‖(List.ofFn fun j : Fin r =>
+          magnusLieCoeff ((2 : ℝ)⁻¹ • ∑ e : E, h₁ e) ((2 : ℝ)⁻¹ • ∑ e : E, h₂ e) (ms j)).foldr comm O‖ ≤
+      ((S.card + F.card : ℕ) : ℝ) * ‖O‖ * (2 : ℝ) ^ r *
+        (20 * (n : ℝ) * (Δ : ℝ) * j_loc * T) ^ (∑ j : Fin r, ms j) := by
+  let H₁ : 𝓐 := ∑ e : E, h₁ e
+  let H₂ : 𝓐 := ∑ e : E, h₂ e
+  let Ω : ℕ → 𝓐 := fun m => magnusLieCoeff ((2 : ℝ)⁻¹ • H₁) ((2 : ℝ)⁻¹ • H₂) m
+  let s₀ : ℕ := S.card + F.card
+  let x : ℝ := 20 * (n : ℝ) * (Δ : ℝ) * j_loc * T
+  change (T ^ (∑ j : Fin r, ms j) / ((r ! : ℕ) : ℝ)) *
+      ‖(List.ofFn fun j : Fin r => Ω (ms j)).foldr comm O‖ ≤
+      (s₀ : ℝ) * ‖O‖ * (2 : ℝ) ^ r * x ^ (∑ j : Fin r, ms j)
+  · -- Tuple bound body
     let Ks : List (ℕ × ℝ × 𝓐) :=
       List.ofFn fun j : Fin r =>
         (ms j, ((((ms j - 1)! : ℕ) : ℝ) * (20 * (Δ : ℝ) * j_loc) ^ (ms j)), Ω (ms j))
@@ -4719,7 +4740,7 @@ private theorem one_cycle_local_prethermal_error
         rw [hget_j]
         dsimp [s₀]
         have hsum_eq :
-            ∑ i ∈ Finset.univ.filter (fun i : Fin Ks.length => j.1 < i.1), (Ks.get i).1 =
+            ∑ i ∈ Finset.univ.filter (fun i : Fin Ks.length => j.1 < i.1), (Ks[i.1]).1 =
               ∑ i ∈ Finset.univ.filter (fun i : Fin r => j.1 < i.1), ms i := by
           refine Finset.sum_bij (fun i _ => (⟨i.1, by omega⟩ : Fin r)) ?_ ?_ ?_ ?_
           · intro i hi; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢; exact hi
@@ -4888,6 +4909,57 @@ private theorem one_cycle_local_prethermal_error
             exact mul_le_mul_of_nonneg_right hn_pow (by positivity)
       _ = (s₀ : ℝ) * ‖O‖ * (2 : ℝ) ^ r * x ^ M := by
             rw [← mul_pow]; congr 2; dsimp [x]; ring
+
+/-- Unified one-cycle stroboscopic accuracy `‖Φ_T(O) - Ψ_T^{(n)}(O)‖ ≤ (3/2) s₀ ‖O‖ 2^{-n}`
+for ANY local observable `O` supported on `(S, F)` with `S.card + F.card ≤ n`. -/
+private theorem one_cycle_local_prethermal_error
+    {V E 𝓐 : Type*} [Fintype E] [DecidableEq V] [DecidableEq E]
+    [NormedRing 𝓐] [NormedAlgebra ℝ 𝓐] [CompleteSpace 𝓐]
+    (supp : E → Finset V) (h₁ h₂ : E → 𝓐)
+    (j_loc : ℝ) (hj : 0 ≤ j_loc)
+    (hnorm₁ : ∀ e : E, ‖h₁ e‖ ≤ j_loc) (hnorm₂ : ∀ e : E, ‖h₂ e‖ ≤ j_loc)
+    (hloc : ∀ e₁ e₂ : E, Disjoint (supp e₁) (supp e₂) →
+      comm (h₁ e₁) (h₁ e₂) = 0 ∧ comm (h₁ e₁) (h₂ e₂) = 0 ∧
+      comm (h₂ e₁) (h₁ e₂) = 0 ∧ comm (h₂ e₁) (h₂ e₂) = 0)
+    (Δ : ℕ) (hΔ : 1 ≤ Δ) (hdeg : ∀ e : E, (overlapNeighbors supp e).card ≤ Δ)
+    (n : ℕ) (hn : 1 ≤ n) (T : ℝ) (hT : 0 ≤ T)
+    (hfreq : 20 * (n : ℝ) * (Δ : ℝ) * j_loc * T ≤ 1 / 16)
+    (hiso₁ : ∀ (s : ℝ) (Z : 𝓐), ‖heisenbergEvol (∑ e : E, h₁ e) s Z‖ ≤ ‖Z‖)
+    (hiso₂ : ∀ (s : ℝ) (Z : 𝓐), ‖heisenbergEvol (∑ e : E, h₂ e) s Z‖ ≤ ‖Z‖)
+    (hiso_eff : ∀ (s : ℝ) (Z : 𝓐),
+      ‖heisenbergEvol (localEffectiveHamiltonian (∑ e : E, h₁ e) (∑ e : E, h₂ e) n T) s Z‖ ≤ ‖Z‖)
+    (S : Finset V) (F : Finset E) (O : 𝓐)
+    (hs_le : S.card + F.card ≤ n)
+    (hO : ∀ e : E, Disjoint (supp e) S → (∀ e' ∈ F, Disjoint (supp e) (supp e')) →
+      comm (h₁ e) O = 0 ∧ comm (h₂ e) O = 0) :
+    ‖floquetCycleHeisenberg (∑ e : E, h₁ e) (∑ e : E, h₂ e) T O -
+        heisenbergEvol (localEffectiveHamiltonian (∑ e : E, h₁ e) (∑ e : E, h₂ e) n T) T O‖ ≤
+      (3 / 2 : ℝ) * ((S.card + F.card : ℕ) : ℝ) * ‖O‖ * ((2 : ℝ)⁻¹) ^ n := by
+  let H₁ : 𝓐 := ∑ e : E, h₁ e
+  let H₂ : 𝓐 := ∑ e : E, h₂ e
+  let H_eff : 𝓐 := localEffectiveHamiltonian H₁ H₂ n T
+  let Ω : ℕ → 𝓐 := fun m => magnusLieCoeff ((2 : ℝ)⁻¹ • H₁) ((2 : ℝ)⁻¹ • H₂) m
+  let s₀ : ℕ := S.card + F.card
+  let x : ℝ := 20 * (n : ℝ) * (Δ : ℝ) * j_loc * T
+  have hx_nn : 0 ≤ x := by positivity
+  have hx_le : x ≤ 1 / 16 := hfreq
+  let P_n : 𝓐 :=
+    ∑ M ∈ Finset.range (n + 1),
+      ∑ q ∈ Finset.range (M + 1),
+        (((T / 2) ^ (M - q) / (((M - q)! : ℕ) : ℝ)) * ((T / 2) ^ q / ((q ! : ℕ) : ℝ))) •
+          iterCommPow H₁ (M - q) (iterCommPow H₂ q O)
+  have hPiece1 : ‖floquetCycleHeisenberg H₁ H₂ T O - P_n‖ ≤
+      (s₀ : ℝ) * ‖O‖ * ((2 : ℝ)⁻¹) ^ (n + 1) :=
+    one_cycle_piece1_bound supp h₁ h₂ j_loc hj hnorm₁ hnorm₂ hloc Δ hdeg n hn T hT hfreq
+      hiso₁ hiso₂ S F O hs_le hO
+  have htuple_bound : ∀ (r : ℕ) (hr : 1 ≤ r) (ms : Fin r → ℕ),
+      (∀ j : Fin r, 1 ≤ ms j ∧ ms j ≤ n) →
+      (T ^ (∑ j : Fin r, ms j) / ((r ! : ℕ) : ℝ)) *
+        ‖(List.ofFn fun j : Fin r => Ω (ms j)).foldr comm O‖ ≤
+        (s₀ : ℝ) * ‖O‖ * (2 : ℝ) ^ r * x ^ (∑ j : Fin r, ms j) :=
+    fun r hr ms hms =>
+      one_cycle_tuple_bound supp h₁ h₂ j_loc hj hnorm₁ hnorm₂ hloc Δ hΔ hdeg n hn T hT
+        S F O hs_le hO r hr ms hms
   -- Expand `(T^r / r!) • iterCommPow H_eff r O` as a sum over tuples `ms : Fin r → Finset.Icc 1 n`.
   have hexpand_Heff : ∀ r : ℕ,
       (T ^ r / ((r ! : ℕ) : ℝ)) • iterCommPow H_eff r O =
@@ -5692,7 +5764,10 @@ theorem thm_local_extensive_norm_adhh_floquet_prethermalization
             | nil => simp
             | cons a r ih =>
                 simp only [List.map_cons, List.sum_cons]
-                have h1 := norm_add_le _ _
+                have h1 := norm_add_le
+                  (floquetCycleHeisenberg H₁ H₂ T a.2 - heisenbergEvol H_eff T a.2)
+                  ((r.map Prod.snd).map (fun Z =>
+                    floquetCycleHeisenberg H₁ H₂ T Z - heisenbergEvol H_eff T Z)).sum
                 have h2 := hM a List.mem_cons_self
                 have h3 := ih fun p hp => hM p (List.mem_cons_of_mem a hp)
                 linarith
@@ -5772,8 +5847,10 @@ theorem thm_local_extensive_norm_adhh_floquet_prethermalization
           rw [hshift]
           have hg := geom_sum_le_of_le_inv (by norm_num : (0 : ℝ) ≤ 1 / 16) (by norm_num) (n_star - 1)
           linarith
-        dsimp [H_eff, localEffectiveHamiltonian]
-        rw [hlin_sum]
+        have hdecomp := hlin_sum (Finset.Icc 1 n_star)
+          (fun m => (T ^ (m - 1)) • magnusLieCoeff ((2 : ℝ)⁻¹ • H₁) ((2 : ℝ)⁻¹ • H₂) m)
+        change floquetCycleHeisenberg H₁ H₂ T H_eff - heisenbergEvol H_eff T H_eff = _ at hdecomp
+        rw [hdecomp]
         simp_rw [hlin_smul]
         calc
           ‖∑ m ∈ Finset.Icc 1 n_star,
