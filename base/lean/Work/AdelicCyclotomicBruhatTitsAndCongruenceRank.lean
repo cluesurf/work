@@ -266,6 +266,13 @@ private lemma isUnit_6_zmod73 : IsUnit (6 : ZMod 73) :=
 private lemma isUnit_30_zmod1801 : IsUnit (30 : ZMod 1801) :=
   ⟨⟨(30 : ZMod 1801), 1741, by decide, by decide⟩, rfl⟩
 
+private lemma evalZ9Mod19_cyclotomic_9 :
+    evalZ9Mod19 (Polynomial.cyclotomic 9 ℤ) = 0 := by
+  rw [cyclotomic_9_int]
+  simp only [evalZ9Mod19, Polynomial.coe_eval₂RingHom, Polynomial.eval₂_add,
+    Polynomial.eval₂_pow, Polynomial.eval₂_X, Polynomial.eval₂_one]
+  decide
+
 private lemma evalZ72Mod73_cyclotomic_72 :
     evalZ72Mod73 (Polynomial.cyclotomic 72 ℤ) = 0 := by
   rw [cyclotomic_72_int]
@@ -345,7 +352,8 @@ theorem thm_cyclotomic_72_360_finite_etale_splitting_and_mod_p_embeddings :
       (Finset.univ.filter (fun x : ZMod 19 => x ^ 6 + x ^ 3 + 1 = 0)).card = 6 ∧
       (Polynomial.X ^ 6 + Polynomial.X ^ 3 + 1 : Polynomial (ZMod 19)) =
         ∏ r ∈ Finset.univ.filter (fun x : ZMod 19 => x ^ 6 + x ^ 3 + 1 = 0),
-          (Polynomial.X - Polynomial.C r)) ∧
+          (Polynomial.X - Polynomial.C r) ∧
+      evalZ9Mod19 (Polynomial.cyclotomic 9 ℤ) = 0) ∧
     (IsPrimitiveRoot (5 : ZMod 73) 72 ∧
       (5 : ZMod 73) ^ 72 = 1 ∧ (5 : ZMod 73) ^ 36 = -1 ∧ (5 : ZMod 73) ^ 24 ≠ 1 ∧
       (Finset.univ.filter (fun x : ZMod 73 => x ^ 24 - x ^ 12 + 1 = 0)).card = 24 ∧
@@ -390,7 +398,7 @@ theorem thm_cyclotomic_72_360_finite_etale_splitting_and_mod_p_embeddings :
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · exact ⟨by decide, by decide, by decide, prime_19, prime_37, prime_73, prime_1801,
       by decide, by decide, by decide, by decide⟩
-  · refine ⟨isPrimitiveRoot_four_zmod19, by decide, by decide, ?_, ?_⟩
+  · refine ⟨isPrimitiveRoot_four_zmod19, by decide, by decide, ?_, ?_, evalZ9Mod19_cyclotomic_9⟩
     · rw [roots_filter_phi9_zmod19, isPrimitiveRoot_four_zmod19.card_primitiveRoots]
       decide
     · rw [roots_filter_phi9_zmod19, ← cyclotomic_9_zmod19]
@@ -801,15 +809,6 @@ private lemma int_sq_eq_one_iff (z : ℤ) : z ^ 2 = 1 ↔ z = 1 ∨ z = -1 := by
     · exact Or.inr (by linarith)
   · rintro (rfl | rfl) <;> ring
 
-private lemma int_sq_eq_four_iff (z : ℤ) : z ^ 2 = 4 ↔ z = 2 ∨ z = -2 := by
-  constructor
-  · intro h
-    have hfac : (z - 2) * (z + 2) = 0 := by linarith
-    rcases mul_eq_zero.mp hfac with h1 | h2
-    · exact Or.inl (by linarith)
-    · exact Or.inr (by linarith)
-  · rintro (rfl | rfl) <;> ring
-
 private lemma int_one_le_sq {z : ℤ} (hz : z ≠ 0) : 1 ≤ z ^ 2 := by
   rcases lt_or_gt_of_ne hz with h | h <;> nlinarith
 
@@ -849,7 +848,7 @@ private lemma mem_units2T_iff (u : Hurwitz2) : u ∈ units2T ↔ hNorm u = 1 := 
           (c = -1 ∨ c = 0 ∨ c = 1) → (d = -1 ∨ d = 0 ∨ d = 1) →
           a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2 = 1 → mkEven a b c d ∈ units2T := by
         rintro a b c d (rfl | rfl | rfl) (rfl | rfl | rfl) (rfl | rfl | rfl) (rfl | rfl | rfl) h <;>
-          first | (exfalso; norm_num at h) | decide
+          first | exact absurd h (by decide) | decide
       have hu_eq : u = mkEven qa qb qc qd := by ext <;> simp [mkEven, ha, hb, hc, hd]
       rw [hu_eq]
       exact heven_in qa qb qc qd hqa hqb hqc hqd hq
@@ -920,7 +919,6 @@ private lemma hurwitzOrbits_card_and_disjoint {p : ℕ} (hp : 0 < p) (reps : Fin
     rcases Finset.mem_image.mp hx₁ with ⟨u₁, hu₁, rfl⟩
     rcases Finset.mem_image.mp hx₂ with ⟨u₂, hu₂, hEq⟩
     have hmul := congrArg (fun w => hMul (hConj u₁) (hMul w (hConj r₂))) hEq.symm
-    dsimp only at hmul
     rw [← hMul_assoc, ← hMul_assoc, hConj_hMul, (mem_units2T_iff u₁).mp hu₁] at hmul
     have hscale1 : hScale 1 hOne = hOne := by ext <;> simp [hScale, hOne]
     rw [hscale1, hOne_hMul] at hmul
@@ -1072,7 +1070,7 @@ private lemma mem_hurwitzOrbits_reps3_iff (x : Hurwitz2) :
     have hw2 : w2 = -1 ∨ w2 = 0 ∨ w2 = 1 := int_sq_le_three_cases (by nlinarith [sq_nonneg w1, sq_nonneg w3])
     have hw3 : w3 = -1 ∨ w3 = 0 ∨ w3 = 1 := int_sq_le_three_cases (by nlinarith [sq_nonneg w1, sq_nonneg w2])
     rcases hw1 with rfl | rfl | rfl <;> rcases hw2 with rfl | rfl | rfl <;>
-      rcases hw3 with rfl | rfl | rfl <;> (try (exfalso; norm_num at hw_norm))
+      rcases hw3 with rfl | rfl | rfl <;> (try exact absurd hw_norm (by decide))
     · refine mem_hurwitzOrbits_of_unit_mul (units2T_mul_mem (by decide : mkEven (-1) 0 0 0 ∈ units2T)
         (units2T_mul_mem hq1 hu0)) (by decide : mkEven 0 1 1 1 ∈ reps3) ?_
       rw [hMul_assoc, hMul_assoc, hq1y, hMul_mkEven]; ext <;> simp [mkEven]
@@ -1147,7 +1145,7 @@ private lemma mem_hurwitzOrbits_reps5_iff (x : Hurwitz2) :
         (a = -1 ∨ a = 0 ∨ a = 1) → (b = -1 ∨ b = 0 ∨ b = 1) → (c = -1 ∨ c = 0 ∨ c = 1) →
         a ^ 2 + b ^ 2 + c ^ 2 = 1 → mkEven 2 a b c ∈ reps5 := by
       rintro a b c (rfl | rfl | rfl) (rfl | rfl | rfl) (rfl | rfl | rfl) h <;>
-        first | (exfalso; norm_num at h) | decide
+        first | exact absurd h (by decide) | decide
     exact mem_hurwitzOrbits_of_unit_mul (units2T_mul_mem hq1 hu0)
       (hrep5 w1 w2 w3 hw1 hw2 hw3 hw_norm) (by rw [hMul_assoc]; exact hq1y)
 
@@ -1204,13 +1202,13 @@ private lemma mem_hurwitzOrbits_reps7_iff (x : Hurwitz2) :
         (a = -1 ∨ a = 0 ∨ a = 1) → (b = -1 ∨ b = 0 ∨ b = 1) → (c = -1 ∨ c = 0 ∨ c = 1) →
         a ^ 2 + b ^ 2 + c ^ 2 = 3 → mkEven 2 a b c ∈ reps7 := by
       rintro a b c (rfl | rfl | rfl) (rfl | rfl | rfl) (rfl | rfl | rfl) h <;>
-        first | (exfalso; norm_num at h) | decide
+        first | exact absurd h (by decide) | decide
     exact mem_hurwitzOrbits_of_unit_mul (units2T_mul_mem hq1 hu0)
       (hrep7 w1 w2 w3 hw1 hw2 hw3 hw_norm) (by rw [hMul_assoc]; exact hq1y)
 
-/-- Universal pigeonhole lemma in `ZMod p` for any odd prime `p`: for every `c : ZMod p`,
+/-- Universal pigeonhole lemma in `ZMod p` for any prime `p`: for every `c : ZMod p`,
     there exist `x, y : ZMod p` with `x ^ 2 + y ^ 2 = c`. -/
-private lemma exists_sq_add_sq_eq_zmod {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (c : ZMod p) :
+private lemma exists_sq_add_sq_eq_zmod {p : ℕ} [Fact p.Prime] (c : ZMod p) :
     ∃ x y : ZMod p, x ^ 2 + y ^ 2 = c := by
   let S1 : Finset (ZMod p) := Finset.univ.image (fun x : ZMod p => x ^ 2)
   let S2 : Finset (ZMod p) := Finset.univ.image (fun y : ZMod p => c - y ^ 2)
@@ -1325,42 +1323,61 @@ def quatToMat2Equiv {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (a b : ZMod p)
         linear_combination (-2 * inv2 * q.imK) * hab + q.imK * h2inv
     right_inv := fun M => by
       ext i j
-      fin_cases i <;> fin_cases j <;>
-        simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-          Matrix.cons_val_fin_one]
+      fin_cases i <;> fin_cases j <;> simp
       · linear_combination M 0 0 * h2inv - inv2 * (M 0 0 - M 1 1) * hab
       · linear_combination M 0 1 * h2inv - inv2 * (M 0 1 + M 1 0) * hab
       · linear_combination M 1 0 * h2inv - inv2 * (M 0 1 + M 1 0) * hab
       · linear_combination M 1 1 * h2inv + inv2 * (M 0 0 - M 1 1) * hab
     map_mul' := fun x y => by
-      have hsq : a ^ 2 + b ^ 2 = -1 := by linear_combination hab
       ext i j
-      fin_cases i <;> fin_cases j <;>
-        simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero,
-          Matrix.cons_val_one, Matrix.cons_val_fin_one, Quaternion.mul_re, Quaternion.mul_imI,
-          Quaternion.mul_imJ, Quaternion.mul_imK]
-      · linear_combination -(x.imI * y.imI + x.imK * y.imK) * hsq
-      · linear_combination (x.imI * y.imK - x.imK * y.imI) * hsq
-      · linear_combination (x.imK * y.imI - x.imI * y.imK) * hsq
-      · linear_combination -(x.imI * y.imI + x.imK * y.imK) * hsq
+      fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+      · linear_combination -(x.imI * y.imI + x.imK * y.imK) * hab
+      · linear_combination (x.imI * y.imK - x.imK * y.imI) * hab
+      · linear_combination (x.imK * y.imI - x.imI * y.imK) * hab
+      · linear_combination -(x.imI * y.imI + x.imK * y.imK) * hab
     map_add' := fun x y => by
       ext i j
-      fin_cases i <;> fin_cases j <;>
-        simp only [Matrix.add_apply, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-          Matrix.cons_val_fin_one, Quaternion.add_re, Quaternion.add_imI, Quaternion.add_imJ,
-          Quaternion.add_imK] <;> ring
+      fin_cases i <;> fin_cases j <;> simp <;> ring
     commutes' := fun r => by
       ext i j
-      fin_cases i <;> fin_cases j <;>
-        simp [Algebra.algebraMap_eq_smul_one, Matrix.one_apply] }
+      fin_cases i <;> fin_cases j <;> simp [Algebra.algebraMap_eq_smul_one] }
 
 /-- Universal odd-prime splitting of Hamilton quaternions `ℍ[ZMod p] ≃ₐ[ZMod p] M_2(ZMod p)`. -/
 private lemma hamilton_splits_all_odd_primes {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
     (∃ a b : ZMod p, a ^ 2 + b ^ 2 + 1 = 0) ∧
     Nonempty (Quaternion (ZMod p) ≃ₐ[ZMod p] Matrix (Fin 2) (Fin 2) (ZMod p)) := by
-  obtain ⟨a, b, hab⟩ := exists_sq_add_sq_eq_zmod (p := p) hp2 (-1)
+  obtain ⟨a, b, hab⟩ := exists_sq_add_sq_eq_zmod (p := p) (-1)
   have hab0 : a ^ 2 + b ^ 2 + 1 = 0 := by linear_combination hab
   exact ⟨⟨a, b, hab0⟩, ⟨quatToMat2Equiv hp2 a b hab0⟩⟩
+
+private lemma lps_ramanujan_spectral_bound :
+    (∀ p : ℝ, 0 < p →
+        1 - (2 * Real.sqrt p / (p + 1)) ^ 2 = ((p - 1) / (p + 1)) ^ 2 ∧
+        (p ≠ 1 → 2 * Real.sqrt p / (p + 1) < 1)) ∧
+    ((2 * Real.sqrt 5 / (5 + 1)) ^ 2 = 5 / 9 ∧
+      2 * Real.sqrt 5 / (5 + 1) < 3 / 4 ∧
+      (1 : ℝ) / 4 < 1 - 2 * Real.sqrt 5 / (5 + 1)) := by
+  have h5eq : (2 * Real.sqrt 5 / (5 + 1)) ^ 2 = 5 / 9 := by
+    have h5sq : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
+    have hden : ((5 : ℝ) + 1) ^ 2 = 36 := by norm_num
+    rw [div_pow, mul_pow, h5sq, hden]
+    norm_num
+  have h5nn : 0 ≤ 2 * Real.sqrt 5 / (5 + 1) := by positivity
+  have h5lt : 2 * Real.sqrt 5 / (5 + 1) < 3 / 4 := by nlinarith [h5eq, h5nn]
+  refine ⟨?_, h5eq, h5lt, by linarith⟩
+  intro p hp
+  have hp1 : p + 1 ≠ 0 := by linarith
+  have hsq : Real.sqrt p ^ 2 = p := Real.sq_sqrt hp.le
+  have hid : 1 - (2 * Real.sqrt p / (p + 1)) ^ 2 = ((p - 1) / (p + 1)) ^ 2 := by
+    field_simp [hp1]
+    nlinarith [hsq]
+  refine ⟨hid, ?_⟩
+  intro hne
+  have hpos : 0 < ((p - 1) / (p + 1)) ^ 2 :=
+    sq_pos_of_ne_zero (div_ne_zero (sub_ne_zero.mpr hne) hp1)
+  have hlt1 : (2 * Real.sqrt p / (p + 1)) ^ 2 < 1 ^ 2 := by linarith
+  have hnn : 0 ≤ 2 * Real.sqrt p / (p + 1) := by positivity
+  nlinarith
 
 /--
 **Headline Theorem 2 (Hurwitz `2T` Prime Blocking Classes, Odd-Prime Quaternion Splitting, and LPS Ramanujan Spectral Gap):**
@@ -1387,7 +1404,8 @@ Does not prove: The Deligne / Eichler-Shimura Ramanujan-Petersson conjecture for
 Hecke eigenvalues on finite LPS Cayley quotients, or Strong Approximation onto `PGL_2(ℤ/qℤ)`.
 -/
 theorem thm_hurwitz_2t_prime_blocking_classes_and_lps_ramanujan_gap :
-    ((∀ x y : Hurwitz2, hNorm (hMul x y) = hNorm x * hNorm y) ∧
+    ((∀ a b c d : ℤ, hNorm (mkEven a b c d) = lipNorm (a, b, c, d)) ∧
+      (∀ x y : Hurwitz2, hNorm (hMul x y) = hNorm x * hNorm y) ∧
       units2T.card = 24 ∧
       (∀ u : Hurwitz2, u ∈ units2T ↔ hNorm u = 1) ∧
       (∀ u ∈ units2T, ∀ v ∈ units2T, hMul u v ∈ units2T) ∧
@@ -1421,10 +1439,16 @@ theorem thm_hurwitz_2t_prime_blocking_classes_and_lps_ramanujan_gap :
   have h5 := hurwitzOrbits_card_and_disjoint (p := 5) (by decide) reps5 (by decide) (by decide)
   have h7 := hurwitzOrbits_card_and_disjoint (p := 7) (by decide) reps7 (by decide) (by decide)
   refine ⟨?_, ?_, ?_, ?_⟩
-  · exact ⟨hNorm_hMul, units2T_card, mem_units2T_iff,
+  · refine ⟨fun a b c d => ?_, hNorm_hMul, units2T_card, mem_units2T_iff,
       fun _ hu _ hv => units2T_mul_mem hu hv,
       fun _ hu => units2T_conj_mem hu,
       fun _ _ _ _ _ hx hEq => hMul_right_cancel hx hEq⟩
+    have h4 := four_mul_hNorm (mkEven a b c d)
+    change 4 * hNorm (mkEven a b c d) = (2 * a) ^ 2 + (2 * b) ^ 2 + (2 * c) ^ 2 + (2 * d) ^ 2 at h4
+    have h4eq : (2 * a) ^ 2 + (2 * b) ^ 2 + (2 * c) ^ 2 + (2 * d) ^ 2 =
+        4 * lipNorm (a, b, c, d) := by
+      unfold lipNorm; dsimp only; ring
+    omega
   · refine ⟨⟨mem_hurwitzOrbits_reps3_iff, ?_, by decide, h3.1⟩,
       ⟨mem_hurwitzOrbits_reps5_iff, ?_, by decide, h5.1⟩,
       ⟨mem_hurwitzOrbits_reps7_iff, ?_, by decide, h7.1⟩⟩
@@ -1433,34 +1457,7 @@ theorem thm_hurwitz_2t_prime_blocking_classes_and_lps_ramanujan_gap :
     · rw [h7.2.2]; decide
   · exact ⟨fun _ _ hp2 => hamilton_splits_all_odd_primes hp2,
       ⟨by decide, by decide, by decide, by decide, by decide⟩⟩
-  · refine ⟨?_, ?_, ?_, ?_⟩
-    · intro p hp
-      have hp1 : p + 1 ≠ 0 := by linarith
-      have hsq : Real.sqrt p ^ 2 = p := Real.sq_sqrt hp.le
-      have hid : 1 - (2 * Real.sqrt p / (p + 1)) ^ 2 = ((p - 1) / (p + 1)) ^ 2 := by
-        field_simp [hp1]
-        nlinarith [hsq]
-      refine ⟨hid, ?_⟩
-      intro hne
-      have hpos : 0 < ((p - 1) / (p + 1)) ^ 2 :=
-        sq_pos_of_ne_zero (div_ne_zero (sub_ne_zero.mpr hne) hp1)
-      have hlt1 : (2 * Real.sqrt p / (p + 1)) ^ 2 < 1 ^ 2 := by linarith
-      have hnn : 0 ≤ 2 * Real.sqrt p / (p + 1) := by positivity
-      nlinarith
-    · have h5sq : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
-      have hden : ((5 : ℝ) + 1) ^ 2 = 36 := by norm_num
-      rw [div_pow, mul_pow, h5sq, hden]
-      norm_num
-    · have h5sq : (2 * Real.sqrt 5 / (5 + 1)) ^ 2 = 5 / 9 := by
-        have hs : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
-        rw [div_pow, mul_pow, hs]; norm_num
-      have hnn : 0 ≤ 2 * Real.sqrt 5 / (5 + 1) := by positivity
-      nlinarith
-    · have h5sq : (2 * Real.sqrt 5 / (5 + 1)) ^ 2 = 5 / 9 := by
-        have hs : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
-        rw [div_pow, mul_pow, hs]; norm_num
-      have hnn : 0 ≤ 2 * Real.sqrt 5 / (5 + 1) := by positivity
-      nlinarith
+  · exact lps_ramanujan_spectral_bound
 
 /-! ## Section 3: `{3, 4, 3, 4}` Hasse-Witt `ℚ_p`-Rank Dichotomy (`p = 2` vs Odd `p`) and Mod-`p` Coxeter Action -/
 
@@ -1532,8 +1529,7 @@ private lemma witt_splitting_Q3434 {K : Type*} [Field K] (h2 : (2 : K) ≠ 0) (y
   refine ⟨?_, ?_, ?_⟩
   · ext i
     fin_cases i <;>
-      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, ePlus, eMinus, perpEmbed,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] <;>
+      simp [ePlus, eMinus, perpEmbed] <;>
       field_simp [h2, h4] <;> ring
   · simp only [B3434, ePlus, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
     field_simp [h4]
@@ -1613,6 +1609,7 @@ private lemma ternary_padic2_anisotropic (c d e : ℚ_[2])
       apply Subtype.ext
       change (2 : ℚ_[2]) * (c / w) ^ 2 + (d / w) ^ 2 + (e / w) ^ 2 = 0
       field_simp [hw]
+      rw [mul_zero]
       exact h0
     let φ : ℤ_[2] →+* ZMod (2 ^ 3) := PadicInt.toZModPow 3
     have hmod := congrArg φ hdiv0
@@ -1759,7 +1756,7 @@ private lemma exists_totally_isotropic_2plane_zmod {p : ℕ} [Fact p.Prime] (hp2
       2 + d ^ 2 + e ^ 2 = 0 ∧
       (4 : ZMod p) ≠ 0 ∧
       IsTotallyIsotropic2Plane (ePlus : Fin 5 → ZMod p) (perpEmbed 1 d e) := by
-  obtain ⟨d, e, hde⟩ := exists_sq_add_sq_eq_zmod (p := p) hp2 (-2)
+  obtain ⟨d, e, hde⟩ := exists_sq_add_sq_eq_zmod (p := p) (-2)
   have hsum : 2 + d ^ 2 + e ^ 2 = 0 := by linear_combination hde
   have h2ne : (2 : ZMod p) ≠ 0 := by
     intro h0
@@ -1777,11 +1774,11 @@ private lemma exists_totally_isotropic_2plane_zmod {p : ℕ} [Fact p.Prime] (hp2
     have hα0 : α = 0 := by linear_combination h0
     have h1 := congrFun hcomb 1
     simp only [Pi.add_apply, Pi.smul_apply, Pi.zero_apply, smul_eq_mul, ePlus, perpEmbed,
-      Matrix.cons_val_one, Matrix.cons_val_zero, hα0, zero_mul, zero_add, mul_one] at h1
+      Matrix.cons_val_one, Matrix.cons_val_zero, hα0, zero_add, mul_one] at h1
     exact ⟨hα0, h1⟩
   · simp [Q3434, ePlus]; ring
   · simp [Q3434, perpEmbed]; linear_combination hsum
-  · simp [B3434, ePlus, perpEmbed]; ring
+  · simp [B3434, ePlus, perpEmbed]
 
 private lemma exists_totally_isotropic_2plane_padic {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
     ∃ u v : Fin 5 → ℚ_[p], IsTotallyIsotropic2Plane u v := by
@@ -1793,17 +1790,22 @@ private lemma exists_totally_isotropic_2plane_padic {p : ℕ} [Fact p.Prime] (hp
   have hFa : F.aeval (1 : ℤ_[p]) = 2 + dZ ^ 2 + eZ ^ 2 := by
     simp [F]; ring
   have hFder : F.derivative = Polynomial.C (4 : ℤ_[p]) * Polynomial.X := by
-    simp only [F, Polynomial.derivative_add, Polynomial.derivative_mul, Polynomial.derivative_C,
-      zero_mul, zero_add, Polynomial.derivative_X_pow, Polynomial.derivative_C, add_zero]
-    have h4 : (4 : ℤ_[p]) = 2 * 2 := by norm_num
-    rw [h4, map_mul]
-    ring
+    dsimp only [F]
+    rw [Polynomial.derivative_add, Polynomial.derivative_C, add_zero,
+      Polynomial.derivative_C_mul_X_pow]
+    simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
+    have h4 : (2 : ℤ_[p]) * 2 = 4 := by norm_num
+    rw [h4]
   have hFder1 : F.derivative.aeval (1 : ℤ_[p]) = (4 : ℤ_[p]) := by
     rw [hFder]
     simp
   have htoZMod : PadicInt.toZMod (F.aeval (1 : ℤ_[p])) = 0 := by
     rw [hFa]
-    simp only [dZ, eZ, map_add, map_pow, map_natCast, map_ofNat, ZMod.natCast_val, ZMod.cast_id]
+    have hdZ : PadicInt.toZMod dZ = d0 := by
+      simp [dZ]
+    have heZ : PadicInt.toZMod eZ = e0 := by
+      simp [eZ]
+    simp only [map_add, map_pow, map_ofNat, hdZ, heZ]
     exact hsum0
   have hnorm_Fa : ‖F.aeval (1 : ℤ_[p])‖ < 1 := by
     have hker : F.aeval (1 : ℤ_[p]) ∈ RingHom.ker (PadicInt.toZMod : ℤ_[p] →+* ZMod p) := htoZMod
@@ -1819,12 +1821,13 @@ private lemma exists_totally_isotropic_2plane_padic {p : ℕ} [Fact p.Prime] (hp
       simp only [map_ofNat]
       intro h0
       have hdvd : p ∣ 4 := (ZMod.natCast_eq_zero_iff 4 p).mp h0
-      have hdvd2 : p ∣ 2 := (Fact.out : p.Prime).dvd_of_dvd_pow (by simpa [show (4 : ℕ) = 2 ^ 2 by decide] using hdvd)
+      have h4pow : p ∣ 2 ^ 2 := by simpa only [show (2 : ℕ) ^ 2 = 4 by decide] using hdvd
+      have hdvd2 : p ∣ 2 := (Fact.out : p.Prime).dvd_of_dvd_pow h4pow
       exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).mp hdvd2)
     have hunit : IsUnit (4 : ℤ_[p]) := by
       by_contra hnu
       have hmem : (4 : ℤ_[p]) ∈ IsLocalRing.maximalIdeal ℤ_[p] :=
-        IsLocalRing.mem_maximalIdeal.mpr (mem_nonunits_iff.mpr hnu)
+        (IsLocalRing.mem_maximalIdeal (4 : ℤ_[p])).mpr (mem_nonunits_iff.mpr hnu)
       rw [← PadicInt.ker_toZMod] at hmem
       exact h4_toZMod hmem
     exact PadicInt.isUnit_iff.mp hunit
@@ -1838,7 +1841,7 @@ private lemma exists_totally_isotropic_2plane_padic {p : ℕ} [Fact p.Prime] (hp
     exact lt_irrefl (1 : ℝ) hcZ_close
   have hcZ_eq : (2 : ℤ_[p]) * cZ ^ 2 + dZ ^ 2 + eZ ^ 2 = 0 := by
     simp only [F, map_add, map_mul, map_pow, Polynomial.aeval_C, Polynomial.aeval_X,
-      Algebra.id.map_eq_id, RingHom.id_apply] at hcZ_root
+      Algebra.algebraMap_self, RingHom.id_apply] at hcZ_root
     linear_combination hcZ_root
   let cQ : ℚ_[p] := (cZ : ℚ_[p])
   let dQ : ℚ_[p] := (dZ : ℚ_[p])
@@ -1847,8 +1850,9 @@ private lemma exists_totally_isotropic_2plane_padic {p : ℕ} [Fact p.Prime] (hp
     intro h0
     exact hcZ_ne (Subtype.ext h0)
   have hQ_sum : 2 * cQ ^ 2 + dQ ^ 2 + eQ ^ 2 = 0 := by
-    have := congrArg (fun z : ℤ_[p] => (z : ℚ_[p])) hcZ_eq
-    simpa [cQ, dQ, eQ] using this
+    have hcast := congrArg (fun z : ℤ_[p] => (z : ℚ_[p])) hcZ_eq
+    push_cast at hcast
+    exact hcast
   refine ⟨ePlus, perpEmbed cQ dQ eQ, ?_, ?_, ?_, ?_⟩
   · intro α β hcomb
     have h0 := congrFun hcomb 0
@@ -1861,7 +1865,7 @@ private lemma exists_totally_isotropic_2plane_padic {p : ℕ} [Fact p.Prime] (hp
     exact ⟨hα0, (mul_eq_zero.mp h1).resolve_right hcQ_ne⟩
   · simp [Q3434, ePlus]; ring
   · simp [Q3434, perpEmbed]; linear_combination hQ_sum
-  · simp [B3434, ePlus, perpEmbed]; ring
+  · simp [B3434, ePlus, perpEmbed]
 
 /-- `{3, 4, 3, 4}` Coxeter generator `r_0` on `Q3434`: swaps coordinates `1 ↔ 2`. -/
 def coxGen0 (R : Type*) [CommRing R] : Matrix (Fin 5) (Fin 5) R :=
@@ -1919,11 +1923,35 @@ private lemma preservesQ3434_mulVec {R : Type*} [CommRing R] {M : Matrix (Fin 5)
   rw [hquad (M.mulVec y), hquad y, Matrix.mulVec_mulVec]
   calc
     dotProduct (M.mulVec y) ((gramQ3434 R * M).mulVec y)
-        = dotProduct y (Mᵀ.mulVec ((gramQ3434 R * M).mulVec y)) := by
-            rw [Matrix.dotProduct_mulVec, Matrix.mulVec_eq_vecMul_transpose,
-              Matrix.vecMul_transpose, Matrix.dotProduct_mulVec]
+        = dotProduct (Matrix.vecMul y Mᵀ) ((gramQ3434 R * M).mulVec y) := by
+            rw [Matrix.vecMul_transpose]
+    _ = dotProduct y (Mᵀ.mulVec ((gramQ3434 R * M).mulVec y)) := by
+            rw [← Matrix.dotProduct_mulVec]
     _ = dotProduct y ((Mᵀ * (gramQ3434 R * M)).mulVec y) := by rw [Matrix.mulVec_mulVec]
     _ = dotProduct y ((gramQ3434 R).mulVec y) := by rw [← Matrix.mul_assoc, hM]
+
+/-- Pure integer matrix `2 • coxGen3 (1/2)` over `ℤ`. -/
+private def twoCoxGen3Z : Matrix (Fin 5) (Fin 5) ℤ :=
+  !![2,  0,  0,  0, 0;
+     0,  1, -1, -1, 1;
+     0, -1,  1, -1, 1;
+     0, -1, -1,  1, 1;
+     0,  1,  1,  1, 1]
+
+private lemma cox3434_int_identities :
+    ((coxGen0 ℤ)ᵀ * gramQ3434 ℤ * coxGen0 ℤ = gramQ3434 ℤ ∧
+     (coxGen1 ℤ)ᵀ * gramQ3434 ℤ * coxGen1 ℤ = gramQ3434 ℤ ∧
+     (coxGen2 ℤ)ᵀ * gramQ3434 ℤ * coxGen2 ℤ = gramQ3434 ℤ ∧
+     twoCoxGen3Zᵀ * gramQ3434 ℤ * twoCoxGen3Z = (4 : ℤ) • gramQ3434 ℤ ∧
+     (coxGen4 ℤ)ᵀ * gramQ3434 ℤ * coxGen4 ℤ = gramQ3434 ℤ) ∧
+    (coxGen0 ℤ * coxGen0 ℤ = 1 ∧ coxGen1 ℤ * coxGen1 ℤ = 1 ∧ coxGen2 ℤ * coxGen2 ℤ = 1 ∧
+     twoCoxGen3Z * twoCoxGen3Z = (4 : ℤ) • 1 ∧ coxGen4 ℤ * coxGen4 ℤ = 1) ∧
+    ((coxGen0 ℤ * coxGen1 ℤ) ^ 3 = 1 ∧ (coxGen1 ℤ * coxGen2 ℤ) ^ 4 = 1 ∧
+     (coxGen2 ℤ * twoCoxGen3Z) ^ 3 = (8 : ℤ) • 1 ∧ (twoCoxGen3Z * coxGen4 ℤ) ^ 4 = (16 : ℤ) • 1 ∧
+     (coxGen0 ℤ * coxGen2 ℤ) ^ 2 = 1 ∧ (coxGen0 ℤ * twoCoxGen3Z) ^ 2 = (4 : ℤ) • 1 ∧
+     (coxGen0 ℤ * coxGen4 ℤ) ^ 2 = 1 ∧ (coxGen1 ℤ * twoCoxGen3Z) ^ 2 = (4 : ℤ) • 1 ∧
+     (coxGen1 ℤ * coxGen4 ℤ) ^ 2 = 1 ∧ (coxGen2 ℤ * coxGen4 ℤ) ^ 2 = 1) := by
+  decide
 
 private lemma cox3434_action_over_ring_with_half {R : Type*} [CommRing R] (half : R)
     (h2 : 2 * half = 1) :
@@ -1938,96 +1966,76 @@ private lemma cox3434_action_over_ring_with_half {R : Type*} [CommRing R] (half 
     ((g0 * g1) ^ 3 = 1 ∧ (g1 * g2) ^ 4 = 1 ∧ (g2 * g3) ^ 3 = 1 ∧ (g3 * g4) ^ 4 = 1 ∧
       (g0 * g2) ^ 2 = 1 ∧ (g0 * g3) ^ 2 = 1 ∧ (g0 * g4) ^ 2 = 1 ∧
       (g1 * g3) ^ 2 = 1 ∧ (g1 * g4) ^ 2 = 1 ∧ (g2 * g4) ^ 2 = 1) := by
-  have h2sq : 4 * half ^ 2 = 1 := by linear_combination (2 * half + 1) * h2
+  let φ : Matrix (Fin 5) (Fin 5) ℤ →+* Matrix (Fin 5) (Fin 5) R :=
+    RingHom.mapMatrix (Int.castRingHom R)
+  have hφ_tr : ∀ M : Matrix (Fin 5) (Fin 5) ℤ, (φ M)ᵀ = φ Mᵀ := fun M => by ext i j; rfl
+  have hφ_smul : ∀ (k : ℤ) (M : Matrix (Fin 5) (Fin 5) ℤ), φ (k • M) = (k : R) • φ M := by
+    intro k M
+    ext i j
+    change (Int.castRingHom R) (k * M i j) = (k : R) * (Int.castRingHom R) (M i j)
+    rw [map_mul]
+    rfl
+  have hG : φ (gramQ3434 ℤ) = gramQ3434 R := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [φ, gramQ3434]
+  have h0 : φ (coxGen0 ℤ) = coxGen0 R := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [φ, coxGen0]
+  have h1 : φ (coxGen1 ℤ) = coxGen1 R := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [φ, coxGen1]
+  have h2m : φ (coxGen2 ℤ) = coxGen2 R := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [φ, coxGen2]
+  have h4m : φ (coxGen4 ℤ) = coxGen4 R := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [φ, coxGen4]
+  have h3m : half • φ twoCoxGen3Z = coxGen3 half := by
+    have h1mh : 1 - half = half := by linear_combination -h2
+    have h2h : half * 2 = 1 := by linear_combination h2
+    ext i j; fin_cases i <;> fin_cases j <;> simp [φ, twoCoxGen3Z, coxGen3, h1mh, h2h]
+  have h4sq : half ^ 2 * 4 = 1 := by linear_combination (2 * half + 1) * h2
+  have h8cu : half ^ 3 * 8 = 1 := by linear_combination (4 * half ^ 2 + 2 * half + 1) * h2
+  have h16q : half ^ 4 * 16 = 1 := by
+    linear_combination (8 * half ^ 3 + 4 * half ^ 2 + 2 * half + 1) * h2
+  rcases cox3434_int_identities with
+    ⟨⟨hp0, hp1, hp2, hp3, hp4⟩, ⟨hi0, hi1, hi2, hi3, hi4⟩,
+     ⟨hb01, hb12, hb23, hb34, hc02, hc03, hc04, hc13, hc14, hc24⟩⟩
   dsimp only
   refine ⟨⟨?_, ?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_, ?_⟩,
     ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩
-  · ext i j; fin_cases i <;> fin_cases j <;>
-      simp [PreservesQ3434, coxGen0, gramQ3434, Matrix.mul_apply, Fin.sum_univ_five]
-  · ext i j; fin_cases i <;> fin_cases j <;>
-      simp [PreservesQ3434, coxGen1, gramQ3434, Matrix.mul_apply, Fin.sum_univ_five]
-  · ext i j; fin_cases i <;> fin_cases j <;>
-      simp [PreservesQ3434, coxGen2, gramQ3434, Matrix.mul_apply, Fin.sum_univ_five]
-  · ext i j; fin_cases i <;> fin_cases j <;>
-      (simp [PreservesQ3434, coxGen3, gramQ3434, Matrix.mul_apply, Fin.sum_univ_five];
-       try linear_combination -h2 + h2sq; try linear_combination h2 - h2sq; try ring)
-  · ext i j; fin_cases i <;> fin_cases j <;>
-      (simp [PreservesQ3434, coxGen4, gramQ3434, Matrix.mul_apply, Fin.sum_univ_five]; try ring)
-  · ext i j; fin_cases i <;> fin_cases j <;>
-      simp [coxGen0, Matrix.mul_apply, Fin.sum_univ_five, Matrix.one_apply]
-  · ext i j; fin_cases i <;> fin_cases j <;>
-      simp [coxGen1, Matrix.mul_apply, Fin.sum_univ_five, Matrix.one_apply]
-  · ext i j; fin_cases i <;> fin_cases j <;>
-      simp [coxGen2, Matrix.mul_apply, Fin.sum_univ_five, Matrix.one_apply]
-  · ext i j; fin_cases i <;> fin_cases j <;>
-      (simp [coxGen3, Matrix.mul_apply, Fin.sum_univ_five, Matrix.one_apply];
-       try linear_combination -h2 + h2sq; try linear_combination h2 - h2sq; try ring)
-  · ext i j; fin_cases i <;> fin_cases j <;>
-      (simp [coxGen4, Matrix.mul_apply, Fin.sum_univ_five, Matrix.one_apply]; try ring)
-  -- (g0 * g1)^3 = 1
-  · rw [pow_succ, pow_two]
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [coxGen0, coxGen1, Matrix.mul_apply, Fin.sum_univ_five, Matrix.one_apply]
-  -- (g1 * g2)^4 = 1
-  · rw [show (4 : ℕ) = 2 * 2 by rfl, pow_mul, pow_two, pow_two]
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [coxGen1, coxGen2, Matrix.mul_apply, Fin.sum_univ_five, Matrix.one_apply]
-  -- (g2 * g3)^3 = 1
-  · have h23_sq : (coxGen2 R * coxGen3 half) ^ 2 =
-        !![1, 0, 0, 0, 0;
-           0, 1 - half, -half, half, half;
-           0, -half, 1 - half, half, half;
-           0, -half, -half, half - 1, half;
-           0, half, half, -half, 1 - half] := by
-      rw [pow_two]
-      ext i j; fin_cases i <;> fin_cases j <;>
-        (simp [coxGen2, coxGen3, Matrix.mul_apply, Fin.sum_univ_five];
-         try linear_combination -h2 + h2sq; try linear_combination h2 - h2sq;
-         try linear_combination -h2; try linear_combination h2; try ring)
-    rw [pow_succ, h23_sq]
-    ext i j; fin_cases i <;> fin_cases j <;>
-      (simp [coxGen2, coxGen3, Matrix.mul_apply, Fin.sum_univ_five, Matrix.one_apply];
-       try linear_combination -h2 + h2sq; try linear_combination h2 - h2sq;
-       try linear_combination -h2; try linear_combination h2; try ring)
-  -- (g3 * g4)^4 = 1
-  · have h34_sq : (coxGen3 half * coxGen4 R) ^ 2 =
-        !![ 5, -2, -2, -2,  2;
-           -2,  1,  0,  0, -2;
-           -2,  0,  1,  0, -2;
-           -2,  0,  0,  1, -2;
-           -6,  2,  2,  2, -3] := by
-      rw [pow_two]
-      ext i j; fin_cases i <;> fin_cases j <;>
-        (simp [coxGen3, coxGen4, Matrix.mul_apply, Fin.sum_univ_five];
-         try linear_combination (4 * half - 4) * h2;
-         try linear_combination (4 - 4 * half) * h2;
-         try linear_combination (2 * half - 2) * h2;
-         try linear_combination (2 - 2 * half) * h2;
-         try linear_combination (6 * half - 6) * h2;
-         try linear_combination (6 - 6 * half) * h2;
-         try linear_combination (8 * half - 8) * h2;
-         try linear_combination (8 - 8 * half) * h2;
-         try linear_combination (-3 * half + 3) * h2;
-         try linear_combination (3 * half - 3) * h2;
-         try ring)
-    rw [show (4 : ℕ) = 2 * 2 by rfl, pow_mul, h34_sq, pow_two]
-    ext i j; fin_cases i <;> fin_cases j <;>
-      (simp [Matrix.mul_apply, Fin.sum_univ_five, Matrix.one_apply]; try ring)
-  -- Non-adjacent commuting pairs
-  · rw [pow_two]; ext i j; fin_cases i <;> fin_cases j <;>
-      simp [coxGen0, coxGen2, Matrix.mul_apply, Fin.sum_univ_five, Matrix.one_apply]
-  · rw [pow_two]; ext i j; fin_cases i <;> fin_cases j <;>
-      (simp [coxGen0, coxGen3, Matrix.mul_apply, Fin.sum_univ_five, Matrix.one_apply];
-       try linear_combination -h2 + h2sq; try linear_combination h2 - h2sq; try ring)
-  · rw [pow_two]; ext i j; fin_cases i <;> fin_cases j <;>
-      (simp [coxGen0, coxGen4, Matrix.mul_apply, Fin.sum_univ_five, Matrix.one_apply]; try ring)
-  · rw [pow_two]; ext i j; fin_cases i <;> fin_cases j <;>
-      (simp [coxGen1, coxGen3, Matrix.mul_apply, Fin.sum_univ_five, Matrix.one_apply];
-       try linear_combination -h2 + h2sq; try linear_combination h2 - h2sq; try ring)
-  · rw [pow_two]; ext i j; fin_cases i <;> fin_cases j <;>
-      (simp [coxGen1, coxGen4, Matrix.mul_apply, Fin.sum_univ_five, Matrix.one_apply]; try ring)
-  · rw [pow_two]; ext i j; fin_cases i <;> fin_cases j <;>
-      (simp [coxGen2, coxGen4, Matrix.mul_apply, Fin.sum_univ_five, Matrix.one_apply]; try ring)
+  · unfold PreservesQ3434
+    rw [← h0, ← hG, hφ_tr, ← map_mul, ← map_mul, hp0]
+  · unfold PreservesQ3434
+    rw [← h1, ← hG, hφ_tr, ← map_mul, ← map_mul, hp1]
+  · unfold PreservesQ3434
+    rw [← h2m, ← hG, hφ_tr, ← map_mul, ← map_mul, hp2]
+  · unfold PreservesQ3434
+    rw [← h3m, Matrix.transpose_smul, ← hG, hφ_tr, Matrix.smul_mul, Matrix.smul_mul,
+      Matrix.mul_smul, smul_smul, ← sq, ← map_mul, ← map_mul, hp3, hφ_smul, smul_smul]
+    norm_num [h4sq]
+  · unfold PreservesQ3434
+    rw [← h4m, ← hG, hφ_tr, ← map_mul, ← map_mul, hp4]
+  · rw [← h0, ← map_mul, hi0, map_one]
+  · rw [← h1, ← map_mul, hi1, map_one]
+  · rw [← h2m, ← map_mul, hi2, map_one]
+  · rw [← h3m, Matrix.smul_mul, Matrix.mul_smul, smul_smul, ← sq, ← map_mul, hi3, hφ_smul,
+      map_one, smul_smul]
+    norm_num [h4sq]
+  · rw [← h4m, ← map_mul, hi4, map_one]
+  · rw [← h0, ← h1, ← map_mul, ← map_pow, hb01, map_one]
+  · rw [← h1, ← h2m, ← map_mul, ← map_pow, hb12, map_one]
+  · rw [← h2m, ← h3m, Matrix.mul_smul, smul_pow, ← map_mul, ← map_pow, hb23, hφ_smul,
+      map_one, smul_smul]
+    norm_num [h8cu]
+  · rw [← h3m, ← h4m, Matrix.smul_mul, smul_pow, ← map_mul, ← map_pow, hb34, hφ_smul,
+      map_one, smul_smul]
+    norm_num [h16q]
+  · rw [← h0, ← h2m, ← map_mul, ← map_pow, hc02, map_one]
+  · rw [← h0, ← h3m, Matrix.mul_smul, smul_pow, ← map_mul, ← map_pow, hc03, hφ_smul,
+      map_one, smul_smul]
+    norm_num [h4sq]
+  · rw [← h0, ← h4m, ← map_mul, ← map_pow, hc04, map_one]
+  · rw [← h1, ← h3m, Matrix.mul_smul, smul_pow, ← map_mul, ← map_pow, hc13, hφ_smul,
+      map_one, smul_smul]
+    norm_num [h4sq]
+  · rw [← h1, ← h4m, ← map_mul, ← map_pow, hc14, map_one]
+  · rw [← h2m, ← h4m, ← map_mul, ← map_pow, hc24, map_one]
 
 private lemma cox3434_mod_p_noncomm_and_orders {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
     let half : ZMod p := (2 : ZMod p)⁻¹
@@ -2079,7 +2087,7 @@ private lemma cox3434_mod_p_noncomm_and_orders {p : ℕ} [Fact p.Prime] (hp2 : p
     have h10 := congrFun (congrFun h 1) 0
     rw [pow_two] at h10
     simp [g3, g4, coxGen3, coxGen4, Matrix.mul_apply, Fin.sum_univ_five] at h10
-    have hsimp : (-2 : ZMod p) = 0 := by linear_combination h10 + 2 * (half - 1) * h2inv
+    have hsimp : (-2 : ZMod p) = 0 := by linear_combination h10 + 2 * h2inv
     exact h2ne (by linear_combination -hsimp)
   have hord01 : orderOf (g0 * g1) = 3 := by
     refine orderOf_eq_of_pow_and_pow_div_prime (by decide) hrel.2.2.1 ?_
@@ -2091,8 +2099,8 @@ private lemma cox3434_mod_p_noncomm_and_orders {p : ℕ} [Fact p.Prime] (hp2 : p
     refine orderOf_eq_of_pow_and_pow_div_prime (by decide) hrel.2.2.2.1 ?_
     intro q hq hd
     have hq2 : q = 2 := by
-      have := hq.dvd_of_dvd_pow (by simpa [show (4 : ℕ) = 2 ^ 2 by decide] using hd)
-      exact (Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp this
+      have h4pow : q ∣ 2 ^ 2 := by simpa only [show (2 : ℕ) ^ 2 = 4 by decide] using hd
+      exact (Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp (hq.dvd_of_dvd_pow h4pow)
     subst hq2
     simpa using h12_sq_ne1
   have hord23 : orderOf (g2 * g3) = 3 := by
@@ -2105,8 +2113,8 @@ private lemma cox3434_mod_p_noncomm_and_orders {p : ℕ} [Fact p.Prime] (hp2 : p
     refine orderOf_eq_of_pow_and_pow_div_prime (by decide) hrel.2.2.2.2.2.1 ?_
     intro q hq hd
     have hq2 : q = 2 := by
-      have := hq.dvd_of_dvd_pow (by simpa [show (4 : ℕ) = 2 ^ 2 by decide] using hd)
-      exact (Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp this
+      have h4pow : q ∣ 2 ^ 2 := by simpa only [show (2 : ℕ) ^ 2 = 4 by decide] using hd
+      exact (Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp (hq.dvd_of_dvd_pow h4pow)
     subst hq2
     simpa using h34_sq_ne1
   have hnc_of_ord : ∀ {a b : Matrix (Fin 5) (Fin 5) (ZMod p)},
@@ -2152,9 +2160,9 @@ Lorentzian form `Q3434(y) = -2 y₀² + y₁² + y₂² + y₃² + y₄²`:
    Hensel's lemma lifts it to an explicit 2-dimensional totally isotropic subspace over `ℚ_[p]`
    (exact `ℚ_[p]`-Witt index `= 2`).
 4. Exact mod-`p` orthogonal action of all five `{3, 4, 3, 4}` Coxeter generators `r_0, ..., r_4`
-   on `Q3434` over `ZMod p` for every odd prime `p` (all 5 preserve `Q3434`, all 15 `{3, 4, 3, 4}`
-   Coxeter relations hold, all adjacent pairs fail to commute, and `orderOf` of the four braid
-   products equals `(3, 4, 3, 4)`), instantiated explicitly at `p ∈ {3, 5, 7}`.
+   on `Q3434` over `ZMod p` for every odd prime `p` (covering in particular `p ∈ {3, 5, 7}`: all
+   5 preserve `Q3434`, all 15 `{3, 4, 3, 4}` Coxeter relations hold, all adjacent pairs fail to
+   commute, and `orderOf` of the four braid products equals `(3, 4, 3, 4)`).
 
 Does not prove: Global Bruhat-Tits apartment structure, surjectivity of `W({3, 4, 3, 4}) → O(Q3434, 𝔽_p)`
 onto the full spinor-norm subgroup, or global Hasse-Minkowski classification of all ternary forms.
@@ -2310,7 +2318,7 @@ private lemma isUnit_shadowMat73_of_formal_unitary {N : ℕ}
     calc
       B * A = (((61 : ZMod 73) ^ k) * ((61 : ZMod 73) ^ k)) •
           ((mapMatrixZ72ConjMod73 M)ᵀ * mapMatrixZ72Mod73 M) := by
-            simp [A, B, shadowMat73, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+            simp [A, B, shadowMat73, smul_smul]
       _ = ((61 : ZMod 73) ^ (2 * k)) •
           mapMatrixZ72Mod73 (conjTranspose72 M * M) := by
             rw [← mapMatrixZ72Mod73_conjTranspose72, ← map_mul, ← pow_add,
@@ -2322,7 +2330,7 @@ private lemma isUnit_shadowMat73_of_formal_unitary {N : ℕ}
   have hdet : IsUnit A.det := by
     have hmul := congrArg Matrix.det hBA
     rw [Matrix.det_mul, Matrix.det_one] at hmul
-    exact isUnit_of_mul_eq_one_right B.det A.det hmul
+    exact ⟨⟨A.det, B.det, by rw [mul_comm]; exact hmul, hmul⟩, rfl⟩
   exact (Matrix.isUnit_iff_isUnit_det A).mpr hdet
 
 private lemma finite_matrix_eventually_periodic {N : ℕ} {R : Type*} [CommRing R] [Fintype R]
@@ -2405,7 +2413,7 @@ private lemma zero_loss_shadow_rejection {N : ℕ}
       transitionAmp (mapMatrixZ72Mod73 M)
         (fun i => evalZ72Mod73 (ψf i))
         (fun j => evalZ72Mod73 (ψi j)) t = 0 := by
-    rw [← transitionAmp_map evalZ72Mod73 M ψf ψi t]
+    rw [mapMatrixZ72Mod73, ← transitionAmp_map evalZ72Mod73 M ψf ψi t]
     exact hev0
   unfold transitionAmp shadowMat73
   rw [smul_pow, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
