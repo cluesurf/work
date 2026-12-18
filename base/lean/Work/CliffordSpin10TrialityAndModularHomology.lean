@@ -2392,8 +2392,7 @@ private lemma dualCochainComplex_finrank_homology
         congr_arg ModuleCat.Hom.hom h2
       change Module.finrank (ZMod 3) (LinearMap.range ((dualCochainComplex C).d ((ComplexShape.up ℕ).prev 0) 0).hom) =
         Module.finrank (ZMod 3) (LinearMap.range (C.d 0 ((ComplexShape.down ℕ).next 0)).hom)
-      rw [hh1, hh2]
-      simp
+      rw [hh1, hh2, LinearMap.range_zero, LinearMap.range_zero, finrank_bot, finrank_bot]
     | succ n =>
       calc
         Module.finrank (ZMod 3) (LinearMap.range ((dualCochainComplex C).sc (n + 1)).f.hom)
@@ -2582,7 +2581,7 @@ private lemma exists_dual_cocycle_pairing {n₃ n₂ : ℕ}
   have hcd3 : ∀ x : Fin n₃ → ZMod 3, zmod3Dot c (d3 x) = 0 := by
     intro x
     rw [← hφ_eq]
-    exact (Submodule.mem_dualAnnihilator_iff.mp hφ_ann) (d3 x) ⟨x, rfl⟩
+    exact (Submodule.mem_dualAnnihilator φ).mp hφ_ann (d3 x) ⟨x, rfl⟩
   refine ⟨c, hcd3, hcz, ?_⟩
   intro b hb
   obtain ⟨x, rfl⟩ := hb
@@ -2950,7 +2949,14 @@ private lemma octLeft_orth (a : Fin 8) :
   have hL : (octLeft a)ᵀ * octLeft a = 1 := by
     have := congr_arg (((1 : ℂ) / 2) • ·) h1
     simpa [smul_smul] using this
-  exact ⟨hL, Matrix.mul_eq_one_comm.mp hL⟩
+  have hdet : IsUnit (octLeft a).det := Matrix.isUnit_det_of_left_inverse hL
+  have htr_eq : (octLeft a)ᵀ = (octLeft a)⁻¹ := by
+    calc
+      (octLeft a)ᵀ = (octLeft a)ᵀ * 1 := (Matrix.mul_one _).symm
+      _ = (octLeft a)ᵀ * (octLeft a * (octLeft a)⁻¹) := by rw [Matrix.mul_nonsing_inv _ hdet]
+      _ = ((octLeft a)ᵀ * octLeft a) * (octLeft a)⁻¹ := (Matrix.mul_assoc _ _ _).symm
+      _ = (octLeft a)⁻¹ := by rw [hL, Matrix.one_mul]
+  exact ⟨hL, by rw [htr_eq, Matrix.mul_nonsing_inv _ hdet]⟩
 
 private lemma octLeft_cliff_lower (a b : Fin 8) :
     octLeft a * (octLeft b)ᵀ + octLeft b * (octLeft a)ᵀ =
