@@ -13,7 +13,9 @@ public import Work.Base.Spectral
 public import Work.Base.Spin10
 public import Work.AdelicCyclotomicBruhatTitsAndCongruenceRank
 public import Work.AKLTHaldaneNonFFSpectralGap
+public import Work.BalabanD4CovariantGreenFunctionAndTomboulisDecimation
 public import Work.BanachOperatorLieTrotterAndLiebRobinson
+public import Work.CayleyTransformVonNeumannBicommutantAndEFTGravityCutoff
 public import Work.Cell24YMPolyakovReggeAndModular
 public import Work.ChiralSU5D4AuditAndObstructions
 public import Work.ChiralSU5D4DynamicalAudit
