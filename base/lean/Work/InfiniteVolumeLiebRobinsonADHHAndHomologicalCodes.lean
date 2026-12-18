@@ -2568,7 +2568,7 @@ private theorem truncated_bch_heisenberg_matching {𝓐 : Type*} [Ring 𝓐] [Al
       _ = T ^ M *
             ((((M - q)! : ℕ) : ℝ)⁻¹ * (((q ! : ℕ) : ℝ)⁻¹ * ((2 : ℝ)⁻¹ ^ (M - q) * (2 : ℝ)⁻¹ ^ q))) := by
             rw [hT]; ring
-      _ = T ^ M * ((((M - q)! : ℕ) : ℝ)⁻¹ * ((2 : ℝ)⁻¹ ^ (M - q) * (((q ! : ℕ) : ℝ)⁻¹ * (2 : ℝ)⁻¹ ^ q))) := by
+      _ = T ^ M * ((((M - q)! : ℕ) : ℝ)⁻¹ * ((((q ! : ℕ) : ℝ)⁻¹ * (2 : ℝ)⁻¹ ^ q) * (2 : ℝ)⁻¹ ^ (M - q))) := by
             ring
 
 end FormalSeriesRealAlgebra
@@ -4155,7 +4155,7 @@ private theorem iterClusterComm_norm_le {V E 𝓐 : Type*} [Fintype E] [Decidabl
         congr 1
         refine Finset.prod_congr rfl fun j _ => ?_
         dsimp [f]
-        have hget_j : (rest ++ [t])[j.1]'(by simp; omega) = rest[j.1] :=
+        have hget_j : (rest ++ [t])[j.1]'(by simp) = rest[j.1] :=
           List.getElem_append_left j.isLt
         rw [hget_j]
         have hsum_split :
@@ -4179,7 +4179,8 @@ private theorem iterClusterComm_norm_le {V E 𝓐 : Type*} [Fintype E] [Decidabl
           · intro i hi
             have hgt := (Finset.mem_filter.mp (Finset.mem_erase.mp hi).2).2
             exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hgt⟩
-          · intro i₁ _ i₂ _ heq; exact Fin.ext (congrArg Fin.val heq)
+          · intro i₁ _ i₂ _ heq
+            exact Fin.ext (congrArg (fun x : Fin rest.length => x.1) heq)
           · intro i hi
             have hgt := (Finset.mem_filter.mp hi).2
             refine ⟨i.castSucc, Finset.mem_erase.mpr ⟨?_, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hgt⟩⟩,
@@ -5883,6 +5884,1344 @@ theorem thm_local_extensive_norm_adhh_floquet_prethermalization
               mul_le_mul_of_nonneg_left h1cyc_Heff (Nat.cast_nonneg _)
         _ = 32 * (Fintype.card E : ℝ) * (Δ : ℝ) * j_loc * (N_cycles : ℝ) * ((2 : ℝ)⁻¹) ^ n_star := by
               ring
+
+/-! ## Section 3: Weyl Spectral-Gap Perturbation Stability & Gosset-Mozgunov `1/(n(n+1))` Bootstrap -/
+
+/-- Euclidean `ℓ²`-operator norm `‖Matrix.toEuclideanCLM M‖` on `Matrix (Fin d) (Fin d) ℂ`. -/
+def l2OpNorm {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ) : ℝ :=
+  ‖Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ) M‖
+
+/-- Parabolic Gosset-Mozgunov weight `c_j = (j + 1) (n - j)` for `j ∈ {0, ..., n - 1}`. -/
+def gmWeight (n j : ℕ) : ℕ :=
+  (j + 1) * (n - j)
+
+/-- Unnormalized parabolic local Hamiltonian `B_{n,i} = ∑_{k=0}^{n-1} c_k P_{i+k}` on `ZMod L`. -/
+def gmWeightedBlock {d : Type*} [Fintype d] [DecidableEq d] {L : ℕ} [NeZero L]
+    (P : ZMod L → Matrix d d ℂ) (n : ℕ) (i : ZMod L) : Matrix d d ℂ :=
+  ∑ k ∈ Finset.range n, ((gmWeight n k : ℕ) : ℝ) • P (i + (k : ZMod L))
+
+/-- Normalized Gosset-Mozgunov local Hamiltonian
+    `h̃_{n,i} = (1 / (n (n + 1))) ∑_{k=0}^{n-1} c_k P_{i+k}` on `ZMod L`. -/
+def gmLocalHamiltonian {d : Type*} [Fintype d] [DecidableEq d] {L : ℕ} [NeZero L]
+    (P : ZMod L → Matrix d d ℂ) (n : ℕ) (i : ZMod L) : Matrix d d ℂ :=
+  (((n * (n + 1) : ℕ) : ℝ)⁻¹) • gmWeightedBlock P n i
+
+/-- Lag-`r` autocorrelation of the parabolic weights:
+    `a(n, r) = ∑_{k=0}^{n-1-r} c_k c_{k+r}`. -/
+def gmWeightAutocorr (n r : ℕ) : ℕ :=
+  ∑ k ∈ Finset.range (n - r), gmWeight n k * gmWeight n (k + r)
+
+/-- Gosset-Mozgunov commuting-pair remainder `Q_GM` on `ZMod L`:
+    `∑_{r=2}^{L-2} (a(n, 1) - (a(n, r) + a(n, L - r))) • knabeLagSum P r`. -/
+def gmCommutingRemainder {d : Type*} [Fintype d] [DecidableEq d] {L : ℕ} [NeZero L]
+    (P : ZMod L → Matrix d d ℂ) (n : ℕ) : Matrix d d ℂ :=
+  ∑ r ∈ Finset.Ico 2 (L - 1),
+    (gmWeightAutocorr n 1 - (gmWeightAutocorr n r + gmWeightAutocorr n (L - r))) •
+      knabeLagSum P r
+
+/-- Explicit rational `2 × 2` orthogonal-projection chain on `ZMod 6` (`n = 3`, Pythagorean triple
+    `20^2 + 21^2 = 29^2`) separating the quadratic Gosset-Mozgunov threshold `1 / 12` from Knabe's
+    `1 / 3`: Knabe's unweighted local gap is `9 / 29 < 1 / 3` (no bound), whereas the weighted
+    Gosset-Mozgunov local gap exceeds `7 / 80 > 1 / 12` and certifies global gap `≥ 1 / 48`. -/
+def gmWitnessProj : ZMod 6 → Matrix (Fin 2) (Fin 2) ℂ := fun i =>
+  match i.val with
+  | 0 => !![(1 : ℂ), 0; 0, 0]
+  | 1 => ((1 : ℂ) / 841) • !![(400 : ℂ), 420; 420, 441]
+  | _ => 0
+
+section WeylPerturbationHelpers
+
+private theorem finrank_sup_add_finrank_inf_complex {E : Type*} [AddCommGroup E] [Module ℂ E]
+    [Module.Finite ℂ E] (s t : Submodule ℂ E) :
+    Module.finrank ℂ (s ⊔ t : Submodule ℂ E) + Module.finrank ℂ (s ⊓ t : Submodule ℂ E) =
+      Module.finrank ℂ s + Module.finrank ℂ t := by
+  rw [← Nat.cast_inj (R := Cardinal), Nat.cast_add, Nat.cast_add,
+    Submodule.finrank_eq_rank, Submodule.finrank_eq_rank,
+    Submodule.finrank_eq_rank, Submodule.finrank_eq_rank]
+  exact Submodule.rank_sup_add_rank_inf_eq s t
+
+private theorem hermitian_rayleigh_expansion {d : ℕ} {A : Matrix (Fin d) (Fin d) ℂ}
+    (hA : A.IsHermitian) (x : EuclideanSpace ℂ (Fin d)) :
+    let sA := Matrix.isSymmetric_toEuclideanLin_iff.mpr hA
+    let b := sA.eigenvectorBasis finrank_euclideanSpace
+    (inner ℂ x (Matrix.toEuclideanLin A x)).re =
+      ∑ i : Fin (Fintype.card (Fin d)), hA.eigenvalues₀ i * ‖b.repr x i‖ ^ 2 ∧
+    ‖x‖ ^ 2 = ∑ i : Fin (Fintype.card (Fin d)), ‖b.repr x i‖ ^ 2 := by
+  intro sA b
+  have hexp : x = ∑ i : Fin (Fintype.card (Fin d)), b.repr x i • b i := (b.sum_repr x).symm
+  have hTx : Matrix.toEuclideanLin A x =
+      ∑ j : Fin (Fintype.card (Fin d)),
+        (b.repr x j * ((hA.eigenvalues₀ j : ℝ) : ℂ)) • b j := by
+    conv_lhs => rw [hexp]
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [map_smul]
+    have heig := sA.apply_eigenvectorBasis finrank_euclideanSpace j
+    change Matrix.toEuclideanLin A (b j) = ((hA.eigenvalues₀ j : ℝ) : ℂ) • b j at heig
+    rw [heig, smul_smul]
+  have hinner_basis : ∀ i j : Fin (Fintype.card (Fin d)),
+      inner ℂ (b i) (b j) = if i = j then (1 : ℂ) else 0 := by
+    intro i j
+    by_cases hij : i = j
+    · subst hij
+      simp only [↓reduceIte, inner_self_eq_norm_sq_to_K, b.orthonormal.1 i, one_pow,
+        Complex.ofReal_one]
+    · simp only [hij, ↓reduceIte]
+      exact b.orthonormal.2 hij
+  have hquad : ∀ (w : Fin (Fintype.card (Fin d)) → ℂ),
+      inner ℂ x (∑ j : Fin (Fintype.card (Fin d)), w j • b j) =
+        ∑ i : Fin (Fintype.card (Fin d)), starRingEnd ℂ (b.repr x i) * w i := by
+    intro w
+    conv_lhs => rw [hexp]
+    rw [sum_inner]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [inner_sum]
+    rw [Finset.sum_eq_single i]
+    · rw [inner_smul_left, inner_smul_right, hinner_basis i i]
+      simp [mul_assoc]
+    · intro j _ hji
+      rw [inner_smul_left, inner_smul_right, hinner_basis i j, if_neg hji.symm]
+      simp
+    · intro h; exact (h (Finset.mem_univ i)).elim
+  have hmul_conj : ∀ z : ℂ, (starRingEnd ℂ z * z) = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
+    intro z
+    rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+  constructor
+  · rw [hTx, hquad, Complex.re_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    have h1 : starRingEnd ℂ (b.repr x i) * (b.repr x i * ((hA.eigenvalues₀ i : ℝ) : ℂ)) =
+        ((hA.eigenvalues₀ i * ‖b.repr x i‖ ^ 2 : ℝ) : ℂ) := by
+      rw [← mul_assoc, hmul_conj]
+      push_cast; ring
+    rw [h1, Complex.ofReal_re]
+  · have hnorm : ((‖x‖ ^ 2 : ℝ) : ℂ) = inner ℂ x x := (inner_self_eq_norm_sq_to_K (𝕜 := ℂ) x).symm
+    have hre := congrArg Complex.re hnorm
+    rw [Complex.ofReal_re] at hre
+    rw [hre]
+    conv_lhs => rw [hexp]
+    rw [← hexp, hquad (fun i => b.repr x i), Complex.re_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [hmul_conj, Complex.ofReal_re]
+
+private theorem weyl_eigenvalues₀_upper {d : ℕ} {H V : Matrix (Fin d) (Fin d) ℂ}
+    (hH : H.IsHermitian) (hV : V.IsHermitian)
+    (k : Fin (Fintype.card (Fin d))) :
+    (hH.add hV).eigenvalues₀ k ≤ hH.eigenvalues₀ k + l2OpNorm V := by
+  let hHV : (H + V).IsHermitian := hH.add hV
+  let N : ℕ := Fintype.card (Fin d)
+  let E := EuclideanSpace ℂ (Fin d)
+  let sH := Matrix.isSymmetric_toEuclideanLin_iff.mpr hH
+  let sHV := Matrix.isSymmetric_toEuclideanLin_iff.mpr hHV
+  let bH := sH.eigenvectorBasis finrank_euclideanSpace
+  let bHV := sHV.eigenvectorBasis finrank_euclideanSpace
+  -- Define `U = ker fU` (coords `i > k` vanish in `bHV`) and `W = ker fW` (coords `j < k` vanish in `bH`).
+  let fU : E →ₗ[ℂ] ({i : Fin N // k < i} → ℂ) :=
+    { toFun := fun x i => bHV.repr x i.1
+      map_add' := fun x y => by ext i; simp
+      map_smul' := fun c x => by ext i; simp }
+  let fW : E →ₗ[ℂ] ({j : Fin N // j < k} → ℂ) :=
+    { toFun := fun x j => bH.repr x j.1
+      map_add' := fun x y => by ext j; simp
+      map_smul' := fun c x => by ext j; simp }
+  have hfU_surj : Function.Surjective fU := by
+    intro v
+    refine ⟨bHV.repr.symm (WithLp.toLp 2 fun i : Fin N => if h : k < i then v ⟨i, h⟩ else 0), ?_⟩
+    ext ⟨i, hi⟩
+    simp [fU, hi]
+  have hfW_surj : Function.Surjective fW := by
+    intro v
+    refine ⟨bH.repr.symm (WithLp.toLp 2 fun j : Fin N => if h : j < k then v ⟨j, h⟩ else 0), ?_⟩
+    ext ⟨j, hj⟩
+    simp [fW, hj]
+  have hfinE : Module.finrank ℂ E = N := finrank_euclideanSpace
+  have hfinU_add : Module.finrank ℂ ({i : Fin N // k < i} → ℂ) +
+      Module.finrank ℂ (LinearMap.ker fU) = N := by
+    have hq := (LinearMap.ker fU).finrank_quotient_add_finrank
+    have hr : LinearMap.range fU = ⊤ := LinearMap.range_eq_top.mpr hfU_surj
+    have heq := LinearEquiv.finrank_eq fU.quotKerEquivRange
+    rw [hr, finrank_top] at heq
+    rw [heq, hfinE] at hq
+    exact hq
+  have hfinW_add : Module.finrank ℂ ({j : Fin N // j < k} → ℂ) +
+      Module.finrank ℂ (LinearMap.ker fW) = N := by
+    have hq := (LinearMap.ker fW).finrank_quotient_add_finrank
+    have hr : LinearMap.range fW = ⊤ := LinearMap.range_eq_top.mpr hfW_surj
+    have heq := LinearEquiv.finrank_eq fW.quotKerEquivRange
+    rw [hr, finrank_top] at heq
+    rw [heq, hfinE] at hq
+    exact hq
+  have hcard_gt : Fintype.card {i : Fin N // k < i} = N - 1 - k.1 := by
+    rw [Fintype.card_subtype]
+    have hbij : (Finset.univ.filter fun i : Fin N => k < i) =
+        (Finset.Ioo k.1 N).attach.image fun m => ⟨m.1, (Finset.mem_Ioo.mp m.2).2⟩ := by
+      ext i
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image,
+        Finset.mem_attach, Subtype.exists, Finset.mem_Ioo, Fin.lt_def]
+      constructor
+      · intro hlt; exact ⟨i.1, ⟨hlt, i.isLt⟩, rfl⟩
+      · rintro ⟨m, ⟨h1, h2⟩, heq⟩; have := congrArg Fin.val heq; dsimp at this; omega
+    rw [hbij, Finset.card_image_of_injective]
+    · simp [Nat.card_Ioo]; omega
+    · intro a b hab; exact Subtype.ext (congrArg Fin.val hab)
+  have hcard_lt : Fintype.card {j : Fin N // j < k} = k.1 := by
+    rw [Fintype.card_subtype]
+    have hbij : (Finset.univ.filter fun j : Fin N => j < k) =
+        (Finset.range k.1).attach.image fun m => ⟨m.1, lt_trans (Finset.mem_range.mp m.2) k.isLt⟩ := by
+      ext j
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image,
+        Finset.mem_attach, Subtype.exists, Finset.mem_range, Fin.lt_def]
+      constructor
+      · intro hlt; exact ⟨j.1, hlt, rfl⟩
+      · rintro ⟨m, hm, heq⟩; have := congrArg Fin.val heq; dsimp at this; omega
+    rw [hbij, Finset.card_image_of_injective]
+    · simp
+    · intro a b hab; exact Subtype.ext (congrArg Fin.val hab)
+  have hrankU : Module.finrank ℂ (LinearMap.ker fU) = k.1 + 1 := by
+    have hpi : Module.finrank ℂ ({i : Fin N // k < i} → ℂ) = Fintype.card {i : Fin N // k < i} := by
+      simp [Module.finrank_pi]
+    rw [hpi, hcard_gt] at hfinU_add
+    have hk : k.1 < N := k.isLt
+    omega
+  have hrankW : Module.finrank ℂ (LinearMap.ker fW) = N - k.1 := by
+    have hpi : Module.finrank ℂ ({j : Fin N // j < k} → ℂ) = Fintype.card {j : Fin N // j < k} := by
+      simp [Module.finrank_pi]
+    rw [hpi, hcard_lt] at hfinW_add
+    have hk : k.1 < N := k.isLt
+    omega
+  have hsup_le : Module.finrank ℂ ((LinearMap.ker fU ⊔ LinearMap.ker fW : Submodule ℂ E)) ≤ N := by
+    rw [← hfinE]
+    exact Submodule.finrank_le _
+  have hinf_pos : 1 ≤ Module.finrank ℂ ((LinearMap.ker fU ⊓ LinearMap.ker fW : Submodule ℂ E)) := by
+    have hsum := finrank_sup_add_finrank_inf_complex (LinearMap.ker fU) (LinearMap.ker fW)
+    rw [hrankU, hrankW] at hsum
+    have hk : k.1 < N := k.isLt
+    omega
+  have hinf_ne_bot : (LinearMap.ker fU ⊓ LinearMap.ker fW : Submodule ℂ E) ≠ ⊥ := by
+    intro hbot
+    rw [hbot, finrank_bot] at hinf_pos
+    omega
+  obtain ⟨x, hx_mem, hx_ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hinf_ne_bot
+  obtain ⟨hxU, hxW⟩ := Submodule.mem_inf.mp hx_mem
+  have hxU_zero : ∀ i : Fin N, k < i → bHV.repr x i = 0 := by
+    intro i hi
+    have := congrFun (LinearMap.mem_ker.mp hxU) ⟨i, hi⟩
+    simpa [fU] using this
+  have hxW_zero : ∀ j : Fin N, j < k → bH.repr x j = 0 := by
+    intro j hj
+    have := congrFun (LinearMap.mem_ker.mp hxW) ⟨j, hj⟩
+    simpa [fW] using this
+  -- Rayleigh lower bound for `H + V` on `x ∈ ker fU`.
+  obtain ⟨hrayHV, hnormHV⟩ := hermitian_rayleigh_expansion hHV x
+  have hlowHV : hHV.eigenvalues₀ k * ‖x‖ ^ 2 ≤ (inner ℂ x (Matrix.toEuclideanLin (H + V) x)).re := by
+    rw [hrayHV, hnormHV, Finset.mul_sum]
+    refine Finset.sum_le_sum fun i _ => ?_
+    by_cases hik : k < i
+    · rw [hxU_zero i hik, norm_zero, zero_pow (by norm_num), mul_zero, mul_zero]
+    · have hle : i ≤ k := not_lt.mp hik
+      exact mul_le_mul_of_nonneg_right (hHV.eigenvalues₀_antitone hle) (sq_nonneg _)
+  -- Rayleigh upper bound for `H` on `x ∈ ker fW`.
+  obtain ⟨hrayH, hnormH⟩ := hermitian_rayleigh_expansion hH x
+  have hupH : (inner ℂ x (Matrix.toEuclideanLin H x)).re ≤ hH.eigenvalues₀ k * ‖x‖ ^ 2 := by
+    rw [hrayH, hnormH, Finset.mul_sum]
+    refine Finset.sum_le_sum fun j _ => ?_
+    by_cases hjk : j < k
+    · rw [hxW_zero j hjk, norm_zero, zero_pow (by norm_num), mul_zero, mul_zero]
+    · have hge : k ≤ j := not_lt.mp hjk
+      exact mul_le_mul_of_nonneg_right (hH.eigenvalues₀_antitone hge) (sq_nonneg _)
+  -- Operator-norm bound for `V`.
+  have hupV : (inner ℂ x (Matrix.toEuclideanLin V x)).re ≤ l2OpNorm V * ‖x‖ ^ 2 := by
+    have hclm : Matrix.toEuclideanLin V x = Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ) V x := rfl
+    rw [hclm]
+    calc
+      (inner ℂ x (Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ) V x)).re
+          ≤ ‖inner ℂ x (Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ) V x)‖ := Complex.re_le_norm _
+      _ ≤ ‖x‖ * ‖Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ) V x‖ := norm_inner_le_norm _ _
+      _ ≤ ‖x‖ * (l2OpNorm V * ‖x‖) :=
+            mul_le_mul_of_nonneg_left
+              (ContinuousLinearMap.le_opNorm (Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ) V) x)
+              (norm_nonneg x)
+      _ = l2OpNorm V * ‖x‖ ^ 2 := by ring
+  -- Combine and divide by `‖x‖ ^ 2 > 0`.
+  have hsplit : (inner ℂ x (Matrix.toEuclideanLin (H + V) x)).re =
+      (inner ℂ x (Matrix.toEuclideanLin H x)).re + (inner ℂ x (Matrix.toEuclideanLin V x)).re := by
+    rw [map_add, LinearMap.add_apply, inner_add_right, Complex.add_re]
+  have hnorm_pos : 0 < ‖x‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hx_ne)
+  have hineq : hHV.eigenvalues₀ k * ‖x‖ ^ 2 ≤ (hH.eigenvalues₀ k + l2OpNorm V) * ‖x‖ ^ 2 := by
+    rw [add_mul]; linarith
+  exact le_of_mul_le_mul_right hineq hnorm_pos
+
+private theorem weyl_eigenvalues₀_abs_sub_le {d : ℕ} {H V : Matrix (Fin d) (Fin d) ℂ}
+    (hH : H.IsHermitian) (hV : V.IsHermitian)
+    (k : Fin (Fintype.card (Fin d))) :
+    |(hH.add hV).eigenvalues₀ k - hH.eigenvalues₀ k| ≤ l2OpNorm V := by
+  have h1 := weyl_eigenvalues₀_upper hH hV k
+  have hnegV : (-V).IsHermitian := by
+    rw [Matrix.IsHermitian, Matrix.conjTranspose_neg, hV.eq]
+  have h2_raw := weyl_eigenvalues₀_upper (hH.add hV) hnegV k
+  have hnorm_neg : l2OpNorm (-V) = l2OpNorm V := by
+    dsimp [l2OpNorm]
+    rw [map_neg, norm_neg]
+  have heig_eq : ((hH.add hV).add hnegV).eigenvalues₀ k = hH.eigenvalues₀ k := by
+    have hmat : (H + V) + (-V) = H := add_neg_cancel_right H V
+    have hchar : ((H + V) + (-V)).charpoly = H.charpoly := by rw [hmat]
+    have hfun := (Matrix.IsHermitian.eigenvalues_eq_eigenvalues_iff ((hH.add hV).add hnegV) hH).mpr hchar
+    have hσ := Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin d)))
+    -- Directly relate via `eigenvalues` at `(Fintype.equivOfCardEq (Fintype.card_fin d)) k`.
+    have hpt := congrFun hfun ((Fintype.equivOfCardEq (Fintype.card_fin d)) k)
+    simpa [Matrix.IsHermitian.eigenvalues] using hpt
+  rw [heig_eq, hnorm_neg] at h2_raw
+  rw [abs_le]
+  constructor <;> linarith
+
+end WeylPerturbationHelpers
+
+section GossetMozgunovHelpers
+
+private theorem gm_real_smul_eq_complex_smul {d : Type*} (r : ℝ) (A : Matrix d d ℂ) :
+    (r : ℝ) • A = (r : ℂ) • A := by
+  ext i j; simp [Complex.real_smul]
+
+private theorem gm_real_nsmul_eq {d : Type*} (k : ℕ) (M : Matrix d d ℂ) :
+    ((k : ℝ) • M) = k • M := by
+  induction k with
+  | zero => simp
+  | succ m ih => rw [Nat.cast_succ, add_smul, one_smul, succ_nsmul, ih]
+
+private theorem gm_isHermitian_real_smul {d : Type*} {A : Matrix d d ℂ}
+    (hA : A.IsHermitian) (r : ℝ) : ((r : ℝ) • A).IsHermitian := by
+  rw [gm_real_smul_eq_complex_smul, Matrix.IsHermitian, Matrix.conjTranspose_smul, hA.eq]
+  simp
+
+private theorem gm_posSemidef_real_smul {d : Type*} [Fintype d] [DecidableEq d]
+    {A : Matrix d d ℂ} (hA : A.PosSemidef) {r : ℝ} (hr : 0 ≤ r) :
+    ((r : ℝ) • A).PosSemidef := by
+  refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg (gm_isHermitian_real_smul hA.isHermitian r) ?_
+  intro x
+  have hx := hA.dotProduct_mulVec_nonneg x
+  rw [gm_real_smul_eq_complex_smul, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
+  rw [Complex.nonneg_iff] at hx ⊢
+  refine ⟨?_, ?_⟩
+  · simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+    exact mul_nonneg hr hx.1
+  · simp [← hx.2]
+
+private theorem gm_posSemidef_nsmul {d : Type*} [Fintype d] [DecidableEq d]
+    {A : Matrix d d ℂ} (hA : A.PosSemidef) (k : ℕ) : (k • A).PosSemidef := by
+  induction k with
+  | zero => simpa using (Matrix.PosSemidef.zero (n := d) (R := ℂ))
+  | succ m ih => rw [succ_nsmul]; exact ih.add hA
+
+private theorem gm_posSemidef_commuting_proj_mul {d : Type*} [Fintype d] [DecidableEq d]
+    {A B : Matrix d d ℂ}
+    (hA_proj : A * A = A) (hB_proj : B * B = B)
+    (hA_herm : A.IsHermitian) (hB_herm : B.IsHermitian)
+    (hComm : A * B = B * A) : (A * B).PosSemidef := by
+  have hEq : A * B = (A * B)ᴴ * (A * B) := by
+    calc A * B
+        = A * (B * B) := by rw [hB_proj]
+      _ = (A * B) * B := by rw [Matrix.mul_assoc]
+      _ = (B * A) * B := by rw [hComm]
+      _ = B * (A * B) := by rw [Matrix.mul_assoc]
+      _ = B * ((A * A) * B) := by rw [hA_proj]
+      _ = (B * A) * (A * B) := by simp only [Matrix.mul_assoc]
+      _ = (Bᴴ * Aᴴ) * (A * B) := by rw [hA_herm.eq, hB_herm.eq]
+      _ = (A * B)ᴴ * (A * B) := by rw [Matrix.conjTranspose_mul]
+  rw [hEq]
+  exact Matrix.posSemidef_conjTranspose_mul_self (A * B)
+
+private theorem gm_zmod_sum_shift {L : ℕ} [NeZero L] {M : Type*} [AddCommMonoid M]
+    (f : ZMod L → M) (a : ZMod L) :
+    (∑ i : ZMod L, f (i + a)) = ∑ i : ZMod L, f i :=
+  Fintype.sum_equiv (Equiv.addRight a) _ _ fun _ => rfl
+
+private theorem gm_zmod_sum_range_eq_univ {L : ℕ} [NeZero L] {M : Type*} [AddCommMonoid M]
+    (f : ZMod L → M) :
+    (∑ r ∈ Finset.range L, f (r : ZMod L)) = ∑ j : ZMod L, f j := by
+  have h1 : (∑ r ∈ Finset.range L, f (r : ZMod L)) = ∑ r : Fin L, f ((r.val : ℕ) : ZMod L) := by
+    rw [Fin.sum_univ_eq_sum_range (fun k : ℕ => f (k : ZMod L)) L]
+  rw [h1]
+  refine Fintype.sum_equiv (ZMod.finEquiv L).toEquiv _ _ fun r => ?_
+  congr 1
+  cases L with
+  | zero => exact absurd rfl (NeZero.ne 0)
+  | succ m => apply Fin.ext; exact ZMod.val_natCast_of_lt r.isLt
+
+private theorem gm_star_dotProduct_self_re_pos {d : Type*} [Fintype d]
+    {ψ : d → ℂ} (hψ : ψ ≠ 0) : 0 < (star ψ ⬝ᵥ ψ).re := by
+  have hRe : (star ψ ⬝ᵥ ψ).re = ∑ i : d, ((ψ i).re ^ 2 + (ψ i).im ^ 2) := by
+    simp only [dotProduct, Pi.star_apply, Complex.star_def, Complex.re_sum,
+      Complex.mul_re, Complex.conj_re, Complex.conj_im, neg_mul, sub_neg_eq_add, sq]
+  rw [hRe]
+  have hExists : ∃ i : d, ψ i ≠ 0 := by
+    by_contra hall; push Not at hall; exact hψ (funext hall)
+  obtain ⟨i₀, hi₀⟩ := hExists
+  refine Finset.sum_pos' (fun i _ => by positivity) ⟨i₀, Finset.mem_univ i₀, ?_⟩
+  by_contra hle; push Not at hle
+  have hre0 : (ψ i₀).re = 0 := by nlinarith [sq_nonneg (ψ i₀).re, sq_nonneg (ψ i₀).im]
+  have him0 : (ψ i₀).im = 0 := by nlinarith [sq_nonneg (ψ i₀).re, sq_nonneg (ψ i₀).im]
+  exact hi₀ (Complex.ext hre0 him0)
+
+-- Elementary integer power-sum formulas for exact parabolic weight identities.
+private theorem int_sum_range_pow1 : ∀ m : ℕ,
+    2 * ∑ k ∈ Finset.range m, (k : ℤ) = (m : ℤ) * ((m : ℤ) - 1)
+  | 0 => by simp
+  | m + 1 => by
+      rw [Finset.sum_range_succ, mul_add, int_sum_range_pow1 m]; push_cast; ring
+
+private theorem int_sum_range_pow2 : ∀ m : ℕ,
+    6 * ∑ k ∈ Finset.range m, ((k : ℤ) ^ 2) = (m : ℤ) * ((m : ℤ) - 1) * (2 * (m : ℤ) - 1)
+  | 0 => by simp
+  | m + 1 => by
+      rw [Finset.sum_range_succ, mul_add, int_sum_range_pow2 m]; push_cast; ring
+
+private theorem int_sum_range_pow3 : ∀ m : ℕ,
+    4 * ∑ k ∈ Finset.range m, ((k : ℤ) ^ 3) = (m : ℤ) ^ 2 * ((m : ℤ) - 1) ^ 2
+  | 0 => by simp
+  | m + 1 => by
+      rw [Finset.sum_range_succ, mul_add, int_sum_range_pow3 m]; push_cast; ring
+
+private theorem int_sum_range_pow4 : ∀ m : ℕ,
+    30 * ∑ k ∈ Finset.range m, ((k : ℤ) ^ 4) =
+      (m : ℤ) * ((m : ℤ) - 1) * (2 * (m : ℤ) - 1) * (3 * (m : ℤ) ^ 2 - 3 * (m : ℤ) - 1)
+  | 0 => by simp
+  | m + 1 => by
+      rw [Finset.sum_range_succ, mul_add, int_sum_range_pow4 m]; push_cast; ring
+
+private theorem gmWeight_sum_closed (n : ℕ) :
+    6 * ∑ k ∈ Finset.range n, gmWeight n k = n * (n + 1) * (n + 2) := by
+  have hz : (6 : ℤ) * ∑ k ∈ Finset.range n, ((gmWeight n k : ℕ) : ℤ) =
+      (n : ℤ) * ((n : ℤ) + 1) * ((n : ℤ) + 2) := by
+    have hterm : ∀ k ∈ Finset.range n,
+        ((gmWeight n k : ℕ) : ℤ) = ((n : ℤ) + ((n : ℤ) - 1) * (k : ℤ) - (k : ℤ) ^ 2) := by
+      intro k hk
+      have hkn : k ≤ n := le_of_lt (Finset.mem_range.mp hk)
+      simp only [gmWeight, Nat.cast_mul, Nat.cast_add, Nat.cast_one, Nat.cast_sub hkn]
+      ring
+    rw [Finset.sum_congr rfl hterm]
+    simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_const, Finset.card_range,
+      nsmul_eq_mul, ← Finset.mul_sum]
+    have h1 := int_sum_range_pow1 n
+    have h2 := int_sum_range_pow2 n
+    linarith [mul_eq_mul_left_iff.mpr (Or.inl h1), h2]
+  exact_mod_cast hz
+
+private theorem gmWeightAutocorr_closed (n r : ℕ) (hr : r ≤ n) :
+    30 * gmWeightAutocorr n r =
+      (n - r) * (n - r + 1) * (n - r + 2) *
+        ((n - r + 1) ^ 2 + 1 + 5 * r * (n + 1)) := by
+  let m : ℕ := n - r
+  have hnr : n = m + r := by omega
+  have hz : (30 : ℤ) * ((gmWeightAutocorr n r : ℕ) : ℤ) =
+      (m : ℤ) * ((m : ℤ) + 1) * ((m : ℤ) + 2) *
+        (((m : ℤ) + 1) ^ 2 + 1 + 5 * (r : ℤ) * ((m : ℤ) + (r : ℤ) + 1)) := by
+    unfold gmWeightAutocorr
+    rw [Nat.cast_sum]
+    have hterm : ∀ k ∈ Finset.range m,
+        ((gmWeight n k * gmWeight n (k + r) : ℕ) : ℤ) =
+          (((m : ℤ) * ((m : ℤ) + (r : ℤ)) * ((r : ℤ) + 1)) +
+           ((m : ℤ) ^ 2 + (m : ℤ) * (r : ℤ) - (r : ℤ) ^ 2 - (r : ℤ) - 2 * (m : ℤ)) * (k : ℤ) +
+           (-(m : ℤ) ^ 2 - (m : ℤ) * (r : ℤ) + (r : ℤ) ^ 2 - 2 * (m : ℤ) - 1) * (k : ℤ) ^ 2 +
+           (2 * (m : ℤ) - 2) * (k : ℤ) ^ 3 +
+           (k : ℤ) ^ 4) := by
+      intro k hk
+      have hkm : k < m := Finset.mem_range.mp hk
+      have h1 : k ≤ n := by omega
+      have h2 : k + r ≤ n := by omega
+      simp only [gmWeight, Nat.cast_mul, Nat.cast_add, Nat.cast_one, Nat.cast_sub h1,
+        Nat.cast_sub h2, hnr]
+      ring
+    rw [show n - r = m from rfl, Finset.sum_congr rfl hterm]
+    simp only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
+      ← Finset.mul_sum]
+    set S1 := ∑ k ∈ Finset.range m, (k : ℤ)
+    set S2 := ∑ k ∈ Finset.range m, (k : ℤ) ^ 2
+    set S3 := ∑ k ∈ Finset.range m, (k : ℤ) ^ 3
+    set S4 := ∑ k ∈ Finset.range m, (k : ℤ) ^ 4
+    have h1 : 2 * S1 = (m : ℤ) * ((m : ℤ) - 1) := int_sum_range_pow1 m
+    have h2 : 6 * S2 = (m : ℤ) * ((m : ℤ) - 1) * (2 * (m : ℤ) - 1) := int_sum_range_pow2 m
+    have h3 : 4 * S3 = (m : ℤ) ^ 2 * ((m : ℤ) - 1) ^ 2 := int_sum_range_pow3 m
+    have h4 : 30 * S4 = (m : ℤ) * ((m : ℤ) - 1) * (2 * (m : ℤ) - 1) *
+        (3 * (m : ℤ) ^ 2 - 3 * (m : ℤ) - 1) := int_sum_range_pow4 m
+    have h1' : 30 * S1 = 15 * ((m : ℤ) * ((m : ℤ) - 1)) := by linarith
+    have h2' : 30 * S2 = 5 * ((m : ℤ) * ((m : ℤ) - 1) * (2 * (m : ℤ) - 1)) := by linarith
+    have h3' : 60 * S3 = 15 * ((m : ℤ) ^ 2 * ((m : ℤ) - 1) ^ 2) := by linarith
+    -- Multiply both sides by 2 so every coefficient is an integer multiple of `30*S1, 30*S2, 60*S3, 30*S4`.
+    have htwice :
+        2 * (30 * ((m : ℤ) * ((m : ℤ) * ((m : ℤ) + (r : ℤ)) * ((r : ℤ) + 1)) +
+          ((m : ℤ) ^ 2 + (m : ℤ) * (r : ℤ) - (r : ℤ) ^ 2 - (r : ℤ) - 2 * (m : ℤ)) * S1 +
+          (-(m : ℤ) ^ 2 - (m : ℤ) * (r : ℤ) + (r : ℤ) ^ 2 - 2 * (m : ℤ) - 1) * S2 +
+          (2 * (m : ℤ) - 2) * S3 + S4)) =
+        2 * ((m : ℤ) * ((m : ℤ) + 1) * ((m : ℤ) + 2) *
+          (((m : ℤ) + 1) ^ 2 + 1 + 5 * (r : ℤ) * ((m : ℤ) + (r : ℤ) + 1))) := by
+      have hlin :
+          2 * (30 * ((m : ℤ) * ((m : ℤ) * ((m : ℤ) + (r : ℤ)) * ((r : ℤ) + 1)) +
+            ((m : ℤ) ^ 2 + (m : ℤ) * (r : ℤ) - (r : ℤ) ^ 2 - (r : ℤ) - 2 * (m : ℤ)) * S1 +
+            (-(m : ℤ) ^ 2 - (m : ℤ) * (r : ℤ) + (r : ℤ) ^ 2 - 2 * (m : ℤ) - 1) * S2 +
+            (2 * (m : ℤ) - 2) * S3 + S4)) =
+          60 * ((m : ℤ) * ((m : ℤ) * ((m : ℤ) + (r : ℤ)) * ((r : ℤ) + 1))) +
+          2 * ((m : ℤ) ^ 2 + (m : ℤ) * (r : ℤ) - (r : ℤ) ^ 2 - (r : ℤ) - 2 * (m : ℤ)) * (30 * S1) +
+          2 * (-(m : ℤ) ^ 2 - (m : ℤ) * (r : ℤ) + (r : ℤ) ^ 2 - 2 * (m : ℤ) - 1) * (30 * S2) +
+          (2 * (m : ℤ) - 2) * (60 * S3) + 2 * (30 * S4) := by ring
+      rw [hlin, h1', h2', h3', h4]
+      ring
+    linarith
+  have hz' : (30 : ℤ) * ((gmWeightAutocorr n r : ℕ) : ℤ) =
+      ((n - r : ℕ) : ℤ) * (((n - r : ℕ) : ℤ) + 1) * (((n - r : ℕ) : ℤ) + 2) *
+        ((((n - r : ℕ) : ℤ) + 1) ^ 2 + 1 + 5 * (r : ℤ) * ((n : ℤ) + 1)) := by
+    have hadd : ((m : ℤ) + (r : ℤ)) = (n : ℤ) := by exact_mod_cast hnr.symm
+    simpa only [m, hadd] using hz
+  exact_mod_cast hz'
+
+private theorem gmWeightAutocorr_zero_eq (n : ℕ) :
+    gmWeightAutocorr n 0 = gmWeightAutocorr n 1 + ∑ k ∈ Finset.range n, gmWeight n k := by
+  cases n with
+  | zero => simp [gmWeightAutocorr]
+  | succ m =>
+      have h0 := gmWeightAutocorr_closed (m + 1) 0 (Nat.zero_le _)
+      have h1 := gmWeightAutocorr_closed (m + 1) 1 (Nat.succ_le_succ (Nat.zero_le _))
+      have hW := gmWeight_sum_closed (m + 1)
+      have h30 : 30 * gmWeightAutocorr (m + 1) 0 =
+          30 * (gmWeightAutocorr (m + 1) 1 + ∑ k ∈ Finset.range (m + 1), gmWeight (m + 1) k) := by
+        rw [mul_add, h0, h1, show 30 * ∑ k ∈ Finset.range (m + 1), gmWeight (m + 1) k =
+          5 * (6 * ∑ k ∈ Finset.range (m + 1), gmWeight (m + 1) k) by ring, hW]
+        simp only [Nat.sub_zero, Nat.add_sub_cancel]
+        ring
+      omega
+
+private theorem gmWeightAutocorr_one_closed (n : ℕ) (hn : 1 ≤ n) :
+    30 * gmWeightAutocorr n 1 = n * (n + 1) * (n + 2) * (n - 1) * (n + 3) := by
+  have h1 := gmWeightAutocorr_closed n 1 hn
+  rw [h1]
+  have hz : ((n - 1 : ℕ) : ℤ) * (((n - 1 : ℕ) : ℤ) + 1) * (((n - 1 : ℕ) : ℤ) + 2) *
+      ((((n - 1 : ℕ) : ℤ) + 1) ^ 2 + 1 + 5 * 1 * ((n : ℤ) + 1)) =
+      (n : ℤ) * ((n : ℤ) + 1) * ((n : ℤ) + 2) * ((n - 1 : ℕ) : ℤ) * ((n : ℤ) + 3) := by
+    rw [Nat.cast_sub hn, Nat.cast_one]
+    ring
+  exact_mod_cast hz
+
+private theorem gmWeightAutocorr_antitone (n : ℕ) :
+    ∀ r : ℕ, gmWeightAutocorr n (r + 1) ≤ gmWeightAutocorr n r := by
+  intro r
+  by_cases hr : r + 1 ≤ n
+  · let m : ℕ := n - (r + 1)
+    have hn_eq : n = m + r + 1 := by omega
+    have hsub1 : n - r = m + 1 := by omega
+    have hsub2 : n - (r + 1) = m := rfl
+    have ha := gmWeightAutocorr_closed n r (by omega)
+    have hb := gmWeightAutocorr_closed n (r + 1) hr
+    rw [hsub1, hn_eq] at ha
+    rw [hsub2, hn_eq] at hb
+    have hdiff :
+        30 * gmWeightAutocorr n r =
+          30 * gmWeightAutocorr n (r + 1) +
+          (m + 1) * (m + 2) * (10 * r * m + 15 * r ^ 2 + 5 * m + 30 * r + 15) := by
+      rw [ha, hb]; ring
+    omega
+  · have hzero : gmWeightAutocorr n (r + 1) = 0 := by
+      unfold gmWeightAutocorr
+      rw [show n - (r + 1) = 0 by omega, Finset.range_zero, Finset.sum_empty]
+    rw [hzero]
+    exact Nat.zero_le _
+
+private theorem gmWeightAutocorr_le_one (n r : ℕ) (hr : 1 ≤ r) :
+    gmWeightAutocorr n r ≤ gmWeightAutocorr n 1 := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hr
+  induction k with
+  | zero => simp
+  | succ k ih =>
+      exact le_trans (gmWeightAutocorr_antitone n (1 + k)) ih
+
+private theorem gm_sum_weighted_block_eq {d : Type*} [Fintype d] [DecidableEq d]
+    {L : ℕ} [NeZero L] (P : ZMod L → Matrix d d ℂ) (n : ℕ) :
+    (∑ i : ZMod L, gmWeightedBlock P n i) =
+      (∑ k ∈ Finset.range n, gmWeight n k) • knabeGlobalHamiltonian P := by
+  unfold gmWeightedBlock knabeGlobalHamiltonian
+  rw [Finset.sum_comm]
+  have hEach : ∀ k ∈ Finset.range n,
+      (∑ i : ZMod L, ((gmWeight n k : ℕ) : ℝ) • P (i + (k : ZMod L))) =
+        (gmWeight n k) • ∑ i : ZMod L, P i := by
+    intro k _
+    rw [← Finset.smul_sum, gm_zmod_sum_shift P (k : ZMod L), gm_real_nsmul_eq]
+  rw [Finset.sum_congr rfl hEach, ← Finset.sum_nsmul]
+
+private theorem gm_global_sq_eq_lag_sum {d : Type*} [Fintype d] [DecidableEq d]
+    {L : ℕ} [NeZero L] (hL : 2 ≤ L)
+    (P : ZMod L → Matrix d d ℂ) (hProj : ∀ i : ZMod L, P i * P i = P i) :
+    knabeGlobalHamiltonian P * knabeGlobalHamiltonian P =
+      knabeGlobalHamiltonian P + ∑ r ∈ Finset.Ico 1 L, knabeLagSum P r := by
+  have hMul :
+      knabeGlobalHamiltonian P * knabeGlobalHamiltonian P =
+        ∑ r ∈ Finset.range L, knabeLagSum P r := by
+    unfold knabeGlobalHamiltonian knabeLagSum
+    rw [Finset.sum_mul]
+    have hInner : ∀ i : ZMod L,
+        P i * ∑ j : ZMod L, P j = ∑ r ∈ Finset.range L, P i * P (i + (r : ZMod L)) := by
+      intro i
+      rw [Finset.mul_sum, ← gm_zmod_sum_shift (fun j => P i * P j) i]
+      have hShift : (∑ j : ZMod L, P i * P (j + i)) = ∑ j : ZMod L, P i * P (i + j) :=
+        Finset.sum_congr rfl fun j _ => by rw [add_comm]
+      rw [hShift, ← gm_zmod_sum_range_eq_univ (fun j => P i * P (i + j))]
+    simp_rw [hInner]
+    rw [Finset.sum_comm]
+  have hSplit :
+      (∑ r ∈ Finset.range L, knabeLagSum P r) =
+        knabeLagSum P 0 + ∑ r ∈ Finset.Ico 1 L, knabeLagSum P r := by
+    rw [← Nat.Ico_zero_eq_range, ← Finset.sum_eq_sum_Ico_succ_bot (by omega : 0 < L)]
+  have hLag0 : knabeLagSum P 0 = knabeGlobalHamiltonian P := by
+    unfold knabeLagSum knabeGlobalHamiltonian
+    refine Finset.sum_congr rfl fun i _ => by simp [hProj i]
+  rw [hMul, hSplit, hLag0]
+
+private theorem gm_weighted_pair_sum {L n r : ℕ} (hLn : n < L) (hr1 : 1 ≤ r) (hrL : r < L) :
+    (∑ p ∈ (Finset.range n ×ˢ Finset.range n).filter
+        (fun p => p.1 ≠ p.2 ∧ ((p.2 : ZMod L) - (p.1 : ZMod L)) = (r : ZMod L)),
+        gmWeight n p.1 * gmWeight n p.2) =
+      gmWeightAutocorr n r + gmWeightAutocorr n (L - r) := by
+  have : NeZero L := ⟨by omega⟩
+  let S := (Finset.range n ×ˢ Finset.range n).filter
+      fun p => p.1 ≠ p.2 ∧ ((p.2 : ZMod L) - (p.1 : ZMod L)) = (r : ZMod L)
+  let S₁ := (Finset.range n ×ˢ Finset.range n).filter fun p => p.2 = p.1 + r
+  let S₂ := (Finset.range n ×ˢ Finset.range n).filter fun p => p.1 = p.2 + (L - r)
+  have hUnion : S = S₁ ∪ S₂ := by
+    ext ⟨a, b⟩
+    simp only [S, S₁, S₂, Finset.mem_union, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
+    constructor
+    · rintro ⟨⟨ha, hb⟩, hne, hmod⟩
+      by_cases hlt : a < b
+      · left
+        refine ⟨⟨ha, hb⟩, ?_⟩
+        have hcast : (((b - a : ℕ) : ZMod L)) = (r : ZMod L) := by
+          rw [Nat.cast_sub (le_of_lt hlt)]; exact hmod
+        have hval := congrArg ZMod.val hcast
+        rw [ZMod.val_natCast, ZMod.val_natCast, Nat.mod_eq_of_lt (by omega),
+          Nat.mod_eq_of_lt hrL] at hval
+        omega
+      · right
+        refine ⟨⟨ha, hb⟩, ?_⟩
+        have hgt : b < a := by omega
+        have hcast : (((a - b : ℕ) : ZMod L)) = ((L - r : ℕ) : ZMod L) := by
+          rw [Nat.cast_sub (le_of_lt hgt), Nat.cast_sub (le_of_lt hrL), ZMod.natCast_self, zero_sub]
+          have hneg := congrArg Neg.neg hmod
+          simpa using hneg
+        have hval := congrArg ZMod.val hcast
+        rw [ZMod.val_natCast, ZMod.val_natCast, Nat.mod_eq_of_lt (by omega),
+          Nat.mod_eq_of_lt (by omega)] at hval
+        omega
+    · rintro (⟨⟨ha, hb⟩, hEq⟩ | ⟨⟨ha, hb⟩, hEq⟩)
+      · refine ⟨⟨ha, hb⟩, by omega, ?_⟩
+        rw [hEq, Nat.cast_add, add_sub_cancel_left]
+      · refine ⟨⟨ha, hb⟩, by omega, ?_⟩
+        rw [hEq, Nat.cast_add, Nat.cast_sub (le_of_lt hrL), ZMod.natCast_self, zero_sub]; ring
+  have hDisj : Disjoint S₁ S₂ := by
+    rw [Finset.disjoint_left]
+    intro ⟨a, b⟩ h1 h2
+    simp only [S₁, S₂, Finset.mem_filter] at h1 h2
+    omega
+  have hSum₁ : ∑ p ∈ S₁, gmWeight n p.1 * gmWeight n p.2 = gmWeightAutocorr n r := by
+    have hBij : S₁ = (Finset.range (n - r)).image (fun a => (a, a + r)) := by
+      ext ⟨a, b⟩
+      simp only [S₁, Finset.mem_filter, Finset.mem_product, Finset.mem_range, Finset.mem_image]
+      constructor
+      · rintro ⟨⟨ha, hb⟩, hEq⟩; exact ⟨a, by omega, by simp [hEq]⟩
+      · rintro ⟨x, hx, hpair⟩; obtain ⟨rfl, rfl⟩ := Prod.mk.inj hpair; exact ⟨⟨by omega, by omega⟩, rfl⟩
+    rw [hBij, Finset.sum_image]
+    · rfl
+    · intro x _ y _ hxy; exact (Prod.mk.inj hxy).1
+  have hSum₂ : ∑ p ∈ S₂, gmWeight n p.1 * gmWeight n p.2 = gmWeightAutocorr n (L - r) := by
+    have hBij : S₂ = (Finset.range (n - (L - r))).image (fun b => (b + (L - r), b)) := by
+      ext ⟨a, b⟩
+      simp only [S₂, Finset.mem_filter, Finset.mem_product, Finset.mem_range, Finset.mem_image]
+      constructor
+      · rintro ⟨⟨ha, hb⟩, hEq⟩; exact ⟨b, by omega, by simp [hEq]⟩
+      · rintro ⟨x, hx, hpair⟩; obtain ⟨rfl, rfl⟩ := Prod.mk.inj hpair; exact ⟨⟨by omega, by omega⟩, rfl⟩
+    rw [hBij, Finset.sum_image]
+    · unfold gmWeightAutocorr
+      refine Finset.sum_congr rfl fun b _ => mul_comm _ _
+    · intro x _ y _ hxy; exact (Prod.mk.inj hxy).2
+  change ∑ p ∈ S, gmWeight n p.1 * gmWeight n p.2 = _
+  rw [hUnion, Finset.sum_union hDisj, hSum₁, hSum₂]
+
+private theorem gm_sum_block_sq_eq {d : Type*} [Fintype d] [DecidableEq d]
+    {L n : ℕ} [NeZero L] (hLn : n < L)
+    (P : ZMod L → Matrix d d ℂ) (hProj : ∀ i : ZMod L, P i * P i = P i) :
+    (∑ i : ZMod L, gmWeightedBlock P n i * gmWeightedBlock P n i) =
+      (gmWeightAutocorr n 0) • knabeGlobalHamiltonian P +
+      ∑ r ∈ Finset.Ico 1 L,
+        (gmWeightAutocorr n r + gmWeightAutocorr n (L - r)) • knabeLagSum P r := by
+  have hEach : ∀ i : ZMod L,
+      gmWeightedBlock P n i * gmWeightedBlock P n i =
+        (∑ k ∈ Finset.range n, (gmWeight n k * gmWeight n k) • P (i + (k : ZMod L))) +
+        ∑ p ∈ (Finset.range n ×ˢ Finset.range n).filter (fun p => p.1 ≠ p.2),
+          (gmWeight n p.1 * gmWeight n p.2) •
+            (P (i + (p.1 : ZMod L)) * P (i + (p.2 : ZMod L))) := by
+    intro i
+    unfold gmWeightedBlock
+    rw [Finset.sum_mul]
+    simp_rw [Finset.mul_sum, smul_mul_smul_comm]
+    have hsmul_nat : ∀ (a b : ℕ) (M : Matrix d d ℂ),
+        (((a : ℝ) * (b : ℝ)) • M) = (a * b) • M := by
+      intro a b M; rw [← Nat.cast_mul, gm_real_nsmul_eq]
+    simp_rw [hsmul_nat]
+    rw [← Finset.sum_product']
+    have hSplit := (Finset.sum_filter_add_sum_filter_not
+      (Finset.range n ×ˢ Finset.range n) (fun p => p.1 ≠ p.2)
+      (fun p => (gmWeight n p.1 * gmWeight n p.2) •
+        (P (i + (p.1 : ZMod L)) * P (i + (p.2 : ZMod L))))).symm
+    rw [hSplit, add_comm]
+    congr 1
+    have hSet :
+        (Finset.range n ×ˢ Finset.range n).filter (fun p => ¬ p.1 ≠ p.2) =
+          (Finset.range n).image (fun k => (k, k)) := by
+      ext ⟨a, b⟩
+      simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_range, not_not, Finset.mem_image]
+      constructor
+      · rintro ⟨⟨ha, _⟩, rfl⟩; exact ⟨a, ha, rfl⟩
+      · rintro ⟨k, hk, hpair⟩; obtain ⟨rfl, rfl⟩ := Prod.mk.inj hpair; exact ⟨⟨hk, hk⟩, rfl⟩
+    rw [hSet, Finset.sum_image]
+    · refine Finset.sum_congr rfl fun k _ => by rw [hProj]
+    · intro x _ y _ hxy; exact (Prod.mk.inj hxy).1
+  simp_rw [hEach]
+  rw [Finset.sum_add_distrib]
+  congr 1
+  · rw [Finset.sum_comm]
+    have hDiag : ∀ k ∈ Finset.range n,
+        (∑ i : ZMod L, (gmWeight n k * gmWeight n k) • P (i + (k : ZMod L))) =
+          (gmWeight n k * gmWeight n k) • knabeGlobalHamiltonian P := by
+      intro k _
+      rw [← Finset.smul_sum, gm_zmod_sum_shift P (k : ZMod L)]; rfl
+    rw [Finset.sum_congr rfl hDiag, ← Finset.sum_nsmul]
+    congr 1
+    unfold gmWeightAutocorr
+    simp
+  · rw [Finset.sum_comm]
+    have hPairShift : ∀ p ∈ (Finset.range n ×ˢ Finset.range n).filter (fun p => p.1 ≠ p.2),
+        (∑ i : ZMod L, (gmWeight n p.1 * gmWeight n p.2) •
+            (P (i + (p.1 : ZMod L)) * P (i + (p.2 : ZMod L)))) =
+          (gmWeight n p.1 * gmWeight n p.2) •
+            ∑ i : ZMod L, P i * P (i + ((p.2 : ZMod L) - (p.1 : ZMod L))) := by
+      intro p _
+      rw [← Finset.smul_sum,
+        ← gm_zmod_sum_shift (fun i => P i * P (i + ((p.2 : ZMod L) - (p.1 : ZMod L)))) (p.1 : ZMod L)]
+      congr 1
+      refine Finset.sum_congr rfl fun i _ => by congr 2; ring
+    rw [Finset.sum_congr rfl hPairShift]
+    let f : ℕ × ℕ → ℕ := fun p => ((p.2 : ZMod L) - (p.1 : ZMod L)).val
+    have hMaps : ∀ p ∈ (Finset.range n ×ˢ Finset.range n).filter (fun p => p.1 ≠ p.2),
+        f p ∈ Finset.Ico 1 L := by
+      intro ⟨a, b⟩ hp
+      simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_range] at hp
+      obtain ⟨⟨ha, hb⟩, hne⟩ := hp
+      rw [Finset.mem_Ico]
+      refine ⟨?_, ZMod.val_lt _⟩
+      by_contra h0
+      dsimp only [f] at h0
+      have hz : ((b : ZMod L) - (a : ZMod L)).val = 0 := by omega
+      have hSub0 : (b : ZMod L) - (a : ZMod L) = 0 := by
+        rw [← ZMod.natCast_zmod_val ((b : ZMod L) - (a : ZMod L)), hz, Nat.cast_zero]
+      have hEqMod : (b : ZMod L) = (a : ZMod L) := sub_eq_zero.mp hSub0
+      have hValEq := congrArg ZMod.val hEqMod
+      rw [ZMod.val_natCast, ZMod.val_natCast, Nat.mod_eq_of_lt (by omega),
+        Nat.mod_eq_of_lt (by omega)] at hValEq
+      exact hne hValEq.symm
+    rw [← Finset.sum_fiberwise_of_maps_to hMaps]
+    refine Finset.sum_congr rfl fun r hr => ?_
+    rw [Finset.mem_Ico] at hr
+    have hFiberEq :
+        ((Finset.range n ×ˢ Finset.range n).filter (fun p => p.1 ≠ p.2)).filter (fun p => f p = r) =
+          (Finset.range n ×ˢ Finset.range n).filter
+            (fun p => p.1 ≠ p.2 ∧ ((p.2 : ZMod L) - (p.1 : ZMod L)) = (r : ZMod L)) := by
+      ext p
+      simp only [Finset.mem_filter, f]
+      constructor
+      · rintro ⟨⟨hp1, hp2⟩, hfr⟩
+        refine ⟨hp1, hp2, ?_⟩
+        rw [← hfr, ZMod.natCast_zmod_val]
+      · rintro ⟨hp1, hp2, hmod⟩
+        refine ⟨⟨hp1, hp2⟩, ?_⟩
+        rw [hmod, ZMod.val_natCast, Nat.mod_eq_of_lt hr.2]
+    rw [hFiberEq]
+    have hTermConst :
+        ∀ p ∈ (Finset.range n ×ˢ Finset.range n).filter
+            (fun p => p.1 ≠ p.2 ∧ ((p.2 : ZMod L) - (p.1 : ZMod L)) = (r : ZMod L)),
+          (gmWeight n p.1 * gmWeight n p.2) •
+            (∑ i : ZMod L, P i * P (i + ((p.2 : ZMod L) - (p.1 : ZMod L)))) =
+          (gmWeight n p.1 * gmWeight n p.2) • knabeLagSum P r := by
+      intro p hp
+      simp only [Finset.mem_filter] at hp
+      rw [hp.2.2]; rfl
+    rw [Finset.sum_congr rfl hTermConst, ← Finset.sum_nsmul,
+      gm_weighted_pair_sum hLn hr.1 hr.2]
+
+private theorem gm_exact_operator_identity {d : Type*} [Fintype d] [DecidableEq d]
+    {L n : ℕ} [NeZero L] (hn : 2 ≤ n) (hL2n : 2 * n ≤ L)
+    (P : ZMod L → Matrix d d ℂ) (hProj : ∀ i : ZMod L, P i * P i = P i) :
+    ((gmWeightAutocorr n 1 : ℕ) : ℝ) •
+        (knabeGlobalHamiltonian P * knabeGlobalHamiltonian P) =
+      (∑ i : ZMod L, (gmWeightedBlock P n i * gmWeightedBlock P n i - gmWeightedBlock P n i)) +
+      gmCommutingRemainder P n := by
+  have hLn : n < L := by omega
+  have hL2 : 2 ≤ L := by omega
+  rw [gm_real_nsmul_eq, gm_global_sq_eq_lag_sum hL2 P hProj, smul_add, Finset.smul_sum,
+    Finset.sum_sub_distrib, gm_sum_block_sq_eq hLn P hProj, gm_sum_weighted_block_eq P n]
+  have h01 := gmWeightAutocorr_zero_eq n
+  rw [h01, add_nsmul]
+  have hsub_cancel :
+      (gmWeightAutocorr n 1 • knabeGlobalHamiltonian P +
+        (∑ k ∈ Finset.range n, gmWeight n k) • knabeGlobalHamiltonian P +
+        ∑ r ∈ Finset.Ico 1 L, (gmWeightAutocorr n r + gmWeightAutocorr n (L - r)) • knabeLagSum P r) -
+      (∑ k ∈ Finset.range n, gmWeight n k) • knabeGlobalHamiltonian P =
+      gmWeightAutocorr n 1 • knabeGlobalHamiltonian P +
+        ∑ r ∈ Finset.Ico 1 L, (gmWeightAutocorr n r + gmWeightAutocorr n (L - r)) • knabeLagSum P r := by
+    abel
+  rw [hsub_cancel, add_assoc]
+  congr 1
+  unfold gmCommutingRemainder
+  have hIco1 : Finset.Ico 1 L = insert 1 (insert (L - 1) (Finset.Ico 2 (L - 1))) := by
+    ext r; simp only [Finset.mem_Ico, Finset.mem_insert]; omega
+  have h1_not : 1 ∉ insert (L - 1) (Finset.Ico 2 (L - 1)) := by
+    simp only [Finset.mem_insert, Finset.mem_Ico]; omega
+  have hL1_not : L - 1 ∉ Finset.Ico 2 (L - 1) := by
+    simp only [Finset.mem_Ico]; omega
+  rw [hIco1, Finset.sum_insert h1_not, Finset.sum_insert hL1_not,
+    Finset.sum_insert h1_not, Finset.sum_insert hL1_not]
+  have ha_zero : ∀ r : ℕ, n ≤ r → gmWeightAutocorr n r = 0 := by
+    intro r hr
+    unfold gmWeightAutocorr
+    rw [show n - r = 0 by omega, Finset.range_zero, Finset.sum_empty]
+  have hc1 : gmWeightAutocorr n 1 + gmWeightAutocorr n (L - 1) = gmWeightAutocorr n 1 := by
+    rw [ha_zero (L - 1) (by omega), add_zero]
+  have hcL1 : gmWeightAutocorr n (L - 1) + gmWeightAutocorr n (L - (L - 1)) = gmWeightAutocorr n 1 := by
+    rw [ha_zero (L - 1) (by omega), show L - (L - 1) = 1 by omega, zero_add]
+  rw [hc1, hcL1, add_assoc, add_assoc, ← Finset.sum_add_distrib]
+  congr 2
+  refine Finset.sum_congr rfl fun r hr => ?_
+  rw [Finset.mem_Ico] at hr
+  rw [← add_nsmul]
+  congr 1
+  have hle_sum : gmWeightAutocorr n r + gmWeightAutocorr n (L - r) ≤ gmWeightAutocorr n 1 := by
+    by_cases hrn : r < n
+    · rw [ha_zero (L - r) (by omega), add_zero]
+      exact gmWeightAutocorr_le_one n r (by omega)
+    · rw [ha_zero r (by omega), zero_add]
+      exact gmWeightAutocorr_le_one n (L - r) (by omega)
+  omega
+
+private theorem gm_remainder_posSemidef {d : Type*} [Fintype d] [DecidableEq d]
+    {L n : ℕ} [NeZero L]
+    (P : ZMod L → Matrix d d ℂ)
+    (hProj : ∀ i : ZMod L, P i * P i = P i)
+    (hHerm : ∀ i : ZMod L, (P i).IsHermitian)
+    (hComm : ∀ i j : ZMod L, j ≠ i - 1 → j ≠ i → j ≠ i + 1 → P i * P j = P j * P i) :
+    (gmCommutingRemainder P n).PosSemidef := by
+  unfold gmCommutingRemainder
+  refine Matrix.posSemidef_sum _ fun r hr => ?_
+  rw [Finset.mem_Ico] at hr
+  refine gm_posSemidef_nsmul ?_ _
+  unfold knabeLagSum
+  refine Matrix.posSemidef_sum _ fun i _ => ?_
+  refine gm_posSemidef_commuting_proj_mul (hProj i) (hProj _) (hHerm i) (hHerm _) ?_
+  refine hComm i (i + (r : ZMod L)) ?_ ?_ ?_
+  · intro hEq
+    have hEq' : ((r + 1 : ℕ) : ZMod L) = 0 := by
+      have h1 : (r : ZMod L) = -1 := by
+        have := congrArg (fun x => x - i) hEq
+        simpa [sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using this
+      rw [Nat.cast_add, Nat.cast_one, h1, neg_add_cancel]
+    have hVal := congrArg ZMod.val hEq'
+    rw [ZMod.val_natCast, ZMod.val_zero, Nat.mod_eq_of_lt (by omega)] at hVal
+    omega
+  · intro hEq
+    have hEq' : (r : ZMod L) = 0 := by
+      have := congrArg (fun x => x - i) hEq; simpa using this
+    have hVal := congrArg ZMod.val hEq'
+    rw [ZMod.val_natCast, ZMod.val_zero, Nat.mod_eq_of_lt (by omega)] at hVal
+    omega
+  · intro hEq
+    have hEq' : (r : ZMod L) = (1 : ℕ) := by
+      have := congrArg (fun x => x - i) hEq; simpa using this
+    have hVal := congrArg ZMod.val hEq'
+    rw [ZMod.val_natCast, ZMod.val_natCast, Nat.mod_eq_of_lt (by omega),
+      Nat.mod_eq_of_lt (by omega)] at hVal
+    omega
+
+private theorem posSemidef_2x2_of_sylvester {A : Matrix (Fin 2) (Fin 2) ℂ}
+    (hH : A.IsHermitian)
+    (ha : 0 < (A 0 0).re)
+    (hdet : 0 ≤ (A 0 0).re * (A 1 1).re - ((A 0 1).re ^ 2 + (A 0 1).im ^ 2)) :
+    A.PosSemidef := by
+  have h00_im : (A 0 0).im = 0 := by
+    have h := congrFun (congrFun hH.eq 0) 0
+    simp only [Matrix.conjTranspose_apply, star_def] at h
+    have him := congrArg Complex.im h
+    simp only [Complex.conj_im] at him
+    linarith
+  have h11_im : (A 1 1).im = 0 := by
+    have h := congrFun (congrFun hH.eq 1) 1
+    simp only [Matrix.conjTranspose_apply, star_def] at h
+    have him := congrArg Complex.im h
+    simp only [Complex.conj_im] at him
+    linarith
+  have h10 : A 1 0 = starRingEnd ℂ (A 0 1) := by
+    have h := congrFun (congrFun hH.eq 1) 0
+    simpa only [Matrix.conjTranspose_apply, star_def] using h.symm
+  refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg hH fun x => ?_
+  rw [Complex.nonneg_iff]
+  have h10_re : (A 1 0).re = (A 0 1).re := by rw [h10, Complex.conj_re]
+  have h10_im : (A 1 0).im = -(A 0 1).im := by rw [h10, Complex.conj_im]
+  constructor
+  · have hre :
+        (star x ⬝ᵥ A *ᵥ x).re =
+          (A 0 0).re * ((x 0).re ^ 2 + (x 0).im ^ 2) +
+          (A 1 1).re * ((x 1).re ^ 2 + (x 1).im ^ 2) +
+          2 * ((x 0).re * ((A 0 1).re * (x 1).re - (A 0 1).im * (x 1).im) +
+               (x 0).im * ((A 0 1).im * (x 1).re + (A 0 1).re * (x 1).im)) := by
+      simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_two, Pi.star_apply, Complex.star_def,
+        Complex.add_re, Complex.mul_re, Complex.conj_re, Complex.conj_im, h00_im, h11_im,
+        h10_re, h10_im]
+      ring
+    rw [hre]
+    have hsq :
+        (A 0 0).re *
+          ((A 0 0).re * ((x 0).re ^ 2 + (x 0).im ^ 2) +
+           (A 1 1).re * ((x 1).re ^ 2 + (x 1).im ^ 2) +
+           2 * ((x 0).re * ((A 0 1).re * (x 1).re - (A 0 1).im * (x 1).im) +
+                (x 0).im * ((A 0 1).im * (x 1).re + (A 0 1).re * (x 1).im))) =
+        ((A 0 0).re * (x 0).re + (A 0 1).re * (x 1).re - (A 0 1).im * (x 1).im) ^ 2 +
+        ((A 0 0).re * (x 0).im + (A 0 1).im * (x 1).re + (A 0 1).re * (x 1).im) ^ 2 +
+        ((A 0 0).re * (A 1 1).re - ((A 0 1).re ^ 2 + (A 0 1).im ^ 2)) *
+          ((x 1).re ^ 2 + (x 1).im ^ 2) := by ring
+    have hmul_nn : 0 ≤ (A 0 0).re *
+        ((A 0 0).re * ((x 0).re ^ 2 + (x 0).im ^ 2) +
+         (A 1 1).re * ((x 1).re ^ 2 + (x 1).im ^ 2) +
+         2 * ((x 0).re * ((A 0 1).re * (x 1).re - (A 0 1).im * (x 1).im) +
+              (x 0).im * ((A 0 1).im * (x 1).re + (A 0 1).re * (x 1).im))) := by
+      rw [hsq]
+      nlinarith [sq_nonneg ((A 0 0).re * (x 0).re + (A 0 1).re * (x 1).re - (A 0 1).im * (x 1).im),
+        sq_nonneg ((A 0 0).re * (x 0).im + (A 0 1).im * (x 1).re + (A 0 1).re * (x 1).im),
+        sq_nonneg (x 1).re, sq_nonneg (x 1).im]
+    exact nonneg_of_mul_nonneg_right hmul_nn ha
+  · symm
+    simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_two, Pi.star_apply, Complex.star_def,
+      Complex.add_im, Complex.mul_im, Complex.mul_re, Complex.conj_re, Complex.conj_im,
+      h00_im, h11_im, h10_re, h10_im]
+    ring
+
+private theorem gmWitnessProj_properties :
+    (∀ i : ZMod 6, gmWitnessProj i * gmWitnessProj i = gmWitnessProj i) ∧
+    (∀ i : ZMod 6, (gmWitnessProj i).IsHermitian) ∧
+    (∀ i j : ZMod 6, j ≠ i - 1 → j ≠ i → j ≠ i + 1 →
+      gmWitnessProj i * gmWitnessProj j = gmWitnessProj j * gmWitnessProj i) ∧
+    (∀ γ : ℝ,
+      (∀ i : ZMod 6,
+        (knabeLocalHamiltonian gmWitnessProj 3 i * knabeLocalHamiltonian gmWitnessProj 3 i -
+          γ • knabeLocalHamiltonian gmWitnessProj 3 i).PosSemidef) →
+      γ ≤ 9 / 29) ∧
+    (∀ i : ZMod 6,
+      (gmLocalHamiltonian gmWitnessProj 3 i * gmLocalHamiltonian gmWitnessProj 3 i -
+        (7 / 80 : ℝ) • gmLocalHamiltonian gmWitnessProj 3 i).PosSemidef) := by
+  have hProj : ∀ i : ZMod 6, gmWitnessProj i * gmWitnessProj i = gmWitnessProj i := by
+    intro i
+    fin_cases i <;>
+      (ext a b; fin_cases a <;> fin_cases b <;>
+        simp [gmWitnessProj, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num)
+  have hHerm : ∀ i : ZMod 6, (gmWitnessProj i).IsHermitian := by
+    intro i
+    fin_cases i <;>
+      (ext a b; fin_cases a <;> fin_cases b <;>
+        simp [gmWitnessProj, Matrix.conjTranspose_apply])
+  have hComm : ∀ i j : ZMod 6, j ≠ i - 1 → j ≠ i → j ≠ i + 1 →
+      gmWitnessProj i * gmWitnessProj j = gmWitnessProj j * gmWitnessProj i := by
+    intro i j h1 h2 h3
+    fin_cases i <;> fin_cases j <;>
+      first
+      | exact (h1 (by decide)).elim
+      | exact (h2 (by decide)).elim
+      | exact (h3 (by decide)).elim
+      | simp [gmWitnessProj]
+  have hKnabe_fail : ∀ γ : ℝ,
+      (∀ i : ZMod 6,
+        (knabeLocalHamiltonian gmWitnessProj 3 i * knabeLocalHamiltonian gmWitnessProj 3 i -
+          γ • knabeLocalHamiltonian gmWitnessProj 3 i).PosSemidef) →
+      γ ≤ 9 / 29 := by
+    intro γ hK
+    have h0 := (hK 0).re_dotProduct_nonneg ![(3 : ℂ), -7]
+    have hloc0 : knabeLocalHamiltonian gmWitnessProj 3 0 = gmWitnessProj 0 + gmWitnessProj 1 := by
+      simp [knabeLocalHamiltonian, Finset.sum_range_succ, gmWitnessProj]
+    have heig : (gmWitnessProj 0 + gmWitnessProj 1) *ᵥ ![(3 : ℂ), -7] =
+        (((9 / 29 : ℝ) : ℂ)) • ![(3 : ℂ), -7] := by
+      ext a; fin_cases a <;>
+        simp [gmWitnessProj, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> norm_num
+    have hmul2 :
+        ((gmWitnessProj 0 + gmWitnessProj 1) * (gmWitnessProj 0 + gmWitnessProj 1)) *ᵥ ![(3 : ℂ), -7] =
+          (((9 / 29 * (9 / 29) : ℝ) : ℂ)) • ![(3 : ℂ), -7] := by
+      rw [← Matrix.mulVec_mulVec, heig, Matrix.mulVec_smul, heig, smul_smul]
+      simp [Complex.ofReal_mul]
+    rw [hloc0, Matrix.sub_mulVec, hmul2, gm_real_smul_eq_complex_smul, Matrix.smul_mulVec, heig,
+      smul_smul, ← sub_smul, dotProduct_smul, smul_eq_mul] at h0
+    have hdot : star ![(3 : ℂ), -7] ⬝ᵥ ![(3 : ℂ), -7] = (58 : ℂ) := by
+      simp [dotProduct, Fin.sum_univ_two]; norm_num
+    rw [hdot] at h0
+    simp only [Complex.mul_re, Complex.sub_re, Complex.ofReal_re, Complex.ofReal_im,
+      Complex.sub_im, Complex.mul_im, mul_zero, sub_zero, Complex.re_ofNat, Complex.im_ofNat] at h0
+    linarith
+  have hGM_local : ∀ i : ZMod 6,
+      (gmLocalHamiltonian gmWitnessProj 3 i * gmLocalHamiltonian gmWitnessProj 3 i -
+        (7 / 80 : ℝ) • gmLocalHamiltonian gmWitnessProj 3 i).PosSemidef := by
+    have h0_eq : gmLocalHamiltonian gmWitnessProj 3 0 =
+        ((1 / 12 : ℝ) • ((3 : ℝ) • gmWitnessProj 0 + (4 : ℝ) • gmWitnessProj 1)) := by
+      simp [gmLocalHamiltonian, gmWeightedBlock, gmWeight, Finset.sum_range_succ, gmWitnessProj]
+    have h5_eq : gmLocalHamiltonian gmWitnessProj 3 5 =
+        ((1 / 12 : ℝ) • ((4 : ℝ) • gmWitnessProj 0 + (3 : ℝ) • gmWitnessProj 1)) := by
+      have h51 : (5 : ZMod 6) + 1 = 0 := by decide
+      have h52 : (5 : ZMod 6) + 2 = 1 := by decide
+      simp [gmLocalHamiltonian, gmWeightedBlock, gmWeight, Finset.sum_range_succ, h51, h52,
+        gmWitnessProj]
+    have h1_eq : gmLocalHamiltonian gmWitnessProj 3 1 = ((1 / 4 : ℝ) • gmWitnessProj 1) := by
+      have h11 : (1 : ZMod 6) + 1 = 2 := by decide
+      have h12 : (1 : ZMod 6) + 2 = 3 := by decide
+      simp only [gmLocalHamiltonian, gmWeightedBlock, gmWeight, Finset.sum_range_succ,
+        Finset.sum_range_zero, Nat.cast_zero, add_zero, Nat.cast_one, h11, h12, zero_add]
+      have hz2 : gmWitnessProj 2 = 0 := rfl
+      have hz3 : gmWitnessProj 3 = 0 := rfl
+      rw [hz2, hz3, smul_zero, smul_zero, add_zero, add_zero, smul_smul]
+      congr 1; norm_num
+    have h4_eq : gmLocalHamiltonian gmWitnessProj 3 4 = ((1 / 4 : ℝ) • gmWitnessProj 0) := by
+      have h41 : (4 : ZMod 6) + 1 = 5 := by decide
+      have h42 : (4 : ZMod 6) + 2 = 0 := by decide
+      simp only [gmLocalHamiltonian, gmWeightedBlock, gmWeight, Finset.sum_range_succ,
+        Finset.sum_range_zero, Nat.cast_zero, add_zero, Nat.cast_one, h41, h42, zero_add]
+      have hz4 : gmWitnessProj 4 = 0 := rfl
+      have hz5 : gmWitnessProj 5 = 0 := rfl
+      rw [hz4, hz5, smul_zero, smul_zero, zero_add, zero_add, smul_smul]
+      congr 1; norm_num
+    have h2_eq : gmLocalHamiltonian gmWitnessProj 3 2 = 0 := by
+      have h21 : (2 : ZMod 6) + 1 = 3 := by decide
+      have h22 : (2 : ZMod 6) + 2 = 4 := by decide
+      simp [gmLocalHamiltonian, gmWeightedBlock, Finset.sum_range_succ, h21, h22, gmWitnessProj]
+    have h3_eq : gmLocalHamiltonian gmWitnessProj 3 3 = 0 := by
+      have h31 : (3 : ZMod 6) + 1 = 4 := by decide
+      have h32 : (3 : ZMod 6) + 2 = 5 := by decide
+      simp [gmLocalHamiltonian, gmWeightedBlock, Finset.sum_range_succ, h31, h32, gmWitnessProj]
+    have hproj_psd : ∀ j : ZMod 6,
+        (((1 / 4 : ℝ) • gmWitnessProj j) * ((1 / 4 : ℝ) • gmWitnessProj j) -
+          (7 / 80 : ℝ) • ((1 / 4 : ℝ) • gmWitnessProj j)).PosSemidef := by
+      intro j
+      have hEq :
+          (((1 / 4 : ℝ) • gmWitnessProj j) * ((1 / 4 : ℝ) • gmWitnessProj j) -
+            (7 / 80 : ℝ) • ((1 / 4 : ℝ) • gmWitnessProj j)) =
+          ((13 / 320 : ℝ) • ((gmWitnessProj j)ᴴ * gmWitnessProj j)) := by
+        rw [smul_mul_smul_comm, hProj j, smul_smul, ← sub_smul, (hHerm j).eq, hProj j]
+        congr 1; norm_num
+      rw [hEq]
+      exact gm_posSemidef_real_smul (Matrix.posSemidef_conjTranspose_mul_self _) (by norm_num)
+    intro i
+    fin_cases i
+    · -- i = 0
+      rw [h0_eq]
+      refine posSemidef_2x2_of_sylvester ?_ ?_ ?_
+      · ext a b; fin_cases a <;> fin_cases b <;>
+          simp [gmWitnessProj, Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply,
+            gm_real_smul_eq_complex_smul]
+      · simp [gmWitnessProj, Matrix.mul_apply, Fin.sum_univ_two, gm_real_smul_eq_complex_smul]
+        norm_num
+      · simp [gmWitnessProj, Matrix.mul_apply, Fin.sum_univ_two, gm_real_smul_eq_complex_smul]
+        norm_num
+    · -- i = 1
+      rw [h1_eq]; exact hproj_psd 1
+    · -- i = 2
+      rw [h2_eq]; simpa using (Matrix.PosSemidef.zero (n := Fin 2) (R := ℂ))
+    · -- i = 3
+      rw [h3_eq]; simpa using (Matrix.PosSemidef.zero (n := Fin 2) (R := ℂ))
+    · -- i = 4
+      rw [h4_eq]; exact hproj_psd 0
+    · -- i = 5
+      rw [h5_eq]
+      refine posSemidef_2x2_of_sylvester ?_ ?_ ?_
+      · ext a b; fin_cases a <;> fin_cases b <;>
+          simp [gmWitnessProj, Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply,
+            gm_real_smul_eq_complex_smul]
+      · simp [gmWitnessProj, Matrix.mul_apply, Fin.sum_univ_two, gm_real_smul_eq_complex_smul]
+        norm_num
+      · simp [gmWitnessProj, Matrix.mul_apply, Fin.sum_univ_two, gm_real_smul_eq_complex_smul]
+        norm_num
+  exact ⟨hProj, hHerm, hComm, hKnabe_fail, hGM_local⟩
+
+end GossetMozgunovHelpers
+
+/--
+**Theorem 3 (`thm_weyl_perturbation_gap_stability_and_gosset_mozgunov_bootstrap`).**
+Combines exact finite-dimensional Hermitian spectral perturbation theory with the quadratic
+Gosset-Mozgunov frustration-free spectral-gap bootstrap:
+- **Part A (Weyl Spectral-Gap Perturbation Stability)**: For any `d : ℕ` and any Hermitian matrices
+  `H, V : Matrix (Fin d) (Fin d) ℂ`:
+  1. Every ordered eigenvalue `λ_k` (`k : Fin (Fintype.card (Fin d))`) and every indexed
+     eigenvalue (`k : Fin d`) satisfies `|λ_k(H + V) - λ_k(H)| ≤ l2OpNorm V`.
+  2. Unconditional spectral-gap stability: for any spectral gap `Δ > 0` separating two levels
+     `k₁, k₂` (`Δ ≤ λ_{k₁}(H) - λ_{k₂}(H)`) with `2 * l2OpNorm V < Δ`, the perturbed operator
+     `H + V` remains strictly gapped with `λ_{k₁}(H + V) - λ_{k₂}(H + V) ≥ Δ - 2 * l2OpNorm V > 0`.
+  3. Ground-state sector stability: if `H` has ground-state energy `E₀` with gap `Δ > 0` above `E₀`
+     (`∀ j, λ_j(H) = E₀ ∨ E₀ + Δ ≤ λ_j(H)`) and `2 * l2OpNorm V < Δ`, then every perturbed
+     ground-sector eigenvalue lies in `[E₀ - ‖V‖, E₀ + ‖V‖]` and every perturbed excited-sector
+     eigenvalue lies at least `Δ - 2 * l2OpNorm V > 0` strictly above it.
+- **Part B (Gosset-Mozgunov `1 / (n (n + 1))` Frustration-Free Gap Bootstrap)**: For any periodic
+  chain `ZMod L` (`n ≥ 2`, `L ≥ 2 n`) of nearest-neighbor-overlapping orthogonal projections
+  `P : ZMod L → Matrix d d ℂ`:
+  1. Exact parabolic-weighted operator identity `S_1 • H_L^2 = ∑_i (B_{n,i}^2 - B_{n,i}) + Q_GM`
+     with `Q_GM.PosSemidef`.
+  2. Whenever every normalized parabolic local Hamiltonian satisfies
+     `h̃_{n,i}^2 ⪰ γ • h̃_{n,i}`, the global Hamiltonian satisfies
+     `H_L^2 ⪰ ((5 n (n + 1) / ((n - 1)(n + 3))) * (γ - 1 / (n (n + 1)))) • H_L` in the Loewner
+     order, and every positive eigenvalue `E > 0` of `H_L` satisfies BOTH this sharp bound and
+     `(n / (n + 1)) * (γ - 1 / (n (n + 1))) ≤ E` (when `γ ≥ 1 / (n (n + 1))`).
+  3. Strict quadratic threshold improvement `1 / (n (n + 1)) < 1 / n` for all `n ≥ 2`.
+  4. Explicit rational witness `gmWitnessProj` on `ZMod 6` (`n = 3`) in the gap regime
+     `1 / (3 * 4) < 7 / 80 ≤ 1 / 3` where classical Knabe gives no bound (`γ_3 ≤ 9 / 29 < 1 / 3`)
+     while Gosset-Mozgunov certifies an explicit positive global gap `1 / 48 ≤ E`.
+-/
+theorem thm_weyl_perturbation_gap_stability_and_gosset_mozgunov_bootstrap :
+    -- Part A: Weyl eigenvalue perturbation & unconditional spectral-gap persistence
+    (∀ (d : ℕ) (H V : Matrix (Fin d) (Fin d) ℂ)
+      (hH : H.IsHermitian) (hV : V.IsHermitian),
+      (∀ k : Fin d, |(hH.add hV).eigenvalues k - hH.eigenvalues k| ≤ l2OpNorm V) ∧
+      (∀ k : Fin (Fintype.card (Fin d)),
+        |(hH.add hV).eigenvalues₀ k - hH.eigenvalues₀ k| ≤ l2OpNorm V) ∧
+      (∀ (k₁ k₂ : Fin (Fintype.card (Fin d))) (Δ : ℝ),
+        Δ ≤ hH.eigenvalues₀ k₁ - hH.eigenvalues₀ k₂ →
+        2 * l2OpNorm V < Δ →
+        0 < Δ - 2 * l2OpNorm V ∧
+        Δ - 2 * l2OpNorm V ≤ (hH.add hV).eigenvalues₀ k₁ - (hH.add hV).eigenvalues₀ k₂) ∧
+      (∀ (E₀ Δ : ℝ),
+        (∀ k : Fin d, hH.eigenvalues k = E₀ ∨ E₀ + Δ ≤ hH.eigenvalues k) →
+        2 * l2OpNorm V < Δ →
+        ∀ k_g k_e : Fin d, hH.eigenvalues k_g = E₀ → E₀ + Δ ≤ hH.eigenvalues k_e →
+          0 < Δ - 2 * l2OpNorm V ∧
+          Δ - 2 * l2OpNorm V ≤ (hH.add hV).eigenvalues k_e - (hH.add hV).eigenvalues k_g)) ∧
+    -- Part B: Gosset-Mozgunov quadratic `1/(n(n+1))` frustration-free gap bootstrap
+    (∀ (d : Type) [Fintype d] [DecidableEq d]
+      (L n : ℕ) [NeZero L] (hn : 2 ≤ n) (hL2n : 2 * n ≤ L)
+      (P : ZMod L → Matrix d d ℂ)
+      (hProj : ∀ i : ZMod L, P i * P i = P i)
+      (hHerm : ∀ i : ZMod L, (P i).IsHermitian)
+      (hComm : ∀ i j : ZMod L, j ≠ i - 1 → j ≠ i → j ≠ i + 1 → P i * P j = P j * P i)
+      (γ : ℝ)
+      (hLocal : ∀ i : ZMod L,
+        (gmLocalHamiltonian P n i * gmLocalHamiltonian P n i -
+          γ • gmLocalHamiltonian P n i).PosSemidef),
+      let δ_GM : ℝ :=
+        ((5 * (n : ℝ) * ((n : ℝ) + 1)) / (((n : ℝ) - 1) * ((n : ℝ) + 3))) *
+          (γ - 1 / ((n : ℝ) * ((n : ℝ) + 1)))
+      (((gmWeightAutocorr n 1 : ℕ) : ℝ) •
+          (knabeGlobalHamiltonian P * knabeGlobalHamiltonian P) =
+        (∑ i : ZMod L, (gmWeightedBlock P n i * gmWeightedBlock P n i - gmWeightedBlock P n i)) +
+        gmCommutingRemainder P n) ∧
+      (gmCommutingRemainder P n).PosSemidef ∧
+      (knabeGlobalHamiltonian P * knabeGlobalHamiltonian P -
+        δ_GM • knabeGlobalHamiltonian P).PosSemidef ∧
+      (∀ (E : ℝ) (ψ : d → ℂ), ψ ≠ 0 → 0 < E →
+        knabeGlobalHamiltonian P *ᵥ ψ = (E : ℂ) • ψ →
+        δ_GM ≤ E ∧
+        (1 / ((n : ℝ) * ((n : ℝ) + 1)) ≤ γ →
+          ((n : ℝ) / ((n : ℝ) + 1)) * (γ - 1 / ((n : ℝ) * ((n : ℝ) + 1))) ≤ E)) ∧
+      (1 / ((n : ℝ) * ((n : ℝ) + 1)) < 1 / (n : ℝ)) ∧
+      (1 / ((n : ℝ) * ((n : ℝ) + 1)) < γ → 0 < δ_GM)) ∧
+    -- Part B explicit separation witness on `ZMod 6`, `n = 3`
+    ((∀ i : ZMod 6, gmWitnessProj i * gmWitnessProj i = gmWitnessProj i) ∧
+     (∀ i : ZMod 6, (gmWitnessProj i).IsHermitian) ∧
+     (∀ i j : ZMod 6, j ≠ i - 1 → j ≠ i → j ≠ i + 1 →
+       gmWitnessProj i * gmWitnessProj j = gmWitnessProj j * gmWitnessProj i) ∧
+     (1 / ((3 : ℝ) * (3 + 1)) < (7 / 80 : ℝ) ∧ (7 / 80 : ℝ) ≤ 1 / (3 : ℝ)) ∧
+     (∀ γ : ℝ,
+       (∀ i : ZMod 6,
+         (knabeLocalHamiltonian gmWitnessProj 3 i * knabeLocalHamiltonian gmWitnessProj 3 i -
+           γ • knabeLocalHamiltonian gmWitnessProj 3 i).PosSemidef) →
+       γ < 1 / (3 : ℝ)) ∧
+     (∀ (E : ℝ) (ψ : Fin 2 → ℂ), ψ ≠ 0 → 0 < E →
+       knabeGlobalHamiltonian gmWitnessProj *ᵥ ψ = (E : ℂ) • ψ →
+       (1 / 48 : ℝ) ≤ E)) := by
+  have hPartB :
+      ∀ (d : Type) [Fintype d] [DecidableEq d]
+        (L n : ℕ) [NeZero L] (hn : 2 ≤ n) (hL2n : 2 * n ≤ L)
+        (P : ZMod L → Matrix d d ℂ)
+        (hProj : ∀ i : ZMod L, P i * P i = P i)
+        (hHerm : ∀ i : ZMod L, (P i).IsHermitian)
+        (hComm : ∀ i j : ZMod L, j ≠ i - 1 → j ≠ i → j ≠ i + 1 → P i * P j = P j * P i)
+        (γ : ℝ)
+        (hLocal : ∀ i : ZMod L,
+          (gmLocalHamiltonian P n i * gmLocalHamiltonian P n i -
+            γ • gmLocalHamiltonian P n i).PosSemidef),
+        let δ_GM : ℝ :=
+          ((5 * (n : ℝ) * ((n : ℝ) + 1)) / (((n : ℝ) - 1) * ((n : ℝ) + 3))) *
+            (γ - 1 / ((n : ℝ) * ((n : ℝ) + 1)))
+        (((gmWeightAutocorr n 1 : ℕ) : ℝ) •
+            (knabeGlobalHamiltonian P * knabeGlobalHamiltonian P) =
+          (∑ i : ZMod L, (gmWeightedBlock P n i * gmWeightedBlock P n i - gmWeightedBlock P n i)) +
+          gmCommutingRemainder P n) ∧
+        (gmCommutingRemainder P n).PosSemidef ∧
+        (knabeGlobalHamiltonian P * knabeGlobalHamiltonian P -
+          δ_GM • knabeGlobalHamiltonian P).PosSemidef ∧
+        (∀ (E : ℝ) (ψ : d → ℂ), ψ ≠ 0 → 0 < E →
+          knabeGlobalHamiltonian P *ᵥ ψ = (E : ℂ) • ψ →
+          δ_GM ≤ E ∧
+          (1 / ((n : ℝ) * ((n : ℝ) + 1)) ≤ γ →
+            ((n : ℝ) / ((n : ℝ) + 1)) * (γ - 1 / ((n : ℝ) * ((n : ℝ) + 1))) ≤ E)) ∧
+        (1 / ((n : ℝ) * ((n : ℝ) + 1)) < 1 / (n : ℝ)) ∧
+        (1 / ((n : ℝ) * ((n : ℝ) + 1)) < γ → 0 < δ_GM) := by
+    intro d _ _ L n _ hn hL2n P hProj hHerm hComm γ hLocal
+    dsimp only
+    let H := knabeGlobalHamiltonian P
+    let cN : ℝ := (n : ℝ) * ((n : ℝ) + 1)
+    let δ_GM : ℝ :=
+      ((5 * (n : ℝ) * ((n : ℝ) + 1)) / (((n : ℝ) - 1) * ((n : ℝ) + 3))) *
+        (γ - 1 / ((n : ℝ) * ((n : ℝ) + 1)))
+    have hn_ge2 : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+    have hn_pos : (0 : ℝ) < (n : ℝ) := by linarith
+    have hn1_pos : (0 : ℝ) < (n : ℝ) - 1 := by linarith
+    have hn1p_pos : (0 : ℝ) < (n : ℝ) + 1 := by linarith
+    have hn2_pos : (0 : ℝ) < (n : ℝ) + 2 := by linarith
+    have hn3_pos : (0 : ℝ) < (n : ℝ) + 3 := by linarith
+    have hcN_pos : (0 : ℝ) < cN := mul_pos hn_pos hn1p_pos
+    have hId := gm_exact_operator_identity hn hL2n P hProj
+    have hQpsd := gm_remainder_posSemidef (n := n) P hProj hHerm hComm
+    -- Scale local gap `(h̃_{n,i}^2 - γ h̃_{n,i}).PosSemidef` by `(n(n+1))^2 > 0`.
+    have hB_local : ∀ i : ZMod L,
+        (gmWeightedBlock P n i * gmWeightedBlock P n i -
+          (γ * cN) • gmWeightedBlock P n i).PosSemidef := by
+      intro i
+      have hsc := gm_posSemidef_real_smul (hLocal i) (sq_nonneg cN)
+      have heq : cN ^ 2 • (gmLocalHamiltonian P n i * gmLocalHamiltonian P n i -
+            γ • gmLocalHamiltonian P n i) =
+          gmWeightedBlock P n i * gmWeightedBlock P n i - (γ * cN) • gmWeightedBlock P n i := by
+        have hcast : ((n * (n + 1) : ℕ) : ℝ) = cN := by push_cast; rfl
+        simp only [gmLocalHamiltonian, hcast, smul_sub, smul_mul_smul_comm, smul_smul]
+        congr 1
+        · have h1 : cN ^ 2 * (cN⁻¹ * cN⁻¹) = 1 := by field_simp [ne_of_gt hcN_pos]
+          rw [h1, one_smul]
+        · congr 1
+          field_simp [ne_of_gt hcN_pos]
+      rwa [heq] at hsc
+    have hSumB_psd :
+        (∑ i : ZMod L, (gmWeightedBlock P n i * gmWeightedBlock P n i -
+            (γ * cN) • gmWeightedBlock P n i)).PosSemidef :=
+      Matrix.posSemidef_sum _ fun i _ => hB_local i
+    have hS1_real : ((gmWeightAutocorr n 1 : ℕ) : ℝ) =
+        (n : ℝ) * ((n : ℝ) + 1) * ((n : ℝ) + 2) * ((n : ℝ) - 1) * ((n : ℝ) + 3) / 30 := by
+      have hnat := gmWeightAutocorr_one_closed n (by omega)
+      have hcast : (30 : ℝ) * ((gmWeightAutocorr n 1 : ℕ) : ℝ) =
+          (n : ℝ) * ((n : ℝ) + 1) * ((n : ℝ) + 2) * ((n - 1 : ℕ) : ℝ) * ((n : ℝ) + 3) := by
+        exact_mod_cast hnat
+      rw [Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one] at hcast
+      linarith
+    have hW_real : ((∑ k ∈ Finset.range n, gmWeight n k : ℕ) : ℝ) =
+        (n : ℝ) * ((n : ℝ) + 1) * ((n : ℝ) + 2) / 6 := by
+      have hnat := gmWeight_sum_closed n
+      have hcast : (6 : ℝ) * ((∑ k ∈ Finset.range n, gmWeight n k : ℕ) : ℝ) =
+          (n : ℝ) * ((n : ℝ) + 1) * ((n : ℝ) + 2) := by
+        exact_mod_cast hnat
+      linarith
+    have hS1_pos : (0 : ℝ) < ((gmWeightAutocorr n 1 : ℕ) : ℝ) := by
+      rw [hS1_real]; positivity
+    have hScaleAlg :
+        ((gmWeightAutocorr n 1 : ℕ) : ℝ) • (H * H - δ_GM • H) =
+          (∑ i : ZMod L, (gmWeightedBlock P n i * gmWeightedBlock P n i -
+              (γ * cN) • gmWeightedBlock P n i)) + gmCommutingRemainder P n := by
+      have hcoef :
+          ((gmWeightAutocorr n 1 : ℕ) : ℝ) * δ_GM =
+            ((∑ k ∈ Finset.range n, gmWeight n k : ℕ) : ℝ) * (γ * cN - 1) := by
+        rw [hS1_real, hW_real]
+        dsimp only [δ_GM, cN]
+        field_simp [ne_of_gt hn_pos, ne_of_gt hn1_pos, ne_of_gt hn1p_pos, ne_of_gt hn3_pos]
+        ring
+      have hDiff :
+          (∑ i : ZMod L, (gmWeightedBlock P n i * gmWeightedBlock P n i - gmWeightedBlock P n i)) -
+          (∑ i : ZMod L, (gmWeightedBlock P n i * gmWeightedBlock P n i -
+              (γ * cN) • gmWeightedBlock P n i)) =
+          (((∑ k ∈ Finset.range n, gmWeight n k : ℕ) : ℝ) * (γ * cN - 1)) • H := by
+        rw [← Finset.sum_sub_distrib]
+        have hTerm : ∀ i : ZMod L,
+            (gmWeightedBlock P n i * gmWeightedBlock P n i - gmWeightedBlock P n i) -
+            (gmWeightedBlock P n i * gmWeightedBlock P n i - (γ * cN) • gmWeightedBlock P n i) =
+            (γ * cN - 1) • gmWeightedBlock P n i := by
+          intro i; rw [sub_smul, one_smul]; abel
+        simp_rw [hTerm, ← Finset.smul_sum, gm_sum_weighted_block_eq P n, ← gm_real_nsmul_eq,
+          smul_smul, mul_comm]
+      have hMain :
+          ((gmWeightAutocorr n 1 : ℕ) : ℝ) • (H * H) =
+            (∑ i : ZMod L, (gmWeightedBlock P n i * gmWeightedBlock P n i -
+                (γ * cN) • gmWeightedBlock P n i)) +
+            (((∑ k ∈ Finset.range n, gmWeight n k : ℕ) : ℝ) * (γ * cN - 1)) • H +
+            gmCommutingRemainder P n := by
+        rw [hId, ← hDiff]; abel
+      rw [smul_sub, smul_smul, hcoef, hMain]; abel
+    have hGlobalPsd : (H * H - δ_GM • H).PosSemidef := by
+      have hEq : H * H - δ_GM • H =
+          (((gmWeightAutocorr n 1 : ℕ) : ℝ)⁻¹) •
+            (((gmWeightAutocorr n 1 : ℕ) : ℝ) • (H * H - δ_GM • H)) := by
+        rw [smul_smul, inv_mul_cancel₀ (ne_of_gt hS1_pos), one_smul]
+      rw [hEq, hScaleAlg]
+      exact gm_posSemidef_real_smul (hSumB_psd.add hQpsd) (inv_nonneg.mpr (le_of_lt hS1_pos))
+    have hThresh : 1 / ((n : ℝ) * ((n : ℝ) + 1)) < 1 / (n : ℝ) := by
+      rw [div_lt_div_iff₀ hcN_pos hn_pos]
+      nlinarith
+    have hFrac_pos : 0 < (5 * (n : ℝ) * ((n : ℝ) + 1)) / (((n : ℝ) - 1) * ((n : ℝ) + 3)) := by
+      positivity
+    have hFrac_ge : (n : ℝ) / ((n : ℝ) + 1) ≤
+        (5 * (n : ℝ) * ((n : ℝ) + 1)) / (((n : ℝ) - 1) * ((n : ℝ) + 3)) := by
+      rw [div_le_div_iff₀ hn1p_pos (mul_pos hn1_pos hn3_pos)]
+      nlinarith
+    refine ⟨hId, hQpsd, hGlobalPsd, ?_, hThresh, fun hγ => mul_pos hFrac_pos (sub_pos.mpr hγ)⟩
+    intro E ψ hψ hE hEig
+    have hNonneg := hGlobalPsd.re_dotProduct_nonneg ψ
+    have hMul2 : (H * H) *ᵥ ψ = ((E * E : ℝ) : ℂ) • ψ := by
+      rw [← Matrix.mulVec_mulVec, hEig, Matrix.mulVec_smul, hEig, smul_smul]
+      simp [Complex.ofReal_mul]
+    have hEval : (H * H - δ_GM • H) *ᵥ ψ = ((E * E - δ_GM * E : ℝ) : ℂ) • ψ := by
+      rw [Matrix.sub_mulVec, hMul2, gm_real_smul_eq_complex_smul, Matrix.smul_mulVec, hEig,
+        smul_smul, ← sub_smul]
+      congr 1; push_cast; ring
+    rw [hEval, dotProduct_smul, smul_eq_mul] at hNonneg
+    have hRe : (((E * E - δ_GM * E : ℝ) : ℂ) * (star ψ ⬝ᵥ ψ)).re =
+        (E * E - δ_GM * E) * (star ψ ⬝ᵥ ψ).re := by simp [Complex.mul_re]
+    change 0 ≤ (((E * E - δ_GM * E : ℝ) : ℂ) * (star ψ ⬝ᵥ ψ)).re at hNonneg
+    rw [hRe] at hNonneg
+    have hNormPos := gm_star_dotProduct_self_re_pos hψ
+    have hProdNonneg : 0 ≤ E * (E - δ_GM) := by
+      have : 0 ≤ E * E - δ_GM * E := nonneg_of_mul_nonneg_left hNonneg hNormPos
+      linarith
+    have hE_ge : δ_GM ≤ E := by
+      have : 0 ≤ E - δ_GM := nonneg_of_mul_nonneg_right hProdNonneg hE
+      linarith
+    refine ⟨hE_ge, fun hγ_ge => le_trans ?_ hE_ge⟩
+    exact mul_le_mul_of_nonneg_right hFrac_ge (sub_nonneg.mpr hγ_ge)
+  refine ⟨?_, hPartB, ?_⟩
+  · -- Part A: Weyl eigenvalue perturbation & spectral-gap stability
+    intro d H V hH hV
+    have h0 := weyl_eigenvalues₀_abs_sub_le hH hV
+    have h_idx : ∀ k : Fin d, |(hH.add hV).eigenvalues k - hH.eigenvalues k| ≤ l2OpNorm V := by
+      intro k
+      exact h0 ((Fintype.equivOfCardEq (Fintype.card_fin d)).symm k)
+    refine ⟨h_idx, h0, ?_, ?_⟩
+    · intro k₁ k₂ Δ hgap hsmall
+      have h1 := abs_le.mp (h0 k₁)
+      have h2 := abs_le.mp (h0 k₂)
+      exact ⟨by linarith, by linarith⟩
+    · intro E₀ Δ _ hsmall k_g k_e hg he
+      have h1 := abs_le.mp (h_idx k_g)
+      have h2 := abs_le.mp (h_idx k_e)
+      exact ⟨by linarith, by linarith⟩
+  · -- Part B explicit separation witness on `ZMod 6`, `n = 3`
+    obtain ⟨hProj, hHerm, hComm, hKnabe, hGM⟩ := gmWitnessProj_properties
+    have hB := hPartB (Fin 2) 6 3 (by omega) (by omega) gmWitnessProj hProj hHerm hComm
+      (7 / 80 : ℝ) hGM
+    refine ⟨hProj, hHerm, hComm, ⟨by norm_num, by norm_num⟩, ?_, ?_⟩
+    · intro γ hK
+      have hle := hKnabe γ hK
+      linarith
+    · intro E ψ hψ hE hEig
+      have hle := (hB.2.2.2.1 E ψ hψ hE hEig).1
+      have hval :
+          ((5 * (3 : ℝ) * ((3 : ℝ) + 1)) / (((3 : ℝ) - 1) * ((3 : ℝ) + 3))) *
+            ((7 / 80 : ℝ) - 1 / ((3 : ℝ) * ((3 : ℝ) + 1))) = (1 / 48 : ℝ) := by norm_num
+      linarith
 
 end InfiniteVolumeLiebRobinsonADHHAndHomologicalCodes
 end Work
