@@ -105,7 +105,7 @@ namespace Work
 namespace NonEuclideanSchlafliDataProcessingAndTwoLoopRGE
 
 open Filter Set Topology Matrix MeasureTheory
-open scoped BigOperators Matrix ComplexOrder
+open scoped BigOperators Matrix ComplexOrder Interval
 
 /-! ## Section 1: Non-Euclidean 2D Gauss-Bonnet and 3D Spherical/Hyperbolic Schläfli Calculus -/
 
@@ -295,13 +295,16 @@ private lemma rowMat3_det_sq_euc (u v w : Fin 3 → ℝ)
         2 * eucDot3 v w * eucDot3 w u * eucDot3 u v := by
   have hdetMul : ((rowMat3 u v w) * (rowMat3 u v w)ᵀ).det = (rowMat3 u v w).det ^ 2 := by
     rw [Matrix.det_mul, Matrix.det_transpose, sq]
-  rw [← hdetMul, Matrix.det_fin_three]
-  simp only [rowMat3, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-    Matrix.tail_cons]
-  change (eucDot3 u u) * ((eucDot3 v v) * (eucDot3 w w) - (eucDot3 v w) * (eucDot3 w v)) -
-      (eucDot3 u v) * ((eucDot3 v u) * (eucDot3 w w) - (eucDot3 v w) * (eucDot3 w u)) +
-      (eucDot3 u w) * ((eucDot3 v u) * (eucDot3 w v) - (eucDot3 v v) * (eucDot3 w u)) = _
+  have hM : (rowMat3 u v w) * (rowMat3 u v w)ᵀ =
+      !![eucDot3 u u, eucDot3 u v, eucDot3 u w;
+         eucDot3 v u, eucDot3 v v, eucDot3 v w;
+         eucDot3 w u, eucDot3 w v, eucDot3 w w] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [rowMat3, eucDot3, Matrix.mul_apply, Fin.sum_univ_three]
+  rw [← hdetMul, hM, Matrix.det_fin_three]
+  simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_two, Matrix.cons_val_fin_one]
   rw [hu, hv, hw, eucDot3_symm v u, eucDot3_symm w v, eucDot3_symm u w]
   ring
 
@@ -317,20 +320,17 @@ private lemma rowMat3_det_sq_mink (u v w : Fin 3 → ℝ)
   have hdetMul : ((rowMat3 u v w) * η * (rowMat3 u v w)ᵀ).det = -((rowMat3 u v w).det ^ 2) := by
     rw [Matrix.det_mul, Matrix.det_mul, hηDet, Matrix.det_transpose]
     ring
-  have hentry : ∀ (x y : Fin 3 → ℝ),
-      (∑ j : Fin 3, (∑ k : Fin 3, x k * η k j) * y j) = minkDot3 x y := by
-    intro x y
-    simp [η, minkDot3, Fin.sum_univ_three]
-    ring
-  have hG : ((rowMat3 u v w) * η * (rowMat3 u v w)ᵀ).det =
-      minkDot3 u u * (minkDot3 v v * minkDot3 w w - minkDot3 v w * minkDot3 w v) -
-      minkDot3 u v * (minkDot3 v u * minkDot3 w w - minkDot3 v w * minkDot3 w u) +
-      minkDot3 u w * (minkDot3 v u * minkDot3 w v - minkDot3 v v * minkDot3 w u) := by
-    rw [Matrix.det_fin_three]
-    simp only [rowMat3, Matrix.mul_apply, Matrix.transpose_apply,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-      Matrix.tail_cons, hentry]
-  rw [hG, hu, hv, hw, minkDot3_symm v u, minkDot3_symm w v, minkDot3_symm u w] at hdetMul
+  have hM : (rowMat3 u v w) * η * (rowMat3 u v w)ᵀ =
+      !![minkDot3 u u, minkDot3 u v, minkDot3 u w;
+         minkDot3 v u, minkDot3 v v, minkDot3 v w;
+         minkDot3 w u, minkDot3 w v, minkDot3 w w] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [rowMat3, η, minkDot3, Matrix.mul_apply, Fin.sum_univ_three] <;> ring
+  rw [hM, Matrix.det_fin_three] at hdetMul
+  simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_two, Matrix.cons_val_fin_one] at hdetMul
+  rw [hu, hv, hw, minkDot3_symm v u, minkDot3_symm w v, minkDot3_symm u w] at hdetMul
   linarith
 
 private lemma sph_dot_lt_one_of_det_ne_zero {u v w : Fin 3 → ℝ}
@@ -356,13 +356,12 @@ private lemma sph_dot_lt_one_of_det_ne_zero {u v w : Fin 3 → ℝ}
   have hvw : 0 ≤ 1 - eucDot3 v w ^ 2 := by linarith [hcs v w hv hw]
   have huv : 0 < 1 - eucDot3 u v ^ 2 := by
     by_contra hle
-    push_neg at hle
+    push Not at hle
     have : (1 - eucDot3 u v ^ 2) * (1 - eucDot3 v w ^ 2) ≤ 0 :=
       mul_nonpos_of_nonpos_of_nonneg hle hvw
     linarith
   have hsqLt : eucDot3 u v ^ 2 < 1 := by linarith
-  rw [abs_lt]
-  constructor <;> nlinarith
+  exact sq_lt_one_iff_abs_lt_one.mp hsqLt
 
 private lemma mink_neg_dot_gt_one_of_det_ne_zero {u v w : Fin 3 → ℝ}
     (hu : minkDot3 u u = -1) (hv : minkDot3 v v = -1)
@@ -384,7 +383,7 @@ private lemma mink_neg_dot_gt_one_of_det_ne_zero {u v w : Fin 3 → ℝ}
     ring
   have hstrict : 0 < (u 0 - v 0) ^ 2 + (u 1 - v 1) ^ 2 + (u 0 * v 1 - u 1 * v 0) ^ 2 := by
     by_contra hle
-    push_neg at hle
+    push Not at hle
     have h0 : u 0 = v 0 := by
       nlinarith [sq_nonneg (u 0 - v 0), sq_nonneg (u 1 - v 1), sq_nonneg (u 0 * v 1 - u 1 * v 0)]
     have h1 : u 1 = v 1 := by
@@ -398,7 +397,7 @@ private lemma mink_neg_dot_gt_one_of_det_ne_zero {u v w : Fin 3 → ℝ}
   unfold minkDot3
   by_cases hsign : 1 + u 0 * v 0 + u 1 * v 1 ≤ 0
   · linarith
-  · push_neg at hsign
+  · push Not at hsign
     nlinarith
 
 private lemma sph_triangle_laws_and_area_pos {u v w : Fin 3 → ℝ}
@@ -473,7 +472,7 @@ private lemma sph_triangle_laws_and_area_pos {u v w : Fin 3 → ℝ}
         have hpos : 0 < ((rowMat3 u v w).det / (Real.sin x * Real.sin y)) ^ 2 :=
           sq_pos_of_ne_zero (div_ne_zero hdet (ne_of_gt hden))
         linarith
-      rw [abs_lt]; constructor <;> nlinarith
+      exact sq_lt_one_iff_abs_lt_one.mp hr2
     have hr_bounds := abs_lt.mp hr_lt
     refine ⟨Real.cos_arccos hr_bounds.1.le hr_bounds.2.le, ?_,
       Real.arccos_pos.mpr hr_bounds.2, Real.arccos_lt_pi.mpr hr_bounds.1⟩
@@ -534,7 +533,7 @@ private lemma sph_triangle_laws_and_area_pos {u v w : Fin 3 → ℝ}
   rw [one_mul]
   by_cases hsum : Real.pi ≤ α + β
   · linarith [hγp.2.2.1]
-  · push_neg at hsum
+  · push Not at hsum
     have hsinα : 0 < Real.sin α := by
       rw [hαp.2.1]; exact div_pos hDabs (mul_pos hsb_pos hsc_pos)
     have hsinβ : 0 < Real.sin β := by
@@ -543,10 +542,13 @@ private lemma sph_triangle_laws_and_area_pos {u v w : Fin 3 → ℝ}
       rw [hcc]; exact (abs_lt.mp huv_abs).2
     have hcos_lt : Real.cos γ < Real.cos (Real.pi - (α + β)) := by
       rw [hDual, Real.cos_pi_sub, Real.cos_add]
-      nlinarith [mul_pos hsinα hsinβ]
+      have hprodPos : 0 < Real.sin α * Real.sin β := mul_pos hsinα hsinβ
+      have hmulLt : Real.sin α * Real.sin β * Real.cos c < Real.sin α * Real.sin β * 1 :=
+        mul_lt_mul_of_pos_left hcc_lt hprodPos
+      linarith
     have hγ_gt : Real.pi - (α + β) < γ := by
       by_contra hle
-      push_neg at hle
+      push Not at hle
       have hge := Real.strictAntiOn_cos.antitoneOn
         ⟨by linarith [hγp.2.2.1], hγp.2.2.2.le⟩
         ⟨by linarith, by linarith [hαp.2.2.1, hβp.2.2.1]⟩ hle
@@ -625,7 +627,7 @@ private lemma hyp_triangle_laws_and_area_pos {u v w : Fin 3 → ℝ}
         have hpos : 0 < ((rowMat3 u v w).det / (Real.sinh x * Real.sinh y)) ^ 2 :=
           sq_pos_of_ne_zero (div_ne_zero hdet (ne_of_gt hden))
         linarith
-      rw [abs_lt]; constructor <;> nlinarith
+      exact sq_lt_one_iff_abs_lt_one.mp hr2
     have hr_bounds := abs_lt.mp hr_lt
     refine ⟨Real.cos_arccos hr_bounds.1.le hr_bounds.2.le, ?_,
       Real.arccos_pos.mpr hr_bounds.2, Real.arccos_lt_pi.mpr hr_bounds.1⟩
@@ -706,14 +708,18 @@ private lemma hyp_triangle_laws_and_area_pos {u v w : Fin 3 → ℝ}
   have hSumPos_α : 0 < Real.cos α + Real.cos (β + γ) := by
     rw [hDual_α, Real.cos_add]
     have hca_gt : 1 < Real.cosh a := by rw [hca]; exact hvw_gt
-    nlinarith [mul_pos hsinβ hsinγ]
+    have hmulGt : Real.sin β * Real.sin γ * 1 < Real.sin β * Real.sin γ * Real.cosh a :=
+      mul_lt_mul_of_pos_left hca_gt (mul_pos hsinβ hsinγ)
+    linarith
   have hSumPos_β : 0 < Real.cos β + Real.cos (γ + α) := by
     rw [hDual_β, Real.cos_add]
     have hcb_gt : 1 < Real.cosh b := by rw [hcb]; exact hwu_gt
-    nlinarith [mul_pos hsinγ hsinα]
+    have hmulGt : Real.sin γ * Real.sin α * 1 < Real.sin γ * Real.sin α * Real.cosh b :=
+      mul_lt_mul_of_pos_left hcb_gt (mul_pos hsinγ hsinα)
+    linarith
   have hlt_pi : α + β + γ < Real.pi := by
     by_contra hge
-    push_neg at hge
+    push Not at hge
     set S := (α + β + γ) / 2
     have hS_lo : Real.pi / 2 ≤ S := by simp only [S]; linarith
     have hS_hi : S < 3 * Real.pi / 2 := by
@@ -736,18 +742,28 @@ private lemma hyp_triangle_laws_and_area_pos {u v w : Fin 3 → ℝ}
       rcases lt_or_eq_of_le hcosS_le with hlt | heq
       · exact hlt
       · rw [hprod_α, heq] at hSumPos_α; linarith
-    have hcos1_neg : Real.cos ((α - β - γ) / 2) < 0 := by nlinarith
-    have hcos2_neg : Real.cos ((β - γ - α) / 2) < 0 := by nlinarith
+    have hcos1_neg : Real.cos ((α - β - γ) / 2) < 0 := by
+      by_contra hnn
+      push Not at hnn
+      have hle0 : 2 * Real.cos S * Real.cos ((α - β - γ) / 2) ≤ 0 :=
+        mul_nonpos_of_nonpos_of_nonneg (by linarith) hnn
+      linarith
+    have hcos2_neg : Real.cos ((β - γ - α) / 2) < 0 := by
+      by_contra hnn
+      push Not at hnn
+      have hle0 : 2 * Real.cos S * Real.cos ((β - γ - α) / 2) ≤ 0 :=
+        mul_nonpos_of_nonpos_of_nonneg (by linarith) hnn
+      linarith
     have hbound1 : (α - β - γ) / 2 < -Real.pi / 2 := by
       by_contra h1
-      push_neg at h1
+      push Not at h1
       have h1_hi : (α - β - γ) / 2 ≤ Real.pi / 2 := by
         linarith [hαp.2.2.2, hβp.2.2.1, hγp.2.2.1]
       have hnn := Real.cos_nonneg_of_mem_Icc ⟨h1, h1_hi⟩
       linarith
     have hbound2 : (β - γ - α) / 2 < -Real.pi / 2 := by
       by_contra h2
-      push_neg at h2
+      push Not at h2
       have h2_hi : (β - γ - α) / 2 ≤ Real.pi / 2 := by
         linarith [hβp.2.2.2, hγp.2.2.1, hαp.2.2.1]
       have hnn := Real.cos_nonneg_of_mem_Icc ⟨h2, h2_hi⟩
@@ -768,7 +784,27 @@ private lemma gramMat4_isSymm (θ : Edge4 → ℝ) : (gramMat4 θ).IsSymm := by
     · simp [hij, hji]
 
 private lemma gramMat4_inv_isSymm (θ : Edge4 → ℝ) : ((gramMat4 θ)⁻¹).IsSymm := by
-  rw [Matrix.IsSymm, ← Matrix.transpose_nonsing_inv, (gramMat4_isSymm θ).eq]
+  rw [Matrix.IsSymm, Matrix.transpose_nonsing_inv, (gramMat4_isSymm θ).eq]
+
+private lemma det_fin_four (M : Matrix (Fin 4) (Fin 4) ℝ) :
+    M.det =
+      M 0 0 * (M 1 1 * (M 2 2 * M 3 3 - M 2 3 * M 3 2) -
+               M 1 2 * (M 2 1 * M 3 3 - M 2 3 * M 3 1) +
+               M 1 3 * (M 2 1 * M 3 2 - M 2 2 * M 3 1)) -
+      M 0 1 * (M 1 0 * (M 2 2 * M 3 3 - M 2 3 * M 3 2) -
+               M 1 2 * (M 2 0 * M 3 3 - M 2 3 * M 3 0) +
+               M 1 3 * (M 2 0 * M 3 2 - M 2 2 * M 3 0)) +
+      M 0 2 * (M 1 0 * (M 2 1 * M 3 3 - M 2 3 * M 3 1) -
+               M 1 1 * (M 2 0 * M 3 3 - M 2 3 * M 3 0) +
+               M 1 3 * (M 2 0 * M 3 1 - M 2 1 * M 3 0)) -
+      M 0 3 * (M 1 0 * (M 2 1 * M 3 2 - M 2 2 * M 3 1) -
+               M 1 1 * (M 2 0 * M 3 2 - M 2 2 * M 3 0) +
+               M 1 2 * (M 2 0 * M 3 1 - M 2 1 * M 3 0)) := by
+  rw [Matrix.det_succ_row_zero, Fin.sum_univ_four]
+  simp only [Matrix.submatrix_apply, Matrix.det_fin_three, Fin.succAbove, Fin.succ_zero_eq_one,
+    Fin.succ_one_eq_two, Fin.isValue]
+  norm_num [Fin.isValue]
+  ring
 
 private lemma adjugate_minor_identity_4 (G : Matrix (Fin 4) (Fin 4) ℝ) (hSym : G.IsSymm)
     (e : Edge4) :
@@ -788,9 +824,10 @@ private lemma adjugate_minor_identity_4 (G : Matrix (Fin 4) (Fin 4) ℝ) (hSym :
   fin_cases i <;> fin_cases j
   all_goals first
     | (exfalso; exact (by decide : ¬ _ < _) hij)
-    | (simp only [oppEdge, Matrix.adjugate_apply, Matrix.det_fin_four, Matrix.updateRow_apply,
-        Pi.single_apply, Fin.isValue, hs01, hs02, hs03, hs12, hs13, hs23]
+    | (simp only [oppEdge, Matrix.adjugate_apply, det_fin_four, Matrix.updateRow_apply,
+        Pi.single_apply, Fin.isValue]
        norm_num [Fin.isValue]
+       rw [hs01, hs02, hs03, hs12, hs13, hs23]
        ring)
 
 private lemma inv_minor_identity_gramMat4 (θ : Edge4 → ℝ) (hdet : (gramMat4 θ).det ≠ 0) (e : Edge4) :
@@ -819,7 +856,8 @@ private lemma inv_minor_identity_gramMat4 (θ : Edge4 → ℝ) (hdet : (gramMat4
       G.det⁻¹ * G.det⁻¹ * (G.adjugate k k * G.adjugate l l - G.adjugate k l * G.adjugate k l) := by
     ring
   rw [hfact, hAdj, hMinor]
-  field_simp [hdet]
+  have hdet' : G.det ≠ 0 := hdet
+  field_simp [hdet']
 
 private lemma gramMat4_entry_hasDerivAt {γ : ℝ → Edge4 → ℝ} {γ' : Edge4 → ℝ} {t₀ : ℝ}
     (hγ : ∀ e : Edge4, HasDerivAt (fun t => γ t e) (γ' e) t₀) (r s : Fin 4) :
@@ -829,10 +867,8 @@ private lemma gramMat4_entry_hasDerivAt {γ : ℝ → Edge4 → ℝ} {γ' : Edge
        else 0) t₀ := by
   simp only [gramMat4, Matrix.of_apply]
   split_ifs with hrs hsr
-  · have hcos := (hγ ⟨(r, s), hrs⟩).cos.neg
-    simpa [neg_neg] using hcos
-  · have hcos := (hγ ⟨(s, r), hsr⟩).cos.neg
-    simpa [neg_neg] using hcos
+  · exact ((hγ ⟨(r, s), hrs⟩).cos.neg).congr_deriv (by ring)
+  · exact ((hγ ⟨(s, r), hsr⟩).cos.neg).congr_deriv (by ring)
   · exact hasDerivAt_const t₀ 1
 
 private lemma matrix_inv_hasDerivAt_exact {A : ℝ → Matrix (Fin 4) (Fin 4) ℝ}
