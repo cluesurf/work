@@ -10,7 +10,11 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Normed.Group.InfiniteSum
+import Mathlib.Analysis.Normed.Ring.InfiniteSum
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Topology.Algebra.InfiniteSum.Module
+import Mathlib.Topology.Algebra.InfiniteSum.Real
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -93,6 +97,44 @@ def SeparatedBy {V E : Type*} (supp : E → Finset V) (X Y : Finset V) (d : ℕ)
   Disjoint X Y ∧
     ∀ k : ℕ, k + 1 < d → ∀ e₁ e₂ : E,
       ¬ Disjoint (supp e₁) X → ¬ Disjoint (supp e₂) Y → ¬ EdgeChain supp k e₁ e₂
+
+/-- Periodic two-step piecewise-constant Floquet stroboscopic propagator
+`U(T) = exp((T / 2) • H₁) * exp((T / 2) • H₂)`. -/
+def twoStepDrive {𝓐 : Type*} [NormedRing 𝓐] [NormedAlgebra ℝ 𝓐]
+    (H₁ H₂ : 𝓐) (T : ℝ) : 𝓐 :=
+  NormedSpace.exp ((T / 2) • H₁) * NormedSpace.exp ((T / 2) • H₂)
+
+/-- Exact degree-`n` Taylor coefficient of `twoStepDrive H₁ H₂ T` in powers of `T`. -/
+def twoStepCoeff {𝓐 : Type*} [NormedRing 𝓐] [NormedAlgebra ℝ 𝓐]
+    (H₁ H₂ : 𝓐) (n : ℕ) : 𝓐 :=
+  ∑ p ∈ Finset.antidiagonal n,
+    (((p.1 ! * p.2 ! : ℕ) : ℝ)⁻¹ * (2 : ℝ)⁻¹ ^ n) • (H₁ ^ p.1 * H₂ ^ p.2)
+
+/-- Exact degree-`n` Taylor coefficient of `(twoStepDrive H₁ H₂ T - 1) ^ p` in powers of `T`. -/
+def driveDefectPowCoeff {𝓐 : Type*} [NormedRing 𝓐] [NormedAlgebra ℝ 𝓐]
+    (H₁ H₂ : 𝓐) : ℕ → ℕ → 𝓐
+  | 0, n => if n = 0 then 1 else 0
+  | p + 1, n =>
+      ∑ q ∈ Finset.antidiagonal n,
+        driveDefectPowCoeff H₁ H₂ p q.1 * (if q.2 = 0 then 0 else twoStepCoeff H₁ H₂ q.2)
+
+/-- Exact `n`-th homogeneous Floquet-Magnus / Baker-Campbell-Hausdorff operator coefficient `Ωₙ`
+in the expansion `log(twoStepDrive H₁ H₂ T) = ∑_{n ≥ 1} T^n • Ωₙ`. -/
+def magnusTaylorCoeff {𝓐 : Type*} [NormedRing 𝓐] [NormedAlgebra ℝ 𝓐]
+    (H₁ H₂ : 𝓐) (n : ℕ) : 𝓐 :=
+  ∑ p ∈ Finset.Icc 1 n,
+    ((-1 : ℝ) ^ (p - 1) / (p : ℝ)) • driveDefectPowCoeff H₁ H₂ p n
+
+/-- `m`-th order truncated Floquet-Magnus effective generator
+`H_eff^{(m)}(T) = (1 / T) • ∑_{n=1}^m T^n • Ωₙ`. -/
+def truncatedMagnusGenerator {𝓐 : Type*} [NormedRing 𝓐] [NormedAlgebra ℝ 𝓐]
+    (H₁ H₂ : 𝓐) (m : ℕ) (T : ℝ) : 𝓐 :=
+  (1 / T) • ∑ n ∈ Finset.Icc 1 m, T ^ n • magnusTaylorCoeff H₁ H₂ n
+
+/-- Banach-algebra operator logarithm `log(X) = ∑_{p=0}^∞ ((-1)^p / (p + 1)) • (X - 1)^{p + 1}`
+for `‖X - 1‖ < 1`. -/
+def banachLog {𝓐 : Type*} [NormedRing 𝓐] [NormedAlgebra ℝ 𝓐] (X : 𝓐) : 𝓐 :=
+  ∑' p : ℕ, ((-1 : ℝ) ^ p / ((p + 1 : ℕ) : ℝ)) • (X - 1) ^ (p + 1)
 
 /-! ## Section 2: Private Algebraic and Norm Helpers -/
 
@@ -2172,6 +2214,1350 @@ theorem thm_coxeter3434_lieb_robinson_light_cone
     push_cast
     ring
   rwa [h48] at hmain
+
+/-! ## Section 7: Theorem 4 — Banach Floquet-Magnus Series and Prethermal Quasi-Conservation -/
+
+section FloquetMagnusHelpers
+
+variable {𝓐 : Type*} [NormedRing 𝓐] [NormedAlgebra ℝ 𝓐] [CompleteSpace 𝓐]
+
+/-- Duhamel difference bound for Banach exponentials:
+`‖exp X - exp Y‖ ≤ ‖X - Y‖ * Real.exp (max ‖X‖ ‖Y‖)`. -/
+private lemma norm_exp_sub_exp_le (X Y : 𝓐) :
+    ‖NormedSpace.exp X - NormedSpace.exp Y‖ ≤ ‖X - Y‖ * Real.exp (max ‖X‖ ‖Y‖) := by
+  let phi : ℝ → 𝓐 := fun s => NormedSpace.exp (s • X) * NormedSpace.exp ((1 - s) • Y)
+  have hderiv : ∀ s : ℝ,
+      HasDerivAt phi (NormedSpace.exp (s • X) * (X - Y) * NormedSpace.exp ((1 - s) • Y)) s := by
+    intro s
+    have h1 := hasDerivAt_exp_smul_const X s
+    have h2 := hasDerivAt_exp_sub Y 1 s
+    have hmul := h1.mul h2
+    convert hmul using 1
+    simp only [mul_sub, sub_mul, mul_neg, mul_assoc]
+    abel
+  have hbound : ∀ s ∈ Ico (0 : ℝ) 1,
+      ‖NormedSpace.exp (s • X) * (X - Y) * NormedSpace.exp ((1 - s) • Y)‖ ≤
+        ‖X - Y‖ * Real.exp (max ‖X‖ ‖Y‖) := by
+    intro s hs
+    have hs0 : 0 ≤ s := hs.1
+    have hs1 : 0 ≤ 1 - s := sub_nonneg.mpr (le_of_lt hs.2)
+    have hM : s * ‖X‖ + (1 - s) * ‖Y‖ ≤ max ‖X‖ ‖Y‖ := by
+      have hX : s * ‖X‖ ≤ s * max ‖X‖ ‖Y‖ :=
+        mul_le_mul_of_nonneg_left (le_max_left _ _) hs0
+      have hY : (1 - s) * ‖Y‖ ≤ (1 - s) * max ‖X‖ ‖Y‖ :=
+        mul_le_mul_of_nonneg_left (le_max_right _ _) hs1
+      linarith
+    calc
+      ‖NormedSpace.exp (s • X) * (X - Y) * NormedSpace.exp ((1 - s) • Y)‖
+          ≤ Real.exp ‖s • X‖ * ‖X - Y‖ * Real.exp ‖(1 - s) • Y‖ := norm_exp_mul_mul_exp_le _ _ _
+      _ = ‖X - Y‖ * Real.exp (s * ‖X‖ + (1 - s) * ‖Y‖) := by
+            rw [norm_smul, norm_smul, Real.norm_of_nonneg hs0, Real.norm_of_nonneg hs1,
+              Real.exp_add]
+            ring
+      _ ≤ ‖X - Y‖ * Real.exp (max ‖X‖ ‖Y‖) :=
+            mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hM) (norm_nonneg _)
+  have hmv := norm_image_sub_le_of_norm_deriv_right_le_segment
+    (fun s _ => (hderiv s).continuousAt.continuousWithinAt)
+    (fun s _ => (hderiv s).hasDerivWithinAt)
+    hbound 1 (right_mem_Icc.mpr zero_le_one)
+  simpa [phi, NormedSpace.exp_zero] using hmv
+
+omit [NormedAlgebra ℝ 𝓐] [CompleteSpace 𝓐] in
+/-- Algebraic commutator telescoping identity for `U ^ N` in any associative ring. -/
+private lemma comm_pow_eq_sum (U X : 𝓐) : ∀ N : ℕ,
+    comm (U ^ N) X = ∑ k ∈ Finset.range N, U ^ k * comm U X * U ^ (N - 1 - k)
+  | 0 => by simp [comm]
+  | N + 1 => by
+      rw [Finset.sum_range_succ, Nat.add_sub_cancel, Nat.sub_self, pow_zero, mul_one]
+      have hprev := comm_pow_eq_sum U X N
+      have hterm : ∑ k ∈ Finset.range N, U ^ k * comm U X * U ^ (N - k) =
+          (∑ k ∈ Finset.range N, U ^ k * comm U X * U ^ (N - 1 - k)) * U := by
+        rw [Finset.sum_mul]
+        refine Finset.sum_congr rfl fun k hk => ?_
+        have hkn : k < N := Finset.mem_range.mp hk
+        have hexp : N - 1 - k + 1 = N - k := by omega
+        rw [← hexp, pow_succ, ← mul_assoc]
+      rw [hterm, ← hprev]
+      simp only [comm, pow_succ, sub_mul, mul_sub, mul_assoc]
+      abel
+
+omit [NormedAlgebra ℝ 𝓐] [CompleteSpace 𝓐] in
+/-- Contraction bound for `[U ^ N, X]` when `U` is a left and right norm contraction (e.g. unitary). -/
+private lemma norm_comm_pow_le_of_contraction {U : 𝓐}
+    (hU : ∀ Z : 𝓐, ‖U * Z‖ ≤ ‖Z‖ ∧ ‖Z * U‖ ≤ ‖Z‖) (X : 𝓐) (N : ℕ) :
+    ‖comm (U ^ N) X‖ ≤ (N : ℝ) * ‖comm U X‖ := by
+  have hpowL : ∀ (k : ℕ) (Z : 𝓐), ‖U ^ k * Z‖ ≤ ‖Z‖ := by
+    intro k
+    induction k with
+    | zero => intro Z; simp
+    | succ k ih =>
+        intro Z
+        rw [pow_succ', mul_assoc]
+        exact le_trans (hU _).1 (ih Z)
+  have hpowR : ∀ (m : ℕ) (Z : 𝓐), ‖Z * U ^ m‖ ≤ ‖Z‖ := by
+    intro m
+    induction m with
+    | zero => intro Z; simp
+    | succ m ih =>
+        intro Z
+        rw [pow_succ, ← mul_assoc]
+        exact le_trans (hU _).2 (ih Z)
+  rw [comm_pow_eq_sum]
+  calc
+    ‖∑ k ∈ Finset.range N, U ^ k * comm U X * U ^ (N - 1 - k)‖
+        ≤ ∑ k ∈ Finset.range N, ‖U ^ k * comm U X * U ^ (N - 1 - k)‖ := norm_sum_le _ _
+    _ ≤ ∑ _k ∈ Finset.range N, ‖comm U X‖ :=
+          Finset.sum_le_sum fun k _ => le_trans (hpowR _ _) (hpowL _ _)
+    _ = (N : ℝ) * ‖comm U X‖ := by simp [Finset.sum_const, nsmul_eq_mul]
+
+/-- Exact Banach-algebra identity `exp (banachLog X) = X` whenever `‖X - 1‖ < 1`, proved via finite
+commuting-factor partial sums, telescoping geometric identities, and the mean value theorem. -/
+private lemma exp_banachLog_eq_self {X : 𝓐} (hX : ‖X - 1‖ < 1) :
+    NormedSpace.exp (banachLog X) = X := by
+  let Z : 𝓐 := X - 1
+  have hZ : ‖Z‖ < 1 := hX
+  have hZ_nn : 0 ≤ ‖Z‖ := norm_nonneg Z
+  have h1mZ : 0 < 1 - ‖Z‖ := sub_pos.mpr hZ
+  -- Finite partial log polynomial `L N s = ∑_{k < N} ((-1)^k / (k+1)) s^{k+1} Z^{k+1}`.
+  let L : ℕ → ℝ → 𝓐 := fun N s =>
+    ∑ k ∈ Finset.range N,
+      (((-1 : ℝ) ^ k / ((k + 1 : ℕ) : ℝ)) * s ^ (k + 1)) • Z ^ (k + 1)
+  let L' : ℕ → ℝ → 𝓐 := fun N s =>
+    ∑ k ∈ Finset.range N, ((-1 : ℝ) ^ k * s ^ k) • Z ^ (k + 1)
+  have hcomm_LZ : ∀ (N : ℕ) (s : ℝ), Commute (L N s) Z := by
+    intro N s
+    refine Commute.sum_left _ _ _ fun k _ => ?_
+    exact ((Commute.refl Z).pow_left (k + 1)).smul_left _
+  have hL_deriv : ∀ (N : ℕ) (s : ℝ),
+      HasDerivAt (fun u : ℝ => NormedSpace.exp (-(L N u)))
+        (-(NormedSpace.exp (-(L N s)) * L' N s)) s := by
+    intro N
+    induction N with
+    | zero =>
+        intro s
+        simpa [L, L', NormedSpace.exp_zero] using hasDerivAt_const s (1 : 𝓐)
+    | succ N ih =>
+        intro s
+        have hsplit : (fun u : ℝ => NormedSpace.exp (-(L (N + 1) u))) =
+            fun u : ℝ =>
+              NormedSpace.exp (-(L N u)) *
+                NormedSpace.exp
+                  ((-(((-1 : ℝ) ^ N / ((N + 1 : ℕ) : ℝ)) * u ^ (N + 1))) • Z ^ (N + 1)) := by
+          ext u
+          have hLsucc : -(L (N + 1) u) = -(L N u) +
+              (-(((-1 : ℝ) ^ N / ((N + 1 : ℕ) : ℝ)) * u ^ (N + 1))) • Z ^ (N + 1) := by
+            dsimp [L]
+            rw [Finset.sum_range_succ, neg_add, neg_smul]
+          rw [hLsucc]
+          refine exp_add_commute ?_
+          have hcommN : Commute (L N u) (Z ^ (N + 1)) := (hcomm_LZ N u).pow_right (N + 1)
+          exact (hcommN.neg_left).smul_right _
+        have hfac : HasDerivAt
+            (fun u : ℝ =>
+              NormedSpace.exp
+                ((-(((-1 : ℝ) ^ N / ((N + 1 : ℕ) : ℝ)) * u ^ (N + 1))) • Z ^ (N + 1)))
+            ((-((-1 : ℝ) ^ N * s ^ N)) •
+              (NormedSpace.exp
+                ((-(((-1 : ℝ) ^ N / ((N + 1 : ℕ) : ℝ)) * s ^ (N + 1))) • Z ^ (N + 1)) *
+                Z ^ (N + 1))) s := by
+          have hpow : HasDerivAt (fun u : ℝ => u ^ (N + 1))
+              (((N + 1 : ℕ) : ℝ) * s ^ N) s := by
+            simpa [Nat.add_sub_cancel] using hasDerivAt_pow (N + 1) s
+          have hscal : HasDerivAt
+              (fun u : ℝ => -(((-1 : ℝ) ^ N / ((N + 1 : ℕ) : ℝ)) * u ^ (N + 1)))
+              (-((-1 : ℝ) ^ N * s ^ N)) s := by
+            have h1 := (hpow.const_mul ((-1 : ℝ) ^ N / ((N + 1 : ℕ) : ℝ))).neg
+            convert h1 using 1
+            have hne : ((N + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero N)
+            field_simp [hne]
+          exact (hasDerivAt_exp_smul_const (Z ^ (N + 1)) _).scomp s hscal
+        rw [hsplit]
+        have hmul := (ih s).mul hfac
+        convert hmul using 1
+        set E1 := NormedSpace.exp (-(L N s))
+        set E2 := NormedSpace.exp
+          ((-(((-1 : ℝ) ^ N / ((N + 1 : ℕ) : ℝ)) * s ^ (N + 1))) • Z ^ (N + 1))
+        have hE12 : NormedSpace.exp (-(L (N + 1) s)) = E1 * E2 := by
+          have := congrFun hsplit s
+          simpa [E1, E2] using this
+        have hcomm_L'E2 : Commute (L' N s) E2 := by
+          have h1 : Commute (L' N s) (Z ^ (N + 1)) := by
+            refine Commute.sum_left _ _ _ fun k _ => ?_
+            exact (((Commute.refl Z).pow_left (k + 1)).pow_right (N + 1)).smul_left _
+          exact (h1.smul_right _).exp_right
+        rw [hE12]
+        dsimp only [L']
+        rw [Finset.sum_range_succ, mul_add, neg_add]
+        simp only [neg_mul, neg_smul, mul_smul_comm, mul_neg, mul_assoc]
+        have hswap : E1 * (L' N s * E2) = E1 * (E2 * L' N s) := by rw [hcomm_L'E2.eq]
+        dsimp only [L'] at hswap
+        rw [hswap]
+  -- Telescoping identity: `L' N s * (1 + s • Z) = Z - (-1)^N s^N Z^{N+1}`.
+  have hL'_mul : ∀ (N : ℕ) (s : ℝ),
+      L' N s * (1 + s • Z) = Z - ((-1 : ℝ) ^ N * s ^ N) • Z ^ (N + 1) := by
+    intro N s
+    induction N with
+    | zero => simp [L']
+    | succ N ih =>
+        dsimp only [L'] at ih ⊢
+        rw [Finset.sum_range_succ, add_mul, ih]
+        simp only [mul_add, mul_one, mul_smul_comm, smul_mul_assoc, smul_smul, pow_succ]
+        have hsign : s * ((-1 : ℝ) ^ N * s ^ N) = -((-1 : ℝ) ^ N * (-1) * (s ^ N * s)) := by ring
+        rw [hsign, neg_smul]
+        abel
+  -- Uniform bound `‖L N s‖ ≤ ‖Z‖ / (1 - ‖Z‖)` for `s ∈ [0, 1]`.
+  let M : ℝ := ‖Z‖ / (1 - ‖Z‖)
+  have hL_bound : ∀ (N : ℕ) (s : ℝ), s ∈ Icc (0 : ℝ) 1 → ‖L N s‖ ≤ M := by
+    intro N s hs
+    have hs0 : 0 ≤ s := hs.1
+    have hs1 : s ≤ 1 := hs.2
+    have hgeom : ∑ k ∈ Finset.range N, ‖Z‖ ^ (k + 1) ≤ M := by
+      have hfactor : ∑ k ∈ Finset.range N, ‖Z‖ ^ (k + 1) =
+          ‖Z‖ * ∑ k ∈ Finset.range N, ‖Z‖ ^ k := by
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun k _ => by rw [pow_succ']
+      rw [hfactor]
+      have hsum_le : ∑ k ∈ Finset.range N, ‖Z‖ ^ k ≤ (1 - ‖Z‖)⁻¹ := by
+        rw [← tsum_geometric_of_lt_one hZ_nn hZ]
+        exact (summable_geometric_of_lt_one hZ_nn hZ).sum_le_tsum (Finset.range N)
+          (fun k _ => pow_nonneg hZ_nn k)
+      calc
+        ‖Z‖ * ∑ k ∈ Finset.range N, ‖Z‖ ^ k ≤ ‖Z‖ * (1 - ‖Z‖)⁻¹ :=
+          mul_le_mul_of_nonneg_left hsum_le hZ_nn
+        _ = M := by simp [M, div_eq_mul_inv]
+    calc
+      ‖L N s‖ ≤ ∑ k ∈ Finset.range N,
+          ‖(((-1 : ℝ) ^ k / ((k + 1 : ℕ) : ℝ)) * s ^ (k + 1)) • Z ^ (k + 1)‖ := norm_sum_le _ _
+      _ ≤ ∑ k ∈ Finset.range N, ‖Z‖ ^ (k + 1) := by
+          refine Finset.sum_le_sum fun k _ => ?_
+          rw [norm_smul, Real.norm_eq_abs, abs_mul, abs_div, abs_pow, abs_neg, abs_one, one_pow,
+            abs_of_nonneg (Nat.cast_nonneg _), abs_of_nonneg (pow_nonneg hs0 _)]
+          have hk1 : (1 : ℝ) ≤ ((k + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_pos k
+          have hdiv1 : 1 / ((k + 1 : ℕ) : ℝ) ≤ 1 := div_le_one_of_le₀ hk1 (by linarith)
+          have hspow1 : s ^ (k + 1) ≤ 1 := pow_le_one₀ hs0 hs1
+          have hcoeff1 : 1 / ((k + 1 : ℕ) : ℝ) * s ^ (k + 1) ≤ 1 := by
+            calc
+              1 / ((k + 1 : ℕ) : ℝ) * s ^ (k + 1) ≤ 1 * 1 :=
+                mul_le_mul hdiv1 hspow1 (pow_nonneg hs0 _) zero_le_one
+              _ = 1 := one_mul 1
+          have hpowZ : ‖Z ^ (k + 1)‖ ≤ ‖Z‖ ^ (k + 1) := norm_pow_le' Z (Nat.succ_pos k)
+          calc
+            1 / ((k + 1 : ℕ) : ℝ) * s ^ (k + 1) * ‖Z ^ (k + 1)‖
+                ≤ 1 * ‖Z‖ ^ (k + 1) := mul_le_mul hcoeff1 hpowZ (norm_nonneg _) zero_le_one
+            _ = ‖Z‖ ^ (k + 1) := one_mul _
+      _ ≤ M := hgeom
+  -- Bound `‖exp(-L N 1) * (1 + Z) - 1‖ ≤ Real.exp M * ‖Z‖ ^ (N + 1)` by MVT on `[0, 1]`.
+  have happrox : ∀ N : ℕ, ‖NormedSpace.exp (-(L N 1)) * (1 + Z) - 1‖ ≤
+      Real.exp M * ‖Z‖ ^ (N + 1) := by
+    intro N
+    let Ψ : ℝ → 𝓐 := fun s => NormedSpace.exp (-(L N s)) * (1 + s • Z)
+    have hΨ_deriv : ∀ s : ℝ, HasDerivAt Ψ
+        (NormedSpace.exp (-(L N s)) * (((-1 : ℝ) ^ N * s ^ N) • Z ^ (N + 1))) s := by
+      intro s
+      have h1 := hL_deriv N s
+      have h2 : HasDerivAt (fun u : ℝ => (1 : 𝓐) + u • Z) Z s := by
+        simpa using ((hasDerivAt_id' s).smul_const Z).const_add (1 : 𝓐)
+      have hmul := h1.mul h2
+      convert hmul using 1
+      calc
+        NormedSpace.exp (-(L N s)) * (((-1 : ℝ) ^ N * s ^ N) • Z ^ (N + 1))
+            = NormedSpace.exp (-(L N s)) * (Z - (Z - ((-1 : ℝ) ^ N * s ^ N) • Z ^ (N + 1))) := by
+              congr 1; abel
+        _ = NormedSpace.exp (-(L N s)) * (Z - L' N s * (1 + s • Z)) := by rw [← hL'_mul N s]
+        _ = -(NormedSpace.exp (-(L N s)) * L' N s) * (1 + s • Z) + NormedSpace.exp (-(L N s)) * Z := by
+              simp only [mul_sub, neg_mul, mul_assoc]
+              abel
+    have hΨ_bound : ∀ s ∈ Ico (0 : ℝ) 1,
+        ‖NormedSpace.exp (-(L N s)) * (((-1 : ℝ) ^ N * s ^ N) • Z ^ (N + 1))‖ ≤
+          Real.exp M * ‖Z‖ ^ (N + 1) := by
+      intro s hs
+      have hsIcc : s ∈ Icc (0 : ℝ) 1 := Ico_subset_Icc_self hs
+      have hs0 : 0 ≤ s := hs.1
+      have hs1 : s ≤ 1 := le_of_lt hs.2
+      have hspow : s ^ N ≤ 1 := pow_le_one₀ hs0 hs1
+      have hZpow : ‖((-1 : ℝ) ^ N * s ^ N) • Z ^ (N + 1)‖ ≤ ‖Z‖ ^ (N + 1) := by
+        rw [norm_smul, Real.norm_eq_abs, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul,
+          abs_of_nonneg (pow_nonneg hs0 N)]
+        calc
+          s ^ N * ‖Z ^ (N + 1)‖ ≤ 1 * ‖Z‖ ^ (N + 1) :=
+            mul_le_mul hspow (norm_pow_le' Z (Nat.succ_pos N)) (norm_nonneg _) zero_le_one
+          _ = ‖Z‖ ^ (N + 1) := one_mul _
+      calc
+        ‖NormedSpace.exp (-(L N s)) * (((-1 : ℝ) ^ N * s ^ N) • Z ^ (N + 1))‖
+            ≤ Real.exp ‖-(L N s)‖ * ‖((-1 : ℝ) ^ N * s ^ N) • Z ^ (N + 1)‖ :=
+              norm_exp_mul_le _ _
+        _ = Real.exp ‖L N s‖ * ‖((-1 : ℝ) ^ N * s ^ N) • Z ^ (N + 1)‖ := by rw [norm_neg]
+        _ ≤ Real.exp M * ‖Z‖ ^ (N + 1) :=
+              mul_le_mul (Real.exp_le_exp.mpr (hL_bound N s hsIcc)) hZpow (norm_nonneg _)
+                (Real.exp_nonneg _)
+    have hmv := norm_image_sub_le_of_norm_deriv_right_le_segment
+      (fun s _ => (hΨ_deriv s).continuousAt.continuousWithinAt)
+      (fun s _ => (hΨ_deriv s).hasDerivWithinAt)
+      hΨ_bound 1 (right_mem_Icc.mpr zero_le_one)
+    simpa [Ψ, L, NormedSpace.exp_zero] using hmv
+  -- Pass to `N → ∞`: `exp(-banachLog X) * X = 1`.
+  have hlog_summable : Summable fun k : ℕ =>
+      ((-1 : ℝ) ^ k / ((k + 1 : ℕ) : ℝ)) • Z ^ (k + 1) := by
+    refine Summable.of_norm ?_
+    have hmaj : Summable fun k : ℕ => ‖Z‖ ^ (k + 1) :=
+      (summable_geometric_of_lt_one hZ_nn hZ).mul_left ‖Z‖ |>.congr fun k => by rw [pow_succ']
+    refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun k => ?_) hmaj
+    rw [norm_smul, Real.norm_eq_abs, abs_div, abs_pow, abs_neg, abs_one, one_pow,
+      abs_of_nonneg (Nat.cast_nonneg _)]
+    have hk1 : (1 : ℝ) ≤ ((k + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_pos k
+    have hdiv1 : 1 / ((k + 1 : ℕ) : ℝ) ≤ 1 := div_le_one_of_le₀ hk1 (by linarith)
+    calc
+      1 / ((k + 1 : ℕ) : ℝ) * ‖Z ^ (k + 1)‖ ≤ 1 * ‖Z‖ ^ (k + 1) :=
+        mul_le_mul hdiv1 (norm_pow_le' Z (Nat.succ_pos k)) (norm_nonneg _) zero_le_one
+      _ = ‖Z‖ ^ (k + 1) := one_mul _
+  have hL1_tend : Tendsto (fun N : ℕ => L N 1) atTop (𝓝 (banachLog X)) := by
+    have hfun : (fun N : ℕ => L N 1) =
+        fun N : ℕ => ∑ k ∈ Finset.range N, ((-1 : ℝ) ^ k / ((k + 1 : ℕ) : ℝ)) • Z ^ (k + 1) := by
+      ext N
+      simp [L]
+    rw [hfun]
+    exact hlog_summable.hasSum.tendsto_sum_nat
+  have h1Z : 1 + Z = X := by dsimp [Z]; abel
+  have hprod_tend_log : Tendsto (fun N : ℕ => NormedSpace.exp (-(L N 1)) * (1 + Z))
+      atTop (𝓝 (NormedSpace.exp (-banachLog X) * X)) := by
+    rw [h1Z]
+    have hce := exp_continuous_real (𝓐 := 𝓐)
+    exact ((hce.tendsto _).comp hL1_tend.neg).mul_const X
+  have hprod_tend_one : Tendsto (fun N : ℕ => NormedSpace.exp (-(L N 1)) * (1 + Z))
+      atTop (𝓝 (1 : 𝓐)) := by
+    rw [tendsto_iff_norm_sub_tendsto_zero]
+    have hrhs : Tendsto (fun N : ℕ => Real.exp M * ‖Z‖ ^ (N + 1)) atTop (𝓝 0) := by
+      have hpow0 : Tendsto (fun N : ℕ => ‖Z‖ ^ N) atTop (𝓝 0) :=
+        tendsto_pow_atTop_nhds_zero_of_lt_one hZ_nn hZ
+      have hpow1 : Tendsto (fun N : ℕ => ‖Z‖ ^ (N + 1)) atTop (𝓝 0) :=
+        hpow0.comp (tendsto_add_atTop_nat 1)
+      simpa using hpow1.const_mul (Real.exp M)
+    exact squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _)
+      (Eventually.of_forall happrox) hrhs
+  have heq_one : NormedSpace.exp (-banachLog X) * X = 1 :=
+    tendsto_nhds_unique hprod_tend_log hprod_tend_one
+  calc
+    NormedSpace.exp (banachLog X) = NormedSpace.exp (banachLog X) * 1 := (mul_one _).symm
+    _ = NormedSpace.exp (banachLog X) * (NormedSpace.exp (-banachLog X) * X) := by rw [heq_one]
+    _ = (NormedSpace.exp (banachLog X) * NormedSpace.exp (-banachLog X)) * X := by
+          rw [← mul_assoc]
+    _ = 1 * X := by rw [exp_mul_exp_neg]
+    _ = X := one_mul X
+
+/-- Exact scalar majorant sequence for the `p`-th power of `(e^{J t} - 1)`. -/
+private def expDefectPowCoeff (J : ℝ) : ℕ → ℕ → ℝ
+  | 0, n => if n = 0 then 1 else 0
+  | p + 1, n =>
+      ∑ q ∈ Finset.antidiagonal n,
+        expDefectPowCoeff J p q.1 * (if q.2 = 0 then 0 else (q.2 !⁻¹ : ℝ) * J ^ q.2)
+
+private lemma expDefectPowCoeff_nonneg {J : ℝ} (hJ : 0 ≤ J) :
+    ∀ (p n : ℕ), 0 ≤ expDefectPowCoeff J p n
+  | 0, n => by
+      dsimp [expDefectPowCoeff]
+      split_ifs <;> positivity
+  | p + 1, n => by
+      dsimp [expDefectPowCoeff]
+      refine Finset.sum_nonneg fun q _ => mul_nonneg (expDefectPowCoeff_nonneg hJ p q.1) ?_
+      split_ifs
+      · exact le_rfl
+      · exact mul_nonneg (inv_factorial_nonneg _) (pow_nonneg hJ _)
+
+omit [CompleteSpace 𝓐] in
+private lemma driveDefectPowCoeff_zero_of_lt (H₁ H₂ : 𝓐) :
+    ∀ (p n : ℕ), n < p → driveDefectPowCoeff H₁ H₂ p n = 0
+  | 0, _, h => (Nat.not_lt_zero _ h).elim
+  | p + 1, n, h => by
+      dsimp [driveDefectPowCoeff]
+      refine Finset.sum_eq_zero fun q hq => ?_
+      have hadd : q.1 + q.2 = n := Finset.mem_antidiagonal.mp hq
+      by_cases hq2 : q.2 = 0
+      · simp [hq2]
+      · have hq1 : q.1 < p := by omega
+        rw [driveDefectPowCoeff_zero_of_lt H₁ H₂ p q.1 hq1, zero_mul]
+
+private lemma expDefectPowCoeff_zero_of_lt (J : ℝ) :
+    ∀ (p n : ℕ), n < p → expDefectPowCoeff J p n = 0
+  | 0, _, h => (Nat.not_lt_zero _ h).elim
+  | p + 1, n, h => by
+      dsimp [expDefectPowCoeff]
+      refine Finset.sum_eq_zero fun q hq => ?_
+      have hadd : q.1 + q.2 = n := Finset.mem_antidiagonal.mp hq
+      by_cases hq2 : q.2 = 0
+      · simp [hq2]
+      · have hq1 : q.1 < p := by omega
+        rw [expDefectPowCoeff_zero_of_lt J p q.1 hq1, zero_mul]
+
+omit [CompleteSpace 𝓐] in
+private lemma twoStepCoeff_zero (H₁ H₂ : 𝓐) : twoStepCoeff H₁ H₂ 0 = 1 := by
+  simp [twoStepCoeff]
+
+omit [CompleteSpace 𝓐] in
+private lemma norm_twoStepCoeff_le {H₁ H₂ : 𝓐} {J : ℝ} (hJ : 0 ≤ J)
+    (h1 : ‖H₁‖ ≤ J) (h2 : ‖H₂‖ ≤ J) {n : ℕ} (hn : 1 ≤ n) :
+    ‖twoStepCoeff H₁ H₂ n‖ ≤ (n !⁻¹ : ℝ) * J ^ n := by
+  have hterm : ∀ p ∈ Finset.antidiagonal n,
+      ‖(((p.1 ! * p.2 ! : ℕ) : ℝ)⁻¹ * (2 : ℝ)⁻¹ ^ n) • (H₁ ^ p.1 * H₂ ^ p.2)‖ ≤
+        (((p.1 ! * p.2 ! : ℕ) : ℝ)⁻¹ * (2 : ℝ)⁻¹ ^ n) * J ^ n := by
+    intro p hp
+    have hadd : p.1 + p.2 = n := Finset.mem_antidiagonal.mp hp
+    have hcoeff_nn : 0 ≤ ((p.1 ! * p.2 ! : ℕ) : ℝ)⁻¹ * (2 : ℝ)⁻¹ ^ n := by positivity
+    rw [norm_smul, Real.norm_of_nonneg hcoeff_nn]
+    refine mul_le_mul_of_nonneg_left ?_ hcoeff_nn
+    by_cases hp1 : p.1 = 0
+    · have hp2 : 0 < p.2 := by omega
+      rw [hp1, pow_zero, one_mul]
+      calc
+        ‖H₂ ^ p.2‖ ≤ ‖H₂‖ ^ p.2 := norm_pow_le' H₂ hp2
+        _ ≤ J ^ p.2 := pow_le_pow_left₀ (norm_nonneg _) h2 _
+        _ = J ^ n := by rw [← hadd, hp1, zero_add]
+    · by_cases hp2 : p.2 = 0
+      · have hp1' : 0 < p.1 := Nat.pos_of_ne_zero hp1
+        rw [hp2, pow_zero, mul_one]
+        calc
+          ‖H₁ ^ p.1‖ ≤ ‖H₁‖ ^ p.1 := norm_pow_le' H₁ hp1'
+          _ ≤ J ^ p.1 := pow_le_pow_left₀ (norm_nonneg _) h1 _
+          _ = J ^ n := by rw [← hadd, hp2, add_zero]
+      · have hp1' : 0 < p.1 := Nat.pos_of_ne_zero hp1
+        have hp2' : 0 < p.2 := Nat.pos_of_ne_zero hp2
+        calc
+          ‖H₁ ^ p.1 * H₂ ^ p.2‖ ≤ ‖H₁ ^ p.1‖ * ‖H₂ ^ p.2‖ := norm_mul_le _ _
+          _ ≤ ‖H₁‖ ^ p.1 * ‖H₂‖ ^ p.2 :=
+                mul_le_mul (norm_pow_le' H₁ hp1') (norm_pow_le' H₂ hp2') (norm_nonneg _)
+                  (pow_nonneg (norm_nonneg _) _)
+          _ ≤ J ^ p.1 * J ^ p.2 :=
+                mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) h1 _)
+                  (pow_le_pow_left₀ (norm_nonneg _) h2 _) (pow_nonneg (norm_nonneg _) _)
+                  (pow_nonneg hJ _)
+          _ = J ^ n := by rw [← pow_add, hadd]
+  have hsum_bin : ∑ p ∈ Finset.antidiagonal n,
+      (((p.1 ! * p.2 ! : ℕ) : ℝ)⁻¹ * (2 : ℝ)⁻¹ ^ n) = (n !⁻¹ : ℝ) := by
+    rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+      (fun a b => (((a ! * b ! : ℕ) : ℝ)⁻¹ * (2 : ℝ)⁻¹ ^ n))]
+    have hchoose : ∀ k ∈ Finset.range (n + 1),
+        (((k ! * (n - k)! : ℕ) : ℝ)⁻¹ * (2 : ℝ)⁻¹ ^ n) =
+          (n !⁻¹ : ℝ) * (2 : ℝ)⁻¹ ^ n * (n.choose k : ℝ) := by
+      intro k hk
+      have hkn : k ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
+      have hfac := Nat.choose_mul_factorial_mul_factorial hkn
+      have hcast : (n.choose k : ℝ) * (k ! : ℝ) * ((n - k)! : ℝ) = (n ! : ℝ) := by
+        exact_mod_cast hfac
+      have hk_ne : (k ! : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
+      have hnk_ne : ((n - k)! : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
+      have hn_ne : (n ! : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
+      push_cast
+      field_simp [hk_ne, hnk_ne, hn_ne]
+      linarith
+    rw [Finset.sum_congr rfl hchoose, ← Finset.mul_sum]
+    have hbin : (∑ k ∈ Finset.range (n + 1), (n.choose k : ℝ)) = (2 : ℝ) ^ n := by
+      exact_mod_cast Nat.sum_range_choose n
+    rw [hbin, mul_assoc, inv_pow, inv_mul_cancel₀ (pow_ne_zero n (by norm_num : (2 : ℝ) ≠ 0)),
+      mul_one]
+  calc
+    ‖twoStepCoeff H₁ H₂ n‖
+        ≤ ∑ p ∈ Finset.antidiagonal n,
+            ‖(((p.1 ! * p.2 ! : ℕ) : ℝ)⁻¹ * (2 : ℝ)⁻¹ ^ n) • (H₁ ^ p.1 * H₂ ^ p.2)‖ :=
+          norm_sum_le _ _
+    _ ≤ ∑ p ∈ Finset.antidiagonal n,
+          (((p.1 ! * p.2 ! : ℕ) : ℝ)⁻¹ * (2 : ℝ)⁻¹ ^ n) * J ^ n := Finset.sum_le_sum hterm
+    _ = (∑ p ∈ Finset.antidiagonal n,
+          (((p.1 ! * p.2 ! : ℕ) : ℝ)⁻¹ * (2 : ℝ)⁻¹ ^ n)) * J ^ n := (Finset.sum_mul _ _ _).symm
+    _ = (n !⁻¹ : ℝ) * J ^ n := by rw [hsum_bin]
+
+omit [CompleteSpace 𝓐] in
+private lemma norm_driveDefectPowCoeff_le {H₁ H₂ : 𝓐} {J : ℝ} (hJ : 0 ≤ J)
+    (h1 : ‖H₁‖ ≤ J) (h2 : ‖H₂‖ ≤ J) :
+    ∀ (p : ℕ), 1 ≤ p → ∀ n : ℕ, ‖driveDefectPowCoeff H₁ H₂ p n‖ ≤ expDefectPowCoeff J p n
+  | 0, hp, _ => (Nat.not_succ_le_zero 0 hp).elim
+  | 1, _, n => by
+      have hL : driveDefectPowCoeff H₁ H₂ 1 n = if n = 0 then 0 else twoStepCoeff H₁ H₂ n := by
+        dsimp [driveDefectPowCoeff]
+        rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+          (fun a b => (if a = 0 then (1 : 𝓐) else 0) * (if b = 0 then 0 else twoStepCoeff H₁ H₂ b))]
+        rw [Finset.sum_eq_single 0]
+        · simp
+        · intro k _ hk; simp [hk]
+        · intro h0; exact (h0 (Finset.mem_range.mpr (Nat.succ_pos n))).elim
+      have hR : expDefectPowCoeff J 1 n = if n = 0 then 0 else (n !⁻¹ : ℝ) * J ^ n := by
+        dsimp [expDefectPowCoeff]
+        rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+          (fun a b => (if a = 0 then (1 : ℝ) else 0) * (if b = 0 then 0 else (b !⁻¹ : ℝ) * J ^ b))]
+        rw [Finset.sum_eq_single 0]
+        · simp
+        · intro k _ hk; simp [hk]
+        · intro h0; exact (h0 (Finset.mem_range.mpr (Nat.succ_pos n))).elim
+      rw [hL, hR]
+      split_ifs with hn
+      · simp
+      · exact norm_twoStepCoeff_le hJ h1 h2 (Nat.pos_of_ne_zero hn)
+  | p + 2, _, n => by
+      have ih := norm_driveDefectPowCoeff_le hJ h1 h2 (p + 1) (Nat.succ_pos p)
+      dsimp [driveDefectPowCoeff, expDefectPowCoeff]
+      calc
+        ‖∑ q ∈ Finset.antidiagonal n,
+            driveDefectPowCoeff H₁ H₂ (p + 1) q.1 *
+              (if q.2 = 0 then 0 else twoStepCoeff H₁ H₂ q.2)‖
+            ≤ ∑ q ∈ Finset.antidiagonal n,
+                ‖driveDefectPowCoeff H₁ H₂ (p + 1) q.1 *
+                  (if q.2 = 0 then 0 else twoStepCoeff H₁ H₂ q.2)‖ := norm_sum_le _ _
+        _ ≤ ∑ q ∈ Finset.antidiagonal n,
+              expDefectPowCoeff J (p + 1) q.1 *
+                (if q.2 = 0 then 0 else (q.2 !⁻¹ : ℝ) * J ^ q.2) := by
+            refine Finset.sum_le_sum fun q _ => ?_
+            have hq2 : ‖if q.2 = 0 then (0 : 𝓐) else twoStepCoeff H₁ H₂ q.2‖ ≤
+                if q.2 = 0 then (0 : ℝ) else (q.2 !⁻¹ : ℝ) * J ^ q.2 := by
+              split_ifs with h0
+              · simp
+              · exact norm_twoStepCoeff_le hJ h1 h2 (Nat.pos_of_ne_zero h0)
+            exact le_trans (norm_mul_le _ _)
+              (mul_le_mul (ih q.1) hq2 (norm_nonneg _) (expDefectPowCoeff_nonneg hJ (p + 1) q.1))
+
+/-- Cauchy product `HasSum` helper for absolutely convergent series in a complete normed ring. -/
+private lemma hasSum_cauchy_antidiagonal {R : Type*} [NormedRing R] [CompleteSpace R]
+    {f g : ℕ → R} {a b : R} (hf : HasSum f a) (hg : HasSum g b)
+    (hnf : Summable fun n => ‖f n‖) (hng : Summable fun n => ‖g n‖) :
+    HasSum (fun n => ∑ kl ∈ Finset.antidiagonal n, f kl.1 * g kl.2) (a * b) := by
+  have hsum := (summable_norm_sum_mul_antidiagonal_of_summable_norm hnf hng).of_norm
+  have heq : a * b = ∑' n, ∑ kl ∈ Finset.antidiagonal n, f kl.1 * g kl.2 := by
+    rw [← hf.tsum_eq, ← hg.tsum_eq]
+    exact tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm hnf hng
+  rw [heq]
+  exact hsum.hasSum
+
+/-- Exact scalar generating function for `expDefectPowCoeff`:
+`∑_{n=0}^∞ t^n * expDefectPowCoeff J p n = (Real.exp (J * t) - 1) ^ p`. -/
+private lemma hasSum_expDefectPowCoeff {J t : ℝ} (hJ : 0 ≤ J) (ht : 0 ≤ t) :
+    ∀ p : ℕ, 1 ≤ p →
+      HasSum (fun n : ℕ => t ^ n * expDefectPowCoeff J p n) ((Real.exp (J * t) - 1) ^ p)
+  | 0, hp => (Nat.not_succ_le_zero 0 hp).elim
+  | 1, _ => by
+      have h1 : ∀ n : ℕ, expDefectPowCoeff J 1 n = if n = 0 then 0 else (n !⁻¹ : ℝ) * J ^ n := by
+        intro n
+        dsimp [expDefectPowCoeff]
+        rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+          (fun a b => (if a = 0 then (1 : ℝ) else 0) * (if b = 0 then 0 else (b !⁻¹ : ℝ) * J ^ b))]
+        rw [Finset.sum_eq_single 0]
+        · simp
+        · intro k _ hk; simp [hk]
+        · intro h0; exact (h0 (Finset.mem_range.mpr (Nat.succ_pos n))).elim
+      have hexp : HasSum (fun n : ℕ => (n !⁻¹ : ℝ) * (J * t) ^ n) (Real.exp (J * t)) := by
+        rw [real_exp_eq_tsum_inv]
+        exact (real_exp_summable_inv (J * t)).hasSum
+      have hzero : HasSum (fun n : ℕ => if n = 0 then (1 : ℝ) else 0) 1 := by
+        simpa using hasSum_ite_eq (0 : ℕ) (1 : ℝ)
+      have hsub := hexp.sub hzero
+      rw [pow_one]
+      refine hsub.congr_fun fun n => ?_
+      rw [h1 n]
+      cases n with
+      | zero => simp
+      | succ n =>
+          simp only [Nat.succ_ne_zero, ↓reduceIte, sub_zero]
+          rw [mul_pow]
+          ring
+  | p + 2, _ => by
+      have ih := hasSum_expDefectPowCoeff hJ ht (p + 1) (Nat.succ_pos p)
+      have hbase := hasSum_expDefectPowCoeff hJ ht 1 le_rfl
+      have hnorm1 : Summable fun n : ℕ => ‖t ^ n * expDefectPowCoeff J (p + 1) n‖ := by
+        refine ih.summable.congr fun n => ?_
+        rw [Real.norm_of_nonneg (mul_nonneg (pow_nonneg ht n) (expDefectPowCoeff_nonneg hJ _ n))]
+      have hnorm2 : Summable fun n : ℕ => ‖t ^ n * expDefectPowCoeff J 1 n‖ := by
+        refine hbase.summable.congr fun n => ?_
+        rw [Real.norm_of_nonneg (mul_nonneg (pow_nonneg ht n) (expDefectPowCoeff_nonneg hJ _ n))]
+      have hprod := hasSum_cauchy_antidiagonal ih hbase hnorm1 hnorm2
+      rw [pow_one, ← pow_succ] at hprod
+      have h1 : ∀ m : ℕ, expDefectPowCoeff J 1 m = if m = 0 then 0 else (m !⁻¹ : ℝ) * J ^ m := by
+        intro m
+        dsimp [expDefectPowCoeff]
+        rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+          (fun a b => (if a = 0 then (1 : ℝ) else 0) * (if b = 0 then 0 else (b !⁻¹ : ℝ) * J ^ b))]
+        rw [Finset.sum_eq_single 0]
+        · simp
+        · intro k _ hk; simp [hk]
+        · intro h0; exact (h0 (Finset.mem_range.mpr (Nat.succ_pos m))).elim
+      refine hprod.congr_fun fun n => ?_
+      conv_lhs => rw [expDefectPowCoeff]
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun q hq => ?_
+      have hadd : q.1 + q.2 = n := Finset.mem_antidiagonal.mp hq
+      rw [h1 q.2, ← hadd, pow_add]
+      ring
+
+/-- Exact Banach power series of `twoStepDrive H₁ H₂ t` in powers of `t`. -/
+private lemma hasSum_twoStepDrive (H₁ H₂ : 𝓐) (t : ℝ) :
+    HasSum (fun n : ℕ => t ^ n • twoStepCoeff H₁ H₂ n) (twoStepDrive H₁ H₂ t) := by
+  have h1 : HasSum (fun a : ℕ => ((a !⁻¹ : ℝ) * (t / 2) ^ a) • H₁ ^ a)
+      (NormedSpace.exp ((t / 2) • H₁)) := by
+    refine (NormedSpace.exp_series_hasSum_exp' (𝕂 := ℝ) ((t / 2) • H₁)).congr_fun fun a => ?_
+    rw [smul_pow, smul_smul]
+  have h2 : HasSum (fun b : ℕ => ((b !⁻¹ : ℝ) * (t / 2) ^ b) • H₂ ^ b)
+      (NormedSpace.exp ((t / 2) • H₂)) := by
+    refine (NormedSpace.exp_series_hasSum_exp' (𝕂 := ℝ) ((t / 2) • H₂)).congr_fun fun b => ?_
+    rw [smul_pow, smul_smul]
+  have hn1 : Summable fun a : ℕ => ‖((a !⁻¹ : ℝ) * (t / 2) ^ a) • H₁ ^ a‖ := by
+    refine (NormedSpace.norm_expSeries_summable' (𝕂 := ℝ) ((t / 2) • H₁)).congr fun a => ?_
+    rw [smul_pow, smul_smul]
+  have hn2 : Summable fun b : ℕ => ‖((b !⁻¹ : ℝ) * (t / 2) ^ b) • H₂ ^ b‖ := by
+    refine (NormedSpace.norm_expSeries_summable' (𝕂 := ℝ) ((t / 2) • H₂)).congr fun b => ?_
+    rw [smul_pow, smul_smul]
+  have hprod := hasSum_cauchy_antidiagonal h1 h2 hn1 hn2
+  refine hprod.congr_fun fun n => ?_
+  dsimp [twoStepCoeff]
+  rw [Finset.smul_sum]
+  refine Finset.sum_congr rfl fun p hp => ?_
+  have hadd : p.1 + p.2 = n := Finset.mem_antidiagonal.mp hp
+  rw [smul_mul_smul_comm, smul_smul]
+  congr 1
+  rw [div_pow, div_pow, inv_pow, ← hadd, pow_add, pow_add]
+  push_cast
+  field_simp
+
+/-- Exact Banach power series of `(twoStepDrive H₁ H₂ t - 1) ^ p` for `p ≥ 1`. -/
+private lemma hasSum_driveDefectPow {H₁ H₂ : 𝓐} {J t : ℝ} (hJ : 0 ≤ J) (ht : 0 ≤ t)
+    (h1 : ‖H₁‖ ≤ J) (h2 : ‖H₂‖ ≤ J) :
+    ∀ p : ℕ, 1 ≤ p →
+      HasSum (fun n : ℕ => t ^ n • driveDefectPowCoeff H₁ H₂ p n)
+        ((twoStepDrive H₁ H₂ t - 1) ^ p)
+  | 0, hp => (Nat.not_succ_le_zero 0 hp).elim
+  | 1, _ => by
+      have hL : ∀ n : ℕ, driveDefectPowCoeff H₁ H₂ 1 n =
+          if n = 0 then 0 else twoStepCoeff H₁ H₂ n := by
+        intro n
+        dsimp [driveDefectPowCoeff]
+        rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+          (fun a b => (if a = 0 then (1 : 𝓐) else 0) * (if b = 0 then 0 else twoStepCoeff H₁ H₂ b))]
+        rw [Finset.sum_eq_single 0]
+        · simp
+        · intro k _ hk; simp [hk]
+        · intro h0; exact (h0 (Finset.mem_range.mpr (Nat.succ_pos n))).elim
+      have hzero : HasSum (fun n : ℕ => if n = 0 then (1 : 𝓐) else 0) 1 := by
+        simpa using hasSum_ite_eq (0 : ℕ) (1 : 𝓐)
+      have hsub := (hasSum_twoStepDrive H₁ H₂ t).sub hzero
+      rw [pow_one]
+      refine hsub.congr_fun fun n => ?_
+      rw [hL n]
+      cases n with
+      | zero => simp [twoStepCoeff_zero]
+      | succ n => simp
+  | p + 2, _ => by
+      have ih := hasSum_driveDefectPow hJ ht h1 h2 (p + 1) (Nat.succ_pos p)
+      have hbase := hasSum_driveDefectPow hJ ht h1 h2 1 le_rfl
+      have hnorm1 : Summable fun n : ℕ => ‖t ^ n • driveDefectPowCoeff H₁ H₂ (p + 1) n‖ := by
+        refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun n => ?_)
+          (hasSum_expDefectPowCoeff hJ ht (p + 1) (Nat.succ_pos p)).summable
+        rw [norm_smul, Real.norm_of_nonneg (pow_nonneg ht n)]
+        exact mul_le_mul_of_nonneg_left
+          (norm_driveDefectPowCoeff_le hJ h1 h2 (p + 1) (Nat.succ_pos p) n) (pow_nonneg ht n)
+      have hnorm2 : Summable fun n : ℕ => ‖t ^ n • driveDefectPowCoeff H₁ H₂ 1 n‖ := by
+        refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun n => ?_)
+          (hasSum_expDefectPowCoeff hJ ht 1 le_rfl).summable
+        rw [norm_smul, Real.norm_of_nonneg (pow_nonneg ht n)]
+        exact mul_le_mul_of_nonneg_left
+          (norm_driveDefectPowCoeff_le hJ h1 h2 1 le_rfl n) (pow_nonneg ht n)
+      have hprod := hasSum_cauchy_antidiagonal ih hbase hnorm1 hnorm2
+      rw [pow_one, ← pow_succ] at hprod
+      have hL : ∀ m : ℕ, driveDefectPowCoeff H₁ H₂ 1 m =
+          if m = 0 then 0 else twoStepCoeff H₁ H₂ m := by
+        intro m
+        dsimp [driveDefectPowCoeff]
+        rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+          (fun a b => (if a = 0 then (1 : 𝓐) else 0) * (if b = 0 then 0 else twoStepCoeff H₁ H₂ b))]
+        rw [Finset.sum_eq_single 0]
+        · simp
+        · intro k _ hk; simp [hk]
+        · intro h0; exact (h0 (Finset.mem_range.mpr (Nat.succ_pos m))).elim
+      refine hprod.congr_fun fun n => ?_
+      conv_lhs => rw [driveDefectPowCoeff]
+      rw [Finset.smul_sum]
+      refine Finset.sum_congr rfl fun q hq => ?_
+      have hadd : q.1 + q.2 = n := Finset.mem_antidiagonal.mp hq
+      rw [hL q.2, smul_mul_smul_comm, ← pow_add, hadd]
+
+/-- Elementary exponential bound `Real.exp (1 / 3) - 1 < 1 / 2` from `e < 2.7182818286 < 27 / 8`. -/
+private lemma real_exp_one_third_sub_one_lt_half : Real.exp (1 / 3 : ℝ) - 1 < 1 / 2 := by
+  have he : Real.exp 1 < 27 / 8 := by
+    have := Real.exp_one_lt_d9
+    linarith
+  have hcube : (Real.exp (1 / 3 : ℝ)) ^ 3 = Real.exp 1 := by
+    rw [← Real.exp_nat_mul]
+    norm_num
+  have hlt : Real.exp (1 / 3 : ℝ) < 3 / 2 := by
+    by_contra hge
+    push Not at hge
+    have hpow : (3 / 2 : ℝ) ^ 3 ≤ (Real.exp (1 / 3 : ℝ)) ^ 3 :=
+      pow_le_pow_left₀ (by norm_num) hge 3
+    rw [hcube] at hpow
+    norm_num at hpow
+    linarith
+  linarith
+
+omit [CompleteSpace 𝓐] in
+/-- Sharp geometric bound `‖magnusTaylorCoeff H₁ H₂ n‖ ≤ (3 * J) ^ n` for every `n ≥ 1`. -/
+private lemma norm_magnusTaylorCoeff_le {H₁ H₂ : 𝓐} {J : ℝ} (hJ : 0 < J)
+    (h1 : ‖H₁‖ ≤ J) (h2 : ‖H₂‖ ≤ J) {n : ℕ} (_hn : 1 ≤ n) :
+    ‖magnusTaylorCoeff H₁ H₂ n‖ ≤ (3 * J) ^ n := by
+  let r : ℝ := 1 / (3 * J)
+  have hr_pos : 0 < r := by dsimp [r]; positivity
+  have hJr : J * r = 1 / 3 := by
+    dsimp [r]
+    have hJne : J ≠ 0 := ne_of_gt hJ
+    field_simp [hJne]
+  have hhalf : Real.exp (J * r) - 1 ≤ 1 / 2 := by
+    rw [hJr]
+    exact le_of_lt real_exp_one_third_sub_one_lt_half
+  have hexp_nn : 0 ≤ Real.exp (J * r) - 1 := by
+    have harg : 0 ≤ J * r := by positivity
+    linarith [Real.one_le_exp harg]
+  have hsum_eq : ∀ k : ℕ, ∑ p ∈ Finset.Icc 1 k, (1 / 2 : ℝ) ^ p = 1 - (1 / 2 : ℝ) ^ k := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ m ihm =>
+        have hIcc' : Finset.Icc 1 (m + 1) = insert (m + 1) (Finset.Icc 1 m) := by
+          ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+        have hnot : m + 1 ∉ Finset.Icc 1 m := by simp
+        rw [hIcc', Finset.sum_insert hnot, ihm, pow_succ]
+        ring
+  have hsum_half : ∀ k : ℕ, ∑ p ∈ Finset.Icc 1 k, (1 / 2 : ℝ) ^ p ≤ 1 := by
+    intro k
+    rw [hsum_eq k]
+    have hnn : (0 : ℝ) ≤ (1 / 2 : ℝ) ^ k := by positivity
+    linarith
+  have hrmag : r ^ n * ‖magnusTaylorCoeff H₁ H₂ n‖ ≤ 1 := by
+    calc
+      r ^ n * ‖magnusTaylorCoeff H₁ H₂ n‖
+          ≤ r ^ n * ∑ p ∈ Finset.Icc 1 n,
+              ‖((-1 : ℝ) ^ (p - 1) / (p : ℝ)) • driveDefectPowCoeff H₁ H₂ p n‖ :=
+            mul_le_mul_of_nonneg_left (norm_sum_le _ _) (pow_nonneg (le_of_lt hr_pos) n)
+      _ = ∑ p ∈ Finset.Icc 1 n,
+            r ^ n * ‖((-1 : ℝ) ^ (p - 1) / (p : ℝ)) • driveDefectPowCoeff H₁ H₂ p n‖ :=
+            Finset.mul_sum _ _ _
+      _ ≤ ∑ p ∈ Finset.Icc 1 n, (1 / 2 : ℝ) ^ p := by
+            refine Finset.sum_le_sum fun p hp => ?_
+            have hp1 : 1 ≤ p := (Finset.mem_Icc.mp hp).1
+            have hp_real : (1 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp1
+            have hdiv1 : 1 / (p : ℝ) ≤ 1 := div_le_one_of_le₀ hp_real (by linarith)
+            have hcoeff : ‖((-1 : ℝ) ^ (p - 1) / (p : ℝ)) • driveDefectPowCoeff H₁ H₂ p n‖ ≤
+                expDefectPowCoeff J p n := by
+              rw [norm_smul, Real.norm_eq_abs, abs_div, abs_pow, abs_neg, abs_one, one_pow,
+                abs_of_nonneg (Nat.cast_nonneg _)]
+              calc
+                1 / (p : ℝ) * ‖driveDefectPowCoeff H₁ H₂ p n‖
+                    ≤ 1 * expDefectPowCoeff J p n :=
+                      mul_le_mul hdiv1 (norm_driveDefectPowCoeff_le (le_of_lt hJ) h1 h2 p hp1 n)
+                        (norm_nonneg _) zero_le_one
+                _ = expDefectPowCoeff J p n := one_mul _
+            have hhas := hasSum_expDefectPowCoeff (le_of_lt hJ) (le_of_lt hr_pos) p hp1
+            have hterm_le : r ^ n * expDefectPowCoeff J p n ≤ (Real.exp (J * r) - 1) ^ p := by
+              rw [← hhas.tsum_eq]
+              exact hhas.summable.le_tsum n fun k _ =>
+                mul_nonneg (pow_nonneg (le_of_lt hr_pos) k)
+                  (expDefectPowCoeff_nonneg (le_of_lt hJ) p k)
+            calc
+              r ^ n * ‖((-1 : ℝ) ^ (p - 1) / (p : ℝ)) • driveDefectPowCoeff H₁ H₂ p n‖
+                  ≤ r ^ n * expDefectPowCoeff J p n :=
+                    mul_le_mul_of_nonneg_left hcoeff (pow_nonneg (le_of_lt hr_pos) n)
+              _ ≤ (Real.exp (J * r) - 1) ^ p := hterm_le
+              _ ≤ (1 / 2 : ℝ) ^ p := pow_le_pow_left₀ hexp_nn hhalf p
+      _ ≤ 1 := hsum_half n
+  have hinv : (3 * J) ^ n * r ^ n = 1 := by
+    dsimp [r]
+    rw [one_div, inv_pow, mul_inv_cancel₀ (pow_ne_zero n (by positivity))]
+  calc
+    ‖magnusTaylorCoeff H₁ H₂ n‖
+        = (3 * J) ^ n * (r ^ n * ‖magnusTaylorCoeff H₁ H₂ n‖) := by
+          rw [← mul_assoc, hinv, one_mul]
+    _ ≤ (3 * J) ^ n * 1 := mul_le_mul_of_nonneg_left hrmag (by positivity)
+    _ = (3 * J) ^ n := mul_one _
+
+/-- Exact Fubini rearrangement identifying `banachLog (twoStepDrive H₁ H₂ T)` with the convergent
+Floquet-Magnus Taylor series `∑_{n ≥ 1} T^n • magnusTaylorCoeff H₁ H₂ n`. -/
+private lemma banachLog_twoStepDrive_eq_tsum_magnus {H₁ H₂ : 𝓐} {J T : ℝ}
+    (hJ : 0 < J) (hT : 0 < T) (hJT : 3 * J * T ≤ 1 / 2)
+    (h1 : ‖H₁‖ ≤ J) (h2 : ‖H₂‖ ≤ J) :
+    banachLog (twoStepDrive H₁ H₂ T) =
+      ∑' n : ℕ, T ^ (n + 1) • magnusTaylorCoeff H₁ H₂ (n + 1) := by
+  have hJT_third : J * T ≤ 1 / 3 := by linarith
+  have hexp_lt : Real.exp (J * T) - 1 < 1 / 2 := by
+    calc
+      Real.exp (J * T) - 1 ≤ Real.exp (1 / 3 : ℝ) - 1 := by
+        linarith [Real.exp_le_exp.mpr hJT_third]
+      _ < 1 / 2 := real_exp_one_third_sub_one_lt_half
+  have hexp_nn : 0 ≤ Real.exp (J * T) - 1 := by
+    have harg : 0 ≤ J * T := by positivity
+    linarith [Real.one_le_exp harg]
+  let f : ℕ → ℕ → 𝓐 := fun p n =>
+    ((-1 : ℝ) ^ p / ((p + 1 : ℕ) : ℝ)) • (T ^ n • driveDefectPowCoeff H₁ H₂ (p + 1) n)
+  let g : ℕ → ℕ → ℝ := fun p n => T ^ n * expDefectPowCoeff J (p + 1) n
+  have hfg : ∀ p n : ℕ, ‖f p n‖ ≤ g p n := by
+    intro p n
+    dsimp [f, g]
+    rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_of_nonneg (pow_nonneg (le_of_lt hT) n),
+      abs_div, abs_pow, abs_neg, abs_one, one_pow, abs_of_nonneg (Nat.cast_nonneg _)]
+    have hp1 : (1 : ℝ) ≤ ((p + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_pos p
+    have hdiv1 : 1 / ((p + 1 : ℕ) : ℝ) ≤ 1 := div_le_one_of_le₀ hp1 (by linarith)
+    calc
+      1 / ((p + 1 : ℕ) : ℝ) * (T ^ n * ‖driveDefectPowCoeff H₁ H₂ (p + 1) n‖)
+          ≤ 1 * (T ^ n * expDefectPowCoeff J (p + 1) n) :=
+            mul_le_mul hdiv1
+              (mul_le_mul_of_nonneg_left
+                (norm_driveDefectPowCoeff_le (le_of_lt hJ) h1 h2 (p + 1) (Nat.succ_pos p) n)
+                (pow_nonneg (le_of_lt hT) n))
+              (by positivity) zero_le_one
+      _ = T ^ n * expDefectPowCoeff J (p + 1) n := one_mul _
+  have hg_prod_summable : Summable (Function.uncurry g) := by
+    have hg_nonneg : (0 : ℕ × ℕ → ℝ) ≤ Function.uncurry g := fun q =>
+      mul_nonneg (pow_nonneg (le_of_lt hT) q.2)
+        (expDefectPowCoeff_nonneg (le_of_lt hJ) (q.1 + 1) q.2)
+    rw [summable_prod_of_nonneg hg_nonneg]
+    refine ⟨fun p => (hasSum_expDefectPowCoeff (le_of_lt hJ) (le_of_lt hT) (p + 1) (Nat.succ_pos p)).summable, ?_⟩
+    have htsum_p : ∀ p : ℕ, (∑' n : ℕ, g p n) = (Real.exp (J * T) - 1) ^ (p + 1) :=
+      fun p => (hasSum_expDefectPowCoeff (le_of_lt hJ) (le_of_lt hT) (p + 1) (Nat.succ_pos p)).tsum_eq
+    simpa [Function.uncurry, htsum_p] using
+      ((summable_geometric_of_lt_one hexp_nn (by linarith)).mul_left (Real.exp (J * T) - 1)
+        |>.congr fun p => by rw [pow_succ'])
+  have hf_prod_summable : Summable (Function.uncurry f) :=
+    Summable.of_norm <| Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun q => hfg q.1 q.2)
+      hg_prod_summable
+  -- Step 1: `banachLog (twoStepDrive H₁ H₂ T) = ∑' p, ∑' n, f p n`.
+  have hlog_eq : banachLog (twoStepDrive H₁ H₂ T) = ∑' p : ℕ, ∑' n : ℕ, f p n := by
+    dsimp [banachLog]
+    refine tsum_congr fun p => ?_
+    have hhas := hasSum_driveDefectPow (le_of_lt hJ) (le_of_lt hT) h1 h2 (p + 1) (Nat.succ_pos p)
+    rw [← hhas.tsum_eq, ← hhas.summable.tsum_const_smul]
+  -- Step 2: Swap sums via `Summable.tsum_comm`.
+  have hswap : (∑' p : ℕ, ∑' n : ℕ, f p n) = ∑' n : ℕ, ∑' p : ℕ, f p n :=
+    hf_prod_summable.tsum_comm.symm
+  -- Step 3: Evaluate each inner sum `∑' p, f p n` (finite since `f p n = 0` for `p ≥ n`).
+  have hinner : ∀ n : ℕ, (∑' p : ℕ, f p n) = if n = 0 then 0 else T ^ n • magnusTaylorCoeff H₁ H₂ n := by
+    intro n
+    cases n with
+    | zero =>
+        simp only [↓reduceIte]
+        have hf0 : ∀ p : ℕ, f p 0 = 0 := fun p => by
+          dsimp [f]
+          rw [driveDefectPowCoeff_zero_of_lt H₁ H₂ (p + 1) 0 (Nat.succ_pos p), smul_zero, smul_zero]
+        simp [hf0]
+    | succ n =>
+        simp only [Nat.succ_ne_zero, ↓reduceIte]
+        have hzero_tail : ∀ p : ℕ, p ∉ Finset.range (n + 1) → f p (n + 1) = 0 := by
+          intro p hp
+          have hlt : n + 1 < p + 1 := by
+            have := Finset.mem_range.not.mp hp
+            omega
+          dsimp [f]
+          rw [driveDefectPowCoeff_zero_of_lt H₁ H₂ (p + 1) (n + 1) hlt, smul_zero, smul_zero]
+        rw [tsum_eq_sum hzero_tail]
+        dsimp [magnusTaylorCoeff, f]
+        rw [Finset.smul_sum]
+        refine Finset.sum_bij (fun p _ => p + 1) ?_ ?_ ?_ ?_
+        · intro p hp
+          rw [Finset.mem_Icc]
+          have := Finset.mem_range.mp hp
+          omega
+        · intro p₁ _ p₂ _ h
+          omega
+        · intro q hq
+          rw [Finset.mem_Icc] at hq
+          refine ⟨q - 1, Finset.mem_range.mpr (by omega), by omega⟩
+        · intro p _
+          rw [Nat.add_sub_cancel, smul_comm]
+  -- Step 4: Drop the `n = 0` term (`0`) and reindex `n ↦ n + 1`.
+  have houter_summable : Summable fun n : ℕ => ∑' p : ℕ, f p n :=
+    hf_prod_summable.prod_symm.prod
+  rw [hlog_eq, hswap, houter_summable.tsum_eq_zero_add, hinner 0, ite_eq_left rfl, zero_add]
+  refine tsum_congr fun n => ?_
+  rw [hinner (n + 1), ite_eq_right (Nat.succ_ne_zero n)]
+
+omit [CompleteSpace 𝓐] in
+/-- Exact first-order Magnus coefficient `Ω₁ = (1 / 2) • (H₁ + H₂)`. -/
+private lemma magnusTaylorCoeff_one (H₁ H₂ : 𝓐) :
+    magnusTaylorCoeff H₁ H₂ 1 = (1 / 2 : ℝ) • (H₁ + H₂) := by
+  have hIcc : Finset.Icc 1 1 = ({1} : Finset ℕ) := by decide
+  have hanti1 : Finset.antidiagonal 1 = {(0, 1), (1, 0)} := by decide
+  dsimp [magnusTaylorCoeff]
+  rw [hIcc, Finset.sum_singleton]
+  dsimp [driveDefectPowCoeff]
+  rw [hanti1, Finset.sum_pair (by decide : (0, 1) ≠ (1, 0))]
+  dsimp [twoStepCoeff]
+  rw [hanti1, Finset.sum_pair (by decide : (0, 1) ≠ (1, 0))]
+  simp only [pow_zero, Nat.cast_one, div_one, one_smul, one_mul, mul_one, zero_mul, add_zero,
+    Nat.factorial_zero, Nat.factorial_one, inv_one, pow_one, one_div, smul_add]
+  abel
+
+omit [CompleteSpace 𝓐] in
+/-- Exact second-order Magnus coefficient `Ω₂ = (1 / 8) • [H₁, H₂]`. -/
+private lemma magnusTaylorCoeff_two (H₁ H₂ : 𝓐) :
+    magnusTaylorCoeff H₁ H₂ 2 = (1 / 8 : ℝ) • comm H₁ H₂ := by
+  have hIcc : Finset.Icc 1 2 = ({1, 2} : Finset ℕ) := by decide
+  have hanti1 : Finset.antidiagonal 1 = {(0, 1), (1, 0)} := by decide
+  have hanti2 : Finset.antidiagonal 2 = {(0, 2), (1, 1), (2, 0)} := by decide
+  have hu1 : twoStepCoeff H₁ H₂ 1 = (1 / 2 : ℝ) • (H₁ + H₂) := by
+    dsimp [twoStepCoeff]
+    rw [hanti1]
+    simp only [Finset.sum_pair (by decide : (0, 1) ≠ (1, 0)), Nat.factorial_zero,
+      Nat.factorial_one, mul_one, one_mul, Nat.cast_one, inv_one, pow_one, one_div, pow_zero,
+      smul_add]
+    abel
+  have hu2 : twoStepCoeff H₁ H₂ 2 =
+      (1 / 8 : ℝ) • (H₁ * H₁) + (1 / 4 : ℝ) • (H₁ * H₂) + (1 / 8 : ℝ) • (H₂ * H₂) := by
+    dsimp [twoStepCoeff]
+    rw [hanti2]
+    have h01 : (0, 2) ∉ ({(1, 1), (2, 0)} : Finset (ℕ × ℕ)) := by decide
+    have h12 : (1, 1) ≠ (2, 0) := by decide
+    rw [Finset.sum_insert h01, Finset.sum_pair h12]
+    simp only [Nat.factorial_zero, Nat.factorial_one, Nat.factorial_two, pow_zero, pow_one,
+      pow_two, one_mul, mul_one]
+    norm_num
+    abel
+  have hd12 : driveDefectPowCoeff H₁ H₂ 1 2 = twoStepCoeff H₁ H₂ 2 := by
+    dsimp [driveDefectPowCoeff]
+    rw [hanti2]
+    have h01 : (0, 2) ∉ ({(1, 1), (2, 0)} : Finset (ℕ × ℕ)) := by decide
+    have h12 : (1, 1) ≠ (2, 0) := by decide
+    rw [Finset.sum_insert h01, Finset.sum_pair h12]
+    simp
+  have hd11 : driveDefectPowCoeff H₁ H₂ 1 1 = twoStepCoeff H₁ H₂ 1 := by
+    dsimp [driveDefectPowCoeff]
+    rw [hanti1]
+    rw [Finset.sum_pair (by decide : (0, 1) ≠ (1, 0))]
+    simp
+  have hd10 : driveDefectPowCoeff H₁ H₂ 1 0 = 0 := driveDefectPowCoeff_zero_of_lt H₁ H₂ 1 0 (by omega)
+  have hd22 : driveDefectPowCoeff H₁ H₂ 2 2 = twoStepCoeff H₁ H₂ 1 * twoStepCoeff H₁ H₂ 1 := by
+    dsimp [driveDefectPowCoeff]
+    rw [hanti2]
+    have h01 : (0, 2) ∉ ({(1, 1), (2, 0)} : Finset (ℕ × ℕ)) := by decide
+    have h12 : (1, 1) ≠ (2, 0) := by decide
+    rw [Finset.sum_insert h01, Finset.sum_pair h12]
+    change driveDefectPowCoeff H₁ H₂ 1 0 * (if (2 : ℕ) = 0 then 0 else twoStepCoeff H₁ H₂ 2) +
+      (driveDefectPowCoeff H₁ H₂ 1 1 * (if (1 : ℕ) = 0 then 0 else twoStepCoeff H₁ H₂ 1) +
+        driveDefectPowCoeff H₁ H₂ 1 2 * (if (0 : ℕ) = 0 then 0 else twoStepCoeff H₁ H₂ 0)) = _
+    rw [hd10, hd11]
+    simp
+  dsimp [magnusTaylorCoeff]
+  rw [hIcc, Finset.sum_pair (by decide : (1 : ℕ) ≠ 2), hd12, hd22, hu1, hu2]
+  have hc1 : (-1 : ℝ) ^ (1 - 1) / ((1 : ℕ) : ℝ) = 1 := by norm_num
+  have hc2 : (-1 : ℝ) ^ (2 - 1) / ((2 : ℕ) : ℝ) = -(1 / 2 : ℝ) := by norm_num
+  rw [hc1, hc2, one_smul, smul_mul_smul_comm]
+  simp only [comm, mul_add, add_mul, smul_add, smul_sub, smul_smul]
+  norm_num
+  module
+
+omit [CompleteSpace 𝓐] in
+/-- Exact third-order Magnus / Baker-Campbell-Hausdorff nested commutator coefficient
+`Ω₃ = (1 / 96) • ([H₁, [H₁, H₂]] + [H₂, [H₂, H₁]])`. -/
+private lemma magnusTaylorCoeff_three (H₁ H₂ : 𝓐) :
+    magnusTaylorCoeff H₁ H₂ 3 =
+      (1 / 96 : ℝ) • (comm H₁ (comm H₁ H₂) + comm H₂ (comm H₂ H₁)) := by
+  have hIcc : Finset.Icc 1 3 = ({1, 2, 3} : Finset ℕ) := by decide
+  have hanti1 : Finset.antidiagonal 1 = {(0, 1), (1, 0)} := by decide
+  have hanti2 : Finset.antidiagonal 2 = {(0, 2), (1, 1), (2, 0)} := by decide
+  have hanti3 : Finset.antidiagonal 3 = {(0, 3), (1, 2), (2, 1), (3, 0)} := by decide
+  have hu1 : twoStepCoeff H₁ H₂ 1 = (1 / 2 : ℝ) • H₁ + (1 / 2 : ℝ) • H₂ := by
+    dsimp [twoStepCoeff]
+    rw [hanti1, Finset.sum_pair (by decide : (0, 1) ≠ (1, 0))]
+    simp only [Nat.factorial_zero, Nat.factorial_one, mul_one, one_mul, Nat.cast_one, inv_one,
+      pow_one, one_div, pow_zero]
+    abel
+  have hu2 : twoStepCoeff H₁ H₂ 2 =
+      (1 / 8 : ℝ) • (H₁ * H₁) + (1 / 4 : ℝ) • (H₁ * H₂) + (1 / 8 : ℝ) • (H₂ * H₂) := by
+    dsimp [twoStepCoeff]
+    rw [hanti2, Finset.sum_insert (by decide : (0, 2) ∉ ({(1, 1), (2, 0)} : Finset (ℕ × ℕ))),
+      Finset.sum_pair (by decide : (1, 1) ≠ (2, 0))]
+    simp only [Nat.factorial_zero, Nat.factorial_one, Nat.factorial_two, pow_zero, pow_one,
+      pow_two, one_mul, mul_one]
+    norm_num
+    abel
+  have hu3 : twoStepCoeff H₁ H₂ 3 =
+      (1 / 48 : ℝ) • (H₁ * (H₁ * H₁)) + (1 / 16 : ℝ) • (H₁ * (H₁ * H₂)) +
+        (1 / 16 : ℝ) • (H₁ * (H₂ * H₂)) + (1 / 48 : ℝ) • (H₂ * (H₂ * H₂)) := by
+    dsimp [twoStepCoeff]
+    rw [hanti3,
+      Finset.sum_insert (by decide : (0, 3) ∉ ({(1, 2), (2, 1), (3, 0)} : Finset (ℕ × ℕ))),
+      Finset.sum_insert (by decide : (1, 2) ∉ ({(2, 1), (3, 0)} : Finset (ℕ × ℕ))),
+      Finset.sum_pair (by decide : (2, 1) ≠ (3, 0))]
+    have hf3 : (3 ! : ℕ) = 6 := by decide
+    simp only [Nat.factorial_zero, Nat.factorial_one, Nat.factorial_two, hf3, pow_zero, pow_succ,
+      one_mul, mul_one, mul_assoc]
+    norm_num
+    abel
+  have hd10 : driveDefectPowCoeff H₁ H₂ 1 0 = 0 := driveDefectPowCoeff_zero_of_lt H₁ H₂ 1 0 (by omega)
+  have hd20 : driveDefectPowCoeff H₁ H₂ 2 0 = 0 := driveDefectPowCoeff_zero_of_lt H₁ H₂ 2 0 (by omega)
+  have hd21 : driveDefectPowCoeff H₁ H₂ 2 1 = 0 := driveDefectPowCoeff_zero_of_lt H₁ H₂ 2 1 (by omega)
+  have hd11 : driveDefectPowCoeff H₁ H₂ 1 1 = twoStepCoeff H₁ H₂ 1 := by
+    dsimp [driveDefectPowCoeff]; rw [hanti1, Finset.sum_pair (by decide : (0, 1) ≠ (1, 0))]; simp
+  have hd12 : driveDefectPowCoeff H₁ H₂ 1 2 = twoStepCoeff H₁ H₂ 2 := by
+    dsimp [driveDefectPowCoeff]
+    rw [hanti2, Finset.sum_insert (by decide : (0, 2) ∉ ({(1, 1), (2, 0)} : Finset (ℕ × ℕ))),
+      Finset.sum_pair (by decide : (1, 1) ≠ (2, 0))]
+    simp
+  have hd13 : driveDefectPowCoeff H₁ H₂ 1 3 = twoStepCoeff H₁ H₂ 3 := by
+    dsimp [driveDefectPowCoeff]
+    rw [hanti3,
+      Finset.sum_insert (by decide : (0, 3) ∉ ({(1, 2), (2, 1), (3, 0)} : Finset (ℕ × ℕ))),
+      Finset.sum_insert (by decide : (1, 2) ∉ ({(2, 1), (3, 0)} : Finset (ℕ × ℕ))),
+      Finset.sum_pair (by decide : (2, 1) ≠ (3, 0))]
+    simp
+  have hd22 : driveDefectPowCoeff H₁ H₂ 2 2 = twoStepCoeff H₁ H₂ 1 * twoStepCoeff H₁ H₂ 1 := by
+    dsimp [driveDefectPowCoeff]
+    rw [hanti2, Finset.sum_insert (by decide : (0, 2) ∉ ({(1, 1), (2, 0)} : Finset (ℕ × ℕ))),
+      Finset.sum_pair (by decide : (1, 1) ≠ (2, 0))]
+    change driveDefectPowCoeff H₁ H₂ 1 0 * (if (2 : ℕ) = 0 then 0 else twoStepCoeff H₁ H₂ 2) +
+      (driveDefectPowCoeff H₁ H₂ 1 1 * (if (1 : ℕ) = 0 then 0 else twoStepCoeff H₁ H₂ 1) +
+        driveDefectPowCoeff H₁ H₂ 1 2 * (if (0 : ℕ) = 0 then 0 else twoStepCoeff H₁ H₂ 0)) = _
+    rw [hd10, hd11]; simp
+  have hd23 : driveDefectPowCoeff H₁ H₂ 2 3 =
+      twoStepCoeff H₁ H₂ 1 * twoStepCoeff H₁ H₂ 2 +
+        twoStepCoeff H₁ H₂ 2 * twoStepCoeff H₁ H₂ 1 := by
+    dsimp [driveDefectPowCoeff]
+    rw [hanti3,
+      Finset.sum_insert (by decide : (0, 3) ∉ ({(1, 2), (2, 1), (3, 0)} : Finset (ℕ × ℕ))),
+      Finset.sum_insert (by decide : (1, 2) ∉ ({(2, 1), (3, 0)} : Finset (ℕ × ℕ))),
+      Finset.sum_pair (by decide : (2, 1) ≠ (3, 0))]
+    change driveDefectPowCoeff H₁ H₂ 1 0 * (if (3 : ℕ) = 0 then 0 else twoStepCoeff H₁ H₂ 3) +
+      (driveDefectPowCoeff H₁ H₂ 1 1 * (if (2 : ℕ) = 0 then 0 else twoStepCoeff H₁ H₂ 2) +
+        (driveDefectPowCoeff H₁ H₂ 1 2 * (if (1 : ℕ) = 0 then 0 else twoStepCoeff H₁ H₂ 1) +
+          driveDefectPowCoeff H₁ H₂ 1 3 * (if (0 : ℕ) = 0 then 0 else twoStepCoeff H₁ H₂ 0))) = _
+    rw [hd10, hd11, hd12]; simp
+  have hd33 : driveDefectPowCoeff H₁ H₂ 3 3 =
+      twoStepCoeff H₁ H₂ 1 * twoStepCoeff H₁ H₂ 1 * twoStepCoeff H₁ H₂ 1 := by
+    dsimp [driveDefectPowCoeff]
+    rw [hanti3,
+      Finset.sum_insert (by decide : (0, 3) ∉ ({(1, 2), (2, 1), (3, 0)} : Finset (ℕ × ℕ))),
+      Finset.sum_insert (by decide : (1, 2) ∉ ({(2, 1), (3, 0)} : Finset (ℕ × ℕ))),
+      Finset.sum_pair (by decide : (2, 1) ≠ (3, 0))]
+    change driveDefectPowCoeff H₁ H₂ 2 0 * (if (3 : ℕ) = 0 then 0 else twoStepCoeff H₁ H₂ 3) +
+      (driveDefectPowCoeff H₁ H₂ 2 1 * (if (2 : ℕ) = 0 then 0 else twoStepCoeff H₁ H₂ 2) +
+        (driveDefectPowCoeff H₁ H₂ 2 2 * (if (1 : ℕ) = 0 then 0 else twoStepCoeff H₁ H₂ 1) +
+          driveDefectPowCoeff H₁ H₂ 2 3 * (if (0 : ℕ) = 0 then 0 else twoStepCoeff H₁ H₂ 0))) = _
+    rw [hd20, hd21, hd22]; simp
+  dsimp [magnusTaylorCoeff]
+  rw [hIcc, Finset.sum_insert (by decide : (1 : ℕ) ∉ ({2, 3} : Finset ℕ)),
+    Finset.sum_pair (by decide : (2 : ℕ) ≠ 3), hd13, hd23, hd33, hu1, hu2, hu3]
+  have hc1 : (-1 : ℝ) ^ (1 - 1) / ((1 : ℕ) : ℝ) = 1 := by norm_num
+  have hc2 : (-1 : ℝ) ^ (2 - 1) / ((2 : ℕ) : ℝ) = -(1 / 2 : ℝ) := by norm_num
+  have hc3 : (-1 : ℝ) ^ (3 - 1) / ((3 : ℕ) : ℝ) = (1 / 3 : ℝ) := by norm_num
+  rw [hc1, hc2, hc3, one_smul]
+  simp only [comm, mul_add, add_mul, mul_sub, sub_mul, smul_add, smul_sub, smul_mul_assoc,
+    mul_smul_comm, smul_smul, mul_assoc]
+  norm_num
+  module
+
+end FloquetMagnusHelpers
+
+/--
+**Theorem 4 (`thm_banach_floquet_magnus_operator_prethermalization`).**
+Over ANY complete normed unital `ℝ`-algebra `𝓐`, let `H₁, H₂ : 𝓐` be non-commuting local generators
+with `‖H₁‖ ≤ J`, `‖H₂‖ ≤ J` (`0 < J`), driven periodically with frequency `ω ≥ 12 π J` and period
+`T = 2 π / ω` (so `3 J T ≤ 1 / 2`) via the piecewise-constant stroboscopic propagator
+`U(T) = twoStepDrive H₁ H₂ T = exp((T / 2) • H₁) * exp((T / 2) • H₂)`.
+Let `H_eff^{(m)}(T) = truncatedMagnusGenerator H₁ H₂ m T` be the `m`-th order operator-valued
+Floquet-Magnus effective generator constructed from the homogeneous BCH / Magnus coefficients
+`magnusTaylorCoeff H₁ H₂ n`. Then:
+1. Exact low-order genuine iterated-commutator identities in `𝓐`:
+   - `Ω₁ = (1 / 2) • (H₁ + H₂)`,
+   - `Ω₂ = (1 / 8) • [H₁, H₂]`,
+   - `Ω₃ = (1 / 96) • ([H₁, [H₁, H₂]] + [H₂, [H₂, H₁]])`.
+2. Exact Floquet logarithm `Ω = banachLog (U(T))` satisfies `exp Ω = U(T)` and for EVERY
+   truncation order `m : ℕ`:
+   `‖Ω - T • H_eff^{(m)}(T)‖ ≤ 2 * (3 * J * T) ^ (m + 1)`.
+3. Stroboscopic evolution matching in operator norm for EVERY `m : ℕ`:
+   `‖U(T) - exp (T • H_eff^{(m)}(T))‖ ≤ 2 * Real.exp 1 * (3 * J * T) ^ (m + 1)`.
+4. Prethermal quasi-conservation over `N` Floquet cycles: assuming `U(T)` acts as a left-and-right
+   norm contraction (satisfied by every unitary propagator in a C*-algebra or Hilbert space),
+   for EVERY truncation order `m : ℕ` and EVERY cycle count `N : ℕ`:
+   - `‖[U(T)^N, H_eff^{(m)}(T)]‖ ≤ (N : ℝ) * (24 * Real.exp 1 * J) * (3 * J * T) ^ (m + 1)`,
+   - `‖[U(T)^N, H_eff^{(m)}(T)]‖ ≤ (N : ℝ) * (24 * Real.exp 1 * J) * (1 / 2 : ℝ) ^ (m + 1)`,
+   - for any tolerance `ε > 0` and any cycle count `N` within the exponentially long prethermal
+     horizon `(N : ℝ) ≤ (ε / (24 * Real.exp 1 * J)) * (2 : ℝ) ^ (m + 1)`,
+     `‖[U(T)^N, H_eff^{(m)}(T)]‖ ≤ ε`.
+-/
+theorem thm_banach_floquet_magnus_operator_prethermalization
+    {𝓐 : Type*} [NormedRing 𝓐] [NormedAlgebra ℝ 𝓐] [CompleteSpace 𝓐]
+    (H₁ H₂ : 𝓐) (J ω : ℝ) (hJ : 0 < J)
+    (hH₁ : ‖H₁‖ ≤ J) (hH₂ : ‖H₂‖ ≤ J)
+    (hω : 12 * Real.pi * J ≤ ω)
+    (hU_unitary : ∀ Z : 𝓐,
+      ‖twoStepDrive H₁ H₂ (2 * Real.pi / ω) * Z‖ ≤ ‖Z‖ ∧
+      ‖Z * twoStepDrive H₁ H₂ (2 * Real.pi / ω)‖ ≤ ‖Z‖) :
+    let T : ℝ := 2 * Real.pi / ω
+    magnusTaylorCoeff H₁ H₂ 1 = (1 / 2 : ℝ) • (H₁ + H₂) ∧
+    magnusTaylorCoeff H₁ H₂ 2 = (1 / 8 : ℝ) • comm H₁ H₂ ∧
+    magnusTaylorCoeff H₁ H₂ 3 =
+      (1 / 96 : ℝ) • (comm H₁ (comm H₁ H₂) + comm H₂ (comm H₂ H₁)) ∧
+    NormedSpace.exp (banachLog (twoStepDrive H₁ H₂ T)) = twoStepDrive H₁ H₂ T ∧
+    (∀ m : ℕ,
+      ‖banachLog (twoStepDrive H₁ H₂ T) - T • truncatedMagnusGenerator H₁ H₂ m T‖ ≤
+        2 * (3 * J * T) ^ (m + 1)) ∧
+    (∀ m : ℕ,
+      ‖twoStepDrive H₁ H₂ T - NormedSpace.exp (T • truncatedMagnusGenerator H₁ H₂ m T)‖ ≤
+        2 * Real.exp 1 * (3 * J * T) ^ (m + 1)) ∧
+    (∀ (m N : ℕ),
+      ‖comm (twoStepDrive H₁ H₂ T ^ N) (truncatedMagnusGenerator H₁ H₂ m T)‖ ≤
+        (N : ℝ) * (24 * Real.exp 1 * J) * (3 * J * T) ^ (m + 1)) ∧
+    (∀ (m N : ℕ),
+      ‖comm (twoStepDrive H₁ H₂ T ^ N) (truncatedMagnusGenerator H₁ H₂ m T)‖ ≤
+        (N : ℝ) * (24 * Real.exp 1 * J) * (1 / 2 : ℝ) ^ (m + 1)) ∧
+    (∀ (m N : ℕ) (ε : ℝ), 0 < ε →
+      (N : ℝ) ≤ (ε / (24 * Real.exp 1 * J)) * (2 : ℝ) ^ (m + 1) →
+      ‖comm (twoStepDrive H₁ H₂ T ^ N) (truncatedMagnusGenerator H₁ H₂ m T)‖ ≤ ε) := by
+  intro T
+  have hpi_pos : 0 < Real.pi := Real.pi_pos
+  have hω_pos : 0 < ω := by nlinarith
+  have hT_pos : 0 < T := by dsimp [T]; positivity
+  have hT_ne : T ≠ 0 := ne_of_gt hT_pos
+  have hJT : 3 * J * T ≤ 1 / 2 := by
+    dsimp [T]
+    rw [show 3 * J * (2 * Real.pi / ω) = (6 * Real.pi * J) / ω by ring]
+    rw [div_le_iff₀ hω_pos]
+    linarith
+  have hJT_nn : 0 ≤ 3 * J * T := by positivity
+  have hJT_lt1 : 3 * J * T < 1 := by linarith
+  -- Bound `‖twoStepDrive H₁ H₂ T - 1‖ < 1` so `exp (banachLog (U(T))) = U(T)`.
+  have hdefect_lt : ‖twoStepDrive H₁ H₂ T - 1‖ < 1 := by
+    have hhas := hasSum_driveDefectPow (le_of_lt hJ) (le_of_lt hT_pos) hH₁ hH₂ 1 le_rfl
+    rw [pow_one] at hhas
+    have hmaj := hasSum_expDefectPowCoeff (le_of_lt hJ) (le_of_lt hT_pos) 1 le_rfl
+    rw [pow_one] at hmaj
+    have hnorm_sum : Summable fun n : ℕ => ‖T ^ n • driveDefectPowCoeff H₁ H₂ 1 n‖ :=
+      Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
+        (fun n => by
+          rw [norm_smul, Real.norm_of_nonneg (pow_nonneg (le_of_lt hT_pos) n)]
+          exact mul_le_mul_of_nonneg_left
+            (norm_driveDefectPowCoeff_le (le_of_lt hJ) hH₁ hH₂ 1 le_rfl n)
+            (pow_nonneg (le_of_lt hT_pos) n))
+        hmaj.summable
+    have hle_exp : ‖twoStepDrive H₁ H₂ T - 1‖ ≤ Real.exp (J * T) - 1 := by
+      rw [← hhas.tsum_eq, ← hmaj.tsum_eq]
+      calc
+        ‖∑' n : ℕ, T ^ n • driveDefectPowCoeff H₁ H₂ 1 n‖
+            ≤ ∑' n : ℕ, ‖T ^ n • driveDefectPowCoeff H₁ H₂ 1 n‖ :=
+              norm_tsum_le_tsum_norm hnorm_sum
+        _ ≤ ∑' n : ℕ, T ^ n * expDefectPowCoeff J 1 n :=
+              hnorm_sum.tsum_le_tsum
+                (fun n => by
+                  rw [norm_smul, Real.norm_of_nonneg (pow_nonneg (le_of_lt hT_pos) n)]
+                  exact mul_le_mul_of_nonneg_left
+                    (norm_driveDefectPowCoeff_le (le_of_lt hJ) hH₁ hH₂ 1 le_rfl n)
+                    (pow_nonneg (le_of_lt hT_pos) n))
+                hmaj.summable
+    have hJT_third : J * T ≤ 1 / 3 := by linarith
+    calc
+      ‖twoStepDrive H₁ H₂ T - 1‖ ≤ Real.exp (J * T) - 1 := hle_exp
+      _ ≤ Real.exp (1 / 3 : ℝ) - 1 := by linarith [Real.exp_le_exp.mpr hJT_third]
+      _ < 1 / 2 := real_exp_one_third_sub_one_lt_half
+      _ < 1 := by norm_num
+  have hexp_log : NormedSpace.exp (banachLog (twoStepDrive H₁ H₂ T)) = twoStepDrive H₁ H₂ T :=
+    exp_banachLog_eq_self hdefect_lt
+  have hlog_tsum : banachLog (twoStepDrive H₁ H₂ T) =
+      ∑' n : ℕ, T ^ (n + 1) • magnusTaylorCoeff H₁ H₂ (n + 1) :=
+    banachLog_twoStepDrive_eq_tsum_magnus hJ hT_pos hJT hH₁ hH₂
+  -- Summability and tail bound for the Magnus series `∑_{n ≥ 0} T^{n+1} • Ω_{n+1}`.
+  let a : ℕ → 𝓐 := fun n => T ^ (n + 1) • magnusTaylorCoeff H₁ H₂ (n + 1)
+  have ha_bound : ∀ n : ℕ, ‖a n‖ ≤ (3 * J * T) ^ (n + 1) := by
+    intro n
+    dsimp [a]
+    rw [norm_smul, Real.norm_of_nonneg (pow_nonneg (le_of_lt hT_pos) (n + 1))]
+    calc
+      T ^ (n + 1) * ‖magnusTaylorCoeff H₁ H₂ (n + 1)‖
+          ≤ T ^ (n + 1) * (3 * J) ^ (n + 1) :=
+            mul_le_mul_of_nonneg_left (norm_magnusTaylorCoeff_le hJ hH₁ hH₂ (Nat.succ_pos n))
+              (pow_nonneg (le_of_lt hT_pos) _)
+      _ = (3 * J * T) ^ (n + 1) := by rw [← mul_pow]; congr 1; ring
+  have ha_norm_summable : Summable fun n : ℕ => ‖a n‖ :=
+    Summable.of_nonneg_of_le (fun _ => norm_nonneg _) ha_bound
+      ((summable_geometric_of_lt_one hJT_nn hJT_lt1).mul_left (3 * J * T) |>.congr fun n => by
+        rw [pow_succ'])
+  have ha_summable : Summable a := ha_norm_summable.of_norm
+  have hT_trunc_eq : ∀ m : ℕ,
+      T • truncatedMagnusGenerator H₁ H₂ m T = ∑ n ∈ Finset.range m, a n := by
+    intro m
+    dsimp [truncatedMagnusGenerator, a]
+    rw [smul_smul, one_div, mul_inv_cancel₀ hT_ne, one_smul]
+    refine Finset.sum_bij (fun k _ => k - 1) ?_ ?_ ?_ ?_
+    · intro k hk
+      rw [Finset.mem_Icc] at hk
+      exact Finset.mem_range.mpr (by omega)
+    · intro k₁ hk₁ k₂ hk₂ heq
+      rw [Finset.mem_Icc] at hk₁ hk₂
+      omega
+    · intro n hn
+      exact ⟨n + 1, Finset.mem_Icc.mpr ⟨Nat.succ_pos n, Finset.mem_range.mp hn⟩, Nat.add_sub_cancel n 1⟩
+    · intro k hk
+      rw [Finset.mem_Icc] at hk
+      have hk1 : k - 1 + 1 = k := by omega
+      rw [hk1]
+  have htail_bound : ∀ m : ℕ,
+      ‖banachLog (twoStepDrive H₁ H₂ T) - T • truncatedMagnusGenerator H₁ H₂ m T‖ ≤
+        2 * (3 * J * T) ^ (m + 1) := by
+    intro m
+    rw [hlog_tsum, hT_trunc_eq m]
+    have hsplit : (∑' n : ℕ, a n) - ∑ n ∈ Finset.range m, a n = ∑' k : ℕ, a (k + m) := by
+      rw [← ha_summable.sum_add_tsum_nat_add m]
+      abel
+    rw [hsplit]
+    have hshift_maj : Summable fun k : ℕ => (3 * J * T) ^ (k + m + 1) :=
+      (summable_geometric_of_lt_one hJT_nn hJT_lt1).mul_left ((3 * J * T) ^ (m + 1)) |>.congr
+        fun k => by rw [← pow_add]; congr 1; omega
+    have hshift_norm : Summable fun k : ℕ => ‖a (k + m)‖ :=
+      Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun k => ha_bound (k + m)) hshift_maj
+    have hgeom_val : (∑' k : ℕ, (3 * J * T) ^ (k + m + 1)) =
+        (3 * J * T) ^ (m + 1) * (1 - 3 * J * T)⁻¹ := by
+      have hrew : (fun k : ℕ => (3 * J * T) ^ (k + m + 1)) =
+          fun k : ℕ => (3 * J * T) ^ (m + 1) * (3 * J * T) ^ k := by
+        ext k
+        rw [← pow_add]
+        congr 1
+        omega
+      rw [hrew, tsum_mul_left, tsum_geometric_of_lt_one hJT_nn hJT_lt1]
+    have hinv_le : (1 - 3 * J * T)⁻¹ ≤ 2 := by
+      have hhalf_le : (1 / 2 : ℝ) ≤ 1 - 3 * J * T := by linarith
+      have hpos : (0 : ℝ) < 1 / 2 := by norm_num
+      have h := inv_anti₀ hpos hhalf_le
+      norm_num at h
+      exact h
+    calc
+      ‖∑' k : ℕ, a (k + m)‖ ≤ ∑' k : ℕ, ‖a (k + m)‖ := norm_tsum_le_tsum_norm hshift_norm
+      _ ≤ ∑' k : ℕ, (3 * J * T) ^ (k + m + 1) :=
+            hshift_norm.tsum_le_tsum (fun k => ha_bound (k + m)) hshift_maj
+      _ = (3 * J * T) ^ (m + 1) * (1 - 3 * J * T)⁻¹ := hgeom_val
+      _ ≤ (3 * J * T) ^ (m + 1) * 2 :=
+            mul_le_mul_of_nonneg_left hinv_le (pow_nonneg hJT_nn _)
+      _ = 2 * (3 * J * T) ^ (m + 1) := mul_comm _ _
+  have hlog_norm_le_one : ‖banachLog (twoStepDrive H₁ H₂ T)‖ ≤ 1 := by
+    have h0 := htail_bound 0
+    have htr0 : T • truncatedMagnusGenerator H₁ H₂ 0 T = 0 := by
+      rw [hT_trunc_eq 0]; simp
+    rw [htr0, sub_zero, pow_one] at h0
+    linarith
+  have htrunc_norm_le : ∀ m : ℕ, ‖T • truncatedMagnusGenerator H₁ H₂ m T‖ ≤ 2 * (3 * J * T) := by
+    intro m
+    rw [hT_trunc_eq m]
+    have hfin : ∑ n ∈ Finset.range m, (3 * J * T) ^ (n + 1) ≤ 2 * (3 * J * T) := by
+      have hts := (summable_geometric_of_lt_one hJT_nn hJT_lt1).mul_left (3 * J * T)
+      have hsum_le : ∑ n ∈ Finset.range m, (3 * J * T) * (3 * J * T) ^ n ≤
+          ∑' n : ℕ, (3 * J * T) * (3 * J * T) ^ n :=
+        hts.sum_le_tsum (Finset.range m) (fun n _ => by positivity)
+      have heq_pow : ∑ n ∈ Finset.range m, (3 * J * T) ^ (n + 1) =
+          ∑ n ∈ Finset.range m, (3 * J * T) * (3 * J * T) ^ n :=
+        Finset.sum_congr rfl fun n _ => by rw [pow_succ']
+      rw [heq_pow]
+      have hinv_le : (1 - 3 * J * T)⁻¹ ≤ 2 := by
+        have h := inv_anti₀ (by norm_num : (0 : ℝ) < 1 / 2) (by linarith : (1 / 2 : ℝ) ≤ 1 - 3 * J * T)
+        norm_num at h
+        exact h
+      calc
+        ∑ n ∈ Finset.range m, (3 * J * T) * (3 * J * T) ^ n
+            ≤ ∑' n : ℕ, (3 * J * T) * (3 * J * T) ^ n := hsum_le
+        _ = (3 * J * T) * (1 - 3 * J * T)⁻¹ := by
+              rw [tsum_mul_left, tsum_geometric_of_lt_one hJT_nn hJT_lt1]
+        _ ≤ (3 * J * T) * 2 := mul_le_mul_of_nonneg_left hinv_le hJT_nn
+        _ = 2 * (3 * J * T) := mul_comm _ _
+    calc
+      ‖∑ n ∈ Finset.range m, a n‖ ≤ ∑ n ∈ Finset.range m, ‖a n‖ := norm_sum_le _ _
+      _ ≤ ∑ n ∈ Finset.range m, (3 * J * T) ^ (n + 1) := Finset.sum_le_sum fun n _ => ha_bound n
+      _ ≤ 2 * (3 * J * T) := hfin
+  have hstrob : ∀ m : ℕ,
+      ‖twoStepDrive H₁ H₂ T - NormedSpace.exp (T • truncatedMagnusGenerator H₁ H₂ m T)‖ ≤
+        2 * Real.exp 1 * (3 * J * T) ^ (m + 1) := by
+    intro m
+    have hmax_le : max ‖banachLog (twoStepDrive H₁ H₂ T)‖
+        ‖T • truncatedMagnusGenerator H₁ H₂ m T‖ ≤ 1 :=
+      max_le hlog_norm_le_one (le_trans (htrunc_norm_le m) (by linarith))
+    rw [← hexp_log]
+    calc
+      ‖NormedSpace.exp (banachLog (twoStepDrive H₁ H₂ T)) -
+          NormedSpace.exp (T • truncatedMagnusGenerator H₁ H₂ m T)‖
+          ≤ ‖banachLog (twoStepDrive H₁ H₂ T) - T • truncatedMagnusGenerator H₁ H₂ m T‖ *
+              Real.exp (max ‖banachLog (twoStepDrive H₁ H₂ T)‖
+                ‖T • truncatedMagnusGenerator H₁ H₂ m T‖) := norm_exp_sub_exp_le _ _
+      _ ≤ (2 * (3 * J * T) ^ (m + 1)) * Real.exp 1 :=
+            mul_le_mul (htail_bound m) (Real.exp_le_exp.mpr hmax_le) (Real.exp_nonneg _)
+              (by positivity)
+      _ = 2 * Real.exp 1 * (3 * J * T) ^ (m + 1) := by ring
+  have hpretherm : ∀ (m N : ℕ),
+      ‖comm (twoStepDrive H₁ H₂ T ^ N) (truncatedMagnusGenerator H₁ H₂ m T)‖ ≤
+        (N : ℝ) * (24 * Real.exp 1 * J) * (3 * J * T) ^ (m + 1) := by
+    intro m N
+    let Ω : 𝓐 := banachLog (twoStepDrive H₁ H₂ T)
+    let Hm : 𝓐 := truncatedMagnusGenerator H₁ H₂ m T
+    let Rm : 𝓐 := Ω - T • Hm
+    have hHm_norm : ‖Hm‖ ≤ 6 * J := by
+      have h1 := htrunc_norm_le m
+      rw [norm_smul, Real.norm_of_nonneg (le_of_lt hT_pos)] at h1
+      have h2 : T * ‖Hm‖ ≤ T * (6 * J) := by linarith
+      exact le_of_mul_le_mul_left h2 hT_pos
+    have hcomm_Hm_Ω : comm Hm Ω = comm Hm Rm := by
+      have hΩ_eq : Ω = T • Hm + Rm := by dsimp [Rm]; abel
+      rw [hΩ_eq]
+      have hself : comm Hm (T • Hm) = 0 := by
+        simp [comm]
+      calc
+        comm Hm (T • Hm + Rm) = comm Hm (T • Hm) + comm Hm Rm := by
+          simp only [comm, mul_add, add_mul]; abel
+        _ = comm Hm Rm := by rw [hself, zero_add]
+    have hone_cycle : ‖comm (twoStepDrive H₁ H₂ T) Hm‖ ≤
+        (24 * Real.exp 1 * J) * (3 * J * T) ^ (m + 1) := by
+      have hU_eq : twoStepDrive H₁ H₂ T = NormedSpace.exp ((1 : ℝ) • Ω) := by
+        rw [one_smul]; exact hexp_log.symm
+      rw [hU_eq, norm_comm_symm]
+      have hce := norm_comm_exp_le Hm Ω 1
+      rw [abs_one, one_mul, one_mul] at hce
+      calc
+        ‖comm Hm (NormedSpace.exp ((1 : ℝ) • Ω))‖
+            ≤ ‖comm Hm Ω‖ * Real.exp ‖Ω‖ := hce
+        _ = ‖comm Hm Rm‖ * Real.exp ‖Ω‖ := by rw [hcomm_Hm_Ω]
+        _ ≤ (2 * ‖Hm‖ * ‖Rm‖) * Real.exp 1 :=
+              mul_le_mul (norm_comm_le Hm Rm) (Real.exp_le_exp.mpr hlog_norm_le_one)
+                (Real.exp_nonneg _) (by positivity)
+        _ ≤ (2 * (6 * J) * (2 * (3 * J * T) ^ (m + 1))) * Real.exp 1 := by
+              have hRm := htail_bound m
+              gcongr
+        _ = (24 * Real.exp 1 * J) * (3 * J * T) ^ (m + 1) := by ring
+    calc
+      ‖comm (twoStepDrive H₁ H₂ T ^ N) Hm‖
+          ≤ (N : ℝ) * ‖comm (twoStepDrive H₁ H₂ T) Hm‖ :=
+            norm_comm_pow_le_of_contraction hU_unitary Hm N
+      _ ≤ (N : ℝ) * ((24 * Real.exp 1 * J) * (3 * J * T) ^ (m + 1)) :=
+            mul_le_mul_of_nonneg_left hone_cycle (Nat.cast_nonneg N)
+      _ = (N : ℝ) * (24 * Real.exp 1 * J) * (3 * J * T) ^ (m + 1) := by ring
+  have hpretherm_half : ∀ (m N : ℕ),
+      ‖comm (twoStepDrive H₁ H₂ T ^ N) (truncatedMagnusGenerator H₁ H₂ m T)‖ ≤
+        (N : ℝ) * (24 * Real.exp 1 * J) * (1 / 2 : ℝ) ^ (m + 1) := by
+    intro m N
+    calc
+      ‖comm (twoStepDrive H₁ H₂ T ^ N) (truncatedMagnusGenerator H₁ H₂ m T)‖
+          ≤ (N : ℝ) * (24 * Real.exp 1 * J) * (3 * J * T) ^ (m + 1) := hpretherm m N
+      _ ≤ (N : ℝ) * (24 * Real.exp 1 * J) * (1 / 2 : ℝ) ^ (m + 1) :=
+            mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hJT_nn hJT (m + 1)) (by positivity)
+  have hhorizon : ∀ (m N : ℕ) (ε : ℝ), 0 < ε →
+      (N : ℝ) ≤ (ε / (24 * Real.exp 1 * J)) * (2 : ℝ) ^ (m + 1) →
+      ‖comm (twoStepDrive H₁ H₂ T ^ N) (truncatedMagnusGenerator H₁ H₂ m T)‖ ≤ ε := by
+    intro m N ε _ hN
+    have hcoeff_pos : 0 < 24 * Real.exp 1 * J := by positivity
+    calc
+      ‖comm (twoStepDrive H₁ H₂ T ^ N) (truncatedMagnusGenerator H₁ H₂ m T)‖
+          ≤ (N : ℝ) * (24 * Real.exp 1 * J) * (1 / 2 : ℝ) ^ (m + 1) := hpretherm_half m N
+      _ ≤ ((ε / (24 * Real.exp 1 * J)) * (2 : ℝ) ^ (m + 1)) *
+            (24 * Real.exp 1 * J) * (1 / 2 : ℝ) ^ (m + 1) := by
+            have hfac_nn : 0 ≤ (24 * Real.exp 1 * J) * (1 / 2 : ℝ) ^ (m + 1) := by positivity
+            have hmul := mul_le_mul_of_nonneg_right hN hfac_nn
+            linarith
+      _ = ε := by
+            have hne : 24 * Real.exp 1 * J ≠ 0 := ne_of_gt hcoeff_pos
+            have h2 : (2 : ℝ) ^ (m + 1) * (1 / 2 : ℝ) ^ (m + 1) = 1 := by
+              rw [← mul_pow]
+              norm_num
+            calc
+              ((ε / (24 * Real.exp 1 * J)) * (2 : ℝ) ^ (m + 1)) *
+                  (24 * Real.exp 1 * J) * (1 / 2 : ℝ) ^ (m + 1)
+                  = (ε / (24 * Real.exp 1 * J) * (24 * Real.exp 1 * J)) *
+                      ((2 : ℝ) ^ (m + 1) * (1 / 2 : ℝ) ^ (m + 1)) := by ring
+              _ = ε * 1 := by rw [div_mul_cancel₀ ε hne, h2]
+              _ = ε := mul_one ε
+  exact ⟨magnusTaylorCoeff_one H₁ H₂, magnusTaylorCoeff_two H₁ H₂,
+    magnusTaylorCoeff_three H₁ H₂, hexp_log, htail_bound, hstrob, hpretherm,
+    hpretherm_half, hhorizon⟩
 
 end BanachOperatorLieTrotterAndLiebRobinson
 end Work

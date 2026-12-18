@@ -587,7 +587,7 @@ private lemma bivector_bracket {n : ℕ} (a b c d : Fin n) :
       | exact (hcd rfl).elim
       | (try simp only [*, bivector_self, ite_true, ite_false, Ne.symm hcd,
           add_zero, zero_add, sub_zero, zero_sub, sub_self]
-         try (split_ifs <;> simp_all [bivector_self])
+         try (split_ifs <;> simp_all)
          try rw [bivector_swap c a]
          try rw [bivector_swap c b]
          try abel_nf)
@@ -985,13 +985,18 @@ def flipBit {m : ℕ} (k : Fin m) (σ : SpinorIdx m) : SpinorIdx m :=
 def oddPhase {m : ℕ} (k : Fin m) (σ : SpinorIdx m) : ℂ :=
   if σ k then -Complex.I else Complex.I
 
+/-- Generalized permutation (monomial) matrix sending `|σ⟩ ↦ c σ • |flipBit k σ⟩`. -/
+def monomialMat {m : ℕ} (k : Fin m) (c : SpinorIdx m → ℂ) :
+    Matrix (SpinorIdx m) (SpinorIdx m) ℂ :=
+  Matrix.of fun τ σ => if τ = flipBit k σ then c σ else 0
+
 /-- Even-indexed Brauer-Weyl gamma matrix `γ_{2k}` on `SpinorIdx m`. -/
 def gammaPairEven {m : ℕ} (k : Fin m) : Matrix (SpinorIdx m) (SpinorIdx m) ℂ :=
-  fun τ σ => if τ = flipBit k σ then signPrefix k σ else 0
+  monomialMat k (signPrefix k)
 
 /-- Odd-indexed Brauer-Weyl gamma matrix `γ_{2k+1}` on `SpinorIdx m`. -/
 def gammaPairOdd {m : ℕ} (k : Fin m) : Matrix (SpinorIdx m) (SpinorIdx m) ℂ :=
-  fun τ σ => if τ = flipBit k σ then signPrefix k σ * oddPhase k σ else 0
+  monomialMat k (fun σ => signPrefix k σ * oddPhase k σ)
 
 /-- The `2 * m` Brauer-Weyl gamma matrices `γ_a` (`a : Fin (2 * m)`) generating `Cl(2m, ℂ)`. -/
 def gammaMat {m : ℕ} (a : Fin (2 * m)) : Matrix (SpinorIdx m) (SpinorIdx m) ℂ :=
@@ -1067,13 +1072,13 @@ private lemma oddPhase_mul_neg_self {m : ℕ} (k : Fin m) (σ : SpinorIdx m) :
   cases hσ : σ k <;> simp [oddPhase, hσ]
 
 private lemma monomial_mul_monomial {m : ℕ} (k₁ k₂ : Fin m) (c₁ c₂ : SpinorIdx m → ℂ) :
-    ((fun τ σ => if τ = flipBit k₁ σ then c₁ σ else 0) : Matrix (SpinorIdx m) (SpinorIdx m) ℂ) *
-      (fun τ σ => if τ = flipBit k₂ σ then c₂ σ else 0) =
-    fun τ σ => if τ = flipBit k₁ (flipBit k₂ σ) then c₁ (flipBit k₂ σ) * c₂ σ else 0 := by
+    monomialMat k₁ c₁ * monomialMat k₂ c₂ =
+    Matrix.of fun τ σ => if τ = flipBit k₁ (flipBit k₂ σ) then c₁ (flipBit k₂ σ) * c₂ σ else 0 := by
   ext τ σ
   rw [Matrix.mul_apply]
+  simp only [monomialMat, Matrix.of_apply]
   rw [Finset.sum_eq_single (flipBit k₂ σ)]
-  · split_ifs <;> simp
+  · simp only [ite_true]; split_ifs <;> simp
   · intro μ _ hμ
     simp [hμ]
   · intro h; exact (h (Finset.mem_univ _)).elim
@@ -1083,15 +1088,16 @@ private lemma gammaPairEven_sq {m : ℕ} (k : Fin m) :
   unfold gammaPairEven
   rw [monomial_mul_monomial]
   ext τ σ
-  simp only [flipBit_flipBit, signPrefix_flipBit_of_le (le_refl k), signPrefix_sq, Matrix.one_apply]
+  simp only [Matrix.of_apply, flipBit_flipBit, signPrefix_flipBit_of_le (le_refl k),
+    signPrefix_sq, Matrix.one_apply]
 
 private lemma gammaPairOdd_sq {m : ℕ} (k : Fin m) :
     gammaPairOdd k * gammaPairOdd k = 1 := by
   unfold gammaPairOdd
   rw [monomial_mul_monomial]
   ext τ σ
-  simp only [flipBit_flipBit, signPrefix_flipBit_of_le (le_refl k), oddPhase_flipBit_self,
-    Matrix.one_apply]
+  simp only [Matrix.of_apply, flipBit_flipBit, signPrefix_flipBit_of_le (le_refl k),
+    oddPhase_flipBit_self, Matrix.one_apply]
   split_ifs with h
   · calc
       signPrefix k σ * -oddPhase k σ * (signPrefix k σ * oddPhase k σ)
@@ -1104,7 +1110,8 @@ private lemma gammaPairEven_mul_gammaPairOdd {m : ℕ} (k : Fin m) :
   unfold gammaPairEven gammaPairOdd
   rw [monomial_mul_monomial]
   ext τ σ
-  simp only [flipBit_flipBit, signPrefix_flipBit_of_le (le_refl k), Matrix.diagonal]
+  simp only [Matrix.of_apply, flipBit_flipBit, signPrefix_flipBit_of_le (le_refl k),
+    Matrix.diagonal_apply]
   split_ifs with h
   · subst h
     calc
@@ -1118,8 +1125,8 @@ private lemma gammaPairOdd_mul_gammaPairEven {m : ℕ} (k : Fin m) :
   unfold gammaPairEven gammaPairOdd
   rw [monomial_mul_monomial]
   ext τ σ
-  simp only [flipBit_flipBit, signPrefix_flipBit_of_le (le_refl k), oddPhase_flipBit_self,
-    Matrix.neg_apply, Matrix.diagonal]
+  simp only [Matrix.of_apply, flipBit_flipBit, signPrefix_flipBit_of_le (le_refl k),
+    oddPhase_flipBit_self, Matrix.neg_apply, Matrix.diagonal_apply]
   split_ifs with h
   · subst h
     calc
@@ -1136,29 +1143,29 @@ private lemma gammaPair_anticomm_lt {m : ℕ} {k₁ k₂ : Fin m} (hlt : k₁ < 
       (if b₁ then gammaPairEven k₁ else gammaPairOdd k₁)) := by
   have hne : k₁ ≠ k₂ := ne_of_lt hlt
   have hle : k₁ ≤ k₂ := le_of_lt hlt
-  cases b₁ <;> cases b₂ <;> simp only [ite_true, ite_false]
+  cases b₁ <;> cases b₂ <;> simp only [Bool.false_eq_true, ite_true, ite_false]
   · unfold gammaPairOdd
     rw [monomial_mul_monomial, monomial_mul_monomial]
     ext τ σ
-    simp only [Matrix.neg_apply, flipBit_comm hne, signPrefix_flipBit_of_le hle,
+    simp only [Matrix.of_apply, Matrix.neg_apply, flipBit_comm hne, signPrefix_flipBit_of_le hle,
       signPrefix_flipBit_of_lt hlt, oddPhase_flipBit_ne hne, oddPhase_flipBit_ne (Ne.symm hne)]
     split_ifs <;> ring
   · unfold gammaPairOdd gammaPairEven
     rw [monomial_mul_monomial, monomial_mul_monomial]
     ext τ σ
-    simp only [Matrix.neg_apply, flipBit_comm hne, signPrefix_flipBit_of_le hle,
+    simp only [Matrix.of_apply, Matrix.neg_apply, flipBit_comm hne, signPrefix_flipBit_of_le hle,
       signPrefix_flipBit_of_lt hlt, oddPhase_flipBit_ne hne]
     split_ifs <;> ring
   · unfold gammaPairOdd gammaPairEven
     rw [monomial_mul_monomial, monomial_mul_monomial]
     ext τ σ
-    simp only [Matrix.neg_apply, flipBit_comm hne, signPrefix_flipBit_of_le hle,
+    simp only [Matrix.of_apply, Matrix.neg_apply, flipBit_comm hne, signPrefix_flipBit_of_le hle,
       signPrefix_flipBit_of_lt hlt, oddPhase_flipBit_ne (Ne.symm hne)]
     split_ifs <;> ring
   · unfold gammaPairEven
     rw [monomial_mul_monomial, monomial_mul_monomial]
     ext τ σ
-    simp only [Matrix.neg_apply, flipBit_comm hne, signPrefix_flipBit_of_le hle,
+    simp only [Matrix.of_apply, Matrix.neg_apply, flipBit_comm hne, signPrefix_flipBit_of_le hle,
       signPrefix_flipBit_of_lt hlt]
     split_ifs <;> ring
 
@@ -1193,19 +1200,21 @@ private lemma gammaMat_anticomm {m : ℕ} {a b : Fin (2 * m)} (hab : a ≠ b) :
     · have hmb : b.val % 2 = 0 := by omega
       simp [hma, hmb, gammaPairEven_mul_gammaPairOdd, gammaPairOdd_mul_gammaPairEven]
   · have h := gammaPair_anticomm_lt hgt (decide (b.val % 2 = 0)) (decide (a.val % 2 = 0))
-    exact eq_neg_of_eq_neg h.symm
+    have h' := congr_arg Neg.neg h
+    simpa using h'.symm
 
 private lemma gammaMat_transpose {m : ℕ} (a : Fin (2 * m)) :
     (gammaMat a)ᵀ = if a.val % 2 = 0 then gammaMat a else -gammaMat a := by
   unfold gammaMat
   split_ifs with h
   · ext τ σ
-    simp only [Matrix.transpose_apply, gammaPairEven, flipBit_eq_iff]
+    simp only [Matrix.transpose_apply, gammaPairEven, monomialMat, Matrix.of_apply, flipBit_eq_iff]
     split_ifs with hEq
     · rw [hEq, signPrefix_flipBit_of_le (le_refl _)]
     · rfl
   · ext τ σ
-    simp only [Matrix.transpose_apply, Matrix.neg_apply, gammaPairOdd, flipBit_eq_iff]
+    simp only [Matrix.transpose_apply, Matrix.neg_apply, gammaPairOdd, monomialMat, Matrix.of_apply,
+      flipBit_eq_iff]
     split_ifs with hEq
     · rw [hEq, signPrefix_flipBit_of_le (le_refl _), oddPhase_flipBit_self]; ring
     · simp
@@ -1216,51 +1225,49 @@ def gammaLin (m : ℕ) : (Fin (2 * m) → ℂ) →ₗ[ℂ] Matrix (SpinorIdx m) 
   map_add' v w := by simp [add_smul, Finset.sum_add_distrib]
   map_smul' c v := by simp [Finset.smul_sum, smul_smul]
 
-private lemma gammaLin_sq (m : ℕ) (v : Fin (2 * m) → ℂ) :
-    gammaLin m v * gammaLin m v =
-      algebraMap ℂ (Matrix (SpinorIdx m) (SpinorIdx m) ℂ) (stdQuadForm (2 * m) v) := by
-  have h2 :
-      (2 : ℂ) • (gammaLin m v * gammaLin m v) =
-      (2 : ℂ) • algebraMap ℂ (Matrix (SpinorIdx m) (SpinorIdx m) ℂ) (stdQuadForm (2 * m) v) := by
-    have hexp :
-        gammaLin m v * gammaLin m v =
-        ∑ a : Fin (2 * m), ∑ b : Fin (2 * m), (v a * v b) • (gammaMat a * gammaMat b) := by
-      unfold gammaLin
-      simp only [LinearMap.coe_mk, AddHom.coe_mk]
-      rw [Finset.sum_mul]
-      refine Finset.sum_congr rfl fun a _ => ?_
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun b _ => smul_mul_smul_comm _ _ _ _
-    have hswap :
-        gammaLin m v * gammaLin m v =
-        ∑ a : Fin (2 * m), ∑ b : Fin (2 * m), (v a * v b) • (gammaMat b * gammaMat a) := by
-      rw [hexp, Finset.sum_comm]
-      refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by rw [mul_comm]
-    calc
-      (2 : ℂ) • (gammaLin m v * gammaLin m v)
-          = gammaLin m v * gammaLin m v + gammaLin m v * gammaLin m v := two_smul _ _
-      _ = ∑ a : Fin (2 * m), ∑ b : Fin (2 * m),
-            (v a * v b) • (gammaMat a * gammaMat b + gammaMat b * gammaMat a) := by
-            conv_lhs => rw [hexp]; rhs; rw [hswap]
-            simp only [← Finset.sum_add_distrib, ← smul_add]
-      _ = ∑ a : Fin (2 * m), ∑ b : Fin (2 * m),
-            (v a * v b) • (if a = b then (2 : ℂ) • (1 : Matrix (SpinorIdx m) (SpinorIdx m) ℂ) else 0) := by
-            refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-            by_cases hab : a = b
-            · subst hab; simp [gammaMat_sq, two_smul]
-            · simp [hab, gammaMat_anticomm hab]
-      _ = ∑ a : Fin (2 * m), (v a * v a) • ((2 : ℂ) • (1 : Matrix (SpinorIdx m) (SpinorIdx m) ℂ)) := by
-            refine Finset.sum_congr rfl fun a _ => by simp [smul_ite]
-      _ = (2 : ℂ) • algebraMap ℂ (Matrix (SpinorIdx m) (SpinorIdx m) ℂ) (stdQuadForm (2 * m) v) := by
-            rw [Algebra.algebraMap_eq_smul_one, stdQuadForm_apply, Finset.sum_smul, Finset.smul_sum]
-            refine Finset.sum_congr rfl fun a _ => by rw [smul_comm]
-  have hinv := congr_arg (((1 : ℂ) / 2) • ·) h2
-  simpa [smul_smul] using hinv
-
 /-- Exact `2^m × 2^m` Brauer-Weyl Dirac spinor representation `Cl(2m, ℂ) →ₐ[ℂ] M_{2^m}(ℂ)`. -/
 def spinRep (m : ℕ) :
     CliffordAlgebra (stdQuadForm (2 * m)) →ₐ[ℂ] Matrix (SpinorIdx m) (SpinorIdx m) ℂ :=
-  CliffordAlgebra.lift (stdQuadForm (2 * m)) ⟨gammaLin m, gammaLin_sq m⟩
+  CliffordAlgebra.lift (stdQuadForm (2 * m)) ⟨gammaLin m, fun v => by
+    have h2 :
+        (2 : ℂ) • (gammaLin m v * gammaLin m v) =
+        (2 : ℂ) • algebraMap ℂ (Matrix (SpinorIdx m) (SpinorIdx m) ℂ) (stdQuadForm (2 * m) v) := by
+      have hexp :
+          gammaLin m v * gammaLin m v =
+          ∑ a : Fin (2 * m), ∑ b : Fin (2 * m), (v a * v b) • (gammaMat a * gammaMat b) := by
+        unfold gammaLin
+        simp only [LinearMap.coe_mk, AddHom.coe_mk]
+        rw [Finset.sum_mul]
+        refine Finset.sum_congr rfl fun a _ => ?_
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun b _ => smul_mul_smul_comm _ _ _ _
+      have hswap :
+          gammaLin m v * gammaLin m v =
+          ∑ a : Fin (2 * m), ∑ b : Fin (2 * m), (v a * v b) • (gammaMat b * gammaMat a) := by
+        rw [hexp, Finset.sum_comm]
+        refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by rw [mul_comm]
+      calc
+        (2 : ℂ) • (gammaLin m v * gammaLin m v)
+            = gammaLin m v * gammaLin m v + gammaLin m v * gammaLin m v := two_smul _ _
+        _ = (∑ a : Fin (2 * m), ∑ b : Fin (2 * m), (v a * v b) • (gammaMat a * gammaMat b)) +
+            (∑ a : Fin (2 * m), ∑ b : Fin (2 * m), (v a * v b) • (gammaMat b * gammaMat a)) := by
+              rw [← hexp, ← hswap]
+        _ = ∑ a : Fin (2 * m), ∑ b : Fin (2 * m),
+              (v a * v b) • (gammaMat a * gammaMat b + gammaMat b * gammaMat a) := by
+              simp only [← Finset.sum_add_distrib, ← smul_add]
+        _ = ∑ a : Fin (2 * m), ∑ b : Fin (2 * m),
+              (v a * v b) • (if a = b then (2 : ℂ) • (1 : Matrix (SpinorIdx m) (SpinorIdx m) ℂ) else 0) := by
+              refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+              by_cases hab : a = b
+              · subst hab; simp [gammaMat_sq, two_smul]
+              · simp [hab, gammaMat_anticomm hab]
+        _ = ∑ a : Fin (2 * m), (v a * v a) • ((2 : ℂ) • (1 : Matrix (SpinorIdx m) (SpinorIdx m) ℂ)) := by
+              refine Finset.sum_congr rfl fun a _ => by simp [smul_ite]
+        _ = (2 : ℂ) • algebraMap ℂ (Matrix (SpinorIdx m) (SpinorIdx m) ℂ) (stdQuadForm (2 * m) v) := by
+              rw [Algebra.algebraMap_eq_smul_one, stdQuadForm_apply, Finset.sum_smul, Finset.smul_sum]
+              refine Finset.sum_congr rfl fun a _ => by rw [smul_comm]
+    have hinv := congr_arg (((1 : ℂ) / 2) • ·) h2
+    simpa [smul_smul] using hinv⟩
 
 private lemma spinRep_cliffGen {m : ℕ} (a : Fin (2 * m)) :
     spinRep m (cliffGen a) = gammaMat a := by
@@ -1273,7 +1280,7 @@ private lemma finRange_two_mul_eq_flatMap (m : ℕ) :
       (List.finRange m).flatMap (fun k : Fin m =>
         [⟨2 * k.val, by omega⟩, ⟨2 * k.val + 1, by omega⟩]) := by
   apply List.ext_getElem
-  · simp [List.length_flatMap]
+  · simp [List.length_flatMap, mul_comm]
   · intro i h1 h2
     have hi : i < 2 * m := by simpa using h1
     have hget :
@@ -1314,7 +1321,8 @@ private lemma finRange_two_mul_eq_flatMap (m : ℕ) :
       split_ifs with hm
       · apply Fin.ext; dsimp; omega
       · apply Fin.ext; dsimp; omega
-    simp only [List.getElem_finRange, hget]
+    apply Fin.ext
+    simp only [List.getElem_finRange, hget, Fin.val_cast]
 
 private lemma smul_pow_prod_map {α R : Type*} {M : Type*} [CommRing R] [Ring M] [Algebra R M]
     (r : R) (f : α → M) :
@@ -1328,8 +1336,8 @@ private lemma smul_pow_prod_map {α R : Type*} {M : Type*} [CommRing R] [Ring M]
 private lemma spinRep_chirality (m : ℕ) :
     spinRep m (chirality m) = Matrix.diagonal chiralitySign := by
   rw [chirality, map_smul, volProd, map_list_prod, List.map_map]
-  have hcomp : ((spinRep m ∘ cliffGen) : Fin (2 * m) → _) = gammaMat := by
-    ext a; exact spinRep_cliffGen a
+  have hcomp : ((spinRep m ∘ cliffGen) : Fin (2 * m) → _) = gammaMat :=
+    funext fun a => spinRep_cliffGen a
   rw [hcomp, finRange_two_mul_eq_flatMap]
   have hflat :
       ∀ L : List (Fin m),
@@ -1343,26 +1351,30 @@ private lemma spinRep_chirality (m : ℕ) :
     | cons k rest ih =>
       simp only [List.flatMap_cons, List.cons_append, List.nil_append, List.map_cons,
         List.prod_cons, ih, mul_assoc]
-      congr 1
       have h0 : gammaMat (⟨2 * k.val, by omega⟩ : Fin (2 * m)) = gammaPairEven k := by
         unfold gammaMat; simp
       have h1 : gammaMat (⟨2 * k.val + 1, by omega⟩ : Fin (2 * m)) = gammaPairOdd k := by
         unfold gammaMat
-        have hm : (2 * k.val + 1) % 2 ≠ 0 := by omega
         have hd : (2 * k.val + 1) / 2 = k.val := by omega
-        simp [hm, hd]
+        simp [hd]
       rw [h0, h1]
-  rw [hflat, ← List.length_finRange (n := m), smul_pow_prod_map]
+  rw [hflat]
+  have hsmul :
+      Complex.I ^ m • ((List.finRange m).map (fun k : Fin m => gammaPairEven k * gammaPairOdd k)).prod =
+      ((List.finRange m).map (fun k : Fin m => Complex.I • (gammaPairEven k * gammaPairOdd k))).prod := by
+    simpa [List.length_finRange] using
+      smul_pow_prod_map Complex.I (fun k : Fin m => gammaPairEven k * gammaPairOdd k) (List.finRange m)
+  rw [hsmul]
   have hdiag_step : ∀ k : Fin m,
       Complex.I • (gammaPairEven k * gammaPairOdd k) =
         Matrix.diagonal (fun σ : SpinorIdx m => if σ k then (1 : ℂ) else -1) := by
     intro k
     rw [gammaPairEven_mul_gammaPairOdd]
     ext τ σ
-    simp only [Matrix.smul_apply, Matrix.diagonal, smul_eq_mul]
-    split_ifs with h
-    · cases hσ : σ k <;> simp [oddPhase, hσ]
-    · simp
+    simp only [Matrix.smul_apply, Matrix.diagonal_apply, smul_eq_mul]
+    by_cases h : τ = σ
+    · subst h; cases hτ : τ k <;> simp [oddPhase, hτ]
+    · simp [h]
   simp_rw [hdiag_step]
   have hdiag_prod :
       ∀ L : List (Fin m),
@@ -1371,26 +1383,26 @@ private lemma spinRep_chirality (m : ℕ) :
     intro L
     induction L with
     | nil =>
-      ext τ σ; simp [Matrix.diagonal, Matrix.one_apply]
+      ext τ σ; simp [Matrix.diagonal_apply, Matrix.one_apply]
     | cons k rest ih =>
       simp only [List.map_cons, List.prod_cons, ih, Matrix.diagonal_mul_diagonal]
   rw [hdiag_prod]
   ext τ σ
-  simp only [Matrix.diagonal, chiralitySign]
+  simp only [Matrix.diagonal_apply, chiralitySign]
   split_ifs with h
   · rw [← Fin.prod_univ_def]
   · rfl
 
 /-- Single-bit flip permutation matrix `X_j` on `SpinorIdx m`. -/
 def bitFlipMat {m : ℕ} (j : Fin m) : Matrix (SpinorIdx m) (SpinorIdx m) ℂ :=
-  fun τ σ => if τ = flipBit j σ then 1 else 0
+  monomialMat j (fun _ => 1)
 
 private lemma bitFlipMat_sq {m : ℕ} (j : Fin m) :
     bitFlipMat j * bitFlipMat j = 1 := by
   unfold bitFlipMat
   rw [monomial_mul_monomial]
   ext τ σ
-  simp [flipBit_flipBit, Matrix.one_apply]
+  simp [Matrix.of_apply, flipBit_flipBit, Matrix.one_apply]
 
 private lemma chiralitySign_flipBit {m : ℕ} (j : Fin m) (σ : SpinorIdx m) :
     chiralitySign (flipBit j σ) = -chiralitySign σ := by
@@ -1410,11 +1422,13 @@ private lemma bitFlipMat_anticomm_chirality {m : ℕ} (j : Fin m) :
     bitFlipMat j * Matrix.diagonal chiralitySign =
       -(Matrix.diagonal chiralitySign * bitFlipMat j) := by
   ext τ σ
-  simp only [Matrix.mul_apply, Matrix.neg_apply, bitFlipMat, Matrix.diagonal]
+  simp only [Matrix.mul_apply, Matrix.neg_apply, bitFlipMat, monomialMat, Matrix.of_apply,
+    Matrix.diagonal_apply]
   rw [Finset.sum_eq_single σ, Finset.sum_eq_single τ]
-  · split_ifs with h
+  · simp only [ite_true]
+    by_cases h : τ = flipBit j σ
     · subst h; simp [chiralitySign_flipBit]
-    · simp
+    · simp [h]
   · intro μ _ hμ; simp [Ne.symm hμ]
   · intro h; exact (h (Finset.mem_univ _)).elim
   · intro μ _ hμ; simp [hμ]
@@ -1427,41 +1441,51 @@ private lemma bitFlipMat_comm_gammaMat {m : ℕ} (j : Fin m) (a : Fin (2 * m))
   let k : Fin m := ⟨a.val / 2, by omega⟩
   have hkj : k ≠ j := fun h => hne (congr_arg Fin.val h)
   have hjk : j ≠ k := Ne.symm hkj
-  unfold bitFlipMat gammaMat
-  split_ifs with hmod hlt
-  · unfold gammaPairEven
-    rw [monomial_mul_monomial, monomial_mul_monomial]
-    ext τ σ
-    simp only [Matrix.smul_apply, smul_eq_mul, flipBit_comm hjk, one_mul, mul_one,
-      signPrefix_flipBit_of_lt (show j < k from hlt)]
-    split_ifs <;> ring
-  · have hle : k ≤ j := Fin.le_def.mpr (by omega)
+  have ha_eq : gammaMat a = if a.val % 2 = 0 then gammaPairEven k else gammaPairOdd k := rfl
+  rw [ha_eq]
+  unfold bitFlipMat
+  by_cases hmod : a.val % 2 = 0 <;> by_cases hlt : j.val < a.val / 2
+  · simp only [hmod, hlt, ite_true]
     unfold gammaPairEven
     rw [monomial_mul_monomial, monomial_mul_monomial]
     ext τ σ
-    simp only [Matrix.smul_apply, smul_eq_mul, flipBit_comm hjk, one_mul, mul_one,
-      signPrefix_flipBit_of_le hle]
-  · unfold gammaPairOdd
+    simp only [Matrix.smul_apply, Matrix.of_apply, smul_eq_mul, flipBit_comm hjk, one_mul, mul_one,
+      signPrefix_flipBit_of_lt (show j < k from hlt)]
+    split_ifs <;> ring
+  · simp only [hmod, hlt, ite_true, ite_false]
+    have hle : k ≤ j := Fin.le_def.mpr (by dsimp [k]; omega)
+    unfold gammaPairEven
     rw [monomial_mul_monomial, monomial_mul_monomial]
     ext τ σ
-    simp only [Matrix.smul_apply, smul_eq_mul, flipBit_comm hjk, one_mul, mul_one,
-      signPrefix_flipBit_of_lt (show j < k from hlt), oddPhase_flipBit_ne hkj]
-    split_ifs <;> ring
-  · have hle : k ≤ j := Fin.le_def.mpr (by omega)
+    simp only [Matrix.smul_apply, Matrix.of_apply, smul_eq_mul, flipBit_comm hjk, one_mul, mul_one,
+      signPrefix_flipBit_of_le hle]
+  · simp only [hmod, hlt, ite_true, ite_false]
     unfold gammaPairOdd
     rw [monomial_mul_monomial, monomial_mul_monomial]
     ext τ σ
-    simp only [Matrix.smul_apply, smul_eq_mul, flipBit_comm hjk, one_mul, mul_one,
+    simp only [Matrix.smul_apply, Matrix.of_apply, smul_eq_mul, flipBit_comm hjk, one_mul, mul_one,
+      signPrefix_flipBit_of_lt (show j < k from hlt), oddPhase_flipBit_ne hkj]
+    split_ifs <;> ring
+  · simp only [hmod, hlt, ite_false]
+    have hle : k ≤ j := Fin.le_def.mpr (by dsimp [k]; omega)
+    unfold gammaPairOdd
+    rw [monomial_mul_monomial, monomial_mul_monomial]
+    ext τ σ
+    simp only [Matrix.smul_apply, Matrix.of_apply, smul_eq_mul, flipBit_comm hjk, one_mul, mul_one,
       signPrefix_flipBit_of_le hle, oddPhase_flipBit_ne hkj]
 
 private lemma sum_chiralitySign_eq_zero {m : ℕ} (hm : 1 ≤ m) :
     ∑ σ : SpinorIdx m, chiralitySign σ = 0 := by
   let j0 : Fin m := ⟨0, by omega⟩
+  let e : SpinorIdx m ≃ SpinorIdx m :=
+    { toFun := flipBit j0
+      invFun := flipBit j0
+      left_inv := flipBit_flipBit j0
+      right_inv := flipBit_flipBit j0 }
   have hsum :
-      ∑ σ : SpinorIdx m, chiralitySign σ = ∑ σ : SpinorIdx m, chiralitySign (flipBit j0 σ) := by
-    refine Fintype.sum_equiv (Equiv.ofBijective (flipBit j0)
-      ⟨fun a b h => by simpa [flipBit_flipBit] using congr_arg (flipBit j0) h,
-       fun b => ⟨flipBit j0 b, flipBit_flipBit j0 b⟩⟩) _ _ fun _ => rfl
+      ∑ σ : SpinorIdx m, chiralitySign σ = ∑ σ : SpinorIdx m, chiralitySign (flipBit j0 σ) :=
+    (Fintype.sum_equiv e (fun σ => chiralitySign (flipBit j0 σ)) chiralitySign
+      (fun σ => by simp [e])).symm
   have hneg : ∑ σ : SpinorIdx m, chiralitySign σ = -(∑ σ : SpinorIdx m, chiralitySign σ) := by
     conv_lhs => rw [hsum]
     simp only [chiralitySign_flipBit, Finset.sum_neg_distrib]
@@ -1475,9 +1499,9 @@ private lemma sum_chiralitySign_eq_zero {m : ℕ} (hm : 1 ≤ m) :
 private lemma trace_spinRep_chiralityProjPlus {m : ℕ} (hm : 1 ≤ m) :
     Matrix.trace (spinRep m (chiralityProjPlus m)) = (2 : ℂ) ^ (m - 1) := by
   rw [chiralityProjPlus, map_smul, map_add, map_one, spinRep_chirality,
-    LinearMap.map_smul, map_add]
+    Matrix.trace_smul, Matrix.trace_add]
   have htr1 : Matrix.trace (1 : Matrix (SpinorIdx m) (SpinorIdx m) ℂ) = (2 : ℂ) ^ m := by
-    simp [Matrix.trace, Matrix.diag, Fintype.card_fun]
+    simp [Matrix.trace, Matrix.diag]
   have htrw : Matrix.trace (Matrix.diagonal (chiralitySign (m := m))) = 0 := by
     simpa [Matrix.trace, Matrix.diag] using sum_chiralitySign_eq_zero hm
   rw [htr1, htrw, add_zero, smul_eq_mul]
@@ -1501,8 +1525,8 @@ private lemma gammaList_sq_scalar {m : ℕ} :
   intro L hnd
   have h := congr_arg (spinRep m) (listProd_mul_self_of_nodup L hnd)
   simp only [map_mul, map_list_prod, map_smul, map_one, List.map_map] at h
-  have hcomp : ((spinRep m ∘ cliffGen) : Fin (2 * m) → _) = gammaMat := by
-    ext a; exact spinRep_cliffGen a
+  have hcomp : ((spinRep m ∘ cliffGen) : Fin (2 * m) → _) = gammaMat :=
+    funext fun a => spinRep_cliffGen a
   simpa [hcomp] using h
 
 private lemma chargeConjMat_eq_gammaList (m : ℕ) :
@@ -1554,9 +1578,8 @@ private lemma chargeConjMat_eq_gammaList (m : ℕ) :
       refine List.map_congr_left fun k _ => ?_
       change gammaPairOdd k = gammaMat ⟨2 * k.val + 1, by omega⟩
       unfold gammaMat
-      have h1 : (2 * k.val + 1) % 2 ≠ 0 := by omega
       have h2 : (2 * k.val + 1) / 2 = k.val := by omega
-      simp [h1, h2]
+      simp [h2]
 
 private lemma chargeConjMat_sq (m : ℕ) :
     chargeConjMat m * chargeConjMat m =
@@ -1586,15 +1609,14 @@ private lemma chargeConjMat_mul_gammaMat (m : ℕ) (a : Fin (2 * m)) :
         exact hnd'.2.1.1
       have hc₁ := congr_arg (spinRep m) (cliffGen_mul_listProd_of_notMem a L₁ hnot₁)
       have hc₂ := congr_arg (spinRep m) (cliffGen_mul_listProd_of_notMem a L₂ hnot₂)
-      have hcomp : ((spinRep m ∘ cliffGen) : Fin (2 * m) → _) = gammaMat := by
-        ext x; exact spinRep_cliffGen x
+      have hcomp : ((spinRep m ∘ cliffGen) : Fin (2 * m) → _) = gammaMat :=
+        funext fun x => spinRep_cliffGen x
       simp only [map_mul, map_list_prod, map_smul, List.map_map, hcomp, spinRep_cliffGen] at hc₁ hc₂
       have hinv₂ : (L₂.map gammaMat).prod * gammaMat a =
           ((-1 : ℂ) ^ L₂.length) • (gammaMat a * (L₂.map gammaMat).prod) := by
         rw [hc₂, smul_smul, ← pow_add, ← two_mul, pow_mul]; norm_num
-      have hlen_split : L.length - 1 = L₁.length + L₂.length := by
-        have := congr_arg List.length hsplit
-        simp only [List.length_append, List.length_cons] at this
+      have hlen_split : (L₁ ++ a :: L₂).length - 1 = L₁.length + L₂.length := by
+        simp only [List.length_append, List.length_cons]
         omega
       rw [hsplit, hlen_split]
       simp only [List.map_append, List.map_cons, List.prod_append, List.prod_cons]
@@ -1634,8 +1656,8 @@ private lemma chargeConjMat_mul_gammaMat (m : ℕ) (a : Fin (2 * m)) :
       rw [hcalc]
     · simp only [ha, ite_false]
       have hc := congr_arg (spinRep m) (cliffGen_mul_listProd_of_notMem a L ha)
-      have hcomp : ((spinRep m ∘ cliffGen) : Fin (2 * m) → _) = gammaMat := by
-        ext x; exact spinRep_cliffGen x
+      have hcomp : ((spinRep m ∘ cliffGen) : Fin (2 * m) → _) = gammaMat :=
+        funext fun x => spinRep_cliffGen x
       simp only [map_mul, map_list_prod, map_smul, List.map_map, hcomp, spinRep_cliffGen] at hc
       rw [hc, smul_smul, ← pow_add, ← two_mul, pow_mul]; norm_num
   rw [hlist_comm a L hnd, hlen]
@@ -1672,7 +1694,7 @@ private lemma chargeConjMat_intertwines (m : ℕ) (x : CliffordAlgebra (stdQuadF
       (spinRep m (CliffordAlgebra.reverse x))ᵀ * chargeConjMat m := by
   induction x using CliffordAlgebra.induction with
   | algebraMap r =>
-    simp only [AlgHom.commutes, CliffordAlgebra.reverse.commutes, Algebra.algebraMap_eq_smul_one,
+    rw [CliffordAlgebra.reverse.commutes, AlgHom.commutes, Algebra.algebraMap_eq_smul_one,
       Matrix.transpose_smul, Matrix.transpose_one, mul_smul_comm, smul_mul_assoc, mul_one, one_mul]
   | ι v =>
     rw [CliffordAlgebra.reverse_ι, vec_eq_sum_stdBasis v]
@@ -1680,6 +1702,9 @@ private lemma chargeConjMat_intertwines (m : ℕ) (x : CliffordAlgebra (stdQuadF
       Matrix.transpose_smul, mul_smul_comm, smul_mul_assoc]
     refine Finset.sum_congr rfl fun a _ => ?_
     congr 1
+    change chargeConjMat m * spinRep m (cliffGen a) =
+      (spinRep m (cliffGen a))ᵀ * chargeConjMat m
+    rw [spinRep_cliffGen]
     exact chargeConjMat_mul_gammaMat m a
   | mul a b ha hb =>
     rw [map_mul, CliffordAlgebra.reverse.map_mul, map_mul, Matrix.transpose_mul]
@@ -1716,15 +1741,16 @@ private lemma trace_spinRep_reverse (m : ℕ) (x : CliffordAlgebra (stdQuadForm 
           rw [chargeConjMat_intertwines]
       _ = s • (chargeConjMat m * (spinRep m (CliffordAlgebra.reverse x))ᵀ * chargeConjMat m) := by
           rw [Matrix.mul_assoc]
+  symm
   calc
     Matrix.trace (spinRep m x)
         = Matrix.trace (s • (chargeConjMat m * (spinRep m (CliffordAlgebra.reverse x))ᵀ *
             chargeConjMat m)) := congr_arg Matrix.trace hmul
-    _ = s * Matrix.trace ((spinRep m (CliffordAlgebra.reverse x))ᵀ *
-          (chargeConjMat m * chargeConjMat m)) := by
-          rw [LinearMap.map_smul, smul_eq_mul, Matrix.trace_mul_cycle, Matrix.mul_assoc]
+    _ = s * Matrix.trace ((chargeConjMat m * chargeConjMat m) *
+          (spinRep m (CliffordAlgebra.reverse x))ᵀ) := by
+          rw [Matrix.trace_smul, smul_eq_mul, Matrix.trace_mul_cycle]
     _ = (s * s) * Matrix.trace ((spinRep m (CliffordAlgebra.reverse x))ᵀ) := by
-          rw [hC, mul_smul_comm, mul_one, LinearMap.map_smul, smul_eq_mul, ← mul_assoc]
+          rw [hC, smul_mul_assoc, one_mul, Matrix.trace_smul, smul_eq_mul, ← mul_assoc]
     _ = Matrix.trace (spinRep m (CliffordAlgebra.reverse x)) := by
           rw [hs, one_mul, Matrix.trace_transpose]
 
@@ -1735,9 +1761,9 @@ private lemma trace_spinRep_spinLie_cube (m : ℕ) (X : soLie (2 * m)) :
         -((spinLieEmbedding (2 * m) X) ^ 3) := by
     rw [pow_succ, pow_succ, pow_one, CliffordAlgebra.reverse.map_mul,
       CliffordAlgebra.reverse.map_mul, reverse_spinLieEmbedding]
-    simp only [neg_mul, mul_neg, neg_neg]
+    simp only [neg_mul, mul_neg, neg_neg, mul_assoc]
   have htr := trace_spinRep_reverse m ((spinLieEmbedding (2 * m) X) ^ 3)
-  rw [hrev, map_neg, map_neg] at htr
+  rw [hrev, map_neg, Matrix.trace_neg] at htr
   have h2 : (2 : ℂ) * Matrix.trace (spinRep m ((spinLieEmbedding (2 * m) X) ^ 3)) = 0 := by
     calc
       (2 : ℂ) * Matrix.trace (spinRep m ((spinLieEmbedding (2 * m) X) ^ 3))
@@ -1767,7 +1793,8 @@ private lemma gammaProd_bit_parity {m : ℕ} (k : Fin m) :
         τ k = xor (μ k) (decide (a.val / 2 == k.val)) := by
       unfold gammaMat at h1
       split_ifs at h1 with hm
-      · unfold gammaPairEven at h1
+      · unfold gammaPairEven monomialMat at h1
+        simp only [Matrix.of_apply] at h1
         have hEq : τ = flipBit ⟨a.val / 2, by omega⟩ μ := by
           by_contra h; exact h1 (by simp [h])
         rw [hEq]
@@ -1776,7 +1803,8 @@ private lemma gammaProd_bit_parity {m : ℕ} (k : Fin m) :
           rw [hkf]; simp [flipBit, hak]
         · have hkf : k ≠ (⟨a.val / 2, by omega⟩ : Fin m) := fun h => hak (congr_arg Fin.val h).symm
           simp [flipBit, hkf, hak]
-      · unfold gammaPairOdd at h1
+      · unfold gammaPairOdd monomialMat at h1
+        simp only [Matrix.of_apply] at h1
         have hEq : τ = flipBit ⟨a.val / 2, by omega⟩ μ := by
           by_contra h; exact h1 (by simp [h])
         rw [hEq]
@@ -1827,7 +1855,9 @@ private lemma bitFlipMat_comm_gammaProd {m : ℕ} (j : Fin m) :
             if decide (j.val < a.val / 2) = true then 1 else 0)) •
             (gammaMat a * (rest.map gammaMat).prod * bitFlipMat j) := by
             rw [mul_smul_comm, smul_smul, Matrix.mul_assoc]
-            split_ifs with hlt <;> simp [hlt, pow_succ, mul_comm]
+            by_cases hlt : j.val < a.val / 2
+            · simp [hlt, pow_succ, mul_comm]
+            · simp [hlt]
 
 private lemma sum_countP_div_two {m : ℕ} :
     ∀ L : List (Fin (2 * m)),
@@ -1850,14 +1880,14 @@ private lemma sum_countP_div_two {m : ℕ} :
 private lemma trace_spinRep_chirality_mul_short_prod {m : ℕ}
     (L : List (Fin (2 * m))) (hL : L.length < 2 * m) :
     Matrix.trace (spinRep m (chirality m * (L.map cliffGen).prod)) = 0 := by
-  have hcomp : ((spinRep m ∘ cliffGen) : Fin (2 * m) → _) = gammaMat := by
-    ext a; exact spinRep_cliffGen a
+  have hcomp : ((spinRep m ∘ cliffGen) : Fin (2 * m) → _) = gammaMat :=
+    funext fun a => spinRep_cliffGen a
   rw [map_mul, spinRep_chirality, map_list_prod, List.map_map, hcomp]
   by_cases hodd : ∃ k : Fin m, Odd (L.countP (fun a => a.val / 2 == k.val))
   · obtain ⟨k, hk⟩ := hodd
     rw [Matrix.trace]
     refine Finset.sum_eq_zero fun σ _ => ?_
-    simp only [Matrix.diag, Matrix.mul_apply, Matrix.diagonal]
+    simp only [Matrix.diag, Matrix.mul_apply, Matrix.diagonal_apply]
     rw [Finset.sum_eq_single σ]
     · simp only [ite_true]
       have hzero : (L.map gammaMat).prod σ σ = 0 := by
@@ -1867,12 +1897,12 @@ private lemma trace_spinRep_chirality_mul_short_prod {m : ℕ}
       rw [hzero, mul_zero]
     · intro μ _ hμ; simp [Ne.symm hμ]
     · intro h; exact (h (Finset.mem_univ _)).elim
-  · push_neg at hodd
+  · push Not at hodd
     have heven : ∀ k : Fin m, Even (L.countP (fun a => a.val / 2 == k.val)) :=
       fun k => Nat.not_odd_iff_even.mp (hodd k)
     have hex_zero : ∃ j₀ : Fin m, L.countP (fun a => a.val / 2 == j₀.val) = 0 := by
       by_contra hall
-      push_neg at hall
+      push Not at hall
       have hge2 : ∀ k : Fin m, 2 ≤ L.countP (fun a => a.val / 2 == k.val) := by
         intro k
         obtain ⟨t, ht⟩ := heven k
@@ -1925,7 +1955,7 @@ private lemma trace_spinRep_chirality_mul_short_prod {m : ℕ}
       refine Finset.even_sum _ fun k _ => ?_
       split_ifs
       · exact heven k
-      · exact even_zero
+      · exact Even.zero
     have hcommP :
         bitFlipMat j₀ * (L.map gammaMat).prod = (L.map gammaMat).prod * bitFlipMat j₀ := by
       rw [bitFlipMat_comm_gammaProd j₀ L hnotj]
@@ -1953,12 +1983,13 @@ private lemma trace_spinRep_chirality_mul_short_prod {m : ℕ}
             rw [← Matrix.mul_assoc, Matrix.trace_mul_cycle, Matrix.mul_assoc]
         _ = Matrix.trace (-(M * bitFlipMat j₀) * bitFlipMat j₀) := by rw [hanti]
         _ = -Matrix.trace (M * (bitFlipMat j₀ * bitFlipMat j₀)) := by
-            rw [neg_mul, Matrix.mul_assoc, map_neg]
+            rw [neg_mul, Matrix.mul_assoc, Matrix.trace_neg]
         _ = -Matrix.trace M := by rw [bitFlipMat_sq, Matrix.mul_one]
     have h2 : (2 : ℂ) * Matrix.trace M = 0 := by
       calc
         (2 : ℂ) * Matrix.trace M = Matrix.trace M + Matrix.trace M := by ring
-        _ = 0 := by conv_lhs => rhs; rw [htr_neg]; ring
+        _ = Matrix.trace M + -Matrix.trace M := by conv_lhs => rhs; rw [htr_neg]
+        _ = 0 := add_neg_cancel (Matrix.trace M)
     exact (mul_eq_zero.mp h2).resolve_left (by norm_num)
 
 private lemma trace_spinRep_chirality_mul_spinLie_cube {m : ℕ} (hm : 4 ≤ m) (X : soLie (2 * m)) :
@@ -2020,7 +2051,7 @@ private lemma trace_spinRep_chirality_mul_spinLie_cube {m : ℕ} (hm : 4 ≤ m) 
     rw [hmul3]
     simp only [Finset.mul_sum, mul_smul_comm]
   rw [hcube]
-  simp only [map_sum, map_smul, LinearMap.map_smul]
+  simp only [map_sum, map_smul, Matrix.trace_sum, Matrix.trace_smul]
   refine Finset.sum_eq_zero fun a₁ _ => Finset.sum_eq_zero fun b₁ _ =>
     Finset.sum_eq_zero fun a₂ _ => Finset.sum_eq_zero fun b₂ _ =>
     Finset.sum_eq_zero fun a₃ _ => Finset.sum_eq_zero fun b₃ _ => ?_
@@ -2031,7 +2062,7 @@ private lemma trace_spinRep_chirality_mul_spinLie_cube {m : ℕ} (hm : 4 ≤ m) 
 private lemma trace_spinRep_chiral_cube {m : ℕ} (hm : 4 ≤ m) (X : soLie (2 * m)) :
     Matrix.trace (spinRep m (chiralityProjPlus m * (spinLieEmbedding (2 * m) X) ^ 3)) = 0 := by
   rw [chiralityProjPlus, smul_mul_assoc, add_mul, one_mul, map_smul, map_add,
-    LinearMap.map_smul, map_add, trace_spinRep_spinLie_cube,
+    Matrix.trace_smul, Matrix.trace_add, trace_spinRep_spinLie_cube,
     trace_spinRep_chirality_mul_spinLie_cube hm, add_zero, smul_zero]
 
 /-- **Theorem 2 (Intrinsic `Spin(10)` Complex Weyl Chirality and Universal Cubic Anomaly Cancellation)**:
@@ -2085,8 +2116,10 @@ theorem thm_spin10_intrinsic_cubic_anomaly_cancellation :
     have hprod : chiralityProjPlus (2 * k + 1) * chiralityProjMinus (2 * k + 1) = 0 := by
       rw [chiralityProjPlus, chiralityProjMinus, smul_mul_smul_comm]
       have hdiff : (1 + chirality (2 * k + 1)) * (1 - chirality (2 * k + 1)) = 0 := by
-        rw [mul_sub, mul_one, add_mul, one_mul, add_mul, one_mul, chirality_sq]
-        abel
+        calc
+          (1 + chirality (2 * k + 1)) * (1 - chirality (2 * k + 1))
+              = 1 - chirality (2 * k + 1) * chirality (2 * k + 1) := by noncomm_ring
+          _ = 0 := by rw [chirality_sq, sub_self]
       rw [hdiff, smul_zero]
     have htr : Matrix.trace (spinRep (2 * k + 1) (chiralityProjPlus (2 * k + 1))) = (2 : ℂ) ^ (2 * k) := by
       simpa using trace_spinRep_chiralityProjPlus (m := 2 * k + 1) (by omega)
@@ -2097,13 +2130,18 @@ theorem thm_spin10_intrinsic_cubic_anomaly_cancellation :
         rw [chiralityProjPlus, smul_mul_smul_comm]
         have h1 : (1 + chirality (2 * k + 1)) * (1 + chirality (2 * k + 1)) =
             (2 : ℂ) • (1 + chirality (2 * k + 1)) := by
-          rw [add_mul, mul_add, mul_add, one_mul, mul_one, chirality_sq, two_smul]
-          abel
+          have hw := chirality_sq (2 * k + 1)
+          calc
+            (1 + chirality (2 * k + 1)) * (1 + chirality (2 * k + 1))
+                = 1 + chirality (2 * k + 1) + chirality (2 * k + 1) +
+                    chirality (2 * k + 1) * chirality (2 * k + 1) := by noncomm_ring
+            _ = (1 + chirality (2 * k + 1)) + (1 + chirality (2 * k + 1)) := by rw [hw]; abel
+            _ = (2 : ℂ) • (1 + chirality (2 * k + 1)) := (two_smul ℂ _).symm
         rw [h1, smul_smul]; norm_num
       have hzero : chiralityProjPlus (2 * k + 1) = 0 := by
         rw [← hsq]; conv_lhs => rhs; rw [hEq]
         exact hprod
-      rw [hzero, map_zero, map_zero] at htr
+      rw [hzero, map_zero, Matrix.trace_zero] at htr
       exact pow_ne_zero (2 * k) (by norm_num : (2 : ℂ) ≠ 0) htr.symm
     exact ⟨hrev_w, hrev_p, hne, hprod, htr, chargeConjMat_intertwines (2 * k + 1)⟩
   have hvan : ∀ m : ℕ, 4 ≤ m → ∀ X : soLie (2 * m),
@@ -2119,6 +2157,1482 @@ theorem thm_spin10_intrinsic_cubic_anomaly_cancellation :
   have h16 : (2 : ℂ) ^ (2 * 2) = 16 := by norm_num
   exact ⟨by simpa [h16] using h5.2.2.2.2.1, h5.2.1, h5.2.2.1,
     fun X => (hvan 5 (by decide) X).2.2⟩
+
+/-! ## Section 3: `ZMod 3` Homological Complexes, Euler-Poincaré, Dual Cochain Duality, and qLDPC Distance Bounds -/
+
+/-- Primality of `3`, equipping `ZMod 3` with its Mathlib `Field` instance. -/
+scoped instance instFactPrimeThree : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+
+open CategoryTheory
+
+private lemma moduleCatIso_finrank_eq {M N : ModuleCat.{0} (ZMod 3)} (e : M ≅ N) :
+    Module.finrank (ZMod 3) M = Module.finrank (ZMod 3) N := by
+  let f : M ≃ₗ[ZMod 3] N :=
+    { toFun := e.hom.hom
+      map_add' := map_add e.hom.hom
+      map_smul' := map_smul e.hom.hom
+      invFun := e.inv.hom
+      left_inv := fun x => by
+        have h := congr_arg (fun m : M ⟶ M => m.hom x) e.hom_inv_id
+        simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_id,
+          LinearMap.id_apply] using h
+      right_inv := fun y => by
+        have h := congr_arg (fun m : N ⟶ N => m.hom y) e.inv_hom_id
+        simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_id,
+          LinearMap.id_apply] using h }
+  exact f.finrank_eq
+
+private lemma shortComplex_finrank_homology (S : ShortComplex (ModuleCat.{0} (ZMod 3)))
+    (hfin : FiniteDimensional (ZMod 3) S.X₂) :
+    Module.finrank (ZMod 3) S.homology +
+      Module.finrank (ZMod 3) (LinearMap.range S.f.hom) +
+      Module.finrank (ZMod 3) (LinearMap.range S.g.hom) =
+    Module.finrank (ZMod 3) S.X₂ := by
+  have hH :
+      Module.finrank (ZMod 3) S.homology =
+      Module.finrank (ZMod 3) (LinearMap.ker S.g.hom ⧸ LinearMap.range S.moduleCatToCycles) :=
+    moduleCatIso_finrank_eq S.moduleCatHomologyIso
+  have hquot :
+      Module.finrank (ZMod 3) (LinearMap.ker S.g.hom ⧸ LinearMap.range S.moduleCatToCycles) +
+        Module.finrank (ZMod 3) (LinearMap.range S.moduleCatToCycles) =
+      Module.finrank (ZMod 3) (LinearMap.ker S.g.hom) :=
+    Submodule.finrank_quotient_add_finrank (LinearMap.range S.moduleCatToCycles)
+  have hrange :
+      Module.finrank (ZMod 3) (LinearMap.range S.moduleCatToCycles) =
+      Module.finrank (ZMod 3) (LinearMap.range S.f.hom) := by
+    have hcomp :
+        (LinearMap.ker S.g.hom).subtype.comp S.moduleCatToCycles = S.f.hom := by
+      ext x; rfl
+    have hmap :
+        (LinearMap.range S.moduleCatToCycles).map (LinearMap.ker S.g.hom).subtype =
+        LinearMap.range S.f.hom := by
+      rw [← LinearMap.range_comp, hcomp]
+    rw [← hmap]
+    exact (Submodule.equivMapOfInjective (LinearMap.ker S.g.hom).subtype
+      (LinearMap.ker S.g.hom).injective_subtype _).finrank_eq
+  have hrn :
+      Module.finrank (ZMod 3) (LinearMap.range S.g.hom) +
+        Module.finrank (ZMod 3) (LinearMap.ker S.g.hom) =
+      Module.finrank (ZMod 3) S.X₂ := by
+    have hq := Submodule.finrank_quotient_add_finrank (LinearMap.ker S.g.hom)
+    rw [S.g.hom.quotKerEquivRange.finrank_eq] at hq
+    exact hq
+  omega
+
+private lemma finrank_range_d_congr {c : ComplexShape ℕ}
+    (C : HomologicalComplex (ModuleCat.{0} (ZMod 3)) c) {i₁ i₂ j₁ j₂ : ℕ}
+    (hi : i₁ = i₂) (hj : j₁ = j₂) :
+    Module.finrank (ZMod 3) (LinearMap.range (C.d i₁ j₁).hom) =
+      Module.finrank (ZMod 3) (LinearMap.range (C.d i₂ j₂).hom) := by
+  subst hi; subst hj; rfl
+
+private lemma chainComplex_finrank_homology_step
+    (C : ChainComplex (ModuleCat.{0} (ZMod 3)) ℕ)
+    (hfin : ∀ k, FiniteDimensional (ZMod 3) (C.X k)) (k : ℕ) :
+    (Module.finrank (ZMod 3) (C.homology k) : ℤ) +
+      (Module.finrank (ZMod 3) (LinearMap.range (C.d (k + 1) k).hom) : ℤ) +
+      (if k = 0 then (0 : ℤ) else (Module.finrank (ZMod 3) (LinearMap.range (C.d k (k - 1)).hom) : ℤ)) =
+    (Module.finrank (ZMod 3) (C.X k) : ℤ) := by
+  have hsc := shortComplex_finrank_homology (C.sc k) (hfin k)
+  have hf :
+      Module.finrank (ZMod 3) (LinearMap.range (C.sc k).f.hom) =
+      Module.finrank (ZMod 3) (LinearMap.range (C.d (k + 1) k).hom) :=
+    finrank_range_d_congr C (ChainComplex.prev ℕ k) rfl
+  have hg :
+      (Module.finrank (ZMod 3) (LinearMap.range (C.sc k).g.hom) : ℤ) =
+      if k = 0 then 0 else (Module.finrank (ZMod 3) (LinearMap.range (C.d k (k - 1)).hom) : ℤ) := by
+    cases k with
+    | zero =>
+      simp only [ite_true, Nat.cast_eq_zero]
+      change Module.finrank (ZMod 3) (LinearMap.range (C.d 0 ((ComplexShape.down ℕ).next 0)).hom) = 0
+      have h0 : C.d 0 ((ComplexShape.down ℕ).next 0) = 0 :=
+        C.shape 0 _ (by rw [ChainComplex.next_nat_zero]; simp [ComplexShape.down_Rel])
+      have hhom : (C.d 0 ((ComplexShape.down ℕ).next 0)).hom = 0 := congr_arg ModuleCat.Hom.hom h0
+      rw [hhom]
+      simp
+    | succ n =>
+      simp only [Nat.succ_ne_zero, ite_false]
+      exact congr_arg Nat.cast (finrank_range_d_congr C rfl (ChainComplex.next_nat_succ n))
+  have hscZ :
+      (Module.finrank (ZMod 3) (C.homology k) : ℤ) +
+        (Module.finrank (ZMod 3) (LinearMap.range (C.sc k).f.hom) : ℤ) +
+        (Module.finrank (ZMod 3) (LinearMap.range (C.sc k).g.hom) : ℤ) =
+      (Module.finrank (ZMod 3) (C.X k) : ℤ) := by
+    exact_mod_cast hsc
+  rw [hf, hg] at hscZ
+  exact hscZ
+
+private lemma chainComplex_euler_poincare_partial
+    (C : ChainComplex (ModuleCat.{0} (ZMod 3)) ℕ)
+    (hfin : ∀ k, FiniteDimensional (ZMod 3) (C.X k)) :
+    ∀ M : ℕ,
+      (∑ k ∈ Finset.range (M + 1), (-1 : ℤ) ^ k * (Module.finrank (ZMod 3) (C.homology k) : ℤ)) +
+        (-1 : ℤ) ^ M * (Module.finrank (ZMod 3) (LinearMap.range (C.d (M + 1) M).hom) : ℤ) =
+      ∑ k ∈ Finset.range (M + 1), (-1 : ℤ) ^ k * (Module.finrank (ZMod 3) (C.X k) : ℤ)
+  | 0 => by
+    have h0 := chainComplex_finrank_homology_step C hfin 0
+    simp only [ite_true, add_zero] at h0
+    simpa [Finset.sum_range_one] using h0
+  | M + 1 => by
+    have ih := chainComplex_euler_poincare_partial C hfin M
+    have hstep := chainComplex_finrank_homology_step C hfin (M + 1)
+    simp only [Nat.succ_ne_zero, ite_false] at hstep
+    have hsub : M + 1 - 1 = M := Nat.add_sub_cancel M 1
+    rw [hsub] at hstep
+    rw [Finset.sum_range_succ (n := M + 1), Finset.sum_range_succ (n := M + 1)]
+    have hsign : (-1 : ℤ) ^ (M + 1) = -((-1 : ℤ) ^ M) := by rw [pow_succ]; ring
+    have hstep' :
+        (-1 : ℤ) ^ (M + 1) * (Module.finrank (ZMod 3) (C.homology (M + 1)) : ℤ) +
+          (-1 : ℤ) ^ (M + 1) * (Module.finrank (ZMod 3) (LinearMap.range (C.d (M + 1 + 1) (M + 1)).hom) : ℤ) +
+          (-1 : ℤ) ^ (M + 1) * (Module.finrank (ZMod 3) (LinearMap.range (C.d (M + 1) M).hom) : ℤ) =
+        (-1 : ℤ) ^ (M + 1) * (Module.finrank (ZMod 3) (C.X (M + 1)) : ℤ) := by
+      have := congr_arg (((-1 : ℤ) ^ (M + 1)) * ·) hstep
+      linarith
+    have hcancel :
+        (-1 : ℤ) ^ (M + 1) * (Module.finrank (ZMod 3) (LinearMap.range (C.d (M + 1) M).hom) : ℤ) =
+        -((-1 : ℤ) ^ M * (Module.finrank (ZMod 3) (LinearMap.range (C.d (M + 1) M).hom) : ℤ)) := by
+      rw [hsign]; ring
+    linarith
+
+private lemma finrank_range_le_domain {V W : Type*} [AddCommGroup V] [Module (ZMod 3) V]
+    [AddCommGroup W] [Module (ZMod 3) W] (hfin : FiniteDimensional (ZMod 3) V)
+    (f : V →ₗ[ZMod 3] W) :
+    Module.finrank (ZMod 3) (LinearMap.range f) ≤ Module.finrank (ZMod 3) V := by
+  have hq := Submodule.finrank_quotient_add_finrank (LinearMap.ker f)
+  rw [f.quotKerEquivRange.finrank_eq] at hq
+  omega
+
+private lemma chainComplex_euler_poincare
+    (C : ChainComplex (ModuleCat.{0} (ZMod 3)) ℕ) (N : ℕ)
+    (hfin : ∀ k, FiniteDimensional (ZMod 3) (C.X k))
+    (hbdd : ∀ k, N < k → Module.finrank (ZMod 3) (C.X k) = 0) :
+    (∑ k ∈ Finset.range (N + 1), (-1 : ℤ) ^ k * (Module.finrank (ZMod 3) (C.homology k) : ℤ) =
+      ∑ k ∈ Finset.range (N + 1), (-1 : ℤ) ^ k * (Module.finrank (ZMod 3) (C.X k) : ℤ)) ∧
+    C.homologyEulerChar = C.eulerChar := by
+  have htop : Module.finrank (ZMod 3) (LinearMap.range (C.d (N + 1) N).hom) = 0 := by
+    have hle := finrank_range_le_domain (hfin (N + 1)) (C.d (N + 1) N).hom
+    have h0 := hbdd (N + 1) (Nat.lt_succ_self N)
+    omega
+  have hpart := chainComplex_euler_poincare_partial C hfin N
+  rw [htop, Nat.cast_zero, mul_zero, add_zero] at hpart
+  refine ⟨hpart, ?_⟩
+  have hsuppX : GradedObject.finrankSupport C.X ⊆ (Finset.range (N + 1) : Set ℕ) := by
+    rw [GradedObject.finrankSupport_subset_iff]
+    intro k hk
+    simp only [Finset.coe_range, Set.mem_Iio, not_lt] at hk
+    exact hbdd k (by omega)
+  have hsuppH :
+      GradedObject.finrankSupport (fun k => C.homology k) ⊆ (Finset.range (N + 1) : Set ℕ) := by
+    rw [GradedObject.finrankSupport_subset_iff]
+    intro k hk
+    simp only [Finset.coe_range, Set.mem_Iio, not_lt] at hk
+    have hsc := shortComplex_finrank_homology (C.sc k) (hfin k)
+    have h0 := hbdd k (by omega)
+    change Module.finrank (ZMod 3) (C.sc k).homology = 0
+    have hX2 : Module.finrank (ZMod 3) (C.sc k).X₂ = Module.finrank (ZMod 3) (C.X k) := rfl
+    omega
+  rw [HomologicalComplex.homologyEulerChar_eq_sum_finSet_of_finrankSupport_subset C
+      (Finset.range (N + 1)) hsuppH,
+    HomologicalComplex.eulerChar_eq_sum_finSet_of_finrankSupport_subset C
+      (Finset.range (N + 1)) hsuppX]
+  simpa using hpart
+
+/-- The dual cochain complex `C*` of a `ZMod 3` chain complex `C`, with `(C*)^k = Dual (C_k)` and
+    coboundary `d^i = (∂_{i+1})*`. -/
+def dualCochainComplex (C : ChainComplex (ModuleCat.{0} (ZMod 3)) ℕ) :
+    CochainComplex (ModuleCat.{0} (ZMod 3)) ℕ where
+  X k := ModuleCat.of (ZMod 3) (Module.Dual (ZMod 3) (C.X k))
+  d i j := ModuleCat.ofHom (C.d j i).hom.dualMap
+  shape i j hij := by
+    have hji : ¬ (ComplexShape.down ℕ).Rel j i := by
+      simpa [ComplexShape.up_Rel, ComplexShape.down_Rel] using hij
+    have h0 : C.d j i = 0 := C.shape j i hji
+    have hhom : (C.d j i).hom = 0 := congr_arg ModuleCat.Hom.hom h0
+    apply ModuleCat.hom_ext
+    ext φ x
+    simp [LinearMap.dualMap_apply, hhom]
+  d_comp_d' i j k _ _ := by
+    apply ModuleCat.hom_ext
+    ext φ x
+    have h0 : C.d k j ≫ C.d j i = 0 := C.d_comp_d k j i
+    have hx : (C.d j i).hom ((C.d k j).hom x) = 0 := by
+      have h := congr_arg (fun m : C.X k ⟶ C.X i => m.hom x) h0
+      simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero,
+        LinearMap.zero_apply] using h
+    change φ ((C.d j i).hom ((C.d k j).hom x)) = 0
+    rw [hx, map_zero]
+
+private lemma dualCochainComplex_finrank_homology
+    (C : ChainComplex (ModuleCat.{0} (ZMod 3)) ℕ)
+    (hfin : ∀ k, FiniteDimensional (ZMod 3) (C.X k)) (k : ℕ) :
+    Module.finrank (ZMod 3) ((dualCochainComplex C).homology k) =
+      Module.finrank (ZMod 3) (C.homology k) := by
+  have hfinD : FiniteDimensional (ZMod 3) ((dualCochainComplex C).X k) := by
+    have := hfin k
+    exact inferInstanceAs (FiniteDimensional (ZMod 3) (Module.Dual (ZMod 3) (C.X k)))
+  have hC := shortComplex_finrank_homology (C.sc k) (hfin k)
+  have hD := shortComplex_finrank_homology ((dualCochainComplex C).sc k) hfinD
+  have hX : Module.finrank (ZMod 3) ((dualCochainComplex C).sc k).X₂ =
+      Module.finrank (ZMod 3) (C.sc k).X₂ := by
+    change Module.finrank (ZMod 3) (Module.Dual (ZMod 3) (C.X k)) =
+      Module.finrank (ZMod 3) (C.X k)
+    exact Subspace.dual_finrank_eq
+  have hDf :
+      Module.finrank (ZMod 3) (LinearMap.range ((dualCochainComplex C).sc k).f.hom) =
+      Module.finrank (ZMod 3) (LinearMap.range (C.sc k).g.hom) := by
+    cases k with
+    | zero =>
+      have h1 : (dualCochainComplex C).d ((ComplexShape.up ℕ).prev 0) 0 = 0 :=
+        (dualCochainComplex C).shape _ 0 (by rw [CochainComplex.prev_nat_zero]; simp [ComplexShape.up_Rel])
+      have h2 : C.d 0 ((ComplexShape.down ℕ).next 0) = 0 :=
+        C.shape 0 _ (by rw [ChainComplex.next_nat_zero]; simp [ComplexShape.down_Rel])
+      have hh1 : ((dualCochainComplex C).d ((ComplexShape.up ℕ).prev 0) 0).hom = 0 :=
+        congr_arg ModuleCat.Hom.hom h1
+      have hh2 : (C.d 0 ((ComplexShape.down ℕ).next 0)).hom = 0 :=
+        congr_arg ModuleCat.Hom.hom h2
+      change Module.finrank (ZMod 3) (LinearMap.range ((dualCochainComplex C).d ((ComplexShape.up ℕ).prev 0) 0).hom) =
+        Module.finrank (ZMod 3) (LinearMap.range (C.d 0 ((ComplexShape.down ℕ).next 0)).hom)
+      rw [hh1, hh2]
+      simp
+    | succ n =>
+      calc
+        Module.finrank (ZMod 3) (LinearMap.range ((dualCochainComplex C).sc (n + 1)).f.hom)
+            = Module.finrank (ZMod 3) (LinearMap.range ((dualCochainComplex C).d n (n + 1)).hom) :=
+              finrank_range_d_congr (dualCochainComplex C) (CochainComplex.prev_nat_succ n) rfl
+        _ = Module.finrank (ZMod 3) (LinearMap.range (C.d (n + 1) n).hom) :=
+              LinearMap.finrank_range_dualMap_eq_finrank_range (C.d (n + 1) n).hom
+        _ = Module.finrank (ZMod 3) (LinearMap.range (C.sc (n + 1)).g.hom) :=
+              (finrank_range_d_congr C rfl (ChainComplex.next_nat_succ n)).symm
+  have hDg :
+      Module.finrank (ZMod 3) (LinearMap.range ((dualCochainComplex C).sc k).g.hom) =
+      Module.finrank (ZMod 3) (LinearMap.range (C.sc k).f.hom) := by
+    calc
+      Module.finrank (ZMod 3) (LinearMap.range ((dualCochainComplex C).sc k).g.hom)
+          = Module.finrank (ZMod 3) (LinearMap.range ((dualCochainComplex C).d k (k + 1)).hom) :=
+            finrank_range_d_congr (dualCochainComplex C) rfl (CochainComplex.next ℕ k)
+      _ = Module.finrank (ZMod 3) (LinearMap.range (C.d (k + 1) k).hom) :=
+            LinearMap.finrank_range_dualMap_eq_finrank_range (C.d (k + 1) k).hom
+      _ = Module.finrank (ZMod 3) (LinearMap.range (C.sc k).f.hom) :=
+            (finrank_range_d_congr C (ChainComplex.prev ℕ k) rfl).symm
+  change Module.finrank (ZMod 3) ((dualCochainComplex C).sc k).homology =
+    Module.finrank (ZMod 3) (C.sc k).homology
+  omega
+
+/-- Coordinate support `{i | v i ≠ 0}` of a `ZMod 3` chain vector. -/
+def vecSupport {n : ℕ} (v : Fin n → ZMod 3) : Finset (Fin n) :=
+  Finset.univ.filter (fun i => v i ≠ 0)
+
+/-- Hamming weight `|supp(v)|` of a `ZMod 3` chain vector. -/
+def hammingWeight {n : ℕ} (v : Fin n → ZMod 3) : ℕ :=
+  (vecSupport v).card
+
+/-- Standard bilinear pairing `⟨u, v⟩ = ∑ i, u i * v i` on `Fin n → ZMod 3`. -/
+def zmod3Dot {n : ℕ} (u v : Fin n → ZMod 3) : ZMod 3 :=
+  ∑ i : Fin n, u i * v i
+
+/-- Check neighborhood `N(S) = {j | ∃ e ∈ S, (∂₂ e_e)_j ≠ 0}` of a qutrit subset `S ⊆ Fin n₂`. -/
+def checkNeighborhood {n₂ n₁ : ℕ}
+    (d2 : (Fin n₂ → ZMod 3) →ₗ[ZMod 3] (Fin n₁ → ZMod 3)) (S : Finset (Fin n₂)) : Finset (Fin n₁) :=
+  Finset.univ.filter (fun j => ∃ e ∈ S, d2 (Pi.single e (1 : ZMod 3)) j ≠ 0)
+
+/-- Column weight (number of incident checks) of coordinate `e : Fin n₂` under `∂₂`. -/
+def colWeight {n₂ n₁ : ℕ}
+    (d2 : (Fin n₂ → ZMod 3) →ₗ[ZMod 3] (Fin n₁ → ZMod 3)) (e : Fin n₂) : ℕ :=
+  hammingWeight (d2 (Pi.single e (1 : ZMod 3)))
+
+/-- Package any 3-term `ZMod 3` CSS complex `C_3 --∂₃--> C_2 --∂₂--> C_1` (`∂₂ ∘ₗ ∂₃ = 0`) as a
+    genuine Mathlib `ChainComplex (ModuleCat.{0} (ZMod 3)) ℕ`. -/
+def cssChainComplex {n₃ n₂ n₁ : ℕ}
+    (d3 : (Fin n₃ → ZMod 3) →ₗ[ZMod 3] (Fin n₂ → ZMod 3))
+    (d2 : (Fin n₂ → ZMod 3) →ₗ[ZMod 3] (Fin n₁ → ZMod 3))
+    (hcomp : d2.comp d3 = 0) :
+    ChainComplex (ModuleCat.{0} (ZMod 3)) ℕ where
+  X
+    | 3 => ModuleCat.of (ZMod 3) (Fin n₃ → ZMod 3)
+    | 2 => ModuleCat.of (ZMod 3) (Fin n₂ → ZMod 3)
+    | 1 => ModuleCat.of (ZMod 3) (Fin n₁ → ZMod 3)
+    | _ => ModuleCat.of (ZMod 3) PUnit
+  d
+    | 3, 2 => ModuleCat.ofHom d3
+    | 2, 1 => ModuleCat.ofHom d2
+    | _, _ => 0
+  shape i j hij := by
+    match i, j with
+    | 3, 2 => exact (hij rfl).elim
+    | 2, 1 => exact (hij rfl).elim
+    | 3, 0 | 3, 1 | 3, 3 | 3, _ + 4
+    | 2, 0 | 2, 2 | 2, _ + 3
+    | 0, _ | 1, _ | _ + 4, _ => rfl
+  d_comp_d' i j k _ _ := by
+    match i, j, k with
+    | 3, 2, 1 => exact ModuleCat.hom_ext hcomp
+    | 3, 2, 0 | 3, 2, _ + 2
+    | 3, 0, _ | 3, 1, _ | 3, 3, _ | 3, _ + 4, _
+    | 2, 1, _ | 2, 0, _ | 2, 2, _ | 2, _ + 3, _
+    | 0, _, _ | 1, _, _ | _ + 4, _, _ => simp
+
+private lemma zmod3_vec_eq_sum_single {n : ℕ} (v : Fin n → ZMod 3) :
+    v = ∑ e : Fin n, v e • Pi.single e (1 : ZMod 3) := by
+  ext i
+  simp [Pi.single_apply]
+
+private lemma unique_neighbor_expansion_zmod3 {n₂ n₁ : ℕ}
+    (d2 : (Fin n₂ → ZMod 3) →ₗ[ZMod 3] (Fin n₁ → ZMod 3)) (dmax : ℕ)
+    (hdeg : ∀ e : Fin n₂, colWeight d2 e ≤ dmax) (x : Fin n₂ → ZMod 3) :
+    2 * (checkNeighborhood d2 (vecSupport x)).card ≤
+      hammingWeight (d2 x) + dmax * hammingWeight x := by
+  let S := vecSupport x
+  let N := checkNeighborhood d2 S
+  let inc : Fin n₂ → Fin n₁ → Prop := fun e j => d2 (Pi.single e (1 : ZMod 3)) j ≠ 0
+  let E : Finset (Fin n₂ × Fin n₁) := (S ×ˢ N).filter (fun p => inc p.1 p.2)
+  have hE_upper : E.card ≤ dmax * S.card := by
+    have hcard :
+        E.card = ∑ e ∈ S, (N.filter (fun j => inc e j)).card := by
+      have hE' : E.card = ∑ p ∈ S ×ˢ N, (if inc p.1 p.2 then 1 else 0) := by
+        rw [Finset.card_filter]
+      rw [hE', Finset.sum_product]
+      refine Finset.sum_congr rfl fun e _ => ?_
+      rw [Finset.card_filter]
+    rw [hcard]
+    calc
+      ∑ e ∈ S, (N.filter (fun j => inc e j)).card
+          ≤ ∑ e ∈ S, colWeight d2 e := by
+            refine Finset.sum_le_sum fun e _ => ?_
+            unfold colWeight hammingWeight
+            refine Finset.card_le_card fun j hj => ?_
+            simp only [Finset.mem_filter] at hj
+            simp only [vecSupport, Finset.mem_filter, Finset.mem_univ, true_and]
+            exact hj.2
+      _ ≤ ∑ _e ∈ S, dmax := Finset.sum_le_sum fun e _ => hdeg e
+      _ = dmax * S.card := by simp [mul_comm]
+  let U : Finset (Fin n₁) := N.filter (fun j => (S.filter (fun e => inc e j)).card = 1)
+  have hE_lower : 2 * N.card ≤ E.card + U.card := by
+    have hcard :
+        E.card = ∑ j ∈ N, (S.filter (fun e => inc e j)).card := by
+      have hE' : E.card = ∑ p ∈ S ×ˢ N, (if inc p.1 p.2 then 1 else 0) := by
+        rw [Finset.card_filter]
+      rw [hE', Finset.sum_product, Finset.sum_comm]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [Finset.card_filter]
+    have hU : U.card = ∑ j ∈ N, if (S.filter (fun e => inc e j)).card = 1 then 1 else 0 := by
+      rw [Finset.card_filter]
+    have h2N : 2 * N.card = ∑ _j ∈ N, 2 := by simp [mul_comm]
+    rw [h2N, hcard, hU, ← Finset.sum_add_distrib]
+    refine Finset.sum_le_sum fun j hj => ?_
+    have hj_pos : 1 ≤ (S.filter (fun e => inc e j)).card := by
+      simp only [N, checkNeighborhood, Finset.mem_filter, Finset.mem_univ, true_and] at hj
+      obtain ⟨e, heS, heinc⟩ := hj
+      exact Finset.card_pos.mpr ⟨e, Finset.mem_filter.mpr ⟨heS, heinc⟩⟩
+    split_ifs with h1 <;> omega
+  have hU_sub : U ⊆ vecSupport (d2 x) := by
+    intro j hj
+    simp only [U, Finset.mem_filter] at hj
+    obtain ⟨_, hcard1⟩ := hj
+    obtain ⟨e₀, he₀⟩ := Finset.card_eq_one.mp hcard1
+    have he₀_mem : e₀ ∈ S.filter (fun e => inc e j) := by rw [he₀]; simp
+    simp only [Finset.mem_filter] at he₀_mem
+    have hxe₀ : x e₀ ≠ 0 := by
+      simpa [S, vecSupport] using he₀_mem.1
+    have hval : d2 x j = x e₀ * d2 (Pi.single e₀ (1 : ZMod 3)) j := by
+      conv_lhs => rw [zmod3_vec_eq_sum_single x]
+      rw [map_sum, Finset.sum_apply]
+      rw [Finset.sum_eq_single e₀]
+      · simp
+      · intro e _ hne
+        simp only [map_smul, Pi.smul_apply, smul_eq_mul]
+        by_cases hxe : x e = 0
+        · simp [hxe]
+        · have heS : e ∈ S := by simp [S, vecSupport, hxe]
+          by_contra hmul_ne
+          have hinc : inc e j := right_ne_zero_of_mul hmul_ne
+          have hmem : e ∈ S.filter (fun e' => inc e' j) := Finset.mem_filter.mpr ⟨heS, hinc⟩
+          rw [he₀, Finset.mem_singleton] at hmem
+          exact hne hmem
+      · intro h; exact (h (Finset.mem_univ _)).elim
+    simp only [vecSupport, Finset.mem_filter, Finset.mem_univ, true_and, hval]
+    exact mul_ne_zero hxe₀ he₀_mem.2
+  have hU_le : U.card ≤ hammingWeight (d2 x) := Finset.card_le_card hU_sub
+  change 2 * N.card ≤ hammingWeight (d2 x) + dmax * S.card
+  omega
+
+private lemma exists_dual_cocycle_pairing {n₃ n₂ : ℕ}
+    (d3 : (Fin n₃ → ZMod 3) →ₗ[ZMod 3] (Fin n₂ → ZMod 3))
+    {z : Fin n₂ → ZMod 3} (hz : z ∉ LinearMap.range d3) :
+    ∃ c : Fin n₂ → ZMod 3,
+      (∀ x : Fin n₃ → ZMod 3, zmod3Dot c (d3 x) = 0) ∧
+      zmod3Dot c z ≠ 0 ∧
+      (∀ b ∈ LinearMap.range d3,
+        zmod3Dot c (z + b) = zmod3Dot c z ∧
+        (vecSupport c ∩ vecSupport (z + b)).Nonempty) := by
+  have hex :
+      ∃ φ : Module.Dual (ZMod 3) (Fin n₂ → ZMod 3),
+        φ ∈ (LinearMap.range d3).dualAnnihilator ∧ φ z ≠ 0 := by
+    by_contra hall
+    push Not at hall
+    have hmem : z ∈ LinearMap.range d3 :=
+      (Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff (LinearMap.range d3) z).mp hall
+    exact hz hmem
+  obtain ⟨φ, hφ_ann, hφz⟩ := hex
+  let c : Fin n₂ → ZMod 3 := fun i => φ (Pi.single i (1 : ZMod 3))
+  have hφ_eq : ∀ v : Fin n₂ → ZMod 3, φ v = zmod3Dot c v := by
+    intro v
+    conv_lhs => rw [zmod3_vec_eq_sum_single v]
+    simp only [map_sum, map_smul, smul_eq_mul, zmod3Dot, c, mul_comm]
+  have hcz : zmod3Dot c z ≠ 0 := by rwa [← hφ_eq]
+  have hcd3 : ∀ x : Fin n₃ → ZMod 3, zmod3Dot c (d3 x) = 0 := by
+    intro x
+    rw [← hφ_eq]
+    exact (Submodule.mem_dualAnnihilator_iff.mp hφ_ann) (d3 x) ⟨x, rfl⟩
+  refine ⟨c, hcd3, hcz, ?_⟩
+  intro b hb
+  obtain ⟨x, rfl⟩ := hb
+  have hadd : zmod3Dot c (z + d3 x) = zmod3Dot c z := by
+    unfold zmod3Dot
+    simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib]
+    change zmod3Dot c z + zmod3Dot c (d3 x) = zmod3Dot c z
+    rw [hcd3 x, add_zero]
+  refine ⟨hadd, ?_⟩
+  have hne : zmod3Dot c (z + d3 x) ≠ 0 := hadd ▸ hcz
+  obtain ⟨i, _, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero hne
+  exact ⟨i, Finset.mem_inter.mpr
+    ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, left_ne_zero_of_mul hi⟩,
+     Finset.mem_filter.mpr ⟨Finset.mem_univ _, right_ne_zero_of_mul hi⟩⟩⟩
+
+private lemma zmod3_minimal_rep_packing {n₃ n₂ : ℕ}
+    (d3 : (Fin n₃ → ZMod 3) →ₗ[ZMod 3] (Fin n₂ → ZMod 3))
+    (z : Fin n₂ → ZMod 3) :
+    ∃ z₀ : Fin n₂ → ZMod 3,
+      (z₀ - z ∈ LinearMap.range d3) ∧
+      (∀ b ∈ LinearMap.range d3, hammingWeight z₀ ≤ hammingWeight (z + b)) ∧
+      (∀ b ∈ LinearMap.range d3, 3 * (vecSupport z₀ ∩ vecSupport b).card ≤ 2 * hammingWeight b) := by
+  classical
+  let S : Set ℕ := {w | ∃ b ∈ LinearMap.range d3, hammingWeight (z + b) = w}
+  have hSne : S.Nonempty := ⟨hammingWeight (z + 0), 0, Submodule.zero_mem _, rfl⟩
+  let w₀ := Nat.find hSne
+  obtain ⟨b₀, hb₀_mem, hb₀_wt⟩ := Nat.find_spec hSne
+  let z₀ := z + b₀
+  have hmin : ∀ b ∈ LinearMap.range d3, hammingWeight z₀ ≤ hammingWeight (z + b) := by
+    intro b hb
+    change hammingWeight (z + b₀) ≤ hammingWeight (z + b)
+    rw [hb₀_wt]
+    exact Nat.find_min' hSne ⟨b, hb, rfl⟩
+  have hmin₀ : ∀ b ∈ LinearMap.range d3, hammingWeight z₀ ≤ hammingWeight (z₀ + b) := by
+    intro b hb
+    have hmem : b₀ + b ∈ LinearMap.range d3 := Submodule.add_mem _ hb₀_mem hb
+    simpa [z₀, add_assoc] using hmin (b₀ + b) hmem
+  refine ⟨z₀, by simpa [z₀] using hb₀_mem, hmin, ?_⟩
+  intro b hb
+  let B := vecSupport b
+  let S₀ := B.filter (fun i => z₀ i = 0)
+  let S₁ := B.filter (fun i => z₀ i = b i)
+  let S₂ := B.filter (fun i => z₀ i = -b i)
+  have hzmod3_dich : ∀ a c : ZMod 3, a ≠ 0 → c ≠ 0 → c = a ∨ c = -a := by
+    decide
+  have hpart_inter : vecSupport z₀ ∩ B = S₁ ∪ S₂ := by
+    ext i
+    simp only [Finset.mem_inter, Finset.mem_union, S₁, S₂, Finset.mem_filter, B, vecSupport,
+      Finset.mem_univ, true_and]
+    constructor
+    · rintro ⟨hz₀, hbi⟩
+      rcases hzmod3_dich (b i) (z₀ i) hbi hz₀ with h | h
+      · exact Or.inl ⟨hbi, h⟩
+      · exact Or.inr ⟨hbi, h⟩
+    · rintro (⟨hbi, h⟩ | ⟨hbi, h⟩)
+      · exact ⟨h ▸ hbi, hbi⟩
+      · exact ⟨h ▸ neg_ne_zero.mpr hbi, hbi⟩
+  have hdisj12 : Disjoint S₁ S₂ := by
+    rw [Finset.disjoint_left]
+    intro i hi1 hi2
+    simp only [S₁, S₂, Finset.mem_filter, B, vecSupport, Finset.mem_univ, true_and] at hi1 hi2
+    have heq : b i = -b i := hi1.2.symm.trans hi2.2
+    have hcontra : ∀ x : ZMod 3, x ≠ 0 → x ≠ -x := by decide
+    exact hcontra (b i) hi1.1 heq
+  have hpartB : B = S₀ ∪ (S₁ ∪ S₂) := by
+    ext i
+    simp only [Finset.mem_union, S₀, S₁, S₂, Finset.mem_filter, B, vecSupport, Finset.mem_univ,
+      true_and]
+    constructor
+    · intro hbi
+      by_cases hz₀ : z₀ i = 0
+      · exact Or.inl ⟨hbi, hz₀⟩
+      · rcases hzmod3_dich (b i) (z₀ i) hbi hz₀ with h | h
+        · exact Or.inr (Or.inl ⟨hbi, h⟩)
+        · exact Or.inr (Or.inr ⟨hbi, h⟩)
+    · rintro (⟨hbi, _⟩ | ⟨hbi, _⟩ | ⟨hbi, _⟩) <;> exact hbi
+  have hdisj0 : Disjoint S₀ (S₁ ∪ S₂) := by
+    rw [Finset.disjoint_left]
+    intro i hi0 hi12
+    simp only [S₀, S₁, S₂, Finset.mem_union, Finset.mem_filter, B, vecSupport, Finset.mem_univ,
+      true_and] at hi0 hi12
+    rcases hi12 with ⟨hbi, h⟩ | ⟨hbi, h⟩
+    · exact hbi (h.symm.trans hi0.2)
+    · exact hbi (neg_eq_zero.mp (h.symm.trans hi0.2))
+  have hBcard : B.card = S₀.card + S₁.card + S₂.card := by
+    conv_lhs => rw [hpartB]
+    rw [Finset.card_union_of_disjoint hdisj0, Finset.card_union_of_disjoint hdisj12, add_assoc]
+  have hinterCard : (vecSupport z₀ ∩ B).card = S₁.card + S₂.card := by
+    rw [hpart_inter, Finset.card_union_of_disjoint hdisj12]
+  have hwt_sub : hammingWeight (z₀ - b) + S₁.card = hammingWeight z₀ + S₀.card := by
+    have hL :
+        (Finset.univ.filter (fun i => (z₀ - b) i ≠ 0)).card + S₁.card =
+        ∑ i : Fin n₂, ((if (z₀ - b) i ≠ 0 then 1 else 0) + (if i ∈ S₁ then 1 else 0)) := by
+      rw [Finset.sum_add_distrib, Finset.card_filter, Finset.sum_boole]
+      simp
+    have hR :
+        (Finset.univ.filter (fun i => z₀ i ≠ 0)).card + S₀.card =
+        ∑ i : Fin n₂, ((if z₀ i ≠ 0 then 1 else 0) + (if i ∈ S₀ then 1 else 0)) := by
+      rw [Finset.sum_add_distrib, Finset.card_filter, Finset.sum_boole]
+      simp
+    change (Finset.univ.filter (fun i => (z₀ - b) i ≠ 0)).card + S₁.card =
+      (Finset.univ.filter (fun i => z₀ i ≠ 0)).card + S₀.card
+    rw [hL, hR]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    simp only [S₁, S₀, B, vecSupport, Finset.mem_filter, Finset.mem_univ, true_and, Pi.sub_apply]
+    have hpt : ∀ x y : ZMod 3,
+        (if x - y ≠ 0 then (1 : ℕ) else 0) + (if y ≠ 0 ∧ x = y then 1 else 0) =
+        (if x ≠ 0 then 1 else 0) + (if y ≠ 0 ∧ x = 0 then 1 else 0) := by
+      decide
+    exact hpt (z₀ i) (b i)
+  have hwt_add : hammingWeight (z₀ + b) + S₂.card = hammingWeight z₀ + S₀.card := by
+    have hL :
+        (Finset.univ.filter (fun i => (z₀ + b) i ≠ 0)).card + S₂.card =
+        ∑ i : Fin n₂, ((if (z₀ + b) i ≠ 0 then 1 else 0) + (if i ∈ S₂ then 1 else 0)) := by
+      rw [Finset.sum_add_distrib, Finset.card_filter, Finset.sum_boole]
+      simp
+    have hR :
+        (Finset.univ.filter (fun i => z₀ i ≠ 0)).card + S₀.card =
+        ∑ i : Fin n₂, ((if z₀ i ≠ 0 then 1 else 0) + (if i ∈ S₀ then 1 else 0)) := by
+      rw [Finset.sum_add_distrib, Finset.card_filter, Finset.sum_boole]
+      simp
+    change (Finset.univ.filter (fun i => (z₀ + b) i ≠ 0)).card + S₂.card =
+      (Finset.univ.filter (fun i => z₀ i ≠ 0)).card + S₀.card
+    rw [hL, hR]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    simp only [S₂, S₀, B, vecSupport, Finset.mem_filter, Finset.mem_univ, true_and, Pi.add_apply]
+    have hpt : ∀ x y : ZMod 3,
+        (if x + y ≠ 0 then (1 : ℕ) else 0) + (if y ≠ 0 ∧ x = -y then 1 else 0) =
+        (if x ≠ 0 then 1 else 0) + (if y ≠ 0 ∧ x = 0 then 1 else 0) := by
+      decide
+    exact hpt (z₀ i) (b i)
+  have hle1 : hammingWeight z₀ ≤ hammingWeight (z₀ - b) := by
+    simpa [sub_eq_add_neg] using hmin₀ (-b) (Submodule.neg_mem _ hb)
+  have hle2 : hammingWeight z₀ ≤ hammingWeight (z₀ + b) := hmin₀ b hb
+  change 3 * (vecSupport z₀ ∩ B).card ≤ 2 * B.card
+  omega
+
+/-- **Theorem 3 (`ZMod 3` Chain Complex Homology, Euler-Poincaré, Dual Cochain Duality, and Unconditional qLDPC Distance Lower Bounds)**:
+    1. **Exact Euler-Poincaré Identity**: For every bounded finite-dimensional chain complex
+       `C : ChainComplex (ModuleCat.{0} (ZMod 3)) ℕ` (`dim C_k = 0` for `k > N`),
+       `∑_{k=0}^N (-1)^k dim H_k(C) = ∑_{k=0}^N (-1)^k dim C_k` and `C.homologyEulerChar = C.eulerChar`.
+    2. **Exact Dual Cochain Transposition**: For every finite-dimensional `ZMod 3` chain complex `C`
+       and every degree `k : ℕ`, `dim H^k(C*) = dim H_k(C)` for the Mathlib `Module.Dual` cochain
+       complex `dualCochainComplex C`.
+    3. **Exact `ZMod 3` Unique-Neighbor Expansion**: For every linear map
+       `∂₂ : (Fin n₂ → ZMod 3) →ₗ[ZMod 3] (Fin n₁ → ZMod 3)` of column weight `≤ dmax`,
+       `2 * |N(supp x)| ≤ |∂₂ x| + dmax * |x|` for all `x`.
+    4. **Unconditional Homological qLDPC Code Distance Lower Bounds**: For every 3-term `ZMod 3`
+       complex `C_3 --∂₃--> C_2 --∂₂--> C_1` (`∂₂ ∘ₗ ∂₃ = 0`, realized as `cssChainComplex`) and
+       every nontrivial 2-cycle `z ∈ ker ∂₂ \ range ∂₃`:
+       - Exact dual logical cocycle pairing (`∃ c ∈ ker ∂₃ᵀ, ∀ b ∈ range ∂₃, ⟨c, z + b⟩ = ⟨c, z⟩ ≠ 0`),
+       - Exact `ZMod 3` `2/3` local-minimality packing (`∃ z₀ ∈ z + range ∂₃` minimal with
+         `3 * |supp(z₀) ∩ supp(b)| ≤ 2 * |b|` for all `b ∈ range ∂₃`),
+       - Unconditional distance lower bound `α ≤ hammingWeight (z + b)` for every `b ∈ range ∂₃`
+         under `(α, ε)`-reduced coboundary expansion (`ε > 0`) OR `dmax`-sparse unique-neighbor
+         expansion (`2 * |N(supp x)| > dmax * |x|` on reduced nonzero chains of weight `< α`), and
+       - Unconditional overlap lower bound `M ≤ Δ * hammingWeight (z + b)` from any `Δ`-overlap
+         family of `M` dual logical 2-cocycles pairing nontrivially with `[z]`. -/
+theorem thm_zmod3_chain_complex_homology_and_coboundary_distance_bound :
+    (∀ (C : ChainComplex (ModuleCat.{0} (ZMod 3)) ℕ) (N : ℕ),
+      (∀ k, FiniteDimensional (ZMod 3) (C.X k)) →
+      (∀ k, N < k → Module.finrank (ZMod 3) (C.X k) = 0) →
+      (∑ k ∈ Finset.range (N + 1), (-1 : ℤ) ^ k * (Module.finrank (ZMod 3) (C.homology k) : ℤ) =
+        ∑ k ∈ Finset.range (N + 1), (-1 : ℤ) ^ k * (Module.finrank (ZMod 3) (C.X k) : ℤ)) ∧
+      C.homologyEulerChar = C.eulerChar) ∧
+    (∀ (C : ChainComplex (ModuleCat.{0} (ZMod 3)) ℕ),
+      (∀ k, FiniteDimensional (ZMod 3) (C.X k)) →
+      ∀ k : ℕ,
+        Module.finrank (ZMod 3) ((dualCochainComplex C).homology k) =
+          Module.finrank (ZMod 3) (C.homology k)) ∧
+    (∀ {n₂ n₁ : ℕ} (d2 : (Fin n₂ → ZMod 3) →ₗ[ZMod 3] (Fin n₁ → ZMod 3)) (dmax : ℕ),
+      (∀ e : Fin n₂, colWeight d2 e ≤ dmax) →
+      ∀ x : Fin n₂ → ZMod 3,
+        2 * (checkNeighborhood d2 (vecSupport x)).card ≤
+          hammingWeight (d2 x) + dmax * hammingWeight x) ∧
+    (∀ {n₃ n₂ n₁ : ℕ}
+      (d3 : (Fin n₃ → ZMod 3) →ₗ[ZMod 3] (Fin n₂ → ZMod 3))
+      (d2 : (Fin n₂ → ZMod 3) →ₗ[ZMod 3] (Fin n₁ → ZMod 3))
+      (_hcomp : d2.comp d3 = 0)
+      (z : Fin n₂ → ZMod 3),
+      z ∈ LinearMap.ker d2 → z ∉ LinearMap.range d3 →
+      (∃ c : Fin n₂ → ZMod 3,
+        (∀ x : Fin n₃ → ZMod 3, zmod3Dot c (d3 x) = 0) ∧
+        zmod3Dot c z ≠ 0 ∧
+        (∀ b ∈ LinearMap.range d3,
+          zmod3Dot c (z + b) = zmod3Dot c z ∧
+          (vecSupport c ∩ vecSupport (z + b)).Nonempty)) ∧
+      (∃ z₀ : Fin n₂ → ZMod 3,
+        z₀ - z ∈ LinearMap.range d3 ∧
+        (∀ b ∈ LinearMap.range d3, hammingWeight z₀ ≤ hammingWeight (z + b)) ∧
+        (∀ b ∈ LinearMap.range d3, 3 * (vecSupport z₀ ∩ vecSupport b).card ≤ 2 * hammingWeight b)) ∧
+      (∀ (α : ℕ) (ε : ℝ), 0 < ε →
+        (∀ x : Fin n₂ → ZMod 3,
+          0 < hammingWeight x → hammingWeight x < α →
+          (∀ b ∈ LinearMap.range d3, hammingWeight x ≤ hammingWeight (x + b)) →
+          ε * (hammingWeight x : ℝ) ≤ (hammingWeight (d2 x) : ℝ)) →
+        ∀ b ∈ LinearMap.range d3, α ≤ hammingWeight (z + b)) ∧
+      (∀ (α dmax : ℕ),
+        (∀ e : Fin n₂, colWeight d2 e ≤ dmax) →
+        (∀ x : Fin n₂ → ZMod 3,
+          0 < hammingWeight x → hammingWeight x < α →
+          (∀ b ∈ LinearMap.range d3, hammingWeight x ≤ hammingWeight (x + b)) →
+          dmax * hammingWeight x < 2 * (checkNeighborhood d2 (vecSupport x)).card) →
+        ∀ b ∈ LinearMap.range d3, α ≤ hammingWeight (z + b)) ∧
+      (∀ {M : ℕ} (Δ : ℕ) (c : Fin M → (Fin n₂ → ZMod 3)),
+        (∀ j : Fin M, ∀ x : Fin n₃ → ZMod 3, zmod3Dot (c j) (d3 x) = 0) →
+        (∀ j : Fin M, zmod3Dot (c j) z ≠ 0) →
+        (∀ e : Fin n₂, (Finset.univ.filter (fun j : Fin M => c j e ≠ 0)).card ≤ Δ) →
+        ∀ b ∈ LinearMap.range d3, M ≤ Δ * hammingWeight (z + b))) := by
+  refine ⟨fun C N hfin hbdd => chainComplex_euler_poincare C N hfin hbdd,
+    fun C hfin k => dualCochainComplex_finrank_homology C hfin k,
+    fun d2 dmax hdeg x => unique_neighbor_expansion_zmod3 d2 dmax hdeg x, ?_⟩
+  intro n₃ n₂ n₁ d3 d2 hcomp z hz_ker hz_nmem
+  obtain ⟨z₀, hz₀_diff, hz₀_min, hz₀_pack⟩ := zmod3_minimal_rep_packing d3 z
+  have hz₀_ker : d2 z₀ = 0 := by
+    obtain ⟨x, hx⟩ := hz₀_diff
+    have hz₀_eq : z₀ = z + d3 x := eq_add_of_sub_eq' hx.symm
+    have hcomp_x : d2 (d3 x) = 0 := by
+      have := congr_arg (fun f : (Fin n₃ → ZMod 3) →ₗ[ZMod 3] (Fin n₁ → ZMod 3) => f x) hcomp
+      simpa using this
+    have hz_eq : d2 z = 0 := hz_ker
+    rw [hz₀_eq, map_add, hz_eq, hcomp_x, add_zero]
+  have hz₀_pos : 0 < hammingWeight z₀ := by
+    by_contra h0
+    have hwt0 : hammingWeight z₀ = 0 := by omega
+    have hz₀_zero : z₀ = 0 := by
+      ext i
+      by_contra hi
+      have hmem : i ∈ vecSupport z₀ := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩
+      have hpos : 0 < hammingWeight z₀ := Finset.card_pos.mpr ⟨i, hmem⟩
+      omega
+    rw [hz₀_zero, zero_sub] at hz₀_diff
+    exact hz_nmem (by simpa using Submodule.neg_mem _ hz₀_diff)
+  have hz₀_loc : ∀ b ∈ LinearMap.range d3, hammingWeight z₀ ≤ hammingWeight (z₀ + b) := by
+    intro b hb
+    obtain ⟨x, hx⟩ := hz₀_diff
+    have hz₀_eq : z₀ = z + d3 x := eq_add_of_sub_eq' hx.symm
+    have hmem : d3 x + b ∈ LinearMap.range d3 := Submodule.add_mem _ ⟨x, rfl⟩ hb
+    simpa [hz₀_eq, add_assoc] using hz₀_min (d3 x + b) hmem
+  refine ⟨exists_dual_cocycle_pairing d3 hz_nmem, ⟨z₀, hz₀_diff, hz₀_min, hz₀_pack⟩, ?_, ?_, ?_⟩
+  · intro α ε hε hexp b hb
+    have hge : α ≤ hammingWeight z₀ := by
+      by_contra hlt
+      push Not at hlt
+      have hbound := hexp z₀ hz₀_pos hlt hz₀_loc
+      have hwt_d2 : hammingWeight (d2 z₀) = 0 := by
+        rw [hz₀_ker]
+        simp [hammingWeight, vecSupport]
+      rw [hwt_d2, Nat.cast_zero] at hbound
+      have hz₀_r : (0 : ℝ) < (hammingWeight z₀ : ℝ) := Nat.cast_pos.mpr hz₀_pos
+      linarith [mul_pos hε hz₀_r]
+    exact le_trans hge (hz₀_min b hb)
+  · intro α dmax hdeg hexp b hb
+    have hge : α ≤ hammingWeight z₀ := by
+      by_contra hlt
+      push Not at hlt
+      have hstrict := hexp z₀ hz₀_pos hlt hz₀_loc
+      have hun := unique_neighbor_expansion_zmod3 d2 dmax hdeg z₀
+      have hwt_d2 : hammingWeight (d2 z₀) = 0 := by
+        rw [hz₀_ker]
+        simp [hammingWeight, vecSupport]
+      rw [hwt_d2, zero_add] at hun
+      omega
+    exact le_trans hge (hz₀_min b hb)
+  · intro M Δ c hcd3 hcz hcov b hb
+    obtain ⟨x, rfl⟩ := hb
+    let S := vecSupport (z + d3 x)
+    have hhit : ∀ j : Fin M, ∃ e ∈ S, c j e ≠ 0 := by
+      intro j
+      have hadd : zmod3Dot (c j) (z + d3 x) = zmod3Dot (c j) z := by
+        unfold zmod3Dot
+        simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib]
+        change zmod3Dot (c j) z + zmod3Dot (c j) (d3 x) = zmod3Dot (c j) z
+        rw [hcd3 j x, add_zero]
+      have hne : zmod3Dot (c j) (z + d3 x) ≠ 0 := hadd ▸ hcz j
+      obtain ⟨e, _, he⟩ := Finset.exists_ne_zero_of_sum_ne_zero hne
+      exact ⟨e, Finset.mem_filter.mpr ⟨Finset.mem_univ _, right_ne_zero_of_mul he⟩,
+        left_ne_zero_of_mul he⟩
+    let E : Finset (Fin M × Fin n₂) := (Finset.univ ×ˢ S).filter (fun p => c p.1 p.2 ≠ 0)
+    have hE_ge : M ≤ E.card := by
+      have hcard :
+          E.card = ∑ j : Fin M, (S.filter (fun e => c j e ≠ 0)).card := by
+        have hE' : E.card = ∑ p ∈ Finset.univ ×ˢ S, (if c p.1 p.2 ≠ 0 then 1 else 0) := by
+          rw [Finset.card_filter]
+        rw [hE', Finset.sum_product]
+        refine Finset.sum_congr rfl fun j _ => ?_
+        rw [Finset.card_filter]
+      rw [hcard]
+      calc
+        M = ∑ _j : Fin M, 1 := by simp
+        _ ≤ ∑ j : Fin M, (S.filter (fun e => c j e ≠ 0)).card := by
+            refine Finset.sum_le_sum fun j _ => ?_
+            obtain ⟨e, heS, hce⟩ := hhit j
+            exact Finset.card_pos.mpr ⟨e, Finset.mem_filter.mpr ⟨heS, hce⟩⟩
+    have hE_le : E.card ≤ Δ * S.card := by
+      have hcard :
+          E.card = ∑ e ∈ S, (Finset.univ.filter (fun j : Fin M => c j e ≠ 0)).card := by
+        have hE' : E.card = ∑ p ∈ Finset.univ ×ˢ S, (if c p.1 p.2 ≠ 0 then 1 else 0) := by
+          rw [Finset.card_filter]
+        rw [hE', Finset.sum_product, Finset.sum_comm]
+        refine Finset.sum_congr rfl fun e _ => ?_
+        rw [Finset.card_filter]
+      rw [hcard]
+      calc
+        ∑ e ∈ S, (Finset.univ.filter (fun j : Fin M => c j e ≠ 0)).card
+            ≤ ∑ _e ∈ S, Δ := Finset.sum_le_sum fun e _ => hcov e
+        _ = Δ * S.card := by simp [mul_comm]
+    change M ≤ Δ * S.card
+    omega
+
+/-! ## Section 4: `D_4` Order-3 Outer Triality Automorphism on `𝔰𝔬(8)` and Cyclic Weight-Lattice Permutation -/
+
+/-- Exact Cayley-Dickson octonion multiplication `(p, q) * (r, s) = (p r - s̄ q, s p + q r̄)` on `Fin 8 → ℂ`. -/
+def octMul (x y : Fin 8 → ℂ) : Fin 8 → ℂ
+  | 0 => x 0 * y 0 - x 1 * y 1 - x 2 * y 2 - x 3 * y 3 - x 4 * y 4 - x 5 * y 5 - x 6 * y 6 - x 7 * y 7
+  | 1 => x 0 * y 1 + x 1 * y 0 + x 2 * y 3 - x 3 * y 2 + x 4 * y 5 - x 5 * y 4 - x 6 * y 7 + x 7 * y 6
+  | 2 => x 0 * y 2 - x 1 * y 3 + x 2 * y 0 + x 3 * y 1 + x 4 * y 6 + x 5 * y 7 - x 6 * y 4 - x 7 * y 5
+  | 3 => x 0 * y 3 + x 1 * y 2 - x 2 * y 1 + x 3 * y 0 + x 4 * y 7 - x 5 * y 6 + x 6 * y 5 - x 7 * y 4
+  | 4 => x 0 * y 4 - x 1 * y 5 - x 2 * y 6 - x 3 * y 7 + x 4 * y 0 + x 5 * y 1 + x 6 * y 2 + x 7 * y 3
+  | 5 => x 0 * y 5 + x 1 * y 4 - x 2 * y 7 + x 3 * y 6 - x 4 * y 1 + x 5 * y 0 - x 6 * y 3 + x 7 * y 2
+  | 6 => x 0 * y 6 + x 1 * y 7 + x 2 * y 4 - x 3 * y 5 - x 4 * y 2 + x 5 * y 3 + x 6 * y 0 - x 7 * y 1
+  | 7 => x 0 * y 7 - x 1 * y 6 + x 2 * y 5 + x 3 * y 4 - x 4 * y 3 - x 5 * y 2 + x 6 * y 1 + x 7 * y 0
+
+/-- Left octonion multiplication matrix `L_{e_a}` (`y ↦ e_a * y`). -/
+def octLeft (a : Fin 8) : Matrix (Fin 8) (Fin 8) ℂ :=
+  Matrix.of fun i j => octMul (stdBasis 8 a) (stdBasis 8 j) i
+
+/-- Right octonion multiplication matrix `R_{e_a}` (`y ↦ y * e_a`). -/
+def octRight (a : Fin 8) : Matrix (Fin 8) (Fin 8) ℂ :=
+  Matrix.of fun i j => octMul (stdBasis 8 j) (stdBasis 8 a) i
+
+private lemma octMul_bilinear_identity (x y u v : Fin 8 → ℂ) :
+    ∑ i : Fin 8, (octMul x u i * octMul y v i + octMul y u i * octMul x v i) =
+      2 * (∑ a : Fin 8, x a * y a) * (∑ b : Fin 8, u b * v b) := by
+  simp only [Fin.sum_univ_eight, octMul]
+  ring
+
+private lemma octLeft_cliff_upper (a b : Fin 8) :
+    (octLeft a)ᵀ * octLeft b + (octLeft b)ᵀ * octLeft a =
+      (if a = b then (2 : ℂ) else 0) • (1 : Matrix (Fin 8) (Fin 8) ℂ) := by
+  ext i j
+  simp only [Matrix.add_apply, Matrix.mul_apply, Matrix.transpose_apply, Matrix.smul_apply,
+    Matrix.one_apply, smul_eq_mul, octLeft, Matrix.of_apply, ← Finset.sum_add_distrib]
+  have h := octMul_bilinear_identity (stdBasis 8 a) (stdBasis 8 b) (stdBasis 8 i) (stdBasis 8 j)
+  have hL :
+      (∑ k : Fin 8,
+        (octMul (stdBasis 8 a) (stdBasis 8 i) k * octMul (stdBasis 8 b) (stdBasis 8 j) k +
+         octMul (stdBasis 8 b) (stdBasis 8 i) k * octMul (stdBasis 8 a) (stdBasis 8 j) k)) =
+      2 * (∑ c : Fin 8, stdBasis 8 a c * stdBasis 8 b c) *
+          (∑ d : Fin 8, stdBasis 8 i d * stdBasis 8 j d) := h
+  rw [hL]
+  have hdot : ∀ p q : Fin 8,
+      (∑ c : Fin 8, stdBasis 8 p c * stdBasis 8 q c) = if p = q then (1 : ℂ) else 0 := by
+    intro p q
+    simp [stdBasis, Pi.single_apply]
+    split_ifs <;> simp_all
+  rw [hdot a b, hdot i j]
+  split_ifs <;> norm_num
+
+private lemma octLeft_orth (a : Fin 8) :
+    (octLeft a)ᵀ * octLeft a = 1 ∧ octLeft a * (octLeft a)ᵀ = 1 := by
+  have h1 : (2 : ℂ) • ((octLeft a)ᵀ * octLeft a) = (2 : ℂ) • (1 : Matrix (Fin 8) (Fin 8) ℂ) := by
+    have hu := octLeft_cliff_upper a a
+    simpa [two_smul] using hu
+  have hL : (octLeft a)ᵀ * octLeft a = 1 := by
+    have := congr_arg (((1 : ℂ) / 2) • ·) h1
+    simpa [smul_smul] using this
+  exact ⟨hL, Matrix.mul_eq_one_comm.mp hL⟩
+
+private lemma octLeft_cliff_lower (a b : Fin 8) :
+    octLeft a * (octLeft b)ᵀ + octLeft b * (octLeft a)ᵀ =
+      (if a = b then (2 : ℂ) else 0) • (1 : Matrix (Fin 8) (Fin 8) ℂ) := by
+  by_cases hab : a = b
+  · subst hab
+    simp only [ite_true, (octLeft_orth a).2, two_smul]
+  · simp only [hab, ite_false, zero_smul]
+    have hu := octLeft_cliff_upper a b
+    simp only [hab, ite_false, zero_smul] at hu
+    have hmul := congr_arg (fun M => octLeft a * M * (octLeft b)ᵀ) hu
+    simp only [mul_add, add_mul, mul_zero, zero_mul] at hmul
+    have h1 : octLeft a * ((octLeft a)ᵀ * octLeft b) * (octLeft b)ᵀ =
+        octLeft b * (octLeft b)ᵀ := by
+      rw [← Matrix.mul_assoc, (octLeft_orth a).2, Matrix.one_mul]
+    have h2 : octLeft a * ((octLeft b)ᵀ * octLeft a) * (octLeft b)ᵀ =
+        octLeft a * (octLeft b)ᵀ * (octLeft a * (octLeft b)ᵀ) := by
+      simp only [Matrix.mul_assoc]
+    -- Simpler: conjugate by `octLeft a` on left and `(octLeft a)ᵀ`? Use `octLeft_cliff_upper` directly:
+    have hu' : (octLeft a)ᵀ * octLeft b = -((octLeft b)ᵀ * octLeft a) := eq_neg_of_add_eq_zero_left hu
+    have hstep := congr_arg (fun M => octLeft a * M * (octLeft a)ᵀ) hu'
+    have hL : octLeft a * ((octLeft a)ᵀ * octLeft b) * (octLeft a)ᵀ = octLeft b * (octLeft a)ᵀ := by
+      rw [← Matrix.mul_assoc, (octLeft_orth a).2, Matrix.one_mul]
+    have hR : octLeft a * (-((octLeft b)ᵀ * octLeft a)) * (octLeft a)ᵀ = -(octLeft a * (octLeft b)ᵀ) := by
+      rw [mul_neg, neg_mul, Matrix.mul_assoc, Matrix.mul_assoc, (octLeft_orth a).2, Matrix.mul_one]
+    rw [hL, hR] at hstep
+    rw [add_comm, hstep, neg_add_cancel]
+
+/-- `16 × 16` real-octonionic block-off-diagonal Clifford generators `Γ_a` for `Cl(8, ℂ)`. -/
+def octGamma (a : Fin 8) : Matrix (Fin 8 ⊕ Fin 8) (Fin 8 ⊕ Fin 8) ℂ :=
+  Matrix.fromBlocks 0 (octLeft a)ᵀ (octLeft a) 0
+
+/-- Linear generator map `v ↦ ∑_a v_a Γ_a` lifting to the octonionic `Cl(8, ℂ)` representation. -/
+def octGammaLin : (Fin 8 → ℂ) →ₗ[ℂ] Matrix (Fin 8 ⊕ Fin 8) (Fin 8 ⊕ Fin 8) ℂ where
+  toFun v := ∑ a : Fin 8, v a • octGamma a
+  map_add' v w := by simp [add_smul, Finset.sum_add_distrib]
+  map_smul' c v := by simp [Finset.smul_sum, smul_smul]
+
+/-- Exact octonionic Clifford representation `Cl(8, ℂ) →ₐ[ℂ] M_{16}(ℂ)` splitting on `8_s ⊕ 8_c`. -/
+def octCliffRep :
+    CliffordAlgebra (stdQuadForm 8) →ₐ[ℂ] Matrix (Fin 8 ⊕ Fin 8) (Fin 8 ⊕ Fin 8) ℂ :=
+  CliffordAlgebra.lift (stdQuadForm 8) ⟨octGammaLin, fun v => by
+    have hanticomm : ∀ a b : Fin 8,
+        octGamma a * octGamma b + octGamma b * octGamma a =
+          (if a = b then (2 : ℂ) else 0) • (1 : Matrix (Fin 8 ⊕ Fin 8) (Fin 8 ⊕ Fin 8) ℂ) := by
+      intro a b
+      unfold octGamma
+      rw [Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply, Matrix.fromBlocks_add]
+      simp only [Matrix.zero_mul, Matrix.mul_zero, zero_add, add_zero, octLeft_cliff_upper,
+        octLeft_cliff_lower]
+      rw [← Matrix.fromBlocks_one, Matrix.fromBlocks_smul, smul_zero]
+    have h2 :
+        (2 : ℂ) • (octGammaLin v * octGammaLin v) =
+        (2 : ℂ) • algebraMap ℂ (Matrix (Fin 8 ⊕ Fin 8) (Fin 8 ⊕ Fin 8) ℂ) (stdQuadForm 8 v) := by
+      have hexp :
+          octGammaLin v * octGammaLin v =
+          ∑ a : Fin 8, ∑ b : Fin 8, (v a * v b) • (octGamma a * octGamma b) := by
+        unfold octGammaLin
+        simp only [LinearMap.coe_mk, AddHom.coe_mk]
+        rw [Finset.sum_mul]
+        refine Finset.sum_congr rfl fun a _ => ?_
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun b _ => smul_mul_smul_comm _ _ _ _
+      have hswap :
+          octGammaLin v * octGammaLin v =
+          ∑ a : Fin 8, ∑ b : Fin 8, (v a * v b) • (octGamma b * octGamma a) := by
+        rw [hexp, Finset.sum_comm]
+        refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by rw [mul_comm]
+      calc
+        (2 : ℂ) • (octGammaLin v * octGammaLin v)
+            = octGammaLin v * octGammaLin v + octGammaLin v * octGammaLin v := two_smul _ _
+        _ = (∑ a : Fin 8, ∑ b : Fin 8, (v a * v b) • (octGamma a * octGamma b)) +
+            (∑ a : Fin 8, ∑ b : Fin 8, (v a * v b) • (octGamma b * octGamma a)) := by
+              rw [← hexp, ← hswap]
+        _ = ∑ a : Fin 8, ∑ b : Fin 8,
+              (v a * v b) • (octGamma a * octGamma b + octGamma b * octGamma a) := by
+              simp only [← Finset.sum_add_distrib, ← smul_add]
+        _ = ∑ a : Fin 8, ∑ b : Fin 8,
+              (v a * v b) • ((if a = b then (2 : ℂ) else 0) • (1 : Matrix (Fin 8 ⊕ Fin 8) (Fin 8 ⊕ Fin 8) ℂ)) := by
+              refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by
+                rw [hanticomm]
+        _ = ∑ a : Fin 8, (v a * v a) • ((2 : ℂ) • (1 : Matrix (Fin 8 ⊕ Fin 8) (Fin 8 ⊕ Fin 8) ℂ)) := by
+              refine Finset.sum_congr rfl fun a _ => by
+                simp only [ite_smul, zero_smul, smul_ite, smul_zero, Finset.sum_ite_eq,
+                  Finset.mem_univ, ite_true]
+        _ = (2 : ℂ) • algebraMap ℂ (Matrix (Fin 8 ⊕ Fin 8) (Fin 8 ⊕ Fin 8) ℂ) (stdQuadForm 8 v) := by
+              rw [Algebra.algebraMap_eq_smul_one, stdQuadForm_apply, Finset.sum_smul, Finset.smul_sum]
+              refine Finset.sum_congr rfl fun a _ => by rw [smul_comm]
+    have hinv := congr_arg (((1 : ℂ) / 2) • ·) h2
+    simpa [smul_smul] using hinv⟩
+
+/-- The `D_4` triality matrix map `τ(M) = (1/4) ∑_{a,b} M_{ab} L_{e_a}ᵀ L_{e_b}` on `M_8(ℂ)`. -/
+def d4TrialityMat (M : Matrix (Fin 8) (Fin 8) ℂ) : Matrix (Fin 8) (Fin 8) ℂ :=
+  ((1 : ℂ) / 4) • ∑ a : Fin 8, ∑ b : Fin 8, M a b • ((octLeft a)ᵀ * octLeft b)
+
+/-- Lower chiral block `(1/4) ∑_{a,b} M_{ab} L_{e_a} L_{e_b}ᵀ` of `octCliffRep ∘ spinLieEmbedding 8`. -/
+def d4TrialityLowerMat (M : Matrix (Fin 8) (Fin 8) ℂ) : Matrix (Fin 8) (Fin 8) ℂ :=
+  ((1 : ℂ) / 4) • ∑ a : Fin 8, ∑ b : Fin 8, M a b • (octLeft a * (octLeft b)ᵀ)
+
+private lemma octCliffRep_cliffGen (a : Fin 8) :
+    octCliffRep (cliffGen a) = octGamma a := by
+  rw [octCliffRep, cliffGen, CliffordAlgebra.lift_ι_apply]
+  change ∑ b : Fin 8, stdBasis 8 a b • octGamma b = octGamma a
+  simp [stdBasis, Pi.single_apply]
+
+private lemma octCliffRep_spinLieEmbedding (A : soLie 8) :
+    octCliffRep (spinLieEmbedding 8 A) =
+      Matrix.fromBlocks (d4TrialityMat A.val) 0 0 (d4TrialityLowerMat A.val) := by
+  have hA : A.valᵀ = -A.val := by
+    have h := A.property
+    simp only [mem_skewAdjointMatricesLieSubalgebra, mem_skewAdjointMatricesSubmodule,
+      Matrix.IsSkewAdjoint, Matrix.IsAdjointPair, Matrix.mul_one, Matrix.one_mul] at h
+    exact h
+  have hA_skew : ∀ i j : Fin 8, A.val j i = -A.val i j := fun i j => by
+    have := congr_fun (congr_fun hA i) j
+    simpa [Matrix.transpose_apply, Matrix.neg_apply] using this
+  have htop :
+      ((1 : ℂ) / 8) • ∑ a : Fin 8, ∑ b : Fin 8,
+        A.val a b • ((octLeft a)ᵀ * octLeft b - (octLeft b)ᵀ * octLeft a) =
+      d4TrialityMat A.val := by
+    unfold d4TrialityMat
+    simp only [smul_sub, Finset.sum_sub_distrib]
+    have hswap :
+        (∑ a : Fin 8, ∑ b : Fin 8, A.val a b • ((octLeft b)ᵀ * octLeft a)) =
+        -(∑ a : Fin 8, ∑ b : Fin 8, A.val a b • ((octLeft a)ᵀ * octLeft b)) := by
+      rw [Finset.sum_comm, ← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun b _ => ?_
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun a _ => ?_
+      rw [hA_skew b a, neg_smul]
+    rw [hswap, sub_neg_eq_add, ← two_smul ℂ, smul_smul]
+    norm_num
+  have hbot :
+      ((1 : ℂ) / 8) • ∑ a : Fin 8, ∑ b : Fin 8,
+        A.val a b • (octLeft a * (octLeft b)ᵀ - octLeft b * (octLeft a)ᵀ) =
+      d4TrialityLowerMat A.val := by
+    unfold d4TrialityLowerMat
+    simp only [smul_sub, Finset.sum_sub_distrib]
+    have hswap :
+        (∑ a : Fin 8, ∑ b : Fin 8, A.val a b • (octLeft b * (octLeft a)ᵀ)) =
+        -(∑ a : Fin 8, ∑ b : Fin 8, A.val a b • (octLeft a * (octLeft b)ᵀ)) := by
+      rw [Finset.sum_comm, ← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun b _ => ?_
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun a _ => ?_
+      rw [hA_skew b a, neg_smul]
+    rw [hswap, sub_neg_eq_add, ← two_smul ℂ, smul_smul]
+    norm_num
+  change octCliffRep (matToBivector A.val) = _
+  unfold matToBivector
+  rw [map_smul, map_sum]
+  have hbiv : ∀ a b : Fin 8,
+      octCliffRep (bivector a b) =
+        ((1 : ℂ) / 4) • Matrix.fromBlocks
+          ((octLeft a)ᵀ * octLeft b - (octLeft b)ᵀ * octLeft a) 0 0
+          (octLeft a * (octLeft b)ᵀ - octLeft b * (octLeft a)ᵀ) := by
+    intro a b
+    rw [bivector, map_smul, map_sub, map_mul, map_mul, octCliffRep_cliffGen, octCliffRep_cliffGen]
+    congr 1
+    unfold octGamma
+    rw [Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply, Matrix.fromBlocks_sub]
+    simp
+  have hsum :
+      (∑ a : Fin 8, octCliffRep (∑ b : Fin 8, A.val a b • bivector a b)) =
+      ((1 : ℂ) / 4) • Matrix.fromBlocks
+        (∑ a : Fin 8, ∑ b : Fin 8, A.val a b • ((octLeft a)ᵀ * octLeft b - (octLeft b)ᵀ * octLeft a))
+        0 0
+        (∑ a : Fin 8, ∑ b : Fin 8, A.val a b • (octLeft a * (octLeft b)ᵀ - octLeft b * (octLeft a)ᵀ)) := by
+    have hstep : ∀ a : Fin 8,
+        octCliffRep (∑ b : Fin 8, A.val a b • bivector a b) =
+        ((1 : ℂ) / 4) • Matrix.fromBlocks
+          (∑ b : Fin 8, A.val a b • ((octLeft a)ᵀ * octLeft b - (octLeft b)ᵀ * octLeft a))
+          0 0
+          (∑ b : Fin 8, A.val a b • (octLeft a * (octLeft b)ᵀ - octLeft b * (octLeft a)ᵀ)) := by
+      intro a
+      rw [map_sum]
+      have hterm : ∀ b : Fin 8,
+          octCliffRep (A.val a b • bivector a b) =
+          ((1 : ℂ) / 4) • Matrix.fromBlocks
+            (A.val a b • ((octLeft a)ᵀ * octLeft b - (octLeft b)ᵀ * octLeft a))
+            0 0
+            (A.val a b • (octLeft a * (octLeft b)ᵀ - octLeft b * (octLeft a)ᵀ)) := by
+        intro b
+        rw [map_smul, hbiv, smul_comm, Matrix.fromBlocks_smul, smul_zero]
+      simp_rw [hterm, ← Finset.smul_sum]
+      congr 1
+      ext i j <;> cases i <;> cases j <;> simp [Matrix.sum_apply]
+    simp_rw [hstep, ← Finset.smul_sum]
+    congr 1
+    ext i j <;> cases i <;> cases j <;> simp [Matrix.sum_apply]
+  rw [hsum, smul_smul, Matrix.fromBlocks_smul, smul_zero]
+  have h8 : (1 : ℂ) / 2 * ((1 : ℂ) / 4) = (1 : ℂ) / 8 := by norm_num
+  rw [h8, htop, hbot]
+
+private lemma d4TrialityMat_skew (A : soLie 8) :
+    d4TrialityMat A.val ∈ soLie 8 := by
+  have hA : A.valᵀ = -A.val := by
+    have h := A.property
+    simp only [mem_skewAdjointMatricesLieSubalgebra, mem_skewAdjointMatricesSubmodule,
+      Matrix.IsSkewAdjoint, Matrix.IsAdjointPair, Matrix.mul_one, Matrix.one_mul] at h
+    exact h
+  have hA_skew : ∀ i j : Fin 8, A.val j i = -A.val i j := fun i j => by
+    have := congr_fun (congr_fun hA i) j
+    simpa [Matrix.transpose_apply, Matrix.neg_apply] using this
+  simp only [mem_skewAdjointMatricesLieSubalgebra, mem_skewAdjointMatricesSubmodule,
+    Matrix.IsSkewAdjoint, Matrix.IsAdjointPair, Matrix.mul_one, Matrix.one_mul]
+  unfold d4TrialityMat
+  rw [Matrix.transpose_smul, Matrix.transpose_sum, ← smul_neg]
+  congr 1
+  rw [Finset.sum_comm, ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun b _ => ?_
+  rw [Matrix.transpose_sum, ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [Matrix.transpose_smul, Matrix.transpose_mul, Matrix.transpose_transpose, hA_skew b a, neg_smul]
+
+/-- The `D_4` triality Lie-algebra endomorphism `τ : 𝔰𝔬(8, ℂ) →ₗ⁅ℂ⁆ 𝔰𝔬(8, ℂ)`. -/
+def d4TrialityHom : soLie 8 →ₗ⁅ℂ⁆ soLie 8 where
+  toFun A := ⟨d4TrialityMat A.val, d4TrialityMat_skew A⟩
+  map_add' A B := by
+    apply Subtype.ext
+    change d4TrialityMat (A.val + B.val) = d4TrialityMat A.val + d4TrialityMat B.val
+    unfold d4TrialityMat
+    simp only [Matrix.add_apply, add_smul, Finset.sum_add_distrib, smul_add]
+  map_smul' c A := by
+    apply Subtype.ext
+    change d4TrialityMat (c • A.val) = c • d4TrialityMat A.val
+    unfold d4TrialityMat
+    rw [smul_comm]
+    congr 1
+    simp only [Matrix.smul_apply, smul_eq_mul, Finset.smul_sum, smul_smul]
+  map_lie' {A B} := by
+    apply Subtype.ext
+    change d4TrialityMat (A.val * B.val - B.val * A.val) =
+      d4TrialityMat A.val * d4TrialityMat B.val - d4TrialityMat B.val * d4TrialityMat A.val
+    have hlie := congr_arg octCliffRep ((spinLieEmbedding 8).map_lie (x := A) (y := B))
+    change octCliffRep (spinLieEmbedding 8 ⁅A, B⁆) =
+      octCliffRep (spinLieEmbedding 8 A * spinLieEmbedding 8 B -
+        spinLieEmbedding 8 B * spinLieEmbedding 8 A) at hlie
+    rw [map_sub, map_mul, map_mul, octCliffRep_spinLieEmbedding, octCliffRep_spinLieEmbedding,
+      octCliffRep_spinLieEmbedding, Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply,
+      Matrix.fromBlocks_sub] at hlie
+    ext i j
+    have hij := congr_fun (congr_fun hlie (Sum.inl i)) (Sum.inl j)
+    simpa [Matrix.fromBlocks] using hij
+
+/-- Standard skew-symmetric generator `J_{ab} = E_{ab} - E_{ba} ∈ 𝔰𝔬(8, ℂ)`. -/
+def soGen (a b : Fin 8) : soLie 8 :=
+  ⟨Matrix.of fun i j => (if i = a ∧ j = b then (1 : ℂ) else 0) -
+      (if i = b ∧ j = a then (1 : ℂ) else 0), by
+    simp only [mem_skewAdjointMatricesLieSubalgebra, mem_skewAdjointMatricesSubmodule,
+      Matrix.IsSkewAdjoint, Matrix.IsAdjointPair, Matrix.mul_one, Matrix.one_mul]
+    ext i j
+    simp only [Matrix.transpose_apply, Matrix.neg_apply, Matrix.of_apply, neg_sub]
+    congr 1 <;> simp [and_comm]⟩
+
+private lemma soLie_eq_sum_soGen (A : soLie 8) :
+    A = ((1 : ℂ) / 2) • ∑ a : Fin 8, ∑ b : Fin 8, A.val a b • soGen a b := by
+  have hA : A.valᵀ = -A.val := by
+    have h := A.property
+    simp only [mem_skewAdjointMatricesLieSubalgebra, mem_skewAdjointMatricesSubmodule,
+      Matrix.IsSkewAdjoint, Matrix.IsAdjointPair, Matrix.mul_one, Matrix.one_mul] at h
+    exact h
+  have hA_skew : ∀ i j : Fin 8, A.val j i = -A.val i j := fun i j => by
+    have := congr_fun (congr_fun hA i) j
+    simpa [Matrix.transpose_apply, Matrix.neg_apply] using this
+  apply Subtype.ext
+  ext i j
+  simp only [SetLike.val_smul, AddSubmonoidClass.coe_finset_sum, Matrix.smul_apply,
+    Matrix.sum_apply, smul_eq_mul, soGen, Matrix.of_apply]
+  have h1 :
+      (∑ a : Fin 8, ∑ b : Fin 8,
+        A.val a b * ((if i = a ∧ j = b then (1 : ℂ) else 0) -
+          (if i = b ∧ j = a then (1 : ℂ) else 0))) =
+      A.val i j - A.val j i := by
+    simp only [mul_sub, Finset.sum_sub_distrib]
+    congr 1
+    · rw [Finset.sum_eq_single i]
+      · rw [Finset.sum_eq_single j]
+        · simp
+        · intro b _ hbj; simp [Ne.symm hbj]
+        · intro h; exact (h (Finset.mem_univ _)).elim
+      · intro a _ hai
+        refine Finset.sum_eq_zero fun b _ => ?_; simp [Ne.symm hai]
+      · intro h; exact (h (Finset.mem_univ _)).elim
+    · rw [Finset.sum_eq_single j]
+      · rw [Finset.sum_eq_single i]
+        · simp
+        · intro b _ hbi; simp [Ne.symm hbi]
+        · intro h; exact (h (Finset.mem_univ _)).elim
+      · intro a _ haj
+        refine Finset.sum_eq_zero fun b _ => ?_; simp [Ne.symm haj]
+      · intro h; exact (h (Finset.mem_univ _)).elim
+  rw [h1, hA_skew i j]
+  ring
+
+private lemma soGen_eq_neg_bracket {a b : Fin 8} (ha : a ≠ 0) (hb : b ≠ 0) :
+    soGen a b = -⁅soGen 0 a, soGen 0 b⁆ := by
+  apply Subtype.ext
+  ext i j
+  change (soGen a b).val i j =
+    -(((soGen 0 a).val * (soGen 0 b).val - (soGen 0 b).val * (soGen 0 a).val) i j)
+  simp only [Matrix.sub_apply, Matrix.mul_apply, soGen, Matrix.of_apply]
+  have hmul : ∀ p q : Fin 8, p ≠ 0 → q ≠ 0 →
+      (∑ k : Fin 8,
+        ((if i = 0 ∧ k = p then (1 : ℂ) else 0) - (if i = p ∧ k = 0 then 1 else 0)) *
+        ((if k = 0 ∧ j = q then (1 : ℂ) else 0) - (if k = q ∧ j = 0 then 1 else 0))) =
+      (if i = p ∧ j = q then -(1 : ℂ) else 0) - (if i = 0 ∧ j = 0 ∧ p = q then 1 else 0) := by
+    intro p q hp hq
+    have hsplit : ∀ k : Fin 8,
+        ((if i = 0 ∧ k = p then (1 : ℂ) else 0) - (if i = p ∧ k = 0 then 1 else 0)) *
+        ((if k = 0 ∧ j = q then (1 : ℂ) else 0) - (if k = q ∧ j = 0 then 1 else 0)) =
+        (if k = 0 then (if i = p ∧ j = q then -(1 : ℂ) else 0) else 0) +
+        (if k = p then (if i = 0 ∧ j = 0 ∧ p = q then -(1 : ℂ) else 0) else 0) := by
+      intro k
+      by_cases hk0 : k = 0
+      · subst hk0; simp [Ne.symm hp, Ne.symm hq]; split_ifs <;> norm_num
+      · by_cases hkp : k = p
+        · subst hkp; simp [hk0]; by_cases hpq : p = q <;> simp [hpq] <;> split_ifs <;> norm_num
+        · simp [hk0, hkp]
+    simp_rw [hsplit, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+    split_ifs <;> norm_num
+  rw [hmul a b ha hb, hmul b a hb ha]
+  by_cases hab : a = b <;> by_cases hia : i = a <;> by_cases hjb : j = b <;>
+    by_cases hib : i = b <;> by_cases hja : j = a <;>
+    by_cases hi0 : i = 0 <;> by_cases hj0 : j = 0 <;>
+    simp_all <;> norm_num
+
+private lemma d4TrialityMat_soGen (a b : Fin 8) :
+    d4TrialityMat (soGen a b).val =
+      ((1 : ℂ) / 4) • ((octLeft a)ᵀ * octLeft b - (octLeft b)ᵀ * octLeft a) := by
+  unfold d4TrialityMat
+  congr 1
+  have hsum :
+      (∑ p : Fin 8, ∑ q : Fin 8, (soGen a b).val p q • ((octLeft p)ᵀ * octLeft q)) =
+      (∑ p : Fin 8, ∑ q : Fin 8, (if p = a ∧ q = b then (1 : ℂ) else 0) • ((octLeft p)ᵀ * octLeft q)) -
+      (∑ p : Fin 8, ∑ q : Fin 8, (if p = b ∧ q = a then (1 : ℂ) else 0) • ((octLeft p)ᵀ * octLeft q)) := by
+    simp only [← Finset.sum_sub_distrib, ← sub_smul]
+    rfl
+  rw [hsum]
+  have hpick : ∀ u v : Fin 8,
+      (∑ p : Fin 8, ∑ q : Fin 8, (if p = u ∧ q = v then (1 : ℂ) else 0) • ((octLeft p)ᵀ * octLeft q)) =
+      (octLeft u)ᵀ * octLeft v := by
+    intro u v
+    rw [Finset.sum_eq_single u]
+    · rw [Finset.sum_eq_single v]
+      · simp
+      · intro q _ hqv; simp [hqv]
+      · intro h; exact (h (Finset.mem_univ _)).elim
+    · intro p _ hpu
+      refine Finset.sum_eq_zero fun q _ => by simp [hpu]
+    · intro h; exact (h (Finset.mem_univ _)).elim
+  rw [hpick a b, hpick b a]
+
+private lemma d4TrialityMat_soGen_zero (i : Fin 8) (hi : i ≠ 0) :
+    d4TrialityMat (soGen 0 i).val = ((1 : ℂ) / 2) • octLeft i := by
+  rw [d4TrialityMat_soGen]
+  have h0 : octLeft 0 = 1 := by
+    ext p q
+    fin_cases p <;> fin_cases q <;> simp [octLeft, octMul, stdBasis, Matrix.one_apply]
+  have hu := octLeft_cliff_upper 0 i
+  simp only [hi.symm, ite_false, zero_smul, h0, Matrix.transpose_one, Matrix.one_mul,
+    Matrix.mul_one] at hu
+  have htr : (octLeft i)ᵀ = -octLeft i := eq_neg_of_add_eq_zero_right hu
+  rw [h0, Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one, htr, sub_neg_eq_add,
+    ← two_smul ℂ, smul_smul]
+  norm_num
+
+private lemma d4TrialityMat_octLeft (i : Fin 8) (hi : i ≠ 0) :
+    d4TrialityMat (octLeft i) = octRight i := by
+  fin_cases i
+  · exact (hi rfl).elim
+  all_goals
+    ext p q
+    fin_cases p <;> fin_cases q <;>
+      simp [d4TrialityMat, octLeft, octRight, octMul, stdBasis, Matrix.mul_apply,
+        Matrix.sum_apply, Fin.sum_univ_eight] <;> norm_num
+
+private lemma octLeft_add_octRight_eq (i : Fin 8) (hi : i ≠ 0) :
+    octLeft i + octRight i = (-2 : ℂ) • (soGen 0 i).val := by
+  fin_cases i
+  · exact (hi rfl).elim
+  all_goals
+    ext p q
+    fin_cases p <;> fin_cases q <;>
+      simp [octLeft, octRight, octMul, stdBasis, soGen] <;> norm_num
+
+private lemma d4TrialityMat_octRight (i : Fin 8) (hi : i ≠ 0) :
+    d4TrialityMat (octRight i) = (2 : ℂ) • (soGen 0 i).val := by
+  have hlin : ∀ M N : Matrix (Fin 8) (Fin 8) ℂ,
+      d4TrialityMat (M + N) = d4TrialityMat M + d4TrialityMat N := by
+    intro M N; unfold d4TrialityMat
+    simp only [Matrix.add_apply, add_smul, Finset.sum_add_distrib, smul_add]
+  have hsmul : ∀ (c : ℂ) (M : Matrix (Fin 8) (Fin 8) ℂ),
+      d4TrialityMat (c • M) = c • d4TrialityMat M := by
+    intro c M; unfold d4TrialityMat
+    rw [smul_comm]; congr 1
+    simp only [Matrix.smul_apply, smul_eq_mul, Finset.smul_sum, smul_smul]
+  have hsum := congr_arg d4TrialityMat (octLeft_add_octRight_eq i hi)
+  rw [hlin, hsmul, d4TrialityMat_octLeft i hi, d4TrialityMat_soGen_zero i hi, smul_smul] at hsum
+  have hneg : (-2 : ℂ) * ((1 : ℂ) / 2) = -1 := by norm_num
+  rw [hneg, neg_one_smul] at hsum
+  -- `octRight i + d4TrialityMat (octRight i) = -octLeft i`, so `d4TrialityMat (octRight i) = -(octLeft i + octRight i)`
+  have h1 : d4TrialityMat (octRight i) = -(octLeft i + octRight i) := by
+    have := eq_sub_of_add_eq' hsum
+    rw [this]; abel
+  rw [h1, octLeft_add_octRight_eq i hi, ← neg_smul]
+  norm_num
+
+private lemma d4TrialityHom_cube_soGen_zero (i : Fin 8) :
+    d4TrialityHom (d4TrialityHom (d4TrialityHom (soGen 0 i))) = soGen 0 i := by
+  by_cases hi : i = 0
+  · subst hi
+    have h0 : soGen 0 0 = 0 := by
+      apply Subtype.ext; ext p q; simp [soGen]
+    rw [h0, map_zero, map_zero, map_zero]
+  · apply Subtype.ext
+    change d4TrialityMat (d4TrialityMat (d4TrialityMat (soGen 0 i).val)) = (soGen 0 i).val
+    have hsmul : ∀ (c : ℂ) (M : Matrix (Fin 8) (Fin 8) ℂ),
+        d4TrialityMat (c • M) = c • d4TrialityMat M := by
+      intro c M; unfold d4TrialityMat
+      rw [smul_comm]; congr 1
+      simp only [Matrix.smul_apply, smul_eq_mul, Finset.smul_sum, smul_smul]
+    rw [d4TrialityMat_soGen_zero i hi, hsmul, d4TrialityMat_octLeft i hi, hsmul,
+      d4TrialityMat_octRight i hi, smul_smul]
+    norm_num
+
+private lemma d4TrialityHom_cube_soGen (a b : Fin 8) :
+    d4TrialityHom (d4TrialityHom (d4TrialityHom (soGen a b))) = soGen a b := by
+  by_cases ha : a = 0
+  · subst ha; exact d4TrialityHom_cube_soGen_zero b
+  · by_cases hb : b = 0
+    · subst hb
+      have hswap : soGen a 0 = -soGen 0 a := by
+        apply Subtype.ext; ext p q; simp [soGen]
+      rw [hswap, map_neg, map_neg, map_neg, d4TrialityHom_cube_soGen_zero a]
+    · rw [soGen_eq_neg_bracket ha hb, map_neg, map_neg, map_neg,
+        d4TrialityHom.map_lie, d4TrialityHom.map_lie, d4TrialityHom.map_lie,
+        d4TrialityHom_cube_soGen_zero a, d4TrialityHom_cube_soGen_zero b]
+
+private lemma d4TrialityHom_cube (A : soLie 8) :
+    d4TrialityHom (d4TrialityHom (d4TrialityHom A)) = A := by
+  conv_lhs => rw [soLie_eq_sum_soGen A]
+  simp only [map_smul, map_sum, d4TrialityHom_cube_soGen]
+  exact (soLie_eq_sum_soGen A).symm
+
+/-- The genuine order-3 outer `D_4` triality Lie-algebra automorphism `τ : 𝔰𝔬(8, ℂ) ≃ₗ⁅ℂ⁆ 𝔰𝔬(8, ℂ)`. -/
+def d4Triality : soLie 8 ≃ₗ⁅ℂ⁆ soLie 8 :=
+  { d4TrialityHom with
+    invFun := fun A => d4TrialityHom (d4TrialityHom A)
+    left_inv := d4TrialityHom_cube
+    right_inv := fun A => d4TrialityHom_cube A }
+
+/-- Standard 4D Cartan subalgebra basis `H_r = J_{2r, 2r+1} ∈ 𝔰𝔬(8, ℂ)` (`r : Fin 4`). -/
+def cartanH (r : Fin 4) : soLie 8 :=
+  soGen ⟨2 * r.val, by omega⟩ ⟨2 * r.val + 1, by omega⟩
+
+/-- Exact `4 × 4` orthogonal order-3 Cartan triality matrix `M_τ`. -/
+def cartanTrialityMat : Matrix (Fin 4) (Fin 4) ℂ :=
+  ((1 : ℂ) / 2) • Matrix.of ![![-1, 1, 1, -1], ![-1, 1, -1, 1], ![-1, -1, 1, 1], ![1, 1, 1, 1]]
+
+/-- Vector weight lattice `8_v = {±e_0, ±e_1, ±e_2, ±e_3}` in `𝔥* ≅ ℂ^4`. -/
+def isWeight8v (w : Fin 4 → ℂ) : Prop :=
+  ∃ (k : Fin 4) (s : Bool), w = (if s then (1 : ℂ) else -1) • stdBasis 4 k
+
+/-- Positive half-spinor weight lattice `8_s = {(±1/2)^4 : even minus count}` in `𝔥* ≅ ℂ^4`. -/
+def isWeight8s (w : Fin 4 → ℂ) : Prop :=
+  (∀ k : Fin 4, w k = (1 : ℂ) / 2 ∨ w k = -((1 : ℂ) / 2)) ∧
+    (∏ k : Fin 4, (2 : ℂ) * w k) = 1
+
+/-- Negative half-spinor weight lattice `8_c = {(±1/2)^4 : odd minus count}` in `𝔥* ≅ ℂ^4`. -/
+def isWeight8c (w : Fin 4 → ℂ) : Prop :=
+  (∀ k : Fin 4, w k = (1 : ℂ) / 2 ∨ w k = -((1 : ℂ) / 2)) ∧
+    (∏ k : Fin 4, (2 : ℂ) * w k) = -1
+
+private lemma d4Triality_cartanH (r : Fin 4) :
+    d4Triality (cartanH r) = ∑ s : Fin 4, cartanTrialityMat s r • cartanH s := by
+  fin_cases r <;>
+    (apply Subtype.ext; ext i j
+     change (d4TrialityMat (soGen _ _).val) i j = _
+     rw [d4TrialityMat_soGen]
+     fin_cases i <;> fin_cases j <;>
+       simp [cartanH, cartanTrialityMat, soGen, octLeft, octMul, stdBasis,
+         Matrix.mul_apply, Matrix.sum_apply, Fin.sum_univ_four, Fin.sum_univ_eight] <;>
+       norm_num)
+
+private lemma cartanTrialityMat_props :
+    cartanTrialityMat ^ 3 = 1 ∧
+    cartanTrialityMat ≠ 1 ∧
+    cartanTrialityMatᵀ * cartanTrialityMat = 1 := by
+  have hsq : cartanTrialityMat * cartanTrialityMat = cartanTrialityMatᵀ := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [cartanTrialityMat, Matrix.mul_apply, Fin.sum_univ_four] <;> norm_num
+  have horth : cartanTrialityMatᵀ * cartanTrialityMat = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [cartanTrialityMat, Matrix.mul_apply, Fin.sum_univ_four, Matrix.one_apply] <;> norm_num
+  have hcube : cartanTrialityMat ^ 3 = 1 := by
+    rw [pow_succ, pow_two, ← Matrix.mul_assoc, hsq, horth]
+  have hne : cartanTrialityMat ≠ 1 := by
+    intro h
+    have h00 := congr_fun (congr_fun h 0) 0
+    simp [cartanTrialityMat] at h00
+    norm_num at h00
+  exact ⟨hcube, hne, horth⟩
+
+private lemma cartanTrialityMat_maps_8v_to_8c (w : Fin 4 → ℂ) (hw : isWeight8v w) :
+    isWeight8c (cartanTrialityMat.mulVec w) := by
+  obtain ⟨k, s, rfl⟩ := hw
+  fin_cases k <;> cases s <;>
+    (refine ⟨fun j => ?_, ?_⟩
+     · fin_cases j <;>
+         simp [cartanTrialityMat, Matrix.mulVec, dotProduct, stdBasis, Fin.sum_univ_four] <;>
+         norm_num
+     · simp [cartanTrialityMat, Matrix.mulVec, dotProduct, stdBasis, Fin.prod_univ_four,
+         Fin.sum_univ_four]
+       norm_num)
+
+private lemma cartanTrialityMat_maps_8c_to_8s (w : Fin 4 → ℂ) (hw : isWeight8c w) :
+    isWeight8s (cartanTrialityMat.mulVec w) := by
+  rcases hw with ⟨hcoord, hprod⟩
+  have h0 := hcoord 0; have h1 := hcoord 1; have h2 := hcoord 2; have h3 := hcoord 3
+  rw [Fin.prod_univ_four] at hprod
+  rcases h0 with h0 | h0 <;> rcases h1 with h1 | h1 <;>
+    rcases h2 with h2 | h2 <;> rcases h3 with h3 | h3
+  all_goals
+    rw [h0, h1, h2, h3] at hprod
+    first
+    | (norm_num at hprod)
+    | (refine ⟨fun j => ?_, ?_⟩
+       · fin_cases j <;>
+           simp [cartanTrialityMat, Matrix.mulVec, dotProduct, Fin.sum_univ_four, h0, h1, h2, h3] <;>
+           norm_num
+       · simp [cartanTrialityMat, Matrix.mulVec, dotProduct, Fin.prod_univ_four,
+           Fin.sum_univ_four, h0, h1, h2, h3]
+         norm_num)
+
+private lemma cartanTrialityMat_maps_8s_to_8v (w : Fin 4 → ℂ) (hw : isWeight8s w) :
+    isWeight8v (cartanTrialityMat.mulVec w) := by
+  rcases hw with ⟨hcoord, hprod⟩
+  have h0 := hcoord 0; have h1 := hcoord 1; have h2 := hcoord 2; have h3 := hcoord 3
+  rw [Fin.prod_univ_four] at hprod
+  rcases h0 with h0 | h0 <;> rcases h1 with h1 | h1 <;>
+    rcases h2 with h2 | h2 <;> rcases h3 with h3 | h3
+  all_goals
+    rw [h0, h1, h2, h3] at hprod
+    first
+    | (norm_num at hprod)
+    | (first
+       | refine ⟨0, true, ?_⟩
+       | refine ⟨0, false, ?_⟩
+       | refine ⟨1, true, ?_⟩
+       | refine ⟨1, false, ?_⟩
+       | refine ⟨2, true, ?_⟩
+       | refine ⟨2, false, ?_⟩
+       | refine ⟨3, true, ?_⟩
+       | refine ⟨3, false, ?_⟩
+       ext j; fin_cases j <;>
+         simp [cartanTrialityMat, Matrix.mulVec, dotProduct, stdBasis, Fin.sum_univ_four,
+           h0, h1, h2, h3] <;> norm_num)
+
+private lemma d4Triality_is_outer :
+    d4Triality ≠ LieEquiv.refl ∧
+    ∀ P : Matrix (Fin 8) (Fin 8) ℂ, IsUnit P →
+      ∃ A : soLie 8, (d4Triality A).val ≠ P * A.val * P⁻¹ := by
+  have htr_lhs : Matrix.trace (((soGen 0 1).val) ^ 4) = 2 := by
+    have hsq : ((soGen 0 1).val) * ((soGen 0 1).val) =
+        Matrix.diagonal (fun i : Fin 8 => if i = 0 ∨ i = 1 then (-1 : ℂ) else 0) := by
+      ext i j
+      fin_cases i <;> fin_cases j <;>
+        simp [soGen, Matrix.mul_apply, Matrix.diagonal_apply, Fin.sum_univ_eight] <;> norm_num
+    have h4 : ((soGen 0 1).val) ^ 4 =
+        Matrix.diagonal (fun i : Fin 8 => if i = 0 ∨ i = 1 then (1 : ℂ) else 0) := by
+      have hp : ((soGen 0 1).val) ^ 4 =
+          (((soGen 0 1).val) * ((soGen 0 1).val)) * (((soGen 0 1).val) * ((soGen 0 1).val)) := by
+        rw [pow_succ, pow_succ, pow_succ, pow_one]; simp only [Matrix.mul_assoc]
+      rw [hp, hsq, Matrix.diagonal_mul_diagonal]
+      ext i j; simp only [Matrix.diagonal_apply]; split_ifs <;> norm_num
+    rw [h4]
+    simp [Matrix.trace, Matrix.diag, Fin.sum_univ_eight]
+    norm_num
+  have htr_rhs : Matrix.trace (((d4Triality (soGen 0 1)).val) ^ 4) = (1 : ℂ) / 2 := by
+    have hval : (d4Triality (soGen 0 1)).val = ((1 : ℂ) / 2) • octLeft 1 :=
+      d4TrialityMat_soGen_zero 1 (by decide)
+    have hL1_sq : octLeft 1 * octLeft 1 = -(1 : Matrix (Fin 8) (Fin 8) ℂ) := by
+      have h0 : octLeft 0 = 1 := by
+        ext p q; fin_cases p <;> fin_cases q <;> simp [octLeft, octMul, stdBasis, Matrix.one_apply]
+      have hu := octLeft_cliff_upper 0 1
+      simp only [show (0 : Fin 8) ≠ 1 by decide, ite_false, zero_smul, h0, Matrix.transpose_one,
+        Matrix.one_mul, Matrix.mul_one] at hu
+      have htr : (octLeft 1)ᵀ = -octLeft 1 := eq_neg_of_add_eq_zero_right hu
+      have horth := (octLeft_orth 1).1
+      rw [htr, neg_mul] at horth
+      exact neg_eq_iff_eq_neg.mp horth
+    have h4 : ((d4Triality (soGen 0 1)).val) ^ 4 =
+        ((1 : ℂ) / 16) • (1 : Matrix (Fin 8) (Fin 8) ℂ) := by
+      rw [hval]
+      have hp : (((1 : ℂ) / 2) • octLeft 1) ^ 4 =
+          ((((1 : ℂ) / 2) • octLeft 1) * (((1 : ℂ) / 2) • octLeft 1)) *
+          ((((1 : ℂ) / 2) • octLeft 1) * (((1 : ℂ) / 2) • octLeft 1)) := by
+        rw [pow_succ, pow_succ, pow_succ, pow_one]; simp only [Matrix.mul_assoc]
+      rw [hp, smul_mul_smul_comm, hL1_sq, smul_mul_smul_comm, neg_mul_neg, Matrix.mul_one]
+      congr 1; norm_num
+    rw [h4, Matrix.trace_smul]
+    simp [Matrix.trace, Matrix.diag]
+    norm_num
+  have houter : ∀ P : Matrix (Fin 8) (Fin 8) ℂ, IsUnit P →
+      ∃ A : soLie 8, (d4Triality A).val ≠ P * A.val * P⁻¹ := by
+    intro P hP
+    refine ⟨soGen 0 1, ?_⟩
+    intro hEq
+    have hinv : P⁻¹ * P = 1 := Matrix.nonsing_inv_mul P ((Matrix.isUnit_iff_isUnit_det P).mp hP)
+    have hPinv : P * P⁻¹ = 1 := Matrix.mul_nonsing_inv P ((Matrix.isUnit_iff_isUnit_det P).mp hP)
+    have hpow : (P * (soGen 0 1).val * P⁻¹) ^ 4 = P * ((soGen 0 1).val ^ 4) * P⁻¹ := by
+      have hp : ∀ M : Matrix (Fin 8) (Fin 8) ℂ, M ^ 4 = M * M * M * M := fun M => by
+        rw [pow_succ, pow_succ, pow_succ, pow_one]
+      rw [hp, hp]
+      calc
+        P * (soGen 0 1).val * P⁻¹ * (P * (soGen 0 1).val * P⁻¹) *
+          (P * (soGen 0 1).val * P⁻¹) * (P * (soGen 0 1).val * P⁻¹)
+            = P * (soGen 0 1).val * (P⁻¹ * P) * (soGen 0 1).val * (P⁻¹ * P) *
+              (soGen 0 1).val * (P⁻¹ * P) * (soGen 0 1).val * P⁻¹ := by
+              simp only [Matrix.mul_assoc]
+        _ = P * ((soGen 0 1).val * (soGen 0 1).val * (soGen 0 1).val * (soGen 0 1).val) * P⁻¹ := by
+              rw [hinv]; simp only [Matrix.mul_one, Matrix.mul_assoc]
+    have htr_eq : Matrix.trace (((d4Triality (soGen 0 1)).val) ^ 4) =
+        Matrix.trace (((soGen 0 1).val) ^ 4) := by
+      rw [hEq, hpow, Matrix.trace_mul_cycle, ← Matrix.mul_assoc, hinv, Matrix.one_mul]
+    rw [htr_rhs, htr_lhs] at htr_eq
+    norm_num at htr_eq
+  have hne : d4Triality ≠ LieEquiv.refl := by
+    intro h
+    obtain ⟨A, hA⟩ := houter 1 isUnit_one
+    apply hA
+    have hA' := congr_arg (fun f : soLie 8 ≃ₗ⁅ℂ⁆ soLie 8 => (f A).val) h
+    simpa using hA'
+  exact ⟨hne, houter⟩
+
+/-- **Theorem 4 (`D_4` Order-3 Outer Triality Automorphism on `𝔰𝔬(8)` and Cyclic Weight-Lattice Permutation)**:
+    On the genuine Mathlib Lie algebra `𝔰𝔬(8, ℂ) = skewAdjointMatricesLieSubalgebra 1`:
+    1. `d4Triality : soLie 8 ≃ₗ⁅ℂ⁆ soLie 8` is a Lie-algebra automorphism of exact order `3`
+       (`∀ A, τ (τ (τ A)) = A`, `τ ≠ id`) induced by restricting the octonionic Clifford
+       representation `Cl(8, ℂ) →ₐ M_{16}(ℂ)` composed with `spinLieEmbedding 8`.
+    2. `d4Triality` is strictly an **outer** automorphism: no invertible matrix `P ∈ GL(8, ℂ)`
+       conjugates `A ↦ P A P⁻¹` into `d4Triality A` (witnessed unconditionally by the quartic
+       Casimir discrepancy `Tr((τ J_{01})^4) = 1/2 ≠ 2 = Tr(J_{01}^4)`).
+    3. `d4Triality` preserves the 4D Cartan subalgebra `𝔥 = span {H_0, H_1, H_2, H_3}`, acting
+       by the exact orthogonal order-3 matrix `cartanTrialityMat` (`M_τ^3 = I_4`, `M_τ ≠ I_4`,
+       `M_τᵀ M_τ = I_4`), and cyclically permutes the three disjoint 8-element `D_4` weight
+       lattices `8_v → 8_c → 8_s → 8_v` bijectively. -/
+theorem thm_d4_triality_outer_automorphism_order3_on_so8 :
+    (∀ A : soLie 8, d4Triality (d4Triality (d4Triality A)) = A) ∧
+    (d4Triality ≠ LieEquiv.refl) ∧
+    (∀ P : Matrix (Fin 8) (Fin 8) ℂ, IsUnit P →
+      ∃ A : soLie 8, (d4Triality A).val ≠ P * A.val * P⁻¹) ∧
+    (∀ r : Fin 4, d4Triality (cartanH r) = ∑ s : Fin 4, cartanTrialityMat s r • cartanH s) ∧
+    (cartanTrialityMat ^ 3 = 1 ∧ cartanTrialityMat ≠ 1 ∧
+      cartanTrialityMatᵀ * cartanTrialityMat = 1) ∧
+    (∀ w : Fin 4 → ℂ,
+      (isWeight8v w ↔ isWeight8c (cartanTrialityMat.mulVec w)) ∧
+      (isWeight8c w ↔ isWeight8s (cartanTrialityMat.mulVec w)) ∧
+      (isWeight8s w ↔ isWeight8v (cartanTrialityMat.mulVec w))) := by
+  have hM := cartanTrialityMat_props
+  have hmul3 : ∀ w : Fin 4 → ℂ,
+      cartanTrialityMat.mulVec (cartanTrialityMat.mulVec (cartanTrialityMat.mulVec w)) = w := by
+    intro w
+    rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+    have hp : cartanTrialityMat * (cartanTrialityMat * cartanTrialityMat) = cartanTrialityMat ^ 3 := by
+      rw [pow_succ, pow_two, Matrix.mul_assoc]
+    rw [hp, hM.1, Matrix.one_mulVec]
+  refine ⟨d4TrialityHom_cube, d4Triality_is_outer.1, d4Triality_is_outer.2, d4Triality_cartanH,
+    hM, ?_⟩
+  intro w
+  refine ⟨⟨cartanTrialityMat_maps_8v_to_8c w, fun hc => ?_⟩,
+    ⟨cartanTrialityMat_maps_8c_to_8s w, fun hs => ?_⟩,
+    ⟨cartanTrialityMat_maps_8s_to_8v w, fun hv => ?_⟩⟩
+  · have := cartanTrialityMat_maps_8s_to_8v _ (cartanTrialityMat_maps_8c_to_8s _ hc)
+    rwa [hmul3 w] at this
+  · have := cartanTrialityMat_maps_8v_to_8c _ (cartanTrialityMat_maps_8s_to_8v _ hs)
+    rwa [hmul3 w] at this
+  · have := cartanTrialityMat_maps_8c_to_8s _ (cartanTrialityMat_maps_8v_to_8c _ hv)
+    rwa [hmul3 w] at this
 
 end CliffordSpin10TrialityAndModularHomology
 end Work
