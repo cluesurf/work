@@ -309,7 +309,8 @@ private lemma so4Exp_mem_so4 {B : Matrix (Fin 4) (Fin 4) ℝ} (hB : B ∈ so4Lie
 private lemma so4Exp_sub_one_eq_tsum (X : Matrix (Fin 4) (Fin 4) ℝ) :
     so4Exp X - 1 = ∑' n : ℕ, (((n + 1)! : ℝ)⁻¹) • X ^ (n + 1) := by
   rw [so4Exp_eq_tsum]
-  have hs := NormedSpace.expSeries_summable' (𝕂 := ℝ) X
+  have hs : Summable fun n : ℕ => (n !⁻¹ : ℝ) • X ^ n :=
+    NormedSpace.expSeries_summable' (𝕂 := ℝ) X
   rw [hs.tsum_eq_zero_add]
   simp
 
@@ -448,7 +449,9 @@ private lemma norm_so4Exp_mul_le (X Y : Matrix (Fin 4) (Fin 4) ℝ) :
   have hns : Summable fun n : ℕ => ‖((n !⁻¹ : ℝ) • X ^ n) * Y‖ :=
     Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hbound hmaj
   have hrew : so4Exp X * Y = ∑' n : ℕ, ((n !⁻¹ : ℝ) • X ^ n) * Y := by
-    rw [so4Exp_eq_tsum, (NormedSpace.expSeries_summable' (𝕂 := ℝ) X).tsum_mul_right Y]
+    have hs : Summable fun n : ℕ => (n !⁻¹ : ℝ) • X ^ n :=
+      NormedSpace.expSeries_summable' (𝕂 := ℝ) X
+    rw [so4Exp_eq_tsum, hs.tsum_mul_right Y]
   calc
     ‖so4Exp X * Y‖ = ‖∑' n : ℕ, ((n !⁻¹ : ℝ) • X ^ n) * Y‖ := by rw [hrew]
     _ ≤ ∑' n : ℕ, ‖((n !⁻¹ : ℝ) • X ^ n) * Y‖ := norm_tsum_le_tsum_norm hns
@@ -898,17 +901,14 @@ private lemma orderedBchCommSum_zipWith_diff_bound (ε : ℝ) :
   | [], _ :: _, hlen => by simp at hlen
   | _ :: _, [], hlen => by simp at hlen
 
-private lemma exp_rodrigues_of_cube_eq_neg {J : Matrix (Fin 4) (Fin 4) ℝ} (hJ3 : J ^ 3 = -J)
-    (θ : ℝ) :
-    so4Exp (θ • J) = 1 + Real.sin θ • J + (1 - Real.cos θ) • J ^ 2 := by
-  let F : ℝ → Matrix (Fin 4) (Fin 4) ℝ :=
-    fun t => 1 + Real.sin t • J + (1 - Real.cos t) • J ^ 2
-  let G : ℝ → Matrix (Fin 4) (Fin 4) ℝ :=
-    fun t => so4Exp ((-t) • J) * F t
+private lemma exp_rodrigues_gen {𝓐 : Type*} [NormedRing 𝓐] [NormedAlgebra ℝ 𝓐] [CompleteSpace 𝓐]
+    {J : 𝓐} (hJ3 : J ^ 3 = -J) (θ : ℝ) :
+    NormedSpace.exp (θ • J) = 1 + Real.sin θ • J + (1 - Real.cos θ) • J ^ 2 := by
+  let F : ℝ → 𝓐 := fun t => 1 + Real.sin t • J + (1 - Real.cos t) • J ^ 2
+  let G : ℝ → 𝓐 := fun t => NormedSpace.exp ((-t) • J) * F t
   have hF_deriv : ∀ t : ℝ, HasDerivAt F (F t * J) t := by
     intro t
-    have h1 : HasDerivAt (fun _ : ℝ => (1 : Matrix (Fin 4) (Fin 4) ℝ)) 0 t :=
-      hasDerivAt_const t (1 : Matrix (Fin 4) (Fin 4) ℝ)
+    have h1 : HasDerivAt (fun _ : ℝ => (1 : 𝓐)) 0 t := hasDerivAt_const t (1 : 𝓐)
     have h2 : HasDerivAt (fun s : ℝ => Real.sin s • J) (Real.cos t • J) t :=
       (Real.hasDerivAt_sin t).smul_const J
     have h3 : HasDerivAt (fun s : ℝ => (1 - Real.cos s) • J ^ 2) (Real.sin t • J ^ 2) t := by
@@ -916,28 +916,23 @@ private lemma exp_rodrigues_of_cube_eq_neg {J : Matrix (Fin 4) (Fin 4) ℝ} (hJ3
         simpa using (hasDerivAt_const t (1 : ℝ)).fun_sub (Real.hasDerivAt_cos t)
       exact hsub.smul_const (J ^ 2)
     have hsum := (h1.fun_add h2).fun_add h3
-    have hEq : (0 : Matrix (Fin 4) (Fin 4) ℝ) + Real.cos t • J + Real.sin t • J ^ 2 = F t * J := by
+    have hEq : (0 : 𝓐) + Real.cos t • J + Real.sin t • J ^ 2 = F t * J := by
       dsimp only [F]
       rw [add_mul, add_mul, one_mul, smul_mul_assoc, smul_mul_assoc]
       have hJ2 : J * J = J ^ 2 := (sq J).symm
       have hJ23 : J ^ 2 * J = -J := by
         rw [← pow_succ, hJ3]
-      rw [hJ2, hJ23, smul_neg, zero_add]
-      ext i j
-      simp only [Matrix.add_apply, Matrix.neg_apply, Matrix.smul_apply, smul_eq_mul]
-      ring
+      rw [hJ2, hJ23, smul_neg, zero_add, sub_smul, one_smul, neg_sub]
+      abel
     rwa [hEq] at hsum
-  have hE_deriv : ∀ t : ℝ, HasDerivAt (fun s : ℝ => so4Exp ((-s) • J))
-      (-(so4Exp ((-t) • J) * J)) t := by
+  have hE_deriv : ∀ t : ℝ, HasDerivAt (fun s : ℝ => NormedSpace.exp ((-s) • J))
+      (-(NormedSpace.exp ((-t) • J) * J)) t := by
     intro t
     have hlin : HasDerivAt (fun s : ℝ => -s) (-1 : ℝ) t := (hasDerivAt_id' t).neg
     have hexp : HasDerivAt (fun u : ℝ => NormedSpace.exp (u • J))
         (NormedSpace.exp ((-t) • J) * J) (-t) := hasDerivAt_exp_smul_const J (-t)
     have hcomp := hexp.scomp t hlin
-    have hfun : ((fun u : ℝ => NormedSpace.exp (u • J)) ∘ fun s : ℝ => -s) =
-        (fun s : ℝ => so4Exp ((-s) • J)) := rfl
-    rw [hfun] at hcomp
-    simpa [so4Exp, neg_one_smul] using hcomp
+    simpa [Function.comp_def, neg_one_smul] using hcomp
   have hJ_comm_F : ∀ t : ℝ, J * F t = F t * J := by
     intro t
     dsimp only [F]
@@ -949,7 +944,8 @@ private lemma exp_rodrigues_of_cube_eq_neg {J : Matrix (Fin 4) (Fin 4) ℝ} (hJ3
   have hG_deriv : ∀ t : ℝ, HasDerivAt G 0 t := by
     intro t
     have hprod := (hE_deriv t).mul (hF_deriv t)
-    have hzero : (-(so4Exp ((-t) • J) * J)) * F t + so4Exp ((-t) • J) * (F t * J) = 0 := by
+    have hzero : (-(NormedSpace.exp ((-t) • J) * J)) * F t +
+        NormedSpace.exp ((-t) • J) * (F t * J) = 0 := by
       rw [neg_mul, mul_assoc, hJ_comm_F t, ← mul_assoc, mul_assoc, neg_add_cancel]
     rwa [hzero] at hprod
   have hG_const : ‖G θ - G 0‖ ≤ 0 * ‖θ - 0‖ :=
@@ -962,17 +958,22 @@ private lemma exp_rodrigues_of_cube_eq_neg {J : Matrix (Fin 4) (Fin 4) ℝ} (hJ3
     exact sub_eq_zero.mp (norm_eq_zero.mp hnorm0)
   have hG0 : G 0 = 1 := by
     dsimp only [G, F]
-    simp [so4Exp, NormedSpace.exp_zero]
-  have hmul : so4Exp (θ • J) * G θ = so4Exp (θ • J) := by
+    simp [NormedSpace.exp_zero]
+  have hmul : NormedSpace.exp (θ • J) * G θ = NormedSpace.exp (θ • J) := by
     rw [hG_eq, hG0, mul_one]
   dsimp only [G] at hmul
-  rw [← mul_assoc, ← so4Exp_add_commute ((Commute.refl J).smul_left θ |>.smul_right (-θ))] at hmul
+  let _ : NormedAlgebra ℚ 𝓐 := .restrictScalars ℚ ℝ 𝓐
+  rw [← mul_assoc,
+    ← NormedSpace.exp_add_of_commute ((Commute.refl J).smul_left θ |>.smul_right (-θ))] at hmul
   have hzero_smul : θ • J + (-θ) • J = 0 := by
     rw [← add_smul, add_neg_cancel, zero_smul]
-  rw [hzero_smul] at hmul
-  have hexp0 : so4Exp 0 = 1 := NormedSpace.exp_zero
-  rw [hexp0, one_mul] at hmul
+  rw [hzero_smul, NormedSpace.exp_zero, one_mul] at hmul
   exact hmul.symm
+
+private lemma exp_rodrigues_of_cube_eq_neg {J : Matrix (Fin 4) (Fin 4) ℝ} (hJ3 : J ^ 3 = -J)
+    (θ : ℝ) :
+    so4Exp (θ • J) = 1 + Real.sin θ • J + (1 - Real.cos θ) • J ^ 2 :=
+  exp_rodrigues_gen hJ3 θ
 
 private lemma witness_triangle_loop_closure :
     witnessB1 ∈ so4Lie ∧ witnessB2 ∈ so4Lie ∧ witnessB3 ∈ so4Lie ∧
@@ -1983,106 +1984,108 @@ private lemma hyp_equilat_local_deficit_bound {K h : ℝ} (hK : 0 < K) (hh : 0 <
     linarith
   exact ⟨hcos_eq, hexcess_area, hmain⟩
 
-private lemma regge_flat_star_local_deficit_bound {K h : ℝ} (hK : 0 < K) (hh : 0 < h)
-    (hx : h * Real.sqrt K ≤ 1) :
-    |reggeVertexDeficit K h - K * dualArea2D h| ≤ 2 * K ^ 2 * h ^ 4 := by
-  set x := h * Real.sqrt K
-  have hx_pos : 0 < x := mul_pos hh (Real.sqrt_pos.mpr hK)
-  have hx2_le1 : x ^ 2 ≤ 1 := by nlinarith
-  have hx4_le2 : x ^ 4 ≤ x ^ 2 := by
-    have hmul := mul_le_mul_of_nonneg_right hx2_le1 (sq_nonneg x)
-    linarith
-  have hpi : (3 : ℝ) < Real.pi := Real.pi_gt_three
-  have hx_lt_pi : x < Real.pi := by linarith
-  have hcos_x_lt1 : Real.cos x < 1 := by
-    have h0 := (cos_taylor_bounds_all x).2.1
-    have hx2_pos : 0 < x ^ 2 := sq_pos_of_pos hx_pos
-    linarith
-  have hcos_x_pos : 0 < Real.cos x :=
-    Real.cos_pos_of_mem_Ioo ⟨by linarith, by linarith⟩
-  set cval := (1 + (Real.cos x) ^ 2) / 2
-  have hcval_gt : Real.cos x < cval := by
-    dsimp only [cval]
-    have hsq : 0 < (1 - Real.cos x) ^ 2 := sq_pos_of_pos (by linarith)
-    linarith
-  have hcval_lt1 : cval < 1 := by
-    dsimp only [cval]
-    have hsq : (Real.cos x) ^ 2 < 1 := by nlinarith
-    linarith
-  have hcval_lo : -1 ≤ cval := by linarith
-  set y := Real.arccos cval
-  have hcos_y : Real.cos y = cval := Real.cos_arccos hcval_lo (le_of_lt hcval_lt1)
-  have hy_nonneg : 0 ≤ y := Real.arccos_nonneg cval
-  have hy_le_x : y ≤ x := by
-    have hx_arc : Real.arccos (Real.cos x) = x := Real.arccos_cos (le_of_lt hx_pos) (le_of_lt hx_lt_pi)
-    rw [← hx_arc]
-    exact Real.arccos_le_arccos (le_of_lt hcval_gt)
+private lemma chord_sq_diff_bounds {x y : ℝ} (hy_nn : 0 ≤ y) (hy_le_x : y ≤ x)
+    (hcos_y : Real.cos y = (1 + (Real.cos x) ^ 2) / 2) :
+    0 ≤ x ^ 2 - y ^ 2 ∧
+    x ^ 2 - y ^ 2 ≤ x ^ 4 / 3 ∧
+    |(x ^ 2 / 2 - y ^ 2 / 2) - x ^ 4 / 8| ≤ x ^ 6 / 16 := by
   have h1m_cosy : 1 - Real.cos y = (1 - Real.cos (2 * x)) / 4 := by
     rw [hcos_y, Real.cos_two_mul]
-    dsimp only [cval]
     ring
   obtain ⟨h2y, h4y, h6y⟩ := cos_taylor_bounds_all y
   obtain ⟨_, h4_2x, h6_2x⟩ := cos_taylor_bounds_all (2 * x)
   have hsin_lo : x ^ 2 / 2 - x ^ 4 / 6 ≤ 1 - Real.cos y := by
     rw [h1m_cosy]
-    linarith
+    linarith only [h4_2x]
   have hsin_hi : 1 - Real.cos y ≤ x ^ 2 / 2 - x ^ 4 / 6 + x ^ 6 / 45 := by
     rw [h1m_cosy]
-    linarith
-  have hy2_le_x2 : y ^ 2 ≤ x ^ 2 := pow_le_pow_left₀ hy_nonneg hy_le_x 2
-  have hxy_diff_nonneg : 0 ≤ x ^ 2 - y ^ 2 := by linarith
-  have hxy_diff_le : x ^ 2 - y ^ 2 ≤ x ^ 4 / 3 := by linarith
-  have hxy4_diff : 0 ≤ x ^ 4 - y ^ 4 ∧ x ^ 4 - y ^ 4 ≤ (2 / 3 : ℝ) * x ^ 6 := by
+    linarith only [h6_2x]
+  have hy2_le_x2 : y ^ 2 ≤ x ^ 2 := pow_le_pow_left₀ hy_nn hy_le_x 2
+  have hdiff_nn : 0 ≤ x ^ 2 - y ^ 2 := by linarith only [hy2_le_x2]
+  have hdiff_le : x ^ 2 - y ^ 2 ≤ x ^ 4 / 3 := by linarith only [h2y, hsin_lo]
+  have hxy4_lo : 0 ≤ x ^ 4 - y ^ 4 := by
     have hfac : x ^ 4 - y ^ 4 = (x ^ 2 - y ^ 2) * (x ^ 2 + y ^ 2) := by ring
-    refine ⟨?_, ?_⟩
-    · rw [hfac]
-      exact mul_nonneg hxy_diff_nonneg (by positivity)
-    · rw [hfac]
-      have hsum : x ^ 2 + y ^ 2 ≤ 2 * x ^ 2 := by linarith
-      have hmul := mul_le_mul hxy_diff_le hsum (by positivity) (by positivity)
-      linarith
-  have hy6_le : y ^ 6 ≤ x ^ 6 := pow_le_pow_left₀ hy_nonneg hy_le_x 6
-  have hdiff_core : |(x ^ 2 / 2 - y ^ 2 / 2) - x ^ 4 / 8| ≤ x ^ 6 / 16 := by
+    rw [hfac]
+    exact mul_nonneg hdiff_nn (by positivity)
+  have hxy4_hi : x ^ 4 - y ^ 4 ≤ (2 / 3 : ℝ) * x ^ 6 := by
+    have hfac : x ^ 4 - y ^ 4 = (x ^ 2 - y ^ 2) * (x ^ 2 + y ^ 2) := by ring
+    rw [hfac]
+    have hsum : x ^ 2 + y ^ 2 ≤ 2 * x ^ 2 := by linarith only [hy2_le_x2]
+    have hmul := mul_le_mul hdiff_le hsum (by positivity) (by positivity)
+    have heq : (x ^ 4 / 3) * (2 * x ^ 2) = (2 / 3 : ℝ) * x ^ 6 := by ring
+    linarith only [hmul, heq]
+  have hy6_le : y ^ 6 ≤ x ^ 6 := pow_le_pow_left₀ hy_nn hy_le_x 6
+  have hcore : |(x ^ 2 / 2 - y ^ 2 / 2) - x ^ 4 / 8| ≤ x ^ 6 / 16 := by
     have hrew : (x ^ 2 / 2 - y ^ 2 / 2) - x ^ 4 / 8 =
         ((x ^ 2 / 2 - x ^ 4 / 6) - (1 - Real.cos y)) +
         ((1 - Real.cos y) - (y ^ 2 / 2 - y ^ 4 / 24)) +
         (x ^ 4 - y ^ 4) / 24 := by ring
     rw [hrew, abs_le]
-    constructor <;> linarith [hsin_lo, hsin_hi, h4y, h6y, hy6_le, hxy4_diff.1, hxy4_diff.2]
-  have hchord_ratio : (sphChordLength K h) ^ 2 / (2 * h ^ 2) = y ^ 2 / (2 * x ^ 2) := by
-    unfold sphChordLength
-    have hsK : Real.sqrt K ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hK)
-    have hh0 : h ≠ 0 := ne_of_gt hh
-    dsimp only [y, cval, x]
-    field_simp [hsK, hh0]
-  set u := (x ^ 2 - y ^ 2) / (2 * x ^ 2)
-  have harg_eq : 1 - (sphChordLength K h) ^ 2 / (2 * h ^ 2) = 1 / 2 + u := by
-    rw [hchord_ratio]
+    have hx6_nn : 0 ≤ x ^ 6 := by positivity
+    constructor
+    · linarith only [hsin_hi, h4y, hxy4_lo, hx6_nn]
+    · linarith only [hsin_lo, h6y, hy6_le, hxy4_hi, hx6_nn]
+  exact ⟨hdiff_nn, hdiff_le, hcore⟩
+
+private lemma regge_flat_star_unit_bound {x : ℝ} (hx_pos : 0 < x) (hx1 : x ≤ 1) :
+    |(Real.pi / 3 -
+        Real.arccos (1 - (Real.arccos ((1 + (Real.cos x) ^ 2) / 2)) ^ 2 / (2 * x ^ 2))) -
+      (Real.sqrt 3 / 12) * x ^ 2| ≤ (1 / 3 : ℝ) * x ^ 4 := by
+  have hx2_le1 : x ^ 2 ≤ 1 := by nlinarith
+  have hx4_le2 : x ^ 4 ≤ x ^ 2 := by
+    have hmul := mul_le_mul_of_nonneg_right hx2_le1 (sq_nonneg x)
+    linarith only [hmul]
+  have hpi : (3 : ℝ) < Real.pi := Real.pi_gt_three
+  have hcos_x_lt1 : Real.cos x < 1 := by
+    have h0 := (cos_taylor_bounds_all x).2.1
+    have hx2_pos : 0 < x ^ 2 := sq_pos_of_pos hx_pos
+    linarith only [h0, hx4_le2, hx2_pos]
+  have hcos_x_pos : 0 < Real.cos x :=
+    Real.cos_pos_of_mem_Ioo ⟨by linarith only [hpi, hx_pos], by linarith only [hpi, hx1]⟩
+  let cval : ℝ := (1 + (Real.cos x) ^ 2) / 2
+  have hcval_gt : Real.cos x < cval := by
+    dsimp only [cval]
+    have hsq : 0 < (1 - Real.cos x) ^ 2 := sq_pos_of_pos (by linarith only [hcos_x_lt1])
+    linarith only [hsq]
+  have hcval_lt1 : cval < 1 := by
+    dsimp only [cval]
+    have hsq : (Real.cos x) ^ 2 < 1 := by nlinarith only [hcos_x_pos, hcos_x_lt1]
+    linarith only [hsq]
+  let y : ℝ := Real.arccos cval
+  have hcos_y : Real.cos y = cval :=
+    Real.cos_arccos (by linarith only [hcos_x_pos, hcval_gt]) (le_of_lt hcval_lt1)
+  have hy_nn : 0 ≤ y := Real.arccos_nonneg cval
+  have hy_le_x : y ≤ x := by
+    have hx_arc : Real.arccos (Real.cos x) = x :=
+      Real.arccos_cos (le_of_lt hx_pos) (by linarith only [hpi, hx1])
+    rw [← hx_arc]
+    exact Real.arccos_le_arccos (le_of_lt hcval_gt)
+  obtain ⟨hdiff_nn, hdiff_le, hcore⟩ := chord_sq_diff_bounds hy_nn hy_le_x hcos_y
+  let u : ℝ := (x ^ 2 - y ^ 2) / (2 * x ^ 2)
+  have harg_eq : 1 - y ^ 2 / (2 * x ^ 2) = 1 / 2 + u := by
     dsimp only [u]
     have hx0 : x ≠ 0 := ne_of_gt hx_pos
     field_simp [hx0]
     ring
-  have hu_nonneg : 0 ≤ u := div_nonneg hxy_diff_nonneg (by positivity)
-  have hu_lo : -(1 / 2 : ℝ) ≤ u := by linarith
+  have hu_nn : 0 ≤ u := div_nonneg hdiff_nn (by positivity)
+  have hu_lo : -(1 / 2 : ℝ) ≤ u := by linarith only [hu_nn]
   have hu_le : u ≤ x ^ 2 / 6 := by
     dsimp only [u]
-    rw [div_le_div_iff₀ (by positivity) (by norm_num : (0 : ℝ) < 6)]
-    have hmul := mul_le_mul_of_nonneg_left hxy_diff_le (by norm_num : (0 : ℝ) ≤ 6)
-    have hmul2 := mul_le_mul_of_nonneg_right hxy_diff_le (sq_nonneg x)
-    have hx4_eq : x ^ 4 = x ^ 2 * x ^ 2 := by ring
-    linarith
-  have hu_hi : u ≤ 1 / 4 := by linarith
+    rw [div_le_div_iff₀ (by positivity : 0 < 2 * x ^ 2) (by norm_num : (0 : ℝ) < 6)]
+    have hx4_eq : x ^ 2 * (2 * x ^ 2) = 2 * x ^ 4 := by ring
+    linarith only [hdiff_le, hx4_eq]
+  have hu_hi : u ≤ 1 / 4 := by linarith only [hu_le, hx2_le1]
   have hu_quad : |u - x ^ 2 / 8| ≤ x ^ 4 / 16 := by
     have hrew : u - x ^ 2 / 8 = ((x ^ 2 / 2 - y ^ 2 / 2) - x ^ 4 / 8) / x ^ 2 := by
       dsimp only [u]
       have hx0 : x ≠ 0 := ne_of_gt hx_pos
       field_simp [hx0]
     rw [hrew, abs_div, abs_of_pos (sq_pos_of_pos hx_pos)]
-    have hdiv := div_le_div_of_nonneg_right hdiff_core (sq_nonneg x)
+    have hdiv := div_le_div_of_nonneg_right hcore (sq_nonneg x)
     have hsimp : x ^ 6 / 16 / x ^ 2 = x ^ 4 / 16 := by
       have hx0 : x ≠ 0 := ne_of_gt hx_pos
       field_simp [hx0]
-    linarith
+    linarith only [hdiv, hsimp]
   have harc := arccos_half_taylor_bound hu_lo hu_hi
   have hs3_pos : (0 : ℝ) < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
   have hs3_ge : (1 : ℝ) ≤ Real.sqrt 3 := by
@@ -2090,50 +2093,72 @@ private lemma regge_flat_star_local_deficit_bound {K h : ℝ} (hK : 0 < K) (hh :
     exact Real.sqrt_le_sqrt (by norm_num)
   have h2s3_le : 2 / Real.sqrt 3 ≤ 2 := by
     rw [div_le_iff₀ hs3_pos]
-    linarith
-  have hangle : |(Real.pi / 3 - reggeFlatStarAngle K h) - (Real.sqrt 3 / 12) * x ^ 2| ≤
-      (1 / 3 : ℝ) * x ^ 4 := by
-    have hdecomp :
-        (Real.pi / 3 - reggeFlatStarAngle K h) - (Real.sqrt 3 / 12) * x ^ 2 =
-          -((Real.arccos (1 / 2 + u) - Real.pi / 3) + (2 / Real.sqrt 3) * u) +
-            (2 / Real.sqrt 3) * (u - x ^ 2 / 8) := by
-      have hs3_sq : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-      have hcoeff : (2 / Real.sqrt 3) * (x ^ 2 / 8) = (Real.sqrt 3 / 12) * x ^ 2 := by
-        field_simp [ne_of_gt hs3_pos]
-        nlinarith [hs3_sq]
-      unfold reggeFlatStarAngle
-      rw [harg_eq]
-      linarith
-    rw [hdecomp]
-    have htri := abs_add_le
-      (-((Real.arccos (1 / 2 + u) - Real.pi / 3) + (2 / Real.sqrt 3) * u))
-      ((2 / Real.sqrt 3) * (u - x ^ 2 / 8))
-    rw [abs_neg, abs_mul, abs_of_pos (by positivity : 0 < 2 / Real.sqrt 3)] at htri
-    have hu2 : u ^ 2 ≤ x ^ 4 / 36 := by
-      have h1 : u ^ 2 ≤ (x ^ 2 / 6) ^ 2 := pow_le_pow_left₀ hu_nonneg hu_le 2
-      have hsq : (x ^ 2 / 6) ^ 2 = x ^ 4 / 36 := by ring
-      linarith only [h1, hsq]
-    have hterm2 : (2 / Real.sqrt 3) * |u - x ^ 2 / 8| ≤ 2 * (x ^ 4 / 16) :=
-      mul_le_mul h2s3_le hu_quad (abs_nonneg _) (by norm_num)
-    have hx4_nn : 0 ≤ x ^ 4 := by positivity
-    linarith only [htri, harc, hu2, hterm2, hx4_nn]
-  have hx2 : x ^ 2 = K * h ^ 2 := by
-    dsimp only [x]
+    linarith only [hs3_ge]
+  have hcoeff : (2 / Real.sqrt 3) * (x ^ 2 / 8) = (Real.sqrt 3 / 12) * x ^ 2 := by
+    have hs3_sq : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+    field_simp [ne_of_gt hs3_pos]
+    nlinarith only [hs3_sq]
+  have hdecomp :
+      (Real.pi / 3 - Real.arccos (1 - y ^ 2 / (2 * x ^ 2))) - (Real.sqrt 3 / 12) * x ^ 2 =
+        -((Real.arccos (1 / 2 + u) - Real.pi / 3) + (2 / Real.sqrt 3) * u) +
+          (2 / Real.sqrt 3) * (u - x ^ 2 / 8) := by
+    rw [harg_eq]
+    linarith only [hcoeff]
+  change |(Real.pi / 3 - Real.arccos (1 - y ^ 2 / (2 * x ^ 2))) - (Real.sqrt 3 / 12) * x ^ 2| ≤
+    (1 / 3 : ℝ) * x ^ 4
+  rw [hdecomp]
+  have htri := abs_add_le
+    (-((Real.arccos (1 / 2 + u) - Real.pi / 3) + (2 / Real.sqrt 3) * u))
+    ((2 / Real.sqrt 3) * (u - x ^ 2 / 8))
+  rw [abs_neg, abs_mul, abs_of_pos (by positivity : 0 < 2 / Real.sqrt 3)] at htri
+  have hu2 : u ^ 2 ≤ x ^ 4 / 36 := by
+    have h1 : u ^ 2 ≤ (x ^ 2 / 6) ^ 2 := pow_le_pow_left₀ hu_nn hu_le 2
+    have hsq : (x ^ 2 / 6) ^ 2 = x ^ 4 / 36 := by ring
+    linarith only [h1, hsq]
+  have hterm2 : (2 / Real.sqrt 3) * |u - x ^ 2 / 8| ≤ 2 * (x ^ 4 / 16) :=
+    mul_le_mul h2s3_le hu_quad (abs_nonneg _) (by norm_num)
+  have hx4_nn : 0 ≤ x ^ 4 := by positivity
+  linarith only [htri, harc, hu2, hterm2, hx4_nn]
+
+private lemma regge_flat_star_local_deficit_bound {K h : ℝ} (hK : 0 < K) (hh : 0 < h)
+    (hx : h * Real.sqrt K ≤ 1) :
+    |reggeVertexDeficit K h - K * dualArea2D h| ≤ 2 * K ^ 2 * h ^ 4 := by
+  have hx_pos : 0 < h * Real.sqrt K := mul_pos hh (Real.sqrt_pos.mpr hK)
+  have hunit := regge_flat_star_unit_bound hx_pos hx
+  have hchord_ratio :
+      (sphChordLength K h) ^ 2 / (2 * h ^ 2) =
+        (Real.arccos ((1 + (Real.cos (h * Real.sqrt K)) ^ 2) / 2)) ^ 2 /
+          (2 * (h * Real.sqrt K) ^ 2) := by
+    unfold sphChordLength
+    have hsK : Real.sqrt K ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hK)
+    have hh0 : h ≠ 0 := ne_of_gt hh
+    field_simp [hsK, hh0]
+  have hx2 : (h * Real.sqrt K) ^ 2 = K * h ^ 2 := by
     rw [mul_pow, Real.sq_sqrt (le_of_lt hK)]
     ring
-  have hx4 : x ^ 4 = K ^ 2 * h ^ 4 := by
+  have hx4 : (h * Real.sqrt K) ^ 4 = K ^ 2 * h ^ 4 := by
     calc
-      x ^ 4 = (x ^ 2) ^ 2 := by ring
+      (h * Real.sqrt K) ^ 4 = ((h * Real.sqrt K) ^ 2) ^ 2 := by ring
       _ = (K * h ^ 2) ^ 2 := by rw [hx2]
       _ = K ^ 2 * h ^ 4 := by ring
+  have hregge : reggeFlatStarAngle K h =
+      Real.arccos
+        (1 - (Real.arccos ((1 + (Real.cos (h * Real.sqrt K)) ^ 2) / 2)) ^ 2 /
+          (2 * (h * Real.sqrt K) ^ 2)) := by
+    unfold reggeFlatStarAngle
+    rw [hchord_ratio]
   have heq : reggeVertexDeficit K h - K * dualArea2D h =
-      6 * ((Real.pi / 3 - reggeFlatStarAngle K h) - (Real.sqrt 3 / 12) * x ^ 2) := by
+      6 * ((Real.pi / 3 - reggeFlatStarAngle K h) -
+        (Real.sqrt 3 / 12) * (h * Real.sqrt K) ^ 2) := by
     unfold reggeVertexDeficit dualArea2D
     rw [hx2]
     ring
-  have h2x4 : 2 * K ^ 2 * h ^ 4 = 2 * x ^ 4 := by rw [hx4]; ring
-  rw [heq, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 6), h2x4]
-  linarith
+  rw [heq, hregge, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 6)]
+  have h2x4 : 2 * K ^ 2 * h ^ 4 = 6 * ((1 / 3 : ℝ) * (h * Real.sqrt K) ^ 4) := by
+    rw [hx4]
+    ring
+  rw [h2x4]
+  linarith only [hunit]
 
 private lemma tendsto_zero_of_eventually_le_const_mul_sq {f : ℝ → ℝ} {L C δ : ℝ}
     (hC : 0 ≤ C) (hδ : 0 < δ)
