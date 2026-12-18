@@ -1718,11 +1718,11 @@ private lemma nachtergaele_sims_integral_bound
 
 /-- Truncated edge-chain distance from interaction `e` to target region `Y`, capped at `m`. -/
 private noncomputable def distWeight {V E : Type*} (supp : E → Finset V) (Y : Finset V)
-    (m : ℕ) (e : E) : ℕ :=
-  open Classical in
-  if h : ∃ k ≤ m, ∃ e₂ : E, ¬ Disjoint (supp e₂) Y ∧ EdgeChain supp k e e₂
-  then Nat.find h
-  else m
+    (m : ℕ) (e : E) : ℕ := by
+  classical
+  exact if h : ∃ k ≤ m, ∃ e₂ : E, ¬ Disjoint (supp e₂) Y ∧ EdgeChain supp k e e₂
+    then Nat.find h
+    else m
 
 private lemma distWeight_le {V E : Type*} (supp : E → Finset V) (Y : Finset V)
     (m : ℕ) (e : E) : distWeight supp Y m e ≤ m := by
