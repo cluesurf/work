@@ -33,9 +33,9 @@ rule representation over `Matrix n n ℂ` for every finite dimension; (2)
 formula and the first-principles Euclidean `n`-simplex Schläfli identity (`∀ n ≥ 2`, including
 `n = 2, 3, 4`) derived by differentiating smooth vertex embeddings; (4)
 `thm_regge_action_first_and_second_variation_bianchi`, exact first-variation cancellation of
-dihedral derivatives directly from Theorem 3 (including the 24-cell 96-simplex triangulation),
-exact `C^2` Hessian and curvature-area symmetry, and the linearized discrete Bianchi identity
-vanishing identically on flat gauge-diffeomorphism vertex shifts.
+dihedral derivatives directly from Theorem 3 (instantiating the 24-cell 96-simplex dimension tuple
+`(V = 25, H = 312, S = 96)`), exact `C^2` Hessian and curvature-area symmetry, and the linearized
+discrete Bianchi identity vanishing identically on flat gauge-diffeomorphism vertex shifts.
 
 Does not prove: Infinite-dimensional von Neumann algebra Busch-Gleason extensions, non-Euclidean
 (spherical or hyperbolic) Schläfli volume-variation formulas, or continuum convergence of discrete
@@ -2445,8 +2445,8 @@ private lemma regge_c2_hessian_and_bianchi
 
 /-- Theorem 4 (Simplicial 4D Regge First Variation, `C^2` Second-Variation Hessian Symmetry, and
 Linearized Discrete Bianchi Identity):
-1. On any finite 4D simplicial complex `K : SimplicialComplex4D V H S` (and specialized explicitly
-   to the 24-cell 96-simplex triangulation `V = 25, H = 312, S = 96`), Theorem 3 directly
+1. On any finite 4D simplicial complex `K : SimplicialComplex4D V H S` (and instantiated explicitly
+   at the 24-cell 96-simplex combinatorial dimension tuple `V = 25, H = 312, S = 96`), Theorem 3 directly
    eliminates all dihedral-angle derivatives `∑_h A_h ε'_h = 0`, yielding
    `d/dt S_R(t₀) = ∑_h A'_h ε_h(t₀)` with zero assumed Schläfli hypothesis.
 2. On any real normed configuration space `E` (including vertex space `Fin V → Fin 4 → ℝ` and

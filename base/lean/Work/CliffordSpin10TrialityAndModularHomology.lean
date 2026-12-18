@@ -32,43 +32,21 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Intrinsic Clifford Algebra `Cl(2m)`, `Spin(10)` Cubic Anomaly Cancellation, `D_4` Triality, and `ZMod 3` Homological qLDPC Bounds
+# Intrinsic `Cl(2m)`, `Spin(10)` Cubic Anomaly Cancellation, `ZMod 3` Homological qLDPC Bounds, and `D_4` Triality
 
-Scope: Four constructive pure-mathematics theorems built on Mathlib's `CliffordAlgebra`,
+Scope: Four constructive pure-mathematics theorems over Mathlib's `CliffordAlgebra`,
 `skewAdjointMatricesLieSubalgebra`, `ChainComplex`/`HomologicalComplex`, and `Module.Dual`:
+1. `thm_clifford_even_chirality_and_spin10_lie_embedding`: chirality `ω = i^m e_0⋯e_{2m-1}` in `Cl(2m, ℂ)`
+   (`ω^2 = 1`, odd anticommutation, even/`spinGroup` commutation) and `𝔰𝔬(2m)` Lie embedding (`Spin(10)`, `Spin(8)`).
+2. `thm_spin10_intrinsic_cubic_anomaly_cancellation`: `2^m × 2^m` Brauer-Weyl `spinRep m`, charge conjugation
+   intertwiner `C_m ρ(x) = ρ(reverse x)ᵀ C_m`, `16_+` complexity (`reverse ω = -ω`), and `Tr_{S_+}(ρ(X)^3) = 0` for all `m ≥ 4`, `X ∈ 𝔰𝔬(2m)`.
+3. `thm_zmod3_chain_complex_homology_and_coboundary_distance_bound`: Euler-Poincaré identity, dual cochain
+   transposition `dim H^k(C*) = dim H_k(C)`, and qLDPC distance lower bounds over `ZMod 3`.
+4. `thm_d4_triality_outer_automorphism_order3_on_so8`: order-3 outer automorphism `d4Triality` of `𝔰𝔬(8, ℂ)`
+   via octonions, quartic Casimir outerness, and cyclic `8_v → 8_c → 8_s → 8_v` permutation.
 
-1. `thm_clifford_even_chirality_and_spin10_lie_embedding`:
-   For every even dimension `2 * m` (specializing cleanly to `Spin(10)` at `m = 5` and `Spin(8)`
-   at `m = 4`), constructs the standard non-degenerate complex quadratic form `Q(x) = ∑ x_i^2`,
-   its Mathlib `CliffordAlgebra Q`, the chirality element `ω = i^m e_0 ⋯ e_{2m-1}`, and proves
-   `ω^2 = 1`, anticommutation with every vector `ι Q v`, commutation with the entire even
-   subalgebra `CliffordAlgebra.even Q` (hence all of `spinGroup Q` and all bivectors), the exact
-   `𝔰𝔬(2m)` bivector bracket `[B_{ab}, B_{cd}] = δ_{bc} B_{ad} - δ_{ac} B_{bd} - δ_{bd} B_{ac} + δ_{ad} B_{bc}`,
-   and the faithful Lie-algebra embedding `spinLieEmbedding : 𝔰𝔬(2m) →ₗ⁅ℂ⁆ Cl(2m)` realizing
-   the infinitesimal vector representation `[φ(A), ι Q v] = ι Q (A.mulVec v)`.
-2. `thm_spin10_intrinsic_cubic_anomaly_cancellation`:
-   Constructs the exact `2^m × 2^m` Brauer-Weyl spinor representation `spinRep m` of `Cl(2m, ℂ)`
-   and its charge-conjugation intertwining matrix `C_m` satisfying `C_m ρ(x) C_m⁻¹ = ρ(reverse x)ᵀ`,
-   proves intrinsically that for `2m = 4k + 2` (in particular `Spin(10)` at `k = 2`) `reverse`
-   flips `ω ↦ -ω` and maps the 16-dimensional positive chirality projector `P_+` to `P_- ≠ P_+`
-   (`16_+` is complex), and proves unconditionally that for EVERY `m ≥ 4` (including `Spin(10)`)
-   and EVERY `X ∈ 𝔰𝔬(2m, ℂ)`, `Tr_{S_+}(ρ(X)^3) = 0`.
-3. `thm_zmod3_chain_complex_homology_and_coboundary_distance_bound`:
-   For bounded finite-dimensional `ZMod 3` chain complexes `C : ChainComplex (ModuleCat (ZMod 3)) ℕ`,
-   proves the Euler-Poincaré identity `C.homologyEulerChar = C.eulerChar`, exact dual cochain
-   transposition `dim H^k(C*) = dim H_k(C)`, the `ZMod 3` unique-neighbor expansion inequality,
-   the `2/3` local-minimality packing bound, and unconditional qLDPC distance lower bounds on
-   every nontrivial homology class `[z] ∈ H_2(C; ZMod 3) \ {0}`.
-4. `thm_d4_triality_outer_automorphism_order3_on_so8`:
-   Constructs the genuine order-3 outer Lie-algebra automorphism `d4Triality : 𝔰𝔬(8) ≃ₗ⁅ℂ⁆ 𝔰𝔬(8)`
-   via Cayley-Dickson octonions and the Clifford embedding of Theorem 1, proving `τ^3 = id`,
-   `τ ≠ id`, strict outerness (no `GL(8, ℂ)` conjugation realizes `τ`), and exact cyclic
-   permutation of the three 8-element `D_4` weight lattices `8_v → 8_c → 8_s → 8_v`.
-
-Does not prove: Dynamical gauge symmetry breaking, non-perturbative Yang-Mills mass gap,
-explicit families of asymptotically good `ZMod 3` quantum Tanner complexes achieving constant
-expansion parameters, or group-level topological covering maps of `Spin(8)` beyond the
-infinitesimal Lie-algebra and weight-lattice level.
+Does not prove: Dynamical symmetry breaking, Yang-Mills mass gap, explicit asymptotically good
+`ZMod 3` quantum Tanner complex families, or global topological `Spin(8)` covering maps.
 -/
 
 set_option autoImplicit false
@@ -2730,8 +2708,8 @@ private lemma zmod3_minimal_rep_packing {n₃ n₂ : ℕ}
        `∂₂ : (Fin n₂ → ZMod 3) →ₗ[ZMod 3] (Fin n₁ → ZMod 3)` of column weight `≤ dmax`,
        `2 * |N(supp x)| ≤ |∂₂ x| + dmax * |x|` for all `x`.
     4. **Unconditional Homological qLDPC Code Distance Lower Bounds**: For every 3-term `ZMod 3`
-       complex `C_3 --∂₃--> C_2 --∂₂--> C_1` (`∂₂ ∘ₗ ∂₃ = 0`, realized as `cssChainComplex`) and
-       every nontrivial 2-cycle `z ∈ ker ∂₂ \ range ∂₃`:
+       complex `C_3 --∂₃--> C_2 --∂₂--> C_1` (`∂₂ ∘ₗ ∂₃ = 0`, whose chain complex is packaged in
+       `cssChainComplex`) and every nontrivial 2-cycle `z ∈ ker ∂₂ \ range ∂₃`:
        - Exact dual logical cocycle pairing (`∃ c ∈ ker ∂₃ᵀ, ∀ b ∈ range ∂₃, ⟨c, z + b⟩ = ⟨c, z⟩ ≠ 0`),
        - Exact `ZMod 3` `2/3` local-minimality packing (`∃ z₀ ∈ z + range ∂₃` minimal with
          `3 * |supp(z₀) ∩ supp(b)| ≤ 2 * |b|` for all `b ∈ range ∂₃`),
@@ -3078,7 +3056,12 @@ private lemma octCliffRep_spinLieEmbedding (A : soLie 8) :
         A.val a b • ((octLeft a)ᵀ * octLeft b - (octLeft b)ᵀ * octLeft a) =
       d4TrialityMat A.val := by
     unfold d4TrialityMat
-    simp only [smul_sub, Finset.sum_sub_distrib]
+    have hsub :
+        (∑ a : Fin 8, ∑ b : Fin 8,
+          A.val a b • ((octLeft a)ᵀ * octLeft b - (octLeft b)ᵀ * octLeft a)) =
+        (∑ a : Fin 8, ∑ b : Fin 8, A.val a b • ((octLeft a)ᵀ * octLeft b)) -
+        (∑ a : Fin 8, ∑ b : Fin 8, A.val a b • ((octLeft b)ᵀ * octLeft a)) := by
+      simp only [smul_sub, Finset.sum_sub_distrib]
     have hswap :
         (∑ a : Fin 8, ∑ b : Fin 8, A.val a b • ((octLeft b)ᵀ * octLeft a)) =
         -(∑ a : Fin 8, ∑ b : Fin 8, A.val a b • ((octLeft a)ᵀ * octLeft b)) := by
@@ -3087,14 +3070,19 @@ private lemma octCliffRep_spinLieEmbedding (A : soLie 8) :
       rw [← Finset.sum_neg_distrib]
       refine Finset.sum_congr rfl fun a _ => ?_
       rw [hA_skew b a, neg_smul]
-    rw [hswap, sub_neg_eq_add, ← two_smul ℂ, smul_smul]
+    rw [hsub, hswap, sub_neg_eq_add, ← two_smul ℂ, smul_smul]
     norm_num
   have hbot :
       ((1 : ℂ) / 8) • ∑ a : Fin 8, ∑ b : Fin 8,
         A.val a b • (octLeft a * (octLeft b)ᵀ - octLeft b * (octLeft a)ᵀ) =
       d4TrialityLowerMat A.val := by
     unfold d4TrialityLowerMat
-    simp only [smul_sub, Finset.sum_sub_distrib]
+    have hsub :
+        (∑ a : Fin 8, ∑ b : Fin 8,
+          A.val a b • (octLeft a * (octLeft b)ᵀ - octLeft b * (octLeft a)ᵀ)) =
+        (∑ a : Fin 8, ∑ b : Fin 8, A.val a b • (octLeft a * (octLeft b)ᵀ)) -
+        (∑ a : Fin 8, ∑ b : Fin 8, A.val a b • (octLeft b * (octLeft a)ᵀ)) := by
+      simp only [smul_sub, Finset.sum_sub_distrib]
     have hswap :
         (∑ a : Fin 8, ∑ b : Fin 8, A.val a b • (octLeft b * (octLeft a)ᵀ)) =
         -(∑ a : Fin 8, ∑ b : Fin 8, A.val a b • (octLeft a * (octLeft b)ᵀ)) := by
@@ -3103,7 +3091,7 @@ private lemma octCliffRep_spinLieEmbedding (A : soLie 8) :
       rw [← Finset.sum_neg_distrib]
       refine Finset.sum_congr rfl fun a _ => ?_
       rw [hA_skew b a, neg_smul]
-    rw [hswap, sub_neg_eq_add, ← two_smul ℂ, smul_smul]
+    rw [hsub, hswap, sub_neg_eq_add, ← two_smul ℂ, smul_smul]
     norm_num
   change octCliffRep (matToBivector A.val) = _
   unfold matToBivector
@@ -3117,8 +3105,9 @@ private lemma octCliffRep_spinLieEmbedding (A : soLie 8) :
     rw [bivector, map_smul, map_sub, map_mul, map_mul, octCliffRep_cliffGen, octCliffRep_cliffGen]
     congr 1
     unfold octGamma
-    rw [Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply, Matrix.fromBlocks_sub]
-    simp
+    rw [Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply, sub_eq_add_neg,
+      Matrix.fromBlocks_neg, Matrix.fromBlocks_add]
+    simp [sub_eq_add_neg]
   have hsum :
       (∑ a : Fin 8, octCliffRep (∑ b : Fin 8, A.val a b • bivector a b)) =
       ((1 : ℂ) / 4) • Matrix.fromBlocks
@@ -3143,16 +3132,16 @@ private lemma octCliffRep_spinLieEmbedding (A : soLie 8) :
         rw [map_smul, hbiv, smul_comm, Matrix.fromBlocks_smul, smul_zero]
       simp_rw [hterm, ← Finset.smul_sum]
       congr 1
-      ext i j <;> cases i <;> cases j <;> simp [Matrix.sum_apply]
+      ext i j; cases i <;> cases j <;> simp [Matrix.sum_apply]
     simp_rw [hstep, ← Finset.smul_sum]
     congr 1
-    ext i j <;> cases i <;> cases j <;> simp [Matrix.sum_apply]
+    ext i j; cases i <;> cases j <;> simp [Matrix.sum_apply]
   rw [hsum, smul_smul, Matrix.fromBlocks_smul, smul_zero]
   have h8 : (1 : ℂ) / 2 * ((1 : ℂ) / 4) = (1 : ℂ) / 8 := by norm_num
   rw [h8, htop, hbot]
 
 private lemma d4TrialityMat_skew (A : soLie 8) :
-    d4TrialityMat A.val ∈ soLie 8 := by
+    d4TrialityMat A.val ∈ skewAdjointMatricesLieSubalgebra (1 : Matrix (Fin 8) (Fin 8) ℂ) := by
   have hA : A.valᵀ = -A.val := by
     have h := A.property
     simp only [mem_skewAdjointMatricesLieSubalgebra, mem_skewAdjointMatricesSubmodule,
@@ -3170,11 +3159,12 @@ private lemma d4TrialityMat_skew (A : soLie 8) :
   refine Finset.sum_congr rfl fun b _ => ?_
   rw [Matrix.transpose_sum, ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun a _ => ?_
-  rw [Matrix.transpose_smul, Matrix.transpose_mul, Matrix.transpose_transpose, hA_skew b a, neg_smul]
+  rw [Matrix.transpose_smul, Matrix.transpose_mul, Matrix.transpose_transpose, hA_skew b a,
+    neg_smul, neg_neg]
 
 /-- The `D_4` triality Lie-algebra endomorphism `τ : 𝔰𝔬(8, ℂ) →ₗ⁅ℂ⁆ 𝔰𝔬(8, ℂ)`. -/
 def d4TrialityHom : soLie 8 →ₗ⁅ℂ⁆ soLie 8 where
-  toFun A := ⟨d4TrialityMat A.val, d4TrialityMat_skew A⟩
+  toFun A := ⟨d4TrialityMat A.val, by exact d4TrialityMat_skew A⟩
   map_add' A B := by
     apply Subtype.ext
     change d4TrialityMat (A.val + B.val) = d4TrialityMat A.val + d4TrialityMat B.val
@@ -3197,10 +3187,10 @@ def d4TrialityHom : soLie 8 →ₗ⁅ℂ⁆ soLie 8 where
         spinLieEmbedding 8 B * spinLieEmbedding 8 A) at hlie
     rw [map_sub, map_mul, map_mul, octCliffRep_spinLieEmbedding, octCliffRep_spinLieEmbedding,
       octCliffRep_spinLieEmbedding, Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply,
-      Matrix.fromBlocks_sub] at hlie
+      sub_eq_add_neg, Matrix.fromBlocks_neg, Matrix.fromBlocks_add] at hlie
     ext i j
     have hij := congr_fun (congr_fun hlie (Sum.inl i)) (Sum.inl j)
-    simpa [Matrix.fromBlocks] using hij
+    simpa [Matrix.fromBlocks, Ring.lie_def, sub_eq_add_neg] using hij
 
 /-- Standard skew-symmetric generator `J_{ab} = E_{ab} - E_{ba} ∈ 𝔰𝔬(8, ℂ)`. -/
 def soGen (a b : Fin 8) : soLie 8 :=
@@ -3224,7 +3214,7 @@ private lemma soLie_eq_sum_soGen (A : soLie 8) :
     simpa [Matrix.transpose_apply, Matrix.neg_apply] using this
   apply Subtype.ext
   ext i j
-  simp only [SetLike.val_smul, AddSubmonoidClass.coe_finset_sum, Matrix.smul_apply,
+  simp only [SetLike.val_smul, AddSubmonoidClass.coe_finsetSum, Matrix.smul_apply,
     Matrix.sum_apply, smul_eq_mul, soGen, Matrix.of_apply]
   have h1 :
       (∑ a : Fin 8, ∑ b : Fin 8,
@@ -3272,17 +3262,125 @@ private lemma soGen_eq_neg_bracket {a b : Fin 8} (ha : a ≠ 0) (hb : b ≠ 0) :
         (if k = p then (if i = 0 ∧ j = 0 ∧ p = q then -(1 : ℂ) else 0) else 0) := by
       intro k
       by_cases hk0 : k = 0
-      · subst hk0; simp [Ne.symm hp, Ne.symm hq]; split_ifs <;> norm_num
+      · subst hk0
+        simp only [hp.symm, hq.symm, and_false, false_and, ite_false, true_and, and_true,
+          zero_sub, sub_zero, ite_true, add_zero]
+        by_cases hi : i = p <;> by_cases hj : j = q <;> simp [hi, hj]
       · by_cases hkp : k = p
-        · subst hkp; simp [hk0]; by_cases hpq : p = q <;> simp [hpq] <;> split_ifs <;> norm_num
+        · subst hkp
+          simp only [hp, and_false, false_and, ite_false, and_true, sub_zero,
+            zero_sub, zero_add, ite_true]
+          by_cases hi : i = 0 <;> by_cases hj : j = 0 <;> by_cases hkq : k = q <;>
+            simp [hi, hj, hkq]
         · simp [hk0, hkp]
-    simp_rw [hsplit, Finset.sum_add_distrib, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-    split_ifs <;> norm_num
+    simp_rw [hsplit, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    rw [sub_eq_add_neg]
+    congr 1
+    split_ifs <;> ring
   rw [hmul a b ha hb, hmul b a hb ha]
-  by_cases hab : a = b <;> by_cases hia : i = a <;> by_cases hjb : j = b <;>
-    by_cases hib : i = b <;> by_cases hja : j = a <;>
-    by_cases hi0 : i = 0 <;> by_cases hj0 : j = 0 <;>
-    simp_all <;> norm_num
+  have hba : (i = 0 ∧ j = 0 ∧ b = a) ↔ (i = 0 ∧ j = 0 ∧ a = b) := by
+    simp only [eq_comm (a := b) (b := a)]
+  have hneg_ite : ∀ (P : Prop) [Decidable P],
+      (if P then -(1 : ℂ) else 0) = -(if P then (1 : ℂ) else 0) := by
+    intro P _; split_ifs <;> ring
+  simp only [hba]
+  rw [hneg_ite, hneg_ite]
+  ring
+
+private lemma octLeft_zero : octLeft 0 = 1 := by
+  ext p q
+  fin_cases p <;> fin_cases q <;> simp [octLeft, octMul, stdBasis]
+
+private lemma matrix_eq_of_bilin_eq {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℂ}
+    (h : ∀ u v : Fin n → ℂ,
+      (∑ i : Fin n, ∑ j : Fin n, u i * A i j * v j) =
+      (∑ i : Fin n, ∑ j : Fin n, u i * B i j * v j)) : A = B := by
+  have heval : ∀ (M : Matrix (Fin n) (Fin n) ℂ) (i j : Fin n),
+      (∑ p : Fin n, ∑ q : Fin n, stdBasis n i p * M p q * stdBasis n j q) = M i j := by
+    intro M i j
+    rw [Finset.sum_eq_single i]
+    · rw [Finset.sum_eq_single j]
+      · simp [stdBasis]
+      · intro q _ hqj; simp [stdBasis, hqj]
+      · intro h; exact (h (Finset.mem_univ _)).elim
+    · intro p _ hpi
+      refine Finset.sum_eq_zero fun q _ => by simp [stdBasis, Pi.single_apply, hpi]
+    · intro h; exact (h (Finset.mem_univ _)).elim
+  ext i j
+  rw [← heval A i j, ← heval B i j]
+  exact h (stdBasis n i) (stdBasis n j)
+
+private lemma octMul_linear_left (w v : Fin 8 → ℂ) (k : Fin 8) :
+    ∑ a : Fin 8, w a * octMul (stdBasis 8 a) v k = octMul w v k := by
+  fin_cases k <;> simp [octMul, stdBasis, Fin.sum_univ_eight, Pi.single_apply] <;> ring
+
+private lemma octMul_linear_right (x v : Fin 8 → ℂ) (k : Fin 8) :
+    ∑ b : Fin 8, octMul x (stdBasis 8 b) k * v b = octMul x v k := by
+  fin_cases k <;> simp [octMul, stdBasis, Fin.sum_univ_eight, Pi.single_apply] <;> ring
+
+private lemma octLeft_transpose_mul_octLeft_bilin (a b : Fin 8) (u v : Fin 8 → ℂ) :
+    (∑ i : Fin 8, ∑ j : Fin 8, u i * ((octLeft a)ᵀ * octLeft b) i j * v j) =
+      ∑ k : Fin 8, octMul (stdBasis 8 a) u k * octMul (stdBasis 8 b) v k := by
+  have h1 :
+      (∑ i : Fin 8, ∑ j : Fin 8, u i * ((octLeft a)ᵀ * octLeft b) i j * v j) =
+      ∑ i : Fin 8, ∑ j : Fin 8, ∑ k : Fin 8,
+        (octMul (stdBasis 8 a) (stdBasis 8 i) k * u i) *
+        (octMul (stdBasis 8 b) (stdBasis 8 j) k * v j) := by
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, octLeft, Matrix.of_apply,
+      Finset.mul_sum, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun k _ => by ring
+  rw [h1]
+  have h2 :
+      (∑ i : Fin 8, ∑ j : Fin 8, ∑ k : Fin 8,
+        (octMul (stdBasis 8 a) (stdBasis 8 i) k * u i) *
+        (octMul (stdBasis 8 b) (stdBasis 8 j) k * v j)) =
+      ∑ k : Fin 8,
+        (∑ i : Fin 8, octMul (stdBasis 8 a) (stdBasis 8 i) k * u i) *
+        (∑ j : Fin 8, octMul (stdBasis 8 b) (stdBasis 8 j) k * v j) := by
+    trans ∑ i : Fin 8, ∑ k : Fin 8, ∑ j : Fin 8,
+        (octMul (stdBasis 8 a) (stdBasis 8 i) k * u i) *
+        (octMul (stdBasis 8 b) (stdBasis 8 j) k * v j)
+    · exact Finset.sum_congr rfl fun i _ => Finset.sum_comm
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Finset.mul_sum]
+  rw [h2]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [octMul_linear_right, octMul_linear_right]
+
+private lemma d4TrialityMat_bilin (M : Matrix (Fin 8) (Fin 8) ℂ) (u v : Fin 8 → ℂ) :
+    (∑ p : Fin 8, ∑ q : Fin 8, u p * d4TrialityMat M p q * v q) =
+      ((1 : ℂ) / 4) * ∑ a : Fin 8, ∑ b : Fin 8,
+        M a b * (∑ k : Fin 8, octMul (stdBasis 8 a) u k * octMul (stdBasis 8 b) v k) := by
+  have h1 : ∀ a b : Fin 8,
+      (∑ p : Fin 8, ∑ q : Fin 8, u p * (M a b • ((octLeft a)ᵀ * octLeft b)) p q * v q) =
+      M a b * (∑ k : Fin 8, octMul (stdBasis 8 a) u k * octMul (stdBasis 8 b) v k) := by
+    intro a b
+    rw [← octLeft_transpose_mul_octLeft_bilin a b u v, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun p _ => ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun q _ => by
+      simp only [Matrix.smul_apply, smul_eq_mul]; ring
+  simp_rw [← h1]
+  unfold d4TrialityMat
+  have hswap : ∀ f : Fin 8 → Fin 8 → Fin 8 → Fin 8 → ℂ,
+      (∑ p : Fin 8, ∑ q : Fin 8, ∑ a : Fin 8, ∑ b : Fin 8, f p q a b) =
+      ∑ a : Fin 8, ∑ b : Fin 8, ∑ p : Fin 8, ∑ q : Fin 8, f p q a b := by
+    intro f
+    calc
+      (∑ p, ∑ q, ∑ a, ∑ b, f p q a b)
+          = ∑ p, ∑ a, ∑ q, ∑ b, f p q a b := Finset.sum_congr rfl fun p _ => Finset.sum_comm
+      _ = ∑ a, ∑ p, ∑ q, ∑ b, f p q a b := Finset.sum_comm
+      _ = ∑ a, ∑ p, ∑ b, ∑ q, f p q a b :=
+            Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun p _ => Finset.sum_comm
+      _ = ∑ a, ∑ b, ∑ p, ∑ q, f p q a b := Finset.sum_congr rfl fun a _ => Finset.sum_comm
+  simp only [Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul, Finset.mul_sum, Finset.sum_mul]
+  rw [hswap]
+  refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ =>
+    Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => by ring
 
 private lemma d4TrialityMat_soGen (a b : Fin 8) :
     d4TrialityMat (soGen a b).val =
@@ -3313,35 +3411,84 @@ private lemma d4TrialityMat_soGen (a b : Fin 8) :
 private lemma d4TrialityMat_soGen_zero (i : Fin 8) (hi : i ≠ 0) :
     d4TrialityMat (soGen 0 i).val = ((1 : ℂ) / 2) • octLeft i := by
   rw [d4TrialityMat_soGen]
-  have h0 : octLeft 0 = 1 := by
-    ext p q
-    fin_cases p <;> fin_cases q <;> simp [octLeft, octMul, stdBasis, Matrix.one_apply]
   have hu := octLeft_cliff_upper 0 i
-  simp only [hi.symm, ite_false, zero_smul, h0, Matrix.transpose_one, Matrix.one_mul,
+  simp only [hi.symm, ite_false, zero_smul, octLeft_zero, Matrix.transpose_one, Matrix.one_mul,
     Matrix.mul_one] at hu
   have htr : (octLeft i)ᵀ = -octLeft i := eq_neg_of_add_eq_zero_right hu
-  rw [h0, Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one, htr, sub_neg_eq_add,
+  rw [octLeft_zero, Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one, htr, sub_neg_eq_add,
     ← two_smul ℂ, smul_smul]
   norm_num
 
 private lemma d4TrialityMat_octLeft (i : Fin 8) (hi : i ≠ 0) :
     d4TrialityMat (octLeft i) = octRight i := by
+  apply matrix_eq_of_bilin_eq
+  intro u v
+  rw [d4TrialityMat_bilin (octLeft i) u v]
+  have hL :
+      (∑ a : Fin 8, ∑ b : Fin 8,
+        octLeft i a b * (∑ k : Fin 8, octMul (stdBasis 8 a) u k * octMul (stdBasis 8 b) v k)) =
+      ∑ b : Fin 8, ∑ k : Fin 8,
+        octMul (octMul (stdBasis 8 i) (stdBasis 8 b)) u k * octMul (stdBasis 8 b) v k := by
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    have hstep :
+        (∑ a : Fin 8,
+          octLeft i a b * (∑ k : Fin 8, octMul (stdBasis 8 a) u k * octMul (stdBasis 8 b) v k)) =
+        ∑ k : Fin 8,
+          (∑ a : Fin 8, octMul (stdBasis 8 i) (stdBasis 8 b) a * octMul (stdBasis 8 a) u k) *
+          octMul (stdBasis 8 b) v k := by
+      trans ∑ a : Fin 8, ∑ k : Fin 8,
+          (octMul (stdBasis 8 i) (stdBasis 8 b) a * octMul (stdBasis 8 a) u k) *
+          octMul (stdBasis 8 b) v k
+      · refine Finset.sum_congr rfl fun a _ => ?_
+        simp only [octLeft, Matrix.of_apply, Finset.mul_sum, mul_assoc]
+      rw [Finset.sum_comm]
+      exact Finset.sum_congr rfl fun k _ => (Finset.sum_mul _ _ _).symm
+    rw [hstep]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [octMul_linear_left]
+  have hR :
+      (∑ p : Fin 8, ∑ q : Fin 8, u p * octRight i p q * v q) =
+      ∑ p : Fin 8, u p * octMul v (stdBasis 8 i) p := by
+    refine Finset.sum_congr rfl fun p _ => ?_
+    rw [← octMul_linear_left v (stdBasis 8 i) p, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun q _ => by
+      simp only [octRight, Matrix.of_apply]; ring
+  rw [hL, hR]
   fin_cases i
   · exact (hi rfl).elim
   all_goals
-    ext p q
-    fin_cases p <;> fin_cases q <;>
-      simp [d4TrialityMat, octLeft, octRight, octMul, stdBasis, Matrix.mul_apply,
-        Matrix.sum_apply, Fin.sum_univ_eight] <;> norm_num
+    simp [octMul, stdBasis, Fin.sum_univ_eight, Pi.single_apply]
+    ring
+
+private lemma octMul_add_swap (x y : Fin 8 → ℂ) (p : Fin 8) :
+    octMul x y p + octMul y x p =
+      if p = 0 then
+        2 * (2 * x 0 * y 0 - ∑ k : Fin 8, x k * y k)
+      else
+        2 * (x 0 * y p + x p * y 0) := by
+  fin_cases p <;> simp [octMul, Fin.sum_univ_eight] <;> ring
 
 private lemma octLeft_add_octRight_eq (i : Fin 8) (hi : i ≠ 0) :
     octLeft i + octRight i = (-2 : ℂ) • (soGen 0 i).val := by
-  fin_cases i
-  · exact (hi rfl).elim
-  all_goals
-    ext p q
-    fin_cases p <;> fin_cases q <;>
-      simp [octLeft, octRight, octMul, stdBasis, soGen] <;> norm_num
+  ext p q
+  simp only [Matrix.add_apply, octLeft, octRight, Matrix.of_apply, Matrix.smul_apply,
+    smul_eq_mul, soGen]
+  rw [octMul_add_swap]
+  have hx0 : stdBasis 8 i 0 = 0 := by simp [stdBasis, hi.symm]
+  have hdot : (∑ k : Fin 8, stdBasis 8 i k * stdBasis 8 q k) = if q = i then (1 : ℂ) else 0 := by
+    rw [Finset.sum_eq_single i]
+    · by_cases hqi : q = i <;> simp [stdBasis, hqi]
+    · intro k _ hki; simp [stdBasis, Pi.single_apply, hki]
+    · intro h; exact (h (Finset.mem_univ _)).elim
+  by_cases hp0 : p = 0
+  · subst hp0
+    simp only [ite_true, hx0, zero_mul, mul_zero, zero_sub, hdot, true_and, hi.symm, false_and,
+      ite_false, sub_zero]
+    by_cases hqi : q = i <;> simp [hqi]
+  · simp only [hp0, ite_false, hx0, zero_mul, zero_add, false_and, zero_sub, mul_neg]
+    by_cases hpi : p = i <;> by_cases hq0 : q = 0 <;>
+      simp [stdBasis, hpi, hq0]
 
 private lemma d4TrialityMat_octRight (i : Fin 8) (hi : i ≠ 0) :
     d4TrialityMat (octRight i) = (2 : ℂ) • (soGen 0 i).val := by
@@ -3358,7 +3505,6 @@ private lemma d4TrialityMat_octRight (i : Fin 8) (hi : i ≠ 0) :
   rw [hlin, hsmul, d4TrialityMat_octLeft i hi, d4TrialityMat_soGen_zero i hi, smul_smul] at hsum
   have hneg : (-2 : ℂ) * ((1 : ℂ) / 2) = -1 := by norm_num
   rw [hneg, neg_one_smul] at hsum
-  -- `octRight i + d4TrialityMat (octRight i) = -octLeft i`, so `d4TrialityMat (octRight i) = -(octLeft i + octRight i)`
   have h1 : d4TrialityMat (octRight i) = -(octLeft i + octRight i) := by
     have := eq_sub_of_add_eq' hsum
     rw [this]; abel
@@ -3406,8 +3552,8 @@ private lemma d4TrialityHom_cube (A : soLie 8) :
 def d4Triality : soLie 8 ≃ₗ⁅ℂ⁆ soLie 8 :=
   { d4TrialityHom with
     invFun := fun A => d4TrialityHom (d4TrialityHom A)
-    left_inv := d4TrialityHom_cube
-    right_inv := fun A => d4TrialityHom_cube A }
+    left_inv := by intro A; exact d4TrialityHom_cube A
+    right_inv := by intro A; exact d4TrialityHom_cube A }
 
 /-- Standard 4D Cartan subalgebra basis `H_r = J_{2r, 2r+1} ∈ 𝔰𝔬(8, ℂ)` (`r : Fin 4`). -/
 def cartanH (r : Fin 4) : soLie 8 :=
@@ -3431,16 +3577,75 @@ def isWeight8c (w : Fin 4 → ℂ) : Prop :=
   (∀ k : Fin 4, w k = (1 : ℂ) / 2 ∨ w k = -((1 : ℂ) / 2)) ∧
     (∏ k : Fin 4, (2 : ℂ) * w k) = -1
 
+private lemma soGen_bilin (a b : Fin 8) (u v : Fin 8 → ℂ) :
+    (∑ i : Fin 8, ∑ j : Fin 8, u i * (soGen a b).val i j * v j) =
+      u a * v b - u b * v a := by
+  simp only [soGen, Matrix.of_apply, mul_sub, sub_mul, Finset.sum_sub_distrib]
+  have hpick : ∀ p q : Fin 8,
+      (∑ i : Fin 8, ∑ j : Fin 8,
+        u i * (if i = p ∧ j = q then (1 : ℂ) else 0) * v j) = u p * v q := by
+    intro p q
+    rw [Finset.sum_eq_single p]
+    · rw [Finset.sum_eq_single q]
+      · simp
+      · intro j _ hjq; simp [hjq]
+      · intro h; exact (h (Finset.mem_univ _)).elim
+    · intro i _ hip
+      refine Finset.sum_eq_zero fun j _ => by simp [hip]
+    · intro h; exact (h (Finset.mem_univ _)).elim
+  rw [hpick a b, hpick b a]
+
 private lemma d4Triality_cartanH (r : Fin 4) :
     d4Triality (cartanH r) = ∑ s : Fin 4, cartanTrialityMat s r • cartanH s := by
+  apply Subtype.ext
+  apply matrix_eq_of_bilin_eq
+  intro u v
+  change (∑ i : Fin 8, ∑ j : Fin 8, u i * d4TrialityMat (cartanH r).val i j * v j) =
+    ∑ i : Fin 8, ∑ j : Fin 8,
+      u i * (∑ s : Fin 4, cartanTrialityMat s r • cartanH s).val i j * v j
+  have hL : ∀ a b : Fin 8, a ≠ b →
+      (∑ i : Fin 8, ∑ j : Fin 8, u i * d4TrialityMat (soGen a b).val i j * v j) =
+      ((1 : ℂ) / 2) * ∑ k : Fin 8, octMul (stdBasis 8 a) u k * octMul (stdBasis 8 b) v k := by
+    intro a b hab
+    have hanti := octLeft_cliff_upper a b
+    simp only [hab, ite_false, zero_smul] at hanti
+    have hneg : (octLeft b)ᵀ * octLeft a = -((octLeft a)ᵀ * octLeft b) :=
+      eq_neg_of_add_eq_zero_right hanti
+    have hmat : d4TrialityMat (soGen a b).val = ((1 : ℂ) / 2) • ((octLeft a)ᵀ * octLeft b) := by
+      rw [d4TrialityMat_soGen, hneg, sub_neg_eq_add, ← two_smul ℂ, smul_smul]
+      norm_num
+    rw [hmat, ← octLeft_transpose_mul_octLeft_bilin a b u v, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ => by
+      simp only [Matrix.smul_apply, smul_eq_mul]; ring
+  have hR :
+      (∑ i : Fin 8, ∑ j : Fin 8,
+        u i * (∑ s : Fin 4, cartanTrialityMat s r • cartanH s).val i j * v j) =
+      ∑ s : Fin 4, cartanTrialityMat s r *
+        (u ⟨2 * s.val, by omega⟩ * v ⟨2 * s.val + 1, by omega⟩ -
+         u ⟨2 * s.val + 1, by omega⟩ * v ⟨2 * s.val, by omega⟩) := by
+    have hsum :
+        (∑ i : Fin 8, ∑ j : Fin 8,
+          u i * (∑ s : Fin 4, cartanTrialityMat s r • cartanH s).val i j * v j) =
+        ∑ s : Fin 4, cartanTrialityMat s r *
+          (∑ i : Fin 8, ∑ j : Fin 8, u i * (cartanH s).val i j * v j) := by
+      simp only [AddSubmonoidClass.coe_finsetSum, SetLike.val_smul, Matrix.sum_apply,
+        Matrix.smul_apply, smul_eq_mul, Finset.mul_sum, Finset.sum_mul]
+      trans ∑ i : Fin 8, ∑ s : Fin 4, ∑ j : Fin 8,
+          u i * (cartanTrialityMat s r * (cartanH s).val i j) * v j
+      · exact Finset.sum_congr rfl fun i _ => Finset.sum_comm
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun s _ => Finset.sum_congr rfl fun i _ =>
+        Finset.sum_congr rfl fun j _ => by ring
+    rw [hsum]
+    refine Finset.sum_congr rfl fun s _ => by rw [cartanH, soGen_bilin]
+  rw [hR]
+  have hne : (⟨2 * r.val, by omega⟩ : Fin 8) ≠ ⟨2 * r.val + 1, by omega⟩ := by
+    intro h; have := congr_arg Fin.val h; dsimp at this; omega
+  rw [cartanH, hL _ _ hne]
   fin_cases r <;>
-    (apply Subtype.ext; ext i j
-     change (d4TrialityMat (soGen _ _).val) i j = _
-     rw [d4TrialityMat_soGen]
-     fin_cases i <;> fin_cases j <;>
-       simp [cartanH, cartanTrialityMat, soGen, octLeft, octMul, stdBasis,
-         Matrix.mul_apply, Matrix.sum_apply, Fin.sum_univ_four, Fin.sum_univ_eight] <;>
-       norm_num)
+    (simp [cartanTrialityMat, octMul, stdBasis, Fin.sum_univ_four, Fin.sum_univ_eight]; ring)
 
 private lemma cartanTrialityMat_props :
     cartanTrialityMat ^ 3 = 1 ∧
@@ -3453,9 +3658,9 @@ private lemma cartanTrialityMat_props :
   have horth : cartanTrialityMatᵀ * cartanTrialityMat = 1 := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [cartanTrialityMat, Matrix.mul_apply, Fin.sum_univ_four, Matrix.one_apply] <;> norm_num
+      simp [cartanTrialityMat, Matrix.mul_apply, Fin.sum_univ_four] <;> norm_num
   have hcube : cartanTrialityMat ^ 3 = 1 := by
-    rw [pow_succ, pow_two, ← Matrix.mul_assoc, hsq, horth]
+    rw [pow_succ, pow_two, hsq, horth]
   have hne : cartanTrialityMat ≠ 1 := by
     intro h
     have h00 := congr_fun (congr_fun h 0) 0
@@ -3469,11 +3674,9 @@ private lemma cartanTrialityMat_maps_8v_to_8c (w : Fin 4 → ℂ) (hw : isWeight
   fin_cases k <;> cases s <;>
     (refine ⟨fun j => ?_, ?_⟩
      · fin_cases j <;>
-         simp [cartanTrialityMat, Matrix.mulVec, dotProduct, stdBasis, Fin.sum_univ_four] <;>
-         norm_num
+         simp [cartanTrialityMat, Matrix.mulVec, dotProduct, stdBasis, Fin.sum_univ_four]
      · simp [cartanTrialityMat, Matrix.mulVec, dotProduct, stdBasis, Fin.prod_univ_four,
-         Fin.sum_univ_four]
-       norm_num)
+         Fin.sum_univ_four])
 
 private lemma cartanTrialityMat_maps_8c_to_8s (w : Fin 4 → ℂ) (hw : isWeight8c w) :
     isWeight8s (cartanTrialityMat.mulVec w) := by
@@ -3484,8 +3687,8 @@ private lemma cartanTrialityMat_maps_8c_to_8s (w : Fin 4 → ℂ) (hw : isWeight
     rcases h2 with h2 | h2 <;> rcases h3 with h3 | h3
   all_goals
     rw [h0, h1, h2, h3] at hprod
-    first
-    | (norm_num at hprod)
+    solve
+    | (exfalso; norm_num at hprod)
     | (refine ⟨fun j => ?_, ?_⟩
        · fin_cases j <;>
            simp [cartanTrialityMat, Matrix.mulVec, dotProduct, Fin.sum_univ_four, h0, h1, h2, h3] <;>
@@ -3503,20 +3706,32 @@ private lemma cartanTrialityMat_maps_8s_to_8v (w : Fin 4 → ℂ) (hw : isWeight
     rcases h2 with h2 | h2 <;> rcases h3 with h3 | h3
   all_goals
     rw [h0, h1, h2, h3] at hprod
-    first
-    | (norm_num at hprod)
-    | (first
-       | refine ⟨0, true, ?_⟩
-       | refine ⟨0, false, ?_⟩
-       | refine ⟨1, true, ?_⟩
-       | refine ⟨1, false, ?_⟩
-       | refine ⟨2, true, ?_⟩
-       | refine ⟨2, false, ?_⟩
-       | refine ⟨3, true, ?_⟩
-       | refine ⟨3, false, ?_⟩
-       ext j; fin_cases j <;>
-         simp [cartanTrialityMat, Matrix.mulVec, dotProduct, stdBasis, Fin.sum_univ_four,
-           h0, h1, h2, h3] <;> norm_num)
+    solve
+    | (exfalso; norm_num at hprod)
+    | (refine ⟨0, true, ?_⟩; ext j; fin_cases j <;>
+        simp [cartanTrialityMat, Matrix.mulVec, dotProduct, stdBasis, Fin.sum_univ_four,
+          h0, h1, h2, h3] <;> norm_num)
+    | (refine ⟨0, false, ?_⟩; ext j; fin_cases j <;>
+        simp [cartanTrialityMat, Matrix.mulVec, dotProduct, stdBasis, Fin.sum_univ_four,
+          h0, h1, h2, h3] <;> norm_num)
+    | (refine ⟨1, true, ?_⟩; ext j; fin_cases j <;>
+        simp [cartanTrialityMat, Matrix.mulVec, dotProduct, stdBasis, Fin.sum_univ_four,
+          h0, h1, h2, h3] <;> norm_num)
+    | (refine ⟨1, false, ?_⟩; ext j; fin_cases j <;>
+        simp [cartanTrialityMat, Matrix.mulVec, dotProduct, stdBasis, Fin.sum_univ_four,
+          h0, h1, h2, h3] <;> norm_num)
+    | (refine ⟨2, true, ?_⟩; ext j; fin_cases j <;>
+        simp [cartanTrialityMat, Matrix.mulVec, dotProduct, stdBasis, Fin.sum_univ_four,
+          h0, h1, h2, h3] <;> norm_num)
+    | (refine ⟨2, false, ?_⟩; ext j; fin_cases j <;>
+        simp [cartanTrialityMat, Matrix.mulVec, dotProduct, stdBasis, Fin.sum_univ_four,
+          h0, h1, h2, h3] <;> norm_num)
+    | (refine ⟨3, true, ?_⟩; ext j; (fin_cases j <;>
+        simp [cartanTrialityMat, Matrix.mulVec, dotProduct, stdBasis, Fin.sum_univ_four,
+          h0, h1, h2, h3]); norm_num)
+    | (refine ⟨3, false, ?_⟩; ext j; (fin_cases j <;>
+        simp [cartanTrialityMat, Matrix.mulVec, dotProduct, stdBasis, Fin.sum_univ_four,
+          h0, h1, h2, h3]); norm_num)
 
 private lemma d4Triality_is_outer :
     d4Triality ≠ LieEquiv.refl ∧
@@ -3526,8 +3741,7 @@ private lemma d4Triality_is_outer :
     have hsq : ((soGen 0 1).val) * ((soGen 0 1).val) =
         Matrix.diagonal (fun i : Fin 8 => if i = 0 ∨ i = 1 then (-1 : ℂ) else 0) := by
       ext i j
-      fin_cases i <;> fin_cases j <;>
-        simp [soGen, Matrix.mul_apply, Matrix.diagonal_apply, Fin.sum_univ_eight] <;> norm_num
+      fin_cases i <;> fin_cases j <;> simp [soGen, Matrix.mul_apply]
     have h4 : ((soGen 0 1).val) ^ 4 =
         Matrix.diagonal (fun i : Fin 8 => if i = 0 ∨ i = 1 then (1 : ℂ) else 0) := by
       have hp : ((soGen 0 1).val) ^ 4 =
@@ -3535,18 +3749,16 @@ private lemma d4Triality_is_outer :
         rw [pow_succ, pow_succ, pow_succ, pow_one]; simp only [Matrix.mul_assoc]
       rw [hp, hsq, Matrix.diagonal_mul_diagonal]
       ext i j; simp only [Matrix.diagonal_apply]; split_ifs <;> norm_num
-    rw [h4]
-    simp [Matrix.trace, Matrix.diag, Fin.sum_univ_eight]
+    rw [h4, Matrix.trace, Fin.sum_univ_eight]
+    simp [Matrix.diag]
     norm_num
   have htr_rhs : Matrix.trace (((d4Triality (soGen 0 1)).val) ^ 4) = (1 : ℂ) / 2 := by
     have hval : (d4Triality (soGen 0 1)).val = ((1 : ℂ) / 2) • octLeft 1 :=
       d4TrialityMat_soGen_zero 1 (by decide)
     have hL1_sq : octLeft 1 * octLeft 1 = -(1 : Matrix (Fin 8) (Fin 8) ℂ) := by
-      have h0 : octLeft 0 = 1 := by
-        ext p q; fin_cases p <;> fin_cases q <;> simp [octLeft, octMul, stdBasis, Matrix.one_apply]
       have hu := octLeft_cliff_upper 0 1
-      simp only [show (0 : Fin 8) ≠ 1 by decide, ite_false, zero_smul, h0, Matrix.transpose_one,
-        Matrix.one_mul, Matrix.mul_one] at hu
+      simp only [show (0 : Fin 8) ≠ 1 by decide, ite_false, zero_smul, octLeft_zero,
+        Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one] at hu
       have htr : (octLeft 1)ᵀ = -octLeft 1 := eq_neg_of_add_eq_zero_right hu
       have horth := (octLeft_orth 1).1
       rw [htr, neg_mul] at horth
@@ -3569,7 +3781,6 @@ private lemma d4Triality_is_outer :
     refine ⟨soGen 0 1, ?_⟩
     intro hEq
     have hinv : P⁻¹ * P = 1 := Matrix.nonsing_inv_mul P ((Matrix.isUnit_iff_isUnit_det P).mp hP)
-    have hPinv : P * P⁻¹ = 1 := Matrix.mul_nonsing_inv P ((Matrix.isUnit_iff_isUnit_det P).mp hP)
     have hpow : (P * (soGen 0 1).val * P⁻¹) ^ 4 = P * ((soGen 0 1).val ^ 4) * P⁻¹ := by
       have hp : ∀ M : Matrix (Fin 8) (Fin 8) ℂ, M ^ 4 = M * M * M * M := fun M => by
         rw [pow_succ, pow_succ, pow_succ, pow_one]
@@ -3584,7 +3795,7 @@ private lemma d4Triality_is_outer :
               rw [hinv]; simp only [Matrix.mul_one, Matrix.mul_assoc]
     have htr_eq : Matrix.trace (((d4Triality (soGen 0 1)).val) ^ 4) =
         Matrix.trace (((soGen 0 1).val) ^ 4) := by
-      rw [hEq, hpow, Matrix.trace_mul_cycle, ← Matrix.mul_assoc, hinv, Matrix.one_mul]
+      rw [hEq, hpow, Matrix.trace_mul_cycle, hinv, Matrix.one_mul]
     rw [htr_rhs, htr_lhs] at htr_eq
     norm_num at htr_eq
   have hne : d4Triality ≠ LieEquiv.refl := by
@@ -3624,8 +3835,8 @@ theorem thm_d4_triality_outer_automorphism_order3_on_so8 :
       cartanTrialityMat.mulVec (cartanTrialityMat.mulVec (cartanTrialityMat.mulVec w)) = w := by
     intro w
     rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
-    have hp : cartanTrialityMat * (cartanTrialityMat * cartanTrialityMat) = cartanTrialityMat ^ 3 := by
-      rw [pow_succ, pow_two, Matrix.mul_assoc]
+    have hp : cartanTrialityMat * cartanTrialityMat * cartanTrialityMat = cartanTrialityMat ^ 3 := by
+      rw [pow_succ, pow_two]
     rw [hp, hM.1, Matrix.one_mulVec]
   refine ⟨d4TrialityHom_cube, d4Triality_is_outer.1, d4Triality_is_outer.2, d4Triality_cartanH,
     hM, ?_⟩

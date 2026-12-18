@@ -37,15 +37,17 @@ theorems using Mathlib's `NormedSpace.exp`, Bochner interval integration, and Gr
    bound, `O(1 / n^2)` global product bound, and operator-norm convergence.
 3. `thm_graph_lieb_robinson_exponential_light_cone`: finite-graph Heisenberg commutator light-cone bound
    via closed-form Nachtergaele-Sims interaction-picture Duhamel evolution and exponential-weighted
-   Grönwall iteration, with specialization to degree-24 `{3, 4, 3, 4}` interaction balls.
-4. `thm_banach_floquet_magnus_operator_prethermalization`: operator-valued Floquet-Magnus series for
-   periodic piecewise-constant unitary drives of period `T = 2π / ω`, exact low-order iterated
-   commutators `Ω₁`, `Ω₂`, `Ω₃`, `O((3 J T)^{m+1})` stroboscopic matching, and exponentially long
-   `N`-cycle prethermal quasi-conservation `‖[U(T)^N, H_eff^{(m)}]‖`.
+   Grönwall iteration, with `thm_coxeter3434_lieb_robinson_light_cone` specialized to 2-body edge
+   interactions on `{3, 4, 3, 4}` (vertex degree `24`, edge-overlap degree `Δ = 47`, velocity `94 J e^μ / μ`).
+4. `thm_banach_floquet_magnus_operator_prethermalization`: operator-valued Floquet-Magnus series in the
+   convergent total-norm high-frequency regime (`ω ≥ 12π ‖H_i‖`) for periodic piecewise-constant drives
+   of period `T = 2π / ω`, exact low-order iterated commutators `Ω₁`, `Ω₂`, `Ω₃`, `O((3 J T)^{m+1})`
+   stroboscopic matching, and `N`-cycle commutator quasi-conservation `‖[U(T)^N, H_eff^{(m)}]‖`.
 
 Does not prove:
 Unbounded generator Trotter-Kato semigroups, infinite-volume thermodynamic limits beyond finite
-interaction graphs, or many-body localization beyond finite-order prethermal plateaus.
+interaction graphs, or the divergent extensive-norm ADHH/KMS many-body prethermal regime
+(`j_loc ≪ ω ≪ N j_loc`) where the full Magnus series diverges.
 -/
 
 set_option autoImplicit false
@@ -2187,9 +2189,11 @@ theorem thm_graph_lieb_robinson_exponential_light_cone
 
 /--
 **Corollary 3a (`thm_coxeter3434_lieb_robinson_light_cone`).**
-Specialization of `thm_graph_lieb_robinson_exponential_light_cone` to finite balls of the
-4D `{3, 4, 3, 4}` hyperbolic 24-cell honeycomb with coordination degree `Δ = 24`, yielding
-Lieb-Robinson velocity `48 J e^μ / μ` and exponential causal light-cone suppression `e^{-μ d}`.
+Specialization of `thm_graph_lieb_robinson_exponential_light_cone` to finite 2-body edge
+interaction balls on the 24-regular 4D `{3, 4, 3, 4}` hyperbolic 24-cell honeycomb. Every edge
+`(u, v)` overlaps at most `2 * 24 - 1 = 47` edges (`1` self + `23` at `u` + `23` at `v`), giving
+edge-overlap bound `Δ = 47`, Lieb-Robinson velocity `94 J e^μ / μ`, and exponential light-cone
+suppression `e^{-μ d}`.
 -/
 theorem thm_coxeter3434_lieb_robinson_light_cone
     {V E 𝓐 : Type*} [Fintype E] [DecidableEq V]
@@ -2198,7 +2202,7 @@ theorem thm_coxeter3434_lieb_robinson_light_cone
     (J : ℝ) (hJ : 0 ≤ J) (hnorm : ∀ e : E, ‖h e‖ ≤ J)
     (hloc : ∀ e₁ e₂ : E, Disjoint (supp e₁) (supp e₂) → comm (h e₁) (h e₂) = 0)
     (hiso : ∀ (S : Finset E) (s : ℝ) (Z : 𝓐), ‖heisenbergEvol (∑ e ∈ S, h e) s Z‖ ≤ ‖Z‖)
-    (hdeg24 : ∀ e : E, (overlapNeighbors supp e).card ≤ 24)
+    (hdeg47 : ∀ e : E, (overlapNeighbors supp e).card ≤ 47)
     (X Y : Finset V) (d : ℕ) (hd : 1 ≤ d) (hsep : SeparatedBy supp X Y d)
     (A B : 𝓐)
     (hA_supp : ∀ e : E, Disjoint (supp e) X → comm (h e) A = 0)
@@ -2207,13 +2211,13 @@ theorem thm_coxeter3434_lieb_robinson_light_cone
     (μ : ℝ) (hμ : 0 < μ) (t : ℝ) :
     ‖comm (heisenbergEvol (∑ e : E, h e) t A) B‖ ≤
       2 * ‖A‖ * ‖B‖ * (X.card : ℝ) *
-        (Real.exp (48 * J * Real.exp μ * |t|) - 1) * Real.exp (-μ * (d : ℝ)) := by
+        (Real.exp (94 * J * Real.exp μ * |t|) - 1) * Real.exp (-μ * (d : ℝ)) := by
   have hmain := (thm_graph_lieb_robinson_exponential_light_cone supp h J hJ hnorm hloc hiso
-    24 (by norm_num) hdeg24 X Y d hd hsep A B hA_supp hB_supp hAB_comm μ hμ t).2.1
-  have h48 : (2 : ℝ) * J * ((24 : ℕ) : ℝ) * Real.exp μ * |t| = 48 * J * Real.exp μ * |t| := by
+    47 (by norm_num) hdeg47 X Y d hd hsep A B hA_supp hB_supp hAB_comm μ hμ t).2.1
+  have h94 : (2 : ℝ) * J * ((47 : ℕ) : ℝ) * Real.exp μ * |t| = 94 * J * Real.exp μ * |t| := by
     push_cast
     ring
-  rwa [h48] at hmain
+  rwa [h94] at hmain
 
 /-! ## Section 7: Theorem 4 — Banach Floquet-Magnus Series and Prethermal Quasi-Conservation -/
 
@@ -3247,9 +3251,10 @@ end FloquetMagnusHelpers
 
 /--
 **Theorem 4 (`thm_banach_floquet_magnus_operator_prethermalization`).**
-Over ANY complete normed unital `ℝ`-algebra `𝓐`, let `H₁, H₂ : 𝓐` be non-commuting local generators
-with `‖H₁‖ ≤ J`, `‖H₂‖ ≤ J` (`0 < J`), driven periodically with frequency `ω ≥ 12 π J` and period
-`T = 2 π / ω` (so `3 J T ≤ 1 / 2`) via the piecewise-constant stroboscopic propagator
+Over ANY complete normed unital `ℝ`-algebra `𝓐`, let `H₁, H₂ : 𝓐` be non-commuting generators
+with total operator norms `‖H₁‖ ≤ J`, `‖H₂‖ ≤ J` (`0 < J`), driven periodically in the convergent
+total-norm Floquet-Magnus regime `ω ≥ 12 π J` and period `T = 2 π / ω` (so `3 J T ≤ 1 / 2`) via
+the piecewise-constant stroboscopic propagator
 `U(T) = twoStepDrive H₁ H₂ T = exp((T / 2) • H₁) * exp((T / 2) • H₂)`.
 Let `H_eff^{(m)}(T) = truncatedMagnusGenerator H₁ H₂ m T` be the `m`-th order operator-valued
 Floquet-Magnus effective generator constructed from the homogeneous BCH / Magnus coefficients

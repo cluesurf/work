@@ -34,16 +34,21 @@ probability Haar measure `μ` and finite oriented lattices:
 1. `thm_haar_lattice_local_gauge_invariance`: Unimodularity and inversion invariance of `μ`, strict
    invariance of `μ_E = Measure.pi (fun _ : E => μ)` and `ℝ`/`ℂ` Bochner integrals under every local
    gauge map `U e ↦ g (src e) * U e * (g (tgt e))⁻¹`, and closed-loop Wilson holonomy covariance.
-2. `thm_haar_reflection_positivity_and_os_semidefinite`: Unconditional Osterwalder-Schrader
-   reflection positivity on any half-space partition `E ≃ (Epos ⊕ Eneg) ⊕ E₀` via Fubini
-   factorization of `Measure.pi`, OS Cauchy-Schwarz, and pre-Hilbert null-space quotient closure.
+2. `thm_haar_reflection_positivity_and_os_semidefinite`: Osterwalder-Schrader reflection positivity
+   on any half-space partition `E ≃ (Epos ⊕ Eneg) ⊕ E₀` with a finite (`[Fintype I]`) pre-factorized
+   positive crossing weight via Fubini factorization of `Measure.pi`, OS Cauchy-Schwarz, and
+   pre-Hilbert null-space quotient closure.
 3. `thm_kotecky_preiss_abstract_polymer_cluster_expansion`: Full Kotecký-Preiss (1986) / Dobrushin
    (1996) non-vanishing (`Z Λ ≠ 0`) and cluster-pinning ratio bounds on any finite polymer space.
-4. `thm_d4_six_forward_slice_os_and_polymer_bridge`: Instantiation of Theorems 1–3 on the 4D `D_4`
-   six-forward-link slice (`Fin 6` crossing links/site) and `D_4` polymers (`area ≥ 4`, `u ≤ 1/120`).
+4. `thm_d4_six_forward_slice_os_and_polymer_bridge`: Concrete 4D `D_4` six-forward-link slice
+   (`Fin 6` crossing links/site) and `D_4` polymer (`area ≥ 4`, `u ≤ 1/120`) instantiations of
+   Theorems 1–3 packaged alongside the verified `D_4` root-slice geometry.
 
 Does not prove: Continuum 4D Yang-Mills existence or mass gap, analytic continuation across the
-intermediate-coupling crossover window, or higher-genus `D_4` surface growth constant `C = 21`.
+intermediate-coupling crossover window, the `N → ∞` character-expansion limit of `exp(β Re Tr U_p)`
+into Theorem 2's finite `[Fintype I]` crossing sum, explicit Ursell `log Z` series convergence in
+Theorem 3, dynamical coupling of `L`/`osForm`/`Poly` into one single measure in Theorem 4, or
+the higher-genus `D_4` surface growth constant `C = 21`.
 -/
 
 set_option autoImplicit false
@@ -1777,15 +1782,15 @@ private lemma d4_polymer_surface_counting_kp
         mul_le_mul_of_nonneg_left hRad (Nat.cast_nonneg _)
     _ = α * (area γ : ℝ) := mul_comm _ _
 
-/-- **Theorem 4 (Concrete 4D `D_4` Six-Forward-Link Slice & Polymer Non-Vanishing Bridge).**
-    Instantiates Theorems 1–3 directly on the 4D `D_4` six-forward-link reflection slice
-    `D4SliceEdge Epos S = (Epos ⊕ Epos) ⊕ (S × Fin 6)` and on finite `D_4` closed-surface polymer
-    systems with minimal tetrahedral area `4` and surface growth constant `C = 21`:
+/-- **Theorem 4 (Concrete 4D `D_4` Six-Forward-Link Slice & Polymer Instantiations).**
+    Packages four concrete `D_4` instantiations of the `D_4` root-slice geometry and Theorems 1–3
+    (with independent lattice, crossing-weight, and polymer inputs rather than a single coupled
+    Wilson-plaquette character-expansion derivation):
     1. Exact 4D `D_4` root slice geometry: `6` forward roots with `x_0 = +1`, `6` spatial roots
        with `x_0 = 0`, uniform squared norm `2`, and exact time-reflection action.
     2. Exact product Haar local gauge invariance on `D4SliceEdge Epos S` (from Theorem 1).
-    3. Unconditional `Measure.pi` Osterwalder-Schrader reflection positivity and Cauchy-Schwarz
-       across the `S × Fin 6` crossing links (from Theorem 2).
+    3. `Measure.pi` Osterwalder-Schrader reflection positivity and Cauchy-Schwarz across the
+       `S × Fin 6` crossing links for any finite pre-factorized positive crossing weight (from Theorem 2).
     4. Certified complex polymer non-vanishing `Z(Λ) ≠ 0` and exponential cluster-pinning ratio
        bounds `‖Z(Λ \ N(γ)) / Z(Λ)‖ ≤ exp(area γ)` for every subvolume `Λ ⊆ Λ₀` and every
        activity radius `0 ≤ u ≤ 1 / 120` (from Theorem 3). -/

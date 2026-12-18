@@ -12,9 +12,11 @@ public import Work.Base.RealAnalysis
 public import Work.Base.Spectral
 public import Work.Base.Spin10
 public import Work.AKLTHaldaneNonFFSpectralGap
+public import Work.BanachOperatorLieTrotterAndLiebRobinson
 public import Work.Cell24YMPolyakovReggeAndModular
 public import Work.ChiralSU5D4AuditAndObstructions
 public import Work.ChiralSU5D4DynamicalAudit
+public import Work.CliffordSpin10TrialityAndModularHomology
 public import Work.Coxeter3434CongruenceSpectralGap
 public import Work.Coxeter3434SpectralAnalysis
 public import Work.CoxeterNonRadialMourreAndCKR
@@ -50,6 +52,7 @@ public import Work.D4YMMassGapAndCrossoverBridge
 public import Work.DiscreteEntanglementEinstein24Cell
 public import Work.E8D4TrialityAlbertThreeGenerations
 public import Work.GhostFreeDiscreteGravityAndPageCurve
+public import Work.HaarGaugeReflectionPositivityAndClusterConvergence
 public import Work.HaldaneGapIntervalClosureAndSDP
 public import Work.HaldaneHomotopyDisentanglerGapClosure
 public import Work.HurwitzPrimeOrbitDecomposition
@@ -61,6 +64,7 @@ public import Work.LorentzianEpsteinGlaser3434RG
 public import Work.ModularLocalityAndGapBootstrap
 public import Work.NonAmenableFloquetPrethermalization
 public import Work.NonAmenableSBSPointerSelection
+public import Work.QuantumOperatorFoundationsAndSimplicialSchlafli
 public import Work.QutritZxAndSpinor2T
 public import Work.ReggeDec24Cell
 public import Work.ReversibleNonAmenableQuantumReconstruction
