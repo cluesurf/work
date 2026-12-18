@@ -4211,7 +4211,10 @@ private theorem iterClusterComm_norm_le {V E 𝓐 : Type*} [Fintype E] [Decidabl
         | nil => simp
         | cons a r ihM =>
             simp only [List.map_cons, List.sum_cons]
-            have h1 := norm_add_le _ _
+            have h1 := norm_add_le
+              (rest.foldr (fun x acc => comm x.2.2 acc) (comm a.2 O))
+              (((r.map fun p => comm p.2 O).map fun Z =>
+                rest.foldr (fun x acc => comm x.2.2 acc) Z).sum)
             have h2 := hM a List.mem_cons_self
             have h3 := ihM fun p hp => hM p (List.mem_cons_of_mem a hp)
             linarith
@@ -5964,8 +5967,8 @@ private theorem hermitian_rayleigh_expansion {d : ℕ} {A : Matrix (Fin d) (Fin 
     intro i j
     by_cases hij : i = j
     · subst hij
-      simp only [↓reduceIte, inner_self_eq_norm_sq_to_K, b.orthonormal.1 i, one_pow,
-        Complex.ofReal_one]
+      simp only [↓reduceIte, inner_self_eq_norm_sq_to_K, b.orthonormal.1 i]
+      norm_num
     · simp only [hij, ↓reduceIte]
       exact b.orthonormal.2 hij
   have hquad : ∀ (w : Fin (Fintype.card (Fin d)) → ℂ),
@@ -5978,10 +5981,10 @@ private theorem hermitian_rayleigh_expansion {d : ℕ} {A : Matrix (Fin d) (Fin 
     rw [inner_sum]
     rw [Finset.sum_eq_single i]
     · rw [inner_smul_left, inner_smul_right, hinner_basis i i]
-      simp [mul_assoc]
-    · intro j _ hji
-      rw [inner_smul_left, inner_smul_right, hinner_basis i j, if_neg hji.symm]
       simp
+    · intro j _ hji
+      rw [inner_smul_left, inner_smul_right, hinner_basis i j]
+      simp [hji.symm]
     · intro h; exact (h (Finset.mem_univ i)).elim
   have hmul_conj : ∀ z : ℂ, (starRingEnd ℂ z * z) = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
     intro z
@@ -5994,12 +5997,15 @@ private theorem hermitian_rayleigh_expansion {d : ℕ} {A : Matrix (Fin d) (Fin 
       rw [← mul_assoc, hmul_conj]
       push_cast; ring
     rw [h1, Complex.ofReal_re]
-  · have hnorm : ((‖x‖ ^ 2 : ℝ) : ℂ) = inner ℂ x x := (inner_self_eq_norm_sq_to_K (𝕜 := ℂ) x).symm
+  · have hnorm : ((‖x‖ ^ 2 : ℝ) : ℂ) = inner ℂ x x := by
+      rw [inner_self_eq_norm_sq_to_K (𝕜 := ℂ) x]; push_cast; rfl
     have hre := congrArg Complex.re hnorm
     rw [Complex.ofReal_re] at hre
-    rw [hre]
-    conv_lhs => rw [hexp]
-    rw [← hexp, hquad (fun i => b.repr x i), Complex.re_sum]
+    have hxx : inner ℂ x x =
+        ∑ i : Fin (Fintype.card (Fin d)), starRingEnd ℂ (b.repr x i) * b.repr x i := by
+      conv_lhs => rhs; rw [hexp]
+      exact hquad (fun i => b.repr x i)
+    rw [hre, hxx, Complex.re_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [hmul_conj, Complex.ofReal_re]
 
@@ -6078,19 +6084,20 @@ private theorem weyl_eigenvalues₀_upper {d : ℕ} {H V : Matrix (Fin d) (Fin d
     · intro a b hab; exact Subtype.ext (congrArg Fin.val hab)
   have hrankU : Module.finrank ℂ (LinearMap.ker fU) = k.1 + 1 := by
     have hpi : Module.finrank ℂ ({i : Fin N // k < i} → ℂ) = Fintype.card {i : Fin N // k < i} := by
-      simp [Module.finrank_pi]
+      simp
     rw [hpi, hcard_gt] at hfinU_add
     have hk : k.1 < N := k.isLt
     omega
   have hrankW : Module.finrank ℂ (LinearMap.ker fW) = N - k.1 := by
     have hpi : Module.finrank ℂ ({j : Fin N // j < k} → ℂ) = Fintype.card {j : Fin N // j < k} := by
-      simp [Module.finrank_pi]
+      simp
     rw [hpi, hcard_lt] at hfinW_add
     have hk : k.1 < N := k.isLt
     omega
-  have hsup_le : Module.finrank ℂ ((LinearMap.ker fU ⊔ LinearMap.ker fW : Submodule ℂ E)) ≤ N := by
-    rw [← hfinE]
-    exact Submodule.finrank_le _
+  have hsup_le : Module.finrank ℂ ((LinearMap.ker fU ⊔ LinearMap.ker fW : Submodule ℂ E)) ≤ N :=
+    calc Module.finrank ℂ ((LinearMap.ker fU ⊔ LinearMap.ker fW : Submodule ℂ E))
+        ≤ Module.finrank ℂ E := Submodule.finrank_le _
+      _ = N := hfinE
   have hinf_pos : 1 ≤ Module.finrank ℂ ((LinearMap.ker fU ⊓ LinearMap.ker fW : Submodule ℂ E)) := by
     have hsum := finrank_sup_add_finrank_inf_complex (LinearMap.ker fU) (LinearMap.ker fW)
     rw [hrankU, hrankW] at hsum
@@ -6165,10 +6172,9 @@ private theorem weyl_eigenvalues₀_abs_sub_le {d : ℕ} {H V : Matrix (Fin d) (
     have hmat : (H + V) + (-V) = H := add_neg_cancel_right H V
     have hchar : ((H + V) + (-V)).charpoly = H.charpoly := by rw [hmat]
     have hfun := (Matrix.IsHermitian.eigenvalues_eq_eigenvalues_iff ((hH.add hV).add hnegV) hH).mpr hchar
-    have hσ := Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin d)))
-    -- Directly relate via `eigenvalues` at `(Fintype.equivOfCardEq (Fintype.card_fin d)) k`.
-    have hpt := congrFun hfun ((Fintype.equivOfCardEq (Fintype.card_fin d)) k)
-    simpa [Matrix.IsHermitian.eigenvalues] using hpt
+    have hpt := congrFun hfun ((Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin d)))) k)
+    simp only [Matrix.IsHermitian.eigenvalues, Equiv.symm_apply_apply] at hpt
+    exact hpt
   rw [heig_eq, hnorm_neg] at h2_raw
   rw [abs_le]
   constructor <;> linarith
@@ -6302,7 +6308,18 @@ private theorem gmWeight_sum_closed (n : ℕ) :
       nsmul_eq_mul, ← Finset.mul_sum]
     have h1 := int_sum_range_pow1 n
     have h2 := int_sum_range_pow2 n
-    linarith [mul_eq_mul_left_iff.mpr (Or.inl h1), h2]
+    have h1' : (6 : ℤ) * (((n : ℤ) - 1) * ∑ k ∈ Finset.range n, (k : ℤ)) =
+        3 * ((n : ℤ) - 1) * ((n : ℤ) * ((n : ℤ) - 1)) := by
+      calc (6 : ℤ) * (((n : ℤ) - 1) * ∑ k ∈ Finset.range n, (k : ℤ))
+          = 3 * ((n : ℤ) - 1) * (2 * ∑ k ∈ Finset.range n, (k : ℤ)) := by ring
+        _ = 3 * ((n : ℤ) - 1) * ((n : ℤ) * ((n : ℤ) - 1)) := by rw [h1]
+    have hlin :
+        (6 : ℤ) * ((n : ℤ) * (n : ℤ) + ((n : ℤ) - 1) * ∑ k ∈ Finset.range n, (k : ℤ) -
+            ∑ k ∈ Finset.range n, (k : ℤ) ^ 2) =
+        6 * (n : ℤ) * (n : ℤ) + 6 * (((n : ℤ) - 1) * ∑ k ∈ Finset.range n, (k : ℤ)) -
+            6 * ∑ k ∈ Finset.range n, (k : ℤ) ^ 2 := by ring
+    rw [hlin, h1', h2]
+    ring
   exact_mod_cast hz
 
 private theorem gmWeightAutocorr_closed (n r : ℕ) (hr : r ≤ n) :
@@ -6319,16 +6336,19 @@ private theorem gmWeightAutocorr_closed (n r : ℕ) (hr : r ≤ n) :
     have hterm : ∀ k ∈ Finset.range m,
         ((gmWeight n k * gmWeight n (k + r) : ℕ) : ℤ) =
           (((m : ℤ) * ((m : ℤ) + (r : ℤ)) * ((r : ℤ) + 1)) +
-           ((m : ℤ) ^ 2 + (m : ℤ) * (r : ℤ) - (r : ℤ) ^ 2 - (r : ℤ) - 2 * (m : ℤ)) * (k : ℤ) +
-           (-(m : ℤ) ^ 2 - (m : ℤ) * (r : ℤ) + (r : ℤ) ^ 2 - 2 * (m : ℤ) - 1) * (k : ℤ) ^ 2 +
-           (2 * (m : ℤ) - 2) * (k : ℤ) ^ 3 +
+           (2 * (m : ℤ) ^ 2 + (m : ℤ) ^ 2 * (r : ℤ) + (m : ℤ) * (r : ℤ) ^ 2 -
+             2 * (m : ℤ) - (r : ℤ) ^ 2 - (r : ℤ)) * (k : ℤ) +
+           ((m : ℤ) ^ 2 - (m : ℤ) * (r : ℤ) - (r : ℤ) ^ 2 - 4 * (m : ℤ) - (r : ℤ) + 1) * (k : ℤ) ^ 2 +
+           (2 - 2 * (m : ℤ)) * (k : ℤ) ^ 3 +
            (k : ℤ) ^ 4) := by
       intro k hk
       have hkm : k < m := Finset.mem_range.mp hk
       have h1 : k ≤ n := by omega
       have h2 : k + r ≤ n := by omega
       simp only [gmWeight, Nat.cast_mul, Nat.cast_add, Nat.cast_one, Nat.cast_sub h1,
-        Nat.cast_sub h2, hnr]
+        Nat.cast_sub h2]
+      have hnrZ : (n : ℤ) = (m : ℤ) + (r : ℤ) := by exact_mod_cast hnr
+      rw [hnrZ]
       ring
     rw [show n - r = m from rfl, Finset.sum_congr rfl hterm]
     simp only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
@@ -6348,20 +6368,23 @@ private theorem gmWeightAutocorr_closed (n r : ℕ) (hr : r ≤ n) :
     -- Multiply both sides by 2 so every coefficient is an integer multiple of `30*S1, 30*S2, 60*S3, 30*S4`.
     have htwice :
         2 * (30 * ((m : ℤ) * ((m : ℤ) * ((m : ℤ) + (r : ℤ)) * ((r : ℤ) + 1)) +
-          ((m : ℤ) ^ 2 + (m : ℤ) * (r : ℤ) - (r : ℤ) ^ 2 - (r : ℤ) - 2 * (m : ℤ)) * S1 +
-          (-(m : ℤ) ^ 2 - (m : ℤ) * (r : ℤ) + (r : ℤ) ^ 2 - 2 * (m : ℤ) - 1) * S2 +
-          (2 * (m : ℤ) - 2) * S3 + S4)) =
+          (2 * (m : ℤ) ^ 2 + (m : ℤ) ^ 2 * (r : ℤ) + (m : ℤ) * (r : ℤ) ^ 2 -
+            2 * (m : ℤ) - (r : ℤ) ^ 2 - (r : ℤ)) * S1 +
+          ((m : ℤ) ^ 2 - (m : ℤ) * (r : ℤ) - (r : ℤ) ^ 2 - 4 * (m : ℤ) - (r : ℤ) + 1) * S2 +
+          (2 - 2 * (m : ℤ)) * S3 + S4)) =
         2 * ((m : ℤ) * ((m : ℤ) + 1) * ((m : ℤ) + 2) *
           (((m : ℤ) + 1) ^ 2 + 1 + 5 * (r : ℤ) * ((m : ℤ) + (r : ℤ) + 1))) := by
       have hlin :
           2 * (30 * ((m : ℤ) * ((m : ℤ) * ((m : ℤ) + (r : ℤ)) * ((r : ℤ) + 1)) +
-            ((m : ℤ) ^ 2 + (m : ℤ) * (r : ℤ) - (r : ℤ) ^ 2 - (r : ℤ) - 2 * (m : ℤ)) * S1 +
-            (-(m : ℤ) ^ 2 - (m : ℤ) * (r : ℤ) + (r : ℤ) ^ 2 - 2 * (m : ℤ) - 1) * S2 +
-            (2 * (m : ℤ) - 2) * S3 + S4)) =
+            (2 * (m : ℤ) ^ 2 + (m : ℤ) ^ 2 * (r : ℤ) + (m : ℤ) * (r : ℤ) ^ 2 -
+              2 * (m : ℤ) - (r : ℤ) ^ 2 - (r : ℤ)) * S1 +
+            ((m : ℤ) ^ 2 - (m : ℤ) * (r : ℤ) - (r : ℤ) ^ 2 - 4 * (m : ℤ) - (r : ℤ) + 1) * S2 +
+            (2 - 2 * (m : ℤ)) * S3 + S4)) =
           60 * ((m : ℤ) * ((m : ℤ) * ((m : ℤ) + (r : ℤ)) * ((r : ℤ) + 1))) +
-          2 * ((m : ℤ) ^ 2 + (m : ℤ) * (r : ℤ) - (r : ℤ) ^ 2 - (r : ℤ) - 2 * (m : ℤ)) * (30 * S1) +
-          2 * (-(m : ℤ) ^ 2 - (m : ℤ) * (r : ℤ) + (r : ℤ) ^ 2 - 2 * (m : ℤ) - 1) * (30 * S2) +
-          (2 * (m : ℤ) - 2) * (60 * S3) + 2 * (30 * S4) := by ring
+          2 * (2 * (m : ℤ) ^ 2 + (m : ℤ) ^ 2 * (r : ℤ) + (m : ℤ) * (r : ℤ) ^ 2 -
+            2 * (m : ℤ) - (r : ℤ) ^ 2 - (r : ℤ)) * (30 * S1) +
+          2 * ((m : ℤ) ^ 2 - (m : ℤ) * (r : ℤ) - (r : ℤ) ^ 2 - 4 * (m : ℤ) - (r : ℤ) + 1) * (30 * S2) +
+          (2 - 2 * (m : ℤ)) * (60 * S3) + 2 * (30 * S4) := by ring
       rw [hlin, h1', h2', h3', h4]
       ring
     linarith
@@ -6415,7 +6438,7 @@ private theorem gmWeightAutocorr_antitone (n : ℕ) :
         30 * gmWeightAutocorr n r =
           30 * gmWeightAutocorr n (r + 1) +
           (m + 1) * (m + 2) * (10 * r * m + 15 * r ^ 2 + 5 * m + 30 * r + 15) := by
-      rw [ha, hb]; ring
+      rw [hn_eq, ha, hb]; ring
     omega
   · have hzero : gmWeightAutocorr n (r + 1) = 0 := by
       unfold gmWeightAutocorr
@@ -6426,10 +6449,18 @@ private theorem gmWeightAutocorr_antitone (n : ℕ) :
 private theorem gmWeightAutocorr_le_one (n r : ℕ) (hr : 1 ≤ r) :
     gmWeightAutocorr n r ≤ gmWeightAutocorr n 1 := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hr
+  clear hr
   induction k with
   | zero => simp
   | succ k ih =>
       exact le_trans (gmWeightAutocorr_antitone n (1 + k)) ih
+
+private theorem gm_finset_sum_nsmul {ι M : Type*} [DecidableEq ι] [AddCommMonoid M]
+    (s : Finset ι) (f : ι → ℕ) (a : M) :
+    (∑ x ∈ s, f x • a) = (∑ x ∈ s, f x) • a := by
+  induction s using Finset.induction with
+  | empty => simp
+  | insert x s hx ih => rw [Finset.sum_insert hx, Finset.sum_insert hx, ih, add_nsmul]
 
 private theorem gm_sum_weighted_block_eq {d : Type*} [Fintype d] [DecidableEq d]
     {L : ℕ} [NeZero L] (P : ZMod L → Matrix d d ℂ) (n : ℕ) :
@@ -6442,7 +6473,7 @@ private theorem gm_sum_weighted_block_eq {d : Type*} [Fintype d] [DecidableEq d]
         (gmWeight n k) • ∑ i : ZMod L, P i := by
     intro k _
     rw [← Finset.smul_sum, gm_zmod_sum_shift P (k : ZMod L), gm_real_nsmul_eq]
-  rw [Finset.sum_congr rfl hEach, ← Finset.sum_nsmul]
+  rw [Finset.sum_congr rfl hEach, gm_finset_sum_nsmul]
 
 private theorem gm_global_sq_eq_lag_sum {d : Type*} [Fintype d] [DecidableEq d]
     {L : ℕ} [NeZero L] (hL : 2 ≤ L)
@@ -6589,10 +6620,8 @@ private theorem gm_sum_block_sq_eq {d : Type*} [Fintype d] [DecidableEq d]
           (gmWeight n k * gmWeight n k) • knabeGlobalHamiltonian P := by
       intro k _
       rw [← Finset.smul_sum, gm_zmod_sum_shift P (k : ZMod L)]; rfl
-    rw [Finset.sum_congr rfl hDiag, ← Finset.sum_nsmul]
-    congr 1
-    unfold gmWeightAutocorr
-    simp
+    rw [Finset.sum_congr rfl hDiag, gm_finset_sum_nsmul]
+    rfl
   · rw [Finset.sum_comm]
     have hPairShift : ∀ p ∈ (Finset.range n ×ˢ Finset.range n).filter (fun p => p.1 ≠ p.2),
         (∑ i : ZMod L, (gmWeight n p.1 * gmWeight n p.2) •
@@ -6649,7 +6678,7 @@ private theorem gm_sum_block_sq_eq {d : Type*} [Fintype d] [DecidableEq d]
       intro p hp
       simp only [Finset.mem_filter] at hp
       rw [hp.2.2]; rfl
-    rw [Finset.sum_congr rfl hTermConst, ← Finset.sum_nsmul,
+    rw [Finset.sum_congr rfl hTermConst, gm_finset_sum_nsmul,
       gm_weighted_pair_sum hLn hr.1 hr.2]
 
 private theorem gm_exact_operator_identity {d : Type*} [Fintype d] [DecidableEq d]
@@ -6751,19 +6780,19 @@ private theorem posSemidef_2x2_of_sylvester {A : Matrix (Fin 2) (Fin 2) ℂ}
     A.PosSemidef := by
   have h00_im : (A 0 0).im = 0 := by
     have h := congrFun (congrFun hH.eq 0) 0
-    simp only [Matrix.conjTranspose_apply, star_def] at h
+    simp only [Matrix.conjTranspose_apply, Complex.star_def] at h
     have him := congrArg Complex.im h
     simp only [Complex.conj_im] at him
     linarith
   have h11_im : (A 1 1).im = 0 := by
     have h := congrFun (congrFun hH.eq 1) 1
-    simp only [Matrix.conjTranspose_apply, star_def] at h
+    simp only [Matrix.conjTranspose_apply, Complex.star_def] at h
     have him := congrArg Complex.im h
     simp only [Complex.conj_im] at him
     linarith
   have h10 : A 1 0 = starRingEnd ℂ (A 0 1) := by
     have h := congrFun (congrFun hH.eq 1) 0
-    simpa only [Matrix.conjTranspose_apply, star_def] using h.symm
+    simpa only [Matrix.conjTranspose_apply, Complex.star_def] using h.symm
   refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg hH fun x => ?_
   rw [Complex.nonneg_iff]
   have h10_re : (A 1 0).re = (A 0 1).re := by rw [h10, Complex.conj_re]
@@ -6776,8 +6805,8 @@ private theorem posSemidef_2x2_of_sylvester {A : Matrix (Fin 2) (Fin 2) ℂ}
           2 * ((x 0).re * ((A 0 1).re * (x 1).re - (A 0 1).im * (x 1).im) +
                (x 0).im * ((A 0 1).im * (x 1).re + (A 0 1).re * (x 1).im)) := by
       simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_two, Pi.star_apply, Complex.star_def,
-        Complex.add_re, Complex.mul_re, Complex.conj_re, Complex.conj_im, h00_im, h11_im,
-        h10_re, h10_im]
+        Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
+        Complex.conj_re, Complex.conj_im, h00_im, h11_im, h10_re, h10_im]
       ring
     rw [hre]
     have hsq :
@@ -6802,9 +6831,44 @@ private theorem posSemidef_2x2_of_sylvester {A : Matrix (Fin 2) (Fin 2) ℂ}
     exact nonneg_of_mul_nonneg_right hmul_nn ha
   · symm
     simp only [dotProduct, Matrix.mulVec, Fin.sum_univ_two, Pi.star_apply, Complex.star_def,
-      Complex.add_im, Complex.mul_im, Complex.mul_re, Complex.conj_re, Complex.conj_im,
-      h00_im, h11_im, h10_re, h10_im]
+      Complex.add_re, Complex.add_im, Complex.mul_im, Complex.mul_re,
+      Complex.conj_re, Complex.conj_im, h00_im, h11_im, h10_re, h10_im]
     ring
+
+private theorem forall_zmod6 {P : ZMod 6 → Prop}
+    (h0 : P 0) (h1 : P 1) (h2 : P 2) (h3 : P 3) (h4 : P 4) (h5 : P 5) :
+    ∀ i : ZMod 6, P i := by
+  intro i
+  have hv := ZMod.val_lt i
+  rw [← ZMod.natCast_zmod_val i]
+  match h : i.val, hv with
+  | 0, _ => exact h0
+  | 1, _ => exact h1
+  | 2, _ => exact h2
+  | 3, _ => exact h3
+  | 4, _ => exact h4
+  | 5, _ => exact h5
+  | _ + 6, hlt => omega
+
+private theorem gmWitnessProj_0 : gmWitnessProj 0 = !![(1 : ℂ), 0; 0, 0] := rfl
+private theorem gmWitnessProj_1 :
+    gmWitnessProj 1 = !![(400 / 841 : ℂ), 420 / 841; 420 / 841, 441 / 841] := by
+  have h1 : (1 : ZMod 6).val = 1 := by decide
+  unfold gmWitnessProj
+  rw [h1]
+  ext a b; fin_cases a <;> fin_cases b <;> (simp; ring)
+private theorem gmWitnessProj_2 : gmWitnessProj 2 = 0 := rfl
+private theorem gmWitnessProj_3 : gmWitnessProj 3 = 0 := rfl
+private theorem gmWitnessProj_4 : gmWitnessProj 4 = 0 := rfl
+private theorem gmWitnessProj_5 : gmWitnessProj 5 = 0 := rfl
+
+private theorem gmLocalHamiltonian_3 (P : ZMod 6 → Matrix (Fin 2) (Fin 2) ℂ) (i : ZMod 6) :
+    gmLocalHamiltonian P 3 i =
+      (1 / 12 : ℝ) • ((3 : ℝ) • P i + (4 : ℝ) • P (i + 1) + (3 : ℝ) • P (i + 2)) := by
+  unfold gmLocalHamiltonian gmWeightedBlock gmWeight
+  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_zero,
+    zero_add]
+  norm_num
 
 private theorem gmWitnessProj_properties :
     (∀ i : ZMod 6, gmWitnessProj i * gmWitnessProj i = gmWitnessProj i) ∧
@@ -6820,24 +6884,44 @@ private theorem gmWitnessProj_properties :
       (gmLocalHamiltonian gmWitnessProj 3 i * gmLocalHamiltonian gmWitnessProj 3 i -
         (7 / 80 : ℝ) • gmLocalHamiltonian gmWitnessProj 3 i).PosSemidef) := by
   have hProj : ∀ i : ZMod 6, gmWitnessProj i * gmWitnessProj i = gmWitnessProj i := by
-    intro i
-    fin_cases i <;>
-      (ext a b; fin_cases a <;> fin_cases b <;>
-        simp [gmWitnessProj, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num)
+    refine forall_zmod6 ?_ ?_ ?_ ?_ ?_ ?_
+    · rw [gmWitnessProj_0]; ext a b; fin_cases a <;> fin_cases b <;>
+        simp [Matrix.mul_apply, Fin.sum_univ_two]
+    · rw [gmWitnessProj_1]; ext a b; fin_cases a <;> fin_cases b <;>
+        (simp [Matrix.mul_apply, Fin.sum_univ_two]; norm_num)
+    · rw [gmWitnessProj_2, zero_mul]
+    · rw [gmWitnessProj_3, zero_mul]
+    · rw [gmWitnessProj_4, zero_mul]
+    · rw [gmWitnessProj_5, zero_mul]
   have hHerm : ∀ i : ZMod 6, (gmWitnessProj i).IsHermitian := by
-    intro i
-    fin_cases i <;>
-      (ext a b; fin_cases a <;> fin_cases b <;>
-        simp [gmWitnessProj, Matrix.conjTranspose_apply])
+    refine forall_zmod6 ?_ ?_ ?_ ?_ ?_ ?_
+    · rw [gmWitnessProj_0]; ext a b; fin_cases a <;> fin_cases b <;> simp [Matrix.conjTranspose_apply]
+    · rw [gmWitnessProj_1]; ext a b; fin_cases a <;> fin_cases b <;> simp [Matrix.conjTranspose_apply]
+    · rw [gmWitnessProj_2]; exact Matrix.isHermitian_zero
+    · rw [gmWitnessProj_3]; exact Matrix.isHermitian_zero
+    · rw [gmWitnessProj_4]; exact Matrix.isHermitian_zero
+    · rw [gmWitnessProj_5]; exact Matrix.isHermitian_zero
   have hComm : ∀ i j : ZMod 6, j ≠ i - 1 → j ≠ i → j ≠ i + 1 →
       gmWitnessProj i * gmWitnessProj j = gmWitnessProj j * gmWitnessProj i := by
-    intro i j h1 h2 h3
-    fin_cases i <;> fin_cases j <;>
-      first
-      | exact (h1 (by decide)).elim
-      | exact (h2 (by decide)).elim
-      | exact (h3 (by decide)).elim
-      | simp [gmWitnessProj]
+    refine forall_zmod6 ?_ ?_ ?_ ?_ ?_ ?_
+    · refine forall_zmod6 ?_ ?_ ?_ ?_ ?_ ?_
+      · intro _ h2 _; exact (h2 rfl).elim
+      · intro _ _ h3; exact (h3 (by decide)).elim
+      · intro _ _ _; rw [gmWitnessProj_2, mul_zero, zero_mul]
+      · intro _ _ _; rw [gmWitnessProj_3, mul_zero, zero_mul]
+      · intro _ _ _; rw [gmWitnessProj_4, mul_zero, zero_mul]
+      · intro h1 _ _; exact (h1 (by decide)).elim
+    · refine forall_zmod6 ?_ ?_ ?_ ?_ ?_ ?_
+      · intro h1 _ _; exact (h1 (by decide)).elim
+      · intro _ h2 _; exact (h2 rfl).elim
+      · intro _ _ h3; exact (h3 (by decide)).elim
+      · intro _ _ _; rw [gmWitnessProj_3, mul_zero, zero_mul]
+      · intro _ _ _; rw [gmWitnessProj_4, mul_zero, zero_mul]
+      · intro _ _ _; rw [gmWitnessProj_5, mul_zero, zero_mul]
+    · intro j _ _ _; rw [gmWitnessProj_2, zero_mul, mul_zero]
+    · intro j _ _ _; rw [gmWitnessProj_3, zero_mul, mul_zero]
+    · intro j _ _ _; rw [gmWitnessProj_4, zero_mul, mul_zero]
+    · intro j _ _ _; rw [gmWitnessProj_5, zero_mul, mul_zero]
   have hKnabe_fail : ∀ γ : ℝ,
       (∀ i : ZMod 6,
         (knabeLocalHamiltonian gmWitnessProj 3 i * knabeLocalHamiltonian gmWitnessProj 3 i -
@@ -6846,11 +6930,18 @@ private theorem gmWitnessProj_properties :
     intro γ hK
     have h0 := (hK 0).re_dotProduct_nonneg ![(3 : ℂ), -7]
     have hloc0 : knabeLocalHamiltonian gmWitnessProj 3 0 = gmWitnessProj 0 + gmWitnessProj 1 := by
-      simp [knabeLocalHamiltonian, Finset.sum_range_succ, gmWitnessProj]
+      unfold knabeLocalHamiltonian
+      rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_zero,
+        zero_add]
+      have h00 : (0 : ZMod 6) + (0 : ℕ) = 0 := by decide
+      have h01 : (0 : ZMod 6) + (1 : ℕ) = 1 := by decide
+      have h02 : (0 : ZMod 6) + (2 : ℕ) = 2 := by decide
+      rw [h00, h01, h02, gmWitnessProj_2, add_zero]
     have heig : (gmWitnessProj 0 + gmWitnessProj 1) *ᵥ ![(3 : ℂ), -7] =
         (((9 / 29 : ℝ) : ℂ)) • ![(3 : ℂ), -7] := by
+      rw [gmWitnessProj_0, gmWitnessProj_1]
       ext a; fin_cases a <;>
-        simp [gmWitnessProj, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> norm_num
+        (simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]; norm_num)
     have hmul2 :
         ((gmWitnessProj 0 + gmWitnessProj 1) * (gmWitnessProj 0 + gmWitnessProj 1)) *ᵥ ![(3 : ℂ), -7] =
           (((9 / 29 * (9 / 29) : ℝ) : ℂ)) • ![(3 : ℂ), -7] := by
@@ -6859,8 +6950,9 @@ private theorem gmWitnessProj_properties :
     rw [hloc0, Matrix.sub_mulVec, hmul2, gm_real_smul_eq_complex_smul, Matrix.smul_mulVec, heig,
       smul_smul, ← sub_smul, dotProduct_smul, smul_eq_mul] at h0
     have hdot : star ![(3 : ℂ), -7] ⬝ᵥ ![(3 : ℂ), -7] = (58 : ℂ) := by
-      simp [dotProduct, Fin.sum_univ_two]; norm_num
+      simp [dotProduct, Fin.sum_univ_two, map_ofNat]; norm_num
     rw [hdot] at h0
+    change 0 ≤ Complex.re _ at h0
     simp only [Complex.mul_re, Complex.sub_re, Complex.ofReal_re, Complex.ofReal_im,
       Complex.sub_im, Complex.mul_im, mul_zero, sub_zero, Complex.re_ofNat, Complex.im_ofNat] at h0
     linarith
@@ -6869,39 +6961,42 @@ private theorem gmWitnessProj_properties :
         (7 / 80 : ℝ) • gmLocalHamiltonian gmWitnessProj 3 i).PosSemidef := by
     have h0_eq : gmLocalHamiltonian gmWitnessProj 3 0 =
         ((1 / 12 : ℝ) • ((3 : ℝ) • gmWitnessProj 0 + (4 : ℝ) • gmWitnessProj 1)) := by
-      simp [gmLocalHamiltonian, gmWeightedBlock, gmWeight, Finset.sum_range_succ, gmWitnessProj]
+      rw [gmLocalHamiltonian_3]
+      have h01 : (0 : ZMod 6) + 1 = 1 := by decide
+      have h02 : (0 : ZMod 6) + 2 = 2 := by decide
+      rw [h01, h02, gmWitnessProj_2, smul_zero, add_zero]
     have h5_eq : gmLocalHamiltonian gmWitnessProj 3 5 =
         ((1 / 12 : ℝ) • ((4 : ℝ) • gmWitnessProj 0 + (3 : ℝ) • gmWitnessProj 1)) := by
+      rw [gmLocalHamiltonian_3]
       have h51 : (5 : ZMod 6) + 1 = 0 := by decide
       have h52 : (5 : ZMod 6) + 2 = 1 := by decide
-      simp [gmLocalHamiltonian, gmWeightedBlock, gmWeight, Finset.sum_range_succ, h51, h52,
-        gmWitnessProj]
+      rw [h51, h52, gmWitnessProj_5, smul_zero, zero_add]
     have h1_eq : gmLocalHamiltonian gmWitnessProj 3 1 = ((1 / 4 : ℝ) • gmWitnessProj 1) := by
+      rw [gmLocalHamiltonian_3]
       have h11 : (1 : ZMod 6) + 1 = 2 := by decide
       have h12 : (1 : ZMod 6) + 2 = 3 := by decide
-      simp only [gmLocalHamiltonian, gmWeightedBlock, gmWeight, Finset.sum_range_succ,
-        Finset.sum_range_zero, Nat.cast_zero, add_zero, Nat.cast_one, h11, h12, zero_add]
-      have hz2 : gmWitnessProj 2 = 0 := rfl
-      have hz3 : gmWitnessProj 3 = 0 := rfl
-      rw [hz2, hz3, smul_zero, smul_zero, add_zero, add_zero, smul_smul]
+      rw [h11, h12, gmWitnessProj_2, gmWitnessProj_3, smul_zero, smul_zero, add_zero, add_zero,
+        smul_smul]
       congr 1; norm_num
     have h4_eq : gmLocalHamiltonian gmWitnessProj 3 4 = ((1 / 4 : ℝ) • gmWitnessProj 0) := by
+      rw [gmLocalHamiltonian_3]
       have h41 : (4 : ZMod 6) + 1 = 5 := by decide
       have h42 : (4 : ZMod 6) + 2 = 0 := by decide
-      simp only [gmLocalHamiltonian, gmWeightedBlock, gmWeight, Finset.sum_range_succ,
-        Finset.sum_range_zero, Nat.cast_zero, add_zero, Nat.cast_one, h41, h42, zero_add]
-      have hz4 : gmWitnessProj 4 = 0 := rfl
-      have hz5 : gmWitnessProj 5 = 0 := rfl
-      rw [hz4, hz5, smul_zero, smul_zero, zero_add, zero_add, smul_smul]
+      rw [h41, h42, gmWitnessProj_4, gmWitnessProj_5, smul_zero, smul_zero, zero_add, zero_add,
+        smul_smul]
       congr 1; norm_num
     have h2_eq : gmLocalHamiltonian gmWitnessProj 3 2 = 0 := by
+      rw [gmLocalHamiltonian_3]
       have h21 : (2 : ZMod 6) + 1 = 3 := by decide
       have h22 : (2 : ZMod 6) + 2 = 4 := by decide
-      simp [gmLocalHamiltonian, gmWeightedBlock, Finset.sum_range_succ, h21, h22, gmWitnessProj]
+      rw [h21, h22, gmWitnessProj_2, gmWitnessProj_3, gmWitnessProj_4]
+      simp only [smul_zero, add_zero]
     have h3_eq : gmLocalHamiltonian gmWitnessProj 3 3 = 0 := by
+      rw [gmLocalHamiltonian_3]
       have h31 : (3 : ZMod 6) + 1 = 4 := by decide
       have h32 : (3 : ZMod 6) + 2 = 5 := by decide
-      simp [gmLocalHamiltonian, gmWeightedBlock, Finset.sum_range_succ, h31, h32, gmWitnessProj]
+      rw [h31, h32, gmWitnessProj_3, gmWitnessProj_4, gmWitnessProj_5]
+      simp only [smul_zero, add_zero]
     have hproj_psd : ∀ j : ZMod 6,
         (((1 / 4 : ℝ) • gmWitnessProj j) * ((1 / 4 : ℝ) • gmWitnessProj j) -
           (7 / 80 : ℝ) • ((1 / 4 : ℝ) • gmWitnessProj j)).PosSemidef := by
@@ -6914,36 +7009,23 @@ private theorem gmWitnessProj_properties :
         congr 1; norm_num
       rw [hEq]
       exact gm_posSemidef_real_smul (Matrix.posSemidef_conjTranspose_mul_self _) (by norm_num)
-    intro i
-    fin_cases i
-    · -- i = 0
-      rw [h0_eq]
+    refine forall_zmod6 ?_ ?_ ?_ ?_ ?_ ?_
+    · rw [h0_eq, gmWitnessProj_0, gmWitnessProj_1]
       refine posSemidef_2x2_of_sylvester ?_ ?_ ?_
       · ext a b; fin_cases a <;> fin_cases b <;>
-          simp [gmWitnessProj, Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply,
-            gm_real_smul_eq_complex_smul]
-      · simp [gmWitnessProj, Matrix.mul_apply, Fin.sum_univ_two, gm_real_smul_eq_complex_smul]
-        norm_num
-      · simp [gmWitnessProj, Matrix.mul_apply, Fin.sum_univ_two, gm_real_smul_eq_complex_smul]
-        norm_num
-    · -- i = 1
-      rw [h1_eq]; exact hproj_psd 1
-    · -- i = 2
-      rw [h2_eq]; simpa using (Matrix.PosSemidef.zero (n := Fin 2) (R := ℂ))
-    · -- i = 3
-      rw [h3_eq]; simpa using (Matrix.PosSemidef.zero (n := Fin 2) (R := ℂ))
-    · -- i = 4
-      rw [h4_eq]; exact hproj_psd 0
-    · -- i = 5
-      rw [h5_eq]
+          (simp [Matrix.conjTranspose_apply]; try ring)
+      · simp; norm_num
+      · simp; norm_num
+    · rw [h1_eq]; exact hproj_psd 1
+    · rw [h2_eq]; simpa using (Matrix.PosSemidef.zero (n := Fin 2) (R := ℂ))
+    · rw [h3_eq]; simpa using (Matrix.PosSemidef.zero (n := Fin 2) (R := ℂ))
+    · rw [h4_eq]; exact hproj_psd 0
+    · rw [h5_eq, gmWitnessProj_0, gmWitnessProj_1]
       refine posSemidef_2x2_of_sylvester ?_ ?_ ?_
       · ext a b; fin_cases a <;> fin_cases b <;>
-          simp [gmWitnessProj, Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply,
-            gm_real_smul_eq_complex_smul]
-      · simp [gmWitnessProj, Matrix.mul_apply, Fin.sum_univ_two, gm_real_smul_eq_complex_smul]
-        norm_num
-      · simp [gmWitnessProj, Matrix.mul_apply, Fin.sum_univ_two, gm_real_smul_eq_complex_smul]
-        norm_num
+          (simp [Matrix.conjTranspose_apply]; try ring)
+      · simp; norm_num
+      · simp; norm_num
   exact ⟨hProj, hHerm, hComm, hKnabe_fail, hGM_local⟩
 
 end GossetMozgunovHelpers
@@ -6998,15 +7080,15 @@ theorem thm_weyl_perturbation_gap_stability_and_gosset_mozgunov_bootstrap :
           Δ - 2 * l2OpNorm V ≤ (hH.add hV).eigenvalues k_e - (hH.add hV).eigenvalues k_g)) ∧
     -- Part B: Gosset-Mozgunov quadratic `1/(n(n+1))` frustration-free gap bootstrap
     (∀ (d : Type) [Fintype d] [DecidableEq d]
-      (L n : ℕ) [NeZero L] (hn : 2 ≤ n) (hL2n : 2 * n ≤ L)
-      (P : ZMod L → Matrix d d ℂ)
-      (hProj : ∀ i : ZMod L, P i * P i = P i)
-      (hHerm : ∀ i : ZMod L, (P i).IsHermitian)
-      (hComm : ∀ i j : ZMod L, j ≠ i - 1 → j ≠ i → j ≠ i + 1 → P i * P j = P j * P i)
-      (γ : ℝ)
-      (hLocal : ∀ i : ZMod L,
+      (L n : ℕ) [NeZero L], 2 ≤ n → 2 * n ≤ L →
+      ∀ (P : ZMod L → Matrix d d ℂ),
+      (∀ i : ZMod L, P i * P i = P i) →
+      (∀ i : ZMod L, (P i).IsHermitian) →
+      (∀ i j : ZMod L, j ≠ i - 1 → j ≠ i → j ≠ i + 1 → P i * P j = P j * P i) →
+      ∀ (γ : ℝ),
+      (∀ i : ZMod L,
         (gmLocalHamiltonian P n i * gmLocalHamiltonian P n i -
-          γ • gmLocalHamiltonian P n i).PosSemidef),
+          γ • gmLocalHamiltonian P n i).PosSemidef) →
       let δ_GM : ℝ :=
         ((5 * (n : ℝ) * ((n : ℝ) + 1)) / (((n : ℝ) - 1) * ((n : ℝ) + 3))) *
           (γ - 1 / ((n : ℝ) * ((n : ℝ) + 1)))
@@ -7040,15 +7122,15 @@ theorem thm_weyl_perturbation_gap_stability_and_gosset_mozgunov_bootstrap :
        (1 / 48 : ℝ) ≤ E)) := by
   have hPartB :
       ∀ (d : Type) [Fintype d] [DecidableEq d]
-        (L n : ℕ) [NeZero L] (hn : 2 ≤ n) (hL2n : 2 * n ≤ L)
-        (P : ZMod L → Matrix d d ℂ)
-        (hProj : ∀ i : ZMod L, P i * P i = P i)
-        (hHerm : ∀ i : ZMod L, (P i).IsHermitian)
-        (hComm : ∀ i j : ZMod L, j ≠ i - 1 → j ≠ i → j ≠ i + 1 → P i * P j = P j * P i)
-        (γ : ℝ)
-        (hLocal : ∀ i : ZMod L,
+        (L n : ℕ) [NeZero L], 2 ≤ n → 2 * n ≤ L →
+        ∀ (P : ZMod L → Matrix d d ℂ),
+        (∀ i : ZMod L, P i * P i = P i) →
+        (∀ i : ZMod L, (P i).IsHermitian) →
+        (∀ i j : ZMod L, j ≠ i - 1 → j ≠ i → j ≠ i + 1 → P i * P j = P j * P i) →
+        ∀ (γ : ℝ),
+        (∀ i : ZMod L,
           (gmLocalHamiltonian P n i * gmLocalHamiltonian P n i -
-            γ • gmLocalHamiltonian P n i).PosSemidef),
+            γ • gmLocalHamiltonian P n i).PosSemidef) →
         let δ_GM : ℝ :=
           ((5 * (n : ℝ) * ((n : ℝ) + 1)) / (((n : ℝ) - 1) * ((n : ℝ) + 3))) *
             (γ - 1 / ((n : ℝ) * ((n : ℝ) + 1)))
@@ -7144,6 +7226,7 @@ theorem thm_weyl_perturbation_gap_stability_and_gosset_mozgunov_bootstrap :
           intro i; rw [sub_smul, one_smul]; abel
         simp_rw [hTerm, ← Finset.smul_sum, gm_sum_weighted_block_eq P n, ← gm_real_nsmul_eq,
           smul_smul, mul_comm]
+        rfl
       have hMain :
           ((gmWeightAutocorr n 1 : ℕ) : ℝ) • (H * H) =
             (∑ i : ZMod L, (gmWeightedBlock P n i * gmWeightedBlock P n i -
@@ -7198,7 +7281,7 @@ theorem thm_weyl_perturbation_gap_stability_and_gosset_mozgunov_bootstrap :
     have h0 := weyl_eigenvalues₀_abs_sub_le hH hV
     have h_idx : ∀ k : Fin d, |(hH.add hV).eigenvalues k - hH.eigenvalues k| ≤ l2OpNorm V := by
       intro k
-      exact h0 ((Fintype.equivOfCardEq (Fintype.card_fin d)).symm k)
+      exact h0 ((Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin d)))).symm k)
     refine ⟨h_idx, h0, ?_, ?_⟩
     · intro k₁ k₂ Δ hgap hsmall
       have h1 := abs_le.mp (h0 k₁)

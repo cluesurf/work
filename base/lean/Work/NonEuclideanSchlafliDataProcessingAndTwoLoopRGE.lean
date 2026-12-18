@@ -3114,8 +3114,15 @@ private lemma relModFunc_inv_sqrt_cont_and_tendsto
               dsimp only [Pi.add_apply, id_eq]
               exact ne_of_gt (add_pos (div_pos (hσ.eigenvalues_pos j) (hρ.eigenvalues_pos i))
                 (lt_of_lt_of_le hε ht.1))))).mul continuousOn_const).intervalIntegrable_of_Icc hεR
-      rw [hfn, intervalIntegral.integral_finsetSum fun j _ =>
-        IntervalIntegrable.sum _ fun i _ => hIntTerm j i]
+      have hIntOuter : ∀ j : n, IntervalIntegrable
+          (fun t : ℝ => ∑ i : n, (((Real.sqrt t)⁻¹ * (mu j / lam i + t)⁻¹ : ℝ) : ℂ) * coeff j i)
+          volume (((N : ℝ) + 1)⁻¹) ((N : ℝ) + 1) := fun j => by
+        have hEq : (fun t : ℝ => ∑ i : n, (((Real.sqrt t)⁻¹ * (mu j / lam i + t)⁻¹ : ℝ) : ℂ) * coeff j i) =
+            ∑ i : n, fun t : ℝ => (((Real.sqrt t)⁻¹ * (mu j / lam i + t)⁻¹ : ℝ) : ℂ) * coeff j i := by
+          funext t; simp [Finset.sum_apply]
+        rw [hEq]
+        exact IntervalIntegrable.sum Finset.univ fun i _ => hIntTerm j i
+      rw [hfn, intervalIntegral.integral_finsetSum fun j _ => hIntOuter j]
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [intervalIntegral.integral_finsetSum fun i _ => hIntTerm j i]
       refine Finset.sum_congr rfl fun i _ => ?_
@@ -3128,8 +3135,7 @@ private lemma relModFunc_inv_sqrt_cont_and_tendsto
     have hT := (Complex.continuous_ofReal.continuousAt.tendsto.comp
       (tendsto_inv_sqrt_integral_nat (div_pos (hσ.eigenvalues_pos j) (hρ.eigenvalues_pos i)))).mul_const
         (coeff j i)
-    convert hT using 2
-    push_cast; ring
+    simpa only [Function.comp_apply, Complex.ofReal_mul, mul_assoc, lam, mu] using hT
 
 private lemma data_processing_ineq_only
     {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n] {k : ℕ}
@@ -3481,7 +3487,7 @@ private lemma data_processing_and_petz_iff
         rw [← hIntDiff R hR, ← hIntDiff R' hR']
         have hCont : ContinuousOn (fun t => gIn t - gOut t) (Icc 0 R') :=
           (hgInCont R' hR').sub (hgOutCont R' hR')
-        have hSplit := intervalIntegral.integral_add_adjacent_intervals
+        have hSplit := intervalIntegral.integral_add_adjacent_intervals (μ := MeasureTheory.volume)
           (hCont.mono (Icc_subset_Icc le_rfl hRR') |>.intervalIntegrable_of_Icc hR)
           (hCont.mono (Icc_subset_Icc hR le_rfl) |>.intervalIntegrable_of_Icc hRR')
         have hTail : 0 ≤ ∫ t in R..R', (gIn t - gOut t) :=
@@ -3655,10 +3661,12 @@ private lemma data_processing_and_petz_iff
           simp only [Matrix.mul_apply] at hEqMat
           have hL : (∑ q : m, ((Real.sqrt t)⁻¹ : ℝ) • Yt t r q * K a q s) =
               ((Real.sqrt t)⁻¹ : ℂ) * ∑ q : m, Yt t r q * K a q s := by
-            rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun q _ => by rw [Complex.real_smul]; ring
+            rw [Finset.mul_sum]
+            refine Finset.sum_congr rfl fun q _ => by rw [Complex.real_smul, Complex.ofReal_inv]; ring
           have hR : (∑ p : n, K a r p * ((Real.sqrt t)⁻¹ : ℝ) • Xt t p s) =
               ((Real.sqrt t)⁻¹ : ℂ) * ∑ p : n, K a r p * Xt t p s := by
-            rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun p _ => by rw [Complex.real_smul]; ring
+            rw [Finset.mul_sum]
+            refine Finset.sum_congr rfl fun p _ => by rw [Complex.real_smul, Complex.ofReal_inv]; ring
           rw [hL, hR, hEqMat]
         have hTL : Tendsto (fun N : ℕ =>
             ∑ q : m, (∫ t in (((N : ℝ) + 1)⁻¹)..((N : ℝ) + 1), ((Real.sqrt t)⁻¹ : ℝ) • Yt t r q) * K a q s)
@@ -3685,11 +3693,21 @@ private lemma data_processing_and_petz_iff
             have hge1 : (1 : ℝ) ≤ (N : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) N]
             exact (inv_le_one_of_one_le₀ hge1).trans hge1
           have hStarInt : ∀ (f : ℝ → ℂ),
+              IntervalIntegrable f volume (((N : ℝ) + 1)⁻¹) ((N : ℝ) + 1) →
               star (∫ t in (((N : ℝ) + 1)⁻¹)..((N : ℝ) + 1), f t) =
-              ∫ t in (((N : ℝ) + 1)⁻¹)..((N : ℝ) + 1), star (f t) := fun f => by
+              ∫ t in (((N : ℝ) + 1)⁻¹)..((N : ℝ) + 1), star (f t) := fun f hf => by
             simpa [Complex.star_def] using
-              (Complex.conjCLE.intervalIntegral_comp_comm (f := f) (a := ((N : ℝ) + 1)⁻¹) (b := (N : ℝ) + 1)).symm
-          simp_rw [hStarInt, ← intervalIntegral.integral_mul_const, ← intervalIntegral.integral_const_mul]
+              (Complex.conjCLE.toContinuousLinearMap.intervalIntegral_comp_comm hf).symm
+          have hLStar :
+              (∑ q : m, star (∫ t in (((N : ℝ) + 1)⁻¹)..((N : ℝ) + 1), ((Real.sqrt t)⁻¹ : ℝ) • Yt t q r) * K a q s) =
+              ∑ q : m, (∫ t in (((N : ℝ) + 1)⁻¹)..((N : ℝ) + 1), star (((Real.sqrt t)⁻¹ : ℝ) • Yt t q r)) * K a q s :=
+            Finset.sum_congr rfl fun q _ => by rw [hStarInt _ (hIntY_cont q r N)]
+          have hRStar :
+              (∑ p : n, K a r p * star (∫ t in (((N : ℝ) + 1)⁻¹)..((N : ℝ) + 1), ((Real.sqrt t)⁻¹ : ℝ) • Xt t s p)) =
+              ∑ p : n, K a r p * (∫ t in (((N : ℝ) + 1)⁻¹)..((N : ℝ) + 1), star (((Real.sqrt t)⁻¹ : ℝ) • Xt t s p)) :=
+            Finset.sum_congr rfl fun p _ => by rw [hStarInt _ (hIntX_cont s p N)]
+          rw [hLStar, hRStar]
+          simp_rw [← intervalIntegral.integral_mul_const, ← intervalIntegral.integral_const_mul]
           rw [← intervalIntegral.integral_finsetSum fun q _ => (hIntY_conj q r N).mul_const _,
               ← intervalIntegral.integral_finsetSum fun p _ => (hIntX_conj s p N).const_mul _]
           refine intervalIntegral.integral_congr fun t ht => ?_
@@ -3700,30 +3718,36 @@ private lemma data_processing_and_petz_iff
           have hL : (∑ q : m, star (((Real.sqrt t)⁻¹ : ℝ) • Yt t q r) * K a q s) =
               ((Real.sqrt t)⁻¹ : ℂ) * ∑ q : m, star (Yt t q r) * K a q s := by
             rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun q _ => ?_
-            rw [Complex.real_smul, star_mul', Complex.star_def, Complex.conj_ofReal]; ring
+            rw [Complex.real_smul, star_mul', Complex.star_def, Complex.conj_ofReal, Complex.ofReal_inv]; ring
           have hR : (∑ p : n, K a r p * star (((Real.sqrt t)⁻¹ : ℝ) • Xt t s p)) =
               ((Real.sqrt t)⁻¹ : ℂ) * ∑ p : n, K a r p * star (Xt t s p) := by
             rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun p _ => ?_
-            rw [Complex.real_smul, star_mul', Complex.star_def, Complex.conj_ofReal]; ring
+            rw [Complex.real_smul, star_mul', Complex.star_def, Complex.conj_ofReal, Complex.ofReal_inv]; ring
           rw [hL, hR, hEqMat]
         have hTL : Tendsto (fun N : ℕ =>
             ∑ q : m, star (∫ t in (((N : ℝ) + 1)⁻¹)..((N : ℝ) + 1), ((Real.sqrt t)⁻¹ : ℝ) • Yt t q r) * K a q s)
             atTop (𝓝 ((Real.pi : ℂ) * (N_opᴴ * K a) r s)) := by
           have h1 := tendsto_finsetSum Finset.univ fun q _ =>
             (Complex.continuous_conj.continuousAt.tendsto.comp (hLimY q r)).mul_const (K a q s)
-          convert h1 using 2
-          simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Finset.mul_sum,
-            Complex.star_def, map_mul, Complex.conj_ofReal]
-          refine Finset.sum_congr rfl fun q _ => by ring
+          have hLimEq : (∑ q : m, (starRingEnd ℂ) ((Real.pi : ℂ) * N_op q r) * K a q s) =
+              (Real.pi : ℂ) * (N_opᴴ * K a) r s := by
+            simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Finset.mul_sum,
+              map_mul, Complex.conj_ofReal, Complex.star_def]
+            refine Finset.sum_congr rfl fun q _ => by ring
+          rw [← hLimEq]
+          simpa only [Function.comp_apply, Complex.star_def] using h1
         have hTR : Tendsto (fun N : ℕ =>
             ∑ p : n, K a r p * star (∫ t in (((N : ℝ) + 1)⁻¹)..((N : ℝ) + 1), ((Real.sqrt t)⁻¹ : ℝ) • Xt t s p))
             atTop (𝓝 ((Real.pi : ℂ) * (K a * M_opᴴ) r s)) := by
           have h1 := tendsto_finsetSum Finset.univ fun p _ =>
             (Complex.continuous_conj.continuousAt.tendsto.comp (hLimX s p)).const_mul (K a r p)
-          convert h1 using 2
-          simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Finset.mul_sum,
-            Complex.star_def, map_mul, Complex.conj_ofReal]
-          refine Finset.sum_congr rfl fun p _ => by ring
+          have hLimEq : (∑ p : n, K a r p * (starRingEnd ℂ) ((Real.pi : ℂ) * M_op s p)) =
+              (Real.pi : ℂ) * (K a * M_opᴴ) r s := by
+            simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Finset.mul_sum,
+              map_mul, Complex.conj_ofReal, Complex.star_def]
+            refine Finset.sum_congr rfl fun p _ => by ring
+          rw [← hLimEq]
+          simpa only [Function.comp_apply, Complex.star_def] using h1
         have hEqLim := tendsto_nhds_unique hTL (hTR.congr (fun N => (hSeqEq N).symm))
         exact mul_left_cancel₀ hPiNe hEqLim
       -- Combine `N_op * N_opᴴ * K a = K a * (M_op * M_opᴴ)` and invoke Petz theorem (9)!
@@ -3739,7 +3763,9 @@ private lemma data_processing_and_petz_iff
           have hc : (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) := by push_cast; ring
           rw [hc]; exact matPow_real_conjTranspose' ρ hρ (1 / 2)
         have hww : matPow ρ hρ (1 / 2) * matPow ρ hρ (1 / 2) = ρ := by
-          rw [← matPow_add']; have : (1 / 2 : ℂ) + 1 / 2 = 1 := by norm_num; rw [this, matPow_one']
+          rw [← matPow_add']
+          have hhalf : (1 / 2 : ℂ) + 1 / 2 = 1 := by norm_num
+          rw [hhalf, matPow_one']
         simp only [M_op, Matrix.conjTranspose_mul, hσH, hρH]
         calc
           matPow σ hσ (-1 / 2) * matPow ρ hρ (1 / 2) * (matPow ρ hρ (1 / 2) * matPow σ hσ (-1 / 2))
@@ -3754,7 +3780,9 @@ private lemma data_processing_and_petz_iff
           have hc : (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) := by push_cast; ring
           rw [hc]; exact matPow_real_conjTranspose' Φρ hΦρ (1 / 2)
         have hvv : matPow Φρ hΦρ (1 / 2) * matPow Φρ hΦρ (1 / 2) = Φρ := by
-          rw [← matPow_add']; have : (1 / 2 : ℂ) + 1 / 2 = 1 := by norm_num; rw [this, matPow_one']
+          rw [← matPow_add']
+          have hhalf : (1 / 2 : ℂ) + 1 / 2 = 1 := by norm_num
+          rw [hhalf, matPow_one']
         simp only [N_op, Matrix.conjTranspose_mul, hΦσH, hΦρH]
         calc
           matPow Φσ hΦσ (-1 / 2) * matPow Φρ hΦρ (1 / 2) * (matPow Φρ hΦρ (1 / 2) * matPow Φσ hΦσ (-1 / 2))
@@ -3763,11 +3791,11 @@ private lemma data_processing_and_petz_iff
           _ = matPow Φσ hΦσ (-1 / 2) * Φρ * matPow Φσ hΦσ (-1 / 2) := by rw [hvv]
       rw [← hMMH, ← hNNH]
       calc
-        K a * (M_op * M_opᴴ) = (K a * M_op) * M_opᴴ := by rw [Matrix.mul_assoc]
+        K a * (M_op * M_opᴴ) = (K a * M_op) * M_opᴴ := by rw [← Matrix.mul_assoc]
         _ = (N_op * K a) * M_opᴴ := by rw [← hNM a]
         _ = N_op * (K a * M_opᴴ) := by rw [Matrix.mul_assoc]
         _ = N_op * (N_opᴴ * K a) := by rw [← hNM_star a]
-        _ = (N_op * N_opᴴ) * K a := by rw [Matrix.mul_assoc]
+        _ = (N_op * N_opᴴ) * K a := by rw [← Matrix.mul_assoc]
   · -- `ℛ(Φ(ρ)) = ρ → D(Φ(ρ) ‖ Φ(σ)) = D(ρ ‖ σ)` (2-line DPI in reverse!)
     intro hRec
     have hPetz :=
@@ -4006,10 +4034,14 @@ private lemma partialTraceLeft_posDef {A B : Type*} [Fintype A] [DecidableEq A] 
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [Finset.sum_eq_single a]
     · refine Finset.sum_congr rfl fun b₁ _ => ?_
-      rw [Finset.mul_sum, Finset.sum_eq_single a]
-      · refine Finset.sum_congr rfl fun b₂ _ => by simp
-      · intro a' _ ha'; refine Finset.sum_eq_zero fun b₂ _ => by simp [ha']
-      · intro ha; exact absurd (Finset.mem_univ a) ha
+      simp only [↓reduceIte]
+      have hInner : (∑ a' : A, ∑ b₂ : B, ρ (a, b₁) (a', b₂) * if a' = a then x b₂ else 0) =
+          ∑ b₂ : B, ρ (a, b₁) (a, b₂) * x b₂ := by
+        rw [Finset.sum_eq_single a]
+        · refine Finset.sum_congr rfl fun b₂ _ => by simp
+        · intro a' _ ha'; refine Finset.sum_eq_zero fun b₂ _ => by simp [ha']
+        · intro ha; exact absurd (Finset.mem_univ a) ha
+      rw [hInner, Finset.mul_sum]
     · intro a' _ ha'; refine Finset.sum_eq_zero fun b₁ _ => by simp [ha']
     · intro ha; exact absurd (Finset.mem_univ a) ha
   rw [hQuad]
@@ -4126,7 +4158,7 @@ private lemma strong_subadditivity
       · intro ha; exact absurd (Finset.mem_univ a₁) ha
     · intro r _ hr
       refine Finset.sum_eq_zero fun a' _ => Finset.sum_eq_zero fun b' _ => ?_
-      have hne : c₁ ≠ eC.symm r := fun hc => hr (by simp [hc] : r = eC c₁).symm
+      have hne : c₁ ≠ eC.symm r := fun hc => hr (by simp [hc] : r = eC c₁)
       simp [hne]
     · intro hr; exact absurd (Finset.mem_univ (eC c₁)) hr
   have hKeq : ∀ X : Matrix (A × B × C) (A × B × C) ℂ, krausChannel K X = partialTraceThird X := by
@@ -4220,8 +4252,8 @@ theorem thm_quantum_data_processing_strong_subadditivity_and_petz_sufficiency :
       relEntropy (Matrix.kronecker ρ τ) (Matrix.kronecker σ τ) = relEntropy ρ σ) ∧
     (∀ {m n : Type} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n] {k : ℕ}
       (K : Fin k → Matrix m n ℂ) (_hTP : ∑ a : Fin k, (K a)ᴴ * K a = 1)
-      (ρ σ : Matrix n n ℂ) (hρ : ρ.PosDef) (hσ : σ.PosDef)
-      (hΦρ : (krausChannel K ρ).PosDef) (hΦσ : (krausChannel K σ).PosDef),
+      (ρ σ : Matrix n n ℂ) (_hρ : ρ.PosDef) (hσ : σ.PosDef)
+      (_hΦρ : (krausChannel K ρ).PosDef) (hΦσ : (krausChannel K σ).PosDef),
       relEntropy (krausChannel K ρ) (krausChannel K σ) ≤ relEntropy ρ σ ∧
       (∑ a : Fin k, (petzKraus K σ hσ hΦσ a)ᴴ * petzKraus K σ hσ hΦσ a = 1) ∧
       (∀ (r : Type) [Fintype r] [DecidableEq r] (Z : Matrix (r × m) (r × m) ℂ),
@@ -4725,16 +4757,16 @@ private lemma ydMat_connected : HasConnectedSupport ydMat :=
 
 private lemma ydMat_sq_connected : HasConnectedSupport (ydMatᴴ * ydMat) := by
   refine hasConnectedSupport_of_tridiag (ydMatᴴ * ydMat) ?_ ?_
-  · simp [ydMat, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_three]
+  · simp [ydMat, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_three, map_ofNat]
     norm_num
-  · simp [ydMat, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_three]
+  · simp [ydMat, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_three, map_ofNat]
     norm_num
 
 private lemma ckm_noncommuting :
     (yuMatᴴ * yuMat) * (ydMatᴴ * ydMat) ≠ (ydMatᴴ * ydMat) * (yuMatᴴ * yuMat) := by
   intro heq
   have h01 := congrFun (congrFun heq 0) 1
-  simp [yuMat, ydMat, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_three] at h01
+  simp [yuMat, ydMat, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_three, map_ofNat] at h01
   norm_num at h01
 
 private lemma diracYukParticle96_conjSymm (Yν Ye Yu Yd : Matrix (Fin 3) (Fin 3) ℂ)
@@ -4766,7 +4798,7 @@ private lemma diracFull96_hermitian (Yν Ye Yu Yd MR : Matrix (Fin 3) (Fin 3) �
       simp [h, h']
   · simp only [Matrix.conjTranspose_apply, diracFull96, Matrix.of_apply, star_star]
     have h := congrArg star (diracYukParticle96_conjSymm Yν Ye Yu Yd g₁ g₂ w₁ c₁ w₂ c₂)
-    simpa only [star_star] using h.symm
+    simpa only [star_star] using h
 
 private lemma diracFull96_oppAction (Yν Ye Yu Yd MR : Matrix (Fin 3) (Fin 3) ℂ) (hMR : MRᵀ = MR) :
     oppAction (diracFull96 Yν Ye Yu Yd MR) = diracFull96 Yν Ye Yu Yd MR := by
@@ -4793,7 +4825,7 @@ private lemma diracFull96_oppAction (Yν Ye Yu Yd MR : Matrix (Fin 3) (Fin 3) �
       simp [h, h']
   · simp only [oppAction, diracFull96, Matrix.of_apply, Bool.not_true]
     have h := congrArg star (diracYukParticle96_conjSymm Yν Ye Yu Yd g₁ g₂ w₁ c₁ w₂ c₂)
-    simpa only [star_star] using h.symm
+    simpa only [star_star] using h
 
 private lemma eq_zero_of_mulVec_zero_det_ne_zero {A : Matrix (Fin 3) (Fin 3) ℂ} (hdet : A.det ≠ 0)
     {v : Fin 3 → ℂ} (hv : A *ᵥ v = 0) : v = 0 := by
@@ -4812,7 +4844,7 @@ private lemma zero_of_yν_intertwine_yu {X : Matrix (Fin 3) (Fin 3) ℂ}
       Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
     have hL : (yνMat *ᵥ v) i = (yνMat * X) i k := rfl
     have hR : (X * yuMat) i k = yuMat k k * v i := by
-      simp only [yuMat, Matrix.mul_diagonal, v, mul_comm]
+      simp only [yuMat, Matrix.mul_diagonal, Matrix.diagonal_apply_eq, v, mul_comm]
     rw [hL, hik, hR, sub_self]
   have hdet : (yνMat - yuMat k k • (1 : Matrix (Fin 3) (Fin 3) ℂ)).det ≠ 0 := by
     fin_cases k <;> rw [Matrix.det_fin_three] <;> norm_num [yνMat, ydMat, yuMat]
@@ -4906,7 +4938,7 @@ private lemma diracWitness96_comm_leftProj_apply (p q : Bool) (g₁ g₂ : Fin 3
   have hRight :
       (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
         diracWitness96 (p, g₁, w₁, c₁) (false, k, wk, ck) *
-          if false = false ∧ q = false ∧ k = g₂ ∧ ck = c₂ ∧ wk = w₂ ∧ (wk = 2 ∨ wk = 3) then 1 else 0) =
+          if True ∧ q = false ∧ k = g₂ ∧ ck = c₂ ∧ wk = w₂ ∧ (wk = 2 ∨ wk = 3) then 1 else 0) =
       if q = false ∧ (w₂ = 2 ∨ w₂ = 3) then diracWitness96 (p, g₁, w₁, c₁) (false, g₂, w₂, c₂) else 0 := by
     rw [Finset.sum_eq_single g₂]
     · rw [Finset.sum_eq_single w₂]
@@ -4920,7 +4952,7 @@ private lemma diracWitness96_comm_leftProj_apply (p q : Bool) (g₁ g₂ : Fin 3
     · intro h; exact absurd (Finset.mem_univ g₂) h
   have hLeft :
       (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-        (if p = false ∧ false = false ∧ g₁ = k ∧ c₁ = ck ∧ w₁ = wk ∧ (w₁ = 2 ∨ w₁ = 3) then 1 else 0) *
+        (if p = false ∧ True ∧ g₁ = k ∧ c₁ = ck ∧ w₁ = wk ∧ (w₁ = 2 ∨ w₁ = 3) then 1 else 0) *
           diracWitness96 (false, k, wk, ck) (q, g₂, w₂, c₂)) =
       if p = false ∧ (w₁ = 2 ∨ w₁ = 3) then diracWitness96 (false, g₁, w₁, c₁) (q, g₂, w₂, c₂) else 0 := by
     rw [Finset.sum_eq_single g₁]
@@ -4943,7 +4975,7 @@ private lemma diracWitness96_comm_leftProj_apply (p q : Bool) (g₁ g₂ : Fin 3
         (if p = false ∧ true = false ∧ g₁ = k ∧ c₁ = ck ∧ w₁ = wk ∧ (w₁ = 2 ∨ w₁ = 3) then 1 else 0) *
           diracWitness96 (true, k, wk, ck) (q, g₂, w₂, c₂)) = 0 := by
     simp
-  rw [hRight, hLeft, hZero1, hZero2, add_zero, add_zero]
+  rw [hZero1, hZero2, zero_add, zero_add, hRight, hLeft]
   cases p <;> cases q
   · fin_cases w₁ <;> fin_cases w₂ <;> by_cases hc : c₁ = c₂ <;>
       simp [diracWitness96, diracFull96, diracYukParticle96, hc]
@@ -4989,6 +5021,7 @@ private lemma m4_locked_uniform_SM_of_orderOne_leftProj (a : UnrestrictedPS3)
       · rw [Finset.sum_eq_single c₁]
         · simp only [C, diracWitness96_comm_leftProj_apply, Fin.val_zero, Fin.val_two,
             ↓reduceIte, M, Matrix.of_apply]
+          split_ifs <;> rfl
         · intro ck _ hck
           simp [C, diracWitness96_comm_leftProj_apply, Ne.symm hck]
         · intro h; exact absurd (Finset.mem_univ c₁) h
@@ -5006,6 +5039,7 @@ private lemma m4_locked_uniform_SM_of_orderOne_leftProj (a : UnrestrictedPS3)
       · rw [Finset.sum_eq_single c₂]
         · simp only [C, diracWitness96_comm_leftProj_apply, Fin.val_zero, Fin.val_two,
             ↓reduceIte, M, Matrix.of_apply]
+          split_ifs <;> rfl
         · intro ck _ hck
           simp [C, diracWitness96_comm_leftProj_apply, hck]
         · intro h; exact absurd (Finset.mem_univ c₂) h
@@ -5021,7 +5055,7 @@ private lemma m4_locked_uniform_SM_of_orderOne_leftProj (a : UnrestrictedPS3)
           oppAction (piPSUnrest3 a) (false, g₁, 0, c₁) (true, k, wk, ck) *
             C (true, k, wk, ck) (false, g₂, 2, c₂)) = 0 := by
       simp [C, diracWitness96_comm_leftProj_apply]
-    rw [h1, h2, hz1, hz2, add_zero, add_zero] at h0
+    rw [hz1, hz2, zero_add, zero_add, h1, h2] at h0
     exact sub_eq_zero.mp h0
   have hInterDn : ∀ c₁ c₂ : Fin 4,
       (if c₁ = 0 then yeMat else ydMat) * M c₂ c₁ = M c₂ c₁ * (if c₂ = 0 then yeMat else ydMat) := by
@@ -5042,6 +5076,7 @@ private lemma m4_locked_uniform_SM_of_orderOne_leftProj (a : UnrestrictedPS3)
       · rw [Finset.sum_eq_single c₁]
         · simp only [C, diracWitness96_comm_leftProj_apply, Fin.val_one,
             show (3 : Fin 4).val = 3 from rfl, ↓reduceIte, M, Matrix.of_apply]
+          split_ifs <;> rfl
         · intro ck _ hck
           simp [C, diracWitness96_comm_leftProj_apply, Ne.symm hck]
         · intro h; exact absurd (Finset.mem_univ c₁) h
@@ -5059,6 +5094,7 @@ private lemma m4_locked_uniform_SM_of_orderOne_leftProj (a : UnrestrictedPS3)
       · rw [Finset.sum_eq_single c₂]
         · simp only [C, diracWitness96_comm_leftProj_apply, Fin.val_one,
             show (3 : Fin 4).val = 3 from rfl, ↓reduceIte, M, Matrix.of_apply]
+          split_ifs <;> rfl
         · intro ck _ hck
           simp [C, diracWitness96_comm_leftProj_apply, hck]
         · intro h; exact absurd (Finset.mem_univ c₂) h
@@ -5074,7 +5110,7 @@ private lemma m4_locked_uniform_SM_of_orderOne_leftProj (a : UnrestrictedPS3)
           oppAction (piPSUnrest3 a) (false, g₁, 1, c₁) (true, k, wk, ck) *
             C (true, k, wk, ck) (false, g₂, 3, c₂)) = 0 := by
       simp [C, diracWitness96_comm_leftProj_apply]
-    rw [h1, h2, hz1, hz2, add_zero, add_zero] at h0
+    rw [hz1, hz2, zero_add, zero_add, h1, h2] at h0
     exact sub_eq_zero.mp h0
   -- (1) Kill all leptoquark off-diagonals `c = 0 ↔ c.succ`
   have hLq1 : ∀ c : Fin 3, M c.succ 0 = 0 := fun c => by
@@ -5087,9 +5123,9 @@ private lemma m4_locked_uniform_SM_of_orderOne_leftProj (a : UnrestrictedPS3)
     exact zero_of_yu_intertwine_yν h
   -- (2) Lock lepton entry `M 0 0 = lam • 1`
   have hYeInj : Function.Injective (![(1 : ℂ), 2, 3]) := by
-    intro i j hij; fin_cases i <;> fin_cases j <;> norm_num at hij ⊢
+    intro i j hij; fin_cases i <;> fin_cases j <;> (try rfl) <;> norm_num at hij
   have hYuInj : Function.Injective (![(10 : ℂ), 20, 30]) := by
-    intro i j hij; fin_cases i <;> fin_cases j <;> norm_num at hij ⊢
+    intro i j hij; fin_cases i <;> fin_cases j <;> (try rfl) <;> norm_num at hij
   have hM00_scalar : ∃ lam : ℂ, M 0 0 = lam • (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
     have hYe := hInterDn 0 0; simp only [↓reduceIte] at hYe
     have hYν := hInterUp 0 0; simp only [↓reduceIte] at hYν
@@ -5123,7 +5159,7 @@ private lemma m4_locked_uniform_SM_of_orderOne_leftProj (a : UnrestrictedPS3)
       rw [hlam]
       by_cases hg : g₁ = g₂
       · subst hg; simp [smColorBlock]
-      · simp [smColorBlock, hg, Matrix.one_apply_ne (Ne.symm hg)]
+      · simp [hg, Matrix.one_apply_ne (Ne.symm hg)]
     · rcases Fin.exists_succ_eq.mpr hc2 with ⟨c2', rfl⟩
       rw [hLq2 c2']
       by_cases hg : g₁ = g₂ <;> simp [smColorBlock, hg]
@@ -5136,7 +5172,7 @@ private lemma m4_locked_uniform_SM_of_orderOne_leftProj (a : UnrestrictedPS3)
       rw [hMqq_eq c2' c1']
       by_cases hg : g₁ = g₂
       · subst hg; simp [smColorBlock]
-      · simp [smColorBlock, hg, Matrix.one_apply_ne (Ne.symm hg)]
+      · simp [hg, Matrix.one_apply_ne (Ne.symm hg)]
 
 private lemma smColorBlock_isSM (lam : ℂ) (m3 : Matrix (Fin 3) (Fin 3) ℂ) (qL : QuatElem) :
     IsStandardModelElem ⟨⟨lam, 0⟩, qL, smColorBlock lam m3⟩ := by
@@ -5328,6 +5364,432 @@ private lemma diagPS3_qR_m4_uniform_SM_of_orderOne (a : Fin 3 → PatiSalamElem)
   rw [hEq]
   exact smColorBlock_isSM lam m3 (a g).qL
 
+private lemma weakSectorUnrest_opp_f
+    (lam : ℂ) (m3 : Matrix (Fin 3) (Fin 3) ℂ) (qL : Fin 3 → Fin 3 → QuatElem)
+    (g₁ g₂ : Fin 3) (w₁ c₁ w₂ c₂ : Fin 4) :
+    oppAction (piPSUnrest3 (weakSectorUnrest lam m3 qL)) (false, g₁, w₁, c₁) (false, g₂, w₂, c₂) =
+      if g₁ = g₂ ∧ w₁ = w₂ then smColorBlock lam m3 c₂ c₁ else 0 := by
+  by_cases hg : g₁ = g₂ <;> by_cases hw : w₁ = w₂
+  · subst hg; subst hw; simp [oppAction, piPSUnrest3, weakSectorUnrest]
+  · simp [oppAction, piPSUnrest3, weakSectorUnrest, hg, hw, Ne.symm hw]
+  · simp [oppAction, piPSUnrest3, weakSectorUnrest, hg, Ne.symm hg]
+  · simp [oppAction, piPSUnrest3, weakSectorUnrest, hg, hw, Ne.symm hw]
+
+private lemma weakSectorUnrest_opp_t
+    (lam : ℂ) (m3 : Matrix (Fin 3) (Fin 3) ℂ) (qL : Fin 3 → Fin 3 → QuatElem)
+    (g₁ g₂ : Fin 3) (w₁ c₁ w₂ c₂ : Fin 4) :
+    oppAction (piPSUnrest3 (weakSectorUnrest lam m3 qL)) (true, g₁, w₁, c₁) (true, g₂, w₂, c₂) =
+      if c₁ = c₂ then
+        ewBlock (if g₂ = g₁ then ⟨lam, 0⟩ else ⟨0, 0⟩) (qL g₂ g₁) w₂ w₁
+      else 0 := by
+  by_cases hc : c₁ = c₂
+  · subst hc; simp [oppAction, piPSUnrest3, weakSectorUnrest]
+  · simp [oppAction, piPSUnrest3, weakSectorUnrest, hc, Ne.symm hc]
+
+private lemma weakSectorUnrest_orderZero
+    (lam₁ lam₂ : ℂ) (m3₁ m3₂ : Matrix (Fin 3) (Fin 3) ℂ)
+    (qL₁ qL₂ : Fin 3 → Fin 3 → QuatElem) :
+    matComm (piPSUnrest3 (weakSectorUnrest lam₁ m3₁ qL₁))
+      (oppAction (piPSUnrest3 (weakSectorUnrest lam₂ m3₂ qL₂))) = 0 := by
+  set a := weakSectorUnrest lam₁ m3₁ qL₁
+  set b := weakSectorUnrest lam₂ m3₂ qL₂
+  ext ⟨p, g₁, w₁, c₁⟩ ⟨q, g₂, w₂, c₂⟩
+  simp only [matComm, Matrix.sub_apply, Matrix.mul_apply, Fintype.sum_prod_type, Fintype.sum_bool,
+    Matrix.zero_apply]
+  cases p <;> cases q
+  · have hL :
+        (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+          piPSUnrest3 a (false, g₁, w₁, c₁) (false, k, wk, ck) *
+            oppAction (piPSUnrest3 b) (false, k, wk, ck) (false, g₂, w₂, c₂)) =
+        ewBlock (a.qR g₁ g₂) (a.qL g₁ g₂) w₁ w₂ * smColorBlock lam₂ m3₂ c₂ c₁ := by
+      simp_rw [b, weakSectorUnrest_opp_f]
+      rw [Finset.sum_eq_single g₂]
+      · rw [Finset.sum_eq_single w₂]
+        · rw [Finset.sum_eq_single c₁]
+          · simp [piPSUnrest3]
+          · intro ck _ hck; simp [piPSUnrest3, Ne.symm hck]
+          · intro h; exact absurd (Finset.mem_univ c₁) h
+        · intro wk _ hwk; refine Finset.sum_eq_zero fun ck _ => by simp [hwk]
+        · intro h; exact absurd (Finset.mem_univ w₂) h
+      · intro k _ hk; refine Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => by simp [hk]
+      · intro h; exact absurd (Finset.mem_univ g₂) h
+    have hR :
+        (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+          oppAction (piPSUnrest3 b) (false, g₁, w₁, c₁) (false, k, wk, ck) *
+            piPSUnrest3 a (false, k, wk, ck) (false, g₂, w₂, c₂)) =
+        smColorBlock lam₂ m3₂ c₂ c₁ * ewBlock (a.qR g₁ g₂) (a.qL g₁ g₂) w₁ w₂ := by
+      simp_rw [b, weakSectorUnrest_opp_f]
+      rw [Finset.sum_eq_single g₁]
+      · rw [Finset.sum_eq_single w₁]
+        · rw [Finset.sum_eq_single c₂]
+          · simp [piPSUnrest3]
+          · intro ck _ hck; simp [piPSUnrest3, hck]
+          · intro h; exact absurd (Finset.mem_univ c₂) h
+        · intro wk _ hwk; refine Finset.sum_eq_zero fun ck _ => by simp [Ne.symm hwk]
+        · intro h; exact absurd (Finset.mem_univ w₁) h
+      · intro k _ hk; refine Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => by
+          simp [Ne.symm hk]
+      · intro h; exact absurd (Finset.mem_univ g₁) h
+    have hz1 :
+        (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+          piPSUnrest3 a (false, g₁, w₁, c₁) (true, k, wk, ck) *
+            oppAction (piPSUnrest3 b) (true, k, wk, ck) (false, g₂, w₂, c₂)) = 0 := by
+      simp [piPSUnrest3]
+    have hz2 :
+        (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+          oppAction (piPSUnrest3 b) (false, g₁, w₁, c₁) (true, k, wk, ck) *
+            piPSUnrest3 a (true, k, wk, ck) (false, g₂, w₂, c₂)) = 0 := by
+      simp [piPSUnrest3]
+    rw [hz1, hz2, zero_add, zero_add, hL, hR]; ring
+  · simp [piPSUnrest3, oppAction]
+  · simp [piPSUnrest3, oppAction]
+  · have hL :
+        (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+          piPSUnrest3 a (true, g₁, w₁, c₁) (true, k, wk, ck) *
+            oppAction (piPSUnrest3 b) (true, k, wk, ck) (true, g₂, w₂, c₂)) =
+        smColorBlock lam₁ m3₁ c₁ c₂ *
+          ewBlock (if g₂ = g₁ then ⟨lam₂, 0⟩ else ⟨0, 0⟩) (qL₂ g₂ g₁) w₂ w₁ := by
+      simp_rw [b, weakSectorUnrest_opp_t]
+      rw [Finset.sum_eq_single g₁]
+      · rw [Finset.sum_eq_single w₁]
+        · rw [Finset.sum_eq_single c₂]
+          · simp [piPSUnrest3, a, weakSectorUnrest]
+          · intro ck _ hck; simp [hck]
+          · intro h; exact absurd (Finset.mem_univ c₂) h
+        · intro wk _ hwk; refine Finset.sum_eq_zero fun ck _ => by simp [piPSUnrest3, Ne.symm hwk]
+        · intro h; exact absurd (Finset.mem_univ w₁) h
+      · intro k _ hk; refine Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => by
+          simp [piPSUnrest3, a, weakSectorUnrest, Ne.symm hk]
+      · intro h; exact absurd (Finset.mem_univ g₁) h
+    have hR :
+        (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+          oppAction (piPSUnrest3 b) (true, g₁, w₁, c₁) (true, k, wk, ck) *
+            piPSUnrest3 a (true, k, wk, ck) (true, g₂, w₂, c₂)) =
+        ewBlock (if g₂ = g₁ then ⟨lam₂, 0⟩ else ⟨0, 0⟩) (qL₂ g₂ g₁) w₂ w₁ *
+          smColorBlock lam₁ m3₁ c₁ c₂ := by
+      simp_rw [b, weakSectorUnrest_opp_t]
+      rw [Finset.sum_eq_single g₂]
+      · rw [Finset.sum_eq_single w₂]
+        · rw [Finset.sum_eq_single c₁]
+          · simp [piPSUnrest3, a, weakSectorUnrest]
+          · intro ck _ hck; simp [Ne.symm hck]
+          · intro h; exact absurd (Finset.mem_univ c₁) h
+        · intro wk _ hwk; refine Finset.sum_eq_zero fun ck _ => by simp [piPSUnrest3, hwk]
+        · intro h; exact absurd (Finset.mem_univ w₂) h
+      · intro k _ hk; refine Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => by
+          simp [piPSUnrest3, a, weakSectorUnrest, hk]
+      · intro h; exact absurd (Finset.mem_univ g₂) h
+    have hz1 :
+        (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+          piPSUnrest3 a (true, g₁, w₁, c₁) (false, k, wk, ck) *
+            oppAction (piPSUnrest3 b) (false, k, wk, ck) (true, g₂, w₂, c₂)) = 0 := by
+      simp [piPSUnrest3]
+    have hz2 :
+        (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+          oppAction (piPSUnrest3 b) (true, g₁, w₁, c₁) (false, k, wk, ck) *
+            piPSUnrest3 a (false, k, wk, ck) (true, g₂, w₂, c₂)) = 0 := by
+      simp [piPSUnrest3]
+    rw [hz1, hz2, add_zero, add_zero, hL, hR]; ring
+
+private lemma weakSectorUnrest_comm_tt
+    (lam₁ : ℂ) (m3₁ : Matrix (Fin 3) (Fin 3) ℂ) (qL₁ : Fin 3 → Fin 3 → QuatElem)
+    (g₁ g₂ : Fin 3) (w₁ c₁ w₂ c₂ : Fin 4) :
+    matComm diracWitness96 (piPSUnrest3 (weakSectorUnrest lam₁ m3₁ qL₁))
+      (true, g₁, w₁, c₁) (true, g₂, w₂, c₂) = 0 := by
+  set a := weakSectorUnrest lam₁ m3₁ qL₁
+  have hSm0 : ∀ c : Fin 4, smColorBlock lam₁ m3₁ 0 c = if c = 0 then lam₁ else 0 := fun c => by
+    fin_cases c <;> simp [smColorBlock]
+  have hSm0' : ∀ c : Fin 4, smColorBlock lam₁ m3₁ c 0 = if c = 0 then lam₁ else 0 := fun c => by
+    fin_cases c <;> simp [smColorBlock]
+  simp only [matComm, Matrix.sub_apply, Matrix.mul_apply, Fintype.sum_prod_type, Fintype.sum_bool]
+  have hz1 : (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+      diracWitness96 (true, g₁, w₁, c₁) (false, k, wk, ck) *
+        piPSUnrest3 a (false, k, wk, ck) (true, g₂, w₂, c₂)) = 0 := by simp [piPSUnrest3]
+  have hz2 : (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+      piPSUnrest3 a (true, g₁, w₁, c₁) (false, k, wk, ck) *
+        diracWitness96 (false, k, wk, ck) (true, g₂, w₂, c₂)) = 0 := by simp [piPSUnrest3]
+  have hL :
+      (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+        diracWitness96 (true, g₁, w₁, c₁) (true, k, wk, ck) *
+          piPSUnrest3 a (true, k, wk, ck) (true, g₂, w₂, c₂)) =
+      star (diracYukParticle96 yνMat yeMat yuMat ydMat g₁ g₂ w₁ c₁ w₂ c₁) *
+        smColorBlock lam₁ m3₁ c₁ c₂ := by
+    rw [Finset.sum_eq_single g₂]
+    · rw [Finset.sum_eq_single w₂]
+      · rw [Finset.sum_eq_single c₁]
+        · simp [diracWitness96, diracFull96, piPSUnrest3, a, weakSectorUnrest]
+        · intro ck _ hck; simp [diracWitness96, diracFull96, diracYukParticle96, Ne.symm hck]
+        · intro h; exact absurd (Finset.mem_univ c₁) h
+      · intro wk _ hwk; refine Finset.sum_eq_zero fun ck _ => by simp [piPSUnrest3, hwk]
+      · intro h; exact absurd (Finset.mem_univ w₂) h
+    · intro k _ hk; refine Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => by
+        simp [piPSUnrest3, a, weakSectorUnrest, hk]
+    · intro h; exact absurd (Finset.mem_univ g₂) h
+  have hR :
+      (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+        piPSUnrest3 a (true, g₁, w₁, c₁) (true, k, wk, ck) *
+          diracWitness96 (true, k, wk, ck) (true, g₂, w₂, c₂)) =
+      smColorBlock lam₁ m3₁ c₁ c₂ *
+        star (diracYukParticle96 yνMat yeMat yuMat ydMat g₁ g₂ w₁ c₂ w₂ c₂) := by
+    rw [Finset.sum_eq_single g₁]
+    · rw [Finset.sum_eq_single w₁]
+      · rw [Finset.sum_eq_single c₂]
+        · simp [diracWitness96, diracFull96, piPSUnrest3, a, weakSectorUnrest]
+        · intro ck _ hck; simp [diracWitness96, diracFull96, diracYukParticle96, hck]
+        · intro h; exact absurd (Finset.mem_univ c₂) h
+      · intro wk _ hwk; refine Finset.sum_eq_zero fun ck _ => by simp [piPSUnrest3, Ne.symm hwk]
+      · intro h; exact absurd (Finset.mem_univ w₁) h
+    · intro k _ hk; refine Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => by
+        simp [piPSUnrest3, a, weakSectorUnrest, Ne.symm hk]
+    · intro h; exact absurd (Finset.mem_univ g₁) h
+  rw [hz1, hz2, add_zero, add_zero, hL, hR]
+  by_cases h1 : c₁ = 0 <;> by_cases h2 : c₂ = 0
+  · subst h1; subst h2; ring
+  · subst h1; rw [hSm0 c₂]; simp [h2]
+  · subst h2; rw [hSm0' c₁]; simp [h1]
+  · have hSame : diracYukParticle96 yνMat yeMat yuMat ydMat g₁ g₂ w₁ c₁ w₂ c₁ =
+        diracYukParticle96 yνMat yeMat yuMat ydMat g₁ g₂ w₁ c₂ w₂ c₂ := by
+      simp [diracYukParticle96, h1, h2]
+    rw [hSame]; ring
+
+private lemma weakSectorUnrest_comm_ft
+    (lam₁ : ℂ) (m3₁ : Matrix (Fin 3) (Fin 3) ℂ) (qL₁ : Fin 3 → Fin 3 → QuatElem)
+    (g₁ g₂ : Fin 3) (w₁ c₁ w₂ c₂ : Fin 4) :
+    matComm diracWitness96 (piPSUnrest3 (weakSectorUnrest lam₁ m3₁ qL₁))
+      (false, g₁, w₁, c₁) (true, g₂, w₂, c₂) = 0 := by
+  set a := weakSectorUnrest lam₁ m3₁ qL₁
+  have hSm0 : ∀ c : Fin 4, smColorBlock lam₁ m3₁ 0 c = if c = 0 then lam₁ else 0 := fun c => by
+    fin_cases c <;> simp [smColorBlock]
+  simp only [matComm, Matrix.sub_apply, Matrix.mul_apply, Fintype.sum_prod_type, Fintype.sum_bool]
+  have hz1 : (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+      diracWitness96 (false, g₁, w₁, c₁) (false, k, wk, ck) *
+        piPSUnrest3 a (false, k, wk, ck) (true, g₂, w₂, c₂)) = 0 := by simp [piPSUnrest3]
+  have hz2 : (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+      piPSUnrest3 a (false, g₁, w₁, c₁) (true, k, wk, ck) *
+        diracWitness96 (true, k, wk, ck) (true, g₂, w₂, c₂)) = 0 := by simp [piPSUnrest3]
+  have hL :
+      (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+        diracWitness96 (false, g₁, w₁, c₁) (true, k, wk, ck) *
+          piPSUnrest3 a (true, k, wk, ck) (true, g₂, w₂, c₂)) =
+      if w₁ = 0 ∧ c₁ = 0 ∧ w₂ = 0 ∧ c₂ = 0 then majMat g₁ g₂ * lam₁ else 0 := by
+    rw [Finset.sum_eq_single g₂]
+    · rw [Finset.sum_eq_single (0 : Fin 4)]
+      · rw [Finset.sum_eq_single (0 : Fin 4)]
+        · by_cases h : w₁ = 0 ∧ c₁ = 0 ∧ w₂ = 0 ∧ c₂ = 0
+          · rcases h with ⟨rfl, rfl, rfl, rfl⟩
+            simp [diracWitness96, diracFull96, piPSUnrest3, a, weakSectorUnrest, hSm0]
+          · simp only [h, ↓reduceIte, diracWitness96, diracFull96, piPSUnrest3, a,
+              weakSectorUnrest, Matrix.of_apply, hSm0]
+            by_cases h1 : w₁ = 0 ∧ c₁ = 0
+            · by_cases hw2 : w₂ = 0
+              · subst hw2
+                have hc2 : c₂ ≠ 0 := fun hc => h ⟨h1.1, h1.2, rfl, hc⟩
+                simp [h1.1, h1.2, hc2]
+              · simp [Ne.symm hw2]
+            · simp [h1]
+        · intro ck _ hck; simp [diracWitness96, diracFull96, hck]
+        · intro h; exact absurd (Finset.mem_univ 0) h
+      · intro wk _ hwk; refine Finset.sum_eq_zero fun ck _ => by simp [diracWitness96, diracFull96, hwk]
+      · intro h; exact absurd (Finset.mem_univ 0) h
+    · intro k _ hk; refine Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => by
+        simp [piPSUnrest3, a, weakSectorUnrest, hk]
+    · intro h; exact absurd (Finset.mem_univ g₂) h
+  have hR :
+      (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+        piPSUnrest3 a (false, g₁, w₁, c₁) (false, k, wk, ck) *
+          diracWitness96 (false, k, wk, ck) (true, g₂, w₂, c₂)) =
+      if w₁ = 0 ∧ c₁ = 0 ∧ w₂ = 0 ∧ c₂ = 0 then lam₁ * majMat g₁ g₂ else 0 := by
+    rw [Finset.sum_eq_single g₁]
+    · rw [Finset.sum_eq_single (0 : Fin 4)]
+      · rw [Finset.sum_eq_single (0 : Fin 4)]
+        · by_cases h : w₁ = 0 ∧ c₁ = 0 ∧ w₂ = 0 ∧ c₂ = 0
+          · rcases h with ⟨rfl, rfl, rfl, rfl⟩
+            simp [diracWitness96, diracFull96, piPSUnrest3, a, weakSectorUnrest, ewBlock, QuatElem.toMat]
+          · simp only [h, ↓reduceIte, diracWitness96, diracFull96, piPSUnrest3, a,
+              weakSectorUnrest, Matrix.of_apply]
+            by_cases hw1 : w₁ = 0
+            · by_cases hc1 : c₁ = 0
+              · have h2 : ¬ (w₂ = 0 ∧ c₂ = 0) := fun hx => h ⟨hw1, hc1, hx.1, hx.2⟩
+                simp [hw1, hc1, h2]
+              · simp [hc1]
+            · have hew0 : ewBlock (⟨lam₁, 0⟩ : QuatElem) (qL₁ g₁ g₁) w₁ 0 = 0 := by
+                fin_cases w₁
+                · exact absurd rfl hw1
+                · simp [ewBlock, QuatElem.toMat]
+                · simp [ewBlock]
+                · simp [ewBlock]
+              simp [hew0]
+        · intro ck _ hck; simp [diracWitness96, diracFull96, hck]
+        · intro h; exact absurd (Finset.mem_univ 0) h
+      · intro wk _ hwk; refine Finset.sum_eq_zero fun ck _ => by simp [diracWitness96, diracFull96, hwk]
+      · intro h; exact absurd (Finset.mem_univ 0) h
+    · intro k _ hk
+      refine Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => ?_
+      by_cases hwk : wk = 0
+      · subst hwk
+        have hew : ewBlock (if g₁ = k then ⟨lam₁, 0⟩ else ⟨0, 0⟩) (qL₁ g₁ k) w₁ 0 = 0 := by
+          simp only [Ne.symm hk, ↓reduceIte]
+          fin_cases w₁ <;> simp [ewBlock, QuatElem.toMat]
+        simp [piPSUnrest3, a, weakSectorUnrest, hew]
+      · simp [diracWitness96, diracFull96, hwk]
+    · intro h; exact absurd (Finset.mem_univ g₁) h
+  rw [hz1, hz2, add_zero, zero_add, hL, hR]
+  by_cases h : w₁ = 0 ∧ c₁ = 0 ∧ w₂ = 0 ∧ c₂ = 0 <;> simp [h, mul_comm]
+
+private lemma weakSectorUnrest_comm_tf
+    (lam₁ : ℂ) (m3₁ : Matrix (Fin 3) (Fin 3) ℂ) (qL₁ : Fin 3 → Fin 3 → QuatElem)
+    (g₁ g₂ : Fin 3) (w₁ c₁ w₂ c₂ : Fin 4) :
+    matComm diracWitness96 (piPSUnrest3 (weakSectorUnrest lam₁ m3₁ qL₁))
+      (true, g₁, w₁, c₁) (false, g₂, w₂, c₂) = 0 := by
+  set a := weakSectorUnrest lam₁ m3₁ qL₁
+  have hSm0' : ∀ c : Fin 4, smColorBlock lam₁ m3₁ c 0 = if c = 0 then lam₁ else 0 := fun c => by
+    fin_cases c <;> simp [smColorBlock]
+  simp only [matComm, Matrix.sub_apply, Matrix.mul_apply, Fintype.sum_prod_type, Fintype.sum_bool]
+  have hz1 : (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+      diracWitness96 (true, g₁, w₁, c₁) (true, k, wk, ck) *
+        piPSUnrest3 a (true, k, wk, ck) (false, g₂, w₂, c₂)) = 0 := by simp [piPSUnrest3]
+  have hz2 : (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+      piPSUnrest3 a (true, g₁, w₁, c₁) (false, k, wk, ck) *
+        diracWitness96 (false, k, wk, ck) (false, g₂, w₂, c₂)) = 0 := by simp [piPSUnrest3]
+  have hL :
+      (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+        diracWitness96 (true, g₁, w₁, c₁) (false, k, wk, ck) *
+          piPSUnrest3 a (false, k, wk, ck) (false, g₂, w₂, c₂)) =
+      if w₁ = 0 ∧ c₁ = 0 ∧ w₂ = 0 ∧ c₂ = 0 then star (majMat g₂ g₁) * lam₁ else 0 := by
+    rw [Finset.sum_eq_single g₂]
+    · rw [Finset.sum_eq_single (0 : Fin 4)]
+      · rw [Finset.sum_eq_single (0 : Fin 4)]
+        · by_cases h : w₁ = 0 ∧ c₁ = 0 ∧ w₂ = 0 ∧ c₂ = 0
+          · rcases h with ⟨rfl, rfl, rfl, rfl⟩
+            simp [diracWitness96, diracFull96, piPSUnrest3, a, weakSectorUnrest, ewBlock, QuatElem.toMat]
+          · simp only [h, ↓reduceIte, diracWitness96, diracFull96, piPSUnrest3, a,
+              weakSectorUnrest, Matrix.of_apply]
+            by_cases hw2 : w₂ = 0
+            · by_cases hc2 : c₂ = 0
+              · have h1 : ¬ (w₁ = 0 ∧ c₁ = 0) := fun hx => h ⟨hx.1, hx.2, hw2, hc2⟩
+                simp [hw2, hc2, h1]
+              · simp [Ne.symm hc2]
+            · have hew0 : ewBlock (⟨lam₁, 0⟩ : QuatElem) (qL₁ g₂ g₂) 0 w₂ = 0 := by
+                fin_cases w₂
+                · exact absurd rfl hw2
+                · simp [ewBlock, QuatElem.toMat]
+                · simp [ewBlock]
+                · simp [ewBlock]
+              simp [hew0]
+        · intro ck _ hck; simp [diracWitness96, diracFull96, hck]
+        · intro h; exact absurd (Finset.mem_univ 0) h
+      · intro wk _ hwk; refine Finset.sum_eq_zero fun ck _ => by simp [diracWitness96, diracFull96, hwk]
+      · intro h; exact absurd (Finset.mem_univ 0) h
+    · intro k _ hk
+      refine Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => ?_
+      by_cases hwk : wk = 0
+      · subst hwk
+        have hew : ewBlock (if k = g₂ then ⟨lam₁, 0⟩ else ⟨0, 0⟩) (qL₁ k g₂) 0 w₂ = 0 := by
+          simp only [hk, ↓reduceIte]
+          fin_cases w₂ <;> simp [ewBlock, QuatElem.toMat]
+        simp [piPSUnrest3, a, weakSectorUnrest, hew]
+      · simp [diracWitness96, diracFull96, hwk]
+    · intro h; exact absurd (Finset.mem_univ g₂) h
+  have hR :
+      (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+        piPSUnrest3 a (true, g₁, w₁, c₁) (true, k, wk, ck) *
+          diracWitness96 (true, k, wk, ck) (false, g₂, w₂, c₂)) =
+      if w₁ = 0 ∧ c₁ = 0 ∧ w₂ = 0 ∧ c₂ = 0 then lam₁ * star (majMat g₂ g₁) else 0 := by
+    rw [Finset.sum_eq_single g₁]
+    · rw [Finset.sum_eq_single (0 : Fin 4)]
+      · rw [Finset.sum_eq_single (0 : Fin 4)]
+        · by_cases h : w₁ = 0 ∧ c₁ = 0 ∧ w₂ = 0 ∧ c₂ = 0
+          · rcases h with ⟨rfl, rfl, rfl, rfl⟩
+            simp [diracWitness96, diracFull96, piPSUnrest3, a, weakSectorUnrest, hSm0']
+          · simp only [h, ↓reduceIte, diracWitness96, diracFull96, piPSUnrest3, a,
+              weakSectorUnrest, Matrix.of_apply, hSm0']
+            by_cases hw1 : w₁ = 0
+            · by_cases hc1 : c₁ = 0
+              · have h2 : ¬ (w₂ = 0 ∧ c₂ = 0) := fun hx => h ⟨hw1, hc1, hx.1, hx.2⟩
+                simp [hw1, hc1, h2]
+              · simp [hc1]
+            · simp [hw1]
+        · intro ck _ hck; simp [diracWitness96, diracFull96, hck]
+        · intro h; exact absurd (Finset.mem_univ 0) h
+      · intro wk _ hwk; refine Finset.sum_eq_zero fun ck _ => by simp [diracWitness96, diracFull96, hwk]
+      · intro h; exact absurd (Finset.mem_univ 0) h
+    · intro k _ hk; refine Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => by
+        simp [piPSUnrest3, a, weakSectorUnrest, Ne.symm hk]
+    · intro h; exact absurd (Finset.mem_univ g₁) h
+  rw [hz1, hz2, zero_add, add_zero, hL, hR]
+  by_cases h : w₁ = 0 ∧ c₁ = 0 ∧ w₂ = 0 ∧ c₂ = 0 <;> simp [h, mul_comm]
+
+private lemma weakSectorUnrest_comm_ff_diag
+    (lam₁ : ℂ) (m3₁ : Matrix (Fin 3) (Fin 3) ℂ) (qL₁ : Fin 3 → Fin 3 → QuatElem)
+    (g₁ g₂ : Fin 3) (w₁ c₁ w₂ c₂ : Fin 4) (hne : c₁ ≠ c₂) :
+    matComm diracWitness96 (piPSUnrest3 (weakSectorUnrest lam₁ m3₁ qL₁))
+      (false, g₁, w₁, c₁) (false, g₂, w₂, c₂) = 0 := by
+  set a := weakSectorUnrest lam₁ m3₁ qL₁
+  simp only [matComm, Matrix.sub_apply, Matrix.mul_apply, Fintype.sum_prod_type, Fintype.sum_bool]
+  have hz1 : (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+      diracWitness96 (false, g₁, w₁, c₁) (false, k, wk, ck) *
+        piPSUnrest3 a (false, k, wk, ck) (false, g₂, w₂, c₂)) = 0 :=
+    Finset.sum_eq_zero fun k _ => Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => by
+      by_cases hc : c₁ = ck
+      · subst hc; simp [piPSUnrest3, hne]
+      · simp [diracWitness96, diracFull96, diracYukParticle96, hc]
+  have hz2 : (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+      diracWitness96 (false, g₁, w₁, c₁) (true, k, wk, ck) *
+        piPSUnrest3 a (true, k, wk, ck) (false, g₂, w₂, c₂)) = 0 := by simp [piPSUnrest3]
+  have hz3 : (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+      piPSUnrest3 a (false, g₁, w₁, c₁) (false, k, wk, ck) *
+        diracWitness96 (false, k, wk, ck) (false, g₂, w₂, c₂)) = 0 :=
+    Finset.sum_eq_zero fun k _ => Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => by
+      by_cases hc : c₁ = ck
+      · subst hc; simp [diracWitness96, diracFull96, diracYukParticle96, hne]
+      · simp [piPSUnrest3, hc]
+  have hz4 : (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+      piPSUnrest3 a (false, g₁, w₁, c₁) (true, k, wk, ck) *
+        diracWitness96 (true, k, wk, ck) (false, g₂, w₂, c₂)) = 0 := by simp [piPSUnrest3]
+  rw [hz1, hz2, hz3, hz4]; ring
+
+private lemma weakSectorUnrest_comm_ff_same_color
+    (lam₁ : ℂ) (m3₁ : Matrix (Fin 3) (Fin 3) ℂ) (qL₁ : Fin 3 → Fin 3 → QuatElem)
+    (g₁ g₂ : Fin 3) (w₁ w₂ c₁ c₂ : Fin 4) (hc1 : c₁ ≠ 0) (hc2 : c₂ ≠ 0) :
+    matComm diracWitness96 (piPSUnrest3 (weakSectorUnrest lam₁ m3₁ qL₁))
+      (false, g₁, w₁, c₁) (false, g₂, w₂, c₁) =
+    matComm diracWitness96 (piPSUnrest3 (weakSectorUnrest lam₁ m3₁ qL₁))
+      (false, g₁, w₁, c₂) (false, g₂, w₂, c₂) := by
+  set a := weakSectorUnrest lam₁ m3₁ qL₁
+  simp only [matComm, Matrix.sub_apply, Matrix.mul_apply, Fintype.sum_prod_type, Fintype.sum_bool]
+  have hF1 : ∀ c : Fin 4, c ≠ 0 →
+      (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+        diracWitness96 (false, g₁, w₁, c) (false, k, wk, ck) *
+          piPSUnrest3 a (false, k, wk, ck) (false, g₂, w₂, c)) =
+      ∑ k : Fin 3, ∑ wk : Fin 4,
+        diracYukParticle96 yνMat yeMat yuMat ydMat g₁ k w₁ 1 wk 1 *
+          ewBlock (a.qR k g₂) (a.qL k g₂) wk w₂ := fun c hc => by
+    refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun wk _ => ?_
+    rw [Finset.sum_eq_single c]
+    · simp [diracWitness96, diracFull96, diracYukParticle96, piPSUnrest3, hc]
+    · intro ck _ hck; simp [piPSUnrest3, hck]
+    · intro h; exact absurd (Finset.mem_univ c) h
+  have hF2 : ∀ c : Fin 4, c ≠ 0 →
+      (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+        piPSUnrest3 a (false, g₁, w₁, c) (false, k, wk, ck) *
+          diracWitness96 (false, k, wk, ck) (false, g₂, w₂, c)) =
+      ∑ k : Fin 3, ∑ wk : Fin 4,
+        ewBlock (a.qR g₁ k) (a.qL g₁ k) w₁ wk *
+          diracYukParticle96 yνMat yeMat yuMat ydMat k g₂ wk 1 w₂ 1 := fun c hc => by
+    refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun wk _ => ?_
+    rw [Finset.sum_eq_single c]
+    · simp [diracWitness96, diracFull96, diracYukParticle96, piPSUnrest3, hc]
+    · intro ck _ hck; simp [piPSUnrest3, Ne.symm hck]
+    · intro h; exact absurd (Finset.mem_univ c) h
+  have hz : ∀ c : Fin 4,
+      (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+        diracWitness96 (false, g₁, w₁, c) (true, k, wk, ck) *
+          piPSUnrest3 a (true, k, wk, ck) (false, g₂, w₂, c)) = 0 ∧
+      (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+        piPSUnrest3 a (false, g₁, w₁, c) (true, k, wk, ck) *
+          diracWitness96 (true, k, wk, ck) (false, g₂, w₂, c)) = 0 := fun _ => by simp [piPSUnrest3]
+  rw [hF1 c₁ hc1, hF1 c₂ hc2, hF2 c₁ hc1, hF2 c₂ hc2, (hz c₁).1, (hz c₁).2, (hz c₂).1, (hz c₂).2]
+
 /-- Sharp weak-sector decoupling obstruction: `I_3 ⊗ ℂ ⊕ M_3(ℍ_L) ⊕ I_3 ⊗ M_3(ℂ)` with
     completely arbitrary off-diagonal generation-mixing `qL` satisfies BOTH order-zero and full
     Connes order-one identically against `diracWitness96`. -/
@@ -5338,446 +5800,85 @@ private lemma weakSectorUnrest_orderZero_and_orderOne
     let b := weakSectorUnrest lam₂ m3₂ qL₂
     matComm (piPSUnrest3 a) (oppAction (piPSUnrest3 b)) = 0 ∧
     matComm (matComm diracWitness96 (piPSUnrest3 a)) (oppAction (piPSUnrest3 b)) = 0 := by
-  intro a b
-  have hOpp_f : ∀ (g₁ g₂ : Fin 3) (w₁ c₁ w₂ c₂ : Fin 4),
-      oppAction (piPSUnrest3 b) (false, g₁, w₁, c₁) (false, g₂, w₂, c₂) =
-        if g₁ = g₂ ∧ w₁ = w₂ then smColorBlock lam₂ m3₂ c₂ c₁ else 0 := by
-    intro g₁ g₂ w₁ c₁ w₂ c₂
-    by_cases hg : g₁ = g₂ <;> by_cases hw : w₁ = w₂
-    · subst hg; subst hw; simp [oppAction, piPSUnrest3, b, weakSectorUnrest]
-    · simp [oppAction, piPSUnrest3, b, weakSectorUnrest, hg, hw, Ne.symm hw]
-    · simp [oppAction, piPSUnrest3, b, weakSectorUnrest, hg, Ne.symm hg]
-    · simp [oppAction, piPSUnrest3, b, weakSectorUnrest, hg, Ne.symm hg, hw, Ne.symm hw]
-  have hOpp_t : ∀ (g₁ g₂ : Fin 3) (w₁ c₁ w₂ c₂ : Fin 4),
-      oppAction (piPSUnrest3 b) (true, g₁, w₁, c₁) (true, g₂, w₂, c₂) =
-        if c₁ = c₂ then
-          ewBlock (if g₂ = g₁ then ⟨lam₂, 0⟩ else ⟨0, 0⟩) (qL₂ g₂ g₁) w₂ w₁
-        else 0 := by
-    intro g₁ g₂ w₁ c₁ w₂ c₂
-    by_cases hc : c₁ = c₂
-    · subst hc; simp [oppAction, piPSUnrest3, b, weakSectorUnrest]
-    · simp [oppAction, piPSUnrest3, b, weakSectorUnrest, hc, Ne.symm hc]
-  -- (1) Order-zero `[π(a), π(b)°] = 0`
-  have hOrd0 : matComm (piPSUnrest3 a) (oppAction (piPSUnrest3 b)) = 0 := by
-    ext ⟨p, g₁, w₁, c₁⟩ ⟨q, g₂, w₂, c₂⟩
-    simp only [matComm, Matrix.sub_apply, Matrix.mul_apply, Fintype.sum_prod_type, Fintype.sum_bool,
-      Matrix.zero_apply]
-    cases p <;> cases q
-    · have hL :
-          (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-            piPSUnrest3 a (false, g₁, w₁, c₁) (false, k, wk, ck) *
-              oppAction (piPSUnrest3 b) (false, k, wk, ck) (false, g₂, w₂, c₂)) =
-          ewBlock (a.qR g₁ g₂) (a.qL g₁ g₂) w₁ w₂ * smColorBlock lam₂ m3₂ c₂ c₁ := by
-        simp_rw [hOpp_f]
-        rw [Finset.sum_eq_single g₂]
-        · rw [Finset.sum_eq_single w₂]
-          · rw [Finset.sum_eq_single c₁]
-            · simp [piPSUnrest3]
-            · intro ck _ hck; simp [piPSUnrest3, Ne.symm hck]
-            · intro h; exact absurd (Finset.mem_univ c₁) h
-          · intro wk _ hwk; refine Finset.sum_eq_zero fun ck _ => by simp [hwk]
-          · intro h; exact absurd (Finset.mem_univ w₂) h
-        · intro k _ hk; refine Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => by simp [hk]
-        · intro h; exact absurd (Finset.mem_univ g₂) h
-      have hR :
-          (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-            oppAction (piPSUnrest3 b) (false, g₁, w₁, c₁) (false, k, wk, ck) *
-              piPSUnrest3 a (false, k, wk, ck) (false, g₂, w₂, c₂)) =
-          smColorBlock lam₂ m3₂ c₂ c₁ * ewBlock (a.qR g₁ g₂) (a.qL g₁ g₂) w₁ w₂ := by
-        simp_rw [hOpp_f]
-        rw [Finset.sum_eq_single g₁]
-        · rw [Finset.sum_eq_single w₁]
-          · rw [Finset.sum_eq_single c₂]
-            · simp [piPSUnrest3]
-            · intro ck _ hck; simp [piPSUnrest3, hck]
-            · intro h; exact absurd (Finset.mem_univ c₂) h
-          · intro wk _ hwk; refine Finset.sum_eq_zero fun ck _ => by simp [Ne.symm hwk]
-          · intro h; exact absurd (Finset.mem_univ w₁) h
-        · intro k _ hk; refine Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => by
-            simp [Ne.symm hk]
-        · intro h; exact absurd (Finset.mem_univ g₁) h
-      have hz1 :
-          (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-            piPSUnrest3 a (false, g₁, w₁, c₁) (true, k, wk, ck) *
-              oppAction (piPSUnrest3 b) (true, k, wk, ck) (false, g₂, w₂, c₂)) = 0 := by
-        simp [piPSUnrest3]
-      have hz2 :
-          (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-            oppAction (piPSUnrest3 b) (false, g₁, w₁, c₁) (true, k, wk, ck) *
-              piPSUnrest3 a (true, k, wk, ck) (false, g₂, w₂, c₂)) = 0 := by
-        simp [piPSUnrest3]
-      rw [hL, hR, hz1, hz2, add_zero, add_zero]; ring
-    · simp [piPSUnrest3, oppAction]
-    · simp [piPSUnrest3, oppAction]
-    · have hL :
-          (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-            piPSUnrest3 a (true, g₁, w₁, c₁) (true, k, wk, ck) *
-              oppAction (piPSUnrest3 b) (true, k, wk, ck) (true, g₂, w₂, c₂)) =
-          smColorBlock lam₁ m3₁ c₁ c₂ *
-            ewBlock (if g₂ = g₁ then ⟨lam₂, 0⟩ else ⟨0, 0⟩) (qL₂ g₂ g₁) w₂ w₁ := by
-        simp_rw [hOpp_t]
-        rw [Finset.sum_eq_single g₁]
-        · rw [Finset.sum_eq_single w₁]
-          · rw [Finset.sum_eq_single c₂]
-            · simp [piPSUnrest3, a, weakSectorUnrest]
-            · intro ck _ hck; simp [hck]
-            · intro h; exact absurd (Finset.mem_univ c₂) h
-          · intro wk _ hwk; refine Finset.sum_eq_zero fun ck _ => by simp [piPSUnrest3, Ne.symm hwk]
-          · intro h; exact absurd (Finset.mem_univ w₁) h
-        · intro k _ hk; refine Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => by
-            simp [piPSUnrest3, a, weakSectorUnrest, Ne.symm hk]
-        · intro h; exact absurd (Finset.mem_univ g₁) h
-      have hR :
-          (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-            oppAction (piPSUnrest3 b) (true, g₁, w₁, c₁) (true, k, wk, ck) *
-              piPSUnrest3 a (true, k, wk, ck) (true, g₂, w₂, c₂)) =
-          ewBlock (if g₂ = g₁ then ⟨lam₂, 0⟩ else ⟨0, 0⟩) (qL₂ g₂ g₁) w₂ w₁ *
-            smColorBlock lam₁ m3₁ c₁ c₂ := by
-        simp_rw [hOpp_t]
-        rw [Finset.sum_eq_single g₂]
-        · rw [Finset.sum_eq_single w₂]
-          · rw [Finset.sum_eq_single c₁]
-            · simp [piPSUnrest3, a, weakSectorUnrest]
-            · intro ck _ hck; simp [Ne.symm hck]
-            · intro h; exact absurd (Finset.mem_univ c₁) h
-          · intro wk _ hwk; refine Finset.sum_eq_zero fun ck _ => by simp [piPSUnrest3, hwk]
-          · intro h; exact absurd (Finset.mem_univ w₂) h
-        · intro k _ hk; refine Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => by
-            simp [piPSUnrest3, a, weakSectorUnrest, hk]
-        · intro h; exact absurd (Finset.mem_univ g₂) h
-      have hz1 :
-          (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-            piPSUnrest3 a (true, g₁, w₁, c₁) (false, k, wk, ck) *
-              oppAction (piPSUnrest3 b) (false, k, wk, ck) (true, g₂, w₂, c₂)) = 0 := by
-        simp [piPSUnrest3]
-      have hz2 :
-          (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-            oppAction (piPSUnrest3 b) (true, g₁, w₁, c₁) (false, k, wk, ck) *
-              piPSUnrest3 a (false, k, wk, ck) (true, g₂, w₂, c₂)) = 0 := by
-        simp [piPSUnrest3]
-      rw [hL, hR, hz1, hz2, zero_add, zero_add]; ring
-  -- (2) Compute `C := [diracWitness96, piPSUnrest3 a]`: vanishes on `true, true`, `false, true`, `true, false`,
-  --     and on `false, false` is diagonal in color and identical across `c ∈ {1, 2, 3}`!
+  refine ⟨weakSectorUnrest_orderZero lam₁ lam₂ m3₁ m3₂ qL₁ qL₂, ?_⟩
+  set a := weakSectorUnrest lam₁ m3₁ qL₁
+  set b := weakSectorUnrest lam₂ m3₂ qL₂
   set C := matComm diracWitness96 (piPSUnrest3 a)
-  have hSm0 : ∀ c : Fin 4, smColorBlock lam₁ m3₁ 0 c = if c = 0 then lam₁ else 0 := fun c => by
-    fin_cases c <;> simp [smColorBlock]
-  have hSm0' : ∀ c : Fin 4, smColorBlock lam₁ m3₁ c 0 = if c = 0 then lam₁ else 0 := fun c => by
-    fin_cases c <;> simp [smColorBlock]
-  have hC_tt : ∀ (g₁ g₂ : Fin 3) (w₁ c₁ w₂ c₂ : Fin 4),
-      C (true, g₁, w₁, c₁) (true, g₂, w₂, c₂) = 0 := by
-    intro g₁ g₂ w₁ c₁ w₂ c₂
-    simp only [C, matComm, Matrix.sub_apply, Matrix.mul_apply, Fintype.sum_prod_type, Fintype.sum_bool]
-    have hz1 : (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-        diracWitness96 (true, g₁, w₁, c₁) (false, k, wk, ck) *
-          piPSUnrest3 a (false, k, wk, ck) (true, g₂, w₂, c₂)) = 0 := by simp [piPSUnrest3]
+  ext ⟨p, g₁, w₁, c₁⟩ ⟨q, g₂, w₂, c₂⟩
+  simp only [matComm, Matrix.sub_apply, Matrix.mul_apply, Fintype.sum_prod_type, Fintype.sum_bool,
+    Matrix.zero_apply]
+  cases p <;> cases q
+  · have hz1 : (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
+        C (false, g₁, w₁, c₁) (true, k, wk, ck) *
+          oppAction (piPSUnrest3 b) (true, k, wk, ck) (false, g₂, w₂, c₂)) = 0 := by
+      simp [C, a, weakSectorUnrest_comm_ft]
     have hz2 : (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-        piPSUnrest3 a (true, g₁, w₁, c₁) (false, k, wk, ck) *
-          diracWitness96 (false, k, wk, ck) (true, g₂, w₂, c₂)) = 0 := by simp [piPSUnrest3]
+        oppAction (piPSUnrest3 b) (false, g₁, w₁, c₁) (true, k, wk, ck) *
+          C (true, k, wk, ck) (false, g₂, w₂, c₂)) = 0 := by
+      simp [C, a, weakSectorUnrest_comm_tf]
     have hL :
         (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-          diracWitness96 (true, g₁, w₁, c₁) (true, k, wk, ck) *
-            piPSUnrest3 a (true, k, wk, ck) (true, g₂, w₂, c₂)) =
-        star (diracYukParticle96 yνMat yeMat yuMat ydMat g₁ g₂ w₁ c₁ w₂ c₁) *
-          smColorBlock lam₁ m3₁ c₁ c₂ := by
+          C (false, g₁, w₁, c₁) (false, k, wk, ck) *
+            oppAction (piPSUnrest3 b) (false, k, wk, ck) (false, g₂, w₂, c₂)) =
+        C (false, g₁, w₁, c₁) (false, g₂, w₂, c₁) * smColorBlock lam₂ m3₂ c₂ c₁ := by
+      simp_rw [b, weakSectorUnrest_opp_f]
       rw [Finset.sum_eq_single g₂]
       · rw [Finset.sum_eq_single w₂]
         · rw [Finset.sum_eq_single c₁]
-          · simp [diracWitness96, diracFull96, piPSUnrest3, a, weakSectorUnrest]
-          · intro ck _ hck; simp [diracWitness96, diracFull96, diracYukParticle96, Ne.symm hck]
+          · simp
+          · intro ck _ hck
+            rw [show C (false, g₁, w₁, c₁) (false, g₂, w₂, ck) = 0 from
+              weakSectorUnrest_comm_ff_diag lam₁ m3₁ qL₁ g₁ g₂ w₁ c₁ w₂ ck (Ne.symm hck), zero_mul]
           · intro h; exact absurd (Finset.mem_univ c₁) h
-        · intro wk _ hwk; refine Finset.sum_eq_zero fun ck _ => by simp [piPSUnrest3, hwk]
+        · intro wk _ hwk; refine Finset.sum_eq_zero fun ck _ => by simp [hwk]
         · intro h; exact absurd (Finset.mem_univ w₂) h
-      · intro k _ hk; refine Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => by
-          simp [piPSUnrest3, a, weakSectorUnrest, hk]
+      · intro k _ hk; refine Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => by simp [hk]
       · intro h; exact absurd (Finset.mem_univ g₂) h
     have hR :
         (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-          piPSUnrest3 a (true, g₁, w₁, c₁) (true, k, wk, ck) *
-            diracWitness96 (true, k, wk, ck) (true, g₂, w₂, c₂)) =
-        smColorBlock lam₁ m3₁ c₁ c₂ *
-          star (diracYukParticle96 yνMat yeMat yuMat ydMat g₁ g₂ w₁ c₂ w₂ c₂) := by
+          oppAction (piPSUnrest3 b) (false, g₁, w₁, c₁) (false, k, wk, ck) *
+            C (false, k, wk, ck) (false, g₂, w₂, c₂)) =
+        smColorBlock lam₂ m3₂ c₂ c₁ * C (false, g₁, w₁, c₂) (false, g₂, w₂, c₂) := by
+      simp_rw [b, weakSectorUnrest_opp_f]
       rw [Finset.sum_eq_single g₁]
       · rw [Finset.sum_eq_single w₁]
         · rw [Finset.sum_eq_single c₂]
-          · simp [diracWitness96, diracFull96, piPSUnrest3, a, weakSectorUnrest]
-          · intro ck _ hck; simp [diracWitness96, diracFull96, diracYukParticle96, hck]
+          · simp
+          · intro ck _ hck
+            rw [show C (false, g₁, w₁, ck) (false, g₂, w₂, c₂) = 0 from
+              weakSectorUnrest_comm_ff_diag lam₁ m3₁ qL₁ g₁ g₂ w₁ ck w₂ c₂ hck, mul_zero]
           · intro h; exact absurd (Finset.mem_univ c₂) h
-        · intro wk _ hwk; refine Finset.sum_eq_zero fun ck _ => by simp [piPSUnrest3, Ne.symm hwk]
+        · intro wk _ hwk; refine Finset.sum_eq_zero fun ck _ => by simp [Ne.symm hwk]
         · intro h; exact absurd (Finset.mem_univ w₁) h
       · intro k _ hk; refine Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => by
-          simp [piPSUnrest3, a, weakSectorUnrest, Ne.symm hk]
+          simp [Ne.symm hk]
       · intro h; exact absurd (Finset.mem_univ g₁) h
     rw [hz1, hz2, zero_add, zero_add, hL, hR]
     by_cases h1 : c₁ = 0 <;> by_cases h2 : c₂ = 0
     · subst h1; subst h2; ring
-    · subst h1; rw [hSm0 c₂]; simp [h2]
-    · subst h2; rw [hSm0' c₁]; simp [h1]
-    · have hSame : diracYukParticle96 yνMat yeMat yuMat ydMat g₁ g₂ w₁ c₁ w₂ c₁ =
-          diracYukParticle96 yνMat yeMat yuMat ydMat g₁ g₂ w₁ c₂ w₂ c₂ := by
-        simp [diracYukParticle96, h1, h2]
-      rw [hSame]; ring
-  have hC_ft : ∀ (g₁ g₂ : Fin 3) (w₁ c₁ w₂ c₂ : Fin 4),
-      C (false, g₁, w₁, c₁) (true, g₂, w₂, c₂) = 0 := by
-    intro g₁ g₂ w₁ c₁ w₂ c₂
-    simp only [C, matComm, Matrix.sub_apply, Matrix.mul_apply, Fintype.sum_prod_type, Fintype.sum_bool]
-    have hz1 : (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-        diracWitness96 (false, g₁, w₁, c₁) (false, k, wk, ck) *
-          piPSUnrest3 a (false, k, wk, ck) (true, g₂, w₂, c₂)) = 0 := by simp [piPSUnrest3]
-    have hz2 : (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-        piPSUnrest3 a (false, g₁, w₁, c₁) (true, k, wk, ck) *
-          diracWitness96 (true, k, wk, ck) (true, g₂, w₂, c₂)) = 0 := by simp [piPSUnrest3]
-    have hL :
-        (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-          diracWitness96 (false, g₁, w₁, c₁) (true, k, wk, ck) *
-            piPSUnrest3 a (true, k, wk, ck) (true, g₂, w₂, c₂)) =
-        if w₁ = 0 ∧ c₁ = 0 ∧ w₂ = 0 ∧ c₂ = 0 then majMat g₁ g₂ * lam₁ else 0 := by
-      rw [Finset.sum_eq_single g₂]
-      · rw [Finset.sum_eq_single (0 : Fin 4)]
-        · rw [Finset.sum_eq_single (0 : Fin 4)]
-          · by_cases h : w₁ = 0 ∧ c₁ = 0 ∧ w₂ = 0 ∧ c₂ = 0
-            · rcases h with ⟨rfl, rfl, rfl, rfl⟩
-              simp [diracWitness96, diracFull96, piPSUnrest3, a, weakSectorUnrest, hSm0]
-            · simp only [h, ↓reduceIte, diracWitness96, diracFull96, piPSUnrest3, a,
-                weakSectorUnrest, Matrix.of_apply, hSm0]
-              by_cases h1 : w₁ = 0 ∧ c₁ = 0
-              · by_cases hw2 : (0 : Fin 4) = w₂
-                · have hc2 : c₂ ≠ 0 := fun hc => h ⟨h1.1, h1.2, hw2.symm, hc⟩
-                  simp [h1.1, h1.2, hw2, hc2]
-                · simp [hw2]
-              · simp [h1]
-          · intro ck _ hck; simp [diracWitness96, diracFull96, hck]
-          · intro h; exact absurd (Finset.mem_univ 0) h
-        · intro wk _ hwk; refine Finset.sum_eq_zero fun ck _ => by simp [diracWitness96, diracFull96, hwk]
-        · intro h; exact absurd (Finset.mem_univ 0) h
-      · intro k _ hk; refine Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => by
-          simp [piPSUnrest3, a, weakSectorUnrest, hk]
-      · intro h; exact absurd (Finset.mem_univ g₂) h
-    have hR :
-        (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-          piPSUnrest3 a (false, g₁, w₁, c₁) (false, k, wk, ck) *
-            diracWitness96 (false, k, wk, ck) (true, g₂, w₂, c₂)) =
-        if w₁ = 0 ∧ c₁ = 0 ∧ w₂ = 0 ∧ c₂ = 0 then lam₁ * majMat g₁ g₂ else 0 := by
-      rw [Finset.sum_eq_single g₁]
-      · rw [Finset.sum_eq_single (0 : Fin 4)]
-        · rw [Finset.sum_eq_single (0 : Fin 4)]
-          · by_cases h : w₁ = 0 ∧ c₁ = 0 ∧ w₂ = 0 ∧ c₂ = 0
-            · rcases h with ⟨rfl, rfl, rfl, rfl⟩
-              simp [diracWitness96, diracFull96, piPSUnrest3, a, weakSectorUnrest, ewBlock, QuatElem.toMat]
-            · simp only [h, ↓reduceIte, diracWitness96, diracFull96, piPSUnrest3, a,
-                weakSectorUnrest, Matrix.of_apply]
-              by_cases hw1 : w₁ = 0
-              · by_cases hc1 : c₁ = 0
-                · have h2 : ¬ (w₂ = 0 ∧ c₂ = 0) := fun hx => h ⟨hw1, hc1, hx.1, hx.2⟩
-                  simp [hw1, hc1, h2]
-                · simp [hc1]
-              · fin_cases w₁ <;> simp_all [ewBlock, QuatElem.toMat]
-          · intro ck _ hck; simp [diracWitness96, diracFull96, hck]
-          · intro h; exact absurd (Finset.mem_univ 0) h
-        · intro wk _ hwk; refine Finset.sum_eq_zero fun ck _ => by simp [diracWitness96, diracFull96, hwk]
-        · intro h; exact absurd (Finset.mem_univ 0) h
-      · intro k _ hk
-        refine Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => ?_
-        by_cases hwk : wk = 0
-        · subst hwk
-          have hew : ewBlock (if g₁ = k then ⟨lam₁, 0⟩ else ⟨0, 0⟩) (qL₁ g₁ k) w₁ 0 = 0 := by
-            simp only [Ne.symm hk, ↓reduceIte]
-            fin_cases w₁ <;> simp [ewBlock, QuatElem.toMat]
-          simp [piPSUnrest3, a, weakSectorUnrest, hew]
-        · simp [diracWitness96, diracFull96, hwk]
-      · intro h; exact absurd (Finset.mem_univ g₁) h
-    rw [hz1, hz2, zero_add, add_zero, hL, hR]
-    by_cases h : w₁ = 0 ∧ c₁ = 0 ∧ w₂ = 0 ∧ c₂ = 0 <;> simp [h, mul_comm]
-  have hC_tf : ∀ (g₁ g₂ : Fin 3) (w₁ c₁ w₂ c₂ : Fin 4),
-      C (true, g₁, w₁, c₁) (false, g₂, w₂, c₂) = 0 := by
-    intro g₁ g₂ w₁ c₁ w₂ c₂
-    simp only [C, matComm, Matrix.sub_apply, Matrix.mul_apply, Fintype.sum_prod_type, Fintype.sum_bool]
-    have hz1 : (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-        diracWitness96 (true, g₁, w₁, c₁) (true, k, wk, ck) *
-          piPSUnrest3 a (true, k, wk, ck) (false, g₂, w₂, c₂)) = 0 := by simp [piPSUnrest3]
-    have hz2 : (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-        piPSUnrest3 a (true, g₁, w₁, c₁) (false, k, wk, ck) *
-          diracWitness96 (false, k, wk, ck) (false, g₂, w₂, c₂)) = 0 := by simp [piPSUnrest3]
-    have hL :
-        (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-          diracWitness96 (true, g₁, w₁, c₁) (false, k, wk, ck) *
-            piPSUnrest3 a (false, k, wk, ck) (false, g₂, w₂, c₂)) =
-        if w₁ = 0 ∧ c₁ = 0 ∧ w₂ = 0 ∧ c₂ = 0 then star (majMat g₂ g₁) * lam₁ else 0 := by
-      rw [Finset.sum_eq_single g₂]
-      · rw [Finset.sum_eq_single (0 : Fin 4)]
-        · rw [Finset.sum_eq_single (0 : Fin 4)]
-          · by_cases h : w₁ = 0 ∧ c₁ = 0 ∧ w₂ = 0 ∧ c₂ = 0
-            · rcases h with ⟨rfl, rfl, rfl, rfl⟩
-              simp [diracWitness96, diracFull96, piPSUnrest3, a, weakSectorUnrest, ewBlock, QuatElem.toMat]
-            · simp only [h, ↓reduceIte, diracWitness96, diracFull96, piPSUnrest3, a,
-                weakSectorUnrest, Matrix.of_apply]
-              by_cases hw2 : w₂ = 0
-              · by_cases hc2 : c₂ = 0
-                · have h1 : ¬ (w₁ = 0 ∧ c₁ = 0) := fun hx => h ⟨hx.1, hx.2, hw2, hc2⟩
-                  simp [hw2, hc2, h1]
-                · simp [Ne.symm hc2]
-              · fin_cases w₂ <;> simp_all [ewBlock, QuatElem.toMat]
-          · intro ck _ hck; simp [diracWitness96, diracFull96, hck]
-          · intro h; exact absurd (Finset.mem_univ 0) h
-        · intro wk _ hwk; refine Finset.sum_eq_zero fun ck _ => by simp [diracWitness96, diracFull96, hwk]
-        · intro h; exact absurd (Finset.mem_univ 0) h
-      · intro k _ hk
-        refine Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => ?_
-        by_cases hwk : wk = 0
-        · subst hwk
-          have hew : ewBlock (if k = g₂ then ⟨lam₁, 0⟩ else ⟨0, 0⟩) (qL₁ k g₂) 0 w₂ = 0 := by
-            simp only [hk, ↓reduceIte]
-            fin_cases w₂ <;> simp [ewBlock, QuatElem.toMat]
-          simp [piPSUnrest3, a, weakSectorUnrest, hew]
-        · simp [diracWitness96, diracFull96, hwk]
-      · intro h; exact absurd (Finset.mem_univ g₂) h
-    have hR :
-        (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-          piPSUnrest3 a (true, g₁, w₁, c₁) (true, k, wk, ck) *
-            diracWitness96 (true, k, wk, ck) (false, g₂, w₂, c₂)) =
-        if w₁ = 0 ∧ c₁ = 0 ∧ w₂ = 0 ∧ c₂ = 0 then lam₁ * star (majMat g₂ g₁) else 0 := by
-      rw [Finset.sum_eq_single g₁]
-      · rw [Finset.sum_eq_single (0 : Fin 4)]
-        · rw [Finset.sum_eq_single (0 : Fin 4)]
-          · by_cases h : w₁ = 0 ∧ c₁ = 0 ∧ w₂ = 0 ∧ c₂ = 0
-            · rcases h with ⟨rfl, rfl, rfl, rfl⟩
-              simp [diracWitness96, diracFull96, piPSUnrest3, a, weakSectorUnrest, hSm0']
-            · simp only [h, ↓reduceIte, diracWitness96, diracFull96, piPSUnrest3, a,
-                weakSectorUnrest, Matrix.of_apply, hSm0']
-              by_cases hw1 : w₁ = 0
-              · by_cases hc1 : c₁ = 0
-                · have h2 : ¬ (w₂ = 0 ∧ c₂ = 0) := fun hx => h ⟨hw1, hc1, hx.1, hx.2⟩
-                  simp [hw1, hc1, h2]
-                · simp [hc1]
-              · simp [hw1]
-          · intro ck _ hck; simp [diracWitness96, diracFull96, hck]
-          · intro h; exact absurd (Finset.mem_univ 0) h
-        · intro wk _ hwk; refine Finset.sum_eq_zero fun ck _ => by simp [diracWitness96, diracFull96, hwk]
-        · intro h; exact absurd (Finset.mem_univ 0) h
-      · intro k _ hk; refine Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => by
-          simp [piPSUnrest3, a, weakSectorUnrest, Ne.symm hk]
-      · intro h; exact absurd (Finset.mem_univ g₁) h
-    rw [hz1, hz2, add_zero, zero_add, hL, hR]
-    by_cases h : w₁ = 0 ∧ c₁ = 0 ∧ w₂ = 0 ∧ c₂ = 0 <;> simp [h, mul_comm]
-  have hC_ff_diag : ∀ (g₁ g₂ : Fin 3) (w₁ c₁ w₂ c₂ : Fin 4), c₁ ≠ c₂ →
-      C (false, g₁, w₁, c₁) (false, g₂, w₂, c₂) = 0 := by
-    intro g₁ g₂ w₁ c₁ w₂ c₂ hne
-    simp only [C, matComm, Matrix.sub_apply, Matrix.mul_apply, Fintype.sum_prod_type, Fintype.sum_bool]
-    have hz1 : (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-        diracWitness96 (false, g₁, w₁, c₁) (false, k, wk, ck) *
-          piPSUnrest3 a (false, k, wk, ck) (false, g₂, w₂, c₂)) = 0 :=
-      Finset.sum_eq_zero fun k _ => Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => by
-        by_cases hc : c₁ = ck
-        · subst hc; simp [piPSUnrest3, hne]
-        · simp [diracWitness96, diracFull96, diracYukParticle96, hc]
-    have hz2 : (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-        diracWitness96 (false, g₁, w₁, c₁) (true, k, wk, ck) *
-          piPSUnrest3 a (true, k, wk, ck) (false, g₂, w₂, c₂)) = 0 := by simp [piPSUnrest3]
-    have hz3 : (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-        piPSUnrest3 a (false, g₁, w₁, c₁) (false, k, wk, ck) *
-          diracWitness96 (false, k, wk, ck) (false, g₂, w₂, c₂)) = 0 :=
-      Finset.sum_eq_zero fun k _ => Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => by
-        by_cases hc : c₁ = ck
-        · subst hc; simp [diracWitness96, diracFull96, diracYukParticle96, hne]
-        · simp [piPSUnrest3, hc]
-    have hz4 : (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-        piPSUnrest3 a (false, g₁, w₁, c₁) (true, k, wk, ck) *
-          diracWitness96 (true, k, wk, ck) (false, g₂, w₂, c₂)) = 0 := by simp [piPSUnrest3]
-    rw [hz1, hz2, hz3, hz4]; ring
-  have hC_ff_same_color : ∀ (g₁ g₂ : Fin 3) (w₁ w₂ c₁ c₂ : Fin 4), c₁ ≠ 0 → c₂ ≠ 0 →
-      C (false, g₁, w₁, c₁) (false, g₂, w₂, c₁) = C (false, g₁, w₁, c₂) (false, g₂, w₂, c₂) := by
-    intro g₁ g₂ w₁ w₂ c₁ c₂ hc1 hc2
-    simp only [C, matComm, Matrix.sub_apply, Matrix.mul_apply, Fintype.sum_prod_type, Fintype.sum_bool]
-    have hF1 : ∀ c : Fin 4, c ≠ 0 →
-        (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-          diracWitness96 (false, g₁, w₁, c) (false, k, wk, ck) *
-            piPSUnrest3 a (false, k, wk, ck) (false, g₂, w₂, c)) =
-        ∑ k : Fin 3, ∑ wk : Fin 4,
-          diracYukParticle96 yνMat yeMat yuMat ydMat g₁ k w₁ 1 wk 1 *
-            ewBlock (a.qR k g₂) (a.qL k g₂) wk w₂ := fun c hc => by
-      refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun wk _ => ?_
-      rw [Finset.sum_eq_single c]
-      · simp [diracWitness96, diracFull96, diracYukParticle96, piPSUnrest3, hc]
-      · intro ck _ hck; simp [piPSUnrest3, hck]
-      · intro h; exact absurd (Finset.mem_univ c) h
-    have hF2 : ∀ c : Fin 4, c ≠ 0 →
-        (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-          piPSUnrest3 a (false, g₁, w₁, c) (false, k, wk, ck) *
-            diracWitness96 (false, k, wk, ck) (false, g₂, w₂, c)) =
-        ∑ k : Fin 3, ∑ wk : Fin 4,
-          ewBlock (a.qR g₁ k) (a.qL g₁ k) w₁ wk *
-            diracYukParticle96 yνMat yeMat yuMat ydMat k g₂ wk 1 w₂ 1 := fun c hc => by
-      refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun wk _ => ?_
-      rw [Finset.sum_eq_single c]
-      · simp [diracWitness96, diracFull96, diracYukParticle96, piPSUnrest3, hc]
-      · intro ck _ hck; simp [piPSUnrest3, Ne.symm hck]
-      · intro h; exact absurd (Finset.mem_univ c) h
-    have hz : ∀ c : Fin 4,
-        (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-          diracWitness96 (false, g₁, w₁, c) (true, k, wk, ck) *
-            piPSUnrest3 a (true, k, wk, ck) (false, g₂, w₂, c)) = 0 ∧
-        (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-          piPSUnrest3 a (false, g₁, w₁, c) (true, k, wk, ck) *
-            diracWitness96 (true, k, wk, ck) (false, g₂, w₂, c)) = 0 := fun _ => by simp [piPSUnrest3]
-    rw [hF1 c₁ hc1, hF1 c₂ hc2, hF2 c₁ hc1, hF2 c₂ hc2, (hz c₁).1, (hz c₁).2, (hz c₂).1, (hz c₂).2]
-  -- (3) Order-one `[C, π(b)°] = 0`
-  have hOrd1 : matComm C (oppAction (piPSUnrest3 b)) = 0 := by
-    ext ⟨p, g₁, w₁, c₁⟩ ⟨q, g₂, w₂, c₂⟩
-    simp only [matComm, Matrix.sub_apply, Matrix.mul_apply, Fintype.sum_prod_type, Fintype.sum_bool,
-      Matrix.zero_apply]
-    cases p <;> cases q
-    · have hz1 : (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-          C (false, g₁, w₁, c₁) (true, k, wk, ck) *
-            oppAction (piPSUnrest3 b) (true, k, wk, ck) (false, g₂, w₂, c₂)) = 0 := by
-        simp [hC_ft]
-      have hz2 : (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-          oppAction (piPSUnrest3 b) (false, g₁, w₁, c₁) (true, k, wk, ck) *
-            C (true, k, wk, ck) (false, g₂, w₂, c₂)) = 0 := by
-        simp [hC_tf]
-      have hL :
-          (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-            C (false, g₁, w₁, c₁) (false, k, wk, ck) *
-              oppAction (piPSUnrest3 b) (false, k, wk, ck) (false, g₂, w₂, c₂)) =
-          C (false, g₁, w₁, c₁) (false, g₂, w₂, c₁) * smColorBlock lam₂ m3₂ c₂ c₁ := by
-        simp_rw [hOpp_f]
-        rw [Finset.sum_eq_single g₂]
-        · rw [Finset.sum_eq_single w₂]
-          · rw [Finset.sum_eq_single c₁]
-            · simp
-            · intro ck _ hck; rw [hC_ff_diag _ _ _ _ _ _ (Ne.symm hck), zero_mul]
-            · intro h; exact absurd (Finset.mem_univ c₁) h
-          · intro wk _ hwk; refine Finset.sum_eq_zero fun ck _ => by simp [hwk]
-          · intro h; exact absurd (Finset.mem_univ w₂) h
-        · intro k _ hk; refine Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => by simp [hk]
-        · intro h; exact absurd (Finset.mem_univ g₂) h
-      have hR :
-          (∑ k : Fin 3, ∑ wk : Fin 4, ∑ ck : Fin 4,
-            oppAction (piPSUnrest3 b) (false, g₁, w₁, c₁) (false, k, wk, ck) *
-              C (false, k, wk, ck) (false, g₂, w₂, c₂)) =
-          smColorBlock lam₂ m3₂ c₂ c₁ * C (false, g₁, w₁, c₂) (false, g₂, w₂, c₂) := by
-        simp_rw [hOpp_f]
-        rw [Finset.sum_eq_single g₁]
-        · rw [Finset.sum_eq_single w₁]
-          · rw [Finset.sum_eq_single c₂]
-            · simp
-            · intro ck _ hck; rw [hC_ff_diag _ _ _ _ _ _ hck, mul_zero]
-            · intro h; exact absurd (Finset.mem_univ c₂) h
-          · intro wk _ hwk; refine Finset.sum_eq_zero fun ck _ => by simp [Ne.symm hwk]
-          · intro h; exact absurd (Finset.mem_univ w₁) h
-        · intro k _ hk; refine Finset.sum_eq_zero fun wk _ => Finset.sum_eq_zero fun ck _ => by
-            simp [Ne.symm hk]
-        · intro h; exact absurd (Finset.mem_univ g₁) h
-      rw [hz1, hz2, add_zero, add_zero, hL, hR]
-      by_cases h1 : c₁ = 0 <;> by_cases h2 : c₂ = 0
-      · subst h1; subst h2; ring
-      · subst h1; have h0 : smColorBlock lam₂ m3₂ c₂ 0 = 0 := by fin_cases c₂ <;> simp_all [smColorBlock]
-        rw [h0]; ring
-      · subst h2; have h0 : smColorBlock lam₂ m3₂ 0 c₁ = 0 := by fin_cases c₁ <;> simp_all [smColorBlock]
-        rw [h0]; ring
-      · rw [hC_ff_same_color g₁ g₂ w₁ w₂ c₁ c₂ h1 h2]; ring
-    · simp [hC_ft, hC_tt, oppAction, piPSUnrest3]
-    · simp [hC_tf, hC_tt, oppAction, piPSUnrest3]
-    · simp [hC_tt, hC_ft, hC_tf]
-  exact ⟨hOrd0, hOrd1⟩
+    · subst h1
+      have h0 : smColorBlock lam₂ m3₂ c₂ 0 = 0 := by
+        fin_cases c₂
+        · exact absurd rfl h2
+        · simp [smColorBlock]
+        · simp [smColorBlock]
+        · simp [smColorBlock]
+      rw [h0]; ring
+    · subst h2
+      have h0 : smColorBlock lam₂ m3₂ 0 c₁ = 0 := by
+        fin_cases c₁
+        · exact absurd rfl h1
+        · simp [smColorBlock]
+        · simp [smColorBlock]
+        · simp [smColorBlock]
+      rw [h0]; ring
+    · rw [show C (false, g₁, w₁, c₁) (false, g₂, w₂, c₁) = C (false, g₁, w₁, c₂) (false, g₂, w₂, c₂) from
+        weakSectorUnrest_comm_ff_same_color lam₁ m3₁ qL₁ g₁ g₂ w₁ w₂ c₁ c₂ h1 h2]; ring
+  · simp only [C, a, weakSectorUnrest_comm_ft, zero_mul, mul_zero, Finset.sum_const_zero, zero_add]
+    simp [oppAction, piPSUnrest3]
+  · simp only [C, a, weakSectorUnrest_comm_tf, zero_mul, mul_zero, Finset.sum_const_zero, add_zero]
+    simp [oppAction, piPSUnrest3]
+  · simp [C, a, weakSectorUnrest_comm_tt, weakSectorUnrest_comm_ft, weakSectorUnrest_comm_tf]
 
 /-- Exact characterization of CKM flavor-space commutativity: kills all off-diagonal generation
     mixing and locks the quaternion across all three generations while preserving all of `ℍ`. -/
@@ -5786,13 +5887,13 @@ private lemma commutesWithCKM_iff (Q : Fin 3 → Fin 3 → QuatElem) :
       ∃ q : QuatElem, ∀ g₁ g₂ : Fin 3, Q g₁ g₂ = if g₁ = g₂ then q else ⟨0, 0⟩ := by
   have hYuSq : yuMatᴴ * yuMat = Matrix.diagonal ![(100 : ℂ), 400, 900] := by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [yuMat, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_three] <;> norm_num
+      (simp [yuMat, Matrix.mul_apply, Fin.sum_univ_three]; try norm_num)
   have hYuSqInj : Function.Injective ![(100 : ℂ), 400, 900] := by
-    intro i j hij; fin_cases i <;> fin_cases j <;> norm_num at hij ⊢
+    intro i j hij; fin_cases i <;> fin_cases j <;> (try rfl) <;> norm_num at hij
   have hYdSq01 : (ydMatᴴ * ydMat) 0 1 ≠ 0 := by
-    simp [ydMat, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_three]; norm_num
+    simp [ydMat, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_three, map_ofNat]; norm_num
   have hYdSq12 : (ydMatᴴ * ydMat) 1 2 ≠ 0 := by
-    simp [ydMat, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_three]; norm_num
+    simp [ydMat, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_three, map_ofNat]; norm_num
   constructor
   · rintro ⟨haU, haD, hbU, hbD⟩
     rw [hYuSq] at haU hbU
@@ -5812,9 +5913,15 @@ private lemma commutesWithCKM_iff (Q : Fin 3 → Fin 3 → QuatElem) :
       simpa [hg] using quatElem_ext ha' hb'
   · rintro ⟨q, hq⟩
     have hQa : (Matrix.of fun g₁ g₂ => (Q g₁ g₂).a) = q.a • (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
-      ext g₁ g₂; by_cases hg : g₁ = g₂ <;> simp [hq g₁ g₂, hg]
+      ext g₁ g₂
+      by_cases hg : g₁ = g₂
+      · subst hg; simp [hq g₁ g₁]
+      · simp [hq g₁ g₂, hg]
     have hQb : (Matrix.of fun g₁ g₂ => (Q g₁ g₂).b) = q.b • (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
-      ext g₁ g₂; by_cases hg : g₁ = g₂ <;> simp [hq g₁ g₂, hg]
+      ext g₁ g₂
+      by_cases hg : g₁ = g₂
+      · subst hg; simp [hq g₁ g₁]
+      · simp [hq g₁ g₂, hg]
     refine ⟨?_, ?_, ?_, ?_⟩ <;> simp only [hQa, hQb, Matrix.smul_mul, Matrix.mul_smul,
       Matrix.one_mul, Matrix.mul_one]
 
