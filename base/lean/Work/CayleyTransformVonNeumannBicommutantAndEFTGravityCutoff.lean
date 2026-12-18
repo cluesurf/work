@@ -28,11 +28,12 @@ import Mathlib.Tactic.Ring
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 /-!
-# Unbounded Stone Cayley Transform, von Neumann Bicommutant Theorem, Bisognano-Wichmann Rindler Modular Flow, and 4D Perturbative Gravity EFT Cutoff
+# Unbounded Stone Cayley Transform, von Neumann Bicommutant Theorem, Rindler Wedge Complexified-Boost Geometry, and 4D Power-Counting Gravity EFT Cutoff
 
 Scope:
-Proves four foundational theorems in unbounded operator theory, von Neumann algebras, Lorentzian
-Rindler modular geometry, and 4D perturbative quantum gravity effective field theory:
+Proves four foundational theorems in unbounded operator theory, von Neumann algebras, classical
+Lorentzian and complexified-boost Rindler wedge geometry, and 4D power-counting gravity effective
+field theory:
 1. `thm_unbounded_stone_cayley_transform_unitary_equivalence`:
    For an arbitrary complex Hilbert space `ℋ` and any strongly continuous one-parameter unitary
    group `U : ℝ → (ℋ ≃ₗᵢ[ℂ] ℋ)`, proves the exact Pythagorean norm identity
@@ -50,31 +51,41 @@ Rindler modular geometry, and 4D perturbative quantum gravity effective field th
    amplification on `ℋ^n = PiLp 2 (fun _ : Fin n => ℋ)`, and deduces the exact biconditional
    `M'' = M ↔ IsSOTClosed M`.
 3. `thm_bisognano_wichmann_rindler_wedge_boost_modular_flow`:
-   Formalizes the 4D Lorentzian Rindler right-wedge `W_R = {x : Fin 4 → ℝ | |x 0| < x 1}` and
-   opposite wedge `W_L = -W_R`, real hyperbolic boost flow `Λ(s)` preserving `W_R` and Minkowski
-   signature `η = diag(-1, 1, 1, 1)`, complex analytic continuation `Λ(z)` with exact Wick
-   rotation `Λ(-i π) = j` (`CPT` wedge reflection `j(x₀, x₁, x₂, x₃) = (-x₀, -x₁, x₂, x₃)`), exact
-   `2π`-periodicity `Λ(z - 2π i) = Λ(z)`, backward-tube analyticity strip
-   `Im (Λ(s - i θ) x) ∈ -V_+` for `x ∈ W_R` and `0 < θ < π`, and exact Unruh-Bisognano-Wichmann
-   inverse temperature `β_Unruh = 2π / a` along uniformly accelerated worldlines
+   Formalizes the classical Lorentzian and complexified-boost geometric backbone of
+   Bisognano-Wichmann and Unruh periodicity: the 4D Rindler right wedge
+   `W_R = {x : Fin 4 → ℝ | |x 0| < x 1}` and opposite wedge `W_L = -W_R`, real hyperbolic boost
+   flow `Λ(s)` preserving `W_R` and Minkowski signature `η = diag(-1, 1, 1, 1)`, complex analytic
+   continuation `Λ(z)` with exact Wick rotation `Λ(-i π) = j` (`CPT` wedge reflection
+   `j(x₀, x₁, x₂, x₃) = (-x₀, -x₁, x₂, x₃)`), exact `2π`-periodicity `Λ(z - 2π i) = Λ(z)`,
+   backward-tube membership `Im (Λ(s - i θ) x) ∈ -V_+` for `x ∈ W_R` and `0 < θ < π`, and the
+   exact geometric imaginary-proper-time boost period `β_Unruh = 2π / a` (with reciprocal scale
+   `T_Unruh = a / (2π)`) along uniformly accelerated worldlines
    `x(τ) = (a⁻¹ sinh(a τ), a⁻¹ cosh(a τ), x₂, x₃)`.
 4. `thm_4d_perturbative_gravity_nonrenormalizability_and_d4_planck_eft_cutoff`:
-   Proves (a) exact 4D Einstein-Hilbert Feynman-graph power counting (`[G_N] = M⁻²` implies
+   Proves (a) exact 4D Einstein-Hilbert power-counting non-renormalizability (`[G_N] = M⁻²` implies
    superficial degree of divergence `D(L) = 2 + 2 L`, strictly increasing geometric curvature
    counterterm dimension `2 + 2 L` including Goroff-Sagnotti `L = 2`, `dim(R³) = 6`, strictly
-   increasing canonical 2-point graviton operator dimension `4 + 2 L`, and impossibility of closure
-   under any finite set of local counterterms), and (b) exact Planck-cutoff (`a = 1 / M_Pl`, zero
-   `a → 0` continuum limit required) effective-field-theory suppression on the fixed `D₄` lattice:
-   `O((E / M_Pl)⁴)` directional graviton isotropy and isotropic-Lichnerowicz agreement (strictly
-   beating `ℤ⁴`'s `O((E / M_Pl)²)` splitting for `0 < E ≤ (9 / 10) M_Pl`) together with absolute
-   convergence and `O((E / M_Pl)⁴)` tail suppression of all `L ≥ 2` higher-curvature counterterms.
+   increasing canonical 2-point graviton operator dimension `4 + 2 L`, and that no finite set
+   `S : Finset ℕ` of operator dimensions covers all `L ≥ 1` power-counting counterterm dimensions,
+   so closure fails at the level of naive power counting absent on-shell cancellations), and
+   (b) exact fixed-Planck-cutoff (`a = 1 / M_Pl`, zero `a → 0` continuum limit required)
+   effective-field-theory suppression on the fixed `D₄` lattice: `O((E / M_Pl)⁴)` directional
+   isotropy and isotropic-Lichnerowicz agreement for linearized free `TT` graviton modes under the
+   diagonal `D₄` discrete wave operator (strictly beating `ℤ⁴`'s `O((E / M_Pl)²)` splitting for
+   `0 < E ≤ (9 / 10) M_Pl`), together with conditional absolute convergence and `O((E / M_Pl)⁴)`
+   geometric-series tail suppression of all `L ≥ 2` higher-curvature counterterms assuming
+   uniformly bounded Wilson coefficients `|c_L| ≤ C`.
 
 Does not prove:
 The spectral theorem / projection-valued measure decomposition of `H` from the Cayley transform
-`V`, Kaplansky density or WOT-vs-SOT coincidence beyond the bicommutant theorem, axiomatic
-Wightman-QFT derivation of the Bisognano-Wichmann theorem for interacting fields from Reeh-Schlieder
-and Lorentz covariance, explicit 2-loop Goroff-Sagnotti Feynman-integral coefficient computation
-(`209 / 2880`), or non-perturbative UV completion of 4D quantum gravity.
+`V`; Kaplansky density or WOT-vs-SOT coincidence beyond the bicommutant theorem; any (free or
+interacting) QFT operator-algebraic derivation of `Δ^{it} = U(Λ(-2π t))`, `J = Θ R_1(π)`, or the
+quantum Unruh KMS condition on a vacuum state from Reeh-Schlieder and Lorentz covariance; exclusion
+of on-shell cancellations (such as 1-loop pure-gravity finiteness) or non-vanishing of `L ≥ 2`
+on-shell counterterm coefficients (including the explicit 2-loop Goroff-Sagnotti coefficient
+`209 / 2880`); derivation of uniform Wilson-coefficient boundedness `|c_L| ≤ C` (or absence of
+factorial `L!` asymptotic growth in perturbative loop coefficients); or non-perturbative UV
+completion of 4D quantum gravity.
 -/
 
 set_option autoImplicit false
@@ -985,7 +996,7 @@ theorem thm_von_neumann_double_commutant_and_amplification_density
       opCommutant_bicommutant_eq (M : Set (ℋ →L[ℂ] ℋ))⟩,
     hInvProj, hCyclic, hDensity, ⟨hBicClosed, hBicIff⟩⟩
 
-/-! ## Section 3: Bisognano-Wichmann Rindler Wedge Boost Modular Flow -/
+/-! ## Section 3: Classical Lorentzian and Complexified-Boost Rindler Wedge Geometry -/
 
 /-- Open 4D Lorentzian Rindler right wedge `W_R = {x : Fin 4 → ℝ | |x 0| < x 1}`. -/
 def rindlerRightWedge : Set (Fin 4 → ℝ) :=
@@ -1038,11 +1049,12 @@ def rindlerVelocity (a τ : ℝ) : Fin 4 → ℝ :=
 def rindlerAcceleration (a τ : ℝ) : Fin 4 → ℝ :=
   ![a * Real.sinh (a * τ), a * Real.cosh (a * τ), 0, 0]
 
-/-- Unruh-Bisognano-Wichmann inverse temperature `β_Unruh = 2 π / a` for proper acceleration `a`. -/
+/-- Geometric imaginary-proper-time boost period `β_Unruh = 2 π / a` along a worldline of constant
+proper acceleration `a`. -/
 def unruhBeta (a : ℝ) : ℝ :=
   2 * Real.pi / a
 
-/-- Unruh-Bisognano-Wichmann temperature `T_Unruh = a / (2 π)` for proper acceleration `a`. -/
+/-- Reciprocal geometric boost-period scale `T_Unruh = a / (2 π)` for proper acceleration `a`. -/
 def unruhTemperature (a : ℝ) : ℝ :=
   a / (2 * Real.pi)
 
@@ -1230,8 +1242,10 @@ private lemma rindlerBoostComplex_backward_tube
     have hSinSqPos : 0 < (Real.sin θ) ^ 2 := sq_pos_of_pos hSinPos
     nlinarith
 
-/-- **Headline Theorem 3 (Bisognano-Wichmann Rindler Wedge Boost Modular Flow and Unruh Temperature).**
-Scope: In 4D Minkowski space `ℝ^{1,3}` with signature `η = diag(-1, 1, 1, 1)`:
+/-- **Headline Theorem 3 (Classical Lorentzian and Complexified-Boost Geometric Backbone of Bisognano-Wichmann and Unruh Periodicity).**
+Scope: Formalizes the classical Lorentzian and complexified-boost geometric backbone underlying
+Bisognano-Wichmann and Unruh periodicity in 4D Minkowski space `ℝ^{1,3}` with signature
+`η = diag(-1, 1, 1, 1)`:
 1. The Rindler right wedge `W_R = {x | |x₀| < x₁}` and left wedge `W_L = {x | x₁ < -|x₀|}` are
    disjoint opposite wedges (`W_L = -W_R`) exchanged by the involutive `CPT` wedge reflection
    `j(x₀, x₁, x₂, x₃) = (-x₀, -x₁, x₂, x₃)`, which preserves the Minkowski quadratic form;
@@ -1243,14 +1257,14 @@ Scope: In 4D Minkowski space `ℝ^{1,3}` with signature `η = diag(-1, 1, 1, 1)`
    `Im(Λ(s - i θ) x) ∈ -V_+` for every `x ∈ W_R`, `s ∈ ℝ`, and `0 < θ < π`;
 4. Every uniformly accelerated worldline `x(τ) = (a⁻¹ sinh(a τ), a⁻¹ cosh(a τ), x₂, x₃)` (`a > 0`)
    lies in `W_R`, is generated by `Λ(a Δτ) x(τ) = x(τ + Δτ)`, has unit timelike 4-velocity
-   `u² = -1` and orthogonal proper acceleration `α² = a²`, `η(u, α) = 0`, and obeys the exact
-   Unruh-Bisognano-Wichmann KMS period `β_Unruh = 2π / a` (`T_Unruh = a / (2π)`), with
-   `Λ(a (τ - i β_Unruh)) = Λ(a τ)` and half-period `CPT` reflection
-   `Λ(a (τ - i β_Unruh / 2)) = Λ(a τ) j`.
+   `u² = -1` and orthogonal proper acceleration `α² = a²`, `η(u, α) = 0`, and exhibits the exact
+   geometric imaginary-proper-time boost period `β_Unruh = 2π / a` (with reciprocal scale
+   `T_Unruh = a / (2π)`), obeying `Λ(a (τ - i β_Unruh)) = Λ(a τ)` and half-period `CPT`
+   reflection `Λ(a (τ - i β_Unruh / 2)) = Λ(a τ) j`.
 
-Does not prove: The full interacting Wightman-QFT operator-algebraic proof of
-`Δ^{it} = U(Λ(-2π t))` and `J = Θ R_1(π)` from the Reeh-Schlieder theorem and edge-of-the-wedge
-continuation. -/
+Does not prove: Any (free or interacting) QFT operator-algebraic derivation of
+`Δ^{it} = U(Λ(-2π t))`, `J = Θ R_1(π)`, or the quantum Unruh KMS state condition on a vacuum state
+from the Reeh-Schlieder theorem, Lorentz covariance, and edge-of-the-wedge continuation. -/
 theorem thm_bisognano_wichmann_rindler_wedge_boost_modular_flow :
     (rindlerLeftWedge = {x : Fin 4 → ℝ | -x ∈ rindlerRightWedge} ∧
       Disjoint rindlerRightWedge rindlerLeftWedge ∧
@@ -1466,7 +1480,7 @@ theorem thm_bisognano_wichmann_rindler_wedge_boost_modular_flow :
     rw [hArg, rindlerBoostComplex_add, rindlerBoostComplex_wick_pi]
   exact ⟨hBetaT, hInWedge, hOrbit, hVelDeriv, hAccDeriv, hKinematics, hKMSPeriod, hKMSHalf⟩
 
-/-! ## Section 4: 4D Perturbative Gravity Non-Renormalizability & `D₄` Planck EFT Cutoff -/
+/-! ## Section 4: 4D Einstein-Hilbert Power-Counting Non-Renormalizability & `D₄` Planck EFT Cutoff -/
 
 /-- Superficial degree of divergence `D(d, L, I, V) = d L - 2 I + 2 V` of a connected 2-derivative
 graviton Feynman diagram with `L` loops, `I` internal propagators, and `V` vertices in `d`
@@ -1500,9 +1514,8 @@ def continuumGravitonOp (k : Fin 4 → ℝ) (h : Matrix (Fin 4) (Fin 4) ℝ) :
     Matrix (Fin 4) (Fin 4) ℝ :=
   euclidNormSq k • h
 
-/-- Infinite Wilsonian EFT tail `∑_{L ≥ 2} c_L (E / M_Pl)^{2 L}` of non-renormalizable higher-
-curvature counterterms (starting with Goroff-Sagnotti `L = 2`, `R³`) at fixed Planck cutoff
-`M_Pl = a⁻¹`. -/
+/-- Geometric-series tail `∑_{L ≥ 2} c_L (E / M_Pl)^{2 L}` of higher-curvature EFT terms (starting
+at `L = 2`, `R³` dimension) at fixed Planck cutoff `M_Pl = a⁻¹`. -/
 def eftHigherCurvatureTail (c : ℕ → ℝ) (E MPl : ℝ) : ℝ :=
   ∑' m : ℕ, c (m + 2) * (E / MPl) ^ (2 * (m + 2))
 
@@ -1624,10 +1637,10 @@ private lemma eft_tail_summable_and_bound {C E MPl : ℝ} (hM : 0 < MPl)
       _ = C * (E / MPl) ^ 4 / (1 - r) := by ring
   exact ⟨hSum, hBound⟩
 
-/-- **Headline Theorem 4 (4D Perturbative Gravity Non-Renormalizability and `D₄` Planck-Cutoff EFT Suppression).**
-Scope: Establishes the contrast between perturbative continuum 4D quantum gravity and fixed-Planck-cutoff
-`D₄` effective field theory:
-1. **4D Einstein-Hilbert Perturbative Non-Renormalizability**:
+/-- **Headline Theorem 4 (4D Einstein-Hilbert Power-Counting Non-Renormalizability and `D₄` Planck-Cutoff EFT Suppression).**
+Scope: Establishes the contrast between 4D Einstein-Hilbert power-counting non-renormalizability
+and fixed-Planck-cutoff `D₄` effective field theory:
+1. **4D Einstein-Hilbert Power-Counting Non-Renormalizability**:
    For any connected 4D graviton Feynman graph (`I + 1 = L + V`, `∑_{v ∈ vs} v = 2 I + E`, vertex
    valences `v ≥ 3`):
    - the superficial degree of divergence is `D(4, L, I, V) = 2 + 2 L`, independent of `I, V, E`;
@@ -1636,27 +1649,34 @@ Scope: Establishes the contrast between perturbative continuum 4D quantum gravit
      `G_N^{L - 1} R^{L + 1}`) and `[-(2 L + E - 2)] + (E + 2 + 2 L) = 4` (canonical `∂^{2+2L} h^E`);
    - both `L ↦ 2 + 2 L` (with `L = 1` → `4` (`R²`) and Goroff-Sagnotti `L = 2` → `6` (`R³`)) and
      the canonical 2-point graviton dimension `L ↦ 4 + 2 L` are strictly increasing and unbounded,
-     so no finite set `S : Finset ℕ` of local counterterm dimensions can close perturbative 4D
-     Einstein-Hilbert quantum gravity;
+     so no finite set `S : Finset ℕ` of operator dimensions covers all `L ≥ 1` power-counting
+     counterterm dimensions (so closure fails at the level of naive power counting, absent
+     on-shell cancellations);
 2. **Fixed-Planck-Cutoff `D₄` EFT Suppression (`a = 1 / M_Pl`, zero `a → 0` continuum limit)**:
    Importing `Work.ReggeCurvatureContinuumLimitAndNonAbelianBianchi`:
-   - every `TT` graviton mode at energy `E = ‖k‖` on a fixed `D₄` lattice (`a = 1 / M_Pl`) agrees
-     with the isotropic EFT-improved Lichnerowicz operator up to `(1 / 180) (E / M_Pl)⁴ E² ‖h‖`
-     and satisfies equal-energy `SO(4)` directional isotropy up to `(1 / 90) (E / M_Pl)⁴ E² ‖h‖`
+   - every linearized free `TT` graviton mode under the diagonal `D₄` discrete wave operator at
+     Euclidean momentum norm `E = ‖k‖` on a fixed `D₄` lattice (`a = 1 / M_Pl`) agrees with the
+     isotropic EFT-improved Lichnerowicz operator up to `(1 / 180) (E / M_Pl)⁴ E² ‖h‖` and
+     satisfies equal-energy `SO(4)` directional isotropy up to `(1 / 90) (E / M_Pl)⁴ E² ‖h‖`
      (while differing from bare continuum `‖k‖² h` by at most the isotropic `O((E / M_Pl)²)` term
      plus `(1 / 180) (E / M_Pl)⁴`);
    - at the same fixed Planck spacing `a = 1 / M_Pl`, a `ℤ⁴` hypercubic lattice incurs an
      `O((E / M_Pl)²)` directional splitting bounded below by `(1 / π⁴) (E / M_Pl)² E² ‖h‖` for
      `0 < E ≤ 2 π M_Pl`, which strictly exceeds the `D₄` directional splitting for every nonzero
      `TT` graviton mode and every `0 < E ≤ (9 / 10) M_Pl`;
-   - every infinite family of `L ≥ 2` higher-curvature counterterms (starting with Goroff-Sagnotti
-     `R³`) with bounded Wilson coefficients `|c_L| ≤ C` converges absolutely for all `0 ≤ E < M_Pl`
-     at fixed `a = 1 / M_Pl`, bounded by `C (E / M_Pl)⁴ / (1 - (E / M_Pl)²)` (and by
-     `(4 / 3) C (E / M_Pl)⁴` for `0 ≤ E ≤ M_Pl / 2`), requiring zero `a → 0` continuum limit.
+   - conditional on uniformly bounded Wilson coefficients `|c_L| ≤ C`, the geometric-series tail
+     of `L ≥ 2` higher-curvature counterterms (starting with Goroff-Sagnotti `R³`) converges
+     absolutely for all `0 ≤ E < M_Pl` at fixed `a = 1 / M_Pl`, bounded by
+     `C (E / M_Pl)⁴ / (1 - (E / M_Pl)²)` (and by `(4 / 3) C (E / M_Pl)⁴` for `0 ≤ E ≤ M_Pl / 2`),
+     requiring zero `a → 0` continuum limit.
 
-Does not prove: Non-vanishing of the explicit 2-loop Goroff-Sagnotti numerical coefficient
-`209 / 2880` from tensorial Feynman integrals, existence of a non-perturbative asymptotic-safety
-UV fixed point, or nonlinear interacting graviton scattering amplitudes on curved `D₄` slices. -/
+Does not prove: That power counting alone excludes on-shell cancellations (such as 1-loop
+pure-gravity finiteness) or proves non-vanishing of `L ≥ 2` on-shell counterterm coefficients
+(including the explicit 2-loop Goroff-Sagnotti numerical coefficient `209 / 2880` from tensorial
+Feynman integrals); derivation of uniform Wilson-coefficient boundedness `|c_L| ≤ C` (or absence
+of factorial `L!` asymptotic growth in perturbative loop coefficients); existence of a
+non-perturbative asymptotic-safety UV fixed point; or nonlinear interacting graviton scattering
+amplitudes on curved `D₄` slices. -/
 theorem thm_4d_perturbative_gravity_nonrenormalizability_and_d4_planck_eft_cutoff :
     ((∀ (L I V E : ℕ) (vs : List ℕ),
         I + 1 = L + V →

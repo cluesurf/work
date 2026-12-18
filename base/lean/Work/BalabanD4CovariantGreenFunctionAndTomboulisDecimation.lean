@@ -31,9 +31,10 @@ Tomboulis reflection-positive block-decimation mass-gap transfer:
    `Q_{g U}(g φ) = g_coarse (Q_U φ)` of covariant path-averaged block kernels `Q_U` with unitary
    link transport `U_e ∈ U(N)`, volume-weighted `L²` and unweighted `ℓ²` norm contractions
    `‖Q_U φ‖ ≤ ‖φ‖`, exact reduction to constant block averaging at `U = 1`, exact right-invertibility
-   `Q_U Q_U^* = I`, self-adjointness, positivity, idempotence, and orthogonal Pythagorean splitting
-   of the induced block projection `P_U = Q_U^* Q_U`, plus an explicit 16-site `b = 2` `D₄ / 2 D₄`
-   coset block partition routed along shortest `D₄` root-step paths of length `≤ 2`.
+   `Q_U Q_U^* = I`, explicit self-adjointness `⟨φ, P_U η⟩ = ⟨P_U φ, η⟩`, positivity, idempotence,
+   and orthogonal Pythagorean splitting of the induced block projection `P_U = Q_U^* Q_U`, plus an
+   explicit complete 16-site `b = 2` `D₄ / 2 D₄` coset block partition routed along explicit `D₄`
+   root-step paths of length `≤ 2`.
 2. `thm_combes_thomas_covariant_laplacian_exponential_green_decay`: On any finite weighted lattice
    graph with reversible unitary link transport `U_{y,x} = U_{x,y}⁻¹`, maximum weighted degree
    `Δ_max`, and mass squared `m² > 0`, exact Hermiticity and Dirichlet energy representation of the
@@ -43,30 +44,35 @@ Tomboulis reflection-positive block-decimation mass-gap transfer:
    `α ≥ 0` with `(cosh α - 1) Δ_max ≤ m² / 2` and at the explicit gauge-uniform positive rate
    `α(m², Δ_max) = log(1 + m² / (2 (Δ_max + 1))) > 0`, and exact local gauge covariance
    `G_{g U}(x, y) = g(x) G_U(x, y) g(y)ᴴ`.
-3. `thm_nonabelian_small_field_fluctuation_determinant_bounds`: For Hermitian positive-definite
-   small-field fluctuation Hessians `H = H₀ + δH` (`H₀ ≥ c₀ I`, `‖δH‖_op ≤ ε c₀`, `0 ≤ ε < 1`),
-   exact two-sided Loewner quadratic-form bounds `(1 - ε) H₀ ≤ H ≤ (1 + ε) H₀`, Ostrowski ordered
-   eigenvalue ratio stability `(1 - ε) λ_k↑(H₀) ≤ λ_k↑(H) ≤ (1 + ε) λ_k↑(H₀)`, exact determinant
-   sandwich `(1 - ε)^d det H₀ ≤ det H ≤ (1 + ε)^d det H₀`, sharp `log det` quadratic remainder
-   control `|log det(I + B) - Tr(B)| ≤ ‖B‖_F²` for every Hermitian `B` with `‖B‖_op ≤ 1 / 2`, and
-   the resulting Hessian fluctuation expansion
+3. `thm_nonabelian_small_field_fluctuation_determinant_bounds`: General finite-dimensional
+   Hermitian positive-definite fluctuation-Hessian bounds applicable to non-Abelian small-field
+   quadratic forms `H = H₀ + δH` (`H₀ ≥ c₀ I`, `‖δH‖_op ≤ ε c₀`, `0 ≤ ε < 1`): exact two-sided
+   Loewner quadratic-form bounds `(1 - ε) H₀ ≤ H ≤ (1 + ε) H₀`, Ostrowski ordered eigenvalue ratio
+   stability `(1 - ε) λ_k↑(H₀) ≤ λ_k↑(H) ≤ (1 + ε) λ_k↑(H₀)`, exact two-sided spectral inverse
+   identities `H₀ * H₀⁻¹ = 1` and `H₀⁻¹ * H₀ = 1`, exact determinant sandwich
+   `(1 - ε)^d det H₀ ≤ det H ≤ (1 + ε)^d det H₀`, sharp `log det` quadratic remainder control
+   `|log det(I + B) - Tr(B)| ≤ ‖B‖_F²` for every Hermitian `B` with `‖B‖_op ≤ 1 / 2`, and the
+   resulting Hessian fluctuation expansion
    `|log det H - log det H₀ - Tr(H₀⁻¹ δH)| ≤ c₀⁻² ‖δH‖_F²` when `ε ≤ 1 / 2`.
-4. `thm_tomboulis_reflection_positive_block_decimation_gap_transfer`: Inductive preservation of
-   Osterwalder-Schrader reflection positivity and strict transfer-matrix spectral gap `γ_k > 0`
-   across arbitrary finite `k`-step multi-scale block decimations with explicit block-overlap
-   contraction `η_k ∈ (0, 1)` and blocking factor `b_k ≥ 1`, proving the closed-form recursion
-   `γ_{k+1} = -log(1 - η_k (1 - exp(-b_k γ_k))) > 0`, the elementary lower bound
+4. `thm_tomboulis_reflection_positive_block_decimation_gap_transfer`: Conditional inductive
+   preservation of Osterwalder-Schrader reflection positivity and strict transfer-matrix spectral
+   gap `γ_k > 0` across arbitrary finite `k`-step multi-scale block decimations, given a
+   `TomboulisTransferFamily` satisfying per-scale 1-step transfer positivity (`step_one_nonneg`)
+   and the single-step block-overlap transfer inequality (`decimation_transfer_le`) with explicit
+   block-overlap contraction `η_k ∈ (0, 1)` and blocking factor `b_k ≥ 1`, proving the closed-form
+   recursion `γ_{k+1} = -log(1 - η_k (1 - exp(-b_k γ_k))) > 0`, the elementary lower bound
    `η_k (1 - exp(-b_k γ_k)) ≤ γ_{k+1}`, exact `n`-step exponential clustering on centered
    observables at every scale `k`, monotonicity in `η_k`, exact scale-preserving limit
-   `γ_{k+1} = b_k γ_k` at `η_k = 1`, and a non-vacuous concrete finite-scale decimation tower
-   achieving the gap recursion with equality.
+   `γ_{k+1} = b_k γ_k` at `η_k = 1`, and a non-vacuous concrete 2-state sharpness model satisfying
+   the universal `k = 0` base-gap hypothesis and achieving the gap recursion with equality.
 
 Does not prove: Non-perturbative existence of a 4D continuum `SU(N)` Yang-Mills quantum field
-theory, full multi-step Balaban small/large-field polymer renormalization-group iteration on
-infinite 4D lattices, non-perturbative absence of a bulk phase transition across intermediate
-coupling `g ~ O(1)`, or uniform `k → ∞` physical-scale mass-gap stability
-`inf_k (γ_k / (a₀ ∏_{j < k} b_j)) > 0` across `g ~ O(1)` (which remains the open Clay Millennium
-Yang-Mills Mass Gap Problem).
+theory, derivation of `decimation_transfer_le`, `step_one_nonneg`, or explicit `η_k > 0` from a
+concrete 4D `SU(N)` Wilson/Migdal-Kadanoff plaquette decimation kernel, full multi-step Balaban
+small/large-field polymer renormalization-group iteration on infinite 4D lattices, non-perturbative
+absence of a bulk phase transition across intermediate coupling `g ~ O(1)`, or uniform `k → ∞`
+physical-scale mass-gap stability `inf_k (γ_k / (a₀ ∏_{j < k} b_j)) > 0` across `g ~ O(1)` (which
+remains the open Clay Millennium Yang-Mills Mass Gap Problem).
 -/
 
 set_option autoImplicit false
@@ -872,7 +878,7 @@ def d4CosetRep (r : Fin 16) : D4Vec :=
   | 15 => mkD4 1 1 1 (-1)
   | _  => mkD4 0 0 0 0
 
-/-- Explicit shortest `D₄`-root routing paths (length `≤ 2`) from the coarse block center `0` to
+/-- Explicit `D₄`-root routing paths (length `≤ 2`) from the coarse block center `0` to
     each of the 16 coset representatives of `D₄ / 2 D₄`. -/
 def d4CosetPath (r : Fin 16) : List (Fin 16) :=
   match r.val with
@@ -944,6 +950,45 @@ private lemma d4CosetRep_distinct (r₁ r₂ : Fin 16) (hne : r₁ ≠ r₂) :
     ¬ sameD4DoubledCoset (d4CosetRep r₁) (d4CosetRep r₂) :=
   fun hSame => hne (d4CosetTag_rep_injective r₁ r₂ (d4CosetTag_eq_of_same_coset hSame))
 
+private lemma sameD4DoubledCoset_of_tag_eq {u v : D4Vec} (h : d4CosetTag u = d4CosetTag v) :
+    sameD4DoubledCoset u v := by
+  dsimp only [d4CosetTag] at h
+  simp only [Prod.mk.injEq] at h
+  rcases h with ⟨h0, h1, h2, h3, hS⟩
+  refine ⟨mkD4 ((u 0 - v 0) / 2) ((u 1 - v 1) / 2) ((u 2 - v 2) / 2) ((u 3 - v 3) / 2), ?_, ?_⟩
+  · refine ⟨((u 0 - v 0) / 2 + (u 1 - v 1) / 2 + (u 2 - v 2) / 2 + (u 3 - v 3) / 2) / 2, ?_⟩
+    rw [Fin.sum_univ_four]
+    change (u 0 - v 0) / 2 + (u 1 - v 1) / 2 + (u 2 - v 2) / 2 + (u 3 - v 3) / 2 = _ + _
+    omega
+  · intro i
+    fin_cases i <;> simp [mkD4] <;> omega
+
+private lemma d4CosetTag_surjective_fin :
+    ∀ (b0 b1 b2 b3 s2 : Fin 2), (b0.val + b1.val + b2.val + b3.val) % 2 = 0 →
+      ∃ r : Fin 16, d4CosetTag (d4CosetRep r) =
+        ((b0.val : ℤ), (b1.val : ℤ), (b2.val : ℤ), (b3.val : ℤ), 2 * (s2.val : ℤ)) := by
+  decide
+
+private lemma d4CosetRep_complete (v : D4Vec) (hv : isInD4 v) :
+    ∃ r : Fin 16, sameD4DoubledCoset v (d4CosetRep r) := by
+  rcases hv with ⟨m, hm⟩
+  have hSum : v 0 + v 1 + v 2 + v 3 = m + m := by
+    simpa [Fin.sum_univ_four] using hm
+  let b0 : Fin 2 := ⟨(v 0 % 2).toNat, by omega⟩
+  let b1 : Fin 2 := ⟨(v 1 % 2).toNat, by omega⟩
+  let b2 : Fin 2 := ⟨(v 2 % 2).toNat, by omega⟩
+  let b3 : Fin 2 := ⟨(v 3 % 2).toNat, by omega⟩
+  let s2 : Fin 2 := ⟨((v 0 + v 1 + v 2 + v 3) % 4 / 2).toNat, by omega⟩
+  have hParity : (b0.val + b1.val + b2.val + b3.val) % 2 = 0 := by
+    dsimp only [b0, b1, b2, b3]
+    omega
+  rcases d4CosetTag_surjective_fin b0 b1 b2 b3 s2 hParity with ⟨r, hr⟩
+  refine ⟨r, sameD4DoubledCoset_of_tag_eq ?_⟩
+  rw [hr]
+  dsimp only [d4CosetTag, b0, b1, b2, b3, s2]
+  simp only [Prod.mk.injEq]
+  exact ⟨by omega, by omega, by omega, by omega, by omega⟩
+
 private lemma d4BlockKernel_card {C : Type*} [Fintype C] [DecidableEq C] (y : C) :
     ((d4BlockKernel C).blockSites y).card = 16 := by
   have hEq : (d4BlockKernel C).blockSites y = Finset.univ.image (fun r : Fin 16 => (y, r)) := by
@@ -966,12 +1011,14 @@ private lemma d4BlockKernel_card {C : Type*} [Fintype C] [DecidableEq C] (y : C)
        `‖P_U φ‖_V ≤ ‖φ‖_V`.
     3. Exact reduction to constant block averaging at trivial gauge `U = 1` (preserving
        block-constant fields identically).
-    4. Exact adjointness, right-invertibility `Q_U Q_U^* = I`, self-adjointness, positivity
-       `⟨φ, P_U φ⟩ = ‖Q_U φ‖_{C, |B|}² ≥ 0`, idempotence `P_U² = P_U`, orthogonality
-       `⟨P_U φ, η - P_U η⟩ = 0`, and Pythagorean norm decomposition `‖φ‖² = ‖P_U φ‖² + ‖φ - P_U φ‖²`.
-    5. Concrete 4D `D₄` `b = 2` coset block realization: all 16 coset representatives of `D₄ / 2 D₄`
-       lie in `D₄`, occupy 16 distinct cosets of `2 D₄`, connect to the coarse center via `D₄` root
-       paths of length `≤ 2`, and induce uniform block volume `|B_y| = 16` on `d4BlockKernel C`.
+    4. Exact adjointness, right-invertibility `Q_U Q_U^* = I`, explicit self-adjointness
+       `⟨φ, P_U η⟩ = ⟨P_U φ, η⟩`, positivity `⟨φ, P_U φ⟩ = ‖Q_U φ‖_{C, |B|}² ≥ 0`, idempotence
+       `P_U² = P_U`, orthogonality `⟨P_U φ, η - P_U η⟩ = 0`, and Pythagorean norm decomposition
+       `‖φ‖² = ‖P_U φ‖² + ‖φ - P_U φ‖²`.
+    5. Concrete complete 4D `D₄` `b = 2` coset block realization: all 16 coset representatives of
+       `D₄ / 2 D₄` lie in `D₄`, occupy 16 distinct cosets of `2 D₄`, exhaust every element of `D₄`
+       modulo `2 D₄`, connect to the coarse center via `D₄` root-step paths of length `≤ 2`, and
+       induce uniform block volume `|B_y| = 16` on `d4BlockKernel C`.
 
     Does not prove: Non-Abelian Balaban small-field gauge-fixing of block-averaged link variables
     `Q_U(U) ∈ U(N)`, Faddeev-Popov determinant bounds for nonlinear covariant averaging of group-valued
@@ -1003,6 +1050,7 @@ theorem thm_d4_covariant_block_averaging_and_gauge_equivariance
       covariantBlockAvg K U (covariantBlockAdjoint K U ψ) = ψ ∧
       fieldInner φ (covariantBlockProj K U η) =
         weightedFieldInner K.blockCard (covariantBlockAvg K U φ) (covariantBlockAvg K U η) ∧
+      fieldInner φ (covariantBlockProj K U η) = fieldInner (covariantBlockProj K U φ) η ∧
       (fieldInner φ (covariantBlockProj K U φ)).re =
         weightedFieldNormSq K.blockCard (covariantBlockAvg K U φ) ∧
       0 ≤ (fieldInner φ (covariantBlockProj K U φ)).re ∧
@@ -1013,6 +1061,7 @@ theorem thm_d4_covariant_block_averaging_and_gauge_equivariance
           fieldNormSq (φ - covariantBlockProj K U φ)) ∧
     ((∀ r : Fin 16, isInD4 (d4CosetRep r)) ∧
       (∀ r₁ r₂ : Fin 16, r₁ ≠ r₂ → ¬ sameD4DoubledCoset (d4CosetRep r₁) (d4CosetRep r₂)) ∧
+      (∀ v : D4Vec, isInD4 v → ∃ r : Fin 16, sameD4DoubledCoset v (d4CosetRep r)) ∧
       (∀ r : Fin 16, isD4RootStepPath 0 (d4CosetPath r) ∧ (d4CosetPath r).length ≤ 2) ∧
       (∀ y : C, ((d4BlockKernel C).blockSites y).card = 16)) := by
   have hAvgEq := covariantBlockAvg_gaugeEquiv K g U φ
@@ -1146,9 +1195,16 @@ theorem thm_d4_covariant_block_averaging_and_gauge_equivariance
     unfold covariantBlockAdjoint
     rw [pathTransport_trivial, inv_one]
     simp
+  have hProjSelfAdj :
+      fieldInner φ (covariantBlockProj K U η) = fieldInner (covariantBlockProj K U φ) η := by
+    rw [hProjInner φ η]
+    unfold covariantBlockProj
+    rw [covariantBlockAvg_adjoint_inner]
   exact ⟨⟨hAvgEq, hAdjEq, hProjEq⟩, ⟨hWLe, hUnwLe, hProjNormLe⟩, ⟨hTrivAvgAll φ, hTrivConst⟩,
-    ⟨hAdjInner, hRightInv, hProjInner φ η, hProjSelfRe, hProjPos, hProjIdem, hOrth, hPyth⟩,
-    ⟨d4CosetRep_in_D4, d4CosetRep_distinct, d4CosetPath_root_steps, d4BlockKernel_card⟩⟩
+    ⟨hAdjInner, hRightInv, hProjInner φ η, hProjSelfAdj, hProjSelfRe, hProjPos, hProjIdem,
+      hOrth, hPyth⟩,
+    ⟨d4CosetRep_in_D4, d4CosetRep_distinct, d4CosetRep_complete, d4CosetPath_root_steps,
+      d4BlockKernel_card⟩⟩
 
 /-! ## Section 2: Combes-Thomas Covariant Laplacian Exponential Green Decay -/
 
@@ -2800,12 +2856,78 @@ private lemma prod_le_prod_nonneg {ι : Type*} [DecidableEq ι]
     have hProdNonneg : 0 ≤ ∏ i ∈ t, f i := Finset.prod_nonneg hft
     exact mul_le_mul hga (ih hft hgt) hProdNonneg (hfa.trans hga)
 
+private lemma hermitian_mul_inv {d : ℕ}
+    (H₀ : Matrix (Fin d) (Fin d) ℂ) (hH₀ : H₀.IsHermitian)
+    (hPos : ∀ j : Fin d, 0 < hH₀.eigenvalues j) :
+    H₀ * hermitianInv H₀ hH₀ = 1 ∧ hermitianInv H₀ hH₀ * H₀ = 1 := by
+  set U : Matrix.unitaryGroup (Fin d) ℂ := hH₀.eigenvectorUnitary
+  have hSpec := hermitian_spectral_decomp H₀ hH₀
+  constructor
+  · unfold hermitianInv
+    conv_lhs =>
+      arg 1
+      rw [hSpec]
+    calc
+      ((U : Matrix (Fin d) (Fin d) ℂ) *
+          Matrix.diagonal (fun j : Fin d => (hH₀.eigenvalues j : ℂ)) *
+          (U : Matrix (Fin d) (Fin d) ℂ)ᴴ) *
+        ((U : Matrix (Fin d) (Fin d) ℂ) *
+          Matrix.diagonal (fun j : Fin d => ((hH₀.eigenvalues j)⁻¹ : ℂ)) *
+          (U : Matrix (Fin d) (Fin d) ℂ)ᴴ)
+          = (U : Matrix (Fin d) (Fin d) ℂ) *
+              (Matrix.diagonal (fun j : Fin d => (hH₀.eigenvalues j : ℂ)) *
+                (((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * (U : Matrix (Fin d) (Fin d) ℂ)) *
+                  Matrix.diagonal (fun j : Fin d => ((hH₀.eigenvalues j)⁻¹ : ℂ)))) *
+              (U : Matrix (Fin d) (Fin d) ℂ)ᴴ := by simp only [Matrix.mul_assoc]
+      _ = (U : Matrix (Fin d) (Fin d) ℂ) *
+            Matrix.diagonal (fun j : Fin d =>
+              (hH₀.eigenvalues j : ℂ) * ((hH₀.eigenvalues j)⁻¹ : ℂ)) *
+            (U : Matrix (Fin d) (Fin d) ℂ)ᴴ := by
+          rw [unitary_conjTranspose_mul, Matrix.one_mul, Matrix.diagonal_mul_diagonal]
+      _ = (U : Matrix (Fin d) (Fin d) ℂ) * 1 * (U : Matrix (Fin d) (Fin d) ℂ)ᴴ := by
+          congr 2
+          rw [← Matrix.diagonal_one]
+          congr 1
+          ext j
+          exact mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr (hPos j).ne')
+      _ = 1 := by rw [Matrix.mul_one, unitary_mul_conjTranspose]
+  · unfold hermitianInv
+    conv_lhs =>
+      arg 2
+      rw [hSpec]
+    calc
+      ((U : Matrix (Fin d) (Fin d) ℂ) *
+          Matrix.diagonal (fun j : Fin d => ((hH₀.eigenvalues j)⁻¹ : ℂ)) *
+          (U : Matrix (Fin d) (Fin d) ℂ)ᴴ) *
+        ((U : Matrix (Fin d) (Fin d) ℂ) *
+          Matrix.diagonal (fun j : Fin d => (hH₀.eigenvalues j : ℂ)) *
+          (U : Matrix (Fin d) (Fin d) ℂ)ᴴ)
+          = (U : Matrix (Fin d) (Fin d) ℂ) *
+              (Matrix.diagonal (fun j : Fin d => ((hH₀.eigenvalues j)⁻¹ : ℂ)) *
+                (((U : Matrix (Fin d) (Fin d) ℂ)ᴴ * (U : Matrix (Fin d) (Fin d) ℂ)) *
+                  Matrix.diagonal (fun j : Fin d => (hH₀.eigenvalues j : ℂ)))) *
+              (U : Matrix (Fin d) (Fin d) ℂ)ᴴ := by simp only [Matrix.mul_assoc]
+      _ = (U : Matrix (Fin d) (Fin d) ℂ) *
+            Matrix.diagonal (fun j : Fin d =>
+              ((hH₀.eigenvalues j)⁻¹ : ℂ) * (hH₀.eigenvalues j : ℂ)) *
+            (U : Matrix (Fin d) (Fin d) ℂ)ᴴ := by
+          rw [unitary_conjTranspose_mul, Matrix.one_mul, Matrix.diagonal_mul_diagonal]
+      _ = (U : Matrix (Fin d) (Fin d) ℂ) * 1 * (U : Matrix (Fin d) (Fin d) ℂ)ᴴ := by
+          congr 2
+          rw [← Matrix.diagonal_one]
+          congr 1
+          ext j
+          exact inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr (hPos j).ne')
+      _ = 1 := by rw [Matrix.mul_one, unitary_mul_conjTranspose]
+
 /-- **Theorem 3 (Non-Abelian Small-Field Fluctuation Hessian Stability, Determinant Sandwich, and
     `log det` Quadratic Remainder Control).**
 
-    Scope: Proves for any dimension `d : ℕ`, any Hermitian positive-definite background Hessian
-    `H₀ : Matrix (Fin d) (Fin d) ℂ` with coercivity `c₀ > 0`, and any Hermitian fluctuation
-    perturbation `δH` with operator norm `‖δH‖_op ≤ ε c₀` (`0 ≤ ε < 1`), writing `H = H₀ + δH`:
+    Scope: Establishes general finite-dimensional Hermitian positive-definite fluctuation-Hessian
+    bounds applicable to non-Abelian small-field quadratic forms, for any dimension `d : ℕ`, any
+    Hermitian positive-definite background Hessian `H₀ : Matrix (Fin d) (Fin d) ℂ` with coercivity
+    `c₀ > 0`, and any Hermitian fluctuation perturbation `δH` with operator norm `‖δH‖_op ≤ ε c₀`
+    (`0 ≤ ε < 1`), writing `H = H₀ + δH`:
     1. Exact two-sided Loewner quadratic-form bounds
        `(1 - ε) ⟨v, H₀ v⟩ ≤ ⟨v, H v⟩ ≤ (1 + ε) ⟨v, H₀ v⟩` and strict coercivity `(1 - ε) c₀ I ≤ H`.
     2. Spectral and Ostrowski ordered eigenvalue stability:
@@ -2814,8 +2936,9 @@ private lemma prod_le_prod_nonneg {ι : Type*} [DecidableEq ι]
        - For every pair of sorting permutations `σ₀, σ : Equiv.Perm (Fin d)` ordering the
          eigenvalues of `H₀` and `H` monotonically (whose existence is also proved),
          `(1 - ε) λ_{σ₀ k}(H₀) ≤ λ_{σ k}(H) ≤ (1 + ε) λ_{σ₀ k}(H₀)`.
-    3. Exact determinant positivity and two-sided sandwich:
-       `H₀.det.im = 0`, `0 < H₀.det.re`, `H.det.im = 0`, `0 < H.det.re`, and
+    3. Exact two-sided spectral inverse identities `H₀ * hermitianInv H₀ hH₀ = 1` and
+       `hermitianInv H₀ hH₀ * H₀ = 1`, exact determinant positivity `H₀.det.im = 0`, `0 < H₀.det.re`,
+       `H.det.im = 0`, `0 < H.det.re`, and two-sided determinant sandwich
        `(1 - ε)^d H₀.det.re ≤ H.det.re ≤ (1 + ε)^d H₀.det.re`.
     4. Exact `log det` quadratic remainder control:
        - For every Hermitian `B` with `‖B‖_op ≤ 1 / 2`:
@@ -2855,7 +2978,8 @@ theorem thm_nonabelian_small_field_fluctuation_determinant_bounds
         ∀ k : Fin d,
           (1 - ε) * hH₀.eigenvalues (σ₀ k) ≤ hH.eigenvalues (σ k) ∧
           hH.eigenvalues (σ k) ≤ (1 + ε) * hH₀.eigenvalues (σ₀ k))) ∧
-    (H₀.det.im = 0 ∧ 0 < H₀.det.re ∧ H.det.im = 0 ∧ 0 < H.det.re ∧
+    (H₀ * hermitianInv H₀ hH₀ = 1 ∧ hermitianInv H₀ hH₀ * H₀ = 1 ∧
+      H₀.det.im = 0 ∧ 0 < H₀.det.re ∧ H.det.im = 0 ∧ 0 < H.det.re ∧
       (1 - ε) ^ d * H₀.det.re ≤ H.det.re ∧ H.det.re ≤ (1 + ε) ^ d * H₀.det.re) ∧
     ((∀ (B : Matrix (Fin d) (Fin d) ℂ) (_hB : B.IsHermitian),
         (∀ v : Fin d → ℂ, fiberNorm (B *ᵥ v) ≤ (1 / 2 : ℝ) * fiberNorm v) →
@@ -3091,10 +3215,11 @@ theorem thm_nonabelian_small_field_fluctuation_determinant_bounds
     have hFrobLe := frobeniusNormSq_invSqrt_conj_le H₀ δH hH₀ hc₀ hEigH0Ge
     rw [hLogDiff, hTrEq]
     exact ⟨hBoundA, hFrobLe, hBoundA.trans hFrobLe⟩
+  have hInvId := hermitian_mul_inv H₀ hH₀ hEigH0Pos
   exact ⟨hLoewner,
     ⟨hEigH0Ge, hEigHGe, hEigALe, exists_monotone_perm hH₀.eigenvalues,
       exists_monotone_perm hH.eigenvalues, hOstrowski⟩,
-    ⟨hDetH0Im, hDetH0Pos, hDetHIm, hDetHPos, hDetSandwichL, hDetSandwichU⟩,
+    ⟨hInvId.1, hInvId.2, hDetH0Im, hDetH0Pos, hDetHIm, hDetHPos, hDetSandwichL, hDetSandwichU⟩,
     ⟨hLogDetGeneral, hLogDetHessian⟩⟩
 
 /-! ## Section 4: Tomboulis Reflection-Positive Multi-Scale Block-Decimation Gap Transfer -/
@@ -3695,9 +3820,11 @@ private def concreteTwoStateFamily {γ₀ : ℝ} (hγ₀ : 0 < γ₀)
 
 /-- **Theorem 4 (Tomboulis Reflection-Positive Multi-Scale Block-Decimation Gap Transfer).**
 
-    Scope: Proves by induction on the decimation depth `k : ℕ` for every `TomboulisDecimationTower`
-    `tower`, every compatible `TomboulisTransferFamily tower` `family`, and every initial transfer
-    spectral gap `γ₀ > 0` on centered observables `tower.centered 0`:
+    Scope: Proves conditional inductive gap propagation by induction on the decimation depth
+    `k : ℕ`, given any `TomboulisDecimationTower` `tower`, any compatible `TomboulisTransferFamily
+    tower` `family` satisfying per-scale 1-step transfer positivity (`step_one_nonneg`) and the
+    single-step block-overlap transfer inequality (`decimation_transfer_le`), and any initial
+    transfer spectral gap `γ₀ > 0` on centered observables `tower.centered 0`:
     1. Every `k`-times decimated effective OS form `towerForm tower k` remains reflection-positive
        (`0 ≤ ((towerForm tower k).form f f).re` and `((towerForm tower k).form f f).im = 0`).
     2. The recursively renormalized spectral gap `γ k = tomboulisRenormalizedGap tower.blockFactor
@@ -3715,15 +3842,17 @@ private def concreteTwoStateFamily {γ₀ : ℝ} (hγ₀ : 0 < γ₀)
          `‖B_k(f, T_k n g)‖ ≤ exp(-n γ_k) √(Re B_k(f, f) * Re B_k(g, g))`.
     5. Monotonicity of `tomboulisGapStep b η γ` in the overlap contraction `η ∈ (0, 1]` and exact
        scale-preserving limit `tomboulisGapStep b 1 γ = b * γ`.
-    6. Concrete non-vacuous witness: for every `γ₀ > 0` and every overlap sequence `η : ℕ → (0, 1)`,
-       there exists an explicit `b_k = 2` decimation tower and transfer family achieving exact
-       equality in the renormalized gap recursion at every scale `k : ℕ`.
+    6. Concrete 2-state sharpness model witness: for every `γ₀ > 0` and every overlap sequence
+       `η : ℕ → (0, 1)`, there exists an explicit `b_k = 2` 2-state decimation tower and transfer
+       family satisfying the universal `k = 0` base-gap inequality on `T.centered 0` and achieving
+       exact equality in the renormalized gap recursion at every scale `k : ℕ`.
 
-    Does not prove: Uniform `k → ∞` physical-scale mass-gap stability
-    `inf_k (γ_k / (a₀ ∏_{j < k} b_j)) > 0` across the non-perturbative intermediate-coupling
-    crossover `g ~ O(1)`, absence of a bulk phase transition in 4D `SU(N)` Wilson lattice gauge
-    theory, or existence of a continuum 4D Yang-Mills quantum field theory (which remain the open
-    Clay Millennium Problem). -/
+    Does not prove: Derivation of `decimation_transfer_le`, `step_one_nonneg`, or explicit
+    `η_k > 0` from a concrete 4D `SU(N)` Wilson/Migdal-Kadanoff plaquette decimation kernel,
+    uniform `k → ∞` physical-scale mass-gap stability `inf_k (γ_k / (a₀ ∏_{j < k} b_j)) > 0`
+    across the non-perturbative intermediate-coupling crossover `g ~ O(1)`, absence of a bulk
+    phase transition in 4D `SU(N)` Wilson lattice gauge theory, or existence of a continuum 4D
+    Yang-Mills quantum field theory (which remain the open Clay Millennium Problem). -/
 theorem thm_tomboulis_reflection_positive_block_decimation_gap_transfer
     (tower : TomboulisDecimationTower) (family : TomboulisTransferFamily tower)
     {γ₀ : ℝ} (hγ₀ : 0 < γ₀)
@@ -3760,6 +3889,9 @@ theorem thm_tomboulis_reflection_positive_block_decimation_gap_transfer
         (_hη0 : ∀ k, 0 < η k) (_hη1 : ∀ k, η k < 1),
       ∃ (T : TomboulisDecimationTower) (F : TomboulisTransferFamily T),
         (∀ k, T.blockFactor k = 2 ∧ T.overlap k = η k) ∧
+        (∀ f : T.space 0, f ∈ T.centered 0 →
+          ((towerForm T 0).form f ((F.semigroup 0).step 1 f)).re ≤
+            Real.exp (-γInit) * ((towerForm T 0).form f f).re) ∧
         ∀ k, ∃ e : T.space k, e ∈ T.centered k ∧ ((towerForm T k).form e e).re = 1 ∧
           ((towerForm T k).form e ((F.semigroup k).step 1 e)).re =
             Real.exp (-tomboulisRenormalizedGap T.blockFactor T.overlap γInit k) *
@@ -3874,40 +4006,70 @@ theorem thm_tomboulis_reflection_positive_block_decimation_gap_transfer
           (hη0 : ∀ k, 0 < η k) (hη1 : ∀ k, η k < 1),
         ∃ (T : TomboulisDecimationTower) (F : TomboulisTransferFamily T),
           (∀ k, T.blockFactor k = 2 ∧ T.overlap k = η k) ∧
+          (∀ f : T.space 0, f ∈ T.centered 0 →
+            ((towerForm T 0).form f ((F.semigroup 0).step 1 f)).re ≤
+              Real.exp (-γInit) * ((towerForm T 0).form f f).re) ∧
           ∀ k, ∃ e : T.space k, e ∈ T.centered k ∧ ((towerForm T k).form e e).re = 1 ∧
             ((towerForm T k).form e ((F.semigroup k).step 1 e)).re =
               Real.exp (-tomboulisRenormalizedGap T.blockFactor T.overlap γInit k) *
                 ((towerForm T k).form e e).re := by
     intro γInit hInit η hη0 hη1
     refine ⟨concreteTwoStateTower η hη0 hη1, concreteTwoStateFamily hInit η hη0 hη1,
-      fun _ => ⟨rfl, rfl⟩, ?_⟩
-    intro k
-    let e : Fin 2 → ℂ := ![0, 1]
-    have hEqk := concreteTwoStateTower_form_eq η hη0 hη1 k
-    have hNorm : ((towerForm (concreteTwoStateTower η hη0 hη1) k).form e e).re = 1 := by
-      rw [hEqk]
-      change (fiberInner e e).re = 1
-      rw [fiberInner_self_re]
-      simp [fiberNormSq, Fin.sum_univ_two, e]
-    have hStep1 :
-        ((towerForm (concreteTwoStateTower η hη0 hη1) k).form e
-          (((concreteTwoStateFamily hInit η hη0 hη1).semigroup k).step 1 e)).re =
-        Real.exp (-tomboulisRenormalizedGap (fun _ => 2) η γInit k) *
-          ((towerForm (concreteTwoStateTower η hη0 hη1) k).form e e).re := by
-      rw [hNorm, mul_one]
-      have hAux : ∀ (B : OSHermitianForm (Fin 2 → ℂ)) (h : B = concreteTwoStateOSForm),
-          (B.form e ((h.symm ▸ concreteScaleSemigroup
-            (tomboulisRenormalizedGap (fun _ => 2) η γInit k) : OSLinearSemigroup B).step 1 e)).re =
-          Real.exp (-tomboulisRenormalizedGap (fun _ => 2) η γInit k) := by
+      fun _ => ⟨rfl, rfl⟩, ?_, ?_⟩
+    · intro f hf
+      let f' : Fin 2 → ℂ := f
+      have hf0 : f' 0 = 0 := hf
+      have hEq0 : towerForm (concreteTwoStateTower η hη0 hη1) 0 = concreteTwoStateOSForm :=
+        concreteTwoStateTower_form_eq η hη0 hη1 0
+      have hBaseAux : ∀ (B : OSHermitianForm (Fin 2 → ℂ)) (h : B = concreteTwoStateOSForm),
+          (B.form f' ((h.symm ▸ concreteScaleSemigroup
+            (tomboulisRenormalizedGap (fun _ => 2) η γInit 0) : OSLinearSemigroup B).step 1 f')).re ≤
+          Real.exp (-γInit) * (B.form f' f').re := by
         rintro _ rfl
-        change (fiberInner e ((concreteScaleSemigroup
-          (tomboulisRenormalizedGap (fun _ => 2) η γInit k)).step 1 e)).re = _
-        unfold fiberInner concreteScaleSemigroup
-        simp only [Fin.sum_univ_two, LinearMap.coe_mk, AddHom.coe_mk, ↓reduceIte,
-          fin2_one_ne_zero, e, Matrix.cons_val_zero, Matrix.cons_val_one, map_zero, zero_mul,
-          zero_add, map_one, one_mul, mul_one, Nat.cast_one, neg_mul, one_mul, Complex.ofReal_re]
-      exact hAux (towerForm (concreteTwoStateTower η hη0 hη1) k) hEqk
-    exact ⟨e, rfl, hNorm, hStep1⟩
+        change (fiberInner f' ((concreteScaleSemigroup γInit).step 1 f')).re ≤
+          Real.exp (-γInit) * (fiberInner f' f').re
+        have hLHS : (fiberInner f' ((concreteScaleSemigroup γInit).step 1 f')).re =
+            Real.exp (-γInit) * ‖f' 1‖ ^ 2 := by
+          unfold fiberInner concreteScaleSemigroup
+          simp only [Fin.sum_univ_two, LinearMap.coe_mk, AddHom.coe_mk, ↓reduceIte,
+            fin2_one_ne_zero, hf0, map_zero, zero_mul, zero_add, Nat.cast_one, neg_mul, one_mul]
+          have hMul : starRingEnd ℂ (f' 1) * (((Real.exp (-γInit) : ℝ) : ℂ) * f' 1) =
+              (((Real.exp (-γInit) * ‖f' 1‖ ^ 2 : ℝ)) : ℂ) := by
+            rw [Complex.ofReal_mul, Complex.ofReal_pow, ← Complex.conj_mul']
+            ring
+          rw [hMul, Complex.ofReal_re]
+        have hRHS : (fiberInner f' f').re = ‖f' 1‖ ^ 2 := by
+          rw [fiberInner_self_re]
+          simp [fiberNormSq, Fin.sum_univ_two, hf0]
+        rw [hLHS, hRHS]
+      exact hBaseAux (towerForm (concreteTwoStateTower η hη0 hη1) 0) hEq0
+    · intro k
+      let e : Fin 2 → ℂ := ![0, 1]
+      have hEqk := concreteTwoStateTower_form_eq η hη0 hη1 k
+      have hNorm : ((towerForm (concreteTwoStateTower η hη0 hη1) k).form e e).re = 1 := by
+        rw [hEqk]
+        change (fiberInner e e).re = 1
+        rw [fiberInner_self_re]
+        simp [fiberNormSq, Fin.sum_univ_two, e]
+      have hStep1 :
+          ((towerForm (concreteTwoStateTower η hη0 hη1) k).form e
+            (((concreteTwoStateFamily hInit η hη0 hη1).semigroup k).step 1 e)).re =
+          Real.exp (-tomboulisRenormalizedGap (fun _ => 2) η γInit k) *
+            ((towerForm (concreteTwoStateTower η hη0 hη1) k).form e e).re := by
+        rw [hNorm, mul_one]
+        have hAux : ∀ (B : OSHermitianForm (Fin 2 → ℂ)) (h : B = concreteTwoStateOSForm),
+            (B.form e ((h.symm ▸ concreteScaleSemigroup
+              (tomboulisRenormalizedGap (fun _ => 2) η γInit k) : OSLinearSemigroup B).step 1 e)).re =
+            Real.exp (-tomboulisRenormalizedGap (fun _ => 2) η γInit k) := by
+          rintro _ rfl
+          change (fiberInner e ((concreteScaleSemigroup
+            (tomboulisRenormalizedGap (fun _ => 2) η γInit k)).step 1 e)).re = _
+          unfold fiberInner concreteScaleSemigroup
+          simp only [Fin.sum_univ_two, LinearMap.coe_mk, AddHom.coe_mk, ↓reduceIte,
+            fin2_one_ne_zero, e, Matrix.cons_val_zero, Matrix.cons_val_one, map_zero, zero_mul,
+            zero_add, map_one, one_mul, mul_one, Nat.cast_one, neg_mul, one_mul, Complex.ofReal_re]
+        exact hAux (towerForm (concreteTwoStateTower η hη0 hη1) k) hEqk
+      exact ⟨e, rfl, hNorm, hStep1⟩
   exact ⟨hRP, hAllScales,
     ⟨fun _ hb _ _ _ h1 hLe h2 hγ => tomboulisGapStep_mono hb h1 hLe h2 hγ,
       fun _ _ => tomboulisGapStep_at_one⟩,
